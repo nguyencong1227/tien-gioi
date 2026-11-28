@@ -2535,10 +2535,10 @@ Kịch bản kiểm thử Chrome headless thật: `client/scripts/check-atlas-ho
 | **Ca 5 (Gói về muộn / lag mạng)** | Mạng chậm, giữ phản hồi | Hiện khung bí danh trước, cập nhật sau | Gói về thì sprite đang sống đổi ngay sang khung riêng mượt mà | **ĐẠT** |
 
 #### Đánh giá dung lượng mạng và bộ nhớ đồ họa client:
-- **Dung lượng mạng tải gói:** Gói `atlas:hoa_than` có dung lượng nén gộp chỉ **~60 KB** (ảnh PNG 43,45 KB + JSON 17,2 KB), thấp hơn rất nhiều so với ngân sách trần cho phép (`perf-budget.json`: trần 200 KB).
+- **Dung lượng gói:** Gói `atlas:hoa_than` nặng **78.249 byte = 76,4 KB trên đĩa** (ảnh PNG 43.451 byte + JSON 34.798 byte; số liệu `client/public/packs/manifest.json`), thấp hơn nhiều so với ngân sách trần của loại gói `atlas` (`perf-budget.json` `packs.atlas.maxKb`: 256 KB). Dung lượng truyền thật sau nén HTTP chưa được đo (JSON nén tốt nên nhỏ hơn con số trên).
 - **Bộ nhớ đồ họa (VRAM/RAM) trên client:**
   - Ở 4 bản đồ thường (Lạc Hà, Hắc Phong, Âm Sương, Hàn Vân), việc không nạp gói giúp tiết kiệm 100% bộ nhớ texture phụ cho người chơi mới và người chơi các chương đầu. Atlas chính giữ nguyên chiều cao 1872 px $\le$ trần 2048 px.
-  - Khi nạp gói ở bản đồ Hóa Thần, texture riêng (kích thước nén 512x512) chỉ chiếm thêm ~1 MB RAM GPU, không gây áp lực bộ nhớ cho client di động/web.
+  - Khi nạp gói ở bản đồ Hóa Thần, texture riêng (ảnh gói 640x688 px) chỉ chiếm thêm ~1,7 MB RAM GPU (RGBA, chưa nén), không gây áp lực bộ nhớ cho client di động/web.
 
 ### 45.3. Bảng đo RAM (VmRSS) Máy chủ theo Số phòng hoạt động (Bản main mới)
 
@@ -2579,7 +2579,7 @@ Kịch bản kiểm thử Chrome headless thật: `client/scripts/check-atlas-ho
 
 1. **Gói Atlas Hóa Thần nạp lười:**
    - Hoạt động đúng 100% thiết kế kỹ thuật: độc lập, cách ly, không gây ảnh hưởng hay phát sinh tải dư thừa cho người chơi ở các bản đồ thường.
-   - Dung lượng nén ~60 KB tải cực nhanh qua mạng và tiết kiệm VRAM đáng kể.
+   - Gói 76,4 KB trên đĩa chỉ tải ở bản đồ Hóa Thần (không precache) và không tốn VRAM ở bản đồ thường.
 2. **Khả năng phục vụ đa phòng của Server:**
    - Cả 11 phòng hoạt động đồng thời chỉ tiêu tốn 181 MB RAM VmRSS và 0,14 ms CPU tick p95, hoàn toàn ổn định và sẵn sàng cho môi trường chạy thật.
 
