@@ -899,18 +899,28 @@ try {
   await waitUntilTrue(async () => (await arena()).sheet, 5000, 50);
   a = await arena();
   check(a.sheet && !a.fleeBar, "(mồi) bảng xác nhận đang mở, chưa có thanh vận");
-  await evalJs(`window.__ui.onAmbushState(${AST({ fleeMs: 1000 })}); 1`);
-  await waitUntilTrue(
-    async () => (await arena()).fleeBar && /^Đang thoát…/.test((await arena()).note),
-    5000,
-    50,
-  );
-  a = await arena();
+  // Phát fleeMs và đọc trạng thái thanh vận NGAY LẬP TỨC (độ trễ ~0 ms, thanh vận lúc bắt đầu ~0%, chắc chắn trước khi 1 giây trôi qua)
+  const fleeOpenState = await evalJs(`(() => {
+    window.__ui.onAmbushState(${AST({ fleeMs: 1000 })});
+    const q = (id) => document.getElementById(id);
+    return {
+      fleeBar: !q('ahud-flee-bar').hidden,
+      fleeFill: q('ahud-flee-fill').style.width,
+      fleeDis: q('ahud-flee').getAttribute('aria-disabled'),
+      note: q('ahud-note').textContent,
+      sheet: !q('ambush-flee-modal').hidden,
+      hud: !q('ambush-hud').hidden,
+    };
+  })()`);
   check(
-    !a.sheet && a.hud && a.fleeBar && /^Đang thoát…/.test(a.note) && a.fleeDis === "true",
-    `có fleeMs: bảng xác nhận đóng, HUD còn, thanh vận hiện, nút Bỏ chạy mờ ('${a.note}')`,
+    !fleeOpenState.sheet &&
+      fleeOpenState.hud &&
+      fleeOpenState.fleeBar &&
+      /^Đang thoát…/.test(fleeOpenState.note) &&
+      fleeOpenState.fleeDis === "true",
+    `có fleeMs: bảng xác nhận đóng, HUD còn, thanh vận hiện, nút Bỏ chạy mờ ('${fleeOpenState.note}')`,
   );
-  const w1 = parseFloat(a.fleeFill);
+  const w1 = parseFloat(fleeOpenState.fleeFill);
   await shot("chan-duong-dang-thoat");
   await waitUntilTrue(async () => parseFloat((await arena()).fleeFill) > w1, 3000, 50);
   a = await arena();
