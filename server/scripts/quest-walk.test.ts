@@ -9,6 +9,7 @@ import {
   MONSTER_BY_ID,
   QUESTS,
   QUEST_BY_ID,
+  QUEST_PREV,
   getMap,
   type QuestDef,
 } from "@tien-gioi/shared";
@@ -453,6 +454,21 @@ describe("quest-walk: kiểm tra tính khả thi tĩnh của nhiệm vụ (Issue
       const farMonsters = [{ id: "m3", x: 900, y: 900, hp: 2500, target: null, aggro: 150 }];
       const resFar = isLootSafeToPick(lootX, lootY, me, farMonsters, "bot_session_1");
       expect(resFar.safe).toBe(true);
+    });
+
+    it("chuỗi chính 29 nhiệm vụ xuyên suốt 6 bản đồ từ nhap_the đến uy_van_phong_chu", () => {
+      const chainIds: string[] = [];
+      let cur = "nhap_the";
+      chainIds.push(cur);
+      while (true) {
+        const next = QUESTS.find((q) => QUEST_PREV[q.id] === cur);
+        if (!next) break;
+        cur = next.id;
+        chainIds.push(cur);
+      }
+      expect(chainIds.length).toBe(29);
+      expect(chainIds[0]).toBe("nhap_the");
+      expect(chainIds[chainIds.length - 1]).toBe("uy_van_phong_chu");
     });
   });
 });

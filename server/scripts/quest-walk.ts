@@ -422,6 +422,7 @@ export function planQuestSteps(q: QuestDef): PlannedQuest {
 export interface QuestWalkOptions {
   questId?: string;
   mapId?: string;
+  chain?: boolean;
   giveAll?: boolean;
   timeoutSec?: number;
   silent?: boolean;
@@ -1842,6 +1843,18 @@ export async function runQuestWalk(options: QuestWalkOptions = {}): Promise<{
     const found = QUEST_BY_ID[options.questId];
     if (!found) throw new Error(`Không tìm thấy nhiệm vụ có ID '${options.questId}'.`);
     questsToRun = [found];
+  } else if (options.chain) {
+    // Chỉ chạy chuỗi chính 29 nhiệm vụ từ nhap_the qua các mốc tiếp theo
+    const chainIds: string[] = [];
+    let cur = "nhap_the";
+    chainIds.push(cur);
+    while (true) {
+      const next = QUESTS.find((q) => QUEST_PREV[q.id] === cur);
+      if (!next) break;
+      cur = next.id;
+      chainIds.push(cur);
+    }
+    questsToRun = chainIds.map((id) => QUEST_BY_ID[id]!).filter(Boolean);
   } else if (options.mapId) {
     questsToRun = QUESTS.filter((q) => {
       const giver = NPC_BY_ID[q.giver];
@@ -1992,6 +2005,7 @@ if (isDirectCli) {
   const args = process.argv.slice(2);
   const questArg = args.find((a) => a.startsWith("--quest="))?.split("=")[1];
   const mapArg = args.find((a) => a.startsWith("--map="))?.split("=")[1];
+  const chain = args.includes("--chain");
   const giveAll = args.includes("--give-all");
   const timeoutArg = args.find((a) => a.startsWith("--timeout="))?.split("=")[1];
   const timeoutSec = timeoutArg ? Number(timeoutArg) : 60;
@@ -2011,6 +2025,7 @@ if (isDirectCli) {
   runQuestWalk({
     questId: questArg,
     mapId: mapArg,
+    chain,
     giveAll,
     timeoutSec,
     repeat,
