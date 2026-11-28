@@ -1,4 +1,4 @@
-// Tranh RIÊNG của mười NPC chương 5-6 (Tuyết Đao Quan / Uy Vân Kinh; B vẽ 29/11/2026) thay cho ảnh tạm theo tông áo: `drawNpcSprite` ở `gen-assets.mjs` thêm dáng đầu (`cfg.head`)
+// Tranh RIÊNG của mười hai NPC chương 5-6 (Tuyết Đao Quan / Uy Vân Kinh; B vẽ 29/11/2026) thay cho ảnh tạm theo tông áo: `drawNpcSprite` ở `gen-assets.mjs` thêm dáng đầu (`cfg.head`)
 // và đạo cụ riêng (bàn cờ, rìu + bó củi, kiếm mài, sổ sách, búa lớn). Test giải mã chính `atlas.png` (như `soi-lang-hoang-sprites.test.ts`) để canh TRANH THẬT: đúng cỡ khung NPC,
 // mỗi NPC một hình khác nhau, và dấu hiệu nhận biết từng người (màu đặc trưng của nón / mũ / đạo cụ) có mặt.
 import crypto from "node:crypto";
@@ -73,10 +73,13 @@ const NPC_IDS = [
   "co_tan",
   "dao_co_do_tin",
   "phong_chu",
+  // Lô nhỏ thứ hai (B 29/11): hai NPC còn lại của Tuyết Đao Quan
+  "lai_buon_tuyet_dao",
+  "tho_ren_tuyet_dao",
 ];
 
 describe("NPC chương 5-6 có tranh RIÊNG (không còn ảnh tạm theo tông áo)", () => {
-  it("đủ khung npc-<id> cỡ 36x42 và MỖI NPC một hình khác nhau", () => {
+  it("đủ khung npc-<id> cỡ 36x42 và MỖI NPC một hình khác nhau (12 NPC)", () => {
     for (const id of NPC_IDS) {
       const p = pixelsOf(`npc-${id}`);
       expect([p.w, p.h], id).toEqual([36, 42]);
@@ -110,13 +113,26 @@ describe("NPC chương 5-6 có tranh RIÊNG (không còn ảnh tạm theo tông 
     expect(count(f("co_tan"), 0xc8d0d8), "lưỡi kiếm").toBeGreaterThanOrEqual(20);
     // Thanh Tố: mũ trùm màu áo bao nửa trên
     expect(count(f("dao_co_do_tin"), 0x5a4a8a, [0, 10]), "mũ trùm").toBeGreaterThanOrEqual(60);
+    // Chu Bách Lượng: mũ nỉ rộng vành + lông chim đỏ
+    expect(count(f("lai_buon_tuyet_dao"), 0x5a4024), "vành mũ nỉ").toBeGreaterThanOrEqual(30);
+    expect(count(f("lai_buon_tuyet_dao"), 0xc03030), "lông chim đỏ").toBeGreaterThanOrEqual(6);
+    // Đồng Lão Thiết: mũ lông trắng + thanh sắt nung đỏ trong kìm
+    expect(count(f("tho_ren_tuyet_dao"), 0xf4f6f8), "mũ lông trắng").toBeGreaterThanOrEqual(40);
+    expect(count(f("tho_ren_tuyet_dao"), 0xff6a2a), "sắt nung đỏ").toBeGreaterThanOrEqual(6);
     // Tạ Hoài Chu: mũ quan hai cánh (hàng ngang rộng) + sổ sách
     expect(count(f("phong_chu"), 0x241c18, [5, 6]), "cánh mũ quan").toBeGreaterThanOrEqual(36);
     expect(count(f("phong_chu"), 0xe8dcc0), "trang sổ").toBeGreaterThanOrEqual(35);
   });
 
   it("NPC cũ KHÔNG đổi một điểm ảnh sau khi thêm dáng đầu / đạo cụ: Trưởng trấn, Dược sư, Thợ rèn, Lái buôn vẫn khác mọi NPC mới và đủ khung", () => {
-    const olds = ["truong_tran", "duoc_su", "tho_ren", "lai_buon", "tho_ren_tuyet_dao"];
+    const olds = [
+      "truong_tran",
+      "duoc_su",
+      "tho_ren",
+      "lai_buon",
+      "lai_buon_suong",
+      "lai_buon_han",
+    ];
     const news = new Set(NPC_IDS.map((id) => sha(pixelsOf(`npc-${id}`))));
     for (const id of olds) {
       const p = pixelsOf(`npc-${id}`);

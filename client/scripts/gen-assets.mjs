@@ -2793,15 +2793,18 @@ function drawNpcSprite(id) {
       prop: "lantern",
     },
     lai_buon_han: { robe: 0x5d6f9a, trim: 0xf0d27a, hair: 0x4a4f5c, beard: false, prop: "pack" },
-    // Tuyết Đao Quan (Lang Hoang, D1 lát A2): thợ rèn bộ V; ẢNH TẠM theo tông áo da sói, búa rèn (B vẽ riêng sau)
+    // Tuyết Đao Quan (Lang Hoang, D1 lát A2): thợ rèn bộ V; áo da sói, mũ lông trắng chống tuyết, búa rèn + kìm kẹp thanh sắt nung đỏ (B vẽ riêng 29/11)
     tho_ren_tuyet_dao: {
       robe: 0x6a4a3a,
       trim: 0xdfe6f0,
       hair: 0x9a9a9a,
       beard: true,
-      prop: "hammer",
+      prop: "hammerTongs",
+      head: "furcap",
+      cap: 0x6a4a3a,
+      fur: 0xf4f6f8,
     },
-    // Tuyết Đao Quan (Lang Hoang, #1465 giai đoạn 2 lát 1): ba NPC giao việc phụ; Ngô Cự (mũ sắt, chỏm xanh) và Đỗ Thập Tam Nương (búi tóc cài trâm) có dáng riêng (B 29/11), Chu Bách Lượng còn ảnh theo tông áo của `NpcDef.color`
+    // Tuyết Đao Quan (Lang Hoang, #1465 giai đoạn 2 lát 1): ba NPC giao việc phụ; Ngô Cự (mũ sắt, chỏm xanh) và Đỗ Thập Tam Nương (búi tóc cài trâm) có dáng riêng (B 29/11), Chu Bách Lượng (mũ nỉ cài lông chim) cũng có dáng riêng (B 29/11)
     // Quan úy: mũ sắt chỏm lông xanh, giáo dài (B vẽ riêng, 29/11)
     quan_uy_tuyet_dao: {
       robe: 0x4a5a7a,
@@ -2812,12 +2815,14 @@ function drawNpcSprite(id) {
       head: "helm",
       plume: 0x3a6ab0,
     },
+    // Lái buôn qua ải: mũ nỉ rộng vành cài lông chim đỏ, gùi hàng (B vẽ riêng 29/11)
     lai_buon_tuyet_dao: {
       robe: 0x8a6a3a,
       trim: 0xf0d27a,
       hair: 0x4a3f38,
       beard: false,
       prop: "pack",
+      head: "merchant",
     },
     // Tán tu nữ: búi tóc cài trâm, gậy trúc
     do_thap_tam_nuong: {
@@ -2980,6 +2985,19 @@ function drawNpcSprite(id) {
     s.rect(13.4, 1.6, 9.2, 5.6, 0x2b2623);
     s.rect(11.4, 6.6, 13.2, 1.8, 0x6a8ab0);
     s.tri(24, 7, 29, 10, 24, 11, 0x6a8ab0);
+  } else if (cfg.head === "furcap") {
+    // mũ lông chống tuyết: thân mũ + viền lông xù + chỏm lông
+    s.ellipse(18, 6.6, 7.6, 4.4, cfg.cap);
+    s.ellipse(18, 9, 8.4, 2.4, cfg.fur);
+    for (const x of [10.6, 13.6, 16.6, 19.6, 22.6]) s.circle(x + 0.6, 10.2, 1.4, cfg.fur);
+    s.circle(18, 2.8, 2.2, cfg.fur);
+  } else if (cfg.head === "merchant") {
+    // mũ nỉ rộng vành, dải mũ vàng, lông chim đỏ cài bên phải
+    s.ellipse(18, 9, 10.4, 2.4, 0x5a4024);
+    s.ellipse(18, 5.8, 6.4, 4.4, 0x8a6a3a);
+    s.rect(11.8, 7.2, 12.4, 1.4, 0xe6c365);
+    s.tri(22.4, 4, 29, 0, 24, 7, 0xc03030);
+    s.line(23, 5.4, 28, 1.2, 0xe86a5a, 1);
   } else if (cfg.head === "hood") {
     // mũ trùm đạo bào
     s.ellipse(18, 9.6, 8.6, 7.6, cfg.robe);
@@ -3040,6 +3058,17 @@ function drawNpcSprite(id) {
     s.line(28, 15, 28, 32, 0x5c3d24, 2);
     s.rect(24, 12, 8, 5, 0x6e737b);
     s.rect(25, 13, 6, 2, 0x9aa0a8);
+  } else if (cfg.prop === "hammerTongs") {
+    // Thợ rèn Tuyết Đao: búa nhỏ tay phải, kìm kẹp thanh sắt nung đỏ tay trái (tia lửa)
+    s.line(28, 15, 28, 32, 0x5c3d24, 2);
+    s.rect(24, 12, 8, 5, 0x6e737b);
+    s.rect(25, 13, 6, 2, 0x9aa0a8);
+    s.line(4, 26, 12, 22.4, 0x3a3f48, 1.6);
+    s.line(4, 28, 12, 24, 0x3a3f48, 1.6);
+    s.rect(11, 21.6, 5, 2.6, 0xff6a2a);
+    s.rect(12, 22, 3, 1.4, 0xffd36b);
+    s.set(17, 20, 0xffd36b);
+    s.set(16, 25, 0xff8a3a);
   } else if (cfg.prop === "board") {
     // Bàn cờ vây nhỏ ôm trước ngực: gỗ vàng, lưới, quân đen trắng
     s.rect(6, 19, 11, 11, 0xc8a050);
