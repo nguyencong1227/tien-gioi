@@ -132,10 +132,38 @@ try {
       60000,
       100,
     );
+    // ĐỒNG HỒ TRANG CHẬM 50 lần + nhảy tay: huy hiệu tính số giây còn lại bằng `performance.now()`, nên nếu để đồng hồ chạy thật thì ô 'sắp hết' (1,2 giây) hết hạn trước khi kịp đo ở
+    // máy tải / khung chậm (đỏ giả: 'chữ >= 4,5:1' chỉ còn 2 ô, 'có trạng thái' chỉ 2 ô). Sau khi cảnh sẵn sàng, đồng hồ trôi 1 / 50 tốc độ thật (khung hình vẫn chạy bình thường)
+    // và `advance(ms)` nhảy tiến đúng ms khi cần kiểm đếm lùi / hết hạn: kết quả tất định, không phụ thuộc tốc độ khung. Danh sách trạng thái được bơm LẠI sau khi cài đồng hồ (mốc hết hạn
+    // tính từ lúc bơm).
+    // danh sách ban đầu trên URL (`&status=`) do trang tự bơm ~500 ms sau khi dựng: chờ nó hiện ĐỦ rồi mới cài đồng hồ + bơm lại, nếu không bơm của trang ghi đè bơm của script (đỏ giả ở máy rảnh)
+    if (status) await until(async () => (await chips()).length === parseStatus(status).length);
+    await evalJs(`(() => {
+      const real = performance.now.bind(performance);
+      const t0 = real();
+      window.__tgClock = { off: 0 };
+      performance.now = () => t0 + (real() - t0) * 0.02 + window.__tgClock.off;
+      return 1;
+    })()`);
+    if (status) await evalJs(`window.__mockStatus.emit(${JSON.stringify(parseStatus(status))}); 0`);
     await frames(8);
+  };
+  /** Nhảy đồng hồ trang tiến `ms` rồi chờ vài khung để huy hiệu cập nhật. */
+  const advance = async (ms) => {
+    await evalJs(`window.__tgClock.off += ${ms}; 0`);
+    await frames(6);
   };
   /** Chờ tới khi `fn()` đúng (hạn THẬT `ms`); trả `true` / `false`. */
   const until = (fn, ms = 15000) => waitUntilTrue(fn, ms, 50);
+  /** `burn:6,haste:8:0.3` (id:giây[:cường độ]) -> `[['burn', 6000], ['haste', 8000, 0.3]]` như `parseMockStatus` của client. */
+  const parseStatus = (spec) =>
+    spec
+      .split(",")
+      .filter(Boolean)
+      .map((p) => {
+        const [id, secs, k] = p.split(":");
+        return k === undefined ? [id, Number(secs) * 1000] : [id, Number(secs) * 1000, Number(k)];
+      });
   const chips = () =>
     J(`[...document.querySelectorAll('#hud-status .st-badge')].map((c) => {
       const r = c.getBoundingClientRect();
@@ -253,7 +281,8 @@ try {
           ?.text.split(" ")
           .pop(),
       );
-    // số giây đếm lùi theo đồng hồ THẬT: chờ tới khi CẢ HAI nhãn đã giảm >= 1 giây (hạn dài), không đoán 1,4 giây
+    // đồng hồ trang nhảy tiến 1,5 giây: cả hai nhãn phải giảm >= 1 giây
+    await advance(1500);
     let d1 = d0;
     await until(async () => {
       d1 = await chips();
@@ -263,7 +292,8 @@ try {
       sec(d0, "burn") - sec(d1, "burn") >= 1 && sec(d0, "haste") - sec(d1, "haste") >= 1,
       `số giây đếm lùi theo đồng hồ: bỏng ${sec(d0, "burn")} -> ${sec(d1, "burn")}, tăng tốc ${sec(d0, "haste")} -> ${sec(d1, "haste")}`,
     );
-    // bỏng (3 giây) hết hạn thì ô mất (chờ tới khi chỉ còn tăng tốc)
+    // bỏng (3 giây) hết hạn thì ô mất: nhảy đồng hồ tiếp 2,5 giây (tổng 4 giây > 3 giây), tăng tốc (9 giây) còn
+    await advance(2500);
     await until(async () => (await chips()).length === 1, 20000);
     const d2 = await chips();
     check(
