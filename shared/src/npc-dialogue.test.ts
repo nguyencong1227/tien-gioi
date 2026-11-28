@@ -51,6 +51,9 @@ const ORIG_INTROS: Record<string, string> = {
     "Ngươi đi nước này, ta cược ngươi thua. Đừng nhìn vỏ hạt dưa dưới chân, nhìn bãi cờ ngoài ải kia kìa.",
   lac_thanh_son:
     "Đường dài, gánh nặng. Đi cùng một quãng chứ? Ngươi gánh thử một đoạn, gánh rồi mới biết đường xa thế nào.",
+  // Thợ rèn Uy Vân (D1 #1466 lát D2): NPC mới hài / ngọc bội bộ V Hóa Thần, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  tho_ren_uy_van:
+    "Lò nhà ta ở Uy Vân Kinh chỉ nhận hai thứ: Huyết Ảnh Tinh và Tủy Phi Cương. Mang tới, thêm chút Linh thạch tiền than, ta rèn hài và ngọc bội Hóa Thần.",
   // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): chốt chặn giữ dòng giới thiệu (Cố Tẫn: lời gặp nguyên văn của nguồn)
   do_uy_uy_van:
     "Kinh đô này bình yên là nhờ huyết trận. Ngươi vào được, ra được, không ai đụng tới. Đừng hỏi trận được dựng bằng gì.",

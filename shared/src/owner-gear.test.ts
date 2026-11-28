@@ -21,11 +21,11 @@ import { OWNER_GEAR_ITEMS } from "./owner-gear";
 const byIdOf = (id: string) => ITEM_BY_ID[id];
 
 describe("đồ ba ô riêng: dữ liệu", () => {
-  it("mười sáu món (M7.5c thêm hài và ngọc bội bộ IV), id không trùng với món nào khác, đều là trang bị ở ô RIÊNG, có chỉ số dương", () => {
-    expect(OWNER_GEAR_ITEMS).toHaveLength(16);
+  it("mười tám món (M7.5c thêm hài và ngọc bội bộ IV; D1 lát D2 thêm hài và ngọc bội bộ V), id không trùng với món nào khác, đều là trang bị ở ô RIÊNG, có chỉ số dương", () => {
+    expect(OWNER_GEAR_ITEMS).toHaveLength(18);
     const ids = OWNER_GEAR_ITEMS.map((i) => i.id);
-    expect(new Set(ids).size).toBe(16);
-    expect(ITEMS.filter((i) => ids.includes(i.id))).toHaveLength(16); // có trong ITEMS đúng một lần
+    expect(new Set(ids).size).toBe(18);
+    expect(ITEMS.filter((i) => ids.includes(i.id))).toHaveLength(18); // có trong ITEMS đúng một lần
     expect(Object.keys(ITEM_BY_ID).length).toBe(ITEMS.length); // không món nào bị đè bởi id trùng
     for (const it of OWNER_GEAR_ITEMS) {
       expect(it.type, it.id).toBe("equip");
@@ -61,17 +61,21 @@ describe("đồ ba ô riêng: dữ liệu", () => {
     expect(b.cdr).toBeGreaterThan(0);
   });
 
-  it("hài và ngọc bội: chỉ số tăng đều theo bậc yêu cầu (năm bậc mỗi loại: Luyện Khí, Trúc Cơ, Kim Đan sơ, Kim Đan hậu, Nguyên Anh sơ)", () => {
+  it("hài và ngọc bội: chỉ số tăng đều theo bậc yêu cầu (sáu bậc mỗi loại: Luyện Khí, Trúc Cơ, Kim Đan sơ, Kim Đan hậu, Nguyên Anh sơ, Hóa Thần sơ); tốc độ giữ từ bộ IV", () => {
     for (const slot of ["boots", "jade"] as const) {
       const list = OWNER_GEAR_ITEMS.filter((i) => i.equip!.slot === slot);
-      expect(list).toHaveLength(5);
+      expect(list).toHaveLength(6);
       for (let i = 1; i < list.length; i++) {
         const prev = list[i - 1].equip!;
         const cur = list[i].equip!;
         expect(cur.reqRealm * 10 + cur.reqTier).toBeGreaterThan(prev.reqRealm * 10 + prev.reqTier);
         expect(list[i].rarity).toBeGreaterThanOrEqual(list[i - 1].rarity);
-        for (const k of Object.keys(prev.stats) as (keyof typeof prev.stats)[])
-          expect(cur.stats[k] ?? 0, `${list[i].id}.${k}`).toBeGreaterThan(prev.stats[k] ?? 0);
+        for (const k of Object.keys(prev.stats) as (keyof typeof prev.stats)[]) {
+          // Tốc độ hài giữ +24 từ bộ IV (`docs/KHUNG_HOA_THAN.md` mục 4.2: sau Nguyên Anh không tăng thêm tốc độ, như phù +28): không giảm, bộ V bằng bộ IV
+          if (k === "speed" && cur.reqRealm >= 5)
+            expect(cur.stats[k] ?? 0, `${list[i].id}.${k}`).toBe(prev.stats[k] ?? 0);
+          else expect(cur.stats[k] ?? 0, `${list[i].id}.${k}`).toBeGreaterThan(prev.stats[k] ?? 0);
+        }
       }
     }
   });
@@ -104,14 +108,23 @@ describe("pháp bảo: món <-> nội tại", () => {
 });
 
 describe("đồ ba ô riêng: công thức rèn và giá", () => {
-  it("mỗi món có đúng MỘT công thức; Lạc Hà (miễn phí) cho bậc Luyện Khí / Trúc Cơ, Vọng Sương (có phí) cho bậc Kim Đan và pháp bảo, Hàn Vân (có phí) cho bậc Nguyên Anh", () => {
+  it("mỗi món có đúng MỘT công thức; Lạc Hà (miễn phí) cho bậc Luyện Khí / Trúc Cơ, Vọng Sương (có phí) cho bậc Kim Đan và pháp bảo, Hàn Vân (có phí) cho bậc Nguyên Anh, Uy Vân Kinh (có phí) cho bậc Hóa Thần", () => {
     for (const it of OWNER_GEAR_ITEMS) {
       const rs = RECIPES.filter((r) => r.output.itemId === it.id);
       expect(rs, it.id).toHaveLength(1);
       const r = rs[0];
       const kimDan = it.equip!.reqRealm >= 3;
       const nguyenAnh = it.equip!.reqRealm >= 4;
-      expect(r.npcId, it.id).toBe(nguyenAnh ? "tho_ren_han" : kimDan ? "tho_ren_suong" : "tho_ren");
+      const hoaThan = it.equip!.reqRealm >= 5;
+      expect(r.npcId, it.id).toBe(
+        hoaThan
+          ? "tho_ren_uy_van"
+          : nguyenAnh
+            ? "tho_ren_han"
+            : kimDan
+              ? "tho_ren_suong"
+              : "tho_ren",
+      );
       if (kimDan) expect(r.coin ?? 0, it.id).toBeGreaterThan(0);
       else expect(r.coin, it.id).toBeUndefined();
       for (const i of r.inputs) expect(byIdOf(i.itemId), `${it.id} cần ${i.itemId}`).toBeDefined();
