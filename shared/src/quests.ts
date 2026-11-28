@@ -902,6 +902,7 @@ export const QUESTS: QuestDef[] = [
       ],
     },
     minRealm: { realm: 5, tier: 1 },
+    next: "uy_van_vao_thanh", // chương 6 (#1465 giai đoạn 2 lát 3): chuỗi chính nối tiếp lên Uy Vân Kinh
     talk: {
       offer: [
         "Máu rỏ từ trong núi xuống, dọc đường về phía ải. Đường máu ấy dài, và có kẻ rưới nó cố ý.",
@@ -913,6 +914,150 @@ export const QUESTS: QuestDef[] = [
       complete: [
         "Mảnh áo này cháy từ trong ra ngoài. Đường máu dẫn về cổng Liệt Dương Tông, chứ không phải Uy Vân Kinh.",
         "Cổng bắc vẫn mở. Lên Uy Vân Kinh mà hỏi xem ai sợ đường máu này.",
+      ],
+    },
+  },
+
+  // ---------- Chuỗi chính chương 6: Uy Vân Kinh (#1465 giai đoạn 2 lát 3; `docs/KICH_BAN_CHUONG_5_6.md` mục 4.2) ----------
+  // Ba nhiệm vụ chính nối sau `lang_hoang_duong_mau`. Nhịp truyện: chân tướng một phần (huyết trận khắc xong trước thú triều ba tháng, ba nghìn người tế, không ai mặc áo Huyết Sát; người ghi sổ đóng dấu Phong chủ); kết bằng
+  // cảnh CHỨNG KIẾN (Cố Tẫn nhớ ra mặt trời cháy), KHÔNG lưu lựa chọn (chưa có cơ chế `choice`). Bản 2 so với kịch bản: nhiệm vụ 6.2 / 6.3 nhận từ Trung kỳ (`{5,2}`) vì Huyết Mị chỉ an toàn solo từ Hậu kỳ và Huyết Sát
+  // Chân Truyền chưa an toàn ở bậc nào (kịch bản cũ bắt hạ mười lăm con; thay bằng Luyện Huyết Đệ Tử canh sổ). Thưởng tu vi MỘT lần theo sàn 5 % thanh bậc nhận; cả chuỗi hai chương 588.000 / 6.000.480 = 9,8 % (trần 10 %).
+  {
+    id: "uy_van_vao_thanh",
+    title: "Vào thành",
+    giver: "do_uy_uy_van",
+    desc: "Hỏi Đàm bà về đèn đỏ, hạ 25 Huyết Ảnh ngoài trận và mang về 6 Mảnh sổ huyết trận cho Đô úy Lỗ Trọng.",
+    steps: [
+      { kind: "talk", npcId: "dam_ba" },
+      { kind: "kill", monster: "huyet_anh", count: 25 },
+      { kind: "collect", itemId: "manh_so_tran", count: 6 },
+    ],
+    rewards: { exp: 100000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 5, tier: 1 },
+    next: "uy_van_so_tran",
+    talk: {
+      offer: [
+        "Kinh đô này bình yên là nhờ huyết trận. Ngươi vào được, ra được, không ai đụng tới. Đừng hỏi trận được dựng bằng gì, ai cũng biết ơn nó.",
+        "Muốn ở lại thì làm quen đường: hỏi Đàm bà bán đèn ở cổng, rồi hạ hai mươi lăm Huyết Ảnh ngoài trận và nhặt sáu mảnh sổ chúng rơi.",
+      ],
+      progress: [
+        "Huyết Ảnh phóng đạn từ xa, đừng đứng thẳng đường đạn. Mảnh sổ rơi từ bóng nó, hạ chưa đủ nhiều thì chưa đủ sáu mảnh.",
+      ],
+      complete: [
+        "Sáu mảnh sổ, đủ nét. Cầm lấy đan này. Sổ ta giữ làm bằng.",
+        "Muốn đọc nó thì gom thêm sáu mảnh nữa, nhất là từ Huyết Mị, rồi mang cho Đạo cô Thanh Tố: bà ấy ghép được, ta thì không biết đọc.",
+      ],
+    },
+  },
+  {
+    id: "uy_van_so_tran",
+    title: "Sổ huyết trận",
+    giver: "dao_co_do_tin",
+    desc: "Gom thêm 6 Mảnh sổ huyết trận (nhất là từ Huyết Mị), nghe Cố Tẫn rồi hạ 15 Luyện Huyết Đệ Tử canh sổ.",
+    steps: [
+      { kind: "collect", itemId: "manh_so_tran", count: 6 },
+      { kind: "talk", npcId: "co_tan" },
+      { kind: "kill", monster: "luyen_huyet_de_tu", count: 15 },
+    ],
+    rewards: {
+      exp: 115000,
+      items: [
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+        { itemId: "thuong_hoi_huyet_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 5, tier: 2 },
+    next: "uy_van_phong_chu",
+    talk: {
+      offer: [
+        "Sổ trận bị xé trăm mảnh. Mảnh nào cũng dính một chữ. Ta ghép được, nhưng ta không dám ra bãi lấy.",
+        "Gom thêm sáu mảnh, nhất là từ Huyết Mị bám mùi máu. Rồi sang Cố Tẫn bên đống lửa, hắn thấy nhiều hơn người ngoài tưởng, và hạ mười lăm Luyện Huyết Đệ Tử canh sổ.",
+      ],
+      progress: [
+        "Huyết Mị nhổ đạn độc chậm nhưng công cao, đừng đánh khi khí huyết dưới nửa. Đệ tử huyết trì thì gồng rồi lao, đứng ngang mà né.",
+      ],
+      complete: [
+        "Ghép đủ rồi. Trận khắc xong trước thú triều ba tháng, số máu tế ghi sẵn cho đúng ba nghìn người, và trong ba nghìn người ấy không có ai mặc áo Huyết Sát.",
+        "Dấu cuối sổ là Phong chủ, mực đã đen như máu khô. Đô úy Lỗ Trọng sẽ cho ngươi vào điện.",
+      ],
+    },
+  },
+  {
+    id: "uy_van_phong_chu",
+    title: "Phong chủ",
+    giver: "do_uy_uy_van",
+    desc: "Gặp Phong chủ Tạ Hoài Chu, hạ Huyết Ma Hộ Pháp giữ điện (đội 3-4 người) rồi nghe Cố Tẫn.",
+    steps: [
+      { kind: "talk", npcId: "phong_chu" },
+      { kind: "kill", monster: "huyet_ma_ho_phap", count: 1 },
+      { kind: "talk", npcId: "co_tan" },
+    ],
+    rewards: {
+      exp: 115000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 4 },
+        { itemId: "thuong_hoi_linh_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 5, tier: 2 },
+    talk: {
+      offer: [
+        "Điện huyết trận có Hộ Pháp giữ, Phong chủ ngồi sau nó. Ta là lính, chưa dám vào. Ngươi thì lập đội ba bốn người rồi hẵng đi.",
+        "Gặp Phong chủ trước, nghe ông ta nói; rồi hạ Hộ Pháp; rồi quay lại với Cố Tẫn. Hắn đang chờ ai đó làm việc mà hắn không dám.",
+      ],
+      progress: [
+        "Hộ Pháp ra chiêu báo trước dài, nhưng vòng sau nặng hơn vòng trước. Dưới sáu mươi phần máu có mưa máu, dưới ba mươi lăm có quỷ đói theo sau.",
+      ],
+      complete: [
+        "Hộ Pháp ngã rồi. Phong chủ không chối, Cố Tẫn đã thấy mặt trời của hắn. Từ nay ngươi biết hơn nửa kinh đô.",
+        "Kinh đô còn đường lên bắc, chưa mở. Đó là chuyện của ngày khác.",
+      ],
+    },
+  },
+
+  // ---------- Việc phụ ở Uy Vân Kinh (#1465 giai đoạn 2 lát 3; `docs/KICH_BAN_CHUONG_5_6.md` mục 4.3) ----------
+  // Hai việc phụ Hóa Thần, KHÔNG thuộc chuỗi chính; chỉ giết quái (chưa có nguyên liệu Uy Vân riêng ngoài mảnh sổ cốt truyện). Thưởng tu vi theo sàn 2 % thanh bậc nhận (41.000 / 47.000).
+  {
+    id: "uv_dan_huyet_te",
+    title: "Đàn huyết tế",
+    giver: "dao_co_do_tin",
+    desc: "Việc phụ (không bắt buộc): phá đàn tế nhỏ ngoài trận: hạ 15 Luyện Huyết Đệ Tử và 10 Huyết Ảnh.",
+    steps: [
+      { kind: "kill", monster: "luyen_huyet_de_tu", count: 15 },
+      { kind: "kill", monster: "huyet_anh", count: 10 },
+    ],
+    rewards: { exp: 41000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 5, tier: 1 },
+    talk: {
+      offer: [
+        "Ngoài trận có một đàn tế cũ, đệ tử huyết trì vẫn lén tới nộp máu. Phá đi thì sổ bớt người đọc trộm.",
+        "Hạ mười lăm Luyện Huyết Đệ Tử và mười bóng Huyết Ảnh canh quanh đàn. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: ["Đệ tử gồng rồi lao, bóng đỏ phóng đạn từ xa. Đừng gom cả hai loại một lúc."],
+      complete: ["Đàn tế vắng người rồi. Cầm lấy đan này, ta ghi công ngươi vào sổ khác."],
+    },
+  },
+  {
+    id: "uv_chuong_thu_hon",
+    title: "Chuông thu hồn",
+    giver: "dam_ba",
+    desc: "Việc phụ (không bắt buộc): dẹp bãi mộ có chuông thu hồn: hạ 20 Ngạ Quỷ và 10 Cương Thi.",
+    steps: [
+      { kind: "kill", monster: "nga_quy", count: 20 },
+      { kind: "kill", monster: "cuong_thi", count: 10 },
+    ],
+    rewards: { exp: 47000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] },
+    minRealm: { realm: 5, tier: 2 },
+    talk: {
+      offer: [
+        "Bãi mộ phía tây có chuông thu hồn, đêm nào cũng rung. Người chết không yên, đèn ta thắp cũng không yên.",
+        "Hạ hai mươi Ngạ Quỷ đang bám chuông và mười Cương Thi đứng gác. Dẹp xong thì chuông im, đèn ta cháy lại.",
+      ],
+      progress: [
+        "Ngạ Quỷ đi đàn, đói thì cắn. Cương Thi da cứng như sắt, chậm nhưng đòn nặng, đừng để bị kẹp giữa.",
+      ],
+      complete: [
+        "Chuông im rồi. Đèn ta thắp lại được. Cầm lấy đan này, coi như tiền nhang cho người dưới bãi.",
       ],
     },
   },

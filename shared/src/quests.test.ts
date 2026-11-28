@@ -185,9 +185,9 @@ describe("nội dung nhiệm vụ (#19)", () => {
     return out;
   };
 
-  it("chuỗi chính: Luyện Khí (8 nhiệm vụ) -> Trúc Cơ (2) -> Kim Đan (5) -> Nguyên Anh (8) -> Hóa Thần chương 5 (3); mọi nhiệm vụ không lặp nằm trong chuỗi, trừ các việc phụ mang_hoan, giao_hoan (trùm theo đội), ba việc phụ ở Hàn Vân (#725), ba việc phụ ở Âm Sương (#756) và ba việc phụ ở Hắc Phong (#1450); Luyện Khí kết thúc ở tầng 9", () => {
+  it("chuỗi chính: Luyện Khí (8 nhiệm vụ) -> Trúc Cơ (2) -> Kim Đan (5) -> Nguyên Anh (8) -> Hóa Thần chương 5 (3) -> chương 6 (3); mọi nhiệm vụ không lặp nằm trong chuỗi, trừ các việc phụ mang_hoan, giao_hoan (trùm theo đội), ba việc phụ ở Hàn Vân (#725), ba việc phụ ở Âm Sương (#756) và ba việc phụ ở Hắc Phong (#1450); Luyện Khí kết thúc ở tầng 9", () => {
     const ids = chain();
-    expect(ids).toHaveLength(26); // 23 tới `thien_han_hoan` + ba nhiệm vụ chương 5 (#1465 giai đoạn 2 lát 2)
+    expect(ids).toHaveLength(29); // 23 tới `thien_han_hoan` + ba nhiệm vụ chương 5 (#1465 lát 2) + ba nhiệm vụ chương 6 (lát 3)
     // Việc phụ không có người đứng trước và không nằm trong chuỗi: hạ Xích Mãng (không an toàn khi solo) KHÔNG được chặn chuỗi chính
     expect(
       new Set([
@@ -209,6 +209,8 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "lh_phi_qua_ai",
         "lh_hang_lau",
         "lh_linh_ai_sach_nhieu",
+        "uv_dan_huyet_te",
+        "uv_chuong_thu_hon",
       ]),
     ).toEqual(new Set(QUESTS.filter((q) => !q.daily).map((q) => q.id)));
     expect(ids).not.toContain("mang_hoan");
@@ -243,6 +245,9 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "lang_hoang_vong_quan",
       "lang_hoang_lang_con",
       "lang_hoang_duong_mau",
+      "uy_van_vao_thanh",
+      "uy_van_so_tran",
+      "uy_van_phong_chu",
     ]);
   });
 
@@ -267,6 +272,8 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "luet_gio_han_van",
       "mang_hoan",
       "ren_trao_bach_kim",
+      "uv_chuong_thu_hon",
+      "uv_dan_huyet_te",
     ]);
     for (const q of side) expect(q.desc.startsWith("Việc phụ (không bắt buộc)"), q.id).toBe(true);
     for (const q of QUESTS)
