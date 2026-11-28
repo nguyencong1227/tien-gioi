@@ -2152,13 +2152,16 @@ function drawNpcSprite(id) {
       beard: true,
       prop: "hammer",
     },
-    // Tuyết Đao Quan (Lang Hoang, #1465 giai đoạn 2 lát 1): ba NPC giao việc phụ; ẢNH TẠM theo tông áo của `NpcDef.color` (B vẽ riêng sau)
+    // Tuyết Đao Quan (Lang Hoang, #1465 giai đoạn 2 lát 1): ba NPC giao việc phụ; Ngô Cự (mũ sắt, chỏm xanh) và Đỗ Thập Tam Nương (búi tóc cài trâm) có dáng riêng (B 29/11), Chu Bách Lượng còn ảnh theo tông áo của `NpcDef.color`
+    // Quan úy: mũ sắt chỏm lông xanh, giáo dài (B vẽ riêng, 29/11)
     quan_uy_tuyet_dao: {
       robe: 0x4a5a7a,
       trim: 0xdfe6f0,
       hair: 0x3a3a42,
       beard: true,
       prop: "spear",
+      head: "helm",
+      plume: 0x3a6ab0,
     },
     lai_buon_tuyet_dao: {
       robe: 0x8a6a3a,
@@ -2167,71 +2170,92 @@ function drawNpcSprite(id) {
       beard: false,
       prop: "pack",
     },
+    // Tán tu nữ: búi tóc cài trâm, gậy trúc
     do_thap_tam_nuong: {
       robe: 0x6a8a5a,
       trim: 0xe6c365,
       hair: 0x2b2623,
       beard: false,
       prop: "staff",
+      head: "bun",
     },
-    // Hai cao nhân chuỗi chính chương 5 (#1465 giai đoạn 2 lát 2): ẢNH TẠM theo tông áo của `NpcDef.color` (B vẽ riêng sau)
+    // Hai cao nhân chuỗi chính chương 5 (#1465 giai đoạn 2 lát 2): dáng đầu + đạo cụ riêng (B 29/11)
+    // Người xem cờ: nho sinh đội khăn, ôm bàn cờ vây nhỏ có quân đen trắng (B vẽ riêng, 29/11)
     doan_moc_thu: {
       robe: 0x4a8a8a,
       trim: 0xdfe6f0,
       hair: 0x2b2623,
       beard: false,
-      prop: "talisman",
+      prop: "board",
+      head: "scholar",
     },
+    // Lão tiều phu: nón rơm rộng vành, rìu vác vai, bó củi sau lưng
     lac_thanh_son: {
       robe: 0x7a6a4a,
       trim: 0xc9b592,
       hair: 0xd8d8d8,
       beard: true,
-      prop: "staff",
+      prop: "axe",
+      head: "straw",
     },
-    // Thợ rèn Uy Vân (D1 lát D2): ẢNH TẠM theo tông áo của `NpcDef.color`, búa rèn (B vẽ riêng sau)
+    // Thợ rèn Uy Vân (D1 lát D2): dáng đầu + búa rèn lớn riêng (B 29/11)
+    // Thợ rèn Uy Vân: khăn buộc trán, búa rèn LỚN đầu sắt đen, tia lửa
     tho_ren_uy_van: {
       robe: 0x5a3a4a,
       trim: 0xe8c25a,
       hair: 0x8a8a8a,
       beard: true,
-      prop: "hammer",
+      prop: "bigHammer",
+      head: "band",
+      bandColor: 0x2a2024,
     },
-    // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): ẢNH TẠM theo tông áo của `NpcDef.color` (B vẽ riêng sau)
+    // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): dáng đầu + đạo cụ riêng (B 29/11)
+    // Đô úy Uy Vân: mũ sắt chỏm lông đỏ, giáo dài
     do_uy_uy_van: {
       robe: 0x7a3a3a,
       trim: 0xdfe6f0,
       hair: 0x3a3a42,
       beard: true,
       prop: "spear",
+      head: "helm",
+      plume: 0xc03030,
     },
+    // Bà bán đèn đỏ: khăn trùm đầu, tóc bạc, xách đèn lồng đỏ
     dam_ba: {
       robe: 0x9a5a3a,
       trim: 0xf0d27a,
       hair: 0xd8d8d8,
       beard: false,
       prop: "lantern",
+      head: "shawl",
     },
+    // Lính mài đao: băng đỏ buộc trán, kiếm dài đang mài trên đá, tia lửa
     co_tan: {
       robe: 0xc0603a,
       trim: 0xe6c365,
       hair: 0x2b2623,
       beard: false,
-      prop: "staff",
+      prop: "blade",
+      head: "band",
+      bandColor: 0xc03030,
     },
+    // Đạo cô dò tin: mũ trùm đạo bào, dải phù
     dao_co_do_tin: {
       robe: 0x5a4a8a,
       trim: 0xdfe6f0,
       hair: 0x2b2623,
       beard: false,
       prop: "talisman",
+      head: "hood",
     },
+    // Phong chủ ghi sổ: mũ quan hai cánh, sổ sách + bút lông
     phong_chu: {
       robe: 0x3a3a4a,
       trim: 0x8a2a2a,
       hair: 0x2b2623,
       beard: true,
-      prop: "talisman",
+      prop: "ledger",
+      head: "wingcap",
     },
     tho_ren_han: { robe: 0x6a3f4a, trim: 0x9fd0ea, hair: 0x2c3a4a, beard: true, prop: "hammer" },
   }[id];
@@ -2264,6 +2288,57 @@ function drawNpcSprite(id) {
 
   if (cfg.beard) {
     s.tri(15, 16, 21, 16, 18, 24, cfg.hair);
+  }
+
+  // Dáng đầu riêng của NPC chương 5-6 (`cfg.head`; NPC cũ không có thì giữ nguyên từng điểm ảnh)
+  if (cfg.head === "straw") {
+    // nón rơm rộng vành
+    s.tri(18, 0, 3, 10.5, 33, 10.5, 0xd8b868);
+    s.line(3, 10.5, 33, 10.5, 0xa88840, 1.6);
+    s.line(10, 6, 12, 10, 0xb89850, 1);
+    s.line(24, 6, 26, 10, 0xb89850, 1);
+  } else if (cfg.head === "helm") {
+    // mũ sắt có gờ và chỏm lông
+    s.ellipse(18, 7, 7.6, 4.6, 0x8a94a0);
+    s.rect(10.4, 8, 15.2, 2, 0x6a727c);
+    s.rect(17, 3, 2, 6, 0xb8c0c8);
+    s.tri(16, 3.4, 20, 3.4, 18, 0, cfg.plume);
+    s.circle(18, 1.6, 1.8, cfg.plume);
+  } else if (cfg.head === "wingcap") {
+    // mũ quan hai cánh
+    s.rect(12, 2.6, 12, 6.2, 0x241c18);
+    s.rect(4.5, 5, 8, 1.8, 0x241c18);
+    s.rect(23.5, 5, 8, 1.8, 0x241c18);
+    s.rect(12, 7.6, 12, 1.2, 0xc9a24a);
+  } else if (cfg.head === "bun") {
+    // búi tóc cài trâm, tóc mai buông hai bên
+    s.circle(18, 3.8, 3.8, cfg.hair);
+    s.line(14, 2.4, 22.5, 4.4, 0xc9a24a, 1);
+    s.ellipse(11.4, 11, 1.8, 5, cfg.hair);
+    s.ellipse(24.6, 11, 1.8, 5, cfg.hair);
+  } else if (cfg.head === "shawl") {
+    // khăn trùm đầu
+    s.ellipse(18, 8.4, 8.4, 5.6, 0xa04a3a);
+    s.ellipse(18, 7.4, 7, 3.4, 0xc9604a);
+    s.tri(10, 12, 7, 24, 14, 17, 0xa04a3a);
+    s.tri(26, 12, 29, 24, 22, 17, 0xa04a3a);
+  } else if (cfg.head === "band") {
+    // băng buộc trán, hai đuôi bay
+    s.rect(11.4, 8.4, 13.2, 2, cfg.bandColor);
+    s.tri(11.4, 8.8, 5, 8, 7.4, 13, cfg.bandColor);
+  } else if (cfg.head === "scholar") {
+    // khăn nho sinh
+    s.rect(13.4, 1.6, 9.2, 5.6, 0x2b2623);
+    s.rect(11.4, 6.6, 13.2, 1.8, 0x6a8ab0);
+    s.tri(24, 7, 29, 10, 24, 11, 0x6a8ab0);
+  } else if (cfg.head === "hood") {
+    // mũ trùm đạo bào
+    s.ellipse(18, 9.6, 8.6, 7.6, cfg.robe);
+    s.ellipse(18, 12.6, 5.4, 5, 0xf2d7b6);
+    s.rect(15, 12, 2, 2, 0x241c18);
+    s.rect(19, 12, 2, 2, 0x241c18);
+    s.line(12, 14, 12, 22, cfg.trim, 1);
+    s.line(24, 14, 24, 22, cfg.trim, 1);
   }
 
   // Pháp khí / đạo cụ đặc trưng từng NPC
@@ -2316,6 +2391,58 @@ function drawNpcSprite(id) {
     s.line(28, 15, 28, 32, 0x5c3d24, 2);
     s.rect(24, 12, 8, 5, 0x6e737b);
     s.rect(25, 13, 6, 2, 0x9aa0a8);
+  } else if (cfg.prop === "board") {
+    // Bàn cờ vây nhỏ ôm trước ngực: gỗ vàng, lưới, quân đen trắng
+    s.rect(6, 19, 11, 11, 0xc8a050);
+    s.rect(7, 20, 9, 9, 0xd8b868);
+    for (const o of [9.4, 11.6, 13.8]) {
+      s.line(o, 20, o, 29, 0x7a5a28, 0.6);
+      s.line(7, o + 10.4, 16, o + 10.4, 0x7a5a28, 0.6);
+    }
+    s.circle(9.5, 23, 1.1, 0x1c1816);
+    s.circle(13.6, 25, 1.1, 0xf4f0e8);
+    s.circle(11.5, 27.4, 1.1, 0x1c1816);
+    s.circle(14.2, 22, 1.1, 0xf4f0e8);
+  } else if (cfg.prop === "axe") {
+    // Tiều phu: rìu vác bên phải (cán gỗ, lưỡi thép), bó củi buộc dây sau lưng
+    s.line(28, 11, 28, 34, 0x5c3d24, 2);
+    s.tri(28, 10, 34.4, 12.4, 28, 18, 0xb8c0c8);
+    s.tri(28, 11.6, 32.4, 13, 28, 16.4, 0xe8eef2);
+    s.rect(3, 16, 8, 15, 0x7a5232);
+    for (const y of [18, 22, 26, 30]) s.circle(4, y, 1.8, 0xc99a5a);
+    s.line(3, 19, 11, 19, 0x4a3320, 1);
+    s.line(3, 27, 11, 27, 0x4a3320, 1);
+  } else if (cfg.prop === "blade") {
+    // Lính mài đao: kiếm dài nằm trên đá mài, tia lửa
+    s.line(8, 30, 30, 24, 0xc8d0d8, 2);
+    s.line(8, 31, 30, 25, 0x8a929a, 1);
+    s.tri(30, 23, 34, 23, 31.4, 26.6, 0xe8eef2);
+    s.rect(4, 29, 7, 4, 0x5c4a3a);
+    s.rect(5, 29, 5, 1.6, 0x8a7a6a);
+    s.rect(22, 30, 10, 3, 0x6a6a72);
+    s.set(15, 27, 0xffd36b);
+    s.set(19, 25, 0xffd36b);
+    s.set(24, 27, 0xff8a3a);
+  } else if (cfg.prop === "ledger") {
+    // Phong chủ: sổ sách mở trong tay trái, bút lông trong tay phải
+    s.rect(4, 19, 10, 12, 0x5c3d24);
+    s.rect(5, 20, 8, 10, 0xe8dcc0);
+    s.line(9, 20, 9, 30, 0x8a6a40, 1);
+    for (const y of [22, 24.5, 27]) {
+      s.line(5.6, y, 8.4, y, 0x6a5a40, 0.8);
+      s.line(9.6, y, 12.4, y, 0x6a5a40, 0.8);
+    }
+    s.line(28, 14, 28, 30, 0x5c3d24, 1.6);
+    s.tri(27, 14, 29, 14, 28, 10, 0x2b2623);
+  } else if (cfg.prop === "bigHammer") {
+    // Thợ rèn Uy Vân: búa rèn lớn đầu sắt đen, cán dày, tia lửa
+    s.line(28, 14, 28, 34, 0x5c3d24, 2.6);
+    s.rect(21.5, 8, 13, 7, 0x4a4f58);
+    s.rect(22.5, 9, 11, 2, 0x9aa0a8);
+    s.rect(21.5, 14, 13, 1.4, 0x2a2e34);
+    s.set(20, 6, 0xffd36b);
+    s.set(36 - 1, 7, 0xff8a3a);
+    s.set(19, 10, 0xff8a3a);
   } else if (cfg.prop === "spear") {
     // Trạm úy cầm giáo dài: cán gỗ, đầu giáo kim loại nhọn — vũ khí trấn thủ cửa ải
     s.line(30, 3, 30, 36, 0x6e5a3a, 2);
