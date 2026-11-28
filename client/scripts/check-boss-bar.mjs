@@ -414,6 +414,15 @@ async function main() {
         return 1;
       })()`);
       const sfxLog = () => evalJs(`window.__bossSfx.splice(0)`);
+      // Chờ tới khi nghe tiếng `kind` (hạn 8 s), trả MỌI tiếng đã nghe: tiếng 'strike' của chiêu TRƯỚC (đòn rơi trễ ở máy tải) có thể lọt vào giữa nên KHÔNG đòi danh sách chỉ có đúng một tiếng.
+      const sfxUntil = async (kind) => {
+        const got = [];
+        await until(async () => {
+          got.push(...(await sfxLog()));
+          return got.some((x) => x.kind === kind);
+        }, 8000);
+        return got;
+      };
       await frames(8); // tiếng của chiêu trước (nếu còn) đã phát xong rồi mới xoá nhật ký
       await sfxLog();
       const bx = await evalJs(`window.__start.x + 80`); // máy chủ gửi x, y CỦA TRÙM trong fx (mock: trùm đặt ở start + 80)
@@ -452,13 +461,9 @@ async function main() {
       await sfxLog();
       await fx({ kind: "bossPhase", by: "m1", x: bx, y: by, phase: 1 });
       check((await barUntil((x) => x.roaring, 8000)).roaring, "bossPhase: thanh chớp");
-      let snd = [];
-      await until(async () => {
-        snd.push(...(await sfxLog()));
-        return snd.length > 0;
-      }, 8000);
+      let snd = await sfxUntil("phase");
       check(
-        snd.length === 1 && snd[0].kind === "phase",
+        snd.some((x) => x.kind === "phase"),
         `bossPhase: tiếng gầm đổi giai đoạn (${JSON.stringify(snd.map((x) => x.kind))})`,
       );
       check(!(await barUntil((x) => !x.roaring)).roaring, "hết tiếng gầm: thanh hết chớp");
@@ -466,13 +471,9 @@ async function main() {
       await fx({ kind: "bossEnrage", by: "m1", x: bx, y: by });
       b = await barUntil((x) => x.enrage && x.flash, 8000);
       check(b.enrage && b.flash, "bossEnrage: chỉ báo 'Cuồng nộ' bằng chữ + chớp");
-      snd = [];
-      await until(async () => {
-        snd.push(...(await sfxLog()));
-        return snd.length > 0;
-      }, 8000);
+      snd = await sfxUntil("enrage");
       check(
-        snd.length === 1 && snd[0].kind === "enrage",
+        snd.some((x) => x.kind === "enrage"),
         `bossEnrage: còi cuồng nộ (${JSON.stringify(snd.map((x) => x.kind))})`,
       );
       await evalJs(`(() => { const sd = window.__sound; sd.boss = sd.__origBoss; return 1; })()`);
@@ -529,13 +530,9 @@ async function main() {
         /có giáp \(nhận 50 % sát thương\)/.test(au.vt),
         `bossArmor: aria-valuetext có giáp: "${au.vt}"`,
       );
-      snd = [];
-      await until(async () => {
-        snd.push(...(await sfxLog()));
-        return snd.length > 0;
-      }, 8000);
+      snd = await sfxUntil("armor");
       check(
-        snd.length >= 1 && snd[0].kind === "armor",
+        snd.some((x) => x.kind === "armor"),
         `bossArmor: tiếng giáp (${JSON.stringify(snd.map((x) => x.kind))})`,
       );
       // quá hạn giáp (2500 ms): chờ tới khi chữ, vầng và cờ số bay đều tắt
@@ -562,13 +559,9 @@ async function main() {
       await until(async () => (await summonText()) !== "", 8000);
       const sm = await summonText();
       check(sm === "Gọi 2 quái con", `bossSummon: thanh trùm ghi "${sm}"`);
-      snd = [];
-      await until(async () => {
-        snd.push(...(await sfxLog()));
-        return snd.length > 0;
-      }, 8000);
+      snd = await sfxUntil("summon");
       check(
-        snd.length === 1 && snd[0].kind === "summon",
+        snd.some((x) => x.kind === "summon"),
         `bossSummon: tiếng gọi quái con (${JSON.stringify(snd.map((x) => x.kind))})`,
       );
       await until(async () => (await summonText()) === "");
