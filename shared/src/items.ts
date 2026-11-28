@@ -422,6 +422,26 @@ export const ITEMS: ItemDef[] = [
     desc: "Mảnh giấy sổ dính máu khô, còn một nét chữ và nửa dấu đóng; ghép đủ các mảnh mới đọc được con số ghi trên đó.",
     color: 0x8a2a2a,
   },
+  // Nguyên liệu Hóa Thần của Uy Vân Kinh (D1 #1466 lát D2, `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 5.1): hai món từ ma vật trong bãi; nguồn: Huyết Ảnh Tinh, Phi Cương Tủy (`NGUON_NOI_DUNG.md` mục 3).
+  // Dùng để rèn hài và ngọc bội bộ V ở thợ rèn Mặc Lão Thiết (`recipes.ts`), nên không phải "nguyên liệu chết". Độ hiếm 3 như nguyên liệu Lang Hoang.
+  {
+    id: "huyet_anh_tinh",
+    name: "Huyết Ảnh Tinh",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Giọt máu đông thành tinh thể đỏ sẫm khi Huyết Ảnh tan, soi lên đèn thấy bóng người quằn quại bên trong.",
+    color: 0xb03a4a,
+  },
+  {
+    id: "tuy_phi_cuong",
+    name: "Tủy Phi Cương",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Tủy xương Cương Thi, đen đặc như nhựa, để trong hũ vẫn tự bò lên miệng hũ.",
+    color: 0x7a8a7a,
+  },
   // Đan cấp 3 (M7.5c): cùng hiệu ứng với đan cấp 2, hồi nhiều hơn (hồi huyết 40 -> 70 -> 90 %); độ hiếm 3 (tiên phẩm, ◆◆◆) để phân biệt với đan cấp 2 (bảo phẩm, ◆◆) trong túi (nit B, M7.9)
   {
     id: "thuong_hoi_huyet_dan",
@@ -1232,7 +1252,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: bookIdOf("tam_kiem_vo_hinh"), chance: 0.2, min: 1, max: 1 },
     { itemId: bookIdOf("thai_son_ap_dinh"), chance: 0.2, min: 1, max: 1 },
   ],
-  // Quái Hóa Thần của Uy Vân Kinh (D1 #1466 lát A1 chương 6): CHƯA sinh. Bảng rơi TẠM chỉ có đan cấp 3 có sẵn; nguyên liệu riêng (Huyết Ảnh Tinh, Mảnh sổ huyết trận), bộ V và sách chiêu `reqRealm` 5 thêm ở các lát sau.
+  // Quái Hóa Thần của Uy Vân Kinh (D1 #1466 lát A1 chương 6): đan cấp 3 có sẵn, nguyên liệu riêng (Huyết Ảnh Tinh, Tủy Phi Cương: lát D2), mảnh sổ huyết trận (cốt truyện chương 6) và sách chiêu `reqRealm` 5 (lát F).
   nga_quy: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
@@ -1243,33 +1263,41 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   huyet_anh: [
     { itemId: "manh_so_tran", chance: 0.3, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 6.1): 25 con ~ 7 mảnh
+    { itemId: "huyet_anh_tinh", chance: 0.4, min: 1, max: 2 }, // nguyên liệu hài / ngọc bội bộ V (lát D2)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   cuong_thi: [
+    { itemId: "tuy_phi_cuong", chance: 0.45, min: 1, max: 2 }, // nguyên liệu hài / ngọc bội bộ V (lát D2)
     { itemId: bookIdOf("am_hoa_thieu_cot"), chance: 0.008, min: 1, max: 1 }, // Phần Thi Quyết (lát F): xác chết luyện lửa đen
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   huyet_mi: [
     { itemId: "manh_so_tran", chance: 0.3, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 6.2): bám mùi máu, mảnh sổ dính trên người
+    { itemId: "huyet_anh_tinh", chance: 0.35, min: 1, max: 2 }, // nguyên liệu hài / ngọc bội bộ V (lát D2)
     { itemId: bookIdOf("huyet_ma_thon_thien"), chance: 0.01, min: 1, max: 1 }, // Thôn Huyết Ma Chưởng (lát F)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   huyet_sat_chan_truyen: [
+    { itemId: "tuy_phi_cuong", chance: 0.4, min: 1, max: 2 }, // nguyên liệu hài / ngọc bội bộ V (lát D2)
     { itemId: bookIdOf("huyet_ma_thon_thien"), chance: 0.006, min: 1, max: 1 }, // Thôn Huyết Ma Chưởng (lát F), hiếm hơn Huyết Mị
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
   ],
-  // Trùm Uy Vân Kinh (D1 #1466 lát E chương 6): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu riêng, mảnh sổ huyết trận, sách chiêu Hóa Thần của Uy Vân thêm ở các lát sau); rơi chắc, đội chia nhau.
+  // Trùm Uy Vân Kinh (D1 #1466 lát E chương 6): đan cấp 3 rơi chắc (đội chia nhau), nguyên liệu hài / ngọc bội bộ V (lát D2) và sách chiêu Hóa Thần của Uy Vân (lát F).
   huyet_hai_lao_ma: [
+    { itemId: "huyet_anh_tinh", chance: 0.8, min: 1, max: 2 }, // lát D2: trùm nhỏ rơi nguyên liệu hài / ngọc bội bộ V ít hơn trùm chương
+    { itemId: "tuy_phi_cuong", chance: 0.6, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
     // Huyết Lao Ma Công là công pháp riêng của lão ma (nguồn: thả từ chính hắn): trùm nhỏ rơi 30 % (đội 2-4 người chia nhau)
     { itemId: bookIdOf("huyet_lao_khon_thien"), chance: 0.3, min: 1, max: 1 },
   ],
   huyet_ma_ho_phap: [
+    { itemId: "huyet_anh_tinh", chance: 1, min: 2, max: 4 }, // lát D2: trùm chương rơi CHẮC nguyên liệu hài / ngọc bội bộ V (đội chia nhau)
+    { itemId: "tuy_phi_cuong", chance: 1, min: 1, max: 3 },
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
     // Trùm chương rơi CẢ BA kinh quyển Hóa Thần của Uy Vân (như Thiên Lang Vương rơi ba quyển Lang Hoang): 20 % mỗi quyển

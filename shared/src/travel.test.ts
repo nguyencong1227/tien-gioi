@@ -90,13 +90,14 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "doan_moc_thu",
       "lac_thanh_son",
     ]);
-    // Uy Vân Kinh: năm NPC giao / dẫn chuỗi chương 6 (#1465 giai đoạn 2 lát 3)
+    // Uy Vân Kinh: năm NPC giao / dẫn chuỗi chương 6 (#1465 giai đoạn 2 lát 3) + thợ rèn Mặc Lão Thiết (D1 #1466 lát D2)
     expect(npcsOfMap(UY_VAN_ID).map((n) => n.id)).toEqual([
       "do_uy_uy_van",
       "dam_ba",
       "co_tan",
       "dao_co_do_tin",
       "phong_chu",
+      "tho_ren_uy_van",
     ]);
     // mọi NPC thuộc đúng một bản đồ có thật
     expect(

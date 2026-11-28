@@ -138,6 +138,7 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | Đàm bà | Dam ba, dam ba, Đàm Bà | Bà bán đèn đỏ ở cổng Uy Vân Kinh (nhân vật gốc, chương 6); 'bà' viết thường như 'Hà lão'. |
 | Thanh Tố | Thanh To, thanh to | Đạo cô dò tin ở Uy Vân Kinh (nhân vật gốc, chương 6). |
 | Tạ Hoài Chu | Ta Hoai Chu, ta hoai chu | Phong chủ ghi sổ huyết trận (nhân vật gốc, chương 6). |
+| Mặc Lão Thiết | Mac Lao Thiet, mac lao thiet | Thợ rèn Uy Vân Kinh, rèn hài và ngọc bội Hóa Thần từ nguyên liệu ma vật (nhân vật gốc, chương 6). |
 | Cố Tẫn | Co Tan, co tan | Lính mài đao ở Uy Vân Kinh, mơ thấy mặt trời cháy (nhân vật nguồn, chương 5-6). |
 | Phong chủ | Phong chu, Phong Chu, phong chu, Phong Chủ | Chức danh người ghi sổ huyết trận (chương 6); 'chủ' viết thường. |
 | Liệt Dương Tông | Liet Duong Tong, liet duong tong | Tông phái tử chiến ở Huyết Lương chi biến (nguồn, chương 5-6): tên tông trong truyện, KHÔNG phải tông môn của người chơi. |

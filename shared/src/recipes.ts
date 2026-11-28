@@ -189,6 +189,25 @@ export const HOA_THAN_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Hài và ngọc bội bộ V Hóa Thần (D1 #1466 lát D2): rèn ở thợ rèn Mặc Lão Thiết (`tho_ren_uy_van`, bản đồ `uy_van`), nguyên liệu từ ma vật trong bãi Uy Vân Kinh (Huyết Ảnh Tinh từ Huyết Ảnh / Huyết Mị,
+// Tủy Phi Cương từ Cương Thi / Huyết Sát Chân Truyền; hai trùm rơi thêm). Phí Linh thạch ~x2,8 phí hài / ngọc bội bộ IV (7.500). TÁCH khỏi `HOA_THAN_RECIPES` (ba món chính rèn ở Lang Hoang): mô hình kinh tế
+// `hoa-than-kinh-te.ts` tính bộ V theo ba món chính, hài / ngọc bội là đồ ô riêng (`ASSUME.useOwnerGear` tắt) nên không vào phí bộ V.
+const ru = (id: string, output: string, coin: number, inputs: [string, number][]): RecipeDef => ({
+  ...r(id, output, inputs),
+  npcId: "tho_ren_uy_van",
+  coin,
+});
+export const UY_VAN_RECIPES: RecipeDef[] = [
+  ru("ren_huyet_anh_ngoa", "huyet_anh_ngoa", 21000, [
+    ["huyet_anh_tinh", 8],
+    ["tuy_phi_cuong", 6],
+  ]),
+  ru("ren_huyet_tinh_boi", "huyet_tinh_boi", 21000, [
+    ["huyet_anh_tinh", 10],
+    ["tuy_phi_cuong", 4],
+  ]),
+];
+
 // Đan hộ đạo (nghề nhỏ lát 1, #514/#763): luyện ở Lò đan (`lao_dan`, trạm alchemy) ở Lạc Hà. Nguyên liệu là đồ quái rơi ĐÃ CÓ,
 // theo vùng săn của mỗi lần đột phá: LK (quái Lạc Hà) / TC (Xích Mãng, boss Lạc Hà) / KD (Âm Sương). Phí Linh thạch là chỗ xả tiền.
 // Số liệu EV (tại sao `coin` và nguyên liệu này): docs/NGHE_NHO_KINH_TE.md. `forRealm` của mỗi đan tăng dần theo `coin` (test giữ).
@@ -307,6 +326,7 @@ export const RECIPES: RecipeDef[] = [
   ...OWNER_GEAR_RECIPES,
   ...NGUYEN_ANH_RECIPES,
   ...HOA_THAN_RECIPES,
+  ...UY_VAN_RECIPES,
   ...PHU_RECIPES,
 ];
 

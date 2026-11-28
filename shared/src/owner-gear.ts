@@ -53,6 +53,21 @@ export const OWNER_GEAR_ITEMS: ItemDef[] = [
       reqTier: 0,
     },
   ),
+  // Bộ V (Hóa Thần sơ kỳ, D1 #1466 lát D2): rèn ở thợ rèn Mặc Lão Thiết (`tho_ren_uy_van`, Uy Vân Kinh) từ Huyết Ảnh Tinh + Tủy Phi Cương. Giáp +1 theo bậc; TỐC ĐỘ GIỮ +24 như bộ IV
+  // (`docs/KHUNG_HOA_THAN.md` mục 4.2: tốc độ không tăng thêm sau Nguyên Anh, tăng nữa làm lệch dự đoán di chuyển)
+  equip(
+    "huyet_anh_ngoa",
+    "Huyết Ảnh Ngoa",
+    4,
+    "Hài thêu chỉ đỏ sẫm, bước đi để lại một vệt bóng chạy theo sau.",
+    0xa83a48,
+    {
+      slot: "boots",
+      stats: { speed: 24, guard: 7 },
+      reqRealm: 5,
+      reqTier: 0,
+    },
+  ),
   // ---------- Ngọc bội: khí huyết + linh lực (Kim Đan trở lên thêm giảm hồi chiêu) ----------
   equip("tho_nguyet_boi", "Thố Nguyệt Bội", 1, "Ngọc bội trắng như trăng thố.", 0xd8d4c4, {
     slot: "jade",
@@ -96,6 +111,20 @@ export const OWNER_GEAR_ITEMS: ItemDef[] = [
       slot: "jade",
       stats: { hp: 400, mp: 125, cdr: 6 },
       reqRealm: 4,
+      reqTier: 0,
+    },
+  ),
+  // Bộ V (Hóa Thần sơ kỳ, D1 #1466 lát D2): hp 400 -> 719 và mp 125 -> 193 theo tỉ lệ khung (x1,80 / x1,54: cùng tỉ lệ bào / phù V so với bộ IV); giảm hồi chiêu +1 theo bậc
+  equip(
+    "huyet_tinh_boi",
+    "Huyết Tinh Bội",
+    4,
+    "Ngọc bội đỏ như giọt máu đọng, mát tay, nhìn lâu thấy bên trong có sợi tơ cuộn.",
+    0xc04a58,
+    {
+      slot: "jade",
+      stats: { hp: 719, mp: 193, cdr: 7 },
+      reqRealm: 5,
       reqTier: 0,
     },
   ),
@@ -163,6 +192,8 @@ export const OWNER_GEAR_VALUE: Record<string, number> = {
   giao_chau_boi: 9000,
   tuyet_hanh_ngoa: 12000, // bộ IV (M7.5c): thần phẩm, cao hơn bộ III (10000); luôn thấp hơn phí rèn
   han_tinh_boi: 12000,
+  huyet_anh_ngoa: 33600, // bộ V (D1 lát D2): ~x2,8 bộ IV như kiếm / bào / phù V; luôn thấp hơn phí rèn + nguyên liệu
+  huyet_tinh_boi: 33600,
   ho_than_an: 2000,
   hap_linh_chau: 2000,
   xich_diem_an: 4500,

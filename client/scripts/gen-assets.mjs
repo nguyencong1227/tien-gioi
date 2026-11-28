@@ -1724,6 +1724,7 @@ const BOOTS = {
   suong_van_ngoa: [0xa9c6d8, 0xeaf6fa],
   giao_anh_ngoa: [0x2e5a7a, 0x6fc3e6],
   tuyet_hanh_ngoa: [0xa4c4d8, 0x2f5f9a], // Nguyên Anh (M7.5c): hài tuyết, miệng và đế xanh sẫm
+  huyet_anh_ngoa: [0xa83a48, 0x3e1820], // Hóa Thần (D1 lát D2, ẢNH TẠM bằng bảng màu): hài đỏ sẫm, miệng và đế gần đen
 };
 const JADES = {
   tho_nguyet_boi: [0xe6e0cc, 0xb8b09a],
@@ -1731,6 +1732,7 @@ const JADES = {
   suong_linh_boi: [0xa4c4d8, 0xe6f1f5],
   giao_chau_boi: [0x3a6e92, 0x7fd0f0],
   han_tinh_boi: [0xbfe4f6, 0x3a86b8], // Nguyên Anh (M7.5c): sao băng sáu cánh
+  huyet_tinh_boi: [0xc04a58, 0xffc0c8], // Hóa Thần (D1 lát D2, ẢNH TẠM): tinh thể thoi đỏ, vân sáng
 };
 const TREASURE_ICONS = {
   ho_than_an: [0x6a8caf, 0xd8e6f2],
@@ -1945,6 +1947,9 @@ const OUTLINED_ICONS = new Set([
   "kiem_nanh_nguyet",
   "bao_huyet_nguyet",
   "phu_hon_thien_lang",
+  // Hóa Thần của Uy Vân Kinh (D1 lát D2): ngọc bội hồng nhạt và tủy xương nhạt trên ô túi nhạt
+  "huyet_tinh_boi",
+  "tuy_phi_cuong",
 ]);
 
 function drawItemIcon(id) {
@@ -2159,6 +2164,25 @@ function drawItemIcon(id) {
     for (const x of [10, 13, 16]) s.line(x, 12, x, 13.6, 0xf0c25a, 1);
     s.set(8, 8, 0x2a1a16);
     s.set(12, 7, 0x2a1a16);
+  } else if (id === "huyet_anh_tinh") {
+    // Huyết Ảnh Tinh (D1 lát D2, ẢNH TẠM): tinh thể đỏ sẫm hình giọt đông, bóng người mờ bên trong, quầng đỏ nhạt
+    s.circle(12, 12, 10, 0xb03a4a, 40);
+    s.tri(12, 2, 6, 12, 18, 12, 0xb03a4a);
+    s.ellipse(12, 15, 6.4, 5.6, 0x8e2a3a);
+    s.tri(12, 6, 9, 12, 15, 12, 0xd86070, 180);
+    s.circle(12, 11, 1.6, 0x3a1018, 200); // đầu
+    s.line(12, 12.6, 12, 17.5, 0x3a1018, 1.2); // thân
+    s.line(9.6, 14.2, 14.4, 14.2, 0x3a1018, 1); // tay
+    s.set(9, 9, 0xffffff, 200);
+  } else if (id === "tuy_phi_cuong") {
+    // Tủy Phi Cương (D1 lát D2, ẢNH TẠM): đoạn xương rỗng đầy tủy đen đặc, một vệt tủy trào lên miệng
+    s.rect(8, 8, 8, 12, 0xd6d2c2);
+    s.rect(9, 9, 6, 10, 0x2a2e2a);
+    s.ellipse(12, 7.5, 5, 2.4, 0xe6e2d2);
+    s.ellipse(12, 20, 5, 2.4, 0xc4c0b0);
+    s.rect(11, 3, 2, 5, 0x3c4a3c);
+    s.circle(12, 3, 1.6, 0x5a6e5a);
+    s.line(10, 11, 14, 11, 0x7a8a7a, 1);
   } else if (id === "manh_so_tran") {
     // Mảnh sổ huyết trận (#1465 lát 3, ẢNH TẠM): mảnh giấy ố rách mép, vài nét chữ đỏ sẫm và nửa dấu đóng tròn
     s.tri(5, 19, 5, 5, 19, 4, 0xd8c8a0);
@@ -2388,6 +2412,13 @@ function drawItemIcon(id) {
       s.line(9.4, 12, 14.6, 15, 0xffffff, 1);
       s.line(14.6, 12, 9.4, 15, 0xffffff, 1);
       hole(12, 7.6);
+    } else if (id === "huyet_tinh_boi") {
+      // Huyết Tinh (D1 lát D2, ẢNH TẠM): tinh thể thoi đứng, một sợi tơ sáng cuộn bên trong, dây xỏ ở đỉnh
+      sdfShape(s, sdDiamond(12, 13.5, 6, 9), main, accent);
+      s.line(12, 8, 12, 19, accent, 1, 200);
+      s.line(9.2, 13.5, 14.8, 13.5, accent, 1, 140);
+      s.circle(10.2, 11.6, 1.2, 0xffffff, 200);
+      hole(12, 5.6);
     } else {
       // Giao Châu: giọt châu (tròn dưới, nhọn trên) có vòng vảy rồng và vệt sáng
       const drop = sdUnion(
@@ -2696,6 +2727,14 @@ function drawNpcSprite(id) {
       beard: true,
       prop: "staff",
     },
+    // Thợ rèn Uy Vân (D1 lát D2): ẢNH TẠM theo tông áo của `NpcDef.color`, búa rèn (B vẽ riêng sau)
+    tho_ren_uy_van: {
+      robe: 0x5a3a4a,
+      trim: 0xe8c25a,
+      hair: 0x8a8a8a,
+      beard: true,
+      prop: "hammer",
+    },
     // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): ẢNH TẠM theo tông áo của `NpcDef.color` (B vẽ riêng sau)
     do_uy_uy_van: {
       robe: 0x7a3a3a,
@@ -2947,6 +2986,7 @@ function buildAtlas() {
     "co_tan",
     "dao_co_do_tin",
     "phong_chu",
+    "tho_ren_uy_van",
     "lao_dan",
     "tran_uy",
     "lao_phu",
@@ -3010,6 +3050,9 @@ function buildAtlas() {
     "hon_tinh_thien_lang",
     "manh_ao_liet_duong",
     "manh_so_tran",
+    // Hóa Thần của Uy Vân Kinh (D1 lát D2): 2 nguyên liệu (hài và ngọc bội vẽ theo bảng BOOTS / JADES ở trên)
+    "huyet_anh_tinh",
+    "tuy_phi_cuong",
     "kiem_nanh_nguyet",
     "bao_huyet_nguyet",
     "phu_hon_thien_lang",
