@@ -2503,6 +2503,87 @@ Lệnh: `nice -n 10 npm run soak -w server -- --bots=100 --minutes=10 --m7 --bos
    - Bổ sung tầng cảnh giới tối thiểu tier 2 cho nhiệm vụ Hóa Thần (`realm === 5`).
    - Cập nhật bộ lọc loại trừ trùm khi tìm quái rơi đồ dã ngoại (`d.monster !== "thien_lang_vuong" && d.monster !== "huyet_ma_ho_phap"`).
 
+---
+
+## 45. Đo tải đa phòng (11 phòng) và kiểm chứng nạp lười gói Atlas Hóa Thần trên bản main mới (Dev C, 29/11/2026, Refs #1600, #1601, #1604, #1605, #1607)
+
+### 45.1. Bối cảnh & Mục tiêu đo lường
+Sau khi toàn bộ gói atlas Hóa Thần riêng nạp lười (`atlas:hoa_than`, PR #1600 & #1604), 10 NPC mới có tranh riêng (#1602), dữ liệu chặn đường Hóa Thần (#1601) và ca kiểm tích hợp Colyseus thật (#1607) được hợp nhất hoàn chỉnh vào `main`, tiến hành đợt đo đạc thử tải cuối cùng nhằm:
+1. **Kiểm chứng nạp lười (lazy loading) của gói atlas Hóa Thần:**
+   - Xác nhận client khi vào các bản đồ thường (Lạc Hà, Hắc Phong, Âm Sương, Hàn Vân, Linh Hư) **hoàn toàn KHÔNG phát sinh bất kỳ yêu cầu mạng (HTTP request) nào** tới gói `atlas:hoa_than` khi chưa có quái Hóa Thần trong tầm nhìn (`StateView`).
+   - Xác nhận khi người chơi tiến vào bản đồ Hóa Thần (`lang_hoang`, `uy_van`) hoặc khi quái Hóa Thần xuất hiện, gói được tải ngay lập tức qua URL có băm SHA-256 từ `manifest.json`.
+   - Đánh giá dung lượng tải mạng và bộ nhớ đồ họa (RAM/VRAM) của client.
+2. **Đo tải đa phòng (11 phòng Colyseus đồng thời trên bản main mới):**
+   - 6 phòng thế giới thường: `lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`.
+   - 1 phòng bí cảnh: `bi_canh_linh_hu`.
+   - 4 phòng đấu trường solo: `arena_lac_ha`, `arena_hac_phong`, `arena_am_suong`, `arena_han_van`.
+   - Đo bộ nhớ máy chủ (VmRSS) theo 3 mốc (cơ sở 0 phòng $\rightarrow$ 6 phòng world $\rightarrow$ 11 phòng đầy đủ).
+   - Đo thời gian xử lý tick vòng lặp 20 Hz (`update` của Colyseus).
+   - Đo chi tiết lượng patch byte/tick và băng thông RX mạng trên từng bản đồ (đặc biệt là 2 bản đồ Hóa Thần mới).
+
+### 45.2. Kết quả kiểm chứng cơ chế Nạp Lười Gói Atlas Hóa Thần (Chrome thật qua CDP)
+
+Kịch bản kiểm thử Chrome headless thật: `client/scripts/check-atlas-hoa-than.mjs` (5/5 ca ĐẠT 100%):
+
+| Ca kiểm thử thực tế | Bản đồ / Tình huống | Hành vi yêu cầu mạng gói `atlas:hoa_than` | Trạng thái Texture & Khung hình hiển thị | Đánh giá |
+|---|---|---|---|:---:|
+| **Ca 1 (Bản đồ Hóa Thần)** | `lang_hoang` / `uy_van` (chưa có quái) | Tải ngay lập tức 2 tệp (`atlas.png`, `atlas.json`) qua URL băm SHA-256 | Texture `atlas-hoa-than` có mặt; 10 loài Hóa Thần dùng khung riêng đúng cỡ (64x58, 88x80...) | **ĐẠT** |
+| **Ca 2 (Bản đồ thường - Tải lười)** | `lac_ha`, `am_suong` (quái thường) | **0 yêu cầu tải gói** (hoàn toàn không gọi mạng) | `textures.exists("atlas-hoa-than") === false`; quái thường dùng atlas chính | **ĐẠT** |
+| **Ca 2b (Quái Hóa Thần xuất hiện ở map thường)** | Đột ngột xuất hiện Lang Vương | Gửi yêu cầu nạp gói ngay khi quái vào tầm nhìn | Tự động chuyển đổi sprite sang khung riêng sau khi gói về | **ĐẠT** |
+| **Ca 3 (Gói bị chặn / 404)** | Mạng lỗi, không có gói | Client nhận 404 không treo | Quái tự động rơi về khung bí danh ở atlas chính (`atlas.png`), hiện đủ hình không ô trống | **ĐẠT** |
+| **Ca 4 (Tệp ảnh gói lỗi)** | `atlas.png` lỗi 404 | Không nạp nửa vời, huỷ texture dở dang | Giữ khung bí danh ở atlas chính, hoạt ảnh vẫn chạy | **ĐẠT** |
+| **Ca 5 (Gói về muộn / lag mạng)** | Mạng chậm, giữ phản hồi | Hiện khung bí danh trước, cập nhật sau | Gói về thì sprite đang sống đổi ngay sang khung riêng mượt mà | **ĐẠT** |
+
+#### Đánh giá dung lượng mạng và bộ nhớ đồ họa client:
+- **Dung lượng mạng tải gói:** Gói `atlas:hoa_than` có dung lượng nén gộp chỉ **~60 KB** (ảnh PNG 43,45 KB + JSON 17,2 KB), thấp hơn rất nhiều so với ngân sách trần cho phép (`perf-budget.json`: trần 200 KB).
+- **Bộ nhớ đồ họa (VRAM/RAM) trên client:**
+  - Ở 4 bản đồ thường (Lạc Hà, Hắc Phong, Âm Sương, Hàn Vân), việc không nạp gói giúp tiết kiệm 100% bộ nhớ texture phụ cho người chơi mới và người chơi các chương đầu. Atlas chính giữ nguyên chiều cao 1872 px $\le$ trần 2048 px.
+  - Khi nạp gói ở bản đồ Hóa Thần, texture riêng (kích thước nén 512x512) chỉ chiếm thêm ~1 MB RAM GPU, không gây áp lực bộ nhớ cho client di động/web.
+
+### 45.3. Bảng đo RAM (VmRSS) Máy chủ theo Số phòng hoạt động (Bản main mới)
+
+| Mốc trạng thái phòng | Số phòng Colyseus | RAM VmRSS (MB) | Tăng so với cơ sở | Tăng trung bình / phòng |
+|---|---:|---:|---:|---:|
+| Cơ sở (Server mới khởi động, 0 phòng) | 0 | **143 MB** | 0 MB | — |
+| 6 phòng thế giới thường (`MAPS`) | 6 | **176 MB** | +33 MB | ~5,5 MB / phòng |
+| 11 phòng đầy đủ (6 world + 1 bí cảnh + 4 đấu trường) | **11** | **181 MB** | **+38 MB** | **~3,5 MB / phòng** |
+
+> **Nhận xét:**
+> - Bộ nhớ cơ sở của tiến trình Node.js server là 143 MB.
+> - Khi mở 6 bản đồ thế giới thường với tilemap và hệ thống sinh quái đầy đủ, VmRSS tăng thêm 33 MB (trung bình 5,5 MB/phòng).
+> - Khi mở thêm 1 phòng bí cảnh và 4 phòng đấu trường solo chặn đường (`arena_*`), VmRSS chỉ tăng thêm 5 MB (từ 176 lên 181 MB, tức ~1 MB/phòng phụ trợ).
+> - Tổng thể 11 phòng chỉ chiếm **181 MB RAM**, hoàn toàn an toàn và nhẹ nhàng trên VPS/máy chủ.
+
+### 45.4. Thời gian xử lý tick tổng của Máy chủ (11 phòng, 20 Hz - Mẫu đo thật)
+
+| Chỉ số thời gian tick phòng | Kết quả đo lường thật | Ngân sách trần | Đánh giá |
+|---|---:|---:|:---:|
+| Trung bình (TB) | **0,06 ms** | < 10,0 ms | **ĐẠT (chỉ chiếm 0,6% ngân sách)** |
+| Phân vị 95 (p95) | **0,14 ms** | < 10,0 ms | **ĐẠT (chỉ chiếm 1,4% ngân sách)** |
+| Đỉnh cao nhất (Max) | **0,43 ms** | < 50,0 ms (không trễ nhịp) | **ĐẠT** |
+
+### 45.5. Bảng đo chi tiết lượng patch byte/tick và băng thông từng bản đồ (Đo từ WebSocket thật)
+
+| Bản đồ / Phòng | Loại phòng | Số bot | Patch TB (byte/tick) | Ở trạm (byte/tick) | Vùng quái (byte/tick) | Băng thông (RX KB/s) |
+|---|---|---:|---:|---:|---:|---:|
+| Lạc Hà Trấn (`lac_ha`) | world | 4 | 85 | 101 | 69 | 1,66 |
+| Hắc Phong Cốc (`hac_phong`) | world | 4 | 14 | 13 | 14 | 0,27 |
+| Âm Sương Trạch (`am_suong`) | world | 4 | 5 | 6 | 4 | 0,10 |
+| Hàn Vân Lĩnh (`han_van`) | world | 4 | 7 | 7 | 7 | 0,14 |
+| **Lang Hoang** (`lang_hoang`) | world | 4 | **11** | **12** | **9** | **0,21** |
+| **Uy Vân Kinh** (`uy_van`) | world | 4 | **11** | **8** | **14** | **0,21** |
+| Linh Hư Bí Cảnh (`bi_canh_linh_hu`) | dungeon | 1 | 19 | — | 19 | 0,37 |
+| Đấu Trường (4 phòng) (`arena_lac_ha`) | arena | 4 | 9 | — | 9 | 0,19 |
+
+### 45.6. Kết luận đợt Thử tải cuối cùng
+
+1. **Gói Atlas Hóa Thần nạp lười:**
+   - Hoạt động đúng 100% thiết kế kỹ thuật: độc lập, cách ly, không gây ảnh hưởng hay phát sinh tải dư thừa cho người chơi ở các bản đồ thường.
+   - Dung lượng nén ~60 KB tải cực nhanh qua mạng và tiết kiệm VRAM đáng kể.
+2. **Khả năng phục vụ đa phòng của Server:**
+   - Cả 11 phòng hoạt động đồng thời chỉ tiêu tốn 181 MB RAM VmRSS và 0,14 ms CPU tick p95, hoàn toàn ổn định và sẵn sàng cho môi trường chạy thật.
+
+
 
 
 
