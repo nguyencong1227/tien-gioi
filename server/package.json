@@ -100,6 +100,7 @@
     "e2e:atlas-hoa-than": "node ../client/scripts/check-atlas-hoa-than.mjs",
     "e2e:net-shield": "node ../client/scripts/check-net-shield.mjs",
     "e2e:boss-bar": "node ../client/scripts/check-boss-bar.mjs",
+    "e2e:ambush": "node ../client/scripts/check-ambush.mjs",
     "e2e:equip-six": "node ../client/scripts/check-equip-six.mjs",
     "e2e:skill-book": "node ../client/scripts/check-skill-book.mjs",
     "e2e:ban-do-trong": "tsx scripts/e2e-ban-do-trong.ts",
