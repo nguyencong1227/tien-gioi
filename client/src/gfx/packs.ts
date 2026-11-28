@@ -12,6 +12,8 @@
  * - **Bản native (APK)** có sẵn `client/dist`: trả `cached` ngay, không `fetch`, và LOẠI `hd:*` (`skipped`).
  * - **`art:*`** (ảnh minh hoạ AI: thẻ trùm, chân dung NPC) tải khi cần (mở bảng trùm / hội thoại) hoặc lúc rảnh; KHÔNG precache; bản native có sẵn
  *   trong APK (cùng `dist`) nên trả `cached`; chưa tải xong / lỗi thì nơi dùng giữ ảnh dự phòng (`client/src/art-image.ts`).
+ * - **`atlas:*`** (atlas hình tải theo nhu cầu, vd `atlas:hoa_than`: quái Hóa Thần vẽ riêng, `client/src/gfx/atlas-overlay.ts`) tải khi vào bản đồ cần hoặc khi state có quái thuộc gói; KHÔNG precache;
+ *   thiếu / chưa tải xong thì nơi dùng giữ khung BÍ DANH có sẵn ở atlas chính, về xong thì đổi sang khung riêng (`onReady`).
  * - **`hd:*`** chỉ khi môi trường cho phép (`hdAllowed`: bậc Rất cao đã ổn định); hạ bậc thì `releaseKind("hd")`.
  * - Manifest rỗng / thiếu (chưa có tài sản nào vào repo, hoặc máy chủ trả `index.html` cho đường dẫn lạ) coi là KHÔNG có gói: mọi `ensure` trả `skipped`,
  *   không gọi mạng thêm và không ghi cảnh báo.
@@ -29,7 +31,7 @@ import {
 import { PRIVATE_MAP_PACKS } from "./private-art";
 
 /** `private`: gói tài nguyên RIÊNG (mục 63: cấm phân phối lại, chỉ máy chủ phục vụ ở `/assets-private/`); KHÔNG bao giờ do `/packs/manifest.json` khai báo (`sanitizeManifest` bỏ). */
-export type PackKind = "core" | "map" | "icons" | "audio" | "art" | "hd" | "private";
+export type PackKind = "core" | "map" | "icons" | "audio" | "art" | "atlas" | "hd" | "private";
 export type PackResult = "loaded" | "cached" | "failed" | "skipped";
 export type PackState = "idle" | "loading" | "ready" | "failed";
 
@@ -79,7 +81,7 @@ export const MAP_WAIT_TTL_MS = 30_000;
 export const HD_STABLE_MS = 60_000;
 
 // KHÔNG có "private": gói riêng chỉ đến từ `/assets-private/manifest.json` (đi qua `parsePrivatePackManifest`), nên `/packs/manifest.json` không thể khai báo / ghi đè chúng
-const KINDS: ReadonlySet<string> = new Set(["core", "map", "icons", "audio", "art", "hd"]);
+const KINDS: ReadonlySet<string> = new Set(["core", "map", "icons", "audio", "art", "atlas", "hd"]);
 const ID_RE = /^[a-z0-9_:.-]{1,64}$/i;
 const SHA_RE = /^[0-9a-f]{64}$/i;
 const MAX_PACKS = 64;

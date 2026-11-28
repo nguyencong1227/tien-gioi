@@ -455,6 +455,8 @@ export const MAX_FILES_PER_PACK = 512;
 /** Trần mặc định của gói ảnh minh hoạ AI `art:*` (mỗi gói) và của MỖI ảnh trong đó, khi `perf-budget.json` thiếu `packs.art`. */
 export const DEFAULT_ART_PACK_KB = 512;
 export const DEFAULT_ART_FILE_KB = 60;
+/** Trần mặc định của gói atlas hình tải theo nhu cầu `atlas:*` (mỗi gói), khi `perf-budget.json` thiếu `packs.atlas`. */
+export const DEFAULT_ATLAS_PACK_KB = 256;
 export const MAX_PATH_LENGTH = 200;
 
 /**
@@ -702,6 +704,8 @@ export function checkPacksBudget(opts = {}) {
       limitKb = budgetPacks.audio?.maxKb ?? 5120;
     } else if (p.kind === "art") {
       limitKb = budgetPacks.art?.maxKb ?? DEFAULT_ART_PACK_KB;
+    } else if (p.kind === "atlas") {
+      limitKb = budgetPacks.atlas?.maxKb ?? DEFAULT_ATLAS_PACK_KB;
     } else if (p.kind === "hd") {
       const maxFactor = budgetPacks.hdMaxFactor ?? 3;
       // Tìm gói thường tương ứng (hd:core -> core, hd:map:hac_phong -> map:hac_phong)

@@ -17,6 +17,7 @@ import {
   DEFAULT_AI_LIMITS,
   DEFAULT_ART_FILE_KB,
   DEFAULT_ART_PACK_KB,
+  DEFAULT_ATLAS_PACK_KB,
   calculateStaticTextureMemory,
   calculateEffectiveFileSize,
   checkPacksBudget,
@@ -447,6 +448,53 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("checkPacksBudget: gói atlas hình `atlas:*` có trần RIÊNG (256 KB mỗi gói), KHÔNG rơi về trần 2048 KB của core; thiếu `packs.atlas` thì dùng mặc định, không bỏ kiểm", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-atlas-limits-"));
+    const packsDir = path.join(tmpDir, "packs");
+    const manifestPath = path.join(packsDir, "manifest.json");
+    try {
+      const budgetPacks = {
+        core: { maxKb: 2048 },
+        map: { maxKb: 1024 },
+        icons: { maxKb: 3072 },
+        audio: { maxKb: 5120 },
+        atlas: { maxKb: 256 },
+      };
+      const dir = path.join(packsDir, "atlas-hoa_than");
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, "atlas.png"), Buffer.alloc(100 * 1024));
+      fs.writeFileSync(path.join(dir, "atlas.json"), Buffer.alloc(10 * 1024));
+      writePacksManifest(packsDir, manifestPath);
+      let res = checkPacksBudget({ packsDir, manifestPath, budgetPacks });
+      expect(res.errors).toEqual([]);
+      const rec = res.packs.find((p) => p.id === "atlas:hoa_than");
+      expect(rec?.kind).toBe("atlas");
+      expect(rec?.limitKb).toBe(256);
+      // 300 KB (vượt 256, còn dưới 2048 của core): ĐỎ, chứng minh không đọc nhầm trần core
+      fs.writeFileSync(path.join(dir, "atlas.png"), Buffer.alloc(300 * 1024));
+      writePacksManifest(packsDir, manifestPath);
+      res = checkPacksBudget({ packsDir, manifestPath, budgetPacks });
+      expect(
+        res.errors.some((e) => e.includes("Gói 'atlas:hoa_than'") && e.includes("256 KB")),
+      ).toBe(true);
+      // Thiếu `packs.atlas` trong ngân sách: mặc định 256, KHÔNG bỏ kiểm
+      const { atlas: _bỏ, ...noAtlas } = budgetPacks;
+      res = checkPacksBudget({ packsDir, manifestPath, budgetPacks: noAtlas });
+      expect(res.ok).toBe(false);
+      expect(DEFAULT_ATLAS_PACK_KB).toBe(256);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("perf-budget.json thật: có mục packs.atlas (vao-ban-do-hoa-than), số khớp mặc định trong mã và KHÔNG precache (gói không phải core)", () => {
+    const real = JSON.parse(
+      fs.readFileSync(path.resolve(__dirname, "../perf-budget.json"), "utf8"),
+    );
+    expect(real.packs.atlas.load).toBe("vao-ban-do-hoa-than");
+    expect(real.packs.atlas.maxKb).toBe(DEFAULT_ATLAS_PACK_KB);
   });
 
   it("perf-budget.json thật: có mục packs.art (tai-dan-nen) và các số khớp mặc định trong mã", () => {
