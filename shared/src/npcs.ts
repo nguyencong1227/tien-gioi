@@ -341,7 +341,7 @@ export const NPCS: NpcDef[] = [
     color: 0x7a6a4a,
   },
   // Trạm Uy Vân Kinh (chương 6, #1465 giai đoạn 2 lát 3; `docs/KICH_BAN_CHUONG_5_6.md` mục 4.1): năm NPC giao / dẫn chuỗi chính + hai việc phụ. Tâm trạm (2048, 3136), r 160 px. Đô úy Lỗ Trọng, Đạo cô Thanh Tố,
-  // Đàm bà và Phong chủ Tạ Hoài Chu là nhân vật GỐC Tiên Giới; Cố Tẫn là nhân vật nguồn (`npc.co_tan`, lời gặp nguyên văn làm dòng giới thiệu). Thợ rèn Mặc Lão Thiết của kịch bản chưa vào (đồ bậc cao hơn: lát sau). Ảnh TẠM.
+  // Đàm bà và Phong chủ Tạ Hoài Chu là nhân vật GỐC Tiên Giới; Cố Tẫn là nhân vật nguồn (`npc.co_tan`, lời gặp nguyên văn làm dòng giới thiệu). Thợ rèn Mặc Lão Thiết (`tho_ren_uy_van`) vào ở lát D2 của D1 (#1466). Ảnh TẠM.
   {
     id: "do_uy_uy_van",
     mapId: UY_VAN_ID,
@@ -421,6 +421,24 @@ export const NPCS: NpcDef[] = [
       "Mực dấu Phong chủ đen như máu khô. Ta nhìn nó mỗi đêm, chưa đêm nào quên được.",
     ],
     color: 0x3a3a4a,
+  },
+  // Thợ rèn Uy Vân Kinh (D1 #1466 lát D2; `docs/KICH_BAN_CHUONG_5_6.md` mục 4.1): rèn hài và ngọc bội bộ V từ Huyết Ảnh Tinh + Tủy Phi Cương (`UY_VAN_RECIPES`). Nhân vật GỐC Tiên Giới.
+  // Tâm trạm (2048, 3136), r 160 px; đứng phía nam tâm, giữa Đàm bà và Cố Tẫn (ô đi lại được, trong trạm: `data-integrity.test.ts` giữ). Ảnh TẠM (B vẽ riêng sau).
+  {
+    id: "tho_ren_uy_van",
+    mapId: UY_VAN_ID,
+    name: "Mặc Lão Thiết",
+    title: "Thợ rèn Uy Vân",
+    x: 2048,
+    y: 3226,
+    dialog: [
+      "Lò nhà ta ở Uy Vân Kinh chỉ nhận hai thứ: Huyết Ảnh Tinh và Tủy Phi Cương. Mang tới, thêm chút Linh thạch tiền than, ta rèn hài và ngọc bội Hóa Thần.",
+      "Kiếm, bào, phù thì xuống Tuyết Đao Quan mà rèn. Ta chỉ làm đồ đeo: nhỏ, mà vừa thân người.",
+      "Huyết Ảnh Tinh nhặt từ bóng đỏ ngoài trận, Tủy Phi Cương lấy từ xác Cương Thi. Gớm thật, nhưng qua lửa lò thì sạch.",
+      "Đồ rèn từ thứ này đeo vào thấy mát tay, đừng sợ. Thứ đáng sợ là kẻ dựng trận, không phải cái lò của ta.",
+      "Ta rèn bốn mươi năm, chưa hỏi nguyên liệu từ đâu mà ra. Hỏi nhiều thì lò nguội.",
+    ],
+    color: 0x5a3a4a,
   },
   {
     // Cổng vào bí cảnh (docs/THIET_KE_BI_CANH.md): chỉ đội trưởng mở được, nút do server dựng theo điều kiện của đội
