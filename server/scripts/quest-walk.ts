@@ -422,6 +422,7 @@ export function planQuestSteps(q: QuestDef): PlannedQuest {
 export interface QuestWalkOptions {
   questId?: string;
   mapId?: string;
+  chain?: boolean;
   giveAll?: boolean;
   timeoutSec?: number;
   silent?: boolean;
@@ -940,23 +941,35 @@ export async function walkSingleQuest(
     }
   }
 
-  // Nếu nhiệm vụ săn trùm thế giới / trùm đội (Xích Mãng, Hắc Giao, Thiên Hàn Vương, Yêu Vương):
+  // Nếu nhiệm vụ săn trùm thế giới / trùm đội (Xích Mãng, Hắc Giao, Thiên Hàn Vương, Yêu Vương, Thiên Lang Vương, Huyết Ma Hộ Pháp):
   // do bot chạy solo một mình (không có đội 3-4 người), nạp cảnh giới hậu kỳ (tier 8) để đủ sức solo
   const isBossQuest = q.steps.some(
     (s) =>
       (s.kind === "kill" &&
-        ["mang", "yeu_vuong", "hac_giao", "thien_han_vuong"].includes(s.monster)) ||
-      (s.kind === "collect" && ["vay_mang", "giao_lan", "thien_han_chau"].includes(s.itemId)),
+        [
+          "mang",
+          "yeu_vuong",
+          "hac_giao",
+          "thien_han_vuong",
+          "thien_lang_vuong",
+          "huyet_ma_ho_phap",
+          "huyet_hai_lao_ma",
+        ].includes(s.monster)) ||
+      (s.kind === "collect" &&
+        ["vay_mang", "giao_lan", "thien_han_chau", "manh_ao_liet_duong"].includes(s.itemId)),
   );
   if (isBossQuest) {
     tier = Math.max(tier, 8);
   } else {
     // Chuẩn bị cấp bậc cho bot để đủ sức làm các nhiệm vụ theo cảnh giới yêu cầu:
+    // Hóa Thần (realm 5): tier 2
+    // Nguyên Anh (realm 4): tier 2
+    // Kim Đan (realm 3): tier 2
     // Trúc Cơ (realm 2): tier 2
-    // Kim Đan (realm 3): tier 2 (Kim Đan hậu kỳ kèm bestGear(3, 2))
-    // Nguyên Anh (realm 4): tier 2 (Nguyên Anh hậu kỳ kèm bestGear(4, 2))
     // Luyện Khí có đánh quái: ít nhất Luyện Khí tầng 6 (tier 5)
-    if (realm === 4) {
+    if (realm === 5) {
+      tier = Math.max(tier, 2);
+    } else if (realm === 4) {
       tier = Math.max(tier, 2);
     } else if (realm === 3) {
       tier = Math.max(tier, 2);
@@ -1638,7 +1651,10 @@ export async function walkSingleQuest(
                 !m.boss &&
                 d.monster !== "hac_giao" &&
                 d.monster !== "yeu_vuong" &&
-                d.monster !== "thien_han_vuong"
+                d.monster !== "thien_han_vuong" &&
+                d.monster !== "thien_lang_vuong" &&
+                d.monster !== "huyet_ma_ho_phap" &&
+                d.monster !== "huyet_hai_lao_ma"
               );
             })?.monster ??
             drops[0]?.monster;
@@ -1827,6 +1843,18 @@ export async function runQuestWalk(options: QuestWalkOptions = {}): Promise<{
     const found = QUEST_BY_ID[options.questId];
     if (!found) throw new Error(`Không tìm thấy nhiệm vụ có ID '${options.questId}'.`);
     questsToRun = [found];
+  } else if (options.chain) {
+    // Chỉ chạy chuỗi chính 29 nhiệm vụ từ nhap_the qua các mốc tiếp theo
+    const chainIds: string[] = [];
+    let cur = "nhap_the";
+    chainIds.push(cur);
+    while (true) {
+      const next = QUESTS.find((q) => QUEST_PREV[q.id] === cur);
+      if (!next) break;
+      cur = next.id;
+      chainIds.push(cur);
+    }
+    questsToRun = chainIds.map((id) => QUEST_BY_ID[id]!).filter(Boolean);
   } else if (options.mapId) {
     questsToRun = QUESTS.filter((q) => {
       const giver = NPC_BY_ID[q.giver];
@@ -1977,6 +2005,7 @@ if (isDirectCli) {
   const args = process.argv.slice(2);
   const questArg = args.find((a) => a.startsWith("--quest="))?.split("=")[1];
   const mapArg = args.find((a) => a.startsWith("--map="))?.split("=")[1];
+  const chain = args.includes("--chain");
   const giveAll = args.includes("--give-all");
   const timeoutArg = args.find((a) => a.startsWith("--timeout="))?.split("=")[1];
   const timeoutSec = timeoutArg ? Number(timeoutArg) : 60;
@@ -1996,6 +2025,7 @@ if (isDirectCli) {
   runQuestWalk({
     questId: questArg,
     mapId: mapArg,
+    chain,
     giveAll,
     timeoutSec,
     repeat,
