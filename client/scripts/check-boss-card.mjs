@@ -89,6 +89,7 @@ async function main() {
     fileUrls: [],
     fileAt: 0,
     held: null,
+    slowSeen: false,
   };
   const releaseSlow = () => {
     const h = state.held;
@@ -135,9 +136,12 @@ async function main() {
         res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "no-store" });
         res.end(body);
       };
-      if (state.packMode === "slow")
-        state.held = send; // giữ tới khi script thả (`releaseSlow`)
-      else send();
+      // chỉ GIỮ yêu cầu ĐẦU của ca "slow" (tới khi script thả bằng `releaseSlow`): yêu cầu SAU (vd `<img>` xin lại khi Service Worker chưa kịp lưu bản `fetch`) trả ngay, nếu không nó ghi đè
+      // phản hồi đang giữ (không ai thả) hoặc bị giữ thêm lần nữa và ảnh không bao giờ hiện (đỏ ngắt quãng khi chạy nhanh, đo 1 / 4 lượt không ghim lõi)
+      if (state.packMode === "slow" && !state.slowSeen) {
+        state.slowSeen = true;
+        state.held = send;
+      } else send();
       return;
     }
     // Đường dẫn lạ trả index.html (text/html): manifest 404 thành "không có gói", đúng ca máy chủ tĩnh không có /packs/
@@ -224,6 +228,7 @@ async function main() {
       state.manifestHits = 0;
       state.manifestReq = 0;
       state.fileAt = 0;
+      state.slowSeen = false;
       state.fileUrls.length = 0;
       await send("Emulation.setDeviceMetricsOverride", {
         width: vp.w,
