@@ -329,7 +329,10 @@ async function main() {
       );
       check(
         ser.some((p) => p.sy > 1.02 && p.sx < 0.99),
-        `đáp: thân bật vươn cao + hẹp ngang (đỉnh ${Math.max(...ser.map((p) => p.sy)).toFixed(3)} dọc)`,
+        `đáp: thân bật vươn cao + hẹp ngang (đỉnh ${Math.max(...ser.map((p) => p.sy)).toFixed(3)} dọc; ${ser.length} mẫu, khoảng cách mẫu lớn nhất ${Math.round(Math.max(...ser.map((p, i) => (i ? p.t - ser[i - 1].t : 0))))} ms, tỉ lệ ngang nhỏ nhất ${Math.min(...ser.map((p) => p.sx)).toFixed(3)}, đoạn cuối ${ser
+          .slice(-4)
+          .map((p) => `${Math.round(p.t)}:${p.sx.toFixed(2)}x${p.sy.toFixed(2)}`)
+          .join(" ")})`,
       );
       last = ser[ser.length - 1];
       check(
