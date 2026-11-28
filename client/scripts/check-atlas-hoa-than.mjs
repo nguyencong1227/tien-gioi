@@ -32,6 +32,14 @@ const REPO = path.resolve(path.dirname(__filename), "../..");
 const DIST = path.join(REPO, "client/dist");
 const PACK_DIR = "/packs/atlas-hoa_than/";
 const POOL_KEY = "atlas-hoa-than";
+/** Mọi loài trong gói và cỡ khung đi, đọc từ `atlas.json` THẬT của bản dựng (không chép tay): `[{ kind, w, h }]`. */
+function packKinds() {
+  const j = JSON.parse(fs.readFileSync(path.join(DIST, "packs/atlas-hoa_than/atlas.json"), "utf8"));
+  return Object.entries(j.frames)
+    .map(([name, f]) => [/^mon-([a-z_]+)-0$/.exec(name)?.[1], f.frame])
+    .filter(([kind]) => kind)
+    .map(([kind, f]) => ({ kind, w: f.w, h: f.h }));
+}
 
 async function main() {
   const shotsArg = process.argv.indexOf("--shots");
@@ -222,9 +230,9 @@ async function main() {
       })()`);
       return true;
     };
-    const spawn = (id, kind, dx) =>
+    const spawn = (id, kind, dx, dy = 0) =>
       evalJs(
-        `(() => { const sc = window.__scene; sc.state.monsters.set(${JSON.stringify(id)}, { kind: ${JSON.stringify(kind)}, x: window.__start.x + ${dx}, y: window.__start.y, hp: 4000, maxHp: 4000, angle: 0, fx: 0, elite: 0 }); return 1; })()`,
+        `(() => { const sc = window.__scene; sc.state.monsters.set(${JSON.stringify(id)}, { kind: ${JSON.stringify(kind)}, x: window.__start.x + ${dx}, y: window.__start.y + ${dy}, hp: 4000, maxHp: 4000, angle: 0, fx: 0, elite: 0 }); return 1; })()`,
       );
     /** Số đo sprite của quái `id`: texture, khung, cỡ khung, hiện không, khoá hoạt ảnh + khoá texture của khung đầu hoạt ảnh đang phát. */
     const sprite = (id) =>
@@ -239,6 +247,28 @@ async function main() {
           anim: a ? a.key : null, animTex: a ? a.frames[0].textureKey : null, playing: s.anims ? s.anims.isPlaying : false,
         };
       })()`);
+    /** Sinh MỌI loài trong gói thành hàng (hai hàng) quanh điểm đứng, rồi kiểm từng sprite: khung riêng ở atlas Hóa Thần, đúng cỡ, hiện. */
+    const checkAllKinds = async (prefix) => {
+      const kinds = packKinds();
+      for (const [i, { kind }] of kinds.entries())
+        await spawn(`${prefix}${kind}`, kind, ((i % 5) - 2) * 62, Math.floor(i / 5) * 70 - 35);
+      check(
+        await untilJs(
+          `(() => { const m = window.__scene.monsters; return ${JSON.stringify(kinds.map((k) => prefix + k.kind))}.every((k) => m.has(k)); })()`,
+        ),
+        `${kinds.length} loài trong gói đã có sprite`,
+      );
+      const bad = [];
+      for (const { kind, w, h } of kinds) {
+        const sp = await sprite(`${prefix}${kind}`);
+        if (!(sp?.key === POOL_KEY && sp.w === w && sp.h === h && sp.visible))
+          bad.push(`${kind}: ${JSON.stringify(sp)} (cần ${w}x${h})`);
+      }
+      check(
+        bad.length === 0,
+        `mọi loài trong gói dùng khung riêng đúng cỡ, hiện: ${bad.join("; ")}`,
+      );
+    };
     const packTex = () => evalJs(`window.__scene.textures.exists(${JSON.stringify(POOL_KEY)})`);
     const animTex = (key) =>
       evalJs(
@@ -300,7 +330,23 @@ async function main() {
         "hoạt ảnh đang phát của Thiên Lang Vương lấy khung từ atlas Hóa Thần",
       );
       if (shotsDir) await shot("lang-hoang-co-goi.png");
+      // MỌI loài trong gói (cả quái Uy Vân Kinh): sprite lấy khung riêng đúng cỡ trong `atlas.json`
+      await checkAllKinds("a_");
       check(state.manifestReq === 1, `manifest tải đúng MỘT lần (${state.manifestReq})`);
+      check(
+        pageErrors.length === 0,
+        `không có lỗi chưa bắt trong trang (${pageErrors.join(" | ")})`,
+      );
+    }
+
+    // ---- 1b. bản đồ Uy Vân Kinh: sáu quái + hai trùm Huyết Sát ----
+    console.log("\n=== 1b. bản đồ Uy Vân Kinh, gói tải OK ===");
+    if (!(await loadPage("uy_van", "ok"))) {
+      check(false, "cảnh không sẵn sàng");
+    } else {
+      check(await untilTrue(async () => (await packTex()) === true), "vào Uy Vân Kinh là xin gói");
+      await checkAllKinds("u_");
+      if (shotsDir) await shot("uy-van-co-goi.png");
       check(
         pageErrors.length === 0,
         `không có lỗi chưa bắt trong trang (${pageErrors.join(" | ")})`,

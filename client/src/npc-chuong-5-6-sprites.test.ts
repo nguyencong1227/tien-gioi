@@ -1,0 +1,129 @@
+// Tranh RIÊNG của mười NPC chương 5-6 (Tuyết Đao Quan / Uy Vân Kinh; B vẽ 29/11/2026) thay cho ảnh tạm theo tông áo: `drawNpcSprite` ở `gen-assets.mjs` thêm dáng đầu (`cfg.head`)
+// và đạo cụ riêng (bàn cờ, rìu + bó củi, kiếm mài, sổ sách, búa lớn). Test giải mã chính `atlas.png` (như `soi-lang-hoang-sprites.test.ts`) để canh TRANH THẬT: đúng cỡ khung NPC,
+// mỗi NPC một hình khác nhau, và dấu hiệu nhận biết từng người (màu đặc trưng của nón / mũ / đạo cụ) có mặt.
+import crypto from "node:crypto";
+import fs from "node:fs";
+import zlib from "node:zlib";
+import { describe, expect, it } from "vitest";
+
+interface Frame {
+  frame: { x: number; y: number; w: number; h: number };
+}
+const read = (f: string) => fs.readFileSync(new URL(`../public/assets/${f}`, import.meta.url));
+const atlas = JSON.parse(read("atlas.json").toString("utf-8")) as { frames: Record<string, Frame> };
+
+/** Giải mã PNG RGBA 8 bit, bộ lọc None (đúng bộ mã hoá của `gen-assets.mjs`). */
+function decode(b: Buffer) {
+  const idat: Buffer[] = [];
+  for (let off = 8; off < b.length;) {
+    const len = b.readUInt32BE(off);
+    if (b.toString("ascii", off + 4, off + 8) === "IDAT")
+      idat.push(b.subarray(off + 8, off + 8 + len));
+    off += 12 + len;
+  }
+  const w = b.readUInt32BE(16);
+  const h = b.readUInt32BE(20);
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const px = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    expect(raw[y * (w * 4 + 1)], "bộ lọc PNG").toBe(0);
+    raw.copy(px, y * w * 4, y * (w * 4 + 1) + 1, (y + 1) * (w * 4 + 1));
+  }
+  return { w, px };
+}
+const sheet = decode(read("atlas.png"));
+
+function pixelsOf(name: string): { w: number; h: number; data: Uint8Array } {
+  const f = atlas.frames[name]?.frame;
+  expect(f, `thiếu khung ${name}`).toBeDefined();
+  const data = new Uint8Array(f.w * f.h * 4);
+  for (let y = 0; y < f.h; y++) {
+    const src = ((f.y + y) * sheet.w + f.x) * 4;
+    data.set(sheet.px.subarray(src, src + f.w * 4), y * f.w * 4);
+  }
+  return { w: f.w, h: f.h, data };
+}
+const sha = (p: { data: Uint8Array }) => crypto.createHash("sha256").update(p.data).digest("hex");
+/** Số điểm ảnh ĐỤC đúng màu `hex` (RGB), tuỳ chọn trong các hàng `[y0, y1]`. */
+function count(
+  p: { w: number; h: number; data: Uint8Array },
+  hex: number,
+  rows?: [number, number],
+) {
+  const r = (hex >> 16) & 255;
+  const g = (hex >> 8) & 255;
+  const b = hex & 255;
+  let n = 0;
+  for (let y = rows?.[0] ?? 0; y <= (rows?.[1] ?? p.h - 1); y++)
+    for (let x = 0; x < p.w; x++) {
+      const i = (y * p.w + x) * 4;
+      if (p.data[i + 3] > 200 && p.data[i] === r && p.data[i + 1] === g && p.data[i + 2] === b) n++;
+    }
+  return n;
+}
+
+const NPC_IDS = [
+  "doan_moc_thu",
+  "lac_thanh_son",
+  "quan_uy_tuyet_dao",
+  "do_thap_tam_nuong",
+  "tho_ren_uy_van",
+  "do_uy_uy_van",
+  "dam_ba",
+  "co_tan",
+  "dao_co_do_tin",
+  "phong_chu",
+];
+
+describe("NPC chương 5-6 có tranh RIÊNG (không còn ảnh tạm theo tông áo)", () => {
+  it("đủ khung npc-<id> cỡ 36x42 và MỖI NPC một hình khác nhau", () => {
+    for (const id of NPC_IDS) {
+      const p = pixelsOf(`npc-${id}`);
+      expect([p.w, p.h], id).toEqual([36, 42]);
+    }
+    expect(new Set(NPC_IDS.map((id) => sha(pixelsOf(`npc-${id}`)))).size).toBe(NPC_IDS.length);
+  });
+
+  it("dấu hiệu nhận biết từng người có mặt: bàn cờ, nón rơm + rìu, mũ sắt + chỏm lông, búi trâm, búa lớn, khăn trùm, băng trán + kiếm, mũ trùm, mũ quan + sổ", () => {
+    const f = (id: string) => pixelsOf(`npc-${id}`);
+    // Đoan Mộc Thu: bàn cờ gỗ vàng + quân trắng + khăn nho sinh xanh
+    expect(count(f("doan_moc_thu"), 0xd8b868), "mặt bàn cờ").toBeGreaterThanOrEqual(20);
+    expect(count(f("doan_moc_thu"), 0xf4f0e8), "quân cờ trắng").toBeGreaterThanOrEqual(5);
+    expect(count(f("doan_moc_thu"), 0x6a8ab0), "dải khăn nho sinh").toBeGreaterThanOrEqual(25);
+    // Lạc Thanh Sơn: nón rơm rộng vành ở nửa trên + lưỡi rìu
+    expect(count(f("lac_thanh_son"), 0xd8b868, [0, 11]), "nón rơm").toBeGreaterThanOrEqual(90);
+    expect(count(f("lac_thanh_son"), 0xb8c0c8), "lưỡi rìu").toBeGreaterThanOrEqual(10);
+    // Hai quan võ: mũ sắt, chỏm lông KHÁC màu (Ngô Cự xanh, Lỗ Trọng đỏ)
+    expect(count(f("quan_uy_tuyet_dao"), 0x8a94a0), "mũ sắt Ngô Cự").toBeGreaterThanOrEqual(50);
+    expect(count(f("quan_uy_tuyet_dao"), 0x3a6ab0), "chỏm xanh").toBeGreaterThanOrEqual(6);
+    expect(count(f("do_uy_uy_van"), 0x8a94a0), "mũ sắt Lỗ Trọng").toBeGreaterThanOrEqual(50);
+    expect(count(f("do_uy_uy_van"), 0xc03030, [0, 6]), "chỏm đỏ").toBeGreaterThanOrEqual(6);
+    // Đỗ Thập Tam Nương: búi tóc nhô lên hàng trên cùng
+    expect(count(f("do_thap_tam_nuong"), 0x2b2623, [0, 1]), "búi tóc").toBeGreaterThanOrEqual(4);
+    // Mặc Lão Thiết: búa lớn đầu sắt đen + khăn buộc trán sẫm
+    expect(count(f("tho_ren_uy_van"), 0x4a4f58), "đầu búa lớn").toBeGreaterThanOrEqual(40);
+    expect(count(f("tho_ren_uy_van"), 0x2a2024), "băng trán").toBeGreaterThanOrEqual(25);
+    // Đàm bà: khăn trùm đầu
+    expect(count(f("dam_ba"), 0xa04a3a), "khăn trùm").toBeGreaterThanOrEqual(90);
+    // Cố Tẫn: băng trán đỏ + lưỡi kiếm đang mài
+    expect(count(f("co_tan"), 0xc03030), "băng đỏ").toBeGreaterThanOrEqual(30);
+    expect(count(f("co_tan"), 0xc8d0d8), "lưỡi kiếm").toBeGreaterThanOrEqual(20);
+    // Thanh Tố: mũ trùm màu áo bao nửa trên
+    expect(count(f("dao_co_do_tin"), 0x5a4a8a, [0, 10]), "mũ trùm").toBeGreaterThanOrEqual(60);
+    // Tạ Hoài Chu: mũ quan hai cánh (hàng ngang rộng) + sổ sách
+    expect(count(f("phong_chu"), 0x241c18, [5, 6]), "cánh mũ quan").toBeGreaterThanOrEqual(36);
+    expect(count(f("phong_chu"), 0xe8dcc0), "trang sổ").toBeGreaterThanOrEqual(35);
+  });
+
+  it("NPC cũ KHÔNG đổi một điểm ảnh sau khi thêm dáng đầu / đạo cụ: Trưởng trấn, Dược sư, Thợ rèn, Lái buôn vẫn khác mọi NPC mới và đủ khung", () => {
+    const olds = ["truong_tran", "duoc_su", "tho_ren", "lai_buon", "tho_ren_tuyet_dao"];
+    const news = new Set(NPC_IDS.map((id) => sha(pixelsOf(`npc-${id}`))));
+    for (const id of olds) {
+      const p = pixelsOf(`npc-${id}`);
+      expect([p.w, p.h]).toEqual([36, 42]);
+      expect(news.has(sha(p)), `${id} không trùng NPC mới`).toBe(false);
+    }
+    // Thợ rèn Đồng Lão Thiết (Tuyết Đao) vẫn dùng búa nhỏ cũ, không phải búa lớn của Mặc Lão Thiết
+    expect(count(pixelsOf("npc-tho_ren_tuyet_dao"), 0x4a4f58)).toBe(0);
+  });
+});
