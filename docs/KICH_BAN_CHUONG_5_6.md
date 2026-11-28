@@ -2,7 +2,7 @@
 
 > Giai đoạn 1 của issue **#1465** [75-E2] (mục 75, `docs/COT_TRUYEN.md` mục 5 và 6.1-6.2): **chỉ tài liệu**, chưa có dòng dữ liệu nào. Dev A viết thay Dev E (Ornith đang tắt, 28/11/2026). Giai đoạn 2 (nhập `quests*.ts`, `npcs.ts`, cửa hàng, test) làm SAU khi D1 (#1466) có quái và vật phẩm Hóa Thần trên `main`; người làm giai đoạn 2 đọc mục 1 (số thật) và mục 6 (việc phải làm) trước.
 > Nguồn: chỉ bản sao `~/TT/van-kiep-tu-tien-clone` (tiếng Việt, không `ten_han`). Mọi mẩu lấy từ nguồn ghi khoá ở cột "Nguồn"; khi nhập dữ liệu mỗi mẩu một dòng ở `docs/NGUON_NOI_DUNG.md` mục 3 (`su_kien` cho lore / encounter, `du_lieu` cho nhân vật, như PR #1566).
-> **Trạng thái (28/11/2026): bản 2.** D1 đã chốt id quái Lang Hoang (`da_lang`, `huyet_nguyet_lang`, `thien_lang_vuong`... ở `game.ts`). **Giai đoạn 2 chương 5 ĐÃ VÀO dữ liệu:** lát 1 (#1582: ba NPC + ba việc phụ), lát 2 (ĐỀ NGHỊ: hai cao nhân Đoan Mộc Thu, Lạc Thanh Sơn + ba nhiệm vụ chính `lang_hoang_vong_quan` / `lang_hoang_lang_con` / `lang_hoang_duong_mau` + vật phẩm `manh_ao_liet_duong`; test `shared/src/lang-hoang-chuoi.test.ts`). **Chương 6 (Uy Vân Kinh) ĐÃ VÀO dữ liệu ở lát 3 (ĐỀ NGHỊ, bản 3):** năm NPC trạm (thợ rèn Mặc Lão Thiết CHƯA vào), ba nhiệm vụ chính `uy_van_vao_thanh` / `uy_van_so_tran` / `uy_van_phong_chu`, hai việc phụ `uv_dan_huyet_te` / `uv_chuong_thu_hon`, vật phẩm `manh_so_tran`; test `shared/src/uy-van-chuoi.test.ts`. Quái Uy Vân (D1 lát A1 / A3) và hai trùm (lát E) đã vào `main` hoặc PR #1591.
+> **Trạng thái (28/11/2026): bản 2.** D1 đã chốt id quái Lang Hoang (`da_lang`, `huyet_nguyet_lang`, `thien_lang_vuong`... ở `game.ts`). **Giai đoạn 2 chương 5 ĐÃ VÀO dữ liệu:** lát 1 (#1582: ba NPC + ba việc phụ), lát 2 (ĐỀ NGHỊ: hai cao nhân Đoan Mộc Thu, Lạc Thanh Sơn + ba nhiệm vụ chính `lang_hoang_vong_quan` / `lang_hoang_lang_con` / `lang_hoang_duong_mau` + vật phẩm `manh_ao_liet_duong`; test `shared/src/lang-hoang-chuoi.test.ts`). **Chương 6 (Uy Vân Kinh) ĐÃ VÀO dữ liệu ở lát 3 (ĐỀ NGHỊ, bản 3):** năm NPC trạm + thợ rèn Mặc Lão Thiết (D1 lát D2: hài / ngọc bội bộ V), ba nhiệm vụ chính `uy_van_vao_thanh` / `uy_van_so_tran` / `uy_van_phong_chu`, hai việc phụ `uv_dan_huyet_te` / `uv_chuong_thu_hon`, vật phẩm `manh_so_tran`; test `shared/src/uy-van-chuoi.test.ts`. Quái Uy Vân (D1 lát A1 / A3) và hai trùm (lát E) đã vào `main` hoặc PR #1591.
 
 ## 1. Ràng buộc kỹ thuật (số thật, đo từ mã ngày 28/11/2026)
 
@@ -88,7 +88,7 @@ Vật phẩm cốt truyện `manh_ao_liet_duong`: Thiên Lang Vương rơi CHẮ
 | `dao_co_do_tin` | Đạo cô **Thanh Tố** | dò tin trong kinh đô, giao việc ghép sổ trận | nhân vật gốc (tông phái `ta_phai/dac_trung.yaml`: chỉ lấy vai dò tin, không lấy tên riêng) |
 | `dam_ba` | **Đàm bà** | bà bán đèn đỏ ở cổng kinh đô, kể chuyện dân quan ải thắp đèn nhớ người đã chết | nhân vật gốc; ý từ `lore.huyet_luong_chinh_su` ("đèn đỏ") |
 | `phong_chu` | Phong chủ **Tạ Hoài Chu** | người ghi sổ huyết trận; chỉ xuất hiện ở nhiệm vụ 6.3 | **nhân vật gốc Tiên Giới, TÊN ĐỀ XUẤT** (theo `COT_TRUYEN.md` mục 3, 10.4: Dev E / A đặt; đổi được trước giai đoạn 2; cần dòng Từ điển) |
-| `tho_ren_uy_van` | **Mặc Lão Thiết** | thợ rèn / cửa hàng bậc cao hơn (D / E) | nhân vật gốc |
+| `tho_ren_uy_van` | **Mặc Lão Thiết** | thợ rèn đồ đeo Hóa Thần: hài + ngọc bội bộ V từ Huyết Ảnh Tinh + Tủy Phi Cương (D1 #1466 lát D2, ĐÃ VÀO dữ liệu) | nhân vật gốc |
 
 ### 4.2. Chuỗi chính (3 nhiệm vụ, tổng 315.000)
 

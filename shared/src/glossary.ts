@@ -460,6 +460,13 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     note: "Phong chủ ghi sổ huyết trận (nhân vật gốc, chương 6).",
   },
   {
+    id: "nhan-vat.mac-lao-thiet",
+    group: "nhan-vat",
+    canonical: "Mặc Lão Thiết",
+    wrong: ["Mac Lao Thiet", "mac lao thiet"],
+    note: "Thợ rèn Uy Vân Kinh, rèn hài và ngọc bội Hóa Thần từ nguyên liệu ma vật (nhân vật gốc, chương 6).",
+  },
+  {
     id: "nhan-vat.co-tan",
     group: "nhan-vat",
     canonical: "Cố Tẫn",
