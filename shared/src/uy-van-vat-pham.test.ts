@@ -29,15 +29,14 @@ const THUONG = ["huyet_anh", "huyet_mi", "cuong_thi", "huyet_sat_chan_truyen"] a
 const TRUM = ["huyet_ma_ho_phap", "huyet_hai_lao_ma"] as const;
 const avgDrop = (d: { chance: number; min: number; max: number }) =>
   d.chance * ((d.min + d.max) / 2);
-/** Số lần hạ quái trung bình để đủ `qty` nguyên liệu, tính theo loài thường rơi nhiều nhất. */
+/** Số lần hạ `monsterId` trung bình để đủ `qty` nguyên liệu; Infinity nếu loài đó không rơi. */
+const killsOf = (monsterId: string, itemId: string, qty: number) => {
+  const d = DROP_TABLES[monsterId].find((x) => x.itemId === itemId);
+  return d ? qty / avgDrop(d) : Infinity;
+};
+/** Số lần hạ quái ở loài thường rơi NHIỀU nhất. */
 const killsFor = (itemId: string, qty: number) =>
-  qty /
-  Math.max(
-    ...THUONG.map((m) => {
-      const d = DROP_TABLES[m].find((x) => x.itemId === itemId);
-      return d ? avgDrop(d) : 0;
-    }),
-  );
+  Math.min(...THUONG.map((m) => killsOf(m, itemId, qty)));
 
 describe("Hóa Thần Uy Vân Kinh: nguyên liệu, hài + ngọc bội bộ V, thợ rèn (D1 #1466 lát D2)", () => {
   it("hai nguyên liệu (material, độ hiếm >= 3, có giá, có mô tả) và hai món bộ V (equip, độ hiếm 4, có giá) có thật", () => {
@@ -135,6 +134,11 @@ describe("Hóa Thần Uy Vân Kinh: nguyên liệu, hài + ngọc bội bộ V, 
       const kills = killsFor(m, used.get(m)!);
       expect(kills, `${m}: số lần hạ quái để đủ một bộ`).toBeGreaterThanOrEqual(10);
       expect(kills, `${m}: số lần hạ quái để đủ một bộ`).toBeLessThanOrEqual(80);
+      // MỌI loài thường có rơi nguyên liệu này đều phải săn được trong 150 lần (không có loài "rơi cho có", 0,01 %)
+      for (const t of THUONG) {
+        const k = killsOf(t, m, used.get(m)!);
+        if (Number.isFinite(k)) expect(k, `${t} -> ${m}: số lần hạ quái`).toBeLessThanOrEqual(150);
+      }
     }
   });
 
