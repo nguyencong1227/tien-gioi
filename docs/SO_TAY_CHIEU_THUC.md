@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-chieu.ts`, đọc dữ liệu thật ở `shared/` (`LEARNABLE_SKILLS`, `DROP_TABLES`,
 > `SHOPS`, `SECT_SHOP`, `QUESTS`, ...). Sau khi sửa số liệu chiêu / rơi đồ / cửa hàng / tông môn / nhiệm vụ, chạy `npm run so-tay-chieu -w server` để cập nhật;
-> test `server/src/balance/so-tay-chieu-sync.test.ts` bắt tài liệu lệch bản sinh. Trạng thái: **90 chiêu** trên 10 hệ.
+> test `server/src/balance/so-tay-chieu-sync.test.ts` bắt tài liệu lệch bản sinh. Trạng thái: **93 chiêu** trên 10 hệ.
 
 ---
 
@@ -42,7 +42,7 @@
 | **Khô Mộc Phùng Xuân** | `kho_moc_phung_xuan_quyet` | Kim Đan | Huyền | Hộ thể quanh mình | 7s | Hồi phục 3s (hồi 15% khí huyết tối đa mỗi giây), cho bản thân | Rơi từ Độc Tước 1,2% |
 | **Mạn Đà Hoa Vũ** | `man_da_hoa_kinh` | Nguyên Anh | Địa | Quạt trước mặt | 7s | Độc 4,5s (30% sát thương gốc mỗi giây), xác suất 70% | Rơi từ Phong Nha 0,8% |
 
-### Thủy (8 chiêu)
+### Thủy (9 chiêu)
 
 | Chiêu | ID | Cảnh giới | Phẩm | Hình | Hồi chiêu | Hiệu ứng | Cách có được |
 |---|---|---|---|---|---|---|---|
@@ -54,8 +54,9 @@
 | **Tỏa Long Cầm Nã** | `toa_long_cam_na` | Kim Đan | Huyền | Quạt trước mặt | 5s | Choáng 0,75s, xác suất 60% | Rơi từ Sương Hồ 0,6% |
 | **Huyết Ti Phược Thân** | `huyet_ti_phuoc_than` | Nguyên Anh | Địa | Quạt trước mặt | 7s | Choáng 0,75s, xác suất 60%; Suy Yếu 3s (gây ít hơn 15% sát thương, trùm chỉ chịu một nửa), xác suất 60% | Rơi từ Hàn Lang 0,6% |
 | **Nộ Đào Bài Không** | `no_dao_bai_khong` | Nguyên Anh | Địa | Quạt trước mặt | 5s | — | Rơi từ Hàn Lang 0,6% |
+| **Huyết Lao Khốn Thiên** | `huyet_lao_khon_thien` | Hóa Thần | Địa | Bẫy | 9s | Choáng 1,05s, xác suất 60%; Tê cóng 4,5s (giảm tốc 25%), xác suất 60% | Rơi từ Huyết Hải Lão Ma 30%, Huyết Ma Hộ Pháp 20% |
 
-### Hỏa (14 chiêu)
+### Hỏa (16 chiêu)
 
 | Chiêu | ID | Cảnh giới | Phẩm | Hình | Hồi chiêu | Hiệu ứng | Cách có được |
 |---|---|---|---|---|---|---|---|
@@ -72,6 +73,8 @@
 | **Huyết Mang Phá Giáp** | `huyet_mang_pha_giap` | Nguyên Anh | Địa | Quạt trước mặt | 5s | Chảy máu 3s (25% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Phong Nha 0,5% |
 | **Phượng Minh Cầu Hoàng** | `phuong_minh_cau_hoang` | Nguyên Anh | Địa | Quạt trước mặt | 7s | Choáng 0,9s, xác suất 70%; Bỏng 3s (20% sát thương gốc mỗi giây), xác suất 50% | Rơi từ Độc Tước 0,6% |
 | **Liệt Hỏa Kiếm** | `liet_hoa_kiem` | Nguyên Anh | Địa | Quạt trước mặt | 3,5s | Bỏng 4,5s (20% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Độc Tước 1,8%, Thiên Hàn Vương 25%; Đổi ở Tàng Kinh Các tông môn (92 cống hiến, từ cấp tông 5) |
+| **Âm Hỏa Thiêu Cốt** | `am_hoa_thieu_cot` | Hóa Thần | Địa | Vùng duy trì | 9s | Bỏng 4,5s (30% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Cương Thi 0,8%, Huyết Ma Hộ Pháp 20% |
+| **Huyết Ma Thôn Thiên** | `huyet_ma_thon_thien` | Hóa Thần | Địa | Quạt trước mặt | 6s | Chảy máu 4,5s (25% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Huyết Mị 1%, Huyết Sát Chân Truyền 0,6%, Huyết Ma Hộ Pháp 20% |
 | **Xích Luyện Đoạn Hồn** | `xich_luyen_doan_hon` | Hóa Thần | Địa | Quạt trước mặt | 5,5s | Chảy máu 4,5s (20% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Huyết Nguyệt Lang 0,6%, Xích Diễm Lang 1%, Lang Vương 5%, Thiên Lang Vương 20% |
 
 ### Thổ (11 chiêu)
@@ -162,15 +165,15 @@
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Kim | – | 3 | 2 | 2 | 2 | 1 | 10 |
 | Mộc | – | 1 | 5 | 2 | 1 | – | 9 |
-| Thủy | – | 2 | 2 | 2 | 2 | – | 8 |
-| Hỏa | – | 6 | 1 | 3 | 3 | 1 | 14 |
+| Thủy | – | 2 | 2 | 2 | 2 | 1 | 9 |
+| Hỏa | – | 6 | 1 | 3 | 3 | 3 | 16 |
 | Thổ | – | 3 | 2 | 2 | 3 | 1 | 11 |
 | Băng | – | 1 | 3 | 1 | 3 | – | 8 |
 | Phong | – | 2 | 1 | 2 | 2 | – | 7 |
 | Lôi | – | – | 2 | 3 | 3 | – | 8 |
 | Âm | – | 1 | 2 | 1 | 3 | – | 7 |
 | Vô sắc | – | 1 | 2 | 2 | 3 | – | 8 |
-| **Tổng** | 0 | 20 | 22 | 20 | 25 | 3 | 90 |
+| **Tổng** | 0 | 20 | 22 | 20 | 25 | 6 | 93 |
 
 > Cột Phàm Nhân: chưa có chiêu nào đòi cảnh giới này.
 

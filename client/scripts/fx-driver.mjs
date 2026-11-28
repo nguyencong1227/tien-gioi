@@ -139,6 +139,10 @@ export const FX_CAST_SKILLS = [
   "xich_luyen_doan_hon",
   "tam_kiem_vo_hinh",
   "thai_son_ap_dinh",
+  // Hóa Thần (D1 #1466 lát F): ba chiêu rơi từ quái Uy Vân Kinh (cone chưởng hỏa, vùng lửa thi, bẫy lồng máu)
+  "huyet_ma_thon_thien",
+  "am_hoa_thieu_cot",
+  "huyet_lao_khon_thien",
 ];
 
 /** Màu chữ (trùng `FX_COLOR` trong `recipes-combat.ts`; test đối chiếu). */
