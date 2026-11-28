@@ -94,6 +94,11 @@ Tờ ảnh: `11-npc.png` (công khai: hiện tại + CC0) và `/mnt/data/assets-
 | NPC-19 | Đỗ Thập Tam Nương — Tán tu · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
 | NPC-20 | Đoan Mộc Thu — Người xem cờ · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
 | NPC-21 | Lạc Thanh Sơn — Lão tiều phu · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
+| NPC-22 | Lỗ Trọng — Đô úy Uy Vân · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
+| NPC-23 | Đàm bà — Bà bán đèn đỏ · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
+| NPC-24 | Cố Tẫn — Lính mài đao · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
+| NPC-25 | Thanh Tố — Đạo cô dò tin · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
+| NPC-26 | Tạ Hoài Chu — Phong chủ ghi sổ · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
 
 <!-- /NHOM 11 -->
 
@@ -250,7 +255,7 @@ Tờ ảnh: `14-vat-pham-kinh-quyen-2.png` (công khai: hiện tại + CC0) và 
 | VP-077 | Hồn Phiên Trận Kinh | hiện tại (Tiên phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Sword-Intent Insights [MA-SWD-030] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
 | VP-078 | Phá Sơn Quyền Kinh | hiện tại (Tiên phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Sword-Intent Insights [MA-SWD-030] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
 
-## Nhóm 14 — Vật phẩm (VP), kinh quyển — MỚI sau 23/11 (tờ 1/2): VP-129 .. VP-144
+## Nhóm 14 — Vật phẩm (VP), kinh quyển — MỚI sau 23/11 (tờ 1/2): VP-129 .. VP-145
 
 Tờ ảnh: `14-vat-pham-kinh-quyen-moi-1.png` (công khai: hiện tại + CC0) và `/mnt/data/assets-private/preview/14-vat-pham-kinh-quyen-moi-1-day-du.png` (đủ cả gói riêng, KHÔNG lên GitHub).
 
@@ -272,14 +277,14 @@ Tờ ảnh: `14-vat-pham-kinh-quyen-moi-1.png` (công khai: hiện tại + CC0) 
 | VP-142 | Khô Mạch Chỉ · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Nine-Palace Sword Collection [MA-SWD-026] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
 | VP-143 | Giao Cân Cung · MỚI (sau 23/11) | hiện tại (Bảo phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Heaven-Sundering Sword Manual [MA-SWD-029] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
 | VP-144 | Hàn Sương Tỏa · MỚI (sau 23/11) | hiện tại (Bảo phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Heaven-Sundering Sword Manual [MA-SWD-029] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
+| VP-145 | Băng Phách Thần Châm · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Sword-Qi Condensing Manual [MA-SWD-027] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
 
-## Nhóm 14 — Vật phẩm (VP), kinh quyển — MỚI sau 23/11 (tờ 2/2): VP-145 .. VP-166
+## Nhóm 14 — Vật phẩm (VP), kinh quyển — MỚI sau 23/11 (tờ 2/2): VP-146 .. VP-171
 
 Tờ ảnh: `14-vat-pham-kinh-quyen-moi-2.png` (công khai: hiện tại + CC0) và `/mnt/data/assets-private/preview/14-vat-pham-kinh-quyen-moi-2-day-du.png` (đủ cả gói riêng, KHÔNG lên GitHub).
 
 | Mã | Đối tượng | Hiện tại | A | B | C | Khuyến nghị |
 |---|---|---|---|---|---|---|
-| VP-145 | Băng Phách Thần Châm · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Sword-Qi Condensing Manual [MA-SWD-027] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
 | VP-146 | Lôi Âm Ấn · MỚI (sau 23/11) | hiện tại (Bảo phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Sword-Intent Insights [MA-SWD-030] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
 | VP-147 | Tử Điện Thoa · MỚI (sau 23/11) | hiện tại (Bảo phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Sword-Intent Insights [MA-SWD-030] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
 | VP-148 | Xích Viêm Ấn · MỚI (sau 23/11) | hiện tại (Phàm phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Beginner's Divine Sense Slip [MA-SPR-003] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
@@ -294,6 +299,9 @@ Tờ ảnh: `14-vat-pham-kinh-quyen-moi-2.png` (công khai: hiện tại + CC0) 
 | VP-164 | Xích Luyện Ma Đao · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Spirit-Sword Scroll [MA-SWD-028] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
 | VP-165 | Tâm Kiếm Quyết · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Spirit-Sword Scroll [MA-SWD-028] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
 | VP-166 | Thái Sơn Áp Đỉnh · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Heaven-Sundering Sword Manual [MA-SWD-029] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
+| VP-169 | Thôn Huyết Ma Chưởng · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Heaven-Sundering Sword Manual [MA-SWD-029] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
+| VP-170 | Phần Thi Quyết · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Sword-Intent Insights [MA-SWD-030] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
+| VP-171 | Huyết Lao Ma Công · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); Xianxia: ngọc giản (CC0) | Ninja Adventure (CC0); top-down 4 hướng, 16 px; Ninja: sách phép (CC0) | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Sword-Intent Insights [MA-SWD-030] | giữ hiện tại (ấn riêng mỗi quyển, #1303); A / B giống nhau cho mọi quyển nên chỉ hợp làm bìa chung; C có 100 bìa khác nhau |
 
 ## Nhóm 14 — Vật phẩm (VP), trang bị (tờ 1/2): VP-079 .. VP-097
 
@@ -376,7 +384,7 @@ Tờ ảnh: `14-vat-pham-nguyen-lieu.png` (công khai: hiện tại + CC0) và `
 | VP-127 | Độc tước nang | hiện tại (Bảo phẩm) | — | — | — | KHÔNG nguồn nào có: giữ hiện tại |
 | VP-128 | Thiên Hàn châu | hiện tại (Thần phẩm) | — | — | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Blood-Veined Dragon Jade [LS-MIN-071] | C (hình hợp nghĩa) |
 
-## Nhóm 14 — Vật phẩm (VP), nguyên liệu — MỚI sau 23/11: VP-160 .. VP-167
+## Nhóm 14 — Vật phẩm (VP), nguyên liệu — MỚI sau 23/11: VP-160 .. VP-168
 
 Tờ ảnh: `14-vat-pham-nguyen-lieu-moi.png` (công khai: hiện tại + CC0) và `/mnt/data/assets-private/preview/14-vat-pham-nguyen-lieu-moi-day-du.png` (đủ cả gói riêng, KHÔNG lên GitHub).
 
@@ -387,6 +395,7 @@ Tờ ảnh: `14-vat-pham-nguyen-lieu-moi.png` (công khai: hiện tại + CC0) v
 | VP-162 | Cốt Lang Vương · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | — | — | — | KHÔNG nguồn nào có: giữ hiện tại |
 | VP-163 | Hồn Tinh Thiên Lang · MỚI (sau 23/11) | hiện tại (Thần phẩm) | — | — | — | KHÔNG nguồn nào có: giữ hiện tại |
 | VP-167 | Mảnh áo Liệt Dương · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | — | — | — | KHÔNG nguồn nào có: giữ hiện tại |
+| VP-168 | Mảnh sổ huyết trận · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | — | — | — | KHÔNG nguồn nào có: giữ hiện tại |
 
 <!-- /NHOM 14 -->
 
@@ -438,6 +447,7 @@ Tờ ảnh: `15-hieu-ung-chieu-thuy.png` (công khai: hiện tại + CC0) và `/
 | HU-62 | Tỏa Long Cầm Nã (Thủy, cone) · MỚI (sau 23/11) | icon kinh quyển; hiệu ứng vẽ bằng mã | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); moon_arc (theo hình 'cone') | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); bgan_waterfall (theo hệ) | Wuxia RTS Lite (DQYYY) (**gói riêng**, riêng: cấm phân phối lại / huấn luyện AI); top-down 8 hướng; vệt chém Blade_Slash (64 px) | A (hợp hình); B nếu muốn nét riêng của hệ |
 | HU-63 | Huyết Ti Phược Thân (Thủy, cone) · MỚI (sau 23/11) | icon kinh quyển; hiệu ứng vẽ bằng mã | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); moon_arc (theo hình 'cone') | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); bgan_waterfall (theo hệ) | Wuxia RTS Lite (DQYYY) (**gói riêng**, riêng: cấm phân phối lại / huấn luyện AI); top-down 8 hướng; vệt chém Blade_Slash (64 px) | A (hợp hình); B nếu muốn nét riêng của hệ |
 | HU-64 | Nộ Đào Bài Không (Thủy, cone) · MỚI (sau 23/11) | icon kinh quyển; hiệu ứng vẽ bằng mã | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); moon_arc (theo hình 'cone') | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); bgan_waterfall (theo hệ) | Wuxia RTS Lite (DQYYY) (**gói riêng**, riêng: cấm phân phối lại / huấn luyện AI); top-down 8 hướng; vệt chém Blade_Slash (64 px) | A (hợp hình); B nếu muốn nét riêng của hệ |
+| HU-91 | Huyết Lao Khốn Thiên (Thủy, trap) · MỚI (sau 23/11) | icon kinh quyển; hiệu ứng vẽ bằng mã | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); talisman (theo hình 'trap') | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); bgan_waterfall (theo hệ) | — | A (hợp hình); B nếu muốn nét riêng của hệ |
 
 ## Nhóm 15 — Hiệu ứng chiêu, hệ Hỏa (HU) — hiệu ứng Xianxia ĐƠN SẮC đã tô màu hệ
 
@@ -459,6 +469,8 @@ Tờ ảnh: `15-hieu-ung-chieu-hoa.png` (công khai: hiện tại + CC0) và `/m
 | HU-84 | Phật Hỏa Hàng Ma (Hỏa, cone) · MỚI (sau 23/11) | icon kinh quyển; hiệu ứng vẽ bằng mã | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); moon_arc (theo hình 'cone') | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); phoenix (theo hệ) | Wuxia RTS Lite (DQYYY) (**gói riêng**, riêng: cấm phân phối lại / huấn luyện AI); top-down 8 hướng; vệt chém Blade_Slash (64 px) | A (hợp hình); B nếu muốn nét riêng của hệ |
 | HU-85 | Huyết Mang Phá Giáp (Hỏa, cone) · MỚI (sau 23/11) | icon kinh quyển; hiệu ứng vẽ bằng mã | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); moon_arc (theo hình 'cone') | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); phoenix (theo hệ) | Wuxia RTS Lite (DQYYY) (**gói riêng**, riêng: cấm phân phối lại / huấn luyện AI); top-down 8 hướng; vệt chém Blade_Slash (64 px) | A (hợp hình); B nếu muốn nét riêng của hệ |
 | HU-89 | Xích Luyện Đoạn Hồn (Hỏa, cone) · MỚI (sau 23/11) | icon kinh quyển; hiệu ứng vẽ bằng mã | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); moon_arc (theo hình 'cone') | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); phoenix (theo hệ) | Wuxia RTS Lite (DQYYY) (**gói riêng**, riêng: cấm phân phối lại / huấn luyện AI); top-down 8 hướng; vệt chém Blade_Slash (64 px) | A (hợp hình); B nếu muốn nét riêng của hệ |
+| HU-92 | Huyết Ma Thôn Thiên (Hỏa, cone) · MỚI (sau 23/11) | icon kinh quyển; hiệu ứng vẽ bằng mã | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); moon_arc (theo hình 'cone') | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); phoenix (theo hệ) | Wuxia RTS Lite (DQYYY) (**gói riêng**, riêng: cấm phân phối lại / huấn luyện AI); top-down 8 hướng; vệt chém Blade_Slash (64 px) | A (hợp hình); B nếu muốn nét riêng của hệ |
+| HU-93 | Âm Hỏa Thiêu Cốt (Hỏa, zone) · MỚI (sau 23/11) | icon kinh quyển; hiệu ứng vẽ bằng mã | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); array_seal (theo hình 'zone') | Xianxia Pixel Pack (willYEE) (CC0); NHÌN NGANG (2D cuộn ngang); phoenix (theo hệ) | — | A (hợp hình); B nếu muốn nét riêng của hệ |
 
 ## Nhóm 15 — Hiệu ứng chiêu, hệ Thổ (HU) — hiệu ứng Xianxia ĐƠN SẮC đã tô màu hệ
 

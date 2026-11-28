@@ -43,7 +43,7 @@ describe("hai trùm Uy Vân Kinh (D1 #1466 lát E chương 6)", () => {
     expect(t.level).toBeGreaterThan(AMBUSH_FOE_LEVEL_CAP[5]!);
   });
 
-  it("bậc `MONSTER_REALM` 5; tiền rơi chắc chia cho đội, đúng thứ tự theo tu vi và ngang hai trùm Lang Hoang; bảng rơi trỏ vật phẩm thật; Hộ Pháp rơi đan CHẮC, Hải Lão Ma ít hơn", () => {
+  it("bậc `MONSTER_REALM` 5; tiền rơi chắc chia cho đội, đúng thứ tự theo tu vi và ngang hai trùm Lang Hoang; bảng rơi trỏ vật phẩm thật; Hộ Pháp rơi đan CHẮC (sách chiêu theo xác suất), Hải Lão Ma ít hơn", () => {
     for (const id of ["huyet_hai_lao_ma", "huyet_ma_ho_phap"]) {
       expect(MONSTER_REALM[id], id).toBe(5);
       expect(COIN_DROPS[id].chance, id).toBe(1);
@@ -56,7 +56,10 @@ describe("hai trùm Uy Vân Kinh (D1 #1466 lát E chương 6)", () => {
     expect(avg("huyet_hai_lao_ma")).toBeGreaterThan(avg("huyet_sat_chan_truyen"));
     expect(avg("huyet_ma_ho_phap")).toBe(avg("thien_lang_vuong"));
     expect(avg("huyet_hai_lao_ma")).toBe(avg("lang_vuong"));
-    for (const d of DROP_TABLES.huyet_ma_ho_phap) expect(d.chance).toBe(1);
+    // đan rơi CHẮC từ Hộ Pháp; kinh quyển (lát F) rơi theo xác suất (20 % mỗi quyển); Hải Lão Ma không rơi gì chắc
+    for (const d of DROP_TABLES.huyet_ma_ho_phap)
+      if (ITEM_BY_ID[d.itemId].type !== "book") expect(d.chance, d.itemId).toBe(1);
+      else expect(d.chance, d.itemId).toBeLessThanOrEqual(0.3);
     for (const d of DROP_TABLES.huyet_hai_lao_ma) expect(d.chance).toBeLessThan(1);
   });
 

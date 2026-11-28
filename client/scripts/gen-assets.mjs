@@ -1267,6 +1267,10 @@ const BOOKS = {
   kinh_xich_luyen_doan_hon: [0xc8452f, 0xffd9a8],
   kinh_tam_kiem_vo_hinh: [0xaab4c4, 0xf4f8ff],
   kinh_thai_son_ap_dinh: [0xa8803a, 0xf0d9a0],
+  // Hóa Thần (D1 #1466 lát F): sách của quái Uy Vân Kinh; hỏa đỏ sẫm (hút máu), hỏa đen tro (lửa thi), thủy đỏ máu (lồng máu)
+  kinh_huyet_ma_thon_thien: [0xa02a2a, 0xffc8b8],
+  kinh_am_hoa_thieu_cot: [0x4a3a3a, 0xe8a070],
+  kinh_huyet_lao_khon_thien: [0x7a2a4a, 0xf0b8d0],
   // Vô sắc (CT8 lát 3, A): bìa xám trắng, không dấu
   kinh_huyet_anh_xuyen_tam: [0x8a8f98, 0xe8ecf2],
   kinh_su_tu_hong: [0x9a9288, 0xf0e8d8],
@@ -1617,6 +1621,15 @@ function drawItemIcon(id) {
     for (const x of [10, 13, 16]) s.line(x, 12, x, 13.6, 0xf0c25a, 1);
     s.set(8, 8, 0x2a1a16);
     s.set(12, 7, 0x2a1a16);
+  } else if (id === "manh_so_tran") {
+    // Mảnh sổ huyết trận (#1465 lát 3, ẢNH TẠM): mảnh giấy ố rách mép, vài nét chữ đỏ sẫm và nửa dấu đóng tròn
+    s.tri(5, 19, 5, 5, 19, 4, 0xd8c8a0);
+    s.tri(5, 19, 19, 4, 20, 18, 0xc8b88a);
+    s.line(5, 5, 19, 4, 0x6a4a2a, 1.2);
+    s.line(5, 5, 5, 19, 0x6a4a2a, 1.2);
+    for (const y of [8, 11, 14]) s.line(8, y, 15, y, 0x8a2a2a, 1);
+    s.circle(16, 16, 3, 0xb02a2a, 200);
+    s.set(9, 17, 0x8a2a2a);
   } else if (id === "han_lang_mao") {
     // Hàn Lang Mao (M7.5c): nhúm lông sói băng cứng, đầu lông kết tinh, sao tuyết nhỏ
     s.line(6, 19, 8, 8, 0x86aac4, 2);
@@ -2145,6 +2158,42 @@ function drawNpcSprite(id) {
       beard: true,
       prop: "staff",
     },
+    // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): ẢNH TẠM theo tông áo của `NpcDef.color` (B vẽ riêng sau)
+    do_uy_uy_van: {
+      robe: 0x7a3a3a,
+      trim: 0xdfe6f0,
+      hair: 0x3a3a42,
+      beard: true,
+      prop: "spear",
+    },
+    dam_ba: {
+      robe: 0x9a5a3a,
+      trim: 0xf0d27a,
+      hair: 0xd8d8d8,
+      beard: false,
+      prop: "lantern",
+    },
+    co_tan: {
+      robe: 0xc0603a,
+      trim: 0xe6c365,
+      hair: 0x2b2623,
+      beard: false,
+      prop: "staff",
+    },
+    dao_co_do_tin: {
+      robe: 0x5a4a8a,
+      trim: 0xdfe6f0,
+      hair: 0x2b2623,
+      beard: false,
+      prop: "talisman",
+    },
+    phong_chu: {
+      robe: 0x3a3a4a,
+      trim: 0x8a2a2a,
+      hair: 0x2b2623,
+      beard: true,
+      prop: "talisman",
+    },
     tho_ren_han: { robe: 0x6a3f4a, trim: 0x9fd0ea, hair: 0x2c3a4a, beard: true, prop: "hammer" },
   }[id];
   if (!cfg) throw new Error(`Chưa có tranh NPC: ${id}`);
@@ -2355,6 +2404,11 @@ function buildAtlas() {
     "do_thap_tam_nuong",
     "doan_moc_thu",
     "lac_thanh_son",
+    "do_uy_uy_van",
+    "dam_ba",
+    "co_tan",
+    "dao_co_do_tin",
+    "phong_chu",
     "lao_dan",
     "tran_uy",
     "lao_phu",
@@ -2417,6 +2471,7 @@ function buildAtlas() {
     "cot_lang_vuong",
     "hon_tinh_thien_lang",
     "manh_ao_liet_duong",
+    "manh_so_tran",
     "kiem_nanh_nguyet",
     "bao_huyet_nguyet",
     "phu_hon_thien_lang",

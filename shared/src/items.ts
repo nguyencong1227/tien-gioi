@@ -411,6 +411,17 @@ export const ITEMS: ItemDef[] = [
     desc: "Mảnh áo choàng đỏ sẫm cháy từ trong ra ngoài, nhặt bên một xác sói; vạt còn lại thêu nửa vầng mặt trời.",
     color: 0xa8483a,
   },
+  // Vật phẩm CỐT TRUYỆN chương 6 (#1465 giai đoạn 2 lát 3, `docs/KICH_BAN_CHUONG_5_6.md` mục 6.2): hai nhiệm vụ `uy_van_vao_thanh` / `uy_van_so_tran` lấy đi lúc trả. KHÔNG vào ITEM_VALUE (sellPrice = 0).
+  // Rơi từ Huyết Ảnh và Huyết Mị (`DROP_TABLES`), đủ nhiều để gom sáu mảnh mỗi nhiệm vụ.
+  {
+    id: "manh_so_tran",
+    name: "Mảnh sổ huyết trận",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Mảnh giấy sổ dính máu khô, còn một nét chữ và nửa dấu đóng; ghép đủ các mảnh mới đọc được con số ghi trên đó.",
+    color: 0x8a2a2a,
+  },
   // Đan cấp 3 (M7.5c): cùng hiệu ứng với đan cấp 2, hồi nhiều hơn (hồi huyết 40 -> 70 -> 90 %); độ hiếm 3 (tiên phẩm, ◆◆◆) để phân biệt với đan cấp 2 (bảo phẩm, ◆◆) trong túi (nit B, M7.9)
   {
     id: "thuong_hoi_huyet_dan",
@@ -1231,18 +1242,23 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   huyet_anh: [
+    { itemId: "manh_so_tran", chance: 0.3, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 6.1): 25 con ~ 7 mảnh
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   cuong_thi: [
+    { itemId: bookIdOf("am_hoa_thieu_cot"), chance: 0.008, min: 1, max: 1 }, // Phần Thi Quyết (lát F): xác chết luyện lửa đen
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   huyet_mi: [
+    { itemId: "manh_so_tran", chance: 0.3, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 6.2): bám mùi máu, mảnh sổ dính trên người
+    { itemId: bookIdOf("huyet_ma_thon_thien"), chance: 0.01, min: 1, max: 1 }, // Thôn Huyết Ma Chưởng (lát F)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   huyet_sat_chan_truyen: [
+    { itemId: bookIdOf("huyet_ma_thon_thien"), chance: 0.006, min: 1, max: 1 }, // Thôn Huyết Ma Chưởng (lát F), hiếm hơn Huyết Mị
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
   ],
@@ -1250,10 +1266,16 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   huyet_hai_lao_ma: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
+    // Huyết Lao Ma Công là công pháp riêng của lão ma (nguồn: thả từ chính hắn): trùm nhỏ rơi 30 % (đội 2-4 người chia nhau)
+    { itemId: bookIdOf("huyet_lao_khon_thien"), chance: 0.3, min: 1, max: 1 },
   ],
   huyet_ma_ho_phap: [
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+    // Trùm chương rơi CẢ BA kinh quyển Hóa Thần của Uy Vân (như Thiên Lang Vương rơi ba quyển Lang Hoang): 20 % mỗi quyển
+    { itemId: bookIdOf("huyet_ma_thon_thien"), chance: 0.2, min: 1, max: 1 },
+    { itemId: bookIdOf("am_hoa_thieu_cot"), chance: 0.2, min: 1, max: 1 },
+    { itemId: bookIdOf("huyet_lao_khon_thien"), chance: 0.2, min: 1, max: 1 },
   ],
   // Trùm bí cảnh (docs/THIET_KE_BI_CANH.md): đồ rơi như quái thường (chủ đồ theo đội); thưởng hoàn thành riêng ở `DUNGEONS`.
   // Đã tính vào cân bằng 4c-2 (`server/src/balance/dungeon.ts`).
