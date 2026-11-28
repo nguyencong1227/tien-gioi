@@ -556,6 +556,7 @@ Nightly `e2e:all` chỉ chạy các kịch bản có lệnh `e2e:<tên>` ở `se
 | `check-aim-cursor.mjs` | HƯỚNG ĐÁNH theo mục 29 (`aim-order.ts`): chuột / cảm ứng, 2 kiểu khung | 498 | dist tĩnh | 20 | ĐẠT (30 s) |
 | `check-aim-mode.mjs` | CHẾ ĐỘ NHẮM theo mục 26 (`auto-target.ts`): mặc định Tự động, tự nhắm quái gần nhất | 504 | dist tĩnh | 26 | ĐẠT (38 s) |
 | `check-ambush.mjs` | hộp thoại Gặp chặn đường (mục 52): hiện, bàn phím bị giữ, tin gửi đi | 1163 | Vite | 56 | ĐẠT (111 s) |
+| `check-atlas-hoa-than.mjs` | **MỚI 29/11 (B, atlas Hóa Thần)**: gói `atlas:hoa_than` nạp lười (vào bản đồ Hóa Thần / khi có quái thuộc gói), quái đổi sang khung riêng; thiếu gói / tệp lỗi / về muộn thì giữ khung bí danh | 420 | dist tĩnh | 0 | ĐẠT (~5 s, 5 ca); CHƯA nối nightly: cần ma trận + 5 lượt CI |
 | `check-boss-bar.mjs` | thanh máu trùm + vùng cảnh báo vành khuyên (mục 42, T4 #873), 5 khung nhìn | 653 | dist tĩnh | 22 | ĐẠT (147 s) |
 | `check-boss-card.mjs` | thẻ trùm trên thanh máu trùm (gói tải theo nhu cầu `art:trum`, qua đường tải thật; tệp lỗi thì ẩn ảnh) | 477 | dist tĩnh | 7 | ĐẠT (22 s) |
 | `check-elite-badge.mjs` | huy hiệu tinh anh trên đầu quái (DOM + điểm ảnh thật) | 382 | Vite | 18 | ĐẠT (52 s) |

@@ -129,6 +129,50 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
     }
   });
 
+  it("gói atlas hình `atlas:*` (atlas-hoa_than: quái Hóa Thần vẽ riêng) KHÔNG vào PRECACHE_URLS: thêm gói atlas không làm đổi danh sách precache (A chốt 29/11/2026: không phình bản đầu)", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-atlas-"));
+    try {
+      fs.mkdirSync(path.join(tmpDir, "packs"), { recursive: true });
+      const core = {
+        id: "core",
+        kind: "core",
+        files: [{ path: "core/ui.png", bytes: 10, sha256: "5".repeat(64) }],
+        bytes: 10,
+      };
+      const atlas = {
+        id: "atlas:hoa_than",
+        kind: "atlas",
+        files: [
+          { path: "atlas-hoa_than/atlas.json", bytes: 7000, sha256: "7".repeat(64) },
+          { path: "atlas-hoa_than/atlas.png", bytes: 13000, sha256: "8".repeat(64) },
+        ],
+        bytes: 20_000,
+      };
+      const base = [
+        "/index.html",
+        "/assets/atlas.png",
+        "/packs/manifest.json",
+        "/packs/core/ui.png",
+      ];
+      const write = (m: object) =>
+        fs.writeFileSync(path.join(tmpDir, "packs/manifest.json"), JSON.stringify(m));
+      write({ packs: [core] });
+      const before = buildPrecacheUrls(tmpDir, base);
+      write({ packs: [core, atlas] });
+      const withAtlas = buildPrecacheUrls(tmpDir, [
+        ...base,
+        "/packs/atlas-hoa_than/atlas.json",
+        "/packs/atlas-hoa_than/atlas.png",
+      ]);
+      expect(withAtlas).toEqual(before); // danh sách precache KHÔNG đổi một byte
+      expect(withAtlas.some((u) => u.includes("hoa_than"))).toBe(false);
+      // atlas CHÍNH vẫn được precache như cũ
+      expect(withAtlas).toContain("/assets/atlas.png");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   it("mục 63: gói tài nguyên RIÊNG (/assets-private/) KHÔNG BAO GIỜ vào PRECACHE_URLS, kể cả khi lỡ có trong dist (cấm phân phối lại: chỉ máy chủ phục vụ)", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-private-"));
     try {

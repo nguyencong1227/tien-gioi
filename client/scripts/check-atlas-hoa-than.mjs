@@ -1,4 +1,4 @@
-/* global console */
+/* global console, Buffer */
 /**
  * Kiểm ATLAS HÓA THẦN (gói tải theo nhu cầu `atlas:hoa_than`, `client/src/gfx/atlas-overlay.ts`, `WorldScene.wantHoaThan`) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite),
  * qua ĐƯỜNG TẢI THẬT của gói (manifest -> tải hai tệp -> URL có băm -> nạp texture -> dựng lại hoạt ảnh -> đổi sprite đang sống).
@@ -12,6 +12,7 @@
  *   3. không có gói (manifest 404): quái giữ khung BÍ DANH ở atlas chính (hiện đủ, không ô trống), không texture gói;
  *   4. tệp gói lỗi (atlas.png 404): như ca 3, không treo;
  *   5. gói về MUỘN (máy chủ giữ atlas.png): quái hiện bằng khung bí danh TRƯỚC, thả phản hồi thì sprite đổi sang khung riêng và hoạt ảnh phát lại từ khung riêng.
+ * `--shots <thư mục>`: lưu ảnh ba quái (Thiên Lang Vương, Lang Vương, Hàn Lang) ở ca 1 và ảnh Lang Vương bằng khung bí danh ở ca 3, để so trước / sau.
  * Chờ THEO ĐIỀU KIỆN (không `sleep` cố định): máy chủ giả ghi lại từng yêu cầu để biết khi nào client đã thử xong. Hồ sơ Chrome được xoá (Service Worker, Cache Storage, bộ nhớ đệm HTTP)
  * trước MỖI ca vì Service Worker lưu tệp gói có `?v=` kiểu cache-first (ca sau sẽ lấy bản đã lưu của ca trước). `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả lập runner khung chậm.
  */
@@ -33,6 +34,8 @@ const PACK_DIR = "/packs/atlas-hoa_than/";
 const POOL_KEY = "atlas-hoa-than";
 
 async function main() {
+  const shotsArg = process.argv.indexOf("--shots");
+  const shotsDir = shotsArg >= 0 ? path.resolve(process.argv[shotsArg + 1]) : null;
   if (!fs.existsSync(path.join(DIST, "packs/atlas-hoa_than/atlas.png")))
     throw new Error(
       "Chưa có client/dist/packs/atlas-hoa_than: chạy `npm run build -w client` trước (và `npm run build:packs -w client` nếu quên sinh manifest).",
@@ -170,6 +173,16 @@ async function main() {
       deviceScaleFactor: 1,
       mobile: false,
     });
+    /** Chụp vùng giữa màn hình (camera đặt đúng chỗ các quái đứng) phóng 2x vào `--shots`. */
+    const shot = async (name) => {
+      await frames(8);
+      const r = await send("Page.captureScreenshot", {
+        format: "png",
+        clip: { x: 640 - 280, y: 360 - 150, width: 560, height: 300, scale: 2 },
+      });
+      fs.mkdirSync(shotsDir, { recursive: true });
+      fs.writeFileSync(path.join(shotsDir, name), Buffer.from(r.result.data, "base64"));
+    };
     const untilTrue = (fn, ms = 20000) => waitUntilTrue(async () => fn(), ms, 50);
     const untilJs = (expr, ms = 20000) =>
       waitUntilTrue(async () => Boolean(await evalJs(expr)), ms, 50);
@@ -286,6 +299,7 @@ async function main() {
         ),
         "hoạt ảnh đang phát của Thiên Lang Vương lấy khung từ atlas Hóa Thần",
       );
+      if (shotsDir) await shot("lang-hoang-co-goi.png");
       check(state.manifestReq === 1, `manifest tải đúng MỘT lần (${state.manifestReq})`);
       check(
         pageErrors.length === 0,
@@ -355,6 +369,7 @@ async function main() {
         `Thiên Lang Vương giữ khung bí danh ở atlas chính, hiện đủ (${JSON.stringify(c2)})`,
       );
       check((await packTex()) === false, "KHÔNG có texture gói (không nạp nửa vời)");
+      if (shotsDir && mode === "none") await shot("lang-hoang-khong-goi.png");
       check(
         (await animTex("mon-lang_vuong-move")) === "atlas",
         "hoạt ảnh vẫn dựng từ atlas chính (quái vẫn cử động)",
