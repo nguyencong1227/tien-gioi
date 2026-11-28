@@ -1,0 +1,422 @@
+/* global console */
+/**
+ * Kiểm ATLAS HÓA THẦN (gói tải theo nhu cầu `atlas:hoa_than`, `client/src/gfx/atlas-overlay.ts`, `WorldScene.wantHoaThan`) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite),
+ * qua ĐƯỜNG TẢI THẬT của gói (manifest -> tải hai tệp -> URL có băm -> nạp texture -> dựng lại hoạt ảnh -> đổi sprite đang sống).
+ *
+ *   npm run build -w client && node client/scripts/check-atlas-hoa-than.mjs [--slow-frame <ms>]
+ *
+ * Năm ca (máy chủ tĩnh của script phục vụ `client/dist`, chỉ đổi cách trả gói theo `packMode`):
+ *   1. bản đồ Hóa Thần (`?map=lang_hoang`) + gói tải OK: gói được xin NGAY khi vào bản đồ (chưa có quái nào), quái thuộc gói (Lang Vương, Thiên Lang Vương) dùng khung RIÊNG
+ *      (texture `atlas-hoa-than`, đúng cỡ 64x58 / 88x80, hoạt ảnh dựng từ khung riêng), quái ngoài gói (Hàn Lang) vẫn ở atlas chính;
+ *   2. bản đồ thường (`?map=am_suong`): KHÔNG xin gói khi chưa có quái thuộc gói (tải lười); quái thuộc gói xuất hiện thì xin gói rồi đổi sang khung riêng;
+ *   3. không có gói (manifest 404): quái giữ khung BÍ DANH ở atlas chính (hiện đủ, không ô trống), không texture gói;
+ *   4. tệp gói lỗi (atlas.png 404): như ca 3, không treo;
+ *   5. gói về MUỘN (máy chủ giữ atlas.png): quái hiện bằng khung bí danh TRƯỚC, thả phản hồi thì sprite đổi sang khung riêng và hoạt ảnh phát lại từ khung riêng.
+ * Chờ THEO ĐIỀU KIỆN (không `sleep` cố định): máy chủ giả ghi lại từng yêu cầu để biết khi nào client đã thử xong. Hồ sơ Chrome được xoá (Service Worker, Cache Storage, bộ nhớ đệm HTTP)
+ * trước MỖI ca vì Service Worker lưu tệp gói có `?v=` kiểu cache-first (ca sau sẽ lấy bản đã lưu của ca trước). `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả lập runner khung chậm.
+ */
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+import WebSocket from "ws";
+import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
+
+const __filename = fileURLToPath(import.meta.url);
+const REPO = path.resolve(path.dirname(__filename), "../..");
+const DIST = path.join(REPO, "client/dist");
+const PACK_DIR = "/packs/atlas-hoa_than/";
+const POOL_KEY = "atlas-hoa-than";
+
+async function main() {
+  if (!fs.existsSync(path.join(DIST, "packs/atlas-hoa_than/atlas.png")))
+    throw new Error(
+      "Chưa có client/dist/packs/atlas-hoa_than: chạy `npm run build -w client` trước (và `npm run build:packs -w client` nếu quên sinh manifest).",
+    );
+  const MIMES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".svg": "image/svg+xml",
+  };
+  // `packMode`: "ok" (gói thật của bản dựng), "none" (manifest 404), "badfile" (atlas.png 404), "slow" (giữ atlas.png tới khi script thả).
+  // `packReqs`: mọi yêu cầu tới tệp của gói; `held`: phản hồi atlas.png đang GIỮ ở ca "slow" (chỉ giữ yêu cầu ĐẦU).
+  const state = { packMode: "ok", manifestReq: 0, packReqs: [], held: null, slowSeen: false };
+  const releaseSlow = () => {
+    const h = state.held;
+    state.held = null;
+    h?.();
+  };
+  const server = http.createServer((req, res) => {
+    const urlPath = req.url.split("?")[0];
+    if (urlPath === "/packs/manifest.json") {
+      state.manifestReq++;
+      if (state.packMode === "none") {
+        // 404 RÕ RÀNG: bản dựng đã có `dist/packs/manifest.json` thật, để rơi xuống tệp tĩnh thì client nhận manifest thật (ca "không có gói" thành vô nghĩa)
+        res.writeHead(404);
+        res.end();
+        return;
+      }
+    }
+    if (urlPath.startsWith(PACK_DIR)) {
+      state.packReqs.push(req.url);
+      if (urlPath === `${PACK_DIR}atlas.png`) {
+        if (state.packMode === "badfile") {
+          res.writeHead(404);
+          res.end();
+          return;
+        }
+        if (state.packMode === "slow" && !state.slowSeen) {
+          state.slowSeen = true;
+          const filePath = path.join(DIST, urlPath);
+          state.held = () => {
+            res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store" });
+            res.end(fs.readFileSync(filePath));
+          };
+          return;
+        }
+      }
+    }
+    // Đường dẫn lạ trả index.html (text/html): đúng ca máy chủ tĩnh không có /packs/
+    let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
+    if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
+    try {
+      res.writeHead(200, {
+        "Content-Type": MIMES[path.extname(filePath)] || "application/octet-stream",
+      });
+      res.end(fs.readFileSync(filePath));
+    } catch {
+      res.writeHead(404);
+      res.end();
+    }
+  });
+  const HTTP_PORT = await freePort();
+  await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
+  let launched = null;
+  let failures = 0;
+  /** Đuôi console (cảnh báo / lỗi) của trang: chỉ để chẩn đoán khi kiểm đỏ. */
+  const consoleTail = [];
+  const check = (ok, msg) => {
+    console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
+    if (!ok) failures++;
+  };
+  try {
+    launched = await launchChrome({ name: "atlas-hoa-than", extraArgs: [] });
+    const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
+    await new Promise((res, rej) => {
+      ws.onopen = res;
+      ws.onerror = rej;
+    });
+    let nextId = 1;
+    const pending = new Map();
+    const pageErrors = [];
+    ws.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.method === "Runtime.exceptionThrown")
+        pageErrors.push(JSON.stringify(msg.params).slice(0, 300));
+      if (
+        msg.method === "Runtime.consoleAPICalled" &&
+        ["warning", "error"].includes(msg.params.type)
+      ) {
+        consoleTail.push(
+          msg.params.args
+            .map((a) => a.value ?? a.description ?? "")
+            .join(" ")
+            .slice(0, 160),
+        );
+        if (consoleTail.length > 8) consoleTail.shift();
+      }
+      if (msg.id && pending.has(msg.id)) {
+        pending.get(msg.id)(msg);
+        pending.delete(msg.id);
+      }
+    };
+    const send = (method, params = {}) =>
+      new Promise((resolve) => {
+        const id = nextId++;
+        pending.set(id, resolve);
+        ws.send(JSON.stringify({ id, method, params }));
+      });
+    const evalJs = async (expression) => {
+      const r = await send("Runtime.evaluate", {
+        expression,
+        returnByValue: true,
+        awaitPromise: true,
+      });
+      if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
+      return r.result?.result?.value;
+    };
+    /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo. */
+    const frames = (n) =>
+      evalJs(
+        `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+      );
+    await send("Page.enable");
+    await send("Runtime.enable");
+    await send("Network.enable");
+    await send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}${slowFrameSource(slowFrameMs())}`,
+    });
+    await send("Emulation.setDeviceMetricsOverride", {
+      width: 1280,
+      height: 720,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    const untilTrue = (fn, ms = 20000) => waitUntilTrue(async () => fn(), ms, 50);
+    const untilJs = (expr, ms = 20000) =>
+      waitUntilTrue(async () => Boolean(await evalJs(expr)), ms, 50);
+
+    /** Mở trang mock ở bản đồ `mapId` với chế độ gói `mode`, từ hồ sơ SẠCH; trả về khi cảnh sẵn sàng. */
+    const loadPage = async (mapId, mode) => {
+      releaseSlow();
+      await send("Page.navigate", { url: "about:blank" });
+      await send("Network.clearBrowserCache");
+      await send("Storage.clearDataForOrigin", {
+        origin: `http://127.0.0.1:${HTTP_PORT}`,
+        storageTypes: "all",
+      });
+      state.packMode = mode;
+      state.manifestReq = 0;
+      state.packReqs.length = 0;
+      state.slowSeen = false;
+      await evalJs("window.__isOldPage = true");
+      await send("Page.navigate", {
+        url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1&map=${mapId}`,
+      });
+      const ready = await untilJs(
+        `Boolean(!window.__isOldPage && window.__scene && window.__ui && window.__craftData && !document.getElementById("ui")?.hidden)`,
+        45000,
+      );
+      if (!ready) return false;
+      await frames(5);
+      await evalJs(
+        `["dungeon-mock-badge", "duel-mock-badge"].forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = true; })`,
+      );
+      await evalJs(`(() => {
+        const sc = window.__scene;
+        sc.room.send = () => {};
+        window.__start = { x: sc.predX, y: sc.predY };
+        sc.cameras.main.centerOn(sc.predX, sc.predY);
+        return 1;
+      })()`);
+      return true;
+    };
+    const spawn = (id, kind, dx) =>
+      evalJs(
+        `(() => { const sc = window.__scene; sc.state.monsters.set(${JSON.stringify(id)}, { kind: ${JSON.stringify(kind)}, x: window.__start.x + ${dx}, y: window.__start.y, hp: 4000, maxHp: 4000, angle: 0, fx: 0, elite: 0 }); return 1; })()`,
+      );
+    /** Số đo sprite của quái `id`: texture, khung, cỡ khung, hiện không, khoá hoạt ảnh + khoá texture của khung đầu hoạt ảnh đang phát. */
+    const sprite = (id) =>
+      evalJs(`(() => {
+        const e = window.__scene.monsters.get(${JSON.stringify(id)});
+        if (!e) return null;
+        const s = e.sprite;
+        const a = s.anims && s.anims.currentAnim;
+        return {
+          key: s.texture.key, frame: s.frame.name, w: s.frame.cutWidth, h: s.frame.cutHeight,
+          visible: s.visible && s.alpha > 0 && e.root.visible,
+          anim: a ? a.key : null, animTex: a ? a.frames[0].textureKey : null, playing: s.anims ? s.anims.isPlaying : false,
+        };
+      })()`);
+    const packTex = () => evalJs(`window.__scene.textures.exists(${JSON.stringify(POOL_KEY)})`);
+    const animTex = (key) =>
+      evalJs(
+        `(() => { const a = window.__scene.anims.get(${JSON.stringify(key)}); return a ? a.frames[0].textureKey : null; })()`,
+      );
+
+    // ---- 1. bản đồ Hóa Thần + gói OK ----
+    console.log("\n=== 1. bản đồ Hóa Thần, gói tải OK ===");
+    if (!(await loadPage("lang_hoang", "ok"))) {
+      check(false, "cảnh không sẵn sàng (cần ?debug)");
+    } else {
+      check(
+        await untilTrue(async () => (await packTex()) === true),
+        "vào bản đồ Hóa Thần là xin gói: texture atlas-hoa-than có mặt khi CHƯA có quái nào",
+      );
+      check(
+        state.packReqs.some((u) => u.startsWith(`${PACK_DIR}atlas.json?v=`)) &&
+          state.packReqs.some((u) => u.startsWith(`${PACK_DIR}atlas.png?v=`)) &&
+          state.packReqs.every((u) => /\?v=[0-9a-f]{12}$/.test(u)),
+        `hai tệp gói tải bằng URL có băm (${state.packReqs.length} yêu cầu tới máy chủ)`,
+      );
+      check(
+        (await animTex("mon-lang_vuong-move")) === POOL_KEY &&
+          (await animTex("mon-thien_lang_vuong-die")) === POOL_KEY,
+        "hoạt ảnh của loài trong gói đã dựng lại từ khung RIÊNG (đi, gục)",
+      );
+      check(
+        (await animTex("mon-han_lang-move")) === "atlas",
+        "hoạt ảnh loài ngoài gói (Hàn Lang) vẫn ở atlas chính",
+      );
+      await spawn("a1", "thien_lang_vuong", 80);
+      await spawn("a2", "lang_vuong", -80);
+      await spawn("a3", "han_lang", 0);
+      check(
+        await untilJs(
+          `(() => { const m = window.__scene.monsters; return ["a1", "a2", "a3"].every((k) => m.has(k)); })()`,
+        ),
+        "cả ba quái đã có sprite",
+      );
+      const a1 = await sprite("a1");
+      const a2 = await sprite("a2");
+      const a3 = await sprite("a3");
+      check(
+        a1?.key === POOL_KEY && a1.w === 88 && a1.h === 80 && a1.visible,
+        `Thiên Lang Vương: khung riêng 88x80 ở atlas Hóa Thần, hiện (${JSON.stringify(a1)})`,
+      );
+      check(
+        a2?.key === POOL_KEY && a2.w === 64 && a2.h === 58 && a2.visible,
+        `Lang Vương: khung riêng 64x58 ở atlas Hóa Thần, hiện (${JSON.stringify(a2)})`,
+      );
+      check(
+        a3?.key === "atlas" && a3.w === 48 && a3.h === 44 && a3.visible,
+        `Hàn Lang (ngoài gói): vẫn khung 48x44 của atlas chính (${JSON.stringify(a3)})`,
+      );
+      check(
+        await untilJs(
+          `(() => { const e = window.__scene.monsters.get("a1"); const a = e.sprite.anims.currentAnim; return Boolean(a && a.frames[0].textureKey === ${JSON.stringify(POOL_KEY)} && e.sprite.anims.isPlaying); })()`,
+        ),
+        "hoạt ảnh đang phát của Thiên Lang Vương lấy khung từ atlas Hóa Thần",
+      );
+      check(state.manifestReq === 1, `manifest tải đúng MỘT lần (${state.manifestReq})`);
+      check(
+        pageErrors.length === 0,
+        `không có lỗi chưa bắt trong trang (${pageErrors.join(" | ")})`,
+      );
+    }
+
+    // ---- 2. bản đồ thường: tải lười ----
+    console.log("\n=== 2. bản đồ thường: chỉ xin gói khi có quái thuộc gói ===");
+    if (!(await loadPage("am_suong", "ok"))) {
+      check(false, "cảnh không sẵn sàng");
+    } else {
+      await spawn("b0", "han_lang", 60);
+      check(
+        await untilJs(`window.__scene.monsters.has("b0")`),
+        "quái thường (Hàn Lang) đã có sprite",
+      );
+      await frames(30);
+      check(
+        state.packReqs.length === 0 && (await packTex()) === false,
+        `chưa có quái thuộc gói: KHÔNG tải gói (${state.packReqs.length} yêu cầu, texture ${await packTex()})`,
+      );
+      await spawn("b1", "lang_vuong", -60);
+      check(
+        await untilJs(
+          `(() => { const e = window.__scene.monsters.get("b1"); return Boolean(e && e.sprite.texture.key === ${JSON.stringify(POOL_KEY)}); })()`,
+        ),
+        "quái thuộc gói xuất hiện: xin gói rồi đổi sang khung riêng",
+      );
+      const b1 = await sprite("b1");
+      check(
+        b1?.w === 64 && b1.h === 58 && b1.visible,
+        `Lang Vương sau khi gói về: 64x58, hiện (${JSON.stringify(b1)})`,
+      );
+    }
+
+    // ---- 3 + 4. không có gói / tệp gói lỗi: giữ khung bí danh ----
+    for (const [label, mode, ready] of [
+      ["3. không có gói (manifest 404)", "none", () => state.manifestReq >= 1],
+      [
+        "4. tệp gói lỗi (atlas.png 404)",
+        "badfile",
+        () => state.packReqs.some((u) => u.startsWith(`${PACK_DIR}atlas.png`)),
+      ],
+    ]) {
+      console.log(`\n=== ${label} ===`);
+      if (!(await loadPage("lang_hoang", mode))) {
+        check(false, "cảnh không sẵn sàng");
+        continue;
+      }
+      await spawn("c1", "lang_vuong", 60);
+      await spawn("c2", "thien_lang_vuong", -60);
+      check(await untilTrue(ready), "client đã thử xin gói (máy chủ giả đã trả lời)");
+      await frames(20);
+      const c1 = await sprite("c1");
+      const c2 = await sprite("c2");
+      check(
+        c1?.key === "atlas" &&
+          c1.frame.startsWith("mon-lang_vuong") &&
+          c1.w === 48 &&
+          c1.h === 44 &&
+          c1.visible,
+        `Lang Vương giữ khung BÍ DANH ở atlas chính (mượn Hàn Lang 48x44), hiện đủ (${JSON.stringify(c1)})`,
+      );
+      check(
+        c2?.key === "atlas" && c2.frame.startsWith("mon-thien_lang_vuong") && c2.visible,
+        `Thiên Lang Vương giữ khung bí danh ở atlas chính, hiện đủ (${JSON.stringify(c2)})`,
+      );
+      check((await packTex()) === false, "KHÔNG có texture gói (không nạp nửa vời)");
+      check(
+        (await animTex("mon-lang_vuong-move")) === "atlas",
+        "hoạt ảnh vẫn dựng từ atlas chính (quái vẫn cử động)",
+      );
+      check(
+        pageErrors.length === 0,
+        `không có lỗi chưa bắt trong trang (${pageErrors.join(" | ")})`,
+      );
+    }
+
+    // ---- 5. gói về MUỘN ----
+    console.log("\n=== 5. gói về muộn (máy chủ giữ atlas.png) ===");
+    if (!(await loadPage("lang_hoang", "slow"))) {
+      check(false, "cảnh không sẵn sàng");
+    } else {
+      await spawn("d1", "lang_vuong", 60);
+      check(
+        await untilTrue(() => state.held !== null),
+        "máy chủ giả đã nhận yêu cầu atlas.png và đang giữ phản hồi",
+      );
+      await frames(20);
+      let d1 = await sprite("d1");
+      check(
+        d1?.key === "atlas" &&
+          d1.w === 48 &&
+          d1.h === 44 &&
+          d1.visible &&
+          (await packTex()) === false,
+        `gói chưa về: quái hiện bằng khung bí danh, không ô trống (${JSON.stringify(d1)})`,
+      );
+      releaseSlow();
+      check(
+        await untilJs(
+          `(() => { const e = window.__scene.monsters.get("d1"); return Boolean(e && e.sprite.texture.key === ${JSON.stringify(POOL_KEY)}); })()`,
+        ),
+        "thả phản hồi: sprite đang sống ĐỔI sang khung riêng",
+      );
+      d1 = await sprite("d1");
+      check(
+        d1?.w === 64 && d1.h === 58 && d1.visible,
+        `khung riêng 64x58, hiện (${JSON.stringify(d1)})`,
+      );
+      check(
+        await untilJs(
+          `(() => { const e = window.__scene.monsters.get("d1"); const a = e.sprite.anims.currentAnim; return Boolean(a && a.frames[0].textureKey === ${JSON.stringify(POOL_KEY)} && e.sprite.anims.isPlaying); })()`,
+        ),
+        "hoạt ảnh phát lại từ khung riêng sau khi đổi sprite",
+      );
+    }
+  } finally {
+    releaseSlow();
+    await launched?.close();
+    server.close();
+  }
+  if (failures > 0) console.log(`  (đuôi console: ${JSON.stringify(consoleTail)})`);
+  console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
+  process.exit(failures === 0 ? 0 : 1);
+}
+
+if (process.argv[1] === __filename) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

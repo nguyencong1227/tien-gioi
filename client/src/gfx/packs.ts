@@ -90,6 +90,8 @@ const MAX_FILES = 512;
 export const mapPackId = (mapId: string): string => `map:${mapId}`;
 /** Gói ảnh minh hoạ AI tải theo nhu cầu (thẻ trùm `art:trum`, chân dung NPC `art:npc`; docs/art/PHONG_CACH_MINH_HOA.md mục 4). */
 export const artPackId = (name: string): string => `art:${name}`;
+/** Gói atlas hình tải theo nhu cầu (`atlas:hoa_than`: quái Hóa Thần vẽ riêng; `gfx/atlas-overlay.ts`). */
+export const atlasPackId = (name: string): string => `atlas:${name}`;
 /** Mã gói riêng trong bộ nạp: `private:<mã gói của manifest riêng>`. */
 export const PRIVATE_PACK_ID_PREFIX = "private:";
 export const privatePackDefId = (packId: string): string => `${PRIVATE_PACK_ID_PREFIX}${packId}`;
