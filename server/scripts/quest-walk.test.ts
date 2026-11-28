@@ -64,6 +64,12 @@ describe("quest-walk: kiểm tra tính khả thi tĩnh của nhiệm vụ (Issue
     // Quái Hàn Vân Lĩnh
     expect(findMapForMonster("han_lang")).toBe(HAN_VAN_ID);
     expect(findMapForMonster("thien_han_vuong")).toBe(HAN_VAN_ID);
+    // Quái Lang Hoang (chương 5)
+    expect(findMapForMonster("thien_lang_vuong")).toBe(LANG_HOANG_ID);
+    expect(findMapForMonster("da_lang")).toBe(LANG_HOANG_ID);
+    // Quái Uy Vân Kinh (chương 6)
+    expect(findMapForMonster("huyet_ma_ho_phap")).toBe(UY_VAN_ID);
+    expect(findMapForMonster("huyet_anh")).toBe(UY_VAN_ID);
     // Quái không tồn tại hoặc trùm bí cảnh (không sinh ngoài hoang)
     expect(findMapForMonster("quai_la")).toBeNull();
     expect(findMapForMonster("yeu_vuong")).toBeNull();
@@ -79,6 +85,13 @@ describe("quest-walk: kiểm tra tính khả thi tĩnh của nhiệm vụ (Issue
     const tuongCot = findDropsFor("tuong_cot");
     expect(tuongCot.some((d) => d.monster === "cot_tuong")).toBe(true);
 
+    const manhSoTran = findDropsFor("manh_so_tran");
+    expect(manhSoTran.some((d) => d.monster === "huyet_anh")).toBe(true);
+    expect(manhSoTran.some((d) => d.monster === "huyet_mi")).toBe(true);
+
+    const manhAoLietDuong = findDropsFor("manh_ao_liet_duong");
+    expect(manhAoLietDuong.some((d) => d.monster === "thien_lang_vuong")).toBe(true);
+
     // Vật phẩm không rơi từ quái
     expect(findDropsFor("vat_pham_khong_roi")).toEqual([]);
   });
@@ -90,6 +103,17 @@ describe("quest-walk: kiểm tra tính khả thi tĩnh của nhiệm vụ (Issue
     expect(estDaTho.bestMonster).toBe("tho");
     expect(estDaTho.expectedKills).toBe(Math.ceil(3 / estDaTho.bestRate));
     expect(estDaTho.isRareOrBoss).toBe(false);
+
+    // manh_so_tran: rơi dã ngoại từ huyet_anh / huyet_mi 30% (chương 6 Uy Vân Kinh)
+    const estManhSo = estimateDropsRequired("manh_so_tran", 6);
+    expect(estManhSo.hasWildSource).toBe(true);
+    expect(estManhSo.isRareOrBoss).toBe(false);
+    expect(estManhSo.expectedKills).toBeLessThanOrEqual(30);
+
+    // manh_ao_liet_duong: chỉ rơi từ trùm Thiên Lang Vương (chương 5 Lang Hoang)
+    const estManhAo = estimateDropsRequired("manh_ao_liet_duong", 1);
+    expect(estManhAo.hasWildSource).toBe(false);
+    expect(estManhAo.isRareOrBoss).toBe(true);
 
     // Vật phẩm không tồn tại nguồn rơi
     const estFake = estimateDropsRequired("fake_item_123", 5);

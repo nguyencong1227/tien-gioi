@@ -940,23 +940,35 @@ export async function walkSingleQuest(
     }
   }
 
-  // Nếu nhiệm vụ săn trùm thế giới / trùm đội (Xích Mãng, Hắc Giao, Thiên Hàn Vương, Yêu Vương):
+  // Nếu nhiệm vụ săn trùm thế giới / trùm đội (Xích Mãng, Hắc Giao, Thiên Hàn Vương, Yêu Vương, Thiên Lang Vương, Huyết Ma Hộ Pháp):
   // do bot chạy solo một mình (không có đội 3-4 người), nạp cảnh giới hậu kỳ (tier 8) để đủ sức solo
   const isBossQuest = q.steps.some(
     (s) =>
       (s.kind === "kill" &&
-        ["mang", "yeu_vuong", "hac_giao", "thien_han_vuong"].includes(s.monster)) ||
-      (s.kind === "collect" && ["vay_mang", "giao_lan", "thien_han_chau"].includes(s.itemId)),
+        [
+          "mang",
+          "yeu_vuong",
+          "hac_giao",
+          "thien_han_vuong",
+          "thien_lang_vuong",
+          "huyet_ma_ho_phap",
+          "huyet_hai_lao_ma",
+        ].includes(s.monster)) ||
+      (s.kind === "collect" &&
+        ["vay_mang", "giao_lan", "thien_han_chau", "manh_ao_liet_duong"].includes(s.itemId)),
   );
   if (isBossQuest) {
     tier = Math.max(tier, 8);
   } else {
     // Chuẩn bị cấp bậc cho bot để đủ sức làm các nhiệm vụ theo cảnh giới yêu cầu:
+    // Hóa Thần (realm 5): tier 2
+    // Nguyên Anh (realm 4): tier 2
+    // Kim Đan (realm 3): tier 2
     // Trúc Cơ (realm 2): tier 2
-    // Kim Đan (realm 3): tier 2 (Kim Đan hậu kỳ kèm bestGear(3, 2))
-    // Nguyên Anh (realm 4): tier 2 (Nguyên Anh hậu kỳ kèm bestGear(4, 2))
     // Luyện Khí có đánh quái: ít nhất Luyện Khí tầng 6 (tier 5)
-    if (realm === 4) {
+    if (realm === 5) {
+      tier = Math.max(tier, 2);
+    } else if (realm === 4) {
       tier = Math.max(tier, 2);
     } else if (realm === 3) {
       tier = Math.max(tier, 2);
@@ -1638,7 +1650,10 @@ export async function walkSingleQuest(
                 !m.boss &&
                 d.monster !== "hac_giao" &&
                 d.monster !== "yeu_vuong" &&
-                d.monster !== "thien_han_vuong"
+                d.monster !== "thien_han_vuong" &&
+                d.monster !== "thien_lang_vuong" &&
+                d.monster !== "huyet_ma_ho_phap" &&
+                d.monster !== "huyet_hai_lao_ma"
               );
             })?.monster ??
             drops[0]?.monster;
