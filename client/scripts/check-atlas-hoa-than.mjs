@@ -224,8 +224,12 @@ async function main() {
       await evalJs(`(() => {
         const sc = window.__scene;
         sc.room.send = () => {};
-        window.__start = { x: sc.predX, y: sc.predY };
-        sc.cameras.main.centerOn(sc.predX, sc.predY);
+        // Chế độ giả lập KHÔNG chạy đối chiếu: predX / predY có thể còn (0, 0) ở khung đầu nên đặt chính xác giữa quảng trường rồi canh camera (quái sinh quanh điểm này,
+        // nằm ngoài tầm camera thì bị ẩn: lỗi đỏ giả hiếm ở ma trận một lõi).
+        const t = sc.map.townPx, me = sc.me();
+        me.x = t.x; me.y = t.y; sc.predX = t.x; sc.predY = t.y; sc.pending.length = 0; sc.hasMe = true;
+        sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(t.x, t.y);
+        window.__start = { x: t.x, y: t.y };
         return 1;
       })()`);
       return true;
