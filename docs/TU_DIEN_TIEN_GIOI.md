@@ -114,7 +114,7 @@
 ## Tên chính
 
 Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật của mạch truyện mục 75
-(Ngũ Tổ, Yêu Hoàng, Lão Đò) — hiện chỉ phủ các tên chính; quái thường và NPC để bổ sung sau.
+(Ngũ Tổ, Yêu Hoàng, Lão Đò), thêm trùm và NPC chương 5-6 (Lang Hoang, Uy Vân Kinh) — quái thường và NPC các chương khác để bổ sung sau.
 
 | Thuật ngữ chuẩn | Biến thể sai | Ghi chú |
 |---|---|---|
@@ -124,6 +124,24 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | Ngũ Tổ | Ngu To | Năm vị tổ sư nhân tộc; CHỈ biến thể 'Ngu To' hoa chữ đầu (thường 'ngu to' có thể là 'ngu' + 'to' hợp lệ). |
 | Yêu Hoàng | Yeu Hoang, yeu hoang | Vua yêu bị Ngũ Tổ chém ngày Đoạn Thiên. |
 | Lão Đò | Lao Do | Người dẫn hồn ở bến Vong Xuyên; CHỈ biến thể 'Lao Do' hoa chữ đầu (thường 'lao do' dễ trùng chữ hợp lệ). |
+| Thiên Lang Vương | Thien Lang Vuong, thien lang vuong | Trùm chương 5 (Lang Hoang), Hóa Thần, đội 3-4 người. |
+| Lang Vương | Lang Vuong, lang vuong | Trùm nhỏ Lang Hoang, Hóa Thần; KHÔNG lẫn 'Thiên Lang Vương'. |
+| Huyết Ma Hộ Pháp | Huyet Ma Ho Phap, huyet ma ho phap | Trùm chương 6 (Uy Vân Kinh), Hóa Thần, đội 3-4 người. |
+| Huyết Hải Lão Ma | Huyet Hai Lao Ma, huyet hai lao ma | Trùm nhỏ Uy Vân Kinh, hệ âm. |
+| Ngô Cự | Ngo Cu, ngo cu | Quan úy Tuyết Đao Quan (nhân vật gốc Tiên Giới, chương 5). |
+| Chu Bách Lượng | Chu Bach Luong, chu bach luong | Lái buôn qua ải Tuyết Đao Quan (nhân vật gốc, chương 5). |
+| Đồng Lão Thiết | Dong Lao Thiet, dong lao thiet | Thợ rèn Tuyết Đao Quan, rèn đồ Hóa Thần (nhân vật gốc, chương 5). |
+| Đoan Mộc Thu | Doan Moc Thu, doan moc thu | Người xem cờ ở Tuyết Đao Quan (nhân vật nguồn, chương 5). |
+| Lạc Thanh Sơn | Lac Thanh Son, lac thanh son | Lão tiều phu, 'gánh thử một lần' (nhân vật nguồn, chương 5). |
+| Đỗ Thập Tam Nương | Do Thap Tam Nuong, do thap tam nuong | Tán tu con nhà thợ săn (nhân vật nguồn, chương 5). |
+| Lỗ Trọng | Lo Trong, lo trong | Đô úy giữ cổng Uy Vân Kinh (nhân vật gốc, chương 6). |
+| Đàm bà | Dam ba, dam ba, Đàm Bà | Bà bán đèn đỏ ở cổng Uy Vân Kinh (nhân vật gốc, chương 6); 'bà' viết thường như 'Hà lão'. |
+| Thanh Tố | Thanh To, thanh to | Đạo cô dò tin ở Uy Vân Kinh (nhân vật gốc, chương 6). |
+| Tạ Hoài Chu | Ta Hoai Chu, ta hoai chu | Phong chủ ghi sổ huyết trận (nhân vật gốc, chương 6). |
+| Cố Tẫn | Co Tan, co tan | Lính mài đao ở Uy Vân Kinh, mơ thấy mặt trời cháy (nhân vật nguồn, chương 5-6). |
+| Phong chủ | Phong chu, Phong Chu, phong chu, Phong Chủ | Chức danh người ghi sổ huyết trận (chương 6); 'chủ' viết thường. |
+| Liệt Dương Tông | Liet Duong Tong, liet duong tong | Tông phái tử chiến ở Huyết Lương chi biến (nguồn, chương 5-6): tên tông trong truyện, KHÔNG phải tông môn của người chơi. |
+| Huyết Sát Tông | Huyet Sat Tong, huyet sat tong | Tông phái dựng huyết trận giữ Uy Vân Kinh (nguồn, chương 6): tên tông trong truyện, KHÔNG phải tông môn của người chơi. |
 
 ---
 
