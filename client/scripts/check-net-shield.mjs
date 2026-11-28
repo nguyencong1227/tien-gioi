@@ -244,8 +244,18 @@ async function main() {
       console.log(
         "  [3] tin hỏng bị bỏ; tin 'spared' cũng hiện; tin mới không rút ngắn hộ thể đang chạy",
       );
-      for (const bad of [null, "3000", { ms: "x" }, { ms: -1 }, { ms: Infinity }, {}, []]) {
-        await evalJs(`window.__scene.onNetShield(${JSON.stringify(bad)})`);
+      // MÃ JS thô (không qua JSON.stringify: Infinity / NaN thành null qua JSON nên ca 'vô cực' từng KHÔNG được thử thật)
+      for (const bad of [
+        "null",
+        '"3000"',
+        '{ ms: "x" }',
+        "{ ms: -1 }",
+        "{ ms: Infinity }",
+        "{ ms: NaN }",
+        "{}",
+        "[]",
+      ]) {
+        await evalJs(`window.__scene.onNetShield(${bad})`);
       }
       await frames(8); // cho cảnh xử lý hết tin hỏng (nếu có tin nào bị chấp nhận nhầm thì vầng sáng đã hiện)
       st = await state();
@@ -253,13 +263,14 @@ async function main() {
       await evalJs(`window.__scene.onNetShield({ ms: 3000, reason: "spared" })`);
       st = await stateUntil((x) => x.ringVisible);
       check(st.ringVisible, "tin 'spared' (vừa được tha chết): hiện");
-      const sparedSecs = secsOf(st);
+      const tShort = Date.now();
       await evalJs(`window.__scene.onNetShield({ ms: 300, reason: "resume" })`);
-      // đợi tới khi hộ thể 3 s đã trôi hơn 0,6 s (đo bằng nhãn, đồng hồ client): tin 300 ms mà có hiệu lực thì vầng sáng đã tắt từ lâu
-      st = await stateUntil((x) => !x.ringVisible || secsOf(x) <= sparedSecs - 0.6);
+      // chờ giờ THẬT trôi qua hạn 300 ms của tin ngắn (điều khẳng định là về thời gian trôi: không có cách nào khác ngoài việc để thời gian trôi, nhưng chờ bằng điều kiện, không `sleep`)
+      await waitUntilTrue(async () => Date.now() - tShort >= 800, 8000, 50);
+      st = await state();
       check(
-        st.ringVisible && secsOf(st) <= sparedSecs - 0.6,
-        `tin ngắn đến sau KHÔNG rút ngắn hộ thể đang chạy (còn ${secsOf(st)}s sau khi đã trôi > 0,6 s)`,
+        st.ringVisible && secsOf(st) > 1.2,
+        `tin ngắn đến sau KHÔNG rút ngắn hộ thể đang chạy (sau ${Date.now() - tShort} ms vẫn còn ${secsOf(st)}s)`,
       );
 
       console.log("  [4] đường đăng ký tin: tin 'netShield' của máy chủ tới WorldScene");
