@@ -15,6 +15,7 @@ import { Client, type Room } from "colyseus.js";
 import {
   AMBUSH_ARM_MS,
   AMBUSH_EXIT_MS,
+  AMBUSH_FOES,
   AMBUSH_MSG,
   LANG_HOANG_ID,
   PROTOCOL_VERSION,
@@ -204,13 +205,11 @@ describe("Chặn đường bản đồ Hóa Thần (Lang Hoang & Uy Vân Kinh) q
     const offer = await waitFor(() => h.offers[0], 4000, "nhận ambushOffer Lang Hoang");
     expect(offer.id).toMatch(/^[a-f0-9]{16}$/);
 
-    // Bầy thuộc 1 trong 4 bầy Lang Hoang Hóa Thần thật (shared/src/ambush-data.ts)
-    const validLangHoangFoes = [
-      "Huyết Nguyệt Lang Lẻ Bầy",
-      "Đôi Dã Lang Đói",
-      "Bầy Sói Vây Đêm",
-      "Hắc Giao Lạc Thảo Nguyên",
-    ];
+    // Bầy thuộc 1 trong các bầy Lang Hoang Hóa Thần thật từ AMBUSH_FOES
+    const validLangHoangFoes = AMBUSH_FOES.filter((g) => g.mapId === LANG_HOANG_ID).map(
+      (g) => g.name,
+    );
+    expect(validLangHoangFoes.length).toBeGreaterThan(0);
     expect(validLangHoangFoes).toContain(offer.foe.name);
     expect(offer.price.coin.enough).toBe(true);
     expect(offer.price.coin.price).toBeGreaterThan(0);
@@ -247,12 +246,8 @@ describe("Chặn đường bản đồ Hóa Thần (Lang Hoang & Uy Vân Kinh) q
     expect(rollAmbush(w, sid, p, c)).toBe(true);
     const offer = await waitFor(() => h.offers[0], 4000, "nhận ambushOffer Uy Vân");
 
-    const validUyVanFoes = [
-      "Cương Thi Dậy Giữa Sân",
-      "Đôi Đệ Tử Luyện Huyết",
-      "Đôi Hổ Bị Tế Máu",
-      "Hắc Giao Huyết Trận",
-    ];
+    const validUyVanFoes = AMBUSH_FOES.filter((g) => g.mapId === UY_VAN_ID).map((g) => g.name);
+    expect(validUyVanFoes.length).toBeGreaterThan(0);
     expect(validUyVanFoes).toContain(offer.foe.name);
 
     // Xác nhận thấy và chọn Chiến
