@@ -1,5 +1,4 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, Buffer */
+/* global console, Buffer */
 /**
  * Kiểm THẺ TRÙM trên THANH MÁU TRÙM (`client/src/boss-card.ts`, `boss-bar-ui.ts`, gói tải theo nhu cầu `art:trum`; M7.12 / #513) trong Chrome THẬT,
  * chế độ mock (không cần máy chủ / Vite), qua ĐƯỜNG TẢI THẬT của gói (manifest -> tải tệp -> URL có băm -> giải mã): máy chủ tĩnh của script dựng
@@ -11,27 +10,37 @@ import { getChromeGpuFlags } from "./chrome-gpu.mjs";
  * Sáu khung (năm chuẩn + 568x320): gói tải OK => ảnh đại diện HIỆN sau khi tải xong, vuông, nằm TRỌN trong thanh, tên trùm KHÔNG bị đè, thanh vẫn
  * nằm gọn khung nhìn; manifest chỉ tải MỘT lần và tệp tải bằng URL có băm; đổi sang trùm KHÔNG có thẻ thì ảnh ẩn NGAY; về lại trùm có thẻ thì hiện
  * lại; hết trùm thì thanh + ảnh ẩn. Riêng khung 1280x720: không có gói (manifest 404), tệp gói lỗi (404), và gói về MUỘN sau 3 giây (ẩn rồi hiện).
- * `--shots`: lưu ảnh thanh trùm có thẻ mỗi khung.
+ * `--shots`: lưu ảnh thanh trùm có thẻ mỗi khung. `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả lập runner khung chậm, xem `slow-frame.mjs`.
+ *
+ * Chờ THEO ĐIỀU KIỆN (nightly #1458, lô 17): không còn `sleep` cố định. Ba ca "không hiện" (không gói / tệp lỗi / gói về muộn) chờ tới khi máy chủ giả ĐÃ trả lời yêu cầu
+ * rồi mới khẳng định ảnh vẫn ẩn; ca gói về muộn GIỮ phản hồi tới khi script thả (thay vì hẹn 4,5 giây) nên không phụ thuộc tốc độ khung.
  */
 import http from "node:http";
 import { BOSS_CARD_BATCH } from "./art/prompt-rules.mjs";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import process from "node:process";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 /** Mỗi trùm của lô 2 và tên tệp thẻ (`prompt-rules.mjs` là nguồn; `boss-card.test.ts` giữ `BOSS_CARDS` khớp). */
 const REAL_CARDS = BOSS_CARD_BATCH.items.map((i) => [i.bossId, `${i.id}.webp`]);
 
 const __filename = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(__filename), "../..");
 const DIST = path.join(REPO, "client/dist");
+/** Hạn chờ gói của thẻ (ms): đọc thẳng từ `client/src/art-image.ts` để không lệch khỏi mã thật (ca "gói về muộn" cần chờ QUA hạn này rồi mới thả phản hồi). */
+const ART_WAIT_MS = (() => {
+  const m = /export const ART_WAIT_MS = (\d+);/.exec(
+    fs.readFileSync(path.join(REPO, "client/src/art-image.ts"), "utf8"),
+  );
+  if (!m) throw new Error("Không đọc được ART_WAIT_MS từ client/src/art-image.ts");
+  return Number(m[1]);
+})();
 
 /** Năm khung nhìn như `check-forge-shop.mjs` + một khung điện thoại ngang nhỏ. */
 export const VIEWPORTS = [
@@ -71,9 +80,24 @@ async function main() {
     mode === "ok" ? standBase : Buffer.concat([standBase, Buffer.from(mode)]);
   const shaOf = (b) => crypto.createHash("sha256").update(b).digest("hex");
   const PACK_FILE = "art-trum/the_xich_mang.webp";
-  const state = { packMode: "ok", manifestHits: 0, fileUrls: [] };
+  // `manifestReq`: MỌI yêu cầu manifest (kể cả ca "none" trả 404 / index.html) để biết khi nào client đã thử xong; `fileAt`: giờ máy chủ nhận yêu cầu tệp thẻ;
+  // `held`: phản hồi tệp đang GIỮ của ca "slow" (script thả bằng `releaseSlow`, không hẹn giờ).
+  const state = {
+    packMode: "ok",
+    manifestHits: 0,
+    manifestReq: 0,
+    fileUrls: [],
+    fileAt: 0,
+    held: null,
+  };
+  const releaseSlow = () => {
+    const h = state.held;
+    state.held = null;
+    h?.();
+  };
   const server = http.createServer((req, res) => {
     const urlPath = req.url.split("?")[0];
+    if (urlPath === "/packs/manifest.json") state.manifestReq++;
     if (
       urlPath === "/packs/manifest.json" &&
       state.packMode !== "none" &&
@@ -100,6 +124,7 @@ async function main() {
       state.fileUrls.push(req.url); // chế độ "real": manifest và thẻ lấy từ `client/dist/packs` THẬT (đi tiếp xuống phần tệp tĩnh)
     if (urlPath === `/packs/${PACK_FILE}` && state.packMode !== "real") {
       state.fileUrls.push(req.url);
+      state.fileAt = Date.now();
       if (state.packMode === "badfile") {
         res.writeHead(404);
         res.end();
@@ -110,7 +135,8 @@ async function main() {
         res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "no-store" });
         res.end(body);
       };
-      if (state.packMode === "slow") setTimeout(send, 4500);
+      if (state.packMode === "slow")
+        state.held = send; // giữ tới khi script thả (`releaseSlow`)
       else send();
       return;
     }
@@ -129,38 +155,15 @@ async function main() {
   });
   const HTTP_PORT = await freePort();
   await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
-  const CDP_PORT = await freePort();
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-boss-card-"));
-  const chrome = spawn(
-    "google-chrome",
-    [
-      "--headless=new",
-      "--no-sandbox",
-      ...getChromeGpuFlags(),
-      `--remote-debugging-port=${CDP_PORT}`,
-      `--user-data-dir=${tmp}`,
-      "about:blank",
-    ],
-    { stdio: "ignore", detached: true },
-  );
+  let launched = null;
   let failures = 0;
   const check = (ok, msg) => {
     console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
     if (!ok) failures++;
   };
   try {
-    let page = null;
-    for (let i = 0; i < 100 && !page; i++) {
-      try {
-        const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-        page = (await res.json()).find((t) => t.type === "page") ?? null;
-      } catch {
-        // Chrome chưa mở cổng
-      }
-      if (!page) await sleep(150);
-    }
-    if (!page) throw new Error("Không tìm thấy Chrome page target.");
-    const ws = new WebSocket(page.webSocketDebuggerUrl);
+    launched = await launchChrome({ name: "boss-card", extraArgs: [] });
+    const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
     await new Promise((res, rej) => {
       ws.onopen = res;
       ws.onerror = rej;
@@ -189,16 +192,24 @@ async function main() {
       if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
       return r.result?.result?.value;
     };
+    /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+    const frames = (n) =>
+      evalJs(
+        `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+      );
     await send("Page.enable");
     await send("Runtime.enable");
     await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}`,
+      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
 
     /** Mở trang mock mới với chế độ gói `mode`; trả về khi cảnh sẵn sàng và đã đặt điểm đứng gần NPC. */
     const loadPage = async (vp, mode) => {
+      releaseSlow(); // phản hồi còn giữ của ca trước (nếu có) thì thả, đừng để treo
       state.packMode = mode;
       state.manifestHits = 0;
+      state.manifestReq = 0;
+      state.fileAt = 0;
       state.fileUrls.length = 0;
       await send("Emulation.setDeviceMetricsOverride", {
         width: vp.w,
@@ -210,17 +221,18 @@ async function main() {
       await send("Page.navigate", {
         url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1&map=am_suong`,
       });
-      let ready = false;
-      for (let i = 0; i < 80 && !ready; i++) {
-        await sleep(200);
-        ready = Boolean(
-          await evalJs(
-            `Boolean(!window.__isOldPage && window.__scene && window.__ui && window.__bossCardOverride && window.__craftData && !document.getElementById("ui")?.hidden)`,
+      const ready = await waitUntilTrue(
+        async () =>
+          Boolean(
+            await evalJs(
+              `Boolean(!window.__isOldPage && window.__scene && window.__ui && window.__bossCardOverride && window.__craftData && !document.getElementById("ui")?.hidden)`,
+            ),
           ),
-        );
-      }
+        45000,
+        100,
+      );
       if (!ready) return false;
-      await sleep(500);
+      await frames(5);
       await evalJs(
         `["dungeon-mock-badge", "duel-mock-badge"].forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = true; })`,
       );
@@ -258,15 +270,13 @@ async function main() {
           scrollW: document.documentElement.scrollWidth,
         };
       })()`);
-    /** Chờ tới khi `pred(m)` đúng (tối đa `ms`), trả số đo cuối. */
-    const until = async (pred, ms = 6000) => {
-      let m = await measure();
-      for (let t = 0; t < ms && !pred(m); t += 150) {
-        await sleep(150);
-        m = await measure();
-      }
-      return m;
+    /** Chờ tới khi `pred(m)` đúng (hạn THẬT `ms`, không đếm vòng), trả số đo cuối. */
+    const until = async (pred, ms = 15000) => {
+      await waitUntilTrue(async () => pred(await measure()), ms, 50);
+      return measure();
     };
+    /** Chờ tới khi `fn()` đúng (điều kiện phía script / máy chủ giả), hạn THẬT `ms`. */
+    const untilTrue = (fn, ms = 15000) => waitUntilTrue(async () => fn(), ms, 50);
 
     for (const vp of VIEWPORTS) {
       if (onlyVp && vp.name !== onlyVp) continue;
@@ -336,7 +346,7 @@ async function main() {
       // đổi sang trùm KHÔNG có thẻ (không có mục ghi đè / bảng): ảnh ẩn NGAY, bỏ src
       await clearBosses();
       await setBoss("m2", "hac_giao");
-      m = await until((x) => !x.barHidden && x.nameText === "Hắc Giao" && !x.art.shown, 3000);
+      m = await until((x) => !x.barHidden && x.nameText === "Hắc Giao" && !x.art.shown);
       check(
         m.nameText === "Hắc Giao" && !m.art.shown && m.artSrc === null,
         "đổi sang trùm không thẻ: ảnh ẩn, bỏ src",
@@ -344,12 +354,12 @@ async function main() {
       // về lại trùm có thẻ: hiện lại (gói đã có sẵn, không tải thêm manifest)
       await clearBosses();
       await setBoss("m3", "mang");
-      m = await until((x) => !x.barHidden && x.art.shown, 4000);
+      m = await until((x) => !x.barHidden && x.art.shown);
       check(m.art.shown && m.nameText === "Xích Mãng", "về lại trùm có thẻ: ảnh hiện lại");
       check(state.manifestHits === 1, "vẫn chỉ MỘT lần tải manifest sau khi đổi trùm qua lại");
       // hết trùm: thanh + ảnh ẩn
       await clearBosses();
-      m = await until((x) => x.barHidden, 3000);
+      m = await until((x) => x.barHidden);
       check(m.barHidden && !m.art.shown && m.artSrc === null, "hết trùm: thanh và ảnh ẩn, bỏ src");
 
       if (vp.name !== "1280x720") continue;
@@ -358,7 +368,12 @@ async function main() {
       await loadPage(vp, "none");
       await evalJs(`window.__bossCardOverride("mang", "the_xich_mang.webp"); 1`);
       await setBoss("m1", "mang");
-      await sleep(1800);
+      // chờ tới khi máy chủ giả ĐÃ trả lời yêu cầu manifest (404 / index.html) rồi cho vài khung để client xử lý kết quả "không có gói" (thay `sleep(1800)`)
+      check(
+        await untilTrue(() => state.manifestReq >= 1),
+        "không có gói: client đã hỏi manifest (máy chủ giả đã trả 404)",
+      );
+      await frames(10);
       m = await measure();
       check(
         !m.barHidden && m.nameText === "Xích Mãng",
@@ -370,21 +385,36 @@ async function main() {
       await loadPage(vp, "badfile");
       await evalJs(`window.__bossCardOverride("mang", "the_xich_mang.webp"); 1`);
       await setBoss("m1", "mang");
-      await sleep(2000);
+      // chờ tới khi máy chủ giả ĐÃ nhận yêu cầu tệp thẻ và trả 404, rồi cho vài khung để client xử lý lỗi (thay `sleep(2000)`)
+      check(
+        await untilTrue(() => state.fileUrls.length >= 1),
+        "tệp gói lỗi: client đã xin tệp thẻ (máy chủ giả đã trả 404)",
+      );
+      await frames(10);
       m = await measure();
       check(
         !m.barHidden && !m.art.shown && m.artSrc === null,
         "tệp gói lỗi: thanh vẫn hiện, ảnh ẩn",
       );
 
-      // ---- D. gói về MUỘN (4,5 giây > 3 giây chờ): ẩn trước, hiện khi về ----
+      // ---- D. gói về MUỘN (quá hạn chờ ART_WAIT_MS, 3 giây): ẩn trước, hiện khi về ----
+      // Máy chủ giả GIỮ phản hồi tệp tới khi script thả (không hẹn 4,5 giây như trước): ảnh không thể hiện trước lúc thả bất kể tốc độ khung. Hạn chờ của client tính theo giờ
+      // THẬT, nên chờ QUA hạn đó kể từ lúc máy chủ nhận yêu cầu tệp (client đặt hạn ngay quanh lúc xin tệp) rồi mới thả: nhờ vậy ca "về muộn" đi đúng đường `onReady`.
       await loadPage(vp, "slow");
       await evalJs(`window.__bossCardOverride("mang", "the_xich_mang.webp"); 1`);
       await setBoss("m1", "mang");
-      await sleep(3600); // quá ART_WAIT_MS (3 s), gói còn đang tải
+      check(
+        await untilTrue(() => state.fileAt > 0 && state.held !== null),
+        "gói về muộn: máy chủ giả đã nhận yêu cầu tệp thẻ và đang giữ phản hồi",
+      );
+      await untilTrue(() => Date.now() - state.fileAt >= ART_WAIT_MS + 700, ART_WAIT_MS + 15000);
       m = await measure();
-      check(!m.barHidden && !m.art.shown, "gói chưa về sau 3 giây: ảnh ẩn, thanh vẫn dùng được");
-      m = await until((x) => x.art.shown, 6000);
+      check(
+        !m.barHidden && !m.art.shown && state.held !== null,
+        `gói chưa về sau ${ART_WAIT_MS / 1000} giây: ảnh ẩn, thanh vẫn dùng được`,
+      );
+      releaseSlow();
+      m = await until((x) => x.art.shown);
       check(m.art.shown && m.nw > 0, "gói về muộn: ảnh HIỆN (áp dụng khi về)");
 
       // ---- E. gói THẬT của bản dựng (`client/dist/packs`, KHÔNG ghi đè `BOSS_CARDS`): mỗi trùm trong `BOSS_CARDS` hiện đúng thẻ của mình ----
@@ -412,7 +442,6 @@ async function main() {
           await setBoss(`r_${kind}`, kind);
           m = await until(
             (x) => !x.barHidden && x.art.shown && (x.artSrc ?? "").includes(`/${file}?v=`),
-            8000,
           );
           const want = new RegExp(
             `^/packs/art-trum/${file.replace(".", "\\.")}\\?v=${entry?.sha256.slice(0, 12)}$`,
@@ -448,21 +477,9 @@ async function main() {
       }
     }
   } finally {
-    try {
-      process.kill(-chrome.pid, "SIGKILL");
-    } catch {
-      chrome.kill("SIGKILL");
-    }
+    releaseSlow();
+    await launched?.close();
     server.close();
-    await new Promise((r) => {
-      chrome.once("exit", r);
-      setTimeout(r, 1500);
-    });
-    try {
-      fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-    } catch {
-      // bỏ qua
-    }
   }
   console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
   process.exit(failures === 0 ? 0 : 1);
