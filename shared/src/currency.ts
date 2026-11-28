@@ -77,6 +77,8 @@ export const ITEM_VALUE: Record<string, number> = {
   nanh_nguyet: 380,
   cot_lang_vuong: 500,
   hon_tinh_thien_lang: 5000,
+  // Vật phẩm CỐT TRUYỆN chương 5 (#1465 lát 2): giá trị 0 = KHÔNG bán được (sellPrice 0), không sinh Linh thạch; nhiệm vụ `lang_hoang_duong_mau` lấy đi lúc trả
+  manh_ao_liet_duong: 0,
   // Bộ V Hóa Thần (D1 lát A2): ~x2,8 bộ IV, luôn thấp hơn phí rèn + nguyên liệu
   kiem_nanh_nguyet: 42000,
   bao_huyet_nguyet: 33600,
@@ -190,6 +192,20 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   xich_diem_lang: { chance: 0.9, min: 410, max: 680 },
   thuong_nguyet_lang: { chance: 0.8, min: 600, max: 900 },
   ngan_nguyet_lang: { chance: 0.9, min: 640, max: 980 },
+  // Trùm Lang Hoang (D1 lát B): chia cho đội; giữ thứ tự theo `exp` (Lang Vương 103.680 < Thiên Lang Vương 230.400) và ~x2,8 Thiên Hàn Vương (900-1470)
+  lang_vuong: { chance: 1, min: 1100, max: 1800 },
+  thien_lang_vuong: { chance: 1, min: 2500, max: 4000 },
+  // Quái Hóa Thần của Uy Vân Kinh (D1 #1466 lát A1 chương 6): CHƯA sinh nên (như sói Lang Hoang lúc A1) xếp chung nhóm "bi_canh" với trùm bí cảnh: trung bình mỗi con phải >= Linh Hư Yêu Vương 400.
+  // Giữ thứ tự theo `exp` (nga_quy 6.732 < luyen_huyet_de_tu 7.128 < huyet_anh 9.120 < cuong_thi 14.706 < huyet_mi 14.904 < huyet_sat_chan_truyen 18.216). Số khởi đầu, lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`.
+  nga_quy: { chance: 0.8, min: 330, max: 720 },
+  luyen_huyet_de_tu: { chance: 0.8, min: 340, max: 740 },
+  huyet_anh: { chance: 0.8, min: 380, max: 780 },
+  cuong_thi: { chance: 0.8, min: 550, max: 900 },
+  huyet_mi: { chance: 0.9, min: 560, max: 910 },
+  huyet_sat_chan_truyen: { chance: 0.9, min: 850, max: 1300 },
+  // Trùm Uy Vân Kinh (D1 lát E chương 6): chia cho đội; giữ thứ tự theo `exp` (Hải Lão Ma 103.680 < Hộ Pháp 230.400), như hai trùm Lang Hoang
+  huyet_hai_lao_ma: { chance: 1, min: 1100, max: 1800 },
+  huyet_ma_ho_phap: { chance: 1, min: 2500, max: 4000 },
 };
 
 /** Tung rơi tiền. rng trả về số trong [0, 1) (truyền vào để test được). Quái không có bảng thì 0. */
