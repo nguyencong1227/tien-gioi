@@ -1,5 +1,5 @@
 // Icon RIÊNG của sáu vật phẩm Hóa Thần Lang Hoang / Uy Vân (B vẽ 29/11/2026) thay cho ảnh tạm theo bảng màu (kiếm / áo / phù / hài chung dáng, nguyên liệu mượn hình): `gen-assets.mjs` có
-// nhánh vẽ riêng cho từng id. Test giải mã chính tệp `items/<id>.png` (và khung `item-<id>` trong atlas) để canh TRANH THẬT: đủ 24x24, sáu hình khác nhau, dấu hiệu nhận biết từng món
+// nhánh vẽ riêng cho từng id. Test giải mã chính tệp `items/<id>.png` (và ca cuối đối chiếu khung `item-<id>` trong `atlas.png` với tệp này từng điểm ảnh) để canh TRANH THẬT: đủ 24x24, sáu hình khác nhau, dấu hiệu nhận biết từng món
 // (màu đặc trưng), và NHÓM CÒN LẠI cùng bảng màu KHÔNG bị đổi hình (Kiếm Hàn Vũ vẫn dùng khuôn kiếm chung có nhũ băng).
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -71,7 +71,8 @@ describe("icon Hóa Thần có hình RIÊNG (không còn khuôn chung đổi mà
     expect(count(k, 0xe8c25a), "chuôi vàng").toBeGreaterThanOrEqual(5);
     const b = icon("bao_huyet_nguyet");
     expect(count(b, 0xdfe3e8), "cổ lông sói").toBeGreaterThanOrEqual(10);
-    expect(count(b, 0xffd966), "trăng khuyết vàng").toBeGreaterThanOrEqual(14);
+    expect(count(b, 0xffd966), "trăng khuyết vàng").toBeGreaterThanOrEqual(18);
+    expect(count(b, 0xb8923f), "viền cung trăng").toBeGreaterThanOrEqual(8);
     const f = icon("phu_hon_thien_lang");
     expect(count(f, 0xeaf6f2), "đầu sói trắng").toBeGreaterThanOrEqual(60);
     expect(count(f, 0x2a5a50), "mắt sói").toBeGreaterThanOrEqual(6);
@@ -96,5 +97,26 @@ describe("icon Hóa Thần có hình RIÊNG (không còn khuôn chung đổi mà
     const news = new Set(IDS.map((id) => sha(icon(id))));
     for (const id of ["huyet_anh_tinh", "tuy_phi_cuong", "bi_lang_hoang", "hon_tinh_thien_lang"])
       expect(news.has(sha(icon(id))), id).toBe(false);
+  });
+
+  it("khung `item-<id>` trong atlas.png GIỐNG từng điểm ảnh tệp items/<id>.png (túi đồ và cửa hàng thấy đúng hình đã duyệt)", () => {
+    const atlas = JSON.parse(read("atlas.json").toString("utf-8")) as {
+      frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+    };
+    const sheet = decode(read("atlas.png"));
+    for (const id of IDS) {
+      const f = atlas.frames[`item-${id}`]?.frame;
+      expect(f, `thiếu khung item-${id}`).toBeDefined();
+      const own = icon(id);
+      expect([f.w, f.h]).toEqual([own.w, own.h]);
+      for (let y = 0; y < f.h; y++)
+        for (let x = 0; x < f.w; x++) {
+          const a = ((f.y + y) * sheet.w + f.x + x) * 4;
+          const b = (y * f.w + x) * 4;
+          for (let k = 0; k < 4; k++)
+            if (sheet.px[a + k] !== own.px[b + k])
+              throw new Error(`item-${id} khác tệp ở (${x}, ${y}) kênh ${k}`);
+        }
+    }
   });
 });

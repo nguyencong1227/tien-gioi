@@ -2339,8 +2339,11 @@ function drawItemIcon(id) {
     s.rect(11, 15.8, 2, 1.8, 0xe8c25a);
     s.line(3, 20.6, 21, 20.6, 0xe8c25a, 1.2); // viền gấu
     // trăng khuyết vàng trước ngực
-    s.circle(11.2, 12, 3.6, 0xffd966);
-    s.circle(13.6, 11.2, 3, 0xa83a42);
+    // lưỡi liềm dày: vầng vàng lớn bị khoét bởi vầng nhỏ lệch phải, viền vàng sẫm để thành cung trăng chứ không thành tia chớp
+    s.circle(11.4, 12.4, 4.6, 0xb8923f);
+    s.circle(11.4, 12.4, 3.9, 0xffd966);
+    s.circle(14.2, 11.4, 3.6, 0xb8923f);
+    s.circle(14.4, 11.4, 3.1, 0xa83a42);
     // cổ lông sói: hai chùm lông xám trắng nhọn
     s.ellipse(12, 6, 5.4, 2.2, 0xdfe3e8);
     for (const x of [7.4, 9.4, 11.4, 13.4]) s.tri(x, 6.4, x + 1.6, 9.4, x + 2.6, 6.2, 0xc8cdd4);
