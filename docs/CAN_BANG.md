@@ -797,13 +797,13 @@ Tính SỐNG từ `shared/` bằng mô hình ở trên. Sáu sói Lang Hoang (`d
 
 ### 2. Nhịp cả cảnh giới Hóa Thần (phút; có chuỗi nhiệm vụ hiện có, có đột phá thất bại)
 
-Tổng: **4.0 giờ** solo; mục tiêu ~4,6 giờ theo mô hình khung (`docs/KHUNG_HOA_THAN.md` mục 3), ~4 giờ theo QUYET_DINH_M3 mục 30 (tu vi x2, máu x1,5). Mô hình bỏ qua nhiệm vụ lặp và thời gian đi lại.
+Tổng: **3.7 giờ** solo; mục tiêu ~4,6 giờ theo mô hình khung (`docs/KHUNG_HOA_THAN.md` mục 3), ~4 giờ theo QUYET_DINH_M3 mục 30 (tu vi x2, máu x1,5). Mô hình bỏ qua nhiệm vụ lặp và thời gian đi lại.
 
 | Bậc | Thanh | Nguồn tốt nhất | Phút |
 |---|---:|---|---:|
-| Hóa Thần Sơ kỳ | 1,728,000 | Hắc Phong Lang | 73.5 |
-| Hóa Thần Trung kỳ | 1,987,200 | Hắc Phong Lang | 76.6 |
-| Hóa Thần Hậu kỳ | 2,285,280 | Xích Diễm Lang | 91.1 |
+| Hóa Thần Sơ kỳ | 1,728,000 | Hắc Phong Lang | 67.1 |
+| Hóa Thần Trung kỳ | 1,987,200 | Hắc Phong Lang | 70.9 |
+| Hóa Thần Hậu kỳ | 2,285,280 | Xích Diễm Lang | 86.9 |
 
 ### 3. Kinh tế Hóa Thần: thu nhập so với phí rèn bộ V
 
@@ -811,9 +811,9 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Hóa Thần Sơ kỳ | Hắc Phong Lang | 74 | 52,353 | 64,140 | 106,115 | 79,800 | +26,315 |
-| Hóa Thần Trung kỳ | Hắc Phong Lang | 77 | 58,355 | 74,512 | 180,627 | 79,800 | +100,827 |
-| Hóa Thần Hậu kỳ | Xích Diễm Lang | 91 | 66,980 | 101,713 | 282,340 | 79,800 | +202,540 |
+| Hóa Thần Sơ kỳ | Hắc Phong Lang | 67 | 52,353 | 58,570 | 100,544 | 79,800 | +20,744 |
+| Hóa Thần Trung kỳ | Hắc Phong Lang | 71 | 58,355 | 68,941 | 169,485 | 79,800 | +89,685 |
+| Hóa Thần Hậu kỳ | Xích Diễm Lang | 87 | 66,980 | 96,988 | 266,473 | 79,800 | +186,673 |
 
 | Nguyên liệu bộ V | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -822,9 +822,9 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 | Da Lang Hoang | 18 | Dã Lang | 8.4 |
 | Cốt Lang Vương | 14 | Thương Nguyệt Lang | 15.1 |
 
-Tổng phí rèn bộ V **79,800** Linh thạch = **1.5 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu mất **53.4 phút** solo (**73%** thời gian Sơ kỳ).
+Tổng phí rèn bộ V **79,800** Linh thạch = **1.5 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu mất **53.4 phút** solo (**80%** thời gian Sơ kỳ).
 
-**Đọc bảng.** Bộ V trả đủ từ Hóa Thần Sơ kỳ (dư 26,315 cuối bậc). Số khởi đầu: lát B (trùm) và đo lại bằng bot / người chơi thật sẽ chỉnh tiếp.
+**Đọc bảng.** Bộ V trả đủ từ Hóa Thần Sơ kỳ (dư 20,744 cuối bậc). Số khởi đầu: lát B (trùm) và đo lại bằng bot / người chơi thật sẽ chỉnh tiếp.
 
 ## Tinh anh (M7.3, `systems/elite.ts`)
 

@@ -94,6 +94,11 @@ Tờ ảnh: `11-npc.png` (công khai: hiện tại + CC0) và `/mnt/data/assets-
 | NPC-19 | Đỗ Thập Tam Nương — Tán tu · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
 | NPC-20 | Đoan Mộc Thu — Người xem cờ · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
 | NPC-21 | Lạc Thanh Sơn — Lão tiều phu · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
+| NPC-22 | Lỗ Trọng — Đô úy Uy Vân · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
+| NPC-23 | Đàm bà — Bà bán đèn đỏ · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
+| NPC-24 | Cố Tẫn — Lính mài đao · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
+| NPC-25 | Thanh Tố — Đạo cô dò tin · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
+| NPC-26 | Tạ Hoài Chu — Phong chủ ghi sổ · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
 
 <!-- /NHOM 11 -->
 
@@ -376,7 +381,7 @@ Tờ ảnh: `14-vat-pham-nguyen-lieu.png` (công khai: hiện tại + CC0) và `
 | VP-127 | Độc tước nang | hiện tại (Bảo phẩm) | — | — | — | KHÔNG nguồn nào có: giữ hiện tại |
 | VP-128 | Thiên Hàn châu | hiện tại (Thần phẩm) | — | — | HOANTDZ Wuxia Pixel Icons (mẫu miễn phí) (**gói riêng**, riêng: cấm bán lại / phân phối lại / huấn luyện AI); icon 32 px, 5 bậc; Blood-Veined Dragon Jade [LS-MIN-071] | C (hình hợp nghĩa) |
 
-## Nhóm 14 — Vật phẩm (VP), nguyên liệu — MỚI sau 23/11: VP-160 .. VP-167
+## Nhóm 14 — Vật phẩm (VP), nguyên liệu — MỚI sau 23/11: VP-160 .. VP-168
 
 Tờ ảnh: `14-vat-pham-nguyen-lieu-moi.png` (công khai: hiện tại + CC0) và `/mnt/data/assets-private/preview/14-vat-pham-nguyen-lieu-moi-day-du.png` (đủ cả gói riêng, KHÔNG lên GitHub).
 
@@ -387,6 +392,7 @@ Tờ ảnh: `14-vat-pham-nguyen-lieu-moi.png` (công khai: hiện tại + CC0) v
 | VP-162 | Cốt Lang Vương · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | — | — | — | KHÔNG nguồn nào có: giữ hiện tại |
 | VP-163 | Hồn Tinh Thiên Lang · MỚI (sau 23/11) | hiện tại (Thần phẩm) | — | — | — | KHÔNG nguồn nào có: giữ hiện tại |
 | VP-167 | Mảnh áo Liệt Dương · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | — | — | — | KHÔNG nguồn nào có: giữ hiện tại |
+| VP-168 | Mảnh sổ huyết trận · MỚI (sau 23/11) | hiện tại (Tiên phẩm) | — | — | — | KHÔNG nguồn nào có: giữ hiện tại |
 
 <!-- /NHOM 14 -->
 

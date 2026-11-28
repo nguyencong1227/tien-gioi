@@ -30,11 +30,11 @@ const NGUON_DOC = readFileSync(
 );
 
 describe("chuỗi chính chương 5, Lang Hoang (#1465 giai đoạn 2 lát 2)", () => {
-  it("nối liền: thien_han_hoan -> vong_quan -> lang_con -> duong_mau, nhiệm vụ cuối không có next; không ai khác trỏ vào giữa chuỗi", () => {
+  it("nối liền: thien_han_hoan -> vong_quan -> lang_con -> duong_mau -> (chương 6); không ai khác trỏ vào giữa chuỗi", () => {
     expect(QUEST_BY_ID.thien_han_hoan.next).toBe("lang_hoang_vong_quan");
     expect(q("lang_hoang_vong_quan").next).toBe("lang_hoang_lang_con");
     expect(q("lang_hoang_lang_con").next).toBe("lang_hoang_duong_mau");
-    expect(q("lang_hoang_duong_mau").next).toBeUndefined(); // chương 6 nối sau (Uy Vân Kinh, #1465 giai đoạn 2 lát 3)
+    expect(q("lang_hoang_duong_mau").next).toBe("uy_van_vao_thanh"); // chương 6 (Uy Vân Kinh, #1465 giai đoạn 2 lát 3) nối sau
     for (const id of CHAIN) {
       const truoc = Object.values(QUEST_BY_ID).filter((o) => o.next === id);
       expect(truoc.length, `${id}: đúng một nhiệm vụ đứng trước`).toBe(1);
