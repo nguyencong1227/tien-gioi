@@ -400,6 +400,17 @@ export const ITEMS: ItemDef[] = [
     desc: "Hồn sói già kết thành viên tinh thể xanh trắng như sao Thiên Lang; đêm không trăng nó tự phát sáng.",
     color: 0xcfeee8,
   },
+  // Vật phẩm CỐT TRUYỆN chương 5 (#1465 giai đoạn 2 lát 2, `docs/KICH_BAN_CHUONG_5_6.md` mục 6.2): nhiệm vụ `lang_hoang_duong_mau` lấy đi lúc trả. KHÔNG vào ITEM_VALUE
+  // (sellPrice = 0): mảnh áo này là bằng chứng, không phải hàng hoá. Rơi CHẮC từ Thiên Lang Vương, đủ mảnh cho cả đội 3-4 người (`DROP_TABLES`).
+  {
+    id: "manh_ao_liet_duong",
+    name: "Mảnh áo Liệt Dương",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Mảnh áo choàng đỏ sẫm cháy từ trong ra ngoài, nhặt bên một xác sói; vạt còn lại thêu nửa vầng mặt trời.",
+    color: 0xa8483a,
+  },
   // Đan cấp 3 (M7.5c): cùng hiệu ứng với đan cấp 2, hồi nhiều hơn (hồi huyết 40 -> 70 -> 90 %); độ hiếm 3 (tiên phẩm, ◆◆◆) để phân biệt với đan cấp 2 (bảo phẩm, ◆◆) trong túi (nit B, M7.9)
   {
     id: "thuong_hoi_huyet_dan",
@@ -1184,6 +1195,65 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
     // Tâm Kiếm Vô Hình (kim, kiếm) rơi hiếm từ sói bạc
     { itemId: bookIdOf("tam_kiem_vo_hinh"), chance: 0.01, min: 1, max: 1 },
+  ],
+  // Trùm Lang Hoang (D1 #1466 lát B): bãi của đội 3-4 người; Cốt Lang Vương và Hồn Tinh Thiên Lang rơi CHẮC từ Thiên Lang Vương (nguyên liệu bộ V quý nhất), Lang Vương (trùm nhỏ) rơi ít hơn.
+  // Sách chiêu Hóa Thần (lát C) sẽ rơi từ Thiên Lang Vương ở lát sau.
+  lang_vuong: [
+    { itemId: "cot_lang_vuong", chance: 0.8, min: 1, max: 2 },
+    { itemId: "hon_tinh_thien_lang", chance: 0.3, min: 1, max: 1 },
+    { itemId: "nanh_nguyet", chance: 0.6, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
+    // Trùm nhỏ rơi sách chiêu Hóa Thần hiếm hơn trùm chương (D1 lát B sau lát C): một chiêu, 5 %
+    { itemId: bookIdOf("xich_luyen_doan_hon"), chance: 0.05, min: 1, max: 1 },
+  ],
+  thien_lang_vuong: [
+    { itemId: "cot_lang_vuong", chance: 1, min: 2, max: 4 },
+    { itemId: "hon_tinh_thien_lang", chance: 1, min: 1, max: 2 },
+    { itemId: "bi_lang_hoang", chance: 0.8, min: 1, max: 2 },
+    { itemId: "nanh_nguyet", chance: 0.8, min: 1, max: 2 },
+    // Vật phẩm cốt truyện (nhiệm vụ 5.3 đòi một mảnh mỗi người): rơi CHẮC 3-4 mảnh để cả đội 3-4 người nhặt đủ sau một lượt hạ trùm
+    { itemId: "manh_ao_liet_duong", chance: 1, min: 3, max: 4 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+    // Trùm chương rơi CẢ BA kinh quyển Hóa Thần của lát C (như Thiên Hàn Vương rơi Liệt Hỏa Kiếm 25 %, đội 3-4 người chia nhau): 20 % mỗi quyển
+    { itemId: bookIdOf("xich_luyen_doan_hon"), chance: 0.2, min: 1, max: 1 },
+    { itemId: bookIdOf("tam_kiem_vo_hinh"), chance: 0.2, min: 1, max: 1 },
+    { itemId: bookIdOf("thai_son_ap_dinh"), chance: 0.2, min: 1, max: 1 },
+  ],
+  // Quái Hóa Thần của Uy Vân Kinh (D1 #1466 lát A1 chương 6): CHƯA sinh. Bảng rơi TẠM chỉ có đan cấp 3 có sẵn; nguyên liệu riêng (Huyết Ảnh Tinh, Mảnh sổ huyết trận), bộ V và sách chiêu `reqRealm` 5 thêm ở các lát sau.
+  nga_quy: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+  ],
+  luyen_huyet_de_tu: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  huyet_anh: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  cuong_thi: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  huyet_mi: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  huyet_sat_chan_truyen: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+  ],
+  // Trùm Uy Vân Kinh (D1 #1466 lát E chương 6): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu riêng, mảnh sổ huyết trận, sách chiêu Hóa Thần của Uy Vân thêm ở các lát sau); rơi chắc, đội chia nhau.
+  huyet_hai_lao_ma: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
+  ],
+  huyet_ma_ho_phap: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
   ],
   // Trùm bí cảnh (docs/THIET_KE_BI_CANH.md): đồ rơi như quái thường (chủ đồ theo đội); thưởng hoàn thành riêng ở `DUNGEONS`.
   // Đã tính vào cân bằng 4c-2 (`server/src/balance/dungeon.ts`).

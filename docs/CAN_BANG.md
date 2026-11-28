@@ -32,7 +32,7 @@ Bảng trên dừng ở hết Trúc Cơ (quái và đồ gốc: Linh Thố, Hôi
 - Mỗi bậc, người chơi chọn nguồn tu vi nhanh nhất mà an toàn: săn một loại quái, hoặc chỉ đả tọa.
 - Săn quái: chỉ dùng Kiếm chém (có tính bạo kích trung bình ×1.08), quái đánh trúng 80% số đòn,
   bỏ qua loại quái mà mỗi trận mất quá 50% khí huyết. Sau mỗi trận đả tọa hồi khí huyết (vẫn được tu vi đả tọa).
-- Thời gian tìm quái kế tiếp: tho 6s, lang 8s, ho 12s, mang 90s, suong_ho 10s, thach_quy 12s, doc_thiem 14s, hac_giao 90s, han_lang 10s, phong_nha 10s, cot_tuong 12s, doc_tuoc 14s, thien_han_vuong 90s, da_lang 10s, hac_phong_lang 10s, huyet_nguyet_lang 12s, xich_diem_lang 12s, thuong_nguyet_lang 14s, ngan_nguyet_lang 14s.
+- Thời gian tìm quái kế tiếp: tho 6s, lang 8s, ho 12s, mang 90s, suong_ho 10s, thach_quy 12s, doc_thiem 14s, hac_giao 90s, han_lang 10s, phong_nha 10s, cot_tuong 12s, doc_tuoc 14s, thien_han_vuong 90s, da_lang 10s, hac_phong_lang 10s, huyet_nguyet_lang 12s, xich_diem_lang 12s, thuong_nguyet_lang 14s, ngan_nguyet_lang 14s, luyen_huyet_de_tu 10s, nga_quy 10s, cuong_thi 12s, huyet_mi 12s, huyet_anh 14s, huyet_sat_chan_truyen 14s, huyet_hai_lao_ma 90s, huyet_ma_ho_phap 90s, lang_vuong 90s, thien_lang_vuong 90s.
 - Thưởng tu vi của chuỗi nhiệm vụ chính chia đều cho các bậc của cảnh giới tương ứng; đi lại + nói chuyện cả chuỗi: 8 phút.
 - Đột phá thất bại mất 30% thanh tu vi, tính theo số lần thất bại kỳ vọng.
 - Trang bị: mặc món tốt nhất đủ cảnh giới ở mỗi ô (giả định đã rèn kịp; nguyên liệu rơi trong lúc săn, không tính thời gian đi rèn). Không mặc gì thì chậm hơn khoảng 10%.
@@ -797,13 +797,13 @@ Tính SỐNG từ `shared/` bằng mô hình ở trên. Sáu sói Lang Hoang (`d
 
 ### 2. Nhịp cả cảnh giới Hóa Thần (phút; có chuỗi nhiệm vụ hiện có, có đột phá thất bại)
 
-Tổng: **4.2 giờ** solo; mục tiêu ~4,6 giờ theo mô hình khung (`docs/KHUNG_HOA_THAN.md` mục 3), ~4 giờ theo QUYET_DINH_M3 mục 30 (tu vi x2, máu x1,5). Mô hình bỏ qua nhiệm vụ lặp và thời gian đi lại.
+Tổng: **4.0 giờ** solo; mục tiêu ~4,6 giờ theo mô hình khung (`docs/KHUNG_HOA_THAN.md` mục 3), ~4 giờ theo QUYET_DINH_M3 mục 30 (tu vi x2, máu x1,5). Mô hình bỏ qua nhiệm vụ lặp và thời gian đi lại.
 
 | Bậc | Thanh | Nguồn tốt nhất | Phút |
 |---|---:|---|---:|
-| Hóa Thần Sơ kỳ | 1,728,000 | Hắc Phong Lang | 77.4 |
-| Hóa Thần Trung kỳ | 1,987,200 | Hắc Phong Lang | 80.1 |
-| Hóa Thần Hậu kỳ | 2,285,280 | Xích Diễm Lang | 93.7 |
+| Hóa Thần Sơ kỳ | 1,728,000 | Hắc Phong Lang | 73.5 |
+| Hóa Thần Trung kỳ | 1,987,200 | Hắc Phong Lang | 76.6 |
+| Hóa Thần Hậu kỳ | 2,285,280 | Xích Diễm Lang | 91.1 |
 
 ### 3. Kinh tế Hóa Thần: thu nhập so với phí rèn bộ V
 
@@ -811,9 +811,9 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Hóa Thần Sơ kỳ | Hắc Phong Lang | 77 | 52,353 | 67,578 | 109,553 | 79,800 | +29,753 |
-| Hóa Thần Trung kỳ | Hắc Phong Lang | 80 | 58,355 | 77,951 | 187,504 | 79,800 | +107,704 |
-| Hóa Thần Hậu kỳ | Xích Diễm Lang | 94 | 66,980 | 104,629 | 292,133 | 79,800 | +212,333 |
+| Hóa Thần Sơ kỳ | Hắc Phong Lang | 74 | 52,353 | 64,140 | 106,115 | 79,800 | +26,315 |
+| Hóa Thần Trung kỳ | Hắc Phong Lang | 77 | 58,355 | 74,512 | 180,627 | 79,800 | +100,827 |
+| Hóa Thần Hậu kỳ | Xích Diễm Lang | 91 | 66,980 | 101,713 | 282,340 | 79,800 | +202,540 |
 
 | Nguyên liệu bộ V | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -822,9 +822,9 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 | Da Lang Hoang | 18 | Dã Lang | 8.4 |
 | Cốt Lang Vương | 14 | Thương Nguyệt Lang | 15.1 |
 
-Tổng phí rèn bộ V **79,800** Linh thạch = **1.5 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu mất **53.4 phút** solo (**69%** thời gian Sơ kỳ).
+Tổng phí rèn bộ V **79,800** Linh thạch = **1.5 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu mất **53.4 phút** solo (**73%** thời gian Sơ kỳ).
 
-**Đọc bảng.** Bộ V trả đủ từ Hóa Thần Sơ kỳ (dư 29,753 cuối bậc). Số khởi đầu: lát B (trùm) và đo lại bằng bot / người chơi thật sẽ chỉnh tiếp.
+**Đọc bảng.** Bộ V trả đủ từ Hóa Thần Sơ kỳ (dư 26,315 cuối bậc). Số khởi đầu: lát B (trùm) và đo lại bằng bot / người chơi thật sẽ chỉnh tiếp.
 
 ## Tinh anh (M7.3, `systems/elite.ts`)
 
@@ -996,6 +996,10 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Thiên Hàn Vương | bậc 18 (khí huyết 3.798) | không hạ nổi | không hạ nổi | 1,5 phút, 12,3 chiêu (100% thắng, 0,8 chết) | 1,2 phút, 10 chiêu (100% thắng, 1 chết) |
 | Linh Hư Yêu Vương | bậc 9 (khí huyết 620) | không hạ nổi | không hạ nổi | không hạ nổi | 4,6 phút, 46,5 chiêu (100% thắng, 1 chết) |
 | Thanh Xà | bậc 7 (khí huyết 476) | 0,6 phút, 3 chiêu (100% thắng, 0 chết) | 0,3 phút, 2 chiêu (100% thắng, 0 chết) | 0,2 phút, 1 chiêu (100% thắng, 0 chết) | 0,1 phút, 1 chiêu (100% thắng, 0 chết) |
+| Lang Vương | bậc 22 (khí huyết 8.415) | 1,5 phút, 11 chiêu (100% thắng, 0 chết) | 0,7 phút, 6 chiêu (100% thắng, 0 chết) | 0,5 phút, 4 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
+| Thiên Lang Vương | bậc 24 (khí huyết 11.259) | không hạ nổi | 1,3 phút, 12,4 chiêu (100% thắng, 0 chết) | 0,9 phút, 9,3 chiêu (100% thắng, 0 chết) | 0,7 phút, 6,3 chiêu (100% thắng, 0 chết) |
+| Huyết Hải Lão Ma | bậc 22 (khí huyết 8.415) | 1,5 phút, 8 chiêu (100% thắng, 0 chết) | 0,7 phút, 4 chiêu (100% thắng, 0 chết) | 0,5 phút, 3 chiêu (100% thắng, 0 chết) | 0,4 phút, 2 chiêu (100% thắng, 0 chết) |
+| Huyết Ma Hộ Pháp | bậc 24 (khí huyết 11.259) | 2,6 phút, 25 chiêu (13% thắng, 0,9 chết) | 1,3 phút, 11,9 chiêu (100% thắng, 0 chết) | 0,9 phút, 8,1 chiêu (100% thắng, 0 chết) | 0,7 phút, 7 chiêu (100% thắng, 0 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1008,6 +1012,10 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Thiên Hàn Vương | 6 chiêu / 3 giai đoạn | 5 | doi_lao 27% (1.037) | không có | 0% / 0% / 0% / 0% |
 | Linh Hư Yêu Vương | 4 chiêu / 3 giai đoạn | 3 | truy_kich 20% (124) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Thanh Xà | 2 chiêu / 1 giai đoạn | 2 | xau_xa 11% (52) | không có | 0% / 0% / 0% / 0% |
+| Lang Vương | 3 chiêu / 1 giai đoạn | 3 | lao_toi 12% (1.026) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Thiên Lang Vương | 6 chiêu / 3 giai đoạn | 5 | phe_nguyet 26% (2.886) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Huyết Hải Lão Ma | 3 chiêu / 1 giai đoạn | 3 | doat_menh 13% (1.055) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Huyết Ma Hộ Pháp | 6 chiêu / 3 giai đoạn | 5 | lao_toi 26% (2.886) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
 
@@ -1020,6 +1028,10 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 | Thiên Hàn Vương | 175 | 0 | 176 | 176 (100%) |
 | Linh Hư Yêu Vương | 91 | 0 | 92 | 92 (100%) |
 | Thanh Xà | 19 | 0 | 19 | 19 (100%) |
+| Lang Vương | 27 | 0 | 27 | 27 (100%) |
+| Thiên Lang Vương | 141 | 0 | 152 | 152 (100%) |
+| Huyết Hải Lão Ma | 25 | 0 | 26 | 26 (100%) |
+| Huyết Ma Hộ Pháp | 149 | 0 | 154 | 154 (100%) |
 
 **Không vi phạm bất biến nào** (mọi đòn <= ngưỡng, bot né hoàn hảo không bị trúng, bot đứng yên bị trúng).
 

@@ -1605,6 +1605,18 @@ function drawItemIcon(id) {
     s.tri(12, 6, 9, 12, 15, 12, 0xffffff, 200);
     s.line(12, 0.5, 12, 3, 0xffffff, 1);
     s.line(12, 21, 12, 23.5, 0xffffff, 1);
+  } else if (id === "manh_ao_liet_duong") {
+    // Mảnh áo Liệt Dương (#1465 lát 2, ẢNH TẠM): mảnh vải đỏ sẫm rách mép, viền cháy đen, nửa vầng mặt trời vàng ở vạt dưới
+    s.tri(4, 20, 4, 5, 20, 3, 0xa8483a);
+    s.tri(4, 20, 20, 3, 21, 19, 0x8e3a2e);
+    s.line(4, 5, 20, 3, 0x2a1a16, 1.4);
+    s.line(4, 5, 4, 20, 0x2a1a16, 1.4);
+    s.line(4, 20, 21, 19, 0x2a1a16, 1.4);
+    s.circle(13, 17, 3.6, 0xf0c25a);
+    s.rect(9, 17, 9, 4, 0x8e3a2e);
+    for (const x of [10, 13, 16]) s.line(x, 12, x, 13.6, 0xf0c25a, 1);
+    s.set(8, 8, 0x2a1a16);
+    s.set(12, 7, 0x2a1a16);
   } else if (id === "han_lang_mao") {
     // Hàn Lang Mao (M7.5c): nhúm lông sói băng cứng, đầu lông kết tinh, sao tuyết nhỏ
     s.line(6, 19, 8, 8, 0x86aac4, 2);
@@ -2118,6 +2130,21 @@ function drawNpcSprite(id) {
       beard: false,
       prop: "staff",
     },
+    // Hai cao nhân chuỗi chính chương 5 (#1465 giai đoạn 2 lát 2): ẢNH TẠM theo tông áo của `NpcDef.color` (B vẽ riêng sau)
+    doan_moc_thu: {
+      robe: 0x4a8a8a,
+      trim: 0xdfe6f0,
+      hair: 0x2b2623,
+      beard: false,
+      prop: "talisman",
+    },
+    lac_thanh_son: {
+      robe: 0x7a6a4a,
+      trim: 0xc9b592,
+      hair: 0xd8d8d8,
+      beard: true,
+      prop: "staff",
+    },
     tho_ren_han: { robe: 0x6a3f4a, trim: 0x9fd0ea, hair: 0x2c3a4a, beard: true, prop: "hammer" },
   }[id];
   if (!cfg) throw new Error(`Chưa có tranh NPC: ${id}`);
@@ -2216,6 +2243,11 @@ function drawNpcSprite(id) {
 function buildAtlas() {
   const entries = [];
   const push = (name, surf) => entries.push({ name, surf });
+  /**
+   * Khung BÍ DANH: `name` dùng CHÍNH khung của `target` (đã `push` trước đó) trong atlas.json, không thêm điểm ảnh nào (atlas có trần cao 2048 px, M5 mục 8).
+   * Dùng cho loài CHƯA có ảnh riêng (ảnh tạm tái dùng ảnh loài cùng họ, như Lang Hoang D1 #1466); B vẽ riêng thì đổi sang `push` thường.
+   */
+  const pushAlias = (name, target) => entries.push({ name, alias: target });
 
   const personas = [
     { key: "me", robe: 0xf0ece1, trim: 0x2b6e8f, hair: 0x1f1a17 },
@@ -2282,6 +2314,28 @@ function buildAtlas() {
     for (const pose of MONSTER_POSES) push(`mon-${mId}-${pose}`, drawMonsterPose(mId, pose));
   }
 
+  // Hai TRÙM Lang Hoang (D1 #1466 lát B) và sáu quái Uy Vân Kinh (lát A1 chương 6): CHƯA có ảnh riêng; dùng BÍ DANH tới khung Hàn Lang (sói băng xanh, cùng họ, cùng cỡ; trùm nhỏ) và Thiên Hàn Vương (trùm cùng cỡ 88x80),
+  // KHÔNG thêm điểm ảnh (tiền lệ Thanh Xà ở #1559 chép khung nên atlas phình). Sáu sói thường đã có tranh riêng (`drawWolf`, B #1579) nên KHÔNG ở đây. B vẽ riêng từng trùm thì thêm block
+  // `if (id === "<loài>")` trong `drawMonsterFrame`, chuyển loài đó sang danh sách chính ở trên và GỠ khỏi khối bí danh này.
+  const monAliasSuffixes = ["", "-0", "-1", ...MONSTER_POSES.map((pose) => `-${pose}`)];
+  for (const [mId, target] of [
+    ["lang_vuong", "han_lang"],
+    ["thien_lang_vuong", "thien_han_vuong"],
+    // Sáu quái Hóa Thần của Uy Vân Kinh (D1 #1466 lát A1 chương 6): atlas chính đã ~1872 / 2048 hàng nên KHÔNG thêm khung (B làm atlas Hóa Thần riêng); mượn khung có sẵn theo vai / cỡ,
+    // tới khi gói riêng có hình: Gồng lao -> Cốt Tượng (người xương) / Sương Hồ (bóng đói), Dày -> Thạch Quy, đạn độc -> Độc Tước / Độc Thiềm, bắn đạn -> Phong Nha
+    ["luyen_huyet_de_tu", "cot_tuong"],
+    ["nga_quy", "suong_ho"],
+    ["cuong_thi", "thach_quy"],
+    ["huyet_mi", "doc_tuoc"],
+    ["huyet_anh", "phong_nha"],
+    ["huyet_sat_chan_truyen", "doc_thiem"],
+    // Hai TRÙM Uy Vân Kinh (D1 lát E chương 6): Hộ Pháp (trùm chương, cỡ 88x80) mượn Thiên Hàn Vương, Hải Lão Ma (trùm nhỏ) mượn Hắc Giao (80x72, tối màu)
+    ["huyet_ma_ho_phap", "thien_han_vuong"],
+    ["huyet_hai_lao_ma", "hac_giao"],
+  ])
+    for (const suffix of monAliasSuffixes)
+      pushAlias(`mon-${mId}${suffix}`, `mon-${target}${suffix}`);
+
   for (const npcId of [
     "truong_tran",
     "duoc_su",
@@ -2299,6 +2353,8 @@ function buildAtlas() {
     "quan_uy_tuyet_dao",
     "lai_buon_tuyet_dao",
     "do_thap_tam_nuong",
+    "doan_moc_thu",
+    "lac_thanh_son",
     "lao_dan",
     "tran_uy",
     "lao_phu",
@@ -2360,6 +2416,7 @@ function buildAtlas() {
     "nanh_nguyet",
     "cot_lang_vuong",
     "hon_tinh_thien_lang",
+    "manh_ao_liet_duong",
     "kiem_nanh_nguyet",
     "bao_huyet_nguyet",
     "phu_hon_thien_lang",
@@ -2398,7 +2455,12 @@ function buildAtlas() {
   let cx = 2;
   let cy = 2;
   let rowH = 0;
-  for (const { name, surf } of entries) {
+  for (const { name, surf, alias } of entries) {
+    if (alias !== undefined) {
+      if (!frames[alias]) throw new Error(`Khung bí danh ${name}: chưa có khung đích ${alias}`);
+      frames[name] = JSON.parse(JSON.stringify(frames[alias]));
+      continue;
+    }
     if (cx + surf.w + pad > W) {
       cx = 2;
       cy += rowH + pad;

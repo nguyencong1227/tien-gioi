@@ -2535,8 +2535,8 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
       (await waitFor(() => b.invs[0])).slots.find((s) => s?.itemId === "han_lang_mao")?.qty,
     ).toBe(5);
     expect(fileOf(name).mapId).toBe(LANG_HOANG_ID);
-    // phòng mới chỉ sinh quái theo `monsterCap` của Lang Hoang (sáu loài sói Hóa Thần, tổng 62; D1 #1466 lát A3), không rơi về quái Lạc Hà
-    expect(serverState(b.room).monsters.size).toBe(62);
+    // phòng mới chỉ sinh quái theo `monsterCap` của Lang Hoang (sáu loài sói Hóa Thần 62 con + hai trùm; D1 #1466 lát A3 / B), không rơi về quái Lạc Hà
+    expect(serverState(b.room).monsters.size).toBe(64);
     const gotB = listenTravel(b.room);
 
     // Bước 2: Lang Hoang -> Uy Vân Kinh (cổng bắc)
@@ -2553,7 +2553,7 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
     expect(Math.hypot(c.me().x - uvNam.spawn.x, c.me().y - uvNam.spawn.y)).toBeLessThan(2);
     expect(uyVan.inSafe(c.me().x, c.me().y)).toBe(true);
     expect(c.me().exp).toBe(250);
-    expect(serverState(c.room).monsters.size).toBe(0);
+    expect(serverState(c.room).monsters.size).toBe(64); // `monsterCap` Uy Vân Kinh: 62 quái + hai trùm (D1 #1466 lát A3 / E chương 6)
     expect(fileOf(name).mapId).toBe(UY_VAN_ID);
 
     // Vào nhầm phòng Lang Hoang từ Uy Vân Kinh: bị từ chối và chỉ sang UY_VAN_ID
