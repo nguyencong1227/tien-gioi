@@ -1,5 +1,4 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, Buffer */
+/* global console, Buffer */
 /**
  * Kiểm THANH MÁU TRÙM + VÙNG CẢNH BÁO VÀNH KHUYÊN (QUYET_DINH_M3 mục 42, issue T4 #873) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite), 5 khung nhìn:
  *
@@ -11,18 +10,23 @@ import { getChromeGpuFlags } from "./chrome-gpu.mjs";
  *   - `bossCast`: "Đang vận: <tên chiêu>" bằng CHỮ + thanh tiến độ, giữ thêm một chút rồi tắt; `bossPhase` chớp rồi hết; `bossEnrage` hiện chỉ báo "Cuồng nộ" bằng chữ;
  *   - vùng cảnh báo VÀNH KHUYÊN (`warn` có `r0`): đứng ở TÂM (chỗ an toàn) KHÔNG báo nguy hiểm, bước lên DẢI thì báo, vòng tròn đặc thì báo cả ở tâm;
  *   - thanh nằm gọn trong khung nhìn, không chặn chạm (`pointer-events: none`), không chữ Hán. `--shots`: lưu ảnh mỗi khung nhìn.
+ * `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả lập runner khung chậm, xem `slow-frame.mjs`.
+ *
+ * Chờ THEO ĐIỀU KIỆN (nightly #1458, lô 20): không còn `sleep` cố định. Điều khẳng định 'tự tắt sau vài giây' (chiêu, tiếng gầm, chớp, giáp, dòng gọi quái) chờ tới khi điều kiện đúng (hạn dài) thay vì
+ * đoán giờ; kiểm PHỦ ĐỊNH ('không báo', 'không có tiếng') chờ một khoảng thời gian THẬT tối thiểu (`settle`); kiểm bù độ trễ mạng đọc mô hình vùng báo / thanh gồng ở MỘT thời điểm tổng hợp
+ * (`snapshot(t)`, `modelOf(..., t)`) thay vì ngủ 880 ms rồi hy vọng khung hình đến đúng lúc.
  */
 import http from "node:http";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __filename = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(__filename), "../..");
 const DIST = path.join(REPO, "client/dist");
@@ -70,38 +74,15 @@ async function main() {
   });
   const HTTP_PORT = await freePort();
   await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
-  const CDP_PORT = await freePort();
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-boss-bar-"));
-  const chrome = spawn(
-    "google-chrome",
-    [
-      "--headless=new",
-      "--no-sandbox",
-      ...getChromeGpuFlags(),
-      `--remote-debugging-port=${CDP_PORT}`,
-      `--user-data-dir=${tmp}`,
-      "about:blank",
-    ],
-    { stdio: "ignore", detached: true }, // nhóm tiến trình riêng: dọn được cả tiến trình con của Chrome một lần
-  );
+  let launched = null;
   let failures = 0;
   const check = (ok, msg) => {
     console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
     if (!ok) failures++;
   };
   try {
-    let page = null;
-    for (let i = 0; i < 100 && !page; i++) {
-      try {
-        const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-        page = (await res.json()).find((t) => t.type === "page") ?? null;
-      } catch {
-        // Chrome chưa mở cổng
-      }
-      if (!page) await sleep(150);
-    }
-    if (!page) throw new Error("Không tìm thấy Chrome page target.");
-    const ws = new WebSocket(page.webSocketDebuggerUrl);
+    launched = await launchChrome({ name: "boss-bar", extraArgs: [] });
+    const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
     await new Promise((res, rej) => {
       ws.onopen = res;
       ws.onerror = rej;
@@ -130,10 +111,23 @@ async function main() {
       if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
       return r.result?.result?.value;
     };
+    /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+    const frames = (n) =>
+      evalJs(
+        `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+      );
+    /** Chờ GIỜ THẬT tối thiểu `ms` (cho kiểm PHỦ ĐỊNH: 'không báo', 'không có tiếng', phải để thời gian trôi) bằng điều kiện, không `sleep`. */
+    const settle = async (ms) => {
+      const t0 = Date.now();
+      await frames(3);
+      await waitUntilTrue(async () => Date.now() - t0 >= ms, ms + 5000, 20);
+    };
+    /** Chờ tới khi `fn()` (không đồng bộ) đúng, hạn THẬT `ms`; trả `true` / `false`. */
+    const until = (fn, ms = 15000) => waitUntilTrue(fn, ms, 50);
     await send("Page.enable");
     await send("Runtime.enable");
     await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}`,
+      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
 
     for (const vp of VIEWPORTS) {
@@ -151,21 +145,22 @@ async function main() {
       await send("Page.navigate", {
         url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1&map=am_suong`,
       });
-      let ready = false;
-      for (let i = 0; i < 80 && !ready; i++) {
-        await sleep(200);
-        ready = Boolean(
-          await evalJs(
-            `Boolean(!window.__isOldPage && window.__getMap && window.__scene && window.__ui && window.__craftData && !document.getElementById("ui")?.hidden)`,
+      const ready = await waitUntilTrue(
+        async () =>
+          Boolean(
+            await evalJs(
+              `Boolean(!window.__isOldPage && window.__getMap && window.__scene && window.__ui && window.__craftData && !document.getElementById("ui")?.hidden)`,
+            ),
           ),
-        );
-      }
+        45000,
+        100,
+      );
       if (!ready) {
         console.log("  ✗ cảnh không sẵn sàng (cần ?debug)");
         failures++;
         continue;
       }
-      await sleep(600);
+      await frames(5);
       await evalJs(
         `["dungeon-mock-badge", "duel-mock-badge"].forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = true; })`,
       );
@@ -211,7 +206,13 @@ async function main() {
             count: document.querySelectorAll("#boss-bar").length,
           };
         })()`);
-      const tick = () => sleep(260); // thanh cập nhật ~10 lần / giây
+      // thanh cập nhật ~10 lần / giây: kiểm khẳng định chờ thanh ĐÃ cập nhật (`tick` = tối thiểu 300 ms thật + vài khung), kiểm tự tắt dùng `until`
+      const tick = () => settle(300);
+      const barUntil = async (pred, ms = 15000) => {
+        let r = await bar();
+        await until(async () => pred((r = await bar())), ms);
+        return r;
+      };
 
       // ---- không trùm / trùm ngoài tầm: không có thanh ----
       await clearBosses();
@@ -275,8 +276,7 @@ async function main() {
       await tick();
       b = await bar();
       check(b.cast === "Đang vận: Quất đuôi" && b.castBar, `bossCast: "${b.cast}" + thanh tiến độ`);
-      await sleep(1500);
-      b = await bar();
+      b = await barUntil((x) => x.cast === "" && !x.castBar);
       check(
         b.cast === "" && !b.castBar,
         `hết chiêu (+ thời gian giữ): tên chiêu tắt ("${b.cast}")`,
@@ -302,7 +302,13 @@ async function main() {
           return out;
         })()`);
       const near1 = (v) => Math.abs(v - 1) < 1e-6;
-      await sleep(1100); // chiêu lạ ở trên (800 ms + thời gian đáp) đã xong
+      // chiêu lạ ở trên (800 ms + thời gian đáp) xong: tên chiêu tắt VÀ thân trùm đã về tỉ lệ 1 x 1 (hết đáp)
+      await barUntil((x) => x.cast === "" && !x.castBar);
+      await until(() =>
+        evalJs(
+          `(() => { const e = window.__scene.monsters.get("m1"); return e.sprite.scaleX === 1 && e.sprite.scaleY === 1 && !(e.bossGlow || 0) && !e.sprite.isTinted; })()`,
+        ),
+      );
       let ser = await samplePose(120);
       let last = ser[ser.length - 1];
       check(
@@ -359,25 +365,33 @@ async function main() {
         return 1;
       })()`);
       const sfxLog = () => evalJs(`window.__bossSfx.splice(0)`);
-      await sleep(300);
+      await frames(8); // tiếng của chiêu trước (nếu còn) đã phát xong rồi mới xoá nhật ký
       await sfxLog();
       const bx = await evalJs(`window.__start.x + 80`); // máy chủ gửi x, y CỦA TRÙM trong fx (mock: trùm đặt ở start + 80)
       const by = await evalJs(`window.__start.y`);
       await fx({ kind: "bossCast", by: "m1", x: bx, y: by, ability: "quat_duoi", ms: 700 });
-      await sleep(250);
-      let snd = await sfxLog();
+      // tiếng gồng phát NGAY lúc báo (chờ tới khi có), đòn rơi chưa tới (700 ms sau): lấy nhật ký ngay khi thấy tiếng gồng
+      let snd = [];
+      await until(async () => {
+        snd.push(...(await sfxLog()));
+        return snd.length > 0;
+      }, 8000);
       check(
         snd.length === 1 && snd[0].kind === "cast",
         `bossCast: tiếng gồng phát NGAY (${JSON.stringify(snd.map((x) => x.kind))}), chưa có tiếng đòn rơi`,
       );
-      await sleep(700);
-      snd = await sfxLog();
+      // đòn rơi đúng lúc đáp (ms sau): chờ tới khi tiếng đòn rơi tới
+      snd = [];
+      await until(async () => {
+        snd.push(...(await sfxLog()));
+        return snd.length > 0;
+      }, 8000);
       check(
         snd.length === 1 && snd[0].kind === "strike",
         `đúng lúc đáp (ms sau): tiếng đòn rơi (${JSON.stringify(snd.map((x) => x.kind))})`,
       );
       await fx({ kind: "bossCast", by: "m1", x: 5000, y: 5000, ability: "quat_duoi", ms: 300 });
-      await sleep(650);
+      await settle(650); // kiểm PHỦ ĐỊNH: để thời gian trôi qua cả lúc gồng (300 ms) lẫn lúc đáp
       snd = await sfxLog();
       check(snd.length === 0, "trùm vận chiêu ở NGOÀI tầm nhìn: không có tiếng");
       // ---- bossPhase / bossEnrage ----
@@ -390,8 +404,7 @@ async function main() {
         snd.length === 1 && snd[0].kind === "phase",
         `bossPhase: tiếng gầm đổi giai đoạn (${JSON.stringify(snd.map((x) => x.kind))})`,
       );
-      await sleep(1700);
-      check(!(await bar()).roaring, "hết tiếng gầm: thanh hết chớp");
+      check(!(await barUntil((x) => !x.roaring)).roaring, "hết tiếng gầm: thanh hết chớp");
       check(!(await bar()).enrage, "chưa cuồng nộ: không có chỉ báo");
       await fx({ kind: "bossEnrage", by: "m1", x: bx, y: by });
       await tick();
@@ -403,8 +416,7 @@ async function main() {
         `bossEnrage: còi cuồng nộ (${JSON.stringify(snd.map((x) => x.kind))})`,
       );
       await evalJs(`(() => { const sd = window.__sound; sd.boss = sd.__origBoss; return 1; })()`);
-      await sleep(1700);
-      b = await bar();
+      b = await barUntil((x) => !x.flash);
       check(b.enrage && !b.flash, "hết chớp mà chỉ báo cuồng nộ vẫn còn");
 
       // ---- GIÁP (bossArmor) + GỌI QUÁI CON (bossSummon) của trùm: chữ trên thanh, vầng giáp quanh thân, số bay xanh, tiếng, tự hết ----
@@ -460,8 +472,12 @@ async function main() {
         snd.length >= 1 && snd[0].kind === "armor",
         `bossArmor: tiếng giáp (${JSON.stringify(snd.map((x) => x.kind))})`,
       );
-      await sleep(2500 - 260 + 500); // quá hạn giáp
+      // quá hạn giáp (2500 ms): chờ tới khi chữ, vầng và cờ số bay đều tắt
       au = await armorUi();
+      await until(async () => {
+        au = await armorUi();
+        return au.text === "" && !au.cls && !au.aura && !au.armoredHit;
+      });
       check(
         au.text === "" && !au.cls && !au.aura && !au.armoredHit,
         `hết giáp: chữ, vầng và cờ số bay đều tắt (${JSON.stringify({ t: au.text, c: au.cls, a: au.aura, h: au.armoredHit })})`,
@@ -483,10 +499,12 @@ async function main() {
         snd.length === 1 && snd[0].kind === "summon",
         `bossSummon: tiếng gọi quái con (${JSON.stringify(snd.map((x) => x.kind))})`,
       );
-      await sleep(3200);
-      const sm2 = await evalJs(
-        `(() => { const e = document.getElementById("boss-bar-summon"); return e.hidden ? "" : e.textContent; })()`,
-      );
+      const summonText = () =>
+        evalJs(
+          `(() => { const e = document.getElementById("boss-bar-summon"); return e.hidden ? "" : e.textContent; })()`,
+        );
+      await until(async () => (await summonText()) === "");
+      const sm2 = await summonText();
       check(sm2 === "", "bossSummon: dòng 'Gọi quái con' tự tắt sau vài giây");
       await evalJs(`(() => { const sd = window.__sound; sd.boss = sd.__origBoss; return 1; })()`);
 
@@ -505,7 +523,7 @@ async function main() {
       );
       if (shotsDir) {
         await fx({ kind: "bossCast", by: "m1", x: 0, y: 0, ability: "cuon_minh", ms: 5000 });
-        await sleep(400);
+        await frames(10);
         const shot = await send("Page.captureScreenshot", { format: "png" });
         fs.writeFileSync(
           path.join(shotsDir, `boss-bar-${vp.name}.png`),
@@ -527,27 +545,37 @@ async function main() {
         evalJs(
           `(() => { const s = window.__start; window.__scene.onFx(Object.assign({ kind: "warn", shape: "circle", x: s.x, y: s.y, r: 120, ms: 900 }, ${JSON.stringify(extra)})); return 1; })()`,
         );
+      // vùng báo (900 ms) hết hạn trước khi sang ca sau (chờ tới khi không còn vùng báo nào, không đoán giờ)
+      const noWarns = () =>
+        until(
+          async () =>
+            (await evalJs(
+              `(() => { const sc = window.__scene; return sc.telegraphs.snapshot(sc.time.now).warns.length; })()`,
+            )) === 0,
+        );
       await standAt(0);
       const a0 = await alerts();
       await place({ r0: 60 });
-      await sleep(350);
+      await settle(350); // kiểm PHỦ ĐỊNH: để thời gian trôi rồi mới khẳng định KHÔNG báo
       check((await alerts()) === a0, "vành khuyên: đứng ở TÂM (chỗ an toàn) KHÔNG báo nguy hiểm");
-      await sleep(900);
+      await noWarns();
       await standAt(90);
       const a1 = await alerts();
       await place({ r0: 60 });
-      await sleep(350);
+      await until(async () => (await alerts()) >= a1 + 1);
+      await settle(300); // báo ĐÚNG MỘT lần: để thời gian trôi, bộ đếm không được tăng thêm
       check(
         (await alerts()) === a1 + 1,
         "vành khuyên: đứng trên DẢI thì báo nguy hiểm đúng một lần",
       );
-      await sleep(900);
+      await noWarns();
       await standAt(0);
       const a2 = await alerts();
       await place({});
-      await sleep(350);
+      await until(async () => (await alerts()) >= a2 + 1);
+      await settle(300);
       check((await alerts()) === a2 + 1, "hình tròn ĐẶC (không r0): đứng ở tâm vẫn báo nguy hiểm");
-      await sleep(900);
+      await noWarns();
 
       // ---- bù độ trễ mạng (#873, hướng 2): `rttSource` rút ngắn vùng báo VÀ thanh gồng CÙNG MỘT mức ----
       // độ bù = clamp(RTT + 10, 0, min(250, 0,3 x ms)); RTT chưa biết (null) thì không bù (mock không có nhịp tim nên mặc định là null)
@@ -592,14 +620,18 @@ async function main() {
         );
       }
       // đầy SỚM đúng mức: RTT 160 thì sau ~870 ms vùng báo đã đầy và thanh gồng đã chạm 100 % (không bù thì mới ~87 %)
-      const fullAfter = async (rtt, waitMs) => {
+      // KHÔNG ngủ rồi hy vọng khung hình đến đúng lúc: đọc mô hình vùng báo (`snapshot(t)`) và thanh gồng (`modelOf(..., t)`) ở MỘT thời điểm tổng hợp, mỗi mô hình tại lúc nó đã trôi ĐÚNG `afterMs`
+      // (tính từ `elapsed` của chính nó), nên kết quả không phụ thuộc tốc độ khung hay độ trễ giữa hai lệnh CDP.
+      const fullAfter = async (rtt, afterMs) => {
         await lat(rtt, 1000);
-        await sleep(waitMs);
         return evalJs(`(() => {
           const sc = window.__scene;
-          const w = sc.telegraphs.snapshot(sc.time.now).warns[0];
+          const now = sc.time.now;
+          const w0 = sc.telegraphs.snapshot(now).warns[0];
+          const c0 = sc.bossFx.castTiming("m1", now);
+          const w = sc.telegraphs.snapshot(now + (${afterMs} - w0.elapsed)).warns[0];
           // đọc thẳng mô hình thanh (thanh DOM cập nhật ~10 lần / giây nên có thể trễ tới 100 ms: không dùng cho phép đo thời điểm)
-          const castFrac = sc.bossFx.modelOf({ id: "m1", kind: "mang", hp: 4000, maxHp: 4000 }, sc.time.now).castFrac;
+          const castFrac = sc.bossFx.modelOf({ id: "m1", kind: "mang", hp: 4000, maxHp: 4000 }, now + (${afterMs} - c0.elapsedMs)).castFrac;
           return { progress: w.progress, elapsed: w.elapsed, castFrac };
         })()`);
       };
@@ -621,24 +653,11 @@ async function main() {
         `(() => { const sc = window.__scene; sc.rttSource = () => null; sc.telegraphs.clear(); return 1; })()`,
       );
       await clearBosses();
-      await sleep(900);
+      await frames(5);
     }
   } finally {
-    try {
-      process.kill(-chrome.pid, "SIGKILL"); // cả nhóm
-    } catch {
-      chrome.kill("SIGKILL");
-    }
+    await launched?.close();
     server.close();
-    await new Promise((r) => {
-      chrome.once("exit", r);
-      setTimeout(r, 1500);
-    });
-    try {
-      fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-    } catch {
-      // bỏ qua
-    }
   }
   console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
   process.exit(failures === 0 ? 0 : 1);
