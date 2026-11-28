@@ -23,7 +23,20 @@ export const HOA_THAN_ATLAS_JSON = "atlas-hoa_than/atlas.json";
 /** Bản đồ (id phòng) cần gói: vào là xin gói. Thêm bản đồ Hóa Thần mới thì thêm ở đây (test `atlas-overlay.test.ts` canh id có thật). */
 export const HOA_THAN_MAPS: readonly string[] = ["lang_hoang", "uy_van"];
 /** Loài có khung riêng trong gói (test canh gói có ĐỦ mười khung mỗi loài và atlas chính có khung bí danh cùng tên). */
-export const HOA_THAN_KINDS: readonly string[] = ["lang_vuong", "thien_lang_vuong"];
+export const HOA_THAN_KINDS: readonly string[] = [
+  // Lang Hoang (chương 5): hai trùm sói
+  "lang_vuong",
+  "thien_lang_vuong",
+  // Uy Vân Kinh (chương 6): sáu quái thường + hai trùm Huyết Sát
+  "luyen_huyet_de_tu",
+  "nga_quy",
+  "cuong_thi",
+  "huyet_mi",
+  "huyet_anh",
+  "huyet_sat_chan_truyen",
+  "huyet_ma_ho_phap",
+  "huyet_hai_lao_ma",
+];
 
 const KIND_SET: ReadonlySet<string> = new Set(HOA_THAN_KINDS);
 const MAP_SET: ReadonlySet<string> = new Set(HOA_THAN_MAPS);

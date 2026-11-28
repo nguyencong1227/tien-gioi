@@ -83,20 +83,36 @@ const ONE_SHOT = Object.values(MON_ONE_SHOT).flatMap((s) => [...s.frames]);
 const SIZE: Record<string, [number, number]> = {
   lang_vuong: [64, 58],
   thien_lang_vuong: [88, 80],
+  luyen_huyet_de_tu: [50, 48],
+  nga_quy: [44, 46],
+  cuong_thi: [62, 60],
+  huyet_mi: [50, 48],
+  huyet_anh: [44, 46],
+  huyet_sat_chan_truyen: [54, 52],
+  huyet_ma_ho_phap: [88, 80],
+  huyet_hai_lao_ma: [72, 64],
 };
 /** Loài mà atlas chính mượn hình lúc chưa có gói (khung bí danh, `gen-assets.mjs`). */
 const ALIAS_OF: Record<string, string> = {
   lang_vuong: "han_lang",
   thien_lang_vuong: "thien_han_vuong",
+  luyen_huyet_de_tu: "cot_tuong",
+  nga_quy: "suong_ho",
+  cuong_thi: "thach_quy",
+  huyet_mi: "doc_tuoc",
+  huyet_anh: "phong_nha",
+  huyet_sat_chan_truyen: "doc_thiem",
+  huyet_ma_ho_phap: "thien_han_vuong",
+  huyet_hai_lao_ma: "hac_giao",
 };
 
 describe("atlas Hóa Thần (gói atlas:hoa_than): khung và kích thước", () => {
-  it("PNG khớp tiêu đề JSON, trong trần 512x512 và đúng tên ảnh", () => {
+  it("PNG khớp tiêu đề JSON, trong trần 1024x1024 và đúng tên ảnh", () => {
     expect(pack.meta.image).toBe("atlas.png");
     expect(packSheet.w).toBe(pack.meta.size.w);
     expect(packSheet.h).toBe(pack.meta.size.h);
-    expect(packSheet.w).toBeLessThanOrEqual(512);
-    expect(packSheet.h).toBeLessThanOrEqual(512);
+    expect(packSheet.w).toBeLessThanOrEqual(1024);
+    expect(packSheet.h).toBeLessThanOrEqual(1024);
   });
 
   it("mỗi loài trong danh sách có ĐỦ MƯỜI khung (`mon-<loài>` + -0, -1, tư thế đánh / bị đánh / gục), cùng kích thước khung đi; không có loài thừa", () => {
@@ -135,18 +151,42 @@ describe("atlas Hóa Thần (gói atlas:hoa_than): khung và kích thước", ()
 });
 
 describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () => {
-  it("khung đi KHÔNG phải ảnh của loài mà atlas chính mượn, đủ lớn để thành trùm (trùm 88x80 lớn hơn Lang Vương)", () => {
+  it("khung đi KHÔNG phải ảnh của loài mà atlas chính mượn; trùm lớn hơn quái thường (đọc được ở màn hình nhỏ)", () => {
     for (const kind of HOA_THAN_KINDS) {
       const alias = pixelsOf(mainSheet, main, `mon-${ALIAS_OF[kind]}-0`);
       const mine = own(`mon-${kind}-0`);
       expect(sha(mine), `${kind} khác ảnh mượn`).not.toBe(sha(alias));
-      expect(mine.w * mine.h, `${kind} lớn hơn ảnh mượn hoặc bằng`).toBeGreaterThanOrEqual(
-        alias.w * alias.h,
-      );
     }
-    const lord = own("mon-lang_vuong-0");
-    const chief = own("mon-thien_lang_vuong-0");
-    expect(chief.w * chief.h).toBeGreaterThan(lord.w * lord.h);
+    const area = (k: string) => own(`mon-${k}-0`).w * own(`mon-${k}-0`).h;
+    expect(area("thien_lang_vuong")).toBeGreaterThan(area("lang_vuong"));
+    expect(area("huyet_ma_ho_phap")).toBeGreaterThan(area("huyet_hai_lao_ma"));
+    // Khung Cương Thi rộng chừa chỗ cho nhảy + vuốt duỗi nên Lang Vương chỉ so với năm quái còn lại
+    const small = [
+      "luyen_huyet_de_tu",
+      "nga_quy",
+      "huyet_mi",
+      "huyet_anh",
+      "huyet_sat_chan_truyen",
+    ];
+    for (const boss of ["lang_vuong", "thien_lang_vuong", "huyet_ma_ho_phap", "huyet_hai_lao_ma"])
+      for (const k of small) expect(area(boss), `${boss} lớn hơn ${k}`).toBeGreaterThan(area(k));
+    for (const boss of ["thien_lang_vuong", "huyet_ma_ho_phap", "huyet_hai_lao_ma"])
+      expect(area(boss), `${boss} lớn hơn cuong_thi`).toBeGreaterThan(area("cuong_thi"));
+  });
+
+  it("KHÔNG hình nào bị cắt cụt ở rìa khung: không điểm ảnh đục nào ở hàng / cột ngoài cùng của khung đi (-0, -1)", () => {
+    for (const kind of HOA_THAN_KINDS) {
+      for (const n of ["0", "1"]) {
+        const p = own(`mon-${kind}-${n}`);
+        let edge = 0;
+        for (let y = 0; y < p.h; y++)
+          for (let x = 0; x < p.w; x++) {
+            if (x !== 0 && y !== 0 && x !== p.w - 1 && y !== p.h - 1) continue;
+            if (p.data[(y * p.w + x) * 4 + 3] > 200) edge++;
+          }
+        expect(edge, `${kind}-${n}: điểm ảnh đục ở rìa khung`).toBe(0);
+      }
+    }
   });
 
   it("hai khung đi (-0, -1) khác nhau (có hoạt ảnh) nhưng cùng bộ điểm ảnh đục xấp xỉ (chỉ nhún nhẹ)", () => {
@@ -174,6 +214,32 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
     expect(Math.min(tr, tg, tb), "Thiên Lang Vương: sáng").toBeGreaterThan(150);
     expect(tb, "Thiên Lang Vương: ngả xanh").toBeGreaterThanOrEqual(tr);
     expect(sha(own("mon-lang_vuong-0"))).not.toBe(sha(own("mon-thien_lang_vuong-0")));
+  });
+
+  it("quái Uy Vân Kinh mỗi loài một sắc riêng đúng vai (đỏ máu, hồng, xám xanh, lục lam, tím...)", () => {
+    const c = (k: string) => meanColor(own(`mon-${k}-0`));
+    const [dr, dg] = c("luyen_huyet_de_tu");
+    expect(dr, "Luyện Huyết Đệ Tử đỏ").toBeGreaterThan(dg + 40);
+    const [mr, mg, mb] = c("huyet_mi");
+    expect(mr, "Huyết Mị hồng").toBeGreaterThan(mg + 40);
+    expect(mb, "Huyết Mị ngả tím").toBeGreaterThan(mg);
+    const [sr, sg] = c("huyet_sat_chan_truyen");
+    expect(sr, "Huyết Sát Chân Truyền đỏ").toBeGreaterThan(sg + 40);
+    const [tr, tg, tb] = c("cuong_thi");
+    expect(tg, "Cương Thi xám xanh").toBeGreaterThanOrEqual(tr);
+    expect(tb).toBeGreaterThanOrEqual(tr - 10);
+    const [nr, ng, nb] = c("nga_quy");
+    expect(Math.max(ng, nb), "Ngạ Quỷ lục lam").toBeGreaterThan(nr + 15);
+    const [ar, ag] = c("huyet_anh");
+    expect(ar, "Huyết Ảnh đỏ sẫm").toBeGreaterThan(ag + 25);
+    expect(ar, "Huyết Ảnh tối").toBeLessThan(170);
+    const [hr, hg, hb] = c("huyet_hai_lao_ma");
+    expect(hb, "Huyết Hải Lão Ma tím").toBeGreaterThan(hg);
+    expect(hr).toBeGreaterThan(hg);
+    const [gr, gg] = c("huyet_ma_ho_phap");
+    expect(gr, "Huyết Ma Hộ Pháp đỏ").toBeGreaterThan(gg + 50);
+    const all = HOA_THAN_KINDS.map((k) => sha(own(`mon-${k}-0`)));
+    expect(new Set(all).size, "mọi loài khác nhau").toBe(HOA_THAN_KINDS.length);
   });
 
   it("tư thế bị đánh sáng hơn khung đứng (chớp trắng) và khung gục cuối mờ gần hết (tan thành điểm sáng)", () => {
