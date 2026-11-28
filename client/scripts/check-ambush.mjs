@@ -120,7 +120,27 @@ try {
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high')}catch(e){}${slowFrameSource(slowFrameMs())}`,
+    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high')}catch(e){}${slowFrameSource(slowFrameMs())}
+(() => {
+  window.__sent = [];
+  let _sc = null;
+  Object.defineProperty(window, '__scene', {
+    configurable: true,
+    enumerable: true,
+    get() { return _sc; },
+    set(v) {
+      _sc = v;
+      if (v && v.room && !v.room.__hookedSent) {
+        v.room.__hookedSent = true;
+        const orig = v.room.send.bind(v.room);
+        v.room.send = (t, d) => {
+          if (/^ambush|^input$|^cast$|^attack$/.test(t)) window.__sent.push({ t, d });
+          return orig(t, d);
+        };
+      }
+    }
+  });
+})();`,
   });
 
   const open = async (w, h, mobile = false) => {
@@ -149,11 +169,20 @@ try {
     );
     if (!ready) throw new Error("Không thể khởi động cảnh kiểm thử.");
     await frames(5);
-    // bắt mọi tin gửi lên máy chủ liên quan: ambush*, input, cast, attack
-    await evalJs(`(() => { const sc = window.__scene; window.__sent = [];
-      const orig = sc.room.send.bind(sc.room);
-      sc.room.send = (t, d) => { if (/^ambush|^input$|^cast$|^attack$/.test(t)) window.__sent.push({ t, d }); return orig(t, d); };
-      return 1; })()`);
+    // bắt mọi tin gửi lên máy chủ liên quan: ambush*, input, cast, attack (nếu chưa được hook bởi addScriptToEvaluateOnNewDocument)
+    await evalJs(`(() => {
+      const sc = window.__scene;
+      window.__sent = window.__sent || [];
+      if (sc && sc.room && !sc.room.__hookedSent) {
+        sc.room.__hookedSent = true;
+        const orig = sc.room.send.bind(sc.room);
+        sc.room.send = (t, d) => {
+          if (/^ambush|^input$|^cast$|^attack$/.test(t)) window.__sent.push({ t, d });
+          return orig(t, d);
+        };
+      }
+      return 1;
+    })()`);
   };
 
   const KEY = {
@@ -386,10 +415,16 @@ try {
   );
 
   console.log("--- Enter khi focus ở khung = Chiến; hết khoá mới nhận ---");
-  await offer();
-  await waitUntilTrue(async () => (await state()).open, 5000, 50);
   await clearSent();
-  await press("Enter"); // còn khoá 700 ms
+  // Phát offer và dispatch phím Enter NGAY trong cùng lượt JS (độ trễ ~0 ms, chắc chắn trong khoá 700 ms kể cả runner chậm một lõi)
+  await evalJs(
+    `(() => {
+      window.__ui.onAmbushOffer(${sample()});
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
+      return 1;
+    })()`,
+  );
+  await frames(3);
   m = await sent();
   check(
     m.filter((x) => x.t === "ambushChoose").length === 0,
@@ -404,12 +439,16 @@ try {
     fc.length === 1 && fc[0].d.choice === "fight",
     `Enter (focus ở khung) sau khi hết khoá = Chiến (${JSON.stringify(fc)})`,
   );
+  const beforeCanceledToast = await evalJs("document.querySelectorAll('#toast p').length");
   await evalJs(`window.__ui.onAmbushEnd(${JSON.stringify({ result: "canceled" })}); 1`);
   await waitUntilTrue(async () => !(await state()).open, 5000, 50);
   s = await state();
   check(!s.open, "ambushEnd 'canceled' đóng hộp thoại");
-  const toast2 = await evalJs("document.querySelectorAll('#toast p').length");
-  check(toast2 === 1, `huỷ lặng lẽ KHÔNG thêm toast nào (còn ${toast2}: chỉ toast bỏ chạy cũ)`);
+  const afterCanceledToast = await evalJs("document.querySelectorAll('#toast p').length");
+  check(
+    afterCanceledToast <= beforeCanceledToast,
+    `huỷ lặng lẽ KHÔNG thêm toast nào (trước ${beforeCanceledToast}, sau ${afterCanceledToast})`,
+  );
 
   console.log("--- giữ phím Enter (lặp) và tin chưa gửi được ---");
   await offer();
@@ -714,9 +753,20 @@ try {
   );
   m = await sent();
   check(m.filter((x) => x.t === "ambushFlee").length === 0, "chưa bấm gì thì KHÔNG gửi ambushFlee");
-  await evalJs(
-    `window.__ui.onAmbushState(${AST({ price: { exp: 900, coin: { price: 66, enough: true } } })}); document.getElementById('ahud-flee').click(); 1`,
-  );
+  // Đổi giá và mở xác nhận, kiểm tra khoá ngắn ngay và click NGAY trong cùng lượt JS (chắc chắn trong khoá ngắn 400 ms)
+  const armFleeState = await evalJs(`(() => {
+    window.__ui.onAmbushState(${AST({ price: { exp: 900, coin: { price: 66, enough: true } } })});
+    document.getElementById('ahud-flee').click();
+    const btn = (id) => {
+      const b = document.getElementById(id);
+      return { dis: b.getAttribute('aria-disabled'), sub: b.querySelector('.ab-sub').textContent };
+    };
+    const coin = btn('aflee-coin');
+    const exp = btn('aflee-exp');
+    const locked = coin.dis === 'true' && exp.dis === 'true';
+    document.getElementById('aflee-coin').click(); // bấm trong lúc khoá ngắn
+    return { locked, coin, exp };
+  })()`);
   await waitUntilTrue(async () => (await arena()).sheet, 5000, 50);
   a = await arena();
   check(
@@ -724,30 +774,31 @@ try {
     `bấm Bỏ chạy: mở bảng xác nhận, giữ bàn phím, focus ở KHUNG (${a.focus})`,
   );
   check(
-    a.coin.dis === "true" && a.exp.dis === "true",
+    armFleeState.locked,
     "giá vừa đổi: hai nút giá còn khoá ngắn (khỏi bấm trúng số khác với số vừa thấy)",
   );
   check(
-    a.coin.sub === "66 Linh thạch" && a.exp.sub === "900 tu vi",
-    `giá trên nút = giá của tin MỚI NHẤT ('${a.coin.sub}' / '${a.exp.sub}')`,
+    armFleeState.coin.sub === "66 Linh thạch" && armFleeState.exp.sub === "900 tu vi",
+    `giá trên nút = giá của tin MỚI NHẤT ('${armFleeState.coin.sub}' / '${armFleeState.exp.sub}')`,
   );
   check(
     /nhiều hơn lúc mới gặp/.test(a.text),
     "bảng nhắc bỏ chạy giữa trận mất nhiều hơn lúc mới gặp",
   );
-  await evalJs("document.getElementById('aflee-coin').click(); 1");
   m = await sent();
   check(m.filter((x) => x.t === "ambushFlee").length === 0, "bấm trong lúc khoá ngắn: KHÔNG gửi");
   await waitUntilTrue(async () => (await arena()).coin.dis === "false", 5000, 50);
   a = await arena();
   check(a.coin.dis === "false" && a.exp.dis === "false", "hết khoá ngắn: hai nút giá bật");
-  await evalJs(
-    `window.__ui.onAmbushState(${AST({ price: { exp: 1000, coin: { price: 70, enough: true } } })}); 1`,
-  );
-  a = await arena();
+  // Đổi giá giữa lúc mở bảng: kiểm tra nút khoá lại và số mới ngay trong cùng lượt JS
+  const midChangeState = await evalJs(`(() => {
+    window.__ui.onAmbushState(${AST({ price: { exp: 1000, coin: { price: 70, enough: true } } })});
+    const b = document.getElementById('aflee-coin');
+    return { dis: b.getAttribute('aria-disabled'), sub: b.querySelector('.ab-sub').textContent };
+  })()`);
   check(
-    a.coin.dis === "true" && a.coin.sub === "70 Linh thạch",
-    `giá đổi giữa lúc mở bảng: nút khoá lại và hiện số mới ('${a.coin.sub}')`,
+    midChangeState.dis === "true" && midChangeState.sub === "70 Linh thạch",
+    `giá đổi giữa lúc mở bảng: nút khoá lại và hiện số mới ('${midChangeState.sub}')`,
   );
   await waitUntilTrue(async () => (await arena()).coin.dis === "false", 5000, 50);
   await clearSent();
@@ -1065,10 +1116,6 @@ try {
   );
   if (!mockReady) throw new Error("Cảnh mock không sẵn sàng");
   await frames(5);
-  await evalJs(`(() => { const sc = window.__scene; window.__sent = [];
-    const orig = sc.room.send.bind(sc.room);
-    sc.room.send = (t, d) => { if (/^ambush/.test(t)) window.__sent.push({ t, d }); return orig(t, d); };
-    return 1; })()`);
   // chờ lời đề nghị đầu tiên tự tới (máy chủ giả bắt đầu sau ~0,6 giây) bằng ĐÚNG tin ambushOffer qua reg
   await waitUntilTrue(async () => (await state()).open, 15000, 100);
   s = await state();
@@ -1113,7 +1160,18 @@ try {
     `bảng xác nhận hiện GIÁ GIỮA TRẬN của máy chủ giả ('${mockState.coin.sub}' / '${mockState.exp.sub}', gấp đôi giá hộp thoại)`,
   );
   await clearSent();
-  await evalJs("document.getElementById('aflee-coin').click(); 1");
+  // Click và lấy trạng thái fleeBar / note NGAY LẬP TỨC trong cùng lượt JS (đồng bộ với room.emit của máy chủ giả)
+  const fleeStarted = await evalJs(`(() => {
+    document.getElementById('aflee-coin').click();
+    const q = (id) => document.getElementById(id);
+    return {
+      hud: !q('ambush-hud').hidden,
+      sheet: !q('ambush-flee-modal').hidden,
+      result: !q('ambush-result').hidden,
+      fleeBar: !q('ahud-flee-bar').hidden,
+      note: q('ahud-note').textContent,
+    };
+  })()`);
   await waitUntilTrue(
     async () => (await sent()).some((x) => x.t === "ambushFlee" && x.d.choice === "flee_coin"),
     5000,
@@ -1125,19 +1183,13 @@ try {
       m.find((x) => x.t === "ambushFlee").d.choice === "flee_coin",
     "chọn Linh thạch: gửi ambushFlee { flee_coin } qua sendAmbush",
   );
-  await waitUntilTrue(
-    async () => (await arena()).fleeBar && /^Đang thoát…/.test((await arena()).note),
-    5000,
-    50,
-  );
-  mockState = await arena();
   check(
-    mockState.hud &&
-      !mockState.result &&
-      !mockState.sheet &&
-      mockState.fleeBar &&
-      /^Đang thoát…/.test(mockState.note),
-    `MỤC 53: máy chủ giả VẬN 1 giây (ambushState.fleeMs qua reg): HUD còn, chưa kết thúc, thanh vận hiện ('${mockState.note}')`,
+    fleeStarted.hud &&
+      !fleeStarted.result &&
+      !fleeStarted.sheet &&
+      fleeStarted.fleeBar &&
+      /^Đang thoát…/.test(fleeStarted.note),
+    `MỤC 53: máy chủ giả VẬN 1 giây (ambushState.fleeMs qua reg): HUD còn, chưa kết thúc, thanh vận hiện ('${fleeStarted.note}')`,
   );
   await waitUntilTrue(async () => !(await arena()).hud && (await arena()).result, 5000, 50);
   mockState = await arena();
@@ -1220,10 +1272,10 @@ try {
     before.dx > 0.2,
     `(mồi) cần điều khiển đang kéo thì nhân vật muốn đi (dx=${before.dx.toFixed(2)})`,
   );
-  await clearSent();
   await offer();
   await waitUntilTrue(async () => (await state()).open, 5000, 50);
-  await frames(10);
+  await clearSent();
+  await frames(15);
   const after = await J("window.__scene.moveDir()");
   check(
     after.dx === 0 && after.dy === 0,
