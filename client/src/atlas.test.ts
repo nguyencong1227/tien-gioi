@@ -14,6 +14,13 @@ const atlas = JSON.parse(read("atlas.json").toString("utf-8")) as {
   meta: { size: { w: number; h: number } };
 };
 const png = read("atlas.png");
+// Atlas Hóa Thần (gói tải theo nhu cầu `atlas:hoa_than`, A chốt 29/11/2026): quái Hóa Thần vẽ riêng nằm ở đây, KHÔNG thêm khung quái nào vào atlas chính
+const hoaThan = JSON.parse(
+  fs.readFileSync(new URL("../public/packs/atlas-hoa_than/atlas.json", import.meta.url), "utf-8"),
+) as { frames: Record<string, Frame> };
+/** Khung của một loài: ở atlas Hóa Thần nếu loài đó có hình riêng (đủ mười khung cùng một atlas), không thì ở atlas chính. */
+const monFrames = (id: string): Record<string, Frame> =>
+  hoaThan.frames[`mon-${id}-0`] ? hoaThan.frames : atlas.frames;
 
 describe("atlas.json / atlas.png (sinh bằng gen-assets.mjs)", () => {
   it("kích thước trong ngân sách (<= 2048x2048) và khớp tiêu đề PNG", () => {
@@ -45,24 +52,25 @@ describe("atlas.json / atlas.png (sinh bằng gen-assets.mjs)", () => {
     }
   });
 
-  it("MỌI yêu thú có tranh trong atlas (kể cả quái Kim Đan và trùm bí cảnh): đủ khung đi, đánh, bị đánh, gục cùng kích thước khung đi", () => {
+  it("MỌI yêu thú có tranh trong atlas CHÍNH hoặc atlas Hóa Thần (kể cả quái Kim Đan và trùm bí cảnh): đủ khung đi, đánh, bị đánh, gục cùng kích thước khung đi", () => {
     // M6 #407: không còn quái nào rơi về ảnh dự phòng vẽ bằng mã (textures.ts) vì thiếu khung trong atlas
     expect(MONSTERS.length).toBeGreaterThanOrEqual(9);
     for (const m of MONSTERS) {
       // Quái con do trùm triệu hồi (#887): CHƯA có tranh thì dùng ảnh dự phòng vẽ bằng mã (`textures.ts`); nhưng đã có tranh thì phải ĐỦ khung (không nửa vời)
       if (SUMMON_ONLY_KINDS.includes(m.id)) {
-        const have = Object.keys(atlas.frames).filter((k) => k.startsWith(`mon-${m.id}`));
+        const have = Object.keys(monFrames(m.id)).filter((k) => k.startsWith(`mon-${m.id}`));
         const need = 2 + Object.values(MON_ONE_SHOT).reduce((n, shot) => n + shot.frames.length, 0);
         if (have.length === 0) continue;
         expect(have.length, `${m.id}: có tranh thì phải đủ khung`).toBeGreaterThanOrEqual(need);
       }
-      const base = atlas.frames[`mon-${m.id}-0`];
+      const frames = monFrames(m.id);
+      const base = frames[`mon-${m.id}-0`];
       expect(base, `mon-${m.id}-0`).toBeDefined();
-      expect(atlas.frames[`mon-${m.id}`], `mon-${m.id}`).toBeDefined();
-      expect(atlas.frames[`mon-${m.id}-1`], `mon-${m.id}-1`).toBeDefined();
+      expect(frames[`mon-${m.id}`], `mon-${m.id}`).toBeDefined();
+      expect(frames[`mon-${m.id}-1`], `mon-${m.id}-1`).toBeDefined();
       for (const shot of Object.values(MON_ONE_SHOT)) {
         for (const n of shot.frames) {
-          const f = atlas.frames[`mon-${m.id}-${n}`];
+          const f = frames[`mon-${m.id}-${n}`];
           expect(f, `mon-${m.id}-${n}`).toBeDefined();
           expect(f.frame.w).toBe(base.frame.w);
           expect(f.frame.h).toBe(base.frame.h);

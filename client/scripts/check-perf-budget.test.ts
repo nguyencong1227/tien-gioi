@@ -17,6 +17,7 @@ import {
   DEFAULT_AI_LIMITS,
   DEFAULT_ART_FILE_KB,
   DEFAULT_ART_PACK_KB,
+  DEFAULT_ATLAS_PACK_KB,
   calculateStaticTextureMemory,
   calculateEffectiveFileSize,
   checkPacksBudget,
@@ -449,6 +450,53 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     }
   });
 
+  it("checkPacksBudget: gói atlas hình `atlas:*` có trần RIÊNG (256 KB mỗi gói), KHÔNG rơi về trần 2048 KB của core; thiếu `packs.atlas` thì dùng mặc định, không bỏ kiểm", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-atlas-limits-"));
+    const packsDir = path.join(tmpDir, "packs");
+    const manifestPath = path.join(packsDir, "manifest.json");
+    try {
+      const budgetPacks = {
+        core: { maxKb: 2048 },
+        map: { maxKb: 1024 },
+        icons: { maxKb: 3072 },
+        audio: { maxKb: 5120 },
+        atlas: { maxKb: 256 },
+      };
+      const dir = path.join(packsDir, "atlas-hoa_than");
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, "atlas.png"), Buffer.alloc(100 * 1024));
+      fs.writeFileSync(path.join(dir, "atlas.json"), Buffer.alloc(10 * 1024));
+      writePacksManifest(packsDir, manifestPath);
+      let res = checkPacksBudget({ packsDir, manifestPath, budgetPacks });
+      expect(res.errors).toEqual([]);
+      const rec = res.packs.find((p) => p.id === "atlas:hoa_than");
+      expect(rec?.kind).toBe("atlas");
+      expect(rec?.limitKb).toBe(256);
+      // 300 KB (vượt 256, còn dưới 2048 của core): ĐỎ, chứng minh không đọc nhầm trần core
+      fs.writeFileSync(path.join(dir, "atlas.png"), Buffer.alloc(300 * 1024));
+      writePacksManifest(packsDir, manifestPath);
+      res = checkPacksBudget({ packsDir, manifestPath, budgetPacks });
+      expect(
+        res.errors.some((e) => e.includes("Gói 'atlas:hoa_than'") && e.includes("256 KB")),
+      ).toBe(true);
+      // Thiếu `packs.atlas` trong ngân sách: mặc định 256, KHÔNG bỏ kiểm
+      const { atlas: _bỏ, ...noAtlas } = budgetPacks;
+      res = checkPacksBudget({ packsDir, manifestPath, budgetPacks: noAtlas });
+      expect(res.ok).toBe(false);
+      expect(DEFAULT_ATLAS_PACK_KB).toBe(256);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("perf-budget.json thật: có mục packs.atlas (vao-ban-do-hoa-than), số khớp mặc định trong mã và KHÔNG precache (gói không phải core)", () => {
+    const real = JSON.parse(
+      fs.readFileSync(path.resolve(__dirname, "../perf-budget.json"), "utf8"),
+    );
+    expect(real.packs.atlas.load).toBe("vao-ban-do-hoa-than");
+    expect(real.packs.atlas.maxKb).toBe(DEFAULT_ATLAS_PACK_KB);
+  });
+
   it("perf-budget.json thật: có mục packs.art (tai-dan-nen) và các số khớp mặc định trong mã", () => {
     const real = JSON.parse(
       fs.readFileSync(path.resolve(__dirname, "../perf-budget.json"), "utf8"),
@@ -554,6 +602,32 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     });
     expect(resOverLow.ok).toBe(false);
     expect(resOverLow.errors[0]).toMatch(/ở bậc low.*vượt ngân sách 40 MB/);
+  });
+
+  it("checkWorstCaseTextureMemoryByTier: gói `atlas` (tải THÊM khi vào bản đồ cần) được CỘNG vào ca xấu nhất ở mọi bậc, cộng cả tổng chứ không chỉ gói lớn nhất", () => {
+    const MB = 1024 * 1024;
+    const packs = [
+      { id: "core", kind: "core", vramBytes: 15 * MB },
+      { id: "icons", kind: "icons", vramBytes: 5 * MB },
+      { id: "map:lac_ha", kind: "map", vramBytes: 12 * MB },
+      { id: "hd:core", kind: "hd", vramBytes: 40 * MB },
+      { id: "atlas:hoa_than", kind: "atlas", vramBytes: 2 * MB },
+      { id: "atlas:khac", kind: "atlas", vramBytes: 3 * MB },
+    ];
+    const res = checkWorstCaseTextureMemoryByTier({ staticTextureBytes: 10 * MB, packs });
+    // low / mid / high: 10 + 15 + 5 + 12 + (2 + 3) = 47; ultra: 10 + 40 (hd:core) + 5 + 12 + 5 = 72
+    expect(res.tiers.low.totalMb).toBe(47);
+    expect(res.tiers.high.totalMb).toBe(47);
+    expect(res.tiers.ultra.totalMb).toBe(72);
+    // Đủ chỗ cho gói atlas thì xanh, vượt thì ĐỎ (trần low hạ xuống 46 MB < 47 MB)
+    expect(res.ok).toBe(true);
+    const over = checkWorstCaseTextureMemoryByTier({
+      staticTextureBytes: 10 * MB,
+      packs,
+      tierLimits: { low: 46, mid: 80, high: 256, ultra: 512 },
+    });
+    expect(over.ok).toBe(false);
+    expect(over.errors[0]).toMatch(/ở bậc low.*vượt ngân sách 46 MB/);
   });
 
   it("checkPacksBudget: kiểm tra ngân sách gói, hdMaxFactor và tính toàn vẹn 2 chiều", () => {
