@@ -2466,6 +2466,44 @@ Lệnh: `nice -n 10 npm run soak -w server -- --bots=100 --minutes=10 --m7 --bos
 3. **Kiểm chứng phản ứng với tải qua kiểm thử tự động:**
    - Bộ test `server/scripts/multi-room-load.test.ts` đã chứng minh tính phản ứng thật của hệ thống đo: khi chèn tải chậm trễ giả lập 5 ms vào `WorldRoom.prototype.update`, chỉ số `tickP95Ms` tăng vọt từ 0,20 ms lên $\ge 4,5$ ms, chứng minh số liệu hoàn toàn không phải hằng số viết cứng.
 
+---
+
+## 44. Khảo sát Chuỗi Nhiệm vụ Chương 5 (Lang Hoang) & Chương 6 (Uy Vân Kinh) qua Bot Quest-Walk (Refs #1465, #1466; Lượt 1419)
+
+### 44.1. Bối cảnh & Mục tiêu
+- Sau khi chuỗi nhiệm vụ chính chương 5 (Lang Hoang, 3 nhiệm vụ chính + 3 việc phụ, PR #1585) và chương 6 (Uy Vân Kinh, 3 nhiệm vụ chính + 2 việc phụ, PR #1593) cùng hệ thống quái và NPC được tích hợp hoàn chỉnh vào `main`, tiến hành chạy bot kiểm thử thực tế `quest-walk` trên máy chủ Colyseus thật để rà soát:
+  1. Tính liên thông cổng chuyển bản đồ (portal) 6 bản đồ (`lac_ha` $\rightarrow$ `hac_phong` $\rightarrow$ `am_suong` $\rightarrow$ `han_van` $\rightarrow$ `lang_hoang` $\rightarrow$ `uy_van`).
+  2. Tính khả thi của các bước `talk` với 10 NPC mới ở hai chương.
+  3. Tính khả thi của bước `collect` vật phẩm cốt truyện `manh_so_tran` qua rơi thật từ quái dã ngoại.
+  4. Hành vi bot khi thực hiện bước `kill` trùm theo đội (`thien_lang_vuong`, `huyet_ma_ho_phap`).
+
+### 44.2. Bảng kết quả khảo sát chi tiết 11 nhiệm vụ Chương 5 & Chương 6
+
+| STT | Mã nhiệm vụ | Tên nhiệm vụ | Bản đồ | Bậc yêu cầu | Các bước chính | Khả thi tĩnh (`plan`) | Khảo sát thực tế bot | Ghi chú & Phân loại |
+|---|---|---|:---:|:---:|---|:---:|:---:|---|
+| 1 | `lang_hoang_vong_quan` | Vọng Lang Quan | `han_van` | Nguyên Anh 3 | `reachRealm` (Hóa Thần 1) | ✅ ĐẠT | ✅ **ĐẠT (0,5s)** | Trả tại Trạm trưởng Hàn Vân, thông luồng vào Lang Hoang |
+| 2 | `lang_hoang_lang_con` | Đàn lang con | `lang_hoang` | Hóa Thần 1 | `talk` (Đoan Mộc Thu) $\rightarrow$ `kill` (30 Dã Lang) $\rightarrow$ `talk` (Lạc Thanh Sơn) $\rightarrow$ `collect` (10 Bì Lang Hoang) | ✅ ĐẠT | ✅ **ĐẠT** | 2 NPC mới thông suốt; Dã Lang rơi Bì Lang Hoang 35% dã ngoại |
+| 3 | `lang_hoang_duong_mau` | Đường máu | `lang_hoang` | Hóa Thần 2 | `kill` (20 Huyết Nguyệt Lang) $\rightarrow$ `kill` (1 Thiên Lang Vương) $\rightarrow$ `collect` (1 Mảnh áo Liệt Dương) | ✅ ĐẠT | ⚠ **CẦN ĐỘI** | Thiên Lang Vương là trùm Hóa Thần đội 3-4 người; bot solo không hạ nổi trong thời gian timeout (ĐÚNG KỲ VỌNG THIẾT KẾ); `manh_ao_liet_duong` rơi từ trùm (`needsGive: true`) |
+| 4 | `lh_phi_qua_ai` | Phí qua ải | `lang_hoang` | Hóa Thần 1 | `kill` (15 Dã Lang) $\rightarrow$ `collect` (8 Bì Lang Hoang) | ✅ ĐẠT | ✅ **ĐẠT** | Việc phụ Tuyết Đao Quan, săn & nhặt rơi dã ngoại khả thi |
+| 5 | `lh_hang_lau` | Hàng lậu qua ải | `lang_hoang` | Hóa Thần 2 | `kill` (12 Hắc Phong Lang) $\rightarrow$ `collect` (8 Nanh Nguyệt) $\rightarrow$ `talk` (Quan úy Tuyết Đao Quan) | ✅ ĐẠT | ✅ **ĐẠT** | Nanh Nguyệt rơi từ Nguyệt Lang dã ngoại 30% |
+| 6 | `lh_linh_ai_sach_nhieu` | Lính ải sách nhiễu | `lang_hoang` | Hóa Thần 3 | `kill` (15 Huyết Nguyệt Lang) $\rightarrow$ `collect` (6 Nanh Nguyệt) | ✅ ĐẠT | ✅ **ĐẠT** | Việc phụ săn sói cấp cao |
+| 7 | `uy_van_vao_thanh` | Vào thành | `uy_van` | Hóa Thần 2 | `talk` (Đàm bà) $\rightarrow$ `kill` (25 Huyết Ảnh) $\rightarrow$ `collect` (6 Mảnh sổ huyết trận) | ✅ ĐẠT | ✅ **ĐẠT** | `talk` Đàm bà thành công; `manh_so_tran` rơi 30% từ Huyết Ảnh/Huyết Mị, bot nhặt rơi thật dã ngoại |
+| 8 | `uy_van_so_tran` | Sổ huyết trận | `uy_van` | Hóa Thần 3 | `collect` (6 Mảnh sổ huyết trận) $\rightarrow$ `talk` (Cố Tẫn) $\rightarrow$ `kill` (15 Luyện Huyết Đệ Tử) | ✅ ĐẠT | ✅ **ĐẠT** | `talk` Cố Tẫn thành công; Luyện Huyết Đệ Tử sinh 16 con dã ngoại |
+| 9 | `uy_van_phong_chu` | Phong chủ | `uy_van` | Hóa Thần 3 | `talk` (Phong chủ Tạ Hoài Chu) $\rightarrow$ `kill` (1 Huyết Ma Hộ Pháp) $\rightarrow$ `talk` (Cố Tẫn) | ✅ ĐẠT | ⚠ **CẦN ĐỘI** | `talk` Phong chủ & Cố Tẫn thành công 100%; Huyết Ma Hộ Pháp 221.030 HP trùm đội, bot solo tiếp cận và gây sát thương (220k $\rightarrow$ 217k) nhưng không hạ nổi solo trước khi timeout (ĐÚNG KỲ VỌNG THIẾT KẾ) |
+| 10 | `uv_dan_huyet_te` | Đàn huyết tế | `uy_van` | Hóa Thần 2 | `kill` (15 Luyện Huyết Đệ Tử) $\rightarrow$ `kill` (10 Huyết Ảnh) | ✅ ĐẠT | ✅ **ĐẠT** | Việc phụ Uy Vân Kinh, quái sinh dã ngoại đầy đủ |
+| 11 | `uv_chuong_thu_hon` | Chuông thu hồn | `uy_van` | Hóa Thần 2 | `kill` (20 Ngạ Quỷ) $\rightarrow$ `kill` (10 Cương Thi) | ✅ ĐẠT | ✅ **ĐẠT** | Việc phụ Đàm bà, Ngạ Quỷ (12 con) và Cương Thi (10 con) dã ngoại |
+
+### 44.3. Kết luận Khảo sát & Nâng cấp Công cụ Quest-Walk
+1. **Toàn bộ 60 nhiệm vụ (bao gồm chuỗi 29 nhiệm vụ chính qua 6 bản đồ):** Đạt 60/60 tính khả thi tĩnh (`feasible: true`), liên thông portal thông suốt.
+2. **NPC mới:** 10/10 NPC mới của hai chương tương tác trơn tru, không có trường hợp nào kẹt tọa độ hay không nhận/trả được nhiệm vụ.
+3. **Mảnh sổ huyết trận (`manh_so_tran`):** Nguồn rơi dã ngoại 30% từ Huyết Ảnh và Huyết Mị đạt chuẩn thiết kế (`expectedKills` ~ 20 quái $\le$ trần 60 quái), bot nhặt đồ rơi thật thành công.
+4. **Hai trùm theo đội (`thien_lang_vuong` và `huyet_ma_ho_phap`):** Đạt đúng thiết kế MMORPG thời gian thực (trùm Hóa Thần đội 3-4 người với 220k+ HP và bộ chiêu cuồng nộ/DoT). Bot solo tiếp cận, tự vệ và đánh trúng mục tiêu nhưng không thể hạ gục trong khung thời gian solo.
+5. **Vá công cụ `quest-walk.ts`:**
+   - Bổ sung `thien_lang_vuong`, `huyet_ma_ho_phap`, `huyet_hai_lao_ma` và `manh_ao_liet_duong` vào danh sách nhận diện `isBossQuest`.
+   - Bổ sung tầng cảnh giới tối thiểu tier 2 cho nhiệm vụ Hóa Thần (`realm === 5`).
+   - Cập nhật bộ lọc loại trừ trùm khi tìm quái rơi đồ dã ngoại (`d.monster !== "thien_lang_vuong" && d.monster !== "huyet_ma_ho_phap"`).
+
+
 
 
 
