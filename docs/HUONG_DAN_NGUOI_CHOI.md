@@ -77,7 +77,7 @@ Trò chơi có hai đòn mặc định và các ô chiêu thức bạn tự gắ
 - **Kiếm khí** (K): nhát kiếm tầm xa, mạnh hơn, tốn linh lực và có thời gian hồi chiêu. Dùng để đánh từ xa hoặc bổ sung sát thương.
 - **Ô chiêu thức 2–5** (L / U / I / O): bốn ô bạn gắn chiêu đã học. Mở bảng **Công pháp (Shift + K)** để gắn hoặc gỡ chiêu vào ô. Ô còn trống thì bấm sẽ báo lý do, không làm gì.
 
-> **Sổ tay chiêu thức:** danh sách đầy đủ **90 chiêu** học được — hệ, cảnh giới yêu cầu, phẩm, hình đòn, hồi chiêu, hiệu ứng và **cách có được** (bán ở cửa hàng nào và giá Linh thạch; rơi từ quái nào, tỉ lệ %; đổi ở Tàng Kinh Các tông môn; hoặc thưởng nhiệm vụ nào), kèm ma trận độ phủ hệ × cảnh giới: xem [`docs/SO_TAY_CHIEU_THUC.md`](SO_TAY_CHIEU_THUC.md).
+> **Sổ tay chiêu thức:** danh sách đầy đủ **93 chiêu** học được — hệ, cảnh giới yêu cầu, phẩm, hình đòn, hồi chiêu, hiệu ứng và **cách có được** (bán ở cửa hàng nào và giá Linh thạch; rơi từ quái nào, tỉ lệ %; đổi ở Tàng Kinh Các tông môn; hoặc thưởng nhiệm vụ nào), kèm ma trận độ phủ hệ × cảnh giới: xem [`docs/SO_TAY_CHIEU_THUC.md`](SO_TAY_CHIEU_THUC.md).
 
 ### Hệ (ngũ hành) và tương khắc
 
@@ -157,7 +157,7 @@ Thang cảnh giới (từ thấp đến cao):
 | Đại Thừa | Sơ – Trung – Hậu kỳ |
 | Độ Kiếp | Sơ – Trung – Hậu kỳ |
 
-Hiện tại nội dung chơi được đi tới **Hóa Thần**: bản đồ Lang Hoang có quái Hóa Thần, thợ rèn đồ Hóa Thần, việc phụ và chuỗi nhiệm vụ chính chương 5 (chiêu thức Hóa Thần mới có ba chiêu); bản đồ Uy Vân Kinh có quái và trùm Hóa Thần, NPC và chuỗi nhiệm vụ chính chương 6. Các cảnh giới từ **Luyện Hư** trở đi đã có tên trong thang nhưng chưa có nội dung — đừng vội lo, đó là đường phía trước.
+Hiện tại nội dung chơi được đi tới **Hóa Thần**: bản đồ Lang Hoang có quái Hóa Thần, thợ rèn đồ Hóa Thần, việc phụ và chuỗi nhiệm vụ chính chương 5 (chiêu thức Hóa Thần mới có sáu chiêu: ba rơi ở Lang Hoang, ba rơi ở Uy Vân Kinh); bản đồ Uy Vân Kinh có quái và trùm Hóa Thần, NPC và chuỗi nhiệm vụ chính chương 6. Các cảnh giới từ **Luyện Hư** trở đi đã có tên trong thang nhưng chưa có nội dung — đừng vội lo, đó là đường phía trước.
 
 ### Thanh tu vi
 

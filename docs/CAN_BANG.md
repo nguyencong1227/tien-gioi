@@ -1318,11 +1318,14 @@ Chiêu gây sát thương: trung vị **1.13×**, cao nhất **1.20×** (1 mục
 
 Chiêu gây sát thương: trung vị **1.17×**, cao nhất **1.40×** (1 mục tiêu).
 
-### Hóa Thần (3 chiêu)
+### Hóa Thần (6 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
 | **Xích Luyện Đoạn Hồn** | hoa | cone | sát thương | 5.5s | 0.025 | 1.24× | 1.49× |
 | **Tâm Kiếm Vô Hình** | kim | line | sát thương | 4.5s | 0.027 | 1.32× | 1.31× |
 | **Thái Sơn Áp Đỉnh** | tho | ground | khống chế | 7.5s | 0.020 | 1.16× | 1.19× |
+| **Huyết Ma Thôn Thiên** | hoa | cone | sát thương | 6.0s | 0.023 | 1.26× | 1.31× |
+| **Âm Hỏa Thiêu Cốt** | hoa | zone | sát thương | 9.0s | 0.018 | 1.15× | 1.26× |
+| **Huyết Lao Khốn Thiên** | thuy | trap | khống chế | 9.0s | 0.018 | 1.13× | 1.36× |
 
 Chiêu gây sát thương: trung vị **1.24×**, cao nhất **1.32×** (1 mục tiêu).

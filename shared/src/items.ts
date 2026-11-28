@@ -1247,15 +1247,18 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   cuong_thi: [
+    { itemId: bookIdOf("am_hoa_thieu_cot"), chance: 0.008, min: 1, max: 1 }, // Phần Thi Quyết (lát F): xác chết luyện lửa đen
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   huyet_mi: [
     { itemId: "manh_so_tran", chance: 0.3, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 6.2): bám mùi máu, mảnh sổ dính trên người
+    { itemId: bookIdOf("huyet_ma_thon_thien"), chance: 0.01, min: 1, max: 1 }, // Thôn Huyết Ma Chưởng (lát F)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   huyet_sat_chan_truyen: [
+    { itemId: bookIdOf("huyet_ma_thon_thien"), chance: 0.006, min: 1, max: 1 }, // Thôn Huyết Ma Chưởng (lát F), hiếm hơn Huyết Mị
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
   ],
@@ -1263,10 +1266,16 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   huyet_hai_lao_ma: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
+    // Huyết Lao Ma Công là công pháp riêng của lão ma (nguồn: thả từ chính hắn): trùm nhỏ rơi 30 % (đội 2-4 người chia nhau)
+    { itemId: bookIdOf("huyet_lao_khon_thien"), chance: 0.3, min: 1, max: 1 },
   ],
   huyet_ma_ho_phap: [
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+    // Trùm chương rơi CẢ BA kinh quyển Hóa Thần của Uy Vân (như Thiên Lang Vương rơi ba quyển Lang Hoang): 20 % mỗi quyển
+    { itemId: bookIdOf("huyet_ma_thon_thien"), chance: 0.2, min: 1, max: 1 },
+    { itemId: bookIdOf("am_hoa_thieu_cot"), chance: 0.2, min: 1, max: 1 },
+    { itemId: bookIdOf("huyet_lao_khon_thien"), chance: 0.2, min: 1, max: 1 },
   ],
   // Trùm bí cảnh (docs/THIET_KE_BI_CANH.md): đồ rơi như quái thường (chủ đồ theo đội); thưởng hoàn thành riêng ở `DUNGEONS`.
   // Đã tính vào cân bằng 4c-2 (`server/src/balance/dungeon.ts`).
