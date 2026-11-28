@@ -604,6 +604,32 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     expect(resOverLow.errors[0]).toMatch(/ở bậc low.*vượt ngân sách 40 MB/);
   });
 
+  it("checkWorstCaseTextureMemoryByTier: gói `atlas` (tải THÊM khi vào bản đồ cần) được CỘNG vào ca xấu nhất ở mọi bậc, cộng cả tổng chứ không chỉ gói lớn nhất", () => {
+    const MB = 1024 * 1024;
+    const packs = [
+      { id: "core", kind: "core", vramBytes: 15 * MB },
+      { id: "icons", kind: "icons", vramBytes: 5 * MB },
+      { id: "map:lac_ha", kind: "map", vramBytes: 12 * MB },
+      { id: "hd:core", kind: "hd", vramBytes: 40 * MB },
+      { id: "atlas:hoa_than", kind: "atlas", vramBytes: 2 * MB },
+      { id: "atlas:khac", kind: "atlas", vramBytes: 3 * MB },
+    ];
+    const res = checkWorstCaseTextureMemoryByTier({ staticTextureBytes: 10 * MB, packs });
+    // low / mid / high: 10 + 15 + 5 + 12 + (2 + 3) = 47; ultra: 10 + 40 (hd:core) + 5 + 12 + 5 = 72
+    expect(res.tiers.low.totalMb).toBe(47);
+    expect(res.tiers.high.totalMb).toBe(47);
+    expect(res.tiers.ultra.totalMb).toBe(72);
+    // Đủ chỗ cho gói atlas thì xanh, vượt thì ĐỎ (trần low hạ xuống 46 MB < 47 MB)
+    expect(res.ok).toBe(true);
+    const over = checkWorstCaseTextureMemoryByTier({
+      staticTextureBytes: 10 * MB,
+      packs,
+      tierLimits: { low: 46, mid: 80, high: 256, ultra: 512 },
+    });
+    expect(over.ok).toBe(false);
+    expect(over.errors[0]).toMatch(/ở bậc low.*vượt ngân sách 46 MB/);
+  });
+
   it("checkPacksBudget: kiểm tra ngân sách gói, hdMaxFactor và tính toàn vẹn 2 chiều", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-packs-budget-"));
     const packsDir = path.join(tmpDir, "packs");
