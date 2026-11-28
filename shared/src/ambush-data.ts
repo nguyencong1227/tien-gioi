@@ -318,6 +318,50 @@ export const AMBUSH_SCENES: readonly AmbushScene[] = [
     tiers: ["leader"],
     source: "/content/encounters/hoang_da/chu_o.yaml#ev.chu_o_lanh_tho",
   },
+  // === LANG HOANG (thảo nguyên sói, Tuyết Đao Quan): Hóa Thần (A nhập thay D / E / G đang tắt, #1466 / #1459) ===
+  {
+    id: "lang_hoang_huyet_nguyet_do",
+    text: "Trăng đỏ lên đỉnh Lang Hoang thì một con sói đứng trên mỏm đá trước mặt ngươi, vệt trăng trên trán đỏ như vết dao. Lang tộc gọi nó là Huyết Nguyệt Lang, chỉ ra khi trăng đỏ. Nó đã đánh hơi thấy ngươi.",
+    mapIds: ["lang_hoang"],
+    tiers: ["normal"],
+    source: "/content/encounters/bien_co/the_cuc.yaml#ev.bc_hn_huyet_nguyet_lang",
+  },
+  {
+    id: "lang_hoang_soi_vay_dem",
+    text: "Nửa đêm, quanh ngươi trên Lang Hoang sáng lên hai chục đốm mắt xanh. Bầy sói đã khép vòng. Trên mỏm đá, một con sói đầu đàn to gấp đôi đồng loại, chờ ngươi động trước.",
+    mapIds: ["lang_hoang"],
+    tiers: ["elite"],
+    source: "/content/encounters/bien_co/hoang_da.yaml#ev.bc_hd_soi_vay",
+  },
+  {
+    id: "lang_hoang_lanh_tho_co_chu",
+    text: "Quanh Lang Hoang không một tiếng chim, thú nhỏ cũng tuyệt tích. Dấu vết của một con rất lớn in khắp nơi, mùi tanh còn mới: nơi này có chủ. Đá vụn vương máu khô, xương thú chất thành đống trước một cửa động tối om, hơi thở nặng nề phả ra từ trong đó.",
+    mapIds: ["lang_hoang"],
+    tiers: ["leader"],
+    source: "/content/encounters/hoang_da/chu_o.yaml#ev.chu_o_lanh_tho",
+  },
+  // === UY VÂN KINH (huyết trận, ma vật): Hóa Thần ===
+  {
+    id: "uy_van_xac_chet_day",
+    text: "Ngươi đi ngang một nhà có đám tang. Nửa đêm, ván quan tài bật nắp, rồi một người đàn bà thét thất thanh. Cái xác hôm qua đã đứng giữa sân, móng tay dài ra, mắt trắng dã, đang quay về phía ngươi.",
+    mapIds: ["uy_van"],
+    tiers: ["normal"],
+    source: "/content/encounters/bien_co/thanh_tran.yaml#ev.bc_xac_chet_day",
+  },
+  {
+    id: "uy_van_huyet_te_tran_do",
+    text: 'Mây quanh ngươi bỗng nhuộm đỏ, bốn phía dựng lên tường sáng như máu loãng. Giữa trận, một ma tu cười khàn: "Ba năm chờ được một vật tế có linh căn."',
+    mapIds: ["uy_van"],
+    tiers: ["elite"],
+    source: "/content/encounters/bien_co/duong.yaml#ev.dc_huyet_te_tran",
+  },
+  {
+    id: "uy_van_co_mau_chu_nhan",
+    text: "Ma khí cuồn cuộn quanh Uy Vân Kinh. Một ma tu đang luyện huyết đan, xung quanh la liệt xác thú. Lá cờ máu cắm cạnh lò thêu tên chủ nhân: {ke_dich}.",
+    mapIds: ["uy_van"],
+    tiers: ["leader"],
+    source: "/content/encounters/chung.yaml#ev.ma_tu_ra_tay",
+  },
 ];
 /**
  * Bảng kẻ chặn đường thật (CD5b #1065; A nhập vì D / E / G chưa kịp, chọn từ THỰC ĐƠN do `server/src/balance/chan-duong.ts` đo: người chơi đúng bậc `minStep` mặc đồ tốt nhất chỉ đánh thường, thắng
@@ -555,6 +599,83 @@ export const AMBUSH_FOES: readonly AmbushFoeGroup[] = [
     maxStep: 18,
     tier: "leader",
     foes: [{ kind: "mang", count: 1 }],
+  },
+  // === HÓA THẦN (bậc 19-21; trần cấp 21): A đo bằng `chan-duong.ts` ở bậc 19 (ca khó nhất). Loài Hóa Thần cùng cấp thắng được khi ĐƠN LẺ hoặc đôi Dã Lang (thường >= 90%), nhưng tinh anh (nhân chỉ số)
+  // và bầy 2 con Hắc Phong / Huyết Nguyệt thua 0%: tinh anh dùng loài cấp THẤP như Kim Đan / Nguyên Anh (`lang`, `ho`, tiền lệ Hàn Vân), kẻ cầm đầu là Hắc Giao (cấp 18, trùm duy nhất dưới trần 21 ngoài
+  // Thiên Hàn Vương thua 0%), ngược lại Lang Vương / Hộ Pháp cấp 22 / 24 vượt trần nên KHÔNG dùng. Cảnh và loài ghép lỏng như các bản đồ trước (D / E tinh chỉnh sau). ===
+  // === LANG HOANG ===
+  {
+    id: "lang_hoang_huyet_nguyet_le",
+    name: "Huyết Nguyệt Lang Lẻ Bầy",
+    mapId: "lang_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "huyet_nguyet_lang", count: 1 }],
+  },
+  {
+    id: "lang_hoang_da_lang_doi",
+    name: "Đôi Dã Lang Đói",
+    mapId: "lang_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "da_lang", count: 2 }],
+  },
+  {
+    id: "lang_hoang_soi_vay",
+    name: "Bầy Sói Vây Đêm",
+    mapId: "lang_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "elite",
+    foes: [{ kind: "lang", count: 3 }],
+  },
+  {
+    id: "lang_hoang_yeu_vuong",
+    name: "Hắc Giao Lạc Thảo Nguyên",
+    mapId: "lang_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "leader",
+    foes: [{ kind: "hac_giao", count: 1 }],
+  },
+  // === UY VÂN KINH ===
+  {
+    id: "uy_van_cuong_thi_le",
+    name: "Cương Thi Dậy Giữa Sân",
+    mapId: "uy_van",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "cuong_thi", count: 1 }],
+  },
+  {
+    id: "uy_van_de_tu_doi",
+    name: "Đôi Đệ Tử Luyện Huyết",
+    mapId: "uy_van",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "luyen_huyet_de_tu", count: 2 }],
+  },
+  {
+    id: "uy_van_ho_te_mau",
+    name: "Đôi Hổ Bị Tế Máu",
+    mapId: "uy_van",
+    minStep: 19,
+    maxStep: 21,
+    tier: "elite",
+    foes: [{ kind: "ho", count: 2 }],
+  },
+  {
+    id: "uy_van_yeu_vuong",
+    name: "Hắc Giao Huyết Trận",
+    mapId: "uy_van",
+    minStep: 19,
+    maxStep: 21,
+    tier: "leader",
+    foes: [{ kind: "hac_giao", count: 1 }],
   },
 ];
 

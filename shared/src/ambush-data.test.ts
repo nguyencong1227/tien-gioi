@@ -45,22 +45,22 @@ describe("dữ liệu chặn đường: khung", () => {
 });
 
 describe("dữ liệu chặn đường THẬT: bầy kẻ chặn đường (CD5b #1065)", () => {
-  it("25 bầy; độ phủ chỉ còn thiếu cảnh + bầy cả ba bậc của Lang Hoang và Uy Vân Kinh (bản đồ mới của mục 75; E / D bổ sung rồi sửa dòng này); CẦM ĐẦU của Lạc Hà đã đủ (G bổ sung Thanh Xà, CD5 #1065)", () => {
-    expect(AMBUSH_FOES.length).toBe(25);
-    expect(ambushCoverageViolations()).toEqual([
-      "lang_hoang / normal: thiếu cảnh",
-      "lang_hoang / normal: thiếu bầy",
-      "lang_hoang / elite: thiếu cảnh",
-      "lang_hoang / elite: thiếu bầy",
-      "lang_hoang / leader: thiếu cảnh",
-      "lang_hoang / leader: thiếu bầy",
-      "uy_van / normal: thiếu cảnh",
-      "uy_van / normal: thiếu bầy",
-      "uy_van / elite: thiếu cảnh",
-      "uy_van / elite: thiếu bầy",
-      "uy_van / leader: thiếu cảnh",
-      "uy_van / leader: thiếu bầy",
-    ]);
+  it("33 bầy; độ phủ ĐỦ cả ba bậc của MỌI bản đồ (Lang Hoang và Uy Vân Kinh do A nhập thay D / E / G đang tắt, #1466); CẦM ĐẦU của Lạc Hà đã đủ (G bổ sung Thanh Xà, CD5 #1065)", () => {
+    expect(AMBUSH_FOES.length).toBe(33);
+    expect(ambushCoverageViolations()).toEqual([]);
+  });
+
+  it("Hóa Thần (bậc 19-21): mỗi bản đồ Lang Hoang / Uy Vân Kinh có bầy thường, tinh anh, cầm đầu; trần cấp 21 giữ (không bầy nào mạnh vượt cảnh giới); mọi cảnh dùng đúng bản đồ của mình", () => {
+    for (const mapId of ["lang_hoang", "uy_van"]) {
+      const gs = AMBUSH_FOES.filter((g) => g.mapId === mapId);
+      expect(gs.map((g) => g.tier).sort(), mapId).toEqual(["elite", "leader", "normal", "normal"]);
+      for (const g of gs) {
+        expect([g.minStep, g.maxStep], g.id).toEqual([19, 21]);
+        for (const f of g.foes) expect(MONSTER_BY_ID[f.kind]!.level, g.id).toBeLessThanOrEqual(21);
+      }
+      const scenes = AMBUSH_SCENES.filter((c) => c.mapIds.includes(mapId));
+      expect(scenes.map((c) => c.tiers[0]).sort(), mapId).toEqual(["elite", "leader", "normal"]);
+    }
   });
 
   it("khoảng bậc HẸP (<= 5 bậc): `payRewards` chưa giảm tu vi theo chênh bậc nên người bậc cao hơn nhiều vẫn nhận đủ", () => {
