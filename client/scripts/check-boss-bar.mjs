@@ -556,7 +556,8 @@ async function main() {
           `(() => { const e = document.getElementById("boss-bar-summon"); return e.hidden ? "" : e.textContent; })()`,
         );
       await fx({ kind: "bossSummon", by: "m1", x: bx, y: by, n: 2 });
-      await until(async () => (await summonText()) !== "", 8000);
+      // dòng của lần gọi TRƯỚC (n = 1, ở trên) có thể còn hiện: chờ đúng chữ của lần này, không chờ 'có chữ'
+      await until(async () => (await summonText()) === "Gọi 2 quái con", 8000);
       const sm = await summonText();
       check(sm === "Gọi 2 quái con", `bossSummon: thanh trùm ghi "${sm}"`);
       snd = await sfxUntil("summon");
