@@ -670,6 +670,172 @@ function drawWolf(shift, p) {
   return s;
 }
 
+/**
+ * Hai TRÙM SÓI của Lang Hoang (D1 #1466 lát B; B vẽ riêng, atlas Hóa Thần): CÙNG dáng sói của `drawWolf` (hệ toạ độ 48x44 nhân hệ số `k`) nhưng to hơn và có thêm điểm nhấn
+ * của trùm: quầng sáng sau lưng, vuốt trắng, bờm hai lớp, mắt to, nanh dài, và trang sức riêng. Lang Vương (64x58, hệ hoả): sói đỏ cam, bờm lửa, sẹo ngang mắt, vòng cổ xương nanh.
+ * Thiên Lang Vương (88x80, hệ phong): sói bạc trắng, bờm lưỡi gió, vầng trăng trên trán, vương miện vàng ba mũi giữa hai tai, ngọc lam.
+ * `p.k`: hệ số phóng; `p.ox`, `p.oy`: dịch (chừa chỗ cho vương miện ở đỉnh). Khung `-0` / `-1` chỉ khác nhau `shift` (như mọi quái), tư thế suy từ khung `-0` (`drawMonsterPose`).
+ */
+const WOLF_LORDS = {
+  lang_vuong: {
+    w: 64,
+    h: 58,
+    k: 1.3,
+    ox: 0,
+    oy: 0,
+    aura: 0xff6a2a,
+    tail: 0xa8432a,
+    tailTip: 0xffd36b,
+    legD: 0x6a2a1c,
+    legL: 0x8a3a24,
+    body: 0xc9582f,
+    outline: 0x4a1d12,
+    belly: 0xf0b07a,
+    fur: 0xe0773f,
+    mane: "flame",
+    maneA: 0xff9a2e,
+    maneB: 0xffd36b,
+    head: 0xc9582f,
+    muzzle: 0x8a3a24,
+    ear: 0x6a2a1c,
+    eyeGlow: 0xffd36b,
+    eyeCore: 0xfff6c8,
+    fang: 0xfff2dc,
+    claw: 0xfff2dc,
+    ground: "ember",
+    groundColor: 0xff8a3c,
+    mark: { kind: "scar", color: 0x2a1410 },
+    ornament: "bone-collar",
+    ornamentColor: 0xf0e6d0,
+  },
+  thien_lang_vuong: {
+    w: 88,
+    h: 80,
+    k: 1.7,
+    ox: 3,
+    oy: 5,
+    aura: 0xbfe0ff,
+    tail: 0xa9b9d6,
+    tailTip: 0xffffff,
+    legD: 0x6b7ea3,
+    legL: 0x8798bb,
+    body: 0xc3d1ea,
+    belly: 0xf4f8ff,
+    fur: 0xe3ecfa,
+    mane: "wind",
+    maneA: 0x8fb0e0,
+    maneB: 0xf4f8ff,
+    head: 0xe3ecfa,
+    muzzle: 0x9fb0cf,
+    ear: 0x4f6490,
+    outline: 0x5d7199,
+    eyeGlow: 0x8fe4ff,
+    eyeCore: 0xffffff,
+    fang: 0xffffff,
+    claw: 0xffffff,
+    ground: "wind",
+    groundColor: 0xdff0ff,
+    mark: { kind: "crescent", color: 0x6f8fd8 },
+    ornament: "crown",
+    ornamentColor: 0xf2d27a,
+    gem: 0x8fe4ff,
+  },
+};
+
+function drawWolfLord(shift, p) {
+  const s = new Surface(p.w, p.h);
+  const k = p.k;
+  const X = (v) => p.ox + v * k;
+  const Y = (v) => p.oy + v * k;
+  const R = (v) => v * k;
+  // Quầng sáng sau lưng + bóng dưới chân
+  s.circle(X(24), Y(23), R(25), p.aura, 34);
+  s.ellipse(X(24), Y(38), R(18), R(4.5), 0x000000, 80);
+  // Đuôi: gốc dày, chóp sáng
+  s.tri(X(4), Y(20 - shift), X(13), Y(24), X(10), Y(31), p.tail);
+  s.tri(X(4), Y(20 - shift), X(8), Y(14 - shift), X(9), Y(22), p.tailTip);
+  s.tri(X(1), Y(24 - shift), X(5), Y(18 - shift), X(7), Y(25), p.tailTip, 200);
+  // Bốn chân + vuốt
+  s.rect(X(13 + shift), Y(30), R(4.4), R(8), p.legD);
+  s.rect(X(19 - shift), Y(30), R(4.4), R(8), p.legL);
+  s.rect(X(28 + shift), Y(30), R(4.4), R(8), p.legD);
+  s.rect(X(33 - shift), Y(30), R(4.4), R(8), p.legL);
+  for (const fx of [13 + shift, 19 - shift, 28 + shift, 33 - shift])
+    s.tri(X(fx - 0.4), Y(38.4), X(fx + 4.8), Y(38.4), X(fx + 2.2), Y(35.6), p.claw);
+  // Viền tối quanh thân / đùi sau / vai / đầu (cho hình đọc rõ trên nền)
+  s.ellipse(X(23), Y(25), R(15.6), R(9.6), p.outline);
+  s.ellipse(X(13), Y(27), R(8.4), R(8.2), p.outline);
+  s.ellipse(X(29), Y(21), R(9.4), R(8.4), p.outline);
+  s.ellipse(X(35), Y(17 + shift * 0.5), R(9), R(8), p.outline);
+  // Thân thon, đùi sau và vai nổi, bụng sáng
+  s.ellipse(X(23), Y(25), R(14.5), R(8.6), p.body);
+  s.ellipse(X(13), Y(27), R(7.4), R(7.2), p.body);
+  s.ellipse(X(24), Y(28.5), R(9.5), R(4.2), p.belly);
+  s.ellipse(X(29), Y(21), R(8.4), R(7.4), p.fur);
+  // Bờm hai lớp
+  if (p.mane === "flame") {
+    for (let x = 10; x <= 30; x += 5) {
+      s.tri(X(x), Y(19 + shift * 0.5), X(x + 3), Y(5 + shift), X(x + 6), Y(19), p.maneA);
+      s.tri(X(x + 1.2), Y(18 + shift * 0.5), X(x + 3), Y(10 + shift), X(x + 4.8), Y(18), p.maneB);
+    }
+  } else if (p.mane === "wind") {
+    for (let x = 12; x <= 34; x += 5) {
+      s.tri(X(x), Y(19 + shift * 0.5), X(x - 9), Y(9 + shift), X(x + 5), Y(19), p.maneA);
+      s.tri(X(x + 1), Y(18 + shift * 0.5), X(x - 6), Y(12 + shift), X(x + 4), Y(18), p.maneB, 220);
+    }
+  }
+  // Đầu, mõm, tai
+  s.ellipse(X(35), Y(17 + shift * 0.5), R(8), R(7), p.head);
+  s.tri(X(37), Y(15), X(46.5), Y(19.5), X(37), Y(22), p.muzzle);
+  s.tri(X(29.5), Y(12), X(31.5), Y(2.5), X(36), Y(12), p.ear);
+  s.tri(X(35), Y(11), X(38.5), Y(1.5), X(40.5), Y(12), p.ear);
+  // Dấu trên trán / sẹo
+  if (p.mark.kind === "crescent") {
+    s.circle(X(34.5), Y(11.5 + shift * 0.5), R(2.8), p.mark.color);
+    s.circle(X(35.7), Y(11), R(2.4), p.head);
+  } else if (p.mark.kind === "scar") {
+    s.line(
+      X(34.2),
+      Y(10.6 + shift * 0.5),
+      X(33),
+      Y(19.5 + shift * 0.5),
+      p.mark.color,
+      Math.max(1, R(1)),
+    );
+  }
+  // Mắt phát sáng + nanh dài
+  s.circle(X(38), Y(15), R(3.4), p.eyeGlow, 80);
+  s.rect(X(37), Y(14), R(3.2), R(2.2), p.eyeCore);
+  s.tri(X(41), Y(21), X(43.6), Y(27.5), X(39), Y(22.4), p.fang);
+  s.tri(X(44), Y(21), X(45.6), Y(25.5), X(42.6), Y(22), p.fang);
+  // Trang sức riêng của trùm
+  if (p.ornament === "crown") {
+    // Vương miện vàng ba mũi nằm giữa hai tai, viên ngọc ở mũi giữa
+    s.rect(X(31.4), Y(10.4), R(8.6), R(2), p.ornamentColor);
+    s.tri(X(31.4), Y(10.6), X(32.6), Y(4), X(34.6), Y(10.6), p.ornamentColor);
+    s.tri(X(34.4), Y(10.6), X(35.7), Y(2.6), X(37), Y(10.6), p.ornamentColor);
+    s.tri(X(36.8), Y(10.6), X(38.6), Y(4.4), X(40), Y(10.6), p.ornamentColor);
+    s.circle(X(35.7), Y(7.6), R(0.9), p.gem);
+  } else if (p.ornament === "bone-collar") {
+    // Vòng cổ xương nanh: hàng nanh trắng dưới cằm
+    for (let x = 27; x <= 37; x += 2.5)
+      s.tri(X(x), Y(22.6), X(x + 1.6), Y(22.6), X(x + 0.8), Y(26.2), p.ornamentColor);
+    s.line(X(26.6), Y(22.6), X(38.6), Y(22.6), 0x6a2a1c, Math.max(1, R(0.8)));
+  }
+  // Hạt dưới chân theo loài
+  if (p.ground === "ember") {
+    s.set(X(14), Y(36 - shift), p.groundColor);
+    s.set(X(26), Y(35 + shift), 0xffd36b);
+    s.circle(X(32), Y(38), R(1.5), p.groundColor, 150);
+    s.circle(X(10), Y(37.5), R(1.2), p.groundColor, 120);
+  } else if (p.ground === "wind") {
+    s.line(X(6), Y(33), X(14), Y(33), p.groundColor, Math.max(1, R(0.9)), 150);
+    s.line(X(2), Y(37), X(10), Y(37), p.groundColor, Math.max(1, R(0.9)), 110);
+    s.line(X(30), Y(40), X(38), Y(40), p.groundColor, Math.max(1, R(0.8)), 90);
+  }
+  return s;
+}
+
 function drawMonsterFrame(id, step) {
   const shift = step % 2 === 1 ? -1 : 1;
   if (id === "tho") {
@@ -890,6 +1056,9 @@ function drawMonsterFrame(id, step) {
   // Sói Hóa Thần của Lang Hoang (D1 #1466 lát A1): CÙNG hình Hàn Lang (48x44), mỗi loài một bảng màu + dạng bờm + dấu riêng
   if (Object.prototype.hasOwnProperty.call(WOLF_PALETTES, id))
     return drawWolf(shift, WOLF_PALETTES[id]);
+  // Hai trùm sói của Lang Hoang (D1 #1466 lát B): tranh RIÊNG, to hơn và có trang sức (atlas Hóa Thần, `buildHoaThanAtlas`); atlas chính chỉ có bí danh
+  if (Object.prototype.hasOwnProperty.call(WOLF_LORDS, id))
+    return drawWolfLord(shift, WOLF_LORDS[id]);
   if (id === "phong_nha") {
     // Phong Nha (44x44): chim săn nanh thép, lông bạc xám, cánh dựng như lưỡi dao, mỏ và vuốt vàng kim (hệ kim, bắn đạn)
     const s = new Surface(44, 44);
@@ -2447,8 +2616,16 @@ function buildAtlas() {
   push("dot", drawDot());
 
   // Sắp xếp shelf packing vào atlas rộng 640, cao vừa đủ (làm tròn 16, trần 2048 theo ngân sách M5 mục 8)
-  const W = 640;
-  const MAX_H = 2048;
+  const { png, json } = packAtlas(entries, { W: 640, MAX_H: 2048, image: "atlas.png" });
+  fs.writeFileSync(path.join(OUT_DIR, "atlas.png"), png);
+  fs.writeFileSync(path.join(OUT_DIR, "atlas.json"), json);
+}
+
+/**
+ * Xếp (shelf packing) các khung vào MỘT atlas rộng `W`, cao vừa đủ (làm tròn 16, không vượt `MAX_H`) và trả PNG + JSON kiểu Phaser.
+ * `entries`: `{ name, surf }` (khung thật) hoặc `{ name, alias }` (BÍ DANH: chép toạ độ khung `alias` ĐÃ xếp trước đó, không tốn điểm ảnh).
+ */
+function packAtlas(entries, { W, MAX_H, image }) {
   const pad = 2;
   const frames = {};
   const placed = [];
@@ -2478,20 +2655,17 @@ function buildAtlas() {
     rowH = Math.max(rowH, surf.h);
   }
   const H = Math.ceil((cy + rowH + pad) / 16) * 16;
-  if (H > MAX_H) throw new Error(`Atlas cao ${H}px vượt trần ${MAX_H}px`);
+  if (H > MAX_H) throw new Error(`Atlas ${image} cao ${H}px vượt trần ${MAX_H}px`);
   const atlas = new Surface(W, H);
   for (const p of placed) atlas.blit(p.surf, p.x, p.y);
-
-  fs.writeFileSync(path.join(OUT_DIR, "atlas.png"), atlas.toPNG());
-  fs.writeFileSync(
-    path.join(OUT_DIR, "atlas.json"),
+  const json =
     JSON.stringify(
       {
         frames,
         meta: {
           app: "client/scripts/gen-assets.mjs",
           version: "1.0",
-          image: "atlas.png",
+          image,
           format: "RGBA8888",
           size: { w: W, h: H },
           scale: "1",
@@ -2499,13 +2673,41 @@ function buildAtlas() {
       },
       null,
       2,
-    ) + "\n",
-  );
+    ) + "\n";
+  return { png: atlas.toPNG(), json };
+}
+
+/**
+ * ATLAS HÓA THẦN (gói tải theo nhu cầu `atlas:hoa_than`, `client/public/packs/atlas-hoa_than/`): quái Hóa Thần vẽ RIÊNG của Lang Hoang / Uy Vân Kinh, tách khỏi atlas
+ * chính (đã ~1872 / 2048 px cao, A chốt 29/11/2026). Khung ĐẶT TÊN Y HỆT khung bí danh cùng loài ở atlas chính (`mon-<loài>`, `-0`, `-1`, `-atk-0` ...): chưa tải gói thì client
+ * dùng khung bí danh (hình mượn), tải xong thì đổi sang khung này (`client/src/gfx/atlas-overlay.ts`). Mỗi loài ĐỦ MƯỜI khung (`mon-<loài>` là bí danh của `-0`, không tốn điểm ảnh).
+ */
+const HOA_THAN_ATLAS_DIR = fileURLToPath(
+  new URL("../public/packs/atlas-hoa_than", import.meta.url),
+);
+const HOA_THAN_MONSTERS = ["lang_vuong", "thien_lang_vuong"];
+
+function buildHoaThanAtlas() {
+  const entries = [];
+  for (const mId of HOA_THAN_MONSTERS) {
+    entries.push({ name: `mon-${mId}-0`, surf: drawMonsterFrame(mId, 0) });
+    entries.push({ name: `mon-${mId}`, alias: `mon-${mId}-0` });
+    entries.push({ name: `mon-${mId}-1`, surf: drawMonsterFrame(mId, 1) });
+    for (const pose of MONSTER_POSES)
+      entries.push({ name: `mon-${mId}-${pose}`, surf: drawMonsterPose(mId, pose) });
+  }
+  const { png, json } = packAtlas(entries, { W: 512, MAX_H: 512, image: "atlas.png" });
+  fs.mkdirSync(HOA_THAN_ATLAS_DIR, { recursive: true });
+  fs.writeFileSync(path.join(HOA_THAN_ATLAS_DIR, "atlas.png"), png);
+  fs.writeFileSync(path.join(HOA_THAN_ATLAS_DIR, "atlas.json"), json);
 }
 
 buildTileset();
 buildAtlas();
-process.stdout.write("Generated tileset.png, atlas.png, atlas.json, and item icons.\n");
+buildHoaThanAtlas();
+process.stdout.write(
+  "Generated tileset.png, atlas.png, atlas.json, item icons and packs/atlas-hoa_than/atlas.{png,json}.\n",
+);
 try {
   const { stats } = syncAssetDocs();
   process.stdout.write(

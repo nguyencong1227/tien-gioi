@@ -28,6 +28,23 @@
       "bytes": 83976
     },
     {
+      "id": "atlas:hoa_than",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-hoa_than/atlas.json",
+          "bytes": 7121,
+          "sha256": "d82eaa2f6fce011c986322c4cab625c3d9f7047dc38eefbd69208b82811938d6"
+        },
+        {
+          "path": "atlas-hoa_than/atlas.png",
+          "bytes": 13363,
+          "sha256": "b62ffc07c418e741150c8aea0e49a94fe88c29559aba6c13663bfce2f3d453b4"
+        }
+      ],
+      "bytes": 20484
+    },
+    {
       "id": "map:am_suong",
       "kind": "map",
       "mapId": "am_suong",
