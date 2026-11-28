@@ -258,6 +258,7 @@ async function main() {
         ),
         `${kinds.length} loài trong gói đã có sprite`,
       );
+      await settled(kinds.map((k) => prefix + k.kind));
       const bad = [];
       for (const { kind, w, h } of kinds) {
         const sp = await sprite(`${prefix}${kind}`);
@@ -269,6 +270,14 @@ async function main() {
         `mọi loài trong gói dùng khung riêng đúng cỡ, hiện: ${bad.join("; ")}`,
       );
     };
+    /**
+     * Chờ các sprite `ids` ỔN ĐỊNH: đã có hoạt ảnh đang phát và đang hiện. Sprite vừa tạo (`monsters.has`) chưa chắc đã qua lần cập nhật đầu (khung chậm: `visible` còn false, chưa có
+     * hoạt ảnh) nên đo ngay sẽ đỏ giả (ma trận `--slow-frame 25`: 3 / 3 lượt đỏ ở chỗ này trước khi thêm hàm chờ này).
+     */
+    const settled = (ids) =>
+      untilJs(
+        `(() => { const m = window.__scene.monsters; return ${JSON.stringify(ids)}.every((k) => { const e = m.get(k); return Boolean(e && e.sprite.visible && e.sprite.alpha > 0 && e.root.visible && e.sprite.anims.currentAnim); }); })()`,
+      );
     const packTex = () => evalJs(`window.__scene.textures.exists(${JSON.stringify(POOL_KEY)})`);
     const animTex = (key) =>
       evalJs(
@@ -308,6 +317,7 @@ async function main() {
         ),
         "cả ba quái đã có sprite",
       );
+      await settled(["a1", "a2", "a3"]);
       const a1 = await sprite("a1");
       const a2 = await sprite("a2");
       const a3 = await sprite("a3");
@@ -375,6 +385,7 @@ async function main() {
         ),
         "quái thuộc gói xuất hiện: xin gói rồi đổi sang khung riêng",
       );
+      await settled(["b1"]);
       const b1 = await sprite("b1");
       check(
         b1?.w === 64 && b1.h === 58 && b1.visible,
@@ -399,7 +410,7 @@ async function main() {
       await spawn("c1", "lang_vuong", 60);
       await spawn("c2", "thien_lang_vuong", -60);
       check(await untilTrue(ready), "client đã thử xin gói (máy chủ giả đã trả lời)");
-      await frames(20);
+      await settled(["c1", "c2"]);
       const c1 = await sprite("c1");
       const c2 = await sprite("c2");
       check(
@@ -436,7 +447,7 @@ async function main() {
         await untilTrue(() => state.held !== null),
         "máy chủ giả đã nhận yêu cầu atlas.png và đang giữ phản hồi",
       );
-      await frames(20);
+      await settled(["d1"]);
       let d1 = await sprite("d1");
       check(
         d1?.key === "atlas" &&
@@ -453,6 +464,7 @@ async function main() {
         ),
         "thả phản hồi: sprite đang sống ĐỔI sang khung riêng",
       );
+      await settled(["d1"]);
       d1 = await sprite("d1");
       check(
         d1?.w === 64 && d1.h === 58 && d1.visible,
