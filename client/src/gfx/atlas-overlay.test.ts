@@ -13,7 +13,6 @@ import {
   registerHoaThanAnimations,
   type AnimsLike,
   type AtlasLoaderScene,
-  type FrameLookup,
 } from "./atlas-overlay";
 
 const MAIN = "atlas";
