@@ -170,8 +170,22 @@ async function main() {
     });
     let nextId = 1;
     const pending = new Map();
+    /** Đuôi console của trang (cảnh báo / lỗi), chỉ để chẩn đoán khi kiểm đỏ */
+    const consoleTail = [];
     ws.onmessage = (e) => {
       const msg = JSON.parse(e.data);
+      if (
+        msg.method === "Runtime.consoleAPICalled" &&
+        ["warning", "error"].includes(msg.params.type)
+      ) {
+        consoleTail.push(
+          msg.params.args
+            .map((a) => a.value ?? a.description ?? "")
+            .join(" ")
+            .slice(0, 160),
+        );
+        if (consoleTail.length > 8) consoleTail.shift();
+      }
       if (msg.id && pending.has(msg.id)) {
         pending.get(msg.id)(msg);
         pending.delete(msg.id);
@@ -343,7 +357,10 @@ async function main() {
           Buffer.from(s.result.data, "base64"),
         );
       }
-      // đổi sang trùm KHÔNG có thẻ (không có mục ghi đè / bảng): ảnh ẩn NGAY, bỏ src
+      // đổi sang trùm KHÔNG có thẻ: ảnh ẩn NGAY, bỏ src. `hac_giao` giờ CÓ thẻ trong `BOSS_CARDS` (lô 2), nên làm nó không thẻ bằng mục ghi đè có tên tệp KHÔNG hợp lệ (có dấu
+      // `/`: `bossCardTarget` trả `null`), độc lập với việc `BOSS_CARDS` thêm / bớt trùm. Nếu để nguyên, gói giả thiếu tệp của `hac_giao` làm ảnh ẩn nhờ `showArtImage` chứ không nhờ
+      // `clearArt` của thanh trùm (đột biến gỡ `clearArt` ở nhánh đổi trùm vẫn xanh).
+      await evalJs(`window.__bossCardOverride("hac_giao", "khong/co-the.webp"); 1`);
       await clearBosses();
       await setBoss("m2", "hac_giao");
       m = await until((x) => !x.barHidden && x.nameText === "Hắc Giao" && !x.art.shown);
@@ -432,8 +449,20 @@ async function main() {
         await evalJs(
           `(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); return 1; })()`,
         );
-        if (!(await loadPage(vp, "real"))) {
-          check(false, "cảnh không sẵn sàng ở ca gói thật");
+        // Bản dựng nạp manifest MỘT lần ở đầu phiên và GIỮ kết quả cả phiên (`loadManifest` ở `gfx/packs.ts`, kể cả khi lần nạp đầu lỗi thoáng qua: không có gói tới khi tải lại trang).
+        // Đo ~2 / 154 lượt chạy một lõi (`taskset -c 0`): trang mở ngay sau khi gỡ Service Worker + xoá bộ nhớ đệm, cả bốn thẻ không hiện và máy chủ giả KHÔNG nhận yêu cầu tệp nào
+        // (manifest vẫn tải được khi hỏi lại sau đó). Đó là lỗi môi trường của LẦN MỞ TRANG, không phải của thẻ: thẻ đầu không hiện thì mở lại trang ĐÚNG MỘT lần (ghi một dòng `?`
+        // để thấy tần suất); lần hai cũng không hiện thì các kiểm bên dưới đỏ như thường (kèm chẩn đoán).
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          if (!(await loadPage(vp, "real"))) {
+            check(false, "cảnh không sẵn sàng ở ca gói thật");
+            break;
+          }
+          await clearBosses();
+          await setBoss(`r_thu_${attempt}`, REAL_CARDS[0][0]);
+          m = await until((x) => !x.barHidden && x.art.shown, 10000);
+          if (m.art.shown || attempt === 2) break;
+          console.log("  ? ca gói thật: thẻ đầu không hiện sau 10 giây, mở lại trang một lần");
         }
         for (const [kind, file] of REAL_CARDS) {
           const entry = real?.files.find((f) => f.path === `art-trum/${file}`);
@@ -443,6 +472,18 @@ async function main() {
           m = await until(
             (x) => !x.barHidden && x.art.shown && (x.artSrc ?? "").includes(`/${file}?v=`),
           );
+          if (!m.art.shown) {
+            // chẩn đoán khi ảnh không hiện (lỗi chập chờn hiếm ở ca gói thật): trạng thái Service Worker, manifest, số yêu cầu máy chủ giả nhận
+            const diag = await evalJs(`(async () => {
+              const r = await fetch("/packs/manifest.json").then((x) => x.status + " " + x.headers.get("content-type"), (e) => "lỗi " + e);
+              const res = performance.getEntriesByType("resource").filter((x) => x.name.includes("/packs/")).map((x) => x.name.split("/packs/")[1] + " " + Math.round(x.duration) + "ms/" + x.transferSize + "B");
+              const art = document.getElementById("boss-bar-art");
+              return { sw: navigator.serviceWorker.controller ? "đang kiểm soát" : "chưa kiểm soát", manifest: r, res, art: art ? art.outerHTML.slice(0, 160) : null, barHidden: document.getElementById("boss-bar").hidden };
+            })()`);
+            console.log(
+              `  ? chẩn đoán ${kind}: ${JSON.stringify(diag)}, manifestReq=${state.manifestReq}, fileUrls=${state.fileUrls.length}, console=${JSON.stringify(consoleTail)}`,
+            );
+          }
           const want = new RegExp(
             `^/packs/art-trum/${file.replace(".", "\\.")}\\?v=${entry?.sha256.slice(0, 12)}$`,
           );
