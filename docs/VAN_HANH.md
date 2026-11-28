@@ -549,14 +549,13 @@ Nightly `e2e:all` chỉ chạy các kịch bản có lệnh `e2e:<tên>` ở `se
 | `check-perf-budget.mjs` | `npm run check:budget` ở `.github/workflows/ci.yml` (MỌI PR, sau `npm run build`) |
 | `check-limbo-dream.mjs` | ĐÃ NỐI ở lô 13 (#1572) |
 
-**(b1) Nối lô sau, ƯU TIÊN CAO (13 tệp lúc lập bảng; `check-limbo-engrave.mjs` ĐÃ NỐI ở lô 14, `check-limbo-confirm.mjs` ở lô 15 và `check-boss-card.mjs` ở lô 17 nên còn 10; `check-atlas-hoa-than.mjs` (mới 29/11) nối ở lô 18, `check-net-shield.mjs` ở lô 19, `check-boss-bar.mjs` và `check-ambush.mjs` ở lô 20, `check-monster-status.mjs` ở lô 21, `check-status-badges.mjs` ở lô 22, nên còn 5 tệp chưa nối của nhóm này): kiểm bố cục / hành vi người chơi chạm trực tiếp** (đúng mục đích #1458: chữ bị cắt, bố cục vỡ, bàn phím / chạm bị chặn lọt lặng lẽ). Đều ĐẠT cục bộ:
+**(b1) Nối lô sau, ƯU TIÊN CAO (13 tệp lúc lập bảng; `check-limbo-engrave.mjs` ĐÃ NỐI ở lô 14, `check-limbo-confirm.mjs` ở lô 15 và `check-boss-card.mjs` ở lô 17 nên còn 10; `check-atlas-hoa-than.mjs` (mới 29/11) nối ở lô 18, `check-net-shield.mjs` ở lô 19, `check-boss-bar.mjs` và `check-ambush.mjs` ở lô 20, `check-monster-status.mjs` ở lô 21, `check-status-badges.mjs` và `check-move-stop.mjs` ở lô 22, nên còn 4 tệp chưa nối của nhóm này): kiểm bố cục / hành vi người chơi chạm trực tiếp** (đúng mục đích #1458: chữ bị cắt, bố cục vỡ, bàn phím / chạm bị chặn lọt lặng lẽ). Đều ĐẠT cục bộ:
 
 | Tệp | Kiểm gì | Dòng | Dựng trang | `sleep` cố định | Chạy cục bộ 1 lần |
 |---|---|---:|---|---:|---|
 | `check-aim-cursor.mjs` | HƯỚNG ĐÁNH theo mục 29 (`aim-order.ts`): chuột / cảm ứng, 2 kiểu khung | 498 | dist tĩnh | 20 | ĐẠT (30 s) |
 | `check-aim-mode.mjs` | CHẾ ĐỘ NHẮM theo mục 26 (`auto-target.ts`): mặc định Tự động, tự nhắm quái gần nhất | 504 | dist tĩnh | 26 | ĐẠT (38 s) |
 | `check-elite-badge.mjs` | huy hiệu tinh anh trên đầu quái (DOM + điểm ảnh thật) | 382 | Vite | 18 | ĐẠT (52 s) |
-| `check-move-stop.mjs` | dừng ngay + đối chiếu mượt (mục 41: di chuyển 'trôi'), đo độ trễ nhiều lần | 377 | dist tĩnh | 13 | ĐẠT (33 s) |
 | `check-sheet-swipe.mjs` | vuốt tiêu đề để đóng tấm (cảm ứng thật qua CDP) | 344 | Vite | 17 | ĐẠT (185 s) |
 
 **(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16 nên còn 13): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
