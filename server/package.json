@@ -96,6 +96,7 @@
     "e2e:limbo-confirm": "node ../client/scripts/check-limbo-confirm.mjs",
     "e2e:limbo-engrave": "node ../client/scripts/check-limbo-engrave.mjs",
     "e2e:limbo-fx": "node ../client/scripts/check-limbo-fx.mjs",
+    "e2e:boss-card": "node ../client/scripts/check-boss-card.mjs",
     "e2e:equip-six": "node ../client/scripts/check-equip-six.mjs",
     "e2e:skill-book": "node ../client/scripts/check-skill-book.mjs",
     "e2e:ban-do-trong": "tsx scripts/e2e-ban-do-trong.ts",
