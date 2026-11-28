@@ -497,7 +497,7 @@ async function main() {
               const r = await fetch("/packs/manifest.json").then((x) => x.status + " " + x.headers.get("content-type"), (e) => "lỗi " + e);
               const res = performance.getEntriesByType("resource").filter((x) => x.name.includes("/packs/")).map((x) => x.name.split("/packs/")[1] + " " + Math.round(x.duration) + "ms/" + x.transferSize + "B");
               const art = document.getElementById("boss-bar-art");
-              return { sw: navigator.serviceWorker.controller ? "đang kiểm soát" : "chưa kiểm soát", manifest: r, res, art: art ? art.outerHTML.slice(0, 160) : null, barHidden: document.getElementById("boss-bar").hidden };
+              return { sw: navigator.serviceWorker.controller ? "đang kiểm soát" : "chưa kiểm soát", manifest: r, res, art: art ? art.outerHTML.slice(0, 160) : null, artState: art ? { hidden: art.hidden, complete: art.complete, nw: art.naturalWidth, rects: art.getClientRects().length } : null, barHidden: document.getElementById("boss-bar").hidden };
             })()`);
             console.log(
               `  ? chẩn đoán ${kind}: ${JSON.stringify(diag)}, manifestReq=${state.manifestReq}, fileUrls=${state.fileUrls.length}, console=${JSON.stringify(consoleTail)}`,
