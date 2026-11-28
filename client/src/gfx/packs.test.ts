@@ -131,6 +131,16 @@ describe("gfx/packs: làm sạch manifest", () => {
     expect(m.packs[1].files.map((f) => f.path)).toEqual(["good.webp"]);
   });
 
+  it("nhận loại `atlas` (atlas:hoa_than) nhưng KHÔNG nhận loại `private` khai báo ở manifest thường", () => {
+    const m = sanitizeManifest({
+      packs: [
+        { id: "atlas:hoa_than", kind: "atlas", files: [file("atlas-hoa_than/atlas.json", 5)] },
+        { id: "private:x", kind: "private", files: [] },
+      ],
+    });
+    expect(m.packs.map((p) => [p.id, p.kind, p.bytes])).toEqual([["atlas:hoa_than", "atlas", 5]]);
+  });
+
   it("URL tệp gắn băm ngắn để bản mới tự thay; băm viết hoa được đưa về chữ thường", () => {
     const sha = "ABCDEF0123456789".padEnd(64, "0");
     const [pack] = sanitizeManifest({

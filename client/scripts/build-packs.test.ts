@@ -40,6 +40,12 @@ describe("M7.15: build-packs (Trình tạo và kiểm tra manifest các gói t�
     expect(parsePackDir("art_npc")).toEqual({ id: "art:npc", kind: "art" });
     expect(parsePackDir("art:npc")).toEqual({ id: "art:npc", kind: "art" });
     expect(parsePackDir("artwork")).toBeNull(); // chỉ `art` + dấu phân cách
+    // atlas hình tải theo nhu cầu (atlas:hoa_than: quái Hóa Thần vẽ riêng)
+    expect(parsePackDir("atlas-hoa_than")).toEqual({ id: "atlas:hoa_than", kind: "atlas" });
+    expect(parsePackDir("atlas_hoa_than")).toEqual({ id: "atlas:hoa_than", kind: "atlas" });
+    expect(parsePackDir("atlas:hoa_than")).toEqual({ id: "atlas:hoa_than", kind: "atlas" });
+    expect(parsePackDir("atlas")).toBeNull(); // phải có tên sau dấu phân cách
+    expect(parsePackDir("atlases")).toBeNull();
     expect(parsePackDir(".hidden")).toBeNull();
     expect(parsePackDir("random-dir")).toBeNull();
   });
