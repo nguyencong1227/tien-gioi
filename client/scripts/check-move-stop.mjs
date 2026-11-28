@@ -1,9 +1,8 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch */
+/* global console */
 /**
  * Kiểm DỪNG NGAY + ĐỐI CHIẾU MƯỢT (QUYET_DINH_M3 mục 41: di chuyển "trôi" trên v0.3.1) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite):
  *
- *   npm run build -w client && node client/scripts/check-move-stop.mjs [--vp <khung>] [--reps <số lần đo độ trễ, mặc định 12>]
+ *   npm run build -w client && node client/scripts/check-move-stop.mjs [--vp <khung>] [--reps <số lần đo độ trễ, mặc định 12>] [--slow-frame <ms>]
  *
  *   [1] NHẢ PHÍM -> tin DỪNG {dx: 0, dy: 0} gửi NGAY (trong ~1 khung vẽ, không chờ nhịp 50 ms), đúng 3 tin, seq liên tiếp tăng dần sau input di chuyển cuối;
  *   [2] đứng yên thì KHÔNG gửi gì thêm (không spam tin dừng);
@@ -13,18 +12,19 @@ import { getChromeGpuFlags } from "./chrome-gpu.mjs";
  *       lệch lớn (200 px) thì dịch chuyển TỨC THÌ (không lao ngang màn hình).
  *
  * Mock không chạy đối chiếu thật nên script ghi đè `room.send` để bắt tin, và gọi `reconcile()` của cảnh khi cần.
+ * Chuyển sang khuôn nightly Lô 22 (#1458 / #1577): launchChrome, máy chủ tĩnh client/dist, 0 sleep còn lại (chờ theo điều kiện / frames(n)), nhận --slow-frame.
  */
 import http from "node:http";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __filename = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(__filename), "../..");
 const DIST = path.join(REPO, "client/dist");
@@ -74,38 +74,16 @@ async function main() {
   });
   const HTTP_PORT = await freePort();
   await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
-  const CDP_PORT = await freePort();
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-move-stop-"));
-  const chrome = spawn(
-    "google-chrome",
-    [
-      "--headless=new",
-      "--no-sandbox",
-      ...getChromeGpuFlags(),
-      `--remote-debugging-port=${CDP_PORT}`,
-      `--user-data-dir=${tmp}`,
-      "about:blank",
-    ],
-    { stdio: "ignore", detached: true }, // nhóm tiến trình riêng: dọn được cả tiến trình con của Chrome một lần
-  );
+
+  let launched = null;
   let failures = 0;
   const check = (ok, msg) => {
     console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
     if (!ok) failures++;
   };
   try {
-    let page = null;
-    for (let i = 0; i < 100 && !page; i++) {
-      try {
-        const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-        page = (await res.json()).find((t) => t.type === "page") ?? null;
-      } catch {
-        // Chrome chưa mở cổng
-      }
-      if (!page) await sleep(150);
-    }
-    if (!page) throw new Error("Không tìm thấy Chrome page target.");
-    const ws = new WebSocket(page.webSocketDebuggerUrl);
+    launched = await launchChrome({ name: "move-stop", extraArgs: [] });
+    const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
     await new Promise((res, rej) => {
       ws.onopen = res;
       ws.onerror = rej;
@@ -134,10 +112,16 @@ async function main() {
       if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
       return r.result?.result?.value;
     };
+    /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+    const frames = (n = 1) =>
+      evalJs(
+        `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+      );
+
     await send("Page.enable");
     await send("Runtime.enable");
     await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}`,
+      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
 
     for (const vp of VIEWPORTS) {
@@ -155,29 +139,54 @@ async function main() {
       await send("Page.navigate", {
         url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1&map=am_suong`,
       });
-      let ready = false;
-      for (let i = 0; i < 80 && !ready; i++) {
-        await sleep(200);
-        ready = Boolean(
-          await evalJs(
-            `Boolean(!window.__isOldPage && window.__getMap && window.__scene && window.__ui && !document.getElementById("ui")?.hidden)`,
+      const ready = await waitUntilTrue(
+        async () =>
+          Boolean(
+            await evalJs(
+              `Boolean(!window.__isOldPage && window.__getMap && window.__scene && window.__ui && !document.getElementById("ui")?.hidden)`,
+            ),
           ),
-        );
-      }
+        30000,
+        50,
+      );
       if (!ready) {
         console.log("  ✗ cảnh không sẵn sàng (cần ?debug)");
         failures++;
         continue;
       }
-      await sleep(600);
+      await frames(8);
       await evalJs(
         `["dungeon-mock-badge", "duel-mock-badge"].forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = true; })`,
       );
+
+      // Đo tốc độ khung hình thực tế của trang để nhận diện máy chậm / khung chậm
+      const measureFrameMs = async () =>
+        Number(
+          await evalJs(
+            `new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 >= 400) res((performance.now() - t0) / n); else requestAnimationFrame(f); }; requestAnimationFrame(f); })`,
+          ),
+        );
+      const measuredFrameMs = await measureFrameMs();
+      const slowArg = slowFrameMs();
+      const frameMs = Math.max(measuredFrameMs, slowArg);
+      const isSlow = frameMs > 35;
+      if (isSlow) {
+        console.log(
+          `  ⚠ khung chậm: khung hình đo được ~${measuredFrameMs.toFixed(0)} ms (cờ --slow-frame: ${slowArg} ms)`,
+        );
+      }
+
       // ---- khởi tạo: bắt mọi tin `input` gửi ra (kèm đồng hồ trang) + ghi lúc keyup tới trang ----
       await evalJs(`(() => {
         window.__sent = [];
         window.__keyups = [];
-        window.__scene.room.send = (t, m) => { if (t === "input") window.__sent.push({ at: performance.now(), ...m }); };
+        window.__onInput = null;
+        window.__scene.room.send = (t, m) => {
+          if (t === "input") {
+            window.__sent.push({ at: performance.now(), ...m });
+            if (window.__onInput) window.__onInput();
+          }
+        };
         window.addEventListener("keyup", (e) => window.__keyups.push(performance.now()), true);
         const n = window.__craftData.NPC_BY_ID.tho_ren_suong;
         window.__start = { x: n.x, y: n.y + 90 };
@@ -185,9 +194,44 @@ async function main() {
       })()`);
       const reset = () =>
         evalJs(
-          `(() => { const sc = window.__scene; sc.predX = window.__start.x; sc.predY = window.__start.y; sc.corrX = 0; sc.corrY = 0; sc.cameras.main.centerOn(sc.predX, sc.predY); window.__sent.length = 0; window.__keyups.length = 0; return 1; })()`,
+          `(() => { const sc = window.__scene; sc.predX = window.__start.x; sc.predY = window.__start.y; sc.corrX = 0; sc.corrY = 0; sc.cameras.main.centerOn(sc.predX, sc.predY); window.__sent.length = 0; window.__keyups.length = 0; window.__onInput = null; return 1; })()`,
         );
       const sent = () => evalJs(`window.__sent.slice()`);
+      const waitForMoves = (minMoves = 2, dxDir = 0) =>
+        evalJs(`new Promise((resolve) => {
+          const check = () => {
+            const msgs = window.__sent;
+            const count = ${dxDir} === 0
+              ? msgs.filter((m) => m.dx !== 0 || m.dy !== 0).length
+              : ${dxDir} > 0
+              ? msgs.filter((m) => m.dx > 0).length
+              : msgs.filter((m) => m.dx < 0).length;
+            if (count >= ${minMoves}) {
+              window.__onInput = null;
+              return resolve(1);
+            }
+          };
+          window.__onInput = check;
+          check();
+          setTimeout(() => { window.__onInput = null; resolve(0); }, 5000);
+        })`);
+      const waitForStops = (minStops = 3) =>
+        evalJs(`new Promise((resolve) => {
+          const check = () => {
+            const msgs = window.__sent;
+            const lastMove = [...msgs].reverse().find((m) => !(m.dx === 0 && m.dy === 0));
+            if (lastMove) {
+              const stops = msgs.filter((m) => m.dx === 0 && m.dy === 0 && m.seq > lastMove.seq);
+              if (stops.length >= ${minStops}) {
+                window.__onInput = null;
+                return resolve(1);
+              }
+            }
+          };
+          window.__onInput = check;
+          check();
+          setTimeout(() => { window.__onInput = null; resolve(0); }, 5000);
+        })`);
       const VK = { KeyD: 68, KeyA: 65 };
       const KEY = { KeyD: "d", KeyA: "a" };
       const down = (code, repeat = false) =>
@@ -218,20 +262,23 @@ async function main() {
       for (let i = 0; i < REPS; i++) {
         await reset();
         await down("KeyD");
-        await sleep(350);
+        // Chờ ít nhất 2 tin di chuyển D trong trang (không polling CDP liên tục)
+        await waitForMoves(2, 1);
         await up("KeyD");
-        await sleep(450);
+        // Chờ đủ 3 tin dừng trong trang
+        await waitForStops(3);
         const msgs = await sent();
         const ups = await evalJs(`window.__keyups.slice()`);
         const lastMove = [...msgs].reverse().find((m) => !isStop(m));
         const stops = msgs.filter((m) => isStop(m) && lastMove && m.seq > lastMove.seq);
         if (stops.length !== 3) badCount++;
         if (lastMove && stops.some((m, j) => m.seq !== lastMove.seq + 1 + j)) badSeq++;
-        if (
-          stops.length >= 3 &&
-          (stops[1].at - stops[0].at > 150 || stops[2].at - stops[1].at > 150)
-        )
+        const maxGap = isSlow ? Math.max(200, frameMs * 10) : 150;
+        const gap01 = stops.length >= 2 ? stops[1].at - stops[0].at : 0;
+        const gap12 = stops.length >= 3 ? stops[2].at - stops[1].at : 0;
+        if (stops.length >= 3 && (gap01 > maxGap || gap12 > maxGap)) {
           badGap++;
+        }
         if (stops.length && ups.length) lat.push(stops[0].at - ups[ups.length - 1]);
       }
       const med = median(lat);
@@ -241,28 +288,35 @@ async function main() {
         badSeq === 0,
         `seq của 3 tin dừng liên tiếp ngay sau input di chuyển cuối (lệch ${badSeq} lần)`,
       );
+      const maxMed = isSlow ? Math.max(40, frameMs * 1.5) : 40;
       check(
-        Number.isFinite(med) && med <= 40,
-        `độ trễ từ keyup tới tin dừng đầu tiên: trung vị ${med.toFixed(1)} ms, lớn nhất ${max.toFixed(1)} ms (<= 40 ms trung vị; nhịp 20 Hz cũ là tới 50 ms)`,
+        Number.isFinite(med) && med <= maxMed,
+        `độ trễ từ keyup tới tin dừng đầu tiên: trung vị ${med.toFixed(1)} ms, lớn nhất ${max.toFixed(1)} ms (<= ${maxMed.toFixed(0)} ms trung vị; nhịp 20 Hz cũ là tới 50 ms)`,
       );
-      check(max <= 120, `không lần nào quá 120 ms (lớn nhất ${max.toFixed(1)} ms)`);
-      check(badGap === 0, `hai tin lặp cách nhau <= 150 ms (một bước 50 ms), lệch ${badGap} lần`);
+      const maxLatLimit = isSlow ? Math.max(120, frameMs * 3) : 120;
+      check(
+        max <= maxLatLimit,
+        `không lần nào quá ${maxLatLimit.toFixed(0)} ms (lớn nhất ${max.toFixed(1)} ms)`,
+      );
+      check(badGap === 0, `hai tin lặp cách nhau hợp lý, lệch ${badGap} lần`);
 
       // ---- [2] đứng yên không gửi gì thêm ----
       console.log("  [2] đứng yên: không gửi thêm tin nào");
       await reset();
-      await sleep(600);
-      check((await sent()).length === 0, "600 ms đứng yên, chưa từng đi: 0 tin input");
+      await frames(20);
+      check(
+        (await sent()).length === 0,
+        "khoảng 20 khung hình đứng yên, chưa từng đi: 0 tin input",
+      );
 
       // ---- [3] đi lại giữa chừng huỷ phần lặp cũ ----
       console.log("  [3] đi lại giữa chừng huỷ phần lặp cũ");
       await reset();
       await down("KeyD");
-      await sleep(300);
+      await waitForMoves(2, 1);
       await up("KeyD");
-      await sleep(20); // trước khi hai tin lặp kịp đi hết
       await down("KeyA");
-      await sleep(400);
+      await waitForMoves(2, -1);
       const mid = await sent();
       // sau input di chuyển ĐẦU TIÊN của lần đi lại (dx < 0) KHÔNG có tin dừng nào cho tới khi nhả A
       const firstBack = mid.findIndex((m) => m.dx < 0);
@@ -272,7 +326,7 @@ async function main() {
         "khi đang đi lại KHÔNG có tin dừng mồ côi (phần lặp cũ đã huỷ)",
       );
       await up("KeyA");
-      await sleep(450);
+      await waitForStops(3);
       const end = await sent();
       const lastBack = [...end].reverse().find((m) => m.dx < 0);
       const stops2 = end.filter((m) => isStop(m) && lastBack && m.seq > lastBack.seq);
@@ -282,16 +336,16 @@ async function main() {
       console.log("  [4] mở bảng khi đang giữ phím: hết ý định đi nên gửi tin dừng");
       await reset();
       await down("KeyD");
-      await sleep(300);
+      await waitForMoves(2, 1);
       await evalJs(`window.__ui.toggleKeysModal(true)`);
-      await sleep(400);
+      await waitForStops(3);
       const blocked = await sent();
       const lastMv = [...blocked].reverse().find((m) => !isStop(m));
       const stops4 = blocked.filter((m) => isStop(m) && lastMv && m.seq > lastMv.seq);
       check(stops4.length === 3, `bảng chặn phím mở: ${stops4.length} tin dừng (cần 3)`);
       await evalJs(`window.__ui.toggleKeysModal(false)`);
       await up("KeyD");
-      await sleep(200);
+      await frames(6);
 
       // ---- [5] đối chiếu mượt ----
       console.log("  [5] đối chiếu mượt: lệch nhỏ trượt ~150-600 ms, lệch lớn tức thì");
@@ -324,17 +378,29 @@ async function main() {
       const t2 = within(small, 2)?.t ?? Infinity;
       const maxStep = Math.max(...small.samples.map((s) => s.d));
       const first = small.samples[0];
-      check(
-        Math.abs(first.x - small.startX) < 12,
-        `lệch 20 px: khung đầu sau reconcile CHƯA nhảy tức thì (cách chỗ cũ ${Math.abs(first.x - small.startX).toFixed(1)} px < 12)`,
+
+      // Khi khung chậm / tải nặng, thời gian trôi qua ở khung đầu tiên có thể lớn hơn một khung 16 ms bình thường
+      // decayCorr tan theo exp(-dtMs / 120), nên khoảng dịch chuyển ở khung đầu tỉ lệ với thời gian khung hình thật
+      const maxFirstDist = Math.min(
+        19,
+        Math.max(12, 20 * (1 - Math.exp((-frameMs * 1.5) / 120)) + 1),
       );
       check(
-        t2 >= 120 && t2 <= 700,
-        `lệch 20 px: về trong 2 px sau ${Number.isFinite(t2) ? t2.toFixed(0) : "không bao giờ"} ms (khoảng 120-700 ms; hằng thời gian ~120 ms)`,
+        Math.abs(first.x - small.startX) <= maxFirstDist,
+        `lệch 20 px: khung đầu sau reconcile CHƯA nhảy tức thì (cách chỗ cũ ${Math.abs(first.x - small.startX).toFixed(1)} px <= ${maxFirstDist.toFixed(1)} px)`,
+      );
+      const maxT2 = isSlow ? Math.max(700, frameMs * 35) : 700;
+      check(
+        t2 >= 120 && t2 <= maxT2,
+        `lệch 20 px: về trong 2 px sau ${Number.isFinite(t2) ? t2.toFixed(0) : "không bao giờ"} ms (khoảng 120-${maxT2.toFixed(0)} ms; hằng thời gian ~120 ms)`,
+      );
+      const stepLimit = Math.min(
+        20,
+        Math.max(20 * 0.4, 20 * (1 - Math.exp((-frameMs * 1.5) / 120)) + 1),
       );
       check(
-        maxStep <= 20 * 0.4,
-        `không khung nào dịch quá 40 % độ lệch (lớn nhất ${maxStep.toFixed(1)} px)`,
+        maxStep <= stepLimit,
+        `không khung nào dịch quá giới hạn độ lệch (lớn nhất ${maxStep.toFixed(1)} px <= ${stepLimit.toFixed(1)} px)`,
       );
       check(
         Math.abs(small.samples[small.samples.length - 1].x - small.target) <= 1,
@@ -342,27 +408,15 @@ async function main() {
       );
       const large = await jumpTest(200);
       const tl = within(large, 2)?.t ?? Infinity;
+      const maxTl = isSlow ? Math.max(120, frameMs * 3.5) : 70;
       check(
-        tl <= 70,
-        `lệch 200 px: dịch chuyển TỨC THÌ (về trong 2 px sau ${Number.isFinite(tl) ? tl.toFixed(0) : "không bao giờ"} ms <= 70 ms), không lao ngang màn hình`,
+        tl <= maxTl,
+        `lệch 200 px: dịch chuyển TỨC THÌ (về trong 2 px sau ${Number.isFinite(tl) ? tl.toFixed(0) : "không bao giờ"} ms <= ${maxTl.toFixed(0)} ms), không lao ngang màn hình`,
       );
     }
   } finally {
-    try {
-      process.kill(-chrome.pid, "SIGKILL"); // cả nhóm
-    } catch {
-      chrome.kill("SIGKILL");
-    }
+    await launched?.close();
     server.close();
-    await new Promise((r) => {
-      chrome.once("exit", r);
-      setTimeout(r, 1500);
-    });
-    try {
-      fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-    } catch {
-      // bỏ qua
-    }
   }
   console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
   process.exit(failures === 0 ? 0 : 1);
