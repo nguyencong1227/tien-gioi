@@ -246,14 +246,14 @@ describe("đi theo đội ở Kim Đan (#406 mục 5): số đo, không đổi q
 });
 
 describe("chuỗi nhiệm vụ chính làm được MỘT MÌNH (không chặn người chơi không có đội)", () => {
-  it("mọi bước kill của chuỗi chính, trừ hai trùm theo đội (Thiên Hàn Vương, Thiên Lang Vương), Độc Thiềm, Độc Tước và Phong Nha Sơ kỳ (mục 30: cần đội 2), là loài an toàn solo ở bậc người chơi đang có", () => {
+  it("mọi bước kill của chuỗi chính, trừ ba trùm theo đội (Thiên Hàn Vương, Thiên Lang Vương, Huyết Ma Hộ Pháp), Độc Thiềm, Độc Tước và Phong Nha Sơ kỳ (mục 30: cần đội 2), là loài an toàn solo ở bậc người chơi đang có", () => {
     const chain: string[] = [];
     for (let id: string | undefined = MAIN_QUEST_START; id; id = QUEST_BY_ID[id].next)
       chain.push(id);
     expect(chain.length).toBeGreaterThan(10);
     let cur = 0; // bậc người chơi đang có khi tới từng bước (nhiệm vụ minRealm / reachRealm đẩy bậc lên)
     // Trùm theo đội nằm trong chuỗi chính từ M7.5c (Thiên Hàn Vương, Hàn Vân) và từ #1465 giai đoạn 2 lát 2 (Thiên Lang Vương, Lang Hoang; chuỗi đi tiếp qua Hàn Vân): solo KHÔNG an toàn, đúng thiết kế
-    const TEAM_BOSSES = ["thien_han_vuong", "thien_lang_vuong"];
+    const TEAM_BOSSES = ["thien_han_vuong", "thien_lang_vuong", "huyet_ma_ho_phap"];
     for (const id of chain) {
       const q = QUEST_BY_ID[id];
       if (q.minRealm) cur = Math.max(cur, stepOf(q.minRealm.realm, q.minRealm.tier));
@@ -283,7 +283,7 @@ describe("chuỗi nhiệm vụ chính làm được MỘT MÌNH (không chặn n
     }
     // nhiệm vụ cuối là trùm theo đội (từ #1465 giai đoạn 2 lát 2: Thiên Lang Vương ở Lang Hoang; trước đó Thiên Hàn Vương ở Hàn Vân là nhiệm vụ cuối): solo không an toàn, đúng thiết kế
     const last = QUEST_BY_ID[chain.at(-1)!];
-    expect(last.steps.some((st) => st.kind === "kill" && st.monster === "thien_lang_vuong")).toBe(
+    expect(last.steps.some((st) => st.kind === "kill" && st.monster === "huyet_ma_ho_phap")).toBe(
       true,
     );
     expect(

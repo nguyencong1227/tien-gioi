@@ -37,7 +37,7 @@ const CHAPTERS: readonly Chapter[] = [
   { mapId: "am_suong", bossId: "hac_giao" }, // chương 3: Đêm triều rút, Hắc Giao
   { mapId: "han_van", bossId: "thien_han_vuong" }, // chương 4: Hàn Vân, Thiên Hàn Vương
   { mapId: "lang_hoang", bossId: "thien_lang_vuong" }, // chương 5: Đường máu, Thiên Lang Vương (#1465 giai đoạn 2 lát 2)
-  { mapId: "uy_van", bossId: "", chuaCoTruyen: true }, // chương 6 (chờ #1466 / #1465)
+  { mapId: "uy_van", bossId: "huyet_ma_ho_phap" }, // chương 6: Phong chủ, Huyết Ma Hộ Pháp (#1465 giai đoạn 2 lát 3)
 ];
 
 const mapOf = (id: string): MapDef => {
