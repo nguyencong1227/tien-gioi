@@ -99,6 +99,13 @@ async function main() {
   const server = http.createServer((req, res) => {
     const urlPath = req.url.split("?")[0];
     if (urlPath === "/packs/manifest.json") state.manifestReq++;
+    // Ca "none": máy chủ KHÔNG có gói nào => manifest 404. Phải trả 404 RÕ RÀNG: bản dựng đã có `client/dist/packs/manifest.json` thật nên để rơi xuống tệp tĩnh thì client nhận manifest
+    // THẬT (và ca "không có gói" chỉ xanh vì tệp thẻ giả lệch kích thước), không còn là ca không có manifest.
+    if (urlPath === "/packs/manifest.json" && state.packMode === "none") {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
     if (
       urlPath === "/packs/manifest.json" &&
       state.packMode !== "none" &&
@@ -450,15 +457,20 @@ async function main() {
         const real = JSON.parse(fs.readFileSync(realManifest, "utf8")).packs.find(
           (p) => p.id === "art:trum",
         );
-        // sạch Service Worker + bộ nhớ đệm của các ca giả trước đó (manifest giả không được dính sang ca gói thật)
-        await evalJs(
-          `(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); return 1; })()`,
-        );
+        // Mỗi lần mở trang của ca này bắt đầu từ hồ sơ SẠCH: rời trang cũ TRƯỚC (về about:blank) rồi xoá dữ liệu của nguồn bằng CDP (Service Worker, Cache Storage, bộ nhớ đệm HTTP) để
+        // manifest / tệp giả của các ca trước không dính sang ca gói thật (gỡ đăng ký từ TRONG trang cũ thì Service Worker cũ còn chạy tới khi trang rời đi, có thể đăng ký lại ngay).
         // Bản dựng nạp manifest MỘT lần ở đầu phiên và GIỮ kết quả cả phiên (`loadManifest` ở `gfx/packs.ts`, kể cả khi lần nạp đầu lỗi thoáng qua: không có gói tới khi tải lại trang).
-        // Đo ~2 / 154 lượt chạy một lõi (`taskset -c 0`): trang mở ngay sau khi gỡ Service Worker + xoá bộ nhớ đệm, cả bốn thẻ không hiện và máy chủ giả KHÔNG nhận yêu cầu tệp nào
-        // (manifest vẫn tải được khi hỏi lại sau đó). Đó là lỗi môi trường của LẦN MỞ TRANG, không phải của thẻ: thẻ đầu không hiện thì mở lại trang ĐÚNG MỘT lần (ghi một dòng `?`
-        // để thấy tần suất); lần hai cũng không hiện thì các kiểm bên dưới đỏ như thường (kèm chẩn đoán).
+        // Đo ~2 / 154 lượt chạy một lõi và 1 / 12 ở `--slow-frame 36` TRƯỚC khi xoá bằng CDP: cả bốn thẻ không hiện, máy chủ giả KHÔNG nhận yêu cầu tệp nào (manifest hỏi lại sau đó vẫn tải được),
+        // mở lại trang không cứu được. Sau khi xoá bằng CDP: 0 / 36 ở khung 36. Phòng xa: thẻ đầu không hiện sau 10 giây thì xoá + mở lại trang ĐÚNG MỘT lần (ghi một dòng `?` để thấy tần suất);
+        // lần hai cũng không hiện thì các kiểm bên dưới đỏ như thường (kèm chẩn đoán).
         for (let attempt = 1; attempt <= 2; attempt++) {
+          await send("Page.navigate", { url: "about:blank" });
+          await send("Network.enable");
+          await send("Network.clearBrowserCache");
+          await send("Storage.clearDataForOrigin", {
+            origin: `http://127.0.0.1:${HTTP_PORT}`,
+            storageTypes: "all",
+          });
           if (!(await loadPage(vp, "real"))) {
             check(false, "cảnh không sẵn sàng ở ca gói thật");
             break;
@@ -467,7 +479,9 @@ async function main() {
           await setBoss(`r_thu_${attempt}`, REAL_CARDS[0][0]);
           m = await until((x) => !x.barHidden && x.art.shown, 10000);
           if (m.art.shown || attempt === 2) break;
-          console.log("  ? ca gói thật: thẻ đầu không hiện sau 10 giây, mở lại trang một lần");
+          console.log(
+            "  ? ca gói thật: thẻ đầu không hiện sau 10 giây, xoá hồ sơ và mở lại trang một lần",
+          );
         }
         for (const [kind, file] of REAL_CARDS) {
           const entry = real?.files.find((f) => f.path === `art-trum/${file}`);
