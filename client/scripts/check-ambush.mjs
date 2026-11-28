@@ -236,7 +236,22 @@ try {
   let s0 = await state();
   check(!s0.open && !s0.inAmbush, "chưa có hộp thoại lúc đầu");
   await clearSent();
-  await offer();
+  // Phát offer, kiểm tra khoá ngay và click NGAY trong cùng lượt JS (độ trễ ~0 ms, chắc chắn trong khoá 700 ms kể cả runner chậm một lõi)
+  const disInitial = await evalJs(
+    `(() => {
+      window.__ui.onAmbushOffer(${sample()});
+      const fight = document.getElementById('ambush-fight');
+      const coin = document.getElementById('ambush-flee-coin');
+      const exp = document.getElementById('ambush-flee-exp');
+      const dis = fight?.getAttribute('aria-disabled') === 'true' &&
+                  coin?.getAttribute('aria-disabled') === 'true' &&
+                  exp?.getAttribute('aria-disabled') === 'true';
+      coin?.click();
+      fight?.click();
+      return dis;
+    })()`,
+  );
+  check(disInitial, "còn khoá 700 ms: cả ba nút mờ (aria-disabled)");
   await waitUntilTrue(async () => (await state()).open, 5000, 50);
   let s = await state();
   check(s.open && s.inAmbush, "ambushOffer mở hộp thoại (hiện, body.in-ambush)");
@@ -257,23 +272,15 @@ try {
     s.coin.sub === "30 Linh thạch" && s.exp.sub === "420 tu vi",
     `giá trên nút = giá trong tin ('${s.coin.sub}' / '${s.exp.sub}')`,
   );
-  check(
-    s.fight.dis === "true" && s.coin.dis === "true" && s.exp.dis === "true",
-    "còn khoá 700 ms: cả ba nút mờ (aria-disabled)",
-  );
   let m = await sent();
+  check(
+    m.filter((x) => x.t === "ambushChoose").length === 0,
+    "bấm trong lúc khoá 700 ms: KHÔNG gửi ambushChoose",
+  );
   const seen = m.filter((x) => x.t === "ambushSeen");
   check(
     seen.length === 1 && seen[0].d.id === "0123456789abcdef" && Object.keys(seen[0].d).length === 1,
     `gửi ambushSeen đúng MỘT lần, chỉ có id (${seen.length})`,
-  );
-  await evalJs(
-    `document.getElementById('ambush-flee-coin').click(); document.getElementById('ambush-fight').click(); 1`,
-  );
-  m = await sent();
-  check(
-    m.filter((x) => x.t === "ambushChoose").length === 0,
-    "bấm trong lúc khoá 700 ms: KHÔNG gửi ambushChoose",
   );
   await waitArmed();
   s = await state();
