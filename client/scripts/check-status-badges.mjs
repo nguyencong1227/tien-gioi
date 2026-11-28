@@ -288,6 +288,11 @@ try {
       d1 = await chips();
       return sec(d0, "burn") - sec(d1, "burn") >= 1 && sec(d0, "haste") - sec(d1, "haste") >= 1;
     }, 20000);
+    // làm tròn LÊN số giây còn lại (còn 1,5 s ghi 2, không ghi 1; tăng tốc tối đa 8 s nên sau 1,5 s còn 6,5 s ghi 7): đồng hồ trang chậm 50 lần nên sai số giờ thật chỉ vài chục ms
+    check(
+      sec(d1, "burn") === 2 && sec(d1, "haste") === 7,
+      `số giây còn lại làm tròn LÊN: bỏng còn 1,5 s ghi ${sec(d1, "burn")}, tăng tốc (tối đa 8 s) còn 6,5 s ghi ${sec(d1, "haste")}`,
+    );
     check(
       sec(d0, "burn") - sec(d1, "burn") >= 1 && sec(d0, "haste") - sec(d1, "haste") >= 1,
       `số giây đếm lùi theo đồng hồ: bỏng ${sec(d0, "burn")} -> ${sec(d1, "burn")}, tăng tốc ${sec(d0, "haste")} -> ${sec(d1, "haste")}`,
