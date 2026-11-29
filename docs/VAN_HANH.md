@@ -556,7 +556,7 @@ Nightly `e2e:all` chỉ chạy các kịch bản có lệnh `e2e:<tên>` ở `se
 |---|---|---:|---|---:|---|
 | `check-sheet-swipe.mjs` | vuốt tiêu đề để đóng tấm (cảm ứng thật qua CDP) | 344 | Vite | 17 | ĐẠT (185 s) |
 
-**(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16, `check-anim.mjs` ở lô 25 và `check-transition.mjs` ở lô 26 nên còn 11): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
+**(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16, `check-anim.mjs` ở lô 25, `check-transition.mjs` ở lô 26 và `check-sfx.mjs` ở lô 27 nên còn 10): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
 
 | Tệp | Kiểm gì | Dòng | Dựng trang | `sleep` cố định | Chạy cục bộ 1 lần |
 |---|---|---:|---|---:|---|
@@ -565,7 +565,7 @@ Nightly `e2e:all` chỉ chạy các kịch bản có lệnh `e2e:<tên>` ở `se
 | `check-ct2-fx.mjs` | chuỗi tia + dấu hệ (hạt thật) | 275 | Vite | 13 | ĐẠT (31 s) |
 | `check-cultivation-fx.mjs` | hiệu ứng tu luyện (lên cấp, đột phá) | 333 | Vite | 16 | ĐẠT (28 s) |
 | `check-lod.mjs` | mức chi tiết theo hồ sơ chất lượng | 296 | Vite | 12 | ĐẠT (14 s) |
-| `check-sfx.mjs` | âm thanh hiệu ứng (đếm dao động của AudioContext) | 255 | Vite | 7 | ĐẠT (7 s) |
+| `check-sfx.mjs` | âm thanh hiệu ứng (đếm dao động của AudioContext) | 255 | dist tĩnh | 0 | ĐÃ NỐI lô 27 (#1627) |
 | `check-skill-fx.mjs` | hiệu ứng công pháp (kiếm khí, tia lửa) | 322 | Vite | 13 | ĐẠT (28 s) |
 | `check-transition.mjs` | chuyển cảnh qua cổng (mống mắt, giảm chuyển động) | 270 | dist tĩnh | 0 | ĐÃ NỐI lô 26 (#1625) |
 | `check-tween.mjs` | tween nhẹ (nhấp nhô, co giãn) | 314 | Vite | 10 | ĐẠT (15 s) |
