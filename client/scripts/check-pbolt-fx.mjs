@@ -178,9 +178,14 @@ try {
         sc.room.emit("fx", ${bolt()});
         const first = { s: p.stats(), snap: p.snapshot(t0) };
         const mid = p.snapshot(t0 + 300), end = p.snapshot(t0 + 800);
+        // góc LỆCH (xuống-phải 60 độ, lên-phải -45 độ): trục dọc phải đúng dấu và đúng độ lớn (góc 0 có dy = 0 nên không bắt được lật dấu / mất sin)
+        const t1 = sc.time.now;
+        sc.room.emit("fx", { kind: "pbolt", by: "mock-bot-2", skill: "hoa_van_kiem", x, y, angle: Math.PI / 3, speed: 500, ms: 600 });
+        sc.room.emit("fx", { kind: "pbolt", by: "mock-bot-3", skill: "hoa_van_kiem", x, y, angle: -Math.PI / 4, speed: 500, ms: 600 });
+        const tilt = p.snapshot(t1 + 300).filter((s) => s.by !== "mock-bot-1").map((s) => ({ by: s.by, dx: s.x - x, dy: s.y - y }));
         p.update(t0 + 800); const aliveEnd = p.stats().alive;
         p.update(t0 + 1100); const aliveGone = p.stats().alive;
-        return JSON.stringify({ first, mid, end, aliveEnd, aliveGone }); })()`),
+        return JSON.stringify({ first, mid, end, tilt, aliveEnd, aliveGone }); })()`),
     );
     check(
       one.first.s.alive === 1 && one.first.snap.length === 1,
@@ -197,6 +202,16 @@ try {
       `giữa chặng (300 ms) đạn đã bay xa dần (x ${Math.round(mid - x0)} px từ điểm bắn, cuối đoạn 300 px)`,
     );
     const endX = one.end[0]?.x;
+    const down = one.tilt.find((s) => s.by === "mock-bot-2");
+    const up = one.tilt.find((s) => s.by === "mock-bot-3");
+    check(
+      down && Math.abs(down.dx - 75) < 3 && Math.abs(down.dy - 130) < 3,
+      `góc +60 độ: sau 300 ms đạn lệch (${Math.round(down?.dx)}, ${Math.round(down?.dy)}) ~ (75, 130): xuống-phải`,
+    );
+    check(
+      up && Math.abs(up.dx - 106) < 3 && Math.abs(up.dy + 106) < 3,
+      `góc -45 độ: sau 300 ms đạn lệch (${Math.round(up?.dx)}, ${Math.round(up?.dy)}) ~ (106, -106): lên-phải`,
+    );
     check(one.aliveEnd <= 1, `hết đoạn (800 ms): đạn không còn giữ quá một viên (${one.aliveEnd})`);
     if (endX !== undefined)
       check(
