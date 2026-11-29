@@ -7956,6 +7956,11 @@ body.ui-hidden
   border-radius: 4px;
   padding: 0 6px;
 }
+/* Trùm đang vận công hồi máu (#1606): viền xanh quanh thanh (kênh thứ ba ngoài chữ nhắc cắt và thanh gồng; không chuyển động nên không cần nhánh giảm chuyển động) */
+.boss-bar.healing {
+  outline: 1px solid rgba(120, 220, 150, 0.75);
+  outline-offset: 1px;
+}
 .boss-bar.armored .boss-bar-fill {
   filter: saturate(0.55) brightness(1.15);
 }

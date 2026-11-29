@@ -86,6 +86,37 @@ describe("createMailer: execFile bằng ARGV, không qua shell, lỗi không né
     }
   });
 
+  it("gửi SONG SONG: thư thứ hai bắt đầu trước khi thư thứ nhất xong (một thư kẹt không cộng dồn hạn chờ)", async () => {
+    const events: string[] = [];
+    const execFile = (_f: string, args: string[], _o: unknown, cb: (e: Error | null) => void) => {
+      events.push(`bắt đầu ${args[0]}`);
+      setTimeout(
+        () => {
+          events.push(`xong ${args[0]}`);
+          cb(null);
+        },
+        args[0] === "b" ? 60 : 5,
+      );
+    };
+    const r = await createMailer({
+      sendScript: "/x",
+      execFile: execFile as never,
+      log: () => undefined,
+    }).notify("t");
+    expect(r).toEqual({ gui: 2, loi: 0 });
+    expect(events).toEqual(["bắt đầu b", "bắt đầu a", "xong a", "xong b"]);
+  });
+
+  it("hạn chờ mỗi thư mặc định <= 5 giây", async () => {
+    const f = fake();
+    await createMailer({
+      sendScript: "/x",
+      execFile: f.execFile as never,
+      log: () => undefined,
+    }).notify("t");
+    expect(f.calls[0].opts.timeout).toBeLessThanOrEqual(5000);
+  });
+
   it("gửi lỗi một người: vẫn gửi người kia, đếm lỗi, chỉ ghi log, KHÔNG ném", async () => {
     const logs: string[] = [];
     const f = fake(["b"]);

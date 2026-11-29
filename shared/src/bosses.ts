@@ -613,7 +613,7 @@ export const BOSSES: readonly BossDef[] = [
   {
     // THIÊN LANG VƯƠNG (Lang Hoang, trùm chương 5, D1 #1466 lát B): chúa Lang Hoang lẫn Lang Lĩnh. Xé nát (nón) + Phệ nguyệt (lao, chảy máu) + Thiên Lang Khiếu (vành khuyên, choáng ngắn) + Vũng huyết nguyệt;
     // từ 60 %: Mưa vuốt trăng (năm vòng rơi lần lượt cách nhau đúng thời gian báo trước); từ 35 %: gọi hai Ngân Nguyệt Lang (quái con không rơi đồ / tu vi), nhanh và mạnh hơn. Cuồng nộ sau 5 phút. Bãi của đội 3-4 người (KHUNG mục 4.1: máu 221.030).
-    // Chiêu "Yêu huyết tái sinh" (hồi máu) của nguồn CHƯA có hình trong khung chiêu trùm: để dành, không làm thay bằng chiêu khác.
+    // Chiêu "Yêu huyết tái sinh" (hồi máu) của nguồn: hình `heal` "cắt được" (#1606; từ 60 %, vận công 3 giây, hồi 6 %, đội dồn >= 4 % khí huyết tối đa trong lúc vận thì CẮT).
     kind: "thien_lang_vuong",
     maxAdds: 2,
     abilities: [
@@ -687,6 +687,16 @@ export const BOSSES: readonly BossDef[] = [
         weight: 1,
         dmgMult: 0,
       },
+      {
+        id: "yeu_huyet_tai_sinh",
+        name: "Yêu huyết tái sinh",
+        shape: { t: "heal", pct: 0.06, interruptPct: 0.04 },
+        telegraphMs: 3000,
+        recoverMs: 800,
+        cooldownMs: 30000,
+        weight: 2,
+        dmgMult: 0,
+      },
     ],
     phases: [
       {
@@ -705,7 +715,14 @@ export const BOSSES: readonly BossDef[] = [
         atkMult: 1.1,
         cdMult: 0.9,
         castGapMs: 1300,
-        abilities: ["xe_nat", "phe_nguyet", "lang_khieu", "vung_huyet", "mua_vuot"],
+        abilities: [
+          "xe_nat",
+          "phe_nguyet",
+          "lang_khieu",
+          "vung_huyet",
+          "mua_vuot",
+          "yeu_huyet_tai_sinh",
+        ],
       },
       {
         id: "bay_lang",
@@ -721,6 +738,7 @@ export const BOSSES: readonly BossDef[] = [
           "vung_huyet",
           "mua_vuot",
           "goi_ngan_nguyet",
+          "yeu_huyet_tai_sinh",
         ],
         onEnter: [{ t: "summon", kind: "ngan_nguyet_lang", count: 2 }],
       },
@@ -728,9 +746,10 @@ export const BOSSES: readonly BossDef[] = [
     enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
   },
   {
-    // HUYẾT HẢI LÃO MA (Uy Vân Kinh, trùm NHỎ, D1 #1466 lát E chương 6): ma tu đổi ba thân xác, một giai đoạn, ba chiêu báo trước đầy đủ (né được), KHÔNG triệu hồi. Bãi của đội 2-4 người; đứng trước Huyết Ma Hộ Pháp.
+    // HUYẾT HẢI LÃO MA (Uy Vân Kinh, trùm NHỎ, D1 #1466 lát E chương 6): ma tu đổi ba thân xác, một giai đoạn, ba chiêu sát thương báo trước đầy đủ (né được) + một chiêu hồi máu cắt được (#1606), KHÔNG triệu hồi. Bãi của đội 2-4 người; đứng trước Huyết Ma Hộ Pháp.
     // Chiêu của nguồn: huyết ảnh đoạt mệnh (đòn nặng, báo trước) -> lao tới; thần thức trấn áp (khống chế ngắn) -> vành khuyên choáng; huyết tế -> vũng huyết gây chảy máu (chiêu HỒI của nguồn chưa có hình trong khung chiêu trùm: để dành).
     // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    // "Huyết tế" (hồi máu) của nguồn: hình `heal` "cắt được" (#1606: vận công 3 giây, hồi 5 %, dồn >= 3 % khí huyết tối đa thì CẮT); vũng độc cũ giữ tên "Vũng huyết tế".
     kind: "huyet_hai_lao_ma",
     maxAdds: 0,
     abilities: [
@@ -760,7 +779,7 @@ export const BOSSES: readonly BossDef[] = [
       },
       {
         id: "huyet_te",
-        name: "Huyết tế",
+        name: "Vũng huyết tế",
         shape: { t: "pool", r: 70, ttlMs: 6000, tickMs: 1000 },
         telegraphMs: 1000,
         recoverMs: 800,
@@ -769,6 +788,16 @@ export const BOSSES: readonly BossDef[] = [
         dmgMult: 0.8,
         element: "am",
         effect: { status: "bleed", ms: 3000, ratio: 0.05, chance: 1 },
+      },
+      {
+        id: "huyet_te_hoi",
+        name: "Huyết tế",
+        shape: { t: "heal", pct: 0.05, interruptPct: 0.03 },
+        telegraphMs: 3000,
+        recoverMs: 800,
+        cooldownMs: 30000,
+        weight: 2,
+        dmgMult: 0,
       },
     ],
     phases: [
@@ -779,7 +808,7 @@ export const BOSSES: readonly BossDef[] = [
         atkMult: 1,
         cdMult: 1,
         castGapMs: 1500,
-        abilities: ["doat_menh", "than_thuc", "huyet_te"],
+        abilities: ["doat_menh", "than_thuc", "huyet_te", "huyet_te_hoi"],
       },
     ],
     enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },

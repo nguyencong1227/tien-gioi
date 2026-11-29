@@ -6,6 +6,7 @@ import { BossBarDom } from "./boss-bar-ui";
 import type { BossBarModel } from "./boss-bar";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
 const scene = readFileSync(new URL("./scenes/WorldScene.ts", import.meta.url), "utf8");
 
 class FakeEl {
@@ -145,5 +146,12 @@ describe("nối WorldScene: bossCast mang khí huyết lúc bắt đầu, bossHe
     expect(scene).toMatch(
       /case "bossHeal":[\s\S]{0,400}this\.bossFx\.onHeal\(m\.by, m\.state, m\.amount, this\.time\.now\)/,
     );
+  });
+});
+
+describe("style.css: lớp healing có kiểu thật", () => {
+  it("`.boss-bar.healing` có viền (lớp do `BossBarDom` bật khi trùm vận công hồi máu không còn là lớp chết)", () => {
+    const block = css.match(/\.boss-bar\.healing \{[^}]*\}/)?.[0] ?? "";
+    expect(block, "thiếu .boss-bar.healing").toMatch(/outline: 1px solid rgba\(120, 220, 150/);
   });
 });
