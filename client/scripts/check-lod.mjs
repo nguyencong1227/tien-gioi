@@ -294,6 +294,34 @@ async function main() {
         c[NEAR] >= 2.5 * c[FAR],
         `bậc Thấp: thực thể gần cập nhật ${c[NEAR]} lần / 2 s (đồng hồ ảo 60 Hz), gấp >= 2,5 lần thực thể xa (${c[FAR]})`,
       );
+      // 1b) Quái cũng đi qua cổng hoạt ảnh (`syncMonsters` -> `animDue`): một con ở xa 440 px, một con gần; bỏ cổng ở `syncMonsters` thì quái xa cập nhật mỗi khung (bản trước chỉ đếm người chơi)
+      await evalJs(`(() => { const sc = window.__scene, me = sc.me();
+        sc.state.monsters.set("m-anim-far", { kind: "tho", x: me.x + 440, y: me.y, hp: 40, maxHp: 40, angle: 0 });
+        sc.state.monsters.set("m-anim-near", { kind: "tho", x: me.x + 100, y: me.y + 60, hp: 40, maxHp: 40, angle: 0 }); return 1; })()`);
+      await until(
+        async () =>
+          Boolean(
+            await evalJs(
+              "Boolean(window.__scene.monsters.get('m-anim-far') && window.__scene.monsters.get('m-anim-near'))",
+            ),
+          ),
+        5000,
+        "quái đo hoạt ảnh đã hiện",
+      );
+      await frames(3);
+      const cm = await countAnim(["m-anim-far", "m-anim-near"], 2000);
+      checkVp(
+        cm["m-anim-far"] > 0 && cm["m-anim-far"] <= 8 * 2 + 3,
+        `bậc Thấp (8 Hz): QUÁI xa cập nhật ${cm["m-anim-far"]} lần / 2 s (<= 19)`,
+      );
+      checkVp(
+        cm["m-anim-near"] >= 2.5 * cm["m-anim-far"],
+        `bậc Thấp: QUÁI gần cập nhật ${cm["m-anim-near"]} lần / 2 s, gấp >= 2,5 lần quái xa (${cm["m-anim-far"]})`,
+      );
+      await evalJs(
+        `(() => { const m = window.__scene.state.monsters; m.delete("m-anim-far"); m.delete("m-anim-near"); return 1; })()`,
+      );
+      await frames(3);
       await setQuality("mid");
       c = await countAnim([FAR, NEAR], 2000);
       checkVp(
