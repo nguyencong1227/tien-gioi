@@ -363,8 +363,14 @@ async function main() {
         };
       })()`);
 
-      check(statusTest.stunOsc >= 1, `dính choáng (trạng thái MỚI): có tiếng (${statusTest.stunOsc})`);
-      check(statusTest.refreshOsc === 0 && statusTest.activeCount >= 1, `làm mới choáng (đã có): IM (${statusTest.refreshOsc})`);
+      check(
+        statusTest.stunOsc >= 1,
+        `dính choáng (trạng thái MỚI): có tiếng (${statusTest.stunOsc})`,
+      );
+      check(
+        statusTest.refreshOsc === 0 && statusTest.activeCount >= 1,
+        `làm mới choáng (đã có): IM (${statusTest.refreshOsc})`,
+      );
 
       const buff = await deltaOf(() =>
         evalJs("window.__scene.onStatus({ list: [['stun', 1200], ['shield', 5000, 0.2]] }); 1"),
