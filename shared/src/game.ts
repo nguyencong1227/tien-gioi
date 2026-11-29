@@ -882,6 +882,12 @@ export type FxMsg =
    * (x, y) = chỗ trùm đứng; quái con tự hiện qua state như mọi quái, `fx` chỉ để vẽ hiệu ứng gọi hồn / tiếng. Client cũ bỏ qua `fx` lạ.
    */
   | { kind: "bossSummon"; by: string; x: number; y: number; n: number }
+  /**
+   * Kết quả chiêu HỒI MÁU của trùm (hình `heal`, #1606): `state` = `"done"` (vận công xong, trùm hồi `amount` khí huyết, >= 1) hoặc `"cut"` (đội dồn đủ sát thương trong lúc trùm vận công nên chiêu
+   * bị CẮT, `amount` = 0). Gửi MỘT lần lúc đáp (lúc BẮT ĐẦU vận công đã có `bossCast` mang `ability` + `ms`, client tra hình `heal` của chiêu ở `BOSS_BY_KIND` để vẽ vòng vận công). (x, y) = chỗ trùm
+   * đứng (để `sendNear` chỉ gửi cho người ở gần). Client cũ bỏ qua `fx` lạ (nhưng không vẽ vòng vận công: tăng `PROTOCOL_VERSION` khi dữ liệu thật dùng `heal`).
+   */
+  | { kind: "bossHeal"; by: string; x: number; y: number; state: "done" | "cut"; amount: number }
   /** Đạn tầm xa bắn ra lúc này: bay thẳng từ (x, y) theo `angle` với `speed` (px/giây) tối đa `range` px; client tự vẽ, server tự kiểm trúng */
   | {
       kind: "bolt";
