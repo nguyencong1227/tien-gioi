@@ -55,7 +55,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(scripts.length).toBeGreaterThanOrEqual(72);
     });
 
-    it("server/package.json thật nối đủ 48 check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + equip-six + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + move-stop) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
+    it("server/package.json thật nối đủ 49 check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + equip-six + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + elite-badge + move-stop) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
       const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
       const batch = [
         "skills-panel",
@@ -105,6 +105,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         "ambush",
         "monster-status",
         "status-badges",
+        "elite-badge",
         "move-stop",
       ];
       for (const n of batch) {
