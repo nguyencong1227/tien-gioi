@@ -18,6 +18,7 @@ export class BossBarDom {
   private readonly notes: HTMLElement;
   private readonly armor: HTMLElement;
   private readonly summon: HTMLElement;
+  private readonly heal: HTMLElement;
   private markKey = "";
   private shownId: string | null = null;
   /** Ảnh đại diện trùm (thẻ minh hoạ, tuỳ chọn: thiếu phần tử thì bỏ qua) và hàm huỷ yêu cầu tải ảnh đang chờ. */
@@ -42,6 +43,7 @@ export class BossBarDom {
     this.notes = get("boss-bar-notes");
     this.armor = get("boss-bar-armor");
     this.summon = get("boss-bar-summon");
+    this.heal = get("boss-bar-heal");
     const art = doc.getElementById("boss-bar-art");
     this.art = art instanceof HTMLImageElement ? art : null;
   }
@@ -106,11 +108,22 @@ export class BossBarDom {
     this.armor.hidden = !m.armor;
     setText(this.summon, m.summonN !== null ? `Gọi ${m.summonN} quái con` : "");
     this.summon.hidden = m.summonN === null;
-    this.notes.hidden = !m.armor && m.summonN === null;
+    // hồi máu "cắt được" (#1606): lúc trùm vận công thì CHỮ nhắc đội dồn sát thương để cắt (kèm % đã dồn nếu biết), sau đó dòng kết quả vài giây (đã hồi / đã cắt)
+    const healText = m.heal
+      ? `💚 Trùm đang hồi máu: dồn sát thương để CẮT${m.heal.cutPct !== null ? ` (${m.heal.cutPct}%)` : ""}`
+      : m.healNote
+        ? m.healNote.state === "cut"
+          ? "✂ Đã CẮT hồi máu của trùm"
+          : `💚 Trùm hồi +${m.healNote.amount.toLocaleString("vi-VN")}`
+        : "";
+    setText(this.heal, healText);
+    this.heal.hidden = healText === "";
+    this.notes.hidden = !m.armor && m.summonN === null && healText === "";
     toggle(this.root, "roaring", m.roaring);
     toggle(this.root, "enrage-flash", m.enrageFlash);
     toggle(this.root, "casting", m.castName !== null);
     toggle(this.root, "armored", m.armor !== null);
+    toggle(this.root, "healing", m.heal !== null);
   }
 }
 

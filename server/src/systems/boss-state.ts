@@ -36,6 +36,8 @@ export interface BossCast {
   angle: number;
   /** Đã đáp đòn (không mưa). */
   done: boolean;
+  /** Chiêu hồi máu (`heal`): khí huyết của trùm LÚC BẮT ĐẦU vận công; so với lúc đáp để biết đội đã dồn đủ sát thương để CẮT chưa. */
+  healFrom?: number;
   /** Mưa: tâm từng vòng, số vòng đã báo, số vòng đã đáp. */
   /** Mưa: tâm từng vòng, số vòng đã báo / đã đáp, và MỐC (ms) mỗi vòng thật sự được báo (vòng đáp đúng `telegraphMs` sau mốc này, không sớm hơn). */
   rain?: { xs: number[]; ys: number[]; warned: number; hit: number; warnAt: number[] };
@@ -65,6 +67,8 @@ export interface BossCtrl {
   fightMs: number;
   enraged: boolean;
   pools: BossPool[];
+  /** Tổng khí huyết trùm đã HỒI trong trận này (chiêu `heal`), để chặn ở `BOSS_HEAL_TOTAL_CAP_PCT`; reset xoá. */
+  healed: number;
   /** Hệ số hiện hành = giai đoạn x cuồng nộ: sát thương, hồi chiêu, tốc độ di chuyển. */
   atk: number;
   cd: number;
@@ -95,6 +99,7 @@ export function newBossCtrl(def: BossDef, n: number): BossCtrl {
     fightMs: 0,
     enraged: false,
     pools: [],
+    healed: 0,
     atk: ph.atkMult,
     cd: ph.cdMult,
     mv: ph.speedMult,

@@ -7,6 +7,7 @@ export default defineConfig({
       "shared/**/*.test.ts",
       "server/**/*.test.ts",
       "client/**/*.test.ts",
+      "tools/**/*.test.ts",
       "vitest.sequencer.test.ts",
     ],
     sequence: {

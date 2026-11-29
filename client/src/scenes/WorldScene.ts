@@ -4613,7 +4613,13 @@ export class WorldScene extends Phaser.Scene {
       case "bossCast":
         // Trùm bắt đầu vận chiêu (mục 42): tên chiêu lên thanh máu trùm; vùng cảnh báo trên đất do `fx` `warn` đi kèm lo.
         // `ms` rút ngắn đúng như vùng báo (`warnShownMs`, cùng RTT): thanh tiến độ + hoạt ảnh gồng đầy cùng lúc với vành khuyên / nón / đường
-        this.bossFx.onCast(m.by, m.ability, warnShownMs(m.ms, this.rttMs()), this.time.now);
+        this.bossFx.onCast(
+          m.by,
+          m.ability,
+          warnShownMs(m.ms, this.rttMs()),
+          this.time.now,
+          this.state.monsters.get(m.by)?.hp, // khí huyết lúc bắt đầu vận: chiêu hồi máu cho biết đội đã dồn bao nhiêu để cắt
+        );
         this.bossCastSound(m);
         return;
       case "bossPhase":
@@ -4634,6 +4640,10 @@ export class WorldScene extends Phaser.Scene {
           this.fx.play("boss-armor", m.x, m.y - 8, { priority: 1 });
           sound.boss("armor");
         }
+        return;
+      case "bossHeal":
+        // Kết quả chiêu hồi máu của trùm (#1606): dòng "Trùm hồi +N" / "Đã CẮT hồi máu" trên thanh trùm vài giây; vận công đã hiện qua `bossCast` (tên chiêu + thanh gồng + chữ nhắc cắt)
+        this.bossFx.onHeal(m.by, m.state, m.amount, this.time.now);
         return;
       case "bossSummon":
         // Trùm gọi quái con: chữ "Gọi N quái con" trên thanh trùm + hồn bốc lên ở chỗ trùm đứng + tiếng; quái con tự hiện qua state như quái thường
