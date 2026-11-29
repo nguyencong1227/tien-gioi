@@ -122,6 +122,7 @@
     "e2e:pbolt-fx": "node ../client/scripts/check-pbolt-fx.mjs",
     "e2e:cultivation-fx": "node ../client/scripts/check-cultivation-fx.mjs",
     "e2e:persist-fx": "node ../client/scripts/check-persist-fx.mjs",
+    "e2e:combat-fx": "node ../client/scripts/check-combat-fx.mjs",
     "e2e:equip-six": "node ../client/scripts/check-equip-six.mjs",
     "e2e:skill-book": "node ../client/scripts/check-skill-book.mjs",
     "e2e:ban-do-trong": "tsx scripts/e2e-ban-do-trong.ts",
