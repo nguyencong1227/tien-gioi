@@ -28,6 +28,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { costSecFor } from "./shard-costs.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -207,17 +208,40 @@ export function parseShard(val: string): ShardConfig {
 }
 
 /**
- * Chia danh sách kịch bản theo shard M/N (hàm thuần pure function).
- * Sử dụng phân bổ vòng tròn (round-robin: idx % N === M - 1) để phân tán đều tải,
- * bảo toàn thứ tự kịch bản ban đầu và đảm bảo mỗi kịch bản chỉ xuất hiện đúng 1 lần qua các shard.
+ * Chia danh sách kịch bản theo shard M/N (hàm thuần pure function), CÂN THEO CHI PHÍ (Longest Processing Time first, cùng khuôn `vitest.sequencer.ts`, #1380):
+ * kịch bản nặng trước, mỗi kịch bản vào shard đang nhẹ nhất (hoà thì shard số nhỏ hơn), rồi mỗi shard giữ THỨ TỰ ban đầu. Tất định, mỗi kịch bản đúng MỘT shard.
+ * Chi phí lấy từ `SCRIPT_COST_SEC` (`shard-costs.ts`; thiếu thì `DEFAULT_SCRIPT_COST_SEC`); mọi chi phí bằng nhau thì kết quả đúng là chia vòng tròn (idx % N === M - 1).
+ * Trước đây chia vòng tròn thuần nên Shard 3 gom kịch bản nặng và vượt `timeout-minutes: 30` của job (nightly 46209511732, 29/11/2026).
  */
-export function shardScripts(scripts: string[], shard: ShardConfig): string[] {
+export function shardScripts(
+  scripts: string[],
+  shard: ShardConfig,
+  costOf: (script: string) => number = costSecFor,
+): string[] {
   const { index, total } = shard;
   if (total < 1 || index < 1 || index > total) {
     throw new Error(`Phạm vi shard không hợp lệ: ${index}/${total}. Yêu cầu 1 <= M <= N.`);
   }
+  const order = scripts
+    .map((script, idx) => ({ idx, cost: costOf(script) }))
+    .sort((a, b) => b.cost - a.cost || a.idx - b.idx);
+  const load: number[] = Array.from({ length: total }, () => 0);
+  const owner: number[] = Array.from({ length: scripts.length }, () => 0);
+  for (const item of order) {
+    let best = 0;
+    for (let k = 1; k < total; k++) if (load[k] < load[best]) best = k;
+    owner[item.idx] = best;
+    load[best] += item.cost;
+  }
+  return scripts.filter((_, idx) => owner[idx] === index - 1);
+}
 
-  return scripts.filter((_, idx) => idx % total === index - 1);
+/** Tổng chi phí ước tính (giây) của một danh sách kịch bản (để in kế hoạch shard và để test canh trần). */
+export function estimatedCostSec(
+  scripts: string[],
+  costOf: (script: string) => number = costSecFor,
+): number {
+  return scripts.reduce((sum, script) => sum + costOf(script), 0);
 }
 
 /** Phân tích các tham số dòng lệnh CLI */
@@ -686,7 +710,7 @@ export async function runE2eAll(args: string[] = process.argv.slice(2)): Promise
   );
   if (options.shard) {
     out(
-      `  --shard: ${options.shard.index}/${options.shard.total} (chạy ${toRun.length}/${selected.length} script)`,
+      `  --shard: ${options.shard.index}/${options.shard.total} (chạy ${toRun.length}/${selected.length} script, ước ~${estimatedCostSec(toRun)} s)`,
     );
   }
   if (options.only && options.only.length > 0) {
