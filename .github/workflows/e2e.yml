@@ -33,21 +33,21 @@ permissions:
 
 jobs:
   e2e:
-    # Ghi chú khi thay đổi số shard (hiện là 4 shard, từ khi nối 9 check-* vào nightly, #1458): cần cập nhật đồng thời ở 4 vị trí:
-    # 1. matrix.shard: [1, 2, 3, 4]
-    # 2. name: E2E Shard ${{ matrix.shard }}/4
-    # 3. args+=(--shard "${{ matrix.shard }}/4")
-    # 4. Job Summary: Kết quả E2E - Shard ${{ matrix.shard }}/4
+    # Ghi chú khi thay đổi số shard (hiện là 5 shard: 2 -> 4 ở #1458, 4 -> 5 ở 29/11/2026 khi 61 check-* đã nối làm shard nặng nhất ước 1627 s + 240 s dựng > 90 % của 30 phút): cần cập nhật đồng thời ở 4 vị trí (và `const N` của test thật ở server/scripts/e2e-all.test.ts):
+    # 1. matrix.shard: [1, 2, 3, 4, 5]
+    # 2. name: E2E Shard ${{ matrix.shard }}/5
+    # 3. args+=(--shard "${{ matrix.shard }}/5")
+    # 4. Job Summary: Kết quả E2E - Shard ${{ matrix.shard }}/5
     # Kịch bản được chia cho các shard theo CHI PHÍ ước tính (server/scripts/shard-costs.ts + shardScripts ở e2e-all.ts), không còn round-robin: nightly 46209511732
     # (29/11/2026) bị HUỶ vì Shard 3 gom kịch bản nặng và vượt timeout-minutes. Test server/scripts/e2e-all.test.ts ĐỎ khi tải dự đoán của shard nặng nhất + 240 s dựng
     # vượt 90 % timeout-minutes: khi đó tăng số shard (4 vị trí ở trên) hoặc đo lại shard-costs.ts, ĐỪNG chỉ nâng timeout-minutes.
-    name: E2E Shard ${{ matrix.shard }}/4
+    name: E2E Shard ${{ matrix.shard }}/5
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
 
     steps:
       - name: Checkout mã nguồn
@@ -65,7 +65,7 @@ jobs:
       - name: Build client (harness phục vụ client/dist)
         run: npm run build
 
-      - name: Chạy kịch bản E2E Shard ${{ matrix.shard }}/4 (e2e:all)
+      - name: Chạy kịch bản E2E Shard ${{ matrix.shard }}/5 (e2e:all)
         id: e2e
         # Ghi chú về GPU:
         # Toàn bộ các kịch bản E2E của Tiên Giới đều dùng getChromeGpuFlags() (server/scripts/e2e-kit.ts).
@@ -84,7 +84,7 @@ jobs:
           IN_NO_RETRY: ${{ inputs.no_retry }}
         run: |
           mkdir -p "$GITHUB_WORKSPACE/e2e-logs"
-          args=(--logs "$GITHUB_WORKSPACE/e2e-logs" --shard "${{ matrix.shard }}/4")
+          args=(--logs "$GITHUB_WORKSPACE/e2e-logs" --shard "${{ matrix.shard }}/5")
 
           if [ -n "$IN_ONLY" ]; then
             if [[ ! "$IN_ONLY" =~ ^[a-z0-9:,_-]*$ ]]; then
@@ -124,7 +124,7 @@ jobs:
         if: always()
         run: |
           if [ -f "$GITHUB_WORKSPACE/e2e-logs/REPORT.md" ]; then
-            echo "## 📊 Kết quả E2E - Shard ${{ matrix.shard }}/4" >> $GITHUB_STEP_SUMMARY
+            echo "## 📊 Kết quả E2E - Shard ${{ matrix.shard }}/5" >> $GITHUB_STEP_SUMMARY
             cat "$GITHUB_WORKSPACE/e2e-logs/REPORT.md" >> $GITHUB_STEP_SUMMARY
           fi
 
