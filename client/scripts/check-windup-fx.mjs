@@ -192,14 +192,6 @@ async function main() {
       evalJs(
         `(() => { const L = window.__scene?.skills?.learnedList?.() ?? []; const a = L.find((x) => x.def.id === "hoa_van_kiem")?.def; if (a) a.windupMs = undefined; return 1; })()`,
       );
-    const layer = () =>
-      evalJs(
-        `(() => { const sc = window.__scene, w = sc.windups; return JSON.stringify({ s: w.stats(), snap: w.snapshot(sc.time.now) }); })()`,
-      ).then((s) => JSON.parse(s));
-    const admitted = () => evalJs("window.__fx ? window.__fx.stats().admitted : 0");
-    const emitCast = (by, skill = "hoa_van_kiem", extra = "") =>
-      evalJs(`(() => { const sc = window.__scene; sc.cameras.main.centerOn(sc.predX, sc.predY);
-        sc.room.emit("fx", { kind: "cast", by: ${JSON.stringify(by)}, skill: ${JSON.stringify(skill)}, x: sc.predX, y: sc.predY, angle: 0, range: 150${extra} }); return 1; })()`);
     /** Phát tin và snapshot NGAY trong cùng một microtask: đảm bảo đo đúng trạng thái khởi tạo, không bị trễ khung. */
     const emitAndSnap = (by, skill = "hoa_van_kiem", extra = "") =>
       evalJs(`(() => {
@@ -209,27 +201,6 @@ async function main() {
         const w = sc.windups;
         return JSON.stringify({ s: w.stats(), snap: w.snapshot(sc.time.now) });
       })()`).then((s) => JSON.parse(s));
-    /** Kích hoạt hành động và chụp số liệu NGAY trong frame đạt minProgress: miễn nhiễm trễ CDP WebSocket. */
-    const inPageTrigger = (minP, actionJs = "() => 1") =>
-      evalJs(`new Promise((resolve, reject) => {
-        const t0 = performance.now();
-        const step = () => {
-          const sc = window.__scene;
-          const snap = sc?.windups?.snapshot(sc.time.now);
-          if (snap && snap[0] && snap[0].progress >= ${minP}) {
-            let res = null;
-            try {
-              res = (${actionJs})(sc, snap[0]);
-            } catch (e) {
-              return reject(e);
-            }
-            return resolve(JSON.stringify({ s: sc.windups.stats(), snap, admitted: window.__fx?.stats()?.admitted ?? 0, res }));
-          }
-          if (performance.now() - t0 > 30000) return reject(new Error("Hết hạn chờ progress >= " + ${minP}));
-          requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      })`).then((s) => JSON.parse(s));
 
     const reset = async () => {
       await evalJs("window.__scene.windups.clear(); window.__fx.clear(); 0");
@@ -255,139 +226,225 @@ async function main() {
         await frames(10);
         await reset();
 
-        // 1. Chiêu vận của người khác: vòng ngay, hoãn hạt đáp, đáp đúng một lần
-        const a0 = await admitted();
-        let r = await emitAndSnap("mock-bot-1");
-        check(
-          r.s.alive === 1 && r.snap[0]?.phase === "charge",
-          `${tag} chiêu vận: vòng tụ khí hiện ngay (giữ ${r.s.alive}, pha ${r.snap[0]?.phase})`,
-        );
-        check(r.snap[0]?.mine === false, `${tag} vận của người khác không bị coi là của mình`);
+        // 1. Chiêu vận của người khác: vòng ngay, hoãn hạt đáp, đáp đúng một lần (đo trên đồng hồ ảo tất định)
+        const step1 = await evalJs(`(() => {
+          const sc = window.__scene;
+          const real = sc.time.now;
+          const a0 = window.__fx ? window.__fx.stats().admitted : 0;
 
-        // Chờ giữa chặng tiến độ và chụp số liệu NGAY trong frame đạt >= 0.35
-        const midData = await inPageTrigger(0.35, "() => 1");
-        const mid = midData.snap[0]?.progress ?? -1;
+          const t0 = real;
+          sc.time.now = t0;
+          sc.room.emit("fx", { kind: "cast", by: "mock-bot-1", skill: "hoa_van_kiem", x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+          const snap0 = sc.windups.snapshot(t0);
+          const s0 = sc.windups.stats();
+
+          const tMid = t0 + ${W} * 0.5;
+          sc.time.now = tMid;
+          sc.windups.update(tMid);
+          const snapMid = sc.windups.snapshot(tMid);
+          const aMid = window.__fx ? window.__fx.stats().admitted : 0;
+
+          const tRel = t0 + ${W} + 1;
+          sc.time.now = tRel;
+          sc.windups.update(tRel);
+          const sRel = sc.windups.stats();
+          const aRel = window.__fx ? window.__fx.stats().admitted : 0;
+
+          // 1.4 Chớp xong: gỡ vòng tại tRel + 250ms (WINDUP_RELEASE_MS = 170ms)
+          const tDone = tRel + 250;
+          sc.time.now = tDone;
+          sc.windups.update(tDone);
+          const sDone = sc.windups.stats();
+
+          sc.time.now = real;
+          return JSON.stringify({ a0, snap0, s0, snapMid, aMid, sRel, aRel, sDone });
+        })()`).then((v) => JSON.parse(v));
+
+        check(
+          step1.s0.alive === 1 && step1.snap0[0]?.phase === "charge",
+          `${tag} chiêu vận: vòng tụ khí hiện ngay (giữ ${step1.s0.alive}, pha ${step1.snap0[0]?.phase})`,
+        );
+        check(step1.snap0[0]?.mine === false, `${tag} vận của người khác không bị coi là của mình`);
+        const mid = step1.snapMid[0]?.progress ?? -1;
         check(mid > 0.3 && mid < 0.85, `${tag} giữa chặng tiến độ ~0,5 (${mid.toFixed(2)})`);
         check(
-          midData.admitted === a0,
-          `${tag} CHƯA có hạt đáp trước khi hết windupMs (nhận thêm ${midData.admitted - a0})`,
+          step1.aMid === step1.a0,
+          `${tag} CHƯA có hạt đáp trước khi hết windupMs (nhận thêm ${step1.aMid - step1.a0})`,
         );
-
-        // Chờ hết windupMs: đáp đúng 1 lần và hạt đáp xuất hiện
-        await until(
-          "(() => { const s = window.__scene.windups.stats(); return s.released >= 1; })()",
-        );
-        r = await layer();
-        const rel1 = r.s.released;
-        check(rel1 === 1, `${tag} hết windupMs: đáp đúng MỘT lần (released ${rel1})`);
         check(
-          (await admitted()) - a0 >= 1,
-          `${tag} hạt đáp có thật sau khi vận xong (nhận ${(await admitted()) - a0} điểm)`,
+          step1.sRel.released === 1,
+          `${tag} hết windupMs: đáp đúng MỘT lần (released ${step1.sRel.released})`,
         );
-
-        // Chờ chớp xong thì gỡ vòng
-        await until("(() => window.__scene.windups.stats().alive === 0)()");
-        r = await layer();
-        check(r.s.alive === 0, `${tag} chớp xong thì gỡ vòng (giữ ${r.s.alive})`);
-        check(r.s.released === rel1, `${tag} không đáp lần hai`);
+        check(
+          step1.aRel - step1.a0 >= 1,
+          `${tag} hạt đáp có thật sau khi vận xong (nhận ${step1.aRel - step1.a0} điểm)`,
+        );
+        check(step1.sDone.alive === 0, `${tag} chớp xong thì gỡ vòng (giữ ${step1.sDone.alive})`);
+        check(step1.sDone.released === step1.sRel.released, `${tag} không đáp lần hai`);
         await reset();
 
         // 2. Chiêu tức thời đi đường cũ: vẽ ngay, không vòng
-        const a1 = await admitted();
-        await emitCast("mock-bot-1", "bon_thach_quyen");
-        await until("(() => (window.__fx ? window.__fx.stats().admitted : 0) > " + a1 + ")()");
-        r = await layer();
-        check(r.s.alive === 0, `${tag} chiêu tức thời KHÔNG có vòng tụ khí (giữ ${r.s.alive})`);
+        const step2 = await evalJs(`(() => {
+          const sc = window.__scene;
+          const a1 = window.__fx ? window.__fx.stats().admitted : 0;
+          sc.room.emit("fx", { kind: "cast", by: "mock-bot-1", skill: "bon_thach_quyen", x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+          const a2 = window.__fx ? window.__fx.stats().admitted : 0;
+          const s = sc.windups.stats();
+          return JSON.stringify({ a1, a2, alive: s.alive });
+        })()`).then((v) => JSON.parse(v));
+
+        check(step2.alive === 0, `${tag} chiêu tức thời KHÔNG có vòng tụ khí (giữ ${step2.alive})`);
         check(
-          (await admitted()) - a1 >= 1,
-          `${tag} chiêu tức thời vẽ hạt ngay như cũ (nhận ${(await admitted()) - a1} điểm)`,
+          step2.a2 - step2.a1 >= 1,
+          `${tag} chiêu tức thời vẽ hạt ngay như cũ (nhận ${step2.a2 - step2.a1} điểm)`,
         );
         await reset();
 
-        // 3. Chiêu vận của MÌNH: nhận ra mine; choáng thì huỷ, KHÔNG đáp
-        const a2 = await admitted();
-        const rel2 = (await layer()).s.released;
-        const fiz2 = (await layer()).s.fizzled;
-        r = await emitAndSnap(await evalJs("window.__scene.sid"));
-        check(r.snap[0]?.mine === true, `${tag} vận của chính mình được nhận ra (mine)`);
+        // 3. Chiêu vận của MÌNH: nhận ra mine; choáng thì huỷ, KHÔNG đáp (đồng hồ ảo)
+        const step3 = await evalJs(`(() => {
+          const sc = window.__scene;
+          const real = sc.time.now;
+          const a0 = window.__fx ? window.__fx.stats().admitted : 0;
+          const sBefore = sc.windups.stats();
 
-        // Kích hoạt choáng NGAY trong frame đạt progress >= 0.15
-        await inPageTrigger(0.15, "(sc) => { sc.onStatus({ list: [['stun', 600]] }); return 1; }");
+          const t0 = real;
+          sc.time.now = t0;
+          sc.room.emit("fx", { kind: "cast", by: sc.sid, skill: "hoa_van_kiem", x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+          const snap0 = sc.windups.snapshot(t0);
 
-        await until(
-          `(() => { const s = window.__scene?.windups?.stats(); return s && s.fizzled > ${fiz2}; })()`,
-        );
-        r = await layer();
+          const tStun = t0 + 400;
+          sc.time.now = tStun;
+          sc.windups.update(tStun);
+          sc.onStatus({ list: [["stun", 2000]] });
+
+          sc.windups.update(tStun);
+          const sFiz = sc.windups.stats();
+
+          const tDone = tStun + 300;
+          sc.time.now = tDone;
+          sc.windups.update(tDone);
+          const sDone = sc.windups.stats();
+          const aDone = window.__fx ? window.__fx.stats().admitted : 0;
+
+          sc.onStatus({ list: [] });
+          sc.time.now = real;
+          return JSON.stringify({ a0, sBefore, snap0, sFiz, sDone, aDone });
+        })()`).then((v) => JSON.parse(v));
+
+        check(step3.snap0[0]?.mine === true, `${tag} vận của chính mình được nhận ra (mine)`);
         check(
-          r.s.fizzled > fiz2,
-          `${tag} mình bị choáng giữa lúc vận: vòng tắt (fizzled ${r.s.fizzled})`,
+          step3.sFiz.fizzled > step3.sBefore.fizzled,
+          `${tag} mình bị choáng giữa lúc vận: vòng tắt (fizzled ${step3.sFiz.fizzled})`,
         );
-
-        // Chờ qua thời gian vòng tắt
-        await until("(() => window.__scene.windups.stats().alive === 0)()");
-        r = await layer();
         check(
-          r.s.released === rel2 && (await admitted()) === a2,
-          `${tag} bị huỷ thì KHÔNG đáp, không hạt (đáp thêm ${r.s.released - rel2}, nhận ${(await admitted()) - a2})`,
+          step3.sDone.released === step3.sBefore.released && step3.aDone === step3.a0,
+          `${tag} bị huỷ thì KHÔNG đáp, không hạt (đáp thêm ${step3.sDone.released - step3.sBefore.released}, nhận ${step3.aDone - step3.a0})`,
         );
-        check(r.s.alive === 0, `${tag} vòng đã gỡ sau khi tắt (giữ ${r.s.alive})`);
-        await evalJs(`window.__scene.onStatus({ list: [] }); 1`);
+        check(step3.sDone.alive === 0, `${tag} vòng đã gỡ sau khi tắt (giữ ${step3.sDone.alive})`);
         await reset();
 
-        // 4. Người khác chết giữa lúc vận: huỷ; rời khỏi state: huỷ
-        const a3 = await admitted();
-        const rel3 = (await layer()).s.released;
-        const fiz3 = (await layer()).s.fizzled;
-        await emitCast("mock-bot-1");
-        await inPageTrigger(
-          0.15,
-          "(sc) => { const p = sc.state.players.get('mock-bot-1'); if (p) p.dead = true; return 1; }",
-        );
-        await until(
-          `(() => { const s = window.__scene?.windups?.stats(); return s && s.fizzled > ${fiz3}; })()`,
-        );
-        r = await layer();
-        check(r.s.fizzled > fiz3, `${tag} người vận chết: vòng tắt (fizzled ${r.s.fizzled})`);
+        // 4. Người khác chết giữa lúc vận: huỷ; rời khỏi state: huỷ (đồng hồ ảo)
+        const step4a = await evalJs(`(() => {
+          const sc = window.__scene;
+          const real = sc.time.now;
+          const a0 = window.__fx ? window.__fx.stats().admitted : 0;
+          const sBefore = sc.windups.stats();
 
-        await until("(() => window.__scene.windups.stats().alive === 0)()");
-        r = await layer();
+          const t0 = real;
+          sc.time.now = t0;
+          sc.room.emit("fx", { kind: "cast", by: "mock-bot-1", skill: "hoa_van_kiem", x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+
+          const tDead = t0 + 400;
+          sc.time.now = tDead;
+          sc.windups.update(tDead);
+          const p = sc.state.players.get("mock-bot-1");
+          if (p) p.dead = true;
+
+          sc.windups.update(tDead);
+          const sFiz = sc.windups.stats();
+
+          const tDone = tDead + 300;
+          sc.time.now = tDone;
+          sc.windups.update(tDone);
+          const sDone = sc.windups.stats();
+          const aDone = window.__fx ? window.__fx.stats().admitted : 0;
+
+          if (p) p.dead = false;
+          sc.time.now = real;
+          return JSON.stringify({ a0, sBefore, sFiz, sDone, aDone });
+        })()`).then((v) => JSON.parse(v));
+
         check(
-          r.s.released === rel3 && (await admitted()) === a3,
-          `${tag} người vận chết thì không đáp (đáp thêm ${r.s.released - rel3})`,
+          step4a.sFiz.fizzled > step4a.sBefore.fizzled,
+          `${tag} người vận chết: vòng tắt (fizzled ${step4a.sFiz.fizzled})`,
         );
-        await evalJs(
-          `(() => { const p = window.__scene.state.players.get("mock-bot-1"); if (p) p.dead = false; return 1; })()`,
+        check(
+          step4a.sDone.released === step4a.sBefore.released && step4a.aDone === step4a.a0,
+          `${tag} người vận chết thì không đáp (đáp thêm ${step4a.sDone.released - step4a.sBefore.released})`,
         );
         await reset();
 
-        const fiz4 = (await layer()).s.fizzled;
-        await emitCast("mock-bot-2");
-        await inPageTrigger(0.15, "(sc) => { sc.state.players.delete('mock-bot-2'); return 1; }");
-        await until(
-          `(() => { const s = window.__scene?.windups?.stats(); return s && s.fizzled > ${fiz4}; })()`,
-        );
-        r = await layer();
+        const step4b = await evalJs(`(() => {
+          const sc = window.__scene;
+          const real = sc.time.now;
+          const sBefore = sc.windups.stats();
+
+          const t0 = real;
+          sc.time.now = t0;
+          sc.room.emit("fx", { kind: "cast", by: "mock-bot-2", skill: "hoa_van_kiem", x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+
+          const tGone = t0 + 400;
+          sc.time.now = tGone;
+          sc.windups.update(tGone);
+          sc.state.players.delete("mock-bot-2");
+
+          sc.windups.update(tGone);
+          const sFiz = sc.windups.stats();
+
+          const tDone = tGone + 300;
+          sc.time.now = tDone;
+          sc.windups.update(tDone);
+          const sDone = sc.windups.stats();
+
+          sc.state.players.set("mock-bot-2", { name: "mock-bot-2", dead: false, px: sc.predX + 60, py: sc.predY + 10, x: sc.predX + 60, y: sc.predY + 10, hp: 10, maxHp: 10, realm: 1, tier: 0 });
+          sc.time.now = real;
+          return JSON.stringify({ sBefore, sFiz, sDone });
+        })()`).then((v) => JSON.parse(v));
+
         check(
-          r.s.fizzled > fiz4,
-          `${tag} người vận biến khỏi state: vòng tắt (fizzled ${r.s.fizzled})`,
+          step4b.sFiz.fizzled > step4b.sBefore.fizzled,
+          `${tag} người vận biến khỏi state: vòng tắt (fizzled ${step4b.sFiz.fizzled})`,
         );
         await reset();
 
-        // 5. Vận lần mới của cùng người thay lần cũ (mỗi người một vòng)
-        await emitCast("mock-bot-3");
-        await inPageTrigger(
-          0.15,
-          "(sc) => { sc.room.emit('fx', { kind: 'cast', by: 'mock-bot-3', skill: 'hoa_van_kiem', x: sc.predX, y: sc.predY, angle: 0, range: 150 }); return 1; }",
-        );
-        await frames(2);
-        r = await layer();
+        // 5. Vận lần mới của cùng người thay lần cũ (mỗi người một vòng, đồng hồ ảo)
+        const step5 = await evalJs(`(() => {
+          const sc = window.__scene;
+          const real = sc.time.now;
+
+          const t0 = real;
+          sc.time.now = t0;
+          sc.room.emit("fx", { kind: "cast", by: "mock-bot-3", skill: "hoa_van_kiem", x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+
+          const t1 = t0 + 450;
+          sc.time.now = t1;
+          sc.windups.update(t1);
+
+          sc.room.emit("fx", { kind: "cast", by: "mock-bot-3", skill: "hoa_van_kiem", x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+          const sAfter = sc.windups.stats();
+          const snapAfter = sc.windups.snapshot(t1);
+
+          sc.time.now = real;
+          return JSON.stringify({ sAfter, snapAfter });
+        })()`).then((v) => JSON.parse(v));
+
         check(
-          r.s.alive === 1 && r.s.replaced >= 1,
-          `${tag} cùng người vận lần mới thì THAY lần cũ (giữ ${r.s.alive}, thay ${r.s.replaced})`,
+          step5.sAfter.alive === 1 && step5.sAfter.replaced >= 1,
+          `${tag} cùng người vận lần mới thì THAY lần cũ (giữ ${step5.sAfter.alive}, thay ${step5.sAfter.replaced})`,
         );
         check(
-          r.snap[0]?.progress < 0.35,
-          `${tag} lần mới tính lại từ đầu (tiến độ ${r.snap[0]?.progress?.toFixed(2)})`,
+          step5.snapAfter[0]?.progress < 0.35,
+          `${tag} lần mới tính lại từ đầu (tiến độ ${step5.snapAfter[0]?.progress?.toFixed(2)})`,
         );
         await reset();
 
@@ -398,39 +455,44 @@ async function main() {
           ["by rỗng", ', by: ""'],
           ["toạ độ quá biên", ", x: 1e9"],
         ]) {
-          r = await emitAndSnap("mock-bot-1", "hoa_van_kiem", extra);
+          const r = await emitAndSnap("mock-bot-1", "hoa_van_kiem", extra);
           check(r.s.alive === 0, `${tag} tin hỏng (${name}): không vòng (giữ ${r.s.alive})`);
         }
-        r = await emitAndSnap("mock-bot-1", "khong_co_chieu_nay");
-        check(r.s.alive === 0, `${tag} chiêu lạ: không vòng`);
+        const rChieuLa = await emitAndSnap("mock-bot-1", "khong_co_chieu_nay");
+        check(rChieuLa.s.alive === 0, `${tag} chiêu lạ: không vòng`);
         await reset();
 
-        // 7. Trần theo bậc: nhiều người cùng vận
-        await evalJs(`(() => { const sc = window.__scene; for (let i = 0; i < 30; i++) {
-          const id = "fake-" + i; sc.state.players.set(id, { name: id, dead: false, px: sc.predX, py: sc.predY, x: sc.predX, y: sc.predY, hp: 10, maxHp: 10, realm: 1, tier: 0 }); } return 1; })()`);
-        await frames(5);
-        for (let i = 0; i < 30; i++) await emitCast(`fake-${i}`);
-        await frames(2);
-        r = await layer();
+        // 7. Trần theo bậc: 30 người cùng vận (đo đồng bộ)
+        const step7 = await evalJs(`(() => {
+          const sc = window.__scene;
+          for (let i = 0; i < 30; i++) {
+            const id = "fake-" + i;
+            sc.state.players.set(id, { name: id, dead: false, px: sc.predX, py: sc.predY, x: sc.predX, y: sc.predY, hp: 10, maxHp: 10, realm: 1, tier: 0 });
+            sc.room.emit("fx", { kind: "cast", by: id, skill: "hoa_van_kiem", x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+          }
+          const s = sc.windups.stats();
+          for (let i = 0; i < 30; i++) sc.state.players.delete("fake-" + i);
+          return JSON.stringify(s);
+        })()`).then((v) => JSON.parse(v));
+
         const cap = BUDGET_TOTAL[q];
         check(
-          r.s.alive <= cap,
-          `${tag} 30 người cùng vận: giữ ${r.s.alive} vòng (<= ${cap} theo bậc)`,
-        );
-        await evalJs(
-          `(() => { const sc = window.__scene; for (let i = 0; i < 30; i++) sc.state.players.delete("fake-" + i); return 1; })()`,
+          step7.alive <= cap,
+          `${tag} 30 người cùng vận: giữ ${step7.alive} vòng (<= ${cap} theo bậc)`,
         );
         await reset();
 
         if (q === "high" && SHOTS) {
-          await evalJs(
-            `(() => { const sc = window.__scene; sc.cameras.main.centerOn(sc.predX, sc.predY); return 1; })()`,
-          );
-          await emitCast("mock-bot-1");
-          await emitCast(await evalJs("window.__scene.sid"));
-          await until(
-            "(() => { const snap = window.__scene.windups.snapshot(window.__scene.time.now); return snap[0] && snap[0].progress >= 0.5; })()",
-          );
+          await evalJs(`(() => {
+            const sc = window.__scene;
+            const t0 = sc.time.now;
+            sc.cameras.main.centerOn(sc.predX, sc.predY);
+            sc.room.emit("fx", { kind: "cast", by: "mock-bot-1", skill: "hoa_van_kiem", x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+            sc.room.emit("fx", { kind: "cast", by: sc.sid, skill: "hoa_van_kiem", x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+            sc.time.now = t0 + ${W} * 0.5;
+            sc.windups.update(sc.time.now);
+            return 1;
+          })()`);
           const png = await send("Page.captureScreenshot", {
             format: "png",
             clip: { x: 480, y: 250, width: 320, height: 200, scale: 2 },
