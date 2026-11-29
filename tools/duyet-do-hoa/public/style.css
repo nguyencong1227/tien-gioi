@@ -28,6 +28,7 @@
 }
 body {
   margin: 0;
+  overflow-x: hidden;
   background: var(--nen);
   color: var(--chu);
   font:
@@ -67,15 +68,18 @@ body {
 }
 .bo-loc label {
   display: flex;
+  flex: 1 1 140px;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
   font-size: 0.8rem;
   color: var(--phu);
 }
 .bo-loc select,
 .bo-loc input[type="search"] {
+  width: 100%;
   min-height: 44px;
-  min-width: 120px;
+  min-width: 0;
   padding: 0 8px;
   font: inherit;
   color: var(--chu);
@@ -84,6 +88,7 @@ body {
   border-radius: 8px;
 }
 .bo-loc .o-chon {
+  flex: 0 0 auto;
   flex-direction: row;
   align-items: center;
   gap: 6px;
@@ -272,13 +277,8 @@ button.bo {
 .thong-bao[hidden] {
   display: none;
 }
-@media (min-width: 900px) {
+@media (min-width: 1700px) {
   .danh-sach {
     grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (min-width: 1500px) {
-  .danh-sach {
-    grid-template-columns: repeat(3, 1fr);
   }
 }
