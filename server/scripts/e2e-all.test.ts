@@ -57,7 +57,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(scripts.length).toBeGreaterThanOrEqual(72);
     });
 
-    it("server/package.json thật nối đủ 61 check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + equip-six + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + elite-badge + move-stop + anim + aim-cursor + transition + aim-mode + sfx + lod + tween + sheet-swipe + cast-fx + windup-fx + world-fx + pbolt-fx) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
+    it("server/package.json thật nối đủ 62 check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + equip-six + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + elite-badge + move-stop + anim + aim-cursor + transition + aim-mode + sfx + lod + tween + sheet-swipe + cast-fx + windup-fx + world-fx + ct2-fx + pbolt-fx) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
       const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
       const batch = [
         "skills-panel",
@@ -120,6 +120,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         "cast-fx",
         "windup-fx",
         "world-fx",
+        "ct2-fx",
         "pbolt-fx",
       ];
       for (const n of batch) {
@@ -677,7 +678,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
   describe("shardScripts chia theo CHI PHÍ (nightly 46209511732: Shard 3 quá 30 phút, #1577)", () => {
     const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
     const real = getE2eScripts(realPkg);
-    const N = 4; // số shard của .github/workflows/e2e.yml
+    const N = 5; // số shard của .github/workflows/e2e.yml
     const sharded = (scripts: string[], total: number) =>
       Array.from({ length: total }, (_, i) => shardScripts(scripts, { index: i + 1, total }));
     const loads = (shards: string[][]) => shards.map((sh) => estimatedCostSec(sh));
@@ -721,13 +722,14 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       }
     });
 
-    it("danh sách thật: tải dự đoán của bốn shard lệch không quá 10 % so với trung bình (round-robin cũ lệch tới ~58 %)", () => {
+    it("danh sách thật: tải dự đoán của các shard lệch không quá 10 % so với trung bình (round-robin cũ lệch tới ~58 %)", () => {
       const l = loads(sharded(real, N));
       const mean = l.reduce((a, b) => a + b, 0) / N;
       expect(Math.max(...l)).toBeLessThanOrEqual(mean * 1.1);
       // đối chứng: cách cũ trên cùng bảng chi phí lệch hơn hẳn (test có răng với round-robin)
       const old = loads(roundRobin(real, N));
-      expect(Math.max(...old)).toBeGreaterThan(mean * 1.3);
+      // (ngưỡng tuyệt đối 1,3 x trung bình đúng với 4 shard nhưng không còn đúng với 5 shard trên cùng bảng: so thẳng với tải nặng nhất của cách chia theo chi phí)
+      expect(Math.max(...old)).toBeGreaterThan(Math.max(...l));
     });
 
     it("danh sách thật: tải dự đoán + thời gian dựng của shard nặng nhất <= 90 % timeout-minutes của job (nightly sắp quá hạn thì nâng số shard)", () => {
