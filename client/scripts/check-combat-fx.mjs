@@ -304,8 +304,12 @@ try {
      * Chạy `js` TRONG trang rồi chụp ở khung hình KẾ TIẾP (snapshotArea chạy sau lần vẽ tới):
      * đo theo khung hình chứ không theo đồng hồ tường nên không lệch khi máy bận
      * (chữ bay mờ dần theo thời gian thật, mà vòng CDP có thể chậm hàng trăm ms).
+     * `freeze` = ĐÓNG BĂNG cảnh (scene.pause) từ lúc phát tới lúc chụp rồi resume: chữ / hạt giữ đúng trạng thái lúc vừa phát (alpha 1,
+     * 0 ms trôi) nên số điểm ảnh KHÔNG phụ thuộc thời gian khung. Chỉ dùng cho đòn phát thẳng bằng onHitFx; đổi state (hồi máu, quái
+     * biến mất) cần vòng update chạy để sinh hiệu ứng nên KHÔNG đóng băng. Đo CI / 1 lõi 30/11: khung chậm 250-600 ms làm chữ đã mờ
+     * (alpha 0,32) ở ảnh chụp đầu nên điểm ảnh đỏ rơi về nền; đóng băng cho +152 đỏ / +480 vàng ổn định ở ms 0 và 45.
      */
-    const act = (js, name) =>
+    const act = (js, name, freeze = false) =>
       evalJs(`new Promise((resolve) => {
         const sc = window.__scene, w = sc.game.canvas.width, h = sc.game.canvas.height;
         window.__actShakeSeen = false;
@@ -317,6 +321,7 @@ try {
           window.__actShakeSeen = true;
         }
         window.__actFloats = window.__fx ? window.__fx.stats().floatsActive : 0;
+        ${freeze ? "sc.scene.pause(); setTimeout(() => sc.scene.resume(), 8000);" : ""}
         sc.game.renderer.snapshotArea(0, 0, w, h, (img) => {
           if (sc.cameras.main.shakeEffect && sc.cameras.main.shakeEffect.isRunning) {
             window.__actShakeSeen = true;
@@ -328,6 +333,7 @@ try {
           const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
           const x = c.getContext("2d"); x.drawImage(img, 0, 0);
           window[${JSON.stringify(name)}] = x.getImageData(0, 0, c.width, c.height).data;
+          ${freeze ? "sc.scene.resume();" : ""}
           resolve(1);
         });
       })`);
@@ -392,7 +398,7 @@ try {
     // 1) Mình đánh thường: tia lửa + chữ, KHÔNG rung
     await snap("pre1");
     const white0 = await count("pre1", WHITE);
-    await act(dmgJs({ target: "quai-1", amount: 12 }, true), "s1");
+    await act(dmgJs({ target: "quai-1", amount: 12 }, true), "s1", true);
     let n = await evalJs("window.__actPeakAlive");
     check(n > 0 && n <= 8, `[${vp.name}] đòn thường: ${n} hạt sống (hit-spark 8)`);
     check(!(await shaking()), `[${vp.name}] đòn thường không rung màn hình`);
@@ -461,7 +467,7 @@ try {
     await settle();
 
     // 2) Mình chí mạng: nhiều hạt hơn + rung nhẹ
-    await act(dmgJs({ target: "quai-1", amount: 40, crit: true }, true), "s2");
+    await act(dmgJs({ target: "quai-1", amount: 40, crit: true }, true), "s2", true);
     n = await evalJs("window.__actPeakAlive");
     check(n > 8 && n <= 16, `[${vp.name}] chí mạng của mình: ${n} hạt (hit-heavy 16)`);
     check(Boolean(await shaking()), `[${vp.name}] chí mạng của mình: màn hình rung nhẹ`);
@@ -470,10 +476,9 @@ try {
     );
     check(/Bạo!\s*40/.test(critTxt), `[${vp.name}] chí mạng: có chữ "Bạo! 40" (${critTxt})`);
     let c = (await count("s2", GOLD)) - base0.gold;
-    const s2Gold = await count("s2", GOLD);
     check(
-      c > 20 || s2Gold > 20,
-      `[${vp.name}] chí mạng: ${c} điểm ảnh vàng tăng (tổng ${s2Gold}), đúng màu chữ "Bạo!" trên canvas`,
+      c > 150,
+      `[${vp.name}] chí mạng: ${c} điểm ảnh vàng TĂNG so với nền (${base0.gold}), đúng màu chữ "Bạo!" trên canvas (> 150)`,
     );
     await settle();
 
@@ -485,17 +490,16 @@ try {
     await settle();
 
     // 4) Mình bị đánh nặng (>= 15 % khí huyết tối đa 2500): hạt đỏ + rung; bị đánh nhẹ: không rung
-    await act(dmgJs({ target: "mock-session-01", amount: 500, toPlayer: true }, false), "s4");
+    await act(dmgJs({ target: "mock-session-01", amount: 500, toPlayer: true }, false), "s4", true);
     check(Boolean(await shaking()), `[${vp.name}] bị đòn nặng (500 / 2500): màn hình rung`);
     const hurtTxt = await evalJs(
       `window.__actFloatTexts && window.__actFloatTexts.length ? window.__actFloatTexts.join('|') : ''`,
     );
     check(/500/.test(hurtTxt), `[${vp.name}] bị đòn nặng: có chữ "500" (${hurtTxt})`);
     c = (await count("s4", RED)) - base0.red;
-    const s4Red = await count("s4", RED);
     check(
-      c > 10 || s4Red > 10,
-      `[${vp.name}] bị đòn nặng: ${c} điểm ảnh đỏ tăng (tổng ${s4Red}), đúng màu chữ sát thương trên canvas`,
+      c > 50,
+      `[${vp.name}] bị đòn nặng: ${c} điểm ảnh đỏ TĂNG so với nền (${base0.red}), đúng màu chữ sát thương trên canvas (> 50)`,
     );
     await settle();
 
