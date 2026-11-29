@@ -55,6 +55,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:move-stop": 45,
   "e2e:anim": 20, // ước (chưa có số đo CI đầy đủ)
   "e2e:transition": 20,
+  "e2e:sheet-swipe": 300,
   "e2e:forge-shop": 39,
   "e2e:limbo-dream": 38,
   "e2e:chieu-dau": 32,
@@ -89,7 +90,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:sfx": 40,
   "e2e:lod": 50,
   "e2e:tween": 46,
-  "e2e:ct2-fx": 40, // ước (chưa có số đo CI đầy đủ)
+  "e2e:ct2-fx": 69,
   "e2e:dau-thai-moi": 9,
   "e2e:quest-log": 9,
   "e2e:chat-title": 8,
