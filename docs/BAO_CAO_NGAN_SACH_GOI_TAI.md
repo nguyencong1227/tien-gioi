@@ -62,12 +62,14 @@ Họ `shared/src` (tổng 67,82 KiB): `skills*` 14,76 · `quests` 11,28 · `item
 
 | Cắt khỏi gói client                               | Tổng mã | Giảm      | Ghi chú                                              |
 | ------------------------------------------------- | ------- | --------- | ---------------------------------------------------- |
-| `QuestDef.talk` (`quests.ts`, 61 khối)            | 548,49  | -8,82     | 78 % gzip của `quests.ts` là lời thoại               |
+| `QuestDef.talk` (`quests.ts`, 60 khối dữ liệu)            | 548,49  | -8,82     | 78 % gzip của `quests.ts` là lời thoại               |
 | `NpcDef.dialog` (`npcs.ts`, 27 khối)              | 551,24  | -6,07     | 96 % gzip của `npcs.ts` là lời chào                  |
 | cả hai                                            | 542,16  | -15,15    | khởi động còn 201,55                                 |
-| cả hai + `SectQuest.talk` (`sect-depth.ts`, 13)   | 541,54  | **-15,77**| khởi động còn **200,93** (dư 19,07 so với trần 220)  |
+| cả hai + `SectQuest.talk` (`sect-depth.ts`, 12 khối dữ liệu)   | 541,54  | **-15,77**| khởi động còn **200,93** (dư 19,07 so với trần 220)  |
 
 Vì sao an toàn về hành vi: `grep` trong `client/src` (không kể test) không có chỗ nào đọc `.talk` của nhiệm vụ / nhiệm vụ tông môn hay `dialog` của NPC (`ui.ts:805 r.dialog` là kết quả phục kích, không phải `NpcDef`); máy chủ gửi lời thoại qua tin `dialog` (`server/src/systems/npc.ts:91,181`). Đề xuất lớn hơn con số hiện tại: chữ chiếm phần lớn mỗi nhiệm vụ / NPC mới, nên chương 7-10 (nhiều văn bản) tiết kiệm thêm theo tỉ lệ.
+
+> **Trạng thái (30/11, issue #1658):** A chốt cách (b) **bằng AST** và P1 đã làm: `client/build/strip-server-text.ts`. Số "61" / "13" khối ở bản thử là biểu thức chính quy đếm lẫn khai báo KIỂU (`talk: {...}` ở `quests.ts` và `sect-depth.ts`); khối dữ liệu thật là **60 / 27 / 12** (khớp `QUESTS.length`, `NPCS.length`, `SECT_QUESTS.length`). Build thật có plugin cho đúng số đo thử: tổng mã **541,54 KiB**, khởi động **200,93 KiB** (trần giữ 560 / 220).
 
 Hai cách làm (A quyết):
 
