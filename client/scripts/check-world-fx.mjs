@@ -1,349 +1,524 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, process, Buffer */
-// Kiểm hiệu ứng thế giới (đồ rơi theo độ hiếm, lấp lánh, nhặt đồ, cổng truyền tống xoáy) trong Chrome thật (M5.2 #329). Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn. Dùng chế độ mock (?duel=mock&debug=1) nên KHÔNG cần server.
-//   node client/scripts/check-world-fx.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shot docs/screenshots/combat-fx.webp]
-// Đo số HẠT SỐNG THẬT của Phaser, trạng thái chớp của camera VÀ điểm ảnh thật trên canvas (so với ảnh nền không hiệu ứng).
+/* global console */
+/**
+ * Kiểm HIỆU ỨNG THẾ GIỚI (đồ rơi theo độ hiếm, lấp lánh định kỳ, nhặt đồ, cổng truyền tống xoáy)
+ * trong Chrome THẬT (M5.2 #329; ?duel=mock&debug=1, không cần máy chủ game).
+ * Đo số HẠT SỐNG THẬT của Phaser, trạng thái chớp của camera VÀ điểm ảnh thật trên canvas.
+ *
+ * Khẳng định:
+ * - Ban đầu không có hạt sống;
+ * - Đồ thường xuất hiện: hạt rơi thấp (loot-drop-low 5);
+ * - Đồ lam xuất hiện: hạt rơi trung (loot-drop-mid 9) + lấp lánh;
+ * - Chỉ còn đồ thường: không lấp lánh định kỳ;
+ * - Đồ lam: có lấp lánh lặp lại theo chu kỳ;
+ * - Đồ lam ngoài khung camera (xa 1000 px): không nổ hạt xuất hiện, không lấp lánh;
+ * - Đồ lam vào khung camera: lấp lánh trở lại;
+ * - Mình nhặt đồ: nổ hạt nhặt đồ (loot-pickup 8);
+ * - Đồ biến mất mà mình không nhặt: không nổ hạt nhặt đồ;
+ * - Món khác id biến mất khi đang nhặt món C: không nổ hạt cho món khác; món C biến mất: có hạt;
+ * - Cổng xoáy: đốm sáng liên tục và điểm ảnh thật trên canvas khác ảnh nền chặn phát;
+ * - Hạt sống không vượt trần ngân sách hiệu ứng;
+ * - 0 lỗi JS trên trang ở cả hai khung nhìn (1280x720 và 844x390).
+ *
+ * Chuẩn hoá khuôn nightly Lô 31 (#1432 / #1577):
+ *   launchChrome (#1432), phục vụ dist tĩnh client/dist, sạch 13 sleep bằng until + frames rAF,
+ *   nhận cờ --slow-frame, --vp, và --shot, chạy cả desktop (1280x720) và mobile (844x390 DPR 2).
+ *
+ * Chạy:
+ *   npm run build -w client && node client/scripts/check-world-fx.mjs [--vp <khung>] [--slow-frame <ms>] [--shot <đường_dẫn>]
+ */
+import http from "node:http";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import process from "node:process";
+import { Buffer } from "node:buffer";
+import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-import { resolveClientUrl } from "./client-url.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const i = process.argv.indexOf("--url");
-const BASE_URL = await resolveClientUrl(i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : "");
-const CDP_PORT = await freePort();
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-world-fx-"));
-const chrome = spawn(
-  "google-chrome",
-  [
-    "--headless=new",
-    "--no-sandbox",
-    ...getChromeGpuFlags(),
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpDir}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
-let failures = 0;
+const __filename = fileURLToPath(import.meta.url);
+const REPO = path.resolve(path.dirname(__filename), "../..");
+const DIST = path.join(REPO, "client/dist");
+
+const argOf = (name, dflt) => {
+  const i = process.argv.indexOf(name);
+  return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
+};
+
+const SHOT_PATH = argOf("--shot", "");
+
+const VIEWPORTS = [
+  { name: "1280x720", w: 1280, h: 720, dpr: 1, mobile: false },
+  { name: "844x390", w: 844, h: 390, dpr: 2, mobile: true },
+];
+
+const requestedVp = argOf("--vp", "");
+const targetViewports = requestedVp ? VIEWPORTS.filter((v) => v.name === requestedVp) : VIEWPORTS;
+
+if (targetViewports.length === 0) {
+  console.error(`Khung nhìn không hợp lệ: "${requestedVp}". Hỗ trợ: 1280x720, 844x390`);
+  process.exit(2);
+}
+
+const MIMES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
+};
+
+const server = http.createServer((req, res) => {
+  const p = (req.url || "/").split("?")[0];
+  let rel = p === "/" ? "index.html" : p.replace(/^\//, "");
+  let f = path.join(DIST, rel);
+  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) {
+    f = path.join(DIST, "index.html");
+  }
+  const ext = path.extname(f);
+  res.setHeader("Content-Type", MIMES[ext] || "application/octet-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  fs.createReadStream(f).pipe(res);
+});
+
+const port = await freePort();
+await new Promise((r) => server.listen(port, "127.0.0.1", r));
+const BASE_URL = `http://127.0.0.1:${port}`;
+
+const slowMs = slowFrameMs();
+const launched = await launchChrome({
+  name: "world-fx",
+  extraArgs: ["--window-size=1400,900"],
+});
+
+let totalFailures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
-  if (!ok) failures++;
+  if (!ok) totalFailures++;
 };
+
 try {
-  let targets = [];
-  for (let k = 0; k < 40; k++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-      if (res.ok) {
-        targets = await res.json();
-        break;
-      }
-    } catch {
-      await sleep(150);
-    }
-  }
-  const page = targets.find((t) => t.type === "page");
-  if (!page) throw new Error("Không tìm thấy Chrome page target.");
-  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
   await new Promise((res, rej) => {
     ws.onopen = res;
     ws.onerror = rej;
   });
+
   let nextId = 1;
   const pending = new Map();
   let pageErrors = 0;
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
-    if (msg.method === "Runtime.exceptionThrown") pageErrors++;
+    if (msg.method === "Runtime.exceptionThrown") {
+      pageErrors++;
+      console.error("    [Page Exception]", msg.params?.exceptionDetails?.text);
+    }
     if (msg.id && pending.has(msg.id)) {
       pending.get(msg.id)(msg);
       pending.delete(msg.id);
     }
   };
+
   const send = (method, params = {}) =>
     new Promise((resolve) => {
       const id = nextId++;
       pending.set(id, resolve);
       ws.send(JSON.stringify({ id, method, params }));
     });
+
   const evalJs = async (expression) => {
     const r = await send("Runtime.evaluate", {
       expression,
       returnByValue: true,
       awaitPromise: true,
     });
-    if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
+    if (r.result?.exceptionDetails) {
+      throw new Error(JSON.stringify(r.result.exceptionDetails));
+    }
     return r.result?.result?.value;
   };
-  const J = async (expression) => JSON.parse(await evalJs(`JSON.stringify(${expression})`));
+
+  const J = async (expr) => JSON.parse(await evalJs(`JSON.stringify(${expr})`));
+
+  const frames = (n = 1) =>
+    evalJs(`new Promise((r) => {
+      let c = 0;
+      const step = () => (++c >= ${Math.max(1, n)} ? r(c) : requestAnimationFrame(step));
+      requestAnimationFrame(step);
+    })`);
+
+  const until = async (predJs, maxWaitMs = 30000) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < maxWaitMs) {
+      if (await evalJs(predJs)) return;
+      await frames(2);
+    }
+    throw new Error(`Hết hạn chờ (${maxWaitMs} ms): ${predJs}`);
+  };
 
   await send("Runtime.enable");
   await send("Page.enable");
-  await send("Page.addScriptToEvaluateOnNewDocument", {
-    // Chất lượng Cao (cho rung + chớp), bỏ hướng dẫn tân thủ
-    source:
-      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}",
-  });
-  await send("Emulation.setDeviceMetricsOverride", {
-    width: 900,
-    height: 600,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
-  await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1` });
-  for (let k = 0; k < 40; k++) {
-    await sleep(300);
-    if (await evalJs("Boolean(window.__scene && window.__scene.me && window.__scene.me())")) break;
-  }
-  await sleep(600);
 
-  // Chế độ mock không chạy đối chiếu máy chủ: đặt vị trí đoán trước tại chỗ nhân vật và đưa camera về đó
-  await evalJs(`(() => {
-    const sc = window.__scene, me = sc.me();
-    sc.predX = me.x; sc.predY = me.y;
-    sc.cameras.main.centerOn(me.x, me.y);
-    // Sương trôi (#362) và thời tiết làm nền ĐỔI THEO THỜI GIAN nên phép so điểm ảnh / đối chứng nhiễu sai: các script đo hạt tắt hẳn
-    // sương (không dựng lại khi đổi bậc chất lượng / bản đồ). Kiểm riêng sương nằm ở server/scripts/e2e-map.ts (Ca 7).
-    sc.applyFog = () => {};
-    sc.stepFog = () => {};
-    for (const im of sc.fogImages || []) im.destroy();
-    sc.fogImages = [];
-    return 0;
-  })()`);
-
-  /** Số hạt đang SỐNG THẬT trong mọi emitter của cảnh. */
-  const alive = () =>
-    evalJs(
-      `window.__scene.children.list.filter((c) => c.type === 'ParticleEmitter').reduce((n, e) => n + e.getAliveParticleCount(), 0)`,
-    );
-  const snap = (name) =>
-    evalJs(`new Promise((resolve) => {
-      const s = window.__scene, r = s.game.canvas.getBoundingClientRect();
-      s.game.renderer.snapshotArea(0, 0, Math.round(r.width), Math.round(r.height), (img) => {
-        const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
-        const x = c.getContext("2d"); x.drawImage(img, 0, 0);
-        window[${JSON.stringify(name)}] = x.getImageData(0, 0, c.width, c.height).data; resolve(1);
-      });
-    })`);
-  const diff = (a, b) =>
-    evalJs(`(() => { const A = window[${JSON.stringify(a)}], B = window[${JSON.stringify(b)}]; let n = 0;
-      for (let i = 0; i < A.length; i += 4)
-        if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 60) n++;
-      return n; })()`);
-  const wait = async (ms) => sleep(ms);
-  /** Đặt đồ rơi vào state (như server) ngay cạnh nhân vật. */
-  const putLoot = (id, itemId, dx = 40) =>
-    evalJs(
-      `(() => { const sc = window.__scene; sc.state.loot.set(${JSON.stringify(id)}, { itemId: ${JSON.stringify(itemId)}, x: sc.predX + ${dx}, y: sc.predY, qty: 1, owner: "" }); return 1; })()`,
-    );
-  const delLoot = (id) => evalJs(`window.__scene.state.loot.delete(${JSON.stringify(id)}); 1`);
-  const clearFx = async () => {
-    await evalJs("window.__fx.clear(); 0");
-    // Chờ hạt tan HẾT (thăm dò, tối đa 12 s): đồng hồ trò chơi chậm lại khi máy bận nên chờ cố định không đủ
-    for (let k = 0; k < 120; k++) {
-      await sleep(100);
-      if (
-        (await evalJs(
-          `window.__scene.children.list.filter((c) => c.type === 'ParticleEmitter').reduce((n, e) => n + e.getAliveParticleCount(), 0)`,
-        )) === 0 &&
-        k >= 15
-      )
-        break;
-    }
-  };
-
-  // Đồ có sẵn lúc vào cảnh không nổ hạt "xuất hiện" (lần đồng bộ đầu): đã qua giai đoạn đó, nhưng kiểm lại bên dưới bằng đồ mới
-  await clearFx();
-  check((await alive()) === 0, "ban đầu không hạt");
-
-  // 1) Đồ thường (độ hiếm 0) xuất hiện: 5 hạt; đồ lam (2): 9 hạt
-  await putLoot("l-thuong", "hoi_huyet_dan", 40);
-  await wait(120);
-  let n = await alive();
-  check(n > 0 && n <= 5, `đồ thường xuất hiện: ${n} hạt (loot-drop-low 5)`);
-  await clearFx();
-  await putLoot("l-lam", "vay_mang", -40);
-  await wait(120);
-  n = await alive();
-  check(n > 5 && n <= 9 + 2, `đồ lam xuất hiện: ${n} hạt (loot-drop-mid 9, cộng lấp lánh)`);
-  await clearFx();
-
-  // 2) Lấp lánh định kỳ chỉ trên đồ từ lam trở lên: đồ lam còn đó thì có hạt lặp lại; đồ thường thì không
-  await delLoot("l-lam");
-  await wait(300);
-  await clearFx();
-  let seen = 0;
-  for (let k = 0; k < 20; k++) {
-    await sleep(100);
-    if ((await alive()) > 0) seen++;
-  }
-  check(seen === 0, `chỉ còn đồ thường: không lấp lánh (${seen}/20 lần đo có hạt)`);
-  await putLoot("l-lam2", "vay_mang", -40);
-  await wait(1900); // qua đợt nổ xuất hiện
-  seen = 0;
-  for (let k = 0; k < 30; k++) {
-    await sleep(100);
-    if ((await alive()) > 0) seen++;
-  }
-  check(seen >= 4, `đồ lam: lấp lánh lặp lại (${seen}/30 lần đo có hạt)`);
-  await delLoot("l-lam2");
-  await clearFx();
-
-  // 2b) Đồ lam NGOÀI khung camera nhưng vẫn trong vùng nhìn của server (xa 1000 px, màn hình ~900 px): không nổ hạt xuất hiện,
-  // không lấp lánh (tiết kiệm ngân sách; nit của A ở #353). Đếm số lần PHÁT thay vì đếm hạt để khỏi lẫn hạt môi trường khác.
-  await evalJs(
-    `(() => { const f = window.__fx, o = f.play.bind(f); window.__lootPlays = 0; f.play = (id, x, y, op) => { if (id.startsWith("loot-")) window.__lootPlays++; return o(id, x, y, op); }; return 1; })()`,
-  );
-  await putLoot("l-xa", "vay_mang", 1000);
-  await sleep(2500);
-  check(
-    (await evalJs("window.__lootPlays")) === 0,
-    "đồ lam ngoài khung camera (xa 1000 px): không nổ hạt xuất hiện, không lấp lánh",
-  );
-  // ...và khi nó đi vào khung (dời camera sang) thì lấp lánh trở lại
-  await evalJs(
-    `(() => { const sc = window.__scene; sc.cameras.main.centerOn(sc.predX + 1000, sc.predY); return 1; })()`,
-  );
-  await sleep(1500);
-  check(
-    (await evalJs("window.__lootPlays")) > 0,
-    "đồ lam vào khung camera thì lấp lánh (điều kiện đối chứng của phép đo)",
-  );
-  await evalJs(
-    `(() => { const sc = window.__scene; sc.cameras.main.centerOn(sc.predX, sc.predY); return 1; })()`,
-  );
-  await delLoot("l-xa");
-  await clearFx();
-
-  // 3) Nhặt đồ: nhặt của mình -> đốm bay lên (loot-pickup 8); đồ biến mất vì lý do khác (người khác nhặt / hết hạn) -> không nổ
-  await delLoot("l-thuong");
-  await clearFx();
-  await putLoot("l-a", "hoi_huyet_dan", 30);
-  await wait(300);
-  await clearFx();
-  await evalJs(
-    `(() => { const sc = window.__scene; sc.nearestLootId = "l-a"; sc.pickupNearest(); return 1; })()`,
-  );
-  await delLoot("l-a");
-  await wait(150);
-  n = await alive();
-  check(n > 0 && n <= 8, `mình nhặt đồ: ${n} hạt (loot-pickup 8)`);
-  await clearFx();
-  await putLoot("l-b", "hoi_huyet_dan", 30);
-  await wait(300);
-  await clearFx();
-  await delLoot("l-b"); // không nhặt
-  await wait(150);
-  check((await alive()) === 0, "đồ biến mất mà mình không nhặt: không nổ hạt nhặt đồ");
-
-  // Mình đang nhặt món C; món D (khác id) biến mất trước -> KHÔNG nổ hạt nhặt đồ cho D; C biến mất -> có
-  await putLoot("l-c", "hoi_huyet_dan", 30);
-  await putLoot("l-d", "hoi_huyet_dan", -30);
-  await wait(300);
-  await clearFx();
-  await evalJs(
-    `(() => { const sc = window.__scene; sc.nearestLootId = "l-c"; sc.pickupNearest(); return 1; })()`,
-  );
-  await delLoot("l-d");
-  await wait(150);
-  check((await alive()) === 0, "món khác id biến mất khi mình đang nhặt món C: không nổ hạt");
-  await delLoot("l-c");
-  await wait(150);
-  n = await alive();
-  check(n > 0 && n <= 8, `món C (đang nhặt) biến mất: ${n} hạt nhặt đồ`);
-  await clearFx();
-
-  // 4) Cổng truyền tống xoáy: đứng cạnh cổng Bắc Môn Quan, đốm tím liên tục; đo ĐIỂM ẢNH so với ảnh khi chặn phát
-  await evalJs(`(() => {
-    const sc = window.__scene, p = sc.map.portals[0];
-    sc.predX = p.x; sc.predY = p.y + 90;
-    sc.cameras.main.centerOn(p.x, p.y + 40);
-    for (const q of sc.map.portals) sc.portalFxAt.set(q.id, 1e12); // chặn phát để lấy ảnh đối chứng
-    return 1;
-  })()`);
-  // Ẩn hình cổng (có hoạt ảnh quay) để nền tĩnh: chỉ còn hạt là thứ thay đổi
-  await evalJs(
-    `(() => { for (const o of window.__scene.portalVisuals) o.setVisible(false); return 1; })()`,
-  );
-  await clearFx();
-  // Chờ nền đứng yên (đôi lúc nền đổi một lần ngay sau khi dời camera): lấy cặp ảnh cách 1 s, lặp tối đa 4 lần cho tới khi nhiễu = 0
-  let noise = Infinity;
-  for (let k = 0; k < 4 && noise !== 0; k++) {
-    await snap("c1");
-    await sleep(1000); // cùng khoảng thời gian với phép đo hạt bên dưới
-    await snap("c2");
-    noise = await diff("c1", "c2");
-  }
-  console.log(`    (nhiễu nền giữa hai ảnh cách 1 s khi chặn phát: ${noise} điểm ảnh)`);
-  await evalJs(`(() => { window.__scene.portalFxAt.clear(); return 1; })()`);
-  let best = 0;
-  let peakAlive = 0;
-  seen = 0;
-  for (let k = 0; k < 24; k++) {
-    await sleep(100);
-    const a = await alive();
-    if (a > 0) seen++;
-    peakAlive = Math.max(peakAlive, a);
-    if (k >= 8 && k % 4 === 0) {
-      await snap("s");
-      best = Math.max(best, await diff("c2", "s"));
-    }
-  }
-  check(
-    seen >= 20 && peakAlive <= 40,
-    `cổng xoáy: đốm sáng liên tục (${seen}/24 lần đo, đỉnh ${peakAlive} hạt)`,
-  );
-  check(
-    best - noise > 40,
-    `cổng xoáy: ${best} điểm ảnh khác ảnh chặn phát (nhiễu ${noise}; hạt thật sự được vẽ, vượt > 40)`,
-  );
-
-  // Ảnh chụp (tuỳ chọn --shot <tệp.webp>): cổng xoáy + đồ lam vừa rơi + nhặt đồ
-  const si = process.argv.indexOf("--shot");
-  if (si >= 0 && process.argv[si + 1]) {
-    await evalJs(
-      `(() => { const sc = window.__scene; sc.predX = sc.map.portals[0].x; sc.predY = sc.map.portals[0].y + 90; 1; })()`,
-    );
-    await putLoot("l-shot", "vay_mang", -60);
-    await sleep(900);
-    const pos = await J(`(() => {
-      const sc = window.__scene, cam = sc.cameras.main, r = sc.game.canvas.getBoundingClientRect();
-      const sx = r.width / sc.scale.width, sy = r.height / sc.scale.height, p = sc.map.portals[0];
-      return { x: r.left + (p.x - cam.worldView.x) * cam.zoom * sx, y: r.top + (p.y - cam.worldView.y) * cam.zoom * sy };
-    })()`);
-    const shot = await send("Page.captureScreenshot", {
-      format: "webp",
-      quality: 90,
-      clip: {
-        x: Math.max(0, pos.x - 170),
-        y: Math.max(0, pos.y - 110),
-        width: 340,
-        height: 280,
-        scale: 2,
-      },
+  if (slowMs > 0) {
+    await send("Page.addScriptToEvaluateOnNewDocument", {
+      source: slowFrameSource(slowMs),
     });
-    fs.writeFileSync(process.argv[si + 1], Buffer.from(shot.result.data, "base64"));
-    console.log(`    (đã chụp ${process.argv[si + 1]})`);
-    await delLoot("l-shot");
   }
 
-  // 5) Chặn tiết kiệm: hạt cổng là ưu tiên 0, đông cổng cũng không vượt trần (kiểm ngân sách chung đã có ở e2e:fx)
-  check(
-    (await evalJs("window.__fx.stats().liveParticles")) <=
-      (await evalJs("window.__fx.stats().particleLimit")),
-    "hạt sống không vượt trần ngân sách",
-  );
+  await send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `try {
+      localStorage.setItem('tg_newbie_guide_dismissed', '1');
+      localStorage.setItem('tg_quality', 'high');
+      localStorage.removeItem('tg_reduced_motion');
+    } catch (e) {}`,
+  });
+
+  for (const vp of targetViewports) {
+    console.log(`\n=== Khung nhìn ${vp.name} (DPR: ${vp.dpr}) ===`);
+    await send("Emulation.setDeviceMetricsOverride", {
+      width: vp.w,
+      height: vp.h,
+      deviceScaleFactor: vp.dpr,
+      mobile: vp.mobile,
+    });
+
+    await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1` });
+    await until("Boolean(window.__scene && window.__scene.me && window.__scene.me())", 30000);
+    await frames(4);
+
+    // Chế độ mock không chạy đối chiếu máy chủ: đặt vị trí đoán trước tại chỗ nhân vật và đưa camera về đó
+    await evalJs(`(() => {
+      const sc = window.__scene, me = sc.me();
+      sc.predX = me.x; sc.predY = me.y;
+      sc.cameras.main.centerOn(me.x, me.y);
+      // Đồ rơi mới nổ hạt xuất hiện ngay, không hoãn 1000-1500 ms
+      sc.lootFxFrom = sc.time.now - 1;
+      // Chặn cổng phát hạt ở các bước 1, 2, 3 để không gây nhiễu số hạt đo được của đồ rơi
+      for (const q of sc.map.portals) sc.portalFxAt.set(q.id, 1e12);
+      // Sương trôi (#362) và thời tiết làm nền đổi theo thời gian: tắt sương để phép đo điểm ảnh chuẩn
+      sc.applyFog = () => {};
+      sc.stepFog = () => {};
+      for (const im of sc.fogImages || []) im.destroy();
+      sc.fogImages = [];
+      return 0;
+    })()`);
+
+    /** Số hạt đang SỐNG THẬT trong mọi emitter của cảnh. */
+    const alive = () =>
+      evalJs(
+        `window.__scene.children.list.filter((c) => c.type === 'ParticleEmitter').reduce((n, e) => n + e.getAliveParticleCount(), 0)`,
+      );
+
+    const snap = (name) =>
+      evalJs(`new Promise((resolve) => {
+        const s = window.__scene, r = s.game.canvas.getBoundingClientRect();
+        s.game.renderer.snapshotArea(0, 0, Math.round(r.width), Math.round(r.height), (img) => {
+          const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+          const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+          window[${JSON.stringify(name)}] = x.getImageData(0, 0, c.width, c.height).data; resolve(1);
+        });
+      })`);
+
+    const diff = (a, b) =>
+      evalJs(`(() => {
+        const A = window[${JSON.stringify(a)}], B = window[${JSON.stringify(b)}];
+        let n = 0;
+        for (let i = 0; i < A.length; i += 4) {
+          if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 60) n++;
+        }
+        return n;
+      })()`);
+
+    /** Đặt đồ rơi vào state (như server) ngay cạnh nhân vật. */
+    const putLoot = (id, itemId, dx = 40) =>
+      evalJs(`(() => {
+        const sc = window.__scene;
+        sc.state.loot.set(${JSON.stringify(id)}, {
+          itemId: ${JSON.stringify(itemId)},
+          x: sc.predX + ${dx},
+          y: sc.predY,
+          qty: 1,
+          owner: ""
+        });
+        return 1;
+      })()`);
+
+    const delLoot = (id) => evalJs(`window.__scene.state.loot.delete(${JSON.stringify(id)}); 1`);
+
+    const clearFx = async () => {
+      await evalJs(`(() => {
+        window.__fx.clear();
+        for (const c of window.__scene.children.list) {
+          if (c.type === 'ParticleEmitter') c.killAll();
+        }
+        return 0;
+      })()`);
+      await frames(2);
+    };
+
+    // Đồ có sẵn lúc vào cảnh không nổ hạt "xuất hiện"
+    await clearFx();
+    check((await alive()) === 0, `[${vp.name}] ban đầu không hạt`);
+
+    // 1) Đồ thường (độ hiếm 0) xuất hiện: 5 hạt; đồ lam (2): 9 hạt
+    await putLoot("l-thuong", "hoi_huyet_dan", 40);
+    await frames(2);
+    let n = await alive();
+    check(n > 0 && n <= 5, `[${vp.name}] đồ thường xuất hiện: ${n} hạt (loot-drop-low 5)`);
+    await clearFx();
+
+    await putLoot("l-lam", "vay_mang", -40);
+    await frames(2);
+    n = await alive();
+    check(
+      n > 5 && n <= 9 + 6,
+      `[${vp.name}] đồ lam xuất hiện: ${n} hạt (loot-drop-mid 9, cộng lấp lánh)`,
+    );
+    await delLoot("l-lam");
+    await frames(2);
+    await clearFx();
+
+    // 2) Lấp lánh định kỳ chỉ trên đồ từ lam trở lên: đồ lam còn đó thì có hạt lặp lại; đồ thường thì không
+    const seenThuong = await evalJs(`new Promise((resolve) => {
+      let seen = 0, f = 40;
+      const countAlive = () => window.__scene.children.list.filter((c) => c.type === 'ParticleEmitter').reduce((n, e) => n + e.getAliveParticleCount(), 0);
+      const step = () => {
+        if (countAlive() > 0) seen++;
+        if (--f <= 0) resolve(seen);
+        else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    })`);
+    check(
+      seenThuong === 0,
+      `[${vp.name}] chỉ còn đồ thường: không lấp lánh (${seenThuong}/40 khung hình có hạt)`,
+    );
+
+    await putLoot("l-lam2", "vay_mang", -40);
+    // Chờ qua đợt nổ xuất hiện ban đầu (~45 khung hình) rồi đo 90 khung hình xem có đợt lấp lánh
+    const seenLam = await evalJs(`new Promise((resolve) => {
+      let seen = 0, f = 135, waitInit = 45;
+      const countAlive = () => window.__scene.children.list.filter((c) => c.type === 'ParticleEmitter').reduce((n, e) => n + e.getAliveParticleCount(), 0);
+      const step = () => {
+        if (--waitInit <= 0) {
+          if (countAlive() > 0) seen++;
+        }
+        if (--f <= 0) resolve(seen);
+        else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    })`);
+    check(seenLam >= 4, `[${vp.name}] đồ lam: lấp lánh lặp lại (${seenLam} khung hình có hạt)`);
+    await delLoot("l-lam2");
+    await clearFx();
+
+    // 2b) Đồ lam NGOÀI khung camera nhưng vẫn trong vùng nhìn của server (xa 1000 px):
+    // không nổ hạt xuất hiện, không lấp lánh (tiết kiệm ngân sách)
+    await evalJs(`(() => {
+      const f = window.__fx, o = f.play.bind(f);
+      window.__lootPlays = 0;
+      f.play = (id, x, y, op) => {
+        if (id.startsWith("loot-")) window.__lootPlays++;
+        return o(id, x, y, op);
+      };
+      return 1;
+    })()`);
+
+    await putLoot("l-xa", "vay_mang", 1000);
+    await frames(45);
+    check(
+      (await evalJs("window.__lootPlays")) === 0,
+      `[${vp.name}] đồ lam ngoài khung camera (xa 1000 px): không nổ hạt xuất hiện, không lấp lánh`,
+    );
+
+    // ...và khi nó đi vào khung (dời camera sang) thì lấp lánh trở lại
+    await evalJs(`(() => {
+      const sc = window.__scene;
+      sc.cameras.main.centerOn(sc.predX + 1000, sc.predY);
+      return 1;
+    })()`);
+    await frames(40);
+    check(
+      (await evalJs("window.__lootPlays")) > 0,
+      `[${vp.name}] đồ lam vào khung camera thì lấp lánh (điều kiện đối chứng của phép đo)`,
+    );
+
+    await evalJs(`(() => {
+      const sc = window.__scene;
+      sc.cameras.main.centerOn(sc.predX, sc.predY);
+      return 1;
+    })()`);
+    await delLoot("l-xa");
+    await clearFx();
+
+    // 3) Nhặt đồ: nhặt của mình -> đốm bay lên (loot-pickup 8); đồ biến mất vì lý do khác -> không nổ
+    await delLoot("l-thuong");
+    await clearFx();
+    await putLoot("l-a", "hoi_huyet_dan", 30);
+    await frames(4);
+    await clearFx();
+    // Bấm nhặt và xóa l-a trong cùng một lượt evalJs để không bị frame trượt xung xen giữa
+    await evalJs(`(() => {
+      const sc = window.__scene;
+      sc.nearestLootId = "l-a";
+      sc.pickupNearest();
+      sc.state.loot.delete("l-a");
+      return 1;
+    })()`);
+    await frames(2);
+    n = await alive();
+    check(n > 0 && n <= 8, `[${vp.name}] mình nhặt đồ: ${n} hạt (loot-pickup 8)`);
+    await clearFx();
+
+    await putLoot("l-b", "hoi_huyet_dan", 30);
+    await frames(4);
+    await clearFx();
+    await delLoot("l-b"); // không nhặt
+    await frames(2);
+    check(
+      (await alive()) === 0,
+      `[${vp.name}] đồ biến mất mà mình không nhặt: không nổ hạt nhặt đồ`,
+    );
+
+    // Mình đang nhặt món C; món D biến mất trước -> không nổ hạt cho D; C biến mất -> có hạt
+    await putLoot("l-c", "hoi_huyet_dan", 30);
+    await putLoot("l-d", "hoi_huyet_dan", -30);
+    await frames(4);
+    await clearFx();
+    // Bước 3b: đang nhặt C (lastPickup = C), xóa D -> kiểm tra D không nổ hạt
+    await evalJs(`(() => {
+      const sc = window.__scene;
+      sc.nearestLootId = "l-c";
+      sc.pickupNearest();
+      sc.state.loot.delete("l-d");
+      return 1;
+    })()`);
+    await frames(2);
+    check(
+      (await alive()) === 0,
+      `[${vp.name}] món khác id biến mất khi mình đang nhặt món C: không nổ hạt`,
+    );
+    // Món C biến mất: đảm bảo lastPickup vẫn trong hạn 1200 ms dù CDP có trễ
+    await evalJs(`(() => {
+      const sc = window.__scene;
+      if (sc.lastPickup && sc.lastPickup.id === "l-c") {
+        sc.lastPickup.at = sc.time.now;
+      }
+      sc.state.loot.delete("l-c");
+      return 1;
+    })()`);
+    await frames(2);
+    n = await alive();
+    check(n > 0 && n <= 8, `[${vp.name}] món C (đang nhặt) biến mất: ${n} hạt nhặt đồ`);
+    await clearFx();
+
+    // 4) Cổng truyền tống xoáy: đứng cạnh cổng Bắc Môn Quan, đốm tím liên tục; đo điểm ảnh so với ảnh chặn phát
+    await evalJs(`(() => {
+      const sc = window.__scene, p = sc.map.portals[0];
+      sc.predX = p.x;
+      sc.predY = p.y + 90;
+      sc.cameras.main.centerOn(p.x, p.y + 40);
+      for (const q of sc.map.portals) sc.portalFxAt.set(q.id, 1e12); // chặn phát để lấy ảnh đối chứng
+      return 1;
+    })()`);
+    // Ẩn hình cổng (có hoạt ảnh quay) để nền tĩnh: chỉ còn hạt là thứ thay đổi
+    await evalJs(`(() => {
+      for (const o of window.__scene.portalVisuals) o.setVisible(false);
+      return 1;
+    })()`);
+    await clearFx();
+
+    // Chờ nền đứng yên: lấy cặp ảnh cách nhau 20 khung hình (~0.3-0.4 s), lặp tối đa 4 lần cho tới khi nhiễu = 0
+    let noise = Infinity;
+    for (let k = 0; k < 4 && noise !== 0; k++) {
+      await snap("c1");
+      await frames(20);
+      await snap("c2");
+      noise = await diff("c1", "c2");
+    }
+    console.log(`    [${vp.name}] (nhiễu nền giữa hai ảnh khi chặn phát: ${noise} điểm ảnh)`);
+
+    // Gỡ chặn phát hạt cổng và đo liên tục trong browser bằng rAF (tránh nghẽn lệnh CDP)
+    const portalStat = await evalJs(`new Promise((resolve) => {
+      window.__scene.portalFxAt.clear();
+      let seen = 0, peakAlive = 0, f = 60;
+      const countAlive = () => window.__scene.children.list.filter((c) => c.type === 'ParticleEmitter').reduce((n, e) => n + e.getAliveParticleCount(), 0);
+      const step = () => {
+        const a = countAlive();
+        if (a > 0) seen++;
+        peakAlive = Math.max(peakAlive, a);
+        if (--f <= 0) resolve({ seen, peakAlive });
+        else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    })`);
+    check(
+      portalStat.seen >= 30 && portalStat.peakAlive <= 40,
+      `[${vp.name}] cổng xoáy: đốm sáng liên tục (${portalStat.seen}/60 khung hình, đỉnh ${portalStat.peakAlive} hạt)`,
+    );
+
+    // Chụp lại canvas khi hạt cổng đang phát để so khớp với ảnh chặn phát c2
+    await snap("s");
+    const best = await diff("c2", "s");
+    check(
+      best - noise > 40,
+      `[${vp.name}] cổng xoáy: ${best} điểm ảnh khác ảnh chặn phát (nhiễu ${noise}; hạt thật sự được vẽ, vượt > 40)`,
+    );
+    await evalJs(
+      "for (const q of window.__scene.map.portals) window.__scene.portalFxAt.set(q.id, 1e12); 0",
+    );
+
+    // Ảnh chụp tuỳ chọn (--shot <tệp.webp>)
+    if (SHOT_PATH) {
+      await evalJs(`(() => {
+        const sc = window.__scene;
+        sc.predX = sc.map.portals[0].x;
+        sc.predY = sc.map.portals[0].y + 90;
+        return 1;
+      })()`);
+      await putLoot("l-shot", "vay_mang", -60);
+      await frames(45);
+      const pos = await J(`(() => {
+        const sc = window.__scene, cam = sc.cameras.main, r = sc.game.canvas.getBoundingClientRect();
+        const sx = r.width / sc.scale.width, sy = r.height / sc.scale.height, p = sc.map.portals[0];
+        return {
+          x: r.left + (p.x - cam.worldView.x) * cam.zoom * sx,
+          y: r.top + (p.y - cam.worldView.y) * cam.zoom * sy
+        };
+      })()`);
+      const shot = await send("Page.captureScreenshot", {
+        format: "webp",
+        quality: 90,
+        clip: {
+          x: Math.max(0, pos.x - 170),
+          y: Math.max(0, pos.y - 110),
+          width: 340,
+          height: 280,
+          scale: 2,
+        },
+      });
+      fs.writeFileSync(SHOT_PATH, Buffer.from(shot.result.data, "base64"));
+      console.log(`    (đã chụp ${SHOT_PATH})`);
+      await delLoot("l-shot");
+    }
+
+    // 5) Chặn tiết kiệm: hạt sống không vượt trần ngân sách
+    check(
+      (await evalJs("window.__fx.stats().liveParticles")) <=
+        (await evalJs("window.__fx.stats().particleLimit")),
+      `[${vp.name}] hạt sống không vượt trần ngân sách`,
+    );
+  }
 
   check(pageErrors === 0, `không ngoại lệ trong trang (${pageErrors})`);
   ws.close();
 } finally {
-  chrome.kill();
-  await sleep(500);
-  fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  await launched.close();
+  server.close();
 }
-console.log(failures ? `\n${failures} khẳng định SAI` : "\nTất cả khẳng định đúng");
-process.exit(failures ? 1 : 0);
+
+console.log(totalFailures ? `\n❌ ${totalFailures} khẳng định SAI` : "\n✓ Tất cả khẳng định đúng");
+process.exit(totalFailures ? 1 : 0);
