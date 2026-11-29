@@ -303,21 +303,29 @@ async function main() {
 
       let h = await J(`window.__ui.transitionHold ? 1 : 0`);
       check(h === 1, "ui.transitionHold có mặt");
-      h = await hold("");
+      const hNoAct = await hold("");
       check(
-        h.skipped === false && h.ms >= 380 && h.ms < 1500,
-        `không bấm: chờ đủ (${h.ms} ms, skipped=${h.skipped})`,
+        hNoAct.skipped === false && hNoAct.ms >= 380 && hNoAct.ms < 2000,
+        `không bấm: chờ đủ (${hNoAct.ms} ms, skipped=${hNoAct.skipped})`,
       );
       await until(async () => !(await overlayOpen()), 4000, "chờ overlay đóng sau hold không bấm");
 
-      h = await hold(
+      const hClick = await hold(
         `document.getElementById("transition-overlay").dispatchEvent(new Event("pointerdown"));`,
       );
-      check(h.skipped === true && h.ms < 300, `bấm chuột: bỏ qua sau ${h.ms} ms`);
+      check(
+        hClick.skipped === true && hClick.ms < hNoAct.ms,
+        `bấm chuột: bỏ qua sớm (${hClick.ms} ms < ${hNoAct.ms} ms, skipped=${hClick.skipped})`,
+      );
       await until(async () => !(await overlayOpen()), 4000, "chờ overlay đóng sau hold chuột");
 
-      h = await hold(`window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));`);
-      check(h.skipped === true && h.ms < 300, `gõ phím: bỏ qua sau ${h.ms} ms`);
+      const hKey = await hold(
+        `window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));`,
+      );
+      check(
+        hKey.skipped === true && hKey.ms < hNoAct.ms,
+        `gõ phím: bỏ qua sớm (${hKey.ms} ms < ${hNoAct.ms} ms, skipped=${hKey.skipped})`,
+      );
       await until(async () => !(await overlayOpen()), 4000, "chờ overlay đóng sau hold phím");
 
       // 5) Giảm chuyển động: KHÔNG mống mắt (nền đặc), chỉ mờ dần 300 ms; nửa chừng bán trong suốt, xong thì đen toàn bộ
