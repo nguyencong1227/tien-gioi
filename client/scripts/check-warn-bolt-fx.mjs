@@ -2,7 +2,7 @@
 // Kiểm BÁO TRƯỚC ĐÒN (`warn`) và ĐẠN TẦM XA (`bolt`) của quái (M7.7, #508) trong Chrome THẬT (`?skills=mock`, không cần máy chủ): phát tin `fx` qua ĐÚNG đường tin
 // nhắn của cảnh (mock room `emit`) rồi đo ĐIỂM ẢNH THẬT của canvas (snapshotArea) chứ không chỉ đọc trạng thái:
 //  - vùng `circle` / `cone` / `line` hiện đúng KÍCH THƯỚC và đúng CHỖ (hộp bao của điểm ảnh đổi màu khớp r, góc mở, chiều dài, bề rộng theo zoom của camera);
-//  - vùng tô đặc lớn dần theo thời gian (nhiều điểm ảnh đỏ hơn lúc gần đáp so với lúc mới báo), hết hạn thì biến mất và Graphics về pool;
+//  - vùng tô đặc lớn dần theo thời gian (nhiều điểm ảnh đỏ hơn lúc gần đáp so với lúc mới báo; MÉP tô đặc ở đúng `r * p` và độ đậm tô tăng đúng `warnFillAlpha`, đo dọc tia từ gốc ở tiến độ ảo 0,3 và 0,9), hết hạn thì biến mất và Graphics về pool;
 //  - đạn bay ĐÚNG chỗ theo `speed` / `angle` (vị trí đo cùng khung hình với ảnh chụp) và có đúng màu hệ; hết tầm thì biến mất;
 //  - trần theo bậc chất lượng (Thấp 4 vùng / 8 đạn, Cao 14 / 24): vượt trần thì tái dùng, không tạo thêm Graphics; tin hỏng bị bỏ, không lỗi JS.
 // Có thể chụp ảnh: `--shots <thư mục>`. Phục vụ `client/dist` bằng máy chủ tĩnh của script (nightly #1458, lô 35: không còn dựng Vite): chạy `npm run build -w client` trước.
@@ -253,6 +253,30 @@ try {
         if (B[i] > 150 && (B[i] - B[i + 1]) - (A[i] - A[i + 1]) > 25) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       }
       return JSON.stringify({ n, x0, y0, x1, y1 }); })()`).then((s) => JSON.parse(s));
+  /**
+   * Đo VÙNG TÔ ĐẶC dọc các TIA từ gốc (ox, oy) của vùng báo (`rays` = danh sách góc, rad; mỗi hình chọn các góc nằm TRONG hình): `front` = khoảng cách (điểm ảnh) từ gốc tới MÉP tô đặc
+   * (đi theo tia từng 1 px, dừng ở điểm ảnh đầu tiên KHÔNG đổi so với ảnh nền `pre`; nét viền ở r nằm xa mép tô khi chưa đáp nên không dính vào) và `alpha` = độ đậm tô ước lượng theo
+   * công thức hoà trộn `B = A + a (F - A)` với F = WARN_FILL, lấy TRUNG VỊ từng điểm ảnh ở khúc tô cách gốc >= 4 px và cách mép >= 4 px. Lấy tia đi XA NHẤT: vật cản tĩnh của bản đồ
+   * (cây, đá vẽ đè lên lớp báo) chặn một tia ở giữa chừng (tái hiện ở hình nón: mép giả ở 113 px thay vì 203 px, cả bảy hàng sát trục) nhưng không chặn mọi tia. Đo như vậy ghim CẢ bán
+   * kính tô (`plan.r * p`) LẪN độ đậm (`warnFillAlpha`) tại từng tiến độ, thay vì chỉ "đỏ hơn lúc gần đáp" (đột biến bán kính * 0,5 và độ đậm cố định 0,4 từng XANH, A đo ở lượt 1532).
+   */
+  const fillProbe = (pre, post, w, ox, oy, rangePx, rays) =>
+    evalJs(`(() => { const A = window[${JSON.stringify(pre)}], B = window[${JSON.stringify(post)}];
+      const W = ${w}, F = [0xff, 0x40, 0x30], lim = Math.round(${rangePx}) + 12;
+      const at = (a, t) => (Math.round(${oy} + t * Math.sin(a)) * W + Math.round(${ox} + t * Math.cos(a))) * 4;
+      const diff = (a, t) => { const i = at(a, t); return Math.abs(B[i] - A[i]) + Math.abs(B[i + 1] - A[i + 1]) + Math.abs(B[i + 2] - A[i + 2]); };
+      let front = -1, best = 0;
+      for (const a of ${JSON.stringify(rays)}) { let t = 4; while (t < lim && diff(a, t) >= 8) t++; if (t - 1 > front) { front = t - 1; best = a; } }
+      const est = [];
+      for (let t = 4; t <= front - 4; t++) {
+        const i = at(best, t); let num = 0, den = 0;
+        for (let c = 0; c < 3; c++) { const f = F[c] - A[i + c]; num += (B[i + c] - A[i + c]) * f; den += f * f; }
+        if (den > 0) est.push(num / den);
+      }
+      est.sort((u, v) => u - v);
+      return JSON.stringify({ front, alpha: est.length ? est[est.length >> 1] : -1, n: est.length }); })()`).then(
+      (s) => JSON.parse(s),
+    );
   /** Số điểm ảnh gần màu (r, g, b) trong hình vuông tâm (cx, cy) cạnh 2 * rad */
   const nearColor = (name, w, cx, cy, rad, rgb, tol) =>
     evalJs(`(() => { const D = window[${JSON.stringify(name)}]; let n = 0;
@@ -303,11 +327,13 @@ try {
         "circle r=90",
         { kind: "warn", shape: "circle", x: cx + 200, y: cy, r: 90, ms: 1600 },
         [-90, -90, 90, 90],
+        [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 2.8, -2.8, Math.PI],
       ],
       [
         "cone r=200 arc=1.2 angle=0",
         { kind: "warn", shape: "cone", x: cx - 260, y: cy, r: 200, angle: 0, arc: 1.2, ms: 1600 },
         [0, -200 * Math.sin(0.6), 200, 200 * Math.sin(0.6)],
+        [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45],
       ],
       [
         "line r=300 w=40 angle=0",
@@ -322,10 +348,11 @@ try {
           ms: 1600,
         },
         [0, -20, 300, 20],
+        [0, 0.02, -0.02, 0.04, -0.04],
       ],
     ];
     await freeze();
-    for (const [name, msg, want] of cases) {
+    for (const [name, msg, want, rays] of cases) {
       await clear();
       await act("window.__scene.telegraphs.clear()", "before"); // ảnh nền ngay trước ca (nền có thể trôi chậm)
       // phát tin rồi vẽ ở THỜI ĐIỂM ẢO tiến độ 0,9 (vùng tô đặc đã lớn gần hết), chụp ở khung kế tiếp
@@ -377,6 +404,43 @@ try {
         gEarly.n < g2.n,
         `${name}: lúc mới báo ${gEarly.n} điểm đỏ < ${g2.n} lúc gần đáp (vùng tô đặc lớn dần)`,
       );
+      // VÙNG TÔ ĐẶC đo trên điểm ảnh ở HAI tiến độ (0,3 và 0,9): mép tô đúng `r * p` và độ đậm đúng `warnFillAlpha`
+      const late9 = await fillProbe("before", "post", info.w, p.x, p.y, wantPx[2], rays);
+      await clear();
+      const mid = Math.round(msg.ms * 0.3);
+      const infoMid = await act(
+        `${emit(msg)}; window.__T0 = sc.time.now; ${DRIVE(`window.__T0 + ${mid}`)}`,
+        "mid",
+        `window.__T0 + ${mid}`,
+      );
+      const pMid = infoMid.warns[0] ? infoMid.warns[0].progress : -1;
+      const mid3 = await fillProbe("before", "mid", info.w, p.x, p.y, wantPx[2], rays);
+      const pLate = snap ? snap.progress : -1;
+      for (const [tag, pr, pb] of [
+        ["0,3", pMid, mid3],
+        ["0,9", pLate, late9],
+      ]) {
+        const wantFront = pr * wantPx[2];
+        check(
+          pr > 0 && Math.abs(pb.front - wantFront) <= 4,
+          `${name}: mép tô đặc ở tiến độ ${tag} cách gốc ${pb.front} px ≈ r * p * zoom = ${wantFront.toFixed(1)} px (±4; tiến độ thật ${pr.toFixed(2)})`,
+        );
+      }
+      // độ đậm: `warnFillAlpha` = 0,14 + 0,26 p (tăng dần). Tỉ số giữa hai tiến độ độc lập với mọi lớp phủ của bậc Cao (vùng sáng tối làm độ đậm đo được thấp hơn công thức ~15-30 %, tuỳ chỗ);
+      // bậc Thấp không có lớp phủ nên so thẳng với công thức. Độ đậm cố định (mọi tiến độ như nhau) cho tỉ số 1,00.
+      const ratioA = late9.alpha / mid3.alpha;
+      check(
+        late9.n >= 20 && mid3.n >= 10 && ratioA >= 1.6 && ratioA <= 1.85,
+        `${name}: độ đậm tô tăng theo tiến độ (alpha ${mid3.alpha.toFixed(3)} lúc 0,3 -> ${late9.alpha.toFixed(3)} lúc 0,9, tỉ số ${ratioA.toFixed(2)} trong [1,60; 1,85]; công thức cho 1,72)`,
+      );
+      if (q === "low") {
+        const wantMid = 0.14 + 0.26 * pMid;
+        const wantLate = 0.14 + 0.26 * pLate;
+        check(
+          Math.abs(mid3.alpha - wantMid) <= 0.03 && Math.abs(late9.alpha - wantLate) <= 0.03,
+          `${name}: độ đậm tô ${mid3.alpha.toFixed(3)} / ${late9.alpha.toFixed(3)} khớp 0,14 + 0,26 p = ${wantMid.toFixed(3)} / ${wantLate.toFixed(3)} (±0,03)`,
+        );
+      }
       // hết hạn (thời điểm ảo ms + mờ): biến mất, Graphics về pool
       const left = await evalJs(
         `(() => { const sc = window.__scene; ${DRIVE(`window.__T0 + ${msg.ms + 160 + 150}`)} return sc.telegraphs.stats().warns; })()`,
