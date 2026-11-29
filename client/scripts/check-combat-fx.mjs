@@ -100,6 +100,32 @@ const launched = await launchChrome({
   extraArgs: ["--window-size=1400,900"],
 });
 
+const cleanup = async () => {
+  try {
+    await launched?.close();
+  } catch {
+    // bỏ qua nếu đã đóng
+  }
+  try {
+    server.close();
+  } catch {
+    // bỏ qua nếu server đã đóng
+  }
+};
+process.on("SIGINT", async () => {
+  await cleanup();
+  process.exit(130);
+});
+process.on("SIGTERM", async () => {
+  await cleanup();
+  process.exit(143);
+});
+process.on("unhandledRejection", async (err) => {
+  console.error("Unhandled Rejection:", err);
+  await cleanup();
+  process.exit(1);
+});
+
 let totalFailures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
@@ -819,8 +845,7 @@ try {
   check(pageErrors === 0, `không ngoại lệ trong trang (${pageErrors})`);
   ws.close();
 } finally {
-  await launched.close();
-  server.close();
+  await cleanup();
 }
 
 console.log(totalFailures ? `\n${totalFailures} khẳng định SAI` : "\nTất cả khẳng định đúng");
