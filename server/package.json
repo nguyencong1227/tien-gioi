@@ -106,6 +106,7 @@
     "e2e:elite-badge": "node ../client/scripts/check-elite-badge.mjs",
     "e2e:move-stop": "node ../client/scripts/check-move-stop.mjs",
     "e2e:anim": "node ../client/scripts/check-anim.mjs",
+    "e2e:sheet-swipe": "node ../client/scripts/check-sheet-swipe.mjs",
     "e2e:equip-six": "node ../client/scripts/check-equip-six.mjs",
     "e2e:skill-book": "node ../client/scripts/check-skill-book.mjs",
     "e2e:ban-do-trong": "tsx scripts/e2e-ban-do-trong.ts",
