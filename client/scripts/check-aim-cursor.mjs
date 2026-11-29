@@ -1,5 +1,4 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch */
+/* global console */
 /**
  * Kiểm HƯỚNG ĐÁNH theo mục 29 (QUYET_DINH_M3, `client/src/aim-order.ts`) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite):
  *
@@ -13,18 +12,22 @@ import { getChromeGpuFlags } from "./chrome-gpu.mjs";
  *   - dash: phím hướng đang giữ thắng cả con trỏ lẫn mục tiêu;
  *   - cài đặt "Ưu tiên mục tiêu hơn chuột" bật: về quái dù chuột ở trên canvas; chưa khoá + không chuột hợp lệ: quái gần nhất, rồi hướng nhìn;
  *   - cảm ứng (chạm): luôn về mục tiêu.
+ *
+ * Nightly (#1458, lô 24): chờ THEO ĐIỀU KIỆN, không `sleep` cố định: chờ cảnh / thực thể quái / tin đã gửi bằng `waitUntilTrue`, chờ N KHUNG HÌNH của trang (`frames(n)`) sau mỗi lần dời chuột / dời quái;
+ * phím được GIỮ cho tới khi tin đánh đầu tiên xuất hiện rồi mới nhả (không đoán 60 ms: ở khung chậm một cú chạm 60 ms có thể không kịp qua một khung nào). `--slow-frame <ms>` (hoặc
+ * `TG_SLOW_FRAME_MS`) giả lập runner khung chậm.
  */
 import http from "node:http";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __filename = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(__filename), "../..");
 const DIST = path.join(REPO, "client/dist");
@@ -70,38 +73,15 @@ async function main() {
   });
   const HTTP_PORT = await freePort();
   await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
-  const CDP_PORT = await freePort();
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-aim-cursor-"));
-  const chrome = spawn(
-    "google-chrome",
-    [
-      "--headless=new",
-      "--no-sandbox",
-      ...getChromeGpuFlags(),
-      `--remote-debugging-port=${CDP_PORT}`,
-      `--user-data-dir=${tmp}`,
-      "about:blank",
-    ],
-    { stdio: "ignore", detached: true }, // nhóm tiến trình riêng: dọn được cả tiến trình con của Chrome một lần
-  );
   let failures = 0;
   const check = (ok, msg) => {
     console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
     if (!ok) failures++;
   };
+  let launched = null;
   try {
-    let page = null;
-    for (let i = 0; i < 100 && !page; i++) {
-      try {
-        const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-        page = (await res.json()).find((t) => t.type === "page") ?? null;
-      } catch {
-        // Chrome chưa mở cổng
-      }
-      if (!page) await sleep(150);
-    }
-    if (!page) throw new Error("Không tìm thấy Chrome page target.");
-    const ws = new WebSocket(page.webSocketDebuggerUrl);
+    launched = await launchChrome({ name: "aim-cursor", extraArgs: [] });
+    const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
     await new Promise((res, rej) => {
       ws.onopen = res;
       ws.onerror = rej;
@@ -130,10 +110,17 @@ async function main() {
       if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
       return r.result?.result?.value;
     };
+    /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+    const frames = (n) =>
+      evalJs(
+        `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+      );
+    /** Chờ tới khi `probe()` trả đúng (tối đa `ms`); trả có đạt không. */
+    const until = (probe, ms = 30000) => waitUntilTrue(async () => Boolean(await probe()), ms, 60);
     await send("Page.enable");
     await send("Runtime.enable");
     await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}`,
+      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
 
     for (const vp of VIEWPORTS) {
@@ -151,21 +138,19 @@ async function main() {
       await send("Page.navigate", {
         url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1&map=am_suong`,
       });
-      let ready = false;
-      for (let i = 0; i < 80 && !ready; i++) {
-        await sleep(200);
-        ready = Boolean(
-          await evalJs(
+      const ready = await until(
+        () =>
+          evalJs(
             `Boolean(!window.__isOldPage && window.__getMap && window.__scene && window.__ui && !document.getElementById("ui")?.hidden)`,
           ),
-        );
-      }
+        60000,
+      );
       if (!ready) {
         console.log("  ✗ cảnh không sẵn sàng (cần ?debug)");
         failures++;
         continue;
       }
-      await sleep(600);
+      await frames(10);
       await evalJs(
         `["dungeon-mock-badge", "duel-mock-badge"].forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = true; })`,
       );
@@ -184,7 +169,8 @@ async function main() {
         sc.state.monsters.set("m1", { kind: "lang", x: sc.predX + 200, y: sc.predY, angle: 0, hp: 100, maxHp: 100, fx: 0, elite: 0 });
         return 1;
       })()`);
-      await sleep(700);
+      await until(() => evalJs(`window.__scene.monsters.has("m1")`));
+      await frames(8);
       const lockEast = () =>
         evalJs(
           `(() => { const sc = window.__scene; sc.setLockedTarget("m1"); return sc.lockedTargetId; })()`,
@@ -212,7 +198,7 @@ async function main() {
           button: "none",
           buttons: 0,
         });
-        await sleep(120);
+        await frames(3); // Phaser xử lý hàng đợi sự kiện chuột ở khung kế tiếp
       };
       /** Con trỏ cách nhân vật 180 px về phía TÂY trên canvas (nhân vật ở giữa khung nhìn, camera đã canh giữa) */
       const westPoint = async () => {
@@ -239,18 +225,22 @@ async function main() {
         evalJs(
           `(() => { const sc = window.__scene; sc.nextSlash = 0; sc.nextSword = 0; sc.onSkills(${BOOK}); sc.facing = ${DECOY_FACING}; window.__sent.length = 0; return 1; })()`,
         );
+      const SENT_TYPES = ["attack", "skill", "cast"];
+      /** Số tin đánh (attack / skill / cast) đã gửi từ lần `resetCd` gần nhất */
+      const sentCount = () =>
+        evalJs(`window.__sent.filter((s) => ${JSON.stringify(SENT_TYPES)}.includes(s[0])).length`);
       const lastAngle = (types) =>
         evalJs(
           `(() => { const m = window.__sent.filter((s) => ${JSON.stringify(types)}.includes(s[0])).pop(); return m ? m[1].angle : null; })()`,
         );
-      /** Bấm phím `code` và trả góc đã gửi (null nếu không có tin đánh nào) */
+      /** GIỮ phím `code` cho tới khi có tin đánh đầu tiên (chờ theo điều kiện, tối đa 15 s) rồi nhả, và trả góc đã gửi (null nếu không có tin đánh nào) */
       const fire = async (code) => {
         await resetCd();
         await keyDown(code);
-        await sleep(60);
+        await until(async () => (await sentCount()) > 0, 15000);
         await keyUp(code);
-        await sleep(120);
-        return lastAngle(["attack", "skill", "cast"]);
+        await frames(2);
+        return lastAngle(SENT_TYPES);
       };
       const ATTACKS = [
         ["J đánh thường", "KeyJ"],
@@ -327,41 +317,49 @@ async function main() {
         await evalJs(
           `(() => { const d = document.createElement("div"); d.id = "tg-test-frame"; d.style.cssText = "position:fixed;inset:0;z-index:99999;background:transparent"; document.body.appendChild(d); return 1; })()`,
         );
-        await sleep(100);
+        await until(async () => (await cursorAngleNow()) === null);
         check(
           (await cursorAngleNow()) === null,
           "khung phủ lên: cursorAngle() = null dù chuột chưa nhúc nhích",
         );
         await allToward("khung phủ lên dưới chuột đứng yên", east);
         await evalJs(`document.getElementById("tg-test-frame")?.remove()`);
-        await sleep(100);
+        await until(async () => (await cursorAngleNow()) !== null);
         check((await cursorAngleNow()) !== null, "gỡ khung: chuột hợp lệ trở lại");
 
         console.log("  [3b] bản đồ lớn (bảng) mở ra dưới con chuột đứng yên");
         await evalJs(`window.__ui.toggleMapModal(true)`);
-        await sleep(300);
+        await until(async () => (await hitIsCanvas(w.x, w.y)) === false);
         check((await hitIsCanvas(w.x, w.y)) === false, "bản đồ lớn phủ lên điểm con trỏ");
         check((await cursorAngleNow()) === null, "bản đồ lớn mở: cursorAngle() = null");
         await evalJs(`window.__ui.toggleMapModal(false)`);
-        await sleep(300);
+        await until(async () => (await cursorAngleNow()) !== null);
         check((await cursorAngleNow()) !== null, "đóng bản đồ lớn: chuột hợp lệ trở lại");
 
         console.log("  [4] dash: phím hướng đang giữ thắng cả con trỏ lẫn mục tiêu");
         await mouseTo(w.x, w.y);
         await resetCd();
+        const y0 = await evalJs(`window.__scene.predY`);
         await keyDown("KeyW");
-        await sleep(250);
+        // chờ nhân vật THẬT SỰ bắt đầu đi lên (phím hướng đã được cảnh đăng ký) rồi mới bấm dash
+        await until(async () => (await evalJs(`window.__scene.predY`)) < y0 - 1, 15000);
         await keyDown("KeyO");
-        await sleep(60);
+        await until(async () => (await sentCount()) > 0, 15000);
         await keyUp("KeyO");
-        await sleep(120);
+        await frames(2);
         const dashA = await lastAngle(["cast"]);
         await keyUp("KeyW");
+        await frames(3); // nhả W xong cảnh mới thôi đẩy nhân vật, rồi mới đặt lại chỗ đứng
         // W đã đẩy nhân vật đi lên: đặt lại chỗ đứng để quái lại nằm đúng phía đông (mốc `east` của các bước sau)
         await evalJs(
           `(() => { const sc = window.__scene, t = sc.map.townPx, m = sc.state.monsters.get("m1"); sc.predX = t.x; sc.predY = t.y; sc.pending.length = 0; sc.cameras.main.centerOn(t.x, t.y); if (m) { m.x = t.x + 200; m.y = t.y; } return 1; })()`,
         );
-        await sleep(500);
+        await until(() =>
+          evalJs(
+            `(() => { const e = window.__scene.monsters.get("m1"), t = window.__scene.map.townPx; return !!e && Math.abs(e.tx - (t.x + 200)) < 1 && Math.abs(e.ty - t.y) < 1; })()`,
+          ),
+        );
+        await frames(3);
         check(
           dashA !== null && near(dashA, -Math.PI / 2),
           `giữ W (lên) rồi O: ${fmt(dashA)} rad (cần ${(-Math.PI / 2).toFixed(2)})`,
@@ -394,7 +392,12 @@ async function main() {
         await evalJs(
           `(() => { const sc = window.__scene, m = sc.state.monsters.get("m1"); m.x = sc.predX + 60; m.y = sc.predY; return 1; })()`,
         );
-        await sleep(700);
+        await until(() =>
+          evalJs(
+            `(() => { const sc = window.__scene, e = sc.monsters.get("m1"); return !!e && Math.abs(e.tx - (sc.predX + 60)) < 1 && Math.abs(e.ty - sc.predY) < 1; })()`,
+          ),
+        );
+        await frames(3);
         // dash (A xác nhận ở #536): KHÔNG tự lao vào quái gần nhất khi chưa khoá; không phím, không chuột hợp lệ, chưa khoá -> hướng nhìn
         const aDash = await fire("KeyO");
         check(
@@ -413,7 +416,8 @@ async function main() {
         await evalJs(
           `(() => { const sc = window.__scene; sc.setLockedTarget(null); sc.state.monsters.delete("m1"); return 1; })()`,
         );
-        await sleep(500);
+        await until(() => evalJs(`!window.__scene.monsters.has("m1")`));
+        await frames(3);
         const aFace = await fire("KeyL");
         check(
           aFace !== null && near(aFace, DECOY_FACING),
@@ -427,7 +431,13 @@ async function main() {
         await evalJs(
           `(() => { const sc = window.__scene, t = sc.map.townPx; sc.predX = t.x; sc.predY = t.y; sc.pending.length = 0; sc.cameras.main.centerOn(t.x, t.y); sc.state.monsters.set("m2", { kind: "lang", x: t.x + 120, y: t.y, angle: 0, hp: 100, maxHp: 100, fx: 0, elite: 0 }); return 1; })()`,
         );
-        await sleep(800);
+        // mục tiêu tự động chọn lại mỗi ~100 ms đồng hồ cảnh: chờ tới khi m2 đã thành thực thể ĐÃ được khoá
+        await until(() =>
+          evalJs(
+            `(() => { const sc = window.__scene; return sc.monsters.has("m2") && sc.lockedTargetId === "m2"; })()`,
+          ),
+        );
+        await frames(3);
         const east2 = await evalJs(
           `(() => { const sc = window.__scene, m = sc.monsters.get("m2"); return Math.atan2(m.ty - sc.predY, m.tx - sc.predX); })()`,
         );
@@ -440,15 +450,32 @@ async function main() {
         console.log("  [7] cảm ứng: không có chuột, luôn về mục tiêu");
         const east = await toMonster();
         const r = await canvasRect();
+        // Vùng cần điều khiển ảo (`#joyzone`) phủ cả điểm đặt chuột lẫn điểm chạm ở khung cảm ứng nên `cursorAngle()` luôn null vì phần tử dưới con trỏ KHÔNG phải canvas,
+        // che mất hai lớp chặn chạm của chính con trỏ (loại sự kiện không phải chuột + `wasTouch`; đột biến bỏ cả hai vẫn xanh). Ẩn vùng đó để ca này chỉ đo đúng điều nó định đo.
+        await evalJs(
+          `(() => { const z = document.getElementById("joyzone"); if (z) z.style.display = "none"; return 1; })()`,
+        );
         // một con chuột cũ phía tây rồi chạm: chạm xoá con trỏ
-        await mouseTo(r.l + r.w / 2 - 180, r.t + r.h / 2);
+        const west = { x: r.l + r.w / 2 - 180, y: r.t + r.h / 2 };
+        await mouseTo(west.x, west.y);
+        check(
+          await hitIsCanvas(west.x, west.y),
+          "khung cảm ứng (đã ẩn vùng cần ảo): điểm đặt chuột là canvas",
+        );
+        check(
+          (await cursorAngleNow()) !== null,
+          "chuột cũ phía tây hợp lệ TRƯỚC khi chạm (cursorAngle() khác null)",
+        );
         await send("Input.dispatchTouchEvent", {
           type: "touchStart",
           touchPoints: [{ x: r.l + r.w / 2 - 60, y: r.t + r.h / 2 }],
         });
         await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-        await sleep(150);
+        await until(async () => (await cursorAngleNow()) === null);
         check((await cursorAngleNow()) === null, "sau khi chạm: cursorAngle() = null");
+        await evalJs(
+          `(() => { const z = document.getElementById("joyzone"); if (z) z.style.display = ""; return 1; })()`,
+        );
         for (const [name, action] of [
           ["J", "attack"],
           ["K", "skill.sword"],
@@ -459,8 +486,9 @@ async function main() {
         ]) {
           await resetCd();
           await evalJs(`window.__scene.runAction(${JSON.stringify(action)})`);
-          await sleep(120);
-          const a = await lastAngle(["attack", "skill", "cast"]);
+          await until(async () => (await sentCount()) > 0, 15000);
+          await frames(2);
+          const a = await lastAngle(SENT_TYPES);
           check(
             a !== null && near(a, east),
             `cảm ứng: ${name} -> ${fmt(a)} rad (về quái, cần ${east.toFixed(2)})`,
@@ -469,21 +497,8 @@ async function main() {
       }
     }
   } finally {
-    try {
-      process.kill(-chrome.pid, "SIGKILL"); // cả nhóm
-    } catch {
-      chrome.kill("SIGKILL");
-    }
+    await launched?.close();
     server.close();
-    await new Promise((r) => {
-      chrome.once("exit", r);
-      setTimeout(r, 1500);
-    });
-    try {
-      fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-    } catch {
-      // bỏ qua
-    }
   }
   console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
   process.exit(failures === 0 ? 0 : 1);

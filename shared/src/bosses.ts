@@ -27,6 +27,21 @@ export const BOSS_ADDS_CAP = 6;
  */
 export const BOSS_ARMOR_MAX_MS = 60_000;
 /**
+ * Chiêu HỒI MÁU của trùm (`heal`, #1606; mức "cắt được": đội phải dồn sát thương trong lúc trùm vận công thì chiêu hỏng, không thì trùm lấy lại một phần khí huyết).
+ * Mọi mức nghiêng về người chơi (chết = mất kiếp, trùm không được "hồi vô hạn"); `bossViolations` bắt dữ liệu vượt mức, máy chủ thực thi theo đúng các hằng này.
+ *  - `BOSS_HEAL_MAX_PCT`: một lần hồi tối đa chừng này khí huyết TỐI ĐA của trùm;
+ *  - `BOSS_HEAL_MIN_CHANNEL_MS`: vận công (= `telegraphMs`) tối thiểu: đủ dài để cả đội kịp dồn sát thương cắt (người chơi chậm nhất cũng thấy báo trước);
+ *  - `BOSS_HEAL_MIN_COOLDOWN_MS`: nghỉ tối thiểu giữa hai lần hồi (`cooldownMs`);
+ *  - `BOSS_HEAL_INTERRUPT_MIN_PCT`: sát thương dồn cần để cắt (`interruptPct`, phân số khí huyết tối đa) không được thấp hơn mức này (quá thấp thì một đòn chém lẻ cũng cắt, chiêu vô nghĩa);
+ *    và không được CAO hơn `pct` (cắt phải rẻ hơn lượng trùm sắp hồi, nếu không thì cứ để trùm hồi còn hơn);
+ *  - `BOSS_HEAL_TOTAL_CAP_PCT`: tổng hồi tối đa trong MỘT trận (máy chủ chặn, tính theo khí huyết tối đa), kể cả khi đội không cắt lần nào.
+ */
+export const BOSS_HEAL_MAX_PCT = 0.1;
+export const BOSS_HEAL_MIN_CHANNEL_MS = 3000;
+export const BOSS_HEAL_MIN_COOLDOWN_MS = 20_000;
+export const BOSS_HEAL_INTERRUPT_MIN_PCT = 0.01;
+export const BOSS_HEAL_TOTAL_CAP_PCT = 0.3;
+/**
  * Tốc độ (px/giây) của người chơi CHẬM nhất dùng để kiểm "né được": cảnh giới 0, chưa trang bị (`statsFor`: 150 + 8 x cảnh giới + đồ). Chưa tính hiệu ứng làm chậm.
  * Đổi `statsFor` làm tốc độ cơ bản thấp hơn thì sửa cả hằng này (và chạy lại `bossViolations`).
  */
@@ -50,7 +65,8 @@ export const BOSS_REACT_MS = 400;
  *  - `pull`: kéo người trong vòng `r` vào giữa tối đa `pullPx` rồi nổ bán kính `blastR` (báo trước cả hai vùng);
  *  - `pool`: vũng bán kính `r` để lại `ttlMs`, gây sát thương mỗi `tickMs` (vị trí vũng được báo trước);
  *  - `blink`: trùm dịch chuyển tới điểm đáp rồi nổ bán kính `landR` (báo trước ở điểm đáp);
- *  - `summon` (triệu hồi `count` quái `kind`) và `buff` (giáp: nhận `dmgTakenMult` lần sát thương trong `ms`): không sát thương.
+ *  - `summon` (triệu hồi `count` quái `kind`), `buff` (giáp: nhận `dmgTakenMult` lần sát thương trong `ms`) và `heal` (hồi `pct` khí huyết tối đa sau khi vận công `telegraphMs`,
+ *    BỊ CẮT nếu trong lúc vận công trùm mất >= `interruptPct` khí huyết tối đa; xem `BOSS_HEAL_*`): không sát thương.
  */
 export type BossShape =
   | { t: "circleAt"; at: "target" | "farthest" | "self"; r: number }
@@ -63,11 +79,12 @@ export type BossShape =
   | { t: "pool"; r: number; ttlMs: number; tickMs: number }
   | { t: "blink"; landR: number }
   | { t: "summon"; kind: string; count: number }
-  | { t: "buff"; dmgTakenMult: number; ms: number };
+  | { t: "buff"; dmgTakenMult: number; ms: number }
+  | { t: "heal"; pct: number; interruptPct: number };
 
 /** Hình có gây sát thương (cần báo trước >= `BOSS_MIN_TELEGRAPH_MS`)? */
 export function bossShapeDamages(shape: BossShape): boolean {
-  return shape.t !== "summon" && shape.t !== "buff";
+  return shape.t !== "summon" && shape.t !== "buff" && shape.t !== "heal";
 }
 
 /** Điều kiện chọn chiêu (đều tuỳ chọn; thiếu = không hạn). */
@@ -957,6 +974,16 @@ function shapeProblems(s: BossShape): string[] {
       )
         bad.push("giáp dmgTakenMult (0,1] / ms (<= BOSS_ARMOR_MAX_MS)");
       break;
+    case "heal":
+      if (!pos(s.pct) || s.pct > BOSS_HEAL_MAX_PCT)
+        bad.push(`hồi máu pct (0, ${BOSS_HEAL_MAX_PCT}] khí huyết tối đa`);
+      else if (
+        !pos(s.interruptPct) ||
+        s.interruptPct < BOSS_HEAL_INTERRUPT_MIN_PCT ||
+        s.interruptPct > s.pct
+      )
+        bad.push(`hồi máu interruptPct [${BOSS_HEAL_INTERRUPT_MIN_PCT}, pct]`);
+      break;
   }
   return bad;
 }
@@ -966,7 +993,7 @@ function shapeProblems(s: BossShape): string[] {
 /**
  * Quãng đường (px) XẤU NHẤT một người đứng yên phải đi để ra khỏi vùng trúng của `shape`: từ điểm "sâu nhất" trong vùng (tâm vòng tròn, giữa bề rộng vành khuyên / đường
  * lao, trục nón ở chỗ cách đều mép) tới chỗ an toàn gần nhất. `reach` là mức nới của bộ thực thi (`PLAYER_RADIUS` - `BOSS_HIT_GRACE_PX`: tâm người chơi cách mép vùng <= `reach`
- * vẫn trúng) nên người đó phải ra xa thêm chừng ấy. `null` cho hình KHÔNG sát thương (`summon`, `buff`) hoặc số liệu hình không hợp lệ.
+ * vẫn trúng) nên người đó phải ra xa thêm chừng ấy. `null` cho hình KHÔNG sát thương (`summon`, `buff`, `heal`) hoặc số liệu hình không hợp lệ.
  *  - `circleAt`, `pool`, `rain` (mỗi vòng), `blink` (`landR`): `r` + `reach`;
  *  - `ring`: nếu lỗ giữa đủ chứa thân người (`r0` - `reach` >= `PLAYER_RADIUS`) thì chui vào lỗ hoặc ra ngoài, gần hơn: nửa bề rộng vành + `reach`; lỗ nhỏ hơn coi như vòng đặc;
  *  - `cone`: bán kính đường tròn lớn nhất nằm trong hình quạt (nửa góc mở <= 90 độ: `r` sin / (1 + sin); tới 270 độ: `r` / 2; QUÁ 270 độ coi như cả vòng: `r`) + `reach`. Quá 270 độ khoảng khuyết phía sau bị mức nới `reach` bít dần nên thoát thật xa hơn `r` / 2 (đo trên `bossInZone`, r 150: 300 độ 80 px, 340 độ 85, 350 độ 93, 355 độ 110, 359 độ 153; #935);
@@ -1001,6 +1028,7 @@ export function bossEscapePx(
       return Math.max(shape.blastR, Math.min(shape.r, shape.blastR + shape.pullPx)) + reach;
     case "summon":
     case "buff":
+    case "heal":
       return null;
   }
 }
@@ -1062,7 +1090,20 @@ export function bossViolations(defs: readonly BossDef[] = BOSSES): string[] {
         bad.push(`${w}: chiêu sát thương cần dmgMult > 0`);
       if (a.effect && !Object.prototype.hasOwnProperty.call(STATUS_BY_ID, a.effect.status))
         bad.push(`${w}: trạng thái ${a.effect.status} không có thật`);
+      if (a.shape.t === "heal") {
+        // Chiêu hồi máu (#1606): vận công đủ dài để đội kịp cắt, nghỉ đủ lâu giữa hai lần hồi, và không sát thương
+        if (!(a.telegraphMs >= BOSS_HEAL_MIN_CHANNEL_MS))
+          bad.push(
+            `${w}: hồi máu vận công ${a.telegraphMs} ms < ${BOSS_HEAL_MIN_CHANNEL_MS} ms (đội phải kịp cắt)`,
+          );
+        if (!(a.cooldownMs >= BOSS_HEAL_MIN_COOLDOWN_MS))
+          bad.push(`${w}: hồi máu nghỉ ${a.cooldownMs} ms < ${BOSS_HEAL_MIN_COOLDOWN_MS} ms`);
+        if (a.dmgMult !== 0) bad.push(`${w}: hồi máu không sát thương, dmgMult phải = 0`);
+        if (a.effect) bad.push(`${w}: hồi máu không gắn trạng thái`);
+      }
     }
+    if (d.abilities.filter((a) => a.shape.t === "heal").length > 1)
+      bad.push(`${k}: tối đa MỘT chiêu hồi máu`);
     if (d.phases.length < 1) bad.push(`${k}: thiếu giai đoạn`);
     let prev = 2;
     d.phases.forEach((ph, i) => {
@@ -1082,8 +1123,19 @@ export function bossViolations(defs: readonly BossDef[] = BOSSES): string[] {
       let adds = 0;
       for (const act of ph.onEnter ?? []) {
         for (const p of shapeProblems(act)) bad.push(`${w}.onEnter: ${p}`);
+        if (act.t !== "summon" && act.t !== "buff")
+          bad.push(
+            `${w}.onEnter: chỉ triệu hồi / giáp, không phải ${String((act as { t?: unknown }).t)}`,
+          );
         if (act.t === "summon") adds += act.count;
       }
+      // Giai đoạn có chiêu hồi máu phải còn ít nhất một chiêu SÁT THƯƠNG (không để trùm chỉ đứng hồi)
+      const inPhase = d.abilities.filter((a) => ph.abilities.includes(a.id));
+      if (
+        inPhase.some((a) => a.shape.t === "heal") &&
+        !inPhase.some((a) => bossShapeDamages(a.shape))
+      )
+        bad.push(`${w}: có chiêu hồi máu mà không có chiêu sát thương nào`);
       if (adds > d.maxAdds) bad.push(`${w}: onEnter triệu hồi ${adds} > maxAdds ${d.maxAdds}`);
     });
     for (const a of d.abilities)

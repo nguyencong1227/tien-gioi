@@ -1,5 +1,4 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch */
+/* global console */
 /**
  * Kiểm CHẾ ĐỘ NHẮM (QUYET_DINH_M3 mục 26, `client/src/auto-target.ts`) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite):
  *
@@ -9,18 +8,22 @@ import { getChromeGpuFlags } from "./chrome-gpu.mjs";
  * hơn 90 px thì đổi; hai quái dao động ±10 px trong 3 giây không đổi lần nào); mục tiêu chết thì chọn lại ngay; Tab chọn tay TẠM THỜI (ghim) và Esc quay lại tự động; J không chuột
  * đánh theo mục tiêu tự động; Thủ công (không tự chọn, Tab / Esc như cũ, J tự khoá); phím tắt ` đổi chế độ + thông báo + lưu theo thiết bị; đổi chế độ giữa chừng; PK thách đấu chỉ nhắm
  * đối thủ. Cảm ứng (4 khung): nút Mục tiêu chọn tay tạm thời.
+ *
+ * Nightly (#1458, lô 25): chờ THEO ĐIỀU KIỆN, không `sleep` cố định. Mục tiêu tự động chọn lại mỗi ~100 ms ĐỒNG HỒ CẢNH nên các cửa sổ "không đổi / đổi kịp" (`watch`) và ca dao động
+ * ±10 px đều chạy TRONG TRANG, lấy mẫu mỗi khung hình theo đồng hồ cảnh (`sc.time.now`), không theo giờ tường: ở khung chậm vẫn đủ số tick tự động. Phím J được GIỮ cho tới khi có tin
+ * đánh đầu tiên. `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả lập runner khung chậm.
  */
 import http from "node:http";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __filename = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(__filename), "../..");
 const DIST = path.join(REPO, "client/dist");
@@ -66,38 +69,15 @@ async function main() {
   });
   const HTTP_PORT = await freePort();
   await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
-  const CDP_PORT = await freePort();
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-aim-mode-"));
-  const chrome = spawn(
-    "google-chrome",
-    [
-      "--headless=new",
-      "--no-sandbox",
-      ...getChromeGpuFlags(),
-      `--remote-debugging-port=${CDP_PORT}`,
-      `--user-data-dir=${tmp}`,
-      "about:blank",
-    ],
-    { stdio: "ignore", detached: true }, // nhóm tiến trình riêng: dọn được cả tiến trình con của Chrome một lần
-  );
   let failures = 0;
   const check = (ok, msg) => {
     console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
     if (!ok) failures++;
   };
+  let launched = null;
   try {
-    let page = null;
-    for (let i = 0; i < 100 && !page; i++) {
-      try {
-        const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-        page = (await res.json()).find((t) => t.type === "page") ?? null;
-      } catch {
-        // Chrome chưa mở cổng
-      }
-      if (!page) await sleep(150);
-    }
-    if (!page) throw new Error("Không tìm thấy Chrome page target.");
-    const ws = new WebSocket(page.webSocketDebuggerUrl);
+    launched = await launchChrome({ name: "aim-mode", extraArgs: [] });
+    const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
     await new Promise((res, rej) => {
       ws.onopen = res;
       ws.onerror = rej;
@@ -126,10 +106,17 @@ async function main() {
       if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
       return r.result?.result?.value;
     };
+    /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+    const frames = (n) =>
+      evalJs(
+        `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+      );
+    /** Chờ tới khi `probe()` trả đúng (tối đa `ms`); trả có đạt không. */
+    const until = (probe, ms = 30000) => waitUntilTrue(async () => Boolean(await probe()), ms, 60);
     await send("Page.enable");
     await send("Runtime.enable");
     await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}`,
+      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
 
     for (const vp of VIEWPORTS) {
@@ -147,21 +134,19 @@ async function main() {
       await send("Page.navigate", {
         url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1&map=am_suong`,
       });
-      let ready = false;
-      for (let i = 0; i < 80 && !ready; i++) {
-        await sleep(200);
-        ready = Boolean(
-          await evalJs(
+      const ready = await until(
+        () =>
+          evalJs(
             `Boolean(!window.__isOldPage && window.__getMap && window.__scene && window.__ui && !document.getElementById("ui")?.hidden)`,
           ),
-        );
-      }
+        60000,
+      );
       if (!ready) {
         console.log("  ✗ cảnh không sẵn sàng (cần ?debug)");
         failures++;
         continue;
       }
-      await sleep(600);
+      await frames(10);
       await evalJs(
         `["dungeon-mock-badge", "duel-mock-badge"].forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = true; })`,
       );
@@ -178,16 +163,26 @@ async function main() {
         return 1;
       })()`);
       const BOOK = `{ learned: { hoa_van_kiem: 1 }, slots: ["hoa_van_kiem", "", "", ""], cd: [0, 0, 0, 0], cdMax: [0, 0, 0, 0] }`;
-      /** Dựng quái `id` cách nhân vật (dx, dy); đã có thì dời */
-      const put = (id, dx, dy) =>
-        evalJs(`(() => {
+      /** Dựng quái `id` cách nhân vật (dx, dy); đã có thì dời. Trả khi thực thể quái ĐÃ tới chỗ mới (cảnh đã đồng bộ), để mục tiêu tự động thấy đúng vị trí. */
+      const put = async (id, dx, dy) => {
+        await evalJs(`(() => {
           const sc = window.__scene, t = sc.map.townPx;
           const cur = sc.state.monsters.get(${JSON.stringify(id)});
           if (cur) { cur.x = t.x + ${dx}; cur.y = t.y + ${dy}; }
           else sc.state.monsters.set(${JSON.stringify(id)}, { kind: "lang", x: t.x + ${dx}, y: t.y + ${dy}, angle: 0, hp: 100, maxHp: 100, fx: 0, elite: 0 });
           return 1;
         })()`);
-      const drop = (id) => evalJs(`window.__scene.state.monsters.delete(${JSON.stringify(id)})`);
+        await until(() =>
+          evalJs(
+            `(() => { const sc = window.__scene, t = sc.map.townPx, e = sc.monsters.get(${JSON.stringify(id)}); return !!e && Math.abs(e.tx - (t.x + ${dx})) < 0.5 && Math.abs(e.ty - (t.y + ${dy})) < 0.5; })()`,
+          ),
+        );
+      };
+      /** Xoá quái `id` khỏi state rồi chờ thực thể của nó biến mất */
+      const drop = async (id) => {
+        await evalJs(`window.__scene.state.monsters.delete(${JSON.stringify(id)})`);
+        await until(() => evalJs(`!window.__scene.monsters.has(${JSON.stringify(id)})`));
+      };
       const dropAll = () =>
         evalJs(
           `(() => { const sc = window.__scene; for (const id of [...sc.state.monsters.keys()]) sc.state.monsters.delete(id); sc.setLockedTarget(null); return 1; })()`,
@@ -201,49 +196,78 @@ async function main() {
         );
       const VK = { Tab: 9, Escape: 27, Backquote: 192, KeyJ: 74 };
       const KEY = { Tab: "Tab", Escape: "Escape", Backquote: "`", KeyJ: "j" };
-      const press = async (code, extra = {}) => {
-        await send("Input.dispatchKeyEvent", {
+      const keyDown = (code, extra = {}) =>
+        send("Input.dispatchKeyEvent", {
           type: "rawKeyDown",
           key: KEY[code],
           code,
           windowsVirtualKeyCode: VK[code],
           ...extra,
         });
-        await send("Input.dispatchKeyEvent", {
+      const keyUp = (code) =>
+        send("Input.dispatchKeyEvent", {
           type: "keyUp",
           key: KEY[code],
           code,
           windowsVirtualKeyCode: VK[code],
         });
-        await sleep(200);
+      /** Bấm rồi nhả phím điều khiển (Tab / Esc / `): xử lý ở sự kiện bàn phím của trang, rồi chờ vài khung để mọi cập nhật theo sau (vòng, thông báo) xong */
+      const press = async (code, extra = {}) => {
+        await keyDown(code, extra);
+        await keyUp(code);
+        await frames(3);
       };
-      /** Theo dõi mọi lần `lockedTargetId` đổi giá trị trong `ms` ms (lấy mẫu mỗi 25 ms), trả danh sách giá trị liên tiếp khác nhau */
-      const watch = async (ms) => {
-        const seen = [];
-        for (let t = 0; t < ms; t += 25) {
-          const v = await tgt();
-          if (seen.length === 0 || seen[seen.length - 1] !== v) seen.push(v);
-          await sleep(25);
-        }
-        return seen;
+      const attackCount = () => evalJs(`window.__sent.filter((s) => s[0] === "attack").length`);
+      /** GIỮ J cho tới khi có tin đánh đầu tiên (chờ theo điều kiện, tối đa 15 s) rồi nhả; trả góc đã gửi (null nếu không có) */
+      const pressJ = async () => {
+        await evalJs(`window.__sent.length = 0; window.__scene.nextSlash = 0; 1`);
+        await keyDown("KeyJ");
+        await until(async () => (await attackCount()) > 0, 15000);
+        await keyUp("KeyJ");
+        await frames(2);
+        return evalJs(
+          `(() => { const m = window.__sent.filter((s) => s[0] === "attack").pop(); return m ? m[1].angle : null; })()`,
+        );
       };
+      /**
+       * Theo dõi mọi lần `lockedTargetId` đổi giá trị trong `ms` ms ĐỒNG HỒ CẢNH (mỗi khung hình một mẫu, và ít nhất `minFrames` khung), trả danh sách giá trị liên tiếp khác nhau.
+       * Mục tiêu tự động chọn lại mỗi ~100 ms đồng hồ cảnh nên cửa sổ tính theo đồng hồ cảnh luôn chứa đủ số lần chọn dù khung chậm. `pre` = lệnh JS chạy NGAY trước khi bắt đầu đo
+       * (cùng một lượt chạy trong trang, để đồng hồ đo bắt đầu đúng lúc xảy ra biến cố, vd quái chết).
+       */
+      const watch = (ms, minFrames = 6, pre = "") =>
+        evalJs(`new Promise((resolve) => {
+          const sc = window.__scene, t0 = sc.time.now, seen = []; let n = 0;
+          ${pre};
+          const f = () => {
+            const v = sc.lockedTargetId; n++;
+            if (seen.length === 0 || seen[seen.length - 1] !== v) seen.push(v);
+            if (sc.time.now - t0 >= ${ms} && n >= ${minFrames}) resolve(JSON.stringify(seen));
+            else requestAnimationFrame(f);
+          };
+          requestAnimationFrame(f);
+        })`).then((r) => JSON.parse(r));
       const resetAll = async () => {
         await setMode("auto");
         await dropAll();
         await evalJs(
           `(() => { const sc = window.__scene; sc.targetPinned = false; sc.nextSlash = 0; sc.onSkills(${BOOK}); window.__sent.length = 0; return 1; })()`,
         );
-        await sleep(400);
+        await until(() => evalJs(`window.__scene.monsters.size === 0`));
+        await frames(4);
       };
+      /** Chờ tới khi mục tiêu hiện tại là `want` (null = không có) */
+      const waitTgt = (want) => until(async () => (await tgt()) === want);
 
       if (!vp.mobile) {
         console.log("  [1] mặc định là Tự động: tự nhắm quái gần nhất, không cần bấm gì");
         check((await mode()) === "auto", "chế độ nhắm mặc định = auto (chưa lưu gì)");
         await put("a", 150, 0);
         await put("b", 300, 0);
-        await sleep(700);
+        await waitTgt("a");
         check((await tgt()) === "a", `mục tiêu tự động = quái gần nhất a (${await tgt()})`);
+        await until(() => evalJs(`window.__scene.targetRing?.visible === true`));
         check(await evalJs(`window.__scene.targetRing?.visible === true`), "vòng dưới chân hiện");
+        await until(async () => /\d+%/.test(await evalJs(`window.__scene.targetInfo?.text ?? ""`)));
         const info = await evalJs(`window.__scene.targetInfo?.text ?? ""`);
         check(/\d+%/.test(info), `tên + khí huyết nhỏ trên vòng: "${info}"`);
 
@@ -261,48 +285,50 @@ async function main() {
         await dropAll();
         await put("a", 200, 0);
         await put("b", 200, 20);
-        await sleep(600);
-        const first = await tgt();
-        const changes = [];
-        let last = first;
-        for (let i = 0; i < 80; i++) {
-          const w = 10 * Math.sin(i / 4);
-          await put("a", 200 + w, 0);
-          await put("b", 200 - w, 20);
-          await sleep(40);
-          const v = await tgt();
-          if (v !== last) {
-            changes.push(v);
-            last = v;
-          }
-        }
+        await until(async () => (await tgt()) !== null);
+        await frames(6);
+        // 3 giây ĐỒNG HỒ CẢNH, MỖI KHUNG dời hai quái (a: 200 + w, b: 200 - w, w = 10 sin(t / 160) px, chu kỳ ~1 s như bản cũ) rồi đọc mục tiêu: không phụ thuộc tốc độ khung
+        const osc = await evalJs(`new Promise((resolve) => {
+          const sc = window.__scene, t = sc.map.townPx, t0 = sc.time.now, first = sc.lockedTargetId;
+          let last = first, n = 0; const changes = [];
+          const f = () => {
+            const el = sc.time.now - t0, w = 10 * Math.sin(el / 160);
+            const a = sc.state.monsters.get("a"), b = sc.state.monsters.get("b");
+            a.x = t.x + 200 + w; b.x = t.x + 200 - w; n++;
+            const v = sc.lockedTargetId;
+            if (v !== last) { changes.push(v); last = v; }
+            if (el >= 3000 && n >= 10) resolve(JSON.stringify({ first, changes, n })); else requestAnimationFrame(f);
+          };
+          requestAnimationFrame(f);
+        })`).then((r) => JSON.parse(r));
         check(
-          first !== null && changes.length === 0,
-          `3 giây dao động: ${changes.length} lần đổi mục tiêu (cần 0)`,
+          osc.first !== null && osc.changes.length === 0,
+          `3 giây dao động (${osc.n} khung): ${osc.changes.length} lần đổi mục tiêu (cần 0)`,
         );
 
         console.log("  [4] mục tiêu chết / mất: chọn lại NGAY con còn lại");
         await dropAll();
         await put("a", 100, 0);
         await put("b", 250, 0);
-        await sleep(500);
+        await waitTgt("a");
         check((await tgt()) === "a", "đang nhắm a");
-        await drop("a");
-        seen = await watch(400);
+        // quái a chết RỒI đo trong CÙNG một lượt trong trang: cửa sổ 400 ms đồng hồ cảnh bắt đầu đúng lúc a biến mất (nếu chờ a biến mất xong mới đo thì tự động đã kịp chọn b trước khi đo)
+        seen = await watch(400, 6, `sc.state.monsters.delete("a")`);
         check(
           seen[seen.length - 1] === "b",
           `a chết: sang b trong 400 ms (${JSON.stringify(seen)})`,
         );
         await drop("b");
-        await sleep(400);
+        await waitTgt(null);
         check((await tgt()) === null, "hết quái: không còn mục tiêu, vòng ẩn");
+        await until(() => evalJs(`window.__scene.targetRing?.visible !== true`));
         check(await evalJs(`window.__scene.targetRing?.visible !== true`), "vòng đã ẩn");
 
         console.log("  [5] Tab chọn tay TẠM THỜI trong chế độ Tự động; Esc quay lại tự động");
         await dropAll();
         await put("a", 100, 0);
         await put("b", 200, 0);
-        await sleep(500);
+        await waitTgt("a");
         check((await tgt()) === "a", "tự động: a");
         await press("Tab");
         check(
@@ -316,18 +342,21 @@ async function main() {
           `đã ghim b: a lại gần cũng không giành (${JSON.stringify(seen)})`,
         );
         await press("Escape");
-        await sleep(300);
+        await until(async () => (await pinned()) === false && (await tgt()) === "a");
         check(
           (await pinned()) === false && (await tgt()) === "a",
           `Esc: bỏ ghim, quay lại tự động -> a (${await tgt()}, ghim=${await pinned()})`,
         );
         await press("Escape");
-        await sleep(300);
-        check((await tgt()) === "a", "Esc lần nữa (không ghim): giữ mục tiêu tự động");
+        seen = await watch(300); // phủ định: Esc khi không ghim không làm mất mục tiêu tự động
+        check(
+          seen.length === 1 && seen[0] === "a",
+          `Esc lần nữa (không ghim): giữ mục tiêu tự động (${JSON.stringify(seen)})`,
+        );
         await press("Tab");
         check((await pinned()) === true, "Tab lại: ghim");
         await drop("b");
-        await sleep(400);
+        await until(async () => (await pinned()) === false && (await tgt()) === "a");
         check(
           (await pinned()) === false && (await tgt()) === "a",
           "mục tiêu ghim chết: quay lại tự động",
@@ -336,12 +365,8 @@ async function main() {
         console.log("  [6] J không chuột: đánh theo mục tiêu tự động ngay cả khi chưa bấm Tab");
         await dropAll();
         await put("a", 0, 150); // phía NAM (góc ~ +pi/2)
-        await sleep(700);
-        await evalJs(`window.__sent.length = 0; window.__scene.nextSlash = 0; 1`);
-        await press("KeyJ");
-        const aJ = await evalJs(
-          `(() => { const m = window.__sent.filter((s) => s[0] === "attack").pop(); return m ? m[1].angle : null; })()`,
-        );
+        await waitTgt("a");
+        const aJ = await pressJ();
         check(
           aJ !== null && Math.abs(aJ - Math.PI / 2) < 0.3,
           `J -> ${aJ === null ? "không gửi" : aJ.toFixed(2)} rad (về quái phía nam, cần ${(Math.PI / 2).toFixed(2)})`,
@@ -358,6 +383,7 @@ async function main() {
           `Thủ công: có quái mà không tự khoá (${JSON.stringify(seen)})`,
         );
         await press("Tab");
+        await waitTgt("a");
         check((await tgt()) === "a", `Tab: khoá con gần nhất (${await tgt()})`);
         await put("b", 20, 0); // gần hơn hẳn nhưng khoá tay phải giữ
         seen = await watch(500);
@@ -367,16 +393,23 @@ async function main() {
         );
         await press("Escape");
         check((await tgt()) === null, "Esc: bỏ khoá");
-        await sleep(400);
-        check((await tgt()) === null, "Thủ công: bỏ khoá xong không tự chọn lại");
-        await evalJs(`window.__sent.length = 0; window.__scene.nextSlash = 0; 1`);
-        await press("KeyJ");
+        seen = await watch(400); // phủ định: Thủ công không tự chọn lại sau khi bỏ khoá
+        check(
+          seen.length === 1 && seen[0] === null,
+          `Thủ công: bỏ khoá xong không tự chọn lại (${JSON.stringify(seen)})`,
+        );
+        await pressJ();
         check((await tgt()) !== null, "Thủ công: bấm J thì tự khoá quái gần nhất (như cũ)");
 
         console.log("  [8] phím tắt ` đổi chế độ, có thông báo; lưu theo thiết bị");
         await resetAll();
         await press("Backquote");
         check((await mode()) === "manual", "bấm ` : sang Thủ công");
+        await until(async () =>
+          (
+            await evalJs(`[...document.querySelectorAll("#toast p")].map((p) => p.textContent)`)
+          ).some((t) => t.includes("Chế độ nhắm") && t.includes("Thủ công")),
+        );
         const toastsM = await evalJs(
           `[...document.querySelectorAll("#toast p")].map((p) => p.textContent)`,
         );
@@ -398,11 +431,14 @@ async function main() {
         console.log("  [9] đổi chế độ giữa chừng: Tự động -> Thủ công giữ nguyên mục tiêu đang có");
         await resetAll();
         await put("a", 100, 0);
-        await sleep(500);
+        await waitTgt("a");
         check((await tgt()) === "a", "tự động: a");
         await setMode("manual");
-        await sleep(300);
-        check((await tgt()) === "a" && (await pinned()) === false, "sang Thủ công: vẫn khoá a");
+        seen = await watch(300); // đổi chế độ giữa chừng giữ nguyên mục tiêu đang có, không nhả
+        check(
+          seen.length === 1 && seen[0] === "a" && (await pinned()) === false,
+          `sang Thủ công: vẫn khoá a (${JSON.stringify(seen)})`,
+        );
 
         console.log("  [10] PK thách đấu: chỉ nhắm ĐỐI THỦ");
         await resetAll();
@@ -414,32 +450,33 @@ async function main() {
           window.__ui.onDuelState({ phase: "fight", opponent: "Dau Si Ha", startsInMs: 0, endsInMs: 100000 });
           return 1;
         })()`);
-        await sleep(900);
+        await until(
+          async () => (await evalJs(`window.__ui.isDuelActive()`)) && (await tgt()) === "p:opp1",
+        );
         check(await evalJs(`window.__ui.isDuelActive()`), "đang trong trận (HUD quyết đấu hiện)");
         check(
           (await tgt()) === "p:opp1",
           `mục tiêu = đối thủ, không phải quái sát người (${await tgt()})`,
         );
+        await until(async () =>
+          /Dau Si Ha/.test(await evalJs(`window.__scene.targetInfo?.text ?? ""`)),
+        );
         const infoP = await evalJs(`window.__scene.targetInfo?.text ?? ""`);
         check(/Dau Si Ha/.test(infoP) && /50%/.test(infoP), `tên + khí huyết đối thủ: "${infoP}"`);
-        await evalJs(`window.__sent.length = 0; window.__scene.nextSlash = 0; 1`);
-        await press("KeyJ");
-        const aP = await evalJs(
-          `(() => { const m = window.__sent.filter((s) => s[0] === "attack").pop(); return m ? m[1].angle : null; })()`,
-        );
+        const aP = await pressJ();
         check(
           aP !== null && Math.abs(Math.abs(aP) - Math.PI) < 0.3,
           `J trong trận -> ${aP === null ? "không gửi" : aP.toFixed(2)} rad (về đối thủ phía tây)`,
         );
         await evalJs(`document.getElementById("duel-hud").hidden = true`);
-        await sleep(500);
+        await waitTgt("a");
         check((await tgt()) === "a", `hết trận: nhả đối thủ, quay về quái (${await tgt()})`);
       } else {
         console.log("  [11] cảm ứng: nút Mục tiêu chọn tay tạm thời trong chế độ Tự động");
         await resetAll();
         await put("a", 100, 0);
         await put("b", 200, 0);
-        await sleep(700);
+        await waitTgt("a");
         check((await tgt()) === "a", "tự động: a");
         const bc = await evalJs(
           `(() => { const e = document.getElementById("btn-target"); const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { x: r.left + r.width / 2, y: r.top + r.height / 2, ok: !!top && (top === e || e.contains(top)), w: r.width, h: r.height }; })()`,
@@ -453,21 +490,21 @@ async function main() {
           touchPoints: [{ x: bc.x, y: bc.y }],
         });
         await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-        await sleep(300);
+        await until(async () => (await tgt()) === "b" && (await pinned()) === true);
         check(
           (await tgt()) === "b" && (await pinned()) === true,
           `chạm: chọn tay b, ghim (${await tgt()}, ghim=${await pinned()})`,
         );
         await evalJs(`window.__scene.runAction("target.next")`);
-        await sleep(300);
+        await until(async () => (await tgt()) === "a" && (await pinned()) === true);
         check(
           (await tgt()) === "a" && (await pinned()) === true,
           "chạm lần nữa: xoay vòng về a (vẫn chọn tay)",
         );
         await drop("b");
-        await sleep(300);
+        await frames(3);
         await evalJs(`window.__scene.runAction("target.next")`);
-        await sleep(300);
+        await until(async () => (await pinned()) === false && (await tgt()) === "a");
         check(
           (await pinned()) === false && (await tgt()) === "a",
           "chỉ còn đúng con đang chọn: Tab bỏ ghim, quay lại tự động",
@@ -475,21 +512,8 @@ async function main() {
       }
     }
   } finally {
-    try {
-      process.kill(-chrome.pid, "SIGKILL"); // cả nhóm
-    } catch {
-      chrome.kill("SIGKILL");
-    }
+    await launched?.close();
     server.close();
-    await new Promise((r) => {
-      chrome.once("exit", r);
-      setTimeout(r, 1500);
-    });
-    try {
-      fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-    } catch {
-      // bỏ qua
-    }
   }
   console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
   process.exit(failures === 0 ? 0 : 1);
