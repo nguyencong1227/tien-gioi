@@ -229,6 +229,9 @@ try {
   const spawnAt = (id, angle) =>
     evalJs(`(() => {
       const sc = window.__scene; window.__fx.clear();
+      // Giết MỌI hạt còn sống của các chiêu trước: hạt Phaser sống theo delta ĐÃ KẸP của khung nên ở khung chậm còn sống lâu sau khi ngân sách (giờ tường) đã trả, và lẫn vào trung bình vị trí
+      // ("hạt ở lệch (97.8, -10.6), 17 hạt" thay vì tâm vùng 140 px của MỘT điểm phát); đo chỉ hạt của đúng cú phát này
+      for (const e of sc.children.list) if (e.type === "ParticleEmitter") e.killAll();
       sc.room.emit("fx", { kind: "cast", by: "mock-bot-1", skill: ${JSON.stringify(id)}, x: sc.predX, y: sc.predY, angle: ${angle}, range: 150 });
       const ps = [];
       for (const e of sc.children.list) if (e.type === "ParticleEmitter") for (const p of e.alive ?? []) ps.push([p.x, p.y]);
