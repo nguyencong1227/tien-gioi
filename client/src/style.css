@@ -7947,6 +7947,15 @@ body.ui-hidden
   border-radius: 4px;
   padding: 0 6px;
 }
+.boss-bar-heal {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: #dcffe0;
+  background: rgba(40, 140, 80, 0.55);
+  border: 1px solid rgba(170, 240, 190, 0.7);
+  border-radius: 4px;
+  padding: 0 6px;
+}
 .boss-bar.armored .boss-bar-fill {
   filter: saturate(0.55) brightness(1.15);
 }
