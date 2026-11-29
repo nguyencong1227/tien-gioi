@@ -145,15 +145,18 @@ try {
     await frames(3);
     await until(async () => (await evalJs("window.__fx.stats().liveParticles")) === 0);
   };
-  /** Ảnh chụp lớp đạn: số liệu + từng viên (vị trí tại thời điểm hiện tại của cảnh). */
-  const layer = () =>
-    evalJs(
-      `(() => { const sc = window.__scene, p = sc.pbolts; return JSON.stringify({ s: p.stats(), snap: p.snapshot(sc.time.now) }); })()`,
-    ).then((s) => JSON.parse(s));
-  /** Phát một tin `fx` (đường `room.emit` của cảnh giả); `msgJs` dựng tin từ (x, y, sid) đang đứng. */
-  const emit = (msgJs) =>
-    evalJs(`(() => { const sc = window.__scene; sc.cameras.main.centerOn(sc.predX, sc.predY);
-      const x = sc.predX, y = sc.predY, sid = sc.sid; sc.room.emit("fx", ${msgJs}); return 1; })()`);
+  /**
+   * Chạy `code` (phát tin qua `sc.room.emit("fx", ...)` với x, y, sid, sc, p sẵn có) rồi chụp lớp đạn (số liệu + từng viên tại `time.now`) TRONG MỘT lượt chạy:
+   * đạn sống theo giờ tường (hạn 0,5-2 s) nên hai lệnh CDP rời nhau mà trang đứng hình giữa chừng (máy tải cao) làm đạn hết hạn trước khi chụp (ma trận từng đỏ oan).
+   */
+  const emitLayer = (code) =>
+    evalJs(`(() => { const sc = window.__scene, p = sc.pbolts; sc.cameras.main.centerOn(sc.predX, sc.predY);
+      const x = sc.predX, y = sc.predY, sid = sc.sid; ${code}
+      return JSON.stringify({ s: p.stats(), snap: p.snapshot(sc.time.now) }); })()`).then((s) =>
+      JSON.parse(s),
+    );
+  /** Một tin `fx` `pbolt` (đường `room.emit` của cảnh giả) rồi chụp lớp đạn; `msgJs` dựng tin từ (x, y, sid) đang đứng. */
+  const emitOne = (msgJs) => emitLayer(`sc.room.emit("fx", ${msgJs});`);
   const admitted = () => evalJs("window.__fx.stats().admitted");
   const reset = async () => {
     await evalJs(
@@ -228,13 +231,11 @@ try {
     await reset();
 
     // 2. của mình / của người khác
-    await emit(
+    r = await emitOne(
       `{ kind: "pbolt", by: sid, skill: "hoa_van_kiem", x, y, angle: 0, speed: 500, ms: 400 }`,
     );
-    r = await layer();
     check(r.snap[0]?.mine === true, "đạn của chính mình được nhận ra (mine)");
-    await emit(bolt(", ms: 400"));
-    r = await layer();
+    r = await emitOne(bolt(", ms: 400"));
     check(
       r.snap.filter((s) => !s.mine).length === 1,
       "đạn của người khác không bị coi là của mình",
@@ -243,18 +244,16 @@ try {
 
     // 3. ngoài tầm nhìn không vẽ; bay ngang qua màn hình (đầu ngoài, cuối trong) thì vẽ
     const aFar = await admitted();
-    await emit(
+    r = await emitOne(
       `{ kind: "pbolt", by: "mock-bot-1", skill: "hoa_van_kiem", x: x + 5000, y, angle: 0, speed: 500, ms: 600 }`,
     );
-    r = await layer();
     check(
       r.s.alive === 0 && (await admitted()) === aFar,
       `đạn ngoài tầm nhìn không vẽ, không hạt (giữ ${r.s.alive})`,
     );
-    await emit(
+    r = await emitOne(
       `{ kind: "pbolt", by: "mock-bot-1", skill: "hoa_van_kiem", x: x - 900, y, angle: 0, speed: 700, ms: 1400 }`,
     );
-    r = await layer();
     check(r.s.alive === 1, "đạn đầu ngoài nhưng cuối trong tầm nhìn vẫn được vẽ");
     await reset();
 
@@ -270,8 +269,7 @@ try {
       ["chiêu lạ", ', skill: "khong_co_chieu_nay"'],
       ["chiêu độc", ', skill: "constructor"'],
     ]) {
-      await emit(bolt(over));
-      r = await layer();
+      r = await emitOne(bolt(over));
       check(r.s.alive === 0, `tin hỏng (${name}): không vẽ (giữ ${r.s.alive})`);
     }
     await reset();
@@ -300,9 +298,9 @@ try {
     await reset();
 
     // 6. trần: một người khác bắn dồn dập, nhiều người cùng bắn, và chính mình bắn dồn dập
-    await evalJs(`(() => { const sc = window.__scene; sc.cameras.main.centerOn(sc.predX, sc.predY); const x = sc.predX, y = sc.predY;
-      for (let i = 0; i < 40; i++) sc.room.emit("fx", { kind: "pbolt", by: "mock-bot-1", skill: "hoa_van_kiem", x, y, angle: i * 0.1, speed: 300, ms: 1800 }); return 1; })()`);
-    r = await layer();
+    r = await emitLayer(
+      `for (let i = 0; i < 40; i++) sc.room.emit("fx", { kind: "pbolt", by: "mock-bot-1", skill: "hoa_van_kiem", x, y, angle: i * 0.1, speed: 300, ms: 1800 });`,
+    );
     const lim = LIMITS[q];
     check(
       r.snap.length <= lim.perOther,
@@ -313,20 +311,17 @@ try {
       `phần vượt trần được TÁI DÙNG viên cũ (${r.s.recycled} lần), không bỏ tin mới`,
     );
     await reset();
-    await evalJs(`(() => { const sc = window.__scene; const x = sc.predX, y = sc.predY;
-      for (let o = 0; o < 20; o++) for (let i = 0; i < 6; i++)
-        sc.room.emit("fx", { kind: "pbolt", by: "mock-bot-" + o, skill: "hoa_van_kiem", x, y, angle: i * 0.3, speed: 300, ms: 1800 });
-      return 1; })()`);
-    r = await layer();
+    r = await emitLayer(
+      `for (let o = 0; o < 20; o++) for (let i = 0; i < 6; i++) sc.room.emit("fx", { kind: "pbolt", by: "mock-bot-" + o, skill: "hoa_van_kiem", x, y, angle: i * 0.3, speed: 300, ms: 1800 });`,
+    );
     check(
       r.snap.length <= lim.total,
       `20 người x 6 viên: tổng giữ ${r.snap.length} (<= ${lim.total} theo bậc)`,
     );
     await reset();
-    await evalJs(`(() => { const sc = window.__scene; const x = sc.predX, y = sc.predY;
-      for (let i = 0; i < 40; i++) sc.room.emit("fx", { kind: "pbolt", by: sc.sid, skill: "hoa_van_kiem", x, y, angle: i * 0.1, speed: 300, ms: 1800 });
-      return 1; })()`);
-    r = await layer();
+    r = await emitLayer(
+      `for (let i = 0; i < 40; i++) sc.room.emit("fx", { kind: "pbolt", by: sid, skill: "hoa_van_kiem", x, y, angle: i * 0.1, speed: 300, ms: 1800 });`,
+    );
     check(
       r.snap.length <= Math.max(lim.total, 16) && r.snap.every((s) => s.mine),
       `40 viên của chính mình: giữ ${r.snap.length}, đều là của mình`,
