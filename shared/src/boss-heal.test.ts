@@ -15,6 +15,7 @@ import {
   type BossAbility,
   type BossDef,
   type BossShape,
+  type FxMsg,
 } from "./index";
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -162,5 +163,19 @@ describe("bảng trùm thật chưa dùng hồi máu (hợp đồng đứng trư
     for (const d of BOSSES)
       for (const a of d.abilities) expect(a.shape.t, `${d.kind}.${a.id}`).not.toBe("heal");
     expect(bossViolations()).toEqual([]);
+  });
+});
+
+describe("fx `bossHeal` (kết quả hồi máu: đã hồi / bị cắt)", () => {
+  it("mang (x, y) như mọi fx boss để sendNear chỉ gửi cho người ở gần; state done / cut; đi qua JSON không đổi", () => {
+    const fx: FxMsg[] = [
+      { kind: "bossHeal", by: "m1", x: 10, y: 20, state: "done", amount: 3200 },
+      { kind: "bossHeal", by: "m1", x: 10, y: 20, state: "cut", amount: 0 },
+    ];
+    for (const m of fx) {
+      expect(typeof m.x).toBe("number");
+      expect(typeof m.y).toBe("number");
+      expect(JSON.parse(JSON.stringify(m))).toEqual(m);
+    }
   });
 });
