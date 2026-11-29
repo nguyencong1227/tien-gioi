@@ -3,7 +3,7 @@
 // `bossViolations` kiểm TĨNH, bài này chạy bộ thực thi thật. Dữ liệu thêm trùm / chiêu mới tự được phủ, không cần sửa test.
 // Nếu đỏ: in `kind`, giai đoạn, seed và chiêu làm bot trúng; sửa DỮ LIỆU (tăng báo trước / giảm vùng) hoặc mở issue `dev-a` nếu nghi bộ thực thi.
 import { describe, expect, it } from "vitest";
-import { BOSSES, bossViolations } from "@tien-gioi/shared";
+import { BOSSES, bossShapeDamages, bossViolations } from "@tien-gioi/shared";
 import { runDodgeBot } from "./boss-dodge-bot";
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -37,7 +37,7 @@ describe("bot né hoàn hảo trên dữ liệu trùm THẬT (BOSSES)", () => {
         // MỌI chiêu sát thương của giai đoạn phải thật sự được vận và kiểm (`cond` không được khiến chiêu nào không bao giờ chạm tới)
         for (const id of def.phases[ph]!.abilities) {
           const a = def.abilities.find((q) => q.id === id)!;
-          if (a.shape.t === "summon" || a.shape.t === "buff") continue;
+          if (!bossShapeDamages(a.shape)) continue; // triệu hồi / giáp / hồi máu: không có vùng để né
           expect(
             seen[id] ?? 0,
             `${def.kind} gđ ${ph}: chiêu ${id} không được kiểm lần nào`,
@@ -46,7 +46,7 @@ describe("bot né hoàn hảo trên dữ liệu trùm THẬT (BOSSES)", () => {
         // chiêu của giai đoạn này chỉ có summon / buff thì không có đòn nào để né: không đòi số đòn
         const dmg = def.phases[ph]!.abilities.some((id) => {
           const a = def.abilities.find((q) => q.id === id)!;
-          return a.shape.t !== "summon" && a.shape.t !== "buff";
+          return bossShapeDamages(a.shape);
         });
         if (dmg)
           expect(casts, "giai đoạn có chiêu sát thương mà không đòn nào được kiểm").toBeGreaterThan(
@@ -57,7 +57,7 @@ describe("bot né hoàn hảo trên dữ liệu trùm THẬT (BOSSES)", () => {
       it(`${def.kind} giai đoạn ${ph}: đối chứng, bot đứng yên bị trúng (bài kiểm có răng)`, () => {
         const dmg = def.phases[ph]!.abilities.some((id) => {
           const a = def.abilities.find((q) => q.id === id)!;
-          return a.shape.t !== "summon" && a.shape.t !== "buff";
+          return bossShapeDamages(a.shape);
         });
         if (!dmg) return;
         let casts = 0;

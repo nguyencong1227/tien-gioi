@@ -997,8 +997,8 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Linh Hư Yêu Vương | bậc 9 (khí huyết 620) | không hạ nổi | không hạ nổi | không hạ nổi | 4,6 phút, 46,5 chiêu (100% thắng, 1 chết) |
 | Thanh Xà | bậc 7 (khí huyết 476) | 0,6 phút, 3 chiêu (100% thắng, 0 chết) | 0,3 phút, 2 chiêu (100% thắng, 0 chết) | 0,2 phút, 1 chiêu (100% thắng, 0 chết) | 0,1 phút, 1 chiêu (100% thắng, 0 chết) |
 | Lang Vương | bậc 22 (khí huyết 8.415) | 1,5 phút, 11 chiêu (100% thắng, 0 chết) | 0,7 phút, 6 chiêu (100% thắng, 0 chết) | 0,5 phút, 4 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
-| Thiên Lang Vương | bậc 24 (khí huyết 11.259) | không hạ nổi | 1,3 phút, 12,4 chiêu (100% thắng, 0 chết) | 0,9 phút, 9,3 chiêu (100% thắng, 0 chết) | 0,7 phút, 6,3 chiêu (100% thắng, 0 chết) |
-| Huyết Hải Lão Ma | bậc 22 (khí huyết 8.415) | 1,5 phút, 8 chiêu (100% thắng, 0 chết) | 0,7 phút, 4 chiêu (100% thắng, 0 chết) | 0,5 phút, 3 chiêu (100% thắng, 0 chết) | 0,4 phút, 2 chiêu (100% thắng, 0 chết) |
+| Thiên Lang Vương | bậc 24 (khí huyết 11.259) | không hạ nổi | 1,5 phút, 14,4 chiêu (100% thắng, 0,3 chết) | 0,9 phút, 8,6 chiêu (100% thắng, 0 chết) | 0,7 phút, 6,3 chiêu (100% thắng, 0 chết) |
+| Huyết Hải Lão Ma | bậc 22 (khí huyết 8.415) | 1,4 phút, 10 chiêu (100% thắng, 0 chết) | 0,7 phút, 5,9 chiêu (100% thắng, 0 chết) | 0,5 phút, 4 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
 | Huyết Ma Hộ Pháp | bậc 24 (khí huyết 11.259) | 2,6 phút, 25 chiêu (13% thắng, 0,9 chết) | 1,3 phút, 11,9 chiêu (100% thắng, 0 chết) | 0,9 phút, 8,1 chiêu (100% thắng, 0 chết) | 0,7 phút, 7 chiêu (100% thắng, 0 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
@@ -1013,8 +1013,8 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Linh Hư Yêu Vương | 4 chiêu / 3 giai đoạn | 3 | truy_kich 20% (124) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Thanh Xà | 2 chiêu / 1 giai đoạn | 2 | xau_xa 11% (52) | không có | 0% / 0% / 0% / 0% |
 | Lang Vương | 3 chiêu / 1 giai đoạn | 3 | lao_toi 12% (1.026) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Thiên Lang Vương | 6 chiêu / 3 giai đoạn | 5 | phe_nguyet 26% (2.886) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Huyết Hải Lão Ma | 3 chiêu / 1 giai đoạn | 3 | doat_menh 13% (1.055) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Thiên Lang Vương | 7 chiêu / 3 giai đoạn | 5 | phe_nguyet 26% (2.886) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Huyết Hải Lão Ma | 4 chiêu / 1 giai đoạn | 3 | doat_menh 13% (1.055) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Huyết Ma Hộ Pháp | 6 chiêu / 3 giai đoạn | 5 | lao_toi 26% (2.886) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
@@ -1029,7 +1029,7 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 | Linh Hư Yêu Vương | 91 | 0 | 92 | 92 (100%) |
 | Thanh Xà | 19 | 0 | 19 | 19 (100%) |
 | Lang Vương | 27 | 0 | 27 | 27 (100%) |
-| Thiên Lang Vương | 141 | 0 | 152 | 152 (100%) |
+| Thiên Lang Vương | 131 | 0 | 131 | 131 (100%) |
 | Huyết Hải Lão Ma | 25 | 0 | 26 | 26 (100%) |
 | Huyết Ma Hộ Pháp | 149 | 0 | 154 | 154 (100%) |
 
