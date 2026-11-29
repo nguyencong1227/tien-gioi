@@ -556,7 +556,7 @@ Nightly `e2e:all` chỉ chạy các kịch bản có lệnh `e2e:<tên>` ở `se
 | Tệp | Kiểm gì | Dòng | Dựng trang | `sleep` cố định | Chạy cục bộ 1 lần |
 |---|---|---:|---|---:|---|
 
-**(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16, `check-anim.mjs` ở lô 25, `check-transition.mjs` ở lô 26, `check-sfx.mjs` ở lô 27, `check-lod.mjs` ở lô 28, `check-tween.mjs` ở lô 29, `check-cast-fx.mjs` ở lô 29 (B), `check-windup-fx.mjs` ở lô 30 và `check-world-fx.mjs` ở lô 31 và `check-ct2-fx.mjs` ở lô 31 (B), `check-skill-fx.mjs` ở lô 32 (B), `check-cultivation-fx.mjs` ở lô 32 và `check-combat-fx.mjs` ở lô 33 nên còn 1): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
+**(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16, `check-anim.mjs` ở lô 25, `check-transition.mjs` ở lô 26, `check-sfx.mjs` ở lô 27, `check-lod.mjs` ở lô 28, `check-tween.mjs` ở lô 29, `check-cast-fx.mjs` ở lô 29 (B), `check-windup-fx.mjs` ở lô 30 và `check-world-fx.mjs` ở lô 31 và `check-ct2-fx.mjs` ở lô 31 (B), `check-skill-fx.mjs` ở lô 32 (B), `check-cultivation-fx.mjs` ở lô 32 và `check-combat-fx.mjs` ở lô 33 và `check-warn-bolt-fx.mjs` ở lô 35 (B) nên còn 0): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
 
 | Tệp | Kiểm gì | Dòng | Dựng trang | `sleep` cố định | Chạy cục bộ 1 lần |
 |---|---|---:|---|---:|---|
@@ -566,7 +566,7 @@ Nightly `e2e:all` chỉ chạy các kịch bản có lệnh `e2e:<tên>` ở `se
 | `check-sfx.mjs` | âm thanh hiệu ứng (đếm dao động của AudioContext) | 255 | dist tĩnh | 0 | ĐÃ NỐI lô 27 (#1627) |
 | `check-transition.mjs` | chuyển cảnh qua cổng (mống mắt, giảm chuyển động) | 270 | dist tĩnh | 0 | ĐÃ NỐI lô 26 (#1625) |
 | `check-tween.mjs` | tween nhẹ (nhấp nhô, co giãn) | 338 | dist tĩnh | 0 | ĐÃ NỐI lô 29 (#1577) |
-| `check-warn-bolt-fx.mjs` | báo trước đòn và đạn tầm xa của quái (điểm ảnh thật) | 619 | Vite | 13 | ĐẠT (73 s) |
+| `check-warn-bolt-fx.mjs` | báo trước đòn và đạn tầm xa của quái (điểm ảnh thật) | 691 | dist tĩnh | 0 | ĐÃ NỐI lô 35 (B, #1577) |
 | `check-windup-fx.mjs` | chiêu vận (vòng tụ khí, hạt) | 440 | dist tĩnh | 0 | ĐÃ NỐI lô 30 (#1577) |
 | `check-world-fx.mjs` | đồ rơi theo độ hiếm, nhặt đồ, cổng truyền tống | 520 | dist tĩnh | 0 | ĐÃ NỐI lô 31 (#1577) |
 
