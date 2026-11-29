@@ -1,56 +1,62 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, process */
+/* global console, process */
 // Cổng kiểm cử chỉ KÉO ĐỂ ĐÓNG TẤM (M5.1 #326, docs/THIET_KE_GIAO_DIEN_DO_HOA.md mục 4.2 điều 5; client/src/gfx/sheet-swipe.ts) trong Chrome thật,
 // bằng cảm ứng thật qua CDP (`Input.dispatchTouchEvent`): trên điện thoại vuốt TIÊU ĐỀ tấm xuống (dọc) / sang phải (ngang) thì tấm theo ngón tay,
 // thả đủ xa hoặc vuốt nhanh thì đóng, thả sớm thì trả về; vuốt ngược chiều / sai trục / ở thân tấm thì không đóng; máy tính bảng không có cử chỉ này;
-// Giảm chuyển động thì đóng ngay. Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn; chế độ mock (?duel=mock&debug=1), KHÔNG cần server.
-//   node client/scripts/check-sheet-swipe.mjs [--url <client đang chạy sẵn, tuỳ chọn>]
+// Giảm chuyển động thì đóng ngay. Phục vụ `client/dist` bằng máy chủ tĩnh của script (nightly #1458, lô 26: không còn dựng Vite): chạy `npm run build -w client` trước;
+// chế độ mock (?duel=mock&debug=1), KHÔNG cần server.
+//   node client/scripts/check-sheet-swipe.mjs [--slow-frame <ms>]
+// Chờ THEO ĐIỀU KIỆN (không `sleep` cố định): mở tấm thì chờ tấm hiện và hết hoạt ảnh (`getAnimations()` rỗng); sau khi thả thì chờ tới khi tấm ĐÃ ĐÓNG hoặc ĐÃ TRẢ VỀ (kiểu inline dọn xong);
+// ca PHỦ ĐỊNH (vuốt ngược chiều / sai trục / ở thân tấm / máy tính bảng: tấm phải đứng yên) chờ `quiet()` = tối thiểu 2 x (ANIM_MS + 30 ms) của `sheet-swipe.ts` theo giờ trang VÀ vài khung hình
+// (hành vi sai sẽ hiện trong cửa sổ đó: đóng muộn nhất sau ANIM_MS + 30 ms); `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả lập runner khung chậm.
 import fs from "node:fs";
-import os from "node:os";
+import http from "node:http";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-import { resolveClientUrl } from "./client-url.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const i = process.argv.indexOf("--url");
-const BASE_URL = await resolveClientUrl(i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : "");
-const CDP_PORT = await freePort();
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-swipe-"));
-const chrome = spawn(
-  "google-chrome",
-  [
-    "--headless=new",
-    "--no-sandbox",
-    ...getChromeGpuFlags(),
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpDir}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+const __filename = fileURLToPath(import.meta.url);
+const DIST = path.join(path.resolve(path.dirname(__filename), "../.."), "client/dist");
+if (!fs.existsSync(path.join(DIST, "index.html")))
+  throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
+const MIMES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+};
+const server = http.createServer((req, res) => {
+  const urlPath = req.url.split("?")[0];
+  let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
+  if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
+  try {
+    res.writeHead(200, {
+      "Content-Type": MIMES[path.extname(filePath)] || "application/octet-stream",
+    });
+    res.end(fs.readFileSync(filePath));
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+});
+const HTTP_PORT = await freePort();
+await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
+const BASE_URL = `http://127.0.0.1:${HTTP_PORT}`;
+let launched = null;
 let failures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
   if (!ok) failures++;
 };
 try {
-  let targets = [];
-  for (let k = 0; k < 40; k++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-      if (res.ok) {
-        targets = await res.json();
-        break;
-      }
-    } catch {
-      await sleep(150);
-    }
-  }
-  const page = targets.find((t) => t.type === "page");
-  if (!page) throw new Error("Không tìm thấy Chrome page target.");
-  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  launched = await launchChrome({ name: "sheet-swipe", extraArgs: [] });
+  const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
   await new Promise((res, rej) => {
     ws.onopen = res;
     ws.onerror = rej;
@@ -81,13 +87,31 @@ try {
     if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
     return r.result?.result?.value;
   };
+  /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+  const frames = (n) =>
+    evalJs(
+      `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+    );
+  /** Chờ tới khi `probe()` trả đúng (tối đa `ms`); trả có đạt không. */
+  const until = (probe, ms = 30000) => waitUntilTrue(async () => Boolean(await probe()), ms, 60);
+  /**
+   * Cửa sổ "YÊN LẶNG" cho kiểm PHỦ ĐỊNH (tấm phải đứng yên): hành vi sai sẽ lộ ra trong `QUIET_MS` giờ trang (thả tay đặt hẹn giờ đóng / trả về sau `ANIM_MS + 30` = 210 ms trong
+   * `sheet-swipe.ts`) VÀ ít nhất `QUIET_FRAMES` khung hình (ở khung chậm giờ trang trôi nhiều hơn số khung); chờ cả hai, không đoán bằng `sleep`.
+   */
+  const QUIET_MS = 450;
+  const QUIET_FRAMES = 5;
+  const quiet = () =>
+    evalJs(`new Promise((r) => { const t0 = performance.now(); let n = 0;
+      const f = () => { n++; if (performance.now() - t0 >= ${QUIET_MS} && n >= ${QUIET_FRAMES}) r(1); else requestAnimationFrame(f); };
+      requestAnimationFrame(f); })`);
 
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", {
     // Chất lượng Cao (cho rung + chớp), bỏ hướng dẫn tân thủ
     source:
-      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}",
+      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}" +
+      slowFrameSource(slowFrameMs()),
   });
   await send("Emulation.setDeviceMetricsOverride", {
     width: 900,
@@ -96,11 +120,14 @@ try {
     mobile: false,
   });
   await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1&crowd=6&social=1` });
-  for (let k = 0; k < 40; k++) {
-    await sleep(300);
-    if (await evalJs("Boolean(window.__scene && window.__scene.me && window.__scene.me())")) break;
-  }
-  await sleep(600);
+  check(
+    await until(
+      () => evalJs("Boolean(window.__scene && window.__scene.me && window.__scene.me())"),
+      60000,
+    ),
+    "cảnh mock sẵn sàng",
+  );
+  await frames(10);
 
   await evalJs("window.__scene.syncNpcs = () => {};0");
   await evalJs(
@@ -156,7 +183,6 @@ try {
       cy += dy;
       vt += gap / 1000;
       await touch("touchMove", cx, cy);
-      await sleep(4);
     }
     if (beforeEnd) await beforeEnd();
     vt += 0.001;
@@ -175,10 +201,24 @@ try {
       const r = document.getElementById(${JSON.stringify(id)}).querySelector(":scope > .inv-head").getBoundingClientRect();
       return JSON.stringify({ x: r.x + 40, y: r.y + r.height / 2, w: r.width, h: r.height });
     })()`).then(JSON.parse);
-  const open = async (toggle, on) => {
+  /** Mở / đóng tấm `id` bằng `window.__ui.<toggle>`; chờ tấm HIỆN và hết hoạt ảnh trượt vào (mở) hoặc ĐÃ ẨN (đóng) */
+  const open = async (id, toggle, on) => {
     await evalJs(`window.__ui.${toggle}(${on});0`);
-    await sleep(on ? 450 : 100);
+    await until(() =>
+      evalJs(
+        on
+          ? `(() => { const el = document.getElementById(${JSON.stringify(id)}); return !el.hidden && el.getAnimations().length === 0; })()`
+          : `document.getElementById(${JSON.stringify(id)}).hidden`,
+      ),
+    );
   };
+  /** Chờ tấm `id` ĐÃ ĐÓNG hoặc ĐÃ TRẢ VỀ sau khi thả (kiểu inline `transform` / `transition` đã dọn) */
+  const settled = (id) =>
+    until(() =>
+      evalJs(
+        `(() => { const el = document.getElementById(${JSON.stringify(id)}); return el.hidden || (el.style.transform === "" && el.style.transition === ""); })()`,
+      ),
+    );
   /** Mép tấm ở đúng chỗ (chưa dịch): dọc top = 0; ngang sát cạnh phải. */
   const atRest = (s, orient) =>
     orient === "portrait" ? Math.abs(s.top) < 1 : Math.abs(s.right - s.iw) < 1;
@@ -194,7 +234,12 @@ try {
       deviceScaleFactor: 1,
       mobile: true,
     });
-    await sleep(500);
+    await until(
+      async () =>
+        (await evalJs(
+          "document.documentElement.dataset.form + '/' + document.documentElement.dataset.orient",
+        )) === `${vp.form}/${vp.orient}`,
+    );
     const dd = await evalJs(
       "document.documentElement.dataset.form + '/' + document.documentElement.dataset.orient",
     );
@@ -202,7 +247,7 @@ try {
     const dir = vp.orient === "portrait" ? [0, 1] : [1, 0]; // chiều đóng
     const cross = vp.orient === "portrait" ? [1, 0] : [0, 1];
     for (const [id, toggle] of vp.panels) {
-      await open(toggle, true);
+      await open(id, toggle, true);
       const rest = await state(id);
       const hp = await headPoint(id);
       const size = vp.orient === "portrait" ? rest.h : rest.w;
@@ -220,20 +265,20 @@ try {
           `document.getElementById(${JSON.stringify(id)}).querySelector(":scope > .inv-head").style.touchAction = "none";0`,
         );
         await swipe(hp.x, hp.y, repeat(10, 0, 300), 20);
-        await sleep(300);
+        await quiet();
         const s = await state(id);
         check(
           !s.hidden && s.transform === "",
           `${tag}: máy tính bảng, vuốt tiêu đề KHÔNG đóng / không dịch tấm`,
         );
-        await open(toggle, false);
+        await open(id, toggle, false);
         continue;
       }
       check(Math.abs(rest.top) < 1 || vp.orient === "landscape", `${tag}: tấm mở ở chỗ nghỉ`);
       // A. Vuốt ngắn: tấm theo ngón tay rồi trả về
       let mid = null;
       await swipe(hp.x, hp.y, repeat(8, dir[0] * 40, dir[1] * 40), 30, async () => {
-        await sleep(80); // chờ khung hình xử lý nốt sự kiện di chuyển cuối
+        await frames(3); // chờ khung hình xử lý nốt sự kiện di chuyển cuối
         mid = await state(id);
       });
       const dMid = shift(mid, rest, vp.orient);
@@ -241,7 +286,7 @@ try {
         Math.abs(dMid - 40) <= 3,
         `${tag}: tấm theo ngón tay khi vuốt (dịch ${dMid.toFixed(1)} / 40 px)`,
       );
-      await sleep(350);
+      await settled(id); // thả sớm: trả về, kiểu inline dọn xong
       let s = await state(id);
       check(
         !s.hidden &&
@@ -253,19 +298,19 @@ try {
       );
       // D. Ngược chiều đóng: đứng yên
       await swipe(hp.x, hp.y, repeat(8, -dir[0] * 20 + dir[0] * 0, -dir[1] * 20), 20);
-      await sleep(300);
+      await quiet();
       s = await state(id);
       check(!s.hidden && s.transform === "", `${tag}: vuốt ngược chiều đóng thì tấm đứng yên`);
       // E. Sai trục (vuốt ngang trên tấm dọc, dọc trên ngăn kéo ngang)
       await swipe(hp.x, hp.y, repeat(8, cross[0] * 20, cross[1] * 20), 20);
-      await sleep(300);
+      await quiet();
       s = await state(id);
       check(!s.hidden && s.transform === "", `${tag}: vuốt sai trục thì tấm đứng yên`);
       // F. Vuốt ở THÂN tấm (không phải tiêu đề): không đóng
       const bodyY = vp.orient === "portrait" ? rest.h * 0.45 : rest.h * 0.45;
       const bodyX = vp.orient === "portrait" ? rest.w * 0.5 : rest.left + rest.w * 0.5;
       await swipe(bodyX, bodyY, repeat(10, dir[0] * 0.4 * size, dir[1] * 0.4 * size), 20);
-      await sleep(350);
+      await quiet();
       s = await state(id);
       check(
         !s.hidden && s.transform === "",
@@ -273,14 +318,14 @@ try {
       );
       // C. Vuốt nhanh (flick) ngắn: đóng
       await swipe(hp.x, hp.y, repeat(5, dir[0] * 70, dir[1] * 70), 10);
-      await sleep(450);
+      await until(async () => (await state(id)).hidden);
       s = await state(id);
       check(
         s.hidden && s.transform === "" && s.transition === "",
         `${tag}: vuốt nhanh 70 px đóng tấm, dọn kiểu inline`,
       );
       // Mở lại: animation trượt vào còn nguyên (kiểu inline đã dọn)
-      await open(toggle, true);
+      await open(id, toggle, true);
       s = await state(id);
       check(
         !s.hidden && s.transform === "" && atRest(s, vp.orient),
@@ -293,38 +338,38 @@ try {
         repeat(15, ((dir[0] * 0.45 * size) / 15) * 15, ((dir[1] * 0.45 * size) / 15) * 15),
         25,
       );
-      await sleep(450);
+      await settled(id);
       s = await state(id);
       check(s.hidden, `${tag}: vuốt chậm qua 30 % kích thước đóng tấm`);
-      if (!s.hidden) await open(toggle, false);
+      if (!s.hidden) await open(id, toggle, false);
 
       // D. Ngưỡng 30 % (SWIPE_CLOSE_FRAC) phải tách bạch với vuốt nhanh (flick): hai ca dưới đều đi RẤT CHẬM
       // (20 bước cách 40 ms, ~0,2-0,4 px/ms, dưới SWIPE_FLICK_V = 0,6) nên chỉ ngưỡng quãng đường quyết định.
       // (Ca "vuốt chậm" phía trên thật ra ~1 px/ms nên đóng nhờ flick, không chứng minh được ngưỡng.)
-      await open(toggle, true);
+      await open(id, toggle, true);
       await swipe(hp.x, hp.y, repeat(20, dir[0] * 0.2 * size, dir[1] * 0.2 * size), 40);
-      await sleep(450);
+      await settled(id);
       s = await state(id);
       check(
         !s.hidden && s.transform === "" && s.transition === "" && atRest(s, vp.orient),
         `${tag}: thả CHẬM ở 20 % kích thước thì trả về (không đóng), dọn kiểu inline`,
       );
       await swipe(hp.x, hp.y, repeat(20, dir[0] * 0.4 * size, dir[1] * 0.4 * size), 40);
-      await sleep(450);
+      await settled(id);
       s = await state(id);
       check(
         s.hidden,
         `${tag}: thả CHẬM ở 40 % kích thước thì đóng (đủ ngưỡng 30 %, không phải flick)`,
       );
-      if (!s.hidden) await open(toggle, false);
+      if (!s.hidden) await open(id, toggle, false);
     }
     if (vp.name === "390x844") {
       // Giảm chuyển động: đóng ngay, không trượt
       await evalJs('document.documentElement.dataset.reduceMotion = "1";0');
-      await open("toggleInventory", true);
+      await open("inv-modal", "toggleInventory", true);
       const hp = await headPoint("inv-modal");
       await swipe(hp.x, hp.y, repeat(10, 0, 400), 20);
-      await sleep(60);
+      await frames(1); // ĐÓNG NGAY: chỉ một khung (không chờ hẹn giờ trượt ANIM_MS + 30 = 210 ms)
       check(
         (await state("inv-modal")).hidden,
         "giảm chuyển động: thả xong tấm đóng ngay (không chờ trượt)",
@@ -334,10 +379,12 @@ try {
   }
   check(pageErrors === 0, `không ngoại lệ trong trang (${pageErrors})`);
   ws.close();
+} catch (err) {
+  console.error(err);
+  failures++;
 } finally {
-  chrome.kill();
-  await sleep(500);
-  fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  await launched?.close();
+  server.close();
 }
 console.log(failures ? `\n${failures} khẳng định SAI` : "\nTất cả khẳng định đúng");
 process.exit(failures ? 1 : 0);
