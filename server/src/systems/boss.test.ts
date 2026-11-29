@@ -1343,6 +1343,17 @@ describe('chiêu hồi máu "cắt được" (hình heal, #1606)', () => {
     expect(mon.mc.boss!.healed).toBe(Math.floor(BOSS_HEAL_TOTAL_CAP_PCT * MAX));
   });
 
+  it("chạm trần giữa lúc đang vận công (hết chỗ hồi): tới hạn không hồi và KHÔNG gửi fx rỗng", () => {
+    const { w, mon, tick, log, untilCast } = healScene(0.5);
+    const t = untilCast();
+    tick(5);
+    mon.mc.boss!.healed = Math.floor(BOSS_HEAL_TOTAL_CAP_PCT * MAX); // trần đã đầy khi chiêu đáp
+    const hp0 = mon.m.hp;
+    while (w.now < t + 3000 + 300) tick();
+    expect(heals(log)).toHaveLength(0);
+    expect(mon.m.hp).toBe(hp0);
+  });
+
   it("chuyển giai đoạn lúc đang vận công hồi thì chiêu bị NGẮT (tới hạn cũ không hồi, không fx kết quả); lần hồi sau KHÔNG kéo trùm lùi giai đoạn", () => {
     const d = def([healAb()]);
     d.phases = [phase(["hoi"]), phase(["hoi"], { id: "p1", fromHp: 0.4 })];
