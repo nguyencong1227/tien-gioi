@@ -180,6 +180,7 @@ try {
         const x = sc.predX, y = sc.predY, sid = sc.sid, t0 = sc.time.now;
         sc.room.emit("fx", ${bolt()});
         const first = { s: p.stats(), snap: p.snapshot(t0) };
+        const dustDelays = window.__dc.map((e) => e.delay);
         const mid = p.snapshot(t0 + 300), end = p.snapshot(t0 + 800);
         // góc LỆCH (xuống-phải 60 độ, lên-phải -45 độ): trục dọc phải đúng dấu và đúng độ lớn (góc 0 có dy = 0 nên không bắt được lật dấu / mất sin)
         const t1 = sc.time.now;
@@ -188,7 +189,7 @@ try {
         const tilt = p.snapshot(t1 + 300).filter((s) => s.by !== "mock-bot-1").map((s) => ({ by: s.by, dx: s.x - x, dy: s.y - y }));
         p.update(t0 + 800); const aliveEnd = p.stats().alive;
         p.update(t0 + 1100); const aliveGone = p.stats().alive;
-        return JSON.stringify({ first, mid, end, tilt, aliveEnd, aliveGone }); })()`),
+        return JSON.stringify({ first, dustDelays, mid, end, tilt, aliveEnd, aliveGone }); })()`),
     );
     check(
       one.first.s.alive === 1 && one.first.snap.length === 1,
@@ -199,6 +200,10 @@ try {
       `đạn xuất phát ở điểm bắn (x ${Math.round(one.first.snap[0].x)} so với ${Math.round(x0)})`,
     );
     check(one.first.snap[0].alpha === 1, "đang bay thì đậm tối đa");
+    check(
+      one.dustDelays.length === 1 && one.dustDelays[0] === 600,
+      `bụi cuối đoạn hẹn đúng lúc đạn tới (hẹn ${JSON.stringify(one.dustDelays)} ms, đoạn dài 600 ms)`,
+    );
     const mid = one.mid[0]?.x ?? NaN;
     check(
       mid > x0 + 60 && mid < x0 + 260,
@@ -252,7 +257,7 @@ try {
       `đạn ngoài tầm nhìn không vẽ, không hạt (giữ ${r.s.alive})`,
     );
     r = await emitOne(
-      `{ kind: "pbolt", by: "mock-bot-1", skill: "hoa_van_kiem", x: x - 900, y, angle: 0, speed: 700, ms: 1400 }`,
+      `{ kind: "pbolt", by: "mock-bot-1", skill: "hoa_van_kiem", x: x - 1400, y, angle: 0, speed: 700, ms: 1400 }`,
     );
     check(r.s.alive === 1, "đạn đầu ngoài nhưng cuối trong tầm nhìn vẫn được vẽ");
     await reset();
