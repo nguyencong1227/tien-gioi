@@ -12,7 +12,6 @@ export const MAIL_NOTE_MAX = 160;
 export function oneLine(s) {
   // ký tự điều khiển, DEL và hai ký tự ngắt dòng của Unicode (U+2028 / U+2029)
   const sep = String.fromCharCode(0x2028, 0x2029);
-  // eslint-disable-next-line no-control-regex
   return String(s ?? "")
     .replace(new RegExp(`[\\x00-\\x1f\\x7f${sep}]+`, "g"), " ")
     .replace(/ {2,}/g, " ")

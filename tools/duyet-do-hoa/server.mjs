@@ -40,9 +40,9 @@ function readBody(req, max) {
       if (done) return;
       n += c.length;
       if (n > max) {
-        done = true;
+        done = true; // phần dữ liệu còn lại bị bỏ (không gom); ổ cắm đóng sau khi trả 413 kèm Connection: close
+        chunks.length = 0;
         resolve({ qua: true });
-        req.destroy();
         return;
       }
       chunks.push(c);
@@ -109,7 +109,16 @@ export function createDuyetServer({
         return json(res, 415, { ok: false, loi: "cần Content-Type: application/json" });
       const body = await readBody(req, BODY_MAX);
       if (body.qua)
-        return json(res, 413, { ok: false, loi: `thân yêu cầu quá lớn (tối đa ${BODY_MAX} byte)` });
+        return send(
+          res,
+          413,
+          {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "no-store",
+            Connection: "close",
+          },
+          JSON.stringify({ ok: false, loi: `thân yêu cầu quá lớn (tối đa ${BODY_MAX} byte)` }),
+        );
       let input;
       try {
         input = JSON.parse(body.text);
