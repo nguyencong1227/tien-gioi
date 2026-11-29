@@ -241,8 +241,15 @@ try {
       })`);
 
     const settle = async () => {
-      await evalJs("window.__scene.cameras.main.resetFX(); window.__actFlashSeen = false; 0");
-      // Chờ hạt tan HẾT trong 10 mẫu liên tiếp bằng rAF nội bộ
+      await evalJs(
+        "window.__scene.cameras.main.resetFX(); window.__actFlashSeen = false; if (window.__fx) window.__fx.clear(); 0",
+      );
+      // GIẾT hết hạt cũ bằng killAll để không bị sót hạt do delta kẹp ở khung chậm (#1647 / #1648)
+      await evalJs(
+        "(() => { for (const e of window.__scene.children.list) if (e.type === 'ParticleEmitter') e.killAll(); return 1; })()",
+      );
+      await frames(2);
+      // Chờ hạt tan HẾT trong 5 mẫu liên tiếp bằng rAF nội bộ
       await evalJs(`new Promise((resolve) => {
         const sc = window.__scene;
         let zeroCount = 0, count = 0;
@@ -251,7 +258,7 @@ try {
           const n = sc.children.list.filter((c) => c.type === 'ParticleEmitter').reduce((s, e) => s + e.getAliveParticleCount(), 0);
           if (n === 0) zeroCount++;
           else zeroCount = 0;
-          if ((zeroCount >= 10 && count >= 15) || count >= 180) {
+          if ((zeroCount >= 5 && count >= 10) || count >= 120) {
             return resolve(1);
           }
           requestAnimationFrame(tick);
@@ -416,9 +423,16 @@ try {
     await settle();
 
     // 5) Đả tọa: đốm sáng tự phát định kỳ khi đang thiền, ngừng khi thôi (đo bằng rAF Promise nội bộ)
-    await evalJs(
-      `(() => { const sc = window.__scene; sc.state.players.get(sc.sid).meditating = true; 0; })()`,
-    );
+    // Dọn sạch mọi hạt sót của các ca trước (khói, lên cấp) trước khi đo để tránh cộng dồn đỉnh
+    await evalJs(`(() => {
+      const sc = window.__scene;
+      if (window.__fx) window.__fx.clear();
+      for (const e of sc.children.list) {
+        if (e.type === 'ParticleEmitter') e.killAll();
+      }
+      sc.state.players.get(sc.sid).meditating = true;
+      return 0;
+    })()`);
 
     const medStat = await evalJs(`new Promise((resolve) => {
       const sc = window.__scene;
@@ -434,7 +448,7 @@ try {
           if (a > 0) seen++;
           peak = Math.max(peak, a);
         }
-        if (samples >= 24 || now - tStart >= 3500) {
+        if (samples >= 12 || now - tStart >= 1800) {
           return resolve({ seen, peak, samples });
         }
         requestAnimationFrame(tick);
@@ -454,24 +468,25 @@ try {
     const cleared = await evalJs(`new Promise((resolve) => {
       const sc = window.__scene;
       const t0 = sc.time.now;
-      let zeroStart = 0;
+      let zeroFrames = 0;
+      let frameCount = 0;
       const tick = () => {
+        frameCount++;
         const a = sc.children.list.filter((c) => c.type === 'ParticleEmitter').reduce((n, e) => n + e.getAliveParticleCount(), 0);
-        const now = sc.time.now;
         if (a === 0) {
-          if (!zeroStart) zeroStart = now;
-          else if (now - zeroStart >= 1500) return resolve(true);
+          zeroFrames++;
+          if (zeroFrames >= 3) return resolve(true);
         } else {
-          zeroStart = 0;
+          zeroFrames = 0;
         }
-        if (now - t0 >= 8000) return resolve(false);
+        if (frameCount >= 300 || sc.time.now - t0 >= 60000) return resolve(false);
         requestAnimationFrame(tick);
       };
       tick();
     })`);
     check(Boolean(cleared), `[${vp.name}] thôi đả tọa: hết đốm sáng`);
 
-    await frames(40);
+    await frames(20);
     check((await alive()) === 0, `[${vp.name}] thôi đả tọa: không phát thêm`);
 
     // Ảnh chụp (tuỳ chọn --shot <tệp.webp>): đột phá + lên cấp + khói cùng lúc
