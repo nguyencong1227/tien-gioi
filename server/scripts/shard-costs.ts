@@ -57,6 +57,8 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:cast-fx": 56,
   "e2e:transition": 20,
   "e2e:sheet-swipe": 300,
+  "e2e:skill-fx": 39,
+  "e2e:pbolt-fx": 44, // CI: 43,2 s (5 lượt bản trước) và 48,7 s (5 lượt bản cuối), chi-phi-shard không báo lệch
   "e2e:forge-shop": 39,
   "e2e:limbo-dream": 38,
   "e2e:chieu-dau": 32,
@@ -94,6 +96,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:windup-fx": 65,
   "e2e:world-fx": 128,
   "e2e:ct2-fx": 69,
+  "e2e:cultivation-fx": 58,
   "e2e:dau-thai-moi": 9,
   "e2e:quest-log": 9,
   "e2e:chat-title": 8,
