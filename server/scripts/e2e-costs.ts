@@ -1,0 +1,105 @@
+// Chi phí ƯỚC TÍNH (giây) của từng kịch bản `e2e:*` trên runner CI (ubuntu-latest, Chrome SwiftShader không GPU), CHỈ để CHIA SHARD cho cân
+// (`shardScripts` trong `e2e-all.ts`); KHÔNG dùng để đặt hạn chờ (hạn chờ riêng là `SCRIPT_TIMEOUT_SEC`). Cùng khuôn với `TEST_WEIGHTS` của `vitest.sequencer.ts` (#1380).
+//
+// Vì sao có: chia vòng tròn theo thứ tự (`idx % N`) để Shard 3 gom nhiều kịch bản nặng (sect-hall, sect-confirm, inv-select, chuyen-canh, ban-phim...): ở nightly
+// 46209511732 (29/11/2026, run `schedule` đầu tiên có boss-bar / ambush / monster-status / status-badges / atlas-hoa-than / net-shield) tổng thời gian kịch bản
+// của bốn shard là 652 / 1119 / 1564 / 900 s, Shard 3 vượt `timeout-minutes: 30` ở kịch bản thứ 19 / 20 (job bị HUỶ, `ambush` và `skill-book` không chạy);
+// mô phỏng trên 81 kịch bản cho round-robin 674 / 1157 / 1816 / 965 s, chia theo chi phí 1152 / 1152 / 1156 / 1153 s. Chèn một kịch bản ở GIỮA danh sách còn làm
+// round-robin đổi shard của mọi kịch bản phía sau.
+//
+// Cách làm tươi: số đo là thời gian ở cột "Thời gian" của bảng kết quả `e2e:all` (log job CI, dòng `[i/n] e2e:<tên> ... ✓ XANH (<giây>s)`). Thêm kịch bản mới thì thêm
+// MỘT dòng ở đây theo số đo CI đầu tiên (chưa có thì dùng `DEFAULT_SCRIPT_COST_SEC`, test `e2e-all.test.ts` sẽ báo khi bảng tải dự đoán sắp chạm trần shard).
+// Đo lại khi một kịch bản đổi chi phí đáng kể (> 30 s); lệch nhỏ không cần vì chia theo chi phí chịu được sai số cỡ chục phần trăm.
+export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
+  "e2e:social-shell": 335,
+  "e2e:sect-confirm": 208,
+  "e2e:ambush": 200, // ước (chưa có số đo CI đầy đủ)
+  "e2e:sect-hall": 200,
+  "e2e:inv-select": 191,
+  "e2e:sect-vault": 166,
+  "e2e:chuyen-canh": 158,
+  "e2e:ban-phim": 144,
+  "e2e:move-keys": 130,
+  "e2e:text-size": 128,
+  "e2e:skill-touch": 120,
+  "e2e:sell-confirm": 115,
+  "e2e:shop-qty": 115,
+  "e2e:limbo-confirm": 109,
+  "e2e:boss-bar": 98,
+  "e2e:nhip-tim": 95,
+  "e2e:map-card": 91,
+  "e2e:elite-badge": 90, // ước (chưa có số đo CI đầy đủ)
+  "e2e:map-style": 85,
+  "e2e:map": 82,
+  "e2e:chuot-thap": 81,
+  "e2e:xa-hoi": 79,
+  "e2e:hud": 76,
+  "e2e:skill-book": 70, // ước (chưa có số đo CI đầy đủ)
+  "e2e:chan-duong": 65,
+  "e2e:doc-duoc": 63,
+  "e2e:skills-panel": 61,
+  "e2e:act-confirm": 60,
+  "e2e:giao-dien": 59,
+  "e2e:equip-six": 52,
+  "e2e:tap-hold": 50,
+  "e2e:craft-ui": 47,
+  "e2e:chieu": 46,
+  "e2e:dpr": 46,
+  "e2e:goi-tai": 46,
+  "e2e:monster-status": 46,
+  "e2e:map-visual": 45,
+  "e2e:status-badges": 40,
+  "e2e:forge-shop": 39,
+  "e2e:limbo-dream": 38,
+  "e2e:chieu-dau": 32,
+  "e2e:boss-card": 29,
+  "e2e:chieu-moi": 29,
+  "e2e:khac-nguon": 27,
+  "e2e:net-shield": 26,
+  "e2e:tai-khoan": 26,
+  "e2e:skill-bar": 25,
+  "e2e:bi-canh": 24,
+  "e2e:limbo-engrave": 24,
+  "e2e:map-zoom": 23,
+  "e2e:fx": 21,
+  "e2e:npc-portrait": 21,
+  "e2e:quest-reward": 20,
+  "e2e:tong-mon": 19,
+  "e2e:bi-canh-nga": 18,
+  e2e: 17,
+  "e2e:book-bag": 17,
+  "e2e:noi-lai": 17,
+  "e2e:status-speed": 16,
+  "e2e:tro-nang": 16,
+  "e2e:nguoi-moi": 15,
+  "e2e:atlas-hoa-than": 14,
+  "e2e:kiep-moi": 13,
+  "e2e:net-slow": 13,
+  "e2e:tra-nhiem-vu": 13,
+  "e2e:bag-names": 12,
+  "e2e:chieu-vo-sac": 12,
+  "e2e:quick-labels": 12,
+  "e2e:chat-luong": 11,
+  "e2e:dau-thai-moi": 9,
+  "e2e:quest-log": 9,
+  "e2e:chat-title": 8,
+  "e2e:newbie-guide": 8,
+  "e2e:quest-ready": 8,
+  "e2e:limbo-fx": 7,
+  "e2e:pk": 7,
+  "e2e:phien-ban": 6,
+  "e2e:rarity": 6,
+  "e2e:ban-do-trong": 5,
+  "e2e:minimap-zone": 4,
+  "e2e:pwa": 2,
+};
+
+/** Chi phí giả định (giây) cho kịch bản chưa có dòng trong `SCRIPT_COST_SEC`. */
+export const DEFAULT_SCRIPT_COST_SEC = 60;
+
+/** Chi phí ước tính của một kịch bản. Tra bằng `hasOwnProperty` (tên script đến từ package.json, không tin `constructor`). */
+export function costSecFor(script: string): number {
+  return Object.prototype.hasOwnProperty.call(SCRIPT_COST_SEC, script)
+    ? SCRIPT_COST_SEC[script]
+    : DEFAULT_SCRIPT_COST_SEC;
+}

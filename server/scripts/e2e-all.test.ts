@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
+  estimatedCostSec,
   executeScriptOnce,
   extractLastLines,
   filterScripts,
@@ -21,6 +22,7 @@ import {
   timeoutSecFor,
   type ScriptResult,
 } from "./e2e-all.js";
+import { costSecFor, DEFAULT_SCRIPT_COST_SEC, SCRIPT_COST_SEC } from "./e2e-costs.js";
 
 describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
   describe("getE2eScripts", () => {
@@ -659,6 +661,105 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
     });
   });
 
+  describe("shardScripts chia theo CHI PHÍ (nightly 46209511732: Shard 3 quá 30 phút, #1577)", () => {
+    const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
+    const real = getE2eScripts(realPkg);
+    const N = 4; // số shard của .github/workflows/e2e.yml
+    const sharded = (scripts: string[], total: number) =>
+      Array.from({ length: total }, (_, i) => shardScripts(scripts, { index: i + 1, total }));
+    const loads = (shards: string[][]) => shards.map((sh) => estimatedCostSec(sh));
+    /** Chia vòng tròn thuần (idx % N): cách cũ, để chứng minh test này có răng */
+    const roundRobin = (scripts: string[], total: number) =>
+      Array.from({ length: total }, (_, i) => scripts.filter((_, idx) => idx % total === i));
+
+    it("mọi chi phí bằng nhau thì đúng là chia vòng tròn (giữ hành vi cũ cho tên lạ / mock)", () => {
+      const names = Array.from({ length: 21 }, (_, i) => `e2e:mock-${i + 1}`);
+      expect(sharded(names, 4)).toEqual(roundRobin(names, 4));
+      expect(sharded(names, 3)).toEqual(roundRobin(names, 3));
+    });
+
+    it("kịch bản nặng được rải ra các shard khác nhau (không gom hai kịch bản nặng vào một shard khi còn shard nhẹ)", () => {
+      const cost = (s: string) => (s.startsWith("e2e:nang") ? 300 : 10);
+      const names = [
+        "e2e:nang-1",
+        "e2e:nhe-1",
+        "e2e:nang-2",
+        "e2e:nhe-2",
+        "e2e:nang-3",
+        "e2e:nhe-3",
+      ];
+      const shards = Array.from({ length: 3 }, (_, i) =>
+        shardScripts(names, { index: i + 1, total: 3 }, cost),
+      );
+      for (const sh of shards) expect(sh.filter((s) => s.startsWith("e2e:nang"))).toHaveLength(1);
+      // mỗi shard giữ thứ tự ban đầu
+      for (const sh of shards) {
+        const idxs = sh.map((x) => names.indexOf(x));
+        expect(idxs).toEqual([...idxs].sort((a, b) => a - b));
+      }
+    });
+
+    it("tất định và mỗi kịch bản thật đúng MỘT shard (N = 1..6)", () => {
+      for (let total = 1; total <= 6; total++) {
+        const a = sharded(real, total);
+        const b = sharded(real, total);
+        expect(a).toEqual(b);
+        expect([...a.flat()].sort()).toEqual([...real].sort());
+      }
+    });
+
+    it("danh sách thật: tải dự đoán của bốn shard lệch không quá 10 % so với trung bình (round-robin cũ lệch tới ~58 %)", () => {
+      const l = loads(sharded(real, N));
+      const mean = l.reduce((a, b) => a + b, 0) / N;
+      expect(Math.max(...l)).toBeLessThanOrEqual(mean * 1.1);
+      // đối chứng: cách cũ trên cùng bảng chi phí lệch hơn hẳn (test có răng với round-robin)
+      const old = loads(roundRobin(real, N));
+      expect(Math.max(...old)).toBeGreaterThan(mean * 1.3);
+    });
+
+    it("danh sách thật: tải dự đoán + thời gian dựng của shard nặng nhất <= 90 % timeout-minutes của job (nightly sắp quá hạn thì nâng số shard)", () => {
+      const yml = readFileSync(path.resolve(__dirname, "../../.github/workflows/e2e.yml"), "utf-8");
+      const timeoutMin = Number(/timeout-minutes:\s*(\d+)/.exec(yml)?.[1]);
+      const shardCount = Number(/shard:\s*\[([^\]]*)\]/.exec(yml)?.[1].split(",").length);
+      expect(Number.isFinite(timeoutMin) && timeoutMin > 0).toBe(true);
+      expect(shardCount).toBe(N);
+      const SETUP_SEC = 240; // checkout + npm ci + build client + Chrome: ~3-4 phút trên runner (nightly 46209511732)
+      const worst = Math.max(...loads(sharded(real, N))) + SETUP_SEC;
+      const budget = timeoutMin * 60 * 0.9;
+      expect(
+        worst,
+        `Shard nặng nhất ước ${worst} s > ${budget} s (90 % của timeout-minutes ${timeoutMin}): tăng số shard ở e2e.yml (4 chỗ, xem ghi chú ở đó) hoặc đo lại e2e-costs.ts`,
+      ).toBeLessThanOrEqual(budget);
+    });
+
+    it("mọi khoá trong SCRIPT_COST_SEC là script e2e:* có thật; chi phí dương hữu hạn; tên lạ dùng giá trị mặc định (không tin constructor)", () => {
+      for (const [name, cost] of Object.entries(SCRIPT_COST_SEC)) {
+        expect(real, `SCRIPT_COST_SEC có khoá không có ở server/package.json: ${name}`).toContain(
+          name,
+        );
+        expect(Number.isFinite(cost) && cost > 0).toBe(true);
+      }
+      expect(costSecFor("e2e:khong-co-that")).toBe(DEFAULT_SCRIPT_COST_SEC);
+      expect(costSecFor("constructor")).toBe(DEFAULT_SCRIPT_COST_SEC);
+      expect(costSecFor("e2e:social-shell")).toBe(SCRIPT_COST_SEC["e2e:social-shell"]);
+    });
+
+    it("--shard in tổng chi phí ước tính của shard (log CI nói được shard nặng cỡ nào)", async () => {
+      const logs: string[] = [];
+      const logSpy = vi.spyOn(console, "log").mockImplementation((msg: string) => {
+        logs.push(String(msg));
+      });
+      try {
+        expect(await runE2eAll(["--dry-run", "--shard", "3/4"])).toBe(0);
+      } finally {
+        logSpy.mockRestore();
+      }
+      const line = logs.find((l) => l.includes("--shard: 3/4"));
+      const expected = estimatedCostSec(shardScripts(real, { index: 3, total: 4 }));
+      expect(line).toContain(`ước ~${expected} s`);
+    });
+  });
+
   describe("CLI --shard và mã thoát khi sai tham số (#1404)", () => {
     it("parseCliArgs nhận diện đúng cờ --shard M/N và --shard=M/N", () => {
       const opts1 = parseCliArgs(["--shard", "1/2"]);
@@ -731,10 +832,11 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         const union = [...shard1Scripts, ...shard2Scripts].sort();
         expect(union).toEqual([...allPkgScripts].sort());
 
-        // (c) Shard 1 có phần tử đầu = kịch bản đầu tiên của package.json
-        expect(shard1Scripts[0]).toBe(allPkgScripts[0]);
-        // (d) Shard 2 có phần tử đầu = kịch bản thứ hai của package.json
-        expect(shard2Scripts[0]).toBe(allPkgScripts[1]);
+        // (c) Mỗi shard giữ đúng THỨ TỰ của package.json (chia theo chi phí không xáo thứ tự trong shard)
+        for (const list of [shard1Scripts, shard2Scripts]) {
+          const idxs = list.map((x) => allPkgScripts.indexOf(x));
+          expect(idxs).toEqual([...idxs].sort((a, b) => a - b));
+        }
       } finally {
         logSpy.mockRestore();
       }
@@ -769,7 +871,13 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         };
 
         const scripts = parseDryRunScripts(logs);
-        expect(scripts).toEqual(["e2e:bi-canh"]);
+        // Tập chọn sau khi lọc là [bi-canh, xa-hoi]: shard 1/2 nhận ĐÚNG MỘT trong hai, và đúng cái `shardScripts` chia cho shard 1 trên tập đã lọc
+        // (chia theo chi phí: xa-hoi nặng hơn nên vào shard 1). Không có pk (đã bỏ), không phải toàn bộ danh sách.
+        expect(scripts).toEqual(
+          shardScripts(["e2e:bi-canh", "e2e:xa-hoi"], { index: 1, total: 2 }),
+        );
+        expect(scripts).toHaveLength(1);
+        expect(scripts).not.toContain("e2e:pk");
       } finally {
         logSpy.mockRestore();
       }

@@ -38,6 +38,9 @@ jobs:
     # 2. name: E2E Shard ${{ matrix.shard }}/4
     # 3. args+=(--shard "${{ matrix.shard }}/4")
     # 4. Job Summary: Kết quả E2E - Shard ${{ matrix.shard }}/4
+    # Kịch bản được chia cho các shard theo CHI PHÍ ước tính (server/scripts/e2e-costs.ts + shardScripts ở e2e-all.ts), không còn round-robin: nightly 46209511732
+    # (29/11/2026) bị HUỶ vì Shard 3 gom kịch bản nặng và vượt timeout-minutes. Test server/scripts/e2e-all.test.ts ĐỎ khi tải dự đoán của shard nặng nhất + 240 s dựng
+    # vượt 90 % timeout-minutes: khi đó tăng số shard (4 vị trí ở trên) hoặc đo lại e2e-costs.ts, ĐỪNG chỉ nâng timeout-minutes.
     name: E2E Shard ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
     timeout-minutes: 30
