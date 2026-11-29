@@ -197,32 +197,34 @@ async function main() {
         await frames(3);
       };
 
-      /** Chạy `ms` mili giây THỜI GIAN TRÒ CHƠI và trả số lần updatePlayerAnim / updateMonsterAnim của từng thực thể được hỏi. */
+      /**
+       * Đếm số lần cổng cập nhật hoạt ảnh (`WorldScene.animDue`: hồ sơ chất lượng `farAnimHz` + khoảng cách tới mình, dùng đúng đường chạy thật) cho phép cập nhật trong `ms` mili giây trên ĐỒNG HỒ ẢO 60 Hz
+       * (16,67 ms mỗi khung), tất định và KHÔNG phụ thuộc tốc độ khung thật: đo bằng số lần `updatePlayerAnim` / `updateMonsterAnim` thật trong 2 giây đồng hồ thật thì máy tải (mỗi khung 130-250 ms) làm khung thật
+       * chậm hơn chu kỳ 1/8 giây nên thực thể ở xa cũng được cập nhật mỗi khung và ca kiểm đỏ oan (8 / 12 lượt ở máy tải 35-45, mọi mức `--slow-frame`).
+       */
       const countAnim = (botIds, ms) =>
-        evalJs(`new Promise((resolve) => {
-          const sc = window.__scene, t0 = sc.time.now;
-          const counts = new Map();
+        evalJs(`(() => {
+          const sc = window.__scene, real = sc.time.now, out = {}, step = 1000 / 60;
           let frames = 0;
-          const op = sc.updatePlayerAnim.bind(sc), om = sc.updateMonsterAnim.bind(sc);
-          sc.updatePlayerAnim = (e, ...a) => { counts.set(e, (counts.get(e) || 0) + 1); return op(e, ...a); };
-          sc.updateMonsterAnim = (e, ...a) => { counts.set(e, (counts.get(e) || 0) + 1); return om(e, ...a); };
-          const out = {};
-          const done = () => {
-            sc.updatePlayerAnim = op; sc.updateMonsterAnim = om;
-            for (const id of ${JSON.stringify(botIds)}) {
-              const e = sc.players.get(id) || sc.monsters.get(id);
-              out[id] = e ? counts.get(e) || 0 : -1;
+          for (const id of ${JSON.stringify(botIds)}) {
+            const e = sc.players.get(id) || sc.monsters.get(id);
+            if (!e) { out[id] = -1; continue; }
+            const saved = e.lastAnimAt;
+            e.lastAnimAt = -1e9; // lần đầu luôn được phép, như thực thể mới
+            let n = 0;
+            frames = 0;
+            for (let t = 0; t < ${ms}; t += step) {
+              sc.time.now = real + t;
+              frames++;
+              if (sc.animDue(e)) n++;
             }
-            out.__frames = frames;
-            resolve(JSON.stringify(out));
-          };
-          const tick = () => {
-            frames++;
-            if (sc.time.now - t0 >= ${ms}) done();
-            else requestAnimationFrame(tick);
-          };
-          tick();
-        })`).then((v) => JSON.parse(v));
+            e.lastAnimAt = saved;
+            out[id] = n;
+          }
+          sc.time.now = real;
+          out.__frames = frames;
+          return JSON.stringify(out);
+        })()`).then((v) => JSON.parse(v));
 
       const snap = (name) =>
         evalJs(`new Promise((resolve) => {
@@ -277,25 +279,9 @@ async function main() {
         `bậc Thấp (8 Hz): thực thể xa cập nhật ${c[FAR]} lần / 2 s (<= 19)`,
       );
       checkVp(
-        c[NEAR] >= c.__frames - 3 && c[NEAR] >= c[FAR],
-        `bậc Thấp: thực thể gần cập nhật mỗi khung (${c[NEAR]}/${c.__frames} khung), không ít hơn thực thể xa (${c[FAR]})`,
+        c[NEAR] >= 2.5 * c[FAR],
+        `bậc Thấp: thực thể gần cập nhật ${c[NEAR]} lần / 2 s (đồng hồ ảo 60 Hz), gấp >= 2,5 lần thực thể xa (${c[FAR]})`,
       );
-      if (c.__frames >= 60) {
-        checkVp(
-          c[NEAR] >= 2.5 * c[FAR],
-          `bậc Thấp: thực thể gần cập nhật ${c[NEAR]} lần / 2 s, gấp >= 2,5 lần thực thể xa (${c[FAR]})`,
-        );
-      } else if (c.__frames >= 30) {
-        console.log(`    ⚠ [${vp.name}] khung chậm (${c.__frames} khung / 2 s)`);
-        checkVp(
-          c[NEAR] >= c[FAR] * 1.35,
-          `bậc Thấp: thực thể gần gấp >= 1,35 lần thực thể xa (${c[NEAR]}/${c[FAR]})`,
-        );
-      } else {
-        console.log(
-          `    ⚠ [${vp.name}] khung rất chậm (${c.__frames} khung / 2 s <= 15 FPS tiệm cận 8 Hz hạ tần số)`,
-        );
-      }
       await setQuality("mid");
       c = await countAnim([FAR, NEAR], 2000);
       checkVp(
