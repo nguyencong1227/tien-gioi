@@ -106,6 +106,11 @@ try {
     );
   /** Chờ tới khi `probe()` trả đúng (tối đa `ms`); trả có đạt không. Giá trị đo được ghi ra ngoài trong `probe` để báo lỗi có số thật. */
   const until = (probe, ms = 30000) => waitUntilTrue(async () => Boolean(await probe()), ms, 80);
+  /** Chờ `ms` ms ĐỒNG HỒ CẢNH (`sc.time.now`) trôi qua, theo khung hình: không phụ thuộc tốc độ khung. */
+  const sceneWait = (ms) =>
+    evalJs(
+      `new Promise((r) => { const sc = window.__scene, t0 = sc.time.now; const f = () => (sc.time.now - t0 >= ${ms} ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+    );
   /**
    * Lấy mẫu thuộc tính vầng sáng của `e1` MỖI KHUNG HÌNH cho tới khi đồng hồ cảnh (`sc.time.now`) trôi đủ `sceneMs` (và có >= 6 mẫu). Một thuộc tính trả số; nhiều thuộc tính
    * (cách nhau dấu phẩy) trả mảng mỗi mẫu. Đo theo đồng hồ cảnh nên không phụ thuộc tốc độ khung hay độ trễ CDP.
@@ -267,23 +272,32 @@ try {
         hints.includes("★ Cốt Tượng tinh anh: nên đi đội."),
       `gợi ý nên đi đội: đúng một toast mỗi loài (${JSON.stringify(hints)})`,
     );
-    const infoB = await grab("shotB");
-    const goldE1 =
-      (await goldIn("shotB", infoB, b.e1.x, b.e1.y, 70)) -
-      (await goldIn("shotA", infoA, a.e1.x, a.e1.y, 70));
-    const goldE2 =
-      (await goldIn("shotB", infoB, b.e2.x, b.e2.y, 90)) -
-      (await goldIn("shotA", infoA, a.e2.x, a.e2.y, 90));
-    const goldN1 =
-      (await goldIn("shotB", infoB, b.n1.x, b.n1.y, 70)) -
-      (await goldIn("shotA", infoA, a.n1.x, a.n1.y, 70));
+    // Sprite quái đổi khung hoạt ảnh giữa ảnh A và ảnh B nên số điểm vàng cam của CHÍNH sprite dao động (đo ở 390x844: +62..+163 cùng độ đục vầng sáng): chụp B bốn lần, cách nhau
+    // 300 ms ĐỒNG HỒ CẢNH (trải hết nhịp hai khung hoạt ảnh, không phụ thuộc tốc độ khung). Tinh anh lấy lần CAO NHẤT (hiệu ứng thật >= ngưỡng ở ít nhất một lần dù sprite rơi khung nào);
+    // quái thường lấy lần LỆCH ÍT NHẤT (lỗi thật làm quái thường cũng nhận vàng thì lệch ở MỌI lần, còn dao động của sprite thì không).
+    const baseE1 = await goldIn("shotA", infoA, a.e1.x, a.e1.y, 70);
+    const baseE2 = await goldIn("shotA", infoA, a.e2.x, a.e2.y, 90);
+    const baseN1 = await goldIn("shotA", infoA, a.n1.x, a.n1.y, 70);
+    const dE1 = [];
+    const dE2 = [];
+    const dN1 = [];
+    for (let k = 0; k < 4; k++) {
+      if (k > 0) await sceneWait(300);
+      const info = await grab(`shotB${k}`);
+      dE1.push((await goldIn(`shotB${k}`, info, b.e1.x, b.e1.y, 70)) - baseE1);
+      dE2.push((await goldIn(`shotB${k}`, info, b.e2.x, b.e2.y, 90)) - baseE2);
+      dN1.push((await goldIn(`shotB${k}`, info, b.n1.x, b.n1.y, 70)) - baseN1);
+    }
+    const goldE1 = Math.max(...dE1);
+    const goldE2 = Math.max(...dE2);
+    const goldN1 = dN1.reduce((m, v) => (Math.abs(v) < Math.abs(m) ? v : m), dN1[0]);
     check(
       goldE1 > 55 && goldE2 > 55,
-      `điểm ảnh: quanh tinh anh có thêm điểm vàng cam (Hôi Lang +${goldE1}, Cốt Tượng +${goldE2})`,
+      `điểm ảnh: quanh tinh anh có thêm điểm vàng cam (Hôi Lang +${goldE1}, Cốt Tượng +${goldE2}; cao nhất trong 4 ảnh, các lần: ${JSON.stringify(dE1)} / ${JSON.stringify(dE2)})`,
     );
     check(
       Math.abs(goldN1) < 40,
-      `điểm ảnh: quanh quái thường gần như không đổi (${goldN1 >= 0 ? "+" : ""}${goldN1})`,
+      `điểm ảnh: quanh quái thường gần như không đổi (${goldN1 >= 0 ? "+" : ""}${goldN1}; lệch ít nhất trong 4 ảnh, các lần: ${JSON.stringify(dN1)})`,
     );
     if (SHOTS) {
       const png = await send("Page.captureScreenshot", { format: "png" });
