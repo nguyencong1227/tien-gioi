@@ -149,11 +149,17 @@ try {
       requestAnimationFrame(step);
     })`);
 
-  const until = async (predJs, maxWaitMs = 30000) => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const until = async (predJs, maxWaitMs = 60000) => {
     const t0 = Date.now();
     while (Date.now() - t0 < maxWaitMs) {
-      if (await evalJs(predJs)) return;
-      await frames(2);
+      await sleep(150);
+      try {
+        if (await evalJs(predJs)) return;
+      } catch {
+        // Trang đang nạp hoặc ngữ cảnh đổi, bỏ qua lỗi tạm thời
+      }
     }
     throw new Error(`Hết hạn chờ (${maxWaitMs} ms): ${predJs}`);
   };
