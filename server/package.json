@@ -108,6 +108,7 @@
     "e2e:elite-badge": "node ../client/scripts/check-elite-badge.mjs",
     "e2e:move-stop": "node ../client/scripts/check-move-stop.mjs",
     "e2e:anim": "node ../client/scripts/check-anim.mjs",
+    "e2e:cast-fx": "node ../client/scripts/check-cast-fx.mjs",
     "e2e:aim-cursor": "node ../client/scripts/check-aim-cursor.mjs",
     "e2e:transition": "node ../client/scripts/check-transition.mjs",
     "e2e:sfx": "node ../client/scripts/check-sfx.mjs",
