@@ -399,6 +399,16 @@ describe("chiêu hồi máu của trùm (#1606, fx bossCast + bossHeal)", () => 
     expect(t.modelOf(at(8000), 100).heal).toEqual({ cutPct: null });
   });
 
+  it("dữ liệu hỏng (interruptPct = 0): không chia cho 0, cutPct = null chứ không 'NaN %'", () => {
+    const bad: BossDef = structuredClone(fake);
+    const h = bad.abilities.find((a) => a.id === "hoi")!;
+    h.shape = { t: "heal", pct: 0.06, interruptPct: 0 };
+    const t = new BossFxTracker((k) => (k === "mang" ? bad : undefined));
+    t.onCast("a", "hoi", 3000, 0, 8000);
+    expect(t.modelOf(at(8000), 100).heal).toEqual({ cutPct: null }); // 0 / 0
+    expect(t.modelOf(at(7000), 100).heal).toEqual({ cutPct: null }); // x / 0
+  });
+
   it("chiêu thường (không phải hồi máu) không có chữ nhắc cắt; trùm khác không thấy chiêu của trùm này", () => {
     const t = mk();
     t.onCast("a", BOSS_BY_KIND.mang!.abilities[0]!.id, 900, 0, 8000);
