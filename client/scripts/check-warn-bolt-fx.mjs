@@ -220,17 +220,24 @@ try {
         if (x < 420 || y < 320 || x > sc.map.worldW - 420 || y > sc.map.worldH - 320) return false;
         me.x = x; me.y = y; sc.predX = x; sc.predY = y; sc.hasMe = true; sc.cameras.main.centerOn(x, y); return true; })()`);
       if (!ok) continue;
+      // Chỗ mới có thể còn NẠP (ô bản đồ / kết cấu nạp theo giờ TƯỜNG, chậm ở máy bận / khung chậm trong khi giờ cảnh vẫn trôi): hai ảnh cách 1 s giờ cảnh
+      // lệch hàng nghìn điểm ảnh dù chỗ đó yên (đo 1 lõi + --slow-frame 25: 1725 -> 0, 4942 -> 1752 -> 0). Nên so ẢNH NỐI TIẾP (ảnh sau thành ảnh trước của cặp kế)
+      // tới khi lệch <= 40, tối đa 4 cặp; chỗ có NPC / nước cử động thì không bao giờ xuống nên bỏ qua sang ứng viên khác.
       await waitScene(600);
       await act("", "calmA");
-      await waitScene(1000);
-      const info = await act("", "calmB");
-      const n =
-        await evalJs(`(() => { const A = window.calmA, B = window.calmB, W = ${info.w}; let n = 0;
-        for (let y = ${Math.floor(info.h / 2 - 270)}; y < ${Math.floor(info.h / 2 + 210)}; y++) for (let x = ${Math.floor(info.w / 2 - 330)}; x < ${Math.floor(info.w / 2 + 330)}; x++) {
-          const i = (y * W + x) * 4;
-          if (Math.max(Math.abs(A[i] - B[i]), Math.abs(A[i + 1] - B[i + 1]), Math.abs(A[i + 2] - B[i + 2])) > 30) n++;
-        }
-        return n; })()`);
+      let n = Infinity;
+      for (let t = 0; t < 4 && n > 40; t++) {
+        await waitScene(1000);
+        const info = await act("", "calmB");
+        n =
+          await evalJs(`(() => { const A = window.calmA, B = window.calmB, W = ${info.w}; let n = 0;
+          for (let y = ${Math.floor(info.h / 2 - 270)}; y < ${Math.floor(info.h / 2 + 210)}; y++) for (let x = ${Math.floor(info.w / 2 - 330)}; x < ${Math.floor(info.w / 2 + 330)}; x++) {
+            const i = (y * W + x) * 4;
+            if (Math.max(Math.abs(A[i] - B[i]), Math.abs(A[i + 1] - B[i + 1]), Math.abs(A[i + 2] - B[i + 2])) > 30) n++;
+          }
+          window.calmA = window.calmB;
+          return n; })()`);
+      }
       if (n <= 40) return { ox, oy, n };
     }
     return null;
