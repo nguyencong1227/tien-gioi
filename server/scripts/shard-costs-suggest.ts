@@ -1,9 +1,8 @@
- 
 // Gợi ý cập nhật `SCRIPT_COST_SEC` (shard-costs.ts) từ log CI của `e2e:all` (A, Refs #1577). LƯU Ý TÊN TỆP: KHÔNG đặt tên `e2e-*.ts` (`e2e-cdp-wait.test.ts` bắt mọi `server/scripts/e2e*.ts` phải import
 // `launchChrome`) và tên script npm KHÔNG bắt đầu bằng `e2e:` (`e2e-all.ts` coi mọi `e2e:*` ở package.json là một kịch bản nightly).
 //
 // Vì sao có: hai PR liền (`e2e:sfx` 10 s, `e2e:lod` 14 s so với số đo CI 40 / 53 s) đặt chi phí ước sai vì phải đọc tay log CI. Công cụ này đọc các dòng `[i/n] e2e:<tên> ... ✓ XANH (<giây>s)` của một hay nhiều run
-// (`gh run view <id> --log`), lấy TRUNG VỊ theo từng kịch bản (chỉ lượt XANH / FLAKY có số đo thật), so với `SCRIPT_COST_SEC` rồi in các dòng nên sửa / thêm (lệch > 15 % VÀ >= 10 s, hoặc chưa có dòng).
+// (`gh api .../actions/jobs/<id>/logs`), lấy TRUNG VỊ theo từng kịch bản (chỉ lượt XANH / FLAKY có số đo thật), so với `SCRIPT_COST_SEC` rồi in các dòng nên sửa / thêm (lệch > 15 % VÀ >= 10 s, hoặc chưa có dòng).
 //
 //   npm run chi-phi-shard -w server -- <runId> [<runId>...]        # lấy log bằng `gh` (cần đăng nhập)
 //   npm run chi-phi-shard -w server -- --tep log1.txt [log2.txt]   # hoặc đọc tệp log đã tải
@@ -95,6 +94,21 @@ export function format(list: readonly Suggestion[], scripts: number): string {
   return lines.join("\n");
 }
 
+/** Gọi `gh` và trả stdout (log job CI có thể vài MB). */
+const gh = (args: string[]): string =>
+  execFileSync("gh", args, { encoding: "utf8", maxBuffer: 512 * 1024 * 1024 });
+
+/** Log của mọi job của một run: `gh run view --log` trả RỖNG với run `workflow_dispatch` nhiều job (đã gặp), nên đi đường `gh api .../jobs` + `.../jobs/<id>/logs`. */
+function runLogs(id: string): string {
+  const repo = gh(["repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"]).trim();
+  const jobs = gh(["api", `repos/${repo}/actions/runs/${id}/jobs`, "-q", ".jobs[].id"])
+    .split("\n")
+    .filter((j) => /^\d+$/.test(j));
+  let text = "";
+  for (const j of jobs) text += gh(["api", `repos/${repo}/actions/jobs/${j}/logs`]) + "\n";
+  return text;
+}
+
 function main(argv: string[]): void {
   let text = "";
   if (argv[0] === "--tep") {
@@ -102,11 +116,7 @@ function main(argv: string[]): void {
   } else if (argv.length > 0) {
     for (const id of argv) {
       if (!/^\d+$/.test(id)) throw new Error(`runId không hợp lệ: ${id}`);
-      text +=
-        execFileSync("gh", ["run", "view", id, "--log"], {
-          encoding: "utf8",
-          maxBuffer: 512 * 1024 * 1024,
-        }) + "\n";
+      text += runLogs(id);
     }
   } else {
     console.error("Dùng: chi-phi-shard <runId>...  |  chi-phi-shard --tep <log>...");
