@@ -5,11 +5,13 @@ import {
   BOSS_BY_KIND,
   BOSS_PHASE_ROAR_MS,
   MONSTER_BY_ID,
+  type BossDef,
 } from "@tien-gioi/shared";
 import {
   BOSS_BAR_RANGE,
   BOSS_CAST_LINGER_MS,
   BOSS_ENRAGE_FLASH_MS,
+  BOSS_HEAL_NOTE_MS,
   BOSS_SFX_VIEW,
   BOSS_SUMMON_NOTE_MS,
   BossFxTracker,
@@ -348,5 +350,117 @@ describe("bossMarkPercents: vạch giai đoạn đúng chỗ khí huyết rơi x
     expect(bossMarkPercents([1.5, -1])).toEqual([100, 0]);
     expect(bossMarkPercents([Number.NaN, 0.4, Infinity])).toEqual([40]);
     expect(bossMarkPercents([])).toEqual([]);
+  });
+});
+
+describe("chiêu hồi máu của trùm (#1606, fx bossCast + bossHeal)", () => {
+  // Dữ liệu thật chưa có trùm nào dùng `heal`: bản giả có một chiêu hồi (ngưỡng cắt 3 %), tiêm vào tracker
+  const fake: BossDef = {
+    ...structuredClone(BOSS_BY_KIND.mang!),
+    abilities: [
+      ...structuredClone(BOSS_BY_KIND.mang!.abilities),
+      {
+        id: "hoi",
+        name: "Hồi huyết",
+        shape: { t: "heal", pct: 0.06, interruptPct: 0.03 },
+        telegraphMs: 3000,
+        recoverMs: 500,
+        cooldownMs: 20_000,
+        weight: 1,
+        dmgMult: 0,
+      },
+    ],
+  };
+  const mk = () => new BossFxTracker((k) => (k === "mang" ? fake : undefined));
+  const MAXHP = 10_000;
+  const at = (hp: number) => cand("a", { hp, maxHp: MAXHP });
+
+  it("vận công hồi máu: model.heal hiện trong ms gồng (không còn khi đã đáp), cutPct tính theo sát thương đội dồn / ngưỡng cắt, kẹp 0..100", () => {
+    const t = mk();
+    t.onCast("a", "hoi", 3000, 1000, 8000); // khí huyết lúc bắt đầu 8000; ngưỡng cắt = 3 % x 10000 = 300
+    expect(t.modelOf(at(8000), 1000).heal).toEqual({ cutPct: 0 });
+    expect(t.modelOf(at(7850), 1500).heal).toEqual({ cutPct: 50 }); // dồn 150 / 300
+    expect(t.modelOf(at(7700), 2000).heal).toEqual({ cutPct: 100 }); // đúng ngưỡng
+    expect(t.modelOf(at(5000), 2500).heal).toEqual({ cutPct: 100 }); // dồn quá: kẹp
+    expect(t.modelOf(at(8500), 2500).heal).toEqual({ cutPct: 0 }); // khí huyết cao hơn lúc đầu: không âm
+    // hết vận công (còn trong thời gian giữ tên chiêu): castName còn nhưng không còn chữ nhắc cắt
+    const after = t.modelOf(at(7000), 4000 + BOSS_CAST_LINGER_MS - 1);
+    expect(after.castName).toBe("Hồi huyết");
+    expect(after.heal).toBeNull();
+  });
+
+  it("không biết khí huyết lúc bắt đầu: vẫn báo đang hồi máu nhưng cutPct = null (không bịa số)", () => {
+    const t = mk();
+    t.onCast("a", "hoi", 3000, 0); // không có hp
+    expect(t.modelOf(at(8000), 100).heal).toEqual({ cutPct: null });
+    t.onCast("a", "hoi", 3000, 0, Number.NaN);
+    expect(t.modelOf(at(8000), 100).heal).toEqual({ cutPct: null });
+    t.onCast("a", "hoi", 3000, 0, -5);
+    expect(t.modelOf(at(8000), 100).heal).toEqual({ cutPct: null });
+  });
+
+  it("dữ liệu hỏng (interruptPct = 0): không chia cho 0, cutPct = null chứ không 'NaN %'", () => {
+    const bad: BossDef = structuredClone(fake);
+    const h = bad.abilities.find((a) => a.id === "hoi")!;
+    h.shape = { t: "heal", pct: 0.06, interruptPct: 0 };
+    const t = new BossFxTracker((k) => (k === "mang" ? bad : undefined));
+    t.onCast("a", "hoi", 3000, 0, 8000);
+    expect(t.modelOf(at(8000), 100).heal).toEqual({ cutPct: null }); // 0 / 0
+    expect(t.modelOf(at(7000), 100).heal).toEqual({ cutPct: null }); // x / 0
+  });
+
+  it("chiêu thường (không phải hồi máu) không có chữ nhắc cắt; trùm khác không thấy chiêu của trùm này", () => {
+    const t = mk();
+    t.onCast("a", BOSS_BY_KIND.mang!.abilities[0]!.id, 900, 0, 8000);
+    expect(t.modelOf(at(8000), 100).heal).toBeNull();
+    t.onCast("a", "hoi", 3000, 0, 8000);
+    expect(t.modelOf(cand("b", { hp: 8000, maxHp: MAXHP }), 100).heal).toBeNull();
+  });
+
+  it("bossHeal: kết quả hiện BOSS_HEAL_NOTE_MS rồi tắt; done mang số hồi, cut thì 0; kết quả mới thay kết quả cũ", () => {
+    const t = mk();
+    t.onHeal("a", "done", 600, 1000);
+    expect(t.modelOf(at(5000), 1000).healNote).toEqual({ state: "done", amount: 600 });
+    expect(t.modelOf(at(5000), 1000 + BOSS_HEAL_NOTE_MS - 1).healNote).not.toBeNull();
+    expect(t.modelOf(at(5000), 1000 + BOSS_HEAL_NOTE_MS).healNote).toBeNull();
+    t.onHeal("a", "cut", 0, 5000);
+    expect(t.modelOf(at(5000), 5100).healNote).toEqual({ state: "cut", amount: 0 });
+    expect(t.modelOf(at(5000), 999).healNote).toBeNull(); // đồng hồ lùi: không hiện
+    expect(t.modelOf(cand("b", { hp: 5000, maxHp: MAXHP }), 5100).healNote).toBeNull();
+  });
+
+  it("client không tin fx: state lạ, amount không phải số nguyên hữu hạn >= 0, done mà amount < 1, by / now hỏng đều bị bỏ", () => {
+    const t = mk();
+    const bad: [unknown, unknown, unknown, number][] = [
+      ["a", "lam", 100, 0],
+      ["a", "done", Number.NaN, 0],
+      ["a", "done", 1.5, 0],
+      ["a", "done", -3, 0],
+      ["a", "done", Infinity, 0],
+      ["a", "done", 0, 0],
+      ["a", "cut", "9", 0],
+      ["a", "done", 600, Number.NaN],
+      [7, "done", 600, 0],
+      ["a", "done", 1e13, 0],
+    ];
+    for (const [by, st, amt, now] of bad) t.onHeal(by as never, st, amt, now);
+    expect(t.modelOf(at(5000), 100).healNote).toBeNull();
+    // cut luôn ghi amount 0 dù fx mang số khác
+    t.onHeal("a", "cut", 99, 0);
+    expect(t.modelOf(at(5000), 100).healNote).toEqual({ state: "cut", amount: 0 });
+  });
+
+  it("forget / clear xoá kết quả hồi máu; bossBarText nhắc đang vận công hồi máu kèm % đã dồn", () => {
+    const t = mk();
+    t.onHeal("a", "done", 600, 0);
+    t.forget("a");
+    expect(t.modelOf(at(5000), 100).healNote).toBeNull();
+    t.onHeal("a", "done", 600, 0);
+    t.clear();
+    expect(t.modelOf(at(5000), 100).healNote).toBeNull();
+    t.onCast("a", "hoi", 3000, 0, 8000);
+    const m = t.modelOf(at(7850), 100);
+    expect(bossBarText(m)).toMatch(/đang vận công hồi máu \(đã dồn 50 % để cắt\)/);
+    expect(bossBarText(t.modelOf(at(8000), 4000))).not.toMatch(/hồi máu/);
   });
 });
