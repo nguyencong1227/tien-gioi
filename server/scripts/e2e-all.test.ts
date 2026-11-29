@@ -22,7 +22,7 @@ import {
   timeoutSecFor,
   type ScriptResult,
 } from "./e2e-all.js";
-import { costSecFor, DEFAULT_SCRIPT_COST_SEC, SCRIPT_COST_SEC } from "./e2e-costs.js";
+import { costSecFor, DEFAULT_SCRIPT_COST_SEC, SCRIPT_COST_SEC } from "./shard-costs.js";
 
 describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
   describe("getE2eScripts", () => {
@@ -728,7 +728,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       const budget = timeoutMin * 60 * 0.9;
       expect(
         worst,
-        `Shard nặng nhất ước ${worst} s > ${budget} s (90 % của timeout-minutes ${timeoutMin}): tăng số shard ở e2e.yml (4 chỗ, xem ghi chú ở đó) hoặc đo lại e2e-costs.ts`,
+        `Shard nặng nhất ước ${worst} s > ${budget} s (90 % của timeout-minutes ${timeoutMin}): tăng số shard ở e2e.yml (4 chỗ, xem ghi chú ở đó) hoặc đo lại shard-costs.ts`,
       ).toBeLessThanOrEqual(budget);
     });
 

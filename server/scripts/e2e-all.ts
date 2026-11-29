@@ -28,7 +28,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { costSecFor } from "./e2e-costs.js";
+import { costSecFor } from "./shard-costs.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -210,7 +210,7 @@ export function parseShard(val: string): ShardConfig {
 /**
  * Chia danh sách kịch bản theo shard M/N (hàm thuần pure function), CÂN THEO CHI PHÍ (Longest Processing Time first, cùng khuôn `vitest.sequencer.ts`, #1380):
  * kịch bản nặng trước, mỗi kịch bản vào shard đang nhẹ nhất (hoà thì shard số nhỏ hơn), rồi mỗi shard giữ THỨ TỰ ban đầu. Tất định, mỗi kịch bản đúng MỘT shard.
- * Chi phí lấy từ `SCRIPT_COST_SEC` (`e2e-costs.ts`; thiếu thì `DEFAULT_SCRIPT_COST_SEC`); mọi chi phí bằng nhau thì kết quả đúng là chia vòng tròn (idx % N === M - 1).
+ * Chi phí lấy từ `SCRIPT_COST_SEC` (`shard-costs.ts`; thiếu thì `DEFAULT_SCRIPT_COST_SEC`); mọi chi phí bằng nhau thì kết quả đúng là chia vòng tròn (idx % N === M - 1).
  * Trước đây chia vòng tròn thuần nên Shard 3 gom kịch bản nặng và vượt `timeout-minutes: 30` của job (nightly 46209511732, 29/11/2026).
  */
 export function shardScripts(
