@@ -148,10 +148,12 @@ try {
     await frames(8);
   };
   /**
-   * Phát tin `fx` cast và lấy đỉnh hạt / emitter sống. Mẫu đầu lấy NGAY sau khi phát (cùng lượt chạy, trước mọi khung hình: hạt do `explode` đã có), rồi MỖI KHUNG HÌNH cho tới khi đồng hồ
-   * cảnh (`sc.time.now`) trôi đủ `ms` và đã qua ít nhất 6 khung: ở khung chậm cửa sổ vẫn phủ cùng một quãng đời của hiệu ứng (đo theo `setInterval` 25 ms giờ tường thì số mẫu tuỳ tốc độ khung).
+   * Phát tin `fx` cast và lấy đỉnh hạt / emitter sống. Mẫu đầu lấy NGAY sau khi phát (cùng lượt chạy, trước mọi khung hình: hạt do `explode` đã có), rồi MỖI KHUNG HÌNH cho tới khi
+   * một `time.delayedCall(ms)` CỦA CHÍNH CẢNH nổ (và đã qua ít nhất 6 khung). Các điểm hạt có độ trễ theo vị trí (tia, bộ pháp: `CAST_TRAVEL_MS`) cũng được hẹn bằng `this.time.delayedCall`,
+   * mà đồng hồ hẹn giờ của Phaser tiến theo delta ĐÃ KẸP của từng khung nên ở khung chậm đi CHẬM hơn giờ tường và cả `sc.time.now`: cửa sổ phải đo bằng đúng đồng hồ đó (đo theo giờ tường
+   * hay `time.now` thì cú đánh chậm rơi vào cửa sổ của chiêu kế tiếp: 'nhận 0 điểm' rồi 'nhận 2 điểm').
    */
-  const castPeak = (skill, by, ms = 700, extra = {}) =>
+  const castPeak = (skill, by, ms = 350, extra = {}) =>
     evalJs(`new Promise((res) => {
       const sc = window.__scene; sc.cameras.main.centerOn(sc.predX, sc.predY);
       window.__fx.clear();
@@ -159,12 +161,13 @@ try {
       const msg = { kind: "cast", by: ${by === "me" ? "sc.sid" : JSON.stringify(by)}, skill: ${JSON.stringify(skill)}, x, y, angle: 0, range: 150 };
       const a0 = window.__fx.stats().admitted;
       sc.room.emit("fx", msg);
-      let peakP = 0, peakE = 0, n = 0; const t0 = sc.time.now;
+      let peakP = 0, peakE = 0, n = 0, over = false;
       const sample = () => { const s = window.__fx.stats(); peakP = Math.max(peakP, s.liveParticles); peakE = Math.max(peakE, s.liveEmitters); };
       sample();
+      sc.time.delayedCall(${ms}, () => { over = true; });
       const f = () => {
         sample(); n++;
-        if (sc.time.now - t0 >= ${ms} && n >= 6) res({ peakP, peakE, admitted: window.__fx.stats().admitted - a0 });
+        if (over && n >= 6) res({ peakP, peakE, admitted: window.__fx.stats().admitted - a0 });
         else requestAnimationFrame(f);
       };
       requestAnimationFrame(f);
