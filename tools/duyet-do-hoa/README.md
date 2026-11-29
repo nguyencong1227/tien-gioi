@@ -14,6 +14,9 @@ npm run duyet-do-hoa          # = node tools/duyet-do-hoa/main.mjs
 
 Dịch vụ systemd do Claude điều phối dựng (dev không tự dựng). Không phụ thuộc gói ngoài (chỉ `node:*`).
 
+**Mở ĐÚNG `http://100.109.206.6:8091/`** (địa chỉ và cổng đang nghe): máy chủ kiểm `Host` phải khớp `host:cổng` để chống DNS rebinding, nên tên MagicDNS, IP khác hay cổng khác đều bị 403.
+Mỗi thư báo gửi SONG SONG cho Dev B và Dev A với hạn chờ 5 giây mỗi thư, nên một `send.sh` kẹt không giữ cú tick quá 5 giây.
+
 | Biến môi trường | Mặc định | Ý nghĩa |
 | --- | --- | --- |
 | `DUYET_HOST` | `100.109.206.6` | Địa chỉ NGHE. Chỉ nhận địa chỉ Tailscale (100.64.0.0/10); `0.0.0.0`, `::`, tên miền, LAN, địa chỉ công cộng bị TỪ CHỐI lúc khởi động |

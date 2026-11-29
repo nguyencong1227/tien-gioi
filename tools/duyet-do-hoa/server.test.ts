@@ -218,6 +218,23 @@ describe("trang và API đọc", () => {
       expect((await call(port, { path: p })).status, p).toBe(404);
   });
 
+  it("khoá prototype làm đường dẫn (/constructor, /__proto__, /toString, /hasOwnProperty, /valueOf) → 404, KHÔNG phải 500", async () => {
+    for (const p of [
+      "/constructor",
+      "/__proto__",
+      "/toString",
+      "/hasOwnProperty",
+      "/valueOf",
+      "/__defineGetter__",
+      "/constructor/",
+      "/anh/constructor",
+    ]) {
+      const r = await call(port, { path: p });
+      expect(r.status, p).toBe(404);
+      expect(r.json().ok, p).toBe(false);
+    }
+  });
+
   it("/api/catalog: nhóm theo thứ tự + thẻ theo mã; /api/duyet: rỗng khi chưa có tệp", async () => {
     const c = (await call(port, { path: "/api/catalog" })).json();
     expect(c.nhom).toHaveLength(2);

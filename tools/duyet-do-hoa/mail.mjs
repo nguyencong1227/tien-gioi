@@ -53,38 +53,35 @@ export function createMailer({
   sendScript,
   to = ["b", "a"],
   execFile = nodeExecFile,
-  timeoutMs = 10_000,
+  timeoutMs = 5_000,
   log = (m) => console.warn(m),
 }) {
-  return {
-    async notify(text) {
-      let gui = 0;
-      let loi = 0;
-      for (const dev of to) {
-        await new Promise((resolve) => {
-          try {
-            execFile(
-              sendScript,
-              [dev, text],
-              { env: { ...process.env, FROM: "nguoi-dung" }, timeout: timeoutMs },
-              (err) => {
-                if (err) {
-                  loi++;
-                  log(
-                    `Gửi thư cho Dev ${String(dev).toUpperCase()} lỗi: ${err.code ?? err.message}`,
-                  );
-                } else gui++;
-                resolve(undefined);
-              },
-            );
-          } catch (e) {
-            loi++;
-            log(`Gửi thư cho Dev ${String(dev).toUpperCase()} lỗi: ${e?.code ?? e}`);
-            resolve(undefined);
-          }
-        });
+  /** Gửi cho MỘT người; không bao giờ ném, trả true khi gửi được. */
+  function sendOne(dev, text) {
+    return new Promise((resolve) => {
+      try {
+        execFile(
+          sendScript,
+          [dev, text],
+          { env: { ...process.env, FROM: "nguoi-dung" }, timeout: timeoutMs },
+          (err) => {
+            if (err)
+              log(`Gửi thư cho Dev ${String(dev).toUpperCase()} lỗi: ${err.code ?? err.message}`);
+            resolve(!err);
+          },
+        );
+      } catch (e) {
+        log(`Gửi thư cho Dev ${String(dev).toUpperCase()} lỗi: ${e?.code ?? e}`);
+        resolve(false);
       }
-      return { gui, loi };
+    });
+  }
+  return {
+    // SONG SONG (mỗi người một hộp thư và một khoá riêng): thư của người này kẹt `flock` không kéo dài cú tick quá một hạn chờ (`timeoutMs`), không phải cộng dồn.
+    async notify(text) {
+      const kq = await Promise.all(to.map((dev) => sendOne(dev, text)));
+      const gui = kq.filter(Boolean).length;
+      return { gui, loi: kq.length - gui };
     },
   };
 }
