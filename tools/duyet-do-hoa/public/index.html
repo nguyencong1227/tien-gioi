@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Duyệt đồ hoạ — Tiên Giới</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="dau">
+      <h1>Duyệt đồ hoạ</h1>
+      <p id="tien-do" class="tien-do" aria-live="polite">Đang tải…</p>
+    </header>
+    <form id="bo-loc" class="bo-loc" aria-label="Bộ lọc">
+      <label
+        >Nhóm
+        <select id="loc-nhom"></select
+      ></label>
+      <label
+        >Trạng thái
+        <select id="loc-trang-thai">
+          <option value="tat-ca">Tất cả</option>
+          <option value="chua" selected>Chưa duyệt</option>
+          <option value="da">Đã duyệt</option>
+        </select>
+      </label>
+      <label
+        >Tìm mã / đối tượng
+        <input id="loc-tim" type="search" placeholder="NV-01, kiếm…" autocomplete="off"
+      /></label>
+      <label
+        >Cỡ ảnh
+        <select id="loc-co">
+          <option value="1">x1</option>
+          <option value="2">x2</option>
+          <option value="3" selected>x3</option>
+          <option value="4">x4</option>
+          <option value="6">x6</option>
+        </select>
+      </label>
+      <label class="o-chon"><input id="loc-moi" type="checkbox" /> Chỉ mã MỚI</label>
+    </form>
+    <p id="to-nhom" class="to-nhom"></p>
+    <main id="danh-sach" class="danh-sach"></main>
+    <nav id="phan-trang" class="phan-trang" aria-label="Phân trang"></nav>
+    <div id="thong-bao" class="thong-bao" role="status" aria-live="polite" hidden></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
