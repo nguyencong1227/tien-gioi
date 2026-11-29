@@ -11,6 +11,7 @@
 import {
   BOSS_COND_RADIUS,
   BOSS_FIRST_CAST_DELAY_MS,
+  BOSS_HEAL_TOTAL_CAP_PCT,
   BOSS_HIT_GRACE_PX,
   BOSS_MIN_CAST_GAP_MS,
   BOSS_PHASE_ROAR_MS,
@@ -19,6 +20,7 @@ import {
   PLAYER_RADIUS,
   type BossAbility,
   type BossAction,
+  type BossShape,
 } from "@tien-gioi/shared";
 import type { Monster, Player } from "../schema";
 import { quantAngle, type MonsterCtrl, type World } from "../world";
@@ -172,6 +174,7 @@ function emitWarn(w: World, cast: BossCast) {
     case "rain":
     case "summon":
     case "buff":
+    case "heal": // vận công không có vùng: tên + thời gian đã ở `bossCast`
       break;
   }
 }
@@ -258,6 +261,9 @@ function planCast(
       cast.hitAt = now + (s.count - 1) * s.gapMs + ab.telegraphMs;
       break;
     }
+    case "heal":
+      cast.healFrom = m.hp; // mốc để biết đội đã dồn đủ sát thương cắt chưa (so với khí huyết lúc đáp)
+      break;
     default:
       break; // ring, cone, line, charge, pull, summon, buff: tâm / gốc là chỗ trùm đứng
   }
@@ -308,6 +314,8 @@ function pickCast(
     }
     if (ab.shape.t === "summon" && bossLiveAdds(w, bs) >= bs.def.maxAdds) continue;
     if (ab.shape.t === "buff" && bs.armorUntil > now) continue;
+    // Hồi máu: chỉ khi trùm đã mất ít nhất đúng lượng sắp hồi (không hồi phí) và chưa chạm trần tổng hồi của trận
+    if (ab.shape.t === "heal" && !canHeal(m, bs, ab.shape.pct)) continue;
     cands.push(ab);
   }
   while (cands.length > 0) {
@@ -321,6 +329,41 @@ function pickCast(
     cands.splice(k, 1);
   }
   return null;
+}
+
+// ---------- Hồi máu "cắt được" (#1606) ----------
+
+/** Còn chỗ hồi `pct` khí huyết tối đa: trùm đã mất >= lượng đó và tổng hồi của trận chưa chạm `BOSS_HEAL_TOTAL_CAP_PCT`. */
+function canHeal(m: Monster, bs: BossCtrl, pct: number): boolean {
+  return (
+    m.hp <= m.maxHp - Math.round(pct * m.maxHp) &&
+    bs.healed < Math.floor(BOSS_HEAL_TOTAL_CAP_PCT * m.maxHp)
+  );
+}
+
+/**
+ * Đáp chiêu hồi máu: nếu trong lúc vận công trùm đã MẤT >= `interruptPct` khí huyết tối đa (đội dồn sát thương) thì chiêu bị CẮT (không hồi); không thì hồi `pct` khí huyết tối đa,
+ * không vượt khí huyết tối đa và không vượt phần còn lại của trần tổng hồi của trận. MỘT `fx` `bossHeal` kết quả (hồi 0 do hết chỗ / chạm trần thì không gửi gì).
+ */
+function resolveHeal(
+  w: World,
+  id: string,
+  m: Monster,
+  bs: BossCtrl,
+  cast: BossCast,
+  s: Extract<BossShape, { t: "heal" }>,
+) {
+  const lost = (cast.healFrom ?? m.hp) - m.hp;
+  if (lost >= s.interruptPct * m.maxHp) {
+    w.events.fx({ kind: "bossHeal", by: id, x: m.x, y: m.y, state: "cut", amount: 0 });
+    return;
+  }
+  const capLeft = Math.floor(BOSS_HEAL_TOTAL_CAP_PCT * m.maxHp) - bs.healed;
+  const amount = Math.min(Math.round(s.pct * m.maxHp), m.maxHp - m.hp, capLeft);
+  if (amount < 1) return;
+  m.hp += amount;
+  bs.healed += amount;
+  w.events.fx({ kind: "bossHeal", by: id, x: m.x, y: m.y, state: "done", amount });
 }
 
 // ---------- Hành động không sát thương: triệu hồi, giáp ----------
@@ -522,6 +565,9 @@ function resolveCast(
     case "buff":
       raiseArmor(w, id, m, bs, s.ms, s.dmgTakenMult);
       break;
+    case "heal":
+      resolveHeal(w, id, m, bs, cast, s);
+      break;
     case "rain":
       break; // từng vòng xử lý ở `runCast`
   }
@@ -670,6 +716,7 @@ export function bossReset(w: World, m: Monster, mc: MonsterCtrl) {
   bs.fightMs = 0;
   bs.enraged = false;
   bs.pools.length = 0;
+  bs.healed = 0;
   refreshMults(bs);
   m.hp = m.maxHp;
 }
