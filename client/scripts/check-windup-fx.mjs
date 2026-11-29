@@ -482,6 +482,49 @@ async function main() {
         );
         await reset();
 
+        // 8. Ca vòng thật của cảnh: cập nhật tự nhiên qua WorldScene.stepTransientFx -> this.windups.update(now)
+        const sRealBefore = await evalJs("JSON.stringify(window.__scene.windups.stats())").then(
+          JSON.parse,
+        );
+        await evalJs(`(() => {
+          const sc = window.__scene;
+          const a = sc.skills.learnedList().find((x) => x.def.id === "hoa_van_kiem")?.def;
+          if (a) a.windupMs = 500;
+          sc.room.emit("fx", { kind: "cast", by: "mock-bot-1", skill: "hoa_van_kiem", x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+          return 1;
+        })()`);
+
+        const sRealInit = await evalJs("JSON.stringify(window.__scene.windups.stats())").then(
+          JSON.parse,
+        );
+        check(sRealInit.alive >= 1, `${tag} vòng thật: vòng tụ khí được khởi tạo qua room.emit fx`);
+
+        let realOk = false;
+        try {
+          await until(
+            `(() => {
+              const s = window.__scene.windups.stats();
+              return s.released > ${sRealBefore.released} && s.alive === 0;
+            })()`,
+            30000,
+          );
+          realOk = true;
+        } catch {
+          realOk = false;
+        }
+        check(
+          realOk,
+          `${tag} vòng thật: cảnh tự cập nhật giải phóng vòng (released tăng, alive về 0)`,
+        );
+
+        await evalJs(`(() => {
+          const sc = window.__scene;
+          const a = sc.skills.learnedList().find((x) => x.def.id === "hoa_van_kiem")?.def;
+          if (a) a.windupMs = ${W};
+          return 1;
+        })()`);
+        await reset();
+
         if (q === "high" && SHOTS) {
           await evalJs(`(() => {
             const sc = window.__scene;
@@ -511,7 +554,8 @@ async function main() {
     check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   } finally {
     try {
-      await launched.kill();
+      if (launched?.close) await launched.close();
+      else if (launched?.kill) await launched.kill();
     } catch {
       /* ignore */
     }
