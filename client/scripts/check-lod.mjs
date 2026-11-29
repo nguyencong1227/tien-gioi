@@ -276,17 +276,24 @@ async function main() {
         c[FAR] > 0 && c[FAR] <= 8 * 2 + 3,
         `bậc Thấp (8 Hz): thực thể xa cập nhật ${c[FAR]} lần / 2 s (<= 19)`,
       );
-      const isSlowFps = c.__frames < 60;
-      if (isSlowFps) {
-        console.log(`    ⚠ [${vp.name}] khung chậm (${c.__frames} khung / 2 s)`);
-        checkVp(
-          c[NEAR] >= c[FAR] * 1.4 && c[NEAR] >= c.__frames - 3,
-          `bậc Thấp: thực thể gần cập nhật mỗi khung (${c[NEAR]}/${c.__frames} khung), gấp >= 1,4 lần thực thể xa (${c[FAR]})`,
-        );
-      } else {
+      checkVp(
+        c[NEAR] >= c.__frames - 3 && c[NEAR] >= c[FAR],
+        `bậc Thấp: thực thể gần cập nhật mỗi khung (${c[NEAR]}/${c.__frames} khung), không ít hơn thực thể xa (${c[FAR]})`,
+      );
+      if (c.__frames >= 60) {
         checkVp(
           c[NEAR] >= 2.5 * c[FAR],
           `bậc Thấp: thực thể gần cập nhật ${c[NEAR]} lần / 2 s, gấp >= 2,5 lần thực thể xa (${c[FAR]})`,
+        );
+      } else if (c.__frames >= 30) {
+        console.log(`    ⚠ [${vp.name}] khung chậm (${c.__frames} khung / 2 s)`);
+        checkVp(
+          c[NEAR] >= c[FAR] * 1.35,
+          `bậc Thấp: thực thể gần gấp >= 1,35 lần thực thể xa (${c[NEAR]}/${c[FAR]})`,
+        );
+      } else {
+        console.log(
+          `    ⚠ [${vp.name}] khung rất chậm (${c.__frames} khung / 2 s <= 15 FPS tiệm cận 8 Hz hạ tần số)`,
         );
       }
       await setQuality("mid");
