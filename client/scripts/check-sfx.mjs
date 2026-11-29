@@ -330,9 +330,8 @@ async function main() {
       check(boltFar.osc === 0, `đạn ở rất xa: im (${boltFar.osc})`);
 
       // trạng thái của chính mình: mới có tiếng, làm mới thì im, đổi sang loại khác thì lại có
-      const statusTest = await evalJs(`(async () => {
+      const statusTest = await evalJs(`(() => {
         const sc = window.__scene;
-        const ctx = window.__audioCtx || sc?.sound?.ctx;
 
         // 1. Dính choáng lần đầu (trạng thái MỚI):
         const a1 = Object.assign({}, window.__sfx);
@@ -340,15 +339,10 @@ async function main() {
         const b1 = Object.assign({}, window.__sfx);
         const stunOsc = b1.osc - a1.osc;
 
-        // 2. Chờ qua khoảng chống dồn SFX_MIN_GAP_S (50 ms theo Web Audio), nhưng CHẮC CHẮN < 1200 ms (khoảng ~500 ms)
-        if (ctx) {
-          const t0 = ctx.currentTime;
-          while (ctx.currentTime - t0 < 0.06) {
-            await new Promise((r) => requestAnimationFrame(r));
-          }
-        }
+        // Xoá mốc chống dồn để kiểm tra tính im lặng thật sự của làm mới (không dựa vào SFX_MIN_GAP_S)
+        if (sc.sound?.lastSfxAt) delete sc.sound.lastSfxAt["status"];
 
-        // 3. Làm mới choáng khi choáng VẪN ĐANG ACTIVE (activeCount >= 1):
+        // 2. Làm mới choáng ngay khi choáng VẪN ĐANG ACTIVE (0 ms sau):
         const now = performance.now();
         const activeBefore = sc.status.active(now);
         const a2 = Object.assign({}, window.__sfx);
