@@ -549,7 +549,7 @@ Nightly `e2e:all` chỉ chạy các kịch bản có lệnh `e2e:<tên>` ở `se
 | `check-perf-budget.mjs` | `npm run check:budget` ở `.github/workflows/ci.yml` (MỌI PR, sau `npm run build`) |
 | `check-limbo-dream.mjs` | ĐÃ NỐI ở lô 13 (#1572) |
 
-**(b1) Nối lô sau, ƯU TIÊN CAO (13 tệp lúc lập bảng; `check-limbo-engrave.mjs` ĐÃ NỐI ở lô 14, `check-limbo-confirm.mjs` ở lô 15 và `check-boss-card.mjs` ở lô 17 nên còn 10; `check-atlas-hoa-than.mjs` (mới 29/11) nối ở lô 18, `check-net-shield.mjs` ở lô 19, `check-boss-bar.mjs` và `check-ambush.mjs` ở lô 20, `check-monster-status.mjs` ở lô 21, `check-status-badges.mjs` và `check-move-stop.mjs` ở lô 22, nên còn 4 tệp chưa nối của nhóm này): kiểm bố cục / hành vi người chơi chạm trực tiếp** (đúng mục đích #1458: chữ bị cắt, bố cục vỡ, bàn phím / chạm bị chặn lọt lặng lẽ). Đều ĐẠT cục bộ:
+**(b1) Nối lô sau, ƯU TIÊN CAO (13 tệp lúc lập bảng; `check-limbo-engrave.mjs` ĐÃ NỐI ở lô 14, `check-limbo-confirm.mjs` ở lô 15 và `check-boss-card.mjs` ở lô 17 nên còn 10; `check-atlas-hoa-than.mjs` (mới 29/11) nối ở lô 18, `check-net-shield.mjs` ở lô 19, `check-boss-bar.mjs` và `check-ambush.mjs` ở lô 20, `check-monster-status.mjs` ở lô 21, `check-status-badges.mjs` ở lô 22 và `check-move-stop.mjs` ở lô 22b, nên còn 4 tệp chưa nối của nhóm này): kiểm bố cục / hành vi người chơi chạm trực tiếp** (đúng mục đích #1458: chữ bị cắt, bố cục vỡ, bàn phím / chạm bị chặn lọt lặng lẽ). Đều ĐẠT cục bộ:
 
 | Tệp | Kiểm gì | Dòng | Dựng trang | `sleep` cố định | Chạy cục bộ 1 lần |
 |---|---|---:|---|---:|---|

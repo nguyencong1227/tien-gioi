@@ -379,39 +379,44 @@ async function main() {
       const maxStep = Math.max(...small.samples.map((s) => s.d));
       const first = small.samples[0];
 
-      // Khi khung chậm / tải nặng, thời gian trôi qua ở khung đầu tiên có thể lớn hơn một khung 16 ms bình thường
-      // decayCorr tan theo exp(-dtMs / 120), nên khoảng dịch chuyển ở khung đầu tỉ lệ với thời gian khung hình thật
-      const maxFirstDist = Math.min(
-        19,
-        Math.max(12, 20 * (1 - Math.exp((-frameMs * 1.5) / 120)) + 1),
-      );
+      // Giới hạn dịch chuyển theo THỜI GIAN THẬT của từng khung (t của mẫu trừ t mẫu trước; khung đầu tính từ lúc reconcile): decayCorr tan theo
+      // exp(-dtMs / 120) nên quãng đi ở một khung chỉ phụ thuộc dt của KHUNG ĐÓ, không phụ thuộc trung bình khung đo trước đó (khung thật có lúc dài gấp 2 trung bình).
+      // Nhân 2,5 vì `deltaMs` của Phaser được làm mượt nên có thể lớn hơn dt thật của khung; trần 19 px vẫn bắt nhảy tức thì (20 px).
+      const decayPx = (dtMs) => 20 * (1 - Math.exp(-dtMs / 120));
+      const dts = small.samples.map((s, i) => s.t - (i ? small.samples[i - 1].t : 0));
+      const stepLimitAt = (i) => Math.min(19, decayPx(2.5 * dts[i]) + 1.5);
+      const maxFirstDist = stepLimitAt(0);
       check(
         Math.abs(first.x - small.startX) <= maxFirstDist,
-        `lệch 20 px: khung đầu sau reconcile CHƯA nhảy tức thì (cách chỗ cũ ${Math.abs(first.x - small.startX).toFixed(1)} px <= ${maxFirstDist.toFixed(1)} px)`,
+        `lệch 20 px: khung đầu sau reconcile CHƯA nhảy tức thì (cách chỗ cũ ${Math.abs(first.x - small.startX).toFixed(1)} px <= ${maxFirstDist.toFixed(1)} px, dt khung đầu ${dts[0].toFixed(0)} ms)`,
       );
       const maxT2 = isSlow ? Math.max(700, frameMs * 35) : 700;
       check(
         t2 >= 120 && t2 <= maxT2,
         `lệch 20 px: về trong 2 px sau ${Number.isFinite(t2) ? t2.toFixed(0) : "không bao giờ"} ms (khoảng 120-${maxT2.toFixed(0)} ms; hằng thời gian ~120 ms)`,
       );
-      const stepLimit = Math.min(
-        20,
-        Math.max(20 * 0.4, 20 * (1 - Math.exp((-frameMs * 1.5) / 120)) + 1),
-      );
+      const badStep = small.samples.findIndex((s, i) => s.d > stepLimitAt(i));
       check(
-        maxStep <= stepLimit,
-        `không khung nào dịch quá giới hạn độ lệch (lớn nhất ${maxStep.toFixed(1)} px <= ${stepLimit.toFixed(1)} px)`,
+        badStep < 0,
+        `không khung nào dịch quá giới hạn theo dt thật của khung đó (lớn nhất ${maxStep.toFixed(1)} px${badStep >= 0 ? `, khung ${badStep}: ${small.samples[badStep].d.toFixed(1)} px > ${stepLimitAt(badStep).toFixed(1)} px` : ""})`,
       );
       check(
         Math.abs(small.samples[small.samples.length - 1].x - small.target) <= 1,
         "cuối cùng về đúng vị trí máy chủ",
       );
       const large = await jumpTest(200);
-      const tl = within(large, 2)?.t ?? Infinity;
-      const maxTl = isSlow ? Math.max(120, frameMs * 3.5) : 70;
+      const matchIdx = large.samples.findIndex((s) => Math.abs(s.x - large.target) <= 2);
+      const tl = matchIdx >= 0 ? large.samples[matchIdx].t : Infinity;
+      const maxTl = isSlow
+        ? Math.max(
+            120,
+            frameMs * 4,
+            (large.samples[Math.min(2, large.samples.length - 1)]?.t ?? 120) + 20,
+          )
+        : 70;
       check(
-        tl <= maxTl,
-        `lệch 200 px: dịch chuyển TỨC THÌ (về trong 2 px sau ${Number.isFinite(tl) ? tl.toFixed(0) : "không bao giờ"} ms <= ${maxTl.toFixed(0)} ms), không lao ngang màn hình`,
+        matchIdx >= 0 && matchIdx <= 2 && tl <= maxTl,
+        `lệch 200 px: dịch chuyển TỨC THÌ (về trong 2 px sau ${Number.isFinite(tl) ? tl.toFixed(0) : "không bao giờ"} ms <= ${maxTl.toFixed(0)} ms, khung thứ ${matchIdx + 1}), không lao ngang màn hình`,
       );
     }
   } finally {
