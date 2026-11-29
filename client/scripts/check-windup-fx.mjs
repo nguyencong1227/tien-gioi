@@ -130,7 +130,7 @@ async function main() {
         requestAnimationFrame(step);
       })`);
 
-    const until = async (predJs, maxWaitMs = 15000) => {
+    const until = async (predJs, maxWaitMs = 30000) => {
       const t0 = Date.now();
       while (Date.now() - t0 < maxWaitMs) {
         if (await evalJs(predJs)) return;
@@ -208,6 +208,28 @@ async function main() {
         const w = sc.windups;
         return JSON.stringify({ s: w.stats(), snap: w.snapshot(sc.time.now) });
       })()`).then((s) => JSON.parse(s));
+    /** Kích hoạt hành động và chụp số liệu NGAY trong frame đạt minProgress: miễn nhiễm trễ CDP WebSocket. */
+    const inPageTrigger = (minP, actionJs = "() => 1") =>
+      evalJs(`new Promise((resolve, reject) => {
+        const t0 = performance.now();
+        const step = () => {
+          const sc = window.__scene;
+          const snap = sc?.windups?.snapshot(sc.time.now);
+          if (snap && snap[0] && snap[0].progress >= ${minP}) {
+            let res = null;
+            try {
+              res = (${actionJs})(sc, snap[0]);
+            } catch (e) {
+              return reject(e);
+            }
+            return resolve(JSON.stringify({ s: sc.windups.stats(), snap, admitted: window.__fx?.stats()?.admitted ?? 0, res }));
+          }
+          if (performance.now() - t0 > 30000) return reject(new Error("Hết hạn chờ progress >= " + ${minP}));
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      })`).then((s) => JSON.parse(s));
+
     const reset = async () => {
       await evalJs("window.__scene.windups.clear(); window.__fx.clear(); 0");
       await settle();
@@ -241,16 +263,13 @@ async function main() {
         );
         check(r.snap[0]?.mine === false, `${tag} vận của người khác không bị coi là của mình`);
 
-        // Chờ giữa chặng tiến độ
-        await until(
-          "(() => { const snap = window.__scene.windups.snapshot(window.__scene.time.now); return snap[0] && snap[0].progress >= 0.35; })()",
-        );
-        r = await layer();
-        const mid = r.snap[0]?.progress ?? -1;
+        // Chờ giữa chặng tiến độ và chụp số liệu NGAY trong frame đạt >= 0.35
+        const midData = await inPageTrigger(0.35, "() => 1");
+        const mid = midData.snap[0]?.progress ?? -1;
         check(mid > 0.3 && mid < 0.85, `${tag} giữa chặng tiến độ ~0,5 (${mid.toFixed(2)})`);
         check(
-          (await admitted()) === a0,
-          `${tag} CHƯA có hạt đáp trước khi hết windupMs (nhận thêm ${(await admitted()) - a0})`,
+          midData.admitted === a0,
+          `${tag} CHƯA có hạt đáp trước khi hết windupMs (nhận thêm ${midData.admitted - a0})`,
         );
 
         // Chờ hết windupMs: đáp đúng 1 lần và hạt đáp xuất hiện
@@ -291,13 +310,11 @@ async function main() {
         r = await emitAndSnap(await evalJs("window.__scene.sid"));
         check(r.snap[0]?.mine === true, `${tag} vận của chính mình được nhận ra (mine)`);
 
-        await until(
-          "(() => { const snap = window.__scene.windups.snapshot(window.__scene.time.now); return snap[0] && snap[0].progress >= 0.15; })()",
-        );
-        await evalJs(`window.__scene.onStatus({ list: [["stun", 600]] }); 1`);
+        // Kích hoạt choáng NGAY trong frame đạt progress >= 0.15
+        await inPageTrigger(0.15, "(sc) => { sc.onStatus({ list: [['stun', 600]] }); return 1; }");
 
         await until(
-          `(() => { const s = window.__scene.windups.stats(); return s.fizzled > ${fiz2}; })()`,
+          `(() => { const s = window.__scene?.windups?.stats(); return s && s.fizzled > ${fiz2}; })()`,
         );
         r = await layer();
         check(
@@ -321,14 +338,12 @@ async function main() {
         const rel3 = (await layer()).s.released;
         const fiz3 = (await layer()).s.fizzled;
         await emitCast("mock-bot-1");
-        await until(
-          "(() => { const snap = window.__scene.windups.snapshot(window.__scene.time.now); return snap[0] && snap[0].progress >= 0.15; })()",
-        );
-        await evalJs(
-          `(() => { const p = window.__scene.state.players.get("mock-bot-1"); if (p) p.dead = true; return 1; })()`,
+        await inPageTrigger(
+          0.15,
+          "(sc) => { const p = sc.state.players.get('mock-bot-1'); if (p) p.dead = true; return 1; }",
         );
         await until(
-          `(() => { const s = window.__scene.windups.stats(); return s.fizzled > ${fiz3}; })()`,
+          `(() => { const s = window.__scene?.windups?.stats(); return s && s.fizzled > ${fiz3}; })()`,
         );
         r = await layer();
         check(r.s.fizzled > fiz3, `${tag} người vận chết: vòng tắt (fizzled ${r.s.fizzled})`);
@@ -346,14 +361,9 @@ async function main() {
 
         const fiz4 = (await layer()).s.fizzled;
         await emitCast("mock-bot-2");
+        await inPageTrigger(0.15, "(sc) => { sc.state.players.delete('mock-bot-2'); return 1; }");
         await until(
-          "(() => { const snap = window.__scene.windups.snapshot(window.__scene.time.now); return snap[0] && snap[0].progress >= 0.15; })()",
-        );
-        await evalJs(
-          `(() => { const sc = window.__scene; sc.state.players.delete("mock-bot-2"); return 1; })()`,
-        );
-        await until(
-          `(() => { const s = window.__scene.windups.stats(); return s.fizzled > ${fiz4}; })()`,
+          `(() => { const s = window.__scene?.windups?.stats(); return s && s.fizzled > ${fiz4}; })()`,
         );
         r = await layer();
         check(
@@ -364,10 +374,10 @@ async function main() {
 
         // 5. Vận lần mới của cùng người thay lần cũ (mỗi người một vòng)
         await emitCast("mock-bot-3");
-        await until(
-          "(() => { const snap = window.__scene.windups.snapshot(window.__scene.time.now); return snap[0] && snap[0].progress >= 0.15; })()",
+        await inPageTrigger(
+          0.15,
+          "(sc) => { sc.room.emit('fx', { kind: 'cast', by: 'mock-bot-3', skill: 'hoa_van_kiem', x: sc.predX, y: sc.predY, angle: 0, range: 150 }); return 1; }",
         );
-        await emitCast("mock-bot-3");
         await frames(2);
         r = await layer();
         check(
@@ -375,8 +385,8 @@ async function main() {
           `${tag} cùng người vận lần mới thì THAY lần cũ (giữ ${r.s.alive}, thay ${r.s.replaced})`,
         );
         check(
-          r.snap[0].progress < 0.35,
-          `${tag} lần mới tính lại từ đầu (tiến độ ${r.snap[0].progress.toFixed(2)})`,
+          r.snap[0]?.progress < 0.35,
+          `${tag} lần mới tính lại từ đầu (tiến độ ${r.snap[0]?.progress?.toFixed(2)})`,
         );
         await reset();
 
