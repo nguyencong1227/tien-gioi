@@ -450,8 +450,22 @@ async function main() {
         console.log("  [7] cảm ứng: không có chuột, luôn về mục tiêu");
         const east = await toMonster();
         const r = await canvasRect();
+        // Vùng cần điều khiển ảo (`#joyzone`) phủ cả điểm đặt chuột lẫn điểm chạm ở khung cảm ứng nên `cursorAngle()` luôn null vì phần tử dưới con trỏ KHÔNG phải canvas,
+        // che mất hai lớp chặn chạm của chính con trỏ (loại sự kiện không phải chuột + `wasTouch`; đột biến bỏ cả hai vẫn xanh). Ẩn vùng đó để ca này chỉ đo đúng điều nó định đo.
+        await evalJs(
+          `(() => { const z = document.getElementById("joyzone"); if (z) z.style.display = "none"; return 1; })()`,
+        );
         // một con chuột cũ phía tây rồi chạm: chạm xoá con trỏ
-        await mouseTo(r.l + r.w / 2 - 180, r.t + r.h / 2);
+        const west = { x: r.l + r.w / 2 - 180, y: r.t + r.h / 2 };
+        await mouseTo(west.x, west.y);
+        check(
+          await hitIsCanvas(west.x, west.y),
+          "khung cảm ứng (đã ẩn vùng cần ảo): điểm đặt chuột là canvas",
+        );
+        check(
+          (await cursorAngleNow()) !== null,
+          "chuột cũ phía tây hợp lệ TRƯỚC khi chạm (cursorAngle() khác null)",
+        );
         await send("Input.dispatchTouchEvent", {
           type: "touchStart",
           touchPoints: [{ x: r.l + r.w / 2 - 60, y: r.t + r.h / 2 }],
@@ -459,6 +473,9 @@ async function main() {
         await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
         await until(async () => (await cursorAngleNow()) === null);
         check((await cursorAngleNow()) === null, "sau khi chạm: cursorAngle() = null");
+        await evalJs(
+          `(() => { const z = document.getElementById("joyzone"); if (z) z.style.display = ""; return 1; })()`,
+        );
         for (const [name, action] of [
           ["J", "attack"],
           ["K", "skill.sword"],
