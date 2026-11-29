@@ -48,6 +48,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:dpr": 46,
   "e2e:goi-tai": 46,
   "e2e:monster-status": 46,
+  "e2e:aim-cursor": 50,
   "e2e:map-visual": 45,
   "e2e:status-badges": 40,
   "e2e:move-stop": 45,
