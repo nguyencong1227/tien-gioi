@@ -97,6 +97,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:world-fx": 128,
   "e2e:ct2-fx": 69,
   "e2e:cultivation-fx": 58,
+  "e2e:combat-fx": 56,
   "e2e:dau-thai-moi": 9,
   "e2e:quest-log": 9,
   "e2e:chat-title": 8,
