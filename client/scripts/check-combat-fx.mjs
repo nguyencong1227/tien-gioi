@@ -552,22 +552,37 @@ try {
     })()`);
     await frames(5);
     check((await alive()) === 0, `[${vp.name}] quái đang đứng yên: chưa có hạt`);
-    await snap("pre");
     await act(`sc.state.monsters.delete("t-quai")`, "post");
     n = await evalJs("window.__actPeakAlive");
     check(n > 0 && n <= 12, `[${vp.name}] quái gục trong màn hình: ${n} hạt tan (mon-vanish 12)`);
-    const diff = await evalJs(`(() => {
-      const A = window.pre, B = window.post;
-      if (!A || !B) return 0;
-      let d = 0;
-      for (let i = 0; i < A.length; i += 4) {
-        if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 30) d++;
-      }
-      return d;
-    })()`);
+    await settle();
+    // Hạt thật sự được VẼ: đóng băng cảnh, phát mon-vanish thẳng (ở chỗ không còn quái), chụp CÓ hạt rồi killAll và chụp lại trong
+    // cùng khung đóng băng => chênh điểm ảnh CHỈ là phần của hạt. (So ảnh trước / sau khi quái biến mất thì lẫn cả hình con quái,
+    // 2500-3900 px, nên luôn > 50 dù hạt vô hình: A vòng 3, đột biến alpha mon-vanish = 0 vẫn xanh.)
+    const vanishPx = await evalJs(`new Promise((resolve) => {
+      const sc = window.__scene, w = sc.game.canvas.width, h = sc.game.canvas.height;
+      const grab = (cb) => sc.game.renderer.snapshotArea(0, 0, w, h, (img) => {
+        const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+        const x = c.getContext("2d"); x.drawImage(img, 0, 0); cb(x.getImageData(0, 0, c.width, c.height).data);
+      });
+      const emitters = () => sc.children.list.filter((c) => c.type === "ParticleEmitter");
+      sc.scene.pause();
+      setTimeout(() => sc.scene.resume(), 8000);
+      window.__fx.play("mon-vanish", sc.predX + 80, sc.predY);
+      grab((A) => {
+        emitters().forEach((e) => e.killAll());
+        grab((B) => {
+          let d = 0;
+          for (let i = 0; i < A.length; i += 4)
+            if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 30) d++;
+          sc.scene.resume();
+          resolve(d);
+        });
+      });
+    })`);
     check(
-      diff > 50,
-      `[${vp.name}] quái tan: màn hình thay đổi ${diff} điểm ảnh (hạt thật sự được vẽ)`,
+      vanishPx > 60,
+      `[${vp.name}] quái tan: hạt mon-vanish vẽ ${vanishPx} điểm ảnh (> 60; hạt vô hình => 0)`,
     );
     await settle();
 
