@@ -1,5 +1,4 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, process, Buffer */
+/* global console, process, Buffer */
 // Kiểm HUY HIỆU TRẠNG THÁI của chính mình (M7.7 bước 3a, #508) trong Chrome THẬT (`?skills=mock&status=...`, không cần máy chủ): phát tin `status` qua đúng đường tin
 // nhắn của cảnh rồi đo DOM thật và hình học thật:
 //  - rỗng thì hàng ẩn và KHÔNG chiếm chỗ (chiều cao #hud bằng lúc chưa có gì); có trạng thái thì đúng ô, đúng thứ tự (có hại trước), đúng chữ và nhãn đọc;
@@ -7,58 +6,64 @@ import { getChromeGpuFlags } from "./chrome-gpu.mjs";
 //  - gọi mỗi khung KHÔNG dựng lại DOM (số lần dựng chỉ tăng khi số giây đổi);
 //  - không ô nào tràn ra ngoài khung HUD / màn hình, các ô không chồng nhau, khối nhiệm vụ bên dưới không bị đè (ở 1280x720 và 360x640);
 //  - chữ >= 4,5:1 trên nền ô (màu tính thật từ CSS); sắp hết thì nhấp nháy, giảm chuyển động (OS) thì không.
-// Có thể chụp ảnh: `--shots <thư mục>`. Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn.
-//   node client/scripts/check-status-badges.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shots /tmp/tg-b-shots]
+// Có thể chụp ảnh: `--shots <thư mục>`. Phục vụ `client/dist` bằng máy chủ tĩnh của script (nightly #1458, lô 22: không còn dựng Vite): chạy `npm run build -w client` trước.
+//   node client/scripts/check-status-badges.mjs [--shots /tmp/tg-b-shots] [--slow-frame <ms>]
+// Chờ THEO ĐIỀU KIỆN (không `sleep` cố định): chờ trạng thái mong đợi bằng `waitUntilTrue`, chờ N KHUNG HÌNH (`frames(n)`) thay đoán giờ; số giây đếm lùi theo đồng hồ THẬT nên chờ nhãn đổi / ô mất.
+// `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả lập runner khung chậm.
 import fs from "node:fs";
-import os from "node:os";
+import http from "node:http";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-import { resolveClientUrl } from "./client-url.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const __filename = fileURLToPath(import.meta.url);
+const DIST = path.join(path.resolve(path.dirname(__filename), "../.."), "client/dist");
 const argOf = (name, dflt) => {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
 };
-const BASE_URL = await resolveClientUrl(argOf("--url", ""));
+if (!fs.existsSync(path.join(DIST, "index.html")))
+  throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
+const MIMES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+};
+const server = http.createServer((req, res) => {
+  const urlPath = req.url.split("?")[0];
+  let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
+  if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
+  try {
+    res.writeHead(200, {
+      "Content-Type": MIMES[path.extname(filePath)] || "application/octet-stream",
+    });
+    res.end(fs.readFileSync(filePath));
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+});
+const HTTP_PORT = await freePort();
+await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
+const BASE_URL = `http://127.0.0.1:${HTTP_PORT}`;
 const SHOTS = argOf("--shots", "");
-const CDP_PORT = await freePort();
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-status-badges-"));
-const chrome = spawn(
-  "google-chrome",
-  [
-    "--headless=new",
-    "--no-sandbox",
-    ...getChromeGpuFlags(),
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpDir}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+let launched = null;
 let failures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
   if (!ok) failures++;
 };
 try {
-  let targets = [];
-  for (let k = 0; k < 40; k++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-      if (res.ok) {
-        targets = await res.json();
-        break;
-      }
-    } catch {
-      await sleep(150);
-    }
-  }
-  const page = targets.find((t) => t.type === "page");
-  if (!page) throw new Error("Không tìm thấy Chrome page target.");
-  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  launched = await launchChrome({ name: "status-badges", extraArgs: [] });
+  const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
   await new Promise((res, rej) => {
     ws.onopen = res;
     ws.onerror = rej;
@@ -90,6 +95,11 @@ try {
     return r.result?.result?.value;
   };
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
+  /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+  const frames = (n) =>
+    evalJs(
+      `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+    );
   await send("Runtime.enable");
   await send("Page.enable");
   let scriptId = null;
@@ -97,7 +107,7 @@ try {
   const open = async (w, h, { status = "", reduce = false } = {}) => {
     if (scriptId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
     const r = await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}`,
+      source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}${slowFrameSource(slowFrameMs())}`,
     });
     scriptId = String(r.result?.identifier ?? "");
     await send("Emulation.setDeviceMetricsOverride", {
@@ -112,17 +122,48 @@ try {
     await send("Page.navigate", {
       url: `${BASE_URL}/?skills=mock&n=2${status ? `&status=${status}` : ""}&debug=1`,
     });
-    for (let k = 0; k < 50; k++) {
-      await sleep(300);
-      if (
-        await evalJs(
-          "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__mockStatus)",
-        )
-      )
-        break;
-    }
-    await sleep(300);
+    await waitUntilTrue(
+      async () =>
+        Boolean(
+          await evalJs(
+            "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__mockStatus)",
+          ),
+        ),
+      60000,
+      100,
+    );
+    // ĐỒNG HỒ TRANG CHẬM 50 lần + nhảy tay: huy hiệu tính số giây còn lại bằng `performance.now()`, nên nếu để đồng hồ chạy thật thì ô 'sắp hết' (1,2 giây) hết hạn trước khi kịp đo ở
+    // máy tải / khung chậm (đỏ giả: 'chữ >= 4,5:1' chỉ còn 2 ô, 'có trạng thái' chỉ 2 ô). Sau khi cảnh sẵn sàng, đồng hồ trôi 1 / 50 tốc độ thật (khung hình vẫn chạy bình thường)
+    // và `advance(ms)` nhảy tiến đúng ms khi cần kiểm đếm lùi / hết hạn: kết quả tất định, không phụ thuộc tốc độ khung. Danh sách trạng thái được bơm LẠI sau khi cài đồng hồ (mốc hết hạn
+    // tính từ lúc bơm).
+    // danh sách ban đầu trên URL (`&status=`) do trang tự bơm ~500 ms sau khi dựng: chờ nó hiện ĐỦ rồi mới cài đồng hồ + bơm lại, nếu không bơm của trang ghi đè bơm của script (đỏ giả ở máy rảnh)
+    if (status) await until(async () => (await chips()).length === parseStatus(status).length);
+    await evalJs(`(() => {
+      const real = performance.now.bind(performance);
+      const t0 = real();
+      window.__tgClock = { off: 0 };
+      performance.now = () => t0 + (real() - t0) * 0.02 + window.__tgClock.off;
+      return 1;
+    })()`);
+    if (status) await evalJs(`window.__mockStatus.emit(${JSON.stringify(parseStatus(status))}); 0`);
+    await frames(8);
   };
+  /** Nhảy đồng hồ trang tiến `ms` rồi chờ vài khung để huy hiệu cập nhật. */
+  const advance = async (ms) => {
+    await evalJs(`window.__tgClock.off += ${ms}; 0`);
+    await frames(6);
+  };
+  /** Chờ tới khi `fn()` đúng (hạn THẬT `ms`); trả `true` / `false`. */
+  const until = (fn, ms = 15000) => waitUntilTrue(fn, ms, 50);
+  /** `burn:6,haste:8:0.3` (id:giây[:cường độ]) -> `[['burn', 6000], ['haste', 8000, 0.3]]` như `parseMockStatus` của client. */
+  const parseStatus = (spec) =>
+    spec
+      .split(",")
+      .filter(Boolean)
+      .map((p) => {
+        const [id, secs, k] = p.split(":");
+        return k === undefined ? [id, Number(secs) * 1000] : [id, Number(secs) * 1000, Number(k)];
+      });
   const chips = () =>
     J(`[...document.querySelectorAll('#hud-status .st-badge')].map((c) => {
       const r = c.getBoundingClientRect();
@@ -148,8 +189,7 @@ try {
     );
     // Có trạng thái: ba ô (hai có hại, một có lợi)
     await open(W, H, { status: "burn:6,haste:8:0.3,stun:1.2" });
-    await evalJs("0");
-    for (let k = 0; k < 30 && (await chips()).length === 0; k++) await sleep(100);
+    await until(async () => (await chips()).length > 0);
     const c0 = await chips();
     const b0 = await box();
     check(
@@ -232,10 +272,8 @@ try {
 
     // đếm lùi theo đồng hồ + hết hạn
     await evalJs("window.__mockStatus.emit([['burn', 3000], ['haste', 9000, 0.3]]); 0");
-    await sleep(250);
+    await until(async () => (await chips()).length === 2);
     const d0 = await chips();
-    await sleep(1400);
-    const d1 = await chips();
     const sec = (c, id) =>
       Number(
         c
@@ -243,27 +281,45 @@ try {
           ?.text.split(" ")
           .pop(),
       );
+    // đồng hồ trang nhảy tiến 1,5 giây: cả hai nhãn phải giảm >= 1 giây
+    await advance(1500);
+    let d1 = d0;
+    await until(async () => {
+      d1 = await chips();
+      return sec(d0, "burn") - sec(d1, "burn") >= 1 && sec(d0, "haste") - sec(d1, "haste") >= 1;
+    }, 20000);
+    // làm tròn LÊN số giây còn lại (còn 1,5 s ghi 2, không ghi 1; tăng tốc tối đa 8 s nên sau 1,5 s còn 6,5 s ghi 7): đồng hồ trang chậm 50 lần nên sai số giờ thật chỉ vài chục ms
+    check(
+      sec(d1, "burn") === 2 && sec(d1, "haste") === 7,
+      `số giây còn lại làm tròn LÊN: bỏng còn 1,5 s ghi ${sec(d1, "burn")}, tăng tốc (tối đa 8 s) còn 6,5 s ghi ${sec(d1, "haste")}`,
+    );
     check(
       sec(d0, "burn") - sec(d1, "burn") >= 1 && sec(d0, "haste") - sec(d1, "haste") >= 1,
       `số giây đếm lùi theo đồng hồ: bỏng ${sec(d0, "burn")} -> ${sec(d1, "burn")}, tăng tốc ${sec(d0, "haste")} -> ${sec(d1, "haste")}`,
     );
-    await sleep(2000);
+    // bỏng (3 giây) hết hạn thì ô mất: nhảy đồng hồ tiếp 2,5 giây (tổng 4 giây > 3 giây), tăng tốc (9 giây) còn
+    await advance(2500);
+    await until(async () => (await chips()).length === 1, 20000);
     const d2 = await chips();
     check(
       d2.length === 1 && d2[0].id === "haste",
       `bỏng (3 giây) hết hạn thì ô mất, tăng tốc còn: ${d2.map((c) => c.id).join(", ")}`,
     );
     // không dựng lại mỗi khung
+    // dựng lại chỉ khi SỐ GIÂY đổi: qua 20 khung hình, số lần dựng <= số mốc giây đã đi qua + 1 (không phụ thuộc tốc độ khung: ở khung chậm 20 khung dài hơn 1 giây)
+    const tr0 = Date.now();
     const r0 = await evalJs("window.__scene.statusBadges.rebuilds");
-    await sleep(400);
+    await frames(20);
     const r1 = await evalJs("window.__scene.statusBadges.rebuilds");
+    const dt = Date.now() - tr0;
+    const allowed = Math.floor(dt / 1000) + 1;
     check(
-      r1 - r0 <= 1,
-      `gọi mỗi khung không dựng lại DOM: ${r1 - r0} lần dựng trong 0,4 giây (số giây đổi nhiều nhất 1 lần)`,
+      r1 - r0 <= allowed,
+      `gọi mỗi khung không dựng lại DOM: ${r1 - r0} lần dựng trong ${dt} ms (số giây đổi nhiều nhất ${allowed} lần)`,
     );
     // hết hết thì ẩn lại và HUD cao đúng như lúc đầu
     await evalJs("window.__mockStatus.emit([]); 0");
-    await sleep(300);
+    await until(async () => (await box()).hidden);
     const e = await box();
     check(
       e.hidden && e.display === "none" && Math.abs(e.hudH - base.hudH) < 0.5,
@@ -271,7 +327,7 @@ try {
     );
     // nối lại phòng (attachRoom): trạng thái của Room cũ không còn đúng nên huy hiệu mất NGAY; máy chủ gửi lại danh sách thì hiện lại
     await evalJs("window.__mockStatus.emit([['poison', 9000]]); 0");
-    await sleep(250);
+    await until(async () => (await chips()).length === 1);
     check((await chips()).length === 1, "trước khi nối lại: 1 ô (Độc)");
     // ĐỌC NGAY trong cùng lượt chạy JS (trước mọi khung hình): nhân vật chưa có lại (`hasMe` = false) nên vòng khung chưa vẽ lại, phải do `attachRoom` tự xoá
     const afterAttach = await J(`(() => { window.__scene.attachRoom(window.__scene.room);
@@ -281,15 +337,15 @@ try {
       `nối lại phòng: huy hiệu của Room cũ mất NGAY (chưa tới khung hình kế): ẩn ${afterAttach.hidden}, ${afterAttach.n} ô`,
     );
     await evalJs("window.__mockStatus.emit([['poison', 7000]]); 0");
-    await sleep(250);
+    await until(async () => (await chips()).length === 1);
     check((await chips()).length === 1, "máy chủ gửi lại danh sách sau nối lại: huy hiệu hiện lại");
     await evalJs("window.__mockStatus.emit([]); 0");
-    await sleep(200);
+    await until(async () => (await box()).hidden);
     // tin hỏng không ném lỗi, không vẽ ô lạ
     await evalJs(
       "window.__mockStatus.emit([['constructor', 3000], ['burn', -5], 'rác', null, ['poison', 'x']]); 0",
     );
-    await sleep(300);
+    await frames(10); // kiểm PHỦ ĐỊNH: cho cảnh xử lý vài khung rồi mới khẳng định KHÔNG ô nào
     check(
       (await chips()).length === 0 && (await box()).hidden,
       "tin trạng thái hỏng (id lạ, số âm, rác): không ô nào",
@@ -298,7 +354,7 @@ try {
 
   console.log("\n--- giảm chuyển động của hệ điều hành ---");
   await open(1280, 720, { status: "stun:1.2,burn:8", reduce: true });
-  for (let k = 0; k < 30 && (await chips()).length === 0; k++) await sleep(100);
+  await until(async () => (await chips()).length > 0);
   const rm = await chips();
   const rmStun = rm.find((c) => c.id === "stun");
   check(
@@ -312,14 +368,8 @@ try {
   console.error(err);
   failures++;
 } finally {
-  const exited = new Promise((res) => chrome.once("exit", res));
-  chrome.kill();
-  await Promise.race([exited, sleep(3000)]);
-  try {
-    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  } catch {
-    /* bỏ qua */
-  }
+  await launched?.close();
+  server.close();
 }
 console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
 process.exit(failures === 0 ? 0 : 1);
