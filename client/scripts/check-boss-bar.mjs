@@ -570,6 +570,89 @@ async function main() {
       check(sm2 === "", "bossSummon: dòng 'Gọi quái con' tự tắt sau vài giây");
       await evalJs(`(() => { const sd = window.__sound; sd.boss = sd.__origBoss; return 1; })()`);
 
+      // ---- hồi máu CẮT ĐƯỢC (#1606): trùm Hóa Thần thật (Thiên Lang Vương, chiêu `yeu_huyet_tai_sinh`: cắt khi dồn 4 % khí huyết tối đa) ----
+      // Cả đường `fx` -> `BossFxTracker` -> `BossBarDom` đo trong MỘT lượt chạy trong trang với ĐỒNG HỒ ẢO (đặt `sc.time.now`, đưa `now` thẳng vào `modelOf`): các dòng "đang vận công" / "hồi +N" /
+      // "đã CẮT" chỉ hiện 3 giây, mà lệnh CDP đọc thanh có thể trễ cả giây ở khung chậm / máy tải (bài học #1577). Trùm đặt ngoài tầm 600 px nên vòng cập nhật thật của cảnh không tranh thanh
+      // trong lượt đo (vòng đó chỉ chạy giữa hai lệnh); xong trả đồng hồ về giá trị cũ.
+      await setBoss("m9", {
+        kind: "thien_lang_vuong",
+        hp: 100000,
+        maxHp: 100000,
+        x: await evalJs(`window.__start.x + 5000`),
+      });
+      const healRun = await evalJs(`(() => {
+        const sc = window.__scene, t0 = sc.time.now, X = ${bx}, Y = ${by};
+        const read = () => {
+          const h = document.getElementById("boss-bar-heal"), r = document.getElementById("boss-bar");
+          const cs = getComputedStyle(r);
+          return {
+            text: h.hidden ? "" : h.textContent,
+            healing: r.classList.contains("healing"),
+            notesHidden: document.getElementById("boss-bar-notes").hidden,
+            outline: cs.outlineStyle + " " + cs.outlineColor,
+            vt: document.getElementById("boss-bar-track").getAttribute("aria-valuetext"),
+            bottom: r.getBoundingClientRect().bottom,
+          };
+        };
+        const cand = (hp) => ({ id: "m9", kind: "thien_lang_vuong", hp, maxHp: 100000 });
+        const show = (hp, dt) => { sc.bossBar.update(sc.bossFx.modelOf(cand(hp), t0 + dt)); return read(); };
+        const heal = (dt, state, amount) => { sc.time.now = t0 + dt; sc.onFx({ kind: "bossHeal", by: "m9", x: X, y: Y, state, amount }); };
+        const out = { expectDone: "💚 Trùm hồi +" + (4321).toLocaleString("vi-VN") };
+        try {
+          sc.onFx({ kind: "bossCast", by: "m9", x: X, y: Y, ability: "yeu_huyet_tai_sinh", ms: 3000 });
+          out.start = show(100000, 100);
+          out.half = show(98000, 1000);
+          out.full = show(96000, 2000);
+          heal(3000, "done", 4321);
+          out.done = show(100000, 3100);
+          heal(3200, "cut", 0);
+          out.cut = show(100000, 3300);
+          heal(3400, "done", -5); // fx hỏng (số âm): bị bỏ, dòng "đã CẮT" còn nguyên
+          out.bad = show(100000, 3500);
+          out.gone = show(100000, 3200 + 3100); // quá 3 giây kể từ kết quả cuối: dòng và vùng ghi chú tắt
+        } finally { sc.time.now = t0; }
+        return out;
+      })()`);
+      check(
+        healRun.start.text === "💚 Trùm đang hồi máu: dồn sát thương để CẮT (0%)" &&
+          healRun.start.healing &&
+          !healRun.start.notesHidden,
+        `hồi máu: đang vận công, chữ nhắc dồn sát thương để CẮT (0%) + thanh viền xanh (${JSON.stringify(healRun.start)})`,
+      );
+      check(
+        /^solid /.test(healRun.start.outline) &&
+          /đang vận công hồi máu \(đã dồn 0 % để cắt\)/.test(healRun.start.vt),
+        `hồi máu: lớp \`healing\` có VIỀN thật trong CSS và aria-valuetext báo (${healRun.start.outline} | ${healRun.start.vt})`,
+      );
+      check(
+        healRun.half.text === "💚 Trùm đang hồi máu: dồn sát thương để CẮT (50%)" &&
+          healRun.full.text === "💚 Trùm đang hồi máu: dồn sát thương để CẮT (100%)",
+        `hồi máu: dồn 2 % khí huyết tối đa = 50 % ngưỡng cắt, 4 % = 100 % ("${healRun.half.text}" / "${healRun.full.text}")`,
+      );
+      check(
+        healRun.done.text === healRun.expectDone && !healRun.done.healing,
+        `hồi máu xong: "${healRun.done.text}" (cần "${healRun.expectDone}", hết vận công thì hết viền xanh)`,
+      );
+      check(
+        healRun.cut.text === "✂ Đã CẮT hồi máu của trùm" && !healRun.cut.healing,
+        `hồi máu bị cắt: "${healRun.cut.text}"`,
+      );
+      check(
+        healRun.bad.text === "✂ Đã CẮT hồi máu của trùm",
+        `fx bossHeal hỏng (amount âm) bị bỏ: dòng vẫn là "${healRun.bad.text}"`,
+      );
+      check(
+        healRun.gone.text === "" && healRun.gone.notesHidden,
+        `hồi máu: quá 3 giây dòng kết quả và vùng ghi chú tự tắt ("${healRun.gone.text}", ghi chú ẩn ${healRun.gone.notesHidden})`,
+      );
+      check(
+        [healRun.start, healRun.done, healRun.cut].every((s) => s.bottom <= vp.h * 0.5),
+        `hồi máu: thanh có thêm dòng ghi chú vẫn gọn trong nửa trên khung nhìn (đáy ${Math.round(healRun.start.bottom)} / ${vp.h * 0.5})`,
+      );
+      await evalJs(
+        `(() => { const sc = window.__scene; sc.state.monsters.delete("m9"); sc.bossFx.forget("m9"); return 1; })()`,
+      );
+
       // ---- bố cục ----
       check(b.pe === "none", "thanh không chặn chạm / nhấp (pointer-events: none)");
       check(
