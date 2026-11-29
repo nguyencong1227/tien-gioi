@@ -173,6 +173,8 @@ try {
       timestamp: vt,
     });
   /** Vuốt từ (x, y) với các bước (dx, dy) cách nhau `gap` ms (thời gian ảo); `beforeEnd` chạy khi ngón còn trên màn hình. */
+  // Số bước ÍT (mỗi bước là một vòng CDP chờ trang xử lý; ở runner CI khung chậm một bước ~100-200 ms) nhưng GIỮ NGUYÊN TỐC ĐỘ px / ms của bản cũ (bước dài hơn x gap dài hơn),
+  // nên vận tốc tính từ thời gian ẢO của sự kiện (cửa sổ 120 ms) không đổi; ca 'vuốt nhanh' (flick) giữ nguyên 5 bước cách 10 ms.
   const swipe = async (x, y, steps, gap, beforeEnd) => {
     vt += 0.5; // tách khỏi cử chỉ trước
     await touch("touchStart", x, y);
@@ -264,7 +266,7 @@ try {
         await evalJs(
           `document.getElementById(${JSON.stringify(id)}).querySelector(":scope > .inv-head").style.touchAction = "none";0`,
         );
-        await swipe(hp.x, hp.y, repeat(10, 0, 300), 20);
+        await swipe(hp.x, hp.y, repeat(4, 0, 300), 50);
         await quiet();
         const s = await state(id);
         check(
@@ -277,7 +279,7 @@ try {
       check(Math.abs(rest.top) < 1 || vp.orient === "landscape", `${tag}: tấm mở ở chỗ nghỉ`);
       // A. Vuốt ngắn: tấm theo ngón tay rồi trả về
       let mid = null;
-      await swipe(hp.x, hp.y, repeat(8, dir[0] * 40, dir[1] * 40), 30, async () => {
+      await swipe(hp.x, hp.y, repeat(4, dir[0] * 40, dir[1] * 40), 60, async () => {
         await frames(3); // chờ khung hình xử lý nốt sự kiện di chuyển cuối
         mid = await state(id);
       });
@@ -297,19 +299,19 @@ try {
         `${tag}: thả sớm (40 px, chậm) thì trả về, dọn kiểu inline`,
       );
       // D. Ngược chiều đóng: đứng yên
-      await swipe(hp.x, hp.y, repeat(8, -dir[0] * 20 + dir[0] * 0, -dir[1] * 20), 20);
+      await swipe(hp.x, hp.y, repeat(4, -dir[0] * 20 + dir[0] * 0, -dir[1] * 20), 40);
       await quiet();
       s = await state(id);
       check(!s.hidden && s.transform === "", `${tag}: vuốt ngược chiều đóng thì tấm đứng yên`);
       // E. Sai trục (vuốt ngang trên tấm dọc, dọc trên ngăn kéo ngang)
-      await swipe(hp.x, hp.y, repeat(8, cross[0] * 20, cross[1] * 20), 20);
+      await swipe(hp.x, hp.y, repeat(4, cross[0] * 20, cross[1] * 20), 40);
       await quiet();
       s = await state(id);
       check(!s.hidden && s.transform === "", `${tag}: vuốt sai trục thì tấm đứng yên`);
       // F. Vuốt ở THÂN tấm (không phải tiêu đề): không đóng
       const bodyY = vp.orient === "portrait" ? rest.h * 0.45 : rest.h * 0.45;
       const bodyX = vp.orient === "portrait" ? rest.w * 0.5 : rest.left + rest.w * 0.5;
-      await swipe(bodyX, bodyY, repeat(10, dir[0] * 0.4 * size, dir[1] * 0.4 * size), 20);
+      await swipe(bodyX, bodyY, repeat(4, dir[0] * 0.4 * size, dir[1] * 0.4 * size), 50);
       await quiet();
       s = await state(id);
       check(
@@ -332,12 +334,7 @@ try {
         `${tag}: mở lại bình thường sau khi đóng bằng cử chỉ`,
       );
       // B. Vuốt chậm nhưng đủ xa (0,45 x kích thước): đóng
-      await swipe(
-        hp.x,
-        hp.y,
-        repeat(15, ((dir[0] * 0.45 * size) / 15) * 15, ((dir[1] * 0.45 * size) / 15) * 15),
-        25,
-      );
+      await swipe(hp.x, hp.y, repeat(6, dir[0] * 0.45 * size, dir[1] * 0.45 * size), 60);
       await settled(id);
       s = await state(id);
       check(s.hidden, `${tag}: vuốt chậm qua 30 % kích thước đóng tấm`);
@@ -347,14 +344,14 @@ try {
       // (20 bước cách 40 ms, ~0,2-0,4 px/ms, dưới SWIPE_FLICK_V = 0,6) nên chỉ ngưỡng quãng đường quyết định.
       // (Ca "vuốt chậm" phía trên thật ra ~1 px/ms nên đóng nhờ flick, không chứng minh được ngưỡng.)
       await open(id, toggle, true);
-      await swipe(hp.x, hp.y, repeat(20, dir[0] * 0.2 * size, dir[1] * 0.2 * size), 40);
+      await swipe(hp.x, hp.y, repeat(8, dir[0] * 0.2 * size, dir[1] * 0.2 * size), 100);
       await settled(id);
       s = await state(id);
       check(
         !s.hidden && s.transform === "" && s.transition === "" && atRest(s, vp.orient),
         `${tag}: thả CHẬM ở 20 % kích thước thì trả về (không đóng), dọn kiểu inline`,
       );
-      await swipe(hp.x, hp.y, repeat(20, dir[0] * 0.4 * size, dir[1] * 0.4 * size), 40);
+      await swipe(hp.x, hp.y, repeat(8, dir[0] * 0.4 * size, dir[1] * 0.4 * size), 100);
       await settled(id);
       s = await state(id);
       check(
@@ -368,7 +365,7 @@ try {
       await evalJs('document.documentElement.dataset.reduceMotion = "1";0');
       await open("inv-modal", "toggleInventory", true);
       const hp = await headPoint("inv-modal");
-      await swipe(hp.x, hp.y, repeat(10, 0, 400), 20);
+      await swipe(hp.x, hp.y, repeat(4, 0, 400), 50);
       await frames(1); // ĐÓNG NGAY: chỉ một khung (không chờ hẹn giờ trượt ANIM_MS + 30 = 210 ms)
       check(
         (await state("inv-modal")).hidden,
