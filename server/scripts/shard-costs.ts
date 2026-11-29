@@ -89,6 +89,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:sfx": 40,
   "e2e:lod": 50,
   "e2e:tween": 46,
+  "e2e:ct2-fx": 40, // ước (chưa có số đo CI đầy đủ)
   "e2e:dau-thai-moi": 9,
   "e2e:quest-log": 9,
   "e2e:chat-title": 8,
