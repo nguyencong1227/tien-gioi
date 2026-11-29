@@ -280,6 +280,28 @@ async function main() {
         );
         await allToward("chuột trên canvas", Math.PI);
 
+        // Con trỏ LỆCH HÀNG (khác hàng với nhân vật): ở ca trên con trỏ luôn cùng hàng nên dy = 0 và đột biến lật DẤU trục dọc của góc con trỏ vẫn xanh. Hai điểm đối xứng qua hàng
+        // nhân vật (nhân vật ở giữa canvas: tâm = điểm tây + 180 px): tây-bắc (lên, -100 px) và tây-nam (xuống, +100 px), góc cần tới là atan2(dy, dx) của chính vị trí con trỏ
+        console.log(
+          "  [1b] chuột trên canvas LỆCH HÀNG (tây-bắc rồi tây-nam): bay về CON TRỎ, đúng cả dấu trục dọc",
+        );
+        for (const [name, dx, dy] of [
+          ["tây-bắc", -140, -100],
+          ["tây-nam", -140, 100],
+        ]) {
+          const p = { x: w.x + 180 + dx, y: w.y + dy };
+          const want = Math.atan2(dy, dx);
+          await mouseTo(p.x, p.y);
+          check(await hitIsCanvas(p.x, p.y), `${name}: phần tử dưới con trỏ là canvas màn chơi`);
+          const c = await cursorAngleNow();
+          check(
+            c !== null && near(c, want),
+            `${name}: cursorAngle() ${c === null ? "null" : c.toFixed(2)} (cần ${want.toFixed(2)})`,
+          );
+          await allToward(`chuột lệch hàng ${name}`, want);
+        }
+        await mouseTo(w.x, w.y); // trả con trỏ về điểm tây cho các ca sau
+
         console.log(
           "  [2] chuột trên khung giao diện phủ trên màn chơi: coi như KHÔNG có chuột, bay về quái đã khoá",
         );
