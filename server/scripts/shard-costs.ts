@@ -51,6 +51,8 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:aim-cursor": 50,
   "e2e:map-visual": 45,
   "e2e:status-badges": 40,
+  "e2e:move-stop": 45,
+  "e2e:anim": 20, // ước (chưa có số đo CI đầy đủ)
   "e2e:forge-shop": 39,
   "e2e:limbo-dream": 38,
   "e2e:chieu-dau": 32,

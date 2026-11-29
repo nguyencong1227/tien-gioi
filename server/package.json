@@ -104,6 +104,8 @@
     "e2e:monster-status": "node ../client/scripts/check-monster-status.mjs",
     "e2e:status-badges": "node ../client/scripts/check-status-badges.mjs",
     "e2e:elite-badge": "node ../client/scripts/check-elite-badge.mjs",
+    "e2e:move-stop": "node ../client/scripts/check-move-stop.mjs",
+    "e2e:anim": "node ../client/scripts/check-anim.mjs",
     "e2e:aim-cursor": "node ../client/scripts/check-aim-cursor.mjs",
     "e2e:equip-six": "node ../client/scripts/check-equip-six.mjs",
     "e2e:skill-book": "node ../client/scripts/check-skill-book.mjs",
