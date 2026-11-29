@@ -115,6 +115,8 @@
     "e2e:lod": "node ../client/scripts/check-lod.mjs",
     "e2e:tween": "node ../client/scripts/check-tween.mjs",
     "e2e:sheet-swipe": "node ../client/scripts/check-sheet-swipe.mjs",
+    "e2e:windup-fx": "node ../client/scripts/check-windup-fx.mjs",
+    "e2e:world-fx": "node ../client/scripts/check-world-fx.mjs",
     "e2e:ct2-fx": "node ../client/scripts/check-ct2-fx.mjs",
     "e2e:equip-six": "node ../client/scripts/check-equip-six.mjs",
     "e2e:skill-book": "node ../client/scripts/check-skill-book.mjs",
