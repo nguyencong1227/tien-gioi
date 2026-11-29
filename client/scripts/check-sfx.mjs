@@ -330,23 +330,41 @@ async function main() {
       check(boltFar.osc === 0, `đạn ở rất xa: im (${boltFar.osc})`);
 
       // trạng thái của chính mình: mới có tiếng, làm mới thì im, đổi sang loại khác thì lại có
-      const stun = await deltaOf(() =>
-        evalJs("window.__scene.onStatus({ list: [['stun', 1200]] }); 1"),
-      );
-      check(stun.osc >= 1, `dính choáng (trạng thái MỚI): có tiếng (${stun.osc})`);
+      const statusTest = await evalJs(`(async () => {
+        const sc = window.__scene;
+        const ctx = window.__audioCtx || sc?.sound?.ctx;
 
-      // Giữ choáng sống định kỳ (như server làm mới định kỳ) để không bị hết hạn bởi trần STUN_MAX_MS (1.2 s) khi CPU bận
-      await evalJs(
-        "window.__stunKeeper = setInterval(() => window.__scene.onStatus({ list: [['stun', 1200]] }), 150); 1",
-      );
+        // 1. Dính choáng lần đầu (trạng thái MỚI):
+        const a1 = Object.assign({}, window.__sfx);
+        sc.onStatus({ list: [['stun', 1200]] });
+        const b1 = Object.assign({}, window.__sfx);
+        const stunOsc = b1.osc - a1.osc;
 
-      const refresh = await deltaOf(() =>
-        evalJs("window.__scene.onStatus({ list: [['stun', 1200]] }); 1"),
-      );
-      check(refresh.osc === 0, `làm mới choáng (đã có): IM (${refresh.osc})`);
+        // 2. Chờ qua khoảng chống dồn SFX_MIN_GAP_S (50 ms theo Web Audio), nhưng CHẮC CHẮN < 1200 ms (khoảng ~500 ms)
+        if (ctx) {
+          const t0 = ctx.currentTime;
+          while (ctx.currentTime - t0 < 0.06) {
+            await new Promise((r) => requestAnimationFrame(r));
+          }
+        }
 
-      // Dọn interval giữ choáng
-      await evalJs("clearInterval(window.__stunKeeper); delete window.__stunKeeper; 1");
+        // 3. Làm mới choáng khi choáng VẪN ĐANG ACTIVE (activeCount >= 1):
+        const now = performance.now();
+        const activeBefore = sc.status.active(now);
+        const a2 = Object.assign({}, window.__sfx);
+        sc.onStatus({ list: [['stun', 1200]] });
+        const b2 = Object.assign({}, window.__sfx);
+        const refreshOsc = b2.osc - a2.osc;
+
+        return {
+          stunOsc,
+          refreshOsc,
+          activeCount: activeBefore.length,
+        };
+      })()`);
+
+      check(statusTest.stunOsc >= 1, `dính choáng (trạng thái MỚI): có tiếng (${statusTest.stunOsc})`);
+      check(statusTest.refreshOsc === 0 && statusTest.activeCount >= 1, `làm mới choáng (đã có): IM (${statusTest.refreshOsc})`);
 
       const buff = await deltaOf(() =>
         evalJs("window.__scene.onStatus({ list: [['stun', 1200], ['shield', 5000, 0.2]] }); 1"),
