@@ -1,5 +1,5 @@
 // Hợp đồng chiêu HỒI MÁU của trùm (#1606, mức "cắt được"): hằng số, hình `heal`, luật của `bossViolations` (mỗi luật có ca đỏ và ca đúng ở ranh giới).
-// CHƯA có dữ liệu thật nào dùng `heal`: bảng trùm thật phải vẫn sạch và không đổi (ca cuối).
+// Dữ liệu thật dùng `heal` ở hai trùm Hóa Thần (bước 4 của #1606): bảng phải sạch và nằm trong khung.
 import { describe, expect, it } from "vitest";
 import {
   BOSSES,
@@ -158,11 +158,35 @@ describe("bossViolations: chiêu hồi máu", () => {
   });
 });
 
-describe("bảng trùm thật chưa dùng hồi máu (hợp đồng đứng trước dữ liệu)", () => {
-  it("không chiêu nào của trùm thật là `heal`; bảng vẫn sạch", () => {
+describe("bảng trùm thật dùng hồi máu đúng ở hai trùm Hóa Thần (#1606, bước 4)", () => {
+  it("chỉ Thiên Lang Vương (Yêu huyết tái sinh) và Huyết Hải Lão Ma (Huyết tế) có chiêu heal; mỗi trùm một chiêu, qua bossViolations, nằm trong khung hằng số", () => {
+    const found: string[] = [];
     for (const d of BOSSES)
-      for (const a of d.abilities) expect(a.shape.t, `${d.kind}.${a.id}`).not.toBe("heal");
+      for (const a of d.abilities)
+        if (a.shape.t === "heal") {
+          found.push(`${d.kind}.${a.id}`);
+          expect(a.shape.pct, a.id).toBeLessThanOrEqual(BOSS_HEAL_MAX_PCT);
+          expect(a.shape.interruptPct, a.id).toBeGreaterThanOrEqual(BOSS_HEAL_INTERRUPT_MIN_PCT);
+          expect(a.shape.interruptPct, a.id).toBeLessThanOrEqual(a.shape.pct);
+          expect(a.telegraphMs, a.id).toBeGreaterThanOrEqual(BOSS_HEAL_MIN_CHANNEL_MS);
+          expect(a.cooldownMs, a.id).toBeGreaterThanOrEqual(BOSS_HEAL_MIN_COOLDOWN_MS);
+          expect(a.dmgMult, a.id).toBe(0);
+        }
+    expect(found.sort()).toEqual([
+      "huyet_hai_lao_ma.huyet_te_hoi",
+      "thien_lang_vuong.yeu_huyet_tai_sinh",
+    ]);
     expect(bossViolations()).toEqual([]);
+  });
+
+  it("Thiên Lang Vương chỉ hồi từ giai đoạn 2 (khí huyết < 60 %), không hồi ở giai đoạn đầu; Huyết Hải Lão Ma (một giai đoạn) dùng được suốt trận", () => {
+    const tlv = BOSSES.find((d) => d.kind === "thien_lang_vuong")!;
+    expect(tlv.phases[0]!.abilities).not.toContain("yeu_huyet_tai_sinh");
+    expect(tlv.phases[1]!.abilities).toContain("yeu_huyet_tai_sinh");
+    expect(tlv.phases[2]!.abilities).toContain("yeu_huyet_tai_sinh");
+    const lm = BOSSES.find((d) => d.kind === "huyet_hai_lao_ma")!;
+    expect(lm.phases).toHaveLength(1);
+    expect(lm.phases[0]!.abilities).toContain("huyet_te_hoi");
   });
 });
 
