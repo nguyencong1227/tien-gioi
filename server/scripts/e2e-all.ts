@@ -90,7 +90,7 @@ export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
   "e2e:shop-qty": 540,
   "e2e:skills-panel": 360,
   "e2e:sell-confirm": 420,
-  "e2e:sheet-swipe": 480, // tạm theo số đo cục bộ ~140 s; chỉnh theo số CI (lô 26)
+  "e2e:sheet-swipe": 600, // tạm: bản đầu đo 285-560 s trên CI (>480 s một lượt); chỉnh theo số CI của bản đã rút bước (lô 26)
 };
 
 /** Kịch bản có hạn chờ thực LỚN HƠN ngưỡng này KHÔNG được thử lại: một lần treo + thử lại sẽ ăn quá `timeout-minutes` của cả shard (A ở #1458). */
