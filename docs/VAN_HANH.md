@@ -557,7 +557,7 @@ Nightly `e2e:all` chỉ chạy các kịch bản có lệnh `e2e:<tên>` ở `se
 | `check-aim-mode.mjs` | CHẾ ĐỘ NHẮM theo mục 26 (`auto-target.ts`): mặc định Tự động, tự nhắm quái gần nhất | 504 | dist tĩnh | 26 | ĐẠT (38 s) |
 | `check-sheet-swipe.mjs` | vuốt tiêu đề để đóng tấm (cảm ứng thật qua CDP) | 344 | Vite | 17 | ĐẠT (185 s) |
 
-**(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16 và `check-anim.mjs` ở lô 25 nên còn 12): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
+**(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16, `check-anim.mjs` ở lô 25 và `check-transition.mjs` ở lô 26 nên còn 11): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
 
 | Tệp | Kiểm gì | Dòng | Dựng trang | `sleep` cố định | Chạy cục bộ 1 lần |
 |---|---|---:|---|---:|---|
@@ -568,7 +568,7 @@ Nightly `e2e:all` chỉ chạy các kịch bản có lệnh `e2e:<tên>` ở `se
 | `check-lod.mjs` | mức chi tiết theo hồ sơ chất lượng | 296 | Vite | 12 | ĐẠT (14 s) |
 | `check-sfx.mjs` | âm thanh hiệu ứng (đếm dao động của AudioContext) | 255 | Vite | 7 | ĐẠT (7 s) |
 | `check-skill-fx.mjs` | hiệu ứng công pháp (kiếm khí, tia lửa) | 322 | Vite | 13 | ĐẠT (28 s) |
-| `check-transition.mjs` | chuyển cảnh qua cổng (mống mắt, giảm chuyển động) | 270 | Vite | 14 | ĐẠT (11 s) |
+| `check-transition.mjs` | chuyển cảnh qua cổng (mống mắt, giảm chuyển động) | 270 | dist tĩnh | 0 | ĐÃ NỐI lô 26 (#1625) |
 | `check-tween.mjs` | tween nhẹ (nhấp nhô, co giãn) | 314 | Vite | 10 | ĐẠT (15 s) |
 | `check-warn-bolt-fx.mjs` | báo trước đòn và đạn tầm xa của quái (điểm ảnh thật) | 619 | Vite | 13 | ĐẠT (73 s) |
 | `check-windup-fx.mjs` | chiêu vận (vòng tụ khí, hạt) | 339 | Vite | 17 | ĐẠT (36 s) |
