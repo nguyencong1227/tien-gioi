@@ -299,7 +299,18 @@ try {
         `${tag}: thả sớm (40 px, chậm) thì trả về, dọn kiểu inline`,
       );
       // D. Ngược chiều đóng: đứng yên
-      await swipe(hp.x, hp.y, repeat(4, -dir[0] * 20 + dir[0] * 0, -dir[1] * 20), 40);
+      // Đo cả LÚC NGÓN CÒN TRÊN MÀN HÌNH: hai lớp chặn ngược chiều (`swipeIntent` đòi `main > 0`, `dragOffset` kẹp về 0) dư nhau nên bỏ riêng từng lớp không đổi kết quả cuối; bỏ CẢ HAI
+      // thì tấm bị kéo NGƯỢC rồi mới bật về, chỉ thấy được khi đo giữa cú vuốt (trạng thái cuối sau khi thả vẫn "đứng yên").
+      let midRev = null;
+      await swipe(hp.x, hp.y, repeat(4, -dir[0] * 20 + dir[0] * 0, -dir[1] * 20), 40, async () => {
+        await frames(3);
+        midRev = await state(id);
+      });
+      const dRev = shift(midRev, rest, vp.orient);
+      check(
+        Math.abs(dRev) < 1,
+        `${tag}: vuốt ngược chiều đóng: tấm KHÔNG dịch theo ngón tay khi ngón còn trên màn hình (dịch ${dRev.toFixed(1)} px)`,
+      );
       await quiet();
       s = await state(id);
       check(!s.hidden && s.transform === "", `${tag}: vuốt ngược chiều đóng thì tấm đứng yên`);
