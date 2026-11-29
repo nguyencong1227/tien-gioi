@@ -162,6 +162,21 @@ describe("đo hồi máu cắt được (#1606)", () => {
     expect(tlv.healsCutPerRun).toBe(0);
   });
 
+  it("summarizeBossFights: số hồi / cắt MỖI TRẬN = trung bình đúng của fightBossMoves trên các hạt giống 1..runs (không lệch mẫu số)", () => {
+    const runs = 3;
+    let done = 0;
+    let cut = 0;
+    for (let i = 1; i <= runs; i++) {
+      const f = fightBossMoves(LM, 1, i);
+      done += f.healsDone;
+      cut += f.healsCut;
+    }
+    const s = summarizeBossFights(LM, 1, runs);
+    expect(s.healsDonePerRun).toBeCloseTo(done / runs, 10);
+    expect(s.healsCutPerRun).toBeCloseTo(cut / runs, 10);
+    expect(cut).toBeGreaterThan(0); // ca có nghĩa: mẫu số sai sẽ lệch
+  });
+
   it("trùm không có chiêu hồi: số đo hồi máu 0; báo cáo có mục 4 liệt kê ĐÚNG hai trùm có chiêu hồi", () => {
     const s = summarizeBossFights(MANG, 3, 2);
     expect([s.healsDonePerRun, s.healsCutPerRun]).toEqual([0, 0]);
