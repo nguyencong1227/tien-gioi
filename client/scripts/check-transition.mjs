@@ -51,8 +51,8 @@ async function main() {
     ".webp": "image/webp",
   };
   const server = http.createServer((req, res) => {
-    const u = new URL(req.url, "http://127.0.0.1");
-    let f = path.join(DIST, u.pathname === "/" ? "index.html" : u.pathname.slice(1));
+    const urlPath = (req.url || "/").split("?")[0];
+    let f = path.join(DIST, urlPath === "/" ? "index.html" : urlPath.slice(1));
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(DIST, "index.html");
     const ext = path.extname(f);
     res.setHeader("Content-Type", MIMES[ext] || "application/octet-stream");
@@ -119,7 +119,9 @@ async function main() {
         try {
           const v = await probe();
           if (v) return v;
-        } catch {}
+        } catch {
+          // bỏ qua lỗi thăm dò tạm thời
+        }
         await evalJs(`new Promise((r) => requestAnimationFrame(r))`);
       }
       throw new Error(`Quá hạn ${timeoutMs}ms chờ: ${label}`);
@@ -196,14 +198,6 @@ async function main() {
       };
       const dark = (p) => p[0] < 12 && p[1] < 12 && p[2] < 12;
       const overlayOpen = () => evalJs(`!document.getElementById("transition-overlay").hidden`);
-      /** Đóng băng mọi chuyển động CSS của lớp chuyển cảnh ở ms mili giây (tiến độ tất định). */
-      const freezeAt = (ms) =>
-        evalJs(`(() => {
-          const o = document.getElementById("transition-overlay");
-          const list = document.getAnimations().filter((a) => a.effect && a.effect.target === o);
-          for (const a of list) { a.pause(); a.currentTime = ${ms}; }
-          return list.map((a) => a.transitionProperty);
-        })()`);
       const irisR = () =>
         evalJs(
           `getComputedStyle(document.getElementById("transition-overlay")).getPropertyValue("--iris-r")`,
