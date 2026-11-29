@@ -119,6 +119,9 @@ export interface BossFight {
   enraged: boolean;
   /** Số chiêu trùm đã vận trong trận (`fx` `bossCast`): trận quá ngắn thì bộ chiêu chẳng có ý nghĩa */
   casts: number;
+  /** Chiêu hồi máu (`fx` `bossHeal`, #1606): số lần trùm HỒI được và số lần đội CẮT được trong trận */
+  healsDone: number;
+  healsCut: number;
 }
 
 /**
@@ -209,6 +212,8 @@ export function fightBossMoves(
       potionsUsed,
       enraged: mc.boss.enraged,
       casts: fx.filter((e) => e.kind === "bossCast").length,
+      healsDone: fx.filter((e) => e.kind === "bossHeal" && e.state === "done").length,
+      healsCut: fx.filter((e) => e.kind === "bossHeal" && e.state === "cut").length,
     };
   } finally {
     Math.random = saved;
@@ -229,6 +234,9 @@ export interface BossFightSummary {
   enrageRate: number;
   /** Số chiêu trùm vận trung bình mỗi trận THẮNG (null nếu không thắng trận nào) */
   castsPerWin: number | null;
+  /** Chiêu hồi máu (#1606): số lần trùm HỒI được / số lần đội CẮT được, trung bình mỗi trận (mọi trận, thắng hay không) */
+  healsDonePerRun: number;
+  healsCutPerRun: number;
 }
 
 export function summarizeBossFights(
@@ -241,8 +249,12 @@ export function summarizeBossFights(
   let deaths = 0;
   let enr = 0;
   let casts = 0;
+  let healsDone = 0;
+  let healsCut = 0;
   for (let i = 1; i <= runs; i++) {
     const r = fightBossMoves(def, party, i);
+    healsDone += r.healsDone;
+    healsCut += r.healsCut;
     deaths += r.deaths;
     if (r.enraged) enr++;
     if (r.killed) {
@@ -261,6 +273,8 @@ export function summarizeBossFights(
     deathsPerRun: deaths / runs,
     enrageRate: enr / runs,
     castsPerWin: wins > 0 ? casts / wins : null,
+    healsDonePerRun: healsDone / runs,
+    healsCutPerRun: healsCut / runs,
   };
 }
 
@@ -348,6 +362,15 @@ export function renderBossBalance(): string {
       `| ${boss.name} | ${d.casts} | ${d.dodgeHits} | ${d.standCasts} | ${d.standHits} (${d.standCasts > 0 ? pct(d.standHits / d.standCasts) : "-"}) |`,
     );
   }
+  // Hồi máu "cắt được" (#1606): chỉ trùm có chiêu `heal`; trận đánh thường không né, nên số "cắt" là cận trên của đội thật (đội thật né nên dồn sát thương chậm hơn)
+  const healRows: string[] = [];
+  for (const def of BOSSES) {
+    if (!def.abilities.some((a) => a.shape.t === "heal")) continue;
+    const cells = ASSUME_BOSS.parties.map((n) => summarizeBossFights(def, n));
+    healRows.push(
+      `| ${MONSTER_BY_ID[def.kind]!.name} | ${cells.map((c) => `${f1(c.healsDonePerRun)} / ${f1(c.healsCutPerRun)}`).join(" | ")} |`,
+    );
+  }
   const violations = bossBalanceViolations();
   const head = ASSUME_BOSS.parties.map((n) => (n === 1 ? "1 người" : `${n} người`)).join(" | ");
   return `## Trùm nhiều chiêu trên DỮ LIỆU THẬT (mục 42, T5 #874)
@@ -378,6 +401,14 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (\`boss-dodge-bot.ts\`, l�
 | Trùm | đòn đã đáp (bot né) | trúng bot NÉ (phải 0) | đòn đã đáp (bot đứng yên) | trúng bot ĐỨNG YÊN |
 |---|--:|--:|--:|--:|
 ${dodgeRows.join("\n")}
+
+### 4. Hồi máu "cắt được" (chiêu \`heal\`, #1606)
+
+Số lần trùm HỒI được / số lần đội CẮT được, trung bình mỗi trận (mọi trận, thắng hay không), cùng giả định mục 1 (đứng yên đánh thường, không né): đội thật né nên dồn sát thương chậm hơn, số "cắt" ở đây là cận trên. \`0 / 0\` = trùm chưa kịp vận chiêu hồi trước khi chết (hồi chỉ mở từ giai đoạn hoặc khi khí huyết đã mất đủ lượng sắp hồi).
+
+| Trùm | ${head} |
+|---|${ASSUME_BOSS.parties.map(() => "---").join("|")}|
+${healRows.join("\n")}
 
 ${violations.length === 0 ? "**Không vi phạm bất biến nào** (mọi đòn <= ngưỡng, bot né hoàn hảo không bị trúng, bot đứng yên bị trúng)." : `**VI PHẠM (${violations.length}):**\n\n${violations.map((v) => `- ${v}`).join("\n")}`}
 `;

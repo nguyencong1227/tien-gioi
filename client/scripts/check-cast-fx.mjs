@@ -1,25 +1,56 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, process, Buffer */
+/* global console, process, Buffer */
 // Kiểm hiệu ứng DÙNG CHIÊU (M7.7, #508) trong Chrome THẬT (`?skills=mock`, không cần máy chủ): phát tin `fx` kiểu `cast` qua ĐÚNG đường tin nhắn của cảnh (mock room `emit`)
 // cho cả 12 chiêu và đo HẠT / EMITTER SỐNG THẬT của Phaser: mỗi chiêu có hạt, số emitter không vượt ngân sách của bậc chất lượng (Thấp 4 -> <= 1 điểm, Cao 24 -> <= 6),
 // bậc Thấp ít hơn bậc Cao ở chiêu nhiều điểm; id lạ không ném lỗi; chiêu của mình đặt `lastAttack` (số sát thương tô như đòn của mình) và hoạt ảnh đánh;
 // chiêu ngoài tầm nhìn không phát hạt. Có thể chụp ảnh: `--shots <thư mục>`.
-// Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn.
-//   node client/scripts/check-cast-fx.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shots /tmp/tg-b-shots]
+// Phục vụ `client/dist` bằng máy chủ tĩnh của script (nightly #1458, lô 29: không còn dựng Vite): chạy `npm run build -w client` trước.
+//   node client/scripts/check-cast-fx.mjs [--shots /tmp/tg-b-shots] [--slow-frame <ms>]
+// Chờ THEO ĐIỀU KIỆN (không `sleep` cố định): chờ cảnh / hạt bằng `waitUntilTrue`, chờ N KHUNG HÌNH của trang (`frames(n)`); đỉnh hạt / emitter lấy mẫu NGAY lúc phát (cùng lượt, trước khung nào)
+// rồi MỖI KHUNG trong một cửa sổ tính theo ĐỒNG HỒ CẢNH (không theo `setInterval` giờ tường); `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả lập runner khung chậm.
 import fs from "node:fs";
-import os from "node:os";
+import http from "node:http";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-import { resolveClientUrl } from "./client-url.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const __filename = fileURLToPath(import.meta.url);
+const DIST = path.join(path.resolve(path.dirname(__filename), "../.."), "client/dist");
 const argOf = (name, dflt) => {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
 };
-const BASE_URL = await resolveClientUrl(argOf("--url", ""));
+if (!fs.existsSync(path.join(DIST, "index.html")))
+  throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
+const MIMES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+};
+const server = http.createServer((req, res) => {
+  const urlPath = req.url.split("?")[0];
+  let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
+  if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
+  try {
+    res.writeHead(200, {
+      "Content-Type": MIMES[path.extname(filePath)] || "application/octet-stream",
+    });
+    res.end(fs.readFileSync(filePath));
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+});
+const HTTP_PORT = await freePort();
+await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
+const BASE_URL = `http://127.0.0.1:${HTTP_PORT}`;
 const SHOTS = argOf("--shots", "");
 /** 12 chiêu của `SKILLS_M7`: id + kiểu hiệu ứng (`SkillDef.fx`) + hình, để báo kết quả dễ đọc (số liệu hình học nằm ở test đơn vị `cast-fx.test.ts`) */
 const SKILLS = [
@@ -38,41 +69,15 @@ const SKILLS = [
 ];
 const BUDGET = { low: 4, high: 24 };
 const POINTS = { low: 1, high: 6 }; // castPointsFor
-const CDP_PORT = await freePort();
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-cast-fx-"));
-const chrome = spawn(
-  "google-chrome",
-  [
-    "--headless=new",
-    "--no-sandbox",
-    ...getChromeGpuFlags(),
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpDir}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+let launched = null;
 let failures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
   if (!ok) failures++;
 };
 try {
-  let targets = [];
-  for (let k = 0; k < 40; k++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-      if (res.ok) {
-        targets = await res.json();
-        break;
-      }
-    } catch {
-      await sleep(150);
-    }
-  }
-  const page = targets.find((t) => t.type === "page");
-  if (!page) throw new Error("Không tìm thấy Chrome page target.");
-  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  launched = await launchChrome({ name: "cast-fx", extraArgs: [] });
+  const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
   await new Promise((res, rej) => {
     ws.onopen = res;
     ws.onerror = rej;
@@ -103,13 +108,20 @@ try {
     if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
     return r.result?.result?.value;
   };
+  /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+  const frames = (n) =>
+    evalJs(
+      `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+    );
+  /** Chờ tới khi `probe()` trả đúng (tối đa `ms`); trả có đạt không. */
+  const until = (probe, ms = 30000) => waitUntilTrue(async () => Boolean(await probe()), ms, 60);
   await send("Runtime.enable");
   await send("Page.enable");
   let scriptId = null;
   const open = async (quality) => {
     if (scriptId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
     const r = await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','${quality}');localStorage.removeItem('tg_reduced_motion')}catch(e){}`,
+      source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','${quality}');localStorage.removeItem('tg_reduced_motion')}catch(e){}${slowFrameSource(slowFrameMs())}`,
     });
     scriptId = String(r.result?.identifier ?? "");
     await send("Emulation.setDeviceMetricsOverride", {
@@ -119,23 +131,29 @@ try {
       mobile: false,
     });
     await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=4&debug=1` });
-    for (let k = 0; k < 50; k++) {
-      await sleep(300);
-      if (
-        await evalJs(
-          "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__fx)",
-        )
-      )
-        break;
-    }
-    await sleep(1200);
+    check(
+      await until(
+        () =>
+          evalJs(
+            "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__fx)",
+          ),
+        60000,
+      ),
+      "cảnh mock sẵn sàng (người chơi + bộ hiệu ứng)",
+    );
+    await frames(10);
     // Chế độ mock không chạy đối chiếu (predX / predY = 0): đặt người chơi (và đoán trước) vào giữa trấn thoáng, camera nhìn vào đó
     await evalJs(`(() => { const sc = window.__scene, me = sc.me(), t = sc.map.townPx;
       me.x = t.x; me.y = t.y; sc.predX = me.x; sc.predY = me.y; sc.pending.length = 0; sc.cameras.main.centerOn(me.x, me.y); return 1; })()`);
-    await sleep(500);
+    await frames(8);
   };
-  /** Phát tin `fx` cast và lấy đỉnh hạt / emitter sống trong `ms` (lấy mẫu mỗi 25 ms ngay trong trang) */
-  const castPeak = (skill, by, ms = 700, extra = {}) =>
+  /**
+   * Phát tin `fx` cast và lấy đỉnh hạt / emitter sống. Mẫu đầu lấy NGAY sau khi phát (cùng lượt chạy, trước mọi khung hình: hạt do `explode` đã có), rồi MỖI KHUNG HÌNH cho tới khi
+   * một `time.delayedCall(ms)` CỦA CHÍNH CẢNH nổ (và đã qua ít nhất 6 khung). Các điểm hạt có độ trễ theo vị trí (tia, bộ pháp: `CAST_TRAVEL_MS`) cũng được hẹn bằng `this.time.delayedCall`,
+   * mà đồng hồ hẹn giờ của Phaser tiến theo delta ĐÃ KẸP của từng khung nên ở khung chậm đi CHẬM hơn giờ tường và cả `sc.time.now`: cửa sổ phải đo bằng đúng đồng hồ đó (đo theo giờ tường
+   * hay `time.now` thì cú đánh chậm rơi vào cửa sổ của chiêu kế tiếp: 'nhận 0 điểm' rồi 'nhận 2 điểm').
+   */
+  const castPeak = (skill, by, ms = 350, extra = {}) =>
     evalJs(`new Promise((res) => {
       const sc = window.__scene; sc.cameras.main.centerOn(sc.predX, sc.predY);
       window.__fx.clear();
@@ -143,18 +161,21 @@ try {
       const msg = { kind: "cast", by: ${by === "me" ? "sc.sid" : JSON.stringify(by)}, skill: ${JSON.stringify(skill)}, x, y, angle: 0, range: 150 };
       const a0 = window.__fx.stats().admitted;
       sc.room.emit("fx", msg);
-      let peakP = 0, peakE = 0; const t0 = performance.now();
-      const iv = setInterval(() => {
-        const s = window.__fx.stats(); peakP = Math.max(peakP, s.liveParticles); peakE = Math.max(peakE, s.liveEmitters);
-        if (performance.now() - t0 > ${ms}) { clearInterval(iv); res({ peakP, peakE, admitted: window.__fx.stats().admitted - a0 }); }
-      }, 25);
+      let peakP = 0, peakE = 0, n = 0, over = false;
+      const sample = () => { const s = window.__fx.stats(); peakP = Math.max(peakP, s.liveParticles); peakE = Math.max(peakE, s.liveEmitters); };
+      sample();
+      sc.time.delayedCall(${ms}, () => { over = true; });
+      const f = () => {
+        sample(); n++;
+        if (over && n >= 6) res({ peakP, peakE, admitted: window.__fx.stats().admitted - a0 });
+        else requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
     })`);
   const settle = async () => {
     await evalJs("window.__fx.clear(); 0");
-    for (let k = 0; k < 60; k++) {
-      await sleep(100);
-      if ((await evalJs("window.__fx.stats().liveParticles")) === 0 && k >= 3) break;
-    }
+    await frames(3); // vài khung cho Phaser dọn hạt cũ
+    await until(async () => (await evalJs("window.__fx.stats().liveParticles")) === 0);
   };
   const results = {};
   for (const q of ["high", "low"]) {
@@ -183,7 +204,7 @@ try {
         await evalJs(
           `(() => { const sc = window.__scene; sc.cameras.main.centerOn(sc.predX, sc.predY); window.__fx.clear(); sc.room.emit("fx", { kind: "cast", by: "mock-bot-1", skill: ${JSON.stringify(id)}, x: sc.predX, y: sc.predY, angle: 0, range: 150 }); })()`,
         );
-        await sleep(60);
+        await frames(3);
         const png = await send("Page.captureScreenshot", {
           format: "png",
           clip: { x: 490, y: 260, width: 300, height: 200, scale: 3 },
@@ -204,10 +225,13 @@ try {
   await evalJs(
     "(() => { const sc = window.__scene; sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(sc.predX, sc.predY); return 1; })()",
   );
-  await sleep(500);
+  await frames(8);
   const spawnAt = (id, angle) =>
     evalJs(`(() => {
       const sc = window.__scene; window.__fx.clear();
+      // Giết MỌI hạt còn sống của các chiêu trước: hạt Phaser sống theo delta ĐÃ KẸP của khung nên ở khung chậm còn sống lâu sau khi ngân sách (giờ tường) đã trả, và lẫn vào trung bình vị trí
+      // ("hạt ở lệch (97.8, -10.6), 17 hạt" thay vì tâm vùng 140 px của MỘT điểm phát); đo chỉ hạt của đúng cú phát này
+      for (const e of sc.children.list) if (e.type === "ParticleEmitter") e.killAll();
       sc.room.emit("fx", { kind: "cast", by: "mock-bot-1", skill: ${JSON.stringify(id)}, x: sc.predX, y: sc.predY, angle: ${angle}, range: 150 });
       const ps = [];
       for (const e of sc.children.list) if (e.type === "ParticleEmitter") for (const p of e.alive ?? []) ps.push([p.x, p.y]);
@@ -272,14 +296,8 @@ try {
   console.error(err);
   failures++;
 } finally {
-  const exited = new Promise((res) => chrome.once("exit", res));
-  chrome.kill();
-  await Promise.race([exited, sleep(3000)]);
-  try {
-    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  } catch {
-    /* bỏ qua */
-  }
+  await launched?.close();
+  server.close();
 }
 console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
 process.exit(failures === 0 ? 0 : 1);

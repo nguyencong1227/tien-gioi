@@ -141,6 +141,54 @@ describe("hàm đo", () => {
   });
 });
 
+describe("đo hồi máu cắt được (#1606)", () => {
+  const TLV = BOSSES.find((b) => b.kind === "thien_lang_vuong")!;
+  const LM = BOSSES.find((b) => b.kind === "huyet_hai_lao_ma")!;
+
+  it("fightBossMoves đếm fx bossHeal: trùm không có chiêu hồi thì 0 / 0; trận tất định theo hạt giống", () => {
+    const a = fightBossMoves(MANG, 2, 1);
+    expect([a.healsDone, a.healsCut]).toEqual([0, 0]);
+    const x = fightBossMoves(LM, 1, 1);
+    const y = fightBossMoves(LM, 1, 1);
+    expect([x.healsDone, x.healsCut]).toEqual([y.healsDone, y.healsCut]);
+  });
+
+  it("Huyết Hải Lão Ma đánh đơn: đội CẮT được hồi máu bằng đánh thường (>= 1 lần cắt mỗi trận trung bình), trùm không hồi được; Thiên Lang Vương đánh đơn: không hạ nổi và trùm HỒI được (không cắt nổi)", () => {
+    const lm = summarizeBossFights(LM, 1);
+    expect(lm.healsCutPerRun).toBeGreaterThanOrEqual(1);
+    expect(lm.healsDonePerRun).toBe(0);
+    const tlv = summarizeBossFights(TLV, 1);
+    expect(tlv.healsDonePerRun).toBeGreaterThan(0);
+    expect(tlv.healsCutPerRun).toBe(0);
+  });
+
+  it("summarizeBossFights: số hồi / cắt MỖI TRẬN = trung bình đúng của fightBossMoves trên các hạt giống 1..runs (không lệch mẫu số)", () => {
+    const runs = 3;
+    let done = 0;
+    let cut = 0;
+    for (let i = 1; i <= runs; i++) {
+      const f = fightBossMoves(LM, 1, i);
+      done += f.healsDone;
+      cut += f.healsCut;
+    }
+    const s = summarizeBossFights(LM, 1, runs);
+    expect(s.healsDonePerRun).toBeCloseTo(done / runs, 10);
+    expect(s.healsCutPerRun).toBeCloseTo(cut / runs, 10);
+    expect(cut).toBeGreaterThan(0); // ca có nghĩa: mẫu số sai sẽ lệch
+  });
+
+  it("trùm không có chiêu hồi: số đo hồi máu 0; báo cáo có mục 4 liệt kê ĐÚNG hai trùm có chiêu hồi", () => {
+    const s = summarizeBossFights(MANG, 3, 2);
+    expect([s.healsDonePerRun, s.healsCutPerRun]).toEqual([0, 0]);
+    const doc = renderBossBalance();
+    expect(doc).toContain('### 4. Hồi máu "cắt được"');
+    const section = doc.slice(doc.indexOf('### 4. Hồi máu "cắt được"'));
+    expect(section).toContain("| Thiên Lang Vương |");
+    expect(section).toContain("| Huyết Hải Lão Ma |");
+    expect(section).not.toContain("| Xích Mãng |");
+  });
+});
+
 describe("mỗi luật ĐỎ khi dữ liệu bị phá (trùm giả)", () => {
   it("một đòn quá nặng (> 55% khí huyết tối đa) bị bắt", () => {
     const v = bossBalanceViolations([fakeBoss({ dmgMult: 20 })]);

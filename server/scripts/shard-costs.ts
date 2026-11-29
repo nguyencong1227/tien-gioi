@@ -54,7 +54,9 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:status-badges": 40,
   "e2e:move-stop": 45,
   "e2e:anim": 20, // ước (chưa có số đo CI đầy đủ)
+  "e2e:cast-fx": 56,
   "e2e:transition": 20,
+  "e2e:sheet-swipe": 300,
   "e2e:forge-shop": 39,
   "e2e:limbo-dream": 38,
   "e2e:chieu-dau": 32,
