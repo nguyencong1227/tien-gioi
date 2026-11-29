@@ -418,6 +418,22 @@ try {
       ys2.a2 < ys2.a1 && ys2.b1 === ys2.a1,
       `[${vp.name}] mục tiêu khác ở hàng 0: A ${ys2.a1} -> ${ys2.a2} (lên một hàng), B ${ys2.b1} (= hàng 0 của A)`,
     );
+
+    // 1c) Vòng cảnh thật (bài học (6) AGENTS.md): phát đòn rồi chờ chữ bay tự tắt qua dòng nối
+    // `this.fx.update(now)` ở stepTransientFx của WorldScene: nếu dòng này bị bỏ (void 0),
+    // chữ bay không được step và không bao giờ tắt.
+    await settle();
+    await evalJs(`(() => {
+      const sc = window.__scene;
+      sc.lastAttack = { at: sc.time.now, range: 64 };
+      sc.onHitFx({ target: "quai-vong-that", x: sc.predX + 30, y: sc.predY, amount: 99 });
+    })()`);
+    check((await floats()) >= 1, `[${vp.name}] vòng thật: vừa phát có chữ bay (floats >= 1)`);
+    await until("(window.__fx ? window.__fx.stats().floatsActive : 0) === 0", 4000);
+    check(
+      (await floats()) === 0,
+      `[${vp.name}] vòng thật: chữ bay mờ dần rồi tự tắt qua dòng nối this.fx.update(now)`,
+    );
     await settle();
 
     // 2) Mình chí mạng: nhiều hạt hơn + rung nhẹ
