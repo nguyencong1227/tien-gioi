@@ -1,65 +1,97 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, process, Buffer */
+/* global console, process, Buffer */
 // Kiểm BÁO TRƯỚC ĐÒN (`warn`) và ĐẠN TẦM XA (`bolt`) của quái (M7.7, #508) trong Chrome THẬT (`?skills=mock`, không cần máy chủ): phát tin `fx` qua ĐÚNG đường tin
 // nhắn của cảnh (mock room `emit`) rồi đo ĐIỂM ẢNH THẬT của canvas (snapshotArea) chứ không chỉ đọc trạng thái:
 //  - vùng `circle` / `cone` / `line` hiện đúng KÍCH THƯỚC và đúng CHỖ (hộp bao của điểm ảnh đổi màu khớp r, góc mở, chiều dài, bề rộng theo zoom của camera);
 //  - vùng tô đặc lớn dần theo thời gian (nhiều điểm ảnh đỏ hơn lúc gần đáp so với lúc mới báo), hết hạn thì biến mất và Graphics về pool;
 //  - đạn bay ĐÚNG chỗ theo `speed` / `angle` (vị trí đo cùng khung hình với ảnh chụp) và có đúng màu hệ; hết tầm thì biến mất;
 //  - trần theo bậc chất lượng (Thấp 4 vùng / 8 đạn, Cao 14 / 24): vượt trần thì tái dùng, không tạo thêm Graphics; tin hỏng bị bỏ, không lỗi JS.
-// Có thể chụp ảnh: `--shots <thư mục>`. Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn.
-//   node client/scripts/check-warn-bolt-fx.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shots /tmp/tg-b-shots]
+// Có thể chụp ảnh: `--shots <thư mục>`. Phục vụ `client/dist` bằng máy chủ tĩnh của script (nightly #1458, lô 35: không còn dựng Vite): chạy `npm run build -w client` trước.
+//   node client/scripts/check-warn-bolt-fx.mjs [--shots /tmp/tg-b-shots] [--slow-frame <ms>]
+// ĐO Ở THỜI GIAN ẢO, KHÔNG `sleep`: vị trí đạn, tiến độ / độ mờ / hạn sống của vùng báo là hàm THUẦN của (`now` - lúc bắt đầu), nên mỗi ca TẠM DỪNG vòng cập nhật của cảnh (`telegraphs.update` = no-op),
+// phát tin bằng `room.emit`, gọi bản `update` gốc ở thời điểm ảo `T0 + dt` rồi chụp ở khung kế tiếp: số điểm ảnh tất định, không lệch theo khung chậm (đồng hồ tường của trang không còn dính vào phép đo).
+// Phần DÂY NỐI thật (vòng cập nhật của cảnh gọi `telegraphs.update(now)` để gỡ vùng / đạn hết hạn) có hai ca VÒNG THẬT riêng (chờ theo điều kiện): bỏ dòng nối đó thì hai ca này đỏ.
+// `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả lập runner khung chậm.
 import fs from "node:fs";
-import os from "node:os";
+import http from "node:http";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-import { resolveClientUrl } from "./client-url.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const __filename = fileURLToPath(import.meta.url);
+const DIST = path.join(path.resolve(path.dirname(__filename), "../.."), "client/dist");
 const argOf = (name, dflt) => {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
 };
-const BASE_URL = await resolveClientUrl(argOf("--url", ""));
+if (!fs.existsSync(path.join(DIST, "index.html")))
+  throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
+const MIMES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+};
+const server = http.createServer((req, res) => {
+  const urlPath = req.url.split("?")[0];
+  let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
+  if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
+  try {
+    res.writeHead(200, {
+      "Content-Type": MIMES[path.extname(filePath)] || "application/octet-stream",
+    });
+    res.end(fs.readFileSync(filePath));
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+});
+const HTTP_PORT = await freePort();
+await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
+const BASE_URL = `http://127.0.0.1:${HTTP_PORT}`;
 const SHOTS = argOf("--shots", "");
 /** Trần theo bậc (khớp `telegraphLimits`): Thấp emitterBudget 4, Cao 24 */
 const LIMITS = { low: { warns: 4, bolts: 8 }, high: { warns: 14, bolts: 24 } };
-const CDP_PORT = await freePort();
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-warn-bolt-fx-"));
-const chrome = spawn(
-  "google-chrome",
-  [
-    "--headless=new",
-    "--no-sandbox",
-    ...getChromeGpuFlags(),
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpDir}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+let launched = null;
 let failures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
   if (!ok) failures++;
 };
-try {
-  let targets = [];
-  for (let k = 0; k < 40; k++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-      if (res.ok) {
-        targets = await res.json();
-        break;
-      }
-    } catch {
-      await sleep(150);
-    }
+const cleanup = async () => {
+  try {
+    await launched?.close();
+  } catch {
+    // bỏ qua nếu đã đóng
   }
-  const page = targets.find((t) => t.type === "page");
-  if (!page) throw new Error("Không tìm thấy Chrome page target.");
-  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  try {
+    server.close();
+  } catch {
+    // bỏ qua nếu máy chủ đã đóng
+  }
+};
+process.on("SIGINT", async () => {
+  await cleanup();
+  process.exit(130);
+});
+process.on("SIGTERM", async () => {
+  await cleanup();
+  process.exit(143);
+});
+process.on("unhandledRejection", async (err) => {
+  console.error("Unhandled Rejection:", err);
+  await cleanup();
+  process.exit(1);
+});
+try {
+  launched = await launchChrome({ name: "warn-bolt-fx", extraArgs: [] });
+  const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
   await new Promise((res, rej) => {
     ws.onopen = res;
     ws.onerror = rej;
@@ -90,13 +122,20 @@ try {
     if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
     return r.result?.result?.value;
   };
+  /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+  const frames = (n) =>
+    evalJs(
+      `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+    );
+  /** Chờ tới khi `probe()` trả đúng (tối đa `ms`); trả có đạt không. */
+  const until = (probe, ms = 30000) => waitUntilTrue(async () => Boolean(await probe()), ms, 60);
   await send("Runtime.enable");
   await send("Page.enable");
   let scriptId = null;
   const open = async (quality, { reduced = false } = {}) => {
     if (scriptId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
     const r = await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','${quality}');${reduced ? "localStorage.setItem('tg_reduced_motion','1')" : "localStorage.removeItem('tg_reduced_motion')"}}catch(e){}`,
+      source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','${quality}');${reduced ? "localStorage.setItem('tg_reduced_motion','1')" : "localStorage.removeItem('tg_reduced_motion')"}}catch(e){}${slowFrameSource(slowFrameMs())}`,
     });
     scriptId = String(r.result?.identifier ?? "");
     await send("Emulation.setDeviceMetricsOverride", {
@@ -106,25 +145,59 @@ try {
       mobile: false,
     });
     await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=4&debug=1` });
-    for (let k = 0; k < 50; k++) {
-      await sleep(300);
-      if (
-        await evalJs(
-          "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__scene.telegraphs)",
-        )
-      )
-        break;
-    }
-    await sleep(1200);
+    check(
+      await until(
+        () =>
+          evalJs(
+            "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__scene.telegraphs)",
+          ),
+        60000,
+      ),
+      "cảnh mock sẵn sàng (người chơi + lớp báo trước)",
+    );
+    await frames(10);
     // Chế độ mock không chạy đối chiếu (predX / predY = 0): đặt người chơi vào giữa trấn thoáng, camera nhìn vào đó và đứng yên
     await evalJs(`(() => { const sc = window.__scene, me = sc.me(), t = sc.map.townPx;
       me.x = t.x; me.y = t.y; sc.predX = me.x; sc.predY = me.y; sc.hasMe = true; sc.pending.length = 0;
       sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(me.x, me.y); return 1; })()`);
-    await sleep(700);
+    await frames(8);
   };
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
+  /** Giờ của CẢNH (không phải đồng hồ tường: máy bận thì chậm) */
+  const sceneMs = () => evalJs("window.__scene.time.now");
+  /** Chờ đồng hồ CẢNH tiến thêm `ms` (điều kiện, không `sleep`); trả có đạt không */
+  const waitScene = async (ms, limit = 60000) => {
+    const t0 = await sceneMs();
+    return until(async () => (await sceneMs()) - t0 >= ms, limit);
+  };
+  // ---- ĐỒNG HỒ TAY của lớp báo trước: tạm dừng vòng cập nhật của cảnh, tự gọi bản `update` gốc ở thời điểm ảo ----
+  const FREEZE = `if (!sc.__origTeleUpdate) { sc.__origTeleUpdate = sc.telegraphs.update; sc.telegraphs.update = () => {}; }`;
+  const THAW = `if (sc.__origTeleUpdate) { sc.telegraphs.update = sc.__origTeleUpdate; sc.__origTeleUpdate = null; }`;
+  /** Vẽ lớp báo ở thời điểm ảo `tExpr` (biểu thức JS trong trang) bằng bản `update` gốc */
+  const DRIVE = (tExpr) => `sc.__origTeleUpdate.call(sc.telegraphs, ${tExpr});`;
+  const freeze = () => evalJs(`(() => { const sc = window.__scene; ${FREEZE} return 1; })()`);
+  const thaw = () =>
+    evalJs(`(() => { const sc = window.__scene; ${THAW} sc.telegraphs.clear(); return 1; })()`);
   /**
-   * Tìm chỗ YÊN TĨNH để đo hộp bao: trong trấn có NPC cử động, ngoài trấn có nước / vòng an toàn nhấp nháy, nên chụp hai ảnh cách nhau 1 s ở từng ứng viên và lấy chỗ
+   * Chạy `js` TRONG trang rồi chụp ở khung hình KẾ TIẾP (điểm ảnh thật) vào window[name]; trả hộp thông tin camera + đạn / vùng báo ở thời điểm `at`
+   * (mặc định giờ cảnh; ca đồng hồ tay truyền thời điểm ảo) + số liệu `stats()` ngay sau `js`. Vị trí tính THUẦN theo `at` nên đúng với hình vừa vẽ ở `update(at)`.
+   */
+  const act = (js, name, at = "sc.time.now") =>
+    evalJs(`new Promise((resolve) => {
+      const sc = window.__scene, r = sc.game.canvas.getBoundingClientRect();
+      ${js};
+      const T = ${at}, snapNow = sc.telegraphs.snapshot(T), st = sc.telegraphs.stats();
+      sc.game.renderer.snapshotArea(0, 0, Math.round(r.width), Math.round(r.height), (img) => {
+        const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+        const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+        window[${JSON.stringify(name)}] = x.getImageData(0, 0, c.width, c.height).data;
+        const wv = sc.cameras.main.worldView;
+        resolve(JSON.stringify({ w: img.width, h: img.height, wvx: wv.x, wvy: wv.y, wvw: wv.width, wvh: wv.height,
+          bolts: snapNow.bolts, warns: snapNow.warns, stats: st }));
+      });
+    })`).then((s) => JSON.parse(s));
+  /**
+   * Tìm chỗ YÊN TĨNH để đo hộp bao: trong trấn có NPC cử động, ngoài trấn có nước / vòng an toàn nhấp nháy, nên chụp hai ảnh cách nhau 1 s (giờ CẢNH) ở từng ứng viên và lấy chỗ
    * gần như không đổi (<= 40 điểm ảnh lệch) trong vùng sẽ đặt hình. Đặt người chơi + camera ở đó, trả độ lệch so với giữa trấn.
    */
   const calmSpot = async () => {
@@ -147,9 +220,9 @@ try {
         if (x < 420 || y < 320 || x > sc.map.worldW - 420 || y > sc.map.worldH - 320) return false;
         me.x = x; me.y = y; sc.predX = x; sc.predY = y; sc.hasMe = true; sc.cameras.main.centerOn(x, y); return true; })()`);
       if (!ok) continue;
-      await sleep(600);
+      await waitScene(600);
       await act("", "calmA");
-      await sleep(1000);
+      await waitScene(1000);
       const info = await act("", "calmB");
       const n =
         await evalJs(`(() => { const A = window.calmA, B = window.calmB, W = ${info.w}; let n = 0;
@@ -164,20 +237,6 @@ try {
   };
   const clear = () => evalJs("window.__scene.telegraphs.clear(); 0");
   const stats = () => J("window.__scene.telegraphs.stats()");
-  /** Chạy `js` TRONG trang rồi chụp ở khung hình KẾ TIẾP (điểm ảnh thật) vào window[name]; trả hộp thông tin camera + đạn đúng khung hình đó. */
-  const act = (js, name) =>
-    evalJs(`new Promise((resolve) => {
-      const sc = window.__scene, r = sc.game.canvas.getBoundingClientRect();
-      ${js};
-      sc.game.renderer.snapshotArea(0, 0, Math.round(r.width), Math.round(r.height), (img) => {
-        const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
-        const x = c.getContext("2d"); x.drawImage(img, 0, 0);
-        window[${JSON.stringify(name)}] = x.getImageData(0, 0, c.width, c.height).data;
-        const wv = sc.cameras.main.worldView;
-        resolve(JSON.stringify({ w: img.width, h: img.height, wvx: wv.x, wvy: wv.y, wvw: wv.width, wvh: wv.height,
-          bolts: sc.telegraphs.snapshot(sc.time.now).bolts, warns: sc.telegraphs.snapshot(sc.time.now).warns }));
-      });
-    })`).then((s) => JSON.parse(s));
   /** Hộp bao + số điểm ảnh "đỏ lên" so với ảnh nền `pre` (điểm ảnh có r - g tăng > 25 và r > 150), trong vùng [x0, x1] x [y0, y1]. Ngưỡng 25 vì nền sáng (đường đất, điểm ảnh nền r - g = +15) làm nét viền chỉ tăng ~42 chứ không ~87 như trên cỏ (nit N1 của A ở #556: ngưỡng 45 làm mất cạnh hình tròn khi nền là đường đất); nhiễu do NPC / nước đã loại bằng `calmSpot`. */
   const redGrowth = (pre, post, box) =>
     evalJs(`(() => { const A = window[${JSON.stringify(pre)}], B = window[${JSON.stringify(post)}];
@@ -196,15 +255,6 @@ try {
       }
       return n; })()`);
   const emit = (msg) => `sc.room.emit("fx", ${JSON.stringify(msg)})`;
-  /** Chờ đồng hồ CẢNH (không phải đồng hồ tường: máy bận thì chậm) tới `ms` kể từ mốc `t0` */
-  const waitScene = async (t0, ms, limit = 15000) => {
-    const tEnd = Date.now() + limit;
-    while (Date.now() < tEnd) {
-      if ((await evalJs("window.__scene.time.now")) - t0 >= ms) return true;
-      await sleep(30);
-    }
-    return false;
-  };
   /** Đổi toạ độ thế giới -> điểm ảnh ảnh chụp */
   const toPx = (info, wx, wy) => ({
     x: ((wx - info.wvx) * info.w) / info.wvw,
@@ -267,15 +317,18 @@ try {
         [0, -20, 300, 20],
       ],
     ];
+    await freeze();
     for (const [name, msg, want] of cases) {
       await clear();
       await act("window.__scene.telegraphs.clear()", "before"); // ảnh nền ngay trước ca (nền có thể trôi chậm)
-      const s0 = await evalJs("window.__scene.time.now");
-      await evalJs(`(() => { const sc = window.__scene; ${emit(msg)}; return 1; })()`);
-      check((await stats()).warns === 1, `${name}: máy chủ giả phát tin => 1 vùng báo sống`);
-      // chờ gần lúc đáp (tiến độ ~ 0,9) để vùng tô đặc đã lớn gần hết, rồi chụp ở khung kế tiếp
-      await waitScene(s0, 1450);
-      const info = await act("", "post");
+      // phát tin rồi vẽ ở THỜI ĐIỂM ẢO tiến độ 0,9 (vùng tô đặc đã lớn gần hết), chụp ở khung kế tiếp
+      const late = Math.round(msg.ms * 0.9);
+      const info = await act(
+        `${emit(msg)}; window.__T0 = sc.time.now; ${DRIVE(`window.__T0 + ${late}`)}`,
+        "post",
+        `window.__T0 + ${late}`,
+      );
+      check(info.stats.warns === 1, `${name}: máy chủ giả phát tin => 1 vùng báo sống`);
       const snap = info.warns[0];
       const p = toPx(info, msg.x, msg.y);
       // hộp mong đợi theo ĐIỂM ẢNH: kích thước thế giới nhân zoom của camera (canvas / vùng nhìn)
@@ -304,24 +357,29 @@ try {
         snap && snap.progress > 0.8 && g2.n > 400,
         `${name}: ${g2.n} điểm ảnh đỏ lên khi gần đáp (vùng tô đặc đã lớn)`,
       );
-      // kiểm vùng tô đặc LỚN DẦN: ảnh lúc mới báo ít điểm đỏ hơn lúc gần đáp
+      // kiểm vùng tô đặc LỚN DẦN: ảnh lúc mới báo (tiến độ ảo 0,05) ít điểm đỏ hơn lúc gần đáp
       await clear();
-      await act(emit(msg), "early");
+      const early = Math.round(msg.ms * 0.05);
+      await act(
+        `${emit(msg)}; window.__T0 = sc.time.now; ${DRIVE(`window.__T0 + ${early}`)}`,
+        "early",
+        `window.__T0 + ${early}`,
+      );
       const gEarly = await redGrowth("before", "early", box);
       check(
         gEarly.n < g2.n,
         `${name}: lúc mới báo ${gEarly.n} điểm đỏ < ${g2.n} lúc gần đáp (vùng tô đặc lớn dần)`,
       );
-      // hết hạn: biến mất, Graphics về pool
-      const s1 = await evalJs("window.__scene.time.now");
-      await waitScene(s1, 1600 + 160 + 150);
-      await evalJs("window.__scene.telegraphs.update(window.__scene.time.now); 0");
-      const st = await stats();
-      check(st.warns === 0, `${name}: hết ms + mờ thì biến mất (còn ${st.warns})`);
+      // hết hạn (thời điểm ảo ms + mờ): biến mất, Graphics về pool
+      const left = await evalJs(
+        `(() => { const sc = window.__scene; ${DRIVE(`window.__T0 + ${msg.ms + 160 + 150}`)} return sc.telegraphs.stats().warns; })()`,
+      );
+      check(left === 0, `${name}: hết ms + mờ thì biến mất (còn ${left})`);
     }
+    await thaw();
 
     // ---- Sóng xung kích lúc đòn TRÒN đáp xuống (đập đất, #629): vòng sóng thẫm nở ra ngoài r, đo bằng điểm ảnh thật ----
-    // Đồng hồ vùng báo được điều khiển TAY (tắt `update` của cảnh, gọi `update(T0 + ms + dt)` rồi chụp) nên phép đo tất định, không phụ thuộc máy chậm / nhanh.
+    // Đồng hồ vùng báo được điều khiển TAY (như trên) nên phép đo tất định, không phụ thuộc máy chậm / nhanh.
     // Chuyển động bình thường: lúc ms + 40 vòng sóng ở r * (1 + 0,2 * easeOut) ~ r * 1,127; giảm chuyển động: KHÔNG nở (vòng đứng ở r) và KHÔNG chớp.
     for (const reducedMode of [true, false]) {
       const tag = reducedMode ? "giảm chuyển động" : "chuyển động thường";
@@ -335,17 +393,16 @@ try {
       const MS = 600;
       const DT = 40;
       const burstMsg = { kind: "warn", shape: "circle", x: bcx + 200, y: bcy, r: R, ms: MS };
+      await freeze();
       await clear();
       await act("window.__scene.telegraphs.clear()", "burstbefore");
-      // tắt vòng cập nhật của cảnh (đồng hồ tay), phát vùng báo, nhảy tới ms + DT, chụp ở khung kế tiếp
+      // phát vùng báo, nhảy tới ms + DT ở thời điểm ảo, chụp ở khung kế tiếp
       const bi = await act(
-        `(() => { const t = sc.telegraphs; sc.__origTeleUpdate = t.update; t.update = () => {};
-           const T0 = sc.time.now; t.warn(${JSON.stringify(burstMsg)}, T0); sc.__origTeleUpdate.call(t, T0 + ${MS + DT}); })()`,
+        `window.__T0 = sc.time.now; sc.telegraphs.warn(${JSON.stringify(burstMsg)}, window.__T0); ${DRIVE(`window.__T0 + ${MS + DT}`)}`,
         "burstpost",
+        `window.__T0 + ${MS + DT}`,
       );
-      await evalJs(
-        "(() => { const sc = window.__scene; sc.telegraphs.update = sc.__origTeleUpdate; sc.telegraphs.clear(); return 1; })()",
-      );
+      await thaw();
       const kb = bi.w / bi.wvw;
       const cb = toPx(bi, burstMsg.x, burstMsg.y);
       const scaleWant = reducedMode ? 1 : 1 + 0.2 * (1 - Math.pow(1 - DT / 140, 3));
@@ -378,28 +435,30 @@ try {
 
     // ---- Đạn: đúng chỗ theo speed / angle, đúng màu hệ, hết tầm thì biến mất (mở lại bình thường: có nhịp thở, ngân sách đủ) ----
     await open(q);
+    await freeze();
     await clear();
     const bx = (await evalJs("window.__scene.predX")) - 380;
     const by = (await evalJs("window.__scene.predY")) + 120;
     const bolt = { kind: "bolt", x: bx, y: by, angle: 0, speed: 260, range: 640, element: "thuy" };
     await act("window.__scene.telegraphs.clear()", "boltbase");
-    const info = await act(emit(bolt), "bolt1");
+    // phát tin rồi vẽ ở THỜI ĐIỂM ẢO T0 + 300 ms, chụp ở khung kế tiếp
+    const info = await act(
+      `${emit(bolt)}; window.__T0 = sc.time.now; ${DRIVE("window.__T0 + 300")}`,
+      "bolt1",
+      "window.__T0 + 300",
+    );
     const b = info.bolts[0];
-    check(info.bolts.length === 1 && !!b, "tin bolt => 1 đạn sống");
-    // vị trí đo CÙNG khung hình với ảnh chụp: g.x của lần update trước khi vẽ; so với công thức theo đồng hồ cảnh
+    check(info.stats.bolts === 1 && info.bolts.length === 1 && !!b, "tin bolt => 1 đạn sống");
+    // vị trí tính cùng thời điểm ảo với hình vừa vẽ
     check(
       b && Math.abs(b.y - by) < 0.5 && b.x >= bx - 0.5 && b.x <= bx + 640 + 0.5,
       `đạn nằm trên đường bắn (x ${b?.x?.toFixed(1)}, y ${b?.y?.toFixed(1)}; đường y = ${by})`,
     );
-    // theo dõi 6 mẫu: đạn tiến đều theo speed (độ chênh vị trí / độ chênh thời gian ~ 260 px/s)
-    const samples = [];
-    for (let k = 0; k < 6; k++) {
-      await sleep(120);
-      const s = await J(`(() => { const sc = window.__scene; sc.telegraphs.update(sc.time.now);
-        const b = sc.telegraphs.snapshot(sc.time.now).bolts[0]; return b ? { t: sc.time.now, x: b.x, y: b.y } : null; })()`);
-      if (s) samples.push(s);
-    }
-    check(samples.length >= 4, `lấy được ${samples.length} mẫu vị trí đạn`);
+    // 6 mẫu cách nhau 120 ms ẢO: đạn tiến đều theo speed (độ chênh vị trí / độ chênh thời gian ~ 260 px/s)
+    const samples = await J(`(() => { const sc = window.__scene, t0 = window.__T0, out = [];
+      for (let k = 0; k < 6; k++) { ${DRIVE("t0 + k * 120")} const s = sc.telegraphs.snapshot(t0 + k * 120).bolts[0]; if (s) out.push({ t: t0 + k * 120, x: s.x, y: s.y }); }
+      return out; })()`);
+    check(samples.length === 6, `lấy được ${samples.length} / 6 mẫu vị trí đạn`);
     let okSpeed = true;
     let note = "";
     for (let i = 1; i < samples.length; i++) {
@@ -411,9 +470,13 @@ try {
       }
     }
     check(okSpeed, `tốc độ đạn đo từ các mẫu ~ 260 px/s${okSpeed ? "" : " (lệch:" + note + ")"}`);
-    // màu hệ thủy #4a90e2 (74, 144, 226): lõi đạn đứng đúng chỗ trong ảnh chụp
-    await clear();
-    const info2 = await act(emit({ ...bolt, speed: 120 }), "bolt2");
+    // màu hệ thủy #4a90e2 (74, 144, 226): lõi đạn đứng đúng chỗ trong ảnh chụp. Đo ở thời điểm ảo 0 ms (đạn vừa xuất hiện): màu lõi hệ thủy lệch dần khỏi #4a90e2 khi đạn bay
+    // (đo 30/11 với dung sai 40: +40 điểm ảnh ở 0 ms, +29 ở 16 ms, +13 ở 33 ms, +9 ở 50 ms, 0 từ 80 ms; không đạn = 0), nên chụp 'ở khung kế tiếp' theo giờ tường chỉ đạt khi khung nhanh.
+    const info2 = await act(
+      `sc.telegraphs.clear(); ${emit({ ...bolt, speed: 120 })}; window.__T0 = sc.time.now; ${DRIVE("window.__T0")}`,
+      "bolt2",
+      "window.__T0",
+    );
     const b2 = info2.bolts[0];
     const bp = toPx(info2, b2.x, b2.y);
     const blue = await nearColor("bolt2", info2.w, bp.x, bp.y, 10, [74, 144, 226], 40);
@@ -423,8 +486,11 @@ try {
       `lõi đạn (hệ thuỷ, xanh) hiện tại đúng chỗ: +${blue - blueBase} điểm ảnh gần màu #4a90e2`,
     );
     // đạn không hệ => đỏ cam trung tính; đạn hệ hoả => #e8573a
-    await clear();
-    const info3 = await act(emit({ ...bolt, element: undefined, speed: 120 }), "bolt3");
+    const info3 = await act(
+      `sc.telegraphs.clear(); ${emit({ ...bolt, element: undefined, speed: 120 })}; window.__T0 = sc.time.now; ${DRIVE("window.__T0")}`,
+      "bolt3",
+      "window.__T0",
+    );
     const b3 = info3.bolts[0];
     const bp3 = toPx(info3, b3.x, b3.y);
     const orange = await nearColor("bolt3", info3.w, bp3.x, bp3.y, 10, [255, 96, 80], 30);
@@ -433,15 +499,14 @@ try {
       orange - orangeBase >= 12,
       `đạn không hệ: lõi đỏ cam trung tính (+${orange - orangeBase} điểm ảnh)`,
     );
-    // hết tầm thì biến mất
-    await clear();
-    await evalJs(
-      `(() => { const sc = window.__scene; ${emit({ ...bolt, speed: 800, range: 400 })}; return 1; })()`,
+    // hết tầm thì biến mất: bay 400 px / 800 px/s = 500 ms rồi mờ 90 ms (thời điểm ảo)
+    const gone = await J(`(() => { const sc = window.__scene; sc.telegraphs.clear();
+      ${emit({ ...bolt, speed: 800, range: 400 })}; const T0 = sc.time.now; const alive0 = sc.telegraphs.stats().bolts;
+      ${DRIVE("T0 + 500 + 90 + 150")} return { alive0, alive1: sc.telegraphs.stats().bolts }; })()`);
+    check(
+      gone.alive0 === 1 && gone.alive1 === 0,
+      `bay hết tầm (400 px / 800 px/s) rồi mờ thì biến mất (${gone.alive0} -> ${gone.alive1})`,
     );
-    const f0 = await evalJs("window.__scene.time.now");
-    await waitScene(f0, 500 + 90 + 150);
-    await evalJs("window.__scene.telegraphs.update(window.__scene.time.now); 0");
-    check((await stats()).bolts === 0, "bay hết tầm (400 px / 800 px/s) rồi mờ thì biến mất");
 
     // ---- Đạn cắt tầm ở ô chặn (máy chủ dừng đạn ở tường nên hình không được bay xuyên): dò ô chặn gần nhất quanh mình trên bản đồ THẬT của cảnh ----
     await clear();
@@ -474,22 +539,19 @@ try {
     }
 
     // ---- Báo động khi mình đứng TRONG vùng: viền trắng dày + một tiếng báo cho mỗi vùng; ngoài vùng thì không ----
+    // Đồng hồ tay: `danger` / tiếng báo được tính trong lần vẽ `update(T)`; vẽ ở T0 + 100 ms rồi T0 + 600 ms ảo (0,5 s đứng yên sau đó)
     await clear();
     const cues0 = await evalJs("window.__scene.dangerCues");
     await act("window.__scene.telegraphs.clear()", "dangerbase");
     // vùng A bao lấy mình (tâm lệch 20 px, r = 90); vùng B cách xa 420 px (không bao)
     const dInfo = await act(
-      `${emit({ kind: "warn", shape: "circle", x: "__X1__", y: "__Y__", r: 90, ms: 6000 })};
-       ${emit({ kind: "warn", shape: "circle", x: "__X2__", y: "__Y__", r: 90, ms: 6000 })}`
-        .replaceAll('"__X1__"', "sc.predX + 20")
-        .replaceAll('"__X2__"', "sc.predX + 420")
-        .replaceAll('"__Y__"', "sc.predY"),
+      `sc.room.emit("fx", { kind: "warn", shape: "circle", x: sc.predX + 20, y: sc.predY, r: 90, ms: 6000 });
+       sc.room.emit("fx", { kind: "warn", shape: "circle", x: sc.predX + 420, y: sc.predY, r: 90, ms: 6000 });
+       window.__T0 = sc.time.now; ${DRIVE("window.__T0 + 100")}`,
       "dangerpost",
+      "window.__T0 + 100",
     );
-    await sleep(250);
-    const dW = (await J("window.__scene.telegraphs.snapshot(window.__scene.time.now).warns")).sort(
-      (a, b) => a.x - b.x,
-    );
+    const dW = [...dInfo.warns].sort((a, b) => a.x - b.x);
     check(
       dW.length === 2 && dW[0].danger === true && dW[1].danger === false,
       `vùng bao lấy mình: danger = true; vùng cách xa: danger = false (${dW.map((w) => w.danger).join(", ")})`,
@@ -498,13 +560,13 @@ try {
       (await evalJs("window.__scene.dangerCues")) === cues0 + 1,
       `đúng MỘT tiếng báo cho vùng bao lấy mình (${(await evalJs("window.__scene.dangerCues")) - cues0})`,
     );
-    await sleep(500);
+    // đứng yên thêm 0,5 giây ảo (vẽ lại ở T0 + 600): KHÔNG báo lặp lại
+    const dInfo2 = await act(DRIVE("window.__T0 + 600"), "dangerpost2", "window.__T0 + 600");
     check(
       (await evalJs("window.__scene.dangerCues")) === cues0 + 1,
       "đứng yên trong vùng thêm 0,5 giây: KHÔNG báo lặp lại",
     );
     // điểm ảnh: viền của vùng bao mình là TRẮNG, viền vùng xa là màu cam nhạt (cạnh trái của mỗi vùng)
-    const dInfo2 = await act("0", "dangerpost2");
     const k2 = dInfo2.w / dInfo2.wvw;
     const edge = (w) => toPx(dInfo2, w.x - w.r, w.y);
     const eA = edge(dW[0]);
@@ -519,28 +581,48 @@ try {
       whiteA >= 12 && whiteB <= 3,
       `viền vùng bao mình trắng (+${whiteA} điểm ảnh trắng ở cạnh trái), viền vùng xa không (+${whiteB})`,
     );
-    void dInfo;
     // bước ra khỏi vùng: danger tắt, không báo thêm
-    await evalJs("(() => { const sc = window.__scene; sc.predX += 300; return 1; })()");
-    await sleep(250);
-    const out = await J("window.__scene.telegraphs.snapshot(window.__scene.time.now).warns");
+    await evalJs(
+      `(() => { const sc = window.__scene; sc.predX += 300; ${DRIVE("window.__T0 + 700")} return 1; })()`,
+    );
+    const out = await J("window.__scene.telegraphs.snapshot(window.__T0 + 700).warns");
     check(
       out.every((w) => w.danger === false) &&
         (await evalJs("window.__scene.dangerCues")) === cues0 + 1,
       "bước ra ngoài (cách 280 px): danger tắt, không báo thêm",
     );
     await evalJs("(() => { const sc = window.__scene; sc.predX -= 300; return 1; })()");
+    await thaw();
+
+    // ---- VÒNG THẬT (dây nối): vòng cập nhật CỦA CẢNH gọi `telegraphs.update(now)` để gỡ vùng báo / đạn hết hạn. Các ca trên dùng đồng hồ tay nên không thấy dòng nối này;
+    // bỏ dòng `this.telegraphs.update(now)` ở WorldScene thì vùng / đạn không bao giờ hết hạn và hai ca dưới ĐỎ. Chờ theo điều kiện, không `sleep`.
+    await clear();
+    const lw = await J(`(() => { const sc = window.__scene;
+      sc.room.emit("fx", { kind: "warn", shape: "circle", x: sc.predX + 200, y: sc.predY, r: 60, ms: 400 });
+      return sc.telegraphs.stats().warns; })()`);
+    check(lw === 1, `vòng thật: vừa phát vùng báo ms = 400 có 1 vùng sống (${lw})`);
+    check(
+      await until(async () => (await stats()).warns === 0, 30000),
+      "vòng thật: vòng cập nhật của cảnh tự gỡ vùng báo hết hạn (dây nối telegraphs.update)",
+    );
+    const lb = await J(`(() => { const sc = window.__scene;
+      sc.room.emit("fx", { kind: "bolt", x: sc.predX - 300, y: sc.predY + 100, angle: 0, speed: 800, range: 400, element: "thuy" });
+      return sc.telegraphs.stats().bolts; })()`);
+    check(lb === 1, `vòng thật: vừa phát đạn 400 px / 800 px/s có 1 đạn sống (${lb})`);
+    check(
+      await until(async () => (await stats()).bolts === 0, 30000),
+      "vòng thật: vòng cập nhật của cảnh tự gỡ đạn bay hết tầm (dây nối telegraphs.update)",
+    );
     await clear();
 
     // ---- Trần theo bậc, tái dùng, không rò, tin hỏng ----
     await clear();
     const lim = LIMITS[q];
     const before = await stats();
-    await evalJs(`(() => { const sc = window.__scene;
+    const full = await J(`(() => { const sc = window.__scene;
       for (let i = 0; i < 40; i++) sc.room.emit("fx", { kind: "warn", shape: "circle", x: sc.predX + i * 3, y: sc.predY, r: 50, ms: 2500 });
       for (let i = 0; i < 80; i++) sc.room.emit("fx", { kind: "bolt", x: sc.predX, y: sc.predY + i, angle: 0, speed: 50, range: 900 });
-      return 1; })()`);
-    const full = await stats();
+      return sc.telegraphs.stats(); })()`);
     check(
       full.warns === lim.warns && full.bolts === lim.bolts,
       `trần bậc ${q}: ${full.warns} vùng báo (<= ${lim.warns}), ${full.bolts} đạn (<= ${lim.bolts}) sau 40 + 80 tin`,
@@ -552,16 +634,13 @@ try {
     );
     const g0 = full.graphics;
     await clear();
-    await evalJs(`(() => { const sc = window.__scene;
+    const g1 = await evalJs(`(() => { const sc = window.__scene;
       for (let i = 0; i < 40; i++) sc.room.emit("fx", { kind: "warn", shape: "cone", x: sc.predX, y: sc.predY, r: 80, ms: 400 });
-      return 1; })()`);
-    check(
-      (await stats()).graphics === g0,
-      `phát lại sau khi dọn dùng lại pool (Graphics ${g0} -> ${(await stats()).graphics})`,
-    );
+      return sc.telegraphs.stats().graphics; })()`);
+    check(g1 === g0, `phát lại sau khi dọn dùng lại pool (Graphics ${g0} -> ${g1})`);
     await clear();
     const rej0 = (await stats()).rejected;
-    await evalJs(`(() => { const sc = window.__scene;
+    const bad = await J(`(() => { const sc = window.__scene;
       for (const m of [
         { kind: "warn", shape: "circle", x: NaN, y: 0, r: 10, ms: 100 },
         { kind: "warn", shape: "triangle", x: 0, y: 0, r: 10, ms: 100 },
@@ -571,8 +650,7 @@ try {
         { kind: "bolt", x: 0, y: 0, angle: NaN, speed: 100, range: 100 },
         { kind: "bolt", x: 0, y: 0, angle: 0, speed: 100, range: Infinity },
       ]) sc.room.emit("fx", m);
-      return 1; })()`);
-    const bad = await stats();
+      return sc.telegraphs.stats(); })()`);
     check(
       bad.warns === 0 && bad.bolts === 0 && bad.rejected - rej0 === 7,
       `7 tin hỏng: không vẽ gì, đếm bỏ ${bad.rejected - rej0}/7`,
@@ -580,7 +658,9 @@ try {
 
     if (q === "high" && SHOTS) {
       await clear();
-      await evalJs(`(() => { const sc = window.__scene; sc.cameras.main.centerOn(sc.predX, sc.predY);
+      // đồng hồ tay: vẽ ở T0 + 2200 ms ảo (vùng gần đầy, đạn đã bay xa) rồi chụp
+      await freeze();
+      await evalJs(`(() => { const sc = window.__scene; ${FREEZE} sc.cameras.main.centerOn(sc.predX, sc.predY);
         const x = sc.predX, y = sc.predY;
         sc.room.emit("fx", { kind: "warn", shape: "cone", x: x - 250, y: y + 10, r: 180, angle: 0, arc: 1.2, ms: 3000 });
         sc.room.emit("fx", { kind: "warn", shape: "circle", x: x + 150, y: y - 40, r: 90, ms: 3000 });
@@ -588,15 +668,15 @@ try {
         sc.room.emit("fx", { kind: "bolt", x: x - 300, y: y - 120, angle: 0.1, speed: 90, range: 700, element: "thuy" });
         sc.room.emit("fx", { kind: "bolt", x: x - 300, y: y - 90, angle: 0.1, speed: 90, range: 700, element: "hoa" });
         sc.room.emit("fx", { kind: "bolt", x: x - 300, y: y - 60, angle: 0.1, speed: 90, range: 700 });
-        return 1; })()`);
-      await sleep(2200);
+        ${DRIVE("sc.time.now + 2200")} return 1; })()`);
+      await frames(3);
       const png = await send("Page.captureScreenshot", { format: "png" });
       fs.mkdirSync(SHOTS, { recursive: true });
       fs.writeFileSync(
         path.join(SHOTS, "fx-bao-truoc-dan.png"),
         Buffer.from(png.result.data, "base64"),
       );
-      await clear();
+      await thaw();
     }
   }
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
@@ -605,14 +685,7 @@ try {
   console.error(err);
   failures++;
 } finally {
-  const exited = new Promise((res) => chrome.once("exit", res));
-  chrome.kill();
-  await Promise.race([exited, sleep(3000)]);
-  try {
-    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  } catch {
-    /* bỏ qua */
-  }
+  await cleanup();
 }
 console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
 process.exit(failures === 0 ? 0 : 1);
