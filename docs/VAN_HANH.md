@@ -556,12 +556,12 @@ Nightly `e2e:all` chỉ chạy các kịch bản có lệnh `e2e:<tên>` ở `se
 | Tệp | Kiểm gì | Dòng | Dựng trang | `sleep` cố định | Chạy cục bộ 1 lần |
 |---|---|---:|---|---:|---|
 
-**(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16, `check-anim.mjs` ở lô 25, `check-transition.mjs` ở lô 26, `check-sfx.mjs` ở lô 27, `check-lod.mjs` ở lô 28, `check-tween.mjs` ở lô 29, `check-cast-fx.mjs` ở lô 29 (B), `check-windup-fx.mjs` ở lô 30 và `check-world-fx.mjs` ở lô 31 và `check-ct2-fx.mjs` ở lô 31 (B) và `check-skill-fx.mjs` ở lô 32 (B) nên còn 3): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
+**(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16, `check-anim.mjs` ở lô 25, `check-transition.mjs` ở lô 26, `check-sfx.mjs` ở lô 27, `check-lod.mjs` ở lô 28, `check-tween.mjs` ở lô 29, `check-cast-fx.mjs` ở lô 29 (B), `check-windup-fx.mjs` ở lô 30 và `check-world-fx.mjs` ở lô 31 và `check-ct2-fx.mjs` ở lô 31 (B), `check-skill-fx.mjs` ở lô 32 (B) và `check-cultivation-fx.mjs` ở lô 32 nên còn 2): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
 
 | Tệp | Kiểm gì | Dòng | Dựng trang | `sleep` cố định | Chạy cục bộ 1 lần |
 |---|---|---:|---|---:|---|
 | `check-combat-fx.mjs` | hạt, rung, chữ bay, hồi máu, quái tan | 622 | Vite | 27 | ĐẠT (56 s) |
-| `check-cultivation-fx.mjs` | hiệu ứng tu luyện (lên cấp, đột phá) | 333 | Vite | 16 | ĐẠT (28 s) |
+| `check-cultivation-fx.mjs` | hiệu ứng tu luyện (lên cấp, đột phá) | 527 | dist tĩnh | 0 | ĐÃ NỐI lô 32 (#1577) |
 | `check-lod.mjs` | mức chi tiết theo hồ sơ chất lượng | 370 | dist tĩnh | 0 | ĐÃ NỐI lô 28 (#1577) |
 | `check-sfx.mjs` | âm thanh hiệu ứng (đếm dao động của AudioContext) | 255 | dist tĩnh | 0 | ĐÃ NỐI lô 27 (#1627) |
 | `check-transition.mjs` | chuyển cảnh qua cổng (mống mắt, giảm chuyển động) | 270 | dist tĩnh | 0 | ĐÃ NỐI lô 26 (#1625) |
