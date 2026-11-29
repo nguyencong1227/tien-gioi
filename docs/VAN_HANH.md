@@ -555,21 +555,21 @@ Nightly `e2e:all` chỉ chạy các kịch bản có lệnh `e2e:<tên>` ở `se
 | Tệp | Kiểm gì | Dòng | Dựng trang | `sleep` cố định | Chạy cục bộ 1 lần |
 |---|---|---:|---|---:|---|
 
-**(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16, `check-anim.mjs` ở lô 25, `check-transition.mjs` ở lô 26, `check-sfx.mjs` ở lô 27, `check-lod.mjs` ở lô 28 và `check-tween.mjs` ở lô 29 và `check-cast-fx.mjs` ở lô 29 (B) nên còn 7): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
+**(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16, `check-anim.mjs` ở lô 25, `check-transition.mjs` ở lô 26, `check-sfx.mjs` ở lô 27, `check-lod.mjs` ở lô 28, `check-tween.mjs` ở lô 29, `check-cast-fx.mjs` ở lô 29 (B), `check-windup-fx.mjs` ở lô 30, `check-world-fx.mjs` ở lô 31 và `check-cultivation-fx.mjs` ở lô 32 nên còn 4): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
 
 | Tệp | Kiểm gì | Dòng | Dựng trang | `sleep` cố định | Chạy cục bộ 1 lần |
 |---|---|---:|---|---:|---|
 | `check-combat-fx.mjs` | hạt, rung, chữ bay, hồi máu, quái tan | 622 | Vite | 27 | ĐẠT (56 s) |
 | `check-ct2-fx.mjs` | chuỗi tia + dấu hệ (hạt thật) | 275 | Vite | 13 | ĐẠT (31 s) |
-| `check-cultivation-fx.mjs` | hiệu ứng tu luyện (lên cấp, đột phá) | 333 | Vite | 16 | ĐẠT (28 s) |
+| `check-cultivation-fx.mjs` | hiệu ứng tu luyện (lên cấp, đột phá) | 527 | dist tĩnh | 0 | ĐÃ NỐI lô 32 (#1577) |
 | `check-lod.mjs` | mức chi tiết theo hồ sơ chất lượng | 370 | dist tĩnh | 0 | ĐÃ NỐI lô 28 (#1577) |
 | `check-sfx.mjs` | âm thanh hiệu ứng (đếm dao động của AudioContext) | 255 | dist tĩnh | 0 | ĐÃ NỐI lô 27 (#1627) |
 | `check-skill-fx.mjs` | hiệu ứng công pháp (kiếm khí, tia lửa) | 322 | Vite | 13 | ĐẠT (28 s) |
 | `check-transition.mjs` | chuyển cảnh qua cổng (mống mắt, giảm chuyển động) | 270 | dist tĩnh | 0 | ĐÃ NỐI lô 26 (#1625) |
 | `check-tween.mjs` | tween nhẹ (nhấp nhô, co giãn) | 338 | dist tĩnh | 0 | ĐÃ NỐI lô 29 (#1577) |
 | `check-warn-bolt-fx.mjs` | báo trước đòn và đạn tầm xa của quái (điểm ảnh thật) | 619 | Vite | 13 | ĐẠT (73 s) |
-| `check-windup-fx.mjs` | chiêu vận (vòng tụ khí, hạt) | 339 | Vite | 17 | ĐẠT (36 s) |
-| `check-world-fx.mjs` | đồ rơi theo độ hiếm, nhặt đồ, cổng truyền tống | 350 | Vite | 12 | ĐẠT (45 s) |
+| `check-windup-fx.mjs` | chiêu vận (vòng tụ khí, hạt) | 440 | dist tĩnh | 0 | ĐÃ NỐI lô 30 (#1577) |
+| `check-world-fx.mjs` | đồ rơi theo độ hiếm, nhặt đồ, cổng truyền tống | 520 | dist tĩnh | 0 | ĐÃ NỐI lô 31 (#1577) |
 
 **(c) SỬA TRƯỚC KHI NỐI (2 tệp): đỏ hoặc chập chờn cục bộ:**
 
