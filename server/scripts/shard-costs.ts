@@ -86,6 +86,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:chieu-vo-sac": 12,
   "e2e:quick-labels": 12,
   "e2e:chat-luong": 11,
+  "e2e:sfx": 10,
   "e2e:dau-thai-moi": 9,
   "e2e:quest-log": 9,
   "e2e:chat-title": 8,
