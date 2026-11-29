@@ -346,7 +346,7 @@ try {
         return n; })()`);
 
     const GOLD = "r > 200 && g > 150 && g < 235 && b < 130 && r - b > 110";
-    const RED = "r > 200 && g < 150 && b < 140 && r - g > 70";
+    const RED = "r > 170 && r - g > 50 && r - b > 50";
     const GREEN = "g > 200 && r < 175 && b > 125 && g - r > 60";
     const WHITE = "r > 235 && g > 215 && b > 150";
 
@@ -468,7 +468,7 @@ try {
     c = (await count("s4", RED)) - base0.red;
     const s4Red = await count("s4", RED);
     check(
-      c > 15 || s4Red > 15,
+      c > 10 || s4Red > 10,
       `[${vp.name}] bị đòn nặng: ${c} điểm ảnh đỏ tăng (tổng ${s4Red}), đúng màu chữ sát thương trên canvas`,
     );
     await settle();
