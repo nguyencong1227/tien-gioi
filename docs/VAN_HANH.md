@@ -558,11 +558,10 @@ Nightly `e2e:all` chỉ chạy các kịch bản có lệnh `e2e:<tên>` ở `se
 | `check-aim-mode.mjs` | CHẾ ĐỘ NHẮM theo mục 26 (`auto-target.ts`): mặc định Tự động, tự nhắm quái gần nhất | 504 | dist tĩnh | 26 | ĐẠT (38 s) |
 | `check-sheet-swipe.mjs` | vuốt tiêu đề để đóng tấm (cảm ứng thật qua CDP) | 344 | Vite | 17 | ĐẠT (185 s) |
 
-**(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16 nên còn 13): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
+**(b2) Nối lô sau, ưu tiên thấp (14 tệp lúc lập bảng; `check-limbo-fx.mjs` ĐÃ NỐI ở lô 16 và `check-anim.mjs` ở lô 25 nên còn 12): đo hiệu ứng (hạt, emitter, hoạt ảnh, âm thanh).** Đều ĐẠT cục bộ nhưng đo `__fx.stats()` / hạt Phaser / CSS theo đồng hồ nên dễ lệch ở khung chậm: mỗi tệp cần ma trận `--slow-frame` TRƯỚC khi nối, làm sau nhóm (b1):
 
 | Tệp | Kiểm gì | Dòng | Dựng trang | `sleep` cố định | Chạy cục bộ 1 lần |
 |---|---|---:|---|---:|---|
-| `check-anim.mjs` | hoạt ảnh người chơi bị đánh / gục | 272 | Vite | 10 | ĐẠT (8 s) |
 | `check-cast-fx.mjs` | hiệu ứng dùng chiêu (12 chiêu: hạt, ngân sách emitter) | 286 | Vite | 8 | ĐẠT (45 s) |
 | `check-combat-fx.mjs` | hạt, rung, chữ bay, hồi máu, quái tan | 622 | Vite | 27 | ĐẠT (56 s) |
 | `check-ct2-fx.mjs` | chuỗi tia + dấu hệ (hạt thật) | 275 | Vite | 13 | ĐẠT (31 s) |
