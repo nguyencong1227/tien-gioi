@@ -335,6 +335,18 @@ try {
       r.snap.length >= Math.min(lim.total, 16),
       `đạn của mình KHÔNG bị bóp xuống dưới trần chung (${r.snap.length})`,
     );
+    // 7. VÒNG THẬT (A, #1577): các ca trên gọi `p.update(t0 + dt)` THẲNG nên đột biến bỏ dòng nối `this.pbolts.update(now)` ở vòng cập nhật của cảnh (`stepTransientFx`) vẫn XANH.
+    // Ở đây KHÔNG đặt `sc.time.now`, KHÔNG gọi `update`: phát bằng đồng hồ THẬT rồi chờ TRẠNG THÁI CUỐI vĩnh viễn (đạn hết hạn và được vòng cảnh gỡ, alive === 0), hạn chờ lớn 30 s.
+    await reset();
+    r = await emitOne(bolt(", ms: 300"));
+    check(
+      r.s.alive === 1,
+      `vòng thật: đạn vừa phát đang được giữ (giữ ${r.s.alive}; không thì ca chờ gỡ bên dưới thành rỗng)`,
+    );
+    check(
+      await until(async () => (await evalJs("window.__scene.pbolts.stats().alive")) === 0, 30000),
+      "vòng thật: đạn hết hạn được gỡ bởi vòng cập nhật CỦA CẢNH (không ai gọi update thay)",
+    );
     if (q === "high" && SHOTS) {
       await reset();
       await evalJs(`(() => { const sc = window.__scene; sc.cameras.main.centerOn(sc.predX + 150, sc.predY); const x = sc.predX, y = sc.predY;
