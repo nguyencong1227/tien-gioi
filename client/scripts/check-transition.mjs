@@ -224,17 +224,14 @@ async function main() {
       check(!dark(c0) && !dark(m0), `ban đầu: góc ${c0} và tâm ${m0} không đen`);
 
       // 2) Mống mắt (mặc định): nửa chừng, MÉP đen nhưng TÂM vẫn thấy cảnh; khép hẳn thì đen toàn bộ và hiện tên bản đồ
-      await evalJs(`window.__ui.showTransition("Hắc Phong Cốc"); 1`);
-      // Chờ chuyển động --iris-r xuất hiện trên overlay
-      await until(
-        async () =>
-          evalJs(
-            `document.getAnimations().some((a) => a.effect && a.effect.target === document.getElementById("transition-overlay"))`,
-          ),
-        3000,
-        "chờ transition overlay animation",
-      );
-      const props = await freezeAt(300);
+      const props = await evalJs(`(() => {
+        window.__ui.showTransition("Hắc Phong Cốc");
+        const o = document.getElementById("transition-overlay");
+        void o.offsetWidth;
+        const list = document.getAnimations().filter((a) => a.effect && a.effect.target === o);
+        for (const a of list) { a.pause(); a.currentTime = 300; }
+        return list.map((a) => a.transitionProperty);
+      })()`);
       check(
         props.includes("--iris-r"),
         `đang chạy chuyển động --iris-r (${props.join(",") || "không có"})`,
@@ -339,15 +336,14 @@ async function main() {
         "chờ bật giảm chuyển động",
       );
 
-      await evalJs(`window.__ui.showTransition("Hắc Phong Cốc"); 1`);
-      await until(
-        async () =>
-          evalJs(
-            `document.getAnimations().some((a) => a.effect && a.effect.target === document.getElementById("transition-overlay"))`,
-          ),
-        3000,
-        "chờ transition overlay animation (reduced)",
-      );
+      const fp = await evalJs(`(() => {
+        window.__ui.showTransition("Hắc Phong Cốc");
+        const o = document.getElementById("transition-overlay");
+        void o.offsetWidth;
+        const list = document.getAnimations().filter((a) => a.effect && a.effect.target === o);
+        for (const a of list) { a.pause(); a.currentTime = 150; }
+        return list.map((a) => a.transitionProperty);
+      })()`);
 
       const styles = await J(
         `(() => {
@@ -363,7 +359,6 @@ async function main() {
         styles.dur === "0.3s" && styles.prop === "opacity",
         `giảm chuyển động: mờ dần ${styles.dur} trên ${styles.prop} (không phải 0,01 ms của quy tắc toàn cục)`,
       );
-      const fp = await freezeAt(150);
       check(
         fp.includes("opacity"),
         `đang chạy chuyển động opacity (${fp.join(",") || "không có"})`,
