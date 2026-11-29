@@ -198,30 +198,42 @@ async function main() {
       };
 
       /**
-       * Đếm số lần cổng cập nhật hoạt ảnh (`WorldScene.animDue`: hồ sơ chất lượng `farAnimHz` + khoảng cách tới mình, dùng đúng đường chạy thật) cho phép cập nhật trong `ms` mili giây trên ĐỒNG HỒ ẢO 60 Hz
-       * (16,67 ms mỗi khung), tất định và KHÔNG phụ thuộc tốc độ khung thật: đo bằng số lần `updatePlayerAnim` / `updateMonsterAnim` thật trong 2 giây đồng hồ thật thì máy tải (mỗi khung 130-250 ms) làm khung thật
-       * chậm hơn chu kỳ 1/8 giây nên thực thể ở xa cũng được cập nhật mỗi khung và ca kiểm đỏ oan (8 / 12 lượt ở máy tải 35-45, mọi mức `--slow-frame`).
+       * Đếm số lần cập nhật hoạt ảnh THẬT của từng thực thể trong `ms` ms đồng hồ ẢO: chạy ĐÚNG vòng cập nhật của cảnh (`sc.update`, qua `syncPlayers` / `syncMonsters` và cổng `animDue`:
+       * hồ sơ chất lượng `farAnimHz` + khoảng cách tới mình) đồng bộ trong MỘT lượt chạy trong trang với giờ ảo 60 Hz (đặt `sc.time.now`, 16,67 ms mỗi khung), rồi đếm số lần
+       * `updatePlayerAnim` / `updateMonsterAnim` được gọi cho thực thể đó. Tất định và KHÔNG phụ thuộc tốc độ khung thật (đo theo giờ tường thì khung chậm hơn chu kỳ 1/8 giây làm thực thể ở xa
+       * cũng được cập nhật mỗi khung và ca kiểm đỏ oan: 8 / 12 lượt ở máy tải 35-45). Bản trước chỉ gọi RIÊNG `sc.animDue(e)` nên bỏ cổng đó khỏi `syncPlayers` / `syncMonsters` (mọi thực thể cập
+       * nhật mỗi khung) vẫn XANH: đột biến của A cho cả hai chỗ gọi đều xanh; đếm qua `sc.update` thật thì đỏ.
        */
       const countAnim = (botIds, ms) =>
         evalJs(`(() => {
           const sc = window.__scene, real = sc.time.now, out = {}, step = 1000 / 60;
-          let frames = 0;
+          const ents = new Map(); // thực thể -> [id, số lần cập nhật hoạt ảnh thật]
+          const savedAt = new Map();
           for (const id of ${JSON.stringify(botIds)}) {
             const e = sc.players.get(id) || sc.monsters.get(id);
             if (!e) { out[id] = -1; continue; }
-            const saved = e.lastAnimAt;
+            savedAt.set(id, e.lastAnimAt);
             e.lastAnimAt = -1e9; // lần đầu luôn được phép, như thực thể mới
-            let n = 0;
-            frames = 0;
+            ents.set(e, [id, 0]);
+          }
+          const wrap = (orig) => function (e, ...rest) { const r = ents.get(e); if (r) r[1]++; return orig.call(this, e, ...rest); };
+          const origP = sc.updatePlayerAnim, origM = sc.updateMonsterAnim;
+          sc.updatePlayerAnim = wrap(origP);
+          sc.updateMonsterAnim = wrap(origM);
+          let frames = 0;
+          try {
             for (let t = 0; t < ${ms}; t += step) {
               sc.time.now = real + t;
               frames++;
-              if (sc.animDue(e)) n++;
+              sc.update(real + t, step);
             }
-            e.lastAnimAt = saved;
-            out[id] = n;
+          } finally {
+            delete sc.updatePlayerAnim; // trả về phương thức của lớp (bản bọc nằm trên thực thể cảnh)
+            delete sc.updateMonsterAnim;
+            sc.time.now = real;
+            for (const [e, [id]] of ents) e.lastAnimAt = savedAt.get(id);
           }
-          sc.time.now = real;
+          for (const [, [id, n]] of ents) out[id] = n;
           out.__frames = frames;
           return JSON.stringify(out);
         })()`).then((v) => JSON.parse(v));
@@ -282,6 +294,34 @@ async function main() {
         c[NEAR] >= 2.5 * c[FAR],
         `bậc Thấp: thực thể gần cập nhật ${c[NEAR]} lần / 2 s (đồng hồ ảo 60 Hz), gấp >= 2,5 lần thực thể xa (${c[FAR]})`,
       );
+      // 1b) Quái cũng đi qua cổng hoạt ảnh (`syncMonsters` -> `animDue`): một con ở xa 440 px, một con gần; bỏ cổng ở `syncMonsters` thì quái xa cập nhật mỗi khung (bản trước chỉ đếm người chơi)
+      await evalJs(`(() => { const sc = window.__scene, me = sc.me();
+        sc.state.monsters.set("m-anim-far", { kind: "tho", x: me.x + 440, y: me.y, hp: 40, maxHp: 40, angle: 0 });
+        sc.state.monsters.set("m-anim-near", { kind: "tho", x: me.x + 100, y: me.y + 60, hp: 40, maxHp: 40, angle: 0 }); return 1; })()`);
+      await until(
+        async () =>
+          Boolean(
+            await evalJs(
+              "Boolean(window.__scene.monsters.get('m-anim-far') && window.__scene.monsters.get('m-anim-near'))",
+            ),
+          ),
+        5000,
+        "quái đo hoạt ảnh đã hiện",
+      );
+      await frames(3);
+      const cm = await countAnim(["m-anim-far", "m-anim-near"], 2000);
+      checkVp(
+        cm["m-anim-far"] > 0 && cm["m-anim-far"] <= 8 * 2 + 3,
+        `bậc Thấp (8 Hz): QUÁI xa cập nhật ${cm["m-anim-far"]} lần / 2 s (<= 19)`,
+      );
+      checkVp(
+        cm["m-anim-near"] >= 2.5 * cm["m-anim-far"],
+        `bậc Thấp: QUÁI gần cập nhật ${cm["m-anim-near"]} lần / 2 s, gấp >= 2,5 lần quái xa (${cm["m-anim-far"]})`,
+      );
+      await evalJs(
+        `(() => { const m = window.__scene.state.monsters; m.delete("m-anim-far"); m.delete("m-anim-near"); return 1; })()`,
+      );
+      await frames(3);
       await setQuality("mid");
       c = await countAnim([FAR, NEAR], 2000);
       checkVp(
