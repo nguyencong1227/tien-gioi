@@ -235,6 +235,32 @@ async function main() {
           return 1;
         })()`);
       const castSeen = () => evalJs(`window.__castSeen`);
+      // Trạng thái SỐNG NGẮN của thanh (tên chiêu 800 ms + 500 ms giữ, chớp gầm, chớp cuồng nộ) đo bằng ĐỒNG HỒ ẢO trong MỘT lượt chạy trong trang (bài học #1577): phát `fx` rồi, tại từng mốc `atMs`
+      // (ms kể từ lúc phát, theo đồng hồ cảnh), đưa `now` thẳng vào `modelOf` + `bossBar.update` và đọc DOM ngay (đồng bộ, vòng cập nhật thật không chen giữa). Đọc bằng nhiều lệnh CDP rời thì
+      // ở máy tải / MỘT lõi trang đứng hình tới cả giây giữa hai lệnh, trạng thái hết hạn trước lệnh đọc và ca kiểm đỏ oan (đã đo: 'chiêu lạ' / 'bossPhase: chớp' / 'bossEnrage: chớp').
+      const virtualBar = (msg, atMs) =>
+        evalJs(`(() => {
+          const sc = window.__scene, t0 = sc.time.now, m = sc.state.monsters.get("m1");
+          const cand = { id: "m1", kind: m.kind, hp: m.hp, maxHp: m.maxHp };
+          const read = () => {
+            const r = document.getElementById("boss-bar");
+            return {
+              cast: document.getElementById("boss-bar-cast").textContent,
+              roaring: r.classList.contains("roaring"),
+              flash: r.classList.contains("enrage-flash"),
+              enrage: !document.getElementById("boss-bar-enrage").hidden,
+            };
+          };
+          const out = [];
+          try {
+            sc.onFx(${JSON.stringify(msg)});
+            for (const dt of ${JSON.stringify(atMs)}) {
+              sc.bossBar.update(sc.bossFx.modelOf(cand, t0 + dt));
+              out.push(read());
+            }
+          } finally { sc.time.now = t0; }
+          return out;
+        })()`);
 
       // ---- không trùm / trùm ngoài tầm: không có thanh ----
       await clearBosses();
@@ -304,13 +330,13 @@ async function main() {
         b.cast === "" && !b.castBar,
         `hết chiêu (+ thời gian giữ): tên chiêu tắt ("${b.cast}")`,
       );
-      await watchCast();
-      await fx({ kind: "bossCast", by: "m1", x: 0, y: 0, ability: "chieu_la", ms: 800 });
-      await until(async () => (await castSeen()).texts.length > 0, 8000);
-      seen = await castSeen();
+      const [unk] = await virtualBar(
+        { kind: "bossCast", by: "m1", x: 0, y: 0, ability: "chieu_la", ms: 800 },
+        [100],
+      );
       check(
-        seen.texts.includes("Đang vận: Đang vận chiêu"),
-        `chiêu lạ vẫn báo 'Đang vận chiêu' (không im lặng): "${seen.texts.join(" | ")}"`,
+        unk.cast === "Đang vận: Đang vận chiêu",
+        `chiêu lạ vẫn báo 'Đang vận chiêu' (không im lặng): "${unk.cast}"`,
       );
 
       // ---- hoạt ảnh gồng / đáp trên THÂN trùm (boss-cast-anim.ts): co thấp + nở ngang + ánh đỏ cam, đáp bật vươn rồi trả về ----
@@ -459,8 +485,12 @@ async function main() {
         );
       // ---- bossPhase / bossEnrage ----
       await sfxLog();
-      await fx({ kind: "bossPhase", by: "m1", x: bx, y: by, phase: 1 });
-      check((await barUntil((x) => x.roaring, 8000)).roaring, "bossPhase: thanh chớp");
+      const [roar, roarOver] = await virtualBar(
+        { kind: "bossPhase", by: "m1", x: bx, y: by, phase: 1 },
+        [100, 10_000],
+      );
+      check(roar.roaring, "bossPhase: thanh chớp");
+      check(!roarOver.roaring, "bossPhase: 10 giây sau (đồng hồ ảo) thanh hết chớp");
       let snd = await sfxUntil("phase");
       check(
         snd.some((x) => x.kind === "phase"),
@@ -468,9 +498,15 @@ async function main() {
       );
       check(!(await barUntil((x) => !x.roaring)).roaring, "hết tiếng gầm: thanh hết chớp");
       check(!(await bar()).enrage, "chưa cuồng nộ: không có chỉ báo");
-      await fx({ kind: "bossEnrage", by: "m1", x: bx, y: by });
-      b = await barUntil((x) => x.enrage && x.flash, 8000);
-      check(b.enrage && b.flash, "bossEnrage: chỉ báo 'Cuồng nộ' bằng chữ + chớp");
+      const [rage, rageOver] = await virtualBar(
+        { kind: "bossEnrage", by: "m1", x: bx, y: by },
+        [100, 10_000],
+      );
+      check(rage.enrage && rage.flash, "bossEnrage: chỉ báo 'Cuồng nộ' bằng chữ + chớp");
+      check(
+        rageOver.enrage && !rageOver.flash,
+        "bossEnrage: 10 giây sau (đồng hồ ảo) hết chớp mà chỉ báo cuồng nộ vẫn còn",
+      );
       snd = await sfxUntil("enrage");
       check(
         snd.some((x) => x.kind === "enrage"),
