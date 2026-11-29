@@ -1033,6 +1033,15 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 | Huyết Hải Lão Ma | 25 | 0 | 26 | 26 (100%) |
 | Huyết Ma Hộ Pháp | 149 | 0 | 154 | 154 (100%) |
 
+### 4. Hồi máu "cắt được" (chiêu `heal`, #1606)
+
+Số lần trùm HỒI được / số lần đội CẮT được, trung bình mỗi trận (mọi trận, thắng hay không), cùng giả định mục 1 (đứng yên đánh thường, không né): đội thật né nên dồn sát thương chậm hơn, số "cắt" ở đây là cận trên. `0 / 0` = trùm chưa kịp vận chiêu hồi trước khi chết (hồi chỉ mở từ giai đoạn hoặc khi khí huyết đã mất đủ lượng sắp hồi).
+
+| Trùm | 1 người | 2 người | 3 người | 4 người |
+|---|---|---|---|---|
+| Thiên Lang Vương | 1 / 0 | 0,3 / 1 | 0 / 0 | 0 / 0 |
+| Huyết Hải Lão Ma | 0 / 2 | 0 / 1 | 0 / 1 | 0 / 1 |
+
 **Không vi phạm bất biến nào** (mọi đòn <= ngưỡng, bot né hoàn hảo không bị trúng, bot đứng yên bị trúng).
 
 
