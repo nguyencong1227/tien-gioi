@@ -10,8 +10,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(here, "dung-tileset-world.py");
 const SRC = process.env.NINJA_ADVENTURE_SRC ?? "/mnt/data/assets-src/ninja-adventure";
-// Bản đồ có bảng màu riêng (thêm bản đồ mới: thêm id ở đây VÀ khoá trong PALETTES / MAP_PREVIEW_BOX của dung-tileset-world.py; Lang Hoang và Uy Vân Kinh từ #1467).
-const MAP_IDS = ["lac_ha", "hac_phong", "am_suong", "han_van", "lang_hoang", "uy_van"];
+// Bản đồ có bảng màu riêng (thêm bản đồ mới: thêm id ở đây VÀ khoá trong PALETTES / MAP_PREVIEW_BOX của dung-tileset-world.py; Lang Hoang và Uy Vân Kinh từ #1467, Triều Khư từ #1662).
+const MAP_IDS = ["lac_ha", "hac_phong", "am_suong", "han_van", "lang_hoang", "uy_van", "trieu_khu"];
 const hasPillow =
   spawnSync("python3", ["-I", "-c", "import PIL"], { encoding: "utf8" }).status === 0;
 const hasSource = [
@@ -42,7 +42,7 @@ describe("dung-tileset-world.py: cam kết bố cục (đọc mã, chạy đư�
     expect(builder).toMatch(/spacing: 2\b/);
   });
 
-  it("đủ sáu bản đồ có bảng màu riêng, mỗi bản đồ đủ nhóm màu (cỏ, đất, bụi, cát, nước)", () => {
+  it("đủ bảy bản đồ có bảng màu riêng, mỗi bản đồ đủ nhóm màu (cỏ, đất, bụi, cát, nước)", () => {
     for (const id of MAP_IDS) {
       expect(code).toContain(`"${id}": {`);
     }
@@ -98,7 +98,7 @@ describe.skipIf(!can)("dung-tileset-world.py: dựng thật + tự kiểm", () =
   const run = (out: string) =>
     spawnSync("python3", ["-I", SCRIPT, "--src", SRC, "--out", out], { encoding: "utf8" });
 
-  it("dựng đủ 6 ảnh, mỗi ảnh nhỏ (< 30 KB) và đúng cỡ đùn mép 396 x 504", () => {
+  it("dựng đủ 7 ảnh, mỗi ảnh nhỏ (< 30 KB) và đúng cỡ đùn mép 396 x 504", () => {
     const r = run(dir);
     expect(r.status, r.stderr).toBe(0);
     for (const id of MAP_IDS) {
@@ -159,6 +159,7 @@ describe.skipIf(!can)("dung-tileset-world.py: dựng thật + tự kiểm", () =
   const VIEWS = [
     ["lang_hoang", "07-lang-hoang-truoc-sau.png"],
     ["uy_van", "08-uy-van-truoc-sau.png"],
+    ["trieu_khu", "09-trieu-khu-truoc-sau.png"],
   ] as const;
   it("--map-view <id> ghi ảnh trước / sau (PNG, vùng bản đồ thật) == ảnh trong docs; id không có bảng màu thì lỗi, không ghi ảnh", () => {
     for (const [id, doc] of VIEWS) {
