@@ -281,7 +281,8 @@ async function main() {
     const amb = await burst(60, "{}", "ambient-glimmer");
     must(amb === 14, `ưu tiên 0 (môi trường): chỉ dùng tới 60 % trần emitter (14/24), nhận ${amb}`);
     ok("ưu tiên 0 (môi trường) bị chặn ở 60 % trần (14 emitter)");
-    await sleep(1300);
+    // Chờ THEO ĐIỀU KIỆN thay `sleep(1300)`: ca sau đếm đúng 4 / 10 emitter nên ngân sách phải về 0 (hạt sống theo đồng hồ Phaser đã kẹp, chậm hơn giờ tường khi trang bận)
+    await T.waitFor(`window.__fx.stats().liveEmitters === 0`, "ngân sách emitter về 0 trước Ca 3");
 
     // ---------------- Ca 3: đổi bậc chất lượng ----------------
     out("\n--- Ca 3: ngân sách theo bậc (Thấp 4 emitter, Vừa 10) ---");
@@ -289,10 +290,10 @@ async function main() {
     await T.waitFor(shown("set-quality"), "ô chất lượng hiện");
     await setQuality("low");
     must((await burst(30, "{}")) === 4, "Thấp: chỉ 4 emitter");
-    await sleep(700);
+    await T.waitFor(`window.__fx.stats().liveEmitters === 0`, "emitter bậc Thấp hết");
     await setQuality("mid");
     must((await burst(30, "{}")) === 10, "Vừa: 10 emitter");
-    await sleep(700);
+    await T.waitFor(`window.__fx.stats().liveEmitters === 0`, "emitter bậc Vừa hết");
     await setQuality("high");
     ok("Thấp 4 / Vừa 10 / Cao 24 emitter đúng ngân sách");
 
@@ -318,27 +319,35 @@ async function main() {
 
     // ---------------- Ca 5: chữ bay ----------------
     out("\n--- Ca 5: chữ bay BitmapText (trần damageNumbers = 28 ở bậc Cao) ---");
-    const n0 = await countOf("BitmapText");
-    const spawned = await fx(
-      `(() => { let ok = 0; for (let i = 0; i < 100; i++) if (fx.floatNumber(String(100 + i), window.__scene.predX + (i % 10) * 6, window.__scene.predY - 30, { color: 0xffffff, size: 15 })) ok++; return ok; })()`,
-    );
+    // Sinh VÀ đọc trong CÙNG MỘT lần đánh giá (một tác vụ, chưa có khung nào chạy): chữ bay sống 800 ms theo đồng hồ Phaser nên đọc `stats()` / đếm đối tượng bằng các lệnh CDP rời nhau
+    // (mỗi lệnh chờ cả một khung ở máy tải nặng) để chữ hết hạn TRƯỚC lúc đọc (đo ở một lõi: `floatsActive` 0 thay vì 28, run CI 46503003135 chỉ xanh ở lần thử lại).
+    const five = (await fx(`(() => {
+      const count = () => window.__scene.children.list.filter((c) => c.type === 'BitmapText').length;
+      const n0 = count();
+      let ok = 0;
+      for (let i = 0; i < 100; i++) if (fx.floatNumber(String(100 + i), window.__scene.predX + (i % 10) * 6, window.__scene.predY - 30, { color: 0xffffff, size: 15 })) ok++;
+      return { spawned: ok, bt: count() - n0, st: fx.stats() };
+    })()`)) as { spawned: number; bt: number; st: any };
+    const spawned = five.spawned;
     must(spawned === 28, `100 chữ cùng lúc -> chỉ 28 được nhận, nhận ${spawned}`);
-    const bt = (await countOf("BitmapText")) - n0;
+    const bt = five.bt;
     must(bt <= 28, `số BitmapText tạo ra <= 28: ${bt}`);
-    const st = await fx(`fx.stats()`);
+    const st = five.st;
     must(
       st.floatsActive === 28 && st.floatsDropped === 72,
       `đang bay 28, bỏ 72: ${JSON.stringify(st)}`,
     );
     ok(`100 chữ -> 28 bay, 72 bị bỏ, chỉ tạo ${bt} đối tượng BitmapText`);
-    await sleep(1100);
+    // Chờ THEO ĐIỀU KIỆN thay `sleep(1100)`: chữ sống 800 ms theo đồng hồ Phaser (chậm hơn giờ tường ở khung chậm)
+    await T.waitFor(`window.__fx.stats().floatsActive === 0`, "hết 800 ms: không còn chữ nào bay");
     must((await fx(`fx.stats().floatsActive`)) === 0, "hết 800 ms: không còn chữ nào bay");
     const created1 = await fx(`fx.stats().floatsCreated`);
     for (let r = 0; r < 5; r++) {
       await fx(
         `(() => { for (let i = 0; i < 28; i++) fx.floatNumber('9', window.__scene.predX, window.__scene.predY, { color: 0xffd34d, size: 20 }); return 1; })()`,
       );
-      await sleep(900);
+      // Đợt sau phải TÁI DÙNG đối tượng của đợt trước: chờ đợt trước bay hết (thay `sleep(900)` cố định)
+      await T.waitFor(`window.__fx.stats().floatsActive === 0`, `đợt ${r + 1} bay hết`);
     }
     must(
       (await fx(`fx.stats().floatsCreated`)) === created1,
@@ -349,25 +358,28 @@ async function main() {
     );
 
     // onHitFx thật của WorldScene (đường sát thương) dùng lõi mới; chữ của mình bị đánh (ưu tiên 2) thay chữ cũ khi đầy
-    await fx(
-      `(() => { for (let i = 0; i < 28; i++) fx.floatNumber('1', 0, 0, { color: 0xffffff, size: 15 }); return 1; })()`,
-    );
-    const before2 = await fx(`fx.stats().floatsActive`);
-    await T.ev(
-      `(() => { const s = window.__scene; s.onHitFx({ target: s.sid, amount: 77, x: s.predX, y: s.predY - 20, crit: true, toPlayer: true }); })(); 1`,
-    );
-    const after2 = await fx(`fx.stats()`);
+    // Cũng MỘT lần đánh giá: lấp đầy 28, đọc, cho `onHitFx` chạy, đọc lại và lấy nhãn chí mạng trước khi có khung nào chạy (cùng lý do với Ca 5 ở trên: chữ hết hạn giữa các lệnh CDP rời nhau).
+    const hit = (await T.ev(`(() => {
+      const fx = window.__fx, s = window.__scene;
+      for (let i = 0; i < 28; i++) fx.floatNumber('1', 0, 0, { color: 0xffffff, size: 15 });
+      const before = fx.stats().floatsActive;
+      s.onHitFx({ target: s.sid, amount: 77, x: s.predX, y: s.predY - 20, crit: true, toPlayer: true });
+      const after = fx.stats().floatsActive;
+      const label = s.children.list.filter((c) => c.type === 'BitmapText' && c.visible).map((c) => c.text).filter((t) => t.includes('Bạo')).pop();
+      return { before, after, label };
+    })()`)) as { before: number; after: number; label: string | undefined };
+    const before2 = hit.before;
+    const after2 = { floatsActive: hit.after };
     must(
       before2 === 28 && after2.floatsActive === 28,
       `đầy: chữ của mình thay chữ cũ, vẫn 28: ${before2} -> ${after2.floatsActive}`,
     );
     ok("onHitFx thật (mình bị đánh, 'Bạo! 77') dùng lõi mới; đầy thì thay chữ cũ nhất");
-    const label = await T.ev(
-      `window.__scene.children.list.filter((c) => c.type === 'BitmapText' && c.visible).map((c) => c.text).filter((t) => t.includes('Bạo')).pop()`,
-    );
+    const label = hit.label;
     must(label === "Bạo! 77", `nhãn chí mạng in đủ glyph tiếng Việt: ${label}`);
     ok(`nhãn chí mạng: "${label}"`);
-    await sleep(1000);
+    // Chờ THEO ĐIỀU KIỆN thay `sleep(1000)`: chữ bay hết trước khi sang Ca 6
+    await T.waitFor(`window.__fx.stats().floatsActive === 0`, "chữ bay hết trước Ca 6");
 
     // ---------------- Ca 6: giải phóng sạch ----------------
     out("\n--- Ca 6: đóng lõi hiệu ứng giải phóng sạch ---");
