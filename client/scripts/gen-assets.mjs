@@ -4629,6 +4629,29 @@ function drawItemIcon(id) {
     s.line(9, 7, 11, 3.6, 0xffffff, 1, 220); // tia sát khí
     s.line(15, 17, 17.4, 20.6, 0xffffff, 1, 220);
     s.set(9.4, 10.4, 0xffffff, 240);
+  } else if (id === "manh_xich_phong_an") {
+    // Mảnh xích phong ấn (#1703 lát 10-C, ẢNH TẠM): hai mắt xích sắt xanh nối nhau bị gãy một đầu, sương băng bám mép, một vạch khắc nhỏ
+    s.circle(12, 12.4, 10.6, 0x8a96a8, 22);
+    s.ellipse(8.6, 11, 6.4, 4.4, 0x2e3644);
+    s.ellipse(8.6, 11, 5.4, 3.4, 0x8a96a8);
+    s.ellipse(8.6, 11, 2.6, 1.4, 0x181c26);
+    s.ellipse(16, 14.4, 6.2, 4.2, 0x2e3644);
+    s.ellipse(16, 14.4, 5.2, 3.2, 0x7a8698);
+    s.ellipse(16, 14.4, 2.4, 1.3, 0x181c26);
+    s.tri(19.6, 12.2, 22.2, 15.6, 18.6, 15.6, 0x2e3644); // đầu gãy lởm chởm
+    s.line(6.4, 9, 6.4, 10.4, 0x3a4252, 1);
+    s.set(11, 8.6, 0xdff4fc, 230); // sương băng
+    s.set(12.2, 17.6, 0xdff4fc, 200);
+  } else if (id === "la_kho_hinh_cua") {
+    // Lá khô vẽ hình cánh cửa (#1703 lát 10-C, ẢNH TẠM): lá hòe khô vàng, gân giữa, một nét mực hình cánh cửa nhỏ treo lơ lửng
+    s.circle(12, 12.4, 10.4, 0xc8b060, 18);
+    s.ellipse(12, 12.4, 6.4, 9.4, 0x6a5420);
+    s.ellipse(12, 12.4, 5.6, 8.6, 0xc8b060);
+    s.line(12, 4.2, 12, 20.6, 0x8a7430, 1);
+    s.rect(9.6, 8.6, 4.8, 6.2, 0x2a2a30); // khung cửa mực
+    s.rect(10.4, 9.4, 3.2, 4.6, 0xc8b060);
+    s.line(12, 9.4, 12, 14, 0x2a2a30, 0.8);
+    s.set(8, 17, 0x9a7a30, 220);
   } else if (id === "gai_doc_hat_vuong") {
     // Gai Độc Hạt Vương (#1663 lát 8-B1, B vẽ riêng 30/11): gai móc cong như ngạnh đuôi bọ cạp (từ đế giáp ở dưới trái vòng lên đỉnh rồi chúc mũi xuống), đen lục bóng, mũi nhọn ứa giọt độc xanh
     const arc = [];
@@ -7022,6 +7045,9 @@ function buildAtlas() {
     "manh_bia_chan_cua",
     // Vật phẩm cốt truyện chương 9 (#1703 lát 9-C, ảnh TẠM của A, B vẽ lại nếu muốn)
     "manh_tan_bia_kiem_trach",
+    // Vật phẩm cốt truyện chương 10 (#1703 lát 10-C, ảnh TẠM của A, B vẽ lại nếu muốn)
+    "manh_xich_phong_an",
+    "la_kho_hinh_cua",
     "kiem_hat_vi",
     "bao_sa_giap",
     "kim_sa_phu",

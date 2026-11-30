@@ -97,6 +97,15 @@ const ORIG_INTROS: Record<string, string> = {
     "Bia khắc năm cái tên. Dòng cuối bị đục đi, khắc lại, rồi lại đục. Người đục không phải kẻ thù: là chính người khắc.",
   doi_truong_tuan_tieu_phong:
     "Ta là Hạ Tòng, đội trưởng tuần ải. Đội tuần của ta đi sáu người mỗi đêm, sáng ra đếm lại thì thiếu một, mà không ai nhớ người đó tên gì.",
+  // Bốn NPC mới trạm Bến Cuối (#1703 lát 10-C): chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  lao_do_ben_cuoi:
+    "Bến này là chỗ cuối. Ta chở người qua sông từ lâu lắm, giờ không còn sông để chở, chỉ còn cánh cửa phía trên kia. Ngươi tới đây là đi hết đường rồi.",
+  ninh_tam_sinh:
+    "Ta đứng dưới gốc hòe này từ rất lâu, lâu hơn trí nhớ của chính ta. Đừng sợ: hồn không chịu tan thì không hại ai, chỉ đợi.",
+  phong_chu_tam_thien:
+    "Ta là Phong chủ của Tầm Thiên Hội. Chúng ta không giấu mình nữa: Bến Cuối là nơi cuối cùng, và cánh cửa trên kia là việc cuối cùng.",
+  nguoi_dem_nam:
+    "Ta ngồi bậc cuối Vọng Thiên Đài đếm năm: một vạch cho mỗi năm cửa trời còn đóng. Vạch đã kín cả cây quạt này, ta vẫn chưa dám ngừng.",
   // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): chốt chặn giữ dòng giới thiệu (Cố Tẫn: lời gặp nguyên văn của nguồn)
   do_uy_uy_van:
     "Kinh đô này bình yên là nhờ huyết trận. Ngươi vào được, ra được, không ai đụng tới. Đừng hỏi trận được dựng bằng gì.",

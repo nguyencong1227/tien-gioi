@@ -456,7 +456,7 @@ describe("quest-walk: kiểm tra tính khả thi tĩnh của nhiệm vụ (Issue
       expect(resFar.safe).toBe(true);
     });
 
-    it("chuỗi chính 38 nhiệm vụ xuyên suốt 9 bản đồ từ nhap_the đến kiem_trach_tan_bia (chương 7 ở #1663 lát 7-C, chương 8 lát 8-C, chương 9 #1703 lát 9-C)", () => {
+    it("chuỗi chính 41 nhiệm vụ xuyên suốt 10 bản đồ từ nhap_the đến thien_mon_ha_chan_tuong (chương 7 ở #1663 lát 7-C, chương 8 lát 8-C, chương 9 #1703 lát 9-C, chương 10 lát 10-C)", () => {
       const chainIds: string[] = [];
       let cur = "nhap_the";
       chainIds.push(cur);
@@ -466,9 +466,9 @@ describe("quest-walk: kiểm tra tính khả thi tĩnh của nhiệm vụ (Issue
         cur = next.id;
         chainIds.push(cur);
       }
-      expect(chainIds.length).toBe(38);
+      expect(chainIds.length).toBe(41);
       expect(chainIds[0]).toBe("nhap_the");
-      expect(chainIds[chainIds.length - 1]).toBe("kiem_trach_tan_bia");
+      expect(chainIds[chainIds.length - 1]).toBe("thien_mon_ha_chan_tuong");
     });
   });
 });

@@ -133,7 +133,7 @@ Cảnh / bầy chặn đường Đại Thừa (Kiếm Trạch, XONG ở lát 9-E
 
 1. **Lát 9-A / 10-A** (quái + trùm) và cho sinh quái TRƯỚC khi nhập nhiệm vụ (mục 1 ý 7); `minRealm` từng nhiệm vụ chốt theo `CAN_BANG.md` (như bản 2 chương 7-8).
 2. **Lát 9-C:** NPC Tiểu Phong Quan + `kiem_trach_*` + việc phụ + `manh_tan_bia_kiem_trach`; thêm `next` cho `u_hon_dien_hoang_chan_cua`; test chuỗi mới (khuôn `u-hon-dien-chuoi.test.ts`), `quest-chain-maps.test.ts`, `quest-walk.test.ts`; Từ điển tên NPC (lát 0-C).
-3. **Lát 10-C:** NPC Bến Cuối + `thien_mon_ha_*` + việc phụ + `manh_xich_phong_an`; **Lát 10-E** ba lựa chọn (mục 5).
+3. **Lát 10-C:** NPC Bến Cuối + `thien_mon_ha_*` + việc phụ + `manh_xich_phong_an` (**ĐÃ LÀM**, #1703 lát 10-C: 4 NPC, 3 nhiệm vụ chính 5,0 %, 3 việc phụ 2,0 %, hai vật phẩm cốt truyện `manh_xich_phong_an` / `la_kho_hinh_cua`; chặn đường Độ Kiếp lát 10-F); **Lát 10-E** ba lựa chọn (mục 5).
 4. Ghi nguồn (`NGUON_NOI_DUNG.md` mục 3), CREDITS (icon), CHANGELOG, `COT_TRUYEN.md` mục 9; `npm run check:budget` mỗi lát (#1702).
 
 ## 8. Câu hỏi mở (không chặn giai đoạn 2; mặc định ghi sẵn)

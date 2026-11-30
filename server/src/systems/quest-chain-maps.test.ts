@@ -11,6 +11,7 @@ import {
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
   KIEM_TRACH_ID,
+  THIEN_MON_HA_ID,
   MAIN_QUEST_START,
   NPC_BY_ID,
   QUESTS,
@@ -53,6 +54,8 @@ function fourRooms() {
     [U_HON_DIEN_ID]: mk(U_HON_DIEN_ID),
     // Phòng thứ chín (#1703 lát 9-C): NPC chuỗi chương 9 đứng ở Kiếm Trạch
     [KIEM_TRACH_ID]: mk(KIEM_TRACH_ID),
+    // Phòng thứ mười (#1703 lát 10-C): NPC chuỗi chương 10 đứng ở Thiên Môn Hạ
+    [THIEN_MON_HA_ID]: mk(THIEN_MON_HA_ID),
   };
   const all = Object.values(rooms);
   const base = all[0];
@@ -128,8 +131,8 @@ describe("chuỗi nhiệm vụ chính qua bốn bản đồ", () => {
       expect(back.c.quests.done, `${id}: trả ở phòng của ${def.giver}`).toContain(id);
       done.push(id);
     }
-    expect(done).toHaveLength(38); // 23 tới Thiên Hàn Vương + ba nhiệm vụ chương 5 (#1465 lát 2) + ba chương 6 (lát 3) + ba chương 7 (#1663 lát 7-C) + ba chương 8 (lát 8-C) + ba chương 9 (#1703 lát 9-C)
-    expect(done.slice(-28)).toEqual([
+    expect(done).toHaveLength(41); // 23 tới Thiên Hàn Vương + ba nhiệm vụ chương 5 (#1465 lát 2) + ba chương 6 (lát 3) + ba chương 7 (#1663 lát 7-C) + ba chương 8 (lát 8-C) + ba chương 9 (#1703 lát 9-C) + ba chương 10 (lát 10-C)
+    expect(done.slice(-31)).toEqual([
       "vong_suong",
       "suong_ho_hoan",
       "thach_quy_giap",
@@ -158,6 +161,9 @@ describe("chuỗi nhiệm vụ chính qua bốn bản đồ", () => {
       "kiem_trach_cong_bac",
       "kiem_trach_kiem_gay",
       "kiem_trach_tan_bia",
+      "thien_mon_ha_cong_bac",
+      "thien_mon_ha_tam_thien_hoi",
+      "thien_mon_ha_chan_tuong",
     ]);
     // người chơi cuối chuỗi đã là Hóa Thần hậu kỳ (`lang_hoang_vong_quan` đẩy lên sơ kỳ bằng `reachRealm`, `lang_hoang_duong_mau` đòi từ trung kỳ, `uy_van_so_tran` / `uy_van_phong_chu` đòi từ hậu kỳ); các bước reachRealm đẩy bậc lên đúng thang
     expect(stepOf(all[0].p.realm, all[0].p.tier)).toBeGreaterThanOrEqual(stepOf(5, 2));
