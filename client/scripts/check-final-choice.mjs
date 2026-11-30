@@ -237,7 +237,7 @@ try {
       const hud = q('btn-final-choice');
       const list = q('final-choice-list');
       const btns = [...list.querySelectorAll('button.fc-choice')];
-      return { open: !m.hidden, uiOpen: window.__ui.isFinalChoiceOpen(), hud: !hud.hidden, captured: window.__ui.isKeyboardCaptured(),
+      return { open: !m.hidden, uiOpen: window.__ui.isFinalChoiceOpen(), hud: !hud.hidden, fcOn: document.body.classList.contains('final-choice-on'), captured: window.__ui.isKeyboardCaptured(),
         focus: document.activeElement ? (document.activeElement.id || document.activeElement.className || document.activeElement.tagName) : '',
         choices: btns.map((b) => ({ id: b.dataset.choice, label: b.querySelector('.fc-label').textContent, dis: b.disabled, h: Math.round(b.getBoundingClientRect().height) })),
         busy: list.getAttribute('aria-busy'), dialog: window.__ui.isDialogOpen(), limbo: window.__ui.isLimboOpen() };
@@ -265,6 +265,7 @@ try {
   await until(`!document.getElementById('final-choice-modal').hidden`);
   s = await state();
   check(s.open && s.uiOpen && s.hud, "canChoose = true: hộp TỰ MỞ và nút HUD 'Cánh cửa' hiện");
+  check(s.fcOn, "nút HUD hiện: body có lớp final-choice-on (CSS menu 9 nút)");
   check(
     JSON.stringify(s.choices.map((c) => c.id)) ===
       JSON.stringify(["phong_tiep", "mo_ra", "dung_nhin"]) &&
@@ -324,7 +325,10 @@ try {
   );
   await emitState({ choice: "dung_nhin", canChoose: false });
   s = await state();
-  check(!s.open && !s.hud, "máy chủ báo canChoose = false (đã chọn): hộp đóng, nút HUD ẩn");
+  check(
+    !s.open && !s.hud && !s.fcOn,
+    "máy chủ báo canChoose = false (đã chọn): hộp đóng, nút HUD ẩn, lớp final-choice-on gỡ",
+  );
 
   console.log(
     "--- máy chủ từ chối (không có tin trạng thái): nút bấm lại được sau thời hạn chờ ---",
@@ -390,8 +394,8 @@ try {
   await until(`window.__ui.isLimboOpen()`);
   s = await state();
   check(
-    !s.open && !s.hud,
-    "gục (tin limbo): nút HUD ẩn, hộp không mở (nhiệm vụ cuối đã xoá theo kiếp)",
+    !s.open && !s.hud && !s.fcOn,
+    "gục (tin limbo): nút HUD ẩn, lớp final-choice-on gỡ, hộp không mở (nhiệm vụ cuối đã xoá theo kiếp)",
   );
   await emitState({ choice: null, canChoose: true });
   await frames(4);
@@ -411,6 +415,64 @@ try {
   const small = s.choices.filter((c) => c.h < 44);
   check(small.length === 0, `ba nút >= 44 px chiều cao (${s.choices.map((c) => c.h).join(", ")})`);
   await shot("lua-chon-cuoi-dien-thoai");
+
+  console.log("--- menu HUD 9 nút (nút 'Cánh cửa' hiện): bố cục ở nhiều khung ---");
+  const measureMenu = () =>
+    J(`(() => {
+      const shown = (el) => !!el && !el.hidden && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+      const r = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+      const mini = document.getElementById('minimap-wrap');
+      return { W: innerWidth, H: innerHeight, toggle: shown(document.getElementById('btn-menu')),
+        items: [...document.querySelectorAll('#hud-menu-items > button')].filter(shown).map(r), mini: shown(mini) ? r(mini) : null };
+    })()`);
+  const overlaps = (a, b) =>
+    Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
+  // [rộng, cao, cảm ứng, số nút mỗi hàng từ trên xuống]: một hàng 9 nút ở >= 670 px; 3 + 3 + 3 ở màn hẹp; 5 + 4 ở điện thoại ngang thấp (568x320: ba hàng làm nút thứ chín chạm đáy)
+  for (const [w, h, mobile, rows] of [
+    [360, 640, true, [3, 3, 3]],
+    [412, 915, true, [3, 3, 3]],
+    [568, 320, true, [5, 4]],
+    [640, 360, true, [3, 3, 3]],
+    [844, 390, true, [9]],
+    [1366, 768, false, [9]],
+  ]) {
+    await open(w, h, mobile);
+    await emitState({ choice: null, canChoose: true });
+    await until(`!document.getElementById('btn-final-choice').hidden`);
+    await evalJs(`window.__ui.toggleFinalChoice(false); 1`);
+    if ((await measureMenu()).toggle) {
+      await evalJs(`document.getElementById('btn-menu').click(); 1`);
+      await until(`getComputedStyle(document.getElementById('hud-menu-items')).display !== 'none'`);
+    }
+    await frames(4);
+    const m = await measureMenu();
+    const tops = [];
+    for (const it of [...m.items].sort((a, b) => a.t - b.t || a.l - b.l)) {
+      const last = tops[tops.length - 1];
+      if (last && Math.abs(last.t - it.t) < 6) last.n++;
+      else tops.push({ t: it.t, n: 1 });
+    }
+    const tag = `${w}x${h}`;
+    check(m.items.length === 9, `${tag}: đủ 9 nút menu đang hiện (${m.items.length})`);
+    check(
+      m.items.every((i) => i.l >= 0 && i.r <= m.W && i.t >= 0 && i.b <= m.H),
+      `${tag}: cả 9 nút nằm TRONG khung nhìn (nút thấp nhất b = ${Math.round(Math.max(...m.items.map((i) => i.b)))} / ${m.H})`,
+    );
+    check(
+      JSON.stringify(tops.map((x) => x.n)) === JSON.stringify(rows),
+      `${tag}: xếp ${rows.join(" + ")} nút mỗi hàng, không nút lẻ (đo được ${tops.map((x) => x.n).join(" + ")})`,
+    );
+    check(
+      !m.mini || m.items.every((i) => !overlaps(i, m.mini)),
+      `${tag}: không nút nào chồng bản đồ nhỏ`,
+    );
+    if (mobile)
+      check(
+        m.items.every((i) => Math.min(i.w, i.h) >= 44),
+        `${tag}: nút cảm ứng >= 44 px`,
+      );
+    await shot(`menu-9-nut-${tag}`);
+  }
 
   check(
     pageErrors === 0,
