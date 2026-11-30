@@ -2647,3 +2647,37 @@ Phân bổ như mục 42 (Săn 24 | Trấn 16 | Cổng 8 | Bí cảnh 12 | PK 8 
 5. **Đo lại khi quái chương 7 sinh thật** (lát 7-A3 / 7-E): `bench --multi`, `multi-room-load`, soak như trên; công cụ không cần sửa nữa vì đã lấy `MAPS`.
 
 ---
+
+## 47. Đo lại mười bản đồ khi quái chương 7-10 đã sinh thật (Dev A, 30/11/2026, Refs #1703 #1663, việc "đo lại" của mục 46.2 / 46.5)
+
+**Commit đo:** `main` `f0e78d86` (cả mười bản đồ thường đã đăng ký: `lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`, `trieu_khu`, `u_hon_dien`, `kiem_trach`, `thien_mon_ha`; bốn bản đồ sau ĐÃ có quái, 64-66 mỗi phòng như Uy Vân). Máy dùng chung (load 4-7), `taskset -c 4`, cùng seed 1, 20 s = 400 tick, ca săn quái. Công cụ không đổi: `bench --multi` và `multi-room-load` đã lấy thẳng `MAPS` (mục 46.1).
+
+### 47.1. `bench --multi` (một tiến trình, mọi phòng chạy chung một luồng)
+
+| Cấu hình | Người | Quái | Tick TB | p95 | Max |
+|---|---:|---:|---:|---:|---:|
+| Sáu bản đồ cũ, 50 người / bản đồ (`--maps=...`) | 300 | 336 | 3,33 ms | 5,59 ms | 16,4 ms |
+| **Mười bản đồ, 50 người / bản đồ** (lượt 1 / 2 / 3) | 500 | 587 | 5,50 / 5,41 / 5,67 ms | **9,34 / 8,98 / 10,00 ms** | 20,5-23,7 ms |
+| Mười bản đồ, `--per-map 30` | 300 | 611 | 2,82 ms | 4,80 ms | 12,9 ms |
+| Mười bản đồ, `--per-map 20` | 200 | 622 | 1,80 ms | 3,18 ms | 10,9 ms |
+| Mười bản đồ, `--per-map 10` | 100 | 637 | 0,92 ms | 2,00 ms | 7,1 ms |
+
+- **Chi phí gần như tuyến tính theo TỔNG số người** (~0,011 ms TB mỗi người ở ca này; số quái ~600 gần như không đổi giữa các dòng nên không phải chỗ đắt): 100 người rải mười bản đồ hết 0,92 ms TB / 2,0 ms p95, mức một server nhỏ thật sự gặp.
+- **Ca mặc định (50 người x 10 bản đồ = 500 người trong MỘT luồng) chạm trần ngân sách tổng < 10 ms ở p95** (8,98 - 10,00 ms qua ba lượt; lượt 3 đúng 10,00 ms nên "VƯỢT" theo dấu `<`). TB 5,4-5,7 ms vẫn nửa ngân sách. So với sáu bản đồ (300 người) tăng 1,7 lần ở cả TB lẫn p95: đúng tỉ lệ người (500 / 300), KHÔNG có chi phí ẩn riêng cho bốn bản đồ mới.
+- **Hệ quả cho bản đồ thứ 11 trở đi:** bench mặc định (50 người mỗi bản đồ) sẽ ra ❌ ở p95 dù mã không hỏng. Khi đo bằng `bench --multi` sau này hãy giữ TỔNG người ~ 300-450 (`--per-map` nhỏ lại) hoặc so theo ms mỗi người; đừng nới ngân sách 10 ms. Không bài kiểm CI nào chạy `--multi` mặc định (các test dùng danh sách bản đồ tường minh, mục 5.1), nên không đỏ CI.
+- Chỉ số xác định (quái, tinh anh) giống hệt qua các lượt; Kiếm Trạch 66 quái (patch TB 96 B), Thiên Môn Hạ 65 quái (105 B): thấp nhất bảng (chưa tìm nguyên nhân; không ảnh hưởng ngân sách).
+
+### 47.2. `multi-room-load` (Colyseus thật, 15 phòng: 10 world + 1 bí cảnh + 4 đấu trường)
+
+| Mốc | Số phòng | VmRSS | Tăng so với cơ sở |
+|---|---:|---:|---:|
+| Cơ sở | 0 | 149 MB | — |
+| Mười phòng world thường | 10 | 194 MB | +45 MB |
+| Đủ mọi loại | **15** | **198 MB** | +49 MB, ~3,3 MB / phòng |
+
+- Tick tổng: TB 0,08 ms, p95 0,16 ms, max 3,78 ms (< 10 ms, 4 bot mỗi phòng). RAM mỗi phòng ~3,3 MB (mục 46.3: ~4,0 MB): chênh nằm trong sai số của một lượt đo VmRSS trên máy dùng chung, không kết luận phòng nhẹ đi.
+- Patch / RX mỗi bot: Lạc Hà 78 B/tick (1,53 KB/s, trấn đông bot), các bản đồ còn lại 6-14 B/tick (0,11-0,27 KB/s); Kiếm Trạch 11, Thiên Môn Hạ 12.
+
+### 47.3. Kết luận và việc còn lại
+- Mười bản đồ mở có quái: RAM +45 MB, tick tổng TB 0,08 ms ở tải bot nhẹ; ở tải ép 500 người một luồng p95 chạm 9-10 ms (xem 47.1). Không có lỗi hay cảnh báo.
+- Chưa đo soak 10 phút 100 bot trên mười bản đồ (mục 46.4 làm với tám): C hoặc F chạy `npm run soak -w server -- --bots=100 --minutes=10 --m7 --boss --sect` (cổng riêng, KHÔNG 2567) khi chương 9-10 phát hành; chương 10 vẫn TẮT.
