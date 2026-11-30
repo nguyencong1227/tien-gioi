@@ -87,7 +87,6 @@ import {
   type SectVaultView,
   type SectVaultDepositMsg,
   type SectVaultWithdrawMsg,
-  SECT_VAULT_SLOTS,
   canSect,
   SECT_CREATE_COST,
   cleanSectName,
@@ -181,32 +180,6 @@ import {
   sectConfirmText,
   type SectConfirmKind,
 } from "./sect";
-import {
-  clampQty,
-  depositBlock,
-  drawPerDayOptions,
-  drawSummary,
-  maxDepositQty,
-  maxWithdrawQty,
-  planDeposit,
-  planStillValid,
-  planWithdraw,
-  sanitizeVaultView,
-  vaultBlockText,
-  vaultLogLine,
-  withdrawBlock,
-  type VaultPlan,
-  vaultLockedNote,
-} from "./sect-vault";
-import {
-  depositPreviewText,
-  hallLeaveWarning,
-  hallRefreshDelayMs,
-  hallShopRows,
-  sanitizeHallView,
-  shopBuyPreviewText,
-} from "./sect-hall";
-import { renderHall, updateHallCountdown, type HallUiState } from "./sect-hall-ui";
 import { canAffordFee, feeChipText, recipeFee } from "./forge-fee";
 import { perfRttText } from "./net-latency";
 import {
@@ -254,7 +227,8 @@ import {
   type SocialTabId,
 } from "./social-tabs";
 import { primaryKeyLabel } from "./keybinds";
-import { loadUiPanels, peekUiPanels } from "./panels-loader";
+import { createPanelRunner, loadUiPanels, peekUiPanels, uiPanelsLoader } from "./panels-loader";
+import type { SectTabsDeps } from "./panels/sect-tabs";
 import { elementColor } from "./skill-bar";
 import { readableOn } from "./contrast";
 import {
@@ -1398,41 +1372,9 @@ function renderAch() {
   });
 }
 
-// ---- Nội vụ tông môn (M8.6, #843) ----
-/** Ảnh chụp "Nội vụ" MỚI NHẤT đã làm sạch + đồng hồ máy khách lúc nhận (để đếm ngược theo giờ máy chủ); `null` = chưa có. */
-let sectHall: { view: NonNullable<ReturnType<typeof sanitizeHallView>>; at: number } | null = null;
-/** Thao tác đang chờ máy chủ trả lời (khoá nút): `quest:<id>` / `shop:<itemId>`; mở khoá khi có ảnh chụp mới / toast / hết `HALL_BUSY_MS`. */
-const hallBusy = new Set<string>();
-/** Trạng thái mở / thu của các nhóm cửa hàng tông môn do người chơi đổi (khác mặc định); xoá khi rời / hết tông môn */
-const hallGroupOpen = new Map<string, boolean>();
-/** Khung "mua nhiều" của cửa hàng tông (ô số lượng dùng chung): hàng đang mở và MỘT ô số lượng dùng lại cho mọi hàng (`setQty` / `setMax` mỗi lần mở) */
-let hallBuyOpen: string | null = null;
-let hallBuyStepper: QtyStepper | null = null;
-let hallBusyTimer: ReturnType<typeof setTimeout> | null = null;
-const HALL_BUSY_MS = 5000;
-/** Đồng hồ đếm ngược của tab Nội vụ (mỗi giây, chỉ chạy khi tab đang xem) và mốc đặt lại đã xin ảnh chụp mới (mỗi mốc xin MỘT lần). */
-let hallClock: ReturnType<typeof setInterval> | null = null;
-let hallRefreshedFor = 0;
-/** Hẹn giờ NỀN (một lần, kể cả khi tab Nội vụ đóng): qua mốc đặt lại thì xin ảnh chụp mới để máy chủ gỡ nhiệm vụ tông quá ngày (`hallRefreshDelayMs`). */
-let hallResetTimer: ReturnType<typeof setTimeout> | null = null;
-// ---- Kho đồ tông môn (mục 27, K4, #788) ----
-/** Ảnh chụp kho đồ MỚI NHẤT máy chủ gửi (đã làm sạch); `null` = chưa có / không còn tông môn. */
-let sectVault: SectVaultView | null = null;
-/** Ô đang chọn: từ kho (rút) hoặc từ túi (góp). Chỉ bấm / chạm / bàn phím mới chọn, rê chuột KHÔNG chọn (mục 24, `inv-select.test.ts`). */
-let vaultSel: { from: "vault" | "bag"; index: number } | null = null;
-let vaultQty = 1;
-/** Ô nhập số lượng dùng chung (qty-stepper.ts, mục 47) của kho đồ tông môn, và của hai ô Linh thạch ở tab Quỹ; gắn một lần ở `setup` */
-let vaultStepper: QtyStepper | null = null;
+/** Hai ô nhập Linh thạch của tab Quỹ (qty-stepper.ts, mục 47), gắn một lần ở `init`. Trạng thái của hai tab Kho đồ / Nội vụ nằm ở `panels/sect-tabs.ts` (nạp lười, #1702 P2 PR 2). */
 let depositStepper: QtyStepper | null = null;
 let withdrawStepper: QtyStepper | null = null;
-/** Đang vẽ lại tab Kho đồ: `onChange` của ô số lượng bắn trong lúc `setMax` thì không vẽ lại lồng nhau */
-let vaultRendering = false;
-/** Đang chờ máy chủ trả lời một thao tác kho đồ (mỗi người một thao tác tại một thời điểm): khoá nút tới khi có ảnh chụp mới / toast / hết `VAULT_BUSY_MS`. */
-let vaultBusy = false;
-let vaultBusyTimer: ReturnType<typeof setTimeout> | null = null;
-const VAULT_BUSY_MS = 5000;
-const vaultSlotEls: HTMLButtonElement[] = [];
-const vaultBagEls: HTMLButtonElement[] = [];
 let currentSectInvite: SectInvitedMsg | null = null;
 let sectInviteInterval: number | null = null;
 let sectConfirmAction: (() => void) | null = null;
@@ -1446,7 +1388,7 @@ function askSectConfirm(kind: SectConfirmKind, name: string, onOk: () => void) {
   const { text, ok } = sectConfirmText(
     kind,
     name,
-    kind === "leave" ? hallLeaveWarning(sectHall?.view ?? null) : "",
+    kind === "leave" ? (peekUiPanels()?.sectTabs.leaveWarning() ?? "") : "",
   );
   sectConfirmAction = onOk;
   $("sect-action-confirm-text").textContent = text;
@@ -2219,6 +2161,42 @@ function watchModalHidden(id: string) {
 // `keysModalOpen` (bật ngay lúc bấm, kể cả khi chunk chưa về) và vỏ mỏng `toggleKeysModal`.
 /** Hàm gắn nút của `UI.init` (`bindTap`), để chuyển cho các bảng nạp lười lúc `init` của chúng. */
 let panelBindTap: ((id: string, fn: () => void) => void) | null = null;
+
+// ---- Hai tab Kho đồ / Nội vụ của bảng Tông môn: NẠP LƯỜI (`panels/sect-tabs.ts`, #1702 P2 PR 2) ----
+/** Thứ `panels/sect-tabs.ts` cần từ `ui.ts`: đọc lúc dùng nên luôn thấy trạng thái mới nhất. */
+const sectTabsDeps: SectTabsDeps = {
+  isTabActive: (tab) => sectModalOpen && sectTab === tab,
+  sect: () => currentSect,
+  invSlots: () => invSlots,
+  callbacks: () => callbacks,
+  toast: (m) => ui.toast(m),
+  askActConfirm,
+  ghostClick,
+  applyItemVisual,
+};
+
+type SectTabsApi = Awaited<ReturnType<typeof loadUiPanels>>["sectTabs"];
+/** Hàng đợi lời gọi vào module hai tab (giữ thứ tự gọi khi chunk chưa về; xem `createPanelRunner`). `init` chạy trước mỗi lời gọi nhưng chỉ gắn MỘT lần. */
+const sectTabsRunner = createPanelRunner(uiPanelsLoader, (m) => m.sectTabs.init(sectTabsDeps));
+
+/**
+ * Chạy `fn` với module hai tab Tông môn. Chunk đã nạp thì chạy ĐỒNG BỘ (như khi còn ở `ui.ts`); chưa thì chờ chunk rồi chạy, theo đúng thứ tự gọi.
+ * `load: false` = chỉ chạy nếu chunk đã nạp hoặc đang có lời gọi chờ (việc dọn dẹp không đáng để kéo chunk về). Tải lỗi: bỏ lời gọi; `userAction` thì báo, lần mở sau thử tải lại.
+ */
+function withSectTabs(
+  fn: (s: SectTabsApi) => void,
+  opts: { load?: boolean; userAction?: boolean } = {},
+) {
+  sectTabsRunner.run((m) => fn(m.sectTabs), {
+    load: opts.load,
+    onFail: opts.userAction
+      ? () => showToastLine({ text: "Chưa tải được tab này, hãy thử lại.", tone: "bad" }, 4000)
+      : undefined,
+  });
+}
+
+/** Giới hạn thành viên theo cấp tông, lấy từ ảnh chụp Nội vụ (chunk tab chưa nạp / chưa có ảnh chụp thì mức cấp 1). */
+const hallMembersCap = () => sectMembersCap(peekUiPanels()?.sectTabs.hallView()?.caps.members);
 
 /**
  * Điền dòng "Thưởng: ..." vào `el`. Mỗi món thưởng là một <span> tô màu + dấu theo độ hiếm (như túi / cửa hàng); tu vi và dấu phẩy giữ màu vàng của dòng.
@@ -4126,10 +4104,7 @@ function renderSectMembersTab() {
   const merged = mergeMemberPresence(currentSect.members, currentSectPresence);
   const summaryEl = $("sect-members-summary");
   if (summaryEl) {
-    summaryEl.textContent = formatSectMembersSummary(
-      merged.length,
-      sectMembersCap(sectHall?.view.caps.members),
-    );
+    summaryEl.textContent = formatSectMembersSummary(merged.length, hallMembersCap());
   }
   const myRank = currentSect.myRank;
 
@@ -4180,7 +4155,7 @@ function renderSectMembersTab() {
         btnPromote.className = "sect-action-btn";
         btnPromote.textContent = "Thăng TL";
         // Giới hạn Trưởng lão theo CẤP TÔNG (3 ở cấp 1, tới 7 ở cấp 5): lấy từ ảnh chụp Nội vụ, không cứng 3 (máy chủ cho thăng tới mức này)
-        const eldersCap = sectEldersCap(sectHall?.view.caps.elders);
+        const eldersCap = sectEldersCap(peekUiPanels()?.sectTabs.hallView()?.caps.elders);
         btnPromote.disabled = elderCount >= eldersCap;
         btnPromote.title =
           elderCount >= eldersCap ? `Đã tối đa ${eldersCap} Trưởng lão` : "Thăng làm Trưởng lão";
@@ -4267,446 +4242,6 @@ function renderSectTreasuryTab() {
   }
 }
 
-// ---------- Kho đồ tông môn (mục 27, K4, #788) ----------
-
-function fillVaultSlot(
-  btn: HTMLButtonElement,
-  slot: { itemId: string; qty: number } | null,
-  selected: boolean,
-) {
-  const icon = btn.querySelector<HTMLElement>(".slot-icon");
-  const nameEl = btn.querySelector<HTMLElement>(".slot-name");
-  const qtyEl = btn.querySelector<HTMLElement>(".slot-qty");
-  btn.classList.toggle("selected", selected);
-  btn.setAttribute("aria-selected", String(selected));
-  const def = slot ? ITEM_BY_ID[slot.itemId] : undefined;
-  if (slot && def) {
-    btn.style.borderColor = rarityStyle(def.rarity).color;
-    if (icon) applyItemVisual(icon, def);
-    if (nameEl) nameEl.textContent = def.name;
-    btn.setAttribute("aria-label", itemAria(def, slot.qty));
-    btn.title = slot.qty > 1 ? `${def.name} ×${slot.qty}` : def.name; // rê chuột chỉ hiện chú thích, KHÔNG chọn ô
-    applyRarityBadge(btn, def.rarity);
-    if (qtyEl) qtyEl.textContent = slot.qty > 1 ? `${slot.qty}` : "";
-  } else {
-    btn.style.borderColor = "rgba(243, 220, 160, 0.22)";
-    if (icon) applyItemVisual(icon, undefined);
-    if (nameEl) nameEl.textContent = "";
-    btn.setAttribute("aria-label", "Ô trống");
-    btn.removeAttribute("title");
-    clearRarityBadge(btn);
-    if (qtyEl) qtyEl.textContent = "";
-  }
-}
-
-/** Số lượng tối đa chọn được cho ô đang chọn (0 nếu chưa chọn / ô trống). */
-function vaultSelMax(): number {
-  if (!vaultSel) return 0;
-  const rank = currentSect?.myRank ?? null;
-  if (vaultSel.from === "vault")
-    return sectVault ? maxWithdrawQty(sectVault, rank, vaultSel.index) : 0;
-  return maxDepositQty(invSlots, vaultSel.index);
-}
-
-/** Bỏ lựa chọn nếu ô đã chọn không còn gì (bị rút hết, đã góp hết) và kẹp số lượng vào [1, tối đa]. */
-function reconcileVaultSelection() {
-  if (!vaultSel) return;
-  const max = vaultSelMax();
-  if (max < 1) {
-    vaultSel = null;
-    resetVaultQty();
-    return;
-  }
-  vaultStepper?.setMax(max); // kẹp số đang chọn theo giới hạn mới (kho / túi / hạn mức đổi)
-  vaultQty = clampQty(vaultStepper?.getQty() ?? vaultQty, max) || 1;
-}
-
-/** Về số lượng 1 (đổi ô chọn, hết tông môn...): cả biến lẫn ô nhập. */
-function resetVaultQty() {
-  vaultQty = 1;
-  vaultStepper?.setQty(1);
-}
-
-function renderSectVaultTab() {
-  if (!currentSect) return;
-  if (vaultRendering) return;
-  vaultRendering = true;
-  try {
-    renderSectVaultTabImpl();
-  } finally {
-    vaultRendering = false;
-  }
-}
-
-function renderSectVaultTabImpl() {
-  if (!currentSect) return;
-  const v = sectVault;
-  const rank = currentSect.myRank;
-  // số ô kho theo cấp tông (M8, `SectVaultView.unlocked`): lưới vẽ lại khi số ô đổi (lên cấp), chỉ vẽ ô ĐÃ MỞ + ghi chú ô còn khoá
-  const wantCells = Math.max(SECT_VAULT_SLOTS, v?.slots.length ?? SECT_VAULT_SLOTS);
-  if (vaultSlotEls.length !== wantCells) buildSectVaultGrids(wantCells);
-  $("sect-vault-locked").textContent = v ? vaultLockedNote(v.slots.length) : "";
-  reconcileVaultSelection();
-  $("sect-vault-draw").textContent = v ? drawSummary(v, rank) : "Đang tải kho đồ…";
-  const used = v ? v.slots.filter((x) => x !== null).length : 0;
-  $("sect-vault-count").textContent = v ? `(${used} / ${v.slots.length} ô)` : "";
-  for (let i = 0; i < vaultSlotEls.length; i++) {
-    fillVaultSlot(
-      vaultSlotEls[i],
-      v?.slots[i] ?? null,
-      vaultSel?.from === "vault" && vaultSel.index === i,
-    );
-  }
-  for (let i = 0; i < vaultBagEls.length; i++) {
-    fillVaultSlot(
-      vaultBagEls[i],
-      invSlots[i] ?? null,
-      vaultSel?.from === "bag" && vaultSel.index === i,
-    );
-  }
-
-  // thanh hành động: món đang chọn, số lượng, nút Góp / Rút, lý do không bấm được (bằng chữ)
-  const selEl = $("sect-vault-sel");
-  const qtyBox = $("sect-vault-qty-box");
-  const act = $("sect-vault-act") as HTMLButtonElement;
-  const why = $("sect-vault-why");
-  if (!v || !vaultSel) {
-    selEl.textContent = "Chưa chọn món nào.";
-    qtyBox.hidden = true;
-    act.textContent = "Chọn món";
-    act.disabled = true;
-    why.textContent = v ? vaultBlockText("no_selection") : "";
-  } else {
-    const isVault = vaultSel.from === "vault";
-    const slot = isVault ? v.slots[vaultSel.index] : invSlots[vaultSel.index];
-    const def = slot ? ITEM_BY_ID[slot.itemId] : undefined;
-    const reason = isVault
-      ? withdrawBlock(v, rank, vaultSel.index)
-      : depositBlock(v, invSlots, vaultSel.index);
-    const max = vaultSelMax();
-    selEl.textContent = `${isVault ? "Trong kho" : "Trong túi"}: ${def?.name ?? "?"}${slot && slot.qty > 1 ? ` (có ${slot.qty})` : ""}`;
-    qtyBox.hidden = max <= 1 || reason !== null;
-    const typed = vaultStepper?.getQty() ?? null;
-    act.textContent = vaultBusy ? "Đang xử lý…" : isVault ? "Rút" : "Góp";
-    // ô số lượng đang trống / hỏng (và hiện ra) thì chưa bấm Góp / Rút được: nói rõ lý do bằng chữ
-    const needQty = !qtyBox.hidden && typed === null;
-    act.disabled = reason !== null || vaultBusy || needQty;
-    why.textContent =
-      reason !== null ? vaultBlockText(reason) : needQty ? "Nhập số lượng từ 1 trở lên." : "";
-  }
-
-  // chỉnh hạn mức: CHỈ Tông chủ (`canSect`); chọn sẵn giá trị hiện tại
-  const policy = $("sect-vault-policy");
-  const canPolicy = canSect("vaultPolicy", rank);
-  policy.hidden = !canPolicy || !v;
-  if (canPolicy && v) {
-    const sel = $("sect-vault-policy-sel") as HTMLSelectElement;
-    if (sel.options.length === 0) {
-      for (const n of drawPerDayOptions()) {
-        const o = document.createElement("option");
-        o.value = String(n);
-        o.textContent = n === 0 ? "0 (Đệ tử không rút được)" : `${n} lượt / ngày`;
-        sel.append(o);
-      }
-    }
-    if (document.activeElement !== sel) sel.value = String(v.drawPerDay);
-  }
-
-  // sổ kho đồ: mới nhất đứng đầu
-  const logEl = $("sect-vault-log");
-  logEl.replaceChildren();
-  const log = v?.log ?? [];
-  if (log.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "sect-empty-log";
-    empty.textContent = "Chưa có ai góp hay rút đồ.";
-    logEl.append(empty);
-  } else {
-    for (const e of log) {
-      const item = document.createElement("div");
-      item.className = `sect-log-item ${e.kind}`;
-      item.textContent = vaultLogLine(e);
-      logEl.append(item);
-    }
-  }
-}
-
-function endVaultBusy() {
-  if (vaultBusyTimer) clearTimeout(vaultBusyTimer);
-  vaultBusyTimer = null;
-  if (!vaultBusy) return;
-  vaultBusy = false;
-  if (sectModalOpen && sectTab === "vault") renderSectVaultTab();
-}
-
-function selectVaultSlot(from: "vault" | "bag", index: number) {
-  if (vaultSel?.from === from && vaultSel.index === index) return;
-  vaultSel = { from, index };
-  resetVaultQty();
-  if (sectModalOpen && sectTab === "vault") renderSectVaultTab();
-}
-
-/** Gửi một kế hoạch góp / rút (sau hộp xác nhận nếu có). Khoá nút tới khi máy chủ trả lời (ảnh chụp kho mới hoặc toast từ chối). */
-function sendVaultPlan(plan: VaultPlan) {
-  vaultBusy = true;
-  if (vaultBusyTimer) clearTimeout(vaultBusyTimer);
-  vaultBusyTimer = setTimeout(endVaultBusy, VAULT_BUSY_MS);
-  if (plan.type === "deposit")
-    callbacks?.onSectVaultDeposit?.({ slot: plan.msg.slot, qty: plan.qty });
-  else
-    callbacks?.onSectVaultWithdraw?.({
-      slot: plan.msg.slot,
-      itemId: plan.itemId,
-      qty: plan.qty,
-    });
-  renderSectVaultTab();
-}
-
-function runVaultAction() {
-  if (vaultBusy || !vaultSel || !sectVault || !currentSect) return;
-  const rank = currentSect.myRank;
-  const plan =
-    vaultSel.from === "vault"
-      ? planWithdraw(sectVault, rank, vaultSel.index, vaultQty)
-      : planDeposit(sectVault, invSlots, vaultSel.index, vaultQty);
-  if (!plan) return;
-  if (!plan.confirm) return sendVaultPlan(plan);
-  askActConfirm(
-    plan.confirm,
-    () => {
-      // ảnh chụp kho / túi có thể đổi trong lúc hộp mở: kiểm lại ĐÚNG món + số lượng, không gửi theo lời hỏi cũ
-      if (!planStillValid(sectVault, invSlots, plan)) {
-        ui.toast({ text: "Kho hoặc túi vừa đổi, chưa làm gì. Hãy chọn lại.", tone: "info" });
-        renderSectVaultTab();
-        return;
-      }
-      sendVaultPlan(plan);
-    },
-    $("sect-vault-act"),
-  );
-}
-
-function buildSectVaultGrids(vaultCount: number = SECT_VAULT_SLOTS) {
-  const make = (
-    host: HTMLElement,
-    count: number,
-    from: "vault" | "bag",
-    els: HTMLButtonElement[],
-  ) => {
-    host.replaceChildren();
-    els.length = 0;
-    for (let i = 0; i < count; i++) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "inv-slot";
-      btn.setAttribute("role", "gridcell");
-      const icon = document.createElement("i");
-      icon.className = "slot-icon";
-      const name = document.createElement("span");
-      name.className = "slot-name";
-      const qty = document.createElement("b");
-      qty.className = "slot-qty";
-      btn.append(icon, name, qty);
-      // CHỈ bấm chuột / chạm (`pointerdown`, nút chính) hoặc bàn phím (focus bằng mũi tên / Tab) mới CHỌN ô; rê chuột chỉ sáng ô bằng CSS và hiện chú thích (mục 24).
-      btn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        if (e.button !== 0) return;
-        selectVaultSlot(from, i);
-        // `preventDefault` ở trên chặn trình duyệt tự chuyển focus: tự chuyển, để ô được CHỌN và ô đang FOCUS (Enter chạy trên ô này) luôn là MỘT
-        btn.focus({ preventScroll: true });
-      });
-      btn.addEventListener("focus", () => selectVaultSlot(from, i));
-      btn.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter") return;
-        e.preventDefault();
-        if (e.repeat) return;
-        selectVaultSlot(from, i);
-        runVaultAction();
-      });
-      els.push(btn);
-      host.append(btn);
-    }
-  };
-  make($("sect-vault-grid"), vaultCount, "vault", vaultSlotEls);
-  make($("sect-vault-bag"), INVENTORY_SLOTS, "bag", vaultBagEls);
-}
-
-function endHallBusy() {
-  if (hallBusyTimer) clearTimeout(hallBusyTimer);
-  hallBusyTimer = null;
-  if (!hallBusy.size) return;
-  hallBusy.clear();
-  if (sectModalOpen && sectTab === "hall") renderSectHallTab();
-}
-
-function beginHallBusy(key: string) {
-  hallBusy.add(key);
-  if (hallBusyTimer) clearTimeout(hallBusyTimer);
-  hallBusyTimer = setTimeout(endHallBusy, HALL_BUSY_MS);
-  if (sectModalOpen && sectTab === "hall") renderSectHallTab();
-}
-
-function hallUiState(): HallUiState {
-  return {
-    view: sectHall?.view ?? null,
-    receivedAt: sectHall?.at ?? 0,
-    nowClient: Date.now(),
-    down: callbacks?.isSectDown?.() ?? false,
-    busy: hallBusy,
-    groupOpen: hallGroupOpen,
-    buy:
-      hallBuyOpen && hallBuyStepper ? { itemId: hallBuyOpen, stepperEl: hallBuyStepper.el } : null,
-  };
-}
-
-/** Hàng cửa hàng tông đang mở khung mua nhiều (theo ảnh chụp mới nhất), hoặc `null` nếu hàng không còn / đã khoá / hết lượt. */
-function hallBuyRow() {
-  const v = sectHall?.view;
-  if (!v || !hallBuyOpen) return null;
-  const row = hallShopRows(v, { down: callbacks?.isSectDown?.() ?? false }).find(
-    (r) => r.itemId === hallBuyOpen,
-  );
-  return row && row.maxBuy >= 1 ? row : null;
-}
-
-function closeHallBuy() {
-  hallBuyOpen = null;
-  if (sectModalOpen && sectTab === "hall") renderSectHallTab();
-}
-
-/** Mở / gấp khung "mua nhiều" của một hàng: một ô số lượng dùng chung, đặt lại về 1 mỗi lần mở sang hàng khác. */
-function toggleHallBuy(itemId: string) {
-  if (hallBuyOpen === itemId) return closeHallBuy();
-  hallBuyOpen = itemId;
-  const row = hallBuyRow();
-  if (!row) {
-    hallBuyOpen = null;
-    return;
-  }
-  if (!hallBuyStepper) {
-    hallBuyStepper = createQtyStepper({
-      label: "Số lượng đổi ở cửa hàng tông môn",
-      max: row.maxBuy,
-      initial: 1,
-      ids: { input: "sect-shop-qty" },
-      preview: (q) => {
-        const r = hallBuyRow();
-        return r ? shopBuyPreviewText(q, r.cost, sectHall?.view?.me.contrib ?? 0) : "";
-      },
-      onConfirm: () => runHallBuy(),
-      onCancel: () => closeHallBuy(),
-    });
-  }
-  hallBuyStepper.setMax(row.maxBuy);
-  hallBuyStepper.setQty(1);
-  renderSectHallTab();
-  hallBuyStepper.focus();
-}
-
-/** Xác nhận khung mua nhiều: đọc lại chữ trong ô (không tin số cũ), rồi gửi MỘT tin với số lượng đó (máy chủ vẫn kiểm lại tất cả). */
-function runHallBuy() {
-  const row = hallBuyRow();
-  if (!row) return closeHallBuy();
-  const qty = hallBuyStepper?.read() ?? null;
-  if (qty === null) {
-    ui.toast({ text: "Nhập số lượng từ 1 trở lên.", tone: "bad" });
-    return;
-  }
-  beginHallBusy(`shop:${row.itemId}`);
-  callbacks?.onSectShopBuy?.(row.itemId, qty);
-  hallBuyOpen = null; // đóng khung ngay; ảnh chụp mới về thì vẽ lại số lượt còn
-  if (sectModalOpen && sectTab === "hall") renderSectHallTab();
-}
-
-/**
- * Vẽ lại tab Nội vụ nhưng GIỮ focus và vùng chọn của ô số lượng mua nhiều: `renderHall` thay cả cây DOM nên phần tử ô bị gỡ ra rồi gắn lại, mà gỡ phần tử đang focus thì
- * mất focus (người chơi đang gõ dở sẽ bị ngắt mỗi khi ảnh chụp Nội vụ mới về).
- */
-function renderSectHallTab() {
-  const input = hallBuyOpen
-    ? (document.getElementById("sect-shop-qty") as HTMLInputElement | null)
-    : null;
-  const keep = input !== null && document.activeElement === input;
-  const from = keep ? input.selectionStart : null;
-  const to = keep ? input.selectionEnd : null;
-  renderSectHallTabImpl();
-  if (keep && hallBuyOpen && input.isConnected) {
-    input.focus();
-    if (from !== null && to !== null) input.setSelectionRange(from, to);
-  }
-}
-
-function renderSectHallTabImpl() {
-  // khung mua nhiều: giới hạn theo ảnh chụp MỚI (cống hiến / lượt còn đổi); hàng khoá hoặc hết thì đóng khung
-  if (hallBuyOpen) {
-    const row = hallBuyRow();
-    if (!row) hallBuyOpen = null;
-    else hallBuyStepper?.setMax(row.maxBuy);
-  }
-  renderHall($("sect-tab-hall"), hallUiState(), {
-    onAccept: (id) => {
-      beginHallBusy(`quest:${id}`);
-      callbacks?.onSectQuestAccept?.(id);
-    },
-    onTurnIn: (id) => {
-      beginHallBusy(`quest:${id}`);
-      callbacks?.onSectQuestTurnIn?.(id);
-    },
-    onBuy: (itemId) => {
-      beginHallBusy(`shop:${itemId}`);
-      callbacks?.onSectShopBuy?.(itemId);
-    },
-    onBuyMore: (itemId) => toggleHallBuy(itemId),
-    onBuyConfirm: () => runHallBuy(),
-    onBuyCancel: () => closeHallBuy(),
-    onGroupToggle: (key, open, defaultOpen) => {
-      // chỉ nhớ lựa chọn KHÁC mặc định (mặc định đổi theo cấp tông thì nhóm theo mặc định mới)
-      if (open === defaultOpen) hallGroupOpen.delete(key);
-      else hallGroupOpen.set(key, open);
-    },
-  });
-}
-
-/** Hẹn / bỏ hẹn giờ nền xin ảnh chụp Nội vụ mới khi qua mốc đặt lại (mỗi mốc MỘT lần, chung `hallRefreshedFor` với đồng hồ của tab nên không xin đôi). */
-function scheduleHallRefresh() {
-  if (hallResetTimer !== null) clearTimeout(hallResetTimer);
-  hallResetTimer = null;
-  if (!sectHall || !currentSect) return;
-  const view = sectHall.view;
-  hallResetTimer = setTimeout(
-    () => {
-      hallResetTimer = null;
-      if (!currentSect || sectHall?.view.resetAt !== view.resetAt) return;
-      if (hallRefreshedFor === view.resetAt) return;
-      hallRefreshedFor = view.resetAt;
-      callbacks?.onSectHallGet?.();
-    },
-    hallRefreshDelayMs(view, Date.now() - sectHall.at),
-  );
-}
-
-/** Đồng hồ tab Nội vụ: chạy khi tab đang xem; qua mốc đặt lại thì xin ảnh chụp mới (một lần cho mỗi mốc). */
-function syncHallClock() {
-  const want = sectModalOpen && sectTab === "hall" && currentSect !== null;
-  if (!want) {
-    if (hallClock !== null) clearInterval(hallClock);
-    hallClock = null;
-    return;
-  }
-  if (hallClock !== null) return;
-  hallClock = setInterval(() => {
-    const view = sectHall?.view;
-    if (!view) return;
-    if (
-      updateHallCountdown($("sect-tab-hall"), hallUiState()) &&
-      hallRefreshedFor !== view.resetAt
-    ) {
-      hallRefreshedFor = view.resetAt;
-      callbacks?.onSectHallGet?.();
-    }
-  }, 1000);
-}
-
 function renderSectModal() {
   withFocusKept($("sect-modal"), renderSectModalImpl);
 }
@@ -4748,14 +4283,13 @@ function renderSectModalImpl() {
   $("sect-tab-treasury").hidden = sectTab !== "treasury";
   $("sect-tab-vault").hidden = sectTab !== "vault";
   $("sect-tab-hall").hidden = sectTab !== "hall";
-  syncHallClock();
+  peekUiPanels()?.sectTabs.syncHallClock(); // rời tab Nội vụ thì dừng đồng hồ (chunk chưa nạp thì chưa có đồng hồ nào)
 
   if (sectTab === "overview") {
     $("sect-meta-tag").textContent = `[${currentSect.tag}]`;
     $("sect-meta-my-rank").textContent = formatSectRole(currentSect.myRank);
     // giới hạn thành viên theo cấp tông (M8): có ảnh chụp Nội vụ thì dùng, chưa có thì mức cấp 1
-    $("sect-meta-member-count").textContent =
-      `${currentSect.members.length} / ${sectMembersCap(sectHall?.view.caps.members)}`;
+    $("sect-meta-member-count").textContent = `${currentSect.members.length} / ${hallMembersCap()}`;
     $("sect-meta-treasury").textContent = formatSectTreasury(currentSect.coin);
 
     const motdEl = $("sect-motd-text");
@@ -4776,9 +4310,9 @@ function renderSectModalImpl() {
   } else if (sectTab === "treasury") {
     renderSectTreasuryTab();
   } else if (sectTab === "vault") {
-    renderSectVaultTab();
+    withSectTabs((s) => s.renderVault(), { userAction: true });
   } else if (sectTab === "hall") {
-    renderSectHallTab();
+    withSectTabs((s) => s.renderHallTab(), { userAction: true });
   }
 }
 
@@ -5078,28 +4612,13 @@ export const ui = {
     bindTap("sect-tab-btn-treasury", () => this.switchSectTab("treasury"));
     bindTap("sect-tab-btn-vault", () => this.switchSectTab("vault"));
     bindTap("sect-tab-btn-hall", () => this.switchSectTab("hall"));
-    buildSectVaultGrids();
-    // Ô nhập SỐ LƯỢNG dùng chung (mục 47): gõ số, − / +, ×10 / ×100, Tối đa, giữ nút tăng nhanh dần, Enter xác nhận
-    vaultStepper = createQtyStepper({
-      label: "Số lượng góp hoặc rút",
-      max: 1,
-      ids: { input: "sect-vault-qty", minus: "sect-vault-minus", plus: "sect-vault-plus" },
-      preview: (q) =>
-        `${vaultSel?.from === "vault" ? "Rút" : "Góp"} ${q.toLocaleString("vi-VN")} trong tối đa ${vaultSelMax().toLocaleString("vi-VN")}.`,
-      onChange: (q) => {
-        if (q !== null) vaultQty = q;
-        if (!vaultRendering && sectModalOpen && sectTab === "vault") renderSectVaultTab();
-      },
-      onConfirm: () => runVaultAction(),
-    });
-    $("sect-vault-qty-box").append(vaultStepper.el);
     depositStepper = createQtyStepper({
       label: "Số Linh thạch góp vào quỹ",
       placeholder: "Số Linh thạch",
       max: currentCoin,
       initial: 1,
       ids: { input: "sect-input-deposit" },
-      preview: (q) => depositPreviewText(q, currentCoin, sectHall?.view?.me ?? null),
+      preview: (q) => peekUiPanels()?.sectTabs.depositPreview(q, currentCoin) ?? "",
       onConfirm: () => ($("sect-form-deposit") as HTMLFormElement).requestSubmit(),
     });
     $("sect-deposit-qty").append(depositStepper.el);
@@ -5116,19 +4635,6 @@ export const ui = {
     });
     $("sect-withdraw-qty").append(withdrawStepper.el);
     withdrawStepper.clear();
-    // Nút Góp / Rút dùng `click` (KHÔNG `bindTap`/pointerdown): hộp xác nhận đóng ở `pointerdown` của nút "Góp"/"Rút"/"Giữ lại" nằm ĐÚNG chỗ nút này, nên `click` ma sau khi nhả ngón
-    // sẽ rơi xuống đây và mở lại hộp; chỉ chặn click của chuột / chạm (`detail > 0`) trong cửa sổ chống click ma, Enter / Space bằng bàn phím (`detail` = 0) vẫn bấm được ngay.
-    $("sect-vault-act").addEventListener("click", (e) => {
-      e.preventDefault();
-      if (ghostClick(e)) return;
-      runVaultAction();
-    });
-    $("sect-vault-policy").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const sel = $("sect-vault-policy-sel") as HTMLSelectElement;
-      callbacks?.onSectVaultPolicy?.(Number(sel.value));
-    });
-
     // Form tạo tông môn
     $("sect-form-create")?.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -6400,7 +5906,7 @@ export const ui = {
     renderQuestTracker();
     if (questModalOpen) renderQuestModal();
     if (shopModalOpen && shopTab === "sell") renderShopSell();
-    if (sectModalOpen && sectTab === "vault") renderSectVaultTab(); // túi đổi (góp xong, nhặt): lưới túi trong tab Kho đồ cũng đổi
+    if (sectModalOpen && sectTab === "vault") withSectTabs((s) => s.renderVault()); // túi đổi (góp xong, nhặt): lưới túi trong tab Kho đồ cũng đổi
   },
 
   onWallet(m: WalletMsg) {
@@ -6897,14 +6403,11 @@ export const ui = {
           sectBtn.disabled = true;
           sectBtn.textContent = "Đã cùng tông môn";
           if (sectHint) sectHint.hidden = true;
-        } else if (
-          sectFullText(currentSect.members.length, sectMembersCap(sectHall?.view.caps.members))
-        ) {
+        } else if (sectFullText(currentSect.members.length, hallMembersCap())) {
           // Giới hạn thành viên theo CẤP TÔNG (30 tới 50), lấy từ ảnh chụp Nội vụ: không cứng 30 (máy chủ còn cho mời tới mức cấp)
           sectBtn.disabled = true;
           sectBtn.textContent =
-            sectFullText(currentSect.members.length, sectMembersCap(sectHall?.view.caps.members)) ??
-            "Tông môn đã đủ";
+            sectFullText(currentSect.members.length, hallMembersCap()) ?? "Tông môn đã đủ";
           if (sectHint) sectHint.hidden = true;
         } else {
           sectBtn.disabled = false;
@@ -6951,8 +6454,7 @@ export const ui = {
 
   toast(m: ToastMsg) {
     // đang chờ máy chủ trả lời thao tác kho đồ mà có toast tới: coi là lời từ chối / báo (`sectFailMessage`), mở khoá nút (ảnh chụp kho mới tới riêng)
-    if (vaultBusy) endVaultBusy();
-    if (hallBusy.size) endHallBusy(); // thao tác Nội vụ có toast trả lời (kết quả / từ chối): mở khoá nút
+    peekUiPanels()?.sectTabs.endBusy(); // thao tác Kho đồ / Nội vụ có toast trả lời (kết quả / từ chối): mở khoá nút
     // đang chờ máy chủ trả lời "đầu thai" mà có toast TỪ CHỐI tới (`isRebirthRefusal`): là lời từ chối (lựa chọn không hợp lệ, chưa ghi sổ...): giữ lý do trên màn Hoàng Tuyền
     if (rebirthBusy && activeLimboMsg && isRebirthRefusal(m)) limboRebirthFailed(m.text);
     showToastLine(m, 3000);
@@ -7684,7 +7186,7 @@ export const ui = {
       $("btn-sect")?.setAttribute("aria-expanded", "false");
       modalStack.remove("sect-modal");
       returnFocus($("btn-sect"));
-      syncHallClock(); // đóng bảng thì dừng đồng hồ tab Nội vụ (trước đây chạy tiếp mỗi giây trên tab ẩn); qua mốc đặt lại đã có hẹn giờ nền (`scheduleHallRefresh`)
+      peekUiPanels()?.sectTabs.syncHallClock(); // đóng bảng thì dừng đồng hồ tab Nội vụ (trước đây chạy tiếp mỗi giây trên tab ẩn); qua mốc đặt lại đã có hẹn giờ nền (`scheduleHallRefresh`)
     }
   },
 
@@ -7870,18 +7372,23 @@ export const ui = {
 
   /** Ảnh chụp "Nội vụ" (M8.6): làm sạch, thay bản cũ, mở khoá nút; `hall: null` = không còn tông môn. */
   onSectHall(m: SectHallMsg) {
-    const view = sanitizeHallView(m?.hall);
-    sectHall = view ? { view, at: Date.now() } : null;
-    hallRefreshedFor = 0;
-    scheduleHallRefresh();
-    endHallBusy();
-    if (sectModalOpen && sectTab === "hall") renderSectHallTab();
-    else if (sectModalOpen && sectTab === "overview") renderSectModal();
+    const at = Date.now();
+    const raw = m?.hall;
+    // không còn tông môn (`hall` rỗng) mà chunk chưa nạp (cũng không có lời gọi nào đang chờ): chưa có gì để thay, khỏi tải
+    withSectTabs(
+      (s) => {
+        s.setHall(raw, at);
+        if (sectModalOpen && sectTab === "overview") renderSectModal(); // giới hạn thành viên ở tab Tổng quan lấy từ ảnh chụp mới
+      },
+      { load: raw != null },
+    );
+    if (raw == null && !peekUiPanels() && sectModalOpen && sectTab === "overview")
+      renderSectModal();
   },
 
-  /** Bản sao ảnh chụp "Nội vụ" hiện tại (cho script kiểm / gỡ lỗi). */
+  /** Bản sao ảnh chụp "Nội vụ" hiện tại (cho script kiểm / gỡ lỗi); `null` khi chưa có hoặc chunk tab chưa nạp. */
   getSectHall() {
-    return sectHall?.view ?? null;
+    return peekUiPanels()?.sectTabs.hallView() ?? null;
   },
 
   onSect(m: SectMsg) {
@@ -7890,15 +7397,7 @@ export const ui = {
     // Không còn tông môn (bị trục xuất / giải tán): hộp xác nhận cũ không còn ý nghĩa, kho đồ cũng không còn
     if (!m.sect) {
       closeSectConfirm();
-      sectVault = null;
-      vaultSel = null;
-      resetVaultQty();
-      endVaultBusy();
-      sectHall = null;
-      hallGroupOpen.clear();
-      hallBuyOpen = null;
-      scheduleHallRefresh(); // bỏ hẹn giờ: không còn tông môn thì không xin gì
-      endHallBusy();
+      withSectTabs((s) => s.onSectGone(), { load: false }); // chunk chưa nạp (và không có gì đang chờ) thì chưa có kho / Nội vụ nào để bỏ
     }
     if (sectModalOpen) {
       renderSectModal();
@@ -7907,20 +7406,13 @@ export const ui = {
 
   /** Ảnh chụp kho đồ tông môn (mục 27): thay bản cũ, mở khoá nút (máy chủ đã trả lời), vẽ lại nếu đang xem tab Kho đồ. `vault: null` = không còn tông môn. */
   onSectVault(m: SectVaultMsg) {
-    sectVault = sanitizeVaultView(m?.vault);
-    if (!sectVault) {
-      vaultSel = null;
-      resetVaultQty();
-    }
-    if (vaultBusyTimer) clearTimeout(vaultBusyTimer);
-    vaultBusyTimer = null;
-    vaultBusy = false;
-    if (sectModalOpen && sectTab === "vault") renderSectVaultTab();
+    const raw = m?.vault;
+    withSectTabs((s) => s.setVault(raw), { load: raw != null });
   },
 
-  /** Bản sao ảnh chụp kho đồ hiện tại (cho script kiểm / gỡ lỗi). */
+  /** Bản sao ảnh chụp kho đồ hiện tại (cho script kiểm / gỡ lỗi); `null` khi chưa có hoặc chunk tab chưa nạp. */
   getSectVault(): SectVaultView | null {
-    return sectVault;
+    return peekUiPanels()?.sectTabs.vaultView() ?? null;
   },
 
   onSectPresence(m: SectPresenceMsg) {
