@@ -68,6 +68,17 @@ const ORIG_INTROS: Record<string, string> = {
     "Ta là Quy Trầm, nhớ ngày đất sụp. Ngươi đừng thấy ta chậm mà coi thường: Quy tộc chậm vì nhớ nhiều, không phải vì quên.",
   nguoi_giu_den_ben:
     "Đèn này thắp ở cuối bến từ ba nghìn năm trước, ta chỉ là người thay dầu. Sương mặn ăn tim đèn, mỗi đêm phải thay một lượt.",
+  // Năm NPC chương 8 U Hồn Điện (#1663 lát 8-C): chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  quan_uy_vong_quan:
+    "Ải Vọng Quan giữ cho người sống khỏi vào, không giữ cho cái chết khỏi ra. Ngươi tới được đây thì đã là Hợp Thể, nhưng sa mạc phía trước không nể cảnh giới.",
+  bang_that:
+    "Ta là Bằng Thất, cháu của lão bằng ở Hàn Vân. Ta tới U Hồn Điện tìm người nằm dưới cát. Ngươi chớ cản: ba nghìn năm nay chưa ai tới thăm Hoàng.",
+  tho_mo_ho_tam_chi:
+    "Ta lấy mảnh bia, không lấy vàng. Ai đào mộ mà không lấy vàng? Ta chỉ muốn biết trên bia ghi gì. Giờ ta biết, ta không muốn biết nữa.",
+  lai_buon_vong_quan:
+    "Ta là Mạc Thanh, lái buôn cạn nước. Đoàn của ta lạc ba ngày giữa cát, giờ chỉ còn một bầu nước và ba con lạc đà biết nhìn người.",
+  thu_bia_hat:
+    "Bia này dựng khi cát còn là biển. 'Hoàng không cướp cửa. Hoàng chặn cửa.' Sử người chép gì, mặc người. Ta chỉ chép điều ta đã thấy.",
   // Thợ rèn Vọng Quan (#1663 lát 8-B1): NPC mới bộ VII Hợp Thể, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
   tho_ren_vong_quan:
     "Lò Vọng Quan nhóm bằng than sa mạc. Mang Nang Độc Hạt, Gai Độc Hạt Vương, Đuôi Cửu Tiết, Tủy Tử Sa, Kim Đuôi Cát tới, thêm Linh thạch tiền than, ta rèn đồ Hợp Thể.",

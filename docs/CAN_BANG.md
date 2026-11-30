@@ -918,13 +918,13 @@ Chỗ AN TOÀN solo (mất <= 50 % khí huyết / trận) đầu tiên của t�
 
 ### 2. Nhịp cả cảnh giới Hợp Thể (phút; có chuỗi nhiệm vụ hiện có, có đột phá thất bại)
 
-Tổng: **4.7 giờ** solo.
+Tổng: **4.5 giờ** solo.
 
 | Bậc | Thanh | Nguồn tốt nhất | Phút |
 |---|---:|---|---:|
-| Hợp Thể Sơ kỳ | 62,208,000 | Mê Hạt Vệ | 83.7 |
-| Hợp Thể Trung kỳ | 71,539,200 | Mê Hạt Vệ | 86.2 |
-| Hợp Thể Hậu kỳ | 82,270,080 | Huyết Vĩ Hạt | 113.3 |
+| Hợp Thể Sơ kỳ | 62,208,000 | Mê Hạt Vệ | 77.2 |
+| Hợp Thể Trung kỳ | 71,539,200 | Mê Hạt Vệ | 80.4 |
+| Hợp Thể Hậu kỳ | 82,270,080 | Huyết Vĩ Hạt | 109.4 |
 
 ### 3. Kinh tế Hợp Thể: thu nhập so với phí rèn bộ VII
 
@@ -932,9 +932,9 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Hợp Thể Sơ kỳ | Mê Hạt Vệ | 84 | 357,130 | 498,172 | 1,252,557 | 625,632 | +626,925 |
-| Hợp Thể Trung kỳ | Mê Hạt Vệ | 86 | 398,642 | 572,900 | 1,825,456 | 625,632 | +1,199,824 |
-| Hợp Thể Hậu kỳ | Huyết Vĩ Hạt | 113 | 417,016 | 787,230 | 2,612,687 | 625,632 | +1,987,055 |
+| Hợp Thể Sơ kỳ | Mê Hạt Vệ | 77 | 357,130 | 459,599 | 1,213,984 | 625,632 | +588,352 |
+| Hợp Thể Trung kỳ | Mê Hạt Vệ | 80 | 398,642 | 534,327 | 1,748,311 | 625,632 | +1,122,679 |
+| Hợp Thể Hậu kỳ | Huyết Vĩ Hạt | 109 | 417,016 | 760,658 | 2,508,969 | 625,632 | +1,883,337 |
 
 | Nguyên liệu bộ VII | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -946,7 +946,7 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ VII **625,632** Linh thạch = **1.8 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **22.4 phút** solo (nguyên liệu chỉ từ trùm không tính).
 
-**Đọc bảng.** Bộ VII trả đủ từ Hợp Thể Sơ kỳ (dư 626,925 cuối bậc). Sơ kỳ kiếm 498,172 trong 84 phút.
+**Đọc bảng.** Bộ VII trả đủ từ Hợp Thể Sơ kỳ (dư 588,352 cuối bậc). Sơ kỳ kiếm 459,599 trong 77 phút.
 
 ## Tinh anh (M7.3, `systems/elite.ts`)
 
