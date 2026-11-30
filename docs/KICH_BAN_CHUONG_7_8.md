@@ -126,7 +126,7 @@ Mọi dòng trên phải qua `npc-dialogue.test.ts` / `ngon-ngu.test.ts` khi th�
 
 ## 5. Chặn đường (D / E, song song)
 
-`ambush-data.test.ts` đang ghim 12 lỗi độ phủ (`ambushCoverageViolations()`: hai bản đồ `trieu_khu` và `u_hon_dien` x ba mức normal / elite / leader x thiếu cảnh + thiếu bầy), và luật "cảnh giới thiếu trần" bắt buộc thêm trần cấp bầy cho cảnh giới 6 và 7 TRƯỚC khi thêm nội dung. Cảnh chặn đường mới (bảng `AMBUSH_SCENES` / `AMBUSH_FOES`): Triều Khư `ev.hd_hai_tac_giu_nguoi` (hải tặc giữ người), `ev.hd_dao_thuyen_ma` (thuyền ma cập bến); U Hồn Điện `ev.hd_mac_nguoi_dao_mo` (kẻ trộm mộ bị truy), `ev.hd_mac_phan_do_cho_chet` (phản đồ chờ chết). Văn mẫu viết lại theo khuôn `ambush-data.ts` (bỏ chữ Hán, không tên riêng ngoài phạm vi mục 75). Khi phủ đủ thì `ambushCoverageViolations()` về `[]` (sửa ca "33 bầy" cùng PR).
+`ambush-data.test.ts` đang ghim 12 lỗi độ phủ (`ambushCoverageViolations()`: hai bản đồ `trieu_khu` và `u_hon_dien` x ba mức normal / elite / leader x thiếu cảnh + thiếu bầy), và luật "cảnh giới thiếu trần" bắt buộc thêm trần cấp bầy cho cảnh giới 6 và 7 TRƯỚC khi thêm nội dung. Cảnh chặn đường mới (bảng `AMBUSH_SCENES` / `AMBUSH_FOES`): Triều Khư `ev.hd_dao_hai_tac_giu_nguoi` (hải tặc giữ người), `ev.hd_dao_thuyen_ma` (thuyền ma cập bến); U Hồn Điện `ev.hd_mac_nguoi_dao_mo` (kẻ trộm mộ bị truy), `ev.hd_mac_phan_do_cho_chet` (phản đồ chờ chết). Văn mẫu viết lại theo khuôn `ambush-data.ts` (bỏ chữ Hán, không tên riêng ngoài phạm vi mục 75). Khi phủ đủ thì `ambushCoverageViolations()` về `[]` (sửa ca "33 bầy" cùng PR).
 
 ## 6. Việc phải làm ở giai đoạn 2 (checklist)
 
