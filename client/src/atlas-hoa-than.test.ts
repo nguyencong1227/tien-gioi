@@ -392,7 +392,7 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
   it("Hạt tộc U Hồn Điện: mỗi loài một sắc đúng vai (Sa Hạt vàng cát sáng, Mê Hạt Vệ nâu, Thiết Giáp xám sắt, Huyết Vĩ nâu đỏ, Cửu Tiết vàng đồng, Thiên Độc tím, Tử Sa Hạt Vương tím sẫm, Hạt Hoàng vàng đen) và KHÁC họ Giao / hồn nước (không xanh lam)", () => {
     const c = (k: string) => meanColor(own(`mon-${k}-0`));
     const lum = (k: string) => c(k).reduce((a, b) => a + b, 0);
-    const [sr, sg, sb] = c("sa_hat");
+    const [sr, , sb] = c("sa_hat");
     expect(sr, "Sa Hạt vàng cát").toBeGreaterThan(sb + 70);
     expect(lum("sa_hat"), "Sa Hạt sáng nhất họ").toBeGreaterThan(340);
     const [mr, , mb] = c("me_hat_ve");
