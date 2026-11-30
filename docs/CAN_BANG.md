@@ -826,6 +826,128 @@ Tổng phí rèn bộ V **79,800** Linh thạch = **1.5 giờ** thu nhập Sơ k
 
 **Đọc bảng.** Bộ V trả đủ từ Hóa Thần Sơ kỳ (dư 20,744 cuối bậc). Số khởi đầu: lát B (trùm) và đo lại bằng bot / người chơi thật sẽ chỉnh tiếp.
 
+## Luyện Hư sau nội dung (#1663 lát 7-A3)
+
+Tính SỐNG từ `shared/` bằng mô hình ở trên (như mục Hóa Thần). Sáu loài Triều Khư (`docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 3): Hàn Giao Ấu, Nịch Hồn, Hải U Linh, Thủy Thi, Huyền Băng Giao, Hàn Giao Hộ Vệ. Trùm ở mục "Trùm nhiều chiêu trên dữ liệu thật".
+
+### 1. Săn solo (tu vi / giờ, Linh thạch / giờ gồm bán đồ rơi, con / giờ, khí huyết mất / trận)
+
+Chỗ AN TOÀN solo (mất <= 50 % khí huyết / trận) đầu tiên của từng loài: Hàn Giao Ấu từ Sơ kỳ; Nịch Hồn từ Sơ kỳ; Hải U Linh từ Trung kỳ; Thủy Thi từ Sơ kỳ; Huyền Băng Giao không bậc nào; Hàn Giao Hộ Vệ từ Trung kỳ. Đây là căn cứ chọn `minRealm` của bước giết trong nhiệm vụ chương 7-8.
+
+| Bậc | Loài | Tu vi / giờ | Linh thạch / giờ | Con / giờ | Khí huyết mất |
+|---|---|---:|---:|---:|---:|
+| Luyện Hư Sơ kỳ | Hàn Giao Ấu | 7,012,710 | 253,290 | 174 | 30% |
+| Luyện Hư Sơ kỳ | Nịch Hồn | 6,918,588 | 225,415 | 162 | 37% |
+| Luyện Hư Sơ kỳ | Hải U Linh | không an toàn solo (52% khí huyết / trận) | – | – | – |
+| Luyện Hư Sơ kỳ | Thủy Thi | 7,359,874 | 148,577 | 83 | 44% |
+| Luyện Hư Sơ kỳ | Huyền Băng Giao | không an toàn solo (97% khí huyết / trận) | – | – | – |
+| Luyện Hư Sơ kỳ | Hàn Giao Hộ Vệ | không an toàn solo (59% khí huyết / trận) | – | – | – |
+| Luyện Hư Trung kỳ | Hàn Giao Ấu | 7,679,307 | 277,372 | 190 | 23% |
+| Luyện Hư Trung kỳ | Nịch Hồn | 7,641,535 | 248,975 | 179 | 29% |
+| Luyện Hư Trung kỳ | Hải U Linh | 8,776,429 | 229,985 | 160 | 40% |
+| Luyện Hư Trung kỳ | Thủy Thi | 8,250,936 | 166,567 | 94 | 34% |
+| Luyện Hư Trung kỳ | Huyền Băng Giao | không an toàn solo (75% khí huyết / trận) | – | – | – |
+| Luyện Hư Trung kỳ | Hàn Giao Hộ Vệ | 8,350,111 | 249,548 | 82 | 46% |
+| Luyện Hư Hậu kỳ | Hàn Giao Ấu | 8,346,714 | 301,483 | 207 | 18% |
+| Luyện Hư Hậu kỳ | Nịch Hồn | 8,374,103 | 272,849 | 196 | 22% |
+| Luyện Hư Hậu kỳ | Hải U Linh | 9,755,359 | 255,643 | 178 | 31% |
+| Luyện Hư Hậu kỳ | Thủy Thi | 9,226,349 | 186,260 | 105 | 26% |
+| Luyện Hư Hậu kỳ | Huyền Băng Giao | không an toàn solo (58% khí huyết / trận) | – | – | – |
+| Luyện Hư Hậu kỳ | Hàn Giao Hộ Vệ | 9,408,756 | 281,190 | 92 | 35% |
+
+### 2. Nhịp cả cảnh giới Luyện Hư (phút; có chuỗi nhiệm vụ hiện có, có đột phá thất bại)
+
+Tổng: **4.9 giờ** solo.
+
+| Bậc | Thanh | Nguồn tốt nhất | Phút |
+|---|---:|---|---:|
+| Luyện Hư Sơ kỳ | 10,368,000 | Thủy Thi | 84.5 |
+| Luyện Hư Trung kỳ | 11,923,200 | Hải U Linh | 81.5 |
+| Luyện Hư Hậu kỳ | 13,711,680 | Hải U Linh | 127.4 |
+
+### 3. Kinh tế Luyện Hư: thu nhập so với phí rèn bộ VI
+
+Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VI (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (186,673). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
+
+| Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Luyện Hư Sơ kỳ | Thủy Thi | 85 | 117,614 | 165,685 | 352,358 | 223,440 | +128,918 |
+| Luyện Hư Trung kỳ | Hải U Linh | 82 | 181,276 | 246,273 | 598,630 | 223,440 | +375,190 |
+| Luyện Hư Hậu kỳ | Hải U Linh | 127 | 201,500 | 427,891 | 1,026,522 | 223,440 | +803,082 |
+
+| Nguyên liệu bộ VI | Cần | Cày ở | Phút cày solo |
+|---|---:|---|---:|
+| Sừng Giao Long | 3 | chỉ từ trùm | – |
+| Lân Giao Long | 20 | Hàn Giao Hộ Vệ | 17.8 |
+| Cốt Long Huyết | 2 | chỉ từ trùm | – |
+| Gân Giao Hàn | 20 | Hàn Giao Ấu | 8.4 |
+| Xác Trầm Hồ | 14 | Thủy Thi | 12.2 |
+
+Tổng phí rèn bộ VI **223,440** Linh thạch = **1.9 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **38.4 phút** solo (nguyên liệu chỉ từ trùm không tính).
+
+**Đọc bảng.** Bộ VI trả đủ từ Luyện Hư Sơ kỳ (dư 128,918 cuối bậc). Sơ kỳ kiếm 165,685 trong 85 phút.
+
+## Hợp Thể sau nội dung (#1663 lát 8-A3)
+
+Tính SỐNG từ `shared/` bằng mô hình ở trên (như mục Hóa Thần). Sáu loài U Hồn Điện (`docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 3): Sa Hạt, Mê Hạt Vệ, Thiết Giáp Hạt, Huyết Vĩ Hạt, Cửu Tiết Hạt, Thiên Độc Hạt. Trùm ở mục "Trùm nhiều chiêu trên dữ liệu thật".
+
+### 1. Săn solo (tu vi / giờ, Linh thạch / giờ gồm bán đồ rơi, con / giờ, khí huyết mất / trận)
+
+Chỗ AN TOÀN solo (mất <= 50 % khí huyết / trận) đầu tiên của từng loài: Sa Hạt từ Sơ kỳ; Mê Hạt Vệ từ Sơ kỳ; Thiết Giáp Hạt từ Sơ kỳ; Huyết Vĩ Hạt từ Hậu kỳ; Cửu Tiết Hạt từ Sơ kỳ; Thiên Độc Hạt không bậc nào. Đây là căn cứ chọn `minRealm` của bước giết trong nhiệm vụ chương 7-8.
+
+| Bậc | Loài | Tu vi / giờ | Linh thạch / giờ | Con / giờ | Khí huyết mất |
+|---|---|---:|---:|---:|---:|
+| Hợp Thể Sơ kỳ | Sa Hạt | 41,758,651 | 585,806 | 172 | 30% |
+| Hợp Thể Sơ kỳ | Mê Hạt Vệ | 44,595,681 | 502,693 | 142 | 47% |
+| Hợp Thể Sơ kỳ | Thiết Giáp Hạt | 43,445,543 | 296,456 | 82 | 44% |
+| Hợp Thể Sơ kỳ | Huyết Vĩ Hạt | không an toàn solo (78% khí huyết / trận) | – | – | – |
+| Hợp Thể Sơ kỳ | Cửu Tiết Hạt | 43,564,157 | 374,265 | 78 | 49% |
+| Hợp Thể Sơ kỳ | Thiên Độc Hạt | không an toàn solo (117% khí huyết / trận) | – | – | – |
+| Hợp Thể Trung kỳ | Sa Hạt | 45,754,066 | 641,857 | 189 | 23% |
+| Hợp Thể Trung kỳ | Mê Hạt Vệ | 49,779,302 | 561,126 | 159 | 36% |
+| Hợp Thể Trung kỳ | Thiết Giáp Hạt | 48,737,285 | 332,565 | 92 | 34% |
+| Hợp Thể Trung kỳ | Huyết Vĩ Hạt | không an toàn solo (61% khí huyết / trận) | – | – | – |
+| Hợp Thể Trung kỳ | Cửu Tiết Hạt | 48,994,442 | 420,918 | 88 | 38% |
+| Hợp Thể Trung kỳ | Thiên Độc Hạt | không an toàn solo (91% khí huyết / trận) | – | – | – |
+| Hợp Thể Hậu kỳ | Sa Hạt | 49,741,534 | 697,797 | 205 | 18% |
+| Hợp Thể Hậu kỳ | Mê Hạt Vệ | 55,119,077 | 621,320 | 176 | 28% |
+| Hợp Thể Hậu kỳ | Thiết Giáp Hạt | 54,506,958 | 371,936 | 103 | 26% |
+| Hợp Thể Hậu kỳ | Huyết Vĩ Hạt | 75,589,729 | 531,128 | 141 | 47% |
+| Hợp Thể Hậu kỳ | Cửu Tiết Hạt | 54,936,729 | 471,970 | 99 | 29% |
+| Hợp Thể Hậu kỳ | Thiên Độc Hạt | không an toàn solo (70% khí huyết / trận) | – | – | – |
+
+### 2. Nhịp cả cảnh giới Hợp Thể (phút; có chuỗi nhiệm vụ hiện có, có đột phá thất bại)
+
+Tổng: **4.7 giờ** solo.
+
+| Bậc | Thanh | Nguồn tốt nhất | Phút |
+|---|---:|---|---:|
+| Hợp Thể Sơ kỳ | 62,208,000 | Mê Hạt Vệ | 83.7 |
+| Hợp Thể Trung kỳ | 71,539,200 | Mê Hạt Vệ | 86.2 |
+| Hợp Thể Hậu kỳ | 82,270,080 | Huyết Vĩ Hạt | 113.3 |
+
+### 3. Kinh tế Hợp Thể: thu nhập so với phí rèn bộ VII
+
+Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VII (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (803,082). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
+
+| Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Hợp Thể Sơ kỳ | Mê Hạt Vệ | 84 | 357,130 | 498,172 | 1,301,254 | 625,632 | +675,622 |
+| Hợp Thể Trung kỳ | Mê Hạt Vệ | 86 | 398,642 | 572,900 | 1,874,154 | 625,632 | +1,248,522 |
+| Hợp Thể Hậu kỳ | Huyết Vĩ Hạt | 113 | 417,016 | 787,230 | 2,661,384 | 625,632 | +2,035,752 |
+
+| Nguyên liệu bộ VII | Cần | Cày ở | Phút cày solo |
+|---|---:|---|---:|
+| Gai Độc Hạt Vương | 10 | Mê Hạt Vệ | 8.0 |
+| Đuôi Cửu Tiết | 5 | Thiên Độc Hạt | 3.9 |
+| Nang Độc Hạt | 20 | Sa Hạt | 8.4 |
+| Tủy Tử Sa | 1 | chỉ từ trùm | – |
+| Kim Đuôi Cát | 4 | Thiên Độc Hạt | 2.0 |
+
+Tổng phí rèn bộ VII **625,632** Linh thạch = **1.8 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **22.4 phút** solo (nguyên liệu chỉ từ trùm không tính).
+
+**Đọc bảng.** Bộ VII trả đủ từ Hợp Thể Sơ kỳ (dư 675,622 cuối bậc). Sơ kỳ kiếm 498,172 trong 84 phút.
+
 ## Tinh anh (M7.3, `systems/elite.ts`)
 
 Mỗi lần sinh quái thường hiếu chiến (không trùm, không Linh Thố hiền) ở bản đồ thường có 4% là tinh anh, tối đa 3 con cùng lúc mỗi bản đồ: khí huyết x2.5, công x1.5 (trận dài ~3.8x sát thương nhận), tu vi x2, tiền rơi x2, tung bảng rơi đồ thêm một lần. Bảng dưới là CẬN TRÊN theo mô hình (đứng yên chém, không né, không đan, quái trúng 80% số đòn): thời gian hạ (giây, thường / tinh anh) và khí huyết mất mỗi trận (thường / tinh anh) ở bậc chuẩn của từng loài.
