@@ -2898,6 +2898,11 @@ function drawTanAnh(step, p) {
   for (let i = p.trail; i >= 1; i--) {
     const ghost = ghostTint(src, p.tint, 0, 0.3 / i);
     out.blit(ghost, M - Math.round((M * i) / p.trail), TAN_ANH_PAD_Y);
+    // vài vệt gió mảnh trong lề trái (4 cột đầu của khung), mỗi bản mờ một cụm hàng: nhìn thành vệt tàn ảnh kéo dài ra sau thân
+    for (let j = 0; j < 3; j++) {
+      const y = TAN_ANH_PAD_Y + src.h * (0.34 + 0.13 * j) + (i % 2) * 2;
+      out.line(0, y, M - 1, y, p.tint, 1, Math.round(55 / i)); // nhẹ tay: `line` đặt mỗi điểm ảnh nhiều lần nên độ đục cộng dồn, phải còn dưới ngưỡng đục (200)
+    }
   }
   out.blit(main, M, TAN_ANH_PAD_Y);
   const r = rng(step * 977 + p.src.length * 31);

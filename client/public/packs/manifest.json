@@ -55,11 +55,11 @@
         },
         {
           "path": "atlas-do_kiep/atlas.png",
-          "bytes": 40289,
-          "sha256": "0ef1e2fc85c535a2b157046142fb9a1ccda3ab832f42373999df21bcc529d67c"
+          "bytes": 40620,
+          "sha256": "83bc669bc4240c6192e5aaa19f34a13f7b26d4120042c39304bff5e939607d6f"
         }
       ],
-      "bytes": 61196
+      "bytes": 61527
     },
     {
       "id": "atlas:hoa_than",
