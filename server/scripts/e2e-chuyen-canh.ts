@@ -612,8 +612,11 @@ async function main() {
     await walkToPortal("uy_van_nam");
     await crossPortal("uy_van_nam", "lang_hoang");
     ok("qua lại thông suốt Hàn Vân Lĩnh <-> Lang Hoang <-> Uy Vân Kinh");
-    // 4c (mục 75 đợt 2, #1663 lát 7-D): chuỗi Uy Vân Kinh -> Triều Khư -> U Hồn Điện rồi quay về (đi và về), mỗi bản đồ đích dựng đủ lớp hình + texture
+    // 4c (mục 75 đợt 2, #1663 lát 7-D): chuỗi Uy Vân Kinh -> Triều Khư -> U Hồn Điện rồi quay về (đi và về). KHÔNG đi bộ xuyên cả bản đồ (Triều Khư dài ~3.300 px: ở khung chậm ~5-9 FPS của
+    // runner CI vượt hạn 90 s, nightly 30/11 đỏ ở `u_hon_dien_nam`): mỗi chặng vào lại bằng nhân vật đã lưu ĐỨNG CẠNH cổng cần qua (như chặng 4b), chỉ đi bộ vài ô tới tâm cổng
     const uvBacPortal = getMap("uy_van")!.portal("uy_van_bac")!;
+    const tkBacPortal = getMap("trieu_khu")!.portal("trieu_khu_bac")!;
+    const tkNamPortal = getMap("trieu_khu")!.portal("trieu_khu_nam")!;
     await enterSaved(
       "Canh Trieu Khu",
       "e2e_secret_cc_6666666666666",
@@ -624,11 +627,25 @@ async function main() {
     await walkToPortal("uy_van_bac");
     await crossPortal("uy_van_bac", "trieu_khu");
     await checkDest("trieu_khu");
+    await enterSaved(
+      "Canh TK Bac",
+      "e2e_secret_cc_7777777777777",
+      "trieu_khu",
+      tkBacPortal.spawn,
+      "Trieu Khu",
+    );
     await walkToPortal("trieu_khu_bac");
     await crossPortal("trieu_khu_bac", "u_hon_dien");
     await checkDest("u_hon_dien");
     await walkToPortal("u_hon_dien_nam");
     await crossPortal("u_hon_dien_nam", "trieu_khu");
+    await enterSaved(
+      "Canh TK Nam",
+      "e2e_secret_cc_8888888888888",
+      "trieu_khu",
+      tkNamPortal.spawn,
+      "Trieu Khu",
+    );
     await walkToPortal("trieu_khu_nam");
     await crossPortal("trieu_khu_nam", "uy_van");
     ok("qua lại thông suốt Uy Vân Kinh <-> Triều Khư <-> U Hồn Điện");
