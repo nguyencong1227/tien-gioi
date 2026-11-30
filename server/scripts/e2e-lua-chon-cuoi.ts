@@ -266,7 +266,7 @@ async function main() {
 
     // ---------------------------------------------------------------------------------------------------------------
     out("\n--- 2. Trả nhiệm vụ cho Lão Đò: nút HUD hiện, hộp chờ hộp thoại đóng rồi TỰ MỞ ---");
-    let opts = await openTalk(GIVER);
+    const opts = await openTalk(GIVER);
     await chooseKey(opts, `Trả nhiệm vụ: ${def.title}`);
     await until(
       () => ctrl.quests.done.includes(FINAL_CHOICE_QUEST_ID),
