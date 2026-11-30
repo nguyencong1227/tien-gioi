@@ -47,6 +47,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:chieu": 46,
   "e2e:dpr": 46,
   "e2e:goi-tai": 46,
+  "e2e:bang-nap-luoi": 40, // ước (chưa có số đo CI)
   "e2e:monster-status": 46,
   "e2e:aim-cursor": 50,
   "e2e:aim-mode": 35,
