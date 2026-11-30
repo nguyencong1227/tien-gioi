@@ -76,6 +76,13 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   huyet_mi: 0xe85a9a, // hồng máu (bóng thiếu nữ)
   huyet_anh: 0xb03a52, // đỏ sẫm (bóng đỏ)
   huyet_sat_chan_truyen: 0xff6a3a, // đỏ cam (huyết sát)
+  // Quái Luyện Hư của Triều Khư (#1663 lát 7-A1): mỗi loài một màu, khác nhau và khác quái Hóa Thần / Giao cũ
+  han_giao_au: 0x48b0d8, // xanh giao (vảy phủ sương)
+  nich_hon: 0xe6e0f0, // trắng bệch tím (bàn tay xác)
+  hai_u_linh: 0xb8a8ff, // tím nhạt (đèn ma trên biển)
+  thuy_thi: 0x6f8f86, // xanh xám úng nước
+  huyen_bang_giao: 0x9fd2ff, // băng giá sáng
+  han_giao_ho_ve: 0x4a78b0, // xanh thẫm vảy mòn
   huyet_hai_lao_ma: 0xb86ae0, // tím huyết hải (trùm nhỏ hệ âm)
   huyet_ma_ho_phap: 0xe04a5a, // đỏ máu thẫm (trùm chương 6)
   lang_vuong: 0xff9a5a, // cam lửa sáng (trùm nhỏ Lang Hoang, D1 lát B)

@@ -3228,6 +3228,14 @@ function buildAtlas() {
     // Hai TRÙM Uy Vân Kinh (D1 lát E chương 6): Hộ Pháp (trùm chương, cỡ 88x80) mượn Thiên Hàn Vương, Hải Lão Ma (trùm nhỏ) mượn Hắc Giao (80x72, tối màu)
     ["huyet_ma_ho_phap", "thien_han_vuong"],
     ["huyet_hai_lao_ma", "hac_giao"],
+    // Sáu quái Luyện Hư của Triều Khư (#1663 lát 7-A1): CHƯA có ảnh riêng, atlas chính KHÔNG thêm khung; mượn khung có sẵn theo họ / vai / cỡ tới khi B vẽ gói riêng:
+    // Giao non -> Thanh Xà (rắn xanh), bóng nước -> Sương Hồ, bắn đạn -> Phong Nha, xác -> Cốt Tượng, giao đòn nặng -> Hắc Giao, hộ vệ giáp dày -> Thạch Quy
+    ["han_giao_au", "thanh_xa"],
+    ["nich_hon", "suong_ho"],
+    ["hai_u_linh", "phong_nha"],
+    ["thuy_thi", "cot_tuong"],
+    ["huyen_bang_giao", "hac_giao"],
+    ["han_giao_ho_ve", "thach_quy"],
   ])
     for (const suffix of monAliasSuffixes)
       pushAlias(`mon-${mId}${suffix}`, `mon-${target}${suffix}`);
