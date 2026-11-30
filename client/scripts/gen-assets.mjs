@@ -1220,7 +1220,7 @@ function ribbon(s, pts, ws, hex, a = 255) {
 }
 
 /**
- * Giao tộc của Triều Khư (#1663 lát 7-A1; B vẽ gói riêng, atlas Hóa Thần): rắn rồng nước lạnh, đầu quay sang PHẢI như các quái khác. Ba dạng:
+ * Giao tộc của Triều Khư (#1663 lát 7-A1; B vẽ gói riêng `atlas:luyen_hu`): rắn rồng nước lạnh, đầu quay sang PHẢI như các quái khác. Ba dạng:
  * `whelp` Hàn Giao Ấu (r14, nhỏ, sắc xanh giao phủ sương), `stalker` Huyền Băng Giao (r16, dài, vảy xanh huyền, gai băng sáng, vệt sương trắng dưới thân),
  * `guard` Hàn Giao Hộ Vệ (r22, dày, giáp tấm mòn, sừng gãy, vết sẹo, rêu biển bám). Cỡ khung theo bán kính va chạm (hình không to hơn vòng đánh nhiều); khung chừa 6-8 px bên PHẢI để tư thế lao (`atk-1`, kéo giãn 1,18 lần) không cắt cụt đầu.
  */
@@ -1456,7 +1456,7 @@ function drawGiao(shift, p) {
 }
 
 /**
- * Hồn nước của Triều Khư (#1663 lát 7-A1; B vẽ gói riêng, atlas Hóa Thần): ba loài hệ âm chết đuối trên bãi triều, đầu / mặt quay sang PHẢI. Ba dạng:
+ * Hồn nước của Triều Khư (#1663 lát 7-A1; B vẽ gói riêng `atlas:luyen_hu`): ba loài hệ âm chết đuối trên bãi triều, đầu / mặt quay sang PHẢI. Ba dạng:
  * `wraith` Nịch Hồn (r13, bóng người trắng bệch tím, tóc rong biển, tay dài với về trước, nửa thân dưới tan thành sóng),
  * `lantern` Hải U Linh (r13, bóng áo choàng sương cầm đèn ma tím dụ thuyền, tàn sáng trôi theo gió),
  * `bloat` Thủy Thi (r22, xác úng nước trương phềnh xanh xám, lưng còng, rong biển phủ vai, nước chảy ra miệng).
@@ -1942,15 +1942,15 @@ function drawMonsterFrame(id, step) {
   // Sói Hóa Thần của Lang Hoang (D1 #1466 lát A1): CÙNG hình Hàn Lang (48x44), mỗi loài một bảng màu + dạng bờm + dấu riêng
   if (Object.prototype.hasOwnProperty.call(WOLF_PALETTES, id))
     return drawWolf(shift, WOLF_PALETTES[id]);
-  // Quái + trùm Huyết Sát của Uy Vân Kinh (D1 #1466 chương 6): tranh RIÊNG ở atlas Hóa Thần (`buildHoaThanAtlas`); atlas chính chỉ có bí danh (hình mượn khi chưa có gói)
+  // Quái + trùm Huyết Sát của Uy Vân Kinh (D1 #1466 chương 6): tranh RIÊNG ở atlas Hóa Thần (`buildMonsterPacks`); atlas chính chỉ có bí danh (hình mượn khi chưa có gói)
   if (Object.prototype.hasOwnProperty.call(FIENDS, id)) return drawFiend(shift, FIENDS[id]);
   if (Object.prototype.hasOwnProperty.call(SHADES, id)) return drawShade(shift, SHADES[id]);
   if (Object.prototype.hasOwnProperty.call(BLOOD_LORDS, id))
     return drawBloodLord(shift, BLOOD_LORDS[id]);
-  // Hai trùm sói của Lang Hoang (D1 #1466 lát B): tranh RIÊNG, to hơn và có trang sức (atlas Hóa Thần, `buildHoaThanAtlas`); atlas chính chỉ có bí danh
+  // Hai trùm sói của Lang Hoang (D1 #1466 lát B): tranh RIÊNG, to hơn và có trang sức (atlas Hóa Thần, `buildMonsterPacks`); atlas chính chỉ có bí danh
   if (Object.prototype.hasOwnProperty.call(WOLF_LORDS, id))
     return drawWolfLord(shift, WOLF_LORDS[id]);
-  // Giao tộc của Triều Khư (#1663 lát 7-A1): tranh RIÊNG ở atlas Hóa Thần (`buildHoaThanAtlas`); atlas chính chỉ có bí danh
+  // Giao tộc của Triều Khư (#1663 lát 7-A1): tranh RIÊNG ở atlas Luyện Hư (`atlas:luyen_hu`, `buildMonsterPacks`); atlas chính chỉ có bí danh
   if (Object.prototype.hasOwnProperty.call(GIAO, id)) return drawGiao(shift, GIAO[id]);
   if (Object.prototype.hasOwnProperty.call(HAI_LINH, id)) return drawHaiLinh(shift, HAI_LINH[id]);
   if (id === "phong_nha") {
@@ -3735,9 +3735,9 @@ function buildAtlas() {
     for (const pose of MONSTER_POSES) push(`mon-${mId}-${pose}`, drawMonsterPose(mId, pose));
   }
 
-  // Quái Hóa Thần của Lang Hoang / Uy Vân Kinh (D1 #1466): tranh RIÊNG nằm ở atlas Hóa Thần (`buildHoaThanAtlas`, gói `atlas:hoa_than`, nạp lười). Khối BÍ DANH dưới đây GIỮ LÀM HÌNH MƯỢN khi chưa có gói
+  // Quái Hóa Thần của Lang Hoang / Uy Vân Kinh (D1 #1466): tranh RIÊNG nằm ở các gói atlas quái (`buildMonsterPacks`: `atlas:hoa_than`, `atlas:luyen_hu`, nạp lười). Khối BÍ DANH dưới đây GIỮ LÀM HÌNH MƯỢN khi chưa có gói
   // (chưa tải xong, mạng lỗi, APK): khung cùng tên trỏ tới khung có sẵn theo họ / cỡ, KHÔNG thêm điểm ảnh (tiền lệ Thanh Xà ở #1559 chép khung nên atlas phình); có gói thì client dùng khung riêng cùng tên
-  // (`client/src/gfx/atlas-overlay.ts`). Thêm loài mới vào gói thì thêm vào `HOA_THAN_MONSTERS` + `HOA_THAN_KINDS` và GIỮ một dòng bí danh ở đây làm fallback (atlas.test canh đủ khung).
+  // (`client/src/gfx/atlas-overlay.ts`). Thêm loài mới vào gói thì thêm vào `MONSTER_PACKS` (đây) + `kinds` của gói ở `atlas-overlay.ts` và GIỮ một dòng bí danh ở đây làm fallback (atlas.test canh đủ khung).
   const monAliasSuffixes = ["", "-0", "-1", ...MONSTER_POSES.map((pose) => `-${pose}`)];
   for (const [mId, target] of [
     ["lang_vuong", "han_lang"],
@@ -3948,54 +3948,65 @@ function packAtlas(entries, { W, MAX_H, image }) {
 }
 
 /**
- * ATLAS HÓA THẦN (gói tải theo nhu cầu `atlas:hoa_than`, `client/public/packs/atlas-hoa_than/`): quái Hóa Thần vẽ RIÊNG của Lang Hoang / Uy Vân Kinh, tách khỏi atlas
- * chính (đã ~1872 / 2048 px cao, A chốt 29/11/2026). Khung ĐẶT TÊN Y HỆT khung bí danh cùng loài ở atlas chính (`mon-<loài>`, `-0`, `-1`, `-atk-0` ...): chưa tải gói thì client
- * dùng khung bí danh (hình mượn), tải xong thì đổi sang khung này (`client/src/gfx/atlas-overlay.ts`). Mỗi loài ĐỦ MƯỜI khung (`mon-<loài>` là bí danh của `-0`, không tốn điểm ảnh).
+ * CÁC GÓI ATLAS QUÁI (gói tải theo nhu cầu `atlas:<tên>`, `client/public/packs/atlas-<tên>/`): quái vẽ RIÊNG của từng nhóm bản đồ, tách khỏi atlas chính (đã ~1872 / 2048 px cao,
+ * A chốt 29/11/2026), MỖI CHƯƠNG MỘT GÓI để người chơi không tải hình của bản đồ chưa tới. Khung ĐẶT TÊN Y HỆT khung bí danh cùng loài ở atlas chính (`mon-<loài>`, `-0`, `-1`,
+ * `-atk-0` ...): chưa tải gói thì client dùng khung bí danh (hình mượn), tải xong thì đổi sang khung này (`client/src/gfx/atlas-overlay.ts`, bảng `MONSTER_ATLAS_PACKS`: danh sách loài
+ * ở đây PHẢI khớp `kinds` ở đó, test `atlas-hoa-than.test.ts` canh). Mỗi loài ĐỦ MƯỜI khung (`mon-<loài>` là bí danh của `-0`, không tốn điểm ảnh).
+ * `atlas:hoa_than` = Lang Hoang + Uy Vân Kinh; `atlas:luyen_hu` = Triều Khư (chương 7; U Hồn Điện sẽ có gói thứ ba).
  */
-const HOA_THAN_ATLAS_DIR = fileURLToPath(
-  new URL("../public/packs/atlas-hoa_than", import.meta.url),
-);
-const HOA_THAN_MONSTERS = [
-  "lang_vuong",
-  "thien_lang_vuong",
-  "luyen_huyet_de_tu",
-  "nga_quy",
-  "cuong_thi",
-  "huyet_mi",
-  "huyet_anh",
-  "huyet_sat_chan_truyen",
-  "huyet_ma_ho_phap",
-  "huyet_hai_lao_ma",
-  // Triều Khư (chương 7): ba loài Giao (nhóm đầu của #1663 lát 7-A1; Nịch Hồn / Thủy Thi / Hải U Linh vẽ sau)
-  "han_giao_au",
-  "huyen_bang_giao",
-  "han_giao_ho_ve",
-  // Triều Khư: ba hồn nước hệ âm (nhóm sau của #1663 lát 7-A1)
-  "nich_hon",
-  "thuy_thi",
-  "hai_u_linh",
+const MONSTER_PACKS = [
+  {
+    dir: "atlas-hoa_than",
+    monsters: [
+      "lang_vuong",
+      "thien_lang_vuong",
+      "luyen_huyet_de_tu",
+      "nga_quy",
+      "cuong_thi",
+      "huyet_mi",
+      "huyet_anh",
+      "huyet_sat_chan_truyen",
+      "huyet_ma_ho_phap",
+      "huyet_hai_lao_ma",
+    ],
+  },
+  {
+    // Triều Khư (chương 7, #1663 lát 7-A1): ba loài Giao + ba hồn nước hệ âm; ba trùm Giao thêm sau
+    dir: "atlas-luyen_hu",
+    monsters: [
+      "han_giao_au",
+      "huyen_bang_giao",
+      "han_giao_ho_ve",
+      "nich_hon",
+      "thuy_thi",
+      "hai_u_linh",
+    ],
+  },
 ];
 
-function buildHoaThanAtlas() {
-  const entries = [];
-  for (const mId of HOA_THAN_MONSTERS) {
-    entries.push({ name: `mon-${mId}-0`, surf: drawMonsterFrame(mId, 0) });
-    entries.push({ name: `mon-${mId}`, alias: `mon-${mId}-0` });
-    entries.push({ name: `mon-${mId}-1`, surf: drawMonsterFrame(mId, 1) });
-    for (const pose of MONSTER_POSES)
-      entries.push({ name: `mon-${mId}-${pose}`, surf: drawMonsterPose(mId, pose) });
+function buildMonsterPacks() {
+  for (const { dir, monsters } of MONSTER_PACKS) {
+    const entries = [];
+    for (const mId of monsters) {
+      entries.push({ name: `mon-${mId}-0`, surf: drawMonsterFrame(mId, 0) });
+      entries.push({ name: `mon-${mId}`, alias: `mon-${mId}-0` });
+      entries.push({ name: `mon-${mId}-1`, surf: drawMonsterFrame(mId, 1) });
+      for (const pose of MONSTER_POSES)
+        entries.push({ name: `mon-${mId}-${pose}`, surf: drawMonsterPose(mId, pose) });
+    }
+    const { png, json } = packAtlas(entries, { W: 640, MAX_H: 1024, image: "atlas.png" });
+    const outDir = fileURLToPath(new URL(`../public/packs/${dir}`, import.meta.url));
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, "atlas.png"), png);
+    fs.writeFileSync(path.join(outDir, "atlas.json"), json);
   }
-  const { png, json } = packAtlas(entries, { W: 640, MAX_H: 1024, image: "atlas.png" });
-  fs.mkdirSync(HOA_THAN_ATLAS_DIR, { recursive: true });
-  fs.writeFileSync(path.join(HOA_THAN_ATLAS_DIR, "atlas.png"), png);
-  fs.writeFileSync(path.join(HOA_THAN_ATLAS_DIR, "atlas.json"), json);
 }
 
 buildTileset();
 buildAtlas();
-buildHoaThanAtlas();
+buildMonsterPacks();
 process.stdout.write(
-  "Generated tileset.png, atlas.png, atlas.json, item icons and packs/atlas-hoa_than/atlas.{png,json}.\n",
+  "Generated tileset.png, atlas.png, atlas.json, item icons and packs/atlas-{hoa_than,luyen_hu}/atlas.{png,json}.\n",
 );
 try {
   const { stats } = syncAssetDocs();

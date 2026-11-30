@@ -1,6 +1,6 @@
 /* global console, Buffer */
 /**
- * Kiểm ATLAS HÓA THẦN (gói tải theo nhu cầu `atlas:hoa_than`, `client/src/gfx/atlas-overlay.ts`, `WorldScene.wantHoaThan`) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite),
+ * Kiểm ATLAS HÓA THẦN (gói tải theo nhu cầu `atlas:hoa_than`, `client/src/gfx/atlas-overlay.ts`, `WorldScene.wantMonsterPack`) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite),
  * qua ĐƯỜNG TẢI THẬT của gói (manifest -> tải hai tệp -> URL có băm -> nạp texture -> dựng lại hoạt ảnh -> đổi sprite đang sống).
  *
  *   npm run build -w client && node client/scripts/check-atlas-hoa-than.mjs [--slow-frame <ms>]
@@ -32,6 +32,17 @@ const REPO = path.resolve(path.dirname(__filename), "../..");
 const DIST = path.join(REPO, "client/dist");
 const PACK_DIR = "/packs/atlas-hoa_than/";
 const POOL_KEY = "atlas-hoa-than";
+/** Gói quái Luyện Hư (Triều Khư, chương 7): gói RIÊNG, không lẫn với gói Hóa Thần (`gfx/atlas-overlay.ts`, bảng `MONSTER_ATLAS_PACKS`). */
+const LUYEN_HU_DIR = "/packs/atlas-luyen_hu/";
+const LUYEN_HU_KEY = "atlas-luyen-hu";
+/** Loài của gói Luyện Hư và cỡ khung đi, đọc từ `atlas.json` THẬT của bản dựng. */
+function luyenHuKinds() {
+  const j = JSON.parse(fs.readFileSync(path.join(DIST, "packs/atlas-luyen_hu/atlas.json"), "utf8"));
+  return Object.entries(j.frames)
+    .map(([name, f]) => [/^mon-([a-z_]+)-0$/.exec(name)?.[1], f.frame])
+    .filter(([kind]) => kind)
+    .map(([kind, f]) => ({ kind, w: f.w, h: f.h }));
+}
 /** Mọi loài trong gói và cỡ khung đi, đọc từ `atlas.json` THẬT của bản dựng (không chép tay): `[{ kind, w, h }]`. */
 function packKinds() {
   const j = JSON.parse(fs.readFileSync(path.join(DIST, "packs/atlas-hoa_than/atlas.json"), "utf8"));
@@ -59,7 +70,14 @@ async function main() {
   };
   // `packMode`: "ok" (gói thật của bản dựng), "none" (manifest 404), "badfile" (atlas.png 404), "slow" (giữ atlas.png tới khi script thả).
   // `packReqs`: mọi yêu cầu tới tệp của gói; `held`: phản hồi atlas.png đang GIỮ ở ca "slow" (chỉ giữ yêu cầu ĐẦU).
-  const state = { packMode: "ok", manifestReq: 0, packReqs: [], held: null, slowSeen: false };
+  const state = {
+    packMode: "ok",
+    manifestReq: 0,
+    packReqs: [],
+    luyenReqs: [],
+    held: null,
+    slowSeen: false,
+  };
   const releaseSlow = () => {
     const h = state.held;
     state.held = null;
@@ -76,6 +94,7 @@ async function main() {
         return;
       }
     }
+    if (urlPath.startsWith(LUYEN_HU_DIR)) state.luyenReqs.push(req.url);
     if (urlPath.startsWith(PACK_DIR)) {
       state.packReqs.push(req.url);
       if (urlPath === `${PACK_DIR}atlas.png`) {
@@ -207,6 +226,7 @@ async function main() {
       state.packMode = mode;
       state.manifestReq = 0;
       state.packReqs.length = 0;
+      state.luyenReqs.length = 0;
       state.slowSeen = false;
       await evalJs("window.__isOldPage = true");
       await send("Page.navigate", {
@@ -394,6 +414,60 @@ async function main() {
       check(
         b1?.w === 64 && b1.h === 58 && b1.visible,
         `Lang Vương sau khi gói về: 64x58, hiện (${JSON.stringify(b1)})`,
+      );
+    }
+
+    // ---- 2b. gói Luyện Hư (Triều Khư) là gói RIÊNG: quái Giao / hồn nước xin ĐÚNG gói đó, KHÔNG kéo gói Hóa Thần ----
+    console.log(
+      "\n=== 2b. quái Luyện Hư ở bản đồ thường: xin gói atlas:luyen_hu, không xin atlas:hoa_than ===",
+    );
+    if (!(await loadPage("am_suong", "ok"))) {
+      check(false, "cảnh không sẵn sàng");
+    } else {
+      const lh = luyenHuKinds();
+      check(lh.length >= 6, `gói Luyện Hư của bản dựng có ${lh.length} loài (>= 6)`);
+      await frames(20);
+      check(
+        state.luyenReqs.length === 0 && state.packReqs.length === 0,
+        `chưa có quái thuộc gói nào: KHÔNG tải gói nào (Luyện Hư ${state.luyenReqs.length}, Hóa Thần ${state.packReqs.length} yêu cầu)`,
+      );
+      for (const [i, { kind }] of lh.entries())
+        await spawn(`l_${kind}`, kind, ((i % 5) - 2) * 62, Math.floor(i / 5) * 70 - 35);
+      const ids = lh.map((k) => `l_${k.kind}`);
+      check(
+        await untilJs(
+          `(() => { const m = window.__scene.monsters; return ${JSON.stringify(ids)}.every((k) => { const e = m.get(k); return Boolean(e && e.sprite.texture.key === ${JSON.stringify(LUYEN_HU_KEY)}); }); })()`,
+        ),
+        "quái Luyện Hư xuất hiện: xin gói atlas:luyen_hu rồi đổi sang khung riêng",
+      );
+      await settled(ids);
+      const bad = [];
+      for (const { kind, w, h } of lh) {
+        const sp = await sprite(`l_${kind}`);
+        if (!(
+          sp?.key === LUYEN_HU_KEY &&
+          sp.w === w &&
+          sp.h === h &&
+          sp.visible &&
+          sp.animTex === LUYEN_HU_KEY
+        ))
+          bad.push(`${kind}: ${JSON.stringify(sp)} (cần ${w}x${h})`);
+      }
+      check(
+        bad.length === 0,
+        `mọi loài Luyện Hư dùng khung riêng của gói Luyện Hư đúng cỡ, hiện, hoạt ảnh từ gói: ${bad.join("; ")}`,
+      );
+      check(
+        state.packReqs.length === 0 && (await packTex()) === false,
+        `KHÔNG kéo gói Hóa Thần (${state.packReqs.length} yêu cầu, texture ${await packTex()})`,
+      );
+      check(
+        state.luyenReqs.length > 0,
+        `gói Luyện Hư đã được tải (${state.luyenReqs.length} yêu cầu)`,
+      );
+      check(
+        pageErrors.length === 0,
+        `không có lỗi chưa bắt trong trang (${pageErrors.join(" | ")})`,
       );
     }
 

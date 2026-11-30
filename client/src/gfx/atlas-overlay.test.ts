@@ -5,12 +5,15 @@ import {
   HOA_THAN_ATLAS_KEY,
   HOA_THAN_KINDS,
   HOA_THAN_MAPS,
+  HOA_THAN_PACK,
   HOA_THAN_PACK_ID,
-  kindInHoaThan,
-  loadHoaThanAtlas,
-  mapNeedsHoaThan,
+  LUYEN_HU_PACK,
+  MONSTER_ATLAS_PACKS,
+  loadMonsterAtlas,
   monAtlasKey,
-  registerHoaThanAnimations,
+  packOfKind,
+  packsOfMap,
+  registerMonsterAnimations,
   type AnimsLike,
   type AtlasLoaderScene,
 } from "./atlas-overlay";
@@ -41,19 +44,109 @@ describe("atlas Hóa Thần: danh sách bản đồ / loài", () => {
     for (const k of HOA_THAN_KINDS) expect(MONSTER_BY_ID[k], `quái ${k}`).toBeDefined();
   });
 
-  it("mapNeedsHoaThan / kindInHoaThan: chỉ đúng với bản đồ / loài trong danh sách", () => {
-    expect(mapNeedsHoaThan("lang_hoang")).toBe(true);
-    expect(mapNeedsHoaThan("uy_van")).toBe(true);
-    expect(mapNeedsHoaThan("lac_ha")).toBe(false);
-    expect(mapNeedsHoaThan("constructor")).toBe(false);
-    expect(kindInHoaThan("lang_vuong")).toBe(true);
-    expect(kindInHoaThan("thien_lang_vuong")).toBe(true);
-    expect(kindInHoaThan("han_lang")).toBe(false);
-    expect(kindInHoaThan("constructor")).toBe(false);
+  it("packsOfMap / packOfKind: chỉ đúng với bản đồ / loài trong danh sách của gói", () => {
+    expect(packsOfMap("lang_hoang")).toEqual([HOA_THAN_PACK]);
+    expect(packsOfMap("uy_van")).toEqual([HOA_THAN_PACK]);
+    expect(packsOfMap("lac_ha")).toEqual([]);
+    expect(packsOfMap("constructor")).toEqual([]);
+    expect(packOfKind("lang_vuong")).toBe(HOA_THAN_PACK);
+    expect(packOfKind("thien_lang_vuong")).toBe(HOA_THAN_PACK);
+    expect(packOfKind("han_lang")).toBeUndefined();
+    expect(packOfKind("constructor")).toBeUndefined();
   });
 
   it("id gói khớp manifest (`atlas:hoa_than`)", () => {
     expect(HOA_THAN_PACK_ID).toBe("atlas:hoa_than");
+  });
+});
+
+describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Luyện Hư", () => {
+  it("id gói, khoá texture và tệp của từng gói KHÁC nhau và đúng khuôn `atlas:<tên>` / `atlas-<tên>/`", () => {
+    expect(LUYEN_HU_PACK.packId).toBe("atlas:luyen_hu");
+    expect(LUYEN_HU_PACK.image).toBe("atlas-luyen_hu/atlas.png");
+    expect(LUYEN_HU_PACK.json).toBe("atlas-luyen_hu/atlas.json");
+    for (const field of ["name", "packId", "key", "image", "json"] as const)
+      expect(new Set(MONSTER_ATLAS_PACKS.map((p) => p[field])).size, field).toBe(
+        MONSTER_ATLAS_PACKS.length,
+      );
+  });
+
+  it("mỗi loài thuộc ĐÚNG MỘT gói; mọi loài / bản đồ của MỌI gói là quái / bản đồ có thật", () => {
+    const all = MONSTER_ATLAS_PACKS.flatMap((p) => p.kinds);
+    expect(new Set(all).size, "loài trùng giữa hai gói").toBe(all.length);
+    for (const pack of MONSTER_ATLAS_PACKS) {
+      for (const k of pack.kinds) {
+        expect(MONSTER_BY_ID[k], `quái ${k}`).toBeDefined();
+        expect(packOfKind(k), k).toBe(pack);
+      }
+      for (const id of pack.maps) expect(getMap(id), `bản đồ ${id}`).toBeDefined();
+    }
+  });
+
+  it("Triều Khư (Luyện Hư) có gói RIÊNG, không nằm chung gói Hóa Thần: sáu quái thường, bản đồ chưa đăng ký nên chưa có `maps` (thêm khi đăng ký `trieu_khu`)", () => {
+    expect(LUYEN_HU_PACK.kinds).toEqual([
+      "han_giao_au",
+      "huyen_bang_giao",
+      "han_giao_ho_ve",
+      "nich_hon",
+      "thuy_thi",
+      "hai_u_linh",
+    ]);
+    for (const k of LUYEN_HU_PACK.kinds) expect(HOA_THAN_KINDS).not.toContain(k);
+    expect(packOfKind("han_giao_au")).toBe(LUYEN_HU_PACK);
+    expect(packOfKind("thuy_thi")?.packId).toBe("atlas:luyen_hu");
+    // nếu `trieu_khu` đã được đăng ký thì phải xin ĐÚNG gói Luyện Hư khi vào bản đồ đó
+    if (getMap("trieu_khu")) expect(packsOfMap("trieu_khu")).toEqual([LUYEN_HU_PACK]);
+  });
+
+  it("monAtlasKey: loài Luyện Hư chỉ dùng khoá của gói Luyện Hư; gói Hóa Thần đã nạp mà gói Luyện Hư chưa thì VẪN atlas chính (không lẫn khung giữa hai gói)", () => {
+    const kind = "han_giao_au";
+    const t1 = fakeTextures({
+      [MAIN]: framesOf(kind),
+      [HOA_THAN_ATLAS_KEY]: framesOf(kind), // khung trùng tên ở gói KHÁC: không được dùng
+    });
+    expect(monAtlasKey(t1, MAIN, kind, `mon-${kind}-0`)).toBe(MAIN);
+    const t2 = fakeTextures({ [MAIN]: framesOf(kind), [LUYEN_HU_PACK.key]: framesOf(kind) });
+    expect(monAtlasKey(t2, MAIN, kind, `mon-${kind}-0`)).toBe(LUYEN_HU_PACK.key);
+    expect(monAtlasKey(t2, MAIN, "lang_vuong", "mon-lang_vuong-0")).toBe(MAIN); // loài của gói Hóa Thần, gói đó chưa nạp
+  });
+
+  it("loadMonsterAtlas(gói Luyện Hư): xin đúng khoá riêng và đòi ĐỦ khung của gói NÀY (khung loài Hóa Thần không đủ)", () => {
+    const all = LUYEN_HU_PACK.kinds.flatMap((k) => framesOf(k));
+    const f = fakeScene();
+    const out: boolean[] = [];
+    loadMonsterAtlas(f.scene, LUYEN_HU_PACK, "/packs/l.png", "/packs/l.json", (ok) => out.push(ok));
+    expect(f.calls.atlas).toEqual([[LUYEN_HU_PACK.key, "/packs/l.png", "/packs/l.json"]]);
+    f.complete({ [LUYEN_HU_PACK.key]: all });
+    expect(out).toEqual([true]);
+    const g = fakeScene();
+    const bad: boolean[] = [];
+    loadMonsterAtlas(g.scene, LUYEN_HU_PACK, "x", "y", (ok) => bad.push(ok));
+    g.complete({ [LUYEN_HU_PACK.key]: HOA_THAN_KINDS.flatMap((k) => framesOf(k)) });
+    expect(bad).toEqual([false]);
+    expect(g.scene.textures.exists(LUYEN_HU_PACK.key)).toBe(false);
+  });
+
+  it("registerMonsterAnimations(gói Luyện Hư): chỉ dựng lại hoạt ảnh loài Luyện Hư từ khung của gói này, không đụng hoạt ảnh loài Hóa Thần", () => {
+    const log: string[] = [];
+    const created: Array<{ key: string; frames: Array<{ key: string }> }> = [];
+    const have = new Set<string>(["mon-lang_vuong-move", "mon-han_giao_au-move"]);
+    const anims: AnimsLike = {
+      exists: (k) => have.has(k),
+      remove: (k) => log.push(`remove ${k}`),
+      create: (cfg) => created.push(cfg),
+    };
+    const t = fakeTextures({
+      [LUYEN_HU_PACK.key]: LUYEN_HU_PACK.kinds.flatMap((k) => framesOf(k)),
+    });
+    const keys = registerMonsterAnimations(anims, t, LUYEN_HU_PACK);
+    expect(keys).toContain("mon-han_giao_au-move");
+    expect(keys.some((k) => k.includes("lang_vuong"))).toBe(false);
+    expect(log).toContain("remove mon-han_giao_au-move");
+    expect(log).not.toContain("remove mon-lang_vuong-move");
+    for (const c of created) for (const fr of c.frames) expect(fr.key).toBe(LUYEN_HU_PACK.key);
+    // gói Hóa Thần chưa nạp: không dựng gì dù gọi với gói của nó
+    expect(registerMonsterAnimations(anims, t, HOA_THAN_PACK)).toEqual([]);
   });
 });
 
@@ -118,13 +211,15 @@ function fakeScene(initial: Record<string, string[]> = {}) {
   };
 }
 
-describe("loadHoaThanAtlas: nạp lười, không bao giờ ném lỗi, hỏng thì giữ khung bí danh", () => {
+describe("loadMonsterAtlas (gói Hóa Thần): nạp lười, không bao giờ ném lỗi, hỏng thì giữ khung bí danh", () => {
   const all = HOA_THAN_KINDS.flatMap((k) => framesOf(k));
 
   it("tải xong có đủ khung mọi loài: done(true), đã xin đúng khoá + URL, đã bỏ nghe", () => {
     const f = fakeScene();
     const out: boolean[] = [];
-    loadHoaThanAtlas(f.scene, "/packs/a.png?v=1", "/packs/a.json?v=1", (ok) => out.push(ok));
+    loadMonsterAtlas(f.scene, HOA_THAN_PACK, "/packs/a.png?v=1", "/packs/a.json?v=1", (ok) =>
+      out.push(ok),
+    );
     expect(f.calls.atlas).toEqual([[HOA_THAN_ATLAS_KEY, "/packs/a.png?v=1", "/packs/a.json?v=1"]]);
     expect(f.calls.start).toBe(1);
     expect(out).toEqual([]);
@@ -136,7 +231,7 @@ describe("loadHoaThanAtlas: nạp lười, không bao giờ ném lỗi, hỏng t
   it("đã có texture: done(true) ngay, không tải lại", () => {
     const f = fakeScene({ [HOA_THAN_ATLAS_KEY]: all });
     const out: boolean[] = [];
-    loadHoaThanAtlas(f.scene, "x", "y", (ok) => out.push(ok));
+    loadMonsterAtlas(f.scene, HOA_THAN_PACK, "x", "y", (ok) => out.push(ok));
     expect(out).toEqual([true]);
     expect(f.calls.atlas).toEqual([]);
     expect(f.calls.start).toBe(0);
@@ -145,7 +240,7 @@ describe("loadHoaThanAtlas: nạp lười, không bao giờ ném lỗi, hỏng t
   it("tải xong nhưng không có texture (tệp lỗi): done(false)", () => {
     const f = fakeScene();
     const out: boolean[] = [];
-    loadHoaThanAtlas(f.scene, "x", "y", (ok) => out.push(ok));
+    loadMonsterAtlas(f.scene, HOA_THAN_PACK, "x", "y", (ok) => out.push(ok));
     f.complete();
     expect(out).toEqual([false]);
   });
@@ -153,7 +248,7 @@ describe("loadHoaThanAtlas: nạp lười, không bao giờ ném lỗi, hỏng t
   it("thiếu khung của MỘT loài: xoá texture dở dang, done(false) (không để gói hỏng làm mất hình)", () => {
     const f = fakeScene();
     const out: boolean[] = [];
-    loadHoaThanAtlas(f.scene, "x", "y", (ok) => out.push(ok));
+    loadMonsterAtlas(f.scene, HOA_THAN_PACK, "x", "y", (ok) => out.push(ok));
     f.complete({ [HOA_THAN_ATLAS_KEY]: framesOf(HOA_THAN_KINDS[0]) });
     expect(out).toEqual([false]);
     expect(f.scene.textures.exists(HOA_THAN_ATLAS_KEY)).toBe(false);
@@ -163,21 +258,23 @@ describe("loadHoaThanAtlas: nạp lười, không bao giờ ném lỗi, hỏng t
     const f = fakeScene();
     f.breakStart();
     const out: boolean[] = [];
-    expect(() => loadHoaThanAtlas(f.scene, "x", "y", (ok) => out.push(ok))).not.toThrow();
+    expect(() =>
+      loadMonsterAtlas(f.scene, HOA_THAN_PACK, "x", "y", (ok) => out.push(ok)),
+    ).not.toThrow();
     expect(out).toEqual([false]);
   });
 
   it("`complete` bắn hai lần chỉ báo MỘT lần", () => {
     const f = fakeScene();
     const out: boolean[] = [];
-    loadHoaThanAtlas(f.scene, "x", "y", (ok) => out.push(ok));
+    loadMonsterAtlas(f.scene, HOA_THAN_PACK, "x", "y", (ok) => out.push(ok));
     f.complete({ [HOA_THAN_ATLAS_KEY]: all });
     f.complete();
     expect(out).toEqual([true]);
   });
 });
 
-describe("registerHoaThanAnimations: dựng lại hoạt ảnh từ khung RIÊNG", () => {
+describe("registerMonsterAnimations (gói Hóa Thần): dựng lại hoạt ảnh từ khung RIÊNG", () => {
   function fakeAnims(existing: string[]) {
     const have = new Set(existing);
     const log: string[] = [];
@@ -209,14 +306,14 @@ describe("registerHoaThanAnimations: dựng lại hoạt ảnh từ khung RIÊNG
 
   it("gói chưa nạp: không đụng hoạt ảnh nào", () => {
     const a = fakeAnims(oldKeys);
-    expect(registerHoaThanAnimations(a.anims, fakeTextures({}))).toEqual([]);
+    expect(registerMonsterAnimations(a.anims, fakeTextures({}), HOA_THAN_PACK)).toEqual([]);
     expect(a.log).toEqual([]);
   });
 
   it("đủ khung: gỡ hoạt ảnh cũ rồi tạo mới (gỡ TRƯỚC tạo) cho đi / đánh / bị đánh / gục của mọi loài, khung lấy từ atlas Hóa Thần", () => {
     const a = fakeAnims(oldKeys);
     const t = fakeTextures({ [HOA_THAN_ATLAS_KEY]: HOA_THAN_KINDS.flatMap((k) => framesOf(k)) });
-    const keys = registerHoaThanAnimations(a.anims, t);
+    const keys = registerMonsterAnimations(a.anims, t, HOA_THAN_PACK);
     expect(keys.sort()).toEqual([...oldKeys].sort());
     for (const k of oldKeys)
       expect(a.log.indexOf(`remove ${k}`)).toBeLessThan(a.log.indexOf(`create ${k}`));
@@ -241,7 +338,11 @@ describe("registerHoaThanAnimations: dựng lại hoạt ảnh từ khung RIÊNG
     const names = HOA_THAN_KINDS.flatMap((k) => framesOf(k)).filter(
       (f) => f !== `mon-${lack}-die-2`,
     );
-    const keys = registerHoaThanAnimations(a.anims, fakeTextures({ [HOA_THAN_ATLAS_KEY]: names }));
+    const keys = registerMonsterAnimations(
+      a.anims,
+      fakeTextures({ [HOA_THAN_ATLAS_KEY]: names }),
+      HOA_THAN_PACK,
+    );
     const dieKey = monAnimKey(lack, "die");
     expect(keys).not.toContain(dieKey);
     expect(a.log).not.toContain(`remove ${dieKey}`);
