@@ -218,6 +218,10 @@ const ORIGINAL_SKILL_IDS: string[] = [
   "loi_lien_chau",
   "hon_phien_tuong",
   "pha_son_nhat_kich",
+  // 3 chiêu Hợp Thể (#1663 lát 8-B2): nguồn Vạn Kiếp không có công pháp `canh_gioi` 6, nên soạn riêng lấy hệ / hình từ Hạt tộc (vùng độc nở, bão cát, giáp cát)
+  "doc_hoa_khai_no",
+  "bao_cat_phong_toa",
+  "giap_cat_ho_the",
 ];
 
 describe("Nguồn nội dung, hình ảnh và âm thanh bên ngoài (M7.16 #517, QUYET_DINH_M3 mục 19-20)", () => {

@@ -1546,18 +1546,23 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   cuu_tiet_hat: [
+    { itemId: bookIdOf("bao_cat_phong_toa"), chance: 0.01, min: 1, max: 1 }, // Sa Phong Quyết: bão cát, Hạt Cửu Tiết (#1663 lát 8-B2)
+    { itemId: bookIdOf("giap_cat_ho_the"), chance: 0.006, min: 1, max: 1 }, // Cát Giáp Quyết
     { itemId: "gai_doc_hat_vuong", chance: 0.3, min: 1, max: 2 }, // nguyên liệu bộ VII (#1663 lát 8-B1)
     { itemId: "duoi_cuu_tiet", chance: 0.2, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
   ],
   thien_doc_hat: [
+    { itemId: bookIdOf("doc_hoa_khai_no"), chance: 0.008, min: 1, max: 1 }, // Hạt Độc Phổ: độc hoa, Thiên Độc Hạt (#1663 lát 8-B2)
     { itemId: "duoi_cuu_tiet", chance: 0.25, min: 1, max: 2 }, // nguyên liệu bộ VII (#1663 lát 8-B1)
     { itemId: "kim_vi_cat", chance: 0.4, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
   ],
   tu_sa_hat_vuong: [
+    { itemId: bookIdOf("doc_hoa_khai_no"), chance: 0.2, min: 1, max: 1 }, // trùm nhỏ rơi 20 % mỗi quyển Hợp Thể (đội chia nhau; #1663 lát 8-B2)
+    { itemId: bookIdOf("giap_cat_ho_the"), chance: 0.2, min: 1, max: 1 },
     { itemId: "gai_doc_hat_vuong", chance: 0.8, min: 1, max: 2 }, // nguyên liệu bộ VII (#1663 lát 8-B1): trùm nhỏ rơi ít hơn trùm chương
     { itemId: "duoi_cuu_tiet", chance: 0.6, min: 1, max: 1 },
     { itemId: "tuy_tu_sa", chance: 0.5, min: 1, max: 1 }, // tủy Tử Sa chỉ từ hai trùm Hạt (đội chia nhau)
@@ -1565,6 +1570,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 0.4, min: 1, max: 1 },
   ],
   hat_hoang_thu_lang: [
+    { itemId: bookIdOf("doc_hoa_khai_no"), chance: 0.25, min: 1, max: 1 }, // trùm chương rơi 25 % / 20 % mỗi quyển Hợp Thể (như Giao Hoàng; #1663 lát 8-B2)
+    { itemId: bookIdOf("bao_cat_phong_toa"), chance: 0.2, min: 1, max: 1 },
     { itemId: "duoi_cuu_tiet", chance: 1, min: 2, max: 3 }, // nguyên liệu bộ VII (#1663 lát 8-B1): trùm chương rơi CHẮC (đội chia nhau)
     { itemId: "tuy_tu_sa", chance: 1, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },

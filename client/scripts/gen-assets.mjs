@@ -2885,6 +2885,10 @@ const BOOKS = {
   kinh_cuu_minh_truy_hon: [0x5a3a7a, 0xd0b0f0],
   kinh_quy_xa_ho_the: [0x3f7f8f, 0xc8eef0],
   kinh_am_nguyet_phuoc_hon: [0x2a2a4a, 0xa8b8f0],
+  // Hợp Thể (#1663 lát 8-B2): sách của quái U Hồn Điện; mộc lục thẫm (độc hoa), thổ vàng cát (bão cát), thổ nâu cát (giáp)
+  kinh_doc_hoa_khai_no: [0x4a6a3a, 0xc8a0e8],
+  kinh_bao_cat_phong_toa: [0xb08a4a, 0xf0e0a8],
+  kinh_giap_cat_ho_the: [0x8a6a3a, 0xe0c88a],
   // Vô sắc (CT8 lát 3, A): bìa xám trắng, không dấu
   kinh_huyet_anh_xuyen_tam: [0x8a8f98, 0xe8ecf2],
   kinh_su_tu_hong: [0x9a9288, 0xf0e8d8],
