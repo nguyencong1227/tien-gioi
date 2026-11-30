@@ -3014,18 +3014,23 @@ function drawItemIcon(id) {
     s.set(19.4, 14, 0xffffff, 200);
     s.set(4.6, 11.4, 0xffffff, 200);
   } else if (id === "lan_giao_long") {
-    // Lân Giao Long (#1663 lát 7-B1, ẢNH TẠM; B chưa vẽ lại): ba mảnh vảy giao xếp chồng, xanh huyền, mép sắc sáng
-    for (const [cx, cy] of [
-      [8, 9],
-      [15, 9],
-      [11.5, 15],
-    ]) {
-      s.ellipse(cx, cy, 5.6, 5, 0x1d3f6a);
-      s.ellipse(cx, cy, 4.6, 4.1, 0x2f5f95);
-      s.ellipse(cx - 0.4, cy - 0.6, 3, 2.4, 0x5f8fd0, 200);
-      s.line(cx - 3, cy + 3, cx + 3, cy + 3, 0x9fd0f0, 1);
-    }
-    s.set(7, 7, 0xffffff, 200);
+    // Lân Giao Long (#1663 lát 7-B1, B vẽ riêng 30/11): MỘT vảy giao lớn hình khiên (vai tròn, đáy nhọn) xanh huyền, gờ toả hình quạt từ đỉnh, mép sắc sáng
+    s.ellipse(12, 9.4, 8.4, 7, 0x14325a); // vảy: vai tròn + đáy nhọn (viền)
+    s.tri(3.6, 11, 20.4, 11, 12, 22.6, 0x14325a);
+    s.ellipse(12, 9.6, 7.4, 6, 0x2f5f95);
+    s.tri(4.8, 11, 19.2, 11, 12, 20.8, 0x2f5f95);
+    s.ellipse(9.8, 7.6, 4, 2.6, 0x5f8fd0, 200); // vệt sáng vai
+    for (const [x1, y1] of [
+      [5.8, 13.6],
+      [8.6, 17.4],
+      [12, 19],
+      [15.4, 17.4],
+      [18.2, 13.6],
+    ])
+      s.line(12, 5.4, x1, y1, 0x1d3f6a, 0.9); // gờ toả quạt
+    s.line(5.6, 12.6, 12, 20.4, 0x9fd0f0, 1, 200); // mép sắc sáng bên trái
+    s.set(8.6, 5.8, 0xffffff, 230);
+    s.set(9.6, 5.8, 0xffffff, 150);
   } else if (id === "giac_giao_long") {
     // Sừng Giao Long (#1663 lát 7-B1, ẢNH TẠM): sừng xoắn ba vòng pha lê, đáy xám, ánh lam nhạt
     s.circle(12, 12, 10, 0xaadcf0, 36);
@@ -3036,17 +3041,29 @@ function drawItemIcon(id) {
     s.rect(7, 19, 10, 3, 0x7a8a96);
     s.set(12, 7, 0xffffff, 230);
   } else if (id === "cot_long_huyet") {
-    // Cốt Long Huyết (#1663 lát 7-B1, ẢNH TẠM): hai đốt xương sống đỏ sẫm có gai, quầng đỏ ấm, vân sáng
-    s.circle(12, 12, 10, 0xd0505a, 44);
-    for (const cy of [8, 16]) {
-      s.ellipse(12, cy, 5.2, 3.8, 0x6a1f2a);
-      s.ellipse(12, cy, 4.4, 3.1, 0xb04a5a);
-      s.ellipse(12, cy - 0.5, 2.6, 1.6, 0xe08a90, 200);
-      s.tri(6.8, cy, 4.4, cy - 2.2, 7.4, cy - 2.6, 0xb04a5a);
-      s.tri(17.2, cy, 19.6, cy - 2.2, 16.6, cy - 2.6, 0xb04a5a);
-    }
-    s.line(12, 11, 12, 13, 0x6a1f2a, 2);
-    s.set(10, 6, 0xffffff, 210);
+    // Cốt Long Huyết (#1663 lát 7-B1, B vẽ riêng 30/11): một đoạn xương rồng nằm chéo (thân thon, mỗi đầu phình hai mấu tách rõ), đỏ sẫm, tuỷ đỏ rực lộ ở một vết nứt, quầng ấm đỏ cam
+    s.circle(12, 12, 10.4, 0xe0603a, 40);
+    s.line(7.4, 16.8, 16.6, 7.2, 0x5a1a24, 5.4); // thân (viền)
+    s.line(7.4, 16.8, 16.6, 7.2, 0xb04a5a, 3);
+    s.line(8, 15.8, 16, 7.8, 0xe08a90, 1, 190); // gờ sáng
+    for (const [cx, cy] of [
+      [5.4, 16.4], // đầu dưới-trái: hai mấu lệch hai bên trục
+      [8.4, 19.4],
+      [15.6, 4.6], // đầu trên-phải
+      [18.6, 7.6],
+    ])
+      s.circle(cx, cy, 3.1, 0x5a1a24);
+    for (const [cx, cy] of [
+      [5.4, 16.4],
+      [8.4, 19.4],
+      [15.6, 4.6],
+      [18.6, 7.6],
+    ])
+      s.circle(cx, cy, 2.1, 0xb04a5a);
+    s.set(4.8, 15.6, 0xe08a90);
+    s.set(15, 3.8, 0xe08a90);
+    s.line(10.6, 13.6, 13.4, 10.6, 0xff6a3a, 1.8); // vết nứt lộ tuỷ đỏ rực
+    s.line(11.2, 13.2, 12.8, 11.4, 0xffd0a0, 0.9);
   } else if (id === "xac_tram_ho") {
     // Xác Trầm Hồ (#1663 lát 7-B1, ẢNH TẠM): bó lưới cá ướt rách bọc một khối xanh xám trương phềnh, vài giọt nước
     s.ellipse(12, 13, 8, 6.6, 0x4a6a62);
