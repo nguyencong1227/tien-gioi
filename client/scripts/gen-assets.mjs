@@ -1971,6 +1971,285 @@ function drawGiaoLord(shift, p) {
   return out;
 }
 
+/**
+ * Hạt tộc của U Hồn Điện (chương 8, #1663 lát 8-A; B vẽ gói riêng `atlas:hop_the`): bò cạp sa mạc, đầu / càng quay sang PHẢI, đuôi cong vươn lên rồi gập về trước. MỘT dáng chung (hệ toạ độ 88x68 nhân
+ * hệ số `k`, như `drawWolfLord` / `drawGiaoLord`), mỗi loài một bảng màu + đặc điểm riêng (`feature`): `sand` Sa Hạt (nhỏ, cát vàng), `armor` Thiết Giáp Hạt (giáp tấm sắt gỉ, càng to),
+ * `mask` Mê Hạt Vệ (mặt nạ xương trắng như người gác mộ), `blood` Huyết Vĩ Hạt (đuôi đỏ sậm, khói xanh), `nine` Cửu Tiết Hạt (đuôi chín đốt, bụi cát cuộn), `venom` Thiên Độc Hạt (cát tím quanh miệng),
+ * `king` Tử Sa Hạt Vương (trùm nhỏ, tím đen, tám chân bám cột đá), `lord` Hạt Hoàng Thủ Lăng (trùm chương 8, vàng đen, mão gai, quan tài đá phía sau). Khung chừa 4 px đỉnh và lề phải cho tư thế lao (xem `drawGiao`).
+ */
+const HAT_TOC = {
+  sa_hat: {
+    k: 0.72,
+    feature: "sand",
+    shell: 0xc9a05a,
+    plate: 0xe0bd78,
+    belly: 0xf0dca8,
+    outline: 0x4a3418,
+    claw: 0xd8b070,
+    sting: 0x7a4a24,
+    eye: 0x2a1a10,
+    aura: 0xe0bd78,
+  },
+  thiet_giap_hat: {
+    k: 1.0,
+    feature: "armor",
+    shell: 0x5a5f6a,
+    plate: 0x8a8f9a,
+    belly: 0xb4a07a,
+    outline: 0x1a1c22,
+    claw: 0x707682,
+    sting: 0xa8483a,
+    eye: 0xffb040,
+    aura: 0x8a8f9a,
+  },
+  me_hat_ve: {
+    k: 0.82,
+    feature: "mask",
+    shell: 0x8a6a4a,
+    plate: 0xb08a62,
+    belly: 0xd8c4a0,
+    outline: 0x2e2012,
+    claw: 0xa07a52,
+    sting: 0x4a3a2a,
+    eye: 0xd8e0ff,
+    aura: 0xb08a62,
+  },
+  huyet_vi_hat: {
+    k: 0.86,
+    feature: "blood",
+    shell: 0x7a5a3a,
+    plate: 0xa07a50,
+    belly: 0xd0b088,
+    outline: 0x2a1a0e,
+    claw: 0x946c46,
+    sting: 0xb02a3a,
+    eye: 0xff5a4a,
+    aura: 0xa02a3a,
+  },
+  cuu_tiet_hat: {
+    k: 1.1,
+    feature: "nine",
+    shell: 0x9a7a3a,
+    plate: 0xc8a050,
+    belly: 0xe8d098,
+    outline: 0x3a2a10,
+    claw: 0xb89046,
+    sting: 0x6a3a1a,
+    eye: 0xffe070,
+    aura: 0xc8a050,
+  },
+  thien_doc_hat: {
+    k: 0.92,
+    feature: "venom",
+    shell: 0x5a4a6a,
+    plate: 0x8a74a4,
+    belly: 0xc0b0d4,
+    outline: 0x1e1428,
+    claw: 0x76628c,
+    sting: 0xb060e0,
+    eye: 0xe0a0ff,
+    aura: 0x9a6ad0,
+  },
+  tu_sa_hat_vuong: {
+    k: 1.3,
+    feature: "king",
+    shell: 0x3a2a4a,
+    plate: 0x6a4a8a,
+    belly: 0x9a80b4,
+    outline: 0x120a1a,
+    claw: 0x4e3868,
+    sting: 0xc060ff,
+    eye: 0xd890ff,
+    aura: 0x7a4aaa,
+  },
+  hat_hoang_thu_lang: {
+    k: 1.55,
+    feature: "lord",
+    shell: 0x4a3418,
+    plate: 0xc8a030,
+    belly: 0xe8d088,
+    outline: 0x140c04,
+    claw: 0x6a4a1c,
+    sting: 0xe0b020,
+    eye: 0xffd24a,
+    aura: 0xc8a030,
+  },
+};
+/** Khung (rộng x cao) của một loài Hạt tộc: hệ số `k` nhân khung thiết kế 88x68, làm tròn. */
+const hatFrame = (p) => [Math.round(88 * p.k), Math.round(68 * p.k)];
+
+function drawHat(shift, p) {
+  const k = p.k;
+  const [W, H] = hatFrame(p);
+  const pad = Math.max(3, Math.round(4 * k));
+  const s = new Surface(W, H - pad);
+  const hs = shift * 0.6;
+  const X = (x) => x * k;
+  const Y = (y) => y * k;
+  const R = (r) => Math.max(0.6, r * k);
+  const ob = (pts, ws, hex, a = 255) =>
+    ribbon(
+      s,
+      pts.map(([x, y]) => [X(x), Y(y)]),
+      ws.map((w) => Math.max(1, w * k)),
+      hex,
+      a,
+    );
+  const outline = (pts, ws) =>
+    ob(
+      pts,
+      ws.map((w) => w + 2.4 / k),
+      p.outline,
+    );
+  s.ellipse(X(40), Y(60), R(34), R(4.6), 0x000000, 80);
+  s.circle(X(40), Y(36), R(34), p.aura, 22);
+  if (p.feature === "lord") {
+    // quan tài đá phía sau (mốc truyện: nằm cạnh quan tài đá, ba nghìn năm chưa rời chỗ)
+    s.rect(X(2), Y(34), R(34), R(24), 0x4a4a52);
+    s.rect(X(2), Y(34), R(34), R(5), 0x6a6a74);
+    s.rect(X(6), Y(40), R(26), R(2), 0x2a2a32);
+    s.rect(X(10), Y(46), R(18), R(2), 0x2a2a32);
+  }
+  if (p.feature === "king") {
+    // tám chân bám tám cột đá: hai cột đá sau lưng
+    for (const cx of [10, 66]) {
+      s.rect(X(cx), Y(18), R(7), R(40), 0x504a5c);
+      s.rect(X(cx), Y(18), R(7), R(4), 0x7a748a);
+    }
+  }
+  // tám chân (bốn bên hiện rõ: vẽ bốn đôi, so le theo nhịp bước)
+  const legs = p.feature === "king" || p.feature === "lord" ? 4 : 4;
+  for (let i = 0; i < legs; i++) {
+    const bx = 26 + i * 8.4;
+    const dy = i % 2 ? shift : -shift;
+    ob(
+      [
+        [bx, 44],
+        [bx - 5, 52 + dy * 0.5],
+        [bx - 9, 59],
+      ],
+      [4.2, 3.4, 2.4],
+      p.outline,
+    );
+    ob(
+      [
+        [bx, 44],
+        [bx - 5, 52 + dy * 0.5],
+        [bx - 9, 59],
+      ],
+      [2.6, 2, 1.2],
+      p.shell,
+    );
+  }
+  // đuôi (metasoma): từ đuôi thân vươn lên rồi gập về trước, mỗi đốt một vòng; Cửu Tiết chín đốt
+  const nSeg = p.feature === "nine" ? 9 : 6;
+  const tail = [];
+  for (let i = 0; i <= nSeg; i++) {
+    const a = (i / nSeg) * Math.PI * 0.82; // góc quét: từ phía sau thân, lên cao, rồi gập về phía trước
+    const cx = 20;
+    const cy = 22;
+    tail.push([
+      cx - Math.cos(a) * 15 + 2,
+      cy + 14 - Math.sin(a) * 26 + (i > nSeg - 3 ? shift * 0.5 : 0),
+    ]);
+  }
+  const tw = tail.map((_, i) => 8.2 - (i / nSeg) * 3.6);
+  outline(tail, tw);
+  ob(tail, tw, p.shell);
+  for (let i = 1; i < tail.length; i++) {
+    const [x, y] = tail[i];
+    s.circle(X(x - 1), Y(y - 1.6), R(1.2), p.plate, 230); // vảy / gờ đốt
+  }
+  // ngòi
+  const [sx, sy] = tail[nSeg];
+  s.circle(X(sx), Y(sy), R(5), p.outline);
+  s.circle(X(sx), Y(sy), R(3.8), p.shell);
+  s.tri(X(sx - 2.4), Y(sy + 2), X(sx + 1.2), Y(sy + 10), X(sx + 3.2), Y(sy + 1), p.sting);
+  s.circle(X(sx + 1.2), Y(sy + 9), R(1.1), 0xffffff, 200);
+  // thân (mesosoma): năm đốt bụng nối nhau + mai ngực
+  for (let i = 0; i < 5; i++) {
+    const cx = 18 + i * 6.4;
+    s.ellipse(X(cx), Y(41 - (i > 2 ? 0 : 0.5)), R(5.2) + 1.2, R(8.2) + 1.2, p.outline);
+  }
+  for (let i = 0; i < 5; i++) {
+    const cx = 18 + i * 6.4;
+    s.ellipse(X(cx), Y(41), R(5.2), R(8.2), i % 2 ? p.plate : p.shell);
+  }
+  s.ellipse(X(36), Y(44), R(13), R(4.2), p.belly, 180);
+  s.ellipse(X(50), Y(40), R(11) + 1.2, R(9.4) + 1.2, p.outline);
+  s.ellipse(X(50), Y(40), R(11), R(9.4), p.shell);
+  s.ellipse(X(52), Y(37), R(7.4), R(4.8), p.plate, 200);
+  // đặc điểm riêng
+  if (p.feature === "armor" || p.feature === "lord") {
+    for (let i = 0; i < 5; i++) {
+      const cx = 18 + i * 6.4;
+      s.rect(X(cx - 3), Y(32), R(6), R(3), p.plate);
+      s.set(X(cx), Y(33), 0xffffff);
+    }
+  }
+  if (p.feature === "mask") {
+    // mặt nạ xương trắng trên mai: hai hốc mắt + hàm
+    s.ellipse(X(50), Y(37), R(5.4), R(4.8), 0xf0e8d8);
+    s.ellipse(X(48.4), Y(36), R(1.4), R(1.8), p.outline);
+    s.ellipse(X(52.2), Y(36), R(1.4), R(1.8), p.outline);
+    s.rect(X(48), Y(40), R(5), R(1.2), p.outline);
+  }
+  if (p.feature === "blood") {
+    s.ellipse(X(54), Y(37), R(2.6), R(1.8), 0xb02a3a, 200);
+    for (const [dx, dy, r] of [
+      [2, -6, 2.4],
+      [6, -12, 3],
+      [1, -17, 2],
+    ])
+      s.circle(X(sx + dx), Y(sy + dy + 4 + hs), R(r), 0x6ac090, 120);
+  }
+  if (p.feature === "venom") {
+    for (const [dx, dy, r] of [
+      [8, 1, 2.6],
+      [12, 5, 2],
+      [14, -2, 1.6],
+    ])
+      s.circle(X(58 + dx), Y(40 + dy), R(r), 0xb060e0, 150);
+    s.circle(X(sx + 1.2), Y(sy + 13), R(1.2), 0xd890ff, 200);
+  }
+  if (p.feature === "nine") {
+    s.ellipse(X(14), Y(58), R(20), R(2.6), p.plate, 90); // bụi cát cuộn dưới đuôi
+    s.ellipse(X(30), Y(59), R(14), R(2), p.plate, 70);
+  }
+  if (p.feature === "king" || p.feature === "lord") {
+    // mão gai trên mai
+    const n = p.feature === "lord" ? 5 : 3;
+    for (let i = 0; i < n; i++) {
+      const gx = 44 + i * (p.feature === "lord" ? 4.4 : 6);
+      const gh = (p.feature === "lord" ? 11 : 9) - Math.abs(i - (n - 1) / 2) * 2.2;
+      s.tri(X(gx - 2), Y(33), X(gx + 0.4 - i * 0.6), Y(33 - gh), X(gx + 2.4), Y(33), p.plate);
+    }
+  }
+  // càng: cánh tay hai đốt + kìm mở (hai ngón)
+  const arm = [
+    [58, 42],
+    [66, 40 + hs],
+    [70, 36 + hs],
+  ];
+  ob(arm, [6, 5.4, 5], p.outline);
+  ob(arm, [4, 3.6, 3.2], p.claw);
+  const cxp = 70;
+  const cyp = 36 + hs;
+  s.ellipse(X(cxp + 2), Y(cyp - 1), R(5.2) + 1, R(4.6) + 1, p.outline);
+  s.ellipse(X(cxp + 2), Y(cyp - 1), R(5.2), R(4.6), p.claw);
+  s.tri(X(cxp + 4), Y(cyp - 5), X(cxp + 13), Y(cyp - 8), X(cxp + 8), Y(cyp - 1), p.outline);
+  s.tri(X(cxp + 5), Y(cyp - 4), X(cxp + 11.4), Y(cyp - 6.6), X(cxp + 8), Y(cyp - 1.4), p.claw);
+  s.tri(X(cxp + 4), Y(cyp + 3), X(cxp + 13), Y(cyp + 5), X(cxp + 8), Y(cyp - 1), p.outline);
+  s.tri(X(cxp + 5), Y(cyp + 2.6), X(cxp + 11.4), Y(cyp + 4.2), X(cxp + 8), Y(cyp - 0.6), p.claw);
+  // mắt
+  s.circle(X(56), Y(35 + hs), R(2.6), p.aura, 120);
+  s.circle(X(56), Y(35 + hs), R(1.5), p.eye);
+  s.circle(X(52), Y(34.4 + hs), R(1.1), p.eye);
+  const out = new Surface(W, H);
+  out.blit(s, 0, pad);
+  return out;
+}
+
 function drawMonsterFrame(id, step) {
   const shift = step % 2 === 1 ? -1 : 1;
   if (id === "tho") {
@@ -2204,6 +2483,7 @@ function drawMonsterFrame(id, step) {
   if (Object.prototype.hasOwnProperty.call(HAI_LINH, id)) return drawHaiLinh(shift, HAI_LINH[id]);
   if (Object.prototype.hasOwnProperty.call(GIAO_LORDS, id))
     return drawGiaoLord(shift, GIAO_LORDS[id]);
+  if (Object.prototype.hasOwnProperty.call(HAT_TOC, id)) return drawHat(shift, HAT_TOC[id]);
   if (id === "phong_nha") {
     // Phong Nha (44x44): chim săn nanh thép, lông bạc xám, cánh dựng như lưỡi dao, mỏ và vuốt vàng kim (hệ kim, bắn đạn)
     const s = new Surface(44, 44);
@@ -4241,10 +4521,16 @@ const MONSTER_PACKS = [
       "tram_uyen_lao_giao",
     ],
   },
+  {
+    // U Hồn Điện (chương 8, #1663 lát 8-A): sáu quái Hạt tộc + hai trùm Hạt (id DỰ KIẾN theo `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md`)
+    dir: "atlas-hop_the",
+    W: 1024, // hai trùm Hạt to: bề ngang 1024 để gói không vượt 1024 px cao
+    monsters: Object.keys(HAT_TOC),
+  },
 ];
 
 function buildMonsterPacks() {
-  for (const { dir, monsters } of MONSTER_PACKS) {
+  for (const { dir, monsters, W = 640 } of MONSTER_PACKS) {
     const entries = [];
     for (const mId of monsters) {
       entries.push({ name: `mon-${mId}-0`, surf: drawMonsterFrame(mId, 0) });
@@ -4253,7 +4539,7 @@ function buildMonsterPacks() {
       for (const pose of MONSTER_POSES)
         entries.push({ name: `mon-${mId}-${pose}`, surf: drawMonsterPose(mId, pose) });
     }
-    const { png, json } = packAtlas(entries, { W: 640, MAX_H: 1024, image: "atlas.png" });
+    const { png, json } = packAtlas(entries, { W, MAX_H: 1024, image: "atlas.png" });
     const outDir = fileURLToPath(new URL(`../public/packs/${dir}`, import.meta.url));
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, "atlas.png"), png);
