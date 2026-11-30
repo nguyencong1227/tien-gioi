@@ -78,6 +78,13 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   doan_thien_chien_hon: 8,
   van_kiem_oan_hon: 8,
   ngu_to_tan_tran: 8,
+  // Quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): bậc 9 (chưa loài nào rơi sách chiêu; sách `reqRealm` 9 thêm ở lát sau)
+  tan_anh_am_binh: 9,
+  tan_anh_giao: 9,
+  tan_anh_lang: 9,
+  hao_quang_linh: 9,
+  xich_anh_thu: 9,
+  tan_anh_hat: 9,
 };
 
 /** Bậc khai của quái `id` (id đến từ client / file lưu thì không tin `MONSTER_REALM["constructor"]`); `undefined` nếu chưa khai. */

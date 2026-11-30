@@ -6256,6 +6256,14 @@ function buildAtlas() {
     ["thiet_giap_am_binh", "thach_quy"],
     ["am_tuong", "cuong_thi"],
     ["co_chien_khoi_loi", "cot_tuong"],
+    // Sáu quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): CHƯA có ảnh riêng, atlas chính KHÔNG thêm khung; mượn khung có sẵn theo họ / vai tới khi B vẽ gói riêng (tàn ảnh = khung quái cũ nhuộm xám băng):
+    // tàn ảnh lính ma -> Ngạ Quỷ, tàn ảnh Giao -> Hàn Giao Ấu, tàn ảnh sói bắn đạn -> Hắc Phong Lang, hào quang bắn đạn -> Phong Nha, xích canh lối (dày) -> Thạch Quy, tàn ảnh Hạt đòn nặng -> Huyết Vĩ Hạt
+    ["tan_anh_am_binh", "nga_quy"],
+    ["tan_anh_giao", "han_giao_au"],
+    ["tan_anh_lang", "hac_phong_lang"],
+    ["hao_quang_linh", "phong_nha"],
+    ["xich_anh_thu", "thach_quy"],
+    ["tan_anh_hat", "huyet_vi_hat"],
     // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): CHƯA có ảnh riêng, mượn khung GỐC có sẵn (bí danh không nối chuỗi) tới khi B vẽ: Ngũ Tổ Tàn Trận (trận tượng đồng, đứng yên) -> Thiên Hàn Vương, Vạn Kiếm Oán Hồn (bóng người cao ba trượng) -> Hắc Giao,
     // Đoạn Thiên Chiến Hồn (tướng cầm cờ) -> Yêu Vương, Cổ Chiến Khôi Tướng (khôi lỗi đội trưởng) -> Cốt Tượng
     ["ngu_to_tan_tran", "thien_han_vuong"],

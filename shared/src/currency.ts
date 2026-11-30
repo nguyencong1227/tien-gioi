@@ -285,6 +285,14 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   doan_thien_chien_hon: { chance: 1, min: 20000, max: 32000 },
   van_kiem_oan_hon: { chance: 1, min: 24000, max: 38000 },
   ngu_to_tan_tran: { chance: 1, min: 40000, max: 64000 },
+  // Quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): CHƯA sinh nên xếp nhóm "chưa sinh": ~x2,3 tiền của vai tương ứng ở Kiếm Trạch (tu vi ~x6, tiền tăng chậm hơn như mọi bậc trước), dưới mọi trùm Kiếm Trạch.
+  // Giữ thứ tự theo `exp` (Tàn Ảnh Âm Binh 8.724.672 < Tàn Ảnh Giao 10.264.320 < Tàn Ảnh Lang 11.819.520 < Hào Quang Linh 13.001.472 < Xích Ảnh Thủ 20.062.080 < Tàn Ảnh Hạt 21.461.760). Số khởi đầu, lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`.
+  tan_anh_am_binh: { chance: 0.8, min: 10100, max: 21600 },
+  tan_anh_giao: { chance: 0.8, min: 10600, max: 22500 },
+  tan_anh_lang: { chance: 0.8, min: 11500, max: 23900 },
+  hao_quang_linh: { chance: 0.8, min: 12400, max: 25500 },
+  xich_anh_thu: { chance: 0.8, min: 12900, max: 26500 },
+  tan_anh_hat: { chance: 0.9, min: 12900, max: 26700 },
   tu_sa_hat_vuong: { chance: 1, min: 6480, max: 10370 },
   hat_hoang_thu_lang: { chance: 1, min: 14400, max: 23040 },
 };
