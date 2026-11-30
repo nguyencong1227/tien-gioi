@@ -83,6 +83,10 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   thuy_thi: 0x6f8f86, // xanh xám úng nước
   huyen_bang_giao: 0x9fd2ff, // băng giá sáng
   han_giao_ho_ve: 0x4a78b0, // xanh thẫm vảy mòn
+  // Ba trùm Giao của Triều Khư (#1663 lát 7-A2)
+  giao_hoang: 0x2b5fd9, // xanh biển sâu rực (trùm chương 7)
+  long_huyet_giao_vuong: 0xc04a6a, // đỏ thẫm long huyết (trùm nhỏ)
+  tram_uyen_lao_giao: 0x5f7f8f, // xám xanh vực sâu (trùm nhỏ)
   huyet_hai_lao_ma: 0xb86ae0, // tím huyết hải (trùm nhỏ hệ âm)
   huyet_ma_ho_phap: 0xe04a5a, // đỏ máu thẫm (trùm chương 6)
   lang_vuong: 0xff9a5a, // cam lửa sáng (trùm nhỏ Lang Hoang, D1 lát B)

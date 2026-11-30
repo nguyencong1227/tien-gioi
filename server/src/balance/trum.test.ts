@@ -177,7 +177,7 @@ describe("đo hồi máu cắt được (#1606)", () => {
     expect(cut).toBeGreaterThan(0); // ca có nghĩa: mẫu số sai sẽ lệch
   });
 
-  it("trùm không có chiêu hồi: số đo hồi máu 0; báo cáo có mục 4 liệt kê ĐÚNG hai trùm có chiêu hồi", () => {
+  it("trùm không có chiêu hồi: số đo hồi máu 0; báo cáo có mục 4 liệt kê ĐÚNG ba trùm có chiêu hồi", () => {
     const s = summarizeBossFights(MANG, 3, 2);
     expect([s.healsDonePerRun, s.healsCutPerRun]).toEqual([0, 0]);
     const doc = renderBossBalance();
@@ -185,7 +185,9 @@ describe("đo hồi máu cắt được (#1606)", () => {
     const section = doc.slice(doc.indexOf('### 4. Hồi máu "cắt được"'));
     expect(section).toContain("| Thiên Lang Vương |");
     expect(section).toContain("| Huyết Hải Lão Ma |");
+    expect(section).toContain("| Long Huyết Giao Vương |");
     expect(section).not.toContain("| Xích Mãng |");
+    expect(section).not.toContain("| Giao Hoàng |"); // Giao Hoàng có giáp, không hồi máu
   });
 });
 
