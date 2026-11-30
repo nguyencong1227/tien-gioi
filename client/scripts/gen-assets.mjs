@@ -7165,13 +7165,13 @@ function buildAtlas() {
     "manh_bia_chan_cua",
     // Vật phẩm cốt truyện chương 9 (#1703 lát 9-C, ảnh TẠM của A, B vẽ lại nếu muốn)
     "manh_tan_bia_kiem_trach",
-    // Ba kỷ vật của lựa chọn cuối (#1703 lát 10-E, B vẽ trước; CHƯA có trong `items.ts`: A thêm ở PR `shared/` riêng bằng ĐÚNG ba id)
-    "an_phong_tiep",
-    "an_mo_ra",
-    "an_dung_nhin",
     // Vật phẩm cốt truyện chương 10 (#1703 lát 10-C, ảnh TẠM của A, B vẽ lại nếu muốn)
     "manh_xich_phong_an",
     "la_kho_hinh_cua",
+    // Vật phẩm kỷ niệm ba lựa chọn cuối (#1703 lát 10-E; A thêm dữ liệu ở #1750, B vẽ icon riêng ở nhánh `an_*` phía trên)
+    "an_phong_tiep",
+    "an_mo_ra",
+    "an_dung_nhin",
     "kiem_hat_vi",
     "bao_sa_giap",
     "kim_sa_phu",

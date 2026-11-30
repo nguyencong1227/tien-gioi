@@ -16,9 +16,18 @@ import { DUNGEONS } from "./dungeon";
 import { SHOPS } from "./currency";
 import { SECT_QUESTS, SECT_SHOP } from "./sect-depth";
 import { OWNER_GEAR_ITEMS } from "./owner-gear";
+import { FINAL_CHOICE_DEFS } from "./final-choice";
 
 export type Source =
-  "drop" | "shop" | "recipe" | "quest" | "trade" | "dungeon" | "sect_shop" | "sect_quest";
+  | "drop"
+  | "shop"
+  | "recipe"
+  | "quest"
+  | "trade"
+  | "dungeon"
+  | "sect_shop"
+  | "sect_quest"
+  | "final_choice";
 
 /** Các bảng dữ liệu mà kiểm toán đọc. Mặc định là bảng THẬT; ca kiểm chứng truyền bảng giả để chứng minh hướng `give` / `get` của TRADES không bị đảo. */
 export interface AuditTables {
@@ -39,6 +48,8 @@ export interface AuditTables {
   }>;
   dungeons: ReadonlyArray<{ reward?: { items: ReadonlyArray<{ itemId: string }> } }>;
   sectShop: ReadonlyArray<{ itemId: string }>;
+  /** Vật phẩm KỶ NIỆM do máy chủ trao khi chọn lựa chọn cuối (`FinalChoiceDef.keepsakeId`, #1703 lát 10-E): có nguồn riêng, và không bị coi là "nguyên liệu chết" (chỉ để lưu niệm). */
+  keepsakes: readonly string[];
   sectQuests: ReadonlyArray<{
     byTier: Record<
       string,
@@ -59,6 +70,7 @@ const REAL_TABLES: AuditTables = {
   dungeons: DUNGEONS,
   sectShop: SECT_SHOP,
   sectQuests: SECT_QUESTS,
+  keepsakes: Object.values(FINAL_CHOICE_DEFS).map((d) => d.keepsakeId),
 };
 
 /**
@@ -94,6 +106,8 @@ export function sourcesOf(itemId: string, tables: Partial<AuditTables> = {}): So
     )
   )
     out.push("sect_quest");
+  // 9. Vật phẩm kỷ niệm của lựa chọn cuối (#1703 lát 10-E): máy chủ trao một lần khi chọn (`systems/final-choice`)
+  if (T.keepsakes.includes(itemId)) out.push("final_choice");
   return out;
 }
 
@@ -176,6 +190,7 @@ export function itemSourceViolations(input: ItemSourceInput = {}): string[] {
   // (3) Mọi nguyên liệu (type "material") được ít nhất một nơi DÙNG TỚI (không là nguyên liệu chết).
   for (const m of items) {
     if (m.type !== "material") continue;
+    if (T.keepsakes.includes(m.id)) continue; // vật phẩm kỷ niệm: để lưu niệm, không ai dùng tới là CÓ CHỦ Ý
     if (consumedBy(m.id, T).length === 0)
       bad.push(`nguyên liệu chết: ${m.id} (không công thức / nhiệm vụ / đổi đồ nào dùng tới)`);
   }
@@ -198,6 +213,7 @@ export function itemSourceViolations(input: ItemSourceInput = {}): string[] {
   for (const d of T.dungeons)
     for (const r of d.reward?.items ?? []) ref("DUNGEON reward", r.itemId);
   for (const e of T.sectShop) ref("SECT_SHOP", e.itemId);
+  for (const id of T.keepsakes) ref("FINAL_CHOICE keepsake", id);
   for (const t of T.sectQuests)
     for (const def of Object.values(t.byTier)) {
       for (const rw of def.rewards.items ?? []) ref("SECT_QUEST reward", rw.itemId);

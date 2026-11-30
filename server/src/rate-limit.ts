@@ -2,7 +2,7 @@
 // Client bình thường không bao giờ chạm giới hạn; vượt thì tin nhắn bị bỏ qua.
 // Bỏ qua quá nhiều trong thời gian ngắn (spam có chủ đích) thì báo để phòng ngắt kết nối.
 
-import { AMBUSH_MSG, SKILL_MSG, SOCIAL_MSG } from "@tien-gioi/shared";
+import { AMBUSH_MSG, FINAL_CHOICE_MSG, SKILL_MSG, SOCIAL_MSG } from "@tien-gioi/shared";
 
 export interface Limit {
   /** Số tin nhắn hồi lại mỗi giây */
@@ -36,6 +36,8 @@ export const MESSAGE_LIMITS: Record<string, Limit> = {
   [AMBUSH_MSG.seen]: { perSec: 2, burst: 4 },
   [AMBUSH_MSG.choose]: { perSec: 2, burst: 4 },
   [AMBUSH_MSG.flee]: { perSec: 2, burst: 4 },
+  // Lựa chọn cuối của truyện (#1703 lát 10-E): mỗi tin hợp lệ có thể là MỘT lần ghi tệp chân linh; người thật bấm một lần mỗi kiếp
+  [FINAL_CHOICE_MSG.choose]: { perSec: 1, burst: 3 },
   chat: { perSec: 2, burst: 5 },
   // Nhịp tim: client gửi mỗi `NET_BEAT_MS` = 1 giây (mục 33; bản cũ 5 giây) + 1 lần lúc quay lại tiền cảnh; chặn vì mỗi ping tốn một tin trả lời
   ping: { perSec: 2, burst: 6 },

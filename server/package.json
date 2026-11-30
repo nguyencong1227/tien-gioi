@@ -104,6 +104,7 @@
     "e2e:net-shield": "node ../client/scripts/check-net-shield.mjs",
     "e2e:boss-bar": "node ../client/scripts/check-boss-bar.mjs",
     "e2e:ambush": "node ../client/scripts/check-ambush.mjs",
+    "e2e:lua-chon-cuoi": "node ../client/scripts/check-final-choice.mjs",
     "e2e:monster-status": "node ../client/scripts/check-monster-status.mjs",
     "e2e:status-badges": "node ../client/scripts/check-status-badges.mjs",
     "e2e:aim-mode": "node ../client/scripts/check-aim-mode.mjs",

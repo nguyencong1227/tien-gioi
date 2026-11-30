@@ -33,6 +33,7 @@ import {
   type AmbushEndMsg,
   type AmbushStateMsg,
   type WorldBossMsg,
+  type FinalChoiceStateMsg,
   type SectMsg,
   type SectPresenceMsg,
   type DuelInvitedMsg,
@@ -84,6 +85,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const ambushEnds: { sid: string; msg: AmbushEndMsg }[] = [];
   const ambushStates: { sid: string; msg: AmbushStateMsg }[] = [];
   const worldBosses: { sid: string; msg: WorldBossMsg }[] = [];
+  const finalChoiceStates: { sid: string; msg: FinalChoiceStateMsg }[] = [];
   const dmgs: DmgMsg[] = [];
   /** Số sát thương gửi RIÊNG cho chủ (sát thương theo giây): tách khỏi `dmgs` (gửi gần). */
   const dmgsTo: { sid: string; msg: DmgMsg }[] = [];
@@ -127,6 +129,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       ambushEnd: (sid, msg) => ambushEnds.push({ sid, msg }),
       ambushState: (sid, msg) => ambushStates.push({ sid, msg }),
       worldBoss: (sid, msg) => worldBosses.push({ sid, msg }),
+      finalChoiceState: (sid, msg) => finalChoiceStates.push({ sid, msg }),
     },
     map,
     hub,
@@ -167,6 +170,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     ambushEnds,
     ambushStates,
     worldBosses,
+    finalChoiceStates,
     dmgs,
     dmgsTo,
   };

@@ -35,6 +35,7 @@ import type {
   AmbushEndMsg,
   AmbushStateMsg,
   WorldBossMsg,
+  FinalChoiceStateMsg,
 } from "@tien-gioi/shared";
 import type { WorldState, Player } from "./schema";
 import type { SavedPlayer, QuestSave, LifeCounters, LimboRecord } from "./store";
@@ -305,6 +306,8 @@ export interface WorldEvents {
   ambushState(sessionId: string, msg: AmbushStateMsg): void;
   /** Trùm thế giới (M9.4, `systems/world-boss.ts`): báo trước / xuất hiện / kết thúc cho mọi người chơi, bảng đóng góp định kỳ cho người ở phòng đích (chỉ người nhận). */
   worldBoss(sessionId: string, msg: WorldBossMsg): void;
+  /** Ba lựa chọn cuối của truyện (#1703 lát 10-E, `systems/final-choice.ts`): lựa chọn hiện tại của chân linh + cờ được chọn ở kiếp này; chỉ chủ nhận (vào phòng nếu không phải mặc định, khi trả nhiệm vụ cuối, sau mỗi lần chọn, sau đầu thai). */
+  finalChoiceState(sessionId: string, msg: FinalChoiceStateMsg): void;
 }
 
 export class World {
