@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **39 quái**, **214 dòng rơi đồ**.
+> Trạng thái: **42 quái**, **220 dòng rơi đồ**.
 
 ---
 
@@ -51,6 +51,9 @@
 | **Thủy Thi** | `thuy_thi` | Thường | Luyện Hư | 23 | 53895 | 356 | 88236 | 80% × 1320-2160 | — |
 | **Hàn Giao Hộ Vệ** | `han_giao_ho_ve` | Thường | Luyện Hư | 24 | 62405 | 413 | 102168 | 90% × 2040-3120 | — |
 | **Huyền Băng Giao** | `huyen_bang_giao` | Thường | Luyện Hư | 24 | 22597 | 1562 | 99360 | 90% × 1340-2180 | — |
+| **Trầm Uyên Lão Giao** | `tram_uyen_lao_giao` | Trùm | Luyện Hư | 25 | 157697 | 622 | 552960 | 100% × 2400-3840 | — |
+| **Long Huyết Giao Vương** | `long_huyet_giao_vuong` | Trùm | Luyện Hư | 26 | 236545 | 659 | 829440 | 100% × 3600-5760 | — |
+| **Giao Hoàng** | `giao_hoang` | Trùm | Luyện Hư | 27 | 394242 | 732 | 1382400 | 100% × 6000-9600 | — |
 
 ## Mục 2 — Vật phẩm rơi từ quái nào
 
@@ -84,8 +87,8 @@
 | **Mảnh sổ huyết trận** | `manh_so_tran` | Nguyên liệu | Tiên phẩm | Huyết Mị 30%, Huyết Ảnh 30% |
 | **Huyết Ảnh Tinh** | `huyet_anh_tinh` | Nguyên liệu | Tiên phẩm | Huyết Mị 35%, Huyết Ảnh 40%, Huyết Hải Lão Ma 80%, Huyết Ma Hộ Pháp 100% |
 | **Tủy Phi Cương** | `tuy_phi_cuong` | Nguyên liệu | Tiên phẩm | Cương Thi 45%, Huyết Sát Chân Truyền 40%, Huyết Hải Lão Ma 60%, Huyết Ma Hộ Pháp 100% |
-| **Thượng Hồi Huyết Đan** | `thuong_hoi_huyet_dan` | Đan dược | Tiên phẩm | Hàn Lang 3%, Cốt Tượng 4%, Độc Tước 5%, Thiên Hàn Vương 100%, Dã Lang 6%, Hắc Phong Lang 6%, Huyết Nguyệt Lang 7%, Xích Diễm Lang 8%, Thương Nguyệt Lang 10%, Ngân Nguyệt Lang 10%, Lang Vương 60%, Thiên Lang Vương 100%, Luyện Huyết Đệ Tử 6%, Ngạ Quỷ 6%, Cương Thi 8%, Huyết Mị 8%, Huyết Ảnh 7%, Huyết Sát Chân Truyền 10%, Huyết Hải Lão Ma 60%, Huyết Ma Hộ Pháp 100%, Hàn Giao Ấu 6%, Nịch Hồn 6%, Hải U Linh 7%, Thủy Thi 8%, Huyền Băng Giao 8%, Hàn Giao Hộ Vệ 10% |
-| **Thượng Hồi Linh Đan** | `thuong_hoi_linh_dan` | Đan dược | Tiên phẩm | Phong Nha 3%, Độc Tước 5%, Thiên Hàn Vương 100%, Dã Lang 5%, Hắc Phong Lang 6%, Huyết Nguyệt Lang 5%, Xích Diễm Lang 6%, Thương Nguyệt Lang 8%, Ngân Nguyệt Lang 8%, Lang Vương 50%, Thiên Lang Vương 100%, Luyện Huyết Đệ Tử 6%, Ngạ Quỷ 5%, Cương Thi 6%, Huyết Mị 6%, Huyết Ảnh 6%, Huyết Sát Chân Truyền 8%, Huyết Hải Lão Ma 50%, Huyết Ma Hộ Pháp 100%, Hàn Giao Ấu 5%, Nịch Hồn 6%, Hải U Linh 6%, Thủy Thi 6%, Huyền Băng Giao 6%, Hàn Giao Hộ Vệ 8% |
+| **Thượng Hồi Huyết Đan** | `thuong_hoi_huyet_dan` | Đan dược | Tiên phẩm | Hàn Lang 3%, Cốt Tượng 4%, Độc Tước 5%, Thiên Hàn Vương 100%, Dã Lang 6%, Hắc Phong Lang 6%, Huyết Nguyệt Lang 7%, Xích Diễm Lang 8%, Thương Nguyệt Lang 10%, Ngân Nguyệt Lang 10%, Lang Vương 60%, Thiên Lang Vương 100%, Luyện Huyết Đệ Tử 6%, Ngạ Quỷ 6%, Cương Thi 8%, Huyết Mị 8%, Huyết Ảnh 7%, Huyết Sát Chân Truyền 10%, Huyết Hải Lão Ma 60%, Huyết Ma Hộ Pháp 100%, Hàn Giao Ấu 6%, Nịch Hồn 6%, Hải U Linh 7%, Thủy Thi 8%, Huyền Băng Giao 8%, Hàn Giao Hộ Vệ 10%, Trầm Uyên Lão Giao 50%, Long Huyết Giao Vương 60%, Giao Hoàng 100% |
+| **Thượng Hồi Linh Đan** | `thuong_hoi_linh_dan` | Đan dược | Tiên phẩm | Phong Nha 3%, Độc Tước 5%, Thiên Hàn Vương 100%, Dã Lang 5%, Hắc Phong Lang 6%, Huyết Nguyệt Lang 5%, Xích Diễm Lang 6%, Thương Nguyệt Lang 8%, Ngân Nguyệt Lang 8%, Lang Vương 50%, Thiên Lang Vương 100%, Luyện Huyết Đệ Tử 6%, Ngạ Quỷ 5%, Cương Thi 6%, Huyết Mị 6%, Huyết Ảnh 6%, Huyết Sát Chân Truyền 8%, Huyết Hải Lão Ma 50%, Huyết Ma Hộ Pháp 100%, Hàn Giao Ấu 5%, Nịch Hồn 6%, Hải U Linh 6%, Thủy Thi 6%, Huyền Băng Giao 6%, Hàn Giao Hộ Vệ 8%, Trầm Uyên Lão Giao 40%, Long Huyết Giao Vương 50%, Giao Hoàng 100% |
 | **Hỏa Vân Kiếm Pháp** | `kinh_hoa_van_kiem` | Kinh quyển | Linh phẩm | Hắc Hổ 1,2% |
 | **Bôn Thạch Quyền** | `kinh_bon_thach_quyen` | Kinh quyển | Linh phẩm | Hắc Hổ 1,2% |
 | **Thanh Tùng Châm Quyết** | `kinh_thanh_tung_phi_cham` | Kinh quyển | Bảo phẩm | Xích Mãng 25%, Độc Thiềm 2%, Phong Nha 2% |

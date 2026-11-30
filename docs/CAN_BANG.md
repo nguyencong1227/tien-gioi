@@ -1000,6 +1000,9 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Thiên Lang Vương | bậc 24 (khí huyết 11.259) | không hạ nổi | 1,5 phút, 14,4 chiêu (100% thắng, 0,3 chết) | 0,9 phút, 8,6 chiêu (100% thắng, 0 chết) | 0,7 phút, 6,3 chiêu (100% thắng, 0 chết) |
 | Huyết Hải Lão Ma | bậc 22 (khí huyết 8.415) | 1,4 phút, 10 chiêu (100% thắng, 0 chết) | 0,7 phút, 5,9 chiêu (100% thắng, 0 chết) | 0,5 phút, 4 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
 | Huyết Ma Hộ Pháp | bậc 24 (khí huyết 11.259) | 2,6 phút, 25 chiêu (13% thắng, 0,9 chết) | 1,3 phút, 11,9 chiêu (100% thắng, 0 chết) | 0,9 phút, 8,1 chiêu (100% thắng, 0 chết) | 0,7 phút, 7 chiêu (100% thắng, 0 chết) |
+| Trầm Uyên Lão Giao | bậc 24 (khí huyết 11.259) | 1,8 phút, 16,2 chiêu (63% thắng, 0,4 chết) | 0,9 phút, 8 chiêu (100% thắng, 0 chết) | 0,6 phút, 6 chiêu (100% thắng, 0 chết) | 0,4 phút, 4 chiêu (100% thắng, 0 chết) |
+| Long Huyết Giao Vương | bậc 24 (khí huyết 11.259) | 2,7 phút, 23,6 chiêu (63% thắng, 0,4 chết) | 1,3 phút, 11,1 chiêu (100% thắng, 0 chết) | 0,9 phút, 7,5 chiêu (100% thắng, 0 chết) | 0,7 phút, 6 chiêu (100% thắng, 0 chết) |
+| Giao Hoàng | bậc 24 (khí huyết 11.259) | không hạ nổi | 2,4 phút, 22,5 chiêu (100% thắng, 1 chết) | 1,5 phút, 15 chiêu (100% thắng, 0 chết) | 1,1 phút, 11 chiêu (100% thắng, 0 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1016,6 +1019,9 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Thiên Lang Vương | 7 chiêu / 3 giai đoạn | 5 | phe_nguyet 26% (2.886) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Huyết Hải Lão Ma | 4 chiêu / 1 giai đoạn | 3 | doat_menh 13% (1.055) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Huyết Ma Hộ Pháp | 6 chiêu / 3 giai đoạn | 5 | lao_toi 26% (2.886) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Trầm Uyên Lão Giao | 4 chiêu / 1 giai đoạn | 4 | manh_phac 30% (3.359) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Long Huyết Giao Vương | 4 chiêu / 1 giai đoạn | 3 | han_trieu 32% (3.559) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Giao Hoàng | 4 chiêu / 2 giai đoạn | 3 | han_trieu 43% (4.798) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
 
@@ -1032,6 +1038,9 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 | Thiên Lang Vương | 131 | 0 | 131 | 131 (100%) |
 | Huyết Hải Lão Ma | 25 | 0 | 26 | 26 (100%) |
 | Huyết Ma Hộ Pháp | 149 | 0 | 154 | 154 (100%) |
+| Trầm Uyên Lão Giao | 34 | 0 | 34 | 34 (100%) |
+| Long Huyết Giao Vương | 28 | 0 | 28 | 28 (100%) |
+| Giao Hoàng | 56 | 0 | 56 | 56 (100%) |
 
 ### 4. Hồi máu "cắt được" (chiêu `heal`, #1606)
 
@@ -1041,6 +1050,7 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 |---|---|---|---|---|
 | Thiên Lang Vương | 1 / 0 | 0,3 / 1 | 0 / 0 | 0 / 0 |
 | Huyết Hải Lão Ma | 0 / 2 | 0 / 1 | 0 / 1 | 0 / 1 |
+| Long Huyết Giao Vương | 1,3 / 1,8 | 0 / 2 | 0 / 1 | 0 / 1 |
 
 **Không vi phạm bất biến nào** (mọi đòn <= ngưỡng, bot né hoàn hảo không bị trúng, bot đứng yên bị trúng).
 
