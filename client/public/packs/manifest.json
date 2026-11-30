@@ -33,16 +33,33 @@
       "files": [
         {
           "path": "atlas-hoa_than/atlas.json",
-          "bytes": 55451,
-          "sha256": "c65161f2beaca920c616cf57d8ce8571672c0cb8a9461596162b9781c20b54aa"
+          "bytes": 34798,
+          "sha256": "03c070eb75690ee4867e73edb5b9a8b5ec86b6efdd6275fbfab10a66be9d35bf"
         },
         {
           "path": "atlas-hoa_than/atlas.png",
-          "bytes": 67533,
-          "sha256": "08a3f24e101b53d3d21f3178b7604507570a6873a79055123cc5dfca5bbd14c5"
+          "bytes": 43451,
+          "sha256": "0fdcc926060e08e88a7157032c85de97702a7d51a9e4fad4499f7101432dfa00"
         }
       ],
-      "bytes": 122984
+      "bytes": 78249
+    },
+    {
+      "id": "atlas:luyen_hu",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-luyen_hu/atlas.json",
+          "bytes": 20839,
+          "sha256": "24da7ae68734b39a6e5c5bc2380ea78b5565672f6185a0acfec3dc481dbf748e"
+        },
+        {
+          "path": "atlas-luyen_hu/atlas.png",
+          "bytes": 26269,
+          "sha256": "96a395608ce24609d83e0148e5f7ef19f0390b347ddd3d060f623fc9d18aa7ce"
+        }
+      ],
+      "bytes": 47108
     },
     {
       "id": "map:am_suong",
