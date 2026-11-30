@@ -1,9 +1,9 @@
 // Mô hình kinh tế + nhịp Độ Kiếp (#1703, chương 10 Thiên Môn Hạ): giữ mục tiêu nhịp (4-6 giờ solo mỗi cảnh giới như các cảnh giới trước, `docs/KHUNG_HOA_THAN.md` mục 3), bộ IX trả đủ,
 // và BẢNG AN TOÀN SOLO là căn cứ `minRealm` của nhiệm vụ chương 10 (lát 10-C). Số cụ thể do `can-bang-sync.test.ts` giữ (tệp tài liệu khớp bản sinh).
 import { describe, expect, it } from "vitest";
-import { DO_KIEP_RECIPES, MONSTER_BY_ID, WILD_MONSTERS, isPeak } from "@tien-gioi/shared";
+import { DO_KIEP_RECIPES, MONSTER_BY_ID, QUESTS, WILD_MONSTERS, isPeak } from "@tien-gioi/shared";
 import { daiThuaEconomy, DAI_THUA_MONSTER_IDS } from "./dai-thua-kinh-te";
-import { simulate } from "./simulate";
+import { huntRate, simulate } from "./simulate";
 import {
   DO_KIEP_MONSTER_IDS,
   doKiepBo,
@@ -73,9 +73,9 @@ describe("săn solo: bảng an toàn là căn cứ `minRealm` của nhiệm vụ
 });
 
 describe("nhịp cả cảnh giới và kinh tế bộ IX", () => {
-  it("nhịp 4-6 giờ solo (mục tiêu như các cảnh giới trước), từng bậc có nguồn và số phút dương", () => {
+  it("nhịp 3,5-6 giờ solo (cảnh giới cuối: không còn đột phá thất bại, và chuỗi chính + ba việc phụ chương 10 thưởng ~7 % thanh, nên ngắn hơn 4-6 giờ của các cảnh giới trước một chút), từng bậc có nguồn và số phút dương", () => {
     const p = doKiepPacing();
-    expect(p.hours).toBeGreaterThan(4);
+    expect(p.hours).toBeGreaterThan(3.5);
     expect(p.hours).toBeLessThan(6);
     expect(p.tiers).toHaveLength(3);
     for (const t of p.tiers) {
@@ -144,6 +144,30 @@ describe("nhịp cả cảnh giới và kinh tế bộ IX", () => {
   it("ví mang vào Độ Kiếp = phần dư cuối Đại Thừa (chuỗi cảnh giới nối liền)", () => {
     const dt = daiThuaEconomy();
     expect(doKiepEconomy().carry).toBeCloseTo(Math.max(0, dt.tiers.at(-1)!.surplus), 6);
+  });
+});
+
+describe("nhiệm vụ chương 10 làm được MỘT MÌNH ở bậc nhận (căn cứ `minRealm`, lát 10-C)", () => {
+  it("mọi bước kill quái THƯỜNG của việc phụ Bến Cuối hạ được solo ở bậc `minRealm` (bước trùm của chuỗi chính là đội, không kiểm ở đây; Tàn Ảnh Hạt không an toàn solo nên không được làm bước kill)", () => {
+    let dem = 0;
+    withDoKiep(() => {
+      for (const q of QUESTS.filter(
+        (x) => x.id.startsWith("thien_mon_ha_") || x.id.startsWith("tmh_"),
+      )) {
+        const m = q.minRealm;
+        if (!m || m.realm !== 9) continue; // 10.1 nhận từ Đại Thừa, chỉ có bước reachRealm
+        for (const st of q.steps) {
+          if (st.kind !== "kill" || MONSTER_BY_ID[st.monster].boss) continue;
+          dem++;
+          expect(
+            huntRate(MONSTER_BY_ID[st.monster], 9, m.tier),
+            `${q.id}: hạ ${st.monster} solo ở Độ Kiếp tầng ${m.tier}`,
+          ).not.toBeNull();
+        }
+      }
+    });
+    // việc phụ: Tàn Ảnh Giao, Tàn Ảnh Lang, Hào Quang Linh (đếm cứng: thêm bước kill thì phải xét an toàn có chủ ý)
+    expect(dem).toBe(3);
   });
 });
 

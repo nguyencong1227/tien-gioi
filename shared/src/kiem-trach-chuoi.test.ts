@@ -45,11 +45,11 @@ const NGUON_DOC = readFileSync(
 beforeAll(() => adoptTiledMapFiles());
 
 describe("chuỗi chính chương 9, Kiếm Trạch (#1703 lát 9-C)", () => {
-  it("nối liền: u_hon_dien_hoang_chan_cua -> cong_bac -> kiem_gay -> tan_bia, nhiệm vụ cuối KHÔNG có next (chương 10 là lát 10-C); mỗi nhiệm vụ có đúng một nhiệm vụ đứng trước, không phải việc phụ", () => {
+  it("nối liền: u_hon_dien_hoang_chan_cua -> cong_bac -> kiem_gay -> tan_bia, nhiệm vụ cuối nối sang chương 10 (`thien_mon_ha_cong_bac`, #1703 lát 10-C); mỗi nhiệm vụ có đúng một nhiệm vụ đứng trước, không phải việc phụ", () => {
     expect(q("u_hon_dien_hoang_chan_cua").next).toBe("kiem_trach_cong_bac");
     expect(q("kiem_trach_cong_bac").next).toBe("kiem_trach_kiem_gay");
     expect(q("kiem_trach_kiem_gay").next).toBe("kiem_trach_tan_bia");
-    expect(q("kiem_trach_tan_bia").next).toBeUndefined();
+    expect(q("kiem_trach_tan_bia").next).toBe("thien_mon_ha_cong_bac"); // chương 10 (#1703 lát 10-C)
     for (const id of CHAIN) {
       expect(
         QUESTS.filter((o) => o.next === id).length,
