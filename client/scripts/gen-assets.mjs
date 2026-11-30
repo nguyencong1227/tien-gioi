@@ -3967,6 +3967,20 @@ function drawItemIcon(id) {
     s.circle(14, 19, 0.7, 0xc8f090, 230);
     s.circle(8.2, 12.2, 1.3, 0xffffff, 200); // ánh màng
     s.tri(11, 21.4, 13, 21.4, 12, 23.4, 0x7ad06a);
+  } else if (id === "manh_tan_bia_kiem_trach") {
+    // Mảnh Tàn Bia Đoạn Thiên (#1703 lát 9-C, ẢNH TẠM): phiến bia xám thép gãy chéo ở đỉnh, năm vạch khắc nằm ngang, vạch dưới cùng bị đục lệch rồi khắc lại (hai nét chồng đỏ nâu)
+    s.circle(12, 12, 10, 0xcfd8e4, 18);
+    s.rect(5.4, 10, 13.2, 11, 0x7c8794);
+    s.tri(5.4, 10.4, 9, 8, 9, 10.4, 0x7c8794);
+    s.tri(9, 8, 11, 5, 14, 8, 0x7c8794);
+    s.tri(14, 8, 16, 7, 18.6, 6.2, 0x7c8794);
+    s.rect(5.4, 10, 3, 11, 0xa8b2be); // mặt trái sáng
+    s.line(18.6, 6.6, 18.6, 21, 0x4a525c, 1); // cạnh phải tối
+    for (const y of [11.4, 13.4, 15.4, 17.4]) s.rect(9.4, y, 6.6, 1, 0x3a424c); // bốn dòng tên
+    s.rect(9.4, 19.2, 6.6, 1, 0x8a4a3a); // dòng cuối bị đục
+    s.rect(10.6, 19.8, 5.2, 0.9, 0x5a2a22);
+    s.line(8.6, 8.2, 11.2, 5.4, 0xdce4ee, 1, 210); // mép gãy sáng
+    s.set(14, 9.4, 0xffffff, 220);
   } else if (id === "tan_kiem_y") {
     // Tàn Kiếm Ý (#1703 lát 9-B1, ẢNH TẠM): mảnh kiếm gãy chéo, mũi gãy lởm chởm, mép sáng, một giọt đỏ nơi ngón tay chạm
     s.circle(12, 12, 10, 0xcfd8e4, 22);
@@ -5347,6 +5361,44 @@ function drawNpcSprite(id) {
       head: "band",
       bandColor: 0x2a2a30,
     },
+    // Bốn NPC trạm Tiểu Phong Quan (#1703 lát 9-C, ẢNH TẠM theo tông áo, B vẽ riêng sau; dùng lại các dáng đầu / đạo cụ có sẵn)
+    // Quan thủ Chu Kiếm: mũ sắt chỏm lông xanh thép, áo xám thép, đao
+    quan_thu_tieu_phong: {
+      robe: 0x5a6a7c,
+      trim: 0xb8c8d8,
+      hair: 0x2a2a30,
+      beard: true,
+      prop: "blade",
+      head: "helm",
+      plume: 0x7a9ac0,
+    },
+    // Kiếm nô già Mạc Quy: búi tóc bạc, râu dài, áo nâu bạc, ôm thanh kiếm gãy
+    kiem_nhan_gia: {
+      robe: 0x6a5a48,
+      trim: 0xb8a888,
+      hair: 0xdcd8d0,
+      beard: true,
+      prop: "blade",
+      head: "bun",
+    },
+    // Sa di Vô Ngôn: đầu trọc, áo cà sa xám vàng, chuỗi hạt
+    sa_di_giu_bia: {
+      robe: 0xa09060,
+      trim: 0xe8e0b0,
+      hair: 0xd4a070,
+      beard: false,
+      prop: "beads",
+      head: "bald",
+    },
+    // Đội trưởng tuần Hạ Tòng: mũ có cánh, áo xanh thép, giáo tuần
+    doi_truong_tuan_tieu_phong: {
+      robe: 0x44566a,
+      trim: 0xc0ccd8,
+      hair: 0x2a2428,
+      beard: false,
+      prop: "spear",
+      head: "wingcap",
+    },
     // Mười NPC chương 7-8 (kịch bản `docs/KICH_BAN_CHUONG_7_8.md`; B vẽ trước 30/11, id theo kịch bản): mỗi người một dáng đầu / đạo cụ riêng
     // Lão Đò: người chở đò già, nón lá rộng vành, áo tơi nâu xám, chèo dài; da dày nắng gió
     lao_do: {
@@ -6075,6 +6127,10 @@ function buildAtlas() {
     "tho_ren_ben_vong_xuyen",
     "tho_ren_vong_quan",
     "tho_ren_tieu_phong_quan",
+    "quan_thu_tieu_phong",
+    "kiem_nhan_gia",
+    "sa_di_giu_bia",
+    "doi_truong_tuan_tieu_phong",
     "lao_do",
     "minh_do",
     "ong_chai_trieu_khu",
@@ -6178,6 +6234,8 @@ function buildAtlas() {
     // Vật phẩm cốt truyện chương 7-8 (#1663 lát 7-C / 8-C, B vẽ trước; CHƯA có trong `items.ts`: A thêm ở giai đoạn 2 bằng ĐÚNG hai id này)
     "manh_bia_vuc_sau",
     "manh_bia_chan_cua",
+    // Vật phẩm cốt truyện chương 9 (#1703 lát 9-C, ảnh TẠM của A, B vẽ lại nếu muốn)
+    "manh_tan_bia_kiem_trach",
     "kiem_hat_vi",
     "bao_sa_giap",
     "kim_sa_phu",

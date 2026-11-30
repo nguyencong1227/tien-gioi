@@ -119,8 +119,14 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "lai_buon_vong_quan",
       "thu_bia_hat",
     ]);
-    // Kiếm Trạch (#1703 lát 9-B1): thợ rèn Đoạn Lão Thiết (bộ VIII); chương 9 chưa có NPC giao việc (lát 9-C)
-    expect(npcsOfMap(KIEM_TRACH_ID).map((n) => n.id)).toEqual(["tho_ren_tieu_phong_quan"]);
+    // Kiếm Trạch (#1703 lát 9-B1 / 9-C): thợ rèn Đoạn Lão Thiết (bộ VIII) và bốn NPC giao việc chương 9
+    expect(npcsOfMap(KIEM_TRACH_ID).map((n) => n.id)).toEqual([
+      "tho_ren_tieu_phong_quan",
+      "quan_thu_tieu_phong",
+      "kiem_nhan_gia",
+      "sa_di_giu_bia",
+      "doi_truong_tuan_tieu_phong",
+    ]);
     // mọi NPC thuộc đúng một bản đồ có thật
     expect(
       npcsOfMap(DEFAULT_MAP_ID).length +

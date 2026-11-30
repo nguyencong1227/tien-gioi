@@ -1310,6 +1310,7 @@ export const QUESTS: QuestDef[] = [
       ],
     },
     minRealm: { realm: 7, tier: 1 },
+    next: "kiem_trach_cong_bac",
     talk: {
       offer: [
         "Lăng có hai kẻ giữ: Tử Sa Hạt Vương ở ngoài, Hạt Hoàng Thủ Lăng ở trong. Lập đội ba bốn người rồi hẵng đi, đừng liều một mình.",
@@ -1320,7 +1321,101 @@ export const QUESTS: QuestDef[] = [
       ],
       complete: [
         "Hai kẻ giữ lăng ngã rồi. Bằng Thất cầm mảnh bia, mắt đổi màu, và hắn nói điều hắn không nhớ mình nói: 'Ta không cướp. Ta chắn.'",
-        "Ngươi đã nghe. Từ nay ngươi biết hơn nửa chuyện cửa trời. Chuyện còn lại, đường lên bắc còn chưa mở.",
+        "Ngươi đã nghe. Từ nay ngươi biết hơn nửa chuyện cửa trời. Chuyện còn lại nằm ở phía bắc: cổng bắc ải này đã mở, khi nào đạt Đại Thừa thì quay lại gặp ta.",
+      ],
+    },
+  },
+
+  // ---------- Chuỗi chính chương 9: Kiếm Trạch (#1703 lát 9-C; `docs/KICH_BAN_CHUONG_9_10.md` mục 3.2) ----------
+  // Ba nhiệm vụ chính nối sau `u_hon_dien_hoang_chan_cua` (9.1 nối bằng `reachRealm` {8,0}). Nhịp truyện: CHÂN TƯỚNG thứ hai (tàn bia khắc năm cái tên, dòng cuối bị đục rồi khắc lại hai lần; "Thiên Môn không tự đóng,
+  // năm tổ sư phong nó, vì Linh giới hút cạn linh khí Nhân giới và vì cửa đóng rồi thì không còn ai đứng trên họ"): cảnh CHỨNG KIẾN, KHÔNG lưu lựa chọn. Bậc nhận theo bảng an toàn solo (đo bằng `huntRate` / `dangerFraction`:
+  // Âm Binh / Cổ Chiến Khôi Binh / Thiết Giáp Âm Binh an toàn từ Sơ kỳ, Kiếm Linh từ Trung kỳ, Cổ Chiến Khôi Lỗi từ Hậu kỳ, Âm Tướng không an toàn solo ở bậc nào nên KHÔNG là bước kill).
+  // 5 % thanh bậc nhận (9.1 theo sàn 5 % thanh {8,0}): 18.700.000 + 21.500.000 + 24.700.000 = 64.900.000 / 1.296.103.680 (5,0 %, trần 10 %).
+  {
+    id: "kiem_trach_cong_bac",
+    title: "Lên Kiếm Trạch",
+    giver: "quan_uy_vong_quan",
+    desc: "Đạt Đại Thừa sơ kỳ rồi quay lại gặp Quan úy Phương Hộ: ông tiễn ngươi ra cổng bắc, tới Tiểu Phong Quan ở Kiếm Trạch.",
+    steps: [{ kind: "reachRealm", realm: 8, tier: 0 }],
+    rewards: { exp: 18700000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 7, tier: 2 },
+    next: "kiem_trach_kiem_gay",
+    talk: {
+      offer: [
+        "Hợp Thể rồi, lại thêm một bậc nữa. Ra cổng bắc là hết cát: đất xám, kiếm cắm như mưa, ta chưa thấy thanh nào còn mũi.",
+        "Phải là Đại Thừa mới đứng được ở Tiểu Phong Quan. Ngươi đạt Đại Thừa sơ kỳ rồi quay lại, ta tiễn ngươi ra cổng bắc.",
+      ],
+      progress: ["Chưa tới Đại Thừa sơ kỳ. Đất xám không nể cảnh giới, Hợp Thể chưa chống nổi."],
+      complete: [
+        "Đại Thừa rồi. Ra cổng bắc, tìm Quan thủ Chu Kiếm ở Tiểu Phong Quan, nói tên ta là ông ấy hiểu.",
+        "Nhớ lời ta: kiếm của liên quân rơi lên bờ, kiếm nào cũng gãy ở mũi. Đừng nhặt về mà không hỏi chủ. Cầm lấy đan này.",
+      ],
+    },
+  },
+  {
+    id: "kiem_trach_kiem_gay",
+    title: "Kiếm gãy mũi",
+    giver: "quan_thu_tieu_phong",
+    desc: "Nghe kiếm nô Mạc Quy, hạ 25 Kiếm Linh trong đầm, mang về 8 Tàn Kiếm Ý cho Quan thủ Chu Kiếm.",
+    steps: [
+      { kind: "talk", npcId: "kiem_nhan_gia" },
+      { kind: "kill", monster: "kiem_linh", count: 25 },
+      { kind: "collect", itemId: "tan_kiem_y", count: 8 },
+    ],
+    rewards: {
+      exp: 21500000,
+      items: [
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+        { itemId: "thuong_hoi_huyet_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 8, tier: 1 },
+    next: "kiem_trach_tan_bia",
+    talk: {
+      offer: [
+        "Kiếm của liên quân rơi lên bờ này, kiếm nào cũng gãy ở mũi. Trong trạm có lão nhặt kiếm tên Mạc Quy. Hỏi lão trước, rồi hạ hai mươi lăm Kiếm Linh đang rên trong đầm.",
+        "Kiếm Linh rơi mảnh kiếm ý, mang tám mảnh về cho ta. Ta không ghép kiếm, ta cần biết kiếm nào còn muốn nằm xuống.",
+      ],
+      progress: [
+        "Kiếm Linh bắn kiếm khí từ xa, đứng thẳng đường là trúng. Chạy xéo rồi áp sát, máu chúng mỏng.",
+      ],
+      complete: [
+        "Kiếm này là của liên quân năm người, không ai nhận. Ta ghi sổ, thêm một thanh nữa. Cầm lấy đan này.",
+        "Mũi kiếm gãy mà ngươi từng nghe nhắc ở xa khớp đúng một thanh ở đây. Ngươi hiểu ý ta chưa? Chưa thì nghe tiếp ở tàn bia.",
+      ],
+    },
+  },
+  {
+    id: "kiem_trach_tan_bia",
+    title: "Tàn bia Đoạn Thiên",
+    giver: "quan_thu_tieu_phong",
+    desc: "Nghe sa di Vô Ngôn, hạ Vạn Kiếm Oán Hồn rồi Ngũ Tổ Tàn Trận (đội 3-4 người), nhặt Mảnh tàn bia Đoạn Thiên và để Vô Ngôn đọc.",
+    steps: [
+      { kind: "talk", npcId: "sa_di_giu_bia" },
+      { kind: "kill", monster: "van_kiem_oan_hon", count: 1 },
+      { kind: "collect", itemId: "manh_tan_bia_kiem_trach", count: 1 },
+      { kind: "kill", monster: "ngu_to_tan_tran", count: 1 },
+      { kind: "talk", npcId: "sa_di_giu_bia" },
+    ],
+    rewards: {
+      exp: 24700000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 8, tier: 2 },
+    talk: {
+      offer: [
+        "Tàn bia dựng cạnh trận nhãn Ngũ Tổ, trong đất xám sâu nhất. Sa di Vô Ngôn trong trạm quét sân bên bia vỡ, hỏi chú ấy trước.",
+        "Rồi hạ Vạn Kiếm Oán Hồn lấy mảnh bia, rồi hạ Ngũ Tổ Tàn Trận ở trận nhãn. Hai kẻ ấy không phải việc của một người: lập đội ba bốn người.",
+      ],
+      progress: [
+        "Ngũ Tổ Tàn Trận có năm pho tượng cử động cùng một nhịp. Đừng đứng giữa vầng trận khi chúng giơ tay, và đợi giáp tổ tan rồi hẵng đánh vào máu.",
+      ],
+      complete: [
+        "Ghép mảnh bia lại ngươi đã đọc được: Thiên Môn không tự đóng. Năm người khoá nó. Họ không khoá vì ác, họ khoá vì sợ hết chỗ đứng.",
+        "Biết rồi thì mang theo, đừng kể cho kẻ nào cần ngươi tin điều ngược lại. Cầm lấy đan này. Chuyện còn lại nằm ở phía bắc, đường lên còn chưa mở.",
       ],
     },
   },
@@ -1399,6 +1494,76 @@ export const QUESTS: QuestDef[] = [
       progress: ["Huyết Vĩ Hạt gồng rồi lao, đòn nặng. Đừng đánh khi khí huyết dưới nửa."],
       complete: [
         "Đường lui có rồi. Nang này tẩm áo, Hạt không đuổi nữa. Cầm lấy đan này, ngươi đã giúp ta một việc lớn.",
+      ],
+    },
+  },
+
+  // ---------- Việc phụ ở Tiểu Phong Quan (#1703 lát 9-C; `docs/KICH_BAN_CHUONG_9_10.md` mục 3.3) ----------
+  // Ba việc phụ Đại Thừa, KHÔNG thuộc chuỗi chính. Bậc theo bảng an toàn solo: Âm Binh từ Sơ kỳ, Kiếm Linh từ Trung kỳ, Cổ Chiến Khôi Binh an toàn từ Sơ kỳ nhưng đặt Hậu kỳ cho đủ ba bậc. Nguyên liệu bị lấy đi lúc trả.
+  // Thưởng tu vi theo sàn 2 % thanh bậc nhận (7.500.000 / 8.600.000 / 9.900.000; tổng 26.000.000 / 1.296.103.680 = 2,0 % thanh Đại Thừa, trần việc phụ 4 %).
+  {
+    id: "kt_kiem_lanh_giua_dam",
+    title: "Kiếm lành giữa đầm",
+    giver: "kiem_nhan_gia",
+    desc: "Việc phụ (không bắt buộc): gom kiếm gãy cho Mạc Quy: hạ 20 Kiếm Linh và mang về 6 Tàn Kiếm Ý.",
+    steps: [
+      { kind: "kill", monster: "kiem_linh", count: 20 },
+      { kind: "collect", itemId: "tan_kiem_y", count: 6 },
+    ],
+    rewards: { exp: 8600000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] },
+    minRealm: { realm: 8, tier: 1 },
+    talk: {
+      offer: [
+        "Ta nhặt kiếm gãy ba mươi năm, chưa ghép được thanh nào. Kiếm Linh trong đầm giữ mảnh kiếm ý cuối. Hạ hai mươi con cho ta đi được tới giữa đầm.",
+        "Mang về sáu mảnh kiếm ý, ta ghép lại. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: [
+        "Kiếm Linh bắn kiếm khí từ xa, máu mỏng. Áp sát nhanh thì chúng không kịp bắn lần hai.",
+      ],
+      complete: [
+        "Sáu mảnh đủ cho một thanh. Gãy mũi, nhưng nằm yên. Cầm lấy đan này, coi như phần của kiếm.",
+      ],
+    },
+  },
+  {
+    id: "kt_linh_tuan_khong_nghi",
+    title: "Lính tuần không nghỉ",
+    giver: "doi_truong_tuan_tieu_phong",
+    desc: "Việc phụ (không bắt buộc): dọn đội tuần đêm chặn ải: hạ 40 Âm Binh và mang về 6 Âm Binh Lệnh.",
+    steps: [
+      { kind: "kill", monster: "am_binh", count: 40 },
+      { kind: "collect", itemId: "am_binh_lenh", count: 6 },
+    ],
+    rewards: { exp: 7500000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 8, tier: 0 },
+    talk: {
+      offer: [
+        "Âm Binh tuần đêm chặn đường ải, đi thành hàng mà không có bóng. Hạ bốn mươi con cho đội ta ra tuần được.",
+        "Mỗi con mang một tấm lệnh bài; mang về sáu tấm, ta ghi sổ trả công. Việc không bắt buộc.",
+      ],
+      progress: ["Âm Binh lao thẳng, nhanh, máu thấp. Đứng ngang đường lao mà né, rồi chém."],
+      complete: ["Sáu tấm lệnh đủ cho sổ tuần. Đội ta ra được rồi. Cầm lấy đan này."],
+    },
+  },
+  {
+    id: "kt_quan_dem_thieu",
+    title: "Quân đếm thiếu một con",
+    giver: "doi_truong_tuan_tieu_phong",
+    desc: "Việc phụ (không bắt buộc): hạ 20 Cổ Chiến Khôi Binh và mang về 8 Cổ Khôi Tàn Giáp cho đội trưởng báo quân số.",
+    steps: [
+      { kind: "kill", monster: "co_chien_khoi_binh", count: 20 },
+      { kind: "collect", itemId: "co_khoi_tan_giap", count: 8 },
+    ],
+    rewards: { exp: 9900000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 8, tier: 2 },
+    talk: {
+      offer: [
+        "Ta đếm quân mỗi sáng. Cổ Chiến Khôi Binh bước đều qua bao đời không lệch nhịp, nhưng sáng nay thiếu một con. Hạ hai mươi con ngoài ải cho ta xem con nào chưa về.",
+        "Mang về tám mảnh tàn giáp, ta đối số hiệu khắc trên giáp. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: ["Khôi Binh gồng rồi lao. Đứng ngoài tầm đẩy, vào đánh khi chúng vừa lao hụt."],
+      complete: [
+        "Số hiệu khớp đủ, trừ một con: con thiếu ấy vẫn đang đi tuần, chưa ai báo cho nó dừng. Cầm lấy đan này.",
       ],
     },
   },

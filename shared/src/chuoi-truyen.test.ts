@@ -42,7 +42,7 @@ const CHAPTERS: readonly Chapter[] = [
   { mapId: "trieu_khu", bossId: "giao_hoang" }, // chương 7: Triều Khư, Giao Hoàng (chuỗi `trieu_khu_*`, #1663 lát 7-C)
   { mapId: "u_hon_dien", bossId: "hat_hoang_thu_lang" }, // chương 8: U Hồn Điện, Hạt Hoàng Thủ Lăng (chuỗi `u_hon_dien_*`, #1663 lát 8-C)
   // Mục 75 đợt 3 (#1703): bản đồ đã đăng ký, CHƯA có chuỗi chính / trùm chương sinh được (lát 9-A2 / 9-C / 9-D và 10-A / 10-C / 10-D): đến lúc đó BỎ cờ `chuaCoTruyen`
-  { mapId: "kiem_trach", bossId: "ngu_to_tan_tran", chuaCoTruyen: true }, // chương 9: Kiếm Trạch, Ngũ Tổ Tàn Trận (chuỗi `kiem_trach_*`)
+  { mapId: "kiem_trach", bossId: "ngu_to_tan_tran" }, // chương 9: Kiếm Trạch, Ngũ Tổ Tàn Trận (chuỗi `kiem_trach_*`, #1703 lát 9-C)
   { mapId: "thien_mon_ha", bossId: "tan_hon_yeu_hoang", chuaCoTruyen: true }, // chương 10: Thiên Môn Hạ, Tàn hồn Yêu Hoàng (chuỗi `thien_mon_ha_*`)
 ];
 

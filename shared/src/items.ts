@@ -444,6 +444,17 @@ export const ITEMS: ItemDef[] = [
     desc: "Mảnh bia sa thạch vỡ ra từ lăng Hạt Hoàng, còn nửa dòng khắc dở; ghép lại mới đọc trọn câu Hạt tộc khắc lên bia ba nghìn năm trước.",
     color: 0xc8a860,
   },
+  // Vật phẩm CỐT TRUYỆN chương 9 (#1703 lát 9-C, `docs/KICH_BAN_CHUONG_9_10.md` mục 3.2): nhiệm vụ `kiem_trach_tan_bia` lấy đi lúc trả. KHÔNG vào ITEM_VALUE (sellPrice 0). Vạn Kiếm Oán Hồn và Ngũ Tổ Tàn Trận rơi CHẮC 3-4 mảnh
+  // (`DROP_TABLES`): đội 3-4 người, mỗi người cần một mảnh.
+  {
+    id: "manh_tan_bia_kiem_trach",
+    name: "Mảnh tàn bia Đoạn Thiên",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Mảnh bia xám vỡ ra từ trận nhãn Ngũ Tổ, khắc năm cái tên, dòng cuối bị đục đi rồi khắc lại hai lần; ghép các mảnh lại mới đọc được ai đã khóa cửa trời.",
+    color: 0x9aa4ae,
+  },
   // Nguyên liệu Hóa Thần của Uy Vân Kinh (D1 #1466 lát D2, `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 5.1): hai món từ ma vật trong bãi; nguồn: Huyết Ảnh Tinh, Phi Cương Tủy (`NGUON_NOI_DUNG.md` mục 3).
   // Dùng để rèn hài và ngọc bội bộ V ở thợ rèn Mặc Lão Thiết (`recipes.ts`), nên không phải "nguyên liệu chết". Độ hiếm 3 như nguyên liệu Lang Hoang.
   {
@@ -1630,11 +1641,13 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "co_khoi_hach", chance: 0.3, min: 1, max: 1 },
   ],
   van_kiem_oan_hon: [
+    { itemId: "manh_tan_bia_kiem_trach", chance: 1, min: 3, max: 4 }, // vật phẩm cốt truyện (nhiệm vụ 9.3): rơi CHẮC, đội 3-4 người mỗi người một mảnh (#1703 lát 9-C)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
     { itemId: "tan_kiem_y", chance: 0.9, min: 2, max: 4 }, // nguyên liệu bộ VIII (#1703 lát 9-B1): trùm nhỏ rơi ít hơn trùm chương
   ],
   ngu_to_tan_tran: [
+    { itemId: "manh_tan_bia_kiem_trach", chance: 1, min: 3, max: 4 }, // vật phẩm cốt truyện (nhiệm vụ 9.3): rơi CHẮC, đội 3-4 người mỗi người một mảnh (#1703 lát 9-C)
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
     { itemId: "co_khoi_hach", chance: 1, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1): trùm chương rơi CHẮC (đội chia nhau)

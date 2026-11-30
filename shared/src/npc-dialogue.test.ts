@@ -85,6 +85,15 @@ const ORIG_INTROS: Record<string, string> = {
   // Thợ rèn Tiểu Phong Quan (#1703 lát 9-B1): NPC mới bộ VIII Đại Thừa, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
   tho_ren_tieu_phong_quan:
     "Lò Tiểu Phong Quan cháy trắng như ánh kiếm. Mang Tàn Kiếm Ý, Cổ Khôi Tàn Giáp, Cổ Khôi Hạch, Hỗn Nguyên Kim Tủy, Âm Binh Lệnh tới, ta rèn đồ Đại Thừa.",
+  // Bốn NPC mới trạm Tiểu Phong Quan (#1703 lát 9-C): chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  quan_thu_tieu_phong:
+    "Tiểu Phong Quan là trạm cuối trước đất xám. Từ đây trở ra đều là chiến trường cũ, kiếm cắm thành rừng, gió lùa qua vạn thanh cùng rên một lúc.",
+  kiem_nhan_gia:
+    "Kiếm gãy nào cũng gãy ở mũi. Ta nhặt ba mươi năm mà chưa tìm được cái mũi nào. Có kẻ bảo mũi ở xa lắm, ở chỗ một thiếu niên nào đó.",
+  sa_di_giu_bia:
+    "Bia khắc năm cái tên. Dòng cuối bị đục đi, khắc lại, rồi lại đục. Người đục không phải kẻ thù: là chính người khắc.",
+  doi_truong_tuan_tieu_phong:
+    "Ta là Hạ Tòng, đội trưởng tuần ải. Đội tuần của ta đi sáu người mỗi đêm, sáng ra đếm lại thì thiếu một, mà không ai nhớ người đó tên gì.",
   // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): chốt chặn giữ dòng giới thiệu (Cố Tẫn: lời gặp nguyên văn của nguồn)
   do_uy_uy_van:
     "Kinh đô này bình yên là nhờ huyết trận. Ngươi vào được, ra được, không ai đụng tới. Đừng hỏi trận được dựng bằng gì.",
