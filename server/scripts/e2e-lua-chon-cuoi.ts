@@ -18,6 +18,8 @@ import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import {
+  ITEM_BY_ID,
+  countItem,
   FINAL_CHOICE_DEFS,
   FINAL_CHOICE_MSG,
   FINAL_CHOICE_NPC_LINES,
@@ -353,6 +355,26 @@ async function main() {
       `window.__toasts.some((t) => t.includes('Lựa chọn của ngươi đã được ghi lại'))`,
       "toast xác nhận",
     );
+    // vật phẩm kỷ niệm (#1753): trao ĐÚNG MỘT cái vào túi, báo bằng toast; lưu ngay ra tệp nhân vật
+    const keepsakeId = FINAL_CHOICE_DEFS[CHOICE].keepsakeId;
+    const keepsakeName = ITEM_BY_ID[keepsakeId].name;
+    must(
+      countItem(ctrl.inv, keepsakeId) === 1,
+      `túi có đúng 1 ${keepsakeId} sau lần chọn đầu (có ${countItem(ctrl.inv, keepsakeId)})`,
+    );
+    await T.waitFor(
+      `window.__toasts.some((t) => t.includes(${JSON.stringify(`Nhận được: ${keepsakeName}`)}))`,
+      "toast nhận vật phẩm kỷ niệm",
+    );
+    // hồ sơ nhân vật nằm ở gốc DATA_DIR (`store.ts` `fileFor`), chân linh ở `souls/`
+    await until(
+      () =>
+        readdirSync(dataDir)
+          .filter((f) => f.endsWith(".json"))
+          .map((f) => JSON.parse(readFileSync(path.join(dataDir, f), "utf8")))
+          .find((pl) => (pl?.inventory ?? []).some((sl: any) => sl?.itemId === keepsakeId)),
+      "tệp nhân vật trên đĩa đã có vật phẩm kỷ niệm (lưu ngay sau khi trao)",
+    );
     // tệp chân linh trên đĩa có `finalChoice` (ghi nguyên tử, không chỉ ở bộ nhớ)
     const soulDir = path.join(dataDir, "souls");
     const onDisk = await until(
@@ -396,6 +418,10 @@ async function main() {
       "toast từ chối",
     );
     must(ctrl.soul.finalChoice?.choice === CHOICE, "lựa chọn vẫn là mo_ra (không bị ghi đè)");
+    must(
+      countItem(ctrl.inv, keepsakeId) === 1,
+      `bị từ chối: không trao thêm vật phẩm kỷ niệm (có ${countItem(ctrl.inv, keepsakeId)})`,
+    );
     must(!(await boxOpen()) && !(await hud()), "bị từ chối: hộp không bật lại, nút HUD vẫn ẩn");
     ok("lần chọn thứ hai trong kiếp bị máy chủ từ chối, không ghi đè");
     must((await toasts()).length > 0, "có toast");
