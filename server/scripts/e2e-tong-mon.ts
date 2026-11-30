@@ -581,9 +581,16 @@ async function main() {
           `(() => { const li = [...document.querySelectorAll('#sect-tab-hall li.sect-hall-row')].find((x) => x.textContent.includes(${JSON.stringify(needle)})); if (!li) return 'không có hàng'; const b = [...li.querySelectorAll('button')].find((x) => x.textContent === ${JSON.stringify(label)}); if (!b) return 'không có nút'; if (b.disabled) return 'khoá'; b.click(); return 'ok'; })()`,
         );
       const reopenHall = async () => {
+        // `hall()` đọc ảnh chụp trang ĐANG GIỮ: bấm tab xong đọc ngay (hay `sleep(300)` cố định) đọc ảnh CŨ khi máy chủ / trang còn bận (đo ở một lõi + 2 vòng lặp ăn CPU: 2 / 4 lượt
+        // đỏ "Còn đúng 1 lượt và mua được, thực tế left=9"; run CI 46503003135 chỉ xanh ở lần thử lại). `setHall` thay ảnh bằng đối tượng MỚI mỗi lần nhận tin, nên ghi lại tham chiếu
+        // cũ rồi chờ tới khi `getSectHall()` KHÁC tham chiếu đó (đã vẽ lại tab, vì `setHall` vẽ ngay khi tab đang mở).
+        await tb.ev(`window.__hallBefore = window.__ui.getSectHall(); 1`);
         await press(tb, "sect-tab-btn-overview");
         await press(tb, "sect-tab-btn-hall"); // vào tab Nội vụ xin ảnh chụp mới
-        await sleep(300);
+        await tb.waitFor(
+          `window.__ui.getSectHall() !== window.__hallBefore`,
+          "ảnh chụp Nội vụ MỚI từ máy chủ sau khi mở lại tab",
+        );
       };
       await press(tb, "sect-tab-btn-hall");
       await tb.waitFor(
@@ -791,6 +798,8 @@ async function main() {
         throw new Error("Hồ sơ của B phải được lưu sau khi đổi (đồ mới nằm trong tệp)");
 
       // --- Đua lệnh mua món hạn mức 1 (limitDay: 1) + thử mua tuần tự lần hai: chỉ MỘT thành công ---
+      // Xin ảnh chụp MỚI (sau khi máy chủ đã trừ cống hiến ở lần đổi trên): ảnh trang giữ có thể còn là bản trước lần đổi (cùng lý do với `reopenHall`).
+      await reopenHall();
       const l1Item = (await hall()).shop.find((e: any) => e.limitDay === 1 && e.locked === null);
       if (!l1Item) throw new Error("Phải có món limitDay: 1 mua được để thử đua lệnh");
       const l1CountBefore = countItem(ctrlOf(B.name).inv, l1Item.itemId);
