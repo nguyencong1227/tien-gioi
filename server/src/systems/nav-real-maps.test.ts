@@ -94,7 +94,8 @@ describe("chỗ sinh trùm trên bản đồ thật", () => {
     });
 
     it(`${map.def.id} / ${def.id}: 3000 lần sinh (hạt giống cố định) KHÔNG lần nào rơi về luật cũ (chỗ chật)`, () => {
-      // Hạt giống 7 làm bản 200 lần thử cũ rơi về luật cũ 6 / 3000 lần ở trieu_khu / giao_hoang (đo 30/11); nay BOSS_STRICT_TRIES = ${BOSS_STRICT_TRIES}
+      // Hạt giống 7 làm bản 200 lần thử cũ rơi về luật cũ 6 / 3000 lần ở trieu_khu / giao_hoang (đo 30/11)
+      expect(BOSS_STRICT_TRIES).toBeGreaterThanOrEqual(600);
       const spy = vi.spyOn(Math, "random").mockImplementation(lcg(7));
       try {
         for (let i = 0; i < 3000; i++) {
