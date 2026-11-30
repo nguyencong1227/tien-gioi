@@ -1309,12 +1309,16 @@ html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-car
     flex-wrap: nowrap;
     gap: 4px;
     align-items: stretch;
+    /* chữ 14 px (sàn điện thoại) làm tổng chiều rộng nội dung của MƯỜI nút (nowrap) vượt khung: ép bằng khung, nút co lại + dấu ba chấm */
+    width: 100%;
+    max-width: 100%;
   }
   /* MƯỜI nút (đợt 3, #1703) trên 844 px: tên dài ("Thiên Môn Hạ", "Âm Sương Trạch") xuống hai dòng làm hàng cao 58 px và lệch y; giữ MỘT dòng, chữ nhỏ hơn, cắt bằng dấu ba chấm (văn bản đầy đủ vẫn trong DOM cho trình đọc màn hình; thêm `title` ở `WorldScene`) */
   .map-graph .mg-node {
     flex: 1 1 0;
     padding: 4px 2px;
-    font-size: 10px;
+    /* KHÔNG đặt px cứng: sàn 14 px của điện thoại (text-scale.css) chỉ áp qua --fs-N; `check-text-size` đỏ khi 10px (nightly 1/12) */
+    font-size: var(--fs-11);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
