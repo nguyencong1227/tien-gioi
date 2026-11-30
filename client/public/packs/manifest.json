@@ -50,16 +50,16 @@
       "files": [
         {
           "path": "atlas-luyen_hu/atlas.json",
-          "bytes": 20839,
-          "sha256": "24da7ae68734b39a6e5c5bc2380ea78b5565672f6185a0acfec3dc481dbf748e"
+          "bytes": 31352,
+          "sha256": "f41e58accc655db1747dea782ae7770420517e929013c2a4341445baeba6e983"
         },
         {
           "path": "atlas-luyen_hu/atlas.png",
-          "bytes": 26269,
-          "sha256": "96a395608ce24609d83e0148e5f7ef19f0390b347ddd3d060f623fc9d18aa7ce"
+          "bytes": 53054,
+          "sha256": "dcb7dd42c43030204cef4dc8271b0c4cd45ed1cdcb75ae6acbce7577a664b32f"
         }
       ],
-      "bytes": 47108
+      "bytes": 84406
     },
     {
       "id": "map:am_suong",

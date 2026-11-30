@@ -69,14 +69,25 @@ export const HOA_THAN_PACK = defPack(
 );
 
 /**
- * Quái Luyện Hư: Triều Khư (chương 7). **`maps` CHƯA có `trieu_khu`** (bản đồ chưa đăng ký, test canh id có thật): thêm cùng lượt đăng ký (#1663 lát 7-D); trong lúc đó gói chỉ được xin
- * khi state có quái thuộc gói. Thêm trùm Giao thì thêm vào `kinds` + `LUYEN_HU_MONSTERS` ở `gen-assets.mjs`.
+ * Quái + trùm Luyện Hư: Triều Khư (chương 7: sáu quái thường + ba trùm Giao). **`maps` CHƯA có `trieu_khu`** (bản đồ chưa đăng ký, test canh id có thật): thêm cùng lượt đăng ký (#1663 lát 7-D); trong lúc đó gói chỉ được xin
+ * khi state có quái thuộc gói. Thêm loài thì thêm vào `kinds` + `MONSTER_PACKS` ở `gen-assets.mjs`.
  */
 export const LUYEN_HU_PACK = defPack(
   "luyen_hu",
   "atlas-luyen-hu",
   [],
-  ["han_giao_au", "huyen_bang_giao", "han_giao_ho_ve", "nich_hon", "thuy_thi", "hai_u_linh"],
+  [
+    "han_giao_au",
+    "huyen_bang_giao",
+    "han_giao_ho_ve",
+    "nich_hon",
+    "thuy_thi",
+    "hai_u_linh",
+    // ba trùm Giao (lát 7-A2)
+    "giao_hoang",
+    "long_huyet_giao_vuong",
+    "tram_uyen_lao_giao",
+  ],
 );
 
 /** Mọi gói atlas quái (thứ tự không quan trọng; một loài chỉ thuộc MỘT gói, test canh). */
