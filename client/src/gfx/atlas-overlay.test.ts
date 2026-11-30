@@ -7,6 +7,7 @@ import {
   HOA_THAN_MAPS,
   HOA_THAN_PACK,
   HOA_THAN_PACK_ID,
+  HOP_THE_PACK,
   LUYEN_HU_PACK,
   MONSTER_ATLAS_PACKS,
   loadMonsterAtlas,
@@ -60,7 +61,7 @@ describe("atlas Hóa Thần: danh sách bản đồ / loài", () => {
   });
 });
 
-describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Luyện Hư", () => {
+describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Luyện Hư + Hợp Thể", () => {
   it("id gói, khoá texture và tệp của từng gói KHÁC nhau và đúng khuôn `atlas:<tên>` / `atlas-<tên>/`", () => {
     expect(LUYEN_HU_PACK.packId).toBe("atlas:luyen_hu");
     expect(LUYEN_HU_PACK.image).toBe("atlas-luyen_hu/atlas.png");
@@ -98,11 +99,36 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
     for (const k of LUYEN_HU_PACK.kinds) expect(HOA_THAN_KINDS).not.toContain(k);
     expect(packOfKind("han_giao_au")).toBe(LUYEN_HU_PACK);
     expect(packOfKind("thuy_thi")?.packId).toBe("atlas:luyen_hu");
-    // vào Triều Khư (đã đăng ký) phải xin ĐÚNG gói Luyện Hư, KHÔNG xin gói Hóa Thần; U Hồn Điện chưa có gói (chương 8: gói thứ ba thêm ở lát 8-A)
+    // vào Triều Khư (đã đăng ký) phải xin ĐÚNG gói Luyện Hư, KHÔNG xin gói Hóa Thần hay Hợp Thể
     expect(getMap("trieu_khu")).toBeDefined();
     expect(LUYEN_HU_PACK.maps).toEqual(["trieu_khu"]);
     expect(packsOfMap("trieu_khu")).toEqual([LUYEN_HU_PACK]);
-    expect(packsOfMap("u_hon_dien")).toEqual([]);
+  });
+
+  it("U Hồn Điện (Hợp Thể, chương 8) có gói RIÊNG `atlas:hop_the`: sáu quái Hạt + hai trùm Hạt, `maps` = `u_hon_dien`; không lẫn gói Hóa Thần / Luyện Hư", () => {
+    expect(HOP_THE_PACK.packId).toBe("atlas:hop_the");
+    expect(HOP_THE_PACK.image).toBe("atlas-hop_the/atlas.png");
+    expect(HOP_THE_PACK.json).toBe("atlas-hop_the/atlas.json");
+    expect(HOP_THE_PACK.kinds).toEqual([
+      "sa_hat",
+      "me_hat_ve",
+      "thiet_giap_hat",
+      "huyet_vi_hat",
+      "cuu_tiet_hat",
+      "thien_doc_hat",
+      "tu_sa_hat_vuong",
+      "hat_hoang_thu_lang",
+    ]);
+    for (const k of HOP_THE_PACK.kinds) {
+      expect(HOA_THAN_KINDS).not.toContain(k);
+      expect(LUYEN_HU_PACK.kinds).not.toContain(k);
+      expect(packOfKind(k)).toBe(HOP_THE_PACK);
+    }
+    expect(getMap("u_hon_dien")).toBeDefined();
+    expect(HOP_THE_PACK.maps).toEqual(["u_hon_dien"]);
+    expect(packsOfMap("u_hon_dien")).toEqual([HOP_THE_PACK]);
+    // bản đồ cũ KHÔNG xin gói Hợp Thể (người chơi chưa tới chương 8 không tải hình của nó)
+    for (const id of ["lac_ha", "trieu_khu"]) expect(packsOfMap(id)).not.toContain(HOP_THE_PACK);
   });
 
   it("monAtlasKey: loài Luyện Hư chỉ dùng khoá của gói Luyện Hư; gói Hóa Thần đã nạp mà gói Luyện Hư chưa thì VẪN atlas chính (không lẫn khung giữa hai gói)", () => {

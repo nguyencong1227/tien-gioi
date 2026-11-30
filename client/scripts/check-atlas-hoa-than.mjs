@@ -9,6 +9,8 @@
  *   1. bản đồ Hóa Thần (`?map=lang_hoang`) + gói tải OK: gói được xin NGAY khi vào bản đồ (chưa có quái nào), quái thuộc gói (Lang Vương, Thiên Lang Vương) dùng khung RIÊNG
  *      (texture `atlas-hoa-than`, đúng cỡ 64x58 / 88x80, hoạt ảnh dựng từ khung riêng), quái ngoài gói (Hàn Lang) vẫn ở atlas chính;
  *   2. bản đồ thường (`?map=am_suong`): KHÔNG xin gói khi chưa có quái thuộc gói (tải lười); quái thuộc gói xuất hiện thì xin gói rồi đổi sang khung riêng;
+ *   2b. bản đồ thường: quái Luyện Hư (Triều Khư) xin gói RIÊNG `atlas:luyen_hu`, không kéo gói Hóa Thần / Hợp Thể;
+ *   2c. bản đồ thường: quái Hạt tộc (U Hồn Điện, 8 loài) xin gói thứ ba RIÊNG `atlas:hop_the`, không kéo gói Hóa Thần / Luyện Hư;
  *   3. không có gói (manifest 404): quái giữ khung BÍ DANH ở atlas chính (hiện đủ, không ô trống), không texture gói;
  *   4. tệp gói lỗi (atlas.png 404): như ca 3, không treo;
  *   5. gói về MUỘN (máy chủ giữ atlas.png): quái hiện bằng khung bí danh TRƯỚC, thả phản hồi thì sprite đổi sang khung riêng và hoạt ảnh phát lại từ khung riêng.
@@ -38,6 +40,17 @@ const LUYEN_HU_KEY = "atlas-luyen-hu";
 /** Loài của gói Luyện Hư và cỡ khung đi, đọc từ `atlas.json` THẬT của bản dựng. */
 function luyenHuKinds() {
   const j = JSON.parse(fs.readFileSync(path.join(DIST, "packs/atlas-luyen_hu/atlas.json"), "utf8"));
+  return Object.entries(j.frames)
+    .map(([name, f]) => [/^mon-([a-z_]+)-0$/.exec(name)?.[1], f.frame])
+    .filter(([kind]) => kind)
+    .map(([kind, f]) => ({ kind, w: f.w, h: f.h }));
+}
+/** Gói quái Hạt tộc Hợp Thể (U Hồn Điện, chương 8): gói thứ ba, cũng RIÊNG (bảng `MONSTER_ATLAS_PACKS`). */
+const HOP_THE_DIR = "/packs/atlas-hop_the/";
+const HOP_THE_KEY = "atlas-hop-the";
+/** Loài của gói Hợp Thể và cỡ khung đi, đọc từ `atlas.json` THẬT của bản dựng. */
+function hopTheKinds() {
+  const j = JSON.parse(fs.readFileSync(path.join(DIST, "packs/atlas-hop_the/atlas.json"), "utf8"));
   return Object.entries(j.frames)
     .map(([name, f]) => [/^mon-([a-z_]+)-0$/.exec(name)?.[1], f.frame])
     .filter(([kind]) => kind)
@@ -75,6 +88,7 @@ async function main() {
     manifestReq: 0,
     packReqs: [],
     luyenReqs: [],
+    hopReqs: [],
     held: null,
     slowSeen: false,
   };
@@ -95,6 +109,7 @@ async function main() {
       }
     }
     if (urlPath.startsWith(LUYEN_HU_DIR)) state.luyenReqs.push(req.url);
+    if (urlPath.startsWith(HOP_THE_DIR)) state.hopReqs.push(req.url);
     if (urlPath.startsWith(PACK_DIR)) {
       state.packReqs.push(req.url);
       if (urlPath === `${PACK_DIR}atlas.png`) {
@@ -227,6 +242,7 @@ async function main() {
       state.manifestReq = 0;
       state.packReqs.length = 0;
       state.luyenReqs.length = 0;
+      state.hopReqs.length = 0;
       state.slowSeen = false;
       await evalJs("window.__isOldPage = true");
       await send("Page.navigate", {
@@ -465,6 +481,62 @@ async function main() {
         state.luyenReqs.length > 0,
         `gói Luyện Hư đã được tải (${state.luyenReqs.length} yêu cầu)`,
       );
+      check(state.hopReqs.length === 0, `KHÔNG kéo gói Hợp Thể (${state.hopReqs.length} yêu cầu)`);
+      check(
+        pageErrors.length === 0,
+        `không có lỗi chưa bắt trong trang (${pageErrors.join(" | ")})`,
+      );
+    }
+
+    // ---- 2c. gói Hợp Thể (U Hồn Điện, Hạt tộc) là gói thứ BA, RIÊNG: quái Hạt xin ĐÚNG gói đó, KHÔNG kéo gói Hóa Thần / Luyện Hư ----
+    console.log(
+      "\n=== 2c. quái Hạt tộc ở bản đồ thường: xin gói atlas:hop_the, không xin atlas:hoa_than / atlas:luyen_hu ===",
+    );
+    if (!(await loadPage("am_suong", "ok"))) {
+      check(false, "cảnh không sẵn sàng");
+    } else {
+      const ht = hopTheKinds();
+      check(
+        ht.length === 8,
+        `gói Hợp Thể của bản dựng có ${ht.length} loài (cần 8: 6 quái + 2 trùm)`,
+      );
+      await frames(20);
+      check(
+        state.hopReqs.length === 0 && state.luyenReqs.length === 0 && state.packReqs.length === 0,
+        `chưa có quái thuộc gói nào: KHÔNG tải gói nào (Hợp Thể ${state.hopReqs.length}, Luyện Hư ${state.luyenReqs.length}, Hóa Thần ${state.packReqs.length} yêu cầu)`,
+      );
+      for (const [i, { kind }] of ht.entries())
+        await spawn(`h_${kind}`, kind, ((i % 4) - 1.5) * 90, Math.floor(i / 4) * 80 - 40);
+      const hids = ht.map((k) => `h_${k.kind}`);
+      check(
+        await untilJs(
+          `(() => { const m = window.__scene.monsters; return ${JSON.stringify(hids)}.every((k) => { const e = m.get(k); return Boolean(e && e.sprite.texture.key === ${JSON.stringify(HOP_THE_KEY)}); }); })()`,
+        ),
+        "quái Hạt tộc xuất hiện: xin gói atlas:hop_the rồi đổi sang khung riêng",
+      );
+      await settled(hids);
+      const badHat = [];
+      for (const { kind, w, h } of ht) {
+        const sp = await sprite(`h_${kind}`);
+        if (!(
+          sp?.key === HOP_THE_KEY &&
+          sp.w === w &&
+          sp.h === h &&
+          sp.visible &&
+          sp.animTex === HOP_THE_KEY
+        ))
+          badHat.push(`${kind}: ${JSON.stringify(sp)} (cần ${w}x${h})`);
+      }
+      check(
+        badHat.length === 0,
+        `mọi loài Hạt tộc dùng khung riêng của gói Hợp Thể đúng cỡ, hiện, hoạt ảnh từ gói: ${badHat.join("; ")}`,
+      );
+      check(
+        state.packReqs.length === 0 && (await packTex()) === false && state.luyenReqs.length === 0,
+        `KHÔNG kéo gói Hóa Thần / Luyện Hư (Hóa Thần ${state.packReqs.length}, Luyện Hư ${state.luyenReqs.length} yêu cầu, texture ${await packTex()})`,
+      );
+      check(state.hopReqs.length > 0, `gói Hợp Thể đã được tải (${state.hopReqs.length} yêu cầu)`);
+      if (shotsDir) await shot("hat-toc-u-hon-dien.png");
       check(
         pageErrors.length === 0,
         `không có lỗi chưa bắt trong trang (${pageErrors.join(" | ")})`,

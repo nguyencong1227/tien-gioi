@@ -14,12 +14,16 @@ const atlas = JSON.parse(read("atlas.json").toString("utf-8")) as {
   meta: { size: { w: number; h: number } };
 };
 const png = read("atlas.png");
-// Các gói atlas quái (tải theo nhu cầu `atlas:hoa_than` = Hóa Thần, `atlas:luyen_hu` = Luyện Hư, A chốt 29/11/2026): quái vẽ riêng nằm ở đây, KHÔNG thêm khung quái nào vào atlas chính
+// Các gói atlas quái (tải theo nhu cầu `atlas:hoa_than` = Hóa Thần, `atlas:luyen_hu` = Luyện Hư, `atlas:hop_the` = Hạt tộc Hợp Thể, A chốt 29/11/2026): quái vẽ riêng nằm ở đây, KHÔNG thêm khung quái nào vào atlas chính
 const readPack = (dir: string) =>
   JSON.parse(
     fs.readFileSync(new URL(`../public/packs/${dir}/atlas.json`, import.meta.url), "utf-8"),
   ) as { frames: Record<string, Frame> };
-const monPacks = [readPack("atlas-hoa_than"), readPack("atlas-luyen_hu")];
+const monPacks = [
+  readPack("atlas-hoa_than"),
+  readPack("atlas-luyen_hu"),
+  readPack("atlas-hop_the"),
+];
 /** Khung của một loài: ở gói atlas quái nếu loài đó có hình riêng (đủ mười khung cùng một atlas), không thì ở atlas chính. */
 const monFrames = (id: string): Record<string, Frame> =>
   monPacks.find((p) => p.frames[`mon-${id}-0`])?.frames ?? atlas.frames;
