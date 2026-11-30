@@ -802,7 +802,7 @@ function pickAmbush(choice: unknown): void {
   const r = chooseAmbush(d, choice, performance.now());
   // như `pickFlee`: tin trả lời đến đồng bộ (máy chủ giả: đổi phòng đóng hộp thoại ngay) thì KHÔNG ghi đè trạng thái mới bằng bản cũ
   if (r.send !== null && callbacks?.onAmbushChoose?.(r.send) === true && ambushDlg === d)
-    ambushDlg = r.dialog;
+    ambushDlg = r.dialog; // ngoại-lệ-talk-dialog: `dialog` của hộp thoại phục kích, KHÔNG phải `NpcDef.dialog` (client/build/strip-server-text.test.ts)
   renderAmbush();
 }
 
@@ -7270,7 +7270,7 @@ export const ui = {
   onAmbushOffer(raw: unknown) {
     const offer = parseAmbushOffer(raw);
     if (offer === null) return;
-    const { dialog, fresh } = openAmbush(ambushDlg, offer, performance.now());
+    const { dialog, fresh } = openAmbush(ambushDlg, offer, performance.now()); // ngoại-lệ-talk-dialog: hộp thoại phục kích, không phải `NpcDef.dialog`
     ambushDlg = dialog;
     const el = $("ambush-modal");
     if (fresh) {

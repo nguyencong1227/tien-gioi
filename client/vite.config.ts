@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { defineConfig, loadEnv } from "vite";
+import { stripServerText } from "./build/strip-server-text";
 
 // Cổng đọc từ .env.local ở gốc repo, để 2 dev chạy song song trên cùng một máy
 // mà không đụng cổng nhau (xem docs/LAM_CHUNG_MAY.md).
@@ -24,6 +25,8 @@ export default defineConfig(({ mode }) => {
   };
   return {
     envDir: "..",
+    // Lời thoại chỉ máy chủ dùng (`talk` / `dialog`) không vào gói client (#1658, -15,77 KiB gzip); chỉ `vite build`, xem `build/strip-server-text.ts`
+    plugins: [stripServerText()],
     server: { port: clientPort, strictPort: true, proxy },
     preview: { port: clientPort, strictPort: true, proxy },
     define: {
