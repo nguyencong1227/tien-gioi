@@ -6268,8 +6268,9 @@ function buildAtlas() {
   push("swordbeam", drawSwordBeam());
   push("dot", drawDot());
 
-  // Sắp xếp shelf packing vào atlas rộng 640, cao vừa đủ (làm tròn 16, trần 2048 theo ngân sách M5 mục 8)
-  const { png, json } = packAtlas(entries, { W: 640, MAX_H: 2048, image: "atlas.png" });
+  // Sắp xếp shelf packing vào atlas rộng 1024 (trước 30/11/2026: 640), cao vừa đủ (làm tròn 16, trần 2048 theo ngân sách M5 mục 8). Đổi 640 -> 1024 giữ nguyên diện tích mà hạ chiều cao 1968 -> ~1232 px:
+  // dư địa tới trần từ ~80 px lên ~816 px cho nội dung đợt 3 (icon + chân dung NPC); khung bí danh / gói quái không đổi.
+  const { png, json } = packAtlas(entries, { W: 1024, MAX_H: 2048, image: "atlas.png" });
   fs.writeFileSync(path.join(OUT_DIR, "atlas.png"), png);
   fs.writeFileSync(path.join(OUT_DIR, "atlas.json"), json);
 }
