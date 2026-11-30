@@ -110,7 +110,14 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "quy_tram",
       "nguoi_giu_den_ben",
     ]);
-    expect(npcsOfMap(U_HON_DIEN_ID).map((n) => n.id)).toEqual(["tho_ren_vong_quan"]);
+    expect(npcsOfMap(U_HON_DIEN_ID).map((n) => n.id)).toEqual([
+      "tho_ren_vong_quan",
+      "quan_uy_vong_quan",
+      "bang_that",
+      "tho_mo_ho_tam_chi",
+      "lai_buon_vong_quan",
+      "thu_bia_hat",
+    ]);
     // mọi NPC thuộc đúng một bản đồ có thật
     expect(
       npcsOfMap(DEFAULT_MAP_ID).length +

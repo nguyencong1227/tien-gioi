@@ -433,6 +433,17 @@ export const ITEMS: ItemDef[] = [
     desc: "Mảnh bia đá vỡ nhặt dưới đáy bãi triều, mặt còn vài nét khắc đếm ngày; ghép đủ các mảnh mới đọc được con số cuối.",
     color: 0x7a8a96,
   },
+  // Vật phẩm CỐT TRUYỆN chương 8 (#1663 lát 8-C, `docs/KICH_BAN_CHUONG_7_8.md` mục 4.2): nhiệm vụ `u_hon_dien_hoang_chan_cua` lấy đi lúc trả. KHÔNG vào ITEM_VALUE (sellPrice 0). Hạt Hoàng Thủ Lăng rơi CHẮC 3-4 mảnh
+  // (`DROP_TABLES`): đội 3-4 người, mỗi người cần một mảnh.
+  {
+    id: "manh_bia_chan_cua",
+    name: "Mảnh bia chắn cửa",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Mảnh bia sa thạch vỡ ra từ lăng Hạt Hoàng, còn nửa dòng khắc dở; ghép lại mới đọc trọn câu Hạt tộc khắc lên bia ba nghìn năm trước.",
+    color: 0xc8a860,
+  },
   // Nguyên liệu Hóa Thần của Uy Vân Kinh (D1 #1466 lát D2, `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 5.1): hai món từ ma vật trong bãi; nguồn: Huyết Ảnh Tinh, Phi Cương Tủy (`NGUON_NOI_DUNG.md` mục 3).
   // Dùng để rèn hài và ngọc bội bộ V ở thợ rèn Mặc Lão Thiết (`recipes.ts`), nên không phải "nguyên liệu chết". Độ hiếm 3 như nguyên liệu Lang Hoang.
   {
@@ -1583,6 +1594,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 0.4, min: 1, max: 1 },
   ],
   hat_hoang_thu_lang: [
+    { itemId: "manh_bia_chan_cua", chance: 1, min: 3, max: 4 }, // vật phẩm cốt truyện (nhiệm vụ 8.3): rơi CHẮC, đội 3-4 người mỗi người một mảnh (#1663 lát 8-C)
     { itemId: bookIdOf("doc_hoa_khai_no"), chance: 0.25, min: 1, max: 1 }, // trùm chương rơi 25 % / 20 % mỗi quyển Hợp Thể (như Giao Hoàng; #1663 lát 8-B2)
     { itemId: bookIdOf("bao_cat_phong_toa"), chance: 0.2, min: 1, max: 1 },
     { itemId: "duoi_cuu_tiet", chance: 1, min: 2, max: 3 }, // nguyên liệu bộ VII (#1663 lát 8-B1): trùm chương rơi CHẮC (đội chia nhau)

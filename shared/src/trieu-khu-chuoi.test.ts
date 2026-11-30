@@ -45,11 +45,11 @@ const NGUON_DOC = readFileSync(
 beforeAll(() => adoptTiledMapFiles());
 
 describe("chuỗi chính chương 7, Triều Khư (#1663 lát 7-C)", () => {
-  it("nối liền: uy_van_phong_chu -> cong_bac -> dem_trieu_rut -> mo_rong, nhiệm vụ cuối KHÔNG có next (chương 8 nối bằng lát 8-C); mỗi nhiệm vụ có đúng một nhiệm vụ đứng trước, không phải việc phụ", () => {
+  it("nối liền: uy_van_phong_chu -> cong_bac -> dem_trieu_rut -> mo_rong, nhiệm vụ cuối nối sang chương 8 (`u_hon_dien_vong_quan`, lát 8-C); mỗi nhiệm vụ có đúng một nhiệm vụ đứng trước, không phải việc phụ", () => {
     expect(q("uy_van_phong_chu").next).toBe("trieu_khu_cong_bac");
     expect(q("trieu_khu_cong_bac").next).toBe("trieu_khu_dem_trieu_rut");
     expect(q("trieu_khu_dem_trieu_rut").next).toBe("trieu_khu_mo_rong");
-    expect(q("trieu_khu_mo_rong").next).toBeUndefined();
+    expect(q("trieu_khu_mo_rong").next).toBe("u_hon_dien_vong_quan"); // chương 8 (#1663 lát 8-C)
     for (const id of CHAIN) {
       expect(
         QUESTS.filter((o) => o.next === id).length,

@@ -1143,6 +1143,7 @@ export const QUESTS: QuestDef[] = [
       ],
     },
     minRealm: { realm: 6, tier: 2 },
+    next: "u_hon_dien_vong_quan",
     talk: {
       offer: [
         "Giao canh mộ rồng chứ không canh báu vật. Dưới mộ là chỗ phong ấn rạn, và ta biết vì sao nó rạn. Ngươi nghe Minh Độ trước, rồi hạ hai con giữ mộ.",
@@ -1153,7 +1154,7 @@ export const QUESTS: QuestDef[] = [
       ],
       complete: [
         "Hai con giữ mộ ngã rồi. Cửa ấy ta khoá. Ta chở người đi suốt ba nghìn năm vì nợ một người đứng ở phía bên kia, và ta chưa trả được.",
-        "Ngươi nghe rồi thì mang theo. Bắc là cát, là điện cổ. Cầm lấy đan này.",
+        "Ngươi nghe rồi thì mang theo. Bắc là cát, là điện cổ, là Vọng Quan: ta còn một việc nhờ ngươi mang tới đó. Cầm lấy đan này.",
       ],
     },
   },
@@ -1228,6 +1229,176 @@ export const QUESTS: QuestDef[] = [
       progress: ["Hộ vệ da dày, đánh lâu. Tránh khi nó gồng, khoảng trống là lúc nó chậm nhất."],
       complete: [
         "Lân đủ rồi, đèn cháy tới mùa sau. Cầm lấy đan này, ngươi giữ cho bến sáng thêm một mùa.",
+      ],
+    },
+  },
+
+  // ---------- Chuỗi chính chương 8: U Hồn Điện (#1663 lát 8-C; `docs/KICH_BAN_CHUONG_7_8.md` mục 4.2) ----------
+  // Ba nhiệm vụ chính nối sau `trieu_khu_mo_rong` (8.1 nối bằng `reachRealm` {7,0}). Nhịp truyện: CHÂN TƯỚNG thứ nhất (bia Hạt tộc "Hoàng không cướp cửa. Hoàng chặn cửa."; kẻ trộm mộ bị Hạt tộc truy vì lấy mảnh bia; Bằng Thất bị
+  // hồn Yêu Hoàng nhập mà chưa hay: Yêu Hoàng chắn trước cửa nên bị chém và gánh tội); cảnh CHỨNG KIẾN, KHÔNG lưu lựa chọn. Bậc nhận theo bảng an toàn solo ở `docs/CAN_BANG.md` (Cửu Tiết Hạt an toàn từ Sơ kỳ). Thưởng tu vi MỘT lần theo sàn
+  // 5 % thanh bậc nhận (8.1 theo sàn 5 % thanh {7,0}): 3.200.000 + 3.200.000 + 3.700.000 = 10.100.000 / 216.017.280 (4,68 %, trần 10 %).
+  {
+    id: "u_hon_dien_vong_quan",
+    title: "Ải Vọng Quan",
+    giver: "lao_do",
+    desc: "Đạt Hợp Thể sơ kỳ rồi quay lại gặp Lão Đò: ông chở ngươi qua nốt đoạn cuối tới ải Vọng Quan, nơi cát nhớ nhiều hơn nước.",
+    steps: [{ kind: "reachRealm", realm: 7, tier: 0 }],
+    rewards: { exp: 3200000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 6, tier: 2 },
+    next: "u_hon_dien_bia",
+    talk: {
+      offer: [
+        "Bên kia bãi là cát. Cát nhớ nhiều hơn nước. Ngươi mang thư này cho Phương Hộ, đừng đọc. Đọc rồi, ngươi sẽ không còn muốn đi nữa.",
+        "Phải là Hợp Thể mới đứng được ở Vọng Quan. Ngươi đạt Hợp Thể sơ kỳ rồi quay lại, ta chở ngươi qua nốt đoạn cuối.",
+      ],
+      progress: ["Chưa tới Hợp Thể sơ kỳ. Cát nặng hơn nước, Luyện Hư chưa chống nổi."],
+      complete: [
+        "Hợp Thể rồi. Đi qua cổng bắc, tìm Quan úy Phương Hộ ở Vọng Quan. Thư của ta ông ấy đã biết, ngươi chỉ cần nói tên ta.",
+        "Nhớ lời ta: ở đó người ta không nói dối, vì cát nghe được. Cầm lấy đan này.",
+      ],
+    },
+  },
+  {
+    id: "u_hon_dien_bia",
+    title: "Bia chắn cửa",
+    giver: "quan_uy_vong_quan",
+    desc: "Nghe kẻ trộm mộ Hồ Tam Chỉ, hạ 25 Cửu Tiết Hạt ngoài ải rồi nghe lão giữ bia Thạch Thủ đọc bia, báo lại cho Quan úy Phương Hộ.",
+    steps: [
+      { kind: "talk", npcId: "tho_mo_ho_tam_chi" },
+      { kind: "kill", monster: "cuu_tiet_hat", count: 25 },
+      { kind: "talk", npcId: "thu_bia_hat" },
+    ],
+    rewards: {
+      exp: 3200000,
+      items: [
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+        { itemId: "thuong_hoi_huyet_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 7, tier: 0 },
+    next: "u_hon_dien_hoang_chan_cua",
+    talk: {
+      offer: [
+        "Ải này giữ cho người sống khỏi vào, không giữ cho cái chết khỏi ra. Trong trạm có một kẻ đào mộ, Hạt tộc đang đòi hắn. Ta chưa quyết giao hay không.",
+        "Hỏi hắn trước, rồi hạ hai mươi lăm Cửu Tiết Hạt đang chặn đường lên lăng, rồi hỏi lão giữ bia. Hai người ấy nói không giống nhau, nhưng ta cần nghe cả hai.",
+      ],
+      progress: [
+        "Cửu Tiết Hạt đập đất vòng rộng, gồng kịp tránh nếu ngươi chịu chờ. Đừng lùi thẳng, né sang bên rồi vào đánh.",
+      ],
+      complete: [
+        "Câu trên bia là 'Hoàng không cướp cửa. Hoàng chặn cửa.' Sử người chép gì thì mặc, ta ghi điều ngươi nghe được. Cầm lấy đan này.",
+        "Chưa hết. Người ta chặn cửa là có thứ ở phía sau, và Hạt tộc đã giữ lăng ba nghìn năm. Lên lăng thì lập đội ba bốn người.",
+      ],
+    },
+  },
+  {
+    id: "u_hon_dien_hoang_chan_cua",
+    title: "Hoàng chặn cửa",
+    giver: "quan_uy_vong_quan",
+    desc: "Hạ Tử Sa Hạt Vương rồi Hạt Hoàng Thủ Lăng (đội 3-4 người), nhặt Mảnh bia chắn cửa trong lăng và mang cho Bằng Thất.",
+    steps: [
+      { kind: "kill", monster: "tu_sa_hat_vuong", count: 1 },
+      { kind: "kill", monster: "hat_hoang_thu_lang", count: 1 },
+      { kind: "collect", itemId: "manh_bia_chan_cua", count: 1 },
+      { kind: "talk", npcId: "bang_that" },
+    ],
+    rewards: {
+      exp: 3700000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 7, tier: 1 },
+    talk: {
+      offer: [
+        "Lăng có hai kẻ giữ: Tử Sa Hạt Vương ở ngoài, Hạt Hoàng Thủ Lăng ở trong. Lập đội ba bốn người rồi hẵng đi, đừng liều một mình.",
+        "Trong lăng có mảnh bia cuối. Nhặt nó, mang cho Bằng Thất. Hắn đang chờ ai đó làm việc mà hắn không dám.",
+      ],
+      progress: [
+        "Hạt Hoàng có giáp cát che thân, hạ giáp trước rồi mới đánh vào máu. Tử Sa Hạt Vương ném độc từ xa, đừng đứng thẳng đường độc.",
+      ],
+      complete: [
+        "Hai kẻ giữ lăng ngã rồi. Bằng Thất cầm mảnh bia, mắt đổi màu, và hắn nói điều hắn không nhớ mình nói: 'Ta không cướp. Ta chắn.'",
+        "Ngươi đã nghe. Từ nay ngươi biết hơn nửa chuyện cửa trời. Chuyện còn lại, đường lên bắc còn chưa mở.",
+      ],
+    },
+  },
+
+  // ---------- Việc phụ ở Vọng Quan (#1663 lát 8-C; `docs/KICH_BAN_CHUONG_7_8.md` mục 4.3) ----------
+  // Ba việc phụ Hợp Thể, KHÔNG thuộc chuỗi chính. Bậc theo bảng an toàn solo: Sa Hạt / Cửu Tiết Hạt từ Sơ kỳ, Huyết Vĩ Hạt từ Hậu kỳ; Thiên Độc Hạt không an toàn solo ở bậc nào nên KHÔNG làm bước kill (bản 2 so với kịch bản).
+  // Nguyên liệu bị lấy đi lúc trả. Thưởng tu vi theo sàn 2 % thanh bậc nhận (1.250.000 / 1.450.000 / 1.650.000; tổng 4.350.000 / 216.017.280 = 2,01 % thanh Hợp Thể, trần việc phụ 4 %).
+  {
+    id: "hc_lai_buon_can_nuoc",
+    title: "Lái buôn cạn nước",
+    giver: "lai_buon_vong_quan",
+    desc: "Việc phụ (không bắt buộc): đổi nước cho đoàn lái buôn lạc đường: hạ 25 Sa Hạt và mang về 10 Nang Độc Hạt.",
+    steps: [
+      { kind: "kill", monster: "sa_hat", count: 25 },
+      { kind: "collect", itemId: "nang_doc_hat", count: 10 },
+    ],
+    rewards: { exp: 1250000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 7, tier: 0 },
+    talk: {
+      offer: [
+        "Đoàn ta lạc, nước còn một bầu. Sa Hạt bò quanh trại, ta không dám ra giếng. Hạ hai mươi lăm con cho đoàn ra được.",
+        "Nang độc dưới bụng chúng thợ độc trả giá cao. Mang về mười túi, ta đổi nước và trả công thêm.",
+      ],
+      progress: ["Sa Hạt gồng rồi lao thẳng, nhưng máu không dày. Đứng ngang đường lao mà né."],
+      complete: [
+        "Đoàn ra được rồi. Nang độc này đủ đổi nước cả chuyến. Cầm lấy đan, coi như phần của đoàn.",
+      ],
+    },
+  },
+  {
+    id: "hc_gieng_co",
+    title: "Giếng cổ giữa cát",
+    giver: "thu_bia_hat",
+    desc: "Việc phụ (không bắt buộc): dọn đàn Cửu Tiết Hạt quanh giếng cổ: hạ 20 Cửu Tiết Hạt và mang về 6 Gai Độc Hạt Vương.",
+    steps: [
+      { kind: "kill", monster: "cuu_tiet_hat", count: 20 },
+      { kind: "collect", itemId: "gai_doc_hat_vuong", count: 6 },
+    ],
+    rewards: { exp: 1450000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] },
+    minRealm: { realm: 7, tier: 1 },
+    talk: {
+      offer: [
+        "Giếng cổ giữa cát còn nước, nhưng Cửu Tiết Hạt giữ nó từ lâu. Hạt tộc không khóc, nhưng cũng không cho ai lấy nước của bia.",
+        "Hạ hai mươi con quanh giếng, mang về sáu gai độc. Ta cắm gai quanh miệng giếng cho cát khỏi lấp.",
+      ],
+      progress: [
+        "Cửu Tiết Hạt da dày, đánh lâu. Nó đập đất thì cứ lùi ra, đừng đứng trong vòng đập.",
+      ],
+      complete: [
+        "Giếng thoáng rồi. Gai này cắm quanh miệng giếng, cát không lấp được. Cầm lấy đan này.",
+      ],
+    },
+  },
+  {
+    id: "hc_mo_than_giu_nuoc",
+    title: "Mộ thần giữ nước",
+    giver: "tho_mo_ho_tam_chi",
+    desc: "Việc phụ (không bắt buộc): mở đường lui cho kẻ trộm mộ: hạ 20 Huyết Vĩ Hạt và mang về 10 Nang Độc Hạt.",
+    steps: [
+      { kind: "kill", monster: "huyet_vi_hat", count: 20 },
+      { kind: "collect", itemId: "nang_doc_hat", count: 10 },
+    ],
+    rewards: {
+      exp: 1650000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 7, tier: 2 },
+    talk: {
+      offer: [
+        "Mộ thần giữ nước nằm sau cồn cát phía đông, Huyết Vĩ Hạt canh dày. Ta muốn lấy đường lui qua đó trước khi Hạt tộc tìm ra ta.",
+        "Hạ hai mươi Huyết Vĩ Hạt, mang về mười túi nang độc cho ta tẩm áo. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: ["Huyết Vĩ Hạt gồng rồi lao, đòn nặng. Đừng đánh khi khí huyết dưới nửa."],
+      complete: [
+        "Đường lui có rồi. Nang này tẩm áo, Hạt không đuổi nữa. Cầm lấy đan này, ngươi đã giúp ta một việc lớn.",
       ],
     },
   },
