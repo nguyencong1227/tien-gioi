@@ -110,6 +110,10 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   hao_quang_linh: 0xf2e6b0, // vàng nắng nhạt
   xich_anh_thu: 0x5b6575, // xích sắt xám xanh
   tan_anh_hat: 0x7a6a98, // tím khói
+  // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2)
+  tan_bang_lao_to: 0xb8d4ec, // xanh băng phong (cánh gãy)
+  ho_hoang_tan_hon: 0xe8a04a, // cam lửa ma
+  tan_hon_yeu_hoang: 0xf0d078, // vàng hào quang (sáng hơn đồng của Ngũ Tổ)
   // Bốn trùm Kiếm Trạch (#1703 lát 9-A2)
   co_chien_khoi_tuong: 0xa8b0bc, // thép bạc (mũ lông đỏ đã bạc)
   doan_thien_chien_hon: 0x6a5fa0, // tím chàm (cờ rách)

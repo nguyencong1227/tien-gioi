@@ -1679,6 +1679,19 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
   ],
+  // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu bộ IX, mảnh xích / hào quang, sách chiêu Độ Kiếp thêm ở lát 10-B); trùm chương rơi chắc, trùm nhỏ theo xác suất.
+  tan_bang_lao_to: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.5, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.4, min: 1, max: 1 },
+  ],
+  ho_hoang_tan_hon: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
+  ],
+  tan_hon_yeu_hoang: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
   // Trùm Uy Vân Kinh (D1 #1466 lát E chương 6): đan cấp 3 rơi chắc (đội chia nhau), nguyên liệu hài / ngọc bội bộ V (lát D2) và sách chiêu Hóa Thần của Uy Vân (lát F).
   huyet_hai_lao_ma: [
     { itemId: "huyet_anh_tinh", chance: 0.8, min: 1, max: 2 }, // lát D2: trùm nhỏ rơi nguyên liệu hài / ngọc bội bộ V ít hơn trùm chương

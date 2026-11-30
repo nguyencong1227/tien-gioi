@@ -1384,6 +1384,70 @@ export const MONSTERS: MonsterKind[] = [
     behavior: "charger",
     windupMs: 900,
   },
+  // ---- Ba trùm Thiên Môn Hạ (mục 75, đợt 3, #1703 lát 10-A2; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 4). CHƯA SINH (`MONSTER_CAP` 0; bản đồ `thien_mon_ha` đã đăng ký nhưng `monsterCap` rỗng): cho sinh ở lát 10-D.
+  // Số theo hàng "Trùm" Độ Kiếp của `docs/KHUNG_HOA_THAN.md` mục 4.1 (2.162.809 / 3.721 / 298.598.400 / cấp 36) cho Tàn hồn Yêu Hoàng (trùm chương 10); hai trùm còn lại theo hệ số của tài liệu đề xuất:
+  // Hổ Hoàng Tàn Hồn máu x0,6 / công x0,9 / tu vi x0,6 (cấp 35), Tàn Bằng Lão Tổ x0,45 / x0,9 / x0,45 (cấp 34). `minDanger` tăng cùng `exp` (0,87 / 0,91 / 0,95), sâu hơn mọi quái thường Thiên Môn Hạ (Tàn Ảnh Hạt 0,85).
+  // Bộ chiêu ở `bosses.ts`; khi `BOSS_MOVES` tắt trùm chạy như cũ (gồng rồi lao thẳng). Hình tạm mượn khung GỐC có sẵn (xem `gen-assets.mjs`) tới khi B vẽ gói riêng.
+  {
+    id: "tan_bang_lao_to",
+    name: "Tàn Bằng Lão Tổ",
+    minDanger: 0.87,
+    hp: 973264,
+    atk: 3349,
+    speed: 100,
+    radius: 30,
+    aggro: 320,
+    attackRange: 56,
+    attackCd: 1600,
+    exp: 134369280,
+    level: 34,
+    color: 0xb8d4ec,
+    boss: true,
+    element: "phong",
+    // Đời cuối của Bằng tộc còn sống từng thấy Yêu Hoàng, một cánh gãy từ trận Đoạn Thiên chưa liền nên bay nghiêng (nguồn: Phủ Điểu, Băng Tuyết Vũ, Băng Phong Nhận, Yêu Huyết Tái Sinh, Hàn Vũ Tiễn; bộ chiêu ở `bosses.ts`): lao xuống (gồng 1 giây) rồi lao thẳng
+    behavior: "charger",
+    windupMs: 1000,
+  },
+  {
+    id: "ho_hoang_tan_hon",
+    name: "Hổ Hoàng Tàn Hồn",
+    minDanger: 0.91,
+    hp: 1297685,
+    atk: 3349,
+    speed: 90,
+    radius: 34,
+    aggro: 320,
+    attackRange: 62,
+    attackCd: 1600,
+    exp: 179159040,
+    level: 35,
+    color: 0xe8a04a,
+    boss: true,
+    element: "hoa",
+    // Hồn Hổ Hoàng từng theo Yêu Hoàng, chết dưới cửa trời mà lửa trong mình chưa tắt, đi tới đâu vệt lửa ma bám tới đó (nguồn: Bạch Hổ Liệt Sát, Minh Hỏa Phần Hồn, Hổ Uy Áp, Thôn Hồn Bổ Thân, Niết Bàn; bộ chiêu ở `bosses.ts`): lao thẳng (gồng 1 giây)
+    behavior: "charger",
+    windupMs: 1000,
+  },
+  {
+    id: "tan_hon_yeu_hoang",
+    name: "Tàn hồn Yêu Hoàng",
+    minDanger: 0.95,
+    hp: 2162809,
+    atk: 3721,
+    speed: 60,
+    radius: 36,
+    aggro: 340,
+    attackRange: 70,
+    attackCd: 1800,
+    exp: 298598400,
+    level: 36,
+    color: 0xf0d078,
+    boss: true,
+    element: "hoa",
+    // Tàn hồn của Yêu Hoàng bị Ngũ Tổ chém ngày Đoạn Thiên rồi phong dưới cửa trời, đứng giữa vầng hào quang chưa tắt, gần như đứng yên, mọi đòn đều báo trước dài (nhân vật gốc, nguồn chỉ nhắc: tên chiêu pháp khí `Yêu Hoàng Phiên`; bộ chiêu ở `bosses.ts`): lao thẳng (gồng 1 giây)
+    behavior: "charger",
+    windupMs: 1000,
+  },
   {
     // Phân thân Linh Hư Yêu Vương (bí cảnh Kim Đan): máu rất thấp, bị hạ nhanh. HÀNH VI DỰ KIẾN (server làm ở T2 / #871, KHÔNG ở bước dữ liệu này): nổ vòng nhỏ sau `ttl` giây kể
     // từ lúc xuất hiện hoặc khi bị hạ, nên phải đánh nhanh hoặc tránh ra; hiện tại là quái cận chiến thường (đúng với `BossAction` `summon`: chưa có nổ).
@@ -1501,6 +1565,10 @@ export const MONSTER_CAP: Record<string, number> = {
   hao_quang_linh: 0,
   xich_anh_thu: 0,
   tan_anh_hat: 0,
+  // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2): mặc định 0, chỉ sinh ở bản đồ `thien_mon_ha` (`monsterCap` = 1 mỗi trùm, lát 10-D)
+  tan_bang_lao_to: 0,
+  ho_hoang_tan_hon: 0,
+  tan_hon_yeu_hoang: 0,
 };
 /**
  * Loài quái CHỈ do trùm triệu hồi (#887): không sinh ngoài hoang, `exp` 0, không bảng rơi đồ / Linh thạch (`DROP_TABLES` / `COIN_DROPS` KHÔNG có mục), không nhiệm vụ / kiếp

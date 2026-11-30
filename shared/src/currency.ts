@@ -293,6 +293,11 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   hao_quang_linh: { chance: 0.8, min: 12400, max: 25500 },
   xich_anh_thu: { chance: 0.8, min: 12900, max: 26500 },
   tan_anh_hat: { chance: 0.9, min: 12900, max: 26700 },
+  // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2): ~x2,3 tiền của trùm Kiếm Trạch tương ứng (trùm nhỏ ~45-60 % trùm chương theo tu vi); chia cho đội.
+  // Giữ thứ tự theo `exp` (Tàn Bằng 134.369.280 < Hổ Hoàng 179.159.040 < Yêu Hoàng 298.598.400) và trên mọi quái thường Thiên Môn Hạ (Tàn Ảnh Hạt trung bình 17.820) cùng trùm chương Đại Thừa.
+  tan_bang_lao_to: { chance: 1, min: 46000, max: 74000 },
+  ho_hoang_tan_hon: { chance: 1, min: 57000, max: 90000 },
+  tan_hon_yeu_hoang: { chance: 1, min: 92000, max: 148000 },
   tu_sa_hat_vuong: { chance: 1, min: 6480, max: 10370 },
   hat_hoang_thu_lang: { chance: 1, min: 14400, max: 23040 },
 };
