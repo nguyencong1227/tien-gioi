@@ -158,8 +158,8 @@ describe("bossViolations: chiêu hồi máu", () => {
   });
 });
 
-describe("bảng trùm thật dùng hồi máu đúng ở hai trùm Hóa Thần (#1606, bước 4)", () => {
-  it("chỉ Thiên Lang Vương (Yêu huyết tái sinh) và Huyết Hải Lão Ma (Huyết tế) có chiêu heal; mỗi trùm một chiêu, qua bossViolations, nằm trong khung hằng số", () => {
+describe("bảng trùm thật dùng hồi máu đúng ở ba trùm (hai Hóa Thần #1606 bước 4, một Luyện Hư #1663 lát 7-A2)", () => {
+  it("chỉ Thiên Lang Vương (Yêu huyết tái sinh), Huyết Hải Lão Ma (Huyết tế) và Long Huyết Giao Vương (Yêu huyết tái sinh) có chiêu heal; mỗi trùm một chiêu, qua bossViolations, nằm trong khung hằng số", () => {
     const found: string[] = [];
     for (const d of BOSSES)
       for (const a of d.abilities)
@@ -174,6 +174,7 @@ describe("bảng trùm thật dùng hồi máu đúng ở hai trùm Hóa Thần 
         }
     expect(found.sort()).toEqual([
       "huyet_hai_lao_ma.huyet_te_hoi",
+      "long_huyet_giao_vuong.yeu_huyet_tai_sinh",
       "thien_lang_vuong.yeu_huyet_tai_sinh",
     ]);
     expect(bossViolations()).toEqual([]);
@@ -187,6 +188,10 @@ describe("bảng trùm thật dùng hồi máu đúng ở hai trùm Hóa Thần 
     const lm = BOSSES.find((d) => d.kind === "huyet_hai_lao_ma")!;
     expect(lm.phases).toHaveLength(1);
     expect(lm.phases[0]!.abilities).toContain("huyet_te_hoi");
+    // Long Huyết Giao Vương (Triều Khư, #1663 lát 7-A2): một giai đoạn, hồi suốt trận như Huyết Hải Lão Ma
+    const lh = BOSSES.find((d) => d.kind === "long_huyet_giao_vuong")!;
+    expect(lh.phases).toHaveLength(1);
+    expect(lh.phases[0]!.abilities).toContain("yeu_huyet_tai_sinh");
   });
 });
 
