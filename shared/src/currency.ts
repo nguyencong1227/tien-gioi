@@ -90,6 +90,10 @@ export const ITEM_VALUE: Record<string, number> = {
   // Vật phẩm CỐT TRUYỆN chương 10 (#1703 lát 10-C): giá trị 0 = KHÔNG bán được; nhiệm vụ `thien_mon_ha_tam_thien_hoi`, `tmh_dem_nam_tren_dai`, `tmh_khach_ao_xam` lấy đi lúc trả
   manh_xich_phong_an: 0,
   la_kho_hinh_cua: 0,
+  // Vật phẩm KỶ NIỆM của ba lựa chọn cuối (#1703 lát 10-E): giá trị 0 = KHÔNG bán được; máy chủ trao một lần mỗi (linh hồn, lựa chọn)
+  an_phong_tiep: 0,
+  an_mo_ra: 0,
+  an_dung_nhin: 0,
   // Nguyên liệu Hóa Thần của Uy Vân Kinh (D1 lát D2): ~x2,8 loài Nguyên Anh cùng vai, cùng mức nguyên liệu Lang Hoang (Cốt Lang Vương 500)
   huyet_anh_tinh: 600,
   tuy_phi_cuong: 520,
