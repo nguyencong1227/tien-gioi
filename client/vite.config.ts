@@ -1,7 +1,23 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
+import { colyseusNoH3 } from "./build/colyseus-no-h3";
 import { stripServerFields } from "./build/strip-server-fields";
 import { stripServerText } from "./build/strip-server-text";
+
+/**
+ * Bản ESM của một gói trong `node_modules` gốc (đường dẫn TUYỆT ĐỐI, vì `exports` của gói cấm nhập sâu kiểu `gói/build/esm/...`). Thiếu tệp (nâng phiên bản đổi cấu trúc thư mục) thì DỪNG build với
+ * lời nhắn rõ chứ không im lặng quay về bản UMD / CJS nặng hơn.
+ */
+export function esmEntry(rel: string): string {
+  const file = fileURLToPath(new URL(`../node_modules/${rel}`, import.meta.url));
+  if (!existsSync(file)) {
+    throw new Error(
+      `vite.config.ts: không thấy ${rel} (bản ESM của gói). Nâng phiên bản Colyseus đổi thư mục? Sửa \`esmEntry\` hoặc bỏ alias ESM (gói tải tăng ~8 KiB gzip, #1702).`,
+    );
+  }
+  return file;
+}
 
 // Cổng đọc từ .env.local ở gốc repo, để 2 dev chạy song song trên cùng một máy
 // mà không đụng cổng nhau (xem docs/LAM_CHUNG_MAY.md).
@@ -29,6 +45,8 @@ export default defineConfig(({ mode }) => {
     // Lời thoại chỉ máy chủ dùng (`talk` / `dialog`) không vào gói client (#1658, -15,77 KiB gzip); chỉ `vite build`, xem `build/strip-server-text.ts`
     plugins: [
       stripServerText(),
+      // `H3Transport` của colyseus.js (WebTransport) không có đường tới được: -0,67 KiB gzip (#1702); chỉ `vite build`, xem `build/colyseus-no-h3.ts`
+      colyseusNoH3(),
       // Trường chỉ máy chủ dùng của `MONSTERS` / `BOSSES` (hồi chiêu, số sát thương, tầm phát hiện, bộ chiêu trùm) không vào gói client (#1702 lát 2/4); xem `build/strip-server-fields.ts`
       stripServerFields(),
     ],
@@ -53,7 +71,18 @@ export default defineConfig(({ mode }) => {
     // (hoặc cần tên `Phaser.Physics.Matter`) thì đổi sang `phaser.min.js` (+33 KB gzip). Xem docs/THIET_KE_GIAO_DIEN_DO_HOA.md mục 10.6.
     resolve:
       mode === "production"
-        ? { alias: [{ find: /^phaser$/, replacement: "phaser/dist/phaser-arcade-physics.min.js" }] }
+        ? {
+            alias: [
+              { find: /^phaser$/, replacement: "phaser/dist/phaser-arcade-physics.min.js" },
+              // Colyseus: `exports` của `@colyseus/schema` / `colyseus.js` đặt điều kiện "browser" TRƯỚC "import", nên Vite lấy bản UMD / CJS (không tree-shake được, kéo cả phần MÃ HOÁ chỉ máy chủ dùng);
+              // trỏ thẳng bản ESM thì Rollup gỡ phần client không dùng: đo 30/11/2026 khởi động 201,63 -> 193,63 KiB, tổng mã 543,54 -> 535,54 KiB gzip (#1702). Chỉ `vite build`; dev / test không đổi.
+              {
+                find: /^@colyseus\/schema$/,
+                replacement: esmEntry("@colyseus/schema/build/esm/index.mjs"),
+              },
+              { find: /^colyseus\.js$/, replacement: esmEntry("colyseus.js/build/esm/index.mjs") },
+            ],
+          }
         : {},
     // Nén bằng terser thay cho esbuild (mặc định của Vite): cùng mã mà gói nhỏ hơn ~3,5 % (tổng JS gzip ~538 -> ~520 KiB; Phaser 296 -> 285 KB vì terser nén lại bản `.min.js` tốt hơn esbuild).
     // Build chậm hơn ~7 giây (2,4 -> 9,4 giây); chỉ lúc `vite build`, dev không đổi. Xem docs/THIET_KE_GIAO_DIEN_DO_HOA.md mục 10.7.
