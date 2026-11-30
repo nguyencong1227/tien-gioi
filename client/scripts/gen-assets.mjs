@@ -2881,10 +2881,10 @@ const BOOKS = {
   kinh_am_hoa_thieu_cot: [0x4a3a3a, 0xe8a070],
   kinh_huyet_lao_khon_thien: [0x7a2a4a, 0xf0b8d0],
   // Luyện Hư (#1663 lát 7-B2): sách của quái Triều Khư; băng lam nhạt (vùng băng), âm tím sẫm (đạn xuyên), thủy lục xám (giáp), âm đen xanh (trăng đen)
-  kinh_thai_am_han_vuc: [0x5f9fd0, 0xe6f4ff],
-  kinh_cuu_minh_truy_hon: [0x5a3a7a, 0xd0b0f0],
-  kinh_quy_xa_ho_the: [0x3f7f8f, 0xc8eef0],
-  kinh_am_nguyet_phuoc_hon: [0x2a2a4a, 0xa8b8f0],
+  kinh_thai_am_han_vuc: [0x5f9fd0, 0xe6f4ff, "han_vuc"], // dấu vẽ tay (B 30/11): tinh thể băng lớn + hai mảnh nhỏ (vùng băng)
+  kinh_cuu_minh_truy_hon: [0x5a3a7a, 0xd0b0f0, "xuyen"], // dấu vẽ tay: đạn hồn sao chổi xuyên qua một vòng
+  kinh_quy_xa_ho_the: [0x3f7f8f, 0xc8eef0, "ho_the"], // dấu vẽ tay: mai rùa vòm + rắn bò quanh đáy
+  kinh_am_nguyet_phuoc_hon: [0x2a2a4a, 0xa8b8f0, "nguyet"], // dấu vẽ tay: trăng khuyết ôm một đốm hồn
   // Hợp Thể (#1663 lát 8-B2): sách của quái U Hồn Điện; mộc lục thẫm (độc hoa), thổ vàng cát (bão cát), thổ nâu cát (giáp)
   kinh_doc_hoa_khai_no: [0x4a6a3a, 0xc8a0e8],
   kinh_bao_cat_phong_toa: [0xb08a4a, 0xf0e0a8],
@@ -4113,6 +4113,39 @@ function drawItemIcon(id) {
         [17, 16],
       ];
       for (const [x, y] of [...blade, ...guard, ...hilt]) s.rect(x, y, 1, 1, accent);
+    } else if (mark === "han_vuc") {
+      // Thái Âm Hàn Vực (vùng băng, B 30/11): một tinh thể băng thoi lớn (nửa trái sáng, nửa phải xanh nhạt, gờ giữa) giữa hai mảnh nhỏ thấp hơn; không ba đỉnh đều (đọc ra chữ Hán «sơn»)
+      s.tri(12.4, 9, 9.2, 13, 12.4, 16.6, accent);
+      s.tri(12.4, 9, 15.6, 13, 12.4, 16.6, 0xaed0ea);
+      s.line(12.4, 9.8, 12.4, 16, 0x5f9fd0, 0.7);
+      s.tri(8, 14.4, 9.2, 12.4, 10.2, 14.6, accent); // mảnh nhỏ trái
+      s.tri(14.8, 15.8, 15.8, 13.8, 16.8, 16, accent); // mảnh nhỏ phải, thấp hơn
+    } else if (mark === "xuyen") {
+      // Cửu Minh Truy Hồn (đạn âm xuyên, B 30/11): đạn hồn tròn bay sang phải kèm ba vệt tốc độ song song dài ngắn khác nhau phía sau, đốm sáng ở đầu đạn
+      s.line(8.2, 10.8, 11.4, 10.8, accent, 0.9, 200);
+      s.line(8.8, 12.6, 12.4, 12.6, accent, 1, 230);
+      s.line(8.2, 14.4, 11, 14.4, accent, 0.9, 200);
+      s.circle(14.4, 12.6, 2.7, accent);
+      s.circle(13.6, 11.8, 0.9, 0xffffff, 230);
+      s.set(16.4, 9.2, 0xffffff, 220);
+    } else if (mark === "ho_the") {
+      // Quy Xà Hộ Thể (giáp thủy, B 30/11): mai rùa dạng vòm (hai nan chéo chia mảnh mai) và một con rắn nhỏ bò quanh đáy, đầu ngẩng bên phải
+      s.ellipse(12.4, 13, 4.8, 3.6, accent);
+      s.rect(7, 14.8, 11, 2, cover);
+      s.line(12.4, 9.8, 10.2, 14.6, cover, 0.9);
+      s.line(12.4, 9.8, 14.6, 14.6, cover, 0.9);
+      s.line(8.2, 16.4, 9.8, 15.6, accent, 1);
+      s.line(9.8, 15.6, 11.4, 16.4, accent, 1);
+      s.line(11.4, 16.4, 13, 15.6, accent, 1);
+      s.line(13, 15.6, 14.6, 16.4, accent, 1);
+      s.circle(16.2, 15.2, 1.1, accent);
+      s.set(16.6, 14.4, 0xffffff, 220);
+    } else if (mark === "nguyet") {
+      // Ám Nguyệt Phược Hồn (bẫy trăng đen, B 30/11): trăng khuyết dày ôm một đốm hồn sáng ở lòng trăng
+      s.circle(12, 12.4, 4.8, accent);
+      s.circle(14, 11.2, 4, cover);
+      s.circle(13.6, 13.2, 1.5, 0xe8f0ff);
+      s.set(10, 10, 0xffffff, 230);
     } else if (mark === "bo") {
       // Vân Hành Bộ: đám mây (ba cụm tròn trên đáy phẳng) có vệt gió bên dưới
       s.circle(10.6, 12.8, 2, accent);
