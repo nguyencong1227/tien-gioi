@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **50 quái**, **272 dòng rơi đồ**.
+> Trạng thái: **50 quái**, **279 dòng rơi đồ**.
 
 ---
 
@@ -186,6 +186,9 @@
 | **Cửu Minh Chân Kinh** | `kinh_cuu_minh_truy_hon` | Kinh quyển | Tiên phẩm | Nịch Hồn 0,8%, Hải U Linh 1% |
 | **Quy Xà Chân Kinh** | `kinh_quy_xa_ho_the` | Kinh quyển | Tiên phẩm | Trầm Uyên Lão Giao 20%, Long Huyết Giao Vương 20% |
 | **Ám Nguyệt Quyết** | `kinh_am_nguyet_phuoc_hon` | Kinh quyển | Tiên phẩm | Thủy Thi 0,8%, Giao Hoàng 20% |
+| **Hạt Độc Phổ** | `kinh_doc_hoa_khai_no` | Kinh quyển | Tiên phẩm | Thiên Độc Hạt 0,8%, Tử Sa Hạt Vương 20%, Hạt Hoàng Thủ Lăng 25% |
+| **Sa Phong Quyết** | `kinh_bao_cat_phong_toa` | Kinh quyển | Tiên phẩm | Cửu Tiết Hạt 1%, Hạt Hoàng Thủ Lăng 20% |
+| **Cát Giáp Quyết** | `kinh_giap_cat_ho_the` | Kinh quyển | Tiên phẩm | Cửu Tiết Hạt 0,6%, Tử Sa Hạt Vương 20% |
 
 ## Mục 3 — Sách chiêu rơi từ đâu, và soát luật bậc quái
 
@@ -272,6 +275,9 @@
 | **Cửu Minh Chân Kinh** | Cửu Minh Truy Hồn (`cuu_minh_truy_hon`) | Luyện Hư | Tiên phẩm | Nịch Hồn [Luyện Hư] 0,8%; Hải U Linh [Luyện Hư] 1% |
 | **Quy Xà Chân Kinh** | Quy Xà Hộ Thể (`quy_xa_ho_the`) | Luyện Hư | Tiên phẩm | Trầm Uyên Lão Giao [Luyện Hư] 20%; Long Huyết Giao Vương [Luyện Hư] 20% |
 | **Thái Âm Hàn Kinh** | Thái Âm Hàn Vực (`thai_am_han_vuc`) | Luyện Hư | Tiên phẩm | Huyền Băng Giao [Luyện Hư] 0,8%; Giao Hoàng [Luyện Hư] 25% |
+| **Sa Phong Quyết** | Bão Cát Phong Tỏa (`bao_cat_phong_toa`) | Hợp Thể | Tiên phẩm | Cửu Tiết Hạt [Hợp Thể] 1%; Hạt Hoàng Thủ Lăng [Hợp Thể] 20% |
+| **Hạt Độc Phổ** | Độc Hoa Khai Nở (`doc_hoa_khai_no`) | Hợp Thể | Tiên phẩm | Thiên Độc Hạt [Hợp Thể] 0,8%; Tử Sa Hạt Vương [Hợp Thể] 20%; Hạt Hoàng Thủ Lăng [Hợp Thể] 25% |
+| **Cát Giáp Quyết** | Giáp Cát Hộ Thể (`giap_cat_ho_the`) | Hợp Thể | Tiên phẩm | Cửu Tiết Hạt [Hợp Thể] 0,6%; Tử Sa Hạt Vương [Hợp Thể] 20% |
 
 ### Vi phạm luật bậc quái
 

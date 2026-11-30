@@ -66,7 +66,7 @@ describe("ba chiêu Hợp Thể (#1663 lát 8-B2)", () => {
 
   it("tên trung tính: không chữ Hán, không xưng 'bạn', không tên môn phái / nhân vật / địa danh riêng của nguồn; tên sách khác tên chiêu", () => {
     for (const s of SKILLS_HOP_THE) {
-      expect(/[㐀-䶿一-鿿豈-﫿]/.test(s.desc), s.id).toBe(false);
+      expect(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/.test(s.desc), s.id).toBe(false);
       expect(s.desc.toLowerCase().includes("bạn"), s.id).toBe(false);
       for (const ten of ["Thanh Vân", "Kim Đạo Tự", "Huyền Vũ", "Đan Hà Cốc", "Bắc Minh", "Lão Tổ"])
         expect(
