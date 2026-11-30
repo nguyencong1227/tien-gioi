@@ -392,6 +392,21 @@ export const AMBUSH_SCENES: readonly AmbushScene[] = [
     tiers: ["elite", "leader"],
     source: "/content/encounters/hoang_da/hoang_mac.yaml#ev.hd_mac_phan_do_cho_chet",
   },
+  // === KIẾM TRẠCH (chiến trường kiếm gãy, khôi lỗi và âm binh): Đại Thừa (A nhập thay D / E / G, #1703 lát 9-E) ===
+  {
+    id: "kiem_trach_cam_che_vong_cot",
+    text: "Giữa bãi kiếm gãy ở Kiếm Trạch có một vòng cột đá, khoảng không giữa các cột gợn như mặt nước: cấm chế cổ của chiến trường vẫn còn sống. Ngay cửa vòng, một người đồng rêu kín vai chìa bàn tay ra, như đòi lệnh bài. Ngươi chưa kịp đáp thì gió lùa qua rừng kiếm cắm trong đất, từng thanh rung lên, và những bóng lính xám dưới chân cột bắt đầu đứng dậy.",
+    mapIds: ["kiem_trach"],
+    tiers: ["normal", "elite"],
+    source: "/content/encounters/hoang_da/khoi_loi.yaml#ev.khoi_loi_cam_che_co",
+  },
+  {
+    id: "kiem_trach_khe_nut_duoi_troi",
+    text: "Giữa trời quang trên Kiếm Trạch nứt một khe dài như vết dao, rỉ xuống thứ linh khí lạnh và trong, đậm gấp mười linh mạch. Một kẻ áo đen đã bày trận chiếm chỗ ngay dưới khe, thấy ngươi bước tới liền đặt tay lên chuôi kiếm.",
+    mapIds: ["kiem_trach"],
+    tiers: ["leader"],
+    source: "/content/encounters/hoang_da/cam_dia.yaml#ev.hd_cd_khe_nut_troi",
+  },
 ];
 /**
  * Bảng kẻ chặn đường thật (CD5b #1065; A nhập vì D / E / G chưa kịp, chọn từ THỰC ĐƠN do `server/src/balance/chan-duong.ts` đo: người chơi đúng bậc `minStep` mặc đồ tốt nhất chỉ đánh thường, thắng
@@ -786,6 +801,43 @@ export const AMBUSH_FOES: readonly AmbushFoeGroup[] = [
     maxStep: 27,
     tier: "leader",
     foes: [{ kind: "huyet_hai_lao_ma", count: 1 }],
+  },
+  // === KIẾM TRẠCH (Đại Thừa, bậc 28-30; đo bằng `chan-duong.ts` ở bậc 28, #1703 lát 9-E) ===
+  {
+    id: "kiem_trach_am_binh_tuan_dem",
+    name: "Hai Âm Binh Tuần Đêm",
+    mapId: "kiem_trach",
+    minStep: 28,
+    maxStep: 30,
+    tier: "normal",
+    foes: [{ kind: "am_binh", count: 2 }],
+  },
+  {
+    id: "kiem_trach_thiet_giap_gac_cot",
+    name: "Thiết Giáp Âm Binh Gác Cột Đá",
+    mapId: "kiem_trach",
+    minStep: 28,
+    maxStep: 30,
+    tier: "normal",
+    foes: [{ kind: "thiet_giap_am_binh", count: 1 }],
+  },
+  {
+    id: "kiem_trach_ho_lac_kiem_mo",
+    name: "Ba Hổ Hoang Lạc Vào Kiếm Mộ",
+    mapId: "kiem_trach",
+    minStep: 28,
+    maxStep: 30,
+    tier: "elite",
+    foes: [{ kind: "ho", count: 3 }],
+  },
+  {
+    id: "kiem_trach_ho_phap_duoi_khe",
+    name: "Huyết Ma Hộ Pháp Bày Trận Dưới Khe",
+    mapId: "kiem_trach",
+    minStep: 28,
+    maxStep: 30,
+    tier: "leader",
+    foes: [{ kind: "huyet_ma_ho_phap", count: 1 }],
   },
 ];
 

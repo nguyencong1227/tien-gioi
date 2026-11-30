@@ -45,10 +45,10 @@ describe("dữ liệu chặn đường: khung", () => {
 });
 
 describe("dữ liệu chặn đường THẬT: bầy kẻ chặn đường (CD5b #1065)", () => {
-  it("41 bầy; độ phủ ĐỦ cả ba bậc của MỌI bản đồ ĐÃ CÓ chặn đường (Lang Hoang và Uy Vân Kinh do A nhập thay D / E / G đang tắt, #1466; Triều Khư và U Hồn Điện do A nhập ở lát chặn đường #1663); Kiếm Trạch và Thiên Môn Hạ (đợt 3, #1703) mới ĐĂNG KÝ nên thiếu đúng 12 chỗ (cảnh + bầy x ba bậc x hai bản đồ) cho tới lát 9-D / 10-D; CẦM ĐẦU của Lạc Hà đã đủ (G bổ sung Thanh Xà, CD5 #1065)", () => {
-    expect(AMBUSH_FOES.length).toBe(41);
-    // bản đồ ĐÃ có dữ liệu thì phải đủ (rỗng); chỗ thiếu CHỈ được là hai bản đồ đợt 3 chưa nhập chặn đường (xoá dòng này ở lát 9-D / 10-D khi có cảnh + bầy)
-    const thieuDot3 = ["kiem_trach", "thien_mon_ha"].flatMap((m) =>
+  it("45 bầy; độ phủ ĐỦ cả ba bậc của MỌI bản đồ ĐÃ CÓ chặn đường (Lang Hoang và Uy Vân Kinh do A nhập thay D / E / G đang tắt, #1466; Triều Khư và U Hồn Điện do A nhập ở lát chặn đường #1663; Kiếm Trạch do A nhập ở lát 9-E #1703); Thiên Môn Hạ (đợt 3) mới ĐĂNG KÝ nên thiếu đúng 6 chỗ (cảnh + bầy x ba bậc) cho tới lát 10-D; CẦM ĐẦU của Lạc Hà đã đủ (G bổ sung Thanh Xà, CD5 #1065)", () => {
+    expect(AMBUSH_FOES.length).toBe(45);
+    // bản đồ ĐÃ có dữ liệu thì phải đủ (rỗng); chỗ thiếu CHỈ được là Thiên Môn Hạ (đợt 3, chưa nhập chặn đường: xoá dòng này ở lát 10-D khi có cảnh + bầy)
+    const thieuDot3 = ["thien_mon_ha"].flatMap((m) =>
       ["normal", "elite", "leader"].flatMap((t) => [
         `${m} / ${t}: thiếu cảnh`,
         `${m} / ${t}: thiếu bầy`,
@@ -60,7 +60,7 @@ describe("dữ liệu chặn đường THẬT: bầy kẻ chặn đường (CD5b
       ambushCoverageViolations(
         undefined,
         undefined,
-        MAPS.map((m) => m.id).filter((id) => id !== "kiem_trach" && id !== "thien_mon_ha"),
+        MAPS.map((m) => m.id).filter((id) => id !== "thien_mon_ha"),
       ),
     ).toEqual([]);
   });
@@ -78,10 +78,11 @@ describe("dữ liệu chặn đường THẬT: bầy kẻ chặn đường (CD5b
     }
   });
 
-  it("Luyện Hư (bậc 22-24) / Hợp Thể (bậc 25-27): Triều Khư và U Hồn Điện mỗi nơi hai bầy thường + một tinh anh + một cầm đầu; khoảng bậc đúng một cảnh giới; trần cấp 24 / 27 giữ; cảnh dùng đúng bản đồ và phủ đủ ba mức", () => {
+  it("Luyện Hư (bậc 22-24) / Hợp Thể (bậc 25-27) / Đại Thừa (bậc 28-30): Triều Khư, U Hồn Điện và Kiếm Trạch mỗi nơi hai bầy thường + một tinh anh + một cầm đầu; khoảng bậc đúng một cảnh giới; trần cấp 24 / 27 / 30 giữ; cảnh dùng đúng bản đồ và phủ đủ ba mức", () => {
     for (const [mapId, realm] of [
       ["trieu_khu", 6],
       ["u_hon_dien", 7],
+      ["kiem_trach", 8],
     ] as const) {
       const gs = AMBUSH_FOES.filter((g) => g.mapId === mapId);
       expect(gs.map((g) => g.tier).sort(), mapId).toEqual(["elite", "leader", "normal", "normal"]);
@@ -98,7 +99,14 @@ describe("dữ liệu chặn đường THẬT: bầy kẻ chặn đường (CD5b
       // cảnh gắn đúng MỘT bản đồ: không dùng chung cảnh của bản đồ khác (hộp thoại nhắc đúng địa danh)
       for (const c of scenes) expect(c.mapIds, c.id).toEqual([mapId]);
     }
-    expect([stepOf(6, 0), stepOf(6, 2), stepOf(7, 0), stepOf(7, 2)]).toEqual([22, 24, 25, 27]);
+    expect([
+      stepOf(6, 0),
+      stepOf(6, 2),
+      stepOf(7, 0),
+      stepOf(7, 2),
+      stepOf(8, 0),
+      stepOf(8, 2),
+    ]).toEqual([22, 24, 25, 27, 28, 30]);
   });
 
   it("khoảng bậc HẸP (<= 5 bậc): `payRewards` chưa giảm tu vi theo chênh bậc nên người bậc cao hơn nhiều vẫn nhận đủ", () => {
