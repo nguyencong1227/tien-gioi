@@ -9,6 +9,7 @@
 import { REALMS, expToNext, stepOf } from "./realms";
 import { ENGRAVE_COSTS, sanitizeEngraved, skillOf } from "./skills";
 import { sanitizeSocial, type SoulSocial } from "./social-soul";
+import { sanitizeFinalChoice, type SoulFinalChoice } from "./final-choice";
 
 // ---------------------------------------------------------------------------------------------------------------
 // Duyên (điểm luân hồi)
@@ -296,6 +297,8 @@ export interface Soul {
    * chưa dùng tính năng này giữ nguyên); ghi qua `socialTrack` / `socialGrant` / `socialPkRecord`, đọc qua `sanitizeSocial` (đã nằm trong `sanitizeSoul`).
    */
   social?: SoulSocial;
+  /** Lựa chọn cuối của truyện (chương 10, #1703 lát 10-E, `final-choice.ts`): TUỲ CHỌN (chưa chọn / file cũ = vắng), mỗi kiếp một lần, ghi bởi máy chủ trong `SoulStore.update`. */
+  finalChoice?: SoulFinalChoice;
   createdAt: string;
   updatedAt: string;
 }
@@ -363,6 +366,8 @@ export function sanitizeSoul(raw: unknown, now = ""): Soul | null {
   }
   const social = sanitizeSocial(r.social); // M9: tuỳ chọn, không tin file
   if (social) soul.social = social;
+  const finalChoice = sanitizeFinalChoice(r.finalChoice); // #1703 lát 10-E: tuỳ chọn, không tin file
+  if (finalChoice) soul.finalChoice = finalChoice;
   soul.updatedAt = str(r.updatedAt, 40) || soul.createdAt;
   return soul;
 }
