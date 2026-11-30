@@ -12,7 +12,7 @@ Quy trình quản lý bản đồ của Tiên Giới tuân thủ nguyên tắc *
 2. **Bản chạy Logic** (`shared/maps/<id>.logic.json`): Chỉ chứa lớp `logic` + `objects`, phục vụ server và hàm `getMap(id)` đồng bộ ở client.
 3. **Bản chạy Hình ảnh** (`client/public/packs/map-<id>/visual.json`): Chứa các lớp `ground`, `decor`, `over` và tileset nhúng đùn mép (extruded), phục vụ client tải theo nhu cầu qua cơ chế Pack.
 
-Bộ công cụ cung cấp 3 lệnh chính:
+Bộ công cụ cung cấp 3 lệnh chính (cộng `map:scan` để KHỞI TẠO bản đồ mới, mục 7):
 - `npm run map:check -w server`: Kiểm tra toàn diện tính toàn vẹn, tính liên thông, cổng kết nối và các lớp hình.
 - `npm run map:build -w server`: Tự động sinh các lớp hình bo góc từ ma trận logic bằng Wang blob 47 ô.
 - `npm run map:show -w server`: Trực quan hoá bản đồ dạng ASCII ra terminal hoặc xuất ảnh PNG xem trước.
@@ -152,3 +152,25 @@ Hai bản đồ cuối làm theo hai PR tệp của B rồi hai PR đăng ký c�
 - `npm run map:check -w server`, `map:bake -- --check`, `map:build -- --check`, `check:content`, `check:credits`.
 - **Chrome thật: `node client/scripts/check-map-zoom.mjs`** (KHÔNG nằm trong CI / nightly): thêm bản đồ làm sơ đồ nối dài ra và từng đẩy bản đồ lớn xuống dưới màn hình điện thoại (#1489); chụp ảnh thật bằng `snap-ban-do-cay.mjs --maps <id>` rồi chỉnh ánh sáng / kiểu theo ảnh.
 - Đột biến cho mọi test mới (commit mã thật TRƯỚC): tệp bỏ `monsterCap`, sổ dán sai cổng, quên dòng `map-files.ts`, xoá màu bảng phong cách.
+
+---
+
+## 7. Khởi tạo bản đồ thường MỚI: `map:scan` (quét seed + dựng tệp soạn; #1701)
+
+Công cụ thay cho đoạn "quét seed rồi dựng tệp tạm" mà mỗi bản đồ mới từng phải viết lại bằng tay (bản ở `/tmp` mất khi máy khởi động lại). Lõi thuần ở `server/src/systems/map-scan.ts` (có test), vỏ dòng lệnh ở `server/scripts/map-scan.ts`. Khuôn là khuôn của #1662: **128 x 112 ô, trạm an toàn phía nam (`cx` 64, `cy` 98, r = 5), cổng nam ở hàng 108, cổng bắc ở hàng 3**, cổng r = 64 px, `safeR` = 192 px.
+
+1. **Quét seed theo "kiểu"** (bộ sinh theo seed là bộ sinh của game: cùng seed cho cùng ô):
+   ```bash
+   npm run map:scan -w server -- scan <kiểu> [--from N] [--count N] [--top N]
+   ```
+   Kiểu (`SCAN_STYLES`): `ngap` (Triều Khư: nhiều nước), `sa` (U Hồn Điện: sa mạc), `kiem` (Kiếm Trạch: đất xám, cây dày), `bang` (Thiên Môn Hạ: băng). In `top` seed có tỉ lệ nước / cát / đá / cây gần kiểu nhất, đi bộ tới được >= 95 % ô từ trạm VÀ có đường đất rộng hai ô ở cả hai hàng cổng. Quét 4000 seed mất khoảng 30 giây. Bộ sinh hiếm khi cho hơn ~16 % cây, nên đừng đặt mục tiêu cao hơn mức đạt được.
+2. **Dựng tệp soạn** từ seed đã chọn:
+   ```bash
+   npm run map:scan -w server -- make <id> --seed N --name "Tên" --town-name "Tên trạm" --wild-name "Tên vùng hoang" \
+     [--south "id|Tên cổng|toMap|toPortal"] [--north "id|Tên cổng|toMap|toPortal"] [--out <thư mục>] [--force]
+   ```
+   Ghi `shared/maps/<id>.logic.json` với `handEdited` = true và `monsterCap` rỗng (đúng điều mục 6.2 bước 3 đòi) và in toạ độ từng cổng (px thế giới) để dán vào mô tả PR. Chỗ xuất hiện (`spawn`) tự chọn cách tâm cổng 4-6 ô về phía trong bản đồ, lệch ngang 0 / ±16 / ±32 px cho tới khi `GameMap` dựng không ném lỗi. Bỏ `--north` (hoặc `--south`) thì bản đồ không có cổng phía đó. Không ghi đè tệp có sẵn trừ khi có `--force`.
+3. Rồi theo mục 5 / 6: `npm run map:build -w server -- <id>` (sinh `<id>.json` + lớp hình), bảng màu, `node client/scripts/build-packs.mjs`, `map:check`...
+
+Cổng đích CHƯA đăng ký làm `map:check` đỏ (mục 6.1 bước 4): với bản đồ nối tiếp, soạn tệp thật nhưng GHI cổng kia vào mô tả PR cho A đăng ký.
+

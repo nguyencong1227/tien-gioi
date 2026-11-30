@@ -56,6 +56,7 @@
     "map:check": "tsx scripts/map-check.ts",
     "map:build": "tsx scripts/map-build.ts",
     "map:show": "tsx scripts/map-show.ts",
+    "map:scan": "tsx scripts/map-scan.ts",
     "e2e:doc-duoc": "tsx scripts/e2e-doc-duoc.ts",
     "e2e:inv-select": "node ../client/scripts/check-inv-select.mjs",
     "e2e:move-keys": "node ../client/scripts/check-move-keys.mjs",
