@@ -650,6 +650,44 @@ async function main() {
     await crossPortal("trieu_khu_nam", "uy_van");
     ok("qua lại thông suốt Uy Vân Kinh <-> Triều Khư <-> U Hồn Điện");
 
+    // 4d (mục 75 đợt 3, #1703): chuỗi U Hồn Điện -> Kiếm Trạch -> Thiên Môn Hạ rồi quay về (đi và về). Như 4c, KHÔNG đi bộ xuyên cả bản đồ: mỗi chặng vào lại bằng nhân vật đã lưu ĐỨNG CẠNH cổng cần qua,
+    // chỉ đi bộ vài ô tới tâm cổng; mỗi bản đồ đích dựng đủ lớp hình + texture (`checkDest`)
+    const uhBacPortal = getMap("u_hon_dien")!.portal("u_hon_dien_bac")!;
+    const ktBacPortal = getMap("kiem_trach")!.portal("kiem_trach_bac")!;
+    const ktNamPortal = getMap("kiem_trach")!.portal("kiem_trach_nam")!;
+    await enterSaved(
+      "Canh UH Bac",
+      "e2e_secret_cc_9999999999999",
+      "u_hon_dien",
+      uhBacPortal.spawn,
+      "U Hon Dien",
+    );
+    await walkToPortal("u_hon_dien_bac");
+    await crossPortal("u_hon_dien_bac", "kiem_trach");
+    await checkDest("kiem_trach");
+    await enterSaved(
+      "Canh KT Bac",
+      "e2e_secret_cc_1010101010101",
+      "kiem_trach",
+      ktBacPortal.spawn,
+      "Kiem Trach",
+    );
+    await walkToPortal("kiem_trach_bac");
+    await crossPortal("kiem_trach_bac", "thien_mon_ha");
+    await checkDest("thien_mon_ha");
+    await walkToPortal("thien_mon_ha_nam");
+    await crossPortal("thien_mon_ha_nam", "kiem_trach");
+    await enterSaved(
+      "Canh KT Nam",
+      "e2e_secret_cc_1212121212121",
+      "kiem_trach",
+      ktNamPortal.spawn,
+      "Kiem Trach",
+    );
+    await walkToPortal("kiem_trach_nam");
+    await crossPortal("kiem_trach_nam", "u_hon_dien");
+    ok("qua lại thông suốt U Hồn Điện <-> Kiếm Trạch <-> Thiên Môn Hạ");
+
     must(T.errors.length === 0, `0 lỗi console / exception (${T.errors.slice(0, 2).join(" | ")})`);
     ok("0 lỗi console / exception");
     out("\n=== E2E CHUYỂN CẢNH QUA CỔNG ĐẠT ===");

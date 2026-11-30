@@ -3409,6 +3409,7 @@ export class WorldScene extends Phaser.Scene {
       btn.style.gridColumn = String(c.col);
       btn.style.gridRow = String(c.row);
       btn.textContent = n.name;
+      btn.title = n.name; // tên đầy đủ khi nút bị cắt bằng dấu ba chấm (điện thoại ngang, MƯỜI nút)
       if (n.mapId === this.map.def.id) {
         btn.setAttribute("aria-current", "location");
         const here = document.createElement("small");

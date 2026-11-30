@@ -172,4 +172,40 @@ export const WEATHER_RECIPES: readonly FxRecipe[] = [
       zone: { w: 1200, h: 700 },
     },
   },
+  {
+    // Mưa tro rơi XIÊN và nhanh trên chiến trường (Kiếm Trạch, mục 75 đợt 3 / #1703: công thức TẠM do A đặt, B chỉnh khi có ảnh thật): hạt nhỏ xám thép, rơi nhanh hơn tro bay chậm của Hắc Phong, hơi xiên theo gió
+    id: "weather-ashrain",
+    priority: 0,
+    particles: {
+      frames: ["dot"],
+      count: WEATHER_COUNT,
+      lifespan: { min: 900, max: 1400 },
+      speed: { min: 140, max: 220 },
+      angle: { min: 70, max: 100 },
+      scale: { start: 0.2, end: 0.1 },
+      alpha: { start: 0.7, end: 0 },
+      tint: 0x9aa4ad,
+      blend: "normal",
+      gravityY: 30,
+      zone: { w: 1200, h: 700 },
+    },
+  },
+  {
+    // Hào quang vàng nhạt rơi CHẬM từ cánh cửa trời (Thiên Môn Hạ, mục 75 đợt 3 / #1703: công thức TẠM do A đặt, B chỉnh khi có ảnh thật): đốm sáng cộng màu, lâu, mờ dần, trôi nhẹ xuống
+    id: "weather-glow",
+    priority: 0,
+    particles: {
+      frames: ["spark", "dot"],
+      count: WEATHER_COUNT,
+      lifespan: { min: 2800, max: 4000 },
+      speed: { min: 8, max: 24 },
+      angle: { min: 60, max: 120 },
+      scale: { start: 0.35, end: 0.1 },
+      alpha: { start: 0.8, end: 0 },
+      tint: 0xf2e3a0,
+      blend: "add",
+      gravityY: 6,
+      zone: { w: 1200, h: 700 },
+    },
+  },
 ];

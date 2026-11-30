@@ -18,6 +18,8 @@ export const WEATHER_RECIPE: Readonly<Record<Exclude<WeatherKind, "none">, strin
   ember: "weather-ember",
   mist: "weather-mist",
   sand: "weather-sand",
+  ashrain: "weather-ashrain",
+  glow: "weather-glow",
 };
 
 /** Cận dưới của nhịp phát (ms): tốc độ rất cao cũng không phát dày hơn mức này. */
