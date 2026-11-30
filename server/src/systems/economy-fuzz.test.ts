@@ -928,7 +928,8 @@ describe("kinh tế: chuỗi thao tác ngẫu nhiên không sinh thêm / làm m�
 
   it("bộ thao tác thật sự chạm tới các nhánh quan trọng (mua / bán / nhặt / mặc / đổi / rèn / trả nhiệm vụ đều xảy ra)", () => {
     const seen: Record<string, number> = {};
-    for (const seed of SEEDS.slice(0, 12)) {
+    // 16 hạt (trước 12): RECIPES tăng (59) làm xác suất bốc đúng công thức vừa đủ nguyên liệu nhỏ đi, 12 hạt cố định có thể không có lần rèn nào (#1663 lát 7-B1)
+    for (const seed of SEEDS.slice(0, 16)) {
       const { w, rand, steps } = makeFuzz(seed);
       for (let i = 0; i < STEPS; i++) {
         const step = steps[Math.floor(rand() * steps.length)]!();

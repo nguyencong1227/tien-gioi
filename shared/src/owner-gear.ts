@@ -68,6 +68,21 @@ export const OWNER_GEAR_ITEMS: ItemDef[] = [
       reqTier: 0,
     },
   ),
+  // Bộ VI (Luyện Hư sơ kỳ, #1663 lát 7-B1): rèn ở thợ rèn Hải Lão Thiết (`tho_ren_ben_vong_xuyen`, Bến Vong Xuyên) từ gân giao hàn + xác trầm hồ. Giáp +1 theo bậc; TỐC ĐỘ GIỮ +24 như bộ IV / V
+  // (`docs/KHUNG_HOA_THAN.md` mục 4.2: tốc độ không tăng thêm sau Nguyên Anh)
+  equip(
+    "trieu_hanh_ngoa",
+    "Triều Hành Ngoa",
+    4,
+    "Hài bện bằng gân giao hàn, đạp bùn triều mà không lún, nước rút tới đâu chân tới đó.",
+    0x4f8aa0,
+    {
+      slot: "boots",
+      stats: { speed: 24, guard: 8 },
+      reqRealm: 6,
+      reqTier: 0,
+    },
+  ),
   // ---------- Ngọc bội: khí huyết + linh lực (Kim Đan trở lên thêm giảm hồi chiêu) ----------
   equip("tho_nguyet_boi", "Thố Nguyệt Bội", 1, "Ngọc bội trắng như trăng thố.", 0xd8d4c4, {
     slot: "jade",
@@ -125,6 +140,20 @@ export const OWNER_GEAR_ITEMS: ItemDef[] = [
       slot: "jade",
       stats: { hp: 719, mp: 193, cdr: 7 },
       reqRealm: 5,
+      reqTier: 0,
+    },
+  ),
+  // Bộ VI (Luyện Hư sơ kỳ, #1663 lát 7-B1): hp 719 -> 1.282 và mp 193 -> 294 theo tỉ lệ khung (x1,78 / x1,52: cùng tỉ lệ bào / phù VI so với bộ V); giảm hồi chiêu +1 theo bậc
+  equip(
+    "vong_xuyen_boi",
+    "Vong Xuyên Bội",
+    4,
+    "Ngọc bội mài từ lân giao, nước bến Vong Xuyên cũng không làm nó vẩn đục.",
+    0x3a7a9a,
+    {
+      slot: "jade",
+      stats: { hp: 1282, mp: 294, cdr: 8 },
+      reqRealm: 6,
       reqTier: 0,
     },
   ),
@@ -194,6 +223,8 @@ export const OWNER_GEAR_VALUE: Record<string, number> = {
   han_tinh_boi: 12000,
   huyet_anh_ngoa: 33600, // bộ V (D1 lát D2): ~x2,8 bộ IV như kiếm / bào / phù V; luôn thấp hơn phí rèn + nguyên liệu
   huyet_tinh_boi: 33600,
+  trieu_hanh_ngoa: 94080, // bộ VI (#1663 lát 7-B1): ~x2,8 bộ V như kiếm / bào / phù VI; luôn thấp hơn phí rèn + nguyên liệu
+  vong_xuyen_boi: 94080,
   ho_than_an: 2000,
   hap_linh_chau: 2000,
   xich_diem_an: 4500,
