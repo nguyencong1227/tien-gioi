@@ -124,13 +124,14 @@ export function ambushRollP(danger: unknown): number {
 export type AmbushPriceStage = "offer" | "mid";
 
 /**
- * Tu vi / PHÚT của người săn quái tốt nhất ở từng bậc (thang `stepOf`, 0 = Phàm Nhân ... 18 = Nguyên Anh tầng cuối): thước đo chung cho giá bỏ chạy và thưởng thắng, để "N phút" nghĩa là
+ * Tu vi / PHÚT của người săn quái tốt nhất ở từng bậc (thang `stepOf`, 0 = Phàm Nhân ... 33 = Độ Kiếp tầng cuối: ĐỦ mọi bậc của `REALMS`, #1663; bản cũ chỉ tới bậc 18 nên từ Hóa Thần trở lên giá và thưởng bị kẹp ở 396 trong khi số thật là 316 / 232 / 146 ở bậc 19-21 và ~147 từ bậc 22): thước đo chung cho giá bỏ chạy và thưởng thắng, để "N phút" nghĩa là
  * N phút săn quái ở CHÍNH bậc đó (thời gian săn đầy một thanh tu vi khác nhau tới ~160 lần giữa Luyện Khí và Nguyên Anh nên giá theo % thanh không dùng được: 5% thanh = 0,3 phút săn ở
  * Luyện Khí tầng 3 nhưng 48 phút ở Nguyên Anh tầng cuối). SINH từ mô phỏng (`bestOption` của `server/src/balance/simulate.ts`): `chan-duong.test.ts` buộc bảng này khớp bản sinh, đổi số liệu quái / đồ
  * làm lệch thì test đỏ và in ra bảng đúng để dán lại.
  */
 export const AMBUSH_HUNT_EXP_PER_MIN: readonly number[] = [
-  30, 48, 51, 54, 57, 59, 89, 107, 113, 120, 134, 139, 124, 507, 523, 536, 552, 475, 396,
+  30, 48, 51, 54, 57, 59, 89, 107, 113, 120, 134, 139, 124, 507, 523, 536, 552, 475, 396, 316, 232,
+  146, 147, 147, 147, 148, 148, 149, 149, 149, 149, 149, 149, 149,
 ];
 
 /** Tu vi / phút săn ở bậc `step` (kẹp vào bảng: bậc ngoài bảng lấy bậc gần nhất; không phải số hữu hạn -> bậc 0). Thuần. */
@@ -140,13 +141,14 @@ export function ambushHuntExpPerMin(step: unknown): number {
 }
 
 /**
- * Linh thạch / phút của người săn quái tốt nhất ở từng bậc (thang `stepOf`, 0 = Phàm Nhân ... 18 = Nguyên Anh tầng cuối): thước đo chung cho giá bỏ chạy và thưởng thắng
+ * Linh thạch / phút của người săn quái tốt nhất ở từng bậc (thang `stepOf`, 0 = Phàm Nhân ... 33 = Độ Kiếp tầng cuối, đủ mọi bậc của `REALMS` như `AMBUSH_HUNT_EXP_PER_MIN`): thước đo chung cho giá bỏ chạy và thưởng thắng
  * Linh thạch, để "N phút" nghĩa là N phút săn quái ở CHÍNH bậc đó (giống `AMBUSH_HUNT_EXP_PER_MIN` cho tu vi). SINH từ cùng mô phỏng (`monsterEconomy.totalCoinPerHour / 60`
  * của người săn quái tốt nhất mỗi bậc trong `server/src/balance/simulate.ts`: best coin hunter = best exp hunter ở mọi bậc, nên tỉ lệ coin/tu vi gần như không đổi theo bậc);
  * `chan-duong.test.ts` buộc bảng này khớp bản sinh, đổi số liệu quái / đồ làm lệch thì test đỏ và in ra bảng đúng để dán lại. CD6b chốt (comment #1066 7078639156).
  */
 export const AMBUSH_HUNT_COIN_PER_MIN: readonly number[] = [
-  18, 23, 25, 27, 28, 30, 50, 63, 68, 73, 84, 87, 91, 265, 274, 281, 291, 294, 297,
+  18, 23, 25, 27, 28, 30, 50, 63, 68, 73, 84, 87, 91, 265, 274, 281, 291, 294, 297, 303, 305, 307,
+  310, 310, 311, 313, 313, 314, 314, 315, 315, 315, 316, 316,
 ];
 
 /** Linh thạch / phút săn ở bậc `step` (kẹp vào bảng: bậc ngoài bảng lấy bậc gần nhất; không phải số hữu hạn -> bậc 0). Thuần. */

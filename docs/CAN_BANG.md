@@ -1259,26 +1259,26 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 | han_van_nha_gio | han_van | 16 | thường | Phong Nha x1 | 100% / 0% / 0% | 100% / 0% / 0% | 12 s | 2.208 + 1.164 | 1.656 + 873 | 3,8 ph |
 | han_van_soi_tuyet | han_van | 16 | tinh anh | Hôi Lang x3 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 3.312 + 1.746 | 1.656 + 873 | 5,9 ph |
 | han_van_yeu_vuong | han_van | 16 | kẻ cầm đầu | Xích Mãng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 5.520 + 2.910 | 1.656 + 873 | 9,8 ph |
-| lang_hoang_huyet_nguyet_le | lang_hoang | 19 | thường | Huyết Nguyệt Lang x1 | 100% / 0% / 0% | 100% / 0% / 0% | 9 s | 1.584 + 1.188 | 1.188 + 891 | 4,9 ph |
-| lang_hoang_da_lang_doi | lang_hoang | 19 | thường | Dã Lang x2 | 100% / 0% / 0% | 100% / 0% / 0% | 15 s | 1.584 + 1.188 | 1.188 + 891 | 4,8 ph |
-| lang_hoang_soi_vay | lang_hoang | 19 | tinh anh | Hôi Lang x3 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 2.376 + 1.782 | 1.188 + 891 | 7,4 ph |
-| lang_hoang_yeu_vuong | lang_hoang | 19 | kẻ cầm đầu | Hắc Giao x1 | 100% / 0% / 0% | 100% / 0% / 0% | 103 s | 3.960 + 2.970 | 1.188 + 891 | 10,8 ph |
-| uy_van_cuong_thi_le | uy_van | 19 | thường | Cương Thi x1 | 100% / 0% / 0% | 100% / 0% / 0% | 32 s | 1.584 + 1.188 | 1.188 + 891 | 4,5 ph |
-| uy_van_de_tu_doi | uy_van | 19 | thường | Luyện Huyết Đệ Tử x2 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 1.584 + 1.188 | 1.188 + 891 | 4,8 ph |
-| uy_van_ho_te_mau | uy_van | 19 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 2.376 + 1.782 | 1.188 + 891 | 7,4 ph |
-| uy_van_yeu_vuong | uy_van | 19 | kẻ cầm đầu | Hắc Giao x1 | 100% / 0% / 0% | 100% / 0% / 0% | 103 s | 3.960 + 2.970 | 1.188 + 891 | 10,8 ph |
-| trieu_khu_nich_hon_len_thuyen | trieu_khu | 22 | thường | Nịch Hồn x1 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 1.584 + 1.188 | 1.188 + 891 | 10,7 ph |
-| trieu_khu_hai_u_linh_don_khach | trieu_khu | 22 | thường | Hải U Linh x1 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 1.584 + 1.188 | 1.188 + 891 | 10,6 ph |
-| trieu_khu_soi_canh_nguoi_troi | trieu_khu | 22 | tinh anh | Hôi Lang x3 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 2.376 + 1.782 | 1.188 + 891 | 16,1 ph |
-| trieu_khu_giao_chan_ben | trieu_khu | 22 | kẻ cầm đầu | Hắc Giao x1 | 100% / 0% / 0% | 100% / 0% / 0% | 60 s | 3.960 + 2.970 | 1.188 + 891 | 26 ph |
-| u_hon_dien_sa_hat_doi | u_hon_dien | 25 | thường | Sa Hạt x2 | 100% / 0% / 0% | 100% / 0% / 0% | 17 s | 1.584 + 1.188 | 1.188 + 891 | 10,4 ph |
-| u_hon_dien_thiet_giap_gac_mo | u_hon_dien | 25 | thường | Thiết Giáp Hạt x1 | 100% / 0% / 0% | 100% / 0% / 0% | 34 s | 1.584 + 1.188 | 1.188 + 891 | 10,1 ph |
-| u_hon_dien_ho_bam_phan_do | u_hon_dien | 25 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 5 s | 2.376 + 1.782 | 1.188 + 891 | 16 ph |
-| u_hon_dien_lao_ma_cho_chet | u_hon_dien | 25 | kẻ cầm đầu | Huyết Hải Lão Ma x1 | 100% / 0% / 0% | 100% / 0% / 0% | 47 s | 3.960 + 2.970 | 1.188 + 891 | 26 ph |
+| lang_hoang_huyet_nguyet_le | lang_hoang | 19 | thường | Huyết Nguyệt Lang x1 | 100% / 0% / 0% | 100% / 0% / 0% | 9 s | 1.264 + 1.212 | 948 + 909 | 3,8 ph |
+| lang_hoang_da_lang_doi | lang_hoang | 19 | thường | Dã Lang x2 | 100% / 0% / 0% | 100% / 0% / 0% | 15 s | 1.264 + 1.212 | 948 + 909 | 3,7 ph |
+| lang_hoang_soi_vay | lang_hoang | 19 | tinh anh | Hôi Lang x3 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 1.896 + 1.818 | 948 + 909 | 5,9 ph |
+| lang_hoang_yeu_vuong | lang_hoang | 19 | kẻ cầm đầu | Hắc Giao x1 | 100% / 0% / 0% | 100% / 0% / 0% | 103 s | 3.160 + 3.030 | 948 + 909 | 8,3 ph |
+| uy_van_cuong_thi_le | uy_van | 19 | thường | Cương Thi x1 | 100% / 0% / 0% | 100% / 0% / 0% | 32 s | 1.264 + 1.212 | 948 + 909 | 3,5 ph |
+| uy_van_de_tu_doi | uy_van | 19 | thường | Luyện Huyết Đệ Tử x2 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 1.264 + 1.212 | 948 + 909 | 3,8 ph |
+| uy_van_ho_te_mau | uy_van | 19 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 1.896 + 1.818 | 948 + 909 | 5,9 ph |
+| uy_van_yeu_vuong | uy_van | 19 | kẻ cầm đầu | Hắc Giao x1 | 100% / 0% / 0% | 100% / 0% / 0% | 103 s | 3.160 + 3.030 | 948 + 909 | 8,3 ph |
+| trieu_khu_nich_hon_len_thuyen | trieu_khu | 22 | thường | Nịch Hồn x1 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 588 + 1.240 | 441 + 930 | 3,9 ph |
+| trieu_khu_hai_u_linh_don_khach | trieu_khu | 22 | thường | Hải U Linh x1 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 588 + 1.240 | 441 + 930 | 3,8 ph |
+| trieu_khu_soi_canh_nguoi_troi | trieu_khu | 22 | tinh anh | Hôi Lang x3 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 882 + 1.860 | 441 + 930 | 5,9 ph |
+| trieu_khu_giao_chan_ben | trieu_khu | 22 | kẻ cầm đầu | Hắc Giao x1 | 100% / 0% / 0% | 100% / 0% / 0% | 60 s | 1.470 + 3.100 | 441 + 930 | 9 ph |
+| u_hon_dien_sa_hat_doi | u_hon_dien | 25 | thường | Sa Hạt x2 | 100% / 0% / 0% | 100% / 0% / 0% | 17 s | 592 + 1.252 | 444 + 939 | 3,7 ph |
+| u_hon_dien_thiet_giap_gac_mo | u_hon_dien | 25 | thường | Thiết Giáp Hạt x1 | 100% / 0% / 0% | 100% / 0% / 0% | 34 s | 592 + 1.252 | 444 + 939 | 3,4 ph |
+| u_hon_dien_ho_bam_phan_do | u_hon_dien | 25 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 5 s | 888 + 1.878 | 444 + 939 | 5,9 ph |
+| u_hon_dien_lao_ma_cho_chet | u_hon_dien | 25 | kẻ cầm đầu | Huyết Hải Lão Ma x1 | 100% / 0% / 0% | 100% / 0% / 0% | 47 s | 1.480 + 3.130 | 444 + 939 | 9,2 ph |
 
 ### 3. Tu vi / phút so với săn quái
 
-Khoảng giữa hai lần bị chặn ước tính 14,7 phút (hồi tối thiểu 8 phút + quãng đi bộ tới lần tung trúng kế, 50% thời gian đi bộ). Tu vi / phút tăng thêm so với chỉ săn quái, trộn theo `AMBUSH_TIER_WEIGHTS` (thường 70 / tinh anh 25 / kẻ cầm đầu 5): **41%** (mục tiêu 20%-40%, không hơn bí cảnh). Chưa tính đồ rơi và sách chiêu (chưa có: `AMBUSH_LOOT`).
+Khoảng giữa hai lần bị chặn ước tính 14,7 phút (hồi tối thiểu 8 phút + quãng đi bộ tới lần tung trúng kế, 50% thời gian đi bộ). Tu vi / phút tăng thêm so với chỉ săn quái, trộn theo `AMBUSH_TIER_WEIGHTS` (thường 70 / tinh anh 25 / kẻ cầm đầu 5): **30%** (mục tiêu 20%-40%, không hơn bí cảnh). Chưa tính đồ rơi và sách chiêu (chưa có: `AMBUSH_LOOT`).
 
 Theo từng cảnh giới (thưởng và giá tính bằng phút săn của bậc, nên các hàng gần nhau; lệch nhiều là do bầy / tỉ lệ thắng của cảnh giới đó):
 
@@ -1289,9 +1289,9 @@ Theo từng cảnh giới (thưởng và giá tính bằng phút săn của bậ
 | Trúc Cơ | 26% | 38% | -23% | **26%** |
 | Kim Đan | 24% | 37% | 65% | **29%** |
 | Nguyên Anh | 25% | 40% | 66% | **31%** |
-| Hóa Thần | 32% | 50% | 66% | **38%** |
-| Luyện Hư | 72% | 109% | 165% | **86%** |
-| Hợp Thể | 68% | 108% | 167% | **83%** |
+| Hóa Thần | 25% | 40% | 50% | **30%** |
+| Luyện Hư | 26% | 40% | 57% | **31%** |
+| Hợp Thể | 24% | 40% | 59% | **30%** |
 
 Giá bỏ chạy bằng tu vi: 2 phút (hộp thoại) / 3 phút (giữa trận); thưởng tu vi thắng: thường 4 phút / tinh anh 6 phút / kẻ cầm đầu 10 phút (phút săn của bậc người chơi; bảng tu vi / phút săn `AMBUSH_HUNT_EXP_PER_MIN` sinh từ mô phỏng). Giá bị kẹp bởi tu vi đang có trong thanh (không bao giờ rớt cảnh giới).
 
@@ -1348,8 +1348,6 @@ Cảnh báo (không chặn):
 - bầy trieu_khu_soi_canh_nguoi_troi: trận 6 giây (khung 30-70 giây)
 - bầy u_hon_dien_sa_hat_doi: trận 17 giây (khung 30-70 giây)
 - bầy u_hon_dien_ho_bam_phan_do: trận 5 giây (khung 30-70 giây)
-- cảnh giới Luyện Hư: tu vi / phút tăng 86% ngoài mục tiêu 20-40%
-- cảnh giới Hợp Thể: tu vi / phút tăng 83% ngoài mục tiêu 20-40%
 
 
 ## Cân bằng chiêu thức, ngũ hành và trạng thái (M7, #510)
