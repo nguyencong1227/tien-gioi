@@ -6,6 +6,7 @@ import {
   FINAL_CHOICES,
   FINAL_CHOICE_DEFS,
   FINAL_CHOICE_KIEP_MAX,
+  FINAL_CHOICE_MSG,
   FINAL_CHOICE_NPC_LINES,
   FINAL_CHOICE_QUEST_ID,
   NPC_BY_ID,
@@ -144,6 +145,15 @@ describe("luật chọn: mỗi kiếp một lần, sau khi trả nhiệm vụ cu
     for (const k of [0, -1, 1.5, NaN, Infinity])
       expect(canFinalChoose(true, undefined, k), String(k)).toBe(false);
     expect(canFinalChoose(false, ch(1), 3)).toBe(false);
+  });
+});
+
+describe("tên tin trên dây", () => {
+  it("hai tên cố định `finalChoice` (client -> server) và `finalChoiceState` (server -> chủ), khác nhau và không đụng tên tin sẵn có", () => {
+    expect(FINAL_CHOICE_MSG).toEqual({ choose: "finalChoice", state: "finalChoiceState" });
+    expect(FINAL_CHOICE_MSG.choose).not.toBe(FINAL_CHOICE_MSG.state);
+    for (const san of ["quests", "dialog", "soul", "toast", "achievements", "titleSet"])
+      expect(Object.values(FINAL_CHOICE_MSG) as string[]).not.toContain(san);
   });
 });
 

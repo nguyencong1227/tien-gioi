@@ -111,6 +111,9 @@ export function canFinalChoose(
 
 // ---------- Tin nhắn ----------
 
+/** Tên hai tin trên dây (chuỗi ổn định, như `SOCIAL_MSG`): máy chủ đăng ký `choose` bằng `this.on` và gửi `state` cho chủ; client gửi `choose`, nghe `state`. */
+export const FINAL_CHOICE_MSG = { choose: "finalChoice", state: "finalChoiceState" } as const;
+
 /** Client -> server (`this.on("finalChoice", ...)` ở `WorldRoom`, có giới hạn tần suất): chọn một lựa chọn. Máy chủ kiểm `choice` thuộc ba giá trị, `canFinalChoose`, rồi ghi + thưởng. */
 export interface FinalChoiceMsg {
   choice: FinalChoiceId;

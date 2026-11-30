@@ -17,7 +17,7 @@
 | `Soul.finalChoice?: { choice, kiep, at }` + `sanitizeFinalChoice` (không tin file) | `reincarnation.ts` | tuỳ chọn: file cũ / chưa chọn = vắng; `sanitizeSoul` đọc |
 | Họ bộ đếm `choice:<id>` (kiểu `max`) | `social-soul.ts` | máy chủ đặt = 1 khi chọn |
 | Ba danh hiệu `fcp` / `fcm` / `fcd` ("Phong Thiên", "Khai Thiên", "Quan Thiên", nhóm `luan_hoi`) + ba thành tựu `fc_*` (chỉ danh hiệu, không Duyên) | `social.ts` | đi qua đường thành tựu có sẵn: `grantDue` cấp, `Player.title` / bảng xếp hạng dùng lại |
-| `FinalChoiceMsg` (client -> server `finalChoice`), `FinalChoiceStateMsg` (server -> chủ `finalChoiceState`) | `final-choice.ts` | tin MỚI chỉ thêm: client cũ bỏ qua, KHÔNG tăng `PROTOCOL_VERSION` |
+| `FINAL_CHOICE_MSG` (tên tin), `FinalChoiceMsg` (client -> server `finalChoice`), `FinalChoiceStateMsg` (server -> chủ `finalChoiceState`) | `final-choice.ts` | tin MỚI chỉ thêm: client cũ bỏ qua, KHÔNG tăng `PROTOCOL_VERSION` |
 | `FINAL_CHOICE_NPC_LINES` + `finalChoiceLine(npcId, choice)` | `final-choice.ts` | bốn NPC Bến Cuối (Lão Đò, Ninh Tam Sinh, Phong chủ, Người đếm năm) x ba lựa chọn; Yến Bắc Quy chưa có NPC thật nên chưa có câu |
 
 Danh hiệu theo thành tựu (không dùng đường riêng) vì: toàn bộ hạ tầng (`unlockedTitles`, `wornTitle`, chat, BXH, tab Thành tựu) đã chạy trên thành tựu; mỗi lựa chọn từng chọn mở danh hiệu của nó và GIỮ MÃI (kiếp sau đổi ý thì mở thêm cái mới, không mất cái cũ: danh hiệu là dấu vết hành trình, không phải trạng thái hiện tại).
