@@ -26,10 +26,10 @@ const dmgOf = (dmgs: ReturnType<typeof makeWorld>["dmgs"], id: string) =>
   dmgs.filter((d) => d.target === id).map((d) => d.amount);
 
 /**
- * Player Luyện Hư (bậc 6, chiêu Luyện Hư của #1663 lát 7-B2 cần `reqRealm` 6; trước đó Hóa Thần bậc 5 cho chiêu Hóa Thần của D1 #1466 lát C) tầng cao: cả bốn ô chiêu đã mở, đủ điều kiện dùng MỌI chiêu trong `LEARNABLE_SKILLS`
- * (reqRealm <= 6, reqTier <= 2). Đầy linh lực, đứng ngoài trấn.
+ * Player Hợp Thể (bậc 7, chiêu Hợp Thể của #1663 lát 8-B2 cần `reqRealm` 7; trước đó Luyện Hư bậc 6 cho lát 7-B2 và Hóa Thần bậc 5 cho chiêu Hóa Thần của D1 #1466 lát C) tầng cao: cả bốn ô chiêu đã mở, đủ điều kiện dùng MỌI chiêu trong `LEARNABLE_SKILLS`
+ * (reqRealm <= 7, reqTier <= 2). Đầy linh lực, đứng ngoài trấn.
  */
-function setup(realm = 6, tier = 2) {
+function setup(realm = 7, tier = 2) {
   const t = makeWorld();
   const a = addPlayer(t.w, "a", realm, tier);
   a.p.mp = a.p.maxMp;

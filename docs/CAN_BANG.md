@@ -1383,3 +1383,12 @@ Chiêu gây sát thương: trung vị **1.24×**, cao nhất **1.32×** (1 mục
 | **Ám Nguyệt Phược Hồn** | am | trap | khống chế | 10.0s | 0.017 | 1.10× | 1.16× |
 
 Chiêu gây sát thương: trung vị **1.11×**, cao nhất **1.14×** (1 mục tiêu).
+
+### Hợp Thể (3 chiêu)
+| Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
+|---|---|---|---|---:|---:|---:|---:|
+| **Độc Hoa Khai Nở** | moc | zone | sát thương | 9.5s | 0.018 | 1.38× | 1.36× |
+| **Bão Cát Phong Tỏa** | tho | zone | khống chế | 11.0s | 0.016 | 1.19× | 1.22× |
+| **Giáp Cát Hộ Thể** | tho | self | thủ | 15.0s | 0.009 | 0.95× | 1.04× |
+
+Chiêu gây sát thương: trung vị **1.38×**, cao nhất **1.38×** (1 mục tiêu).

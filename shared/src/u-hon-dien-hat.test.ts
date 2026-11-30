@@ -179,7 +179,11 @@ describe("quái Hợp Thể U Hồn Điện (#1663 lát 8-A)", () => {
     ])
       expect(avg("sa_hat"), `sa_hat > ${q}`).toBeGreaterThan(avg(q));
     for (const id of TRUM) expect(COIN_DROPS[id].chance, id).toBe(1);
-    for (const d of DROP_TABLES.hat_hoang_thu_lang) expect(d.chance, d.itemId).toBe(1);
+    for (const d of DROP_TABLES.hat_hoang_thu_lang) {
+      // kinh quyển Hợp Thể (#1663 lát 8-B2) rơi theo xác suất (20-25 %), không chắc
+      if (ITEM_BY_ID[d.itemId].type === "book") continue;
+      expect(d.chance, d.itemId).toBe(1);
+    }
     for (const d of DROP_TABLES.tu_sa_hat_vuong) expect(d.chance, d.itemId).toBeLessThan(1);
     // trùm chương Hợp Thể phải trên trùm chương Luyện Hư
     expect(avg("hat_hoang_thu_lang")).toBeGreaterThan(avg("giao_hoang"));
