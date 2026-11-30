@@ -86,6 +86,7 @@ import {
   sanitizeSkillBook,
   SKILL_MSG,
   FINAL_CHOICE_MSG,
+  ITEM_BY_ID,
   canFinalChoose,
   type FinalChoiceMsg,
   type FxMsg,
@@ -230,6 +231,8 @@ import {
   applyFinalChoice,
   finalChoiceRefusal,
   finalQuestDone,
+  grantKeepsake,
+  keepsakeDue,
   parseFinalChoice,
   sendFinalChoiceState,
   type FinalChoiceRefusal,
@@ -1330,6 +1333,7 @@ export class WorldRoom extends Room<WorldState> {
     const questDone = finalQuestDone(c);
     const at = new Date().toISOString();
     let granted: string[] = [];
+    let keepsake = false; // gán lại mỗi lần `update` chạy (PostgreSQL có thể thử lại)
     this.finalChoosing.add(sid);
     try {
       const soul = await this.souls.update(c.identity.soulKey, (s) => {
@@ -1338,6 +1342,7 @@ export class WorldRoom extends Room<WorldState> {
         if (!canFinalChoose(questDone, s.finalChoice, s.kiep))
           throw new FinalChoiceRefused("already");
         const next = applyFinalChoice(s, choice, at);
+        keepsake = keepsakeDue(s, next, choice); // sổ "đã nhận" = bộ đếm choice:<id>: đọc TRƯỚC, ghi cùng lần này
         const r = WorldRoom.achievements
           ? grantDue(next, at)
           : { soul: next, granted: [] as string[] }; // gán lại mỗi lần chạy (PostgreSQL có thể thử lại)
@@ -1345,14 +1350,24 @@ export class WorldRoom extends Room<WorldState> {
         return r.soul;
       });
       this.publishSoul(c.identity.soulKey, soul, granted);
+      // Vật phẩm kỷ niệm: sổ "đã nhận" đã nằm trong kho (cùng lần ghi ở trên) TRƯỚC khi trao: sập máy giữa chừng chỉ làm mất, không nhân đôi
+      const item = keepsake ? grantKeepsake(this.world, sid, choice) : null;
       audit("story.final_choice", {
         soul: c.identity.soulKey,
         name: p.name,
         choice,
         kiep: soul.kiep,
+        keepsake: item,
         map: this.mapId,
       });
       this.world.events.toast(sid, { text: "Lựa chọn của ngươi đã được ghi lại.", tone: "info" });
+      if (item) {
+        this.world.events.toast(sid, {
+          text: `Nhận được: ${ITEM_BY_ID[item]?.name ?? item}`,
+          tone: "good",
+        });
+        void this.world.onSaveNow?.(sid); // lưu NGAY phần vừa trao (mất kết nối sau đó không làm mất vật phẩm)
+      }
       sendFinalChoiceState(this.world, sid);
     } catch (e) {
       if (e instanceof FinalChoiceRefused) this.finalChoiceRefused(sid, e.reason);

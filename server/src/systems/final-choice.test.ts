@@ -6,6 +6,7 @@ import {
   FINAL_CHOICE_DEFS,
   FINAL_CHOICE_NPC_LINES,
   FINAL_CHOICE_QUEST_ID,
+  ITEM_BY_ID,
   NPC_BY_ID,
   achievementsDue,
   getMap,
@@ -21,6 +22,9 @@ import {
   finalChoiceRefusal,
   finalChoiceStateOf,
   finalQuestDone,
+  grantKeepsake,
+  isFirstChoice,
+  keepsakeDue,
   parseFinalChoice,
   sendFinalChoiceState,
 } from "./final-choice";
@@ -180,6 +184,67 @@ describe("applyFinalChoice (hàm thuần dựng chân linh)", () => {
   it("id lạ (hàng rào thứ hai): trả lại đúng chân linh cũ, không ghi gì", () => {
     const s = newSoul("a", "t");
     expect(applyFinalChoice(s, "constructor" as FinalChoiceId, at)).toBe(s);
+  });
+});
+
+describe('vật phẩm kỷ niệm: sổ "đã nhận" và trao (#1703 lát 10-E)', () => {
+  const at = "2026-11-30T12:00:00.000Z";
+  const countOf = (c: ReturnType<typeof setup>["c"], id: string) =>
+    c.inv.reduce((n, sl) => n + (sl?.itemId === id ? sl.qty : 0), 0);
+
+  it("`isFirstChoice` / `keepsakeDue`: lần đầu chọn lựa chọn đó thì được; chọn lại đúng lựa chọn cũ ở kiếp sau thì KHÔNG; sang lựa chọn khác thì được", () => {
+    const s0 = { ...newSoul("a", "t"), kiep: 2 };
+    expect(isFirstChoice(s0, "mo_ra")).toBe(true);
+    const s1 = applyFinalChoice(s0, "mo_ra", at);
+    expect(keepsakeDue(s0, s1, "mo_ra")).toBe(true);
+    const k3 = { ...s1, kiep: 3 };
+    expect(isFirstChoice(k3, "mo_ra")).toBe(false);
+    expect(keepsakeDue(k3, applyFinalChoice(k3, "mo_ra", at), "mo_ra")).toBe(false); // trao một lần mỗi (linh hồn, lựa chọn)
+    expect(keepsakeDue(k3, applyFinalChoice(k3, "phong_tiep", at), "phong_tiep")).toBe(true); // đổi ý: món của lựa chọn MỚI
+    expect(isFirstChoice(s0, "constructor" as FinalChoiceId)).toBe(false);
+  });
+
+  it("sổ KHÔNG ghi được (đầy khoá bộ đếm: `socialTrack` bỏ qua im lặng) thì KHÔNG trao: ưu tiên mất hơn nhân đôi", () => {
+    const counters: Record<string, number> = {};
+    for (let i = 0; i < 256; i++) counters[`k${i}`] = 1;
+    const base = newSoul("a", "t");
+    const full = { ...base, kiep: 2, social: { ...base.social!, counters } };
+    const next = applyFinalChoice(full, "dung_nhin", at);
+    expect(next.finalChoice?.choice).toBe("dung_nhin"); // lựa chọn vẫn được lưu
+    expect(socialCounterOf(next.social, "choice:dung_nhin")).toBe(0); // nhưng sổ không ghi được
+    expect(isFirstChoice(full, "dung_nhin")).toBe(true);
+    expect(keepsakeDue(full, next, "dung_nhin")).toBe(false);
+  });
+
+  it("`grantKeepsake`: ba lựa chọn trao ba món KHÁC nhau, mỗi lần đúng một cái vào túi; tin báo túi gửi cho chủ", () => {
+    const seen = new Set<string>();
+    for (const id of FINAL_CHOICES) {
+      const t = setup(3, true);
+      expect(grantKeepsake(t.w, "a", id)).toBe(FINAL_CHOICE_DEFS[id].keepsakeId);
+      expect(countOf(t.c, FINAL_CHOICE_DEFS[id].keepsakeId)).toBe(1);
+      expect(t.invs.length).toBeGreaterThan(0);
+      seen.add(FINAL_CHOICE_DEFS[id].keepsakeId);
+    }
+    expect(seen.size).toBe(3);
+  });
+
+  it("túi đầy: món RƠI dưới chân người chơi, chỉ chủ nhặt được trước; túi không có món đó", () => {
+    const t = setup(3, true);
+    const full = ITEM_BY_ID["hoi_huyet_dan"];
+    t.c.inv = t.c.inv.map(() => ({ itemId: full.id, qty: full.stack }));
+    expect(grantKeepsake(t.w, "a", "phong_tiep")).toBe("an_phong_tiep");
+    expect(countOf(t.c, "an_phong_tiep")).toBe(0);
+    const loot = [...t.w.state.loot.values()].find((l) => l.itemId === "an_phong_tiep");
+    expect(loot, "món phải rơi xuống đất").toBeDefined();
+    expect(loot!.qty).toBe(1);
+    expect(loot!.owner).toBe("a"); // chỉ chủ nhặt được trước
+  });
+
+  it("người chơi / lựa chọn không hợp lệ: không trao gì", () => {
+    const t = setup(3, true);
+    expect(grantKeepsake(t.w, "khong-co", "mo_ra")).toBeNull();
+    expect(grantKeepsake(t.w, "a", "constructor" as FinalChoiceId)).toBeNull();
+    expect(countOf(t.c, "an_mo_ra")).toBe(0);
   });
 });
 
