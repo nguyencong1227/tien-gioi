@@ -6,7 +6,7 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { MON_ONE_SHOT } from "./gfx/anim/mon-anim";
-import { MONSTER_ATLAS_PACKS, type MonsterAtlasPack } from "./gfx/atlas-overlay";
+import { MONSTER_ATLAS_PACKS } from "./gfx/atlas-overlay";
 
 interface Frame {
   frame: { x: number; y: number; w: number; h: number };
