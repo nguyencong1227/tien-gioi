@@ -253,6 +253,16 @@ describe("applyRebirth: đầu thai", () => {
     expect(t.skillMsgs.at(-1)!.msg.mastery).toEqual({});
   });
 
+  it("lựa chọn cuối (#1703 lát 10-E): sau đầu thai luôn gửi `finalChoiceState` với canChoose = false (sổ nhiệm vụ dựng lại rỗng) và giữ lựa chọn của chân linh; client đang giữ `canChoose = true` cũ nhờ vậy đóng hộp chọn", () => {
+    const t = setup();
+    t.c.quests.done.push("thien_mon_ha_chan_tuong"); // đã trả nhiệm vụ cuối ở kiếp này, chưa chọn: canChoose đang true
+    kill(t);
+    t.c.soul = creditSoul(t.c.soul, { ...t.c.limbo!, credited: true }, "n");
+    applyRebirth(t.w, "a", t.p, t.c, choice());
+    expect(t.c.quests.done).toEqual([]);
+    expect(t.finalChoiceStates).toEqual([{ sid: "a", msg: { choice: null, canChoose: false } }]);
+  });
+
   it("Lễ Mạnh Bà, Ký vật, Kim nang, xuất thân: túi có quà + đồ giữ lại, Linh thạch tối đa theo trần, hệ số xuất thân", () => {
     const t = setup();
     kill(t);

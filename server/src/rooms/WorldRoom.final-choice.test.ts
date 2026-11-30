@@ -186,6 +186,24 @@ describe("lựa chọn cuối qua phòng thật", () => {
     expect(h.states.at(-1)).toEqual({ choice: "dung_nhin", canChoose: false });
   });
 
+  it("kho chân linh quyết định: bản đang giữ CŨ hơn kho (kho đã ghi lựa chọn kiếp này) thì lần ghi kiểm lại trên bản mới nhất và từ chối, kho giữ nguyên", async () => {
+    const h = await spawn();
+    await ready(h, 3);
+    // kho đã có lựa chọn của kiếp 3 (vd. ghi từ phòng khác / lần trước), nhưng bản `PlayerCtrl.soul` chưa biết
+    const stale = ctrlOf(h).soul;
+    await serverRoom(h.room).souls.update(key(h), (x) => ({
+      ...x,
+      finalChoice: { choice: "dung_nhin", kiep: 3, at: "t" },
+    }));
+    ctrlOf(h).soul = stale;
+    expect(ctrlOf(h).soul.finalChoice).toBeUndefined();
+    choose(h, "mo_ra");
+    await until(() => bad(h).some((t) => t.includes("kiếp sau")), 4000, "lời từ chối từ kho");
+    const s = (await soulOf(h))!;
+    expect(s.finalChoice?.choice).toBe("dung_nhin");
+    expect(socialCounterOf(s.social, "choice:mo_ra")).toBe(0);
+  });
+
   it("hai tin cùng lúc (hai lựa chọn khác nhau): đúng MỘT lựa chọn được ghi, kho chân linh nhất quán", async () => {
     const h = await spawn();
     await ready(h, 3);
