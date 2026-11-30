@@ -1003,6 +1003,8 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Trầm Uyên Lão Giao | bậc 24 (khí huyết 12.174) | 1,6 phút, 15 chiêu (100% thắng, 0 chết) | 0,8 phút, 7 chiêu (100% thắng, 0 chết) | 0,5 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 4 chiêu (100% thắng, 0 chết) |
 | Long Huyết Giao Vương | bậc 24 (khí huyết 12.174) | 2,5 phút, 21,4 chiêu (100% thắng, 0 chết) | 1,2 phút, 10,1 chiêu (100% thắng, 0 chết) | 0,8 phút, 7 chiêu (100% thắng, 0 chết) | 0,6 phút, 6 chiêu (100% thắng, 0 chết) |
 | Giao Hoàng | bậc 24 (khí huyết 12.174) | không hạ nổi | 2,1 phút, 19,6 chiêu (100% thắng, 0 chết) | 1,4 phút, 14 chiêu (100% thắng, 0 chết) | 1,1 phút, 10 chiêu (100% thắng, 0 chết) |
+| Tử Sa Hạt Vương | bậc 27 (khí huyết 19.971) | 2 phút, 16,1 chiêu (88% thắng, 0,1 chết) | 1 phút, 8 chiêu (100% thắng, 0 chết) | 0,7 phút, 5 chiêu (100% thắng, 0 chết) | 0,5 phút, 4 chiêu (100% thắng, 0 chết) |
+| Hạt Hoàng Thủ Lăng | bậc 27 (khí huyết 19.971) | không hạ nổi | không hạ nổi | 1,7 phút, 17,8 chiêu (75% thắng, 2,3 chết) | 1,2 phút, 12,3 chiêu (100% thắng, 1 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1022,6 +1024,8 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Trầm Uyên Lão Giao | 4 chiêu / 1 giai đoạn | 4 | manh_phac 28% (3.359) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Long Huyết Giao Vương | 4 chiêu / 1 giai đoạn | 3 | han_trieu 29% (3.559) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Giao Hoàng | 4 chiêu / 2 giai đoạn | 3 | han_trieu 39% (4.798) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Tử Sa Hạt Vương | 3 chiêu / 1 giai đoạn | 3 | phong_bao 33% (6.492) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Hạt Hoàng Thủ Lăng | 4 chiêu / 2 giai đoạn | 3 | phong_bao 44% (8.729) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
 
@@ -1041,6 +1045,8 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 | Trầm Uyên Lão Giao | 34 | 0 | 34 | 34 (100%) |
 | Long Huyết Giao Vương | 28 | 0 | 28 | 28 (100%) |
 | Giao Hoàng | 56 | 0 | 56 | 56 (100%) |
+| Tử Sa Hạt Vương | 54 | 0 | 54 | 54 (100%) |
+| Hạt Hoàng Thủ Lăng | 47 | 0 | 47 | 47 (100%) |
 
 ### 4. Hồi máu "cắt được" (chiêu `heal`, #1606)
 

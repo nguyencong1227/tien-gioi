@@ -259,16 +259,19 @@ describe("đập đất: trùm vừa lao vừa đập (M7.3)", () => {
 });
 
 describe("đập đất: dữ liệu (M7.3)", () => {
-  it("quái nào có `slam` thì số liệu hợp lệ: gồng 600-1500 ms (kịp tránh), vòng rộng hơn tầm đánh gần, x1,2-x3, hồi >= 4 s; hiện Cốt Tượng, trùm Thiên Hàn Vương, Thương Nguyệt Lang, hai trùm Lang Hoang (Hóa Thần, D1 #1466 lát A1 / B) và hai trùm Giao Triều Khư (Giao Hoàng, Long Huyết Giao Vương; #1663 lát 7-A2)", () => {
+  it("quái nào có `slam` thì số liệu hợp lệ: gồng 600-1500 ms (kịp tránh), vòng rộng hơn tầm đánh gần, x1,2-x3, hồi >= 4 s; hiện Cốt Tượng, trùm Thiên Hàn Vương, Thương Nguyệt Lang, hai trùm Lang Hoang (Hóa Thần, D1 #1466 lát A1 / B) hai trùm Giao Triều Khư (Giao Hoàng, Long Huyết Giao Vương; #1663 lát 7-A2) và Cửu Tiết Hạt + hai trùm Hạt U Hồn Điện (#1663 lát 8-A)", () => {
     const withSlam = MONSTERS.filter((m) => m.slam);
     expect(withSlam.map((m) => m.id).sort()).toEqual([
       "cot_tuong",
+      "cuu_tiet_hat",
       "giao_hoang",
+      "hat_hoang_thu_lang",
       "lang_vuong",
       "long_huyet_giao_vuong",
       "thien_han_vuong",
       "thien_lang_vuong",
       "thuong_nguyet_lang",
+      "tu_sa_hat_vuong",
     ]);
     for (const m of withSlam) {
       const s = m.slam!;

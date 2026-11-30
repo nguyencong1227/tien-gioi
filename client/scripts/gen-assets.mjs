@@ -4260,6 +4260,15 @@ function buildAtlas() {
     ["giao_hoang", "thien_han_vuong"],
     ["long_huyet_giao_vuong", "hac_giao"],
     ["tram_uyen_lao_giao", "hac_giao"],
+    // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): CHƯA có ảnh riêng ở atlas chính (B vẽ gói `atlas:hop_the`); mượn khung có sẵn theo họ / vai / cỡ: bọ cạp -> Độc Tước / Độc Thiềm, giáp dày -> Thạch Quy / Cốt Tượng, trùm -> Thiên Hàn Vương / Hắc Giao
+    ["sa_hat", "doc_thiem"],
+    ["me_hat_ve", "han_lang"],
+    ["thiet_giap_hat", "thach_quy"],
+    ["huyet_vi_hat", "doc_tuoc"],
+    ["cuu_tiet_hat", "cot_tuong"],
+    ["thien_doc_hat", "doc_tuoc"],
+    ["tu_sa_hat_vuong", "hac_giao"],
+    ["hat_hoang_thu_lang", "thien_han_vuong"],
   ])
     for (const suffix of monAliasSuffixes)
       pushAlias(`mon-${mId}${suffix}`, `mon-${target}${suffix}`);

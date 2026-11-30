@@ -234,6 +234,17 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   tram_uyen_lao_giao: { chance: 1, min: 2400, max: 3840 },
   long_huyet_giao_vuong: { chance: 1, min: 3600, max: 5760 },
   giao_hoang: { chance: 1, min: 6000, max: 9600 },
+  // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): CHƯA sinh nên xếp nhóm "chưa sinh" chung với quái / trùm Triều Khư chưa sinh: `currency.test.ts` đòi tiền trung bình tăng theo `exp` trong CẢ nhóm (hạt Hạt xen giữa Giao:
+  // sa_hat 242.352 < me_hat_ve 313.632 < thiet_giap_hat 529.416 < huyet_vi_hat 536.544 < Trầm Uyên Lão Giao 552.960 < cuu_tiet_hat 557.280 < thien_doc_hat 655.776 < Long Huyết Giao Vương 829.440), nên tiền thường Hạt chỉ nhích ~x1,05-1,25 quái Triều Khư
+  // (tiền tăng chậm hơn tu vi, như mọi bậc trước; lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`). Trùm Hạt: ~x2,4 trùm Triều Khư, trùm nhỏ ~45 % trùm chương. Số khởi đầu.
+  sa_hat: { chance: 0.8, min: 1900, max: 4100 },
+  me_hat_ve: { chance: 0.8, min: 2000, max: 4250 },
+  thiet_giap_hat: { chance: 0.8, min: 2200, max: 4550 },
+  huyet_vi_hat: { chance: 0.9, min: 2100, max: 4450 },
+  cuu_tiet_hat: { chance: 0.9, min: 2400, max: 4930 },
+  thien_doc_hat: { chance: 0.9, min: 3000, max: 5670 },
+  tu_sa_hat_vuong: { chance: 1, min: 6480, max: 10370 },
+  hat_hoang_thu_lang: { chance: 1, min: 14400, max: 23040 },
 };
 
 /** Tung rơi tiền. rng trả về số trong [0, 1) (truyền vào để test được). Quái không có bảng thì 0. */
