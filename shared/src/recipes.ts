@@ -273,6 +273,37 @@ export const HOP_THE_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Bộ VIII Đại Thừa (#1703 lát 9-B1): rèn ở thợ rèn Đoạn Lão Thiết (`tho_ren_tieu_phong_quan`, bản đồ `kiem_trach`, trạm Tiểu Phong Quan), nguyên liệu từ kiếm gãy, khôi lỗi và âm binh Kiếm Trạch (tàn kiếm ý, cổ khôi tàn giáp,
+// cổ khôi hạch, hỗn nguyên kim tủy chỉ từ Cổ Chiến Khôi Lỗi / Tướng / Ngũ Tổ, âm binh lệnh). Phí Linh thạch ~x2,8 phí bộ VII (kiếm 197.568 -> 553.190, bào 263.424 -> 737.587, phù 164.640 -> 460.992; hài / ngọc bội 164.640 -> 460.992).
+// Cả năm món ở MỘT thợ (chương 9 chỉ có một trạm). TÁCH khỏi `HOP_THE_RECIPES`: mô hình kinh tế chỉ tính bộ trước.
+const rd = (id: string, output: string, coin: number, inputs: [string, number][]): RecipeDef => ({
+  ...r(id, output, inputs),
+  npcId: "tho_ren_tieu_phong_quan",
+  coin,
+});
+export const DAI_THUA_RECIPES: RecipeDef[] = [
+  rd("ren_kiem_tan_y", "kiem_tan_y", 553190, [
+    ["tan_kiem_y", 12],
+    ["hon_nguyen_kim_tuy", 2],
+  ]),
+  rd("ren_bao_khoi_giap", "bao_khoi_giap", 737587, [
+    ["co_khoi_tan_giap", 20],
+    ["am_binh_lenh", 6],
+  ]),
+  rd("ren_phu_khoi_hach", "phu_khoi_hach", 460992, [
+    ["co_khoi_hach", 1],
+    ["am_binh_lenh", 8],
+  ]),
+  rd("ren_hanh_quan_ngoa", "hanh_quan_ngoa", 460992, [
+    ["co_khoi_tan_giap", 10],
+    ["am_binh_lenh", 6],
+  ]),
+  rd("ren_tuong_lenh_boi", "tuong_lenh_boi", 460992, [
+    ["tan_kiem_y", 6],
+    ["co_khoi_hach", 2],
+  ]),
+];
+
 // Đan hộ đạo (nghề nhỏ lát 1, #514/#763): luyện ở Lò đan (`lao_dan`, trạm alchemy) ở Lạc Hà. Nguyên liệu là đồ quái rơi ĐÃ CÓ,
 // theo vùng săn của mỗi lần đột phá: LK (quái Lạc Hà) / TC (Xích Mãng, boss Lạc Hà) / KD (Âm Sương). Phí Linh thạch là chỗ xả tiền.
 // Số liệu EV (tại sao `coin` và nguyên liệu này): docs/NGHE_NHO_KINH_TE.md. `forRealm` của mỗi đan tăng dần theo `coin` (test giữ).
@@ -394,6 +425,7 @@ export const RECIPES: RecipeDef[] = [
   ...UY_VAN_RECIPES,
   ...LUYEN_HU_RECIPES,
   ...HOP_THE_RECIPES,
+  ...DAI_THUA_RECIPES,
   ...PHU_RECIPES,
 ];
 

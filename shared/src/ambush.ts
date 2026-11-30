@@ -148,7 +148,7 @@ export function ambushHuntExpPerMin(step: unknown): number {
  */
 export const AMBUSH_HUNT_COIN_PER_MIN: readonly number[] = [
   18, 23, 25, 27, 28, 30, 50, 63, 68, 73, 84, 87, 91, 265, 274, 281, 291, 294, 297, 303, 305, 307,
-  310, 310, 311, 313, 313, 314, 314, 315, 315, 315, 316, 316,
+  310, 310, 311, 313, 313, 314, 315, 315, 315, 315, 316, 316,
 ];
 
 /** Linh thạch / phút săn ở bậc `step` (kẹp vào bảng: bậc ngoài bảng lấy bậc gần nhất; không phải số hữu hạn -> bậc 0). Thuần. */

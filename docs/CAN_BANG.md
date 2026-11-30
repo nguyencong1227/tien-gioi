@@ -255,9 +255,9 @@ Mô phỏng ở `server/src/balance/pk.ts`; test `pk.test.ts` giữ mục tiêu.
 | Hóa Thần tầng 1 (bậc 19) | 34.4 | 33.6 - 36.0 |
 | Luyện Hư tầng 1 (bậc 22) | 35.2 | 34.4 - 36.8 |
 | Hợp Thể tầng 1 (bậc 25) | 36.4 | 35.2 - 37.6 |
-| Đại Thừa tầng 1 (bậc 28) | 37.2 | 35.6 - 38.4 |
+| Đại Thừa tầng 1 (bậc 28) | 37.2 | 36.0 - 38.4 |
 | Độ Kiếp tầng 1 (bậc 31) | 38.0 | 36.8 - 39.2 |
-| Độ Kiếp tầng 3 (bậc 33) | 38.4 | 37.2 - 39.6 |
+| Độ Kiếp tầng 3 (bậc 33) | 38.8 | 37.2 - 39.6 |
 
 `atk` và `maxHp` tăng gần cùng tỉ lệ theo bậc nên **một hệ số chung** đủ cho mọi bậc (chậm dần nhẹ vì `maxHp` tăng nhỉnh hơn).
 
@@ -1127,10 +1127,10 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Giao Hoàng | bậc 24 (khí huyết 12.174) | không hạ nổi | 2,1 phút, 19,6 chiêu (100% thắng, 0 chết) | 1,4 phút, 14 chiêu (100% thắng, 0 chết) | 1,1 phút, 10 chiêu (100% thắng, 0 chết) |
 | Tử Sa Hạt Vương | bậc 27 (khí huyết 21.581) | 1,9 phút, 15 chiêu (100% thắng, 0 chết) | 0,9 phút, 8 chiêu (100% thắng, 0 chết) | 0,6 phút, 4,8 chiêu (100% thắng, 0 chết) | 0,5 phút, 4 chiêu (100% thắng, 0 chết) |
 | Hạt Hoàng Thủ Lăng | bậc 27 (khí huyết 21.581) | không hạ nổi | không hạ nổi | 1,5 phút, 13,9 chiêu (100% thắng, 0 chết) | 1,1 phút, 10,6 chiêu (100% thắng, 0,4 chết) |
-| Cổ Chiến Khôi Tướng | bậc 30 (khí huyết 35.235) | 1,6 phút, 12,1 chiêu (88% thắng, 0,1 chết) | 0,8 phút, 6,9 chiêu (100% thắng, 0 chết) | 0,5 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
-| Đoạn Thiên Chiến Hồn | bậc 30 (khí huyết 35.235) | không hạ nổi | 1,1 phút, 9,3 chiêu (100% thắng, 0 chết) | 0,8 phút, 6 chiêu (100% thắng, 0 chết) | 0,6 phút, 5 chiêu (100% thắng, 0 chết) |
-| Vạn Kiếm Oán Hồn | bậc 30 (khí huyết 35.235) | không hạ nổi | 1,4 phút, 14,3 chiêu (100% thắng, 0 chết) | 1 phút, 9,9 chiêu (100% thắng, 0 chết) | 0,7 phút, 7 chiêu (100% thắng, 0 chết) |
-| Ngũ Tổ Tàn Trận | bậc 30 (khí huyết 35.235) | không hạ nổi | 2,6 phút, 22 chiêu (13% thắng, 1,9 chết) | 1,6 phút, 15,4 chiêu (100% thắng, 0,5 chết) | 1,2 phút, 11,3 chiêu (100% thắng, 0,9 chết) |
+| Cổ Chiến Khôi Tướng | bậc 30 (khí huyết 38.054) | 1,5 phút, 11,1 chiêu (100% thắng, 0 chết) | 0,7 phút, 6 chiêu (100% thắng, 0 chết) | 0,5 phút, 4,1 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
+| Đoạn Thiên Chiến Hồn | bậc 30 (khí huyết 38.054) | 2,1 phút, 18,3 chiêu (100% thắng, 0 chết) | 1,1 phút, 9 chiêu (100% thắng, 0 chết) | 0,7 phút, 6 chiêu (100% thắng, 0 chết) | 0,5 phút, 5 chiêu (100% thắng, 0 chết) |
+| Vạn Kiếm Oán Hồn | bậc 30 (khí huyết 38.054) | không hạ nổi | 1,3 phút, 13 chiêu (100% thắng, 0 chết) | 0,9 phút, 9 chiêu (100% thắng, 0 chết) | 0,7 phút, 7 chiêu (100% thắng, 0 chết) |
+| Ngũ Tổ Tàn Trận | bậc 30 (khí huyết 38.054) | không hạ nổi | 2,2 phút, 19,5 chiêu (100% thắng, 1 chết) | 1,5 phút, 13,6 chiêu (100% thắng, 0,4 chết) | 1,1 phút, 11 chiêu (100% thắng, 1 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1152,10 +1152,10 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Giao Hoàng | 4 chiêu / 2 giai đoạn | 3 | han_trieu 39% (4.798) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Tử Sa Hạt Vương | 3 chiêu / 1 giai đoạn | 3 | phong_bao 30% (6.492) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Hạt Hoàng Thủ Lăng | 4 chiêu / 2 giai đoạn | 3 | phong_bao 40% (8.729) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Cổ Chiến Khôi Tướng | 3 chiêu / 1 giai đoạn | 3 | pha_quan_kich 28% (9.985) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Đoạn Thiên Chiến Hồn | 4 chiêu / 2 giai đoạn | 4 | doan_thien_nhat_kich 36% (12.835) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Vạn Kiếm Oán Hồn | 4 chiêu / 2 giai đoạn | 3 | kiem_khi_tung_hoanh 28% (9.986) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Ngũ Tổ Tàn Trận | 5 chiêu / 3 giai đoạn | 4 | lien_quan_tran 40% (14.094) | 6 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Cổ Chiến Khôi Tướng | 3 chiêu / 1 giai đoạn | 3 | pha_quan_kich 26% (9.985) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Đoạn Thiên Chiến Hồn | 4 chiêu / 2 giai đoạn | 4 | doan_thien_nhat_kich 34% (12.835) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Vạn Kiếm Oán Hồn | 4 chiêu / 2 giai đoạn | 3 | kiem_khi_tung_hoanh 26% (9.986) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Ngũ Tổ Tàn Trận | 5 chiêu / 3 giai đoạn | 4 | lien_quan_tran 37% (14.094) | 6 phút (công x1.5) | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
 
