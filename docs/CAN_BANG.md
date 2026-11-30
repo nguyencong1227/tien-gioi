@@ -1040,13 +1040,13 @@ Chỗ AN TOÀN solo (mất <= 50 % khí huyết / trận) đầu tiên của t�
 
 ### 2. Nhịp cả cảnh giới Độ Kiếp (phút; có chuỗi nhiệm vụ hiện có, có đột phá thất bại)
 
-Tổng: **4.2 giờ** solo.
+Tổng: **3.9 giờ** solo.
 
 | Bậc | Thanh | Nguồn tốt nhất | Phút |
 |---|---:|---|---:|
-| Độ Kiếp Sơ kỳ | 2,239,488,000 | Tàn Ảnh Giao | 88.1 |
-| Độ Kiếp Trung kỳ | 2,575,411,200 | Hào Quang Linh | 79.9 |
-| Độ Kiếp Hậu kỳ | 2,961,722,880 | Hào Quang Linh | 82.2 |
+| Độ Kiếp Sơ kỳ | 2,239,488,000 | Tàn Ảnh Giao | 80.9 |
+| Độ Kiếp Trung kỳ | 2,575,411,200 | Hào Quang Linh | 74.2 |
+| Độ Kiếp Hậu kỳ | 2,961,722,880 | Hào Quang Linh | 77.2 |
 
 ### 3. Kinh tế Độ Kiếp: thu nhập so với phí rèn bộ IX
 
@@ -1054,9 +1054,9 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Độ Kiếp Sơ kỳ | Tàn Ảnh Giao | 88 | 1,969,741 | 2,891,866 | 8,186,326 | 4,904,954 | +3,281,372 |
-| Độ Kiếp Trung kỳ | Hào Quang Linh | 80 | 2,258,404 | 3,006,192 | 11,192,518 | 4,904,954 | +6,287,564 |
-| Độ Kiếp Hậu kỳ | Hào Quang Linh | 82 | 2,522,344 | 3,457,121 | 14,649,640 | 4,904,954 | +9,744,686 |
+| Độ Kiếp Sơ kỳ | Tàn Ảnh Giao | 81 | 1,969,741 | 2,657,451 | 7,951,911 | 4,904,954 | +3,046,957 |
+| Độ Kiếp Trung kỳ | Hào Quang Linh | 74 | 2,258,404 | 2,794,294 | 10,746,205 | 4,904,954 | +5,841,251 |
+| Độ Kiếp Hậu kỳ | Hào Quang Linh | 77 | 2,522,344 | 3,245,223 | 13,991,429 | 4,904,954 | +9,086,475 |
 
 | Nguyên liệu bộ IX | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -1068,7 +1068,7 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ IX **4,904,954** Linh thạch = **2.5 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **27.0 phút** solo (nguyên liệu chỉ từ trùm không tính).
 
-**Đọc bảng.** Bộ IX trả đủ từ Độ Kiếp Sơ kỳ (dư 3,281,372 cuối bậc). Sơ kỳ kiếm 2,891,866 trong 88 phút.
+**Đọc bảng.** Bộ IX trả đủ từ Độ Kiếp Sơ kỳ (dư 3,046,957 cuối bậc). Sơ kỳ kiếm 2,657,451 trong 81 phút.
 
 ## Tinh anh (M7.3, `systems/elite.ts`)
 
