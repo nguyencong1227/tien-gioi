@@ -8885,3 +8885,75 @@ body.in-arena .boss-bar {
   list-style: none;
   font-size: var(--fs-13);
 }
+
+/* Hộp "Ba lựa chọn cuối" của truyện (#final-choice-modal, chương 10, #1703 lát 10-E): thẻ giữa màn hình, ba nút xếp dọc (chữ + câu tả), nút "Để sau" ở chân */
+#final-choice-modal {
+  --sheet-w: 460px;
+  z-index: 23;
+}
+.fc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fc-head h2 {
+  margin: 0;
+  color: #ffe08a;
+  font-size: var(--fs-16);
+}
+.fc-intro {
+  margin: 0;
+  color: #e9d9a8;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+.fc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fc-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 162, 74, 0.6);
+  background: rgba(201, 162, 74, 0.14);
+  color: #fff6dc;
+  text-align: left;
+  cursor: pointer;
+}
+.fc-choice:hover:not(:disabled),
+.fc-choice:focus-visible {
+  background: rgba(201, 162, 74, 0.28);
+}
+.fc-choice:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.fc-label {
+  font-size: var(--fs-14);
+}
+.fc-blurb {
+  font-size: var(--fs-12);
+  color: #e9d9a8;
+  line-height: 1.4;
+}
+.fc-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.fc-later {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #d8d2c4;
+  font-size: var(--fs-13);
+  cursor: pointer;
+}

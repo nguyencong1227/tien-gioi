@@ -710,6 +710,19 @@
             </button>
             <button
               type="button"
+              id="btn-final-choice"
+              class="hud-btn"
+              hidden
+              title="Lựa chọn cuối của truyện"
+              aria-label="Lựa chọn cuối của truyện: cánh cửa trời đang chờ ngươi"
+              aria-expanded="false"
+            >
+              <span class="ico"
+                ><svg aria-hidden="true" focusable="false"><use href="#i-portal" /></svg></span
+              ><small>Cánh cửa</small>
+            </button>
+            <button
+              type="button"
               id="btn-mute"
               class="hud-btn icon-only"
               title="Bật/tắt âm thanh (0)"
@@ -2255,6 +2268,41 @@
           </button>
           <button type="button" id="dend-btn-leave" class="dend-btn secondary">
             Về Lạc Hà Trấn Ngay
+          </button>
+        </footer>
+      </section>
+
+      <!-- Ba lựa chọn cuối của truyện (chương 10, #1703 lát 10-E; `shared/src/final-choice.ts`): hộp ĐÓNG ĐƯỢC mà không chọn (✕ / Để sau / Esc); ba nút do `panels/final-choice.ts` vẽ từ FINAL_CHOICE_DEFS -->
+      <section
+        id="final-choice-modal"
+        class="panel modal-box sheet sheet-card final-choice-modal"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="final-choice-title"
+        aria-describedby="final-choice-intro"
+        tabindex="-1"
+      >
+        <header class="fc-head">
+          <h2 id="final-choice-title">Cánh cửa trời</h2>
+          <button
+            type="button"
+            id="final-choice-close"
+            class="modal-close"
+            title="Để sau (Esc)"
+            aria-label="Đóng, để sau (Phím Esc)"
+          >
+            ✕
+          </button>
+        </header>
+        <p id="final-choice-intro" class="fc-intro">
+          Cửa đã nghe hết chuyện. Người đời sau phải chọn: phong tiếp, mở ra, hay đứng nhìn kẻ khác
+          chọn. Mỗi kiếp chỉ chọn được một lần.
+        </p>
+        <div id="final-choice-list" class="fc-list" aria-busy="false"></div>
+        <footer class="fc-actions">
+          <button type="button" id="final-choice-later" class="fc-later">
+            Để sau (chưa chọn gì)
           </button>
         </footer>
       </section>
