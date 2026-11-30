@@ -176,6 +176,9 @@ import {
   type DungeonEndMsg,
   DUEL_MSG,
   AMBUSH_MSG,
+  FINAL_CHOICE_MSG,
+  type FinalChoiceId,
+  type FinalChoiceMsg,
   DUEL_KO_MS,
   isDungeonMap,
   type DuelInvitedMsg,
@@ -894,6 +897,7 @@ export class WorldScene extends Phaser.Scene {
       // Gặp chặn đường (mục 52): trả `true` chỉ khi tin thật sự đi (đang nối lại thì không gửi, hộp thoại thử lại sau)
       onAmbushSeen: (m) => this.sendAmbush(AMBUSH_MSG.seen, m),
       onAmbushChoose: (m) => this.sendAmbush(AMBUSH_MSG.choose, m),
+      onFinalChoice: (choice) => this.sendFinalChoice(choice),
       onAmbushFlee: (m) => this.sendAmbush(AMBUSH_MSG.flee, m),
       onAchievementsGet: () =>
         !this.isReconnecting && this.room.send(SOCIAL_MSG.achievementsGet, {}),
@@ -1934,6 +1938,14 @@ export class WorldScene extends Phaser.Scene {
     return true;
   }
 
+  /** Ba lựa chọn cuối (#1703 lát 10-E): gửi `finalChoice { choice }`; `false` khi đang nối lại (giao diện không coi là đã gửi, cho bấm lại). */
+  private sendFinalChoice(choice: FinalChoiceId): boolean {
+    if (this.isReconnecting) return false;
+    const msg: FinalChoiceMsg = { choice };
+    this.room.send(FINAL_CHOICE_MSG.choose, msg);
+    return true;
+  }
+
   private moveDir() {
     // hộp thoại chặn đường đang mở: nhân vật đứng yên (máy chủ cũng tiêu thụ input mà không đi); cần điều khiển ảo cũng không đi, để không đoán trước sai
     if (ui.isAmbushOpen()) return { dx: 0, dy: 0 };
@@ -2713,6 +2725,7 @@ export class WorldScene extends Phaser.Scene {
 
   private onLimbo(m: LimboMsg) {
     ui.setKiep(m.soul.kiep);
+    ui.resetFinalChoice(); // gục: nhiệm vụ cuối chương 10 đã xoá theo kiếp, không còn được chọn
     ui.showLimbo(m, {
       onBuy: (id: string) => {
         const msg: SoulBuyMsg = { id };
@@ -2763,6 +2776,8 @@ export class WorldScene extends Phaser.Scene {
       ui.setKiep(m.kiep);
     });
     reg("reborn", (m: RebornMsg) => ui.showReborn(m.kiep));
+    // Ba lựa chọn cuối của truyện (#1703 lát 10-E): `ui` tự làm sạch, tự mở hộp đúng MỘT lần mỗi phiên trang (qua cổng máy chủ gửi lại tin này)
+    reg(FINAL_CHOICE_MSG.state, (m: unknown) => ui.onFinalChoiceState(m));
     reg(DUNGEON_MSG.invite, (m: DungeonInviteMsg) => ui.onDungeonInvite(m));
     reg(DUNGEON_MSG.state, (m: DungeonStateMsg) => ui.onDungeonState(m));
     reg(DUNGEON_MSG.end, (m: DungeonEndMsg) => ui.onDungeonEnd(m));

@@ -94,6 +94,7 @@ import {
   type AmbushChooseMsg,
   type AmbushFleeMsg,
   type AmbushSeenMsg,
+  type FinalChoiceId,
 } from "@tien-gioi/shared";
 import {
   arenaHudView,
@@ -219,6 +220,11 @@ import {
 } from "./social-tabs";
 import { primaryKeyLabel } from "./keybinds";
 import { createPanelRunner, loadUiPanels, peekUiPanels, uiPanelsLoader } from "./panels-loader";
+import {
+  INITIAL_FINAL_CHOICE_FLOW,
+  parseFinalChoiceState,
+  stepFinalChoice,
+} from "./final-choice-flow";
 import type { SectTabsDeps } from "./panels/sect-tabs";
 import type { LimboDeps } from "./panels/limbo";
 import { elementColor } from "./skill-bar";
@@ -403,6 +409,8 @@ export interface UiCallbacks {
    */
   onAmbushSeen?: (msg: AmbushSeenMsg) => boolean;
   onAmbushChoose?: (msg: AmbushChooseMsg) => boolean;
+  /** Ba lựa chọn cuối của truyện (#1703 lát 10-E): gửi `finalChoice { choice }`; `true` CHỈ khi tin thật sự đã gửi (đang nối lại thì `false`). */
+  onFinalChoice?: (choice: FinalChoiceId) => boolean;
   /** Bỏ chạy giữa trận ở đấu trường (`ambushFlee { choice }`, CD7 bước 3); `true` CHỈ khi tin thật sự đã gửi. */
   onAmbushFlee?: (msg: AmbushFleeMsg) => boolean;
   /** Bảng Xã hội, tab Thành tựu (M9.8): xin sổ thành tựu (máy chủ trả tin `achievements`) / đeo hoặc gỡ danh hiệu (`null` = gỡ; máy chủ LUÔN trả lại `achievements`) */
@@ -2112,6 +2120,10 @@ function notifyQuestsReady() {
 // ---------- Màn Phím tắt trong Cài đặt (QUYET_DINH_M3 mục 13, #463) ----------
 
 let keysModalOpen = false;
+// Hộp "Ba lựa chọn cuối" (#1703 lát 10-E): cờ ý định mở, luồng tự mở một lần mỗi phiên (`final-choice-flow.ts`) và cờ "chờ hộp thoại NPC đóng rồi mới mở"
+let finalChoiceOpen = false;
+let finalChoiceFlow = INITIAL_FINAL_CHOICE_FLOW;
+let finalChoiceAutoPending = false;
 
 /**
  * Tấm kết quả (bí cảnh, quyết đấu) được bật / tắt bằng thuộc tính `hidden` ở nhiều chỗ nên không đi qua `toggle...`: theo dõi thuộc tính để tấm
@@ -4119,6 +4131,7 @@ export const ui = {
     $("btn-social").hidden = !socialOn;
     document.body.classList.toggle("social-on", socialOn); // CSS: hàng menu 8 nút cần mốc ☰ cao hơn (xem `body.social-on` ở style.css)
     bindTap("btn-social", () => this.toggleSocialModal());
+    bindTap("btn-final-choice", () => this.toggleFinalChoice(true, $("btn-final-choice")));
     bindTap("social-close", () => this.toggleSocialModal(false));
     for (const t of SOCIAL_TABS)
       bindTap(`social-tab-btn-${t.id}`, () => this.switchSocialTab(t.id));
@@ -4808,6 +4821,73 @@ export const ui = {
   },
 
   /**
+   * Hộp "Ba lựa chọn cuối" của truyện (#1703 lát 10-E, `panels/final-choice.ts`, NẠP LƯỜI): cờ ý định `finalChoiceOpen` đổi NGAY, phần vẽ ở chunk. Mở / đóng bằng nút HUD "Cánh cửa", ✕, "Để sau", Esc.
+   * `trigger` = nút đã mở (trả focus lại đúng chỗ); tự mở thì không có.
+   */
+  toggleFinalChoice(force?: boolean, trigger?: HTMLElement) {
+    const open = force ?? !finalChoiceOpen;
+    if (open === finalChoiceOpen) return;
+    finalChoiceOpen = open;
+    const ready = peekUiPanels();
+    if (!open) {
+      ready?.finalChoice.hide();
+      return;
+    }
+    // hộp mở thì mọi bảng khác đóng (người chơi đọc và chọn, không bị che); hộp thoại NPC thì tới lượt hộp sau khi đóng (`openFinalChoiceIfPending`)
+    const showNow = (p: NonNullable<typeof ready>) => {
+      if (panelBindTap)
+        p.finalChoice.init({
+          bindTap: panelBindTap,
+          send: (choice) => callbacks?.onFinalChoice?.(choice) === true,
+          requestClose: () => this.toggleFinalChoice(false),
+        });
+      if (finalChoiceOpen) p.finalChoice.show(trigger ?? null);
+    };
+    if (ready) return showNow(ready);
+    loadUiPanels().then(showNow, () => {
+      finalChoiceOpen = false;
+      showToastLine({ text: "Chưa tải được hộp lựa chọn, hãy thử lại.", tone: "bad" }, 4000);
+    });
+  },
+
+  isFinalChoiceOpen() {
+    return finalChoiceOpen;
+  },
+
+  /** Tin `finalChoiceState` (máy chủ gửi lúc vào phòng, khi trả nhiệm vụ cuối chương 10, sau mỗi lần chọn): làm sạch, cập nhật nút HUD, tự mở hộp ĐÚNG MỘT lần mỗi phiên (xem `final-choice-flow.ts`). */
+  onFinalChoiceState(raw: unknown) {
+    const msg = parseFinalChoiceState(raw);
+    if (msg === null) return;
+    const step = stepFinalChoice(finalChoiceFlow, msg);
+    finalChoiceFlow = step.flow;
+    $("btn-final-choice").hidden = !step.showButton;
+    if (step.closeBox) {
+      finalChoiceAutoPending = false;
+      this.toggleFinalChoice(false);
+    }
+    if (step.autoOpen) {
+      finalChoiceAutoPending = true;
+      this.openFinalChoiceIfPending();
+    }
+  },
+
+  /** Mở hộp đang chờ tự mở khi KHÔNG còn gì che: không mở lúc đang hiện hộp thoại NPC (lời trả 10.3 đang đọc), màn Hoàng Tuyền hay hộp chặn đường; `closeDialog` gọi lại hàm này. */
+  openFinalChoiceIfPending() {
+    if (!finalChoiceAutoPending || !finalChoiceFlow.canChoose) return;
+    if (this.isDialogOpen() || this.isLimboOpen() || this.isAmbushOpen()) return;
+    finalChoiceAutoPending = false;
+    this.toggleFinalChoice(true);
+  },
+
+  /** Sang kiếp mới / gục: quest đã xoá nên không còn được chọn; bỏ nút và hộp (tin `finalChoiceState` mới sẽ tới khi lại trả nhiệm vụ cuối). */
+  resetFinalChoice() {
+    finalChoiceFlow = INITIAL_FINAL_CHOICE_FLOW;
+    finalChoiceAutoPending = false;
+    $("btn-final-choice").hidden = true;
+    this.toggleFinalChoice(false);
+  },
+
+  /**
    * Trả lời lời mời / hộp xác nhận bằng phím (`prompt.yes` / `prompt.no`, xem `prompts.ts`): bấm nút đầu tiên đang hiện theo thứ tự ưu tiên.
    * `click()` đi qua đúng đường của chuột / chạm (`bindTap`) nên dọn đồng hồ, gửi tin và chuyển sang lời mời kế đều như cũ. `true` nếu có hộp để trả lời.
    */
@@ -5064,6 +5144,7 @@ export const ui = {
     $("dlg-options").replaceChildren();
     modalStack.remove("dialog-modal");
     returnFocus();
+    this.openFinalChoiceIfPending();
   },
 
   closeAllModals(): boolean {
@@ -5114,6 +5195,10 @@ export const ui = {
     }
     if (socialModalOpen) {
       this.toggleSocialModal(false);
+      closedAny = true;
+    }
+    if (finalChoiceOpen) {
+      this.toggleFinalChoice(false);
       closedAny = true;
     }
     if (this.isPlayerMenuOpen()) {
@@ -5169,6 +5254,9 @@ export const ui = {
         return true;
       case "social-modal":
         this.toggleSocialModal(false);
+        return true;
+      case "final-choice-modal":
+        this.toggleFinalChoice(false);
         return true;
       case "dialog-modal":
         this.closeDialog();
@@ -5521,6 +5609,11 @@ export const ui = {
 
   onDialog(m: DialogMsg) {
     currentDialog = m;
+    // hộp "Ba lựa chọn cuối" đang mở (tin trạng thái tới TRƯỚC lời trả nhiệm vụ cuối): nhường hộp thoại NPC, mở lại sau khi người chơi đọc xong (`closeDialog`)
+    if (finalChoiceOpen) {
+      this.toggleFinalChoice(false);
+      finalChoiceAutoPending = finalChoiceFlow.canChoose;
+    }
     const npc = NPC_BY_ID[m.npcId];
     $("dlg-npc-name").textContent = npc?.name ?? "Kỳ nhân";
     $("dlg-npc-title").textContent = npc?.title ?? "";
