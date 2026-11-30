@@ -575,6 +575,69 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0x6a7480,
   },
+  // Tiểu Phong Quan (Kiếm Trạch, #1703 lát 9-C; `docs/KICH_BAN_CHUONG_9_10.md` mục 3.1): bốn NPC mới cùng thợ rèn (đã có ở lát 9-B1) và Quan úy Phương Hộ (đã có ở Vọng Quan). Tâm trạm (2048, 3136), r 160 px; chỗ đứng đo kiểu `npc-spot`
+  // (trong trạm, không đè ô cản, cách nhau > 64 px). Nhân vật GỐC Tiên Giới (ý từ `ev.di_bao_kiem_trach` / `ev.di_bao_kiem_dai` và lore bia Đoạn Thiên, ghi ở `NGUON_NOI_DUNG.md`); tranh RIÊNG do B vẽ (#1728).
+  // Lời thoại 4 dòng, dòng đầu là giới thiệu cố định (`npc-dialogue.test.ts` ORIG_INTROS).
+  {
+    id: "quan_thu_tieu_phong",
+    mapId: KIEM_TRACH_ID,
+    name: "Chu Kiếm",
+    title: "Quan thủ ải Tiểu Phong",
+    x: 2048,
+    y: 3006,
+    dialog: [
+      "Tiểu Phong Quan là trạm cuối trước đất xám. Từ đây trở ra đều là chiến trường cũ, kiếm cắm thành rừng, gió lùa qua vạn thanh cùng rên một lúc.",
+      "Ta là Chu Kiếm, quan thủ ải. Thanh kiếm gãy mũi ngoài đầm đều là của liên quân năm người, không ai chịu nhận. Ta chỉ ghi sổ, không tranh cãi.",
+      "Kiếm Linh là kiếm không chịu nằm xuống, ra chiêu y người cầm xưa. Hạ chúng thì nhặt được mảnh kiếm ý, đem cho Mạc Quy ghép lại, đừng đem bán.",
+      "Tàn bia nằm sâu trong đất xám, do Vạn Kiếm Oán Hồn và trận nhãn Ngũ Tổ canh. Lập đội ba bốn người rồi hẵng vào, một mình vào đó chỉ để lại thêm một thanh kiếm gãy.",
+    ],
+    color: 0x6a7a8c,
+  },
+  {
+    id: "kiem_nhan_gia",
+    mapId: KIEM_TRACH_ID,
+    name: "Mạc Quy",
+    title: "Kiếm nô già",
+    x: 1928,
+    y: 3206,
+    dialog: [
+      "Kiếm gãy nào cũng gãy ở mũi. Ta nhặt ba mươi năm mà chưa tìm được cái mũi nào. Có kẻ bảo mũi ở xa lắm, ở chỗ một thiếu niên nào đó.",
+      "Giữa đầm có một thanh kiếm lành, tiếng ngân trong trẻo không lẫn vào đâu. Ta chưa dám chạm chuôi: oán khí vạn kiếm gãy sẽ dựng thành hình người.",
+      "Ngươi hạ Kiếm Linh, nhặt mảnh kiếm ý mang về, ta ghép thành thanh kiếm dù gãy mũi cũng chịu nằm yên, rồi trả công. Kiếm nào cũng đáng được nằm.",
+      "Ai cầm kiếm ở đây lâu rồi cũng nghe kiếm nói. Ta nghe nó đọc tên chủ cũ, mỗi sáng một người, năm người, không ai chịu nhận.",
+    ],
+    color: 0x7a6a4a,
+  },
+  {
+    id: "sa_di_giu_bia",
+    mapId: KIEM_TRACH_ID,
+    name: "Vô Ngôn",
+    title: "Sa di giữ bia",
+    x: 2148,
+    y: 3026,
+    dialog: [
+      "Bia khắc năm cái tên. Dòng cuối bị đục đi, khắc lại, rồi lại đục. Người đục không phải kẻ thù: là chính người khắc.",
+      "Ta là Vô Ngôn, sa di quét sân bên tàn bia. Sư phụ dặn quét mà đừng đọc, nhưng gió lật cát mỗi đêm, mỗi đêm hiện thêm một nét.",
+      "Mảnh bia còn lại nằm ở trận nhãn Ngũ Tổ, dưới chân Vạn Kiếm Oán Hồn. Ai nhặt mảnh bia lên thì người ấy tới để nghe, không phải để lấy.",
+      "Nghe xong nửa câu trên bia, ngươi sẽ muốn đọc nửa còn lại. Ta chưa dám đọc trọn, ngươi đọc rồi thì kể cho ta một dòng, một dòng thôi.",
+    ],
+    color: 0xa89a6a,
+  },
+  {
+    id: "doi_truong_tuan_tieu_phong",
+    mapId: KIEM_TRACH_ID,
+    name: "Hạ Tòng",
+    title: "Đội trưởng tuần ải",
+    x: 1918,
+    y: 3106,
+    dialog: [
+      "Ta là Hạ Tòng, đội trưởng tuần ải. Đội tuần của ta đi sáu người mỗi đêm, sáng ra đếm lại thì thiếu một, mà không ai nhớ người đó tên gì.",
+      "Âm Binh tuần đêm chặn đường ải, đi thành hàng mà không có bóng. Hạ bốn mươi con, mang về sáu tấm lệnh bài, ta ghi sổ trả công cho ngươi.",
+      "Cổ Chiến Khôi Binh bước đều qua bao đời không lệch nhịp. Ta đếm quân mỗi sáng: thiếu một con thì báo, thừa một con cũng báo.",
+      "Cờ trên Kiếm Đài đã bị nhổ, nhưng kẻ nhổ cờ không quay lại. Đoạn Thiên Chiến Hồn đang đợi ở đó, ngươi đừng đi một mình.",
+    ],
+    color: 0x4a5a66,
+  },
   // U Hồn Điện (#1663 lát 8-C; `docs/KICH_BAN_CHUONG_7_8.md` mục 4.1): năm NPC mới của trạm Vọng Quan (cùng hình học trạm với Bến Vong Xuyên: tâm (2048, 3136), r 160 px; chỗ đứng đo kiểu `npc-spot`).
   // `bang_that` lấy từ nguồn (`NGUON_NOI_DUNG.md` mục 3, `du_lieu`), bốn người còn lại GỐC Tiên Giới (tên theo Từ điển #1690). Ảnh riêng do B vẽ trước (#1691, khung `npc-<id>`). Lời thoại 4 dòng (25-170 ký tự),
   // dòng đầu là giới thiệu cố định (`npc-dialogue.test.ts` ORIG_INTROS).

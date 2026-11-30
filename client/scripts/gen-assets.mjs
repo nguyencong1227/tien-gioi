@@ -3967,6 +3967,20 @@ function drawItemIcon(id) {
     s.circle(14, 19, 0.7, 0xc8f090, 230);
     s.circle(8.2, 12.2, 1.3, 0xffffff, 200); // ánh màng
     s.tri(11, 21.4, 13, 21.4, 12, 23.4, 0x7ad06a);
+  } else if (id === "manh_tan_bia_kiem_trach") {
+    // Mảnh Tàn Bia Đoạn Thiên (#1703 lát 9-C, ẢNH TẠM): phiến bia xám thép gãy chéo ở đỉnh, năm vạch khắc nằm ngang, vạch dưới cùng bị đục lệch rồi khắc lại (hai nét chồng đỏ nâu)
+    s.circle(12, 12, 10, 0xcfd8e4, 18);
+    s.rect(5.4, 10, 13.2, 11, 0x7c8794);
+    s.tri(5.4, 10.4, 9, 8, 9, 10.4, 0x7c8794);
+    s.tri(9, 8, 11, 5, 14, 8, 0x7c8794);
+    s.tri(14, 8, 16, 7, 18.6, 6.2, 0x7c8794);
+    s.rect(5.4, 10, 3, 11, 0xa8b2be); // mặt trái sáng
+    s.line(18.6, 6.6, 18.6, 21, 0x4a525c, 1); // cạnh phải tối
+    for (const y of [11.4, 13.4, 15.4, 17.4]) s.rect(9.4, y, 6.6, 1, 0x3a424c); // bốn dòng tên
+    s.rect(9.4, 19.2, 6.6, 1, 0x8a4a3a); // dòng cuối bị đục
+    s.rect(10.6, 19.8, 5.2, 0.9, 0x5a2a22);
+    s.line(8.6, 8.2, 11.2, 5.4, 0xdce4ee, 1, 210); // mép gãy sáng
+    s.set(14, 9.4, 0xffffff, 220);
   } else if (id === "tan_kiem_y") {
     // Tàn Kiếm Ý (#1703 lát 9-B1, ẢNH TẠM): mảnh kiếm gãy chéo, mũi gãy lởm chởm, mép sáng, một giọt đỏ nơi ngón tay chạm
     s.circle(12, 12, 10, 0xcfd8e4, 22);
@@ -6394,6 +6408,8 @@ function buildAtlas() {
     // Vật phẩm cốt truyện chương 7-8 (#1663 lát 7-C / 8-C, B vẽ trước; CHƯA có trong `items.ts`: A thêm ở giai đoạn 2 bằng ĐÚNG hai id này)
     "manh_bia_vuc_sau",
     "manh_bia_chan_cua",
+    // Vật phẩm cốt truyện chương 9 (#1703 lát 9-C, ảnh TẠM của A, B vẽ lại nếu muốn)
+    "manh_tan_bia_kiem_trach",
     "kiem_hat_vi",
     "bao_sa_giap",
     "kim_sa_phu",

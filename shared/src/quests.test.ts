@@ -187,7 +187,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
 
   it("chuỗi chính: Luyện Khí (8 nhiệm vụ) -> Trúc Cơ (2) -> Kim Đan (5) -> Nguyên Anh (8) -> Hóa Thần chương 5 (3) -> chương 6 (3); mọi nhiệm vụ không lặp nằm trong chuỗi, trừ các việc phụ mang_hoan, giao_hoan (trùm theo đội), ba việc phụ ở Hàn Vân (#725), ba việc phụ ở Âm Sương (#756) và ba việc phụ ở Hắc Phong (#1450); Luyện Khí kết thúc ở tầng 9", () => {
     const ids = chain();
-    expect(ids).toHaveLength(35); // 23 tới `thien_han_hoan` + ba nhiệm vụ chương 5 (#1465 lát 2) + ba nhiệm vụ chương 6 (lát 3) + ba nhiệm vụ chương 7 (#1663 lát 7-C) + ba nhiệm vụ chương 8 (lát 8-C)
+    expect(ids).toHaveLength(38); // 23 tới `thien_han_hoan` + ba nhiệm vụ chương 5 (#1465 lát 2) + ba nhiệm vụ chương 6 (lát 3) + ba nhiệm vụ chương 7 (#1663 lát 7-C) + ba nhiệm vụ chương 8 (lát 8-C)
     // Việc phụ không có người đứng trước và không nằm trong chuỗi: hạ Xích Mãng (không an toàn khi solo) KHÔNG được chặn chuỗi chính
     expect(
       new Set([
@@ -217,6 +217,9 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "hc_lai_buon_can_nuoc",
         "hc_gieng_co",
         "hc_mo_than_giu_nuoc",
+        "kt_kiem_lanh_giua_dam",
+        "kt_linh_tuan_khong_nghi",
+        "kt_quan_dem_thieu",
       ]),
     ).toEqual(new Set(QUESTS.filter((q) => !q.daily).map((q) => q.id)));
     expect(ids).not.toContain("mang_hoan");
@@ -260,6 +263,9 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "u_hon_dien_vong_quan",
       "u_hon_dien_bia",
       "u_hon_dien_hoang_chan_cua",
+      "kiem_trach_cong_bac",
+      "kiem_trach_kiem_gay",
+      "kiem_trach_tan_bia",
     ]);
   });
 
@@ -277,6 +283,9 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "hc_gieng_co",
       "hc_lai_buon_can_nuoc",
       "hc_mo_than_giu_nuoc",
+      "kt_kiem_lanh_giua_dam",
+      "kt_linh_tuan_khong_nghi",
+      "kt_quan_dem_thieu",
       "lac_ha_bong_bang",
       "lac_ha_nanh_kiem",
       "lac_ha_tru_ho",

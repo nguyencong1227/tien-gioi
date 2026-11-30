@@ -201,10 +201,10 @@ describe("Đại Thừa Kiếm Trạch: nguyên liệu, bộ VIII, thợ rèn Ti
     const map = getMap(KIEM_TRACH_ID)!;
     expect(map.inTown(n.x, n.y)).toBe(true);
     expect(map.isBlockedPx(n.x, n.y)).toBe(false);
-    // chương 9 chưa có NPC giao việc (lát 9-C): chỉ thợ rèn
-    expect(NPCS.filter((x) => x.mapId === KIEM_TRACH_ID).map((x) => x.id)).toEqual([
+    // thợ rèn đứng đầu danh sách NPC của bản đồ (bốn NPC giao việc thêm ở lát 9-C)
+    expect(NPCS.filter((x) => x.mapId === KIEM_TRACH_ID).map((x) => x.id)[0]).toBe(
       "tho_ren_tieu_phong_quan",
-    ]);
+    );
     expect(n.dialog).toHaveLength(5);
     for (const ten of [
       "Tàn Kiếm Ý",

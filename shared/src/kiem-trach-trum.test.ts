@@ -101,7 +101,11 @@ describe("bốn trùm Kiếm Trạch (#1703 lát 9-A2)", () => {
       expect(d.chance, d.itemId).toBe(1);
     }
     for (const id of ["co_chien_khoi_tuong", "doan_thien_chien_hon", "van_kiem_oan_hon"])
-      for (const d of DROP_TABLES[id]) expect(d.chance, `${id}/${d.itemId}`).toBeLessThan(1);
+      for (const d of DROP_TABLES[id]) {
+        // vật phẩm cốt truyện (#1703 lát 9-C): Vạn Kiếm Oán Hồn rơi CHẮC Mảnh tàn bia cho nhiệm vụ 9.3 (đội 3-4 người)
+        if (id === "van_kiem_oan_hon" && d.itemId === "manh_tan_bia_kiem_trach") continue;
+        expect(d.chance, `${id}/${d.itemId}`).toBeLessThan(1);
+      }
   });
 
   it("bộ chiêu: có thật, qua bossViolations, mọi đòn báo trước >= 800 ms; KHÔNG triệu hồi (maxAdds 0), KHÔNG hồi máu; chiêu khống chế chỉ choáng NGẮN", () => {
