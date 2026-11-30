@@ -253,17 +253,8 @@ import {
   tabByKey,
   type SocialTabId,
 } from "./social-tabs";
-import {
-  ACTION_BY_ID,
-  FIXED_KEYS,
-  getKeymap,
-  onKeymapChange,
-  primaryKeyLabel,
-  rebind,
-  resetKeymap,
-  type ActionId,
-} from "./keybinds";
-import { captureOutcome, keysScreenModel } from "./keys-screen";
+import { primaryKeyLabel } from "./keybinds";
+import { loadUiPanels, peekUiPanels } from "./panels-loader";
 import { elementColor } from "./skill-bar";
 import { readableOn } from "./contrast";
 import {
@@ -2224,115 +2215,10 @@ function watchModalHidden(id: string) {
   sync(); // tấm đã hiện sẵn lúc gắn
 }
 
-/** Hành động đang chờ người chơi bấm phím mới; `null` = không chờ. */
-let keyCaptureFor: ActionId | null = null;
-
-function setKeysStatus(msg: string) {
-  $("keys-status").textContent = msg;
-}
-
-function renderKeysModal() {
-  withFocusKept($("keys-modal"), renderKeysModalImpl);
-}
-
-/** Vẽ danh sách phím từ bảng phím (`keysScreenModel`): mỗi hành động một dòng "tên / các phím / nút Đổi phím". */
-function renderKeysModalImpl() {
-  const list = $("keys-list");
-  list.replaceChildren();
-  for (const g of keysScreenModel(getKeymap())) {
-    const sec = document.createElement("section");
-    sec.className = "keys-group";
-    const h = document.createElement("h3");
-    h.textContent = g.title;
-    sec.append(h);
-    for (const r of g.rows) {
-      const row = document.createElement("div");
-      row.className = r.custom ? "keys-row custom" : "keys-row";
-      const name = document.createElement("span");
-      name.className = "keys-name";
-      name.textContent = r.label;
-      const caps = document.createElement("span");
-      caps.className = "keys-caps";
-      for (const k of r.keys) {
-        const kbd = document.createElement("kbd");
-        kbd.className = "key-chip";
-        kbd.textContent = k;
-        caps.append(kbd);
-      }
-      if (r.unbound) {
-        // phím mặc định của hành động này đã thuộc phím người chơi tự đổi: không im lặng, báo rõ và để người chơi gán lại
-        const none = document.createElement("span");
-        none.className = "keys-unbound";
-        none.textContent = "chưa gán phím";
-        caps.append(none);
-      }
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "keys-change";
-      btn.dataset.action = r.id;
-      btn.dataset.nav = `key:${r.id}`;
-      const waiting = keyCaptureFor === r.id;
-      btn.classList.toggle("waiting", waiting);
-      btn.textContent = waiting ? "Bấm phím mới..." : "Đổi phím";
-      btn.setAttribute(
-        "aria-label",
-        waiting
-          ? `${r.label}: đang chờ phím mới, bấm phím muốn gán hoặc Esc để huỷ`
-          : r.unbound
-            ? `Đổi phím ${r.label} (hiện chưa gán phím)`
-            : `Đổi phím ${r.label} (hiện là ${r.keys.join(" hoặc ")})`,
-      );
-      row.append(name, caps, btn);
-      sec.append(row);
-    }
-    list.append(sec);
-  }
-  const fixed = $("keys-fixed-list");
-  fixed.replaceChildren();
-  for (const f of FIXED_KEYS) {
-    const li = document.createElement("li");
-    const kbd = document.createElement("kbd");
-    kbd.className = "key-chip";
-    kbd.textContent = f.keys;
-    li.append(kbd, ` ${f.what}`);
-    fixed.append(li);
-  }
-}
-
-function startKeyCapture(id: ActionId) {
-  keyCaptureFor = id;
-  setKeysStatus(`Đang đổi phím "${ACTION_BY_ID[id].label}": bấm phím muốn gán (Esc để huỷ).`);
-  renderKeysModal();
-}
-
-/**
- * Bắt phím lúc đang chờ gán, gắn ở pha CAPTURE của `window` nên chạy TRƯỚC mọi bộ lắng nghe khác (Esc đóng bảng, phím hành động của thế giới,
- * Phaser): phím bấm để gán không được làm gì khác. Quyết định ở `captureOutcome` (thuần, có test); chỗ này chỉ áp dụng kết quả.
- */
-function onKeyCaptureKeydown(e: KeyboardEvent) {
-  const id = keyCaptureFor;
-  if (id === null) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  const out = captureOutcome(id, e, getKeymap());
-  switch (out.kind) {
-    case "ignore":
-      return;
-    case "reject":
-      setKeysStatus(out.message);
-      return;
-    case "cancel":
-      keyCaptureFor = null;
-      setKeysStatus(out.message);
-      renderKeysModal();
-      return;
-    case "bind":
-      keyCaptureFor = null; // trước rebind: rebind báo `onKeymapChange` để vẽ lại
-      rebind(id, out.token);
-      setKeysStatus(out.message);
-      return;
-  }
-}
+// Phần vẽ danh sách phím, chờ bấm phím mới và áp dụng kết quả nằm ở `panels/keys-modal.ts` (NẠP LƯỜI, chunk `ui-panels-*.js`, #1702 P2); ở đây chỉ còn cờ ý định mở
+// `keysModalOpen` (bật ngay lúc bấm, kể cả khi chunk chưa về) và vỏ mỏng `toggleKeysModal`.
+/** Hàm gắn nút của `UI.init` (`bindTap`), để chuyển cho các bảng nạp lười lúc `init` của chúng. */
+let panelBindTap: ((id: string, fn: () => void) => void) | null = null;
 
 /**
  * Điền dòng "Thưởng: ..." vào `el`. Mỗi món thưởng là một <span> tô màu + dấu theo độ hiếm (như túi / cửa hàng); tu vi và dấu phẩy giữ màu vàng của dòng.
@@ -5027,6 +4913,8 @@ export const ui = {
       });
     };
 
+    panelBindTap = bindTap;
+
     // Túi đồ
     bindTap("btn-bag", () => this.toggleInventory());
     bindTap("inv-close", () => this.toggleInventory(false));
@@ -5709,28 +5597,15 @@ export const ui = {
     bindTap("newbie-btn-dismiss", () => this.dismissNewbieGuide());
     bindTap("newbie-btn-keys", () => this.toggleKeysModal(true, $("newbie-btn-keys")));
 
-    // Màn Phím tắt (#463): mở từ Cài đặt / chỉ dẫn; đổi phím bằng bàn phím (xem onKeyCaptureKeydown)
+    // Màn Phím tắt (#463): mở từ Cài đặt / chỉ dẫn; đổi phím bằng bàn phím (xem `onKeyCaptureKeydown` ở `panels/keys-modal.ts`, NẠP LƯỜI).
+    // Nút Đóng / Khôi phục / Đổi phím do bảng tự gắn lúc nạp xong (`init`), vì chúng chỉ bấm được khi bảng đã hiện.
     bindTap("set-open-keys", () => this.toggleKeysModal(true, $("set-open-keys")));
-    bindTap("keys-close", () => this.toggleKeysModal(false));
-    bindTap("keys-reset", () => {
-      keyCaptureFor = null;
-      resetKeymap();
-      setKeysStatus("Đã khôi phục phím mặc định.");
-    });
-    $("keys-list").addEventListener("click", (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button.keys-change");
-      const id = btn?.dataset.action as ActionId | undefined;
-      if (!id || !Object.prototype.hasOwnProperty.call(ACTION_BY_ID, id)) return;
-      if (keyCaptureFor === id) {
-        keyCaptureFor = null; // bấm lại nút đang chờ = huỷ
-        setKeysStatus("Đã huỷ, giữ nguyên phím cũ.");
-        renderKeysModal();
-      } else startKeyCapture(id);
-    });
-    window.addEventListener("keydown", onKeyCaptureKeydown, true);
-    onKeymapChange(() => {
-      if (keysModalOpen) renderKeysModal();
-    });
+    // Bộ bắt phím ở pha CAPTURE gắn NGAY ở đây (không đợi chunk) để vẫn chạy TRƯỚC bộ nghe capture của `WorldScene` (gắn sau khi vào game): phím bấm để gán không được đi đâu khác.
+    window.addEventListener(
+      "keydown",
+      (e) => peekUiPanels()?.keysPanel.onKeyCaptureKeydown(e),
+      true,
+    );
     bindTap("help", () => this.showNewbieGuide(true));
 
     // Âm thanh
@@ -5838,24 +5713,33 @@ export const ui = {
     return settingsModalOpen;
   },
 
-  /** Màn Phím tắt (#463). `trigger` = nút đã mở nó, để trả focus lại đúng chỗ khi đóng. */
+  /**
+   * Màn Phím tắt (#463), NẠP LƯỜI (#1702 P2). `trigger` = nút đã mở nó, để trả focus lại đúng chỗ khi đóng.
+   * Cờ ý định `keysModalOpen` đổi NGAY; phần vẽ ở `panels/keys-modal.ts`. Chunk đã về (thường: tải sẵn lúc rảnh) thì mở / đóng ĐỒNG BỘ như trước; chưa về thì lần mở đầu chờ chunk
+   * (vài chục ms) rồi mở nếu người chơi vẫn muốn mở; đóng trong lúc chờ thì chỉ tắt cờ (bảng chưa hiện, `hide` không làm gì); tải lỗi thì tắt cờ và báo, lần bấm sau thử tải lại.
+   */
   toggleKeysModal(force?: boolean, trigger?: HTMLElement) {
     const open = force ?? !keysModalOpen;
     if (open === keysModalOpen) return;
     keysModalOpen = open;
-    keyCaptureFor = null; // đóng / mở đều thôi chờ phím
-    $("keys-modal").hidden = !open;
-    if (open) {
-      setKeysStatus("");
-      renderKeysModal();
-      modalStack.push("keys-modal", trigger ?? null);
-      focusModal($("keys-modal"));
-    } else {
-      const top = modalStack.peek();
-      const back = top?.id === "keys-modal" ? top.triggerEl : null;
-      modalStack.remove("keys-modal");
-      returnFocus(back);
+    const ready = peekUiPanels();
+    if (!open) {
+      ready?.keysPanel.hide();
+      return;
     }
+    const showNow = (p: NonNullable<typeof ready>) => {
+      if (panelBindTap)
+        p.keysPanel.init({
+          bindTap: panelBindTap,
+          requestClose: () => this.toggleKeysModal(false),
+        });
+      if (keysModalOpen) p.keysPanel.show(trigger ?? null);
+    };
+    if (ready) return showNow(ready);
+    loadUiPanels().then(showNow, () => {
+      keysModalOpen = false;
+      showToastLine({ text: "Chưa tải được bảng Phím tắt, hãy thử lại.", tone: "bad" }, 4000);
+    });
   },
 
   isKeysModalOpen() {

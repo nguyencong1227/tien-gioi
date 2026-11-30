@@ -730,6 +730,12 @@ async function main() {
 
         console.log('  [11] màn "Phím tắt" có nhóm Di chuyển, ghi đúng phím đã đổi');
         await evalJs(`window.__ui.toggleKeysModal(true)`);
+        // bảng Phím tắt NẠP LƯỜI (#1702 P2): chờ tới khi thật sự hiện (chunk có thể chưa về), không ngủ cố định
+        for (let i = 0; i < 100; i++) {
+          if ((await evalJs(`document.getElementById("keys-modal")?.hidden === false`)) === true)
+            break;
+          await sleep(50);
+        }
         await sleep(300);
         const keysTxt = await evalJs(`document.getElementById("keys-modal")?.innerText ?? ""`);
         check(/Di chuyển/.test(keysTxt), 'có nhóm "Di chuyển"');
