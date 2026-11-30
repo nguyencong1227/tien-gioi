@@ -248,6 +248,29 @@ async function main() {
     };
     const tap = (k: Key) => hold([k], 30);
 
+    /**
+     * Giữ phím D THEO ĐIỀU KIỆN cho tới khi vị trí THẬT của máy chủ cách `x0` quá `minPx` (hoặc hết trần `capMs`), rồi nhả. Trả `x` của máy chủ lúc dừng.
+     * Dùng thay `hold(D, <ms cố định>)` khi ca kiểm "đi được tối thiểu bấy nhiêu px": số bước input client kịp gửi phụ thuộc tốc độ khung hình (#1577).
+     */
+    const walkUntilMoved = async (sp: { p: any }, x0: number, minPx: number, capMs = 10_000) => {
+      const base = {
+        key: KEY.D.key,
+        code: KEY.D.code,
+        windowsVirtualKeyCode: KEY.D.vk,
+        nativeVirtualKeyCode: KEY.D.vk,
+        modifiers: 0,
+      };
+      await T.send("Input.dispatchKeyEvent", { ...base, type: "rawKeyDown" });
+      await frames(4);
+      for (const end = Date.now() + capMs; Date.now() < end && Number(sp.p.x) - x0 <= minPx;) {
+        await frames(2);
+        await sleep(100);
+      }
+      await T.send("Input.dispatchKeyEvent", { ...base, type: "keyUp" });
+      await frames(2);
+      return Number(sp.p.x);
+    };
+
     const login = async (name: string, secret: string) => {
       await setIdentity(name, secret);
       proxy.setAllow(true); // ca trước có thể đã chặn kết nối mới
@@ -264,22 +287,42 @@ async function main() {
     };
 
     /**
-     * Chỗ đi bộ được ngoài trấn (không khu an toàn), có 160 px trống về phía +x để giữ phím D, không quái nào trong 260 px (quái nhắm người chơi làm
+     * HÀNH LANG đi bộ = đoạn từ điểm đặt về phía +x (nơi client sẽ giữ phím D). Quái phải cách hành lang quá tầm phát hiện CỦA CHÍNH NÓ (`def.aggro`) cộng đệm cho quái lang thang
+     * trong lúc client theo kịp. Bản cũ chỉ kiểm 260 px quanh ĐIỂM ĐẶT: hổ (aggro 200) đi tới 44 px trước lần tung xúc xắc rồi đánh chết nhân vật mới (100 máu) trong vài giây
+     * => mọi chỗ đặt lại sau đó đều "dead" (đo ~15 % lượt `taskset -c 0`; CI chạy ma trận đầy đủ 30/11 cũng gặp). Ngưỡng cố định 460 px cho MỌI quái làm bản đồ hết chỗ => theo từng quái,
+     * và chỗ không đạt chỉ bị xếp sau (không loại hẳn).
+     */
+    const WALK_LANE_PAD_PX = 60;
+    const WALK_LANE_LEN_PX = 200;
+    const FALLBACK_AGGRO_PX = 340; // quái không có định nghĩa: lấy tầm phát hiện lớn nhất của quái hoang
+    const distToWalkLane = (mx: number, my: number, x: number, y: number) => {
+      const cx = Math.min(Math.max(mx, x), x + WALK_LANE_LEN_PX); // điểm gần nhất trên đoạn [x, x + LEN] (cùng y)
+      return Math.hypot(mx - cx, my - y);
+    };
+
+    /**
+     * Chỗ đi bộ được ngoài trấn (không khu an toàn), có 160 px trống về phía +x để giữ phím D, hành lang +x ngoài tầm phát hiện của mọi quái (`distToWalkLane`; quái nhắm người chơi làm
      * "đang giao chiến"). Xếp theo độ XA TRÙM giảm dần (`ambushBlocked` nhánh "boss": trùm sống trong `MONSTER_WAKE_DIST` = 900 px chặn; trùm còn lang
      * thang quanh nhà nên lấy chỗ xa nhất có thể, theo toạ độ NHÀ của trùm); `skip` lấy chỗ thứ `skip` của danh sách đó.
      */
     const wildSpot = (world: any, skip: number): { x: number; y: number } => {
       const map = world.map;
       const c = map.townPx;
-      const monsters: { x: number; y: number }[] = [];
-      world.state.monsters.forEach((m: any) => monsters.push({ x: m.x, y: m.y }));
+      const monsters: { x: number; y: number; reach: number }[] = [];
+      world.state.monsters.forEach((m: any, id: string) =>
+        monsters.push({
+          x: m.x,
+          y: m.y,
+          reach: Number(world.mctrl.get(id)?.def?.aggro ?? FALLBACK_AGGRO_PX) + WALK_LANE_PAD_PX,
+        }),
+      );
       const bossHomes: { x: number; y: number }[] = [];
       for (const [id, mc] of world.mctrl as Map<string, any>)
         if (mc.boss !== undefined || mc.def?.boss === true) {
           const m = world.state.monsters.get(id);
           bossHomes.push({ x: mc.homeX ?? m?.x ?? 0, y: mc.homeY ?? m?.y ?? 0 });
         }
-      const cands: { x: number; y: number; clear: number }[] = [];
+      const cands: { x: number; y: number; clear: number; laneOk: boolean }[] = [];
       for (const r of [600, 700, 800, 900, 1000, 1100, 1200, 1300])
         for (let i = 0; i < 96; i++) {
           const ang = (i * Math.PI) / 48;
@@ -289,10 +332,12 @@ async function main() {
           let ok = true;
           for (let k = 0; k <= 8; k++) if (map.circleBlocked(x + k * 20, y, 14)) ok = false;
           if (!ok || monsters.some((m) => Math.hypot(m.x - x, m.y - y) < 260)) continue;
+          // `laneOk`: hành lang +x cũng ngoài tầm phát hiện của mọi quái. Chỗ không đạt vẫn giữ làm DỰ PHÒNG (xếp sau): bản đồ đông quái có seed chỉ còn 1 chỗ đạt => hết chỗ.
+          const laneOk = !monsters.some((m) => distToWalkLane(m.x, m.y, x, y) < m.reach);
           const clear = Math.min(1500, ...bossHomes.map((b) => Math.hypot(b.x - x, b.y - y)));
-          cands.push({ x, y, clear });
+          cands.push({ x, y, clear, laneOk });
         }
-      cands.sort((u, v) => v.clear - u.clear);
+      cands.sort((u, v) => Number(v.laneOk) - Number(u.laneOk) || v.clear - u.clear);
       const pick = cands[skip];
       if (!pick)
         throw new Error(
@@ -303,6 +348,16 @@ async function main() {
 
     type Prepared = Awaited<ReturnType<typeof serverPlayer>> & { a: ReturnType<typeof ambushOf> };
     let cur: Prepared | null = null;
+
+    /** Hành lang đi bộ phía +x còn sạch quái (theo vị trí THẬT lúc này)? */
+    const laneClear = (sp: Prepared) => {
+      for (const id of sp.world.mctrl.keys()) {
+        const m = sp.world.state.monsters.get(id);
+        const reach = Number(sp.world.mctrl.get(id)?.def?.aggro ?? FALLBACK_AGGRO_PX);
+        if (m && m.hp > 0 && distToWalkLane(m.x, m.y, sp.p.x, sp.p.y) < reach) return false;
+      }
+      return true;
+    };
 
     /** Dịch nhân vật tới chỗ ngoài trấn mà máy chủ KHÔNG chặn, đặt quãng đi sát một bước chân, chờ client theo kịp. */
     const placeInWild = async (sp: Prepared, from = 0) => {
@@ -316,26 +371,58 @@ async function main() {
         AMBUSH_CALM_MS + 4000,
       );
       let spot = { x: 0, y: 0 };
+      // Hết chỗ (mọi ứng viên bị chặn cùng lý do, vd trùm lang thang quanh trấn: đo 1 / ~27 lượt một lõi, "còn 11 chỗ" đều "boss") KHÔNG ném ngay: chờ cho trùm / quái đi
+      // chỗ khác rồi thử lại từ đầu, tối đa MAX_ROUNDS vòng (mỗi vòng thử tới 12 chỗ).
+      const MAX_ROUNDS = 5;
+      let round = 1;
       for (let skip = from; ; skip++) {
-        spot = wildSpot(sp.world, skip);
+        try {
+          spot = wildSpot(sp.world, skip);
+        } catch (err) {
+          if (round >= MAX_ROUNDS) throw err;
+          out(
+            `  - hết chỗ ở vòng ${round}/${MAX_ROUNDS} (${(err as Error).message}); chờ 2 s rồi thử lại từ đầu`,
+          );
+          out(`    ${describeSurroundings(sp)}`);
+          round++;
+          skip = from - 1;
+          await sleep(2000);
+          continue;
+        }
         sp.p.x = spot.x;
         sp.p.y = spot.y;
         syncPublicPos(sp.p);
         // chỉ lấy chỗ mà máy chủ KHÔNG chặn (không gần trùm, không giao chiến...): kiểm tại chỗ, không đoán
-        const why = ambushBlocked(sp.world, sp.sid);
-        if (why === null) break;
+        let why: string | null = ambushBlocked(sp.world, sp.sid);
+        if (why === null) {
+          await until(
+            async () =>
+              Number(await T.ev(`Math.abs((window.__scene?.predX ?? 0) - ${spot.x})`)) < 6 &&
+              Number(await T.ev(`Math.abs((window.__scene?.predY ?? 0) - ${spot.y})`)) < 6,
+            "client theo kịp vị trí ngoài trấn",
+          );
+          // KIỂM LẠI sau khi client theo kịp: máy tải thì bước này mất nhiều giây, quái lang thang có thể đã áp sát / đánh trong lúc chờ (chỗ chọn đã cũ).
+          why = ambushBlocked(sp.world, sp.sid);
+          // Chỉ ép sạch hành lang ở vài chỗ đầu: bản đồ đông quái có thể không còn chỗ nào sạch, khi đó nhận chỗ không bị máy chủ chặn (như bản cũ).
+          if (why === null && (laneClear(sp) || skip >= from + 6)) break;
+          why ??= "quái áp sát hành lang";
+        }
         out(`  - chỗ #${skip} bị chặn (${why}), thử chỗ khác`);
-        if (skip >= from + 12) throw new Error(`Không có chỗ nào không bị chặn (${why})`);
+        if (skip >= from + 12) {
+          if (round >= MAX_ROUNDS) throw new Error(`Không có chỗ nào không bị chặn (${why})`);
+          out(
+            `  - đã thử 12 chỗ ở vòng ${round}/${MAX_ROUNDS} (${why}); chờ 2 s rồi thử lại từ đầu`,
+          );
+          out(`    ${describeSurroundings(sp)}`);
+          round++;
+          skip = from - 1;
+          await sleep(2000);
+          continue;
+        }
         // Cho world tick + AI quái tiến GIỮA các lần chọn chỗ: trùm lang thang có thể rời xa chỗ ứng viên ("boss"), combat dịu —
         // vòng đồng bộ cũ không cho tick nào chạy nên trạng thái không bao giờ đổi (#1403).
         await sleep(250);
       }
-      await until(
-        async () =>
-          Number(await T.ev(`Math.abs((window.__scene?.predX ?? 0) - ${spot.x})`)) < 6 &&
-          Number(await T.ev(`Math.abs((window.__scene?.predY ?? 0) - ${spot.y})`)) < 6,
-        "client theo kịp vị trí ngoài trấn",
-      );
       sp.a.cooldownUntil = 0;
       sp.a.walked = AMBUSH_STRIDE_PX - 40;
       sp.a.lastX = sp.p.x;
@@ -398,6 +485,9 @@ async function main() {
           triggered = true;
           break;
         }
+        // Lần tung xúc xắc ĐÃ tiêu mà không mở hộp thoại (bị chặn: giao chiến, trùm...: `walked` quay vòng, thấp hơn mốc đặt) hoặc nhân vật đã gục: KHÔNG đứng chờ hết trần 10 s
+        // ngoài vùng hoang (quái tới đánh chết rồi mọi chỗ đặt lại đều "dead"): nhả phím, để `walkIntoAmbush` đặt lại chỗ khác.
+        if (sp.p.dead || sp.a.walked < AMBUSH_STRIDE_PX - 40) break;
       }
       await T.send("Input.dispatchKeyEvent", { ...base, type: "keyUp" });
       await frames(2);
@@ -421,12 +511,32 @@ async function main() {
         out(
           `  [chẩn đoán lần ${attempt + 1}] giữ phím hết trần mà KHÔNG mở hộp thoại: blocked=${JSON.stringify(why)}; x=${Math.round(sp.p.x)}, walked=${Math.round(sp.a.walked)}, offer=${Boolean(sp.a.offer)}`,
         );
+        out(`  [chẩn đoán lần ${attempt + 1}] ${describeSurroundings(sp)}`);
         if (attempt >= 3)
           throw new Error(
             "Giữ phím đủ lâu (>=10s/lần) mà không gặp chặn đường sau 4 lần đặt lại chỗ",
           );
         await placeInWild(sp, 3 * (attempt + 1)); // chỗ khác + đặt lại quãng đi
       }
+    };
+
+    /** Một dòng chẩn đoán quanh nhân vật: khí huyết, chết / cõi âm, quái gần nhất (loài, cách bao xa, có đang nhắm nhân vật không). Để lần đỏ sau còn dữ liệu. */
+    const describeSurroundings = (sp: Prepared) => {
+      const near: string[] = [];
+      for (const [id, mc] of sp.world.mctrl as Map<string, any>) {
+        const m = sp.world.state.monsters.get(id);
+        if (!m || !(m.hp > 0)) continue;
+        const dist = Math.hypot(m.x - sp.p.x, m.y - sp.p.y);
+        if (dist < 700)
+          near.push(
+            `${mc.def?.id ?? m.kind}${mc.boss !== undefined || mc.def?.boss === true ? "(trùm)" : ""}@${Math.round(dist)}${mc.target === sp.sid ? "!nhắm" : ""}`,
+          );
+      }
+      near.sort(
+        (u, v) =>
+          Number(u.split("@")[1].replace(/\D.*/, "")) - Number(v.split("@")[1].replace(/\D.*/, "")),
+      );
+      return `hp ${Math.round(sp.p.hp)}/${Math.round(sp.p.maxHp)}, dead=${Boolean(sp.p.dead)}, limbo=${Boolean(sp.ctrl.limbo)}, bị đánh ${Math.round(sp.world.now - Number(sp.ctrl.lastHitAt ?? -1e9))} ms trước, quái <700px: ${near.slice(0, 5).join(" ") || "không"}`;
     };
 
     const dialog = async () =>
@@ -629,8 +739,9 @@ async function main() {
       check(s1.roomId === s0.roomId && !s1.world.arena, "vẫn ở phòng gốc (không vào đấu trường)");
       check(s0.a.cooldownUntil > s0.world.now, "đã đặt hồi sau lần chặn");
       const x0 = Number(s1.p.x);
-      await hold([KEY.D], 400);
-      const x1 = Number((await serverPlayer()).p.x);
+      // Giữ D THEO ĐIỀU KIỆN (tới khi máy chủ thấy đã đi > 20 px, trần 10 s), KHÔNG `hold(D, 400)` cố định: một lõi / runner chậm chỉ cho client gửi MỘT
+      // bước input (15 px) trong 400 ms nên ca đỏ oan (đo: 2 / 3 lượt `taskset -c 0`, x 802 -> 817). Người chơi bị khoá / đóng băng thì cả 10 s vẫn không nhúc nhích => vẫn đỏ.
+      const x1 = await walkUntilMoved(s1, x0, 20);
       check(x1 - x0 > 20, `đi tiếp được như chưa có gì (x ${Math.round(x0)} -> ${Math.round(x1)})`);
       const daily = s0.ctrl.save?.ambushDaily;
       check(daily?.n === 1, `ambushDaily.n = 1 (${JSON.stringify(daily)})`);
