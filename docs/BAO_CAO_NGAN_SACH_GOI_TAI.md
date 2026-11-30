@@ -143,3 +143,18 @@ Cộng thực tế ~ **-2,5 đến -3,5 KiB** tổng (và về khởi động t�
 - Mục tiêu "tổng còn >= 25 KiB dưới 560" của #1702 **không đạt được chỉ bằng cắt**: tối đa ~ -3,5 (an toàn) tới ~ -9 KiB (kèm terser rủi ro) so với ~ +15 KiB ước tính cho chương 9-10 (xem mục 2: ~ +15 KiB mỗi cặp chương).
 - **Gói khởi động** thì P2 (nạp lười bảng UI, ước -14,5 KiB, chưa đo lại) cứu được: đó là trần sẽ chạm trước vì cả `shared/src` nằm ở `index-*.js`.
 - Để các lát dữ liệu đợt 3 vào được cần MỘT trong ba quyết định của A (B không tự làm vì `perf-budget.json` là hợp đồng ngân sách): (a) thêm trần RIÊNG cho chunk UI nạp lười (như `mapFilesGzipKb` ở #1283: chunk nạp theo yêu cầu không tải lúc khởi động) và tách khỏi trần TỔNG; (b) nâng `totalJsGzipKb` một lượng gắn với đúng phần đã chuyển sang chunk lười; (c) giữ trần và giới hạn lượng nội dung đợt 3.
+
+## 7. Colyseus dùng bản ESM: **-8,0 KiB** cả khởi động lẫn tổng mã (B, 1/12/2026, #1702)
+
+**Phát hiện:** `exports["."]` của `@colyseus/schema` (3.0.76) và `colyseus.js` (0.16.22) đặt điều kiện `"browser"` TRƯỚC `"import"`, nên `vite build` lấy bản UMD (`schema/build/umd/index.js`, 234 KiB thô) / CJS (`colyseus.js/build/cjs`): không tree-shake được, kéo cả phần MÃ HOÁ (`Encoder`...) chỉ máy chủ dùng vào gói client. Cả hai gói đều có `build/esm/index.mjs` (`module`). Mục 6.3 chưa thử đường này (chỉ đo terser / Phaser).
+
+**Cách làm:** `client/vite.config.ts` thêm hai `alias` (CHỈ `vite build`; dev và test không đổi) trỏ thẳng tệp ESM bằng đường dẫn tuyệt đối (`exports` của gói cấm nhập sâu kiểu `gói/build/esm/...`; `esmEntry` dừng build có lời nhắn nếu thiếu tệp, không im lặng quay về bản nặng). Test `client/build/colyseus-esm.test.ts` canh alias (đủ hai gói, tệp có thật, chỉ khớp đúng tên gói, dev không bị đổi).
+
+| Chỉ số (`npm run build -w client && npm run check:budget -w client`) | Trước (main `8e013147`) | Sau | Đổi |
+| --- | ---: | ---: | ---: |
+| Gói khởi động `index-*.js` (gzip, trần 220) | 201,63 | **193,63** | **-8,00** (còn 26,37, mục tiêu >= 20: ĐẠT) |
+| Tổng mã (trần 560) | 543,54 | **535,54** | **-8,00** (còn 24,46, mục tiêu >= 25: thiếu 0,54) |
+| Chunk UI nạp lười (trần riêng 17) | 15,23 | 15,23 | 0 |
+| Dữ liệu bản đồ (trần riêng 48) | 31,01 | 31,01 | 0 |
+
+**Kiểm hành vi (schema + colyseus.js chạy thật):** mười lăm kịch bản E2E máy chủ THẬT + Chrome thật đều ĐẠT với gói mới: `lua-chon-cuoi-that`, `tra-nhiem-vu`, `noi-lai` (nối lại bằng token), `chuyen-canh` (đổi phòng qua cổng), `pk` (hai tab), `dau-thai-moi`, `tai-khoan`, `bi-canh`, `xa-hoi`, `nguoi-moi`, `kiep-moi`, `tong-mon`, `phien-ban`, `map`, `chat-luong`.
