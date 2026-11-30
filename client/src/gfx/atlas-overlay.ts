@@ -40,6 +40,10 @@ export const HOA_THAN_KINDS: readonly string[] = [
   "han_giao_au",
   "huyen_bang_giao",
   "han_giao_ho_ve",
+  // ... và ba hồn nước hệ âm
+  "nich_hon",
+  "thuy_thi",
+  "hai_u_linh",
 ];
 
 const KIND_SET: ReadonlySet<string> = new Set(HOA_THAN_KINDS);
