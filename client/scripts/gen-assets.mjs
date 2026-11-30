@@ -2886,9 +2886,9 @@ const BOOKS = {
   kinh_quy_xa_ho_the: [0x3f7f8f, 0xc8eef0, "ho_the"], // dấu vẽ tay: mai rùa vòm + rắn bò quanh đáy
   kinh_am_nguyet_phuoc_hon: [0x2a2a4a, 0xa8b8f0, "nguyet"], // dấu vẽ tay: trăng khuyết ôm một đốm hồn
   // Hợp Thể (#1663 lát 8-B2): sách của quái U Hồn Điện; mộc lục thẫm (độc hoa), thổ vàng cát (bão cát), thổ nâu cát (giáp)
-  kinh_doc_hoa_khai_no: [0x4a6a3a, 0xc8a0e8],
-  kinh_bao_cat_phong_toa: [0xb08a4a, 0xf0e0a8],
-  kinh_giap_cat_ho_the: [0x8a6a3a, 0xe0c88a],
+  kinh_doc_hoa_khai_no: [0x4a6a3a, 0xc8a0e8, "doc_hoa"], // dấu vẽ tay (B 30/11): hoa năm cánh tím quanh nhụy sáng, giọt độc xanh lục nhỏ xuống
+  kinh_bao_cat_phong_toa: [0xb08a4a, 0xf0e0a8, "bao_cat"], // dấu vẽ tay: vòng xoáy cát (ba cung xoắn thu nhỏ vào tâm) cùng vài hạt cát bay ra
+  kinh_giap_cat_ho_the: [0x8a6a3a, 0xe0c88a, "giap_cat"], // dấu vẽ tay: khiên nhọn đáy có hai đợt sóng đụn cát chạy ngang, vài hạt cát quanh
   // Vô sắc (CT8 lát 3, A): bìa xám trắng, không dấu
   kinh_huyet_anh_xuyen_tam: [0x8a8f98, 0xe8ecf2],
   kinh_su_tu_hong: [0x9a9288, 0xf0e8d8],
@@ -4388,6 +4388,40 @@ function drawItemIcon(id) {
       s.circle(14, 11.2, 4, cover);
       s.circle(13.6, 13.2, 1.5, 0xe8f0ff);
       s.set(10, 10, 0xffffff, 230);
+    } else if (mark === "doc_hoa") {
+      // Độc Hoa Khai Nở (vùng độc hệ mộc, B 30/11): bông hoa năm cánh tròn nhỏ tách nhau quanh nhụy vàng nhạt, một giọt độc xanh lục nhỏ xuống dưới
+      for (const [dx, dy] of [
+        [0, -2.7],
+        [2.6, -0.8],
+        [1.6, 2.1],
+        [-1.6, 2.1],
+        [-2.6, -0.8],
+      ])
+        s.circle(12.4 + dx, 12.2 + dy, 1.3, accent);
+      s.circle(12.4, 12.2, 1, 0xfff0a0);
+      s.tri(11.7, 16, 13.1, 16, 12.4, 17.6, 0xa8f070);
+    } else if (mark === "bao_cat") {
+      // Bão Cát Phong Tỏa (vùng bão cát hệ thổ, B 30/11): vòng xoáy cát: hai cung xoắn (ngoài gần kín, trong lệch đầu) quanh một hạt cát giữa tâm, vài hạt cát bị cuốn ra ngoài; chỉ hai cung để khỏi dính nhau ở cỡ 24 px
+      arcStroke(s, 12.4, 12.6, 3.9, 0.5, 5.5, accent, 1);
+      arcStroke(s, 12.4, 12.6, 1.9, 2.2, 6.2, accent, 1);
+      s.set(12, 12, accent);
+      for (const [x, y] of [
+        [17.2, 11.6],
+        [16.6, 15.2],
+        [8, 16],
+      ])
+        s.set(x, y, accent, 220);
+    } else if (mark === "giap_cat") {
+      // Giáp Cát Hộ Thể (hộ thể hệ thổ, B 30/11): đụn cát hình chóp lệch (đỉnh bên trái, sườn phải thoải) dưới một vòm bảo hộ nửa vòng tròn; vài hạt cát bay trên vòm
+      s.tri(8.8, 16.4, 16, 16.4, 11.4, 12.2, accent);
+      s.tri(11.4, 12.2, 16, 16.4, 13.6, 13.4, accent);
+      arcStroke(s, 12.4, 15, 4.6, Math.PI, 2 * Math.PI, accent, 1);
+      for (const [x, y] of [
+        [8.6, 9.4],
+        [16.4, 9.2],
+        [12.4, 8.8],
+      ])
+        s.set(x, y, accent, 220);
     } else if (mark === "bo") {
       // Vân Hành Bộ: đám mây (ba cụm tròn trên đáy phẳng) có vệt gió bên dưới
       s.circle(10.6, 12.8, 2, accent);
