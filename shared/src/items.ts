@@ -1504,6 +1504,31 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
   ],
+  // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): CHƯA sinh. Bảng rơi TẠM chỉ có đan cấp 3 có sẵn; nguyên liệu khôi lỗi / âm binh / kiếm, bộ VIII và sách chiêu `reqRealm` 8 thêm ở các lát sau (`docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 5).
+  am_binh: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  co_chien_khoi_binh: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  kiem_linh: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
+  ],
+  thiet_giap_am_binh: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
+  ],
+  am_tuong: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+  ],
+  co_chien_khoi_loi: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
+  ],
   // Trùm Uy Vân Kinh (D1 #1466 lát E chương 6): đan cấp 3 rơi chắc (đội chia nhau), nguyên liệu hài / ngọc bội bộ V (lát D2) và sách chiêu Hóa Thần của Uy Vân (lát F).
   huyet_hai_lao_ma: [
     { itemId: "huyet_anh_tinh", chance: 0.8, min: 1, max: 2 }, // lát D2: trùm nhỏ rơi nguyên liệu hài / ngọc bội bộ V ít hơn trùm chương

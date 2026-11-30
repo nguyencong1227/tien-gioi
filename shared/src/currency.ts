@@ -257,6 +257,14 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   huyet_vi_hat: { chance: 0.9, min: 2100, max: 4450 },
   cuu_tiet_hat: { chance: 0.9, min: 2400, max: 4930 },
   thien_doc_hat: { chance: 0.9, min: 3000, max: 5670 },
+  // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): CHƯA sinh nên xếp nhóm "chưa sinh": ~x2,3 tiền của vai tương ứng ở U Hồn Điện (tu vi ~x6, tiền tăng chậm hơn như mọi bậc trước).
+  // Giữ thứ tự theo `exp` (am_binh 1.454.112 < co_chien_khoi_binh 1.539.648 < kiem_linh 1.969.920 < thiet_giap_am_binh 3.176.496 < am_tuong 3.398.112 < co_chien_khoi_loi 4.012.416). Số khởi đầu, lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`.
+  am_binh: { chance: 0.8, min: 4400, max: 9400 },
+  co_chien_khoi_binh: { chance: 0.8, min: 4600, max: 9800 },
+  kiem_linh: { chance: 0.8, min: 5000, max: 10400 },
+  thiet_giap_am_binh: { chance: 0.8, min: 5400, max: 11100 },
+  am_tuong: { chance: 0.9, min: 5600, max: 11600 },
+  co_chien_khoi_loi: { chance: 0.9, min: 6400, max: 12900 },
   tu_sa_hat_vuong: { chance: 1, min: 6480, max: 10370 },
   hat_hoang_thu_lang: { chance: 1, min: 14400, max: 23040 },
 };

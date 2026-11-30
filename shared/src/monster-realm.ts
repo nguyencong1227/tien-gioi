@@ -66,6 +66,13 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   thien_doc_hat: 7,
   tu_sa_hat_vuong: 7,
   hat_hoang_thu_lang: 7,
+  // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): bậc 8 (chưa loài nào rơi sách chiêu; sách `reqRealm` 8 thêm ở lát sau)
+  am_binh: 8,
+  co_chien_khoi_binh: 8,
+  kiem_linh: 8,
+  thiet_giap_am_binh: 8,
+  am_tuong: 8,
+  co_chien_khoi_loi: 8,
 };
 
 /** Bậc khai của quái `id` (id đến từ client / file lưu thì không tin `MONSTER_REALM["constructor"]`); `undefined` nếu chưa khai. */

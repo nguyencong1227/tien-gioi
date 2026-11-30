@@ -96,6 +96,13 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   thien_doc_hat: 0x9a5ad0, // tím cát độc
   tu_sa_hat_vuong: 0x7a3aa0, // tím sẫm (trùm nhỏ)
   hat_hoang_thu_lang: 0x3a3a40, // đen đá (trùm chương 8)
+  // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): mỗi loài một màu, khác nhau và khác quái cũ
+  am_binh: 0x6f93b8, // xanh lạnh (lửa ma)
+  co_chien_khoi_binh: 0x9aa0aa, // xám thép khôi lỗi
+  kiem_linh: 0xe8f0fa, // trắng thép kiếm
+  thiet_giap_am_binh: 0x4f5d73, // xanh sắt thẫm
+  am_tuong: 0x8a6bc0, // tím lệnh bài
+  co_chien_khoi_loi: 0xc8a050, // đồng cổ (lõi sáng)
   huyet_hai_lao_ma: 0xb86ae0, // tím huyết hải (trùm nhỏ hệ âm)
   huyet_ma_ho_phap: 0xe04a5a, // đỏ máu thẫm (trùm chương 6)
   lang_vuong: 0xff9a5a, // cam lửa sáng (trùm nhỏ Lang Hoang, D1 lát B)
