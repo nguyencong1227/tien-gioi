@@ -104,6 +104,17 @@ const GIAO = ["han_giao_au", "huyen_bang_giao", "han_giao_ho_ve"];
 const HAI_LINH = ["nich_hon", "thuy_thi", "hai_u_linh"];
 /** Ba trùm Giao của Triều Khư (lớn dần: Trầm Uyên r30 < Long Huyết r32 < Giao Hoàng r36). */
 const TRUM_GIAO = ["tram_uyen_lao_giao", "long_huyet_giao_vuong", "giao_hoang"];
+/** Sáu quái Hạt tộc của U Hồn Điện (chương 8), theo bán kính va chạm A chốt: r14 / r15 / r16 / r16 / r22 / r22. */
+const HAT_THUONG = [
+  "sa_hat",
+  "me_hat_ve",
+  "huyet_vi_hat",
+  "thien_doc_hat",
+  "thiet_giap_hat",
+  "cuu_tiet_hat",
+];
+/** Hai trùm Hạt: Tử Sa Hạt Vương (r32) < Hạt Hoàng Thủ Lăng (r36). */
+const TRUM_HAT = ["tu_sa_hat_vuong", "hat_hoang_thu_lang"];
 const ONE_SHOT = Object.values(MON_ONE_SHOT).flatMap((s) => [...s.frames]);
 const SIZE: Record<string, [number, number]> = {
   lang_vuong: [64, 58],
@@ -128,6 +139,15 @@ const SIZE: Record<string, [number, number]> = {
   giao_hoang: [112, 94],
   long_huyet_giao_vuong: [94, 82],
   tram_uyen_lao_giao: [86, 76],
+  // Hạt tộc U Hồn Điện (cỡ theo bán kính 14 / 15 / 22 / 16 / 22 / 16, trùm 32 / 36: dáng bò cạp nhân hệ số trên khung thiết kế 96x68; rộng hơn hình 8 đơn vị bên phải để chừa lề cho tư thế lao, chừa 4 px đỉnh)
+  sa_hat: [69, 49],
+  me_hat_ve: [73, 52],
+  thiet_giap_hat: [96, 68],
+  huyet_vi_hat: [83, 58],
+  cuu_tiet_hat: [106, 75],
+  thien_doc_hat: [88, 63],
+  tu_sa_hat_vuong: [125, 88],
+  hat_hoang_thu_lang: [149, 105],
 };
 /** Loài mà atlas chính mượn hình lúc chưa có gói (khung bí danh, `gen-assets.mjs`). */
 const ALIAS_OF: Record<string, string> = {
@@ -150,9 +170,18 @@ const ALIAS_OF: Record<string, string> = {
   giao_hoang: "thien_han_vuong",
   long_huyet_giao_vuong: "hac_giao",
   tram_uyen_lao_giao: "hac_giao",
+  // Hạt tộc U Hồn Điện (bí danh A chốt ở #1663 lát 8-A)
+  sa_hat: "doc_thiem",
+  me_hat_ve: "han_lang",
+  thiet_giap_hat: "thach_quy",
+  huyet_vi_hat: "doc_tuoc",
+  cuu_tiet_hat: "cot_tuong",
+  thien_doc_hat: "doc_tuoc",
+  tu_sa_hat_vuong: "hac_giao",
+  hat_hoang_thu_lang: "thien_han_vuong",
 };
 
-describe("các gói atlas quái (atlas:hoa_than, atlas:luyen_hu): khung và kích thước", () => {
+describe("các gói atlas quái (atlas:hoa_than, atlas:luyen_hu, atlas:hop_the): khung và kích thước", () => {
   it("mỗi gói: PNG khớp tiêu đề JSON, trong trần 1024x1024 và đúng tên ảnh", () => {
     for (const { def, atlas, sheet } of PACKS) {
       expect(atlas.meta.image, def.name).toBe("atlas.png");
@@ -360,8 +389,71 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
     expect(new Set(TRUM_GIAO.map((k) => sha(own(`mon-${k}-0`)))).size).toBe(3);
   });
 
-  it("Triều Khư: khung chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng, như `drawMonsterPose`) KHÔNG cắt cụt đầu", () => {
-    for (const k of [...GIAO, ...HAI_LINH, ...TRUM_GIAO]) {
+  it("Hạt tộc U Hồn Điện: mỗi loài một sắc đúng vai (Sa Hạt vàng cát sáng, Mê Hạt Vệ nâu, Thiết Giáp xám sắt, Huyết Vĩ nâu đỏ, Cửu Tiết vàng đồng, Thiên Độc tím, Tử Sa Hạt Vương tím sẫm, Hạt Hoàng vàng đen) và KHÁC họ Giao / hồn nước (không xanh lam)", () => {
+    const c = (k: string) => meanColor(own(`mon-${k}-0`));
+    const lum = (k: string) => c(k).reduce((a, b) => a + b, 0);
+    const [sr, sg, sb] = c("sa_hat");
+    expect(sr, "Sa Hạt vàng cát").toBeGreaterThan(sb + 70);
+    expect(lum("sa_hat"), "Sa Hạt sáng nhất họ").toBeGreaterThan(340);
+    const [mr, , mb] = c("me_hat_ve");
+    expect(mr, "Mê Hạt Vệ nâu").toBeGreaterThan(mb + 40);
+    const [tr, tg, tb] = c("thiet_giap_hat");
+    expect(Math.max(tr, tg, tb) - Math.min(tr, tg, tb), "Thiết Giáp xám sắt (ít sắc)").toBeLessThan(
+      25,
+    );
+    expect(tb, "Thiết Giáp xám hơi lạnh").toBeGreaterThanOrEqual(tr);
+    const [hr, hg, hb] = c("huyet_vi_hat");
+    expect(hr, "Huyết Vĩ nâu đỏ").toBeGreaterThan(hg + 20);
+    expect(hr).toBeGreaterThan(hb + 45);
+    const [cr, cg, cb] = c("cuu_tiet_hat");
+    expect(cr, "Cửu Tiết vàng đồng").toBeGreaterThan(cb + 70);
+    expect(cg).toBeGreaterThan(cb + 45);
+    const [dr, dg, db] = c("thien_doc_hat");
+    expect(db, "Thiên Độc tím").toBeGreaterThan(dg + 25);
+    expect(dr).toBeGreaterThan(dg);
+    const [ur, ug, ub] = c("tu_sa_hat_vuong");
+    expect(ub, "Tử Sa Hạt Vương tím").toBeGreaterThan(ug + 25);
+    expect(ur).toBeGreaterThan(ug);
+    expect(lum("tu_sa_hat_vuong"), "Tử Sa Hạt Vương sẫm hơn Thiên Độc").toBeLessThan(
+      lum("thien_doc_hat"),
+    );
+    const [gr, gg, gb] = c("hat_hoang_thu_lang");
+    expect(gr, "Hạt Hoàng vàng đen").toBeGreaterThan(gb + 45);
+    expect(gg).toBeGreaterThan(gb);
+    expect(lum("hat_hoang_thu_lang"), "Hạt Hoàng sẫm").toBeLessThan(260);
+    // KHÔNG họ nào của Hạt tộc ngả xanh lam trội như Giao tộc (lam > đỏ + 40)
+    for (const k of [...HAT_THUONG, ...TRUM_HAT]) {
+      const [r, , b] = c(k);
+      expect(b - r, `${k}: không xanh lam kiểu Giao`).toBeLessThan(40);
+    }
+    // tám loài khác nhau và khác bí danh mượn
+    expect(new Set([...HAT_THUONG, ...TRUM_HAT].map((k) => sha(own(`mon-${k}-0`)))).size).toBe(8);
+  });
+
+  it("Hạt tộc: diện tích tăng theo bán kính va chạm (Sa Hạt r14 < Mê Hạt Vệ r15 < Huyết Vĩ r16 < Thiết Giáp r22 < Cửu Tiết r22 < Tử Sa r32 < Hạt Hoàng r36; Thiên Độc r16 giữa Mê Hạt Vệ và Cửu Tiết) và mỗi trùm lớn hơn MỌI quái thường", () => {
+    const area = (k: string) => own(`mon-${k}-0`).w * own(`mon-${k}-0`).h;
+    const order = [
+      "sa_hat",
+      "me_hat_ve",
+      "huyet_vi_hat",
+      "thiet_giap_hat",
+      "cuu_tiet_hat",
+      "tu_sa_hat_vuong",
+      "hat_hoang_thu_lang",
+    ];
+    for (let i = 1; i < order.length; i++)
+      expect(area(order[i - 1]), `${order[i - 1]} < ${order[i]}`).toBeLessThan(area(order[i]));
+    expect(area("thien_doc_hat")).toBeGreaterThan(area("me_hat_ve"));
+    expect(area("thien_doc_hat")).toBeLessThan(area("cuu_tiet_hat"));
+    for (const boss of TRUM_HAT)
+      for (const small of HAT_THUONG)
+        expect(area(boss), `${boss} lớn hơn ${small}`).toBeGreaterThan(area(small));
+    // trùm Hạt đọc được là trùm giữa quái Triều Khư: Hạt Hoàng lớn nhất mọi gói, vượt cả Giao Hoàng (r36 cùng bán kính, dáng ngang dài hơn)
+    expect(area("hat_hoang_thu_lang")).toBeGreaterThan(area("giao_hoang"));
+  });
+
+  it("Triều Khư và U Hồn Điện: khung chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng, như `drawMonsterPose`) KHÔNG cắt cụt đầu", () => {
+    for (const k of [...GIAO, ...HAI_LINH, ...TRUM_GIAO, ...HAT_THUONG, ...TRUM_HAT]) {
       for (const n of ["0", "1"]) {
         const p = own(`mon-${k}-${n}`);
         let xMax = 0;

@@ -1972,7 +1972,7 @@ function drawGiaoLord(shift, p) {
 }
 
 /**
- * Hạt tộc của U Hồn Điện (chương 8, #1663 lát 8-A; B vẽ gói riêng `atlas:hop_the`): bò cạp sa mạc, đầu / càng quay sang PHẢI, đuôi cong vươn lên rồi gập về trước. MỘT dáng chung (hệ toạ độ 88x68 nhân
+ * Hạt tộc của U Hồn Điện (chương 8, #1663 lát 8-A; B vẽ gói riêng `atlas:hop_the`): bò cạp sa mạc, đầu / càng quay sang PHẢI, đuôi cong vươn lên rồi gập về trước. MỘT dáng chung (hệ toạ độ 88x68 trong khung 96x68 nhân
  * hệ số `k`, như `drawWolfLord` / `drawGiaoLord`), mỗi loài một bảng màu + đặc điểm riêng (`feature`): `sand` Sa Hạt (nhỏ, cát vàng), `armor` Thiết Giáp Hạt (giáp tấm sắt gỉ, càng to),
  * `mask` Mê Hạt Vệ (mặt nạ xương trắng như người gác mộ), `blood` Huyết Vĩ Hạt (đuôi đỏ sậm, khói xanh), `nine` Cửu Tiết Hạt (đuôi chín đốt, bụi cát cuộn), `venom` Thiên Độc Hạt (cát tím quanh miệng),
  * `king` Tử Sa Hạt Vương (trùm nhỏ, tím đen, tám chân bám cột đá), `lord` Hạt Hoàng Thủ Lăng (trùm chương 8, vàng đen, mão gai, quan tài đá phía sau). Khung chừa 4 px đỉnh và lề phải cho tư thế lao (xem `drawGiao`).
@@ -2003,7 +2003,7 @@ const HAT_TOC = {
     aura: 0x8a8f9a,
   },
   me_hat_ve: {
-    k: 0.82,
+    k: 0.76,
     feature: "mask",
     shell: 0x8a6a4a,
     plate: 0xb08a62,
@@ -2075,8 +2075,11 @@ const HAT_TOC = {
     aura: 0xc8a030,
   },
 };
-/** Khung (rộng x cao) của một loài Hạt tộc: hệ số `k` nhân khung thiết kế 88x68, làm tròn. */
-const hatFrame = (p) => [Math.round(88 * p.k), Math.round(68 * p.k)];
+/**
+ * Khung (rộng x cao) của một loài Hạt tộc: hệ số `k` nhân khung thiết kế 96x68, làm tròn. Hình vẽ trong hệ toạ độ 88x68 (càng vươn tới x = 83), nên rộng thêm 8 đơn vị bên phải
+ * để tư thế lao `atk-1` (kéo giãn 1,18 lần + lệch 6 % chiều rộng, `drawMonsterPose`) KHÔNG cắt cụt càng (test `atlas-hoa-than.test.ts` canh: mép phải sau khi lao <= w - 1).
+ */
+const hatFrame = (p) => [Math.round(96 * p.k), Math.round(68 * p.k)];
 
 function drawHat(shift, p) {
   const k = p.k;
@@ -4615,7 +4618,7 @@ const MONSTER_PACKS = [
     ],
   },
   {
-    // U Hồn Điện (chương 8, #1663 lát 8-A): sáu quái Hạt tộc + hai trùm Hạt (id DỰ KIẾN theo `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md`)
+    // U Hồn Điện (chương 8, #1663 lát 8-A): sáu quái Hạt tộc + hai trùm Hạt (id CHỐT theo `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 4; cỡ khung theo bán kính A chốt: 14 / 15 / 22 / 16 / 22 / 16, trùm 32 / 36)
     dir: "atlas-hop_the",
     W: 1024, // hai trùm Hạt to: bề ngang 1024 để gói không vượt 1024 px cao
     monsters: Object.keys(HAT_TOC),

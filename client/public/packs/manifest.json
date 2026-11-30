@@ -50,16 +50,16 @@
       "files": [
         {
           "path": "atlas-hop_the/atlas.json",
-          "bytes": 27923,
-          "sha256": "f9044b19c298e52ecfa86d7fff47639a5448bbccdfab9614c3656133ad67a31d"
+          "bytes": 27952,
+          "sha256": "2afbcaa241206a429b01abc827fd87ccfe95156dbd1b75be6c48e523ff639436"
         },
         {
           "path": "atlas-hop_the/atlas.png",
-          "bytes": 52654,
-          "sha256": "7f90d60d7829daf6a44e18a815038c222190537df844ac1637716308774421f9"
+          "bytes": 53088,
+          "sha256": "d84764903e710b9ce2a195f27cbdc35e9fdb75b12e15d9649574839dfdb4f31d"
         }
       ],
-      "bytes": 80577
+      "bytes": 81040
     },
     {
       "id": "atlas:luyen_hu",
