@@ -2962,8 +2962,18 @@ function drawHaoQuang(step) {
   s.rect(cx + 2.4, cy - 1, 2, 3, 0xcdb860, 210);
   // đốm sáng bay quanh
   const sp = odd
-    ? [[6, 10], [37, 14], [9, 31], [35, 29]]
-    : [[7, 13], [36, 11], [8, 29], [37, 31]];
+    ? [
+        [6, 10],
+        [37, 14],
+        [9, 31],
+        [35, 29],
+      ]
+    : [
+        [7, 13],
+        [36, 11],
+        [8, 29],
+        [37, 31],
+      ];
   for (const [x, y] of sp) s.circle(x, y, 1.3, 0xfff6c8, 190); // dưới ngưỡng đục: không bị tính là mép khi lao
   return s;
 }
