@@ -253,7 +253,14 @@ describe("chuỗi nhiệm vụ chính làm được MỘT MÌNH (không chặn n
     expect(chain.length).toBeGreaterThan(10);
     let cur = 0; // bậc người chơi đang có khi tới từng bước (nhiệm vụ minRealm / reachRealm đẩy bậc lên)
     // Trùm theo đội nằm trong chuỗi chính từ M7.5c (Thiên Hàn Vương, Hàn Vân) và từ #1465 giai đoạn 2 lát 2 (Thiên Lang Vương, Lang Hoang; chuỗi đi tiếp qua Hàn Vân): solo KHÔNG an toàn, đúng thiết kế
-    const TEAM_BOSSES = ["thien_han_vuong", "thien_lang_vuong", "huyet_ma_ho_phap"];
+    // Từ #1663 lát 7-C thêm hai trùm Giao của chương 7 (nhiệm vụ cuối `trieu_khu_mo_rong` hạ Long Huyết Giao Vương rồi Giao Hoàng): solo KHÔNG an toàn, đúng thiết kế (bước trùm ghi "đội 3-4 người").
+    const TEAM_BOSSES = [
+      "thien_han_vuong",
+      "thien_lang_vuong",
+      "huyet_ma_ho_phap",
+      "long_huyet_giao_vuong",
+      "giao_hoang",
+    ];
     for (const id of chain) {
       const q = QUEST_BY_ID[id];
       if (q.minRealm) cur = Math.max(cur, stepOf(q.minRealm.realm, q.minRealm.tier));
@@ -283,9 +290,13 @@ describe("chuỗi nhiệm vụ chính làm được MỘT MÌNH (không chặn n
     }
     // nhiệm vụ cuối là trùm theo đội (từ #1465 giai đoạn 2 lát 2: Thiên Lang Vương ở Lang Hoang; trước đó Thiên Hàn Vương ở Hàn Vân là nhiệm vụ cuối): solo không an toàn, đúng thiết kế
     const last = QUEST_BY_ID[chain.at(-1)!];
-    expect(last.steps.some((st) => st.kind === "kill" && st.monster === "huyet_ma_ho_phap")).toBe(
-      true,
-    );
+    // nhiệm vụ cuối của chuỗi là `trieu_khu_mo_rong` (hai trùm Giao, #1663 lát 7-C); Huyết Ma Hộ Pháp là bước kill của `uy_van_phong_chu`
+    expect(last.steps.some((st) => st.kind === "kill" && st.monster === "giao_hoang")).toBe(true);
+    expect(
+      QUEST_BY_ID.uy_van_phong_chu.steps.some(
+        (st) => st.kind === "kill" && st.monster === "huyet_ma_ho_phap",
+      ),
+    ).toBe(true);
     expect(
       QUEST_BY_ID.thien_han_hoan.steps.some(
         (st) => st.kind === "kill" && st.monster === "thien_han_vuong",

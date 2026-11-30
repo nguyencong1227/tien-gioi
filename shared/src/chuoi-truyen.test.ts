@@ -39,7 +39,7 @@ const CHAPTERS: readonly Chapter[] = [
   { mapId: "lang_hoang", bossId: "thien_lang_vuong" }, // chương 5: Đường máu, Thiên Lang Vương (#1465 giai đoạn 2 lát 2)
   { mapId: "uy_van", bossId: "huyet_ma_ho_phap" }, // chương 6: Phong chủ, Huyết Ma Hộ Pháp (#1465 giai đoạn 2 lát 3)
   // Mục 75 đợt 2 (#1663): bản đồ đã đăng ký ở lát 7-D, chuỗi chính + trùm chương sinh được thêm ở lát 7-C / 7-A3 (đến lúc đó BỎ cờ)
-  { mapId: "trieu_khu", bossId: "giao_hoang", chuaCoTruyen: true }, // chương 7: Triều Khư, Giao Hoàng
+  { mapId: "trieu_khu", bossId: "giao_hoang" }, // chương 7: Triều Khư, Giao Hoàng (chuỗi `trieu_khu_*`, #1663 lát 7-C)
   { mapId: "u_hon_dien", bossId: "hat_hoang_thu_lang", chuaCoTruyen: true }, // chương 8: U Hồn Điện, Hạt Hoàng Thủ Lăng (loài thêm ở lát 8-A)
 ];
 

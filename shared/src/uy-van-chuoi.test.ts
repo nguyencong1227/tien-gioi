@@ -36,7 +36,7 @@ describe("chuỗi chính chương 6, Uy Vân Kinh (#1465 giai đoạn 2 lát 3)"
     expect(q("lang_hoang_duong_mau").next).toBe("uy_van_vao_thanh");
     expect(q("uy_van_vao_thanh").next).toBe("uy_van_so_tran");
     expect(q("uy_van_so_tran").next).toBe("uy_van_phong_chu");
-    expect(q("uy_van_phong_chu").next).toBeUndefined();
+    expect(q("uy_van_phong_chu").next).toBe("trieu_khu_cong_bac"); // chương 7 Triều Khư (#1663 lát 7-C)
     for (const id of CHAIN) {
       expect(
         QUESTS.filter((o) => o.next === id).length,

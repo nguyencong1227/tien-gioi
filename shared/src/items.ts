@@ -422,6 +422,17 @@ export const ITEMS: ItemDef[] = [
     desc: "Mảnh giấy sổ dính máu khô, còn một nét chữ và nửa dấu đóng; ghép đủ các mảnh mới đọc được con số ghi trên đó.",
     color: 0x8a2a2a,
   },
+  // Vật phẩm CỐT TRUYỆN chương 7 (#1663 lát 7-C, `docs/KICH_BAN_CHUONG_7_8.md` mục 3.2): nhiệm vụ `trieu_khu_dem_trieu_rut` lấy đi lúc trả. KHÔNG vào ITEM_VALUE (sellPrice 0). Rơi từ Hải U Linh (hồn nước giữ bia)
+  // và Trầm Uyên Lão Giao (`DROP_TABLES`), đủ nhiều để gom sáu mảnh sau khi hạ hai mươi Hải U Linh.
+  {
+    id: "manh_bia_vuc_sau",
+    name: "Mảnh bia vực sâu",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Mảnh bia đá vỡ nhặt dưới đáy bãi triều, mặt còn vài nét khắc đếm ngày; ghép đủ các mảnh mới đọc được con số cuối.",
+    color: 0x7a8a96,
+  },
   // Nguyên liệu Hóa Thần của Uy Vân Kinh (D1 #1466 lát D2, `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 5.1): hai món từ ma vật trong bãi; nguồn: Huyết Ảnh Tinh, Phi Cương Tủy (`NGUON_NOI_DUNG.md` mục 3).
   // Dùng để rèn hài và ngọc bội bộ V ở thợ rèn Mặc Lão Thiết (`recipes.ts`), nên không phải "nguyên liệu chết". Độ hiếm 3 như nguyên liệu Lang Hoang.
   {
@@ -1457,6 +1468,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   hai_u_linh: [
+    { itemId: "manh_bia_vuc_sau", chance: 0.45, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 7.2): 20 con ~ 9 mảnh (đủ 6 mảnh với xác suất ~94,5 %; 40 % chỉ 87,4 %)
     { itemId: bookIdOf("cuu_minh_truy_hon"), chance: 0.01, min: 1, max: 1 }, // Cửu Minh Chân Kinh: âm, hồn nước // kinh quyển Luyện Hư (#1663 lát 7-B2)
     { itemId: "xac_tram_ho", chance: 0.45, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
@@ -1502,6 +1514,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   // Ba trùm Giao của Triều Khư (#1663 lát 7-A2): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu riêng, bộ VI, sách chiêu Luyện Hư thêm ở lát 7-B); trùm chương rơi chắc, trùm nhỏ theo xác suất (đội chia nhau).
   tram_uyen_lao_giao: [
+    { itemId: "manh_bia_vuc_sau", chance: 0.6, min: 1, max: 2 }, // vật phẩm cốt truyện (7.2): trùm nhỏ rơi thêm cho đội
     { itemId: bookIdOf("quy_xa_ho_the"), chance: 0.2, min: 1, max: 1 }, // Quy Xà Chân Kinh: trùm nhỏ rơi 20 %
     { itemId: "lan_giao_long", chance: 0.8, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1): trùm nhỏ rơi ít hơn trùm chương
     { itemId: "giac_giao_long", chance: 0.6, min: 1, max: 1 },
