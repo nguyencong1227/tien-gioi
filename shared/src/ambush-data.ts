@@ -407,6 +407,21 @@ export const AMBUSH_SCENES: readonly AmbushScene[] = [
     tiers: ["leader"],
     source: "/content/encounters/hoang_da/cam_dia.yaml#ev.hd_cd_khe_nut_troi",
   },
+  // === THIÊN MÔN HẠ (dưới chân cửa trời, tàn ảnh và xích phong ấn): Độ Kiếp (A nhập thay D / E / G, #1703 lát 10-F) ===
+  {
+    id: "thien_mon_ha_dem_nam_bi_vay",
+    text: "Dưới bậc thang Vọng Thiên Đài ở Thiên Môn Hạ, một lão nhân gầy nhặt từng hạt sỏi bỏ vào bát gỗ, miệng lẩm nhẩm đếm năm. Lão bảo đã đếm bốn trăm năm, đếm hết bậc thang này sẽ biết phong ấn Thiên Môn còn giữ được mấy năm. Ngươi chưa kịp hỏi thì những cái bóng xám trườn lên từ sương băng, vây quanh lão rồi vây luôn cả ngươi.",
+    mapIds: ["thien_mon_ha"],
+    tiers: ["normal", "elite"],
+    source: "/content/encounters/hoang_da/hoang_mac.yaml#ev.hd_mac_nguoi_dem_cat",
+  },
+  {
+    id: "thien_mon_ha_giao_bi_xich",
+    text: 'Dưới chân cửa trời ở Thiên Môn Hạ, dây xích phong ấn buông xuống băng trắng, và một bóng giao khổng lồ nằm quấn trong đó, mỗi lần xích động, vảy nó rụng thành những hạt băng lam. Một kẻ áo xám đứng canh bên xích, cười: "Xích này giữ nó, hay giữ cả ngươi?" Ngươi chưa kịp đáp thì mắt con giao mở ra, và dây xích trên người nó lần lượt tuột khỏi các mắt khoá.',
+    mapIds: ["thien_mon_ha"],
+    tiers: ["leader"],
+    source: "/content/encounters/hoang_da/ho_nuoc.yaml#ev.hd_ho_giao_nhan_bi_xich",
+  },
 ];
 /**
  * Bảng kẻ chặn đường thật (CD5b #1065; A nhập vì D / E / G chưa kịp, chọn từ THỰC ĐƠN do `server/src/balance/chan-duong.ts` đo: người chơi đúng bậc `minStep` mặc đồ tốt nhất chỉ đánh thường, thắng
@@ -838,6 +853,43 @@ export const AMBUSH_FOES: readonly AmbushFoeGroup[] = [
     maxStep: 30,
     tier: "leader",
     foes: [{ kind: "huyet_ma_ho_phap", count: 1 }],
+  },
+  // === THIÊN MÔN HẠ (Độ Kiếp, bậc 31-33; đo bằng `chan-duong.ts` ở bậc 31, #1703 lát 10-F) ===
+  {
+    id: "thien_mon_ha_tan_anh_tuan_dem",
+    name: "Hai Tàn Ảnh Âm Binh Dưới Bậc Thang",
+    mapId: "thien_mon_ha",
+    minStep: 31,
+    maxStep: 33,
+    tier: "normal",
+    foes: [{ kind: "tan_anh_am_binh", count: 2 }],
+  },
+  {
+    id: "thien_mon_ha_xich_gac_bac",
+    name: "Xích Ảnh Thủ Gác Bậc Đá",
+    mapId: "thien_mon_ha",
+    minStep: 31,
+    maxStep: 33,
+    tier: "normal",
+    foes: [{ kind: "xich_anh_thu", count: 1 }],
+  },
+  {
+    id: "thien_mon_ha_ho_lac_bang",
+    name: "Ba Hổ Hoang Lạc Vào Băng Trắng",
+    mapId: "thien_mon_ha",
+    minStep: 31,
+    maxStep: 33,
+    tier: "elite",
+    foes: [{ kind: "ho", count: 3 }],
+  },
+  {
+    id: "thien_mon_ha_giao_hoang_duoi_cua",
+    name: "Giao Hoàng Tuột Xích Dưới Cửa Trời",
+    mapId: "thien_mon_ha",
+    minStep: 31,
+    maxStep: 33,
+    tier: "leader",
+    foes: [{ kind: "giao_hoang", count: 1 }],
   },
 ];
 
