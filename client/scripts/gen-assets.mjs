@@ -1200,6 +1200,777 @@ function drawBloodLord(shift, p) {
   return s;
 }
 
+/** Dải cong thon dần: nối các điểm `pts` bằng vòng tròn có bán kính nội suy theo `ws` (đường kính tại từng điểm). Dùng cho thân / đuôi / cổ rắn rồng. */
+function ribbon(s, pts, ws, hex, a = 255) {
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2));
+    for (let k = 0; k <= n; k++) {
+      const t = k / n;
+      s.circle(
+        x0 + (x1 - x0) * t,
+        y0 + (y1 - y0) * t,
+        (ws[i - 1] + (ws[i] - ws[i - 1]) * t) / 2,
+        hex,
+        a,
+      );
+    }
+  }
+}
+
+/**
+ * Giao tộc của Triều Khư (#1663 lát 7-A1; B vẽ gói riêng `atlas:luyen_hu`): rắn rồng nước lạnh, đầu quay sang PHẢI như các quái khác. Ba dạng:
+ * `whelp` Hàn Giao Ấu (r14, nhỏ, sắc xanh giao phủ sương), `stalker` Huyền Băng Giao (r16, dài, vảy xanh huyền, gai băng sáng, vệt sương trắng dưới thân),
+ * `guard` Hàn Giao Hộ Vệ (r22, dày, giáp tấm mòn, sừng gãy, vết sẹo, rêu biển bám). Cỡ khung theo bán kính va chạm (hình không to hơn vòng đánh nhiều); khung chừa 6-8 px bên PHẢI để tư thế lao (`atk-1`, kéo giãn 1,18 lần) không cắt cụt đầu.
+ */
+const GIAO = {
+  han_giao_au: {
+    w: 54,
+    h: 44,
+    kind: "whelp",
+    body: 0x4a9cc4,
+    belly: 0xd4eef7,
+    outline: 0x123248,
+    frost: 0xeafaff,
+    horn: 0xf2fbff,
+    eye: 0xffd86a,
+    aura: 0x9fe0ff,
+  },
+  huyen_bang_giao: {
+    w: 66,
+    h: 50,
+    kind: "stalker",
+    body: 0x2e4f94,
+    belly: 0x7ea6e0,
+    outline: 0x0c1838,
+    frost: 0xc4eaff,
+    horn: 0xdff4ff,
+    eye: 0xeaffff,
+    aura: 0x6fb4ff,
+  },
+  han_giao_ho_ve: {
+    w: 72,
+    h: 56,
+    kind: "guard",
+    body: 0x3b5f8c,
+    belly: 0x9db6cc,
+    outline: 0x0f1c2e,
+    frost: 0xb4d0e6,
+    horn: 0xcdd6dc,
+    eye: 0xffc860,
+    aura: 0x6f90b8,
+  },
+};
+
+function drawGiao(shift, p) {
+  const s = new Surface(p.w, p.h);
+  const hs = shift * 0.6; // đầu nhún nhẹ hơn thân
+  if (p.kind === "whelp") {
+    // Hàn Giao Ấu (54x44): giao non, thân cuộn chữ S sát đất, hai chân ngắn, sừng mầm, hơi lạnh trước miệng
+    s.ellipse(24, 40, 16, 3, 0x000000, 60);
+    s.circle(24, 24, 19, p.aura, 24);
+    // chân ngắn (vẽ trước thân)
+    s.line(28, 34, 30, 40, p.outline, 4);
+    s.line(14, 36, 12, 40, p.outline, 4);
+    s.line(28, 34, 30, 40, p.body, 2.4);
+    s.line(14, 36, 12, 40, p.body, 2.4);
+    s.tri(28, 41, 32, 41, 31, 38, p.horn);
+    s.tri(10, 42, 14, 42, 13, 39, p.horn);
+    const spine = [
+      [5, 22 + shift],
+      [6, 30],
+      [13, 35],
+      [22, 33],
+      [29, 28],
+      [33, 21 + hs],
+    ];
+    const ws = [1.6, 4.4, 8, 9.4, 7.6, 6];
+    ribbon(
+      s,
+      spine,
+      ws.map((w) => w + 2.4),
+      p.outline,
+    );
+    ribbon(s, spine, ws, p.body);
+    ribbon(
+      s,
+      spine.map(([x, y]) => [x, y + 2]),
+      ws.map((w) => w * 0.4),
+      p.belly,
+      230,
+    );
+    // mũi đuôi băng
+    s.tri(2, 22 + shift, 5, 14 + shift, 8, 22 + shift, p.frost);
+    // gai băng dọc lưng + vảy sáng
+    for (let i = 1; i < spine.length - 1; i++) {
+      const [x, y] = spine[i];
+      const top = y - ws[i] / 2;
+      s.tri(x - 2, top + 1, x, top - 4, x + 2, top + 1, p.frost);
+      s.circle(x + 1, y - 1, 1, p.frost, 130);
+    }
+    // đầu: sọ + mõm + mắt + răng + sừng mầm
+    s.ellipse(37, 15 + hs, 8.6, 6.8, p.outline);
+    s.ellipse(37, 15 + hs, 7.4, 5.6, p.body);
+    s.ellipse(42, 17 + hs, 4.2, 3, p.body);
+    s.ellipse(40, 18.6 + hs, 6, 1.6, p.belly);
+    s.tri(34, 11 + hs, 31, 4 + hs, 38, 9 + hs, p.horn);
+    s.tri(38, 9 + hs, 38, 3 + hs, 42, 10 + hs, p.horn);
+    s.circle(39, 13.4 + hs, 2.6, p.aura, 120);
+    s.circle(39, 13.4 + hs, 1.5, p.eye);
+    s.set(39, 13 + hs, 0xffffff);
+    s.tri(41, 19 + hs, 42, 22 + hs, 43, 19 + hs, 0xffffff);
+    // hơi lạnh trước miệng
+    s.circle(45, 20 + hs, 1.5, p.frost, 150);
+    s.circle(43, 23 + hs, 1.1, p.frost, 120);
+    return s;
+  }
+  if (p.kind === "stalker") {
+    // Huyền Băng Giao (66x50): giao lớn bò thấp, thân ba nhịp sóng, gai băng cao sáng trắng, sừng pha lê, vệt sương dưới thân
+    s.ellipse(27, 44, 23, 3.4, 0x000000, 60);
+    s.ellipse(24, 43, 22, 2.6, p.frost, 70); // vệt sương trắng nơi nó bò qua
+    s.circle(28, 26, 22, p.aura, 22);
+    const spine = [
+      [4, 33 + shift],
+      [9, 40],
+      [17, 41],
+      [25, 37 - shift],
+      [32, 38],
+      [38, 32],
+      [41, 24],
+      [44, 18 + hs],
+    ];
+    const ws = [1.6, 5.4, 9.6, 11.6, 10.4, 9, 8, 7];
+    ribbon(
+      s,
+      spine,
+      ws.map((w) => w + 2.6),
+      p.outline,
+    );
+    ribbon(s, spine, ws, p.body);
+    ribbon(
+      s,
+      spine.map(([x, y]) => [x, y + 2.4]),
+      ws.map((w) => w * 0.36),
+      p.belly,
+      235,
+    );
+    // vảy lam sáng
+    for (let i = 2; i < spine.length - 1; i++) {
+      const [x, y] = spine[i];
+      s.circle(x - 1, y - 1, 1.5, 0x4a76c4);
+      s.circle(x + 2, y + 1, 1.1, 0x4a76c4, 200);
+    }
+    // tinh thể băng dọc lưng (cao dần về cổ) + mũi đuôi nhọn như cột băng
+    s.tri(1, 33 + shift, 6, 22 + shift, 8, 33 + shift, p.frost);
+    for (let i = 2; i < spine.length - 1; i++) {
+      const [x, y] = spine[i];
+      const top = y - ws[i] / 2;
+      const h = 5 + (i % 2) * 3;
+      s.tri(x - 3, top + 1, x - 0.5, top - h, x + 3, top + 1, p.frost);
+      s.tri(x - 1, top + 1, x - 0.5, top - h + 3, x + 1.6, top + 1, 0xffffff, 190);
+    }
+    // đầu: nón dài, sừng pha lê cong ra sau, mắt trắng sáng, hàm có nanh băng
+    s.ellipse(47, 14 + hs, 8.8, 6.6, p.outline);
+    s.ellipse(47, 14 + hs, 7.6, 5.4, p.body);
+    s.ellipse(51, 16 + hs, 4.8, 3.2, p.body);
+    s.ellipse(49, 17.6 + hs, 6, 1.5, p.belly);
+    s.tri(43, 10 + hs, 36, 2 + hs, 46, 8 + hs, p.horn);
+    s.tri(47, 8 + hs, 43, 0 + hs + 1, 52, 9 + hs, p.horn);
+    s.circle(48.6, 12.6 + hs, 3, p.aura, 130);
+    s.circle(48.6, 12.6 + hs, 1.7, p.eye);
+    s.tri(50, 18 + hs, 51, 22 + hs, 52.4, 18 + hs, 0xffffff);
+    s.tri(46, 18 + hs, 47, 21 + hs, 48.2, 18 + hs, 0xffffff);
+    // hơi băng trước miệng
+    s.circle(54, 18 + hs, 1.2, p.frost, 140);
+    return s;
+  }
+  // Hàn Giao Hộ Vệ (72x56): giao giáp dày, bốn chân trụ, tấm giáp mòn rêu dọc lưng, vai gai xương, một sừng gãy, sẹo ngang mặt
+  s.ellipse(32, 52, 26, 3.8, 0x000000, 70);
+  s.circle(32, 30, 28, p.aura, 22);
+  // đuôi dày cụt gai xương
+  const tail = [
+    [11, 38],
+    [6, 42],
+    [4, 47 + shift],
+  ];
+  ribbon(s, tail, [11, 7, 3], p.outline);
+  ribbon(s, tail, [9, 5, 1.6], p.body);
+  s.tri(3, 49 + shift, 1, 54, 7, 51 + shift, p.horn);
+  // bốn chân trụ
+  for (const [lx, ly, d] of [
+    [17, 44, -shift],
+    [24, 46, shift],
+    [40, 45, shift],
+    [47, 44, -shift],
+  ]) {
+    s.rect(lx - 3, ly + d * 0.5, 7, 7, p.outline);
+    s.rect(lx - 2, ly + d * 0.5, 5, 6, p.body);
+    s.rect(lx - 3, ly + 5 + d * 0.5, 8, 2, p.horn);
+  }
+  // thân
+  s.ellipse(29, 35, 23.5, 15, p.outline);
+  s.ellipse(29, 35, 22, 13.6, p.body);
+  s.ellipse(31, 40, 16, 6.4, p.belly, 200);
+  // tấm giáp dọc lưng (viền sáng, rêu ở mép)
+  for (let i = 0; i < 6; i++) {
+    const x = 12 + i * 7;
+    const y = 26 + Math.abs(i - 2.5) * 1.6;
+    s.ellipse(x, y, 4.6, 3.2, p.outline);
+    s.ellipse(x, y, 3.8, 2.6, p.frost);
+    if (i % 2 === 0) s.circle(x - 2, y + 1.6, 1.1, 0x4f8a68, 220);
+  }
+  // vai gai xương
+  for (const [sx, sy] of [
+    [38, 24],
+    [47, 27],
+  ]) {
+    s.tri(sx - 3, sy + 2, sx, sy - 8, sx + 3, sy + 2, p.horn);
+    s.tri(sx - 1, sy + 2, sx + 0.5, sy - 4, sx + 2, sy + 2, 0xffffff, 160);
+  }
+  // cổ dày + đầu nặng
+  const neck = [
+    [40, 30],
+    [46, 24 + hs],
+    [50, 20 + hs],
+  ];
+  ribbon(s, neck, [13, 10.4, 9.6], p.outline);
+  ribbon(s, neck, [11, 8.2, 7.4], p.body);
+  s.ellipse(52, 18 + hs, 9.4, 8, p.outline);
+  s.ellipse(52, 18 + hs, 8.2, 6.8, p.body);
+  s.ellipse(57, 21 + hs, 5, 4, p.body);
+  s.ellipse(55, 23.4 + hs, 7, 2.4, p.belly);
+  // một sừng nguyên, một sừng gãy
+  s.tri(46, 13 + hs, 42, 3 + hs, 51, 11 + hs, p.horn);
+  s.tri(52, 11 + hs, 52, 6 + hs, 56, 11 + hs, p.horn);
+  s.rect(52, 5 + hs, 4, 1.4, p.outline);
+  // mắt vàng, sẹo ngang mặt, nanh
+  s.circle(54, 15.6 + hs, 3, p.aura, 120);
+  s.circle(54, 15.6 + hs, 1.8, p.eye);
+  s.line(48, 12 + hs, 57, 19 + hs, p.frost, 1);
+  s.tri(54, 24 + hs, 55.4, 27.6 + hs, 57, 24 + hs, 0xffffff);
+  s.tri(58, 24 + hs, 59.2, 27 + hs, 60.6, 24 + hs, 0xffffff);
+  // hơi lạnh trước miệng
+  s.circle(61, 22 + hs, 1.4, p.frost, 140);
+  return s;
+}
+
+/**
+ * Hồn nước của Triều Khư (#1663 lát 7-A1; B vẽ gói riêng `atlas:luyen_hu`): ba loài hệ âm chết đuối trên bãi triều, đầu / mặt quay sang PHẢI. Ba dạng:
+ * `wraith` Nịch Hồn (r13, bóng người trắng bệch tím, tóc rong biển, tay dài với về trước, nửa thân dưới tan thành sóng),
+ * `lantern` Hải U Linh (r13, bóng áo choàng sương cầm đèn ma tím dụ thuyền, tàn sáng trôi theo gió),
+ * `bloat` Thủy Thi (r22, xác úng nước trương phềnh xanh xám, lưng còng, rong biển phủ vai, nước chảy ra miệng).
+ * Khung chừa lề phải cho tư thế lao `atk-1` (xem `drawGiao`).
+ */
+const HAI_LINH = {
+  nich_hon: {
+    w: 50,
+    h: 46,
+    kind: "wraith",
+    body: 0xddd5ec,
+    shade: 0x9a90b8,
+    outline: 0x2a2440,
+    hair: 0x2f5a58,
+    water: 0x7fb8d8,
+    aura: 0xb8a8d8,
+  },
+  hai_u_linh: {
+    w: 50,
+    h: 46,
+    kind: "lantern",
+    body: 0x4a3f78,
+    shade: 0x6a5ca8,
+    outline: 0x1a1438,
+    hair: 0x0e0a20,
+    water: 0x2a3a78,
+    aura: 0xb8a8ff,
+  },
+  thuy_thi: {
+    w: 68,
+    h: 58,
+    kind: "bloat",
+    body: 0x6f8f86,
+    shade: 0x9db5a8,
+    outline: 0x1a2e2c,
+    hair: 0x2f6a4a,
+    water: 0x7fc0e0,
+    aura: 0x5f8f86,
+  },
+};
+
+function drawHaiLinh(shift, p) {
+  const s = new Surface(p.w, p.h);
+  const hs = shift * 0.6;
+  if (p.kind === "wraith") {
+    // Nịch Hồn (50x46): hồn người chết đuối, trắng bệch ánh tím, tóc rong biển dài, hốc mắt rỗng, tay dài với về trước, chân tan thành sóng
+    s.ellipse(22, 42, 17, 3, p.water, 120); // sóng nước dưới chân
+    s.ellipse(22, 42, 11, 1.6, 0xffffff, 90);
+    s.circle(23, 22, 19, p.aura, 26);
+    // thân thon dần xuống (không có chân)
+    const torso = [
+      [15, 41],
+      [18, 34],
+      [22, 27 + shift * 0.5],
+    ];
+    const tw = [3, 9, 11];
+    ribbon(
+      s,
+      torso,
+      tw.map((w) => w + 2.4),
+      p.outline,
+    );
+    ribbon(s, torso, tw, p.body);
+    s.ellipse(16, 39 + shift * 0.5, 5, 2.6, p.shade, 170); // vạt thân mờ vào sóng
+    // tay sau buông xuống
+    ribbon(
+      s,
+      [
+        [19, 28],
+        [14, 33],
+        [11, 39],
+      ],
+      [3.4, 3, 2.2],
+      p.shade,
+    );
+    // tay trước dài với về trước, năm ngón xoè
+    const arm = [
+      [25, 27],
+      [32, 29 + shift],
+      [38, 31 + shift * 0.5],
+    ];
+    ribbon(s, arm, [5, 3.8, 3], p.outline);
+    ribbon(s, arm, [3.6, 2.6, 2], p.body);
+    for (const dy of [-3, -1.2, 0.8, 2.6])
+      s.line(38, 31 + shift * 0.5, 42, 31 + shift * 0.5 + dy, p.body, 1);
+    // tóc rong biển xoã sau gáy
+    for (const [pts, ws] of [
+      [
+        [
+          [22, 11],
+          [16, 14],
+          [13, 22],
+          [14, 30],
+        ],
+        [3.4, 3.2, 2.4, 1],
+      ],
+      [
+        [
+          [23, 9],
+          [19, 8],
+          [11, 12],
+          [8, 21],
+        ],
+        [3, 2.8, 2.2, 1],
+      ],
+    ])
+      ribbon(
+        s,
+        pts.map(([x, y], i) => [x, y + (i > 1 ? shift * 0.5 : 0)]),
+        ws,
+        p.hair,
+      );
+    // đầu + hốc mắt rỗng (tím nhạt bên trong) + miệng há
+    s.circle(27, 15 + hs, 7.6, p.outline);
+    s.circle(27, 15 + hs, 6.4, p.body);
+    s.ellipse(29.6, 14 + hs, 1.8, 2.5, 0x1c1630);
+    s.ellipse(33.4, 15 + hs, 1.4, 2.1, 0x1c1630);
+    s.circle(29.8, 14.4 + hs, 0.8, 0x8a7ae0);
+    s.circle(33.4, 15.2 + hs, 0.7, 0x8a7ae0);
+    s.ellipse(31.4, 20.4 + hs, 2.2, 3, 0x1c1630);
+    // nước nhỏ giọt từ tay
+    s.circle(37, 36, 1.1, p.water, 200);
+    s.circle(35, 40, 0.9, p.water, 170);
+    return s;
+  }
+  if (p.kind === "lantern") {
+    // Hải U Linh (50x46): bóng áo choàng sương không chân, mũ trùm rỗng, một tay giơ cao đèn ma tím; tàn sáng trôi theo gió
+    s.ellipse(22, 42, 16, 2.6, p.water, 150);
+    s.circle(24, 22, 21, p.aura, 28);
+    // áo choàng rách (tam giác, mép dưới răng cưa) rồi lớp sáng hơn
+    s.tri(21, 14, 8, 42, 34, 42, p.outline);
+    s.tri(21, 16, 10, 41, 32, 41, p.body);
+    s.tri(22, 20, 13, 40, 30, 40, p.shade, 200);
+    for (let i = 0; i < 5; i++) {
+      const x = 9 + i * 5;
+      s.tri(x, 40, x + 2.6, 45 - (i % 2) * 2 + shift * 0.5, x + 5, 40, p.body, 220);
+    }
+    // mũ trùm + mặt tối + hai mắt trắng tím
+    s.ellipse(22, 13 + hs, 8.4, 9, p.outline);
+    s.ellipse(22, 13 + hs, 7.2, 7.8, p.body);
+    s.tri(17, 8 + hs, 22, 1 + hs, 27, 8 + hs, p.body);
+    s.ellipse(24.4, 14 + hs, 4.8, 5.6, p.hair);
+    s.circle(23.4, 13.2 + hs, 1.1, 0xe8e0ff);
+    s.circle(27, 13.6 + hs, 1.1, 0xe8e0ff);
+    // tay giơ đèn: cán cong + đèn có quầng
+    s.line(26, 24, 33, 21 + shift, p.outline, 3);
+    s.line(26, 24, 33, 21 + shift, p.body, 1.8);
+    s.line(34, 21 + shift, 36, 15 + shift, 0x8a7a60, 1.2); // móc treo
+    s.circle(37, 28 + shift, 9, p.aura, 60); // quầng sáng
+    s.ellipse(37, 28 + shift, 4.6, 5.8, 0x3a2f68);
+    s.ellipse(37, 28 + shift, 3.6, 4.8, 0xd8ccff);
+    s.circle(37, 28 + shift, 2, 0xffffff);
+    s.rect(34.6, 21.4 + shift, 5, 1.6, 0x8a7a60);
+    // tàn sáng
+    s.circle(43, 22 + shift, 1.1, 0xd8ccff, 170);
+    s.circle(42, 34, 1, 0xd8ccff, 150);
+    s.circle(40, 38 - shift, 0.8, 0xd8ccff, 130);
+    return s;
+  }
+  // Thủy Thi (68x58): xác chết đuối trương phềnh, xanh xám, lưng còng, bụng chướng, hai tay nặng buông về trước, rong biển phủ vai, nước chảy từ miệng
+  s.ellipse(34, 54, 24, 3.4, 0x000000, 70);
+  s.ellipse(34, 54, 22, 2.4, p.water, 110); // vũng nước dưới chân
+  s.circle(34, 30, 26, p.aura, 22);
+  // hai chân ngắn úng nước
+  for (const [lx, d] of [
+    [24, shift],
+    [40, -shift],
+  ]) {
+    s.rect(lx - 5, 44 + d * 0.5, 11, 9, p.outline);
+    s.rect(lx - 4, 44 + d * 0.5, 9, 8, p.body);
+    s.rect(lx - 5, 51 + d * 0.5, 11, 2, p.shade);
+  }
+  // thân: lưng còng + bụng chướng
+  s.ellipse(27, 29, 13, 11.6, p.outline);
+  s.ellipse(27, 29, 11.8, 10.4, p.body);
+  s.ellipse(34, 38, 17.4, 12.6, p.outline);
+  s.ellipse(34, 38, 16, 11.2, p.body);
+  s.ellipse(37, 41, 11, 7.6, p.shade, 220);
+  for (const [bx, by] of [
+    [29, 36],
+    [40, 44],
+    [33, 46],
+  ])
+    s.circle(bx, by, 1.8, p.body, 200); // vết trương
+  // mảnh áo rách quanh hông
+  s.rect(22, 46, 24, 5, 0x3a4a5a);
+  s.tri(24, 51, 27, 56, 30, 51, 0x3a4a5a);
+  s.tri(34, 51, 37, 55, 40, 51, 0x3a4a5a);
+  // tay sau buông xuống, tay trước nặng nề thả về trước (năm ngón)
+  ribbon(
+    s,
+    [
+      [23, 31],
+      [17, 40],
+      [15, 48],
+    ],
+    [9, 8, 7],
+    p.outline,
+  );
+  ribbon(
+    s,
+    [
+      [23, 31],
+      [17, 40],
+      [15, 48],
+    ],
+    [7, 6, 5],
+    p.body,
+  );
+  const arm = [
+    [40, 31],
+    [48, 38],
+    [53, 45 + shift],
+  ];
+  ribbon(s, arm, [10, 8.4, 7], p.outline);
+  ribbon(s, arm, [8, 6.4, 5], p.body);
+  for (const dx of [-2.4, -0.8, 0.8, 2.4])
+    s.line(53 + dx, 47 + shift, 54 + dx * 1.4, 52 + shift, p.shade, 1.6);
+  // rong biển phủ vai + rủ xuống
+  for (const [pts, ws] of [
+    [
+      [
+        [26, 20],
+        [22, 26],
+        [21, 34],
+      ],
+      [4, 4, 1.6],
+    ],
+    [
+      [
+        [34, 22],
+        [31, 30],
+        [32, 38],
+      ],
+      [4, 3.6, 1.4],
+    ],
+    [
+      [
+        [42, 26],
+        [45, 32],
+        [44, 38],
+      ],
+      [3.4, 3, 1.2],
+    ],
+  ])
+    ribbon(
+      s,
+      pts.map(([x, y], i) => [x, y + (i > 0 ? shift * 0.4 : 0)]),
+      ws,
+      p.hair,
+    );
+  // đầu trương: mắt đục, miệng há, nước chảy
+  s.ellipse(44, 19 + hs, 9.6, 8.6, p.outline);
+  s.ellipse(44, 19 + hs, 8.4, 7.4, p.body);
+  s.ellipse(41, 13 + hs, 5, 2.4, p.hair); // tóc rong dính trán
+  s.circle(47, 17 + hs, 2.8, 0xe8f0e0);
+  s.circle(47.6, 17.2 + hs, 1.2, 0x2a3a38);
+  s.circle(41, 19 + hs, 1.8, 0xe8f0e0, 200);
+  s.ellipse(49, 24 + hs, 3.2, 2.8, 0x14201e);
+  s.line(49, 26 + hs, 49, 34, p.water, 1.6, 170);
+  s.circle(49, 36, 1.2, p.water, 150);
+  s.circle(51, 41, 1, p.water, 130);
+  return s;
+}
+
+/**
+ * Ba TRÙM Giao của Triều Khư (#1663 lát 7-A2; B vẽ gói riêng `atlas:luyen_hu`): giao long cuộn thấp, cổ vươn lên đầu quay sang PHẢI. MỘT dáng chung (hệ toạ độ 108x90 nhân hệ số `k`, như `drawWolfLord`; khung rộng hơn 2-4 px để chừa lề lao),
+ * mỗi trùm một bảng màu + chi tiết riêng: `emperor` Giao Hoàng (r36, trùm chương 7, xanh biển sâu, mão năm sừng, vảy cổ xám đá giữa ngực), `bloodking` Long Huyết Giao Vương (r32, đỏ thẫm long huyết,
+ * gân máu, mắt đỏ, giọt máu rơi), `ancient` Trầm Uyên Lão Giao (r30, xám xanh vực sâu, râu trắng dài, sừng gãy, hà biển bám, sẹo ngang mắt). Khung chừa lề phải cho tư thế lao `atk-1` (xem `drawGiao`).
+ */
+const GIAO_LORDS = {
+  giao_hoang: {
+    w: 112,
+    h: 94,
+    k: 1,
+    kind: "emperor",
+    body: 0x1f4aa8,
+    scale: 0x3f7ae8,
+    belly: 0x8fb8f0,
+    outline: 0x0a1a48,
+    horn: 0xeaf6ff,
+    fin: 0xbfe6ff,
+    whisker: 0x6fc3e6,
+    eye: 0xffe08a,
+    aura: 0x2b5fd9,
+  },
+  long_huyet_giao_vuong: {
+    w: 94,
+    h: 82,
+    k: 0.85,
+    kind: "bloodking",
+    body: 0x7a2a4e,
+    scale: 0xc04a6a,
+    belly: 0xe8a0b0,
+    outline: 0x2a0a18,
+    horn: 0xf2e8d8,
+    fin: 0xff7a96,
+    whisker: 0xff9ab0,
+    eye: 0xff4a4a,
+    aura: 0xc04a6a,
+  },
+  tram_uyen_lao_giao: {
+    w: 86,
+    h: 76,
+    k: 0.78,
+    kind: "ancient",
+    body: 0x5f7f8f,
+    scale: 0x7f9fb0,
+    belly: 0xa8bcc4,
+    outline: 0x14222a,
+    horn: 0xc8d0d4,
+    fin: 0x9fb8c4,
+    whisker: 0xe8eef0,
+    eye: 0xdfefff,
+    aura: 0x5f7f8f,
+  },
+};
+
+function drawGiaoLord(shift, p) {
+  // Vẽ vào bề mặt thấp hơn 4 px rồi dán xuống dưới cùng: chừa 4 px phía trên cho mũi sừng (không chạm rìa khung)
+  const pad = 4;
+  const s = new Surface(p.w, p.h - pad);
+  const k = p.k;
+  const hs = shift * 0.6;
+  // Toạ độ thiết kế (108x90) -> toạ độ khung: nhân `k`
+  const P = ([x, y]) => [x * k, y * k];
+  s.ellipse(48 * k, 84 * k, 40 * k, 5 * k, 0x000000, 80);
+  s.circle(48 * k, 46 * k, 44 * k, p.aura, 22);
+  // thân: ba nhịp sóng sát đất rồi cổ vươn lên bên phải; đuôi nhọn ở bên trái
+  const spine = [
+    [5, 66 + shift],
+    [10, 74],
+    [22, 76],
+    [35, 71 - shift],
+    [46, 63],
+    [54, 69],
+    [63, 71 + shift],
+    [72, 62],
+    [74, 50],
+    [70, 37],
+    [72, 26],
+    [79, 20 + hs],
+  ].map(P);
+  const ws = [3, 10, 16, 20, 20, 19, 20, 18, 16, 14, 13, 12].map((w) => w * k);
+  ribbon(
+    s,
+    spine,
+    ws.map((w) => w + 2.6),
+    p.outline,
+  );
+  ribbon(s, spine, ws, p.body);
+  ribbon(
+    s,
+    spine.map(([x, y], i) => [x, y + ws[i] * 0.24]),
+    ws.map((w) => w * 0.34),
+    p.belly,
+    235,
+  );
+  // vảy sáng rải theo thân
+  for (let i = 2; i < spine.length - 2; i++) {
+    const [x, y] = spine[i];
+    s.circle(x - 2 * k, y - 3 * k, 1.8 * k, p.scale);
+    s.circle(x + 3 * k, y + 1 * k, 1.3 * k, p.scale, 210);
+  }
+  if (p.kind === "bloodking") {
+    // gân máu đỏ chạy dọc thân
+    for (let i = 2; i < spine.length - 3; i++) {
+      const [x, y] = spine[i];
+      const [x2, y2] = spine[i + 1];
+      s.line(x, y - 2 * k, x2, y2 - 2 * k, 0xff3a5a, 1, 200);
+    }
+  }
+  if (p.kind === "ancient") {
+    // hà biển / rêu bám dọc lưng, vài vảy bong
+    for (const [x, y] of [
+      [30, 62],
+      [47, 55],
+      [60, 60],
+      [66, 52],
+      [38, 66],
+    ])
+      s.circle(x * k, y * k, 2.1 * k, 0x5a7a5a, 230);
+    s.circle(33 * k, 61 * k, 1.1 * k, 0xc8d8c0);
+    s.circle(63 * k, 59 * k, 1.1 * k, 0xc8d8c0);
+  }
+  // vây lưng: tam giác cao dần về cổ
+  for (let i = 2; i < spine.length - 1; i++) {
+    const [x, y] = spine[i];
+    const top = y - ws[i] / 2;
+    const h = (6 + i * 0.9 + (i % 2) * 3) * k;
+    s.tri(x - 3.6 * k, top + 1.5 * k, x - 0.5 * k, top - h, x + 3.6 * k, top + 1.5 * k, p.fin);
+    s.tri(
+      x - 1.4 * k,
+      top + 1.5 * k,
+      x - 0.5 * k,
+      top - h * 0.55,
+      x + 1.8 * k,
+      top + 1.5 * k,
+      0xffffff,
+      150,
+    );
+  }
+  // mũi đuôi: chùm vây
+  s.tri(1 * k, 66 * k + shift, 5 * k, 52 * k + shift, 9 * k, 64 * k + shift, p.fin);
+  s.tri(5 * k, 70 * k, 0 + 2 * k, 56 * k + shift, 12 * k, 68 * k, p.fin, 190);
+  if (p.kind === "emperor") {
+    // vảy cổ xám đá giữa ngực (móc truyện: vảy của tổ tiên rồng)
+    s.ellipse(76 * k, 43 * k, 4.6 * k, 6 * k, 0x6a7076);
+    s.ellipse(76 * k, 43 * k, 3.4 * k, 4.6 * k, 0x9aa0a8);
+    s.circle(75 * k, 41 * k, 1.1 * k, 0xd0d6dc);
+  }
+  // đầu (to hơn thân một chút cho đọc được ở màn hình nhỏ): sọ + mõm + hàm, mắt, mũi, nanh
+  const hz = p.kind === "emperor" ? 1.3 : 1.2;
+  const [hx, hy] = P([78, 19]);
+  const u = k * hz; // đơn vị của đầu
+  s.ellipse(hx, hy + hs, 10.6 * u + 1.2, 8.2 * u + 1.2, p.outline);
+  s.ellipse(hx, hy + hs, 10.6 * u, 8.2 * u, p.body);
+  s.ellipse(hx + 6 * u, hy + 3 * u + hs, 5.8 * u + 1.1, 4.2 * u + 1.1, p.outline);
+  s.ellipse(hx + 6 * u, hy + 3 * u + hs, 5.8 * u, 4.2 * u, p.body);
+  s.ellipse(hx + 4 * u, hy + 6 * u + hs, 7.4 * u, 2 * u, p.belly);
+  s.circle(hx + 2 * u, hy - 2.6 * u + hs, 4 * u, p.aura, 130);
+  s.circle(hx + 2 * u, hy - 2.6 * u + hs, 2.4 * u, p.eye);
+  s.set(hx + 2.6 * u, hy - 3.2 * u + hs, 0xffffff);
+  if (p.kind === "ancient") {
+    s.circle(hx + 2 * u, hy - 2.6 * u + hs, 1.3 * u, 0xb0c4cc); // mắt đục
+    s.line(hx - 4 * u, hy - 7 * u + hs, hx + 7 * u, hy + 2 * u + hs, 0xe8eef0, 1); // sẹo ngang mắt
+  }
+  s.circle(hx + 9 * u, hy + 1.2 * u + hs, 0.9 * u, p.outline); // lỗ mũi
+  for (const dx of [4.4, 7.6])
+    s.tri(
+      hx + dx * u,
+      hy + 6.4 * u + hs,
+      hx + (dx + 1.2) * u,
+      hy + 10.4 * u + hs,
+      hx + (dx + 2.4) * u,
+      hy + 6.4 * u + hs,
+      0xffffff,
+    );
+  // sừng: mão năm sừng toả ra sau (Giao Hoàng), ba sừng xương (Long Huyết), hai sừng một gãy (Trầm Uyên); [vị trí gốc, độ dài, độ ngả ra sau]
+  const horns =
+    p.kind === "emperor"
+      ? [
+          [-9, 11, 9],
+          [-4.5, 15, 6],
+          [0, 18, 3],
+          [4.5, 14, 1],
+          [8.5, 9, -1.5],
+        ]
+      : p.kind === "bloodking"
+        ? [
+            [-7, 13, 8],
+            [-1, 17, 4],
+            [5, 12, 0],
+          ]
+        : [
+            [-6, 15, 7],
+            [3, 6, 0],
+          ];
+  for (const [dx, len, back] of horns) {
+    const bx = hx + dx * u;
+    const by = hy - 6.8 * u + hs;
+    s.tri(
+      bx - 2.6 * u,
+      by + 1.6 * u,
+      bx - back * u,
+      by - len * u,
+      bx + 2.6 * u,
+      by + 1.6 * u,
+      p.horn,
+    );
+  }
+  if (p.kind === "ancient") {
+    // râu trắng dài rủ từ cằm xuống (không che mặt)
+    for (const [dx, dy] of [
+      [0, 0],
+      [3, 3],
+      [-3, 2],
+    ])
+      ribbon(
+        s,
+        [
+          [hx + (3 + dx * 0.4) * u, hy + 7 * u + hs],
+          [hx + (1 + dx) * u, hy + 13 * u + hs + dy],
+          [hx + (-2 + dx) * u, hy + 20 * u + hs],
+          [hx + (-4 + dx) * u, hy + 27 * u + hs + (dy % 2) * shift],
+        ],
+        [2.4, 2.1, 1.6, 0.9],
+        p.whisker,
+      );
+  } else {
+    // râu: hai dải mảnh bay ra sau (về phía trái) từ mõm
+    for (const [i, dy] of [0, 5].entries())
+      ribbon(
+        s,
+        [
+          [hx + 9 * u, hy + 3 * u + hs],
+          [hx + 2 * u, hy + (6 + dy) * u + hs],
+          [hx - 9 * u, hy + (8 + dy * 1.4) * u + hs + (i % 2) * shift],
+          [hx - 17 * u, hy + (13 + dy * 1.8) * u + hs],
+        ],
+        [1.5, 1.4, 1.1, 0.8],
+        p.whisker,
+      );
+  }
+  if (p.kind === "bloodking") {
+    // giọt máu rơi từ hàm
+    s.circle(hx + 9 * u, hy + 14 * u, 1.2 * k, 0xff3a5a, 200);
+    s.circle(hx + 7 * u, hy + 20 * u, 1 * k, 0xff3a5a, 160);
+  }
+  const out = new Surface(p.w, p.h);
+  out.blit(s, 0, pad);
+  return out;
+}
+
 function drawMonsterFrame(id, step) {
   const shift = step % 2 === 1 ? -1 : 1;
   if (id === "tho") {
@@ -1420,14 +2191,19 @@ function drawMonsterFrame(id, step) {
   // Sói Hóa Thần của Lang Hoang (D1 #1466 lát A1): CÙNG hình Hàn Lang (48x44), mỗi loài một bảng màu + dạng bờm + dấu riêng
   if (Object.prototype.hasOwnProperty.call(WOLF_PALETTES, id))
     return drawWolf(shift, WOLF_PALETTES[id]);
-  // Quái + trùm Huyết Sát của Uy Vân Kinh (D1 #1466 chương 6): tranh RIÊNG ở atlas Hóa Thần (`buildHoaThanAtlas`); atlas chính chỉ có bí danh (hình mượn khi chưa có gói)
+  // Quái + trùm Huyết Sát của Uy Vân Kinh (D1 #1466 chương 6): tranh RIÊNG ở atlas Hóa Thần (`buildMonsterPacks`); atlas chính chỉ có bí danh (hình mượn khi chưa có gói)
   if (Object.prototype.hasOwnProperty.call(FIENDS, id)) return drawFiend(shift, FIENDS[id]);
   if (Object.prototype.hasOwnProperty.call(SHADES, id)) return drawShade(shift, SHADES[id]);
   if (Object.prototype.hasOwnProperty.call(BLOOD_LORDS, id))
     return drawBloodLord(shift, BLOOD_LORDS[id]);
-  // Hai trùm sói của Lang Hoang (D1 #1466 lát B): tranh RIÊNG, to hơn và có trang sức (atlas Hóa Thần, `buildHoaThanAtlas`); atlas chính chỉ có bí danh
+  // Hai trùm sói của Lang Hoang (D1 #1466 lát B): tranh RIÊNG, to hơn và có trang sức (atlas Hóa Thần, `buildMonsterPacks`); atlas chính chỉ có bí danh
   if (Object.prototype.hasOwnProperty.call(WOLF_LORDS, id))
     return drawWolfLord(shift, WOLF_LORDS[id]);
+  // Giao tộc của Triều Khư (#1663 lát 7-A1): tranh RIÊNG ở atlas Luyện Hư (`atlas:luyen_hu`, `buildMonsterPacks`); atlas chính chỉ có bí danh
+  if (Object.prototype.hasOwnProperty.call(GIAO, id)) return drawGiao(shift, GIAO[id]);
+  if (Object.prototype.hasOwnProperty.call(HAI_LINH, id)) return drawHaiLinh(shift, HAI_LINH[id]);
+  if (Object.prototype.hasOwnProperty.call(GIAO_LORDS, id))
+    return drawGiaoLord(shift, GIAO_LORDS[id]);
   if (id === "phong_nha") {
     // Phong Nha (44x44): chim săn nanh thép, lông bạc xám, cánh dựng như lưỡi dao, mỏ và vuốt vàng kim (hệ kim, bắn đạn)
     const s = new Surface(44, 44);
@@ -3210,9 +3986,9 @@ function buildAtlas() {
     for (const pose of MONSTER_POSES) push(`mon-${mId}-${pose}`, drawMonsterPose(mId, pose));
   }
 
-  // Quái Hóa Thần của Lang Hoang / Uy Vân Kinh (D1 #1466): tranh RIÊNG nằm ở atlas Hóa Thần (`buildHoaThanAtlas`, gói `atlas:hoa_than`, nạp lười). Khối BÍ DANH dưới đây GIỮ LÀM HÌNH MƯỢN khi chưa có gói
+  // Quái Hóa Thần của Lang Hoang / Uy Vân Kinh (D1 #1466): tranh RIÊNG nằm ở các gói atlas quái (`buildMonsterPacks`: `atlas:hoa_than`, `atlas:luyen_hu`, nạp lười). Khối BÍ DANH dưới đây GIỮ LÀM HÌNH MƯỢN khi chưa có gói
   // (chưa tải xong, mạng lỗi, APK): khung cùng tên trỏ tới khung có sẵn theo họ / cỡ, KHÔNG thêm điểm ảnh (tiền lệ Thanh Xà ở #1559 chép khung nên atlas phình); có gói thì client dùng khung riêng cùng tên
-  // (`client/src/gfx/atlas-overlay.ts`). Thêm loài mới vào gói thì thêm vào `HOA_THAN_MONSTERS` + `HOA_THAN_KINDS` và GIỮ một dòng bí danh ở đây làm fallback (atlas.test canh đủ khung).
+  // (`client/src/gfx/atlas-overlay.ts`). Thêm loài mới vào gói thì thêm vào `MONSTER_PACKS` (đây) + `kinds` của gói ở `atlas-overlay.ts` và GIỮ một dòng bí danh ở đây làm fallback (atlas.test canh đủ khung).
   const monAliasSuffixes = ["", "-0", "-1", ...MONSTER_POSES.map((pose) => `-${pose}`)];
   for (const [mId, target] of [
     ["lang_vuong", "han_lang"],
@@ -3427,46 +4203,69 @@ function packAtlas(entries, { W, MAX_H, image }) {
 }
 
 /**
- * ATLAS HÓA THẦN (gói tải theo nhu cầu `atlas:hoa_than`, `client/public/packs/atlas-hoa_than/`): quái Hóa Thần vẽ RIÊNG của Lang Hoang / Uy Vân Kinh, tách khỏi atlas
- * chính (đã ~1872 / 2048 px cao, A chốt 29/11/2026). Khung ĐẶT TÊN Y HỆT khung bí danh cùng loài ở atlas chính (`mon-<loài>`, `-0`, `-1`, `-atk-0` ...): chưa tải gói thì client
- * dùng khung bí danh (hình mượn), tải xong thì đổi sang khung này (`client/src/gfx/atlas-overlay.ts`). Mỗi loài ĐỦ MƯỜI khung (`mon-<loài>` là bí danh của `-0`, không tốn điểm ảnh).
+ * CÁC GÓI ATLAS QUÁI (gói tải theo nhu cầu `atlas:<tên>`, `client/public/packs/atlas-<tên>/`): quái vẽ RIÊNG của từng nhóm bản đồ, tách khỏi atlas chính (đã ~1872 / 2048 px cao,
+ * A chốt 29/11/2026), MỖI CHƯƠNG MỘT GÓI để người chơi không tải hình của bản đồ chưa tới. Khung ĐẶT TÊN Y HỆT khung bí danh cùng loài ở atlas chính (`mon-<loài>`, `-0`, `-1`,
+ * `-atk-0` ...): chưa tải gói thì client dùng khung bí danh (hình mượn), tải xong thì đổi sang khung này (`client/src/gfx/atlas-overlay.ts`, bảng `MONSTER_ATLAS_PACKS`: danh sách loài
+ * ở đây PHẢI khớp `kinds` ở đó, test `atlas-hoa-than.test.ts` canh). Mỗi loài ĐỦ MƯỜI khung (`mon-<loài>` là bí danh của `-0`, không tốn điểm ảnh).
+ * `atlas:hoa_than` = Lang Hoang + Uy Vân Kinh; `atlas:luyen_hu` = Triều Khư (chương 7; U Hồn Điện sẽ có gói thứ ba).
  */
-const HOA_THAN_ATLAS_DIR = fileURLToPath(
-  new URL("../public/packs/atlas-hoa_than", import.meta.url),
-);
-const HOA_THAN_MONSTERS = [
-  "lang_vuong",
-  "thien_lang_vuong",
-  "luyen_huyet_de_tu",
-  "nga_quy",
-  "cuong_thi",
-  "huyet_mi",
-  "huyet_anh",
-  "huyet_sat_chan_truyen",
-  "huyet_ma_ho_phap",
-  "huyet_hai_lao_ma",
+const MONSTER_PACKS = [
+  {
+    dir: "atlas-hoa_than",
+    monsters: [
+      "lang_vuong",
+      "thien_lang_vuong",
+      "luyen_huyet_de_tu",
+      "nga_quy",
+      "cuong_thi",
+      "huyet_mi",
+      "huyet_anh",
+      "huyet_sat_chan_truyen",
+      "huyet_ma_ho_phap",
+      "huyet_hai_lao_ma",
+    ],
+  },
+  {
+    // Triều Khư (chương 7, #1663 lát 7-A1 / 7-A2): ba loài Giao + ba hồn nước hệ âm + ba trùm Giao
+    dir: "atlas-luyen_hu",
+    monsters: [
+      "han_giao_au",
+      "huyen_bang_giao",
+      "han_giao_ho_ve",
+      "nich_hon",
+      "thuy_thi",
+      "hai_u_linh",
+      // ba trùm Giao (#1663 lát 7-A2)
+      "giao_hoang",
+      "long_huyet_giao_vuong",
+      "tram_uyen_lao_giao",
+    ],
+  },
 ];
 
-function buildHoaThanAtlas() {
-  const entries = [];
-  for (const mId of HOA_THAN_MONSTERS) {
-    entries.push({ name: `mon-${mId}-0`, surf: drawMonsterFrame(mId, 0) });
-    entries.push({ name: `mon-${mId}`, alias: `mon-${mId}-0` });
-    entries.push({ name: `mon-${mId}-1`, surf: drawMonsterFrame(mId, 1) });
-    for (const pose of MONSTER_POSES)
-      entries.push({ name: `mon-${mId}-${pose}`, surf: drawMonsterPose(mId, pose) });
+function buildMonsterPacks() {
+  for (const { dir, monsters } of MONSTER_PACKS) {
+    const entries = [];
+    for (const mId of monsters) {
+      entries.push({ name: `mon-${mId}-0`, surf: drawMonsterFrame(mId, 0) });
+      entries.push({ name: `mon-${mId}`, alias: `mon-${mId}-0` });
+      entries.push({ name: `mon-${mId}-1`, surf: drawMonsterFrame(mId, 1) });
+      for (const pose of MONSTER_POSES)
+        entries.push({ name: `mon-${mId}-${pose}`, surf: drawMonsterPose(mId, pose) });
+    }
+    const { png, json } = packAtlas(entries, { W: 640, MAX_H: 1024, image: "atlas.png" });
+    const outDir = fileURLToPath(new URL(`../public/packs/${dir}`, import.meta.url));
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, "atlas.png"), png);
+    fs.writeFileSync(path.join(outDir, "atlas.json"), json);
   }
-  const { png, json } = packAtlas(entries, { W: 640, MAX_H: 1024, image: "atlas.png" });
-  fs.mkdirSync(HOA_THAN_ATLAS_DIR, { recursive: true });
-  fs.writeFileSync(path.join(HOA_THAN_ATLAS_DIR, "atlas.png"), png);
-  fs.writeFileSync(path.join(HOA_THAN_ATLAS_DIR, "atlas.json"), json);
 }
 
 buildTileset();
 buildAtlas();
-buildHoaThanAtlas();
+buildMonsterPacks();
 process.stdout.write(
-  "Generated tileset.png, atlas.png, atlas.json, item icons and packs/atlas-hoa_than/atlas.{png,json}.\n",
+  "Generated tileset.png, atlas.png, atlas.json, item icons and packs/atlas-{hoa_than,luyen_hu}/atlas.{png,json}.\n",
 );
 try {
   const { stats } = syncAssetDocs();

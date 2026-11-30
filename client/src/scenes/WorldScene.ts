@@ -307,15 +307,12 @@ import {
   type MonAnimState,
 } from "../gfx/anim/mon-anim";
 import {
-  HOA_THAN_ATLAS_IMAGE,
-  HOA_THAN_ATLAS_JSON,
-  HOA_THAN_ATLAS_KEY,
-  HOA_THAN_PACK_ID,
-  kindInHoaThan,
-  loadHoaThanAtlas,
-  mapNeedsHoaThan,
+  loadMonsterAtlas,
   monAtlasKey,
-  registerHoaThanAnimations,
+  packOfKind,
+  packsOfMap,
+  registerMonsterAnimations,
+  type MonsterAtlasPack,
 } from "../gfx/atlas-overlay";
 import {
   FAR_ANIM_DIST,
@@ -643,9 +640,9 @@ export class WorldScene extends Phaser.Scene {
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
   private visualTrees: Phaser.GameObjects.Image[] = [];
   private visualSeq = 0;
-  /** Atlas Hóa Thần (gói `atlas:hoa_than`, `gfx/atlas-overlay.ts`): đang xin gói / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần). */
-  private hoaThanAsking = false;
-  private hoaThanTries = 0;
+  /** Atlas quái (các gói `atlas:hoa_than`, `atlas:luyen_hu`..., `gfx/atlas-overlay.ts`): gói đang xin / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần MỖI gói). */
+  private monPackAsking = new Set<string>();
+  private monPackTries = new Map<string, number>();
   /** Số lần đã làm mờ chuyển từ nền cũ sang lớp hình (công khai cho script kiểm `?debug`). */
   visualFades = 0;
   /** Ánh sáng môi trường + vignette (M5.3 #332 bước 2b): hai ảnh phủ cố định theo màn hình, hiện theo hồ sơ chất lượng. */
@@ -702,8 +699,8 @@ export class WorldScene extends Phaser.Scene {
     this.buildMapVisuals();
     ui.setCurrentMapId(this.map.def.id);
     this.prefetchPacks();
-    // Bản đồ Hóa Thần: xin atlas quái vẽ riêng ngay (thiếu thì quái dùng hình mượn ở atlas chính, không treo)
-    if (mapNeedsHoaThan(this.map.def.id)) this.wantHoaThan();
+    // Bản đồ có gói quái vẽ riêng (Hóa Thần, Luyện Hư...): xin gói ngay (thiếu thì quái dùng hình mượn ở atlas chính, không treo)
+    for (const pack of packsOfMap(this.map.def.id)) this.wantMonsterPack(pack);
     // Nền từ gói riêng (mục 63): xin gói, nạp dải ô khi sẵn sàng (kể cả về muộn) rồi dựng lại nền MỘT lần; không có gói thì không làm gì
     this.refreshPrivateTileset();
     // Lớp hình Tiled (S3b): gói `map:<id>` có `visual.json` + ảnh tileset thì vẽ thay lớp ô cũ; về muộn thì dựng lại MỘT lần
@@ -2423,38 +2420,38 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Xin atlas Hóa Thần (gói `atlas:hoa_than`) khi vào bản đồ Hóa Thần hoặc khi có quái thuộc gói xuất hiện. Không chặn gì: thiếu gói thì quái giữ khung bí danh ở atlas chính.
-   * Một lần xin tại một thời điểm; lỗi thì lần quái thuộc gói sinh sau xin lại (tối đa 3 lần, `packs.ts` cũng giới hạn số lần tải); đã có texture thì thôi.
+   * Xin atlas quái của gói `pack` (`atlas:hoa_than`, `atlas:luyen_hu`...) khi vào bản đồ của gói hoặc khi có quái thuộc gói xuất hiện. Không chặn gì: thiếu gói thì quái giữ khung bí danh ở atlas chính.
+   * Mỗi gói một lần xin tại một thời điểm; lỗi thì lần quái thuộc gói sinh sau xin lại (tối đa 3 lần mỗi gói, `packs.ts` cũng giới hạn số lần tải); đã có texture thì thôi.
    */
-  private wantHoaThan() {
-    if (this.hoaThanAsking || this.hoaThanTries >= 3 || this.textures.exists(HOA_THAN_ATLAS_KEY))
-      return;
-    this.hoaThanAsking = true;
-    this.hoaThanTries++;
+  private wantMonsterPack(pack: MonsterAtlasPack) {
+    const tries = this.monPackTries.get(pack.name) ?? 0;
+    if (this.monPackAsking.has(pack.name) || tries >= 3 || this.textures.exists(pack.key)) return;
+    this.monPackAsking.add(pack.name);
+    this.monPackTries.set(pack.name, tries + 1);
     void packs()
-      .ensure(HOA_THAN_PACK_ID)
+      .ensure(pack.packId)
       .then((res) => {
-        this.hoaThanAsking = false;
+        this.monPackAsking.delete(pack.name);
         if (!this.sys.isActive()) return;
-        if (res === "loaded" || res === "cached") this.applyHoaThanAtlas();
+        if (res === "loaded" || res === "cached") this.applyMonsterPack(pack);
       });
   }
 
   /** Gói đã sẵn sàng: nạp texture atlas, dựng lại hoạt ảnh các loài trong gói, đổi sprite đang sống sang khung riêng (hoạt ảnh phát lại ở lần cập nhật kế). */
-  private applyHoaThanAtlas() {
+  private applyMonsterPack(pack: MonsterAtlasPack) {
     const p = packs();
-    const imageUrl = p.fileUrl(HOA_THAN_PACK_ID, HOA_THAN_ATLAS_IMAGE);
-    const jsonUrl = p.fileUrl(HOA_THAN_PACK_ID, HOA_THAN_ATLAS_JSON);
+    const imageUrl = p.fileUrl(pack.packId, pack.image);
+    const jsonUrl = p.fileUrl(pack.packId, pack.json);
     if (!imageUrl || !jsonUrl) return;
-    loadHoaThanAtlas(this, imageUrl, jsonUrl, (ok) => {
+    loadMonsterAtlas(this, pack, imageUrl, jsonUrl, (ok) => {
       if (!ok || !this.sys.isActive()) return;
-      registerHoaThanAnimations(this.anims, this.textures);
+      registerMonsterAnimations(this.anims, this.textures, pack);
       for (const e of this.monsters.values()) {
         const kind = e.monKind;
-        if (!kind || !kindInHoaThan(kind)) continue;
+        if (!kind || packOfKind(kind) !== pack) continue;
         const frame = `mon-${kind}`;
-        if (!this.textures.get(HOA_THAN_ATLAS_KEY).has(frame)) continue;
-        e.sprite.setTexture(HOA_THAN_ATLAS_KEY, frame);
+        if (!this.textures.get(pack.key).has(frame)) continue;
+        e.sprite.setTexture(pack.key, frame);
         e.monAnimState = undefined; // `updateMonsterAnim` phát lại hoạt ảnh (đã dựng lại từ khung riêng) ở lần cập nhật kế
       }
     });
@@ -2506,7 +2503,7 @@ export class WorldScene extends Phaser.Scene {
     this.attachRoom(room);
     this.syncAudioZone();
     this.prefetchPacks();
-    if (mapNeedsHoaThan(newMap.def.id)) this.wantHoaThan();
+    for (const pack of packsOfMap(newMap.def.id)) this.wantMonsterPack(pack);
   }
 
   public attachRoom(room: Room) {
@@ -3895,7 +3892,8 @@ export class WorldScene extends Phaser.Scene {
       if (!e) {
         e = this.makeEntity(`mon-${m.kind}`, m.x, m.y, false, monsterShadow(def.radius), m.kind);
         e.monKind = m.kind;
-        if (kindInHoaThan(m.kind)) this.wantHoaThan(); // trùm thuộc gói xuất hiện ở bản đồ khác (vd trùm thế giới): xin gói
+        const monPack = packOfKind(m.kind);
+        if (monPack) this.wantMonsterPack(monPack); // quái thuộc gói xuất hiện ở bản đồ khác (vd trùm thế giới): xin gói
         e.monAnim = newMonAnimClock();
         if (def.boss) {
           e.label = this.add

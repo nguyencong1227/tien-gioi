@@ -6,7 +6,7 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { MON_ONE_SHOT } from "./gfx/anim/mon-anim";
-import { HOA_THAN_KINDS, HOA_THAN_ATLAS_IMAGE, HOA_THAN_ATLAS_JSON } from "./gfx/atlas-overlay";
+import { MONSTER_ATLAS_PACKS } from "./gfx/atlas-overlay";
 
 interface Frame {
   frame: { x: number; y: number; w: number; h: number };
@@ -17,8 +17,6 @@ interface AtlasJson {
 }
 const readPublic = (rel: string) => fs.readFileSync(new URL(`../public/${rel}`, import.meta.url));
 const main = JSON.parse(readPublic("assets/atlas.json").toString("utf-8")) as AtlasJson;
-const pack = JSON.parse(readPublic(`packs/${HOA_THAN_ATLAS_JSON}`).toString("utf-8")) as AtlasJson;
-const packPng = readPublic(`packs/${HOA_THAN_ATLAS_IMAGE}`);
 const mainPng = readPublic("assets/atlas.png");
 
 /** Giải mã PNG RGBA 8 bit, bộ lọc None (đúng bộ mã hoá của `gen-assets.mjs`). */
@@ -40,7 +38,23 @@ function decode(b: Buffer) {
   }
   return { w, h, px };
 }
-const packSheet = decode(packPng);
+/** Mọi gói atlas quái (Hóa Thần, Luyện Hư...): JSON, PNG thô và ảnh giải mã của từng gói. */
+const PACKS = MONSTER_ATLAS_PACKS.map((def) => {
+  const png = readPublic(`packs/${def.image}`);
+  return {
+    def,
+    atlas: JSON.parse(readPublic(`packs/${def.json}`).toString("utf-8")) as AtlasJson,
+    png,
+    sheet: decode(png),
+  };
+});
+/** Mọi loài có khung riêng, của MỌI gói. */
+const ALL_KINDS: string[] = MONSTER_ATLAS_PACKS.flatMap((p) => [...p.kinds]);
+const packOf = (kind: string) => {
+  const d = PACKS.find((x) => x.def.kinds.includes(kind));
+  expect(d, `loài ${kind} thuộc một gói`).toBeDefined();
+  return d!;
+};
 const mainSheet = decode(mainPng);
 
 function pixelsOf(
@@ -57,7 +71,12 @@ function pixelsOf(
   }
   return { w: f.w, h: f.h, data };
 }
-const own = (name: string) => pixelsOf(packSheet, pack, name);
+/** Điểm ảnh của một khung ở gói chứa loài đó (tên khung `mon-<loài>[-hậu tố]`). */
+const own = (name: string) => {
+  const kind = name.replace(/^mon-/, "").replace(/(-\d|-atk-\d|-hurt|-die-\d)$/, "");
+  const d = packOf(kind);
+  return pixelsOf(d.sheet, d.atlas, name);
+};
 const sha = (p: { data: Uint8Array }) => crypto.createHash("sha256").update(p.data).digest("hex");
 /** Tỉ lệ điểm ảnh đục (alpha > 200). */
 function opaqueRatio(p: { data: Uint8Array }): number {
@@ -79,6 +98,12 @@ function meanColor(p: { data: Uint8Array }): [number, number, number] {
   return [s[0] / n, s[1] / n, s[2] / n];
 }
 
+/** Ba loài Giao của Triều Khư (chương 7). */
+const GIAO = ["han_giao_au", "huyen_bang_giao", "han_giao_ho_ve"];
+/** Ba hồn nước hệ âm của Triều Khư. */
+const HAI_LINH = ["nich_hon", "thuy_thi", "hai_u_linh"];
+/** Ba trùm Giao của Triều Khư (lớn dần: Trầm Uyên r30 < Long Huyết r32 < Giao Hoàng r36). */
+const TRUM_GIAO = ["tram_uyen_lao_giao", "long_huyet_giao_vuong", "giao_hoang"];
 const ONE_SHOT = Object.values(MON_ONE_SHOT).flatMap((s) => [...s.frames]);
 const SIZE: Record<string, [number, number]> = {
   lang_vuong: [64, 58],
@@ -91,6 +116,18 @@ const SIZE: Record<string, [number, number]> = {
   huyet_sat_chan_truyen: [54, 52],
   huyet_ma_ho_phap: [88, 80],
   huyet_hai_lao_ma: [72, 64],
+  // Giao tộc Triều Khư: khung chừa lề phải cho tư thế lao `atk-1` (kéo giãn 1,18 lần)
+  han_giao_au: [54, 44],
+  huyen_bang_giao: [66, 50],
+  han_giao_ho_ve: [72, 56],
+  // Hồn nước Triều Khư
+  nich_hon: [50, 46],
+  thuy_thi: [68, 58],
+  hai_u_linh: [50, 46],
+  // Ba trùm Giao Triều Khư (cỡ theo bán kính 36 / 32 / 30; chừa 4 px đỉnh cho mũi sừng và lề phải cho tư thế lao)
+  giao_hoang: [112, 94],
+  long_huyet_giao_vuong: [94, 82],
+  tram_uyen_lao_giao: [86, 76],
 };
 /** Loài mà atlas chính mượn hình lúc chưa có gói (khung bí danh, `gen-assets.mjs`). */
 const ALIAS_OF: Record<string, string> = {
@@ -104,45 +141,60 @@ const ALIAS_OF: Record<string, string> = {
   huyet_sat_chan_truyen: "doc_thiem",
   huyet_ma_ho_phap: "thien_han_vuong",
   huyet_hai_lao_ma: "hac_giao",
+  han_giao_au: "thanh_xa",
+  huyen_bang_giao: "hac_giao",
+  han_giao_ho_ve: "thach_quy",
+  nich_hon: "suong_ho",
+  thuy_thi: "cot_tuong",
+  hai_u_linh: "phong_nha",
+  giao_hoang: "thien_han_vuong",
+  long_huyet_giao_vuong: "hac_giao",
+  tram_uyen_lao_giao: "hac_giao",
 };
 
-describe("atlas Hóa Thần (gói atlas:hoa_than): khung và kích thước", () => {
-  it("PNG khớp tiêu đề JSON, trong trần 1024x1024 và đúng tên ảnh", () => {
-    expect(pack.meta.image).toBe("atlas.png");
-    expect(packSheet.w).toBe(pack.meta.size.w);
-    expect(packSheet.h).toBe(pack.meta.size.h);
-    expect(packSheet.w).toBeLessThanOrEqual(1024);
-    expect(packSheet.h).toBeLessThanOrEqual(1024);
+describe("các gói atlas quái (atlas:hoa_than, atlas:luyen_hu): khung và kích thước", () => {
+  it("mỗi gói: PNG khớp tiêu đề JSON, trong trần 1024x1024 và đúng tên ảnh", () => {
+    for (const { def, atlas, sheet } of PACKS) {
+      expect(atlas.meta.image, def.name).toBe("atlas.png");
+      expect(sheet.w, def.name).toBe(atlas.meta.size.w);
+      expect(sheet.h, def.name).toBe(atlas.meta.size.h);
+      expect(sheet.w, def.name).toBeLessThanOrEqual(1024);
+      expect(sheet.h, def.name).toBeLessThanOrEqual(1024);
+    }
   });
 
   it("mỗi loài trong danh sách có ĐỦ MƯỜI khung (`mon-<loài>` + -0, -1, tư thế đánh / bị đánh / gục), cùng kích thước khung đi; không có loài thừa", () => {
-    for (const kind of HOA_THAN_KINDS) {
-      const [w, h] = SIZE[kind];
-      for (const name of [
-        `mon-${kind}`,
-        `mon-${kind}-0`,
-        `mon-${kind}-1`,
-        ...ONE_SHOT.map((n) => `mon-${kind}-${n}`),
-      ]) {
-        const f = pack.frames[name]?.frame;
-        expect(f, name).toBeDefined();
-        expect([f.w, f.h], `${name} cỡ`).toEqual([w, h]);
-        expect(f.x + f.w, `${name} trong atlas`).toBeLessThanOrEqual(packSheet.w);
-        expect(f.y + f.h, `${name} trong atlas`).toBeLessThanOrEqual(packSheet.h);
+    for (const { def, atlas, sheet } of PACKS) {
+      for (const kind of def.kinds) {
+        const [w, h] = SIZE[kind];
+        for (const name of [
+          `mon-${kind}`,
+          `mon-${kind}-0`,
+          `mon-${kind}-1`,
+          ...ONE_SHOT.map((n) => `mon-${kind}-${n}`),
+        ]) {
+          const f = atlas.frames[name]?.frame;
+          expect(f, name).toBeDefined();
+          expect([f.w, f.h], `${name} cỡ`).toEqual([w, h]);
+          expect(f.x + f.w, `${name} trong atlas`).toBeLessThanOrEqual(sheet.w);
+          expect(f.y + f.h, `${name} trong atlas`).toBeLessThanOrEqual(sheet.h);
+        }
+        // `mon-<loài>` là bí danh của `-0` (không tốn điểm ảnh)
+        expect(atlas.frames[`mon-${kind}`].frame).toEqual(atlas.frames[`mon-${kind}-0`].frame);
       }
-      // `mon-<loài>` là bí danh của `-0` (không tốn điểm ảnh)
-      expect(pack.frames[`mon-${kind}`].frame).toEqual(pack.frames[`mon-${kind}-0`].frame);
+      const kinds = new Set(
+        Object.keys(atlas.frames).map((n) =>
+          n.replace(/^mon-/, "").replace(/(-\d|-atk-\d|-hurt|-die-\d)$/, ""),
+        ),
+      );
+      expect([...kinds].sort(), `${def.name}: không loài thừa / thiếu`).toEqual(
+        [...def.kinds].sort(),
+      );
     }
-    const kinds = new Set(
-      Object.keys(pack.frames).map((n) =>
-        n.replace(/^mon-/, "").replace(/(-\d|-atk-\d|-hurt|-die-\d)$/, ""),
-      ),
-    );
-    expect([...kinds].sort()).toEqual([...HOA_THAN_KINDS].sort());
   });
 
   it("MỌI khung riêng đều khác nhau theo cặp trừ bí danh (không chép trùng điểm ảnh): 9 khung riêng mỗi loài", () => {
-    for (const kind of HOA_THAN_KINDS) {
+    for (const kind of ALL_KINDS) {
       const names = [`mon-${kind}-0`, `mon-${kind}-1`, ...ONE_SHOT.map((n) => `mon-${kind}-${n}`)];
       expect(names).toHaveLength(9);
       expect(new Set(names.map((n) => sha(own(n)))).size, kind).toBe(9);
@@ -152,7 +204,7 @@ describe("atlas Hóa Thần (gói atlas:hoa_than): khung và kích thước", ()
 
 describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () => {
   it("khung đi KHÔNG phải ảnh của loài mà atlas chính mượn; trùm lớn hơn quái thường (đọc được ở màn hình nhỏ)", () => {
-    for (const kind of HOA_THAN_KINDS) {
+    for (const kind of ALL_KINDS) {
       const alias = pixelsOf(mainSheet, main, `mon-${ALIAS_OF[kind]}-0`);
       const mine = own(`mon-${kind}-0`);
       expect(sha(mine), `${kind} khác ảnh mượn`).not.toBe(sha(alias));
@@ -175,7 +227,7 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
   });
 
   it("KHÔNG hình nào bị cắt cụt ở rìa khung: không điểm ảnh đục nào ở hàng / cột ngoài cùng của khung đi (-0, -1)", () => {
-    for (const kind of HOA_THAN_KINDS) {
+    for (const kind of ALL_KINDS) {
       for (const n of ["0", "1"]) {
         const p = own(`mon-${kind}-${n}`);
         let edge = 0;
@@ -190,7 +242,7 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
   });
 
   it("hai khung đi (-0, -1) khác nhau (có hoạt ảnh) nhưng cùng bộ điểm ảnh đục xấp xỉ (chỉ nhún nhẹ)", () => {
-    for (const kind of HOA_THAN_KINDS) {
+    for (const kind of ALL_KINDS) {
       const a = own(`mon-${kind}-0`);
       const b = own(`mon-${kind}-1`);
       expect(sha(a)).not.toBe(sha(b));
@@ -199,7 +251,7 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
   });
 
   it("hình có thân (>= 25 % điểm ảnh đục) và không tràn kín khung (< 90 %)", () => {
-    for (const kind of HOA_THAN_KINDS) {
+    for (const kind of ALL_KINDS) {
       const r = opaqueRatio(own(`mon-${kind}-0`));
       expect(r, kind).toBeGreaterThan(0.25);
       expect(r, kind).toBeLessThan(0.9);
@@ -238,12 +290,93 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
     expect(hr).toBeGreaterThan(hg);
     const [gr, gg] = c("huyet_ma_ho_phap");
     expect(gr, "Huyết Ma Hộ Pháp đỏ").toBeGreaterThan(gg + 50);
-    const all = HOA_THAN_KINDS.map((k) => sha(own(`mon-${k}-0`)));
-    expect(new Set(all).size, "mọi loài khác nhau").toBe(HOA_THAN_KINDS.length);
+    const all = ALL_KINDS.map((k) => sha(own(`mon-${k}-0`)));
+    expect(new Set(all).size, "mọi loài khác nhau").toBe(ALL_KINDS.length);
+  });
+
+  it("Giao tộc Triều Khư (Hàn Giao Ấu, Huyền Băng Giao, Hàn Giao Hộ Vệ): cùng họ xanh lam, mỗi loài một sắc (Ấu sáng sương, Huyền Băng đậm, Hộ Vệ xám thép), to dần theo bán kính va chạm", () => {
+    const c = (k: string) => meanColor(own(`mon-${k}-0`));
+    const lum = (k: string) => c(k).reduce((a, b) => a + b, 0);
+    for (const k of GIAO) {
+      const [r, g, b] = c(k);
+      expect(b, `${k} ngả xanh lam`).toBeGreaterThan(r + 40);
+      expect(g, `${k} lục >= đỏ`).toBeGreaterThan(r);
+    }
+    expect(lum("han_giao_au"), "Ấu sáng hơn Huyền Băng").toBeGreaterThan(
+      lum("huyen_bang_giao") + 30,
+    );
+    expect(lum("huyen_bang_giao"), "Huyền Băng sáng hơn Hộ Vệ").toBeGreaterThan(
+      lum("han_giao_ho_ve"),
+    );
+    // thứ tự diện tích theo bán kính va chạm (14 < 16 < 22): hình không to hơn vòng đánh nhiều
+    const area = (k: string) => own(`mon-${k}-0`).w * own(`mon-${k}-0`).h;
+    expect(area("han_giao_au")).toBeLessThan(area("huyen_bang_giao"));
+    expect(area("huyen_bang_giao")).toBeLessThan(area("han_giao_ho_ve"));
+    // Hộ Vệ dày: nhiều điểm ảnh đục hơn hai loài kia
+    expect(opaqueRatio(own("mon-han_giao_ho_ve-0"))).toBeGreaterThan(
+      opaqueRatio(own("mon-han_giao_au-0")),
+    );
+  });
+
+  it("Hồn nước Triều Khư (Nịch Hồn, Hải U Linh, Thủy Thi): mỗi loài một sắc đúng vai (trắng bệch tím, tím sẫm, xanh xám úng nước), khác họ Giao, và Thủy Thi (r22) to hơn hai hồn (r13)", () => {
+    const c = (k: string) => meanColor(own(`mon-${k}-0`));
+    const [nr, ng, nb] = c("nich_hon");
+    expect(nb, "Nịch Hồn ngả tím / xanh nhạt").toBeGreaterThan(nr + 15);
+    expect(nr + ng + nb, "Nịch Hồn sáng (trắng bệch)").toBeGreaterThan(380);
+    const [ur, ug, ub] = c("hai_u_linh");
+    expect(ub, "Hải U Linh tím").toBeGreaterThan(ug + 35);
+    expect(ur, "Hải U Linh tím (đỏ > lục)").toBeGreaterThan(ug);
+    expect(ur + ug + ub, "Hải U Linh sẫm").toBeLessThan(300);
+    const [tr, tg, tb] = c("thuy_thi");
+    expect(tg, "Thủy Thi xanh xám").toBeGreaterThan(tr + 15);
+    expect(tb, "Thủy Thi xanh xám (lam > đỏ)").toBeGreaterThan(tr);
+    const area = (k: string) => own(`mon-${k}-0`).w * own(`mon-${k}-0`).h;
+    expect(area("thuy_thi")).toBeGreaterThan(area("nich_hon"));
+    expect(area("thuy_thi")).toBeGreaterThan(area("hai_u_linh"));
+    // khác họ Giao (xanh lam trội): Hải U Linh tím, không phải xanh lam của Giao
+    expect(ub - ug, "Hải U Linh tím hơn Hàn Giao Ấu").toBeGreaterThan(
+      c("han_giao_au")[2] - c("han_giao_au")[1],
+    );
+  });
+
+  it("Ba trùm Giao Triều Khư: mỗi trùm một sắc (Giao Hoàng xanh biển sâu, Long Huyết đỏ thẫm, Trầm Uyên xám xanh), lớn dần theo bán kính và lớn hơn MỌI quái thường Triều Khư (đọc được là trùm)", () => {
+    const c = (k: string) => meanColor(own(`mon-${k}-0`));
+    const [gr, gg, gb] = c("giao_hoang");
+    expect(gb, "Giao Hoàng xanh biển").toBeGreaterThan(gr + 60);
+    expect(gb).toBeGreaterThan(gg);
+    const [lr, lg, lb] = c("long_huyet_giao_vuong");
+    expect(lr, "Long Huyết đỏ thẫm").toBeGreaterThan(lg + 50);
+    expect(lr).toBeGreaterThan(lb + 30);
+    const [tr, tg, tb] = c("tram_uyen_lao_giao");
+    expect(tb, "Trầm Uyên xám xanh").toBeGreaterThanOrEqual(tr);
+    expect(Math.max(tr, tg, tb) - Math.min(tr, tg, tb), "Trầm Uyên ít sắc (xám)").toBeLessThan(60);
+    const area = (k: string) => own(`mon-${k}-0`).w * own(`mon-${k}-0`).h;
+    expect(area("tram_uyen_lao_giao")).toBeLessThan(area("long_huyet_giao_vuong"));
+    expect(area("long_huyet_giao_vuong")).toBeLessThan(area("giao_hoang"));
+    for (const boss of TRUM_GIAO)
+      for (const small of [...GIAO, ...HAI_LINH])
+        expect(area(boss), `${boss} lớn hơn ${small}`).toBeGreaterThan(area(small));
+    // ba trùm khác nhau và khác bí danh mượn (Giao Hoàng mượn Thiên Hàn Vương, hai trùm nhỏ mượn Hắc Giao)
+    expect(new Set(TRUM_GIAO.map((k) => sha(own(`mon-${k}-0`)))).size).toBe(3);
+  });
+
+  it("Triều Khư: khung chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng, như `drawMonsterPose`) KHÔNG cắt cụt đầu", () => {
+    for (const k of [...GIAO, ...HAI_LINH, ...TRUM_GIAO]) {
+      for (const n of ["0", "1"]) {
+        const p = own(`mon-${k}-${n}`);
+        let xMax = 0;
+        for (let y = 0; y < p.h; y++)
+          for (let x = 0; x < p.w; x++)
+            if (p.data[(y * p.w + x) * 4 + 3] > 200 && x > xMax) xMax = x;
+        const ax = p.w / 2;
+        const lunged = ax + (xMax - ax) * 1.18 + Math.round(p.w * 0.06);
+        expect(lunged, `${k}-${n}: mép phải sau khi lao`).toBeLessThanOrEqual(p.w - 1);
+      }
+    }
   });
 
   it("tư thế bị đánh sáng hơn khung đứng (chớp trắng) và khung gục cuối mờ gần hết (tan thành điểm sáng)", () => {
-    for (const kind of HOA_THAN_KINDS) {
+    for (const kind of ALL_KINDS) {
       const base = meanColor(own(`mon-${kind}-0`)).reduce((a, b) => a + b, 0);
       const hurt = meanColor(own(`mon-${kind}-hurt`)).reduce((a, b) => a + b, 0);
       expect(hurt, `${kind} hurt`).toBeGreaterThan(base);
@@ -256,7 +389,7 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
 
 describe("hợp đồng atlas Hóa Thần <-> atlas chính <-> manifest", () => {
   it("atlas chính GIỮ khung bí danh cùng tên cho mỗi loài trong gói (chạy đủ khi chưa tải gói) và bí danh dùng ô của loài mượn, KHÔNG thêm điểm ảnh", () => {
-    for (const kind of HOA_THAN_KINDS) {
+    for (const kind of ALL_KINDS) {
       for (const suffix of ["", "-0", "-1", ...ONE_SHOT.map((n) => `-${n}`)]) {
         const mine = main.frames[`mon-${kind}${suffix}`]?.frame;
         const lent = main.frames[`mon-${ALIAS_OF[kind]}${suffix}`]?.frame;
@@ -270,7 +403,7 @@ describe("hợp đồng atlas Hóa Thần <-> atlas chính <-> manifest", () => 
     expect(mainSheet.h).toBeLessThanOrEqual(2048);
   });
 
-  it("manifest khai báo gói `atlas:hoa_than` (kind atlas) với ĐÚNG hai tệp, byte và SHA-256 khớp tệp trên đĩa (quên `npm run build:packs` thì đỏ)", () => {
+  it("manifest khai báo MỌI gói atlas quái (kind atlas) với ĐÚNG hai tệp mỗi gói, byte và SHA-256 khớp tệp trên đĩa (quên `npm run build:packs` thì đỏ)", () => {
     const manifest = JSON.parse(readPublic("packs/manifest.json").toString("utf-8")) as {
       packs: Array<{
         id: string;
@@ -278,28 +411,30 @@ describe("hợp đồng atlas Hóa Thần <-> atlas chính <-> manifest", () => 
         files: Array<{ path: string; bytes: number; sha256: string }>;
       }>;
     };
-    const entry = manifest.packs.find((p) => p.id === "atlas:hoa_than");
-    expect(entry, "gói atlas:hoa_than trong manifest").toBeDefined();
-    expect(entry!.kind).toBe("atlas");
-    expect(entry!.files.map((f) => f.path).sort()).toEqual(
-      [HOA_THAN_ATLAS_IMAGE, HOA_THAN_ATLAS_JSON].sort(),
-    );
-    for (const f of entry!.files) {
-      const buf = readPublic(`packs/${f.path}`);
-      expect(buf.length, `${f.path} byte`).toBe(f.bytes);
-      expect(crypto.createHash("sha256").update(buf).digest("hex"), `${f.path} sha256`).toBe(
-        f.sha256,
-      );
+    for (const def of MONSTER_ATLAS_PACKS) {
+      const entry = manifest.packs.find((p) => p.id === def.packId);
+      expect(entry, `gói ${def.packId} trong manifest`).toBeDefined();
+      expect(entry!.kind).toBe("atlas");
+      expect(entry!.files.map((f) => f.path).sort()).toEqual([def.image, def.json].sort());
+      for (const f of entry!.files) {
+        const buf = readPublic(`packs/${f.path}`);
+        expect(buf.length, `${f.path} byte`).toBe(f.bytes);
+        expect(crypto.createHash("sha256").update(buf).digest("hex"), `${f.path} sha256`).toBe(
+          f.sha256,
+        );
+      }
     }
   });
 
-  it("gói nằm trong trần ngân sách `packs.atlas` của perf-budget.json", () => {
+  it("MỖI gói nằm trong trần ngân sách `packs.atlas` của perf-budget.json", () => {
     const budget = JSON.parse(
       fs.readFileSync(new URL("../perf-budget.json", import.meta.url), "utf-8"),
     ) as {
       packs: { atlas: { maxKb: number } };
     };
-    const kb = (packPng.length + readPublic(`packs/${HOA_THAN_ATLAS_JSON}`).length) / 1024;
-    expect(kb).toBeLessThanOrEqual(budget.packs.atlas.maxKb);
+    for (const { def, png } of PACKS) {
+      const kb = (png.length + readPublic(`packs/${def.json}`).length) / 1024;
+      expect(kb, def.name).toBeLessThanOrEqual(budget.packs.atlas.maxKb);
+    }
   });
 });

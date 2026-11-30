@@ -1,48 +1,116 @@
 /**
- * Atlas Hóa Thần: hình RIÊNG của quái Hóa Thần (Lang Hoang, Uy Vân Kinh) tách khỏi atlas chính (`atlas.png`, đã ~1872 / 2048 px cao; A chốt 29/11/2026).
+ * Atlas quái vẽ RIÊNG, mỗi nhóm bản đồ một GÓI tải theo nhu cầu, tách khỏi atlas chính (`atlas.png`, đã ~1872 / 2048 px cao; A chốt 29/11/2026). Hiện có hai gói:
+ * `atlas:hoa_than` (quái Hóa Thần: Lang Hoang + Uy Vân Kinh) và `atlas:luyen_hu` (quái Luyện Hư: Triều Khư, chương 7); U Hồn Điện (Hợp Thể, chương 8) sẽ thêm gói thứ ba theo cùng khuôn.
+ * Tách theo chương để người chơi KHÔNG tải hình của bản đồ chưa tới (gói gộp đã 123 KB ở 16 loài, trần 256 KB / 1024 px cao mỗi gói).
  *
- * - **Gói tải theo nhu cầu** `atlas:hoa_than` (`client/public/packs/atlas-hoa_than/`, `gfx/packs.ts`): KHÔNG precache, tải khi vào bản đồ Hóa Thần (`HOA_THAN_MAPS`, theo
- *   `mapId` của phòng) hoặc khi state có quái thuộc gói (`HOA_THAN_KINDS`, vd trùm thế giới sinh ở bản đồ khác).
+ * - **Gói tải theo nhu cầu** `atlas:<tên>` (`client/public/packs/atlas-<tên>/`, `gfx/packs.ts`): KHÔNG precache, tải khi vào bản đồ của gói (`maps`, theo `mapId` của phòng)
+ *   hoặc khi state có quái thuộc gói (`kinds`, vd trùm thế giới sinh ở bản đồ khác).
  * - **Client chạy đủ khi thiếu gói** (chưa tải xong, mạng lỗi, không có gói, bản APK): atlas CHÍNH vẫn có khung BÍ DANH cùng tên (`mon-lang_vuong-0`... trỏ tới ô của loài mượn,
- *   không tốn điểm ảnh) nên quái luôn có hình; gói về thì sprite đang sống đổi sang khung riêng, hoạt ảnh dựng lại (`registerHoaThanAnimations`).
+ *   không tốn điểm ảnh) nên quái luôn có hình; gói về thì sprite đang sống đổi sang khung riêng, hoạt ảnh dựng lại (`registerMonsterAnimations`).
  * - Khung trong gói đặt tên Y HỆT khung bí danh cùng loài (`mon-<loài>`, `-0`, `-1`, `-atk-0`...): `monAtlasKey` chọn atlas có khung riêng, không thì atlas chính.
  *
- * Phần THUẦN (danh sách, chọn khoá) test được không cần Phaser; phần Phaser (`loadHoaThanAtlas`, `registerHoaThanAnimations`) chỉ dùng `scene.load` / `scene.textures` / `scene.anims`.
+ * Phần THUẦN (danh sách, chọn khoá) test được không cần Phaser; phần Phaser (`loadMonsterAtlas`, `registerMonsterAnimations`) chỉ dùng `scene.load` / `scene.textures` / `scene.anims`.
  */
 
 import { MON_ONE_SHOT, monAnimKey } from "./anim/mon-anim";
 import { atlasPackId } from "./packs";
 
-export const HOA_THAN_PACK_ID = atlasPackId("hoa_than");
-/** Khoá texture của atlas Hóa Thần trong Phaser (atlas chính là `ATLAS_KEY` ở `textures.ts`). */
-export const HOA_THAN_ATLAS_KEY = "atlas-hoa-than";
-/** Tệp của gói (đường dẫn tương đối trong `/packs/`; `packs().fileUrl` đổi thành URL có băm). */
-export const HOA_THAN_ATLAS_IMAGE = "atlas-hoa_than/atlas.png";
-export const HOA_THAN_ATLAS_JSON = "atlas-hoa_than/atlas.json";
+/** Một gói atlas quái: tên (đuôi `atlas:<tên>`), khoá texture trong Phaser, tệp trong `/packs/`, bản đồ cần gói và loài có khung riêng trong gói. */
+export interface MonsterAtlasPack {
+  readonly name: string;
+  readonly packId: string;
+  /** Khoá texture của gói trong Phaser (atlas chính là `ATLAS_KEY` ở `textures.ts`). */
+  readonly key: string;
+  /** Tệp của gói (đường dẫn tương đối trong `/packs/`; `packs().fileUrl` đổi thành URL có băm). */
+  readonly image: string;
+  readonly json: string;
+  /** Bản đồ (id phòng) cần gói: vào là xin gói (test `atlas-overlay.test.ts` canh id có thật). */
+  readonly maps: readonly string[];
+  /** Loài có khung riêng trong gói (test canh gói có ĐỦ mười khung mỗi loài và atlas chính có khung bí danh cùng tên). */
+  readonly kinds: readonly string[];
+}
 
-/** Bản đồ (id phòng) cần gói: vào là xin gói. Thêm bản đồ Hóa Thần mới thì thêm ở đây (test `atlas-overlay.test.ts` canh id có thật). */
-export const HOA_THAN_MAPS: readonly string[] = ["lang_hoang", "uy_van"];
-/** Loài có khung riêng trong gói (test canh gói có ĐỦ mười khung mỗi loài và atlas chính có khung bí danh cùng tên). */
-export const HOA_THAN_KINDS: readonly string[] = [
-  // Lang Hoang (chương 5): hai trùm sói
-  "lang_vuong",
-  "thien_lang_vuong",
-  // Uy Vân Kinh (chương 6): sáu quái thường + hai trùm Huyết Sát
-  "luyen_huyet_de_tu",
-  "nga_quy",
-  "cuong_thi",
-  "huyet_mi",
-  "huyet_anh",
-  "huyet_sat_chan_truyen",
-  "huyet_ma_ho_phap",
-  "huyet_hai_lao_ma",
-];
+function defPack(
+  name: string,
+  key: string,
+  maps: readonly string[],
+  kinds: readonly string[],
+): MonsterAtlasPack {
+  return {
+    name,
+    packId: atlasPackId(name),
+    key,
+    image: `atlas-${name}/atlas.png`,
+    json: `atlas-${name}/atlas.json`,
+    maps,
+    kinds,
+  };
+}
 
-const KIND_SET: ReadonlySet<string> = new Set(HOA_THAN_KINDS);
-const MAP_SET: ReadonlySet<string> = new Set(HOA_THAN_MAPS);
+/** Quái Hóa Thần: Lang Hoang (chương 5) + Uy Vân Kinh (chương 6). Thêm bản đồ Hóa Thần mới thì thêm vào `maps`. */
+export const HOA_THAN_PACK = defPack(
+  "hoa_than",
+  "atlas-hoa-than",
+  ["lang_hoang", "uy_van"],
+  [
+    // Lang Hoang (chương 5): hai trùm sói
+    "lang_vuong",
+    "thien_lang_vuong",
+    // Uy Vân Kinh (chương 6): sáu quái thường + hai trùm Huyết Sát
+    "luyen_huyet_de_tu",
+    "nga_quy",
+    "cuong_thi",
+    "huyet_mi",
+    "huyet_anh",
+    "huyet_sat_chan_truyen",
+    "huyet_ma_ho_phap",
+    "huyet_hai_lao_ma",
+  ],
+);
 
-export const mapNeedsHoaThan = (mapId: string): boolean => MAP_SET.has(mapId);
-export const kindInHoaThan = (kind: string): boolean => KIND_SET.has(kind);
+/**
+ * Quái + trùm Luyện Hư: Triều Khư (chương 7: sáu quái thường + ba trùm Giao). **`maps` CHƯA có `trieu_khu`** (bản đồ chưa đăng ký, test canh id có thật): thêm cùng lượt đăng ký (#1663 lát 7-D); trong lúc đó gói chỉ được xin
+ * khi state có quái thuộc gói. Thêm loài thì thêm vào `kinds` + `MONSTER_PACKS` ở `gen-assets.mjs`.
+ */
+export const LUYEN_HU_PACK = defPack(
+  "luyen_hu",
+  "atlas-luyen-hu",
+  [],
+  [
+    "han_giao_au",
+    "huyen_bang_giao",
+    "han_giao_ho_ve",
+    "nich_hon",
+    "thuy_thi",
+    "hai_u_linh",
+    // ba trùm Giao (lát 7-A2)
+    "giao_hoang",
+    "long_huyet_giao_vuong",
+    "tram_uyen_lao_giao",
+  ],
+);
+
+/** Mọi gói atlas quái (thứ tự không quan trọng; một loài chỉ thuộc MỘT gói, test canh). */
+export const MONSTER_ATLAS_PACKS: readonly MonsterAtlasPack[] = [HOA_THAN_PACK, LUYEN_HU_PACK];
+
+// Tên cũ của gói Hóa Thần (tệp kiểm Chrome thật `check-atlas-hoa-than.mjs`, test) giữ nguyên làm lối tắt tới `HOA_THAN_PACK`
+export const HOA_THAN_PACK_ID = HOA_THAN_PACK.packId;
+export const HOA_THAN_ATLAS_KEY = HOA_THAN_PACK.key;
+export const HOA_THAN_ATLAS_IMAGE = HOA_THAN_PACK.image;
+export const HOA_THAN_ATLAS_JSON = HOA_THAN_PACK.json;
+export const HOA_THAN_MAPS: readonly string[] = HOA_THAN_PACK.maps;
+export const HOA_THAN_KINDS: readonly string[] = HOA_THAN_PACK.kinds;
+
+// `Map` (không phải object): id lạ như "constructor" không được trùng thuộc tính của Object
+const KIND_PACK: ReadonlyMap<string, MonsterAtlasPack> = new Map(
+  MONSTER_ATLAS_PACKS.flatMap((p) => p.kinds.map((k) => [k, p] as const)),
+);
+
+/** Gói chứa khung riêng của quái `kind` (hoặc `undefined` khi loài dùng atlas chính). */
+export const packOfKind = (kind: string): MonsterAtlasPack | undefined => KIND_PACK.get(kind);
+/** Mọi gói cần khi vào bản đồ `mapId` (thường 0 hoặc 1). */
+export const packsOfMap = (mapId: string): MonsterAtlasPack[] =>
+  MONSTER_ATLAS_PACKS.filter((p) => p.maps.includes(mapId));
 
 /** Phần của `Phaser.Textures.TextureManager` mà `monAtlasKey` cần (test dùng bản giả). */
 export interface FrameLookup {
@@ -51,7 +119,7 @@ export interface FrameLookup {
 }
 
 /**
- * Khoá atlas chứa khung `frame` của quái `kind`: atlas Hóa Thần khi loài thuộc gói, gói đã nạp VÀ có đúng khung đó; không thì atlas chính `mainKey`.
+ * Khoá atlas chứa khung `frame` của quái `kind`: atlas của GÓI chứa loài đó khi gói đã nạp VÀ có đúng khung đó; không thì atlas chính `mainKey`.
  * Kiểm theo TỪNG khung (không chỉ theo loài) nên gói thiếu / hỏng một khung thì khung đó vẫn rơi về atlas chính, không ô trống.
  */
 export function monAtlasKey(
@@ -60,12 +128,8 @@ export function monAtlasKey(
   kind: string,
   frame: string,
 ): string {
-  if (
-    kindInHoaThan(kind) &&
-    textures.exists(HOA_THAN_ATLAS_KEY) &&
-    textures.get(HOA_THAN_ATLAS_KEY).has(frame)
-  )
-    return HOA_THAN_ATLAS_KEY;
+  const pack = packOfKind(kind);
+  if (pack && textures.exists(pack.key) && textures.get(pack.key).has(frame)) return pack.key;
   return mainKey;
 }
 
@@ -81,16 +145,17 @@ export interface AtlasLoaderScene {
 }
 
 /**
- * Nạp atlas Hóa Thần từ URL của gói (`packs().fileUrl`), gọi `done(true)` khi texture có mặt và có khung của MỌI loài trong gói, `done(false)` khi lỗi (tệp hỏng, thiếu khung): khi đó xoá
+ * Nạp atlas của gói `pack` từ URL của gói (`packs().fileUrl`), gọi `done(true)` khi texture có mặt và có khung của MỌI loài trong gói, `done(false)` khi lỗi (tệp hỏng, thiếu khung): khi đó xoá
  * texture dở dang và client giữ khung bí danh ở atlas chính. Gọi lại khi đã có texture thì `done(true)` ngay. Không bao giờ ném lỗi.
  */
-export function loadHoaThanAtlas(
+export function loadMonsterAtlas(
   scene: AtlasLoaderScene,
+  pack: MonsterAtlasPack,
   imageUrl: string,
   jsonUrl: string,
   done: (ok: boolean) => void,
 ): void {
-  if (scene.textures.exists(HOA_THAN_ATLAS_KEY)) {
+  if (scene.textures.exists(pack.key)) {
     done(true);
     return;
   }
@@ -102,16 +167,16 @@ export function loadHoaThanAtlas(
     done(ok);
   };
   const onComplete = () => {
-    if (!scene.textures.exists(HOA_THAN_ATLAS_KEY)) return finish(false);
-    const tex = scene.textures.get(HOA_THAN_ATLAS_KEY);
-    if (!HOA_THAN_KINDS.every((k) => tex.has(`mon-${k}-0`))) {
-      scene.textures.remove(HOA_THAN_ATLAS_KEY);
+    if (!scene.textures.exists(pack.key)) return finish(false);
+    const tex = scene.textures.get(pack.key);
+    if (!pack.kinds.every((k) => tex.has(`mon-${k}-0`))) {
+      scene.textures.remove(pack.key);
       return finish(false);
     }
     finish(true);
   };
   try {
-    scene.load.atlas(HOA_THAN_ATLAS_KEY, imageUrl, jsonUrl);
+    scene.load.atlas(pack.key, imageUrl, jsonUrl);
     scene.load.once("complete", onComplete);
     scene.load.start();
   } catch {
@@ -119,7 +184,7 @@ export function loadHoaThanAtlas(
   }
 }
 
-/** Phần của `Phaser.Animations.AnimationManager` mà `registerHoaThanAnimations` cần. */
+/** Phần của `Phaser.Animations.AnimationManager` mà `registerMonsterAnimations` cần. */
 export interface AnimsLike {
   exists(key: string): boolean;
   remove(key: string): unknown;
@@ -132,26 +197,30 @@ export interface AnimsLike {
 }
 
 /**
- * Dựng lại hoạt ảnh (đi, đánh, bị đánh, gục) của MỌI loài trong gói từ khung RIÊNG: gỡ hoạt ảnh cũ (khung bí danh của atlas chính) rồi tạo mới cùng khoá `mon-<loài>-<trạng thái>`.
+ * Dựng lại hoạt ảnh (đi, đánh, bị đánh, gục) của MỌI loài trong gói `pack` từ khung RIÊNG: gỡ hoạt ảnh cũ (khung bí danh của atlas chính) rồi tạo mới cùng khoá `mon-<loài>-<trạng thái>`.
  * Sprite đang phát hoạt ảnh cũ bị Phaser dừng khi gỡ (`globalRemove`); nơi gọi đặt lại trạng thái hoạt ảnh của thực thể để lần cập nhật kế phát hoạt ảnh mới.
  * Loài thiếu khung nào trong gói thì giữ nguyên hoạt ảnh cũ ở khung đó. Trả danh sách khoá đã dựng lại.
  */
-export function registerHoaThanAnimations(anims: AnimsLike, textures: FrameLookup): string[] {
+export function registerMonsterAnimations(
+  anims: AnimsLike,
+  textures: FrameLookup,
+  pack: MonsterAtlasPack,
+): string[] {
   const done: string[] = [];
-  if (!textures.exists(HOA_THAN_ATLAS_KEY)) return done;
-  const tex = textures.get(HOA_THAN_ATLAS_KEY);
+  if (!textures.exists(pack.key)) return done;
+  const tex = textures.get(pack.key);
   const rebuild = (key: string, names: string[], kind: string, fps: number, repeat: number) => {
     if (!names.every((n) => tex.has(`mon-${kind}-${n}`))) return;
     if (anims.exists(key)) anims.remove(key);
     anims.create({
       key,
-      frames: names.map((n) => ({ key: HOA_THAN_ATLAS_KEY, frame: `mon-${kind}-${n}` })),
+      frames: names.map((n) => ({ key: pack.key, frame: `mon-${kind}-${n}` })),
       frameRate: fps,
       repeat,
     });
     done.push(key);
   };
-  for (const kind of HOA_THAN_KINDS) {
+  for (const kind of pack.kinds) {
     rebuild(`mon-${kind}-move`, ["0", "1"], kind, 4, -1);
     for (const state of Object.keys(MON_ONE_SHOT) as Array<keyof typeof MON_ONE_SHOT>) {
       const { frames, fps } = MON_ONE_SHOT[state];
