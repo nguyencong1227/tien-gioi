@@ -45,6 +45,23 @@
       "bytes": 103659
     },
     {
+      "id": "atlas:do_kiep",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-do_kiep/atlas.json",
+          "bytes": 31506,
+          "sha256": "e970240e4d3b14ecfd99f4a63e5c9e44a16993d1311fbac5b27ce56605dd4ac9"
+        },
+        {
+          "path": "atlas-do_kiep/atlas.png",
+          "bytes": 76621,
+          "sha256": "3ca9297777741637e02abdf3923445b2ad769d22e667ced89ecfcf14c8eef0c6"
+        }
+      ],
+      "bytes": 108127
+    },
+    {
       "id": "atlas:hoa_than",
       "kind": "atlas",
       "files": [

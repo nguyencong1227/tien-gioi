@@ -2834,6 +2834,526 @@ function drawNguTo(shift, p) {
   return out;
 }
 
+// ---- Quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1, hình RIÊNG của B ở #1701 / #1459): gói `atlas:do_kiep` (`buildMonsterPacks`) ----
+/**
+ * Bốn TÀN ẢNH (bóng của quái các bản đồ trước còn đứng dưới cửa trời): KHÔNG vẽ lại từ đầu mà dựng từ khung quái nguồn (`drawMonsterFrame(src)`, cùng bước đi) nhuộm xám băng:
+ * mỗi điểm ảnh giữ độ sáng, đổi sắc sang `tint` (tối -> sắc đậm, sáng -> gần trắng xanh), còn `keep` phần màu gốc để vẫn nhận ra loài nguồn (Ngạ Quỷ, Hàn Giao Ấu, Hắc Phong Lang,
+ * Huyết Vĩ Hạt). Thân hơi mờ (alpha 0,9 vẫn đục theo ngưỡng test), phía SAU có `trail` bản mờ lệch về trái (quái vẽ quay phải) làm vệt tàn ảnh; `smoke` thêm khói bốc từ chân, `frost`
+ * thêm điểm sương băng. Khung = khung nguồn cộng `TAN_ANH_MARGIN` bên trái cho vệt (đừng nới thêm: diện tích đục phải >= 25 % khung, test `atlas-hoa-than`); cỡ nguồn: 44x46 / 54x44 / 48x44 / 83x58 (khung `atlas:*` của chính chúng).
+ */
+const TAN_ANH = {
+  tan_anh_am_binh: { src: "nga_quy", tint: 0x8fa3b5, keep: 0.1, trail: 1, smoke: 0xb8c6d4 },
+  tan_anh_giao: { src: "han_giao_au", tint: 0x86aecb, keep: 0.12, trail: 1, frost: 0xeaf6ff },
+  tan_anh_lang: { src: "hac_phong_lang", tint: 0x6c7280, keep: 0.1, trail: 2 },
+  tan_anh_hat: { src: "huyet_vi_hat", tint: 0x8a72b0, keep: 0.06, trail: 1, smoke: 0xb09ad0 },
+};
+const TAN_ANH_MARGIN = 4;
+const TAN_ANH_PAD_Y = 0;
+
+/** Nhuộm một khung sang sắc `tint` theo độ sáng (xem `TAN_ANH`); `alpha` nhân độ đục của từng điểm ảnh. */
+function ghostTint(src, tint, keep, alpha) {
+  const out = new Surface(src.w, src.h);
+  const tr = (tint >> 16) & 255;
+  const tg = (tint >> 8) & 255;
+  const tb = tint & 255;
+  const lerp = (a, b, k) => a + (b - a) * k;
+  for (let i = 0; i < src.data.length; i += 4) {
+    const a = src.data[i + 3];
+    if (!a) continue;
+    const r = src.data[i];
+    const g = src.data[i + 1];
+    const b = src.data[i + 2];
+    if (r === 0 && g === 0 && b === 0 && a < 255) {
+      // bóng đổ dưới chân: giữ nguyên, nhạt đi
+      out.data[i + 3] = Math.round(a * alpha * 0.6);
+      continue;
+    }
+    const k = Math.min(1, (0.3 * r + 0.59 * g + 0.11 * b) / 255);
+    const mix = (t, c) => {
+      const dark = t * 0.32;
+      const light = t + (255 - t) * 0.62;
+      return Math.round(lerp(dark, light, k) * (1 - keep) + c * keep);
+    };
+    out.data[i] = Math.max(0, Math.min(255, mix(tr, r)));
+    out.data[i + 1] = Math.max(0, Math.min(255, mix(tg, g)));
+    out.data[i + 2] = Math.max(0, Math.min(255, mix(tb, b)));
+    out.data[i + 3] = Math.round(a * alpha);
+  }
+  return out;
+}
+
+function drawTanAnh(step, p) {
+  const src = drawMonsterFrame(p.src, step);
+  const M = TAN_ANH_MARGIN;
+  const main = ghostTint(src, p.tint, p.keep, 0.9);
+  // bề rộng khung: đủ chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần quanh tâm, lệch 6 % bề rộng, như `drawMonsterPose`) không cắt cụt mép phải của thân (khung nguồn tự chừa theo thiết kế riêng, nên đo lại)
+  let xMax = 0;
+  for (let y = 0; y < main.h; y++)
+    for (let x = 0; x < main.w; x++) if (main.data[main.idx(x, y) + 3] > 200 && x > xMax) xMax = x;
+  let W = src.w + M;
+  const lunges = (w) => w / 2 + (xMax + M - w / 2) * 1.18 + Math.round(w * 0.06) <= w - 1;
+  while (!lunges(W)) W++;
+  const out = new Surface(W, src.h + 2 * TAN_ANH_PAD_Y);
+  // vệt tàn ảnh: các bản mờ dần lệch về SAU (trái), xa nhất mờ nhất
+  for (let i = p.trail; i >= 1; i--) {
+    const ghost = ghostTint(src, p.tint, 0, 0.3 / i);
+    out.blit(ghost, M - Math.round((M * i) / p.trail), TAN_ANH_PAD_Y);
+    // vài vệt gió mảnh trong lề trái (4 cột đầu của khung), mỗi bản mờ một cụm hàng: nhìn thành vệt tàn ảnh kéo dài ra sau thân
+    for (let j = 0; j < 3; j++) {
+      const y = TAN_ANH_PAD_Y + src.h * (0.34 + 0.13 * j) + (i % 2) * 2;
+      out.line(0, y, M - 1, y, p.tint, 1, Math.round(55 / i)); // nhẹ tay: `line` đặt mỗi điểm ảnh nhiều lần nên độ đục cộng dồn, phải còn dưới ngưỡng đục (200)
+    }
+  }
+  out.blit(main, M, TAN_ANH_PAD_Y);
+  const r = rng(step * 977 + p.src.length * 31);
+  if (p.smoke !== undefined) {
+    // khói bốc từ chân: vài đốm mờ trôi lên và ra sau, vị trí tất định theo bước đi
+    for (let i = 0; i < 5; i++) {
+      const x = M + src.w * (0.25 + 0.5 * r()) - i * 1.5;
+      const y = src.h * (0.62 + 0.34 * r()) + TAN_ANH_PAD_Y - (step % 2) * 1.5;
+      out.circle(x, y, 1.6 + r() * 1.8, p.smoke, 70 - i * 8);
+    }
+  }
+  if (p.frost !== undefined) {
+    // điểm sương băng lấp lánh quanh thân
+    for (let i = 0; i < 6; i++) {
+      const x = M + src.w * (0.1 + 0.8 * r());
+      const y = TAN_ANH_PAD_Y + src.h * (0.1 + 0.8 * r());
+      out.set(x, y, p.frost, 190 - ((i + step) % 3) * 40);
+    }
+  }
+  return out;
+}
+
+/**
+ * Hào Quang Linh (44x42, r13, hệ kim, bắn đạn): linh thể do hào quang quanh cửa trời kết lại, vàng nhạt như sương nắng. Lõi cầu sáng đặc (đủ diện tích đục), tám tia xoay nửa nấc giữa hai khung,
+ * vầng sáng mờ hai lớp và hai vòng sáng lệch nhau (nhìn lâu thì mắt hoa), đốm sáng bay quanh. Tia dài dùng độ đục dưới ngưỡng "đục" nên tư thế lao kéo giãn 1,18 lần không bị cắt ở rìa.
+ */
+function drawHaoQuang(step) {
+  const s = new Surface(44, 42);
+  const odd = step % 2 === 1;
+  const cx = 22;
+  const cy = 20.5 + (odd ? -0.7 : 0.7);
+  s.ellipse(22, 39, 8, 2, 0xf2e6b0, 46);
+  // vầng sáng ngoài (mờ)
+  s.circle(cx, cy, 19, 0xf2e6b0, 30);
+  s.circle(cx, cy, 16, 0xf6edc6, 52);
+  // tám tia: tia chẵn dài, tia lẻ ngắn; xoay nửa nấc ở khung lẻ
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4 + (odd ? Math.PI / 8 : 0);
+    const len = i % 2 === 0 ? 19.5 : 16;
+    const wide = i % 2 === 0 ? 0.2 : 0.26;
+    s.tri(
+      cx + Math.cos(a - wide) * 9,
+      cy + Math.sin(a - wide) * 9,
+      cx + Math.cos(a + wide) * 9,
+      cy + Math.sin(a + wide) * 9,
+      cx + Math.cos(a) * len,
+      cy + Math.sin(a) * len,
+      0xfaf2c8,
+      190,
+    );
+  }
+  // lõi cầu sáng: vàng nhạt -> trắng ở giữa
+  s.circle(cx, cy, 12, 0xf2e6b0);
+  s.circle(cx, cy, 9.6, 0xf8f0cc);
+  s.circle(cx, cy, 6.2, 0xfffbe6);
+  s.circle(cx - 1.4, cy - 1.4, 2.6, 0xffffff);
+  // hai vòng sáng lệch nhau: nhìn lâu thì mắt hoa
+  s.ring(cx + (odd ? 1 : -1), cy, 12, 1, 0xe2cf86, 200);
+  s.ring(cx, cy + (odd ? -1 : 1), 8.4, 0.8, 0xfff6c8, 180);
+  // hai "mắt" mờ trong lõi (linh thể nhìn lại người chơi)
+  s.rect(cx - 4.4, cy - 1, 2, 3, 0xcdb860, 210);
+  s.rect(cx + 2.4, cy - 1, 2, 3, 0xcdb860, 210);
+  // đốm sáng bay quanh
+  const sp = odd
+    ? [
+        [6, 10],
+        [37, 14],
+        [9, 31],
+        [35, 29],
+      ]
+    : [
+        [7, 13],
+        [36, 11],
+        [8, 29],
+        [37, 31],
+      ];
+  for (const [x, y] of sp) s.circle(x, y, 1.3, 0xfff6c8, 190); // dưới ngưỡng đục: không bị tính là mép khi lao
+  return s;
+}
+
+/**
+ * Xích Ảnh Thủ (88x80, r22, hệ âm, dày chậm; vẽ trên khung thiết kế 66x80 rồi đặt giữa khung 88 để chừa lề cho tư thế lao `atk-1` kéo giãn 1,18 lần): dây xích của phong ấn kết thành hình người to khỏe canh lối lên cửa trời. Khung xương sắt xám xanh phủ lưới mắt xích, cổ quấn vòng xích,
+ * mắt rỗng sáng xanh băng; tay phải (phía trước) cầm sợi xích dài buông xuống, đầu xích đung đưa theo bước đi; tay trái đeo còng gãy với đoạn xích ngắn.
+ */
+function drawXichAnh(step) {
+  const s = new Surface(66, 80);
+  const odd = step % 2 === 1;
+  const sway = odd ? -1.2 : 1.2;
+  const IRON = 0x3a424f;
+  const IRON_L = 0x5b6575;
+  const LINK = 0x9aa7b8;
+  const LINK_D = 0x6a7686;
+  // quầng lạnh sau lưng + bóng
+  s.circle(32, 40, 31, 0x86aecb, 26);
+  s.ellipse(32, 75, 20, 4, 0x000000, 70);
+  // chân: hai trụ xích dày
+  s.rect(20, 52, 11, 22, IRON);
+  s.rect(35, 52, 11, 22, IRON);
+  s.rect(18, 70, 15, 5, IRON_L);
+  s.rect(33, 70, 15, 5, IRON_L);
+  // thân: hình thang vai rộng
+  s.tri(12, 24, 54, 24, 46, 56, IRON);
+  s.tri(12, 24, 46, 56, 20, 56, IRON);
+  s.rect(15, 24, 36, 6, IRON_L);
+  // đầu: mũ sắt tròn, mặt rỗng, hai mắt sáng
+  s.circle(33, 15 + sway * 0.3, 9.5, IRON);
+  s.circle(33, 15 + sway * 0.3, 7.6, IRON_L);
+  s.rect(26, 15 + sway * 0.3, 14, 5, 0x1d222a);
+  s.rect(28, 16 + sway * 0.3, 3, 2, 0xbfe8ff);
+  s.rect(35, 16 + sway * 0.3, 3, 2, 0xbfe8ff);
+  // vai: hai hàng vòng xích như giáp vai (xích quấn chồng lên nhau)
+  for (const x of [15, 20, 25, 41, 46, 51]) s.ring(x, 26, 3.2, 1.2, LINK, 255);
+  // vòng xích quanh cổ
+  for (const x of [24, 29, 34, 39]) s.ring(x + 1, 25, 2.6, 1, LINK, 255);
+  // lưới mắt xích phủ thân và chân (hàng so le, mắt đứng / mắt ngang xen kẽ)
+  const link = (x, y, horiz) => {
+    if (horiz) s.ellipse(x, y, 2.6, 1.6, LINK_D);
+    else s.ellipse(x, y, 1.6, 2.6, LINK_D);
+    if (horiz) s.ellipse(x, y, 1.6, 0.7, IRON);
+    else s.ellipse(x, y, 0.7, 1.6, IRON);
+  };
+  for (let row = 0; row < 6; row++)
+    for (let col = 0; col < 7; col++) {
+      const x = 17 + col * 5 + (row % 2) * 2.5;
+      const y = 31 + row * 4.6;
+      const left = 12 + ((y - 24) / 32) * 8;
+      const right = 54 - ((y - 24) / 32) * 8;
+      if (x > left + 2 && x < right - 2) link(x, y, (row + col) % 2 === 0);
+    }
+  for (let row = 0; row < 4; row++)
+    for (const x0 of [25.5, 40.5]) link(x0, 56 + row * 4.4, row % 2 === 0);
+  // lõi băng nơi phong ấn khoá chặt: sáng xanh nhạt giữa ngực, quanh có vòng xích siết
+  s.circle(31, 39, 5.4, 0x86aecb, 90);
+  s.circle(31, 39, 3.2, 0xbfe8ff, 230);
+  s.circle(30.4, 38.4, 1.2, 0xffffff);
+  s.ring(31, 39, 6.2, 1.2, LINK, 255);
+  // tay trái (phía sau): buông thẳng, còng gãy ở cổ tay và đoạn xích ngắn
+  s.rect(7, 27, 8, 26, IRON);
+  for (let k = 0; k < 4; k++) link(11, 30 + k * 5.4, k % 2 === 0);
+  s.ring(11, 55, 4.6, 1.8, LINK, 255);
+  s.rect(10, 58, 2, 5, LINK_D);
+  s.circle(11, 64 + sway * 0.4, 1.8, LINK);
+  // tay phải (phía trước): giơ ngang vai, cầm sợi xích dài buông xuống, đầu xích đung đưa
+  s.tri(48, 26, 60, 34, 52, 42, IRON);
+  s.rect(52, 30, 10, 6, IRON_L);
+  s.circle(61, 34, 3.2, LINK);
+  const px = [61, 63, 63, 61.5 + sway * 0.6, 59 + sway * 1.2, 57 + sway * 1.8];
+  const py = [38, 44, 50, 56, 62, 67];
+  for (let k = 0; k < px.length; k++) {
+    s.ring(px[k], py[k], 2.5, 1.1, LINK, 255);
+    if (k > 0) s.line(px[k - 1], py[k - 1], px[k], py[k], LINK_D, 1);
+  }
+  // quả nặng gai ở đầu roi xích
+  const bx = px[5];
+  const by = py[5] + 5;
+  s.circle(bx, by, 4, IRON);
+  s.circle(bx - 1, by - 1, 2.2, IRON_L);
+  s.tri(bx - 3, by - 3, bx - 6, by - 6, bx - 1, by - 4, LINK);
+  s.tri(bx + 3, by - 3, bx + 6, by - 6, bx + 1, by - 4, LINK);
+  s.tri(bx - 3, by + 3, bx - 6, by + 6, bx - 1, by + 4, LINK);
+  s.tri(bx + 3, by + 3, bx + 6, by + 6, bx + 1, by + 4, LINK);
+  const out = new Surface(88, 80);
+  out.blit(s, 11, 0);
+  return out;
+}
+
+// ---- Ba trùm Thiên Môn Hạ (#1703 lát 10-A2, hình RIÊNG của B ở #1701 / #1459): vào gói `atlas:do_kiep` (`buildMonsterPacks`), vẽ gốc, khung theo bán kính 30 / 34 / 36 ----
+/**
+ * Tàn Bằng Lão Tổ (108x84, r30, hệ phong + băng, xanh băng 0xb8d4ec): chim lớn một cánh gãy bay nghiêng. Thân trắng xanh băng, cổ dài, mỏ quặp vàng nhạt, mắt rỗng sáng băng, đuôi quạt;
+ * cánh lành dựng cao nhiều lớp lông (vỗ theo bước đi), cánh gãy buông xuống gãy ở khuỷu, đầu xương lởm chởm và lông rách; thân dưới mờ dần (tàn hồn), điểm sương quanh người.
+ */
+function drawTanBang(step) {
+  const s = new Surface(108, 84);
+  const odd = step % 2 === 1;
+  const flap = odd ? -3 : 3;
+  const ICE = 0xb8d4ec;
+  const ICE_D = 0x7a9cc4;
+  const ICE_M = 0x9ab8d8;
+  const ICE_L = 0xdcecf8;
+  const WHITE = 0xf2f8ff;
+  const lerp = (a, b, k) => a + (b - a) * k;
+  s.ellipse(46, 80, 24, 3.4, 0x000000, 46);
+  // cánh lành (xa): xương cánh từ vai lên cổ tay, sáu lông cánh dài toả ra sau theo cung lồi, đầu lông vỗ lên xuống theo bước
+  const SH = [46, 44];
+  const WR = [31, 13];
+  const tips = [
+    [5, 7 - flap],
+    [7, 17 - flap * 0.6],
+    [12, 26],
+    [19, 34],
+    [28, 40],
+    [38, 44],
+  ];
+  for (const [i, [tx, ty]] of tips.entries()) {
+    const k0 = i / 6;
+    const k1 = Math.min(1, (i + 2.6) / 6); // lông chồng lên nhau: cánh rộng như một cánh chim thật, không như chiếc lược
+    const x0 = lerp(WR[0], SH[0], k0);
+    const y0 = lerp(WR[1], SH[1], k0);
+    const x1 = lerp(WR[0], SH[0], k1);
+    const y1 = lerp(WR[1], SH[1], k1);
+    s.tri(x0, y0, x1, y1, tx, ty, i % 2 ? ICE_M : ICE_D);
+    s.tri(x0, y0, (x0 + x1) / 2 + 2, (y0 + y1) / 2 + 1, tx + 1, ty + 1, ICE_L, 200);
+    s.line(lerp(x0, x1, 0.5), lerp(y0, y1, 0.5), tx, ty, WHITE, 0.8);
+  }
+  s.line(SH[0], SH[1], WR[0], WR[1], ICE_L, 3.4);
+  s.line(SH[0], SH[1], WR[0], WR[1], ICE_M, 1.6);
+  s.circle(WR[0], WR[1], 3, ICE_L);
+  // đuôi: ba lông dài xoè ra sau và xuống
+  for (const [x1, y1, c] of [
+    [4, 64, ICE_D],
+    [3, 72, ICE_M],
+    [10, 78, ICE_D],
+  ])
+    s.tri(26, 56, x1, y1, x1 + 8, y1 - 5, c, 215);
+  // thân dài nghiêng lên về phía cổ: chuỗi elip nhỏ dần
+  for (let i = 0; i <= 10; i++) {
+    const k = i / 10;
+    const cx = lerp(24, 64, k);
+    const cy = lerp(58, 42, k);
+    s.ellipse(cx, cy, lerp(12, 8.4, k), lerp(10, 8, k), ICE);
+  }
+  for (let i = 0; i <= 8; i++) {
+    const k = i / 8;
+    s.ellipse(lerp(28, 62, k), lerp(62, 47, k), lerp(9, 6.4, k), 4.6, ICE_L);
+  }
+  s.ellipse(44, 49, 9, 4, ICE_M);
+  // cổ dài cong lên + đầu + mỏ quặp + mắt rỗng sáng + mào lông
+  for (const [x, y, r] of [
+    [66, 40, 6.4],
+    [70, 33, 5.6],
+    [73, 27, 5.2],
+  ])
+    s.circle(x, y, r, ICE);
+  s.circle(75, 22, 7, ICE);
+  s.circle(76, 21, 4.8, ICE_L);
+  s.tri(80, 18, 92, 24, 80, 29, 0xe8d8a0);
+  s.tri(84, 24, 91, 30, 80, 29, 0xb89a50);
+  s.circle(76, 20, 2.4, 0x20303c);
+  s.circle(76, 20, 1.4, 0xbfe8ff);
+  s.tri(68, 18, 62, 8, 73, 14, ICE_D);
+  s.tri(73, 14, 72, 3, 78, 13, ICE_M);
+  // chân co dưới bụng
+  s.rect(42, 62, 3, 8, ICE_D);
+  s.rect(50, 58, 3, 8, ICE_D);
+  s.tri(39, 71, 47, 71, 43, 67, 0xb89a50);
+  s.tri(47, 67, 55, 67, 51, 63, 0xb89a50);
+  // cánh gãy (gần): xương cánh rủ từ vai xuống khuỷu rồi GÃY, đầu xương nhọn lởm chởm, lông rách buông, vết nứt băng
+  const sway = odd ? 1.4 : -1.4;
+  s.line(52, 44, 61, 58, ICE_D, 5);
+  s.line(52, 44, 61, 58, ICE_M, 3);
+  s.circle(61, 59, 3.4, ICE_L);
+  s.line(61, 59, 66 + sway, 70, ICE_D, 3.6);
+  s.line(61, 59, 66 + sway, 70, ICE_L, 1.4);
+  s.tri(63 + sway, 68, 70 + sway, 68, 67 + sway, 77, 0xf4f8fc);
+  s.tri(64 + sway, 70, 67 + sway, 66, 71 + sway, 72, 0xffffff);
+  for (const [x1, y1] of [
+    [44, 60],
+    [50, 66],
+    [56, 70],
+  ])
+    s.tri(61, 59, x1 + sway, y1 + 11, x1 + 7 + sway, y1 + 7, ICE_M, 190);
+  s.line(54, 48, 58, 54, 0xffffff, 1);
+  s.line(58, 54, 56, 59, 0xffffff, 1);
+  // thân dưới mờ dần (tàn hồn) + điểm sương
+  for (let y = 70; y < 84; y++)
+    for (let x = 0; x < s.w; x++) {
+      const i = s.idx(x, y);
+      s.data[i + 3] = Math.round(s.data[i + 3] * Math.max(0.3, 1 - (y - 69) / 18));
+    }
+  const r = rng(step * 131 + 17);
+  for (let i = 0; i < 9; i++) s.set(8 + r() * 78, 6 + r() * 62, 0xeaf6ff, 190 - (i % 3) * 40);
+  return s;
+}
+
+/**
+ * Hổ Hoàng Tàn Hồn (126x88, r34, hệ hoả, cam lửa ma 0xe8a04a): hồn hổ khổng lồ nhìn sang phải, thân than đen vằn lửa cam, bờm lửa ma dọc sống lưng bập bùng theo bước đi,
+ * mắt rỗng sáng, nanh trắng, đuôi kết thành cầu lửa; bốn chân bốc lửa, thân sau mờ dần thành tàn lửa.
+ */
+function drawHoHoang(step) {
+  const s = new Surface(126, 88);
+  const odd = step % 2 === 1;
+  const fl = odd ? -2 : 2;
+  const CHAR = 0x2c2630;
+  const CHAR_L = 0x40384a;
+  const ORANGE = 0xe8a04a;
+  const ORANGE_L = 0xf6c870;
+  s.ellipse(52, 82, 32, 4.6, 0x000000, 60);
+  // đuôi: cung chấm tròn đi lên rồi kết cầu lửa
+  for (let i = 0; i <= 8; i++) {
+    const a = ((200 - 120 * (i / 8)) * Math.PI) / 180;
+    const x = 20 + 14 * Math.cos(a) * 0.6 - 4;
+    const y = 52 - 24 * Math.sin(a) * 0.9 - 6 * (i / 8);
+    s.circle(x, y, 3.8 - i * 0.18, i % 2 ? CHAR_L : CHAR);
+  }
+  s.circle(10, 24 + fl * 0.5, 7, ORANGE, 210);
+  s.circle(10, 24 + fl * 0.5, 4.6, ORANGE_L);
+  s.tri(5, 22, 10, 8 - fl, 15, 22, ORANGE_L, 230);
+  // chân (sau xa, trước xa nhạt hơn) + móng lửa
+  for (const [x, dark] of [
+    [24, 0],
+    [34, 1],
+    [66, 1],
+    [76, 0],
+  ]) {
+    s.rect(x, 56, 9, 22, dark ? CHAR : CHAR_L);
+    s.rect(x - 1, 74, 11, 5, CHAR);
+    s.tri(x, 78, x + 5, 70 - fl, x + 10, 78, ORANGE, 220);
+    s.tri(x + 2, 78, x + 5, 73 - fl, x + 8, 78, ORANGE_L, 230);
+  }
+  // thân: than đen, bụng sáng hơn, vằn lửa cam chéo
+  s.ellipse(50, 52, 35, 16, CHAR);
+  s.ellipse(52, 60, 27, 8, CHAR_L);
+  for (let i = -3; i <= 3; i++) {
+    // vằn hổ cong: từ sống lưng xuống bụng, gãy nhẹ ở giữa thân
+    s.line(48 + i * 9, 38, 45 + i * 9, 50, ORANGE, 2.4);
+    s.line(45 + i * 9, 50, 47 + i * 9, 62, ORANGE, 2);
+    s.line(49 + i * 9, 40, 46 + i * 9, 49, ORANGE_L, 0.8);
+  }
+  // bờm lửa dọc sống lưng và gáy
+  for (let i = 0; i < 9; i++) {
+    const x = 26 + i * 6.2;
+    const h = 8 + (i % 3) * 3 + (i % 2 ? fl : -fl);
+    s.tri(x - 3.4, 36, x + 3.4, 36, x + (i % 2 ? 2 : -2), 36 - h, ORANGE, 235);
+    s.tri(x - 1.8, 36, x + 1.8, 36, x, 36 - h * 0.6, ORANGE_L, 235);
+  }
+  // đầu hổ: mặt tròn rộng, hai tai tròn, lông má xù, mõm sáng hơn, mũi, ria, nanh lớn, mắt rỗng sáng, vằn lửa trên trán
+  s.tri(66, 48, 57, 56, 70, 58, CHAR_L);
+  s.tri(68, 40, 58, 44, 68, 50, CHAR);
+  s.ellipse(80, 42, 16, 14, CHAR);
+  s.circle(70, 30, 5.6, CHAR);
+  s.circle(70, 30, 3.2, ORANGE);
+  s.circle(86, 28, 5.6, CHAR);
+  s.circle(86, 28, 3.2, ORANGE);
+  s.ellipse(92, 48, 10, 7.6, CHAR_L);
+  s.rect(98, 44, 5, 3, 0x1a1620);
+  s.line(95, 52, 108, 49, 0xdcd0c0, 0.8);
+  s.line(95, 54, 108, 55, 0xdcd0c0, 0.8);
+  s.tri(90, 52, 93, 61, 96, 52, 0xffffff);
+  s.tri(97, 52, 100, 60, 103, 52, 0xffffff);
+  s.ellipse(83, 38, 4.6, 3, 0x1a1620);
+  s.ellipse(83.6, 38, 2.8, 1.7, 0xffe08a);
+  for (const [x1, y1, x2, y2] of [
+    [75, 33, 79, 28],
+    [80, 32, 83, 27],
+    [72, 46, 79, 54],
+  ])
+    s.line(x1, y1, x2, y2, ORANGE, 1.6);
+  // thân sau mờ dần thành tàn lửa
+  for (let y = 0; y < 88; y++)
+    for (let x = 0; x < 34; x++) {
+      const i = s.idx(x, y);
+      if (y > 30) s.data[i + 3] = Math.round(s.data[i + 3] * (0.45 + 0.55 * (x / 34)));
+    }
+  const r = rng(step * 211 + 5);
+  for (let i = 0; i < 8; i++)
+    s.circle(4 + r() * 38, 40 + r() * 36, 1 + r() * 1.4, ORANGE_L, 190 - i * 14);
+  return s;
+}
+
+/**
+ * Tàn hồn Yêu Hoàng (120x108, r36, hệ hoả, vàng hào quang 0xf0d078, trùm chương 10): bóng khổng lồ đội mão sừng đứng giữa vầng hào quang vàng chưa tắt, gần như đứng yên (chỉ nhấp nhẹ).
+ * Thân đen tím vai rộng, áo choàng rách tan thành khói ở chân, mắt rỗng vàng, xích phong ấn vàng quấn tay và ngực, hào quang nhiều lớp mờ + mười hai tia xoay nửa nấc giữa hai khung.
+ */
+function drawYeuHoang(step) {
+  const s = new Surface(120, 108);
+  const odd = step % 2 === 1;
+  const bob = odd ? -1 : 0;
+  const cx = 60;
+  const GOLD = 0xf0d078;
+  const GOLD_L = 0xfff0b0;
+  const DARK = 0x1a1424;
+  const DARK_L = 0x2c2236;
+  // hào quang: ba lớp mờ + mười hai tia (độ đục dưới ngưỡng đục để lao `atk-1` không bị tính là cắt mép)
+  s.circle(cx, 50, 52, GOLD, 22);
+  s.circle(cx, 50, 44, GOLD, 34);
+  s.circle(cx, 50, 34, GOLD_L, 46);
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6 + (odd ? Math.PI / 12 : 0);
+    const len = i % 2 === 0 ? 54 : 46;
+    const wide = 0.07;
+    s.tri(
+      cx + Math.cos(a - wide) * 30,
+      50 + Math.sin(a - wide) * 30,
+      cx + Math.cos(a + wide) * 30,
+      50 + Math.sin(a + wide) * 30,
+      cx + Math.cos(a) * len,
+      50 + Math.sin(a) * len,
+      GOLD,
+      150,
+    );
+  }
+  s.ellipse(cx, 100, 30, 5, 0x000000, 70);
+  // áo choàng rách: từ eo nhỏ xoè rộng xuống chân, mép dưới răng cưa rồi tan thành khói
+  s.tri(cx - 14, 62, cx + 14, 62, cx + 38, 100 + bob, DARK);
+  s.tri(cx - 14, 62, cx - 38, 100 + bob, cx + 38, 100 + bob, DARK);
+  for (let i = 0; i < 9; i++) {
+    const x = cx - 36 + i * 8;
+    s.tri(x, 98 + bob, x + 8, 98 + bob, x + 4, 106 - (i % 2) * 3, DARK_L);
+  }
+  s.tri(cx - 9, 62, cx + 9, 62, cx + 16, 98 + bob, DARK_L);
+  // thân: ngực vạm vỡ thon dần xuống eo, vai gai
+  s.tri(cx - 30, 44 + bob, cx + 30, 44 + bob, cx + 12, 66, DARK);
+  s.tri(cx - 30, 44 + bob, cx - 12, 66, cx + 12, 66, DARK);
+  s.ellipse(cx, 46 + bob, 32, 12, DARK);
+  s.ellipse(cx, 44 + bob, 29, 9, DARK_L);
+  for (const sg of [-1, 1]) {
+    s.tri(cx + sg * 24, 40 + bob, cx + sg * 40, 28 + bob, cx + sg * 32, 48 + bob, DARK);
+    s.tri(cx + sg * 36, 31 + bob, cx + sg * 41, 24 + bob, cx + sg * 39, 33 + bob, GOLD);
+  }
+  // hai tay thuôn buông chéo ra ngoài, xích vàng quấn quanh
+  for (const sg of [-1, 1]) {
+    s.tri(cx + sg * 28, 48 + bob, cx + sg * 42, 90, cx + sg * 30, 92, DARK);
+    s.tri(cx + sg * 28, 48 + bob, cx + sg * 20, 56, cx + sg * 30, 92, DARK_L);
+    for (let k = 0; k < 4; k++)
+      s.ring(cx + sg * (31 + k * 2.6), 58 + bob + k * 8.4, 3.4, 1.2, GOLD, 255);
+    s.circle(cx + sg * 37, 90, 3.6, DARK_L);
+  }
+  for (let k = 0; k < 5; k++) s.ring(cx - 12 + k * 6, 54 + bob + (k % 2) * 2, 3, 1.1, GOLD, 255);
+  s.circle(cx, 64 + bob, 5, GOLD, 120);
+  s.circle(cx, 64 + bob, 2.8, GOLD_L);
+  // đầu + hai sừng cong + mão lửa + mắt rỗng sáng
+  s.circle(cx, 28 + bob, 11.5, DARK);
+  s.circle(cx, 29 + bob, 9, DARK_L);
+  s.tri(cx - 9, 26 + bob, cx - 26, 6 + bob, cx - 14, 14 + bob, DARK);
+  s.tri(cx - 24, 9 + bob, cx - 30, 2 + bob, cx - 20, 6 + bob, GOLD);
+  s.tri(cx + 9, 26 + bob, cx + 26, 6 + bob, cx + 14, 14 + bob, DARK);
+  s.tri(cx + 24, 9 + bob, cx + 30, 2 + bob, cx + 20, 6 + bob, GOLD);
+  for (const dx of [-7, -2, 3, 8])
+    s.tri(
+      cx + dx - 2.4,
+      18 + bob,
+      cx + dx + 2.4,
+      18 + bob,
+      cx + dx * 1.1,
+      8 + bob - (dx % 2 ? 0 : 3),
+      GOLD,
+      235,
+    );
+  s.circle(cx - 4.4, 29 + bob, 3.6, GOLD, 120);
+  s.circle(cx + 4.4, 29 + bob, 3.6, GOLD, 120);
+  s.ellipse(cx - 4.4, 29 + bob, 2.4, 1.4, GOLD_L);
+  s.ellipse(cx + 4.4, 29 + bob, 2.4, 1.4, GOLD_L);
+  // chân áo tan thành khói: mờ dần ba hàng cuối
+  for (let y = 92; y < 108; y++)
+    for (let x = 0; x < 120; x++) {
+      const i = s.idx(x, y);
+      s.data[i + 3] = Math.round(s.data[i + 3] * Math.max(0.35, 1 - (y - 91) / 20));
+    }
+  return s;
+}
+
 function drawMonsterFrame(id, step) {
   const shift = step % 2 === 1 ? -1 : 1;
   if (id === "tho") {
@@ -3074,6 +3594,13 @@ function drawMonsterFrame(id, step) {
   if (Object.prototype.hasOwnProperty.call(KIEM_LINH, id))
     return drawKiemLinh(shift, KIEM_LINH[id]);
   if (Object.prototype.hasOwnProperty.call(NGU_TO, id)) return drawNguTo(shift, NGU_TO[id]);
+  // Quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): tranh RIÊNG ở atlas Độ Kiếp (`atlas:do_kiep`, `buildMonsterPacks`); atlas chính chỉ có bí danh
+  if (Object.prototype.hasOwnProperty.call(TAN_ANH, id)) return drawTanAnh(step, TAN_ANH[id]);
+  if (id === "hao_quang_linh") return drawHaoQuang(step);
+  if (id === "xich_anh_thu") return drawXichAnh(step);
+  if (id === "tan_bang_lao_to") return drawTanBang(step);
+  if (id === "ho_hoang_tan_hon") return drawHoHoang(step);
+  if (id === "tan_hon_yeu_hoang") return drawYeuHoang(step);
   if (id === "phong_nha") {
     // Phong Nha (44x44): chim săn nanh thép, lông bạc xám, cánh dựng như lưỡi dao, mỏ và vuốt vàng kim (hệ kim, bắn đạn)
     const s = new Surface(44, 44);
@@ -6651,6 +7178,23 @@ const MONSTER_PACKS = [
       "doan_thien_chien_hon",
       "van_kiem_oan_hon",
       "ngu_to_tan_tran",
+    ],
+  },
+  {
+    // Thiên Môn Hạ (chương 10, #1703 lát 10-A1): sáu quái thường Độ Kiếp (ba trùm thêm ở lát 10-A2); bốn tàn ảnh dựng từ khung quái nguồn nhuộm xám băng, Hào Quang Linh và Xích Ảnh Thủ vẽ gốc; thứ tự = `game.ts`
+    dir: "atlas-do_kiep",
+    W: 1024,
+    monsters: [
+      "tan_anh_am_binh",
+      "tan_anh_giao",
+      "tan_anh_lang",
+      "hao_quang_linh",
+      "xich_anh_thu",
+      "tan_anh_hat",
+      // ba trùm Thiên Môn Hạ (#1703 lát 10-A2)
+      "tan_bang_lao_to",
+      "ho_hoang_tan_hon",
+      "tan_hon_yeu_hoang",
     ],
   },
 ];

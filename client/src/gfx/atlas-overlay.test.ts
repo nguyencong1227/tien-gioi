@@ -3,6 +3,7 @@ import { MONSTER_BY_ID, getMap } from "@tien-gioi/shared";
 import { MON_ONE_SHOT, monAnimKey } from "./anim/mon-anim";
 import {
   DAI_THUA_PACK,
+  DO_KIEP_PACK,
   HOA_THAN_ATLAS_KEY,
   HOA_THAN_KINDS,
   HOA_THAN_MAPS,
@@ -161,6 +162,35 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
     expect(packsOfMap("kiem_trach")).toEqual([DAI_THUA_PACK]);
     for (const id of ["lac_ha", "trieu_khu", "u_hon_dien"])
       expect(packsOfMap(id)).not.toContain(DAI_THUA_PACK);
+  });
+
+  it("Thiên Môn Hạ (Độ Kiếp, chương 10) có gói RIÊNG `atlas:do_kiep`: sáu quái thường + ba trùm, `maps` = `thien_mon_ha` (bản đồ đã đăng ký); không lẫn bốn gói kia; chỉ Thiên Môn Hạ xin gói", () => {
+    expect(DO_KIEP_PACK.packId).toBe("atlas:do_kiep");
+    expect(DO_KIEP_PACK.image).toBe("atlas-do_kiep/atlas.png");
+    expect(DO_KIEP_PACK.json).toBe("atlas-do_kiep/atlas.json");
+    expect(DO_KIEP_PACK.kinds).toEqual([
+      "tan_anh_am_binh",
+      "tan_anh_giao",
+      "tan_anh_lang",
+      "hao_quang_linh",
+      "xich_anh_thu",
+      "tan_anh_hat",
+      "tan_bang_lao_to",
+      "ho_hoang_tan_hon",
+      "tan_hon_yeu_hoang",
+    ]);
+    for (const k of DO_KIEP_PACK.kinds) {
+      expect(HOA_THAN_KINDS).not.toContain(k);
+      for (const other of [LUYEN_HU_PACK, HOP_THE_PACK, DAI_THUA_PACK])
+        expect(other.kinds).not.toContain(k);
+      expect(packOfKind(k)).toBe(DO_KIEP_PACK);
+      expect(MONSTER_BY_ID[k], `loài ${k} có thật`).toBeDefined();
+    }
+    expect(getMap("thien_mon_ha"), "bản đồ có thật").toBeDefined();
+    expect(DO_KIEP_PACK.maps).toEqual(["thien_mon_ha"]);
+    expect(packsOfMap("thien_mon_ha")).toEqual([DO_KIEP_PACK]);
+    for (const id of ["lac_ha", "trieu_khu", "u_hon_dien", "kiem_trach"])
+      expect(packsOfMap(id)).not.toContain(DO_KIEP_PACK);
   });
 
   it("monAtlasKey: loài Luyện Hư chỉ dùng khoá của gói Luyện Hư; gói Hóa Thần đã nạp mà gói Luyện Hư chưa thì VẪN atlas chính (không lẫn khung giữa hai gói)", () => {
