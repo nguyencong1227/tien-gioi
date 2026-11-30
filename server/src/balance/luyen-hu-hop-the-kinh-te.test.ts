@@ -1,7 +1,8 @@
 // Mô hình kinh tế + nhịp Luyện Hư / Hợp Thể (#1663 lát 7-A3 / 8-A3): giữ mục tiêu nhịp (~4,6 giờ mỗi cảnh giới như Hóa Thần, `docs/KHUNG_HOA_THAN.md` mục 3), bộ VI / VII trả đủ,
 // và BẢNG AN TOÀN SOLO là căn cứ `minRealm` của nhiệm vụ chương 7-8. Số cụ thể do `can-bang-sync.test.ts` giữ (tệp tài liệu khớp bản sinh).
 import { describe, expect, it } from "vitest";
-import { MONSTER_BY_ID, WILD_MONSTERS } from "@tien-gioi/shared";
+import { MONSTER_BY_ID, QUESTS, WILD_MONSTERS } from "@tien-gioi/shared";
+import { huntRate } from "./simulate";
 import {
   HOP_THE_MONSTER_IDS,
   LUYEN_HU_MONSTER_IDS,
@@ -108,6 +109,30 @@ describe("nhịp cả cảnh giới và kinh tế bộ VI / VII", () => {
   it("ví mang vào Hợp Thể = phần dư cuối Luyện Hư (chuỗi cảnh giới nối liền)", () => {
     const luyenHu = luyenHuEconomy();
     expect(hopTheEconomy().carry).toBeCloseTo(Math.max(0, luyenHu.tiers.at(-1)!.surplus), 6);
+  });
+});
+
+describe("nhiệm vụ chương 7 làm được MỘT MÌNH ở bậc nhận (căn cứ `minRealm`, lát 7-C)", () => {
+  it("mọi bước kill quái THƯỜNG của chuỗi chính và việc phụ Triều Khư hạ được solo ở bậc `minRealm` (bước trùm là đội, không kiểm ở đây)", () => {
+    let dem = 0;
+    withLuyenHuHopThe(() => {
+      for (const q of QUESTS.filter(
+        (x) => x.id.startsWith("trieu_khu_") || x.id.startsWith("tk_"),
+      )) {
+        const m = q.minRealm;
+        if (!m || m.realm !== 6) continue; // 7.1 nhận từ Hóa Thần, chỉ có bước reachRealm
+        for (const st of q.steps) {
+          if (st.kind !== "kill" || MONSTER_BY_ID[st.monster].boss) continue;
+          dem++;
+          expect(
+            huntRate(MONSTER_BY_ID[st.monster], 6, m.tier),
+            `${q.id}: hạ ${st.monster} solo ở Luyện Hư tầng ${m.tier}`,
+          ).not.toBeNull();
+        }
+      }
+    });
+    // 7.2 Hải U Linh; việc phụ: Hàn Giao Ấu, Nịch Hồn, Hàn Giao Hộ Vệ (đếm cứng: thêm bước kill thì phải xét an toàn có chủ ý)
+    expect(dem).toBe(4);
   });
 });
 
