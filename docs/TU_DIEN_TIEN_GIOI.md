@@ -103,6 +103,7 @@
 | Kiếm Trạch | Kiem Trach, kiem trach | Chiến trường Đoạn Thiên, bản đồ chương 9. |
 | Tiểu Phong Quan | Tieu Phong Quan, tieu phong quan | Trạm ở Kiếm Trạch (chương 9). |
 | Thiên Môn Hạ | Thien Mon Ha, thien mon ha | Dưới chân cửa trời, bản đồ chương 10. |
+| Bến Cuối | Ben Cuoi, ben cuoi | Trạm ở Thiên Môn Hạ (chương 10), chỗ cuối của Lão Đò; KHÔNG lẫn 'Bến Vong Xuyên'. |
 | Đại Ung | Dai Ung, dai ung | Nước trung nguyên, phía nam (quốc gia, mục 75). |
 | Bắc Minh | Bac Minh, bac minh | Nước phía bắc và giữa (quốc gia, mục 75); KHÔNG lẫn chữ 'minh' riêng lẻ. |
 | Lương Quốc | Luong Quoc, luong quoc | Nước phía tây, vùng biên ải (quốc gia, mục 75). |
@@ -157,6 +158,21 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | Long Huyết Giao Vương | Long Huyet Giao Vuong, long huyet giao vuong | Trùm nhỏ Triều Khư, Luyện Hư, biết hồi máu. |
 | Tử Sa Hạt Vương | Tu Sa Hat Vuong, tu sa hat vuong | Trùm nhỏ U Hồn Điện, Hợp Thể. |
 | Hạt Hoàng Thủ Lăng | Hat Hoang Thu Lang, hat hoang thu lang | Trùm chương 8 (U Hồn Điện), Hợp Thể, đội 3-4 người; KHÔNG lẫn 'Yêu Hoàng'. |
+| Ngũ Tổ Tàn Trận | Ngu To Tan Tran, ngu to tan tran | Trùm chương 9 (Kiếm Trạch), Đại Thừa, đội 3-4 người; trận nhãn còn sót của đại trận Ngũ Tổ (nguồn). |
+| Vạn Kiếm Oán Hồn | Van Kiem Oan Hon, van kiem oan hon | Trùm lớn Kiếm Trạch, Đại Thừa; oán khí vạn kiếm tu chết ngày Đoạn Thiên (nguồn). |
+| Đoạn Thiên Chiến Hồn | Doan Thien Chien Hon, doan thien chien hon | Trùm vừa Kiếm Trạch, Đại Thừa; hồn tướng cầm cờ của liên quân trên Kiếm Đài (nguồn). |
+| Cổ Chiến Khôi Tướng | Co Chien Khoi Tuong, co chien khoi tuong | Trùm nhỏ Kiếm Trạch, Đại Thừa; khôi lỗi đội trưởng thời Đoạn Thiên (nguồn). |
+| Hổ Hoàng Tàn Hồn | Ho Hoang Tan Hon, ho hoang tan hon | Trùm lớn Thiên Môn Hạ, Độ Kiếp; hồn Hổ Hoàng từng theo Yêu Hoàng (nguồn); KHÔNG lẫn 'Yêu Hoàng'. |
+| Tàn Bằng Lão Tổ | Tan Bang Lao To, tan bang lao to | Trùm vừa Thiên Môn Hạ, Độ Kiếp; đời cuối còn sống từng thấy Yêu Hoàng (nguồn). |
+| Tàn hồn Yêu Hoàng | Tan hon Yeu Hoang, Tàn Hồn Yêu Hoàng | Trùm chương 10 (Thiên Môn Hạ), Độ Kiếp, đội 3-4 người (nhân vật gốc từ nguồn nhắc); viết 'hồn' thường, KHÔNG lẫn 'Hổ Hoàng Tàn Hồn'. |
+| Thích Không | Thich Khong, thich khong | Tên thật của Lão Đò, thiền sư một trong Ngũ Tổ (nguồn, chương 10); CHƯA lộ trước chương 10. |
+| Ninh Tam Sinh |  | Nữ tu hồn không chịu tan, hiện thân ở Bến Cuối (nguồn, chương 3 và 10); không dấu nên không có biến thể sai. |
+| Đoạn Lão Thiết | Doan Lao Thiet, doan lao thiet | Thợ rèn Tiểu Phong Quan (Kiếm Trạch), rèn bộ đồ Đại Thừa (nhân vật gốc, chương 9). |
+| Băng Lão Thiết | Bang Lao Thiet, bang lao thiet | Thợ rèn Bến Cuối (Thiên Môn Hạ), rèn bộ đồ Độ Kiếp (nhân vật gốc, chương 10). |
+| Chu Kiếm | Chu Kiem | Quan thủ ải Tiểu Phong Quan (nhân vật gốc, chương 9); CHỈ biến thể 'Chu Kiem' hoa chữ đầu. |
+| Mạc Quy | Mac Quy | Kiếm nô già nhặt kiếm gãy ở đầm Kiếm Trạch (nhân vật gốc, chương 9); CHỈ biến thể 'Mac Quy' hoa chữ đầu; KHÔNG lẫn 'Quy Trầm'. |
+| Vô Ngôn | Vo Ngon | Sa di Kim Cương Tự giữ tàn bia ở Kiếm Trạch (nhân vật gốc, chương 9); CHỈ biến thể 'Vo Ngon' hoa chữ đầu. |
+| Hạ Tòng | Ha Tong | Đội trưởng tuần Tiểu Phong Quan (nhân vật gốc, chương 9); CHỈ biến thể 'Ha Tong' hoa chữ đầu. |
 | Liệt Dương Tông | Liet Duong Tong, liet duong tong | Tông phái tử chiến ở Huyết Lương chi biến (nguồn, chương 5-6): tên tông trong truyện, KHÔNG phải tông môn của người chơi. |
 | Huyết Sát Tông | Huyet Sat Tong, huyet sat tong | Tông phái dựng huyết trận giữ Uy Vân Kinh (nguồn, chương 6): tên tông trong truyện, KHÔNG phải tông môn của người chơi. |
 

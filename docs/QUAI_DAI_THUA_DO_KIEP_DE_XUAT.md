@@ -29,12 +29,14 @@ Giữ `attackCd`, `speed` (<= ~200), `radius`, `aggro` theo mẫu cùng vai (`ha
 
 | id dự kiến | Tên (nguồn) | Hệ | Vai | Cấp | `minDanger` | Số | Nét chiến đấu (từ chiêu nguồn) | Khoá nguồn |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
-| `co_chien_khoi_binh` | Cổ Chiến Khôi Binh | kim | Gồng lao x0,9 (đàn đông) | 28 | 0,15 | 14 | Cổ Chiến Trảm, **Phá Quân Kích**, **Thiết Bích Thủ** (hộ thể giảm sát thương ngắn, `ho_the` 0,3); "nghe tiếng người là xếp hàng nghênh địch" | `enemy.co_chien_khoi_binh` |
-| `am_binh` | Âm Binh | kim + âm | Gồng lao x0,85 (đàn đông) | 28 | 0,25 | 12 | Âm Quá Thủ, **Âm Phong** (đạn toả ngắn); đi thành hàng, bước đều | `enemy.am_binh` |
+| `am_binh` | Âm Binh | kim + âm | Gồng lao x0,85 (đàn đông) | 28 | 0,15 | 12 | Âm Quá Thủ, **Âm Phong** (đạn toả ngắn); đi thành hàng, bước đều | `enemy.am_binh` |
+| `co_chien_khoi_binh` | Cổ Chiến Khôi Binh | kim | Gồng lao x0,9 (đàn đông) | 28 | 0,25 | 14 | Cổ Chiến Trảm, **Phá Quân Kích**, **Thiết Bích Thủ** (hộ thể giảm sát thương ngắn, `ho_the` 0,3); "nghe tiếng người là xếp hàng nghênh địch" | `enemy.co_chien_khoi_binh` |
 | `kiem_linh` | Kiếm Linh | kim | Bắn đạn x1,0 | 29 | 0,40 | 14 | **Tàn Kiếm Trảm**, **Kiếm Khí Tung Hoành** (đạn kiếm toả), **Vạn Kiếm Quy Tông** (vòng kiếm báo trước dài); kiếm tự rút khỏi đất, ra chiêu y người cầm năm xưa | `enemy.kiem_linh` |
 | `thiet_giap_am_binh` | Thiết Giáp Âm Binh | kim + âm | Dày x0,95 | 29 | 0,55 | 10 | Âm Quá Thủ, Âm Sát Trảm, Âm Phong; "chém thủng giáp, khói lại tụ về chỗ cũ" (giáp dày) | `enemy.thiet_giap_am_binh` |
 | `am_tuong` | Âm Tướng | kim + âm | Đòn nặng x0,95 | 30 | 0,70 | 6 | **Âm Sát Trảm** (đòn nặng: gồng rồi chém), **Nhiếp Hồn** (khống chế ngắn); nguồn là tinh anh nên hệ số vai cao hơn, KHÔNG nhân đôi tinh anh | `enemy.am_tuong` |
 | `co_chien_khoi_loi` | Cổ Chiến Khôi Lỗi | kim + lôi | Dày x1,2 (canh ải) | 29 | 0,85 | 6 | Cổ Chiến Trảm, Phá Quân Kích, **Liên Quân Trận**, **Đoạn Thiên Nhất Kích** (đòn nặng báo trước dài); giáp đá; ở yên canh lối (`aggro` thấp): "nó coi mọi kẻ tới gần là quân địch" | `enemy.co_chien_khoi_loi` |
+
+**Thứ tự `minDanger` THEO `exp` (sửa 30/11 sau review của B ở #1705):** luật của `trieu-khu-quai.test.ts` là `minDanger` tăng NGHIÊM NGẶT cùng `exp`, và `exp` = tu vi của vai x hệ số vai (dung sai 2 %). Số khởi đầu ở Đại Thừa (vai: Gồng lao 1.710.720, Bắn đạn 1.969.920, Dày 3.343.680, Đòn nặng 3.576.960): Âm Binh 1.454.112 < Cổ Chiến Khôi Binh 1.539.648 < Kiếm Linh 1.969.920 < Thiết Giáp Âm Binh 3.176.496 < Âm Tướng 3.398.112 < Cổ Chiến Khôi Lỗi 4.012.416, nên `minDanger` 0,15 / 0,25 / 0,40 / 0,55 / 0,70 / 0,85 theo đúng thứ tự đó (bản đầu đặt hai loài gồng lao ngược).
 
 **Trùm sinh sẵn (4, <= 6 mỗi bản đồ, mục 56):**
 
@@ -54,9 +56,11 @@ Nguồn KHÔNG có quái Độ Kiếp riêng. Theo `COT_TRUYEN.md` mục 6.6: qu
 | `tan_anh_am_binh` | Tàn Ảnh Âm Binh | âm | Gồng lao x0,85 (đàn) | 31 | 0,15 | 14 | như Âm Binh, chậm hơn, mờ như khói | `enemy.am_binh` |
 | `tan_anh_giao` | Tàn Ảnh Giao | băng + thủy | Gồng lao x1,0 | 31 | 0,30 | 12 | Thổ Tức (nón băng, làm chậm) + cắn; "bóng của Giao tộc bị khoá dưới cửa" | `enemy.han_giao_au` |
 | `tan_anh_lang` | Tàn Ảnh Lang | âm | Bắn đạn x1,0 | 32 | 0,45 | 12 | đạn toả theo nét Hắc Phong Lang | `enemy.hac_phong_lang` |
-| `xich_anh_thu` | Xích Ảnh Thủ (tên gốc, chờ Từ điển) | âm | Dày x1,0 | 32 | 0,60 | 10 | dây xích của phong ấn thành người: khống chế ngắn (kéo người chơi về phía nó chỉ khi quái có sẵn hình kéo; chưa có thì thay bằng làm chậm); ở yên canh lối | nhân vật gốc Tiên Giới (mục 6.6: "dây xích của phong ấn") |
-| `tan_anh_hat` | Tàn Ảnh Hạt | âm + độc | Đòn nặng x1,0 | 33 | 0,75 | 8 | đòn nặng + độc (Độc Tước) | `enemy.huyet_vi_hat` |
-| `hao_quang_linh` | Hào Quang Linh (tên gốc, chờ Từ điển) | quang (dùng hệ có sẵn gần nhất) | Bắn đạn x1,1 | 32 | 0,90 | 6 | đạn sáng báo trước dài, vòng hào quang quanh cửa; sâu nhất, gần chân cửa | nhân vật gốc Tiên Giới (mục 6.6: "hào quang") |
+| `hao_quang_linh` | Hào Quang Linh (tên gốc, chờ Từ điển) | quang (dùng hệ có sẵn gần nhất) | Bắn đạn x1,1 | 32 | 0,60 | 6 | đạn sáng báo trước dài, vòng hào quang quanh cửa (vòng vẽ ở chân cửa, KHÔNG cần đặt loài này sâu nhất: thứ tự sâu / nông theo `exp`, xem ghi chú dưới bảng) | nhân vật gốc Tiên Giới (mục 6.6: "hào quang") |
+| `xich_anh_thu` | Xích Ảnh Thủ (tên gốc, chờ Từ điển) | âm | Dày x1,0 | 32 | 0,72 | 10 | dây xích của phong ấn thành người: khống chế ngắn (kéo người chơi về phía nó chỉ khi quái có sẵn hình kéo; chưa có thì thay bằng làm chậm); ở yên canh lối | nhân vật gốc Tiên Giới (mục 6.6: "dây xích của phong ấn") |
+| `tan_anh_hat` | Tàn Ảnh Hạt | âm + độc | Đòn nặng x1,0 | 33 | 0,85 | 8 | đòn nặng + độc (Độc Tước) | `enemy.huyet_vi_hat` |
+
+**Thứ tự `minDanger` THEO `exp` (như trên; Độ Kiếp: Gồng lao 10.264.320, Bắn đạn 11.819.520, Dày 20.062.080, Đòn nặng 21.461.760):** Tàn Ảnh Âm Binh 8.724.672 < Tàn Ảnh Giao 10.264.320 < Tàn Ảnh Lang 11.819.520 < Hào Quang Linh 13.001.472 < Xích Ảnh Thủ 20.062.080 < Tàn Ảnh Hạt 21.461.760, nên `minDanger` 0,15 / 0,30 / 0,45 / 0,60 / 0,72 / 0,85. Muốn Hào Quang Linh SÂU nhất thì phải đổi vai (vd Dày x1,1 = 22.068.288) chứ không chỉ đổi cột: chọn giữ vai Bắn đạn (đạn sáng né được) và để Tàn Ảnh Hạt sâu nhất.
 
 **Trùm sinh sẵn (3):**
 
