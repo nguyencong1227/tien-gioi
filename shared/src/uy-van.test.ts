@@ -53,7 +53,7 @@ describe("Uy Vân Kinh: đăng ký bản đồ thứ sáu (mục 75 / A2 lát 2)
     expect(uv.inSafe(p.spawn.x, p.spawn.y)).toBe(true);
   });
 
-  it("Uy Vân Kinh: 128 x 112, trạm Uy Vân Kinh sát cổng nam (cách ~10 ô), vùng hoang Huyết Trận Uy Vân, không hang trùm, CHƯA cổng bắc", () => {
+  it("Uy Vân Kinh: 128 x 112, trạm Uy Vân Kinh sát cổng nam (cách ~10 ô), vùng hoang Huyết Trận Uy Vân, không hang trùm, cổng bắc `uy_van_bac` tới Triều Khư (mục 75 đợt 2)", () => {
     expect([uv.def.w, uv.def.h]).toEqual([128, 112]);
     expect(uv.def.name).toBe("Uy Vân Kinh");
     expect(uv.townName).toBe("Uy Vân Kinh");
@@ -64,7 +64,7 @@ describe("Uy Vân Kinh: đăng ký bản đồ thứ sáu (mục 75 / A2 lát 2)
     expect(d).toBeGreaterThan(8);
     expect(d).toBeLessThan(14);
     expect(uv.inSafe(uv.townPx.x, uv.townPx.y)).toBe(true);
-    expect(uv.portals.map((p) => p.id)).toEqual(["uy_van_nam"]);
+    expect(uv.portals.map((p) => p.id)).toEqual(["uy_van_nam", "uy_van_bac"]);
   });
 
   it("quái tự nhiên CHỈ là sáu loài Hóa Thần (D1 #1466 lát A3 chương 6) + hai trùm (lát E): `monsterCap` tổng 64, không rơi về MONSTER_CAP mặc định của Lạc Hà", () => {

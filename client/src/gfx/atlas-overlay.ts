@@ -69,13 +69,13 @@ export const HOA_THAN_PACK = defPack(
 );
 
 /**
- * Quái + trùm Luyện Hư: Triều Khư (chương 7: sáu quái thường + ba trùm Giao). **`maps` CHƯA có `trieu_khu`** (bản đồ chưa đăng ký, test canh id có thật): thêm cùng lượt đăng ký (#1663 lát 7-D); trong lúc đó gói chỉ được xin
- * khi state có quái thuộc gói. Thêm loài thì thêm vào `kinds` + `MONSTER_PACKS` ở `gen-assets.mjs`.
+ * Quái + trùm Luyện Hư: Triều Khư (chương 7: sáu quái thường + ba trùm Giao). `maps` = `trieu_khu` (bản đồ đăng ký ở #1663 lát 7-D): vào Triều Khư là xin gói ngay, ngoài ra gói được xin khi state có quái thuộc gói (vd trùm thế giới sinh ở bản đồ khác).
+ * Thêm loài thì thêm vào `kinds` + `MONSTER_PACKS` ở `gen-assets.mjs`.
  */
 export const LUYEN_HU_PACK = defPack(
   "luyen_hu",
   "atlas-luyen-hu",
-  [],
+  ["trieu_khu"],
   [
     "han_giao_au",
     "huyen_bang_giao",

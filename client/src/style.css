@@ -1199,6 +1199,11 @@ html[data-input="touch"] .mm-foot small {
     --sheet-w: min(92vw, 840px);
   }
 }
+/* Điện thoại XOAY NGANG: ngăn kéo mặc định rộng min(560px, 64%) = 540 px (`sheet.css`), nhưng TÁM nút bản đồ (mục 75 đợt 2) cùng MỘT hàng chỉ còn ~58 px mỗi nút nên 'Hắc Phong Cốc' / 'Âm Sương Trạch' xuống hai dòng
+   (nút cao 58 px, hàng lệch, `check-map-zoom.mjs` đỏ). Bản đồ lớn là bảng cần cả bề ngang (chiều cao mới là thứ quý): ngăn kéo rộng min(780px, 94%) ~ 90 px mỗi nút. Chỉ bản đồ lớn, các bảng khác giữ nguyên. */
+html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-card) {
+  width: min(780px, 94%);
+}
 /* Thẻ minh hoạ của bản đồ ĐANG XEM ở đầu bảng (ảnh AI 3:2, map-card.ts): ẩn cho tới khi ảnh tải xong, bản đồ chưa có thẻ thì không chỗ trống.
    Điện thoại ngang thấp (bản đồ cần từng điểm ảnh chiều cao) thì bỏ hẳn. */
 #map-modal .inv-head > div {
@@ -1298,7 +1303,7 @@ html[data-input="touch"] .mm-foot small {
     border-bottom: 3px solid #9ae59a;
   }
 }
-/* Điện thoại ngang / cửa sổ thấp: cả sáu nút trên MỘT hàng (không xuống dòng; không chiếm thêm chiều cao của bản đồ) */
+/* Điện thoại ngang / cửa sổ thấp: cả tám nút trên MỘT hàng (không xuống dòng; không chiếm thêm chiều cao của bản đồ) */
 @media (max-height: 520px) {
   .map-graph {
     flex-wrap: nowrap;

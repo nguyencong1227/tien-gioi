@@ -141,7 +141,7 @@ describe("ba trùm Giao Triều Khư (#1663 lát 7-A2)", () => {
     expect(tu.abilities.some((a) => a.shape.t === "heal" || a.shape.t === "buff")).toBe(false);
   });
 
-  it("CHƯA sinh ở bản đồ nào (MONSTER_CAP 0, ngoài WILD_MONSTERS, không bản đồ nào khai `monsterCap`); lát 7-D mới đăng ký `trieu_khu` và khai", () => {
+  it("CHƯA sinh ở bản đồ nào (MONSTER_CAP 0, ngoài WILD_MONSTERS, không bản đồ nào khai `monsterCap` cho chúng: `trieu_khu` đã đăng ký ở lát 7-D với `monsterCap` rỗng, lát 7-A3 khai)", () => {
     const wild = new Set(WILD_MONSTERS.map((m) => m.id));
     for (const id of IDS) {
       expect(MONSTER_CAP[id], `${id}: MONSTER_CAP`).toBe(0);
