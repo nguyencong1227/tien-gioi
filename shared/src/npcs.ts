@@ -9,6 +9,7 @@ import {
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
   KIEM_TRACH_ID,
+  THIEN_MON_HA_ID,
   UY_VAN_ID,
 } from "./map";
 import type { CraftStation } from "./craft-station";
@@ -767,6 +768,24 @@ export const NPCS: NpcDef[] = [
       "Đừng vọng tưởng phù thay được công phu tu luyện, nó chỉ là chút trợ lực nhất thời cho kẻ đang gấp.",
     ],
     color: 0x7a5aa0,
+  },
+  // Bến Cuối (Thiên Môn Hạ, #1703 lát 10-B; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 5.3): thợ rèn bộ IX. Tâm trạm (2064, 3152), r 160 px; đứng bên phải tâm (+130, +30) như các thợ rèn trước (ô đi lại được, trong trạm).
+  // Nhân vật GỐC Tiên Giới (`docs/KICH_BAN_CHUONG_9_10.md` mục 4.1); tranh RIÊNG do B vẽ (#1728, texture `npc-tho_ren_ben_cuoi`). Lời thoại: nguyên liệu (tàn ảnh, xích phong ấn, hào quang, hai vật của trùm cũ) và nét chương 10 (băng trắng và dây xích dưới cửa trời).
+  {
+    id: "tho_ren_ben_cuoi",
+    mapId: THIEN_MON_HA_ID,
+    name: "Băng Lão Thiết",
+    title: "Thợ rèn Bến Cuối",
+    x: 2194,
+    y: 3182,
+    dialog: [
+      "Lò Bến Cuối cháy lạnh, lửa xanh như băng. Mang Tàn Ảnh Phách, Khoen Xích Phong Ấn, Mảnh Hào Quang, Côn Bằng Tàn Vũ, Bạch Hổ Sát Cốt tới, ta rèn đồ Độ Kiếp.",
+      "Dưới chân cửa trời chỉ còn băng trắng và dây xích. Khoen xích tách ra từ đó, lạnh mà nặng; ta đúc nó vào áo với hài, gió băng thổi qua cũng không rách.",
+      "Côn Bằng Tàn Vũ chỉ có ở Tàn Bằng Lão Tổ, Bạch Hổ Sát Cốt chỉ có ở Hổ Hoàng Tàn Hồn. Đứa nào đi một mình thì đừng mơ: hai con ấy phải đủ ba bốn người.",
+      "Tàn Ảnh Phách rơi từ những cái bóng của chiến trường cũ, Mảnh Hào Quang từ linh thể quanh cửa trời. Gớm thật, nhưng qua lửa lò thì sạch, bùa với ngọc bội đeo vào ấm tay.",
+      "Ở Thiên Môn Hạ đừng đi sâu khi chưa đủ Độ Kiếp và đan: hết đường ở đây thì chỉ còn đường lên, mà đường lên không dành cho kẻ ngã xuống.",
+    ],
+    color: 0x7a9ab8,
   },
 ];
 
