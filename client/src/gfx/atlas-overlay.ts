@@ -36,6 +36,10 @@ export const HOA_THAN_KINDS: readonly string[] = [
   "huyet_sat_chan_truyen",
   "huyet_ma_ho_phap",
   "huyet_hai_lao_ma",
+  // Triều Khư (chương 7): ba loài Giao (bản đồ `trieu_khu` thêm vào `HOA_THAN_MAPS` khi A đăng ký, #1663 lát 7-D)
+  "han_giao_au",
+  "huyen_bang_giao",
+  "han_giao_ho_ve",
 ];
 
 const KIND_SET: ReadonlySet<string> = new Set(HOA_THAN_KINDS);
