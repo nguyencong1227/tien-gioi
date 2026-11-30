@@ -130,6 +130,16 @@ PALETTES = {
         "water": ["#5f8f96", "#bfd9d9"],
         "stone": {"mortar": "#4d5d52", "stone": "#7f9080", "deep": "#35432f", "hi": "#a9bba6"},
     },
+    # U Hồn Điện (#1662, mục 75 đợt 2; docs/COT_TRUYEN.md 6.4: "cát vàng, điện đổ, sao đêm"; Hợp Thể): sa mạc Hạt tộc quanh một điện đã đổ. CHỈ qua bảng màu (không thêm ô "cột điện đổ"): cỏ thành cát vàng
+    # đồng khô, đường / đất thành cát nâu sẫm lối mòn, "bụi" thành bụi gai khô, bờ cát thành cồn cát nhạt, nước thành ốc đảo lục sẫm, đá lát + tảng đá thành sa thạch vàng nâu (tàn tích điện). Sao đêm là việc của lớp ánh sáng client.
+    "u_hon_dien": {
+        "grass": ["#d4b97c", "#c3a76a", "#a68b55", "#7d683d"],
+        "dirt": ["#a98557", "#92703f", "#c09c6b", "#6f5331"],
+        "tuft": ["#a08e57", "#7f7044"],
+        "sand": ["#ecdcab", "#dac68f", "#f4e9c6", "#b9a674"],
+        "water": ["#4f8087", "#a9cbca"],
+        "stone": {"mortar": "#7a6247", "stone": "#bb9d6c", "deep": "#59432d", "hi": "#d8bf90"},
+    },
 }
 
 
@@ -490,6 +500,7 @@ MAP_PREVIEW_BOX = {
     "lang_hoang": (52, 86, 76, 102),
     "uy_van": (56, 82, 80, 98),
     "trieu_khu": (78, 82, 102, 98),
+    "u_hon_dien": (80, 74, 104, 90),
 }
 # Bốn bản đồ ĐẦU của ảnh xem trước 05 / 06 (docs/art/huong-moi; test so từng byte): bản đồ thêm sau KHÔNG làm đổi hai ảnh đó, xem bằng `--map-view <id> <ảnh.png>`.
 PREVIEW_IDS = ("lac_ha", "hac_phong", "am_suong", "han_van")
