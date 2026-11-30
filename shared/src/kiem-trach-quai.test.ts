@@ -1,6 +1,6 @@
 // Quái Đại Thừa của Kiếm Trạch, lát 9-A1 của #1703 (mục 75, đợt 3; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 3, khung `docs/KHUNG_HOA_THAN.md` mục 4.1).
-// Sáu loài thường khai báo ở lát 9-A1, CHƯA SINH (bản đồ `kiem_trach` chưa đăng ký; lát 9-D khai `monsterCap`). Test canh: số liệu bám vai Đại Thừa của khung, hành vi theo vai, cấp trong
-// trần chặn đường Đại Thừa, thứ tự `minDanger` theo `exp` (luật như chương 5-8), bậc `MONSTER_REALM` 8, bảng rơi + tiền, KHÔNG sinh ở bản đồ nào, ảnh tạm là bí danh, và dòng nguồn.
+// Sáu loài thường khai báo ở lát 9-A1, SINH ở `kiem_trach` từ lát 9-D (`monsterCap` ở `map.ts` + `shared/maps/kiem_trach.json`). Test canh: số liệu bám vai Đại Thừa của khung, hành vi theo vai, cấp trong
+// trần chặn đường Đại Thừa, thứ tự `minDanger` theo `exp` (luật như chương 5-8), bậc `MONSTER_REALM` 8, bảng rơi + tiền, chỉ sinh ở Kiếm Trạch, ảnh tạm là bí danh, và dòng nguồn.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -136,16 +136,24 @@ describe("quái Đại Thừa Kiếm Trạch (#1703 lát 9-A1)", () => {
       }
   });
 
-  it("CHƯA SINH (lát 9-D mới cho sinh): `MONSTER_CAP` mặc định 0, ngoài `WILD_MONSTERS`, `monsterCap` đúng 0 ở MỌI bản đồ đã đăng ký", () => {
+  it("CHỈ sinh ở Kiếm Trạch (từ lát 9-D): `MONSTER_CAP` mặc định 0, ngoài `WILD_MONSTERS`, `monsterCap` > 0 ở `kiem_trach` và đúng 0 ở mọi bản đồ khác; tổng sáu loài thường là 62 (cap đề xuất mục 6)", () => {
+    let tong = 0;
     for (const l of LOAI) {
       expect(MONSTER_CAP[l.id], `${l.id}: MONSTER_CAP mặc định`).toBe(0);
       expect(
         WILD_MONSTERS.some((m) => m.id === l.id),
         `${l.id}: WILD_MONSTERS (bản đồ mặc định)`,
       ).toBe(false);
-      for (const map of MAPS)
-        expect(getMap(map.id)!.monsterCapOf(l.id), `${l.id} @ ${map.id}`).toBe(0);
+      for (const map of MAPS) {
+        const cap = getMap(map.id)!.monsterCapOf(l.id);
+        if (map.id !== "kiem_trach") expect(cap, `${l.id} @ ${map.id}`).toBe(0);
+        else {
+          expect(cap, `${l.id} @ ${map.id}`).toBeGreaterThan(0);
+          tong += cap;
+        }
+      }
     }
+    expect(tong).toBe(62);
   });
 
   it("bảng rơi đồ có thật (vật phẩm trỏ đúng) và tiền rơi hợp lệ, trung bình >= 400; loài tu vi cao rơi tiền trung bình không ít hơn loài tu vi thấp, và cao hơn mọi quái Hợp Thể thường", () => {
