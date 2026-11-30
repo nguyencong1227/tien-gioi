@@ -86,6 +86,10 @@ describe("MAP_CARDS phủ MỌI bản đồ có kiểu riêng (bản đồ mới
       "bản đồ thứ bảy (mục 75 đợt 2, #1663 lát 7-D): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
     u_hon_dien:
       "bản đồ thứ tám (mục 75 đợt 2, #1663 lát 7-D): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+    kiem_trach:
+      "bản đồ thứ chín (mục 75 đợt 3, #1703): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+    thien_mon_ha:
+      "bản đồ thứ mười (mục 75 đợt 3, #1703): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
   };
 
   it("mỗi mapId trong MAP_STYLES có dòng ở MAP_CARDS (trừ danh sách miễn)", () => {

@@ -510,6 +510,10 @@ export const UY_VAN_ID = "uy_van";
 export const TRIEU_KHU_ID = "trieu_khu";
 /** Bản đồ thứ tám (mục 75 đợt 2, #1663 lát 7-D, chương 8): sa mạc tàn tích điện của Hạt tộc cho Hợp Thể, sau Triều Khư; nối với Triều Khư bằng cổng ở rìa nam (cổng bắc còn trống: Kiếm Trạch là đợt 3). */
 export const U_HON_DIEN_ID = "u_hon_dien";
+/** Bản đồ thứ chín (mục 75 đợt 3, #1703, chương 9): chiến trường Đoạn Thiên, đất xám và kiếm cắm thành rừng, cho Đại Thừa, sau U Hồn Điện; nối với U Hồn Điện bằng cổng ở rìa nam và với Thiên Môn Hạ bằng cổng ở rìa bắc (trạm Tiểu Phong Quan). Tệp do B làm ở #1713 / #1716, đăng ký ở PR của A. */
+export const KIEM_TRACH_ID = "kiem_trach";
+/** Bản đồ thứ mười (mục 75 đợt 3, #1703, chương 10): dưới chân cửa trời, băng trắng và dây xích phong ấn, cho Độ Kiếp, sau Kiếm Trạch (bản đồ cuối của mạch chính, KHÔNG có cổng bắc); trạm Bến Cuối. Tệp do B làm ở #1716. */
+export const THIEN_MON_HA_ID = "thien_mon_ha";
 
 /**
  * ĐỊNH NGHĨA SINH THEO `seed` của bốn bản đồ thường: nguồn gốc cũ, nay là "đồng hồ chuẩn" của test và đầu vào của công cụ `npm run map:bake -w server`
@@ -842,6 +846,18 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toMap: TRIEU_KHU_ID,
         toPortal: "trieu_khu_bac",
       },
+      // Cổng bắc (mục 75 đợt 3, #1703): đường đất phía bắc ở ô 56-57 hàng 3, tâm giữa hai ô đường; B tính bằng `GameMap` thật (literal ở mô tả #1713; tên cổng đổi 'Vọng Trạch Quan' -> 'Vọng Kiếm Quan' vì trùng cổng `am_suong_bac`, test tên cổng duy nhất), A thêm vào tệp soạn `u_hon_dien.json` + `map:build`
+      {
+        id: "u_hon_dien_bac",
+        name: "Vọng Kiếm Quan",
+        x: 1824,
+        y: 112,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 1824, y: 240 },
+        toMap: KIEM_TRACH_ID,
+        toPortal: "kiem_trach_nam",
+      },
     ],
     // Sáu loài Hợp Thể (tổng 62) + hai trùm Hạt (Tử Sa Hạt Vương, Hạt Hoàng Thủ Lăng), cộng thành 64 (#1663 lát 8-A3; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 6). CHƯA có cổng bắc (đường bắc ở ô 56-57 hàng 2-4 sẵn cho Kiếm Trạch, đợt 3). Phải khớp thuộc tính `monsterCap` trong `shared/maps/u_hon_dien.json` (test "sổ đăng ký khớp tệp").
     monsterCap: {
@@ -854,6 +870,76 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
       tu_sa_hat_vuong: 1,
       hat_hoang_thu_lang: 1,
     },
+  },
+  {
+    id: KIEM_TRACH_ID,
+    name: "Kiếm Trạch",
+    // Bản đồ SỬA TAY ngay từ đầu: `seed` là hạt giống B quét ra bố cục kiểu đất xám cây dày (kiểu `kiem` của `map:scan`: 4000 seed 20290000-20293999, nước 3,1 %, cát 1,9 %, đá 6,0 %, cây 16,2 %, liên thông 96,0 % từ trạm); tệp Tiled là nguồn dữ liệu
+    // (ca "sổ đăng ký khớp tệp" ở `tiled-maps.test.ts`). Literal do B ghi ở mô tả #1713 / #1716.
+    seed: 20292497,
+    w: 128,
+    h: 112,
+    // Trạm an toàn ở phía nam: ải Tiểu Phong Quan, cách cổng ~10 ô
+    town: { cx: 64, cy: 98, r: 5 },
+    townName: "Tiểu Phong Quan",
+    wildName: "Kiếm Trạch",
+    portals: [
+      {
+        id: "kiem_trach_nam",
+        name: "Hồi Điện Quan",
+        // Đầu mút đường đất phía nam (hàng 108), tâm ở giữa hai ô đường
+        x: 2048,
+        y: 3472,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2048, y: 3344 },
+        toMap: U_HON_DIEN_ID,
+        toPortal: "u_hon_dien_bac",
+      },
+      {
+        id: "kiem_trach_bac",
+        name: "Vọng Môn Quan",
+        // Đầu mút đường đất phía bắc (hàng 3), tâm ở giữa hai ô đường
+        x: 1984,
+        y: 112,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 1984, y: 240 },
+        toMap: THIEN_MON_HA_ID,
+        toPortal: "thien_mon_ha_nam",
+      },
+    ],
+    // CHƯA có quái: sáu loài Đại Thừa đã khai ở `game.ts` (#1703 lát 9-A1) nhưng CHƯA sinh (`MONSTER_CAP` 0); cho sinh khi có nguyên liệu + bộ VIII + bốn trùm (lát 9-A2 / 9-B / 9-D).
+    // Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/kiem_trach.json` (test "sổ đăng ký khớp tệp").
+    monsterCap: {},
+  },
+  {
+    id: THIEN_MON_HA_ID,
+    name: "Thiên Môn Hạ",
+    // Bản đồ SỬA TAY ngay từ đầu: `seed` là hạt giống B quét ra bố cục kiểu băng (kiểu `bang`: 4000 seed 20300000-20303999, nước 10,5 %, cát 5,0 %, đá 7,1 %, cây 9,6 %, liên thông 97,6 % từ trạm); tệp Tiled là nguồn dữ liệu.
+    seed: 20301729,
+    w: 128,
+    h: 112,
+    // Trạm an toàn ở phía nam: Bến Cuối, chỗ cuối của Lão Đò, cách cổng ~10 ô
+    town: { cx: 64, cy: 98, r: 5 },
+    townName: "Bến Cuối",
+    wildName: "Thiên Môn Hạ",
+    portals: [
+      {
+        id: "thien_mon_ha_nam",
+        name: "Hồi Trạch Quan",
+        // Đầu mút đường đất phía nam (hàng 108), tâm ở giữa hai ô đường
+        x: 2080,
+        y: 3472,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2080, y: 3344 },
+        toMap: KIEM_TRACH_ID,
+        toPortal: "kiem_trach_bac",
+      },
+    ],
+    // CHƯA có quái, KHÔNG có cổng bắc (bản đồ cuối của mạch chính). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/thien_mon_ha.json`.
+    monsterCap: {},
   },
 ];
 

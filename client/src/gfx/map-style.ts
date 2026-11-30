@@ -19,7 +19,18 @@ export const DECOR_FRAMES = DECOR_KINDS.length * DECOR_VARIANTS;
 
 /** Thời tiết bằng hạt (chỉ khi hồ sơ chất lượng `weather != "off"`). */
 export type WeatherKind =
-  "none" | "petals" | "ash" | "spirit" | "wisp" | "snow" | "dust" | "ember" | "mist" | "sand";
+  | "none"
+  | "petals"
+  | "ash"
+  | "spirit"
+  | "wisp"
+  | "snow"
+  | "dust"
+  | "ember"
+  | "mist"
+  | "sand"
+  | "ashrain"
+  | "glow";
 
 export interface MapStyle {
   /** Nhãn cho log / doc. */
@@ -262,6 +273,46 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
         pebble: [0xb89a6a, 0x8c7448], // sa thạch vàng nâu
         mushroom: [0xa37a4a, 0x7a5a36], // nấm cát nâu
         bush: [0x6a5a30, 0x504422], // bụi sa mạc sẫm
+      },
+    },
+  },
+  // Kiếm Trạch (mục 75 đợt 3, #1703; bản đồ thứ chín): chiến trường Đoạn Thiên, "đất xám, kiếm cắm thành rừng, mưa tro". KIỂU TẠM do A đặt, B chỉnh theo ảnh thật: ánh xám thép lạnh, vignette vừa,
+  // sương tro mỏng, hạt mưa tro rơi xiên nhanh (`ashrain`, công thức riêng, khác tro bay chậm của Hắc Phong), nước đầm xám đục, cỏ / hoa / đá phủ tro thép.
+  kiem_trach: {
+    label: "Kiếm Trạch (đất xám, mưa tro)",
+    ambient: { color: 0x3a4452, alpha: 0.22 },
+    vignette: { color: 0x07090d, strength: 0.55 },
+    fog: { color: 0xb7bfc8, alpha: 0.2, speed: 10 },
+    weather: { kind: "ashrain", rate: 12 },
+    water: { shimmer: 0x9aa4ad, alpha: 0.28, speed: 4 },
+    decor: {
+      density: { tuft: 0.03, flower: 0.003, pebble: 0.06, mushroom: 0.004, bush: 0.02 },
+      palette: {
+        tuft: [0x7d8791, 0x5d6670], // cỏ khô phủ tro thép
+        flower: [0xc9d1d8, 0xa0aab3], // mảnh tro trắng
+        pebble: [0x8a929a, 0x646c74], // đá xám thép
+        mushroom: [0x6e7a84, 0x4f5a63], // nấm tro
+        bush: [0x3b434b, 0x2a3036], // bụi cháy sẫm
+      },
+    },
+  },
+  // Thiên Môn Hạ (mục 75 đợt 3, #1703; bản đồ thứ mười): dưới chân cửa trời, "băng trắng, hào quang, dây xích của phong ấn". KIỂU TẠM do A đặt, B chỉnh theo ảnh thật: ánh trắng ngà sáng,
+  // vignette nhẹ, sương băng, hạt hào quang vàng nhạt rơi chậm (`glow`, công thức riêng, cộng sáng), băng phát sáng, cỏ / hoa băng + hào quang thay hoa cỏ.
+  thien_mon_ha: {
+    label: "Thiên Môn Hạ (băng trắng, hào quang)",
+    ambient: { color: 0xcfd8f0, alpha: 0.12 },
+    vignette: { color: 0x0a0f1a, strength: 0.45 },
+    fog: { color: 0xeef2fb, alpha: 0.22, speed: 8 },
+    weather: { kind: "glow", rate: 9 },
+    water: { shimmer: 0xe8f0ff, alpha: 0.4, speed: 5 },
+    decor: {
+      density: { tuft: 0.03, flower: 0.006, pebble: 0.04, mushroom: 0.004, bush: 0.015 },
+      palette: {
+        tuft: [0xdfe6f0, 0xb8c4d8], // cỏ băng
+        flower: [0xf4e9b8, 0xe0cf8a], // đốm hào quang vàng nhạt
+        pebble: [0xa9b3c4, 0x7f8aa0], // đá sắt lạnh
+        mushroom: [0xd8d0e8, 0xb0a6cc], // nấm băng tím nhạt
+        bush: [0x7d8aa6, 0x5b6784], // bụi phủ sương
       },
     },
   },

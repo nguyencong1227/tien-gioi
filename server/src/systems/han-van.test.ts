@@ -92,6 +92,8 @@ describe("Hàn Vân Lĩnh: phòng riêng và quái Nguyên Anh (M7.5)", () => {
       "world_uy_van",
       "world_trieu_khu",
       "world_u_hon_dien",
+      "world_kiem_trach",
+      "world_thien_mon_ha",
     ]);
   });
 

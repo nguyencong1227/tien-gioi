@@ -6,7 +6,9 @@ import {
   DEFAULT_MAP_ID,
   HAC_PHONG_ID,
   HAN_VAN_ID,
+  KIEM_TRACH_ID,
   LANG_HOANG_ID,
+  THIEN_MON_HA_ID,
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
   UY_VAN_ID,
@@ -19,6 +21,8 @@ import langHoangTiled from "../maps/lang_hoang.logic.json";
 import uyVanTiled from "../maps/uy_van.logic.json";
 import trieuKhuTiled from "../maps/trieu_khu.logic.json";
 import uHonDienTiled from "../maps/u_hon_dien.logic.json";
+import kiemTrachTiled from "../maps/kiem_trach.logic.json";
+import thienMonHaTiled from "../maps/thien_mon_ha.logic.json";
 
 /** Tệp Tiled của từng bản đồ thường (khoá = id). Thêm bản đồ mới: thêm tệp + dòng ở đây. */
 export const TILED_MAP_FILES: Readonly<Record<string, unknown>> = {
@@ -30,6 +34,8 @@ export const TILED_MAP_FILES: Readonly<Record<string, unknown>> = {
   [UY_VAN_ID]: uyVanTiled,
   [TRIEU_KHU_ID]: trieuKhuTiled,
   [U_HON_DIEN_ID]: uHonDienTiled,
+  [KIEM_TRACH_ID]: kiemTrachTiled,
+  [THIEN_MON_HA_ID]: thienMonHaTiled,
 };
 
 /** Nhận cả các tệp (idempotent: gọi lại dựng lại từ tệp). Trả danh sách id đã nhận. */

@@ -45,9 +45,24 @@ describe("dữ liệu chặn đường: khung", () => {
 });
 
 describe("dữ liệu chặn đường THẬT: bầy kẻ chặn đường (CD5b #1065)", () => {
-  it("41 bầy; độ phủ ĐỦ cả ba bậc của MỌI bản đồ (Lang Hoang và Uy Vân Kinh do A nhập thay D / E / G đang tắt, #1466; Triều Khư và U Hồn Điện do A nhập ở lát chặn đường #1663); CẦM ĐẦU của Lạc Hà đã đủ (G bổ sung Thanh Xà, CD5 #1065)", () => {
+  it("41 bầy; độ phủ ĐỦ cả ba bậc của MỌI bản đồ ĐÃ CÓ chặn đường (Lang Hoang và Uy Vân Kinh do A nhập thay D / E / G đang tắt, #1466; Triều Khư và U Hồn Điện do A nhập ở lát chặn đường #1663); Kiếm Trạch và Thiên Môn Hạ (đợt 3, #1703) mới ĐĂNG KÝ nên thiếu đúng 12 chỗ (cảnh + bầy x ba bậc x hai bản đồ) cho tới lát 9-D / 10-D; CẦM ĐẦU của Lạc Hà đã đủ (G bổ sung Thanh Xà, CD5 #1065)", () => {
     expect(AMBUSH_FOES.length).toBe(41);
-    expect(ambushCoverageViolations()).toEqual([]);
+    // bản đồ ĐÃ có dữ liệu thì phải đủ (rỗng); chỗ thiếu CHỈ được là hai bản đồ đợt 3 chưa nhập chặn đường (xoá dòng này ở lát 9-D / 10-D khi có cảnh + bầy)
+    const thieuDot3 = ["kiem_trach", "thien_mon_ha"].flatMap((m) =>
+      ["normal", "elite", "leader"].flatMap((t) => [
+        `${m} / ${t}: thiếu cảnh`,
+        `${m} / ${t}: thiếu bầy`,
+      ]),
+    );
+    expect(ambushCoverageViolations().sort()).toEqual([...thieuDot3].sort());
+    // các bản đồ còn lại không thiếu gì
+    expect(
+      ambushCoverageViolations(
+        undefined,
+        undefined,
+        MAPS.map((m) => m.id).filter((id) => id !== "kiem_trach" && id !== "thien_mon_ha"),
+      ),
+    ).toEqual([]);
   });
 
   it("Hóa Thần (bậc 19-21): mỗi bản đồ Lang Hoang / Uy Vân Kinh có bầy thường, tinh anh, cầm đầu; trần cấp 21 giữ (không bầy nào mạnh vượt cảnh giới); mọi cảnh dùng đúng bản đồ của mình", () => {

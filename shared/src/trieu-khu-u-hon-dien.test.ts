@@ -90,8 +90,8 @@ describe("Triều Khư và U Hồn Điện: đăng ký bản đồ thứ bảy v
       }
     }
     expect(portalLinkViolations(MAPS)).toEqual([]);
-    // U Hồn Điện chưa có cổng bắc (Kiếm Trạch là đợt 3); Triều Khư có đúng hai cổng
-    expect(uh.portals.map((p) => p.id)).toEqual(["u_hon_dien_nam"]);
+    // U Hồn Điện có thêm cổng bắc `u_hon_dien_bac` nối Kiếm Trạch từ đợt 3 (#1703; cặp này kiểm ở `kiem-trach-thien-mon-ha.test.ts`); Triều Khư có đúng hai cổng
+    expect(uh.portals.map((p) => p.id)).toEqual(["u_hon_dien_nam", "u_hon_dien_bac"]);
     expect(tk.portals.map((p) => p.id)).toEqual(["trieu_khu_nam", "trieu_khu_bac"]);
   });
 
