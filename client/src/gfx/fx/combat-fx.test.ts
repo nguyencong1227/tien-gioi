@@ -253,16 +253,19 @@ describe("gfx/fx: trùm và quái Kim Đan (M6 #409)", () => {
   const BOSSES = MONSTERS.filter((m) => m.boss).map((m) => m.id);
   const OLD_KINDS = ["tho", "lang", "ho"];
 
-  it("có đủ trùm trong game để kiểm (mang, thanh_xa, hac_giao, yeu_vuong, thien_han_vuong, lang_vuong, thien_lang_vuong, huyet_hai_lao_ma, huyet_ma_ho_phap)", () => {
+  it("có đủ trùm trong game để kiểm (mang, thanh_xa, hac_giao, yeu_vuong, thien_han_vuong, lang_vuong, thien_lang_vuong, huyet_hai_lao_ma, huyet_ma_ho_phap, giao_hoang, long_huyet_giao_vuong, tram_uyen_lao_giao)", () => {
     expect(BOSSES.sort()).toEqual([
+      "giao_hoang",
       "hac_giao",
       "huyet_hai_lao_ma",
       "huyet_ma_ho_phap",
       "lang_vuong",
+      "long_huyet_giao_vuong",
       "mang",
       "thanh_xa",
       "thien_han_vuong",
       "thien_lang_vuong",
+      "tram_uyen_lao_giao",
       "yeu_vuong",
     ]);
   });

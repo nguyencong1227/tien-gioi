@@ -219,6 +219,11 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   // Trùm Uy Vân Kinh (D1 lát E chương 6): chia cho đội; giữ thứ tự theo `exp` (Hải Lão Ma 103.680 < Hộ Pháp 230.400), như hai trùm Lang Hoang
   huyet_hai_lao_ma: { chance: 1, min: 1100, max: 1800 },
   huyet_ma_ho_phap: { chance: 1, min: 2500, max: 4000 },
+  // Ba trùm Giao của Triều Khư (#1663 lát 7-A2): ~x2,4 tiền của trùm chương Uy Vân (như quái thường Triều Khư), trùm nhỏ ~40-60 % trùm chương theo tu vi; chia cho đội.
+  // Giữ thứ tự theo `exp` (Trầm Uyên 552.960 < Long Huyết 829.440 < Giao Hoàng 1.382.400) và trên mọi quái thường Triều Khư (Hộ Vệ trung bình 2.580).
+  tram_uyen_lao_giao: { chance: 1, min: 2400, max: 3840 },
+  long_huyet_giao_vuong: { chance: 1, min: 3600, max: 5760 },
+  giao_hoang: { chance: 1, min: 6000, max: 9600 },
 };
 
 /** Tung rơi tiền. rng trả về số trong [0, 1) (truyền vào để test được). Quái không có bảng thì 0. */

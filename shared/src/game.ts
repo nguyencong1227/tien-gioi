@@ -801,6 +801,72 @@ export const MONSTERS: MonsterKind[] = [
     element: "bang",
     // Canh đầm sâu đã trăm năm, vảy sống lưng mòn bóng như đá lát; không đuổi theo ai, chỉ không cho ai đi qua (nguồn: thổ tức, mãnh phác, yêu hống khống chế; mục tinh anh của nguồn KHÔNG nhân đôi với `elite.ts`): dày, tầm thấy ngắn, cận chiến
   },
+  // ---- Ba trùm Giao của Triều Khư (mục 75, đợt 2, #1663 lát 7-A2; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 3). CHƯA SINH (`MONSTER_CAP` 0, bản đồ `trieu_khu` chưa đăng ký): bãi của đội 3-4 người như Thiên Hàn Vương.
+  // Số theo hàng "Trùm" Luyện Hư của `docs/KHUNG_HOA_THAN.md` mục 4.1 (394.242 / 732 / 1.382.400 / cấp 27) cho Giao Hoàng (trùm chương 7); hai trùm nhỏ theo hệ số của tài liệu đề xuất:
+  // Long Huyết Giao Vương máu x0,6 / công x0,9 / tu vi x0,6 (cấp 26), Trầm Uyên Lão Giao máu x0,4 / công x0,85 / tu vi x0,4 (cấp 25). `minDanger` tăng cùng `exp` (0,76 / 0,80 / 0,90).
+  // Bộ chiêu ở `bosses.ts`; khi `BOSS_MOVES` tắt trùm chạy như cũ (gồng rồi lao thẳng, Giao Hoàng và Long Huyết có thêm đập đất). Hình tạm mượn khung có sẵn (xem `gen-assets.mjs`).
+  {
+    id: "tram_uyen_lao_giao",
+    name: "Trầm Uyên Lão Giao",
+    minDanger: 0.76,
+    hp: 157697,
+    atk: 622,
+    speed: 110,
+    radius: 30,
+    aggro: 300,
+    attackRange: 58,
+    attackCd: 1600,
+    exp: 552960,
+    level: 25,
+    color: 0x5f7f8f,
+    boss: true,
+    element: "bang",
+    // Giao già đã mọc đủ sừng mà chưa chịu hóa rồng, canh cửa đá khắc chữ cổ dưới vực: lao thẳng (gồng 900 ms)
+    behavior: "charger",
+    windupMs: 900,
+  },
+  {
+    id: "long_huyet_giao_vuong",
+    name: "Long Huyết Giao Vương",
+    minDanger: 0.8,
+    hp: 236545,
+    atk: 659,
+    speed: 125,
+    radius: 32,
+    aggro: 310,
+    attackRange: 60,
+    attackCd: 1500,
+    exp: 829440,
+    level: 26,
+    color: 0xc04a6a,
+    boss: true,
+    element: "thuy",
+    // Trong mạch còn một dòng long huyết, giữ luật cổ của Giao tộc dưới đáy Vĩnh Triều Hải: lao thẳng (gồng 800 ms) và đập đất vòng vừa
+    behavior: "charger",
+    windupMs: 800,
+    slam: { windupMs: 1100, radius: 130, mult: 1.8, cdMs: 7000 },
+  },
+  {
+    id: "giao_hoang",
+    name: "Giao Hoàng",
+    minDanger: 0.9,
+    hp: 394242,
+    atk: 732,
+    speed: 115,
+    radius: 36,
+    aggro: 330,
+    attackRange: 66,
+    attackCd: 1600,
+    exp: 1382400,
+    level: 27,
+    color: 0x2b5fd9,
+    boss: true,
+    element: "thuy",
+    // Vua Giao tộc nằm dưới hồ băng sâu nhất, giữa ngực có mảng vảy cổ xám đá: lao thẳng (gồng 900 ms) và đập đất vòng lớn
+    behavior: "charger",
+    windupMs: 900,
+    slam: { windupMs: 1200, radius: 150, mult: 1.8, cdMs: 7000 },
+  },
   // Trùm của bí cảnh Linh Hư (docs/THIET_KE_BI_CANH.md). Không sinh ngoài hoang: `MONSTER_CAP.yeu_vuong = 0` và các bản đồ
   // thường không khai báo loại này. Số liệu cân bằng ở 4c-2 (`server/src/balance/dungeon.ts`, docs/CAN_BANG.md mục "Bí cảnh"):
   // đội 3 người ở ngưỡng `minStep` hạ trùm trong ~6 phút (không ai chết ở ca mô phỏng khó: đứng yên, không né), đội 2 người
@@ -927,6 +993,10 @@ export const MONSTER_CAP: Record<string, number> = {
   thuy_thi: 0,
   huyen_bang_giao: 0,
   han_giao_ho_ve: 0,
+  // Ba trùm Giao của Triều Khư (#1663 lát 7-A2): chưa sinh ở đâu (lát đăng ký bản đồ khai `monsterCap`)
+  tram_uyen_lao_giao: 0,
+  long_huyet_giao_vuong: 0,
+  giao_hoang: 0,
 };
 /**
  * Loài quái CHỈ do trùm triệu hồi (#887): không sinh ngoài hoang, `exp` 0, không bảng rơi đồ / Linh thạch (`DROP_TABLES` / `COIN_DROPS` KHÔNG có mục), không nhiệm vụ / kiếp
