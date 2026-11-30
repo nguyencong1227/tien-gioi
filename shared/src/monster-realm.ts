@@ -46,6 +46,13 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   // Trùm Uy Vân Kinh (D1 lát E chương 6): bậc 5 (sách chiêu Hóa Thần của Uy Vân thêm ở lát sau)
   huyet_hai_lao_ma: 5,
   huyet_ma_ho_phap: 5,
+  // Quái Luyện Hư của Triều Khư (#1663 lát 7-A1): bậc 6 (chưa loài nào rơi sách chiêu; sách `reqRealm` 6 thêm ở lát sau)
+  han_giao_au: 6,
+  nich_hon: 6,
+  hai_u_linh: 6,
+  thuy_thi: 6,
+  huyen_bang_giao: 6,
+  han_giao_ho_ve: 6,
 };
 
 /** Bậc khai của quái `id` (id đến từ client / file lưu thì không tin `MONSTER_REALM["constructor"]`); `undefined` nếu chưa khai. */
