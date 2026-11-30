@@ -243,6 +243,9 @@ export interface NewMapSpec {
 
 /** Dựng tệp soạn bản đồ mới (`<id>.logic.json`): đúng thuộc tính của các bản đồ sửa tay đã có (`handEdited`, `monsterCap` rỗng) để `map:build` sinh lớp hình tiếp. */
 export function bakeNewMapFile(spec: NewMapSpec): TiledMap {
+  // `Number("abc")` = NaN: bộ sinh vẫn chạy với NaN và tệp ghi ra có `seed` null (A bắt ở #1708): chặn từ đầu
+  if (!Number.isInteger(spec.seed) || spec.seed < 0)
+    throw new Error(`seed phải là số nguyên >= 0 (${String(spec.seed)})`);
   const probe = new GameMap(templateDef(spec.seed));
   const portals: PortalDef[] = [];
   for (const [side, ps] of [
