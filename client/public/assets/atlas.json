@@ -22700,7 +22700,7 @@
         "h": 24
       }
     },
-    "item-manh_xich_phong_an": {
+    "item-an_phong_tiep": {
       "frame": {
         "x": 392,
         "y": 1206,
@@ -22720,7 +22720,7 @@
         "h": 24
       }
     },
-    "item-la_kho_hinh_cua": {
+    "item-an_mo_ra": {
       "frame": {
         "x": 418,
         "y": 1206,
@@ -22740,7 +22740,7 @@
         "h": 24
       }
     },
-    "item-kiem_hat_vi": {
+    "item-an_dung_nhin": {
       "frame": {
         "x": 444,
         "y": 1206,
@@ -22760,7 +22760,7 @@
         "h": 24
       }
     },
-    "item-bao_sa_giap": {
+    "item-manh_xich_phong_an": {
       "frame": {
         "x": 470,
         "y": 1206,
@@ -22780,7 +22780,7 @@
         "h": 24
       }
     },
-    "item-kim_sa_phu": {
+    "item-la_kho_hinh_cua": {
       "frame": {
         "x": 496,
         "y": 1206,
@@ -22800,7 +22800,7 @@
         "h": 24
       }
     },
-    "item-kiem_nanh_nguyet": {
+    "item-kiem_hat_vi": {
       "frame": {
         "x": 522,
         "y": 1206,
@@ -22820,7 +22820,7 @@
         "h": 24
       }
     },
-    "item-bao_huyet_nguyet": {
+    "item-bao_sa_giap": {
       "frame": {
         "x": 548,
         "y": 1206,
@@ -22840,7 +22840,7 @@
         "h": 24
       }
     },
-    "item-phu_hon_thien_lang": {
+    "item-kim_sa_phu": {
       "frame": {
         "x": 574,
         "y": 1206,
@@ -22860,7 +22860,7 @@
         "h": 24
       }
     },
-    "item-thuong_hoi_huyet_dan": {
+    "item-kiem_nanh_nguyet": {
       "frame": {
         "x": 600,
         "y": 1206,
@@ -22880,7 +22880,7 @@
         "h": 24
       }
     },
-    "item-thuong_hoi_linh_dan": {
+    "item-bao_huyet_nguyet": {
       "frame": {
         "x": 626,
         "y": 1206,
@@ -22900,7 +22900,7 @@
         "h": 24
       }
     },
-    "item-dot_pha_dan": {
+    "item-phu_hon_thien_lang": {
       "frame": {
         "x": 652,
         "y": 1206,
@@ -22920,7 +22920,7 @@
         "h": 24
       }
     },
-    "item-kinh_chi_dan": {
+    "item-thuong_hoi_huyet_dan": {
       "frame": {
         "x": 678,
         "y": 1206,
@@ -22940,7 +22940,7 @@
         "h": 24
       }
     },
-    "item-duong_anh_dan": {
+    "item-thuong_hoi_linh_dan": {
       "frame": {
         "x": 704,
         "y": 1206,
@@ -22960,7 +22960,7 @@
         "h": 24
       }
     },
-    "item-phu_hoa_dan": {
+    "item-dot_pha_dan": {
       "frame": {
         "x": 730,
         "y": 1206,
@@ -22980,7 +22980,7 @@
         "h": 24
       }
     },
-    "item-phu_hoa_cuonghuyet": {
+    "item-kinh_chi_dan": {
       "frame": {
         "x": 756,
         "y": 1206,
@@ -23000,7 +23000,7 @@
         "h": 24
       }
     },
-    "item-phu_kim_phicham": {
+    "item-duong_anh_dan": {
       "frame": {
         "x": 782,
         "y": 1206,
@@ -23020,7 +23020,7 @@
         "h": 24
       }
     },
-    "item-phu_kim_toagia": {
+    "item-phu_hoa_dan": {
       "frame": {
         "x": 808,
         "y": 1206,
@@ -23040,7 +23040,7 @@
         "h": 24
       }
     },
-    "item-phu_hoa_lieutiem": {
+    "item-phu_hoa_cuonghuyet": {
       "frame": {
         "x": 834,
         "y": 1206,
@@ -23060,7 +23060,7 @@
         "h": 24
       }
     },
-    "item-phu_loi_loino": {
+    "item-phu_kim_phicham": {
       "frame": {
         "x": 860,
         "y": 1206,
@@ -23080,7 +23080,7 @@
         "h": 24
       }
     },
-    "item-phu_hoa_tammoi": {
+    "item-phu_kim_toagia": {
       "frame": {
         "x": 886,
         "y": 1206,
@@ -23100,7 +23100,7 @@
         "h": 24
       }
     },
-    "item-phu_moc_kimlan": {
+    "item-phu_hoa_lieutiem": {
       "frame": {
         "x": 912,
         "y": 1206,
@@ -23120,7 +23120,7 @@
         "h": 24
       }
     },
-    "item-phu_tho_tocphong": {
+    "item-phu_loi_loino": {
       "frame": {
         "x": 938,
         "y": 1206,
@@ -23140,10 +23140,70 @@
         "h": 24
       }
     },
-    "swordbeam": {
+    "item-phu_hoa_tammoi": {
       "frame": {
         "x": 964,
         "y": 1206,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-phu_moc_kimlan": {
+      "frame": {
+        "x": 990,
+        "y": 1206,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-phu_tho_tocphong": {
+      "frame": {
+        "x": 2,
+        "y": 1232,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "swordbeam": {
+      "frame": {
+        "x": 28,
+        "y": 1232,
         "w": 48,
         "h": 16
       },
@@ -23162,7 +23222,7 @@
     },
     "dot": {
       "frame": {
-        "x": 2,
+        "x": 78,
         "y": 1232,
         "w": 16,
         "h": 16

@@ -4659,6 +4659,45 @@ function drawItemIcon(id) {
     s.rect(10.4, 9.4, 3.2, 4.6, 0xc8b060);
     s.line(12, 9.4, 12, 14, 0x2a2a30, 0.8);
     s.set(8, 17, 0x9a7a30, 220);
+  } else if (id === "an_phong_tiep") {
+    // Ấn Phong Tiếp (#1703 lát 10-E, B vẽ trước 30/11; kỷ vật lựa chọn cuối, CHƯA vào `items.ts`): ấn thép xanh quai khoá chữ U ngược, một THANH KHOÁ ngang chặn qua mặt ấn dài hơn thân ấn, hai chốt sáng ở hai đầu (cửa trời được khoá tiếp)
+    s.circle(12, 12.4, 10.6, 0x8a96a8, 22);
+    arcStroke(s, 12, 8, 3.6, Math.PI, 2 * Math.PI, 0x2e3644, 3); // quai khoá hình chữ U ngược (không vòng tròn có lỗ: đọc ra con mắt)
+    arcStroke(s, 12, 8, 3.6, Math.PI, 2 * Math.PI, 0x9aa6b8, 1.2);
+    sdfShape(s, sdBox(12, 14.6, 7, 5.6, 1), 0x6a7686, 0x2e3644);
+    s.rect(4, 12.8, 16, 3, 0x2e3644);
+    s.rect(4.6, 13.4, 14.8, 1.6, 0x9aa6b8);
+    s.circle(5.4, 14.3, 1.1, 0xe6eef8);
+    s.circle(18.6, 14.3, 1.1, 0xe6eef8);
+    s.line(12, 16.8, 12, 19.4, 0x2e3644, 1);
+  } else if (id === "an_mo_ra") {
+    // Ấn Mở Ra (#1703 lát 10-E, B vẽ trước 30/11; kỷ vật lựa chọn cuối, CHƯA vào `items.ts`): ấn vàng núm vòng NỨT dọc theo một vết gãy khúc, ánh sáng trắng rỉ ra từ vết nứt và toả thành vầng quanh ấn (cửa trời hé mở). Một khối liền (hai nửa tách đôi đọc ra quyển sách mở)
+    s.circle(12, 12.4, 11, 0xffe9a0, 40);
+    s.circle(12, 13, 8.6, 0xfff4c0, 40);
+    sdfShape(s, sdMinus(sdCircle(12, 5.6, 3.5), sdCircle(12, 5.6, 1.5)), 0xe8c860, 0x8a6a20);
+    sdfShape(s, sdBox(12, 14.8, 7.2, 5.6, 1), 0xe8c860, 0x8a6a20);
+    const crack = [
+      [12.4, 9.4],
+      [11.2, 12],
+      [13, 14],
+      [11.4, 16.4],
+      [12.6, 20.4],
+    ];
+    for (let i = 0; i + 1 < crack.length; i++)
+      s.line(crack[i][0], crack[i][1], crack[i + 1][0], crack[i + 1][1], 0xfff8dc, 1.6);
+    for (let i = 0; i + 1 < crack.length; i++)
+      s.line(crack[i][0], crack[i][1], crack[i + 1][0], crack[i + 1][1], 0xffffff, 0.8);
+    s.set(7.2, 12.4, 0xfff4c0, 230);
+    s.set(17, 17, 0xfff4c0, 230);
+  } else if (id === "an_dung_nhin") {
+    // Ấn Đứng Nhìn (#1703 lát 10-E, B vẽ trước 30/11; kỷ vật lựa chọn cuối, CHƯA vào `items.ts`): ấn đá xám dạng BA BẬC (hình bậc thang Vọng Thiên Đài, không giống hai ấn kia), một ngọn đèn nhỏ ở bậc cao nhất (người ngồi xem, không chọn thay ai)
+    s.circle(12, 12.4, 10.6, 0xb8b8c4, 22);
+    sdfShape(s, sdBox(12, 19, 9.4, 2.4, 0.6), 0x8a8a98, 0x3e3e4c);
+    sdfShape(s, sdBox(12, 15, 6.6, 2.4, 0.6), 0x9c9caa, 0x3e3e4c);
+    sdfShape(s, sdBox(12, 11.4, 3.8, 2.4, 0.6), 0xb0b0be, 0x3e3e4c);
+    s.circle(12, 5.6, 3.4, 0xffe9a0, 36);
+    s.circle(12, 5.6, 1.6, 0xffe9a0);
+    s.set(11.4, 5, 0xffffff, 240);
   } else if (id === "gai_doc_hat_vuong") {
     // Gai Độc Hạt Vương (#1663 lát 8-B1, B vẽ riêng 30/11): gai móc cong như ngạnh đuôi bọ cạp (từ đế giáp ở dưới trái vòng lên đỉnh rồi chúc mũi xuống), đen lục bóng, mũi nhọn ứa giọt độc xanh
     const arc = [];
@@ -7126,6 +7165,10 @@ function buildAtlas() {
     "manh_bia_chan_cua",
     // Vật phẩm cốt truyện chương 9 (#1703 lát 9-C, ảnh TẠM của A, B vẽ lại nếu muốn)
     "manh_tan_bia_kiem_trach",
+    // Ba kỷ vật của lựa chọn cuối (#1703 lát 10-E, B vẽ trước; CHƯA có trong `items.ts`: A thêm ở PR `shared/` riêng bằng ĐÚNG ba id)
+    "an_phong_tiep",
+    "an_mo_ra",
+    "an_dung_nhin",
     // Vật phẩm cốt truyện chương 10 (#1703 lát 10-C, ảnh TẠM của A, B vẽ lại nếu muốn)
     "manh_xich_phong_an",
     "la_kho_hinh_cua",
