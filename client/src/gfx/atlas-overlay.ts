@@ -135,7 +135,7 @@ export const DAI_THUA_PACK = defPack(
 );
 
 /**
- * Quái Độ Kiếp của Thiên Môn Hạ (chương 10; #1703 lát 10-A1, hình riêng của B ở #1701 / #1459): sáu quái thường (ba trùm thêm ở lát 10-A2). `maps` = `thien_mon_ha` (đăng ký ở #1718, A): vào Thiên Môn Hạ là xin gói ngay,
+ * Quái Độ Kiếp của Thiên Môn Hạ (chương 10; #1703 lát 10-A1, hình riêng của B ở #1701 / #1459): sáu quái thường + ba trùm (lát 10-A2). `maps` = `thien_mon_ha` (đăng ký ở #1718, A): vào Thiên Môn Hạ là xin gói ngay,
  * dù quái chưa sinh (`monsterCap` 0 tới lát 10-D) vì gói chỉ ~60 KB và để lần sinh đầu tiên không phải chờ. Bốn tàn ảnh dựng từ khung quái nguồn nhuộm xám băng, Hào Quang Linh và Xích Ảnh Thủ vẽ gốc.
  * Thêm loài thì thêm vào `kinds` + `TAN_ANH` / `MONSTER_PACKS` ở `gen-assets.mjs`.
  */
@@ -150,6 +150,10 @@ export const DO_KIEP_PACK = defPack(
     "hao_quang_linh",
     "xich_anh_thu",
     "tan_anh_hat",
+    // ba trùm Thiên Môn Hạ (lát 10-A2): Tàn Bằng Lão Tổ (trùm nhỏ), Hổ Hoàng Tàn Hồn, Tàn hồn Yêu Hoàng (trùm chương)
+    "tan_bang_lao_to",
+    "ho_hoang_tan_hon",
+    "tan_hon_yeu_hoang",
   ],
 );
 

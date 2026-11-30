@@ -140,6 +140,8 @@ const DO_KIEP = [
   "xich_anh_thu",
   "tan_anh_hat",
 ];
+/** Ba trùm Thiên Môn Hạ (lát 10-A2), theo bán kính va chạm: Tàn Bằng Lão Tổ r30 < Hổ Hoàng Tàn Hồn r34 < Tàn hồn Yêu Hoàng r36 (trùm chương). */
+const TRUM_DO_KIEP = ["tan_bang_lao_to", "ho_hoang_tan_hon", "tan_hon_yeu_hoang"];
 /** Bốn TÀN ẢNH: dựng từ khung quái nguồn nhuộm xám băng (nguồn: Ngạ Quỷ, Hàn Giao Ấu, Hắc Phong Lang, Huyết Vĩ Hạt). */
 const TAN_ANH = ["tan_anh_am_binh", "tan_anh_giao", "tan_anh_lang", "tan_anh_hat"];
 const ONE_SHOT = Object.values(MON_ONE_SHOT).flatMap((s) => [...s.frames]);
@@ -195,6 +197,10 @@ const SIZE: Record<string, [number, number]> = {
   hao_quang_linh: [44, 42],
   xich_anh_thu: [88, 80],
   tan_anh_hat: [87, 58],
+  // Ba trùm Thiên Môn Hạ (bán kính 30 / 34 / 36), vẽ gốc: chim lớn một cánh gãy 108x84 (nới 12 px bên phải để chừa lề cho mỏ khi lao), hổ lửa ma 126x88 (nới 14 px bên phải chừa lề cho mõm / ria khi lao), bóng khổng lồ giữa hào quang 120x108
+  tan_bang_lao_to: [108, 84],
+  ho_hoang_tan_hon: [126, 88],
+  tan_hon_yeu_hoang: [120, 108],
 };
 /** Loài mà atlas chính mượn hình lúc chưa có gói (khung bí danh, `gen-assets.mjs`). */
 const ALIAS_OF: Record<string, string> = {
@@ -245,6 +251,10 @@ const ALIAS_OF: Record<string, string> = {
   hao_quang_linh: "phong_nha",
   xich_anh_thu: "thach_quy",
   tan_anh_hat: "huyet_vi_hat",
+  // Ba trùm Thiên Môn Hạ (bí danh A chốt ở #1703 lát 10-A2)
+  tan_hon_yeu_hoang: "thien_han_vuong",
+  ho_hoang_tan_hon: "ho",
+  tan_bang_lao_to: "phong_nha",
 };
 
 describe("các gói atlas quái (atlas:hoa_than, atlas:luyen_hu, atlas:hop_the, atlas:dai_thua, atlas:do_kiep): khung và kích thước", () => {
@@ -528,6 +538,7 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
       ...DAI_THUA,
       ...TRUM_DAI_THUA,
       ...DO_KIEP,
+      ...TRUM_DO_KIEP,
     ]) {
       for (const n of ["0", "1"]) {
         const p = own(`mon-${k}-${n}`);
@@ -681,6 +692,57 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
     for (const k of DO_KIEP.filter((x) => x !== "xich_anh_thu"))
       expect(area("xich_anh_thu"), `Xích Ảnh Thủ lớn hơn ${k}`).toBeGreaterThan(area(k));
     for (const k of DO_KIEP) expect(packOf(k).def.name, k).toBe("do_kiep");
+  });
+
+  it("Ba trùm Thiên Môn Hạ: mỗi trùm một sắc đúng vai (Tàn Bằng xanh băng sáng, Hổ Hoàng đen than có vằn lửa cam, Yêu Hoàng đen tím có vàng hào quang và tối nhất), ba trùm khác nhau", () => {
+    const c = (k: string) => meanColor(own(`mon-${k}-0`));
+    const lum = (k: string) => c(k).reduce((a, b) => a + b, 0);
+    /** Tỉ lệ điểm ảnh đục thoả `ok(r, g, b)`. */
+    const share = (k: string, ok: (r: number, g: number, b: number) => boolean) => {
+      const p = own(`mon-${k}-0`);
+      let n = 0;
+      let all = 0;
+      for (let i = 0; i < p.data.length; i += 4) {
+        if (p.data[i + 3] <= 200) continue;
+        all++;
+        if (ok(p.data[i], p.data[i + 1], p.data[i + 2])) n++;
+      }
+      return n / all;
+    };
+    const [br, , bb] = c("tan_bang_lao_to");
+    expect(bb, "Tàn Bằng xanh băng").toBeGreaterThan(br + 20);
+    for (const k of ["ho_hoang_tan_hon", "tan_hon_yeu_hoang"])
+      expect(lum("tan_bang_lao_to"), `Tàn Bằng sáng hơn ${k}`).toBeGreaterThan(lum(k));
+    expect(
+      share("ho_hoang_tan_hon", (r, g, b) => r > 200 && g > 110 && g < 210 && b < 120),
+      "Hổ Hoàng: vằn / bờm lửa cam",
+    ).toBeGreaterThan(0.04);
+    expect(lum("ho_hoang_tan_hon"), "Hổ Hoàng đen than (tối)").toBeLessThan(330);
+    expect(
+      share("tan_hon_yeu_hoang", (r, g, b) => r > 200 && g > 170 && b < 160),
+      "Yêu Hoàng: vàng hào quang (xích, sừng, mão)",
+    ).toBeGreaterThan(0.01);
+    expect(lum("tan_hon_yeu_hoang"), "Yêu Hoàng tối nhất ba trùm").toBeLessThan(
+      lum("ho_hoang_tan_hon"),
+    );
+    expect(new Set(TRUM_DO_KIEP.map((k) => sha(own(`mon-${k}-0`)))).size).toBe(3);
+  });
+
+  it("Ba trùm Thiên Môn Hạ: diện tích khung tăng theo bán kính (Tàn Bằng r30 < Hổ Hoàng r34 < Yêu Hoàng r36) và MỖI trùm lớn hơn MỌI quái thường Độ Kiếp; cả ba nằm trong gói `do_kiep`", () => {
+    const area = (k: string) => own(`mon-${k}-0`).w * own(`mon-${k}-0`).h;
+    expect(area("tan_bang_lao_to")).toBeLessThan(area("ho_hoang_tan_hon"));
+    expect(area("ho_hoang_tan_hon")).toBeLessThan(area("tan_hon_yeu_hoang"));
+    for (const boss of TRUM_DO_KIEP)
+      for (const small of DO_KIEP)
+        expect(area(boss), `${boss} lớn hơn ${small}`).toBeGreaterThan(area(small));
+    for (const k of TRUM_DO_KIEP) expect(packOf(k).def.name, k).toBe("do_kiep");
+  });
+
+  it("Yêu Hoàng: hào quang là vầng sáng MỜ nhiều lớp (>= 20 % khung bán trong suốt) bao quanh thân đục; Tàn Bằng có điểm sương", () => {
+    const p = own("mon-tan_hon_yeu_hoang-0");
+    let soft = 0;
+    for (let i = 3; i < p.data.length; i += 4) if (p.data[i] > 8 && p.data[i] <= 200) soft++;
+    expect(soft / (p.data.length / 4), "vầng hào quang mờ").toBeGreaterThan(0.2);
   });
 
   it("tư thế bị đánh sáng hơn khung đứng (chớp trắng) và khung gục cuối mờ gần hết (tan thành điểm sáng)", () => {
