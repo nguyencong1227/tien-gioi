@@ -2592,6 +2592,11 @@ const BOOKS = {
   kinh_huyet_ma_thon_thien: [0xa02a2a, 0xffc8b8],
   kinh_am_hoa_thieu_cot: [0x4a3a3a, 0xe8a070],
   kinh_huyet_lao_khon_thien: [0x7a2a4a, 0xf0b8d0],
+  // Luyện Hư (#1663 lát 7-B2): sách của quái Triều Khư; băng lam nhạt (vùng băng), âm tím sẫm (đạn xuyên), thủy lục xám (giáp), âm đen xanh (trăng đen)
+  kinh_thai_am_han_vuc: [0x5f9fd0, 0xe6f4ff],
+  kinh_cuu_minh_truy_hon: [0x5a3a7a, 0xd0b0f0],
+  kinh_quy_xa_ho_the: [0x3f7f8f, 0xc8eef0],
+  kinh_am_nguyet_phuoc_hon: [0x2a2a4a, 0xa8b8f0],
   // Vô sắc (CT8 lát 3, A): bìa xám trắng, không dấu
   kinh_huyet_anh_xuyen_tam: [0x8a8f98, 0xe8ecf2],
   kinh_su_tu_hong: [0x9a9288, 0xf0e8d8],

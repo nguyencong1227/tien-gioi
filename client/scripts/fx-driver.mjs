@@ -143,6 +143,11 @@ export const FX_CAST_SKILLS = [
   "huyet_ma_thon_thien",
   "am_hoa_thieu_cot",
   "huyet_lao_khon_thien",
+  // Luyện Hư (#1663 lát 7-B2): bốn chiêu rơi từ quái Triều Khư (vùng băng, đạn âm xuyên, giáp thủy, bẫy trăng đen)
+  "thai_am_han_vuc",
+  "cuu_minh_truy_hon",
+  "quy_xa_ho_the",
+  "am_nguyet_phuoc_hon",
 ];
 
 /** Màu chữ (trùng `FX_COLOR` trong `recipes-combat.ts`; test đối chiếu). */

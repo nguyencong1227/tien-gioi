@@ -92,7 +92,11 @@ describe("ba trùm Giao Triều Khư (#1663 lát 7-A2)", () => {
     expect(avg("tram_uyen_lao_giao")).toBeGreaterThan(avg("han_giao_ho_ve"));
     // trùm chương Luyện Hư phải trên trùm chương Hóa Thần
     expect(avg("giao_hoang")).toBeGreaterThan(avg("huyet_ma_ho_phap"));
-    for (const d of DROP_TABLES.giao_hoang) expect(d.chance, d.itemId).toBe(1);
+    for (const d of DROP_TABLES.giao_hoang) {
+      // kinh quyển Luyện Hư (#1663 lát 7-B2) rơi theo xác suất (20-25 %), không chắc
+      if (ITEM_BY_ID[d.itemId].type === "book") continue;
+      expect(d.chance, d.itemId).toBe(1);
+    }
     for (const id of ["long_huyet_giao_vuong", "tram_uyen_lao_giao"])
       for (const d of DROP_TABLES[id]) {
         // xương long huyết (nguyên liệu rèn bộ VI, #1663 lát 7-B1) rơi CHẮC từ trùm nhỏ Long Huyết (đội chia nhau): chỉ đan / lân / sừng theo xác suất

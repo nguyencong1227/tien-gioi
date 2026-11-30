@@ -1373,3 +1373,13 @@ Chiêu gây sát thương: trung vị **1.17×**, cao nhất **1.40×** (1 mục
 | **Huyết Lao Khốn Thiên** | thuy | trap | khống chế | 9.0s | 0.018 | 1.13× | 1.36× |
 
 Chiêu gây sát thương: trung vị **1.24×**, cao nhất **1.32×** (1 mục tiêu).
+
+### Luyện Hư (4 chiêu)
+| Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
+|---|---|---|---|---:|---:|---:|---:|
+| **Thái Âm Hàn Vực** | bang | zone | khống chế | 9.0s | 0.018 | 1.11× | 1.24× |
+| **Cửu Minh Truy Hồn** | am | bolt | khống chế | 5.8s | 0.024 | 1.14× | 1.16× |
+| **Quy Xà Hộ Thể** | thuy | self | thủ | 14.0s | 0.010 | 0.95× | 1.04× |
+| **Ám Nguyệt Phược Hồn** | am | trap | khống chế | 10.0s | 0.017 | 1.10× | 1.16× |
+
+Chiêu gây sát thương: trung vị **1.11×**, cao nhất **1.14×** (1 mục tiêu).
