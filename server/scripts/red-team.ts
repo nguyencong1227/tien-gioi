@@ -32,6 +32,7 @@ import {
   PROTOCOL_VERSION,
   SECT_MSG,
   SOCIAL_MSG,
+  FINAL_CHOICE_MSG,
   roomNameOf,
   type ChatMsg,
 } from "@tien-gioi/shared";
@@ -110,6 +111,7 @@ export const EXPECTED_MESSAGE_TYPES = [
   // Luân hồi
   "soulBuy",
   "rebirth",
+  FINAL_CHOICE_MSG.choose, // #1703 lát 10-E: chọn một trong ba lựa chọn cuối của truyện (máy chủ kiểm nhiệm vụ đã trả, kiếp, id; ghi chân linh nguyên tử)
   // Nhịp tim ứng dụng (M4.2b)
   HEARTBEAT_MSG.ping,
 ] as const;
