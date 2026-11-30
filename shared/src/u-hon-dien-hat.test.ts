@@ -152,7 +152,7 @@ describe("quái Hợp Thể U Hồn Điện (#1663 lát 8-A)", () => {
     }
     const uh = MAPS.find((m) => m.id === "u_hon_dien");
     expect(uh, "u_hon_dien đã đăng ký (lát 7-D)").toBeDefined();
-    expect(Object.keys(uh!.monsterCap).length, "u_hon_dien: có quái sinh (lát 8-A3)").toBe(8);
+    expect(Object.keys(uh!.monsterCap ?? {}).length, "u_hon_dien: có quái sinh (lát 8-A3)").toBe(8);
   });
 
   it("bảng rơi có thật (đan cấp 3 tạm), tiền rơi hợp lệ, trung bình tăng theo `exp` trong nhóm Hạt và trên mọi quái thường Triều Khư; trùm chia cho đội (chắc), trùm nhỏ ít đan hơn trùm chương", () => {

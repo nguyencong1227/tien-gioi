@@ -131,7 +131,7 @@ describe("quái Luyện Hư Triều Khư (#1663 lát 7-A1)", () => {
     const tk = MAPS.find((map) => map.id === "trieu_khu");
     expect(tk, "bản đồ trieu_khu phải đã đăng ký (lát 7-D)").toBeDefined();
     expect(
-      Object.keys(tk!.monsterCap).length,
+      Object.keys(tk!.monsterCap ?? {}).length,
       "trieu_khu: có quái sinh (lát 7-A3)",
     ).toBeGreaterThan(0);
   });
