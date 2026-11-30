@@ -43,7 +43,7 @@ const BOSS_SITES: Array<{ map: GameMap; def: MonsterKind }> = [...MAPS, ...DUNGE
 );
 
 describe("chỗ sinh trùm trên bản đồ thật", () => {
-  it("có trùm ở các bản đồ thường đã có trùm (không bỏ sót bản đồ nào khi dữ liệu đổi): Lang Hoang có hai trùm (D1 #1466 lát B), Uy Vân Kinh có hai trùm (lát E chương 6)", () => {
+  it("có trùm ở các bản đồ thường đã có trùm (không bỏ sót bản đồ nào khi dữ liệu đổi): Lang Hoang có hai trùm (D1 #1466 lát B), Uy Vân Kinh có hai trùm (lát E chương 6), Triều Khư ba trùm (#1663 lát 7-A3), U Hồn Điện hai trùm (lát 8-A3)", () => {
     expect(BOSS_SITES.map((s) => `${s.map.def.id}:${s.def.id}`).sort()).toEqual(
       [
         "am_suong:hac_giao",
@@ -52,6 +52,11 @@ describe("chỗ sinh trùm trên bản đồ thật", () => {
         "lac_ha:mang",
         "lang_hoang:lang_vuong",
         "lang_hoang:thien_lang_vuong",
+        "trieu_khu:giao_hoang",
+        "trieu_khu:long_huyet_giao_vuong",
+        "trieu_khu:tram_uyen_lao_giao",
+        "u_hon_dien:hat_hoang_thu_lang",
+        "u_hon_dien:tu_sa_hat_vuong",
         "uy_van:huyet_hai_lao_ma",
         "uy_van:huyet_ma_ho_phap",
       ].sort(),
@@ -109,9 +114,12 @@ describe("chỗ sinh trùm: không có chỗ rộng thì quay về luật cũ (k
 
 describe("trùm đuổi người trên bản đồ thật, đường thẳng bị chặn", () => {
   for (const { map, def } of BOSS_SITES) {
-    it(`${map.def.id} / ${def.id}: 24 cặp (trùm, người) mà đường thẳng bị chặn: trùm tới tầm đánh trong 30 giây, không rút`, () => {
+    it(`${map.def.id} / ${def.id}: 24 cặp (trùm, người) mà đường thẳng bị chặn: trùm tới tầm đánh trong hạn (30 giây, dài hơn cho trùm chậm), không rút`, () => {
       const rnd = lcg(map.def.seed ^ 0x9e3779b9);
       const move = def.radius * 0.8;
+      // Hạn 30 giây cho trùm tốc độ thường (>= 100); trùm CHẬM (Hạt tộc, tốc độ 40-60, "bám chỗ" canh lăng) được hạn dài theo tỉ lệ vì đường vòng quanh vách của bản đồ sa mạc dài ~1.900 px (đo lát 8-A3:
+      // Hạt Hoàng 47 giây ở tốc độ 40). Trùm KẸT thật (không nhích tới, như cỡ 36 ở một chỗ hẹp) vẫn đỏ vì hạn chỉ dài thêm, không vô hạn.
+      const limitMs = Math.round(30_000 * Math.max(1, 100 / def.speed));
       let tried = 0;
       let guard = 0;
       const bad: string[] = [];
@@ -142,7 +150,7 @@ describe("trùm đuổi người trên bản đồ thật, đường thẳng b�
         const reach = def.attackRange + PLAYER_RADIUS;
         let ok = false;
         let evaded = false;
-        for (let t = 0; t < 30_000 && !ok && !evaded; t += 50) {
+        for (let t = 0; t < limitMs && !ok && !evaded; t += 50) {
           w.now += 50;
           tickMonsters(w, 0.05);
           ok = Math.hypot(m.x - p.x, m.y - p.y) <= reach;

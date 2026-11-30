@@ -33,7 +33,7 @@
   },
   {
    "name": "monsterCap",
-   "value": "{}"
+   "value": "{\"sa_hat\":16,\"thiet_giap_hat\":12,\"me_hat_ve\":10,\"huyet_vi_hat\":10,\"cuu_tiet_hat\":8,\"thien_doc_hat\":6,\"tu_sa_hat_vuong\":1,\"hat_hoang_thu_lang\":1}"
   },
   {
    "name": "handEdited",

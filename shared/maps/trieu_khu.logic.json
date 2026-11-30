@@ -33,7 +33,7 @@
   },
   {
    "name": "monsterCap",
-   "value": "{}"
+   "value": "{\"han_giao_au\":16,\"nich_hon\":12,\"thuy_thi\":10,\"hai_u_linh\":8,\"huyen_bang_giao\":10,\"han_giao_ho_ve\":6,\"tram_uyen_lao_giao\":1,\"long_huyet_giao_vuong\":1,\"giao_hoang\":1}"
   },
   {
    "name": "handEdited",

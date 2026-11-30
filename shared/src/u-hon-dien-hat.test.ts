@@ -90,8 +90,8 @@ describe("quái Hợp Thể U Hồn Điện (#1663 lát 8-A)", () => {
       expect(m.speed, `${m.id}: bám chỗ`).toBeLessThanOrEqual(60);
       expect(m.slam, `${m.id}: đập đất dự phòng khi BOSS_MOVES tắt`).toBeDefined();
     }
-    // bán kính theo danh sách B (r32 trùm nhỏ, r36 trùm chương)
-    expect([ts.radius, hh.radius]).toEqual([32, 36]);
+    // bán kính theo danh sách B (r32 trùm nhỏ, r36 trùm chương) trừ Hạt Hoàng đổi 36 -> 34 ở lát 8-A3 (trùm cỡ 36 kẹt ở một chỗ hẹp của bản đồ thật: `nav-real-maps.test.ts`)
+    expect([ts.radius, hh.radius]).toEqual([32, 34]);
   });
 
   it("`minDanger` loài thường tăng CÙNG `exp`, trong (0, 1), không trùng nhau; hai trùm sâu hơn mọi loài thường chọn lọc (Tử Sa 0,80 < Hạt Hoàng 0,90)", () => {
@@ -136,18 +136,23 @@ describe("quái Hợp Thể U Hồn Điện (#1663 lát 8-A)", () => {
     expect(182 * (s.windupMs / 1000)).toBeGreaterThan(s.radius);
   });
 
-  it("CHƯA SINH ở đâu: `MONSTER_CAP` mặc định 0, ngoài `WILD_MONSTERS`, không bản đồ nào khai `monsterCap` cho chúng (`u_hon_dien` đã đăng ký ở lát 7-D với `monsterCap` rỗng; lát 8-A3 khai)", () => {
+  it("CHỈ sinh ở U Hồn Điện (từ lát 8-A3): `MONSTER_CAP` mặc định 0, ngoài `WILD_MONSTERS`, `monsterCap` > 0 ở `u_hon_dien` và đúng 0 ở mọi bản đồ khác; mỗi trùm đúng một con", () => {
     for (const id of TAT_CA) {
       expect(MONSTER_CAP[id], `${id}: MONSTER_CAP mặc định`).toBe(0);
       expect(
         WILD_MONSTERS.some((m) => m.id === id),
         `${id}: WILD_MONSTERS`,
       ).toBe(false);
-      for (const map of MAPS) expect(getMap(map.id)!.monsterCapOf(id), `${id} @ ${map.id}`).toBe(0);
+      for (const map of MAPS) {
+        const cap = getMap(map.id)!.monsterCapOf(id);
+        if (map.id !== "u_hon_dien") expect(cap, `${id} @ ${map.id}`).toBe(0);
+        else if ((TRUM as readonly string[]).includes(id)) expect(cap, `${id} @ ${map.id}`).toBe(1);
+        else expect(cap, `${id} @ ${map.id}`).toBeGreaterThan(0);
+      }
     }
     const uh = MAPS.find((m) => m.id === "u_hon_dien");
     expect(uh, "u_hon_dien đã đăng ký (lát 7-D)").toBeDefined();
-    expect(uh!.monsterCap, "u_hon_dien: monsterCap rỗng").toEqual({});
+    expect(Object.keys(uh!.monsterCap ?? {}).length, "u_hon_dien: có quái sinh (lát 8-A3)").toBe(8);
   });
 
   it("bảng rơi có thật (đan cấp 3 tạm), tiền rơi hợp lệ, trung bình tăng theo `exp` trong nhóm Hạt và trên mọi quái thường Triều Khư; trùm chia cho đội (chắc), trùm nhỏ ít đan hơn trùm chương", () => {
