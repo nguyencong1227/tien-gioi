@@ -115,6 +115,15 @@ const HAT_THUONG = [
 ];
 /** Hai trùm Hạt: Tử Sa Hạt Vương (r32) < Hạt Hoàng Thủ Lăng (r36). */
 const TRUM_HAT = ["tu_sa_hat_vuong", "hat_hoang_thu_lang"];
+/** Sáu quái thường Đại Thừa của Kiếm Trạch (chương 9), theo bán kính va chạm: Kiếm Linh r13 < Âm Binh r14 = Cổ Chiến Khôi Binh r14 < Âm Tướng r16 < Thiết Giáp Âm Binh r22 < Cổ Chiến Khôi Lỗi r24. */
+const DAI_THUA = [
+  "kiem_linh",
+  "am_binh",
+  "co_chien_khoi_binh",
+  "am_tuong",
+  "thiet_giap_am_binh",
+  "co_chien_khoi_loi",
+];
 const ONE_SHOT = Object.values(MON_ONE_SHOT).flatMap((s) => [...s.frames]);
 const SIZE: Record<string, [number, number]> = {
   lang_vuong: [64, 58],
@@ -148,6 +157,13 @@ const SIZE: Record<string, [number, number]> = {
   thien_doc_hat: [88, 63],
   tu_sa_hat_vuong: [125, 88],
   hat_hoang_thu_lang: [149, 105],
+  // Quái Đại Thừa Kiếm Trạch (cỡ theo bán kính 14 / 14 / 13 / 22 / 16 / 24: dáng người nhân hệ số trên khung thiết kế 68x84, Kiếm Linh khung hẹp 52x78 vì hình thon; chừa lề phải cho tư thế lao)
+  am_binh: [44, 54],
+  co_chien_khoi_binh: [44, 54],
+  kiem_linh: [32, 48],
+  thiet_giap_am_binh: [68, 84],
+  am_tuong: [51, 63],
+  co_chien_khoi_loi: [75, 92],
 };
 /** Loài mà atlas chính mượn hình lúc chưa có gói (khung bí danh, `gen-assets.mjs`). */
 const ALIAS_OF: Record<string, string> = {
@@ -179,9 +195,16 @@ const ALIAS_OF: Record<string, string> = {
   thien_doc_hat: "doc_tuoc",
   tu_sa_hat_vuong: "hac_giao",
   hat_hoang_thu_lang: "thien_han_vuong",
+  // Quái Đại Thừa Kiếm Trạch (bí danh A chốt ở #1703 lát 9-A1; `nga_quy` / `thach_quy`... là loài mượn ở atlas chính)
+  am_binh: "nga_quy",
+  co_chien_khoi_binh: "han_lang",
+  kiem_linh: "phong_nha",
+  thiet_giap_am_binh: "thach_quy",
+  am_tuong: "cuong_thi",
+  co_chien_khoi_loi: "cot_tuong",
 };
 
-describe("các gói atlas quái (atlas:hoa_than, atlas:luyen_hu, atlas:hop_the): khung và kích thước", () => {
+describe("các gói atlas quái (atlas:hoa_than, atlas:luyen_hu, atlas:hop_the, atlas:dai_thua): khung và kích thước", () => {
   it("mỗi gói: PNG khớp tiêu đề JSON, trong trần 1024x1024 và đúng tên ảnh", () => {
     for (const { def, atlas, sheet } of PACKS) {
       expect(atlas.meta.image, def.name).toBe("atlas.png");
@@ -452,8 +475,8 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
     expect(area("hat_hoang_thu_lang")).toBeGreaterThan(area("giao_hoang"));
   });
 
-  it("Triều Khư và U Hồn Điện: khung chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng, như `drawMonsterPose`) KHÔNG cắt cụt đầu", () => {
-    for (const k of [...GIAO, ...HAI_LINH, ...TRUM_GIAO, ...HAT_THUONG, ...TRUM_HAT]) {
+  it("Triều Khư, U Hồn Điện và Kiếm Trạch: khung chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng, như `drawMonsterPose`) KHÔNG cắt cụt đầu", () => {
+    for (const k of [...GIAO, ...HAI_LINH, ...TRUM_GIAO, ...HAT_THUONG, ...TRUM_HAT, ...DAI_THUA]) {
       for (const n of ["0", "1"]) {
         const p = own(`mon-${k}-${n}`);
         let xMax = 0;
@@ -465,6 +488,45 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
         expect(lunged, `${k}-${n}: mép phải sau khi lao`).toBeLessThanOrEqual(p.w - 1);
       }
     }
+  });
+
+  it("Quái Đại Thừa Kiếm Trạch: mỗi loài một sắc đúng vai (Âm Binh xanh lạnh, Cổ Chiến Khôi Binh xám thép, Kiếm Linh bạc xanh, Thiết Giáp Âm Binh xanh sắt sẫm, Âm Tướng tím, Cổ Chiến Khôi Lỗi vàng đồng), sáu loài khác nhau và khác bí danh mượn", () => {
+    const c = (k: string) => meanColor(own(`mon-${k}-0`));
+    const lum = (k: string) => c(k).reduce((a, b) => a + b, 0);
+    const [ar, , ab] = c("am_binh");
+    expect(ab, "Âm Binh xanh lạnh").toBeGreaterThan(ar + 15);
+    const [kr, kg, kb] = c("co_chien_khoi_binh");
+    expect(Math.max(kr, kg, kb) - Math.min(kr, kg, kb), "Khôi Binh xám thép (ít sắc)").toBeLessThan(
+      15,
+    );
+    const [lr, , lb] = c("kiem_linh");
+    expect(lb, "Kiếm Linh bạc xanh").toBeGreaterThan(lr + 12);
+    expect(lum("kiem_linh"), "Kiếm Linh sáng hơn Âm Binh").toBeGreaterThan(lum("am_binh"));
+    const [tr, , tb] = c("thiet_giap_am_binh");
+    expect(tb, "Thiết Giáp Âm Binh xanh sắt").toBeGreaterThan(tr + 15);
+    expect(lum("thiet_giap_am_binh"), "Thiết Giáp sẫm hơn Khôi Binh").toBeLessThan(
+      lum("co_chien_khoi_binh"),
+    );
+    const [ur, ug, ub] = c("am_tuong");
+    expect(ub, "Âm Tướng tím").toBeGreaterThan(ug + 20);
+    expect(ur).toBeGreaterThan(ug + 10);
+    const [gr, gg, gb] = c("co_chien_khoi_loi");
+    expect(gr, "Khôi Lỗi vàng đồng").toBeGreaterThan(gb + 40);
+    expect(gg).toBeGreaterThan(gb + 25);
+    expect(new Set(DAI_THUA.map((k) => sha(own(`mon-${k}-0`)))).size).toBe(6);
+  });
+
+  it("Quái Đại Thừa Kiếm Trạch: diện tích khung tăng theo bán kính (Kiếm Linh r13 < Âm Binh r14 = Cổ Chiến Khôi Binh r14 < Âm Tướng r16 < Thiết Giáp Âm Binh r22 < Cổ Chiến Khôi Lỗi r24) và Khôi Lỗi lớn hơn mọi quái Đại Thừa khác", () => {
+    const area = (k: string) => own(`mon-${k}-0`).w * own(`mon-${k}-0`).h;
+    expect(area("kiem_linh")).toBeLessThan(area("am_binh"));
+    expect(area("am_binh")).toBe(area("co_chien_khoi_binh"));
+    expect(area("co_chien_khoi_binh")).toBeLessThan(area("am_tuong"));
+    expect(area("am_tuong")).toBeLessThan(area("thiet_giap_am_binh"));
+    expect(area("thiet_giap_am_binh")).toBeLessThan(area("co_chien_khoi_loi"));
+    for (const k of DAI_THUA.filter((x) => x !== "co_chien_khoi_loi"))
+      expect(area("co_chien_khoi_loi"), k).toBeGreaterThan(area(k));
+    // hai gói riêng: không loài nào của Đại Thừa nằm ở gói khác (một loài chỉ thuộc MỘT gói)
+    for (const k of DAI_THUA) expect(packOf(k).def.name, k).toBe("dai_thua");
   });
 
   it("tư thế bị đánh sáng hơn khung đứng (chớp trắng) và khung gục cuối mờ gần hết (tan thành điểm sáng)", () => {
