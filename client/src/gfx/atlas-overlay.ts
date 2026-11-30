@@ -134,12 +134,32 @@ export const DAI_THUA_PACK = defPack(
   ],
 );
 
+/**
+ * Quái Độ Kiếp của Thiên Môn Hạ (chương 10; #1703 lát 10-A1, hình riêng của B ở #1701 / #1459): sáu quái thường (ba trùm thêm ở lát 10-A2). `maps` = `thien_mon_ha` (đăng ký ở #1718, A): vào Thiên Môn Hạ là xin gói ngay,
+ * dù quái chưa sinh (`monsterCap` 0 tới lát 10-D) vì gói chỉ ~60 KB và để lần sinh đầu tiên không phải chờ. Bốn tàn ảnh dựng từ khung quái nguồn nhuộm xám băng, Hào Quang Linh và Xích Ảnh Thủ vẽ gốc.
+ * Thêm loài thì thêm vào `kinds` + `TAN_ANH` / `MONSTER_PACKS` ở `gen-assets.mjs`.
+ */
+export const DO_KIEP_PACK = defPack(
+  "do_kiep",
+  "atlas-do-kiep",
+  ["thien_mon_ha"],
+  [
+    "tan_anh_am_binh",
+    "tan_anh_giao",
+    "tan_anh_lang",
+    "hao_quang_linh",
+    "xich_anh_thu",
+    "tan_anh_hat",
+  ],
+);
+
 /** Mọi gói atlas quái (thứ tự không quan trọng; một loài chỉ thuộc MỘT gói, test canh). */
 export const MONSTER_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
   HOA_THAN_PACK,
   LUYEN_HU_PACK,
   HOP_THE_PACK,
   DAI_THUA_PACK,
+  DO_KIEP_PACK,
 ];
 
 // Tên cũ của gói Hóa Thần (tệp kiểm Chrome thật `check-atlas-hoa-than.mjs`, test) giữ nguyên làm lối tắt tới `HOA_THAN_PACK`

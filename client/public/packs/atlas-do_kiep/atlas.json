@@ -1,0 +1,1215 @@
+{
+  "frames": {
+    "mon-tan_anh_am_binh-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 46
+      }
+    },
+    "mon-tan_anh_am_binh": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 46
+      }
+    },
+    "mon-tan_anh_am_binh-1": {
+      "frame": {
+        "x": 56,
+        "y": 2,
+        "w": 52,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 46
+      }
+    },
+    "mon-tan_anh_am_binh-atk-0": {
+      "frame": {
+        "x": 110,
+        "y": 2,
+        "w": 52,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 46
+      }
+    },
+    "mon-tan_anh_am_binh-atk-1": {
+      "frame": {
+        "x": 164,
+        "y": 2,
+        "w": 52,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 46
+      }
+    },
+    "mon-tan_anh_am_binh-hurt": {
+      "frame": {
+        "x": 218,
+        "y": 2,
+        "w": 52,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 46
+      }
+    },
+    "mon-tan_anh_am_binh-die-0": {
+      "frame": {
+        "x": 272,
+        "y": 2,
+        "w": 52,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 46
+      }
+    },
+    "mon-tan_anh_am_binh-die-1": {
+      "frame": {
+        "x": 326,
+        "y": 2,
+        "w": 52,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 46
+      }
+    },
+    "mon-tan_anh_am_binh-die-2": {
+      "frame": {
+        "x": 380,
+        "y": 2,
+        "w": 52,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 46
+      }
+    },
+    "mon-tan_anh_am_binh-die-3": {
+      "frame": {
+        "x": 434,
+        "y": 2,
+        "w": 52,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 46
+      }
+    },
+    "mon-tan_anh_giao-0": {
+      "frame": {
+        "x": 488,
+        "y": 2,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_giao": {
+      "frame": {
+        "x": 488,
+        "y": 2,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_giao-1": {
+      "frame": {
+        "x": 548,
+        "y": 2,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_giao-atk-0": {
+      "frame": {
+        "x": 608,
+        "y": 2,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_giao-atk-1": {
+      "frame": {
+        "x": 668,
+        "y": 2,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_giao-hurt": {
+      "frame": {
+        "x": 728,
+        "y": 2,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_giao-die-0": {
+      "frame": {
+        "x": 788,
+        "y": 2,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_giao-die-1": {
+      "frame": {
+        "x": 848,
+        "y": 2,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_giao-die-2": {
+      "frame": {
+        "x": 908,
+        "y": 2,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_giao-die-3": {
+      "frame": {
+        "x": 2,
+        "y": 50,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_lang-0": {
+      "frame": {
+        "x": 62,
+        "y": 50,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_lang": {
+      "frame": {
+        "x": 62,
+        "y": 50,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_lang-1": {
+      "frame": {
+        "x": 122,
+        "y": 50,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_lang-atk-0": {
+      "frame": {
+        "x": 182,
+        "y": 50,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_lang-atk-1": {
+      "frame": {
+        "x": 242,
+        "y": 50,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_lang-hurt": {
+      "frame": {
+        "x": 302,
+        "y": 50,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_lang-die-0": {
+      "frame": {
+        "x": 362,
+        "y": 50,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_lang-die-1": {
+      "frame": {
+        "x": 422,
+        "y": 50,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_lang-die-2": {
+      "frame": {
+        "x": 482,
+        "y": 50,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-tan_anh_lang-die-3": {
+      "frame": {
+        "x": 542,
+        "y": 50,
+        "w": 58,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 44
+      }
+    },
+    "mon-hao_quang_linh-0": {
+      "frame": {
+        "x": 602,
+        "y": 50,
+        "w": 44,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 42
+      }
+    },
+    "mon-hao_quang_linh": {
+      "frame": {
+        "x": 602,
+        "y": 50,
+        "w": 44,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 42
+      }
+    },
+    "mon-hao_quang_linh-1": {
+      "frame": {
+        "x": 648,
+        "y": 50,
+        "w": 44,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 42
+      }
+    },
+    "mon-hao_quang_linh-atk-0": {
+      "frame": {
+        "x": 694,
+        "y": 50,
+        "w": 44,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 42
+      }
+    },
+    "mon-hao_quang_linh-atk-1": {
+      "frame": {
+        "x": 740,
+        "y": 50,
+        "w": 44,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 42
+      }
+    },
+    "mon-hao_quang_linh-hurt": {
+      "frame": {
+        "x": 786,
+        "y": 50,
+        "w": 44,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 42
+      }
+    },
+    "mon-hao_quang_linh-die-0": {
+      "frame": {
+        "x": 832,
+        "y": 50,
+        "w": 44,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 42
+      }
+    },
+    "mon-hao_quang_linh-die-1": {
+      "frame": {
+        "x": 878,
+        "y": 50,
+        "w": 44,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 42
+      }
+    },
+    "mon-hao_quang_linh-die-2": {
+      "frame": {
+        "x": 924,
+        "y": 50,
+        "w": 44,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 42
+      }
+    },
+    "mon-hao_quang_linh-die-3": {
+      "frame": {
+        "x": 970,
+        "y": 50,
+        "w": 44,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 42
+      }
+    },
+    "mon-xich_anh_thu-0": {
+      "frame": {
+        "x": 2,
+        "y": 96,
+        "w": 88,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 88,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 80
+      }
+    },
+    "mon-xich_anh_thu": {
+      "frame": {
+        "x": 2,
+        "y": 96,
+        "w": 88,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 88,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 80
+      }
+    },
+    "mon-xich_anh_thu-1": {
+      "frame": {
+        "x": 92,
+        "y": 96,
+        "w": 88,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 88,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 80
+      }
+    },
+    "mon-xich_anh_thu-atk-0": {
+      "frame": {
+        "x": 182,
+        "y": 96,
+        "w": 88,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 88,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 80
+      }
+    },
+    "mon-xich_anh_thu-atk-1": {
+      "frame": {
+        "x": 272,
+        "y": 96,
+        "w": 88,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 88,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 80
+      }
+    },
+    "mon-xich_anh_thu-hurt": {
+      "frame": {
+        "x": 362,
+        "y": 96,
+        "w": 88,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 88,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 80
+      }
+    },
+    "mon-xich_anh_thu-die-0": {
+      "frame": {
+        "x": 452,
+        "y": 96,
+        "w": 88,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 88,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 80
+      }
+    },
+    "mon-xich_anh_thu-die-1": {
+      "frame": {
+        "x": 542,
+        "y": 96,
+        "w": 88,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 88,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 80
+      }
+    },
+    "mon-xich_anh_thu-die-2": {
+      "frame": {
+        "x": 632,
+        "y": 96,
+        "w": 88,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 88,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 80
+      }
+    },
+    "mon-xich_anh_thu-die-3": {
+      "frame": {
+        "x": 722,
+        "y": 96,
+        "w": 88,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 88,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 80
+      }
+    },
+    "mon-tan_anh_hat-0": {
+      "frame": {
+        "x": 812,
+        "y": 96,
+        "w": 87,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 58
+      }
+    },
+    "mon-tan_anh_hat": {
+      "frame": {
+        "x": 812,
+        "y": 96,
+        "w": 87,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 58
+      }
+    },
+    "mon-tan_anh_hat-1": {
+      "frame": {
+        "x": 901,
+        "y": 96,
+        "w": 87,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 58
+      }
+    },
+    "mon-tan_anh_hat-atk-0": {
+      "frame": {
+        "x": 2,
+        "y": 178,
+        "w": 87,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 58
+      }
+    },
+    "mon-tan_anh_hat-atk-1": {
+      "frame": {
+        "x": 91,
+        "y": 178,
+        "w": 87,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 58
+      }
+    },
+    "mon-tan_anh_hat-hurt": {
+      "frame": {
+        "x": 180,
+        "y": 178,
+        "w": 87,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 58
+      }
+    },
+    "mon-tan_anh_hat-die-0": {
+      "frame": {
+        "x": 269,
+        "y": 178,
+        "w": 87,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 58
+      }
+    },
+    "mon-tan_anh_hat-die-1": {
+      "frame": {
+        "x": 358,
+        "y": 178,
+        "w": 87,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 58
+      }
+    },
+    "mon-tan_anh_hat-die-2": {
+      "frame": {
+        "x": 447,
+        "y": 178,
+        "w": 87,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 58
+      }
+    },
+    "mon-tan_anh_hat-die-3": {
+      "frame": {
+        "x": 536,
+        "y": 178,
+        "w": 87,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 58
+      }
+    }
+  },
+  "meta": {
+    "app": "client/scripts/gen-assets.mjs",
+    "version": "1.0",
+    "image": "atlas.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1024,
+      "h": 240
+    },
+    "scale": "1"
+  }
+}
