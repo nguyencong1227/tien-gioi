@@ -45,6 +45,7 @@ import {
   TICK_MS,
   TRAVEL_COOLDOWN_MS,
   buyPrice,
+  MAPS,
   getMap,
   isArenaMap,
   roomNameOf,
@@ -373,7 +374,8 @@ const NA_REST_BELOW_MP = 0.2;
 const NA_RESUME_HP = 0.95;
 const NA_RESUME_MP = 0.9;
 
-const SOAK_MAP_IDS = ["lac_ha", "hac_phong", "am_suong", "han_van", "lang_hoang", "uy_van"];
+/** Bản đồ xuất phát của bot "travel": MỌI bản đồ thường đã đăng ký (`MAPS`), để bản đồ mới (Triều Khư, U Hồn Điện từ #1673) tự vào soak. */
+const SOAK_MAP_IDS: readonly string[] = MAPS.map((d) => d.id);
 
 /**
  * 15 toạ độ an toàn (isPositionSafe = true, không bị chặn bởi cây/đá) nằm sâu trong vùng nguy hiểm cao
@@ -398,8 +400,8 @@ const BOSS_HUNTER_SPOTS: readonly { x: number; y: number }[] = [
 ];
 
 /**
- * Bản đồ xuất phát của bot. Mọi vai đều ở Lạc Hà, trừ các bot "travel": phân bổ trải đều qua bốn bản đồ
- * (Lạc Hà, Hắc Phong, Âm Sương, Hàn Vân) sát các cổng chuyển cảnh để soak có người qua lại giữa mọi cặp bản đồ (M7.10 #511),
+ * Bản đồ xuất phát của bot. Mọi vai đều ở Lạc Hà, trừ các bot "travel": phân bổ trải đều qua mọi bản đồ thường
+ * (`SOAK_MAP_IDS` = `MAPS`) sát các cổng chuyển cảnh để soak có người qua lại giữa mọi cặp bản đồ (M7.10 #511),
  * và bot săn trùm khi bật `--boss`: xuất phát ở Hắc Phong Cốc nơi có 6 Xích Mãng.
  */
 function startMapOf(role: BotRole, index: number, isBossHunter = false): GameMap {
