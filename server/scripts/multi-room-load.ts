@@ -1,6 +1,7 @@
 // Đo lường hiệu năng và bộ nhớ đa phòng (Issue #1470 [75-C1]):
-// 1. Mở 6 phòng thế giới thường (Lạc Hà, Hắc Phong, Âm Sương, Hàn Vân, Lang Hoang, Uy Vân Kinh)
-// 2. Mở thêm 1 phòng bí cảnh (Linh Hư) và 4 phòng đấu trường (arena_*) -> tổng cộng 11 phòng đồng thời (10+ phòng).
+// 1. Mở MỌI phòng thế giới thường đã đăng ký (`MAPS`: từ #1673 là tám, Lạc Hà, Hắc Phong, Âm Sương, Hàn Vân, Lang Hoang, Uy Vân Kinh,
+//    Triều Khư, U Hồn Điện; bản đồ mới đăng ký tự vào đo, không còn danh sách viết cứng)
+// 2. Mở thêm 1 phòng bí cảnh (Linh Hư) và 4 phòng đấu trường (arena_*) -> tổng cộng MAPS.length + 5 phòng đồng thời (13 phòng khi có tám bản đồ).
 // 3. Đo VmRSS (RAM), thời gian tick CPU, byte/tick khi đông người ở trạm và ở vùng hoang dã.
 import { mkdtempSync, rmSync } from "node:fs";
 import { randomBytes } from "node:crypto";
@@ -13,10 +14,12 @@ import {
   AMBUSH_MSG,
   DEFAULT_MAP_ID,
   LINH_HU_ID,
+  MAPS,
   PROTOCOL_VERSION,
   getMap,
   roomNameOf,
   type AmbushOfferMsg,
+  type GameMap,
 } from "@tien-gioi/shared";
 import { Client, type Room } from "colyseus.js";
 import { Server, matchMaker } from "colyseus";
@@ -43,6 +46,30 @@ function byteLengthOf(data: unknown): number {
   if (typeof (data as any)?.byteLength === "number") return (data as any).byteLength;
   if (typeof data === "string") return Buffer.byteLength(data);
   return 0;
+}
+
+/**
+ * Chỗ đứng "vùng quái" cho bot ngoài trấn: thử bốn hướng cách tâm trấn 800 px, giữ ô đi được, nằm trong bản đồ, ngoài khu an toàn,
+ * và chọn chỗ có `dangerAt` cao nhất. Thay cho luật viết cứng "x + 800, riêng Uy Vân y - 800" để bản đồ mới (trấn ở rìa nam như
+ * Triều Khư / U Hồn Điện) không bị đặt bot ra ngoài bản đồ hay lên ô chặn.
+ */
+export function wildSpotOf(map: GameMap, dist = 800): { x: number; y: number } {
+  const { x: tx, y: ty } = map.townPx;
+  let best: { x: number; y: number; danger: number } | undefined;
+  for (const [dx, dy] of [
+    [dist, 0],
+    [0, -dist],
+    [-dist, 0],
+    [0, dist],
+  ] as const) {
+    const x = tx + dx;
+    const y = ty + dy;
+    if (x < 64 || y < 64 || x > map.worldW - 64 || y > map.worldH - 64) continue;
+    if (map.isBlockedPx(x, y) || map.inTown(x, y)) continue;
+    const danger = map.dangerAt(x, y);
+    if (!best || danger > best.danger) best = { x, y, danger };
+  }
+  return best ?? { x: tx, y: ty };
 }
 
 function hookBotClient(room: Room, name: string, mapId: string, isTown: boolean): BotClient {
@@ -76,8 +103,12 @@ export interface MultiRoomReport {
   timestamp: string;
   roomCount: number;
   rssBaseMb: number;
-  rss6RoomsMb: number;
-  rss11RoomsMb: number;
+  /** Số phòng thế giới thường đã mở (= `MAPS.length`) */
+  worldRoomCount: number;
+  /** VmRSS sau khi mở mọi phòng thế giới thường */
+  rssWorldRoomsMb: number;
+  /** VmRSS sau khi mở đủ mọi phòng (thế giới + bí cảnh + đấu trường) */
+  rssAllRoomsMb: number;
   tickAvgMs: number;
   tickP95Ms: number;
   tickMaxMs: number;
@@ -127,9 +158,11 @@ export async function runMultiRoomLoadTest(durationSec = 10): Promise<MultiRoomR
   const secretOf = (name: string) => `bot_secret_loadtest_${name.replace(/\s+/g, "")}`;
 
   try {
-    // 1. Mở 6 phòng thế giới thường
-    console.log(`\n>>> GIAI ĐOẠN 1: Mở 6 phòng thế giới thường (MAPS)...`);
-    const worldMapIds = ["lac_ha", "hac_phong", "am_suong", "han_van", "lang_hoang", "uy_van"];
+    // 1. Mở mọi phòng thế giới thường đã đăng ký
+    const worldMapIds = MAPS.map((d) => d.id);
+    console.log(
+      `\n>>> GIAI ĐOẠN 1: Mở ${worldMapIds.length} phòng thế giới thường (MAPS: ${worldMapIds.join(", ")})...`,
+    );
     for (let i = 0; i < worldMapIds.length; i++) {
       const mapId = worldMapIds[i];
       const rName = roomNameOf(mapId);
@@ -137,9 +170,8 @@ export async function runMultiRoomLoadTest(durationSec = 10): Promise<MultiRoomR
       const mapShort = mapId.replace(/_/g, "").slice(0, 4);
       for (let b = 1; b <= 4; b++) {
         const botName = `Bot ${mapShort} ${b}`;
-        const isUyVan = mapId === "uy_van";
-        const spawnX = (getMap(mapId)?.townPx.x ?? 1000) + (b > 2 && !isUyVan ? 800 : 0);
-        const spawnY = (getMap(mapId)?.townPx.y ?? 1000) - (b > 2 && isUyVan ? 800 : 0);
+        const gm = getMap(mapId)!;
+        const { x: spawnX, y: spawnY } = b > 2 ? wildSpotOf(gm) : gm.townPx;
         await savePlayer({
           name: botName,
           secretHash: hashSecret(secretOf(botName)),
@@ -167,9 +199,9 @@ export async function runMultiRoomLoadTest(durationSec = 10): Promise<MultiRoomR
     }
 
     await sleep(2000);
-    const rss6RoomsMb = Math.round(process.memoryUsage().rss / 1024 / 1024);
+    const rssWorldRoomsMb = Math.round(process.memoryUsage().rss / 1024 / 1024);
     console.log(
-      `[RAM] Sau khi mở 6 phòng thế giới thường: ${rss6RoomsMb} MB (tăng ${rss6RoomsMb - rssBaseMb} MB)`,
+      `[RAM] Sau khi mở ${worldMapIds.length} phòng thế giới thường: ${rssWorldRoomsMb} MB (tăng ${rssWorldRoomsMb - rssBaseMb} MB)`,
     );
 
     // 2. Mở 4 phòng đấu trường (arena) qua cơ chế ambush trên 4 map khác nhau
@@ -339,11 +371,11 @@ export async function runMultiRoomLoadTest(durationSec = 10): Promise<MultiRoomR
     }
 
     await sleep(2000);
-    const rss11RoomsMb = Math.round(process.memoryUsage().rss / 1024 / 1024);
+    const rssAllRoomsMb = Math.round(process.memoryUsage().rss / 1024 / 1024);
     const allListings = await matchMaker.query({});
     const activeRoomsCount = allListings.length;
     console.log(
-      `\n[RAM TỔNG] Sau khi mở ${activeRoomsCount} phòng đồng thời: ${rss11RoomsMb} MB (tăng ${rss11RoomsMb - rssBaseMb} MB)`,
+      `\n[RAM TỔNG] Sau khi mở ${activeRoomsCount} phòng đồng thời: ${rssAllRoomsMb} MB (tăng ${rssAllRoomsMb - rssBaseMb} MB)`,
     );
 
     // 4. Đo đạc ổn định trong durationSec
@@ -428,8 +460,9 @@ export async function runMultiRoomLoadTest(durationSec = 10): Promise<MultiRoomR
       timestamp: new Date().toISOString(),
       roomCount: activeRoomsCount,
       rssBaseMb,
-      rss6RoomsMb,
-      rss11RoomsMb,
+      worldRoomCount: worldMapIds.length,
+      rssWorldRoomsMb,
+      rssAllRoomsMb,
       tickAvgMs,
       tickP95Ms,
       tickMaxMs,
@@ -453,13 +486,13 @@ if (process.argv[1]?.endsWith("multi-room-load.ts")) {
     console.log(`Số phòng hoạt động đồng thời:  ${rep.roomCount}`);
     console.log(`RAM cơ sở (0 phòng):           ${rep.rssBaseMb} MB`);
     console.log(
-      `RAM 6 phòng world thường:       ${rep.rss6RoomsMb} MB (+${rep.rss6RoomsMb - rep.rssBaseMb} MB)`,
+      `RAM ${rep.worldRoomCount} phòng world thường:       ${rep.rssWorldRoomsMb} MB (+${rep.rssWorldRoomsMb - rep.rssBaseMb} MB)`,
     );
     console.log(
-      `RAM 11 phòng (10+ phòng):       ${rep.rss11RoomsMb} MB (+${rep.rss11RoomsMb - rep.rssBaseMb} MB, TB ~${((rep.rss11RoomsMb - rep.rssBaseMb) / rep.roomCount).toFixed(1)} MB/phòng)`,
+      `RAM ${rep.roomCount} phòng (đủ mọi loại):  ${rep.rssAllRoomsMb} MB (+${rep.rssAllRoomsMb - rep.rssBaseMb} MB, TB ~${((rep.rssAllRoomsMb - rep.rssBaseMb) / rep.roomCount).toFixed(1)} MB/phòng)`,
     );
     console.log(
-      `Thời gian xử lý tick tổng:     TB ${rep.tickAvgMs} ms, p95 ${rep.tickP95Ms} ms, max ${rep.tickMaxMs} ms (ngân sách < 10 ms: ✅ ĐẠT)`,
+      `Thời gian xử lý tick tổng:     TB ${rep.tickAvgMs} ms, p95 ${rep.tickP95Ms} ms, max ${rep.tickMaxMs} ms (ngân sách < 10 ms: ${rep.tickP95Ms < 10 ? "✅ ĐẠT" : "❌ VƯỢT"})`,
     );
     console.log("\nBảng chi tiết các bản đồ & phòng:");
     console.log(
