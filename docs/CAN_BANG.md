@@ -948,6 +948,67 @@ Tổng phí rèn bộ VII **625,632** Linh thạch = **1.8 giờ** thu nhập S�
 
 **Đọc bảng.** Bộ VII trả đủ từ Hợp Thể Sơ kỳ (dư 588,352 cuối bậc). Sơ kỳ kiếm 459,599 trong 77 phút.
 
+## Đại Thừa sau nội dung (#1703, kinh tế chương 9)
+
+Tính SỐNG từ `shared/` bằng mô hình ở trên (như mục Hóa Thần). Sáu loài Kiếm Trạch (`docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 3): Kiếm Linh, Cổ Chiến Khôi Binh, Âm Binh, Thiết Giáp Âm Binh, Âm Tướng, Cổ Chiến Khôi Lỗi. Trùm ở mục "Trùm nhiều chiêu trên dữ liệu thật".
+
+### 1. Săn solo (tu vi / giờ, Linh thạch / giờ gồm bán đồ rơi, con / giờ, khí huyết mất / trận)
+
+Chỗ AN TOÀN solo (mất <= 50 % khí huyết / trận) đầu tiên của từng loài: Kiếm Linh từ Trung kỳ; Cổ Chiến Khôi Binh từ Sơ kỳ; Âm Binh từ Sơ kỳ; Thiết Giáp Âm Binh từ Sơ kỳ; Âm Tướng không bậc nào; Cổ Chiến Khôi Lỗi từ Hậu kỳ. Đây là căn cứ chọn `minRealm` của bước giết trong nhiệm vụ chương 7-8.
+
+| Bậc | Loài | Tu vi / giờ | Linh thạch / giờ | Con / giờ | Khí huyết mất |
+|---|---|---:|---:|---:|---:|
+| Đại Thừa Sơ kỳ | Kiếm Linh | không an toàn solo (52% khí huyết / trận) | – | – | – |
+| Đại Thừa Sơ kỳ | Cổ Chiến Khôi Binh | 251,827,288 | 1,361,251 | 164 | 34% |
+| Đại Thừa Sơ kỳ | Âm Binh | 248,751,255 | 1,050,366 | 171 | 30% |
+| Đại Thừa Sơ kỳ | Thiết Giáp Âm Binh | 256,751,604 | 781,432 | 81 | 44% |
+| Đại Thừa Sơ kỳ | Âm Tướng | không an toàn solo (87% khí huyết / trận) | – | – | – |
+| Đại Thừa Sơ kỳ | Cổ Chiến Khôi Lỗi | không an toàn solo (70% khí huyết / trận) | – | – | – |
+| Đại Thừa Trung kỳ | Kiếm Linh | 311,713,087 | 1,760,276 | 158 | 40% |
+| Đại Thừa Trung kỳ | Cổ Chiến Khôi Binh | 277,228,888 | 1,498,560 | 180 | 26% |
+| Đại Thừa Trung kỳ | Âm Binh | 272,548,776 | 1,150,853 | 187 | 24% |
+| Đại Thừa Trung kỳ | Thiết Giáp Âm Binh | 287,947,478 | 876,378 | 91 | 34% |
+| Đại Thừa Trung kỳ | Âm Tướng | không an toàn solo (68% khí huyết / trận) | – | – | – |
+| Đại Thừa Trung kỳ | Cổ Chiến Khôi Lỗi | không an toàn solo (54% khí huyết / trận) | – | – | – |
+| Đại Thừa Hậu kỳ | Kiếm Linh | 346,510,507 | 1,956,782 | 176 | 31% |
+| Đại Thừa Hậu kỳ | Cổ Chiến Khôi Binh | 302,850,484 | 1,637,058 | 197 | 20% |
+| Đại Thừa Hậu kỳ | Âm Binh | 296,372,453 | 1,251,451 | 204 | 18% |
+| Đại Thừa Hậu kỳ | Thiết Giáp Âm Binh | 322,058,164 | 980,195 | 101 | 26% |
+| Đại Thừa Hậu kỳ | Âm Tướng | không an toàn solo (52% khí huyết / trận) | – | – | – |
+| Đại Thừa Hậu kỳ | Cổ Chiến Khôi Lỗi | 330,765,103 | 2,269,349 | 82 | 42% |
+
+### 2. Nhịp cả cảnh giới Đại Thừa (phút; có chuỗi nhiệm vụ hiện có, có đột phá thất bại)
+
+Tổng: **5.6 giờ** solo.
+
+| Bậc | Thanh | Nguồn tốt nhất | Phút |
+|---|---:|---|---:|
+| Đại Thừa Sơ kỳ | 373,248,000 | Thiết Giáp Âm Binh | 80.1 |
+| Đại Thừa Trung kỳ | 429,235,200 | Kiếm Linh | 76.8 |
+| Đại Thừa Hậu kỳ | 493,620,480 | Kiếm Linh | 176.7 |
+
+### 3. Kinh tế Đại Thừa: thu nhập so với phí rèn bộ VIII
+
+Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VIII (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (1,883,337). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
+
+| Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Đại Thừa Sơ kỳ | Thiết Giáp Âm Binh | 80 | 534,704 | 714,214 | 2,597,550 | 1,751,769 | +845,781 |
+| Đại Thừa Trung kỳ | Kiếm Linh | 77 | 977,010 | 1,250,392 | 3,847,943 | 1,751,769 | +2,096,174 |
+| Đại Thừa Hậu kỳ | Kiếm Linh | 177 | 1,086,077 | 3,198,286 | 7,046,229 | 1,751,769 | +5,294,460 |
+
+| Nguyên liệu bộ VIII | Cần | Cày ở | Phút cày solo |
+|---|---:|---|---:|
+| Tàn Kiếm Ý | 12 | Kiếm Linh | 5.1 |
+| Hỗn Nguyên Kim Tủy | 2 | Cổ Chiến Khôi Lỗi | 4.9 |
+| Cổ Khôi Tàn Giáp | 20 | Cổ Chiến Khôi Binh | 9.8 |
+| Âm Binh Lệnh | 14 | Âm Tướng | 2.8 |
+| Cổ Khôi Hạch | 1 | Cổ Chiến Khôi Lỗi | 1.6 |
+
+Tổng phí rèn bộ VIII **1,751,769** Linh thạch = **3.3 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **24.1 phút** solo (nguyên liệu chỉ từ trùm không tính).
+
+**Đọc bảng.** Bộ VIII trả đủ từ Đại Thừa Sơ kỳ (dư 845,781 cuối bậc). Sơ kỳ kiếm 714,214 trong 80 phút.
+
 ## Tinh anh (M7.3, `systems/elite.ts`)
 
 Mỗi lần sinh quái thường hiếu chiến (không trùm, không Linh Thố hiền) ở bản đồ thường có 4% là tinh anh, tối đa 3 con cùng lúc mỗi bản đồ: khí huyết x2.5, công x1.5 (trận dài ~3.8x sát thương nhận), tu vi x2, tiền rơi x2, tung bảng rơi đồ thêm một lần. Bảng dưới là CẬN TRÊN theo mô hình (đứng yên chém, không né, không đan, quái trúng 80% số đòn): thời gian hạ (giây, thường / tinh anh) và khí huyết mất mỗi trận (thường / tinh anh) ở bậc chuẩn của từng loài.

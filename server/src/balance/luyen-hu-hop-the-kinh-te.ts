@@ -45,7 +45,11 @@ export interface Chuong {
   recipes: readonly RecipeDef[];
   /** Ví mang vào = phần dư cuối cảnh giới trước (không âm). */
   carry: (expMult: number) => number;
+  /** Dựng danh sách săn của mô hình cho chương này (mặc định `withLuyenHuHopThe`; Đại Thừa thêm sáu loài Kiếm Trạch, `dai-thua-kinh-te.ts`). */
+  wrap?: <T>(fn: () => T) => T;
 }
+
+const wrapOf = (c: Chuong): (<T>(fn: () => T) => T) => c.wrap ?? withLuyenHuHopThe;
 
 const avgDrop = (d: { chance: number; min: number; max: number }) =>
   d.chance * ((d.min + d.max) / 2);
@@ -91,7 +95,7 @@ export interface SoloCell {
   danger: number;
 }
 
-/** Săn solo từng loài thường ở từng bậc; `null` ở ô không an toàn (mất > 50 % khí huyết / trận). Gọi BÊN TRONG `withLuyenHuHopThe`. */
+/** Săn solo từng loài thường ở từng bậc; `null` ở ô không an toàn (mất > 50 % khí huyết / trận). Gọi BÊN TRONG `c.wrap` (mặc định `withLuyenHuHopThe`). */
 export function chuongSolo(c: Chuong): Record<string, (SoloCell | null)[]> {
   const out: Record<string, (SoloCell | null)[]> = {};
   for (const id of c.ids) {
@@ -115,7 +119,7 @@ export function chuongSolo(c: Chuong): Record<string, (SoloCell | null)[]> {
 
 /** Nhịp cảnh giới: từng bậc (nguồn, phút) và tổng giờ (có chuỗi nhiệm vụ hiện có, có đột phá thất bại). */
 export function chuongPacing(c: Chuong, expMult = 1) {
-  const rows = withLuyenHuHopThe(() => simulate(c.realm, expMult));
+  const rows = wrapOf(c)(() => simulate(c.realm, expMult));
   const before = rows.filter((r) => r.realm === c.realm - 1).at(-1)!.total;
   const tiers = rows
     .filter((r) => r.realm === c.realm)
@@ -198,11 +202,11 @@ export interface EconomyTier {
 /** Thu nhập theo nhịp cảnh giới so với phí rèn ba món chính (cả ba mặc được từ Sơ kỳ nên toàn bộ phí đáo hạn ở bậc 0). */
 export function chuongEconomy(c: Chuong, expMult = 1) {
   const pace = chuongPacing(c, expMult);
-  const bo = withLuyenHuHopThe(() => chuongBo(c));
+  const bo = wrapOf(c)(() => chuongBo(c));
   const carry = c.carry(expMult);
   let cumulative = carry;
   const tiers: EconomyTier[] = pace.tiers.map((t) => {
-    const coinPerHour = withLuyenHuHopThe(() => chuongSpendable(c, t.source, t.tier)) ?? 0;
+    const coinPerHour = wrapOf(c)(() => chuongSpendable(c, t.source, t.tier)) ?? 0;
     const earned = (t.minutes / 60) * coinPerHour;
     cumulative += earned;
     return {
@@ -239,9 +243,10 @@ const n1 = (x: number) => x.toFixed(1);
 const nameOf = (id: string) => MONSTER_BY_ID[id]?.name ?? id;
 const itemName = (id: string) => ITEM_BY_ID[id]?.name ?? id;
 
-function renderChuong(c: Chuong, mucTieu: string, boTen: string): string {
+/** Thân mục Markdown của một chương (ba tiểu mục: săn solo, nhịp, kinh tế); dùng chung cho Luyện Hư / Hợp Thể / Đại Thừa. */
+export function renderChuong(c: Chuong, mucTieu: string, boTen: string): string {
   const R = c.realm;
-  const solo = withLuyenHuHopThe(() => chuongSolo(c));
+  const solo = wrapOf(c)(() => chuongSolo(c));
   const soloRows = REALMS[R].tiers.flatMap((name, tier) =>
     c.ids.map((id) => {
       const cell = solo[id][tier];
