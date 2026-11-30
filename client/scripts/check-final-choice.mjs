@@ -333,6 +333,16 @@ try {
     freed && s.choices.every((c) => !c.dis) && s.open,
     "hết hạn chờ mà không có trả lời: nút bấm lại được, hộp vẫn mở",
   );
+
+  // máy chủ TỪ CHỐI: toast + gửi lại trạng thái cũ (canChoose vẫn true): nút mở khoá NGAY, không chờ hết hạn
+  await clickChoice("mo_ra");
+  check((await state()).busy === "true", "bấm lại: đang chờ");
+  await emitState({ choice: null, canChoose: true });
+  s = await state();
+  check(
+    s.busy === "false" && s.choices.every((c) => !c.dis) && s.open,
+    "máy chủ gửi lại trạng thái (từ chối): nút mở khoá NGAY, hộp vẫn mở",
+  );
   await clickId("final-choice-later");
 
   console.log("--- hộp thoại NPC: chờ đóng xong mới mở ---");

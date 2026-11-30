@@ -4869,6 +4869,7 @@ export const ui = {
       finalChoiceAutoPending = true;
       this.openFinalChoiceIfPending();
     }
+    if (!step.closeBox) peekUiPanels()?.finalChoice.onState(); // máy chủ từ chối thì gửi lại trạng thái cũ: mở khoá nút ngay
   },
 
   /** Mở hộp đang chờ tự mở khi KHÔNG còn gì che: không mở lúc đang hiện hộp thoại NPC (lời trả 10.3 đang đọc), màn Hoàng Tuyền hay hộp chặn đường; `closeDialog` gọi lại hàm này. */

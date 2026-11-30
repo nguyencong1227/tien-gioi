@@ -106,6 +106,14 @@ export function show(trigger: HTMLElement | null): void {
   focusModal($(MODAL_ID));
 }
 
+/**
+ * Máy chủ vừa trả lời bằng một tin `finalChoiceState` mà hộp vẫn còn mở (`canChoose` vẫn true: máy chủ TỪ CHỐI lựa chọn, toast kèm gửi lại trạng thái): mở khoá ba nút ngay, khỏi chờ hết `BUSY_MS`.
+ * Khi `canChoose` về false hộp đã bị đóng ở `ui.ts` nên không tới đây.
+ */
+export function onState(): void {
+  if (shown && busy) setBusy(false);
+}
+
 /** Ẩn hộp và trả focus. Chưa hiện thì không làm gì (lúc chunk còn đang tải, hộp đã bị đóng). */
 export function hide(): void {
   if (!shown) return;
