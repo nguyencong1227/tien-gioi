@@ -226,6 +226,48 @@
        "value": 1672
       }
      ]
+    },
+    {
+     "id": 11,
+     "name": "kiem_trach_bac",
+     "class": "portal",
+     "x": 992,
+     "y": 56,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "value": "kiem_trach_bac"
+      },
+      {
+       "name": "name",
+       "value": "Vọng Môn Quan"
+      },
+      {
+       "name": "toMap",
+       "value": "thien_mon_ha"
+      },
+      {
+       "name": "toPortal",
+       "value": "thien_mon_ha_nam"
+      },
+      {
+       "name": "r",
+       "value": 32
+      },
+      {
+       "name": "safeR",
+       "value": 96
+      },
+      {
+       "name": "spawnX",
+       "value": 992
+      },
+      {
+       "name": "spawnY",
+       "value": 120
+      }
+     ]
     }
    ]
   }

@@ -187,6 +187,24 @@
       "bytes": 145736
     },
     {
+      "id": "map:thien_mon_ha",
+      "kind": "map",
+      "mapId": "thien_mon_ha",
+      "files": [
+        {
+          "path": "map-thien_mon_ha/tileset_world.png",
+          "bytes": 19089,
+          "sha256": "ca1de7f685e760ba82823bcde0ecfa53aae5cec028437bc949e011ea11bb82a0"
+        },
+        {
+          "path": "map-thien_mon_ha/visual.json",
+          "bytes": 125325,
+          "sha256": "b1966996e8a3b8fd14c1851ddc69728e759a3702bae49b89efffa9c345d9ac20"
+        }
+      ],
+      "bytes": 144414
+    },
+    {
       "id": "map:trieu_khu",
       "kind": "map",
       "mapId": "trieu_khu",
