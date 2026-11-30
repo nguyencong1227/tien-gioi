@@ -17,6 +17,7 @@ import {
   LANG_HOANG_ID,
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
+  KIEM_TRACH_ID,
   UY_VAN_ID,
 } from "./map";
 import { ROOM_NAME } from "./game";
@@ -118,6 +119,8 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "lai_buon_vong_quan",
       "thu_bia_hat",
     ]);
+    // Kiếm Trạch (#1703 lát 9-B1): thợ rèn Đoạn Lão Thiết (bộ VIII); chương 9 chưa có NPC giao việc (lát 9-C)
+    expect(npcsOfMap(KIEM_TRACH_ID).map((n) => n.id)).toEqual(["tho_ren_tieu_phong_quan"]);
     // mọi NPC thuộc đúng một bản đồ có thật
     expect(
       npcsOfMap(DEFAULT_MAP_ID).length +
@@ -127,7 +130,8 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
         npcsOfMap(LANG_HOANG_ID).length +
         npcsOfMap(UY_VAN_ID).length +
         npcsOfMap(TRIEU_KHU_ID).length +
-        npcsOfMap(U_HON_DIEN_ID).length,
+        npcsOfMap(U_HON_DIEN_ID).length +
+        npcsOfMap(KIEM_TRACH_ID).length,
     ).toBe(NPCS.length);
     expect(npcsOfMap("constructor")).toEqual([]);
   });

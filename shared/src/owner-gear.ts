@@ -98,6 +98,21 @@ export const OWNER_GEAR_ITEMS: ItemDef[] = [
       reqTier: 0,
     },
   ),
+  // Bộ VIII (Đại Thừa sơ kỳ, #1703 lát 9-B1): rèn ở thợ rèn Đoạn Lão Thiết (`tho_ren_tieu_phong_quan`, Tiểu Phong Quan) từ mảnh giáp khôi lỗi + lệnh bài âm binh. Giáp +1 theo bậc; TỐC ĐỘ GIỮ +24 như bộ IV tới VII
+  // (`docs/KHUNG_HOA_THAN.md` mục 4.2: tốc độ không tăng thêm sau Nguyên Anh)
+  equip(
+    "hanh_quan_ngoa",
+    "Hành Quân Ngoa",
+    4,
+    "Hài bện từ mảnh giáp khôi lỗi và lệnh bài âm binh, bước đi đều như cả đội quân bước cùng, đạp tro không để lại dấu.",
+    0x8a919c,
+    {
+      slot: "boots",
+      stats: { speed: 24, guard: 10 },
+      reqRealm: 8,
+      reqTier: 0,
+    },
+  ),
   // ---------- Ngọc bội: khí huyết + linh lực (Kim Đan trở lên thêm giảm hồi chiêu) ----------
   equip("tho_nguyet_boi", "Thố Nguyệt Bội", 1, "Ngọc bội trắng như trăng thố.", 0xd8d4c4, {
     slot: "jade",
@@ -183,6 +198,20 @@ export const OWNER_GEAR_ITEMS: ItemDef[] = [
       slot: "jade",
       stats: { hp: 2273, mp: 446, cdr: 9 },
       reqRealm: 7,
+      reqTier: 0,
+    },
+  ),
+  // Bộ VIII (Đại Thừa sơ kỳ, #1703 lát 9-B1): hp 719 -> 4.009 và mp 193 -> 671 theo tỉ lệ khung bộ V (x6.512 / 1.168, x911 / 262: cùng tỉ lệ bào / phù VIII so với bộ V); giảm hồi chiêu +1 theo bậc
+  equip(
+    "tuong_lenh_boi",
+    "Tướng Lệnh Bội",
+    4,
+    "Ngọc bội mài từ lõi khôi lỗi đã nguội, trong suốt, giữa có một vệt chữ 'lệnh' khắc chìm, đeo vào thì tay chân nghe lời hơn.",
+    0x9ad0e8,
+    {
+      slot: "jade",
+      stats: { hp: 4009, mp: 671, cdr: 10 },
+      reqRealm: 8,
       reqTier: 0,
     },
   ),

@@ -3343,6 +3343,7 @@ const SWORDS = {
   kiem_nanh_nguyet: [0xc4cfe0, 0xffffff, 0x3a4658, 2.8], // Hóa Thần (D1 lát A2): bảng màu dự phòng; hình RIÊNG đao cong nanh trăng ở nhánh `kiem_nanh_nguyet` (B 29/11)
   kiem_giac_giao: [0xcfe6f2, 0xffffff, 0x2f5f95, 3.0], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG kiếm sừng giao pha lê ở nhánh `kiem_giac_giao` (B 30/11)
   kiem_hat_vi: [0x4a5a3a, 0xb8e070, 0x1f2a1f, 3.0], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `kiem_hat_vi` (B 30/11)
+  kiem_tan_y: [0xcfd8e4, 0xffffff, 0x3a4658, 2.6], // Đại Thừa (#1703 lát 9-B1, ẢNH TẠM bằng bảng màu): lưỡi mỏng thép xám, mép trắng
 };
 const ROBES = {
   tho_nhung_bao: [0xe9e1cf, 0x4ba368],
@@ -3355,6 +3356,7 @@ const ROBES = {
   bao_huyet_nguyet: [0xa85a4a, 0xe8c25a], // Hóa Thần (D1 lát A2): bảng màu dự phòng; hình RIÊNG áo choàng cổ lông sói + trăng khuyết ở nhánh `bao_huyet_nguyet` (B 29/11)
   bao_lan_giao: [0x2f5f95, 0x8fc0d8], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG áo ghép vảy giao ở nhánh `bao_lan_giao` (B 30/11)
   bao_sa_giap: [0x9a7a4a, 0xe8d08a], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `bao_sa_giap` (B 30/11)
+  bao_khoi_giap: [0x8a919c, 0xd8dee6], // Đại Thừa (#1703 lát 9-B1, ẢNH TẠM): áo ghép giáp khôi lỗi xám thép, viền sáng
 };
 const TALISMANS = {
   lang_nha_phu: [0x9c9585, 0x9fd0ea],
@@ -3367,6 +3369,7 @@ const TALISMANS = {
   phu_hon_thien_lang: [0x7fb8aa, 0xeaf6f2], // Hóa Thần (D1 lát A2): bảng màu dự phòng; hình RIÊNG phù mặt sói ở nhánh `phu_hon_thien_lang` (B 29/11)
   phu_cot_long: [0xb87a6a, 0xf2d6c8], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG phù đốt long huyết ở nhánh `phu_cot_long` (B 30/11)
   kim_sa_phu: [0xd0b04a, 0x5a2a7a], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `kim_sa_phu` (B 30/11)
+  phu_khoi_hach: [0x9ad0e8, 0x2a4a6a], // Đại Thừa (#1703 lát 9-B1, ẢNH TẠM): phù lõi khôi lỗi trong suốt xanh băng, tia sét sẫm
 };
 
 // Đồ ba ô RIÊNG của chủ (M7.4, shared/src/owner-gear.ts): hài, ngọc bội, pháp bảo: [màu chính, màu phụ]. Hình tạm vẽ bằng code, đổi màu theo bậc.
@@ -3379,6 +3382,7 @@ const BOOTS = {
   huyet_anh_ngoa: [0xa83a48, 0x3e1820], // Hóa Thần (D1 lát D2): bảng màu dự phòng; hình RIÊNG hài tàn ảnh ở nhánh `huyet_anh_ngoa` (B 29/11)
   trieu_hanh_ngoa: [0x4f8aa0, 0xd8f0f8], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG hài mũi sóng có vây ở nhánh `trieu_hanh_ngoa` (B 30/11)
   sa_hanh_ngoa: [0xb08a4a, 0xf0e0a8], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `sa_hanh_ngoa` (B 30/11)
+  hanh_quan_ngoa: [0x8a919c, 0xe0e6ee], // Đại Thừa (#1703 lát 9-B1, ẢNH TẠM): hài mảnh giáp khôi lỗi xám thép, miệng sáng
 };
 const JADES = {
   tho_nguyet_boi: [0xe6e0cc, 0xb8b09a],
@@ -3389,6 +3393,7 @@ const JADES = {
   huyet_tinh_boi: [0xc04a58, 0xffc0c8], // Hóa Thần (D1 lát D2, ẢNH TẠM): tinh thể thoi đỏ, vân sáng
   vong_xuyen_boi: [0x3a7a9a, 0xbfe8f4], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG ngọc lục giác ba nét sóng ở nhánh `vong_xuyen_boi` (B 30/11)
   tu_sa_boi: [0x8a4ab0, 0xe0c0f0], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `tu_sa_boi` (B 30/11)
+  tuong_lenh_boi: [0x9ad0e8, 0xe8f6ff], // Đại Thừa (#1703 lát 9-B1, ẢNH TẠM): ngọc lõi khôi lỗi xanh băng, vân sáng
 };
 const TREASURE_ICONS = {
   ho_than_an: [0x6a8caf, 0xd8e6f2],
@@ -3962,6 +3967,64 @@ function drawItemIcon(id) {
     s.circle(14, 19, 0.7, 0xc8f090, 230);
     s.circle(8.2, 12.2, 1.3, 0xffffff, 200); // ánh màng
     s.tri(11, 21.4, 13, 21.4, 12, 23.4, 0x7ad06a);
+  } else if (id === "tan_kiem_y") {
+    // Tàn Kiếm Ý (#1703 lát 9-B1, ẢNH TẠM): mảnh kiếm gãy chéo, mũi gãy lởm chởm, mép sáng, một giọt đỏ nơi ngón tay chạm
+    s.circle(12, 12, 10, 0xcfd8e4, 22);
+    s.line(5, 20, 16, 6, 0x4a5568, 4.4); // thân (viền)
+    s.line(5, 20, 16, 6, 0xcfd8e4, 3.2);
+    s.line(5.6, 19.2, 15.8, 6.4, 0xffffff, 1.2, 230); // mép sáng
+    s.tri(14, 8, 19, 4, 17.5, 9.6, 0x4a5568); // mũi gãy lởm chởm
+    s.tri(15, 7.6, 18, 5, 17, 8.8, 0xcfd8e4);
+    s.rect(3.6, 19.6, 3, 2.6, 0x2a2a30); // chuôi gãy
+    s.circle(9, 14.6, 1, 0xd04848, 230); // giọt máu
+    s.set(13, 9, 0xffffff, 230);
+  } else if (id === "co_khoi_tan_giap") {
+    // Cổ Khôi Tàn Giáp (#1703 lát 9-B1, ẢNH TẠM): mảnh giáp ngực khôi lỗi, xám thép, đinh tán, vết nứt chạy chéo
+    s.ellipse(12, 12.4, 9.2, 9.8, 0x3a424c);
+    s.ellipse(12, 12.4, 8.2, 8.8, 0x8a919c);
+    s.ellipse(12, 11.4, 6.2, 6.6, 0xa8b0bc);
+    for (const [x, y] of [
+      [6.4, 8],
+      [17.6, 8],
+      [6.4, 17],
+      [17.6, 17],
+    ])
+      s.circle(x, y, 1.1, 0x4a525c);
+    s.line(9, 6, 14.4, 12.6, 0x3a424c, 1);
+    s.line(14.4, 12.6, 12, 18, 0x3a424c, 1);
+    s.set(8.6, 10, 0xffffff, 200);
+  } else if (id === "co_khoi_hach") {
+    // Cổ Khôi Hạch (#1703 lát 9-B1, ẢNH TẠM): lõi khôi lỗi trong suốt xanh băng, bên trong một tia sét nhỏ bị nhốt
+    s.circle(12, 12.4, 11, 0x9ad0e8, 26);
+    s.circle(12, 12.4, 8.6, 0x4a7a98);
+    s.circle(12, 12.4, 7.6, 0xb8e4f4);
+    s.circle(12, 12.4, 5.4, 0xdff4fc, 200);
+    s.line(13.4, 7.4, 10.6, 12.2, 0xf2e88a, 1.6); // tia sét
+    s.line(10.6, 12.2, 13.6, 12.6, 0xf2e88a, 1.6);
+    s.line(13.6, 12.6, 10.8, 17.2, 0xf2e88a, 1.6);
+    s.set(8, 8.6, 0xffffff, 230);
+    s.circle(8.4, 8.8, 1.3, 0xffffff, 190);
+  } else if (id === "hon_nguyen_kim_tuy") {
+    // Hỗn Nguyên Kim Tủy (#1703 lát 9-B1, ẢNH TẠM): giọt tủy kim vàng nặng, đầu nhọn, bóng sáng
+    s.circle(12, 13.6, 10, 0xd8b84a, 26);
+    s.tri(12, 3.4, 6.6, 13, 17.4, 13, 0x8a6a1a); // đầu nhọn (viền)
+    s.ellipse(12, 15, 7.2, 6.4, 0x8a6a1a);
+    s.tri(12, 4.8, 7.8, 13, 16.2, 13, 0xe8c85a);
+    s.ellipse(12, 15, 6.2, 5.4, 0xe8c85a);
+    s.ellipse(10.2, 14, 2.2, 2.8, 0xfff2b0, 200); // bóng sáng
+    s.set(9.4, 12.2, 0xffffff, 230);
+    s.line(15, 17, 16.6, 15.4, 0xb08a2a, 1, 200);
+  } else if (id === "am_binh_lenh") {
+    // Âm Binh Lệnh (#1703 lát 9-B1, ẢNH TẠM): thẻ đồng gỉ xanh, lỗ treo trên đỉnh, chữ 'lệnh' đã mòn (ba nét khắc)
+    s.rect(6, 3, 12, 18, 0x2a4a44);
+    s.rect(7, 4, 10, 16, 0x5f8f9a);
+    s.rect(8, 5, 8, 14, 0x7aaab0);
+    s.circle(12, 6.6, 1.3, 0x1c2e2a); // lỗ treo
+    s.line(9.6, 10, 14.4, 10, 0x3a5a56, 1);
+    s.line(9.6, 13, 14.4, 13, 0x3a5a56, 1);
+    s.line(12, 10, 12, 17, 0x3a5a56, 1);
+    s.set(8.6, 6, 0xdff4f0, 200);
+    s.circle(15.4, 17.6, 0.9, 0x3f8f6a, 220); // gỉ xanh
   } else if (id === "gai_doc_hat_vuong") {
     // Gai Độc Hạt Vương (#1663 lát 8-B1, B vẽ riêng 30/11): gai móc cong như ngạnh đuôi bọ cạp (từ đế giáp ở dưới trái vòng lên đỉnh rồi chúc mũi xuống), đen lục bóng, mũi nhọn ứa giọt độc xanh
     const arc = [];
@@ -5274,6 +5337,16 @@ function drawNpcSprite(id) {
       skin: 0xd4a070,
       goggles: true,
     },
+    // Thợ rèn Tiểu Phong Quan (#1703 lát 9-B1, ẢNH TẠM theo tông áo, B vẽ riêng sau): lão thợ rèn chiến trường, áo xám thép, tóc bạc, khăn buộc trán đen, búa lớn
+    tho_ren_tieu_phong_quan: {
+      robe: 0x6a7480,
+      trim: 0xcfd8e4,
+      hair: 0xd8dce0,
+      beard: true,
+      prop: "bigHammer",
+      head: "band",
+      bandColor: 0x2a2a30,
+    },
     // Mười NPC chương 7-8 (kịch bản `docs/KICH_BAN_CHUONG_7_8.md`; B vẽ trước 30/11, id theo kịch bản): mỗi người một dáng đầu / đạo cụ riêng
     // Lão Đò: người chở đò già, nón lá rộng vành, áo tơi nâu xám, chèo dài; da dày nắng gió
     lao_do: {
@@ -6001,6 +6074,7 @@ function buildAtlas() {
     "tho_ren_uy_van",
     "tho_ren_ben_vong_xuyen",
     "tho_ren_vong_quan",
+    "tho_ren_tieu_phong_quan",
     "lao_do",
     "minh_do",
     "ong_chai_trieu_khu",
@@ -6092,6 +6166,15 @@ function buildAtlas() {
     "duoi_cuu_tiet",
     "tuy_tu_sa",
     "kim_vi_cat",
+    // Đại Thừa của Kiếm Trạch (#1703 lát 9-B1): 5 nguyên liệu + kiếm / bào / phù bộ VIII (hài và ngọc bội vẽ theo bảng BOOTS / JADES)
+    "tan_kiem_y",
+    "co_khoi_tan_giap",
+    "co_khoi_hach",
+    "hon_nguyen_kim_tuy",
+    "am_binh_lenh",
+    "kiem_tan_y",
+    "bao_khoi_giap",
+    "phu_khoi_hach",
     // Vật phẩm cốt truyện chương 7-8 (#1663 lát 7-C / 8-C, B vẽ trước; CHƯA có trong `items.ts`: A thêm ở giai đoạn 2 bằng ĐÚNG hai id này)
     "manh_bia_vuc_sau",
     "manh_bia_chan_cua",
