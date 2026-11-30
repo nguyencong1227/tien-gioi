@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { defineConfig, loadEnv } from "vite";
+import { stripServerFields } from "./build/strip-server-fields";
 import { stripServerText } from "./build/strip-server-text";
 
 // Cổng đọc từ .env.local ở gốc repo, để 2 dev chạy song song trên cùng một máy
@@ -26,7 +27,11 @@ export default defineConfig(({ mode }) => {
   return {
     envDir: "..",
     // Lời thoại chỉ máy chủ dùng (`talk` / `dialog`) không vào gói client (#1658, -15,77 KiB gzip); chỉ `vite build`, xem `build/strip-server-text.ts`
-    plugins: [stripServerText()],
+    plugins: [
+      stripServerText(),
+      // Trường chỉ máy chủ dùng của `MONSTERS` / `BOSSES` (hồi chiêu, số sát thương, tầm phát hiện, bộ chiêu trùm) không vào gói client (#1702 lát 2/4); xem `build/strip-server-fields.ts`
+      stripServerFields(),
+    ],
     server: { port: clientPort, strictPort: true, proxy },
     preview: { port: clientPort, strictPort: true, proxy },
     define: {
