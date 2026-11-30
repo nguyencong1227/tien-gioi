@@ -1012,7 +1012,7 @@ export const MONSTERS: MonsterKind[] = [
     hp: 698886,
     atk: 1265,
     speed: 40,
-    radius: 36,
+    radius: 34, // 36 -> 34 khi cho sinh (lát 8-A3): ở bản đồ thật một chỗ hẹp làm trùm cỡ 36 kẹt, không tới được người sau 90 s (`nav-real-maps.test.ts`); 34 qua được trong ~11 s
     aggro: 330,
     attackRange: 70,
     attackCd: 1800,

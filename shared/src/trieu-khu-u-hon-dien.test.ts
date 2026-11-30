@@ -1,7 +1,7 @@
 // Đăng ký hai bản đồ mới của mục 75 đợt 2 (#1663 lát 7-D): Triều Khư (chương 7, B #1665) và U Hồn Điện (chương 8, B #1667), cùng cổng bắc `uy_van_bac` của Uy Vân Kinh. Cả hai là bản đồ SỬA TAY:
-// mọi ca đọc BẢN DỰNG TỪ TỆP (`adoptTiledMapFiles`). Chưa có quái (`monsterCap` rỗng; sáu loài + ba trùm Giao khai ở lát 7-A1 / 7-A2 nhưng chưa sinh), chưa có NPC / nhiệm vụ.
+// mọi ca đọc BẢN DỰNG TỪ TỆP (`adoptTiledMapFiles`). Quái sinh thật từ lát 7-A3 / 8-A3 (`monsterCap` 65 / 64; ban đầu rỗng), chưa có NPC / nhiệm vụ.
 import { beforeAll, describe, expect, it } from "vitest";
-import { MONSTER_CAP, PLAYER_RADIUS } from "./game";
+import { MONSTER_BY_ID, MONSTER_CAP, PLAYER_RADIUS } from "./game";
 import { portalLinkViolations } from "./map-checks";
 import { adoptTiledMapFiles } from "./map-files";
 import {
@@ -95,12 +95,47 @@ describe("Triều Khư và U Hồn Điện: đăng ký bản đồ thứ bảy v
     expect(tk.portals.map((p) => p.id)).toEqual(["trieu_khu_nam", "trieu_khu_bac"]);
   });
 
-  it("CHƯA có quái tự nhiên: `monsterCap` RỖNG (không rơi về MONSTER_CAP mặc định của Lạc Hà: đo thật ở Lang Hoang từng sinh 83 quái cấp 1); lát 7-A3 / 8-A khai", () => {
-    for (const m of [tk, uh]) {
-      expect(m.def.monsterCap).toEqual({});
-      expect(m.monsterCap).toEqual({});
+  it("quái sinh THẬT từ lát 7-A3 / 8-A3: `monsterCap` khai đúng sáu loài thường + các trùm của chương (Triều Khư 62 + 3 = 65, U Hồn Điện 62 + 2 = 64), KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà (đo thật ở Lang Hoang từng sinh 83 quái cấp 1), loài của bản đồ này KHÔNG sinh ở bản đồ kia", () => {
+    const TK_CAP = {
+      han_giao_au: 16,
+      nich_hon: 12,
+      thuy_thi: 10,
+      hai_u_linh: 8,
+      huyen_bang_giao: 10,
+      han_giao_ho_ve: 6,
+      tram_uyen_lao_giao: 1,
+      long_huyet_giao_vuong: 1,
+      giao_hoang: 1,
+    };
+    const UH_CAP = {
+      sa_hat: 16,
+      thiet_giap_hat: 12,
+      me_hat_ve: 10,
+      huyet_vi_hat: 10,
+      cuu_tiet_hat: 8,
+      thien_doc_hat: 6,
+      tu_sa_hat_vuong: 1,
+      hat_hoang_thu_lang: 1,
+    };
+    for (const [m, cap, total, bosses] of [
+      [tk, TK_CAP, 65, 3],
+      [uh, UH_CAP, 64, 2],
+    ] as const) {
+      expect(m.def.monsterCap).toEqual(cap);
+      expect(m.monsterCap).toEqual(cap);
+      expect(
+        Object.values(m.monsterCap).reduce((a, b) => a + b, 0),
+        m.def.id,
+      ).toBe(total);
+      expect(
+        Object.keys(cap).filter((id) => MONSTER_BY_ID[id]!.boss),
+        m.def.id,
+      ).toHaveLength(bosses);
+      // không loài nào của Lạc Hà / các bản đồ cũ lọt vào: mọi loài ngoài bảng của chương đều 0
       for (const id of Object.keys(MONSTER_CAP))
-        expect(m.monsterCapOf(id), `${m.def.id}/${id}`).toBe(0);
+        if (!(id in cap)) expect(m.monsterCapOf(id), `${m.def.id}/${id}`).toBe(0);
     }
+    for (const id of Object.keys(TK_CAP)) expect(uh.monsterCapOf(id), id).toBe(0);
+    for (const id of Object.keys(UH_CAP)) expect(tk.monsterCapOf(id), id).toBe(0);
   });
 });
