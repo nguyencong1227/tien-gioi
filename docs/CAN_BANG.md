@@ -254,10 +254,10 @@ Mô phỏng ở `server/src/balance/pk.ts`; test `pk.test.ts` giữ mục tiêu.
 | Nguyên Anh tầng 1 (bậc 16) | 34.0 | 32.4 - 35.2 |
 | Hóa Thần tầng 1 (bậc 19) | 34.4 | 33.6 - 36.0 |
 | Luyện Hư tầng 1 (bậc 22) | 35.2 | 34.4 - 36.8 |
-| Hợp Thể tầng 1 (bậc 25) | 36.0 | 34.8 - 37.6 |
+| Hợp Thể tầng 1 (bậc 25) | 36.4 | 35.2 - 37.6 |
 | Đại Thừa tầng 1 (bậc 28) | 37.2 | 35.6 - 38.4 |
 | Độ Kiếp tầng 1 (bậc 31) | 38.0 | 36.8 - 39.2 |
-| Độ Kiếp tầng 3 (bậc 33) | 38.8 | 37.2 - 39.6 |
+| Độ Kiếp tầng 3 (bậc 33) | 38.4 | 37.2 - 39.6 |
 
 `atk` và `maxHp` tăng gần cùng tỉ lệ theo bậc nên **một hệ số chung** đủ cho mọi bậc (chậm dần nhẹ vì `maxHp` tăng nhỉnh hơn).
 
@@ -1003,8 +1003,8 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Trầm Uyên Lão Giao | bậc 24 (khí huyết 12.174) | 1,6 phút, 15 chiêu (100% thắng, 0 chết) | 0,8 phút, 7 chiêu (100% thắng, 0 chết) | 0,5 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 4 chiêu (100% thắng, 0 chết) |
 | Long Huyết Giao Vương | bậc 24 (khí huyết 12.174) | 2,5 phút, 21,4 chiêu (100% thắng, 0 chết) | 1,2 phút, 10,1 chiêu (100% thắng, 0 chết) | 0,8 phút, 7 chiêu (100% thắng, 0 chết) | 0,6 phút, 6 chiêu (100% thắng, 0 chết) |
 | Giao Hoàng | bậc 24 (khí huyết 12.174) | không hạ nổi | 2,1 phút, 19,6 chiêu (100% thắng, 0 chết) | 1,4 phút, 14 chiêu (100% thắng, 0 chết) | 1,1 phút, 10 chiêu (100% thắng, 0 chết) |
-| Tử Sa Hạt Vương | bậc 27 (khí huyết 19.971) | 2 phút, 16,1 chiêu (88% thắng, 0,1 chết) | 1 phút, 8 chiêu (100% thắng, 0 chết) | 0,7 phút, 5 chiêu (100% thắng, 0 chết) | 0,5 phút, 4 chiêu (100% thắng, 0 chết) |
-| Hạt Hoàng Thủ Lăng | bậc 27 (khí huyết 19.971) | không hạ nổi | không hạ nổi | 1,7 phút, 17,8 chiêu (75% thắng, 2,3 chết) | 1,2 phút, 12,3 chiêu (100% thắng, 1 chết) |
+| Tử Sa Hạt Vương | bậc 27 (khí huyết 21.581) | 1,9 phút, 15 chiêu (100% thắng, 0 chết) | 0,9 phút, 8 chiêu (100% thắng, 0 chết) | 0,6 phút, 4,8 chiêu (100% thắng, 0 chết) | 0,5 phút, 4 chiêu (100% thắng, 0 chết) |
+| Hạt Hoàng Thủ Lăng | bậc 27 (khí huyết 21.581) | không hạ nổi | không hạ nổi | 1,5 phút, 13,9 chiêu (100% thắng, 0 chết) | 1,1 phút, 10,6 chiêu (100% thắng, 0,4 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1024,8 +1024,8 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Trầm Uyên Lão Giao | 4 chiêu / 1 giai đoạn | 4 | manh_phac 28% (3.359) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Long Huyết Giao Vương | 4 chiêu / 1 giai đoạn | 3 | han_trieu 29% (3.559) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Giao Hoàng | 4 chiêu / 2 giai đoạn | 3 | han_trieu 39% (4.798) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Tử Sa Hạt Vương | 3 chiêu / 1 giai đoạn | 3 | phong_bao 33% (6.492) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Hạt Hoàng Thủ Lăng | 4 chiêu / 2 giai đoạn | 3 | phong_bao 44% (8.729) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Tử Sa Hạt Vương | 3 chiêu / 1 giai đoạn | 3 | phong_bao 30% (6.492) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Hạt Hoàng Thủ Lăng | 4 chiêu / 2 giai đoạn | 3 | phong_bao 40% (8.729) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
 
