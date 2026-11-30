@@ -1,5 +1,5 @@
 // Bốn trùm Kiếm Trạch, lát 9-A2 của #1703 (mục 75, đợt 3; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 3, khung `docs/KHUNG_HOA_THAN.md` mục 4.1): Ngũ Tổ Tàn Trận (trùm chương 9, hàng "Trùm" Đại Thừa
-// 1.232.339 / 2.175 / 49.766.400 / cấp 33), Vạn Kiếm Oán Hồn (~60 %), Đoạn Thiên Chiến Hồn (~50 %) và Cổ Chiến Khôi Tướng (~35 %). CHƯA SINH (`monsterCap` của `kiem_trach` rỗng; lát 9-D khai).
+// 1.232.339 / 2.175 / 49.766.400 / cấp 33), Vạn Kiếm Oán Hồn (~60 %), Đoạn Thiên Chiến Hồn (~50 %) và Cổ Chiến Khôi Tướng (~35 %). SINH ở `kiem_trach` từ lát 9-D (`monsterCap` = 1 mỗi trùm).
 // Test canh: số liệu bám khung và hệ số của tài liệu đề xuất, bậc / tiền / rơi, bộ chiêu qua khung chiêu trùm (`bossViolations`; cổng bot né hoàn hảo và độ nặng đòn ở `server/src/balance/trum.test.ts`),
 // KHÔNG sinh ở bản đồ nào, và dòng nguồn ở `NGUON_NOI_DUNG.md`.
 import { readFileSync } from "node:fs";
@@ -150,12 +150,13 @@ describe("bốn trùm Kiếm Trạch (#1703 lát 9-A2)", () => {
     expect(kt.abilities.some((a) => a.shape.t === "heal" || a.shape.t === "buff")).toBe(false);
   });
 
-  it("CHƯA SINH (lát 9-D mới khai `monsterCap` = 1 ở `kiem_trach`): MONSTER_CAP 0, ngoài WILD_MONSTERS, và 0 ở MỌI bản đồ đã đăng ký", () => {
+  it("CHỈ sinh ở Kiếm Trạch (từ lát 9-D): MONSTER_CAP mặc định 0, ngoài WILD_MONSTERS, `monsterCap` đúng 1 ở `kiem_trach` (một con mỗi trùm) và 0 ở mọi bản đồ khác", () => {
     const wild = new Set(WILD_MONSTERS.map((m) => m.id));
     for (const id of IDS) {
       expect(MONSTER_CAP[id], `${id}: MONSTER_CAP`).toBe(0);
       expect(wild.has(id), `${id}: WILD_MONSTERS`).toBe(false);
-      for (const m of MAPS) expect(getMap(m.id)!.monsterCapOf(id), `${m.id}/${id}`).toBe(0);
+      for (const m of MAPS)
+        expect(getMap(m.id)!.monsterCapOf(id), `${m.id}/${id}`).toBe(m.id === "kiem_trach" ? 1 : 0);
     }
   });
 

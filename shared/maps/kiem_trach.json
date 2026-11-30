@@ -33,7 +33,7 @@
   },
   {
    "name": "monsterCap",
-   "value": "{}"
+   "value": "{\"co_chien_khoi_binh\":14,\"am_binh\":12,\"kiem_linh\":14,\"thiet_giap_am_binh\":10,\"am_tuong\":6,\"co_chien_khoi_loi\":6,\"co_chien_khoi_tuong\":1,\"doan_thien_chien_hon\":1,\"van_kiem_oan_hon\":1,\"ngu_to_tan_tran\":1}"
   },
   {
    "name": "handEdited",

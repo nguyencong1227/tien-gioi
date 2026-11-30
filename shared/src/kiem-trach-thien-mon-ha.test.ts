@@ -1,5 +1,5 @@
 // Đăng ký hai bản đồ mới của mục 75 đợt 3 (#1703): Kiếm Trạch (chương 9, B #1713) và Thiên Môn Hạ (chương 10, B #1716), cùng cổng bắc `u_hon_dien_bac` của U Hồn Điện. Cả hai là
-// bản đồ SỬA TAY, mọi ca đọc BẢN DỰNG TỪ TỆP (`adoptTiledMapFiles`). `monsterCap` rỗng (quái Đại Thừa đã khai nhưng CHƯA sinh: lát 9-D / 10-D), chưa có NPC / nhiệm vụ.
+// bản đồ SỬA TAY, mọi ca đọc BẢN DỰNG TỪ TỆP (`adoptTiledMapFiles`). `monsterCap`: Kiếm Trạch có quái từ lát 9-D, Thiên Môn Hạ còn rỗng (lát 10-D), chưa có NPC / nhiệm vụ.
 import { beforeAll, describe, expect, it } from "vitest";
 import { MONSTER_BY_ID, MONSTER_CAP, PLAYER_RADIUS } from "./game";
 import { portalLinkViolations } from "./map-checks";
@@ -96,12 +96,17 @@ describe("Kiếm Trạch và Thiên Môn Hạ: đăng ký bản đồ thứ chí
     expect(kt.portals.map((p) => p.id)).toEqual(["kiem_trach_nam", "kiem_trach_bac"]);
   });
 
-  it("CHƯA sinh quái ở đâu cả (lát 9-D / 10-D mới khai `monsterCap`): hai bản đồ `monsterCap` rỗng (KHÔNG rơi về quái mặc định của Lạc Hà); sáu loài Đại Thừa đã khai vẫn `MONSTER_CAP` 0 và mọi bản đồ cho chúng 0", () => {
-    for (const m of [kt, tmh]) {
-      expect(Object.keys(m.def.monsterCap ?? {}), `${m.def.id}: monsterCap`).toEqual([]);
-      for (const id of Object.keys(MONSTER_BY_ID))
-        expect(m.monsterCapOf(id), `${m.def.id}: ${id}`).toBe(0);
-    }
+  it("Kiếm Trạch có quái sinh từ lát 9-D (10 loài, cap 66); Thiên Môn Hạ CHƯA sinh (lát 10-D mới khai `monsterCap`): `monsterCap` rỗng, KHÔNG rơi về quái mặc định của Lạc Hà; sáu loài Đại Thừa đã khai vẫn `MONSTER_CAP` mặc định 0", () => {
+    expect(Object.keys(kt.def.monsterCap ?? {}).length, "kiem_trach: monsterCap").toBe(10);
+    expect(
+      Object.values(kt.def.monsterCap ?? {}).reduce((a, b) => a + b, 0),
+      "kiem_trach: tổng 62 quái thường + 4 trùm",
+    ).toBe(66);
+    for (const id of Object.keys(kt.def.monsterCap ?? {}))
+      expect(MONSTER_BY_ID[id], `kiem_trach: ${id} có thật`).toBeDefined();
+    expect(Object.keys(tmh.def.monsterCap ?? {}), "thien_mon_ha: monsterCap").toEqual([]);
+    for (const id of Object.keys(MONSTER_BY_ID))
+      expect(tmh.monsterCapOf(id), `thien_mon_ha: ${id}`).toBe(0);
     for (const id of [
       "am_binh",
       "co_chien_khoi_binh",
