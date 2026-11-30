@@ -9,8 +9,16 @@ import {
   FINAL_CHOICE_MSG,
   FINAL_CHOICE_NPC_LINES,
   FINAL_CHOICE_QUEST_ID,
+  DROP_TABLES,
+  ITEM_BY_ID,
+  ITEM_VALUE,
   NPC_BY_ID,
+  RECIPES,
+  SHOPS,
+  TRADES,
+  sellPrice,
   NPCS,
+  QUESTS,
   QUEST_BY_ID,
   TITLE_ID_RE,
   TITLE_TEXT_MAX,
@@ -145,6 +153,60 @@ describe("luật chọn: mỗi kiếp một lần, sau khi trả nhiệm vụ cu
     for (const k of [0, -1, 1.5, NaN, Infinity])
       expect(canFinalChoose(true, undefined, k), String(k)).toBe(false);
     expect(canFinalChoose(false, ch(1), 3)).toBe(false);
+  });
+});
+
+describe("vật phẩm kỷ niệm của ba lựa chọn (#1703 lát 10-E)", () => {
+  const ids = FINAL_CHOICES.map((c) => FINAL_CHOICE_DEFS[c].keepsakeId);
+
+  it("mỗi lựa chọn một món riêng: có thật, `material`, độ hiếm 3, xếp chồng 1, màu khác nhau, tên / mô tả không chữ Hán, không xưng 'bạn', mô tả khác nhau", () => {
+    expect(new Set(ids).size).toBe(3);
+    expect(ids).toEqual(["an_phong_tiep", "an_mo_ra", "an_dung_nhin"]);
+    const colors = new Set<number>();
+    for (const id of ids) {
+      const it = ITEM_BY_ID[id];
+      expect(it, id).toBeDefined();
+      expect(it.type, id).toBe("material");
+      expect(it.rarity, id).toBe(3);
+      expect(it.stack, id).toBe(1);
+      colors.add(it.color);
+      for (const text of [it.name, it.desc]) {
+        expect(CJK.test(text), id).toBe(false);
+        expect(text.toLowerCase().includes("bạn"), id).toBe(false);
+      }
+      expect(it.desc.length, id).toBeGreaterThan(40);
+    }
+    expect(colors.size).toBe(3);
+    expect(new Set(ids.map((id) => ITEM_BY_ID[id].desc)).size).toBe(3);
+  });
+
+  it("KHÔNG bán được (giá trị 0), KHÔNG rơi từ quái, KHÔNG nằm trong cửa hàng / công thức rèn / đổi đồ / thưởng nhiệm vụ: chỉ máy chủ trao khi chọn", () => {
+    for (const id of ids) {
+      expect(ITEM_VALUE[id], id).toBe(0);
+      expect(sellPrice(id), id).toBe(0);
+      for (const [mon, rows] of Object.entries(DROP_TABLES))
+        expect(
+          rows.some((d) => d.itemId === id),
+          `${id} rơi từ ${mon}`,
+        ).toBe(false);
+      for (const sh of SHOPS) expect(sh.itemIds.includes(id), `${id} ở cửa hàng`).toBe(false);
+      for (const r of RECIPES)
+        expect(
+          r.output.itemId === id || r.inputs.some((g) => g.itemId === id),
+          `${id} trong công thức ${r.id}`,
+        ).toBe(false);
+      for (const t of TRADES)
+        expect(
+          t.get.itemId === id || t.give.some((g) => g.itemId === id),
+          `${id} trong đổi đồ`,
+        ).toBe(false);
+      for (const q of QUESTS)
+        expect(
+          q.rewards.items?.some((g) => g.itemId === id) ||
+            q.steps.some((st) => st.kind === "collect" && st.itemId === id),
+          `${id} trong nhiệm vụ ${q.id}`,
+        ).toBe(false);
+    }
   });
 });
 

@@ -25,6 +25,8 @@ export interface FinalChoiceDef {
   achievementId: string;
   /** Khoá bộ đếm xã hội (`socialCounterMode`: họ `choice`, kiểu `max`) mà máy chủ đặt = 1 khi chọn. */
   counter: string;
+  /** id vật phẩm kỷ niệm (`ITEMS`, `type: "material"`, giá 0) máy chủ trao MỘT lần cho mỗi (linh hồn, lựa chọn) khi chọn lần đầu. */
+  keepsakeId: string;
 }
 
 export const FINAL_CHOICE_DEFS: Readonly<Record<FinalChoiceId, FinalChoiceDef>> = {
@@ -36,6 +38,7 @@ export const FINAL_CHOICE_DEFS: Readonly<Record<FinalChoiceId, FinalChoiceDef>> 
     titleId: "fcp",
     achievementId: "fc_phong_tiep",
     counter: "choice:phong_tiep",
+    keepsakeId: "an_phong_tiep",
   },
   mo_ra: {
     id: "mo_ra",
@@ -45,6 +48,7 @@ export const FINAL_CHOICE_DEFS: Readonly<Record<FinalChoiceId, FinalChoiceDef>> 
     titleId: "fcm",
     achievementId: "fc_mo_ra",
     counter: "choice:mo_ra",
+    keepsakeId: "an_mo_ra",
   },
   dung_nhin: {
     id: "dung_nhin",
@@ -53,6 +57,7 @@ export const FINAL_CHOICE_DEFS: Readonly<Record<FinalChoiceId, FinalChoiceDef>> 
     titleId: "fcd",
     achievementId: "fc_dung_nhin",
     counter: "choice:dung_nhin",
+    keepsakeId: "an_dung_nhin",
   },
 };
 

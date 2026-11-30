@@ -4659,6 +4659,40 @@ function drawItemIcon(id) {
     s.rect(10.4, 9.4, 3.2, 4.6, 0xc8b060);
     s.line(12, 9.4, 12, 14, 0x2a2a30, 0.8);
     s.set(8, 17, 0x9a7a30, 220);
+  } else if (id === "an_phong_tiep") {
+    // Ấn Phong Tiếp (#1703 lát 10-E, ẢNH TẠM, B vẽ lại nếu muốn): ấn đá xám vuông bo góc, mặt khắc ổ khoá còn khép, dây xích ngắn buộc quai
+    s.circle(12, 12.6, 10.6, 0x8a96a8, 20);
+    s.rect(5.6, 7.4, 12.8, 12, 0x2e3644);
+    s.rect(6.6, 8.4, 10.8, 10, 0x8a96a8);
+    s.rect(7.6, 9.4, 8.8, 8, 0x6a7688);
+    s.rect(9.6, 13.2, 4.8, 3.8, 0x2e3644); // thân khoá
+    s.ellipse(12, 12.6, 2.4, 2.4, 0x2e3644); // vòng khoá
+    s.ellipse(12, 12.6, 1.4, 1.4, 0x6a7688);
+    s.rect(11.4, 14.4, 1.2, 1.8, 0xdff4fc); // lỗ khoá sáng
+    s.ellipse(12, 5.4, 3, 2.2, 0x2e3644); // quai ấn
+    s.ellipse(12, 5.4, 1.8, 1.2, 0x8a96a8);
+  } else if (id === "an_mo_ra") {
+    // Ấn Mở Ra (#1703 lát 10-E, ẢNH TẠM): ấn đồng ám vàng, mặt khắc cánh cửa hé một khe sáng
+    s.circle(12, 12.6, 10.6, 0xe0b860, 20);
+    s.rect(5.6, 7.4, 12.8, 12, 0x5a4218);
+    s.rect(6.6, 8.4, 10.8, 10, 0xe0b860);
+    s.rect(7.6, 9.4, 8.8, 8, 0xb88c38);
+    s.rect(9.4, 10.2, 5.2, 7.2, 0x5a4218); // khung cửa
+    s.rect(10.2, 11, 3.6, 5.6, 0xfff2b8); // khe sáng
+    s.tri(13.8, 11, 15, 12.2, 13.8, 16.6, 0x8a6a28); // cánh cửa hé
+    s.ellipse(12, 5.4, 3, 2.2, 0x5a4218);
+    s.ellipse(12, 5.4, 1.8, 1.2, 0xe0b860);
+  } else if (id === "an_dung_nhin") {
+    // Ấn Đứng Nhìn (#1703 lát 10-E, ẢNH TẠM): ấn gỗ hòe nhẵn không khắc gì, một chiếc lá nhỏ nằm trên mặt
+    s.circle(12, 12.6, 10.6, 0xa8b898, 20);
+    s.rect(5.6, 7.4, 12.8, 12, 0x4a5a3e);
+    s.rect(6.6, 8.4, 10.8, 10, 0xa8b898);
+    s.rect(7.6, 9.4, 8.8, 8, 0x8a9a78);
+    s.ellipse(12, 13.4, 2.6, 1.6, 0x4a5a3e); // lá hòe nhỏ
+    s.ellipse(12, 13.4, 2, 1, 0xc8d8b8);
+    s.line(9.8, 13.4, 14.2, 13.4, 0x4a5a3e, 0.6);
+    s.ellipse(12, 5.4, 3, 2.2, 0x4a5a3e);
+    s.ellipse(12, 5.4, 1.8, 1.2, 0xa8b898);
   } else if (id === "gai_doc_hat_vuong") {
     // Gai Độc Hạt Vương (#1663 lát 8-B1, B vẽ riêng 30/11): gai móc cong như ngạnh đuôi bọ cạp (từ đế giáp ở dưới trái vòng lên đỉnh rồi chúc mũi xuống), đen lục bóng, mũi nhọn ứa giọt độc xanh
     const arc = [];
@@ -7129,6 +7163,10 @@ function buildAtlas() {
     // Vật phẩm cốt truyện chương 10 (#1703 lát 10-C, ảnh TẠM của A, B vẽ lại nếu muốn)
     "manh_xich_phong_an",
     "la_kho_hinh_cua",
+    // Vật phẩm kỷ niệm ba lựa chọn cuối (#1703 lát 10-E, ảnh TẠM của A, B vẽ lại nếu muốn)
+    "an_phong_tiep",
+    "an_mo_ra",
+    "an_dung_nhin",
     "kiem_hat_vi",
     "bao_sa_giap",
     "kim_sa_phu",

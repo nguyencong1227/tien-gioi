@@ -475,6 +475,35 @@ export const ITEMS: ItemDef[] = [
     desc: "Chiếc lá hòe khô vàng, mặt lá có một nét mực vẽ hình cánh cửa treo lơ lửng; ai nhặt được cũng nhớ mang máng đã từng sống một đời khác.",
     color: 0xc8b060,
   },
+  // Vật phẩm KỶ NIỆM của ba lựa chọn cuối (#1703 lát 10-E, `docs/THIET_KE_LUA_CHON_CUOI.md` mục 3): cùng sức mạnh (KHÔNG có, chỉ để lưu niệm), khác hình. Máy chủ trao MỘT lần cho mỗi (linh hồn, lựa chọn)
+  // qua `grantRewards`; không rơi từ quái, không bán / rèn / đổi (không vào `ITEM_VALUE` > 0, `DROP_TABLES`, `RECIPES`, cửa hàng, nhiệm vụ). `FinalChoiceDef.keepsakeId` trỏ vào đây.
+  {
+    id: "an_phong_tiep",
+    name: "Ấn Phong Tiếp",
+    type: "material",
+    stack: 1,
+    rarity: 3,
+    desc: "Chiếc ấn đá xám lạnh, mặt khắc hình ổ khoá còn khép. Ai giữ nó là người đã chọn giữ cánh cửa trời đóng thêm một đời: hồn vẫn quay vòng, nhưng Nhân giới còn nguyên linh khí.",
+    color: 0x8a96a8,
+  },
+  {
+    id: "an_mo_ra",
+    name: "Ấn Mở Ra",
+    type: "material",
+    stack: 1,
+    rarity: 3,
+    desc: "Chiếc ấn đồng ám vàng, mặt khắc hình cánh cửa hé một khe sáng. Ai giữ nó là người đã chọn đứng về phía mở cửa: nếu cửa mở thật thì hồn lên được, và linh khí Nhân giới chảy theo.",
+    color: 0xe0b860,
+  },
+  {
+    id: "an_dung_nhin",
+    name: "Ấn Đứng Nhìn",
+    type: "material",
+    stack: 1,
+    rarity: 3,
+    desc: "Chiếc ấn gỗ hòe nhẵn, không khắc gì cả. Ai giữ nó là người đã chọn không chọn thay ai: cánh cửa ra sao thì ra vậy, bến vẫn còn, người vẫn qua sông.",
+    color: 0xa8b898,
+  },
   // Nguyên liệu Hóa Thần của Uy Vân Kinh (D1 #1466 lát D2, `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 5.1): hai món từ ma vật trong bãi; nguồn: Huyết Ảnh Tinh, Phi Cương Tủy (`NGUON_NOI_DUNG.md` mục 3).
   // Dùng để rèn hài và ngọc bội bộ V ở thợ rèn Mặc Lão Thiết (`recipes.ts`), nên không phải "nguyên liệu chết". Độ hiếm 3 như nguyên liệu Lang Hoang.
   {
