@@ -81,6 +81,8 @@ function meanColor(p: { data: Uint8Array }): [number, number, number] {
 
 /** Ba loài Giao của Triều Khư (chương 7). */
 const GIAO = ["han_giao_au", "huyen_bang_giao", "han_giao_ho_ve"];
+/** Ba hồn nước hệ âm của Triều Khư. */
+const HAI_LINH = ["nich_hon", "thuy_thi", "hai_u_linh"];
 const ONE_SHOT = Object.values(MON_ONE_SHOT).flatMap((s) => [...s.frames]);
 const SIZE: Record<string, [number, number]> = {
   lang_vuong: [64, 58],
@@ -97,6 +99,10 @@ const SIZE: Record<string, [number, number]> = {
   han_giao_au: [54, 44],
   huyen_bang_giao: [66, 50],
   han_giao_ho_ve: [72, 56],
+  // Hồn nước Triều Khư
+  nich_hon: [50, 46],
+  thuy_thi: [68, 58],
+  hai_u_linh: [50, 46],
 };
 /** Loài mà atlas chính mượn hình lúc chưa có gói (khung bí danh, `gen-assets.mjs`). */
 const ALIAS_OF: Record<string, string> = {
@@ -113,6 +119,9 @@ const ALIAS_OF: Record<string, string> = {
   han_giao_au: "thanh_xa",
   huyen_bang_giao: "hac_giao",
   han_giao_ho_ve: "thach_quy",
+  nich_hon: "suong_ho",
+  thuy_thi: "cot_tuong",
+  hai_u_linh: "phong_nha",
 };
 
 describe("atlas Hóa Thần (gói atlas:hoa_than): khung và kích thước", () => {
@@ -275,8 +284,29 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
     );
   });
 
-  it("Giao tộc: khung chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng, như `drawMonsterPose`) KHÔNG cắt cụt đầu", () => {
-    for (const k of GIAO) {
+  it("Hồn nước Triều Khư (Nịch Hồn, Hải U Linh, Thủy Thi): mỗi loài một sắc đúng vai (trắng bệch tím, tím sẫm, xanh xám úng nước), khác họ Giao, và Thủy Thi (r22) to hơn hai hồn (r13)", () => {
+    const c = (k: string) => meanColor(own(`mon-${k}-0`));
+    const [nr, ng, nb] = c("nich_hon");
+    expect(nb, "Nịch Hồn ngả tím / xanh nhạt").toBeGreaterThan(nr + 15);
+    expect(nr + ng + nb, "Nịch Hồn sáng (trắng bệch)").toBeGreaterThan(380);
+    const [ur, ug, ub] = c("hai_u_linh");
+    expect(ub, "Hải U Linh tím").toBeGreaterThan(ug + 35);
+    expect(ur, "Hải U Linh tím (đỏ > lục)").toBeGreaterThan(ug);
+    expect(ur + ug + ub, "Hải U Linh sẫm").toBeLessThan(300);
+    const [tr, tg, tb] = c("thuy_thi");
+    expect(tg, "Thủy Thi xanh xám").toBeGreaterThan(tr + 15);
+    expect(tb, "Thủy Thi xanh xám (lam > đỏ)").toBeGreaterThan(tr);
+    const area = (k: string) => own(`mon-${k}-0`).w * own(`mon-${k}-0`).h;
+    expect(area("thuy_thi")).toBeGreaterThan(area("nich_hon"));
+    expect(area("thuy_thi")).toBeGreaterThan(area("hai_u_linh"));
+    // khác họ Giao (xanh lam trội): Hải U Linh tím, không phải xanh lam của Giao
+    expect(ub - ug, "Hải U Linh tím hơn Hàn Giao Ấu").toBeGreaterThan(
+      c("han_giao_au")[2] - c("han_giao_au")[1],
+    );
+  });
+
+  it("Triều Khư: khung chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng, như `drawMonsterPose`) KHÔNG cắt cụt đầu", () => {
+    for (const k of [...GIAO, ...HAI_LINH]) {
       for (const n of ["0", "1"]) {
         const p = own(`mon-${k}-${n}`);
         let xMax = 0;

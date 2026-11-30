@@ -1455,6 +1455,273 @@ function drawGiao(shift, p) {
   return s;
 }
 
+/**
+ * Hồn nước của Triều Khư (#1663 lát 7-A1; B vẽ gói riêng, atlas Hóa Thần): ba loài hệ âm chết đuối trên bãi triều, đầu / mặt quay sang PHẢI. Ba dạng:
+ * `wraith` Nịch Hồn (r13, bóng người trắng bệch tím, tóc rong biển, tay dài với về trước, nửa thân dưới tan thành sóng),
+ * `lantern` Hải U Linh (r13, bóng áo choàng sương cầm đèn ma tím dụ thuyền, tàn sáng trôi theo gió),
+ * `bloat` Thủy Thi (r22, xác úng nước trương phềnh xanh xám, lưng còng, rong biển phủ vai, nước chảy ra miệng).
+ * Khung chừa lề phải cho tư thế lao `atk-1` (xem `drawGiao`).
+ */
+const HAI_LINH = {
+  nich_hon: {
+    w: 50,
+    h: 46,
+    kind: "wraith",
+    body: 0xddd5ec,
+    shade: 0x9a90b8,
+    outline: 0x2a2440,
+    hair: 0x2f5a58,
+    water: 0x7fb8d8,
+    aura: 0xb8a8d8,
+  },
+  hai_u_linh: {
+    w: 50,
+    h: 46,
+    kind: "lantern",
+    body: 0x4a3f78,
+    shade: 0x6a5ca8,
+    outline: 0x1a1438,
+    hair: 0x0e0a20,
+    water: 0x2a3a78,
+    aura: 0xb8a8ff,
+  },
+  thuy_thi: {
+    w: 68,
+    h: 58,
+    kind: "bloat",
+    body: 0x6f8f86,
+    shade: 0x9db5a8,
+    outline: 0x1a2e2c,
+    hair: 0x2f6a4a,
+    water: 0x7fc0e0,
+    aura: 0x5f8f86,
+  },
+};
+
+function drawHaiLinh(shift, p) {
+  const s = new Surface(p.w, p.h);
+  const hs = shift * 0.6;
+  if (p.kind === "wraith") {
+    // Nịch Hồn (50x46): hồn người chết đuối, trắng bệch ánh tím, tóc rong biển dài, hốc mắt rỗng, tay dài với về trước, chân tan thành sóng
+    s.ellipse(22, 42, 17, 3, p.water, 120); // sóng nước dưới chân
+    s.ellipse(22, 42, 11, 1.6, 0xffffff, 90);
+    s.circle(23, 22, 19, p.aura, 26);
+    // thân thon dần xuống (không có chân)
+    const torso = [
+      [15, 41],
+      [18, 34],
+      [22, 27 + shift * 0.5],
+    ];
+    const tw = [3, 9, 11];
+    ribbon(
+      s,
+      torso,
+      tw.map((w) => w + 2.4),
+      p.outline,
+    );
+    ribbon(s, torso, tw, p.body);
+    s.ellipse(16, 39 + shift * 0.5, 5, 2.6, p.shade, 170); // vạt thân mờ vào sóng
+    // tay sau buông xuống
+    ribbon(
+      s,
+      [
+        [19, 28],
+        [14, 33],
+        [11, 39],
+      ],
+      [3.4, 3, 2.2],
+      p.shade,
+    );
+    // tay trước dài với về trước, năm ngón xoè
+    const arm = [
+      [25, 27],
+      [32, 29 + shift],
+      [38, 31 + shift * 0.5],
+    ];
+    ribbon(s, arm, [5, 3.8, 3], p.outline);
+    ribbon(s, arm, [3.6, 2.6, 2], p.body);
+    for (const dy of [-3, -1.2, 0.8, 2.6])
+      s.line(38, 31 + shift * 0.5, 42, 31 + shift * 0.5 + dy, p.body, 1);
+    // tóc rong biển xoã sau gáy
+    for (const [pts, ws] of [
+      [
+        [
+          [22, 11],
+          [16, 14],
+          [13, 22],
+          [14, 30],
+        ],
+        [3.4, 3.2, 2.4, 1],
+      ],
+      [
+        [
+          [23, 9],
+          [19, 8],
+          [11, 12],
+          [8, 21],
+        ],
+        [3, 2.8, 2.2, 1],
+      ],
+    ])
+      ribbon(
+        s,
+        pts.map(([x, y], i) => [x, y + (i > 1 ? shift * 0.5 : 0)]),
+        ws,
+        p.hair,
+      );
+    // đầu + hốc mắt rỗng (tím nhạt bên trong) + miệng há
+    s.circle(27, 15 + hs, 7.6, p.outline);
+    s.circle(27, 15 + hs, 6.4, p.body);
+    s.ellipse(29.6, 14 + hs, 1.8, 2.5, 0x1c1630);
+    s.ellipse(33.4, 15 + hs, 1.4, 2.1, 0x1c1630);
+    s.circle(29.8, 14.4 + hs, 0.8, 0x8a7ae0);
+    s.circle(33.4, 15.2 + hs, 0.7, 0x8a7ae0);
+    s.ellipse(31.4, 20.4 + hs, 2.2, 3, 0x1c1630);
+    // nước nhỏ giọt từ tay
+    s.circle(37, 36, 1.1, p.water, 200);
+    s.circle(35, 40, 0.9, p.water, 170);
+    return s;
+  }
+  if (p.kind === "lantern") {
+    // Hải U Linh (50x46): bóng áo choàng sương không chân, mũ trùm rỗng, một tay giơ cao đèn ma tím; tàn sáng trôi theo gió
+    s.ellipse(22, 42, 16, 2.6, p.water, 150);
+    s.circle(24, 22, 21, p.aura, 28);
+    // áo choàng rách (tam giác, mép dưới răng cưa) rồi lớp sáng hơn
+    s.tri(21, 14, 8, 42, 34, 42, p.outline);
+    s.tri(21, 16, 10, 41, 32, 41, p.body);
+    s.tri(22, 20, 13, 40, 30, 40, p.shade, 200);
+    for (let i = 0; i < 5; i++) {
+      const x = 9 + i * 5;
+      s.tri(x, 40, x + 2.6, 45 - (i % 2) * 2 + shift * 0.5, x + 5, 40, p.body, 220);
+    }
+    // mũ trùm + mặt tối + hai mắt trắng tím
+    s.ellipse(22, 13 + hs, 8.4, 9, p.outline);
+    s.ellipse(22, 13 + hs, 7.2, 7.8, p.body);
+    s.tri(17, 8 + hs, 22, 1 + hs, 27, 8 + hs, p.body);
+    s.ellipse(24.4, 14 + hs, 4.8, 5.6, p.hair);
+    s.circle(23.4, 13.2 + hs, 1.1, 0xe8e0ff);
+    s.circle(27, 13.6 + hs, 1.1, 0xe8e0ff);
+    // tay giơ đèn: cán cong + đèn có quầng
+    s.line(26, 24, 33, 21 + shift, p.outline, 3);
+    s.line(26, 24, 33, 21 + shift, p.body, 1.8);
+    s.line(34, 21 + shift, 36, 15 + shift, 0x8a7a60, 1.2); // móc treo
+    s.circle(37, 28 + shift, 9, p.aura, 60); // quầng sáng
+    s.ellipse(37, 28 + shift, 4.6, 5.8, 0x3a2f68);
+    s.ellipse(37, 28 + shift, 3.6, 4.8, 0xd8ccff);
+    s.circle(37, 28 + shift, 2, 0xffffff);
+    s.rect(34.6, 21.4 + shift, 5, 1.6, 0x8a7a60);
+    // tàn sáng
+    s.circle(43, 22 + shift, 1.1, 0xd8ccff, 170);
+    s.circle(42, 34, 1, 0xd8ccff, 150);
+    s.circle(40, 38 - shift, 0.8, 0xd8ccff, 130);
+    return s;
+  }
+  // Thủy Thi (68x58): xác chết đuối trương phềnh, xanh xám, lưng còng, bụng chướng, hai tay nặng buông về trước, rong biển phủ vai, nước chảy từ miệng
+  s.ellipse(34, 54, 24, 3.4, 0x000000, 70);
+  s.ellipse(34, 54, 22, 2.4, p.water, 110); // vũng nước dưới chân
+  s.circle(34, 30, 26, p.aura, 22);
+  // hai chân ngắn úng nước
+  for (const [lx, d] of [
+    [24, shift],
+    [40, -shift],
+  ]) {
+    s.rect(lx - 5, 44 + d * 0.5, 11, 9, p.outline);
+    s.rect(lx - 4, 44 + d * 0.5, 9, 8, p.body);
+    s.rect(lx - 5, 51 + d * 0.5, 11, 2, p.shade);
+  }
+  // thân: lưng còng + bụng chướng
+  s.ellipse(27, 29, 13, 11.6, p.outline);
+  s.ellipse(27, 29, 11.8, 10.4, p.body);
+  s.ellipse(34, 38, 17.4, 12.6, p.outline);
+  s.ellipse(34, 38, 16, 11.2, p.body);
+  s.ellipse(37, 41, 11, 7.6, p.shade, 220);
+  for (const [bx, by] of [
+    [29, 36],
+    [40, 44],
+    [33, 46],
+  ])
+    s.circle(bx, by, 1.8, p.body, 200); // vết trương
+  // mảnh áo rách quanh hông
+  s.rect(22, 46, 24, 5, 0x3a4a5a);
+  s.tri(24, 51, 27, 56, 30, 51, 0x3a4a5a);
+  s.tri(34, 51, 37, 55, 40, 51, 0x3a4a5a);
+  // tay sau buông xuống, tay trước nặng nề thả về trước (năm ngón)
+  ribbon(
+    s,
+    [
+      [23, 31],
+      [17, 40],
+      [15, 48],
+    ],
+    [9, 8, 7],
+    p.outline,
+  );
+  ribbon(
+    s,
+    [
+      [23, 31],
+      [17, 40],
+      [15, 48],
+    ],
+    [7, 6, 5],
+    p.body,
+  );
+  const arm = [
+    [40, 31],
+    [48, 38],
+    [53, 45 + shift],
+  ];
+  ribbon(s, arm, [10, 8.4, 7], p.outline);
+  ribbon(s, arm, [8, 6.4, 5], p.body);
+  for (const dx of [-2.4, -0.8, 0.8, 2.4])
+    s.line(53 + dx, 47 + shift, 54 + dx * 1.4, 52 + shift, p.shade, 1.6);
+  // rong biển phủ vai + rủ xuống
+  for (const [pts, ws] of [
+    [
+      [
+        [26, 20],
+        [22, 26],
+        [21, 34],
+      ],
+      [4, 4, 1.6],
+    ],
+    [
+      [
+        [34, 22],
+        [31, 30],
+        [32, 38],
+      ],
+      [4, 3.6, 1.4],
+    ],
+    [
+      [
+        [42, 26],
+        [45, 32],
+        [44, 38],
+      ],
+      [3.4, 3, 1.2],
+    ],
+  ])
+    ribbon(
+      s,
+      pts.map(([x, y], i) => [x, y + (i > 0 ? shift * 0.4 : 0)]),
+      ws,
+      p.hair,
+    );
+  // đầu trương: mắt đục, miệng há, nước chảy
+  s.ellipse(44, 19 + hs, 9.6, 8.6, p.outline);
+  s.ellipse(44, 19 + hs, 8.4, 7.4, p.body);
+  s.ellipse(41, 13 + hs, 5, 2.4, p.hair); // tóc rong dính trán
+  s.circle(47, 17 + hs, 2.8, 0xe8f0e0);
+  s.circle(47.6, 17.2 + hs, 1.2, 0x2a3a38);
+  s.circle(41, 19 + hs, 1.8, 0xe8f0e0, 200);
+  s.ellipse(49, 24 + hs, 3.2, 2.8, 0x14201e);
+  s.line(49, 26 + hs, 49, 34, p.water, 1.6, 170);
+  s.circle(49, 36, 1.2, p.water, 150);
+  s.circle(51, 41, 1, p.water, 130);
+  return s;
+}
+
 function drawMonsterFrame(id, step) {
   const shift = step % 2 === 1 ? -1 : 1;
   if (id === "tho") {
@@ -1685,6 +1952,7 @@ function drawMonsterFrame(id, step) {
     return drawWolfLord(shift, WOLF_LORDS[id]);
   // Giao tộc của Triều Khư (#1663 lát 7-A1): tranh RIÊNG ở atlas Hóa Thần (`buildHoaThanAtlas`); atlas chính chỉ có bí danh
   if (Object.prototype.hasOwnProperty.call(GIAO, id)) return drawGiao(shift, GIAO[id]);
+  if (Object.prototype.hasOwnProperty.call(HAI_LINH, id)) return drawHaiLinh(shift, HAI_LINH[id]);
   if (id === "phong_nha") {
     // Phong Nha (44x44): chim săn nanh thép, lông bạc xám, cánh dựng như lưỡi dao, mỏ và vuốt vàng kim (hệ kim, bắn đạn)
     const s = new Surface(44, 44);
@@ -3702,6 +3970,10 @@ const HOA_THAN_MONSTERS = [
   "han_giao_au",
   "huyen_bang_giao",
   "han_giao_ho_ve",
+  // Triều Khư: ba hồn nước hệ âm (nhóm sau của #1663 lát 7-A1)
+  "nich_hon",
+  "thuy_thi",
+  "hai_u_linh",
 ];
 
 function buildHoaThanAtlas() {
