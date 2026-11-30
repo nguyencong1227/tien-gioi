@@ -264,6 +264,9 @@ describe("chuỗi nhiệm vụ chính làm được MỘT MÌNH (không chặn n
       "hat_hoang_thu_lang",
       "van_kiem_oan_hon",
       "ngu_to_tan_tran",
+      "ho_hoang_tan_hon",
+      "tan_bang_lao_to",
+      "tan_hon_yeu_hoang",
     ];
     for (const id of chain) {
       const q = QUEST_BY_ID[id];
@@ -294,8 +297,8 @@ describe("chuỗi nhiệm vụ chính làm được MỘT MÌNH (không chặn n
     }
     // nhiệm vụ cuối là trùm theo đội (từ #1465 giai đoạn 2 lát 2: Thiên Lang Vương ở Lang Hoang; trước đó Thiên Hàn Vương ở Hàn Vân là nhiệm vụ cuối): solo không an toàn, đúng thiết kế
     const last = QUEST_BY_ID[chain.at(-1)!];
-    // nhiệm vụ cuối của chuỗi là `kiem_trach_tan_bia` (Vạn Kiếm Oán Hồn + Ngũ Tổ Tàn Trận, #1703 lát 9-C); hai trùm Hạt là bước kill của `u_hon_dien_hoang_chan_cua` (#1663 lát 8-C); Giao Hoàng là bước kill của `trieu_khu_mo_rong` (7-C), Huyết Ma Hộ Pháp của `uy_van_phong_chu`
-    expect(last.steps.some((st) => st.kind === "kill" && st.monster === "ngu_to_tan_tran")).toBe(
+    // nhiệm vụ cuối của chuỗi là `thien_mon_ha_chan_tuong` (Tàn Bằng Lão Tổ + Tàn hồn Yêu Hoàng, #1703 lát 10-C); Vạn Kiếm Oán Hồn + Ngũ Tổ Tàn Trận là bước kill của `kiem_trach_tan_bia` (#1703 lát 9-C); hai trùm Hạt là bước kill của `u_hon_dien_hoang_chan_cua` (#1663 lát 8-C); Giao Hoàng là bước kill của `trieu_khu_mo_rong` (7-C), Huyết Ma Hộ Pháp của `uy_van_phong_chu`
+    expect(last.steps.some((st) => st.kind === "kill" && st.monster === "tan_hon_yeu_hoang")).toBe(
       true,
     );
     expect(

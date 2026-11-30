@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **69 quái**, **352 dòng rơi đồ**.
+> Trạng thái: **69 quái**, **355 dòng rơi đồ**.
 
 ---
 
@@ -115,6 +115,8 @@
 | **Mảnh bia vực sâu** | `manh_bia_vuc_sau` | Nguyên liệu | Tiên phẩm | Hải U Linh 45%, Trầm Uyên Lão Giao 60% |
 | **Mảnh bia chắn cửa** | `manh_bia_chan_cua` | Nguyên liệu | Tiên phẩm | Hạt Hoàng Thủ Lăng 100% |
 | **Mảnh tàn bia Đoạn Thiên** | `manh_tan_bia_kiem_trach` | Nguyên liệu | Tiên phẩm | Vạn Kiếm Oán Hồn 100%, Ngũ Tổ Tàn Trận 100% |
+| **Mảnh xích phong ấn** | `manh_xich_phong_an` | Nguyên liệu | Tiên phẩm | Xích Ảnh Thủ 40%, Hổ Hoàng Tàn Hồn 100% |
+| **Lá khô vẽ hình cánh cửa** | `la_kho_hinh_cua` | Nguyên liệu | Tiên phẩm | Tàn Ảnh Lang 30% |
 | **Huyết Ảnh Tinh** | `huyet_anh_tinh` | Nguyên liệu | Tiên phẩm | Huyết Mị 35%, Huyết Ảnh 40%, Huyết Hải Lão Ma 80%, Huyết Ma Hộ Pháp 100% |
 | **Tủy Phi Cương** | `tuy_phi_cuong` | Nguyên liệu | Tiên phẩm | Cương Thi 45%, Huyết Sát Chân Truyền 40%, Huyết Hải Lão Ma 60%, Huyết Ma Hộ Pháp 100% |
 | **Gân Giao Hàn** | `gan_giao_han` | Nguyên liệu | Tiên phẩm | Hàn Giao Ấu 55%, Huyền Băng Giao 40%, Hàn Giao Hộ Vệ 35% |

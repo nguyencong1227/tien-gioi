@@ -106,7 +106,11 @@ describe("ba trùm Thiên Môn Hạ (#1703 lát 10-A2)", () => {
       expect(d.chance, d.itemId).toBe(1);
     }
     for (const id of ["tan_bang_lao_to", "ho_hoang_tan_hon"])
-      for (const d of DROP_TABLES[id]) expect(d.chance, `${id}/${d.itemId}`).toBeLessThan(1);
+      for (const d of DROP_TABLES[id]) {
+        // vật phẩm cốt truyện (#1703 lát 10-C): Hổ Hoàng Tàn Hồn rơi CHẮC Mảnh xích phong ấn cho nhiệm vụ 10.2 (đội 3-4 người)
+        if (id === "ho_hoang_tan_hon" && d.itemId === "manh_xich_phong_an") continue;
+        expect(d.chance, `${id}/${d.itemId}`).toBeLessThan(1);
+      }
   });
 
   it("bộ chiêu: có thật, qua bossViolations, mọi đòn báo trước >= 800 ms; KHÔNG triệu hồi (maxAdds 0), KHÔNG giáp; chiêu khống chế chỉ choáng NGẮN", () => {
