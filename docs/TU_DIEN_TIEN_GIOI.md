@@ -114,7 +114,7 @@
 ## Tên chính
 
 Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật của mạch truyện mục 75
-(Ngũ Tổ, Yêu Hoàng, Lão Đò), thêm trùm và NPC chương 5-6 (Lang Hoang, Uy Vân Kinh) — quái thường và NPC các chương khác để bổ sung sau.
+(Ngũ Tổ, Yêu Hoàng, Lão Đò), thêm trùm và NPC chương 5-6 (Lang Hoang, Uy Vân Kinh) và chương 7-8 (Triều Khư, U Hồn Điện: trùm Giao / Hạt, thợ rèn, và bảy nhân vật gốc của `docs/KICH_BAN_CHUONG_7_8.md`) — quái thường và NPC các chương khác để bổ sung sau.
 
 | Thuật ngữ chuẩn | Biến thể sai | Ghi chú |
 |---|---|---|
@@ -141,6 +141,22 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | Mặc Lão Thiết | Mac Lao Thiet, mac lao thiet | Thợ rèn Uy Vân Kinh, rèn hài và ngọc bội Hóa Thần từ nguyên liệu ma vật (nhân vật gốc, chương 6). |
 | Cố Tẫn | Co Tan, co tan | Lính mài đao ở Uy Vân Kinh, mơ thấy mặt trời cháy (nhân vật nguồn, chương 5-6). |
 | Phong chủ | Phong chu, Phong Chu, phong chu, Phong Chủ | Chức danh người ghi sổ huyết trận (chương 6); 'chủ' viết thường. |
+| Hải Lão Thiết | Hai Lao Thiet, hai lao thiet | Thợ rèn Bến Vong Xuyên (Triều Khư), rèn bộ đồ Luyện Hư (nhân vật gốc, chương 7). |
+| Sa Lão Thiết | Sa Lao Thiet, sa lao thiet | Thợ rèn Vọng Quan (U Hồn Điện), rèn bộ đồ Hợp Thể (nhân vật gốc, chương 8). |
+| Minh Độ | Minh Do | Tăng nhân hiền, tay áo còn vảy rắn (nhân vật nguồn, chương 3 và 7); CHỈ biến thể 'Minh Do' hoa chữ đầu. |
+| Bằng Thất | Bang That | Thanh niên Bằng tộc, hồn Yêu Hoàng nhập dần (nhân vật nguồn, chương 4 và 8); CHỈ biến thể 'Bang That' hoa chữ đầu. |
+| Lý Triều Sinh | Ly Trieu Sinh, ly trieu sinh | Ông chài ở Bến Vong Xuyên, kể đêm triều rút (nhân vật gốc, chương 7). |
+| Quy Trầm | Quy Tram | Lão Quy tộc nhớ ngày đất sụp (nhân vật gốc, chương 7); CHỈ biến thể 'Quy Tram' hoa chữ đầu. |
+| Tào Đăng | Tao Dang | Người giữ đèn cuối bến Vong Xuyên (nhân vật gốc, chương 7); CHỈ biến thể 'Tao Dang' hoa chữ đầu. |
+| Phương Hộ | Phuong Ho | Quan úy giữ ải Vọng Quan (nhân vật gốc, chương 8); CHỈ biến thể 'Phuong Ho' hoa chữ đầu. |
+| Hồ Tam Chỉ | Ho Tam Chi, ho tam chi | Kẻ trộm mộ trốn trong trạm Vọng Quan (nhân vật gốc, chương 8). |
+| Mạc Thanh | Mac Thanh | Lái buôn cạn nước ở Vọng Quan (nhân vật gốc, chương 8); CHỈ biến thể 'Mac Thanh' hoa chữ đầu. |
+| Thạch Thủ | Thach Thu | Lão giữ bia Hạt tộc hóa hình ở Vọng Quan (nhân vật gốc, chương 8); CHỈ biến thể 'Thach Thu' hoa chữ đầu. |
+| Giao Hoàng | Giao Hoang, giao hoang | Trùm chương 7 (Triều Khư), Luyện Hư, đội 3-4 người; KHÔNG lẫn 'Yêu Hoàng'. |
+| Trầm Uyên Lão Giao | Tram Uyen Lao Giao, tram uyen lao giao | Trùm nhỏ Triều Khư, Luyện Hư. |
+| Long Huyết Giao Vương | Long Huyet Giao Vuong, long huyet giao vuong | Trùm nhỏ Triều Khư, Luyện Hư, biết hồi máu. |
+| Tử Sa Hạt Vương | Tu Sa Hat Vuong, tu sa hat vuong | Trùm nhỏ U Hồn Điện, Hợp Thể. |
+| Hạt Hoàng Thủ Lăng | Hat Hoang Thu Lang, hat hoang thu lang | Trùm chương 8 (U Hồn Điện), Hợp Thể, đội 3-4 người; KHÔNG lẫn 'Yêu Hoàng'. |
 | Liệt Dương Tông | Liet Duong Tong, liet duong tong | Tông phái tử chiến ở Huyết Lương chi biến (nguồn, chương 5-6): tên tông trong truyện, KHÔNG phải tông môn của người chơi. |
 | Huyết Sát Tông | Huyet Sat Tong, huyet sat tong | Tông phái dựng huyết trận giữ Uy Vân Kinh (nguồn, chương 6): tên tông trong truyện, KHÔNG phải tông môn của người chơi. |
 
