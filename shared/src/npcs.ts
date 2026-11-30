@@ -7,6 +7,7 @@ import {
   LANG_HOANG_ID,
   TOWN_PX,
   TRIEU_KHU_ID,
+  U_HON_DIEN_ID,
   UY_VAN_ID,
 } from "./map";
 import type { CraftStation } from "./craft-station";
@@ -458,6 +459,24 @@ export const NPCS: NpcDef[] = [
       "Triều rút thì bãi này lộ ra cả phố cổ dưới đáy, đèn còn treo mà không ai thắp. Chưa đủ Luyện Hư và đan thì đừng đi sâu: kẻ vào mà quên đường ra, Lão Đò cũng chẳng chở về.",
     ],
     color: 0x3a5a6a,
+  },
+  // Vọng Quan (U Hồn Điện, #1663 lát 8-B1; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 5.3): thợ rèn bộ VII. Tâm trạm (2048, 3136), r 160 px; đứng bên phải tâm (+130, +30) như thợ rèn Bến Vong Xuyên (ô đi lại được, trong trạm;
+  // `u-hon-dien-vat-pham.test.ts` giữ). Nhân vật GỐC Tiên Giới; ảnh TẠM theo tông áo (B vẽ riêng sau). Lời thoại: nguyên liệu Hạt tộc và nét cốt truyện chương 8 (ải cuối, cát chuyển màu tím).
+  {
+    id: "tho_ren_vong_quan",
+    mapId: U_HON_DIEN_ID,
+    name: "Sa Lão Thiết",
+    title: "Thợ rèn Vọng Quan",
+    x: 2178,
+    y: 3166,
+    dialog: [
+      "Lò Vọng Quan nhóm bằng than sa mạc. Mang Nang Độc Hạt, Gai Độc Hạt Vương, Đuôi Cửu Tiết, Tủy Tử Sa, Kim Đuôi Cát tới, thêm Linh thạch tiền than, ta rèn đồ Hợp Thể.",
+      "Nang Độc Hạt phải hơ qua lửa ba lượt mới bớt độc: đem ghép thành bào thì cát bay đao chém đều không thủng. Hài với ngọc bội cũng ăn của nó, đeo vào nhẹ như không.",
+      "Gai Độc Hạt Vương làm kiếm: Mê Hạt Vệ, Cửu Tiết Hạt, Tử Sa Hạt Vương đều mang. Đuôi Cửu Tiết chỉ Cửu Tiết Hạt và Thiên Độc Hạt có; kiếm với bào mỗi món cần hai khúc.",
+      "Tủy Tử Sa chỉ có ở hai con trùm Hạt, Kim Đuôi Cát thì Thiên Độc Hạt rụng ra lẫn trong cát: cả hai khâu vào một lá bùa là ra Kim Sa Phù, đeo vào chân lướt trên cát.",
+      "Vọng Quan là ải cuối trước U Hồn Điện: chỗ Thiên Độc Hạt thở ra, cát chuyển màu tím. Chưa đủ Hợp Thể và đan thì đừng đi sâu; ngửi mùi hoa ngọt giữa sa mạc thì quay lại.",
+    ],
+    color: 0x8a6a3a,
   },
   {
     // Cổng vào bí cảnh (docs/THIET_KE_BI_CANH.md): chỉ đội trưởng mở được, nút do server dựng theo điều kiện của đội

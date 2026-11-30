@@ -90,6 +90,12 @@ export const ITEM_VALUE: Record<string, number> = {
   giac_giao_long: 1400,
   cot_long_huyet: 14000,
   xac_tram_ho: 900,
+  // Nguyên liệu Hợp Thể của U Hồn Điện (#1663 lát 8-B1): ~x2,8 nguyên liệu Luyện Hư cùng vai (gân giao hàn 1.060 -> 2.970; sừng giao 1.400 -> 3.920; cốt long huyết 14.000 -> 39.200)
+  nang_doc_hat: 2400,
+  gai_doc_hat_vuong: 3900,
+  duoi_cuu_tiet: 3900,
+  tuy_tu_sa: 39000,
+  kim_vi_cat: 2900,
   // Bộ V Hóa Thần (D1 lát A2): ~x2,8 bộ IV, luôn thấp hơn phí rèn + nguyên liệu
   kiem_nanh_nguyet: 42000,
   bao_huyet_nguyet: 33600,
@@ -98,6 +104,10 @@ export const ITEM_VALUE: Record<string, number> = {
   kiem_giac_giao: 117600,
   bao_lan_giao: 94080,
   phu_cot_long: 94080,
+  // Bộ VII Hợp Thể (#1663 lát 8-B1): ~x2,8 bộ VI, luôn thấp hơn phí rèn + nguyên liệu
+  kiem_hat_vi: 329280,
+  bao_sa_giap: 263424,
+  kim_sa_phu: 263424,
   // Đồ ba ô riêng của chủ (M7.4, `owner-gear.ts`)
   ...OWNER_GEAR_VALUE,
   // Kinh quyển 12 chiêu (M7.4, `books.ts`)

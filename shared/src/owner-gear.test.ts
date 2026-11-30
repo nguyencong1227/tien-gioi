@@ -21,11 +21,11 @@ import { OWNER_GEAR_ITEMS } from "./owner-gear";
 const byIdOf = (id: string) => ITEM_BY_ID[id];
 
 describe("đồ ba ô riêng: dữ liệu", () => {
-  it("hai mươi món (M7.5c thêm hài và ngọc bội bộ IV; D1 lát D2 thêm hài và ngọc bội bộ V; #1663 lát 7-B1 thêm bộ VI), id không trùng với món nào khác, đều là trang bị ở ô RIÊNG, có chỉ số dương", () => {
-    expect(OWNER_GEAR_ITEMS).toHaveLength(20);
+  it("hai mươi hai món (M7.5c thêm hài và ngọc bội bộ IV; D1 lát D2 thêm hài và ngọc bội bộ V; #1663 lát 7-B1 thêm bộ VI; lát 8-B1 thêm bộ VII), id không trùng với món nào khác, đều là trang bị ở ô RIÊNG, có chỉ số dương", () => {
+    expect(OWNER_GEAR_ITEMS).toHaveLength(22);
     const ids = OWNER_GEAR_ITEMS.map((i) => i.id);
-    expect(new Set(ids).size).toBe(20);
-    expect(ITEMS.filter((i) => ids.includes(i.id))).toHaveLength(20); // có trong ITEMS đúng một lần
+    expect(new Set(ids).size).toBe(22);
+    expect(ITEMS.filter((i) => ids.includes(i.id))).toHaveLength(22); // có trong ITEMS đúng một lần
     expect(Object.keys(ITEM_BY_ID).length).toBe(ITEMS.length); // không món nào bị đè bởi id trùng
     for (const it of OWNER_GEAR_ITEMS) {
       expect(it.type, it.id).toBe("equip");
@@ -61,10 +61,10 @@ describe("đồ ba ô riêng: dữ liệu", () => {
     expect(b.cdr).toBeGreaterThan(0);
   });
 
-  it("hài và ngọc bội: chỉ số tăng đều theo bậc yêu cầu (bảy bậc mỗi loại: Luyện Khí, Trúc Cơ, Kim Đan sơ, Kim Đan hậu, Nguyên Anh sơ, Hóa Thần sơ, Luyện Hư sơ); tốc độ giữ từ bộ IV", () => {
+  it("hài và ngọc bội: chỉ số tăng đều theo bậc yêu cầu (tám bậc mỗi loại: Luyện Khí, Trúc Cơ, Kim Đan sơ, Kim Đan hậu, Nguyên Anh sơ, Hóa Thần sơ, Luyện Hư sơ, Hợp Thể sơ); tốc độ giữ từ bộ IV", () => {
     for (const slot of ["boots", "jade"] as const) {
       const list = OWNER_GEAR_ITEMS.filter((i) => i.equip!.slot === slot);
-      expect(list).toHaveLength(7);
+      expect(list).toHaveLength(8);
       for (let i = 1; i < list.length; i++) {
         const prev = list[i - 1].equip!;
         const cur = list[i].equip!;
@@ -115,18 +115,21 @@ describe("đồ ba ô riêng: công thức rèn và giá", () => {
       const r = rs[0];
       const kimDan = it.equip!.reqRealm >= 3;
       const nguyenAnh = it.equip!.reqRealm >= 4;
+      const hopThe = it.equip!.reqRealm >= 7;
       const luyenHu = it.equip!.reqRealm >= 6;
       const hoaThan = it.equip!.reqRealm >= 5;
       expect(r.npcId, it.id).toBe(
-        luyenHu
-          ? "tho_ren_ben_vong_xuyen"
-          : hoaThan
-            ? "tho_ren_uy_van"
-            : nguyenAnh
-              ? "tho_ren_han"
-              : kimDan
-                ? "tho_ren_suong"
-                : "tho_ren",
+        hopThe
+          ? "tho_ren_vong_quan"
+          : luyenHu
+            ? "tho_ren_ben_vong_xuyen"
+            : hoaThan
+              ? "tho_ren_uy_van"
+              : nguyenAnh
+                ? "tho_ren_han"
+                : kimDan
+                  ? "tho_ren_suong"
+                  : "tho_ren",
       );
       if (kimDan) expect(r.coin ?? 0, it.id).toBeGreaterThan(0);
       else expect(r.coin, it.id).toBeUndefined();
