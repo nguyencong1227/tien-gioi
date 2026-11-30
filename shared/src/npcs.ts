@@ -473,7 +473,7 @@ export const NPCS: NpcDef[] = [
     dialog: [
       "Ta chở người qua bến Vong Xuyên từ trước khi bến có tên. Ngươi muốn qua thì đứng đó chờ nước, đừng hỏi ta lấy gì. Ta chỉ nhận một thứ.",
       "Triều rút thì lộ phố cổ dưới đáy, triều dâng thì chìm lại. Mỗi lần rút, nước đi xa hơn một chút. Ngươi đếm được thì đếm, ta đã thôi đếm từ lâu.",
-      "Giao canh mộ rồng. Ta canh cánh cửa. Cùng một việc. Cửa ấy ta khoá: ta chở người đi suốt ba nghìn năm vì nợ một người đứng ở phía bên kia.",
+      "Giao canh mộ rồng, còn ta canh một thứ khác. Hạ hai con giữ mộ rồi quay lại đây: ta sẽ nói vì sao ta ở bến này lâu như vậy.",
       "Phía nam là đường về kinh đô, phía bắc là cát và điện cổ. Qua cổng bắc rồi thì đừng ngoái lại nhìn nước: nước nhớ mặt người.",
     ],
     color: 0x6a5a3a,

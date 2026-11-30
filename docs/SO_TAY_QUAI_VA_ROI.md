@@ -93,7 +93,7 @@
 | **Hồn Tinh Thiên Lang** | `hon_tinh_thien_lang` | Nguyên liệu | Thần phẩm | Thương Nguyệt Lang 10%, Lang Vương 30%, Thiên Lang Vương 100% |
 | **Mảnh áo Liệt Dương** | `manh_ao_liet_duong` | Nguyên liệu | Tiên phẩm | Thiên Lang Vương 100% |
 | **Mảnh sổ huyết trận** | `manh_so_tran` | Nguyên liệu | Tiên phẩm | Huyết Mị 30%, Huyết Ảnh 30% |
-| **Mảnh bia vực sâu** | `manh_bia_vuc_sau` | Nguyên liệu | Tiên phẩm | Hải U Linh 40%, Trầm Uyên Lão Giao 60% |
+| **Mảnh bia vực sâu** | `manh_bia_vuc_sau` | Nguyên liệu | Tiên phẩm | Hải U Linh 45%, Trầm Uyên Lão Giao 60% |
 | **Huyết Ảnh Tinh** | `huyet_anh_tinh` | Nguyên liệu | Tiên phẩm | Huyết Mị 35%, Huyết Ảnh 40%, Huyết Hải Lão Ma 80%, Huyết Ma Hộ Pháp 100% |
 | **Tủy Phi Cương** | `tuy_phi_cuong` | Nguyên liệu | Tiên phẩm | Cương Thi 45%, Huyết Sát Chân Truyền 40%, Huyết Hải Lão Ma 60%, Huyết Ma Hộ Pháp 100% |
 | **Gân Giao Hàn** | `gan_giao_han` | Nguyên liệu | Tiên phẩm | Hàn Giao Ấu 55%, Huyền Băng Giao 40%, Hàn Giao Hộ Vệ 35% |

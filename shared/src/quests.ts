@@ -1160,7 +1160,7 @@ export const QUESTS: QuestDef[] = [
 
   // ---------- Việc phụ ở Bến Vong Xuyên (#1663 lát 7-C; `docs/KICH_BAN_CHUONG_7_8.md` mục 3.3) ----------
   // Ba việc phụ Luyện Hư, KHÔNG thuộc chuỗi chính. Chỉ giết quái và gom nguyên liệu bộ VI (nguyên liệu bị lấy đi lúc trả, người chơi có thể gom lại ở bãi). Thưởng tu vi theo sàn 2 % thanh bậc nhận (210.000 / 240.000 / 280.000;
-  // tổng 730.000 / 1.440.115 = 2,03 %). Bậc theo bảng an toàn solo: Hàn Giao Ấu / Nịch Hồn an toàn từ Sơ kỳ, Hàn Giao Hộ Vệ từ Trung kỳ.
+  // tổng 730.000 / 36.002.880 = 2,03 % thanh Luyện Hư, trần việc phụ 4 % = 1.440.115). Bậc theo bảng an toàn solo: Hàn Giao Ấu / Nịch Hồn an toàn từ Sơ kỳ, Hàn Giao Hộ Vệ từ Trung kỳ.
   {
     id: "tk_giao_thuc_day",
     title: "Phường săn giao",

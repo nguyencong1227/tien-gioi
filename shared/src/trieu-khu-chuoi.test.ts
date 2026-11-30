@@ -195,7 +195,7 @@ describe("chuỗi chính chương 7, Triều Khư (#1663 lát 7-C)", () => {
     expect(sellPrice("manh_bia_vuc_sau")).toBe(0);
   });
 
-  it("năm NPC mới đứng ở Triều Khư, trong trạm, ô đi lại được, 4-5 dòng thoại, không chữ Hán, không xưng 'bạn'; Minh Độ nhắc 'bần tăng', Lão Đò nhắc 'khoá', Quy Trầm nhắc 'đất sụp'", () => {
+  it("năm NPC mới đứng ở Triều Khư, trong trạm, ô đi lại được, 4-5 dòng thoại, không chữ Hán, không xưng 'bạn'; Minh Độ nhắc 'bần tăng', Lão Đò nhắc 'mộ rồng' (không lộ lời thú nhận sớm), Quy Trầm nhắc 'đất sụp'", () => {
     const tk = getMap(TRIEU_KHU_ID)!;
     for (const id of NPC_IDS) {
       const n = NPC_BY_ID[id];
@@ -211,7 +211,10 @@ describe("chuỗi chính chương 7, Triều Khư (#1663 lát 7-C)", () => {
       }
     }
     expect(NPC_BY_ID.minh_do.dialog.join(" ")).toContain("bần tăng");
-    expect(NPC_BY_ID.lao_do.dialog.join(" ")).toContain("khoá");
+    // lời THÚ NHẬN ("Cửa ấy ta khoá") là cảnh kết của 7.3 (lời trả nhiệm vụ), KHÔNG được lộ sớm ở lời thoại thường (nit của B ở #1694)
+    expect(NPC_BY_ID.lao_do.dialog.join(" ")).toContain("mộ rồng");
+    expect(NPC_BY_ID.lao_do.dialog.join(" ")).not.toContain("Cửa ấy ta khoá");
+    expect(q("trieu_khu_mo_rong").talk.complete.join(" ")).toContain("Cửa ấy ta khoá");
     expect(NPC_BY_ID.quy_tram.dialog.join(" ")).toContain("đất sụp");
   });
 

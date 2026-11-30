@@ -1468,7 +1468,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   hai_u_linh: [
-    { itemId: "manh_bia_vuc_sau", chance: 0.4, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 7.2): 20 con ~ 8 mảnh
+    { itemId: "manh_bia_vuc_sau", chance: 0.45, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 7.2): 20 con ~ 9 mảnh (đủ 6 mảnh với xác suất ~94,5 %; 40 % chỉ 87,4 %)
     { itemId: bookIdOf("cuu_minh_truy_hon"), chance: 0.01, min: 1, max: 1 }, // Cửu Minh Chân Kinh: âm, hồn nước // kinh quyển Luyện Hư (#1663 lát 7-B2)
     { itemId: "xac_tram_ho", chance: 0.45, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
