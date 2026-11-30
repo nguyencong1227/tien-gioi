@@ -102,6 +102,8 @@ function meanColor(p: { data: Uint8Array }): [number, number, number] {
 const GIAO = ["han_giao_au", "huyen_bang_giao", "han_giao_ho_ve"];
 /** Ba hồn nước hệ âm của Triều Khư. */
 const HAI_LINH = ["nich_hon", "thuy_thi", "hai_u_linh"];
+/** Ba trùm Giao của Triều Khư (lớn dần: Trầm Uyên r30 < Long Huyết r32 < Giao Hoàng r36). */
+const TRUM_GIAO = ["tram_uyen_lao_giao", "long_huyet_giao_vuong", "giao_hoang"];
 const ONE_SHOT = Object.values(MON_ONE_SHOT).flatMap((s) => [...s.frames]);
 const SIZE: Record<string, [number, number]> = {
   lang_vuong: [64, 58],
@@ -122,6 +124,10 @@ const SIZE: Record<string, [number, number]> = {
   nich_hon: [50, 46],
   thuy_thi: [68, 58],
   hai_u_linh: [50, 46],
+  // Ba trùm Giao Triều Khư (cỡ theo bán kính 36 / 32 / 30; chừa 4 px đỉnh cho mũi sừng và lề phải cho tư thế lao)
+  giao_hoang: [112, 94],
+  long_huyet_giao_vuong: [94, 82],
+  tram_uyen_lao_giao: [86, 76],
 };
 /** Loài mà atlas chính mượn hình lúc chưa có gói (khung bí danh, `gen-assets.mjs`). */
 const ALIAS_OF: Record<string, string> = {
@@ -141,6 +147,9 @@ const ALIAS_OF: Record<string, string> = {
   nich_hon: "suong_ho",
   thuy_thi: "cot_tuong",
   hai_u_linh: "phong_nha",
+  giao_hoang: "thien_han_vuong",
+  long_huyet_giao_vuong: "hac_giao",
+  tram_uyen_lao_giao: "hac_giao",
 };
 
 describe("các gói atlas quái (atlas:hoa_than, atlas:luyen_hu): khung và kích thước", () => {
@@ -330,8 +339,29 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
     );
   });
 
+  it("Ba trùm Giao Triều Khư: mỗi trùm một sắc (Giao Hoàng xanh biển sâu, Long Huyết đỏ thẫm, Trầm Uyên xám xanh), lớn dần theo bán kính và lớn hơn MỌI quái thường Triều Khư (đọc được là trùm)", () => {
+    const c = (k: string) => meanColor(own(`mon-${k}-0`));
+    const [gr, gg, gb] = c("giao_hoang");
+    expect(gb, "Giao Hoàng xanh biển").toBeGreaterThan(gr + 60);
+    expect(gb).toBeGreaterThan(gg);
+    const [lr, lg, lb] = c("long_huyet_giao_vuong");
+    expect(lr, "Long Huyết đỏ thẫm").toBeGreaterThan(lg + 50);
+    expect(lr).toBeGreaterThan(lb + 30);
+    const [tr, tg, tb] = c("tram_uyen_lao_giao");
+    expect(tb, "Trầm Uyên xám xanh").toBeGreaterThanOrEqual(tr);
+    expect(Math.max(tr, tg, tb) - Math.min(tr, tg, tb), "Trầm Uyên ít sắc (xám)").toBeLessThan(60);
+    const area = (k: string) => own(`mon-${k}-0`).w * own(`mon-${k}-0`).h;
+    expect(area("tram_uyen_lao_giao")).toBeLessThan(area("long_huyet_giao_vuong"));
+    expect(area("long_huyet_giao_vuong")).toBeLessThan(area("giao_hoang"));
+    for (const boss of TRUM_GIAO)
+      for (const small of [...GIAO, ...HAI_LINH])
+        expect(area(boss), `${boss} lớn hơn ${small}`).toBeGreaterThan(area(small));
+    // ba trùm khác nhau và khác bí danh mượn (Giao Hoàng mượn Thiên Hàn Vương, hai trùm nhỏ mượn Hắc Giao)
+    expect(new Set(TRUM_GIAO.map((k) => sha(own(`mon-${k}-0`)))).size).toBe(3);
+  });
+
   it("Triều Khư: khung chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng, như `drawMonsterPose`) KHÔNG cắt cụt đầu", () => {
-    for (const k of [...GIAO, ...HAI_LINH]) {
+    for (const k of [...GIAO, ...HAI_LINH, ...TRUM_GIAO]) {
       for (const n of ["0", "1"]) {
         const p = own(`mon-${k}-${n}`);
         let xMax = 0;

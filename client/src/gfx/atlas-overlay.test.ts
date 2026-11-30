@@ -83,7 +83,7 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
     }
   });
 
-  it("Triều Khư (Luyện Hư) có gói RIÊNG, không nằm chung gói Hóa Thần: sáu quái thường, bản đồ chưa đăng ký nên chưa có `maps` (thêm khi đăng ký `trieu_khu`)", () => {
+  it("Triều Khư (Luyện Hư) có gói RIÊNG, không nằm chung gói Hóa Thần: sáu quái thường + ba trùm Giao, bản đồ chưa đăng ký nên chưa có `maps` (thêm khi đăng ký `trieu_khu`)", () => {
     expect(LUYEN_HU_PACK.kinds).toEqual([
       "han_giao_au",
       "huyen_bang_giao",
@@ -91,6 +91,9 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
       "nich_hon",
       "thuy_thi",
       "hai_u_linh",
+      "giao_hoang",
+      "long_huyet_giao_vuong",
+      "tram_uyen_lao_giao",
     ]);
     for (const k of LUYEN_HU_PACK.kinds) expect(HOA_THAN_KINDS).not.toContain(k);
     expect(packOfKind("han_giao_au")).toBe(LUYEN_HU_PACK);
