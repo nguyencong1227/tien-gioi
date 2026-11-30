@@ -208,6 +208,40 @@ export const UY_VAN_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Bộ VI Luyện Hư (#1663 lát 7-B1): rèn ở thợ rèn Hải Lão Thiết (`tho_ren_ben_vong_xuyen`, bản đồ `trieu_khu`, Bến Vong Xuyên), nguyên liệu từ Giao tộc và hồn nước Triều Khư (gân giao hàn, lân giao long,
+// sừng giao long, xương long huyết chỉ từ hai trùm Giao, xác trầm hồ). Phí Linh thạch ~x2,8 phí bộ V (kiếm 25.200 -> 70.560, bào 33.600 -> 94.080, phù 21.000 -> 58.800; hài / ngọc bội 21.000 -> 58.800).
+// Cả năm món ở MỘT thợ (bộ V tách hai thợ vì hai bản đồ; chương 7 chỉ có một trạm). TÁCH khỏi `HOA_THAN_RECIPES`: mô hình kinh tế `hoa-than-kinh-te.ts` chỉ tính bộ V.
+const rl = (id: string, output: string, coin: number, inputs: [string, number][]): RecipeDef => ({
+  ...r(id, output, inputs),
+  npcId: "tho_ren_ben_vong_xuyen",
+  coin,
+});
+export const LUYEN_HU_RECIPES: RecipeDef[] = [
+  rl("ren_kiem_giac_giao", "kiem_giac_giao", 70560, [
+    ["giac_giao_long", 2],
+    ["lan_giao_long", 12],
+    ["cot_long_huyet", 1],
+  ]),
+  rl("ren_bao_lan_giao", "bao_lan_giao", 94080, [
+    ["gan_giao_han", 20],
+    ["lan_giao_long", 8],
+    ["xac_tram_ho", 6],
+  ]),
+  rl("ren_phu_cot_long", "phu_cot_long", 58800, [
+    ["giac_giao_long", 1],
+    ["cot_long_huyet", 1],
+    ["xac_tram_ho", 8],
+  ]),
+  rl("ren_trieu_hanh_ngoa", "trieu_hanh_ngoa", 58800, [
+    ["gan_giao_han", 10],
+    ["xac_tram_ho", 6],
+  ]),
+  rl("ren_vong_xuyen_boi", "vong_xuyen_boi", 58800, [
+    ["lan_giao_long", 10],
+    ["xac_tram_ho", 6],
+  ]),
+];
+
 // Đan hộ đạo (nghề nhỏ lát 1, #514/#763): luyện ở Lò đan (`lao_dan`, trạm alchemy) ở Lạc Hà. Nguyên liệu là đồ quái rơi ĐÃ CÓ,
 // theo vùng săn của mỗi lần đột phá: LK (quái Lạc Hà) / TC (Xích Mãng, boss Lạc Hà) / KD (Âm Sương). Phí Linh thạch là chỗ xả tiền.
 // Số liệu EV (tại sao `coin` và nguyên liệu này): docs/NGHE_NHO_KINH_TE.md. `forRealm` của mỗi đan tăng dần theo `coin` (test giữ).
@@ -327,6 +361,7 @@ export const RECIPES: RecipeDef[] = [
   ...NGUYEN_ANH_RECIPES,
   ...HOA_THAN_RECIPES,
   ...UY_VAN_RECIPES,
+  ...LUYEN_HU_RECIPES,
   ...PHU_RECIPES,
 ];
 

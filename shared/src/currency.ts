@@ -84,10 +84,20 @@ export const ITEM_VALUE: Record<string, number> = {
   // Nguyên liệu Hóa Thần của Uy Vân Kinh (D1 lát D2): ~x2,8 loài Nguyên Anh cùng vai, cùng mức nguyên liệu Lang Hoang (Cốt Lang Vương 500)
   huyet_anh_tinh: 600,
   tuy_phi_cuong: 520,
+  // Nguyên liệu Luyện Hư của Triều Khư (#1663 lát 7-B1): ~x2,8 nguyên liệu Hóa Thần cùng vai (Nanh Trăng 380 -> 1.060; xương long huyết ~x2,8 hồn tinh Thiên Lang 5.000 -> 14.000)
+  gan_giao_han: 1060,
+  lan_giao_long: 1060,
+  giac_giao_long: 1400,
+  cot_long_huyet: 14000,
+  xac_tram_ho: 900,
   // Bộ V Hóa Thần (D1 lát A2): ~x2,8 bộ IV, luôn thấp hơn phí rèn + nguyên liệu
   kiem_nanh_nguyet: 42000,
   bao_huyet_nguyet: 33600,
   phu_hon_thien_lang: 33600,
+  // Bộ VI Luyện Hư (#1663 lát 7-B1): ~x2,8 bộ V, luôn thấp hơn phí rèn + nguyên liệu
+  kiem_giac_giao: 117600,
+  bao_lan_giao: 94080,
+  phu_cot_long: 94080,
   // Đồ ba ô riêng của chủ (M7.4, `owner-gear.ts`)
   ...OWNER_GEAR_VALUE,
   // Kinh quyển 12 chiêu (M7.4, `books.ts`)

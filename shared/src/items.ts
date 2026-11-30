@@ -442,6 +442,53 @@ export const ITEMS: ItemDef[] = [
     desc: "Tủy xương Cương Thi, đen đặc như nhựa, để trong hũ vẫn tự bò lên miệng hũ.",
     color: 0x7a8a7a,
   },
+  // Nguyên liệu Luyện Hư của Triều Khư (#1663 lát 7-B1, `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 5.1): năm món từ Giao tộc và hồn nước đáy Vĩnh Triều Hải; nguồn: Gân Giao Hàn, Giao Long Lân, Giao Long Giác,
+  // Long Huyết Giao Cốt, Trầm Hồ Thi (`NGUON_NOI_DUNG.md` mục 3, tên viết lại). Dùng để rèn bộ VI ở thợ rèn Hải Lão Thiết (`recipes.ts`), nên không phải "nguyên liệu chết". Độ hiếm 3 như nguyên liệu Hóa Thần (xương long huyết 4).
+  {
+    id: "gan_giao_han",
+    name: "Gân Giao Hàn",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Gân giao đóng váng sương, kéo dãn mà không đứt, thấm nước mặn cả năm không mục.",
+    color: 0x8fc0d8,
+  },
+  {
+    id: "lan_giao_long",
+    name: "Lân Giao Long",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Vảy giao xanh huyền to bằng bàn tay, mép sắc như vành băng, gõ vào nghe tiếng chuông.",
+    color: 0x2f5f95,
+  },
+  {
+    id: "giac_giao_long",
+    name: "Sừng Giao Long",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Sừng mầm của giao già, trong như pha lê, cầm lên thấy hơi lạnh chạy dọc cánh tay.",
+    color: 0xcfe6f2,
+  },
+  {
+    id: "cot_long_huyet",
+    name: "Cốt Long Huyết",
+    type: "material",
+    stack: 99,
+    rarity: 4,
+    desc: "Đốt xương sống đỏ sẫm như ngâm máu, giữa nước lạnh vẫn ấm nóng trong lòng bàn tay.",
+    color: 0xb04a5a,
+  },
+  {
+    id: "xac_tram_ho",
+    name: "Xác Trầm Hồ",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Vớt từ chỗ nước chết đáy bãi: mảnh xác úng nước, trương phềnh, qua lửa lò mới sạch.",
+    color: 0x6f8f86,
+  },
   // Đan cấp 3 (M7.5c): cùng hiệu ứng với đan cấp 2, hồi nhiều hơn (hồi huyết 40 -> 70 -> 90 %); độ hiếm 3 (tiên phẩm, ◆◆◆) để phân biệt với đan cấp 2 (bảo phẩm, ◆◆) trong túi (nit B, M7.9)
   {
     id: "thuong_hoi_huyet_dan",
@@ -858,6 +905,38 @@ export const ITEMS: ItemDef[] = [
     desc: "Bùa cài mảnh hồn tinh Thiên Lang, bước chân nhẹ như sói chạy ngược gió.",
     equip: { slot: "talisman", stats: { mp: 262, speed: 28 }, reqRealm: 5, reqTier: 0 },
     color: 0x9fd8c8,
+  },
+  // Bộ VI, Luyện Hư sơ kỳ (#1663 lát 7-B1; `docs/KHUNG_HOA_THAN.md` mục 4.2: kiếm công 171, bào máu 2.083, phù linh lực 399 + tốc độ 28 = ~28 % chỉ số gốc ở bậc đầu cảnh giới như bộ IV / V);
+  // thợ rèn Hải Lão Thiết ở Bến Vong Xuyên (`tho_ren_ben_vong_xuyen`, bản đồ `trieu_khu`). Tên gốc Tiên Giới. Hài / ngọc bội cùng bộ ở `owner-gear.ts`.
+  {
+    id: "kiem_giac_giao",
+    name: "Kiếm Sừng Giao",
+    type: "equip",
+    stack: 1,
+    rarity: 4,
+    desc: "Kiếm rèn từ sừng giao và đốt long huyết, lưỡi trong như băng, chém xuống nước không gợn một vòng.",
+    equip: { slot: "weapon", stats: { atk: 171 }, reqRealm: 6, reqTier: 0 },
+    color: 0xcfe6f2,
+  },
+  {
+    id: "bao_lan_giao",
+    name: "Bào Lân Giao",
+    type: "equip",
+    stack: 1,
+    rarity: 4,
+    desc: "Áo ghép bằng lân giao và gân giao hàn, nước mặn thấm không mục, đao thương khó xuyên.",
+    equip: { slot: "robe", stats: { hp: 2083 }, reqRealm: 6, reqTier: 0 },
+    color: 0x2f5f95,
+  },
+  {
+    id: "phu_cot_long",
+    name: "Phù Cốt Long",
+    type: "equip",
+    stack: 1,
+    rarity: 4,
+    desc: "Bùa khắc trên đốt long huyết, giữa nước lạnh vẫn ấm tay, bước chân nhẹ như bơi ngược dòng.",
+    equip: { slot: "talisman", stats: { mp: 399, speed: 28 }, reqRealm: 6, reqTier: 0 },
+    color: 0xb87a6a,
   },
   // Đồ cho ba ô riêng của chủ (M7.4): hài, ngọc bội, pháp bảo (`owner-gear.ts`)
   ...OWNER_GEAR_ITEMS,
@@ -1288,26 +1367,34 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   // Quái Luyện Hư của Triều Khư (#1663 lát 7-A1): CHƯA sinh. Bảng rơi TẠM chỉ có đan cấp 3 có sẵn; nguyên liệu Giao / thủy quỷ, bộ VI và sách chiêu `reqRealm` 6 thêm ở các lát sau (`docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 5).
   han_giao_au: [
+    { itemId: "gan_giao_han", chance: 0.55, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
   ],
   nich_hon: [
+    { itemId: "xac_tram_ho", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   hai_u_linh: [
+    { itemId: "xac_tram_ho", chance: 0.45, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   thuy_thi: [
+    { itemId: "xac_tram_ho", chance: 0.55, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   huyen_bang_giao: [
+    { itemId: "gan_giao_han", chance: 0.4, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
+    { itemId: "lan_giao_long", chance: 0.45, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   han_giao_ho_ve: [
+    { itemId: "gan_giao_han", chance: 0.35, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
+    { itemId: "lan_giao_long", chance: 0.55, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
   ],
@@ -1332,14 +1419,21 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   // Ba trùm Giao của Triều Khư (#1663 lát 7-A2): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu riêng, bộ VI, sách chiêu Luyện Hư thêm ở lát 7-B); trùm chương rơi chắc, trùm nhỏ theo xác suất (đội chia nhau).
   tram_uyen_lao_giao: [
+    { itemId: "lan_giao_long", chance: 0.8, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1): trùm nhỏ rơi ít hơn trùm chương
+    { itemId: "giac_giao_long", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.5, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.4, min: 1, max: 1 },
   ],
   long_huyet_giao_vuong: [
+    { itemId: "lan_giao_long", chance: 0.8, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1): trùm nhỏ rơi ít hơn trùm chương
+    { itemId: "cot_long_huyet", chance: 1, min: 1, max: 1 }, // xương long huyết rơi CHẮC từ hai trùm Giao (đội chia nhau)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
   ],
   giao_hoang: [
+    { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 }, // nguyên liệu bộ VI (#1663 lát 7-B1): trùm chương rơi CHẮC (đội chia nhau)
+    { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
+    { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
   ],

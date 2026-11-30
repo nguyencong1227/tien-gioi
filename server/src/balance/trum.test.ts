@@ -153,13 +153,14 @@ describe("đo hồi máu cắt được (#1606)", () => {
     expect([x.healsDone, x.healsCut]).toEqual([y.healsDone, y.healsCut]);
   });
 
-  it("Huyết Hải Lão Ma đánh đơn: đội CẮT được hồi máu bằng đánh thường (>= 1 lần cắt mỗi trận trung bình), trùm không hồi được; Thiên Lang Vương đánh đơn: không hạ nổi và trùm HỒI được (không cắt nổi)", () => {
+  it("Huyết Hải Lão Ma đánh đơn: đội CẮT được hồi máu bằng đánh thường (>= 1 lần cắt mỗi trận trung bình), trùm không hồi được; Thiên Lang Vương đánh đôi (hai người): không hạ nổi và trùm HỒI được (cắt hiếm hơn hồi)", () => {
     const lm = summarizeBossFights(LM, 1);
     expect(lm.healsCutPerRun).toBeGreaterThanOrEqual(1);
     expect(lm.healsDonePerRun).toBe(0);
-    const tlv = summarizeBossFights(TLV, 1);
+    // Thiên Lang Vương đo ở Hóa Thần Hậu kỳ (bước 21, `BOSS_PLAYER_STEP`; #1663 lát 7-B1): một người chết trước khi trùm vào giai đoạn hồi (dưới 60 %), nên lấy ĐÔI hai người
+    const tlv = summarizeBossFights(TLV, 2);
     expect(tlv.healsDonePerRun).toBeGreaterThan(0);
-    expect(tlv.healsCutPerRun).toBe(0);
+    expect(tlv.healsCutPerRun).toBeLessThan(tlv.healsDonePerRun);
   });
 
   it("summarizeBossFights: số hồi / cắt MỖI TRẬN = trung bình đúng của fightBossMoves trên các hạt giống 1..runs (không lệch mẫu số)", () => {

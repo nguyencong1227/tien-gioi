@@ -60,6 +60,12 @@ export const BOSS_PLAYER_STEP: Readonly<Record<string, number>> = {
   mang: 12, // Trúc Cơ Hậu kỳ (bậc cuối của Trúc Cơ), cũng là `level` của loài
   hac_giao: 15, // Kim Đan Hậu kỳ
   thien_han_vuong: 18, // Nguyên Anh Hậu kỳ
+  // Bốn trùm Hóa Thần (cấp 22-24, Lang Hoang + Uy Vân Kinh): đội tới đánh ở Hóa Thần Hậu kỳ (bước 21 = `AMBUSH_FOE_LEVEL_CAP[5]`). Trước đây KHÔNG có mục nên đo ở bước = `level` (22 / 24 = Luyện Hư, một cảnh giới
+  // quá cao: người mạnh hơn thật), lệch hẳn khi bộ VI vào game (#1663 lát 7-B1: người Luyện Hư mặc bộ VI)
+  lang_vuong: 21,
+  thien_lang_vuong: 21,
+  huyet_hai_lao_ma: 21,
+  huyet_ma_ho_phap: 21,
   // Ba trùm Giao của Triều Khư (#1663 lát 7-A2, cấp 25-27): đội tới đánh ở Luyện Hư Hậu kỳ (bước 24 = `AMBUSH_FOE_LEVEL_CAP[6]`), như Thiên Hàn Vương (cấp 21) đo ở Nguyên Anh Hậu kỳ (18)
   giao_hoang: 24,
   long_huyet_giao_vuong: 24,
