@@ -1192,6 +1192,9 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Đoạn Thiên Chiến Hồn | bậc 30 (khí huyết 38.054) | 2,1 phút, 18,3 chiêu (100% thắng, 0 chết) | 1,1 phút, 9 chiêu (100% thắng, 0 chết) | 0,7 phút, 6 chiêu (100% thắng, 0 chết) | 0,5 phút, 5 chiêu (100% thắng, 0 chết) |
 | Vạn Kiếm Oán Hồn | bậc 30 (khí huyết 38.054) | không hạ nổi | 1,3 phút, 13 chiêu (100% thắng, 0 chết) | 0,9 phút, 9 chiêu (100% thắng, 0 chết) | 0,7 phút, 7 chiêu (100% thắng, 0 chết) |
 | Ngũ Tổ Tàn Trận | bậc 30 (khí huyết 38.054) | không hạ nổi | 2,2 phút, 19,5 chiêu (100% thắng, 1 chết) | 1,5 phút, 13,6 chiêu (100% thắng, 0,4 chết) | 1,1 phút, 11 chiêu (100% thắng, 1 chết) |
+| Tàn Bằng Lão Tổ | bậc 33 (khí huyết 61.869) | 2,1 phút, 15,4 chiêu (100% thắng, 0 chết) | 1,1 phút, 8,1 chiêu (100% thắng, 0 chết) | 0,7 phút, 5,4 chiêu (100% thắng, 0 chết) | 0,5 phút, 5 chiêu (100% thắng, 0 chết) |
+| Hổ Hoàng Tàn Hồn | bậc 33 (khí huyết 61.869) | không hạ nổi | 1,4 phút, 13 chiêu (100% thắng, 0 chết) | 0,9 phút, 9,3 chiêu (100% thắng, 0 chết) | 0,7 phút, 7,4 chiêu (100% thắng, 0,3 chết) |
+| Tàn hồn Yêu Hoàng | bậc 33 (khí huyết 61.869) | không hạ nổi | 2,4 phút, 18,8 chiêu (100% thắng, 0,6 chết) | 1,6 phút, 13,8 chiêu (100% thắng, 0 chết) | 1,2 phút, 9 chiêu (100% thắng, 0 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1217,6 +1220,9 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Đoạn Thiên Chiến Hồn | 4 chiêu / 2 giai đoạn | 4 | doan_thien_nhat_kich 34% (12.835) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Vạn Kiếm Oán Hồn | 4 chiêu / 2 giai đoạn | 3 | kiem_khi_tung_hoanh 26% (9.986) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Ngũ Tổ Tàn Trận | 5 chiêu / 3 giai đoạn | 4 | lien_quan_tran 37% (14.094) | 6 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Tàn Bằng Lão Tổ | 5 chiêu / 2 giai đoạn | 4 | phu_dieu 34% (20.998) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Hổ Hoàng Tàn Hồn | 4 chiêu / 3 giai đoạn | 3 | bach_ho_liet_sat 41% (25.118) | 5,5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Tàn hồn Yêu Hoàng | 5 chiêu / 3 giai đoạn | 4 | hon_ho_hoang 41% (25.452) | 7 phút (công x1.5) | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
 
@@ -1242,6 +1248,9 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 | Đoạn Thiên Chiến Hồn | 58 | 0 | 58 | 58 (100%) |
 | Vạn Kiếm Oán Hồn | 57 | 0 | 57 | 57 (100%) |
 | Ngũ Tổ Tàn Trận | 174 | 0 | 174 | 174 (100%) |
+| Tàn Bằng Lão Tổ | 104 | 0 | 104 | 104 (100%) |
+| Hổ Hoàng Tàn Hồn | 64 | 0 | 64 | 64 (100%) |
+| Tàn hồn Yêu Hoàng | 117 | 0 | 118 | 118 (100%) |
 
 ### 4. Hồi máu "cắt được" (chiêu `heal`, #1606)
 
@@ -1252,6 +1261,9 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 | Thiên Lang Vương | 0 / 0 | 0,8 / 0,3 | 0,8 / 0,1 | 0 / 0,3 |
 | Huyết Hải Lão Ma | 0 / 2 | 0 / 1 | 0 / 1 | 0 / 1 |
 | Long Huyết Giao Vương | 0,5 / 2,5 | 0 / 2 | 0 / 1 | 0 / 1 |
+| Tàn Bằng Lão Tổ | 0 / 2 | 0 / 0,3 | 0 / 0 | 0 / 0,3 |
+| Hổ Hoàng Tàn Hồn | 0 / 0 | 0 / 1,6 | 0 / 1 | 0 / 0 |
+| Tàn hồn Yêu Hoàng | 0 / 0 | 0,1 / 1 | 0 / 1 | 0 / 0 |
 
 **Không vi phạm bất biến nào** (mọi đòn <= ngưỡng, bot né hoàn hảo không bị trúng, bot đứng yên bị trúng).
 

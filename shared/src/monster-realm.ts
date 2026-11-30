@@ -85,6 +85,10 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   hao_quang_linh: 9,
   xich_anh_thu: 9,
   tan_anh_hat: 9,
+  // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2): cùng bậc 9 (sách chiêu Độ Kiếp thêm ở lát sau)
+  tan_bang_lao_to: 9,
+  ho_hoang_tan_hon: 9,
+  tan_hon_yeu_hoang: 9,
 };
 
 /** Bậc khai của quái `id` (id đến từ client / file lưu thì không tin `MONSTER_REALM["constructor"]`); `undefined` nếu chưa khai. */
