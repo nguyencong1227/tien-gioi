@@ -38,7 +38,7 @@ Khi bổ sung thêm sprite, biểu tượng hoặc hiệu ứng từ thư viện
 
 ### 2b. Tệp DẪN XUẤT từ Ninja Adventure (CC0) trong gói bản đồ (QUYET_DINH_M3 mục 67.1, issue #1330)
 
-Chín ảnh tileset của lớp hình bản đồ do nhóm Tiên Giới (Dev B) **sinh bằng mã** `client/scripts/art/dung-tileset-world.py` (tất định: cùng gói gốc + cùng script cho cùng từng byte; test đối chiếu) từ ba tệp của **Ninja Adventure Asset Pack** (Pixel-boy & AAA, **CC0 1.0**): `content/map/tileset_floor.png` (cỏ / đất / cát / băng, đổi màu theo vùng), `content/map/tileset_interior_floor.png` (hoạ tiết đá cuội) và `content/map/tileset_village_abandoned.png` (đáy cây, tảng đá, bụi lá). Tán cây vẽ bằng mã. Tệp dẫn xuất cũng là **CC0 1.0**; không dùng tài nguyên của gói riêng nào (nguồn 4 của AGENTS.md). Tệp nằm trong gói tải `map:<id>` (`client/public/packs/map-<id>/`, tải theo nhu cầu, thiếu thì client vẽ cách cũ).
+Mười ảnh tileset của lớp hình bản đồ do nhóm Tiên Giới (Dev B) **sinh bằng mã** `client/scripts/art/dung-tileset-world.py` (tất định: cùng gói gốc + cùng script cho cùng từng byte; test đối chiếu) từ ba tệp của **Ninja Adventure Asset Pack** (Pixel-boy & AAA, **CC0 1.0**): `content/map/tileset_floor.png` (cỏ / đất / cát / băng, đổi màu theo vùng), `content/map/tileset_interior_floor.png` (hoạ tiết đá cuội) và `content/map/tileset_village_abandoned.png` (đáy cây, tảng đá, bụi lá). Tán cây vẽ bằng mã. Tệp dẫn xuất cũng là **CC0 1.0**; không dùng tài nguyên của gói riêng nào (nguồn 4 của AGENTS.md). Tệp nằm trong gói tải `map:<id>` (`client/public/packs/map-<id>/`, tải theo nhu cầu, thiếu thì client vẽ cách cũ).
 
 | Tệp | Nội dung | SHA-256 |
 |---|---|---|
@@ -51,6 +51,7 @@ Chín ảnh tileset của lớp hình bản đồ do nhóm Tiên Giới (Dev B) 
 | `client/public/packs/map-trieu_khu/tileset_world.png` | Tileset lớp hình bản đồ Triều Khư (396x504, đùn mép; #1662): cát / đất / nước / đá lát + cây nguyên khối 32 x 32 (mục 73) + ô thân / tán cũ, đá, bụi; bảng màu theo vùng (rêu biển xám lục, bùn triều, đá phủ rêu, nước lục xám mặn; không thêm ô vật thể) | `5505b521e701628d2e5b53cca3e580cc76960da5879671a7db324b67fea2f905` |
 | `client/public/packs/map-u_hon_dien/tileset_world.png` | Tileset lớp hình bản đồ U Hồn Điện (396x504, đùn mép; #1662): cát / đất / nước / đá lát + cây nguyên khối 32 x 32 (mục 73) + ô thân / tán cũ, đá, bụi; bảng màu theo vùng (cát vàng đồng khô, sa thạch tàn tích, ốc đảo lục sẫm; không thêm ô vật thể) | `3470a8efd6b578e434ea68e229c5d78e974c0742e9602b8260b6144724342d87` |
 | `client/public/packs/map-kiem_trach/tileset_world.png` | Tileset lớp hình bản đồ Kiếm Trạch (396x504, đùn mép; #1701): cát / đất / nước / đá lát + cây nguyên khối 32 x 32 (mục 73) + ô thân / tán cũ, đá, bụi; bảng màu theo vùng (tro xám thép, phiến thép, đầm xám đục; không thêm ô vật thể) | `fc23e39cb49d9c7aac9ff0c39dde9e29c44c99fde827d0510455a516269add3e` |
+| `client/public/packs/map-thien_mon_ha/tileset_world.png` | Tileset lớp hình bản đồ Thiên Môn Hạ (396x504, đùn mép; #1701): cát / đất / nước / đá lát + cây nguyên khối 32 x 32 (mục 73) + ô thân / tán cũ, đá, bụi; bảng màu theo vùng (băng trắng ngà, sắt xám lạnh, băng xanh phát sáng, bãi vàng nhạt; không thêm ô vật thể) | `ca1de7f685e760ba82823bcde0ecfa53aae5cec028437bc949e011ea11bb82a0` |
 
 ---
 
