@@ -48,6 +48,10 @@ export const MONSTER_WAKE_DIST = 900;
 
 /** Trùm sinh cách ô chặn ít nhất chừng này (px) ngoài bán kính thân: không sát cây để khỏi kẹt ngay lúc sinh (mục 48). */
 export const BOSS_SPAWN_MARGIN = 32;
+/**
+ * Số lần thử chỗ RỘNG (`bossSpawnOk`) trước khi trùm rơi về luật cũ (không thiếu trùm, nhưng có thể đặt ở chỗ chật). Đo 30/11/2026 trên bản đồ thật: với 200 lần thử, ~0,03-0,2 % lần sinh của `trieu_khu / giao_hoang` và `thien_mon_ha / tan_hon_yeu_hoang` (vùng hợp lệ chỉ ~4 % diện tích bốc) rơi về luật cũ, làm test `nav-real-maps` đỏ ngẫu nhiên (CI main 06cbb364) và đặt trùm ở chỗ chật ngoài ý muốn. 800 lần thử: xác suất rơi về luật cũ < 1e-14 mỗi lần sinh; chỉ tốn khi sinh trùm (hiếm), lần thử đầu thành công thì dãy `Math.random` không đổi.
+ */
+export const BOSS_STRICT_TRIES = 800;
 
 /** Chỗ sinh của trùm đủ rộng: không sát cây / đá và nằm trong vùng chính của bản đồ cho cỡ thân của trùm (không nằm trong túi kín). */
 export function bossSpawnOk(w: World, def: MonsterKind, x: number, y: number): boolean {
@@ -143,7 +147,7 @@ export function zoneSpawnSpot(
   let total = 0;
   for (const z of open) total += zoneArea(z);
   for (const strict of def.boss ? [true, false] : [false]) {
-    const tries = opts.spread !== undefined ? SPREAD_TRIES : strict ? 200 : 40;
+    const tries = opts.spread !== undefined ? SPREAD_TRIES : strict ? BOSS_STRICT_TRIES : 40;
     for (let i = 0; i < tries; i++) {
       let pick = rand(0, total);
       let z = open[open.length - 1]!;
@@ -180,7 +184,7 @@ export function spawnMonster(w: World, def: MonsterKind) {
   }
   // Trùm khó tìm chỗ hơn (vòng ngoài xa trấn + rộng + thuộc vùng chính): thử nhiều lần; không thấy chỗ rộng nào thì quay về luật cũ (còn hơn thiếu trùm: bản đồ thật còn > 1000 chỗ rộng, test giữ)
   for (const strict of def.boss ? [true, false] : [false]) {
-    const tries = spread !== undefined ? SPREAD_TRIES : strict ? 200 : 40;
+    const tries = spread !== undefined ? SPREAD_TRIES : strict ? BOSS_STRICT_TRIES : 40;
     for (let i = 0; i < tries; i++) {
       const x = rand(64, map.worldW - 64),
         y = rand(64, map.worldH - 64);

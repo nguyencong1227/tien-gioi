@@ -14,6 +14,7 @@ import {
 import { addPlayer, makeWorld } from "./test-helpers";
 import {
   BOSS_SPAWN_MARGIN,
+  BOSS_STRICT_TRIES,
   bossSpawnOk,
   placeMonster,
   spawnMonster,
@@ -72,15 +73,41 @@ describe("chỗ sinh trùm trên bản đồ thật", () => {
 
   for (const { map, def } of BOSS_SITES) {
     it(`${map.def.id} / ${def.id}: 40 lần sinh đều ra, đều rộng (cách ô chặn >= bán kính + ${BOSS_SPAWN_MARGIN} px) và nằm trong vùng chính`, () => {
-      for (let i = 0; i < 40; i++) {
-        const { w } = makeWorld(map);
-        spawnMonster(w, def);
-        const bosses = [...w.state.monsters.values()].filter((m) => m.kind === def.id);
-        expect(bosses.length, `lần ${i}: trùm phải sinh được`).toBe(1);
-        const b = bosses[0];
-        expect(squareFree(map, b.x, b.y, def.radius + BOSS_SPAWN_MARGIN)).toBe(true);
-        expect(inMainRegion(map, def.radius * 0.8, b.x, b.y)).toBe(true);
-        expect(map.dangerAt(b.x, b.y)).toBeGreaterThanOrEqual(def.minDanger);
+      // Hạt giống cố định theo (bản đồ, trùm): đỏ là đỏ thật (trước đây dùng `Math.random` trần: CI main 06cbb364 đỏ ngẫu nhiên ở trieu_khu / giao_hoang)
+      const spy = vi
+        .spyOn(Math, "random")
+        .mockImplementation(lcg((map.def.seed ^ 0x51ed270b ^ def.id.length) >>> 0));
+      try {
+        for (let i = 0; i < 40; i++) {
+          const { w } = makeWorld(map);
+          spawnMonster(w, def);
+          const bosses = [...w.state.monsters.values()].filter((m) => m.kind === def.id);
+          expect(bosses.length, `lần ${i}: trùm phải sinh được`).toBe(1);
+          const b = bosses[0];
+          expect(squareFree(map, b.x, b.y, def.radius + BOSS_SPAWN_MARGIN)).toBe(true);
+          expect(inMainRegion(map, def.radius * 0.8, b.x, b.y)).toBe(true);
+          expect(map.dangerAt(b.x, b.y)).toBeGreaterThanOrEqual(def.minDanger);
+        }
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it(`${map.def.id} / ${def.id}: 3000 lần sinh (hạt giống cố định) KHÔNG lần nào rơi về luật cũ (chỗ chật)`, () => {
+      // Hạt giống 7 làm bản 200 lần thử cũ rơi về luật cũ 6 / 3000 lần ở trieu_khu / giao_hoang (đo 30/11)
+      expect(BOSS_STRICT_TRIES).toBeGreaterThanOrEqual(600);
+      const spy = vi.spyOn(Math, "random").mockImplementation(lcg(7));
+      try {
+        for (let i = 0; i < 3000; i++) {
+          const { w } = makeWorld(map);
+          spawnMonster(w, def);
+          const b = [...w.state.monsters.values()].find((m) => m.kind === def.id);
+          expect(b, `lần ${i}: trùm phải sinh được`).toBeDefined();
+          if (!squareFree(map, b!.x, b!.y, def.radius + BOSS_SPAWN_MARGIN))
+            throw new Error(`lần ${i}: trùm rơi về luật cũ, đặt ở chỗ chật (${b!.x}, ${b!.y})`);
+        }
+      } finally {
+        spy.mockRestore();
       }
     });
 
