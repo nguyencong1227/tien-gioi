@@ -222,6 +222,13 @@ const ORIGINAL_SKILL_IDS: string[] = [
   "doc_hoa_khai_no",
   "bao_cat_phong_toa",
   "giap_cat_ho_the",
+  // 6 chiêu Đại Thừa + Độ Kiếp (#1703 lát 11-A): nguồn Vạn Kiếp không có công pháp `canh_gioi` 7 / 8, nên soạn riêng lấy chủ đề từ quái Kiếm Trạch / Thiên Môn Hạ
+  "van_kiem_quy_phong",
+  "khoi_loi_ho_phap",
+  "am_binh_khoa_tran",
+  "xich_phong_an_toa",
+  "hao_quang_chieu_the",
+  "loi_kiep_giang_the",
 ];
 
 describe("Nguồn nội dung, hình ảnh và âm thanh bên ngoài (M7.16 #517, QUYET_DINH_M3 mục 19-20)", () => {

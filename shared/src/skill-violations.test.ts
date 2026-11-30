@@ -31,6 +31,8 @@ import { SKILLS_DANG_MOI } from "./skills-dang-moi";
 import { SKILLS_HOA_THAN } from "./skills-hoa-than";
 import { SKILLS_LUYEN_HU } from "./skills-luyen-hu";
 import { SKILLS_HOP_THE } from "./skills-hop-the";
+import { SKILLS_DAI_THUA } from "./skills-dai-thua";
+import { SKILLS_DO_KIEP } from "./skills-do-kiep";
 import { SKILL_BOOK_ITEMS } from "./books";
 
 // chữ Hán dựng bằng mã (no-cjk.test.ts cấm chữ Hán trực tiếp trong mã nguồn, kể cả test)
@@ -39,7 +41,7 @@ const base = (): SkillDef => ({ ...SKILLS_M7.find((s) => s.id === "hoa_van_kiem"
 const withDef = (o: Partial<SkillDef>): SkillDef => ({ ...base(), ...o });
 
 describe("LEARNABLE_SKILLS: gom 18 chiêu gốc + các tệp dữ liệu theo nhóm", () => {
-  it("bằng SKILLS_M7 + tám tệp nhóm theo thứ tự (Hóa Thần: D1 #1466 lát C; Luyện Hư: #1663 lát 7-B2; Hợp Thể: lát 8-B2); id duy nhất; tra cứu và kinh quyển đọc từ đây", () => {
+  it("bằng SKILLS_M7 + mười tệp nhóm theo thứ tự (Hóa Thần: D1 #1466 lát C; Luyện Hư: #1663 lát 7-B2; Hợp Thể: lát 8-B2; Đại Thừa + Độ Kiếp: #1703 lát 11-A); id duy nhất; tra cứu và kinh quyển đọc từ đây", () => {
     expect(LEARNABLE_SKILLS).toEqual([
       ...SKILLS_M7,
       ...SKILLS_KIM_THO,
@@ -50,6 +52,8 @@ describe("LEARNABLE_SKILLS: gom 18 chiêu gốc + các tệp dữ liệu theo nh
       ...SKILLS_HOA_THAN,
       ...SKILLS_LUYEN_HU,
       ...SKILLS_HOP_THE,
+      ...SKILLS_DAI_THUA,
+      ...SKILLS_DO_KIEP,
     ]);
     expect(SKILLS_M7.length).toBe(18); // 18 chiêu gốc không đổi
     expect(new Set(LEARNABLE_SKILLS.map((s) => s.id)).size).toBe(LEARNABLE_SKILLS.length);

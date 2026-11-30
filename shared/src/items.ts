@@ -1701,27 +1701,32 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "am_binh_lenh", chance: 0.15, min: 1, max: 1 }, // nguyên liệu bộ VIII (#1703 lát 9-B1)
   ],
   co_chien_khoi_binh: [
+    { itemId: bookIdOf("khoi_loi_ho_phap"), chance: 0.006, min: 1, max: 1 }, // Khôi Giáp Quyết: khiên khôi lỗi
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "co_khoi_tan_giap", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1)
   ],
   kiem_linh: [
+    { itemId: bookIdOf("van_kiem_quy_phong"), chance: 0.01, min: 1, max: 1 }, // Quy Phong Kiếm Phổ: quạt kiếm, Kiếm Linh (#1703 lát 11-A)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "tan_kiem_y", chance: 0.6, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1)
   ],
   thiet_giap_am_binh: [
+    { itemId: bookIdOf("am_binh_khoa_tran"), chance: 0.006, min: 1, max: 1 }, // Âm Khóa Trận Đồ: vùng khóa
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "co_khoi_tan_giap", chance: 0.4, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1)
     { itemId: "am_binh_lenh", chance: 0.25, min: 1, max: 1 },
   ],
   am_tuong: [
+    { itemId: bookIdOf("am_binh_khoa_tran"), chance: 0.008, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "am_binh_lenh", chance: 0.9, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1): tinh anh nguồn rơi Âm Binh Lệnh gần như chắc
   ],
   co_chien_khoi_loi: [
+    { itemId: bookIdOf("khoi_loi_ho_phap"), chance: 0.008, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "co_khoi_hach", chance: 0.45, min: 1, max: 1 }, // nguyên liệu bộ VIII (#1703 lát 9-B1)
@@ -1729,24 +1734,32 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu, bộ VIII, sách chiêu Đại Thừa thêm ở lát 9-B); trùm chương rơi chắc, trùm nhỏ theo xác suất.
   co_chien_khoi_tuong: [
+    { itemId: bookIdOf("khoi_loi_ho_phap"), chance: 0.2, min: 1, max: 1 }, // trùm nhỏ rơi 20 % mỗi quyển Đại Thừa (đội chia nhau; #1703 lát 11-A)
+    { itemId: bookIdOf("van_kiem_quy_phong"), chance: 0.2, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.5, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.4, min: 1, max: 1 },
     { itemId: "co_khoi_tan_giap", chance: 0.8, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1): trùm nhỏ rơi ít hơn trùm chương
     { itemId: "hon_nguyen_kim_tuy", chance: 0.4, min: 1, max: 1 },
   ],
   doan_thien_chien_hon: [
+    { itemId: bookIdOf("am_binh_khoa_tran"), chance: 0.2, min: 1, max: 1 }, // trùm nhỏ rơi 20 % mỗi quyển Đại Thừa (#1703 lát 11-A)
+    { itemId: bookIdOf("khoi_loi_ho_phap"), chance: 0.2, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
     { itemId: "am_binh_lenh", chance: 0.6, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1): trùm nhỏ rơi ít hơn trùm chương
     { itemId: "co_khoi_hach", chance: 0.3, min: 1, max: 1 },
   ],
   van_kiem_oan_hon: [
+    { itemId: bookIdOf("van_kiem_quy_phong"), chance: 0.2, min: 1, max: 1 }, // trùm nhỏ rơi 20 % mỗi quyển Đại Thừa (#1703 lát 11-A)
+    { itemId: bookIdOf("am_binh_khoa_tran"), chance: 0.2, min: 1, max: 1 },
     { itemId: "manh_tan_bia_kiem_trach", chance: 1, min: 3, max: 4 }, // vật phẩm cốt truyện (nhiệm vụ 9.3): rơi CHẮC, đội 3-4 người mỗi người một mảnh (#1703 lát 9-C)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
     { itemId: "tan_kiem_y", chance: 0.9, min: 2, max: 4 }, // nguyên liệu bộ VIII (#1703 lát 9-B1): trùm nhỏ rơi ít hơn trùm chương
   ],
   ngu_to_tan_tran: [
+    { itemId: bookIdOf("van_kiem_quy_phong"), chance: 0.25, min: 1, max: 1 }, // trùm chương rơi 25 % / 20 % mỗi quyển Đại Thừa (#1703 lát 11-A)
+    { itemId: bookIdOf("am_binh_khoa_tran"), chance: 0.2, min: 1, max: 1 },
     { itemId: "manh_tan_bia_kiem_trach", chance: 1, min: 3, max: 4 }, // vật phẩm cốt truyện (nhiệm vụ 9.3): rơi CHẮC, đội 3-4 người mỗi người một mảnh (#1703 lát 9-C)
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
@@ -1761,40 +1774,49 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "tan_anh_phach", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
   ],
   tan_anh_giao: [
+    { itemId: bookIdOf("xich_phong_an_toa"), chance: 0.006, min: 1, max: 1 }, // Xích Ấn Chú Thư: xích kéo, Tàn Ảnh Giao (#1703 lát 11-A)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "tan_anh_phach", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
   ],
   tan_anh_lang: [
+    { itemId: bookIdOf("loi_kiep_giang_the"), chance: 0.006, min: 1, max: 1 }, // Kiếp Lôi Chân Kinh: sấm đánh đất
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "tan_anh_phach", chance: 0.55, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
     { itemId: "la_kho_hinh_cua", chance: 0.3, min: 1, max: 1 }, // vật phẩm cốt truyện (việc phụ Khách áo xám) (#1703 lát 10-C)
   ],
   hao_quang_linh: [
+    { itemId: bookIdOf("hao_quang_chieu_the"), chance: 0.01, min: 1, max: 1 }, // Quang Chiếu Quyết: vầng hào quang
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "manh_hao_quang", chance: 0.6, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
   ],
   xich_anh_thu: [
+    { itemId: bookIdOf("xich_phong_an_toa"), chance: 0.01, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "khoen_xich_phong_an", chance: 0.7, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
     { itemId: "manh_xich_phong_an", chance: 0.4, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 10.2 / việc phụ đài): cày được một mình (#1703 lát 10-C)
   ],
   tan_anh_hat: [
+    { itemId: bookIdOf("loi_kiep_giang_the"), chance: 0.008, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "tan_anh_phach", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
   ],
   // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu bộ IX, mảnh xích / hào quang, sách chiêu Độ Kiếp thêm ở lát 10-B); trùm chương rơi chắc, trùm nhỏ theo xác suất.
   tan_bang_lao_to: [
+    { itemId: bookIdOf("loi_kiep_giang_the"), chance: 0.2, min: 1, max: 1 }, // trùm nhỏ rơi 20 % mỗi quyển Độ Kiếp (#1703 lát 11-A)
+    { itemId: bookIdOf("hao_quang_chieu_the"), chance: 0.2, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.5, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.4, min: 1, max: 1 },
     { itemId: "con_bang_tan_vu", chance: 0.8, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B): trùm nhỏ rơi ít hơn trùm chương
     { itemId: "tan_anh_phach", chance: 0.6, min: 2, max: 3 },
   ],
   ho_hoang_tan_hon: [
+    { itemId: bookIdOf("xich_phong_an_toa"), chance: 0.2, min: 1, max: 1 }, // trùm nhỏ rơi 20 % mỗi quyển Độ Kiếp (#1703 lát 11-A)
+    { itemId: bookIdOf("loi_kiep_giang_the"), chance: 0.2, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
     { itemId: "bach_ho_sat_cot", chance: 0.9, min: 2, max: 4 }, // nguyên liệu bộ IX (#1703 lát 10-B): trùm nhỏ rơi ít hơn trùm chương
@@ -1802,6 +1824,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "manh_xich_phong_an", chance: 1, min: 2, max: 3 }, // vật phẩm cốt truyện (nhiệm vụ 10.2): rơi CHẮC, đội 3-4 người (#1703 lát 10-C)
   ],
   tan_hon_yeu_hoang: [
+    { itemId: bookIdOf("xich_phong_an_toa"), chance: 0.25, min: 1, max: 1 }, // trùm chương rơi 25 % / 20 % mỗi quyển Độ Kiếp (#1703 lát 11-A)
+    { itemId: bookIdOf("hao_quang_chieu_the"), chance: 0.2, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
     { itemId: "khoen_xich_phong_an", chance: 1, min: 2, max: 3 }, // nguyên liệu bộ IX (#1703 lát 10-B): trùm chương rơi CHẮC (đội chia nhau)
