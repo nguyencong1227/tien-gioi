@@ -3195,15 +3195,39 @@ function drawItemIcon(id) {
     s.tri(18, 15, 20, 20, 16, 19, 0x8fe35a);
     s.circle(18, 20, 1.5, 0x8fe35a);
   } else if (id === "bi_lang_hoang") {
-    // Da Lang Hoang (D1 lát A2, ẢNH TẠM): tấm da gấp, mép lông xù, hai mũi khâu
-    s.rect(5, 8, 14, 10, 0x8a7656);
-    s.rect(6, 9, 12, 8, 0xb09a7a);
-    for (const x of [6, 9, 12, 15, 18]) s.tri(x, 6, x - 1.5, 9, x + 1.5, 9, 0xc9b592);
-    for (const x of [6, 9, 12, 15, 18]) s.tri(x, 20, x - 1.5, 17, x + 1.5, 17, 0x8a7656);
-    s.line(8, 13, 16, 13, 0x5a4a34, 1);
-    s.set(8, 12, 0x5a4a34);
-    s.set(12, 12, 0x5a4a34);
-    s.set(16, 12, 0x5a4a34);
+    // Da Lang Hoang (D1 lát A2; B vẽ riêng 30/11): tấm da sói trải phẳng: thân thon, bốn chân xoè, cổ cụt ở trên, đuôi xù ở dưới, mép lông xù sáng, sống lưng sẫm
+    const fur = 0xb09a7a;
+    const edge = 0x6a583e;
+    const els = [
+      [12, 11.4, 5.6, 6.8], // thân
+      [12, 4.6, 3, 2.4], // cổ cụt
+      [5.2, 6.8, 2.8, 3.2], // chân trước trái
+      [18.8, 6.8, 2.8, 3.2], // chân trước phải
+      [5.8, 16.4, 2.8, 3.2], // chân sau trái
+      [18.2, 16.4, 2.8, 3.2], // chân sau phải
+      [12, 20, 2.6, 3.4], // đuôi
+    ];
+    for (const [x, y, rx, ry] of els) s.ellipse(x, y, rx + 1, ry + 1, edge);
+    for (const [x, y, rx, ry] of els) s.ellipse(x, y, rx, ry, fur);
+    // lông xù: chùm nhọn sáng dọc mép thân
+    for (const [x, y] of [
+      [6.4, 11],
+      [17.6, 11],
+      [6.4, 13.6],
+      [17.6, 13.6],
+      [12, 22.8],
+    ])
+      s.tri(x, y - 1.4, x - 1.2, y + 1, x + 1.2, y + 1, 0xd9c8a4);
+    s.line(12, 4, 12, 22, 0x8a7656, 1.6, 220); // sống lưng sẫm
+    for (const [x, y] of [
+      [9.4, 9],
+      [14.6, 9],
+      [9.4, 14.6],
+      [14.6, 14.6],
+    ])
+      s.line(x, y, x + (x < 12 ? -1.4 : 1.4), y + 1, 0x8a7656, 1, 200); // vân lông chéo
+    s.set(10.4, 4.6, 0x3a2e1e); // hai lỗ chỗ mắt
+    s.set(13.6, 4.6, 0x3a2e1e);
   } else if (id === "nanh_nguyet") {
     // Nanh Trăng (B vẽ riêng 29/11): nanh sói cong như trăng non (thon dần về mũi), ngà bạc có gờ sáng, chân nanh xám khía, vài điểm sáng như ánh trăng
     const fang = [
@@ -3251,36 +3275,81 @@ function drawItemIcon(id) {
     s.line(12, 0.5, 12, 3, 0xffffff, 1);
     s.line(12, 21, 12, 23.5, 0xffffff, 1);
   } else if (id === "manh_ao_liet_duong") {
-    // Mảnh áo Liệt Dương (#1465 lát 2, ẢNH TẠM): mảnh vải đỏ sẫm rách mép, viền cháy đen, nửa vầng mặt trời vàng ở vạt dưới
-    s.tri(4, 20, 4, 5, 20, 3, 0xa8483a);
-    s.tri(4, 20, 20, 3, 21, 19, 0x8e3a2e);
-    s.line(4, 5, 20, 3, 0x2a1a16, 1.4);
-    s.line(4, 5, 4, 20, 0x2a1a16, 1.4);
-    s.line(4, 20, 21, 19, 0x2a1a16, 1.4);
-    s.circle(13, 17, 3.6, 0xf0c25a);
-    s.rect(9, 17, 9, 4, 0x8e3a2e);
-    for (const x of [10, 13, 16]) s.line(x, 12, x, 13.6, 0xf0c25a, 1);
-    s.set(8, 8, 0x2a1a16);
-    s.set(12, 7, 0x2a1a16);
+    // Mảnh áo Liệt Dương (#1465 lát 2; B vẽ riêng 30/11): mảnh vải choàng đỏ sẫm XÉ RÁCH (mép phải và mép dưới răng cưa không đều), viền cháy đen, vệt khói, nửa vầng mặt trời vàng có tia thêu ở vạt dưới
+    s.tri(4, 6, 19, 4, 20, 20, 0x8e3a2e); // thân vải (nửa tối)
+    s.tri(4, 6, 20, 20, 5, 20, 0x8e3a2e);
+    s.tri(4, 6, 19, 4, 5, 20, 0xa8483a); // nửa sáng chéo nếp
+    // rách răng cưa bên phải
+    s.tri(19, 4, 22.4, 7.4, 19.4, 9, 0x8e3a2e);
+    s.tri(19.6, 9.4, 22, 12.6, 19.8, 14.4, 0x8e3a2e);
+    s.tri(19.8, 14.4, 21.6, 17.6, 20, 20, 0x8e3a2e);
+    // rách răng cưa phía dưới (lệch nhau)
+    s.tri(5, 20, 7.4, 23, 9.4, 20, 0x8e3a2e);
+    s.tri(10.6, 20, 12, 22, 14.4, 20, 0x8e3a2e);
+    s.tri(15.4, 20, 17.4, 23.4, 19.6, 20, 0x8e3a2e);
+    // viền cháy đen: trái + trên, vài vệt cháy loang vào trong
+    s.line(4, 6, 19, 4, 0x2a1a16, 1.6);
+    s.line(4, 6, 5, 20, 0x2a1a16, 1.6);
+    s.tri(4, 6, 8, 5.4, 4.4, 10.4, 0x2a1a16);
+    s.tri(15, 4.4, 19, 4, 17.6, 7.6, 0x2a1a16, 200);
+    s.tri(4.6, 16.4, 8, 20, 4.8, 20, 0x2a1a16, 220);
+    // nửa vầng mặt trời thêu ở vạt dưới: nửa đĩa vàng + ba tia
+    s.ellipse(12, 19.2, 4.4, 4.4, 0xf0c25a);
+    s.rect(7, 19.4, 10, 3, 0x8e3a2e);
+    s.ellipse(12, 19.4, 2.6, 2.6, 0xfbe08a, 200);
+    // bảy tia ngắn đều nhau toả hết nửa vòng (hai tia ngang ở hai bên): đều thì ra mặt trời, tia giữa dài hơn thì ra vương miện
+    for (const deg of [-90, -60, -30, 0, 30, 60, 90]) {
+      const r = (deg * Math.PI) / 180;
+      s.line(
+        12 + Math.sin(r) * 5.4,
+        19.2 - Math.cos(r) * 5.4,
+        12 + Math.sin(r) * 6.9,
+        19.2 - Math.cos(r) * 6.9,
+        0xf0c25a,
+        1,
+      );
+    }
+    s.line(8, 9, 14, 8, 0xc0604a, 1, 200); // nếp vải sáng
   } else if (id === "huyet_anh_tinh") {
-    // Huyết Ảnh Tinh (D1 lát D2, ẢNH TẠM): tinh thể đỏ sẫm hình giọt đông, bóng người mờ bên trong, quầng đỏ nhạt
-    s.circle(12, 12, 10, 0xb03a4a, 40);
-    s.tri(12, 2, 6, 12, 18, 12, 0xb03a4a);
-    s.ellipse(12, 15, 6.4, 5.6, 0x8e2a3a);
-    s.tri(12, 6, 9, 12, 15, 12, 0xd86070, 180);
-    s.circle(12, 11, 1.6, 0x3a1018, 200); // đầu
-    s.line(12, 12.6, 12, 17.5, 0x3a1018, 1.2); // thân
-    s.line(9.6, 14.2, 14.4, 14.2, 0x3a1018, 1); // tay
-    s.set(9, 9, 0xffffff, 200);
+    // Huyết Ảnh Tinh (D1 lát D2; B vẽ riêng 30/11): giọt máu đông thành tinh thể đỏ sẫm có mặt cắt, bên trong thấy bóng người SÁNG hồng giơ hai tay quằn quại (bản tạm là chữ thập tối giữa giọt, giống bia mộ), quầng đỏ nhạt
+    s.circle(12, 12, 10.2, 0xb03a4a, 40);
+    s.tri(12, 1.6, 4.6, 12.6, 19.4, 12.6, 0x4a1020); // giọt: nhọn trên, tròn dưới (viền)
+    s.ellipse(12, 15.2, 7.8, 7, 0x4a1020);
+    s.tri(12, 2.8, 5.8, 12.4, 18.2, 12.4, 0x9a2a3c);
+    s.ellipse(12, 15.2, 6.8, 6, 0x9a2a3c);
+    s.tri(12, 2.8, 8.4, 11.6, 12, 12.4, 0xc24a5c); // mặt cắt sáng bên trái
+    s.line(12, 3, 17.2, 12, 0x7a1a2c, 1, 200); // sống tinh thể bên phải
+    s.line(6.4, 15, 11, 20.4, 0xc24a5c, 1, 170);
+    s.circle(11.4, 10.6, 1.4, 0xffb0bc); // đầu bóng người ngả sang một bên
+    s.line(11.6, 12.2, 12.4, 16.4, 0xffb0bc, 1.3); // thân vặn
+    s.line(11.8, 13, 8.8, 10.8, 0xffb0bc, 1); // một tay vươn lên
+    s.line(12, 13.6, 15.6, 15.2, 0xffb0bc, 1); // một tay chới với xuống
+    s.line(12.4, 16.4, 10, 17.8, 0xffb0bc, 1); // chân co
+    s.line(10, 17.8, 10.8, 20, 0xffb0bc, 1);
+    s.line(12.4, 16.4, 15, 18.4, 0xffb0bc, 1); // chân duỗi
+    s.set(8.6, 8.4, 0xffffff, 220);
   } else if (id === "tuy_phi_cuong") {
-    // Tủy Phi Cương (D1 lát D2, ẢNH TẠM): đoạn xương rỗng đầy tủy đen đặc, một vệt tủy trào lên miệng
-    s.rect(8, 8, 8, 12, 0xd6d2c2);
-    s.rect(9, 9, 6, 10, 0x2a2e2a);
-    s.ellipse(12, 7.5, 5, 2.4, 0xe6e2d2);
-    s.ellipse(12, 20, 5, 2.4, 0xc4c0b0);
-    s.rect(11, 3, 2, 5, 0x3c4a3c);
-    s.circle(12, 3, 1.6, 0x5a6e5a);
-    s.line(10, 11, 14, 11, 0x7a8a7a, 1);
+    // Tủy Phi Cương (D1 lát D2; B vẽ riêng 30/11): đoạn xương đùi dựng đứng, đầu dưới phình hai mấu, đầu trên gãy hở: tủy đen đặc như nhựa phồng thành khối bóng, một dải tủy bò ngược lên và một giọt chảy xuống thân
+    s.circle(9, 19.6, 3.4, 0x6a665a); // hai mấu đầu dưới (viền)
+    s.circle(15, 19.6, 3.4, 0x6a665a);
+    s.rect(8.4, 8.4, 7.2, 12, 0x6a665a); // thân (viền)
+    s.circle(9, 19.6, 2.5, 0xe0dccb);
+    s.circle(15, 19.6, 2.5, 0xe0dccb);
+    s.rect(9.4, 9.2, 5.2, 11, 0xe0dccb);
+    s.line(10.2, 10, 10.2, 18.6, 0xf6f2e2, 1); // gờ sáng bên trái
+    s.line(14.2, 10, 14.2, 18, 0xb4b09c, 1); // bóng bên phải
+    s.line(9.6, 15, 12, 14, 0xb4b09c, 1); // vết nứt
+    s.ellipse(12, 8.6, 4.6, 2, 0xe0dccb); // miệng gãy
+    s.ellipse(12, 8.6, 3.4, 1.4, 0x1c2024);
+    s.ellipse(12, 6.4, 4.4, 3, 0x1c2024); // khối tủy phồng, rộng hơn miệng gãy
+    s.ellipse(12, 7.8, 4.6, 2.2, 0x1c2024);
+    s.line(14.6, 5, 15.4, 3.2, 0x1c2024, 2); // dải tủy bò ngược lên rồi quặp đầu
+    s.circle(15.6, 2.8, 1.4, 0x1c2024);
+    s.set(10, 5, 0x7a8a9a); // bóng nhựa
+    s.set(10.8, 4.4, 0xb4c4d2);
+    s.set(11.8, 4.2, 0x5a6a7a);
+    s.line(14.6, 8.8, 15.2, 13.4, 0x1c2024, 1.6); // giọt tủy chảy xuống thân
+    s.circle(15.2, 14, 1, 0x1c2024);
   } else if (id === "nang_doc_hat") {
     // Nang Độc Hạt (#1663 lát 8-B1, ẢNH TẠM): túi độc phình xanh vàng, cuống đen, giọt độc nhỏ xuống
     s.circle(12, 10, 8.6, 0xb8d050, 36);
