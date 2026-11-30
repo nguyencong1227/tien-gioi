@@ -2,7 +2,8 @@
 // Kiểm HUD gọn trên điện thoại (M5.1 #326; quy tắc mới ở QUYET_DINH_M3 mục 15): bảng Nhiệm vụ thu gọn mặc định ở MỌI điện thoại (dọc lẫn ngang) và cửa sổ hẹp
 // (< 700 px), mở ở tablet / máy tính đủ rộng; bấm tiêu đề để mở / thu, lựa chọn được nhớ (`tg_qt_open`) và thắng mặc định kể cả khi xoay máy; cột HUD trái cao <= 72 % chiều cao khi thu gọn. Chrome thật, chạm
 // thật (CDP). Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn. Dùng chế độ mock (?duel=mock&debug=1) nên KHÔNG cần server.
-//   node client/scripts/check-hud.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--slow-frame <ms>]
+//   node client/scripts/check-hud.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--slow-frame <ms>] [--resize-delay <ms>]
+// `--resize-delay <ms>`: hoãn MỌI sự kiện `resize` tới trang `ms` ms (giả runner chậm giao sự kiện đổi cỡ muộn; dùng để chứng minh `metrics` chờ đúng tín hiệu thay vì đọc trạng thái cũ).
 import WebSocket from "ws";
 import { resolveClientUrl } from "./client-url.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
@@ -11,6 +12,20 @@ import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const i = process.argv.indexOf("--url");
 const BASE_URL = await resolveClientUrl(i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : "");
+const rdi = process.argv.indexOf("--resize-delay");
+const RESIZE_DELAY_MS =
+  rdi >= 0 && Number(process.argv[rdi + 1]) > 0
+    ? Math.min(Math.floor(Number(process.argv[rdi + 1])), 5000)
+    : 0;
+// Hoãn người nghe `resize` (cả của `window` lẫn `visualViewport`): bọc `addEventListener` TRƯỚC khi ứng dụng đăng ký
+const resizeDelaySource = (ms) =>
+  ms
+    ? `(() => { const orig = EventTarget.prototype.addEventListener;
+        EventTarget.prototype.addEventListener = function (t, fn, o) {
+          if (t === "resize" && typeof fn === "function") return orig.call(this, t, (e) => setTimeout(() => fn.call(this, e), ${ms}), o);
+          return orig.call(this, t, fn, o);
+        }; })();`
+    : "";
 let launched = null;
 let failures = 0;
 const check = (ok, msg) => {
@@ -58,7 +73,7 @@ try {
   await send("Page.addScriptToEvaluateOnNewDocument", {
     // Chất lượng Cao (cho rung + chớp), bỏ hướng dẫn tân thủ
     // `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả lập runner khung chậm, xem `slow-frame.mjs`
-    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}${slowFrameSource(slowFrameMs())}`,
+    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}${slowFrameSource(slowFrameMs())}${resizeDelaySource(RESIZE_DELAY_MS)}`,
   });
   await send("Emulation.setDeviceMetricsOverride", {
     width: 900,
@@ -123,11 +138,17 @@ try {
       deviceScaleFactor: 1,
       mobile,
     });
-    // display.ts gom sự kiện đổi kích thước (~100 ms rồi mới ghi `data-orient` / `data-form`): chờ khung nhìn VÀ hướng đã áp dụng, rồi chờ dạng màn / bảng đứng yên, thay vì ngủ cố định
+    // display.ts gom sự kiện đổi kích thước (~100 ms rồi mới ghi `data-orient` / `data-form` / `--vw` / `--vh`): chờ khung nhìn, hướng VÀ `--vw` / `--vh` (display.ts ghi chúng trong CÙNG
+    // một tác vụ với việc gọi người nghe `onDisplayChange`, tức bảng Nhiệm vụ đã áp dụng mặc định mới) rồi mới chờ đứng yên. Chỉ chờ `innerWidth` / `data-orient` thì đổi giữa hai cỡ CÙNG hướng
+    // (768x1024 -> 390x844) đúng ngay sau khi Chrome đổi khung nhìn, trước khi sự kiện `resize` tới trang: runner khung chậm (nightly: 2 lượt liền đỏ ca "đổi sang 390x844") đọc `state` cũ
+    // 8 lần giống hệt nhau và `calm` tưởng đã yên.
     const applied = await waitUntilTrue(
       () =>
         evalJs(
-          `innerWidth === ${w} && innerHeight === ${h} && document.documentElement.dataset.orient === "${w > h ? "landscape" : "portrait"}"`,
+          `(() => { const r = document.documentElement, cs = getComputedStyle(r);
+            const near = (name, v) => Math.abs(parseFloat(cs.getPropertyValue(name)) - v) < 2; // RESIZE_EPSILON_PX: lệch dưới 2 px (699 -> 700) display.ts KHÔNG ghi lại
+            return innerWidth === ${w} && innerHeight === ${h} && r.dataset.orient === "${w > h ? "landscape" : "portrait"}"
+              && near("--vw", ${w}) && near("--vh", ${h}); })()`,
         ),
       30000,
       100,
@@ -299,15 +320,31 @@ try {
   // 3) Xoay máy: chưa chọn thì tự đổi theo độ gọn; đã chọn thì giữ
   s = await fresh(768, 1024, true);
   check(!s.collapsed, "bắt đầu ở tablet dọc 768x1024, chưa chọn: mở");
+  // `metrics` chỉ chờ khung nhìn + hướng: 768x1024 -> 390x844 CÙNG hướng dọc nên `data-orient` không đổi và `calm(state)` có thể đọc trạng thái CŨ đứng yên trước khi `display.ts` (gom sự kiện ~100 ms) báo `onDisplayChange` (nightly 1/12: đỏ cả hai lần thử ở CI một lõi 5-9 FPS). Chờ THEO ĐIỀU KIỆN trạng thái ĐÍCH rồi mới kiểm.
+  const settleTo = async (want) => {
+    let cur = await state();
+    await waitUntilTrue(
+      async () => {
+        cur = await state();
+        return cur.collapsed === want;
+      },
+      20000,
+      100,
+    );
+    return cur;
+  };
   await metrics(390, 844, true);
-  s = await state();
+  s = await settleTo(true);
   check(
     s.collapsed && s.pref === null,
-    "đổi sang cỡ điện thoại 390x844 (chưa chọn): tự THU GỌN, không ghi lựa chọn",
+    `đổi sang cỡ điện thoại 390x844 (chưa chọn): tự THU GỌN, không ghi lựa chọn (đọc được: collapsed=${s.collapsed}, pref=${s.pref}, form=${s.form}, orient=${s.orient}, input=${s.input}, ih=${s.ih})`,
   );
   await metrics(768, 1024, true);
-  s = await state();
-  check(!s.collapsed && s.pref === null, "trở lại tablet 768x1024 (chưa chọn): tự MỞ lại");
+  s = await settleTo(false);
+  check(
+    !s.collapsed && s.pref === null,
+    `trở lại tablet 768x1024 (chưa chọn): tự MỞ lại (đọc được: collapsed=${s.collapsed}, pref=${s.pref}, form=${s.form}, orient=${s.orient}, input=${s.input})`,
+  );
   await metrics(844, 390, true);
   await tap(); // chọn MỞ ở ngang
   await metrics(360, 640, true); // dọc thấp, mặc định sẽ thu gọn
