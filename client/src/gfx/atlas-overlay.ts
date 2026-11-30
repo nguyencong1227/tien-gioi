@@ -112,14 +112,13 @@ export const HOP_THE_PACK = defPack(
 );
 
 /**
- * Quái Đại Thừa của Kiếm Trạch (chương 9; #1703 lát 9-A1, hình riêng của B ở #1701 / #1459): sáu quái thường (bốn trùm thêm ở lát 9-A2). `maps` TẠM RỖNG: bản đồ `kiem_trach` CHƯA đăng ký (A đăng ký ở PR
- * riêng) nên không có id thật để khai (test canh mọi id ở `maps` là bản đồ có thật); gói vẫn được xin khi state có quái thuộc `kinds`. Đăng ký xong thì thêm `"kiem_trach"` vào `maps` (kèm test như `HOP_THE_PACK`).
+ * Quái Đại Thừa của Kiếm Trạch (chương 9; #1703 lát 9-A1, hình riêng của B ở #1701 / #1459): sáu quái thường (bốn trùm thêm ở lát 9-A2). `maps` = `kiem_trach` (bản đồ đăng ký ở #1718, A): vào Kiếm Trạch là xin gói ngay, ngoài ra gói được xin khi state có quái thuộc `kinds`. (Bản đầu `maps` rỗng vì bản đồ chưa đăng ký; A đổi ở PR nhỏ ngay sau #1718 để CI main khỏi đỏ.)
  * Thêm loài thì thêm vào `kinds` + `KHOI_BINH` / `KIEM_LINH` / `MONSTER_PACKS` ở `gen-assets.mjs`.
  */
 export const DAI_THUA_PACK = defPack(
   "dai_thua",
   "atlas-dai-thua",
-  [],
+  ["kiem_trach"],
   [
     "am_binh",
     "co_chien_khoi_binh",
