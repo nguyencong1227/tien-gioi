@@ -45,6 +45,23 @@
       "bytes": 78249
     },
     {
+      "id": "atlas:hop_the",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-hop_the/atlas.json",
+          "bytes": 27952,
+          "sha256": "2afbcaa241206a429b01abc827fd87ccfe95156dbd1b75be6c48e523ff639436"
+        },
+        {
+          "path": "atlas-hop_the/atlas.png",
+          "bytes": 53088,
+          "sha256": "d84764903e710b9ce2a195f27cbdc35e9fdb75b12e15d9649574839dfdb4f31d"
+        }
+      ],
+      "bytes": 81040
+    },
+    {
       "id": "atlas:luyen_hu",
       "kind": "atlas",
       "files": [
