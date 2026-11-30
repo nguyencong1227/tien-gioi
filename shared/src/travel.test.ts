@@ -128,8 +128,14 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "sa_di_giu_bia",
       "doi_truong_tuan_tieu_phong",
     ]);
-    // Thiên Môn Hạ (#1703 lát 10-B): thợ rèn Băng Lão Thiết (bộ IX); chương 10 chưa có NPC giao việc (lát 10-C)
-    expect(npcsOfMap(THIEN_MON_HA_ID).map((n) => n.id)).toEqual(["tho_ren_ben_cuoi"]);
+    // Thiên Môn Hạ (#1703 lát 10-B): thợ rèn Băng Lão Thiết (bộ IX) và bốn NPC giao việc chương 10 (#1703 lát 10-C)
+    expect(npcsOfMap(THIEN_MON_HA_ID).map((n) => n.id)).toEqual([
+      "tho_ren_ben_cuoi",
+      "lao_do_ben_cuoi",
+      "ninh_tam_sinh",
+      "phong_chu_tam_thien",
+      "nguoi_dem_nam",
+    ]);
     // mọi NPC thuộc đúng một bản đồ có thật
     expect(
       npcsOfMap(DEFAULT_MAP_ID).length +

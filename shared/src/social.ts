@@ -607,6 +607,10 @@ export const TITLES: readonly TitleDef[] = [
   { id: "kp1", text: "Lữ Khách", group: "kham_pha" },
   { id: "kp2", text: "Phong Trần", group: "kham_pha" },
   { id: "kp3", text: "Tuyết Lữ", group: "kham_pha" },
+  // Ba lựa chọn cuối của truyện (chương 10, #1703 lát 10-E, `final-choice.ts`): mở khi chọn lần đầu, giữ mãi
+  { id: "fcp", text: "Phong Thiên", group: "luan_hoi" },
+  { id: "fcm", text: "Khai Thiên", group: "luan_hoi" },
+  { id: "fcd", text: "Quan Thiên", group: "luan_hoi" },
 ];
 
 export const TITLE_BY_ID: Readonly<Record<string, TitleDef>> = Object.fromEntries(
@@ -1051,6 +1055,31 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     group: "kham_pha",
     cond: { counter: "map:han_van", atLeast: 1 },
     reward: { titleId: "kp3", duyen: 2 },
+  },
+  // Ba lựa chọn cuối của truyện (chương 10, #1703 lát 10-E): bộ đếm `choice:<id>` đặt = 1 bởi máy chủ khi chọn (`final-choice.ts`); chỉ danh hiệu, KHÔNG Duyên (thưởng truyện đi qua `grantRewards`).
+  {
+    id: "fc_phong_tiep",
+    name: "Người Giữ Cửa",
+    desc: "Chọn phong tiếp cánh cửa trời ở cuối chương 10.",
+    group: "luan_hoi",
+    cond: { counter: "choice:phong_tiep", atLeast: 1 },
+    reward: { titleId: "fcp" },
+  },
+  {
+    id: "fc_mo_ra",
+    name: "Người Mở Cửa",
+    desc: "Chọn mở cánh cửa trời ở cuối chương 10.",
+    group: "luan_hoi",
+    cond: { counter: "choice:mo_ra", atLeast: 1 },
+    reward: { titleId: "fcm" },
+  },
+  {
+    id: "fc_dung_nhin",
+    name: "Người Đứng Nhìn",
+    desc: "Chọn đứng nhìn, để kẻ khác chọn số phận cánh cửa trời.",
+    group: "luan_hoi",
+    cond: { counter: "choice:dung_nhin", atLeast: 1 },
+    reward: { titleId: "fcd" },
   },
 ];
 

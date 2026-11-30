@@ -11,6 +11,7 @@ import {
 } from "./social";
 import { MAP_BY_ID } from "./map";
 import { MONSTER_BY_ID } from "./game";
+import { FINAL_CHOICES } from "./final-choice";
 
 /** Khoá bộ đếm mà MÁY CHỦ cộng (đã grep `trackSocial` ở `server/src`: `progression` realm_step, `combat` + `world-boss` boss:<loài> / world_boss_*, `WorldRoom` map: / kiep, `social` pk_*, `npc` craft:<trạm>, `sect` sect_level). Thêm khoá mới vào thành tựu mà chưa có nơi cộng thì test đỏ. */
 const FED_FIXED = new Set([
@@ -33,6 +34,8 @@ function isFed(counter: string): boolean {
   if (fam === "boss") return Boolean(MONSTER_BY_ID[id]?.boss);
   if (fam === "map") return Object.prototype.hasOwnProperty.call(MAP_BY_ID, id);
   if (fam === "craft") return FED_CRAFT.has(id);
+  // ba lựa chọn cuối của truyện (#1703 lát 10-E): máy chủ đặt `choice:<id>` = 1 khi chọn; hợp đồng khai TRƯỚC, PR máy chủ nối sau (cùng lát)
+  if (fam === "choice") return (FINAL_CHOICES as readonly string[]).includes(id);
   return false;
 }
 

@@ -787,6 +787,69 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0x7a9ab8,
   },
+  // Bến Cuối (Thiên Môn Hạ, #1703 lát 10-C; `docs/KICH_BAN_CHUONG_9_10.md` mục 4.1): bốn NPC giao việc cùng thợ rèn (lát 10-B). Tâm trạm (2064, 3152), r 160 px; chỗ đứng đo trong trạm, ô đi lại được, cách nhau > 64 px.
+  // Nhân vật GỐC Tiên Giới (Lão Đò, Ninh Tam Sinh, Tầm Thiên Hội theo `COT_TRUYEN.md` mục 6.6 và 8; ghi ở `NGUON_NOI_DUNG.md`); tranh RIÊNG do B vẽ (#1728; `npc-lao_do_ben_cuoi` là bí danh của `npc-lao_do`, cùng một người).
+  // Lời thoại 4 dòng, dòng đầu là giới thiệu cố định (`npc-dialogue.test.ts` ORIG_INTROS). Tên thật Thích Không CHỈ lộ ở lời trả nhiệm vụ 10.3 (không ở lời thoại NPC).
+  {
+    id: "lao_do_ben_cuoi",
+    mapId: THIEN_MON_HA_ID,
+    name: "Lão Đò",
+    title: "Người chở đò Bến Cuối",
+    x: 1934,
+    y: 3182,
+    dialog: [
+      "Bến này là chỗ cuối. Ta chở người qua sông từ lâu lắm, giờ không còn sông để chở, chỉ còn cánh cửa phía trên kia. Ngươi tới đây là đi hết đường rồi.",
+      "Hồi ngươi mới xuống bến Vong Xuyên ta đã đếm: tới đây là lần thứ mấy rồi? Ta nhớ, ngươi thì không. Thế cũng tốt, nhớ nhiều quá thì nặng.",
+      "Dưới chân cửa trời có hai kẻ đứng chắn từ ngày Đoạn Thiên: Tàn Bằng Lão Tổ cánh gãy, và tàn hồn của kẻ từng bị chém. Hạ cả hai, ta mới nói được nốt phần ta nợ ngươi.",
+      "Hết đường chiến trường rồi, chỉ còn đường lên. Nhưng trước hết hãy giữ mình: đủ đan, đủ đội, rồi hẵng xuống dưới chân cửa.",
+    ],
+    color: 0x6a5a3a,
+  },
+  {
+    id: "ninh_tam_sinh",
+    mapId: THIEN_MON_HA_ID,
+    name: "Ninh Tam Sinh",
+    title: "Nữ tu hồn chưa tan",
+    x: 1964,
+    y: 3092,
+    dialog: [
+      "Ta đứng dưới gốc hòe này từ rất lâu, lâu hơn trí nhớ của chính ta. Đừng sợ: hồn không chịu tan thì không hại ai, chỉ đợi.",
+      "Ngươi có thấy lạnh không? Đó là hơi băng từ dây xích dưới cửa trời, nó đi qua kẻ nào từng chết một lần. Ngươi đã chết một lần rồi, ta biết.",
+      "Ta đợi một người, tên đã quên, mặt cũng mờ, chỉ nhớ người ấy hay đứng dưới hào quang. Hạ giúp ta mấy linh thể sáng quanh cửa, ta thắp một ngọn đèn.",
+      "Phong chủ của Tầm Thiên Hội ngồi trên bậc đá kia bảo cửa mở thì hồn được lên. Ta không biết có thật không. Ngươi nghe rồi tự quyết, đừng nghe ta.",
+    ],
+    color: 0x9ab0c8,
+  },
+  {
+    id: "phong_chu_tam_thien",
+    mapId: THIEN_MON_HA_ID,
+    name: "Phong chủ",
+    title: "Lãnh tụ Tầm Thiên Hội",
+    x: 2154,
+    y: 3042,
+    dialog: [
+      "Ta là Phong chủ của Tầm Thiên Hội. Chúng ta không giấu mình nữa: Bến Cuối là nơi cuối cùng, và cánh cửa trên kia là việc cuối cùng.",
+      "Cửa mở thì hồn lên được, không phải quay vòng nữa. Cửa mở thì linh khí Nhân giới chảy theo. Ngươi chọn tin điều nào cũng được, chỉ đừng bảo là ngươi không biết.",
+      "Hổ Hoàng Tàn Hồn giữ mảnh xích ở bãi phía bắc. Muốn hiểu vì sao cửa khóa thì mang mảnh xích về cho Ninh Tam Sinh, rồi nghe nốt phần ta kể.",
+      "Ngũ Tổ khóa cửa vì sợ hết chỗ đứng. Chúng ta mở cửa vì không chịu đứng mãi một chỗ. Hai điều ấy không giống nhau, và cả hai đều có lý của nó.",
+    ],
+    color: 0x24284a,
+  },
+  {
+    id: "nguoi_dem_nam",
+    mapId: THIEN_MON_HA_ID,
+    name: "Người đếm năm",
+    title: "Hội viên Tầm Thiên Hội",
+    x: 2124,
+    y: 3252,
+    dialog: [
+      "Ta ngồi bậc cuối Vọng Thiên Đài đếm năm: một vạch cho mỗi năm cửa trời còn đóng. Vạch đã kín cả cây quạt này, ta vẫn chưa dám ngừng.",
+      "Tàn Ảnh Giao dưới bậc thang cứ trườn lên đài làm rối vạch của ta. Hạ chúng đi, ta đếm lại cho khỏi nhầm, mà nhầm một vạch là mất cả trăm năm.",
+      "Có kẻ áo xám hay ngồi hỏi ta: mơ thấy mình từng sống một đời khác thì là điềm gì? Ta không đáp được. Ngươi đi qua đây chắc cũng hiểu câu hỏi ấy.",
+      "Mảnh xích phong ấn có khắc năm tháng. Ta đọc được vài dòng, đủ biết sợi xích này mới gãy chưa quá một đời người.",
+    ],
+    color: 0x4a4a5a,
+  },
 ];
 
 export const NPC_BY_ID: Record<string, NpcDef> = Object.fromEntries(NPCS.map((n) => [n.id, n]));
