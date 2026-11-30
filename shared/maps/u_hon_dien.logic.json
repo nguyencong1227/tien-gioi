@@ -226,6 +226,48 @@
        "value": 1672
       }
      ]
+    },
+    {
+     "id": 11,
+     "name": "u_hon_dien_bac",
+     "class": "portal",
+     "x": 912,
+     "y": 56,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "value": "u_hon_dien_bac"
+      },
+      {
+       "name": "name",
+       "value": "Vọng Kiếm Quan"
+      },
+      {
+       "name": "toMap",
+       "value": "kiem_trach"
+      },
+      {
+       "name": "toPortal",
+       "value": "kiem_trach_nam"
+      },
+      {
+       "name": "r",
+       "value": 32
+      },
+      {
+       "name": "safeR",
+       "value": 96
+      },
+      {
+       "name": "spawnX",
+       "value": 912
+      },
+      {
+       "name": "spawnY",
+       "value": 120
+      }
+     ]
     }
    ]
   }

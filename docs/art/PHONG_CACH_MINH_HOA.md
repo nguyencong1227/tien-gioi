@@ -6,7 +6,7 @@
 ## 1. Tinh thần
 Tranh phong cảnh **vẽ tay mềm** (mực loang + bột màu), màu **dịu và trầm**, nhiều **sương** tạo chiều sâu, ánh sáng đổi theo bản đồ; không có người, không có chữ, không có khung viền. Ảnh phải ĂN MÀU với trò chơi: cùng bảng màu với nền bản đồ trong game (`MAP_STYLES`) và giao diện (`style.css`), để thẻ minh hoạ đặt cạnh bản đồ thật không lạc tông.
 
-## 2. Bảng màu (14 màu)
+## 2. Bảng màu (16 màu)
 Lấy THẲNG từ mã (test đối chiếu từng màu với `style.css` / `MAP_STYLES`). Dùng làm **neo màu trong prompt** (bằng lời, vì SDXL không nhận mã hex) và làm thước để B duyệt: ảnh chọn phải có màu chủ đạo gần màu của bản đồ nó minh hoạ, ít nhất một vùng gần `ink` làm bóng và một vùng gần `paper` làm sáng, `red` chỉ là điểm nhấn nhỏ.
 
 | id | màu | vai trò | nguồn |
@@ -25,6 +25,8 @@ Lấy THẲNG từ mã (test đối chiếu từng màu với `style.css` / `MAP
 | `uy_van` | `#4a1830` | Uy Vân: đỏ tím sẫm, huyết trận | `MAP_STYLES.uy_van.ambient.color` |
 | `trieu_khu` | `#3f6a6e` | Triều Khư: lục xám lạnh, bãi ngập sương mặn | `MAP_STYLES.trieu_khu.ambient.color` |
 | `u_hon_dien` | `#232a55` | U Hồn Điện: xanh đêm tím nhạt, sa mạc | `MAP_STYLES.u_hon_dien.ambient.color` |
+| `kiem_trach` | `#3a4452` | Kiếm Trạch: xám thép lạnh, mưa tro | `MAP_STYLES.kiem_trach.ambient.color` |
+| `thien_mon_ha` | `#cfd8f0` | Thiên Môn Hạ: trắng ngà băng, hào quang | `MAP_STYLES.thien_mon_ha.ambient.color` |
 
 ## 3. Luật prompt (máy kiểm, `promptViolations`)
 **Bắt buộc trong prompt dương:** ít nhất MỘT neo phong cách tranh (`painterly`, `painting`, `ink wash`, `gouache`, `watercolor`, `watercolour`, `matte painting`) và đúng mệnh đề `no text` (mệnh đề = đoạn giữa hai dấu phẩy).
