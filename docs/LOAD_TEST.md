@@ -225,7 +225,8 @@ Theo kiến trúc M3 phương án A (mỗi bản đồ là một phòng Colyseus
 - **Cách chạy:**
   ```bash
   # Chạy mô phỏng đồng thời 2 bản đồ: Lạc Hà (50 bot) + Hắc Phong Cốc (50 bot)
-  # (từ #1470, `--multi` không kèm `--maps` chạy cả SÁU bản đồ thường: số của bốn bản đồ ở mục 25)
+  # (`--multi` không kèm `--maps` chạy MỌI bản đồ thường đã đăng ký (`MAPS`): sáu từ #1470, tám từ #1673 (mục 46);
+  #  `multi-room-load.ts` và bot "travel" của `soak.ts` cũng lấy thẳng `MAPS`; số của bốn bản đồ ở mục 25)
   npm run bench -w server -- --multi --maps=lac_ha,hac_phong --seconds 20
 
   # Hoặc chạy mô phỏng riêng 1 bản đồ chỉ định
@@ -2588,3 +2589,61 @@ Kịch bản kiểm thử Chrome headless thật: `client/scripts/check-atlas-ho
 
 
 
+## 46. Thử tải tám bản đồ sau khi đăng ký Triều Khư + U Hồn Điện (Dev C, 30/11/2026, Refs #1663 #1673)
+
+### 46.1. Bối cảnh & thay đổi công cụ
+- **Commit đo:** `main` `5f9d1211` (sau #1673: đăng ký `trieu_khu` + `u_hon_dien` + cổng `uy_van_bac`; hai bản đồ MỞ nhưng TRỐNG, `monsterCap: {}`) + thay đổi công cụ của PR này.
+- **Công cụ không còn danh sách bản đồ viết cứng:** `bench.ts --multi` (mặc định khi không có `--maps`), `multi-room-load.ts` (giai đoạn 1) và bot "travel" của `soak.ts` (`SOAK_MAP_IDS`) đều lấy thẳng `MAPS`, nên bản đồ đăng ký sau (Kiếm Trạch, đợt 3) tự vào đo. Muốn lại số sáu bản đồ cũ: `bench --multi --maps=lac_ha,hac_phong,am_suong,han_van,lang_hoang,uy_van`.
+- `multi-room-load.ts`: bot "vùng quái" đặt bằng `wildSpotOf(map)` (thử bốn hướng cách tâm trấn 800 px, giữ ô đi được / trong bản đồ / ngoài trấn, chọn `dangerAt` cao nhất) thay luật "x + 800, riêng Uy Vân y - 800". Hàn Vân và Lang Hoang đổi chỗ đứng ngoài (lên bắc / sang tây), các bản đồ khác giữ chỗ cũ. Trường báo cáo đổi tên `rss6RoomsMb` / `rss11RoomsMb` -> `rssWorldRoomsMb` / `rssAllRoomsMb` + thêm `worldRoomCount`; test kiểm phòng world đúng bằng `MAPS`.
+
+### 46.2. `bench --multi` (seed 1, 20 s = 400 tick, 50 người / bản đồ, ca săn quái, cùng máy cùng lúc)
+
+| Cấu hình | Người | Quái | Tick TB | p95 | Max |
+|---|---:|---:|---:|---:|---:|
+| Sáu bản đồ cũ (`--maps=...`) | 300 | 336 | 2,988 ms | 4,938 ms | 13,88 ms |
+| Tám bản đồ (mặc định mới, lượt 1) | 400 | 334 | 3,229 ms | 5,587 ms | 14,81 ms |
+| Tám bản đồ (lượt 2) | 400 | 334 | 3,227 ms | 5,671 ms | 14,83 ms |
+
+- Hai bản đồ mới: 0 quái, patch 0 byte (ca săn quái không có quái để săn nên 50 người đứng yên; party 0,41-0,42 KB/s như bản đồ khác). Thêm 100 người ở hai phòng trống tốn ~+0,24 ms TB / +0,7 ms p95: ngân sách tổng (< 10 ms TB và p95) ĐẠT. Max 14,8 ms là đỉnh lẻ một tick (đã có ở sáu bản đồ: 13,9 ms).
+- **Phải đo lại** khi lát 7-A3 / 7-E cho quái Triều Khư / U Hồn Điện SINH THẬT (khi đó hai phòng sẽ mang ~64 quái mỗi phòng như Uy Vân).
+
+### 46.3. `multi-room-load` (Colyseus thật, 10 s, 4 bot / phòng world)
+
+| Mốc | Số phòng | VmRSS | Tăng so với cơ sở |
+|---|---:|---:|---:|
+| Cơ sở | 0 | 144 MB | — |
+| Mọi phòng world (`MAPS`) | 8 | 184 MB | +40 MB (mục 45: 6 phòng +33 MB) |
+| Đủ mọi loại (8 world + 1 bí cảnh + 4 đấu trường) | **13** | **196 MB** | +52 MB, ~4,0 MB / phòng (mục 45: 11 phòng 181 MB) |
+
+- Tick tổng: TB 0,05 ms, p95 0,13 ms, max 0,92 ms (< 10 ms).
+- Patch / RX: Triều Khư 2 B/tick (0,04 KB/s), U Hồn Điện 2 B/tick (0,04 KB/s): phòng trống, chỉ có người. Các bản đồ cũ: Lạc Hà 101, Hắc Phong 13, Âm Sương 3, Hàn Vân 1, Lang Hoang 6, Uy Vân 11 B/tick; bí cảnh 23; đấu trường 8.
+
+### 46.4. Soak 10 phút, 100 bot (`nice -n 10 npm run soak -w server -- --bots=100 --minutes=10 --m7 --boss --sect --port=2587 --out=/tmp/c-soak-8map.json`)
+Phân bổ như mục 42 (Săn 24 | Trấn 16 | Cổng 8 | Bí cảnh 12 | PK 8 | Tông môn 12 | Nguyên Anh 20); 8 bot "travel" giờ xuất phát rải qua TÁM bản đồ.
+
+| Chỉ số | Mục 42 (sáu bản đồ, `b15fef93`) | Lần này (tám bản đồ, `5f9d1211`) | Ngưỡng | Đánh giá |
+|---|---:|---:|---:|:---:|
+| Bot đầu -> cuối | 100 -> 100 | **100 -> 100** | rớt <= 5 % | ĐẠT |
+| VmRSS đầu / 5 phút / cuối | 179,80 / 214,45 / 214,80 MB | **187,75 / 214,27 / 213,33 MB** | — | — |
+| Tăng sau warmup | +0,35 MB | **-0,94 MB** | <= 50 MB | ĐẠT |
+| Dốc nửa sau (OLS) | +0,211 MB/phút | **-0,152 MB/phút** | <= 1,00 | ĐẠT |
+| Tick p95 phòng tệ nhất (TB / max) | 1,53 / 1,89 ms | **2,25 / 5,54 ms** | <= 10 ms | ĐẠT |
+| Tick overrun (> 50 ms) | 0 | **0** | 0 | ĐẠT |
+| CPU luồng chính / tick | 3,82 ms | **4,55 ms** | — | — |
+| Loop lag p99 | 25,3 ms | **40 ms** | <= 100 ms | ĐẠT |
+| Nhận TB (p95) | 158 (248) B/tick | **141 (202) B/tick** | <= 600 | ĐẠT |
+| Cảnh báo / lỗi log / lỗi `/metrics` | 0 / 0 / 0 | **0 / 0 / 0** | 0 | ĐẠT |
+| `kiem-save`, tệp `*.hong-*` | 0, 0 | **0, 0** | 0 | ĐẠT |
+| Bảo toàn Linh thạch | lệch ví 0 | **lệch ví 0** (29.600 + 7.452 - 18.420 = trần 37.052; ví 18.632 + kho 5.070) | 0 | ĐẠT |
+| Chiêu Nguyên Anh | 6 / 6 | **6 / 6** (786 lượt chiêu) | đủ | ĐẠT |
+| Chiêu trùm `--boss` | 4 / 4, 55 lượt | **4 / 4, 19 lượt** (chỉ phút 00) | đủ 4 / 4 | ĐẠT |
+| Lượt qua cổng vào bản đồ | 881 (6 bản đồ + bí cảnh) | **969**: `trieu_khu` 160 · `uy_van` 107 · `hac_phong` 107 · `u_hon_dien` 106 · `han_van` 106 · `am_suong` 106 · `lang_hoang` 106 · `lac_ha` 59 · bí cảnh 12 | mọi bản đồ có lượt | ĐẠT |
+
+**Nhận xét:**
+1. Hai bản đồ mới **thông cổng hai chiều thật**: Triều Khư (160 lượt, nằm giữa Uy Vân và U Hồn Điện nên nhận từ hai phía) và U Hồn Điện (106 lượt, đầu mút chỉ một cổng nam). Không `wrong_map`, không kẹt.
+2. RAM không rò (dốc âm), cuối 213 MB ngang mục 42 dù thêm hai phòng: phòng trống tốn rất ít (đo riêng ở 46.3: ~+3,5 MB / phòng world).
+3. Tick p95 tệ nhất 2,25 ms (max 5,54 ms) và CPU 4,55 ms/tick cao hơn mục 42 nhưng còn xa ngân sách; một lượt, máy dùng chung với dev khác (`nice -n 10`), chưa đủ để kết luận là do hai phòng trống.
+4. Chiêu trùm chỉ 19 lượt và chỉ ở phút 00 (mục 42: 55 lượt). Bot săn trùm vẫn ở Hắc Phong và vẫn "thấy" 5 trùm mọi phút, PR này không đổi bot săn trùm; ghi lại để lượt soak sau đối chiếu (nếu lặp lại thì mở issue riêng về `--boss`, không thuộc phạm vi đăng ký bản đồ).
+5. **Đo lại khi quái chương 7 sinh thật** (lát 7-A3 / 7-E): `bench --multi`, `multi-room-load`, soak như trên; công cụ không cần sửa nữa vì đã lấy `MAPS`.
+
+---
