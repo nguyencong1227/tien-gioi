@@ -4,3 +4,4 @@
  */
 export * as keysPanel from "./panels/keys-modal";
 export * as sectTabs from "./panels/sect-tabs";
+export * as limbo from "./panels/limbo";

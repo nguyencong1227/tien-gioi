@@ -4,6 +4,7 @@
 //  B. Bỏ chặn, CÙNG tài liệu (Chrome không nhớ lỗi `import()` cũ nên thử lại có tác dụng): hàng đợi lời gọi giữ THỨ TỰ (hai ảnh chụp kho đồ gửi liền nhau rồi đổi tab: lưới vẽ bằng ảnh chụp MỚI NHẤT);
 //     bảng Phím tắt mở được; mở rồi đóng ngay trong cùng một lượt thì KHÔNG hiện lại sau khi chunk về; chunk đã nạp thì mở / đóng ĐỒNG BỘ (hiện ngay trong cùng một lượt chạy).
 //  C. Không còn tông môn (`onSect(null)`): kho đồ bị bỏ. Cả kịch bản: 0 lỗi trang chưa bắt.
+//  D. Màn Hoàng Tuyền (PR 3): chunk chặn thì lớp phủ vẫn HIỆN ngay (DOM đồng bộ: `isLimboOpen()`, `in-limbo`, Esc đúng) + toast báo, đóng được; bỏ chặn thì nội dung được vẽ; đã nạp thì vẽ đồng bộ.
 // Chạy: `npm run build -w client && npm run e2e:bang-nap-luoi -w server` (cần google-chrome). Mọi chờ đều theo ĐIỀU KIỆN (`waitFor`); chỗ duy nhất phải đợi một khoảng là kiểm 'KHÔNG hiện lại'
 // (phủ định không có điều kiện để chờ), và chỉ bắt đầu sau khi chunk đã nạp xong.
 import { execSync, type ChildProcess } from "node:child_process";
@@ -111,11 +112,32 @@ async function main() {
       (await T.ev(`!document.getElementById("sect-modal").hidden`)) === true,
     );
 
+    out("[A2] chunk BỊ CHẶN: màn Hoàng Tuyền vẫn hiện ngay (phần DOM đồng bộ), báo lỗi nội dung");
+    await T.ev(`window.__debugLimbo(); 1`);
+    check(
+      "lớp phủ Hoàng Tuyền hiện NGAY, isLimboOpen() đúng, body có in-limbo (Esc / phím thế giới đúng dù chunk chưa về)",
+      (await T.ev(
+        `!document.getElementById("limbo-overlay").hidden && window.__ui.isLimboOpen() === true && document.body.classList.contains("in-limbo")`,
+      )) === true,
+    );
+    await T.waitFor(
+      `/Chưa tải được màn Hoàng Tuyền/.test(document.getElementById("toast").innerText)`,
+      "toast báo không tải được màn Hoàng Tuyền",
+    );
+    await T.ev(`window.__ui.hideLimbo(); 1`);
+    check(
+      "đóng màn Hoàng Tuyền khi chunk lỗi: lớp phủ ẩn, in-limbo gỡ, isLimboOpen() sai",
+      (await T.ev(
+        `document.getElementById("limbo-overlay").hidden && !document.body.classList.contains("in-limbo") && window.__ui.isLimboOpen() === false`,
+      )) === true,
+    );
+
     out("[B] bỏ chặn, cùng tài liệu: hàng đợi giữ thứ tự, mở / đóng đúng");
     await T.send("Network.setBlockedURLs", { urls: [] });
     // cùng MỘT lượt: hai ảnh chụp kho đồ (10 rồi 25, mới hơn) rồi đổi tab Tổng quan -> Kho đồ; chunk chưa nạp nên mọi lời gọi xếp hàng
+    // màn Hoàng Tuyền ở [A2] đã đóng mọi bảng (như khi gục thật): mở lại bảng Tông môn cho bước này
     await T.ev(
-      `window.__ui.onSectVault({ vault: ${VAULT(10)} }); window.__ui.onSectVault({ vault: ${VAULT(25)} }); window.__ui.switchSectTab("overview"); window.__ui.switchSectTab("vault"); 1`,
+      `window.__ui.toggleSectModal(true); window.__ui.onSectVault({ vault: ${VAULT(10)} }); window.__ui.onSectVault({ vault: ${VAULT(25)} }); window.__ui.switchSectTab("overview"); window.__ui.switchSectTab("vault"); 1`,
     );
     await T.waitFor(
       `document.querySelectorAll("#sect-vault-grid button").length >= 40`,
@@ -167,6 +189,41 @@ async function main() {
       "mở rồi đóng ngay: bảng KHÔNG hiện lại, cờ ý định tắt",
       (await T.ev(`${keysHidden} && ${intent} === false`)) === true,
     );
+
+    // màn Hoàng Tuyền: chunk đã nạp (do bước trên) nên vẽ ĐỒNG BỘ; chạy cả đường chờ ở lần đầu (chunk vừa về)
+    await T.ev(`window.__debugLimbo(); 1`);
+    await T.waitFor(
+      `document.getElementById("limbo-sum-kills")?.textContent === "68 quái · 1 trùm"`,
+      "nội dung Hoàng Tuyền được vẽ sau khi chunk về",
+    );
+    check(
+      "Hoàng Tuyền có danh sách đá, xuất thân, chiêu khắc (di vật chỉ hiện món có trong túi nên không đếm)",
+      (await T.ev(
+        `["limbo-stone-list", "limbo-origin-list", "limbo-engrave-list"].every((id) => (document.getElementById(id)?.children.length ?? 0) > 0)`,
+      )) === true,
+      String(
+        await T.ev(
+          `["limbo-stone-list", "limbo-origin-list", "limbo-engrave-list"].map((id) => id + "=" + (document.getElementById(id)?.children.length ?? -1)).join(" ")`,
+        ),
+      ),
+    );
+    const limboSync = String(
+      await T.ev(
+        `(() => { window.__ui.hideLimbo(); window.__debugLimbo(); const drawn = document.getElementById("limbo-sum-kills").textContent === "68 quái · 1 trùm"; const open = window.__ui.isLimboOpen(); window.__ui.hideLimbo(); return JSON.stringify({ drawn, open, closed: document.getElementById("limbo-overlay").hidden, open2: window.__ui.isLimboOpen() }); })()`,
+      ),
+    );
+    const lb = JSON.parse(limboSync) as {
+      drawn: boolean;
+      open: boolean;
+      closed: boolean;
+      open2: boolean;
+    };
+    check(
+      "chunk đã nạp: mở Hoàng Tuyền vẽ nội dung NGAY trong cùng lượt (đồng bộ)",
+      lb.drawn && lb.open,
+      limboSync,
+    );
+    check("đóng xong ẩn NGAY và isLimboOpen() sai", lb.closed && !lb.open2, limboSync);
 
     out("[C] không còn tông môn: dọn sạch");
     await T.ev(`window.__ui.onSect({ sect: null }); 1`);
