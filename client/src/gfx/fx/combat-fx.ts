@@ -103,6 +103,13 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   thiet_giap_am_binh: 0x4f5d73, // xanh sắt thẫm
   am_tuong: 0x8a6bc0, // tím lệnh bài
   co_chien_khoi_loi: 0xc8a050, // đồng cổ (lõi sáng)
+  // Quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): xám băng nhạt, mỗi loài một sắc khác nhau và khác quái cũ
+  tan_anh_am_binh: 0x8fa3b5, // xám khói
+  tan_anh_giao: 0x86aecb, // xanh băng
+  tan_anh_lang: 0x6c7280, // xám đá đen
+  hao_quang_linh: 0xf2e6b0, // vàng nắng nhạt
+  xich_anh_thu: 0x5b6575, // xích sắt xám xanh
+  tan_anh_hat: 0x7a6a98, // tím khói
   // Bốn trùm Kiếm Trạch (#1703 lát 9-A2)
   co_chien_khoi_tuong: 0xa8b0bc, // thép bạc (mũ lông đỏ đã bạc)
   doan_thien_chien_hon: 0x6a5fa0, // tím chàm (cờ rách)

@@ -165,6 +165,12 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | Hổ Hoàng Tàn Hồn | Ho Hoang Tan Hon, ho hoang tan hon | Trùm lớn Thiên Môn Hạ, Độ Kiếp; hồn Hổ Hoàng từng theo Yêu Hoàng (nguồn); KHÔNG lẫn 'Yêu Hoàng'. |
 | Tàn Bằng Lão Tổ | Tan Bang Lao To, tan bang lao to | Trùm vừa Thiên Môn Hạ, Độ Kiếp; đời cuối còn sống từng thấy Yêu Hoàng (nguồn). |
 | Tàn hồn Yêu Hoàng | Tan hon Yeu Hoang, Tàn Hồn Yêu Hoàng | Trùm chương 10 (Thiên Môn Hạ), Độ Kiếp, đội 3-4 người (nhân vật gốc từ nguồn nhắc); viết 'hồn' thường, KHÔNG lẫn 'Hổ Hoàng Tàn Hồn'. |
+| Tàn Ảnh Âm Binh | Tan Anh Am Binh, tan anh am binh | Quái thường Thiên Môn Hạ, Độ Kiếp; bóng lính chết trận (tàn ảnh gom từ quái các bản đồ trước, chương 10); KHÔNG lẫn 'Âm Binh' của Kiếm Trạch. |
+| Tàn Ảnh Giao | Tan Anh Giao, tan anh giao | Quái thường Thiên Môn Hạ, Độ Kiếp; bóng Giao tộc bị khoá dưới cửa trời. |
+| Tàn Ảnh Lang | Tan Anh Lang, tan anh lang | Quái thường Thiên Môn Hạ, Độ Kiếp; bóng sói đen chạy ngược gió. |
+| Tàn Ảnh Hạt | Tan Anh Hat, tan anh hat | Quái thường Thiên Môn Hạ, Độ Kiếp; bóng Hạt tộc bò lên từ cát đã nguội. |
+| Hào Quang Linh | Hao Quang Linh, hao quang linh | Quái thường Thiên Môn Hạ, Độ Kiếp (nhân vật gốc, theo `COT_TRUYEN.md` mục 6.6); linh thể kết từ hào quang quanh cửa trời. |
+| Xích Ảnh Thủ | Xich Anh Thu, xich anh thu | Quái thường Thiên Môn Hạ, Độ Kiếp (nhân vật gốc, theo `COT_TRUYEN.md` mục 6.6); dây xích của phong ấn kết thành hình người canh lối. |
 | Thích Không | Thich Khong, thich khong | Tên thật của Lão Đò, thiền sư một trong Ngũ Tổ (nguồn, chương 10); CHƯA lộ trước chương 10. |
 | Ninh Tam Sinh |  | Nữ tu hồn không chịu tan, hiện thân ở Bến Cuối (nguồn, chương 3 và 10); không dấu nên không có biến thể sai. |
 | Đoạn Lão Thiết | Doan Lao Thiet, doan lao thiet | Thợ rèn Tiểu Phong Quan (Kiếm Trạch), rèn bộ đồ Đại Thừa (nhân vật gốc, chương 9). |
