@@ -73,6 +73,11 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   thiet_giap_am_binh: 8,
   am_tuong: 8,
   co_chien_khoi_loi: 8,
+  // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): cùng bậc 8 (sách chiêu Đại Thừa thêm ở lát 9-B)
+  co_chien_khoi_tuong: 8,
+  doan_thien_chien_hon: 8,
+  van_kiem_oan_hon: 8,
+  ngu_to_tan_tran: 8,
 };
 
 /** Bậc khai của quái `id` (id đến từ client / file lưu thì không tin `MONSTER_REALM["constructor"]`); `undefined` nếu chưa khai. */

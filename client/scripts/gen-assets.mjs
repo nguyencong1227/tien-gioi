@@ -5785,6 +5785,12 @@ function buildAtlas() {
     ["thiet_giap_am_binh", "thach_quy"],
     ["am_tuong", "cuong_thi"],
     ["co_chien_khoi_loi", "cot_tuong"],
+    // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): CHƯA có ảnh riêng, mượn khung GỐC có sẵn (bí danh không nối chuỗi) tới khi B vẽ: Ngũ Tổ Tàn Trận (trận tượng đồng, đứng yên) -> Thiên Hàn Vương, Vạn Kiếm Oán Hồn (bóng người cao ba trượng) -> Hắc Giao,
+    // Đoạn Thiên Chiến Hồn (tướng cầm cờ) -> Yêu Vương, Cổ Chiến Khôi Tướng (khôi lỗi đội trưởng) -> Cốt Tượng
+    ["ngu_to_tan_tran", "thien_han_vuong"],
+    ["van_kiem_oan_hon", "hac_giao"],
+    ["doan_thien_chien_hon", "yeu_vuong"],
+    ["co_chien_khoi_tuong", "cot_tuong"],
     ["hat_hoang_thu_lang", "thien_han_vuong"],
   ])
     for (const suffix of monAliasSuffixes)
