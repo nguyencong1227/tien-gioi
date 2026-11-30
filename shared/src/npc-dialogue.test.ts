@@ -57,6 +57,17 @@ const ORIG_INTROS: Record<string, string> = {
   // Thợ rèn Bến Vong Xuyên (#1663 lát 7-B1): NPC mới bộ VI Luyện Hư, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
   tho_ren_ben_vong_xuyen:
     "Lò Bến Vong Xuyên cháy xanh như lửa ma. Mang Gân Giao Hàn, Lân Giao Long, Sừng Giao Long, Cốt Long Huyết, Xác Trầm Hồ tới, thêm Linh thạch tiền than, ta rèn đồ Luyện Hư.",
+  // Năm NPC chương 7 Triều Khư (#1663 lát 7-C): chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  lao_do:
+    "Ta chở người qua bến Vong Xuyên từ trước khi bến có tên. Ngươi muốn qua thì đứng đó chờ nước, đừng hỏi ta lấy gì. Ta chỉ nhận một thứ.",
+  minh_do:
+    "A di đà. Bần tăng Minh Độ, còn giữ chiếc vảy rắn từ miếu Xà Nương. Ở bến này bần tăng đếm triều rút thay những người không còn sức đếm.",
+  ong_chai_trieu_khu:
+    "Triều rút đêm nay lại sớm hơn đêm trước. Ông nội ta đếm được ba ngày, cha ta hai ngày, ta chỉ còn đếm được một. Ngươi hỏi Minh Độ, sư biết con số.",
+  quy_tram:
+    "Ta là Quy Trầm, nhớ ngày đất sụp. Ngươi đừng thấy ta chậm mà coi thường: Quy tộc chậm vì nhớ nhiều, không phải vì quên.",
+  nguoi_giu_den_ben:
+    "Đèn này thắp ở cuối bến từ ba nghìn năm trước, ta chỉ là người thay dầu. Sương mặn ăn tim đèn, mỗi đêm phải thay một lượt.",
   // Thợ rèn Vọng Quan (#1663 lát 8-B1): NPC mới bộ VII Hợp Thể, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
   tho_ren_vong_quan:
     "Lò Vọng Quan nhóm bằng than sa mạc. Mang Nang Độc Hạt, Gai Độc Hạt Vương, Đuôi Cửu Tiết, Tủy Tử Sa, Kim Đuôi Cát tới, thêm Linh thạch tiền than, ta rèn đồ Hợp Thể.",

@@ -2,7 +2,7 @@
 
 > Lát 7-C / 8-C của issue **#1663** (mục 75 đợt 2, `docs/COT_TRUYEN.md` mục 6.3 và 6.4; checklist chung ở #1459). **Giai đoạn 1: chỉ tài liệu**, chưa có dòng dữ liệu nào. Dev A viết thay Dev E (Ornith đang tắt, 30/11/2026), theo khuôn `docs/KICH_BAN_CHUONG_5_6.md`. Giai đoạn 2 (nhập `quests*.ts`, `npcs.ts`, test) làm SAU, mỗi chương một PR (7-C rồi 8-C); người làm đọc mục 1 (số thật) và mục 6 (việc phải làm) trước.
 > Nguồn: chỉ bản sao `~/TT/van-kiep-tu-tien-clone` (tiếng Việt, không `ten_han`). Mọi mẩu lấy từ nguồn ghi khoá ở cột "Nguồn"; khi nhập dữ liệu mỗi mẩu một dòng ở `docs/NGUON_NOI_DUNG.md` mục 3 (`su_kien` cho lore / encounter, `du_lieu` cho nhân vật). Nhân vật "GỐC Tiên Giới" có TÊN ĐỀ XUẤT: đổi được trước giai đoạn 2, cần dòng Từ điển.
-> **Trạng thái (30/11/2026): bản 1.** Bản đồ `trieu_khu` / `u_hon_dien` đã đăng ký (#1673); quái + trùm (7-A, 8-A), nguyên liệu + bộ VI / VII + thợ rèn (7-B1, 8-B1), chiêu (7-B2, 8-B2) đã vào dữ liệu hoặc đang chờ merge; hai bản đồ vẫn `monsterCap: {}` (lát 7-A3 / 8-A3 cho sinh quái) và `chuoi-truyen.test.ts` còn đánh dấu `chuaCoTruyen`. Hai NPC đã có: `tho_ren_ben_vong_xuyen` (Hải Lão Thiết, Triều Khư) và `tho_ren_vong_quan` (Sa Lão Thiết, U Hồn Điện).
+> **Trạng thái (30/11/2026): bản 2 cho chương 7 (ĐÃ VÀO dữ liệu ở lát 7-C: năm NPC, ba nhiệm vụ chính, ba việc phụ, `manh_bia_vuc_sau`; test `trieu-khu-chuoi.test.ts`); chương 8 vẫn bản 1 (lát 8-C).** Bản đồ `trieu_khu` / `u_hon_dien` đã đăng ký (#1673); quái + trùm (7-A, 8-A), nguyên liệu + bộ VI / VII + thợ rèn (7-B1, 8-B1), chiêu (7-B2, 8-B2) đã vào dữ liệu hoặc đang chờ merge; hai bản đồ vẫn `monsterCap: {}` (lát 7-A3 / 8-A3 cho sinh quái) và `chuoi-truyen.test.ts` còn đánh dấu `chuaCoTruyen`. Hai NPC đã có: `tho_ren_ben_vong_xuyen` (Hải Lão Thiết, Triều Khư) và `tho_ren_vong_quan` (Sa Lão Thiết, U Hồn Điện).
 
 ## 1. Ràng buộc kỹ thuật (số thật, đo từ mã ngày 30/11/2026)
 
@@ -51,13 +51,13 @@ Chính sử người chơi đã nghe: "Ngũ Tổ chém Yêu Hoàng vì Yêu Hoà
 | `quy_tram` | **Quy Trầm** | lão Quy tộc nhớ ngày đất sụp, ngồi trên mai sát mép bến | nhân vật gốc, ý từ dã sử Quy (`COT_TRUYEN.md` mục 6.3) |
 | `nguoi_giu_den_ben` | Người giữ đèn **Tào Đăng** | giữ ngọn đèn cuối bến, giao hai việc phụ | nhân vật gốc, ý từ `ev.hd_dao_nguoi_giu_den` |
 
-### 3.2. Chuỗi chính (3 nhiệm vụ; đề xuất 520.000 + 540.000 + 620.000 = tổng chuỗi 1.680.000, 4,67 % / 10 %)
+### 3.2. Chuỗi chính (3 nhiệm vụ; BẢN 2 (đã vào dữ liệu, lát 7-C): 520.000 + 600.000 + 700.000 = tổng chuỗi 1.820.000, 5,06 % / 10 %; chỉnh theo bảng an toàn solo ở `docs/CAN_BANG.md`: 7.2 nhận từ Trung kỳ, 7.3 từ Hậu kỳ và bỏ bước nói chuyện cuối với Lão Đò)
 
 | # | id dự kiến | Tên / giao | minRealm | Bước (tuần tự) | Nhịp truyện | Thưởng |
 | --- | --- | --- | --- | --- | --- | --- |
 | 7.1 | `trieu_khu_cong_bac` | **Xuống bến** / Đô úy Lỗ Trọng (`next` của `uy_van_phong_chu`) | {5,2} | `reachRealm {6,0}` | Đô úy Lỗ Trọng tiễn ra cổng bắc: dưới đó là bãi triều, kinh đô không với tới, muốn qua phải nhờ Lão Đò chở; "huyết trận giữ được người, giữ không được nước" | **520.000** (sàn 5 % thanh {6,0} = 518.400; sàn của bậc nhận {5,2} chỉ 114.264) + Thượng Hồi Huyết Đan x3 |
-| 7.2 | `trieu_khu_dem_trieu_rut` | **Đêm triều rút** / Ông chài Lý Triều Sinh | {6,0} | `talk minh_do` -> `kill` Hải U Linh x20 -> `collect` `manh_bia_vuc_sau` x6 -> `talk quy_tram` -> trả | dân chài kể đêm triều rút ngắn dần; Minh Độ dẫn xuống bia dưới đáy: "khoảng cách giữa các lần rút mỗi lần ngắn hơn, con số cuối rơi vào năm ba nghìn"; mảnh bia nhặt từ hồn nước; Quy Trầm đọc mảnh bia: Quy tộc nhớ ngày đất sụp, rạn từ giữa ra | 540.000 + Thượng Hồi Linh Đan x3 |
-| 7.3 | `trieu_khu_mo_rong` | **Mộ rồng** / Lão Đò | {6,1} | `talk minh_do` -> `kill` Long Huyết Giao Vương x1 -> `kill` Giao Hoàng x1 -> `talk lao_do` -> trả | Giao canh mộ rồng chứ không canh kho báu: dưới mộ là chỗ phong ấn rạn; hạ hai trùm Giao (bước trùm ghi "đội 3-4 người"); Lão Đò thừa nhận: "Cửa ấy ta khoá. Ta đứng ở bến này chở người đi, vì nợ một người ở phía bên kia"; **cảnh thú nhận** (không lưu lựa chọn); `next` -> 8.1 | **620.000** (sàn 5 % thanh {6,1} = 596.160) + Thượng Hồi Huyết Đan x3 + Thượng Hồi Linh Đan x3; KHÔNG thưởng sách (ba trùm Giao đã rơi bốn quyển Luyện Hư) |
+| 7.2 | `trieu_khu_dem_trieu_rut` | **Đêm triều rút** / Ông chài Lý Triều Sinh | **{6,1}** (bản 2: Hải U Linh chỉ an toàn solo từ Trung kỳ) | `talk minh_do` -> `kill` Hải U Linh x20 -> `collect` `manh_bia_vuc_sau` x6 -> `talk quy_tram` -> trả | dân chài kể đêm triều rút ngắn dần; Minh Độ dẫn xuống bia dưới đáy: "khoảng cách giữa các lần rút mỗi lần ngắn hơn, con số cuối rơi vào năm ba nghìn"; mảnh bia nhặt từ hồn nước; Quy Trầm đọc mảnh bia: Quy tộc nhớ ngày đất sụp, rạn từ giữa ra | 600.000 + Thượng Hồi Linh Đan x3 + Thượng Hồi Huyết Đan x2 |
+| 7.3 | `trieu_khu_mo_rong` | **Mộ rồng** / Lão Đò | **{6,2}** (bản 2) | `talk minh_do` -> `kill` Long Huyết Giao Vương x1 -> `kill` Giao Hoàng x1 -> trả (bản 2: bỏ bước `talk lao_do`; Lão Đò nói lời thú nhận lúc trả) | Giao canh mộ rồng chứ không canh kho báu: dưới mộ là chỗ phong ấn rạn; hạ hai trùm Giao (bước trùm ghi "đội 3-4 người"); Lão Đò thừa nhận: "Cửa ấy ta khoá. Ta đứng ở bến này chở người đi, vì nợ một người ở phía bên kia"; **cảnh thú nhận** (không lưu lựa chọn); `next` -> 8.1 | **700.000** (bản 2: sàn 5 % thanh {6,2} = 685.584) + Thượng Hồi Huyết Đan x3 + Thượng Hồi Linh Đan x3; KHÔNG thưởng sách (ba trùm Giao đã rơi bốn quyển Luyện Hư) |
 
 Vật phẩm cốt truyện `manh_bia_vuc_sau` (`material`, `sellPrice 0`): Hải U Linh rơi 40-45 %, Trầm Uyên Lão Giao rơi thêm cho đội; bước `collect` x6 sau bước giết Hải U Linh x20 tất yếu đủ (kỳ vọng 0,4 x 20 = 8 mảnh). Lời thoại của Minh Độ / Quy Trầm / Lão Đò nằm ở `dialog` của NPC (nhiệm vụ chỉ có bước `talk` tới họ), nên câu ở mục 3.4 là ý, câu chữ thật ở `shared/src/npcs.ts`.
 
@@ -67,7 +67,7 @@ Vật phẩm cốt truyện `manh_bia_vuc_sau` (`material`, `sellPrice 0`): Hả
 | --- | --- | --- | --- | --- | --- |
 | `tk_giao_thuc_day` | **Phường săn giao** / Ông chài Lý Triều Sinh | {6,0} | kill Hàn Giao Ấu x25 + collect `gan_giao_han` x8 cho phường chài đang kẹt giữa bãi | `ev.hd_ho_giao_thuc_day` | 210.000 |
 | `tk_duong_da` | **Đường đá dưới triều** / Người giữ đèn Tào Đăng | {6,1} | kill Nịch Hồn x25 + collect `xac_tram_ho` x6 dọn lối đá lộ khi triều rút | `ev.hd_dao_duong_da_duoi_trieu` | 240.000 |
-| `tk_den_cuoi_ben` | **Đèn cuối bến** / Người giữ đèn Tào Đăng | {6,2} | kill Huyền Băng Giao x20 + collect `lan_giao_long` x8 làm dầu đèn chống sương mặn | `ev.hd_dao_nguoi_giu_den` | 280.000 |
+| `tk_den_cuoi_ben` | **Đèn cuối bến** / Người giữ đèn Tào Đăng | {6,2} | kill **Hàn Giao Hộ Vệ** x20 (bản 2: Huyền Băng Giao không an toàn solo ở bậc nào) + collect `lan_giao_long` x8 làm dầu đèn chống sương mặn | `ev.hd_dao_nguoi_giu_den` | 280.000 |
 
 Tổng việc phụ chương 7: 730.000 / 1.440.115 (2,03 %).
 

@@ -101,8 +101,15 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "phong_chu",
       "tho_ren_uy_van",
     ]);
-    // Triều Khư (#1663 lát 7-B1): thợ rèn Hải Lão Thiết ở Bến Vong Xuyên (bộ VI); U Hồn Điện (lát 8-B1): thợ rèn Sa Lão Thiết ở Vọng Quan (bộ VII)
-    expect(npcsOfMap(TRIEU_KHU_ID).map((n) => n.id)).toEqual(["tho_ren_ben_vong_xuyen"]);
+    // Triều Khư (#1663 lát 7-B1 / 7-C): thợ rèn Hải Lão Thiết (bộ VI) + năm NPC chương 7; U Hồn Điện (lát 8-B1): thợ rèn Sa Lão Thiết ở Vọng Quan (bộ VII)
+    expect(npcsOfMap(TRIEU_KHU_ID).map((n) => n.id)).toEqual([
+      "tho_ren_ben_vong_xuyen",
+      "lao_do",
+      "minh_do",
+      "ong_chai_trieu_khu",
+      "quy_tram",
+      "nguoi_giu_den_ben",
+    ]);
     expect(npcsOfMap(U_HON_DIEN_ID).map((n) => n.id)).toEqual(["tho_ren_vong_quan"]);
     // mọi NPC thuộc đúng một bản đồ có thật
     expect(

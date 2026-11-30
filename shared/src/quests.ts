@@ -1000,6 +1000,7 @@ export const QUESTS: QuestDef[] = [
       ],
     },
     minRealm: { realm: 5, tier: 2 },
+    next: "trieu_khu_cong_bac",
     talk: {
       offer: [
         "Điện huyết trận có Hộ Pháp giữ, Phong chủ ngồi sau nó. Ta là lính, chưa dám vào. Ngươi thì lập đội ba bốn người rồi hẵng đi.",
@@ -1010,7 +1011,7 @@ export const QUESTS: QuestDef[] = [
       ],
       complete: [
         "Hộ Pháp ngã rồi. Phong chủ không chối, Cố Tẫn đã thấy mặt trời của hắn. Từ nay ngươi biết hơn nửa kinh đô.",
-        "Kinh đô còn đường lên bắc, chưa mở. Đó là chuyện của ngày khác.",
+        "Kinh đô còn đường lên bắc: cổng bắc dẫn xuống bãi triều. Đó là chuyện của ngày khác, khi ngươi đủ Luyện Hư.",
       ],
     },
   },
@@ -1058,6 +1059,175 @@ export const QUESTS: QuestDef[] = [
       ],
       complete: [
         "Chuông im rồi. Đèn ta thắp lại được. Cầm lấy đan này, coi như tiền nhang cho người dưới bãi.",
+      ],
+    },
+  },
+
+  // ---------- Chuỗi chính chương 7: Triều Khư (#1663 lát 7-C; `docs/KICH_BAN_CHUONG_7_8.md` mục 3.2) ----------
+  // Ba nhiệm vụ chính nối sau `uy_van_phong_chu` (7.1 nối bằng `reachRealm` {6,0} như `lang_hoang_vong_quan`). Nhịp truyện: dã sử -> chân tướng một phần (triều rút ngắn dần tới "năm ba nghìn" ngày, phong ấn rạn ngay dưới
+  // cánh cửa treo trên trời, Giao canh mộ rồng chứ không canh báu vật, Lão Đò thú nhận đã khoá cửa); cảnh THÚ NHẬN, KHÔNG lưu lựa chọn. Bản 2 so với kịch bản (căn cứ bảng an toàn solo ở `docs/CAN_BANG.md` mục "Luyện Hư sau nội dung"):
+  // 7.2 nhận từ Trung kỳ ({6,1}: Hải U Linh chỉ an toàn solo từ Trung kỳ, nơi nhặt mảnh bia) và 7.3 từ Hậu kỳ ({6,2}); 7.3 bỏ bước nói chuyện cuối với Lão Đò (người giao nói lời thú nhận lúc trả). Thưởng tu vi MỘT lần theo sàn 5 %
+  // thanh bậc nhận (7.1 theo sàn 5 % thanh {6,0}): 520.000 + 600.000 + 700.000 = 1.820.000 / 36.002.880 (5,06 %, trần 10 %).
+  {
+    id: "trieu_khu_cong_bac",
+    title: "Xuống bến",
+    giver: "do_uy_uy_van",
+    desc: "Đạt Luyện Hư sơ kỳ rồi quay lại gặp Đô úy Lỗ Trọng: ông tiễn ngươi qua cổng bắc xuống bãi triều, nơi Lão Đò chở người qua bến.",
+    steps: [{ kind: "reachRealm", realm: 6, tier: 0 }],
+    rewards: { exp: 520000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 5, tier: 2 },
+    next: "trieu_khu_dem_trieu_rut",
+    talk: {
+      offer: [
+        "Huyết trận giữ được người, giữ không được nước. Qua cổng bắc là bãi triều, ngươi cần Lão Đò chở qua. Đừng hỏi giá, ông ấy chỉ nhận một thứ.",
+        "Phải là Luyện Hư mới đứng vững dưới đó. Ngươi đạt Luyện Hư sơ kỳ rồi quay lại, ta tiễn ngươi xuống bến.",
+      ],
+      progress: [
+        "Chưa tới Luyện Hư sơ kỳ. Nước dưới bãi triều nặng hơn gió thảo nguyên, Hóa Thần chưa chống nổi.",
+      ],
+      complete: [
+        "Luyện Hư rồi. Đi qua cổng bắc, tìm ông chài Lý Triều Sinh ở bến Vong Xuyên. Ông ấy biết đêm triều rút.",
+        "Nhớ lời ta: dưới đó, đừng hỏi Lão Đò lấy gì để chở. Ông ấy sẽ nói khi ông ấy muốn.",
+      ],
+    },
+  },
+  {
+    id: "trieu_khu_dem_trieu_rut",
+    title: "Đêm triều rút",
+    giver: "ong_chai_trieu_khu",
+    desc: "Nghe Minh Độ về bia dưới đáy, hạ 20 Hải U Linh, gom 6 Mảnh bia vực sâu rồi đưa Quy Trầm đọc, mang kết quả về cho ông chài Lý Triều Sinh.",
+    steps: [
+      { kind: "talk", npcId: "minh_do" },
+      { kind: "kill", monster: "hai_u_linh", count: 20 },
+      { kind: "collect", itemId: "manh_bia_vuc_sau", count: 6 },
+      { kind: "talk", npcId: "quy_tram" },
+    ],
+    rewards: {
+      exp: 600000,
+      items: [
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+        { itemId: "thuong_hoi_huyet_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 6, tier: 1 },
+    next: "trieu_khu_mo_rong",
+    talk: {
+      offer: [
+        "Triều rút đêm nay lại sớm hơn đêm trước. Ông nội ta đếm được ba ngày, cha ta hai ngày, ta chỉ còn đếm được một. Ngươi hỏi Minh Độ, sư biết con số.",
+        "Rồi xuống bãi hạ hai mươi Hải U Linh, hồn nước giữ bia dưới đáy, nhặt sáu mảnh bia chúng rơi. Quy Trầm đọc được chữ trên bia.",
+      ],
+      progress: [
+        "Hải U Linh bắn đạn hồn từ xa, công cao máu mỏng. Đừng đứng thẳng đường đạn, và đừng xuống bãi khi khí huyết dưới nửa.",
+      ],
+      complete: [
+        "Chữ đếm ngày, mỗi lần một ngắn đi. Quy Trầm nói đúng: cửa đóng rồi, đáy mới rạn. Cầm lấy đan này.",
+        "Muốn biết thêm thì tìm Lão Đò. Ông ấy chở người ở bến này lâu hơn bia ở dưới đáy.",
+      ],
+    },
+  },
+  {
+    id: "trieu_khu_mo_rong",
+    title: "Mộ rồng",
+    giver: "lao_do",
+    desc: "Nghe Minh Độ về mộ rồng, hạ Long Huyết Giao Vương và Giao Hoàng (đội 3-4 người) rồi về nghe Lão Đò nói nốt phần của ông.",
+    steps: [
+      { kind: "talk", npcId: "minh_do" },
+      { kind: "kill", monster: "long_huyet_giao_vuong", count: 1 },
+      { kind: "kill", monster: "giao_hoang", count: 1 },
+    ],
+    rewards: {
+      exp: 700000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 6, tier: 2 },
+    talk: {
+      offer: [
+        "Giao canh mộ rồng chứ không canh báu vật. Dưới mộ là chỗ phong ấn rạn, và ta biết vì sao nó rạn. Ngươi nghe Minh Độ trước, rồi hạ hai con giữ mộ.",
+        "Long Huyết Giao Vương rồi Giao Hoàng, đội ba bốn người mới đáng đi. Về đây ta nói nốt.",
+      ],
+      progress: [
+        "Giao Hoàng có giáp, hạ giáp trước rồi mới đánh vào máu. Long Huyết Giao Vương biết hồi máu, cắt hồi bằng đòn đánh thường.",
+      ],
+      complete: [
+        "Hai con giữ mộ ngã rồi. Cửa ấy ta khoá. Ta chở người đi suốt ba nghìn năm vì nợ một người đứng ở phía bên kia, và ta chưa trả được.",
+        "Ngươi nghe rồi thì mang theo. Bắc là cát, là điện cổ. Cầm lấy đan này.",
+      ],
+    },
+  },
+
+  // ---------- Việc phụ ở Bến Vong Xuyên (#1663 lát 7-C; `docs/KICH_BAN_CHUONG_7_8.md` mục 3.3) ----------
+  // Ba việc phụ Luyện Hư, KHÔNG thuộc chuỗi chính. Chỉ giết quái và gom nguyên liệu bộ VI (nguyên liệu bị lấy đi lúc trả, người chơi có thể gom lại ở bãi). Thưởng tu vi theo sàn 2 % thanh bậc nhận (210.000 / 240.000 / 280.000;
+  // tổng 730.000 / 1.440.115 = 2,03 %). Bậc theo bảng an toàn solo: Hàn Giao Ấu / Nịch Hồn an toàn từ Sơ kỳ, Hàn Giao Hộ Vệ từ Trung kỳ.
+  {
+    id: "tk_giao_thuc_day",
+    title: "Phường săn giao",
+    giver: "ong_chai_trieu_khu",
+    desc: "Việc phụ (không bắt buộc): phường chài kẹt giữa bãi: hạ 25 Hàn Giao Ấu và mang về 8 Gân Giao Hàn.",
+    steps: [
+      { kind: "kill", monster: "han_giao_au", count: 25 },
+      { kind: "collect", itemId: "gan_giao_han", count: 8 },
+    ],
+    rewards: { exp: 210000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 6, tier: 0 },
+    talk: {
+      offer: [
+        "Phường săn giao đi kéo lưới giữa bãi, giờ bị đàn giao ấu quây lại. Ta không dám xuống. Hạ hai mươi lăm con cho phường ra được.",
+        "Gân giao hàn dệt lưới tốt hơn gai. Mang về tám sợi, ta trả công thêm.",
+      ],
+      progress: ["Giao ấu lao thẳng, nhanh nhưng máu mỏng. Đừng để cả đàn vây một lúc."],
+      complete: [
+        "Phường chài ra được rồi. Gân này dệt lưới cả mùa. Cầm lấy đan, coi như phần của phường.",
+      ],
+    },
+  },
+  {
+    id: "tk_duong_da",
+    title: "Đường đá dưới triều",
+    giver: "nguoi_giu_den_ben",
+    desc: "Việc phụ (không bắt buộc): dọn lối đá lộ khi triều rút: hạ 25 Nịch Hồn và mang về 6 Xác Trầm Hồ.",
+    steps: [
+      { kind: "kill", monster: "nich_hon", count: 25 },
+      { kind: "collect", itemId: "xac_tram_ho", count: 6 },
+    ],
+    rewards: { exp: 240000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] },
+    minRealm: { realm: 6, tier: 1 },
+    talk: {
+      offer: [
+        "Triều rút thì lộ đường đá dưới nước, thuyền đi theo ánh đèn. Nịch Hồn bò lên đường đá, ta dọn một lần là chúng đòi lại một lần.",
+        "Hạ hai mươi lăm Nịch Hồn, mang về sáu mảnh xác chúng rơi để ta đốt cho sạch đường.",
+      ],
+      progress: ["Nịch Hồn lao rất nhanh, máu thấp. Đứng cạnh vòng đèn thì chúng ngại tới gần."],
+      complete: ["Đường đá sạch rồi. Xác này ta đốt ở đuôi đèn. Cầm lấy đan này."],
+    },
+  },
+  {
+    id: "tk_den_cuoi_ben",
+    title: "Đèn cuối bến",
+    giver: "nguoi_giu_den_ben",
+    desc: "Việc phụ (không bắt buộc): lấy lân giao nấu dầu đèn: hạ 20 Hàn Giao Hộ Vệ và mang về 8 Lân Giao Long.",
+    steps: [
+      { kind: "kill", monster: "han_giao_ho_ve", count: 20 },
+      { kind: "collect", itemId: "lan_giao_long", count: 8 },
+    ],
+    rewards: {
+      exp: 280000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 6, tier: 2 },
+    talk: {
+      offer: [
+        "Dầu đèn ta nấu từ lân giao. Lân giao cháy chậm, sáng xanh, sương mặn không dập được, mà lân gần hết rồi.",
+        "Hạ hai mươi Hàn Giao Hộ Vệ canh bãi, mang về tám mảnh lân. Hộ vệ dày máu, chậm nhưng đừng để nó kẹp giữa.",
+      ],
+      progress: ["Hộ vệ da dày, đánh lâu. Tránh khi nó gồng, khoảng trống là lúc nó chậm nhất."],
+      complete: [
+        "Lân đủ rồi, đèn cháy tới mùa sau. Cầm lấy đan này, ngươi giữ cho bến sáng thêm một mùa.",
       ],
     },
   },

@@ -81,6 +81,8 @@ export const ITEM_VALUE: Record<string, number> = {
   manh_ao_liet_duong: 0,
   // Vật phẩm CỐT TRUYỆN chương 6 (#1465 lát 3): giá trị 0 = KHÔNG bán được; nhiệm vụ `uy_van_vao_thanh` / `uy_van_so_tran` lấy đi lúc trả
   manh_so_tran: 0,
+  // Vật phẩm CỐT TRUYỆN chương 7 (#1663 lát 7-C): giá trị 0 = KHÔNG bán được; nhiệm vụ `trieu_khu_dem_trieu_rut` lấy đi lúc trả
+  manh_bia_vuc_sau: 0,
   // Nguyên liệu Hóa Thần của Uy Vân Kinh (D1 lát D2): ~x2,8 loài Nguyên Anh cùng vai, cùng mức nguyên liệu Lang Hoang (Cốt Lang Vương 500)
   huyet_anh_tinh: 600,
   tuy_phi_cuong: 520,

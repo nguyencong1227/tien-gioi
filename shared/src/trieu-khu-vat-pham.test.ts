@@ -199,8 +199,14 @@ describe("Luyện Hư Triều Khư: nguyên liệu, bộ VI, thợ rèn Bến Vo
     const map = getMap(TRIEU_KHU_ID)!;
     expect(map.inTown(n.x, n.y)).toBe(true);
     expect(map.isBlockedPx(n.x, n.y)).toBe(false);
+    // từ lát 7-C: thợ rèn + năm NPC chương 7 (thợ rèn đứng đầu bảng vì khai trước)
     expect(NPCS.filter((x) => x.mapId === TRIEU_KHU_ID).map((x) => x.id)).toEqual([
       "tho_ren_ben_vong_xuyen",
+      "lao_do",
+      "minh_do",
+      "ong_chai_trieu_khu",
+      "quy_tram",
+      "nguoi_giu_den_ben",
     ]);
     expect(n.dialog).toHaveLength(5);
     for (const ten of [

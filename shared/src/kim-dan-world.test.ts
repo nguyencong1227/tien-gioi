@@ -240,7 +240,8 @@ describe("nhiệm vụ Trúc Cơ / Kim Đan làm được từ đầu tới cu�
       sums.set(realm, (sums.get(realm) ?? 0) + q.rewards.exp);
     }
     // Hóa Thần (5): chuỗi chương 5 (#1465 lát 2) 70.000 + 88.000 + 100.000 = 258.000 + chương 6 (lát 3) 100.000 + 115.000 + 115.000 = 330.000: tổng 588.000 / 6.000.480 = 9,80 % (trần 10 %).
-    for (const realm of [2, 3, 4, 5]) {
+    // Luyện Hư (6): chuỗi chương 7 (#1663 lát 7-C) 520.000 + 600.000 + 700.000 = 1.820.000 / 36.002.880 = 5,06 % (trần 10 %).
+    for (const realm of [2, 3, 4, 5, 6]) {
       const bars = [0, 1, 2].reduce((a, t) => a + expToNext(realm, t), 0);
       expect(sums.get(realm)!, `cảnh giới ${realm}`).toBeGreaterThan(0);
       expect(sums.get(realm)! / bars, `cảnh giới ${realm}`).toBeLessThanOrEqual(QUEST_EXP_CAP_MAIN);
@@ -259,7 +260,8 @@ describe("nhiệm vụ Trúc Cơ / Kim Đan làm được từ đầu tới cu�
       sums.set(realm, (sums.get(realm) ?? 0) + q.rewards.exp);
     }
     // Hóa Thần (5): ba việc phụ Tuyết Đao Quan (#1465 lát 1) 113.000 + hai việc phụ Uy Vân Kinh (lát 3) 41.000 + 47.000 = 201.000 / 6.000.480 = 3,35 % (trần 4 %).
-    for (const realm of [1, 2, 3, 4, 5]) {
+    // Luyện Hư (6): ba việc phụ Bến Vong Xuyên (#1663 lát 7-C) 210.000 + 240.000 + 280.000 = 730.000 / 36.002.880 = 2,03 % (trần 4 %).
+    for (const realm of [1, 2, 3, 4, 5, 6]) {
       // Luyện Khí có 9 tầng (0-8); Trúc Cơ / Kim Đan / Nguyên Anh mỗi cảnh 3 tầng (0-2).
       const tiers = realm === 1 ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [0, 1, 2];
       const bars = tiers.reduce((a, t) => a + expToNext(realm, t), 0);
