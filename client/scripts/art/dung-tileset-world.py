@@ -120,6 +120,16 @@ PALETTES = {
         "water": ["#8c7068", "#cdb9b1"],
         "stone": {"mortar": "#6f3b36", "stone": "#a8564b", "deep": "#4f2623", "hi": "#c97d6f"},
     },
+    # Triều Khư (#1662, mục 75 đợt 2; docs/COT_TRUYEN.md 6.3: "bãi ngập, đá rêu, mái điện chìm, sương mặn"; Luyện Hư): đáy biển lộ ra khi triều rút. CHỈ qua bảng màu (không thêm ô vật thể): cỏ thành
+    # rêu biển xám lục úng nước, đường / đất thành bùn triều sẫm, "bụi" thành tảo xanh nhạt, bờ cát nhạt muối trắng, nước lục xám mặn (không xanh trong), đá lát + tảng đá phủ rêu lục xám ("đá rêu").
+    "trieu_khu": {
+        "grass": ["#7d968a", "#66817a", "#4d675f", "#364b45"],
+        "dirt": ["#8c8168", "#776c56", "#a39882", "#5d5442"],
+        "tuft": ["#86b5a0", "#5f917f"],
+        "sand": ["#cdc7ad", "#b8b298", "#ded9c3", "#98927c"],
+        "water": ["#5f8f96", "#bfd9d9"],
+        "stone": {"mortar": "#4d5d52", "stone": "#7f9080", "deep": "#35432f", "hi": "#a9bba6"},
+    },
 }
 
 
@@ -479,6 +489,7 @@ MAP_PREVIEW_BOX = {
     "han_van": (48, 26, 72, 42),
     "lang_hoang": (52, 86, 76, 102),
     "uy_van": (56, 82, 80, 98),
+    "trieu_khu": (78, 82, 102, 98),
 }
 # Bốn bản đồ ĐẦU của ảnh xem trước 05 / 06 (docs/art/huong-moi; test so từng byte): bản đồ thêm sau KHÔNG làm đổi hai ảnh đó, xem bằng `--map-view <id> <ảnh.png>`.
 PREVIEW_IDS = ("lac_ha", "hac_phong", "am_suong", "han_van")
