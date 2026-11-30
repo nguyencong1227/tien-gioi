@@ -133,6 +133,24 @@
       "bytes": 165291
     },
     {
+      "id": "map:kiem_trach",
+      "kind": "map",
+      "mapId": "kiem_trach",
+      "files": [
+        {
+          "path": "map-kiem_trach/tileset_world.png",
+          "bytes": 19057,
+          "sha256": "fc23e39cb49d9c7aac9ff0c39dde9e29c44c99fde827d0510455a516269add3e"
+        },
+        {
+          "path": "map-kiem_trach/visual.json",
+          "bytes": 129588,
+          "sha256": "62804ad774d35f897e3eded4901822e4a2ddfd5824387984b7bc2d1e54e10128"
+        }
+      ],
+      "bytes": 148645
+    },
+    {
       "id": "map:lac_ha",
       "kind": "map",
       "mapId": "lac_ha",
