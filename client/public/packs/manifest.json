@@ -150,6 +150,24 @@
       "bytes": 165291
     },
     {
+      "id": "map:kiem_trach",
+      "kind": "map",
+      "mapId": "kiem_trach",
+      "files": [
+        {
+          "path": "map-kiem_trach/tileset_world.png",
+          "bytes": 19057,
+          "sha256": "fc23e39cb49d9c7aac9ff0c39dde9e29c44c99fde827d0510455a516269add3e"
+        },
+        {
+          "path": "map-kiem_trach/visual.json",
+          "bytes": 129588,
+          "sha256": "62804ad774d35f897e3eded4901822e4a2ddfd5824387984b7bc2d1e54e10128"
+        }
+      ],
+      "bytes": 148645
+    },
+    {
       "id": "map:lac_ha",
       "kind": "map",
       "mapId": "lac_ha",
@@ -184,6 +202,24 @@
         }
       ],
       "bytes": 145736
+    },
+    {
+      "id": "map:thien_mon_ha",
+      "kind": "map",
+      "mapId": "thien_mon_ha",
+      "files": [
+        {
+          "path": "map-thien_mon_ha/tileset_world.png",
+          "bytes": 19089,
+          "sha256": "ca1de7f685e760ba82823bcde0ecfa53aae5cec028437bc949e011ea11bb82a0"
+        },
+        {
+          "path": "map-thien_mon_ha/visual.json",
+          "bytes": 125325,
+          "sha256": "b1966996e8a3b8fd14c1851ddc69728e759a3702bae49b89efffa9c345d9ac20"
+        }
+      ],
+      "bytes": 144414
     },
     {
       "id": "map:trieu_khu",

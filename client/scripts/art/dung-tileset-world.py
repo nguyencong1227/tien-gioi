@@ -140,6 +140,28 @@ PALETTES = {
         "water": ["#4f8087", "#a9cbca"],
         "stone": {"mortar": "#7a6247", "stone": "#bb9d6c", "deep": "#59432d", "hi": "#d8bf90"},
     },
+    # Kiếm Trạch (#1701, mục 75 đợt 3; docs/COT_TRUYEN.md 6.5: "đất xám, kiếm cắm thành rừng, mưa tro"; Đại Thừa): chiến trường cũ nơi kiếm của liên quân rơi xuống. CHỈ qua bảng màu (không thêm ô
+    # "thanh kiếm": ô cây của bộ đã duyệt, lá tô xám thép nên rừng cây thành rừng lưỡi kiếm sẫm): cỏ thành tro xám thép ít bão hoà (khác hẳn cỏ xanh / vàng / đỏ của sáu bản đồ trước), đường / đất
+    # thành tro than sẫm, "bụi" thành vệt thép nhạt, bờ cát thành tro mịn, nước thành đầm xám đục, đá lát + tảng đá thành phiến thép xám. Mưa tro là việc của lớp thời tiết client.
+    "kiem_trach": {
+        "grass": ["#8a8b8e", "#74767b", "#5d6067", "#42454c"],
+        "dirt": ["#76706b", "#635d58", "#8e8883", "#4c4743"],
+        "tuft": ["#b4b8bd", "#8b9199"],
+        "sand": ["#c9c6c1", "#b3b0ab", "#dddad5", "#918e89"],
+        "water": ["#5a6a75", "#a8b4ba"],
+        "stone": {"mortar": "#54565b", "stone": "#8d9096", "deep": "#3a3c41", "hi": "#b5b8be"},
+    },
+    # Thiên Môn Hạ (#1701, mục 75 đợt 3; docs/COT_TRUYEN.md 6.6: "băng trắng, hào quang, dây xích của phong ấn"; Độ Kiếp): chân cánh cửa treo trên trời, bản đồ CUỐI của mạch chính. CHỈ qua bảng màu (không thêm ô
+    # "dây xích" / "hào quang": ô vật thể của bộ đã duyệt): cỏ thành băng trắng ngà thoáng tím lạnh (khác tuyết trắng xanh của Hàn Vân và tro xám của Kiếm Trạch), đường / đất thành sắt xám lạnh (dây xích đè
+    # lên băng), "bụi" thành vệt vàng nhạt (hào quang rơi), bờ cát thành bãi sáng vàng nhạt, nước thành băng xanh phát sáng, đá lát + tảng đá thành phiến băng sắt nhạt. Hào quang là việc của lớp ánh sáng client.
+    "thien_mon_ha": {
+        "grass": ["#f1efe7", "#e1dfdc", "#c8cace", "#a8adb9"],
+        "dirt": ["#7e8895", "#6a7380", "#98a1ac", "#525b67"],
+        "tuft": ["#f6e7b5", "#dcc47a"],
+        "sand": ["#f3e6bf", "#e3d4a5", "#faf1d3", "#c5b781"],
+        "water": ["#a3d5e9", "#f2fbff"],
+        "stone": {"mortar": "#8e98a7", "stone": "#c8d0dc", "deep": "#6c7686", "hi": "#e9eef5"},
+    },
 }
 
 
@@ -501,6 +523,8 @@ MAP_PREVIEW_BOX = {
     "uy_van": (56, 82, 80, 98),
     "trieu_khu": (78, 82, 102, 98),
     "u_hon_dien": (80, 74, 104, 90),
+    "kiem_trach": (52, 84, 76, 100),
+    "thien_mon_ha": (52, 84, 76, 100),
 }
 # Bốn bản đồ ĐẦU của ảnh xem trước 05 / 06 (docs/art/huong-moi; test so từng byte): bản đồ thêm sau KHÔNG làm đổi hai ảnh đó, xem bằng `--map-view <id> <ảnh.png>`.
 PREVIEW_IDS = ("lac_ha", "hac_phong", "am_suong", "han_van")
