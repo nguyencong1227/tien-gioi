@@ -40,6 +40,7 @@ describe("map-scan: quét seed", () => {
       expect(a[k]).toBeLessThanOrEqual(1);
     }
     expect(a.connected).toBeGreaterThan(0.9);
+    expect(a.connected).toBeLessThan(1); // có ô đi được nhưng bị nước / đá / cây bao kín: đếm liên thông phải thấy
     // số đo khớp đếm tay trên GameMap thật
     const m = new GameMap(templateDef(SEED));
     const trees = m.tiles.filter((t) => t === T.Tree).length;
