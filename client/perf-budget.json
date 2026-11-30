@@ -89,7 +89,7 @@
       "load": "tai-dan-nen"
     },
     "atlas": {
-      "_ghiChu": "Atlas hình TẢI THEO NHU CẦU (atlas:hoa_than = quái Hóa Thần vẽ riêng: Lang Hoang + Uy Vân Kinh; atlas:luyen_hu = quái Luyện Hư: Triều Khư; atlas:hop_the = Hạt tộc Hợp Thể: U Hồn Điện; mỗi chương một gói; QUYET_DINH_M3 mục 18.3, A chốt 29/11/2026). Atlas CHÍNH (`static.atlasTilesetKb`) giữ <= 2048 px cao và KHÔNG thêm khung quái nữa (khung chưa vẽ dùng BÍ DANH tới khung có sẵn, không tốn điểm ảnh); gói này chỉ nạp khi vào bản đồ Hóa Thần hoặc khi state có quái thuộc gói, KHÔNG precache. `maxKb` mỗi GÓI (byte đĩa của png + json).",
+      "_ghiChu": "Atlas hình TẢI THEO NHU CẦU (atlas:hoa_than = quái Hóa Thần vẽ riêng: Lang Hoang + Uy Vân Kinh; atlas:luyen_hu = quái Luyện Hư: Triều Khư; atlas:hop_the = Hạt tộc Hợp Thể: U Hồn Điện; atlas:dai_thua = quái Đại Thừa: Kiếm Trạch; mỗi chương một gói; QUYET_DINH_M3 mục 18.3, A chốt 29/11/2026). Atlas CHÍNH (`static.atlasTilesetKb`) giữ <= 2048 px cao và KHÔNG thêm khung quái nữa (khung chưa vẽ dùng BÍ DANH tới khung có sẵn, không tốn điểm ảnh); gói này chỉ nạp khi vào bản đồ Hóa Thần hoặc khi state có quái thuộc gói, KHÔNG precache. `maxKb` mỗi GÓI (byte đĩa của png + json).",
       "maxKb": 256,
       "load": "vao-ban-do-hoa-than"
     },
