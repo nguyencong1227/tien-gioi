@@ -88,6 +88,24 @@ describe("map-scan: cổng", () => {
     }
   });
 
+  it("findPortalPairs: seed có nhiều cặp thì cặp gần tâm bản đồ đứng đầu (đường rộng ba ô cho hai cặp lệch nhau)", () => {
+    let nhieuCap = 0;
+    for (let seed = 20292490; seed < 20292790; seed++) {
+      const m = new GameMap(templateDef(seed));
+      for (const side of ["south", "north"] as const) {
+        const cols = findPortalPairs(m, side);
+        const d = cols.map((c) => Math.abs(c - m.def.town.cx));
+        expect(
+          [...d].sort((a, b) => a - b),
+          `seed ${seed} ${side}`,
+        ).toEqual(d);
+        if (cols.length >= 2) nhieuCap++;
+      }
+    }
+    // không có ca nhiều cặp thì ca này không kiểm được gì: bộ sinh đổi (đường luôn hai ô) thì sửa số seed / bỏ ca
+    expect(nhieuCap).toBeGreaterThan(0);
+  });
+
   it("placePortal: cổng ở ranh hai cột, chỗ xuất hiện ngoài r trong safeR về phía trong, GameMap dựng được", () => {
     const m = new GameMap(templateDef(SEED));
     const col = findPortalPairs(m, "south")[0]!;
