@@ -33,16 +33,16 @@
       "files": [
         {
           "path": "atlas-hoa_than/atlas.json",
-          "bytes": 34798,
-          "sha256": "03c070eb75690ee4867e73edb5b9a8b5ec86b6efdd6275fbfab10a66be9d35bf"
+          "bytes": 45194,
+          "sha256": "13079bb5d059f7d2677acde4881cd7076b2c892d1dedacaaff28c828482d2f32"
         },
         {
           "path": "atlas-hoa_than/atlas.png",
-          "bytes": 43451,
-          "sha256": "0fdcc926060e08e88a7157032c85de97702a7d51a9e4fad4499f7101432dfa00"
+          "bytes": 56099,
+          "sha256": "e5245b47f57d90bc3841a652eff2525020b850bf86d38dda7da12865329689d5"
         }
       ],
-      "bytes": 78249
+      "bytes": 101293
     },
     {
       "id": "map:am_suong",

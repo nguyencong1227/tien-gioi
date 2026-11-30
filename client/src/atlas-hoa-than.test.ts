@@ -79,6 +79,8 @@ function meanColor(p: { data: Uint8Array }): [number, number, number] {
   return [s[0] / n, s[1] / n, s[2] / n];
 }
 
+/** Ba loài Giao của Triều Khư (chương 7). */
+const GIAO = ["han_giao_au", "huyen_bang_giao", "han_giao_ho_ve"];
 const ONE_SHOT = Object.values(MON_ONE_SHOT).flatMap((s) => [...s.frames]);
 const SIZE: Record<string, [number, number]> = {
   lang_vuong: [64, 58],
@@ -91,6 +93,10 @@ const SIZE: Record<string, [number, number]> = {
   huyet_sat_chan_truyen: [54, 52],
   huyet_ma_ho_phap: [88, 80],
   huyet_hai_lao_ma: [72, 64],
+  // Giao tộc Triều Khư: khung chừa lề phải cho tư thế lao `atk-1` (kéo giãn 1,18 lần)
+  han_giao_au: [54, 44],
+  huyen_bang_giao: [66, 50],
+  han_giao_ho_ve: [72, 56],
 };
 /** Loài mà atlas chính mượn hình lúc chưa có gói (khung bí danh, `gen-assets.mjs`). */
 const ALIAS_OF: Record<string, string> = {
@@ -104,6 +110,9 @@ const ALIAS_OF: Record<string, string> = {
   huyet_sat_chan_truyen: "doc_thiem",
   huyet_ma_ho_phap: "thien_han_vuong",
   huyet_hai_lao_ma: "hac_giao",
+  han_giao_au: "thanh_xa",
+  huyen_bang_giao: "hac_giao",
+  han_giao_ho_ve: "thach_quy",
 };
 
 describe("atlas Hóa Thần (gói atlas:hoa_than): khung và kích thước", () => {
@@ -240,6 +249,45 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
     expect(gr, "Huyết Ma Hộ Pháp đỏ").toBeGreaterThan(gg + 50);
     const all = HOA_THAN_KINDS.map((k) => sha(own(`mon-${k}-0`)));
     expect(new Set(all).size, "mọi loài khác nhau").toBe(HOA_THAN_KINDS.length);
+  });
+
+  it("Giao tộc Triều Khư (Hàn Giao Ấu, Huyền Băng Giao, Hàn Giao Hộ Vệ): cùng họ xanh lam, mỗi loài một sắc (Ấu sáng sương, Huyền Băng đậm, Hộ Vệ xám thép), to dần theo bán kính va chạm", () => {
+    const c = (k: string) => meanColor(own(`mon-${k}-0`));
+    const lum = (k: string) => c(k).reduce((a, b) => a + b, 0);
+    for (const k of GIAO) {
+      const [r, g, b] = c(k);
+      expect(b, `${k} ngả xanh lam`).toBeGreaterThan(r + 40);
+      expect(g, `${k} lục >= đỏ`).toBeGreaterThan(r);
+    }
+    expect(lum("han_giao_au"), "Ấu sáng hơn Huyền Băng").toBeGreaterThan(
+      lum("huyen_bang_giao") + 30,
+    );
+    expect(lum("huyen_bang_giao"), "Huyền Băng sáng hơn Hộ Vệ").toBeGreaterThan(
+      lum("han_giao_ho_ve"),
+    );
+    // thứ tự diện tích theo bán kính va chạm (14 < 16 < 22): hình không to hơn vòng đánh nhiều
+    const area = (k: string) => own(`mon-${k}-0`).w * own(`mon-${k}-0`).h;
+    expect(area("han_giao_au")).toBeLessThan(area("huyen_bang_giao"));
+    expect(area("huyen_bang_giao")).toBeLessThan(area("han_giao_ho_ve"));
+    // Hộ Vệ dày: nhiều điểm ảnh đục hơn hai loài kia
+    expect(opaqueRatio(own("mon-han_giao_ho_ve-0"))).toBeGreaterThan(
+      opaqueRatio(own("mon-han_giao_au-0")),
+    );
+  });
+
+  it("Giao tộc: khung chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng, như `drawMonsterPose`) KHÔNG cắt cụt đầu", () => {
+    for (const k of GIAO) {
+      for (const n of ["0", "1"]) {
+        const p = own(`mon-${k}-${n}`);
+        let xMax = 0;
+        for (let y = 0; y < p.h; y++)
+          for (let x = 0; x < p.w; x++)
+            if (p.data[(y * p.w + x) * 4 + 3] > 200 && x > xMax) xMax = x;
+        const ax = p.w / 2;
+        const lunged = ax + (xMax - ax) * 1.18 + Math.round(p.w * 0.06);
+        expect(lunged, `${k}-${n}: mép phải sau khi lao`).toBeLessThanOrEqual(p.w - 1);
+      }
+    }
   });
 
   it("tư thế bị đánh sáng hơn khung đứng (chớp trắng) và khung gục cuối mờ gần hết (tan thành điểm sáng)", () => {
