@@ -116,7 +116,7 @@ Tổng việc phụ chương 8: 4.350.000 / 8.640.691 (2,01 %).
 
 ### 4.4. Lời thoại mẫu chương 8
 
-- **Lão Đò** (8.1, `offer`): "Bên kia bãi là cát. Cát nhớ nhiều hơn nước. Ngươi mang thư này cho Phương Hộ, đừng đọc. Đọc rồi, ngươi sẽ không còn muốn đi nữa."
+- **Lão Đò** (8.1, `offer`): "Bên kia bãi là cát. Cát nhớ nhiều hơn nước. Thư ta đã gửi Phương Hộ từ trước, ngươi đừng hỏi trong thư viết gì. Biết rồi, ngươi sẽ không còn muốn đi nữa."
 - **Quan úy Phương Hộ** (8.2, `offer`): "Ải này giữ cho người sống khỏi vào, không giữ cho cái chết khỏi ra. Trong trạm có một kẻ đào mộ. Hạt tộc đang đòi hắn. Ta chưa quyết giao hay không."
 - **Hồ Tam Chỉ** (8.2, bước `talk`): "Ta lấy mảnh bia, không lấy vàng. Ai đào mộ mà không lấy vàng? Ta chỉ muốn biết trên bia ghi gì. Giờ ta biết, ta không muốn biết nữa."
 - **Thạch Thủ** (8.2, bước `talk`): "Bia này dựng khi cát còn là biển. 'Hoàng không cướp cửa. Hoàng chặn cửa.' Sử người chép gì, mặc người. Ta chỉ chép điều ta đã thấy."

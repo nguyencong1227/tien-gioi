@@ -1154,7 +1154,7 @@ export const QUESTS: QuestDef[] = [
       ],
       complete: [
         "Hai con giữ mộ ngã rồi. Cửa ấy ta khoá. Ta chở người đi suốt ba nghìn năm vì nợ một người đứng ở phía bên kia, và ta chưa trả được.",
-        "Ngươi nghe rồi thì mang theo. Bắc là cát, là điện cổ, là Vọng Quan: ta còn một việc nhờ ngươi mang tới đó. Cầm lấy đan này.",
+        "Ngươi nghe rồi thì mang theo. Bắc là cát, là điện cổ, là Vọng Quan: ta còn một việc nhờ ngươi, tới đó tìm Quan úy Phương Hộ. Cầm lấy đan này.",
       ],
     },
   },
@@ -1248,7 +1248,7 @@ export const QUESTS: QuestDef[] = [
     next: "u_hon_dien_bia",
     talk: {
       offer: [
-        "Bên kia bãi là cát. Cát nhớ nhiều hơn nước. Ngươi mang thư này cho Phương Hộ, đừng đọc. Đọc rồi, ngươi sẽ không còn muốn đi nữa.",
+        "Bên kia bãi là cát. Cát nhớ nhiều hơn nước. Thư ta đã gửi Phương Hộ từ trước, ngươi đừng hỏi trong thư viết gì. Biết rồi, ngươi sẽ không còn muốn đi nữa.",
         "Phải là Hợp Thể mới đứng được ở Vọng Quan. Ngươi đạt Hợp Thể sơ kỳ rồi quay lại, ta chở ngươi qua nốt đoạn cuối.",
       ],
       progress: ["Chưa tới Hợp Thể sơ kỳ. Cát nặng hơn nước, Luyện Hư chưa chống nổi."],
