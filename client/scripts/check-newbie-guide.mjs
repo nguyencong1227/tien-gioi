@@ -1,4 +1,4 @@
-/* global console, setTimeout, process, Buffer */
+/* global console, process, Buffer */
 // Kiểm CHỈ DẪN NGƯỜI MỚI (#673, #674) trong Chrome THẬT (`?skills=mock`, không cần máy chủ; KHÔNG đặt cờ bỏ qua nên hộp tự mở lần đầu như người mới thật):
 //  - hai nút ở chân hộp ("Xem tất cả phím tắt" / "Đã Hiểu") đều >= 44 px, KHÔNG vỡ chữ (một dòng: chiều cao nhỏ hơn 2 dòng chữ + đệm) và không tràn; nút phím tắt không bị ép hẹp hơn chữ của nó
 //    (trước đây `.auth-btn-primary` rộng 100 % ép nó còn 44 x 97 px, chữ xuống 5 dòng, nút "Đã Hiểu" cao 97 px); ở cảm ứng THẬT (`data-input="touch"`) nút phím tắt bị CSS ẩn và "Đã Hiểu" chiếm cả hàng; Chrome không đầu chỉ GIẢ khung (`mobile`) mà con trỏ vẫn là chuột nên ở bốn khung này nút phím tắt vẫn HIỆN và được đo như mọi khung;
@@ -14,7 +14,6 @@ import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argOf = (name, dflt) => {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
@@ -161,6 +160,13 @@ try {
     );
     const visibleText = g.cards.join(" ");
     const dismissText = await evalJs("document.getElementById('newbie-btn-dismiss').innerText");
+    // Dòng chào ở chat do WorldScene phát khi đăng ký xử lý tin (có thể SAU lúc hộp chỉ dẫn đã mở, nhất là ở khung đầu tiên còn lạnh khi máy tải nặng): chờ THEO ĐIỀU KIỆN,
+    // không đọc ngay. Cả hai bản (phím / nút) đều mở đầu bằng "Chào mừng đạo hữu", nên ca kiểm bên dưới vẫn bắt được chào SAI bản.
+    await waitUntilTrue(
+      () => evalJs("/Chào mừng đạo hữu/.test(document.getElementById('chat')?.innerText ?? '')"),
+      15000,
+      100,
+    );
     const chat = String(await evalJs("document.getElementById('chat')?.innerText ?? ''"));
     if (realTouch) {
       // người chơi cảm ứng KHÔNG có phím: chữ hiển thị nêu NÚT, không còn tên phím (#690)
@@ -225,8 +231,13 @@ try {
       windowsVirtualKeyCode: 27,
       nativeVirtualKeyCode: 27,
     });
-    await sleep(200);
-    check(!(await evalJs("window.__ui.isNewbieGuideOpen()")), "hộp chỉ dẫn đã đóng");
+    // Chờ THEO ĐIỀU KIỆN thay `sleep(200)` cố định: trang đang bận (tải nặng) xử lý phím Esc muộn hơn 200 ms
+    const closed = await waitUntilTrue(
+      async () => !(await evalJs("window.__ui.isNewbieGuideOpen()")),
+      10000,
+      100,
+    );
+    check(closed, "hộp chỉ dẫn đã đóng");
   }
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
