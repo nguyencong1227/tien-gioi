@@ -113,6 +113,21 @@ export const OWNER_GEAR_ITEMS: ItemDef[] = [
       reqTier: 0,
     },
   ),
+  // Bộ IX (Độ Kiếp sơ kỳ, #1703 lát 10-B): rèn ở thợ rèn Băng Lão Thiết (`tho_ren_ben_cuoi`, Bến Cuối) từ khoen xích phong ấn + mảnh hào quang. Giáp +1 theo bậc; TỐC ĐỘ GIỮ +24 như bộ IV tới VIII
+  // (`docs/KHUNG_HOA_THAN.md` mục 4.2: tốc độ không tăng thêm sau Nguyên Anh)
+  equip(
+    "thien_giai_ngoa",
+    "Thiên Giai Ngoa",
+    4,
+    "Hài bện từ khoen xích và mảnh hào quang, bước lên băng không trượt, bước lên bậc đá của trời không nghe tiếng chân.",
+    0xc8c0a0,
+    {
+      slot: "boots",
+      stats: { speed: 24, guard: 11 },
+      reqRealm: 9,
+      reqTier: 0,
+    },
+  ),
   // ---------- Ngọc bội: khí huyết + linh lực (Kim Đan trở lên thêm giảm hồi chiêu) ----------
   equip("tho_nguyet_boi", "Thố Nguyệt Bội", 1, "Ngọc bội trắng như trăng thố.", 0xd8d4c4, {
     slot: "jade",
@@ -212,6 +227,20 @@ export const OWNER_GEAR_ITEMS: ItemDef[] = [
       slot: "jade",
       stats: { hp: 4009, mp: 671, cdr: 10 },
       reqRealm: 8,
+      reqTier: 0,
+    },
+  ),
+  // Bộ IX (Độ Kiếp sơ kỳ, #1703 lát 10-B): hp 4.009 -> 7.035 và mp 671 -> 1.008 theo tỉ lệ khung bộ V (x11.429 / 1.168, x1.368 / 262: cùng tỉ lệ bào / phù IX so với bộ V); giảm hồi chiêu +1 theo bậc
+  equip(
+    "thien_mon_boi",
+    "Thiên Môn Bội",
+    4,
+    "Ngọc bội mài từ lông bằng gãy và tàn ảnh, trong suốt như băng, giữa có một sợi sáng chạy mãi không tắt, đeo vào thì hơi thở đều và dài hơn.",
+    0xb8d4ec,
+    {
+      slot: "jade",
+      stats: { hp: 7035, mp: 1008, cdr: 11 },
+      reqRealm: 9,
       reqTier: 0,
     },
   ),

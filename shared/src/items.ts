@@ -616,6 +616,54 @@ export const ITEMS: ItemDef[] = [
     desc: "Thẻ đồng gỉ xanh của đạo quân chết trận, mặt khắc chữ 'lệnh' đã mòn; đêm đặt xuống đất còn nghe tiếng bước chân đều.",
     color: 0x5f8f9a,
   },
+  // Nguyên liệu Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-B, `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 5.1): năm món từ tàn ảnh, xích phong ấn, hào quang và hai trùm cũ dưới cửa trời. Tàn Ảnh Phách, Khoen Xích Phong Ấn,
+  // Mảnh Hào Quang là tên GỐC Tiên Giới (mảnh xích phong ấn của nhiệm vụ chương 10 là vật phẩm cốt truyện RIÊNG, thêm ở lát 10-C); Côn Bằng Tàn Vũ (Tàn Bằng Lão Tổ) và Bạch Hổ Sát Cốt (Hổ Hoàng Tàn Hồn) là vật rơi của nguồn
+  // (`NGUON_NOI_DUNG.md` mục 3, tên + mô tả nguyên văn). Dùng để rèn bộ IX ở thợ rèn Băng Lão Thiết (`recipes.ts`), nên không phải "nguyên liệu chết". Độ hiếm 3, riêng hai món của trùm 4.
+  {
+    id: "tan_anh_phach",
+    name: "Tàn Ảnh Phách",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Hạt sáng xám như tro băng rơi ra khi một tàn ảnh tan, cầm trên tay thì nhẹ như không, nhưng đặt xuống đất nó vẫn để lại một cái bóng.",
+    color: 0xaab4c4,
+  },
+  {
+    id: "khoen_xich_phong_an",
+    name: "Khoen Xích Phong Ấn",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Một mắt xích tách ra từ dây xích phong ấn dưới cửa trời, lạnh như băng mà vẫn nặng như sắt, mặt khắc những vạch nhỏ đếm năm tháng.",
+    color: 0x7f8a9c,
+  },
+  {
+    id: "manh_hao_quang",
+    name: "Mảnh Hào Quang",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Mảnh sáng vàng nhạt cứng lại từ hào quang quanh cửa trời, nhìn lâu thì mắt hoa, nắm chặt thì ấm như vừa phơi nắng.",
+    color: 0xf2e6b0,
+  },
+  {
+    id: "con_bang_tan_vu",
+    name: "Côn Bằng Tàn Vũ",
+    type: "material",
+    stack: 99,
+    rarity: 4,
+    desc: "Lông cánh gãy từ trận Đoạn Thiên, Tàn Bằng Lão Tổ giữ bên mình mấy nghìn năm. Sương băng quanh nó không tan, gió quanh nó không lặng.",
+    color: 0xb8d4ec,
+  },
+  {
+    id: "bach_ho_sat_cot",
+    name: "Bạch Hổ Sát Cốt",
+    type: "material",
+    stack: 99,
+    rarity: 4,
+    desc: "Xương vai hổ tôn, trắng như ngà, sát khí ngấm vào tới tủy. Cầm lên thì lông tay dựng đứng, quanh xương lóe ánh trắng sắc như lưỡi đao.",
+    color: 0xf0ece0,
+  },
   // Đan cấp 3 (M7.5c): cùng hiệu ứng với đan cấp 2, hồi nhiều hơn (hồi huyết 40 -> 70 -> 90 %); độ hiếm 3 (tiên phẩm, ◆◆◆) để phân biệt với đan cấp 2 (bảo phẩm, ◆◆) trong túi (nit B, M7.9)
   {
     id: "thuong_hoi_huyet_dan",
@@ -1128,6 +1176,38 @@ export const ITEMS: ItemDef[] = [
     desc: "Bùa khắc trên lõi khôi lỗi, tia sét nhốt bên trong chạy theo nhịp thở, bước chân nhẹ như được ai đỡ gót.",
     equip: { slot: "talisman", stats: { mp: 911, speed: 28 }, reqRealm: 8, reqTier: 0 },
     color: 0x9ad0e8,
+  },
+  // Bộ IX, Độ Kiếp sơ kỳ (#1703 lát 10-B; `docs/KHUNG_HOA_THAN.md` mục 4.2: kiếm công 868, bào máu 11.429, phù linh lực 1.368 + tốc độ 28); thợ rèn Băng Lão Thiết ở Bến Cuối (`tho_ren_ben_cuoi`, bản đồ `thien_mon_ha`).
+  // Tên gốc Tiên Giới. Hài / ngọc bội cùng bộ ở `owner-gear.ts`.
+  {
+    id: "kiem_pha_an",
+    name: "Kiếm Phá Ấn",
+    type: "equip",
+    stack: 1,
+    rarity: 4,
+    desc: "Kiếm rèn từ xương vai hổ tôn và tàn ảnh đã nguội, lưỡi trắng như băng; chém vào dây xích phong ấn thì xích nứt chứ kiếm không mẻ.",
+    equip: { slot: "weapon", stats: { atk: 868 }, reqRealm: 9, reqTier: 0 },
+    color: 0xf0ece0,
+  },
+  {
+    id: "bao_hao_quang",
+    name: "Bào Hào Quang",
+    type: "equip",
+    stack: 1,
+    rarity: 4,
+    desc: "Áo bện bằng khoen xích phong ấn và tàn ảnh, nặng như mặc cả một cánh cửa; đứng dưới cửa trời gió băng thổi qua cũng không rách.",
+    equip: { slot: "robe", stats: { hp: 11429 }, reqRealm: 9, reqTier: 0 },
+    color: 0x7f8a9c,
+  },
+  {
+    id: "phu_phong_an",
+    name: "Phù Phong Ấn",
+    type: "equip",
+    stack: 1,
+    rarity: 4,
+    desc: "Bùa khắc trên mảnh hào quang, nắm trong tay thì hơi ấm chạy dọc cánh tay, bước chân nhẹ như đang đi trên bậc đá của trời.",
+    equip: { slot: "talisman", stats: { mp: 1368, speed: 28 }, reqRealm: 9, reqTier: 0 },
+    color: 0xf2e6b0,
   },
   // Đồ cho ba ô riêng của chủ (M7.4): hài, ngọc bội, pháp bảo (`owner-gear.ts`)
   ...OWNER_GEAR_ITEMS,
@@ -1658,39 +1738,53 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   tan_anh_am_binh: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
+    { itemId: "tan_anh_phach", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
   ],
   tan_anh_giao: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
+    { itemId: "tan_anh_phach", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
   ],
   tan_anh_lang: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "tan_anh_phach", chance: 0.55, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
   ],
   hao_quang_linh: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "manh_hao_quang", chance: 0.6, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
   ],
   xich_anh_thu: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
+    { itemId: "khoen_xich_phong_an", chance: 0.7, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
   ],
   tan_anh_hat: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
+    { itemId: "tan_anh_phach", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
   ],
   // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu bộ IX, mảnh xích / hào quang, sách chiêu Độ Kiếp thêm ở lát 10-B); trùm chương rơi chắc, trùm nhỏ theo xác suất.
   tan_bang_lao_to: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.5, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.4, min: 1, max: 1 },
+    { itemId: "con_bang_tan_vu", chance: 0.8, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B): trùm nhỏ rơi ít hơn trùm chương
+    { itemId: "tan_anh_phach", chance: 0.6, min: 2, max: 3 },
   ],
   ho_hoang_tan_hon: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
+    { itemId: "bach_ho_sat_cot", chance: 0.9, min: 2, max: 4 }, // nguyên liệu bộ IX (#1703 lát 10-B): trùm nhỏ rơi ít hơn trùm chương
+    { itemId: "tan_anh_phach", chance: 0.8, min: 2, max: 3 },
   ],
   tan_hon_yeu_hoang: [
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "khoen_xich_phong_an", chance: 1, min: 2, max: 3 }, // nguyên liệu bộ IX (#1703 lát 10-B): trùm chương rơi CHẮC (đội chia nhau)
+    { itemId: "manh_hao_quang", chance: 1, min: 2, max: 3 },
+    { itemId: "bach_ho_sat_cot", chance: 0.6, min: 1, max: 1 },
+    { itemId: "con_bang_tan_vu", chance: 0.6, min: 1, max: 1 },
   ],
   // Trùm Uy Vân Kinh (D1 #1466 lát E chương 6): đan cấp 3 rơi chắc (đội chia nhau), nguyên liệu hài / ngọc bội bộ V (lát D2) và sách chiêu Hóa Thần của Uy Vân (lát F).
   huyet_hai_lao_ma: [

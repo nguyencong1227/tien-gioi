@@ -321,6 +321,8 @@ function makeFuzz(seed: number) {
     return false;
   };
 
+  /** Công thức của lần "săn đủ nguyên liệu" gần nhất (bước rèn ưu tiên nó để nhánh rèn thật sự xảy ra). */
+  let farmedRecipe: (typeof RECIPES)[number] | null = null;
   const steps: (() => Step)[] = [
     // ----- nguồn sinh hợp lệ (quái rơi / thưởng) -----
     () => {
@@ -626,7 +628,9 @@ function makeFuzz(seed: number) {
     },
     () => {
       const sid = sidOf();
-      const r = pick(RECIPES);
+      // RECIPES có 74 công thức: bốc đều thì hiếm khi trúng đúng công thức vừa được săn đủ nguyên liệu (độ phủ nhánh "rèn" phụ thuộc may rủi theo số công thức, #1663 lát 7-B1, #1703 lát 10-B);
+      // nên một nửa số lần rèn lấy công thức của lần săn gần nhất. Vẫn là bước ngẫu nhiên, vẫn qua cùng `verify`.
+      const r = farmedRecipe && chance(0.5) ? farmedRecipe : pick(RECIPES);
       const near = placeNear(sid, r.npcId);
       const id = chance(0.9) ? r.id : (pick(BAD) as string);
       const items: Counts = {};
@@ -825,6 +829,7 @@ function makeFuzz(seed: number) {
   const farmOps = [
     (): [string, { itemId: string; qty: number }[]] => {
       const r = pick(RECIPES);
+      farmedRecipe = r; // bước rèn kế tiếp có xác suất cao rèn ĐÚNG công thức này (xem bước "rèn")
       return [`công thức ${r.id}`, r.inputs];
     },
     (): [string, { itemId: string; qty: number }[]] => {

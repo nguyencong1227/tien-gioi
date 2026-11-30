@@ -85,6 +85,9 @@ const ORIG_INTROS: Record<string, string> = {
   // Thợ rèn Tiểu Phong Quan (#1703 lát 9-B1): NPC mới bộ VIII Đại Thừa, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
   tho_ren_tieu_phong_quan:
     "Lò Tiểu Phong Quan cháy trắng như ánh kiếm. Mang Tàn Kiếm Ý, Cổ Khôi Tàn Giáp, Cổ Khôi Hạch, Hỗn Nguyên Kim Tủy, Âm Binh Lệnh tới, ta rèn đồ Đại Thừa.",
+  // Thợ rèn Bến Cuối (#1703 lát 10-B): NPC mới bộ IX Độ Kiếp, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  tho_ren_ben_cuoi:
+    "Lò Bến Cuối cháy lạnh, lửa xanh như băng. Mang Tàn Ảnh Phách, Khoen Xích Phong Ấn, Mảnh Hào Quang, Côn Bằng Tàn Vũ, Bạch Hổ Sát Cốt tới, ta rèn đồ Độ Kiếp.",
   // Bốn NPC mới trạm Tiểu Phong Quan (#1703 lát 9-C): chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
   quan_thu_tieu_phong:
     "Tiểu Phong Quan là trạm cuối trước đất xám. Từ đây trở ra đều là chiến trường cũ, kiếm cắm thành rừng, gió lùa qua vạn thanh cùng rên một lúc.",

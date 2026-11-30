@@ -18,6 +18,7 @@ import {
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
   KIEM_TRACH_ID,
+  THIEN_MON_HA_ID,
   UY_VAN_ID,
 } from "./map";
 import { ROOM_NAME } from "./game";
@@ -127,6 +128,8 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "sa_di_giu_bia",
       "doi_truong_tuan_tieu_phong",
     ]);
+    // Thiên Môn Hạ (#1703 lát 10-B): thợ rèn Băng Lão Thiết (bộ IX); chương 10 chưa có NPC giao việc (lát 10-C)
+    expect(npcsOfMap(THIEN_MON_HA_ID).map((n) => n.id)).toEqual(["tho_ren_ben_cuoi"]);
     // mọi NPC thuộc đúng một bản đồ có thật
     expect(
       npcsOfMap(DEFAULT_MAP_ID).length +
@@ -137,7 +140,8 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
         npcsOfMap(UY_VAN_ID).length +
         npcsOfMap(TRIEU_KHU_ID).length +
         npcsOfMap(U_HON_DIEN_ID).length +
-        npcsOfMap(KIEM_TRACH_ID).length,
+        npcsOfMap(KIEM_TRACH_ID).length +
+        npcsOfMap(THIEN_MON_HA_ID).length,
     ).toBe(NPCS.length);
     expect(npcsOfMap("constructor")).toEqual([]);
   });

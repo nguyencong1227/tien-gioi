@@ -126,6 +126,18 @@ export const ITEM_VALUE: Record<string, number> = {
   phu_khoi_hach: 737587,
   hanh_quan_ngoa: 737587,
   tuong_lenh_boi: 737587,
+  // Nguyên liệu Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-B): ~x2,8 nguyên liệu Đại Thừa cùng vai (Cổ Khôi Tàn Giáp 6.800 -> 19.000; Âm Binh Lệnh 8.100 -> 22.700; Cổ Khôi Hạch 11.000 -> 30.800; Hỗn Nguyên Kim Tủy 109.000 -> 305.000)
+  tan_anh_phach: 19000,
+  khoen_xich_phong_an: 22700,
+  manh_hao_quang: 30800,
+  con_bang_tan_vu: 85000,
+  bach_ho_sat_cot: 305000,
+  // Bộ IX Độ Kiếp (#1703 lát 10-B): ~x2,8 bộ VIII; luôn thấp hơn phí rèn + nguyên liệu
+  kiem_pha_an: 2581555,
+  bao_hao_quang: 2065244,
+  phu_phong_an: 2065244,
+  thien_giai_ngoa: 2065244,
+  thien_mon_boi: 2065244,
   // Đồ ba ô riêng của chủ (M7.4, `owner-gear.ts`)
   ...OWNER_GEAR_VALUE,
   // Kinh quyển 12 chiêu (M7.4, `books.ts`)

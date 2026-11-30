@@ -304,6 +304,37 @@ export const DAI_THUA_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Bộ IX Độ Kiếp (#1703 lát 10-B): rèn ở thợ rèn Băng Lão Thiết (`tho_ren_ben_cuoi`, bản đồ `thien_mon_ha`, trạm Bến Cuối), nguyên liệu từ tàn ảnh, xích phong ấn, hào quang và hai trùm cũ (Bạch Hổ Sát Cốt, Côn Bằng Tàn Vũ chỉ từ
+// Hổ Hoàng Tàn Hồn / Tàn Bằng Lão Tổ / Tàn hồn Yêu Hoàng). Phí Linh thạch ~x2,8 phí bộ VIII (kiếm 553.190 -> 1.548.932, bào 737.587 -> 2.065.244, phù / hài / ngọc bội 460.992 -> 1.290.778); số khởi đầu, đo lại ở mục
+// "Độ Kiếp sau nội dung" của `docs/CAN_BANG.md` khi cho sinh quái (10-D). Cả năm món ở MỘT thợ (chương 10 chỉ có một trạm). TÁCH khỏi `DAI_THUA_RECIPES`: mô hình kinh tế chỉ tính bộ trước.
+const rb = (id: string, output: string, coin: number, inputs: [string, number][]): RecipeDef => ({
+  ...r(id, output, inputs),
+  npcId: "tho_ren_ben_cuoi",
+  coin,
+});
+export const DO_KIEP_RECIPES: RecipeDef[] = [
+  rb("ren_kiem_pha_an", "kiem_pha_an", 1548932, [
+    ["tan_anh_phach", 12],
+    ["bach_ho_sat_cot", 2],
+  ]),
+  rb("ren_bao_hao_quang", "bao_hao_quang", 2065244, [
+    ["khoen_xich_phong_an", 20],
+    ["tan_anh_phach", 6],
+  ]),
+  rb("ren_phu_phong_an", "phu_phong_an", 1290778, [
+    ["con_bang_tan_vu", 1],
+    ["manh_hao_quang", 8],
+  ]),
+  rb("ren_thien_giai_ngoa", "thien_giai_ngoa", 1290778, [
+    ["khoen_xich_phong_an", 10],
+    ["manh_hao_quang", 6],
+  ]),
+  rb("ren_thien_mon_boi", "thien_mon_boi", 1290778, [
+    ["tan_anh_phach", 6],
+    ["con_bang_tan_vu", 2],
+  ]),
+];
+
 // Đan hộ đạo (nghề nhỏ lát 1, #514/#763): luyện ở Lò đan (`lao_dan`, trạm alchemy) ở Lạc Hà. Nguyên liệu là đồ quái rơi ĐÃ CÓ,
 // theo vùng săn của mỗi lần đột phá: LK (quái Lạc Hà) / TC (Xích Mãng, boss Lạc Hà) / KD (Âm Sương). Phí Linh thạch là chỗ xả tiền.
 // Số liệu EV (tại sao `coin` và nguyên liệu này): docs/NGHE_NHO_KINH_TE.md. `forRealm` của mỗi đan tăng dần theo `coin` (test giữ).
@@ -426,6 +457,7 @@ export const RECIPES: RecipeDef[] = [
   ...LUYEN_HU_RECIPES,
   ...HOP_THE_RECIPES,
   ...DAI_THUA_RECIPES,
+  ...DO_KIEP_RECIPES,
   ...PHU_RECIPES,
 ];
 

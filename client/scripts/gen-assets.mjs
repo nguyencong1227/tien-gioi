@@ -3870,6 +3870,7 @@ const SWORDS = {
   kiem_nanh_nguyet: [0xc4cfe0, 0xffffff, 0x3a4658, 2.8], // Hóa Thần (D1 lát A2): bảng màu dự phòng; hình RIÊNG đao cong nanh trăng ở nhánh `kiem_nanh_nguyet` (B 29/11)
   kiem_giac_giao: [0xcfe6f2, 0xffffff, 0x2f5f95, 3.0], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG kiếm sừng giao pha lê ở nhánh `kiem_giac_giao` (B 30/11)
   kiem_hat_vi: [0x4a5a3a, 0xb8e070, 0x1f2a1f, 3.0], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `kiem_hat_vi` (B 30/11)
+  kiem_pha_an: [0xf0ece0, 0xffffff, 0x4a5568, 2.8], // Độ Kiếp (#1703 lát 10-B, ẢNH TẠM bằng bảng màu): lưỡi trắng ngà như xương hổ, mép sáng
   kiem_tan_y: [0xcfd8e4, 0xffffff, 0x3a4658, 2.6], // Đại Thừa (#1703 lát 9-B1, ẢNH TẠM bằng bảng màu): lưỡi mỏng thép xám, mép trắng
 };
 const ROBES = {
@@ -3883,6 +3884,7 @@ const ROBES = {
   bao_huyet_nguyet: [0xa85a4a, 0xe8c25a], // Hóa Thần (D1 lát A2): bảng màu dự phòng; hình RIÊNG áo choàng cổ lông sói + trăng khuyết ở nhánh `bao_huyet_nguyet` (B 29/11)
   bao_lan_giao: [0x2f5f95, 0x8fc0d8], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG áo ghép vảy giao ở nhánh `bao_lan_giao` (B 30/11)
   bao_sa_giap: [0x9a7a4a, 0xe8d08a], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `bao_sa_giap` (B 30/11)
+  bao_hao_quang: [0x7f8a9c, 0xf2e6b0], // Độ Kiếp (#1703 lát 10-B, ẢNH TẠM): áo khoen xích xám xanh, viền vàng nhạt hào quang
   bao_khoi_giap: [0x8a919c, 0xd8dee6], // Đại Thừa (#1703 lát 9-B1, ẢNH TẠM): áo ghép giáp khôi lỗi xám thép, viền sáng
 };
 const TALISMANS = {
@@ -3896,6 +3898,7 @@ const TALISMANS = {
   phu_hon_thien_lang: [0x7fb8aa, 0xeaf6f2], // Hóa Thần (D1 lát A2): bảng màu dự phòng; hình RIÊNG phù mặt sói ở nhánh `phu_hon_thien_lang` (B 29/11)
   phu_cot_long: [0xb87a6a, 0xf2d6c8], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG phù đốt long huyết ở nhánh `phu_cot_long` (B 30/11)
   kim_sa_phu: [0xd0b04a, 0x5a2a7a], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `kim_sa_phu` (B 30/11)
+  phu_phong_an: [0xf2e6b0, 0x5a4a2a], // Độ Kiếp (#1703 lát 10-B, ẢNH TẠM): phù mảnh hào quang vàng nhạt, nét khắc nâu sẫm
   phu_khoi_hach: [0x9ad0e8, 0x2a4a6a], // Đại Thừa (#1703 lát 9-B1, ẢNH TẠM): phù lõi khôi lỗi trong suốt xanh băng, tia sét sẫm
 };
 
@@ -3909,6 +3912,7 @@ const BOOTS = {
   huyet_anh_ngoa: [0xa83a48, 0x3e1820], // Hóa Thần (D1 lát D2): bảng màu dự phòng; hình RIÊNG hài tàn ảnh ở nhánh `huyet_anh_ngoa` (B 29/11)
   trieu_hanh_ngoa: [0x4f8aa0, 0xd8f0f8], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG hài mũi sóng có vây ở nhánh `trieu_hanh_ngoa` (B 30/11)
   sa_hanh_ngoa: [0xb08a4a, 0xf0e0a8], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `sa_hanh_ngoa` (B 30/11)
+  thien_giai_ngoa: [0xc8c0a0, 0xf6f0d8], // Độ Kiếp (#1703 lát 10-B, ẢNH TẠM): hài khoen xích + hào quang vàng xám, miệng sáng
   hanh_quan_ngoa: [0x8a919c, 0xe0e6ee], // Đại Thừa (#1703 lát 9-B1, ẢNH TẠM): hài mảnh giáp khôi lỗi xám thép, miệng sáng
 };
 const JADES = {
@@ -3920,6 +3924,7 @@ const JADES = {
   huyet_tinh_boi: [0xc04a58, 0xffc0c8], // Hóa Thần (D1 lát D2, ẢNH TẠM): tinh thể thoi đỏ, vân sáng
   vong_xuyen_boi: [0x3a7a9a, 0xbfe8f4], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG ngọc lục giác ba nét sóng ở nhánh `vong_xuyen_boi` (B 30/11)
   tu_sa_boi: [0x8a4ab0, 0xe0c0f0], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `tu_sa_boi` (B 30/11)
+  thien_mon_boi: [0xb8d4ec, 0xf4faff], // Độ Kiếp (#1703 lát 10-B, ẢNH TẠM): ngọc lông bằng gãy trong suốt xanh băng, sợi sáng giữa
   tuong_lenh_boi: [0x9ad0e8, 0xe8f6ff], // Đại Thừa (#1703 lát 9-B1, ẢNH TẠM): ngọc lõi khôi lỗi xanh băng, vân sáng
 };
 const TREASURE_ICONS = {
@@ -4566,6 +4571,64 @@ function drawItemIcon(id) {
     s.line(12, 10, 12, 17, 0x3a5a56, 1);
     s.set(8.6, 6, 0xdff4f0, 200);
     s.circle(15.4, 17.6, 0.9, 0x3f8f6a, 220); // gỉ xanh
+  } else if (id === "tan_anh_phach") {
+    // Tàn Ảnh Phách (#1703 lát 10-B, ẢNH TẠM): hạt sáng xám tro băng, quanh nó một vầng mờ và cái bóng nhạt đặt lệch xuống dưới
+    s.circle(12, 12.4, 10.6, 0xaab4c4, 22);
+    s.ellipse(14, 17.4, 6.4, 2.4, 0x2a3040, 120); // bóng nhạt
+    s.circle(12, 11.4, 6.6, 0x5a6478);
+    s.circle(12, 11.4, 5.6, 0xaab4c4);
+    s.circle(12, 11.4, 3.4, 0xdce4f0, 220);
+    s.set(9.4, 8.8, 0xffffff, 240);
+    s.set(15.6, 14, 0xeaf0f8, 180);
+  } else if (id === "khoen_xich_phong_an") {
+    // Khoen Xích Phong Ấn (#1703 lát 10-B, ẢNH TẠM): mắt xích sắt xám xanh dẹt, mặt khắc ba vạch đếm, rỉ sương băng ở mép
+    s.ellipse(12, 12.4, 9.6, 6.4, 0x2e3644);
+    s.ellipse(12, 12.4, 8.6, 5.4, 0x7f8a9c);
+    s.ellipse(12, 12.4, 4.6, 2.6, 0x2a2f3a); // lỗ xích
+    s.ellipse(12, 12.4, 3.6, 1.8, 0x141820);
+    for (const x of [6.4, 8.2, 10]) s.line(x, 8.4, x, 10, 0x3a4252, 1); // vạch đếm
+    s.line(7, 9.4, 17, 9.4, 0xaab4c4, 1, 200);
+    s.set(16.6, 15.4, 0xdff4fc, 230); // sương băng
+    s.set(17.6, 14.4, 0xdff4fc, 200);
+  } else if (id === "manh_hao_quang") {
+    // Mảnh Hào Quang (#1703 lát 10-B, ẢNH TẠM): mảnh sáng vàng nhạt nhiều cạnh, vầng sáng quanh, tia nhỏ toả
+    s.circle(12, 12.4, 11, 0xf2e6b0, 26);
+    s.tri(12, 3.4, 5.6, 13.4, 12, 21.4, 0xc8b050);
+    s.tri(12, 3.4, 18.4, 13.4, 12, 21.4, 0xe8d888);
+    s.tri(12, 5.4, 8, 13, 12, 18.6, 0xf6eec0);
+    s.line(12, 3.4, 12, 21.4, 0xfff8d8, 1, 200);
+    for (const [x, y] of [
+      [3.4, 8],
+      [20.6, 8],
+      [4, 18],
+      [20, 18],
+    ])
+      s.set(x, y, 0xfff4c0, 220);
+  } else if (id === "con_bang_tan_vu") {
+    // Côn Bằng Tàn Vũ (#1703 lát 10-B, ẢNH TẠM): lông cánh dài xanh băng gãy ngang một đoạn, sương băng quanh thân lông
+    s.circle(12, 12.4, 10.6, 0xb8d4ec, 22);
+    s.line(5, 20, 17.6, 4.4, 0x4a6a88, 3.8); // sống lông (viền)
+    s.line(5, 20, 17.6, 4.4, 0xb8d4ec, 2.6);
+    for (let i = 0; i < 6; i++) {
+      const t = 0.18 + i * 0.13;
+      const x = 5 + (17.6 - 5) * t;
+      const y = 20 + (4.4 - 20) * t;
+      s.line(x, y, x - 4.2, y - 0.6, 0x8aaecb, 1.2); // tia lông trái
+      s.line(x, y, x + 1.2, y + 3.8, 0xdceaf6, 1.2); // tia lông phải
+    }
+    s.tri(15.4, 6.4, 19.8, 3.6, 17.8, 8.2, 0x4a6a88); // chỗ gãy lởm chởm
+    s.set(10, 9, 0xffffff, 230);
+  } else if (id === "bach_ho_sat_cot") {
+    // Bạch Hổ Sát Cốt (#1703 lát 10-B, ẢNH TẠM): xương vai hổ trắng ngà cong, sát khí lóe ánh trắng sắc quanh xương
+    s.circle(12, 12.4, 10.8, 0xf0ece0, 24);
+    s.ellipse(12, 12.6, 8.4, 6.6, 0x8a8470);
+    s.ellipse(12, 12.2, 7.4, 5.6, 0xf0ece0);
+    s.ellipse(12, 11.6, 5.2, 3.8, 0xfffaf0);
+    s.circle(6.6, 15.4, 2.2, 0xf0ece0); // đầu xương
+    s.circle(17.4, 9.4, 2.4, 0xf0ece0);
+    s.line(9, 7, 11, 3.6, 0xffffff, 1, 220); // tia sát khí
+    s.line(15, 17, 17.4, 20.6, 0xffffff, 1, 220);
+    s.set(9.4, 10.4, 0xffffff, 240);
   } else if (id === "gai_doc_hat_vuong") {
     // Gai Độc Hạt Vương (#1663 lát 8-B1, B vẽ riêng 30/11): gai móc cong như ngạnh đuôi bọ cạp (từ đế giáp ở dưới trái vòng lên đỉnh rồi chúc mũi xuống), đen lục bóng, mũi nhọn ứa giọt độc xanh
     const arc = [];
@@ -6945,6 +7008,15 @@ function buildAtlas() {
     "kiem_tan_y",
     "bao_khoi_giap",
     "phu_khoi_hach",
+    // Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-B): 5 nguyên liệu + kiếm / bào / phù bộ IX (hài và ngọc bội vẽ theo bảng BOOTS / JADE)
+    "tan_anh_phach",
+    "khoen_xich_phong_an",
+    "manh_hao_quang",
+    "con_bang_tan_vu",
+    "bach_ho_sat_cot",
+    "kiem_pha_an",
+    "bao_hao_quang",
+    "phu_phong_an",
     // Vật phẩm cốt truyện chương 7-8 (#1663 lát 7-C / 8-C, B vẽ trước; CHƯA có trong `items.ts`: A thêm ở giai đoạn 2 bằng ĐÚNG hai id này)
     "manh_bia_vuc_sau",
     "manh_bia_chan_cua",
