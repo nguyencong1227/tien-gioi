@@ -1330,6 +1330,19 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: bookIdOf("am_hoa_thieu_cot"), chance: 0.2, min: 1, max: 1 },
     { itemId: bookIdOf("huyet_lao_khon_thien"), chance: 0.2, min: 1, max: 1 },
   ],
+  // Ba trùm Giao của Triều Khư (#1663 lát 7-A2): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu riêng, bộ VI, sách chiêu Luyện Hư thêm ở lát 7-B); trùm chương rơi chắc, trùm nhỏ theo xác suất (đội chia nhau).
+  tram_uyen_lao_giao: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.5, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.4, min: 1, max: 1 },
+  ],
+  long_huyet_giao_vuong: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
+  ],
+  giao_hoang: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
   // Trùm bí cảnh (docs/THIET_KE_BI_CANH.md): đồ rơi như quái thường (chủ đồ theo đội); thưởng hoàn thành riêng ở `DUNGEONS`.
   // Đã tính vào cân bằng 4c-2 (`server/src/balance/dungeon.ts`).
   yeu_vuong: [
