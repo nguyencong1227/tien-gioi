@@ -82,6 +82,10 @@ describe("MAP_CARDS phủ MỌI bản đồ có kiểu riêng (bản đồ mới
       "bản đồ thứ năm (mục 75, #1467): thẻ minh hoạ AI (ComfyUI SDXL, docs/KE_HOACH_DO_HOA_AI.md) chờ quy trình ảnh AI (mục 16 / G3, người dùng chưa đồng ý); chưa có ảnh thì client không hiện thẻ (mapCardUrl trả null)",
     uy_van:
       "bản đồ thứ sáu (mục 75, #1467): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+    trieu_khu:
+      "bản đồ thứ bảy (mục 75 đợt 2, #1663 lát 7-D): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+    u_hon_dien:
+      "bản đồ thứ tám (mục 75 đợt 2, #1663 lát 7-D): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
   };
 
   it("mỗi mapId trong MAP_STYLES có dòng ở MAP_CARDS (trừ danh sách miễn)", () => {

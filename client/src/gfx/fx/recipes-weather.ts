@@ -1,5 +1,5 @@
 /**
- * Công thức THỜI TIẾT (M5.3, #332): cánh hoa đào (Lạc Hà), tro (Hắc Phong), linh khí (bí cảnh), ma trơi (Âm Sương Trạch, M6 #408), tuyết (Hàn Vân Lĩnh, M7.8 #509), bụi gió (Lang Hoang), đốm lửa huyết trận (Uy Vân Kinh; mục 75). CHỈ là dữ liệu.
+ * Công thức THỜI TIẾT (M5.3, #332): cánh hoa đào (Lạc Hà), tro (Hắc Phong), linh khí (bí cảnh), ma trơi (Âm Sương Trạch, M6 #408), tuyết (Hàn Vân Lĩnh, M7.8 #509), bụi gió (Lang Hoang), đốm lửa huyết trận (Uy Vân Kinh; mục 75), sương muối (Triều Khư) và cát bay (U Hồn Điện; mục 75 đợt 2). CHỈ là dữ liệu.
  *
  * Mỗi lần phát rải `count` (12) hạt ở điểm ngẫu nhiên trong `zone` (`opts.area` ghi đè theo khung nhìn), sống tới ~3,5 s; ưu tiên 0
  * (môi trường: tới 60 % trần, bị bỏ trước mọi hiệu ứng khác). Nhịp phát do `map-weather.ts` tính (số hạt / tốc độ) để một
@@ -133,6 +133,42 @@ export const WEATHER_RECIPES: readonly FxRecipe[] = [
       tint: 0xd2453b,
       blend: "add",
       gravityY: -8,
+      zone: { w: 1200, h: 700 },
+    },
+  },
+  {
+    // Sương muối mịn trôi lên CHẬM từ bãi ngập (Triều Khư, mục 75 đợt 2 / #1663 lát 7-D: công thức TẠM do A đặt, B chỉnh khi có ảnh thật): lâu, mờ, màu lục xám nhạt, gần như không rơi; cùng chi phí (12 hạt, <= 3,4 s)
+    id: "weather-mist",
+    priority: 0,
+    particles: {
+      frames: ["smoke", "dot"],
+      count: WEATHER_COUNT,
+      lifespan: { min: 2600, max: 3400 },
+      speed: { min: 6, max: 18 },
+      angle: { min: 255, max: 285 },
+      scale: { start: 0.35, end: 0.6 },
+      alpha: { start: 0.45, end: 0 },
+      tint: 0xc3d6d1,
+      blend: "normal",
+      gravityY: -4,
+      zone: { w: 1200, h: 700 },
+    },
+  },
+  {
+    // Cát mịn bay NGANG rất nhanh theo gió sa mạc (U Hồn Điện, mục 75 đợt 2 / #1663 lát 7-D: công thức TẠM do A đặt, B chỉnh khi có ảnh thật): nhanh hơn bụi Lang Hoang, hạt nhỏ, vàng đồng; cùng chi phí (12 hạt, <= 3,4 s)
+    id: "weather-sand",
+    priority: 0,
+    particles: {
+      frames: ["dot", "spark"],
+      count: WEATHER_COUNT,
+      lifespan: { min: 1600, max: 2400 },
+      speed: { min: 90, max: 170 },
+      angle: { min: 165, max: 195 },
+      scale: { start: 0.22, end: 0.12 },
+      alpha: { start: 0.65, end: 0 },
+      tint: 0xe0c585,
+      blend: "normal",
+      gravityY: 4,
       zone: { w: 1200, h: 700 },
     },
   },

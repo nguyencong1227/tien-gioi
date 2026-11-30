@@ -116,7 +116,7 @@ describe("quái Luyện Hư Triều Khư (#1663 lát 7-A1)", () => {
     }
   });
 
-  it("CHƯA SINH ở đâu: `MONSTER_CAP` mặc định 0, ngoài `WILD_MONSTERS`, không bản đồ nào đã đăng ký khai `monsterCap` cho loài này (bản đồ `trieu_khu` chưa có; lát 7-D khai)", () => {
+  it("CHƯA SINH ở đâu: `MONSTER_CAP` mặc định 0, ngoài `WILD_MONSTERS`, không bản đồ nào khai `monsterCap` cho loài này (`trieu_khu` đã đăng ký ở lát 7-D với `monsterCap` rỗng; lát 7-A3 khai)", () => {
     for (const l of LOAI) {
       expect(MONSTER_CAP[l.id], `${l.id}: MONSTER_CAP mặc định`).toBe(0);
       expect(
@@ -126,10 +126,10 @@ describe("quái Luyện Hư Triều Khư (#1663 lát 7-A1)", () => {
       for (const map of MAPS)
         expect(getMap(map.id)!.monsterCapOf(l.id), `${l.id} @ ${map.id}`).toBe(0);
     }
-    expect(
-      MAPS.some((map) => map.id === "trieu_khu"),
-      "bản đồ trieu_khu: do B làm ở #1662, A đăng ký ở lát 7-D (đăng ký rồi thì đổi ca này thành 'sinh đúng monsterCap')",
-    ).toBe(false);
+    // bản đồ `trieu_khu` đã đăng ký ở lát 7-D nhưng `monsterCap` còn rỗng (cho sinh ở lát 7-A3 khi có nguyên liệu + bộ VI): lúc đó đổi ca này thành 'sinh đúng monsterCap'
+    const tk = MAPS.find((map) => map.id === "trieu_khu");
+    expect(tk, "bản đồ trieu_khu phải đã đăng ký (lát 7-D)").toBeDefined();
+    expect(tk!.monsterCap, "trieu_khu: monsterCap rỗng").toEqual({});
   });
 
   it("bảng rơi đồ có thật (vật phẩm trỏ đúng) và tiền rơi hợp lệ, trung bình >= Linh Hư Yêu Vương 400 (nhóm 'chưa sinh'); loài tu vi cao rơi tiền trung bình không ít hơn loài tu vi thấp", () => {

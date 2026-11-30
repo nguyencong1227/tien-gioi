@@ -334,7 +334,7 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md: số liệu khớp dữ liệu thật (#
           `cổng ${p.id} <-> ${p.toPortal} trong chuỗi cổng truyền tống`,
         );
       }
-    const xay = ["lang_hoang", "uy_van"];
+    const xay = ["lang_hoang", "uy_van", "trieu_khu", "u_hon_dien"];
     // Một bản đồ "có nội dung" khi có quái SINH ở đó hoặc có NPC GIAO VIỆC (thợ rèn / lái buôn một mình chưa phải nội dung chơi: D1 #1466 lát A2)
     const coNoiDung = (id: string) =>
       MONSTERS.some((q) => (getMap(id)?.monsterCapOf(q.id) ?? 0) > 0) ||
