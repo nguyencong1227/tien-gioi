@@ -576,7 +576,7 @@ export const NPCS: NpcDef[] = [
     color: 0x6a7480,
   },
   // Tiểu Phong Quan (Kiếm Trạch, #1703 lát 9-C; `docs/KICH_BAN_CHUONG_9_10.md` mục 3.1): bốn NPC mới cùng thợ rèn (đã có ở lát 9-B1) và Quan úy Phương Hộ (đã có ở Vọng Quan). Tâm trạm (2048, 3136), r 160 px; chỗ đứng đo kiểu `npc-spot`
-  // (trong trạm, không đè ô cản, cách nhau > 64 px). Nhân vật GỐC Tiên Giới (ý từ `ev.di_bao_kiem_trach` / `ev.di_bao_kiem_dai` và lore bia Đoạn Thiên, ghi ở `NGUON_NOI_DUNG.md`); ảnh TẠM theo tông áo (B vẽ riêng sau).
+  // (trong trạm, không đè ô cản, cách nhau > 64 px). Nhân vật GỐC Tiên Giới (ý từ `ev.di_bao_kiem_trach` / `ev.di_bao_kiem_dai` và lore bia Đoạn Thiên, ghi ở `NGUON_NOI_DUNG.md`); tranh RIÊNG do B vẽ (#1728).
   // Lời thoại 4 dòng, dòng đầu là giới thiệu cố định (`npc-dialogue.test.ts` ORIG_INTROS).
   {
     id: "quan_thu_tieu_phong",

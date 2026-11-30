@@ -5361,43 +5361,86 @@ function drawNpcSprite(id) {
       head: "band",
       bandColor: 0x2a2a30,
     },
-    // Bốn NPC trạm Tiểu Phong Quan (#1703 lát 9-C, ẢNH TẠM theo tông áo, B vẽ riêng sau; dùng lại các dáng đầu / đạo cụ có sẵn)
-    // Quan thủ Chu Kiếm: mũ sắt chỏm lông xanh thép, áo xám thép, đao
+    // Tám NPC chương 9-10 (kịch bản `docs/KICH_BAN_CHUONG_9_10.md` mục 3.1 / 4.1; B vẽ trước 30/11, id theo kịch bản; Lão Đò Bến Cuối dùng lại khung `lao_do`): mỗi người một dáng đầu / đạo cụ riêng
+    // Quan thủ Chu Kiếm: quan thủ ải Tiểu Phong, mũ sắt chỏm lông đỏ sẫm, áo xanh thép, hai tay chống một thanh kiếm thẳng cắm xuống đất, tua đỏ ở chuôi
     quan_thu_tieu_phong: {
-      robe: 0x5a6a7c,
-      trim: 0xb8c8d8,
-      hair: 0x2a2a30,
-      beard: true,
-      prop: "blade",
-      head: "helm",
-      plume: 0x7a9ac0,
-    },
-    // Kiếm nô già Mạc Quy: búi tóc bạc, râu dài, áo nâu bạc, ôm thanh kiếm gãy
-    kiem_nhan_gia: {
-      robe: 0x6a5a48,
-      trim: 0xb8a888,
-      hair: 0xdcd8d0,
-      beard: true,
-      prop: "blade",
-      head: "bun",
-    },
-    // Sa di Vô Ngôn: đầu trọc, áo cà sa xám vàng, chuỗi hạt
-    sa_di_giu_bia: {
-      robe: 0xa09060,
-      trim: 0xe8e0b0,
-      hair: 0xd4a070,
+      robe: 0x3a4a5a,
+      trim: 0xc8d0dc,
+      hair: 0x9aa0a8,
       beard: false,
-      prop: "beads",
+      prop: "sword",
+      head: "helm",
+      plume: 0xa02828,
+      skin: 0xd4a070,
+    },
+    // Kiếm nô già Mạc Quy: lão nhặt kiếm gãy, tóc bạc rối, áo vải thô xám rêu, bó mảnh kiếm gãy buộc vải vác trên gậy sau vai
+    kiem_nhan_gia: {
+      robe: 0x58584a,
+      trim: 0x8a7a5a,
+      hair: 0xd0d0c8,
+      beard: true,
+      prop: "shards",
+      skin: 0xc8a078,
+    },
+    // Sa di Vô Ngôn: chú tiểu đầu trọc, áo vải xám tro (không cà sa vàng như Minh Độ), chổi tre quét sân bên tàn bia
+    sa_di_giu_bia: {
+      robe: 0x8a8a80,
+      trim: 0xd8d4c4,
+      hair: 0x6a5a48,
+      beard: false,
+      prop: "broom",
       head: "bald",
     },
-    // Đội trưởng tuần Hạ Tòng: mũ có cánh, áo xanh thép, giáo tuần
+    // Đội trưởng tuần Hạ Tòng: băng buộc trán xanh thép, giáp da nâu, cầm sổ điểm danh (quân đếm thiếu)
     doi_truong_tuan_tieu_phong: {
-      robe: 0x44566a,
-      trim: 0xc0ccd8,
-      hair: 0x2a2428,
+      robe: 0x6a4a32,
+      trim: 0xa8b0b8,
+      hair: 0x2b2623,
+      beard: true,
+      prop: "ledger",
+      head: "band",
+      bandColor: 0x3a6a8a,
+      skin: 0xd4a070,
+    },
+    // Băng Lão Thiết: lão thợ rèn bến cuối, mũ lông trắng phủ sương, áo xanh băng, búa đầu băng pha lê phả hơi lạnh
+    tho_ren_ben_cuoi: {
+      robe: 0x5a7a96,
+      trim: 0xdfeef8,
+      hair: 0xeaf2f8,
+      beard: true,
+      prop: "iceHammer",
+      head: "furcap",
+      cap: 0xc8dcea,
+      fur: 0xf4f8fc,
+    },
+    // Ninh Tam Sinh: nữ tu "hồn không chịu tan", da nhợt, áo trắng xanh mờ, búi tóc đen cài trâm, cành hòe nhỏ trên tay, quầng sáng lạnh quanh người và vạt áo tan dần thành khói
+    ninh_tam_sinh: {
+      robe: 0xb8c8d8,
+      trim: 0x7aa0c0,
+      hair: 0x1a1a24,
       beard: false,
-      prop: "spear",
-      head: "wingcap",
+      prop: "hoeBranch",
+      head: "bun",
+      skin: 0xe4ecf0,
+      backdrop: "aura",
+    },
+    // Phong chủ (Tầm Thiên Hội): lãnh tụ trùm đầu áo chàm đen điểm sao vàng, tóc bạc, thiên bàn tròn nhiều vòng trước ngực
+    phong_chu_tam_thien: {
+      robe: 0x24284a,
+      trim: 0xe8c25a,
+      hair: 0xd8dce4,
+      beard: true,
+      prop: "astrolabe",
+      head: "hood",
+    },
+    // Người đếm năm: thành viên Tầm Thiên Hội ngồi bậc cuối đài, khăn nho sinh, áo xám tro viền vàng, quạt thẻ tre khắc vạch đếm năm
+    nguoi_dem_nam: {
+      robe: 0x4a4a5a,
+      trim: 0xe8c25a,
+      hair: 0x6a6a72,
+      beard: true,
+      prop: "tally",
+      head: "scholar",
     },
     // Mười NPC chương 7-8 (kịch bản `docs/KICH_BAN_CHUONG_7_8.md`; B vẽ trước 30/11, id theo kịch bản): mỗi người một dáng đầu / đạo cụ riêng
     // Lão Đò: người chở đò già, nón lá rộng vành, áo tơi nâu xám, chèo dài; da dày nắng gió
@@ -5577,6 +5620,17 @@ function drawNpcSprite(id) {
     pts.forEach(([x, y], i) => s.circle(x, y, 3.2 - i * 0.22 + 0.8, 0x4a3a22));
     pts.forEach(([x, y], i) => s.circle(x, y, 3.2 - i * 0.22, i % 2 === 0 ? 0xb89a58 : 0xd8bc7a));
     s.tri(25.4, 6, 29.4, 9.4, 24.4, 11.6, 0x6a4a22);
+  } else if (cfg.backdrop === "aura") {
+    // quầng sáng lạnh của hồn chưa tan: hai lớp elip mờ chồng nhau sau lưng, vài đốm sáng bay lên
+    s.ellipse(18, 22, 16, 19, 0x9ec8ec, 38);
+    s.ellipse(18, 22, 12, 15.5, 0xd8eeff, 46);
+    for (const [x, y] of [
+      [5, 12],
+      [31, 9],
+      [4, 26],
+      [32, 24],
+    ])
+      s.set(x, y, 0xe8f6ff, 200);
   }
 
   // Giày
@@ -5883,6 +5937,109 @@ function drawNpcSprite(id) {
     s.set(20, 6, 0xc890f0);
     s.set(35 - 1, 6, 0xb878f0);
     s.set(19, 10, 0xb878f0);
+  } else if (cfg.prop === "sword") {
+    // Quan thủ Chu Kiếm: kiếm thẳng cắm mũi xuống đất bên phải: lưỡi xám bạc có sống sáng, tay hộ đồng, cán quấn da, núm vàng, tua đỏ buông ở chuôi
+    s.rect(28, 12, 2, 24, 0xaab4bc);
+    s.rect(28.6, 12, 0.8, 23, 0xeef2f6);
+    s.tri(28, 36, 30, 36, 29, 39, 0xaab4bc);
+    s.rect(25.4, 10.4, 7.2, 1.8, 0x8a7a4a);
+    s.rect(28.2, 5.4, 1.6, 5, 0x5c3d24);
+    s.circle(29, 4.6, 1.5, 0xd8b050);
+    s.line(29.6, 5.4, 33.4, 10.4, 0xc03030, 0.9);
+    s.tri(32.2, 9.4, 35, 13.4, 31.4, 12.4, 0xc03030);
+  } else if (cfg.prop === "shards") {
+    // Kiếm nô già Mạc Quy: gậy gỗ vác sau vai, đầu gậy buộc bọc vải thô đựng mảnh kiếm gãy (ba mảnh lòi ra, đầu gãy lởm chởm), một mảnh gỉ nhỏ cầm ở tay trái
+    s.line(26.4, 8, 30, 34, 0x5c3d24, 1.6);
+    s.ellipse(27.2, 9.4, 4.8, 3.8, 0x4a4030);
+    s.ellipse(27.2, 8.8, 4.2, 3.2, 0x7a6a50);
+    s.rect(24.6, 11, 5.2, 1.2, 0x5c3d24);
+    s.tri(24, 8, 26, 8, 24.6, 1.6, 0xc8d4dc);
+    s.tri(24.6, 1.6, 25.6, 3.6, 23.4, 3.2, 0xc8d4dc);
+    s.tri(26.8, 7.4, 28.6, 7.4, 28.2, 0.6, 0xaab4bc);
+    s.tri(29.4, 8, 31.4, 8, 32.8, 2.4, 0xc8d4dc);
+    s.line(6.4, 27, 8.4, 19.4, 0x9a8a78, 1.3);
+    s.tri(7.2, 19.8, 9.6, 19.8, 8.6, 16.6, 0x9a8a78);
+    s.set(6, 22, 0xa05a30);
+  } else if (cfg.prop === "broom") {
+    // Sa di Vô Ngôn: chổi tre cán dài chống xuống đất, bó tre xoè rộng ở dưới có dây buộc, vài chiếc lá khô rơi cạnh
+    s.line(29, 8, 29, 31, 0x8a6a3a, 1.6);
+    s.tri(29, 27, 23.6, 37.6, 34.4, 37.6, 0xb89a58);
+    s.tri(29, 29, 25.6, 37.6, 32.4, 37.6, 0xd8c078);
+    for (const x of [26.4, 29, 31.6]) s.line(29, 29, x + (x - 29) * 0.5, 37.4, 0x8a6a3a, 0.7);
+    s.rect(27.2, 28, 3.6, 1.4, 0x5c3d24);
+    s.set(22, 36, 0xc8903a);
+    s.set(35, 35, 0xc8903a);
+    s.set(21, 34, 0x9a6a2a);
+  } else if (cfg.prop === "iceHammer") {
+    // Băng Lão Thiết: búa rèn đầu băng pha lê xanh (mặt đập sáng, hai mũi tinh thể chĩa lên), cán quấn vải trắng, hơi lạnh phả quanh đầu búa và tia băng
+    s.circle(28, 11, 8, 0xd8f0ff, 42);
+    s.line(28, 14, 28, 34, 0x5c3d24, 2.6);
+    for (const y of [21, 27]) s.rect(26.8, y, 2.4, 1.4, 0xdfeef8);
+    s.rect(21.5, 8, 13, 7, 0x3f6fa8);
+    s.rect(22.4, 8.8, 11.2, 5, 0x9fd0ea);
+    s.rect(22.4, 8.8, 11.2, 1.6, 0xeaf6ff);
+    s.rect(21.5, 14, 13, 1.2, 0x234a78);
+    s.tri(24.6, 8, 28, 8, 26.2, 2.6, 0xcfe8f8);
+    s.tri(28.4, 8, 31.8, 8, 30.4, 1.4, 0xeaf6ff);
+    s.set(20, 6, 0xbfefff);
+    s.set(35, 6, 0x9fe6ff);
+    s.set(19, 10, 0x9fe6ff);
+  } else if (cfg.prop === "hoeBranch") {
+    // Ninh Tam Sinh: cành hòe nhỏ cầm bên phải, chùm hoa vàng nhạt dọc cành, lá xanh non, vài cánh hoa rơi
+    s.line(24, 27, 30, 14.4, 0x6a5a3a, 1.2);
+    s.line(30, 14.4, 33, 7.4, 0x6a5a3a, 1);
+    s.line(28, 18.4, 23.6, 13, 0x6a5a3a, 0.9);
+    for (const [x, y] of [
+      [33, 6.6],
+      [31.4, 10],
+      [30, 13],
+      [23.4, 12.2],
+      [25.6, 15],
+      [32.6, 15.6],
+    ])
+      s.circle(x, y, 1.2, 0xf4f0c0);
+    for (const [x, y] of [
+      [31, 8.4],
+      [27, 17],
+      [26, 12.6],
+    ])
+      s.set(x, y, 0x8ab870);
+    s.set(30, 23, 0xf4f0c0, 210);
+    s.set(33, 26, 0xf4f0c0, 170);
+  } else if (cfg.prop === "astrolabe") {
+    // Phong chủ: thiên bàn tròn nhiều vòng ôm trước ngực: mặt chàm đen, hai vòng vàng, hai trục chữ thập, các điểm sao, lõi sáng; hai bàn tay đỡ hai bên
+    s.circle(18, 29, 6.4, 0xe8c25a);
+    s.circle(18, 29, 5.6, 0x181a34);
+    s.ring(18, 29, 3.6, 0.8, 0xe8c25a);
+    s.line(12.6, 29, 23.4, 29, 0xe8c25a, 0.6, 200);
+    s.line(18, 23.6, 18, 34.4, 0xe8c25a, 0.6, 200);
+    for (const [x, y] of [
+      [14.6, 25.8],
+      [21.6, 26.4],
+      [15, 32.6],
+      [21.4, 32],
+    ])
+      s.set(x, y, 0xfff0b0);
+    s.circle(18, 29, 1.2, 0xfff0b0);
+    s.ellipse(11.6, 30, 2, 1.6, 0xf2d7b6);
+    s.ellipse(24.4, 30, 2, 1.6, 0xf2d7b6);
+  } else if (cfg.prop === "tally") {
+    // Người đếm năm: quạt năm thẻ tre dẹt xoè từ một đầu buộc dây đỏ, mỗi thẻ khắc vài vạch đếm (đếm năm), cầm bên phải
+    for (const [x, y, n] of [
+      [22.4, 16, 3],
+      [25, 13, 5],
+      [28.4, 12, 4],
+      [31.6, 13.4, 6],
+      [33.4, 17, 2],
+    ]) {
+      s.line(27.6, 31, x, y, 0xb89a58, 2.2);
+      s.line(27.6, 31, x, y, 0xe0cc88, 1.2);
+      for (let k = 0; k < n; k++) {
+        const t = 0.3 + 0.12 * k;
+        s.set(27.6 + (x - 27.6) * t, 31 + (y - 31) * t, 0x4a3a1a);
+      }
+    }
+    s.rect(25.8, 27.6, 3.6, 1.6, 0x8a2a2a);
   } else if (cfg.prop === "bow") {
     // Bằng Thất: cung gỗ cong dựng bên phải, dây cung trắng mảnh, đầu mút bọc vàng
     s.line(30, 4, 26.6, 19, 0x5a3a1a, 1.8);
@@ -5961,6 +6118,17 @@ function drawNpcSprite(id) {
     s.line(30, 3, 30, 36, 0x6e5a3a, 2);
     s.tri(30, 1, 27, 9, 33, 9, 0xc8d4dc);
     s.set(30, 2, 0xf0f6fa);
+  }
+
+  if (cfg.backdrop === "aura") {
+    // hồn chưa tan: vạt áo và chân mờ dần thành khói (giảm độ đục từ hàng 29 xuống chân, xoá cả bóng đất)
+    for (let y = 29; y < s.h; y++) {
+      const k = Math.max(0.1, 1 - (y - 28) / 11);
+      for (let x = 0; x < s.w; x++) {
+        const i = s.idx(x, y);
+        s.data[i + 3] = Math.round(s.data[i + 3] * k);
+      }
+    }
   }
 
   return s;
@@ -6131,6 +6299,10 @@ function buildAtlas() {
     "kiem_nhan_gia",
     "sa_di_giu_bia",
     "doi_truong_tuan_tieu_phong",
+    "tho_ren_ben_cuoi",
+    "ninh_tam_sinh",
+    "phong_chu_tam_thien",
+    "nguoi_dem_nam",
     "lao_do",
     "minh_do",
     "ong_chai_trieu_khu",
@@ -6147,6 +6319,8 @@ function buildAtlas() {
   ]) {
     push(`npc-${npcId}`, drawNpcSprite(npcId));
   }
+  // Lão Đò đứng ở hai bản đồ (id khác nhau, cùng một người): dùng lại khung `lao_do`, không tốn điểm ảnh
+  pushAlias("npc-lao_do_ben_cuoi", "npc-lao_do");
 
   const itemIds = [
     "hoi_huyet_dan",
