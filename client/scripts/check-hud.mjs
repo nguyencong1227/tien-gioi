@@ -299,15 +299,31 @@ try {
   // 3) Xoay máy: chưa chọn thì tự đổi theo độ gọn; đã chọn thì giữ
   s = await fresh(768, 1024, true);
   check(!s.collapsed, "bắt đầu ở tablet dọc 768x1024, chưa chọn: mở");
+  // `metrics` chỉ chờ khung nhìn + hướng: 768x1024 -> 390x844 CÙNG hướng dọc nên `data-orient` không đổi và `calm(state)` có thể đọc trạng thái CŨ đứng yên trước khi `display.ts` (gom sự kiện ~100 ms) báo `onDisplayChange` (nightly 1/12: đỏ cả hai lần thử ở CI một lõi 5-9 FPS). Chờ THEO ĐIỀU KIỆN trạng thái ĐÍCH rồi mới kiểm.
+  const settleTo = async (want) => {
+    let cur = await state();
+    await waitUntilTrue(
+      async () => {
+        cur = await state();
+        return cur.collapsed === want;
+      },
+      20000,
+      100,
+    );
+    return cur;
+  };
   await metrics(390, 844, true);
-  s = await state();
+  s = await settleTo(true);
   check(
     s.collapsed && s.pref === null,
-    "đổi sang cỡ điện thoại 390x844 (chưa chọn): tự THU GỌN, không ghi lựa chọn",
+    `đổi sang cỡ điện thoại 390x844 (chưa chọn): tự THU GỌN, không ghi lựa chọn (đọc được: collapsed=${s.collapsed}, pref=${s.pref}, form=${s.form}, orient=${s.orient}, input=${s.input}, ih=${s.ih})`,
   );
   await metrics(768, 1024, true);
-  s = await state();
-  check(!s.collapsed && s.pref === null, "trở lại tablet 768x1024 (chưa chọn): tự MỞ lại");
+  s = await settleTo(false);
+  check(
+    !s.collapsed && s.pref === null,
+    `trở lại tablet 768x1024 (chưa chọn): tự MỞ lại (đọc được: collapsed=${s.collapsed}, pref=${s.pref}, form=${s.form}, orient=${s.orient}, input=${s.input})`,
+  );
   await metrics(844, 390, true);
   await tap(); // chọn MỞ ở ngang
   await metrics(360, 640, true); // dọc thấp, mặc định sẽ thu gọn
