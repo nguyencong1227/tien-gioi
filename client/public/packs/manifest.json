@@ -33,16 +33,16 @@
       "files": [
         {
           "path": "atlas-dai_thua/atlas.json",
-          "bytes": 20939,
-          "sha256": "06ce34d3814d1a3b4b8db0140adacfd173c86be938ba43a629e04bde6d001ee6"
+          "bytes": 35128,
+          "sha256": "7d7de0f8f3a0476e61c9f73ff388571d3b52d0ee67573bec70f6f3d889b3b1ff"
         },
         {
           "path": "atlas-dai_thua/atlas.png",
-          "bytes": 26405,
-          "sha256": "e29ae16d6efe3639b792e53454aa3863e70688e0263131b76b9888042b28a524"
+          "bytes": 68531,
+          "sha256": "ca66612eeca72066244673e9441f1bfcac963f3f1549b8d662956adfaa76adca"
         }
       ],
-      "bytes": 47344
+      "bytes": 103659
     },
     {
       "id": "atlas:hoa_than",
