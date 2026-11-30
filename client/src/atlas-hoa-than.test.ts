@@ -650,12 +650,20 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
     expect(new Set(DO_KIEP.map((k) => sha(own(`mon-${k}-0`)))).size).toBe(6);
   });
 
-  it("Quái Độ Kiếp Thiên Môn Hạ: bốn tàn ảnh có VỆT tàn ảnh (điểm ảnh bán trong suốt phía sau thân, >= 3 % khung) và thân vẫn đục; Hào Quang Linh có vầng sáng mờ", () => {
+  it("Quái Độ Kiếp Thiên Môn Hạ: bốn tàn ảnh có VỆT tàn ảnh (4 cột trái của khung CHỈ có bản mờ lệch về sau: >= 8 điểm ảnh bán trong suốt, không điểm đục nào) và thân vẫn đục; Hào Quang Linh có vầng sáng mờ", () => {
     for (const k of TAN_ANH) {
       const p = own(`mon-${k}-0`);
-      let ghost = 0;
-      for (let i = 3; i < p.data.length; i += 4) if (p.data[i] > 8 && p.data[i] <= 200) ghost++;
-      expect(ghost / (p.data.length / 4), `${k}: vệt tàn ảnh`).toBeGreaterThan(0.03);
+      let trail = 0;
+      let solid = 0;
+      for (let y = 0; y < p.h; y++)
+        for (let x = 0; x < 4; x++) {
+          const a = p.data[(y * p.w + x) * 4 + 3];
+          if (a > 200) solid++;
+          else if (a > 8) trail++;
+        }
+      expect(trail, `${k}: vệt tàn ảnh ở 4 cột trái`).toBeGreaterThanOrEqual(8);
+      expect(solid, `${k}: vệt tàn ảnh không đục`).toBe(0);
+      expect(opaqueRatio(p), `${k}: thân vẫn đục`).toBeGreaterThan(0.25);
     }
     const halo = own("mon-hao_quang_linh-0");
     let soft = 0;
