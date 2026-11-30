@@ -5368,6 +5368,14 @@ function buildAtlas() {
     ["cuu_tiet_hat", "cot_tuong"],
     ["thien_doc_hat", "doc_tuoc"],
     ["tu_sa_hat_vuong", "hac_giao"],
+    // Sáu quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): CHƯA có ảnh riêng, atlas chính KHÔNG thêm khung; mượn khung có sẵn theo họ / vai / cỡ tới khi B vẽ gói riêng:
+    // lính ma -> Ngạ Quỷ, khôi binh -> Hàn Lang (gồng lao), kiếm linh bắn đạn -> Phong Nha, giáp dày -> Thạch Quy, tướng đòn nặng -> Cương Thi, khôi lỗi canh ải -> Cốt Tượng
+    ["am_binh", "nga_quy"],
+    ["co_chien_khoi_binh", "han_lang"],
+    ["kiem_linh", "phong_nha"],
+    ["thiet_giap_am_binh", "thach_quy"],
+    ["am_tuong", "cuong_thi"],
+    ["co_chien_khoi_loi", "cot_tuong"],
     ["hat_hoang_thu_lang", "thien_han_vuong"],
   ])
     for (const suffix of monAliasSuffixes)
