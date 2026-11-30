@@ -4014,12 +4014,12 @@ const BOOKS = {
   kinh_bao_cat_phong_toa: [0xb08a4a, 0xf0e0a8, "bao_cat"], // dấu vẽ tay: vòng xoáy cát (ba cung xoắn thu nhỏ vào tâm) cùng vài hạt cát bay ra
   kinh_giap_cat_ho_the: [0x8a6a3a, 0xe0c88a, "giap_cat"], // dấu vẽ tay: khiên nhọn đáy có hai đợt sóng đụn cát chạy ngang, vài hạt cát quanh
   // Đại Thừa + Độ Kiếp (#1703 lát 11-A): sách của quái Kiếm Trạch (kim bạc, thổ xám đá, âm tím tối) và Thiên Môn Hạ (hỏa đỏ xích, kim trắng sáng, lôi xanh tím); bìa theo hệ, CHƯA có dấu vẽ tay (B vẽ khi rảnh)
-  kinh_van_kiem_quy_phong: [0x7a8aa0, 0xe8f0ff],
-  kinh_khoi_loi_ho_phap: [0x6a6a5a, 0xc8c0a8],
-  kinh_am_binh_khoa_tran: [0x3a2a5a, 0xa890d8],
-  kinh_xich_phong_an_toa: [0x8a2a2a, 0xf0a890],
-  kinh_hao_quang_chieu_the: [0xb8b098, 0xfffbe8],
-  kinh_loi_kiep_giang_the: [0x3a4a8a, 0xc8d8ff],
+  kinh_van_kiem_quy_phong: [0x7a8aa0, 0xe8f0ff, "quy_phong"], // dấu vẽ tay (B 30/11): hai kiếm bắt chéo, mũi sáng
+  kinh_khoi_loi_ho_phap: [0x6a6a5a, 0xc8c0a8, "khoi_loi"], // dấu vẽ tay: bán thân khôi lỗi đá (đầu vuông một vạch, vai rộng, lõi sáng giữa ngực)
+  kinh_am_binh_khoa_tran: [0x3a2a5a, 0xa890d8, "am_binh"], // dấu vẽ tay: mũ trụ âm binh (chỏm nhọn, vành rộng, hai má giáp)
+  kinh_xich_phong_an_toa: [0x8a2a2a, 0xf0a890, "xich_an"], // dấu vẽ tay: hai mắt xích lồng nhau chạy chéo
+  kinh_hao_quang_chieu_the: [0xb8b098, 0xfffbe8, "hao_quang"], // dấu vẽ tay: mặt trời ló nửa vòng trên đường chân trời, tia toả nửa trên
+  kinh_loi_kiep_giang_the: [0x3a4a8a, 0xc8d8ff, "loi_kiep"], // dấu vẽ tay: tia sét gấp khúc đánh xuống, đốm nứt dọc mặt đất
   // Vô sắc (CT8 lát 3, A): bìa xám trắng, không dấu
   kinh_huyet_anh_xuyen_tam: [0x8a8f98, 0xe8ecf2],
   kinh_su_tu_hong: [0x9a9288, 0xf0e8d8],
@@ -5876,6 +5876,102 @@ function drawItemIcon(id) {
         [12.4, 8.8],
       ])
         s.set(x, y, accent, 220);
+    } else if (mark === "quy_phong") {
+      // Vạn Kiếm Quy Phong (quạt kiếm hệ kim, B 30/11): hai thanh kiếm BẮT CHÉO (mũi sáng ở trên, chắn tay + chuôi ở dưới), bắt chéo cao để không thành đồng hồ cát
+      // (khi hai nét ngang đáy và trên cùng kẹp nó giữa hai dải bìa). Vẽ từng điểm ảnh.
+      paintMark(
+        [
+          ".W.....W.", //  y 9
+          ".##...##.", // y 10
+          "..##.##..", // y 11
+          "...###...", // y 12
+          "....#....", // y 13
+          "..#####..", // y 14
+          ".##.#.##.", // y 15
+          "..#...#..", // y 16
+        ],
+        9,
+        { "#": accent, W: 0xffffff },
+      );
+    } else if (mark === "khoi_loi") {
+      // Khôi Lỗi Hộ Pháp (khiên khôi lỗi hệ thổ, B 30/11): bán thân khôi lỗi đá: đầu vuông một vạch nhìn ngang (không tròn + lỗ tối), vai rộng, lõi vàng giữa ngực, hai chân trụ
+      paintMark(
+        [
+          "..#####..", //  y 9
+          "..#sss#..", // y 10
+          "..#####..", // y 11
+          ".#######.", // y 12
+          "#########", // y 13
+          "##.#w#.##", // y 14
+          "##.###.##", // y 15
+          ".#.....#.", // y 16
+        ],
+        9,
+        { "#": accent, s: shade(cover), w: 0xfff0b0 },
+      );
+    } else if (mark === "am_binh") {
+      // Âm Binh Khóa Trận (vùng âm, B 30/11): mũ trụ âm binh (chỏm nhọn, vành rộng, hai má giáp, mặt tối) trên ba cọc trận cắm xuống đất
+      paintMark(
+        [
+          "....#....", //  y 9
+          "..#####..", // y 10
+          ".#######.", // y 11
+          "#########", // y 12
+          "#.sssss.#", // y 13
+          "#.s...s.#", // y 14
+          ".#.....#.", // y 15
+          "..s.s.s..", // y 16
+        ],
+        9,
+        { "#": accent, s: shade(cover) },
+      );
+    } else if (mark === "xich_an") {
+      // Xích Phong Ấn Tỏa (xích phong ấn hệ hỏa, B 30/11): hai mắt xích lồng nhau chạy chéo từ trên trái xuống dưới phải (mắt trên nằm ngang, mắt dưới nằm đứng), chỗ lồng là một ô tối
+      paintMark(
+        [
+          ".........", //  y 9
+          ".####....", // y 10
+          "##..#....", // y 11
+          "##..#....", // y 12
+          ".#######.", // y 13
+          "....#..##", // y 14
+          "....#..##", // y 15
+          "....####.", // y 16
+        ],
+        9,
+        { "#": accent },
+      );
+    } else if (mark === "hao_quang") {
+      // Hào Quang Chiếu Thế (vầng sáng hệ kim, B 30/11): mặt trời ló nửa vòng trên đường chân trời, năm tia ngắn toả ở nửa trên (chỉ ba hướng đứng + hai chéo, không thành bông tám nan)
+      paintMark(
+        [
+          "....#....", //  y 9
+          ".#..#..#.", // y 10
+          "..#...#..", // y 11
+          "...###...", // y 12
+          "..#####..", // y 13
+          ".#######.", // y 14
+          "#########", // y 15
+        ],
+        9,
+        { "#": accent },
+      );
+    } else if (mark === "loi_kiep") {
+      // Lôi Kiếp Giáng Thế (sấm đánh đất hệ lôi, B 30/11): tia sét gấp khúc hai đoạn đánh xuống, chỗ chạm đất bắn bốn đốm nứt dọc mặt đất
+      paintMark(
+        [
+          "....####.", //  y 9
+          "...###...", // y 10
+          "..###....", // y 11
+          "..######.", // y 12
+          "....###..", // y 13
+          "...##....", // y 14
+          "..#......", // y 15
+          "#.#...#.#", // y 16
+        ],
+        9,
+        { "#": accent },
+      );
     } else if (mark === "bo") {
       // Vân Hành Bộ: đám mây (ba cụm tròn trên đáy phẳng) có vệt gió bên dưới
       s.circle(10.6, 12.8, 2, accent);
