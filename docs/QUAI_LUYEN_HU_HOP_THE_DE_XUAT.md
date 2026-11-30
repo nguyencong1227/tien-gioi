@@ -25,16 +25,16 @@ Giữ `attackCd`, `speed` (<= ~200), `radius`, `aggro` theo mẫu cùng vai (`ha
 
 ## 3. Triều Khư (bản đồ `trieu_khu`, chương 7; 62 quái thường + 3 trùm sinh sẵn = 65 ở `monsterCap`)
 
-Hệ ghi theo `he` của nguồn; `MonsterKind.element` đặt thì chiêu của người chơi lên quái nhân khắc x1,3 / bị khắc x0,8 (`game.ts`). Giao tộc: băng + thủy; Thủy quỷ / thi: âm.
+`minDanger` tăng CÙNG `exp` của vai (luật `trieu-khu-quai.test.ts`, như Hàn Vân / Lang Hoang / Uy Vân Kinh), nên Thủy Thi (Dày) nằm sâu hơn Hải U Linh (Bắn đạn). Hệ ghi theo `he` của nguồn; `MonsterKind.element` đặt thì chiêu của người chơi lên quái nhân khắc x1,3 / bị khắc x0,8 (`game.ts`). Giao tộc: băng + thủy; Thủy quỷ / thi: âm.
 
 | id dự kiến | Tên (nguồn) | Hệ | Vai | Cấp | `minDanger` | Số | Nét chiến đấu (từ chiêu nguồn) | Khoá nguồn |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 | `han_giao_au` | Hàn Giao Ấu | băng + thủy | Gồng lao x0,85 | 22 | 0,15 | 16 | cắn xé (`can_xe` = Yêu Nha Phệ), **Hàn Giao Thổ Tức** (nón băng, làm chậm 50 %); "nước hồ quanh nó đóng váng" | `enemy.han_giao_au` |
-| `nich_hon` | Nịch Hồn | âm | Gồng lao x0,85 (máu thấp, đàn đông) | 22 | 0,20 | 12 | **U Thủy Trảo**, **Khiên Túc Trầm Uyên** (kéo chậm), hút máu nhẹ ("mỗi người nó kéo xuống, nó hồng hào thêm") | `enemy.nich_hon` |
-| `thuy_thi` | Thủy Thi | âm | Dày x0,95 | 23 | 0,35 | 10 | U Thủy Trảo, **Trầm Thủy Phược** (khống chế ngắn), chậm, trương phềnh | `enemy.thuy_thi` |
-| `hai_u_linh` | Hải U Linh | âm | Bắn đạn x1,0 | 23 | 0,50 | 8 | **Âm Phong** (đạn toả), **Hải Vụ Mê Chu** (sương mê cả bãi, báo trước dài); đèn dụ thuyền | `enemy.hai_u_linh` |
-| `huyen_bang_giao` | Huyền Băng Giao | băng + thủy | Đòn nặng x1,0 | 24 | 0,65 | 10 | **Mãnh Phác** (đòn nặng, hồi chiêu ngắn), Thổ Tức; cỏ bạc trắng nơi nó bò qua | `enemy.huyen_bang_giao` |
-| `han_giao_ho_ve` | Hàn Giao Hộ Vệ | băng + thủy | Dày x1,05 | 24 | 0,82 | 6 | Thổ Tức + Mãnh Phác + **Yêu Hống** (khống chế); "không đuổi theo ai, chỉ không cho ai đi qua" (ở yên canh lối, `aggro` thấp) | `enemy.han_giao_ho_ve` |
+| `nich_hon` | Nịch Hồn | âm | Gồng lao x0,9 (đàn đông) | 22 | 0,30 | 12 | **U Thủy Trảo**, **Khiên Túc Trầm Uyên** (kéo chậm), hút máu nhẹ ("mỗi người nó kéo xuống, nó hồng hào thêm") | `enemy.nich_hon` |
+| `thuy_thi` | Thủy Thi | âm | Dày x0,95 | 23 | 0,60 | 10 | U Thủy Trảo, **Trầm Thủy Phược** (khống chế ngắn), chậm, trương phềnh | `enemy.thuy_thi` |
+| `hai_u_linh` | Hải U Linh | âm | Bắn đạn x1,0 | 23 | 0,45 | 8 | **Âm Phong** (đạn toả), **Hải Vụ Mê Chu** (sương mê cả bãi, báo trước dài); đèn dụ thuyền | `enemy.hai_u_linh` |
+| `huyen_bang_giao` | Huyền Băng Giao | băng + thủy | Đòn nặng x1,0 | 24 | 0,72 | 10 | **Mãnh Phác** (đòn nặng: gồng 900 ms rồi lao thẳng), Thổ Tức; cỏ bạc trắng nơi nó bò qua | `enemy.huyen_bang_giao` |
+| `han_giao_ho_ve` | Hàn Giao Hộ Vệ | băng + thủy | Dày x1,1 | 24 | 0,82 | 6 | Thổ Tức + Mãnh Phác + **Yêu Hống** (khống chế); "không đuổi theo ai, chỉ không cho ai đi qua" (ở yên canh lối, `aggro` thấp) | `enemy.han_giao_ho_ve` |
 
 **Trùm sinh sẵn (3, <= 6 mỗi bản đồ, mục 56):**
 
