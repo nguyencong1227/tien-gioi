@@ -132,7 +132,7 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
     for (const id of ["lac_ha", "trieu_khu"]) expect(packsOfMap(id)).not.toContain(HOP_THE_PACK);
   });
 
-  it("Kiếm Trạch (Đại Thừa, chương 9) có gói RIÊNG `atlas:dai_thua`: sáu quái thường, `maps` TẠM RỖNG (bản đồ chưa đăng ký); không lẫn ba gói kia; chưa bản đồ nào xin gói", () => {
+  it("Kiếm Trạch (Đại Thừa, chương 9) có gói RIÊNG `atlas:dai_thua`: sáu quái thường, `maps` = `kiem_trach` (đã đăng ký ở #1718); không lẫn ba gói kia; chưa bản đồ nào xin gói", () => {
     expect(DAI_THUA_PACK.packId).toBe("atlas:dai_thua");
     expect(DAI_THUA_PACK.image).toBe("atlas-dai_thua/atlas.png");
     expect(DAI_THUA_PACK.json).toBe("atlas-dai_thua/atlas.json");
@@ -151,9 +151,10 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
       expect(packOfKind(k)).toBe(DAI_THUA_PACK);
       expect(MONSTER_BY_ID[k], `loài ${k} có thật`).toBeDefined();
     }
-    // `kiem_trach` chưa đăng ký: khai nó ở `maps` sẽ làm đỏ ca "mọi id ở maps là bản đồ có thật"; đăng ký xong thì đổi ca này thành `toEqual(["kiem_trach"])`
-    expect(getMap("kiem_trach")).toBeUndefined();
-    expect(DAI_THUA_PACK.maps).toEqual([]);
+    // `kiem_trach` đã đăng ký (#1718): vào Kiếm Trạch phải xin ĐÚNG gói Đại Thừa, KHÔNG xin gói Hóa Thần / Luyện Hư / Hợp Thể
+    expect(getMap("kiem_trach")).toBeDefined();
+    expect(DAI_THUA_PACK.maps).toEqual(["kiem_trach"]);
+    expect(packsOfMap("kiem_trach")).toEqual([DAI_THUA_PACK]);
     for (const id of ["lac_ha", "trieu_khu", "u_hon_dien"])
       expect(packsOfMap(id)).not.toContain(DAI_THUA_PACK);
   });
