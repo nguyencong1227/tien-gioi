@@ -84,6 +84,8 @@ Khuyến nghị: làm **(b)** ngay (rẻ, đo được, không đụng nội dun
 
 > **Trạng thái P2 (30/11, #1702 lát 4/4):** PR 1 đã làm khuôn + bảng Phím tắt: `client/src/panels-loader.ts` (nạp lười, `peek` đồng bộ, thử lại khi lỗi, tải sẵn lúc rảnh), `client/src/ui-panels.ts` (cửa vào chunk), `client/src/panels/keys-modal.ts`; `perf-budget.json` có `lazyUiGzipKb` 3. Đo bằng build thật: khởi động 207,57 -> 206,69 (-0,88), tổng mã 549,25 -> 548,35 (-0,90), chunk 1,94 KiB. Mỗi bảng sau là một PR theo khuôn: module `panels/<tên>.ts` chỉ import module LÁ (KHÔNG import `ui.ts`: cần gì từ `ui.ts` thì nhận qua tham số `init`), một dòng `export * as` ở `ui-panels.ts`, vỏ mỏng ở `ui.ts` (`peekUiPanels()` đồng bộ khi đã nạp, `loadUiPanels()` khi chưa), nâng `lazyUiGzipKb` cho khớp số đo mới.
 
+> **Trạng thái P2 (30/11, PR 2):** hai tab Kho đồ / Nội vụ của Tông môn nạp lười (`client/src/panels/sect-tabs.ts`): khởi động 206,69 -> 200,00, tổng mã 548,35 -> 541,66, chunk 1,99 -> 11,02 KiB (`lazyUiGzipKb` 13). **Bài học đo được:** lợi lớn nhất KHÔNG nằm ở mã trong `ui.ts` mà ở các MODULE chỉ bảng đó import (ở đây ba module `sect-*` ~5,1 KiB gzip): một module nằm trong đúng một chunk nên chỉ rời gói khởi động khi KHÔNG còn import tĩnh nào từ `ui.ts` / `main.ts`; vì vậy trạng thái và ảnh chụp từ máy chủ cũng phải chuyển vào module lười, mã khởi động hỏi qua `peekUiPanels()` (có giá trị thay thế). Chunk lười nén kém hơn một chút (+9,1 KiB trong chunk cho -6,7 KiB ở gói khởi động). Bảng kế nên chọn theo SỐ MODULE chỉ-bảng-đó-dùng (ví dụ Hoàng Tuyền: `reincarnation`, `limbo-dream`), không theo số dòng trong `ui.ts`.
+
 ### Đã thử, KHÔNG đáng
 
 | Thử                                                                        | Tổng mã | Giảm      |
