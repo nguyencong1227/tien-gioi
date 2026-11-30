@@ -2755,7 +2755,7 @@ const SWORDS = {
   han_vu_kiem: [0x6fa9cf, 0xf2fbff, 0x2c4a6a, 2.6], // Nguyên Anh (M7.5c): lưỡi băng mảnh, mép trắng
   kiem_nanh_nguyet: [0xc4cfe0, 0xffffff, 0x3a4658, 2.8], // Hóa Thần (D1 lát A2): bảng màu dự phòng; hình RIÊNG đao cong nanh trăng ở nhánh `kiem_nanh_nguyet` (B 29/11)
   kiem_giac_giao: [0xcfe6f2, 0xffffff, 0x2f5f95, 3.0], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG kiếm sừng giao pha lê ở nhánh `kiem_giac_giao` (B 30/11)
-  kiem_hat_vi: [0x4a5a3a, 0xb8e070, 0x1f2a1f, 3.0], // Hợp Thể (#1663 lát 8-B1, ẢNH TẠM bằng bảng màu): lưỡi đen ánh lục độc, mép sáng
+  kiem_hat_vi: [0x4a5a3a, 0xb8e070, 0x1f2a1f, 3.0], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `kiem_hat_vi` (B 30/11)
 };
 const ROBES = {
   tho_nhung_bao: [0xe9e1cf, 0x4ba368],
@@ -2767,7 +2767,7 @@ const ROBES = {
   han_lang_bao: [0x7fa6c8, 0x1f4f8f], // Nguyên Anh (M7.5c): vải xanh băng đậm hơn nền ô túi
   bao_huyet_nguyet: [0xa85a4a, 0xe8c25a], // Hóa Thần (D1 lát A2): bảng màu dự phòng; hình RIÊNG áo choàng cổ lông sói + trăng khuyết ở nhánh `bao_huyet_nguyet` (B 29/11)
   bao_lan_giao: [0x2f5f95, 0x8fc0d8], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG áo ghép vảy giao ở nhánh `bao_lan_giao` (B 30/11)
-  bao_sa_giap: [0x9a7a4a, 0xe8d08a], // Hợp Thể (#1663 lát 8-B1, ẢNH TẠM): áo vỏ hạt màu cát, viền vàng nhạt
+  bao_sa_giap: [0x9a7a4a, 0xe8d08a], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `bao_sa_giap` (B 30/11)
 };
 const TALISMANS = {
   lang_nha_phu: [0x9c9585, 0x9fd0ea],
@@ -2779,7 +2779,7 @@ const TALISMANS = {
   phong_nha_phu: [0x9aa0ab, 0xe8c25a], // Nguyên Anh (M7.5c): phù thép, linh văn vàng kim
   phu_hon_thien_lang: [0x7fb8aa, 0xeaf6f2], // Hóa Thần (D1 lát A2): bảng màu dự phòng; hình RIÊNG phù mặt sói ở nhánh `phu_hon_thien_lang` (B 29/11)
   phu_cot_long: [0xb87a6a, 0xf2d6c8], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG phù đốt long huyết ở nhánh `phu_cot_long` (B 30/11)
-  kim_sa_phu: [0xd0b04a, 0x5a2a7a], // Hợp Thể (#1663 lát 8-B1, ẢNH TẠM): phù vàng cát, chỉ khâu tím tủy Tử Sa
+  kim_sa_phu: [0xd0b04a, 0x5a2a7a], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `kim_sa_phu` (B 30/11)
 };
 
 // Đồ ba ô RIÊNG của chủ (M7.4, shared/src/owner-gear.ts): hài, ngọc bội, pháp bảo: [màu chính, màu phụ]. Hình tạm vẽ bằng code, đổi màu theo bậc.
@@ -2791,7 +2791,7 @@ const BOOTS = {
   tuyet_hanh_ngoa: [0xa4c4d8, 0x2f5f9a], // Nguyên Anh (M7.5c): hài tuyết, miệng và đế xanh sẫm
   huyet_anh_ngoa: [0xa83a48, 0x3e1820], // Hóa Thần (D1 lát D2): bảng màu dự phòng; hình RIÊNG hài tàn ảnh ở nhánh `huyet_anh_ngoa` (B 29/11)
   trieu_hanh_ngoa: [0x4f8aa0, 0xd8f0f8], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG hài mũi sóng có vây ở nhánh `trieu_hanh_ngoa` (B 30/11)
-  sa_hanh_ngoa: [0xb08a4a, 0xf0e0a8], // Hợp Thể (#1663 lát 8-B1, ẢNH TẠM): hài da hạt màu cát, miệng sáng
+  sa_hanh_ngoa: [0xb08a4a, 0xf0e0a8], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `sa_hanh_ngoa` (B 30/11)
 };
 const JADES = {
   tho_nguyet_boi: [0xe6e0cc, 0xb8b09a],
@@ -2801,7 +2801,7 @@ const JADES = {
   han_tinh_boi: [0xbfe4f6, 0x3a86b8], // Nguyên Anh (M7.5c): sao băng sáu cánh
   huyet_tinh_boi: [0xc04a58, 0xffc0c8], // Hóa Thần (D1 lát D2, ẢNH TẠM): tinh thể thoi đỏ, vân sáng
   vong_xuyen_boi: [0x3a7a9a, 0xbfe8f4], // Luyện Hư (#1663 lát 7-B1): bảng màu dự phòng; hình RIÊNG ngọc lục giác ba nét sóng ở nhánh `vong_xuyen_boi` (B 30/11)
-  tu_sa_boi: [0x8a4ab0, 0xe0c0f0], // Hợp Thể (#1663 lát 8-B1, ẢNH TẠM): tinh thể tím tủy Tử Sa, vân sáng
+  tu_sa_boi: [0x8a4ab0, 0xe0c0f0], // Hợp Thể (#1663 lát 8-B1): bảng màu dự phòng; hình RIÊNG ở nhánh `tu_sa_boi` (B 30/11)
 };
 const TREASURE_ICONS = {
   ho_than_an: [0x6a8caf, 0xd8e6f2],
@@ -3282,66 +3282,113 @@ function drawItemIcon(id) {
     s.circle(12, 3, 1.6, 0x5a6e5a);
     s.line(10, 11, 14, 11, 0x7a8a7a, 1);
   } else if (id === "nang_doc_hat") {
-    // Nang Độc Hạt (#1663 lát 8-B1, ẢNH TẠM): túi độc phình xanh vàng, cuống đen, giọt độc nhỏ xuống
-    s.circle(12, 10, 8.6, 0xb8d050, 36);
-    s.ellipse(12, 11, 6.6, 6.2, 0x5a6a2a);
-    s.ellipse(12, 10.6, 5.6, 5.2, 0x9aa84a);
-    s.ellipse(10.2, 8.6, 2.6, 1.8, 0xe0f0a0, 210);
-    s.rect(10.6, 3.4, 2.8, 4, 0x2f3a24);
-    s.tri(10.4, 17, 13.6, 17, 12, 21, 0x7ad06a);
-    s.set(12, 22, 0xc0f0a0, 220);
-  } else if (id === "gai_doc_hat_vuong") {
-    // Gai Độc Hạt Vương (#1663 lát 8-B1, ẢNH TẠM): gai cong đen bóng, đầu gai ứa giọt độc xanh
-    s.tri(6, 20, 13, 20, 17.6, 3.6, 0x24301f);
-    s.tri(8.4, 20, 12, 20, 16.6, 5.2, 0x4a5a3a);
-    s.line(9, 19, 15.6, 6.4, 0x8aa070, 1, 180);
-    s.circle(18, 7.4, 1.8, 0x7ad06a, 230);
-    s.set(18, 6.6, 0xe8ffd0, 240);
-    s.rect(5.4, 19, 9, 2.6, 0x3a2f24);
-  } else if (id === "duoi_cuu_tiet") {
-    // Đuôi Cửu Tiết (#1663 lát 8-B1, ẢNH TẠM): đuôi chín đốt cong lên như dấu hỏi, mũi châm lục ở chót, vệt lân tinh
-    const seg = [
-      [6, 20, 3.6],
-      [9, 17, 3.3],
-      [11.4, 13.6, 3],
-      [13.4, 10, 2.7],
-      [15.6, 7.2, 2.4],
-      [18, 5.8, 2.1],
-    ];
-    for (const [x, y, rr] of seg) {
-      s.circle(x, y, rr, 0x2f4a30);
-      s.circle(x - 0.3, y - 0.3, rr - 1, 0x6aa86a);
-    }
-    s.tri(18.6, 4.2, 21.6, 2.4, 20.4, 6.6, 0xb8f090);
-    s.set(8, 18, 0xe0ffd0, 200);
-    s.set(12, 12, 0xe0ffd0, 200);
-  } else if (id === "tuy_tu_sa") {
-    // Tủy Tử Sa (#1663 lát 8-B1, ẢNH TẠM): lọ nhỏ nút đen đựng tủy tím sánh như mật, giọt tím rơi trên cát
-    s.circle(12, 13, 9.6, 0xa060e0, 38);
-    s.ellipse(12, 14, 5.6, 6.6, 0x4a2a6a);
-    s.ellipse(12, 14, 4.6, 5.6, 0x9a5ad0);
-    s.ellipse(10.4, 12, 1.8, 2.8, 0xe0c0f8, 200);
-    s.rect(10, 5.6, 4, 3.4, 0x2f2a24);
-    s.tri(11, 20.6, 13, 20.6, 12, 23, 0xb87af0);
-    s.set(12, 17, 0xffffff, 190);
-  } else if (id === "kim_vi_cat") {
-    // Kim Đuôi Cát (#1663 lát 8-B1, ẢNH TẠM): ba mũi kim vàng nhỏ xếp chéo, lỗ xỏ chỉ, vài hạt cát
+    // Nang Độc Hạt (#1663 lát 8-B1, B vẽ riêng 30/11): túi độc phình tròn, cổ thắt bằng dây đen có chỏm xếp nếp (như túi buộc miệng), màng trong vàng lục, độc đặc xanh đậm dâng nửa dưới có vạch mặt, gân đen nổi trên màng, bọt khí, một giọt ứa ở đáy
+    s.circle(12, 13.4, 10, 0xb8d050, 28);
+    s.ellipse(12, 14.4, 7.8, 7.2, 0x3f4e1c); // thân túi (viền)
+    s.tri(8.6, 9, 15.4, 9, 12, 4.4, 0x3f4e1c); // cổ + chỏm
+    s.ellipse(12, 14.4, 6.8, 6.2, 0xc8dc7a); // màng trong
+    s.tri(9.4, 9.4, 14.6, 9.4, 12, 5.6, 0xc8dc7a);
+    s.ellipse(12, 17.2, 6.6, 3.6, 0x5a9a32); // độc đặc nửa dưới
+    s.line(5.6, 14.6, 18.4, 14.6, 0xeaf8a8, 1, 230); // vạch mặt độc
+    s.rect(9.6, 8.4, 4.8, 1.6, 0x2a3320); // dây thắt cổ
+    s.line(11, 4.8, 10, 3, 0x3f4e1c, 1); // chỏm xếp nếp
+    s.line(13, 4.8, 14, 3, 0x3f4e1c, 1);
     for (const [x1, y1, x2, y2] of [
-      [5, 19, 18, 6],
-      [8, 20, 20, 10],
-      [4, 14, 14, 5],
-    ]) {
-      s.line(x1, y1, x2, y2, 0x8a6a1a, 2);
-      s.line(x1, y1, x2, y2, 0xe0b84a, 1.2);
-    }
-    s.set(17.6, 6.6, 0xffffff, 230);
-    s.set(19.6, 10.6, 0xfff0b0, 220);
-    for (const [x, y] of [
-      [7, 21],
-      [11, 21.6],
-      [15, 20.8],
+      [7.4, 11.4, 6.8, 14.2],
+      [16.6, 11.6, 17.2, 14.2],
     ])
-      s.set(x, y, 0xd8c08a, 220);
+      s.line(x1, y1, x2, y2, 0x4a5a22, 0.9, 200); // gân
+    s.circle(10.2, 17.6, 0.9, 0xc8f090, 230); // bọt khí
+    s.circle(14, 19, 0.7, 0xc8f090, 230);
+    s.circle(8.2, 12.2, 1.3, 0xffffff, 200); // ánh màng
+    s.tri(11, 21.4, 13, 21.4, 12, 23.4, 0x7ad06a);
+  } else if (id === "gai_doc_hat_vuong") {
+    // Gai Độc Hạt Vương (#1663 lát 8-B1, B vẽ riêng 30/11): gai móc cong như ngạnh đuôi bọ cạp (từ đế giáp ở dưới trái vòng lên đỉnh rồi chúc mũi xuống), đen lục bóng, mũi nhọn ứa giọt độc xanh
+    const arc = [];
+    for (let i = 0; i <= 24; i++) {
+      const a = ((210 - 232 * (i / 24)) * Math.PI) / 180;
+      arc.push([13 + 7 * Math.cos(a), 12.6 - 7.2 * Math.sin(a)]);
+    }
+    arc.forEach(([x, y], i) => s.circle(x, y, 3.3 - (i / 24) * 2.8, 0x1c2618));
+    arc.forEach(([x, y], i) => s.circle(x - 0.1, y - 0.1, 2.4 - (i / 24) * 2.1, 0x3f5232));
+    arc
+      .slice(3, 20)
+      .forEach(([x, y], i) =>
+        s.set(Math.round(x - 0.9), Math.round(y - 1 + i * 0.03), 0xa8c088, 220),
+      ); // gờ bóng mặt ngoài
+    s.ellipse(6.6, 19.4, 4.4, 2.6, 0x4a3a24); // đế giáp: hai đốt vỏ
+    s.ellipse(6.6, 19, 3.6, 1.9, 0x9a7a4a);
+    s.line(3.8, 19.2, 9.4, 19.2, 0x4a3a24, 1);
+    s.circle(19.6, 18.6, 1.4, 0x7ad06a, 235); // giọt độc ở mũi
+    s.set(19.2, 18, 0xeaffd0, 240);
+  } else if (id === "duoi_cuu_tiet") {
+    // Đuôi Cửu Tiết (#1663 lát 8-B1, B vẽ riêng 30/11): đuôi chín đốt nhỏ dần cong lên như dấu hỏi, đốt sáng / tối xen kẽ, ngạnh nhọn lục nhạt ở chót
+    const pts = [];
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8;
+      pts.push([
+        (1 - t) * (1 - t) * 5.4 + 2 * (1 - t) * t * 4.4 + t * t * 17.6,
+        (1 - t) * (1 - t) * 20.4 + 2 * (1 - t) * t * 5.4 + t * t * 6.4,
+      ]);
+    }
+    pts.forEach(([x, y], i) => s.circle(x, y, 3.6 - i * 0.22 + 0.9, 0x22361f));
+    pts.forEach(([x, y], i) => {
+      s.circle(x, y, 3.6 - i * 0.22, i % 2 === 0 ? 0x4f8a50 : 0x72b072);
+      s.set(Math.round(x - 1), Math.round(y - 1), 0xe0ffd0, 190);
+    });
+    s.tri(17.6, 4.4, 21.8, 7.6, 18.6, 9, 0xb8f090); // ngạnh
+    s.tri(18, 5.2, 21, 7.4, 18.8, 8.2, 0xeaffd0);
+  } else if (id === "tuy_tu_sa") {
+    // Tủy Tử Sa (#1663 lát 8-B1, B vẽ riêng 30/11): cục nhựa tủy tím sánh như hổ phách, ba mấu lồi không đều, lõi sáng, vài hạt cát bám, một sợi tủy chảy xuống (không phải lọ: lọ là của đan dược)
+    s.circle(12, 12, 10.2, 0xa060e0, 34);
+    for (const [x, y, rx, ry] of [
+      [11, 13.8, 7.4, 6],
+      [16.6, 14.4, 4, 3.8],
+      [7.6, 9, 3.8, 3.4],
+    ])
+      s.ellipse(x, y, rx + 0.9, ry + 0.9, 0x34184f);
+    for (const [x, y, rx, ry] of [
+      [11, 13.8, 7.4, 6],
+      [16.6, 14.4, 4, 3.8],
+      [7.6, 9, 3.8, 3.4],
+    ])
+      s.ellipse(x, y, rx, ry, 0x7a3ab0);
+    s.ellipse(11.6, 13, 4.4, 3.6, 0xa860e0, 230); // lõi
+    s.ellipse(10.6, 11.8, 2.2, 1.6, 0xe0c0f8, 220);
+    s.set(9.4, 10.6, 0xffffff, 235);
+    s.set(15.6, 8.8, 0xe8d0ff, 200);
+    s.tri(13.6, 18, 16.4, 18, 15.2, 21.6, 0x8a4ac0); // sợi tủy chảy
+    s.circle(15.2, 21.8, 1, 0xc890f0);
+    for (const [x, y] of [
+      [5.6, 17.6],
+      [8, 19.6],
+      [18.6, 16],
+    ])
+      s.set(x, y, 0xd8c08a); // hạt cát
+  } else if (id === "kim_vi_cat") {
+    // Kim Đuôi Cát (#1663 lát 8-B1, B vẽ riêng 30/11): hai chiếc kim vàng bắt chéo cắm vào đụn cát, mỗi kim có lỗ xỏ chỉ tròn ở đầu, một sợi chỉ tím tủy luồn qua lỗ
+    s.tri(4.6, 22.4, 12, 16.6, 19.4, 22.4, 0xb09860); // đụn cát
+    s.tri(7.4, 22.4, 12, 18.4, 16.6, 22.4, 0xd8c08a);
+    for (const [x1, y1, x2, y2] of [
+      [5.6, 20.4, 18.4, 5.4],
+      [18.6, 20.4, 5.8, 5.8],
+    ]) {
+      s.line(x1, y1, x2, y2, 0x5a4210, 2.8); // viền
+      s.line(x1, y1, x2, y2, 0xe0b84a, 1.6);
+      s.line(
+        x1 + (x1 < 12 ? 0.6 : -0.6),
+        y1 - 0.6,
+        x2 + (x1 < 12 ? 0.6 : -0.6),
+        y2 - 0.6,
+        0xfff0b0,
+        0.8,
+        220,
+      );
+    }
+    s.ring(18.4, 5.4, 1.9, 1, 0xe0b84a); // lỗ xỏ chỉ của kim thứ nhất
+    s.ring(5.8, 5.8, 1.9, 1, 0xe0b84a);
+    s.line(18.4, 5.4, 21.4, 9, 0x9a5ad0, 0.9); // chỉ tím luồn qua lỗ
+    s.line(21.4, 9, 19.8, 12.4, 0x9a5ad0, 0.9);
   } else if (id === "gan_giao_han") {
     // Gân Giao Hàn (#1663 lát 7-B1, B vẽ riêng 30/11): sợi gân giao bện xoắn uốn chữ S (đốt sáng / tối xen kẽ như dây bện), hai đầu buộc nút, váng sương trắng và hạt băng
     const pts = [];
@@ -3757,6 +3804,103 @@ function drawItemIcon(id) {
     s.line(10.6, 10.6, 11.8, 11.4, 0xd8f0f8, 1);
     s.line(11.8, 11.4, 13, 10.6, 0xd8f0f8, 1);
     s.line(8.4, 21.4, 20.4, 21.4, 0x9fd0e8, 1, 150); // gợn nước dưới đế
+  } else if (id === "kiem_hat_vi") {
+    // Kiếm Hạt Vĩ (bộ VII Vọng Quan, B vẽ riêng 30/11): lưỡi cong đen lục chúc mũi xuống như ngạnh đuôi bọ cạp, mép sáng lục độc, chắn kiếm hai càng kẹp vàng, chuôi bọc da, đầu chuôi giọt tủy tím
+    const bl = [
+      [7.6, 16.4],
+      [10.8, 12.6],
+      [14.2, 9.2],
+      [17.6, 6.8],
+      [20.4, 6.2],
+      [21.6, 9.4],
+    ];
+    const ws = [4.6, 4.4, 4, 3.4, 2.6];
+    for (let i = 0; i < 5; i++)
+      s.line(bl[i][0], bl[i][1], bl[i + 1][0], bl[i + 1][1], 0x1c2618, ws[i] + 1.2);
+    for (let i = 0; i < 5; i++)
+      s.line(bl[i][0], bl[i][1], bl[i + 1][0], bl[i + 1][1], 0x3f5232, ws[i]);
+    for (let i = 0; i < 4; i++)
+      s.line(bl[i][0] + 0.8, bl[i][1] - 0.9, bl[i + 1][0] + 0.8, bl[i + 1][1] - 0.9, 0xb8e070, 1); // mép sáng độc
+    for (const [x, y] of [
+      [12.4, 13.6],
+      [15.6, 10.8],
+      [18.6, 8.8],
+    ])
+      s.set(Math.round(x), Math.round(y), 0x1c2618); // răng cưa mặt trong
+    s.line(4.4, 12.6, 10.2, 18.4, 0x1c2618, 2.8); // chắn kiếm (thân)
+    s.line(4.4, 12.6, 10.2, 18.4, 0xc8a84a, 1.4);
+    s.tri(4.4, 12.6, 3.2, 9.8, 6.6, 11.2, 0xc8a84a); // hai càng kẹp hướng về phía mũi
+    s.tri(10.2, 18.4, 13, 17.4, 11.4, 21, 0xc8a84a);
+    s.line(4.4, 20.2, 7.8, 16.6, 0x3a2a1a, 2.8); // chuôi bọc da
+    s.line(5.2, 19.6, 6.2, 18.6, 0xc8a84a, 1);
+    s.circle(3.6, 21, 1.9, 0x4a1f6a); // đầu chuôi giọt tủy
+    s.circle(3.4, 20.8, 1.2, 0xb878f0);
+    s.set(2.8, 20.2, 0xffffff, 220);
+  } else if (id === "bao_sa_giap") {
+    // Bào Sa Giáp (bộ VII Vọng Quan, B vẽ riêng 30/11): giáp ghép vỏ hạt xếp lá chồng như đốt lưng bọ cạp (lá trên đè lá dưới), cổ cao chữ V, hai vai giáp càng, sống lưng sẫm, gấu áo viền tím tủy
+    for (const x of [5.2, 18.8]) {
+      s.ellipse(x, 8.8, 4.4, 3.2, 0x4a3414); // vai giáp càng
+      s.ellipse(x, 8.4, 3.6, 2.4, 0xc8a060);
+      s.line(x - 2, 8.2, x + 2, 8.2, 0xe8d08a, 1, 200);
+    }
+    for (const [y, rx] of [
+      [19.4, 7.4],
+      [16.4, 6.8],
+      [13.4, 6.6],
+      [10.4, 7.2],
+    ]) {
+      s.ellipse(12, y, rx + 0.9, 2.9, 0x4a3414);
+      s.ellipse(12, y - 0.2, rx, 2.3, 0xc8a060);
+      s.line(12 - rx * 0.62, y - 1.2, 12 + rx * 0.62, y - 1.2, 0xe8d08a, 1, 220);
+    }
+    s.line(12, 6.4, 12, 21.2, 0x4a3414, 1.2); // sống lưng
+    s.tri(8, 4, 16, 4, 12, 9.6, 0x4a3414); // cổ cao chữ V
+    s.tri(9.2, 4.6, 14.8, 4.6, 12, 8.2, 0xe8d08a);
+    s.line(5.2, 21.8, 18.8, 21.8, 0x8a4ab0, 1.6); // gấu áo viền tím tủy
+  } else if (id === "kim_sa_phu") {
+    // Kim Sa Phù (bộ VII Vọng Quan, B vẽ riêng 30/11): dải phù vàng cát mài rách đáy, dây đỏ buộc trên, giữa vẽ hình con bọ cạp tím tủy (hai càng, thân, đuôi cuộn) giữa hai vạch ngang
+    s.rect(6.6, 3, 10.8, 17.4, 0x5a420e);
+    s.rect(7.4, 3.8, 9.2, 15.8, 0xd0b04a);
+    s.tri(6.6, 20.4, 9.6, 20.4, 7.6, 23, 0xd0b04a); // đáy rách do cát mài
+    s.tri(10.4, 20.4, 13.6, 20.4, 12, 22.2, 0xd0b04a);
+    s.tri(14.4, 20.4, 17.4, 20.4, 16.6, 23.2, 0xd0b04a);
+    s.line(7.8, 20.2, 16.6, 20.2, 0xd0b04a, 1.2);
+    s.line(12, 0, 12, 3.8, 0xb02a2a, 1.6); // dây đỏ
+    s.circle(12, 3.6, 1.1, 0xb02a2a);
+    s.line(8.4, 6.2, 15.6, 6.2, 0x5a2a7a, 1); // hai vạch ngang
+    s.line(8.4, 18, 15.6, 18, 0x5a2a7a, 1);
+    s.ellipse(12, 12.4, 1.7, 2.3, 0x5a2a7a); // thân bọ cạp
+    s.line(11.2, 10.4, 8.8, 8.4, 0x5a2a7a, 1.2); // hai càng
+    s.line(8.8, 8.4, 8.6, 10, 0x5a2a7a, 1);
+    s.line(12.8, 10.4, 15.2, 8.4, 0x5a2a7a, 1.2);
+    s.line(15.2, 8.4, 15.4, 10, 0x5a2a7a, 1);
+    for (const [x1, y1, x2, y2] of [
+      [10.4, 12, 8.8, 12.8],
+      [13.6, 12, 15.2, 12.8],
+      [10.6, 13.4, 9, 15],
+      [13.4, 13.4, 15, 15],
+    ])
+      s.line(x1, y1, x2, y2, 0x5a2a7a, 0.9); // chân
+    s.line(12, 14.6, 13.2, 16.4, 0x5a2a7a, 1.2); // đuôi cuộn lên
+    s.line(13.2, 16.4, 15, 15.6, 0x5a2a7a, 1.2);
+    s.line(15, 15.6, 14.8, 13.4, 0x5a2a7a, 1.2);
+  } else if (id === "sa_hanh_ngoa") {
+    // Sa Hành Ngoa (bộ VII Vọng Quan, B vẽ riêng 30/11): hài da hạt màu cát, mũi nhọn cong vút lên như hài sa mạc, ba lá giáp ngang ở cẳng, miệng khăn vàng viền tím, đụn cát dưới đế
+    s.rect(7.4, 3.4, 7.4, 12.2, 0x4a3414); // cẳng hài
+    s.rect(8.2, 4.2, 5.8, 10.6, 0xc8a060);
+    s.rect(7.4, 3.4, 7.4, 2.4, 0xe8d08a); // miệng khăn
+    s.line(7.6, 6.2, 14.6, 6.2, 0x8a4ab0, 1);
+    for (const y of [8.2, 10.6, 13]) {
+      s.line(8.2, y, 14, y, 0x8a6a34, 1);
+      s.line(8.4, y - 0.8, 13.8, y - 0.8, 0xe8d08a, 1, 180);
+    }
+    s.rect(7.4, 14.6, 11.6, 4.4, 0x4a3414); // bàn hài
+    s.rect(8.2, 15.2, 10.6, 3.2, 0xc8a060);
+    s.tri(18, 14.6, 18, 19, 22.8, 10.4, 0x4a3414); // mũi cong vút
+    s.tri(18, 15.4, 18, 18.2, 21.8, 11.6, 0xc8a060);
+    s.set(21.4, 11.2, 0xe8d08a);
+    s.rect(6.6, 19, 12.6, 1.8, 0x2f2210); // đế
+    s.tri(4.4, 22.4, 11, 20.8, 17.6, 22.4, 0xd8c08a, 190); // đụn cát
   } else if (SWORDS[id]) {
     // Vũ khí: Bảo kiếm (3 bậc Luyện Khí / Trúc Cơ + 3 bậc Kim Đan, M6)
     const [blade, edge, hilt, width] = SWORDS[id];
@@ -3925,6 +4069,35 @@ function drawItemIcon(id) {
       }
       s.circle(9.4, 10.6, 1, 0xffffff, 220);
       hole(12, 6.4);
+    } else if (id === "tu_sa_boi") {
+      // Tử Sa Bội (bộ VII Vọng Quan, B vẽ riêng 30/11): đồng hồ cát nhỏ hai nắp vàng, kính xanh nhạt chứa cát tím tủy (nửa trên còn ít, sợi mảnh chảy giữa, nửa dưới thành đụn); dây xỏ ở đỉnh
+      const hg = (x, y) => {
+        const dy = Math.abs(y - 13.8);
+        return Math.max(Math.abs(x - 12) - (1.1 + (dy / 6.8) * 5.2), dy - 6.8);
+      };
+      for (let y = 0; y < s.h; y++) {
+        for (let x = 0; x < s.w; x++) {
+          const d = hg(x + 0.5, y + 0.5);
+          if (d > 0) continue;
+          let col = d <= -1.1 ? 0xb8d0e0 : 0x3a4a5a; // kính / viền
+          if (d <= -1.1) {
+            const cx = Math.abs(x + 0.5 - 12);
+            if (y >= 10 && y < 13 && cx < 3.4 - (y - 10) * 0.6)
+              col = 0x8a4ab0; // cát nửa trên
+            else if (y >= 13 && y < 17 && cx < 0.9)
+              col = 0xb878f0; // sợi cát chảy
+            else if (y >= 18 && y + 0.5 >= 20.8 - Math.max(0, 5 - cx) * 0.95) col = 0x8a4ab0; // đụn cát
+          }
+          s.set(x, y, col);
+        }
+      }
+      s.set(9, 9, 0xffffff, 230); // ánh kính
+      s.set(9, 10, 0xffffff, 150);
+      s.rect(5.2, 5.2, 13.6, 2, 0x5a420e); // nắp trên (viền + vàng)
+      s.rect(5.6, 5.4, 12.8, 1.4, 0xe0c25a);
+      s.rect(5.2, 20.4, 13.6, 2, 0x5a420e); // nắp dưới
+      s.rect(5.6, 20.6, 12.8, 1.4, 0xe0c25a);
+      hole(12, 3.4);
     } else {
       // Giao Châu: giọt châu (tròn dưới, nhọn trên) có vòng vảy rồng và vệt sáng
       const drop = sdUnion(
@@ -4267,15 +4440,16 @@ function drawNpcSprite(id) {
       prop: "seaHammer",
       head: "netcap",
     },
-    // Thợ rèn Vọng Quan (#1663 lát 8-B1, ẢNH TẠM): lão thợ rèn sa mạc, áo nâu cát, búa lớn, băng trán (B vẽ riêng sau)
+    // Thợ rèn Vọng Quan (#1663 lát 8-B1, B vẽ riêng 30/11): lão thợ rèn sa mạc da rám nắng, khăn quấn đầu, kính cát che mắt, tạp dề da, búa đầu giáp hạt có ngạnh nhọn (khác thợ rèn Uy Vân: mũ rộng vành + búa sắt)
     tho_ren_vong_quan: {
-      robe: 0x8a6a3a,
-      trim: 0xe0c88a,
+      robe: 0x9a5a32,
+      trim: 0xe8d49a,
       hair: 0xc8b898,
       beard: true,
-      prop: "bigHammer",
-      head: "band",
-      bandColor: 0x4a3a1f,
+      prop: "sandHammer",
+      head: "turban",
+      skin: 0xd4a070,
+      goggles: true,
     },
     // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): dáng đầu + đạo cụ riêng (B 29/11)
     // Đô úy Uy Vân: mũ sắt chỏm lông đỏ, giáo dài
@@ -4347,7 +4521,7 @@ function drawNpcSprite(id) {
   s.ellipse(27, 27, 3, 2, cfg.trim);
 
   // Đầu & tóc
-  s.circle(18, 12, 6.5, 0xf2d7b6);
+  s.circle(18, 12, 6.5, cfg.skin ?? 0xf2d7b6);
   s.ellipse(18, 7.5, 7, 3.5, cfg.hair);
   s.circle(18, 4, 3.2, cfg.hair);
   s.rect(15, 3.5, 6, 2, 0xc9a24a);
@@ -4404,6 +4578,19 @@ function drawNpcSprite(id) {
     }
     s.rect(11.2, 8.2, 13.6, 1.6, 0x8fc0d8);
     s.rect(11.2, 9.6, 13.6, 0.7, 0x1f3a46);
+  } else if (cfg.head === "turban") {
+    // khăn quấn đầu sa mạc: khối khăn tròn nhiều vòng quấn chéo, nút búi trên đỉnh, ghim ngọc tím giữa trán, một đuôi khăn buông bên phải
+    s.ellipse(18, 6.6, 8.6, 5.2, 0xa88a58);
+    s.ellipse(18, 6.2, 7.6, 4.4, 0xe0cc9a);
+    s.circle(18, 2.4, 3.2, 0xe0cc9a);
+    s.line(11.4, 8.2, 20, 3, 0xa88a58, 1);
+    s.line(13.6, 9, 24.4, 4.4, 0xa88a58, 1);
+    s.line(11.4, 5.2, 16, 2.6, 0xa88a58, 1);
+    s.rect(11, 8.6, 14, 1.6, 0xa88a58); // vòng dưới cùng
+    s.circle(18, 8.4, 1.3, 0x8a4ab0); // ghim ngọc tím
+    s.set(17.6, 8, 0xe8d0ff);
+    s.tri(24.6, 7.6, 31, 15.6, 25.8, 15.4, 0xe0cc9a); // đuôi khăn buông
+    s.line(25.4, 8.6, 29.6, 14.6, 0xa88a58, 0.8);
   } else if (cfg.head === "scholar") {
     // khăn nho sinh
     s.rect(13.4, 1.6, 9.2, 5.6, 0x2b2623);
@@ -4430,6 +4617,17 @@ function drawNpcSprite(id) {
     s.rect(19, 12, 2, 2, 0x241c18);
     s.line(12, 14, 12, 22, cfg.trim, 1);
     s.line(24, 14, 24, 22, cfg.trim, 1);
+  }
+
+  if (cfg.goggles) {
+    // kính cát: dây da ngang trán, hai mắt kính hổ phách có điểm sáng, đồng tử vẫn thấy
+    s.rect(10.8, 11.2, 14.4, 1.6, 0x3a2a14);
+    for (const x of [15.6, 20.4]) {
+      s.circle(x, 12.6, 2.5, 0x3a2a14);
+      s.circle(x, 12.6, 1.8, 0xe0a040);
+      s.set(x - 0.6, 11.8, 0xfff0c0);
+      s.set(x, 13, 0x241c18);
+    }
   }
 
   // Pháp khí / đạo cụ đặc trưng từng NPC
@@ -4545,6 +4743,28 @@ function drawNpcSprite(id) {
     s.set(20, 6, 0xffd36b);
     s.set(36 - 1, 7, 0xff8a3a);
     s.set(19, 10, 0xff8a3a);
+  } else if (cfg.prop === "sandHammer") {
+    // Thợ rèn Vọng Quan: tạp dề da buộc ngang eo, búa đầu giáp hạt đen lục (mặt đập phẳng, một ngạnh nhọn chĩa lên), cán quấn vải cát, đai tím tủy, tia lửa tím
+    s.rect(12.4, 26, 11.2, 10, 0x4a2e18); // tạp dề
+    s.rect(13.2, 26.8, 9.6, 8.4, 0x6a4424);
+    s.line(14, 16, 14.6, 26.2, 0x4a2e18, 1);
+    s.line(22, 16, 21.4, 26.2, 0x4a2e18, 1);
+    for (const [x, y] of [
+      [14.4, 28.6],
+      [21.6, 28.6],
+    ])
+      s.set(x, y, 0xe8d49a);
+    s.line(28, 15, 28, 34, 0x5c3d24, 2.6);
+    for (const y of [21, 26, 31]) s.rect(26.8, y, 2.4, 1.6, 0xe0cc9a);
+    s.rect(21.5, 8, 13, 7, 0x24301f); // đầu búa
+    s.rect(22.4, 8.8, 11.2, 2.2, 0x6a7a5a);
+    s.rect(21.5, 13.4, 13, 1.6, 0x6a3a9a);
+    s.tri(26, 8, 30.4, 8, 31, 2.4, 0x24301f); // ngạnh chĩa lên
+    s.tri(27.2, 8, 29.8, 8, 30.6, 3.8, 0x3f5232);
+    s.set(31, 2.4, 0xb8f090);
+    s.set(20, 6, 0xc890f0);
+    s.set(35 - 1, 6, 0xb878f0);
+    s.set(19, 10, 0xb878f0);
   } else if (cfg.prop === "seaHammer") {
     // Thợ rèn Bến Vong Xuyên: búa rèn đầu sừng giao pha lê (xanh nhạt, gờ trắng), cán dày quấn gân giao, tia lửa ma xanh; lưới cá rách vắt vai trái
     s.line(28, 15, 28, 34, 0x5c3d24, 2.6);
