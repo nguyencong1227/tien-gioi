@@ -6114,14 +6114,23 @@ export const ui = {
     // các nút). Focus vào KHUNG chứ không vào nút: người vừa gục có thể còn đang nhấn Cách / Enter, nút mua / đầu thai không được ăn phím đó;
     // phải bấm mũi tên mới vào nút đầu tiên.
     modalStack.push("limbo-overlay", null);
-    if (overlay) overlay.focus();
-    limboRunner.run((p) => p.limbo.show(msg, callbacks), {
-      onFail: () =>
-        showToastLine(
-          { text: "Chưa tải được màn Hoàng Tuyền, hãy tải lại trang.", tone: "bad" },
-          8000,
-        ),
-    });
+    // Focus đặt SAU khi panel vẽ xong (không trước): `withFocusKept` coi khung màn đang focus là "một phần tử trong khung" và vẽ lại sẽ đẩy focus sang nút đầu tiên, đúng điều comment trên cấm
+    // (người vừa gục còn nhấn Cách / Enter sẽ bấm nhầm nút mua / đầu thai). Trước khi chunk về, `modalStack` đã chặn phím thế giới nên chưa cần focus.
+    limboRunner.run(
+      (p) => {
+        p.limbo.show(msg, callbacks);
+        if (overlay) overlay.focus();
+      },
+      {
+        onFail: () => {
+          if (overlay) overlay.focus();
+          showToastLine(
+            { text: "Chưa tải được màn Hoàng Tuyền, hãy tải lại trang.", tone: "bad" },
+            8000,
+          );
+        },
+      },
+    );
   },
 
   /** Server cập nhật chân linh sau khi mua */

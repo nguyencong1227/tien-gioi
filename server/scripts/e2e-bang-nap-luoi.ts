@@ -197,6 +197,17 @@ async function main() {
       "nội dung Hoàng Tuyền được vẽ sau khi chunk về",
     );
     check(
+      "Hoàng Tuyền (đường chờ chunk): focus ở KHUNG màn, KHÔNG ở nút nào (người vừa gục còn nhấn Cách / Enter không được bấm nhầm nút) và phím thế giới bị giữ",
+      (await T.ev(
+        `document.activeElement && document.activeElement.id === "limbo-overlay" && window.__ui.isKeyboardCaptured() === true`,
+      )) === true,
+      String(
+        await T.ev(
+          `document.activeElement && (document.activeElement.id || document.activeElement.tagName)`,
+        ),
+      ),
+    );
+    check(
       "Hoàng Tuyền có danh sách đá, xuất thân, chiêu khắc (di vật chỉ hiện món có trong túi nên không đếm)",
       (await T.ev(
         `["limbo-stone-list", "limbo-origin-list", "limbo-engrave-list"].every((id) => (document.getElementById(id)?.children.length ?? 0) > 0)`,
@@ -209,7 +220,7 @@ async function main() {
     );
     const limboSync = String(
       await T.ev(
-        `(() => { window.__ui.hideLimbo(); window.__debugLimbo(); const drawn = document.getElementById("limbo-sum-kills").textContent === "68 quái · 1 trùm"; const open = window.__ui.isLimboOpen(); window.__ui.hideLimbo(); return JSON.stringify({ drawn, open, closed: document.getElementById("limbo-overlay").hidden, open2: window.__ui.isLimboOpen() }); })()`,
+        `(() => { window.__ui.hideLimbo(); window.__debugLimbo(); const drawn = document.getElementById("limbo-sum-kills").textContent === "68 quái · 1 trùm" && document.activeElement && document.activeElement.id === "limbo-overlay"; const open = window.__ui.isLimboOpen(); window.__ui.hideLimbo(); return JSON.stringify({ drawn, open, closed: document.getElementById("limbo-overlay").hidden, open2: window.__ui.isLimboOpen() }); })()`,
       ),
     );
     const lb = JSON.parse(limboSync) as {
@@ -219,7 +230,7 @@ async function main() {
       open2: boolean;
     };
     check(
-      "chunk đã nạp: mở Hoàng Tuyền vẽ nội dung NGAY trong cùng lượt (đồng bộ)",
+      "chunk đã nạp: mở Hoàng Tuyền vẽ nội dung NGAY trong cùng lượt (đồng bộ) và focus ở khung màn",
       lb.drawn && lb.open,
       limboSync,
     );
