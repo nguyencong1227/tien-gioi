@@ -119,6 +119,7 @@ export function beginLimbo(w: World, sid: string, p: Player, c: PlayerCtrl) {
   c.frac = { hp: 0, mp: 0, exp: 0, expAt: 0 };
   applyStats(p, true, c.mult);
   w.events.toast(sid, { text: "Ngươi đã chết. Linh hồn về Hoàng Tuyền...", tone: "bad" });
+  sendFinalChoiceState(w, sid); // gục: sổ nhiệm vụ vừa xoá nên `canChoose` về false; luôn báo để client đang giữ `canChoose = true` cũ (hộp / nút HUD) không bị lệch (#1703 lát 10-E, B xin)
   w.onLimbo?.(sid);
 }
 

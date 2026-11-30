@@ -501,8 +501,8 @@ export const ITEMS: ItemDef[] = [
     type: "material",
     stack: 1,
     rarity: 3,
-    desc: "Chiếc ấn gỗ hòe nhẵn, không khắc gì cả. Ai giữ nó là người đã chọn không chọn thay ai: cánh cửa ra sao thì ra vậy, bến vẫn còn, người vẫn qua sông.",
-    color: 0xa8b898,
+    desc: "Chiếc ấn đá xám dựng ba bậc như bậc đá dưới chân cửa trời, trên cùng đặt một ngọn đèn nhỏ chưa tắt. Ai giữ nó là người đã chọn không chọn thay ai: cánh cửa ra sao thì ra vậy, bến vẫn còn, người vẫn qua sông.",
+    color: 0x9c9caa,
   },
   // Nguyên liệu Hóa Thần của Uy Vân Kinh (D1 #1466 lát D2, `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 5.1): hai món từ ma vật trong bãi; nguồn: Huyết Ảnh Tinh, Phi Cương Tủy (`NGUON_NOI_DUNG.md` mục 3).
   // Dùng để rèn hài và ngọc bội bộ V ở thợ rèn Mặc Lão Thiết (`recipes.ts`), nên không phải "nguyên liệu chết". Độ hiếm 3 như nguyên liệu Lang Hoang.

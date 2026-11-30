@@ -10,12 +10,15 @@ import {
   finalChoiceLine,
   finalChoiceOf,
   isFinalChoice,
+  socialCounterOf,
   socialTrack,
   type FinalChoiceId,
   type FinalChoiceStateMsg,
   type Soul,
 } from "@tien-gioi/shared";
 import type { PlayerCtrl, World } from "../world";
+import { giveItem } from "./inventory";
+import { spawnLoot } from "./loot";
 
 /** Lý do một lần chọn bị từ chối (chỉ để chọn lời báo và ghi nhật ký; KHÔNG đổi gì ở chân linh). */
 export type FinalChoiceRefusal = "bad" | "limbo" | "not_ready" | "already";
@@ -70,6 +73,41 @@ export function applyFinalChoice(soul: Soul, choice: FinalChoiceId, at: string):
     finalChoice: { choice, kiep: soul.kiep, at },
     social: socialTrack(soul.social, def.counter, 1).social,
   };
+}
+
+/**
+ * Lần chọn này có phải LẦN ĐẦU chân linh chọn `choice` không? Sổ "đã nhận vật phẩm kỷ niệm" CHÍNH là bộ đếm `choice:<id>` (kiểu `max`, không bao giờ giảm) trong kho chân linh: đọc TRƯỚC khi ghi
+ * (`applyFinalChoice` đặt nó = 1 trong cùng lần ghi), nên mỗi (linh hồn, lựa chọn) trao đúng MỘT lần; đổi ý sang lựa chọn khác ở kiếp sau thì món của lựa chọn mới được trao, món cũ không trao lại.
+ */
+export function isFirstChoice(soul: Soul, choice: FinalChoiceId): boolean {
+  const def = finalChoiceOf(choice);
+  return def !== undefined && socialCounterOf(soul.social, def.counter) < 1;
+}
+
+/**
+ * Có được trao vật phẩm kỷ niệm không, SAU khi đã dựng chân linh mới `next` từ bản cũ `prev`: lần đầu chọn `choice` VÀ sổ đã THẬT SỰ ghi (bộ đếm >= 1 ở `next`). Nếu sổ không ghi được
+ * (đầy khoá bộ đếm: `socialTrack` bỏ qua im lặng) thì KHÔNG trao: ưu tiên MẤT hơn nhân đôi, kiếp sau chọn lại cũng không có sổ để chặn nhân đôi.
+ */
+export function keepsakeDue(prev: Soul, next: Soul, choice: FinalChoiceId): boolean {
+  const def = finalChoiceOf(choice);
+  return (
+    def !== undefined &&
+    isFirstChoice(prev, choice) &&
+    socialCounterOf(next.social, def.counter) >= 1
+  );
+}
+
+/**
+ * Trao vật phẩm kỷ niệm của `choice` vào túi `sid` (một cái). Túi đầy thì món rơi dưới chân, chỉ chủ nhặt được trước (như thưởng trùm thế giới). Gọi SAU khi sổ "đã nhận" đã nằm trong kho chân linh.
+ * Trả id vật phẩm đã trao (hoặc `null` nếu lựa chọn / người chơi không hợp lệ).
+ */
+export function grantKeepsake(w: World, sid: string, choice: FinalChoiceId): string | null {
+  const def = finalChoiceOf(choice);
+  const p = w.state.players.get(sid);
+  if (!def || !p || !w.ctrl.has(sid)) return null;
+  const left = giveItem(w, sid, def.keepsakeId, 1);
+  if (left > 0) spawnLoot(w, def.keepsakeId, left, p.x, p.y, sid);
+  return def.keepsakeId;
 }
 
 /** Câu NPC `npcId` nói thêm theo lựa chọn HIỆN TẠI của chân linh người đang nói chuyện (chưa chọn / NPC không có câu -> `undefined`). */

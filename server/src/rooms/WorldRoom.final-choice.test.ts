@@ -270,6 +270,82 @@ describe("lựa chọn cuối qua phòng thật", () => {
     expect(socialCounterOf(s.social, "choice:mo_ra")).toBe(1);
   });
 
+  const countOf = (h: Hero, id: string) =>
+    ctrlOf(h).inv.reduce((n, sl) => n + (sl?.itemId === id ? sl.qty : 0), 0);
+
+  it("lần đầu chọn: trao ĐÚNG món kỷ niệm của lựa chọn đó (một cái), báo toast, lưu ngay, nhật ký kiểm toán có `keepsake`", async () => {
+    setAuditSink((l) => audits.push(l));
+    const h = await spawn();
+    await ready(h, 3);
+    choose(h, "mo_ra");
+    await until(() => countOf(h, "an_mo_ra") === 1, 4000, "món kỷ niệm vào túi");
+    expect(countOf(h, "an_phong_tiep") + countOf(h, "an_dung_nhin")).toBe(0);
+    expect(h.toasts.some((t) => t.tone === "good" && t.text.includes("Ấn Mở Ra"))).toBe(true);
+    const ev = audits
+      .map((l) => JSON.parse(l) as Record<string, unknown>)
+      .find((e) => e.ev === "story.final_choice");
+    expect(ev).toMatchObject({ choice: "mo_ra", keepsake: "an_mo_ra" });
+  });
+
+  it("kiếp sau chọn LẠI đúng lựa chọn cũ: KHÔNG trao lần hai (sổ là bộ đếm choice:<id>), dù túi đã trống; đổi sang lựa chọn khác thì trao món MỚI", async () => {
+    const h = await spawn();
+    await ready(h, 3);
+    choose(h, "mo_ra");
+    await until(() => countOf(h, "an_mo_ra") === 1, 4000, "món kiếp 3");
+    // kiếp 4: túi trống (mất theo kiếp), sổ nhiệm vụ dựng lại rồi trả lại nhiệm vụ cuối
+    ctrlOf(h).inv = ctrlOf(h).inv.map(() => null);
+    ctrlOf(h).quests.done = [];
+    await ready(h, 4);
+    choose(h, "mo_ra");
+    await until(async () => (await soulOf(h))?.finalChoice?.kiep === 4, 4000, "chọn lại kiếp 4");
+    await sleep(300);
+    expect(countOf(h, "an_mo_ra")).toBe(0); // không trao lại
+    // kiếp 5: đổi ý sang lựa chọn khác
+    ctrlOf(h).quests.done = [];
+    await ready(h, 5);
+    choose(h, "phong_tiep");
+    await until(() => countOf(h, "an_phong_tiep") === 1, 4000, "món của lựa chọn mới");
+    expect(countOf(h, "an_mo_ra")).toBe(0);
+  });
+
+  it("túi đầy: món kỷ niệm RƠI dưới chân (chủ là người chọn), sổ vẫn ghi; không mất, không nhân đôi", async () => {
+    const h = await spawn();
+    await ready(h, 3);
+    const full = { itemId: "hoi_huyet_dan", qty: 99 };
+    ctrlOf(h).inv = ctrlOf(h).inv.map(() => ({ ...full }));
+    choose(h, "dung_nhin");
+    const state = serverRoom(h.room).state;
+    const loot = await until(
+      () => [...state.loot.values()].find((l) => l.itemId === "an_dung_nhin"),
+      4000,
+      "món rơi dưới chân",
+    );
+    expect(loot.owner).toBe(h.room.sessionId);
+    expect(loot.qty).toBe(1);
+    expect(countOf(h, "an_dung_nhin")).toBe(0);
+    expect(socialCounterOf((await soulOf(h))!.social, "choice:dung_nhin")).toBe(1);
+  });
+
+  it("sổ KHÔNG ghi được (đầy 256 khoá bộ đếm): lựa chọn vẫn lưu nhưng KHÔNG trao món (ưu tiên mất hơn nhân đôi)", async () => {
+    const h = await spawn();
+    await ready(h, 3);
+    const counters: Record<string, number> = {};
+    for (let i = 0; i < 256; i++) counters[`boss:b${i}`] = 1; // khoá HỢP LỆ (họ `boss`), kho làm sạch (`sanitizeSocial`) không lọc mất
+    const s = await serverRoom(h.room).souls.update(key(h), (x) => ({
+      ...x,
+      social: { v: 1, pk: { won: 0, lost: 0 }, counters, ach: {}, title: null },
+    }));
+    expect(Object.keys(s.social!.counters)).toHaveLength(256); // kho giữ đủ 256 khoá
+    ctrlOf(h).soul = s;
+    choose(h, "mo_ra");
+    await until(async () => (await soulOf(h))?.finalChoice?.choice === "mo_ra", 4000, "đã lưu");
+    await sleep(300);
+    expect(socialCounterOf((await soulOf(h))!.social, "choice:mo_ra")).toBe(0); // sổ không ghi được
+    expect(countOf(h, "an_mo_ra")).toBe(0);
+    const state = serverRoom(h.room).state;
+    expect([...state.loot.values()].some((l) => l.itemId === "an_mo_ra")).toBe(false);
+  });
+
   it("vào phòng: người chơi chưa tới chương 10 KHÔNG nhận `finalChoiceState`; người đã chọn thì nhận đúng lựa chọn của mình (canChoose false). Tin lúc vào phòng tới client trước khi test kịp `onMessage`, nên bắt ở phía máy chủ (`sendTo`)", async () => {
     const sent: { type: string; msg: unknown }[] = [];
     const proto = WorldRoomCls.prototype as unknown as { sendTo: (...a: unknown[]) => void };
