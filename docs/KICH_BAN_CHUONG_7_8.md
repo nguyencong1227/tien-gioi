@@ -2,7 +2,7 @@
 
 > Lát 7-C / 8-C của issue **#1663** (mục 75 đợt 2, `docs/COT_TRUYEN.md` mục 6.3 và 6.4; checklist chung ở #1459). **Giai đoạn 1: chỉ tài liệu**, chưa có dòng dữ liệu nào. Dev A viết thay Dev E (Ornith đang tắt, 30/11/2026), theo khuôn `docs/KICH_BAN_CHUONG_5_6.md`. Giai đoạn 2 (nhập `quests*.ts`, `npcs.ts`, test) làm SAU, mỗi chương một PR (7-C rồi 8-C); người làm đọc mục 1 (số thật) và mục 6 (việc phải làm) trước.
 > Nguồn: chỉ bản sao `~/TT/van-kiep-tu-tien-clone` (tiếng Việt, không `ten_han`). Mọi mẩu lấy từ nguồn ghi khoá ở cột "Nguồn"; khi nhập dữ liệu mỗi mẩu một dòng ở `docs/NGUON_NOI_DUNG.md` mục 3 (`su_kien` cho lore / encounter, `du_lieu` cho nhân vật). Nhân vật "GỐC Tiên Giới" có TÊN ĐỀ XUẤT: đổi được trước giai đoạn 2, cần dòng Từ điển.
-> **Trạng thái (30/11/2026): bản 2 cho chương 7 (ĐÃ VÀO dữ liệu ở lát 7-C: năm NPC, ba nhiệm vụ chính, ba việc phụ, `manh_bia_vuc_sau`; test `trieu-khu-chuoi.test.ts`); chương 8 vẫn bản 1 (lát 8-C).** Bản đồ `trieu_khu` / `u_hon_dien` đã đăng ký (#1673); quái + trùm (7-A, 8-A), nguyên liệu + bộ VI / VII + thợ rèn (7-B1, 8-B1), chiêu (7-B2, 8-B2) đã vào dữ liệu hoặc đang chờ merge; hai bản đồ vẫn `monsterCap: {}` (lát 7-A3 / 8-A3 cho sinh quái) và `chuoi-truyen.test.ts` còn đánh dấu `chuaCoTruyen`. Hai NPC đã có: `tho_ren_ben_vong_xuyen` (Hải Lão Thiết, Triều Khư) và `tho_ren_vong_quan` (Sa Lão Thiết, U Hồn Điện).
+> **Trạng thái (30/11/2026): bản 2 cho chương 7 (ĐÃ VÀO dữ liệu ở lát 7-C: năm NPC, ba nhiệm vụ chính, ba việc phụ, `manh_bia_vuc_sau`; test `trieu-khu-chuoi.test.ts`); chương 8 CŨNG bản 2 (ĐÃ VÀO dữ liệu ở lát 8-C: năm NPC, ba nhiệm vụ chính, ba việc phụ, `manh_bia_chan_cua`; test `u-hon-dien-chuoi.test.ts`).** Bản đồ `trieu_khu` / `u_hon_dien` đã đăng ký (#1673); quái + trùm (7-A, 8-A), nguyên liệu + bộ VI / VII + thợ rèn (7-B1, 8-B1), chiêu (7-B2, 8-B2) đã vào dữ liệu hoặc đang chờ merge; hai bản đồ vẫn `monsterCap: {}` (lát 7-A3 / 8-A3 cho sinh quái) và `chuoi-truyen.test.ts` còn đánh dấu `chuaCoTruyen`. Hai NPC đã có: `tho_ren_ben_vong_xuyen` (Hải Lão Thiết, Triều Khư) và `tho_ren_vong_quan` (Sa Lão Thiết, U Hồn Điện).
 
 ## 1. Ràng buộc kỹ thuật (số thật, đo từ mã ngày 30/11/2026)
 
@@ -94,7 +94,7 @@ Tổng việc phụ chương 7: 730.000 / 1.440.115 (2,03 %).
 | `lai_buon_vong_quan` | Lái buôn **Mạc Thanh** | lái buôn cạn nước, giao việc phụ | nhân vật gốc, ý từ `ev.hd_mac_lai_buon_can_nuoc` |
 | `thu_bia_hat` | Lão giữ bia **Thạch Thủ** | Hạt tộc hóa hình, giữ bia ba nghìn năm, nói giọng nhỏ như cát chảy | nhân vật gốc, ý từ dã sử Hạt (`COT_TRUYEN.md` mục 3) |
 
-### 4.2. Chuỗi chính (3 nhiệm vụ; đề xuất 3.200.000 + 3.200.000 + 3.700.000 = tổng chuỗi 10.100.000, 4,68 % / 10 %)
+### 4.2. Chuỗi chính (3 nhiệm vụ; BẢN 2 (đã vào dữ liệu, lát 8-C): 3.200.000 + 3.200.000 + 3.700.000 = tổng chuỗi 10.100.000, 4,68 % / 10 %)
 
 | # | id dự kiến | Tên / giao | minRealm | Bước (tuần tự) | Nhịp truyện | Thưởng |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -109,8 +109,8 @@ Vật phẩm cốt truyện `manh_bia_chan_cua` (`material`, `sellPrice 0`): H�
 | id dự kiến | Tên / giao | minRealm | Gợi ý bước | Nguồn encounter | Thưởng tu vi |
 | --- | --- | --- | --- | --- | --- |
 | `hc_lai_buon_can_nuoc` | **Lái buôn cạn nước** / Lái buôn Mạc Thanh | {7,0} | kill Sa Hạt x25 + collect `nang_doc_hat` x10 đổi nước cho đoàn lái buôn lạc đường | `ev.hd_mac_lai_buon_can_nuoc` | 1.250.000 |
-| `hc_gieng_co` | **Giếng cổ giữa cát** / Lão giữ bia Thạch Thủ | {7,1} | kill Huyết Vĩ Hạt x25 + collect `gai_doc_hat_vuong` x6 dọn độc quanh giếng cổ | `ev.hd_mac_gieng_co` | 1.450.000 |
-| `hc_mo_than_giu_nuoc` | **Mộ thần giữ nước** / Kẻ trộm mộ Hồ Tam Chỉ | {7,2} | kill Thiên Độc Hạt x20 + collect `kim_vi_cat` x8 làm đường lui cho kẻ trộm mộ | `ev.hd_mac_mo_than_giu_nuoc` | 1.650.000 |
+| `hc_gieng_co` | **Giếng cổ giữa cát** / Lão giữ bia Thạch Thủ | {7,1} | kill **Cửu Tiết Hạt** x20 (bản 2: Huyết Vĩ Hạt không rơi gai độc) + collect `gai_doc_hat_vuong` x6 dọn đàn quanh giếng cổ | `ev.hd_mac_gieng_co` | 1.450.000 |
+| `hc_mo_than_giu_nuoc` | **Mộ thần giữ nước** / Kẻ trộm mộ Hồ Tam Chỉ | {7,2} | kill **Huyết Vĩ Hạt** x20 + collect **`nang_doc_hat`** x10 (bản 2: Thiên Độc Hạt không an toàn solo ở bậc nào) tẩm áo mở đường lui cho kẻ trộm mộ | `ev.hd_mac_mo_than_giu_nuoc` | 1.650.000 |
 
 Tổng việc phụ chương 8: 4.350.000 / 8.640.691 (2,01 %).
 

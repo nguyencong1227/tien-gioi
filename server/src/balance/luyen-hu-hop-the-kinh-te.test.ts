@@ -136,6 +136,30 @@ describe("nhiệm vụ chương 7 làm được MỘT MÌNH ở bậc nhận (c�
   });
 });
 
+describe("nhiệm vụ chương 8 làm được MỘT MÌNH ở bậc nhận (căn cứ `minRealm`, lát 8-C)", () => {
+  it("mọi bước kill quái THƯỜNG của chuỗi chính và việc phụ U Hồn Điện hạ được solo ở bậc `minRealm` (bước trùm là đội; Thiên Độc Hạt KHÔNG an toàn solo nên không được làm bước kill)", () => {
+    let dem = 0;
+    withLuyenHuHopThe(() => {
+      for (const q of QUESTS.filter(
+        (x) => x.id.startsWith("u_hon_dien_") || x.id.startsWith("hc_"),
+      )) {
+        const m = q.minRealm;
+        if (!m || m.realm !== 7) continue; // 8.1 nhận từ Luyện Hư, chỉ có bước reachRealm
+        for (const st of q.steps) {
+          if (st.kind !== "kill" || MONSTER_BY_ID[st.monster].boss) continue;
+          dem++;
+          expect(
+            huntRate(MONSTER_BY_ID[st.monster], 7, m.tier),
+            `${q.id}: hạ ${st.monster} solo ở Hợp Thể tầng ${m.tier}`,
+          ).not.toBeNull();
+        }
+      }
+    });
+    // 8.2 Cửu Tiết Hạt; việc phụ: Sa Hạt, Cửu Tiết Hạt, Huyết Vĩ Hạt (đếm cứng: thêm bước kill thì phải xét an toàn có chủ ý)
+    expect(dem).toBe(4);
+  });
+});
+
 describe("báo cáo Markdown", () => {
   it("hai mục có đề, ba tiểu mục, không NaN / Infinity / undefined", () => {
     const a = renderLuyenHuSau();

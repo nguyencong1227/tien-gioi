@@ -214,8 +214,14 @@ describe("Hợp Thể U Hồn Điện: nguyên liệu, bộ VII, thợ rèn Vọ
     const map = getMap(U_HON_DIEN_ID)!;
     expect(map.inTown(n.x, n.y)).toBe(true);
     expect(map.isBlockedPx(n.x, n.y)).toBe(false);
+    // từ lát 8-C: thợ rèn + năm NPC chương 8 (thợ rèn đứng đầu bảng vì khai trước)
     expect(NPCS.filter((x) => x.mapId === U_HON_DIEN_ID).map((x) => x.id)).toEqual([
       "tho_ren_vong_quan",
+      "quan_uy_vong_quan",
+      "bang_that",
+      "tho_mo_ho_tam_chi",
+      "lai_buon_vong_quan",
+      "thu_bia_hat",
     ]);
     expect(n.dialog).toHaveLength(5);
     for (const ten of [
