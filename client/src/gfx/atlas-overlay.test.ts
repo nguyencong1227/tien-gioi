@@ -132,7 +132,7 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
     for (const id of ["lac_ha", "trieu_khu"]) expect(packsOfMap(id)).not.toContain(HOP_THE_PACK);
   });
 
-  it("Kiếm Trạch (Đại Thừa, chương 9) có gói RIÊNG `atlas:dai_thua`: sáu quái thường, `maps` = `kiem_trach` (đã đăng ký ở #1718); không lẫn ba gói kia; chưa bản đồ nào xin gói", () => {
+  it("Kiếm Trạch (Đại Thừa, chương 9) có gói RIÊNG `atlas:dai_thua`: sáu quái thường + bốn trùm, `maps` = `kiem_trach` (đã đăng ký ở #1718); không lẫn ba gói kia; chưa bản đồ nào xin gói", () => {
     expect(DAI_THUA_PACK.packId).toBe("atlas:dai_thua");
     expect(DAI_THUA_PACK.image).toBe("atlas-dai_thua/atlas.png");
     expect(DAI_THUA_PACK.json).toBe("atlas-dai_thua/atlas.json");
@@ -143,6 +143,10 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
       "thiet_giap_am_binh",
       "am_tuong",
       "co_chien_khoi_loi",
+      "co_chien_khoi_tuong",
+      "doan_thien_chien_hon",
+      "van_kiem_oan_hon",
+      "ngu_to_tan_tran",
     ]);
     for (const k of DAI_THUA_PACK.kinds) {
       expect(HOA_THAN_KINDS).not.toContain(k);

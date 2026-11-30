@@ -2329,6 +2329,52 @@ const KHOI_BINH = {
     trim: 0xe0b860,
     aura: 0xe0b860,
   },
+  // ---- Ba trùm Kiếm Trạch dáng người / bóng người (#1703 lát 9-A2): cùng hàm, cỡ lớn (bán kính 30 / 30 / 34) ----
+  co_chien_khoi_tuong: {
+    k: 1.3,
+    form: "golem",
+    heavy: true,
+    helm: "plume",
+    weapon: "sword",
+    shield: true,
+    body: 0xa8b0bc,
+    plate: 0xd0d6de,
+    dark: 0x5a606c,
+    outline: 0x1c1f26,
+    glow: 0xff8a60,
+    trim: 0xb04848, // lông mào đỏ đã bạc
+    aura: 0xa8b0bc,
+  },
+  doan_thien_chien_hon: {
+    k: 1.3,
+    form: "ghost",
+    heavy: true,
+    helm: "plume",
+    weapon: "banner",
+    cape: true,
+    body: 0x5560a8,
+    plate: 0x8f98d8,
+    dark: 0x242a52,
+    outline: 0x0f1228,
+    glow: 0xb4b8ff,
+    trim: 0xa8665a, // lá cờ rách
+    aura: 0x5560a8,
+  },
+  van_kiem_oan_hon: {
+    k: 1.5,
+    form: "ghost",
+    colossus: true,
+    swords: true,
+    helm: "rough",
+    weapon: "none",
+    body: 0x7fa0c8,
+    plate: 0xc4dcf4,
+    dark: 0x30445e,
+    outline: 0x0f1826,
+    glow: 0xe8f8ff,
+    trim: 0xe0e8f0, // kiếm gãy cắm kín thân
+    aura: 0xaac8e8,
+  },
 };
 /** Khung (rộng x cao) của một loài `KHOI_BINH`: hệ số `k` nhân khung thiết kế 68x84, làm tròn. */
 const khoiFrame = (p) => [Math.round(68 * p.k), Math.round(84 * p.k)];
@@ -2538,6 +2584,20 @@ function drawKhoiBinh(shift, p) {
     );
     s.line(X(50), Y(56), X(54), Y(12), 0xffffff, Math.max(1, k), 150);
     box(43, 56, 13, 3.4, p.trim);
+  } else if (p.weapon === "banner") {
+    // cán cờ cắm xuống đất + lá cờ rách phất về phía sau (theo nhịp bước)
+    limb(
+      [
+        [51, 72],
+        [52, 40],
+        [52, 8],
+      ],
+      [2.6, 2.6, 2.6],
+      p.plate,
+    );
+    s.tri(X(52), Y(9), X(33), Y(12 + shift * 2), X(52), Y(28), p.outline);
+    s.tri(X(51), Y(10.4), X(35.4), Y(13 + shift * 2), X(51), Y(26.4), p.trim);
+    s.tri(X(40), Y(14 + shift), X(36), Y(25), X(47), Y(24), p.dark); // vết rách
   } else if (p.weapon === "tablet") {
     box(46, 20, 10, 14, p.trim);
     s.rect(X(48.4), Y(23), R(5), R(1.6), p.glow);
@@ -2546,6 +2606,37 @@ function drawKhoiBinh(shift, p) {
   } else if (p.colossus) {
     ball(48, 59 + hs, 8, p.plate);
     s.rect(X(44), Y(56 + hs), R(8), R(2), p.dark);
+  }
+  if (p.swords) {
+    // kiếm gãy cắm kín thân (bóng người cao ba trượng): mũi nhọn chĩa ra mọi hướng, so le theo nhịp bước
+    const stub = (x, y, deg, len) => {
+      const a = (deg * Math.PI) / 180;
+      const tx = x + Math.cos(a) * len;
+      const ty = y + Math.sin(a) * len;
+      const nx = -Math.sin(a) * 2.2;
+      const ny = Math.cos(a) * 2.2;
+      s.tri(X(x + nx - 1), Y(y + ny), X(x - nx - 1), Y(y - ny), X(tx), Y(ty), p.outline);
+      s.tri(
+        X(x + nx * 0.6),
+        Y(y + ny * 0.6),
+        X(x - nx * 0.6),
+        Y(y - ny * 0.6),
+        X(tx - Math.cos(a) * 1.2),
+        Y(ty - Math.sin(a) * 1.2),
+        p.trim,
+      );
+    };
+    for (const [x, y, deg, len] of [
+      [18, 40, -150, 13],
+      [26, 33, -110, 14],
+      [34, 36, -50, 13],
+      [38, 44, -20, 12],
+      [16, 52, 170, 12],
+      [24, 58, 120, 11],
+      [36, 56, 20, 11],
+      [30, 28, -90, 11],
+    ])
+      stub(x, y + hs * 0.6, deg + shift * 3, len);
   }
   if (p.shield) {
     box(40, 40 + hs, 11, 18, p.plate);
@@ -2652,6 +2743,92 @@ function drawKiemLinh(shift, p) {
   s.circle(X(29.4), Y(44.6 + hs), R(1.3), p.glow);
   s.circle(X(42), Y(26 - shift), R(1.4), p.aura, 170);
   s.circle(X(10), Y(58 + shift), R(1.2), p.aura, 150);
+  const out = new Surface(W, H);
+  out.blit(s, 0, pad);
+  return out;
+}
+
+/**
+ * Ngũ Tổ Tàn Trận (r40, trùm chương 9; #1703 lát 9-A2): trận nhãn còn sót của đại trận Ngũ Tổ, NĂM PHO TƯỢNG ĐỒNG năm sắc áo tổ sư đứng thành hàng cong trên bệ đá, cử động CÙNG MỘT NHỊP như một người
+ * (cả năm tay cùng giơ lên, cùng hạ xuống), sau lưng một vầng trận đồng khắc ngôi sao năm cánh. Gần như đứng yên (tốc độ 60). Khung 150x110, hình trong 130x104 (chừa lề phải cho tư thế lao).
+ */
+const NGU_TO = {
+  ngu_to_tan_tran: {
+    k: 1.0,
+    disc: 0xc8a050,
+    discDark: 0x7a5a28,
+    outline: 0x2a1c0c,
+    glow: 0xffe08a,
+    pedestal: 0x6a6258,
+    pedestalHi: 0x8e8678,
+    // áo năm sắc: đồng vàng, đồng xanh rỉ, đồng đỏ, thép lam, bạc trắng
+    robes: [0xc8a050, 0x5f9a82, 0xb25a44, 0x6f8fb8, 0xd8d2c0],
+    skin: 0xb48a50,
+  },
+};
+const nguToFrame = (p) => [Math.round(150 * p.k), Math.round(110 * p.k)];
+
+function drawNguTo(shift, p) {
+  const k = p.k;
+  const [W, H] = nguToFrame(p);
+  const pad = Math.max(3, Math.round(4 * k));
+  const s = new Surface(W, H - pad);
+  const X = (x) => x * k;
+  const Y = (y) => y * k;
+  const R = (r) => Math.max(0.6, r * k);
+  const lift = shift * 2; // cả năm tượng cùng một nhịp
+  s.ellipse(X(68), Y(98), R(60), R(5.4), 0x000000, 80);
+  // vầng trận đồng sau lưng: đĩa, vành, ngôi sao năm cánh
+  s.circle(X(68), Y(50), R(46), p.glow, 18);
+  s.circle(X(68), Y(50), R(40), p.outline);
+  s.circle(X(68), Y(50), R(38.6), p.disc);
+  s.circle(X(68), Y(50), R(33), p.discDark);
+  s.circle(X(68), Y(50), R(31.6), p.disc);
+  for (let i = 0; i < 5; i++) {
+    const a1 = (-90 + i * 144) * (Math.PI / 180);
+    const a2 = (-90 + (i + 1) * 144) * (Math.PI / 180);
+    s.line(
+      X(68 + Math.cos(a1) * 29),
+      Y(50 + Math.sin(a1) * 29),
+      X(68 + Math.cos(a2) * 29),
+      Y(50 + Math.sin(a2) * 29),
+      p.discDark,
+      Math.max(1, k * 1.8),
+    );
+  }
+  s.circle(X(68), Y(50), R(5), p.glow, 150);
+  // năm pho tượng trên hàng cong (giữa cao hơn hai bên)
+  for (let i = 0; i < 5; i++) {
+    const cx = 22 + i * 23;
+    const base = 92 - (i === 2 ? 0 : i === 1 || i === 3 ? 3 : 7);
+    const robe = p.robes[i];
+    s.rect(X(cx - 9) - 1, Y(base - 7) - 1, R(18) + 2, R(9) + 2, p.outline);
+    s.rect(X(cx - 9), Y(base - 7), R(18), R(9), p.pedestal);
+    s.rect(X(cx - 9), Y(base - 7), R(18), R(2), p.pedestalHi);
+    s.tri(
+      X(cx - 8) - 1,
+      Y(base - 7) + 1,
+      X(cx + 8) + 1,
+      Y(base - 7) + 1,
+      X(cx),
+      Y(base - 38),
+      p.outline,
+    );
+    s.tri(X(cx - 7), Y(base - 7), X(cx + 7), Y(base - 7), X(cx), Y(base - 36), robe);
+    s.rect(X(cx - 2), Y(base - 28), R(4), R(18), p.outline, 90);
+    s.circle(X(cx), Y(base - 43), R(6) + 1, p.outline);
+    s.circle(X(cx), Y(base - 43), R(6), p.skin);
+    s.rect(X(cx - 6), Y(base - 50), R(12), R(4), robe);
+    s.circle(X(cx - 2), Y(base - 43), R(1.2), p.glow);
+    s.circle(X(cx + 2), Y(base - 43), R(1.2), p.glow);
+    const hy = base - 30 - lift;
+    s.line(X(cx - 6), Y(base - 28), X(cx - 12), Y(hy), p.outline, Math.max(1.6, k * 3.4));
+    s.line(X(cx - 6), Y(base - 28), X(cx - 12), Y(hy), robe, Math.max(1, k * 2));
+    s.line(X(cx + 6), Y(base - 28), X(cx + 12), Y(hy), p.outline, Math.max(1.6, k * 3.4));
+    s.line(X(cx + 6), Y(base - 28), X(cx + 12), Y(hy), robe, Math.max(1, k * 2));
+    s.circle(X(cx - 12), Y(hy), R(1.8), p.glow, 200);
+    s.circle(X(cx + 12), Y(hy), R(1.8), p.glow, 200);
+  }
   const out = new Surface(W, H);
   out.blit(s, 0, pad);
   return out;
@@ -2896,6 +3073,7 @@ function drawMonsterFrame(id, step) {
     return drawKhoiBinh(shift, KHOI_BINH[id]);
   if (Object.prototype.hasOwnProperty.call(KIEM_LINH, id))
     return drawKiemLinh(shift, KIEM_LINH[id]);
+  if (Object.prototype.hasOwnProperty.call(NGU_TO, id)) return drawNguTo(shift, NGU_TO[id]);
   if (id === "phong_nha") {
     // Phong Nha (44x44): chim săn nanh thép, lông bạc xám, cánh dựng như lưỡi dao, mỏ và vuốt vàng kim (hệ kim, bắn đạn)
     const s = new Surface(44, 44);
@@ -6032,8 +6210,8 @@ function buildAtlas() {
   push("swordbeam", drawSwordBeam());
   push("dot", drawDot());
 
-  // Sắp xếp shelf packing vào atlas rộng 1024 (trước 30/11/2026: 640), cao vừa đủ (làm tròn 16, trần 2048 theo ngân sách M5 mục 8). Đổi 640 -> 1024 giữ nguyên diện tích mà hạ chiều cao 1968 -> ~1216 px:
-  // dư địa tới trần từ ~80 px lên ~830 px cho nội dung đợt 3 (icon + chân dung NPC); khung bí danh / gói quái không đổi.
+  // Sắp xếp shelf packing vào atlas rộng 1024 (trước 30/11/2026: 640), cao vừa đủ (làm tròn 16, trần 2048 theo ngân sách M5 mục 8). Đổi 640 -> 1024 giữ nguyên diện tích mà hạ chiều cao 1968 -> ~1232 px:
+  // dư địa tới trần từ ~80 px lên ~816 px cho nội dung đợt 3 (icon + chân dung NPC); khung bí danh / gói quái không đổi.
   const { png, json } = packAtlas(entries, { W: 1024, MAX_H: 2048, image: "atlas.png" });
   fs.writeFileSync(path.join(OUT_DIR, "atlas.png"), png);
   fs.writeFileSync(path.join(OUT_DIR, "atlas.json"), json);
@@ -6143,6 +6321,7 @@ const MONSTER_PACKS = [
   {
     // Kiếm Trạch (chương 9, #1703 lát 9-A1): sáu quái thường Đại Thừa (bốn trùm thêm ở lát 9-A2); thứ tự = thứ tự trong `game.ts`
     dir: "atlas-dai_thua",
+    W: 1024, // bốn trùm to: bề ngang 1024 để gói không vượt 1024 px cao
     monsters: [
       "am_binh",
       "co_chien_khoi_binh",
@@ -6150,6 +6329,11 @@ const MONSTER_PACKS = [
       "thiet_giap_am_binh",
       "am_tuong",
       "co_chien_khoi_loi",
+      // bốn trùm Kiếm Trạch (#1703 lát 9-A2)
+      "co_chien_khoi_tuong",
+      "doan_thien_chien_hon",
+      "van_kiem_oan_hon",
+      "ngu_to_tan_tran",
     ],
   },
 ];

@@ -37,7 +37,7 @@ describe("atlas.json / atlas.png (sinh bằng gen-assets.mjs)", () => {
     expect(png.readUInt32BE(20)).toBe(atlas.meta.size.h);
   });
 
-  it("atlas CHÍNH còn dư địa chiều cao >= 256 px dưới trần 2048 (rộng 1024 từ 30/11/2026: cao ~1216 px; ở rộng 640 đã 1968 px, hết chỗ cho icon / chân dung NPC đợt 3): vượt thì cân nhắc chuyển chân dung NPC sang gói tải theo nhu cầu", () => {
+  it("atlas CHÍNH còn dư địa chiều cao >= 256 px dưới trần 2048 (rộng 1024 từ 30/11/2026: cao ~1232 px; ở rộng 640 đã 1968 px, hết chỗ cho icon / chân dung NPC đợt 3): vượt thì cân nhắc chuyển chân dung NPC sang gói tải theo nhu cầu", () => {
     expect(atlas.meta.size.w).toBe(1024);
     expect(atlas.meta.size.h).toBeLessThanOrEqual(2048 - 256);
   });

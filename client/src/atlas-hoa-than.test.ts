@@ -124,6 +124,13 @@ const DAI_THUA = [
   "thiet_giap_am_binh",
   "co_chien_khoi_loi",
 ];
+/** Bốn trùm Kiếm Trạch (lát 9-A2), theo bán kính va chạm: Khôi Tướng r30 = Chiến Hồn r30 < Oán Hồn r34 < Ngũ Tổ Tàn Trận r40. */
+const TRUM_DAI_THUA = [
+  "co_chien_khoi_tuong",
+  "doan_thien_chien_hon",
+  "van_kiem_oan_hon",
+  "ngu_to_tan_tran",
+];
 const ONE_SHOT = Object.values(MON_ONE_SHOT).flatMap((s) => [...s.frames]);
 const SIZE: Record<string, [number, number]> = {
   lang_vuong: [64, 58],
@@ -164,6 +171,11 @@ const SIZE: Record<string, [number, number]> = {
   thiet_giap_am_binh: [68, 84],
   am_tuong: [51, 63],
   co_chien_khoi_loi: [75, 92],
+  // Bốn trùm Kiếm Trạch (bán kính 30 / 30 / 34 / 40): ba trùm dáng người nhân hệ số 1,3 / 1,3 / 1,5 trên khung 68x84; Ngũ Tổ Tàn Trận năm pho tượng khung ngang 150x110
+  co_chien_khoi_tuong: [88, 109],
+  doan_thien_chien_hon: [88, 109],
+  van_kiem_oan_hon: [102, 126],
+  ngu_to_tan_tran: [150, 110],
 };
 /** Loài mà atlas chính mượn hình lúc chưa có gói (khung bí danh, `gen-assets.mjs`). */
 const ALIAS_OF: Record<string, string> = {
@@ -202,6 +214,11 @@ const ALIAS_OF: Record<string, string> = {
   thiet_giap_am_binh: "thach_quy",
   am_tuong: "cuong_thi",
   co_chien_khoi_loi: "cot_tuong",
+  // Bốn trùm Kiếm Trạch (bí danh A chốt ở #1703 lát 9-A2)
+  co_chien_khoi_tuong: "cot_tuong",
+  doan_thien_chien_hon: "yeu_vuong",
+  van_kiem_oan_hon: "hac_giao",
+  ngu_to_tan_tran: "thien_han_vuong",
 };
 
 describe("các gói atlas quái (atlas:hoa_than, atlas:luyen_hu, atlas:hop_the, atlas:dai_thua): khung và kích thước", () => {
@@ -476,7 +493,15 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
   });
 
   it("Triều Khư, U Hồn Điện và Kiếm Trạch: khung chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng, như `drawMonsterPose`) KHÔNG cắt cụt đầu", () => {
-    for (const k of [...GIAO, ...HAI_LINH, ...TRUM_GIAO, ...HAT_THUONG, ...TRUM_HAT, ...DAI_THUA]) {
+    for (const k of [
+      ...GIAO,
+      ...HAI_LINH,
+      ...TRUM_GIAO,
+      ...HAT_THUONG,
+      ...TRUM_HAT,
+      ...DAI_THUA,
+      ...TRUM_DAI_THUA,
+    ]) {
       for (const n of ["0", "1"]) {
         const p = own(`mon-${k}-${n}`);
         let xMax = 0;
@@ -527,6 +552,45 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
       expect(area("co_chien_khoi_loi"), k).toBeGreaterThan(area(k));
     // hai gói riêng: không loài nào của Đại Thừa nằm ở gói khác (một loài chỉ thuộc MỘT gói)
     for (const k of DAI_THUA) expect(packOf(k).def.name, k).toBe("dai_thua");
+  });
+
+  it("Bốn trùm Kiếm Trạch: mỗi trùm một sắc đúng vai (Khôi Tướng xám thép, Chiến Hồn chàm, Oán Hồn xanh băng sáng, Ngũ Tổ vàng đồng), bốn trùm khác nhau, khác sáu quái thường và khác bí danh mượn", () => {
+    const c = (k: string) => meanColor(own(`mon-${k}-0`));
+    const lum = (k: string) => c(k).reduce((a, b) => a + b, 0);
+    const [kr, kg, kb] = c("co_chien_khoi_tuong");
+    expect(
+      Math.max(kr, kg, kb) - Math.min(kr, kg, kb),
+      "Khôi Tướng xám thép (ít sắc)",
+    ).toBeLessThan(25);
+    expect(lum("co_chien_khoi_tuong"), "Khôi Tướng sáng hơn Khôi Binh").toBeGreaterThan(
+      lum("co_chien_khoi_binh"),
+    );
+    const [hr, hg, hb] = c("doan_thien_chien_hon");
+    expect(hb, "Chiến Hồn chàm").toBeGreaterThan(hr + 25);
+    expect(hb).toBeGreaterThan(hg + 25);
+    const [or, og, ob] = c("van_kiem_oan_hon");
+    expect(ob, "Oán Hồn xanh băng").toBeGreaterThan(or + 25);
+    expect(og).toBeGreaterThan(or);
+    expect(lum("van_kiem_oan_hon"), "Oán Hồn sáng nhất bốn trùm").toBeGreaterThan(
+      Math.max(lum("co_chien_khoi_tuong"), lum("doan_thien_chien_hon"), lum("ngu_to_tan_tran")),
+    );
+    const [gr, gg, gb] = c("ngu_to_tan_tran");
+    expect(gr, "Ngũ Tổ vàng đồng").toBeGreaterThan(gb + 40);
+    expect(gg).toBeGreaterThan(gb + 25);
+    expect(new Set([...DAI_THUA, ...TRUM_DAI_THUA].map((k) => sha(own(`mon-${k}-0`)))).size).toBe(
+      10,
+    );
+  });
+
+  it("Bốn trùm Kiếm Trạch: diện tích khung tăng theo bán kính (Khôi Tướng r30 = Chiến Hồn r30 < Oán Hồn r34 < Ngũ Tổ r40) và MỖI trùm lớn hơn MỌI quái thường Đại Thừa", () => {
+    const area = (k: string) => own(`mon-${k}-0`).w * own(`mon-${k}-0`).h;
+    expect(area("co_chien_khoi_tuong")).toBe(area("doan_thien_chien_hon"));
+    expect(area("doan_thien_chien_hon")).toBeLessThan(area("van_kiem_oan_hon"));
+    expect(area("van_kiem_oan_hon")).toBeLessThan(area("ngu_to_tan_tran"));
+    for (const boss of TRUM_DAI_THUA)
+      for (const small of DAI_THUA)
+        expect(area(boss), `${boss} lớn hơn ${small}`).toBeGreaterThan(area(small));
+    for (const k of TRUM_DAI_THUA) expect(packOf(k).def.name, k).toBe("dai_thua");
   });
 
   it("tư thế bị đánh sáng hơn khung đứng (chớp trắng) và khung gục cuối mờ gần hết (tan thành điểm sáng)", () => {
