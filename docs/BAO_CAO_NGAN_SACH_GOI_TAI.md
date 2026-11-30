@@ -99,3 +99,41 @@ Cả hai không đáng đổi cấu hình: tree-shake của `shared/` đã hiệ
 4. Tổng và khởi động khớp `node client/scripts/check-perf-budget.mjs` trên cùng bản dựng: khởi động 216,7 KB, tổng mã 557,31 KB, map-files 18,72 KB (thư A ghi 556,8: lệch ~0,5 KiB, có thể do bản dựng khác; số ở đây là của `dcf731bd`).
 
 Script đo nằm ngoài repo (thư mục tạm của B, chưa đưa vào `client/scripts/`): nếu A muốn thì B thêm bản gọn vào repo ở một PR công cụ riêng, cùng test.
+
+## 6. Đo lại 30/11 cho đợt 3 (#1702): cắt chỉ-máy-chủ KHÔNG đủ, trần TỔNG cần quyết định
+
+> Dev B, trên `main` `1b6a81bf` (`npm run build -w client && npm run check:budget`): **tổng JS 549,31 / 560 KiB (còn 10,69), khởi động 207,77 / 220 KiB (còn 12,23)**. Thí nghiệm bằng build thật vào thư mục tạm (plugin `transform` cắt khối dữ liệu, gzip mức 9 từng chunk như `check-perf-budget.mjs`); chưa đổi mã nào của repo.
+
+### 6.1 Điều kiện nền: trần TỔNG tính MỌI chunk
+
+`checkTotalJsGzip` (`client/scripts/check-perf-budget.mjs`) cộng mọi tệp `.js` trong `dist/assets` trừ `map-files-*` (#1097 / #1283: chặn việc "giấu" mã vào chunk tải sau). Hệ quả: **nạp lười (P2) chỉ giảm gói KHỞI ĐỘNG, KHÔNG giảm tổng**. Tổng chỉ giảm khi bỏ HẲN mã / dữ liệu khỏi gói.
+
+### 6.2 Cắt dữ liệu chỉ máy chủ: nhỏ hơn dự đoán
+
+Dữ liệu lặp (id, hệ số, bảng rơi) nén gzip rất tốt nên phần trăm chữ là cái ăn byte, không phải số. Trần LÝ THUYẾT (bỏ cả bảng, KHÔNG dùng được vì client còn đọc một phần) và mức thực tế:
+
+| Ứng viên (`shared/src`)                                   | Client còn đọc                                                                 | Bỏ cả bảng (trần lý thuyết) | Bỏ trường chỉ máy chủ (thực tế) |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------- | ------------------------------- |
+| `BOSSES` (`bosses.ts`)                                    | `boss-bar.ts`: `abilities[].{id,name,element,shape.t,shape.interruptPct}`, `phases[].fromHp` | -2,60 KiB                   | -0,93 KiB (số, hồi chiêu, trọng số, `enrage`, `onEnter`...) |
+| `MONSTERS` (`game.ts`)                                    | hp, speed, radius, name, element, boss, level, color                           | không bỏ được               | -0,98 KiB (`atk`, `exp`, `aggro`, `attackCd`, `slam`, `behavior`...) |
+| `DROP_TABLES` (`items.ts`)                                | `quest-nav.ts`: `itemId` + `chance` (tìm quái rơi đồ)                          | -2,04 KiB                   | -0,16 KiB (chỉ `min` / `max`)   |
+| `SECT_QUESTS` + `SECT_SHOP` (`sect-depth.ts`)             | `sect-hall.ts`: tên, giá, tra theo id                                          | -1,33 KiB                   | chưa đo (ước <= 0,5)            |
+| `QuestDef` (`quests.ts`, sau khi bỏ `talk`)               | cả `title` / `desc` / `steps` / `rewards` (sổ nhiệm vụ)                        | không bỏ được               | 0                               |
+
+Cộng thực tế ~ **-2,5 đến -3,5 KiB** tổng (và về khởi động tương đương, vì cả `shared/src` nằm ở `index-*.js`).
+
+### 6.3 Đòn bẩy khác đã đo
+
+| Thử                                                                                                         | Tổng mã | Giảm   | Ghi chú                                                                 |
+| ----------------------------------------------------------------------------------------------------------- | ------- | ------ | ----------------------------------------------------------------------- |
+| terser `compress.passes: 2`                                                                                 | 548,97  | -0,34  | an toàn                                                                 |
+| terser `passes: 3` + `ecma: 2020` + `module: true`                                                          | 548,80  | -0,51  | an toàn                                                                 |
+| terser `pure_getters: true`                                                                                 | 547,43  | -1,88  | RỦI RO: có thể bỏ nhầm lần đọc getter có hiệu ứng phụ (chưa kiểm Phaser); phải chạy E2E Chrome         |
+| terser `passes: 3` + `unsafe_*` + `pure_getters`                                                            | 543,90  | -5,41  | RỦI RO như trên (khởi động chỉ giảm 0,33: phần lớn rơi ngoài `index-*.js`, tức Phaser / WorldScene)           |
+| Phaser dựng tuỳ biến (cờ `PLUGIN_CAMERA3D` / `PLUGIN_FBINSTANT`)                                           | -       | 0      | bản `phaser-arcade-physics.min.js` chính thức ĐÃ tắt hai plugin này (0 chỗ khớp `Sprite3D` / `FacebookInstantGamesPlugin`) |
+
+### 6.4 Kết luận cho đợt 3
+
+- Mục tiêu "tổng còn >= 25 KiB dưới 560" của #1702 **không đạt được chỉ bằng cắt**: tối đa ~ -3,5 (an toàn) tới ~ -9 KiB (kèm terser rủi ro) so với ~ +15 KiB ước tính cho chương 9-10 (xem mục 2: ~ +15 KiB mỗi cặp chương).
+- **Gói khởi động** thì P2 (nạp lười bảng UI, ước -14,5 KiB, chưa đo lại) cứu được: đó là trần sẽ chạm trước vì cả `shared/src` nằm ở `index-*.js`.
+- Để các lát dữ liệu đợt 3 vào được cần MỘT trong ba quyết định của A (B không tự làm vì `perf-budget.json` là hợp đồng ngân sách): (a) thêm trần RIÊNG cho chunk UI nạp lười (như `mapFilesGzipKb` ở #1283: chunk nạp theo yêu cầu không tải lúc khởi động) và tách khỏi trần TỔNG; (b) nâng `totalJsGzipKb` một lượng gắn với đúng phần đã chuyển sang chunk lười; (c) giữ trần và giới hạn lượng nội dung đợt 3.
