@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MONSTER_BY_ID, getMap } from "@tien-gioi/shared";
 import { MON_ONE_SHOT, monAnimKey } from "./anim/mon-anim";
 import {
+  DAI_THUA_PACK,
   HOA_THAN_ATLAS_KEY,
   HOA_THAN_KINDS,
   HOA_THAN_MAPS,
@@ -129,6 +130,32 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
     expect(packsOfMap("u_hon_dien")).toEqual([HOP_THE_PACK]);
     // bản đồ cũ KHÔNG xin gói Hợp Thể (người chơi chưa tới chương 8 không tải hình của nó)
     for (const id of ["lac_ha", "trieu_khu"]) expect(packsOfMap(id)).not.toContain(HOP_THE_PACK);
+  });
+
+  it("Kiếm Trạch (Đại Thừa, chương 9) có gói RIÊNG `atlas:dai_thua`: sáu quái thường, `maps` TẠM RỖNG (bản đồ chưa đăng ký); không lẫn ba gói kia; chưa bản đồ nào xin gói", () => {
+    expect(DAI_THUA_PACK.packId).toBe("atlas:dai_thua");
+    expect(DAI_THUA_PACK.image).toBe("atlas-dai_thua/atlas.png");
+    expect(DAI_THUA_PACK.json).toBe("atlas-dai_thua/atlas.json");
+    expect(DAI_THUA_PACK.kinds).toEqual([
+      "am_binh",
+      "co_chien_khoi_binh",
+      "kiem_linh",
+      "thiet_giap_am_binh",
+      "am_tuong",
+      "co_chien_khoi_loi",
+    ]);
+    for (const k of DAI_THUA_PACK.kinds) {
+      expect(HOA_THAN_KINDS).not.toContain(k);
+      expect(LUYEN_HU_PACK.kinds).not.toContain(k);
+      expect(HOP_THE_PACK.kinds).not.toContain(k);
+      expect(packOfKind(k)).toBe(DAI_THUA_PACK);
+      expect(MONSTER_BY_ID[k], `loài ${k} có thật`).toBeDefined();
+    }
+    // `kiem_trach` chưa đăng ký: khai nó ở `maps` sẽ làm đỏ ca "mọi id ở maps là bản đồ có thật"; đăng ký xong thì đổi ca này thành `toEqual(["kiem_trach"])`
+    expect(getMap("kiem_trach")).toBeUndefined();
+    expect(DAI_THUA_PACK.maps).toEqual([]);
+    for (const id of ["lac_ha", "trieu_khu", "u_hon_dien"])
+      expect(packsOfMap(id)).not.toContain(DAI_THUA_PACK);
   });
 
   it("monAtlasKey: loài Luyện Hư chỉ dùng khoá của gói Luyện Hư; gói Hóa Thần đã nạp mà gói Luyện Hư chưa thì VẪN atlas chính (không lẫn khung giữa hai gói)", () => {
