@@ -362,6 +362,36 @@ export const AMBUSH_SCENES: readonly AmbushScene[] = [
     tiers: ["leader"],
     source: "/content/encounters/chung.yaml#ev.ma_tu_ra_tay",
   },
+  // === TRIỀU KHƯ (bến sông chìm, thuyền ma, giao): Luyện Hư (A nhập thay D / E / G, #1663 lát chặn đường; `docs/KICH_BAN_CHUONG_7_8.md` mục 5). Hai cảnh phủ ba mức: cảnh thứ hai dùng chung cho tinh anh và cầm đầu. ===
+  {
+    id: "trieu_khu_thuyen_ma_cap_ben",
+    text: "Đêm sương, một con thuyền buồm đen cập bãi Triều Khư, không nghe tiếng mái chèo, đèn trên cột cháy xanh. Một bóng người áo còn nhỏ nước đứng ở mũi thuyền, vẫy ngươi lên: thuyền sắp nhổ neo về cố hương. Mặt hắn chỉ còn hai hốc mắt đầy nước.",
+    mapIds: ["trieu_khu"],
+    tiers: ["normal"],
+    source: "/content/encounters/hoang_da/hai_dao.yaml#ev.hd_dao_thuyen_ma",
+  },
+  {
+    id: "trieu_khu_giu_nguoi_doi_chuoc",
+    text: "Trên bãi đá nhỏ ở Triều Khư, kẻ canh bến trói một thương nhân vào cột buồm gãy, đòi thương hội mang tiền chuộc tới trước khi triều lên. Triều mà lên, nước ngập tới cổ. Ngươi vừa đi ngang thì bọn chúng quay lại, tay đã đặt lên chuôi đao.",
+    mapIds: ["trieu_khu"],
+    tiers: ["elite", "leader"],
+    source: "/content/encounters/hoang_da/hai_dao.yaml#ev.hd_dao_hai_tac_giu_nguoi",
+  },
+  // === U HỒN ĐIỆN (sa mạc Hạt tộc, trạm Vọng Quan): Hợp Thể ===
+  {
+    id: "u_hon_dien_nguoi_dao_mo_bi_truy",
+    text: 'Giữa đồi cát ở U Hồn Điện có cái hố sập mới toanh, một người thò nửa thân lên, cát lấp tới ngực, tay nắm chặt mảnh da dê vẽ đường nét chi chít. Hắn xưng nghề đào mộ: "Kéo ta lên, mảnh này chia đôi, ta thề." Cát quanh hố bỗng rung lên: thứ gì đó đã đánh hơi thấy cả hai người.',
+    mapIds: ["u_hon_dien"],
+    tiers: ["normal"],
+    source: "/content/encounters/hoang_da/hoang_mac.yaml#ev.hd_mac_nguoi_dao_mo",
+  },
+  {
+    id: "u_hon_dien_phan_do_cho_chet",
+    text: 'Bên cột đá giữa cát ở U Hồn Điện, một kẻ tóc bết máu ngồi chờ, phản đồ bị tông môn treo thưởng khắp nơi. Hắn chìa cổ ra: "Đằng nào cũng chết. Để người lạ lĩnh thưởng còn hơn để sư huynh ta lĩnh." Ngươi chưa kịp đáp thì hắn cười: "Khoan. Nghĩ lại thì chết một mình buồn quá."',
+    mapIds: ["u_hon_dien"],
+    tiers: ["elite", "leader"],
+    source: "/content/encounters/hoang_da/hoang_mac.yaml#ev.hd_mac_phan_do_cho_chet",
+  },
 ];
 /**
  * Bảng kẻ chặn đường thật (CD5b #1065; A nhập vì D / E / G chưa kịp, chọn từ THỰC ĐƠN do `server/src/balance/chan-duong.ts` đo: người chơi đúng bậc `minStep` mặc đồ tốt nhất chỉ đánh thường, thắng
@@ -676,6 +706,86 @@ export const AMBUSH_FOES: readonly AmbushFoeGroup[] = [
     maxStep: 21,
     tier: "leader",
     foes: [{ kind: "hac_giao", count: 1 }],
+  },
+  // === LUYỆN HƯ (bậc 22-24; trần cấp 24) và HỢP THỂ (bậc 25-27; trần cấp 27): A đo bằng `chan-duong.ts` ở bậc đầu của cảnh giới (bậc 22 / 25, ca khó nhất). Tinh anh nhân chỉ số nên loài cấp sát
+  // trần thường THUA 0 % (ở bậc 22: Hàn Giao Ấu, Nịch Hồn, Huyết Mị...; ở bậc 25: Sa Hạt, Huyết Mị, Huyết Sát Chân Truyền...), và luật cũ (`ambush-data.test.ts`) bắt tinh anh từ Kim Đan dùng loài cấp <= 7:
+  // chọn Hôi Lang x3 / Hắc Hổ x3 (thắng 100 % ở cả hai bậc, 8 s / 5 s, như tiền lệ Hóa Thần). Chỉ nhận bầy thắng 100 % ở CẢ HAI cách chơi: "biết bỏ chạy" cũng thắng nghĩa là không trận nào tụt khí huyết
+  // dưới 25 %; bầy chỉ thắng "tới cùng" mà bị ép bỏ chạy ở mọi trận (đôi Nịch Hồn, Hàn Giao Ấu tinh anh ở bậc 25) thì bỏ. Kẻ cầm đầu dùng trùm dưới trần: Triều Khư là Hắc Giao (cấp 18, 60 s), U Hồn Điện là
+  // Huyết Hải Lão Ma (cấp 22, 47 s). Trùm của chính hai bản đồ KHÔNG dùng: Trầm Uyên Lão Giao (25), Long Huyết Giao Vương (26) và Giao Hoàng (27) vượt trần 24 của Triều Khư; ở U Hồn Điện (trần 27) Giao Hoàng
+  // không thắng nổi ở bậc 25, Long Huyết Giao Vương 110 s, Trầm Uyên Lão Giao 73 s (ngoài khung 30-70 s), Tử Sa Hạt Vương (28) vượt trần. Cảnh và loài ghép lỏng như các bản đồ trước (D / E tinh chỉnh sau). ===
+  // === TRIỀU KHƯ ===
+  {
+    id: "trieu_khu_nich_hon_len_thuyen",
+    name: "Nịch Hồn Lên Thuyền Ma",
+    mapId: "trieu_khu",
+    minStep: 22,
+    maxStep: 24,
+    tier: "normal",
+    foes: [{ kind: "nich_hon", count: 1 }],
+  },
+  {
+    id: "trieu_khu_hai_u_linh_don_khach",
+    name: "Hải U Linh Đón Khách",
+    mapId: "trieu_khu",
+    minStep: 22,
+    maxStep: 24,
+    tier: "normal",
+    foes: [{ kind: "hai_u_linh", count: 1 }],
+  },
+  {
+    id: "trieu_khu_soi_canh_nguoi_troi",
+    name: "Bầy Hôi Lang Canh Người Bị Trói",
+    mapId: "trieu_khu",
+    minStep: 22,
+    maxStep: 24,
+    tier: "elite",
+    foes: [{ kind: "lang", count: 3 }],
+  },
+  {
+    id: "trieu_khu_giao_chan_ben",
+    name: "Hắc Giao Chắn Bến Triều",
+    mapId: "trieu_khu",
+    minStep: 22,
+    maxStep: 24,
+    tier: "leader",
+    foes: [{ kind: "hac_giao", count: 1 }],
+  },
+  // === U HỒN ĐIỆN ===
+  {
+    id: "u_hon_dien_sa_hat_doi",
+    name: "Đôi Sa Hạt Truy Kẻ Trộm Mộ",
+    mapId: "u_hon_dien",
+    minStep: 25,
+    maxStep: 27,
+    tier: "normal",
+    foes: [{ kind: "sa_hat", count: 2 }],
+  },
+  {
+    id: "u_hon_dien_thiet_giap_gac_mo",
+    name: "Thiết Giáp Hạt Gác Hố Mộ",
+    mapId: "u_hon_dien",
+    minStep: 25,
+    maxStep: 27,
+    tier: "normal",
+    foes: [{ kind: "thiet_giap_hat", count: 1 }],
+  },
+  {
+    id: "u_hon_dien_ho_bam_phan_do",
+    name: "Ba Hổ Bám Theo Phản Đồ",
+    mapId: "u_hon_dien",
+    minStep: 25,
+    maxStep: 27,
+    tier: "elite",
+    foes: [{ kind: "ho", count: 3 }],
+  },
+  {
+    id: "u_hon_dien_lao_ma_cho_chet",
+    name: "Huyết Hải Lão Ma Giữa Cát",
+    mapId: "u_hon_dien",
+    minStep: 25,
+    maxStep: 27,
+    tier: "leader",
+    foes: [{ kind: "huyet_hai_lao_ma", count: 1 }],
   },
 ];
 
