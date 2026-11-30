@@ -246,9 +246,15 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     expect(src).toMatch(/import type \* as UiPanels from "\.\/ui-panels"/);
   });
 
-  it("module CHỈ tab Kho đồ / Nội vụ dùng (sect-vault, sect-hall, sect-hall-ui) nằm trong chunk lười, KHÔNG trong bao đóng tĩnh của main.ts (đây là chỗ ăn byte của #1702 P2 PR 2)", () => {
+  it("module CHỈ tab Kho đồ / Nội vụ và màn Hoàng Tuyền dùng (sect-vault, sect-hall, sect-hall-ui, rebirth-choice, engrave) nằm trong chunk lười, KHÔNG trong bao đóng tĩnh của main.ts (đây là chỗ ăn byte của #1702 P2 PR 2)", () => {
     const fromPanels = new Set([...staticClosure(path.join(here, "ui-panels.ts"))].map(rel));
-    for (const f of ["sect-vault.ts", "sect-hall.ts", "sect-hall-ui.ts"]) {
+    for (const f of [
+      "sect-vault.ts",
+      "sect-hall.ts",
+      "sect-hall-ui.ts",
+      "rebirth-choice.ts",
+      "engrave.ts",
+    ]) {
       expect(fromPanels.has(f), `${f} phải nằm trong chunk lười`).toBe(true);
       expect(
         startup.has(f),
