@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **42 quái**, **220 dòng rơi đồ**.
+> Trạng thái: **42 quái**, **235 dòng rơi đồ**.
 
 ---
 
@@ -87,6 +87,11 @@
 | **Mảnh sổ huyết trận** | `manh_so_tran` | Nguyên liệu | Tiên phẩm | Huyết Mị 30%, Huyết Ảnh 30% |
 | **Huyết Ảnh Tinh** | `huyet_anh_tinh` | Nguyên liệu | Tiên phẩm | Huyết Mị 35%, Huyết Ảnh 40%, Huyết Hải Lão Ma 80%, Huyết Ma Hộ Pháp 100% |
 | **Tủy Phi Cương** | `tuy_phi_cuong` | Nguyên liệu | Tiên phẩm | Cương Thi 45%, Huyết Sát Chân Truyền 40%, Huyết Hải Lão Ma 60%, Huyết Ma Hộ Pháp 100% |
+| **Gân Giao Hàn** | `gan_giao_han` | Nguyên liệu | Tiên phẩm | Hàn Giao Ấu 55%, Huyền Băng Giao 40%, Hàn Giao Hộ Vệ 35% |
+| **Lân Giao Long** | `lan_giao_long` | Nguyên liệu | Tiên phẩm | Huyền Băng Giao 45%, Hàn Giao Hộ Vệ 55%, Trầm Uyên Lão Giao 80%, Long Huyết Giao Vương 80%, Giao Hoàng 100% |
+| **Sừng Giao Long** | `giac_giao_long` | Nguyên liệu | Tiên phẩm | Trầm Uyên Lão Giao 60%, Giao Hoàng 100% |
+| **Cốt Long Huyết** | `cot_long_huyet` | Nguyên liệu | Thần phẩm | Long Huyết Giao Vương 100%, Giao Hoàng 100% |
+| **Xác Trầm Hồ** | `xac_tram_ho` | Nguyên liệu | Tiên phẩm | Nịch Hồn 50%, Hải U Linh 45%, Thủy Thi 55% |
 | **Thượng Hồi Huyết Đan** | `thuong_hoi_huyet_dan` | Đan dược | Tiên phẩm | Hàn Lang 3%, Cốt Tượng 4%, Độc Tước 5%, Thiên Hàn Vương 100%, Dã Lang 6%, Hắc Phong Lang 6%, Huyết Nguyệt Lang 7%, Xích Diễm Lang 8%, Thương Nguyệt Lang 10%, Ngân Nguyệt Lang 10%, Lang Vương 60%, Thiên Lang Vương 100%, Luyện Huyết Đệ Tử 6%, Ngạ Quỷ 6%, Cương Thi 8%, Huyết Mị 8%, Huyết Ảnh 7%, Huyết Sát Chân Truyền 10%, Huyết Hải Lão Ma 60%, Huyết Ma Hộ Pháp 100%, Hàn Giao Ấu 6%, Nịch Hồn 6%, Hải U Linh 7%, Thủy Thi 8%, Huyền Băng Giao 8%, Hàn Giao Hộ Vệ 10%, Trầm Uyên Lão Giao 50%, Long Huyết Giao Vương 60%, Giao Hoàng 100% |
 | **Thượng Hồi Linh Đan** | `thuong_hoi_linh_dan` | Đan dược | Tiên phẩm | Phong Nha 3%, Độc Tước 5%, Thiên Hàn Vương 100%, Dã Lang 5%, Hắc Phong Lang 6%, Huyết Nguyệt Lang 5%, Xích Diễm Lang 6%, Thương Nguyệt Lang 8%, Ngân Nguyệt Lang 8%, Lang Vương 50%, Thiên Lang Vương 100%, Luyện Huyết Đệ Tử 6%, Ngạ Quỷ 5%, Cương Thi 6%, Huyết Mị 6%, Huyết Ảnh 6%, Huyết Sát Chân Truyền 8%, Huyết Hải Lão Ma 50%, Huyết Ma Hộ Pháp 100%, Hàn Giao Ấu 5%, Nịch Hồn 6%, Hải U Linh 6%, Thủy Thi 6%, Huyền Băng Giao 6%, Hàn Giao Hộ Vệ 8%, Trầm Uyên Lão Giao 40%, Long Huyết Giao Vương 50%, Giao Hoàng 100% |
 | **Hỏa Vân Kiếm Pháp** | `kinh_hoa_van_kiem` | Kinh quyển | Linh phẩm | Hắc Hổ 1,2% |

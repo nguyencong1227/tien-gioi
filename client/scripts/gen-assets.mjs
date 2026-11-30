@@ -2751,6 +2751,7 @@ const SWORDS = {
   hac_giao_kiem: [0x24465f, 0x6fc3e6, 0x16222f, 3.4],
   han_vu_kiem: [0x6fa9cf, 0xf2fbff, 0x2c4a6a, 2.6], // Nguyên Anh (M7.5c): lưỡi băng mảnh, mép trắng
   kiem_nanh_nguyet: [0xc4cfe0, 0xffffff, 0x3a4658, 2.8], // Hóa Thần (D1 lát A2): bảng màu dự phòng; hình RIÊNG đao cong nanh trăng ở nhánh `kiem_nanh_nguyet` (B 29/11)
+  kiem_giac_giao: [0xcfe6f2, 0xffffff, 0x2f5f95, 3.0], // Luyện Hư (#1663 lát 7-B1, ẢNH TẠM bằng bảng màu): lưỡi băng xanh pha lê, mép trắng
 };
 const ROBES = {
   tho_nhung_bao: [0xe9e1cf, 0x4ba368],
@@ -2761,6 +2762,7 @@ const ROBES = {
   giao_lan_bao: [0x1d3550, 0x6fc3e6],
   han_lang_bao: [0x7fa6c8, 0x1f4f8f], // Nguyên Anh (M7.5c): vải xanh băng đậm hơn nền ô túi
   bao_huyet_nguyet: [0xa85a4a, 0xe8c25a], // Hóa Thần (D1 lát A2): bảng màu dự phòng; hình RIÊNG áo choàng cổ lông sói + trăng khuyết ở nhánh `bao_huyet_nguyet` (B 29/11)
+  bao_lan_giao: [0x2f5f95, 0x8fc0d8], // Luyện Hư (#1663 lát 7-B1, ẢNH TẠM): áo lân giao xanh huyền, viền gân giao
 };
 const TALISMANS = {
   lang_nha_phu: [0x9c9585, 0x9fd0ea],
@@ -2771,6 +2773,7 @@ const TALISMANS = {
   giao_long_phu: [0x2e5a7a, 0x6fc3e6],
   phong_nha_phu: [0x9aa0ab, 0xe8c25a], // Nguyên Anh (M7.5c): phù thép, linh văn vàng kim
   phu_hon_thien_lang: [0x7fb8aa, 0xeaf6f2], // Hóa Thần (D1 lát A2): bảng màu dự phòng; hình RIÊNG phù mặt sói ở nhánh `phu_hon_thien_lang` (B 29/11)
+  phu_cot_long: [0xb87a6a, 0xf2d6c8], // Luyện Hư (#1663 lát 7-B1, ẢNH TẠM): phù khắc trên đốt long huyết, đỏ sẫm, vân sáng
 };
 
 // Đồ ba ô RIÊNG của chủ (M7.4, shared/src/owner-gear.ts): hài, ngọc bội, pháp bảo: [màu chính, màu phụ]. Hình tạm vẽ bằng code, đổi màu theo bậc.
@@ -2781,6 +2784,7 @@ const BOOTS = {
   giao_anh_ngoa: [0x2e5a7a, 0x6fc3e6],
   tuyet_hanh_ngoa: [0xa4c4d8, 0x2f5f9a], // Nguyên Anh (M7.5c): hài tuyết, miệng và đế xanh sẫm
   huyet_anh_ngoa: [0xa83a48, 0x3e1820], // Hóa Thần (D1 lát D2): bảng màu dự phòng; hình RIÊNG hài tàn ảnh ở nhánh `huyet_anh_ngoa` (B 29/11)
+  trieu_hanh_ngoa: [0x4f8aa0, 0xd8f0f8], // Luyện Hư (#1663 lát 7-B1, ẢNH TẠM): hài gân giao xanh lục, miệng sáng
 };
 const JADES = {
   tho_nguyet_boi: [0xe6e0cc, 0xb8b09a],
@@ -2789,6 +2793,7 @@ const JADES = {
   giao_chau_boi: [0x3a6e92, 0x7fd0f0],
   han_tinh_boi: [0xbfe4f6, 0x3a86b8], // Nguyên Anh (M7.5c): sao băng sáu cánh
   huyet_tinh_boi: [0xc04a58, 0xffc0c8], // Hóa Thần (D1 lát D2, ẢNH TẠM): tinh thể thoi đỏ, vân sáng
+  vong_xuyen_boi: [0x3a7a9a, 0xbfe8f4], // Luyện Hư (#1663 lát 7-B1, ẢNH TẠM): tinh thể lân giao xanh, vân sáng
 };
 const TREASURE_ICONS = {
   ho_than_an: [0x6a8caf, 0xd8e6f2],
@@ -3006,6 +3011,10 @@ const OUTLINED_ICONS = new Set([
   // Hóa Thần của Uy Vân Kinh (D1 lát D2): ngọc bội hồng nhạt và tủy xương nhạt trên ô túi nhạt
   "huyet_tinh_boi",
   "tuy_phi_cuong",
+  // Luyện Hư của Triều Khư (#1663 lát 7-B1): kiếm / sừng pha lê và gân giao nhạt trên ô túi nhạt
+  "kiem_giac_giao",
+  "giac_giao_long",
+  "gan_giao_han",
 ]);
 
 function drawItemIcon(id) {
@@ -3259,6 +3268,61 @@ function drawItemIcon(id) {
     s.rect(11, 3, 2, 5, 0x3c4a3c);
     s.circle(12, 3, 1.6, 0x5a6e5a);
     s.line(10, 11, 14, 11, 0x7a8a7a, 1);
+  } else if (id === "gan_giao_han") {
+    // Gân Giao Hàn (#1663 lát 7-B1, ẢNH TẠM): dải gân xoắn xanh nhạt phủ váng sương, hai đầu buộc, vài hạt băng
+    s.line(5, 18, 9, 8, 0x5f8fa8, 3.2);
+    s.line(9, 8, 15, 16, 0x5f8fa8, 3.2);
+    s.line(15, 16, 19, 6, 0x5f8fa8, 3.2);
+    s.line(5, 18, 9, 8, 0xb8dcea, 1.8);
+    s.line(9, 8, 15, 16, 0xb8dcea, 1.8);
+    s.line(15, 16, 19, 6, 0xb8dcea, 1.8);
+    s.rect(4, 18, 3, 3, 0x3f6a82);
+    s.rect(18, 4, 3, 3, 0x3f6a82);
+    s.set(11, 11, 0xffffff, 220);
+    s.set(16, 12, 0xffffff, 200);
+  } else if (id === "lan_giao_long") {
+    // Lân Giao Long (#1663 lát 7-B1, ẢNH TẠM): ba mảnh vảy giao xếp chồng, xanh huyền, mép sắc sáng
+    for (const [cx, cy] of [
+      [8, 9],
+      [15, 9],
+      [11.5, 15],
+    ]) {
+      s.ellipse(cx, cy, 5.6, 5, 0x1d3f6a);
+      s.ellipse(cx, cy, 4.6, 4.1, 0x2f5f95);
+      s.ellipse(cx - 0.4, cy - 0.6, 3, 2.4, 0x5f8fd0, 200);
+      s.line(cx - 3, cy + 3, cx + 3, cy + 3, 0x9fd0f0, 1);
+    }
+    s.set(7, 7, 0xffffff, 200);
+  } else if (id === "giac_giao_long") {
+    // Sừng Giao Long (#1663 lát 7-B1, ẢNH TẠM): sừng xoắn ba vòng pha lê, đáy xám, ánh lam nhạt
+    s.circle(12, 12, 10, 0xaadcf0, 36);
+    s.tri(8, 20, 16, 20, 13, 3, 0xcfe6f2);
+    s.tri(10, 20, 14, 20, 12.6, 5, 0xeaf6fa);
+    for (const y of [8, 12, 16])
+      s.line(9.6 + (y - 8) * 0.18, y, 15.6 - (y - 8) * 0.12, y + 1.4, 0x7fb0d0, 1);
+    s.rect(7, 19, 10, 3, 0x7a8a96);
+    s.set(12, 7, 0xffffff, 230);
+  } else if (id === "cot_long_huyet") {
+    // Cốt Long Huyết (#1663 lát 7-B1, ẢNH TẠM): hai đốt xương sống đỏ sẫm có gai, quầng đỏ ấm, vân sáng
+    s.circle(12, 12, 10, 0xd0505a, 44);
+    for (const cy of [8, 16]) {
+      s.ellipse(12, cy, 5.2, 3.8, 0x6a1f2a);
+      s.ellipse(12, cy, 4.4, 3.1, 0xb04a5a);
+      s.ellipse(12, cy - 0.5, 2.6, 1.6, 0xe08a90, 200);
+      s.tri(6.8, cy, 4.4, cy - 2.2, 7.4, cy - 2.6, 0xb04a5a);
+      s.tri(17.2, cy, 19.6, cy - 2.2, 16.6, cy - 2.6, 0xb04a5a);
+    }
+    s.line(12, 11, 12, 13, 0x6a1f2a, 2);
+    s.set(10, 6, 0xffffff, 210);
+  } else if (id === "xac_tram_ho") {
+    // Xác Trầm Hồ (#1663 lát 7-B1, ẢNH TẠM): bó lưới cá ướt rách bọc một khối xanh xám trương phềnh, vài giọt nước
+    s.ellipse(12, 13, 8, 6.6, 0x4a6a62);
+    s.ellipse(12, 12.4, 7, 5.6, 0x6f8f86);
+    s.ellipse(10.4, 10.6, 3.4, 2, 0x9fbab2, 200);
+    for (let i = 0; i < 4; i++) s.line(5 + i * 4.6, 7, 6.6 + i * 4.6, 19, 0x2f4a44, 1);
+    for (let i = 0; i < 3; i++) s.line(4, 9 + i * 4, 20, 10 + i * 4, 0x2f4a44, 1);
+    s.circle(18, 20, 1.2, 0x9fd0e8, 220);
+    s.circle(8, 21, 1, 0x9fd0e8, 200);
   } else if (id === "manh_so_tran") {
     // Mảnh sổ huyết trận (#1465 lát 3, ẢNH TẠM): mảnh giấy ố rách mép, vài nét chữ đỏ sẫm và nửa dấu đóng tròn
     s.tri(5, 19, 5, 5, 19, 4, 0xd8c8a0);
@@ -3922,6 +3986,16 @@ function drawNpcSprite(id) {
       head: "band",
       bandColor: 0x2a2024,
     },
+    // Thợ rèn Bến Vong Xuyên (#1663 lát 7-B1): ẢNH TẠM theo tông áo của `NpcDef.color`, búa rèn lớn (B vẽ riêng sau)
+    tho_ren_ben_vong_xuyen: {
+      robe: 0x3a5a6a,
+      trim: 0x8fc0d8,
+      hair: 0xb8c8d0,
+      beard: true,
+      prop: "bigHammer",
+      head: "band",
+      bandColor: 0x1f3a46,
+    },
     // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): dáng đầu + đạo cụ riêng (B 29/11)
     // Đô úy Uy Vân: mũ sắt chỏm lông đỏ, giáo dài
     do_uy_uy_van: {
@@ -4325,6 +4399,7 @@ function buildAtlas() {
     "dao_co_do_tin",
     "phong_chu",
     "tho_ren_uy_van",
+    "tho_ren_ben_vong_xuyen",
     "lao_dan",
     "tran_uy",
     "lao_phu",
@@ -4391,6 +4466,15 @@ function buildAtlas() {
     // Hóa Thần của Uy Vân Kinh (D1 lát D2): 2 nguyên liệu (hài và ngọc bội vẽ theo bảng BOOTS / JADES ở trên)
     "huyet_anh_tinh",
     "tuy_phi_cuong",
+    // Luyện Hư của Triều Khư (#1663 lát 7-B1): 5 nguyên liệu + kiếm / bào / phù bộ VI (hài và ngọc bội vẽ theo bảng BOOTS / JADES ở trên)
+    "gan_giao_han",
+    "lan_giao_long",
+    "giac_giao_long",
+    "cot_long_huyet",
+    "xac_tram_ho",
+    "kiem_giac_giao",
+    "bao_lan_giao",
+    "phu_cot_long",
     "kiem_nanh_nguyet",
     "bao_huyet_nguyet",
     "phu_hon_thien_lang",

@@ -6,6 +6,7 @@ import {
   HAN_VAN_ID,
   LANG_HOANG_ID,
   TOWN_PX,
+  TRIEU_KHU_ID,
   UY_VAN_ID,
 } from "./map";
 import type { CraftStation } from "./craft-station";
@@ -439,6 +440,24 @@ export const NPCS: NpcDef[] = [
       "Ta rèn bốn mươi năm, chưa hỏi nguyên liệu từ đâu mà ra. Hỏi nhiều thì lò nguội.",
     ],
     color: 0x5a3a4a,
+  },
+  // Bến Vong Xuyên (Triều Khư, #1663 lát 7-B1; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 5.3): thợ rèn bộ VI. Tâm trạm (2048, 3136), r 160 px; đứng bên phải tâm (+130, +30) như thợ rèn Tuyết Đao (ô đi lại được, trong trạm:
+  // `data-integrity.test.ts` giữ). Nhân vật GỐC Tiên Giới; ảnh TẠM theo tông áo (B vẽ riêng sau). Lời thoại: nguyên liệu (Giao tộc, hồn nước) và nét cốt truyện chương 7 (triều rút lộ phố cổ, Lão Đò).
+  {
+    id: "tho_ren_ben_vong_xuyen",
+    mapId: TRIEU_KHU_ID,
+    name: "Hải Lão Thiết",
+    title: "Thợ rèn Bến Vong Xuyên",
+    x: 2178,
+    y: 3166,
+    dialog: [
+      "Lò Bến Vong Xuyên cháy xanh như lửa ma. Mang Gân Giao Hàn, Lân Giao Long, Sừng Giao Long, Cốt Long Huyết, Xác Trầm Hồ tới, thêm Linh thạch tiền than, ta rèn đồ Luyện Hư.",
+      "Lân giao rèn thành bào thì nước mặn cũng khó thấm. Sừng giao rèn thành kiếm thì chẳng cần mài, chém xuống nước không gợn một vòng.",
+      "Cốt Long Huyết chỉ có ở Long Huyết Giao Vương và Giao Hoàng. Đốt xương đỏ sẫm, giữa nước lạnh vẫn ấm: kiếm hay phù nào có nó thì khác hẳn.",
+      "Xác Trầm Hồ vớt từ chỗ nước chết: Nịch Hồn, Thủy Thi, Hải U Linh. Gớm thật, nhưng qua lửa lò thì sạch, hài với ngọc bội làm từ nó đeo vào mát tay.",
+      "Triều rút thì bãi này lộ ra cả phố cổ dưới đáy, đèn còn treo mà không ai thắp. Chưa đủ Luyện Hư và đan thì đừng đi sâu: kẻ vào mà quên đường ra, Lão Đò cũng chẳng chở về.",
+    ],
+    color: 0x3a5a6a,
   },
   {
     // Cổng vào bí cảnh (docs/THIET_KE_BI_CANH.md): chỉ đội trưởng mở được, nút do server dựng theo điều kiện của đội

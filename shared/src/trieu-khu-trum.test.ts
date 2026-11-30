@@ -77,7 +77,7 @@ describe("ba trùm Giao Triều Khư (#1663 lát 7-A2)", () => {
       expect(MONSTER_BY_ID[id].level, id).toBeGreaterThan(AMBUSH_FOE_LEVEL_CAP[6]!);
   });
 
-  it("tiền rơi chắc chia cho đội, đúng thứ tự theo tu vi và trên mọi quái thường Triều Khư; bảng rơi trỏ vật phẩm thật; trùm chương rơi đan CHẮC, trùm nhỏ ít hơn", () => {
+  it("tiền rơi chắc chia cho đội, đúng thứ tự theo tu vi và trên mọi quái thường Triều Khư; bảng rơi trỏ vật phẩm thật; trùm chương rơi đan CHẮC, trùm nhỏ ít hơn (trừ xương long huyết của Long Huyết Giao Vương)", () => {
     const avg = (id: string) => (COIN_DROPS[id].min + COIN_DROPS[id].max) / 2;
     for (const id of IDS) {
       expect(COIN_DROPS[id].chance, id).toBe(1);
@@ -94,7 +94,11 @@ describe("ba trùm Giao Triều Khư (#1663 lát 7-A2)", () => {
     expect(avg("giao_hoang")).toBeGreaterThan(avg("huyet_ma_ho_phap"));
     for (const d of DROP_TABLES.giao_hoang) expect(d.chance, d.itemId).toBe(1);
     for (const id of ["long_huyet_giao_vuong", "tram_uyen_lao_giao"])
-      for (const d of DROP_TABLES[id]) expect(d.chance, `${id}/${d.itemId}`).toBeLessThan(1);
+      for (const d of DROP_TABLES[id]) {
+        // xương long huyết (nguyên liệu rèn bộ VI, #1663 lát 7-B1) rơi CHẮC từ trùm nhỏ Long Huyết (đội chia nhau): chỉ đan / lân / sừng theo xác suất
+        if (d.itemId === "cot_long_huyet") continue;
+        expect(d.chance, `${id}/${d.itemId}`).toBeLessThan(1);
+      }
   });
 
   it("bộ chiêu: có thật, qua bossViolations, mọi đòn báo trước >= 800 ms, hệ chiêu theo nguồn; không trùm nào triệu hồi (maxAdds 0)", () => {
@@ -141,7 +145,7 @@ describe("ba trùm Giao Triều Khư (#1663 lát 7-A2)", () => {
     expect(tu.abilities.some((a) => a.shape.t === "heal" || a.shape.t === "buff")).toBe(false);
   });
 
-  it("CHƯA sinh ở bản đồ nào (MONSTER_CAP 0, ngoài WILD_MONSTERS, không bản đồ nào khai `monsterCap`); lát 7-D mới đăng ký `trieu_khu` và khai", () => {
+  it("CHƯA sinh ở bản đồ nào (MONSTER_CAP 0, ngoài WILD_MONSTERS, không bản đồ nào khai `monsterCap` cho chúng: `trieu_khu` đã đăng ký ở lát 7-D với `monsterCap` rỗng, lát 7-A3 khai)", () => {
     const wild = new Set(WILD_MONSTERS.map((m) => m.id));
     for (const id of IDS) {
       expect(MONSTER_CAP[id], `${id}: MONSTER_CAP`).toBe(0);

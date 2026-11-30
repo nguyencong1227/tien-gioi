@@ -45,9 +45,16 @@ describe("dữ liệu chặn đường: khung", () => {
 });
 
 describe("dữ liệu chặn đường THẬT: bầy kẻ chặn đường (CD5b #1065)", () => {
-  it("33 bầy; độ phủ ĐỦ cả ba bậc của MỌI bản đồ (Lang Hoang và Uy Vân Kinh do A nhập thay D / E / G đang tắt, #1466); CẦM ĐẦU của Lạc Hà đã đủ (G bổ sung Thanh Xà, CD5 #1065)", () => {
+  it("33 bầy; độ phủ đủ ba bậc của MỌI bản đồ TRỪ hai bản đồ mới của mục 75 đợt 2 (Triều Khư, U Hồn Điện: #1663 lát 7-D đăng ký, chặn đường Luyện Hư / Hợp Thể thêm ở lát sau rồi sửa ca này về `[]`); Lang Hoang và Uy Vân Kinh do A nhập thay D / E / G đang tắt (#1466); CẦM ĐẦU của Lạc Hà đã đủ (G bổ sung Thanh Xà, CD5 #1065)", () => {
     expect(AMBUSH_FOES.length).toBe(33);
-    expect(ambushCoverageViolations()).toEqual([]);
+    expect(ambushCoverageViolations()).toEqual(
+      ["trieu_khu", "u_hon_dien"].flatMap((m) =>
+        ["normal", "elite", "leader"].flatMap((t) => [
+          `${m} / ${t}: thiếu cảnh`,
+          `${m} / ${t}: thiếu bầy`,
+        ]),
+      ),
+    );
   });
 
   it("Hóa Thần (bậc 19-21): mỗi bản đồ Lang Hoang / Uy Vân Kinh có bầy thường, tinh anh, cầm đầu; trần cấp 21 giữ (không bầy nào mạnh vượt cảnh giới); mọi cảnh dùng đúng bản đồ của mình", () => {

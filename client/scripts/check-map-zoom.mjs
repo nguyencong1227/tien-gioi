@@ -9,7 +9,16 @@ import { waitUntilTrue } from "./chrome-wait.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 // Bản đồ ngoài của game (thêm bản đồ mới: thêm id ở đây; test `client/scripts/*.test.ts` canh các danh sách khác). Sáu bản đồ từ mục 75 (Lang Hoang, Uy Vân Kinh).
-const OUTDOOR_MAPS = ["lac_ha", "hac_phong", "am_suong", "han_van", "lang_hoang", "uy_van"];
+const OUTDOOR_MAPS = [
+  "lac_ha",
+  "hac_phong",
+  "am_suong",
+  "han_van",
+  "lang_hoang",
+  "uy_van",
+  "trieu_khu",
+  "u_hon_dien",
+];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const i = process.argv.indexOf("--url");
 const BASE_URL = await resolveClientUrl(i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : "");

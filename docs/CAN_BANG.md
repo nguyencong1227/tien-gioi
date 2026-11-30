@@ -257,7 +257,7 @@ Mô phỏng ở `server/src/balance/pk.ts`; test `pk.test.ts` giữ mục tiêu.
 | Hợp Thể tầng 1 (bậc 25) | 36.0 | 34.8 - 37.6 |
 | Đại Thừa tầng 1 (bậc 28) | 37.2 | 35.6 - 38.4 |
 | Độ Kiếp tầng 1 (bậc 31) | 38.0 | 36.8 - 39.2 |
-| Độ Kiếp tầng 3 (bậc 33) | 38.8 | 37.2 - 40.0 |
+| Độ Kiếp tầng 3 (bậc 33) | 38.8 | 37.2 - 39.6 |
 
 `atk` và `maxHp` tăng gần cùng tỉ lệ theo bậc nên **một hệ số chung** đủ cho mọi bậc (chậm dần nhẹ vì `maxHp` tăng nhỉnh hơn).
 
@@ -996,13 +996,13 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Thiên Hàn Vương | bậc 18 (khí huyết 3.798) | không hạ nổi | không hạ nổi | 1,5 phút, 12,3 chiêu (100% thắng, 0,8 chết) | 1,2 phút, 10 chiêu (100% thắng, 1 chết) |
 | Linh Hư Yêu Vương | bậc 9 (khí huyết 620) | không hạ nổi | không hạ nổi | không hạ nổi | 4,6 phút, 46,5 chiêu (100% thắng, 1 chết) |
 | Thanh Xà | bậc 7 (khí huyết 476) | 0,6 phút, 3 chiêu (100% thắng, 0 chết) | 0,3 phút, 2 chiêu (100% thắng, 0 chết) | 0,2 phút, 1 chiêu (100% thắng, 0 chết) | 0,1 phút, 1 chiêu (100% thắng, 0 chết) |
-| Lang Vương | bậc 22 (khí huyết 8.415) | 1,5 phút, 11 chiêu (100% thắng, 0 chết) | 0,7 phút, 6 chiêu (100% thắng, 0 chết) | 0,5 phút, 4 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
-| Thiên Lang Vương | bậc 24 (khí huyết 11.259) | không hạ nổi | 1,5 phút, 14,4 chiêu (100% thắng, 0,3 chết) | 0,9 phút, 8,6 chiêu (100% thắng, 0 chết) | 0,7 phút, 6,3 chiêu (100% thắng, 0 chết) |
-| Huyết Hải Lão Ma | bậc 22 (khí huyết 8.415) | 1,4 phút, 10 chiêu (100% thắng, 0 chết) | 0,7 phút, 5,9 chiêu (100% thắng, 0 chết) | 0,5 phút, 4 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
-| Huyết Ma Hộ Pháp | bậc 24 (khí huyết 11.259) | 2,6 phút, 25 chiêu (13% thắng, 0,9 chết) | 1,3 phút, 11,9 chiêu (100% thắng, 0 chết) | 0,9 phút, 8,1 chiêu (100% thắng, 0 chết) | 0,7 phút, 7 chiêu (100% thắng, 0 chết) |
-| Trầm Uyên Lão Giao | bậc 24 (khí huyết 11.259) | 1,8 phút, 16,2 chiêu (63% thắng, 0,4 chết) | 0,9 phút, 8 chiêu (100% thắng, 0 chết) | 0,6 phút, 6 chiêu (100% thắng, 0 chết) | 0,4 phút, 4 chiêu (100% thắng, 0 chết) |
-| Long Huyết Giao Vương | bậc 24 (khí huyết 11.259) | 2,7 phút, 23,6 chiêu (63% thắng, 0,4 chết) | 1,3 phút, 11,1 chiêu (100% thắng, 0 chết) | 0,9 phút, 7,5 chiêu (100% thắng, 0 chết) | 0,7 phút, 6 chiêu (100% thắng, 0 chết) |
-| Giao Hoàng | bậc 24 (khí huyết 11.259) | không hạ nổi | 2,4 phút, 22,5 chiêu (100% thắng, 1 chết) | 1,5 phút, 15 chiêu (100% thắng, 0 chết) | 1,1 phút, 11 chiêu (100% thắng, 0 chết) |
+| Lang Vương | bậc 21 (khí huyết 6.825) | 1,8 phút, 13 chiêu (100% thắng, 0 chết) | 0,9 phút, 6,6 chiêu (100% thắng, 0 chết) | 0,6 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
+| Thiên Lang Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | không hạ nổi | 1,8 phút, 16,3 chiêu (75% thắng, 2 chết) | 1,1 phút, 9 chiêu (100% thắng, 1 chết) |
+| Huyết Hải Lão Ma | bậc 21 (khí huyết 6.825) | 1,8 phút, 12 chiêu (100% thắng, 0 chết) | 0,9 phút, 6 chiêu (100% thắng, 0 chết) | 0,6 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 4 chiêu (100% thắng, 0 chết) |
+| Huyết Ma Hộ Pháp | bậc 21 (khí huyết 6.825) | không hạ nổi | không hạ nổi | 1,6 phút, 15,8 chiêu (100% thắng, 0,8 chết) | 1,3 phút, 14 chiêu (100% thắng, 1 chết) |
+| Trầm Uyên Lão Giao | bậc 24 (khí huyết 12.174) | 1,6 phút, 15 chiêu (100% thắng, 0 chết) | 0,8 phút, 7 chiêu (100% thắng, 0 chết) | 0,5 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 4 chiêu (100% thắng, 0 chết) |
+| Long Huyết Giao Vương | bậc 24 (khí huyết 12.174) | 2,5 phút, 21,4 chiêu (100% thắng, 0 chết) | 1,2 phút, 10,1 chiêu (100% thắng, 0 chết) | 0,8 phút, 7 chiêu (100% thắng, 0 chết) | 0,6 phút, 6 chiêu (100% thắng, 0 chết) |
+| Giao Hoàng | bậc 24 (khí huyết 12.174) | không hạ nổi | 2,1 phút, 19,6 chiêu (100% thắng, 0 chết) | 1,4 phút, 14 chiêu (100% thắng, 0 chết) | 1,1 phút, 10 chiêu (100% thắng, 0 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1015,13 +1015,13 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Thiên Hàn Vương | 6 chiêu / 3 giai đoạn | 5 | doi_lao 27% (1.037) | không có | 0% / 0% / 0% / 0% |
 | Linh Hư Yêu Vương | 4 chiêu / 3 giai đoạn | 3 | truy_kich 20% (124) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Thanh Xà | 2 chiêu / 1 giai đoạn | 2 | xau_xa 11% (52) | không có | 0% / 0% / 0% / 0% |
-| Lang Vương | 3 chiêu / 1 giai đoạn | 3 | lao_toi 12% (1.026) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Thiên Lang Vương | 7 chiêu / 3 giai đoạn | 5 | phe_nguyet 26% (2.886) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Huyết Hải Lão Ma | 4 chiêu / 1 giai đoạn | 3 | doat_menh 13% (1.055) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Huyết Ma Hộ Pháp | 6 chiêu / 3 giai đoạn | 5 | lao_toi 26% (2.886) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Trầm Uyên Lão Giao | 4 chiêu / 1 giai đoạn | 4 | manh_phac 30% (3.359) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Long Huyết Giao Vương | 4 chiêu / 1 giai đoạn | 3 | han_trieu 32% (3.559) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Giao Hoàng | 4 chiêu / 2 giai đoạn | 3 | han_trieu 43% (4.798) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Lang Vương | 3 chiêu / 1 giai đoạn | 3 | lao_toi 15% (1.026) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Thiên Lang Vương | 7 chiêu / 3 giai đoạn | 5 | phe_nguyet 42% (2.886) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Huyết Hải Lão Ma | 4 chiêu / 1 giai đoạn | 3 | doat_menh 15% (1.055) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Huyết Ma Hộ Pháp | 6 chiêu / 3 giai đoạn | 5 | lao_toi 42% (2.886) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Trầm Uyên Lão Giao | 4 chiêu / 1 giai đoạn | 4 | manh_phac 28% (3.359) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Long Huyết Giao Vương | 4 chiêu / 1 giai đoạn | 3 | han_trieu 29% (3.559) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Giao Hoàng | 4 chiêu / 2 giai đoạn | 3 | han_trieu 39% (4.798) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
 
@@ -1048,9 +1048,9 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 
 | Trùm | 1 người | 2 người | 3 người | 4 người |
 |---|---|---|---|---|
-| Thiên Lang Vương | 1 / 0 | 0,3 / 1 | 0 / 0 | 0 / 0 |
+| Thiên Lang Vương | 0 / 0 | 0,8 / 0,3 | 0,8 / 0,1 | 0 / 0,3 |
 | Huyết Hải Lão Ma | 0 / 2 | 0 / 1 | 0 / 1 | 0 / 1 |
-| Long Huyết Giao Vương | 1,3 / 1,8 | 0 / 2 | 0 / 1 | 0 / 1 |
+| Long Huyết Giao Vương | 0,5 / 2,5 | 0 / 2 | 0 / 1 | 0 / 1 |
 
 **Không vi phạm bất biến nào** (mọi đòn <= ngưỡng, bot né hoàn hảo không bị trúng, bot đứng yên bị trúng).
 

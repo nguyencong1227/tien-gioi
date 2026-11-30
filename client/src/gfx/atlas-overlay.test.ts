@@ -83,7 +83,7 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
     }
   });
 
-  it("Triều Khư (Luyện Hư) có gói RIÊNG, không nằm chung gói Hóa Thần: sáu quái thường + ba trùm Giao, bản đồ chưa đăng ký nên chưa có `maps` (thêm khi đăng ký `trieu_khu`)", () => {
+  it("Triều Khư (Luyện Hư) có gói RIÊNG, không nằm chung gói Hóa Thần: sáu quái thường + ba trùm Giao, `maps` = `trieu_khu` (đã đăng ký, #1663 lát 7-D)", () => {
     expect(LUYEN_HU_PACK.kinds).toEqual([
       "han_giao_au",
       "huyen_bang_giao",
@@ -98,8 +98,11 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
     for (const k of LUYEN_HU_PACK.kinds) expect(HOA_THAN_KINDS).not.toContain(k);
     expect(packOfKind("han_giao_au")).toBe(LUYEN_HU_PACK);
     expect(packOfKind("thuy_thi")?.packId).toBe("atlas:luyen_hu");
-    // nếu `trieu_khu` đã được đăng ký thì phải xin ĐÚNG gói Luyện Hư khi vào bản đồ đó
-    if (getMap("trieu_khu")) expect(packsOfMap("trieu_khu")).toEqual([LUYEN_HU_PACK]);
+    // vào Triều Khư (đã đăng ký) phải xin ĐÚNG gói Luyện Hư, KHÔNG xin gói Hóa Thần; U Hồn Điện chưa có gói (chương 8: gói thứ ba thêm ở lát 8-A)
+    expect(getMap("trieu_khu")).toBeDefined();
+    expect(LUYEN_HU_PACK.maps).toEqual(["trieu_khu"]);
+    expect(packsOfMap("trieu_khu")).toEqual([LUYEN_HU_PACK]);
+    expect(packsOfMap("u_hon_dien")).toEqual([]);
   });
 
   it("monAtlasKey: loài Luyện Hư chỉ dùng khoá của gói Luyện Hư; gói Hóa Thần đã nạp mà gói Luyện Hư chưa thì VẪN atlas chính (không lẫn khung giữa hai gói)", () => {

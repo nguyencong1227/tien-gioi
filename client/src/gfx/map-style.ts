@@ -18,7 +18,8 @@ export const DECOR_VARIANTS = 2;
 export const DECOR_FRAMES = DECOR_KINDS.length * DECOR_VARIANTS;
 
 /** Thời tiết bằng hạt (chỉ khi hồ sơ chất lượng `weather != "off"`). */
-export type WeatherKind = "none" | "petals" | "ash" | "spirit" | "wisp" | "snow" | "dust" | "ember";
+export type WeatherKind =
+  "none" | "petals" | "ash" | "spirit" | "wisp" | "snow" | "dust" | "ember" | "mist" | "sand";
 
 export interface MapStyle {
   /** Nhãn cho log / doc. */
@@ -221,6 +222,46 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
         pebble: [0x8f6f68, 0x6e524d], // đá đỏ xám
         mushroom: [0xb04a44, 0x7e302e], // nấm đỏ sẫm
         bush: [0x4a3a30, 0x382b24], // bụi cháy sẫm
+      },
+    },
+  },
+  // Triều Khư (mục 75 đợt 2, #1663 lát 7-D; bản đồ thứ bảy): đáy Vĩnh Triều Hải lộ ra khi triều rút, "bãi ngập, đá rêu, sương mặn". KIỂU TẠM do A đặt để bản đồ có kiểu RIÊNG (test bắt thiếu), B chỉnh theo ảnh thật:
+  // ánh lục xám lạnh, vignette vừa, sương muối dày nhưng dưới trần 0,4, hạt sương mặn trôi chậm lên (`mist`, công thức riêng), nước lục xám mặn, rêu / tảo / vỏ sò thay hoa cỏ.
+  trieu_khu: {
+    label: "Triều Khư (bãi ngập)",
+    ambient: { color: 0x3f6a6e, alpha: 0.2 },
+    vignette: { color: 0x07100f, strength: 0.52 },
+    fog: { color: 0xc3d6d1, alpha: 0.3, speed: 6 },
+    weather: { kind: "mist", rate: 7 },
+    water: { shimmer: 0xbfd9d9, alpha: 0.32, speed: 4 },
+    decor: {
+      density: { tuft: 0.05, flower: 0.006, pebble: 0.05, mushroom: 0.012, bush: 0.03 },
+      palette: {
+        tuft: [0x6f8f7e, 0x51705f], // rêu biển xám lục
+        flower: [0xd9e6e2, 0xaec7c0], // vỏ sò trắng + muối
+        pebble: [0x7f9080, 0x5c6c5f], // đá phủ rêu
+        mushroom: [0x86b5a0, 0x5f917f], // tảo xanh nhạt
+        bush: [0x364b45, 0x27382f], // bụi úng nước
+      },
+    },
+  },
+  // U Hồn Điện (mục 75 đợt 2, #1663 lát 7-D; bản đồ thứ tám): sa mạc tàn tích điện của Hạt tộc, đêm sao. KIỂU TẠM do A đặt, B chỉnh theo ảnh thật: ánh xanh đêm tím nhạt, vignette đậm, cát mịn bay NGANG nhanh
+  // (`sand`, công thức riêng), sương cát vàng mỏng, ốc đảo lục sẫm, bụi gai khô + đá sa thạch thay hoa cỏ.
+  u_hon_dien: {
+    label: "U Hồn Điện (sa mạc đêm)",
+    ambient: { color: 0x232a55, alpha: 0.28 },
+    vignette: { color: 0x07080f, strength: 0.6 },
+    fog: { color: 0xd9c9a0, alpha: 0.13, speed: 18 },
+    weather: { kind: "sand", rate: 10 },
+    water: { shimmer: 0x6aa58a, alpha: 0.34, speed: 6 },
+    decor: {
+      density: { tuft: 0.04, flower: 0.004, pebble: 0.05, mushroom: 0.004, bush: 0.035 },
+      palette: {
+        tuft: [0xb9975a, 0x977a40], // bụi gai khô vàng đồng
+        flower: [0xe9dcb0, 0xc9b078], // hoa sa mạc nhạt
+        pebble: [0xb89a6a, 0x8c7448], // sa thạch vàng nâu
+        mushroom: [0xa37a4a, 0x7a5a36], // nấm cát nâu
+        bush: [0x6a5a30, 0x504422], // bụi sa mạc sẫm
       },
     },
   },

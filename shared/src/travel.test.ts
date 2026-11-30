@@ -15,6 +15,8 @@ import {
   MAPS,
   HAN_VAN_ID,
   LANG_HOANG_ID,
+  TRIEU_KHU_ID,
+  U_HON_DIEN_ID,
   UY_VAN_ID,
 } from "./map";
 import { ROOM_NAME } from "./game";
@@ -99,6 +101,9 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "phong_chu",
       "tho_ren_uy_van",
     ]);
+    // Triều Khư (#1663 lát 7-B1): thợ rèn Hải Lão Thiết ở Bến Vong Xuyên (bộ VI); U Hồn Điện chưa có NPC
+    expect(npcsOfMap(TRIEU_KHU_ID).map((n) => n.id)).toEqual(["tho_ren_ben_vong_xuyen"]);
+    expect(npcsOfMap(U_HON_DIEN_ID)).toEqual([]);
     // mọi NPC thuộc đúng một bản đồ có thật
     expect(
       npcsOfMap(DEFAULT_MAP_ID).length +
@@ -106,7 +111,9 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
         npcsOfMap(AM_SUONG_ID).length +
         npcsOfMap(HAN_VAN_ID).length +
         npcsOfMap(LANG_HOANG_ID).length +
-        npcsOfMap(UY_VAN_ID).length,
+        npcsOfMap(UY_VAN_ID).length +
+        npcsOfMap(TRIEU_KHU_ID).length +
+        npcsOfMap(U_HON_DIEN_ID).length,
     ).toBe(NPCS.length);
     expect(npcsOfMap("constructor")).toEqual([]);
   });
