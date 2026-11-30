@@ -4013,6 +4013,13 @@ const BOOKS = {
   kinh_doc_hoa_khai_no: [0x4a6a3a, 0xc8a0e8, "doc_hoa"], // dấu vẽ tay (B 30/11): hoa năm cánh tím quanh nhụy sáng, giọt độc xanh lục nhỏ xuống
   kinh_bao_cat_phong_toa: [0xb08a4a, 0xf0e0a8, "bao_cat"], // dấu vẽ tay: vòng xoáy cát (ba cung xoắn thu nhỏ vào tâm) cùng vài hạt cát bay ra
   kinh_giap_cat_ho_the: [0x8a6a3a, 0xe0c88a, "giap_cat"], // dấu vẽ tay: khiên nhọn đáy có hai đợt sóng đụn cát chạy ngang, vài hạt cát quanh
+  // Đại Thừa + Độ Kiếp (#1703 lát 11-A): sách của quái Kiếm Trạch (kim bạc, thổ xám đá, âm tím tối) và Thiên Môn Hạ (hỏa đỏ xích, kim trắng sáng, lôi xanh tím); bìa theo hệ, CHƯA có dấu vẽ tay (B vẽ khi rảnh)
+  kinh_van_kiem_quy_phong: [0x7a8aa0, 0xe8f0ff],
+  kinh_khoi_loi_ho_phap: [0x6a6a5a, 0xc8c0a8],
+  kinh_am_binh_khoa_tran: [0x3a2a5a, 0xa890d8],
+  kinh_xich_phong_an_toa: [0x8a2a2a, 0xf0a890],
+  kinh_hao_quang_chieu_the: [0xb8b098, 0xfffbe8],
+  kinh_loi_kiep_giang_the: [0x3a4a8a, 0xc8d8ff],
   // Vô sắc (CT8 lát 3, A): bìa xám trắng, không dấu
   kinh_huyet_anh_xuyen_tam: [0x8a8f98, 0xe8ecf2],
   kinh_su_tu_hong: [0x9a9288, 0xf0e8d8],

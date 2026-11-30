@@ -103,6 +103,8 @@ describe("ba trùm Thiên Môn Hạ (#1703 lát 10-A2)", () => {
     for (const d of DROP_TABLES.tan_hon_yeu_hoang) {
       // nguyên liệu bộ IX (#1703 lát 10-B): Bạch Hổ Sát Cốt / Côn Bằng Tàn Vũ (vật của hai trùm cũ) rơi theo xác suất 60 % (rất hiếm); đan và nguyên liệu thường rơi CHẮC
       if (d.itemId === "bach_ho_sat_cot" || d.itemId === "con_bang_tan_vu") continue;
+      // sách chiêu Độ Kiếp (#1703 lát 11-A): trùm chương rơi 20-25 % mỗi quyển (độ hiếm 3), không chắc
+      if (d.itemId.startsWith("kinh_")) continue;
       expect(d.chance, d.itemId).toBe(1);
     }
     for (const id of ["tan_bang_lao_to", "ho_hoang_tan_hon"])
