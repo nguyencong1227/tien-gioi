@@ -5347,6 +5347,80 @@ function drawItemIcon(id) {
     s.set(21.4, 11.2, 0xe8d08a);
     s.rect(6.6, 19, 12.6, 1.8, 0x2f2210); // đế
     s.tri(4.4, 22.4, 11, 20.8, 17.6, 22.4, 0xd8c08a, 190); // đụn cát
+  } else if (id === "kiem_pha_an") {
+    // Kiếm Phá Ấn (bộ IX Bến Cuối, B vẽ riêng 30/11): lưỡi xương hổ trắng ngà chéo lên phải, mép sáng, ba mấu xương ở sống kiếm, vết nứt băng xanh dọc lưỡi (nơi phong ấn vỡ);
+    // chắn kiếm là một vòng xích GÃY (hở một khoảng) cùng hai khoen xích đứt buông xuống, chuôi quấn vải xám (khác thanh kiếm thép phẳng của bộ VIII)
+    s.line(8.6, 15.4, 19.4, 5, 0x6a5a48, 3.2); // bóng xương
+    s.line(8.6, 15.4, 19.4, 5, 0xf0ece0, 2.2);
+    s.line(9.4, 14.2, 19.6, 4.4, 0xffffff, 0.9); // mép sáng
+    s.tri(18.2, 6.2, 22.8, 1.4, 20.6, 7.2, 0xf0ece0); // mũi kiếm nhọn
+    s.tri(18.8, 5.8, 22.8, 1.4, 21.4, 5.2, 0xffffff);
+    for (const [x, y] of [
+      [11.8, 12.2],
+      [14.2, 9.8],
+      [16.6, 7.6],
+    ])
+      s.circle(x + 1.3, y + 1.3, 1, 0xd8cfb8); // mấu xương ở sống kiếm
+    s.line(12.2, 12.6, 14.2, 10.8, 0x86aecb, 0.9); // vết nứt băng
+    s.line(14.2, 10.8, 14.8, 12.2, 0x86aecb, 0.8);
+    s.line(14.2, 10.8, 15.8, 9.8, 0x86aecb, 0.8);
+    // chắn kiếm: vòng xích gãy (cung 290 độ, hở phía trên)
+    for (let i = 0; i <= 13; i++) {
+      const a = (-50 + i * 22) * (Math.PI / 180);
+      s.circle(7.2 + Math.cos(a) * 3.8, 16.4 + Math.sin(a) * 3.8, 1.1, i % 2 ? 0x9aa7b8 : 0x6a7686);
+    }
+    s.ring(4.2, 21, 1.8, 0.9, 0x9aa7b8); // hai khoen đứt buông xuống
+    s.ring(8.6, 22.2, 1.5, 0.8, 0x6a7686);
+    s.line(5.2, 19.6, 6.4, 18.6, 0x4a5568, 2.6); // chuôi quấn vải
+    s.line(5.6, 19.2, 6.2, 18.8, 0xcfd8e4, 1);
+    s.circle(4.6, 20.2, 1.3, 0x3a4350);
+  } else if (id === "bao_hao_quang") {
+    // Bào Hào Quang (bộ IX Bến Cuối, B vẽ riêng 30/11): áo bện từ khoen xích phong ấn xám xanh, vai xích, ngực có mặt trời vàng nhạt toả tia (hào quang), vầng sáng mờ sau lưng,
+    // gấu áo rách tan thành khói (khác bộ VIII: không viền kim loại phẳng)
+    s.circle(12, 12, 10.8, 0xf2e6b0, 26); // vầng hào quang sau lưng
+    // thân áo chữ A: vai rộng, eo thon, gấu xoè (viền tối rồi mặt áo xám xanh)
+    s.tri(4.4, 6.6, 19.6, 6.6, 15.4, 15.2, 0x3a4350);
+    s.tri(4.4, 6.6, 8.6, 15.2, 15.4, 15.2, 0x3a4350);
+    s.tri(8.6, 15, 15.4, 15, 20.6, 22.2, 0x3a4350);
+    s.tri(8.6, 15, 3.4, 22.2, 20.6, 22.2, 0x3a4350);
+    s.tri(5.4, 7.4, 18.6, 7.4, 14.8, 15, 0x7f8a9c);
+    s.tri(5.4, 7.4, 9.2, 15, 14.8, 15, 0x7f8a9c);
+    s.tri(9.2, 14.8, 14.8, 14.8, 19.6, 21.6, 0x7f8a9c);
+    s.tri(9.2, 14.8, 4.4, 21.6, 19.6, 21.6, 0x7f8a9c);
+    for (const x of [5.2, 18.8]) {
+      s.ring(x, 8, 2.4, 1.1, 0xc2cad6); // vai xích
+      s.ring(x, 8, 1.1, 0.7, 0x3a4350);
+    }
+    for (let row = 0; row < 7; row++)
+      for (let col = 0; col < 5; col++) {
+        const y = 10.4 + row * 1.7;
+        const half = 5.6 + row * 0.7 - (row < 3 ? row * 0.9 : 0);
+        const x = 12 - half + col * (half / 2) + (row % 2) * 0.8;
+        if (Math.abs(x - 12) < half - 0.4 && !(row < 3 && Math.abs(x - 12) < 3.2))
+          s.ellipse(x, y, 0.9, 0.55, (row + col) % 2 ? 0xb4bfce : 0x4a5568);
+      }
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      s.line(
+        12 + Math.cos(a) * 2.6,
+        13.4 + Math.sin(a) * 2.6,
+        12 + Math.cos(a) * 4.4,
+        13.4 + Math.sin(a) * 4.4,
+        0xf2e6b0,
+        0.9,
+      );
+    }
+    s.circle(12, 13.4, 2.2, 0xf2e6b0); // mặt trời ở ngực
+    s.circle(12, 13.4, 1.2, 0xfffbe6);
+    s.tri(9.8, 5, 14.2, 5, 12, 8.4, 0xf2e6b0); // cổ áo vàng nhạt
+    for (const [x, w] of [
+      [6.4, 2.2],
+      [9.2, 2.6],
+      [12.4, 2.4],
+      [15.4, 2.4],
+    ])
+      s.tri(x, 21, x + w, 21, x + w / 2, 23.2 - (x % 2), 0x4a5568); // gấu rách
+    s.line(5, 22.2, 19, 22.2, 0xf2e6b0, 1, 120); // sợi sáng cuối gấu
   } else if (SWORDS[id]) {
     // Vũ khí: Bảo kiếm (3 bậc Luyện Khí / Trúc Cơ + 3 bậc Kim Đan, M6)
     const [blade, edge, hilt, width] = SWORDS[id];
