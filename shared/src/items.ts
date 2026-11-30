@@ -489,6 +489,53 @@ export const ITEMS: ItemDef[] = [
     desc: "Vớt từ chỗ nước chết đáy bãi: mảnh xác úng nước, trương phềnh, qua lửa lò mới sạch.",
     color: 0x6f8f86,
   },
+  // Nguyên liệu Hợp Thể của U Hồn Điện (#1663 lát 8-B1, `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 5.1): năm món từ Hạt tộc; nguồn: Hạt Độc Nang, Hạt Vương Độc Thích, Cửu Tiết Hạt Vĩ, Tử Sa Độc Tủy
+  // (`NGUON_NOI_DUNG.md` mục 3, tên viết lại); Kim Đuôi Cát là món GỐC Tiên Giới. Dùng để rèn bộ VII ở thợ rèn Sa Lão Thiết (`recipes.ts`), nên không phải "nguyên liệu chết". Độ hiếm 3 như nguyên liệu Giao, riêng tủy Tử Sa 4 (chỉ từ hai trùm).
+  {
+    id: "nang_doc_hat",
+    name: "Nang Độc Hạt",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Túi độc cắt từ đuôi hạt, cắt ra rồi vẫn còn nhỏ giọt; thợ rèn phải hơ qua lửa mới dám cầm, sai tay là rộp da.",
+    color: 0x9aa84a,
+  },
+  {
+    id: "gai_doc_hat_vuong",
+    name: "Gai Độc Hạt Vương",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Gai cuối đuôi hạt vương, đen bóng, đầu gai ứa một giọt độc xanh không bao giờ khô; đặt lên bàn gỗ, mặt gỗ mục ngay chỗ ấy.",
+    color: 0x5a7a4a,
+  },
+  {
+    id: "duoi_cuu_tiet",
+    name: "Đuôi Cửu Tiết",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Cả khúc đuôi chín đốt của hạt yêu già, đốt nào cũng còn co duỗi; độc xanh lục chảy ngầm trong vỏ, đêm tối nhìn như dòng lân tinh.",
+    color: 0x6aa86a,
+  },
+  {
+    id: "tuy_tu_sa",
+    name: "Tủy Tử Sa",
+    type: "material",
+    stack: 99,
+    rarity: 4,
+    desc: "Tủy tím trong ống độc của Hạt Vương, sánh như mật, ngọt mùi hoa; một giọt rơi xuống cát, cát quanh đó tím đi một vòng bằng cái nia.",
+    color: 0x9a5ad0,
+  },
+  {
+    id: "kim_vi_cat",
+    name: "Kim Đuôi Cát",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Mũi kim vàng nhỏ rụng từ đuôi Thiên Độc Hạt, nằm lẫn trong cát như sợi tóc; thợ rèn dùng nó khâu bùa, đâm một mũi là tê cả tay.",
+    color: 0xe0b84a,
+  },
   // Đan cấp 3 (M7.5c): cùng hiệu ứng với đan cấp 2, hồi nhiều hơn (hồi huyết 40 -> 70 -> 90 %); độ hiếm 3 (tiên phẩm, ◆◆◆) để phân biệt với đan cấp 2 (bảo phẩm, ◆◆) trong túi (nit B, M7.9)
   {
     id: "thuong_hoi_huyet_dan",
@@ -937,6 +984,38 @@ export const ITEMS: ItemDef[] = [
     desc: "Bùa khắc trên đốt long huyết, giữa nước lạnh vẫn ấm tay, bước chân nhẹ như bơi ngược dòng.",
     equip: { slot: "talisman", stats: { mp: 399, speed: 28 }, reqRealm: 6, reqTier: 0 },
     color: 0xb87a6a,
+  },
+  // Bộ VII, Hợp Thể sơ kỳ (#1663 lát 8-B1; `docs/KHUNG_HOA_THAN.md` mục 4.2: kiếm công 295, bào máu 3.693, phù linh lực 605 + tốc độ 28); thợ rèn Sa Lão Thiết ở Vọng Quan (`tho_ren_vong_quan`, bản đồ `u_hon_dien`).
+  // Tên gốc Tiên Giới. Hài / ngọc bội cùng bộ ở `owner-gear.ts`.
+  {
+    id: "kiem_hat_vi",
+    name: "Kiếm Hạt Vĩ",
+    type: "equip",
+    stack: 1,
+    rarity: 4,
+    desc: "Kiếm rèn từ gai độc Hạt Vương và khúc đuôi chín đốt, lưỡi đen, ánh lục chạy ngầm trong thép; vết chém để lại thì lâu lành.",
+    equip: { slot: "weapon", stats: { atk: 295 }, reqRealm: 7, reqTier: 0 },
+    color: 0x5a7a4a,
+  },
+  {
+    id: "bao_sa_giap",
+    name: "Bào Sa Giáp",
+    type: "equip",
+    stack: 1,
+    rarity: 4,
+    desc: "Áo ghép bằng nang độc và đốt đuôi hạt, cát bay đao chém không thủng, độc ngấm không thấu.",
+    equip: { slot: "robe", stats: { hp: 3693 }, reqRealm: 7, reqTier: 0 },
+    color: 0x9a7a4a,
+  },
+  {
+    id: "kim_sa_phu",
+    name: "Kim Sa Phù",
+    type: "equip",
+    stack: 1,
+    rarity: 4,
+    desc: "Bùa khâu bằng kim đuôi cát trên tủy Tử Sa, đeo vào thì chân lướt trên cát như không có sức nặng.",
+    equip: { slot: "talisman", stats: { mp: 605, speed: 28 }, reqRealm: 7, reqTier: 0 },
+    color: 0xd0b04a,
   },
   // Đồ cho ba ô riêng của chủ (M7.4): hài, ngọc bội, pháp bảo (`owner-gear.ts`)
   ...OWNER_GEAR_ITEMS,
@@ -1445,36 +1524,49 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
   ],
-  // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu riêng, bộ VII, sách chiêu Hợp Thể thêm ở lát 8-B); trùm chương rơi chắc, trùm nhỏ theo xác suất (đội chia nhau).
+  // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A + 8-B1): đan cấp 3 + nguyên liệu bộ VII (nang độc, gai độc, đuôi Cửu Tiết, tủy Tử Sa, kim đuôi cát); sách chiêu Hợp Thể thêm ở lát 8-B2. Trùm chương rơi chắc, trùm nhỏ theo xác suất (đội chia nhau).
   sa_hat: [
+    { itemId: "nang_doc_hat", chance: 0.55, min: 1, max: 2 }, // nguyên liệu bộ VII (#1663 lát 8-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
   ],
   me_hat_ve: [
+    { itemId: "gai_doc_hat_vuong", chance: 0.35, min: 1, max: 2 }, // nguyên liệu bộ VII (#1663 lát 8-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   thiet_giap_hat: [
+    { itemId: "nang_doc_hat", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ VII (#1663 lát 8-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   huyet_vi_hat: [
+    { itemId: "nang_doc_hat", chance: 0.45, min: 1, max: 2 }, // nguyên liệu bộ VII (#1663 lát 8-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   cuu_tiet_hat: [
+    { itemId: "gai_doc_hat_vuong", chance: 0.3, min: 1, max: 2 }, // nguyên liệu bộ VII (#1663 lát 8-B1)
+    { itemId: "duoi_cuu_tiet", chance: 0.2, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
   ],
   thien_doc_hat: [
+    { itemId: "duoi_cuu_tiet", chance: 0.25, min: 1, max: 2 }, // nguyên liệu bộ VII (#1663 lát 8-B1)
+    { itemId: "kim_vi_cat", chance: 0.4, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
   ],
   tu_sa_hat_vuong: [
+    { itemId: "gai_doc_hat_vuong", chance: 0.8, min: 1, max: 2 }, // nguyên liệu bộ VII (#1663 lát 8-B1): trùm nhỏ rơi ít hơn trùm chương
+    { itemId: "duoi_cuu_tiet", chance: 0.6, min: 1, max: 1 },
+    { itemId: "tuy_tu_sa", chance: 0.5, min: 1, max: 1 }, // tủy Tử Sa chỉ từ hai trùm Hạt (đội chia nhau)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.5, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.4, min: 1, max: 1 },
   ],
   hat_hoang_thu_lang: [
+    { itemId: "duoi_cuu_tiet", chance: 1, min: 2, max: 3 }, // nguyên liệu bộ VII (#1663 lát 8-B1): trùm chương rơi CHẮC (đội chia nhau)
+    { itemId: "tuy_tu_sa", chance: 1, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
   ],

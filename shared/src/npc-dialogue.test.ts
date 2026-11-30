@@ -57,6 +57,9 @@ const ORIG_INTROS: Record<string, string> = {
   // Thợ rèn Bến Vong Xuyên (#1663 lát 7-B1): NPC mới bộ VI Luyện Hư, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
   tho_ren_ben_vong_xuyen:
     "Lò Bến Vong Xuyên cháy xanh như lửa ma. Mang Gân Giao Hàn, Lân Giao Long, Sừng Giao Long, Cốt Long Huyết, Xác Trầm Hồ tới, thêm Linh thạch tiền than, ta rèn đồ Luyện Hư.",
+  // Thợ rèn Vọng Quan (#1663 lát 8-B1): NPC mới bộ VII Hợp Thể, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  tho_ren_vong_quan:
+    "Lò Vọng Quan nhóm bằng than sa mạc. Mang Nang Độc Hạt, Gai Độc Hạt Vương, Đuôi Cửu Tiết, Tủy Tử Sa, Kim Đuôi Cát tới, thêm Linh thạch tiền than, ta rèn đồ Hợp Thể.",
   // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): chốt chặn giữ dòng giới thiệu (Cố Tẫn: lời gặp nguyên văn của nguồn)
   do_uy_uy_van:
     "Kinh đô này bình yên là nhờ huyết trận. Ngươi vào được, ra được, không ai đụng tới. Đừng hỏi trận được dựng bằng gì.",

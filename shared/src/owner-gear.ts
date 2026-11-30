@@ -83,6 +83,21 @@ export const OWNER_GEAR_ITEMS: ItemDef[] = [
       reqTier: 0,
     },
   ),
+  // Bộ VII (Hợp Thể sơ kỳ, #1663 lát 8-B1): rèn ở thợ rèn Sa Lão Thiết (`tho_ren_vong_quan`, Vọng Quan) từ nang độc hạt + kim đuôi cát. Giáp +1 theo bậc; TỐC ĐỘ GIỮ +24 như bộ IV / V / VI
+  // (`docs/KHUNG_HOA_THAN.md` mục 4.2: tốc độ không tăng thêm sau Nguyên Anh)
+  equip(
+    "sa_hanh_ngoa",
+    "Sa Hành Ngoa",
+    4,
+    "Hài bện bằng nang độc đã hơ lửa, bước đi không để lại dấu trên cát, gai độc quanh gót chẳng ai dám đạp.",
+    0xb08a4a,
+    {
+      slot: "boots",
+      stats: { speed: 24, guard: 9 },
+      reqRealm: 7,
+      reqTier: 0,
+    },
+  ),
   // ---------- Ngọc bội: khí huyết + linh lực (Kim Đan trở lên thêm giảm hồi chiêu) ----------
   equip("tho_nguyet_boi", "Thố Nguyệt Bội", 1, "Ngọc bội trắng như trăng thố.", 0xd8d4c4, {
     slot: "jade",
@@ -157,6 +172,20 @@ export const OWNER_GEAR_ITEMS: ItemDef[] = [
       reqTier: 0,
     },
   ),
+  // Bộ VII (Hợp Thể sơ kỳ, #1663 lát 8-B1): hp 719 -> 2.273 và mp 193 -> 446 theo tỉ lệ khung bộ V (x3.693 / 1.168, x605 / 262: cùng tỉ lệ bào / phù VII so với bộ V); giảm hồi chiêu +1 theo bậc
+  equip(
+    "tu_sa_boi",
+    "Tử Sa Bội",
+    4,
+    "Ngọc bội mài từ tủy Tử Sa đã nguội, tím sẫm, sờ vào thấy ngọt như mùi hoa độc.",
+    0x8a4ab0,
+    {
+      slot: "jade",
+      stats: { hp: 2273, mp: 446, cdr: 9 },
+      reqRealm: 7,
+      reqTier: 0,
+    },
+  ),
   // ---------- Pháp bảo (mở từ Kim Đan): nội tại ở `TREASURES`, chỉ số nền nhỏ ----------
   equip("ho_than_an", "Hộ Thân Ấn", 3, "Ấn hộ thân, khiên dựng đều đặn.", 0x6a8caf, {
     slot: "treasure",
@@ -225,6 +254,8 @@ export const OWNER_GEAR_VALUE: Record<string, number> = {
   huyet_tinh_boi: 33600,
   trieu_hanh_ngoa: 94080, // bộ VI (#1663 lát 7-B1): ~x2,8 bộ V như kiếm / bào / phù VI; luôn thấp hơn phí rèn + nguyên liệu
   vong_xuyen_boi: 94080,
+  sa_hanh_ngoa: 263424, // bộ VII (#1663 lát 8-B1): ~x2,8 bộ VI như kiếm / bào / phù VII; luôn thấp hơn phí rèn + nguyên liệu
+  tu_sa_boi: 263424,
   ho_than_an: 2000,
   hap_linh_chau: 2000,
   xich_diem_an: 4500,

@@ -242,6 +242,37 @@ export const LUYEN_HU_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Bộ VII Hợp Thể (#1663 lát 8-B1): rèn ở thợ rèn Sa Lão Thiết (`tho_ren_vong_quan`, bản đồ `u_hon_dien`, trạm Vọng Quan), nguyên liệu từ Hạt tộc (nang độc, gai độc, đuôi Cửu Tiết, kim đuôi cát; tủy Tử Sa chỉ từ hai trùm Hạt).
+// Phí Linh thạch ~x2,8 phí bộ VI (kiếm 70.560 -> 197.568, bào 94.080 -> 263.424, phù 58.800 -> 164.640; hài / ngọc bội 58.800 -> 164.640). Cả năm món ở MỘT thợ. TÁCH khỏi `HOA_THAN_RECIPES` và `LUYEN_HU_RECIPES`.
+const rq = (id: string, output: string, coin: number, inputs: [string, number][]): RecipeDef => ({
+  ...r(id, output, inputs),
+  npcId: "tho_ren_vong_quan",
+  coin,
+});
+export const HOP_THE_RECIPES: RecipeDef[] = [
+  rq("ren_kiem_hat_vi", "kiem_hat_vi", 197568, [
+    ["gai_doc_hat_vuong", 10],
+    ["duoi_cuu_tiet", 2],
+  ]),
+  rq("ren_bao_sa_giap", "bao_sa_giap", 263424, [
+    ["nang_doc_hat", 20],
+    ["duoi_cuu_tiet", 2],
+  ]),
+  rq("ren_kim_sa_phu", "kim_sa_phu", 164640, [
+    ["tuy_tu_sa", 1],
+    ["kim_vi_cat", 4],
+    ["duoi_cuu_tiet", 1],
+  ]),
+  rq("ren_sa_hanh_ngoa", "sa_hanh_ngoa", 164640, [
+    ["nang_doc_hat", 10],
+    ["kim_vi_cat", 3],
+  ]),
+  rq("ren_tu_sa_boi", "tu_sa_boi", 164640, [
+    ["gai_doc_hat_vuong", 6],
+    ["nang_doc_hat", 6],
+  ]),
+];
+
 // Đan hộ đạo (nghề nhỏ lát 1, #514/#763): luyện ở Lò đan (`lao_dan`, trạm alchemy) ở Lạc Hà. Nguyên liệu là đồ quái rơi ĐÃ CÓ,
 // theo vùng săn của mỗi lần đột phá: LK (quái Lạc Hà) / TC (Xích Mãng, boss Lạc Hà) / KD (Âm Sương). Phí Linh thạch là chỗ xả tiền.
 // Số liệu EV (tại sao `coin` và nguyên liệu này): docs/NGHE_NHO_KINH_TE.md. `forRealm` của mỗi đan tăng dần theo `coin` (test giữ).
@@ -362,6 +393,7 @@ export const RECIPES: RecipeDef[] = [
   ...HOA_THAN_RECIPES,
   ...UY_VAN_RECIPES,
   ...LUYEN_HU_RECIPES,
+  ...HOP_THE_RECIPES,
   ...PHU_RECIPES,
 ];
 
