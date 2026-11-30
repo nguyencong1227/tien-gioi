@@ -615,6 +615,19 @@ body.reduced-motion .st-badge.urgent {
   }
 }
 
+/* Nút "Cánh cửa" (lựa chọn cuối của truyện, #1749) HIỆN: menu thành 9 nút. 4 + 4 + 1 lẻ trông như thiếu nút, nên ở màn hẹp xếp 3 + 3 + 3 (hộp rộng ~148 px). Điện thoại NGANG thấp (<= 340 px cao, vd 568x320):
+   ba hàng cao 144 px làm nút thứ chín chạm đáy khung, nên xếp 5 + 4 (hai hàng, hộp rộng ~244 px; ở khung ngang chỗ bên trái hộp trống nên không chồng bảng nào). Đặt SAU hai quy tắc `body.social-on` cùng độ ưu tiên. */
+@media (max-width: 669px) {
+  body.final-choice-on .hud-menu-items {
+    max-width: min(152px, calc(100vw - 20px));
+  }
+}
+@media (max-width: 669px) and (max-height: 340px) {
+  body.final-choice-on .hud-menu-items {
+    max-width: min(248px, calc(100vw - 20px));
+  }
+}
+
 /* Cột trái HUD: chứa HUD, tổ đội, nhiệm vụ dạng flex không đè nhau (#91) */
 #hud-col-left {
   position: fixed;

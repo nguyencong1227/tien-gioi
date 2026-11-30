@@ -4861,6 +4861,7 @@ export const ui = {
     const step = stepFinalChoice(finalChoiceFlow, msg);
     finalChoiceFlow = step.flow;
     $("btn-final-choice").hidden = !step.showButton;
+    document.body.classList.toggle("final-choice-on", step.showButton); // CSS: menu 9 nút xếp 3 + 3 + 3 ở màn hẹp (xem `body.final-choice-on` ở style.css)
     if (step.closeBox) {
       finalChoiceAutoPending = false;
       this.toggleFinalChoice(false);
@@ -4885,6 +4886,7 @@ export const ui = {
     finalChoiceFlow = INITIAL_FINAL_CHOICE_FLOW;
     finalChoiceAutoPending = false;
     $("btn-final-choice").hidden = true;
+    document.body.classList.remove("final-choice-on");
     this.toggleFinalChoice(false);
   },
 
