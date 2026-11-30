@@ -564,14 +564,18 @@ async function main() {
       check(false, "cảnh không sẵn sàng");
     } else {
       const dt = daiThuaKinds();
-      check(dt.length === 6, `gói Đại Thừa của bản dựng có ${dt.length} loài (cần 6 quái thường)`);
+      // >= 6: sáu quái thường, cộng bốn trùm khi hình trùm vào gói (#1703 lát 9-A2): không đếm cứng để thêm loài không làm đỏ kịch bản
+      check(
+        dt.length >= 6,
+        `gói Đại Thừa của bản dựng có ${dt.length} loài (cần >= 6: 6 quái thường + trùm)`,
+      );
       await frames(20);
       check(
         state.daiReqs.length === 0,
         `chưa có quái thuộc gói nào: KHÔNG tải gói Đại Thừa (${state.daiReqs.length} yêu cầu)`,
       );
       for (const [i, { kind }] of dt.entries())
-        await spawn(`d_${kind}`, kind, ((i % 3) - 1) * 100, Math.floor(i / 3) * 110 - 50);
+        await spawn(`d_${kind}`, kind, ((i % 4) - 1.5) * 130, Math.floor(i / 4) * 120 - 60);
       const dids = dt.map((k) => `d_${k.kind}`);
       check(
         await untilJs(
