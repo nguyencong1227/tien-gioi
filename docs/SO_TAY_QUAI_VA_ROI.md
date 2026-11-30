@@ -62,16 +62,16 @@
 | **Thiên Độc Hạt** | `thien_doc_hat` | Thường | Hợp Thể | 27 | 44064 | 2968 | 655776 | 90% × 3000-5670 | U Hồn Điện |
 | **Tử Sa Hạt Vương** | `tu_sa_hat_vuong` | Trùm | Hợp Thể | 28 | 314499 | 1139 | 3732480 | 100% × 6480-10370 | U Hồn Điện |
 | **Hạt Hoàng Thủ Lăng** | `hat_hoang_thu_lang` | Trùm | Hợp Thể | 30 | 698886 | 1265 | 8294400 | 100% × 14400-23040 | U Hồn Điện |
-| **Âm Binh** | `am_binh` | Thường | Đại Thừa | 28 | 37046 | 2033 | 1454112 | 80% × 4400-9400 | — |
-| **Cổ Chiến Khôi Binh** | `co_chien_khoi_binh` | Thường | Đại Thừa | 28 | 39225 | 2153 | 1539648 | 80% × 4600-9800 | — |
-| **Cổ Chiến Khôi Lỗi** | `co_chien_khoi_loi` | Thường | Đại Thừa | 29 | 212804 | 1337 | 4012416 | 90% × 6400-12900 | — |
-| **Kiếm Linh** | `kiem_linh` | Thường | Đại Thừa | 29 | 42080 | 2800 | 1969920 | 80% × 5000-10400 | — |
-| **Thiết Giáp Âm Binh** | `thiet_giap_am_binh` | Thường | Đại Thừa | 29 | 168470 | 1058 | 3176496 | 80% × 5400-11100 | — |
-| **Âm Tướng** | `am_tuong` | Thường | Đại Thừa | 30 | 67102 | 4407 | 3398112 | 90% × 5600-11600 | — |
-| **Cổ Chiến Khôi Tướng** | `co_chien_khoi_tuong` | Trùm | Đại Thừa | 30 | 431319 | 1849 | 17418240 | 100% × 14500-23000 | — |
-| **Đoạn Thiên Chiến Hồn** | `doan_thien_chien_hon` | Trùm | Đại Thừa | 31 | 616170 | 1958 | 24883200 | 100% × 20000-32000 | — |
-| **Vạn Kiếm Oán Hồn** | `van_kiem_oan_hon` | Trùm | Đại Thừa | 32 | 739403 | 1958 | 29859840 | 100% × 24000-38000 | — |
-| **Ngũ Tổ Tàn Trận** | `ngu_to_tan_tran` | Trùm | Đại Thừa | 33 | 1232339 | 2175 | 49766400 | 100% × 40000-64000 | — |
+| **Âm Binh** | `am_binh` | Thường | Đại Thừa | 28 | 37046 | 2033 | 1454112 | 80% × 4400-9400 | Kiếm Trạch |
+| **Cổ Chiến Khôi Binh** | `co_chien_khoi_binh` | Thường | Đại Thừa | 28 | 39225 | 2153 | 1539648 | 80% × 4600-9800 | Kiếm Trạch |
+| **Cổ Chiến Khôi Lỗi** | `co_chien_khoi_loi` | Thường | Đại Thừa | 29 | 212804 | 1337 | 4012416 | 90% × 6400-12900 | Kiếm Trạch |
+| **Kiếm Linh** | `kiem_linh` | Thường | Đại Thừa | 29 | 42080 | 2800 | 1969920 | 80% × 5000-10400 | Kiếm Trạch |
+| **Thiết Giáp Âm Binh** | `thiet_giap_am_binh` | Thường | Đại Thừa | 29 | 168470 | 1058 | 3176496 | 80% × 5400-11100 | Kiếm Trạch |
+| **Âm Tướng** | `am_tuong` | Thường | Đại Thừa | 30 | 67102 | 4407 | 3398112 | 90% × 5600-11600 | Kiếm Trạch |
+| **Cổ Chiến Khôi Tướng** | `co_chien_khoi_tuong` | Trùm | Đại Thừa | 30 | 431319 | 1849 | 17418240 | 100% × 14500-23000 | Kiếm Trạch |
+| **Đoạn Thiên Chiến Hồn** | `doan_thien_chien_hon` | Trùm | Đại Thừa | 31 | 616170 | 1958 | 24883200 | 100% × 20000-32000 | Kiếm Trạch |
+| **Vạn Kiếm Oán Hồn** | `van_kiem_oan_hon` | Trùm | Đại Thừa | 32 | 739403 | 1958 | 29859840 | 100% × 24000-38000 | Kiếm Trạch |
+| **Ngũ Tổ Tàn Trận** | `ngu_to_tan_tran` | Trùm | Đại Thừa | 33 | 1232339 | 2175 | 49766400 | 100% × 40000-64000 | Kiếm Trạch |
 
 ## Mục 2 — Vật phẩm rơi từ quái nào
 

@@ -1253,7 +1253,7 @@ export const MONSTERS: MonsterKind[] = [
     hp: 1232339,
     atk: 2175,
     speed: 60,
-    radius: 40,
+    radius: 38, // 40 -> 38 khi cho sinh (lát 9-D): ở bản đồ thật hai chỗ hẹp làm trùm cỡ 40 kẹt / hết giờ (`nav-real-maps.test.ts`); 38 qua được
     aggro: 340,
     attackRange: 70,
     attackCd: 1800,
@@ -1364,14 +1364,14 @@ export const MONSTER_CAP: Record<string, number> = {
   thien_doc_hat: 0,
   tu_sa_hat_vuong: 0,
   hat_hoang_thu_lang: 0,
-  // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): CHƯA sinh, lát 9-D mới khai `monsterCap` ở bản đồ `kiem_trach`
+  // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): mặc định 0, chỉ sinh ở bản đồ `kiem_trach` (`monsterCap` khai ở lát 9-D)
   am_binh: 0,
   co_chien_khoi_binh: 0,
   kiem_linh: 0,
   thiet_giap_am_binh: 0,
   am_tuong: 0,
   co_chien_khoi_loi: 0,
-  // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): CHƯA sinh, lát 9-D khai `monsterCap` = 1 ở bản đồ `kiem_trach`
+  // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): mặc định 0, chỉ sinh ở bản đồ `kiem_trach` (`monsterCap` = 1 mỗi trùm, lát 9-D)
   co_chien_khoi_tuong: 0,
   doan_thien_chien_hon: 0,
   van_kiem_oan_hon: 0,
