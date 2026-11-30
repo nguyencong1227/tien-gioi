@@ -74,6 +74,11 @@ if (cmd === "scan") {
     );
     process.exit(2);
   }
+  const seedN = Number(seed);
+  if (!Number.isInteger(seedN) || seedN < 0) {
+    console.error(`--seed phải là số nguyên >= 0 (${seed})`);
+    process.exit(2);
+  }
   const south = portalOpt("south");
   const north = portalOpt("north");
   const file = bakeNewMapFile({
@@ -81,7 +86,7 @@ if (cmd === "scan") {
     name,
     townName,
     wildName,
-    seed: Number(seed),
+    seed: seedN,
     south,
     north,
   });

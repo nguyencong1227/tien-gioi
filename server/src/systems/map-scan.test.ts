@@ -165,6 +165,13 @@ describe("map-scan: tệp soạn", () => {
     expect(objs.filter((o) => o.class === "portal").map((o) => o.name)).toEqual(["kt_nam"]);
   });
 
+  it("bakeNewMapFile: seed không phải số nguyên >= 0 (NaN từ `--seed abc`, số lẻ, âm, vô cực) thì ném lỗi, KHÔNG dựng tệp seed null", () => {
+    for (const seed of [Number("abc"), 1.5, -1, Infinity])
+      expect(() => bakeNewMapFile({ ...spec, seed }), String(seed)).toThrow(
+        /seed phải là số nguyên/,
+      );
+  });
+
   it("giả định của công cụ: seed nào cũng có cặp ô đường liền nhau ở cả hai hàng cổng (đường tỏa ra từ trạm rộng hai ô)", () => {
     // Nếu bộ sinh đổi (đường hẹp một ô, lệch hàng...) thì `bakeNewMapFile` sẽ ném lỗi ở seed đó: test này báo sớm thay vì để người dùng quét mới biết.
     for (let seed = 20292490; seed < 20292790; seed++) {
