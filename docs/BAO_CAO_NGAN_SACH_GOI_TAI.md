@@ -157,4 +157,6 @@ Cộng thực tế ~ **-2,5 đến -3,5 KiB** tổng (và về khởi động t�
 | Chunk UI nạp lười (trần riêng 17) | 15,23 | 15,23 | 0 |
 | Dữ liệu bản đồ (trần riêng 48) | 31,01 | 31,01 | 0 |
 
+**Bổ sung cùng PR: bỏ `H3Transport` (WebTransport) của `colyseus.js`:** `Connection.mjs` nhập tĩnh nhưng chỉ dùng khi `protocol === "h3"`, máy chủ chỉ nghe WebSocket. Plugin `client/build/colyseus-no-h3.ts` thay bằng lớp rỗng ném lỗi (build ĐỎ nếu không còn lần nhập nào để thay): khởi động 193,63 -> **192,98**, tổng mã 535,54 -> **534,89 KiB** (-0,65). Cộng dồn: **khởi động 201,63 -> 192,98 (dư 27,02), tổng mã 543,54 -> 534,89 (dư 25,11; mục tiêu >= 25 ĐẠT)**.
+
 **Kiểm hành vi (schema + colyseus.js chạy thật):** mười lăm kịch bản E2E máy chủ THẬT + Chrome thật đều ĐẠT với gói mới: `lua-chon-cuoi-that`, `tra-nhiem-vu`, `noi-lai` (nối lại bằng token), `chuyen-canh` (đổi phòng qua cổng), `pk` (hai tab), `dau-thai-moi`, `tai-khoan`, `bi-canh`, `xa-hoi`, `nguoi-moi`, `kiep-moi`, `tong-mon`, `phien-ban`, `map`, `chat-luong`.

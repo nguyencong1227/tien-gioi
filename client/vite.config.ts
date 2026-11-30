@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
+import { colyseusNoH3 } from "./build/colyseus-no-h3";
 import { stripServerFields } from "./build/strip-server-fields";
 import { stripServerText } from "./build/strip-server-text";
 
@@ -44,6 +45,8 @@ export default defineConfig(({ mode }) => {
     // Lời thoại chỉ máy chủ dùng (`talk` / `dialog`) không vào gói client (#1658, -15,77 KiB gzip); chỉ `vite build`, xem `build/strip-server-text.ts`
     plugins: [
       stripServerText(),
+      // `H3Transport` của colyseus.js (WebTransport) không có đường tới được: -0,67 KiB gzip (#1702); chỉ `vite build`, xem `build/colyseus-no-h3.ts`
+      colyseusNoH3(),
       // Trường chỉ máy chủ dùng của `MONSTERS` / `BOSSES` (hồi chiêu, số sát thương, tầm phát hiện, bộ chiêu trùm) không vào gói client (#1702 lát 2/4); xem `build/strip-server-fields.ts`
       stripServerFields(),
     ],

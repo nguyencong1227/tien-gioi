@@ -5,10 +5,13 @@ import { describe, expect, it } from "vitest";
 import config, { esmEntry } from "../vite.config";
 
 type Alias = { find: RegExp; replacement: string };
-type ConfigFn = (env: { mode: string; command: string }) => { resolve?: { alias?: Alias[] } };
-const resolveOf = (mode: string) =>
-  (config as unknown as ConfigFn)({ mode, command: mode === "production" ? "build" : "serve" })
-    .resolve;
+type ConfigFn = (env: { mode: string; command: string }) => {
+  resolve?: { alias?: Alias[] };
+  plugins?: { name?: string }[];
+};
+const configOf = (mode: string) =>
+  (config as unknown as ConfigFn)({ mode, command: mode === "production" ? "build" : "serve" });
+const resolveOf = (mode: string) => configOf(mode).resolve;
 
 describe("alias ESM của Colyseus ở bản production", () => {
   it("hai gói được trỏ vào tệp ESM CÓ THẬT", () => {
@@ -33,6 +36,10 @@ describe("alias ESM của Colyseus ở bản production", () => {
     expect(alias.some((x) => x.find.test("colyseus.js") || x.find.test("@colyseus/schema"))).toBe(
       false,
     );
+  });
+
+  it("plugin bỏ H3Transport được nối vào cấu hình dựng (#1702)", () => {
+    expect(configOf("production").plugins?.some((p) => p?.name === "tg-colyseus-no-h3")).toBe(true);
   });
 
   it("thiếu tệp ESM thì ném lỗi rõ chứ không im lặng quay về UMD", () => {
