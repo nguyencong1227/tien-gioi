@@ -98,6 +98,8 @@ describe("bốn trùm Kiếm Trạch (#1703 lát 9-A2)", () => {
     for (const d of DROP_TABLES.ngu_to_tan_tran) {
       // nguyên liệu bộ VIII (#1703 lát 9-B1): Hỗn Nguyên Kim Tủy rơi theo xác suất 60 % (rất hiếm); đan và nguyên liệu thường rơi CHẮC
       if (d.itemId === "hon_nguyen_kim_tuy") continue;
+      // sách chiêu Đại Thừa (#1703 lát 11-A): trùm chương rơi 20-25 % mỗi quyển (độ hiếm 3), không chắc
+      if (d.itemId.startsWith("kinh_")) continue;
       expect(d.chance, d.itemId).toBe(1);
     }
     for (const id of ["co_chien_khoi_tuong", "doan_thien_chien_hon", "van_kiem_oan_hon"])

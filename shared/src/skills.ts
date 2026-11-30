@@ -44,6 +44,8 @@ import { SKILLS_DANG_MOI } from "./skills-dang-moi";
 import { SKILLS_HOA_THAN } from "./skills-hoa-than";
 import { SKILLS_LUYEN_HU } from "./skills-luyen-hu";
 import { SKILLS_HOP_THE } from "./skills-hop-the";
+import { SKILLS_DAI_THUA } from "./skills-dai-thua";
+import { SKILLS_DO_KIEP } from "./skills-do-kiep";
 
 /** Pha ngũ hành dùng để tính khắc: kim, mộc, thủy, hỏa, thổ; `none` = vô sắc (không khắc, không bị khắc). */
 export type Phase = "kim" | "moc" | "thuy" | "hoa" | "tho" | "none";
@@ -904,6 +906,8 @@ export const LEARNABLE_SKILLS: readonly SkillDef[] = [
   ...SKILLS_HOA_THAN,
   ...SKILLS_LUYEN_HU,
   ...SKILLS_HOP_THE,
+  ...SKILLS_DAI_THUA,
+  ...SKILLS_DO_KIEP,
 ];
 
 export const SKILL_BY_ID: Readonly<Record<string, SkillDef>> = Object.fromEntries(

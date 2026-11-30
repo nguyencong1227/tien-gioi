@@ -152,6 +152,13 @@ export const FX_CAST_SKILLS = [
   "doc_hoa_khai_no",
   "bao_cat_phong_toa",
   "giap_cat_ho_the",
+  // Đại Thừa + Độ Kiếp (#1703 lát 11-A): sáu chiêu gốc rơi từ quái Kiếm Trạch / Thiên Môn Hạ (quạt kiếm, khiên khôi lỗi, vùng khóa, cone kéo, vùng hào quang, sấm đánh đất)
+  "van_kiem_quy_phong",
+  "khoi_loi_ho_phap",
+  "am_binh_khoa_tran",
+  "xich_phong_an_toa",
+  "hao_quang_chieu_the",
+  "loi_kiep_giang_the",
 ];
 
 /** Màu chữ (trùng `FX_COLOR` trong `recipes-combat.ts`; test đối chiếu). */
