@@ -178,18 +178,24 @@ describe("đo hồi máu cắt được (#1606)", () => {
     expect(cut).toBeGreaterThan(0); // ca có nghĩa: mẫu số sai sẽ lệch
   });
 
-  it("trùm không có chiêu hồi: số đo hồi máu 0; báo cáo có mục 4 liệt kê ĐÚNG ba trùm có chiêu hồi", () => {
-    const s = summarizeBossFights(MANG, 3, 2);
-    expect([s.healsDonePerRun, s.healsCutPerRun]).toEqual([0, 0]);
-    const doc = renderBossBalance();
-    expect(doc).toContain('### 4. Hồi máu "cắt được"');
-    const section = doc.slice(doc.indexOf('### 4. Hồi máu "cắt được"'));
-    expect(section).toContain("| Thiên Lang Vương |");
-    expect(section).toContain("| Huyết Hải Lão Ma |");
-    expect(section).toContain("| Long Huyết Giao Vương |");
-    expect(section).not.toContain("| Xích Mãng |");
-    expect(section).not.toContain("| Giao Hoàng |"); // Giao Hoàng có giáp, không hồi máu
-  });
+  // `renderBossBalance()` chạy lại cả mô phỏng trùm (như hai ca dùng `DATA_TEST_TIMEOUT_MS` ở trên): ~4,6 s một mình nhưng ~16 s trên ca CI tải nặng (run 46386142974 ở main, đỏ vì hạn
+  // mặc định 15 s), nên cùng hạn dữ liệu 60 s.
+  it(
+    "trùm không có chiêu hồi: số đo hồi máu 0; báo cáo có mục 4 liệt kê ĐÚNG ba trùm có chiêu hồi",
+    () => {
+      const s = summarizeBossFights(MANG, 3, 2);
+      expect([s.healsDonePerRun, s.healsCutPerRun]).toEqual([0, 0]);
+      const doc = renderBossBalance();
+      expect(doc).toContain('### 4. Hồi máu "cắt được"');
+      const section = doc.slice(doc.indexOf('### 4. Hồi máu "cắt được"'));
+      expect(section).toContain("| Thiên Lang Vương |");
+      expect(section).toContain("| Huyết Hải Lão Ma |");
+      expect(section).toContain("| Long Huyết Giao Vương |");
+      expect(section).not.toContain("| Xích Mãng |");
+      expect(section).not.toContain("| Giao Hoàng |"); // Giao Hoàng có giáp, không hồi máu
+    },
+    DATA_TEST_TIMEOUT_MS,
+  );
 });
 
 describe("mỗi luật ĐỎ khi dữ liệu bị phá (trùm giả)", () => {
