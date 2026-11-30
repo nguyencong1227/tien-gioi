@@ -45,16 +45,9 @@ describe("dữ liệu chặn đường: khung", () => {
 });
 
 describe("dữ liệu chặn đường THẬT: bầy kẻ chặn đường (CD5b #1065)", () => {
-  it("33 bầy; độ phủ đủ ba bậc của MỌI bản đồ TRỪ hai bản đồ mới của mục 75 đợt 2 (Triều Khư, U Hồn Điện: #1663 lát 7-D đăng ký, chặn đường Luyện Hư / Hợp Thể thêm ở lát sau rồi sửa ca này về `[]`); Lang Hoang và Uy Vân Kinh do A nhập thay D / E / G đang tắt (#1466); CẦM ĐẦU của Lạc Hà đã đủ (G bổ sung Thanh Xà, CD5 #1065)", () => {
-    expect(AMBUSH_FOES.length).toBe(33);
-    expect(ambushCoverageViolations()).toEqual(
-      ["trieu_khu", "u_hon_dien"].flatMap((m) =>
-        ["normal", "elite", "leader"].flatMap((t) => [
-          `${m} / ${t}: thiếu cảnh`,
-          `${m} / ${t}: thiếu bầy`,
-        ]),
-      ),
-    );
+  it("41 bầy; độ phủ ĐỦ cả ba bậc của MỌI bản đồ (Lang Hoang và Uy Vân Kinh do A nhập thay D / E / G đang tắt, #1466; Triều Khư và U Hồn Điện do A nhập ở lát chặn đường #1663); CẦM ĐẦU của Lạc Hà đã đủ (G bổ sung Thanh Xà, CD5 #1065)", () => {
+    expect(AMBUSH_FOES.length).toBe(41);
+    expect(ambushCoverageViolations()).toEqual([]);
   });
 
   it("Hóa Thần (bậc 19-21): mỗi bản đồ Lang Hoang / Uy Vân Kinh có bầy thường, tinh anh, cầm đầu; trần cấp 21 giữ (không bầy nào mạnh vượt cảnh giới); mọi cảnh dùng đúng bản đồ của mình", () => {
@@ -68,6 +61,29 @@ describe("dữ liệu chặn đường THẬT: bầy kẻ chặn đường (CD5b
       const scenes = AMBUSH_SCENES.filter((c) => c.mapIds.includes(mapId));
       expect(scenes.map((c) => c.tiers[0]).sort(), mapId).toEqual(["elite", "leader", "normal"]);
     }
+  });
+
+  it("Luyện Hư (bậc 22-24) / Hợp Thể (bậc 25-27): Triều Khư và U Hồn Điện mỗi nơi hai bầy thường + một tinh anh + một cầm đầu; khoảng bậc đúng một cảnh giới; trần cấp 24 / 27 giữ; cảnh dùng đúng bản đồ và phủ đủ ba mức", () => {
+    for (const [mapId, realm] of [
+      ["trieu_khu", 6],
+      ["u_hon_dien", 7],
+    ] as const) {
+      const gs = AMBUSH_FOES.filter((g) => g.mapId === mapId);
+      expect(gs.map((g) => g.tier).sort(), mapId).toEqual(["elite", "leader", "normal", "normal"]);
+      for (const g of gs) {
+        expect([g.minStep, g.maxStep], g.id).toEqual([stepOf(realm, 0), stepOf(realm, 2)]);
+        for (const f of g.foes)
+          expect(MONSTER_BY_ID[f.kind]!.level, g.id).toBeLessThanOrEqual(
+            AMBUSH_FOE_LEVEL_CAP[realm]!,
+          );
+      }
+      const scenes = AMBUSH_SCENES.filter((c) => c.mapIds.includes(mapId));
+      expect(scenes.length, mapId).toBe(2);
+      expect(scenes.flatMap((c) => c.tiers).sort(), mapId).toEqual(["elite", "leader", "normal"]);
+      // cảnh gắn đúng MỘT bản đồ: không dùng chung cảnh của bản đồ khác (hộp thoại nhắc đúng địa danh)
+      for (const c of scenes) expect(c.mapIds, c.id).toEqual([mapId]);
+    }
+    expect([stepOf(6, 0), stepOf(6, 2), stepOf(7, 0), stepOf(7, 2)]).toEqual([22, 24, 25, 27]);
   });
 
   it("khoảng bậc HẸP (<= 5 bậc): `payRewards` chưa giảm tu vi theo chênh bậc nên người bậc cao hơn nhiều vẫn nhận đủ", () => {
