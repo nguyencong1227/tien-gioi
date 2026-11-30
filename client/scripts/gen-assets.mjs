@@ -3462,6 +3462,102 @@ function drawItemIcon(id) {
     s.ring(5.8, 5.8, 1.9, 1, 0xe0b84a);
     s.line(18.4, 5.4, 21.4, 9, 0x9a5ad0, 0.9); // chỉ tím luồn qua lỗ
     s.line(21.4, 9, 19.8, 12.4, 0x9a5ad0, 0.9);
+  } else if (id === "manh_bia_vuc_sau") {
+    // Mảnh Bia Vực Sâu (#1663 lát 7-C, B vẽ trước 30/11; vật phẩm cốt truyện chương 7, CHƯA vào `items.ts`): phiến bia đá xanh sẫm gãy CHÉO ở đỉnh (răng cưa), khắc bốn vạch sóng nằm ngang
+    // KHOẢNG CÁCH NGẮN DẦN từ dưới lên (đúng lời Minh Độ: "mỗi lần triều rút ngắn hơn lần trước"), rêu bám chân, hạt muối trắng và một giọt nước nhỏ. KHÔNG chữ Hán / chữ lạ.
+    const fan = (cx, cy, pts, hex) => {
+      for (let i = 0; i + 1 < pts.length; i++)
+        s.tri(cx, cy, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], hex);
+    };
+    // biên phiến bia: cạnh trái dựng đứng, đỉnh gãy chéo từ cao-trái xuống thấp-phải có răng
+    const edge = [
+      [6.4, 21],
+      [6.4, 5.8],
+      [9.2, 8.2],
+      [10, 6.8],
+      [12.6, 9.6],
+      [13.6, 8.4],
+      [16.2, 11.2],
+      [17.6, 10.4],
+      [17.6, 21],
+    ];
+    fan(12, 21, edge, 0x3a4854);
+    s.tri(6.4, 21, 9.4, 21, 9.4, 7.4, 0x5a6c7a); // mặt trái sáng
+    s.tri(6.4, 21, 9.4, 7.4, 6.4, 5.8, 0x5a6c7a);
+    for (let i = 1; i + 1 < edge.length - 1; i++) {
+      const [x1, y1] = edge[i];
+      const [x2, y2] = edge[i + 1];
+      s.line(x1, y1, x2, y2, 0x9ab0c0, 1, 215); // mép gãy sáng
+    }
+    s.line(17.6, 10.4, 17.6, 21, 0x24303a, 1); // cạnh phải tối
+    for (const [y, x1, x2] of [
+      [19.4, 9.8, 16.8],
+      [16.8, 9.8, 16.8],
+      [14.6, 9.8, 16.8],
+      [12.9, 10.2, 16.8],
+    ]) {
+      s.line(x1, y, x2, y, 0x131c24, 1); // vạch sóng khắc sâu
+      s.line(x1 + 0.6, y + 1, x2, y + 1, 0x7a8e9c, 1, 150); // bờ sáng dưới vạch
+    }
+    s.ellipse(8.2, 20.4, 2.4, 1.3, 0x3f7a4e); // rêu chân bia
+    s.ellipse(7.8, 19.9, 1.2, 0.7, 0x7ac488, 220);
+    s.ellipse(15.8, 20.8, 1.8, 0.9, 0x3f7a4e);
+    for (const [x, y] of [
+      [14.6, 10.2],
+      [11.8, 15.8],
+      [16, 13.6],
+      [8.4, 11],
+    ])
+      s.set(x, y, 0xf0f8ff, 230); // hạt muối
+    s.circle(20, 14, 1.1, 0x9ad8f0); // giọt nước rơi từ mép bia
+    s.tri(19.1, 13.4, 20.9, 13.4, 20, 11.4, 0x9ad8f0);
+    s.set(19.7, 13.7, 0xffffff, 235);
+    s.set(20, 17.2, 0x9ad8f0, 160);
+  } else if (id === "manh_bia_chan_cua") {
+    // Mảnh Bia Chắn Cửa (#1663 lát 8-C, B vẽ trước 30/11; vật phẩm cốt truyện chương 8, CHƯA vào `items.ts`): phiến bia đá cát vàng của Hạt tộc gãy CHÉO ở đỉnh, khắc hình CÁNH CỬA vòm bị
+    // MỘT THANH NGANG chặn ngang (đúng câu bia "Hoàng không cướp cửa, Hoàng chặn cửa"): thanh chắn đỏ nâu dài hơn khung cửa; cát vương dưới chân, hạt cát bám. KHÔNG chữ Hán / chữ lạ.
+    const fan = (cx, cy, pts, hex) => {
+      for (let i = 0; i + 1 < pts.length; i++)
+        s.tri(cx, cy, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], hex);
+    };
+    // biên phiến bia: cạnh phải dựng đứng, đỉnh gãy chéo từ thấp-trái lên cao-phải có răng (ngược chiều bia Vực Sâu để hai món không giống nhau)
+    const edge = [
+      [5.4, 21],
+      [5.4, 11.8],
+      [8, 11],
+      [9, 12.2],
+      [11.4, 8.6],
+      [12.6, 9.8],
+      [15.4, 5.6],
+      [18.6, 8],
+      [18.6, 21],
+    ];
+    fan(12, 21, edge, 0xbc9c5a);
+    s.tri(5.4, 21, 8.4, 21, 8.4, 11.2, 0xdcc48e); // mặt trái sáng
+    s.tri(5.4, 21, 8.4, 11.2, 5.4, 11.8, 0xdcc48e);
+    for (let i = 1; i + 1 < edge.length - 1; i++) {
+      const [x1, y1] = edge[i];
+      const [x2, y2] = edge[i + 1];
+      s.line(x1, y1, x2, y2, 0xf0dca4, 1, 215); // mép gãy sáng
+    }
+    s.line(18.6, 8, 18.6, 21, 0x7a5e2a, 1); // cạnh phải tối
+    s.rect(9.6, 14, 6.4, 7, 0x4a3410); // khung cửa khắc sâu
+    s.ellipse(12.8, 14, 3.2, 2.8, 0x4a3410); // vòm cửa
+    s.rect(10.6, 14.6, 4.4, 6.4, 0x1e1406); // bóng tối trong cửa
+    s.ellipse(12.8, 14.6, 2.2, 2.2, 0x1e1406);
+    s.line(8.2, 17.6, 17.2, 17.6, 0x7a2a1c, 2.2); // thanh chắn ngang
+    s.line(8.2, 16.9, 17.2, 16.9, 0xc4553c, 1, 235);
+    s.set(8.2, 17.6, 0xe08a5a);
+    s.set(17.2, 17.6, 0xe08a5a);
+    s.tri(2.6, 21.8, 6.6, 21.8, 5, 20, 0xe4cc90); // cát vương dưới chân
+    s.tri(17.4, 21.8, 21.6, 21.8, 19.8, 19.8, 0xd8c08a);
+    for (const [x, y] of [
+      [7, 14.2],
+      [17, 12.4],
+      [14.4, 9.6],
+      [7.2, 19],
+    ])
+      s.set(x, y, 0xf6e8bc, 220); // hạt cát bám
   } else if (id === "gan_giao_han") {
     // Gân Giao Hàn (#1663 lát 7-B1, B vẽ riêng 30/11): sợi gân giao bện xoắn uốn chữ S (đốt sáng / tối xen kẽ như dây bện), hai đầu buộc nút, váng sương trắng và hạt băng
     const pts = [];
@@ -5395,6 +5491,9 @@ function buildAtlas() {
     "duoi_cuu_tiet",
     "tuy_tu_sa",
     "kim_vi_cat",
+    // Vật phẩm cốt truyện chương 7-8 (#1663 lát 7-C / 8-C, B vẽ trước; CHƯA có trong `items.ts`: A thêm ở giai đoạn 2 bằng ĐÚNG hai id này)
+    "manh_bia_vuc_sau",
+    "manh_bia_chan_cua",
     "kiem_hat_vi",
     "bao_sa_giap",
     "kim_sa_phu",
