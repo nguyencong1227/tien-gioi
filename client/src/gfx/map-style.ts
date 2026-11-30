@@ -280,8 +280,8 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
   // sương tro mỏng, hạt mưa tro rơi xiên nhanh (`ashrain`, công thức riêng, khác tro bay chậm của Hắc Phong), nước đầm xám đục, cỏ / hoa / đá phủ tro thép.
   kiem_trach: {
     label: "Kiếm Trạch (đất xám, mưa tro)",
-    ambient: { color: 0x3a4452, alpha: 0.22 },
-    vignette: { color: 0x07090d, strength: 0.55 },
+    ambient: { color: 0x3a4452, alpha: 0.16 },
+    vignette: { color: 0x07090d, strength: 0.45 },
     fog: { color: 0xb7bfc8, alpha: 0.2, speed: 10 },
     weather: { kind: "ashrain", rate: 12 },
     water: { shimmer: 0x9aa4ad, alpha: 0.28, speed: 4 },
@@ -300,9 +300,9 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
   // vignette nhẹ, sương băng, hạt hào quang vàng nhạt rơi chậm (`glow`, công thức riêng, cộng sáng), băng phát sáng, cỏ / hoa băng + hào quang thay hoa cỏ.
   thien_mon_ha: {
     label: "Thiên Môn Hạ (băng trắng, hào quang)",
-    ambient: { color: 0xcfd8f0, alpha: 0.12 },
-    vignette: { color: 0x0a0f1a, strength: 0.45 },
-    fog: { color: 0xeef2fb, alpha: 0.22, speed: 8 },
+    ambient: { color: 0xa9b8dc, alpha: 0.18 },
+    vignette: { color: 0x0a0f1a, strength: 0.5 },
+    fog: { color: 0xe4eaf6, alpha: 0.1, speed: 8 },
     weather: { kind: "glow", rate: 9 },
     water: { shimmer: 0xe8f0ff, alpha: 0.4, speed: 5 },
     decor: {

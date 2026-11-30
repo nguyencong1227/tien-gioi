@@ -8,6 +8,7 @@ import {
   TOWN_PX,
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
+  KIEM_TRACH_ID,
   UY_VAN_ID,
 } from "./map";
 import type { CraftStation } from "./craft-station";
@@ -555,6 +556,24 @@ export const NPCS: NpcDef[] = [
       "Vọng Quan là ải cuối trước U Hồn Điện: chỗ Thiên Độc Hạt thở ra, cát chuyển màu tím. Chưa đủ Hợp Thể và đan thì đừng đi sâu; ngửi mùi hoa ngọt giữa sa mạc thì quay lại.",
     ],
     color: 0x8a6a3a,
+  },
+  // Tiểu Phong Quan (Kiếm Trạch, #1703 lát 9-B1; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 5.3): thợ rèn bộ VIII. Tâm trạm (2048, 3136), r 160 px; đứng bên phải tâm (+130, +30) như các thợ rèn trước (ô đi lại được, trong trạm: `data-integrity.test.ts` giữ).
+  // Nhân vật GỐC Tiên Giới; ảnh TẠM theo tông áo (B vẽ riêng sau). Lời thoại: nguyên liệu (kiếm gãy, khôi lỗi, âm binh) và nét cốt truyện chương 9 (kiếm của liên quân rơi lên bờ, kiếm nào cũng gãy ở mũi).
+  {
+    id: "tho_ren_tieu_phong_quan",
+    mapId: KIEM_TRACH_ID,
+    name: "Đoạn Lão Thiết",
+    title: "Thợ rèn Tiểu Phong Quan",
+    x: 2178,
+    y: 3166,
+    dialog: [
+      "Lò Tiểu Phong Quan cháy trắng như ánh kiếm. Mang Tàn Kiếm Ý, Cổ Khôi Tàn Giáp, Cổ Khôi Hạch, Hỗn Nguyên Kim Tủy, Âm Binh Lệnh tới, ta rèn đồ Đại Thừa.",
+      "Kiếm của liên quân rơi lên bờ này, thanh nào cũng gãy ở mũi. Ta rèn lại bằng kiếm ý còn sót: lưỡi mỏng như giấy mà chém ra nghe tiếng vạn kiếm rên.",
+      "Hỗn Nguyên Kim Tủy chỉ có ở Cổ Chiến Khôi Lỗi, Cổ Chiến Khôi Tướng và Ngũ Tổ Tàn Trận. Một giọt nặng như hòn sắt: kiếm nào có nó thì khác hẳn.",
+      "Cổ Khôi Tàn Giáp, Cổ Khôi Hạch lấy từ khôi lỗi, Âm Binh Lệnh từ đội tuần đêm. Gớm thật, nhưng qua lửa lò thì sạch, hài với ngọc bội đeo vào mát tay.",
+      "Ở Kiếm Trạch đừng đi sâu khi chưa đủ Đại Thừa và đan: kẻ ngã xuống đây, kiếm gãy dưới bùn nhớ tên kẻ ấy rất lâu.",
+    ],
+    color: 0x6a7480,
   },
   // U Hồn Điện (#1663 lát 8-C; `docs/KICH_BAN_CHUONG_7_8.md` mục 4.1): năm NPC mới của trạm Vọng Quan (cùng hình học trạm với Bến Vong Xuyên: tâm (2048, 3136), r 160 px; chỗ đứng đo kiểu `npc-spot`).
   // `bang_that` lấy từ nguồn (`NGUON_NOI_DUNG.md` mục 3, `du_lieu`), bốn người còn lại GỐC Tiên Giới (tên theo Từ điển #1690). Ảnh riêng do B vẽ trước (#1691, khung `npc-<id>`). Lời thoại 4 dòng (25-170 ký tự),

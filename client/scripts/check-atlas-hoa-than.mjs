@@ -56,6 +56,17 @@ function hopTheKinds() {
     .filter(([kind]) => kind)
     .map(([kind, f]) => ({ kind, w: f.w, h: f.h }));
 }
+/** Gói quái Đại Thừa (Kiếm Trạch, chương 9, #1701 / #1717): gói thứ tư, cũng RIÊNG (bảng `MONSTER_ATLAS_PACKS`). */
+const DAI_THUA_DIR = "/packs/atlas-dai_thua/";
+const DAI_THUA_KEY = "atlas-dai-thua";
+/** Loài của gói Đại Thừa và cỡ khung đi, đọc từ `atlas.json` THẬT của bản dựng. */
+function daiThuaKinds() {
+  const j = JSON.parse(fs.readFileSync(path.join(DIST, "packs/atlas-dai_thua/atlas.json"), "utf8"));
+  return Object.entries(j.frames)
+    .map(([name, f]) => [/^mon-([a-z_]+)-0$/.exec(name)?.[1], f.frame])
+    .filter(([kind]) => kind)
+    .map(([kind, f]) => ({ kind, w: f.w, h: f.h }));
+}
 /** Mọi loài trong gói và cỡ khung đi, đọc từ `atlas.json` THẬT của bản dựng (không chép tay): `[{ kind, w, h }]`. */
 function packKinds() {
   const j = JSON.parse(fs.readFileSync(path.join(DIST, "packs/atlas-hoa_than/atlas.json"), "utf8"));
@@ -89,6 +100,7 @@ async function main() {
     packReqs: [],
     luyenReqs: [],
     hopReqs: [],
+    daiReqs: [],
     held: null,
     slowSeen: false,
   };
@@ -110,6 +122,7 @@ async function main() {
     }
     if (urlPath.startsWith(LUYEN_HU_DIR)) state.luyenReqs.push(req.url);
     if (urlPath.startsWith(HOP_THE_DIR)) state.hopReqs.push(req.url);
+    if (urlPath.startsWith(DAI_THUA_DIR)) state.daiReqs.push(req.url);
     if (urlPath.startsWith(PACK_DIR)) {
       state.packReqs.push(req.url);
       if (urlPath === `${PACK_DIR}atlas.png`) {
@@ -537,6 +550,65 @@ async function main() {
       );
       check(state.hopReqs.length > 0, `gói Hợp Thể đã được tải (${state.hopReqs.length} yêu cầu)`);
       if (shotsDir) await shot("hat-toc-u-hon-dien.png");
+      check(
+        pageErrors.length === 0,
+        `không có lỗi chưa bắt trong trang (${pageErrors.join(" | ")})`,
+      );
+    }
+
+    // ---- 2d. gói Đại Thừa (Kiếm Trạch) là gói thứ TƯ, RIÊNG: quái Đại Thừa xin ĐÚNG gói đó, KHÔNG kéo ba gói kia ----
+    console.log(
+      "\n=== 2d. quái Đại Thừa ở bản đồ thường: xin gói atlas:dai_thua, không xin atlas:hoa_than / luyen_hu / hop_the ===",
+    );
+    if (!(await loadPage("am_suong", "ok"))) {
+      check(false, "cảnh không sẵn sàng");
+    } else {
+      const dt = daiThuaKinds();
+      // >= 6: sáu quái thường, cộng bốn trùm khi hình trùm vào gói (#1703 lát 9-A2): không đếm cứng để thêm loài không làm đỏ kịch bản
+      check(
+        dt.length >= 6,
+        `gói Đại Thừa của bản dựng có ${dt.length} loài (cần >= 6: 6 quái thường + trùm)`,
+      );
+      await frames(20);
+      check(
+        state.daiReqs.length === 0,
+        `chưa có quái thuộc gói nào: KHÔNG tải gói Đại Thừa (${state.daiReqs.length} yêu cầu)`,
+      );
+      for (const [i, { kind }] of dt.entries())
+        await spawn(`d_${kind}`, kind, ((i % 4) - 1.5) * 130, Math.floor(i / 4) * 120 - 60);
+      const dids = dt.map((k) => `d_${k.kind}`);
+      check(
+        await untilJs(
+          `(() => { const m = window.__scene.monsters; return ${JSON.stringify(dids)}.every((k) => { const e = m.get(k); return Boolean(e && e.sprite.texture.key === ${JSON.stringify(DAI_THUA_KEY)}); }); })()`,
+        ),
+        "quái Đại Thừa xuất hiện: xin gói atlas:dai_thua rồi đổi sang khung riêng",
+      );
+      await settled(dids);
+      const badDai = [];
+      for (const { kind, w, h } of dt) {
+        const sp = await sprite(`d_${kind}`);
+        if (!(
+          sp?.key === DAI_THUA_KEY &&
+          sp.w === w &&
+          sp.h === h &&
+          sp.visible &&
+          sp.animTex === DAI_THUA_KEY
+        ))
+          badDai.push(`${kind}: ${JSON.stringify(sp)} (cần ${w}x${h})`);
+      }
+      check(
+        badDai.length === 0,
+        `mọi loài Đại Thừa dùng khung riêng của gói Đại Thừa đúng cỡ, hiện, hoạt ảnh từ gói: ${badDai.join("; ")}`,
+      );
+      check(
+        state.packReqs.length === 0 &&
+          (await packTex()) === false &&
+          state.luyenReqs.length === 0 &&
+          state.hopReqs.length === 0,
+        `KHÔNG kéo gói Hóa Thần / Luyện Hư / Hợp Thể (${state.packReqs.length} / ${state.luyenReqs.length} / ${state.hopReqs.length} yêu cầu, texture ${await packTex()})`,
+      );
+      check(state.daiReqs.length > 0, `gói Đại Thừa đã được tải (${state.daiReqs.length} yêu cầu)`);
+      if (shotsDir) await shot("dai-thua-kiem-trach.png");
       check(
         pageErrors.length === 0,
         `không có lỗi chưa bắt trong trang (${pageErrors.join(" | ")})`,

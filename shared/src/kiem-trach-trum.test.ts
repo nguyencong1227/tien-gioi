@@ -95,7 +95,11 @@ describe("bốn trùm Kiếm Trạch (#1703 lát 9-A2)", () => {
       );
     // trùm chương Đại Thừa phải trên trùm chương Hợp Thể
     expect(avg("ngu_to_tan_tran")).toBeGreaterThan(avg("hat_hoang_thu_lang"));
-    for (const d of DROP_TABLES.ngu_to_tan_tran) expect(d.chance, d.itemId).toBe(1);
+    for (const d of DROP_TABLES.ngu_to_tan_tran) {
+      // nguyên liệu bộ VIII (#1703 lát 9-B1): Hỗn Nguyên Kim Tủy rơi theo xác suất 60 % (rất hiếm); đan và nguyên liệu thường rơi CHẮC
+      if (d.itemId === "hon_nguyen_kim_tuy") continue;
+      expect(d.chance, d.itemId).toBe(1);
+    }
     for (const id of ["co_chien_khoi_tuong", "doan_thien_chien_hon", "van_kiem_oan_hon"])
       for (const d of DROP_TABLES[id]) expect(d.chance, `${id}/${d.itemId}`).toBeLessThan(1);
   });

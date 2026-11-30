@@ -26,7 +26,7 @@ Lấy THẲNG từ mã (test đối chiếu từng màu với `style.css` / `MAP
 | `trieu_khu` | `#3f6a6e` | Triều Khư: lục xám lạnh, bãi ngập sương mặn | `MAP_STYLES.trieu_khu.ambient.color` |
 | `u_hon_dien` | `#232a55` | U Hồn Điện: xanh đêm tím nhạt, sa mạc | `MAP_STYLES.u_hon_dien.ambient.color` |
 | `kiem_trach` | `#3a4452` | Kiếm Trạch: xám thép lạnh, mưa tro | `MAP_STYLES.kiem_trach.ambient.color` |
-| `thien_mon_ha` | `#cfd8f0` | Thiên Môn Hạ: trắng ngà băng, hào quang | `MAP_STYLES.thien_mon_ha.ambient.color` |
+| `thien_mon_ha` | `#a9b8dc` | Thiên Môn Hạ: trắng ngà băng, hào quang | `MAP_STYLES.thien_mon_ha.ambient.color` |
 
 ## 3. Luật prompt (máy kiểm, `promptViolations`)
 **Bắt buộc trong prompt dương:** ít nhất MỘT neo phong cách tranh (`painterly`, `painting`, `ink wash`, `gouache`, `watercolor`, `watercolour`, `matte painting`) và đúng mệnh đề `no text` (mệnh đề = đoạn giữa hai dấu phẩy).
