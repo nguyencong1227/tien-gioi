@@ -26,6 +26,7 @@ import { equipmentOf, setEquipment } from "./equipment";
 import { safeSpot, syncPublicPos } from "./movement";
 import { sendInv } from "./inventory";
 import { sendQuests } from "./quests";
+import { sendFinalChoiceState } from "./final-choice";
 import { byId } from "./lookup";
 import { rebirthSkills, sendSkills } from "./skills";
 import { sendWallet } from "./wallet";
@@ -185,6 +186,7 @@ export function applyRebirth(
   applyStats(p, true, c.mult);
   sendInv(w, sid);
   sendQuests(w, sid);
+  sendFinalChoiceState(w, sid); // kiếp mới: sổ nhiệm vụ trống nên `canChoose` về false và hộp chọn (nếu đang mở ở client) phải đóng; luôn gửi (một tin nhỏ mỗi lần đầu thai) vì client có thể đang giữ `canChoose = true` cũ (#1703 lát 10-E)
   sendSkills(w, sid, true); // sổ chiêu kiếp mới: điểm luyện trắng (`{}`), client bỏ thanh cũ
   sendWallet(w, sid);
   w.events.reborn(sid, { kiep: c.soul.kiep });
