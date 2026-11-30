@@ -131,6 +131,17 @@ const TRUM_DAI_THUA = [
   "van_kiem_oan_hon",
   "ngu_to_tan_tran",
 ];
+/** Sáu quái thường Độ Kiếp của Thiên Môn Hạ (chương 10, lát 10-A1), theo bán kính va chạm A chốt: Tàn Ảnh Âm Binh r14, Tàn Ảnh Giao r14, Tàn Ảnh Lang r13, Hào Quang Linh r13, Xích Ảnh Thủ r22, Tàn Ảnh Hạt r16. */
+const DO_KIEP = [
+  "tan_anh_am_binh",
+  "tan_anh_giao",
+  "tan_anh_lang",
+  "hao_quang_linh",
+  "xich_anh_thu",
+  "tan_anh_hat",
+];
+/** Bốn TÀN ẢNH: dựng từ khung quái nguồn nhuộm xám băng (nguồn: Ngạ Quỷ, Hàn Giao Ấu, Hắc Phong Lang, Huyết Vĩ Hạt). */
+const TAN_ANH = ["tan_anh_am_binh", "tan_anh_giao", "tan_anh_lang", "tan_anh_hat"];
 const ONE_SHOT = Object.values(MON_ONE_SHOT).flatMap((s) => [...s.frames]);
 const SIZE: Record<string, [number, number]> = {
   lang_vuong: [64, 58],
@@ -176,6 +187,14 @@ const SIZE: Record<string, [number, number]> = {
   doan_thien_chien_hon: [88, 109],
   van_kiem_oan_hon: [102, 126],
   ngu_to_tan_tran: [150, 110],
+  // Quái Độ Kiếp Thiên Môn Hạ: bốn tàn ảnh = khung nguồn (44x46 / 54x44 / 48x44 / 83x58) + 4 px vệt tàn ảnh bên trái, nới thêm bên phải đủ chừa lề cho tư thế lao `atk-1` (`gen-assets.mjs` tự tính: 52 / 58 / 58 / 87); Hào Quang Linh khung gần vuông;
+  // Xích Ảnh Thủ vẽ trên 66x80 đặt giữa khung 88 để chừa lề cho tư thế lao `atk-1`
+  tan_anh_am_binh: [52, 46],
+  tan_anh_giao: [58, 44],
+  tan_anh_lang: [58, 44],
+  hao_quang_linh: [44, 42],
+  xich_anh_thu: [88, 80],
+  tan_anh_hat: [87, 58],
 };
 /** Loài mà atlas chính mượn hình lúc chưa có gói (khung bí danh, `gen-assets.mjs`). */
 const ALIAS_OF: Record<string, string> = {
@@ -219,9 +238,16 @@ const ALIAS_OF: Record<string, string> = {
   doan_thien_chien_hon: "yeu_vuong",
   van_kiem_oan_hon: "hac_giao",
   ngu_to_tan_tran: "thien_han_vuong",
+  // Quái Độ Kiếp Thiên Môn Hạ (bí danh A chốt ở #1703 lát 10-A1)
+  tan_anh_am_binh: "nga_quy",
+  tan_anh_giao: "han_giao_au",
+  tan_anh_lang: "hac_phong_lang",
+  hao_quang_linh: "phong_nha",
+  xich_anh_thu: "thach_quy",
+  tan_anh_hat: "huyet_vi_hat",
 };
 
-describe("các gói atlas quái (atlas:hoa_than, atlas:luyen_hu, atlas:hop_the, atlas:dai_thua): khung và kích thước", () => {
+describe("các gói atlas quái (atlas:hoa_than, atlas:luyen_hu, atlas:hop_the, atlas:dai_thua, atlas:do_kiep): khung và kích thước", () => {
   it("mỗi gói: PNG khớp tiêu đề JSON, trong trần 1024x1024 và đúng tên ảnh", () => {
     for (const { def, atlas, sheet } of PACKS) {
       expect(atlas.meta.image, def.name).toBe("atlas.png");
@@ -492,7 +518,7 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
     expect(area("hat_hoang_thu_lang")).toBeGreaterThan(area("giao_hoang"));
   });
 
-  it("Triều Khư, U Hồn Điện và Kiếm Trạch: khung chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng, như `drawMonsterPose`) KHÔNG cắt cụt đầu", () => {
+  it("Triều Khư, U Hồn Điện, Kiếm Trạch và Thiên Môn Hạ: khung chừa lề phải để tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng, như `drawMonsterPose`) KHÔNG cắt cụt đầu", () => {
     for (const k of [
       ...GIAO,
       ...HAI_LINH,
@@ -501,6 +527,7 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
       ...TRUM_HAT,
       ...DAI_THUA,
       ...TRUM_DAI_THUA,
+      ...DO_KIEP,
     ]) {
       for (const n of ["0", "1"]) {
         const p = own(`mon-${k}-${n}`);
@@ -591,6 +618,61 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
       for (const small of DAI_THUA)
         expect(area(boss), `${boss} lớn hơn ${small}`).toBeGreaterThan(area(small));
     for (const k of TRUM_DAI_THUA) expect(packOf(k).def.name, k).toBe("dai_thua");
+  });
+
+  it("Quái Độ Kiếp Thiên Môn Hạ: mỗi loài một sắc đúng vai (Tàn Ảnh Âm Binh xám khói xanh, Tàn Ảnh Giao xanh băng, Tàn Ảnh Lang xám đá ít sắc, Hào Quang Linh vàng nhạt sáng nhất, Xích Ảnh Thủ xám xanh sắt đậm, Tàn Ảnh Hạt tím khói), sáu loài khác nhau", () => {
+    const c = (k: string) => meanColor(own(`mon-${k}-0`));
+    const lum = (k: string) => c(k).reduce((a, b) => a + b, 0);
+    const [ar, , ab] = c("tan_anh_am_binh");
+    expect(ab, "Tàn Ảnh Âm Binh xám khói xanh").toBeGreaterThan(ar + 6);
+    const [gr, , gb] = c("tan_anh_giao");
+    expect(gb, "Tàn Ảnh Giao xanh băng").toBeGreaterThan(gr + 20);
+    expect(lum("tan_anh_giao"), "Tàn Ảnh Giao sáng hơn Tàn Ảnh Lang").toBeGreaterThan(
+      lum("tan_anh_lang"),
+    );
+    const [lr, lg, lb] = c("tan_anh_lang");
+    expect(
+      Math.max(lr, lg, lb) - Math.min(lr, lg, lb),
+      "Tàn Ảnh Lang xám đá (ít sắc)",
+    ).toBeLessThan(28);
+    const [hr, , hb] = c("hao_quang_linh");
+    expect(hr, "Hào Quang Linh vàng nhạt").toBeGreaterThan(hb + 40);
+    for (const k of DO_KIEP.filter((x) => x !== "hao_quang_linh"))
+      expect(lum("hao_quang_linh"), `Hào Quang Linh sáng hơn ${k}`).toBeGreaterThan(lum(k));
+    const [xr, , xb] = c("xich_anh_thu");
+    expect(xb, "Xích Ảnh Thủ xám xanh sắt").toBeGreaterThan(xr + 5);
+    expect(lum("xich_anh_thu"), "Xích Ảnh Thủ đậm hơn Tàn Ảnh Giao").toBeLessThan(
+      lum("tan_anh_giao"),
+    );
+    const [pr, pg, pb] = c("tan_anh_hat");
+    expect(pb, "Tàn Ảnh Hạt tím khói").toBeGreaterThan(pg + 8);
+    expect(pr).toBeGreaterThan(pg);
+    expect(new Set(DO_KIEP.map((k) => sha(own(`mon-${k}-0`)))).size).toBe(6);
+  });
+
+  it("Quái Độ Kiếp Thiên Môn Hạ: bốn tàn ảnh có VỆT tàn ảnh (điểm ảnh bán trong suốt phía sau thân, >= 3 % khung) và thân vẫn đục; Hào Quang Linh có vầng sáng mờ", () => {
+    for (const k of TAN_ANH) {
+      const p = own(`mon-${k}-0`);
+      let ghost = 0;
+      for (let i = 3; i < p.data.length; i += 4) if (p.data[i] > 8 && p.data[i] <= 200) ghost++;
+      expect(ghost / (p.data.length / 4), `${k}: vệt tàn ảnh`).toBeGreaterThan(0.03);
+    }
+    const halo = own("mon-hao_quang_linh-0");
+    let soft = 0;
+    for (let i = 3; i < halo.data.length; i += 4)
+      if (halo.data[i] > 8 && halo.data[i] <= 200) soft++;
+    expect(soft / (halo.data.length / 4), "Hào Quang Linh: vầng sáng mờ").toBeGreaterThan(0.15);
+  });
+
+  it("Quái Độ Kiếp Thiên Môn Hạ: diện tích khung theo bán kính (Hào Quang Linh r13 nhỏ nhất < các tàn ảnh r13-14 < Tàn Ảnh Hạt r16 < Xích Ảnh Thủ r22 lớn nhất); cả sáu nằm trong MỘT gói `do_kiep`", () => {
+    const area = (k: string) => own(`mon-${k}-0`).w * own(`mon-${k}-0`).h;
+    for (const k of DO_KIEP.filter((x) => x !== "hao_quang_linh"))
+      expect(area("hao_quang_linh"), `Hào Quang Linh nhỏ hơn ${k}`).toBeLessThan(area(k));
+    for (const k of ["tan_anh_am_binh", "tan_anh_giao", "tan_anh_lang"])
+      expect(area(k), `${k} nhỏ hơn Tàn Ảnh Hạt`).toBeLessThan(area("tan_anh_hat"));
+    for (const k of DO_KIEP.filter((x) => x !== "xich_anh_thu"))
+      expect(area("xich_anh_thu"), `Xích Ảnh Thủ lớn hơn ${k}`).toBeGreaterThan(area(k));
+    for (const k of DO_KIEP) expect(packOf(k).def.name, k).toBe("do_kiep");
   });
 
   it("tư thế bị đánh sáng hơn khung đứng (chớp trắng) và khung gục cuối mờ gần hết (tan thành điểm sáng)", () => {
