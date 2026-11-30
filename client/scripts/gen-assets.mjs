@@ -3306,15 +3306,23 @@ function drawItemIcon(id) {
     }
     s.line(8, 9, 14, 8, 0xc0604a, 1, 200); // nếp vải sáng
   } else if (id === "huyet_anh_tinh") {
-    // Huyết Ảnh Tinh (D1 lát D2, ẢNH TẠM): tinh thể đỏ sẫm hình giọt đông, bóng người mờ bên trong, quầng đỏ nhạt
-    s.circle(12, 12, 10, 0xb03a4a, 40);
-    s.tri(12, 2, 6, 12, 18, 12, 0xb03a4a);
-    s.ellipse(12, 15, 6.4, 5.6, 0x8e2a3a);
-    s.tri(12, 6, 9, 12, 15, 12, 0xd86070, 180);
-    s.circle(12, 11, 1.6, 0x3a1018, 200); // đầu
-    s.line(12, 12.6, 12, 17.5, 0x3a1018, 1.2); // thân
-    s.line(9.6, 14.2, 14.4, 14.2, 0x3a1018, 1); // tay
-    s.set(9, 9, 0xffffff, 200);
+    // Huyết Ảnh Tinh (D1 lát D2; B vẽ riêng 30/11): giọt máu đông thành tinh thể đỏ sẫm có mặt cắt, bên trong thấy bóng người SÁNG hồng giơ hai tay quằn quại (bản tạm là chữ thập tối giữa giọt, giống bia mộ), quầng đỏ nhạt
+    s.circle(12, 12, 10.2, 0xb03a4a, 40);
+    s.tri(12, 1.6, 4.6, 12.6, 19.4, 12.6, 0x4a1020); // giọt: nhọn trên, tròn dưới (viền)
+    s.ellipse(12, 15.2, 7.8, 7, 0x4a1020);
+    s.tri(12, 2.8, 5.8, 12.4, 18.2, 12.4, 0x9a2a3c);
+    s.ellipse(12, 15.2, 6.8, 6, 0x9a2a3c);
+    s.tri(12, 2.8, 8.4, 11.6, 12, 12.4, 0xc24a5c); // mặt cắt sáng bên trái
+    s.line(12, 3, 17.2, 12, 0x7a1a2c, 1, 200); // sống tinh thể bên phải
+    s.line(6.4, 15, 11, 20.4, 0xc24a5c, 1, 170);
+    s.circle(11.4, 10.6, 1.4, 0xffb0bc); // đầu bóng người ngả sang một bên
+    s.line(11.6, 12.2, 12.4, 16.4, 0xffb0bc, 1.3); // thân vặn
+    s.line(11.8, 13, 8.8, 10.8, 0xffb0bc, 1); // một tay vươn lên
+    s.line(12, 13.6, 15.6, 15.2, 0xffb0bc, 1); // một tay chới với xuống
+    s.line(12.4, 16.4, 10, 17.8, 0xffb0bc, 1); // chân co
+    s.line(10, 17.8, 10.8, 20, 0xffb0bc, 1);
+    s.line(12.4, 16.4, 15, 18.4, 0xffb0bc, 1); // chân duỗi
+    s.set(8.6, 8.4, 0xffffff, 220);
   } else if (id === "tuy_phi_cuong") {
     // Tủy Phi Cương (D1 lát D2; B vẽ riêng 30/11): đoạn xương đùi dựng đứng, đầu dưới phình hai mấu, đầu trên gãy hở: tủy đen đặc như nhựa phồng thành khối bóng, một dải tủy bò ngược lên và một giọt chảy xuống thân
     s.circle(9, 19.6, 3.4, 0x6a665a); // hai mấu đầu dưới (viền)
