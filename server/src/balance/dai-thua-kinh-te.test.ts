@@ -94,10 +94,18 @@ describe("nhịp cả cảnh giới và kinh tế bộ VIII", () => {
     // phí ba món chính: kiếm 553.190 + bào 737.587 + phù 460.992 (hài / tướng lệnh bội rèn riêng không tính)
     expect(eco.bo.fee).toBe(1_751_769);
     // Hỗn Nguyên Kim Tủy KHÔNG chỉ từ trùm (Cổ Chiến Khôi Lỗi cũng rơi): không nguyên liệu nào "chỉ từ trùm" ở ba món chính
+    const solo = daiThuaSolo();
     for (const m of eco.bo.materials) {
       expect(m.source, m.itemId).not.toBe("");
       expect(m.hours, m.itemId).toBeGreaterThan(0);
+      // nguồn cày là loài làm được MỘT MÌNH ở bậc nào đó (đường solo thật, không phải đường đội 2 người lạc quan)
+      expect(
+        solo[m.source].some((c) => c !== null),
+        `${m.itemId}: nguồn ${m.source} phải làm được solo`,
+      ).toBe(true);
     }
+    // Âm Binh Lệnh: Âm Tướng rơi nhiều nhất nhưng KHÔNG an toàn solo ở bậc nào, nên đường solo thật là loài khác (Âm Binh rơi 0,15 / con, nhanh hơn Thiết Giáp Âm Binh rơi 0,25 / con nhưng chậm)
+    expect(eco.bo.materials.find((m) => m.itemId === "am_binh_lenh")!.source).toBe("am_binh");
     expect(eco.bo.hours).toBeGreaterThan(0);
     expect(daiThuaFeeHours()).toBeGreaterThan(0);
     expect(daiThuaFeeHours()).toBeLessThan(10);
