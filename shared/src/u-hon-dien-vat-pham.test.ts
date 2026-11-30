@@ -187,6 +187,14 @@ describe("Hợp Thể U Hồn Điện: nguyên liệu, bộ VII, thợ rèn Vọ
     // tủy Tử Sa chỉ từ trùm: một bộ ba món chính cần đúng 1 tủy (phù); đuôi Cửu Tiết: kiếm 2 + bào 2 + phù 1
     expect(used.get("tuy_tu_sa")).toBe(1);
     expect(used.get("duoi_cuu_tiet")).toBe(5);
+    // Ghim TỔNG nguyên liệu của cả bộ năm món (đổi công thức thì phải đổi số này CÓ CHỦ Ý, và đo lại `can-bang`): nang 20 + 10 + 6, gai 10 + 6, kim 4 + 3
+    expect(Object.fromEntries(used)).toEqual({
+      nang_doc_hat: 36,
+      gai_doc_hat_vuong: 16,
+      duoi_cuu_tiet: 5,
+      tuy_tu_sa: 1,
+      kim_vi_cat: 7,
+    });
   });
 
   it("bộ VII KHÔNG vào phí bộ V / bộ VI của mô hình kinh tế (HOA_THAN_RECIPES giữ đúng ba món chính, LUYEN_HU_RECIPES giữ năm món bộ VI)", () => {
