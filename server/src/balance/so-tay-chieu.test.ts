@@ -116,7 +116,7 @@ describe("Sổ tay chiêu thức: ma trận mở rộng theo cảnh giới cao n
     };
   };
 
-  it("dữ liệu hiện có (tới Luyện Hư, từ #1663 lát 7-B2): đúng bảy cột cảnh giới", () => {
+  it("dữ liệu hiện có (tới Hợp Thể, từ #1663 lát 8-B2): đúng tám cột cảnh giới", () => {
     const { dau } = matran(renderSoTayChieuMarkdown());
     expect(dau.slice(1, -1)).toEqual([
       "Phàm Nhân",
@@ -126,6 +126,7 @@ describe("Sổ tay chiêu thức: ma trận mở rộng theo cảnh giới cao n
       "Nguyên Anh",
       "Hóa Thần",
       "Luyện Hư",
+      "Hợp Thể",
     ]);
   });
 
@@ -146,10 +147,11 @@ describe("Sổ tay chiêu thức: ma trận mở rộng theo cảnh giới cao n
     expect(cot("Hóa Thần")).toBe(LEARNABLE_SKILLS.filter((s) => s.reqRealm === 5).length + 1);
     expect(cot("Độ Kiếp")).toBe(1);
     expect(Number(tong[tong.length - 1])).toBe(LEARNABLE_SKILLS.length + 2);
-    // cột trống (Hợp Thể, Đại Thừa) nằm ở dòng chú thích gộp, cột có chiêu (Hóa Thần, Luyện Hư thật từ #1663 lát 7-B2) thì không
-    expect(chuThich).toContain("Hợp Thể");
+    // cột trống (Đại Thừa) nằm ở dòng chú thích gộp, cột có chiêu (Hóa Thần, Luyện Hư thật từ #1663 lát 7-B2, Hợp Thể thật từ lát 8-B2) thì không
+    expect(chuThich).toContain("Đại Thừa");
     expect(chuThich).not.toContain("Hóa Thần");
     expect(chuThich).not.toContain("Luyện Hư");
+    expect(chuThich).not.toContain("Hợp Thể");
   });
 });
 

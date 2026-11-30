@@ -34,6 +34,7 @@ vi.mock("./skills-khac", () => ({ SKILLS_KHAC: [fake("gia_khac", "loi")] }));
 vi.mock("./skills-dang-moi", () => ({ SKILLS_DANG_MOI: [fake("gia_dang_moi", "am")] }));
 vi.mock("./skills-hoa-than", () => ({ SKILLS_HOA_THAN: [fake("gia_hoa_than", "tho")] }));
 vi.mock("./skills-luyen-hu", () => ({ SKILLS_LUYEN_HU: [fake("gia_luyen_hu", "bang")] }));
+vi.mock("./skills-hop-the", () => ({ SKILLS_HOP_THE: [fake("gia_hop_the", "tho")] }));
 
 import {
   LEARNABLE_SKILLS,
@@ -54,10 +55,11 @@ const IDS = [
   "gia_dang_moi",
   "gia_hoa_than",
   "gia_luyen_hu",
+  "gia_hop_the",
 ];
 
 describe("LEARNABLE_SKILLS gom các tệp nhóm (dữ liệu giả)", () => {
-  it("18 chiêu gốc đứng đầu, rồi bảy nhóm theo thứ tự Kim-Thổ, Mộc-Thủy, Hỏa, khác, dạng mới, Hóa Thần, Luyện Hư", () => {
+  it("18 chiêu gốc đứng đầu, rồi tám nhóm theo thứ tự Kim-Thổ, Mộc-Thủy, Hỏa, khác, dạng mới, Hóa Thần, Luyện Hư, Hợp Thể", () => {
     expect(LEARNABLE_SKILLS.length).toBe(SKILLS_M7.length + IDS.length);
     expect(LEARNABLE_SKILLS.slice(0, SKILLS_M7.length)).toEqual(SKILLS_M7);
     expect(LEARNABLE_SKILLS.slice(SKILLS_M7.length).map((s) => s.id)).toEqual(IDS);

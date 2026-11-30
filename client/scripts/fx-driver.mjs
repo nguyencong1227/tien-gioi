@@ -148,6 +148,10 @@ export const FX_CAST_SKILLS = [
   "cuu_minh_truy_hon",
   "quy_xa_ho_the",
   "am_nguyet_phuoc_hon",
+  // Hợp Thể (#1663 lát 8-B2): ba chiêu gốc rơi từ quái U Hồn Điện (vùng độc nở, vùng bão cát, giáp cát)
+  "doc_hoa_khai_no",
+  "bao_cat_phong_toa",
+  "giap_cat_ho_the",
 ];
 
 /** Màu chữ (trùng `FX_COLOR` trong `recipes-combat.ts`; test đối chiếu). */
