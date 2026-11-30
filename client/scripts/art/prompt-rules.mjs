@@ -56,7 +56,7 @@ export const STYLE_PALETTE = [
   },
   {
     id: "thien_mon_ha",
-    hex: "#cfd8f0",
+    hex: "#a9b8dc",
     role: "Thiên Môn Hạ: trắng ngà băng, hào quang",
     from: { map: "thien_mon_ha" },
   },
