@@ -909,9 +909,20 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "thien_mon_ha_nam",
       },
     ],
-    // CHƯA có quái: sáu loài Đại Thừa đã khai ở `game.ts` (#1703 lát 9-A1) nhưng CHƯA sinh (`MONSTER_CAP` 0); cho sinh khi có nguyên liệu + bộ VIII + bốn trùm (lát 9-A2 / 9-B / 9-D).
-    // Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/kiem_trach.json` (test "sổ đăng ký khớp tệp").
-    monsterCap: {},
+    // Sáu loài Đại Thừa (tổng 62) + bốn trùm (Cổ Chiến Khôi Tướng, Đoạn Thiên Chiến Hồn, Vạn Kiếm Oán Hồn, Ngũ Tổ Tàn Trận), cộng thành 66 (#1703 lát 9-D; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 6).
+    // Phải khớp thuộc tính `monsterCap` trong `shared/maps/kiem_trach.json` (test "sổ đăng ký khớp tệp"): sửa cả hai chỗ, rồi `npm run map:build -w server -- kiem_trach`.
+    monsterCap: {
+      co_chien_khoi_binh: 14,
+      am_binh: 12,
+      kiem_linh: 14,
+      thiet_giap_am_binh: 10,
+      am_tuong: 6,
+      co_chien_khoi_loi: 6,
+      co_chien_khoi_tuong: 1,
+      doan_thien_chien_hon: 1,
+      van_kiem_oan_hon: 1,
+      ngu_to_tan_tran: 1,
+    },
   },
   {
     id: THIEN_MON_HA_ID,
