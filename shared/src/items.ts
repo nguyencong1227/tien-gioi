@@ -455,6 +455,26 @@ export const ITEMS: ItemDef[] = [
     desc: "Mảnh bia xám vỡ ra từ trận nhãn Ngũ Tổ, khắc năm cái tên, dòng cuối bị đục đi rồi khắc lại hai lần; ghép các mảnh lại mới đọc được ai đã khóa cửa trời.",
     color: 0x9aa4ae,
   },
+  // Vật phẩm CỐT TRUYỆN chương 10 (#1703 lát 10-C, `docs/KICH_BAN_CHUONG_9_10.md` mục 4.2 / 4.3): nhiệm vụ lấy đi lúc trả. KHÔNG vào ITEM_VALUE (sellPrice 0). Mảnh xích phong ấn rơi từ Xích Ảnh Thủ (cày được một mình)
+  // và rơi CHẮC từ Hổ Hoàng Tàn Hồn; lá khô rơi từ Tàn Ảnh Lang. Không trùng Khoen Xích Phong Ấn (nguyên liệu rèn bộ IX, bán được).
+  {
+    id: "manh_xich_phong_an",
+    name: "Mảnh xích phong ấn",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Mảnh vỡ của dây xích phong ấn dưới cửa trời, mặt khắc một dòng chữ nhỏ đã mòn; cầm lên thì cả bàn tay lạnh buốt, nghe như có người đếm năm ở đầu bên kia dây.",
+    color: 0x8a96a8,
+  },
+  {
+    id: "la_kho_hinh_cua",
+    name: "Lá khô vẽ hình cánh cửa",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Chiếc lá hòe khô vàng, mặt lá có một nét mực vẽ hình cánh cửa treo lơ lửng; ai nhặt được cũng nhớ mang máng đã từng sống một đời khác.",
+    color: 0xc8b060,
+  },
   // Nguyên liệu Hóa Thần của Uy Vân Kinh (D1 #1466 lát D2, `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 5.1): hai món từ ma vật trong bãi; nguồn: Huyết Ảnh Tinh, Phi Cương Tủy (`NGUON_NOI_DUNG.md` mục 3).
   // Dùng để rèn hài và ngọc bội bộ V ở thợ rèn Mặc Lão Thiết (`recipes.ts`), nên không phải "nguyên liệu chết". Độ hiếm 3 như nguyên liệu Lang Hoang.
   {
@@ -1749,6 +1769,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "tan_anh_phach", chance: 0.55, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
+    { itemId: "la_kho_hinh_cua", chance: 0.3, min: 1, max: 1 }, // vật phẩm cốt truyện (việc phụ Khách áo xám) (#1703 lát 10-C)
   ],
   hao_quang_linh: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
@@ -1759,6 +1780,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "khoen_xich_phong_an", chance: 0.7, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
+    { itemId: "manh_xich_phong_an", chance: 0.4, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 10.2 / việc phụ đài): cày được một mình (#1703 lát 10-C)
   ],
   tan_anh_hat: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
@@ -1777,6 +1799,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
     { itemId: "bach_ho_sat_cot", chance: 0.9, min: 2, max: 4 }, // nguyên liệu bộ IX (#1703 lát 10-B): trùm nhỏ rơi ít hơn trùm chương
     { itemId: "tan_anh_phach", chance: 0.8, min: 2, max: 3 },
+    { itemId: "manh_xich_phong_an", chance: 1, min: 2, max: 3 }, // vật phẩm cốt truyện (nhiệm vụ 10.2): rơi CHẮC, đội 3-4 người (#1703 lát 10-C)
   ],
   tan_hon_yeu_hoang: [
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },

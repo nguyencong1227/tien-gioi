@@ -1405,6 +1405,7 @@ export const QUESTS: QuestDef[] = [
       ],
     },
     minRealm: { realm: 8, tier: 2 },
+    next: "thien_mon_ha_cong_bac",
     talk: {
       offer: [
         "Tàn bia dựng cạnh trận nhãn Ngũ Tổ, trong đất xám sâu nhất. Sa di Vô Ngôn trong trạm quét sân bên bia vỡ, hỏi chú ấy trước.",
@@ -1415,7 +1416,7 @@ export const QUESTS: QuestDef[] = [
       ],
       complete: [
         "Ghép mảnh bia lại ngươi đã đọc được: Thiên Môn không tự đóng. Năm người khoá nó. Họ không khoá vì ác, họ khoá vì sợ hết chỗ đứng.",
-        "Biết rồi thì mang theo, đừng kể cho kẻ nào cần ngươi tin điều ngược lại. Cầm lấy đan này. Chuyện còn lại nằm ở phía bắc, đường lên còn chưa mở.",
+        "Biết rồi thì mang theo, đừng kể cho kẻ nào cần ngươi tin điều ngược lại. Cầm lấy đan này. Chuyện còn lại nằm ở phía bắc: khi nào đạt Độ Kiếp thì quay lại gặp ta.",
       ],
     },
   },
@@ -1498,6 +1499,101 @@ export const QUESTS: QuestDef[] = [
     },
   },
 
+  // ---------- Chuỗi chính chương 10: Thiên Môn Hạ (#1703 lát 10-C; `docs/KICH_BAN_CHUONG_9_10.md` mục 4.2) ----------
+  // Ba nhiệm vụ chính nối sau `kiem_trach_tan_bia` (10.1 nối bằng `reachRealm` {9,0}). Nhịp truyện: Tầm Thiên Hội ra mặt (cửa mở thì hồn được lên trên và linh khí chảy theo), hồn không chịu tan, rồi Lão Đò xưng tên Thích Không
+  // và thú nhận trọn ("cánh cửa ấy do chính tay ta khoá"); kết bằng LỰA CHỌN CUỐI (lát 10-E, chưa làm: nhiệm vụ 10.3 KHÔNG có `next`). Bậc nhận theo bảng an toàn solo đo bằng `huntRate` / `dangerFraction` (`docs/CAN_BANG.md` mục
+  // "Độ Kiếp sau nội dung"): Tàn Ảnh Âm Binh / Tàn Ảnh Giao / Xích Ảnh Thủ an toàn từ Sơ kỳ, Tàn Ảnh Lang / Hào Quang Linh từ Trung kỳ, Tàn Ảnh Hạt không an toàn solo ở bậc nào nên KHÔNG là bước kill.
+  // 5 % thanh bậc nhận (10.1 theo sàn 5 % thanh {9,0} = 111.974.400): 112.000.000 + 128.800.000 + 148.100.000 = 388.900.000 / 7.776.622.080 (5,0 %, trần 10 %).
+  {
+    id: "thien_mon_ha_cong_bac",
+    title: "Xuống Bến Cuối",
+    giver: "quan_thu_tieu_phong",
+    desc: "Đạt Độ Kiếp sơ kỳ rồi quay lại gặp Quan thủ Chu Kiếm: ông tiễn ngươi tới cổng bắc, xuống Bến Cuối dưới chân cửa trời.",
+    steps: [{ kind: "reachRealm", realm: 9, tier: 0 }],
+    rewards: { exp: 112000000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 8, tier: 2 },
+    next: "thien_mon_ha_tam_thien_hoi",
+    talk: {
+      offer: [
+        "Tàn bia ngươi đã đọc, năm cái tên ngươi đã biết. Phía bắc còn một đoạn nữa: hết đất xám là băng trắng, hết băng là dây xích. Đoạn ấy tên Bến Cuối.",
+        "Phải là Độ Kiếp mới xuống được. Ngươi đạt Độ Kiếp sơ kỳ rồi quay lại, ta tiễn ngươi tới cổng bắc.",
+      ],
+      progress: [
+        "Chưa tới Độ Kiếp sơ kỳ. Dưới đó không còn kiếm gãy nữa, chỉ còn bóng, mà bóng thì không nể cảnh giới.",
+      ],
+      complete: [
+        "Độ Kiếp rồi. Ra cổng bắc, xuống Bến Cuối, tìm nữ tu Ninh Tam Sinh dưới gốc hòe: nàng đứng đó từ trước khi bến có tên.",
+        "Hết đường chiến trường, chỉ còn đường lên. Ta chỉ tiễn được tới đây thôi. Cầm lấy đan này.",
+      ],
+    },
+  },
+  {
+    id: "thien_mon_ha_tam_thien_hoi",
+    title: "Tầm Thiên Hội ra mặt",
+    giver: "ninh_tam_sinh",
+    desc: "Nghe Phong chủ của Tầm Thiên Hội, hạ Hổ Hoàng Tàn Hồn (đội 3-4 người), mang 4 Mảnh xích phong ấn về cho Ninh Tam Sinh.",
+    steps: [
+      { kind: "talk", npcId: "phong_chu_tam_thien" },
+      { kind: "kill", monster: "ho_hoang_tan_hon", count: 1 },
+      { kind: "collect", itemId: "manh_xich_phong_an", count: 4 },
+      { kind: "talk", npcId: "ninh_tam_sinh" },
+    ],
+    rewards: {
+      exp: 128800000,
+      items: [
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+        { itemId: "thuong_hoi_huyet_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 9, tier: 1 },
+    next: "thien_mon_ha_chan_tuong",
+    talk: {
+      offer: [
+        "Ngươi tới đúng lúc: Tầm Thiên Hội đang ngồi trên bậc đá kia. Nghe Phong chủ nói trước, rồi hẵng hạ Hổ Hoàng Tàn Hồn giữ mảnh xích. Ta không bảo ngươi tin ai.",
+        "Hổ Hoàng không phải việc của một người: lập đội ba bốn người. Mang bốn Mảnh xích phong ấn về đây, ta xem lại dây xích có đúng như ta nhớ không.",
+      ],
+      progress: [
+        "Hổ Hoàng Tàn Hồn có vũng lửa ma và hồi máu lúc nửa chừng: dồn sát thương cắt nó khi vận công, đừng để nó hồi.",
+      ],
+      complete: [
+        "Nhớ. Nhớ hết. Ngươi và ta đều là hồn không chịu tan. Đi đi, rồi sẽ còn gặp lại.",
+        "Dây xích còn chắc, cửa còn đóng. Ngươi đã nghe Phong chủ, đã thấy xích; điều còn lại nằm dưới chân cửa. Cầm lấy đan này.",
+      ],
+    },
+  },
+  {
+    id: "thien_mon_ha_chan_tuong",
+    title: "Dưới chân cửa",
+    giver: "lao_do_ben_cuoi",
+    desc: "Hạ Tàn Bằng Lão Tổ rồi Tàn hồn Yêu Hoàng dưới chân cửa trời (đội 3-4 người), quay lại nghe Lão Đò.",
+    steps: [
+      { kind: "kill", monster: "tan_bang_lao_to", count: 1 },
+      { kind: "kill", monster: "tan_hon_yeu_hoang", count: 1 },
+      { kind: "talk", npcId: "lao_do_ben_cuoi" },
+    ],
+    rewards: {
+      exp: 148100000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 9, tier: 2 },
+    talk: {
+      offer: [
+        "Dưới chân cửa trời có hai kẻ đứng chắn từ ngày Đoạn Thiên: Tàn Bằng Lão Tổ cánh gãy chưa liền, và tàn hồn của kẻ bị chém. Lập đội ba bốn người, như ngày xưa.",
+        "Hạ Tàn Bằng Lão Tổ rồi tới Tàn hồn Yêu Hoàng. Xong thì quay lại: ta nợ ngươi phần cuối của câu chuyện.",
+      ],
+      progress: [
+        "Tàn hồn Yêu Hoàng đổi chiêu theo thanh máu và hồi máu lúc cuối: đủ đội, dồn sát thương cắt chiêu hồi, đừng đứng giữa vòng áp đỉnh.",
+      ],
+      complete: [
+        "Bần tăng là Thích Không. Cánh cửa ấy do chính tay ta khoá, hồn các ngươi quay vòng là vì ta. Chở các ngươi qua sông là món nợ ta trả.",
+        "Giờ ngươi đứng ở đây thì ngươi chọn: phong tiếp, mở ra, hay đứng nhìn kẻ khác chọn. Ta không cản. Cầm lấy đan này.",
+      ],
+    },
+  },
+
   // ---------- Việc phụ ở Tiểu Phong Quan (#1703 lát 9-C; `docs/KICH_BAN_CHUONG_9_10.md` mục 3.3) ----------
   // Ba việc phụ Đại Thừa, KHÔNG thuộc chuỗi chính. Bậc theo bảng an toàn solo: Âm Binh từ Sơ kỳ, Kiếm Linh từ Trung kỳ, Cổ Chiến Khôi Binh an toàn từ Sơ kỳ nhưng đặt Hậu kỳ cho đủ ba bậc. Nguyên liệu bị lấy đi lúc trả.
   // Thưởng tu vi theo sàn 2 % thanh bậc nhận (7.500.000 / 8.600.000 / 9.900.000; tổng 26.000.000 / 1.296.103.680 = 2,0 % thanh Đại Thừa, trần việc phụ 4 %).
@@ -1564,6 +1660,74 @@ export const QUESTS: QuestDef[] = [
       progress: ["Khôi Binh gồng rồi lao. Đứng ngoài tầm đẩy, vào đánh khi chúng vừa lao hụt."],
       complete: [
         "Số hiệu khớp đủ, trừ một con: con thiếu ấy vẫn đang đi tuần, chưa ai báo cho nó dừng. Cầm lấy đan này.",
+      ],
+    },
+  },
+
+  // ---------- Việc phụ ở Bến Cuối (#1703 lát 10-C; `docs/KICH_BAN_CHUONG_9_10.md` mục 4.3) ----------
+  // Ba việc phụ Độ Kiếp, KHÔNG thuộc chuỗi chính. Bậc theo bảng an toàn solo: Tàn Ảnh Giao an toàn từ Sơ kỳ, Tàn Ảnh Lang từ Trung kỳ, Hào Quang Linh từ Trung kỳ nhưng đặt Hậu kỳ cho đủ ba bậc. Nguyên liệu bị lấy đi lúc trả.
+  // Thưởng tu vi theo sàn 2 % thanh bậc nhận (44.800.000 / 51.600.000 / 59.300.000; tổng 155.700.000 / 7.776.622.080 thanh ba bậc, trần việc phụ 4 %).
+  {
+    id: "tmh_dem_nam_tren_dai",
+    title: "Đếm năm trên đài",
+    giver: "nguoi_dem_nam",
+    desc: "Việc phụ (không bắt buộc): hạ 25 Tàn Ảnh Giao dưới bậc thang và mang về 4 Mảnh xích phong ấn cho Người đếm năm.",
+    steps: [
+      { kind: "kill", monster: "tan_anh_giao", count: 25 },
+      { kind: "collect", itemId: "manh_xich_phong_an", count: 4 },
+    ],
+    rewards: { exp: 44800000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 9, tier: 0 },
+    talk: {
+      offer: [
+        "Tàn Ảnh Giao trườn lên đài làm rối vạch đếm của ta. Hạ hai mươi lăm con, giữ chân đài cho ta.",
+        "Rồi mang về bốn Mảnh xích phong ấn, ta đối vạch trên xích với vạch của ta. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: ["Tàn Ảnh Giao gồng rồi lao thẳng. Đứng ngang đường lao mà né, rồi chém."],
+      complete: ["Vạch khớp, sai một năm thôi, may cho ta. Cầm lấy đan này, coi như công đếm."],
+    },
+  },
+  {
+    id: "tmh_khach_ao_xam",
+    title: "Khách áo xám",
+    giver: "nguoi_dem_nam",
+    desc: "Việc phụ (không bắt buộc): hạ 25 Tàn Ảnh Lang và tìm 3 Lá khô vẽ hình cánh cửa cho Người đếm năm.",
+    steps: [
+      { kind: "kill", monster: "tan_anh_lang", count: 25 },
+      { kind: "collect", itemId: "la_kho_hinh_cua", count: 3 },
+    ],
+    rewards: { exp: 51600000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] },
+    minRealm: { realm: 9, tier: 1 },
+    talk: {
+      offer: [
+        "Có kẻ áo xám hay ngồi ở bậc thấp, hỏi ta mơ thấy mình từng sống một đời khác là điềm gì. Hắn để lại lá khô vẽ hình cánh cửa, bầy Tàn Ảnh Lang tha đi hết.",
+        "Hạ hai mươi lăm con, tìm về ba chiếc lá cho ta. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: ["Tàn Ảnh Lang đứng xa bắn đạn. Chạy xéo rồi áp sát, máu chúng mỏng."],
+      complete: [
+        "Ba chiếc lá cùng vẽ một cánh cửa, nét mực chưa khô dù lá đã héo. Hắn chẳng phải điềm gì cả, hắn là kẻ nhớ. Cầm lấy đan này.",
+      ],
+    },
+  },
+  {
+    id: "tmh_ngon_den_hao_quang",
+    title: "Ngọn đèn dưới hào quang",
+    giver: "ninh_tam_sinh",
+    desc: "Việc phụ (không bắt buộc): hạ 15 Hào Quang Linh và mang về 6 Mảnh Hào Quang để Ninh Tam Sinh thắp đèn.",
+    steps: [
+      { kind: "kill", monster: "hao_quang_linh", count: 15 },
+      { kind: "collect", itemId: "manh_hao_quang", count: 6 },
+    ],
+    rewards: { exp: 59300000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 9, tier: 2 },
+    talk: {
+      offer: [
+        "Dưới hào quang không có ngọn đèn nào. Ta muốn thắp một ngọn để người ta đợi tìm được lối. Hạ mười lăm linh thể sáng quanh cửa, lấy mảnh sáng của chúng.",
+        "Mang về sáu Mảnh Hào Quang, ta thắp. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: ["Linh thể bắn đạn sáng chậm, báo trước dài: thấy sáng lên thì bước ngang là né."],
+      complete: [
+        "Đèn sáng rồi, nhỏ thôi, nhưng đứng cách ba trượng vẫn thấy. Nếu người ấy còn ở đâu đó dưới hào quang thì sẽ thấy. Cầm lấy đan này.",
       ],
     },
   },
