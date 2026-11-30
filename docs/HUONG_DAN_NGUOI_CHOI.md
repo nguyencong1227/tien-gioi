@@ -291,7 +291,7 @@ Chi tiết thiết kế: [docs/THIET_KE_BI_CANH.md](THIET_KE_BI_CANH.md).
 
 ## Trùm nhiều chiêu: học né
 
-Hiện có chín con trùm có **bộ chiêu** riêng (bốn con từ bản 0.4.0: **Xích Mãng**, **Hắc Giao**, **Thiên Hàn Vương**, **Linh Hư Yêu Vương** ở bí cảnh; thêm **Thanh Xà**, kẻ cầm đầu bầy chặn đường ở Lạc Hà; hai trùm Lang Hoang: **Lang Vương** (trùm nhỏ) và **Thiên Lang Vương**; và hai trùm Uy Vân Kinh: **Huyết Hải Lão Ma** (trùm nhỏ) và **Huyết Ma Hộ Pháp**): không còn chỉ đứng đánh, mỗi con ra chiêu có báo trước và nhiều con đổi chiêu theo thanh máu. Chết do trùm ở bản đồ thường vẫn là **mất một kiếp**, nên đây là phần cần học kỹ.
+Hiện có 12 con trùm có **bộ chiêu** riêng (bốn con từ bản 0.4.0: **Xích Mãng**, **Hắc Giao**, **Thiên Hàn Vương**, **Linh Hư Yêu Vương** ở bí cảnh; thêm **Thanh Xà**, kẻ cầm đầu bầy chặn đường ở Lạc Hà; hai trùm Lang Hoang: **Lang Vương** (trùm nhỏ) và **Thiên Lang Vương**; hai trùm Uy Vân Kinh: **Huyết Hải Lão Ma** (trùm nhỏ) và **Huyết Ma Hộ Pháp**; và ba trùm Giao của Triều Khư, bản đồ chương 7 CHƯA mở cho người chơi: **Giao Hoàng**, **Long Huyết Giao Vương** (trùm nhỏ, có chiêu hồi máu cắt được) và **Trầm Uyên Lão Giao** (trùm nhỏ)): không còn chỉ đứng đánh, mỗi con ra chiêu có báo trước và nhiều con đổi chiêu theo thanh máu. Chết do trùm ở bản đồ thường vẫn là **mất một kiếp**, nên đây là phần cần học kỹ.
 
 ### Đọc vùng cảnh báo
 

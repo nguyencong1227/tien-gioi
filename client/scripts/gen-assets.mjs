@@ -3236,6 +3236,10 @@ function buildAtlas() {
     ["thuy_thi", "cot_tuong"],
     ["huyen_bang_giao", "hac_giao"],
     ["han_giao_ho_ve", "thach_quy"],
+    // Ba TRÙM Giao của Triều Khư (#1663 lát 7-A2): Giao Hoàng (trùm chương, cỡ 88x80) mượn Thiên Hàn Vương, hai trùm nhỏ mượn Hắc Giao (80x72); tách nhau và tách Huyền Băng Giao bằng màu fx (`combat-fx.ts`)
+    ["giao_hoang", "thien_han_vuong"],
+    ["long_huyet_giao_vuong", "hac_giao"],
+    ["tram_uyen_lao_giao", "hac_giao"],
   ])
     for (const suffix of monAliasSuffixes)
       pushAlias(`mon-${mId}${suffix}`, `mon-${target}${suffix}`);
