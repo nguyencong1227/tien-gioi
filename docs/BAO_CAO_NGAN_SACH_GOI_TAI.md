@@ -82,6 +82,8 @@ Khuyến nghị: làm **(b)** ngay (rẻ, đo được, không đụng nội dun
 
 `ui.ts` là mục nặng nhất (32,36 KiB, trong chunk khởi động). `analyze-bundle.mjs` (số của 15/11, không đo lại hôm nay) liệt kê tám bảng tách được bằng `import()` (Phím tắt, Nhiệm vụ, Thợ rèn, Cửa hàng, Công pháp, Hoàng Tuyền, Tông môn, Tổ đội / Thách đấu: ~60,9 KiB thô, ước ~14,5 KiB gzip với tỉ lệ nén 4:1). Việc lớn hơn P1 nhiều và RỦI RO hơn: độ trễ lần mở đầu của từng bảng (cần chunk nạp trước lúc rảnh), Service Worker precache, và nhiều kịch bản `check-*` / E2E chờ DOM của các bảng này. Nếu chỉ cần ~3 KiB tới chương 7-8 thì P1 đủ, P2 để dành cho chương 9-10.
 
+> **Trạng thái P2 (30/11, #1702 lát 4/4):** PR 1 đã làm khuôn + bảng Phím tắt: `client/src/panels-loader.ts` (nạp lười, `peek` đồng bộ, thử lại khi lỗi, tải sẵn lúc rảnh), `client/src/ui-panels.ts` (cửa vào chunk), `client/src/panels/keys-modal.ts`; `perf-budget.json` có `lazyUiGzipKb` 3. Đo bằng build thật: khởi động 207,57 -> 206,69 (-0,88), tổng mã 549,25 -> 548,35 (-0,90), chunk 1,94 KiB. Mỗi bảng sau là một PR theo khuôn: module `panels/<tên>.ts` chỉ import module LÁ (KHÔNG import `ui.ts`: cần gì từ `ui.ts` thì nhận qua tham số `init`), một dòng `export * as` ở `ui-panels.ts`, vỏ mỏng ở `ui.ts` (`peekUiPanels()` đồng bộ khi đã nạp, `loadUiPanels()` khi chưa), nâng `lazyUiGzipKb` cho khớp số đo mới.
+
 ### Đã thử, KHÔNG đáng
 
 | Thử                                                                        | Tổng mã | Giảm      |

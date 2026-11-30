@@ -27,6 +27,7 @@ import {
 } from "@tien-gioi/shared";
 import type { WorldScene } from "./scenes/WorldScene";
 import { loadGameModules, prefetchGameModulesWhenIdle } from "./game-modules";
+import { prefetchUiPanelsWhenIdle } from "./panels-loader";
 import { ui } from "./ui";
 import { setBossCardOverride } from "./boss-card";
 import { setMapCardOverride } from "./map-card";
@@ -418,6 +419,8 @@ initAuthUi({
 
 // Màn đăng nhập đã dựng xong: tải sẵn Phaser + cảnh thế giới lúc rảnh để bấm Vào không phải chờ (#1097)
 prefetchGameModulesWhenIdle();
+// Chunk các bảng UI nạp lười (`ui-panels-*.js`, #1702 P2): tải sẵn lúc rảnh để lần mở đầu của bảng không phải chờ
+prefetchUiPanelsWhenIdle();
 
 // Giả lập hiển thị modal phiên bản quá cũ khi có cờ ?outdated=N (phục vụ kiểm thử và nghiệm thu giao diện, M4 2.5)
 if (

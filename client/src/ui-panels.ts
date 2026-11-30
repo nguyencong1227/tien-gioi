@@ -1,0 +1,5 @@
+/**
+ * Cửa vào CHUNK UI NẠP LƯỜI `ui-panels-<băm>.js` (#1702 P2). Mỗi bảng tách khỏi `ui.ts` là một module ở `client/src/panels/`, đưa vào đây bằng MỘT dòng `export * as`.
+ * Chỉ `panels-loader.ts` được `import()` tệp này (và chỉ động); xem quy tắc ở đó. Tên tệp quyết định tên chunk (`LAZY_UI_CHUNK_RE` của `check:budget`): ĐỪNG đổi tên.
+ */
+export * as keysPanel from "./panels/keys-modal";
