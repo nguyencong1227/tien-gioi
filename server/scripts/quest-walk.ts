@@ -21,6 +21,7 @@ import {
   HAN_VAN_ID,
   LANG_HOANG_ID,
   UY_VAN_ID,
+  TRIEU_KHU_ID,
   ITEMS,
   ITEM_BY_ID,
   MONSTER_BY_ID,
@@ -57,6 +58,7 @@ export const MAP_ORDER = [
   HAN_VAN_ID,
   LANG_HOANG_ID,
   UY_VAN_ID,
+  TRIEU_KHU_ID,
 ] as const;
 
 /** Trang bị đầy đủ nhất 6 ô cho bot theo cảnh giới yêu cầu để đủ sức làm các nhiệm vụ nguy hiểm */
@@ -237,6 +239,7 @@ export function isMapReachableForQuest(
     [HAN_VAN_ID]: 3,
     [LANG_HOANG_ID]: 4,
     [UY_VAN_ID]: 5,
+    [TRIEU_KHU_ID]: 6,
   };
   const r = minRealm?.realm ?? 0;
   const targetReq = mapReqRealm[targetMapId] ?? 0;
