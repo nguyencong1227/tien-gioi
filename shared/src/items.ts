@@ -1437,6 +1437,39 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
   ],
+  // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu riêng, bộ VII, sách chiêu Hợp Thể thêm ở lát 8-B); trùm chương rơi chắc, trùm nhỏ theo xác suất (đội chia nhau).
+  sa_hat: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+  ],
+  me_hat_ve: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  thiet_giap_hat: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  huyet_vi_hat: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  cuu_tiet_hat: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
+  ],
+  thien_doc_hat: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+  ],
+  tu_sa_hat_vuong: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.5, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.4, min: 1, max: 1 },
+  ],
+  hat_hoang_thu_lang: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
   // Trùm bí cảnh (docs/THIET_KE_BI_CANH.md): đồ rơi như quái thường (chủ đồ theo đội); thưởng hoàn thành riêng ở `DUNGEONS`.
   // Đã tính vào cân bằng 4c-2 (`server/src/balance/dungeon.ts`).
   yeu_vuong: [

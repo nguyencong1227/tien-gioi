@@ -1142,6 +1142,141 @@ export const BOSSES: readonly BossDef[] = [
     ],
     enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
   },
+  {
+    // TỬ SA HẠT VƯƠNG (U Hồn Điện, trùm NHỎ ~45 %, #1663 lát 8-A chương 8): nằm ngay dưới cổng điện, tám chân bám tám cột đá, cát quanh đó tím sẫm, gió thổi qua mùi tanh ngọt lan cả dặm. MỘT giai đoạn, ba chiêu báo trước
+    // đầy đủ (né được), KHÔNG triệu hồi, KHÔNG hồi máu. Đội 3-4 người; đứng trước Hạt Hoàng Thủ Lăng.
+    // Chiêu của nguồn: Độc Vĩ Châm (đòn nặng + độc) -> nón độc; Vạn Độc Phệ Tâm (đạn toả, độc) -> mưa vòng độc rơi lần lượt cách nhau đúng thời gian báo trước; Hoàng Sa Phong Bạo (khống chế cả vùng) -> bão cát kéo vào rồi nổ.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "tu_sa_hat_vuong",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "doc_vi_cham",
+        name: "Độc Vĩ Châm",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 7000,
+        weight: 3,
+        dmgMult: 3.6,
+        element: "moc",
+        effect: { status: "poison", ms: 4000, ratio: 0.08, chance: 1 },
+        cond: { maxDist: 190 },
+      },
+      {
+        id: "van_doc",
+        name: "Vạn Độc Phệ Tâm",
+        shape: { t: "rain", r: 55, count: 5, spreadPx: 240, gapMs: 900 },
+        telegraphMs: 900,
+        recoverMs: 800,
+        cooldownMs: 13000,
+        weight: 2,
+        dmgMult: 2.6,
+        element: "moc",
+        effect: { status: "poison", ms: 4000, ratio: 0.08, chance: 0.5 },
+      },
+      {
+        id: "phong_bao",
+        name: "Hoàng Sa Phong Bạo",
+        shape: { t: "pull", r: 200, pullPx: 30, blastR: 70 },
+        telegraphMs: 1300,
+        recoverMs: 900,
+        cooldownMs: 14000,
+        weight: 2,
+        dmgMult: 3.8,
+        element: "tho",
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["doc_vi_cham", "van_doc", "phong_bao"],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // HẠT HOÀNG THỦ LĂNG (U Hồn Điện, trùm chương 8, #1663 lát 8-A): mẹ của cả Hạt tộc, nằm trong điện sâu nhất, thân cuộn quanh một cỗ quan tài đá, vỏ hóa đá đen, "ba nghìn năm chưa rời chỗ một bước" (móc truyện: bia
+    // 'Hoàng không cướp cửa, Hoàng chặn cửa'). Giai đoạn 1: Độc Vĩ Châm (nón độc) + Phong Lăng Độc Vực (vành khuyên lớn, độc) + Hoàng Sa Phong Bạo (kéo rồi nổ); dưới 50 % khí huyết ("cuồng bạo"): nhanh và mạnh hơn, thêm
+    // Sa Giáp Hộ Thân (giáp thấy được: nhận 0,6 lần sát thương trong 4 giây, như Hắc Giao / Giao Hoàng). Không triệu hồi, không hồi máu. Cuồng nộ sau 5 phút.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "hat_hoang_thu_lang",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "doc_vi_cham",
+        name: "Độc Vĩ Châm",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 7000,
+        weight: 3,
+        dmgMult: 3.8,
+        element: "moc",
+        effect: { status: "poison", ms: 4000, ratio: 0.08, chance: 1 },
+        cond: { maxDist: 190 },
+      },
+      {
+        id: "phong_lang",
+        name: "Phong Lăng Độc Vực",
+        shape: { t: "ring", r0: 70, r: 270 },
+        telegraphMs: 1500,
+        recoverMs: 800,
+        cooldownMs: 14000,
+        weight: 2,
+        dmgMult: 2.8,
+        element: "moc",
+        effect: { status: "poison", ms: 5000, ratio: 0.1, chance: 1 },
+      },
+      {
+        id: "phong_bao",
+        name: "Hoàng Sa Phong Bạo",
+        shape: { t: "pull", r: 220, pullPx: 30, blastR: 70 },
+        telegraphMs: 1400,
+        recoverMs: 900,
+        cooldownMs: 15000,
+        weight: 2,
+        dmgMult: 4.0,
+        element: "tho",
+      },
+      {
+        id: "sa_giap",
+        name: "Sa Giáp Hộ Thân",
+        shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 },
+        telegraphMs: 800,
+        recoverMs: 600,
+        cooldownMs: 20000,
+        weight: 1,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["doc_vi_cham", "phong_lang", "phong_bao"],
+      },
+      {
+        id: "cuong_bao",
+        fromHp: 0.5,
+        speedMult: 1.1,
+        atkMult: 1.15,
+        cdMult: 0.85,
+        castGapMs: 1300,
+        abilities: ["doc_vi_cham", "phong_lang", "phong_bao", "sa_giap"],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
 ];
 
 export const BOSS_BY_KIND: Readonly<Record<string, BossDef>> = Object.fromEntries(

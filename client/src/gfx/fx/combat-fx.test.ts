@@ -253,10 +253,11 @@ describe("gfx/fx: trùm và quái Kim Đan (M6 #409)", () => {
   const BOSSES = MONSTERS.filter((m) => m.boss).map((m) => m.id);
   const OLD_KINDS = ["tho", "lang", "ho"];
 
-  it("có đủ trùm trong game để kiểm (mang, thanh_xa, hac_giao, yeu_vuong, thien_han_vuong, lang_vuong, thien_lang_vuong, huyet_hai_lao_ma, huyet_ma_ho_phap, giao_hoang, long_huyet_giao_vuong, tram_uyen_lao_giao)", () => {
+  it("có đủ trùm trong game để kiểm (mang, thanh_xa, hac_giao, yeu_vuong, thien_han_vuong, lang_vuong, thien_lang_vuong, huyet_hai_lao_ma, huyet_ma_ho_phap, giao_hoang, long_huyet_giao_vuong, tram_uyen_lao_giao, tu_sa_hat_vuong, hat_hoang_thu_lang)", () => {
     expect(BOSSES.sort()).toEqual([
       "giao_hoang",
       "hac_giao",
+      "hat_hoang_thu_lang",
       "huyet_hai_lao_ma",
       "huyet_ma_ho_phap",
       "lang_vuong",
@@ -266,6 +267,7 @@ describe("gfx/fx: trùm và quái Kim Đan (M6 #409)", () => {
       "thien_han_vuong",
       "thien_lang_vuong",
       "tram_uyen_lao_giao",
+      "tu_sa_hat_vuong",
       "yeu_vuong",
     ]);
   });

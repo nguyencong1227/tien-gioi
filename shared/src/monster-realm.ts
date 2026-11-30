@@ -57,6 +57,15 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   tram_uyen_lao_giao: 6,
   long_huyet_giao_vuong: 6,
   giao_hoang: 6,
+  // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): bậc 7 (Hợp Thể; nguyên liệu, bộ VII và sách chiêu Hợp Thể thêm ở lát 8-B)
+  sa_hat: 7,
+  me_hat_ve: 7,
+  thiet_giap_hat: 7,
+  huyet_vi_hat: 7,
+  cuu_tiet_hat: 7,
+  thien_doc_hat: 7,
+  tu_sa_hat_vuong: 7,
+  hat_hoang_thu_lang: 7,
 };
 
 /** Bậc khai của quái `id` (id đến từ client / file lưu thì không tin `MONSTER_REALM["constructor"]`); `undefined` nếu chưa khai. */
