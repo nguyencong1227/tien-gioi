@@ -53,6 +53,10 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   thuy_thi: 6,
   huyen_bang_giao: 6,
   han_giao_ho_ve: 6,
+  // Ba trùm Giao của Triều Khư (#1663 lát 7-A2): cùng bậc 6 (sách chiêu Luyện Hư thêm ở lát 7-B)
+  tram_uyen_lao_giao: 6,
+  long_huyet_giao_vuong: 6,
+  giao_hoang: 6,
 };
 
 /** Bậc khai của quái `id` (id đến từ client / file lưu thì không tin `MONSTER_REALM["constructor"]`); `undefined` nếu chưa khai. */
