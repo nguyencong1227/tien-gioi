@@ -15,6 +15,7 @@ import {
   QUESTS,
   SKILLS,
   breakthroughChance,
+  isPeak,
   expToNext,
   killExp,
   meditateExpPerSec,
@@ -206,7 +207,8 @@ export function simulate(lastRealm = 2, expMult = 1.0): Row[] {
       need = Math.max(0, need - (questExp.get(realm) ?? 0) / tiers);
       // Tu vi từ săn quái & đả tọa được nhân expMult
       let sec = need / (o.rate * expMult);
-      if (tier === tiers - 1) {
+      // Đỉnh tiên đồ (Độ Kiếp Hậu kỳ, `isPeak`): KHÔNG còn đột phá nên không có lần thất bại nào; thanh tu vi chỉ để tích (#1703, kinh tế chương 10)
+      if (tier === tiers - 1 && !isPeak(realm, tier)) {
         // Đột phá: mỗi lần thất bại mất 30% thanh, phải luyện lại
         const p = breakthroughChance(realm);
         sec += ((1 / p - 1) * 0.3 * bar) / (o.rate * expMult);

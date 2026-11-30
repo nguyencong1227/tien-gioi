@@ -157,7 +157,7 @@ export interface BoGear {
 }
 
 /**
- * Ba món chính: phí, nguyên liệu, giờ cày. Mỗi nguyên liệu cày ở loài thường rơi nhiều nhất; loài chưa an toàn solo ở bậc 0 thì tính ở bậc kế an toàn (cận lạc quan),
+ * Ba món chính: phí, nguyên liệu, giờ cày. Mỗi nguyên liệu cày ở loài thường cày NHANH nhất TRONG CÁC LOÀI làm được solo ở bậc nào đó (chỉ khi không loài nào làm được solo mới lấy loài nhanh nhất theo đội); loài chưa an toàn solo ở bậc 0 thì tính ở bậc kế an toàn (cận lạc quan),
  * không có bậc nào an toàn thì theo ĐỘI 2 người ở Hậu kỳ. Nguyên liệu không loài thường nào rơi (chỉ từ trùm) ghi nguồn "" và 0 giờ.
  */
 export function chuongBo(c: Chuong): BoGear {
@@ -165,20 +165,27 @@ export function chuongBo(c: Chuong): BoGear {
   for (const r of c.recipes)
     for (const g of r.inputs) need.set(g.itemId, (need.get(g.itemId) ?? 0) + g.qty);
   const materials = [...need].map(([itemId, qty]) => {
+    const r = c.realm;
     let source = "";
-    let best = -1;
+    let hours = Infinity;
+    let safeSource = false;
     for (const id of c.ids) {
       const d = DROP_TABLES[id]?.find((x) => x.itemId === itemId);
-      if (d && avgDrop(d) > best) {
-        best = avgDrop(d);
+      if (!d) continue;
+      const m = MONSTER_BY_ID[id];
+      // loài làm được MỘT MÌNH ở bậc nào đó thắng loài chỉ làm được theo đội (đường solo thật, không lạc quan); cùng nhóm thì loài cày NHANH hơn thắng
+      const safe = [0, 1, 2].some((t) => huntRate(m, r, t) !== null);
+      const h =
+        huntRate(m, r, 0) ?? huntRate(m, r, 1) ?? huntRate(m, r, 2) ?? huntRate(m, r, 2, 2)!;
+      const gio = (qty / avgDrop(d)) * (h.secPerKill / 3600);
+      if ((safe && !safeSource) || (safe === safeSource && gio < hours)) {
+        hours = gio;
         source = id;
+        safeSource = safe;
       }
     }
     if (!source) return { itemId, qty, source: "", hours: 0 };
-    const m = MONSTER_BY_ID[source];
-    const r = c.realm;
-    const h = huntRate(m, r, 0) ?? huntRate(m, r, 1) ?? huntRate(m, r, 2) ?? huntRate(m, r, 2, 2)!;
-    return { itemId, qty, source, hours: (qty / best) * (h.secPerKill / 3600) };
+    return { itemId, qty, source, hours };
   });
   return {
     fee: c.recipes.reduce((n, r) => n + (r.coin ?? 0), 0),
