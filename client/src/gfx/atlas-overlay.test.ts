@@ -164,7 +164,7 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
       expect(packsOfMap(id)).not.toContain(DAI_THUA_PACK);
   });
 
-  it("Thiên Môn Hạ (Độ Kiếp, chương 10) có gói RIÊNG `atlas:do_kiep`: sáu quái thường, `maps` = `thien_mon_ha` (bản đồ đã đăng ký); không lẫn bốn gói kia; chỉ Thiên Môn Hạ xin gói", () => {
+  it("Thiên Môn Hạ (Độ Kiếp, chương 10) có gói RIÊNG `atlas:do_kiep`: sáu quái thường + ba trùm, `maps` = `thien_mon_ha` (bản đồ đã đăng ký); không lẫn bốn gói kia; chỉ Thiên Môn Hạ xin gói", () => {
     expect(DO_KIEP_PACK.packId).toBe("atlas:do_kiep");
     expect(DO_KIEP_PACK.image).toBe("atlas-do_kiep/atlas.png");
     expect(DO_KIEP_PACK.json).toBe("atlas-do_kiep/atlas.json");
@@ -175,6 +175,9 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
       "hao_quang_linh",
       "xich_anh_thu",
       "tan_anh_hat",
+      "tan_bang_lao_to",
+      "ho_hoang_tan_hon",
+      "tan_hon_yeu_hoang",
     ]);
     for (const k of DO_KIEP_PACK.kinds) {
       expect(HOA_THAN_KINDS).not.toContain(k);

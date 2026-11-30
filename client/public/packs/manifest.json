@@ -50,16 +50,16 @@
       "files": [
         {
           "path": "atlas-do_kiep/atlas.json",
-          "bytes": 20907,
-          "sha256": "686d49a22acdaede61797b12cf35eda834e57edf470a3b35194e2a93764e191b"
+          "bytes": 31506,
+          "sha256": "e970240e4d3b14ecfd99f4a63e5c9e44a16993d1311fbac5b27ce56605dd4ac9"
         },
         {
           "path": "atlas-do_kiep/atlas.png",
-          "bytes": 40620,
-          "sha256": "83bc669bc4240c6192e5aaa19f34a13f7b26d4120042c39304bff5e939607d6f"
+          "bytes": 76621,
+          "sha256": "3ca9297777741637e02abdf3923445b2ad769d22e667ced89ecfcf14c8eef0c6"
         }
       ],
-      "bytes": 61527
+      "bytes": 108127
     },
     {
       "id": "atlas:hoa_than",
