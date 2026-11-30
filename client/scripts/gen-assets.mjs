@@ -2253,6 +2253,410 @@ function drawHat(shift, p) {
   return out;
 }
 
+/**
+ * Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1; B vẽ gói riêng `atlas:dai_thua`, #1701 / #1459): lính khôi lỗi và âm binh của liên quân Đoạn Thiên, dáng NGƯỜI đứng quay sang PHẢI.
+ * Một hàm, nhiều dạng theo bảng `KHOI_BINH`: `ghost` (âm binh: thân dưới tan thành khói, mắt lửa) hoặc `golem` (khôi lỗi: chân đá / đồng, vết nứt, lõi sáng); `heavy` (giáp dày, vai to),
+ * `colossus` (khôi lỗi thống lĩnh cao ba trượng, hai nắm đấm, lõi giữa ngực); mũ `helm`, vũ khí `weapon`, khiên `shield`, áo choàng `cape`. Cỡ khung theo bán kính va chạm (hình không to hơn
+ * vòng đánh nhiều). Hình vẽ trong hệ toạ độ 68x84, càng vươn tới x ~ 56: khung chừa lề phải cho tư thế lao `atk-1` (kéo giãn 1,18 lần, lệch 6 % chiều rộng) không cắt cụt vũ khí.
+ */
+const KHOI_BINH = {
+  am_binh: {
+    k: 0.64,
+    form: "ghost",
+    helm: "kettle",
+    weapon: "spear",
+    body: 0x5f7f9a,
+    plate: 0x93b4cc,
+    dark: 0x2c3e50,
+    outline: 0x131b26,
+    glow: 0x7fe0ff,
+    trim: 0x9a6a48,
+    aura: 0x6fb8e8,
+  },
+  co_chien_khoi_binh: {
+    k: 0.64,
+    form: "golem",
+    helm: "box",
+    weapon: "sword",
+    shield: true,
+    body: 0x8a8f98,
+    plate: 0xbcc2cc,
+    dark: 0x4a4f58,
+    outline: 0x1a1c22,
+    glow: 0xffc24a,
+    trim: 0xc89a4a,
+    aura: 0xbcc2cc,
+  },
+  thiet_giap_am_binh: {
+    k: 1.0,
+    form: "ghost",
+    heavy: true,
+    helm: "closed",
+    weapon: "greatsword",
+    body: 0x4a5568,
+    plate: 0x7d8da4,
+    dark: 0x252c38,
+    outline: 0x0f1319,
+    glow: 0x6ad0ff,
+    trim: 0x6a7a90,
+    aura: 0x4f7aa8,
+  },
+  am_tuong: {
+    k: 0.75,
+    form: "ghost",
+    helm: "plume",
+    weapon: "tablet",
+    cape: true,
+    body: 0x7a5fa8,
+    plate: 0xab94d4,
+    dark: 0x3a2a58,
+    outline: 0x170e25,
+    glow: 0xdaa0ff,
+    trim: 0xc8a050,
+    aura: 0x8a6bc0,
+  },
+  co_chien_khoi_loi: {
+    k: 1.1,
+    form: "golem",
+    colossus: true,
+    helm: "rough",
+    weapon: "none",
+    body: 0x8f7d55,
+    plate: 0xc7b078,
+    dark: 0x4a3f2a,
+    outline: 0x17120a,
+    glow: 0xffe08a,
+    trim: 0xe0b860,
+    aura: 0xe0b860,
+  },
+};
+/** Khung (rộng x cao) của một loài `KHOI_BINH`: hệ số `k` nhân khung thiết kế 68x84, làm tròn. */
+const khoiFrame = (p) => [Math.round(68 * p.k), Math.round(84 * p.k)];
+
+function drawKhoiBinh(shift, p) {
+  const k = p.k;
+  const [W, H] = khoiFrame(p);
+  const pad = Math.max(3, Math.round(4 * k));
+  const s = new Surface(W, H - pad);
+  const hs = shift * 0.5;
+  const hv = p.colossus ? 1.34 : p.heavy ? 1.16 : 1;
+  const X = (x) => x * k;
+  const Y = (y) => y * k;
+  const R = (r) => Math.max(0.6, r * k);
+  const ob = (pts, ws, hex, a = 255) =>
+    ribbon(
+      s,
+      pts.map(([x, y]) => [X(x), Y(y)]),
+      ws.map((w) => Math.max(1, w * k)),
+      hex,
+      a,
+    );
+  const limb = (pts, ws, hex) => {
+    ob(
+      pts,
+      ws.map((w) => w + 2.2 / k),
+      p.outline,
+    );
+    ob(pts, ws, hex);
+  };
+  const box = (x, y, w, h, hex) => {
+    s.rect(X(x) - 1, Y(y) - 1, R(w) + 2, R(h) + 2, p.outline);
+    s.rect(X(x), Y(y), R(w), R(h), hex);
+  };
+  const ball = (cx, cy, r, hex) => {
+    s.circle(X(cx), Y(cy), R(r) + 1, p.outline);
+    s.circle(X(cx), Y(cy), R(r), hex);
+  };
+  const ghost = p.form === "ghost";
+  const tw = 20 * hv; // bề ngang ngực
+  const tx = 28 - tw / 2;
+  // bóng đổ + hào quang (âm binh toả khí lạnh quanh người)
+  s.ellipse(X(30), Y(74), R(20 * hv), R(3.8), 0x000000, 80);
+  if (ghost) s.circle(X(30), Y(44), R(30), p.aura, 22);
+  // áo choàng (phía sau lưng, bay theo nhịp bước)
+  if (p.cape) {
+    s.tri(X(tx + 2), Y(35), X(8), Y(70 + shift * 2), X(28), Y(62), p.dark, 200);
+    s.tri(X(tx + 2), Y(35), X(12), Y(58), X(26), Y(46), p.body, 170);
+  }
+  // cánh tay sau (xa người xem), vẽ trước thân
+  limb(
+    [
+      [tx, 38 + hs],
+      [tx - 4, 47],
+      [tx - 3, 56 - shift],
+    ],
+    [5.2 * hv, 4.6 * hv, 4.2 * hv],
+    p.dark,
+  );
+  // thân dưới: chân (khôi lỗi) hoặc vạt khói (âm binh)
+  if (ghost) {
+    for (let i = 0; i < 4; i++) {
+      const bx = 19 + i * 6.2 * hv;
+      const sway = (i % 2 ? shift : -shift) * 1.3;
+      s.tri(
+        X(bx),
+        Y(54),
+        X(bx + 7 * hv),
+        Y(54),
+        X(bx + 3.5 * hv + sway),
+        Y(73 - (i % 2) * 5),
+        p.body,
+        175 - i * 14,
+      );
+    }
+    s.rect(X(tx + 1), Y(52), R(tw - 2), R(6), p.dark);
+  } else {
+    const lw = 7.4 * hv;
+    limb(
+      [
+        [25, 56],
+        [24 + shift, 65],
+        [23 + shift, 71],
+      ],
+      [lw, lw * 0.92, lw * 0.92],
+      p.dark,
+    );
+    limb(
+      [
+        [34, 56],
+        [35 - shift, 65],
+        [36 - shift, 71],
+      ],
+      [lw, lw * 0.92, lw * 0.92],
+      p.body,
+    );
+    box(18 + shift, 70, 11 * hv, 4, p.dark);
+    box(32 - shift, 70, 11 * hv, 4, p.plate);
+  }
+  // thân trên: ngực, mảng giáp, đai, vai
+  box(tx, 32 + hs, tw, 26, p.body);
+  box(tx + 3, 35 + hs, tw - 6, 9, p.plate);
+  s.rect(X(tx + 1), Y(52 + hs), R(tw - 2), R(2.6), p.trim);
+  s.rect(X(tx + 2), Y(46 + hs), R(tw - 4), R(1.4), p.dark);
+  if (p.form === "golem") {
+    // vết nứt đá và đinh tán
+    s.line(X(tx + 5), Y(46 + hs), X(tx + 9), Y(56 + hs), p.outline, Math.max(1, k * 1.2));
+    s.line(X(tx + tw - 5), Y(36 + hs), X(tx + tw - 9), Y(45 + hs), p.outline, Math.max(1, k * 1.2));
+  }
+  if (p.colossus) {
+    ball(28, 46 + hs, 5.4, p.glow);
+    s.circle(X(28), Y(46 + hs), R(9), p.glow, 55);
+    s.circle(X(27), Y(45 + hs), R(2), 0xffffff, 200);
+  } else {
+    s.circle(X(28), Y(40 + hs), R(2.2), p.glow, ghost ? 200 : 255); // đốm sáng giữa ngực
+  }
+  const pr = p.colossus ? 6.8 : 6 * hv; // vai (khôi lỗi thống lĩnh: vai không phình theo cỡ ngực)
+  ball(tx - 1, 36 + hs, pr, p.plate);
+  ball(tx + tw + 1, 36 + hs, pr, p.plate);
+  if (p.heavy) {
+    // vai giáp có gai + khe khói rò ở khớp
+    s.tri(X(tx - 4), Y(32 + hs), X(tx - 1), Y(24 + hs), X(tx + 3), Y(31 + hs), p.outline);
+    s.tri(
+      X(tx + tw + 4),
+      Y(32 + hs),
+      X(tx + tw + 1),
+      Y(24 + hs),
+      X(tx + tw - 3),
+      Y(31 + hs),
+      p.outline,
+    );
+    s.circle(X(tx + 5), Y(58), R(3), p.aura, 90);
+    s.circle(X(tx + tw - 4), Y(58), R(3), p.aura, 90);
+  }
+  // đầu
+  const hx = 28;
+  const hy = 24 + hs;
+  if (p.helm === "kettle") {
+    ball(hx, hy + 1, 7.4, p.plate);
+    s.ellipse(X(hx), Y(hy - 3), R(8.6), R(5.4), p.outline);
+    s.ellipse(X(hx), Y(hy - 3), R(7.6), R(4.6), p.body);
+    s.rect(X(hx - 9), Y(hy), R(18), R(2.4), p.dark);
+  } else if (p.helm === "box") {
+    box(hx - 8, hy - 8, 16, 16, p.plate);
+    s.rect(X(hx - 6), Y(hy - 1), R(12), R(3), p.outline); // khe nhìn
+    s.rect(X(hx - 1), Y(hy - 8), R(2), R(16), p.dark); // sống mũ
+  } else if (p.helm === "closed") {
+    box(hx - 9, hy - 9, 18, 19, p.body);
+    s.rect(X(hx - 7), Y(hy - 1), R(14), R(3), p.outline);
+    s.rect(X(hx - 1), Y(hy - 14), R(2.4), R(7), p.trim); // mào
+    s.rect(X(hx - 9), Y(hy + 6), R(18), R(3), p.dark);
+  } else if (p.helm === "plume") {
+    ball(hx, hy + 1, 7.4, p.plate);
+    s.ellipse(X(hx), Y(hy - 3), R(8.6), R(5.4), p.outline);
+    s.ellipse(X(hx), Y(hy - 3), R(7.6), R(4.6), p.body);
+    // chùm lông mào phất về sau lưng (hai mảnh chồng lên nhau, rập rờn theo nhịp bước)
+    s.tri(X(hx), Y(hy - 8), X(hx - 16), Y(hy - 14 - shift), X(hx - 7), Y(hy - 2), p.outline);
+    s.tri(X(hx - 1), Y(hy - 7), X(hx - 14), Y(hy - 13 - shift), X(hx - 7), Y(hy - 3), p.trim);
+    s.tri(X(hx - 2), Y(hy - 6), X(hx - 12), Y(hy - 7 + shift), X(hx - 6), Y(hy - 1), p.plate);
+  } else {
+    // khôi lỗi thống lĩnh: đầu đá thô, vai trùm lên
+    box(hx - 7, hy - 6, 14, 13, p.body);
+    s.rect(X(hx - 6), Y(hy - 6), R(12), R(2.4), p.plate);
+  }
+  // mắt
+  const ex = p.helm === "closed" || p.helm === "box" ? hx + 3 : hx + 2.5;
+  s.circle(X(ex), Y(hy), R(2.8), p.glow, 110);
+  s.circle(X(ex), Y(hy), R(1.5), p.glow);
+  s.circle(X(ex - 5), Y(hy + 0.4), R(2.2), p.glow, 90);
+  s.circle(X(ex - 5), Y(hy + 0.4), R(1.2), p.glow);
+  // cánh tay trước + vũ khí
+  const ax = tx + tw;
+  const hand = [50, 48 + hs];
+  limb([[ax, 38 + hs], [ax + 6, 44], hand], [5.4 * hv, 4.8 * hv, 4.4 * hv], p.body);
+  if (p.weapon === "spear") {
+    limb(
+      [
+        [47, 72],
+        [50, 42],
+        [53, 12],
+      ],
+      [2.4, 2.4, 2.4],
+      p.trim,
+    );
+    s.tri(X(52), Y(3), X(48.4), Y(15), X(56), Y(14), p.outline);
+    s.tri(X(52.2), Y(6), X(50), Y(14), X(54.6), Y(13.4), p.plate);
+  } else if (p.weapon === "sword") {
+    limb(
+      [
+        [50, 48 + hs],
+        [53, 31],
+        [55, 15],
+      ],
+      [3.6, 3.2, 2],
+      p.plate,
+    );
+    box(45, 47 + hs, 10, 2.6, p.trim);
+  } else if (p.weapon === "greatsword") {
+    limb(
+      [
+        [49, 58],
+        [52, 34],
+        [55, 8],
+      ],
+      [5.6, 5.2, 3],
+      p.plate,
+    );
+    s.line(X(50), Y(56), X(54), Y(12), 0xffffff, Math.max(1, k), 150);
+    box(43, 56, 13, 3.4, p.trim);
+  } else if (p.weapon === "tablet") {
+    box(46, 20, 10, 14, p.trim);
+    s.rect(X(48.4), Y(23), R(5), R(1.6), p.glow);
+    s.rect(X(48.4), Y(27), R(5), R(1.6), p.glow);
+    s.rect(X(48.4), Y(31), R(3), R(1.6), p.glow);
+  } else if (p.colossus) {
+    ball(48, 59 + hs, 8, p.plate);
+    s.rect(X(44), Y(56 + hs), R(8), R(2), p.dark);
+  }
+  if (p.shield) {
+    box(40, 40 + hs, 11, 18, p.plate);
+    ball(45.5, 49 + hs, 3, p.trim);
+    s.rect(X(40), Y(40 + hs), R(11), R(2.2), p.dark);
+  }
+  if (ghost) {
+    // khói rò ở vai và tay
+    s.circle(X(tx - 3), Y(34 + hs), R(3), p.aura, 80);
+    s.circle(X(hand[0] + 2), Y(hand[1] - 2), R(3), p.aura, 80);
+  }
+  const out = new Surface(W, H);
+  out.blit(s, 0, pad);
+  return out;
+}
+
+/**
+ * Kiếm Linh (r13; #1703 lát 9-A1): thanh kiếm cắm trên mộ kiếm khách, chủ chết mà kiếm không chịu nằm nên tự rút khỏi đất, lơ lửng mũi chúc xuống, MỘT CHIẾC GĂNG TAY GIÁP RỖNG nắm chuôi
+ * ("ra chiêu y người cầm năm xưa"), vải quấn rách tung bay hai bên tấm chắn tay, hai đốm sáng như mắt trên lưỡi. Bắn đạn (kiếm khí) nên đứng xa, KHÔNG có thân người. Cỡ khung 52x78 x `k`
+ * (hẹp: hình thon, khung rộng thì tỉ lệ điểm ảnh đục xuống dưới ngưỡng 25 % của test); lề phải chừa cho tư thế lao.
+ */
+const KIEM_LINH = {
+  kiem_linh: {
+    k: 0.62,
+    blade: 0xd8e4f0,
+    edge: 0xffffff,
+    fuller: 0x8fa6bf,
+    hilt: 0x5a6678,
+    wrap: 0xb8c4d4,
+    glove: 0x8a96a8,
+    glovePlate: 0xb4bfce,
+    outline: 0x1d2531,
+    glow: 0xa8e0ff,
+    aura: 0xbfe0ff,
+  },
+};
+const kiemLinhFrame = (p) => [Math.round(52 * p.k), Math.round(78 * p.k)];
+
+function drawKiemLinh(shift, p) {
+  const k = p.k;
+  const [W, H] = kiemLinhFrame(p);
+  const pad = Math.max(3, Math.round(4 * k));
+  const s = new Surface(W, H - pad);
+  const hs = shift * 0.8; // lơ lửng nhấp nhô
+  const X = (x) => x * k;
+  const Y = (y) => y * k;
+  const R = (r) => Math.max(0.6, r * k);
+  const ob = (pts, ws, hex, a = 255) =>
+    ribbon(
+      s,
+      pts.map(([x, y]) => [X(x), Y(y)]),
+      ws.map((w) => Math.max(1, w * k)),
+      hex,
+      a,
+    );
+  const box = (x, y, w, h, hex) => {
+    s.rect(X(x) - 1, Y(y) - 1, R(w) + 2, R(h) + 2, p.outline);
+    s.rect(X(x), Y(y), R(w), R(h), hex);
+  };
+  s.ellipse(X(26), Y(70), R(10 - hs * 0.4), R(2.8), 0x000000, 70); // bóng: nhỏ lại khi kiếm nhấc cao
+  s.circle(X(26), Y(40 + hs), R(24), p.aura, 24);
+  // vải quấn rách tung bay hai bên tấm chắn tay (đặc, phía sau lưỡi)
+  s.tri(X(14), Y(36 + hs), X(5 + shift), Y(50 + hs), X(18), Y(47 + hs), p.wrap);
+  s.tri(X(38), Y(36 + hs), X(44 - shift), Y(52 + hs), X(34), Y(47 + hs), p.wrap);
+  // lưỡi: mũi chúc xuống, nghiêng nhẹ về phải, bản rộng
+  const blade = [
+    [28, 64 + hs],
+    [27, 48 + hs],
+    [26, 34 + hs],
+  ];
+  ob(blade, [4.4, 13.4, 14.6], p.outline);
+  ob(blade, [2.2, 11, 12.2], p.blade);
+  ob(
+    [
+      [27.8, 61 + hs],
+      [26.9, 48 + hs],
+      [26, 36 + hs],
+    ],
+    [1, 2, 2.2],
+    p.fuller,
+  );
+  s.line(X(21.4), Y(37 + hs), X(23.8), Y(58 + hs), p.edge, Math.max(1, k * 1.2), 210);
+  // tấm chắn tay
+  box(11, 31 + hs, 30, 6.4, p.hilt);
+  s.tri(X(10), Y(31 + hs), X(14), Y(31 + hs), X(10), Y(39 + hs), p.hilt);
+  s.tri(X(42), Y(31 + hs), X(38), Y(31 + hs), X(42), Y(39 + hs), p.hilt);
+  // chuôi + găng tay giáp rỗng nắm chuôi, cổ tay giáp phía trên
+  box(23, 20 + hs, 6, 12, p.hilt);
+  for (let i = 0; i < 3; i++) s.rect(X(23.4), Y(22 + hs + i * 3), R(5.2), R(1.2), p.wrap);
+  box(18, 13 + hs, 16, 12, p.glove);
+  s.rect(X(19), Y(14 + hs), R(14), R(2.2), p.glovePlate);
+  for (let i = 0; i < 3; i++) s.rect(X(19), Y(17.6 + hs + i * 2.6), R(14), R(1), p.outline); // bốn ngón co lại: các vạch NGANG
+  s.tri(X(33), Y(14 + hs), X(38), Y(19 + hs), X(33), Y(22 + hs), p.glovePlate); // ngón cái ép lên
+  // cổ tay giáp loe ra như miệng găng
+  s.tri(X(22), Y(4 + hs), X(16), Y(13 + hs), X(22), Y(13 + hs), p.outline);
+  s.tri(X(30), Y(4 + hs), X(36), Y(13 + hs), X(30), Y(13 + hs), p.outline);
+  s.tri(X(22.6), Y(5.6 + hs), X(17.8), Y(12.6 + hs), X(22.6), Y(12.6 + hs), p.glove);
+  s.tri(X(29.4), Y(5.6 + hs), X(34.2), Y(12.6 + hs), X(29.4), Y(12.6 + hs), p.glove);
+  box(22, 3 + hs, 8, 10, p.glovePlate);
+  // hai đốm sáng như mắt trên lưỡi + vài đốm khí
+  s.circle(X(24), Y(44 + hs), R(2.8), p.glow, 110);
+  s.circle(X(24), Y(44 + hs), R(1.5), p.glow);
+  s.circle(X(29.4), Y(44.6 + hs), R(2.4), p.glow, 100);
+  s.circle(X(29.4), Y(44.6 + hs), R(1.3), p.glow);
+  s.circle(X(42), Y(26 - shift), R(1.4), p.aura, 170);
+  s.circle(X(10), Y(58 + shift), R(1.2), p.aura, 150);
+  const out = new Surface(W, H);
+  out.blit(s, 0, pad);
+  return out;
+}
+
 function drawMonsterFrame(id, step) {
   const shift = step % 2 === 1 ? -1 : 1;
   if (id === "tho") {
@@ -2487,6 +2891,11 @@ function drawMonsterFrame(id, step) {
   if (Object.prototype.hasOwnProperty.call(GIAO_LORDS, id))
     return drawGiaoLord(shift, GIAO_LORDS[id]);
   if (Object.prototype.hasOwnProperty.call(HAT_TOC, id)) return drawHat(shift, HAT_TOC[id]);
+  // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): tranh RIÊNG ở atlas Đại Thừa (`atlas:dai_thua`, `buildMonsterPacks`); atlas chính chỉ có bí danh
+  if (Object.prototype.hasOwnProperty.call(KHOI_BINH, id))
+    return drawKhoiBinh(shift, KHOI_BINH[id]);
+  if (Object.prototype.hasOwnProperty.call(KIEM_LINH, id))
+    return drawKiemLinh(shift, KIEM_LINH[id]);
   if (id === "phong_nha") {
     // Phong Nha (44x44): chim săn nanh thép, lông bạc xám, cánh dựng như lưỡi dao, mỏ và vuốt vàng kim (hệ kim, bắn đạn)
     const s = new Surface(44, 44);
@@ -5640,6 +6049,18 @@ const MONSTER_PACKS = [
     dir: "atlas-hop_the",
     W: 1024, // hai trùm Hạt to: bề ngang 1024 để gói không vượt 1024 px cao
     monsters: Object.keys(HAT_TOC),
+  },
+  {
+    // Kiếm Trạch (chương 9, #1703 lát 9-A1): sáu quái thường Đại Thừa (bốn trùm thêm ở lát 9-A2); thứ tự = thứ tự trong `game.ts`
+    dir: "atlas-dai_thua",
+    monsters: [
+      "am_binh",
+      "co_chien_khoi_binh",
+      "kiem_linh",
+      "thiet_giap_am_binh",
+      "am_tuong",
+      "co_chien_khoi_loi",
+    ],
   },
 ];
 

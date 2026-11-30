@@ -1,6 +1,6 @@
 /**
- * Atlas quái vẽ RIÊNG, mỗi nhóm bản đồ một GÓI tải theo nhu cầu, tách khỏi atlas chính (`atlas.png`, đã ~1872 / 2048 px cao; A chốt 29/11/2026). Hiện có ba gói:
- * `atlas:hoa_than` (quái Hóa Thần: Lang Hoang + Uy Vân Kinh), `atlas:luyen_hu` (quái Luyện Hư: Triều Khư, chương 7) và `atlas:hop_the` (Hạt tộc Hợp Thể: U Hồn Điện, chương 8).
+ * Atlas quái vẽ RIÊNG, mỗi nhóm bản đồ một GÓI tải theo nhu cầu, tách khỏi atlas chính (`atlas.png`, đã ~1872 / 2048 px cao; A chốt 29/11/2026). Hiện có bốn gói:
+ * `atlas:hoa_than` (quái Hóa Thần: Lang Hoang + Uy Vân Kinh), `atlas:luyen_hu` (quái Luyện Hư: Triều Khư, chương 7) `atlas:hop_the` (Hạt tộc Hợp Thể: U Hồn Điện, chương 8) và `atlas:dai_thua` (lính khôi lỗi / âm binh Đại Thừa: Kiếm Trạch, chương 9).
  * Tách theo chương để người chơi KHÔNG tải hình của bản đồ chưa tới (gói gộp đã 123 KB ở 16 loài, trần 256 KB / 1024 px cao mỗi gói).
  *
  * - **Gói tải theo nhu cầu** `atlas:<tên>` (`client/public/packs/atlas-<tên>/`, `gfx/packs.ts`): KHÔNG precache, tải khi vào bản đồ của gói (`maps`, theo `mapId` của phòng)
@@ -111,11 +111,31 @@ export const HOP_THE_PACK = defPack(
   ],
 );
 
+/**
+ * Quái Đại Thừa của Kiếm Trạch (chương 9; #1703 lát 9-A1, hình riêng của B ở #1701 / #1459): sáu quái thường (bốn trùm thêm ở lát 9-A2). `maps` TẠM RỖNG: bản đồ `kiem_trach` CHƯA đăng ký (A đăng ký ở PR
+ * riêng) nên không có id thật để khai (test canh mọi id ở `maps` là bản đồ có thật); gói vẫn được xin khi state có quái thuộc `kinds`. Đăng ký xong thì thêm `"kiem_trach"` vào `maps` (kèm test như `HOP_THE_PACK`).
+ * Thêm loài thì thêm vào `kinds` + `KHOI_BINH` / `KIEM_LINH` / `MONSTER_PACKS` ở `gen-assets.mjs`.
+ */
+export const DAI_THUA_PACK = defPack(
+  "dai_thua",
+  "atlas-dai-thua",
+  [],
+  [
+    "am_binh",
+    "co_chien_khoi_binh",
+    "kiem_linh",
+    "thiet_giap_am_binh",
+    "am_tuong",
+    "co_chien_khoi_loi",
+  ],
+);
+
 /** Mọi gói atlas quái (thứ tự không quan trọng; một loài chỉ thuộc MỘT gói, test canh). */
 export const MONSTER_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
   HOA_THAN_PACK,
   LUYEN_HU_PACK,
   HOP_THE_PACK,
+  DAI_THUA_PACK,
 ];
 
 // Tên cũ của gói Hóa Thần (tệp kiểm Chrome thật `check-atlas-hoa-than.mjs`, test) giữ nguyên làm lối tắt tới `HOA_THAN_PACK`
