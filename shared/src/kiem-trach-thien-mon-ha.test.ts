@@ -96,7 +96,7 @@ describe("Kiếm Trạch và Thiên Môn Hạ: đăng ký bản đồ thứ chí
     expect(kt.portals.map((p) => p.id)).toEqual(["kiem_trach_nam", "kiem_trach_bac"]);
   });
 
-  it("Kiếm Trạch có quái sinh từ lát 9-D (10 loài, cap 66); Thiên Môn Hạ CHƯA sinh (lát 10-D mới khai `monsterCap`): `monsterCap` rỗng, KHÔNG rơi về quái mặc định của Lạc Hà; sáu loài Đại Thừa đã khai vẫn `MONSTER_CAP` mặc định 0", () => {
+  it("Kiếm Trạch có quái sinh từ lát 9-D (10 loài, cap 66), Thiên Môn Hạ có quái sinh từ lát 10-D (9 loài, cap 65): `monsterCap` đúng bảng đề xuất, không rơi về quái mặc định của Lạc Hà; các loài Đại Thừa / Độ Kiếp vẫn `MONSTER_CAP` mặc định 0", () => {
     expect(Object.keys(kt.def.monsterCap ?? {}).length, "kiem_trach: monsterCap").toBe(10);
     expect(
       Object.values(kt.def.monsterCap ?? {}).reduce((a, b) => a + b, 0),
@@ -104,9 +104,16 @@ describe("Kiếm Trạch và Thiên Môn Hạ: đăng ký bản đồ thứ chí
     ).toBe(66);
     for (const id of Object.keys(kt.def.monsterCap ?? {}))
       expect(MONSTER_BY_ID[id], `kiem_trach: ${id} có thật`).toBeDefined();
-    expect(Object.keys(tmh.def.monsterCap ?? {}), "thien_mon_ha: monsterCap").toEqual([]);
-    for (const id of Object.keys(MONSTER_BY_ID))
-      expect(tmh.monsterCapOf(id), `thien_mon_ha: ${id}`).toBe(0);
+    expect(Object.keys(tmh.def.monsterCap ?? {}).length, "thien_mon_ha: monsterCap").toBe(9);
+    expect(
+      Object.values(tmh.def.monsterCap ?? {}).reduce((a, b) => a + b, 0),
+      "thien_mon_ha: tổng 62 quái thường + 3 trùm",
+    ).toBe(65);
+    for (const id of Object.keys(tmh.def.monsterCap ?? {}))
+      expect(MONSTER_BY_ID[id], `thien_mon_ha: ${id} có thật`).toBeDefined();
+    // quái Kiếm Trạch KHÔNG sinh ở Thiên Môn Hạ và ngược lại (mỗi bản đồ chỉ quái của mình)
+    for (const id of Object.keys(kt.def.monsterCap ?? {})) expect(tmh.monsterCapOf(id), id).toBe(0);
+    for (const id of Object.keys(tmh.def.monsterCap ?? {})) expect(kt.monsterCapOf(id), id).toBe(0);
     for (const id of [
       "am_binh",
       "co_chien_khoi_binh",

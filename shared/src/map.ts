@@ -949,8 +949,19 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "kiem_trach_bac",
       },
     ],
-    // CHƯA có quái, KHÔNG có cổng bắc (bản đồ cuối của mạch chính). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/thien_mon_ha.json`.
-    monsterCap: {},
+    // Sáu loài Độ Kiếp (tổng 62) + ba trùm (Tàn Bằng Lão Tổ, Hổ Hoàng Tàn Hồn, Tàn hồn Yêu Hoàng), cộng thành 65 (#1703 lát 10-D; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 6). KHÔNG có cổng bắc (bản đồ cuối của mạch chính).
+    // Phải khớp thuộc tính `monsterCap` trong `shared/maps/thien_mon_ha.json` (test "sổ đăng ký khớp tệp"): sửa cả hai chỗ.
+    monsterCap: {
+      tan_anh_am_binh: 14,
+      tan_anh_giao: 12,
+      tan_anh_lang: 12,
+      hao_quang_linh: 6,
+      xich_anh_thu: 10,
+      tan_anh_hat: 8,
+      tan_bang_lao_to: 1,
+      ho_hoang_tan_hon: 1,
+      tan_hon_yeu_hoang: 1,
+    },
   },
 ];
 

@@ -123,16 +123,24 @@ describe("quái Độ Kiếp Thiên Môn Hạ (#1703 lát 10-A1)", () => {
     }
   });
 
-  it("CHƯA sinh ở đâu cả (đến lát 10-D): `MONSTER_CAP` 0, ngoài `WILD_MONSTERS`, `monsterCap` = 0 ở MỌI bản đồ đã đăng ký", () => {
+  it("CHỈ sinh ở Thiên Môn Hạ (từ lát 10-D): `MONSTER_CAP` mặc định 0, ngoài `WILD_MONSTERS`, `monsterCap` > 0 ở `thien_mon_ha` và đúng 0 ở mọi bản đồ khác; tổng sáu loài thường là 62 (cap đề xuất mục 6)", () => {
+    let tong = 0;
     for (const l of LOAI) {
       expect(MONSTER_CAP[l.id], `${l.id}: MONSTER_CAP mặc định`).toBe(0);
       expect(
         WILD_MONSTERS.some((m) => m.id === l.id),
         `${l.id}: WILD_MONSTERS (bản đồ mặc định)`,
       ).toBe(false);
-      for (const map of MAPS)
-        expect(getMap(map.id)!.monsterCapOf(l.id), `${l.id} @ ${map.id}`).toBe(0);
+      for (const map of MAPS) {
+        const cap = getMap(map.id)!.monsterCapOf(l.id);
+        if (map.id !== "thien_mon_ha") expect(cap, `${l.id} @ ${map.id}`).toBe(0);
+        else {
+          expect(cap, `${l.id} @ ${map.id}`).toBeGreaterThan(0);
+          tong += cap;
+        }
+      }
     }
+    expect(tong).toBe(62);
   });
 
   it("bảng rơi đồ có thật (vật phẩm trỏ đúng) và tiền rơi hợp lệ; loài tu vi cao rơi tiền trung bình không ít hơn loài tu vi thấp, cao hơn mọi quái Kiếm Trạch thường và thấp hơn mọi trùm Kiếm Trạch", () => {
