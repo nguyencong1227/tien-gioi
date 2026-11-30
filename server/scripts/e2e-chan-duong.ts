@@ -472,8 +472,9 @@ async function main() {
         const triggered = await holdWalkUntilOffer(sp);
         const why = ambushBlocked(sp.world, sp.sid);
         if (triggered || sp.a.offer !== undefined) {
-          // Hộp thoại đã khoá người chơi (`lock` tự giữ hộ thể tới hết hộp thoại): bỏ phần hộ thể của kịch bản để lúc mở khoá (`unlock` trả `prevShield`) các
-          // ca sau thấy đúng luật thật, đặc biệt ca 1 kiểm "bảo hộ sau khi về" không được đúng vì hộ thể của kịch bản còn dư.
+          // Hộp thoại đã khoá người chơi (`lock` tự giữ hộ thể tới hết hộp thoại): bỏ phần hộ thể của kịch bản, để lúc mở khoá (`unlock` trả `prevShield`) các ca
+          // còn ở PHÒNG GỐC (ca 2: bỏ chạy ở hộp thoại, rồi đi tiếp) thấy đúng luật thật chứ không còn 5 phút hộ thể dư. (Ca về từ đấu trường nhận ctrl mới ở
+          // phòng mới nên không phụ thuộc dòng này: A đột biến bỏ dòng này + bỏ hộ thể lúc về thì ca 1 "bảo hộ sau khi về" vẫn ĐỎ.)
           if (sp.a.offer !== undefined) sp.a.offer.prevShield = undefined;
           await T.waitFor(shown("ambush-modal"), "hộp thoại chặn đường hiện", 8000);
           return;
