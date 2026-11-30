@@ -1372,21 +1372,25 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
   ],
   nich_hon: [
+    { itemId: bookIdOf("cuu_minh_truy_hon"), chance: 0.008, min: 1, max: 1 },
     { itemId: "xac_tram_ho", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   hai_u_linh: [
+    { itemId: bookIdOf("cuu_minh_truy_hon"), chance: 0.01, min: 1, max: 1 }, // Cửu Minh Chân Kinh: âm, hồn nước // kinh quyển Luyện Hư (#1663 lát 7-B2)
     { itemId: "xac_tram_ho", chance: 0.45, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   thuy_thi: [
+    { itemId: bookIdOf("am_nguyet_phuoc_hon"), chance: 0.008, min: 1, max: 1 }, // Ám Nguyệt Quyết: âm, xác trầm hồ
     { itemId: "xac_tram_ho", chance: 0.55, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   huyen_bang_giao: [
+    { itemId: bookIdOf("thai_am_han_vuc"), chance: 0.008, min: 1, max: 1 }, // Thái Âm Hàn Kinh: băng nguyên, giao băng
     { itemId: "gan_giao_han", chance: 0.4, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "lan_giao_long", chance: 0.45, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
@@ -1419,18 +1423,22 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   // Ba trùm Giao của Triều Khư (#1663 lát 7-A2): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu riêng, bộ VI, sách chiêu Luyện Hư thêm ở lát 7-B); trùm chương rơi chắc, trùm nhỏ theo xác suất (đội chia nhau).
   tram_uyen_lao_giao: [
+    { itemId: bookIdOf("quy_xa_ho_the"), chance: 0.2, min: 1, max: 1 }, // Quy Xà Chân Kinh: trùm nhỏ rơi 20 %
     { itemId: "lan_giao_long", chance: 0.8, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1): trùm nhỏ rơi ít hơn trùm chương
     { itemId: "giac_giao_long", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.5, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.4, min: 1, max: 1 },
   ],
   long_huyet_giao_vuong: [
+    { itemId: bookIdOf("quy_xa_ho_the"), chance: 0.2, min: 1, max: 1 }, // Quy Xà Chân Kinh: trùm nhỏ rơi 20 % (đội chia nhau)
     { itemId: "lan_giao_long", chance: 0.8, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1): trùm nhỏ rơi ít hơn trùm chương
     { itemId: "cot_long_huyet", chance: 1, min: 1, max: 1 }, // xương long huyết rơi CHẮC từ hai trùm Giao (đội chia nhau)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
   ],
   giao_hoang: [
+    { itemId: bookIdOf("thai_am_han_vuc"), chance: 0.25, min: 1, max: 1 }, // trùm chương rơi 25 % / 20 % mỗi quyển Luyện Hư (như Thiên Lang Vương, Hộ Pháp)
+    { itemId: bookIdOf("am_nguyet_phuoc_hon"), chance: 0.2, min: 1, max: 1 },
     { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 }, // nguyên liệu bộ VI (#1663 lát 7-B1): trùm chương rơi CHẮC (đội chia nhau)
     { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
     { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
