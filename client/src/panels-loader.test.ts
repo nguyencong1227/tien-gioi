@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createPanelLoader, prefetchUiPanelsWhenIdle } from "./panels-loader";
+import { createPanelLoader, createPanelRunner, prefetchUiPanelsWhenIdle } from "./panels-loader";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -45,6 +45,112 @@ describe("createPanelLoader: tải MỘT lần, peek đồng bộ, thử lại k
     expect(() => l.prefetch()).not.toThrow();
     await new Promise((r) => setTimeout(r, 0));
     expect(importer).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("createPanelRunner: lời gọi vào module nạp lười giữ THỨ TỰ (#1702 P2 PR 2)", () => {
+  /** Bộ tải giả có thể hoãn: `release()` cho lời hứa tải xong, `fail()` cho nó hỏng (lần `load` sau tạo lời hứa mới, như `createPanelLoader`). */
+  function deferredLoader() {
+    let loaded: { id: string } | null = null;
+    let calls = 0;
+    let resolveP!: (m: { id: string }) => void;
+    let rejectP!: (e: Error) => void;
+    const fresh = () =>
+      new Promise<{ id: string }>((res, rej) => {
+        resolveP = res;
+        rejectP = rej;
+      });
+    let p = fresh();
+    return {
+      loader: {
+        load: () => {
+          calls++;
+          return p;
+        },
+        peek: () => loaded,
+      },
+      release: () => {
+        loaded = { id: "m" };
+        resolveP(loaded);
+      },
+      fail: (e: Error) => {
+        const rej = rejectP;
+        p = fresh(); // lần `load` sau thử lại bằng lời hứa mới
+        rej(e);
+      },
+      calls: () => calls,
+    };
+  }
+
+  it("chunk đã nạp và không có gì chờ thì chạy ĐỒNG BỘ (cùng lượt, không qua microtask)", () => {
+    const hits: string[] = [];
+    const r = createPanelRunner({ load: async () => ({ id: "m" }), peek: () => ({ id: "m" }) });
+    r.run(() => hits.push("a"));
+    expect(hits).toEqual(["a"]);
+  });
+
+  it("chunk chưa về: các lời gọi xếp hàng và chạy ĐÚNG THỨ TỰ gọi sau khi chunk về; `prepare` chạy trước mỗi lời gọi", async () => {
+    const d = deferredLoader();
+    const log: string[] = [];
+    const r = createPanelRunner(d.loader, () => log.push("prepare"));
+    r.run(() => log.push("setHall"));
+    r.run(() => log.push("setVault"));
+    r.run(() => log.push("onSectGone"), { load: false }); // đang có lời gọi chờ nên KHÔNG bị bỏ
+    expect(log).toEqual([]);
+    d.release();
+    await new Promise((res) => setTimeout(res, 0));
+    expect(log).toEqual(["prepare", "setHall", "prepare", "setVault", "prepare", "onSectGone"]);
+    expect(d.calls()).toBeGreaterThanOrEqual(1);
+  });
+
+  it("chunk VỪA về nhưng hàng đợi chưa chạy hết: lời gọi mới xếp SAU hàng đợi (không chen lên chạy đồng bộ trước tin cũ)", async () => {
+    const d = deferredLoader();
+    const log: string[] = [];
+    const r = createPanelRunner(d.loader);
+    r.run(() => log.push("cũ"));
+    d.release(); // `peek()` đã khác null, nhưng lời gọi "cũ" chưa kịp chạy (còn trong hàng đợi vi tác vụ)
+    r.run(() => log.push("mới"));
+    expect(log).toEqual([]);
+    await new Promise((res) => setTimeout(res, 0));
+    expect(log).toEqual(["cũ", "mới"]);
+  });
+
+  it("sau khi hàng đợi cạn, lời gọi kế lại chạy đồng bộ (không kẹt ở trạng thái chờ)", async () => {
+    const d = deferredLoader();
+    const log: string[] = [];
+    const r = createPanelRunner(d.loader);
+    r.run(() => log.push("1"));
+    d.release();
+    await new Promise((res) => setTimeout(res, 0));
+    r.run(() => log.push("2"));
+    expect(log).toEqual(["1", "2"]);
+  });
+
+  it("`load: false` và chunk chưa nạp, không có gì chờ: bỏ lời gọi và KHÔNG kéo chunk về", async () => {
+    const d = deferredLoader();
+    const r = createPanelRunner(d.loader);
+    const fn = vi.fn();
+    r.run(fn, { load: false });
+    await new Promise((res) => setTimeout(res, 0));
+    expect(fn).not.toHaveBeenCalled();
+    expect(d.calls()).toBe(0);
+  });
+
+  it("tải LỖI: lời gọi bị bỏ, `onFail` được gọi, hàng đợi không kẹt; lần sau thử tải lại và chạy", async () => {
+    const d = deferredLoader();
+    const log: string[] = [];
+    const r = createPanelRunner(d.loader);
+    const onFail = vi.fn();
+    r.run(() => log.push("hỏng"), { onFail });
+    await new Promise((res) => setTimeout(res, 0)); // để lời gọi đã lấy lời hứa tải trước khi cho nó hỏng
+    d.fail(new Error("mất mạng"));
+    await new Promise((res) => setTimeout(res, 0));
+    expect(onFail).toHaveBeenCalledTimes(1);
+    expect(log).toEqual([]);
+    r.run(() => log.push("lại"));
+    d.release();
+    await new Promise((res) => setTimeout(res, 0));
+    expect(log).toEqual(["lại"]);
   });
 });
 
@@ -138,6 +244,17 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     const src = fs.readFileSync(path.join(here, "panels-loader.ts"), "utf8");
     expect(src).toMatch(/import\("\.\/ui-panels"\)/);
     expect(src).toMatch(/import type \* as UiPanels from "\.\/ui-panels"/);
+  });
+
+  it("module CHỈ tab Kho đồ / Nội vụ dùng (sect-vault, sect-hall, sect-hall-ui) nằm trong chunk lười, KHÔNG trong bao đóng tĩnh của main.ts (đây là chỗ ăn byte của #1702 P2 PR 2)", () => {
+    const fromPanels = new Set([...staticClosure(path.join(here, "ui-panels.ts"))].map(rel));
+    for (const f of ["sect-vault.ts", "sect-hall.ts", "sect-hall-ui.ts"]) {
+      expect(fromPanels.has(f), `${f} phải nằm trong chunk lười`).toBe(true);
+      expect(
+        startup.has(f),
+        `${f} bị kéo vào gói khởi động (ai đó import tĩnh nó ở ui.ts / main.ts?)`,
+      ).toBe(false);
+    }
   });
 
   it("mã trong panels/ chỉ import module LÁ: KHÔNG import ui.ts (vòng phụ thuộc với vỏ mỏng của ui.ts)", () => {

@@ -40,10 +40,58 @@ export function createPanelLoader<T>(importer: () => Promise<T>): PanelLoader<T>
   return { load, peek: () => loaded, prefetch: () => void load().catch(() => {}) };
 }
 
+export interface RunOptions {
+  /** `false` = việc dọn dẹp, không đáng để kéo chunk về: chỉ chạy nếu chunk đã nạp hoặc đang có lời gọi chờ. Mặc định `true`. */
+  load?: boolean;
+  /** Gọi khi tải chunk LỖI (lời gọi bị bỏ; lần sau thử tải lại). */
+  onFail?: () => void;
+}
+
+export interface PanelRunner<T> {
+  /**
+   * Chạy `fn` với module. Chunk đã nạp và không có lời gọi nào đang chờ thì chạy ĐỒNG BỘ (hành vi y như khi bảng còn nằm trong `ui.ts`); chưa nạp thì chờ chunk rồi chạy.
+   * Lời gọi đến sau lời gọi đang chờ cũng phải chờ (giữ NGUYÊN THỨ TỰ gọi: tin cũ không được đè tin mới, "không còn tông môn" không bị đảo trước ảnh chụp cũ).
+   */
+  run: (fn: (m: T) => void, opts?: RunOptions) => void;
+}
+
+/** Bộ chạy lời gọi vào một module nạp lười, có hàng đợi theo thứ tự. `prepare` chạy trước MỖI lời gọi (nên là hàm idempotent, ví dụ `init` có cờ đã gắn). */
+export function createPanelRunner<T>(
+  loader: Pick<PanelLoader<T>, "load" | "peek">,
+  prepare?: (m: T) => void,
+): PanelRunner<T> {
+  let pending: Promise<void> | null = null;
+  const run = (fn: (m: T) => void, opts: RunOptions = {}): void => {
+    const ready = loader.peek();
+    if (ready && !pending) {
+      prepare?.(ready);
+      fn(ready);
+      return;
+    }
+    if (!ready && !pending && opts.load === false) return;
+    const step = () =>
+      loader.load().then(
+        (m) => {
+          prepare?.(m);
+          fn(m);
+        },
+        () => opts.onFail?.(),
+      );
+    const p: Promise<void> = (pending ?? Promise.resolve()).then(step);
+    pending = p;
+    void p.then(() => {
+      if (pending === p) pending = null;
+    });
+  };
+  return { run };
+}
+
 const loader = createPanelLoader<typeof UiPanels>(() => import("./ui-panels"));
 export const loadUiPanels = loader.load;
 export const peekUiPanels = loader.peek;
 export const prefetchUiPanels = loader.prefetch;
+/** Bộ chạy dùng chung cho chunk `ui-panels`: các bảng gọi `uiPanelsRunner.run(...)` (xem `ui.ts`). */
+export const uiPanelsLoader: PanelLoader<typeof UiPanels> = loader;
 
 /** Hẹn tải sẵn chunk bảng lúc trình duyệt rảnh (bỏ qua khi bật "Tiết kiệm dữ liệu": khi đó chỉ tải lúc người chơi mở bảng). Trả về `true` nếu đã hẹn. */
 export function prefetchUiPanelsWhenIdle(prefetch: () => void = prefetchUiPanels): boolean {
