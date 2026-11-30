@@ -1,6 +1,6 @@
 /**
- * Atlas quái vẽ RIÊNG, mỗi nhóm bản đồ một GÓI tải theo nhu cầu, tách khỏi atlas chính (`atlas.png`, đã ~1872 / 2048 px cao; A chốt 29/11/2026). Hiện có hai gói:
- * `atlas:hoa_than` (quái Hóa Thần: Lang Hoang + Uy Vân Kinh) và `atlas:luyen_hu` (quái Luyện Hư: Triều Khư, chương 7); U Hồn Điện (Hợp Thể, chương 8) sẽ thêm gói thứ ba theo cùng khuôn.
+ * Atlas quái vẽ RIÊNG, mỗi nhóm bản đồ một GÓI tải theo nhu cầu, tách khỏi atlas chính (`atlas.png`, đã ~1872 / 2048 px cao; A chốt 29/11/2026). Hiện có ba gói:
+ * `atlas:hoa_than` (quái Hóa Thần: Lang Hoang + Uy Vân Kinh), `atlas:luyen_hu` (quái Luyện Hư: Triều Khư, chương 7) và `atlas:hop_the` (Hạt tộc Hợp Thể: U Hồn Điện, chương 8).
  * Tách theo chương để người chơi KHÔNG tải hình của bản đồ chưa tới (gói gộp đã 123 KB ở 16 loài, trần 256 KB / 1024 px cao mỗi gói).
  *
  * - **Gói tải theo nhu cầu** `atlas:<tên>` (`client/public/packs/atlas-<tên>/`, `gfx/packs.ts`): KHÔNG precache, tải khi vào bản đồ của gói (`maps`, theo `mapId` của phòng)
@@ -90,8 +90,33 @@ export const LUYEN_HU_PACK = defPack(
   ],
 );
 
+/**
+ * Hạt tộc Hợp Thể: U Hồn Điện (chương 8: sáu quái thường + hai trùm Hạt, #1663 lát 8-A). `maps` = `u_hon_dien` (đăng ký ở #1663 lát 7-D).
+ * Thêm loài thì thêm vào `kinds` + `HAT_TOC` / `MONSTER_PACKS` ở `gen-assets.mjs`.
+ */
+export const HOP_THE_PACK = defPack(
+  "hop_the",
+  "atlas-hop-the",
+  ["u_hon_dien"],
+  [
+    "sa_hat",
+    "me_hat_ve",
+    "thiet_giap_hat",
+    "huyet_vi_hat",
+    "cuu_tiet_hat",
+    "thien_doc_hat",
+    // hai trùm Hạt: Tử Sa Hạt Vương (trùm nhỏ), Hạt Hoàng Thủ Lăng (trùm chương)
+    "tu_sa_hat_vuong",
+    "hat_hoang_thu_lang",
+  ],
+);
+
 /** Mọi gói atlas quái (thứ tự không quan trọng; một loài chỉ thuộc MỘT gói, test canh). */
-export const MONSTER_ATLAS_PACKS: readonly MonsterAtlasPack[] = [HOA_THAN_PACK, LUYEN_HU_PACK];
+export const MONSTER_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
+  HOA_THAN_PACK,
+  LUYEN_HU_PACK,
+  HOP_THE_PACK,
+];
 
 // Tên cũ của gói Hóa Thần (tệp kiểm Chrome thật `check-atlas-hoa-than.mjs`, test) giữ nguyên làm lối tắt tới `HOA_THAN_PACK`
 export const HOA_THAN_PACK_ID = HOA_THAN_PACK.packId;
