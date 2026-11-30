@@ -55,7 +55,8 @@ export default defineConfig(({ mode }) => {
     build: {
       chunkSizeWarningLimit: 2000,
       minify: "terser",
-      terserOptions: { format: { comments: false } },
+      // `passes: 3` + `ecma: 2020` (#1702, A chốt 30/11): -0,5 KiB tổng JS (đo 549,31 -> 548,8). KHÔNG dùng `pure_getters` / `unsafe_*` (gỡ lần đọc getter có hiệu ứng phụ, rủi ro với Phaser).
+      terserOptions: { ecma: 2020, compress: { passes: 3 }, format: { comments: false } },
     },
   };
 });
