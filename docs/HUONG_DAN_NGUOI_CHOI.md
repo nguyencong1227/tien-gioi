@@ -157,7 +157,7 @@ Thang cảnh giới (từ thấp đến cao):
 | Đại Thừa | Sơ – Trung – Hậu kỳ |
 | Độ Kiếp | Sơ – Trung – Hậu kỳ |
 
-Hiện tại nội dung chơi được đi tới **Hóa Thần**: bản đồ Lang Hoang có quái Hóa Thần, thợ rèn đồ Hóa Thần, việc phụ và chuỗi nhiệm vụ chính chương 5 (chiêu thức Hóa Thần mới có sáu chiêu: ba rơi ở Lang Hoang, ba rơi ở Uy Vân Kinh); bản đồ Uy Vân Kinh có quái và trùm Hóa Thần, NPC, thợ rèn hài và ngọc bội Hóa Thần (Mặc Lão Thiết) và chuỗi nhiệm vụ chính chương 6. Các cảnh giới từ **Luyện Hư** trở đi đã có tên trong thang nhưng chưa có nội dung — đừng vội lo, đó là đường phía trước.
+Hiện tại nội dung chơi được đi tới **Hợp Thể**: bản đồ Lang Hoang có quái Hóa Thần, thợ rèn đồ Hóa Thần, việc phụ và chuỗi nhiệm vụ chính chương 5 (chiêu thức Hóa Thần mới có sáu chiêu: ba rơi ở Lang Hoang, ba rơi ở Uy Vân Kinh); bản đồ Uy Vân Kinh có quái và trùm Hóa Thần, NPC, thợ rèn hài và ngọc bội Hóa Thần (Mặc Lão Thiết) và chuỗi nhiệm vụ chính chương 6; bản đồ Triều Khư có quái và trùm Luyện Hư (Giao tộc và hồn nước), thợ rèn bộ đồ Luyện Hư (Hải Lão Thiết) và bốn chiêu Luyện Hư; bản đồ U Hồn Điện có quái và trùm Hợp Thể (Hạt tộc), thợ rèn bộ đồ Hợp Thể (Sa Lão Thiết) và ba chiêu Hợp Thể. Hai bản đồ này chưa có chuỗi nhiệm vụ chính. Các cảnh giới từ **Đại Thừa** trở đi đã có tên trong thang nhưng chưa có nội dung — đừng vội lo, đó là đường phía trước.
 
 ### Thanh tu vi
 
@@ -457,6 +457,23 @@ Nếu bảng Xã hội gặp lỗi ở máy bạn, thêm `?social=0` vào cuối
 | Thiên Lang Vương (trùm) | Sâu nhất Lang Hoang | Trùm Hóa Thần, đội 3–4 người |
 | Huyết Hải Lão Ma (trùm nhỏ) | Huyết Trận Uy Vân (sâu) | Trùm nhỏ Hóa Thần, đội 2–4 người |
 | Huyết Ma Hộ Pháp (trùm) | Sâu nhất Uy Vân Kinh | Trùm Hóa Thần, đội 3–4 người |
+| Hàn Giao Ấu | Triều Khư | Lao thẳng, nhanh, máu thấp |
+| Nịch Hồn | Triều Khư | Hồn nước, lao rất nhanh, máu thấp |
+| Thủy Thi | Triều Khư (sâu) | Máu rất dày, chậm, công thấp |
+| Hải U Linh | Triều Khư (sâu) | Bắn đạn hồn từ xa, công cao máu mỏng |
+| Huyền Băng Giao | Triều Khư (sâu) | Giao băng, lao thẳng, đòn nặng |
+| Hàn Giao Hộ Vệ | Triều Khư (sâu nhất) | Máu rất dày, chậm, công thấp |
+| Sa Hạt | U Hồn Điện | Bọ cạp cát, gồng rồi lao |
+| Mê Hạt Vệ | U Hồn Điện | Gồng lao, máu khá dày |
+| Thiết Giáp Hạt | U Hồn Điện (sâu) | Máu rất dày, chậm, công thấp |
+| Huyết Vĩ Hạt | U Hồn Điện (sâu) | Gồng lao, đòn nặng |
+| Cửu Tiết Hạt | U Hồn Điện (sâu) | Máu rất dày, chậm, đập đất vòng rộng (gồng kịp tránh) |
+| Thiên Độc Hạt | U Hồn Điện (sâu nhất) | Gồng lao, đòn nặng, công cao nhất bãi |
+| Trầm Uyên Lão Giao (trùm nhỏ) | Triều Khư (sâu) | Trùm nhỏ Luyện Hư, đội 2–4 người |
+| Long Huyết Giao Vương (trùm nhỏ) | Triều Khư (sâu) | Trùm nhỏ Luyện Hư, biết hồi máu, đội 2–4 người |
+| Giao Hoàng (trùm) | Sâu nhất Triều Khư | Trùm Luyện Hư, đội 3–4 người |
+| Tử Sa Hạt Vương (trùm nhỏ) | U Hồn Điện (sâu) | Trùm nhỏ Hợp Thể, đội 2–4 người |
+| Hạt Hoàng Thủ Lăng (trùm) | Sâu nhất U Hồn Điện | Trùm Hợp Thể, đội 3–4 người |
 
 ### Bản đồ
 
@@ -468,8 +485,8 @@ Nếu bảng Xã hội gặp lỗi ở máy bạn, thêm `?social=0` vào cuối
 | Hàn Vân Lĩnh | 128 × 128 | Hàn Vân Trạm |
 | Lang Hoang | 128 × 112 | Tuyết Đao Quan (nam), thợ rèn đồ Hóa Thần, nhiệm vụ chương 5 |
 | Uy Vân Kinh | 128 × 112 | Uy Vân Kinh (nam), quái và trùm Hóa Thần, thợ rèn hài / ngọc bội Hóa Thần, nhiệm vụ chương 6 |
-| Triều Khư | 128 × 112 | Bến Vong Xuyên (nam), bãi ngập đáy Vĩnh Triều Hải. Đang xây dựng |
-| U Hồn Điện | 128 × 112 | Vọng Quan (nam), sa mạc tàn tích điện. Đang xây dựng |
+| Triều Khư | 128 × 112 | Bến Vong Xuyên (nam), bãi ngập đáy Vĩnh Triều Hải, quái và trùm Luyện Hư, thợ rèn đồ Luyện Hư |
+| U Hồn Điện | 128 × 112 | Vọng Quan (nam), sa mạc tàn tích điện, quái và trùm Hợp Thể, thợ rèn đồ Hợp Thể |
 | Linh Hư Bí Cảnh | 64 × 64 | Bí cảnh (vào qua Thủ môn) |
 
 Khu an toàn là trong trấn hoặc trong bán kính quanh cổng. Càng ra xa trấn, yêu thú càng mạnh và càng nguy hiểm.
@@ -485,7 +502,7 @@ Các bản đồ ngoài hoang được kết nối liên tục thành một chu�
 6. **Uy Vân Kinh** (Vọng Khư Quan) ↔ **Triều Khư** (Hồi Kinh Quan)
 7. **Triều Khư** (Vọng Điện Quan) ↔ **U Hồn Điện** (Hồi Khư Quan)
 
-> **Lưu ý:** **Lang Hoang** đã có quái Hóa Thần (sáu loài sói và hai trùm), thợ rèn và NPC nhiệm vụ ở Tuyết Đao Quan. **Uy Vân Kinh** đã có sáu loài quái Hóa Thần, hai trùm, năm NPC ở trạm, thợ rèn Mặc Lão Thiết (rèn hài Huyết Ảnh Ngoa và ngọc bội Huyết Tinh Bội từ Huyết Ảnh Tinh của Huyết Ảnh / Huyết Mị và Tủy Phi Cương của Cương Thi / Huyết Sát Chân Truyền) và chuỗi nhiệm vụ chính chương 6 (đi tiếp từ Tuyết Đao Quan). Lang Hoang và Uy Vân Kinh nguy hiểm cho người dưới Hóa Thần: loài ở đây mạnh hơn mọi loài Hàn Vân, đừng vào sâu khi chưa đủ cảnh giới và đồ. **Triều Khư** (chương 7, Luyện Hư) và **U Hồn Điện** (chương 8, Hợp Thể) đã mở cổng nhưng đang xây dựng: chưa có quái vật và NPC nhiệm vụ, chỉ có trạm an toàn ở phía nam; đừng đi tìm nội dung ở đó.
+> **Lưu ý:** **Lang Hoang** đã có quái Hóa Thần (sáu loài sói và hai trùm), thợ rèn và NPC nhiệm vụ ở Tuyết Đao Quan. **Uy Vân Kinh** đã có sáu loài quái Hóa Thần, hai trùm, năm NPC ở trạm, thợ rèn Mặc Lão Thiết (rèn hài Huyết Ảnh Ngoa và ngọc bội Huyết Tinh Bội từ Huyết Ảnh Tinh của Huyết Ảnh / Huyết Mị và Tủy Phi Cương của Cương Thi / Huyết Sát Chân Truyền) và chuỗi nhiệm vụ chính chương 6 (đi tiếp từ Tuyết Đao Quan). Lang Hoang và Uy Vân Kinh nguy hiểm cho người dưới Hóa Thần: loài ở đây mạnh hơn mọi loài Hàn Vân, đừng vào sâu khi chưa đủ cảnh giới và đồ. **Triều Khư** (chương 7, Luyện Hư) có sáu loài quái Giao tộc / hồn nước, ba trùm Giao (Trầm Uyên Lão Giao, Long Huyết Giao Vương, Giao Hoàng), thợ rèn Hải Lão Thiết ở Bến Vong Xuyên và bốn chiêu Luyện Hư rơi từ quái; **U Hồn Điện** (chương 8, Hợp Thể) có sáu loài quái Hạt tộc, hai trùm Hạt (Tử Sa Hạt Vương, Hạt Hoàng Thủ Lăng), thợ rèn Sa Lão Thiết ở Vọng Quan và ba chiêu Hợp Thể rơi từ quái. Chuỗi nhiệm vụ chính của hai chương này chưa mở; cả hai bản đồ rất nguy hiểm cho người dưới Luyện Hư / Hợp Thể, đừng vào sâu khi chưa đủ cảnh giới và đồ.
 
 ---
 

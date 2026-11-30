@@ -45,23 +45,23 @@
 | **Lang Vương** | `lang_vuong` | Trùm | Hóa Thần | 22 | 99500 | 190 | 103680 | 100% × 1100-1800 | Lang Hoang |
 | **Huyết Ma Hộ Pháp** | `huyet_ma_ho_phap` | Trùm | Hóa Thần | 24 | 221030 | 422 | 230400 | 100% × 2500-4000 | Uy Vân Kinh |
 | **Thiên Lang Vương** | `thien_lang_vuong` | Trùm | Hóa Thần | 24 | 221030 | 422 | 230400 | 100% × 2500-4000 | Lang Hoang |
-| **Hàn Giao Ấu** | `han_giao_au` | Thường | Luyện Hư | 22 | 11852 | 684 | 40392 | 80% × 800-1730 | — |
-| **Nịch Hồn** | `nich_hon` | Thường | Luyện Hư | 22 | 12549 | 725 | 42768 | 80% × 820-1780 | — |
-| **Hải U Linh** | `hai_u_linh` | Thường | Luyện Hư | 23 | 13462 | 943 | 54720 | 80% × 910-1870 | — |
-| **Thủy Thi** | `thuy_thi` | Thường | Luyện Hư | 23 | 53895 | 356 | 88236 | 80% × 1320-2160 | — |
-| **Hàn Giao Hộ Vệ** | `han_giao_ho_ve` | Thường | Luyện Hư | 24 | 62405 | 413 | 102168 | 90% × 2040-3120 | — |
-| **Huyền Băng Giao** | `huyen_bang_giao` | Thường | Luyện Hư | 24 | 22597 | 1562 | 99360 | 90% × 1340-2180 | — |
-| **Trầm Uyên Lão Giao** | `tram_uyen_lao_giao` | Trùm | Luyện Hư | 25 | 157697 | 622 | 552960 | 100% × 2400-3840 | — |
-| **Long Huyết Giao Vương** | `long_huyet_giao_vuong` | Trùm | Luyện Hư | 26 | 236545 | 659 | 829440 | 100% × 3600-5760 | — |
-| **Giao Hoàng** | `giao_hoang` | Trùm | Luyện Hư | 27 | 394242 | 732 | 1382400 | 100% × 6000-9600 | — |
-| **Sa Hạt** | `sa_hat` | Thường | Hợp Thể | 25 | 21009 | 1182 | 242352 | 80% × 1900-4100 | — |
-| **Cửu Tiết Hạt** | `cuu_tiet_hat` | Thường | Hợp Thể | 26 | 100571 | 648 | 557280 | 90% × 2400-4930 | — |
-| **Mê Hạt Vệ** | `me_hat_ve` | Thường | Hợp Thể | 26 | 27189 | 1530 | 313632 | 80% × 2000-4250 | — |
-| **Thiết Giáp Hạt** | `thiet_giap_hat` | Thường | Hợp Thể | 26 | 95542 | 616 | 529416 | 80% × 2200-4550 | — |
-| **Huyết Vĩ Hạt** | `huyet_vi_hat` | Thường | Hợp Thể | 27 | 36052 | 2428 | 536544 | 90% × 2100-4450 | — |
-| **Thiên Độc Hạt** | `thien_doc_hat` | Thường | Hợp Thể | 27 | 44064 | 2968 | 655776 | 90% × 3000-5670 | — |
-| **Tử Sa Hạt Vương** | `tu_sa_hat_vuong` | Trùm | Hợp Thể | 28 | 314499 | 1139 | 3732480 | 100% × 6480-10370 | — |
-| **Hạt Hoàng Thủ Lăng** | `hat_hoang_thu_lang` | Trùm | Hợp Thể | 30 | 698886 | 1265 | 8294400 | 100% × 14400-23040 | — |
+| **Hàn Giao Ấu** | `han_giao_au` | Thường | Luyện Hư | 22 | 11852 | 684 | 40392 | 80% × 800-1730 | Triều Khư |
+| **Nịch Hồn** | `nich_hon` | Thường | Luyện Hư | 22 | 12549 | 725 | 42768 | 80% × 820-1780 | Triều Khư |
+| **Hải U Linh** | `hai_u_linh` | Thường | Luyện Hư | 23 | 13462 | 943 | 54720 | 80% × 910-1870 | Triều Khư |
+| **Thủy Thi** | `thuy_thi` | Thường | Luyện Hư | 23 | 53895 | 356 | 88236 | 80% × 1320-2160 | Triều Khư |
+| **Hàn Giao Hộ Vệ** | `han_giao_ho_ve` | Thường | Luyện Hư | 24 | 62405 | 413 | 102168 | 90% × 2040-3120 | Triều Khư |
+| **Huyền Băng Giao** | `huyen_bang_giao` | Thường | Luyện Hư | 24 | 22597 | 1562 | 99360 | 90% × 1340-2180 | Triều Khư |
+| **Trầm Uyên Lão Giao** | `tram_uyen_lao_giao` | Trùm | Luyện Hư | 25 | 157697 | 622 | 552960 | 100% × 2400-3840 | Triều Khư |
+| **Long Huyết Giao Vương** | `long_huyet_giao_vuong` | Trùm | Luyện Hư | 26 | 236545 | 659 | 829440 | 100% × 3600-5760 | Triều Khư |
+| **Giao Hoàng** | `giao_hoang` | Trùm | Luyện Hư | 27 | 394242 | 732 | 1382400 | 100% × 6000-9600 | Triều Khư |
+| **Sa Hạt** | `sa_hat` | Thường | Hợp Thể | 25 | 21009 | 1182 | 242352 | 80% × 1900-4100 | U Hồn Điện |
+| **Cửu Tiết Hạt** | `cuu_tiet_hat` | Thường | Hợp Thể | 26 | 100571 | 648 | 557280 | 90% × 2400-4930 | U Hồn Điện |
+| **Mê Hạt Vệ** | `me_hat_ve` | Thường | Hợp Thể | 26 | 27189 | 1530 | 313632 | 80% × 2000-4250 | U Hồn Điện |
+| **Thiết Giáp Hạt** | `thiet_giap_hat` | Thường | Hợp Thể | 26 | 95542 | 616 | 529416 | 80% × 2200-4550 | U Hồn Điện |
+| **Huyết Vĩ Hạt** | `huyet_vi_hat` | Thường | Hợp Thể | 27 | 36052 | 2428 | 536544 | 90% × 2100-4450 | U Hồn Điện |
+| **Thiên Độc Hạt** | `thien_doc_hat` | Thường | Hợp Thể | 27 | 44064 | 2968 | 655776 | 90% × 3000-5670 | U Hồn Điện |
+| **Tử Sa Hạt Vương** | `tu_sa_hat_vuong` | Trùm | Hợp Thể | 28 | 314499 | 1139 | 3732480 | 100% × 6480-10370 | U Hồn Điện |
+| **Hạt Hoàng Thủ Lăng** | `hat_hoang_thu_lang` | Trùm | Hợp Thể | 30 | 698886 | 1265 | 8294400 | 100% × 14400-23040 | U Hồn Điện |
 
 ## Mục 2 — Vật phẩm rơi từ quái nào
 

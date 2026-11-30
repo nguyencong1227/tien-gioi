@@ -805,9 +805,18 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "u_hon_dien_nam",
       },
     ],
-    // CHƯA có quái: sáu loài Luyện Hư + ba trùm Giao đã khai ở `game.ts` / `bosses.ts` (#1663 lát 7-A1 / 7-A2) nhưng CHƯA sinh (`MONSTER_CAP` 0); cho sinh khi có nguyên liệu + bộ VI (lát 7-B). Không có `monsterCap` thì không sinh quái tự nhiên.
-    // Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/trieu_khu.json` (test "sổ đăng ký khớp tệp").
-    monsterCap: {},
+    // Sáu loài Luyện Hư (tổng 62) + ba trùm Giao (Trầm Uyên Lão Giao, Long Huyết Giao Vương, Giao Hoàng), cộng thành 65 (#1663 lát 7-A3; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 6). Phải khớp thuộc tính `monsterCap` trong `shared/maps/trieu_khu.json` (test "sổ đăng ký khớp tệp").
+    monsterCap: {
+      han_giao_au: 16,
+      nich_hon: 12,
+      thuy_thi: 10,
+      hai_u_linh: 8,
+      huyen_bang_giao: 10,
+      han_giao_ho_ve: 6,
+      tram_uyen_lao_giao: 1,
+      long_huyet_giao_vuong: 1,
+      giao_hoang: 1,
+    },
   },
   {
     id: U_HON_DIEN_ID,
@@ -834,8 +843,17 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "trieu_khu_bac",
       },
     ],
-    // CHƯA có quái, CHƯA có cổng bắc (đường bắc ở ô 56-57 hàng 2-4 sẵn cho Kiếm Trạch, đợt 3). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/u_hon_dien.json`.
-    monsterCap: {},
+    // Sáu loài Hợp Thể (tổng 62) + hai trùm Hạt (Tử Sa Hạt Vương, Hạt Hoàng Thủ Lăng), cộng thành 64 (#1663 lát 8-A3; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 6). CHƯA có cổng bắc (đường bắc ở ô 56-57 hàng 2-4 sẵn cho Kiếm Trạch, đợt 3). Phải khớp thuộc tính `monsterCap` trong `shared/maps/u_hon_dien.json` (test "sổ đăng ký khớp tệp").
+    monsterCap: {
+      sa_hat: 16,
+      thiet_giap_hat: 12,
+      me_hat_ve: 10,
+      huyet_vi_hat: 10,
+      cuu_tiet_hat: 8,
+      thien_doc_hat: 6,
+      tu_sa_hat_vuong: 1,
+      hat_hoang_thu_lang: 1,
+    },
   },
 ];
 
