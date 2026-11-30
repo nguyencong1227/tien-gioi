@@ -6264,6 +6264,11 @@ function buildAtlas() {
     ["hao_quang_linh", "phong_nha"],
     ["xich_anh_thu", "thach_quy"],
     ["tan_anh_hat", "huyet_vi_hat"],
+    // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2): CHƯA có ảnh riêng, mượn khung GỐC có sẵn (bí danh không nối chuỗi) tới khi B vẽ: Tàn hồn Yêu Hoàng (bóng khổng lồ giữa hào quang, đứng yên) -> Thiên Hàn Vương,
+    // Hổ Hoàng Tàn Hồn -> Hắc Hổ, Tàn Bằng Lão Tổ (chim lớn một cánh gãy) -> Phong Nha
+    ["tan_hon_yeu_hoang", "thien_han_vuong"],
+    ["ho_hoang_tan_hon", "ho"],
+    ["tan_bang_lao_to", "phong_nha"],
     // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): CHƯA có ảnh riêng, mượn khung GỐC có sẵn (bí danh không nối chuỗi) tới khi B vẽ: Ngũ Tổ Tàn Trận (trận tượng đồng, đứng yên) -> Thiên Hàn Vương, Vạn Kiếm Oán Hồn (bóng người cao ba trượng) -> Hắc Giao,
     // Đoạn Thiên Chiến Hồn (tướng cầm cờ) -> Yêu Vương, Cổ Chiến Khôi Tướng (khôi lỗi đội trưởng) -> Cốt Tượng
     ["ngu_to_tan_tran", "thien_han_vuong"],

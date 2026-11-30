@@ -73,6 +73,10 @@ export const BOSS_PLAYER_STEP: Readonly<Record<string, number>> = {
   doan_thien_chien_hon: 30,
   van_kiem_oan_hon: 30,
   ngu_to_tan_tran: 30,
+  // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2, cấp 34-36): đội tới đánh ở Độ Kiếp Hậu kỳ (bước 33 = `AMBUSH_FOE_LEVEL_CAP[9]`), như Ngũ Tổ ở Đại Thừa Hậu kỳ
+  tan_bang_lao_to: 33,
+  ho_hoang_tan_hon: 33,
+  tan_hon_yeu_hoang: 33,
   long_huyet_giao_vuong: 24,
   tram_uyen_lao_giao: 24,
   // Hai trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A, cấp 28 / 30): đội tới đánh ở Hợp Thể Hậu kỳ (bước 27 = `AMBUSH_FOE_LEVEL_CAP[7]`)
