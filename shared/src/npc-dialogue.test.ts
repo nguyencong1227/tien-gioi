@@ -82,6 +82,9 @@ const ORIG_INTROS: Record<string, string> = {
   // Thợ rèn Vọng Quan (#1663 lát 8-B1): NPC mới bộ VII Hợp Thể, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
   tho_ren_vong_quan:
     "Lò Vọng Quan nhóm bằng than sa mạc. Mang Nang Độc Hạt, Gai Độc Hạt Vương, Đuôi Cửu Tiết, Tủy Tử Sa, Kim Đuôi Cát tới, thêm Linh thạch tiền than, ta rèn đồ Hợp Thể.",
+  // Thợ rèn Tiểu Phong Quan (#1703 lát 9-B1): NPC mới bộ VIII Đại Thừa, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  tho_ren_tieu_phong_quan:
+    "Lò Tiểu Phong Quan cháy trắng như ánh kiếm. Mang Tàn Kiếm Ý, Cổ Khôi Tàn Giáp, Cổ Khôi Hạch, Hỗn Nguyên Kim Tủy, Âm Binh Lệnh tới, ta rèn đồ Đại Thừa.",
   // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): chốt chặn giữ dòng giới thiệu (Cố Tẫn: lời gặp nguyên văn của nguồn)
   do_uy_uy_van:
     "Kinh đô này bình yên là nhờ huyết trận. Ngươi vào được, ra được, không ai đụng tới. Đừng hỏi trận được dựng bằng gì.",

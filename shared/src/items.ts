@@ -558,6 +558,53 @@ export const ITEMS: ItemDef[] = [
     desc: "Mũi kim vàng nhỏ rụng từ đuôi Thiên Độc Hạt, nằm lẫn trong cát như sợi tóc; thợ rèn dùng nó khâu bùa, đâm một mũi là tê cả tay.",
     color: 0xe0b84a,
   },
+  // Nguyên liệu Đại Thừa của Kiếm Trạch (#1703 lát 9-B1, `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 5.1): năm món từ kiếm gãy, khôi lỗi và âm binh của chiến trường Đoạn Thiên; nguồn: Tàn Kiếm Ý, Cổ Khôi Tàn Giáp, Cổ Khôi Hạch,
+  // Hỗn Nguyên Kim Tủy, Âm Binh Lệnh (`NGUON_NOI_DUNG.md` mục 3, tên nguyên văn). Dùng để rèn bộ VIII ở thợ rèn Đoạn Lão Thiết (`recipes.ts`), nên không phải "nguyên liệu chết". Độ hiếm 3, riêng Hỗn Nguyên Kim Tủy 4.
+  {
+    id: "tan_kiem_y",
+    name: "Tàn Kiếm Ý",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Một mảnh kiếm gãy còn vương kiếm ý của chủ cũ, cầm lâu thì ngón tay rớm máu; kiếm tu ngồi trước nó cả đêm vẫn không dám chạm vào lưỡi.",
+    color: 0xcfd8e4,
+  },
+  {
+    id: "co_khoi_tan_giap",
+    name: "Cổ Khôi Tàn Giáp",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Mảnh giáp ngực của khôi lỗi chiến trận thời Đoạn Thiên, kim loại không rõ tên, ba nghìn năm không gỉ, gõ vào nghe tiếng chuông trầm.",
+    color: 0x8a919c,
+  },
+  {
+    id: "co_khoi_hach",
+    name: "Cổ Khôi Hạch",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Lõi khôi lỗi thượng cổ to bằng nắm tay, trong suốt như băng, giữa có một tia sét nhỏ bị nhốt, lắc nhẹ thì nghe tiếng tách.",
+    color: 0x9ad0e8,
+  },
+  {
+    id: "hon_nguyen_kim_tuy",
+    name: "Hỗn Nguyên Kim Tủy",
+    type: "material",
+    stack: 99,
+    rarity: 4,
+    desc: "Tủy kim lấy từ lòng mạch khoáng vạn năm, một giọt nặng như hòn sắt, đúc vào lõi thì khôi lỗi cử động như người sống.",
+    color: 0xd8b84a,
+  },
+  {
+    id: "am_binh_lenh",
+    name: "Âm Binh Lệnh",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Thẻ đồng gỉ xanh của đạo quân chết trận, mặt khắc chữ 'lệnh' đã mòn; đêm đặt xuống đất còn nghe tiếng bước chân đều.",
+    color: 0x5f8f9a,
+  },
   // Đan cấp 3 (M7.5c): cùng hiệu ứng với đan cấp 2, hồi nhiều hơn (hồi huyết 40 -> 70 -> 90 %); độ hiếm 3 (tiên phẩm, ◆◆◆) để phân biệt với đan cấp 2 (bảo phẩm, ◆◆) trong túi (nit B, M7.9)
   {
     id: "thuong_hoi_huyet_dan",
@@ -1039,6 +1086,38 @@ export const ITEMS: ItemDef[] = [
     equip: { slot: "talisman", stats: { mp: 605, speed: 28 }, reqRealm: 7, reqTier: 0 },
     color: 0xd0b04a,
   },
+  // Bộ VIII, Đại Thừa sơ kỳ (#1703 lát 9-B1; `docs/KHUNG_HOA_THAN.md` mục 4.2: kiếm công 507, bào máu 6.512, phù linh lực 911 + tốc độ 28); thợ rèn Đoạn Lão Thiết ở Tiểu Phong Quan (`tho_ren_tieu_phong_quan`, bản đồ `kiem_trach`).
+  // Tên gốc Tiên Giới. Hài / ngọc bội cùng bộ ở `owner-gear.ts`.
+  {
+    id: "kiem_tan_y",
+    name: "Kiếm Tàn Ý",
+    type: "equip",
+    stack: 1,
+    rarity: 4,
+    desc: "Kiếm rèn từ kiếm ý còn sót và tủy kim, lưỡi mỏng như tờ giấy, chém ra thì nghe tiếng rên của vạn thanh kiếm gãy.",
+    equip: { slot: "weapon", stats: { atk: 507 }, reqRealm: 8, reqTier: 0 },
+    color: 0xcfd8e4,
+  },
+  {
+    id: "bao_khoi_giap",
+    name: "Bào Khôi Giáp",
+    type: "equip",
+    stack: 1,
+    rarity: 4,
+    desc: "Áo ghép bằng mảnh giáp khôi lỗi cổ và lệnh bài âm binh, đao kiếm chém vào chỉ ngân lên tiếng chuông, không để lại vết.",
+    equip: { slot: "robe", stats: { hp: 6512 }, reqRealm: 8, reqTier: 0 },
+    color: 0x8a919c,
+  },
+  {
+    id: "phu_khoi_hach",
+    name: "Phù Khôi Hạch",
+    type: "equip",
+    stack: 1,
+    rarity: 4,
+    desc: "Bùa khắc trên lõi khôi lỗi, tia sét nhốt bên trong chạy theo nhịp thở, bước chân nhẹ như được ai đỡ gót.",
+    equip: { slot: "talisman", stats: { mp: 911, speed: 28 }, reqRealm: 8, reqTier: 0 },
+    color: 0x9ad0e8,
+  },
   // Đồ cho ba ô riêng của chủ (M7.4): hài, ngọc bội, pháp bảo (`owner-gear.ts`)
   ...OWNER_GEAR_ITEMS,
   // Kinh quyển của 12 chiêu (M7.4): dựng từ `SKILLS_M7` (`books.ts`)
@@ -1508,43 +1587,59 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   am_binh: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "am_binh_lenh", chance: 0.15, min: 1, max: 1 }, // nguyên liệu bộ VIII (#1703 lát 9-B1)
   ],
   co_chien_khoi_binh: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "co_khoi_tan_giap", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1)
   ],
   kiem_linh: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
+    { itemId: "tan_kiem_y", chance: 0.6, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1)
   ],
   thiet_giap_am_binh: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
+    { itemId: "co_khoi_tan_giap", chance: 0.4, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1)
+    { itemId: "am_binh_lenh", chance: 0.25, min: 1, max: 1 },
   ],
   am_tuong: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "am_binh_lenh", chance: 0.9, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1): tinh anh nguồn rơi Âm Binh Lệnh gần như chắc
   ],
   co_chien_khoi_loi: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
+    { itemId: "co_khoi_hach", chance: 0.45, min: 1, max: 1 }, // nguyên liệu bộ VIII (#1703 lát 9-B1)
+    { itemId: "hon_nguyen_kim_tuy", chance: 0.3, min: 1, max: 1 },
   ],
   // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): bảng rơi TẠM chỉ có đan cấp 3 (nguyên liệu, bộ VIII, sách chiêu Đại Thừa thêm ở lát 9-B); trùm chương rơi chắc, trùm nhỏ theo xác suất.
   co_chien_khoi_tuong: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.5, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.4, min: 1, max: 1 },
+    { itemId: "co_khoi_tan_giap", chance: 0.8, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1): trùm nhỏ rơi ít hơn trùm chương
+    { itemId: "hon_nguyen_kim_tuy", chance: 0.4, min: 1, max: 1 },
   ],
   doan_thien_chien_hon: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
+    { itemId: "am_binh_lenh", chance: 0.6, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1): trùm nhỏ rơi ít hơn trùm chương
+    { itemId: "co_khoi_hach", chance: 0.3, min: 1, max: 1 },
   ],
   van_kiem_oan_hon: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
+    { itemId: "tan_kiem_y", chance: 0.9, min: 2, max: 4 }, // nguyên liệu bộ VIII (#1703 lát 9-B1): trùm nhỏ rơi ít hơn trùm chương
   ],
   ngu_to_tan_tran: [
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "co_khoi_hach", chance: 1, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1): trùm chương rơi CHẮC (đội chia nhau)
+    { itemId: "co_khoi_tan_giap", chance: 1, min: 2, max: 3 },
+    { itemId: "hon_nguyen_kim_tuy", chance: 0.6, min: 1, max: 1 },
   ],
   // Trùm Uy Vân Kinh (D1 #1466 lát E chương 6): đan cấp 3 rơi chắc (đội chia nhau), nguyên liệu hài / ngọc bội bộ V (lát D2) và sách chiêu Hóa Thần của Uy Vân (lát F).
   huyet_hai_lao_ma: [

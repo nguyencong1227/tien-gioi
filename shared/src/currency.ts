@@ -112,6 +112,18 @@ export const ITEM_VALUE: Record<string, number> = {
   kiem_hat_vi: 329280,
   bao_sa_giap: 263424,
   kim_sa_phu: 263424,
+  // Nguyên liệu Đại Thừa của Kiếm Trạch (#1703 lát 9-B1): ~x2,8 nguyên liệu Hợp Thể cùng vai (Nang Độc Hạt 2.400 -> 6.800; Tủy Tử Sa 39.000 -> 109.000)
+  co_khoi_tan_giap: 6800,
+  tan_kiem_y: 11000,
+  am_binh_lenh: 8100,
+  co_khoi_hach: 11000,
+  hon_nguyen_kim_tuy: 109000,
+  // Bộ VIII Đại Thừa (#1703 lát 9-B1): ~x2,8 bộ VII; luôn thấp hơn phí rèn + nguyên liệu
+  kiem_tan_y: 921984,
+  bao_khoi_giap: 737587,
+  phu_khoi_hach: 737587,
+  hanh_quan_ngoa: 737587,
+  tuong_lenh_boi: 737587,
   // Đồ ba ô riêng của chủ (M7.4, `owner-gear.ts`)
   ...OWNER_GEAR_VALUE,
   // Kinh quyển 12 chiêu (M7.4, `books.ts`)
