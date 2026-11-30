@@ -59,9 +59,20 @@ function hopTheKinds() {
 /** Gói quái Đại Thừa (Kiếm Trạch, chương 9, #1701 / #1717): gói thứ tư, cũng RIÊNG (bảng `MONSTER_ATLAS_PACKS`). */
 const DAI_THUA_DIR = "/packs/atlas-dai_thua/";
 const DAI_THUA_KEY = "atlas-dai-thua";
+/** Gói quái Độ Kiếp (Thiên Môn Hạ, chương 10, #1703 lát 10-A1): gói thứ NĂM, cũng RIÊNG. */
+const DO_KIEP_DIR = "/packs/atlas-do_kiep/";
+const DO_KIEP_KEY = "atlas-do-kiep";
 /** Loài của gói Đại Thừa và cỡ khung đi, đọc từ `atlas.json` THẬT của bản dựng. */
 function daiThuaKinds() {
   const j = JSON.parse(fs.readFileSync(path.join(DIST, "packs/atlas-dai_thua/atlas.json"), "utf8"));
+  return Object.entries(j.frames)
+    .map(([name, f]) => [/^mon-([a-z_]+)-0$/.exec(name)?.[1], f.frame])
+    .filter(([kind]) => kind)
+    .map(([kind, f]) => ({ kind, w: f.w, h: f.h }));
+}
+/** Loài của gói Độ Kiếp và cỡ khung đi, đọc từ `atlas.json` THẬT của bản dựng. */
+function doKiepKinds() {
+  const j = JSON.parse(fs.readFileSync(path.join(DIST, "packs/atlas-do_kiep/atlas.json"), "utf8"));
   return Object.entries(j.frames)
     .map(([name, f]) => [/^mon-([a-z_]+)-0$/.exec(name)?.[1], f.frame])
     .filter(([kind]) => kind)
@@ -101,6 +112,7 @@ async function main() {
     luyenReqs: [],
     hopReqs: [],
     daiReqs: [],
+    doReqs: [],
     held: null,
     slowSeen: false,
   };
@@ -123,6 +135,7 @@ async function main() {
     if (urlPath.startsWith(LUYEN_HU_DIR)) state.luyenReqs.push(req.url);
     if (urlPath.startsWith(HOP_THE_DIR)) state.hopReqs.push(req.url);
     if (urlPath.startsWith(DAI_THUA_DIR)) state.daiReqs.push(req.url);
+    if (urlPath.startsWith(DO_KIEP_DIR)) state.doReqs.push(req.url);
     if (urlPath.startsWith(PACK_DIR)) {
       state.packReqs.push(req.url);
       if (urlPath === `${PACK_DIR}atlas.png`) {
@@ -256,6 +269,8 @@ async function main() {
       state.packReqs.length = 0;
       state.luyenReqs.length = 0;
       state.hopReqs.length = 0;
+      state.daiReqs.length = 0;
+      state.doReqs.length = 0;
       state.slowSeen = false;
       await evalJs("window.__isOldPage = true");
       await send("Page.navigate", {
@@ -609,6 +624,66 @@ async function main() {
       );
       check(state.daiReqs.length > 0, `gói Đại Thừa đã được tải (${state.daiReqs.length} yêu cầu)`);
       if (shotsDir) await shot("dai-thua-kiem-trach.png");
+      check(
+        pageErrors.length === 0,
+        `không có lỗi chưa bắt trong trang (${pageErrors.join(" | ")})`,
+      );
+    }
+
+    // ---- 2e. gói Độ Kiếp (Thiên Môn Hạ) là gói thứ NĂM, RIÊNG: quái Độ Kiếp xin ĐÚNG gói đó, KHÔNG kéo các gói kia ----
+    console.log(
+      "\n=== 2e. quái Độ Kiếp ở bản đồ thường: xin gói atlas:do_kiep, không xin atlas:hoa_than / luyen_hu / hop_the / dai_thua ===",
+    );
+    if (!(await loadPage("am_suong", "ok"))) {
+      check(false, "cảnh không sẵn sàng");
+    } else {
+      const dk = doKiepKinds();
+      // >= 6: sáu quái thường, cộng ba trùm khi hình trùm vào gói (#1703 lát 10-A2): không đếm cứng để thêm loài không làm đỏ kịch bản
+      check(
+        dk.length >= 6,
+        `gói Độ Kiếp của bản dựng có ${dk.length} loài (cần >= 6: 6 quái thường + trùm)`,
+      );
+      await frames(20);
+      check(
+        state.doReqs.length === 0,
+        `chưa có quái thuộc gói nào: KHÔNG tải gói Độ Kiếp (${state.doReqs.length} yêu cầu)`,
+      );
+      for (const [i, { kind }] of dk.entries())
+        await spawn(`k_${kind}`, kind, ((i % 4) - 1.5) * 130, Math.floor(i / 4) * 120 - 60);
+      const kids = dk.map((k) => `k_${k.kind}`);
+      check(
+        await untilJs(
+          `(() => { const m = window.__scene.monsters; return ${JSON.stringify(kids)}.every((k) => { const e = m.get(k); return Boolean(e && e.sprite.texture.key === ${JSON.stringify(DO_KIEP_KEY)}); }); })()`,
+        ),
+        "quái Độ Kiếp xuất hiện: xin gói atlas:do_kiep rồi đổi sang khung riêng",
+      );
+      await settled(kids);
+      const badDo = [];
+      for (const { kind, w, h } of dk) {
+        const sp = await sprite(`k_${kind}`);
+        if (!(
+          sp?.key === DO_KIEP_KEY &&
+          sp.w === w &&
+          sp.h === h &&
+          sp.visible &&
+          sp.animTex === DO_KIEP_KEY
+        ))
+          badDo.push(`${kind}: ${JSON.stringify(sp)} (cần ${w}x${h})`);
+      }
+      check(
+        badDo.length === 0,
+        `mọi loài Độ Kiếp dùng khung riêng của gói Độ Kiếp đúng cỡ, hiện, hoạt ảnh từ gói: ${badDo.join("; ")}`,
+      );
+      check(
+        state.packReqs.length === 0 &&
+          (await packTex()) === false &&
+          state.luyenReqs.length === 0 &&
+          state.hopReqs.length === 0 &&
+          state.daiReqs.length === 0,
+        `KHÔNG kéo gói Hóa Thần / Luyện Hư / Hợp Thể / Đại Thừa (${state.packReqs.length} / ${state.luyenReqs.length} / ${state.hopReqs.length} / ${state.daiReqs.length} yêu cầu, texture ${await packTex()})`,
+      );
+      check(state.doReqs.length > 0, `gói Độ Kiếp đã được tải (${state.doReqs.length} yêu cầu)`);
+      if (shotsDir) await shot("do-kiep-thien-mon-ha.png");
       check(
         pageErrors.length === 0,
         `không có lỗi chưa bắt trong trang (${pageErrors.join(" | ")})`,
