@@ -83,9 +83,19 @@ try {
   let nextId = 1;
   const pending = new Map();
   let pageErrors = 0;
+  const pageErrorLog = [];
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
-    if (msg.method === "Runtime.exceptionThrown") pageErrors++;
+    if (msg.method === "Runtime.exceptionThrown") {
+      pageErrors++;
+      pageErrorLog.push(
+        String(
+          msg.params?.exceptionDetails?.exception?.description ??
+            msg.params?.exceptionDetails?.text ??
+            "",
+        ).slice(0, 700),
+      );
+    }
     if (msg.id && pending.has(msg.id)) {
       pending.get(msg.id)(msg);
       pending.delete(msg.id);
@@ -348,7 +358,7 @@ try {
   console.log("--- hộp thoại NPC: chờ đóng xong mới mở ---");
   await emitState({ choice: "phong_tiep", canChoose: false }); // đặt lại luồng (kiếp mới)
   await evalJs(
-    `window.__ui.onDialog({ npcId: "lao_do_ben_cuoi", lines: ["Bần tăng là Thích Không."] }); 1`,
+    `window.__ui.onDialog({ npcId: "lao_do_ben_cuoi", lines: ["Bần tăng là Thích Không."], options: [] }); 1`,
   );
   await emitState({ choice: null, canChoose: true });
   await frames(4);
@@ -361,7 +371,9 @@ try {
   await until(`!document.getElementById('final-choice-modal').hidden`);
   s = await state();
   check(s.open && !s.dialog, "đóng hộp thoại NPC xong: hộp lựa chọn tự mở");
-  await evalJs(`window.__ui.onDialog({ npcId: "lao_do_ben_cuoi", lines: ["Chuyện cũ."] }); 1`);
+  await evalJs(
+    `window.__ui.onDialog({ npcId: "lao_do_ben_cuoi", lines: ["Chuyện cũ."], options: [] }); 1`,
+  );
   s = await state();
   check(s.dialog && !s.open, "hộp thoại NPC tới khi hộp đang mở: hộp nhường chỗ");
   await evalJs("window.__ui.closeDialog(); 1");
@@ -400,7 +412,10 @@ try {
   check(small.length === 0, `ba nút >= 44 px chiều cao (${s.choices.map((c) => c.h).join(", ")})`);
   await shot("lua-chon-cuoi-dien-thoai");
 
-  check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
+  check(
+    pageErrors === 0,
+    `không có lỗi JS trên trang (${pageErrors}: ${pageErrorLog.join(" | ")})`,
+  );
 } finally {
   server.close();
   if (launched) await launched.close();
