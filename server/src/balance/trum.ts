@@ -70,6 +70,9 @@ export const BOSS_PLAYER_STEP: Readonly<Record<string, number>> = {
   giao_hoang: 24,
   long_huyet_giao_vuong: 24,
   tram_uyen_lao_giao: 24,
+  // Hai trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A, cấp 28 / 30): đội tới đánh ở Hợp Thể Hậu kỳ (bước 27 = `AMBUSH_FOE_LEVEL_CAP[7]`)
+  tu_sa_hat_vuong: 27,
+  hat_hoang_thu_lang: 27,
   yeu_vuong: DUNGEONS.find((d) => d.boss === "yeu_vuong")?.minStep ?? 9,
 };
 

@@ -100,6 +100,7 @@ Tờ ảnh: `11-npc.png` (công khai: hiện tại + CC0) và `/mnt/data/assets-
 | NPC-25 | Thanh Tố — Đạo cô dò tin · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
 | NPC-26 | Tạ Hoài Chu — Phong chủ ghi sổ · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
 | NPC-27 | Mặc Lão Thiết — Thợ rèn Uy Vân · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
+| NPC-28 | Hải Lão Thiết — Thợ rèn Bến Vong Xuyên · MỚI (sau 23/11) | hiện tại 36x42 | — | — | — | giữ hiện tại (vật trang trí) |
 
 <!-- /NHOM 11 -->
 
@@ -140,6 +141,12 @@ Tờ ảnh: `12-quai.png` (công khai: hiện tại + CC0) và `/mnt/data/assets
 | Q-28 | Thủy Thi · MỚI (sau 23/11) | hiện tại 32x32 | — | — | — | KHÔNG nguồn nào có: giữ hiện tại / ảnh AI |
 | Q-29 | Huyền Băng Giao · MỚI (sau 23/11) | hiện tại 32x32 | — | — | — | KHÔNG nguồn nào có: giữ hiện tại / ảnh AI |
 | Q-30 | Hàn Giao Hộ Vệ · MỚI (sau 23/11) | hiện tại 32x32 | — | — | — | KHÔNG nguồn nào có: giữ hiện tại / ảnh AI |
+| Q-31 | Sa Hạt · MỚI (sau 23/11) | hiện tại 32x32 | — | — | — | KHÔNG nguồn nào có: giữ hiện tại / ảnh AI |
+| Q-32 | Mê Hạt Vệ · MỚI (sau 23/11) | hiện tại 32x32 | — | — | — | KHÔNG nguồn nào có: giữ hiện tại / ảnh AI |
+| Q-33 | Thiết Giáp Hạt · MỚI (sau 23/11) | hiện tại 32x32 | — | — | — | KHÔNG nguồn nào có: giữ hiện tại / ảnh AI |
+| Q-34 | Huyết Vĩ Hạt · MỚI (sau 23/11) | hiện tại 32x32 | — | — | — | KHÔNG nguồn nào có: giữ hiện tại / ảnh AI |
+| Q-35 | Cửu Tiết Hạt · MỚI (sau 23/11) | hiện tại 32x32 | — | — | — | KHÔNG nguồn nào có: giữ hiện tại / ảnh AI |
+| Q-36 | Thiên Độc Hạt · MỚI (sau 23/11) | hiện tại 32x32 | — | — | — | KHÔNG nguồn nào có: giữ hiện tại / ảnh AI |
 
 <!-- /NHOM 12 -->
 
@@ -162,6 +169,8 @@ Tờ ảnh: `13-trum.png` (công khai: hiện tại + CC0) và `/mnt/data/assets
 | T-10 | Trầm Uyên Lão Giao · MỚI (sau 23/11) | hiện tại (thân) + thẻ ảnh AI | — | — | — | A (cần xem kỹ) / ảnh AI |
 | T-11 | Long Huyết Giao Vương · MỚI (sau 23/11) | hiện tại (thân) + thẻ ảnh AI | — | — | — | A (cần xem kỹ) / ảnh AI |
 | T-12 | Giao Hoàng · MỚI (sau 23/11) | hiện tại (thân) + thẻ ảnh AI | — | — | — | A (cần xem kỹ) / ảnh AI |
+| T-13 | Tử Sa Hạt Vương · MỚI (sau 23/11) | hiện tại (thân) + thẻ ảnh AI | — | — | — | A (cần xem kỹ) / ảnh AI |
+| T-14 | Hạt Hoàng Thủ Lăng · MỚI (sau 23/11) | hiện tại (thân) + thẻ ảnh AI | — | — | — | A (cần xem kỹ) / ảnh AI |
 
 <!-- /NHOM 13 -->
 
