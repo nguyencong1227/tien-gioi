@@ -179,12 +179,15 @@ describe("ba trùm Thiên Môn Hạ (#1703 lát 10-A2)", () => {
     expect(yh.enrage!.afterMs).toBeGreaterThan(hh.enrage!.afterMs);
   });
 
-  it("CHỈ sinh ở Thiên Môn Hạ (từ lát 10-D): MONSTER_CAP mặc định 0, ngoài WILD_MONSTERS, `monsterCap` CHƯA khai ở bản đồ nào (đến lát 10-D)", () => {
+  it("CHỈ sinh ở Thiên Môn Hạ (từ lát 10-D): MONSTER_CAP mặc định 0, ngoài WILD_MONSTERS, `monsterCap` đúng 1 ở `thien_mon_ha` (một con mỗi trùm) và 0 ở mọi bản đồ khác", () => {
     const wild = new Set(WILD_MONSTERS.map((m) => m.id));
     for (const id of IDS) {
       expect(MONSTER_CAP[id], `${id}: MONSTER_CAP`).toBe(0);
       expect(wild.has(id), `${id}: WILD_MONSTERS`).toBe(false);
-      for (const m of MAPS) expect(getMap(m.id)!.monsterCapOf(id), `${m.id}/${id}`).toBe(0);
+      for (const m of MAPS)
+        expect(getMap(m.id)!.monsterCapOf(id), `${m.id}/${id}`).toBe(
+          m.id === "thien_mon_ha" ? 1 : 0,
+        );
     }
   });
 

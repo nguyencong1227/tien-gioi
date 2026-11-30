@@ -72,15 +72,15 @@
 | **Đoạn Thiên Chiến Hồn** | `doan_thien_chien_hon` | Trùm | Đại Thừa | 31 | 616170 | 1958 | 24883200 | 100% × 20000-32000 | Kiếm Trạch |
 | **Vạn Kiếm Oán Hồn** | `van_kiem_oan_hon` | Trùm | Đại Thừa | 32 | 739403 | 1958 | 29859840 | 100% × 24000-38000 | Kiếm Trạch |
 | **Ngũ Tổ Tàn Trận** | `ngu_to_tan_tran` | Trùm | Đại Thừa | 33 | 1232339 | 2175 | 49766400 | 100% × 40000-64000 | Kiếm Trạch |
-| **Tàn Ảnh Âm Binh** | `tan_anh_am_binh` | Thường | Độ Kiếp | 31 | 65017 | 3479 | 8724672 | 80% × 10100-21600 | — |
-| **Tàn Ảnh Giao** | `tan_anh_giao` | Thường | Độ Kiếp | 31 | 76490 | 4093 | 10264320 | 80% × 10600-22500 | — |
-| **Hào Quang Linh** | `hao_quang_linh` | Thường | Độ Kiếp | 32 | 81237 | 5269 | 13001472 | 80% × 12400-25500 | — |
-| **Tàn Ảnh Lang** | `tan_anh_lang` | Thường | Độ Kiếp | 32 | 73852 | 4790 | 11819520 | 80% × 11500-23900 | — |
-| **Xích Ảnh Thủ** | `xich_anh_thu` | Thường | Độ Kiếp | 32 | 311233 | 1907 | 20062080 | 80% × 12900-26500 | — |
-| **Tàn Ảnh Hạt** | `tan_anh_hat` | Thường | Độ Kiếp | 33 | 123966 | 7937 | 21461760 | 90% × 12900-26700 | — |
-| **Tàn Bằng Lão Tổ** | `tan_bang_lao_to` | Trùm | Độ Kiếp | 34 | 973264 | 3349 | 134369280 | 100% × 46000-74000 | — |
-| **Hổ Hoàng Tàn Hồn** | `ho_hoang_tan_hon` | Trùm | Độ Kiếp | 35 | 1297685 | 3349 | 179159040 | 100% × 57000-90000 | — |
-| **Tàn hồn Yêu Hoàng** | `tan_hon_yeu_hoang` | Trùm | Độ Kiếp | 36 | 2162809 | 3721 | 298598400 | 100% × 92000-148000 | — |
+| **Tàn Ảnh Âm Binh** | `tan_anh_am_binh` | Thường | Độ Kiếp | 31 | 65017 | 3479 | 8724672 | 80% × 10100-21600 | Thiên Môn Hạ |
+| **Tàn Ảnh Giao** | `tan_anh_giao` | Thường | Độ Kiếp | 31 | 76490 | 4093 | 10264320 | 80% × 10600-22500 | Thiên Môn Hạ |
+| **Hào Quang Linh** | `hao_quang_linh` | Thường | Độ Kiếp | 32 | 81237 | 5269 | 13001472 | 80% × 12400-25500 | Thiên Môn Hạ |
+| **Tàn Ảnh Lang** | `tan_anh_lang` | Thường | Độ Kiếp | 32 | 73852 | 4790 | 11819520 | 80% × 11500-23900 | Thiên Môn Hạ |
+| **Xích Ảnh Thủ** | `xich_anh_thu` | Thường | Độ Kiếp | 32 | 311233 | 1907 | 20062080 | 80% × 12900-26500 | Thiên Môn Hạ |
+| **Tàn Ảnh Hạt** | `tan_anh_hat` | Thường | Độ Kiếp | 33 | 123966 | 7937 | 21461760 | 90% × 12900-26700 | Thiên Môn Hạ |
+| **Tàn Bằng Lão Tổ** | `tan_bang_lao_to` | Trùm | Độ Kiếp | 34 | 973264 | 3349 | 134369280 | 100% × 46000-74000 | Thiên Môn Hạ |
+| **Hổ Hoàng Tàn Hồn** | `ho_hoang_tan_hon` | Trùm | Độ Kiếp | 35 | 1297685 | 3349 | 179159040 | 100% × 57000-90000 | Thiên Môn Hạ |
+| **Tàn hồn Yêu Hoàng** | `tan_hon_yeu_hoang` | Trùm | Độ Kiếp | 36 | 2162809 | 3721 | 298598400 | 100% × 92000-148000 | Thiên Môn Hạ |
 
 ## Mục 2 — Vật phẩm rơi từ quái nào
 

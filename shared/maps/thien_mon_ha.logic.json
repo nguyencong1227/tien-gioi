@@ -33,7 +33,7 @@
   },
   {
    "name": "monsterCap",
-   "value": "{}"
+   "value": "{\"tan_anh_am_binh\":14,\"tan_anh_giao\":12,\"tan_anh_lang\":12,\"hao_quang_linh\":6,\"xich_anh_thu\":10,\"tan_anh_hat\":8,\"tan_bang_lao_to\":1,\"ho_hoang_tan_hon\":1,\"tan_hon_yeu_hoang\":1}"
   },
   {
    "name": "handEdited",
