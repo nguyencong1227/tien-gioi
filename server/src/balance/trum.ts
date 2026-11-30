@@ -68,6 +68,11 @@ export const BOSS_PLAYER_STEP: Readonly<Record<string, number>> = {
   huyet_ma_ho_phap: 21,
   // Ba trùm Giao của Triều Khư (#1663 lát 7-A2, cấp 25-27): đội tới đánh ở Luyện Hư Hậu kỳ (bước 24 = `AMBUSH_FOE_LEVEL_CAP[6]`), như Thiên Hàn Vương (cấp 21) đo ở Nguyên Anh Hậu kỳ (18)
   giao_hoang: 24,
+  // Bốn trùm Kiếm Trạch (#1703 lát 9-A2, cấp 30-33): đội tới đánh ở Đại Thừa Hậu kỳ (bước 30 = `AMBUSH_FOE_LEVEL_CAP[8]`), như Giao ở Luyện Hư Hậu kỳ
+  co_chien_khoi_tuong: 30,
+  doan_thien_chien_hon: 30,
+  van_kiem_oan_hon: 30,
+  ngu_to_tan_tran: 30,
   long_huyet_giao_vuong: 24,
   tram_uyen_lao_giao: 24,
   // Hai trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A, cấp 28 / 30): đội tới đánh ở Hợp Thể Hậu kỳ (bước 27 = `AMBUSH_FOE_LEVEL_CAP[7]`)

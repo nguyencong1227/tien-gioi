@@ -265,6 +265,12 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   thiet_giap_am_binh: { chance: 0.8, min: 5400, max: 11100 },
   am_tuong: { chance: 0.9, min: 5600, max: 11600 },
   co_chien_khoi_loi: { chance: 0.9, min: 6400, max: 12900 },
+  // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): ~x2,3 tiền của trùm Hợp Thể (như quái thường Kiếm Trạch), trùm nhỏ ~35-60 % trùm chương theo tu vi; chia cho đội.
+  // Giữ thứ tự theo `exp` (Khôi Tướng 17.418.240 < Chiến Hồn 24.883.200 < Oán Hồn 29.859.840 < Ngũ Tổ 49.766.400) và trên mọi quái thường Kiếm Trạch (Khôi Lỗi trung bình 8.685).
+  co_chien_khoi_tuong: { chance: 1, min: 14500, max: 23000 },
+  doan_thien_chien_hon: { chance: 1, min: 20000, max: 32000 },
+  van_kiem_oan_hon: { chance: 1, min: 24000, max: 38000 },
+  ngu_to_tan_tran: { chance: 1, min: 40000, max: 64000 },
   tu_sa_hat_vuong: { chance: 1, min: 6480, max: 10370 },
   hat_hoang_thu_lang: { chance: 1, min: 14400, max: 23040 },
 };

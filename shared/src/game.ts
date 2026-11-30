@@ -1182,6 +1182,90 @@ export const MONSTERS: MonsterKind[] = [
     // Khôi lỗi thống lĩnh cao ba trượng, lõi giữa ngực vẫn sáng, đứng giữ ải cổ chờ hiệu lệnh rút quân và coi mọi kẻ tới gần là quân địch (nguồn: liên quân trận, đoạn thiên nhất kích, để lát sau): dày, chậm, ĐẬP ĐẤT báo trước (gồng 1,1 giây)
     slam: { windupMs: 1100, radius: 120, mult: 1.8, cdMs: 7000 },
   },
+  // ---- Bốn trùm Kiếm Trạch (mục 75, đợt 3, #1703 lát 9-A2; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 3). CHƯA SINH (`MONSTER_CAP` 0; bản đồ `kiem_trach` đã đăng ký nhưng `monsterCap` rỗng): cho sinh ở lát 9-D.
+  // Số theo hàng "Trùm" Đại Thừa của `docs/KHUNG_HOA_THAN.md` mục 4.1 (1.232.339 / 2.175 / 49.766.400 / cấp 33) cho Ngũ Tổ Tàn Trận (trùm chương 9); ba trùm còn lại theo hệ số của tài liệu đề xuất:
+  // Vạn Kiếm Oán Hồn máu x0,6 / công x0,9 / tu vi x0,6 (cấp 32), Đoạn Thiên Chiến Hồn x0,5 / x0,9 / x0,5 (cấp 31), Cổ Chiến Khôi Tướng x0,35 / x0,85 / x0,35 (cấp 30). `minDanger` tăng cùng `exp` (0,76 / 0,8 / 0,86 / 0,92).
+  // Bộ chiêu ở `bosses.ts`; khi `BOSS_MOVES` tắt trùm chạy như cũ (gồng rồi lao thẳng). Hình tạm mượn khung có sẵn (xem `gen-assets.mjs`) tới khi B vẽ gói riêng.
+  {
+    id: "co_chien_khoi_tuong",
+    name: "Cổ Chiến Khôi Tướng",
+    minDanger: 0.76,
+    hp: 431319,
+    atk: 1849,
+    speed: 110,
+    radius: 30,
+    aggro: 300,
+    attackRange: 58,
+    attackCd: 1500,
+    exp: 17418240,
+    level: 30,
+    color: 0xa8b0bc,
+    boss: true,
+    element: "kim",
+    // Khôi lỗi đội trưởng thời Đoạn Thiên, mũ trụ cắm lông đỏ đã bạc, vẫn đếm quân dưới trướng mỗi sáng, thiếu một con là đi tìm: lao thẳng (gồng 900 ms)
+    behavior: "charger",
+    windupMs: 900,
+  },
+  {
+    id: "doan_thien_chien_hon",
+    name: "Đoạn Thiên Chiến Hồn",
+    minDanger: 0.8,
+    hp: 616170,
+    atk: 1958,
+    speed: 130,
+    radius: 30,
+    aggro: 310,
+    attackRange: 58,
+    attackCd: 1500,
+    exp: 24883200,
+    level: 31,
+    color: 0x6a5fa0,
+    boss: true,
+    element: "kim",
+    // Hồn vị tướng cầm cờ của liên quân, chết đứng trên Kiếm Đài mà tay chưa buông cán cờ; lá cờ rách phần phật gọi quân âm đứng dậy: lao thẳng (gồng 900 ms)
+    behavior: "charger",
+    windupMs: 900,
+  },
+  {
+    id: "van_kiem_oan_hon",
+    name: "Vạn Kiếm Oán Hồn",
+    minDanger: 0.86,
+    hp: 739403,
+    atk: 1958,
+    speed: 120,
+    radius: 34,
+    aggro: 320,
+    attackRange: 62,
+    attackCd: 1600,
+    exp: 29859840,
+    level: 32,
+    color: 0xaac8e8,
+    boss: true,
+    element: "kim",
+    // Oán khí của vạn kiếm tu chết ngày Đoạn Thiên ngấm vào bùn Kiếm Trạch thành một bóng người cao ba trượng, thân cắm kín kiếm gãy, đi tới đâu mặt đầm đóng băng tới đó: lao thẳng (gồng 1 s)
+    behavior: "charger",
+    windupMs: 1000,
+  },
+  {
+    id: "ngu_to_tan_tran",
+    name: "Ngũ Tổ Tàn Trận",
+    minDanger: 0.92,
+    hp: 1232339,
+    atk: 2175,
+    speed: 60,
+    radius: 40,
+    aggro: 340,
+    attackRange: 70,
+    attackCd: 1800,
+    exp: 49766400,
+    level: 33,
+    color: 0xc8a050,
+    boss: true,
+    element: "kim",
+    // Trận nhãn còn sót của đại trận Ngũ Tổ: năm pho tượng đồng năm sắc áo tổ sư cử động cùng một nhịp như một người, gần như đứng yên, mọi đòn là vùng báo trước: lao ngắn (gồng 1 s)
+    behavior: "charger",
+    windupMs: 1000,
+  },
   {
     // Phân thân Linh Hư Yêu Vương (bí cảnh Kim Đan): máu rất thấp, bị hạ nhanh. HÀNH VI DỰ KIẾN (server làm ở T2 / #871, KHÔNG ở bước dữ liệu này): nổ vòng nhỏ sau `ttl` giây kể
     // từ lúc xuất hiện hoặc khi bị hạ, nên phải đánh nhanh hoặc tránh ra; hiện tại là quái cận chiến thường (đúng với `BossAction` `summon`: chưa có nổ).
@@ -1287,6 +1371,11 @@ export const MONSTER_CAP: Record<string, number> = {
   thiet_giap_am_binh: 0,
   am_tuong: 0,
   co_chien_khoi_loi: 0,
+  // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): CHƯA sinh, lát 9-D khai `monsterCap` = 1 ở bản đồ `kiem_trach`
+  co_chien_khoi_tuong: 0,
+  doan_thien_chien_hon: 0,
+  van_kiem_oan_hon: 0,
+  ngu_to_tan_tran: 0,
 };
 /**
  * Loài quái CHỈ do trùm triệu hồi (#887): không sinh ngoài hoang, `exp` 0, không bảng rơi đồ / Linh thạch (`DROP_TABLES` / `COIN_DROPS` KHÔNG có mục), không nhiệm vụ / kiếp
