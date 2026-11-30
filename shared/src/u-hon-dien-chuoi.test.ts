@@ -72,6 +72,18 @@ describe("chuỗi chính chương 8, U Hồn Điện (#1663 lát 8-C)", () => {
     expect(q("hc_mo_than_giu_nuoc").giver).toBe("tho_mo_ho_tam_chi");
   });
 
+  it("lời Lão Đò khớp bước (nit B ở #1695): 8.1 chỉ có bước đạt cảnh giới, không có vật phẩm thư, nên lời nhận KHÔNG dặn 'mang thư' và lời trả không bảo 'mang tới đó' (thư đã gửi từ trước, người chơi chỉ tới nói tên)", () => {
+    const talk = q("u_hon_dien_vong_quan").talk!;
+    expect(q("u_hon_dien_vong_quan").steps.every((st) => st.kind === "reachRealm")).toBe(true);
+    expect(talk.offer.join(" ")).not.toMatch(/mang (thư|theo thư)/);
+    expect(talk.offer.join(" ")).toMatch(/thư ta đã gửi/i);
+    expect(talk.complete.join(" ")).toMatch(/Thư của ta ông ấy đã biết/);
+    // lời trả của nhiệm vụ trước nối sang: bảo đi tìm Phương Hộ, không bảo mang đồ
+    const truoc = q("trieu_khu_mo_rong").talk!.complete.join(" ");
+    expect(truoc).toMatch(/tìm Quan úy Phương Hộ/);
+    expect(truoc).not.toMatch(/mang tới đó/);
+  });
+
   it("bước đúng kịch bản (bản 2): 8.1 reachRealm Hợp Thể sơ kỳ; 8.2 talk Hồ Tam Chỉ -> kill Cửu Tiết Hạt x25 -> talk Thạch Thủ; 8.3 kill Tử Sa Hạt Vương -> kill Hạt Hoàng -> collect mảnh bia chắn cửa x1 -> talk Bằng Thất", () => {
     expect(q("u_hon_dien_vong_quan").steps).toEqual([{ kind: "reachRealm", realm: 7, tier: 0 }]);
     expect(q("u_hon_dien_bia").steps).toEqual([
