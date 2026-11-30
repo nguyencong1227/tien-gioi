@@ -11,6 +11,7 @@ import {
   checkBundleGzip,
   checkTotalJsGzip,
   MAP_FILES_CHUNK_RE,
+  LAZY_UI_CHUNK_RE,
   findStartupChunk,
   checkAtlasTileset,
   checkAiAssets,
@@ -969,6 +970,214 @@ describe("#1283: dữ liệu bản đồ (chunk map-files-*.js) có trần RIÊN
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
+  });
+});
+
+describe("#1702: chunk UI nạp lười (ui-panels-*.js) có trần RIÊNG `lazyUiGzipKb`, tách khỏi trần TỔNG mã JS", () => {
+  const noise = (n: number, seed: number) => {
+    let x = seed;
+    return Buffer.from(
+      Array.from({ length: n }, () => {
+        x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+        return (x >>> 16) & 255;
+      }),
+    );
+  };
+  const withDist = <T>(files: Record<string, number>, fn: (distDir: string) => T): T => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-test-dist-lazyui-"));
+    const assetsDir = path.join(tmpDir, "assets");
+    fs.mkdirSync(assetsDir, { recursive: true });
+    try {
+      let seed = 11;
+      for (const [name, bytes] of Object.entries(files))
+        fs.writeFileSync(path.join(assetsDir, name), noise(bytes, (seed += 17)));
+      return fn(tmpDir);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  };
+  const KB = 1024;
+
+  it("LAZY_UI_CHUNK_RE khớp CHẶT: chỉ `ui-panels-<băm>.js`; tên gần giống KHÔNG được miễn", () => {
+    for (const ok of ["ui-panels-DMwuQVDW.js", "ui-panels-a_b-C.js", "ui-panels-0.js"])
+      expect(LAZY_UI_CHUNK_RE.test(ok), ok).toBe(true);
+    for (const bad of [
+      "ui-panels.js", // không băm
+      "ui-panels-.js", // băm rỗng
+      "ui-panelsx-a.js",
+      "my-ui-panels-a.js", // neo đầu
+      "ui-panels-a.js.map", // neo cuối
+      "ui-panels-a.css",
+      "ui-panels-a b.js",
+      "ui-panel-a.js",
+      "map-files-a.js", // chunk bản đồ không lẫn sang đây
+    ])
+      expect(LAZY_UI_CHUNK_RE.test(bad), bad).toBe(false);
+  });
+
+  it("chunk ui-panels bị LOẠI khỏi tổng mã và kiểm riêng; không khai trần riêng thì KHÔNG miễn trừ gì (fail-safe)", () => {
+    withDist(
+      { "index-a.js": 20 * KB, "phaser-b.js": 40 * KB, "ui-panels-abc.js": 15 * KB },
+      (d) => {
+        const r = checkTotalJsGzip(d, 1000, undefined, 17);
+        expect(r.files.map((f) => f.file)).toEqual(["index-a.js", "phaser-b.js"]);
+        expect(r.lazyUi?.files.map((f) => f.file)).toEqual(["ui-panels-abc.js"]);
+        expect(r.lazyUi?.gzipKb).toBeGreaterThan(14);
+        expect(r.lazyUi?.limitKb).toBe(17);
+        expect(r.lazyUi?.warning).toBeNull();
+        // tổng mã KHÔNG gồm chunk lười: trần sát ngay trên số đo vẫn qua, thấp hơn một chút thì đỏ
+        expect(r.gzipKb).toBeGreaterThan(59);
+        expect(r.gzipKb).toBeLessThan(62);
+        expect(checkTotalJsGzip(d, r.gzipKb, undefined, 17).ok).toBe(true);
+        expect(checkTotalJsGzip(d, r.gzipKb - 0.5, undefined, 17).ok).toBe(false);
+
+        // không truyền trần riêng: chunk lười tính đủ vào tổng (không ai được miễn khi chưa có trần riêng cho nó)
+        const all = checkTotalJsGzip(d, 1000);
+        expect(all.files.map((f) => f.file)).toEqual([
+          "index-a.js",
+          "phaser-b.js",
+          "ui-panels-abc.js",
+        ]);
+        expect(all.lazyUi).toBeNull();
+        expect(all.gzipKb).toBeGreaterThan(r.gzipKb + 14);
+        expect(checkTotalJsGzip(d, r.gzipKb, undefined, undefined).ok).toBe(false);
+      },
+    );
+  });
+
+  it("trần RIÊNG chặn khi vượt (kể cả khi ai đó nhét mã vào chunk lười): đúng bằng trần thì qua (<=)", () => {
+    withDist({ "index-a.js": 10 * KB, "ui-panels-abc.js": 30 * KB }, (d) => {
+      const r = checkTotalJsGzip(d, 1000, undefined, 20);
+      expect(r.ok).toBe(true); // tổng mã không bị ảnh hưởng
+      expect(r.lazyUi?.gzipKb).toBeGreaterThan(20);
+      expect(r.lazyUi?.ok).toBe(false);
+      expect(checkTotalJsGzip(d, 1000, undefined, r.lazyUi!.gzipKb).lazyUi?.ok).toBe(true);
+      expect(checkTotalJsGzip(d, 1000, undefined, r.lazyUi!.gzipKb - 0.5).lazyUi?.ok).toBe(false);
+    });
+  });
+
+  it("tên chunk LẠ (đổi tên / gộp / giả) KHÔNG được miễn: tính đủ vào tổng mã", () => {
+    for (const odd of ["ui-panels.js", "ui-panelsx-a.js", "my-ui-panels-a.js", "ui-panels-.js"]) {
+      withDist({ "index-a.js": 5 * KB, [odd]: 15 * KB }, (d) => {
+        const r = checkTotalJsGzip(d, 1000, undefined, 17);
+        expect(
+          r.files.map((f) => f.file),
+          odd,
+        ).toContain(odd);
+        expect(r.lazyUi?.files, odd).toEqual([]);
+        expect(r.gzipKb, odd).toBeGreaterThan(19); // gồm cả 15 KB của tệp lạ
+        // trần tổng đủ chặt thì tệp lạ làm đỏ (không trốn được bằng cách đổi tên)
+        expect(checkTotalJsGzip(d, 10, undefined, 17).ok, odd).toBe(false);
+      });
+    }
+  });
+
+  it("hai trần riêng độc lập: map-files và ui-panels cùng có mặt, mỗi chunk kiểm với trần của nó", () => {
+    withDist({ "index-a.js": 5 * KB, "map-files-q.js": 6 * KB, "ui-panels-w.js": 8 * KB }, (d) => {
+      const r = checkTotalJsGzip(d, 1000, 7, 9);
+      expect(r.files.map((f) => f.file)).toEqual(["index-a.js"]);
+      expect(r.mapFiles?.files.map((f) => f.file)).toEqual(["map-files-q.js"]);
+      expect(r.lazyUi?.files.map((f) => f.file)).toEqual(["ui-panels-w.js"]);
+      expect(r.mapFiles?.ok).toBe(true);
+      expect(r.lazyUi?.ok).toBe(true);
+      // chunk lười không được so với trần của bản đồ và ngược lại
+      expect(checkTotalJsGzip(d, 1000, 5, 9).lazyUi?.ok).toBe(true);
+      expect(checkTotalJsGzip(d, 1000, 5, 9).mapFiles?.ok).toBe(false);
+      expect(checkTotalJsGzip(d, 1000, 7, 5).lazyUi?.ok).toBe(false);
+      expect(checkTotalJsGzip(d, 1000, 7, 5).mapFiles?.ok).toBe(true);
+    });
+  });
+
+  it("không có chunk ui-panels nào: cảnh báo + tính đủ vào tổng; có thì không cảnh báo", () => {
+    withDist({ "index-a.js": 5 * KB, "phaser-b.js": 5 * KB }, (d) => {
+      const r = checkTotalJsGzip(d, 1000, undefined, 17);
+      expect(r.lazyUi?.warning).toMatch(/Không thấy chunk UI nạp lười/);
+      expect(r.lazyUi?.files).toEqual([]);
+      expect(r.lazyUi?.ok).toBe(true);
+      expect(r.files).toHaveLength(2);
+    });
+    withDist({ "index-a.js": 5 * KB, "ui-panels-q.js": 5 * KB }, (d) => {
+      expect(checkTotalJsGzip(d, 1000, undefined, 17).lazyUi?.warning).toBeNull();
+    });
+  });
+
+  it("checkPerfBudget: `lazyUiGzipKb` trong ngân sách miễn chunk khỏi tổng, vượt trần riêng thì ĐỎ nêu tên chunk, thiếu khai báo thì không miễn", () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "tg-test-lazyui-budget-"));
+    const assetsDir = path.join(tmpRoot, "assets");
+    const packsDir = path.join(tmpRoot, "packs");
+    const budgetPath = path.join(tmpRoot, "perf-budget.json");
+    fs.mkdirSync(assetsDir, { recursive: true });
+    fs.writeFileSync(path.join(assetsDir, "atlas.png"), Buffer.alloc(5000));
+    const budgetOf = (staticPart: Record<string, unknown>) =>
+      JSON.stringify({
+        static: {
+          startupGzipKb: 1000,
+          atlasTilesetKb: 1024,
+          textureMemoryMb: { low: 48, mid: 80, high: 128 },
+          ...staticPart,
+        },
+        packs: { core: { maxKb: 2048 }, map: { maxKb: 2048 }, hdMaxFactor: 3 },
+      });
+    try {
+      withDist({ "index-sample.js": 8 * KB, "ui-panels-xyz.js": 15 * KB }, (distDir) => {
+        const run = () =>
+          checkPerfBudget({
+            budgetPath,
+            distDir,
+            assetsDir,
+            packsDir,
+            manifestPath: path.join(packsDir, "manifest.json"),
+          });
+        // 1. Trần mã chỉ vừa phần mã (~8 KB), chunk lười 15 KB nằm dưới trần riêng 17: XANH
+        fs.writeFileSync(budgetPath, budgetOf({ totalJsGzipKb: 12, lazyUiGzipKb: 17 }));
+        const ok = run();
+        expect(ok.errors).toEqual([]);
+        expect(ok.warnings).toEqual([]);
+        expect(ok.totalJs?.lazyUi?.files.map((f) => f.file)).toEqual(["ui-panels-xyz.js"]);
+        // 2. Trần riêng thấp hơn số đo thật: ĐỎ, nêu tên chunk; trần tổng mã vẫn xanh
+        fs.writeFileSync(budgetPath, budgetOf({ totalJsGzipKb: 12, lazyUiGzipKb: 5 }));
+        const over = run();
+        expect(over.ok).toBe(false);
+        expect(
+          over.errors.some(
+            (e) => e.includes("Chunk UI nạp lười") && e.includes("ui-panels-xyz.js"),
+          ),
+        ).toBe(true);
+        expect(over.errors.some((e) => e.includes("Tổng JS"))).toBe(false);
+        // 3. Ngân sách CHƯA khai báo trần riêng: chunk tính đủ vào tổng mã nên trần 12 KB đỏ (không miễn ngầm)
+        fs.writeFileSync(budgetPath, budgetOf({ totalJsGzipKb: 12 }));
+        const none = run();
+        expect(none.ok).toBe(false);
+        expect(none.errors.some((e) => e.includes("Tổng JS"))).toBe(true);
+        expect(none.totalJs?.lazyUi).toBeNull();
+      });
+      // 4. Có khai báo trần riêng nhưng dist không có chunk: cảnh báo (không phải lỗi)
+      withDist({ "index-sample.js": 8 * KB }, (distDir) => {
+        fs.writeFileSync(budgetPath, budgetOf({ totalJsGzipKb: 100, lazyUiGzipKb: 17 }));
+        const res = checkPerfBudget({
+          budgetPath,
+          distDir,
+          assetsDir,
+          packsDir,
+          manifestPath: path.join(packsDir, "manifest.json"),
+        });
+        expect(res.ok).toBe(true);
+        expect(res.warnings).toHaveLength(1);
+        expect(res.warnings[0]).toMatch(/Không thấy chunk UI nạp lười/);
+      });
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("perf-budget.json thật: nếu có `lazyUiGzipKb` thì là số > 0, nhỏ hơn trần MÃ (không phải chỗ giấu mã thoải mái)", () => {
+    const budget = JSON.parse(
+      fs.readFileSync(path.join(__dirname, "../perf-budget.json"), "utf-8"),
+    ) as { static: Record<string, number> };
+    if (budget.static.lazyUiGzipKb === undefined) return; // chưa có chunk lười (trước P2)
+    expect(typeof budget.static.lazyUiGzipKb).toBe("number");
+    expect(budget.static.lazyUiGzipKb).toBeGreaterThan(0);
+    expect(budget.static.lazyUiGzipKb).toBeLessThan(budget.static.totalJsGzipKb!);
   });
 });
 
