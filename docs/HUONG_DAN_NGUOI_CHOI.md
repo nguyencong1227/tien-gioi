@@ -20,6 +20,7 @@ Mục lục:
 - [PK thách đấu](#pk-thách-đấu)
 - [Tông môn](#tông-môn)
 - [Xã hội: xếp hạng, thành tựu, trùm thế giới](#xã-hội-xếp-hạng-thành-tựu-trùm-thế-giới)
+- [Ba lựa chọn cuối: cánh cửa trời](#ba-lựa-chọn-cuối-cánh-cửa-trời)
 - [Phụ lục: quái theo bậc và bản đồ](#phụ-lục-quái-theo-bậc-và-bản-đồ)
 
 ---
@@ -419,6 +420,61 @@ Bấm nút **Xã hội** trên HUD (điện thoại: trong menu ☰) hoặc phí
 - **Sự kiện:** lịch **trùm thế giới** (giờ Việt Nam). Trước giờ trùm xuất hiện có báo trước; khi trùm đang ở bản đồ đích, đầu màn hình hiện **banner** đếm ngược, máu trùm, phần đóng góp của bạn và danh sách người đóng góp nhiều nhất (bấm để mở / thu gọn). Cần đóng góp đủ ngưỡng mới nhận thưởng; banner cho biết bạn đã đủ điều kiện chưa. Hết sự kiện, banner đổi thành kết quả ít giây.
 
 Nếu bảng Xã hội gặp lỗi ở máy bạn, thêm `?social=0` vào cuối địa chỉ trang để tắt tạm (nút, phím tắt, banner và danh hiệu cùng ẩn) rồi báo cho nhóm.
+
+## Ba lựa chọn cuối: cánh cửa trời
+
+> **Chỉ có ở bản trò chơi đã gồm chương 10** (Độ Kiếp, Thiên Môn Hạ). Bản đang chạy thật có thể chưa có chương này: nếu bạn chưa thấy nút **Cánh cửa** ở HUD thì đó là lẽ thường, không phải lỗi.
+
+Cuối chương 10, lời sấm của cánh cửa trời hỏi người đời sau: **phong tiếp, mở ra, hay đứng nhìn kẻ khác chọn**. Đây là một lựa chọn **của riêng bạn**: nó **không khoá nội dung nào** và **không đổi thế giới chung** (người khác không thấy bản đồ hay quái đổi vì bạn chọn).
+
+### Khi nào chọn được
+
+Bạn chọn được khi đã **TRẢ nhiệm vụ cuối chương 10, "Dưới chân cửa"**, ở **kiếp hiện tại**:
+
+1. Sau nhiệm vụ chính **"Tầm Thiên Hội ra mặt"** (Ninh Tam Sinh), nhận **"Dưới chân cửa"** ở **Lão Đò** (người chở đò Bến Cuối, bản đồ Thiên Môn Hạ). Nhiệm vụ này cần cảnh giới **Độ Kiếp Hậu kỳ**.
+2. Hạ **Tàn Bằng Lão Tổ** rồi **Tàn hồn Yêu Hoàng** dưới chân cửa trời (nên đi đội 3-4 người), rồi quay lại nói chuyện với Lão Đò.
+3. **Trả** nhiệm vụ cho Lão Đò (xem [Nhận, làm, rồi quay về TRẢ](#nhận-làm-rồi-quay-về-trả)).
+
+Ngay khi trả xong, nút **Cánh cửa** hiện trên HUD (điện thoại: trong menu ☰) và hộp **Cánh cửa trời** tự mở **một lần**. Nếu lúc đó bạn đang đọc hộp thoại với NPC, đang ở màn Hoàng Tuyền hoặc đang có hộp chặn đường thì hộp chờ tới khi không còn gì che mới mở.
+
+### Hộp chọn
+
+Hộp có ba nút, mỗi nút kèm một câu tả:
+
+| Nút | Câu tả |
+| --- | --- |
+| **Phong tiếp** | Giữ cánh cửa trời đóng như Ngũ Tổ đã làm: hồn vẫn quay vòng, nhưng Nhân giới còn nguyên linh khí. |
+| **Mở ra** | Đứng về phía Tầm Thiên Hội: cửa mở thì hồn lên được, không phải quay vòng nữa, và linh khí Nhân giới chảy theo. |
+| **Đứng nhìn** | Không chọn thay ai: để kẻ khác chọn, và chấp nhận cánh cửa ra sao thì ra vậy. |
+
+- **Đóng hộp mà không chọn thì KHÔNG ghi gì.** Bấm **✕**, **Để sau (chưa chọn gì)** hoặc phím **Esc**. "Đứng nhìn" là một lựa chọn thật, còn đóng hộp chỉ là chưa chọn.
+- Hộp **chỉ tự mở một lần mỗi lần mở trang**. Muốn mở lại, bấm nút **Cánh cửa** trên HUD: nút còn đó chừng nào bạn còn được chọn.
+- Chọn xong, game báo "Lựa chọn của ngươi đã được ghi lại.", hộp đóng và nút **Cánh cửa** biến mất.
+
+### Mỗi kiếp chọn một lần
+
+- **Mỗi kiếp chỉ chọn được MỘT lần.** Bấm chọn lần nữa trong cùng kiếp sẽ bị từ chối ("Kiếp này ngươi đã chọn rồi; hẹn kiếp sau."). Đang ở Hoàng Tuyền cũng chưa chọn được.
+- Lựa chọn được **lưu vào chân linh**, nên **qua kiếp vẫn còn**: NPC vẫn nhớ, danh hiệu vẫn giữ. Chết do quái (mất kiếp) **không làm mất** lựa chọn.
+- **Đổi ý ở kiếp sau:** sau đầu thai, sổ nhiệm vụ làm lại từ đầu, nên muốn chọn lại bạn phải đi lại tới lúc trả "Dưới chân cửa" ở kiếp mới. Khi đó chọn khác (hoặc chọn lại như cũ) sẽ **ghi đè** lựa chọn hiện tại.
+
+### Phần thưởng
+
+Mỗi lựa chọn cho **một danh hiệu (qua một thành tựu)** và **một Ấn kỷ niệm**:
+
+| Lựa chọn | Thành tựu | Danh hiệu | Ấn kỷ niệm |
+| --- | --- | --- | --- |
+| **Phong tiếp** | Người Giữ Cửa | Phong Thiên | **Ấn Phong Tiếp** (ấn đá xám khắc ổ khoá còn khép) |
+| **Mở ra** | Người Mở Cửa | Khai Thiên | **Ấn Mở Ra** (ấn đồng ám vàng khắc cánh cửa hé một khe sáng) |
+| **Đứng nhìn** | Người Đứng Nhìn | Quan Thiên | **Ấn Đứng Nhìn** (ấn đá dựng ba bậc, trên cùng một ngọn đèn nhỏ) |
+
+- **Danh hiệu** mở trong tab **Thành tựu** của bảng Xã hội (nhóm luân hồi), đeo như danh hiệu khác. Thành tựu này **chỉ cho danh hiệu**, không cộng Duyên. Danh hiệu **giữ mãi**: đổi ý ở kiếp sau thì mở thêm danh hiệu mới, không mất cái cũ.
+- **Ấn kỷ niệm** là vật phẩm cốt truyện để lưu niệm: **không có sức mạnh**, không bán, không rèn, không rơi từ quái (xếp chồng 1). Bạn nhận **MỘT Ấn cho mỗi lựa chọn, ở LẦN ĐẦU bạn chọn lựa chọn đó**: đổi ý sang lựa chọn khác ở kiếp sau thì nhận Ấn của lựa chọn **mới**, còn chọn lại đúng lựa chọn cũ thì **không nhận lại**. Túi đầy thì Ấn **rơi dưới chân bạn** và chỉ bạn nhặt được trước. Ấn nằm trong túi nên theo **luật túi đồ khi đầu thai** (túi trống, xem [Luân hồi và Hoàng Tuyền](#luân-hồi-và-hoàng-tuyền)); danh hiệu và việc "đã nhận Ấn" thì còn.
+
+### NPC nói khác theo lựa chọn
+
+Bốn NPC ở Bến Cuối (Thiên Môn Hạ) **nhớ lựa chọn hiện tại của bạn**: **Lão Đò**, **Ninh Tam Sinh**, **Phong chủ** (lãnh tụ Tầm Thiên Hội) và **Người đếm năm**. Mỗi người có một câu riêng cho từng lựa chọn, hiện ở **dòng đầu** của hộp thoại thường khi bạn nói chuyện. Chưa chọn thì không có câu này. Các NPC khác chưa phản ứng theo lựa chọn.
+
+Chi tiết thiết kế: [docs/THIET_KE_LUA_CHON_CUOI.md](THIET_KE_LUA_CHON_CUOI.md).
 
 ## Phụ lục: quái theo bậc và bản đồ
 
