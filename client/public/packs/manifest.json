@@ -153,6 +153,24 @@
       "bytes": 146243
     },
     {
+      "id": "map:u_hon_dien",
+      "kind": "map",
+      "mapId": "u_hon_dien",
+      "files": [
+        {
+          "path": "map-u_hon_dien/tileset_world.png",
+          "bytes": 19351,
+          "sha256": "3470a8efd6b578e434ea68e229c5d78e974c0742e9602b8260b6144724342d87"
+        },
+        {
+          "path": "map-u_hon_dien/visual.json",
+          "bytes": 128030,
+          "sha256": "e0f596f5633e17889a80da2de715164b226ac12a4019362a24eb76f060ad2e4e"
+        }
+      ],
+      "bytes": 147381
+    },
+    {
       "id": "map:uy_van",
       "kind": "map",
       "mapId": "uy_van",

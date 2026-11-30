@@ -226,6 +226,48 @@
        "value": 1672
       }
      ]
+    },
+    {
+     "id": 11,
+     "name": "trieu_khu_bac",
+     "class": "portal",
+     "x": 1088,
+     "y": 56,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "value": "trieu_khu_bac"
+      },
+      {
+       "name": "name",
+       "value": "Vọng Điện Quan"
+      },
+      {
+       "name": "toMap",
+       "value": "u_hon_dien"
+      },
+      {
+       "name": "toPortal",
+       "value": "u_hon_dien_nam"
+      },
+      {
+       "name": "r",
+       "value": 32
+      },
+      {
+       "name": "safeR",
+       "value": 96
+      },
+      {
+       "name": "spawnX",
+       "value": 1088
+      },
+      {
+       "name": "spawnY",
+       "value": 120
+      }
+     ]
     }
    ]
   }
