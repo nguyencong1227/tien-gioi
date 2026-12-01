@@ -90,13 +90,15 @@ số đo trong lúc chạy, chụp ảnh, tự phát hiện finding. Hiện có 
 | `map-uy-van` | `travel` | Chương 6: qua cổng Hồi Lang Quan (từ Lang Hoang) tới Uy Vân Kinh, tới trạm, giữ W; ảnh 4 mốc | 412x915, 1366x768 |
 | `map-trieu-khu` | `travel` | Chương 7: qua cổng Hồi Kinh Quan (từ Uy Vân Kinh) tới Triều Khư, tới trạm Bến Vong Xuyên, giữ W; ảnh 4 mốc (gieo Luyện Hư) | 412x915, 1366x768 |
 | `map-u-hon-dien` | `travel` | Chương 8: qua cổng Hồi Khư Quan (từ Triều Khư) tới U Hồn Điện, tới trạm Vọng Quan, giữ W; ảnh 4 mốc (gieo Hợp Thể) | 412x915, 1366x768 |
+| `map-kiem-trach` | `travel` | Chương 9: qua cổng từ U Hồn Điện tới Kiếm Trạch, tới trạm (ải Tiểu Phong Quan), giữ W; ảnh 4 mốc (gieo Đại Thừa) | 412x915, 1366x768 |
+| `map-thien-mon-ha` | `travel` | Chương 10: qua cổng Hồi Trạch Quan... (từ Kiếm Trạch) tới Thiên Môn Hạ, tới trạm Bến Cuối, giữ W; ảnh 4 mốc (gieo Độ Kiếp) | 412x915, 1366x768 |
 
 **Bước chương 5-10 (#1469, mục 75; `server/scripts/ai-playtest/chuong-map.ts`):** mỗi bản đồ một bước `map-<id>`. Bộ chơi thử KHÔNG dịch chuyển tức thời giữa bản đồ, nên
 nhân vật được **GIEO** (`StepDef.seed`, `PlaytestServer.seedPlayer`: hồ sơ lưu sẵn như người chơi quay lại, cảnh giới Hóa Thần) cạnh cổng BẮC của bản đồ liền trước
 (`chapterRoute`: tìm cổng có `toMap` = bản đồ đích và cổng đối ứng có thật). Từ đó mọi di chuyển đi bằng phím thật: **đi bộ tới cổng** (`walkToPoint` cho tới khi nút "qua cổng" hiện),
 **F qua cổng** (đường thật: `travel` -> `travelTo` -> vào phòng mới), kiểm vào ĐÚNG bản đồ và đúng chỗ xuất hiện (lệch >= 120 px = `stuck`), **đi bộ tới trạm an toàn** (cảnh phải báo `inTown`),
 rồi giữ W 2 s (đứng im / trôi ngay trong bản đồ mới). Ảnh chụp 4 mốc (`PlayTab.snap`): `-1-truoc-cong`, `-2-moi-toi`, `-3-tram` và ảnh cuối bước.
-**Chưa làm (lát sau):** khu trùm của chương (nhân vật gieo không đủ sức sống sót tới đó và bộ chơi thử không có quyền máy chủ để che chở), hai bản đồ còn lại (Kiếm Trạch, Thiên Môn Hạ) và hộp "Cánh cửa trời" của chương 10.
+**Chưa làm (lát sau):** khu trùm của chương (nhân vật gieo không đủ sức sống sót tới đó và bộ chơi thử không có quyền máy chủ để che chở) và hộp "Cánh cửa trời" của chương 10 (cần hồ sơ gieo có nhiệm vụ chương 10 xong, Độ Kiếp Hậu kỳ).
 
 **Cơ chế chụp ảnh bảng (mục 60.1 / Refs #1297):** Các bước bảng tách biệt hai giai đoạn:
 1. `action`: Nhấn phím thật qua CDP để mở bảng, đợi modal xuất hiện (`modalShown`) và đợi 2 khung hình để render ổn định.
