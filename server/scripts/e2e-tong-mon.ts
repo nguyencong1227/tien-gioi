@@ -580,16 +580,20 @@ async function main() {
         tb.ev(
           `(() => { const li = [...document.querySelectorAll('#sect-tab-hall li.sect-hall-row')].find((x) => x.textContent.includes(${JSON.stringify(needle)})); if (!li) return 'không có hàng'; const b = [...li.querySelectorAll('button')].find((x) => x.textContent === ${JSON.stringify(label)}); if (!b) return 'không có nút'; if (b.disabled) return 'khoá'; b.click(); return 'ok'; })()`,
         );
-      const reopenHall = async () => {
+      const reopenHall = async (extraCond?: string) => {
         // `hall()` đọc ảnh chụp trang ĐANG GIỮ: bấm tab xong đọc ngay (hay `sleep(300)` cố định) đọc ảnh CŨ khi máy chủ / trang còn bận (đo ở một lõi + 2 vòng lặp ăn CPU: 2 / 4 lượt
         // đỏ "Còn đúng 1 lượt và mua được, thực tế left=9"; run CI 46503003135 chỉ xanh ở lần thử lại). `setHall` thay ảnh bằng đối tượng MỚI mỗi lần nhận tin, nên ghi lại tham chiếu
         // cũ rồi chờ tới khi `getSectHall()` KHÁC tham chiếu đó (đã vẽ lại tab, vì `setHall` vẽ ngay khi tab đang mở).
         await tb.ev(`window.__hallBefore = window.__ui.getSectHall(); 1`);
         await press(tb, "sect-tab-btn-overview");
         await press(tb, "sect-tab-btn-hall"); // vào tab Nội vụ xin ảnh chụp mới
+        // Chờ theo NỘI DUNG, không chỉ "tham chiếu khác" (review A ở #1770): một tin `sectHall` sinh TRƯỚC lần mua / lần cộng nhưng tới muộn cũng làm tham chiếu khác. Cống hiến
+        // của B trong ảnh phải bằng ĐÚNG số máy chủ đang giữ (mọi bước trước `reopenHall` đã đổi cống hiến xong, không còn gì đang cộng); `extraCond` (biểu thức chạy trong trang)
+        // thêm điều kiện riêng của chỗ gọi khi bước vừa làm KHÔNG đổi cống hiến (vd số lượt mua còn lại).
+        const wantContrib = memberB()?.contrib ?? 0;
         await tb.waitFor(
-          `window.__ui.getSectHall() !== window.__hallBefore`,
-          "ảnh chụp Nội vụ MỚI từ máy chủ sau khi mở lại tab",
+          `window.__ui.getSectHall() !== window.__hallBefore && (window.__ui.getSectHall()?.me?.contrib ?? 0) === ${wantContrib}${extraCond ? ` && (${extraCond})` : ""}`,
+          `ảnh chụp Nội vụ MỚI từ máy chủ sau khi mở lại tab (cống hiến ${wantContrib}${extraCond ? " + điều kiện riêng" : ""})`,
         );
       };
       await press(tb, "sect-tab-btn-hall");
@@ -901,7 +905,9 @@ async function main() {
             : m,
         ),
       }));
-      await reopenHall();
+      await reopenHall(
+        `(window.__ui.getSectHall()?.shop ?? []).find((e) => e.itemId === ${JSON.stringify(item.itemId)})?.left === 1`,
+      );
       const last = (await hall()).shop.find((e: any) => e.itemId === item.itemId);
       if (last.left !== 1 || last.locked !== null)
         throw new Error(
