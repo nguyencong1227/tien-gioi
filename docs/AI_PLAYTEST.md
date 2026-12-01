@@ -51,7 +51,7 @@ npm run ai-playtest -w server -- --ambush                          # bật AMBUS
 - Server thử là tiến trình Colyseus **thật** dựng từ cây mã hiện tại (`src/index.ts`, KHÔNG
   `NODE_ENV=production`, `DATA_DIR` tạm, cổng ngẫu nhiên — **KHÔNG bao giờ 2567**, KHÔNG cổng dev của dev khác).
 - Tổng thời gian cả bộ ≤ ~15 phút (mỗi bước ~vài giây; `--only` để chạy nhanh).
-- Mọi tiến trình + thư mục tạm được dọn trong `finally` kể cả khi lỗi (kill theo nhóm tiến trình Chrome;
+- Mọi tiến trình + thư mục tạm được dọn trong `finally` kể cả khi lỗi (kill theo nhóm tiến trình Chrome; Trước khi xoá `DATA_DIR` của server thử, `waitDirSettled` (`server-spawn.ts`) đợi thư mục dữ liệu LẶNG (không tệp `.tmp`, chữ ký tệp không đổi 400 ms, tối đa 4 s) rồi xoá hai lần cách 300 ms, để lưu muộn của người chơi còn trong phòng không làm `save failed ... ENOENT` hay tạo lại thư mục `tien-gioi-playtest-data-*` mồ côi ở `/tmp` (#1780).
   **không** `pkill -f` theo tên). Không để cổng nào chiếm sau khi xong.
 
 ---
