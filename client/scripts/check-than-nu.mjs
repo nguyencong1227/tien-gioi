@@ -9,7 +9,8 @@
  *   [3] người chơi khác (`other`) cũng nữ -> `other-nu`; hướng lên / xuống dùng khung ngang (phải / trái);
  *   [4] bị đánh -> `me-nu-hurt-*`, rồi về đứng; gục -> `me-nu-die` dừng ở khung gục cuối `me-nu-die-3` (xác nằm), hồi sinh về đứng;
  *   [5] đổi lại nam -> về chibi `me`, sprite -12;
- *   [6] gói KHÔNG tải được (chặn URL): người nữ giữ dáng chibi, không ngoại lệ.
+ *   [6] gói KHÔNG tải được (chặn URL): người nữ giữ dáng chibi, không ngoại lệ;
+ *   [7] cờ ?than_nam=1 (lát 2, mặc định TẮT): người nam cũng thân Xianxia `me-nam`, người nữ vẫn `me-nu`.
  */
 import http from "node:http";
 import { Buffer } from "node:buffer";
@@ -122,7 +123,7 @@ async function main() {
       await send("Network.enable");
       await send("Network.setBlockedURLs", { urls: blocked ? ["*atlas-than_xianxia*"] : [] });
     };
-    const open = async (vp) => {
+    const open = async (vp, query = "") => {
       await send("Emulation.setDeviceMetricsOverride", {
         width: vp.w,
         height: vp.h,
@@ -130,7 +131,9 @@ async function main() {
         mobile: vp.mobile,
       });
       await evalJs("window.__isOldPage = true");
-      await send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/?duel=mock&debug=1` });
+      await send("Page.navigate", {
+        url: `http://127.0.0.1:${HTTP_PORT}/?duel=mock&debug=1${query}`,
+      });
       const ready = await until(
         async () =>
           Boolean(
@@ -247,7 +250,9 @@ async function main() {
       })()`);
       await until(async () => (await look()).prefix === "me", 5000);
       check((await look()).prefix === "me", "[2b] gói bị gỡ: người nữ tạm về chibi");
-      await evalJs(`window.__scene.applyBodyPack(); 0`);
+      await evalJs(
+        `(() => { const sc = window.__scene; sc.bodyPackTries = new Map(); sc.bodyPackAsking = new Set(); sc.wantBodyPack(); return 0; })()`,
+      );
       await until(async () => (await look()).prefix === "me-nu", 8000);
       l = await look();
       check(
@@ -334,6 +339,49 @@ async function main() {
         `[5] đổi lại nam: về chibi (${JSON.stringify(l)})`,
       );
       await shot("3-nam-chibi.png");
+    }
+
+    // [7] cờ thân nam Xianxia (lát 2, MẶC ĐỊNH TẮT): ?than_nam=1 => người nam cũng thân Xianxia (me-nam), gói nam được xin; người nữ vẫn me-nu
+    console.log("\n=== Cờ ?than_nam=1 (thân nam Xianxia, xem thử) ===");
+    await packBlocked(false);
+    if (await open(VIEWPORTS[0], "&than_nam=1")) {
+      await until(async () => (await look()).prefix === "me-nam", 10000);
+      let l = await look();
+      check(l.prefix === "me-nam", `[7] cờ bật: người nam dùng thân Xianxia (${l.prefix})`);
+      check(
+        l.baseY === -18 && l.extra === 6,
+        `[7] sprite dời lên cho chân chạm bóng (baseY ${l.baseY}, thêm ${l.extra})`,
+      );
+      check(
+        /^me-nam-idle-/.test(l.key ?? "") && l.tex === "atlas-than-xianxia-nam",
+        `[7] hoạt ảnh đứng lấy khung từ gói nam (${l.key} / ${l.tex})`,
+      );
+      check(l.tint === false, `[7] không nhuộm màu (isTinted ${l.tint})`);
+      await shot("4-nam-xianxia.png");
+      await setGender(1);
+      await until(async () => (await look()).prefix === "me-nu", 8000);
+      check((await look()).prefix === "me-nu", "[7] cờ nam bật: người nữ vẫn thân nữ (me-nu)");
+      await setGender(0);
+      await until(async () => (await look()).prefix === "me-nam", 8000);
+      check((await look()).prefix === "me-nam", "[7] đổi lại nam: me-nam");
+      const dmg = await evalJs(`new Promise((resolve) => {
+        const sc = window.__scene, e = sc.players.get(sc.sid), t0 = sc.time.now, seen = [];
+        sc.onDmg({ target: sc.sid, amount: 7, x: sc.predX, y: sc.predY - 20, toPlayer: true });
+        const tick = () => {
+          const key = e.sprite.anims.currentAnim ? e.sprite.anims.currentAnim.key : null;
+          if (seen[seen.length - 1] !== key) seen.push(key);
+          if (sc.time.now - t0 >= 800) return resolve(JSON.stringify(seen));
+          requestAnimationFrame(tick);
+        };
+        tick();
+      })`).then((v) => JSON.parse(v));
+      check(
+        dmg.some((k) => /^me-nam-hurt-/.test(k ?? "")),
+        `[7] trúng đòn: chớp bị đánh nam (${dmg.join(" -> ")})`,
+      );
+    } else {
+      console.log("  ✗ không dựng được người chơi với cờ ?than_nam=1");
+      failures++;
     }
 
     // [6] gói không tải được: người nữ giữ chibi, không ngoại lệ

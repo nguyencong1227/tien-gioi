@@ -164,6 +164,45 @@ describe("playerLook: chọn bộ hoạt ảnh theo giới tính + pháp bào, t
     });
   });
 
+  it("thân nam Xianxia (cờ bật): nam ưu tiên robe-x-nam > me-nam > chibi; cờ TẮT thì ảnh nam Xianxia có sẵn cũng KHÔNG đổi gì", () => {
+    expect(playerLook("me", "", "nam", has("me-nam"), true)).toEqual({
+      prefix: "me-nam",
+      bespokeRobe: false,
+    });
+    expect(playerLook("me", "x", "nam", has("me-nam", "robe-x"), true)).toEqual({
+      prefix: "me-nam",
+      bespokeRobe: false,
+    });
+    expect(playerLook("me", "x", "nam", has("me-nam", "robe-x-nam", "robe-x"), true)).toEqual({
+      prefix: "robe-x-nam",
+      bespokeRobe: true,
+    });
+    // thiếu gói nam: lùi về chibi như cũ
+    expect(playerLook("me", "", "nam", has(), true)).toEqual({ prefix: "me", bespokeRobe: false });
+    expect(playerLook("me", "x", "nam", has("robe-x"), true)).toEqual({
+      prefix: "robe-x",
+      bespokeRobe: true,
+    });
+    // cờ tắt (mặc định)
+    expect(playerLook("me", "", "nam", has("me-nam"))).toEqual({
+      prefix: "me",
+      bespokeRobe: false,
+    });
+    expect(playerLook("me", "", "nam", has("me-nam"), false)).toEqual({
+      prefix: "me",
+      bespokeRobe: false,
+    });
+    // cờ nam KHÔNG ảnh hưởng người nữ
+    expect(playerLook("me", "", "nu", has("me-nam", "me-nu"), true)).toEqual({
+      prefix: "me-nu",
+      bespokeRobe: false,
+    });
+    expect(playerLook("me", "", "nu", has("me-nam"), true)).toEqual({
+      prefix: "me",
+      bespokeRobe: false,
+    });
+  });
+
   it("hậu tố của mọi giới tính khai đủ (thêm giới tính ở shared/ mà quên hậu tố ảnh thì đỏ)", () => {
     for (const g of GENDERS) expect(typeof GENDER_ANIM_SUFFIX[g]).toBe("string");
     expect(GENDER_ANIM_SUFFIX.nam).toBe("");

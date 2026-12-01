@@ -3,6 +3,11 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
 import {
+  BODY_PACKS,
+  XIANXIA_MALE_DEFAULT,
+  bodyPacksWanted,
+  packOfPersona,
+  xianxiaMaleEnabled,
   BAKED_OF_DIR,
   BODY_CELL_H,
   BODY_DIE_FRAMES,
@@ -10,6 +15,7 @@ import {
   BODY_FOOT_Y,
   BODY_FPS,
   BODY_FRAMES,
+  THAN_XIANXIA_NAM_PACK,
   THAN_XIANXIA_PACK,
   bodyAnimSpecs,
   bodyDieFrameName,
@@ -212,14 +218,7 @@ describe("registerBodyAnimations", () => {
   });
 });
 
-// ---- Toàn vẹn của gói trên đĩa ----
-const dir = new URL("../../public/packs/atlas-than_xianxia/", import.meta.url);
-const json = JSON.parse(fs.readFileSync(new URL("atlas.json", dir), "utf8")) as {
-  frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
-  meta: { size: { w: number; h: number } };
-};
-const pngBuf = fs.readFileSync(new URL("atlas.png", dir));
-
+// ---- Toàn vẹn của gói trên đĩa (cả hai gói) ----
 /** Giải mã PNG RGBA 8 bit không xen kẽ (đủ cho tệp do Pillow ghi): trả điểm ảnh phẳng RGBA. */
 function decodePng(buf: Buffer): { w: number; h: number; px: Uint8Array } {
   expect(buf.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
@@ -261,9 +260,20 @@ function decodePng(buf: Buffer): { w: number; h: number; px: Uint8Array } {
   }
   return { w, h, px };
 }
-const decoded = decodePng(pngBuf);
 
-describe("gói atlas-than_xianxia trên đĩa", () => {
+describe.each([
+  { pack: THAN_XIANXIA_PACK, dirName: "atlas-than_xianxia" },
+  { pack: THAN_XIANXIA_NAM_PACK, dirName: "atlas-than_xianxia_nam" },
+])("gói $dirName trên đĩa", ({ pack, dirName }) => {
+  const dir = new URL(`../../public/packs/${dirName}/`, import.meta.url);
+  const json = JSON.parse(fs.readFileSync(new URL("atlas.json", dir), "utf8")) as {
+    frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+    meta: { size: { w: number; h: number } };
+  };
+  const pngBuf = fs.readFileSync(new URL("atlas.png", dir));
+  const decoded = decodePng(pngBuf);
+  const me = pack.personas[0];
+
   const rectOf = (n: string) => json.frames[n].frame;
 
   it("kích thước JSON khớp tiêu đề PNG và trong ngân sách gói atlas (<= 256 KB, <= 1024 px cao)", () => {
@@ -276,10 +286,10 @@ describe("gói atlas-than_xianxia trên đĩa", () => {
   });
 
   it("đủ MỌI khung của MỌI bộ; me-* và other-* dùng CHUNG ô ảnh; không khung thừa", () => {
-    const need = THAN_XIANXIA_PACK.personas.flatMap((p) => bodyFrameNames(p));
+    const need = pack.personas.flatMap((p) => bodyFrameNames(p));
     for (const n of need) expect(json.frames[n], n).toBeDefined();
     expect(Object.keys(json.frames).sort()).toEqual([...need].sort());
-    for (const n of bodyFrameNames("me-nu")) {
+    for (const n of bodyFrameNames(me)) {
       expect(rectOf(n.replace(/^me-/, "other-")), n).toEqual(rectOf(n));
     }
   });
@@ -337,7 +347,7 @@ describe("gói atlas-than_xianxia trên đĩa", () => {
 
   it("viền sắc (alpha chỉ 0 / 255), không khung trống, chỉ dùng bảng <= 28 màu của gói gốc", () => {
     const all = new Set<number>();
-    for (const n of bodyFrameNames("me-nu")) {
+    for (const n of bodyFrameNames(me)) {
       const s = stats(n);
       expect(s.solid, `${n} trống`).toBeGreaterThan(50);
       for (const c of s.colors) all.add(c);
@@ -349,7 +359,7 @@ describe("gói atlas-than_xianxia trên đĩa", () => {
     for (const state of ["idle", "walk"] as const) {
       for (const dir of ["left", "right"] as const) {
         for (let i = 0; i < BODY_FRAMES[state]; i++) {
-          const n = bodyFrameName("me-nu", state, dir, i);
+          const n = bodyFrameName(me, state, dir, i);
           const s = stats(n);
           expect(s.maxY, `${n} chân`).toBeGreaterThanOrEqual(s.h - 4); // chân cách đáy ô <= 3 điểm
           const cx = (s.minX + s.maxX) / 2;
@@ -362,8 +372,8 @@ describe("gói atlas-than_xianxia trên đĩa", () => {
   it("hướng trái là lật gương NƯỚNG của hướng phải (cùng số điểm đặc, từng hàng đối xứng)", () => {
     for (const state of ["idle", "walk", "slash", "hurt"] as const) {
       for (let i = 0; i < BODY_FRAMES[state]; i++) {
-        const r = rectOf(bodyFrameName("me-nu", state, "right", i));
-        const l = rectOf(bodyFrameName("me-nu", state, "left", i));
+        const r = rectOf(bodyFrameName(me, state, "right", i));
+        const l = rectOf(bodyFrameName(me, state, "left", i));
         expect(l.w).toBe(r.w);
         for (let yy = 0; yy < r.h; yy++) {
           for (let xx = 0; xx < r.w; xx++) {
@@ -380,9 +390,9 @@ describe("gói atlas-than_xianxia trên đĩa", () => {
   });
 
   it("khung gục cuối là xác NẰM (rộng hơn cao), nhìn thấy được; khung gục đầu vẫn đứng", () => {
-    const last = stats(bodyDieFrameName("me-nu", BODY_DIE_FRAMES - 1));
+    const last = stats(bodyDieFrameName(me, BODY_DIE_FRAMES - 1));
     expect(last.maxX - last.minX).toBeGreaterThan((last.maxY - last.minY) * 1.5);
-    const first = stats(bodyDieFrameName("me-nu", 0));
+    const first = stats(bodyDieFrameName(me, 0));
     expect(first.maxY - first.minY).toBeGreaterThan(first.maxX - first.minX);
   });
 });
@@ -399,11 +409,11 @@ describe("nối dây thân Xianxia ở WorldScene", () => {
     expect(
       scene.indexOf("this.wantBodyPack();", scene.indexOf("public changeMap(")),
     ).toBeGreaterThan(0);
-    expect(scene).toMatch(/this\.bodyPackTries >= 3/);
+    expect(scene).toMatch(/tries >= 3/);
   });
 
   it("gói về thì dựng hoạt ảnh và làm mới ngoại hình MỌI người chơi (lastEquipKey = undefined)", () => {
-    const at = scene.indexOf("private applyBodyPack()");
+    const at = scene.indexOf("private applyBodyPack(pack: BodyPack)");
     const body = scene.slice(at, scene.indexOf("\n  }\n", at));
     expect(body).toContain("loadBodyAtlas(");
     expect(body).toContain("registerBodyAnimations(");
@@ -421,7 +431,50 @@ describe("nối dây thân Xianxia ở WorldScene", () => {
   });
 
   it("giảm chuyển động: khung xác của thân Xianxia lấy từ texture của gói, không phải atlas chính", () => {
-    expect(scene).toMatch(/bodyOffsets\(prefix\) \? THAN_XIANXIA_PACK\.key : ATLAS_KEY/);
+    expect(scene).toMatch(/packOfPersona\(prefix\)\?\.key \?\? ATLAS_KEY/);
     expect(scene).toContain("e.sprite.setTexture(deadTex, deadFrame);");
+  });
+});
+
+describe("thân NAM Xianxia (lát 2, NV-01): cờ MẶC ĐỊNH TẮT, gói riêng", () => {
+  it("mặc định TẮT (chưa có tick của người dùng): không địa chỉ nào bật thì tắt; đổi mặc định phải là quyết định có chủ ý", () => {
+    expect(XIANXIA_MALE_DEFAULT).toBe(false);
+    expect(xianxiaMaleEnabled("")).toBe(false);
+    expect(xianxiaMaleEnabled("?social=0&than_nam=")).toBe(false);
+    expect(xianxiaMaleEnabled("?than_nam=lung_tung")).toBe(false);
+  });
+
+  it("?than_nam=1 / on / true bật; 0 / off / false tắt (chỉ trong địa chỉ, không nhớ vào localStorage)", () => {
+    for (const v of ["1", "on", "true"]) expect(xianxiaMaleEnabled(`?than_nam=${v}`), v).toBe(true);
+    for (const v of ["0", "off", "false"])
+      expect(xianxiaMaleEnabled(`?than_nam=${v}`), v).toBe(false);
+    const src = fs.readFileSync(new URL("./body-pack.ts", import.meta.url), "utf8");
+    expect(src).not.toMatch(/(local|session)Storage\.(get|set)Item/);
+  });
+
+  it("cờ tắt: chỉ xin gói NỮ (người chơi không tải thêm byte nào); cờ bật: xin cả hai", () => {
+    expect(bodyPacksWanted(false)).toEqual([THAN_XIANXIA_PACK]);
+    expect(bodyPacksWanted(true)).toEqual([THAN_XIANXIA_PACK, THAN_XIANXIA_NAM_PACK]);
+    expect(bodyPacksWanted(true)).toEqual([...BODY_PACKS]);
+  });
+
+  it("hai gói khác tên / khoá / tệp / bộ; packOfPersona chọn đúng gói, id lạ không lọt", () => {
+    expect(new Set(BODY_PACKS.map((p) => p.name)).size).toBe(BODY_PACKS.length);
+    expect(new Set(BODY_PACKS.map((p) => p.key)).size).toBe(BODY_PACKS.length);
+    expect(new Set(BODY_PACKS.flatMap((p) => p.personas)).size).toBe(4);
+    expect(packOfPersona("me-nam")).toBe(THAN_XIANXIA_NAM_PACK);
+    expect(packOfPersona("other-nu")).toBe(THAN_XIANXIA_PACK);
+    for (const k of ["me", "constructor", "__proto__", "", "me-xx"])
+      expect(packOfPersona(k), k).toBeUndefined();
+    expect(bodyOffsets("me-nam")).toEqual(bodyOffsets("me-nu")); // cùng chiều cao ô: cùng độ lệch
+  });
+
+  it("WorldScene: đọc cờ MỘT lần từ địa chỉ, xin gói theo cờ, truyền cờ vào playerLook", () => {
+    const scene = fs.readFileSync(new URL("../scenes/WorldScene.ts", import.meta.url), "utf8");
+    expect(scene).toMatch(
+      /thanNamOn =\s*typeof window !== "undefined" && xianxiaMaleEnabled\(window\.location\.search\)/,
+    );
+    expect(scene).toContain("bodyPacksWanted(this.thanNamOn)");
+    expect(scene).toContain("(k) => this.anims.exists(k), this.thanNamOn)");
   });
 });

@@ -167,6 +167,23 @@
       "bytes": 48658
     },
     {
+      "id": "atlas:than_xianxia_nam",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-than_xianxia_nam/atlas.json",
+          "bytes": 19425,
+          "sha256": "5fe9be2afb2109f37b00d68e9497632085f5fadfe2b886caf630b9152ec959f6"
+        },
+        {
+          "path": "atlas-than_xianxia_nam/atlas.png",
+          "bytes": 30705,
+          "sha256": "d8c5c9120d24cb5471b55db17bf7d5d2ae76e9a9b6e41c1b4c248c13c6d50a7c"
+        }
+      ],
+      "bytes": 50130
+    },
+    {
       "id": "map:am_suong",
       "kind": "map",
       "mapId": "am_suong",

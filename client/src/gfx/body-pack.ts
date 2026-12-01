@@ -26,7 +26,7 @@ export interface BodyPack {
   readonly personas: readonly string[];
 }
 
-/** Gói thân Xianxia: hiện chỉ có thân nữ (lát 1). Thân nam Xianxia (lát 2, NV-01) thêm bộ vào đây SAU khi người dùng đồng ý đổi hình mọi người chơi. */
+/** Gói thân NỮ Xianxia (lát 1, NV-02): luôn được xin lúc vào phòng. */
 export const THAN_XIANXIA_PACK: BodyPack = {
   name: "than_xianxia",
   packId: atlasPackId("than_xianxia"),
@@ -35,6 +35,41 @@ export const THAN_XIANXIA_PACK: BodyPack = {
   json: "atlas-than_xianxia/atlas.json",
   personas: ["me-nu", "other-nu"],
 };
+
+/**
+ * Gói thân NAM Xianxia (lát 2, NV-01 phương án C). Đổi hình của MỌI người chơi nam, nên chỉ được xin và dùng khi cờ thân nam bật (`xianxiaMaleEnabled`): MẶC ĐỊNH TẮT cho tới khi người dùng đồng ý
+ * (A, 1/12: "lát 2 KHÔNG bật khi chưa có tick của người dùng"). Gói tách riêng với gói nữ để người chơi khi cờ tắt không tải thêm byte nào.
+ */
+export const THAN_XIANXIA_NAM_PACK: BodyPack = {
+  name: "than_xianxia_nam",
+  packId: atlasPackId("than_xianxia_nam"),
+  key: "atlas-than-xianxia-nam",
+  image: "atlas-than_xianxia_nam/atlas.png",
+  json: "atlas-than_xianxia_nam/atlas.json",
+  personas: ["me-nam", "other-nam"],
+};
+
+/** Mọi gói thân Xianxia. */
+export const BODY_PACKS: readonly BodyPack[] = [THAN_XIANXIA_PACK, THAN_XIANXIA_NAM_PACK];
+
+/** Giá trị MẶC ĐỊNH của cờ thân nam Xianxia. Đổi sang `true` MỘT dòng này khi người dùng nhắn đồng ý đổi thân nam (questions.md, B 1/12). */
+export const XIANXIA_MALE_DEFAULT = false;
+
+/**
+ * Cờ thân nam Xianxia từ địa chỉ trang (`?than_nam=1` / `on` / `true` bật, `0` / `off` / `false` tắt; không có thì `XIANXIA_MALE_DEFAULT`). Chỉ trong địa chỉ, KHÔNG nhớ vào localStorage (khỏi kẹt cờ ở máy người chơi;
+ * như `?social=` ở `social-tabs.ts`). Dùng để người dùng xem thử trước khi quyết.
+ */
+export function xianxiaMaleEnabled(search: string): boolean {
+  const v = new URLSearchParams(search).get("than_nam");
+  if (v === "1" || v === "on" || v === "true") return true;
+  if (v === "0" || v === "off" || v === "false") return false;
+  return XIANXIA_MALE_DEFAULT;
+}
+
+/** Các gói cần xin lúc vào phòng: thân nữ luôn có; thân nam chỉ khi cờ bật. */
+export function bodyPacksWanted(maleOn: boolean): BodyPack[] {
+  return maleOn ? [...BODY_PACKS] : [THAN_XIANXIA_PACK];
+}
 
 /** Hướng nướng sẵn trong gói. */
 export type BakedDir = "left" | "right";
@@ -93,9 +128,14 @@ export function bodyFrameNames(persona: string): string[] {
   return names;
 }
 
-/** Bộ thuộc gói thân Xianxia (để biết sprite đang dùng thân cao hơn chibi). */
+/** Gói chứa bộ `prefix` (hoặc `undefined` khi là bộ chibi cũ). So khớp CHÍNH XÁC: id lạ như "constructor" không lọt. */
+export function packOfPersona(prefix: string): BodyPack | undefined {
+  return BODY_PACKS.find((p) => p.personas.includes(prefix));
+}
+
+/** Bộ thuộc một gói thân Xianxia (để biết sprite đang dùng thân cao hơn chibi). */
 export function isBodyPersona(prefix: string): boolean {
-  return THAN_XIANXIA_PACK.personas.includes(prefix);
+  return packOfPersona(prefix) !== undefined;
 }
 
 /** Độ lệch riêng của thân Xianxia so với chibi: `baseY` = y của sprite trong root (giữa ô), `extraH` = phần cao thêm trên đầu. `undefined` = bộ chibi cũ (giữ -12, không thêm). */

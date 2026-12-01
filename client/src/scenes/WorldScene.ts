@@ -198,10 +198,13 @@ import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
 import {
-  THAN_XIANXIA_PACK,
   bodyOffsets,
+  bodyPacksWanted,
   loadBodyAtlas,
+  packOfPersona,
   registerBodyAnimations,
+  xianxiaMaleEnabled,
+  type BodyPack,
 } from "../gfx/body-pack";
 import { socialEnabled } from "../social-tabs";
 import { StatusTracker } from "../status-track";
@@ -655,9 +658,12 @@ export class WorldScene extends Phaser.Scene {
   /** Atlas quái (các gói `atlas:hoa_than`, `atlas:luyen_hu`..., `gfx/atlas-overlay.ts`): gói đang xin / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần MỖI gói). */
   private monPackAsking = new Set<string>();
   private monPackTries = new Map<string, number>();
-  /** Gói thân Xianxia (`gfx/body-pack.ts`): đang xin / số lần đã xin trong scene này (lỗi thì xin lại ở lần đổi bản đồ sau, tối đa 3). */
-  private bodyPackAsking = false;
-  private bodyPackTries = 0;
+  /** Gói thân Xianxia (`gfx/body-pack.ts`): đang xin / số lần đã xin MỖI gói trong scene này (lỗi thì xin lại ở lần đổi bản đồ sau, tối đa 3). */
+  private bodyPackAsking = new Set<string>();
+  private bodyPackTries = new Map<string, number>();
+  /** Cờ `?than_nam=1` (lát 2, NV-01; MẶC ĐỊNH TẮT tới khi người dùng đồng ý): bật thì người chơi nam cũng dùng thân Xianxia. Đọc MỘT lần (đổi cờ phải tải lại trang). */
+  private readonly thanNamOn =
+    typeof window !== "undefined" && xianxiaMaleEnabled(window.location.search);
   /** Số lần đã làm mờ chuyển từ nền cũ sang lớp hình (công khai cho script kiểm `?debug`). */
   visualFades = 0;
   /** Ánh sáng môi trường + vignette (M5.3 #332 bước 2b): hai ảnh phủ cố định theo màn hình, hiện theo hồ sơ chất lượng. */
@@ -2484,26 +2490,28 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Xin gói thân người chơi Xianxia (`atlas:than_xianxia`). Không chặn gì: thiếu gói thì người chơi giữ dáng chibi (`playerLook` lùi về). Mỗi lúc một lần xin; lỗi thì lần đổi bản đồ sau xin lại (tối đa 3).
-   * Đã có texture thì thôi.
+   * Xin các gói thân người chơi Xianxia (`atlas:than_xianxia` luôn; `atlas:than_xianxia_nam` chỉ khi cờ `?than_nam` bật). Không chặn gì: thiếu gói thì người chơi giữ dáng chibi (`playerLook` lùi về).
+   * Mỗi gói một lần xin tại một thời điểm; lỗi thì lần đổi bản đồ sau xin lại (tối đa 3 lần mỗi gói). Đã có texture thì thôi.
    */
   private wantBodyPack() {
-    const pack = THAN_XIANXIA_PACK;
-    if (this.bodyPackAsking || this.bodyPackTries >= 3 || this.textures.exists(pack.key)) return;
-    this.bodyPackAsking = true;
-    this.bodyPackTries++;
-    void packs()
-      .ensure(pack.packId)
-      .then((res) => {
-        this.bodyPackAsking = false;
-        if (!this.sys.isActive()) return;
-        if (res === "loaded" || res === "cached") this.applyBodyPack();
-      });
+    for (const pack of bodyPacksWanted(this.thanNamOn)) {
+      const tries = this.bodyPackTries.get(pack.name) ?? 0;
+      if (this.bodyPackAsking.has(pack.name) || tries >= 3 || this.textures.exists(pack.key))
+        continue;
+      this.bodyPackAsking.add(pack.name);
+      this.bodyPackTries.set(pack.name, tries + 1);
+      void packs()
+        .ensure(pack.packId)
+        .then((res) => {
+          this.bodyPackAsking.delete(pack.name);
+          if (!this.sys.isActive()) return;
+          if (res === "loaded" || res === "cached") this.applyBodyPack(pack);
+        });
+    }
   }
 
-  /** Gói đã sẵn sàng: nạp texture atlas, dựng hoạt ảnh các bộ trong gói, rồi làm mới ngoại hình MỌI người chơi đang có mặt (người Nữ đã vào trước khi gói về đổi từ chibi sang thân mới). */
-  private applyBodyPack() {
-    const pack = THAN_XIANXIA_PACK;
+  /** Gói đã sẵn sàng: nạp texture atlas, dựng hoạt ảnh các bộ trong gói, rồi làm mới ngoại hình MỌI người chơi đang có mặt (người đã vào trước khi gói về đổi từ chibi sang thân mới). */
+  private applyBodyPack(pack: BodyPack) {
     const p = packs();
     const imageUrl = p.fileUrl(pack.packId, pack.image);
     const jsonUrl = p.fileUrl(pack.packId, pack.json);
@@ -3678,7 +3686,7 @@ export class WorldScene extends Phaser.Scene {
     const animKey = playerAnimKey(prefix, state, dir);
     // Giảm chuyển động: gục KHÔNG phát 4 khung đổ xuống, chỉ hiện thẳng khung xác nằm lại (nit của A ở #346)
     const deadFrame = `${prefix}-die-${PLAYER_DIE_FRAMES - 1}`;
-    const deadTex = bodyOffsets(prefix) ? THAN_XIANXIA_PACK.key : ATLAS_KEY; // khung xác của thân Xianxia nằm trong gói, không ở atlas chính
+    const deadTex = packOfPersona(prefix)?.key ?? ATLAS_KEY; // khung xác của thân Xianxia nằm trong gói của bộ đó, không ở atlas chính
     if (
       state === "die" &&
       animReducedMotion() &&
@@ -3713,7 +3721,7 @@ export class WorldScene extends Phaser.Scene {
     e.lastEquipKey = equipKey;
 
     // 1. Pháp bào + giới tính: ưu tiên bộ frame vẽ sẵn trong atlas (robe-<id>[-nu]), không có thì thân (me[-nu]) nhuộm màu; thiếu ảnh nữ thì lùi về dáng nam
-    const look = playerLook(who, robe, gender, (k) => this.anims.exists(k));
+    const look = playerLook(who, robe, gender, (k) => this.anims.exists(k), this.thanNamOn);
     e.animPrefix = look.prefix;
     // Thân Xianxia cao hơn chibi: dời sprite lên cho chân vẫn chạm bóng, thanh máu lên theo; KHÔNG nhuộm màu pháp bào (nhân màu lên thân vẽ sẵn làm tối / lệch màu; áo riêng theo NV-03 sau)
     const body = bodyOffsets(look.prefix);
