@@ -7,7 +7,7 @@
  * Hai nguồn của một khoá PHẢI cùng lưới ô (`frameWidth` x `frameHeight`) và cùng ngữ nghĩa (`HUONG_DO_HOA_MOI.md` mục 10: ô 16 px phóng x2 = `TILE` 32, autotile 47 ô, một ảnh tileset gộp, đùn mép 1 px),
  * nếu không thì thay giữa chừng làm vỡ bố cục: `privateArtViolations` kiểm bảng với lưới của hình thay thế.
  *
- * Hiện CẢ HAI bảng RỖNG: chưa chọn hình (chờ G kiểm giấy phép từng gói và người dùng tải gói), bộ nạp đã sẵn sàng và có test bằng bảng tiêm.
+ * Hiện `PRIVATE_ART` chỉ có thân NPC Wuxia (ba NPC); `PRIVATE_MAP_PACKS` vẫn RỖNG (gói NPC không chặn màn chuyển cảnh: tải lười, NPC đổi thân khi gói về).
  */
 import { TILE } from "@tien-gioi/shared";
 import type { PackController } from "./packs";
@@ -23,8 +23,27 @@ export interface PrivateArtEntry {
   frameHeight: number;
 }
 
-/** Khoá texture -> tệp gói riêng. Rỗng cho tới khi chọn hình. */
-export const PRIVATE_ART: Readonly<Record<string, PrivateArtEntry>> = {};
+/**
+ * Thân NPC từ **Wuxia RTS Pixel Lite (DQYYY)** (gói riêng, NPC-02 / NPC-05 / NPC-08 "B cho thân", người dùng duyệt 1/12/2026): gói `wuxia_npc`, MỖI NPC một ảnh PNG 36 x 42 (đúng cỡ khung chibi
+ * `npc-<id>` của atlas chính nên không đổi bố cục / vị trí tên). Dựng bằng `client/scripts/art/dung-than-npc-wuxia.py` (đọc `/mnt/data/assets-private/src`, ghi `/mnt/data/assets-private/dist/wuxia_npc`,
+ * TỪ CHỐI ghi trong kho mã). Khoá = `npc-<id>`; thiếu gói / tải lỗi / sai cỡ thì NPC giữ thân chibi hiện tại.
+ */
+export const PRIVATE_NPC_PACK = "wuxia_npc";
+export const PRIVATE_NPC_IDS: readonly string[] = ["duoc_su", "lai_buon", "lai_buon_suong"];
+export const PRIVATE_NPC_FRAME: readonly [number, number] = [36, 42];
+
+/** Khoá texture -> tệp gói riêng. */
+export const PRIVATE_ART: Readonly<Record<string, PrivateArtEntry>> = Object.fromEntries(
+  PRIVATE_NPC_IDS.map((id) => [
+    `npc-${id}`,
+    {
+      pack: PRIVATE_NPC_PACK,
+      path: `${id}.png`,
+      frameWidth: PRIVATE_NPC_FRAME[0],
+      frameHeight: PRIVATE_NPC_FRAME[1],
+    } satisfies PrivateArtEntry,
+  ]),
+);
 
 /**
  * Lưới ô (rộng, cao) của HÌNH THAY THẾ cho mỗi khoá có thể có trong `PRIVATE_ART` (`privateArtViolations(PRIVATE_ART, PRIVATE_ART_FALLBACK_GRID)` PHẢI rỗng,
@@ -33,6 +52,8 @@ export const PRIVATE_ART: Readonly<Record<string, PrivateArtEntry>> = {};
  */
 export const PRIVATE_ART_FALLBACK_GRID: Readonly<Record<string, readonly [number, number]>> = {
   tileset: [TILE, TILE],
+  // hình thay thế của NPC = khung chibi `npc-<id>` của atlas chính (36 x 42; test `private-npc.test.ts` đối chiếu atlas thật)
+  ...Object.fromEntries(PRIVATE_NPC_IDS.map((id) => [`npc-${id}`, PRIVATE_NPC_FRAME])),
 };
 
 /** Bản đồ -> các gói riêng cần có lúc dựng cảnh (chờ cùng hạn với gói bản đồ). Rỗng cho tới khi chọn hình. */
