@@ -266,7 +266,7 @@ KHÔNG commit rồi `git checkout --` khôi phục). Đã chứng minh cho #1194
 | M3: chỗ xuất hiện kỳ vọng của `chapterRoute` lệch +300 px | ĐỎ `stuck`: "qua cổng nhưng không ở chỗ xuất hiện lang_hoang (2380,3344), lệch 300 px" | qua cổng sai chỗ |
 | M4: tâm trạm kỳ vọng lệch 600 px về bắc | ĐỎ `timeout`: "không đi tới được trạm Tuyết Đao Quan trong 25000ms" | đường tới trạm hỏng |
 
-Bản thật: 6 / 6 lượt xanh (24 lượt bước × khung; `--cpu-throttle` 1, 4, 8 mỗi mức 2 lượt, một lõi, tải máy cao; `fps.min` 5-20 nhưng KHÔNG báo `stall`). `chuong-map.test.ts` (26 ca) canh dữ liệu cổng / chỗ xuất hiện của cả sáu bản đồ. **Lưu ý:** `play.ts` luôn thoát mã 0 kể cả khi bước đỏ (kết quả nằm ở `manifest.json`, `summary.failed`); nối nightly sau này phải đọc manifest chứ không dựa mã thoát.
+Bản thật: 6 / 6 lượt xanh (24 lượt bước × khung; `--cpu-throttle` 1, 4, 8 mỗi mức 2 lượt, một lõi, tải máy cao; `fps.min` 5-20 nhưng KHÔNG báo `stall`). `chuong-map.test.ts` (26 ca) canh dữ liệu cổng / chỗ xuất hiện của cả sáu bản đồ. **Mã thoát (#1780):** `play.ts` thoát **1** khi có bước đỏ (`summary.failed > 0`) hoặc không chạy bước nào (gõ sai `--only` / `--viewports`), ngược lại **0** (hàm thuần `exitCodeOf` ở `manifest.ts`, test đột biến ở `manifest.test.ts`); lỗi hệ thống (không dựng được server / Chrome, manifest sai hợp đồng) cũng thoát 1. Finding như `stall` KHÔNG làm bước đỏ nên không đổi mã thoát. Cần mã thoát đúng để nối nightly.
 
 Bốn đột biến **bắt buộc** của mục 60.1 (gieo lỗi thật rồi chạy harness) — drift / stall / closed-fail /
 console-error — được chứng minh gián tiếp qua các detector thuần trên (mỗi detector là "răng" bắt đúng

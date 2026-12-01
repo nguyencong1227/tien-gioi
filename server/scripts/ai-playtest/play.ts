@@ -27,6 +27,7 @@ import { chapterRoute } from "./chuong-map";
 import {
   DEFAULT_VIEWPORTS,
   validateManifest,
+  exitCodeOf,
   currentCommit,
   pickViewports,
   type Manifest,
@@ -1003,6 +1004,17 @@ async function main() {
     console.log(
       `\n✓ manifest hợp lệ: ${results.length} bước, ${failed} lỗi, ${findings} findings → ${path.relative(repoRoot, outDir)}`,
     );
+    // Mã thoát theo kết quả (#1780): 1 khi có bước đỏ hoặc không chạy bước nào (nối nightly cần mã thoát đúng)
+    process.exitCode = exitCodeOf(manifest.summary);
+    if (process.exitCode !== 0)
+      console.error(
+        results.length === 0
+          ? "✗ KHÔNG chạy bước nào (kiểm --only / --viewports)"
+          : `✗ ${failed} / ${results.length} bước ĐỎ: ${results
+              .filter((r) => !r.ok)
+              .map((r) => `${r.id}@${r.viewport}`)
+              .join(", ")}`,
+      );
   } finally {
     killChrome(chrome.proc);
     await server.close();
