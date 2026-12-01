@@ -40,6 +40,7 @@ npm run ai-playtest -w server -- --ambush                          # bật AMBUS
 | Tham số | Ý nghĩa |
 |---|---|
 | `--only <id,id,...>` | Chỉ chạy các bước có `id` này (danh sách `id` ở mục 3). |
+| `--scenario <nhóm,...>` | Chỉ chạy các bước thuộc các nhóm này (cột `scenario` ở mục 3: `enter`, `move`, `panels`, `quests`, `travel`, `dialogs`); cùng `--only` thì GIAO nhau (`select.ts`). Dùng để chia bộ thành vài script nhỏ cho nightly (#1780). Nhóm / id lạ => không bước nào chạy. |
 | `--viewports <w x h,...>` | Chỉ chạy các khung này (danh sách ở mục 4). |
 | `--out <dir>` | Thư mục kết quả (mặc định `tmp/ai-playtest/<ngày>-<sha ngắn>/`, đã bỏ qua git). |
 | `--png` | Ảnh chụp PNG thay JPEG q85 (mặc định JPEG để nhẹ cho bước AI đọc). |
