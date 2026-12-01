@@ -254,6 +254,17 @@ KHÔNG commit rồi `git checkout --` khôi phục). Đã chứng minh cho #1194
 | `validateManifest` (`manifest.ts`) | bỏ kiểm `summary.steps !== steps.length` | 1 | summary đếm sai |
 | `pickViewports` (`manifest.ts`) | trả `allViewports` bỏ qua `step.viewports` | 2 | mã chết / sai khung |
 
+**Đột biến cho bước chương 5-6 (#1469, đầu cuối: máy chủ thật + Chrome thật; commit mã thật TRƯỚC, mỗi ca `git checkout --` hoàn tác).** Chạy `--only map-lang-hoang --viewports 1366x768`, một lõi (`taskset -c 0`):
+
+| Đột biến | Kết quả bước | Bắt được |
+|---|---|---|
+| M1: `planTravel` (`server/src/systems/travel.ts`) từ chối mọi lần qua cổng | ĐỎ `timeout`: "Hết thời gian chờ (30000ms) qua cổng tới lang_hoang" | qua cổng hỏng |
+| M2: `applyInputs` (`movement.ts`) không cho di chuyển ở `lang_hoang` | ĐỎ `timeout`: "không đi tới được trạm Tuyết Đao Quan trong 25000ms" | bản đồ mới đi không được |
+| M3: chỗ xuất hiện kỳ vọng của `chapterRoute` lệch +300 px | ĐỎ `stuck`: "qua cổng nhưng không ở chỗ xuất hiện lang_hoang (2380,3344), lệch 300 px" | qua cổng sai chỗ |
+| M4: tâm trạm kỳ vọng lệch 600 px về bắc | ĐỎ `timeout`: "không đi tới được trạm Tuyết Đao Quan trong 25000ms" | đường tới trạm hỏng |
+
+Bản thật: 6 / 6 lượt xanh (24 lượt bước × khung; `--cpu-throttle` 1, 4, 8 mỗi mức 2 lượt, một lõi, tải máy cao; `fps.min` 5-20 nhưng KHÔNG báo `stall`). `chuong-map.test.ts` (26 ca) canh dữ liệu cổng / chỗ xuất hiện của cả sáu bản đồ. **Lưu ý:** `play.ts` luôn thoát mã 0 kể cả khi bước đỏ (kết quả nằm ở `manifest.json`, `summary.failed`); nối nightly sau này phải đọc manifest chứ không dựa mã thoát.
+
 Bốn đột biến **bắt buộc** của mục 60.1 (gieo lỗi thật rồi chạy harness) — drift / stall / closed-fail /
 console-error — được chứng minh gián tiếp qua các detector thuần trên (mỗi detector là "răng" bắt đúng
 lỗi đó); chạy thật trên Chrome để xác nhận đầu cuối để lại cho lượt bổ sung kịch bản đầy đủ.
@@ -265,6 +276,7 @@ lỗi đó); chạy thật trên Chrome để xác nhận đầu cuối để l�
 Danh sách các báo động **không phải lỗi thật** mà bộ chạy có thể phát ra, ghi lại để bước AI chấm ảnh
 không tính là lỗi:
 
+- **FPS min thấp (5-20) khi máy tải / `--cpu-throttle`:** `stallFinding` chỉ báo khi `fpsMin >= 900`, nên khung CHẬM không phải `stall` (đo ở bước chương 5-6: min 5-20 vẫn xanh).
 - **FPS min = 0** khi bước quá ngắn / chưa kịp chạy rAF → `metrics.fps.min` kẹp về 0 ("không đo được",
   KHÔNG phải stall); `stallFinding` chỉ báo khi `fpsMin >= 900`.
 - **`console WARN` "onMessage() not registered"** lúc vào phòng (colyseus.js) — đã gom vào
