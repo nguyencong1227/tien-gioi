@@ -6,6 +6,7 @@ import {
   MANIFEST_SCHEMA,
   type Manifest,
   validateManifest,
+  exitCodeOf,
   pickViewports,
   DEFAULT_VIEWPORTS,
 } from "./manifest";
@@ -254,5 +255,24 @@ describe("pickViewports — chọn khung hình cho bước chạy", () => {
   it("step.viewports chứa một phần ID không tồn tại: chỉ lấy các ID hợp lệ", () => {
     const vps = pickViewports({ viewports: ["360x640", "khong_co_that"] });
     expect(vps.map((v) => v.id)).toEqual(["360x640"]);
+  });
+});
+
+describe("exitCodeOf: mã thoát của lượt chơi thử (#1780)", () => {
+  it("có bước và không bước nào đỏ: 0", () => {
+    expect(exitCodeOf({ steps: 4, failed: 0 })).toBe(0);
+  });
+  it("một bước đỏ: 1", () => {
+    expect(exitCodeOf({ steps: 4, failed: 1 })).toBe(1);
+  });
+  it("mọi bước đỏ: 1", () => {
+    expect(exitCodeOf({ steps: 4, failed: 4 })).toBe(1);
+  });
+  it("không chạy bước nào (gõ sai --only): 1, KHÔNG xanh giả", () => {
+    expect(exitCodeOf({ steps: 0, failed: 0 })).toBe(1);
+  });
+  it("chỉ nhìn steps / failed: findings / lỗi console không làm đổi mã (stall không làm bước đỏ)", () => {
+    const withExtras = { steps: 2, failed: 0, consoleErrors: 3, findings: 5 };
+    expect(exitCodeOf(withExtras)).toBe(0);
   });
 });

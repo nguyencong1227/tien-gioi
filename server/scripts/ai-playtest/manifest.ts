@@ -127,6 +127,14 @@ export interface ManifestSummary {
   findings: number;
 }
 
+/**
+ * Mã thoát của một lượt chạy (nối nightly cần mã thoát đúng, #1780): **1** khi có bước đỏ (`failed > 0`) HOẶC không chạy bước nào (gõ sai `--only` / `--viewports` ra lượt xanh giả),
+ * ngược lại **0**. THUẦN; `findings` KHÔNG tính (một finding như `stall` không làm bước đỏ, theo `runStep`). Test đột biến ở `manifest.test.ts`.
+ */
+export function exitCodeOf(summary: Pick<ManifestSummary, "steps" | "failed">): 0 | 1 {
+  return summary.steps === 0 || summary.failed > 0 ? 1 : 0;
+}
+
 export interface Manifest {
   schema: string;
   /** commit SHA của main mà server thử được dựng từ. */
