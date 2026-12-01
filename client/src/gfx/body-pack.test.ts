@@ -1,9 +1,13 @@
 // Gói thân người chơi Xianxia (`gfx/body-pack.ts`, `atlas:than_xianxia`, NV-02): phần thuần + bộ nạp bằng cảnh giả + toàn vẹn của gói trên đĩa (`client/public/packs/atlas-than_xianxia/`).
 import fs from "node:fs";
 import zlib from "node:zlib";
+import { ITEM_BY_ID } from "@tien-gioi/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
+  AO_XIANXIA_PACK,
   BODY_PACKS,
+  XIANXIA_ROBE_IDS,
+  robePackFor,
   XIANXIA_MALE_DEFAULT,
   bodyPacksWanted,
   packOfPersona,
@@ -261,10 +265,35 @@ function decodePng(buf: Buffer): { w: number; h: number; px: Uint8Array } {
   return { w, h, px };
 }
 
+/** Giải mã atlas của một gói + cắt một khung theo tên (điểm RGBA phẳng). */
+function decodeSheet(dirName: string) {
+  const dir = new URL(`../../public/packs/${dirName}/`, import.meta.url);
+  const frames = JSON.parse(fs.readFileSync(new URL("atlas.json", dir), "utf8")).frames as Record<
+    string,
+    { frame: { x: number; y: number; w: number; h: number } }
+  >;
+  const d = decodePng(fs.readFileSync(new URL("atlas.png", dir)));
+  return {
+    crop(name: string): Uint8Array {
+      const { x, y, w, h } = frames[name].frame;
+      const out = new Uint8Array(w * h * 4);
+      for (let yy = 0; yy < h; yy++) {
+        for (let xx = 0; xx < w; xx++) {
+          const i = ((y + yy) * d.w + x + xx) * 4;
+          out.set(d.px.subarray(i, i + 4), (yy * w + xx) * 4);
+        }
+      }
+      return out;
+    },
+  };
+}
+
 describe.each([
-  { pack: THAN_XIANXIA_PACK, dirName: "atlas-than_xianxia" },
-  { pack: THAN_XIANXIA_NAM_PACK, dirName: "atlas-than_xianxia_nam" },
-])("gói $dirName trên đĩa", ({ pack, dirName }) => {
+  { pack: THAN_XIANXIA_PACK, dirName: "atlas-than_xianxia", maxColors: 28 },
+  { pack: THAN_XIANXIA_NAM_PACK, dirName: "atlas-than_xianxia_nam", maxColors: 28 },
+  // gói ÁO: bảng dốc + hoạ tiết + viền của ba áo (mỗi áo vài chục màu), không còn bị bó ở 28 màu của thân gốc
+  { pack: AO_XIANXIA_PACK, dirName: "atlas-ao_xianxia", maxColors: 80 },
+])("gói $dirName trên đĩa", ({ pack, dirName, maxColors }) => {
   const dir = new URL(`../../public/packs/${dirName}/`, import.meta.url);
   const json = JSON.parse(fs.readFileSync(new URL("atlas.json", dir), "utf8")) as {
     frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
@@ -273,6 +302,7 @@ describe.each([
   const pngBuf = fs.readFileSync(new URL("atlas.png", dir));
   const decoded = decodePng(pngBuf);
   const me = pack.personas[0];
+  const allPersonas = pack.personas;
 
   const rectOf = (n: string) => json.frames[n].frame;
 
@@ -345,48 +375,50 @@ describe.each([
     return { w, h, minX, maxX, minY, maxY, solid, colors };
   };
 
-  it("viền sắc (alpha chỉ 0 / 255), không khung trống, chỉ dùng bảng <= 28 màu của gói gốc", () => {
+  it("viền sắc (alpha chỉ 0 / 255), không khung trống, không quá số màu của gói (thân: <= 28 màu của gói gốc)", () => {
     const all = new Set<number>();
-    for (const n of bodyFrameNames(me)) {
+    for (const n of allPersonas.flatMap((p) => bodyFrameNames(p))) {
       const s = stats(n);
       expect(s.solid, `${n} trống`).toBeGreaterThan(50);
       for (const c of s.colors) all.add(c);
     }
-    expect(all.size).toBeLessThanOrEqual(28);
+    expect(all.size).toBeLessThanOrEqual(maxColors);
   });
 
   it("thân đứng sát đáy ô và căn GIỮA ngang ở các khung đứng / đi (kiếm vung ở khung chém thì không đối xứng)", () => {
-    for (const state of ["idle", "walk"] as const) {
-      for (const dir of ["left", "right"] as const) {
-        for (let i = 0; i < BODY_FRAMES[state]; i++) {
-          const n = bodyFrameName(me, state, dir, i);
-          const s = stats(n);
-          expect(s.maxY, `${n} chân`).toBeGreaterThanOrEqual(s.h - 4); // chân cách đáy ô <= 3 điểm
-          const cx = (s.minX + s.maxX) / 2;
-          expect(Math.abs(cx - s.w / 2), `${n} lệch giữa`).toBeLessThanOrEqual(6);
+    for (const me of allPersonas)
+      for (const state of ["idle", "walk"] as const) {
+        for (const dir of ["left", "right"] as const) {
+          for (let i = 0; i < BODY_FRAMES[state]; i++) {
+            const n = bodyFrameName(me, state, dir, i);
+            const s = stats(n);
+            expect(s.maxY, `${n} chân`).toBeGreaterThanOrEqual(s.h - 4); // chân cách đáy ô <= 3 điểm
+            const cx = (s.minX + s.maxX) / 2;
+            expect(Math.abs(cx - s.w / 2), `${n} lệch giữa`).toBeLessThanOrEqual(6);
+          }
         }
       }
-    }
   });
 
   it("hướng trái là lật gương NƯỚNG của hướng phải (cùng số điểm đặc, từng hàng đối xứng)", () => {
-    for (const state of ["idle", "walk", "slash", "hurt"] as const) {
-      for (let i = 0; i < BODY_FRAMES[state]; i++) {
-        const r = rectOf(bodyFrameName(me, state, "right", i));
-        const l = rectOf(bodyFrameName(me, state, "left", i));
-        expect(l.w).toBe(r.w);
-        for (let yy = 0; yy < r.h; yy++) {
-          for (let xx = 0; xx < r.w; xx++) {
-            const ir = ((r.y + yy) * decoded.w + (r.x + xx)) * 4;
-            const il = ((l.y + yy) * decoded.w + (l.x + (r.w - 1 - xx))) * 4;
-            expect(decoded.px[il + 3]).toBe(decoded.px[ir + 3]);
-            if (decoded.px[ir + 3] === 255) {
-              expect(decoded.px[il]).toBe(decoded.px[ir]);
+    for (const me of allPersonas)
+      for (const state of ["idle", "walk", "slash", "hurt"] as const) {
+        for (let i = 0; i < BODY_FRAMES[state]; i++) {
+          const r = rectOf(bodyFrameName(me, state, "right", i));
+          const l = rectOf(bodyFrameName(me, state, "left", i));
+          expect(l.w).toBe(r.w);
+          for (let yy = 0; yy < r.h; yy++) {
+            for (let xx = 0; xx < r.w; xx++) {
+              const ir = ((r.y + yy) * decoded.w + (r.x + xx)) * 4;
+              const il = ((l.y + yy) * decoded.w + (l.x + (r.w - 1 - xx))) * 4;
+              expect(decoded.px[il + 3]).toBe(decoded.px[ir + 3]);
+              if (decoded.px[ir + 3] === 255) {
+                expect(decoded.px[il]).toBe(decoded.px[ir]);
+              }
             }
           }
         }
       }
-    }
   });
 
   it("khung gục cuối là xác NẰM (rộng hơn cao), nhìn thấy được; khung gục đầu vẫn đứng", () => {
@@ -455,13 +487,14 @@ describe("thân NAM Xianxia (lát 2, NV-01): cờ MẶC ĐỊNH TẮT, gói riê
   it("cờ tắt: chỉ xin gói NỮ (người chơi không tải thêm byte nào); cờ bật: xin cả hai", () => {
     expect(bodyPacksWanted(false)).toEqual([THAN_XIANXIA_PACK]);
     expect(bodyPacksWanted(true)).toEqual([THAN_XIANXIA_PACK, THAN_XIANXIA_NAM_PACK]);
-    expect(bodyPacksWanted(true)).toEqual([...BODY_PACKS]);
+    expect(bodyPacksWanted(true)).not.toContain(AO_XIANXIA_PACK); // gói áo tải lười, không xin lúc vào phòng
+    expect(bodyPacksWanted(false)).not.toContain(AO_XIANXIA_PACK);
   });
 
   it("hai gói khác tên / khoá / tệp / bộ; packOfPersona chọn đúng gói, id lạ không lọt", () => {
     expect(new Set(BODY_PACKS.map((p) => p.name)).size).toBe(BODY_PACKS.length);
     expect(new Set(BODY_PACKS.map((p) => p.key)).size).toBe(BODY_PACKS.length);
-    expect(new Set(BODY_PACKS.flatMap((p) => p.personas)).size).toBe(4);
+    expect(new Set(BODY_PACKS.flatMap((p) => p.personas)).size).toBe(7); // me / other x nữ / nam + ba áo nữ
     expect(packOfPersona("me-nam")).toBe(THAN_XIANXIA_NAM_PACK);
     expect(packOfPersona("other-nu")).toBe(THAN_XIANXIA_PACK);
     for (const k of ["me", "constructor", "__proto__", "", "me-xx"])
@@ -476,5 +509,72 @@ describe("thân NAM Xianxia (lát 2, NV-01): cờ MẶC ĐỊNH TẮT, gói riê
     );
     expect(scene).toContain("bodyPacksWanted(this.thanNamOn)");
     expect(scene).toContain("(k) => this.anims.exists(k), this.thanNamOn)");
+  });
+});
+
+describe("áo Xianxia (NV-03): gói tải lười cho thân nữ", () => {
+  it("ba áo có bản vẽ là trang bị `robe` thật trong shared/ (id không lệch tên)", () => {
+    expect([...XIANXIA_ROBE_IDS]).toEqual(["tho_nhung_bao", "hac_ho_bao", "xich_lan_bao"]);
+    for (const id of XIANXIA_ROBE_IDS) {
+      const def = ITEM_BY_ID[id];
+      expect(def, id).toBeDefined();
+      expect(def.equip?.slot, id).toBe("robe");
+    }
+  });
+
+  it("bộ của gói áo là `robe-<id>-nu` (khoá y như `playerLook` dò) và thuộc đúng gói áo", () => {
+    expect(AO_XIANXIA_PACK.personas).toEqual(XIANXIA_ROBE_IDS.map((id) => `robe-${id}-nu`));
+    for (const persona of AO_XIANXIA_PACK.personas) {
+      expect(packOfPersona(persona)).toBe(AO_XIANXIA_PACK);
+      expect(bodyOffsets(persona)).toEqual(bodyOffsets("me-nu")); // cùng ô cao: cùng độ lệch
+    }
+  });
+
+  it("robePackFor: chỉ người NỮ mặc áo CÓ bản vẽ; nam / áo khác / id lạ không xin gói", () => {
+    expect(robePackFor("tho_nhung_bao", "nu")).toBe(AO_XIANXIA_PACK);
+    expect(robePackFor("xich_lan_bao", "nu")).toBe(AO_XIANXIA_PACK);
+    expect(robePackFor("tho_nhung_bao", "nam")).toBeUndefined();
+    for (const robe of ["", "suong_ho_bao", "constructor", "__proto__", "robe-tho_nhung_bao"]) {
+      expect(robePackFor(robe, "nu"), robe).toBeUndefined();
+    }
+  });
+
+  it("gói áo KHÁC thân gốc: mỗi áo đổi màu phần áo (khung đứng khác thân nữ gốc ở >= 80 điểm) và ba áo khác nhau", () => {
+    const base = decodeSheet("atlas-than_xianxia");
+    const ao = decodeSheet("atlas-ao_xianxia");
+    const diff = (a: Uint8Array, b: Uint8Array) => {
+      let n = 0;
+      for (let i = 0; i < Math.min(a.length, b.length); i += 4) {
+        if (
+          a[i] !== b[i] ||
+          a[i + 1] !== b[i + 1] ||
+          a[i + 2] !== b[i + 2] ||
+          a[i + 3] !== b[i + 3]
+        )
+          n++;
+      }
+      return n;
+    };
+    const cell = (sheet: ReturnType<typeof decodeSheet>, name: string) => sheet.crop(name);
+    const baseIdle = cell(base, "me-nu-idle-right-0");
+    const looks = XIANXIA_ROBE_IDS.map((id) => cell(ao, `robe-${id}-nu-idle-right-0`));
+    for (const [i, look] of looks.entries()) {
+      expect(diff(look, baseIdle), XIANXIA_ROBE_IDS[i]).toBeGreaterThanOrEqual(80);
+    }
+    expect(diff(looks[0], looks[1])).toBeGreaterThanOrEqual(80);
+    expect(diff(looks[1], looks[2])).toBeGreaterThanOrEqual(80);
+    expect(diff(looks[0], looks[2])).toBeGreaterThanOrEqual(80);
+  });
+
+  it("WorldScene: xin gói áo khi thấy người NỮ mặc áo có bản vẽ, qua cùng đường wantPacks (đếm lần, đã có thì thôi)", () => {
+    const scene = fs.readFileSync(new URL("../scenes/WorldScene.ts", import.meta.url), "utf8");
+    expect(scene).toContain("const robePack = robePackFor(robe, gender);");
+    expect(scene).toMatch(/if \(robePack\) this\.wantPacks\(\[robePack\]\);/);
+    // xin TRƯỚC khi chọn ngoại hình, và không nằm trong lần xin lúc vào phòng
+    const at = scene.indexOf("const robePack = robePackFor");
+    expect(at).toBeLessThan(scene.indexOf("const look = playerLook("));
+    expect(scene).toMatch(
+      /private wantBodyPack\(\) \{\s*this\.wantPacks\(bodyPacksWanted\(this\.thanNamOn\)\);/,
+    );
   });
 });

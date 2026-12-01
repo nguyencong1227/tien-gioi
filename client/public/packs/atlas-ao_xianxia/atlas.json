@@ -1,0 +1,1695 @@
+{
+  "frames": {
+    "robe-tho_nhung_bao-nu-idle-right-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-idle-right-1": {
+      "frame": {
+        "x": 36,
+        "y": 2,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-idle-left-0": {
+      "frame": {
+        "x": 70,
+        "y": 2,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-idle-left-1": {
+      "frame": {
+        "x": 104,
+        "y": 2,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-walk-right-0": {
+      "frame": {
+        "x": 138,
+        "y": 2,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-walk-right-1": {
+      "frame": {
+        "x": 172,
+        "y": 2,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-walk-right-2": {
+      "frame": {
+        "x": 206,
+        "y": 2,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-walk-right-3": {
+      "frame": {
+        "x": 2,
+        "y": 56,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-walk-left-0": {
+      "frame": {
+        "x": 36,
+        "y": 56,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-walk-left-1": {
+      "frame": {
+        "x": 70,
+        "y": 56,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-walk-left-2": {
+      "frame": {
+        "x": 104,
+        "y": 56,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-walk-left-3": {
+      "frame": {
+        "x": 138,
+        "y": 56,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-slash-right-0": {
+      "frame": {
+        "x": 172,
+        "y": 56,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-slash-right-1": {
+      "frame": {
+        "x": 2,
+        "y": 110,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-slash-right-2": {
+      "frame": {
+        "x": 84,
+        "y": 110,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-slash-right-3": {
+      "frame": {
+        "x": 166,
+        "y": 110,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-slash-left-0": {
+      "frame": {
+        "x": 2,
+        "y": 164,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-slash-left-1": {
+      "frame": {
+        "x": 84,
+        "y": 164,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-slash-left-2": {
+      "frame": {
+        "x": 166,
+        "y": 164,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-slash-left-3": {
+      "frame": {
+        "x": 2,
+        "y": 218,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-hurt-right-0": {
+      "frame": {
+        "x": 84,
+        "y": 218,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-hurt-right-1": {
+      "frame": {
+        "x": 118,
+        "y": 218,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-hurt-left-0": {
+      "frame": {
+        "x": 152,
+        "y": 218,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-hurt-left-1": {
+      "frame": {
+        "x": 186,
+        "y": 218,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-die-0": {
+      "frame": {
+        "x": 220,
+        "y": 218,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-die-1": {
+      "frame": {
+        "x": 2,
+        "y": 272,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-die-2": {
+      "frame": {
+        "x": 36,
+        "y": 272,
+        "w": 48,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 52
+      }
+    },
+    "robe-tho_nhung_bao-nu-die-3": {
+      "frame": {
+        "x": 86,
+        "y": 272,
+        "w": 48,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-idle-right-0": {
+      "frame": {
+        "x": 136,
+        "y": 272,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-idle-right-1": {
+      "frame": {
+        "x": 170,
+        "y": 272,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-idle-left-0": {
+      "frame": {
+        "x": 204,
+        "y": 272,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-idle-left-1": {
+      "frame": {
+        "x": 2,
+        "y": 326,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-walk-right-0": {
+      "frame": {
+        "x": 36,
+        "y": 326,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-walk-right-1": {
+      "frame": {
+        "x": 70,
+        "y": 326,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-walk-right-2": {
+      "frame": {
+        "x": 104,
+        "y": 326,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-walk-right-3": {
+      "frame": {
+        "x": 138,
+        "y": 326,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-walk-left-0": {
+      "frame": {
+        "x": 172,
+        "y": 326,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-walk-left-1": {
+      "frame": {
+        "x": 206,
+        "y": 326,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-walk-left-2": {
+      "frame": {
+        "x": 2,
+        "y": 380,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-walk-left-3": {
+      "frame": {
+        "x": 36,
+        "y": 380,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-slash-right-0": {
+      "frame": {
+        "x": 70,
+        "y": 380,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-slash-right-1": {
+      "frame": {
+        "x": 152,
+        "y": 380,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-slash-right-2": {
+      "frame": {
+        "x": 2,
+        "y": 434,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-slash-right-3": {
+      "frame": {
+        "x": 84,
+        "y": 434,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-slash-left-0": {
+      "frame": {
+        "x": 166,
+        "y": 434,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-slash-left-1": {
+      "frame": {
+        "x": 2,
+        "y": 488,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-slash-left-2": {
+      "frame": {
+        "x": 84,
+        "y": 488,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-slash-left-3": {
+      "frame": {
+        "x": 166,
+        "y": 488,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-hurt-right-0": {
+      "frame": {
+        "x": 2,
+        "y": 542,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-hurt-right-1": {
+      "frame": {
+        "x": 36,
+        "y": 542,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-hurt-left-0": {
+      "frame": {
+        "x": 70,
+        "y": 542,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-hurt-left-1": {
+      "frame": {
+        "x": 104,
+        "y": 542,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-die-0": {
+      "frame": {
+        "x": 138,
+        "y": 542,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-die-1": {
+      "frame": {
+        "x": 172,
+        "y": 542,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-die-2": {
+      "frame": {
+        "x": 206,
+        "y": 542,
+        "w": 48,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 52
+      }
+    },
+    "robe-hac_ho_bao-nu-die-3": {
+      "frame": {
+        "x": 2,
+        "y": 596,
+        "w": 48,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-idle-right-0": {
+      "frame": {
+        "x": 52,
+        "y": 596,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-idle-right-1": {
+      "frame": {
+        "x": 86,
+        "y": 596,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-idle-left-0": {
+      "frame": {
+        "x": 120,
+        "y": 596,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-idle-left-1": {
+      "frame": {
+        "x": 154,
+        "y": 596,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-walk-right-0": {
+      "frame": {
+        "x": 188,
+        "y": 596,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-walk-right-1": {
+      "frame": {
+        "x": 222,
+        "y": 596,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-walk-right-2": {
+      "frame": {
+        "x": 2,
+        "y": 650,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-walk-right-3": {
+      "frame": {
+        "x": 36,
+        "y": 650,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-walk-left-0": {
+      "frame": {
+        "x": 70,
+        "y": 650,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-walk-left-1": {
+      "frame": {
+        "x": 104,
+        "y": 650,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-walk-left-2": {
+      "frame": {
+        "x": 138,
+        "y": 650,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-walk-left-3": {
+      "frame": {
+        "x": 172,
+        "y": 650,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-slash-right-0": {
+      "frame": {
+        "x": 2,
+        "y": 704,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-slash-right-1": {
+      "frame": {
+        "x": 84,
+        "y": 704,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-slash-right-2": {
+      "frame": {
+        "x": 166,
+        "y": 704,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-slash-right-3": {
+      "frame": {
+        "x": 2,
+        "y": 758,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-slash-left-0": {
+      "frame": {
+        "x": 84,
+        "y": 758,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-slash-left-1": {
+      "frame": {
+        "x": 166,
+        "y": 758,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-slash-left-2": {
+      "frame": {
+        "x": 2,
+        "y": 812,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-slash-left-3": {
+      "frame": {
+        "x": 84,
+        "y": 812,
+        "w": 80,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-hurt-right-0": {
+      "frame": {
+        "x": 166,
+        "y": 812,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-hurt-right-1": {
+      "frame": {
+        "x": 200,
+        "y": 812,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-hurt-left-0": {
+      "frame": {
+        "x": 2,
+        "y": 866,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-hurt-left-1": {
+      "frame": {
+        "x": 36,
+        "y": 866,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-die-0": {
+      "frame": {
+        "x": 70,
+        "y": 866,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-die-1": {
+      "frame": {
+        "x": 104,
+        "y": 866,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-die-2": {
+      "frame": {
+        "x": 138,
+        "y": 866,
+        "w": 48,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 52
+      }
+    },
+    "robe-xich_lan_bao-nu-die-3": {
+      "frame": {
+        "x": 188,
+        "y": 866,
+        "w": 48,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 52
+      }
+    }
+  },
+  "meta": {
+    "app": "client/scripts/art/dung-than-xianxia.py",
+    "version": "1.0",
+    "image": "atlas.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 256,
+      "h": 920
+    },
+    "scale": "1"
+  }
+}

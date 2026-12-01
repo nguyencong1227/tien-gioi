@@ -14,13 +14,22 @@ const SCRIPT = path.join(here, "dung-than-xianxia.py");
 const PACKS = [
   {
     hero: "heroine",
+    flag: "--out",
     name: "atlas-than_xianxia",
     dir: path.join(here, "../../public/packs/atlas-than_xianxia"),
   },
   {
     hero: "swordsman",
+    flag: "--out",
     name: "atlas-than_xianxia_nam",
     dir: path.join(here, "../../public/packs/atlas-than_xianxia_nam"),
+  },
+  // gói ÁO của thân nữ (NV-03): cùng nhân vật heroine nhưng cờ `--robes`
+  {
+    hero: "heroine",
+    flag: "--robes",
+    name: "atlas-ao_xianxia",
+    dir: path.join(here, "../../public/packs/atlas-ao_xianxia"),
   },
 ];
 const CREDITS = path.join(here, "../../../CREDITS.md");
@@ -62,7 +71,21 @@ describe("dung-than-xianxia.py: cam kết (đọc mã, chạy được ở mọi
     expect(body).toMatch(/name: "than_xianxia_nam",/);
   });
 
-  it("CREDITS.md có dòng cho MỌI tệp của hai gói với SHA-256 THẬT của tệp hiện tại", () => {
+  it("script có ba áo khớp client (`gfx/body-pack.ts` XIANXIA_ROBE_IDS) và bảng màu / viền lấy từ ba bộ chibi cũ", () => {
+    const body = fs.readFileSync(path.join(here, "../../src/gfx/body-pack.ts"), "utf8");
+    for (const id of ["tho_nhung_bao", "hac_ho_bao", "xich_lan_bao"]) {
+      expect(code, id).toContain(`"${id}": {`);
+      expect(body, id).toContain(`"${id}"`);
+    }
+    expect(code).toMatch(/AO_PACK_NAME = "ao_xianxia"/);
+    expect(body).toMatch(/name: "ao_xianxia"/);
+    // viền theo bộ chibi cũ: lục 4ba368, hổ phách e8a838, vàng ffd34d
+    expect(code).toMatch(/"trim": \(0x4B, 0xA3, 0x68\)/);
+    expect(code).toMatch(/"trim": \(0xE8, 0xA8, 0x38\)/);
+    expect(code).toMatch(/"trim": \(0xFF, 0xD3, 0x4D\)/);
+  });
+
+  it("CREDITS.md có dòng cho MỌI tệp của các gói với SHA-256 THẬT của tệp hiện tại", () => {
     const credits = fs.readFileSync(CREDITS, "utf8");
     for (const pk of PACKS) {
       for (const f of ["atlas.png", "atlas.json"]) {
@@ -80,8 +103,8 @@ describe("dung-than-xianxia.py: cam kết (đọc mã, chạy được ở mọi
 });
 
 describe.skipIf(!can)("dung-than-xianxia.py: chạy thật", () => {
-  const run = (hero: string, out: string) =>
-    spawnSync("python3", ["-I", SCRIPT, "--cao", "46", "--hero", hero, "--out", out], {
+  const run = (hero: string, flag: string, out: string) =>
+    spawnSync("python3", ["-I", SCRIPT, "--cao", "46", "--hero", hero, flag, out], {
       encoding: "utf8",
     });
   const mk = () => {
@@ -92,16 +115,16 @@ describe.skipIf(!can)("dung-than-xianxia.py: chạy thật", () => {
 
   it.each(PACKS)(
     "$name: tất định (hai lượt cùng từng byte) VÀ khớp tệp đã commit (atlas.png, atlas.json)",
-    ({ hero, dir }) => {
+    ({ hero, flag, dir }) => {
       const a = mk();
       const b = mk();
-      expect(run(hero, a).status).toBe(0);
-      expect(run(hero, b).status).toBe(0);
+      expect(run(hero, flag, a).status).toBe(0);
+      expect(run(hero, flag, b).status).toBe(0);
       for (const f of ["atlas.png", "atlas.json"]) {
         expect(sha(path.join(a, f)), `${f} không tất định`).toBe(sha(path.join(b, f)));
         expect(
           sha(path.join(a, f)),
-          `${f} đã commit lệch đầu ra của script: dựng lại gói (python3 -I client/scripts/art/dung-than-xianxia.py --cao 46 --hero ${hero} --out ${dir}) + manifest + CREDITS`,
+          `${f} đã commit lệch đầu ra của script: dựng lại gói (python3 -I client/scripts/art/dung-than-xianxia.py --cao 46 --hero ${hero} ${flag} ${dir}) + manifest + CREDITS`,
         ).toBe(sha(path.join(dir, f)));
       }
     },

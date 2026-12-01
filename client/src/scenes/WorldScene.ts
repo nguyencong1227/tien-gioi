@@ -200,6 +200,7 @@ import { genderOfPlayer, playerLook } from "../gender-pick";
 import {
   bodyOffsets,
   bodyPacksWanted,
+  robePackFor,
   loadBodyAtlas,
   packOfPersona,
   registerBodyAnimations,
@@ -2494,7 +2495,12 @@ export class WorldScene extends Phaser.Scene {
    * Mỗi gói một lần xin tại một thời điểm; lỗi thì lần đổi bản đồ sau xin lại (tối đa 3 lần mỗi gói). Đã có texture thì thôi.
    */
   private wantBodyPack() {
-    for (const pack of bodyPacksWanted(this.thanNamOn)) {
+    this.wantPacks(bodyPacksWanted(this.thanNamOn));
+  }
+
+  /** Xin một danh sách gói thân / áo (cùng luật: mỗi gói một lần tại một lúc, tối đa 3 lần, đã có texture thì thôi). */
+  private wantPacks(list: readonly BodyPack[]) {
+    for (const pack of list) {
       const tries = this.bodyPackTries.get(pack.name) ?? 0;
       if (this.bodyPackAsking.has(pack.name) || tries >= 3 || this.textures.exists(pack.key))
         continue;
@@ -3721,6 +3727,9 @@ export class WorldScene extends Phaser.Scene {
     e.lastEquipKey = equipKey;
 
     // 1. Pháp bào + giới tính: ưu tiên bộ frame vẽ sẵn trong atlas (robe-<id>[-nu]), không có thì thân (me[-nu]) nhuộm màu; thiếu ảnh nữ thì lùi về dáng nam
+    // Áo có bản vẽ Xianxia (gói tải lười): xin khi thấy người NỮ mặc áo đó; về thì `applyBodyPack` làm mới ngoại hình
+    const robePack = robePackFor(robe, gender);
+    if (robePack) this.wantPacks([robePack]);
     const look = playerLook(who, robe, gender, (k) => this.anims.exists(k), this.thanNamOn);
     e.animPrefix = look.prefix;
     // Thân Xianxia cao hơn chibi: dời sprite lên cho chân vẫn chạm bóng, thanh máu lên theo; KHÔNG nhuộm màu pháp bào (nhân màu lên thân vẽ sẵn làm tối / lệch màu; áo riêng theo NV-03 sau)

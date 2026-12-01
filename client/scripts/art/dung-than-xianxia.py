@@ -12,6 +12,7 @@
 #   4. nén bảng màu về `MAU` màu lấy từ CHÍNH các khung của nhân vật đó (cắt trung vị, không dither), một bảng cho cả bộ: không sinh màu lạ.
 # Hướng trái = lật gương hướng phải (nướng sẵn: `WorldScene` không lật lúc chạy khi có hoạt ảnh). Khung gục tự dựng (xem ANIMS).
 import argparse
+import colorsys
 import hashlib
 import io
 import json
@@ -36,6 +37,17 @@ GAME_ANIM = {"idle": "idle", "walk": "walk", "attack": "slash", "hurt": "hurt", 
 # Bộ (tiền tố khung / hoạt ảnh) của từng nhân vật trong gói: `me` (mình) và `other` (người khác) dùng CHUNG ảnh (khung trùng ô trong atlas, không tốn điểm ảnh)
 PERSONAS = {"heroine": ["me-nu", "other-nu"], "swordsman": ["me-nam", "other-nam"]}
 PACK_NAME = "than_xianxia"
+# Áo theo trang bị (NV-03 "GIỮ + vẽ lại cho đẹp, nhiều hiệu ứng, hoạ tiết theo TÊN trang bị"): đổi màu phần áo của thân (bảng màu gốc dốc từ tối tới sáng -> bảng dốc của áo), thêm viền cổ / gấu và hoạ tiết.
+# Màu lấy từ ba bộ chibi cũ (`gen-assets.mjs` personas): thổ nhung = kem + viền lục; hắc hổ = nâu đen + viền hổ phách; xích lân = đỏ thẫm + viền vàng.
+ROBES = {
+    "tho_nhung_bao": {"dark": (0x7B, 0x6C, 0x52), "mid": (0xC9, 0xB8, 0x94), "light": (0xF0, 0xE6, 0xC8), "trim": (0x4B, 0xA3, 0x68), "motif": "fleece"},
+    "hac_ho_bao": {"dark": (0x0F, 0x0C, 0x0A), "mid": (0x2A, 0x22, 0x1B), "light": (0x4A, 0x3D, 0x30), "trim": (0xE8, 0xA8, 0x38), "motif": "tiger"},
+    "xich_lan_bao": {"dark": (0x6E, 0x12, 0x18), "mid": (0xB0, 0x26, 0x22), "light": (0xDC, 0x4A, 0x3A), "trim": (0xFF, 0xD3, 0x4D), "motif": "scale"},
+}
+# Dải màu sắc (độ) của phần áo trong bảng màu gốc của từng nhân vật (nữ: áo đỏ tươi); điểm tối (v < 0.3: tóc, giày, đai tối) không tính là áo
+TUNIC_HUE = {"heroine": (335, 360)}
+HEAD_SKIP = 0.22  # bỏ 22 % chiều cao thân tính từ đỉnh đầu (dải buộc tóc đỏ không phải áo)
+AO_PACK_NAME = "ao_xianxia"
 ATLAS_W = 256
 GAP = 2
 
@@ -161,6 +173,69 @@ def dung(z, hero_key, cao):
     return {"right": right, "left": left}, sizes, scale
 
 
+def la_ao(c, hue):
+    h, sat, v = colorsys.rgb_to_hsv(c[0] / 255, c[1] / 255, c[2] / 255)
+    return hue[0] <= h * 360 <= hue[1] and sat >= 0.5 and v >= 0.3
+
+
+def lerp3(a, b, t):
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
+
+
+def doi_ao(im, cfg, hue, bo_dau=True):
+    """Đổi phần áo của MỘT khung (đã nén bảng màu) sang áo `cfg`: màu dốc theo độ sáng gốc, hoạ tiết, viền cổ / gấu (điểm trên / dưới cùng mỗi cột của vùng áo). Tất định."""
+    w, h = im.size
+    px = im.load()
+    out = im.copy()
+    po = out.load()
+    bb = im.getbbox()
+    top = bb[1] if bb else 0
+    skip_to = top + int(HEAD_SKIP * (bb[3] - bb[1])) if (bb and bo_dau) else -1
+    mask = [(x, y) for y in range(h) for x in range(w) if y >= skip_to and px[x, y][3] == 255 and la_ao(px[x, y], hue)]
+    if not mask:
+        return out
+    vs = {}
+    for (x, y) in mask:
+        vs[(x, y)] = colorsys.rgb_to_hsv(px[x, y][0] / 255, px[x, y][1] / 255, px[x, y][2] / 255)[2]
+    vmin, vmax = min(vs.values()), max(vs.values())
+    for (x, y) in mask:
+        t = (vs[(x, y)] - vmin) / (vmax - vmin + 1e-9)
+        c = lerp3(cfg["dark"], cfg["mid"], t * 2) if t < 0.5 else lerp3(cfg["mid"], cfg["light"], (t - 0.5) * 2)
+        m = cfg["motif"]
+        if m == "fleece":  # lông tơ: điểm sáng rải đều
+            if (x * 3 + y * 5) % 11 == 0:
+                c = lerp3(c, (255, 255, 255), 0.35)
+        elif m == "tiger":  # vằn hổ: sọc xiên hổ phách đậm trên nền nâu đen
+            if (x + y // 2) % 5 in (0, 1) and t > 0.3:
+                c = lerp3(c, (0xA8, 0x70, 0x1F), 0.8)
+        elif m == "scale":  # vảy: hàng điểm sáng ánh vàng xen hàng tối, so le mỗi ba dòng
+            r = y % 3
+            q = (x + (2 if (y // 3) % 2 else 0)) % 4
+            if r == 0 and q in (0, 1):
+                c = lerp3(c, cfg["trim"], 0.28)
+            elif r == 2:
+                c = lerp3(c, cfg["dark"], 0.30)
+        po[x, y] = c + (255,)
+    cols = {}
+    for (x, y) in mask:
+        cols.setdefault(x, []).append(y)
+    for x, ys in cols.items():
+        po[x, min(ys)] = cfg["trim"] + (255,)
+        po[x, max(ys)] = cfg["trim"] + (255,)
+    return out
+
+
+def ao_cho(res, robe_id, hue):
+    """Áo `robe_id` cho cả bộ khung `res` (kết quả `dung`): đổi áo ở hướng phải rồi lật gương sang trái; khung gục chỉ một hướng (hai khung nằm không bỏ phần đầu)."""
+    cfg = ROBES[robe_id]
+    right = {}
+    for a in ORDER:
+        right[a] = [doi_ao(im, cfg, hue, bo_dau=not (a == "die" and i >= 2)) for i, im in enumerate(res["right"][a])]
+    left = {a: [ImageOps.mirror(im) for im in right[a]] for a in ORDER if a != "die"}
+    left["die"] = right["die"]
+    return {"right": right, "left": left}
+
+
 def xep_atlas(items):
     """items: [(tên khung, Image)] -> (ảnh atlas, {tên: (x, y, w, h)}). Xếp kệ theo thứ tự vào, rộng ATLAS_W, cách GAP điểm, tất định."""
     pos = {}
@@ -200,6 +275,13 @@ def xuat_goi(items_by_hero, out_dir):
                     n = khung_ten(me, anim, direction, i)
                     frames.append((n, im))
                     alias.append((khung_ten(other, anim, direction, i), n))
+    return ghi_atlas(frames, alias, out_dir)
+
+
+def ghi_atlas(frames, alias, out_dir):
+    """Xếp `frames` ([(tên, ảnh)]) vào atlas, ghi atlas.png + atlas.json; `alias` = [(tên bản chép, tên gốc)] dùng chung ô ảnh."""
+    import os
+
     atlas, pos = xep_atlas(frames)
     os.makedirs(out_dir, exist_ok=True)
     atlas.save(os.path.join(out_dir, "atlas.png"), optimize=True, compress_level=9)
@@ -218,6 +300,23 @@ def xuat_goi(items_by_hero, out_dir):
         json.dump({"frames": table, "meta": meta}, f, ensure_ascii=False, indent=2, sort_keys=False)
         f.write("\n")
     return atlas.size, len(frames), len(table)
+
+
+def xuat_goi_ao(res, hero_key, out_dir):
+    """Gói áo: mỗi áo một bộ `robe-<id>-nu` (nữ) đủ 28 khung như thân; KHÔNG bản `other-*` (người khác mặc cùng áo dùng chung bộ)."""
+    suffix = {"heroine": "nu", "swordsman": "nam"}[hero_key]
+    hue = TUNIC_HUE[hero_key]
+    frames = []
+    for robe_id in ROBES:
+        r = ao_cho(res, robe_id, hue)
+        persona = f"robe-{robe_id}-{suffix}"
+        for anim in ORDER:
+            for direction in ("right", "left"):
+                if anim == "die" and direction == "left":
+                    continue
+                for i, im in enumerate(r[direction][anim]):
+                    frames.append((khung_ten(persona, anim, direction, i), im))
+    return ghi_atlas(frames, [], out_dir)
 
 
 def xem_truoc(items, out_path, zoom=4):
@@ -249,6 +348,7 @@ def main():
     ap.add_argument("--hero", default="heroine,swordsman")
     ap.add_argument("--preview")
     ap.add_argument("--out", help="thư mục gói (vd client/public/packs/atlas-than_xianxia): ghi atlas.png + atlas.json")
+    ap.add_argument("--robes", help="thư mục gói ÁO (vd client/public/packs/atlas-ao_xianxia): ghi gói áo theo trang bị cho nhân vật đầu tiên của --hero")
     ap.add_argument("--zoom", type=int, default=4)
     args = ap.parse_args()
     z = doc_zip(args.zip)
@@ -260,6 +360,11 @@ def main():
             print(f"{h} cao {c}: thu {r[2]:.3f}; ô " + ", ".join(f"{a} {w}x{ht}" for a, (w, ht) in r[1].items()))
     if args.preview:
         xem_truoc(items, args.preview, args.zoom)
+    if args.robes:
+        if len(args.cao.split(",")) != 1 or len(items) != 1:
+            sys.exit("--robes cần đúng MỘT --hero và MỘT --cao")
+        (w, h), n, total = xuat_goi_ao(items[0][1][0], items[0][0].split()[0], args.robes)
+        print(f"Đã ghi {args.robes}: atlas {w}x{h}, {n} ô ảnh, {total} tên khung")
     if args.out:
         if len(args.cao.split(",")) != 1:
             sys.exit("--out cần đúng MỘT giá trị --cao")

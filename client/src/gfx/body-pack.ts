@@ -49,8 +49,33 @@ export const THAN_XIANXIA_NAM_PACK: BodyPack = {
   personas: ["me-nam", "other-nam"],
 };
 
+/** Áo có bản vẽ Xianxia (NV-03): id trang bị (`shared/src/items.ts`, ô `robe`), khớp `ROBES` của `dung-than-xianxia.py`. */
+export const XIANXIA_ROBE_IDS: readonly string[] = ["tho_nhung_bao", "hac_ho_bao", "xich_lan_bao"];
+
+/**
+ * Gói ÁO của thân NỮ (NV-03: thổ nhung / hắc hổ / xích lân đổi màu + hoạ tiết + viền theo tên trang bị): mỗi áo một bộ `robe-<id>-nu` đủ 28 khung như thân. TẢI LƯỜI: chỉ xin khi có người chơi nữ
+ * mặc áo có bản vẽ (`robePackFor`), không xin lúc vào phòng; về thì làm mới ngoại hình. Chưa về thì người đó mặc thân nữ gốc (không nhuộm), không treo.
+ */
+export const AO_XIANXIA_PACK: BodyPack = {
+  name: "ao_xianxia",
+  packId: atlasPackId("ao_xianxia"),
+  key: "atlas-ao-xianxia",
+  image: "atlas-ao_xianxia/atlas.png",
+  json: "atlas-ao_xianxia/atlas.json",
+  personas: XIANXIA_ROBE_IDS.map((id) => `robe-${id}-nu`),
+};
+
 /** Mọi gói thân Xianxia. */
-export const BODY_PACKS: readonly BodyPack[] = [THAN_XIANXIA_PACK, THAN_XIANXIA_NAM_PACK];
+export const BODY_PACKS: readonly BodyPack[] = [
+  THAN_XIANXIA_PACK,
+  THAN_XIANXIA_NAM_PACK,
+  AO_XIANXIA_PACK,
+];
+
+/** Gói áo cần xin cho một người chơi `gender` mặc `robe` (hoặc `undefined`): chỉ thân nữ và chỉ áo có bản vẽ. `robe` lạ ("constructor"...) không lọt. */
+export function robePackFor(robe: string, gender: string): BodyPack | undefined {
+  return gender === "nu" && XIANXIA_ROBE_IDS.includes(robe) ? AO_XIANXIA_PACK : undefined;
+}
 
 /** Giá trị MẶC ĐỊNH của cờ thân nam Xianxia. Đổi sang `true` MỘT dòng này khi người dùng nhắn đồng ý đổi thân nam (questions.md, B 1/12). */
 export const XIANXIA_MALE_DEFAULT = false;
@@ -66,9 +91,9 @@ export function xianxiaMaleEnabled(search: string): boolean {
   return XIANXIA_MALE_DEFAULT;
 }
 
-/** Các gói cần xin lúc vào phòng: thân nữ luôn có; thân nam chỉ khi cờ bật. */
+/** Các gói cần xin lúc vào phòng: thân nữ luôn có; thân nam chỉ khi cờ bật. Gói ÁO không xin ở đây (tải lười, `robePackFor`). */
 export function bodyPacksWanted(maleOn: boolean): BodyPack[] {
-  return maleOn ? [...BODY_PACKS] : [THAN_XIANXIA_PACK];
+  return maleOn ? [THAN_XIANXIA_PACK, THAN_XIANXIA_NAM_PACK] : [THAN_XIANXIA_PACK];
 }
 
 /** Hướng nướng sẵn trong gói. */

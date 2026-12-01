@@ -10,6 +10,7 @@
  *   [4] bị đánh -> `me-nu-hurt-*`, rồi về đứng; gục -> `me-nu-die` dừng ở khung gục cuối `me-nu-die-3` (xác nằm), hồi sinh về đứng;
  *   [5] đổi lại nam -> về chibi `me`, sprite -12;
  *   [6] gói KHÔNG tải được (chặn URL): người nữ giữ dáng chibi, không ngoại lệ;
+ *   [8] áo theo trang bị (NV-03): người nữ mặc thổ nhung / hắc hổ / xích lân => gói áo tải lười, bộ `robe-<id>-nu`, không nhuộm; áo khác không đổi gì;
  *   [7] cờ ?than_nam=1 (lát 2, mặc định TẮT): người nam cũng thân Xianxia `me-nam`, người nữ vẫn `me-nu`.
  */
 import http from "node:http";
@@ -339,6 +340,49 @@ async function main() {
         `[5] đổi lại nam: về chibi (${JSON.stringify(l)})`,
       );
       await shot("3-nam-chibi.png");
+    }
+
+    // [8] áo theo trang bị (NV-03): người nữ mặc áo có bản vẽ => gói áo TẢI LƯỜI (không xin lúc vào phòng), về thì đổi sang `robe-<id>-nu` (không nhuộm); cởi áo về thân nữ; áo không có bản vẽ không đổi gì
+    console.log("\n=== Áo Xianxia (thân nữ) ===");
+    await packBlocked(false);
+    if (await open(VIEWPORTS[0])) {
+      await until(
+        async () => (await evalJs(`window.__scene.textures.exists("atlas-than-xianxia")`)) === true,
+        10000,
+      );
+      await setGender(1);
+      await until(async () => (await look()).prefix === "me-nu", 5000);
+      const aoLoaded = () => evalJs(`window.__scene.textures.exists("atlas-ao-xianxia")`);
+      check((await aoLoaded()) === false, "[8] chưa ai mặc áo: gói áo CHƯA được xin (tải lười)");
+      const setRobe = (r) =>
+        evalJs(
+          `(() => { const sc = window.__scene; sc.state.players.get(sc.sid).robe = ${JSON.stringify(r)}; return 0; })()`,
+        );
+      for (const robe of ["tho_nhung_bao", "hac_ho_bao", "xich_lan_bao"]) {
+        await setRobe(robe);
+        await until(async () => (await look()).prefix === `robe-${robe}-nu`, 8000);
+        const l = await look();
+        check(l.prefix === `robe-${robe}-nu`, `[8] mặc ${robe}: áo vẽ riêng (${l.prefix})`);
+        check(
+          l.tex === "atlas-ao-xianxia" && l.tint === false && l.baseY === -18,
+          `[8] ${robe}: khung từ gói áo, không nhuộm, chân chạm bóng (${l.tex}, tint ${l.tint}, baseY ${l.baseY})`,
+        );
+        if (robe === "hac_ho_bao") await shot("5-nu-hac-ho.png");
+        if (robe === "xich_lan_bao") await shot("6-nu-xich-lan.png");
+        if (robe === "tho_nhung_bao") await shot("7-nu-tho-nhung.png");
+      }
+      await setRobe("suong_ho_bao");
+      await until(async () => (await look()).prefix === "me-nu", 5000);
+      check(
+        (await look()).prefix === "me-nu",
+        "[8] áo KHÔNG có bản vẽ (suong_ho_bao): giữ thân nữ gốc",
+      );
+      await setRobe("");
+      await until(async () => (await look()).prefix === "me-nu", 5000);
+      check((await look()).prefix === "me-nu", "[8] cởi áo: về thân nữ gốc");
+    } else {
+      console.log("  ✗ không dựng được người chơi để thử áo");
+      failures++;
     }
 
     // [7] cờ thân nam Xianxia (lát 2, MẶC ĐỊNH TẮT): ?than_nam=1 => người nam cũng thân Xianxia (me-nam), gói nam được xin; người nữ vẫn me-nu
