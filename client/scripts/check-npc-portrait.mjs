@@ -340,10 +340,10 @@ async function main() {
         "vẽ lại hộp thoại cùng NPC: chân dung giữ nguyên (không chớp)",
       );
       // đổi sang NPC KHÔNG có chân dung: ảnh ẩn NGAY, bỏ src
-      await openDialog("tho_ren");
+      await openDialog("cao_thi"); // Bảng cáo thị (NPC-04 GIỮ): không có chân dung (thợ rèn tho_ren đã có chân dung Xianxia)
       m = await measure();
       check(
-        m.nameText === "Thiết Ngưu" && !m.art.shown && m.artSrc === null,
+        m.nameText === "Bảng cáo thị" && !m.art.shown && m.artSrc === null,
         "đổi sang NPC không chân dung: ảnh ẩn, bỏ src",
       );
       // về lại NPC có chân dung: hiện lại (gói đã có sẵn, không tải thêm manifest)
