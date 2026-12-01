@@ -1,5 +1,6 @@
 import {
   cleanName,
+  sanitizeGender,
   validatePassword,
   validateUsername,
   JOIN_BAD_TOKEN,
@@ -17,6 +18,7 @@ import {
   setToken,
   usernameReasonMessage,
 } from "./auth";
+import { genderPickHtml, readPendingGender, writePendingGender } from "./gender-pick";
 
 export type AuthView =
   "login" | "register" | "recovery" | "character" | "claim" | "forgot" | "legacy";
@@ -192,7 +194,25 @@ export async function enterWithToken(
   }
 }
 
+/** Dựng ô chọn Nam / Nữ vào mọi `[data-gender-pick]` (chọn sẵn theo giá trị đang chờ gửi, mặc định nam). */
+function initGenderPicks(): void {
+  const saved = readPendingGender(localStorage);
+  document.querySelectorAll<HTMLElement>("[data-gender-pick]").forEach((el) => {
+    el.insertAdjacentHTML("beforeend", genderPickHtml(el.dataset.genderPick ?? "gender", saved));
+  });
+}
+
+/** Ghi lựa chọn đang hiện của một nhóm vào `tg.pendingGender` NGAY trước khi tạo / vào (kể cả mặc định nam): thứ người dùng thấy = thứ gửi đi. */
+function commitPickedGender(groupId: string): void {
+  const checked = document.querySelector<HTMLInputElement>(
+    `#${groupId} input[type="radio"]:checked`,
+  );
+  writePendingGender(localStorage, sanitizeGender(checked?.value));
+}
+
 export async function initAuthUi(callbacks: AuthUiCallbacks): Promise<void> {
+  initGenderPicks();
+
   // 1. Toggle mật khẩu
   const loginPass = $("auth-login-pass") as HTMLInputElement;
   const loginPassToggle = $("auth-login-pass-toggle") as HTMLButtonElement;
@@ -229,6 +249,7 @@ export async function initAuthUi(callbacks: AuthUiCallbacks): Promise<void> {
       if (!raw) return;
       legacyBtn.disabled = true;
       if (legacyErr) legacyErr.textContent = "";
+      commitPickedGender("login-gender");
       try {
         await callbacks.onLegacyAuth(raw);
       } catch (err: any) {
@@ -379,6 +400,8 @@ export async function initAuthUi(callbacks: AuthUiCallbacks): Promise<void> {
     }
 
     charBtn.disabled = true;
+    // Ghi TRƯỚC khi tạo: tải lại trang giữa lúc đặt đạo hiệu và lần vào đầu thì lần vào kế vẫn mang giới tính đã chọn
+    commitPickedGender("auth-char-gender");
     try {
       await authClient.createCharacter(token, { name });
       localStorage.setItem("tien-gioi:name", name);
