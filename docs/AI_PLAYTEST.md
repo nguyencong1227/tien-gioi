@@ -44,6 +44,7 @@ npm run ai-playtest -w server -- --ambush                          # bật AMBUS
 | `--out <dir>` | Thư mục kết quả (mặc định `tmp/ai-playtest/<ngày>-<sha ngắn>/`, đã bỏ qua git). |
 | `--png` | Ảnh chụp PNG thay JPEG q85 (mặc định JPEG để nhẹ cho bước AI đọc). |
 | `--ambush` | Dựng server thử với `AMBUSH=on` (cho bước gặp chặn đường, mục 52). |
+| `--cpu-throttle <N>` | Giả CPU chậm N lần (`Emulation.setCPUThrottlingRate`): khung chậm, bộ hẹn giờ trễ; dùng để thử một bước ở nhiều tốc độ khung trước khi nối nightly (#1469). Mặc định 1 = không giả. |
 
 ### Tài nguyên & dọn dẹp
 - **MỘT Chrome** tại một thời điểm (nhiều tab, mỗi tab = một viewport / một đạo hiệu thử).
@@ -85,6 +86,16 @@ số đo trong lúc chạy, chụp ảnh, tự phát hiện finding. Hiện có 
 | `panel-sect` | `panels` | Mở tông môn (G), chụp KHI ĐANG MỞ, Esc đóng, kiểm đóng thật | 360x640, 915x412, 1366x768 |
 | `panel-map` | `panels` | Mở bản đồ (M), chụp KHI ĐANG MỞ, Esc đóng, kiểm đóng thật | 360x640, 915x412, 1366x768 |
 | `panel-settings` | `panels` | Mở cài đặt (E), chụp KHI ĐANG MỞ, Esc đóng, kiểm đóng thật | 360x640, 915x412, 1366x768 |
+| `map-lang-hoang` | `travel` | Chương 5: qua cổng Hồi Tuyết Quan (từ Hàn Vân) tới Lang Hoang, tới trạm Tuyết Đao Quan, giữ W; ảnh 4 mốc | 412x915, 1366x768 |
+| `map-uy-van` | `travel` | Chương 6: qua cổng Hồi Lang Quan (từ Lang Hoang) tới Uy Vân Kinh, tới trạm, giữ W; ảnh 4 mốc | 412x915, 1366x768 |
+
+**Bước chương 5-10 (#1469, mục 75; `server/scripts/ai-playtest/chuong-map.ts`):** mỗi bản đồ một bước `map-<id>`. Bộ chơi thử KHÔNG dịch chuyển tức thời giữa bản đồ, nên
+nhân vật được **GIEO** (`StepDef.seed`, `PlaytestServer.seedPlayer`: hồ sơ lưu sẵn như người chơi quay lại, cảnh giới Hóa Thần) cạnh cổng BẮC của bản đồ liền trước
+(`chapterRoute`: tìm cổng có `toMap` = bản đồ đích và cổng đối ứng có thật). Từ đó mọi di chuyển đi bằng phím thật: **đi bộ tới cổng** (`walkToPoint` cho tới khi nút "qua cổng" hiện),
+**F qua cổng** (đường thật: `travel` -> `travelTo` -> vào phòng mới), kiểm vào ĐÚNG bản đồ và đúng chỗ xuất hiện (lệch >= 120 px = `stuck`), **đi bộ tới trạm an toàn** (cảnh phải báo `inTown`),
+rồi giữ W 2 s (đứng im / trôi ngay trong bản đồ mới). Ảnh chụp 4 mốc (`PlayTab.snap`): `-1-truoc-cong`, `-2-moi-toi`, `-3-tram` và ảnh cuối bước.
+**Chưa làm (lát sau):** khu trùm của chương (nhân vật gieo không đủ sức sống sót tới đó và bộ chơi thử không có quyền máy chủ để che chở), bốn bản đồ còn lại (Triều Khư, U Hồn Điện,
+Kiếm Trạch, Thiên Môn Hạ) và hộp "Cánh cửa trời" của chương 10.
 
 **Cơ chế chụp ảnh bảng (mục 60.1 / Refs #1297):** Các bước bảng tách biệt hai giai đoạn:
 1. `action`: Nhấn phím thật qua CDP để mở bảng, đợi modal xuất hiện (`modalShown`) và đợi 2 khung hình để render ổn định.
@@ -243,6 +254,17 @@ KHÔNG commit rồi `git checkout --` khôi phục). Đã chứng minh cho #1194
 | `validateManifest` (`manifest.ts`) | bỏ kiểm `summary.steps !== steps.length` | 1 | summary đếm sai |
 | `pickViewports` (`manifest.ts`) | trả `allViewports` bỏ qua `step.viewports` | 2 | mã chết / sai khung |
 
+**Đột biến cho bước chương 5-6 (#1469, đầu cuối: máy chủ thật + Chrome thật; commit mã thật TRƯỚC, mỗi ca `git checkout --` hoàn tác).** Chạy `--only map-lang-hoang --viewports 1366x768`, một lõi (`taskset -c 0`):
+
+| Đột biến | Kết quả bước | Bắt được |
+|---|---|---|
+| M1: `planTravel` (`server/src/systems/travel.ts`) từ chối mọi lần qua cổng | ĐỎ `timeout`: "Hết thời gian chờ (30000ms) qua cổng tới lang_hoang" | qua cổng hỏng |
+| M2: `applyInputs` (`movement.ts`) không cho di chuyển ở `lang_hoang` | ĐỎ `timeout`: "không đi tới được trạm Tuyết Đao Quan trong 25000ms" | bản đồ mới đi không được |
+| M3: chỗ xuất hiện kỳ vọng của `chapterRoute` lệch +300 px | ĐỎ `stuck`: "qua cổng nhưng không ở chỗ xuất hiện lang_hoang (2380,3344), lệch 300 px" | qua cổng sai chỗ |
+| M4: tâm trạm kỳ vọng lệch 600 px về bắc | ĐỎ `timeout`: "không đi tới được trạm Tuyết Đao Quan trong 25000ms" | đường tới trạm hỏng |
+
+Bản thật: 6 / 6 lượt xanh (24 lượt bước × khung; `--cpu-throttle` 1, 4, 8 mỗi mức 2 lượt, một lõi, tải máy cao; `fps.min` 5-20 nhưng KHÔNG báo `stall`). `chuong-map.test.ts` (26 ca) canh dữ liệu cổng / chỗ xuất hiện của cả sáu bản đồ. **Lưu ý:** `play.ts` luôn thoát mã 0 kể cả khi bước đỏ (kết quả nằm ở `manifest.json`, `summary.failed`); nối nightly sau này phải đọc manifest chứ không dựa mã thoát.
+
 Bốn đột biến **bắt buộc** của mục 60.1 (gieo lỗi thật rồi chạy harness) — drift / stall / closed-fail /
 console-error — được chứng minh gián tiếp qua các detector thuần trên (mỗi detector là "răng" bắt đúng
 lỗi đó); chạy thật trên Chrome để xác nhận đầu cuối để lại cho lượt bổ sung kịch bản đầy đủ.
@@ -254,6 +276,7 @@ lỗi đó); chạy thật trên Chrome để xác nhận đầu cuối để l�
 Danh sách các báo động **không phải lỗi thật** mà bộ chạy có thể phát ra, ghi lại để bước AI chấm ảnh
 không tính là lỗi:
 
+- **FPS min thấp (5-20) khi máy tải / `--cpu-throttle`:** `stallFinding` chỉ báo khi `fpsMin >= 900`, nên khung CHẬM không phải `stall` (đo ở bước chương 5-6: min 5-20 vẫn xanh).
 - **FPS min = 0** khi bước quá ngắn / chưa kịp chạy rAF → `metrics.fps.min` kẹp về 0 ("không đo được",
   KHÔNG phải stall); `stallFinding` chỉ báo khi `fpsMin >= 900`.
 - **`console WARN` "onMessage() not registered"** lúc vào phòng (colyseus.js) — đã gom vào

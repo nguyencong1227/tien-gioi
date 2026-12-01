@@ -29,8 +29,24 @@ export interface PlaytestServer {
   url: string;
   /** Thư mục DATA_DIR tạm (chứa players/sects/...); xoá khi close(). */
   dataDir: string;
+  /**
+   * Lưu sẵn một nhân vật (hồ sơ như người chơi quay lại: cảnh giới, bản đồ, chỗ đứng) TRƯỚC khi tab đăng nhập. Bộ chơi thử không
+   * dịch chuyển tức thời lúc chạy: bước chương 5-10 gieo nhân vật cạnh cổng của bản đồ liền trước rồi đi bộ qua cổng (#1469).
+   */
+  seedPlayer(p: SeedPlayer): Promise<void>;
   /** Ngắt server + xoá thư mục tạm. An toàn gọi nhiều lần. */
   close(): Promise<void>;
+}
+
+export interface SeedPlayer {
+  name: string;
+  /** Mã bí mật (chế độ đăng nhập legacy); khớp `seedIdentity` của tab. */
+  secret: string;
+  realm: number;
+  tier: number;
+  mapId: string;
+  x: number;
+  y: number;
 }
 
 export interface SpawnOptions {
@@ -67,6 +83,7 @@ export async function spawnPlaytestServer(opts: SpawnOptions): Promise<PlaytestS
 
   // Import ĐỘNG sau khi DATA_DIR (và AMBUSH) đã đặt: defineRooms dựng World đọc các env này một lần.
   const { defineRooms } = await import("../../src/rooms/WorldRoom.js");
+  const { savePlayer, hashSecret } = await import("../../src/store.js");
 
   const app = express();
   app.get("/health", (_req, res) => res.json({ ok: true }));
@@ -110,6 +127,21 @@ export async function spawnPlaytestServer(opts: SpawnOptions): Promise<PlaytestS
     port,
     url: `http://127.0.0.1:${port}`,
     dataDir,
+    async seedPlayer(p) {
+      const now = new Date().toISOString();
+      await savePlayer({
+        name: p.name,
+        secretHash: hashSecret(p.secret),
+        realm: p.realm,
+        tier: p.tier,
+        exp: 0,
+        mapId: p.mapId,
+        x: p.x,
+        y: p.y,
+        createdAt: now,
+        updatedAt: now,
+      });
+    },
     close: cleanup,
   };
 }
