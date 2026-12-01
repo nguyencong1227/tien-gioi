@@ -3,7 +3,7 @@
 //
 // Vì sao cần cờ riêng thay vì "mở mỗi lần nhận canChoose = true": MỖI BẢN ĐỒ LÀ MỘT PHÒNG, đi qua cổng là vào phòng mới nên máy chủ gửi LẠI `finalChoiceState` (mục 3.5 của tài liệu thiết kế). Người đã đóng
 // hộp mà chưa chọn sẽ bị hộp bật lại ở mọi bản đồ nếu mở theo từng tin. Nên: TỰ MỞ đúng MỘT lần mỗi phiên trang (cờ nằm ở biến module, sống qua các lần đổi phòng, mất khi tải lại trang) và
-// luôn có nút HUD "Lựa chọn cuối" để mở lại. `canChoose` về false (đã chọn, kiếp mới) thì cờ về mới: lần `canChoose` = true kế tiếp lại tự mở.
+// luôn có nút HUD "Cánh cửa" để mở lại. `canChoose` về false (đã chọn, kiếp mới) thì cờ về mới: lần `canChoose` = true kế tiếp lại tự mở.
 import { isFinalChoice, type FinalChoiceId, type FinalChoiceStateMsg } from "@tien-gioi/shared";
 
 /** Làm sạch tin `finalChoiceState` từ máy chủ (không tin kiểu): sai dạng -> `null` (bỏ tin). `choice` lạ coi như chưa chọn. */
@@ -27,7 +27,7 @@ export const INITIAL_FINAL_CHOICE_FLOW: FinalChoiceFlow = { canChoose: false, au
 
 export interface FinalChoiceStep {
   flow: FinalChoiceFlow;
-  /** Hiện nút HUD "Lựa chọn cuối". */
+  /** Hiện nút HUD "Cánh cửa". */
   showButton: boolean;
   /** Tự mở hộp NGAY (người gọi còn chờ hộp thoại NPC đóng xong nếu đang mở). */
   autoOpen: boolean;
