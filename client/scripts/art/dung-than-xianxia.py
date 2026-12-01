@@ -31,6 +31,13 @@ HEROES = {"swordsman": "xf_hero_swordsman", "heroine": "xf_hero_heroine"}
 MAU = 28  # số màu của bảng đã nén
 NGUONG_ALPHA = 128
 ORDER = ["idle", "walk", "attack", "hurt", "die"]  # thứ tự khi xếp / xem thử
+# Tên hoạt ảnh trong game (textures.ts / player-anim.ts): chém = `slash`
+GAME_ANIM = {"idle": "idle", "walk": "walk", "attack": "slash", "hurt": "hurt", "die": "die"}
+# Bộ (tiền tố khung / hoạt ảnh) của từng nhân vật trong gói: `me` (mình) và `other` (người khác) dùng CHUNG ảnh (khung trùng ô trong atlas, không tốn điểm ảnh)
+PERSONAS = {"heroine": ["me-nu", "other-nu"], "swordsman": ["me-nam", "other-nam"]}
+PACK_NAME = "than_xianxia"
+ATLAS_W = 256
+GAP = 2
 
 
 def doc_zip(path):
@@ -154,6 +161,65 @@ def dung(z, hero_key, cao):
     return {"right": right, "left": left}, sizes, scale
 
 
+def xep_atlas(items):
+    """items: [(tên khung, Image)] -> (ảnh atlas, {tên: (x, y, w, h)}). Xếp kệ theo thứ tự vào, rộng ATLAS_W, cách GAP điểm, tất định."""
+    pos = {}
+    x = y = row_h = 0
+    for name, im in items:
+        if x + im.width + GAP > ATLAS_W:
+            x, y, row_h = 0, y + row_h + GAP, 0
+        pos[name] = (x + GAP, y + GAP, im.width, im.height)
+        x += im.width + GAP
+        row_h = max(row_h, im.height)
+    height = ceil_to(y + row_h + 2 * GAP, 4)
+    atlas = Image.new("RGBA", (ATLAS_W, height), (0, 0, 0, 0))
+    for name, im in items:
+        px, py, _w, _h = pos[name]
+        atlas.paste(im, (px, py))
+    return atlas, pos
+
+
+def khung_ten(persona, anim, direction, i):
+    a = GAME_ANIM[anim]
+    return f"{persona}-{a}-{i}" if anim == "die" else f"{persona}-{a}-{direction}-{i}"
+
+
+def xuat_goi(items_by_hero, out_dir):
+    """Ghi atlas.png + atlas.json (Phaser) của gói `atlas:than_xianxia`; `me-*` và `other-*` dùng chung ô ảnh."""
+    import os
+
+    frames = []  # (tên, ảnh) cho bản `me-*`
+    alias = []  # (tên bản chép, tên gốc)
+    for hero_key, (res, _sizes, _s) in items_by_hero:
+        me, other = PERSONAS[hero_key]
+        for anim in ORDER:
+            for direction in ("right", "left"):
+                if anim == "die" and direction == "left":
+                    continue  # khung gục một hướng
+                for i, im in enumerate(res[direction][anim]):
+                    n = khung_ten(me, anim, direction, i)
+                    frames.append((n, im))
+                    alias.append((khung_ten(other, anim, direction, i), n))
+    atlas, pos = xep_atlas(frames)
+    os.makedirs(out_dir, exist_ok=True)
+    atlas.save(os.path.join(out_dir, "atlas.png"), optimize=True, compress_level=9)
+
+    def entry(rect):
+        x, y, w, h = rect
+        return {"frame": {"x": x, "y": y, "w": w, "h": h}, "rotated": False, "trimmed": False,
+                "spriteSourceSize": {"x": 0, "y": 0, "w": w, "h": h}, "sourceSize": {"w": w, "h": h}}
+
+    table = {n: entry(r) for n, r in pos.items()}
+    for copy, orig in alias:
+        table[copy] = entry(pos[orig])
+    meta = {"app": "client/scripts/art/dung-than-xianxia.py", "version": "1.0", "image": "atlas.png", "format": "RGBA8888",
+            "size": {"w": atlas.width, "h": atlas.height}, "scale": "1"}
+    with open(os.path.join(out_dir, "atlas.json"), "w", encoding="utf-8") as f:
+        json.dump({"frames": table, "meta": meta}, f, ensure_ascii=False, indent=2, sort_keys=False)
+        f.write("\n")
+    return atlas.size, len(frames), len(table)
+
+
 def xem_truoc(items, out_path, zoom=4):
     """Ảnh xem thử: mỗi (nhãn, kết quả) hai hàng (phải / trái), phóng nguyên số, nền cỏ."""
     pad = 4
@@ -182,6 +248,7 @@ def main():
     ap.add_argument("--cao", default="46", help="chiều cao đích của thân (điểm ảnh); nhiều giá trị cách nhau dấu phẩy để xem thử")
     ap.add_argument("--hero", default="heroine,swordsman")
     ap.add_argument("--preview")
+    ap.add_argument("--out", help="thư mục gói (vd client/public/packs/atlas-than_xianxia): ghi atlas.png + atlas.json")
     ap.add_argument("--zoom", type=int, default=4)
     args = ap.parse_args()
     z = doc_zip(args.zip)
@@ -193,6 +260,12 @@ def main():
             print(f"{h} cao {c}: thu {r[2]:.3f}; ô " + ", ".join(f"{a} {w}x{ht}" for a, (w, ht) in r[1].items()))
     if args.preview:
         xem_truoc(items, args.preview, args.zoom)
+    if args.out:
+        if len(args.cao.split(",")) != 1:
+            sys.exit("--out cần đúng MỘT giá trị --cao")
+        by_hero = [(label.split()[0], r) for label, r in items]
+        (w, h), n, total = xuat_goi(by_hero, args.out)
+        print(f"Đã ghi {args.out}: atlas {w}x{h}, {n} ô ảnh, {total} tên khung")
 
 
 if __name__ == "__main__":

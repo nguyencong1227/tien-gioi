@@ -1,0 +1,371 @@
+/* global console */
+/**
+ * Kiểm thân người chơi Xianxia (NV-02 nữ; `gfx/body-pack.ts`, gói `atlas:than_xianxia`) trong Chrome thật, chế độ mock (?duel=mock&debug=1) trên dist tĩnh, KHÔNG cần server:
+ *
+ *   npm run build -w client && node client/scripts/check-than-nu.mjs [--shot <thư mục>]
+ *
+ *   [1] mặc định (Player.gender thiếu / nam): dáng chibi `me`, sprite -12, thanh máu không lệch, gói được xin nhưng KHÔNG đổi hình ai;
+ *   [2] đặt `gender = 1` (CHỈ trong công cụ này, không có trong mã chạy thật): gói về thì đổi sang `me-nu`, sprite dời lên -18, hoạt ảnh `me-nu-idle-*` lấy khung từ texture của gói, không nhuộm màu;
+ *   [3] người chơi khác (`other`) cũng nữ -> `other-nu`; hướng lên / xuống dùng khung ngang (phải / trái);
+ *   [4] bị đánh -> `me-nu-hurt-*`, rồi về đứng; gục -> `me-nu-die` dừng ở khung gục cuối `me-nu-die-3` (xác nằm), hồi sinh về đứng;
+ *   [5] đổi lại nam -> về chibi `me`, sprite -12;
+ *   [6] gói KHÔNG tải được (chặn URL): người nữ giữ dáng chibi, không ngoại lệ.
+ */
+import http from "node:http";
+import { Buffer } from "node:buffer";
+import fs from "node:fs";
+import path from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+import WebSocket from "ws";
+import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
+
+const __filename = fileURLToPath(import.meta.url);
+const REPO = path.resolve(path.dirname(__filename), "../..");
+const DIST = path.join(REPO, "client/dist");
+
+const VIEWPORTS = [{ name: "1280x720", w: 1280, h: 720, dpr: 1, mobile: false }];
+const SHOT_DIR = process.argv.includes("--shot")
+  ? process.argv[process.argv.indexOf("--shot") + 1]
+  : null;
+
+async function main() {
+  if (!fs.existsSync(path.join(DIST, "index.html")))
+    throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
+
+  const MIMES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".svg": "image/svg+xml",
+  };
+  const server = http.createServer((req, res) => {
+    const urlPath = req.url.split("?")[0];
+    let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
+    if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
+    try {
+      res.writeHead(200, {
+        "Content-Type": MIMES[path.extname(filePath)] || "application/octet-stream",
+      });
+      res.end(fs.readFileSync(filePath));
+    } catch {
+      res.writeHead(404);
+      res.end();
+    }
+  });
+  const HTTP_PORT = await freePort();
+  await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
+
+  let launched = null;
+  let failures = 0;
+  const check = (ok, msg) => {
+    console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
+    if (!ok) failures++;
+  };
+  try {
+    launched = await launchChrome({ name: "than-nu", extraArgs: [] });
+    const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
+    await new Promise((res, rej) => {
+      ws.onopen = res;
+      ws.onerror = rej;
+    });
+    let nextId = 1;
+    const pending = new Map();
+    let pageErrors = 0;
+    ws.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.method === "Runtime.exceptionThrown") pageErrors++;
+      if (msg.id && pending.has(msg.id)) {
+        pending.get(msg.id)(msg);
+        pending.delete(msg.id);
+      }
+    };
+    const send = (method, params = {}) =>
+      new Promise((resolve) => {
+        const id = nextId++;
+        pending.set(id, resolve);
+        ws.send(JSON.stringify({ id, method, params }));
+      });
+    const evalJs = async (expression) => {
+      const r = await send("Runtime.evaluate", {
+        expression,
+        returnByValue: true,
+        awaitPromise: true,
+      });
+      if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
+      return r.result?.result?.value;
+    };
+    const J = async (expression) => JSON.parse(await evalJs(`JSON.stringify(${expression})`));
+
+    /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+    const frames = (n = 1) =>
+      evalJs(
+        `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+      );
+    /** Chờ tới khi probe() trả giá trị truthy (thay sleep). */
+    const until = (probe, timeoutMs = 15000, pollIntervalMs = 50) =>
+      waitUntilTrue(probe, timeoutMs, pollIntervalMs);
+
+    await send("Runtime.enable");
+    await send("Page.enable");
+    await send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}${slowFrameSource(slowFrameMs())}`,
+    });
+
+    const packBlocked = async (blocked) => {
+      await send("Network.enable");
+      await send("Network.setBlockedURLs", { urls: blocked ? ["*atlas-than_xianxia*"] : [] });
+    };
+    const open = async (vp) => {
+      await send("Emulation.setDeviceMetricsOverride", {
+        width: vp.w,
+        height: vp.h,
+        deviceScaleFactor: vp.dpr,
+        mobile: vp.mobile,
+      });
+      await evalJs("window.__isOldPage = true");
+      await send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/?duel=mock&debug=1` });
+      const ready = await until(
+        async () =>
+          Boolean(
+            await evalJs(
+              `Boolean(!window.__isOldPage && window.__scene && window.__scene.me && window.__scene.me() && window.__scene.players && window.__scene.players.get(window.__scene.sid))`,
+            ),
+          ),
+        30000,
+        50,
+      );
+      await frames(6);
+      return ready;
+    };
+    const me = (expr) =>
+      J(
+        `(() => { const sc = window.__scene; const e = sc.players.get(sc.sid); return (${expr}); })()`,
+      );
+    const others = () =>
+      J(
+        `(() => { const sc = window.__scene; return [...sc.players.entries()].filter(([id]) => id !== sc.sid).map(([id, e]) => ({ id, prefix: e.animPrefix ?? null })); })()`,
+      );
+    const look = () =>
+      me(
+        `({ prefix: e.animPrefix ?? null, baseY: e.spriteBaseY, extra: e.bodyExtraH ?? 0, key: e.sprite.anims.currentAnim ? e.sprite.anims.currentAnim.key : null, tex: e.sprite.texture.key, tint: e.sprite.isTinted })`,
+      );
+    const setGender = (g, id = null) =>
+      evalJs(
+        `(() => { const sc = window.__scene; const p = sc.state.players.get(${id === null ? "sc.sid" : JSON.stringify(id)}); p.gender = ${g}; 0; })()`,
+      );
+    /** Ảnh chụp: cả màn hình, và (nếu có `--shot`) thêm một ô cắt quanh người chơi phóng 4 lần để xem tận mắt. */
+    const shot = async (name) => {
+      if (!SHOT_DIR) return;
+      fs.mkdirSync(SHOT_DIR, { recursive: true });
+      const box = await evalJs(`(() => {
+        const sc = window.__scene, e = sc.players.get(sc.sid), cam = sc.cameras.main, r = sc.game.canvas.getBoundingClientRect();
+        // chỉ để chụp: ẩn HUD, mở rộng biên camera để người chơi (mock đứng sát góc bản đồ) nằm giữa màn hình
+        const ui = document.getElementById("ui");
+        if (ui) ui.style.visibility = "hidden";
+        cam.stopFollow();
+        cam.setBounds(-2000, -2000, 8000, 8000);
+        cam.centerOn(e.root.x, e.root.y);
+        cam.preRender?.();
+        const k = r.width / sc.scale.width;
+        return JSON.stringify({ x: r.left + (e.root.x - cam.worldView.x) * cam.zoom * k, y: r.top + (e.root.y - cam.worldView.y) * cam.zoom * k, z: cam.zoom * k });
+      })()`).then((v) => JSON.parse(v));
+      const half = 48;
+      const r = await send("Page.captureScreenshot", {
+        format: "png",
+        clip: {
+          x: Math.max(0, box.x - half),
+          y: Math.max(0, box.y - 72),
+          width: half * 2,
+          height: 110,
+          scale: 4,
+        },
+      });
+      fs.writeFileSync(path.join(SHOT_DIR, name), Buffer.from(r.result.data, "base64"));
+    };
+
+    for (const vp of VIEWPORTS) {
+      console.log(`\n=== Khung nhìn ${vp.name} (gói tải được) ===`);
+      await packBlocked(false);
+      if (!(await open(vp))) {
+        console.log(`  ✗ thực thể người chơi không dựng được ở ${vp.name}`);
+        failures++;
+        continue;
+      }
+
+      // [1] mặc định: chibi; gói về cũng không đổi hình người nam
+      let l = await look();
+      check(
+        l.prefix === "me" && l.baseY === -12 && l.extra === 0,
+        `[1] mặc định nam: chibi (${JSON.stringify(l)})`,
+      );
+      await until(
+        async () => (await evalJs(`window.__scene.textures.exists("atlas-than-xianxia")`)) === true,
+        10000,
+      );
+      await frames(4);
+      l = await look();
+      check(
+        (await evalJs(`window.__scene.textures.exists("atlas-than-xianxia")`)) === true &&
+          l.prefix === "me",
+        `[1] gói thân Xianxia đã tải lúc vào phòng mà người nam vẫn chibi (${l.prefix})`,
+      );
+
+      await shot("0-nam-chibi.png");
+
+      // [2] nữ
+      await setGender(1);
+      await until(async () => (await look()).prefix === "me-nu", 5000);
+      l = await look();
+      check(l.prefix === "me-nu", `[2] đặt gender = 1: sang thân nữ (${l.prefix})`);
+      check(
+        l.baseY === -18 && l.extra === 6,
+        `[2] sprite dời lên cho chân chạm bóng (baseY ${l.baseY}, thêm ${l.extra})`,
+      );
+      check(
+        /^me-nu-idle-/.test(l.key ?? "") && l.tex === "atlas-than-xianxia",
+        `[2] hoạt ảnh đứng lấy khung từ gói (${l.key} / ${l.tex})`,
+      );
+      check(l.tint === false, `[2] không nhuộm màu lên thân vẽ sẵn (isTinted ${l.tint})`);
+      await frames(4);
+      await shot("1-nu-dung.png");
+
+      // [2b] gói về MUỘN (người nữ đã vào phòng trước khi gói tải xong): giả bằng cách gỡ texture + hoạt ảnh của gói, thấy chibi, rồi gói "về" lại => tự đổi sang thân nữ, KHÔNG cần đổi giới tính lần nữa
+      await evalJs(`(() => {
+        const sc = window.__scene;
+        for (const k of [...sc.anims.anims.keys()]) if (/^(me|other)-nu-/.test(k)) sc.anims.remove(k);
+        sc.textures.remove("atlas-than-xianxia");
+        const e = sc.players.get(sc.sid);
+        e.lastEquipKey = undefined;
+        0;
+      })()`);
+      await until(async () => (await look()).prefix === "me", 5000);
+      check((await look()).prefix === "me", "[2b] gói bị gỡ: người nữ tạm về chibi");
+      await evalJs(`window.__scene.applyBodyPack(); 0`);
+      await until(async () => (await look()).prefix === "me-nu", 8000);
+      l = await look();
+      check(
+        l.prefix === "me-nu" && l.baseY === -18,
+        `[2b] gói về muộn: tự đổi sang thân nữ (${l.prefix}, baseY ${l.baseY})`,
+      );
+
+      // [3] người khác
+      const list = await others();
+      if (list.length > 0) {
+        await setGender(1, list[0].id);
+        await until(
+          async () =>
+            ((await others()).find((o) => o.id === list[0].id)?.prefix ?? "") === "other-nu",
+          5000,
+        );
+        const o = (await others()).find((x) => x.id === list[0].id);
+        check(o?.prefix === "other-nu", `[3] người chơi khác nữ: other-nu (${o?.prefix})`);
+      } else {
+        console.log("  - [3] mock không có người chơi khác: bỏ qua");
+      }
+      for (const [dir, expectFrame] of [
+        ["up", "-left-"],
+        ["down", "-right-"],
+        ["left", "-left-"],
+        ["right", "-right-"],
+      ]) {
+        const frame = await evalJs(
+          `(() => { const sc = window.__scene; const k = "me-nu-walk-${dir}"; return sc.anims.get(k)?.frames[0]?.textureFrame ?? null; })()`,
+        );
+        check(
+          typeof frame === "string" && frame.includes(expectFrame),
+          `[3] đi ${dir}: khung ${frame} (dùng khung ngang ${expectFrame.replaceAll("-", "")})`,
+        );
+      }
+
+      // [4] bị đánh, gục, hồi sinh
+      const seq = await evalJs(`new Promise((resolve) => {
+        const sc = window.__scene, e = sc.players.get(sc.sid), t0 = sc.time.now, seen = [];
+        sc.onDmg({ target: sc.sid, amount: 7, x: sc.predX, y: sc.predY - 20, toPlayer: true });
+        const tick = () => {
+          const key = e.sprite.anims.currentAnim ? e.sprite.anims.currentAnim.key : null;
+          if (seen[seen.length - 1] !== key) seen.push(key);
+          if (sc.time.now - t0 >= 800) return resolve(JSON.stringify(seen));
+          requestAnimationFrame(tick);
+        };
+        tick();
+      })`).then((v) => JSON.parse(v));
+      check(
+        seq.some((k) => /^me-nu-hurt-/.test(k ?? "")),
+        `[4] trúng đòn: chớp bị đánh nữ (${seq.join(" -> ")})`,
+      );
+      check(
+        /^me-nu-idle-/.test(seq[seq.length - 1] ?? ""),
+        `[4] hết giật lùi: về đứng nữ (${seq[seq.length - 1]})`,
+      );
+
+      await evalJs(
+        `(() => { const sc = window.__scene; sc.state.players.get(sc.sid).dead = true; 0; })()`,
+      );
+      await until(async () => (await look()).key === "me-nu-die", 5000);
+      await until(async () => (await me(`e.sprite.anims.isPlaying`)) === false, 5000);
+      await frames(2);
+      const dead = await me(
+        `({ frame: e.sprite.anims.currentFrame ? e.sprite.anims.currentFrame.textureFrame : null, playing: e.sprite.anims.isPlaying })`,
+      );
+      check(
+        dead.frame === "me-nu-die-3" && dead.playing === false,
+        `[4] gục xong dừng ở khung xác nằm (${dead.frame}, đang chạy: ${dead.playing})`,
+      );
+      await shot("2-nu-guc.png");
+      await evalJs(
+        `(() => { const sc = window.__scene; sc.state.players.get(sc.sid).dead = false; 0; })()`,
+      );
+      await until(async () => /^me-nu-idle-/.test((await look()).key ?? ""), 5000);
+      check(/^me-nu-idle-/.test((await look()).key ?? ""), "[4] hồi sinh: về đứng nữ");
+
+      // [5] đổi lại nam
+      await setGender(0);
+      await until(async () => (await look()).prefix === "me", 5000);
+      l = await look();
+      check(
+        l.prefix === "me" && l.baseY === -12 && l.extra === 0,
+        `[5] đổi lại nam: về chibi (${JSON.stringify(l)})`,
+      );
+      await shot("3-nam-chibi.png");
+    }
+
+    // [6] gói không tải được: người nữ giữ chibi, không ngoại lệ
+    console.log("\n=== Gói bị chặn (thiếu gói) ===");
+    await packBlocked(true);
+    if (await open(VIEWPORTS[0])) {
+      await setGender(1);
+      await frames(30);
+      const l = await look();
+      check(
+        l.prefix === "me" &&
+          l.baseY === -12 &&
+          (await evalJs(`window.__scene.textures.exists("atlas-than-xianxia")`)) === false,
+        `[6] thiếu gói: người nữ giữ dáng chibi (${JSON.stringify(l)})`,
+      );
+    } else {
+      console.log("  ✗ không dựng được người chơi khi gói bị chặn");
+      failures++;
+    }
+    await packBlocked(false);
+
+    check(pageErrors === 0, `không ngoại lệ trong trang (${pageErrors})`);
+    ws.close();
+  } finally {
+    await launched?.close();
+    server.close();
+  }
+  console.log(failures ? `\n${failures} khẳng định SAI` : "\nTất cả khẳng định đúng");
+  process.exit(failures ? 1 : 0);
+}
+
+main().catch((err) => {
+  console.error("Lỗi kịch bản:", err);
+  process.exit(1);
+});
