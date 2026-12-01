@@ -31,6 +31,13 @@ const PACKS = [
     name: "atlas-ao_xianxia",
     dir: path.join(here, "../../public/packs/atlas-ao_xianxia"),
   },
+  // gói ÁO của thân nam (NV-03): swordsman + `--robes`
+  {
+    hero: "swordsman",
+    flag: "--robes",
+    name: "atlas-ao_xianxia_nam",
+    dir: path.join(here, "../../public/packs/atlas-ao_xianxia_nam"),
+  },
 ];
 const CREDITS = path.join(here, "../../../CREDITS.md");
 const ZIP =
@@ -78,7 +85,14 @@ describe("dung-than-xianxia.py: cam kết (đọc mã, chạy được ở mọi
       expect(body, id).toContain(`"${id}"`);
     }
     expect(code).toMatch(/AO_PACK_NAME = "ao_xianxia"/);
-    expect(body).toMatch(/name: "ao_xianxia"/);
+    expect(body).toMatch(/name: "ao_xianxia",/);
+    expect(body).toMatch(/name: "ao_xianxia_nam",/);
+    // atlas áo nam rộng 512 (256 thì cao 1084 > 1024 của ngân sách); áo nữ giữ 256
+    expect(code).toMatch(/ROBE_ATLAS_W = \{"heroine": 256, "swordsman": 512\}/);
+    // dải màu áo của hai thân: nữ đỏ tươi (335-360), nam xanh chàm (215-240)
+    expect(code).toMatch(
+      /TUNIC_HUE = \{"heroine": \(335, 360, 0\.5, 0\.3\), "swordsman": \(215, 240, 0\.4, 0\.28\)\}/,
+    );
     // viền theo bộ chibi cũ: lục 4ba368, hổ phách e8a838, vàng ffd34d
     expect(code).toMatch(/"trim": \(0x4B, 0xA3, 0x68\)/);
     expect(code).toMatch(/"trim": \(0xE8, 0xA8, 0x38\)/);

@@ -11,7 +11,8 @@
  *   [5] đổi lại nam -> về chibi `me`, sprite -12;
  *   [6] gói KHÔNG tải được (chặn URL): người nữ giữ dáng chibi, không ngoại lệ;
  *   [8] áo theo trang bị (NV-03): người nữ mặc thổ nhung / hắc hổ / xích lân => gói áo tải lười, bộ `robe-<id>-nu`, không nhuộm; áo khác không đổi gì;
- *   [7] cờ ?than_nam=1 (lát 2, mặc định TẮT): người nam cũng thân Xianxia `me-nam`, người nữ vẫn `me-nu`.
+ *   [7] cờ ?than_nam=1 (lát 2, mặc định TẮT): người nam cũng thân Xianxia `me-nam`, người nữ vẫn `me-nu`;
+ *   [9] áo theo trang bị trên thân nam (NV-03, cùng cờ): `robe-<id>-nam` từ gói áo nam tải lười; cờ tắt thì không tải gì.
  */
 import http from "node:http";
 import { Buffer } from "node:buffer";
@@ -468,6 +469,84 @@ async function main() {
       );
     } else {
       console.log("  ✗ không dựng được người chơi với cờ ?than_nam=1");
+      failures++;
+    }
+
+    // [9] áo theo trang bị trên thân NAM (NV-03, sau cờ): ?than_nam=1 => người nam mặc áo có bản vẽ thì gói áo nam tải lười, bộ `robe-<id>-nam`, không nhuộm; cờ TẮT => không tải gói áo nam, người nam giữ chibi mặc áo
+    console.log("\n=== Áo Xianxia (thân nam, ?than_nam=1) ===");
+    await packBlocked(false);
+    const setRobeNam = (r) =>
+      evalJs(
+        `(() => { const sc = window.__scene; sc.state.players.get(sc.sid).robe = ${JSON.stringify(r)}; return 0; })()`,
+      );
+    if (await open(VIEWPORTS[0], "&than_nam=1")) {
+      await until(async () => (await look()).prefix === "me-nam", 10000);
+      const aoNam = () => evalJs(`window.__scene.textures.exists("atlas-ao-xianxia-nam")`);
+      // mock: bot số 1 (nam) mặc thổ nhung, mình chưa mặc gì => gói áo nam được xin LƯỜI chỉ vì thấy người KHÁC mặc áo, và bot đó ra bộ `robe-tho_nhung_bao-nam`
+      const botOf = () =>
+        evalJs(
+          `JSON.stringify([...window.__scene.players.keys()].filter((id) => id !== window.__scene.sid && window.__scene.state.players.get(id).robe === "tho_nhung_bao"))`,
+        ).then((v) => JSON.parse(v));
+      const robeBots = await botOf();
+      check(robeBots.length > 0, `[9] có bot nam mặc thổ nhung để thử người khác (${robeBots})`);
+      if (robeBots.length > 0) {
+        const bp = () =>
+          evalJs(`window.__scene.players.get(${JSON.stringify(robeBots[0])})?.animPrefix ?? null`);
+        await until(async () => (await bp()) === "robe-tho_nhung_bao-nam", 8000);
+        check(
+          (await aoNam()) === true && (await bp()) === "robe-tho_nhung_bao-nam",
+          `[9] thấy người KHÁC (nam) mặc thổ nhung: gói áo nam được xin, bot ra bộ áo (${await bp()})`,
+        );
+      }
+      check((await look()).prefix === "me-nam", "[9] mình chưa mặc áo: vẫn thân nam gốc (me-nam)");
+      for (const robe of ["tho_nhung_bao", "hac_ho_bao", "xich_lan_bao"]) {
+        await setRobeNam(robe);
+        await until(async () => (await look()).prefix === `robe-${robe}-nam`, 8000);
+        const l = await look();
+        check(l.prefix === `robe-${robe}-nam`, `[9] nam mặc ${robe}: áo vẽ riêng (${l.prefix})`);
+        check(
+          l.tex === "atlas-ao-xianxia-nam" && l.tint === false && l.baseY === -18,
+          `[9] ${robe}: khung từ gói áo nam, không nhuộm, chân chạm bóng (${l.tex}, tint ${l.tint}, baseY ${l.baseY})`,
+        );
+        if (robe === "hac_ho_bao") await shot("8-nam-hac-ho.png");
+        if (robe === "xich_lan_bao") await shot("9-nam-xich-lan.png");
+        if (robe === "tho_nhung_bao") await shot("10-nam-tho-nhung.png");
+      }
+      const slr = await slashKeys();
+      check(
+        slr.some((k) => /^robe-xich_lan_bao-nam-slash-/.test(k ?? "")) &&
+          /^robe-xich_lan_bao-nam-idle-/.test(slr[slr.length - 1] ?? ""),
+        `[9] nam mặc áo đánh: chém rồi về đứng đều là bộ áo (${slr.join(" -> ")})`,
+      );
+      await setRobeNam("suong_ho_bao");
+      await until(async () => (await look()).prefix === "me-nam", 5000);
+      check(
+        (await look()).prefix === "me-nam",
+        "[9] áo KHÔNG có bản vẽ (suong_ho_bao): giữ thân nam gốc",
+      );
+      await setRobeNam("");
+      await until(async () => (await look()).prefix === "me-nam", 5000);
+      check((await look()).prefix === "me-nam", "[9] cởi áo: về thân nam gốc");
+    } else {
+      console.log("  ✗ không dựng được người chơi với cờ ?than_nam=1 để thử áo nam");
+      failures++;
+    }
+    // cờ TẮT (mặc định): nam mặc áo vẫn là chibi, KHÔNG tải gói áo nam (không tốn byte)
+    if (await open(VIEWPORTS[0])) {
+      await frames(20);
+      await setRobeNam("hac_ho_bao");
+      await frames(40);
+      const l = await look();
+      check(
+        !/-nam$/.test(l.prefix ?? "") && l.baseY === -12,
+        `[9] cờ TẮT: nam mặc áo giữ chibi (${l.prefix}, baseY ${l.baseY})`,
+      );
+      check(
+        (await evalJs(`window.__scene.textures.exists("atlas-ao-xianxia-nam")`)) === false,
+        "[9] cờ TẮT: gói áo nam không được tải",
+      );
+    } else {
+      console.log("  ✗ không dựng được người chơi (cờ tắt) để thử áo nam");
       failures++;
     }
 

@@ -3727,8 +3727,8 @@ export class WorldScene extends Phaser.Scene {
     e.lastEquipKey = equipKey;
 
     // 1. Pháp bào + giới tính: ưu tiên bộ frame vẽ sẵn trong atlas (robe-<id>[-nu]), không có thì thân (me[-nu]) nhuộm màu; thiếu ảnh nữ thì lùi về dáng nam
-    // Áo có bản vẽ Xianxia (gói tải lười): xin khi thấy người NỮ mặc áo đó; về thì `applyBodyPack` làm mới ngoại hình
-    const robePack = robePackFor(robe, gender);
+    // Áo có bản vẽ Xianxia (gói tải lười): xin khi thấy người NỮ (hoặc NAM khi cờ thân nam bật) mặc áo đó; về thì `applyBodyPack` làm mới ngoại hình
+    const robePack = robePackFor(robe, gender, this.thanNamOn);
     if (robePack) this.wantPacks([robePack]);
     const look = playerLook(who, robe, gender, (k) => this.anims.exists(k), this.thanNamOn);
     e.animPrefix = look.prefix;

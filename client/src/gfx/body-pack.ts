@@ -65,16 +65,34 @@ export const AO_XIANXIA_PACK: BodyPack = {
   personas: XIANXIA_ROBE_IDS.map((id) => `robe-${id}-nu`),
 };
 
+/**
+ * Gói ÁO của thân NAM (NV-03, cùng ba áo như thân nữ nhưng trên thân swordsman: `robe-<id>-nam`). Cũng TẢI LƯỜI, và chỉ được xin khi cờ thân nam bật (`robePackFor(..., maleOn)`): cờ tắt thì người nam
+ * vẫn là chibi, không có thân Xianxia để mặc áo lên, nên không tải thêm byte nào.
+ */
+export const AO_XIANXIA_NAM_PACK: BodyPack = {
+  name: "ao_xianxia_nam",
+  packId: atlasPackId("ao_xianxia_nam"),
+  key: "atlas-ao-xianxia-nam",
+  image: "atlas-ao_xianxia_nam/atlas.png",
+  json: "atlas-ao_xianxia_nam/atlas.json",
+  personas: XIANXIA_ROBE_IDS.map((id) => `robe-${id}-nam`),
+};
+
 /** Mọi gói thân Xianxia. */
 export const BODY_PACKS: readonly BodyPack[] = [
   THAN_XIANXIA_PACK,
   THAN_XIANXIA_NAM_PACK,
   AO_XIANXIA_PACK,
+  AO_XIANXIA_NAM_PACK,
 ];
 
-/** Gói áo cần xin cho một người chơi `gender` mặc `robe` (hoặc `undefined`): chỉ thân nữ và chỉ áo có bản vẽ. `robe` lạ ("constructor"...) không lọt. */
-export function robePackFor(robe: string, gender: string): BodyPack | undefined {
-  return gender === "nu" && XIANXIA_ROBE_IDS.includes(robe) ? AO_XIANXIA_PACK : undefined;
+/**
+ * Gói áo cần xin cho một người chơi `gender` mặc `robe` (hoặc `undefined`): chỉ áo có bản vẽ; thân nữ luôn, thân nam chỉ khi cờ thân nam bật (`maleOn`). `robe` lạ ("constructor"...) không lọt.
+ */
+export function robePackFor(robe: string, gender: string, maleOn = false): BodyPack | undefined {
+  if (!XIANXIA_ROBE_IDS.includes(robe)) return undefined;
+  if (gender === "nu") return AO_XIANXIA_PACK;
+  return gender === "nam" && maleOn ? AO_XIANXIA_NAM_PACK : undefined;
 }
 
 /** Giá trị MẶC ĐỊNH của cờ thân nam Xianxia. Đổi sang `true` MỘT dòng này khi người dùng nhắn đồng ý đổi thân nam (questions.md, B 1/12). */

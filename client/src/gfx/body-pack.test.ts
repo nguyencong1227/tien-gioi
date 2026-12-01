@@ -4,6 +4,7 @@ import zlib from "node:zlib";
 import { ITEM_BY_ID } from "@tien-gioi/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
+  AO_XIANXIA_NAM_PACK,
   AO_XIANXIA_PACK,
   BODY_PACKS,
   XIANXIA_ROBE_IDS,
@@ -293,6 +294,7 @@ describe.each([
   { pack: THAN_XIANXIA_NAM_PACK, dirName: "atlas-than_xianxia_nam", maxColors: 28 },
   // gói ÁO: bảng dốc + hoạ tiết + viền của ba áo (mỗi áo vài chục màu), không còn bị bó ở 28 màu của thân gốc
   { pack: AO_XIANXIA_PACK, dirName: "atlas-ao_xianxia", maxColors: 80 },
+  { pack: AO_XIANXIA_NAM_PACK, dirName: "atlas-ao_xianxia_nam", maxColors: 80 },
 ])("gói $dirName trên đĩa", ({ pack, dirName, maxColors }) => {
   const dir = new URL(`../../public/packs/${dirName}/`, import.meta.url);
   const json = JSON.parse(fs.readFileSync(new URL("atlas.json", dir), "utf8")) as {
@@ -487,14 +489,17 @@ describe("thân NAM Xianxia (lát 2, NV-01): cờ MẶC ĐỊNH TẮT, gói riê
   it("cờ tắt: chỉ xin gói NỮ (người chơi không tải thêm byte nào); cờ bật: xin cả hai", () => {
     expect(bodyPacksWanted(false)).toEqual([THAN_XIANXIA_PACK]);
     expect(bodyPacksWanted(true)).toEqual([THAN_XIANXIA_PACK, THAN_XIANXIA_NAM_PACK]);
-    expect(bodyPacksWanted(true)).not.toContain(AO_XIANXIA_PACK); // gói áo tải lười, không xin lúc vào phòng
-    expect(bodyPacksWanted(false)).not.toContain(AO_XIANXIA_PACK);
+    for (const maleOn of [true, false]) {
+      // gói áo tải lười, không xin lúc vào phòng
+      expect(bodyPacksWanted(maleOn)).not.toContain(AO_XIANXIA_PACK);
+      expect(bodyPacksWanted(maleOn)).not.toContain(AO_XIANXIA_NAM_PACK);
+    }
   });
 
   it("hai gói khác tên / khoá / tệp / bộ; packOfPersona chọn đúng gói, id lạ không lọt", () => {
     expect(new Set(BODY_PACKS.map((p) => p.name)).size).toBe(BODY_PACKS.length);
     expect(new Set(BODY_PACKS.map((p) => p.key)).size).toBe(BODY_PACKS.length);
-    expect(new Set(BODY_PACKS.flatMap((p) => p.personas)).size).toBe(7); // me / other x nữ / nam + ba áo nữ
+    expect(new Set(BODY_PACKS.flatMap((p) => p.personas)).size).toBe(10); // me / other x nữ / nam + ba áo nữ + ba áo nam
     expect(packOfPersona("me-nam")).toBe(THAN_XIANXIA_NAM_PACK);
     expect(packOfPersona("other-nu")).toBe(THAN_XIANXIA_PACK);
     for (const k of ["me", "constructor", "__proto__", "", "me-xx"])
@@ -512,7 +517,7 @@ describe("thân NAM Xianxia (lát 2, NV-01): cờ MẶC ĐỊNH TẮT, gói riê
   });
 });
 
-describe("áo Xianxia (NV-03): gói tải lười cho thân nữ", () => {
+describe("áo Xianxia (NV-03): gói tải lười cho thân nữ và thân nam", () => {
   it("ba áo có bản vẽ là trang bị `robe` thật trong shared/ (id không lệch tên)", () => {
     expect([...XIANXIA_ROBE_IDS]).toEqual(["tho_nhung_bao", "hac_ho_bao", "xich_lan_bao"]);
     for (const id of XIANXIA_ROBE_IDS) {
@@ -530,13 +535,50 @@ describe("áo Xianxia (NV-03): gói tải lười cho thân nữ", () => {
     }
   });
 
-  it("robePackFor: chỉ người NỮ mặc áo CÓ bản vẽ; nam / áo khác / id lạ không xin gói", () => {
+  it("robePackFor: người NỮ mặc áo CÓ bản vẽ; nam CHỈ khi cờ thân nam bật; áo khác / id lạ không xin gói", () => {
     expect(robePackFor("tho_nhung_bao", "nu")).toBe(AO_XIANXIA_PACK);
     expect(robePackFor("xich_lan_bao", "nu")).toBe(AO_XIANXIA_PACK);
+    expect(robePackFor("tho_nhung_bao", "nu", true)).toBe(AO_XIANXIA_PACK);
+    // nam: cờ tắt (mặc định) không tải gì; cờ bật thì gói áo nam
     expect(robePackFor("tho_nhung_bao", "nam")).toBeUndefined();
+    expect(robePackFor("tho_nhung_bao", "nam", false)).toBeUndefined();
+    for (const id of XIANXIA_ROBE_IDS)
+      expect(robePackFor(id, "nam", true), id).toBe(AO_XIANXIA_NAM_PACK);
     for (const robe of ["", "suong_ho_bao", "constructor", "__proto__", "robe-tho_nhung_bao"]) {
-      expect(robePackFor(robe, "nu"), robe).toBeUndefined();
+      for (const g of ["nu", "nam"])
+        for (const maleOn of [false, true])
+          expect(robePackFor(robe, g, maleOn), `${robe} ${g} ${maleOn}`).toBeUndefined();
     }
+    for (const g of ["", "constructor", "nx"])
+      expect(robePackFor("tho_nhung_bao", g, true), g).toBeUndefined();
+  });
+
+  it("bộ của gói áo NAM là `robe-<id>-nam`, thuộc đúng gói áo nam, cùng ô cao / độ lệch như thân nam", () => {
+    expect(AO_XIANXIA_NAM_PACK.personas).toEqual(XIANXIA_ROBE_IDS.map((id) => `robe-${id}-nam`));
+    for (const persona of AO_XIANXIA_NAM_PACK.personas) {
+      expect(packOfPersona(persona)).toBe(AO_XIANXIA_NAM_PACK);
+      expect(bodyOffsets(persona)).toEqual(bodyOffsets("me-nam"));
+    }
+  });
+
+  it("gói áo NAM KHÁC thân nam gốc ở mỗi áo và ba áo khác nhau (phần áo xanh chàm đã đổi màu)", () => {
+    const base = decodeSheet("atlas-than_xianxia_nam");
+    const ao = decodeSheet("atlas-ao_xianxia_nam");
+    const diff = (a: Uint8Array, b: Uint8Array) => {
+      let n = 0;
+      for (let i = 0; i < Math.min(a.length, b.length); i += 4) {
+        if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++;
+      }
+      return n;
+    };
+    const baseIdle = base.crop("me-nam-idle-right-0");
+    const looks = XIANXIA_ROBE_IDS.map((id) => ao.crop(`robe-${id}-nam-idle-right-0`));
+    for (const [i, look] of looks.entries()) {
+      expect(diff(look, baseIdle), XIANXIA_ROBE_IDS[i]).toBeGreaterThanOrEqual(80);
+    }
+    expect(diff(looks[0], looks[1])).toBeGreaterThanOrEqual(80);
+    expect(diff(looks[1], looks[2])).toBeGreaterThanOrEqual(80);
+    expect(diff(looks[0], looks[2])).toBeGreaterThanOrEqual(80);
   });
 
   it("gói áo KHÁC thân gốc: mỗi áo đổi màu phần áo (khung đứng khác thân nữ gốc ở >= 80 điểm) và ba áo khác nhau", () => {
@@ -568,7 +610,7 @@ describe("áo Xianxia (NV-03): gói tải lười cho thân nữ", () => {
 
   it("WorldScene: xin gói áo khi thấy người NỮ mặc áo có bản vẽ, qua cùng đường wantPacks (đếm lần, đã có thì thôi)", () => {
     const scene = fs.readFileSync(new URL("../scenes/WorldScene.ts", import.meta.url), "utf8");
-    expect(scene).toContain("const robePack = robePackFor(robe, gender);");
+    expect(scene).toContain("const robePack = robePackFor(robe, gender, this.thanNamOn);");
     expect(scene).toMatch(/if \(robePack\) this\.wantPacks\(\[robePack\]\);/);
     // xin TRƯỚC khi chọn ngoại hình, và không nằm trong lần xin lúc vào phòng
     const at = scene.indexOf("const robePack = robePackFor");

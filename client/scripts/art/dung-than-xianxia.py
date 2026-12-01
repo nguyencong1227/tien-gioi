@@ -44,11 +44,14 @@ ROBES = {
     "hac_ho_bao": {"dark": (0x0F, 0x0C, 0x0A), "mid": (0x2A, 0x22, 0x1B), "light": (0x4A, 0x3D, 0x30), "trim": (0xE8, 0xA8, 0x38), "motif": "tiger"},
     "xich_lan_bao": {"dark": (0x6E, 0x12, 0x18), "mid": (0xB0, 0x26, 0x22), "light": (0xDC, 0x4A, 0x3A), "trim": (0xFF, 0xD3, 0x4D), "motif": "scale"},
 }
-# Dải màu sắc (độ) của phần áo trong bảng màu gốc của từng nhân vật (nữ: áo đỏ tươi); điểm tối (v < 0.3: tóc, giày, đai tối) không tính là áo
-TUNIC_HUE = {"heroine": (335, 360)}
+# Dải màu của phần áo trong bảng màu gốc của từng nhân vật: (sắc độ thấp, sắc độ cao, độ bão hoà tối thiểu, độ sáng tối thiểu). Nữ: áo đỏ tươi; nam: áo xanh chàm (bão hoà thấp hơn một chút
+# nên ngưỡng nới 0.40 / 0.28). Điểm tối (tóc, giày, đai tối) nằm dưới ngưỡng sáng nên không tính là áo.
+TUNIC_HUE = {"heroine": (335, 360, 0.5, 0.3), "swordsman": (215, 240, 0.4, 0.28)}
 HEAD_SKIP = 0.22  # bỏ 22 % chiều cao thân tính từ đỉnh đầu (dải buộc tóc đỏ không phải áo)
 AO_PACK_NAME = "ao_xianxia"
 ATLAS_W = 256
+# Bề rộng atlas gói ÁO theo nhân vật: thân nam có khung chém rộng 84 (chỉ vừa 2 khung một hàng ở 256) nên atlas áo nam cao 1084 > 1024 (ngân sách của `body-pack.test.ts`); nới 512 thì 488
+ROBE_ATLAS_W = {"heroine": 256, "swordsman": 512}
 GAP = 2
 
 
@@ -175,7 +178,7 @@ def dung(z, hero_key, cao):
 
 def la_ao(c, hue):
     h, sat, v = colorsys.rgb_to_hsv(c[0] / 255, c[1] / 255, c[2] / 255)
-    return hue[0] <= h * 360 <= hue[1] and sat >= 0.5 and v >= 0.3
+    return hue[0] <= h * 360 <= hue[1] and sat >= hue[2] and v >= hue[3]
 
 
 def lerp3(a, b, t):
@@ -236,18 +239,18 @@ def ao_cho(res, robe_id, hue):
     return {"right": right, "left": left}
 
 
-def xep_atlas(items):
-    """items: [(tên khung, Image)] -> (ảnh atlas, {tên: (x, y, w, h)}). Xếp kệ theo thứ tự vào, rộng ATLAS_W, cách GAP điểm, tất định."""
+def xep_atlas(items, width=ATLAS_W):
+    """items: [(tên khung, Image)] -> (ảnh atlas, {tên: (x, y, w, h)}). Xếp kệ theo thứ tự vào, rộng `width` (mặc định ATLAS_W), cách GAP điểm, tất định."""
     pos = {}
     x = y = row_h = 0
     for name, im in items:
-        if x + im.width + GAP > ATLAS_W:
+        if x + im.width + GAP > width:
             x, y, row_h = 0, y + row_h + GAP, 0
         pos[name] = (x + GAP, y + GAP, im.width, im.height)
         x += im.width + GAP
         row_h = max(row_h, im.height)
     height = ceil_to(y + row_h + 2 * GAP, 4)
-    atlas = Image.new("RGBA", (ATLAS_W, height), (0, 0, 0, 0))
+    atlas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     for name, im in items:
         px, py, _w, _h = pos[name]
         atlas.paste(im, (px, py))
@@ -278,11 +281,11 @@ def xuat_goi(items_by_hero, out_dir):
     return ghi_atlas(frames, alias, out_dir)
 
 
-def ghi_atlas(frames, alias, out_dir):
+def ghi_atlas(frames, alias, out_dir, width=ATLAS_W):
     """Xếp `frames` ([(tên, ảnh)]) vào atlas, ghi atlas.png + atlas.json; `alias` = [(tên bản chép, tên gốc)] dùng chung ô ảnh."""
     import os
 
-    atlas, pos = xep_atlas(frames)
+    atlas, pos = xep_atlas(frames, width)
     os.makedirs(out_dir, exist_ok=True)
     atlas.save(os.path.join(out_dir, "atlas.png"), optimize=True, compress_level=9)
 
@@ -316,7 +319,7 @@ def xuat_goi_ao(res, hero_key, out_dir):
                     continue
                 for i, im in enumerate(r[direction][anim]):
                     frames.append((khung_ten(persona, anim, direction, i), im))
-    return ghi_atlas(frames, [], out_dir)
+    return ghi_atlas(frames, [], out_dir, ROBE_ATLAS_W[hero_key])
 
 
 def xem_truoc(items, out_path, zoom=4):

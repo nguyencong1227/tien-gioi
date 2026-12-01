@@ -45,6 +45,23 @@
       "bytes": 125902
     },
     {
+      "id": "atlas:ao_xianxia_nam",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-ao_xianxia_nam/atlas.json",
+          "bytes": 30201,
+          "sha256": "bf4aa490094e5690af46ee75cb707962fef6ecd65ed9258f3c3a549adeb3e739"
+        },
+        {
+          "path": "atlas-ao_xianxia_nam/atlas.png",
+          "bytes": 92588,
+          "sha256": "dc15da25bac8e09c05d6b9035a2f5e9420f9027c6ae2152f54a343aa7cbe9edc"
+        }
+      ],
+      "bytes": 122789
+    },
+    {
       "id": "atlas:chan_dung_xianxia",
       "kind": "atlas",
       "files": [
