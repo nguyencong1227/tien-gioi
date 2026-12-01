@@ -817,7 +817,7 @@ function finalChoiceStep(): StepDef {
 
 const FINAL_CHOICE_STEPS: StepDef[] = [finalChoiceStep()];
 
-const STEPS: StepDef[] = [
+export const STEPS: StepDef[] = [
   {
     id: "enter-game",
     scenario: "enter",
