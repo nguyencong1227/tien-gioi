@@ -45,6 +45,7 @@ npm run ai-playtest -w server -- --ambush                          # bật AMBUS
 | `--out <dir>` | Thư mục kết quả (mặc định `tmp/ai-playtest/<ngày>-<sha ngắn>/`, đã bỏ qua git). |
 | `--png` | Ảnh chụp PNG thay JPEG q85 (mặc định JPEG để nhẹ cho bước AI đọc). |
 | `--ambush` | Dựng server thử với `AMBUSH=on` (cho bước gặp chặn đường, mục 52). |
+| `--slow-frame <ms>` | Khung chậm: mỗi `requestAnimationFrame` làm bận luồng chính trang `ms` ms (`slow-frame.ts`, cùng cách `client/scripts/slow-frame.mjs`; hoặc biến môi trường `TG_SLOW_FRAME_MS`). Khác `--cpu-throttle` (hệ số): ở đây khung DÀI ra đúng ms. Dải cần thử cho phần giữ W / đứng im: 25-50 ms (#1780). |
 | `--cpu-throttle <N>` | Giả CPU chậm N lần (`Emulation.setCPUThrottlingRate`): khung chậm, bộ hẹn giờ trễ; dùng để thử một bước ở nhiều tốc độ khung trước khi nối nightly (#1469). Mặc định 1 = không giả. |
 
 ### Tài nguyên & dọn dẹp
@@ -56,6 +57,20 @@ npm run ai-playtest -w server -- --ambush                          # bật AMBUS
   **không** `pkill -f` theo tên). Không để cổng nào chiếm sau khi xong.
 
 ---
+
+
+### Nối nightly (#1780)
+
+`e2e:all` (nightly, `.github/workflows/e2e.yml`) nhặt MỌI script `e2e:*` của `server/package.json`, mà bộ đầy đủ (~40 lượt bước x khung) vượt hạn chờ chung, nên chia hai script theo `--scenario`:
+
+| Script | Nhóm (`--scenario`) | Lượt bước | Đo CI | Sàn hạn chờ (`SCRIPT_TIMEOUT_SEC`) |
+|---|---|---|---|---|
+| `e2e:ai-playtest-chuong` | `travel,dialogs` (sáu bản đồ chương 5-10 + hộp Cánh cửa trời) | 15 | 132-133 s | 420 s |
+| `e2e:ai-playtest-khung` | `enter,move,panels,quests` (vào game, di chuyển, 6 bảng, nhiệm vụ nhập thế) | 25 | 140-146 s | 420 s |
+
+Nhóm của từng script ở MỘT nguồn `nightly-groups.ts`; `nightly-groups.test.ts` canh: mọi nhóm `scenario` của `STEPS` thuộc ĐÚNG MỘT script (thêm bước thuộc nhóm mới mà quên nối nightly, hay chạy hai lần => đỏ), `package.json` khớp bảng, mỗi script có chi phí shard + sàn hạn chờ.
+
+Ảnh ra `tmp/ai-playtest/<ngày>-<sha>/` (đã `.gitignore`, nightly không upload). Bước đỏ => `play.ts` thoát 1 => `e2e:all` báo ĐỎ (mã thoát: mục 1). Chi phí chia shard ở `server/scripts/shard-costs.ts`.
 
 ## 2. Kết quả đầu ra
 
