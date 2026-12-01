@@ -47,6 +47,8 @@ export interface SeedPlayer {
   mapId: string;
   x: number;
   y: number;
+  /** Sổ nhiệm vụ gieo sẵn (vd. nhiệm vụ cuối chương 10 ở bước nói chuyện cuối); bỏ trống = sổ trống. Qua hồ sơ lưu, KHÔNG cần quyền máy chủ lúc chạy. */
+  quests?: { active: Array<{ id: string; step: number; count: number }>; done: string[] };
 }
 
 export interface SpawnOptions {
@@ -138,6 +140,9 @@ export async function spawnPlaytestServer(opts: SpawnOptions): Promise<PlaytestS
         mapId: p.mapId,
         x: p.x,
         y: p.y,
+        ...(p.quests
+          ? { quests: { active: p.quests.active, done: p.quests.done, daily: {} } }
+          : {}),
         createdAt: now,
         updatedAt: now,
       });

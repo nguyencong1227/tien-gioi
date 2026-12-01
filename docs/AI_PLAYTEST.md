@@ -92,13 +92,14 @@ số đo trong lúc chạy, chụp ảnh, tự phát hiện finding. Hiện có 
 | `map-u-hon-dien` | `travel` | Chương 8: qua cổng Vọng Điện Quan (từ Triều Khư) tới U Hồn Điện, tới trạm Vọng Quan, giữ W; ảnh 4 mốc (gieo Hợp Thể) | 412x915, 1366x768 |
 | `map-kiem-trach` | `travel` | Chương 9: qua cổng Vọng Kiếm Quan (từ U Hồn Điện) tới Kiếm Trạch, tới trạm Tiểu Phong Quan, giữ W; ảnh 4 mốc (gieo Đại Thừa) | 412x915, 1366x768 |
 | `map-thien-mon-ha` | `travel` | Chương 10: qua cổng Vọng Môn Quan (từ Kiếm Trạch) tới Thiên Môn Hạ, tới trạm Bến Cuối, giữ W; ảnh 4 mốc (gieo Độ Kiếp) | 412x915, 1366x768 |
+| `final-choice` | `dialogs` | Chương 10: Thiên Môn Hạ, nhân vật Độ Kiếp Hậu kỳ GIEO nhiệm vụ cuối ở bước nói chuyện; đi bộ tới Lão Đò, F, trả nhiệm vụ: nút HUD "Cánh cửa" hiện, hộp "Cánh cửa trời" (3 lựa chọn) TỰ MỞ sau khi đóng hộp thoại; Esc đóng KHÔNG chọn (nút HUD còn); mở lại bằng nút HUD; ảnh `-1-hop-tu-mo`, `-2-da-dong` + ảnh cuối ở khung đang mở. KHÔNG bấm lựa chọn nào (ghi vĩnh viễn; đã có `e2e:lua-chon-cuoi-that`) | 360x640, 915x412, 1366x768 |
 
 **Bước chương 5-10 (#1469, mục 75; `server/scripts/ai-playtest/chuong-map.ts`):** mỗi bản đồ một bước `map-<id>`. Bộ chơi thử KHÔNG dịch chuyển tức thời giữa bản đồ, nên
 nhân vật được **GIEO** (`StepDef.seed`, `PlaytestServer.seedPlayer`: hồ sơ lưu sẵn như người chơi quay lại, cảnh giới Hóa Thần) cạnh cổng BẮC của bản đồ liền trước
 (`chapterRoute`: tìm cổng có `toMap` = bản đồ đích và cổng đối ứng có thật). Từ đó mọi di chuyển đi bằng phím thật: **đi bộ tới cổng** (`walkToPoint` cho tới khi nút "qua cổng" hiện),
 **F qua cổng** (đường thật: `travel` -> `travelTo` -> vào phòng mới), kiểm vào ĐÚNG bản đồ và đúng chỗ xuất hiện (lệch >= 120 px = `stuck`), **đi bộ tới trạm an toàn** (cảnh phải báo `inTown`),
 rồi giữ W 2 s (đứng im / trôi ngay trong bản đồ mới). Ảnh chụp 4 mốc (`PlayTab.snap`): `-1-truoc-cong`, `-2-moi-toi`, `-3-tram` và ảnh cuối bước.
-**Chưa làm (lát sau):** khu trùm của chương (nhân vật gieo không đủ sức sống sót tới đó và bộ chơi thử không có quyền máy chủ để che chở) và hộp "Cánh cửa trời" của chương 10 (cần hồ sơ gieo có nhiệm vụ chương 10 xong, Độ Kiếp Hậu kỳ).
+**Giới hạn đã chốt (A, #1469):** KHÔNG tới khu trùm của chương. Hồ sơ lưu không có trường hộ thể và bộ chơi thử không có quyền máy chủ lúc chạy, nên nhân vật gieo không được che chở; mỗi bước dừng ở trạm an toàn + một đoạn hoang (giữ W 2 s). Khu trùm chỉ chụp từ xa nếu sau này tới được mép ngoài tầm đánh. Hồ sơ gieo (`SeedPlayer`) gồm cảnh giới, bản đồ, chỗ đứng và sổ nhiệm vụ (`quests`) — đủ cho bước `final-choice`.
 
 **Cơ chế chụp ảnh bảng (mục 60.1 / Refs #1297):** Các bước bảng tách biệt hai giai đoạn:
 1. `action`: Nhấn phím thật qua CDP để mở bảng, đợi modal xuất hiện (`modalShown`) và đợi 2 khung hình để render ổn định.
@@ -265,6 +266,15 @@ KHÔNG commit rồi `git checkout --` khôi phục). Đã chứng minh cho #1194
 | M2: `applyInputs` (`movement.ts`) không cho di chuyển ở `lang_hoang` | ĐỎ `timeout`: "không đi tới được trạm Tuyết Đao Quan trong 25000ms" | bản đồ mới đi không được |
 | M3: chỗ xuất hiện kỳ vọng của `chapterRoute` lệch +300 px | ĐỎ `stuck`: "qua cổng nhưng không ở chỗ xuất hiện lang_hoang (2380,3344), lệch 300 px" | qua cổng sai chỗ |
 | M4: tâm trạm kỳ vọng lệch 600 px về bắc | ĐỎ `timeout`: "không đi tới được trạm Tuyết Đao Quan trong 25000ms" | đường tới trạm hỏng |
+
+**Đột biến cho bước `final-choice` (đầu cuối, `--only final-choice --viewports 1366x768`, một lõi; commit mã thật TRƯỚC; client dựng lại sau mỗi ca đột biến phía client):**
+
+| Đột biến | Kết quả bước | Bắt được |
+|---|---|---|
+| M1: `sendFinalChoiceState` (`server/src/systems/final-choice.ts`) không gửi gì | ĐỎ `timeout`: "Hết thời gian chờ (12000ms) nút HUD 'Cánh cửa' hiện sau khi trả nhiệm vụ" | máy chủ không báo được chọn |
+| M2: `hide()` (`client/src/panels/final-choice.ts`) không ẩn hộp | ĐỎ: "hộp thoại lời trả còn mở mà hộp lựa chọn đã chen lên" | hộp không nhường hộp thoại NPC / không đóng |
+
+(Ca `closed-fail` riêng của bước này dùng lại `closedFailFinding` đã có test đơn vị + đột biến ở mục 7 trên; đột biến chạm `hide()` bị ca "chen lên" bắt trước, nên KHÔNG chứng minh riêng nhánh đó ở bước này.) Bản thật: 5 / 5 lượt xanh (`--cpu-throttle` 1, 8, 4, 1, 4; ba khung; một lõi). Ảnh 915x412 cho thấy hộp cao hơn khung ngang (cuộn được; nút ✕ ở đầu hộp, Esc đóng): chưa coi là lỗi.
 
 Bản thật: 6 / 6 lượt xanh (24 lượt bước × khung; `--cpu-throttle` 1, 4, 8 mỗi mức 2 lượt, một lõi, tải máy cao; `fps.min` 5-20 nhưng KHÔNG báo `stall`). `chuong-map.test.ts` (26 ca) canh dữ liệu cổng / chỗ xuất hiện của cả sáu bản đồ. **Lưu ý:** `play.ts` luôn thoát mã 0 kể cả khi bước đỏ (kết quả nằm ở `manifest.json`, `summary.failed`); nối nightly sau này phải đọc manifest chứ không dựa mã thoát.
 
