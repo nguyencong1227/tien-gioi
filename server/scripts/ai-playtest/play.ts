@@ -15,7 +15,14 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
-import { NPC_BY_ID, getMap, type NpcDef } from "@tien-gioi/shared";
+import {
+  FINAL_CHOICE_DEFS,
+  FINAL_CHOICE_QUEST_ID,
+  NPC_BY_ID,
+  QUEST_BY_ID,
+  getMap,
+  type NpcDef,
+} from "@tien-gioi/shared";
 import { getChromeGpuFlags, killChrome, removeTmpDirs, sleep } from "../e2e-kit";
 import {
   spawnPlaytestServer,
@@ -709,6 +716,98 @@ function chapterStep(mapId: string): StepDef {
 /** Mỗi bản đồ khai trong `CHAPTER_REALM` có một bước (một nguồn: thêm bản đồ = thêm một dòng ở bảng trên). */
 const CHAPTER_STEPS: StepDef[] = Object.keys(CHAPTER_REALM).map(chapterStep);
 
+/** Bấm Esc đóng bảng `modalId`, kiểm đóng thật (`closed-fail` nếu còn thấy). */
+async function closeModalById(tab: PlayTab, modalId: string): Promise<Finding[]> {
+  await tab.press(KEY.escape);
+  await sleep(300);
+  const f = closedFailFinding(Boolean(await tab.ev(modalShown(modalId))));
+  return f ? [f] : [];
+}
+
+/**
+ * Hộp "Cánh cửa trời" (chương 10, #1703 lát 10-E; #1469): Thiên Môn Hạ, nhân vật Độ Kiếp Hậu kỳ (tier 2) GIEO sẵn nhiệm vụ cuối ở bước nói chuyện (hai trận trùm đã xong: qua hồ sơ lưu,
+ * không cần quyền máy chủ lúc chạy). Đi bộ tới Lão Đò, F, trả nhiệm vụ: nút HUD "Cánh cửa" hiện, hộp lựa chọn chờ hộp thoại đóng rồi TỰ MỞ (ba lựa chọn); chụp; Esc đóng KHÔNG chọn
+ * (nút HUD còn); mở lại bằng nút HUD; ảnh cuối ở khung đang mở rồi Esc đóng + kiểm đóng thật. Cùng luồng với `e2e:lua-chon-cuoi-that` nhưng nhiều khung màn hình + ảnh cho bước AI chấm.
+ * KHÔNG bấm lựa chọn nào (chọn là ghi vĩnh viễn vào chân linh; đã có e2e riêng).
+ */
+function finalChoiceStep(): StepDef {
+  const route = chapterRoute("thien_mon_ha");
+  const giverId = "lao_do_ben_cuoi";
+  const giver = NPC_BY_ID[giverId];
+  const quest = QUEST_BY_ID[FINAL_CHOICE_QUEST_ID];
+  if (!route || !giver || !quest)
+    throw new Error("finalChoiceStep: thiếu tuyến / NPC / nhiệm vụ cuối");
+  const BOX = "final-choice-modal";
+  return {
+    id: "final-choice",
+    scenario: "dialogs",
+    title:
+      'Chương 10: trả nhiệm vụ cuối cho Lão Đò, hộp "Cánh cửa trời" tự mở, đóng không chọn, mở lại bằng nút HUD',
+    input: "keyboard",
+    viewports: ["360x640", "915x412", "1366x768"],
+    modalId: BOX,
+    seed: {
+      realm: 9,
+      tier: 2,
+      mapId: "thien_mon_ha",
+      x: route.arrive.x,
+      y: route.arrive.y,
+      quests: { active: [{ id: FINAL_CHOICE_QUEST_ID, step: 2, count: 0 }], done: [] },
+    },
+    action: async (tab) => {
+      const findings: Finding[] = [];
+      const hudHidden = () => tab.ev(`document.getElementById('btn-final-choice').hidden`);
+      await tab.waitFor(
+        `window.__scene?.map?.def?.id === "thien_mon_ha" && !!window.__scene.room && !document.getElementById('ui')?.hidden`,
+        "vào Thiên Môn Hạ",
+        30000,
+      );
+      await tab.waitFrames(3);
+      // Chưa trả nhiệm vụ cuối: chưa có nút "Cánh cửa", chưa có hộp
+      if (!(await hudHidden()) || (await tab.ev(modalShown(BOX))))
+        throw new Error("nhiệm vụ cuối còn dở mà nút / hộp 'Cánh cửa' đã hiện");
+      // Trả nhiệm vụ cho Lão Đò (đi bộ thật, F, phím số)
+      await walkToNpc(tab, giver, "Lão Đò", { timeout: 30000 });
+      const opts = await openNpcDialog(tab, giver);
+      await chooseDialogOpt(tab, opts, `Trả nhiệm vụ: ${quest.title}`);
+      await tab.waitFor(
+        `!document.getElementById('btn-final-choice').hidden`,
+        "nút HUD 'Cánh cửa' hiện sau khi trả nhiệm vụ",
+        12000,
+      );
+      // Lời trả còn mở: hộp lựa chọn chưa chen lên; đóng hộp thoại thì hộp TỰ MỞ
+      if (await tab.ev(modalShown("dialog-modal"))) {
+        if (await tab.ev(modalShown(BOX)))
+          throw new Error("hộp thoại lời trả còn mở mà hộp lựa chọn đã chen lên");
+        await tab.press(KEY.escape);
+        await tab.waitFor(`!(${modalShown("dialog-modal")})`, "đóng hộp thoại lời trả", 5000);
+      }
+      await tab.waitFor(modalShown(BOX), "hộp 'Cánh cửa trời' tự mở", 10000);
+      await tab.waitFrames(2);
+      const n = Number(
+        await tab.ev(`document.querySelectorAll('#final-choice-list .fc-label').length`),
+      );
+      if (n !== Object.keys(FINAL_CHOICE_DEFS).length)
+        throw new Error(
+          `hộp phải có ${Object.keys(FINAL_CHOICE_DEFS).length} lựa chọn, thực tế ${n}`,
+        );
+      await tab.snap("1-hop-tu-mo");
+      // Esc đóng KHÔNG chọn: hộp đóng thật, nút HUD còn
+      findings.push(...(await closeModalById(tab, BOX)));
+      if (await hudHidden()) throw new Error("đóng hộp không chọn mà nút HUD 'Cánh cửa' biến mất");
+      await tab.snap("2-da-dong");
+      // Mở lại bằng nút HUD
+      await tab.ev(`document.getElementById('btn-final-choice').click(); 1`);
+      await tab.waitFor(modalShown(BOX), "mở lại hộp bằng nút HUD", 6000);
+      await tab.waitFrames(2);
+      return findings;
+    },
+    after: (tab) => closeModalById(tab, BOX),
+  };
+}
+
+const FINAL_CHOICE_STEPS: StepDef[] = [finalChoiceStep()];
+
 const STEPS: StepDef[] = [
   {
     id: "enter-game",
@@ -746,6 +845,7 @@ const STEPS: StepDef[] = [
   ...PANEL_STEPS,
   ...QUEST_STEPS,
   ...CHAPTER_STEPS,
+  ...FINAL_CHOICE_STEPS,
 ];
 
 // ---------------------------------------------------------------------------
