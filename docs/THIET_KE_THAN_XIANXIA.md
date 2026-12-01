@@ -24,6 +24,13 @@
 | 3 | Áo theo trang bị (NV-03 GIỮ + ghi chú): vẽ lại ba bộ (thổ nhung / hắc hổ / xích lân) trên thân mới, họa tiết theo TÊN trang bị, hiệu ứng nhẹ; trong lúc chờ, áo = nhuộm màu thân (đường lùi sẵn có `applyPlayerEquip`) | lát 2 | người mặc áo |
 | 4 | Chém (NV-04 C): 4 khung Xianxia (ở lát 1-2 đã dùng cho `slash`; lát này chỉnh hiệu ứng `slashFx` / thanh kiếm đeo lưng `weaponVisual` cho khớp thân mới, vì kiếm đã nằm trên thân vẽ sẵn) | lát 2 | tất cả |
 
+### Trạng thái (cập nhật 1/12 tối)
+- **Lát 1 (thân nữ): XONG** ở nhánh `b/than-xianxia-nu` (gói `atlas:than_xianxia` ~44 KB, `client/src/gfx/body-pack.ts`, `check-than-nu.mjs`), chờ push (token `gh` hỏng) và PR shared + máy chủ `Player.gender` của A.
+- **Lát 2 (thân nam): XONG SAU CỜ MẶC ĐỊNH TẮT** (`?than_nam=1` xem thử; `XIANXIA_MALE_DEFAULT = false`, đổi MỘT dòng khi người dùng nhắn đồng ý; câu hỏi ở `questions.md`). Gói riêng `atlas:than_xianxia_nam`, chỉ xin khi cờ bật.
+- **Lát 3 (áo, NV-03): XONG cho thân NỮ** (gói tải lười `atlas:ao_xianxia`: thổ nhung / hắc hổ / xích lân đổi màu + họa tiết + viền, ~126 KB). Áo cho thân nam và hiệu ứng động (ánh kim...) chưa làm.
+- **Lát 4 (chém, NV-04): không cần mã riêng** ở lát này: khung chém Xianxia (4 khung, 18 khung / giây = 222 ms ≈ `SLASH_MS` 220) đã nằm trong gói; hiệu ứng `fxSlash` / `fxSword` vẽ theo toạ độ thế giới + góc, không phụ thuộc cỡ sprite. Còn việc xem lại ảnh chụp khung chém ở 360x640 và 1366x768.
+- Điều chỉnh so với bản thiết kế đầu: khung gục tự dựng (khung "tan thành chấm" của gói không còn thấy xác); cao 46 px (chọn bằng mắt giữa 44-48); thanh máu dời lên 6 px, chân giữ y +8.
+
 ## 4. Rủi ro / việc phải đo
 - **Mọi chỗ giả định ô 32x40:** thanh máu, nhãn tên, vòng hộ phù, `weaponVisual`, bóng, vùng bấm chọn, gấp đôi cho điện thoại. Kiểm bằng ảnh chụp `capture-viewports` và `check-anim.mjs`.
 - **Hiệu năng:** gói nhỏ, nhưng thêm texture: đo `perf-budget.json` (khung hình, byte gói); `npm run bench` không đổi (client thuần).
