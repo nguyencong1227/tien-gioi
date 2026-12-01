@@ -15,9 +15,15 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
-import { NPC_BY_ID, type NpcDef } from "@tien-gioi/shared";
+import { NPC_BY_ID, getMap, type NpcDef } from "@tien-gioi/shared";
 import { getChromeGpuFlags, killChrome, removeTmpDirs, sleep } from "../e2e-kit";
-import { spawnPlaytestServer, currentHeadSha } from "./server-spawn";
+import {
+  spawnPlaytestServer,
+  currentHeadSha,
+  type PlaytestServer,
+  type SeedPlayer,
+} from "./server-spawn";
+import { chapterRoute } from "./chuong-map";
 import {
   DEFAULT_VIEWPORTS,
   validateManifest,
@@ -36,6 +42,9 @@ import {
   closedFailFinding,
   ioErrorsBlockOk,
 } from "./detect";
+
+/** Hệ số giả CPU chậm (`--cpu-throttle N`); 1 = không giả. Đặt ở `main`, đọc ở `PlayTab.setViewport`. */
+let CPU_THROTTLE = 1;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../../..");
@@ -90,6 +99,10 @@ class PlayTab {
   private pending = new Map<number, (r: any) => void>();
   readonly errors: string[] = []; // console error + exception
   readonly networkErrors: string[] = [];
+  /** Ảnh chụp thêm giữa bước (`snap`), theo thứ tự; `runStep` ghép vào `shots` trước ảnh cuối bước. */
+  readonly extraShots: string[] = [];
+  /** Nơi / định dạng / tiền tố tên tệp của `snap` (do `runStep` đặt trước khi chạy hành động). */
+  snapTarget: { dir: string; fmt: "jpeg" | "png"; prefix: string } | null = null;
   private ws: WebSocket;
 
   private constructor(ws: WebSocket) {
@@ -185,6 +198,8 @@ class PlayTab {
       mobile: v.touch,
     });
     await this.send("Emulation.setTouchEmulationEnabled", { enabled: v.touch });
+    // `--cpu-throttle N` (N > 1): giả máy chậm N lần (khung chậm, bộ hẹn giờ trễ) để thử bước ở nhiều tốc độ khung (AGENTS.md: lô nối nightly).
+    if (CPU_THROTTLE > 1) await this.send("Emulation.setCPUThrottlingRate", { rate: CPU_THROTTLE });
     await sleep(900); // Scale Manager + lõi hiển thị (data-form / data-orient) phân loại lại
     await this.ev(
       `document.documentElement.setAttribute('data-input', ${JSON.stringify(v.touch ? "touch" : "mouse")}); 1`,
@@ -206,6 +221,15 @@ class PlayTab {
 
   async navigate(url: string) {
     await this.send("Page.navigate", { url });
+  }
+
+  /** Chụp một MỐC giữa bước (vd. trước cổng / mới tới / ở trạm): tệp `<tiền tố>-<nhãn>.jpg`, ghi vào `extraShots`. */
+  async snap(label: string) {
+    if (!this.snapTarget) throw new Error("snap: runStep chưa đặt snapTarget");
+    const { dir, fmt, prefix } = this.snapTarget;
+    this.extraShots.push(
+      await this.shot(`${prefix}-${label}.${fmt === "png" ? "png" : "jpg"}`, dir, fmt),
+    );
   }
 
   async shot(file: string, dir: string, fmt: "jpeg" | "png") {
@@ -410,6 +434,11 @@ interface StepDef {
   after?: (tab: PlayTab) => Promise<Finding[]>;
   /** Id của modal cần kiểm tra đang hiển thị ngay trước khi chụp ảnh (nếu là bước bảng). */
   modalId?: string;
+  /**
+   * Hồ sơ gieo sẵn cho nhân vật của bước (cảnh giới, bản đồ, chỗ đứng), lưu TRƯỚC khi tab đăng nhập. Bỏ trống = nhân vật mới ở Lạc Hà.
+   * Bộ chơi thử không dịch chuyển lúc chạy: chỗ gieo là điểm xuất phát, mọi di chuyển sau đó đi bằng phím thật.
+   */
+  seed?: Omit<SeedPlayer, "name" | "secret">;
 }
 
 /** Nhóm 3 (mục 60.1): một bước cho MỖI bảng core — mở bằng phím, chụp khi đang mở, Esc đóng, kiểm đóng thật. */
@@ -449,16 +478,15 @@ function npcStand(npc: NpcDef, offset = 20): { x: number; y: number } {
 }
 
 /**
- * Đi bộ (WASD thật) từ vị trí hiện tại tới cạnh `npc`, rồi chờ nút Nói chuyện hiện. Ném nếu hết thời gian
- * (không tới nơi) — bước đỏ kèm lý do, không im lặng bỏ qua. NHẢ MỌI phím trước khi trả / khi lỗi.
+ * Đi bộ (WASD thật) từ vị trí hiện tại tới gần điểm `target` (cách < `nearPx`), hoặc tới khi `until()` đúng (nếu có). Ném nếu hết thời gian
+ * (không tới nơi) — bước đỏ kèm lý do, không im lặng bỏ qua. NHẢ MỌI phím trước khi trả / khi lỗi. Dùng chung cho đi tới NPC / cổng / trạm.
  */
-async function walkToNpc(
+async function walkToPoint(
   tab: PlayTab,
-  npc: NpcDef,
+  target: { x: number; y: number },
   label: string,
-  opts: { timeout?: number; nearPx?: number; offset?: number } = {},
+  opts: { timeout?: number; nearPx?: number; until?: () => Promise<boolean> } = {},
 ): Promise<void> {
-  const target = npcStand(npc, opts.offset);
   const nearPx = opts.nearPx ?? 26;
   const deadline = Date.now() + (opts.timeout ?? 20000);
   let held: readonly KeySpec[] = [];
@@ -467,11 +495,15 @@ async function walkToNpc(
     held = [];
   };
   try {
+    let arrived = false;
     while (Date.now() < deadline) {
       const pos = await samplePred(tab);
       const dx = target.x - pos.x;
       const dy = target.y - pos.y;
-      if (Math.hypot(dx, dy) < nearPx) break;
+      if (Math.hypot(dx, dy) < nearPx || (opts.until && (await opts.until()))) {
+        arrived = true;
+        break;
+      }
       const want = walkKeysToward(dx, dy);
       // chỉ bấm / nhả các phím THAY ĐỔI (giữ ổn định, tránh gõ lặp làm lệch hướng)
       for (const k of held) if (!want.some((w) => w.code === k.code)) await tab.up(k);
@@ -480,15 +512,29 @@ async function walkToNpc(
       await sleep(80);
     }
     await releaseAll();
-    await tab.waitFor(
-      `window.__scene.closestNpcId === ${JSON.stringify(npc.id)} && !document.getElementById('btn-talk').hidden`,
-      `đứng cạnh ${label}`,
-      6000,
-    );
+    if (!arrived) throw new Error(`không đi tới được ${label} trong ${opts.timeout ?? 20000}ms`);
   } catch (err) {
     await releaseAll();
     throw err;
   }
+}
+
+/** Đi bộ tới cạnh `npc`, rồi chờ nút Nói chuyện hiện. */
+async function walkToNpc(
+  tab: PlayTab,
+  npc: NpcDef,
+  label: string,
+  opts: { timeout?: number; nearPx?: number; offset?: number } = {},
+): Promise<void> {
+  await walkToPoint(tab, npcStand(npc, opts.offset), label, {
+    timeout: opts.timeout,
+    nearPx: opts.nearPx,
+  });
+  await tab.waitFor(
+    `window.__scene.closestNpcId === ${JSON.stringify(npc.id)} && !document.getElementById('btn-talk').hidden`,
+    `đứng cạnh ${label}`,
+    6000,
+  );
 }
 
 /** Nhãn các lựa chọn hội thoại đang mở (`#dlg-options .dlg-opt-btn`); khớp bằng `includes` (bao gồm chữ số / tag). */
@@ -564,6 +610,96 @@ const QUEST_STEPS: StepDef[] = [
   },
 ];
 
+/**
+ * Chương 5-10 (#1469, mục 75): MỖI bản đồ một bước. Gieo nhân vật cạnh cổng BẮC của bản đồ liền trước (`chapterRoute`), đi bộ thật tới cổng,
+ * bấm F qua cổng (đường người chơi thật: nút "qua cổng" -> `travel` -> `travelTo` -> vào phòng mới), kiểm vào ĐÚNG bản đồ và đúng chỗ xuất hiện,
+ * đi bộ tới trạm an toàn, rồi giữ W một đoạn (kiểm đứng im / trôi ngay trong bản đồ mới). Ảnh chụp từng mốc: trước cổng, mới tới, ở trạm, cuối bước.
+ * CHƯA tới khu trùm (nhân vật gieo không đủ sức sống sót tới đó, và bộ chơi thử không có quyền máy chủ để che chở): lát sau.
+ */
+const CHAPTER_REALM: Record<string, number> = { lang_hoang: 5, uy_van: 5 };
+
+function chapterStep(mapId: string): StepDef {
+  const route = chapterRoute(mapId);
+  const dest = getMap(mapId);
+  if (!route || !dest) throw new Error(`chapterStep: không có tuyến tới ${mapId}`);
+  return {
+    id: `map-${mapId.replace(/_/g, "-")}`,
+    scenario: "travel",
+    title: `Chương: qua cổng ${route.fromPortal.name} tới ${dest.def.name}, tới trạm ${dest.def.townName}, đi một đoạn, chụp từng mốc`,
+    input: "keyboard",
+    viewports: ["412x915", "1366x768"],
+    seed: {
+      realm: CHAPTER_REALM[mapId] ?? 5,
+      tier: 0,
+      mapId: route.fromMapId,
+      x: route.seed.x,
+      y: route.seed.y,
+    },
+    action: async (tab) => {
+      const findings: Finding[] = [];
+      const inMap = (id: string) =>
+        `window.__scene?.map?.def?.id === ${JSON.stringify(id)} && !!window.__scene.room && !document.getElementById('ui')?.hidden`;
+      // 1. Vào game: hồ sơ gieo ở bản đồ trước nên máy chủ đẩy sang đúng phòng (JOIN_WRONG_MAP); chờ tới khi cảnh ở đó và client theo kịp chỗ đứng
+      await tab.waitFor(inMap(route.fromMapId), `vào bản đồ ${route.fromMapId}`, 30000);
+      await tab.waitFor(
+        `Math.hypot(window.__scene.predX - ${route.seed.x}, window.__scene.predY - ${route.seed.y}) < 40`,
+        "client theo kịp chỗ gieo",
+        10000,
+      );
+      await tab.waitFrames(3);
+      await tab.snap("1-truoc-cong");
+      // 2. Đi bộ tới cổng cho tới khi nút "qua cổng" hiện (client: `portalNear`), bấm F
+      await walkToPoint(tab, route.fromPortal, `cổng ${route.fromPortal.name}`, {
+        timeout: 20000,
+        nearPx: 20,
+        until: async () => Boolean(await tab.ev(`!document.getElementById('btn-portal').hidden`)),
+      });
+      await tab.waitFor(
+        `!document.getElementById('btn-portal').hidden`,
+        `nút qua cổng ${route.fromPortal.name} hiện`,
+        4000,
+      );
+      await tab.press(KEY.f);
+      // 3. Qua cổng: máy chủ lưu bản ghi đích, ngắt (travelTo), client nối phòng mới. Chờ ĐÚNG bản đồ đích
+      await tab.waitFor(inMap(mapId), `qua cổng tới ${mapId}`, 30000);
+      await tab.waitFrames(3);
+      const gap = Number(
+        await tab.ev(
+          `Math.hypot(window.__scene.predX - ${route.arrive.x}, window.__scene.predY - ${route.arrive.y})`,
+        ),
+      );
+      if (!(gap < 120))
+        findings.push({
+          kind: "stuck",
+          detail: `qua cổng nhưng không ở chỗ xuất hiện ${mapId} (${route.arrive.x},${route.arrive.y}), lệch ${Math.round(gap)} px`,
+        });
+      await tab.snap("2-moi-toi");
+      // 4. Đi bộ tới trạm an toàn của bản đồ mới
+      await walkToPoint(tab, route.town, `trạm ${dest.def.townName}`, {
+        timeout: 25000,
+        nearPx: 48,
+      });
+      const inTown = Boolean(
+        await tab.ev(`window.__scene.map.inTown(window.__scene.predX, window.__scene.predY)`),
+      );
+      if (!inTown)
+        findings.push({
+          kind: "stuck",
+          detail: `tới điểm trạm ${dest.def.townName} nhưng cảnh không báo đang ở trạm`,
+        });
+      await tab.snap("3-tram");
+      // 5. Đi tiếp ra vùng hoang (giữ W): đứng im / trôi ngay trong bản đồ mới
+      const s = await detectStuck(tab, KEY.w, 2000, 1.5);
+      if (s) findings.push(s);
+      const d = await detectDrift(tab, 300, 1.5);
+      if (d) findings.push(d);
+      return findings;
+    },
+  };
+}
+
+const CHAPTER_STEPS: StepDef[] = ["lang_hoang", "uy_van"].map(chapterStep);
+
 const STEPS: StepDef[] = [
   {
     id: "enter-game",
@@ -600,6 +736,7 @@ const STEPS: StepDef[] = [
   },
   ...PANEL_STEPS,
   ...QUEST_STEPS,
+  ...CHAPTER_STEPS,
 ];
 
 // ---------------------------------------------------------------------------
@@ -669,7 +806,7 @@ async function runStep(
   tab: PlayTab,
   step: StepDef,
   vp: Viewport,
-  serverUrl: string,
+  server: PlaytestServer,
   outShots: string,
   fmt: "jpeg" | "png",
   name: string,
@@ -681,8 +818,10 @@ async function runStep(
   let fps: StepResult["metrics"] = { fps: { min: 0, avg: 0 }, player: [] };
   try {
     await tab.setViewport(vp);
+    if (step.seed) await server.seedPlayer({ name, secret: secretFor(name), ...step.seed });
+    tab.snapTarget = { dir: outShots, fmt, prefix: `${step.id}-${vp.id}` };
     await tab.seedIdentity(name, secretFor(name));
-    await tab.navigate(`${serverUrl}/?debug`);
+    await tab.navigate(`${server.url}/?debug`);
     // Chờ bundle JS gắn listener trước khi tin đăng nhập đi (như e2e.ts).
     await tab.waitFor(`typeof window.__switchAuthView === 'function'`, "client JS sẵn sàng", 12000);
     await tab.ev(`document.getElementById('login-form')?.requestSubmit?.(); 1`);
@@ -716,7 +855,7 @@ async function runStep(
     }
 
     const shotFile = `${step.id}-${vp.id}.${fmt === "png" ? "png" : "jpg"}`;
-    const shots = [await tab.shot(shotFile, outShots, fmt)];
+    const shots = [...tab.extraShots, await tab.shot(shotFile, outShots, fmt)];
 
     if (step.after) {
       const afterFindings = await step.after(tab);
@@ -793,6 +932,7 @@ async function main() {
     ambush: argFlag(args, "ambush"),
   };
   const fmt = runArgs.png ? "png" : "jpeg";
+  CPU_THROTTLE = Math.max(1, Number(argVal(args, "cpu-throttle") ?? "1") || 1);
 
   const outDir = path.resolve(repoRoot, runArgs.out);
   const outShots = path.join(outDir, "shots");
@@ -821,7 +961,7 @@ async function main() {
         const tab = await PlayTab.open(wsUrl); // tab mới (profile riêng trong cùng Chrome)
         try {
           console.log(`▶ ${step.id} @ ${vp.id}`);
-          const r = await runStep(tab, step, vp, server.url, outShots, fmt, name);
+          const r = await runStep(tab, step, vp, server, outShots, fmt, name);
           results.push(r);
           console.log(
             `  ${r.ok ? "✓" : "✗"} fps ${r.metrics.fps.min}/${r.metrics.fps.avg} | findings ${r.findings.length} | console ${r.consoleErrors.length}`,
