@@ -86,12 +86,12 @@ số đo trong lúc chạy, chụp ảnh, tự phát hiện finding. Hiện có 
 | `panel-sect` | `panels` | Mở tông môn (G), chụp KHI ĐANG MỞ, Esc đóng, kiểm đóng thật | 360x640, 915x412, 1366x768 |
 | `panel-map` | `panels` | Mở bản đồ (M), chụp KHI ĐANG MỞ, Esc đóng, kiểm đóng thật | 360x640, 915x412, 1366x768 |
 | `panel-settings` | `panels` | Mở cài đặt (E), chụp KHI ĐANG MỞ, Esc đóng, kiểm đóng thật | 360x640, 915x412, 1366x768 |
-| `map-lang-hoang` | `travel` | Chương 5: qua cổng Hồi Tuyết Quan (từ Hàn Vân) tới Lang Hoang, tới trạm Tuyết Đao Quan, giữ W; ảnh 4 mốc | 412x915, 1366x768 |
-| `map-uy-van` | `travel` | Chương 6: qua cổng Hồi Lang Quan (từ Lang Hoang) tới Uy Vân Kinh, tới trạm, giữ W; ảnh 4 mốc | 412x915, 1366x768 |
-| `map-trieu-khu` | `travel` | Chương 7: qua cổng Hồi Kinh Quan (từ Uy Vân Kinh) tới Triều Khư, tới trạm Bến Vong Xuyên, giữ W; ảnh 4 mốc (gieo Luyện Hư) | 412x915, 1366x768 |
-| `map-u-hon-dien` | `travel` | Chương 8: qua cổng Hồi Khư Quan (từ Triều Khư) tới U Hồn Điện, tới trạm Vọng Quan, giữ W; ảnh 4 mốc (gieo Hợp Thể) | 412x915, 1366x768 |
-| `map-kiem-trach` | `travel` | Chương 9: qua cổng từ U Hồn Điện tới Kiếm Trạch, tới trạm (ải Tiểu Phong Quan), giữ W; ảnh 4 mốc (gieo Đại Thừa) | 412x915, 1366x768 |
-| `map-thien-mon-ha` | `travel` | Chương 10: qua cổng Hồi Trạch Quan... (từ Kiếm Trạch) tới Thiên Môn Hạ, tới trạm Bến Cuối, giữ W; ảnh 4 mốc (gieo Độ Kiếp) | 412x915, 1366x768 |
+| `map-lang-hoang` | `travel` | Chương 5: qua cổng Vọng Lang Quan (từ Hàn Vân Lĩnh) tới Lang Hoang, tới trạm Tuyết Đao Quan, giữ W; ảnh 4 mốc (gieo Hóa Thần) | 412x915, 1366x768 |
+| `map-uy-van` | `travel` | Chương 6: qua cổng Vọng Kinh Quan (từ Lang Hoang) tới Uy Vân Kinh, tới trạm, giữ W; ảnh 4 mốc (gieo Hóa Thần) | 412x915, 1366x768 |
+| `map-trieu-khu` | `travel` | Chương 7: qua cổng Vọng Khư Quan (từ Uy Vân Kinh) tới Triều Khư, tới trạm Bến Vong Xuyên, giữ W; ảnh 4 mốc (gieo Luyện Hư) | 412x915, 1366x768 |
+| `map-u-hon-dien` | `travel` | Chương 8: qua cổng Vọng Điện Quan (từ Triều Khư) tới U Hồn Điện, tới trạm Vọng Quan, giữ W; ảnh 4 mốc (gieo Hợp Thể) | 412x915, 1366x768 |
+| `map-kiem-trach` | `travel` | Chương 9: qua cổng Vọng Kiếm Quan (từ U Hồn Điện) tới Kiếm Trạch, tới trạm Tiểu Phong Quan, giữ W; ảnh 4 mốc (gieo Đại Thừa) | 412x915, 1366x768 |
+| `map-thien-mon-ha` | `travel` | Chương 10: qua cổng Vọng Môn Quan (từ Kiếm Trạch) tới Thiên Môn Hạ, tới trạm Bến Cuối, giữ W; ảnh 4 mốc (gieo Độ Kiếp) | 412x915, 1366x768 |
 
 **Bước chương 5-10 (#1469, mục 75; `server/scripts/ai-playtest/chuong-map.ts`):** mỗi bản đồ một bước `map-<id>`. Bộ chơi thử KHÔNG dịch chuyển tức thời giữa bản đồ, nên
 nhân vật được **GIEO** (`StepDef.seed`, `PlaytestServer.seedPlayer`: hồ sơ lưu sẵn như người chơi quay lại, cảnh giới Hóa Thần) cạnh cổng BẮC của bản đồ liền trước
