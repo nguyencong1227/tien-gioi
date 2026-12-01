@@ -133,7 +133,7 @@ async function main() {
       });
       await evalJs("window.__isOldPage = true");
       await send("Page.navigate", {
-        url: `http://127.0.0.1:${HTTP_PORT}/?duel=mock&debug=1${query}`,
+        url: `http://127.0.0.1:${HTTP_PORT}/?duel=mock&debug=1&crowd=6${query}`,
       });
       const ready = await until(
         async () =>
@@ -145,16 +145,19 @@ async function main() {
         30000,
         50,
       );
+      // Chế độ mock không chạy đối chiếu máy chủ: đặt vị trí đoán trước tại chỗ nhân vật và đưa camera về đó (sáu bot `crowd=6` đứng quanh chỗ xuất hiện)
+      await evalJs(`(() => {
+        const sc = window.__scene, me = sc.me();
+        sc.predX = me.x; sc.predY = me.y;
+        sc.cameras.main.centerOn(me.x, me.y);
+        return 0;
+      })()`);
       await frames(6);
       return ready;
     };
     const me = (expr) =>
       J(
         `(() => { const sc = window.__scene; const e = sc.players.get(sc.sid); return (${expr}); })()`,
-      );
-    const others = () =>
-      J(
-        `(() => { const sc = window.__scene; return [...sc.players.entries()].filter(([id]) => id !== sc.sid).map(([id, e]) => ({ id, prefix: e.animPrefix ?? null })); })()`,
       );
     const look = () =>
       me(
@@ -275,19 +278,31 @@ async function main() {
         `[2b] gói về muộn: tự đổi sang thân nữ (${l.prefix}, baseY ${l.baseY})`,
       );
 
-      // [3] người khác
-      const list = await others();
-      if (list.length > 0) {
-        await setGender(1, list[0].id);
-        await until(
-          async () =>
-            ((await others()).find((o) => o.id === list[0].id)?.prefix ?? "") === "other-nu",
-          5000,
+      // [3] người khác: `crowd=6` dựng sáu bot quanh chỗ xuất hiện; chọn bot KHÔNG mặc áo đang trong vùng nhìn: nữ => `other-nu`, nam => chibi `other`
+      await frames(10);
+      const bots = await evalJs(
+        `JSON.stringify([...window.__scene.players.entries()].filter(([id, e]) => id !== window.__scene.sid && e.root.visible && !window.__scene.state.players.get(id).robe).map(([id]) => id))`,
+      ).then((v) => JSON.parse(v));
+      const botId = bots[0];
+      const botPrefix = () =>
+        evalJs(`window.__scene.players.get(${JSON.stringify(botId ?? "")})?.animPrefix ?? null`);
+      if (botId) {
+        await until(async () => /^other/.test((await botPrefix()) ?? ""), 8000);
+        check(
+          /^other$/.test((await botPrefix()) ?? ""),
+          `[3] ${botId} nam (gender mặc định): chibi other (${await botPrefix()})`,
         );
-        const o = (await others()).find((x) => x.id === list[0].id);
-        check(o?.prefix === "other-nu", `[3] người chơi khác nữ: other-nu (${o?.prefix})`);
+        await setGender(1, botId);
+        await until(async () => (await botPrefix()) === "other-nu", 8000);
+        check(
+          (await botPrefix()) === "other-nu",
+          `[3] người chơi khác nữ: other-nu (${await botPrefix()})`,
+        );
+        await setGender(0, botId);
+        await until(async () => (await botPrefix()) === "other", 8000);
+        check((await botPrefix()) === "other", "[3] bot đổi lại nam: về chibi other");
       } else {
-        console.log("  - [3] mock không có người chơi khác: bỏ qua");
+        check(false, "[3] không có bot không mặc áo trong vùng nhìn (crowd=6)");
       }
       for (const [dir, expectFrame] of [
         ["up", "-left-"],
