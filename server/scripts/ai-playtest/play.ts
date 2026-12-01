@@ -32,6 +32,7 @@ import {
 } from "./server-spawn";
 import { chapterRoute } from "./chuong-map";
 import { selectSteps, splitList } from "./select";
+import { slowFrameMs, slowFrameSource } from "./slow-frame";
 import {
   DEFAULT_VIEWPORTS,
   validateManifest,
@@ -54,6 +55,8 @@ import {
 
 /** Hệ số giả CPU chậm (`--cpu-throttle N`); 1 = không giả. Đặt ở `main`, đọc ở `PlayTab.setViewport`. */
 let CPU_THROTTLE = 1;
+/** Số ms bận mỗi khung (`--slow-frame <ms>` / `TG_SLOW_FRAME_MS`); 0 = tắt. Đặt ở `main`, đọc ở `PlayTab.seedIdentity`. */
+let SLOW_FRAME_MS = 0;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../../..");
@@ -221,6 +224,10 @@ class PlayTab {
     // CHỈ localStorage: `Page.addScriptToEvaluateOnNewDocument` chạy khi `documentElement` còn null
     // (trước khi `<html>` parse) → đụng `dataset` sẽ ném TypeError. `data-input` do client tự đặt
     // ("mouse" trong headless vì `pointer: coarse` = false), khớp pattern đã kiểm của e2e-ban-phim.ts.
+    if (SLOW_FRAME_MS > 0)
+      await this.send("Page.addScriptToEvaluateOnNewDocument", {
+        source: slowFrameSource(SLOW_FRAME_MS),
+      });
     await this.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `localStorage.setItem("tg_newbie_guide_dismissed","1");
         localStorage.setItem("tien-gioi:name",${JSON.stringify(name)});
@@ -1042,6 +1049,7 @@ async function main() {
   };
   const fmt = runArgs.png ? "png" : "jpeg";
   CPU_THROTTLE = Math.max(1, Number(argVal(args, "cpu-throttle") ?? "1") || 1);
+  SLOW_FRAME_MS = slowFrameMs(args, process.env);
 
   const outDir = path.resolve(repoRoot, runArgs.out);
   const outShots = path.join(outDir, "shots");
