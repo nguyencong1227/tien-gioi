@@ -245,11 +245,29 @@ try {
   await click("auth-recovery-continue-btn");
   await waitFor(visible("character"), 3000, "màn đạo hiệu");
   step("3a", `đăng ký ok, mã khôi phục ${code1}, bắt tick xác nhận mới cho đi tiếp`);
+  // Ô chọn giới tính (NV-02): hai ô Nam / Nữ, mặc định Nam; chọn Nữ rồi kiểm lần vào phòng đầu MANG `gender: "nu"` và `tg.pendingGender` bị xoá sau đó
+  const genderValues = await ev(
+    `JSON.stringify([...document.querySelectorAll('#auth-char-gender input[type=radio]')].map((r) => [r.value, r.checked]))`,
+  );
+  if (genderValues !== '[["nam",true],["nu",false]]')
+    throw new Error("ô chọn giới tính lạ (đáng ra Nam chọn sẵn, Nữ không): " + genderValues);
+  await ev(`document.querySelector('#auth-char-gender input[value="nu"]').click(); 1`);
+  // Móc XHR (colyseus.js gửi yêu cầu matchmake bằng XHR) để đọc tuỳ chọn thật của lần vào phòng
+  await ev(
+    `window.__mmBodies = []; const _s = XMLHttpRequest.prototype.send; XMLHttpRequest.prototype.send = function (b) { if (typeof b === 'string') window.__mmBodies.push(b); return _s.call(this, b); }; 1`,
+  );
   await fill("auth-char-name", "Kiem Tu Mot");
   await submit("auth-char-form");
   const n1 = await inGame("Kiem Tu Mot", "sau khi tạo đạo hiệu");
   await shot("2-ingame.png");
   step("3b", `tạo đạo hiệu và vào game, HUD: "${n1}"`);
+  const sentGender = await ev(
+    `window.__mmBodies.some((b) => { try { return JSON.parse(b).gender === 'nu'; } catch { return false; } })`,
+  );
+  if (!sentGender) throw new Error("lần vào phòng đầu KHÔNG mang gender: nu đã chọn");
+  if ((await ev(`localStorage.getItem('tg.pendingGender')`)) !== null)
+    throw new Error("tg.pendingGender còn sau khi vào phòng thành công");
+  step("3c", 'chọn Nữ => lần vào đầu gửi gender "nu", tg.pendingGender đã xoá sau khi vào');
 
   // 4. Mở lại tab (tải lại trang = rớt mạng bất thường): vào thẳng bằng token, không phải đăng nhập lại
   await send("Page.reload");
