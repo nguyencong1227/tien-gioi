@@ -248,6 +248,42 @@ async function main() {
     };
     const tap = (k: Key) => hold([k], 30);
 
+    /**
+     * Giữ các phím cho tới khi `done()` đúng HOẶC hết trần `capMs`; trả `true` nếu đạt điều kiện. Dùng thay `hold(keys, ms)` mỗi khi ca kiểm QUÃNG ĐI
+     * (một khoảng giữ cố định chỉ cho client gửi vài input trên runner chậm: `hold(D, 400)` đi được ~15 px ở khung 30-45 ms chứ không phải > 20 px,
+     * nên ca "đi tiếp được như chưa có gì" đỏ oan: A tái hiện 3 / 4 lượt ở một lõi, 1 / 21 lượt FLAKY ở nightly 1/12). Phím vẫn nhả khi hết trần,
+     * nên nếu máy chủ THẬT SỰ giữ chân người chơi thì điều kiện không bao giờ đạt và ca vẫn đỏ (sau `capMs`).
+     */
+    const holdUntil = async (
+      keys: Key[],
+      done: () => boolean,
+      capMs = 10_000,
+    ): Promise<boolean> => {
+      const base = (k: Key) => ({
+        key: k.key,
+        code: k.code,
+        windowsVirtualKeyCode: k.vk,
+        nativeVirtualKeyCode: k.vk,
+        modifiers: 0,
+      });
+      for (const k of keys)
+        await T.send("Input.dispatchKeyEvent", {
+          ...base(k),
+          type: k.text ? "keyDown" : "rawKeyDown",
+          ...(k.text ? { text: k.text, unmodifiedText: k.text } : {}),
+        });
+      await frames(4);
+      let ok = done();
+      for (const end = Date.now() + capMs; !ok && Date.now() < end;) {
+        await sleep(50);
+        ok = done();
+      }
+      for (const k of keys.slice().reverse())
+        await T.send("Input.dispatchKeyEvent", { ...base(k), type: "keyUp" });
+      await frames(2);
+      return ok;
+    };
+
     const login = async (name: string, secret: string) => {
       await setIdentity(name, secret);
       proxy.setAllow(true); // ca trước có thể đã chặn kết nối mới
@@ -359,6 +395,13 @@ async function main() {
       sp.world.ambush.random = () => 0; // luôn trúng xúc xắc
       sp.world.ambush.foes = [GROUP];
       const full: Prepared = { ...sp, a: ambushOf(sp.world, sp.ctrl) };
+      // Hộ thể THẬT của game (`w.shielded`: quái không nhắm, đòn không vào) trong lúc ĐẶT CHỖ + ĐI BỘ tới hộp thoại; `walkIntoAmbush` gỡ (đặt `prevShield` về
+      // `undefined`) ngay khi hộp thoại mở. Kịch bản kiểm hộp thoại chặn đường, KHÔNG kiểm sống sót ngoài vùng hoang: trên runner / máy tải (khung 30-45 ms, client
+      // đi chậm) quái đi ngang (A bắt được Hắc Hổ 600 máu cách 55 px) hạ nhân vật TRƯỚC lượt tung xúc xắc => `dead` => mọi chỗ đều bị chặn "Không có chỗ nào không
+      // bị chặn (dead)" (nightly 1/12 FLAKY; 1 / 3 lượt ở một lõi). Dùng `dodgeUntil` (đòn trượt) thì quái vẫn đuổi mãi, nhánh "combat" chặn hộp thoại và vòng đặt
+      // lại chỗ hết hạn chờ "dịu" (A đo: 1 / 3 lượt ép một lõi); hộ thể làm quái BỎ mục tiêu nên không có giao chiến.
+      sp.ctrl.shieldUntil = sp.world.now + 300_000;
+      sp.world.shielded.add(sp.sid);
       await placeInWild(full);
       cur = full;
       return full;
@@ -404,6 +447,20 @@ async function main() {
       return triggered;
     };
 
+    /** Chẩn đoán một dòng cho log CI: khí huyết, chết?, và 3 quái gần nhất (loài, khoảng cách, máu): "chết khi đang đi" là lỗi gì thì nhìn ngay ở log, khỏi tái hiện. */
+    const nearbyDiag = (sp: Prepared): string => {
+      const ms: { kind: string; d: number; hp: number }[] = [];
+      sp.world.state.monsters.forEach((m: any) =>
+        ms.push({ kind: m.kind, d: Math.hypot(m.x - sp.p.x, m.y - sp.p.y), hp: m.hp }),
+      );
+      ms.sort((u, v) => u.d - v.d);
+      const near = ms
+        .slice(0, 3)
+        .map((m) => `${m.kind}@${Math.round(m.d)}px hp${m.hp}`)
+        .join(", ");
+      return `hp=${Math.round(sp.p.hp)}/${Math.round(sp.p.maxHp)}, dead=${Boolean(sp.p.dead)}, quái gần: ${near || "không"}`;
+    };
+
     /**
      * Cho client thật đi bộ THEO ĐIỀU KIỆN tới khi hộp thoại hiện. Lần tung xúc xắc chỉ có MỘT lượt mỗi bước chân: quái / trùm ngẫu nhiên có thể đi tới gần giữa lúc
      * kiểm và lúc tung (`ambushBlocked`), nên thử lại tối đa 4 lần với chỗ khác thay vì đỏ giả. Giữ phím chờ theo điều kiện (không khoảng cố định) để runner chậm cũng đi đủ quãng (#1403).
@@ -415,11 +472,15 @@ async function main() {
         const triggered = await holdWalkUntilOffer(sp);
         const why = ambushBlocked(sp.world, sp.sid);
         if (triggered || sp.a.offer !== undefined) {
+          // Hộp thoại đã khoá người chơi (`lock` tự giữ hộ thể tới hết hộp thoại): bỏ phần hộ thể của kịch bản, để lúc mở khoá (`unlock` trả `prevShield`) các ca
+          // còn ở PHÒNG GỐC (ca 2: bỏ chạy ở hộp thoại, rồi đi tiếp) thấy đúng luật thật chứ không còn 5 phút hộ thể dư. (Ca về từ đấu trường nhận ctrl mới ở
+          // phòng mới nên không phụ thuộc dòng này: A đột biến bỏ dòng này + bỏ hộ thể lúc về thì ca 1 "bảo hộ sau khi về" vẫn ĐỎ.)
+          if (sp.a.offer !== undefined) sp.a.offer.prevShield = undefined;
           await T.waitFor(shown("ambush-modal"), "hộp thoại chặn đường hiện", 8000);
           return;
         }
         out(
-          `  [chẩn đoán lần ${attempt + 1}] giữ phím hết trần mà KHÔNG mở hộp thoại: blocked=${JSON.stringify(why)}; x=${Math.round(sp.p.x)}, walked=${Math.round(sp.a.walked)}, offer=${Boolean(sp.a.offer)}`,
+          `  [chẩn đoán lần ${attempt + 1}] giữ phím hết trần mà KHÔNG mở hộp thoại: blocked=${JSON.stringify(why)}; x=${Math.round(sp.p.x)}, walked=${Math.round(sp.a.walked)}, offer=${Boolean(sp.a.offer)}; ${nearbyDiag(sp)}`,
         );
         if (attempt >= 3)
           throw new Error(
@@ -629,7 +690,8 @@ async function main() {
       check(s1.roomId === s0.roomId && !s1.world.arena, "vẫn ở phòng gốc (không vào đấu trường)");
       check(s0.a.cooldownUntil > s0.world.now, "đã đặt hồi sau lần chặn");
       const x0 = Number(s1.p.x);
-      await hold([KEY.D], 400);
+      // Giữ D THEO ĐIỀU KIỆN (quãng > 20 px), không phải một khoảng 400 ms cố định: khung chậm chỉ đi được ~15 px trong 400 ms (chập chờn ở nightly).
+      await holdUntil([KEY.D], () => Number(s1.p.x) - x0 > 20);
       const x1 = Number((await serverPlayer()).p.x);
       check(x1 - x0 > 20, `đi tiếp được như chưa có gì (x ${Math.round(x0)} -> ${Math.round(x1)})`);
       const daily = s0.ctrl.save?.ambushDaily;
