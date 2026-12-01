@@ -616,7 +616,13 @@ const QUEST_STEPS: StepDef[] = [
  * đi bộ tới trạm an toàn, rồi giữ W một đoạn (kiểm đứng im / trôi ngay trong bản đồ mới). Ảnh chụp từng mốc: trước cổng, mới tới, ở trạm, cuối bước.
  * CHƯA tới khu trùm (nhân vật gieo không đủ sức sống sót tới đó, và bộ chơi thử không có quyền máy chủ để che chở): lát sau.
  */
-const CHAPTER_REALM: Record<string, number> = { lang_hoang: 5, uy_van: 5 };
+/** Cảnh giới gieo cho từng bản đồ (`docs/COT_TRUYEN.md`: ch5-6 Hóa Thần, ch7 Luyện Hư, ch8 Hợp Thể; bậc: 5 Hóa Thần, 6 Luyện Hư, 7 Hợp Thể, 8 Đại Thừa, 9 Độ Kiếp). */
+const CHAPTER_REALM: Record<string, number> = {
+  lang_hoang: 5,
+  uy_van: 5,
+  trieu_khu: 6,
+  u_hon_dien: 7,
+};
 
 function chapterStep(mapId: string): StepDef {
   const route = chapterRoute(mapId);
@@ -698,7 +704,9 @@ function chapterStep(mapId: string): StepDef {
   };
 }
 
-const CHAPTER_STEPS: StepDef[] = ["lang_hoang", "uy_van"].map(chapterStep);
+const CHAPTER_STEPS: StepDef[] = ["lang_hoang", "uy_van", "trieu_khu", "u_hon_dien"].map(
+  chapterStep,
+);
 
 const STEPS: StepDef[] = [
   {
