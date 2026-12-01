@@ -194,6 +194,20 @@ async function main() {
       fs.writeFileSync(path.join(SHOT_DIR, name), Buffer.from(r.result.data, "base64"));
     };
 
+    /** Đòn đánh (NV-04): đặt `slashUntil` rồi ghi mọi khoá hoạt ảnh trong 700 ms theo đồng hồ cảnh; trả danh sách khoá liên tiếp khác nhau. */
+    const slashKeys = () =>
+      evalJs(`new Promise((resolve) => {
+        const sc = window.__scene, e = sc.players.get(sc.sid), t0 = sc.time.now, seen = [];
+        e.slashUntil = t0 + 220;
+        const tick = () => {
+          const key = e.sprite.anims.currentAnim ? e.sprite.anims.currentAnim.key : null;
+          if (seen[seen.length - 1] !== key) seen.push(key);
+          if (sc.time.now - t0 >= 700) return resolve(JSON.stringify(seen));
+          requestAnimationFrame(tick);
+        };
+        tick();
+      })`).then((v) => JSON.parse(v));
+
     for (const vp of VIEWPORTS) {
       console.log(`\n=== Khung nhìn ${vp.name} (gói tải được) ===`);
       await packBlocked(false);
@@ -311,6 +325,14 @@ async function main() {
         `[4] hết giật lùi: về đứng nữ (${seq[seq.length - 1]})`,
       );
 
+      // đòn đánh (NV-04): hoạt ảnh chém Xianxia 4 khung rồi về đứng
+      const sl = await slashKeys();
+      check(
+        sl.some((k) => /^me-nu-slash-/.test(k ?? "")) &&
+          /^me-nu-idle-/.test(sl[sl.length - 1] ?? ""),
+        `[4] đánh: hoạt ảnh chém nữ rồi về đứng (${sl.join(" -> ")})`,
+      );
+
       await evalJs(
         `(() => { const sc = window.__scene; sc.state.players.get(sc.sid).dead = true; 0; })()`,
       );
@@ -422,6 +444,12 @@ async function main() {
       check(
         dmg.some((k) => /^me-nam-hurt-/.test(k ?? "")),
         `[7] trúng đòn: chớp bị đánh nam (${dmg.join(" -> ")})`,
+      );
+      const slm = await slashKeys();
+      check(
+        slm.some((k) => /^me-nam-slash-/.test(k ?? "")) &&
+          /^me-nam-idle-/.test(slm[slm.length - 1] ?? ""),
+        `[7] đánh: hoạt ảnh chém nam rồi về đứng (${slm.join(" -> ")})`,
       );
     } else {
       console.log("  ✗ không dựng được người chơi với cờ ?than_nam=1");
