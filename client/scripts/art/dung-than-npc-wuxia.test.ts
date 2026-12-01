@@ -16,6 +16,11 @@ const ZIP =
   "/mnt/data/assets-private/src/wuxia-rts-lite-dqyyy/Wuxia_RTS_Pixel_Lite_v1.0.zip";
 const hasPillow =
   spawnSync("python3", ["-I", "-c", "import PIL"], { encoding: "utf8" }).status === 0;
+/**
+ * Các ca "TỪ CHỐI ghi trong kho" LUÔN truyền một gói gốc KHÔNG TỒN TẠI: nếu chốt chặn bị hỏng thì script dừng ở bước đọc gói (không dựng được gì), chứ KHÔNG ghi ảnh thật của gói riêng vào kho
+ * (lần đột biến đầu tiên của B làm đúng chuyện đó trên máy có gói: ba PNG rơi vào client/public, chưa kịp commit và đã xoá; test này chặn lặp lại).
+ */
+const NO_ZIP = "/khong/co/goi-nay.zip";
 const code = fs.readFileSync(SCRIPT, "utf8");
 const tmp: string[] = [];
 afterAll(() => {
@@ -65,7 +70,9 @@ describe.skipIf(!hasPillow)(
         path.join(REPO, "client/scripts/../public/x"),
         REPO,
       ]) {
-        const r = spawnSync("python3", ["-I", SCRIPT, "--out", out], { encoding: "utf8" });
+        const r = spawnSync("python3", ["-I", SCRIPT, "--zip", NO_ZIP, "--out", out], {
+          encoding: "utf8",
+        });
         expect(r.status, out).not.toBe(0);
         expect(r.stderr + r.stdout, out).toContain("TỪ CHỐI");
         expect(fs.existsSync(path.join(out, "duoc_su.png")), out).toBe(false);
@@ -75,9 +82,11 @@ describe.skipIf(!hasPillow)(
     it("từ chối cả liên kết tượng trưng trỏ vào kho", () => {
       const link = path.join(mk(), "lien-ket");
       fs.symlinkSync(path.join(REPO, "client/public"), link);
-      const r = spawnSync("python3", ["-I", SCRIPT, "--out", path.join(link, "wuxia_npc")], {
-        encoding: "utf8",
-      });
+      const r = spawnSync(
+        "python3",
+        ["-I", SCRIPT, "--zip", NO_ZIP, "--out", path.join(link, "wuxia_npc")],
+        { encoding: "utf8" },
+      );
       expect(r.status).not.toBe(0);
       expect(r.stderr + r.stdout).toContain("TỪ CHỐI");
       expect(fs.existsSync(path.join(REPO, "client/public/wuxia_npc"))).toBe(false);
