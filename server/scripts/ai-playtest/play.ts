@@ -31,6 +31,7 @@ import {
   type SeedPlayer,
 } from "./server-spawn";
 import { chapterRoute } from "./chuong-map";
+import { selectSteps, splitList } from "./select";
 import {
   DEFAULT_VIEWPORTS,
   validateManifest,
@@ -1015,10 +1016,8 @@ function secretFor(name: string): string {
 
 async function main() {
   const args = process.argv.slice(2);
-  const only = (argVal(args, "only") ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const only = splitList(argVal(args, "only"));
+  const scenarios = splitList(argVal(args, "scenario"));
   const vpIds = (argVal(args, "viewports") ?? "")
     .split(",")
     .map((s) => s.trim())
@@ -1047,7 +1046,7 @@ async function main() {
   const outShots = path.join(outDir, "shots");
   mkdirSync(outShots, { recursive: true });
 
-  const steps = only.length > 0 ? STEPS.filter((s) => only.includes(s.id)) : STEPS;
+  const steps = selectSteps(STEPS, only, scenarios);
   // Kiểm tra trước viewports filter để fail-fast ngay lập tức nếu ID không hợp lệ
   if (vpFilter) {
     for (const step of steps) {
