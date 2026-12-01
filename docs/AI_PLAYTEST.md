@@ -65,8 +65,8 @@ npm run ai-playtest -w server -- --ambush                          # bật AMBUS
 
 | Script | Nhóm (`--scenario`) | Lượt bước | Đo CI | Sàn hạn chờ (`SCRIPT_TIMEOUT_SEC`) |
 |---|---|---|---|---|
-| `e2e:ai-playtest-chuong` | `travel,dialogs` (sáu bản đồ chương 5-10 + hộp Cánh cửa trời) | 15 | 132-133 s | 420 s |
-| `e2e:ai-playtest-khung` | `enter,move,panels,quests` (vào game, di chuyển, 6 bảng, nhiệm vụ nhập thế) | 25 | 140-146 s | 420 s |
+| `e2e:ai-playtest-chuong` | `travel,dialogs` (sáu bản đồ chương 5-10 + hộp Cánh cửa trời) | 15 | 137-166 s | 420 s |
+| `e2e:ai-playtest-khung` | `enter,move,panels,quests` (vào game, di chuyển, 6 bảng, nhiệm vụ nhập thế) | 25 | 137-171 s | 420 s |
 
 Nhóm của từng script ở MỘT nguồn `nightly-groups.ts`; `nightly-groups.test.ts` canh: mọi nhóm `scenario` của `STEPS` thuộc ĐÚNG MỘT script (thêm bước thuộc nhóm mới mà quên nối nightly, hay chạy hai lần => đỏ), `package.json` khớp bảng, mỗi script có chi phí shard + sàn hạn chờ.
 
