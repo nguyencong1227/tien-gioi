@@ -30,3 +30,12 @@ export function slowFrameSource(ms: number): string {
     requestAnimationFrame(spin);
   })();`;
 }
+
+/**
+ * Hạn chờ thực dùng khi giả máy chậm `--cpu-throttle N` (N > 1): nhân hạn `ms` với N (khung chậm N lần thì đi bộ / vẽ cũng lâu N lần; hạn cứng 20 s
+ * của `walkToPoint` từng làm bước `quest-nhap-the` đỏ ở throttle >= 4 trên máy tải nặng, #1780). N <= 1 hoặc không hữu hạn: giữ nguyên `ms` (CI
+ * nightly KHÔNG đổi hạn). THUẦN.
+ */
+export function scaleTimeout(ms: number, throttle: number): number {
+  return Number.isFinite(throttle) && throttle > 1 ? Math.round(ms * throttle) : ms;
+}

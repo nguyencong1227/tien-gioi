@@ -32,7 +32,7 @@ import {
 } from "./server-spawn";
 import { chapterRoute } from "./chuong-map";
 import { selectSteps, splitList } from "./select";
-import { slowFrameMs, slowFrameSource } from "./slow-frame";
+import { scaleTimeout, slowFrameMs, slowFrameSource } from "./slow-frame";
 import {
   DEFAULT_VIEWPORTS,
   validateManifest,
@@ -189,7 +189,8 @@ class PlayTab {
     return r.result?.result?.value;
   }
 
-  async waitFor(expr: string, label: string, timeout = 12000) {
+  async waitFor(expr: string, label: string, baseTimeout = 12000) {
+    const timeout = scaleTimeout(baseTimeout, CPU_THROTTLE); // giả CPU chậm thì hạn chờ nhân hệ số (CI: giữ nguyên)
     const end = Date.now() + timeout;
     while (Date.now() < end) {
       try {
@@ -504,7 +505,8 @@ async function walkToPoint(
   opts: { timeout?: number; nearPx?: number; until?: () => Promise<boolean> } = {},
 ): Promise<void> {
   const nearPx = opts.nearPx ?? 26;
-  const deadline = Date.now() + (opts.timeout ?? 20000);
+  const timeout = scaleTimeout(opts.timeout ?? 20000, CPU_THROTTLE); // như waitFor: giả CPU chậm thì nhân hạn
+  const deadline = Date.now() + timeout;
   let held: readonly KeySpec[] = [];
   const releaseAll = async () => {
     for (const k of held) await tab.up(k);
@@ -528,7 +530,7 @@ async function walkToPoint(
       await sleep(80);
     }
     await releaseAll();
-    if (!arrived) throw new Error(`không đi tới được ${label} trong ${opts.timeout ?? 20000}ms`);
+    if (!arrived) throw new Error(`không đi tới được ${label} trong ${timeout}ms`);
   } catch (err) {
     await releaseAll();
     throw err;
