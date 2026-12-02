@@ -235,7 +235,7 @@ describe("biểu tượng vật phẩm và NPC Hàn Vân Lĩnh", () => {
   });
 });
 
-describe("thợ rèn Hàn Vân Trạm có dáng RIÊNG (#1806 lô 3: không còn cùng khuôn với thợ rèn Vọng Sương)", () => {
+describe("NPC Hàn Vân / Vọng Sương có dáng RIÊNG (#1806 lô 3: thợ rèn và trạm trưởng không còn cùng khuôn đổi màu)", () => {
   /** Số điểm ảnh ĐỤC đúng màu `hex` (RGB), tuỳ chọn trong các hàng `[y0, y1]`. */
   const countColor = (name: string, hex: number, rows?: [number, number]) => {
     const p = pixelsOf(name);
@@ -259,6 +259,28 @@ describe("thợ rèn Hàn Vân Trạm có dáng RIÊNG (#1806 lô 3: không còn
     expect(countColor("npc-tho_ren_han", 0x3a4a5a), "tạp dề da").toBeGreaterThanOrEqual(60);
     expect(countColor("npc-tho_ren_suong", 0x6a8ab0), "Vọng Sương không có khăn").toBe(0);
     expect(countColor("npc-tho_ren_suong", 0x3a4a5a), "Vọng Sương không có tạp dề").toBe(0);
+  });
+
+  it("ba lão cầm đèn lồng KHÁC dáng đầu: Thủ môn búi tóc trần, trạm trưởng Vọng Sương khăn nho sinh đen + dải xanh, trạm trưởng Hàn Vân mũ lông xanh thẫm viền lông trắng", () => {
+    expect(countColor("npc-tram_truong", 0x2b2623, [0, 8]), "khăn nho sinh").toBeGreaterThanOrEqual(
+      40,
+    );
+    expect(
+      countColor("npc-tram_truong", 0x6a8ab0, [5, 10]),
+      "dải khăn xanh",
+    ).toBeGreaterThanOrEqual(15);
+    expect(
+      countColor("npc-tram_truong_han", 0x2a4468, [0, 12]),
+      "thân mũ lông",
+    ).toBeGreaterThanOrEqual(40);
+    expect(
+      countColor("npc-tram_truong_han", 0xe6f0f8, [0, 12]),
+      "viền lông trắng",
+    ).toBeGreaterThanOrEqual(25);
+    // Thủ môn không đổi: không có khăn đen, dải xanh, mũ lông xanh thẫm
+    expect(countColor("npc-thu_mon", 0x2b2623, [0, 8]), "Thủ môn không khăn").toBe(0);
+    expect(countColor("npc-thu_mon", 0x6a8ab0), "Thủ môn không dải xanh").toBe(0);
+    expect(countColor("npc-thu_mon", 0x2a4468), "Thủ môn không mũ lông").toBe(0);
   });
 });
 

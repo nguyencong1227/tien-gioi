@@ -6131,16 +6131,28 @@ function drawNpcSprite(id) {
     tran_uy: { robe: 0x4a6b3a, trim: 0xc9d36a, hair: 0x241c18, beard: true, prop: "spear" },
     thu_mon: { robe: 0x3a6f8f, trim: 0xb8e0f0, hair: 0xd8d2c5, beard: true, prop: "lantern" },
     // Vọng Sương Trạm (Âm Sương Trạch, M6)
-    tram_truong: { robe: 0x4a6b78, trim: 0xd9e7ec, hair: 0xd8d2c5, beard: true, prop: "lantern" },
+    // Trạm trưởng Vọng Sương Trạm (vẽ lại 02/12 ở #1806 lô 3b: trước đây cùng khuôn đèn lồng với Thủ môn và trạm trưởng Hàn Vân, chỉ đổi màu): khăn nho sinh của lão viên chức đọc công văn, vẫn xách đèn lồng (không dùng nón rơm: đã là dáng của Lão Đò và Lạc Thanh Sơn)
+    tram_truong: {
+      robe: 0x4a6b78,
+      trim: 0xd9e7ec,
+      hair: 0xd8d2c5,
+      beard: true,
+      prop: "lantern",
+      head: "scholar",
+    },
     lai_buon_suong: { robe: 0x7a5f8c, trim: 0xe8c25a, hair: 0x8a8f99, beard: true, prop: "pack" },
     tho_ren_suong: { robe: 0x9a4a30, trim: 0xc9d36a, hair: 0x4a3f38, beard: true, prop: "hammer" },
     // Hàn Vân Trạm (Hàn Vân Lĩnh, M7.5c #506): tông xanh băng; tranh có TRƯỚC NPC trong `shared/`
+    // Trạm trưởng Hàn Vân Trạm (vẽ lại 02/12 ở #1806 lô 3b): mũ lông xanh thẫm viền lông trắng chống gió núi (dáng `furcap` có sẵn, màu khác Đồng Lão Thiết), vẫn xách đèn lồng
     tram_truong_han: {
       robe: 0x3f5f8a,
       trim: 0xe6f6ff,
       hair: 0xe6ecf2,
       beard: true,
       prop: "lantern",
+      head: "furcap",
+      cap: 0x2a4468,
+      fur: 0xe6f0f8,
     },
     lai_buon_han: { robe: 0x5d6f9a, trim: 0xf0d27a, hair: 0x4a4f5c, beard: false, prop: "pack" },
     // Tuyết Đao Quan (Lang Hoang, D1 lát A2): thợ rèn bộ V; áo da sói, mũ lông trắng chống tuyết, búa rèn + kìm kẹp thanh sắt nung đỏ (B vẽ riêng 29/11)

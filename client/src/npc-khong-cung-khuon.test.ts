@@ -77,11 +77,11 @@ describe("shapeKey (hàm đo)", () => {
   });
 });
 
-/** Nhóm cũ cùng khuôn (id không có tiền tố `npc-`, đã sắp xếp), ngoài phạm vi lô 1 của #1806. */
-const KNOWN_SAME_SHAPE: string[][] = [
-  // Ba lão cầm đèn lồng (thủ môn, trạm trưởng Vọng Sương, trạm trưởng Hàn Vân): cùng dáng, đổi màu áo / tóc
-  ["thu_mon", "tram_truong", "tram_truong_han"],
-];
+/**
+ * Nhóm cũ cùng khuôn (id không có tiền tố `npc-`, đã sắp xếp) còn nợ. RỖNG từ #1806 lô 3b (02/12/2026): hai nhóm cũ (thợ rèn Vọng Sương ~ Hàn Vân; Thủ môn ~ trạm trưởng Vọng Sương ~ trạm trưởng Hàn Vân)
+ * đã vẽ lại. NPC mới cùng khuôn với NPC khác là ĐỎ: đừng thêm vào đây, hãy cho NPC mới dáng đầu / đạo cụ riêng (`cfg.head` / `cfg.prop` ở `drawNpcSprite`).
+ */
+const KNOWN_SAME_SHAPE: string[][] = [];
 
 describe("mỗi NPC một khuôn riêng", () => {
   const sheet = decode(read("atlas.png"));
