@@ -204,6 +204,27 @@ describe("vào phòng bằng token", () => {
     }
   });
 
+  it("giới tính (NV-02): lần vào ĐẦU của đạo hiệu mới nhận `gender` từ JoinOptions; lần sau và giá trị rác không đổi dáng", async () => {
+    const a = await account("Nu Nhan Mot");
+    const j = await joinWith({ token: a.token, gender: "nu" });
+    expect(j.me().gender).toBe(1);
+    expect(playerFiles().find((p) => p.name === "Nu Nhan Mot").gender).toBe("nu");
+    const rid = j.room.roomId;
+    const sid = j.room.sessionId;
+    await j.room.leave(true);
+    // onLeave lưu hồ sơ rồi mới gỡ khỏi state: chờ theo điều kiện, không ngủ cố định
+    await waitFor(() => !matchMaker.getLocalRoomById(rid)?.state.players.has(sid));
+    const again = await joinWith({ token: a.token, gender: "nam" }); // đổi ý bằng cách gửi lại: bị bỏ qua
+    expect(again.me().gender).toBe(1);
+
+    const b = await account("Nam Mac Dinh");
+    const jb = await joinWith({ token: b.token }); // client cũ không gửi
+    expect(jb.me().gender).toBe(0);
+    const c = await account("Gia Tri Rac");
+    const jc = await joinWith({ token: c.token, gender: "constructor" });
+    expect(jc.me().gender).toBe(0);
+  });
+
   it("name / secret / mapId của client không đổi được đạo hiệu hay danh tính: luôn lấy từ tài khoản", async () => {
     const a = await account("Van Du Tien");
     const j = await joinWith({
