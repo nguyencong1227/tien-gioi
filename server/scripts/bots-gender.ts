@@ -62,6 +62,24 @@ export function genderSyncedOk(
   }
 }
 
+/** Hạn chờ nền (ms) khi ít bot; mỗi bot thêm `GENDER_WAIT_PER_BOT_MS`, trần `GENDER_WAIT_MAX_MS`. */
+export const GENDER_WAIT_BASE_MS = 3000;
+export const GENDER_WAIT_PER_BOT_MS = 40;
+export const GENDER_WAIT_MAX_MS = 20_000;
+
+/**
+ * Hạn chờ cho `waitGenderSynced` theo số bot (nit của A ở #1801: hạn cố định 3 s báo lệch GIẢ khi thử tải rất đông, vì state tới chậm hơn khi cả trăm client cùng vào).
+ * 3 s + 40 ms mỗi bot, trần 20 s (100 bot = 7 s, 425 bot trở lên = 20 s); số bot không hữu hạn / âm / 0 = 3 s. Hằng số là ước lượng, KHÔNG phải số đo: nếu thử tải
+ * thật vẫn báo lệch giả thì nới `GENDER_WAIT_PER_BOT_MS` (và ghi số đo vào PR).
+ */
+export function genderWaitMs(botCount: number): number {
+  if (!Number.isFinite(botCount) || botCount <= 0) return GENDER_WAIT_BASE_MS;
+  return Math.min(
+    GENDER_WAIT_MAX_MS,
+    GENDER_WAIT_BASE_MS + GENDER_WAIT_PER_BOT_MS * Math.floor(botCount),
+  );
+}
+
 /**
  * Chờ tới `timeoutMs` cho `Player.gender` của bot đồng bộ đúng (state tới sau khi `joinOrCreate` xong, nên thăm dò thay vì kiểm một lần).
  * `true` ngay khi khớp; hết giờ vẫn lệch = `false`. Không ném lỗi.
@@ -78,4 +96,40 @@ export async function waitGenderSynced(
     if (Date.now() >= end) return false;
     await new Promise<void>((r) => setTimeout(r, stepMs));
   }
+}
+
+/** Kết quả gom của các lần kiểm giới tính: số bot đã khai và số bot lệch. */
+export interface GenderTallyResult {
+  checked: number;
+  mismatch: number;
+}
+
+/**
+ * Bộ gom các lần kiểm `Player.gender` của bot (A, review #1803: `void waitGenderSynced(...).then(...)` KHÔNG ai chờ nên bot lệch chỉ được đếm SAU khi báo cáo và mã thoát đã chốt:
+ * 300 bot lệch vẫn báo "0 lệch", thoát 0 = XANH GIẢ, nặng hơn báo đỏ giả ban đầu). `track` ghi một lần kiểm đang chạy; `settle` CHỜ mọi lần kiểm còn treo xong rồi trả tổng.
+ * Bot đồng bộ đúng thoát vòng chờ ngay nên `settle` chỉ chờ lâu khi có bot lệch thật (tối đa tới hạn của chính nó). Lời hứa bị từ chối tính là LỆCH (không bỏ sót).
+ */
+export interface GenderTally {
+  track(check: Promise<boolean>, onMismatch?: () => void): void;
+  settle(): Promise<GenderTallyResult>;
+}
+
+export function createGenderTally(): GenderTally {
+  const pending: Promise<void>[] = [];
+  let checked = 0;
+  let mismatch = 0;
+  return {
+    track(check, onMismatch) {
+      checked++;
+      const bad = () => {
+        mismatch++;
+        onMismatch?.();
+      };
+      pending.push(check.then((ok) => (ok ? undefined : bad()), bad));
+    },
+    async settle() {
+      await Promise.all(pending);
+      return { checked, mismatch };
+    },
+  };
 }
