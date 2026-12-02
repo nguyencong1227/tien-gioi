@@ -109,7 +109,7 @@ describe("dung-than-xianxia.py: cam kết (đọc mã, chạy được ở mọi
         expect(line, `thiếu dòng CREDITS cho ${pk.name}/${f}`).toBeDefined();
         expect(
           line,
-          `SHA-256 của ${pk.name}/${f} lệch (dựng lại gói mà quên cập nhật CREDITS 2c)`,
+          `SHA-256 của ${pk.name}/${f} lệch (dựng lại gói mà quên cập nhật CREDITS 2d)`,
         ).toContain(sha(path.join(pk.dir, f)));
       }
     }
