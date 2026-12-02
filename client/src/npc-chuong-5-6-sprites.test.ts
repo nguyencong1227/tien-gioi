@@ -96,16 +96,37 @@ describe("NPC chương 5-6 có tranh RIÊNG (không còn ảnh tạm theo tông 
     // Lạc Thanh Sơn: nón rơm rộng vành ở nửa trên + lưỡi rìu
     expect(count(f("lac_thanh_son"), 0xd8b868, [0, 11]), "nón rơm").toBeGreaterThanOrEqual(90);
     expect(count(f("lac_thanh_son"), 0xb8c0c8), "lưỡi rìu").toBeGreaterThanOrEqual(10);
-    // Hai quan võ: mũ sắt, chỏm lông KHÁC màu (Ngô Cự xanh, Lỗ Trọng đỏ)
+    // Hai quan võ KHÁC HẲN nhau (#1806 lô 1): Ngô Cự mũ sắt chỏm lông xanh + giáo thẳng; Lỗ Trọng mũ giáp sơn đỏ thẫm có tấm che tai + dải tua đỏ + kích lưỡi liềm (không còn mũ sắt)
     expect(count(f("quan_uy_tuyet_dao"), 0x8a94a0), "mũ sắt Ngô Cự").toBeGreaterThanOrEqual(50);
     expect(count(f("quan_uy_tuyet_dao"), 0x3a6ab0), "chỏm xanh").toBeGreaterThanOrEqual(6);
-    expect(count(f("do_uy_uy_van"), 0x8a94a0), "mũ sắt Lỗ Trọng").toBeGreaterThanOrEqual(50);
-    expect(count(f("do_uy_uy_van"), 0xc03030, [0, 6]), "chỏm đỏ").toBeGreaterThanOrEqual(6);
+    expect(count(f("do_uy_uy_van"), 0x6a2a2a, [0, 16]), "mũ giáp đỏ thẫm").toBeGreaterThanOrEqual(
+      60,
+    );
+    expect(count(f("do_uy_uy_van"), 0xc03030), "tua đỏ").toBeGreaterThanOrEqual(10);
+    expect(count(f("do_uy_uy_van"), 0xaab4bc), "lưỡi liềm của kích").toBeGreaterThanOrEqual(8);
+    expect(count(f("do_uy_uy_van"), 0x8a94a0), "Lỗ Trọng không còn mũ sắt").toBe(0);
     // Đỗ Thập Tam Nương: búi tóc nhô lên hàng trên cùng
     expect(count(f("do_thap_tam_nuong"), 0x2b2623, [0, 1]), "búi tóc").toBeGreaterThanOrEqual(4);
     // Mặc Lão Thiết: búa lớn đầu sắt đen + khăn buộc trán sẫm
     expect(count(f("tho_ren_uy_van"), 0x4a4f58), "đầu búa lớn").toBeGreaterThanOrEqual(40);
     expect(count(f("tho_ren_uy_van"), 0x2a2024), "băng trán").toBeGreaterThanOrEqual(25);
+    // Đoạn Lão Thiết (Kiếm Trạch, #1806 lô 1): đầu trọc rám nắng bịt mắt + tạp dề da + kiếm gãy nung đỏ trên đe; KHÔNG còn búa lớn / băng trán của Mặc Lão Thiết
+    expect(
+      count(f("tho_ren_tieu_phong_quan"), 0x14120f, [9, 15]),
+      "bịt mắt",
+    ).toBeGreaterThanOrEqual(10);
+    expect(
+      count(f("tho_ren_tieu_phong_quan"), 0xc89870, [0, 16]),
+      "đầu trọc rám nắng",
+    ).toBeGreaterThanOrEqual(90);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0x4a3a2a), "tạp dề da").toBeGreaterThanOrEqual(60);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0xff6a2a), "đầu gãy nung đỏ").toBeGreaterThanOrEqual(
+      3,
+    );
+    expect(count(f("tho_ren_tieu_phong_quan"), 0xffd36b), "tia lửa").toBeGreaterThanOrEqual(3);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0x3a3a42), "đe").toBeGreaterThanOrEqual(30);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0x4a4f58), "không còn búa lớn").toBe(0);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0x2a2a30, [8, 10]), "không còn băng trán").toBe(0);
     // Đàm bà: khăn trùm đầu
     expect(count(f("dam_ba"), 0xa04a3a), "khăn trùm").toBeGreaterThanOrEqual(90);
     // Cố Tẫn: băng trán đỏ + lưỡi kiếm đang mài
