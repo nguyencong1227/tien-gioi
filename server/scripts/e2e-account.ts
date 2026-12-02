@@ -6,7 +6,15 @@
 // Chạy: `npm run build && npm run e2e:tai-khoan` (cần google-chrome; client/dist phải là bản build mới).
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync, readdirSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+  readdirSync,
+  rmSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +30,15 @@ const data = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-acc-data-"));
 const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-acc-chrome-"));
 const sha1 = (s: string) =>
   createHash("sha1").update(s.normalize("NFC").toLowerCase()).digest("hex");
+/** Đọc `gender` trong HỒ SƠ THẬT máy chủ vừa ghi (`<DATA_DIR>/<sha1 tên>.json`, như `store.ts`); chờ tới 3 s vì lần lưu đầu chạy sau `onJoin`. */
+async function savedGender(dataDir: string, name: string): Promise<unknown> {
+  const file = path.join(dataDir, `${sha1(name)}.json`);
+  for (let i = 0; i < 60; i++) {
+    if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8")).gender;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  throw new Error(`máy chủ không ghi hồ sơ ${name} (${file}) trong 3 s`);
+}
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const out = (m: string) => console.log(m);
 
@@ -245,16 +262,42 @@ try {
   await click("auth-recovery-continue-btn");
   await waitFor(visible("character"), 3000, "màn đạo hiệu");
   step("3a", `đăng ký ok, mã khôi phục ${code1}, bắt tick xác nhận mới cho đi tiếp`);
+  // Ô chọn giới tính (NV-02): hai ô Nam / Nữ, mặc định Nam; chọn Nữ rồi kiểm lần vào phòng đầu MANG `gender: "nu"` và `tg.pendingGender` bị xoá sau đó
+  const genderValues = await ev(
+    `JSON.stringify([...document.querySelectorAll('#auth-char-gender input[type=radio]')].map((r) => [r.value, r.checked]))`,
+  );
+  if (genderValues !== '[["nam",true],["nu",false]]')
+    throw new Error("ô chọn giới tính lạ (đáng ra Nam chọn sẵn, Nữ không): " + genderValues);
+  await ev(`document.querySelector('#auth-char-gender input[value="nu"]').click(); 1`);
+  // Móc XHR (colyseus.js gửi yêu cầu matchmake bằng XHR) để đọc tuỳ chọn thật của lần vào phòng
+  await ev(
+    `window.__mmBodies = []; const _s = XMLHttpRequest.prototype.send; XMLHttpRequest.prototype.send = function (b) { if (typeof b === 'string') window.__mmBodies.push(b); return _s.call(this, b); }; 1`,
+  );
   await fill("auth-char-name", "Kiem Tu Mot");
   await submit("auth-char-form");
   const n1 = await inGame("Kiem Tu Mot", "sau khi tạo đạo hiệu");
   await shot("2-ingame.png");
   step("3b", `tạo đạo hiệu và vào game, HUD: "${n1}"`);
+  const sentGender = await ev(
+    `window.__mmBodies.some((b) => { try { return JSON.parse(b).gender === 'nu'; } catch { return false; } })`,
+  );
+  if (!sentGender) throw new Error("lần vào phòng đầu KHÔNG mang gender: nu đã chọn");
+  if ((await ev(`localStorage.getItem('tg.pendingGender')`)) !== null)
+    throw new Error("tg.pendingGender còn sau khi vào phòng thành công");
+  step("3c", 'chọn Nữ => lần vào đầu gửi gender "nu", tg.pendingGender đã xoá sau khi vào');
+  // Nửa MÁY CHỦ (#1788): hồ sơ thật phải ghi đúng `gender: "nu"` do client vừa gửi (máy chủ quyết định, không phải client)
+  const g1 = await savedGender(data, "Kiem Tu Mot");
+  if (g1 !== "nu") throw new Error(`hồ sơ máy chủ ghi gender=${JSON.stringify(g1)}, đáng ra "nu"`);
+  step("3d", 'hồ sơ máy chủ THẬT ghi gender "nu" (client gửi, máy chủ lưu)');
 
   // 4. Mở lại tab (tải lại trang = rớt mạng bất thường): vào thẳng bằng token, không phải đăng nhập lại
   await send("Page.reload");
   const n2 = await inGame("Kiem Tu Mot", "sau khi tải lại");
   step("4", `tải lại trang: vào thẳng bằng token (HUD "${n2}"), không qua màn hình đăng nhập`);
+  // Vào lại KHÔNG gửi gender (client đã xoá tg.pendingGender) và máy chủ không đọc nó với hồ sơ có sẵn: dáng giữ nguyên
+  const g2 = await savedGender(data, "Kiem Tu Mot");
+  if (g2 !== "nu")
+    throw new Error(`sau khi vào lại hồ sơ đổi gender=${JSON.stringify(g2)}, đáng ra vẫn "nu"`);
 
   // 5. Đăng xuất -> về màn hình đăng nhập, token bị xoá; đăng nhập lại -> cùng nhân vật
   await logoutAndReload();

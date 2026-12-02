@@ -177,6 +177,55 @@ body:has(#login:not([hidden])) {
 .auth-pass-toggle:hover {
   opacity: 1;
 }
+/* Chọn giới tính lúc tạo nhân vật (NV-02): hai ô to >= 44 px, ô đang chọn tô đỏ như nút chính */
+.gender-pick {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.gender-pick legend {
+  width: 100%;
+  padding: 0 0 6px;
+  font-size: var(--fs-13);
+  line-height: 1.4;
+  opacity: 0.85;
+  text-align: left;
+}
+.gender-pick:has(legend) {
+  flex-wrap: wrap;
+}
+#login .gender-opt {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid #b9a77e;
+  border-radius: 6px;
+  background: #fffaf0;
+  cursor: pointer;
+}
+#login .gender-opt input {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--red);
+}
+#login .gender-opt:has(input:checked) {
+  background: var(--red);
+  border-color: var(--red);
+  color: #f6e7c4;
+  font-weight: 700;
+}
+#login .gender-opt:has(input:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
 .auth-btn-primary {
   width: 100%;
   min-height: 44px;
