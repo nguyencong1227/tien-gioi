@@ -31,6 +31,7 @@ export * from "./sect-depth";
 export * from "./bosses";
 export * from "./net-guard";
 export * from "./protocol";
+export * from "./appearance";
 export * from "./heartbeat";
 export * from "./glossary";
 export * from "./tiled-bake";

@@ -1,5 +1,6 @@
 // Hằng số gameplay và giao thức tin nhắn client <-> server.
 // Đây là "hợp đồng" giữa dev client và dev server: đổi gì ở đây thì báo nhau.
+import type { Gender } from "./appearance";
 import { expToNext, stepOf } from "./realms";
 import type { Element } from "./skills";
 
@@ -1750,4 +1751,9 @@ export interface JoinOptions {
    * `NET_SILENCE_GHOST_MS` thì thành hồn lìa xác" cho người này; không khai (client cũ) thì giữ hành vi cũ.
    */
   beatMs?: number;
+  /**
+   * Giới tính nhân vật (`shared/src/appearance.ts`, docs/THIET_KE_GIOI_TINH_NHAN_VAT.md): CHỈ có tác dụng khi máy chủ TẠO hồ sơ mới
+   * (lần vào đầu tiên của đạo hiệu); nhân vật đã có hồ sơ thì bỏ qua (không ai đổi dáng bằng cách gửi lại). Giá trị lạ / thiếu = nam.
+   */
+  gender?: Gender;
 }
