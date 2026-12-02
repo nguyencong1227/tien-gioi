@@ -4,6 +4,7 @@
 //   npm run bots -w server -- --bots=50 --duration=15
 //   npm run bots -w server -- --suite --mode=realistic --duration=15 --write-doc
 //   npm run bots -w server -- --clean-only --yes
+//   npm run bots -w server -- --bots=4 --duration=6 --gender=mix   (#1785: bot nữ / nam xen kẽ gửi `gender`, tự kiểm Player.gender; nam | nu | mix; lệch thì thoát 1)
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -66,6 +67,7 @@ import {
   type GameMap,
   type InputMsg,
   type InvMsg,
+  type Gender,
   type JoinOptions,
   type LimboMsg,
   type PartyInvitedMsg,
@@ -94,6 +96,13 @@ import { runBench } from "../src/perf/bench";
 import { hashSecret, type SavedPlayer } from "../src/store";
 import { BOLT_RADIUS } from "../src/systems/bolt";
 import { assertNotProd } from "./assert-not-prod";
+import {
+  botGenderFor,
+  botJoinOptions,
+  parseBotGender,
+  waitGenderSynced,
+  type BotGenderMode,
+} from "./bots-gender";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -156,6 +165,8 @@ interface CliArgs {
   ambush: boolean;
   worldBoss: boolean;
   worldBossMap?: string;
+  /** `--gender=nam|nu|mix` (#1785): bot gửi `gender` khi vào phòng và tự kiểm `Player.gender`; bỏ trống = không khai (như trước). */
+  gender?: BotGenderMode;
 }
 
 function parseArgs(argv: string[]): CliArgs {
@@ -199,6 +210,7 @@ function parseArgs(argv: string[]): CliArgs {
   let ambush = false;
   let worldBoss = false;
   let worldBossMap: string | undefined;
+  let gender: BotGenderMode | undefined;
 
   for (const arg of argv) {
     if (arg.startsWith("--bots=")) bots = Math.max(0, Number(arg.slice(7)));
@@ -215,6 +227,12 @@ function parseArgs(argv: string[]): CliArgs {
       worldBossMap = arg.slice(17).trim();
       worldBoss = true;
       map = worldBossMap;
+    } else if (arg.startsWith("--gender=")) {
+      gender = parseBotGender(arg.slice(9));
+      if (gender === undefined) {
+        console.error(`--gender chỉ nhận nam | nu | mix (nhận '${arg.slice(9)}')`);
+        process.exit(2);
+      }
     } else if (arg === "--travel" || arg === "--portal") travel = true;
     else if (arg === "--die") die = true;
     else if (arg === "--skills") skills = true;
@@ -361,6 +379,7 @@ function parseArgs(argv: string[]): CliArgs {
     ambush,
     worldBoss,
     worldBossMap,
+    gender,
   };
 }
 
@@ -497,6 +516,7 @@ export function seedBotSaveFile(
   coinOverride?: number,
   dataDirOverride?: string,
   skillsOverride?: SkillBook,
+  gender?: Gender,
 ): void {
   const targetDir = dataDirOverride ? path.resolve(dataDirOverride) : DATA_PLAYERS_DIR;
   mkdirSync(targetDir, { recursive: true });
@@ -519,6 +539,8 @@ export function seedBotSaveFile(
     y: Math.round(y),
     life,
     skills: skillsOverride,
+    // chỉ ghi khi khai (`--gender`): tệp bot cũ / bench giữ y nguyên từng byte (không có trường = nam)
+    ...(gender === undefined ? {} : { gender }),
     createdAt: now,
     updatedAt: now,
   };
@@ -1201,6 +1223,10 @@ export interface LoadTestMetrics {
   worldBossBoardsTotal?: number;
   worldBossEligibleTotal?: number;
   worldBossFxTotal?: number;
+  /** `--gender` (#1785): chế độ, số bot đã khai giới tính, số bot có `Player.gender` lệch sau khi vào phòng. */
+  gender?: BotGenderMode;
+  genderCheckedTotal?: number;
+  genderMismatchTotal?: number;
 }
 
 export interface IdleZeroBotMetrics {
@@ -2164,6 +2190,7 @@ async function runLoadTest(
   reflexMs = 400,
   ambush = false,
   worldBoss = false,
+  genderMode?: BotGenderMode,
 ): Promise<LoadTestMetrics> {
   const currentMap = getMap(mapId) ?? getMap(DEFAULT_MAP_ID)!;
   const partySuffix = partySize > 1 ? `, tổ đội ${partySize} người` : "";
@@ -2198,6 +2225,9 @@ async function runLoadTest(
   );
 
   let useAccount = account;
+  // `--gender`: số bot đã khai giới tính và số bot mà `Player.gender` KHÔNG đồng bộ đúng sau khi vào phòng
+  let totalGenderChecked = 0;
+  let totalGenderMismatch = 0;
   if (!useAccount) {
     try {
       const httpHealthUrl = url.replace(/^ws/, "http").replace(/\/$/, "");
@@ -2331,17 +2361,19 @@ async function runLoadTest(
         }
       }
     }
-    let joinOpts: JoinOptions | { token: string; v: number } = {
+    const botGender = botGenderFor(i, genderMode);
+    let joinOpts: JoinOptions | { token: string; v: number; gender?: Gender } = botJoinOptions({
       name,
       secret,
       v: PROTOCOL_VERSION,
-    };
+      gender: botGender,
+    });
     let botToken: string | undefined;
     if (useAccount) {
       const httpBase = url.replace(/^ws/, "http").replace(/\/$/, "");
       const authRes = await authBotAccount(httpBase, i, name);
       botToken = authRes.token;
-      joinOpts = { token: botToken, v: PROTOCOL_VERSION };
+      joinOpts = botJoinOptions({ token: botToken, v: PROTOCOL_VERSION, gender: botGender });
     } else {
       const lifeSeed = die ? { playMs: 48 * 60_000, kills: 30, bossKills: 0 } : undefined;
       const customSkillDef = skillOverride ? skillOf(skillOverride) : undefined;
@@ -2363,12 +2395,24 @@ async function runLoadTest(
         sect ? 5000 : undefined,
         undefined,
         skillsSeed,
+        botGender,
       );
     }
 
     const client = new Client(url);
     const roomName = roomNameOf(currentMap.def.id);
     const room = await client.joinOrCreate(roomName, joinOpts);
+    if (botGender) {
+      totalGenderChecked++;
+      void waitGenderSynced(room as any, botGender).then((ok) => {
+        if (!ok) {
+          totalGenderMismatch++;
+          console.warn(
+            `[gender] ${name}: Player.gender KHÔNG khớp '${botGender}' sau khi vào phòng`,
+          );
+        }
+      });
+    }
 
     const radialAngle = ((i - 1) / botCount) * Math.PI * 2;
     const now = performance.now();
@@ -3935,6 +3979,9 @@ async function runLoadTest(
     worldBossBoardsTotal: totalWorldBossBoards > 0 ? totalWorldBossBoards : undefined,
     worldBossEligibleTotal: totalWorldBossEligible > 0 ? totalWorldBossEligible : undefined,
     worldBossFxTotal: totalWorldBossFx > 0 ? totalWorldBossFx : undefined,
+    gender: genderMode,
+    genderCheckedTotal: genderMode ? totalGenderChecked : undefined,
+    genderMismatchTotal: genderMode ? totalGenderMismatch : undefined,
   };
 
   printMetrics(metrics);
@@ -3991,6 +4038,11 @@ function printMetrics(m: LoadTestMetrics) {
   console.log(
     `- Hoạt động chiến đấu: ${m.inputsSent} bước đi, ${m.attacksSent} đòn chém, ${m.skillsSent} kiếm khí (~${m.fxEventsReceivedPerBot ?? "–"} fx/s, ~${m.dmgEventsReceivedPerBot} dmg/s mỗi client)`,
   );
+  if (m.gender !== undefined) {
+    console.log(
+      `- Giới tính bot (--gender=${m.gender}, #1785): ${m.genderCheckedTotal ?? 0} bot khai giới tính, ${m.genderMismatchTotal ?? 0} bot có Player.gender LỆCH sau khi vào phòng`,
+    );
+  }
   if (m.skills || (m.castsSent !== undefined && m.castsSent > 0)) {
     console.log(
       `- Kỹ năng M7: ${m.castsSent ?? 0} lần thi triển chiêu thức (~${m.skillsMsgsReceivedPerBot ?? "–"} tin skills/s mỗi client)`,
@@ -4380,10 +4432,14 @@ async function main() {
           args.reflexMs,
           args.ambush,
           args.worldBoss,
+          args.gender,
         ),
       );
     }
   }
+
+  // `--gender` có ý nghĩa là KIỂM: bot nào có `Player.gender` lệch thì thoát mã 1 (không khai thì công cụ vẫn không bao giờ đỏ vì chuyện này)
+  if (results.some((r) => (r.genderMismatchTotal ?? 0) > 0)) process.exitCode = 1;
 
   const snapshot: LoadTestSnapshot = { commit, note: args.note, idleZeroBots, results };
 
