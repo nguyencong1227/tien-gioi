@@ -449,4 +449,29 @@ describe("connection helper (joinWithRedirect)", () => {
     // Không làm hỏng map đã lưu trong storage
     expect(storage.getItem("tien-gioi:map:TieuPham")).toBe(HAC_PHONG_ID);
   });
+
+  it("giới tính chọn lúc tạo nhân vật (NV-02) đi trong JoinOptions.gender, kể cả ở lần thử lại sau JOIN_WRONG_MAP", async () => {
+    const storage = new MemoryStorage();
+    const fakeRoom = { sessionId: "s9" };
+    const joinOrCreate = vi
+      .fn()
+      .mockRejectedValueOnce({ code: JOIN_WRONG_MAP, message: wrongMapMessage(HAC_PHONG_ID) })
+      .mockResolvedValueOnce(fakeRoom);
+    const client: JoinClient<typeof fakeRoom> = { joinOrCreate };
+
+    await joinWithRedirect({ client, storage, name: "NuHiep", secret: "sec123", gender: "nu" });
+
+    expect(joinOrCreate).toHaveBeenCalledTimes(2);
+    for (const call of joinOrCreate.mock.calls) expect(call[1].gender).toBe("nu");
+  });
+
+  it("không khai giới tính thì KHÔNG có trường gender trong JoinOptions (lần qua cổng / nối lại: hồ sơ đã có)", async () => {
+    const storage = new MemoryStorage();
+    const joinOrCreate = vi.fn().mockResolvedValue({ sessionId: "s10" });
+    const client: JoinClient<{ sessionId: string }> = { joinOrCreate };
+
+    await joinWithRedirect({ client, storage, name: "TieuPham", secret: "sec123" });
+
+    expect("gender" in joinOrCreate.mock.calls[0][1]).toBe(false);
+  });
 });

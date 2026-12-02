@@ -196,6 +196,7 @@ import {
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
+import { genderOfPlayer, playerLook } from "../gender-pick";
 import { socialEnabled } from "../social-tabs";
 import { StatusTracker } from "../status-track";
 import { BAR_SLOTS, SkillTracker, aimMode, blockedToast, slotView } from "../skill-bar";
@@ -3654,17 +3655,17 @@ export class WorldScene extends Phaser.Scene {
     const weapon = p.weapon ?? "";
     const robe = p.robe ?? "";
     const talisman = p.talisman ?? "";
-    const equipKey = `${weapon}|${robe}|${talisman}`;
+    const gender = genderOfPlayer(p); // NV-02: state công khai `Player.gender` (0 nam, 1 nữ); máy chủ cũ không gửi = nam
+    const equipKey = `${weapon}|${robe}|${talisman}|${gender}`;
     if (e.lastEquipKey === equipKey) return;
     e.lastEquipKey = equipKey;
 
-    // 1. Pháp bào: ưu tiên bộ frame vẽ sẵn trong atlas (robe-<id>), không có thì nhuộm màu
-    const robePrefix = robe ? `robe-${robe}` : "";
-    if (robePrefix && this.anims.exists(`${robePrefix}-idle-down`)) {
-      e.animPrefix = robePrefix;
+    // 1. Pháp bào + giới tính: ưu tiên bộ frame vẽ sẵn trong atlas (robe-<id>[-nu]), không có thì thân (me[-nu]) nhuộm màu; thiếu ảnh nữ thì lùi về dáng nam
+    const look = playerLook(who, robe, gender, (k) => this.anims.exists(k));
+    e.animPrefix = look.prefix;
+    if (look.bespokeRobe) {
       e.sprite.clearTint();
     } else {
-      e.animPrefix = who;
       const robeDef = robe ? ITEM_BY_ID[robe] : undefined;
       if (robeDef) e.sprite.setTint(robeDef.color);
       else e.sprite.clearTint();

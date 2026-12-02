@@ -58,6 +58,8 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:cast-fx": 56,
   "e2e:transition": 20,
   "e2e:sheet-swipe": 300,
+  "e2e:ai-playtest-khung": 160, // TB 5 lượt CI no_retry trên nhánh (runs 46562559432 ... 46564297539): 137-171 s
+  "e2e:ai-playtest-chuong": 150, // TB 5 lượt: 137-166 s
   "e2e:skill-fx": 39,
   "e2e:pbolt-fx": 44, // CI: 43,2 s (5 lượt bản trước) và 48,7 s (5 lượt bản cuối), chi-phi-shard không báo lệch
   "e2e:forge-shop": 39,

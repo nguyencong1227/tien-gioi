@@ -10,6 +10,7 @@ import {
   parseClientOutdated,
   parseWrongMap,
   roomNameOf,
+  type Gender,
   type JoinOptions,
 } from "@tien-gioi/shared";
 
@@ -78,6 +79,11 @@ export interface JoinWithRedirectOptions<R> {
   name?: string;
   secret?: string;
   token?: string;
+  /**
+   * Giới tính chọn lúc tạo nhân vật (`gender-pick.ts`, NV-02). CHỈ truyền ở các lần vào trước khi vào phòng thành công lần đầu:
+   * máy chủ chỉ dùng khi TẠO hồ sơ mới. Không truyền ở lần qua cổng / nối lại (hồ sơ đã có).
+   */
+  gender?: Gender;
   suggestedMapId?: string;
   /** Id phòng Colyseus cụ thể (dùng khi vào bí cảnh bằng joinById). */
   roomId?: string;
@@ -142,6 +148,7 @@ export async function joinWithRedirect<R>(
       if (token) joinOpts.token = token;
       if (name) joinOpts.name = name;
       if (secret) joinOpts.secret = secret;
+      if (options.gender) joinOpts.gender = options.gender;
 
       let room: R;
       if (targetRoomId) {
