@@ -394,7 +394,7 @@ Danh sách HIỆN HÀNH, lấy từ dữ liệu của `shared/` (bản M4 ghi id
   3. **Trùng hệt:** băm SHA-256 của điểm ảnh RGBA giống nhau.
   4. **Icon (24x24):** với mỗi icon, tỉ lệ ô ĐẶC (alpha 255) cùng toạ độ VÀ cùng màu với MỘT icon khác trên số ô đặc của hợp hai icon (lớn nhất trong 235 icon còn lại).
 - **Phép đã bỏ vì cho kết quả sai:** IoU của BÓNG (alpha > 0). Mọi vật liệu cùng vẽ quầng sáng tròn và bóng dưới chân nên `an_phong_tiep`, `manh_xich_phong_an`, `tan_anh_phach` đều ra IoU 1,00 dù nhìn là ba hình khác hẳn (ổ khoá, mắt xích, quả cầu). Phép (4) chỉ tính ô đặc nên không bị quầng ảnh hưởng.
-- **Cách chạy lại:** các số quái / NPC / icon ở 6.2-6.4 đo bằng các script dùng một lần (không commit: đọc `atlas.json`, `packs/atlas-*/atlas.json`, `items/*.png` rồi áp bốn phép trên); lô 1 của lát 2 sẽ đưa MỘT ca canh bằng vitest (NPC không được có hai người cùng khuôn ngoài danh sách cho phép, có đột biến) để số đo này không mục. Số ngân sách (6.5) lấy từ `npm run build -w client && npm run check:budget`.
+- **Cách chạy lại:** các số quái / NPC / icon ở 6.2-6.4 đo bằng các script dùng một lần (không commit: đọc `atlas.json`, `packs/atlas-*/atlas.json`, `items/*.png` rồi áp bốn phép trên); lô 1 của lát 2 (PR #1808) đưa MỘT ca canh bằng vitest (`client/src/npc-khong-cung-khuon.test.ts`: không hai khung `npc-*` cùng dãy chỉ số màu, theo kiểu cái thang với danh sách nhóm cũ đã biết; có đột biến) để số đo này không mục. Số ngân sách (6.5) lấy từ `npm run build -w client && npm run check:budget`.
 
 ### 6.2 Quái và trùm (52 loài): 0 hình mượn vĩnh viễn
 
@@ -431,6 +431,7 @@ Kiểm: mỗi gói có đủ khung của mọi loài trong `kinds` (46 loài, 10
 | **Ngô Cự** `quan_uy_tuyet_dao` ~ **Lỗ Trọng** `do_uy_uy_van` | `lang_hoang` (5) ~ `uy_van` (6) | mũ sắt, mặt, râu, giáo, dáng áo, đai | áo xanh + chỏm xanh ~ áo đỏ + chỏm đỏ |
 | **Mặc Lão Thiết** `tho_ren_uy_van` ~ **Đoạn Lão Thiết** `tho_ren_tieu_phong_quan` | `uy_van` (6) ~ `kiem_trach` (9) | mũ vành, mặt, râu, búa lớn, dáng áo | áo tím + vàng ~ áo xám |
 
+- **Ngoài phạm vi chương 5-10 (lộ ra khi đo TOÀN BỘ khung `npc-*`, không chỉ 34 người này):** thêm hai nhóm cũ cũng cùng khuôn đổi màu: thợ rèn Âm Sương `tho_ren_suong` ~ Hàn Vân `tho_ren_han` (cùng dáng búa nhỏ, khác màu áo / tóc) và ba lão cầm đèn lồng `thu_mon` ~ `tram_truong` ~ `tram_truong_han`. Không thuộc #1806; PR lô 1 (#1808) ghi chúng vào danh sách đã biết của ca canh, vẽ lại nhóm nào thì xoá nhóm đó.
 - **Bí danh có chủ ý:** `npc-lao_do_ben_cuoi` dùng khung của `npc-lao_do` (Lão Đò xuất hiện ở Triều Khư và Thiên Môn Hạ, cùng một người). Không tính là mượn.
 - **Đã có tranh riêng (hàng B1 ghi nhầm là còn tạm):** **Chu Bách Lượng** `lai_buon_tuyet_dao` (mũ nỉ rộng vành, lông chim đỏ, gùi hàng) và **Đồng Lão Thiết** `tho_ren_tuyet_dao` (mũ lông trắng, búa nhỏ + kìm kẹp sắt nung); cũng như Hải / Sa / Băng Lão Thiết (mỗi thợ một mũ và một búa khác) và các NPC còn lại: mọi NPC trong 34 đều có hình riêng trừ hai cặp ở bảng trên. Test `client/src/npc-chuong-5-6-sprites.test.ts` canh 12 NPC chương 5-6; **không** có test nào canh "hai NPC cùng khuôn" (hai cặp trên qua vì màu khác).
 - **Chú thích cũ trong dữ liệu:** `shared/src/npcs.ts` còn ghi "Ảnh TẠM (B vẽ riêng sau)" cho Đồng Lão Thiết (dòng 241: "tái dùng ảnh thợ rèn Hàn Vân") và cho Ngô Cự / Chu Bách Lượng / Đỗ Thập Tam Nương (dòng 264); cả bốn đã có tranh riêng. Sửa chú thích đó phải đi PR riêng chỉ `shared/` (A / dev khác duyệt), nên lát này không đụng.
@@ -457,8 +458,9 @@ Kiểm: mỗi gói có đủ khung của mọi loài trong `kinds` (46 loài, 10
 
 Hệ quả cho lát 2: thay NPC (khung 36x42 giữ nguyên) và icon (24x24, tệp `items/<id>.png` + khung `item-<id>` cùng cỡ) KHÔNG làm đổi cỡ khung nên atlas, gói và VRAM gần như không đổi; ràng buộc thật là **tổng JS còn 21,49 KB**: mọi lô vẽ bằng mã trong `gen-assets.mjs` KHÔNG đi vào gói JS (script chạy lúc sinh), nên không ăn khoản này.
 
-### 6.6 Đề xuất lát 2 (chờ A chốt thứ tự)
+### 6.6 Lát 2: tiến độ và việc còn lại (cập nhật 02/12 sau #1808; A chốt thứ tự)
 
-1. **Lô 1 (NPC, hai người, giữ khung 36x42):** vẽ lại **Lỗ Trọng** (đô úy Uy Vân Kinh, chương 6) và **Đoạn Lão Thiết** (thợ rèn Kiếm Trạch, chương 9) khác hẳn dáng đầu / đạo cụ của Ngô Cự và Mặc Lão Thiết (cùng cơ chế `cfg.head` / `prop` của `drawNpcSprite`), kèm ca canh "không hai NPC cùng khuôn" + đột biến; danh sách cho phép chỉ gồm `lao_do` ~ `lao_do_ben_cuoi`. Không đổi `shared/`.
-2. **Lô 2 (icon, ưu tiên thấp, A chốt làm SAU lô 1):** sáu icon đơn giản nhất trong 18 icon mang nhãn `ẢNH TẠM` (6.4), cùng cỡ 24x24, đi qua `gen-assets.mjs` + `npm run assets -w client` + `assets-sync` / `credits`; 12 icon còn lại chỉ vẽ lại nếu A muốn.
-3. **Dọn chú thích cũ** ở `gen-assets.mjs` (khối bí danh chương 9-10, khối Hóa Thần Lang Hoang) trong lô 1 hoặc 2; chú thích ở `shared/src/npcs.ts` cần PR `shared/` riêng.
+1. **Lô 1 (NPC): XONG ở #1808** (`main` `73f30538`): **Lỗ Trọng** (mũ giáp sơn đỏ thẫm + kích lưỡi liềm) và **Đoạn Lão Thiết** (đầu trọc bịt mắt, tạp dề da, kiếm gãy nung đỏ trên đe) khác hẳn Ngô Cự và Mặc Lão Thiết; ca canh `client/src/npc-khong-cung-khuon.test.ts` quét cả atlas theo kiểu cái thang (danh sách `KNOWN_SAME_SHAPE` ghi hai nhóm cũ ở 6.3, bí danh `lao_do_ben_cuoi` tự được bỏ vì cùng toạ độ), năm đột biến đỏ.
+2. **Lô 3 (NPC cũ, LÀM TRƯỚC lô 2 vì là NPC ở các bản đồ người chơi đang thấy):** vẽ lại hai nhóm cùng khuôn ở 6.3, mỗi nhóm một PR nhỏ, xoá nhóm đó khỏi `KNOWN_SAME_SHAPE`: (a) `tho_ren_suong` ~ `tho_ren_han`; (b) `thu_mon` ~ `tram_truong` ~ `tram_truong_han`.
+3. **Lô 2 (icon, ưu tiên thấp, SAU CÙNG vì icon chương 9-10 chưa phát hành):** sáu icon đơn giản nhất trong 18 icon mang nhãn `ẢNH TẠM` (6.4), cùng cỡ 24x24, đi qua `gen-assets.mjs` + `npm run assets -w client` + `assets-sync` / `credits`; 12 icon còn lại chỉ vẽ lại nếu A muốn.
+4. **Chú thích cũ:** ở `gen-assets.mjs` đã dọn ở #1808 (đầu ra sinh tài sản giống hệt); ở `shared/src/npcs.ts` do A sửa ở PR `shared/` riêng #1809 (chỉ dòng `//`).
