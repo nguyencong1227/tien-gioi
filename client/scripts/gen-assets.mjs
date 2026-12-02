@@ -6233,15 +6233,18 @@ function drawNpcSprite(id) {
       skin: 0xd4a070,
       goggles: true,
     },
-    // Thợ rèn Tiểu Phong Quan (#1703 lát 9-B1, ẢNH TẠM theo tông áo, B vẽ riêng sau): lão thợ rèn chiến trường, áo xám thép, tóc bạc, khăn buộc trán đen, búa lớn
+    // Thợ rèn Tiểu Phong Quan (Đoạn Lão Thiết; #1703 lát 9-B1, vẽ lại 02/12 ở #1806 lô 1: trước đây cùng khuôn băng trán + búa lớn với Mặc Lão Thiết, chỉ đổi màu): lão thợ rèn chiến trường,
+    // đầu trọc rám nắng bịt một mắt, râu bạc, tạp dề da, kê một thanh kiếm gãy trên đe nhỏ, đầu gãy nung đỏ
     tho_ren_tieu_phong_quan: {
       robe: 0x6a7480,
       trim: 0xcfd8e4,
       hair: 0xd8dce0,
       beard: true,
-      prop: "bigHammer",
-      head: "band",
-      bandColor: 0x2a2a30,
+      prop: "brokenBlade",
+      head: "bald",
+      skin: 0xc89870,
+      eyepatch: true,
+      apron: 0x4a3a2a,
     },
     // Tám NPC chương 9-10 (kịch bản `docs/KICH_BAN_CHUONG_9_10.md` mục 3.1 / 4.1; B vẽ trước 30/11, id theo kịch bản; Lão Đò Bến Cuối dùng lại khung `lao_do`): mỗi người một dáng đầu / đạo cụ riêng
     // Quan thủ Chu Kiếm: quan thủ ải Tiểu Phong, mũ sắt chỏm lông đỏ sẫm, áo xanh thép, hai tay chống một thanh kiếm thẳng cắm xuống đất, tua đỏ ở chuôi
@@ -6429,15 +6432,14 @@ function drawNpcSprite(id) {
       backdrop: "tail",
     },
     // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): dáng đầu + đạo cụ riêng (B 29/11)
-    // Đô úy Uy Vân: mũ sắt chỏm lông đỏ, giáo dài
+    // Đô úy Uy Vân (Lỗ Trọng): mũ giáp sơn đỏ thẫm có tấm che tai + dải tua đỏ, kích có lưỡi liềm (B vẽ lại 02/12, #1806 lô 1: trước đây cùng khuôn mũ sắt + giáo với Ngô Cự, chỉ đổi màu)
     do_uy_uy_van: {
       robe: 0x7a3a3a,
-      trim: 0xdfe6f0,
+      trim: 0xe6c365,
       hair: 0x3a3a42,
       beard: true,
-      prop: "spear",
-      head: "helm",
-      plume: 0xc03030,
+      prop: "halberd",
+      head: "visor",
     },
     // Bà bán đèn đỏ: khăn trùm đầu, tóc bạc, xách đèn lồng đỏ
     dam_ba: {
@@ -6647,6 +6649,22 @@ function drawNpcSprite(id) {
     s.rect(19, 12, 2, 2, 0x241c18);
     s.line(12, 14, 12, 22, cfg.trim, 1);
     s.line(24, 14, 24, 22, cfg.trim, 1);
+  } else if (cfg.head === "visor") {
+    // mũ giáp võ quan sơn đỏ thẫm: chỏm tròn thấp, vành sẫm, núm vàng giữa trán, hai tấm che tai, dải tua đỏ buông ra sau vai phải (khác mũ sắt chỏm lông `helm`)
+    s.ellipse(18, 6.8, 7.8, 4.8, 0x6a2a2a);
+    s.rect(10.2, 8.2, 15.6, 1.8, 0x3a1a1a);
+    s.rect(17, 5.4, 2, 2.2, 0xd8b050);
+    s.tri(10.4, 9, 8.6, 16, 12.6, 14, 0x6a2a2a);
+    s.tri(25.6, 9, 27.4, 16, 23.4, 14, 0x6a2a2a);
+    s.tri(24, 5, 31, 11, 25, 11.4, 0xc03030);
+    s.line(25, 6.6, 29.6, 10.6, 0xe86a5a, 0.8);
+  }
+
+  if (cfg.eyepatch) {
+    // bịt mắt phải: miếng da đen che mắt, dây da vắt chéo trán lên sau đầu
+    s.rect(18.4, 11.2, 3.4, 3.4, 0x14120f);
+    s.line(18.6, 11.4, 11.6, 8.8, 0x14120f, 0.9);
+    s.line(21.6, 11.4, 24.8, 8.8, 0x14120f, 0.9);
   }
 
   if (cfg.goggles) {
@@ -6682,6 +6700,14 @@ function drawNpcSprite(id) {
       [9, 28],
     ])
       s.set(x, y, 0x6ad0b0);
+  }
+
+  if (cfg.apron !== undefined) {
+    // tạp dề da của thợ rèn: yếm trước bụng viền sáng, hai dây vắt qua vai
+    s.rect(13.4, 25, 9.2, 11, cfg.apron);
+    s.rect(14.4, 25, 7.2, 1.2, 0x8a6a46);
+    s.line(14.6, 16, 15.2, 25, cfg.apron, 1);
+    s.line(21.4, 16, 20.8, 25, cfg.apron, 1);
   }
 
   // Pháp khí / đạo cụ đặc trưng từng NPC
@@ -7000,6 +7026,26 @@ function drawNpcSprite(id) {
     s.line(30, 3, 30, 36, 0x6e5a3a, 2);
     s.tri(30, 1, 27, 9, 33, 9, 0xc8d4dc);
     s.set(30, 2, 0xf0f6fa);
+  } else if (cfg.prop === "halberd") {
+    // Đô úy cầm kích: cán gỗ dài, mũi nhọn, lưỡi liềm lệch bên phải và tua đỏ buộc dưới lưỡi (bóng khác giáo thẳng của quan úy)
+    s.line(30, 3, 30, 36, 0x6e5a3a, 2);
+    s.tri(30, 0.4, 28.2, 6.4, 31.8, 6.4, 0xc8d4dc);
+    s.tri(31, 6.4, 35.4, 5.6, 33.6, 12.4, 0xaab4bc);
+    s.tri(31, 7.6, 34, 7, 32.8, 11, 0xe8eef2);
+    s.tri(29.6, 10.4, 28, 18, 31, 15, 0xc03030);
+  } else if (cfg.prop === "brokenBlade") {
+    // Thợ rèn chiến trường: thanh kiếm gãy kê ngang trên đe nhỏ bên phải, tay hộ đồng, đầu gãy lởm chởm nung đỏ, tia lửa bay lên
+    s.rect(21, 31, 12, 2.4, 0x3a3a42);
+    s.rect(24, 33.4, 6, 3, 0x2a2a30);
+    s.tri(33, 31, 35.8, 31, 33, 33.2, 0x3a3a42);
+    s.rect(21.4, 28.2, 9, 2.6, 0xc8d0d8);
+    s.rect(21.4, 28.2, 9, 0.8, 0xeef2f6);
+    s.rect(19.8, 27.2, 1.8, 4.6, 0x8a7a4a);
+    s.tri(30.4, 28.2, 34.2, 30.8, 30.4, 30.8, 0xff6a2a);
+    s.tri(30.4, 28.2, 32.8, 28.2, 30.4, 29.4, 0xffd36b);
+    s.set(31, 25.6, 0xffd36b);
+    s.set(33.4, 26.6, 0xff8a3a);
+    s.set(29.4, 26, 0xffd36b);
   }
 
   if (cfg.backdrop === "aura") {
@@ -7023,7 +7069,7 @@ function buildAtlas() {
   const push = (name, surf) => entries.push({ name, surf });
   /**
    * Khung BÍ DANH: `name` dùng CHÍNH khung của `target` (đã `push` trước đó) trong atlas.json, không thêm điểm ảnh nào (atlas có trần cao 2048 px, M5 mục 8).
-   * Dùng cho loài CHƯA có ảnh riêng (ảnh tạm tái dùng ảnh loài cùng họ, như Lang Hoang D1 #1466); B vẽ riêng thì đổi sang `push` thường.
+   * Dùng cho hình DỰ PHÒNG của loài có tranh riêng ở gói atlas quái (khối `monAliasSuffixes` bên dưới: chưa tải gói thì mượn khung loài cùng họ) và cho NPC một người đứng ở hai bản đồ (`lao_do_ben_cuoi`).
    */
   const pushAlias = (name, target) => entries.push({ name, alias: target });
 
@@ -7110,7 +7156,7 @@ function buildAtlas() {
     // Hai TRÙM Uy Vân Kinh (D1 lát E chương 6): Hộ Pháp (trùm chương, cỡ 88x80) mượn Thiên Hàn Vương, Hải Lão Ma (trùm nhỏ) mượn Hắc Giao (80x72, tối màu)
     ["huyet_ma_ho_phap", "thien_han_vuong"],
     ["huyet_hai_lao_ma", "hac_giao"],
-    // Sáu quái Luyện Hư của Triều Khư (#1663 lát 7-A1): CHƯA có ảnh riêng, atlas chính KHÔNG thêm khung; mượn khung có sẵn theo họ / vai / cỡ tới khi B vẽ gói riêng:
+    // Sáu quái Luyện Hư của Triều Khư (#1663 lát 7-A1): tranh RIÊNG ở `atlas:luyen_hu`; atlas chính KHÔNG thêm khung, chỉ giữ bí danh dự phòng (khi gói chưa tải) mượn khung có sẵn theo họ / vai / cỡ:
     // Giao non -> Thanh Xà (rắn xanh), bóng nước -> Sương Hồ, bắn đạn -> Phong Nha, xác -> Cốt Tượng, giao đòn nặng -> Hắc Giao, hộ vệ giáp dày -> Thạch Quy
     ["han_giao_au", "thanh_xa"],
     ["nich_hon", "suong_ho"],
@@ -7122,7 +7168,7 @@ function buildAtlas() {
     ["giao_hoang", "thien_han_vuong"],
     ["long_huyet_giao_vuong", "hac_giao"],
     ["tram_uyen_lao_giao", "hac_giao"],
-    // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): CHƯA có ảnh riêng ở atlas chính (B vẽ gói `atlas:hop_the`); mượn khung có sẵn theo họ / vai / cỡ: bọ cạp -> Độc Tước / Độc Thiềm, giáp dày -> Thạch Quy / Cốt Tượng, trùm -> Thiên Hàn Vương / Hắc Giao
+    // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): tranh RIÊNG ở `atlas:hop_the`; atlas chính chỉ giữ bí danh dự phòng (khi gói chưa tải) mượn khung có sẵn theo họ / vai / cỡ: bọ cạp -> Độc Tước / Độc Thiềm, giáp dày -> Thạch Quy / Cốt Tượng, trùm -> Thiên Hàn Vương / Hắc Giao
     ["sa_hat", "doc_thiem"],
     ["me_hat_ve", "han_lang"],
     ["thiet_giap_hat", "thach_quy"],
@@ -7130,7 +7176,7 @@ function buildAtlas() {
     ["cuu_tiet_hat", "cot_tuong"],
     ["thien_doc_hat", "doc_tuoc"],
     ["tu_sa_hat_vuong", "hac_giao"],
-    // Sáu quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): CHƯA có ảnh riêng, atlas chính KHÔNG thêm khung; mượn khung có sẵn theo họ / vai / cỡ tới khi B vẽ gói riêng:
+    // Sáu quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): tranh RIÊNG ở `atlas:dai_thua`; atlas chính KHÔNG thêm khung, chỉ giữ bí danh dự phòng (khi gói chưa tải) mượn khung có sẵn theo họ / vai / cỡ:
     // lính ma -> Ngạ Quỷ, khôi binh -> Hàn Lang (gồng lao), kiếm linh bắn đạn -> Phong Nha, giáp dày -> Thạch Quy, tướng đòn nặng -> Cương Thi, khôi lỗi canh ải -> Cốt Tượng
     ["am_binh", "nga_quy"],
     ["co_chien_khoi_binh", "han_lang"],
@@ -7138,7 +7184,7 @@ function buildAtlas() {
     ["thiet_giap_am_binh", "thach_quy"],
     ["am_tuong", "cuong_thi"],
     ["co_chien_khoi_loi", "cot_tuong"],
-    // Sáu quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): CHƯA có ảnh riêng, atlas chính KHÔNG thêm khung; mượn khung có sẵn theo họ / vai tới khi B vẽ gói riêng (tàn ảnh = khung quái cũ nhuộm xám băng):
+    // Sáu quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): tranh RIÊNG ở `atlas:do_kiep`; atlas chính KHÔNG thêm khung, chỉ giữ bí danh dự phòng (khi gói chưa tải) mượn khung có sẵn theo họ / vai (tàn ảnh = khung quái cũ nhuộm xám băng):
     // tàn ảnh lính ma -> Ngạ Quỷ, tàn ảnh Giao -> Hàn Giao Ấu, tàn ảnh sói bắn đạn -> Hắc Phong Lang, hào quang bắn đạn -> Phong Nha, xích canh lối (dày) -> Thạch Quy, tàn ảnh Hạt đòn nặng -> Huyết Vĩ Hạt
     ["tan_anh_am_binh", "nga_quy"],
     ["tan_anh_giao", "han_giao_au"],
@@ -7146,12 +7192,12 @@ function buildAtlas() {
     ["hao_quang_linh", "phong_nha"],
     ["xich_anh_thu", "thach_quy"],
     ["tan_anh_hat", "huyet_vi_hat"],
-    // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2): CHƯA có ảnh riêng, mượn khung GỐC có sẵn (bí danh không nối chuỗi) tới khi B vẽ: Tàn hồn Yêu Hoàng (bóng khổng lồ giữa hào quang, đứng yên) -> Thiên Hàn Vương,
+    // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2): tranh RIÊNG ở `atlas:do_kiep`; bí danh dự phòng (khi gói chưa tải) mượn khung GỐC có sẵn (không nối chuỗi): Tàn hồn Yêu Hoàng (bóng khổng lồ giữa hào quang, đứng yên) -> Thiên Hàn Vương,
     // Hổ Hoàng Tàn Hồn -> Hắc Hổ, Tàn Bằng Lão Tổ (chim lớn một cánh gãy) -> Phong Nha
     ["tan_hon_yeu_hoang", "thien_han_vuong"],
     ["ho_hoang_tan_hon", "ho"],
     ["tan_bang_lao_to", "phong_nha"],
-    // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): CHƯA có ảnh riêng, mượn khung GỐC có sẵn (bí danh không nối chuỗi) tới khi B vẽ: Ngũ Tổ Tàn Trận (trận tượng đồng, đứng yên) -> Thiên Hàn Vương, Vạn Kiếm Oán Hồn (bóng người cao ba trượng) -> Hắc Giao,
+    // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): tranh RIÊNG ở `atlas:dai_thua`; bí danh dự phòng (khi gói chưa tải) mượn khung GỐC có sẵn (không nối chuỗi): Ngũ Tổ Tàn Trận (trận tượng đồng, đứng yên) -> Thiên Hàn Vương, Vạn Kiếm Oán Hồn (bóng người cao ba trượng) -> Hắc Giao,
     // Đoạn Thiên Chiến Hồn (tướng cầm cờ) -> Yêu Vương, Cổ Chiến Khôi Tướng (khôi lỗi đội trưởng) -> Cốt Tượng
     ["ngu_to_tan_tran", "thien_han_vuong"],
     ["van_kiem_oan_hon", "hac_giao"],
@@ -7266,7 +7312,7 @@ function buildAtlas() {
     "han_vu_kiem",
     "han_lang_bao",
     "phong_nha_phu",
-    // Hóa Thần của Lang Hoang (D1 #1466 lát A2): 4 nguyên liệu + 3 món bộ V (ẢNH TẠM vẽ bằng code / bảng màu; B vẽ riêng sau)
+    // Hóa Thần của Lang Hoang (D1 #1466 lát A2): nguyên liệu + 3 món bộ V; sáu món (Kiếm Nanh Trăng, Bào Huyết Nguyệt, Phù Hồn Thiên Lang, Huyết Ảnh Ngoa, Cốt Lang Vương, Nanh Nguyệt) B đã vẽ RIÊNG ngày 29/11 (`icon-hoa-than-sprites.test.ts`); nhãn `ẢNH TẠM` còn lại ở từng nhánh vẽ là ghi chú của tác giả đầu, đo 02/12 không icon nào mượn hình (`RA_SOAT_TAI_SAN.md` mục 6.4)
     "bi_lang_hoang",
     "nanh_nguyet",
     "cot_lang_vuong",
