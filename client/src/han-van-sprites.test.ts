@@ -235,6 +235,33 @@ describe("biểu tượng vật phẩm và NPC Hàn Vân Lĩnh", () => {
   });
 });
 
+describe("thợ rèn Hàn Vân Trạm có dáng RIÊNG (#1806 lô 3: không còn cùng khuôn với thợ rèn Vọng Sương)", () => {
+  /** Số điểm ảnh ĐỤC đúng màu `hex` (RGB), tuỳ chọn trong các hàng `[y0, y1]`. */
+  const countColor = (name: string, hex: number, rows?: [number, number]) => {
+    const p = pixelsOf(name);
+    const r = (hex >> 16) & 255;
+    const g = (hex >> 8) & 255;
+    const b = hex & 255;
+    let n = 0;
+    for (let y = rows?.[0] ?? 0; y <= (rows?.[1] ?? p.h - 1); y++)
+      for (let x = 0; x < p.w; x++) {
+        const o = (y * p.w + x) * 4;
+        if (p.data[o + 3] > 200 && p.data[o] === r && p.data[o + 1] === g && p.data[o + 2] === b)
+          n++;
+      }
+    return n;
+  };
+
+  it("khăn len trùm đầu xanh khói + tạp dề da xám than; thợ rèn Vọng Sương vẫn búi tóc, không khăn / tạp dề", () => {
+    expect(countColor("npc-tho_ren_han", 0x6a8ab0, [0, 12]), "khăn trùm").toBeGreaterThanOrEqual(
+      60,
+    );
+    expect(countColor("npc-tho_ren_han", 0x3a4a5a), "tạp dề da").toBeGreaterThanOrEqual(60);
+    expect(countColor("npc-tho_ren_suong", 0x6a8ab0), "Vọng Sương không có khăn").toBe(0);
+    expect(countColor("npc-tho_ren_suong", 0x3a4a5a), "Vọng Sương không có tạp dề").toBe(0);
+  });
+});
+
 describe("viền tối của icon Hàn Vân nhạt (M7.5c: ô túi nền nhạt làm icon cùng tông chìm)", () => {
   const OUTLINED = [
     "han_lang_mao",

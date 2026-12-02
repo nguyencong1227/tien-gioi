@@ -6478,7 +6478,17 @@ function drawNpcSprite(id) {
       prop: "ledger",
       head: "wingcap",
     },
-    tho_ren_han: { robe: 0x6a3f4a, trim: 0x9fd0ea, hair: 0x2c3a4a, beard: true, prop: "hammer" },
+    // Thợ rèn Hàn Vân Trạm (M7.5c; vẽ lại 02/12 ở #1806 lô 3: trước đây cùng khuôn búa nhỏ + búi tóc với thợ rèn Vọng Sương, chỉ đổi màu): khăn len trùm đầu xanh khói chống gió núi, tạp dề da xám than, búa nhỏ
+    tho_ren_han: {
+      robe: 0x6a3f4a,
+      trim: 0x9fd0ea,
+      hair: 0x2c3a4a,
+      beard: true,
+      prop: "hammer",
+      head: "shawl",
+      shawlColor: 0x6a8ab0,
+      apron: 0x3a4a5a,
+    },
   }[id];
   if (!cfg) throw new Error(`Chưa có tranh NPC: ${id}`);
 
