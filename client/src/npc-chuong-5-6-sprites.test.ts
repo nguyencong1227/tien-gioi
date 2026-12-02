@@ -127,6 +127,23 @@ describe("NPC chương 5-6 có tranh RIÊNG (không còn ảnh tạm theo tông 
     expect(count(f("tho_ren_tieu_phong_quan"), 0x3a3a42), "đe").toBeGreaterThanOrEqual(30);
     expect(count(f("tho_ren_tieu_phong_quan"), 0x4a4f58), "không còn búa lớn").toBe(0);
     expect(count(f("tho_ren_tieu_phong_quan"), 0x2a2a30, [8, 10]), "không còn băng trán").toBe(0);
+    // Đầu trọc TRÒN (nit A ở #1810 / #1811, `flatTop`): hàng 0-2 trống (không còn đỉnh nhọn hình quả trứng của đầu tăng nhân), hàng 3 là đỉnh rộng >= 5 điểm ảnh, không sót chỏm / búi tóc trắng, có vết sẹo mờ trên da đầu
+    expect(count(f("tho_ren_tieu_phong_quan"), 0xc89870, [0, 2]), "đỉnh đầu không nhô lên").toBe(0);
+    expect(
+      count(f("tho_ren_tieu_phong_quan"), 0xc89870, [3, 3]),
+      "đỉnh bằng",
+    ).toBeGreaterThanOrEqual(5);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0xd8dce0, [0, 3]), "không sót búi tóc").toBe(0);
+    expect(
+      count(f("tho_ren_tieu_phong_quan"), 0x8a5a3a, [3, 8]),
+      "sẹo da đầu",
+    ).toBeGreaterThanOrEqual(3);
+    // đầu trọc của người cũ (tăng nhân, rùa già, sa di) KHÔNG đổi: vẫn đỉnh nhọn chạm hàng 1 và có ba nốt giới
+    for (const monk of ["minh_do", "sa_di_giu_bia"])
+      expect(
+        count(f(monk), 0xf2d7b6, [0, 1]),
+        `${monk} đỉnh nhọn giữ nguyên`,
+      ).toBeGreaterThanOrEqual(1);
     // Đàm bà: khăn trùm đầu
     expect(count(f("dam_ba"), 0xa04a3a), "khăn trùm").toBeGreaterThanOrEqual(90);
     // Cố Tẫn: băng trán đỏ + lưỡi kiếm đang mài

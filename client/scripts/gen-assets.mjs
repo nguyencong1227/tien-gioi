@@ -70,6 +70,15 @@ class Surface {
   rect(x, y, w, h, hex, a = 255) {
     for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) this.set(xx, yy, hex, a);
   }
+  /** Xoá (alpha 0) một hình chữ nhật điểm ảnh: dùng để cắt phần nhô của lớp vẽ trước (vd búi tóc dưới đầu trọc). */
+  erase(x, y, w, h) {
+    for (let yy = y; yy < y + h; yy++) {
+      for (let xx = x; xx < x + w; xx++) {
+        if (xx < 0 || yy < 0 || xx >= this.w || yy >= this.h) continue;
+        this.data[this.idx(xx, yy) + 3] = 0;
+      }
+    }
+  }
   ellipse(cx, cy, rx, ry, hex, a = 255) {
     for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
       for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
@@ -4538,20 +4547,27 @@ function drawItemIcon(id) {
     s.circle(9, 14.6, 1, 0xd04848, 230); // giọt máu
     s.set(13, 9, 0xffffff, 230);
   } else if (id === "co_khoi_tan_giap") {
-    // Cổ Khôi Tàn Giáp (#1703 lát 9-B1, ẢNH TẠM): mảnh giáp ngực khôi lỗi, xám thép, đinh tán, vết nứt chạy chéo
-    s.ellipse(12, 12.4, 9.2, 9.8, 0x3a424c);
-    s.ellipse(12, 12.4, 8.2, 8.8, 0x8a919c);
-    s.ellipse(12, 11.4, 6.2, 6.6, 0xa8b0bc);
+    // Cổ Khôi Tàn Giáp (#1703 lát 9-B1; vẽ lại 02/12 ở #1806 lô 2): mảnh giáp ngực khôi lỗi, vai rộng thu về eo, xám thép, gờ sáng trên vai, bốn đinh tán, vết nứt chéo, một vệt gỉ cam
+    s.circle(12, 12.4, 11, 0xcfd8e4, 14);
+    s.rect(4, 5, 16, 9, 0x2a323c);
+    s.rect(6, 14, 12, 5.6, 0x2a323c);
+    s.rect(5, 6, 14, 7.4, 0x8a93a0);
+    s.rect(7, 13, 10, 5, 0x7c8592);
+    s.rect(5, 6, 14, 1.8, 0xc6ced8); // gờ vai sáng
+    s.rect(11.4, 7.8, 1.2, 10, 0x6a7480); // sống giáp
     for (const [x, y] of [
-      [6.4, 8],
-      [17.6, 8],
-      [6.4, 17],
-      [17.6, 17],
-    ])
-      s.circle(x, y, 1.1, 0x4a525c);
-    s.line(9, 6, 14.4, 12.6, 0x3a424c, 1);
-    s.line(14.4, 12.6, 12, 18, 0x3a424c, 1);
-    s.set(8.6, 10, 0xffffff, 200);
+      [6.6, 9],
+      [16.4, 9],
+      [8.4, 15.6],
+      [14.6, 15.6],
+    ]) {
+      s.set(x, y + 0.8, 0x3a424c);
+      s.set(x, y, 0xe4eaf0); // đinh tán
+    }
+    s.line(14.2, 8, 10.4, 12.2, 0x20262e, 1);
+    s.line(10.4, 12.2, 12.8, 17.6, 0x20262e, 1);
+    s.set(15, 12, 0xb8643a, 200);
+    s.set(15.6, 13, 0xb8643a, 160);
   } else if (id === "co_khoi_hach") {
     // Cổ Khôi Hạch (#1703 lát 9-B1, ẢNH TẠM): lõi khôi lỗi trong suốt xanh băng, bên trong một tia sét nhỏ bị nhốt
     s.circle(12, 12.4, 11, 0x9ad0e8, 26);
@@ -4585,14 +4601,23 @@ function drawItemIcon(id) {
     s.set(8.6, 6, 0xdff4f0, 200);
     s.circle(15.4, 17.6, 0.9, 0x3f8f6a, 220); // gỉ xanh
   } else if (id === "tan_anh_phach") {
-    // Tàn Ảnh Phách (#1703 lát 10-B, ẢNH TẠM): hạt sáng xám tro băng, quanh nó một vầng mờ và cái bóng nhạt đặt lệch xuống dưới
-    s.circle(12, 12.4, 10.6, 0xaab4c4, 22);
-    s.ellipse(14, 17.4, 6.4, 2.4, 0x2a3040, 120); // bóng nhạt
-    s.circle(12, 11.4, 6.6, 0x5a6478);
-    s.circle(12, 11.4, 5.6, 0xaab4c4);
-    s.circle(12, 11.4, 3.4, 0xdce4f0, 220);
-    s.set(9.4, 8.8, 0xffffff, 240);
-    s.set(15.6, 14, 0xeaf0f8, 180);
+    // Tàn Ảnh Phách (#1703 lát 10-B; vẽ lại 02/12 ở #1806 lô 2): hạt phách xám tro băng đang lướt đi, để lại hai TÀN ẢNH nhạt dần lệch lên trái và vài đốm sáng bay theo
+    s.circle(12, 12.4, 10.6, 0xaab4c4, 20);
+    s.circle(7.4, 8.4, 4.6, 0x8a96aa, 60); // tàn ảnh xa nhất
+    s.circle(9.4, 10.4, 5.4, 0x9aa6ba, 105); // tàn ảnh gần
+    s.circle(14, 13.6, 6.6, 0x5a6478);
+    s.circle(14, 13.6, 5.6, 0xaab4c4);
+    s.circle(14, 13.6, 3.4, 0xdce4f0, 235);
+    s.set(12.2, 11.4, 0xffffff, 245);
+    s.set(13.2, 11, 0xffffff, 200);
+    s.set(16.6, 16, 0xeaf0f8, 190);
+    for (const [x, y, a] of [
+      [4, 4, 200],
+      [6.4, 2.6, 150],
+      [3, 8.4, 130],
+      [19.6, 6.4, 120],
+    ])
+      s.set(x, y, 0xeaf0f8, a);
   } else if (id === "khoen_xich_phong_an") {
     // Khoen Xích Phong Ấn (#1703 lát 10-B, ẢNH TẠM): mắt xích sắt xám xanh dẹt, mặt khắc ba vạch đếm, rỉ sương băng ở mép
     s.ellipse(12, 12.4, 9.6, 6.4, 0x2e3644);
@@ -4632,39 +4657,83 @@ function drawItemIcon(id) {
     s.tri(15.4, 6.4, 19.8, 3.6, 17.8, 8.2, 0x4a6a88); // chỗ gãy lởm chởm
     s.set(10, 9, 0xffffff, 230);
   } else if (id === "bach_ho_sat_cot") {
-    // Bạch Hổ Sát Cốt (#1703 lát 10-B, ẢNH TẠM): xương vai hổ trắng ngà cong, sát khí lóe ánh trắng sắc quanh xương
-    s.circle(12, 12.4, 10.8, 0xf0ece0, 24);
-    s.ellipse(12, 12.6, 8.4, 6.6, 0x8a8470);
-    s.ellipse(12, 12.2, 7.4, 5.6, 0xf0ece0);
-    s.ellipse(12, 11.6, 5.2, 3.8, 0xfffaf0);
-    s.circle(6.6, 15.4, 2.2, 0xf0ece0); // đầu xương
-    s.circle(17.4, 9.4, 2.4, 0xf0ece0);
-    s.line(9, 7, 11, 3.6, 0xffffff, 1, 220); // tia sát khí
-    s.line(15, 17, 17.4, 20.6, 0xffffff, 1, 220);
-    s.set(9.4, 10.4, 0xffffff, 240);
+    // Bạch Hổ Sát Cốt (#1703 lát 10-B; vẽ lại 02/12 ở #1806 lô 2): xương vai hổ trắng ngà cong như lưỡi liềm, hai đầu khớp tròn, ba tia sát khí trắng sắc lóe ở mép trên
+    const arc = [];
+    for (let k = 0; k <= 10; k++) {
+      const t = k / 10;
+      arc.push([
+        (1 - t) * (1 - t) * 5.4 + 2 * (1 - t) * t * 4.4 + t * t * 17.6,
+        (1 - t) * (1 - t) * 18.4 + 2 * (1 - t) * t * 4.2 + t * t * 8.4,
+      ]);
+    }
+    for (const [x, y] of arc) s.circle(x, y, 3.1, 0x6a6250); // viền tối
+    for (const [x, y] of arc) s.circle(x, y, 2.3, 0xd8d0b8); // bóng xương
+    for (const [x, y] of arc) s.circle(x - 0.5, y - 0.6, 1.5, 0xf6f2e6); // mặt sáng
+    s.circle(5.4, 18.4, 3.2, 0x6a6250); // khớp dưới
+    s.circle(5.4, 18.4, 2.5, 0xf0ece0);
+    s.circle(17.6, 8.4, 3, 0x6a6250); // khớp trên
+    s.circle(17.6, 8.4, 2.3, 0xf0ece0);
+    s.set(4.6, 17.6, 0xffffff);
+    s.set(16.8, 7.6, 0xffffff);
+    for (const [x0, y0, x1, y1] of [
+      [18.6, 5.4, 22.6, 1.6],
+      [20.4, 8.2, 23.4, 6],
+      [15.6, 5, 17.6, 0.8],
+    ])
+      s.line(x0, y0, x1, y1, 0xffffff, 1.1, 235);
   } else if (id === "manh_xich_phong_an") {
-    // Mảnh xích phong ấn (#1703 lát 10-C, ẢNH TẠM): hai mắt xích sắt xanh nối nhau bị gãy một đầu, sương băng bám mép, một vạch khắc nhỏ
+    // Mảnh xích phong ấn (#1703 lát 10-C; vẽ lại 02/12 ở #1806 lô 2): hai mắt xích sắt xanh lồng nhau, mắt dưới bị gãy hở một đầu, sương băng bám mép và một vạch khắc nhỏ
     s.circle(12, 12.4, 10.6, 0x8a96a8, 22);
-    s.ellipse(8.6, 11, 6.4, 4.4, 0x2e3644);
-    s.ellipse(8.6, 11, 5.4, 3.4, 0x8a96a8);
-    s.ellipse(8.6, 11, 2.6, 1.4, 0x181c26);
-    s.ellipse(16, 14.4, 6.2, 4.2, 0x2e3644);
-    s.ellipse(16, 14.4, 5.2, 3.2, 0x7a8698);
-    s.ellipse(16, 14.4, 2.4, 1.3, 0x181c26);
-    s.tri(19.6, 12.2, 22.2, 15.6, 18.6, 15.6, 0x2e3644); // đầu gãy lởm chởm
-    s.line(6.4, 9, 6.4, 10.4, 0x3a4252, 1);
-    s.set(11, 8.6, 0xdff4fc, 230); // sương băng
-    s.set(12.2, 17.6, 0xdff4fc, 200);
+    // mắt trên (ngang)
+    s.ellipse(9, 8.6, 6.6, 4.2, 0x2e3644);
+    s.ellipse(9, 8.6, 5.6, 3.4, 0x8494a8);
+    s.ellipse(9, 8.6, 3.2, 1.6, 0x232a36);
+    // mắt dưới (dọc) lồng qua mắt trên
+    s.ellipse(15, 15, 4.2, 6.6, 0x2e3644);
+    s.ellipse(15, 15, 3.4, 5.6, 0x7a889c);
+    s.ellipse(15, 15, 1.5, 3.2, 0x232a36);
+    // mắt trên đè lên mắt dưới ở góc phải để thành "lồng nhau"
+    s.ellipse(13.6, 10.2, 2.6, 1.6, 0x8494a8);
+    s.ellipse(13.6, 10.2, 1.4, 0.7, 0x232a36);
+    // chỗ gãy: khe hở ở đáy mắt dưới, hai đầu lởm chởm
+    s.tri(13.4, 19.4, 15, 22, 14.4, 19.4, 0x232a36);
+    s.tri(16.8, 19.6, 16.6, 22.4, 18.4, 19.8, 0x232a36);
+    // sương băng
+    for (const [x, y] of [
+      [5.4, 5.6],
+      [8, 4.6],
+      [12, 5.4],
+      [18, 12.6],
+      [18.4, 15.6],
+      [12.2, 21],
+    ])
+      s.set(x, y, 0xd8f0fa);
+    s.tri(4.2, 9, 3, 6.4, 5.4, 7.2, 0xcfeaf8);
+    s.line(7, 8.8, 10.4, 8, 0x2f6a8a, 0.8); // vạch khắc
+    s.set(10.4, 8, 0xb8e4f4);
   } else if (id === "la_kho_hinh_cua") {
-    // Lá khô vẽ hình cánh cửa (#1703 lát 10-C, ẢNH TẠM): lá hòe khô vàng, gân giữa, một nét mực hình cánh cửa nhỏ treo lơ lửng
-    s.circle(12, 12.4, 10.4, 0xc8b060, 18);
-    s.ellipse(12, 12.4, 6.4, 9.4, 0x6a5420);
-    s.ellipse(12, 12.4, 5.6, 8.6, 0xc8b060);
-    s.line(12, 4.2, 12, 20.6, 0x8a7430, 1);
-    s.rect(9.6, 8.6, 4.8, 6.2, 0x2a2a30); // khung cửa mực
-    s.rect(10.4, 9.4, 3.2, 4.6, 0xc8b060);
-    s.line(12, 9.4, 12, 14, 0x2a2a30, 0.8);
-    s.set(8, 17, 0x9a7a30, 220);
+    // Lá khô vẽ hình cánh cửa (#1703 lát 10-C; vẽ lại 02/12 ở #1806 lô 2): lá hòe khô vàng cuộn mép, gân giữa chéo có gân nhánh, giữa lá một nét mực hình CÁNH CỬA (vòm cửa rỗng, then đỏ) như treo lơ lửng
+    s.circle(12, 12.4, 10.4, 0xc8b060, 16);
+    s.ellipse(12, 12, 7.6, 9.8, 0x6a5420);
+    s.ellipse(12, 12, 6.8, 9, 0xd2bc66);
+    s.ellipse(10.6, 10.6, 3.4, 6, 0xe2cf84, 160); // mặt lá sáng bên trái
+    s.tri(12, 2, 9.2, 5.8, 14.8, 5.8, 0x8a6a2a); // đầu lá cuộn nâu
+    s.line(12, 3.6, 12, 21.2, 0x8a6a2a, 1); // gân giữa
+    for (const [y, dx] of [
+      [6.4, 3.4],
+      [9.2, 4.2],
+      [18.4, 3.4],
+    ]) {
+      s.line(12, y + 2, 12 - dx, y, 0xb89a44, 0.8);
+      s.line(12, y + 2, 12 + dx, y, 0xb89a44, 0.8);
+    }
+    // nét mực cánh cửa: khung vòm rỗng
+    s.rect(9.4, 11.4, 5.2, 5.6, 0x2a2420);
+    s.circle(12, 11.4, 2.6, 0x2a2420);
+    s.rect(10.4, 12.2, 3.2, 4.8, 0xd2bc66);
+    s.circle(12, 12.2, 1.6, 0xd2bc66);
+    s.set(13, 14.4, 0xb83030); // then cửa
+    s.ellipse(12, 18.6, 3.2, 0.8, 0x2a2420, 70); // bóng mực lơ lửng
   } else if (id === "an_phong_tiep") {
     // Ấn Phong Tiếp (#1703 lát 10-E, B vẽ trước 30/11; kỷ vật lựa chọn cuối, CHƯA vào `items.ts`): ấn thép xanh quai khoá chữ U ngược, một THANH KHOÁ ngang chặn qua mặt ấn dài hơn thân ấn, hai chốt sáng ở hai đầu (cửa trời được khoá tiếp)
     s.circle(12, 12.4, 10.6, 0x8a96a8, 22);
@@ -6254,6 +6323,7 @@ function drawNpcSprite(id) {
       beard: true,
       prop: "brokenBlade",
       head: "bald",
+      flatTop: true,
       skin: 0xc89870,
       eyepatch: true,
       apron: 0x4a3a2a,
@@ -6632,6 +6702,14 @@ function drawNpcSprite(id) {
     s.set(17.6, 8, 0xe8d0ff);
     s.tri(24.6, 7.6, 31, 15.6, 25.8, 15.4, 0xe0cc9a); // đuôi khăn buông
     s.line(25.4, 8.6, 29.6, 14.6, 0xa88a58, 0.8);
+  } else if (cfg.head === "bald" && cfg.flatTop) {
+    // đầu trọc tròn (không phải đầu tăng nhân): cắt búi tóc nhô lên rồi phủ da bằng một vòm rộng, đỉnh bằng năm điểm ảnh thay vì nhọn như quả trứng; vết sẹo mờ thay ba nốt giới
+    s.erase(12, 0, 12, 4);
+    s.ellipse(18, 7.4, 6.6, 4.6, cfg.skin ?? 0xf2d7b6);
+    s.rect(16, 3, 5, 1, cfg.skin ?? 0xf2d7b6); // hàng đỉnh rộng năm điểm ảnh: đỉnh không còn nhô một chỏm ba điểm
+    s.set(20, 4, 0x8a5a3a);
+    s.set(21, 5, 0x8a5a3a);
+    s.set(21, 6, 0x8a5a3a);
   } else if (cfg.head === "bald") {
     // đầu trọc: phủ da lên tóc và búi; ba nốt giới trên đỉnh đầu
     s.circle(18, 4, 3.6, cfg.skin ?? 0xf2d7b6);
