@@ -45,6 +45,57 @@
       "bytes": 125902
     },
     {
+      "id": "atlas:ao_xianxia_2",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-ao_xianxia_2/atlas.json",
+          "bytes": 30131,
+          "sha256": "767b48dee9b983c256299814fc8a468a174902b689dcebdfcfc5164caf7c1132"
+        },
+        {
+          "path": "atlas-ao_xianxia_2/atlas.png",
+          "bytes": 96917,
+          "sha256": "22ca640e8904de40db65044759c91e69e296ab3d58c254ef371f1bddf1b2e664"
+        }
+      ],
+      "bytes": 127048
+    },
+    {
+      "id": "atlas:ao_xianxia_3",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-ao_xianxia_3/atlas.json",
+          "bytes": 30243,
+          "sha256": "feaec7adebe616259d9c9af18b9f5b89ea85abd94f6407069915cf6dffdd3383"
+        },
+        {
+          "path": "atlas-ao_xianxia_3/atlas.png",
+          "bytes": 97625,
+          "sha256": "ac274b17543ebf9dbf1824d504db4f008405a9e41ad56ec48dbc574c675b728e"
+        }
+      ],
+      "bytes": 127868
+    },
+    {
+      "id": "atlas:ao_xianxia_4",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-ao_xianxia_4/atlas.json",
+          "bytes": 30159,
+          "sha256": "b138bf0415d56eb6a08140f4cafbde3ef62998bd80ccee96490ac5a626f69538"
+        },
+        {
+          "path": "atlas-ao_xianxia_4/atlas.png",
+          "bytes": 97352,
+          "sha256": "f2c8cf5dd9bc8223a95b47f35793cde36af6ee00e91a514fecf6a69bac2df086"
+        }
+      ],
+      "bytes": 127511
+    },
+    {
       "id": "atlas:ao_xianxia_nam",
       "kind": "atlas",
       "files": [

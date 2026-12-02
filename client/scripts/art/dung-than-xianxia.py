@@ -185,6 +185,34 @@ def lerp3(a, b, t):
     return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
 
 
+# Chín áo CÒN LẠI (A nêu ở review #1792: người nữ mặc áo chưa có bản vẽ thì hiện thân gốc ĐỎ không nhuộm, mất dấu hiệu áo cao cấp; nhân màu lên nền đỏ không ra xanh / lục được nên phải VẼ áo):
+# dữ liệu trang bị (`shared/src/items.ts`) chỉ có MỘT `color` mỗi áo, nên dựng từ màu đó (tối = 0,55 lần, sáng = pha 45 % trắng) + viền theo bậc + hoạ tiết theo TÊN áo (test canh `color` khớp `ITEM_BY_ID`).
+def bang_ao(color, trim, motif):
+    mid = ((color >> 16) & 255, (color >> 8) & 255, color & 255)
+    return {"dark": tuple(int(c * 0.55) for c in mid), "mid": mid, "light": lerp3(mid, (255, 255, 255), 0.45), "trim": trim, "motif": motif, "color": color}
+
+
+ROBES_THEM = {
+    "suong_ho_bao": bang_ao(0xD9E7EC, (0x7F, 0xB4, 0xD8), "frost"),  # Sương Hồ: sương giá, điểm tuyết
+    "quy_giap_bao": bang_ao(0x49573F, (0xB8, 0xA0, 0x58), "shell"),  # Quy Giáp: mai rùa, ô gạch so le
+    "giao_lan_bao": bang_ao(0x1D3550, (0x8F, 0xD0, 0xE8), "scale"),  # Giao Lân: vảy giao long (cùng hoạ tiết vảy của Xích Lân)
+    "han_lang_bao": bang_ao(0x7FA6CC, (0xF2, 0xF6, 0xFA), "fur"),  # Hàn Lang: lông sói lạnh, nét đứng
+    "bao_huyet_nguyet": bang_ao(0xA85A4A, (0xE8, 0xC8, 0x6A), "moon"),  # Huyết Nguyệt: chấm đỏ thẫm rải
+    "bao_lan_giao": bang_ao(0x2F5F95, (0xE8, 0xC8, 0x6A), "scale"),  # Lân Giao: vảy, viền vàng
+    "bao_sa_giap": bang_ao(0x9A7A4A, (0xF0, 0xDC, 0x9A), "sand"),  # Sa Giáp: hạt cát
+    "bao_khoi_giap": bang_ao(0x8A919C, (0xE8, 0xEC, 0xF2), "plate"),  # Khôi Giáp: giáp tấm ngang
+    "bao_hao_quang": bang_ao(0x7F8A9C, (0xFF, 0xF2, 0xB0), "halo"),  # Hào Quang: điểm sáng lưới chéo
+}
+ROBES.update(ROBES_THEM)
+# Nhóm áo theo GÓI (tải lười mỗi gói ba áo ~96 KB; ba áo / gói vì atlas rộng 256 cao 920 <= 1024 của ngân sách). Gói đầu giữ nguyên; ba gói sau CHỈ cho thân NỮ (thân nam còn sau cờ).
+ROBE_GROUPS = {
+    "ao_xianxia": ["tho_nhung_bao", "hac_ho_bao", "xich_lan_bao"],
+    "ao_xianxia_2": ["suong_ho_bao", "quy_giap_bao", "giao_lan_bao"],
+    "ao_xianxia_3": ["han_lang_bao", "bao_huyet_nguyet", "bao_lan_giao"],
+    "ao_xianxia_4": ["bao_sa_giap", "bao_khoi_giap", "bao_hao_quang"],
+}
+
+
 def doi_ao(im, cfg, hue, bo_dau=True):
     """Đổi phần áo của MỘT khung (đã nén bảng màu) sang áo `cfg`: màu dốc theo độ sáng gốc, hoạ tiết, viền cổ / gấu (điểm trên / dưới cùng mỗi cột của vùng áo). Tất định."""
     w, h = im.size
@@ -218,6 +246,35 @@ def doi_ao(im, cfg, hue, bo_dau=True):
                 c = lerp3(c, cfg["trim"], 0.28)
             elif r == 2:
                 c = lerp3(c, cfg["dark"], 0.30)
+        elif m == "frost":  # sương giá: điểm tuyết thưa
+            if (x * 7 + y * 3) % 13 == 0:
+                c = lerp3(c, (255, 255, 255), 0.6)
+        elif m == "shell":  # mai rùa: đường ô gạch so le tối
+            if y % 4 == 0 or (x + (2 if (y // 4) % 2 else 0)) % 4 == 0:
+                c = lerp3(c, cfg["dark"], 0.45)
+        elif m == "fur":  # lông sói: nét đứng ngắn tối + điểm sáng
+            if (x * 5 + y) % 7 in (0, 1) and y % 3 != 0:
+                c = lerp3(c, cfg["dark"], 0.35)
+            elif (x * 3 + y * 5) % 17 == 0:
+                c = lerp3(c, (255, 255, 255), 0.4)
+        elif m == "moon":  # huyết nguyệt: chấm thẫm rải đều, vài điểm viền
+            if (x * 5 + y * 7) % 17 == 0:
+                c = lerp3(c, cfg["dark"], 0.7)
+            elif (x * 11 + y * 3) % 23 == 0:
+                c = lerp3(c, cfg["trim"], 0.5)
+        elif m == "sand":  # hạt cát: chấm sáng và tối xen
+            if (x * 13 + y * 7) % 9 == 0:
+                c = lerp3(c, cfg["light"], 0.7)
+            elif (x * 3 + y * 11) % 10 == 0:
+                c = lerp3(c, cfg["dark"], 0.5)
+        elif m == "plate":  # giáp tấm: dải ngang tối rồi sáng
+            if y % 5 == 0:
+                c = lerp3(c, cfg["dark"], 0.45)
+            elif y % 5 == 1:
+                c = lerp3(c, cfg["light"], 0.3)
+        elif m == "halo":  # hào quang: lưới điểm sáng chéo
+            if (x * 2 + y) % 9 == 0:
+                c = lerp3(c, cfg["trim"], 0.7)
         po[x, y] = c + (255,)
     cols = {}
     for (x, y) in mask:
@@ -305,12 +362,12 @@ def ghi_atlas(frames, alias, out_dir, width=ATLAS_W):
     return atlas.size, len(frames), len(table)
 
 
-def xuat_goi_ao(res, hero_key, out_dir):
+def xuat_goi_ao(res, hero_key, out_dir, nhom="ao_xianxia"):
     """Gói áo: mỗi áo một bộ `robe-<id>-nu` (nữ) đủ 28 khung như thân; KHÔNG bản `other-*` (người khác mặc cùng áo dùng chung bộ)."""
     suffix = {"heroine": "nu", "swordsman": "nam"}[hero_key]
     hue = TUNIC_HUE[hero_key]
     frames = []
-    for robe_id in ROBES:
+    for robe_id in ROBE_GROUPS[nhom]:
         r = ao_cho(res, robe_id, hue)
         persona = f"robe-{robe_id}-{suffix}"
         for anim in ORDER:
@@ -352,6 +409,7 @@ def main():
     ap.add_argument("--preview")
     ap.add_argument("--out", help="thư mục gói (vd client/public/packs/atlas-than_xianxia): ghi atlas.png + atlas.json")
     ap.add_argument("--robes", help="thư mục gói ÁO (vd client/public/packs/atlas-ao_xianxia): ghi gói áo theo trang bị cho nhân vật đầu tiên của --hero")
+    ap.add_argument("--nhom", default="ao_xianxia", choices=sorted(ROBE_GROUPS), help="nhóm áo của --robes (ba áo mỗi gói); chỉ thân nữ có ba nhóm sau")
     ap.add_argument("--zoom", type=int, default=4)
     args = ap.parse_args()
     z = doc_zip(args.zip)
@@ -366,7 +424,10 @@ def main():
     if args.robes:
         if len(args.cao.split(",")) != 1 or len(items) != 1:
             sys.exit("--robes cần đúng MỘT --hero và MỘT --cao")
-        (w, h), n, total = xuat_goi_ao(items[0][1][0], items[0][0].split()[0], args.robes)
+        hero_key = items[0][0].split()[0]
+        if args.nhom != "ao_xianxia" and hero_key != "heroine":
+            sys.exit("chỉ thân NỮ (heroine) có các nhóm áo ao_xianxia_2..4")
+        (w, h), n, total = xuat_goi_ao(items[0][1][0], hero_key, args.robes, args.nhom)
         print(f"Đã ghi {args.robes}: atlas {w}x{h}, {n} ô ảnh, {total} tên khung")
     if args.out:
         if len(args.cao.split(",")) != 1:

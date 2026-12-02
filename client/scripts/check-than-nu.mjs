@@ -10,7 +10,7 @@
  *   [4] bị đánh -> `me-nu-hurt-*`, rồi về đứng; gục -> `me-nu-die` dừng ở khung gục cuối `me-nu-die-3` (xác nằm), hồi sinh về đứng;
  *   [5] đổi lại nam -> về chibi `me`, sprite -12;
  *   [6] gói KHÔNG tải được (chặn URL): người nữ giữ dáng chibi, không ngoại lệ;
- *   [8] áo theo trang bị (NV-03): người nữ mặc thổ nhung / hắc hổ / xích lân => gói áo tải lười, bộ `robe-<id>-nu`, không nhuộm; áo khác không đổi gì;
+ *   [8] áo theo trang bị (NV-03): người nữ mặc MỖI áo trong MƯỜI HAI áo => gói áo của nhóm đó tải lười (bốn gói, mỗi gói ba áo; gói chưa cần thì CHƯA xin), bộ `robe-<id>-nu`, không nhuộm; áo lạ không đổi gì;
  *   [7] cờ ?than_nam=1 (lát 2, mặc định TẮT): người nam cũng thân Xianxia `me-nam`, người nữ vẫn `me-nu`;
  *   [9] áo theo trang bị trên thân nam (NV-03, cùng cờ): `robe-<id>-nam` từ gói áo nam tải lười; cờ tắt thì không tải gì.
  */
@@ -396,24 +396,43 @@ async function main() {
         evalJs(
           `(() => { const sc = window.__scene; sc.state.players.get(sc.sid).robe = ${JSON.stringify(r)}; return 0; })()`,
         );
-      for (const robe of ["tho_nhung_bao", "hac_ho_bao", "xich_lan_bao"]) {
-        await setRobe(robe);
-        await until(async () => (await look()).prefix === `robe-${robe}-nu`, 8000);
-        const l = await look();
-        check(l.prefix === `robe-${robe}-nu`, `[8] mặc ${robe}: áo vẽ riêng (${l.prefix})`);
-        check(
-          l.tex === "atlas-ao-xianxia" && l.tint === false && l.baseY === -18,
-          `[8] ${robe}: khung từ gói áo, không nhuộm, chân chạm bóng (${l.tex}, tint ${l.tint}, baseY ${l.baseY})`,
-        );
-        if (robe === "hac_ho_bao") await shot("5-nu-hac-ho.png");
-        if (robe === "xich_lan_bao") await shot("6-nu-xich-lan.png");
-        if (robe === "tho_nhung_bao") await shot("7-nu-tho-nhung.png");
+      // Mười hai áo theo nhóm gói (khớp `XIANXIA_ROBE_GROUPS_NU` + `AO_XIANXIA_PACK` của `gfx/body-pack.ts`): khoá texture của từng gói
+      const GOI_AO = [
+        ["atlas-ao-xianxia", ["tho_nhung_bao", "hac_ho_bao", "xich_lan_bao"]],
+        ["atlas-ao-xianxia-2", ["suong_ho_bao", "quy_giap_bao", "giao_lan_bao"]],
+        ["atlas-ao-xianxia-3", ["han_lang_bao", "bao_huyet_nguyet", "bao_lan_giao"]],
+        ["atlas-ao-xianxia-4", ["bao_sa_giap", "bao_khoi_giap", "bao_hao_quang"]],
+      ];
+      for (const [texKey, robes] of GOI_AO) {
+        // tải LƯỜI theo nhóm: mới chỉ mặc áo của nhóm trước thì gói nhóm này CHƯA được xin (gói đầu đã tải ở trên)
+        if (texKey !== "atlas-ao-xianxia") {
+          check(
+            (await evalJs(`window.__scene.textures.exists(${JSON.stringify(texKey)})`)) === false,
+            `[8] chưa ai mặc áo của nhóm ${texKey}: gói CHƯA được xin (tải lười từng gói)`,
+          );
+        }
+        for (const robe of robes) {
+          await setRobe(robe);
+          await until(async () => (await look()).prefix === `robe-${robe}-nu`, 8000);
+          const l = await look();
+          check(l.prefix === `robe-${robe}-nu`, `[8] mặc ${robe}: áo vẽ riêng (${l.prefix})`);
+          check(
+            l.tex === texKey && l.tint === false && l.baseY === -18,
+            `[8] ${robe}: khung từ gói ${texKey}, không nhuộm, chân chạm bóng (${l.tex}, tint ${l.tint}, baseY ${l.baseY})`,
+          );
+          if (robe === "hac_ho_bao") await shot("5-nu-hac-ho.png");
+          if (robe === "xich_lan_bao") await shot("6-nu-xich-lan.png");
+          if (robe === "tho_nhung_bao") await shot("7-nu-tho-nhung.png");
+          if (robe === "suong_ho_bao") await shot("8-nu-suong-ho.png");
+          if (robe === "bao_khoi_giap") await shot("9-nu-khoi-giap.png");
+          if (robe === "bao_hao_quang") await shot("10-nu-hao-quang.png");
+        }
       }
-      await setRobe("suong_ho_bao");
+      await setRobe("ao_khong_ton_tai");
       await until(async () => (await look()).prefix === "me-nu", 5000);
       check(
         (await look()).prefix === "me-nu",
-        "[8] áo KHÔNG có bản vẽ (suong_ho_bao): giữ thân nữ gốc",
+        "[8] áo LẠ (không có trong dữ liệu trang bị): giữ thân nữ gốc, không ngoại lệ",
       );
       await setRobe("");
       await until(async () => (await look()).prefix === "me-nu", 5000);

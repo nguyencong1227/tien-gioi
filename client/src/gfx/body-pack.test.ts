@@ -1,12 +1,14 @@
 // Gói thân người chơi Xianxia (`gfx/body-pack.ts`, `atlas:than_xianxia`, NV-02): phần thuần + bộ nạp bằng cảnh giả + toàn vẹn của gói trên đĩa (`client/public/packs/atlas-than_xianxia/`).
 import fs from "node:fs";
 import zlib from "node:zlib";
-import { ITEM_BY_ID } from "@tien-gioi/shared";
+import { ITEM_BY_ID, ITEMS } from "@tien-gioi/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
   AO_XIANXIA_NAM_PACK,
+  AO_XIANXIA_NU_THEM,
   AO_XIANXIA_PACK,
   BODY_PACKS,
+  XIANXIA_ROBE_GROUPS_NU,
   XIANXIA_ROBE_IDS,
   robePackFor,
   XIANXIA_MALE_DEFAULT,
@@ -295,6 +297,10 @@ describe.each([
   // gói ÁO: bảng dốc + hoạ tiết + viền của ba áo (mỗi áo vài chục màu), không còn bị bó ở 28 màu của thân gốc
   { pack: AO_XIANXIA_PACK, dirName: "atlas-ao_xianxia", maxColors: 80 },
   { pack: AO_XIANXIA_NAM_PACK, dirName: "atlas-ao_xianxia_nam", maxColors: 80 },
+  // chín áo còn lại của thân nữ (ba gói, mỗi gói ba áo). Ngưỡng 96 màu (gói đầu 80): hoạ tiết mới (mai rùa, lông, giáp tấm, hào quang...) dùng nhiều sắc hơn ba áo đầu; đo thật 82-88.
+  { pack: AO_XIANXIA_NU_THEM[0], dirName: "atlas-ao_xianxia_2", maxColors: 96 },
+  { pack: AO_XIANXIA_NU_THEM[1], dirName: "atlas-ao_xianxia_3", maxColors: 96 },
+  { pack: AO_XIANXIA_NU_THEM[2], dirName: "atlas-ao_xianxia_4", maxColors: 96 },
 ])("gói $dirName trên đĩa", ({ pack, dirName, maxColors }) => {
   const dir = new URL(`../../public/packs/${dirName}/`, import.meta.url);
   const json = JSON.parse(fs.readFileSync(new URL("atlas.json", dir), "utf8")) as {
@@ -499,7 +505,7 @@ describe("thân NAM Xianxia (lát 2, NV-01): cờ MẶC ĐỊNH TẮT, gói riê
   it("hai gói khác tên / khoá / tệp / bộ; packOfPersona chọn đúng gói, id lạ không lọt", () => {
     expect(new Set(BODY_PACKS.map((p) => p.name)).size).toBe(BODY_PACKS.length);
     expect(new Set(BODY_PACKS.map((p) => p.key)).size).toBe(BODY_PACKS.length);
-    expect(new Set(BODY_PACKS.flatMap((p) => p.personas)).size).toBe(10); // me / other x nữ / nam + ba áo nữ + ba áo nam
+    expect(new Set(BODY_PACKS.flatMap((p) => p.personas)).size).toBe(19); // me / other x nữ / nam (4) + ba áo nữ + ba áo nam + chín áo nữ còn lại (ba gói x ba)
     expect(packOfPersona("me-nam")).toBe(THAN_XIANXIA_NAM_PACK);
     expect(packOfPersona("other-nu")).toBe(THAN_XIANXIA_PACK);
     for (const k of ["me", "constructor", "__proto__", "", "me-xx"])
@@ -544,13 +550,63 @@ describe("áo Xianxia (NV-03): gói tải lười cho thân nữ và thân nam",
     expect(robePackFor("tho_nhung_bao", "nam", false)).toBeUndefined();
     for (const id of XIANXIA_ROBE_IDS)
       expect(robePackFor(id, "nam", true), id).toBe(AO_XIANXIA_NAM_PACK);
-    for (const robe of ["", "suong_ho_bao", "constructor", "__proto__", "robe-tho_nhung_bao"]) {
+    for (const robe of [
+      "",
+      "constructor",
+      "__proto__",
+      "robe-tho_nhung_bao",
+      "toString",
+      "hasOwnProperty",
+    ]) {
       for (const g of ["nu", "nam"])
         for (const maleOn of [false, true])
           expect(robePackFor(robe, g, maleOn), `${robe} ${g} ${maleOn}`).toBeUndefined();
     }
     for (const g of ["", "constructor", "nx"])
       expect(robePackFor("tho_nhung_bao", g, true), g).toBeUndefined();
+  });
+
+  it("GHIM literal mười hai áo -> gói áo của người NỮ (nit A ở #1792: chín áo còn lại từng không có bản vẽ nên người nữ mất dấu hiệu áo cao cấp); nam chỉ ba áo đầu và chỉ khi cờ bật", () => {
+    const THEO_GOI: Record<string, string> = {
+      tho_nhung_bao: "ao_xianxia",
+      hac_ho_bao: "ao_xianxia",
+      xich_lan_bao: "ao_xianxia",
+      suong_ho_bao: "ao_xianxia_2",
+      quy_giap_bao: "ao_xianxia_2",
+      giao_lan_bao: "ao_xianxia_2",
+      han_lang_bao: "ao_xianxia_3",
+      bao_huyet_nguyet: "ao_xianxia_3",
+      bao_lan_giao: "ao_xianxia_3",
+      bao_sa_giap: "ao_xianxia_4",
+      bao_khoi_giap: "ao_xianxia_4",
+      bao_hao_quang: "ao_xianxia_4",
+    };
+    for (const [robe, goi] of Object.entries(THEO_GOI)) {
+      expect(robePackFor(robe, "nu")?.name, robe).toBe(goi);
+      expect(robePackFor(robe, "nu", true)?.name, `${robe} (cờ nam bật không đổi người nữ)`).toBe(
+        goi,
+      );
+    }
+    // mọi áo của dữ liệu trang bị (ô robe) đều có bản vẽ cho người nữ: không còn áo nào rơi về thân gốc đỏ
+    for (const it of ITEMS) {
+      if (it.equip?.slot === "robe") expect(robePackFor(it.id, "nu"), it.id).toBeDefined();
+    }
+    // chín áo mới CHỈ có cho nữ: nam (kể cả cờ bật) chưa có, giữ như hiện nay
+    for (const robe of Object.keys(THEO_GOI).filter((r) => !XIANXIA_ROBE_IDS.includes(r))) {
+      expect(robePackFor(robe, "nam", true), robe).toBeUndefined();
+      expect(robePackFor(robe, "nam", false), robe).toBeUndefined();
+    }
+    // bộ + khoá: mỗi nhóm đúng ba áo, bộ `robe-<id>-nu`, thuộc đúng gói của nhóm
+    expect(XIANXIA_ROBE_GROUPS_NU.map((g) => g.robes.length)).toEqual([3, 3, 3]);
+    for (const [i, g] of XIANXIA_ROBE_GROUPS_NU.entries()) {
+      const pack = AO_XIANXIA_NU_THEM[i];
+      expect(pack.name).toBe(g.name);
+      expect(pack.personas).toEqual(g.robes.map((id) => `robe-${id}-nu`));
+      for (const persona of pack.personas) {
+        expect(packOfPersona(persona)).toBe(pack);
+        expect(bodyOffsets(persona)).toEqual(bodyOffsets("me-nu")); // cùng ô cao / độ lệch như thân nữ
+      }
+    }
   });
 
   it("bộ của gói áo NAM là `robe-<id>-nam`, thuộc đúng gói áo nam, cùng ô cao / độ lệch như thân nam", () => {
@@ -606,6 +662,43 @@ describe("áo Xianxia (NV-03): gói tải lười cho thân nữ và thân nam",
     expect(diff(looks[0], looks[1])).toBeGreaterThanOrEqual(80);
     expect(diff(looks[1], looks[2])).toBeGreaterThanOrEqual(80);
     expect(diff(looks[0], looks[2])).toBeGreaterThanOrEqual(80);
+  });
+
+  it("mười hai áo của người nữ khác thân gốc (>= 80 điểm; đo thật tối thiểu 132) và khác nhau từng đôi (>= 80; đo thật tối thiểu 110: Huyết Nguyệt / Lân Giao)", () => {
+    const base = decodeSheet("atlas-than_xianxia");
+    const diff = (a: Uint8Array, b: Uint8Array) => {
+      let n = 0;
+      for (let i = 0; i < Math.min(a.length, b.length); i += 4)
+        if (
+          a[i] !== b[i] ||
+          a[i + 1] !== b[i + 1] ||
+          a[i + 2] !== b[i + 2] ||
+          a[i + 3] !== b[i + 3]
+        )
+          n++;
+      return n;
+    };
+    const baseIdle = base.crop("me-nu-idle-right-0");
+    const looks = new Map<string, Uint8Array>();
+    for (const [pack, dir] of [
+      [AO_XIANXIA_PACK, "atlas-ao_xianxia"],
+      ...AO_XIANXIA_NU_THEM.map((p) => [p, `atlas-${p.name}`] as const),
+    ] as const) {
+      const sheet = decodeSheet(dir);
+      for (const persona of pack.personas)
+        looks.set(persona, sheet.crop(`${persona}-idle-right-0`));
+    }
+    expect(looks.size).toBe(12);
+    for (const [persona, look] of looks) {
+      expect(diff(look, baseIdle), persona).toBeGreaterThanOrEqual(80);
+    }
+    const names = [...looks.keys()];
+    for (let i = 0; i < names.length; i++)
+      for (let j = i + 1; j < names.length; j++)
+        expect(
+          diff(looks.get(names[i])!, looks.get(names[j])!),
+          `${names[i]} vs ${names[j]}`,
+        ).toBeGreaterThanOrEqual(80);
   });
 
   it("WorldScene: xin gói áo khi thấy người NỮ mặc áo có bản vẽ, qua cùng đường wantPacks (đếm lần, đã có thì thôi)", () => {

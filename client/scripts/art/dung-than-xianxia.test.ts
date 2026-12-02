@@ -6,12 +6,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ITEM_BY_ID } from "@tien-gioi/shared";
 import { afterAll, describe, expect, it } from "vitest";
+import { XIANXIA_ROBE_GROUPS_NU } from "../../src/gfx/body-pack";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(here, "dung-than-xianxia.py");
 // Hai gói: nữ (heroine) và nam (swordsman, lát 2: chỉ dùng khi cờ ?than_nam bật)
-const PACKS = [
+const PACKS: { hero: string; flag: string; name: string; nhom?: string; dir: string }[] = [
   {
     hero: "heroine",
     flag: "--out",
@@ -38,6 +40,14 @@ const PACKS = [
     name: "atlas-ao_xianxia_nam",
     dir: path.join(here, "../../public/packs/atlas-ao_xianxia_nam"),
   },
+  // chín áo còn lại của thân nữ (nit A ở #1792): ba gói, mỗi gói ba áo, chọn bằng `--nhom`
+  ...["ao_xianxia_2", "ao_xianxia_3", "ao_xianxia_4"].map((nhom) => ({
+    hero: "heroine",
+    flag: "--robes",
+    name: `atlas-${nhom}`,
+    nhom,
+    dir: path.join(here, `../../public/packs/atlas-${nhom}`),
+  })),
 ];
 const CREDITS = path.join(here, "../../../CREDITS.md");
 const ZIP =
@@ -99,6 +109,29 @@ describe("dung-than-xianxia.py: cam kết (đọc mã, chạy được ở mọi
     expect(code).toMatch(/"trim": \(0xFF, 0xD3, 0x4D\)/);
   });
 
+  it("chín áo còn lại: `color` trong script KHỚP dữ liệu trang bị (`ITEM_BY_ID`) và nhóm gói khớp client (`XIANXIA_ROBE_GROUPS_NU`)", () => {
+    const them = [...code.matchAll(/"(\w+)": bang_ao\(0x([0-9A-Fa-f]{6}),/g)];
+    expect(them.length).toBe(9);
+    for (const [, id, hex] of them) {
+      expect(ITEM_BY_ID[id]?.equip?.slot, `${id} phải là áo (ô robe)`).toBe("robe");
+      expect(parseInt(hex, 16), `màu ${id} lệch dữ liệu trang bị`).toBe(ITEM_BY_ID[id].color);
+    }
+    // nhóm gói trong script = nhóm trong client (cùng tên gói, cùng ba áo, cùng thứ tự)
+    for (const g of XIANXIA_ROBE_GROUPS_NU) {
+      const m = code.match(new RegExp(`"${g.name}": \\[([^\\]]*)\\]`));
+      expect(m, `thiếu nhóm ${g.name} trong ROBE_GROUPS của script`).not.toBeNull();
+      expect([...m![1].matchAll(/"(\w+)"/g)].map((x) => x[1])).toEqual([...g.robes]);
+    }
+    // mọi áo của dữ liệu trang bị (ô robe) nằm trong đúng MỘT nhóm của script: không áo nào bị bỏ sót
+    const robes = Object.values(ITEM_BY_ID)
+      .filter((it) => it.equip?.slot === "robe")
+      .map((it) => it.id);
+    const grouped = [...code.matchAll(/"ao_xianxia(?:_\d)?": \[([^\]]*)\]/g)].flatMap((m) =>
+      [...m[1].matchAll(/"(\w+)"/g)].map((x) => x[1]),
+    );
+    expect([...grouped].sort()).toEqual([...robes].sort());
+  });
+
   it("CREDITS.md có dòng cho MỌI tệp của các gói với SHA-256 THẬT của tệp hiện tại", () => {
     const credits = fs.readFileSync(CREDITS, "utf8");
     for (const pk of PACKS) {
@@ -117,10 +150,12 @@ describe("dung-than-xianxia.py: cam kết (đọc mã, chạy được ở mọi
 });
 
 describe.skipIf(!can)("dung-than-xianxia.py: chạy thật", () => {
-  const run = (hero: string, flag: string, out: string) =>
-    spawnSync("python3", ["-I", SCRIPT, "--cao", "46", "--hero", hero, flag, out], {
-      encoding: "utf8",
-    });
+  const run = (hero: string, flag: string, out: string, nhom?: string) =>
+    spawnSync(
+      "python3",
+      ["-I", SCRIPT, "--cao", "46", "--hero", hero, flag, out, ...(nhom ? ["--nhom", nhom] : [])],
+      { encoding: "utf8" },
+    );
   const mk = () => {
     const d = fs.mkdtempSync(path.join(os.tmpdir(), "than-xianxia-"));
     tmp.push(d);
@@ -129,16 +164,16 @@ describe.skipIf(!can)("dung-than-xianxia.py: chạy thật", () => {
 
   it.each(PACKS)(
     "$name: tất định (hai lượt cùng từng byte) VÀ khớp tệp đã commit (atlas.png, atlas.json)",
-    ({ hero, flag, dir }) => {
+    ({ hero, flag, dir, nhom }) => {
       const a = mk();
       const b = mk();
-      expect(run(hero, flag, a).status).toBe(0);
-      expect(run(hero, flag, b).status).toBe(0);
+      expect(run(hero, flag, a, nhom).status).toBe(0);
+      expect(run(hero, flag, b, nhom).status).toBe(0);
       for (const f of ["atlas.png", "atlas.json"]) {
         expect(sha(path.join(a, f)), `${f} không tất định`).toBe(sha(path.join(b, f)));
         expect(
           sha(path.join(a, f)),
-          `${f} đã commit lệch đầu ra của script: dựng lại gói (python3 -I client/scripts/art/dung-than-xianxia.py --cao 46 --hero ${hero} ${flag} ${dir}) + manifest + CREDITS`,
+          `${f} đã commit lệch đầu ra của script: dựng lại gói (python3 -I client/scripts/art/dung-than-xianxia.py --cao 46 --hero ${hero} ${flag} ${dir}${nhom ? ` --nhom ${nhom}` : ""}) + manifest + CREDITS`,
         ).toBe(sha(path.join(dir, f)));
       }
     },
