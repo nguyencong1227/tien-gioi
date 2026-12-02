@@ -243,7 +243,7 @@ export const NPCS: NpcDef[] = [
     color: 0x5a3a6a,
   },
   // Tuyết Đao Quan (Lang Hoang, D1 #1466 lát A2): thợ rèn bộ V. Tâm trạm (2048, 3136), r 160 px; đứng bên phải tâm (+130, +30) như thợ rèn Lạc Hà (ô đi lại được, trong trạm: `data-integrity.test.ts` giữ).
-  // Nhân vật GỐC Tiên Giới (`docs/KICH_BAN_CHUONG_5_6.md` mục 3.1); ảnh TẠM tái dùng ảnh thợ rèn Hàn Vân (B vẽ riêng sau).
+  // Nhân vật GỐC Tiên Giới (`docs/KICH_BAN_CHUONG_5_6.md` mục 3.1); đã có tranh RIÊNG (mũ lông trắng, búa nhỏ + kìm kẹp sắt nung; #1465, rà soát #1806).
   {
     id: "tho_ren_tuyet_dao",
     mapId: LANG_HOANG_ID,
@@ -261,7 +261,7 @@ export const NPCS: NpcDef[] = [
     color: 0x6a4a3a,
   },
   // Tuyết Đao Quan (Lang Hoang, #1465 giai đoạn 2 lát 1; `docs/KICH_BAN_CHUONG_5_6.md` mục 3.1): ba NPC giao việc phụ. Tâm trạm (2048, 3136), r 160 px;
-  // nhân vật GỐC Tiên Giới (Ngô Cự, Chu Bách Lượng) và Đỗ Thập Tam Nương (nhân vật nguồn, dòng giới thiệu là lời gặp nguyên văn). Ảnh TẠM (B vẽ riêng sau).
+  // nhân vật GỐC Tiên Giới (Ngô Cự, Chu Bách Lượng) và Đỗ Thập Tam Nương (nhân vật nguồn, dòng giới thiệu là lời gặp nguyên văn). Cả ba đã có tranh RIÊNG (#1465, rà soát #1806).
   {
     id: "quan_uy_tuyet_dao",
     mapId: LANG_HOANG_ID,
@@ -311,7 +311,7 @@ export const NPCS: NpcDef[] = [
     color: 0x6a8a5a,
   },
   // Hai cao nhân của chuỗi chính chương 5 (#1465 giai đoạn 2 lát 2; `docs/KICH_BAN_CHUONG_5_6.md` mục 3.1): Đoan Mộc Thu ngồi trên mái quán ải, Lạc Thanh Sơn nghỉ chân gánh củi ở trạm.
-  // Nhân vật NGUỒN (`npc.quan_ky_chan_quan`, `npc.phu_son_lao_nhan`): tên, nét và lời gặp NGUYÊN VĂN làm dòng giới thiệu, bỏ tên riêng ngoài phạm vi mục 75. Ảnh TẠM (B vẽ riêng sau).
+  // Nhân vật NGUỒN (`npc.quan_ky_chan_quan`, `npc.phu_son_lao_nhan`): tên, nét và lời gặp NGUYÊN VĂN làm dòng giới thiệu, bỏ tên riêng ngoài phạm vi mục 75. Cả hai đã có tranh RIÊNG (#1465, rà soát #1806).
   {
     id: "doan_moc_thu",
     mapId: LANG_HOANG_ID,
@@ -345,7 +345,7 @@ export const NPCS: NpcDef[] = [
     color: 0x7a6a4a,
   },
   // Trạm Uy Vân Kinh (chương 6, #1465 giai đoạn 2 lát 3; `docs/KICH_BAN_CHUONG_5_6.md` mục 4.1): năm NPC giao / dẫn chuỗi chính + hai việc phụ. Tâm trạm (2048, 3136), r 160 px. Đô úy Lỗ Trọng, Đạo cô Thanh Tố,
-  // Đàm bà và Phong chủ Tạ Hoài Chu là nhân vật GỐC Tiên Giới; Cố Tẫn là nhân vật nguồn (`npc.co_tan`, lời gặp nguyên văn làm dòng giới thiệu). Thợ rèn Mặc Lão Thiết (`tho_ren_uy_van`) vào ở lát D2 của D1 (#1466). Ảnh TẠM.
+  // Đàm bà và Phong chủ Tạ Hoài Chu là nhân vật GỐC Tiên Giới; Cố Tẫn là nhân vật nguồn (`npc.co_tan`, lời gặp nguyên văn làm dòng giới thiệu). Thợ rèn Mặc Lão Thiết (`tho_ren_uy_van`) vào ở lát D2 của D1 (#1466). Mỗi người đã có tranh RIÊNG (#1465 lát 3; Lỗ Trọng vẽ lại ở #1806 lô 1 để khác hẳn Ngô Cự).
   {
     id: "do_uy_uy_van",
     mapId: UY_VAN_ID,
@@ -427,7 +427,7 @@ export const NPCS: NpcDef[] = [
     color: 0x3a3a4a,
   },
   // Thợ rèn Uy Vân Kinh (D1 #1466 lát D2; `docs/KICH_BAN_CHUONG_5_6.md` mục 4.1): rèn hài và ngọc bội bộ V từ Huyết Ảnh Tinh + Tủy Phi Cương (`UY_VAN_RECIPES`). Nhân vật GỐC Tiên Giới.
-  // Tâm trạm (2048, 3136), r 160 px; đứng phía nam tâm, giữa Đàm bà và Cố Tẫn (ô đi lại được, trong trạm: `data-integrity.test.ts` giữ). Ảnh TẠM (B vẽ riêng sau).
+  // Tâm trạm (2048, 3136), r 160 px; đứng phía nam tâm, giữa Đàm bà và Cố Tẫn (ô đi lại được, trong trạm: `data-integrity.test.ts` giữ). Đã có tranh RIÊNG (búa lớn, băng trán; `npc-chuong-5-6-sprites.test.ts` giữ).
   {
     id: "tho_ren_uy_van",
     mapId: UY_VAN_ID,
@@ -445,7 +445,7 @@ export const NPCS: NpcDef[] = [
     color: 0x5a3a4a,
   },
   // Bến Vong Xuyên (Triều Khư, #1663 lát 7-B1; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 5.3): thợ rèn bộ VI. Tâm trạm (2048, 3136), r 160 px; đứng bên phải tâm (+130, +30) như thợ rèn Tuyết Đao (ô đi lại được, trong trạm:
-  // `data-integrity.test.ts` giữ). Nhân vật GỐC Tiên Giới; ảnh TẠM theo tông áo (B vẽ riêng sau). Lời thoại: nguyên liệu (Giao tộc, hồn nước) và nét cốt truyện chương 7 (triều rút lộ phố cổ, Lão Đò).
+  // `data-integrity.test.ts` giữ). Nhân vật GỐC Tiên Giới; đã có tranh RIÊNG (rà soát #1806). Lời thoại: nguyên liệu (Giao tộc, hồn nước) và nét cốt truyện chương 7 (triều rút lộ phố cổ, Lão Đò).
   {
     id: "tho_ren_ben_vong_xuyen",
     mapId: TRIEU_KHU_ID,
@@ -541,7 +541,7 @@ export const NPCS: NpcDef[] = [
     color: 0x5a5a6a,
   },
   // Vọng Quan (U Hồn Điện, #1663 lát 8-B1; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 5.3): thợ rèn bộ VII. Tâm trạm (2048, 3136), r 160 px; đứng bên phải tâm (+130, +30) như thợ rèn Bến Vong Xuyên (ô đi lại được, trong trạm;
-  // `u-hon-dien-vat-pham.test.ts` giữ). Nhân vật GỐC Tiên Giới; ảnh TẠM theo tông áo (B vẽ riêng sau). Lời thoại: nguyên liệu Hạt tộc và nét cốt truyện chương 8 (ải cuối, cát chuyển màu tím).
+  // `u-hon-dien-vat-pham.test.ts` giữ). Nhân vật GỐC Tiên Giới; đã có tranh RIÊNG (rà soát #1806). Lời thoại: nguyên liệu Hạt tộc và nét cốt truyện chương 8 (ải cuối, cát chuyển màu tím).
   {
     id: "tho_ren_vong_quan",
     mapId: U_HON_DIEN_ID,
@@ -559,7 +559,7 @@ export const NPCS: NpcDef[] = [
     color: 0x8a6a3a,
   },
   // Tiểu Phong Quan (Kiếm Trạch, #1703 lát 9-B1; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 5.3): thợ rèn bộ VIII. Tâm trạm (2048, 3136), r 160 px; đứng bên phải tâm (+130, +30) như các thợ rèn trước (ô đi lại được, trong trạm: `data-integrity.test.ts` giữ).
-  // Nhân vật GỐC Tiên Giới; ảnh TẠM theo tông áo (B vẽ riêng sau). Lời thoại: nguyên liệu (kiếm gãy, khôi lỗi, âm binh) và nét cốt truyện chương 9 (kiếm của liên quân rơi lên bờ, kiếm nào cũng gãy ở mũi).
+  // Nhân vật GỐC Tiên Giới; đã có tranh RIÊNG (vẽ lại ở #1806 lô 1: đầu trọc bịt mắt, kiếm gãy trên đe). Lời thoại: nguyên liệu (kiếm gãy, khôi lỗi, âm binh) và nét cốt truyện chương 9 (kiếm của liên quân rơi lên bờ, kiếm nào cũng gãy ở mũi).
   {
     id: "tho_ren_tieu_phong_quan",
     mapId: KIEM_TRACH_ID,
