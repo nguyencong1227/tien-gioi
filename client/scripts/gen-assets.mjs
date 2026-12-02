@@ -6490,11 +6490,11 @@ function drawNpcSprite(id) {
       prop: "ledger",
       head: "wingcap",
     },
-    // Thợ rèn Hàn Vân Trạm (M7.5c; vẽ lại 02/12 ở #1806 lô 3: trước đây cùng khuôn búa nhỏ + búi tóc với thợ rèn Vọng Sương, chỉ đổi màu): khăn len trùm đầu xanh khói chống gió núi, tạp dề da xám than, búa nhỏ
+    // Thợ rèn Hàn Vân Trạm (M7.5c; vẽ lại 02/12 ở #1806 lô 3: trước đây cùng khuôn búa nhỏ + búi tóc với thợ rèn Vọng Sương, chỉ đổi màu): khăn len trùm đầu xanh khói chống gió núi, tạp dề da xám than, búa nhỏ, râu xám bạc (nit của A ở #1811: râu tối cùng hai vệt trim xanh nhạt trên ngực thành một tấm có sọc, khó đọc là râu)
     tho_ren_han: {
       robe: 0x6a3f4a,
       trim: 0x9fd0ea,
-      hair: 0x2c3a4a,
+      hair: 0xa4adb8,
       beard: true,
       prop: "hammer",
       head: "shawl",

@@ -1,6 +1,7 @@
 // Không có hai NPC nào CÙNG MỘT KHUÔN chỉ đổi màu (#1806, 75-B4 lô 1; `docs/RA_SOAT_TAI_SAN.md` mục 6.3). Rà soát 02/12/2026 thấy hai cặp NPC chương 5-10 cùng một hình, chỉ đổi màu áo / chỏm
 // (Ngô Cự ~ Lỗ Trọng: mũ sắt + giáo; Mặc Lão Thiết ~ Đoạn Lão Thiết: băng trán + búa lớn) mà `npc-chuong-5-6-sprites.test.ts` KHÔNG bắt được vì nó chỉ so băm điểm ảnh (đổi màu là băm khác).
 // Ở đây so DÃY CHỈ SỐ MÀU của từng khung `npc-*`: mỗi điểm ảnh gán chỉ số theo thứ tự màu xuất hiện lần đầu (trong suốt là -1), hai khung có dãy y hệt nghĩa là cùng hình, chỉ khác bảng màu.
+// Quét CẢ atlas (mọi bản đồ), không chỉ chương 5-10, nên NPC mới cùng khuôn ở đâu cũng đỏ.
 // Khung BÍ DANH (cùng toạ độ trong atlas, vd `npc-lao_do_ben_cuoi` = `npc-lao_do`: cùng một người đứng ở hai bản đồ) chỉ tính MỘT lần.
 import fs from "node:fs";
 import zlib from "node:zlib";
@@ -77,12 +78,6 @@ describe("shapeKey (hàm đo)", () => {
   });
 });
 
-/**
- * Nhóm cũ cùng khuôn (id không có tiền tố `npc-`, đã sắp xếp) còn nợ. RỖNG từ #1806 lô 3b (02/12/2026): hai nhóm cũ (thợ rèn Vọng Sương ~ Hàn Vân; Thủ môn ~ trạm trưởng Vọng Sương ~ trạm trưởng Hàn Vân)
- * đã vẽ lại. NPC mới cùng khuôn với NPC khác là ĐỎ: đừng thêm vào đây, hãy cho NPC mới dáng đầu / đạo cụ riêng (`cfg.head` / `cfg.prop` ở `drawNpcSprite`).
- */
-const KNOWN_SAME_SHAPE: string[][] = [];
-
 describe("mỗi NPC một khuôn riêng", () => {
   const sheet = decode(read("atlas.png"));
   const npcFrames = Object.entries(atlas.frames).filter(([n]) => n.startsWith("npc-"));
@@ -113,11 +108,10 @@ describe("mỗi NPC một khuôn riêng", () => {
       .filter((v) => v.length > 1)
       .map((v) => v.map((n) => n.replace(/^npc-/, "")).sort())
       .sort((a, b) => a[0].localeCompare(b[0]));
-    // Cái thang: nhóm CŨ ngoài phạm vi #1806 (NPC chương 2-4 có từ M6 / M7, xem mục 6.3 của RA_SOAT_TAI_SAN) được ghi nhận ở đây; NPC MỚI cùng khuôn là ĐỎ, vẽ lại một nhóm cũ thì
-    // danh sách này phải THU HẸP (ca này đỏ nếu còn ghi nhóm đã hết trùng), để nợ chỉ giảm.
+    // Nợ cũ (hai nhóm ở chương 2-4: thợ rèn Vọng Sương ~ Hàn Vân; Thủ môn ~ trạm trưởng Vọng Sương ~ trạm trưởng Hàn Vân) đã vẽ lại hết ở #1806 lô 3a / 3b (02/12/2026): từ đó KHÔNG còn danh sách cho phép.
     expect(
       dup,
-      "nhóm NPC cùng khuôn chỉ đổi màu khác danh sách đã biết: NPC mới phải có dáng đầu / đạo cụ riêng (cfg.head / cfg.prop ở drawNpcSprite); vẽ lại nhóm cũ thì xoá khỏi KNOWN_SAME_SHAPE",
-    ).toEqual(KNOWN_SAME_SHAPE);
+      "nhóm NPC cùng khuôn chỉ đổi màu: NPC mới phải có dáng đầu / đạo cụ riêng (cfg.head / cfg.prop ở drawNpcSprite), đừng chỉ đổi màu một NPC cũ",
+    ).toEqual([]);
   });
 });

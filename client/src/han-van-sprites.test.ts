@@ -257,6 +257,9 @@ describe("NPC Hàn Vân / Vọng Sương có dáng RIÊNG (#1806 lô 3: thợ r�
       60,
     );
     expect(countColor("npc-tho_ren_han", 0x3a4a5a), "tạp dề da").toBeGreaterThanOrEqual(60);
+    expect(countColor("npc-tho_ren_han", 0xa4adb8, [15, 25]), "râu xám bạc").toBeGreaterThanOrEqual(
+      12,
+    );
     expect(countColor("npc-tho_ren_suong", 0x6a8ab0), "Vọng Sương không có khăn").toBe(0);
     expect(countColor("npc-tho_ren_suong", 0x3a4a5a), "Vọng Sương không có tạp dề").toBe(0);
   });

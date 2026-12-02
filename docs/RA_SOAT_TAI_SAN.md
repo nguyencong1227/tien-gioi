@@ -426,15 +426,15 @@ Kiểm: mỗi gói có đủ khung của mọi loài trong `kinds` (46 loài, 10
 
 34 / 34 NPC có khung `npc-<id>` 36x42 ở atlas chính (không ai thiếu khung, không ai dùng thân Wuxia: ba thân gói riêng hiện chỉ là `duoc_su`, `lai_buon`, `lai_buon_suong`, không thuộc chương 5-10). 0 cặp trùng hệt.
 
-| Cặp cùng khuôn (chỉ đổi màu áo / chỏm) | Bản đồ (chương) | Giống nhau | Khác nhau |
+| Cặp cùng khuôn (trước #1808; chỉ đổi màu áo / chỏm) | Bản đồ (chương) | Giống nhau | Khác nhau |
 |---|---|---|---|
 | **Ngô Cự** `quan_uy_tuyet_dao` ~ **Lỗ Trọng** `do_uy_uy_van` | `lang_hoang` (5) ~ `uy_van` (6) | mũ sắt, mặt, râu, giáo, dáng áo, đai | áo xanh + chỏm xanh ~ áo đỏ + chỏm đỏ |
 | **Mặc Lão Thiết** `tho_ren_uy_van` ~ **Đoạn Lão Thiết** `tho_ren_tieu_phong_quan` | `uy_van` (6) ~ `kiem_trach` (9) | mũ vành, mặt, râu, búa lớn, dáng áo | áo tím + vàng ~ áo xám |
 
-- **Ngoài phạm vi chương 5-10 (lộ ra khi đo TOÀN BỘ khung `npc-*`, không chỉ 34 người này):** thêm hai nhóm cũ cũng cùng khuôn đổi màu: thợ rèn Âm Sương `tho_ren_suong` ~ Hàn Vân `tho_ren_han` (cùng dáng búa nhỏ, khác màu áo / tóc) và ba lão cầm đèn lồng `thu_mon` ~ `tram_truong` ~ `tram_truong_han`. Không thuộc #1806; PR lô 1 (#1808) ghi chúng vào danh sách đã biết của ca canh, vẽ lại nhóm nào thì xoá nhóm đó.
+- **Ngoài phạm vi chương 5-10 (lộ ra khi đo TOÀN BỘ khung `npc-*`, không chỉ 34 người này):** thêm hai nhóm cũ cũng cùng khuôn đổi màu: thợ rèn Âm Sương `tho_ren_suong` ~ Hàn Vân `tho_ren_han` (cùng dáng búa nhỏ, khác màu áo / tóc) và ba lão cầm đèn lồng `thu_mon` ~ `tram_truong` ~ `tram_truong_han`. Không thuộc #1806; lúc đo, ca canh của #1808 ghi chúng vào danh sách đã biết. **Nay đã vẽ lại hết:** thợ rèn ở #1811, ba lão cầm đèn lồng ở #1813; danh sách đã biết rỗng nên ca canh đã bỏ danh sách và đòi 0 nhóm.
 - **Bí danh có chủ ý:** `npc-lao_do_ben_cuoi` dùng khung của `npc-lao_do` (Lão Đò xuất hiện ở Triều Khư và Thiên Môn Hạ, cùng một người). Không tính là mượn.
-- **Đã có tranh riêng (hàng B1 ghi nhầm là còn tạm):** **Chu Bách Lượng** `lai_buon_tuyet_dao` (mũ nỉ rộng vành, lông chim đỏ, gùi hàng) và **Đồng Lão Thiết** `tho_ren_tuyet_dao` (mũ lông trắng, búa nhỏ + kìm kẹp sắt nung); cũng như Hải / Sa / Băng Lão Thiết (mỗi thợ một mũ và một búa khác) và các NPC còn lại: mọi NPC trong 34 đều có hình riêng trừ hai cặp ở bảng trên. Test `client/src/npc-chuong-5-6-sprites.test.ts` canh 12 NPC chương 5-6; **không** có test nào canh "hai NPC cùng khuôn" (hai cặp trên qua vì màu khác).
-- **Chú thích cũ trong dữ liệu:** `shared/src/npcs.ts` còn ghi "Ảnh TẠM (B vẽ riêng sau)" cho Đồng Lão Thiết (dòng 241: "tái dùng ảnh thợ rèn Hàn Vân") và cho Ngô Cự / Chu Bách Lượng / Đỗ Thập Tam Nương (dòng 264); cả bốn đã có tranh riêng. Sửa chú thích đó phải đi PR riêng chỉ `shared/` (A / dev khác duyệt), nên lát này không đụng.
+- **Đã có tranh riêng (hàng B1 ghi nhầm là còn tạm):** **Chu Bách Lượng** `lai_buon_tuyet_dao` (mũ nỉ rộng vành, lông chim đỏ, gùi hàng) và **Đồng Lão Thiết** `tho_ren_tuyet_dao` (mũ lông trắng, búa nhỏ + kìm kẹp sắt nung); cũng như Hải / Sa / Băng Lão Thiết (mỗi thợ một mũ và một búa khác) và các NPC còn lại: mọi NPC trong 34 đều có hình riêng trừ hai cặp ở bảng trên. Test `client/src/npc-chuong-5-6-sprites.test.ts` canh 12 NPC chương 5-6 nhưng chỉ so băm điểm ảnh, nên TRƯỚC #1808 không test nào canh "hai NPC cùng khuôn" (hai cặp trên qua vì màu khác); từ #1808 `client/src/npc-khong-cung-khuon.test.ts` canh bằng dãy chỉ số màu trên cả atlas.
+- **Chú thích cũ trong dữ liệu (lúc đo):** `shared/src/npcs.ts` ghi "Ảnh TẠM (B vẽ riêng sau)" ở tám chỗ (Đồng Lão Thiết, Ngô Cự / Chu Bách Lượng / Đỗ Thập Tam Nương, Đoan Mộc Thu / Lạc Thanh Sơn, cả trạm Uy Vân Kinh, Mặc / Hải / Sa / Đoạn Lão Thiết) dù đã có tranh riêng. **Đã sửa ở #1809** (A, PR `shared/` riêng chỉ đổi dòng `//`).
 
 ### 6.4 Icon vật phẩm (61 icon + 19 kinh quyển): 0 hình mượn
 
