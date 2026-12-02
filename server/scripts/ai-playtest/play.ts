@@ -32,6 +32,7 @@ import {
 } from "./server-spawn";
 import { chapterRoute } from "./chuong-map";
 import { selectSteps, splitList } from "./select";
+import { scaleTimeout, slowFrameMs, slowFrameSource } from "./slow-frame";
 import {
   DEFAULT_VIEWPORTS,
   validateManifest,
@@ -54,6 +55,8 @@ import {
 
 /** Hệ số giả CPU chậm (`--cpu-throttle N`); 1 = không giả. Đặt ở `main`, đọc ở `PlayTab.setViewport`. */
 let CPU_THROTTLE = 1;
+/** Số ms bận mỗi khung (`--slow-frame <ms>` / `TG_SLOW_FRAME_MS`); 0 = tắt. Đặt ở `main`, đọc ở `PlayTab.seedIdentity`. */
+let SLOW_FRAME_MS = 0;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../../..");
@@ -186,7 +189,8 @@ class PlayTab {
     return r.result?.result?.value;
   }
 
-  async waitFor(expr: string, label: string, timeout = 12000) {
+  async waitFor(expr: string, label: string, baseTimeout = 12000) {
+    const timeout = scaleTimeout(baseTimeout, CPU_THROTTLE); // giả CPU chậm thì hạn chờ nhân hệ số (CI: giữ nguyên)
     const end = Date.now() + timeout;
     while (Date.now() < end) {
       try {
@@ -221,6 +225,10 @@ class PlayTab {
     // CHỈ localStorage: `Page.addScriptToEvaluateOnNewDocument` chạy khi `documentElement` còn null
     // (trước khi `<html>` parse) → đụng `dataset` sẽ ném TypeError. `data-input` do client tự đặt
     // ("mouse" trong headless vì `pointer: coarse` = false), khớp pattern đã kiểm của e2e-ban-phim.ts.
+    if (SLOW_FRAME_MS > 0)
+      await this.send("Page.addScriptToEvaluateOnNewDocument", {
+        source: slowFrameSource(SLOW_FRAME_MS),
+      });
     await this.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `localStorage.setItem("tg_newbie_guide_dismissed","1");
         localStorage.setItem("tien-gioi:name",${JSON.stringify(name)});
@@ -497,7 +505,8 @@ async function walkToPoint(
   opts: { timeout?: number; nearPx?: number; until?: () => Promise<boolean> } = {},
 ): Promise<void> {
   const nearPx = opts.nearPx ?? 26;
-  const deadline = Date.now() + (opts.timeout ?? 20000);
+  const timeout = scaleTimeout(opts.timeout ?? 20000, CPU_THROTTLE); // như waitFor: giả CPU chậm thì nhân hạn
+  const deadline = Date.now() + timeout;
   let held: readonly KeySpec[] = [];
   const releaseAll = async () => {
     for (const k of held) await tab.up(k);
@@ -521,7 +530,7 @@ async function walkToPoint(
       await sleep(80);
     }
     await releaseAll();
-    if (!arrived) throw new Error(`không đi tới được ${label} trong ${opts.timeout ?? 20000}ms`);
+    if (!arrived) throw new Error(`không đi tới được ${label} trong ${timeout}ms`);
   } catch (err) {
     await releaseAll();
     throw err;
@@ -810,7 +819,7 @@ function finalChoiceStep(): StepDef {
 
 const FINAL_CHOICE_STEPS: StepDef[] = [finalChoiceStep()];
 
-const STEPS: StepDef[] = [
+export const STEPS: StepDef[] = [
   {
     id: "enter-game",
     scenario: "enter",
@@ -1042,6 +1051,7 @@ async function main() {
   };
   const fmt = runArgs.png ? "png" : "jpeg";
   CPU_THROTTLE = Math.max(1, Number(argVal(args, "cpu-throttle") ?? "1") || 1);
+  SLOW_FRAME_MS = slowFrameMs(args, process.env);
 
   const outDir = path.resolve(repoRoot, runArgs.out);
   const outShots = path.join(outDir, "shots");
