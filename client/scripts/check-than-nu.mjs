@@ -299,6 +299,16 @@ async function main() {
           (await botPrefix()) === "other-nu",
           `[3] người chơi khác nữ: other-nu (${await botPrefix()})`,
         );
+        // Hoạt ảnh ĐANG PHÁT cũng phải là của bộ nữ: chỉ kiểm tiền tố thì bỏ lời gọi `updatePlayerAnim` của người khác (dòng nối trong `syncPlayers`) vẫn xanh (A, bài học #1641 / #1650)
+        const botAnimKey = () =>
+          evalJs(
+            `window.__scene.players.get(${JSON.stringify(botId)})?.sprite.anims.currentAnim?.key ?? null`,
+          );
+        await until(async () => /^other-nu-/.test((await botAnimKey()) ?? ""), 8000);
+        check(
+          /^other-nu-/.test((await botAnimKey()) ?? ""),
+          `[3b] người chơi khác nữ: hoạt ảnh đang phát là của bộ nữ (${await botAnimKey()})`,
+        );
         await setGender(0, botId);
         await until(async () => (await botPrefix()) === "other", 8000);
         check((await botPrefix()) === "other", "[3] bot đổi lại nam: về chibi other");
@@ -347,6 +357,28 @@ async function main() {
         sl.some((k) => /^me-nu-slash-/.test(k ?? "")) &&
           /^me-nu-idle-/.test(sl[sl.length - 1] ?? ""),
         `[4] đánh: hoạt ảnh chém nữ rồi về đứng (${sl.join(" -> ")})`,
+      );
+      // [4b] đánh bằng ĐƯỜNG THẬT: `slashKeys` ở trên TỰ đặt `slashUntil` nên không bao giờ đi qua hàm chém; bỏ dòng đặt `slashUntil` ở `slash()` vẫn xanh. Ở đây gọi chính `sc.slash()`
+      // (như phím J) và kiểm cả việc HÀM tự đặt `slashUntil` lẫn hoạt ảnh chém rồi về đứng.
+      const real = await evalJs(`new Promise((resolve) => {
+        const sc = window.__scene, e = sc.players.get(sc.sid), t0 = sc.time.now, seen = [];
+        sc.nextSlash = 0;
+        e.slashUntil = 0;
+        sc.slash(0);
+        const setByCode = e.slashUntil > t0;
+        const tick = () => {
+          const key = e.sprite.anims.currentAnim ? e.sprite.anims.currentAnim.key : null;
+          if (seen[seen.length - 1] !== key) seen.push(key);
+          if (sc.time.now - t0 >= 700) return resolve(JSON.stringify({ setByCode, seen }));
+          requestAnimationFrame(tick);
+        };
+        tick();
+      })`).then((v) => JSON.parse(v));
+      check(real.setByCode === true, "[4b] sc.slash() tự đặt slashUntil (không đặt tay)");
+      check(
+        real.seen.some((k) => /^me-nu-slash-/.test(k ?? "")) &&
+          /^me-nu-idle-/.test(real.seen[real.seen.length - 1] ?? ""),
+        `[4b] đánh bằng đường thật: hoạt ảnh chém nữ rồi về đứng (${real.seen.join(" -> ")})`,
       );
 
       await evalJs(

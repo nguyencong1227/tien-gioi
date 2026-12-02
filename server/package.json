@@ -95,6 +95,7 @@
     "e2e:craft-ui": "node ../client/scripts/check-craft-ui.mjs",
     "e2e:npc-portrait": "node ../client/scripts/check-npc-portrait.mjs",
     "e2e:chan-dung-xianxia": "node ../client/scripts/check-chan-dung-xianxia.mjs",
+    "e2e:than-nu": "node ../client/scripts/check-than-nu.mjs",
     "e2e:skill-bar": "node ../client/scripts/check-skill-bar.mjs",
     "e2e:limbo-dream": "node ../client/scripts/check-limbo-dream.mjs",
     "e2e:limbo-confirm": "node ../client/scripts/check-limbo-confirm.mjs",
