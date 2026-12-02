@@ -277,10 +277,13 @@ async function main() {
       );
 
       // 5) Bị đánh (mình): nén dọc mạnh hơn đánh (~0,88), ưu tiên hơn đánh, rồi về 1
+      // Bước 4 vừa đặt `slashUntil` theo đồng hồ ẢO (t0 + 220) rồi vòng lặp thật đặt lại `sc.time.now` về giờ thật: nếu chưa trôi >= 220 ms thật giữa hai bước thì `slashUntil` còn ở tương lai và hoạt ảnh bị
+      // đánh chờ đòn đánh xong (`markPlayerHurt`, nit A #346) => cửa sổ 450 ms mất ~200 ms đầu, độ nén chỉ tới 0,918 (chập chờn ~40 % lượt, đo 12 / 12 lượt trên main). Bước này đo độ nén của BỊ ĐÁNH, không phải
+      // luật hoãn (check-anim [5] giữ luật hoãn), nên xoá `slashUntil` để hai bước độc lập theo thời gian thật.
       a = await sample(
         ME,
         450,
-        `sc.onDmg({ target: sc.sid, amount: 7, x: sc.predX, y: sc.predY - 20, toPlayer: true })`,
+        `${ME}.slashUntil = 0; sc.onDmg({ target: sc.sid, amount: 7, x: sc.predX, y: sc.predY - 20, toPlayer: true })`,
       );
       const [hsy] = range(a, 2);
       check(
