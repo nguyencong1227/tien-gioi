@@ -76,6 +76,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:map-zoom": 23,
   "e2e:fx": 21,
   "e2e:npc-portrait": 21,
+  "e2e:chan-dung-xianxia": 19, // 17,3-19,0 s ở 5 lượt CI no_retry (#1796)
   "e2e:quest-reward": 20,
   "e2e:tong-mon": 19,
   "e2e:bi-canh-nga": 18,
