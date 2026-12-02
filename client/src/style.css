@@ -209,6 +209,16 @@ body:has(#login:not([hidden])) {
   background: #fffaf0;
   cursor: pointer;
 }
+/* Ảnh xem trước thân Nam / Nữ (cắt từ atlas, cỡ thật 1:1, điểm ảnh vuông); ẩn tới khi gói về, thiếu gói thì ô chỉ còn chữ */
+.gender-preview {
+  display: inline-block;
+  flex: none;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.gender-preview[hidden] {
+  display: none;
+}
 #login .gender-opt input {
   width: auto;
   min-height: 0;
