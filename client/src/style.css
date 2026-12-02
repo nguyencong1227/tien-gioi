@@ -177,6 +177,55 @@ body:has(#login:not([hidden])) {
 .auth-pass-toggle:hover {
   opacity: 1;
 }
+/* Chọn giới tính lúc tạo nhân vật (NV-02): hai ô to >= 44 px, ô đang chọn tô đỏ như nút chính */
+.gender-pick {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.gender-pick legend {
+  width: 100%;
+  padding: 0 0 6px;
+  font-size: var(--fs-13);
+  line-height: 1.4;
+  opacity: 0.85;
+  text-align: left;
+}
+.gender-pick:has(legend) {
+  flex-wrap: wrap;
+}
+#login .gender-opt {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid #b9a77e;
+  border-radius: 6px;
+  background: #fffaf0;
+  cursor: pointer;
+}
+#login .gender-opt input {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--red);
+}
+#login .gender-opt:has(input:checked) {
+  background: var(--red);
+  border-color: var(--red);
+  color: #f6e7c4;
+  font-weight: 700;
+}
+#login .gender-opt:has(input:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
 .auth-btn-primary {
   width: 100%;
   min-height: 44px;
@@ -942,12 +991,12 @@ html[data-input="touch"] .mm-foot small {
   border-bottom: 1px solid var(--line);
   padding-bottom: 6px;
 }
-/* Chân dung NPC (ảnh AI 1:1, npc-portrait.ts): chỉ hiện khi ảnh đã tải xong; nhỏ hơn ở điện thoại ngang thấp để hộp thoại không cao thêm nhiều */
+/* Chân dung NPC (ảnh vuông 1:1: ảnh AI hoặc chân dung Xianxia CC0 128 px, 64 px CSS = 1:1 ở màn mật độ 2; npc-portrait.ts): chỉ hiện khi ảnh đã tải xong; nhỏ hơn ở điện thoại ngang thấp để hộp thoại không cao thêm nhiều */
 .dlg-head > .dlg-npc-art {
   display: block;
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
   margin-right: 10px;
   object-fit: cover;
   border-radius: 8px;
@@ -964,8 +1013,8 @@ html[data-input="touch"] .mm-foot small {
 }
 @media (max-height: 420px) {
   .dlg-head > .dlg-npc-art {
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     margin-right: 8px;
   }
 }

@@ -45,6 +45,7 @@ npm run ai-playtest -w server -- --ambush                          # bật AMBUS
 | `--out <dir>` | Thư mục kết quả (mặc định `tmp/ai-playtest/<ngày>-<sha ngắn>/`, đã bỏ qua git). |
 | `--png` | Ảnh chụp PNG thay JPEG q85 (mặc định JPEG để nhẹ cho bước AI đọc). |
 | `--ambush` | Dựng server thử với `AMBUSH=on` (cho bước gặp chặn đường, mục 52). |
+| `--slow-frame <ms>` | Khung chậm: mỗi `requestAnimationFrame` làm bận luồng chính trang `ms` ms (`slow-frame.ts`, cùng cách `client/scripts/slow-frame.mjs`; hoặc biến môi trường `TG_SLOW_FRAME_MS`). Khác `--cpu-throttle` (hệ số): ở đây khung DÀI ra đúng ms. Dải cần thử cho phần giữ W / đứng im: 25-50 ms (#1780). |
 | `--cpu-throttle <N>` | Giả CPU chậm N lần (`Emulation.setCPUThrottlingRate`): khung chậm, bộ hẹn giờ trễ; dùng để thử một bước ở nhiều tốc độ khung trước khi nối nightly (#1469). Mặc định 1 = không giả. |
 
 ### Tài nguyên & dọn dẹp
@@ -56,6 +57,36 @@ npm run ai-playtest -w server -- --ambush                          # bật AMBUS
   **không** `pkill -f` theo tên). Không để cổng nào chiếm sau khi xong.
 
 ---
+
+### Nối nightly (#1780)
+
+`e2e:all` (nightly, `.github/workflows/e2e.yml`) nhặt MỌI script `e2e:*` của `server/package.json`, mà bộ đầy đủ (~40 lượt bước x khung) vượt hạn chờ chung, nên chia hai script theo `--scenario`:
+
+| Script | Nhóm (`--scenario`) | Lượt bước | Đo CI | Sàn hạn chờ (`SCRIPT_TIMEOUT_SEC`) |
+|---|---|---|---|---|
+| `e2e:ai-playtest-chuong` | `travel,dialogs` (sáu bản đồ chương 5-10 + hộp Cánh cửa trời) | 15 | 137-166 s | 420 s |
+| `e2e:ai-playtest-khung` | `enter,move,panels,quests` (vào game, di chuyển, 6 bảng, nhiệm vụ nhập thế) | 25 | 137-171 s | 420 s |
+
+Nhóm của từng script ở MỘT nguồn `nightly-groups.ts`; `nightly-groups.test.ts` canh: mọi nhóm `scenario` của `STEPS` thuộc ĐÚNG MỘT script (thêm bước thuộc nhóm mới mà quên nối nightly, hay chạy hai lần => đỏ), `package.json` khớp bảng, mỗi script có chi phí shard + sàn hạn chờ.
+
+Ảnh ra `tmp/ai-playtest/<ngày>-<sha>/` (đã `.gitignore`, nightly không upload). Bước đỏ => `play.ts` thoát 1 => `e2e:all` báo ĐỎ (mã thoát: mục 1). Chi phí chia shard ở `server/scripts/shard-costs.ts`.
+
+#### Ma trận khung chậm / CPU chậm (điều kiện nối nightly của A, #1780)
+
+Mỗi ô = 3 lượt, MỘT lõi (`taskset -c`), hai script đo riêng (`chuong` lõi 0, `khung` lõi 1), tối đa HAI làn song song (A dặn 12:14, tránh làm máy tải thêm); log lượt đỏ được GIỮ để đọc `STEP ERROR`.
+
+| Cờ | `chuong` (15 lượt bước) | `khung` (25 lượt bước) |
+|---|---|---|
+| `--slow-frame` 25 / 35 / 50 ms (dải 28-45 ms đo được ở máy thật) | 3 / 3 xanh mỗi mức | 3 / 3 xanh mỗi mức |
+| `--cpu-throttle` 1 | 3 / 3 (125-128 s) | 3 / 3 (150-154 s) |
+| `--cpu-throttle` 2 | 3 / 3 (131-133 s) | 3 / 3 (152-159 s) |
+| `--cpu-throttle` 4 | 3 / 3 (144 s) | 3 / 3 (173-175 s) |
+| `--cpu-throttle` 6 | 3 / 3 (160-163 s) | 3 / 3 (195-196 s) |
+| `--cpu-throttle` 8 | 3 / 3 (182-184 s) | 3 / 3 (210-216 s) |
+
+Số liệu `--cpu-throttle` là SAU sửa hạn chờ (30 / 30 lượt xanh, 0 finding; tải máy lúc đo 1-16 vì máy vừa khởi động lại, KHÔNG phải tải 40+); số liệu `--slow-frame` đo ở tải 27+ với bốn làn song song (18 / 18 xanh).
+
+**Trước sửa** (cùng bốn làn, tải 27-55): `--cpu-throttle` đỏ 5 / ~33 lượt ở nhiều ô (chuong@1 2 / 3, khung@2 2 / 3, khung@8 1 / 3, thêm khung@4 và khung@6 mỗi ô một lượt đỏ); mọi lượt đỏ giữ log đều đỏ ở MỘT bước `quest-nhap-the`: `không đi tới được Hà lão / Trưởng trấn trong 20000ms`. Nguyên nhân: `walkToPoint` (và `waitFor`) dùng hạn chờ GIỜ TƯỜNG cố định (20 s / 12 s) mà đi bộ gắn với khung; khung giả chậm N lần trên máy tải nặng đi chậm N lần nên hết hạn, không phải lỗi game. Dev A đo độc lập khung@2 một lõi tải 55: 2 / 3 đỏ đúng bước đó (#1780). Sửa: `scaleTimeout(ms, throttle)` (`slow-frame.ts`) nhân hạn chờ với hệ số `--cpu-throttle` (CI chạy throttle 1: hạn KHÔNG đổi, chỉ nới khi giả chậm; sàn 420 s của script không đổi vì lượt xanh không tốn thêm thời gian). Hàm thuần có test (`slow-frame.test.ts`); chỗ NỐI hạn vào `waitFor` / `walkToPoint` chỉ canh được bằng ma trận trên. Thật thà: hạn chờ vẫn là giờ tường nhân hệ số, chưa phải hạn "không tiến triển" (khoảng cách tới đích không giảm trong một cửa sổ) A đề nghị; nếu máy tải nặng mà CHƯA giả CPU chậm, bước đi bộ vẫn có thể hết 20 s: chưa đo ở tải 40+ sau sửa.
 
 ## 2. Kết quả đầu ra
 

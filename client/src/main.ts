@@ -56,6 +56,7 @@ import { questKind } from "./quest-log";
 import { captureEarlyMessages } from "./early-messages";
 import { dispatchMockMessage } from "./mock-dispatch";
 import { joinWithRedirect, isClientOutdatedError } from "./connection";
+import { clearPendingGender, readPendingGender } from "./gender-pick";
 import { clearToken, getToken } from "./auth";
 import { initAuthUi, switchAuthView } from "./auth-ui";
 import { setupPwa, canReloadSafely, isNativeApp, type PwaGameState } from "./pwa";
@@ -378,7 +379,9 @@ initAuthUi({
         storage: localStorage,
         token,
         name: charName,
+        gender: readPendingGender(localStorage),
       });
+      clearPendingGender(localStorage); // vào phòng thành công: từ đây giới tính do hồ sơ trên máy chủ quyết định
       if (charName) localStorage.setItem(NAME_KEY, charName);
       await start(room, mapId);
     } catch (e: any) {
@@ -404,7 +407,9 @@ initAuthUi({
         storage: localStorage,
         name,
         secret: secret(),
+        gender: readPendingGender(localStorage),
       });
+      clearPendingGender(localStorage);
       localStorage.setItem(NAME_KEY, name);
       await start(room, mapId);
     } catch (e: any) {

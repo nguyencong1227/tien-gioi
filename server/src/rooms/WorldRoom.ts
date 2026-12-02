@@ -47,13 +47,16 @@ import {
   roomNameOf,
   wrongMapMessage,
   addCoin,
+  genderCode,
   realmLabel,
+  sanitizeGender,
   type InputMsg,
   type AttackMsg,
   type SkillMsg,
   type MeditateMsg,
   type ChatMsg,
   type ChatOut,
+  type Gender,
   type JoinOptions,
   type UseItemMsg,
   type PickupMsg,
@@ -666,7 +669,7 @@ export class WorldRoom extends Room<WorldState> {
       }
       return this.resume(existing, identity);
     }
-    return this.createFresh(name, hashSecret(secret), identity);
+    return this.createFresh(name, hashSecret(secret), identity, sanitizeGender(options?.gender));
   }
 
   /**
@@ -691,7 +694,12 @@ export class WorldRoom extends Room<WorldState> {
     if (existing) return this.resume(existing, identity);
     // Hồ sơ chưa có (lần vào đầu sau khi chọn đạo hiệu): tạo ở đây. Mã bí mật ngẫu nhiên không ai biết, để không ai
     // vào hoặc nhận nhân vật này bằng đường tên + mã bí mật.
-    return this.createFresh(name, hashSecret(randomBytes(32).toString("hex")), identity);
+    return this.createFresh(
+      name,
+      hashSecret(randomBytes(32).toString("hex")),
+      identity,
+      sanitizeGender(options?.gender),
+    );
   }
 
   /**
@@ -736,7 +744,8 @@ export class WorldRoom extends Room<WorldState> {
   }
 
   /** Nhân vật mới luôn bắt đầu ở bản đồ mặc định (không tạo file ở phòng sai). */
-  private async createFresh(name: string, secretHash: string, identity: Identity) {
+  /** `gender` đã qua `sanitizeGender` ở nơi gọi: CHỈ hồ sơ mới nhận dáng từ `JoinOptions`; hồ sơ có sẵn (`resume`) không bao giờ đọc nó. */
+  private async createFresh(name: string, secretHash: string, identity: Identity, gender: Gender) {
     // Phòng bí cảnh không tạo nhân vật: người chưa có hồ sơ không thể là thành viên của run nào
     if (this.world.runId !== null || this.world.arena !== null)
       throw new ServerError(JOIN_NOT_IN_RUN, "Không có lần vào bí cảnh nào cho ngươi.");
@@ -746,6 +755,7 @@ export class WorldRoom extends Room<WorldState> {
     const fresh: SavedPlayer = {
       name,
       secretHash,
+      gender,
       realm: 0,
       tier: 0,
       exp: 0,
@@ -800,6 +810,7 @@ export class WorldRoom extends Room<WorldState> {
     const testMult = testExpMultFor(WorldRoom.testExpMult, p.name);
     if (testMult > 1) audit("test.exp_mult", { name: p.name, mult: testMult, map: this.mapId });
     p.title = wornTitle(soul.social); // danh hiệu đang đeo (M9.5), chỉ khi còn hợp lệ
+    p.gender = genderCode(sanitizeGender(save.gender)); // không tin file: thiếu / lạ = nam; gán MỘT lần, không patch lúc chơi
     this.state.players.set(client.sessionId, p);
     this.world.ctrl.set(client.sessionId, {
       testExpMult: testMult > 1 ? testMult : undefined,

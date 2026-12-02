@@ -15,6 +15,7 @@ import {
   skillOf,
   type DungeonDaily,
   type Equipment,
+  type Gender,
   type Inventory,
   type LifeSummary,
   type QuestProgress,
@@ -31,6 +32,8 @@ export interface SavedPlayer {
   exp: number;
   x?: number;
   y?: number;
+  /** Giới tính nhân vật (docs/THIET_KE_GIOI_TINH_NHAN_VAT.md): chọn MỘT LẦN lúc tạo hồ sơ, không đổi sau đó; file cũ không có = nam. Đọc bằng `sanitizeGender`, không tin giá trị trong file. */
+  gender?: Gender;
   /** Túi đồ; file cũ không có thì coi như túi trống */
   inventory?: Inventory;
   /** Sổ nhiệm vụ; file cũ không có thì coi như chưa làm gì */

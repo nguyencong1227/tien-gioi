@@ -45,6 +45,8 @@ export class Player extends Schema {
   @type("string") sect = "";
   /** Danh hiệu đang đeo (M9.5): ID NGẮN (`TITLE_ID_RE`, <= 4 ký tự), "" = không đeo; client tra `TITLES` ra chữ. Đổi chỉ khi vào phòng / đeo / gỡ (`WorldRoom.titleSet`). */
   @type("string") title = "";
+  /** Giới tính (công khai, để người khác vẽ đúng dáng): mã số = chỉ số trong `GENDERS` (`shared/src/appearance.ts`; 0 = nam, 1 = nữ). Gán MỘT lần ở `onJoin`, không đổi lúc chơi nên không tốn patch. */
+  @type("uint8") gender = 0;
   // input cuối server đã xử lý (để client đối chiếu); chỉ chủ nhân vật nhận
   @view(TAG_OWNER) @type("uint32") lastSeq = 0;
   // Đồ đang mặc (itemId, "" = trống). Công khai để mọi người thấy ngoại hình; kiểu Equipment trong shared/src/items.ts.

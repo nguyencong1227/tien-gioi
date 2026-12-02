@@ -143,7 +143,9 @@
     "thong-ke-tien-do": "tsx scripts/thong-ke-tien-do.ts",
     "do-test-chap-chon": "tsx scripts/do-test-chap-chon.ts",
     "multi-room": "tsx scripts/multi-room-load.ts",
-    "ai-playtest": "tsx scripts/ai-playtest/play.ts"
+    "ai-playtest": "tsx scripts/ai-playtest/play.ts",
+    "e2e:ai-playtest-chuong": "tsx scripts/ai-playtest/play.ts --scenario travel,dialogs",
+    "e2e:ai-playtest-khung": "tsx scripts/ai-playtest/play.ts --scenario enter,move,panels,quests"
   },
   "dependencies": {
     "@colyseus/schema": "3.0.76",

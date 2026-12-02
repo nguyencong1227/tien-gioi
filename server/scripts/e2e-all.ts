@@ -78,6 +78,7 @@ export interface ScriptResult {
  * sheet-swipe (lô 26, #1577) đo 250,5-367,0 s trên CI (5 lượt `only=sheet-swipe` đầu mã 15cf49a8, runs 46237744981 ... 46239774388 ngày 29/11; bản chưa rút số bước chạm đo 285-343 s và MỘT lượt
  * quá 480 s): nặng vì mỗi bước chạm là một vòng CDP chờ trang xử lý ở runner khung chậm, 13 tấm x 8 cú vuốt. 2,45 x 367 = 900 s > 600 nên KHÔNG được thử lại (một lượt treo ăn trọn 900 s của shard, đã tính
  * trong `shard-costs.ts`).
+ * ai-playtest-chuong / ai-playtest-khung (#1780, bộ chơi thử AI chia hai) đo 137-171 s trên CI (5 lượt `only=ai-playtest-chuong,ai-playtest-khung no_retry` trên nhánh `b/ai-playtest-nightly`, runs 46562559432 ... 46564297539, 30/11; chuong 137-166 s, khung 137-171 s): 2,45 x 171 = 420 s > 300 -> sàn 420 s (<= 600 s nên vẫn được thử lại).
  * Kịch bản có 3 x thời gian CI <= 300 s không cần dòng ở đây. Thêm kịch bản chậm mới thì thêm vào đây theo số đo CI, đừng nâng `--timeout` chung.
  */
 export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
@@ -94,6 +95,8 @@ export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
   "e2e:skills-panel": 360,
   "e2e:sell-confirm": 420,
   "e2e:sheet-swipe": 900,
+  "e2e:ai-playtest-chuong": 420,
+  "e2e:ai-playtest-khung": 420,
 };
 
 /** Kịch bản có hạn chờ thực LỚN HƠN ngưỡng này KHÔNG được thử lại: một lần treo + thử lại sẽ ăn quá `timeout-minutes` của cả shard (A ở #1458). */
