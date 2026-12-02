@@ -289,6 +289,13 @@ try {
   const g1 = await savedGender(data, "Kiem Tu Mot");
   if (g1 !== "nu") throw new Error(`hồ sơ máy chủ ghi gender=${JSON.stringify(g1)}, đáng ra "nu"`);
   step("3d", 'hồ sơ máy chủ THẬT ghi gender "nu" (client gửi, máy chủ lưu)');
+  // Hình THẬT, cả chuỗi: client chọn Nữ -> máy chủ lưu + đồng bộ `Player.gender = 1` -> client xin gói `atlas:than_xianxia` và vẽ thân NỮ Xianxia
+  await waitFor(
+    `(() => { const sc = window.__scene; const e = sc && sc.players && sc.players.get(sc.sid); return !!e && e.animPrefix === 'me-nu'; })()`,
+    10000,
+    "nhân vật Nữ được vẽ bằng thân nữ (me-nu)",
+  );
+  step("3e", "máy chủ thật đồng bộ gender 1 => client vẽ thân NỮ Xianxia (me-nu)");
 
   // 4. Mở lại tab (tải lại trang = rớt mạng bất thường): vào thẳng bằng token, không phải đăng nhập lại
   await send("Page.reload");
@@ -298,6 +305,11 @@ try {
   const g2 = await savedGender(data, "Kiem Tu Mot");
   if (g2 !== "nu")
     throw new Error(`sau khi vào lại hồ sơ đổi gender=${JSON.stringify(g2)}, đáng ra vẫn "nu"`);
+  await waitFor(
+    `(() => { const sc = window.__scene; const e = sc && sc.players && sc.players.get(sc.sid); return !!e && e.animPrefix === 'me-nu'; })()`,
+    10000,
+    "sau khi vào lại nhân vật Nữ vẫn vẽ bằng thân nữ (me-nu)",
+  );
 
   // 5. Đăng xuất -> về màn hình đăng nhập, token bị xoá; đăng nhập lại -> cùng nhân vật
   await logoutAndReload();

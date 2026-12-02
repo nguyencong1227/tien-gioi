@@ -197,6 +197,16 @@ import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } fro
 import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
+import {
+  bodyOffsets,
+  bodyPacksWanted,
+  robePackFor,
+  loadBodyAtlas,
+  packOfPersona,
+  registerBodyAnimations,
+  xianxiaMaleEnabled,
+  type BodyPack,
+} from "../gfx/body-pack";
 import { socialEnabled } from "../social-tabs";
 import { StatusTracker } from "../status-track";
 import { BAR_SLOTS, SkillTracker, aimMode, blockedToast, slotView } from "../skill-bar";
@@ -359,6 +369,8 @@ interface Entity {
   weaponVisual?: Phaser.GameObjects.Graphics;
   animPrefix?: string;
   lastEquipKey?: string;
+  /** Phần cao thêm trên đầu khi người chơi dùng thân Xianxia cao hơn chibi (`gfx/body-pack.ts`): thanh máu dời lên chừng này. 0 / thiếu = chibi. */
+  bodyExtraH?: number;
   lastBarKey?: number;
   /** Tinh anh (M7.3 bước 6, `Monster.elite`): cờ đã áp dụng + vầng sáng dưới chân (dựng lười một lần, `elite.ts`) */
   elite?: boolean;
@@ -647,6 +659,12 @@ export class WorldScene extends Phaser.Scene {
   /** Atlas quái (các gói `atlas:hoa_than`, `atlas:luyen_hu`..., `gfx/atlas-overlay.ts`): gói đang xin / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần MỖI gói). */
   private monPackAsking = new Set<string>();
   private monPackTries = new Map<string, number>();
+  /** Gói thân Xianxia (`gfx/body-pack.ts`): đang xin / số lần đã xin MỖI gói trong scene này (lỗi thì xin lại ở lần đổi bản đồ sau, tối đa 3). */
+  private bodyPackAsking = new Set<string>();
+  private bodyPackTries = new Map<string, number>();
+  /** Cờ `?than_nam=1` (lát 2, NV-01; MẶC ĐỊNH TẮT tới khi người dùng đồng ý): bật thì người chơi nam cũng dùng thân Xianxia. Đọc MỘT lần (đổi cờ phải tải lại trang). */
+  private readonly thanNamOn =
+    typeof window !== "undefined" && xianxiaMaleEnabled(window.location.search);
   /** Số lần đã làm mờ chuyển từ nền cũ sang lớp hình (công khai cho script kiểm `?debug`). */
   visualFades = 0;
   /** Ánh sáng môi trường + vignette (M5.3 #332 bước 2b): hai ảnh phủ cố định theo màn hình, hiện theo hồ sơ chất lượng. */
@@ -705,6 +723,8 @@ export class WorldScene extends Phaser.Scene {
     this.prefetchPacks();
     // Bản đồ có gói quái vẽ riêng (Hóa Thần, Luyện Hư...): xin gói ngay (thiếu thì quái dùng hình mượn ở atlas chính, không treo)
     for (const pack of packsOfMap(this.map.def.id)) this.wantMonsterPack(pack);
+    // Thân người chơi Xianxia (thân nữ): xin MỘT lần lúc vào phòng bất kể giới tính của mình (thiếu gói thì mọi người giữ dáng chibi, không treo)
+    this.wantBodyPack();
     // Nền từ gói riêng (mục 63): xin gói, nạp dải ô khi sẵn sàng (kể cả về muộn) rồi dựng lại nền MỘT lần; không có gói thì không làm gì
     this.refreshPrivateTileset();
     // Lớp hình Tiled (S3b): gói `map:<id>` có `visual.json` + ảnh tileset thì vẽ thay lớp ô cũ; về muộn thì dựng lại MỘT lần
@@ -2470,6 +2490,45 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * Xin các gói thân người chơi Xianxia (`atlas:than_xianxia` luôn; `atlas:than_xianxia_nam` chỉ khi cờ `?than_nam` bật). Không chặn gì: thiếu gói thì người chơi giữ dáng chibi (`playerLook` lùi về).
+   * Mỗi gói một lần xin tại một thời điểm; lỗi thì lần đổi bản đồ sau xin lại (tối đa 3 lần mỗi gói). Đã có texture thì thôi.
+   */
+  private wantBodyPack() {
+    this.wantPacks(bodyPacksWanted(this.thanNamOn));
+  }
+
+  /** Xin một danh sách gói thân / áo (cùng luật: mỗi gói một lần tại một lúc, tối đa 3 lần, đã có texture thì thôi). */
+  private wantPacks(list: readonly BodyPack[]) {
+    for (const pack of list) {
+      const tries = this.bodyPackTries.get(pack.name) ?? 0;
+      if (this.bodyPackAsking.has(pack.name) || tries >= 3 || this.textures.exists(pack.key))
+        continue;
+      this.bodyPackAsking.add(pack.name);
+      this.bodyPackTries.set(pack.name, tries + 1);
+      void packs()
+        .ensure(pack.packId)
+        .then((res) => {
+          this.bodyPackAsking.delete(pack.name);
+          if (!this.sys.isActive()) return;
+          if (res === "loaded" || res === "cached") this.applyBodyPack(pack);
+        });
+    }
+  }
+
+  /** Gói đã sẵn sàng: nạp texture atlas, dựng hoạt ảnh các bộ trong gói, rồi làm mới ngoại hình MỌI người chơi đang có mặt (người đã vào trước khi gói về đổi từ chibi sang thân mới). */
+  private applyBodyPack(pack: BodyPack) {
+    const p = packs();
+    const imageUrl = p.fileUrl(pack.packId, pack.image);
+    const jsonUrl = p.fileUrl(pack.packId, pack.json);
+    if (!imageUrl || !jsonUrl) return;
+    loadBodyAtlas(this, pack, imageUrl, jsonUrl, (ok) => {
+      if (!ok || !this.sys.isActive()) return;
+      registerBodyAnimations(this.anims, this.textures, pack);
+      for (const e of this.players.values()) e.lastEquipKey = undefined; // `applyPlayerEquip` chọn lại ngoại hình ở lần cập nhật kế
+    });
+  }
+
   /** Lúc rảnh sau khi vào một bản đồ: tải trước gói `icons` và gói các bản đồ kề (chỉ khi mạng 4g, không tiết kiệm dữ liệu; `packs.ts`). */
   private prefetchPacks() {
     const p = packs();
@@ -2517,6 +2576,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncAudioZone();
     this.prefetchPacks();
     for (const pack of packsOfMap(newMap.def.id)) this.wantMonsterPack(pack);
+    this.wantBodyPack();
   }
 
   public attachRoom(room: Room) {
@@ -3632,10 +3692,16 @@ export class WorldScene extends Phaser.Scene {
     const animKey = playerAnimKey(prefix, state, dir);
     // Giảm chuyển động: gục KHÔNG phát 4 khung đổ xuống, chỉ hiện thẳng khung xác nằm lại (nit của A ở #346)
     const deadFrame = `${prefix}-die-${PLAYER_DIE_FRAMES - 1}`;
-    if (state === "die" && animReducedMotion() && this.textures.get(ATLAS_KEY).has(deadFrame)) {
+    const deadTex = packOfPersona(prefix)?.key ?? ATLAS_KEY; // khung xác của thân Xianxia nằm trong gói của bộ đó, không ở atlas chính
+    if (
+      state === "die" &&
+      animReducedMotion() &&
+      this.textures.exists(deadTex) &&
+      this.textures.get(deadTex).has(deadFrame)
+    ) {
       if (e.sprite.frame.name !== deadFrame) {
         e.sprite.anims.stop();
-        e.sprite.setFrame(deadFrame);
+        e.sprite.setTexture(deadTex, deadFrame);
       }
       e.sprite.setFlipX(false);
     } else if (this.anims.exists(animKey)) {
@@ -3661,9 +3727,17 @@ export class WorldScene extends Phaser.Scene {
     e.lastEquipKey = equipKey;
 
     // 1. Pháp bào + giới tính: ưu tiên bộ frame vẽ sẵn trong atlas (robe-<id>[-nu]), không có thì thân (me[-nu]) nhuộm màu; thiếu ảnh nữ thì lùi về dáng nam
-    const look = playerLook(who, robe, gender, (k) => this.anims.exists(k));
+    // Áo có bản vẽ Xianxia (gói tải lười): xin khi thấy người NỮ (hoặc NAM khi cờ thân nam bật) mặc áo đó; về thì `applyBodyPack` làm mới ngoại hình
+    const robePack = robePackFor(robe, gender, this.thanNamOn);
+    if (robePack) this.wantPacks([robePack]);
+    const look = playerLook(who, robe, gender, (k) => this.anims.exists(k), this.thanNamOn);
     e.animPrefix = look.prefix;
-    if (look.bespokeRobe) {
+    // Thân Xianxia cao hơn chibi: dời sprite lên cho chân vẫn chạm bóng, thanh máu lên theo; KHÔNG nhuộm màu pháp bào (nhân màu lên thân vẽ sẵn làm tối / lệch màu; áo riêng theo NV-03 sau)
+    const body = bodyOffsets(look.prefix);
+    e.spriteBaseY = body ? body.baseY : -12;
+    e.bodyExtraH = body ? body.extraH : 0;
+    e.lastBarKey = undefined; // thanh máu vẽ lại ở vị trí mới
+    if (look.bespokeRobe || body) {
       e.sprite.clearTint();
     } else {
       const robeDef = robe ? ITEM_BY_ID[robe] : undefined;
@@ -3674,7 +3748,7 @@ export class WorldScene extends Phaser.Scene {
     // 2. Vũ khí: vẽ thanh kiếm đeo sau lưng theo màu kiếm đang trang bị
     if (e.weaponVisual) {
       e.weaponVisual.clear();
-      const wDef = weapon ? ITEM_BY_ID[weapon] : undefined;
+      const wDef = weapon && !body ? ITEM_BY_ID[weapon] : undefined; // thân Xianxia đã mang kiếm trên người: không vẽ thêm thanh kiếm sau lưng
       if (wDef) {
         const bladeCol = wDef.color;
         const hiltCol = RARITY_COLORS[wDef.rarity] ?? 0xd8b868;
@@ -3882,7 +3956,14 @@ export class WorldScene extends Phaser.Scene {
           e.lastLabel = label;
         }
       }
-      this.drawBar(e, p.hp / p.maxHp, isMe ? 0x6ad06a : 0xd0a040, -30, 28, p.hp < p.maxHp);
+      this.drawBar(
+        e,
+        p.hp / p.maxHp,
+        isMe ? 0x6ad06a : 0xd0a040,
+        -30 - (e.bodyExtraH ?? 0),
+        28,
+        p.hp < p.maxHp,
+      );
 
       // Cập nhật máu đối thủ trong HUD quyết đấu nếu đang trong trận PK (M3.5, #218)
       if (ui.isDuelActive()) {

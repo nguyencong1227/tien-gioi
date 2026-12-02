@@ -38,6 +38,7 @@ Khi bổ sung thêm sprite, biểu tượng hoặc hiệu ứng từ thư viện
 | Nhân vật & quái cổ trang Á Đông | **Ninja Adventure Asset Pack** | **Pixel-boy & AAA** ([pixel-boy.itch.io/ninja-adventure-asset-pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack)) | **CC0 1.0** |
 | Biểu tượng RPG cổ điển | **496 Pixel Art Icons for Medieval/Fantasy RPG** | **Henrique Lazarini (7Soul1)** ([opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg](https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg)) | **CC0 1.0** |
 | Chân dung NPC ở hộp thoại | **Xianxia Pixel Pack 2.1** (chân dung `xf_npc_*`) | **willYEE** ([willyee.itch.io/xianxia-pixel-pack](https://willyee.itch.io/xianxia-pixel-pack), CC0, tải 23/11/2026) | **CC0 1.0** |
+| Thân người chơi (nữ) nhìn ngang | **Xianxia Pixel Pack 2.1** (swordsman / heroine) | **willYEE** ([willyee.itch.io/xianxia-pixel-pack](https://willyee.itch.io/xianxia-pixel-pack), CC0, tải 23/11/2026) | **CC0 1.0** |
 
 ### 2b. Tệp DẪN XUẤT từ Ninja Adventure (CC0) trong gói bản đồ (QUYET_DINH_M3 mục 67.1, issue #1330)
 
@@ -68,6 +69,21 @@ Sáu ảnh của gói tải theo nhu cầu `atlas:chan_dung_xianxia` do nhóm Ti
 | `client/public/packs/atlas-chan_dung_xianxia/general.png` | Chân dung hộp thoại 128x128 (khung `xf_npc_general_neutral` của gói, cắt vuông quanh mặt, giữ nguyên điểm ảnh): trạm trưởng Tống Vân Hạc (NPC-07) | `bc53c7c4cc3de2687f9f1cf05ee68b491d4e511fecd3e34be6888479a13e0ce1` |
 | `client/public/packs/atlas-chan_dung_xianxia/herbalist.png` | Chân dung hộp thoại 128x128 (khung `xf_npc_herbalist_neutral` của gói, cắt vuông quanh mặt, giữ nguyên điểm ảnh): lão dược sư Hà lão (NPC-02) | `8328099ef448c87378904166c08a94f2e49d6525e46531e8718cf54d6bd099b4` |
 | `client/public/packs/atlas-chan_dung_xianxia/peddler.png` | Chân dung hộp thoại 128x128 (khung `xf_npc_peddler_neutral` của gói, cắt vuông quanh mặt, giữ nguyên điểm ảnh): lái buôn Mạc Thông (NPC-05) và Phó Quang (NPC-08), dùng chung | `59bb3d73dcbaccd9c5d943fb9dadda1881bdc179f8cb3829b27bcc708aae71d4` |
+
+### 2d. Tệp DẪN XUẤT từ Xianxia Pixel Pack (CC0) trong gói thân người chơi (NV-01 / NV-02, QUYET_DINH_M3 mục 77, `docs/THIET_KE_THAN_XIANXIA.md`)
+
+Tám tệp của bốn gói tải theo nhu cầu `atlas:than_xianxia` (nữ), `atlas:than_xianxia_nam` (nam), `atlas:ao_xianxia` (áo của thân nữ) và `atlas:ao_xianxia_nam` (áo của thân nam) do nhóm Tiên Giới (Dev B) **sinh bằng mã** `client/scripts/art/dung-than-xianxia.py` (tất định: cùng gói gốc + cùng script cho cùng từng byte; script kiểm SHA-256 của gói gốc `Xianxia_Pixel_Pack_v2.1.zip` trước khi dựng) từ các khung nhân vật `xf_hero_heroine` (thân nữ) và `xf_hero_swordsman` (thân nam) của **Xianxia Pixel Pack 2.1** (willYEE, **CC0 1.0**): thu về cao ~46 px bằng lọc diện tích, ngưỡng độ đục, nén 28 màu lấy từ chính các khung, lật gương cho hướng trái; khung gục tự dựng từ khung ngã / đứng xoay 90 độ (khung "tan thành chấm" của gói không dùng). Tệp dẫn xuất cũng là **CC0 1.0**; không dùng tài nguyên của gói riêng nào (nguồn 4 của AGENTS.md). Gói nạp theo nhu cầu, thiếu thì client giữ dáng chibi cũ.
+
+| Tệp | Nội dung | SHA-256 |
+|---|---|---|
+| `client/public/packs/atlas-than_xianxia/atlas.png` | Atlas 256x328: thân nữ (đứng 2, đi 4, chém 4, bị đánh 2 khung x hai hướng + gục 4 khung), ô cao 52 px | `07793a9a32a690eb6e96f5f9eb374e85f7c594aa444745056be0caf058fe60e4` |
+| `client/public/packs/atlas-than_xianxia/atlas.json` | Bảng khung Phaser của atlas trên (56 tên khung: `me-nu-*` và `other-nu-*` dùng chung ô ảnh) | `b7158daf49d946f89f708151fa090a38a1565d8d5888def00cced4c9f91ed7a5` |
+| `client/public/packs/atlas-than_xianxia_nam/atlas.png` | Atlas 256x380: thân NAM (swordsman; cùng bộ khung và cùng cách dựng với thân nữ), CHỈ dùng khi cờ `?than_nam=1` bật (mặc định tắt tới khi người dùng đồng ý, NV-01) | `d8c5c9120d24cb5471b55db17bf7d5d2ae76e9a9b6e41c1b4c248c13c6d50a7c` |
+| `client/public/packs/atlas-than_xianxia_nam/atlas.json` | Bảng khung Phaser của atlas thân nam (56 tên khung: `me-nam-*` và `other-nam-*` dùng chung ô ảnh) | `5fe9be2afb2109f37b00d68e9497632085f5fadfe2b886caf630b9152ec959f6` |
+| `client/public/packs/atlas-ao_xianxia/atlas.png` | Atlas 256x920: ba áo theo trang bị (thổ nhung / hắc hổ / xích lân) trên thân NỮ (`robe-<id>-nu`, 28 khung mỗi áo): màu phần áo đổi theo bảng dốc, hoạ tiết (lông tơ / vằn hổ / vảy) và viền cổ, gấu theo màu bộ chibi cũ; tải lười khi thấy người nữ mặc áo (NV-03) | `4c9d6bae82f036966dcf4c402b67f8a1c11b14162bd5b1d1cfb88f682d834920` |
+| `client/public/packs/atlas-ao_xianxia/atlas.json` | Bảng khung Phaser của atlas áo (84 tên khung) | `8673e2bb3e97674428e9fe0738a6671183fd463b5223c21ac67870d31d398df3` |
+| `client/public/packs/atlas-ao_xianxia_nam/atlas.png` | Atlas 512x488: ba áo theo trang bị (thổ nhung / hắc hổ / xích lân) trên thân NAM (`robe-<id>-nam`, 28 khung mỗi áo; cùng cách đổi màu, hoạ tiết, viền như áo nữ, phần áo nhận theo dải xanh chàm của thân swordsman); CHỈ dùng khi cờ `?than_nam=1` bật (NV-03) | `dc15da25bac8e09c05d6b9035a2f5e9420f9027c6ae2152f54a343aa7cbe9edc` |
+| `client/public/packs/atlas-ao_xianxia_nam/atlas.json` | Bảng khung Phaser của atlas áo thân nam (84 tên khung) | `bf4aa490094e5690af46ee75cb707962fef6ecd65ed9258f3c3a549adeb3e739` |
 
 ---
 

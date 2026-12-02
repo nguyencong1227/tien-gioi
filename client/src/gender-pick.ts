@@ -59,6 +59,14 @@ export function clearPendingGender(storage: GenderStorage): void {
 
 /** Hậu tố khoá ảnh / hoạt ảnh của dáng nữ: `me` -> `me-nu`, `robe-x` -> `robe-x-nu` (nam giữ khoá cũ, không hậu tố). */
 export const GENDER_ANIM_SUFFIX: Record<Gender, string> = { nam: "", nu: "-nu" };
+/** Hậu tố của thân nam Xianxia (lát 2, NV-01): CHỈ dùng khi cờ thân nam bật (`gfx/body-pack.ts` `xianxiaMaleEnabled`); `me` -> `me-nam`. */
+export const MALE_XIANXIA_SUFFIX = "-nam";
+
+/** Các hậu tố thử theo thứ tự ưu tiên cho một giới tính; luôn kết bằng "" (dáng chibi cũ, luôn dùng được). */
+function suffixesOf(gender: Gender, maleXianxia: boolean): string[] {
+  if (gender === "nu") return [GENDER_ANIM_SUFFIX.nu, ""];
+  return maleXianxia ? [MALE_XIANXIA_SUFFIX, ""] : [""];
+}
 
 /** Bộ hoạt ảnh chọn cho một người chơi: `prefix` (khoá hoạt ảnh `<prefix>-idle-down`, ...) và `bespokeRobe` (true: pháp bào có khung vẽ sẵn, không nhuộm). */
 export interface PlayerLook {
@@ -72,15 +80,16 @@ export interface PlayerLook {
  *   1. pháp bào vẽ sẵn đúng giới tính (`robe-<id>-nu`), 2. thân đúng giới tính nhuộm màu pháp bào (`me-nu`),
  *   3. pháp bào vẽ sẵn dáng nam (`robe-<id>`), 4. thân dáng nam nhuộm màu (`me`, nhánh cũ: luôn dùng được).
  * Nữ mặc pháp bào CHƯA có bản nữ thì ra thân nữ nhuộm màu (giữ dáng) chứ không ra pháp bào nam. `animExists` do chỗ gọi truyền
- * (`scene.anims.exists`), nhờ vậy hàm thuần; `who` là `"me"` / `"other"`.
+ * (`scene.anims.exists`), nhờ vậy hàm thuần; `who` là `"me"` / `"other"`. `maleXianxia` (mặc định tắt): nam cũng thử thân Xianxia (`me-nam`, `robe-x-nam`) trước dáng chibi, thiếu thì chibi như cũ.
  */
 export function playerLook(
   who: string,
   robe: string,
   gender: Gender,
   animExists: (key: string) => boolean,
+  maleXianxia = false,
 ): PlayerLook {
-  const suffixes = GENDER_ANIM_SUFFIX[gender] ? [GENDER_ANIM_SUFFIX[gender], ""] : [""];
+  const suffixes = suffixesOf(gender, maleXianxia);
   for (const suffix of suffixes) {
     if (robe) {
       const robePrefix = `robe-${robe}${suffix}`;

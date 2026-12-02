@@ -28,6 +28,40 @@
       "bytes": 83976
     },
     {
+      "id": "atlas:ao_xianxia",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-ao_xianxia/atlas.json",
+          "bytes": 30103,
+          "sha256": "8673e2bb3e97674428e9fe0738a6671183fd463b5223c21ac67870d31d398df3"
+        },
+        {
+          "path": "atlas-ao_xianxia/atlas.png",
+          "bytes": 95799,
+          "sha256": "4c9d6bae82f036966dcf4c402b67f8a1c11b14162bd5b1d1cfb88f682d834920"
+        }
+      ],
+      "bytes": 125902
+    },
+    {
+      "id": "atlas:ao_xianxia_nam",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-ao_xianxia_nam/atlas.json",
+          "bytes": 30201,
+          "sha256": "bf4aa490094e5690af46ee75cb707962fef6ecd65ed9258f3c3a549adeb3e739"
+        },
+        {
+          "path": "atlas-ao_xianxia_nam/atlas.png",
+          "bytes": 92588,
+          "sha256": "dc15da25bac8e09c05d6b9035a2f5e9420f9027c6ae2152f54a343aa7cbe9edc"
+        }
+      ],
+      "bytes": 122789
+    },
+    {
       "id": "atlas:chan_dung_xianxia",
       "kind": "atlas",
       "files": [
@@ -148,6 +182,40 @@
         }
       ],
       "bytes": 84406
+    },
+    {
+      "id": "atlas:than_xianxia",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-than_xianxia/atlas.json",
+          "bytes": 19381,
+          "sha256": "b7158daf49d946f89f708151fa090a38a1565d8d5888def00cced4c9f91ed7a5"
+        },
+        {
+          "path": "atlas-than_xianxia/atlas.png",
+          "bytes": 29277,
+          "sha256": "07793a9a32a690eb6e96f5f9eb374e85f7c594aa444745056be0caf058fe60e4"
+        }
+      ],
+      "bytes": 48658
+    },
+    {
+      "id": "atlas:than_xianxia_nam",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-than_xianxia_nam/atlas.json",
+          "bytes": 19425,
+          "sha256": "5fe9be2afb2109f37b00d68e9497632085f5fadfe2b886caf630b9152ec959f6"
+        },
+        {
+          "path": "atlas-than_xianxia_nam/atlas.png",
+          "bytes": 30705,
+          "sha256": "d8c5c9120d24cb5471b55db17bf7d5d2ae76e9a9b6e41c1b4c248c13c6d50a7c"
+        }
+      ],
+      "bytes": 50130
     },
     {
       "id": "map:am_suong",
