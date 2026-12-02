@@ -456,6 +456,11 @@ interface StepDef {
    * Bộ chơi thử không dịch chuyển lúc chạy: chỗ gieo là điểm xuất phát, mọi di chuyển sau đó đi bằng phím thật.
    */
   seed?: Omit<SeedPlayer, "name" | "secret">;
+  /**
+   * Giới tính chọn ở ô `#login-gender` TRƯỚC khi gửi biểu mẫu vào game (#1785: "bộ chơi thử AI chọn nữ một lượt"). Máy chủ chỉ đọc giới tính khi TẠO hồ sơ,
+   * nên bước dùng trường này PHẢI để trống `seed` (hồ sơ gieo sẵn thì máy chủ bỏ qua lựa chọn; test `play-gender.test.ts` canh).
+   */
+  gender?: "nu";
 }
 
 /** Nhóm 3 (mục 60.1): một bước cho MỖI bảng core — mở bằng phím, chụp khi đang mở, Esc đóng, kiểm đóng thật. */
@@ -839,6 +844,29 @@ export const STEPS: StepDef[] = [
     },
   },
   {
+    id: "enter-game-nu",
+    scenario: "enter",
+    title:
+      "Vào game bằng nhân vật NỮ mới: chọn Nữ ở màn vào, máy chủ đồng bộ Player.gender = 1, client vẽ thân nữ (me-nu)",
+    input: "keyboard",
+    viewports: ["1366x768"],
+    gender: "nu", // KHÔNG có `seed`: hồ sơ phải do máy chủ TẠO ở lần vào đầu thì mới đọc giới tính
+    action: async (tab) => {
+      await tab.waitFor(
+        `!document.getElementById('ui')?.hidden && !!window.__scene?.room && !!document.getElementById('hud-name')?.textContent`,
+        "HUD + scene sẵn sàng",
+      );
+      // gói thân nữ tải lười: chờ tới khi người chơi được vẽ bằng bộ me-nu VÀ state công khai báo nữ (mã 1)
+      await tab.waitFor(
+        `(() => { const sc = window.__scene; const e = sc?.players?.get(sc.sid); const p = sc?.state?.players?.get(sc.sid); return !!e && e.animPrefix === 'me-nu' && p?.gender === 1; })()`,
+        "nhân vật nữ được vẽ bằng thân nữ (me-nu) và Player.gender = 1",
+        20000,
+      );
+      await tab.waitFrames(3);
+      return [];
+    },
+  },
+  {
     id: "move-hold-w",
     scenario: "move",
     title: "Di chuyển: giữ W 2s (kiểm đứng im) rồi nhả (kiểm trôi)",
@@ -944,6 +972,12 @@ async function runStep(
     await tab.navigate(`${server.url}/?debug`);
     // Chờ bundle JS gắn listener trước khi tin đăng nhập đi (như e2e.ts).
     await tab.waitFor(`typeof window.__switchAuthView === 'function'`, "client JS sẵn sàng", 12000);
+    if (step.gender) {
+      const picked = await tab.ev(
+        `(() => { const r = document.querySelector('#login-gender input[value="${step.gender}"]'); if (!r) return false; r.click(); return r.checked; })()`,
+      );
+      if (!picked) throw new Error(`không chọn được giới tính '${step.gender}' ở ô #login-gender`);
+    }
     await tab.ev(`document.getElementById('login-form')?.requestSubmit?.(); 1`);
     // Chờ vào game + đóng newbie-guide (nếu còn)
     await tab.waitFor(

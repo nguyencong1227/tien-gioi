@@ -111,6 +111,7 @@ số đo trong lúc chạy, chụp ảnh, tự phát hiện finding. Hiện có 
 | `id` | `scenario` | Mô tả | Khung mặc định |
 |---|---|---|---|
 | `enter-game` | `enter` | Vào game: đăng nhập + HUD + canvas Phaser sẵn sàng | 412x915, 1366x768 |
+| `enter-game-nu` | `enter` | Vào game bằng nhân vật NỮ MỚI (#1785): chọn Nữ ở ô `#login-gender`, chờ bộ vẽ `me-nu` VÀ `Player.gender = 1` (bước KHÔNG gieo `seed`: máy chủ chỉ đọc giới tính khi TẠO hồ sơ) | 1366x768 |
 | `move-hold-w` | `move` | Giữ W 2s rồi nhả, kiểm pred có trôi sau nhả phím không | 412x915, 1366x768 |
 | `panel-inv` | `panels` | Mở túi đồ (B), chụp KHI ĐANG MỞ, Esc đóng, kiểm đóng thật | 360x640, 915x412, 1366x768 |
 | `panel-char` | `panels` | Mở nhân vật (C), chụp KHI ĐANG MỞ, Esc đóng, kiểm đóng thật | 360x640, 915x412, 1366x768 |
