@@ -258,6 +258,9 @@ async function main() {
       await evalJs(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))`);
       const m = await measure();
       check(m.hidden === true, "gói 404: ảnh vẫn ẩn (không ảnh vỡ)");
+      // `<img hidden>` vốn ẩn sẵn nên một mình `hidden` xanh cả khi xử lý thất bại hỏng (A nit ở #1796): gói `failed` thì KHÔNG được đặt `src` (không xin ảnh vỡ), ảnh chưa giải mã gì
+      check(m.src === null, `gói 404: KHÔNG đặt src (không xin ảnh từ gói hỏng; src = ${m.src})`);
+      check(m.nw === 0, `gói 404: ảnh chưa giải mã gì (naturalWidth ${m.nw})`);
       check(m.nameText.length > 0, `gói 404: hộp thoại vẫn có tên (${m.nameText})`);
     } else {
       console.log("  ✗ không dựng được màn mock (gói chặn)");
