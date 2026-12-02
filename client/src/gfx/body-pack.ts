@@ -78,21 +78,54 @@ export const AO_XIANXIA_NAM_PACK: BodyPack = {
   personas: XIANXIA_ROBE_IDS.map((id) => `robe-${id}-nam`),
 };
 
+/**
+ * CHÍN áo còn lại của thân NỮ (nit A ở review #1792: áo chưa có bản vẽ thì người nữ hiện thân gốc ĐỎ không nhuộm, mất dấu hiệu áo cao cấp; nhân màu lên nền đỏ không ra xanh / lục nên phải VẼ):
+ * ba gói tải lười, mỗi gói ba áo theo bậc cảnh giới (Kim Đan / Nguyên Anh - Luyện Hư / Hợp Thể - Độ Kiếp), khớp `ROBE_GROUPS` của `dung-than-xianxia.py`. Thân NAM chưa có (còn sau cờ `?than_nam`).
+ */
+export const XIANXIA_ROBE_GROUPS_NU: readonly { name: string; robes: readonly string[] }[] = [
+  { name: "ao_xianxia_2", robes: ["suong_ho_bao", "quy_giap_bao", "giao_lan_bao"] },
+  { name: "ao_xianxia_3", robes: ["han_lang_bao", "bao_huyet_nguyet", "bao_lan_giao"] },
+  { name: "ao_xianxia_4", robes: ["bao_sa_giap", "bao_khoi_giap", "bao_hao_quang"] },
+];
+
+/** Gói áo nữ của một nhóm ở `XIANXIA_ROBE_GROUPS_NU` (cùng khuôn với `AO_XIANXIA_PACK`: `robe-<id>-nu`, khoá `atlas-<tên với dấu gạch ngang>`). */
+function aoPackNu(g: { name: string; robes: readonly string[] }): BodyPack {
+  return {
+    name: g.name,
+    packId: atlasPackId(g.name),
+    key: `atlas-${g.name.replace(/_/g, "-")}`,
+    image: `atlas-${g.name}/atlas.png`,
+    json: `atlas-${g.name}/atlas.json`,
+    personas: g.robes.map((id) => `robe-${id}-nu`),
+  };
+}
+export const AO_XIANXIA_NU_THEM: readonly BodyPack[] = XIANXIA_ROBE_GROUPS_NU.map(aoPackNu);
+
 /** Mọi gói thân Xianxia. */
 export const BODY_PACKS: readonly BodyPack[] = [
   THAN_XIANXIA_PACK,
   THAN_XIANXIA_NAM_PACK,
   AO_XIANXIA_PACK,
   AO_XIANXIA_NAM_PACK,
+  ...AO_XIANXIA_NU_THEM,
 ];
+
+/** Áo -> gói áo của thân NỮ (mười hai áo). `Map` (không phải đối tượng) nên `robe` lạ như "constructor" không lọt. */
+const ROBE_PACK_NU: ReadonlyMap<string, BodyPack> = new Map<string, BodyPack>([
+  ...XIANXIA_ROBE_IDS.map((id) => [id, AO_XIANXIA_PACK] as const),
+  ...XIANXIA_ROBE_GROUPS_NU.flatMap((g, i) =>
+    g.robes.map((id) => [id, AO_XIANXIA_NU_THEM[i]] as const),
+  ),
+]);
 
 /**
  * Gói áo cần xin cho một người chơi `gender` mặc `robe` (hoặc `undefined`): chỉ áo có bản vẽ; thân nữ luôn, thân nam chỉ khi cờ thân nam bật (`maleOn`). `robe` lạ ("constructor"...) không lọt.
  */
 export function robePackFor(robe: string, gender: string, maleOn = false): BodyPack | undefined {
-  if (!XIANXIA_ROBE_IDS.includes(robe)) return undefined;
-  if (gender === "nu") return AO_XIANXIA_PACK;
-  return gender === "nam" && maleOn ? AO_XIANXIA_NAM_PACK : undefined;
+  if (gender === "nu") return ROBE_PACK_NU.get(robe);
+  return gender === "nam" && maleOn && XIANXIA_ROBE_IDS.includes(robe)
+    ? AO_XIANXIA_NAM_PACK
+    : undefined;
 }
 
 /** Giá trị MẶC ĐỊNH của cờ thân nam Xianxia. Đổi sang `true` MỘT dòng này khi người dùng nhắn đồng ý đổi thân nam (questions.md, B 1/12). */
