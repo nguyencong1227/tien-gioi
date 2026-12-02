@@ -4,6 +4,7 @@
 //   npm run bots -w server -- --bots=50 --duration=15
 //   npm run bots -w server -- --suite --mode=realistic --duration=15 --write-doc
 //   npm run bots -w server -- --clean-only --yes
+//   npm run bots -w server -- --bots=4 --duration=6 --gender=mix   (#1785: bot nữ / nam xen kẽ gửi `gender`, tự kiểm Player.gender; nam | nu | mix; lệch thì thoát 1)
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
