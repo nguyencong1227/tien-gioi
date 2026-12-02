@@ -258,6 +258,20 @@ describe("chân dung Xianxia CC0 (NPC-01 / 02 / 03 / 05 / 06 / 07 / 08 phương 
     expect(NPC_BY_ID.lai_buon_suong.name).toBe("Phó Quang");
   });
 
+  it("GHIM literal bảng NPC -> ảnh (nit A ở #1790): đổi một NPC sang ảnh của vai khác phải đỏ ở đây, không lọt vì ảnh nào cũng 'có thật'", () => {
+    // Các ca khác chỉ kiểm "tệp có thật + PNG vuông 128": đổi tran_uy sang general.png vẫn xanh. Bảng dưới là quyết định ĐÃ DUYỆT (DUYET_DO_HOA.json 1/12):
+    // đổi ảnh của NPC nào thì sửa MỘT dòng ở đây CÙNG LÚC với `NPC_PORTRAITS_XIANXIA` và ghi lý do ở PR.
+    expect({ ...NPC_PORTRAITS_XIANXIA }).toEqual({
+      truong_tran: "elder.png", // NPC-01 Lâm Thanh Tùng: Trưởng trấn
+      duoc_su: "herbalist.png", // NPC-02 Hà lão (Lão dược sư): ảnh là BÀ lão trong khi lời thoại xưng NAM (đã ghi questions.md, chờ người dùng)
+      tho_ren: "blacksmith.png", // NPC-03 Thiết Ngưu: Thợ rèn
+      lai_buon: "peddler.png", // NPC-05 Mạc Thông: Lái buôn Thanh Lộ
+      tran_uy: "constable.png", // NPC-06 Lôi Báo: Trạm úy Thanh Lộ (KHÔNG phải general.png: đó là của Trạm trưởng Vọng Sương)
+      tram_truong: "general.png", // NPC-07 Tống Vân Hạc: Trạm trưởng Vọng Sương
+      lai_buon_suong: "peddler.png", // NPC-08 Phó Quang: Lái buôn Vọng Sương, dùng chung ảnh với Mạc Thông
+    });
+  });
+
   it("NPC có ảnh => gói atlas:chan_dung_xianxia + tệp dưới atlas-chan_dung_xianxia/; NPC khác (kể cả bảng cáo thị NPC-04 GIỮ) => null", () => {
     expect(npcPortraitTarget("truong_tran", {})).toEqual({
       packId: "atlas:chan_dung_xianxia",
