@@ -7069,7 +7069,7 @@ function buildAtlas() {
   const push = (name, surf) => entries.push({ name, surf });
   /**
    * Khung BÍ DANH: `name` dùng CHÍNH khung của `target` (đã `push` trước đó) trong atlas.json, không thêm điểm ảnh nào (atlas có trần cao 2048 px, M5 mục 8).
-   * Dùng cho loài CHƯA có ảnh riêng (ảnh tạm tái dùng ảnh loài cùng họ, như Lang Hoang D1 #1466); B vẽ riêng thì đổi sang `push` thường.
+   * Dùng cho hình DỰ PHÒNG của loài có tranh riêng ở gói atlas quái (khối `monAliasSuffixes` bên dưới: chưa tải gói thì mượn khung loài cùng họ) và cho NPC một người đứng ở hai bản đồ (`lao_do_ben_cuoi`).
    */
   const pushAlias = (name, target) => entries.push({ name, alias: target });
 
@@ -7156,7 +7156,7 @@ function buildAtlas() {
     // Hai TRÙM Uy Vân Kinh (D1 lát E chương 6): Hộ Pháp (trùm chương, cỡ 88x80) mượn Thiên Hàn Vương, Hải Lão Ma (trùm nhỏ) mượn Hắc Giao (80x72, tối màu)
     ["huyet_ma_ho_phap", "thien_han_vuong"],
     ["huyet_hai_lao_ma", "hac_giao"],
-    // Sáu quái Luyện Hư của Triều Khư (#1663 lát 7-A1): CHƯA có ảnh riêng, atlas chính KHÔNG thêm khung; mượn khung có sẵn theo họ / vai / cỡ tới khi B vẽ gói riêng:
+    // Sáu quái Luyện Hư của Triều Khư (#1663 lát 7-A1): tranh RIÊNG ở `atlas:luyen_hu`; atlas chính KHÔNG thêm khung, chỉ giữ bí danh dự phòng (khi gói chưa tải) mượn khung có sẵn theo họ / vai / cỡ:
     // Giao non -> Thanh Xà (rắn xanh), bóng nước -> Sương Hồ, bắn đạn -> Phong Nha, xác -> Cốt Tượng, giao đòn nặng -> Hắc Giao, hộ vệ giáp dày -> Thạch Quy
     ["han_giao_au", "thanh_xa"],
     ["nich_hon", "suong_ho"],
@@ -7168,7 +7168,7 @@ function buildAtlas() {
     ["giao_hoang", "thien_han_vuong"],
     ["long_huyet_giao_vuong", "hac_giao"],
     ["tram_uyen_lao_giao", "hac_giao"],
-    // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): CHƯA có ảnh riêng ở atlas chính (B vẽ gói `atlas:hop_the`); mượn khung có sẵn theo họ / vai / cỡ: bọ cạp -> Độc Tước / Độc Thiềm, giáp dày -> Thạch Quy / Cốt Tượng, trùm -> Thiên Hàn Vương / Hắc Giao
+    // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): tranh RIÊNG ở `atlas:hop_the`; atlas chính chỉ giữ bí danh dự phòng (khi gói chưa tải) mượn khung có sẵn theo họ / vai / cỡ: bọ cạp -> Độc Tước / Độc Thiềm, giáp dày -> Thạch Quy / Cốt Tượng, trùm -> Thiên Hàn Vương / Hắc Giao
     ["sa_hat", "doc_thiem"],
     ["me_hat_ve", "han_lang"],
     ["thiet_giap_hat", "thach_quy"],
@@ -7176,7 +7176,7 @@ function buildAtlas() {
     ["cuu_tiet_hat", "cot_tuong"],
     ["thien_doc_hat", "doc_tuoc"],
     ["tu_sa_hat_vuong", "hac_giao"],
-    // Sáu quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): CHƯA có ảnh riêng, atlas chính KHÔNG thêm khung; mượn khung có sẵn theo họ / vai / cỡ tới khi B vẽ gói riêng:
+    // Sáu quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): tranh RIÊNG ở `atlas:dai_thua`; atlas chính KHÔNG thêm khung, chỉ giữ bí danh dự phòng (khi gói chưa tải) mượn khung có sẵn theo họ / vai / cỡ:
     // lính ma -> Ngạ Quỷ, khôi binh -> Hàn Lang (gồng lao), kiếm linh bắn đạn -> Phong Nha, giáp dày -> Thạch Quy, tướng đòn nặng -> Cương Thi, khôi lỗi canh ải -> Cốt Tượng
     ["am_binh", "nga_quy"],
     ["co_chien_khoi_binh", "han_lang"],
@@ -7184,7 +7184,7 @@ function buildAtlas() {
     ["thiet_giap_am_binh", "thach_quy"],
     ["am_tuong", "cuong_thi"],
     ["co_chien_khoi_loi", "cot_tuong"],
-    // Sáu quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): CHƯA có ảnh riêng, atlas chính KHÔNG thêm khung; mượn khung có sẵn theo họ / vai tới khi B vẽ gói riêng (tàn ảnh = khung quái cũ nhuộm xám băng):
+    // Sáu quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): tranh RIÊNG ở `atlas:do_kiep`; atlas chính KHÔNG thêm khung, chỉ giữ bí danh dự phòng (khi gói chưa tải) mượn khung có sẵn theo họ / vai (tàn ảnh = khung quái cũ nhuộm xám băng):
     // tàn ảnh lính ma -> Ngạ Quỷ, tàn ảnh Giao -> Hàn Giao Ấu, tàn ảnh sói bắn đạn -> Hắc Phong Lang, hào quang bắn đạn -> Phong Nha, xích canh lối (dày) -> Thạch Quy, tàn ảnh Hạt đòn nặng -> Huyết Vĩ Hạt
     ["tan_anh_am_binh", "nga_quy"],
     ["tan_anh_giao", "han_giao_au"],
@@ -7192,12 +7192,12 @@ function buildAtlas() {
     ["hao_quang_linh", "phong_nha"],
     ["xich_anh_thu", "thach_quy"],
     ["tan_anh_hat", "huyet_vi_hat"],
-    // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2): CHƯA có ảnh riêng, mượn khung GỐC có sẵn (bí danh không nối chuỗi) tới khi B vẽ: Tàn hồn Yêu Hoàng (bóng khổng lồ giữa hào quang, đứng yên) -> Thiên Hàn Vương,
+    // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2): tranh RIÊNG ở `atlas:do_kiep`; bí danh dự phòng (khi gói chưa tải) mượn khung GỐC có sẵn (không nối chuỗi): Tàn hồn Yêu Hoàng (bóng khổng lồ giữa hào quang, đứng yên) -> Thiên Hàn Vương,
     // Hổ Hoàng Tàn Hồn -> Hắc Hổ, Tàn Bằng Lão Tổ (chim lớn một cánh gãy) -> Phong Nha
     ["tan_hon_yeu_hoang", "thien_han_vuong"],
     ["ho_hoang_tan_hon", "ho"],
     ["tan_bang_lao_to", "phong_nha"],
-    // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): CHƯA có ảnh riêng, mượn khung GỐC có sẵn (bí danh không nối chuỗi) tới khi B vẽ: Ngũ Tổ Tàn Trận (trận tượng đồng, đứng yên) -> Thiên Hàn Vương, Vạn Kiếm Oán Hồn (bóng người cao ba trượng) -> Hắc Giao,
+    // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): tranh RIÊNG ở `atlas:dai_thua`; bí danh dự phòng (khi gói chưa tải) mượn khung GỐC có sẵn (không nối chuỗi): Ngũ Tổ Tàn Trận (trận tượng đồng, đứng yên) -> Thiên Hàn Vương, Vạn Kiếm Oán Hồn (bóng người cao ba trượng) -> Hắc Giao,
     // Đoạn Thiên Chiến Hồn (tướng cầm cờ) -> Yêu Vương, Cổ Chiến Khôi Tướng (khôi lỗi đội trưởng) -> Cốt Tượng
     ["ngu_to_tan_tran", "thien_han_vuong"],
     ["van_kiem_oan_hon", "hac_giao"],
@@ -7312,7 +7312,7 @@ function buildAtlas() {
     "han_vu_kiem",
     "han_lang_bao",
     "phong_nha_phu",
-    // Hóa Thần của Lang Hoang (D1 #1466 lát A2): 4 nguyên liệu + 3 món bộ V (ẢNH TẠM vẽ bằng code / bảng màu; B vẽ riêng sau)
+    // Hóa Thần của Lang Hoang (D1 #1466 lát A2): nguyên liệu + 3 món bộ V; sáu món (Kiếm Nanh Trăng, Bào Huyết Nguyệt, Phù Hồn Thiên Lang, Huyết Ảnh Ngoa, Cốt Lang Vương, Nanh Nguyệt) B đã vẽ RIÊNG ngày 29/11 (`icon-hoa-than-sprites.test.ts`); nhãn `ẢNH TẠM` còn lại ở từng nhánh vẽ là ghi chú của tác giả đầu, đo 02/12 không icon nào mượn hình (`RA_SOAT_TAI_SAN.md` mục 6.4)
     "bi_lang_hoang",
     "nanh_nguyet",
     "cot_lang_vuong",
