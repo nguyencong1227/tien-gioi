@@ -97,3 +97,39 @@ export async function waitGenderSynced(
     await new Promise<void>((r) => setTimeout(r, stepMs));
   }
 }
+
+/** Kết quả gom của các lần kiểm giới tính: số bot đã khai và số bot lệch. */
+export interface GenderTallyResult {
+  checked: number;
+  mismatch: number;
+}
+
+/**
+ * Bộ gom các lần kiểm `Player.gender` của bot (A, review #1803: `void waitGenderSynced(...).then(...)` KHÔNG ai chờ nên bot lệch chỉ được đếm SAU khi báo cáo và mã thoát đã chốt:
+ * 300 bot lệch vẫn báo "0 lệch", thoát 0 = XANH GIẢ, nặng hơn báo đỏ giả ban đầu). `track` ghi một lần kiểm đang chạy; `settle` CHỜ mọi lần kiểm còn treo xong rồi trả tổng.
+ * Bot đồng bộ đúng thoát vòng chờ ngay nên `settle` chỉ chờ lâu khi có bot lệch thật (tối đa tới hạn của chính nó). Lời hứa bị từ chối tính là LỆCH (không bỏ sót).
+ */
+export interface GenderTally {
+  track(check: Promise<boolean>, onMismatch?: () => void): void;
+  settle(): Promise<GenderTallyResult>;
+}
+
+export function createGenderTally(): GenderTally {
+  const pending: Promise<void>[] = [];
+  let checked = 0;
+  let mismatch = 0;
+  return {
+    track(check, onMismatch) {
+      checked++;
+      const bad = () => {
+        mismatch++;
+        onMismatch?.();
+      };
+      pending.push(check.then((ok) => (ok ? undefined : bad()), bad));
+    },
+    async settle() {
+      await Promise.all(pending);
+      return { checked, mismatch };
+    },
+  };
+}

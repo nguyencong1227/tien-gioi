@@ -17,6 +17,7 @@ import {
   genderWaitMs,
   botGenderFor,
   botJoinOptions,
+  createGenderTally,
   genderSyncedOk,
   parseBotGender,
   waitGenderSynced,
@@ -74,6 +75,48 @@ describe("genderWaitMs: hạn chờ co giãn theo số bot (nit A ở #1801)", (
   });
   it("số bot lẻ làm tròn xuống (không ra hạn lẻ)", () => {
     expect(genderWaitMs(10.9)).toBe(3400);
+  });
+});
+
+describe("createGenderTally: báo cáo CHỜ các lần kiểm còn treo (A, review #1803)", () => {
+  const after = (ms: number, ok: boolean) =>
+    new Promise<boolean>((r) => setTimeout(() => r(ok), ms));
+
+  it("lần kiểm hết hạn SAU lúc gọi settle vẫn được đếm: hai lệch hết hạn sau 50 / 120 ms + một đúng ngay => tổng 3 / 2", async () => {
+    const tally = createGenderTally();
+    tally.track(after(50, false));
+    tally.track(after(120, false));
+    tally.track(Promise.resolve(true));
+    const t0 = Date.now();
+    const r = await tally.settle(); // đúng lúc "chốt báo cáo": hai lời hứa còn treo
+    expect(r).toEqual({ checked: 3, mismatch: 2 });
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(100); // đã CHỜ lời hứa 120 ms, không trả ngay
+  });
+
+  it("onMismatch gọi đúng một lần cho mỗi bot lệch (không gọi cho bot đúng)", async () => {
+    const tally = createGenderTally();
+    const seen: string[] = [];
+    tally.track(after(10, false), () => seen.push("a"));
+    tally.track(Promise.resolve(true), () => seen.push("b"));
+    tally.track(after(30, false), () => seen.push("c"));
+    await tally.settle();
+    expect(seen.sort()).toEqual(["a", "c"]);
+  });
+
+  it("lời hứa bị TỪ CHỐI tính là lệch (không bỏ sót, không làm settle ném lỗi)", async () => {
+    const tally = createGenderTally();
+    tally.track(Promise.reject(new Error("hỏng")));
+    await expect(tally.settle()).resolves.toEqual({ checked: 1, mismatch: 1 });
+  });
+
+  it("không có lần kiểm nào (không khai --gender) => 0 / 0 ngay; gọi settle nhiều lần cho cùng kết quả", async () => {
+    const tally = createGenderTally();
+    expect(await tally.settle()).toEqual({ checked: 0, mismatch: 0 });
+    tally.track(Promise.resolve(false));
+    const a = await tally.settle();
+    const b = await tally.settle();
+    expect(a).toEqual({ checked: 1, mismatch: 1 });
+    expect(b).toEqual(a);
   });
 });
 
@@ -252,6 +295,57 @@ describe("bot với máy chủ Colyseus thật", () => {
   });
 });
 
+describe("bộ gom + máy chủ THẬT: bot lệch thật không bị bỏ sót khi báo cáo chốt sớm", () => {
+  let PORT = 0;
+  let server: Server;
+  const rooms: Room[] = [];
+  const secretOf = (n: string) => `secret-${n.replace(/\s/g, "")}-0123456789abcdef`;
+
+  beforeAll(async () => {
+    process.env.DATA_DIR = dataDir;
+    const mod = await import("../src/rooms/WorldRoom");
+    server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    mod.defineRooms(server);
+    PORT = await listenWithRetry(server);
+  });
+  afterAll(async () => {
+    await Promise.all(rooms.splice(0).map((r) => r.connection.isOpen && r.leave(true)));
+    await server.gracefullyShutdown(false);
+  });
+
+  it("bot kỳ vọng NỮ nhưng hồ sơ là NAM (máy chủ trả gender sai), hạn chờ DÀI hơn thời lượng 'đo': settle vẫn đếm 1 lệch (trước khi sửa: báo 0 và thoát 0)", async () => {
+    const tally = createGenderTally();
+    const mk = async (name: string, expected: "nam" | "nu", wait: number) => {
+      seedBotSaveFile(
+        name,
+        secretOf(name),
+        200,
+        200,
+        1,
+        0,
+        undefined,
+        undefined,
+        undefined,
+        dataDir,
+      ); // không khai => nam
+      const room = await new Client(`ws://localhost:${PORT}`).joinOrCreate(
+        ROOM_NAME,
+        botJoinOptions({ name, secret: secretOf(name), v: PROTOCOL_VERSION }),
+      );
+      room.onMessage("*", () => {});
+      rooms.push(room);
+      tally.track(waitGenderSynced(room as any, expected, wait, 20));
+    };
+    await mk("Tally Dung", "nam", 3000); // đúng: thoát vòng chờ ngay
+    await mk("Tally Lech", "nu", 700); // lệch thật: chỉ biết sau 700 ms
+    // "Báo cáo chốt" NGAY (như lượt đo ngắn hơn hạn chờ): không chờ thì mismatch = 0
+    const t0 = Date.now();
+    const r = await tally.settle();
+    expect(r).toEqual({ checked: 2, mismatch: 1 });
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(650); // đã chờ hết hạn của bot lệch
+  });
+});
+
 describe("nối dây trong bots.ts (canh mã nguồn; hành vi thật ở các ca trên)", () => {
   it("--gender= được phân tích, từ chối giá trị lạ (thoát 2), chuyển tới runLoadTest", () => {
     expect(botsSrc).toContain('arg.startsWith("--gender=")');
@@ -273,8 +367,22 @@ describe("nối dây trong bots.ts (canh mã nguồn; hành vi thật ở các c
 
   it("kiểm sau khi vào phòng + báo cáo + mã thoát 1 khi lệch", () => {
     expect(botsSrc).toContain("waitGenderSynced(room as any, botGender, genderWaitMs(botCount))");
-    expect(botsSrc).toContain("totalGenderMismatch++");
-    expect(botsSrc).toContain("genderMismatchTotal: genderMode ? totalGenderMismatch : undefined");
+    expect(botsSrc).toContain("genderTally.track(");
+    expect(botsSrc).toContain(
+      "genderMismatchTotal: genderMode ? genderResult.mismatch : undefined",
+    );
     expect(botsSrc).toMatch(/genderMismatchTotal \?\? 0\) > 0\)\) process\.exitCode = 1/);
+    // KHÔNG còn kiểu bắn rồi quên (`void waitGenderSynced`): bot lệch chỉ được đếm sau khi báo cáo chốt = xanh giả
+    expect(botsSrc).not.toMatch(/void\s+waitGenderSynced/);
+  });
+
+  it("CHỜ các lần kiểm xong (settle) SAU khi đo và TRƯỚC khi bot rời phòng / dựng số liệu", () => {
+    const settle = botsSrc.indexOf("await genderTally.settle()");
+    const leave = botsSrc.indexOf("if (b.room.connection.isOpen) await b.room.leave(true)");
+    const metrics = botsSrc.indexOf("genderCheckedTotal: genderMode ? genderResult.checked");
+    expect(settle, "thiếu await genderTally.settle()").toBeGreaterThan(0);
+    expect(leave).toBeGreaterThan(0);
+    expect(settle).toBeLessThan(leave); // rời phòng thì state mất, bot đúng nhưng chậm bị tính lệch oan
+    expect(settle).toBeLessThan(metrics);
   });
 });

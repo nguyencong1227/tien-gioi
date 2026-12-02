@@ -100,6 +100,7 @@ import {
   botGenderFor,
   botJoinOptions,
   parseBotGender,
+  createGenderTally,
   genderWaitMs,
   waitGenderSynced,
   type BotGenderMode,
@@ -2226,9 +2227,8 @@ async function runLoadTest(
   );
 
   let useAccount = account;
-  // `--gender`: số bot đã khai giới tính và số bot mà `Player.gender` KHÔNG đồng bộ đúng sau khi vào phòng
-  let totalGenderChecked = 0;
-  let totalGenderMismatch = 0;
+  // `--gender`: gom các lần kiểm `Player.gender` của bot; `settle()` CHỜ chúng xong trước khi chốt báo cáo / mã thoát (A, review #1803: không chờ thì bot lệch thật bị bỏ sót)
+  const genderTally = createGenderTally();
   if (!useAccount) {
     try {
       const httpHealthUrl = url.replace(/^ws/, "http").replace(/\/$/, "");
@@ -2404,15 +2404,9 @@ async function runLoadTest(
     const roomName = roomNameOf(currentMap.def.id);
     const room = await client.joinOrCreate(roomName, joinOpts);
     if (botGender) {
-      totalGenderChecked++;
-      void waitGenderSynced(room as any, botGender, genderWaitMs(botCount)).then((ok) => {
-        if (!ok) {
-          totalGenderMismatch++;
-          console.warn(
-            `[gender] ${name}: Player.gender KHÔNG khớp '${botGender}' sau khi vào phòng`,
-          );
-        }
-      });
+      genderTally.track(waitGenderSynced(room as any, botGender, genderWaitMs(botCount)), () =>
+        console.warn(`[gender] ${name}: Player.gender KHÔNG khớp '${botGender}' sau khi vào phòng`),
+      );
     }
 
     const radialAngle = ((i - 1) / botCount) * Math.PI * 2;
@@ -3550,6 +3544,8 @@ async function runLoadTest(
   const actualDurationSec = (performance.now() - measureStart) / 1000;
   const cpuEndMs = serverPid ? readServerExecRuntimeMs(serverPid) : null;
   const serverRssMb = serverPid ? readServerRssMb(serverPid) : null;
+  // Chờ MỌI lần kiểm giới tính còn treo TRƯỚC khi bot rời phòng (rời thì state mất, bot đúng nhưng chậm sẽ bị tính lệch oan) và trước khi dựng số liệu / mã thoát
+  const genderResult = await genderTally.settle();
 
   if (leak) {
     console.log(`\n=== Kiểm tra rò rỉ (Leak test): dừng flap, đợi tất cả bot hoàn tất nối lại ===`);
@@ -3981,8 +3977,8 @@ async function runLoadTest(
     worldBossEligibleTotal: totalWorldBossEligible > 0 ? totalWorldBossEligible : undefined,
     worldBossFxTotal: totalWorldBossFx > 0 ? totalWorldBossFx : undefined,
     gender: genderMode,
-    genderCheckedTotal: genderMode ? totalGenderChecked : undefined,
-    genderMismatchTotal: genderMode ? totalGenderMismatch : undefined,
+    genderCheckedTotal: genderMode ? genderResult.checked : undefined,
+    genderMismatchTotal: genderMode ? genderResult.mismatch : undefined,
   };
 
   printMetrics(metrics);
