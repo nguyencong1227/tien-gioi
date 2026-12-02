@@ -12,6 +12,9 @@ import { listenWithRetry } from "../src/test-port";
 import { seedBotSaveFile } from "./bots";
 import {
   BOT_GENDER_MODES,
+  GENDER_WAIT_BASE_MS,
+  GENDER_WAIT_MAX_MS,
+  genderWaitMs,
   botGenderFor,
   botJoinOptions,
   genderSyncedOk,
@@ -46,6 +49,31 @@ describe("parseBotGender / botGenderFor", () => {
     expect(botGenderFor(1, "mix")).toBe("nu");
     // tất định: gọi lại cùng kết quả (không dùng Math.random nên không đổi quỹ đạo bench)
     expect(Array.from({ length: 6 }, (_, k) => botGenderFor(k + 1, "mix"))).toEqual(seq);
+  });
+});
+
+describe("genderWaitMs: hạn chờ co giãn theo số bot (nit A ở #1801)", () => {
+  it("ít bot = 3 s; mỗi bot thêm 40 ms; trần 20 s", () => {
+    expect(genderWaitMs(1)).toBe(3040);
+    expect(genderWaitMs(50)).toBe(5000);
+    expect(genderWaitMs(100)).toBe(7000);
+    expect(genderWaitMs(425)).toBe(20_000); // vừa chạm trần
+    expect(genderWaitMs(100_000)).toBe(GENDER_WAIT_MAX_MS);
+  });
+  it("tăng đơn điệu và không bao giờ vượt trần", () => {
+    let prev = 0;
+    for (const n of [1, 2, 10, 50, 100, 200, 425, 500, 5000]) {
+      const w = genderWaitMs(n);
+      expect(w, String(n)).toBeGreaterThanOrEqual(prev);
+      expect(w, String(n)).toBeLessThanOrEqual(GENDER_WAIT_MAX_MS);
+      prev = w;
+    }
+  });
+  it.each([0, -5, NaN, Infinity, -Infinity])("số bot lạ (%s) = hạn nền 3 s", (n) => {
+    expect(genderWaitMs(n)).toBe(GENDER_WAIT_BASE_MS);
+  });
+  it("số bot lẻ làm tròn xuống (không ra hạn lẻ)", () => {
+    expect(genderWaitMs(10.9)).toBe(3400);
   });
 });
 
@@ -244,7 +272,7 @@ describe("nối dây trong bots.ts (canh mã nguồn; hành vi thật ở các c
   });
 
   it("kiểm sau khi vào phòng + báo cáo + mã thoát 1 khi lệch", () => {
-    expect(botsSrc).toContain("waitGenderSynced(room as any, botGender)");
+    expect(botsSrc).toContain("waitGenderSynced(room as any, botGender, genderWaitMs(botCount))");
     expect(botsSrc).toContain("totalGenderMismatch++");
     expect(botsSrc).toContain("genderMismatchTotal: genderMode ? totalGenderMismatch : undefined");
     expect(botsSrc).toMatch(/genderMismatchTotal \?\? 0\) > 0\)\) process\.exitCode = 1/);

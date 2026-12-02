@@ -100,6 +100,7 @@ import {
   botGenderFor,
   botJoinOptions,
   parseBotGender,
+  genderWaitMs,
   waitGenderSynced,
   type BotGenderMode,
 } from "./bots-gender";
@@ -2404,7 +2405,7 @@ async function runLoadTest(
     const room = await client.joinOrCreate(roomName, joinOpts);
     if (botGender) {
       totalGenderChecked++;
-      void waitGenderSynced(room as any, botGender).then((ok) => {
+      void waitGenderSynced(room as any, botGender, genderWaitMs(botCount)).then((ok) => {
         if (!ok) {
           totalGenderMismatch++;
           console.warn(
