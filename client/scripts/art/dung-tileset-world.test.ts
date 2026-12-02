@@ -175,32 +175,37 @@ describe.skipIf(!can)("dung-tileset-world.py: dựng thật + tự kiểm", () =
     ["kiem_trach", "09-kiem-trach-truoc-sau.png"],
     ["thien_mon_ha", "09-thien-mon-ha-truoc-sau.png"],
   ] as const;
-  it("--map-view <id> ghi ảnh trước / sau (PNG, vùng bản đồ thật) == ảnh trong docs; id không có bảng màu thì lỗi, không ghi ảnh", () => {
-    for (const [id, doc] of VIEWS) {
-      const view = path.join(dir, `${id}-view.png`);
-      const ok = spawnSync("python3", ["-I", SCRIPT, "--src", SRC, "--map-view", id, view], {
+  it(
+    "--map-view <id> ghi ảnh trước / sau (PNG, vùng bản đồ thật) == ảnh trong docs; id không có bảng màu thì lỗi, không ghi ảnh",
+    () => {
+      for (const [id, doc] of VIEWS) {
+        const view = path.join(dir, `${id}-view.png`);
+        const ok = spawnSync("python3", ["-I", SCRIPT, "--src", SRC, "--map-view", id, view], {
+          encoding: "utf8",
+        });
+        expect(ok.status, ok.stderr).toBe(0);
+        const b = fs.readFileSync(view);
+        expect(b.subarray(1, 4).toString()).toBe("PNG");
+        // hai nửa (Lạc Hà | riêng) cạnh nhau: vùng 24 x 16 ô x 16 px x 3 lần = 1152 x 768 mỗi nửa
+        expect(b.readUInt32BE(16), id).toBe(1152 * 2 + 36);
+        expect(b.readUInt32BE(20), id).toBe(768 + 24);
+        // ảnh trước / sau trong docs == bản dựng lại (đổi bảng màu mà quên dựng lại ảnh thì đỏ)
+        const repoView = path.join(here, "../../..", "docs/art/huong-moi", doc);
+        expect(
+          b.equals(fs.readFileSync(repoView)),
+          `${doc} trong repo LỆCH bản dựng lại: chạy dung-tileset-world.py --map-view ${id} docs/art/huong-moi/${doc}`,
+        ).toBe(true);
+      }
+      const bad = path.join(dir, "khong-co.png");
+      const no = spawnSync("python3", ["-I", SCRIPT, "--src", SRC, "--map-view", "khong_co", bad], {
         encoding: "utf8",
       });
-      expect(ok.status, ok.stderr).toBe(0);
-      const b = fs.readFileSync(view);
-      expect(b.subarray(1, 4).toString()).toBe("PNG");
-      // hai nửa (Lạc Hà | riêng) cạnh nhau: vùng 24 x 16 ô x 16 px x 3 lần = 1152 x 768 mỗi nửa
-      expect(b.readUInt32BE(16), id).toBe(1152 * 2 + 36);
-      expect(b.readUInt32BE(20), id).toBe(768 + 24);
-      // ảnh trước / sau trong docs == bản dựng lại (đổi bảng màu mà quên dựng lại ảnh thì đỏ)
-      const repoView = path.join(here, "../../..", "docs/art/huong-moi", doc);
-      expect(
-        b.equals(fs.readFileSync(repoView)),
-        `${doc} trong repo LỆCH bản dựng lại: chạy dung-tileset-world.py --map-view ${id} docs/art/huong-moi/${doc}`,
-      ).toBe(true);
-    }
-    const bad = path.join(dir, "khong-co.png");
-    const no = spawnSync("python3", ["-I", SCRIPT, "--src", SRC, "--map-view", "khong_co", bad], {
-      encoding: "utf8",
-    });
-    expect(no.status).not.toBe(0);
-    expect(fs.existsSync(bad)).toBe(false);
-  });
+      expect(no.status).not.toBe(0);
+      expect(fs.existsSync(bad)).toBe(false);
+    },
+    // Mỗi bản đồ chạy một tiến trình Python (~0,7 s khi chạy riêng, ~0,9 s khi chạy cả bộ): cả ca ~4 s riêng và ~5,3 s trong bộ, nên hạn mặc định 5 s của vitest vỡ (hết hạn 5243 / 5271 ms) từ khi VIEWS lên 6 bản đồ; hạn tỉ lệ số bản đồ để thêm bản đồ không vỡ lại
+    VIEWS.length * 10_000,
+  );
 
   it("ảnh tileset_world.png trong gói bản đồ của repo == bản dựng lại từ mã (đổi script hoặc bảng màu mà quên chép ảnh vào gói thì đỏ)", () => {
     const packs = path.join(here, "../../public/packs");
