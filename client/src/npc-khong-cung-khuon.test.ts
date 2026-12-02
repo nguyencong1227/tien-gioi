@@ -79,8 +79,6 @@ describe("shapeKey (hàm đo)", () => {
 
 /** Nhóm cũ cùng khuôn (id không có tiền tố `npc-`, đã sắp xếp), ngoài phạm vi lô 1 của #1806. */
 const KNOWN_SAME_SHAPE: string[][] = [
-  // Thợ rèn Âm Sương ~ Hàn Vân: cùng dáng búa nhỏ, chỉ đổi màu áo / tóc
-  ["tho_ren_han", "tho_ren_suong"],
   // Ba lão cầm đèn lồng (thủ môn, trạm trưởng Vọng Sương, trạm trưởng Hàn Vân): cùng dáng, đổi màu áo / tóc
   ["thu_mon", "tram_truong", "tram_truong_han"],
 ];
