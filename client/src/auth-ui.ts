@@ -19,6 +19,8 @@ import {
   usernameReasonMessage,
 } from "./auth";
 import { genderPickHtml, readPendingGender, writePendingGender } from "./gender-pick";
+import { browserPreviewDeps, fillGenderPreviews } from "./gender-preview";
+import { xianxiaMaleEnabled } from "./gfx/body-pack";
 
 export type AuthView =
   "login" | "register" | "recovery" | "character" | "claim" | "forgot" | "legacy";
@@ -200,6 +202,12 @@ function initGenderPicks(): void {
   document.querySelectorAll<HTMLElement>("[data-gender-pick]").forEach((el) => {
     el.insertAdjacentHTML("beforeend", genderPickHtml(el.dataset.genderPick ?? "gender", saved));
   });
+  // Ảnh xem trước (nit A ở #1786): tải nền, lỗi / thiếu gói thì ô giữ chữ Nam / Nữ (hàm không ném lỗi)
+  void fillGenderPreviews(
+    [...document.querySelectorAll<HTMLElement>(".gender-preview")],
+    xianxiaMaleEnabled(location.search),
+    browserPreviewDeps(),
+  );
 }
 
 /** Ghi lựa chọn đang hiện của một nhóm vào `tg.pendingGender` NGAY trước khi tạo / vào (kể cả mặc định nam): thứ người dùng thấy = thứ gửi đi. */

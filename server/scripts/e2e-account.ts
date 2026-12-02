@@ -262,6 +262,22 @@ try {
   await click("auth-recovery-continue-btn");
   await waitFor(visible("character"), 3000, "màn đạo hiệu");
   step("3a", `đăng ký ok, mã khôi phục ${code1}, bắt tick xác nhận mới cho đi tiếp`);
+  // Ảnh xem trước ở ô chọn giới tính (nit A ở #1786): hai ô, mỗi ô một ảnh cắt từ atlas THẬT (nữ: gói `atlas:than_xianxia`; nam: chibi ở atlas chính), URL tải được
+  await waitFor(
+    `(() => { const els = [...document.querySelectorAll('#auth-char-gender .gender-preview')]; const nu = els.find((e) => e.dataset.gender === 'nu'); const nam = els.find((e) => e.dataset.gender === 'nam'); return els.length === 2 && !!nu && !!nam && !nu.hidden && !nam.hidden && nu.getBoundingClientRect().width > 0 && nam.getBoundingClientRect().width > 0 && nu.style.backgroundImage.includes('atlas-than_xianxia/atlas.png') && nam.style.backgroundImage.includes('/assets/atlas.png'); })()`,
+    10000,
+    "hai ảnh xem trước thân Nam / Nữ ở ô chọn giới tính",
+  );
+  const previewLoads = await ev(
+    `Promise.all([...document.querySelectorAll('#auth-char-gender .gender-preview')].map((e) => new Promise((r) => { const m = /url\\("([^"]+)"\\)/.exec(e.style.backgroundImage); if (!m) return r(false); const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = m[1]; }))).then((a) => JSON.stringify(a))`,
+  );
+  if (previewLoads !== "[true,true]")
+    throw new Error("URL ảnh xem trước KHÔNG tải được ảnh thật: " + previewLoads);
+  step(
+    "3a'",
+    "ô chọn giới tính có ảnh xem trước thân Nam (chibi) / Nữ (Xianxia), URL tải được ảnh",
+  );
+  await shot("1b-chon-gioi-tinh.png");
   // Ô chọn giới tính (NV-02): hai ô Nam / Nữ, mặc định Nam; chọn Nữ rồi kiểm lần vào phòng đầu MANG `gender: "nu"` và `tg.pendingGender` bị xoá sau đó
   const genderValues = await ev(
     `JSON.stringify([...document.querySelectorAll('#auth-char-gender input[type=radio]')].map((r) => [r.value, r.checked]))`,
