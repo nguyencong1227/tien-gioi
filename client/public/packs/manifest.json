@@ -28,6 +28,43 @@
       "bytes": 83976
     },
     {
+      "id": "atlas:chan_dung_xianxia",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-chan_dung_xianxia/blacksmith.png",
+          "bytes": 10476,
+          "sha256": "a4804adfb62ecb4de449a406300850cf23a31add2b87934a90a4bc150874fa62"
+        },
+        {
+          "path": "atlas-chan_dung_xianxia/constable.png",
+          "bytes": 10114,
+          "sha256": "969c6a78bebcf31cf4ae90625ecb82ec259f92143f0a8fe443b37731c2d14af7"
+        },
+        {
+          "path": "atlas-chan_dung_xianxia/elder.png",
+          "bytes": 11484,
+          "sha256": "457b66e93a1c0fbc31184effa8da6802a5bc1a2d68a61c48054e43e03ea87889"
+        },
+        {
+          "path": "atlas-chan_dung_xianxia/general.png",
+          "bytes": 12060,
+          "sha256": "bc53c7c4cc3de2687f9f1cf05ee68b491d4e511fecd3e34be6888479a13e0ce1"
+        },
+        {
+          "path": "atlas-chan_dung_xianxia/herbalist.png",
+          "bytes": 10173,
+          "sha256": "8328099ef448c87378904166c08a94f2e49d6525e46531e8718cf54d6bd099b4"
+        },
+        {
+          "path": "atlas-chan_dung_xianxia/peddler.png",
+          "bytes": 8672,
+          "sha256": "59bb3d73dcbaccd9c5d943fb9dadda1881bdc179f8cb3829b27bcc708aae71d4"
+        }
+      ],
+      "bytes": 62979
+    },
+    {
       "id": "atlas:dai_thua",
       "kind": "atlas",
       "files": [
