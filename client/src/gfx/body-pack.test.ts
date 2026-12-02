@@ -601,6 +601,10 @@ describe("áo Xianxia (NV-03): gói tải lười cho thân nữ và thân nam",
     for (const [i, g] of XIANXIA_ROBE_GROUPS_NU.entries()) {
       const pack = AO_XIANXIA_NU_THEM[i];
       expect(pack.name).toBe(g.name);
+      expect(
+        pack.key,
+        "khoá texture của gói (kịch bản Chrome `check-than-nu` [8] dựa vào đây)",
+      ).toBe(`atlas-ao-xianxia-${i + 2}`);
       expect(pack.personas).toEqual(g.robes.map((id) => `robe-${id}-nu`));
       for (const persona of pack.personas) {
         expect(packOfPersona(persona)).toBe(pack);
