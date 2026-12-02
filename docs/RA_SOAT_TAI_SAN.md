@@ -377,3 +377,88 @@ Danh sách HIỆN HÀNH, lấy từ dữ liệu của `shared/` (bản M4 ghi id
 
 **Việc còn mở (không chặn M6):** (1) rà soát nhãn hiệu thật sự cho tên gọi trước khi phát hành rộng (cần người, mục 3); (2) `docs/screenshots/` và `docs/screenshots/m5-baseline/` không nằm trong phạm vi quét của `check:credits` (không phát hành, mục 2d): nếu sau này ảnh chụp được dùng ngoài tài liệu (cửa hàng ứng dụng, trang giới thiệu) thì cần rà lại.
 
+
+---
+
+## 6. Rà soát hình MƯỢN / TẠM của nội dung chương 5-10 (#1806, 75-B4, lát 1; Dev B, 02/12/2026)
+
+> **Kết luận ngắn:** hàng B1 ở `docs/COT_TRUYEN.md` mục 9 ghi "NPC Chu Bách Lượng + Đồng Lão Thiết và icon vật phẩm Hóa Thần vẫn là ảnh tạm": **cũ**. Hai NPC đó có tranh riêng từ #1465 (commit `6fcddec2`), cả 61 icon chương 5-10 là hình vẽ riêng từng cái. Đo trên `main` (`a34862e9`) thì hình mượn thật sự còn lại chỉ là **hai cặp NPC cùng khuôn đổi màu** (4 người) cộng các **bí danh dự phòng** của quái khi gói atlas chưa tải. Ngân sách còn rộng (bảng 6.5).
+
+### 6.1 Phạm vi và cách đo
+
+- **Chương 5-10 = sáu bản đồ:** `lang_hoang`, `uy_van` (5-6), `trieu_khu` (7), `u_hon_dien` (8), `kiem_trach` (9), `thien_mon_ha` (10).
+- **Quái / trùm:** mọi id `MONSTER_REALM >= 5` (52 loài). **NPC:** mọi `NPCS` có `mapId` thuộc sáu bản đồ trên (34 người). **Icon:** 25 trang bị `ITEMS` có `equip.reqRealm >= 5` + 36 vật phẩm khác (nguyên liệu, mảnh bia, ấn kỷ niệm) vẽ từ `bi_lang_hoang` tới `phu_phong_an` và các `manh_*` / `an_*` / `la_kho_hinh_cua` ở `itemIds` của `gen-assets.mjs` = 61 icon; ngoài ra 19 kinh quyển bậc >= 5 (6 / 4 / 3 / 3 / 3 ở bậc 5-9).
+- **"Mượn" đo bằng bốn phép (đo trên tệp thật trong `client/public/`, không đọc chú thích mã):**
+  1. **Bí danh khung:** khung `mon-<id>-*` / `npc-<id>` ở `atlas.json` chép toạ độ của khung khác (`pushAlias` trong `gen-assets.mjs`).
+  2. **Cùng khuôn, chỉ đổi màu:** hai khung cùng cỡ có DÃY CHỈ SỐ MÀU y hệt (mỗi điểm ảnh gán chỉ số theo thứ tự màu xuất hiện lần đầu; trong suốt là một giá trị riêng): nghĩa là có một song ánh màu, hình không đổi một điểm ảnh nào.
+  3. **Trùng hệt:** băm SHA-256 của điểm ảnh RGBA giống nhau.
+  4. **Icon (24x24):** với mỗi icon, tỉ lệ ô ĐẶC (alpha 255) cùng toạ độ VÀ cùng màu với MỘT icon khác trên số ô đặc của hợp hai icon (lớn nhất trong 235 icon còn lại).
+- **Phép đã bỏ vì cho kết quả sai:** IoU của BÓNG (alpha > 0). Mọi vật liệu cùng vẽ quầng sáng tròn và bóng dưới chân nên `an_phong_tiep`, `manh_xich_phong_an`, `tan_anh_phach` đều ra IoU 1,00 dù nhìn là ba hình khác hẳn (ổ khoá, mắt xích, quả cầu). Phép (4) chỉ tính ô đặc nên không bị quầng ảnh hưởng.
+- **Cách chạy lại:** các số quái / NPC / icon ở 6.2-6.4 đo bằng các script dùng một lần (không commit: đọc `atlas.json`, `packs/atlas-*/atlas.json`, `items/*.png` rồi áp bốn phép trên); lô 1 của lát 2 sẽ đưa MỘT ca canh bằng vitest (NPC không được có hai người cùng khuôn ngoài danh sách cho phép, có đột biến) để số đo này không mục. Số ngân sách (6.5) lấy từ `npm run build -w client && npm run check:budget`.
+
+### 6.2 Quái và trùm (52 loài): 0 hình mượn vĩnh viễn
+
+| Nhóm | Loài | Tranh riêng ở | Ghi chú |
+|---|:---:|---|---|
+| Sáu sói Lang Hoang (`da_lang`, `hac_phong_lang`, `huyet_nguyet_lang`, `xich_diem_lang`, `thuong_nguyet_lang`, `ngan_nguyet_lang`) | 6 | atlas chính (`mon-<id>-0..`) | #1579 |
+| Chương 5-6 (`atlas:hoa_than`) | 10 | gói, đủ 10 khung mỗi loài | #1600, #1604 |
+| Chương 7 Triều Khư (`atlas:luyen_hu`) | 9 | gói | |
+| Chương 8 U Hồn Điện (`atlas:hop_the`) | 8 | gói | |
+| Chương 9 Kiếm Trạch (`atlas:dai_thua`) | 10 | gói | |
+| Chương 10 Thiên Môn Hạ (`atlas:do_kiep`) | 9 | gói | |
+| **Cộng** | **52** | | không loài nào thiếu khung; không cặp nào cùng khuôn đổi màu |
+
+Kiểm: mỗi gói có đủ khung của mọi loài trong `kinds` (46 loài, 10 khung mỗi loài, `mon-<id>` là bí danh của `-0`); sáu sói có `mon-<id>-0` ở atlas chính.
+
+**Hình mượn dự phòng (đây là thiết kế, A đã đồng ý ở B1):** atlas chính giữ 46 loài × 9 tên khung bí danh = 414 khung trỏ tới khung quái cũ, CHỈ hiện khi gói chưa tải xong / mạng lỗi / APK; gói về thì sprite đổi sang khung riêng. Loài → khung đang mượn:
+
+- **Hóa Thần (10):** `lang_vuong` → `han_lang`; `thien_lang_vuong` → `thien_han_vuong`; `luyen_huyet_de_tu` → `cot_tuong`; `nga_quy` → `suong_ho`; `cuong_thi` → `thach_quy`; `huyet_mi` → `doc_tuoc`; `huyet_anh` → `phong_nha`; `huyet_sat_chan_truyen` → `doc_thiem`; `huyet_hai_lao_ma` → `hac_giao`; `huyet_ma_ho_phap` → `thien_han_vuong`.
+- **Luyện Hư (9):** `han_giao_au` → `thanh_xa`; `nich_hon` → `suong_ho`; `hai_u_linh` → `phong_nha`; `thuy_thi` → `cot_tuong`; `huyen_bang_giao`, `tram_uyen_lao_giao`, `long_huyet_giao_vuong` → `hac_giao`; `han_giao_ho_ve` → `thach_quy`; `giao_hoang` → `thien_han_vuong`.
+- **Hợp Thể (8):** `sa_hat` → `doc_thiem`; `me_hat_ve` → `han_lang`; `thiet_giap_hat` → `thach_quy`; `huyet_vi_hat`, `thien_doc_hat` → `doc_tuoc`; `cuu_tiet_hat` → `cot_tuong`; `tu_sa_hat_vuong` → `hac_giao`; `hat_hoang_thu_lang` → `thien_han_vuong`.
+- **Đại Thừa (10):** `am_binh` → `nga_quy`; `co_chien_khoi_binh` → `han_lang`; `kiem_linh` → `phong_nha`; `thiet_giap_am_binh` → `thach_quy`; `am_tuong` → `cuong_thi`; `co_chien_khoi_loi`, `co_chien_khoi_tuong` → `cot_tuong`; `doan_thien_chien_hon` → `yeu_vuong`; `van_kiem_oan_hon` → `hac_giao`; `ngu_to_tan_tran` → `thien_han_vuong`.
+- **Độ Kiếp (9):** `tan_anh_am_binh` → `nga_quy`; `tan_anh_giao` → `han_giao_au`; `tan_anh_lang` → `hac_phong_lang`; `hao_quang_linh`, `tan_bang_lao_to` → `phong_nha`; `xich_anh_thu` → `thach_quy`; `tan_anh_hat` → `huyet_vi_hat`; `ho_hoang_tan_hon` → `ho`; `tan_hon_yeu_hoang` → `thien_han_vuong`.
+
+**Thiết kế cố ý, không tính là mượn:** bốn "tàn ảnh" Độ Kiếp (`tan_anh_am_binh`, `tan_anh_giao`, `tan_anh_lang`, `tan_anh_hat`) dựng từ khung quái nguồn nhuộm xám băng (`gen-assets.mjs`, mô tả ở khối `drawMonsterFrame(src)`): là bóng của quái cũ còn đứng dưới cửa trời.
+
+**Chú thích cũ trong mã (không đổi hành vi, dọn ở lô sau):** `gen-assets.mjs` ở khối bí danh còn ghi "CHƯA có ảnh riêng" cho ba trùm Thiên Môn Hạ và bốn trùm Kiếm Trạch; cả bảy đã có tranh riêng trong `atlas:do_kiep` / `atlas:dai_thua` (bảng trên).
+
+### 6.3 NPC (34 người trên sáu bản đồ): 2 cặp cùng khuôn đổi màu
+
+34 / 34 NPC có khung `npc-<id>` 36x42 ở atlas chính (không ai thiếu khung, không ai dùng thân Wuxia: ba thân gói riêng hiện chỉ là `duoc_su`, `lai_buon`, `lai_buon_suong`, không thuộc chương 5-10). 0 cặp trùng hệt.
+
+| Cặp cùng khuôn (chỉ đổi màu áo / chỏm) | Bản đồ (chương) | Giống nhau | Khác nhau |
+|---|---|---|---|
+| **Ngô Cự** `quan_uy_tuyet_dao` ~ **Lỗ Trọng** `do_uy_uy_van` | `lang_hoang` (5) ~ `uy_van` (6) | mũ sắt, mặt, râu, giáo, dáng áo, đai | áo xanh + chỏm xanh ~ áo đỏ + chỏm đỏ |
+| **Mặc Lão Thiết** `tho_ren_uy_van` ~ **Đoạn Lão Thiết** `tho_ren_tieu_phong_quan` | `uy_van` (6) ~ `kiem_trach` (9) | mũ vành, mặt, râu, búa lớn, dáng áo | áo tím + vàng ~ áo xám |
+
+- **Bí danh có chủ ý:** `npc-lao_do_ben_cuoi` dùng khung của `npc-lao_do` (Lão Đò xuất hiện ở Triều Khư và Thiên Môn Hạ, cùng một người). Không tính là mượn.
+- **Đã có tranh riêng (hàng B1 ghi nhầm là còn tạm):** **Chu Bách Lượng** `lai_buon_tuyet_dao` (mũ nỉ rộng vành, lông chim đỏ, gùi hàng) và **Đồng Lão Thiết** `tho_ren_tuyet_dao` (mũ lông trắng, búa nhỏ + kìm kẹp sắt nung); cũng như Hải / Sa / Băng Lão Thiết (mỗi thợ một mũ và một búa khác) và các NPC còn lại: mọi NPC trong 34 đều có hình riêng trừ hai cặp ở bảng trên. Test `client/src/npc-chuong-5-6-sprites.test.ts` canh 12 NPC chương 5-6; **không** có test nào canh "hai NPC cùng khuôn" (hai cặp trên qua vì màu khác).
+- **Chú thích cũ trong dữ liệu:** `shared/src/npcs.ts` còn ghi "Ảnh TẠM (B vẽ riêng sau)" cho Đồng Lão Thiết (dòng 241: "tái dùng ảnh thợ rèn Hàn Vân") và cho Ngô Cự / Chu Bách Lượng / Đỗ Thập Tam Nương (dòng 264); cả bốn đã có tranh riêng. Sửa chú thích đó phải đi PR riêng chỉ `shared/` (A / dev khác duyệt), nên lát này không đụng.
+
+### 6.4 Icon vật phẩm (61 icon + 19 kinh quyển): 0 hình mượn
+
+- **236 / 236** `ITEMS` có tệp `client/public/assets/items/<id>.png` 24x24 (A đã đếm 0 thiếu; đo lại: khớp).
+- **Trùng hệt (cả 236 icon):** đúng 2 cặp, đều là phù nghề nhỏ #817 ngoài phạm vi chương 5-10: `phu_hoa_dan` = `phu_hoa_cuonghuyet` (cùng hệ Hỏa, bậc 1) và `phu_kim_phicham` = `phu_kim_toagia` (cùng hệ Kim, bậc 2); do thiết kế "hệ + số chấm = bậc" của lát 2 nghề nhỏ, không làm gì.
+- **61 icon chương 5-10:** không có cặp trùng hệt, không có cặp cùng khuôn đổi màu. Phép (4): lớn nhất 0,15 (`tan_anh_phach` với `kinh_tam_kiem_vo_hinh`), trung vị 0,03; không icon nào đạt 0,30. Xem bằng mắt cả 61 icon phóng 5 lần: mỗi cái một hình khác (kiếm / bào / phù / hài / ngọc bội mỗi bậc có dáng riêng, nguyên liệu mỗi loại một vật thể).
+- **19 kinh quyển bậc >= 5:** dùng chung khuôn sách theo hệ (thiết kế, bìa + dấu riêng từng quyển); 0 trùng hệt trong cả 106 quyển.
+- **Vẫn là "tạm" theo CHÚ THÍCH trong `gen-assets.mjs` (hình riêng nhưng tác giả ghi sẽ vẽ lại):** `manh_tan_bia_kiem_trach` (chương 9), `manh_xich_phong_an`, `la_kho_hinh_cua` (chương 10, "ảnh TẠM của A, B vẽ lại nếu muốn"). Nhìn bằng mắt, ba cái này và ba nguyên liệu đơn giản nhất (quả cầu xám `tan_anh_phach`, cục trắng `bach_ho_sat_cot`, quả cầu nứt `co_khoi_tan_giap`, đều chương 9-10) là các ứng viên nếu vẫn muốn nâng chất lượng; đây là việc chất lượng chứ không phải gỡ hình mượn. Chú thích "ẢNH TẠM ... B vẽ riêng sau" cho nhóm Lang Hoang (`gen-assets.mjs` khối "Hóa Thần của Lang Hoang") đã cũ: sáu món (Kiếm Nanh Trăng, Bào Huyết Nguyệt, Phù Hồn Thiên Lang, Huyết Ảnh Ngoa, Cốt Lang Vương, Nanh Nguyệt) có hình riêng từ 29/11 (test `icon-hoa-than-sprites.test.ts`), và phép đo ở trên cho thấy các món còn lại của khối cũng khác nhau từng cái.
+
+### 6.5 Ngân sách còn lại (đo `npm run build -w client && npm run check:budget`, `main` `a34862e9`)
+
+| Chỉ số | Hiện tại | Trần | Còn |
+|---|---:|---:|---:|
+| JS khởi động (gzip) `index-*.js` | 195,95 KB | 220 KB | 24,05 KB |
+| Tổng JS (5 tệp, gzip) | 538,51 KB | 560 KB | **21,49 KB (sát trần)** |
+| Chunk UI nạp lười | 15,23 KB | 17 KB | 1,77 KB |
+| Atlas + tileset (`atlas.png` + `.json` + tileset) | 525,41 KB | 1024 KB | 498,59 KB |
+| Chiều cao `atlas.png` (1024 x 1264) | 1264 px | 2048 px | 784 px |
+| VRAM ca xấu nhất bậc `low` | 35,07 MB | 48 MB | 12,93 MB |
+| Gói `atlas:hoa_than` / `luyen_hu` / `hop_the` / `dai_thua` / `do_kiep` | 43,60 / 52,94 / 52,87 / 68,12 / 75,91 KB | 256 KB mỗi gói | 212,40 / 203,06 / 203,13 / 187,88 / 180,09 KB |
+
+Hệ quả cho lát 2: thay NPC (khung 36x42 giữ nguyên) và icon (24x24, tệp `items/<id>.png` + khung `item-<id>` cùng cỡ) KHÔNG làm đổi cỡ khung nên atlas, gói và VRAM gần như không đổi; ràng buộc thật là **tổng JS còn 21,49 KB**: mọi lô vẽ bằng mã trong `gen-assets.mjs` KHÔNG đi vào gói JS (script chạy lúc sinh), nên không ăn khoản này.
+
+### 6.6 Đề xuất lát 2 (chờ A chốt thứ tự)
+
+1. **Lô 1 (NPC, hai người, giữ khung 36x42):** vẽ lại **Lỗ Trọng** (đô úy Uy Vân Kinh, chương 6) và **Đoạn Lão Thiết** (thợ rèn Kiếm Trạch, chương 9) khác hẳn dáng đầu / đạo cụ của Ngô Cự và Mặc Lão Thiết (cùng cơ chế `cfg.head` / `prop` của `drawNpcSprite`), kèm ca canh "không hai NPC cùng khuôn" + đột biến; danh sách cho phép chỉ gồm `lao_do` ~ `lao_do_ben_cuoi`. Không đổi `shared/`.
+2. **Lô 2 (icon, tuỳ A):** sáu icon ở 6.4 (ba "tạm" của A + ba nguyên liệu đơn giản nhất), cùng cỡ 24x24, đi qua `gen-assets.mjs` + `npm run assets -w client`.
+3. **Dọn chú thích cũ** ở `gen-assets.mjs` (khối bí danh chương 9-10, khối Hóa Thần Lang Hoang) trong lô 1 hoặc 2; chú thích ở `shared/src/npcs.ts` cần PR `shared/` riêng.
