@@ -88,6 +88,12 @@ describe("parseAtlasFrame: dữ liệu tải về KHÔNG tin", () => {
     expect(parseAtlasFrame(json, "a")).toBeNull();
   });
 
+  it("khung THỪA KẾ từ prototype (không phải thuộc tính riêng của frames) không được nhận", () => {
+    const frames = Object.create({ a: fr(0, 0, 5, 5) }) as Record<string, unknown>;
+    expect(frames.a).toBeDefined(); // thấy qua chuỗi prototype...
+    expect(parseAtlasFrame(atlas(frames), "a")).toBeNull(); // ...nhưng KHÔNG phải của tệp atlas
+  });
+
   it.each(["constructor", "__proto__", "toString", "hasOwnProperty"])(
     "tên khung '%s' (thuộc tính của Object.prototype) không lọt",
     (name) => {
