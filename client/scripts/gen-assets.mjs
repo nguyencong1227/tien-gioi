@@ -70,6 +70,15 @@ class Surface {
   rect(x, y, w, h, hex, a = 255) {
     for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) this.set(xx, yy, hex, a);
   }
+  /** Xoá (alpha 0) một hình chữ nhật điểm ảnh: dùng để cắt phần nhô của lớp vẽ trước (vd búi tóc dưới đầu trọc). */
+  erase(x, y, w, h) {
+    for (let yy = y; yy < y + h; yy++) {
+      for (let xx = x; xx < x + w; xx++) {
+        if (xx < 0 || yy < 0 || xx >= this.w || yy >= this.h) continue;
+        this.data[this.idx(xx, yy) + 3] = 0;
+      }
+    }
+  }
   ellipse(cx, cy, rx, ry, hex, a = 255) {
     for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
       for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
@@ -6314,6 +6323,7 @@ function drawNpcSprite(id) {
       beard: true,
       prop: "brokenBlade",
       head: "bald",
+      flatTop: true,
       skin: 0xc89870,
       eyepatch: true,
       apron: 0x4a3a2a,
@@ -6692,6 +6702,14 @@ function drawNpcSprite(id) {
     s.set(17.6, 8, 0xe8d0ff);
     s.tri(24.6, 7.6, 31, 15.6, 25.8, 15.4, 0xe0cc9a); // đuôi khăn buông
     s.line(25.4, 8.6, 29.6, 14.6, 0xa88a58, 0.8);
+  } else if (cfg.head === "bald" && cfg.flatTop) {
+    // đầu trọc tròn (không phải đầu tăng nhân): cắt búi tóc nhô lên rồi phủ da bằng một vòm rộng, đỉnh bằng năm điểm ảnh thay vì nhọn như quả trứng; vết sẹo mờ thay ba nốt giới
+    s.erase(12, 0, 12, 4);
+    s.ellipse(18, 7.4, 6.6, 4.6, cfg.skin ?? 0xf2d7b6);
+    s.rect(16, 3, 5, 1, cfg.skin ?? 0xf2d7b6); // hàng đỉnh rộng năm điểm ảnh: đỉnh không còn nhô một chỏm ba điểm
+    s.set(20, 4, 0x8a5a3a);
+    s.set(21, 5, 0x8a5a3a);
+    s.set(21, 6, 0x8a5a3a);
   } else if (cfg.head === "bald") {
     // đầu trọc: phủ da lên tóc và búi; ba nốt giới trên đỉnh đầu
     s.circle(18, 4, 3.6, cfg.skin ?? 0xf2d7b6);
