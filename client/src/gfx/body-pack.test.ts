@@ -297,7 +297,7 @@ describe.each([
   // gói ÁO: bảng dốc + hoạ tiết + viền của ba áo (mỗi áo vài chục màu), không còn bị bó ở 28 màu của thân gốc
   { pack: AO_XIANXIA_PACK, dirName: "atlas-ao_xianxia", maxColors: 80 },
   { pack: AO_XIANXIA_NAM_PACK, dirName: "atlas-ao_xianxia_nam", maxColors: 80 },
-  // chín áo còn lại của thân nữ (ba gói, mỗi gói ba áo). Ngưỡng 96 màu (gói đầu 80): hoạ tiết mới (mai rùa, lông, giáp tấm, hào quang...) dùng nhiều sắc hơn ba áo đầu; đo thật 82-88.
+  // chín áo còn lại của thân nữ (ba gói, mỗi gói ba áo). Ngưỡng 96 màu (gói đầu 80): hoạ tiết mới (mai rùa, lông, giáp tấm, hào quang...) dùng nhiều sắc hơn ba áo đầu; đo thật 76 / 88 / 82 (gói đầu 74).
   { pack: AO_XIANXIA_NU_THEM[0], dirName: "atlas-ao_xianxia_2", maxColors: 96 },
   { pack: AO_XIANXIA_NU_THEM[1], dirName: "atlas-ao_xianxia_3", maxColors: 96 },
   { pack: AO_XIANXIA_NU_THEM[2], dirName: "atlas-ao_xianxia_4", maxColors: 96 },
