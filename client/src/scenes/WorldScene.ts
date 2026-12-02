@@ -207,6 +207,14 @@ import {
   xianxiaMaleEnabled,
   type BodyPack,
 } from "../gfx/body-pack";
+import { PRIVATE_NPC_PACK } from "../gfx/private-art";
+import {
+  hasPrivateNpcArt,
+  loadPrivateNpcTexture,
+  npcTextureKey,
+  privateNpcTextureKey,
+  privateNpcUrl,
+} from "../gfx/private-npc";
 import { socialEnabled } from "../social-tabs";
 import { StatusTracker } from "../status-track";
 import { BAR_SLOTS, SkillTracker, aimMode, blockedToast, slotView } from "../skill-bar";
@@ -658,6 +666,8 @@ export class WorldScene extends Phaser.Scene {
   private visualSeq = 0;
   /** Atlas quái (các gói `atlas:hoa_than`, `atlas:luyen_hu`..., `gfx/atlas-overlay.ts`): gói đang xin / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần MỖI gói). */
   private monPackAsking = new Set<string>();
+  /** Thân NPC từ gói riêng (Wuxia, `gfx/private-npc.ts`): NPC đang nạp ảnh. */
+  private privateNpcBusy = new Set<string>();
   private monPackTries = new Map<string, number>();
   /** Gói thân Xianxia (`gfx/body-pack.ts`): đang xin / số lần đã xin MỖI gói trong scene này (lỗi thì xin lại ở lần đổi bản đồ sau, tối đa 3). */
   private bodyPackAsking = new Set<string>();
@@ -727,6 +737,7 @@ export class WorldScene extends Phaser.Scene {
     this.wantBodyPack();
     // Nền từ gói riêng (mục 63): xin gói, nạp dải ô khi sẵn sàng (kể cả về muộn) rồi dựng lại nền MỘT lần; không có gói thì không làm gì
     this.refreshPrivateTileset();
+    this.refreshPrivateNpcs(); // thân NPC từ gói riêng (Wuxia): xin gói + nạp ảnh; không có gói thì NPC giữ chibi
     // Lớp hình Tiled (S3b): gói `map:<id>` có `visual.json` + ảnh tileset thì vẽ thay lớp ô cũ; về muộn thì dựng lại MỘT lần
     this.refreshMapVisual();
     // Người chơi bật / tắt "Cảnh bản đồ kiểu mới" ở Cài đặt: dựng lại nền ngay
@@ -734,6 +745,7 @@ export class WorldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offVisualPref);
     const offPrivateReady = packs().onReady((id) => {
       if (isPrivatePackDefId(id)) this.refreshPrivateTileset();
+      if (isPrivatePackDefId(id)) this.refreshPrivateNpcs(); // gói riêng về muộn: thân NPC (Wuxia) đổi ngay
       if (id === mapPackId(this.map.def.id)) this.refreshMapVisual();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offPrivateReady);
@@ -1079,6 +1091,38 @@ export class WorldScene extends Phaser.Scene {
    * Nền từ gói riêng (mục 63, `gfx/private-tileset.ts`): xin các gói riêng của bản đồ hiện tại (`PRIVATE_MAP_PACKS`), và khi dải ô `tileset` đã sẵn sàng thì nạp texture
    * rồi dựng lại nền MỘT lần. Bảng rỗng / gói thiếu / tệp lỗi / sai cỡ thì không làm gì (giữ hình thay thế `tileset.png`).
    */
+  /**
+   * Thân NPC từ gói riêng (Wuxia RTS Pixel Lite; NPC-02 / 05 / 08): xin gói, nạp ảnh của các NPC thuộc bản đồ HIỆN TẠI khi gói sẵn sàng (kể cả về muộn: gọi lại ở `onReady`), rồi đổi sprite NPC đang đứng sang
+   * thân riêng. Gói thiếu / lỗi / sai cỡ thì NPC giữ chibi (không ném lỗi, không toast). KHÔNG chặn màn chuyển cảnh (không nằm trong `PRIVATE_MAP_PACKS`).
+   */
+  private refreshPrivateNpcs() {
+    const mine = npcsOfMap(this.map.def.id).filter((n) => hasPrivateNpcArt(n.id));
+    if (mine.length === 0) return;
+    const p = packs();
+    void p.ensure(privatePackDefId(PRIVATE_NPC_PACK));
+    for (const npc of mine) {
+      if (this.privateNpcBusy.has(npc.id)) continue;
+      if (this.textures.exists(privateNpcTextureKey(npc.id))) {
+        this.applyPrivateNpc(npc.id);
+        continue;
+      }
+      const url = privateNpcUrl(p, npc.id);
+      if (!url) continue;
+      this.privateNpcBusy.add(npc.id);
+      loadPrivateNpcTexture(this, npc.id, url, (ok) => {
+        this.privateNpcBusy.delete(npc.id);
+        if (ok && this.sys.isActive()) this.applyPrivateNpc(npc.id);
+      });
+    }
+  }
+
+  /** Đổi sprite của NPC đang đứng sang thân riêng (cùng cỡ 36 x 42 nên vị trí / tên không dời). */
+  private applyPrivateNpc(npcId: string) {
+    const ne = this.npcs.get(npcId);
+    const key = privateNpcTextureKey(npcId);
+    if (ne && this.textures.exists(key) && ne.sprite.texture.key !== key) ne.sprite.setTexture(key);
+  }
+
   private refreshPrivateTileset() {
     const p = packs();
     const own = Object.prototype.hasOwnProperty.call(PRIVATE_MAP_PACKS, this.map.def.id)
@@ -1469,7 +1513,8 @@ export class WorldScene extends Phaser.Scene {
     const mapNpcs = npcsOfMap(this.map.def.id);
     for (const npc of mapNpcs) {
       const root = this.add.container(npc.x, npc.y).setDepth(npc.y);
-      const texKey = `npc-${npc.id}`;
+      // thân riêng (Wuxia) nếu ĐÃ nạp, không thì chibi `npc-<id>` của atlas chính
+      const texKey = npcTextureKey(npc.id, (k) => this.textures.exists(k));
       const hasTex = this.textures.exists(texKey);
       const sprite = hasTex
         ? this.add.sprite(0, -12, texKey)
@@ -2571,6 +2616,7 @@ export class WorldScene extends Phaser.Scene {
     this.buildMapVisuals();
     ui.setCurrentMapId(newMap.def.id);
     this.refreshPrivateTileset();
+    this.refreshPrivateNpcs();
     this.refreshMapVisual();
     this.attachRoom(room);
     this.syncAudioZone();

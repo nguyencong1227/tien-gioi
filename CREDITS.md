@@ -91,6 +91,14 @@ Mười bốn tệp của bảy gói tải theo nhu cầu `atlas:than_xianxia` (
 | `client/public/packs/atlas-ao_xianxia_4/atlas.png` | Atlas 256x920: ba áo theo trang bị (bao_sa_giap / bao_khoi_giap / bao_hao_quang) trên thân NỮ (`robe-<id>-nu`, 28 khung mỗi áo): màu phần áo dựng từ MỘT màu dữ liệu trang bị (tối 0,55 lần, sáng pha 45 % trắng), hoạ tiết theo tên (hạt cát / giáp tấm ngang / lưới điểm sáng chéo) và viền theo bậc; tải lười khi thấy người nữ mặc áo (NV-03, nit A ở #1792) | `f2c8cf5dd9bc8223a95b47f35793cde36af6ee00e91a514fecf6a69bac2df086` |
 | `client/public/packs/atlas-ao_xianxia_4/atlas.json` | Bảng khung Phaser của atlas áo (84 tên khung) | `b138bf0415d56eb6a08140f4cafbde3ef62998bd80ccee96490ac5a626f69538` |
 
+### 2e. Gói tài nguyên RIÊNG (nguồn 4 của AGENTS.md): tệp KHÔNG nằm trong repo
+
+| Gói | Tác giả / nguồn | Giấy phép (trích) | Dùng ở đâu | Tệp |
+|---|---|---|---|---|
+| **Wuxia RTS Pixel Asset Pack, Free Lite Edition v1.0** | **DQYYY** ([dqyyy.itch.io/wuxia-rts-pixel-asset-pack](https://dqyyy.itch.io/wuxia-rts-pixel-asset-pack), bản "Download demo", người dùng tải 23/11/2026) | Dùng được trong game cá nhân / thương mại, sửa / ghép / đổi màu / cắt; **CẤM** bán lại, phân phối lại, đóng gói lại thành gói tài sản khác, và dùng huấn luyện / xây mô hình AI (`docs/GIAY_PHEP_TAI_NGUYEN_RIENG.md` mục F) | Thân trên bản đồ của ba NPC: Hà lão (vai Herbalist), Mạc Thông và Phó Quang (vai Farmer; Phó Quang đổi màu áo), NPC-02 / 05 / 08 phương án A "B cho thân" (người dùng duyệt 1/12/2026) | **Tệp không nằm trong repo** (gốc ở `/mnt/data/assets-private/src/`, ảnh đã dựng ở `/mnt/data/assets-private/dist/wuxia_npc/`; client tải qua `/assets-private/`; thiếu gói thì NPC giữ thân chibi). Chỉ MÃ dựng ở repo: `client/scripts/art/dung-than-npc-wuxia.py` |
+
+Tên gói, đường dẫn tác giả và giấy phép cũng hiện trong màn Ghi công của game (đọc từ manifest riêng). `npm run check:credits` không đòi băm cho tệp vắng mặt khỏi repo.
+
 ---
 
 ## 3. Tuyên bố tuân thủ bản quyền
