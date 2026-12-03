@@ -14,6 +14,7 @@ Dev I chỉ cần **thả tệp vào repo**, không đụng `duyet.json` (sinh t
 - Nguồn: `docs/art/tu-lam/manifest.json` + ảnh `docs/art/tu-lam/<mã>/<tên>.png` TRONG repo (đồ tự làm, không phải gói riêng). Cách khai và ví dụ: `docs/art/tu-lam/README.md`.
 - **Gộp vào thẻ CÙNG mã** của `duyet.json`; mã chưa có thì tạo thẻ mới (cần `doi_tuong`; `nhom` = kiểu nhóm có sẵn, bỏ trống thì vào nhóm "Mã mới do bản tự làm"). Chữ phương án **chỉ T-Z**
   (chữ A-C hoặc trùng chữ có sẵn bị từ chối); `nguon: "tu-lam"`, `rieng: false`.
+- **Tới được dịch vụ thật khi nào:** dịch vụ systemd chạy từ MỘT bản checkout riêng (`~/TT/ops/duyet-do-hoa-src`, `git pull --ff-only` chỉ chạy lúc dịch vụ (khởi động lại)), nên tệp của Dev I tới trang của người dùng sau khi PR đã merge vào `main` VÀ dịch vụ được khởi động lại (hoặc `git pull` tay ở bản đó): việc của điều phối, dev không tự làm. **Xem trước ở máy mình trước khi mở PR** (không cần chờ ai): chạy trang cục bộ từ thư mục repo của mình, nó đọc đúng `docs/art/tu-lam/manifest.json` của nhánh đang làm (xem lệnh ở `docs/art/tu-lam/README.md`).
 - **Đọc SỐNG** (`tu-lam.mjs` `createCatalogSource`): mỗi lần trang hỏi danh mục hoặc tick, manifest được đọc lại; trang tự nạp lại danh mục khi người dùng quay lại tab (`ma_so` đổi).
   Manifest hỏng KHÔNG làm sập trang: mã sai bị bỏ, lỗi hiện ở đầu trang (`tu_lam_loi`), mã khác vẫn dùng được.
 - **Ảnh** phục vụ ở `/tulam/...` (gốc thứ ba của `images.mjs`, chỉ đọc, chống `..` / symlink như hai gốc kia); đường dẫn trong manifest còn bị kiểm chặt hơn (chỉ `[A-Za-z0-9._-]`, đuôi ảnh).
