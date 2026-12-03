@@ -3551,6 +3551,259 @@ function scaleUp(src, k) {
   return out;
 }
 
+/** Làm tối (`k` < 1) hoặc sáng (`k` > 1, pha về trắng) một màu: dựng tông sáng / tối của áo, tóc từ MỘT màu gốc để mọi bộ áo dùng chung hàm vẽ. */
+function shadeHex(hex, k) {
+  const f = (c) => Math.max(0, Math.min(255, Math.round(k <= 1 ? c * k : c + (255 - c) * (k - 1))));
+  return (f((hex >> 16) & 255) << 16) | (f((hex >> 8) & 255) << 8) | f(hex & 255);
+}
+
+/** Tứ giác lồi (hai tam giác): vạt áo, tay áo. */
+function quad(s, x0, y0, x1, y1, x2, y2, x3, y3, hex) {
+  s.tri(x0, y0, x1, y1, x2, y2, hex);
+  s.tri(x0, y0, x2, y2, x3, y3, hex);
+}
+
+/**
+ * Tu sĩ người chơi TỰ LÀM bản mới (2D-1 lát a, #1826): cùng khung 32x40, cùng tham số, cùng hướng / chế độ / số khung với `drawCultivatorFrame` (đứng, đi 4 khung,
+ * chém 3 khung, bốn hướng) nên thay được mà không sửa logic. Khác bản cũ: dáng áo có vai và vạt (không còn hình nón), ba tông sáng tối, viền tối, mặt có mắt +
+ * má hồng, tóc mai + búi + trâm, tay áo rộng có cổ tay, đai lưng có tua, kiếm trong vỏ đeo chéo lưng, mỗi hướng vẽ riêng (lưng thấy tóc dài + kiếm, nghiêng thấy
+ * mũi và một tay). CHƯA dùng trong atlas: hình thật giữ tới khi người dùng tick.
+ */
+function drawCultivatorFrameTuLam(robe, trim, hair, dir, mode, step) {
+  const s = new Surface(32, 40);
+  const OUT = 0x241c18;
+  const SKIN = 0xf2d7b6;
+  const SKIN_D = 0xd9b08c;
+  const GOLD = 0xc9a24a;
+  const robeD = shadeHex(robe, 0.88);
+  const robeDD = shadeHex(robe, 0.74);
+  const trimD = shadeHex(trim, 0.75);
+  const hairL = shadeHex(hair, 1.28);
+  const walk = mode === "walk";
+  const bob = walk ? (step % 2 === 1 ? -1 : 0) : 0;
+  const swing = walk ? (step === 0 ? -2 : step === 2 ? 2 : 0) : 0;
+  const side = dir === "left" || dir === "right";
+  const sg = dir === "left" ? -1 : 1;
+  const y = (v) => v + bob;
+
+  s.ellipse(16, 36, 9, 3, 0x000000, 65);
+
+  /** Kiếm trong vỏ đeo chéo lưng: vỏ tối, đai vỏ vàng, chuôi quấn + tua đỏ. */
+  const backSword = (x0, y0, x1, y1) => {
+    s.line(x0, y(y0), x1, y(y1), 0x39434f, 2.4);
+    s.line(x0, y(y0), x1, y(y1), 0x5b6b7a, 1);
+    const mx = x0 + (x1 - x0) * 0.3;
+    const my = y0 + (y1 - y0) * 0.3;
+    s.circle(mx, y(my), 1.3, GOLD);
+    s.circle(x0, y(y0), 1.6, GOLD);
+    s.line(x0, y(y0), x0 + (x0 - x1) * 0.16, y(y0 + (y0 - y1) * 0.16), 0x6b4a2e, 2);
+  };
+  if (mode !== "slash") {
+    if (dir === "down") backSword(24, 13, 8, 30);
+    else if (side) backSword(16 - sg * 4, 13, 16 - sg * 7, 31);
+  }
+
+  // Giày vải: mũi sáng hơn thân
+  const shoe = (x) => {
+    s.rect(x, 33, 4, 3, 0x2b2623);
+    s.rect(x, 33, 4, 1, 0x4a413b);
+  };
+  if (side) {
+    shoe(13 + swing);
+    shoe(16 - swing);
+  } else {
+    shoe(11 + swing);
+    shoe(17 - swing);
+  }
+
+  if (side) {
+    // Thân nghiêng: hẹp hơn, vạt sau tối, nẹp áo chạy dọc mép trước
+    const cx = 16;
+    quad(s, cx - 4, y(17), cx + 4, y(17), cx + 6, y(34), cx - 6, y(34), robe);
+    quad(s, cx - sg * 4, y(17), cx - sg * 1, y(17), cx - sg * 2, y(34), cx - sg * 6, y(34), robeD);
+    s.line(cx + sg * 3.4, y(18), cx + sg * 5, y(33), trim, 1.6);
+    s.rect(cx - 6, y(33), 13, 1, trimD);
+    s.rect(cx - 4, y(23), 9, 2, GOLD);
+    s.rect(cx + sg * 2, y(25), 1, 4, GOLD);
+    // Tay áo phía người xem: đung đưa theo bước, bàn tay ló ra
+    const ax = cx - sg * 0.5 - sg * swing * 0.8;
+    s.ellipse(ax, y(22.5), 3, 5.4, robe);
+    s.ellipse(ax - sg * 1, y(22.5), 1.6, 4.6, robeD);
+    s.ellipse(ax, y(27), 2.6, 1.4, trim);
+    s.circle(ax, y(28.6), 1.4, SKIN);
+  } else {
+    // Thân chính diện / lưng: vai ngang, vạt xoè nhẹ, nửa phải trong bóng
+    quad(s, 10, y(17), 22, y(17), 25, y(34), 7, y(34), robe);
+    quad(s, 20, y(17), 22, y(17), 25, y(34), 21.4, y(34), robeD);
+    s.rect(7, y(33), 19, 1, trimD);
+    if (dir === "down") {
+      // Cổ áo chữ V + nẹp giữa + đai lưng có nút và tua
+      s.tri(13, y(17), 19, y(17), 16, y(21), SKIN_D);
+      s.line(12.4, y(17), 16, y(22), trim, 1.6);
+      s.line(19.6, y(17), 16, y(22), trim, 1.6);
+      s.rect(15, y(24), 2, 9, trim);
+      s.rect(10, y(23), 13, 2, GOLD);
+      s.rect(15, y(22), 2, 4, shadeHex(GOLD, 1.3));
+      s.rect(13, y(25), 1, 4, GOLD);
+    } else {
+      // Lưng: sống áo + đai
+      s.rect(15, y(19), 2, 14, robeD);
+      s.rect(10, y(23), 13, 2, GOLD);
+    }
+    // Hai tay áo rộng, cổ tay viền màu, bàn tay ló ra; tay bên bóng tối hơn
+    const armL = y(22.5) + (walk ? -swing * 0.5 : 0);
+    const armR = y(22.5) + (walk ? swing * 0.5 : 0);
+    s.ellipse(8.4, armL, 3.2, 5.6, robe);
+    s.ellipse(7.4, armL, 1.4, 4.4, robeD);
+    s.ellipse(8.4, armL + 4.6, 2.8, 1.4, trim);
+    s.circle(8.4, armL + 6.2, 1.4, SKIN);
+    s.ellipse(23.6, armR, 3.2, 5.6, robeD);
+    s.ellipse(24.6, armR, 1.4, 4.4, robeDD);
+    s.ellipse(23.6, armR + 4.6, 2.8, 1.4, trimD);
+    s.circle(23.6, armR + 6.2, 1.4, SKIN_D);
+  }
+
+  // Đầu: mặt, bóng cằm, tai
+  const hx = 16 + (side ? sg * 0.5 : 0);
+  s.circle(hx, y(11), 6.4, SKIN);
+  s.ellipse(hx, y(15.6), 4.4, 1.6, SKIN_D);
+  if (dir === "down") {
+    s.rect(9, y(11), 1, 3, SKIN_D);
+    s.rect(22, y(11), 1, 3, SKIN_D);
+  }
+  // Tóc: mái + tóc mai, búi + trâm; sau lưng thì tóc dài phủ gáy
+  if (dir === "up") {
+    s.ellipse(16, y(10.4), 6.8, 6, hair);
+    quad(s, 12, y(13), 20, y(13), 18.6, y(22), 13.4, y(22), hair);
+    s.line(15, y(8), 15, y(20), hairL, 1);
+    s.line(18, y(10), 17.6, y(18), hairL, 1);
+  } else if (side) {
+    s.ellipse(hx - sg * 2.6, y(10), 4.6, 5.6, hair);
+    s.ellipse(hx, y(6.6), 6.6, 3.2, hair);
+    s.tri(hx + sg * 2, y(7), hx + sg * 6, y(7.4), hx + sg * 4.6, y(10.4), hair);
+    quad(
+      s,
+      hx - sg * 6.4,
+      y(11),
+      hx - sg * 4,
+      y(11),
+      hx - sg * 4.4,
+      y(16.4),
+      hx - sg * 6,
+      y(16.4),
+      hair,
+    );
+    s.line(hx - sg * 4, y(7), hx - sg * 5, y(13), hairL, 1);
+  } else {
+    s.ellipse(16, y(6.8), 6.8, 3.6, hair);
+    s.tri(10, y(7), 16, y(7), 11.4, y(11), hair);
+    s.tri(16, y(7), 22, y(7), 20.6, y(11), hair);
+    s.rect(9, y(8), 2, 5, hair);
+    s.rect(21, y(8), 2, 5, hair);
+    s.line(13, y(5.4), 18, y(5), hairL, 1);
+  }
+  s.circle(hx - (side ? sg * 1 : 0), y(3.8), 2.8, hair);
+  s.set(Math.round(hx - (side ? sg * 1 : 0)) - 1, y(3), hairL);
+  s.rect(Math.round(hx - (side ? sg * 1 : 0)) - 3, y(5), 7, 1, GOLD);
+  // Mặt: mắt có đốm sáng, má hồng, miệng
+  const eye = (ex) => {
+    s.rect(ex, y(11), 2, 2, 0x241c18);
+    s.set(ex, y(11), 0xffffff);
+  };
+  if (dir === "down") {
+    eye(13);
+    eye(18);
+    s.set(12, y(14), 0xe9a394, 200);
+    s.set(20, y(14), 0xe9a394, 200);
+    s.rect(15, y(15), 2, 1, 0xb9725f);
+  } else if (side) {
+    eye(Math.round(hx + sg * 3) - (sg > 0 ? 1 : 0));
+    s.set(Math.round(hx + sg * 6.6), y(12), SKIN);
+    s.set(Math.round(hx + sg * 3), y(14), 0xe9a394, 200);
+  }
+
+  if (dir === "up" && mode !== "slash") backSword(22, 9, 9, 30);
+
+  // Vung kiếm: lưỡi sáng + vệt kiếm khí mờ quét từ nhịp trước
+  if (mode === "slash") {
+    const angles = [-0.65, 0.0, 0.65];
+    const base =
+      dir === "right" ? 0 : dir === "down" ? Math.PI / 2 : dir === "left" ? Math.PI : -Math.PI / 2;
+    const a = base + angles[step % 3];
+    for (let t = 0.1; t <= 0.9; t += 0.06) {
+      const b = a - t * 0.9;
+      s.set(
+        16 + Math.cos(b) * 13.6,
+        y(20) + Math.sin(b) * 13.6,
+        0xbfe9ff,
+        Math.round(170 * (1 - t)),
+      );
+      s.set(
+        16 + Math.cos(b) * 12.4,
+        y(20) + Math.sin(b) * 12.4,
+        0xbfe9ff,
+        Math.round(110 * (1 - t)),
+      );
+    }
+    const gx = 16 + Math.cos(a) * 6;
+    const gy = y(20) + Math.sin(a) * 6;
+    const tx = 16 + Math.cos(a) * 14.4;
+    const ty = y(20) + Math.sin(a) * 14.4;
+    s.line(gx, gy, tx, ty, 0xe8f6ff, 2.4);
+    s.line(gx, gy, tx, ty, 0x9ad8f0, 1);
+    s.circle(gx, gy, 1.8, GOLD);
+    s.circle(16 + Math.cos(a) * 4, y(20) + Math.sin(a) * 4, 1.5, SKIN);
+  }
+
+  outlineBody(s, OUT);
+  return s;
+}
+
+/** Tờ so sánh nhân vật: hai khối (đứng bốn hướng + đi xuống 4 khung; đi phải 4 khung + chém phải 3 khung + chém xuống), mỗi khối hàng trên là bản đang dùng, hàng dưới là bản tự làm. */
+function nhanVatSheet(p, k = 6) {
+  const blocks = [
+    [
+      ["down", "idle", 0],
+      ["up", "idle", 0],
+      ["left", "idle", 0],
+      ["right", "idle", 0],
+      ["down", "walk", 0],
+      ["down", "walk", 1],
+      ["down", "walk", 2],
+      ["down", "walk", 3],
+    ],
+    [
+      ["right", "walk", 0],
+      ["right", "walk", 1],
+      ["right", "walk", 2],
+      ["right", "walk", 3],
+      ["right", "slash", 0],
+      ["right", "slash", 1],
+      ["right", "slash", 2],
+      ["up", "walk", 1],
+    ],
+  ];
+  const w = 32;
+  const h = 40;
+  const pad = 2;
+  const sheet = new Surface((w + pad) * 8 + pad, (h + pad) * 4 + pad);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  blocks.forEach((cols, b) =>
+    [drawCultivatorFrame, drawCultivatorFrameTuLam].forEach((fn, r) =>
+      cols.forEach(([dir, mode, step], c) => {
+        const x = pad + c * (w + pad);
+        const yy = pad + (b * 2 + r) * (h + pad);
+        sheet.rect(x, yy, w, h, c % 2 === 0 ? 0x6f9a55 : 0xb5ab95);
+        sheet.blit(fn(p.robe, p.trim, p.hair, dir, mode, step), x, yy);
+      }),
+    ),
+  );
+  return scaleUp(sheet, k);
+}
+
+/** Nhân vật mẫu chờ chốt phong cách (#1826): bộ áo mặc định của người chơi (`me`). */
+const NHAN_VAT_MAU = { key: "me", ma: "NV-01", robe: 0xf0ece1, trim: 0x2b6e8f, hair: 0x1f1a17 };
+
 /**
  * Tờ so sánh TRƯỚC / SAU của một quái: hàng trên là hình đang dùng, hàng dưới là bản tự làm; mỗi hàng hai khung đi, trên nền cỏ và nền đất (hai nền hay gặp nhất)
  * để thấy độ tách nền. Phóng `k` lần. Không chữ trên ảnh (tên cột ghi ở PR / trang duyệt).
@@ -7890,6 +8143,9 @@ if (xemThu >= 0) {
     }
     process.stdout.write(`${file}\n`);
   }
+  const nvFile = path.join(dir, `${NHAN_VAT_MAU.ma}-${NHAN_VAT_MAU.key}-truoc-sau.png`);
+  fs.writeFileSync(nvFile, nhanVatSheet(NHAN_VAT_MAU).toPNG());
+  process.stdout.write(`${nvFile}\n`);
   process.exit(0);
 }
 
