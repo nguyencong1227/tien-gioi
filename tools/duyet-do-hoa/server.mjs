@@ -4,7 +4,8 @@
 //  - lớp chống dùng ké từ trang web khác mở trong trình duyệt của người dùng: `Host` phải đúng `host:cổng` (chống DNS rebinding), `Origin` / `Sec-Fetch-Site` của POST phải cùng nguồn,
 //    POST phải là `application/json` (cú gửi đơn giản của trang lạ không có preflight nào được chấp nhận), thân tối đa `BODY_MAX` byte;
 //  - API: GET /api/catalog (danh mục, đổi hiếm), GET /api/duyet (quyết định hiện có, đọc tươi từ tệp), POST /api/tick (ghi quyết định + gửi thư);
-//  - ảnh: /anh/... và /repo/... qua `createImageResolver` (danh sách cho phép, chống traversal); tệp giao diện cố định trong `public/` (không liệt kê thư mục).
+//  - ảnh: /anh/..., /repo/... và /tulam/... (bản tự làm của Dev I, #1831) qua `createImageResolver` (danh sách cho phép, chống traversal); tệp giao diện cố định trong `public/` (không liệt kê thư mục);
+//  - danh mục SỐNG: `getCatalog()` (tu-lam.mjs) dựng lại từ duyet.json + manifest tự làm mỗi lần hỏi, nên bản tự làm mới hiện ra mà không phải khởi động lại dịch vụ.
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -57,11 +58,12 @@ function readBody(req, max) {
 }
 
 /**
- * Dựng máy chủ (CHƯA nghe). `options`: `catalog`, `store` (createDecisionStore), `images` (createImageResolver), `mailer` (createMailer), `host`, `port` (để kiểm `Host`),
- * `allowLoopback` (chỉ test / chạy thử). Trả `{ server, listen(), close() }`; `listen()` kiểm địa chỉ rồi nghe đúng `host:port`.
+ * Dựng máy chủ (CHƯA nghe). `options`: `catalog` (tĩnh) HOẶC `getCatalog()` (async, trả `{ catalog, loi, ma_so }`, ưu tiên hơn), `store` (createDecisionStore), `images` (createImageResolver),
+ * `mailer` (createMailer), `host`, `port` (để kiểm `Host`), `allowLoopback` (chỉ test / chạy thử). Trả `{ server, listen(), close() }`; `listen()` kiểm địa chỉ rồi nghe đúng `host:port`.
  */
 export function createDuyetServer({
   catalog,
+  getCatalog,
   store,
   images,
   mailer,
@@ -70,7 +72,7 @@ export function createDuyetServer({
   allowLoopback = false,
 }) {
   assertListenHost(host, { allowLoopback });
-  const clientCatalog = JSON.stringify(catalogForClient(catalog));
+  const source = getCatalog ?? (async () => ({ catalog, loi: [], ma_so: "" }));
   const send = (res, status, headers, body) => {
     res.writeHead(status, { ...SECURITY_HEADERS, ...headers });
     res.end(body);
@@ -125,7 +127,8 @@ export function createDuyetServer({
       } catch {
         return json(res, 400, { ok: false, loi: "JSON hỏng" });
       }
-      const v = validateTick(catalog, input);
+      const cur = (await source()).catalog;
+      const v = validateTick(cur, input);
       if (!v.ok) return json(res, 400, v);
       let r;
       try {
@@ -135,24 +138,31 @@ export function createDuyetServer({
         return json(res, 500, { ok: false, loi: "không ghi được tệp quyết định" });
       }
       // Thư báo: lỗi gửi KHÔNG làm hỏng cú tick (quyết định đã nằm trong tệp).
-      const thu = await mailer
-        .notify(formatTickMail(catalog, v.tick.ma, r.truoc, r.moi))
-        .catch((e) => {
-          console.warn(`Gửi thư lỗi: ${e?.code ?? e}`);
-          return { gui: 0, loi: 1 };
-        });
-      return json(res, 200, { ok: true, ma: v.tick.ma, moi: r.moi, truoc: r.truoc, thu });
+      const thu = await mailer.notify(formatTickMail(cur, v.tick.ma, r.truoc, r.moi)).catch((e) => {
+        console.warn(`Gửi thư lỗi: ${e?.code ?? e}`);
+        return { gui: 0, loi: 1 };
+      });
+      // `den` = người nhận thư (trang ghi "đã báo Dev I và Dev A", không viết cứng)
+      return json(res, 200, {
+        ok: true,
+        ma: v.tick.ma,
+        moi: r.moi,
+        truoc: r.truoc,
+        thu: { ...thu, den: Array.isArray(mailer.to) ? mailer.to : [] },
+      });
     }
 
     if (method !== "GET" && method !== "HEAD")
       return json(res, 405, { ok: false, loi: "chỉ hỗ trợ GET và POST" });
-    if (pathname === "/api/catalog")
+    if (pathname === "/api/catalog") {
+      const cur = await source();
       return send(
         res,
         200,
         { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache" },
-        clientCatalog,
+        JSON.stringify({ ...catalogForClient(cur.catalog, cur.loi), ma_so: cur.ma_so }),
       );
+    }
     if (pathname === "/api/duyet") return json(res, 200, await store.snapshot());
     const st = Object.hasOwn(STATIC, pathname) ? STATIC[pathname] : null;
     if (st) {

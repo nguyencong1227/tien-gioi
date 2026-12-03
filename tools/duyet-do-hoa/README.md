@@ -1,10 +1,31 @@
 # Trang duyệt đồ hoạ (QUYET_DINH_M3 mục 74 / 77)
 
-Trang web để người dùng **tick là duyệt** đồ hoạ: mỗi mã (NV / NPC / Q / T / VP / HU / UI / NEN) một thẻ với hình HIỆN TẠI và các phương án A / B / C ở cỡ phóng to, nút
-**Giữ hình hiện tại**, ô ghi chú, lọc theo nhóm / chưa duyệt / mã mới / tìm kiếm; dùng được trên điện thoại.
+Trang web để người dùng **tick là duyệt** đồ hoạ: mỗi mã (NV / NPC / Q / T / VP / HU / UI / NEN) một thẻ với hình HIỆN TẠI và các phương án ở cỡ phóng to, nút
+**Giữ hình hiện tại**, ô ghi chú, lọc theo nhóm / chưa duyệt / mã mới / chỉ mã có bản tự làm / tìm kiếm, nền ảnh ô caro / tối / sáng; dùng được trên điện thoại.
+Phương án **A / B / C** là gói ngoài từ `duyet.json` (từ mục 78 không lấy thêm); phương án **T-Z** là bản **TỰ LÀM** của Dev I (mục "Bản tự làm" bên dưới), hiện NGAY CẠNH hình hiện tại.
 
-Mỗi thao tác **ghi ngay** vào `~/TT/orchestra/DUYET_DO_HOA.json` (quyết định CHÍNH THỨC của người dùng, các dev chỉ đọc) và **gửi thư** cho Dev B và Dev A bằng `send.sh`
-(`NV-01 (Người chơi (nam)) -> A (Ninja Adventure) đã duyệt`). Bấm lại để đổi ý, **Bỏ duyệt** để rút lại.
+Mỗi thao tác **ghi ngay** vào `~/TT/orchestra/DUYET_DO_HOA.json` (quyết định CHÍNH THỨC của người dùng, các dev chỉ đọc) và **gửi thư** cho Dev I và Dev A bằng `send.sh`
+(`NV-01 (Người chơi (nam)) -> T (Tự làm: áo trắng v1) đã duyệt`; từ mục 78 B thôi đồ hoạ nên không còn nhận thư). Bấm lại để đổi ý, **Bỏ duyệt** để rút lại.
+
+## Bản tự làm của Dev I (#1831)
+
+Dev I chỉ cần **thả tệp vào repo**, không đụng `duyet.json` (sinh từ gói ngoài bởi `client/scripts/art/dung-bang-duyet.py`) và không khởi động lại dịch vụ:
+
+- Nguồn: `docs/art/tu-lam/manifest.json` + ảnh `docs/art/tu-lam/<mã>/<tên>.png` TRONG repo (đồ tự làm, không phải gói riêng). Cách khai và ví dụ: `docs/art/tu-lam/README.md`.
+- **Gộp vào thẻ CÙNG mã** của `duyet.json`; mã chưa có thì tạo thẻ mới (cần `doi_tuong`; `nhom` = kiểu nhóm có sẵn, bỏ trống thì vào nhóm "Mã mới do bản tự làm"). Chữ phương án **chỉ T-Z**
+  (chữ A-C hoặc trùng chữ có sẵn bị từ chối); `nguon: "tu-lam"`, `rieng: false`.
+- **Đọc SỐNG** (`tu-lam.mjs` `createCatalogSource`): mỗi lần trang hỏi danh mục hoặc tick, manifest được đọc lại; trang tự nạp lại danh mục khi người dùng quay lại tab (`ma_so` đổi).
+  Manifest hỏng KHÔNG làm sập trang: mã sai bị bỏ, lỗi hiện ở đầu trang (`tu_lam_loi`), mã khác vẫn dùng được.
+- **Ảnh** phục vụ ở `/tulam/...` (gốc thứ ba của `images.mjs`, chỉ đọc, chống `..` / symlink như hai gốc kia); đường dẫn trong manifest còn bị kiểm chặt hơn (chỉ `[A-Za-z0-9._-]`, đuôi ảnh).
+  Thiếu tệp thì phương án hiện nhưng khoá nút, và `POST /api/tick` cũng từ chối (trang cũ / gọi tay không duyệt được thứ chưa xem).
+- **Hoạt ảnh:** `so_khung` > 1 và `co_goc` = cỡ MỘT khung: ảnh là dải ngang, trang hiện cả dải lẫn bản chạy bằng CSS `steps()` (tắt khi người dùng bật giảm chuyển động).
+- Chạy thử với dữ liệu MẪU (hình lấy từ sprite sẵn có của game; có một mã cố ý sai để xem khung báo lỗi), không đụng tệp quyết định thật:
+
+```bash
+M=tools/duyet-do-hoa/mau
+DUYET_HOST=127.0.0.1 DUYET_PORT=8099 DUYET_ALLOW_LOOPBACK=1 DUYET_JSON=$M/duyet.json DUYET_PREVIEW=$M/preview \
+  DUYET_TULAM=$M/tu-lam/manifest.json DUYET_OUT=/tmp/duyet-thu.json DUYET_SEND=/bin/true npm run duyet-do-hoa
+```
 
 ## Chạy
 
@@ -15,7 +36,7 @@ npm run duyet-do-hoa          # = node tools/duyet-do-hoa/main.mjs
 Dịch vụ systemd do Claude điều phối dựng (dev không tự dựng). Không phụ thuộc gói ngoài (chỉ `node:*`).
 
 **Mở ĐÚNG `http://100.109.206.6:8091/`** (địa chỉ và cổng đang nghe): máy chủ kiểm `Host` phải khớp `host:cổng` để chống DNS rebinding, nên tên MagicDNS, IP khác hay cổng khác đều bị 403.
-Mỗi thư báo gửi SONG SONG cho Dev B và Dev A với hạn chờ 5 giây mỗi thư, nên một `send.sh` kẹt không giữ cú tick quá 5 giây.
+Mỗi thư báo gửi SONG SONG cho Dev I và Dev A với hạn chờ 5 giây mỗi thư, nên một `send.sh` kẹt không giữ cú tick quá 5 giây.
 
 | Biến môi trường | Mặc định | Ý nghĩa |
 | --- | --- | --- |
@@ -23,9 +44,10 @@ Mỗi thư báo gửi SONG SONG cho Dev B và Dev A với hạn chờ 5 giây m�
 | `DUYET_PORT` | `8091` | Cổng |
 | `DUYET_JSON` | `docs/art/huong-moi/duyet.json` | Dữ liệu mã + phương án (#1476) |
 | `DUYET_PREVIEW` | `/mnt/data/assets-private/preview` | Thư mục ảnh GÓI RIÊNG (phục vụ ở `/anh/...`, không nằm trong git / client/public / dist / Docker) |
+| `DUYET_TULAM` | `docs/art/tu-lam/manifest.json` | Manifest bản tự làm của Dev I; thư mục chứa nó là gốc ảnh `/tulam/...` (thiếu manifest = không có bản tự làm, không lỗi) |
 | `DUYET_OUT` | `~/TT/orchestra/DUYET_DO_HOA.json` | Tệp quyết định (test và chạy thử PHẢI đặt tệp tạm, không đụng tệp thật) |
 | `DUYET_SEND` | `~/TT/orchestra/send.sh` | Tập lệnh gửi thư |
-| `DUYET_MAIL_TO` | `b,a` | Người nhận thư |
+| `DUYET_MAIL_TO` | `i,a` | Người nhận thư (Dev I và Dev A; trước mục 78 là `b,a`) |
 | `DUYET_ALLOW_LOOPBACK` | (tắt) | `1` = cho phép 127.0.0.1, CHỈ để chạy thử / test |
 
 Chạy thử không đụng hệ thống thật:
@@ -38,7 +60,7 @@ DUYET_HOST=127.0.0.1 DUYET_PORT=8099 DUYET_ALLOW_LOOPBACK=1 \
 ## An toàn (A review theo danh sách ở thư 29/11 15:49)
 
 - **Nghe:** `host-guard.mjs`; `server.mjs` kiểm `Host` đúng `host:cổng` (chống DNS rebinding), POST cần `Origin` / `Sec-Fetch-Site` cùng nguồn + `Content-Type: application/json`, thân tối đa 4096 byte.
-- **Ảnh:** `images.mjs`: danh sách cho phép (`/anh/` = preview riêng, `/repo/` = `docs/art/huong-moi`), giải mã phần trăm một lần, từ chối `..` / `.` / đoạn rỗng / NUL / `\`, chỉ đuôi ảnh,
+- **Ảnh:** `images.mjs`: danh sách cho phép (`/anh/` = preview riêng, `/repo/` = `docs/art/huong-moi`, `/tulam/` = `docs/art/tu-lam`), giải mã phần trăm một lần, từ chối `..` / `.` / đoạn rỗng / NUL / `\`, chỉ đuôi ảnh,
   `path.resolve` + tiền tố rồi `realpath` cả hai (symlink thoát gốc bị chặn), không liệt kê thư mục.
 - **Ghi quyết định:** `decisions.mjs`: chỉ mã + phương án CÓ trong danh mục (tra bằng `Map`, khoá prototype bị từ chối), ghi chú tối đa 500 ký tự, **đọc lại tệp trước mỗi lần ghi** (người dùng sửa tay),
   ghi nguyên tử (tệp tạm cùng thư mục rồi rename), hàng đợi tuần tự; tệp hỏng được đổi tên `*.hong-<mốc>` rồi bắt đầu rỗng.
@@ -47,5 +69,6 @@ DUYET_HOST=127.0.0.1 DUYET_PORT=8099 DUYET_ALLOW_LOOPBACK=1 \
 
 ## Test
 
-`npm test` (vitest, `tools/**/*.test.ts`): nghe, ảnh / traversal, kiểm tick, tệp quyết định (hỏng, sửa tay, song song), thư, và máy chủ HTTP thật trên 127.0.0.1 + `freePort()`
+`npm test` (vitest, `tools/**/*.test.ts`): nghe, ảnh / traversal, kiểm tick, tệp quyết định (hỏng, sửa tay, song song), thư, bản tự làm (`tu-lam.test.ts`: kiểm manifest chữ T-Z / đường dẫn `..` /
+khoá prototype, gộp vào thẻ có sẵn / mã mới, nguồn sống, ảnh `/tulam/`, tick chữ T + thư gửi I và A), và máy chủ HTTP thật trên 127.0.0.1 + `freePort()`
 (không bao giờ bind 0.0.0.0, không đụng `~/TT/orchestra` thật, ảnh giả dựng trong thư mục tạm).
