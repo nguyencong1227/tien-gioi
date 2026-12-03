@@ -1,4 +1,4 @@
-/* global console, setTimeout, clearTimeout */
+/* global console, setTimeout, clearTimeout, URL */
 /**
  * Chụp ảnh BẢN THỬ 3D (`docs/THIET_KE_3D_BAN_THU.md`) bằng Chrome headless, không cần máy chủ game:
  *

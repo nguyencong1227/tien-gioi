@@ -6,7 +6,13 @@ import eslintConfigPrettier from "eslint-config-prettier";
 
 export default tseslint.config(
   {
-    ignores: ["**/node_modules/**", "**/dist/**", "**/dist-3d/**", "server/data/**", "app/android/**"],
+    ignores: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/dist-3d/**",
+      "server/data/**",
+      "app/android/**",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
