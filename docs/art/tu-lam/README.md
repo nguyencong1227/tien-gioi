@@ -28,4 +28,15 @@ Thư mục này là CỬA VÀO của đồ hoạ tự làm (QUYET_DINH_M3 mục 
 - Giữ ĐÚNG cỡ khung và neo của hình đang dùng (`docs/THIET_KE_DO_HOA_TU_LAM.md` mục 3) để lúc thay hình thật không phải sửa logic.
 - Ảnh thiếu tệp thì phương án vẫn hiện nhưng KHÔNG tick được; manifest sai ở mã nào thì mã đó bị bỏ và trang báo lỗi ở đầu trang (mã khác vẫn dùng bình thường).
 
+## Xem trước ở máy mình, và khi nào người dùng thấy
+
+- **Xem trước (không cần chờ ai)**: từ thư mục repo của mình, chạy trang ở cổng riêng và tệp quyết định tạm (KHÔNG đụng `~/TT/orchestra/DUYET_DO_HOA.json` thật), rồi mở `http://127.0.0.1:<cổng>/`:
+
+```bash
+DUYET_HOST=127.0.0.1 DUYET_PORT=<cổng trống, vd 8098> DUYET_ALLOW_LOOPBACK=1 DUYET_OUT=/tmp/duyet-thu.json DUYET_SEND=/bin/true npm run duyet-do-hoa
+```
+
+  Mặc định nó đọc `docs/art/tu-lam/manifest.json` và ảnh của nhánh đang làm; mã sai hoặc thiếu ảnh hiện ở khung đỏ đầu trang. Test `tools/duyet-do-hoa/tu-lam.test.ts` cũng kiểm manifest THẬT này (đỏ khi chữ trùng `duyet.json` hoặc thiếu tệp), nên `npm test` bắt lỗi trước CI.
+- **Người dùng thấy khi nào**: dịch vụ thật chạy từ bản checkout riêng của điều phối (`git pull --ff-only` chỉ khi dịch vụ (khởi động lại)), nên tệp của I tới trang của người dùng sau khi PR merge vào `main` VÀ dịch vụ được khởi động lại. Dev không tự khởi động lại dịch vụ: PR có đụng `docs/art/tu-lam/` thì nhắn A để báo điều phối.
+
 Khi người dùng tick, thư "`Q-02 (Hôi Lang) -> T (Tự làm: sói xám v1) đã duyệt`" gửi cho Dev I và Dev A, và quyết định ghi vào `~/TT/orchestra/DUYET_DO_HOA.json` (chỉ đọc với dev). Chi tiết công cụ và cách chạy thử: `tools/duyet-do-hoa/README.md`.
