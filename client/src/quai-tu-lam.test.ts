@@ -1,0 +1,181 @@
+// Bản TỰ LÀM của Hôi Lang (Q-02) và Hắc Hổ (Q-03) (#1823, QUYET_DINH_M3 mục 78 / 79): `drawMonsterFrameTuLam` ở `client/scripts/gen-assets.mjs` vẽ lại cho đẹp hơn
+// nhưng PHẢI giữ cỡ khung, đường chân và hai nhịp đi của bản đang dùng (để thay được mà không sửa logic), và CHƯA được vào `atlas.png` khi người dùng chưa tick.
+// Test chạy đúng lệnh xem thử (`--xem-thu-tu-lam`) rồi giải mã các khung 1x nó ghi ra.
+import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import zlib from "node:zlib";
+import { beforeAll, describe, expect, it } from "vitest";
+
+interface Img {
+  w: number;
+  h: number;
+  data: Uint8Array;
+}
+/** Giải mã PNG RGBA 8 bit, bộ lọc None (đúng bộ mã hoá của `gen-assets.mjs`). */
+function decode(b: Buffer): Img {
+  const idat: Buffer[] = [];
+  for (let off = 8; off < b.length;) {
+    const len = b.readUInt32BE(off);
+    if (b.toString("ascii", off + 4, off + 8) === "IDAT")
+      idat.push(b.subarray(off + 8, off + 8 + len));
+    off += 12 + len;
+  }
+  const w = b.readUInt32BE(16);
+  const h = b.readUInt32BE(20);
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const data = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) raw.copy(data, y * w * 4, y * (w * 4 + 1) + 1, (y + 1) * (w * 4 + 1));
+  return { w, h, data };
+}
+const sha = (p: Img) => crypto.createHash("sha256").update(p.data).digest("hex");
+const SCRIPT = fileURLToPath(new URL("../scripts/gen-assets.mjs", import.meta.url));
+const ASSETS = fileURLToPath(new URL("../public/assets/", import.meta.url));
+
+function render(): Record<string, Img> {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-tu-lam-"));
+  try {
+    execFileSync(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir], { stdio: "pipe" });
+    const out: Record<string, Img> = {};
+    for (const f of fs.readdirSync(dir))
+      out[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
+    return out;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** Điểm ảnh THÂN: đục hoàn toàn (bóng đổ là đen bán trong suốt nên không tính). */
+const solid = (p: Img, x: number, y: number) => p.data[(y * p.w + x) * 4 + 3] === 255;
+const hexAt = (p: Img, x: number, y: number) => {
+  const i = (y * p.w + x) * 4;
+  return (p.data[i]! << 16) | (p.data[i + 1]! << 8) | p.data[i + 2]!;
+};
+function bodyRows(p: Img): [number, number] {
+  let top = p.h;
+  let bottom = -1;
+  for (let y = 0; y < p.h; y++)
+    for (let x = 0; x < p.w; x++)
+      if (solid(p, x, y)) {
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+  return [top, bottom];
+}
+function count(p: Img, hex: number): number {
+  let n = 0;
+  for (let y = 0; y < p.h; y++)
+    for (let x = 0; x < p.w; x++) if (solid(p, x, y) && hexAt(p, x, y) === hex) n++;
+  return n;
+}
+function tones(p: Img): number {
+  const s = new Set<number>();
+  for (let y = 0; y < p.h; y++)
+    for (let x = 0; x < p.w; x++) if (solid(p, x, y)) s.add(hexAt(p, x, y));
+  return s.size;
+}
+
+let img: Record<string, Img>;
+beforeAll(() => {
+  img = render();
+}, 60000);
+
+/** id trong game, cỡ khung, màu viền, màu mắt, màu dấu hiệu (bụng sáng của sói / vằn vàng kim của hổ) và số điểm tối thiểu của dấu hiệu. */
+const CASES = [
+  { id: "lang", size: 40, out: 0x20232a, eye: 0xffc93c, mark: 0xd3d8df, markMin: 20 },
+  { id: "ho", size: 48, out: 0x08070a, eye: 0xffd23c, mark: 0xdca23a, markMin: 30 },
+] as const;
+
+describe.each(CASES)("quái tự làm: $id", ({ id, size, out, eye, mark, markMin }) => {
+  const cu = (s: number) => img[`${id}-cu-${s}`]!;
+  const moi = (s: number) => img[`${id}-moi-${s}`]!;
+
+  it("cùng cỡ khung với bản đang dùng (thay được mà không sửa logic / thanh máu / vùng bấm)", () => {
+    for (const s of [0, 1]) {
+      expect([cu(s).w, cu(s).h]).toEqual([size, size]);
+      expect([moi(s).w, moi(s).h]).toEqual([size, size]);
+    }
+  });
+
+  it("đường chân trùng bản cũ (lệch tối đa 1 px, do viền): quái không lơ lửng hay chìm xuống đất", () => {
+    for (const s of [0, 1])
+      expect(Math.abs(bodyRows(moi(s))[1] - bodyRows(cu(s))[1])).toBeLessThanOrEqual(1);
+  });
+
+  it("thân không chạm mép khung (không bị cắt cụt), còn chừa ít nhất 1 px mỗi phía", () => {
+    for (const s of [0, 1]) {
+      const p = moi(s);
+      for (let i = 0; i < size; i++) {
+        expect(solid(p, 0, i) || solid(p, size - 1, i), `cột mép, hàng ${i}`).toBe(false);
+        expect(solid(p, i, 0) || solid(p, i, size - 1), `hàng mép, cột ${i}`).toBe(false);
+      }
+    }
+  });
+
+  it("có viền tối bao quanh: mọi điểm thân kề điểm trống / bóng đều là màu viền", () => {
+    const p = moi(0);
+    let edge = 0;
+    for (let y = 1; y < size - 1; y++)
+      for (let x = 1; x < size - 1; x++) {
+        if (!solid(p, x, y)) continue;
+        const open =
+          !solid(p, x - 1, y) || !solid(p, x + 1, y) || !solid(p, x, y - 1) || !solid(p, x, y + 1);
+        if (!open) continue;
+        edge++;
+        expect(hexAt(p, x, y), `(${x}, ${y})`).toBe(out);
+      }
+    expect(edge).toBeGreaterThan(60);
+  });
+
+  it("dấu hiệu nhận biết: mắt sáng, mảng màu đặc trưng, nhiều tông màu hơn bản cũ (có khối sáng tối)", () => {
+    for (const s of [0, 1]) {
+      expect(count(moi(s), eye)).toBeGreaterThanOrEqual(2);
+      expect(count(moi(s), mark)).toBeGreaterThanOrEqual(markMin);
+      expect(tones(moi(s))).toBeGreaterThanOrEqual(tones(cu(s)) + 2);
+    }
+  });
+
+  it("hai nhịp đi KHÁC nhau (chân đổi chỗ) nhưng cùng một con (số điểm thân lệch dưới 12 %)", () => {
+    expect(sha(moi(0))).not.toBe(sha(moi(1)));
+    const n = (p: Img) => {
+      let k = 0;
+      for (let i = 3; i < p.data.length; i += 4) if (p.data[i] === 255) k++;
+      return k;
+    };
+    expect(Math.abs(n(moi(0)) - n(moi(1))) / n(moi(0))).toBeLessThan(0.12);
+  });
+
+  it("CHƯA thay hình thật: khung trong atlas.png vẫn là bản đang dùng, không phải bản tự làm", () => {
+    const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
+      frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+    };
+    const sheet = decode(fs.readFileSync(path.join(ASSETS, "atlas.png")));
+    for (const s of [0, 1]) {
+      const f = atlas.frames[`mon-${id}-${s}`]!.frame;
+      const data = new Uint8Array(f.w * f.h * 4);
+      for (let y = 0; y < f.h; y++) {
+        const src = ((f.y + y) * sheet.w + f.x) * 4;
+        data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
+      }
+      const inAtlas = sha({ w: f.w, h: f.h, data });
+      expect(inAtlas).toBe(sha(cu(s)));
+      expect(inAtlas).not.toBe(sha(moi(s)));
+    }
+  });
+});
+
+describe("lệnh xem thử", () => {
+  it("tất định: chạy lại ra đúng từng byte điểm ảnh (không Math.random / ngày giờ)", () => {
+    const again = render();
+    expect(Object.keys(again).sort()).toEqual(Object.keys(img).sort());
+    for (const k of Object.keys(img)) expect(sha(again[k]!), k).toBe(sha(img[k]!));
+  }, 60000);
+
+  it("ghi đủ tờ so sánh trước / sau phóng 8 lần cho hai mã ở trang duyệt", () => {
+    expect(img["Q-02-lang-truoc-sau"]!.w).toBe((40 + 2) * 4 * 8 + 16);
+    expect(img["Q-03-ho-truoc-sau"]!.w).toBe((48 + 2) * 4 * 8 + 16);
+  });
+});
