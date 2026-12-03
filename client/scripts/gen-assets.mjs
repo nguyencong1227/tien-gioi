@@ -3406,15 +3406,15 @@ function drawMonsterFrameTuLam(id, step) {
     const LIGHT = 0xa5acb8;
     const BELLY = 0xd3d8df;
     const s = new Surface(40, 40);
-    s.ellipse(20, 34, 12, 3, 0x000000, 70);
+    s.ellipse(20, 33, 12, 3, 0x000000, 70);
     // đuôi bông cụp chếch xuống, chóp sáng
     const ty = a ? 1 : -1;
     s.ellipse(7, 22 + ty, 4.6, 2.8, DARK);
     s.ellipse(6, 21.4 + ty, 3.6, 1.6, MID);
     s.ellipse(3.6, 23 + ty, 2, 1.5, BELLY);
     // hai chân bên kia (tối hơn)
-    drawBeastLeg(s, 13 + (a ? 2 : -1), 24, 33, 4, 2, a ? 0 : 1, DARK, DARK);
-    drawBeastLeg(s, 26 + (a ? -1 : 2), 24, 33, 4, 2, a ? 1 : 0, DARK, DARK);
+    drawBeastLeg(s, 13 + (a ? 2 : -1), 24, 32, 4, 2, a ? 0 : 1, DARK, DARK);
+    drawBeastLeg(s, 26 + (a ? -1 : 2), 24, 32, 4, 2, a ? 1 : 0, DARK, DARK);
     // thân: khối giữa, lưng sẫm, bụng sáng
     s.ellipse(19, 22 + bob, 10, 5.6, MID);
     s.ellipse(18, 19.2 + bob, 9, 2.6, DARK);
@@ -3433,16 +3433,16 @@ function drawMonsterFrameTuLam(id, step) {
     ])
       s.tri(x - 1.6, 17.6 + bob, x + 1.6, 17.6 + bob, x - 1.2, 17.6 + bob - hgt, DARK);
     // hai chân bên này (sáng hơn), bàn chân sáng
-    drawBeastLeg(s, 15 + (a ? -1 : 2), 25, 33, 4.6, 2, a ? 1 : 0, MID, BELLY);
-    drawBeastLeg(s, 28 + (a ? 2 : -1), 25, 33, 4.6, 2, a ? 0 : 1, LIGHT, BELLY);
+    drawBeastLeg(s, 15 + (a ? -1 : 2), 25, 32, 4.6, 2, a ? 1 : 0, MID, BELLY);
+    drawBeastLeg(s, 28 + (a ? 2 : -1), 25, 32, 4.6, 2, a ? 0 : 1, LIGHT, BELLY);
     // đầu: sọ, má sáng, mõm dài, mũi đen
     const hy = 15 + (a ? 0 : 1);
     s.ellipse(31, hy, 5.2, 4.4, MID);
     s.ellipse(30.4, hy - 2, 4, 1.8, DARK);
     s.ellipse(31.6, hy + 2, 3.4, 1.8, LIGHT);
-    s.tri(33, hy - 1.6, 38, hy + 1.4, 33, hy + 3, LIGHT);
-    s.tri(33.4, hy + 1.4, 37.6, hy + 1.8, 33.4, hy + 3.4, BELLY);
-    s.rect(37, hy, 2, 2, OUT);
+    s.tri(33, hy - 1.6, 37, hy + 1.4, 33, hy + 3, LIGHT);
+    s.tri(33.4, hy + 1.4, 36.6, hy + 1.8, 33.4, hy + 3.4, BELLY);
+    s.rect(36, hy, 2, 2, OUT);
     // hai tai nhọn, lòng tai hồng xám
     s.tri(26.6, hy - 2.4, 27.4, hy - 8.6, 30.4, hy - 3.4, DARK);
     s.tri(30, hy - 3, 32.2, hy - 9, 34, hy - 2.6, MID);
@@ -3450,8 +3450,7 @@ function drawMonsterFrameTuLam(id, step) {
     // mắt vàng dưới mày tối, nanh trắng
     s.rect(32, hy - 2, 3, 1, OUT);
     s.rect(33, hy - 1, 2, 1, 0xffc93c);
-    s.set(34, hy - 1, 0xfff2b0);
-    s.set(36, hy + 4, 0xffffff);
+    s.set(35, hy + 4, 0xffffff);
     outlineBody(s, OUT);
     return s;
   }
@@ -3465,7 +3464,7 @@ function drawMonsterFrameTuLam(id, step) {
     const GOLD = 0xdca23a;
     const GOLD_L = 0xffd872;
     const s = new Surface(48, 48);
-    s.ellipse(24, 41, 16, 4, 0x000000, 80);
+    s.ellipse(24, 40, 16, 4, 0x000000, 80);
     // đuôi dài cong lên, khoang vàng, chóp vểnh
     const ty = a ? 1 : -1;
     s.line(9, 26 + bob, 5, 21 + ty, MID, 3);
@@ -3475,8 +3474,8 @@ function drawMonsterFrameTuLam(id, step) {
     s.rect(5, 17 + ty, 3, 1, GOLD);
     s.rect(7, 13 + ty, 2, 1, GOLD);
     // hai chân bên kia (tối)
-    drawBeastLeg(s, 15 + (a ? 2 : -1), 29, 40, 6, 3, a ? 0 : 1, DARK, DARK);
-    drawBeastLeg(s, 31 + (a ? -1 : 2), 29, 40, 6, 3, a ? 1 : 0, DARK, DARK);
+    drawBeastLeg(s, 15 + (a ? 2 : -1), 29, 38, 6, 3, a ? 0 : 1, DARK, DARK);
+    drawBeastLeg(s, 31 + (a ? -1 : 2), 29, 38, 6, 3, a ? 1 : 0, DARK, DARK);
     // thân dài, lưng sẫm, bụng sáng hơn
     s.ellipse(23, 26 + bob, 13, 7.4, MID);
     s.ellipse(22, 22.4 + bob, 12, 3.2, DARK);
@@ -3498,10 +3497,10 @@ function drawMonsterFrameTuLam(id, step) {
       s.set(Math.round(x), 20 + bob, GOLD_L);
     }
     // hai chân bên này (sáng), khoang vàng ở đùi, bàn chân to + vuốt
-    drawBeastLeg(s, 17 + (a ? -1 : 2), 30, 40, 7, 3.4, a ? 1 : 0, MID, BELLY);
-    drawBeastLeg(s, 34 + (a ? 2 : -1), 30, 40, 7, 3.4, a ? 0 : 1, LIGHT, BELLY);
-    s.rect(15 + (a ? -1 : 2), 33, 4, 1, GOLD);
-    s.rect(32 + (a ? 2 : -1), 33, 4, 1, GOLD);
+    drawBeastLeg(s, 17 + (a ? -1 : 2), 30, 38, 7, 3.4, a ? 1 : 0, MID, BELLY);
+    drawBeastLeg(s, 34 + (a ? 2 : -1), 30, 38, 7, 3.4, a ? 0 : 1, LIGHT, BELLY);
+    s.rect(15 + (a ? -1 : 2), 32, 4, 1, GOLD);
+    s.rect(32 + (a ? 2 : -1), 32, 4, 1, GOLD);
     // đầu to: sọ, trán sẫm, má bạnh sáng, mõm trắng xám, mũi hồng sẫm
     const hy = 19 + (a ? 0 : 1);
     const MUZZLE = 0x9a8d95;
@@ -7881,10 +7880,14 @@ if (xemThu >= 0) {
   for (const id of Object.keys(QUAI_TU_LAM)) {
     const file = path.join(dir, `${QUAI_TU_LAM[id]}-${id}-truoc-sau.png`);
     fs.writeFileSync(file, tuLamSheet(id).toPNG());
-    fs.writeFileSync(
-      path.join(dir, `${QUAI_TU_LAM[id]}-${id}-tu-lam.png`),
-      scaleUp(drawMonsterFrameTuLam(id, 0), 8).toPNG(),
-    );
+    // khung thô 1x (bản đang dùng `cu` và bản tự làm `moi`, hai nhịp đi): ca canh `client/src/quai-tu-lam.test.ts` giải mã các tệp này
+    for (const step of [0, 1]) {
+      fs.writeFileSync(path.join(dir, `${id}-cu-${step}.png`), drawMonsterFrame(id, step).toPNG());
+      fs.writeFileSync(
+        path.join(dir, `${id}-moi-${step}.png`),
+        drawMonsterFrameTuLam(id, step).toPNG(),
+      );
+    }
     process.stdout.write(`${file}\n`);
   }
   process.exit(0);
