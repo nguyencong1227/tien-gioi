@@ -39,8 +39,18 @@
           <option value="6">x6</option>
         </select>
       </label>
+      <label
+        >Nền ảnh
+        <select id="loc-nen">
+          <option value="caro" selected>Ô caro</option>
+          <option value="toi">Tối</option>
+          <option value="sang">Sáng</option>
+        </select>
+      </label>
       <label class="o-chon"><input id="loc-moi" type="checkbox" /> Chỉ mã MỚI</label>
+      <label class="o-chon"><input id="loc-tu-lam" type="checkbox" /> Chỉ mã có bản tự làm</label>
     </form>
+    <div id="tu-lam-loi" class="canh-bao" role="alert" hidden></div>
     <p id="to-nhom" class="to-nhom"></p>
     <main id="danh-sach" class="danh-sach"></main>
     <nav id="phan-trang" class="phan-trang" aria-label="Phân trang"></nav>

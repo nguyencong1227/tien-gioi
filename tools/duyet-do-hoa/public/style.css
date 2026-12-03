@@ -151,6 +151,23 @@ body {
   color: var(--loi);
   border-color: var(--loi);
 }
+.nhan.tu-lam {
+  color: var(--duyet);
+  border-color: var(--duyet);
+}
+.canh-bao {
+  margin: 8px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--loi);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--loi) 10%, transparent);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.canh-bao ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
 .khuyen-nghi {
   margin: 6px 0;
   font-size: 0.9rem;
@@ -186,6 +203,35 @@ body {
   overflow: auto;
   background: repeating-conic-gradient(#8883 0% 25%, transparent 0% 50%) 0 0 / 16px 16px;
   border-radius: 6px;
+}
+.nen-toi .khung-anh {
+  background: #0c0e13;
+}
+.nen-sang .khung-anh {
+  background: #f1f0ea;
+}
+/* xem chạy bản tự làm nhiều khung: dải ngang chạy bằng steps(); tắt khi người dùng giảm chuyển động */
+.hoat-anh {
+  flex: none;
+  margin-left: 8px;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  animation-name: chay;
+  animation-iteration-count: infinite;
+  animation-timing-function: steps(1);
+}
+@keyframes chay {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: var(--cuoi) 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoat-anh {
+    animation: none;
+  }
 }
 .khung-anh img {
   display: block;

@@ -66,7 +66,7 @@ describe("createMailer: execFile bằng ARGV, không qua shell, lỗi không né
     return { calls, execFile };
   }
 
-  it("gửi cho b rồi a, nội dung là MỘT tham số, FROM=nguoi-dung, có hạn chờ", async () => {
+  it("gửi cho i rồi a (Dev B thôi đồ hoạ từ mục 78), nội dung là MỘT tham số, FROM=nguoi-dung, có hạn chờ", async () => {
     const f = fake();
     const m = createMailer({
       sendScript: "/x/send.sh",
@@ -75,7 +75,7 @@ describe("createMailer: execFile bằng ARGV, không qua shell, lỗi không né
     });
     const r = await m.notify("NV-01 -> A đã duyệt; ghi chú: $(rm -rf /) `id` ; | && ' \"");
     expect(r).toEqual({ gui: 2, loi: 0 });
-    expect(f.calls.map((c) => c.args[0])).toEqual(["b", "a"]);
+    expect(f.calls.map((c) => c.args[0])).toEqual(["i", "a"]);
     for (const c of f.calls) {
       expect(c.file).toBe("/x/send.sh");
       expect(c.args).toHaveLength(2);
@@ -95,7 +95,7 @@ describe("createMailer: execFile bằng ARGV, không qua shell, lỗi không né
           events.push(`xong ${args[0]}`);
           cb(null);
         },
-        args[0] === "b" ? 60 : 5,
+        args[0] === "i" ? 60 : 5,
       );
     };
     const r = await createMailer({
@@ -104,7 +104,7 @@ describe("createMailer: execFile bằng ARGV, không qua shell, lỗi không né
       log: () => undefined,
     }).notify("t");
     expect(r).toEqual({ gui: 2, loi: 0 });
-    expect(events).toEqual(["bắt đầu b", "bắt đầu a", "xong a", "xong b"]);
+    expect(events).toEqual(["bắt đầu i", "bắt đầu a", "xong a", "xong i"]);
   });
 
   it("hạn chờ mỗi thư mặc định <= 5 giây", async () => {
@@ -119,18 +119,18 @@ describe("createMailer: execFile bằng ARGV, không qua shell, lỗi không né
 
   it("gửi lỗi một người: vẫn gửi người kia, đếm lỗi, chỉ ghi log, KHÔNG ném", async () => {
     const logs: string[] = [];
-    const f = fake(["b"]);
+    const f = fake(["i"]);
     const r = await createMailer({
       sendScript: "/x",
       execFile: f.execFile as never,
       log: (m: string) => logs.push(m),
     }).notify("t");
     expect(r).toEqual({ gui: 1, loi: 1 });
-    expect(logs.join("\n")).toMatch(/Dev B lỗi: EFAIL/);
+    expect(logs.join("\n")).toMatch(/Dev I lỗi: EFAIL/);
   });
 
   it("execFile ném đồng bộ cũng không làm hỏng", async () => {
-    const f = fake([], ["b", "a"]);
+    const f = fake([], ["i", "a"]);
     const r = await createMailer({
       sendScript: "/x",
       execFile: f.execFile as never,
@@ -160,7 +160,7 @@ describe("createMailer: execFile bằng ARGV, không qua shell, lỗi không né
       const noidung = `a $(touch ${mau}) \`touch ${mau}\` ; touch ${mau} # "q" 'q'`;
       const r = await createMailer({ sendScript: script, log: () => undefined }).notify(noidung);
       expect(r).toEqual({ gui: 2, loi: 0 });
-      for (const dev of ["b", "a"]) {
+      for (const dev of ["i", "a"]) {
         const lines = (await fs.readFile(`${out}.${dev}`, "utf8")).split("\n");
         expect(lines.slice(0, 4)).toEqual(["nguoi-dung", "2", dev, noidung]);
       }

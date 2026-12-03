@@ -21,6 +21,8 @@ function cleanImage(v) {
     chu_thich: String(v.chu_thich ?? ""),
     co_hinh: v.co_hinh === true && anh !== null,
     anh,
+    kho: "anh", // gốc phục vụ ảnh: "anh" = preview riêng; bản tự làm (`tu-lam.mjs`) đặt "tulam" = docs/art/tu-lam
+    ten: String(v.ten ?? ""),
     co_goc: Array.isArray(v.co_goc) ? v.co_goc.filter((n) => Number.isFinite(n)).slice(0, 2) : [],
     so_khung: Number.isFinite(v.so_khung) ? v.so_khung : 1,
   };
@@ -80,12 +82,16 @@ export function buildCatalog(json) {
   };
 }
 
-/** Bản gửi cho trình duyệt: danh mục không kèm Map (mỗi mã nằm trong `the`, tra theo mã ở phía trang). */
-export function catalogForClient(catalog) {
+/**
+ * Bản gửi cho trình duyệt: danh mục không kèm Map (mỗi mã nằm trong `the`, tra theo mã ở phía trang). `tuLamLoi` = các dòng lỗi của manifest bản tự làm (`tu-lam.mjs`), trang hiện ở đầu để
+ * Dev I thấy ngay mã nào hỏng.
+ */
+export function catalogForClient(catalog, tuLamLoi = []) {
   return {
     phien_ban: catalog.phien_ban,
     nguon: catalog.nguon,
     nhom: catalog.nhom,
     the: Object.fromEntries(catalog.codes),
+    tu_lam_loi: tuLamLoi,
   };
 }

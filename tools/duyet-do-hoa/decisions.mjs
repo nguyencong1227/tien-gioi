@@ -3,7 +3,7 @@
 // (QUYET_DINH_M3 mục 74): các dev chỉ đọc. Người dùng có thể SỬA TAY nên mỗi lần ghi đều ĐỌC LẠI tệp trước, tệp hỏng / thiếu thì bắt đầu rỗng (không sập), ghi NGUYÊN TỬ (tệp tạm cùng
 // thư mục rồi rename) và TUẦN TỰ hoá các lần ghi (hàng đợi): hai cú tick gần nhau không ghi đè nhau.
 //
-// Dạng tệp: { phien_ban, ghi_chu, cap_nhat, duyet: { "NV-01": { phuong_an: "A" | "GIU", ghi_chu, luc } } }; "GIU" = giữ hình hiện tại. Trường lạ (người dùng thêm tay) được GIỮ NGUYÊN.
+// Dạng tệp: { phien_ban, ghi_chu, cap_nhat, duyet: { "NV-01": { phuong_an: "A" | "T" | "GIU", ghi_chu, luc } } }; "GIU" = giữ hình hiện tại, T-Z = bản tự làm của Dev I. Trường lạ (người dùng thêm tay) được GIỮ NGUYÊN.
 import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -12,7 +12,7 @@ export const VARIANT_KEEP = "GIU";
 export const NOTE_MAX = 500;
 export const FILE_VERSION = "1";
 export const FILE_NOTE =
-  "Quyết định CHÍNH THỨC của người dùng về đồ hoạ (QUYET_DINH_M3 mục 74 / 77), do trang tools/duyet-do-hoa ghi mỗi lần tick; các dev chỉ ĐỌC. phuong_an: A / B / C = phương án trong docs/art/huong-moi/duyet.json, GIU = giữ hình hiện tại.";
+  "Quyết định CHÍNH THỨC của người dùng về đồ hoạ (QUYET_DINH_M3 mục 74 / 77), do trang tools/duyet-do-hoa ghi mỗi lần tick; các dev chỉ ĐỌC. phuong_an: A / B / C = phương án trong docs/art/huong-moi/duyet.json, T-Z = bản TỰ LÀM của Dev I (docs/art/tu-lam/manifest.json), GIU = giữ hình hiện tại.";
 
 const isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -52,8 +52,14 @@ export function validateTick(catalog, input) {
   else if (typeof pa !== "string")
     return { ok: false, loi: "phương án phải là chữ cái, GIU hoặc null" };
   else if (pa === VARIANT_KEEP) phuong_an = VARIANT_KEEP;
-  else if (catalog.codes.get(ma).phuong_an.some((p) => p.chu === pa)) phuong_an = pa;
-  else return { ok: false, loi: "phương án không có ở mã này" };
+  else {
+    const p = catalog.codes.get(ma).phuong_an.find((x) => x.chu === pa);
+    if (!p) return { ok: false, loi: "phương án không có ở mã này" };
+    // bản tự làm thiếu tệp ảnh: người dùng không được duyệt thứ chưa xem được (trang cũng khoá nút; đây là lớp chặn cuối cho trang cũ / gọi API tay)
+    if (p.nguon === "tu-lam" && !p.co_hinh)
+      return { ok: false, loi: "phương án tự làm chưa có ảnh nên chưa duyệt được" };
+    phuong_an = pa;
+  }
   if (note !== undefined && note !== null && typeof note !== "string")
     return { ok: false, loi: "ghi chú phải là chuỗi" };
   const ghi_chu = cleanNote(note);

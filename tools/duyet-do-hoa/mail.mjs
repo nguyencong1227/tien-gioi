@@ -1,5 +1,5 @@
 /* global console, process */
-// Thư báo mỗi cú tick: gửi cho Dev B và Dev A bằng `~/TT/orchestra/send.sh` (QUYET_DINH_M3 mục 74: "NV-01 -> A đã duyệt").
+// Thư báo mỗi cú tick: gửi cho Dev I và Dev A bằng `~/TT/orchestra/send.sh` (QUYET_DINH_M3 mục 74: "NV-01 -> A đã duyệt"; từ mục 78 B thôi đồ hoạ nên người nhận là I + A, #1831).
 //  - gọi bằng execFile với ARGV (KHÔNG qua shell), nội dung nằm trong MỘT tham số: ghi chú của người dùng không bao giờ thành lệnh;
 //  - nội dung ép về MỘT DÒNG (bỏ xuống dòng / ký tự điều khiển) để ghi chú không giả được một thư khác trong hộp thư (`## Từ Dev ...` ở đầu dòng);
 //  - gửi thư LỖI thì chỉ ghi log, KHÔNG làm hỏng cú tick (quyết định đã nằm trong tệp).
@@ -22,6 +22,7 @@ function variantLabel(catalog, ma, chu) {
   if (chu === VARIANT_KEEP) return "giữ hình hiện tại";
   const the = catalog.codes.get(ma);
   const p = the?.phuong_an.find((x) => x.chu === chu);
+  if (p && p.ten_nguon && p.ten) return `${chu} (${p.ten_nguon}: ${oneLine(p.ten)})`;
   return p && p.ten_nguon ? `${chu} (${p.ten_nguon})` : String(chu);
 }
 
@@ -46,12 +47,12 @@ export function formatTickMail(catalog, ma, truoc, moi) {
 }
 
 /**
- * Bộ gửi thư. `execFile` tiêm được (test); `to` = danh sách người nhận ("b", "a"). `notify(text)` KHÔNG BAO GIỜ ném lỗi, trả `{ gui, loi }` (số thư gửi được / lỗi).
+ * Bộ gửi thư. `execFile` tiêm được (test); `to` = danh sách người nhận ("i", "a"; hiện ở `mailer.to`). `notify(text)` KHÔNG BAO GIỜ ném lỗi, trả `{ gui, loi }` (số thư gửi được / lỗi).
  * `FROM=nguoi-dung` để thư ghi "Từ Dev NGUOI-DUNG" (không suy ra từ thư mục đang chạy).
  */
 export function createMailer({
   sendScript,
-  to = ["b", "a"],
+  to = ["i", "a"],
   execFile = nodeExecFile,
   timeoutMs = 5_000,
   log = (m) => console.warn(m),
@@ -77,6 +78,7 @@ export function createMailer({
     });
   }
   return {
+    to,
     // SONG SONG (mỗi người một hộp thư và một khoá riêng): thư của người này kẹt `flock` không kéo dài cú tick quá một hạn chờ (`timeoutMs`), không phải cộng dồn.
     async notify(text) {
       const kq = await Promise.all(to.map((dev) => sendOne(dev, text)));
