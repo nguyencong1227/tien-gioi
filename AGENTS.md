@@ -18,8 +18,8 @@ Trả lời người dùng bằng tiếng Việt. Comment trong code viết ti�
 - **Dev I (Đồ hoạ, cố định từ mục 78, 03/12):** `~/TT/tien-gioi-i`, cổng 2657/5253, nhánh `i/...`. Dùng Claude Code với model Claude Fable 5.2 (`claude-fable-5-2`). **Chỉ làm đồ hoạ**: hình 2D tự làm bằng mã, mô hình / hiệu ứng, bản thử 3D low-poly (Three.js, trang + build riêng `dist-3d`, không vào bản chạy thật; `docs/THIET_KE_3D_BAN_THU.md`). Việc khác KHÔNG giao cho I; PR đồ hoạ thuần cần B LGTM, PR có logic do Dev A review. Quy tắc và review: `docs/THIET_KE_DO_HOA_TU_LAM.md`.
 - Thư mục mở lúc khởi động là thư mục của dev đang làm việc với bạn: chỉ làm trong đó. Không sửa, không `git switch`, không chạy server trong thư mục của người khác.
 - Không sửa `~/.bashrc`, `~/.gitconfig`, `~/.gemini/`, `~/.claude/` hay cấu hình global: bốn người dùng chung.
-- **Việc được giao nằm trong GitHub issue** (nhãn `dev-a` / `dev-b` / `dev-c` / `dev-d` / `dev-e` / `dev-f` / `dev-g` / `dev-h`). Trước khi làm, đọc issue bằng `gh issue view <số>`: issue ghi hợp đồng `shared/` cần dùng, tin nhắn, phụ thuộc và tiêu chí xong. Trợ lý AI không nhớ cuộc trò chuyện của dev khác; issue và comment trên PR là nơi duy nhất truyền thông tin giữa các dev.
-- Chi tiết: `docs/LAM_CHUNG_MAY.md`. Phân công M2: `docs/PHAN_CONG.md` và GitHub issues (nhãn `dev-a` … `dev-h` / `shared`, milestone Sprint 0–3, M8).
+- **Việc được giao nằm trong GitHub issue** (nhãn `dev-a` / `dev-b` / `dev-c` / `dev-d` / `dev-e` / `dev-f` / `dev-g` / `dev-h` / `dev-i`). Trước khi làm, đọc issue bằng `gh issue view <số>`: issue ghi hợp đồng `shared/` cần dùng, tin nhắn, phụ thuộc và tiêu chí xong. Trợ lý AI không nhớ cuộc trò chuyện của dev khác; issue và comment trên PR là nơi duy nhất truyền thông tin giữa các dev.
+- Chi tiết: `docs/LAM_CHUNG_MAY.md`. Phân công M2: `docs/PHAN_CONG.md` và GitHub issues (nhãn `dev-a` … `dev-i` / `shared`, milestone Sprint 0–3, M8).
 
 ## Lệnh
 Node 22 ở `~/.local/node/bin`. Nếu `npm` không có trong PATH thì thêm `export PATH=~/.local/node/bin:$PATH` vào đầu lệnh.

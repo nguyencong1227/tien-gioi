@@ -5,9 +5,9 @@
 
 ## 1. Nguyên tắc (nhắc lại mục 78)
 
-1. **Không lấy đồ hoạ từ bên ngoài nữa.** Không tải, không thêm gói hình / mô hình / âm của nơi khác (kể cả CC0, gói riêng, ảnh AI mới). Đồ hoạ mới do Dev I **tự làm bằng mã** (script sinh hình tất định, hình khối dựng bằng code, shader). Bốn nguồn ở mục "Asset" của `AGENTS.md` giờ chỉ là danh sách những thứ **đang** dùng, không còn là cửa nhận thêm.
+1. **Không lấy đồ hoạ từ bên ngoài nữa.** Không tải, không thêm gói hình / mô hình của nơi khác (kể cả CC0, gói riêng, ảnh AI mới). Mục 78 chỉ nói ĐỒ HOẠ: **âm thanh mục 78 chưa nói tới, giữ như cũ**; nội dung Vạn Kiếp Tu Tiên (chữ / dữ liệu / cốt truyện) vẫn theo mục 19 / 20 / 75. Đồ hoạ mới do Dev I **tự làm bằng mã** (script sinh hình tất định, hình khối dựng bằng code, shader). Bốn nguồn ở mục "Asset" của `AGENTS.md` giờ chỉ là danh sách những thứ **đang** dùng, không còn là cửa nhận thêm.
 2. **Hình đang dùng giữ nguyên** cho tới khi bản tự làm thay thế **và được người dùng duyệt** (trang duyệt mục 74 / 77, `~/TT/orchestra/DUYET_DO_HOA.json`; các dev chỉ đọc). Bản tự làm của một mã đi vào game CHỈ khi mã đó có tick trong file đó. Chưa tick: làm trong nhánh / công cụ so sánh, đừng thay hình thật.
-3. **Ý tưởng lấy từ truyện tranh, phim tu tiên: chỉ PHONG CÁCH và MÔ-TÍP CHUNG của thể loại** (ngự kiếm, núi lơ lửng giữa biển mây, lầu các mái cong, trận pháp phát sáng, lôi kiếp...). Cấm chép nhân vật, trang phục, logo, cảnh đặc trưng của một tác phẩm cụ thể; prompt / ghi chú không nêu tên tác phẩm khác. Mỗi đợt việc ghi **nguồn cảm hứng** (mô-tip, không tên tác phẩm) vào `docs/art/cam-hung.md`. Nội dung Vạn Kiếp Tu Tiên vẫn dùng theo mục 19 / 20 / 75 như cũ.
+3. **Ý tưởng lấy từ truyện tranh, phim tu tiên: chỉ PHONG CÁCH và MÔ-TÍP CHUNG của thể loại** (ngự kiếm, núi lơ lửng giữa biển mây, lầu các mái cong, trận pháp phát sáng, lôi kiếp...). Cấm chép nhân vật, trang phục, logo, cảnh đặc trưng của một tác phẩm cụ thể; prompt / ghi chú không nêu tên tác phẩm khác. Mỗi đợt việc ghi **nguồn cảm hứng** (mô-típ, không tên tác phẩm) vào MỘT trong hai tệp theo phạm vi: `docs/art/NGUON_CAM_HUNG_3D.md` (bản thử 3D, tên đã chốt ở `THIET_KE_3D_BAN_THU.md`) và `docs/art/NGUON_CAM_HUNG_2D.md` (hình 2D); I tạo tệp khi cần. Nội dung Vạn Kiếp Tu Tiên vẫn dùng theo mục 19 / 20 / 75 như cũ.
 4. **Hai mã đã tick TRƯỚC mục 78 và dùng đồ hoạ ngoài: Q-02 (Hôi Lang -> A, Xianxia Pixel Pack) và Q-03 (Hắc Hổ -> B, Wuxia RTS Lite, gói riêng).** Mặc định **KHÔNG áp** (mục 78 đến sau ~14 phút và cấm lấy thêm đồ hoạ ngoài); A đã hỏi người dùng ở `questions.md`. Hôi Lang / Hắc Hổ giữ hình hiện tại, và là ứng viên cho bản tự làm của I.
 5. **Dev I chỉ làm đồ hoạ** (tiết kiệm token): hình, mô hình 3D, hiệu ứng, bản thử 3D. Việc khác (máy chủ, dữ liệu, test logic không dính hình) KHÔNG giao cho I; I gặp thì ghi issue `dev-a` / `dev-b`, không tự làm.
 
@@ -21,6 +21,7 @@
 | Chơi thử bản thử 3D, tìm kẹt / trôi / lệch | F / H | issue `dev-i` kèm cách tái hiện |
 | Quyết định chuyển hẳn 3D hay giữ 2D | **Người dùng** (so với bản 2D) | không dev nào tự quyết |
 
+- **Định nghĩa "đồ hoạ thuần"** (B LGTM): PR CHỈ thêm hình / hình khối / vật liệu / shader / dựng lưới (kể cả mã dựng hình trong `client/src/three/`) cùng test dựng đó, và KHÔNG đụng nhập liệu, mạng, `state`, `shared/`, `server/`, cấu hình build / `perf-budget`. Còn lại là "có logic" (A review); nghi ngờ thì coi là có logic.
 - B thôi làm đồ hoạ (mục 78): việc đồ hoạ còn mở của B và mục 73 (cây) **chuyển cho I**. B tiếp tục client / giao diện và nối phần client với đồ hoạ của I khi cần.
 - Mọi PR của I: mô tả ghi rõ "đồ hoạ thuần" hay "có logic" để người review biết đường; nghi ngờ thì coi là có logic (A review).
 - Định dạng quy ước như mọi dev: nhánh `i/...`, `Closes #<issue>` hoặc `Refs`, chạy `npm run typecheck`, `npm run lint`, `npx prettier --check .`, **toàn bộ `npm test`** trước khi mở PR.
@@ -51,7 +52,7 @@ Ràng buộc của hình 2D mới: giữ kích thước khung và neo cũ (khôn
 5. **Đường vào:** `joinWithRedirect` (`connection.ts`), gửi `v: PROTOCOL_VERSION`, đăng nhập bằng token cùng nguồn như 2D (`auth.ts`; `AUTH_MODE=account`) hoặc đạo hiệu + mã bí mật khi `legacy`; KHÔNG dựng đường vào server riêng. Bản thử chạy trên cổng dev; không trỏ vào cổng 2567 (bản chạy thật).
 6. **Thư viện:** `three` ghim CHÍNH XÁC, nhập từng lớp (tree-shake), MIT + phiên bản ở `CREDITS.md` (`check:credits` xanh), thêm vào danh sách "Phiên bản đã ghim" của `AGENTS.md`; không thêm thư viện thứ hai.
 7. **Hiệu năng:** số đo (lần vẽ, tam giác, p95 khung ở giảm tốc 4x / 6x, KiB gzip) nằm trong PR; không tạo object mới trong vòng vẽ; `dispose` hình / vật liệu khi rời bản đồ.
-8. **Ca canh có đột biến** (commit mã thật TRƯỚC khi chạy đột biến); E2E Chrome thật dùng `launchChrome` / `killChrome` (AGENTS.md mục Test), cổng `freePort()`; nguồn cảm hứng ghi ở `docs/art/NGUON_CAM_HUNG_3D.md` (mô-típ, không tên tác phẩm).
+8. **Ca canh có đột biến** (commit mã thật TRƯỚC khi chạy đột biến); E2E Chrome thật dùng `launchChrome` / `killChrome` (AGENTS.md mục Test), cổng `freePort()`; nguồn cảm hứng ghi ở `docs/art/NGUON_CAM_HUNG_3D.md` (3D) / `docs/art/NGUON_CAM_HUNG_2D.md` (2D), mô-típ, không tên tác phẩm.
 
 ## 5. Thứ tự làm của I
 3D-1 trước (người dùng chờ so sánh); việc 2D ở mục 3 xen kẽ khi 3D chờ review. 3D-2 song song 3D-3 được (3D-3 không chờ 3D-2). 3D-5 chỉ sau 3D-2 và 3D-4.
