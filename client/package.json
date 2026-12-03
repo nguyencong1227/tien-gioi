@@ -7,6 +7,9 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build && node scripts/stamp-sw.mjs",
+    "dev:3d": "vite --host --config vite.3d.config.ts",
+    "build:3d": "vite build --config vite.3d.config.ts",
+    "shot:3d": "node scripts/shot-3d.mjs",
     "build:packs": "node scripts/build-packs.mjs",
     "check:packs": "node scripts/build-packs.mjs --check",
     "check:budget": "node scripts/check-perf-budget.mjs",
@@ -26,9 +29,11 @@
     "@capacitor/core": "8.6.0",
     "@tien-gioi/shared": "*",
     "colyseus.js": "0.16.22",
-    "phaser": "3.90.0"
+    "phaser": "3.90.0",
+    "three": "0.187.0"
   },
   "devDependencies": {
+    "@types/three": "0.187.0",
     "terser": "5.51.2",
     "vite": "6.4.5"
   }

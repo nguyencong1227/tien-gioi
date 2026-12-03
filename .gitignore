@@ -3,6 +3,7 @@ node_modules/
 assets-private/
 **/assets-private/
 dist/
+dist-3d/
 server/data/
 backups/
 server/bench-*.json
