@@ -3363,6 +3363,217 @@ function drawYeuHoang(step) {
   return s;
 }
 
+// ---------------- Quái TỰ LÀM bản mới (QUYET_DINH_M3 mục 78 / 79, #1823) ----------------
+// Bản vẽ lại ĐẸP HƠN của quái đang dùng, CÙNG cỡ khung, cùng hướng nhìn (ngang, quay phải), cùng đường chân và hai khung đi như `drawMonsterFrame`,
+// để khi người dùng tick ở trang duyệt thì thay thẳng mà không sửa logic. CHƯA dùng trong atlas: hình thật giữ nguyên tới khi có tick (`DUYET_DO_HOA.json`).
+// Xem thử: `node client/scripts/gen-assets.mjs --xem-thu-tu-lam <thư mục>` (ảnh trước / sau phóng 8 lần; không ghi gì vào `public/`).
+
+/** Viền tối 1 px quanh thân (bỏ qua bóng đổ: điểm đen bán trong suốt): tách hình khỏi nền cỏ / đất, nét pixel-art rõ ở cỡ nhỏ. */
+function outlineBody(s, hex) {
+  const solid = (x, y) => {
+    if (x < 0 || y < 0 || x >= s.w || y >= s.h) return false;
+    const i = s.idx(x, y);
+    return s.data[i + 3] === 255;
+  };
+  const edge = [];
+  for (let y = 0; y < s.h; y++)
+    for (let x = 0; x < s.w; x++)
+      if (
+        !solid(x, y) &&
+        (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1))
+      )
+        edge.push(x, y);
+  for (let i = 0; i < edge.length; i += 2) s.set(edge[i], edge[i + 1], hex, 255);
+}
+
+/** Một chân thú nhìn ngang: đùi to, ống thon, bàn chân nhô về trước; `lift` nhấc chân (px) ở nhịp đi. */
+function drawBeastLeg(s, x, top, foot, wTop, wBot, lift, col, pawCol) {
+  const y1 = foot - lift;
+  s.tri(x - wTop / 2, top, x + wTop / 2, top, x + wBot / 2, y1, col);
+  s.tri(x - wTop / 2, top, x - wBot / 2, y1, x + wBot / 2, y1, col);
+  s.rect(Math.round(x - wBot / 2), y1 - 1, wBot + 1, 2, pawCol);
+}
+
+function drawMonsterFrameTuLam(id, step) {
+  // Nhịp đi hai khung: cặp chân chéo đổi nhau, thân nhún 1 px, đuôi và đầu lệch pha
+  const a = step % 2 === 1;
+  const bob = a ? 1 : 0;
+  if (id === "lang") {
+    // Hôi Lang (40x40): sói xám lam, lưng sẫm bụng sáng, bờm cổ dựng, đuôi bông, mắt vàng
+    const OUT = 0x20232a;
+    const DARK = 0x4a505b;
+    const MID = 0x79808d;
+    const LIGHT = 0xa5acb8;
+    const BELLY = 0xd3d8df;
+    const s = new Surface(40, 40);
+    s.ellipse(20, 34, 12, 3, 0x000000, 70);
+    // đuôi bông cụp chếch xuống, chóp sáng
+    const ty = a ? 1 : -1;
+    s.ellipse(7, 22 + ty, 4.6, 2.8, DARK);
+    s.ellipse(6, 21.4 + ty, 3.6, 1.6, MID);
+    s.ellipse(3.6, 23 + ty, 2, 1.5, BELLY);
+    // hai chân bên kia (tối hơn)
+    drawBeastLeg(s, 13 + (a ? 2 : -1), 24, 33, 4, 2, a ? 0 : 1, DARK, DARK);
+    drawBeastLeg(s, 26 + (a ? -1 : 2), 24, 33, 4, 2, a ? 1 : 0, DARK, DARK);
+    // thân: khối giữa, lưng sẫm, bụng sáng
+    s.ellipse(19, 22 + bob, 10, 5.6, MID);
+    s.ellipse(18, 19.2 + bob, 9, 2.6, DARK);
+    s.ellipse(19.5, 25.6 + bob, 7, 1.8, BELLY);
+    // hông sau tròn
+    s.ellipse(12, 22 + bob, 4.6, 5, MID);
+    s.ellipse(11.4, 20 + bob, 3.6, 2.2, DARK);
+    // ngực + bờm cổ sáng, lông dựng trên gáy
+    s.ellipse(26, 21 + bob, 5, 5.8, LIGHT);
+    s.ellipse(27, 24 + bob, 3.4, 2.6, BELLY);
+    for (const [x, hgt] of [
+      [17, 2],
+      [20, 3],
+      [23, 3],
+      [26, 4],
+    ])
+      s.tri(x - 1.6, 17.6 + bob, x + 1.6, 17.6 + bob, x - 1.2, 17.6 + bob - hgt, DARK);
+    // hai chân bên này (sáng hơn), bàn chân sáng
+    drawBeastLeg(s, 15 + (a ? -1 : 2), 25, 33, 4.6, 2, a ? 1 : 0, MID, BELLY);
+    drawBeastLeg(s, 28 + (a ? 2 : -1), 25, 33, 4.6, 2, a ? 0 : 1, LIGHT, BELLY);
+    // đầu: sọ, má sáng, mõm dài, mũi đen
+    const hy = 15 + (a ? 0 : 1);
+    s.ellipse(31, hy, 5.2, 4.4, MID);
+    s.ellipse(30.4, hy - 2, 4, 1.8, DARK);
+    s.ellipse(31.6, hy + 2, 3.4, 1.8, LIGHT);
+    s.tri(33, hy - 1.6, 38, hy + 1.4, 33, hy + 3, LIGHT);
+    s.tri(33.4, hy + 1.4, 37.6, hy + 1.8, 33.4, hy + 3.4, BELLY);
+    s.rect(37, hy, 2, 2, OUT);
+    // hai tai nhọn, lòng tai hồng xám
+    s.tri(26.6, hy - 2.4, 27.4, hy - 8.6, 30.4, hy - 3.4, DARK);
+    s.tri(30, hy - 3, 32.2, hy - 9, 34, hy - 2.6, MID);
+    s.tri(31, hy - 3.6, 32.2, hy - 7, 33, hy - 3.4, 0xb98f92);
+    // mắt vàng dưới mày tối, nanh trắng
+    s.rect(32, hy - 2, 3, 1, OUT);
+    s.rect(33, hy - 1, 2, 1, 0xffc93c);
+    s.set(34, hy - 1, 0xfff2b0);
+    s.set(36, hy + 4, 0xffffff);
+    outlineBody(s, OUT);
+    return s;
+  }
+  if (id === "ho") {
+    // Hắc Hổ (48x48): hổ đen vạm vỡ, vằn vàng kim thuôn nhọn, vai u, đuôi dài cong có khoang, mắt hoàng kim
+    const OUT = 0x08070a;
+    const DARK = 0x1a161d;
+    const MID = 0x2f2932;
+    const LIGHT = 0x463d49;
+    const BELLY = 0x62565f;
+    const GOLD = 0xdca23a;
+    const GOLD_L = 0xffd872;
+    const s = new Surface(48, 48);
+    s.ellipse(24, 41, 16, 4, 0x000000, 80);
+    // đuôi dài cong lên, khoang vàng, chóp vểnh
+    const ty = a ? 1 : -1;
+    s.line(9, 26 + bob, 5, 21 + ty, MID, 3);
+    s.line(5, 21 + ty, 6, 15 + ty, MID, 2.6);
+    s.line(6, 15 + ty, 9, 12 + ty, DARK, 2.4);
+    s.rect(4, 21 + ty, 3, 1, GOLD);
+    s.rect(5, 17 + ty, 3, 1, GOLD);
+    s.rect(7, 13 + ty, 2, 1, GOLD);
+    // hai chân bên kia (tối)
+    drawBeastLeg(s, 15 + (a ? 2 : -1), 29, 40, 6, 3, a ? 0 : 1, DARK, DARK);
+    drawBeastLeg(s, 31 + (a ? -1 : 2), 29, 40, 6, 3, a ? 1 : 0, DARK, DARK);
+    // thân dài, lưng sẫm, bụng sáng hơn
+    s.ellipse(23, 26 + bob, 13, 7.4, MID);
+    s.ellipse(22, 22.4 + bob, 12, 3.2, DARK);
+    s.ellipse(23, 31 + bob, 9, 2.2, BELLY);
+    // hông sau + vai u cơ bắp
+    s.ellipse(13.4, 26 + bob, 6, 7, MID);
+    s.ellipse(12.6, 23 + bob, 4.6, 3, DARK);
+    s.ellipse(30.6, 24.6 + bob, 7.4, 7.6, LIGHT);
+    s.ellipse(30, 21.4 + bob, 6, 3, MID);
+    // vằn vàng kim: nêm thuôn từ sống lưng xuống sườn, nghiêng theo dáng
+    for (const [x, len, lean] of [
+      [10, 7, -1.4],
+      [14.4, 9, -1],
+      [19, 10, -0.4],
+      [23.4, 10, 0.4],
+      [27.6, 9, 1],
+    ]) {
+      s.tri(x - 1.3, 19.6 + bob, x + 1.3, 19.6 + bob, x + lean, 19.6 + bob + len, GOLD);
+      s.set(Math.round(x), 20 + bob, GOLD_L);
+    }
+    // hai chân bên này (sáng), khoang vàng ở đùi, bàn chân to + vuốt
+    drawBeastLeg(s, 17 + (a ? -1 : 2), 30, 40, 7, 3.4, a ? 1 : 0, MID, BELLY);
+    drawBeastLeg(s, 34 + (a ? 2 : -1), 30, 40, 7, 3.4, a ? 0 : 1, LIGHT, BELLY);
+    s.rect(15 + (a ? -1 : 2), 33, 4, 1, GOLD);
+    s.rect(32 + (a ? 2 : -1), 33, 4, 1, GOLD);
+    // đầu to: sọ, trán sẫm, má bạnh sáng, mõm trắng xám, mũi hồng sẫm
+    const hy = 19 + (a ? 0 : 1);
+    const MUZZLE = 0x9a8d95;
+    // tai tròn (vẽ trước để sọ đè lên chân tai), lòng tai sáng
+    s.circle(32.4, hy - 6, 2.6, DARK);
+    s.circle(39, hy - 6.6, 2.6, MID);
+    s.circle(39.2, hy - 6.4, 1.2, MUZZLE);
+    s.circle(37, hy, 7, MID);
+    s.ellipse(36.6, hy - 4, 5.4, 2.4, DARK);
+    s.ellipse(34.6, hy + 3, 3.6, 3.4, LIGHT);
+    s.ellipse(41.4, hy + 2.8, 3.8, 3, BELLY);
+    s.ellipse(42, hy + 4, 3, 1.6, MUZZLE);
+    s.rect(44, hy + 1, 2, 2, 0x8a3a3e);
+    // vằn trán + vằn má vàng kim
+    s.rect(35, hy - 6, 1, 3, GOLD);
+    s.rect(37, hy - 7, 1, 3, GOLD);
+    s.rect(31, hy + 1, 3, 1, GOLD);
+    s.rect(31, hy + 3, 4, 1, GOLD);
+    // mắt hoàng kim xếch dưới mày tối, khoé sáng; hàm dưới tối + hai nanh trắng
+    s.rect(38, hy - 3, 5, 1, OUT);
+    s.rect(39, hy - 2, 3, 2, 0xffd23c);
+    s.set(41, hy - 2, 0xfff3b0);
+    s.set(39, hy - 1, OUT);
+    s.rect(39, hy + 6, 5, 1, DARK);
+    s.tri(40, hy + 5, 41.6, hy + 5, 40.6, hy + 8, 0xffffff);
+    s.set(43, hy + 6, 0xffffff);
+    // ánh sáng trên vai và hông: khối cơ nổi
+    s.ellipse(31, 22.6 + bob, 3.4, 1.4, BELLY, 150);
+    s.ellipse(14, 23.6 + bob, 2.6, 1.2, LIGHT, 200);
+    outlineBody(s, OUT);
+    return s;
+  }
+  throw new Error(`drawMonsterFrameTuLam: chưa có bản tự làm cho '${id}'`);
+}
+
+/** Các quái đã có bản tự làm chờ duyệt: id trong game -> mã ở trang duyệt. */
+const QUAI_TU_LAM = { lang: "Q-02", ho: "Q-03" };
+
+/** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
+function scaleUp(src, k) {
+  const out = new Surface(src.w * k, src.h * k);
+  for (let y = 0; y < out.h; y++)
+    for (let x = 0; x < out.w; x++) {
+      const si = src.idx(Math.floor(x / k), Math.floor(y / k));
+      const oi = out.idx(x, y);
+      for (let c = 0; c < 4; c++) out.data[oi + c] = src.data[si + c];
+    }
+  return out;
+}
+
+/**
+ * Tờ so sánh TRƯỚC / SAU của một quái: hàng trên là hình đang dùng, hàng dưới là bản tự làm; mỗi hàng hai khung đi, trên nền cỏ và nền đất (hai nền hay gặp nhất)
+ * để thấy độ tách nền. Phóng `k` lần. Không chữ trên ảnh (tên cột ghi ở PR / trang duyệt).
+ */
+function tuLamSheet(id, k = 8) {
+  const olds = [drawMonsterFrame(id, 0), drawMonsterFrame(id, 1)];
+  const news = [drawMonsterFrameTuLam(id, 0), drawMonsterFrameTuLam(id, 1)];
+  const { w, h } = olds[0];
+  const pad = 2;
+  const sheet = new Surface((w + pad) * 4 + pad, (h + pad) * 2 + pad);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  [olds, news].forEach((row, r) =>
+    [0, 1, 2, 3].forEach((c) => {
+      const x = pad + c * (w + pad);
+      const y = pad + r * (h + pad);
+      sheet.rect(x, y, w, h, c < 2 ? 0x6f9a55 : 0xa58a66);
+      sheet.blit(row[c % 2], x, y);
+    }),
+  );
+  return scaleUp(sheet, k);
+}
+
 function drawMonsterFrame(id, step) {
   const shift = step % 2 === 1 ? -1 : 1;
   if (id === "tho") {
@@ -7660,6 +7871,23 @@ function buildMonsterPacks() {
     fs.writeFileSync(path.join(outDir, "atlas.png"), png);
     fs.writeFileSync(path.join(outDir, "atlas.json"), json);
   }
+}
+
+// Xem thử quái tự làm (#1823): chỉ ghi ảnh so sánh ra thư mục được chỉ, KHÔNG sinh lại tài nguyên game
+const xemThu = process.argv.indexOf("--xem-thu-tu-lam");
+if (xemThu >= 0) {
+  const dir = path.resolve(process.argv[xemThu + 1] ?? "/tmp/tg-tu-lam");
+  fs.mkdirSync(dir, { recursive: true });
+  for (const id of Object.keys(QUAI_TU_LAM)) {
+    const file = path.join(dir, `${QUAI_TU_LAM[id]}-${id}-truoc-sau.png`);
+    fs.writeFileSync(file, tuLamSheet(id).toPNG());
+    fs.writeFileSync(
+      path.join(dir, `${QUAI_TU_LAM[id]}-${id}-tu-lam.png`),
+      scaleUp(drawMonsterFrameTuLam(id, 0), 8).toPNG(),
+    );
+    process.stdout.write(`${file}\n`);
+  }
+  process.exit(0);
 }
 
 buildTileset();
