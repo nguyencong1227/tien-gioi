@@ -1,4 +1,6 @@
-# Thiết kế bản thử 3D low-poly (Lạc Hà Trấn)
+# Thiết kế bản thử 3D low-poly (Lạc Hà Trấn) — ĐÃ HUỶ
+
+> **ĐÃ HUỶ theo `QUYET_DINH_M3.md` mục 79 (03/12/2026 ~11:40):** người dùng quyết định KHÔNG làm bản thử 3D, không thêm Three.js; game giữ 2D trên Phaser và Dev I chỉ tự vẽ lại đồ hoạ 2D cho đẹp hơn (quy tắc ở `docs/THIET_KE_DO_HOA_TU_LAM.md`). PR lát 3D-1 (#1824) đã đóng KHÔNG merge, các issue #1815-#1819 đã đóng. Tài liệu dưới đây chỉ còn để tham khảo, KHÔNG phải kế hoạch hiện hành.
 
 > Nguồn yêu cầu: `QUYET_DINH_M3.md` mục 78 (03/12/2026). Người làm: Dev I (đồ hoạ). Đây là BẢN THỬ để người dùng so với bản 2D rồi mới quyết; **chưa đưa lên bản chạy thật**.
 
