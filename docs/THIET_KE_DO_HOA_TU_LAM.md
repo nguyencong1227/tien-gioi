@@ -27,59 +27,36 @@
 
 ## 3. Đường 2D: tự cải thiện hình đang dùng
 
-Pipeline tự làm đã có: `client/scripts/gen-assets.mjs` (sinh icon / atlas), `client/scripts/art/*.py` (thân Xianxia, NPC), `npm run assets -w client`. I **dùng lại và mở rộng**, không dựng đường mới. Việc ưu tiên (từng cái một issue):
+Pipeline tự làm đã có: `client/scripts/gen-assets.mjs` (sinh icon / atlas), `client/scripts/art/*.py` (thân Xianxia, NPC), `npm run assets -w client`. I **dùng lại và mở rộng**, không dựng đường mới. **NV-03 (áo theo trang bị) đã XONG** ở dạng tự dựng bằng mã (B, `docs/THIET_KE_THAN_XIANXIA.md` lát 3 / 3b / 3c: 12 áo nữ, ba áo nam sau cờ `?than_nam`): đừng làm lại. Việc 2D còn lại, theo thứ tự ưu tiên (xen kẽ khi 3D chờ review):
 
-1. **NV-03 (trang bị trên người):** người dùng đã duyệt "GIỮ hình hiện tại, vẽ lại cho đẹp hơn, nhiều hiệu ứng hơn hợp với dáng nhân vật, hoạ tiết ý tưởng theo tên gọi của trang bị". Đây là việc 2D đầu tiên của I (có sẵn lệnh duyệt).
-2. **#1136 (ảnh nền đấu trường theo vùng)**: chuyển từ B sang I.
-3. Quái / trùm có tick GIỮ (Q-01, Q-04, Q-17..28, T-05..16) giữ nguyên: I chỉ **làm lại** khi tự làm được bản đẹp hơn rõ rệt, cho ra trang duyệt để người dùng tick, KHÔNG thay thẳng.
+1. **#1136 (ảnh nền đấu trường theo vùng)**: chuyển từ B sang I.
+2. **Hôi Lang (Q-02) và Hắc Hổ (Q-03)**: người dùng tick đổi sang gói ngoài (trước mục 78) nên chắc chắn hình hiện tại chưa vừa ý; I tự vẽ bản mới đẹp hơn và đưa vào trang duyệt (thêm phương án "tự làm" vào `docs/art/huong-moi/duyet.json`) để người dùng tick (issue riêng).
+3. **Phần còn mở của #1806 (B đã đóng, cố ý bỏ lại):** 12 icon nhãn "ẢNH TẠM" và 414 khung bí danh làm hình mượn; ưu tiên thấp. Chín áo thân NAM còn thiếu (chỉ cần khi người dùng bật `XIANXIA_MALE_DEFAULT`).
+4. Quái / trùm có tick GIỮ (Q-01, Q-04, Q-17..28, T-05..16) giữ nguyên: I chỉ **làm lại** khi tự làm được bản đẹp hơn rõ rệt, đưa ra trang duyệt, KHÔNG thay thẳng.
 
 Ràng buộc của hình 2D mới: giữ kích thước khung và neo cũ (không phá `atlas.png` / `client/perf-budget.json`), có ca canh bằng test (mẫu `npc-chuong-5-6-sprites.test.ts`), `npm run assets -w client` sinh lại không lệch, `CREDITS.md` ghi mục "tự làm" (có script, seed, ngày), **không chữ Hán / chữ lạ trên hình**.
 
 ## 4. Đường 3D: bản thử một bản đồ (Three.js)
 
-### 4.1 Mục tiêu và ranh giới
-- **Bản thử** Lạc Hà Trấn (`lac_ha`, 96 x 96 ô, 8 loại ô `T`) bằng Three.js, **dùng chung máy chủ Colyseus** và luật hiện có. Mục đích: để người dùng **so với bản 2D** rồi mới quyết. **Chưa lên bản chạy thật**, chưa thay bản 2D.
-- **Không đổi `shared/` và `server/`** trong bản thử. Cần đổi (tin nhắn mới, trường state) thì I mở issue `dev-a`, KHÔNG tự sửa.
-- Chỉ **hiển thị + gửi ý định**: server vẫn quyết định mọi kết quả (AGENTS.md "Quy tắc bắt buộc"). Client 3D **không đọc `x`, `y` của người khác** (dùng `px`, `py`), dịch chuyển tức thời gọi đúng như 2D.
+**Thiết kế kỹ thuật chi tiết ở `docs/THIET_KE_3D_BAN_THU.md`** (PR #1820: cách ly bằng trang + build riêng `dist-3d`, quy đổi toạ độ, dựng cảnh bằng code, đích hiệu năng). Tài liệu này **không lặp lại**; chỉ ghi phần A đặt thêm cho việc review.
 
-### 4.2 Nhánh và tích hợp
-- Nhánh tích hợp dài hạn **`i/3d-low-poly`** (I tạo từ `main`). Mỗi lát một nhánh `i/3d-<lát>` và một PR **nhắm vào `i/3d-low-poly`** (không vào `main`). I **ghép `main` vào `i/3d-low-poly` ít nhất mỗi ngày làm việc** (mã 3D nằm ở thư mục MỚI nên hiếm xung đột; xung đột ở `CHANGELOG.md` / tệp sinh thì giữ cả hai phía).
-- Khi người dùng quyết chuyển hẳn: A mở PR một lần `i/3d-low-poly` -> `main`. Không dev nào tự làm trước.
-- Mã 3D chỉ ở: `client/3d.html`, `client/src/three/**`, `client/vite.three.config.ts`, `client/perf-budget-3d.json`, `docs/THIET_KE_3D_...` (nếu cần tách), cộng một dòng `dist-3d/` vào `.gitignore` (mẫu `dist/` hiện có KHÔNG khớp tên `dist-3d`). **Không sửa `WorldScene.ts`** (5000 dòng, Phaser): bản thử là mục nhập riêng, không nhúng vào cảnh Phaser.
+- **Lát = issue:** 3D-1 #1815 (khung + địa hình + camera, chưa mạng), 3D-2 #1816 (vật cảnh bằng khối), 3D-3 #1817 (nối Colyseus, đi lại có dự đoán), 3D-4 #1818 (đánh thường + HUD tối thiểu), 3D-5 #1819 (đo + báo cáo so 2D / 3D cho người dùng). Review: 3D-1, 3D-3, 3D-4, 3D-5 **có logic -> A**; 3D-2 đồ hoạ thuần -> **B LGTM** (nếu có sửa cấu hình build / ngân sách thì thành có logic).
+- **"Nhánh riêng" của mục 78 được hiểu là cách ly bằng trang + build riêng** (mục 2 của `THIET_KE_3D_BAN_THU.md`), PR vào `main` như mọi PR; bản chạy thật chỉ build `client/dist` nên không có mã 3D. A đã ghi câu hỏi này vào `questions.md`: người dùng muốn nhánh dài hạn thật thì đổi (khi đó PR nhắm nhánh tích hợp, I ghép `main` vào mỗi ngày).
 
-### 4.3 Kiến trúc
-- **Mục nhập riêng, không kéo Phaser.** `client/3d.html` + `client/src/three/main.ts`; **cấm** `import "phaser"` và `import ... "../scenes/..."` trong `client/src/three/**` (test canh). Build riêng: `npm run build:3d -w client` ra `client/dist-3d/` (vite mode `three`, `vite.three.config.ts`), `npm run dev:3d -w client` chạy ở cổng `CLIENT_PORT` (không mở cổng mới). **`npm run build` / `perf-budget.json` / gói 2D KHÔNG đổi** (ngân sách 2D không dính mã Three.js).
-- **Dùng chung:** `@tien-gioi/shared` (`getMap`, `GameMap.moveWithCollision`, `TICK_MS`, kiểu tin nhắn, `PROTOCOL_VERSION`), `client/src/connection.ts` (`joinWithRedirect`: vào đúng phòng bản đồ, xử lý `JOIN_WRONG_MAP` / 426), `client/src/auth.ts` (token / đạo hiệu). Nhập liệu giữ giao thức cũ: `input {seq, dx, dy}` mỗi 50 ms, dự đoán bằng `moveWithCollision` rồi đối chiếu theo `lastSeq` (đúng như 2D; dùng chung phần thuần của 2D nếu có, không chép công thức).
-- **Phiên bản `three`:** pin CHÍNH XÁC một phiên bản (không `^`), tree-shake (`import { Mesh, ... } from "three"`, không `import *`); ghi giấy phép MIT và phiên bản vào `CREDITS.md` (`npm run check:credits` xanh). Bản `0.x` đổi API giữa các bản nhỏ nên **không tự nâng** (như quy tắc "phiên bản đã ghim" của `AGENTS.md`).
-- **Hệ toạ độ (ghi cứng trong mã và test):** 1 đơn vị three = 1 ô (`TILE` = 32 px). Server `(x, y)` px -> three `(x / TILE, độ cao ô, y / TILE)`: **y của server là z của three**, trục y của three là độ cao. Quay mặt nhân vật theo `dx`, `dz`.
-- **Mô hình dựng bằng code:** `BufferGeometry`, tô phẳng (`flatShading`) + màu đỉnh / bảng màu 16 màu của `docs/art/PHONG_CACH_MINH_HOA.md` (lấy từ `MAP_STYLES`, không chép số), **không tải ảnh / `.glb` ngoài**; texture nếu cần thì sinh bằng code (canvas, vài KiB). Nhiều bản sao (cây, đá, ngói) dùng `InstancedMesh` hoặc hợp nhất hình. Mây / sương / nước: shader tự viết.
-- **Địa hình:** sinh thuần hàm từ `GameMap.tileAt` (tất định, có test): nước hạ thấp, đá / núi nhô, trấn lát đá cao hơn một nấc; cây / đá / nhà / đèn dựng từ các hình khối. Phần sinh là **hàm thuần không đụng WebGL** (kiểm bằng test đơn vị: số tam giác, số đỉnh, tất định theo seed), phần vẽ mỏng.
-- **Camera:** góc chéo ~50 độ, theo người chơi, nội suy mượt; xoay 4 hướng là tuỳ chọn. Điều khiển giống 2D: WASD / mũi tên, D-pad ảo trên điện thoại, chạm / phím để đánh.
-- **HUD tối thiểu bằng DOM** (tên, máu, linh lực, chat gọn); KHÔNG nhập `ui.ts` của bản 2D (kéo cả hệ HUD). Túi đồ, nhiệm vụ, cửa hàng, tông môn: ngoài phạm vi bản thử.
+### Danh sách A kiểm khi review PR 3D (ràng buộc thêm)
+1. **Cách ly có test canh:** `client/vite.config.ts`, script `build`, `perf-budget.json` và `client/dist` KHÔNG đổi; `client/src` ngoài `three/` không import `three`; `client/src/three/**` không import `phaser`, `../scenes/`, `../ui`. Có ca đột biến (thêm import cấm thì đỏ).
+2. **Bản đồ:** nạp bằng `adoptTiledMapFiles()` (`@tien-gioi/shared/src/map-files`) rồi `getMap("lac_ha")`, đọc `GameMap` (`tiles`, `moveWithCollision`, `inTown`...). **Không import `DEFAULT_MAP`, `tileAt`, `moveWithCollision` toàn cục**: `server/scripts/no-global-map-imports.test.ts` đỏ (AGENTS.md mục Kiến trúc).
+3. **Nhập liệu / dự đoán:** bộ dự đoán của 2D nằm TRONG `WorldScene` (không có mô-đun dùng chung); 3D-3 **tự viết bộ nhỏ** bằng `map.moveWithCollision` + `lastSeq`, KHÔNG sửa `WorldScene`. Giao thức giữ nguyên: `input {seq, dx, dy}` mỗi 50 ms, `seq` tăng dần, `dx` / `dy` chuẩn hoá như 2D, đối chiếu theo `lastSeq`; test bằng đồng hồ giả (không `sleep` cố định).
+4. **Không đọc `x`, `y` của người khác** (dùng `px`, `py`), chỉ vẽ thực thể có trong `state` (vùng nhìn); dịch chuyển tức thời (vào phòng, hồi sinh, qua cổng) đặt lại vị trí ngay, không nội suy xuyên bản đồ.
+5. **Đường vào:** `joinWithRedirect` (`connection.ts`), gửi `v: PROTOCOL_VERSION`, đăng nhập bằng token cùng nguồn như 2D (`auth.ts`; `AUTH_MODE=account`) hoặc đạo hiệu + mã bí mật khi `legacy`; KHÔNG dựng đường vào server riêng. Bản thử chạy trên cổng dev; không trỏ vào cổng 2567 (bản chạy thật).
+6. **Thư viện:** `three` ghim CHÍNH XÁC, nhập từng lớp (tree-shake), MIT + phiên bản ở `CREDITS.md` (`check:credits` xanh), thêm vào danh sách "Phiên bản đã ghim" của `AGENTS.md`; không thêm thư viện thứ hai.
+7. **Hiệu năng:** số đo (lần vẽ, tam giác, p95 khung ở giảm tốc 4x / 6x, KiB gzip) nằm trong PR; không tạo object mới trong vòng vẽ; `dispose` hình / vật liệu khi rời bản đồ.
+8. **Ca canh có đột biến** (commit mã thật TRƯỚC khi chạy đột biến); E2E Chrome thật dùng `launchChrome` / `killChrome` (AGENTS.md mục Test), cổng `freePort()`; nguồn cảm hứng ghi ở `docs/art/NGUON_CAM_HUNG_3D.md` (mô-típ, không tên tác phẩm).
 
-### 4.4 Ngân sách (người dùng đặt ở mục 78) và cách đo
-- **Tải lần đầu < 3 MB** (gzip, tính cả `three` đã tree-shake, JS + mọi tệp trang 3D; không ảnh ngoài). `client/perf-budget-3d.json` + kịch bản kiểm trong CI của nhánh; vượt thì đỏ.
-- **Điện thoại tầm trung 60 khung/giây:** đo bằng Chrome thật với `--cpu-throttle` (mẫu `check-*.mjs`, `npm run perf:mobile -w client`); mục tiêu p95 khung <= 16,7 ms ở bậc `mid`. Đề xuất giới hạn khởi điểm (I chỉnh theo số đo): <= 150 lần vẽ, <= 150 nghìn tam giác, bóng đổ giả (vệt tối dưới chân) thay vì bản đồ bóng ở bậc `low` / `mid`.
-- **Bậc chất lượng** `low` / `mid` / `high` (nối với `gfx/quality.ts` nếu dùng lại được mà không kéo Phaser; không thì bảng riêng, ghi lý do).
-- Thêm: không tạo object mới trong vòng vẽ (tái dùng vectơ / ma trận), giải phóng `geometry` / `material` khi rời bản đồ, RAM trang không tăng khi qua cổng nhiều lần.
-
-### 4.5 Tiêu chí "bản thử đủ cho người dùng so sánh"
-Vào phòng `lac_ha` thật bằng tài khoản thường; đi lại mượt (dự đoán + đối chiếu, không giật lùi); thấy người chơi khác, quái, NPC, vật rơi bằng hình khối đủ phân biệt; đánh quái bằng phím / chạm và thấy sát thương thật (server quyết); qua cổng sang phòng khác không vỡ; ngày đêm + sương mây hiện; chạy được trên điện thoại. Chưa cần: túi đồ, nhiệm vụ, tông môn, đấu trường, mọi bản đồ khác.
-
-## 5. Chia lát (issue)
-
-| Lát | Việc | Loại PR | Phụ thuộc |
-| --- | --- | --- | --- |
-| 3D-0 | Khung + địa hình tĩnh Lạc Hà (chưa mạng): mục nhập, build, ngân sách, địa hình + cây / đá / nhà / đèn bằng khối, trời + mây + sương, camera, ảnh chụp Chrome thật | có logic (build, ngân sách) -> **A review** | không |
-| 3D-1 | Nối mạng + di chuyển + thực thể: vào phòng, dự đoán / đối chiếu, người chơi khác (`px`, `py`), quái, NPC, vật rơi, đánh cơ bản, HUD DOM tối thiểu, qua cổng | có logic -> **A review** | 3D-0 |
-| 3D-2 | Hiệu ứng tu tiên + ngày đêm + thời tiết: ngự kiếm, trận pháp phát sáng, lôi kiếp, mây núi lơ lửng ở rìa bản đồ | đồ hoạ thuần -> **B LGTM** | 3D-0 (hợp nhất với 3D-1 khi có) |
-| 3D-3 | Đo + tối ưu: C đo (p95 khung, tải, RAM), I sửa theo số đo, báo bảng trước / sau | có logic -> **A review** | 3D-1 |
-| 2D-1 | NV-03: vẽ lại trang bị trên người (đã duyệt GIỮ + vẽ đẹp hơn) | đồ hoạ thuần -> **B LGTM** | không |
-| 2D-2 | #1136: ảnh nền đấu trường theo vùng | đồ hoạ thuần -> **B LGTM** | không |
-
-I làm theo thứ tự: 3D-0 trước (đường dài, người dùng chờ so sánh), 2D-1 xen kẽ khi 3D-0 chờ review. 3D-2 / 3D-3 chỉ khi A đã review xong 3D-1.
+## 5. Thứ tự làm của I
+3D-1 trước (người dùng chờ so sánh); việc 2D ở mục 3 xen kẽ khi 3D chờ review. 3D-2 song song 3D-3 được (3D-3 không chờ 3D-2). 3D-5 chỉ sau 3D-2 và 3D-4.
 
 ## 6. Việc của A khi làm theo tài liệu này
-- Tạo issue (nhãn `dev-i`), cập nhật `AGENTS.md` (nhóm + quy tắc Asset), mail I / B / C.
-- Review PR có logic của I: kiểm giao thức nhập liệu khớp 2D (50 ms, `seq`, `lastSeq`), không đọc `x`, `y` của người khác, ngân sách, `CREDITS.md`, không import Phaser, ca canh có đột biến.
+- Chia issue cho I (nhãn `dev-i`), giữ `AGENTS.md` (nhóm + quy tắc Asset) khớp mục 78, mail I / B / C.
+- Review PR có logic của I theo danh sách ở mục 4.
 - Không để PR của I tồn: PR nhỏ (<= ~300 dòng có test) review lượt kế tiếp.
