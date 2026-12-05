@@ -2047,6 +2047,19 @@ html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-car
     top: 2px;
   }
 }
+/* MÁY TÍNH, đủ cao: hàng ô chiêu (#skill-slots: bốn ô 58 px + khe 8 = 256 px, dính mép phải, ngay TRÊN cụm nút kỹ năng) có đáy cách đáy màn 14 + 156 + 10 = 180 px, đỉnh
+   238 px, và kéo sang trái tới 270 px tính từ mép phải, nên đè lên cột nút ngữ cảnh (cách mép phải 168 px). Đo ở 1280 x 720 khi đứng cạnh NPC (chơi thử người mới 06/12):
+   nút Nói chuyện (đáy +144 .. +210) che nửa hai ô L / U (1584 + 968 px2), nút cổng (+220 .. +286) chạm mép trên hai ô đó (144 + 88 px2). Nâng HAI nút này lên TRÊN hàng
+   ô chiêu, cách 8 px (đáy 246 = 238 + 8; cổng +322 = 246 + 76, cùng bước 66 + 10 của cột). Nút nhặt (+68 .. +134) nằm DƯỚI hàng nên giữ. Cửa sổ thấp (< 620 px)
+   giữ vị trí cũ: nút cổng ở +322 sẽ chạm thanh nút phía trên bản đồ nhỏ. Máy cảm ứng (data-input="touch") có bố cục riêng nên không dính. */
+@media (pointer: fine) and (min-width: 641px) and (min-height: 620px) {
+  html:not([data-input="touch"]) #btn-talk {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 246px);
+  }
+  html:not([data-input="touch"]) #btn-portal {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 322px);
+  }
+}
 
 /* CẢM ỨNG: cụm chiêu thích nghi (docs/THIET_KE_THANH_CHIEU.md mục 5, phương án A). CHỈ chiêu ĐÃ GẮN (ô khoá / trống không có nút ngoài bảng Công pháp, giữ
    giao diện gọn). Khối tối đa 2 x 2 nút 56 px (khe 8) nằm ngay TRÊN nút Mục tiêu, dính mép phải; chiêu xếp từ ô dưới-phải (ô 2 sát nút Mục tiêu) sang trái rồi lên
