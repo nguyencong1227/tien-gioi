@@ -83,14 +83,24 @@ beforeAll(() => {
   img = render();
 }, 60000);
 
-/** id trong game, cỡ khung, màu viền, màu mắt, màu dấu hiệu (bụng sáng của sói / vằn vàng kim của hổ) và số điểm tối thiểu của dấu hiệu. */
+/** id trong game, cỡ khung, màu viền, màu mắt, màu dấu hiệu (bụng sáng của sói / vằn vàng kim của hổ) và số điểm tối thiểu của dấu hiệu; `tonesMin` > 0 thì so số tông tuyệt đối thay vì "hơn bản cũ 2 tông". */
 const CASES = [
-  { id: "tho", size: 32, out: 0x3a3038, eye: 0xd93848, mark: 0xebb3b8, markMin: 13 },
-  { id: "lang", size: 40, out: 0x20232a, eye: 0xffc93c, mark: 0xd3d8df, markMin: 20 },
-  { id: "ho", size: 48, out: 0x08070a, eye: 0xffd23c, mark: 0xdca23a, markMin: 30 },
+  { id: "tho", size: 32, out: 0x3a3038, eye: 0xd93848, mark: 0xebb3b8, markMin: 13, tonesMin: 0 },
+  { id: "lang", size: 40, out: 0x20232a, eye: 0xffc93c, mark: 0xd3d8df, markMin: 20, tonesMin: 0 },
+  { id: "ho", size: 48, out: 0x08070a, eye: 0xffd23c, mark: 0xdca23a, markMin: 30, tonesMin: 0 },
+  // Sương Hồ: bản cũ có quầng sáng / sương bán trong PHA lên thân nên đếm ra 15 "tông" giả; bản mới so theo số tông tuyệt đối
+  {
+    id: "suong_ho",
+    size: 40,
+    out: 0x24323c,
+    eye: 0x4fe0c0,
+    mark: 0xf2fafc,
+    markMin: 97,
+    tonesMin: 9,
+  },
 ] as const;
 
-describe.each(CASES)("quái tự làm: $id", ({ id, size, out, eye, mark, markMin }) => {
+describe.each(CASES)("quái tự làm: $id", ({ id, size, out, eye, mark, markMin, tonesMin }) => {
   const cu = (s: number) => img[`${id}-cu-${s}`]!;
   const moi = (s: number) => img[`${id}-moi-${s}`]!;
 
@@ -135,7 +145,7 @@ describe.each(CASES)("quái tự làm: $id", ({ id, size, out, eye, mark, markMi
     for (const s of [0, 1]) {
       expect(count(moi(s), eye)).toBeGreaterThanOrEqual(2);
       expect(count(moi(s), mark)).toBeGreaterThanOrEqual(markMin);
-      expect(tones(moi(s))).toBeGreaterThanOrEqual(tones(cu(s)) + 2);
+      expect(tones(moi(s))).toBeGreaterThanOrEqual(tonesMin > 0 ? tonesMin : tones(cu(s)) + 2);
     }
   });
 
@@ -217,6 +227,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     ["Q-01", "tho", 32],
     ["Q-02", "lang", 40],
     ["Q-03", "ho", 48],
+    ["Q-04", "suong_ho", 40],
   ] as const)(
     "%s: dải ngang 2 khung cỡ thật, đúng hai nhịp của bản tự làm, nền trong suốt",
     (ma, id, size) => {
@@ -267,6 +278,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-01",
       "Q-02",
       "Q-03",
+      "Q-04",
       "X-99",
     ]);
   });
@@ -275,7 +287,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     const repo = JSON.parse(
       fs.readFileSync(path.join(REPO_DIR, "manifest.json"), "utf-8"),
     ) as Manifest;
-    for (const ma of ["Q-01", "Q-02", "Q-03"]) {
+    for (const ma of ["Q-01", "Q-02", "Q-03", "Q-04"]) {
       expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
       expect(
         fs

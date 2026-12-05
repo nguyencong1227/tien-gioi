@@ -247,6 +247,19 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "Q-04": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-04/T.png",
+          "chu_thich": "hồ ly sương màu băng nhạt, thân thon, hai đuôi bông chóp sáng, tai lớn lòng hồng, mắt lục lam, đốm sương trên trán, làn sương quanh chân, viền tối; hai nhịp đi",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }

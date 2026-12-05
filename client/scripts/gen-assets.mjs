@@ -3448,6 +3448,58 @@ function drawMonsterFrameTuLam(id, step) {
     outlineBody(s, OUT);
     return s;
   }
+  if (id === "suong_ho") {
+    // Sương Hồ (40x40): hồ ly sương thân thon màu băng nhạt, hai đuôi bông chóp sáng, tai lớn lòng hồng, mắt lục lam, đốm sương trên trán, làn sương quanh chân
+    const OUT = 0x24323c;
+    const DARK = 0x7f9cab;
+    const MID = 0xb4cfd9;
+    const LIGHT = 0xd6e8ee;
+    const BELLY = 0xf2fafc;
+    const s = new Surface(40, 40);
+    s.ellipse(20, 34, 12, 3, 0x000000, 60);
+    // làn sương mờ sau chân (vẽ trước thân để không pha màu lên viền)
+    s.circle(11, 33, 3, 0xffffff, 70);
+    s.circle(30, 33.4, 2.6, 0xffffff, 60);
+    // hai đuôi bông xoè lệch pha, chóp sáng
+    const ty = a ? 1 : -1;
+    s.ellipse(8.6, 25.4 - ty * 0.5, 5, 2.6, DARK);
+    s.circle(4.8, 26 - ty * 0.5, 2, BELLY);
+    s.ellipse(8.6, 18.4 + ty, 5, 2.8, MID);
+    s.ellipse(8, 17.6 + ty, 3.6, 1.2, LIGHT);
+    s.circle(4.6, 15.6 + ty, 2.6, BELLY);
+    s.circle(5.6, 17.4 + ty, 2, LIGHT);
+    // hai chân bên kia (tối hơn)
+    drawBeastLeg(s, 14 + (a ? 2 : -1), 25, 33, 3, 1.6, a ? 0 : 1, DARK, DARK);
+    drawBeastLeg(s, 26 + (a ? -1 : 2), 25, 33, 3, 1.6, a ? 1 : 0, DARK, DARK);
+    // thân thon: lưng sẫm mảnh, bụng trắng băng, hông sau tròn
+    s.ellipse(19, 22.4 + bob, 9, 4.6, MID);
+    s.ellipse(18, 19.6 + bob, 7.6, 1.6, DARK);
+    s.ellipse(19.6, 25.4 + bob, 6.4, 1.6, BELLY);
+    s.ellipse(12.4, 22.4 + bob, 4, 4.4, MID);
+    // bờm ngực xù sáng
+    s.ellipse(26, 21.4 + bob, 4.4, 5, LIGHT);
+    s.ellipse(27, 24 + bob, 3, 2.4, BELLY);
+    // hai chân bên này (sáng hơn), bàn chân trắng
+    drawBeastLeg(s, 16 + (a ? -1 : 2), 26, 33, 3.4, 1.6, a ? 1 : 0, MID, BELLY);
+    drawBeastLeg(s, 28 + (a ? 2 : -1), 26, 33, 3.4, 1.6, a ? 0 : 1, LIGHT, BELLY);
+    // đầu nhỏ, má xù trắng, mõm nhọn dài, mũi sẫm
+    const hy = 15 + (a ? 0 : 1);
+    s.ellipse(30.4, hy, 5.2, 4.4, MID);
+    s.ellipse(30, hy + 2.4, 4.2, 2, BELLY);
+    s.tri(33.6, hy - 0.8, 37.4, hy + 1.6, 33.6, hy + 3, LIGHT);
+    s.set(37, hy + 1, OUT);
+    // hai tai lớn nhọn (tai xa tối hơn), lòng tai hồng
+    s.tri(26.4, hy - 2, 27, hy - 9.6, 30.4, hy - 3, DARK);
+    s.tri(30, hy - 3, 32.6, hy - 10, 34.2, hy - 2.4, MID);
+    s.tri(31, hy - 3.6, 32.4, hy - 7.6, 33.2, hy - 3.4, 0xeab3c0);
+    // mắt lục lam có đốm sáng, đốm sương trên trán
+    s.rect(32, hy - 1, 2, 2, 0x4fe0c0);
+    s.set(32, hy - 1, 0xffffff);
+    s.set(30, hy - 2, 0x9fe8f5);
+    s.set(29, hy - 1, 0x9fe8f5);
+    outlineBody(s, OUT);
+    return s;
+  }
   if (id === "lang") {
     // Hôi Lang (40x40): sói xám lam, lưng sẫm bụng sáng, bờm cổ dựng, đuôi bông, mắt vàng
     const OUT = 0x20232a;
@@ -3595,7 +3647,7 @@ function drawMonsterFrameTuLam(id, step) {
 }
 
 /** Các quái đã có bản tự làm chờ duyệt: id trong game -> mã ở trang duyệt. */
-const QUAI_TU_LAM = { tho: "Q-01", lang: "Q-02", ho: "Q-03" };
+const QUAI_TU_LAM = { tho: "Q-01", lang: "Q-02", ho: "Q-03", suong_ho: "Q-04" };
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
 function scaleUp(src, k) {
@@ -8931,6 +8983,7 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "Q-04": "2026-12-05",
   "Q-01": "2026-12-05",
   "Q-02": "2026-12-03",
   "Q-03": "2026-12-05",
@@ -8967,6 +9020,11 @@ const NHAN_VAT_TU_LAM = [
   },
 ];
 const TU_LAM_GHI_CHU = {
+  suong_ho: {
+    doi_tuong: "Sương Hồ",
+    chu_thich:
+      "hồ ly sương màu băng nhạt, thân thon, hai đuôi bông chóp sáng, tai lớn lòng hồng, mắt lục lam, đốm sương trên trán, làn sương quanh chân, viền tối; hai nhịp đi",
+  },
   tho: {
     doi_tuong: "Linh Thố",
     chu_thich:
