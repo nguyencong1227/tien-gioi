@@ -968,6 +968,8 @@ describe("đan dược tự làm: phân biệt LOẠI bằng dáng, phân biệt
     const hd = moi("phu_hoa_dan");
     expect(halves(hd, 0xffe27a, [6, 11])[1]).toBeGreaterThanOrEqual(4);
     expect(halves(hd, 0xd9532a, [12, 17])[0]).toBeGreaterThanOrEqual(5);
+    // không sót hình ngọn lửa đứng của bản đang dùng: lõi vàng chỉ có ở cầu lửa (hàng 6-11), phía dưới không còn vàng
+    expect(count(hd, 0xffe27a, [12, 17])).toBe(0);
     // Cuồng Huyết: giọt đỏ sẫm ở giữa, lửa cam ở CẢ hai bên
     const ch = moi("phu_hoa_cuonghuyet");
     expect(count(ch, 0xa01818)).toBeGreaterThanOrEqual(20);
