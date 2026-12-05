@@ -3466,8 +3466,8 @@ function drawWolfTuLam(step, p) {
       s.tri(x - 2.6, y0, x + 2.6, y0, x - 0.6 + ty, y0 - 7 - i, p.maneA);
       s.tri(x - 1.2, y0, x + 1.4, y0, x - 0.4 + ty, y0 - 4 - i, p.maneB);
     } else if (p.mane === "wind") {
-      s.tri(x - 1, y0, x + 3, y0, x - 8, y0 - 4 - i, p.maneA);
-      s.line(x - 6, y0 - 3 - i, x + 1, y0 - 1, p.maneB, 1);
+      s.tri(x - 1, y0, x + 3, y0, x - 7, y0 - 7 - i, p.maneA);
+      s.line(x - 5.6, y0 - 6 - i, x + 1, y0 - 1, p.maneB, 1);
     }
   }
   // hai chân bên này (sáng), bàn chân sáng
@@ -3506,6 +3506,13 @@ function drawMonsterFrameTuLam(id, step) {
   const bob = a ? 1 : 0;
   // Hàn Lang (48x44): sói băng lam nhạt, gai băng dọc sống lưng, mắt lam sáng, sương lạnh dưới chân
   if (id === "han_lang") return drawWolfTuLam(step, WOLF_PALETTES.han_lang);
+  // Sáu sói Lang Hoang (Q-13..18): CÙNG dáng Hàn Lang tự làm, mỗi loài đọc đúng bảng màu / dạng bờm / dấu trán / hạt dưới chân của mình ở `WOLF_PALETTES`
+  if (id === "da_lang") return drawWolfTuLam(step, WOLF_PALETTES.da_lang);
+  if (id === "hac_phong_lang") return drawWolfTuLam(step, WOLF_PALETTES.hac_phong_lang);
+  if (id === "huyet_nguyet_lang") return drawWolfTuLam(step, WOLF_PALETTES.huyet_nguyet_lang);
+  if (id === "xich_diem_lang") return drawWolfTuLam(step, WOLF_PALETTES.xich_diem_lang);
+  if (id === "thuong_nguyet_lang") return drawWolfTuLam(step, WOLF_PALETTES.thuong_nguyet_lang);
+  if (id === "ngan_nguyet_lang") return drawWolfTuLam(step, WOLF_PALETTES.ngan_nguyet_lang);
   if (id === "tho") {
     // Linh Thố (32x32): thỏ trắng ngà nhìn sang phải, tai dài lòng hồng, mắt hồng ngọc, đuôi bông, đốm linh quang ngọc trên trán. Nhịp 0 ngồi thu mình, nhịp 1 bật nhảy
     // (cả thân nhấc 2 px, chân sau duỗi ra sau, chân trước vươn tới) như bản đang dùng nhấc thân ở nhịp lẻ.
@@ -4375,6 +4382,12 @@ const QUAI_TU_LAM = {
   phong_nha: "Q-08",
   cot_tuong: "Q-09",
   doc_tuoc: "Q-10",
+  da_lang: "Q-13",
+  hac_phong_lang: "Q-14",
+  huyet_nguyet_lang: "Q-15",
+  xich_diem_lang: "Q-16",
+  thuong_nguyet_lang: "Q-17",
+  ngan_nguyet_lang: "Q-18",
   // trùm (mã T-xx ở trang duyệt)
   mang: "T-01",
   hac_giao: "T-02",
@@ -9776,6 +9789,12 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "Q-18": "2026-12-05",
+  "Q-17": "2026-12-05",
+  "Q-16": "2026-12-05",
+  "Q-15": "2026-12-05",
+  "Q-14": "2026-12-05",
+  "Q-13": "2026-12-05",
   "T-03": "2026-12-05",
   "T-02": "2026-12-05",
   "T-01": "2026-12-05",
@@ -9856,6 +9875,36 @@ const TU_LAM_GHI_CHU = {
     doi_tuong: "Hàn Lang",
     chu_thich:
       "sói băng 48x44 lam nhạt: lưng sẫm bụng sáng, gai băng dọc sống lưng cao dần về gáy, mắt lam sáng dưới mày tối, bốn chân chếch lệch pha, sương lạnh dưới chân, viền tối; hai nhịp đi",
+  },
+  da_lang: {
+    doi_tuong: "Dã Lang",
+    chu_thich:
+      "sói đồng cỏ 48x44 nâu xám: lưng sẫm bụng ngà, chỏm lông ngắn dọc sống lưng, mắt hổ phách dưới mày tối, bốn chân chếch lệch pha, bụi dưới chân, viền tối; hai nhịp đi",
+  },
+  hac_phong_lang: {
+    doi_tuong: "Hắc Phong Lang",
+    chu_thich:
+      "sói gió 48x44 xám xanh thẫm: lưng sẫm bụng xám nhạt, bờm là các lưỡi gió trắng rạp về sau, mắt lam nhạt dưới mày tối, vệt gió sau đuôi, viền tối; hai nhịp đi",
+  },
+  huyet_nguyet_lang: {
+    doi_tuong: "Huyết Nguyệt Lang",
+    chu_thich:
+      "sói huyết nguyệt 48x44 nâu đỏ sẫm: gai bờm đỏ đầu sáng, vệt trăng khuyết đỏ máu trên trán, mắt đỏ dưới mày tối, đốm máu dưới chân, viền tối; hai nhịp đi",
+  },
+  xich_diem_lang: {
+    doi_tuong: "Xích Diễm Lang",
+    chu_thich:
+      "sói lửa 48x44 đỏ cam: lưng sẫm bụng vàng kem, bờm bốc lửa hai lớp (cam ngoài, vàng trong) lay theo nhịp, mắt vàng dưới mày tối, tàn lửa dưới chân, viền tối; hai nhịp đi",
+  },
+  thuong_nguyet_lang: {
+    doi_tuong: "Thương Nguyệt Lang",
+    chu_thich:
+      "sói già lớn 48x44 lông ngả xanh ngọc: thân + đầu to hơn các loài khác, gai bờm bạc màu cao, vết sẹo chéo qua trán, mắt vàng nhạt dưới mày tối, đốm linh quang dưới chân, viền tối; hai nhịp đi",
+  },
+  ngan_nguyet_lang: {
+    doi_tuong: "Ngân Nguyệt Lang",
+    chu_thich:
+      "sói ngân nguyệt 48x44 lông bạc: lưng sẫm bụng sáng, gai bờm trắng tinh, vệt trăng khuyết tím trên trán, mắt sáng dưới mày tối, đốm linh quang dưới chân, viền tối; hai nhịp đi",
   },
   doc_thiem: {
     doi_tuong: "Độc Thiềm",
