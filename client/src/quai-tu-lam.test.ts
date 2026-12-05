@@ -885,6 +885,18 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
   it("giữ nguyên mã khác đã có trong manifest; khoá sắp theo mã", () => {
     expect(made.ma["X-99"]).toEqual({ doi_tuong: "mẫu", nhom: "Q", phuong_an: [] });
     expect(Object.keys(made.ma)).toEqual([
+      "BUI-01",
+      "BUI-02",
+      "BUI-03",
+      "BUI-04",
+      "CAY-01",
+      "CAY-02",
+      "CAY-03",
+      "CAY-04",
+      "DA-01",
+      "DA-02",
+      "DA-03",
+      "DA-04",
       "NPC-01",
       "NPC-02",
       "NPC-03",

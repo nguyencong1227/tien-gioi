@@ -51,7 +51,7 @@ function render(): Record<string, Img> {
     execFileSync(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir], { stdio: "pipe" });
     const out: Record<string, Img> = {};
     for (const f of fs.readdirSync(dir))
-      if (/^(cay-|CAY-|da-|bui-)/.test(f))
+      if (/^(cay-|canh-|da-|bui-|nen-)/.test(f))
         out[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
     return out;
   } finally {
@@ -62,7 +62,7 @@ function render(): Record<string, Img> {
 /** Bảng màu từng bản đồ (KHỚP `CAY_TU_LAM` của gen-assets.mjs): lá sáng / vừa / tối, gỗ sáng / tối. */
 const MAPS = [
   { id: "lac_ha", leaf: [0x7fb066, 0x5e8f58, 0x3e6e4d], wood: [0xa88a66, 0x73563f] },
-  { id: "hac_phong", leaf: [0x6c8250, 0x52663f, 0x3b4f33], wood: [0x766d65, 0x4d4740] },
+  { id: "hac_phong", leaf: [0x64803f, 0x455e30, 0x2e4224], wood: [0x766d65, 0x4d4740] },
   { id: "am_suong", leaf: [0x6a8c76, 0x51705f, 0x3a5a4d], wood: [0x6a5e49, 0x443b2f] },
   { id: "han_van", leaf: [0xeef6fb, 0x7f97a8, 0x5d7486], wood: [0x77838f, 0x4d565f] },
 ] as const;
@@ -152,7 +152,7 @@ describe.each(MAPS)("cây tự làm của $id", ({ id, leaf, wood }) => {
 /** Bảng đá + bụi từng bản đồ (KHỚP `CAY_TU_LAM`): đá sáng / vừa / tối, màu phủ đỉnh đá (rêu = lá vừa; Hàn Vân = tuyết), lá bụi sáng. */
 const SMALL = [
   { id: "lac_ha", stone: [0xd9ccb0, 0xb9a98a, 0x9d8c70], cap: 0x5e8f58, bushL: 0x86a068 },
-  { id: "hac_phong", stone: [0x8a837a, 0x6b655e, 0x524d47], cap: 0x52663f, bushL: 0x6a7c52 },
+  { id: "hac_phong", stone: [0x8a837a, 0x6b655e, 0x524d47], cap: 0x455e30, bushL: 0x6a7c52 },
   { id: "am_suong", stone: [0x7c8a82, 0x5c6a62, 0x46524b], cap: 0x51705f, bushL: 0x6b8776 },
   { id: "han_van", stone: [0xc4d0da, 0x8d9aa7, 0x6e7b88], cap: 0xeef6fb, bushL: 0xeef6fb },
 ] as const;
@@ -245,6 +245,96 @@ describe.each(SMALL)("đá + bụi cỏ tự làm của $id", ({ id, stone, cap,
   });
 });
 
+describe("trên NỀN THẬT của từng bản đồ (A dặn ở #1827: Hắc Phong nền tối dễ nuốt tán)", () => {
+  const lum = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
+  const lumHex = (h: number) => lum(h >> 16, (h >> 8) & 255, h & 255);
+  it.each(MAPS)(
+    "$id: tông lá chính của tán lệch độ sáng với ô cỏ nền của bản đồ ít nhất 30 (thang 255)",
+    ({ id, leaf }) => {
+      const g = img[`nen-${id}`]!;
+      expect([g.w, g.h]).toEqual([16, 16]);
+      let s = 0;
+      for (let i = 0; i < g.data.length; i += 4) {
+        expect(g.data[i + 3]).toBe(255);
+        s += lum(g.data[i]!, g.data[i + 1]!, g.data[i + 2]!);
+      }
+      const ground = s / (g.w * g.h);
+      expect(Math.abs(lumHex(leaf[1]) - ground)).toBeGreaterThanOrEqual(30);
+    },
+  );
+});
+
+// Đầu ra cho TRANG DUYỆT: mã MỚI `CAY-0n` / `DA-0n` / `BUI-0n` (n = 1..4 theo bản đồ) do `--tu-lam` sinh; tệp trong repo phải khớp bản sinh.
+describe("trang duyệt: mã cảnh theo nhóm + bản đồ", () => {
+  const REPO_DIR = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
+  interface Entry {
+    doi_tuong?: string;
+    hien_tai?: { anh: string; chu_thich?: string };
+    phuong_an: {
+      chu: string;
+      anh: string;
+      co_goc: number[];
+      so_khung: number;
+      chu_thich: string;
+    }[];
+  }
+  let dir = "";
+  let made: Record<string, Entry> = {};
+  beforeAll(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-canh-duyet-"));
+    execFileSync(process.execPath, [SCRIPT, "--tu-lam", dir], { stdio: "pipe" });
+    made = (
+      JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8")) as {
+        ma: Record<string, Entry>;
+      }
+    ).ma;
+    return () => fs.rmSync(dir, { recursive: true, force: true });
+  }, 60000);
+
+  const CODES = MAPS.flatMap((m, i) => [
+    { ma: `CAY-0${i + 1}`, raw: `cay-moi-${m.id}`, old: `cay-cu-${m.id}`, size: 32 },
+    { ma: `DA-0${i + 1}`, raw: `da-moi-${m.id}`, old: `da-cu-${m.id}`, size: 16 },
+    { ma: `BUI-0${i + 1}`, raw: `bui-moi-${m.id}`, old: `bui-cu-${m.id}`, size: 16 },
+  ]);
+
+  it.each(CODES)(
+    "$ma: T.png là đúng hình tự làm, hien-tai.png là đúng hình đang dùng; khai đủ đối tượng + hình hiện tại",
+    ({ ma, raw, old, size }) => {
+      const e = made[ma]!;
+      expect(e.doi_tuong).toMatch(/ — /);
+      expect(e.hien_tai?.anh).toBe(`${ma}/hien-tai.png`);
+      expect(e.phuong_an).toHaveLength(1);
+      expect(e.phuong_an[0]).toMatchObject({
+        chu: "T",
+        anh: `${ma}/T.png`,
+        co_goc: [size, size],
+        so_khung: 1,
+      });
+      expect(e.phuong_an[0]!.chu_thich.length).toBeLessThanOrEqual(200);
+      expect(sha(decode(fs.readFileSync(path.join(dir, ma, "T.png"))))).toBe(sha(img[raw]!));
+      expect(sha(decode(fs.readFileSync(path.join(dir, ma, "hien-tai.png"))))).toBe(sha(img[old]!));
+    },
+  );
+
+  it("tệp TRONG REPO khớp bản sinh từng byte (sửa hình thì chạy lại `node client/scripts/gen-assets.mjs --tu-lam`)", () => {
+    const repo = (
+      JSON.parse(fs.readFileSync(path.join(REPO_DIR, "manifest.json"), "utf-8")) as {
+        ma: Record<string, Entry>;
+      }
+    ).ma;
+    for (const { ma } of CODES) {
+      expect(repo[ma], ma).toEqual(made[ma]);
+      for (const f of ["T.png", "hien-tai.png"])
+        expect(
+          fs
+            .readFileSync(path.join(REPO_DIR, ma, f))
+            .equals(fs.readFileSync(path.join(dir, ma, f))),
+          `${ma}/${f}`,
+        ).toBe(true);
+    }
+  });
+});
+
 describe("bộ bốn cây", () => {
   it("mỗi bản đồ một cây khác nhau; Hàn Vân là TÙNG (đỉnh nhọn: hàng trên cùng hẹp, rộng dần xuống), ba bản đồ kia tán tròn", () => {
     expect(new Set(MAPS.map((m) => sha(img[`cay-moi-${m.id}`]!))).size).toBe(MAPS.length);
@@ -277,8 +367,8 @@ describe("bộ bốn cây", () => {
   it("tất định + tờ mẫu: chạy lại ra đúng từng byte; tờ mẫu bốn cột (72 px) phóng 6 lần", () => {
     const again = render();
     for (const k of Object.keys(img)) expect(sha(again[k]!), k).toBe(sha(img[k]!));
-    expect(img["CAY-01-cay-nho-truoc-sau"]!.w).toBe(4 * 72 * 6);
-    expect(img["CAY-02-da-bui-truoc-sau"]!.w).toBe(4 * 44 * 10);
+    expect(img["canh-cay-nho-truoc-sau"]!.w).toBe(4 * 72 * 6);
+    expect(img["canh-da-bui-truoc-sau"]!.w).toBe(4 * 44 * 10);
     // đá / bụi bốn bản đồ đôi một khác nhau
     for (const k of ["da", "bui"])
       expect(new Set(MAPS.map((m) => sha(img[`${k}-moi-${m.id}`]!))).size, k).toBe(MAPS.length);

@@ -5507,9 +5507,9 @@ const CAY_TU_LAM = {
   },
   hac_phong: {
     kind: "broad",
-    leafL: 0x6c8250,
-    leafM: 0x52663f,
-    leafD: 0x3b4f33,
+    leafL: 0x64803f,
+    leafM: 0x455e30,
+    leafD: 0x2e4224,
     wood: 0x766d65,
     woodD: 0x4d4740,
     dot: null,
@@ -5549,6 +5549,41 @@ const CAY_TU_LAM = {
   },
 };
 const CAY_OUT = 0x141b1b;
+/** Mã trang duyệt của cảnh tự làm (A chốt 05/12: I tự khai trong manifest tự làm, đặt theo cặp NHÓM + BẢN ĐỒ để người dùng tick từng bản đồ): `CAY-0n` cây nhỏ, `DA-0n` tảng đá, `BUI-0n` bụi cỏ. */
+const CANH_TU_LAM = [
+  {
+    n: 1,
+    id: "lac_ha",
+    ten: "Lạc Hà Trấn",
+    cay: "tán tròn xanh tươi điểm hoa đào",
+    da: "đá ngà phủ rêu",
+    bui: "bụi lá điểm hoa",
+  },
+  {
+    n: 2,
+    id: "hac_phong",
+    ten: "Hắc Phong Cốc",
+    cay: "tán tròn lá úa sẫm",
+    da: "đá xám nâu phủ rêu úa",
+    bui: "bụi lá úa",
+  },
+  {
+    n: 3,
+    id: "am_suong",
+    ten: "Âm Sương Trạch",
+    cay: "tán tròn lục xám, rêu rủ dưới tán",
+    da: "đá xám lục phủ rêu",
+    bui: "bụi lá đầm lầy",
+  },
+  {
+    n: 4,
+    id: "han_van",
+    ten: "Hàn Vân Lĩnh",
+    cay: "tùng ba tầng phủ tuyết",
+    da: "đá băng phủ tuyết",
+    bui: "bụi đọng tuyết",
+  },
+];
 
 function drawTreeTuLam(mapId) {
   const p = CAY_TU_LAM[mapId];
@@ -5783,14 +5818,28 @@ function daBuiSheet(k = 10) {
   const CH = 22;
   const sheet = new Surface(ids.length * CW, CH * 2);
   ids.forEach((id, c) => {
-    sheet.rect(c * CW, 0, CW, sheet.h, CAY_TU_LAM[id].bg);
-    sheet.rect(c * CW, 0, 1, sheet.h, 0x1d1a16);
+    lawn(sheet, id, c * CW, CW);
     sheet.blit(currentTile(id, 18, 27), c * CW + 4, 3);
     sheet.blit(currentTile(id, 19, 27), c * CW + 24, 3);
     sheet.blit(drawRockTuLam(id), c * CW + 4, CH + 3);
     sheet.blit(drawBushTuLam(id), c * CW + 24, CH + 3);
   });
   return scaleUp(sheet, k);
+}
+
+/** Lát NỀN THẬT của bản đồ (ô cỏ trơn (2, 11) của ảnh tileset bản đồ đó, 16 px) lên cột [x0, x0 + w) của tờ mẫu, kèm vạch ngăn cột: để soi độ tách nền thật (A dặn: Hắc Phong nền tối dễ nuốt tán). */
+function lawn(sheet, mapId, x0, w) {
+  const g = currentTile(mapId, 2, 11);
+  for (let y = 0; y < sheet.h; y += 16)
+    for (let x = x0; x < x0 + w; x += 16) {
+      for (let j = 0; j < 16 && y + j < sheet.h; j++)
+        for (let i = 0; i < 16 && x + i < x0 + w; i++) {
+          const si = g.idx(i, j);
+          const di = sheet.idx(x + i, y + j);
+          for (let c = 0; c < 4; c++) sheet.data[di + c] = g.data[si + c];
+        }
+    }
+  sheet.rect(x0, 0, 1, sheet.h, 0x1d1a16);
 }
 
 /**
@@ -5803,9 +5852,7 @@ function caySheet(k = 6) {
   const CH = 40;
   const sheet = new Surface(ids.length * CW, CH * 2 + 56);
   ids.forEach((id, c) => {
-    const p = CAY_TU_LAM[id];
-    sheet.rect(c * CW, 0, CW, sheet.h, p.bg);
-    sheet.rect(c * CW, 0, 1, sheet.h, 0x1d1a16);
+    lawn(sheet, id, c * CW, CW);
     sheet.blit(currentTree(id), c * CW + 20, 4);
     const t = drawTreeTuLam(id);
     sheet.blit(t, c * CW + 20, CH + 4);
@@ -10424,6 +10471,54 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // cảnh tự làm (#1827): mã MỚI (chưa có trong duyet.json) nên khai `doi_tuong` + `hien_tai` (ô / khung đang dùng cắt từ ảnh tileset của gói bản đồ); không `nhom` -> nhóm "Mã mới do bản tự làm"
+  for (const m of CANH_TU_LAM)
+    for (const [pre, ten, cu, moi, ghi] of [
+      [
+        "CAY",
+        "Cây nhỏ",
+        currentTree(m.id),
+        drawTreeTuLam(m.id),
+        `cây nhỏ 32x32 neo ở gốc: thân nối liền tán, ${m.cay}; ba tông, viền tối`,
+      ],
+      [
+        "DA",
+        "Tảng đá",
+        currentTile(m.id, 18, 27),
+        drawRockTuLam(m.id),
+        `ô đá 16x16: ${m.da}; ba tông, khe nứt, viền tối`,
+      ],
+      [
+        "BUI",
+        "Bụi cỏ",
+        currentTile(m.id, 19, 27),
+        drawBushTuLam(m.id),
+        `ô bụi 16x16: ${m.bui}; ba cụm lá ba tông, viền màu lá sẫm`,
+      ],
+    ]) {
+      const ma = `${pre}-0${m.n}`;
+      fs.mkdirSync(path.join(dir, ma), { recursive: true });
+      fs.writeFileSync(path.join(dir, ma, "hien-tai.png"), cu.toPNG());
+      fs.writeFileSync(path.join(dir, ma, "T.png"), moi.toPNG());
+      manifest.ma[ma] = {
+        doi_tuong: `${ten} — ${m.ten}`,
+        hien_tai: {
+          anh: `${ma}/hien-tai.png`,
+          chu_thich: "đang dùng (gói Ninja Adventure tô theo vùng)",
+        },
+        phuong_an: [
+          {
+            chu: "T",
+            ten: "tự làm v1",
+            anh: `${ma}/T.png`,
+            chu_thich: ghi,
+            co_goc: [moi.w, moi.h],
+            so_khung: 1,
+            ngay: "2026-12-05",
+          },
+        ],
+      };
+    }
   manifest.ma = Object.fromEntries(
     Object.entries(manifest.ma).sort(([a], [b]) => (a < b ? -1 : 1)),
   );
@@ -10456,11 +10551,12 @@ if (xemThu >= 0) {
     process.stdout.write(`${file}\n`);
   }
   // cây tự làm (#1827): tờ mẫu + khung thô 1x từng bản đồ (`cu` = đang dùng, `moi` = tự làm): `client/src/cay-tu-lam.test.ts` giải mã
-  fs.writeFileSync(path.join(dir, "CAY-01-cay-nho-truoc-sau.png"), caySheet().toPNG());
-  fs.writeFileSync(path.join(dir, "CAY-02-da-bui-truoc-sau.png"), daBuiSheet().toPNG());
+  fs.writeFileSync(path.join(dir, "canh-cay-nho-truoc-sau.png"), caySheet().toPNG());
+  fs.writeFileSync(path.join(dir, "canh-da-bui-truoc-sau.png"), daBuiSheet().toPNG());
   for (const id of Object.keys(CAY_TU_LAM)) {
     fs.writeFileSync(path.join(dir, `cay-cu-${id}.png`), currentTree(id).toPNG());
     fs.writeFileSync(path.join(dir, `cay-moi-${id}.png`), drawTreeTuLam(id).toPNG());
+    fs.writeFileSync(path.join(dir, `nen-${id}.png`), currentTile(id, 2, 11).toPNG());
     fs.writeFileSync(path.join(dir, `da-cu-${id}.png`), currentTile(id, 18, 27).toPNG());
     fs.writeFileSync(path.join(dir, `da-moi-${id}.png`), drawRockTuLam(id).toPNG());
     fs.writeFileSync(path.join(dir, `bui-cu-${id}.png`), currentTile(id, 19, 27).toPNG());
