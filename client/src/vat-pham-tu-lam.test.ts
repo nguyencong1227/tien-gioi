@@ -600,6 +600,13 @@ describe("hài tự làm (năm đôi tới Nguyên Anh): cùng dáng nghiêng m�
       const p = moi(id);
       expect(anyIn(p, 6, 2)).toBe(true);
       expect(anyIn(p, 15, 13)).toBe(true);
+      // mũi hài vươn tới cột 20 trở đi ở nửa dưới; phía sau gót (cột 0-3) không có gì
+      let toe = false;
+      for (let y = 13; y <= 20; y++) {
+        for (let x = 20; x < 24; x++) toe ||= solid(p, x, y);
+        for (let x = 0; x <= 3; x++) expect(solid(p, x, y), `sau gót ${x},${y}`).toBe(false);
+      }
+      expect(toe).toBe(true);
       for (let y = 0; y < 11; y++)
         for (let x = 17; x < 24; x++) expect(solid(p, x, y), `${x},${y}`).toBe(false);
     },
