@@ -77,9 +77,10 @@ export interface PlayerLook {
 /**
  * Chọn tiền tố hoạt ảnh theo giới tính + pháp bào (thay phép chọn cũ chỉ theo pháp bào). Dáng nữ chỉ dùng khi hoạt ảnh nữ ĐÃ có
  * (ảnh nữ vào sau, theo NV-02): thiếu thì LÙI VỀ dáng nam, client vẫn chạy đủ khi thiếu ảnh (như quy tắc gói riêng). Thứ tự ưu tiên:
- *   1. pháp bào vẽ sẵn đúng giới tính (`robe-<id>-nu`), 2. thân đúng giới tính nhuộm màu pháp bào (`me-nu`),
- *   3. pháp bào vẽ sẵn dáng nam (`robe-<id>`), 4. thân dáng nam nhuộm màu (`me`, nhánh cũ: luôn dùng được).
- * Nữ mặc pháp bào CHƯA có bản nữ thì ra thân nữ nhuộm màu (giữ dáng) chứ không ra pháp bào nam. `animExists` do chỗ gọi truyền
+ *   1. pháp bào vẽ sẵn đúng giới tính (`robe-<id>-nu`), 2. thân đúng giới tính (`me-nu`: thân Xianxia, KHÔNG nhuộm màu pháp bào),
+ *   3. pháp bào vẽ sẵn dáng nam (`robe-<id>`), 4. thân dáng nam nhuộm màu (`me`, chibi, nhánh cũ: luôn dùng được).
+ * Cả MƯỜI HAI pháp bào đều có bản nữ (`robePackFor`); gói áo tải lười nên nữ mặc áo mà gói chưa về thì ra thân nữ gốc (áo đỏ, không
+ * nhuộm; `WorldScene` xoá tint khi `bodyOffsets` có) chứ không ra pháp bào nam. `animExists` do chỗ gọi truyền
  * (`scene.anims.exists`), nhờ vậy hàm thuần; `who` là `"me"` / `"other"`. `maleXianxia` (mặc định tắt): nam cũng thử thân Xianxia (`me-nam`, `robe-x-nam`) trước dáng chibi, thiếu thì chibi như cũ.
  */
 export function playerLook(

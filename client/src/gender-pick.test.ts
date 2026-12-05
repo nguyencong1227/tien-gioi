@@ -150,7 +150,7 @@ describe("playerLook: chọn bộ hoạt ảnh theo giới tính + pháp bào, t
     });
   });
 
-  it("nữ mặc pháp bào CHƯA có bản nữ: thân nữ nhuộm màu, KHÔNG ra pháp bào nam (giữ dáng)", () => {
+  it("nữ mặc pháp bào mà gói áo nữ CHƯA về: thân nữ gốc (không nhuộm), KHÔNG ra pháp bào nam (giữ dáng)", () => {
     expect(playerLook("me", "x", "nu", has("me-nu", "robe-x"))).toEqual({
       prefix: "me-nu",
       bespokeRobe: false,
