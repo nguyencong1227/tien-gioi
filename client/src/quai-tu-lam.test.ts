@@ -923,6 +923,8 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-08",
       "Q-09",
       "Q-10",
+      "Q-11",
+      "Q-12",
       "Q-13",
       "Q-14",
       "Q-15",
