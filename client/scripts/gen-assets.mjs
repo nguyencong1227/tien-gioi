@@ -6652,6 +6652,63 @@ const VAT_PHAM_TU_LAM = {
   },
 };
 
+/**
+ * KINH QUYỂN tự làm (#1828): id quyển -> mã trang duyệt. Mọi quyển chung MỘT khung sách (như bản đang dùng: bìa màu theo hệ + dấu riêng từng quyển ở `BOOKS`),
+ * nên bản tự làm cũng làm MỘT lần ở `sachTuLam`: giữ bìa + dấu của hình đang dùng, thêm khối + viền, và đóng gáy kiểu SÁCH KHÂU CHỈ (đường chỉ dọc + bốn mũi chỉ ngang trên gáy).
+ * Thêm quyển: thêm một dòng ở đây + một dòng ở `KINH_QUYEN` của `client/src/vat-pham-tu-lam.test.ts`.
+ */
+const KINH_QUYEN_TU_LAM = {
+  kinh_hoa_van_kiem: "VP-020", // Hỏa Vân Kiếm Pháp
+  kinh_bon_thach_quyen: "VP-021", // Bôn Thạch Quyền
+  kinh_ung_trao: "VP-022", // Ưng Trảo Công
+  kinh_trong_nhac_tram: "VP-023", // Trọng Nhạc Kiếm Pháp
+  kinh_huyen_bang_chi: "VP-024", // Huyền Băng Chỉ
+  kinh_kim_chung_trao: "VP-025", // Kim Chung Tráo
+  kinh_bich_thuy_hoi_xuan: "VP-026", // Bích Thủy Hồi Xuân Thuật
+  kinh_phieu_phong_bo: "VP-027", // Phiêu Phong Bộ
+  kinh_thanh_tung_phi_cham: "VP-028", // Thanh Tùng Châm Quyết
+  kinh_lac_tuyet_phan_phi: "VP-029", // Lạc Tuyết Kiếm Quyết
+  kinh_cuu_cung_khon_sat: "VP-030", // Cửu Cung Trận Quyết
+  kinh_me_tung_bo: "VP-031", // Mê Tung Bộ
+  kinh_han_quang_tien: "VP-032", // Hàn Quang Tiễn Quyết
+  kinh_bach_kim_trao: "VP-033", // Bạch Kim Trảo
+  kinh_van_thach_tran: "VP-034", // Vân Thạch Trận Pháp
+  kinh_bang_hoa_loan: "VP-035", // Băng Hoa Loạn Quyết
+  kinh_liet_hoa_kiem: "VP-036", // Liệt Hỏa Kiếm Quyết
+  kinh_van_hanh_bo: "VP-037", // Vân Hành Bộ
+  kinh_thanh_van_kiem_khi: "VP-038", // Thanh Vân Kiếm Quyết
+  kinh_ban_thach_ho_the: "VP-039", // Bàn Thạch Hộ Thể Công
+  kinh_thu_thuy_kiem_anh: "VP-040", // Thu Thủy Kiếm Quyết
+  kinh_liet_dia_nhat_quyen: "VP-041", // Liệt Địa Quyền
+  kinh_phan_nhac_tram: "VP-042", // Phân Nhạc Kiếm Quyết
+  kinh_van_kiem_quy_tong: "VP-043", // Thanh Vân Vạn Kiếm Quyết
+  kinh_kim_thoa_xuyen_tam: "VP-044", // Phi Thoa Thuật
+  kinh_thuc_giap_phi_tan: "VP-045", // Thực Giáp Tán
+  kinh_thiet_sa_chuong: "VP-046", // Thiết Sa Chưởng
+  kinh_chuong_vu_phong_lam: "VP-047", // Ngũ Chướng Huyền Công
+  kinh_hu_thuy_chuong: "VP-048", // Hủ Thủy Chưởng
+  kinh_trien_xa_thu: "VP-049", // Triền Xà Thủ
+  kinh_hac_sa_doc_chuong: "VP-050", // Hắc Sa Độc Chưởng
+};
+const KINH_QUYEN_INK = 0x241a12;
+for (const [id, ma] of Object.entries(KINH_QUYEN_TU_LAM))
+  VAT_PHAM_TU_LAM[id] = {
+    ma,
+    chu_thich:
+      "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+  };
+
+/** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
+function sachTuLam(id) {
+  const s = khoiTuHinhDangDung(id);
+  const chi = 0xe8dcb8;
+  for (let y = 5; y <= 19; y++) s.set(7, y, y % 2 ? chi : 0xb8a888);
+  // mũi chỉ chỉ nhú 1 px về phía gáy, KHÔNG chạm mép ngoài (vắt ra tận mép thì đọc ra gáy lò xo của sổ tay)
+  for (const y of [6, 10, 14, 18]) s.set(6, y, chi);
+  for (let x = 8; x <= 18; x++) s.set(x, 20, x % 3 ? 0xd8ceb0 : 0xa89c7c);
+  return s;
+}
+
 /** Lưỡi kiếm chéo dưới-trái -> trên-phải (cùng hướng với icon đang dùng): mặt trên-trái `hi`, mặt dưới-phải `lo`, sống kiếm `spine`; `wide` nới bản lưỡi về phía trên-trái (px). */
 function luoiKiemTuLam(s, hi, lo, spine, wide = 0) {
   quad(s, 8 - wide, 12.6 - wide, 17.4, 3.4, 20.6, 3.4, 10, 14.4, hi);
@@ -6921,6 +6978,9 @@ function drawItemIconTuLam(id) {
     ink = NGOC_PHAP_BAO_TU_LAM[id];
     s = khoiTuHinhDangDung(id);
     veBieuTuongPhuTuLam(s, id);
+  } else if (KINH_QUYEN_TU_LAM[id]) {
+    ink = KINH_QUYEN_INK;
+    s = sachTuLam(id);
   } else if (id === "long_tho") {
     ink = 0x3a3226;
     // chùm lông thỏ: ba lớp bông chồng nhau (bụng chùm tối, đỉnh trắng), ba NGỌN LÔNG vểnh lên, vài nét lông ngắn
@@ -12766,6 +12826,7 @@ if (xemThu >= 0) {
     ["hai-ngoc-boi-phap-bao-truoc-sau.png", 16],
     ["dan-duoc-phu-truoc-sau.png", 18],
     ["nguyen-lieu-truoc-sau.png", 19],
+    ["kinh-quyen-1-truoc-sau.png", 31],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());
