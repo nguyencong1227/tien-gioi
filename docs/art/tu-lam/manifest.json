@@ -1,6 +1,222 @@
 {
   "phien_ban": 1,
   "ma": {
+    "BUI-01": {
+      "doi_tuong": "Bụi cỏ — Lạc Hà Trấn",
+      "hien_tai": {
+        "anh": "BUI-01/hien-tai.png",
+        "chu_thich": "đang dùng (gói Ninja Adventure tô theo vùng)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "BUI-01/T.png",
+          "chu_thich": "ô bụi 16x16: bụi lá điểm hoa; ba cụm lá ba tông, viền màu lá sẫm",
+          "co_goc": [16, 16],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "BUI-02": {
+      "doi_tuong": "Bụi cỏ — Hắc Phong Cốc",
+      "hien_tai": {
+        "anh": "BUI-02/hien-tai.png",
+        "chu_thich": "đang dùng (gói Ninja Adventure tô theo vùng)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "BUI-02/T.png",
+          "chu_thich": "ô bụi 16x16: bụi lá úa; ba cụm lá ba tông, viền màu lá sẫm",
+          "co_goc": [16, 16],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "BUI-03": {
+      "doi_tuong": "Bụi cỏ — Âm Sương Trạch",
+      "hien_tai": {
+        "anh": "BUI-03/hien-tai.png",
+        "chu_thich": "đang dùng (gói Ninja Adventure tô theo vùng)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "BUI-03/T.png",
+          "chu_thich": "ô bụi 16x16: bụi lá đầm lầy; ba cụm lá ba tông, viền màu lá sẫm",
+          "co_goc": [16, 16],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "BUI-04": {
+      "doi_tuong": "Bụi cỏ — Hàn Vân Lĩnh",
+      "hien_tai": {
+        "anh": "BUI-04/hien-tai.png",
+        "chu_thich": "đang dùng (gói Ninja Adventure tô theo vùng)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "BUI-04/T.png",
+          "chu_thich": "ô bụi 16x16: bụi đọng tuyết; ba cụm lá ba tông, viền màu lá sẫm",
+          "co_goc": [16, 16],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "CAY-01": {
+      "doi_tuong": "Cây nhỏ — Lạc Hà Trấn",
+      "hien_tai": {
+        "anh": "CAY-01/hien-tai.png",
+        "chu_thich": "đang dùng (gói Ninja Adventure tô theo vùng)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CAY-01/T.png",
+          "chu_thich": "cây nhỏ 32x32 neo ở gốc: thân nối liền tán, tán tròn xanh tươi điểm hoa đào; ba tông, viền tối",
+          "co_goc": [32, 32],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "CAY-02": {
+      "doi_tuong": "Cây nhỏ — Hắc Phong Cốc",
+      "hien_tai": {
+        "anh": "CAY-02/hien-tai.png",
+        "chu_thich": "đang dùng (gói Ninja Adventure tô theo vùng)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CAY-02/T.png",
+          "chu_thich": "cây nhỏ 32x32 neo ở gốc: thân nối liền tán, tán tròn lá úa sẫm; ba tông, viền tối",
+          "co_goc": [32, 32],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "CAY-03": {
+      "doi_tuong": "Cây nhỏ — Âm Sương Trạch",
+      "hien_tai": {
+        "anh": "CAY-03/hien-tai.png",
+        "chu_thich": "đang dùng (gói Ninja Adventure tô theo vùng)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CAY-03/T.png",
+          "chu_thich": "cây nhỏ 32x32 neo ở gốc: thân nối liền tán, tán tròn lục xám, rêu rủ dưới tán; ba tông, viền tối",
+          "co_goc": [32, 32],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "CAY-04": {
+      "doi_tuong": "Cây nhỏ — Hàn Vân Lĩnh",
+      "hien_tai": {
+        "anh": "CAY-04/hien-tai.png",
+        "chu_thich": "đang dùng (gói Ninja Adventure tô theo vùng)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CAY-04/T.png",
+          "chu_thich": "cây nhỏ 32x32 neo ở gốc: thân nối liền tán, tùng ba tầng phủ tuyết; ba tông, viền tối",
+          "co_goc": [32, 32],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "DA-01": {
+      "doi_tuong": "Tảng đá — Lạc Hà Trấn",
+      "hien_tai": {
+        "anh": "DA-01/hien-tai.png",
+        "chu_thich": "đang dùng (gói Ninja Adventure tô theo vùng)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DA-01/T.png",
+          "chu_thich": "ô đá 16x16: đá ngà phủ rêu; ba tông, khe nứt, viền tối",
+          "co_goc": [16, 16],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "DA-02": {
+      "doi_tuong": "Tảng đá — Hắc Phong Cốc",
+      "hien_tai": {
+        "anh": "DA-02/hien-tai.png",
+        "chu_thich": "đang dùng (gói Ninja Adventure tô theo vùng)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DA-02/T.png",
+          "chu_thich": "ô đá 16x16: đá xám nâu phủ rêu úa; ba tông, khe nứt, viền tối",
+          "co_goc": [16, 16],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "DA-03": {
+      "doi_tuong": "Tảng đá — Âm Sương Trạch",
+      "hien_tai": {
+        "anh": "DA-03/hien-tai.png",
+        "chu_thich": "đang dùng (gói Ninja Adventure tô theo vùng)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DA-03/T.png",
+          "chu_thich": "ô đá 16x16: đá xám lục phủ rêu; ba tông, khe nứt, viền tối",
+          "co_goc": [16, 16],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "DA-04": {
+      "doi_tuong": "Tảng đá — Hàn Vân Lĩnh",
+      "hien_tai": {
+        "anh": "DA-04/hien-tai.png",
+        "chu_thich": "đang dùng (gói Ninja Adventure tô theo vùng)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DA-04/T.png",
+          "chu_thich": "ô đá 16x16: đá băng phủ tuyết; ba tông, khe nứt, viền tối",
+          "co_goc": [16, 16],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "NPC-01": {
       "phuong_an": [
         {
