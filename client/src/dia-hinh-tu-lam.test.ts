@@ -41,7 +41,16 @@ const hexAt = (p: Img, x: number, y: number) => {
 /** Bảng màu Lạc Hà (KHỚP `DIA_HINH_TU_LAM.lac_ha`). */
 const GRASS = [0x9cb77e, 0x86a068, 0xb2ca92];
 const DIRT = [0xbfa078, 0xa88a66, 0xd2b990];
-const isDirt = (p: Img, x: number, y: number) => DIRT.includes(hexAt(p, x, y));
+/** Bốn loại địa hình ghép góc (KHỚP `LOAI_DIA_HINH` + bảng màu): tên tệp, bảng màu, màu vân sẫm / sáng đặc trưng trong ô giữa. */
+const KINDS = [
+  { kind: "dat", colors: DIRT, a: 0xa88a66, b: 0xd2b990 },
+  { kind: "cat", colors: [0xdccfa6, 0xc7b88c, 0xebe0bd], a: 0xc7b88c, b: 0xebe0bd },
+  { kind: "dalat", colors: [0xb9a98a, 0x9d8c70, 0xd9ccb0, 0xe9dfc7], a: 0x9d8c70, b: 0xd9ccb0 },
+  { kind: "nuoc", colors: [0x8bbccd, 0x6fa3b8, 0xd9edf2], a: 0x6fa3b8, b: 0xd9edf2 },
+] as const;
+const TERRAIN: number[] = KINDS.flatMap((k) => [...k.colors]);
+/** Điểm ảnh thuộc vùng địa hình (bất kỳ loại nào), không phải cỏ. */
+const isDirt = (p: Img, x: number, y: number) => TERRAIN.includes(hexAt(p, x, y));
 
 function render(): Record<string, Img> {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-dia-hinh-"));
@@ -72,12 +81,16 @@ let img: Record<string, Img>;
 beforeAll(() => {
   img = render();
 }, 60000);
-const tile = (m: number) => img[`dh-dat-lac_ha-${m}`]!;
+let KIND = "dat";
+const tile = (m: number) => img[`dh-${KIND}-lac_ha-${m}`]!;
 
-describe("bộ ô đường đất sinh từ mặt nạ", () => {
+describe.each(KINDS)("bộ ô $kind sinh từ mặt nạ", ({ kind, colors, a, b }) => {
+  beforeAll(() => {
+    KIND = kind;
+  });
   it("đủ ĐÚNG 47 ô, mỗi mặt nạ chuẩn một ô 16 x 16 đục hoàn toàn, khác nhau từng đôi; mỗi ô ứng với một ô riêng trong khối Wang blob đang dùng", () => {
     expect(CANON).toHaveLength(47);
-    const names = Object.keys(img).filter((k) => k.startsWith("dh-dat-lac_ha-"));
+    const names = Object.keys(img).filter((k) => k.startsWith(`dh-${kind}-lac_ha-`));
     expect(names.map((n) => Number(n.split("-").pop())).sort((a, b) => a - b)).toEqual(CANON);
     for (const m of CANON) {
       const p = tile(m);
@@ -85,7 +98,7 @@ describe("bộ ô đường đất sinh từ mặt nạ", () => {
       for (let i = 3; i < p.data.length; i += 4) expect(p.data[i]).toBe(255);
       for (let y = 0; y < 16; y++)
         for (let x = 0; x < 16; x++)
-          expect([...GRASS, ...DIRT], `mặt nạ ${m} (${x}, ${y})`).toContain(hexAt(p, x, y));
+          expect([...GRASS, ...colors], `mặt nạ ${m} (${x}, ${y})`).toContain(hexAt(p, x, y));
     }
     expect(new Set(CANON.map((m) => sha(tile(m)))).size).toBe(47);
     expect(
@@ -117,10 +130,10 @@ describe("bộ ô đường đất sinh từ mặt nạ", () => {
     for (let y = 0; y < 16; y++)
       for (let x = 0; x < 16; x++) {
         expect(isDirt(full, x, y)).toBe(true);
-        if (hexAt(full, x, y) === DIRT[1]) dark++;
-        if (hexAt(full, x, y) === DIRT[2]) light++;
+        if (hexAt(full, x, y) === a) dark++;
+        if (hexAt(full, x, y) === b) light++;
       }
-    expect(dark).toBeGreaterThanOrEqual(20);
+    expect(dark).toBeGreaterThanOrEqual(8);
     expect(light).toBeGreaterThanOrEqual(4);
     const lone = tile(0);
     let n = 0;
@@ -137,13 +150,16 @@ describe("bộ ô đường đất sinh từ mặt nạ", () => {
       expect(isDirt(lone, x, y), `góc (${x}, ${y})`).toBe(false);
   });
 
-  it("mặt nạ CHƯA chuẩn (ô chéo là đất nhưng thiếu cạnh kề) ra đúng ô của mặt nạ chuẩn: bản đồ đưa mặt nạ thô nào vào cũng không sinh ô lạ", () => {
-    for (const m of [1, 7, 165, 162]) {
-      const c = canonicalMask(m);
-      expect(c, `mặt nạ ${m} phải là mặt nạ chưa chuẩn`).not.toBe(m);
-      expect(sha(img[`dh-tho-lac_ha-${m}`]!), `${m} -> ${c}`).toBe(sha(tile(c)));
-    }
-  });
+  it.skipIf(kind !== "dat")(
+    "mặt nạ CHƯA chuẩn (ô chéo là đất nhưng thiếu cạnh kề) ra đúng ô của mặt nạ chuẩn: bản đồ đưa mặt nạ thô nào vào cũng không sinh ô lạ",
+    () => {
+      for (const m of [1, 7, 165, 162]) {
+        const c = canonicalMask(m);
+        expect(c, `mặt nạ ${m} phải là mặt nạ chưa chuẩn`).not.toBe(m);
+        expect(sha(img[`dh-tho-lac_ha-${m}`]!), `${m} -> ${c}`).toBe(sha(tile(c)));
+      }
+    },
+  );
 
   it("góc lõm: đủ bốn cạnh nhưng thiếu một ô chéo thì cỏ lấn vào đúng góc đó (và chỉ góc đó)", () => {
     // bit 0 = TL: mặt nạ 255 trừ TL
@@ -154,6 +170,37 @@ describe("bộ ô đường đất sinh từ mặt nạ", () => {
     expect(isDirt(p, 0, 15)).toBe(true);
     expect(isDirt(p, 15, 15)).toBe(true);
     expect(isDirt(p, 8, 8)).toBe(true);
+  });
+});
+
+describe("bốn loại địa hình", () => {
+  it("mỗi loại một bảng màu riêng: ô giữa của bốn loại khác nhau và không dùng màu của loại khác; nước có viền bọt SÁNG sát bờ, ba loại kia viền SẪM", () => {
+    expect(new Set(KINDS.map((k) => sha(img[`dh-${k.kind}-lac_ha-255`]!))).size).toBe(4);
+    for (const k of KINDS) {
+      const p = img[`dh-${k.kind}-lac_ha-255`]!;
+      for (let y = 0; y < 16; y++)
+        for (let x = 0; x < 16; x++)
+          expect(k.colors as readonly number[], `${k.kind} (${x}, ${y})`).toContain(hexAt(p, x, y));
+      // ô thiếu cạnh trên (đủ ba cạnh còn lại): hàng địa hình đầu tiên tính từ trên xuống ở cột giữa là viền
+      const top = img[`dh-${k.kind}-lac_ha-${8 + 16 + 64 + 32 + 128}`]!;
+      let y0 = 0;
+      while (!(k.colors as readonly number[]).includes(hexAt(top, 8, y0))) y0++;
+      expect(y0).toBeGreaterThanOrEqual(2);
+      expect(hexAt(top, 8, y0), k.kind).toBe(k.kind === "nuoc" ? k.b : k.a);
+    }
+  });
+
+  it("đá lát là GẠCH xếp so le có mạch vữa: trong ô giữa có đúng 4 hàng mạch ngang kín (y = 3, 7, 11, 15) và mạch dọc lệch nhau giữa hai hàng gạch", () => {
+    const p = img["dh-dalat-lac_ha-255"]!;
+    for (const y of [3, 7, 11, 15])
+      for (let x = 0; x < 16; x++) expect(hexAt(p, x, y)).toBe(0x9d8c70);
+    const joints = (y: number) => {
+      const xs: number[] = [];
+      for (let x = 0; x < 16; x++) if (hexAt(p, x, y) === 0x9d8c70) xs.push(x);
+      return xs.join(",");
+    };
+    expect(joints(1)).not.toBe(joints(5));
+    expect(joints(1)).toBe(joints(9));
   });
 });
 
@@ -170,31 +217,35 @@ describe("ghép trên bản đồ", () => {
   const at = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && grid[y * W + x]!;
   const maskAt = (x: number, y: number) => canonicalMask(neighborMask(at, x, y));
 
-  it("hai ô đất kề nhau KHỚP MÉP: dọc mọi đường biên chung, phân loại đất / cỏ của hai cột (hàng) sát biên trùng nhau ít nhất 14 / 16 điểm", () => {
-    let pairs = 0;
-    let worst = 16;
-    for (let y = 0; y < H; y++)
-      for (let x = 0; x < W; x++) {
-        if (!at(x, y)) continue;
-        const a = tile(maskAt(x, y));
-        if (at(x + 1, y)) {
-          const b = tile(maskAt(x + 1, y));
-          let same = 0;
-          for (let i = 0; i < 16; i++) if (isDirt(a, 15, i) === isDirt(b, 0, i)) same++;
-          worst = Math.min(worst, same);
-          pairs++;
+  it.each(KINDS)(
+    "$kind: hai ô kề nhau KHỚP MÉP: dọc mọi đường biên chung, phân loại đất / cỏ của hai cột (hàng) sát biên trùng nhau ít nhất 14 / 16 điểm",
+    ({ kind }) => {
+      KIND = kind;
+      let pairs = 0;
+      let worst = 16;
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          if (!at(x, y)) continue;
+          const a = tile(maskAt(x, y));
+          if (at(x + 1, y)) {
+            const b = tile(maskAt(x + 1, y));
+            let same = 0;
+            for (let i = 0; i < 16; i++) if (isDirt(a, 15, i) === isDirt(b, 0, i)) same++;
+            worst = Math.min(worst, same);
+            pairs++;
+          }
+          if (at(x, y + 1)) {
+            const b = tile(maskAt(x, y + 1));
+            let same = 0;
+            for (let i = 0; i < 16; i++) if (isDirt(a, i, 15) === isDirt(b, i, 0)) same++;
+            worst = Math.min(worst, same);
+            pairs++;
+          }
         }
-        if (at(x, y + 1)) {
-          const b = tile(maskAt(x, y + 1));
-          let same = 0;
-          for (let i = 0; i < 16; i++) if (isDirt(a, i, 15) === isDirt(b, i, 0)) same++;
-          worst = Math.min(worst, same);
-          pairs++;
-        }
-      }
-    expect(pairs).toBeGreaterThan(150);
-    expect(worst).toBeGreaterThanOrEqual(14);
-  });
+      expect(pairs).toBeGreaterThan(150);
+      expect(worst).toBeGreaterThanOrEqual(14);
+    },
+  );
 
   it("ô cỏ nền lặp liền mạch: bốn mép ô chỉ có màu nền (khóm cỏ nằm gọn trong ô), trong ô có khóm cỏ sẫm + đốm sáng", () => {
     const g = img["dh-co-lac_ha"]!;
