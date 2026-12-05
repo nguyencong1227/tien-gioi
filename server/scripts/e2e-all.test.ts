@@ -683,7 +683,17 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
   describe("shardScripts chia theo CHI PHÍ (nightly 46209511732: Shard 3 quá 30 phút, #1577)", () => {
     const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
     const real = getE2eScripts(realPkg);
-    const N = 5; // số shard của .github/workflows/e2e.yml
+    const N = 6; // số shard của .github/workflows/e2e.yml
+    /**
+     * `e2e.yml` BỎ dòng chú thích: ghi chú đầu job nhắc lại bốn chỗ ghi tổng shard và có dòng `# 1. matrix.shard: [1, 2, ...]` khớp mẫu
+     * ma trận SỚM hơn ma trận thật, nên đọc yml nguyên văn thì ca kiểm đọc số phần tử từ CHÚ THÍCH (B bắt ở review #1846: sửa ma trận
+     * thật về [1..5] hay [1..7] vẫn xanh).
+     */
+    const e2eYmlCode = (): string =>
+      readFileSync(path.resolve(__dirname, "../../.github/workflows/e2e.yml"), "utf-8")
+        .split("\n")
+        .filter((l) => !/^\s*#/.test(l))
+        .join("\n");
     const sharded = (scripts: string[], total: number) =>
       Array.from({ length: total }, (_, i) => shardScripts(scripts, { index: i + 1, total }));
     const loads = (shards: string[][]) => shards.map((sh) => estimatedCostSec(sh));
@@ -738,7 +748,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
     });
 
     it("danh sách thật: tải dự đoán + thời gian dựng của shard nặng nhất <= 90 % timeout-minutes của job (nightly sắp quá hạn thì nâng số shard)", () => {
-      const yml = readFileSync(path.resolve(__dirname, "../../.github/workflows/e2e.yml"), "utf-8");
+      const yml = e2eYmlCode();
       const timeoutMin = Number(/timeout-minutes:\s*(\d+)/.exec(yml)?.[1]);
       const shardCount = Number(/shard:\s*\[([^\]]*)\]/.exec(yml)?.[1].split(",").length);
       expect(Number.isFinite(timeoutMin) && timeoutMin > 0).toBe(true);
@@ -750,6 +760,16 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         worst,
         `Shard nặng nhất ước ${worst} s > ${budget} s (90 % của timeout-minutes ${timeoutMin}): tăng số shard ở e2e.yml (4 chỗ, xem ghi chú ở đó) hoặc đo lại shard-costs.ts`,
       ).toBeLessThanOrEqual(budget);
+    });
+
+    it("e2e.yml: MỌI chỗ ghi `matrix.shard }}/<tổng>` (tên job, --shard, tiêu đề tóm tắt) khớp số phần tử của ma trận (lệch thì nightly bỏ sót kịch bản mà vẫn xanh)", () => {
+      const code = e2eYmlCode();
+      const shardCount = Number(/shard:\s*\[([^\]]*)\]/.exec(code)?.[1].split(",").length);
+      const totals = [...code.matchAll(/matrix\.shard \}\}\/(\d+)/g)].map((m) => Number(m[1]));
+      expect(totals.length, "đủ bốn chỗ ghi tổng shard (tên job, tên bước, --shard, tóm tắt)").toBe(
+        4,
+      );
+      for (const t of totals) expect(t).toBe(shardCount);
     });
 
     it("mọi khoá trong SCRIPT_COST_SEC là script e2e:* có thật; chi phí dương hữu hạn; tên lạ dùng giá trị mặc định (không tin constructor)", () => {
