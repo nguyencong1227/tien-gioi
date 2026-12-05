@@ -6734,6 +6734,41 @@ const KINH_QUYEN_TU_LAM = {
   kinh_loi_lien_chau: "VP-076", // Liên Châu Lôi Kinh
   kinh_hon_phien_tuong: "VP-077", // Hồn Phiên Trận Kinh
   kinh_pha_son_nhat_kich: "VP-078", // Phá Sơn Quyền Kinh
+  // đợt 3 (VP-129..156, 164..166, 169..171)
+  kinh_thai_hoa_bo_nguyen: "VP-129", // Thái Hoa Quyết
+  kinh_huyet_co_bi_kinh: "VP-130", // Huyết Cổ Bí Kinh
+  kinh_toa_long_cam_na: "VP-131", // Tỏa Long Thủ
+  kinh_huyet_ti_phuoc_than: "VP-132", // Huyết Phược Chú
+  kinh_no_dao_bai_khong: "VP-133", // Vĩnh Triều Chưởng
+  kinh_huyet_trao_pha_mach: "VP-134", // Huyết Trảo Công
+  kinh_bach_cot_hong_nhan: "VP-135", // Hồng Phấn Khô Lâu
+  kinh_niep_hon_doat_phat: "VP-136", // Nhiếp Hồn Đại Pháp
+  kinh_loi_hoa_pha_ta_chuong: "VP-137", // Lôi Hỏa Phá Tà Chưởng
+  kinh_chan_hon_loi_phap: "VP-138", // Chấn Hồn Lôi Pháp
+  kinh_thuc_hon_nhat_chi: "VP-139", // U Hồn Chỉ
+  kinh_tich_da_phan_anh: "VP-140", // Tịch Dạ Kiếm Quyết
+  kinh_thuc_phat_am_trao: "VP-141", // Thực Phách Trảo
+  kinh_kho_mach_dan_luu: "VP-142", // Khô Mạch Chỉ
+  kinh_giao_can_cung: "VP-143", // Giao Cân Cung
+  kinh_han_suong_toa: "VP-144", // Hàn Sương Tỏa
+  kinh_bang_phach_than_cham: "VP-145", // Băng Phách Thần Châm
+  kinh_loi_am_an: "VP-146", // Lôi Âm Ấn
+  kinh_tu_dien_thoa: "VP-147", // Tử Điện Thoa
+  kinh_xich_viem: "VP-148", // Xích Viêm Ấn
+  kinh_chu_canh_dao_hong: "VP-149", // Long Phượng Hồng Chúc
+  kinh_hoa_duoc_no: "VP-150", // Hỏa Dược Đồng
+  kinh_quy_hoa_phe_hon: "VP-151", // Quỷ Hỏa Chú
+  kinh_ma_trao_phe_huyet: "VP-152", // Huyết Diễm Ma Trảo
+  kinh_phat_hoa_hang_ma: "VP-153", // Hàng Ma Chưởng
+  kinh_huyet_mang_pha_giap: "VP-154", // Huyết Mang Kinh
+  kinh_quy_anh_me_tung: "VP-155", // Quỷ Ảnh Bộ
+  kinh_am_phong_quyen_hon: "VP-156", // Quỷ Phong Quyết
+  kinh_xich_luyen_doan_hon: "VP-164", // Xích Luyện Ma Đao
+  kinh_tam_kiem_vo_hinh: "VP-165", // Tâm Kiếm Quyết
+  kinh_thai_son_ap_dinh: "VP-166", // Thái Sơn Áp Đỉnh
+  kinh_huyet_ma_thon_thien: "VP-169", // Thôn Huyết Ma Chưởng
+  kinh_am_hoa_thieu_cot: "VP-170", // Phần Thi Quyết
+  kinh_huyet_lao_khon_thien: "VP-171", // Huyết Lao Ma Công
 };
 const KINH_QUYEN_INK = 0x241a12;
 for (const [id, ma] of Object.entries(KINH_QUYEN_TU_LAM))
@@ -12901,6 +12936,7 @@ if (xemThu >= 0) {
     ["thien-lang-truoc-sau.png", 3],
     ["kinh-quyen-1-truoc-sau.png", 31],
     ["kinh-quyen-2-truoc-sau.png", 28],
+    ["kinh-quyen-3-truoc-sau.png", 34],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());
