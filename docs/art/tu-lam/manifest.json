@@ -1195,6 +1195,162 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "VP-092": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-092/T.png",
+          "chu_thich": "kiếm mai rùa 24x24: lưỡi bản rất rộng lục rêu có ô mai sẫm, chắn dày ba đinh vàng lục, chuôi sẫm; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-095": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-095/T.png",
+          "chu_thich": "bùa sương hồ 24x24: thẻ lam sương, tinh thể hình thoi rỗng (nét trừu tượng, không chữ), tua là chóp đuôi hồ ly trắng; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-097": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-097/T.png",
+          "chu_thich": "áo ghép mai rùa 24x24: thân lục sẫm, hai cầu vai mai to, ba tấm mai ghép ở vạt có mép sáng / tối, đai vàng lục; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-098": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-098/T.png",
+          "chu_thich": "bùa rùa già 24x24: thẻ lục rêu, ba ô mai rùa xếp tam giác (nét trừu tượng, không chữ), đốm rêu, dây + tua nâu; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-099": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-099/T.png",
+          "chu_thich": "áo lông Sương Hồ 24x24: thân lam sương ba tông, cổ lông trắng xù quanh vai, cổ tay lông, vạt loang sương; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-102": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-102/T.png",
+          "chu_thich": "kiếm sương 24x24: lưỡi hẹp trắng sương / lam xám, ba hạt sương trên mặt sáng, chắn khuyên bạc tròn; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-105": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-105/T.png",
+          "chu_thich": "bùa giao long 24x24: thẻ lam thẫm có hai sừng lam ở góc trên, thân giao gấp khúc dọc (nét trừu tượng, không chữ), giọt huyết đỏ; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-106": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-106/T.png",
+          "chu_thich": "áo kết vảy giao 24x24: thân lam thẫm, vảy lam xếp dải chéo, gấu lượn sóng lam, nút đai hạt châu; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-108": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-108/T.png",
+          "chu_thich": "áo lông Hàn Lang 24x24: thân lam băng, khăn lông sói xám trắng phủ hai vai, hàng khuy xương ngà dọc vạt, gấu lông; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-110": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-110/T.png",
+          "chu_thich": "kiếm băng 24x24: lưỡi băng trắng lam, hai nhũ băng rủ dưới lưỡi, chắn cánh băng có hạt châu trắng; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-111": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-111/T.png",
+          "chu_thich": "kiếm Hắc Giao 24x24: lưỡi lam thẫm sống lưng răng cưa ba vây, mép dưới ánh lam, chắn hai sừng lam, đầu chuôi hạt châu; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-113": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-113/T.png",
+          "chu_thich": "bùa lông vũ 24x24: thẻ thép, ba chữ V ngược vàng xếp tầng (nét trừu tượng, không chữ), hai lông vũ xám trắng cài hai bên; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }
