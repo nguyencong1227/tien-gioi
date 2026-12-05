@@ -726,6 +726,14 @@ describe("hài tự làm (năm đôi tới Nguyên Anh): cùng dáng nghiêng m�
     expect(count(p, 0x86b46a, [15, 17])).toBeGreaterThanOrEqual(5);
     expect(count(p, 0xffd34d, [3, 3])).toBeGreaterThanOrEqual(6);
   });
+  it("Sương Vân Ngoa: thân lam sương ĐẬM hơn hẳn lông + mây trắng (bản đầu 0xa9c6d8 chìm trên ô túi sáng)", () => {
+    const p = moi("suong_van_ngoa");
+    expect(count(p, 0x7fa6c6)).toBeGreaterThanOrEqual(30);
+    // thân bản đầu không còn là màu thân (chỉ còn vài chấm bóng dưới dải mây)
+    expect(count(p, 0xa9c6d8, [0, 19])).toBe(0);
+    const lum = (h: number) => ((h >> 16) & 255) * 0.3 + ((h >> 8) & 255) * 0.59 + (h & 255) * 0.11;
+    expect(255 - lum(0x7fa6c6)).toBeGreaterThanOrEqual(90);
+  });
   it("Sương Vân Ngoa: miệng hài lông xù (mép trên so le hai hàng), đế là dải mây trắng dày hai hàng có mép dưới lượn", () => {
     const p = moi("suong_van_ngoa");
     expect(count(p, 0xffffff, [2, 2])).toBeGreaterThanOrEqual(4);
@@ -784,7 +792,51 @@ const KEEP_PHU = [
 ] as const;
 const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU] as const;
 
+/** Món SÁNG MÀU bị nhạt trên ô túi thật (B soi ảnh thật ở #1868): vùng bên trong thân được tối đi một nấc (cùng luật với `MAT_TOI_TU_LAM` của `gen-assets.mjs`). */
+const MAT_TOI: Record<string, (x: number, y: number) => boolean> = {
+  tho_nguyet_boi: (_x, y) => y >= 12,
+  ho_than_an: (x, y) => x >= 12 || y >= 15,
+};
+
+/** Thân của bản đang dùng: điểm gần đặc (alpha >= 200) cách mép từ 2 px. */
+const oldBodyOf = (id: string, x: number, y: number) =>
+  x >= 2 && y >= 2 && x <= 21 && y <= 21 && alphaAt(cu(id), x, y) >= 200;
+
 describe("ngọc bội + pháp bảo + phù tự làm: GIỮ dáng riêng từng món của hình đang dùng, thêm khối + viền", () => {
+  it.each(Object.keys(MAT_TOI))(
+    "%s: món sáng màu có MẶT TỐI bên trong thân (>= 8 điểm tối hơn màu gốc, không phải mép) và vẫn còn vùng giữ màu gốc",
+    (id) => {
+      const p = moi(id);
+      const c = cu(id);
+      const lum = (h: number) => ((h >> 16) & 255) + ((h >> 8) & 255) + (h & 255);
+      const inner = (x: number, y: number) =>
+        [
+          [0, 0],
+          [0, 1],
+          [1, 0],
+          [0, -1],
+          [-1, 0],
+        ].every(([dx, dy]) => oldBodyOf(id, x + dx!, y + dy!));
+      let toi = 0;
+      let goc = 0;
+      for (let y = 2; y <= 21; y++)
+        for (let x = 2; x <= 21; x++) {
+          if (!inner(x, y)) continue;
+          if (lum(hexAt(p, x, y)) < lum(hexAt(c, x, y))) toi++;
+          else goc++;
+        }
+      expect(toi).toBeGreaterThanOrEqual(8);
+      expect(goc).toBeGreaterThanOrEqual(8);
+    },
+  );
+  it("các món KHÁC không bị tối bên trong (mặt tối chỉ dành cho món sáng màu đã nêu tên)", () => {
+    expect(Object.keys(MAT_TOI).sort()).toEqual(["ho_than_an", "tho_nguyet_boi"]);
+    const m = /const MAT_TOI_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT)![1]!;
+    expect([...m.matchAll(/^\s+(\w+):/gm)].map((x) => x[1]).sort()).toEqual(
+      Object.keys(MAT_TOI).sort(),
+    );
+  });
+
   /** Thân của bản đang dùng: điểm gần đặc (alpha >= 200) cách mép từ 2 px. */
   const oldBody = (id: string, x: number, y: number) =>
     x >= 2 && y >= 2 && x <= 21 && y <= 21 && alphaAt(cu(id), x, y) >= 200;
@@ -825,6 +877,10 @@ describe("ngọc bội + pháp bảo + phù tự làm: GIỮ dáng riêng từng
           } else if (openAbove) {
             expect(d, `sáng ${x},${y}`).toBeGreaterThanOrEqual(0);
             lit++;
+          } else if (MAT_TOI[id]?.(x, y)) {
+            // món sáng màu có MẶT TỐI thêm (xem ca riêng bên dưới): điểm trong vùng đó tối hơn màu gốc
+            expect(d, `mặt tối ${x},${y}`).toBeLessThan(0);
+            same++;
           } else {
             expect(hexAt(p, x, y), `giữa ${x},${y}`).toBe(hexAt(c, x, y));
             same++;

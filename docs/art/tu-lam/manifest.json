@@ -1410,7 +1410,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "VP-086/T.png",
-          "chu_thich": "ngọc bội trăng khuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+          "chu_thich": "ngọc bội trăng khuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối, bụng trăng tối một nấc) + viền tối 1 px; bỏ quầng bán trong suốt",
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
@@ -1540,7 +1540,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "VP-096/T.png",
-          "chu_thich": "pháp bảo tấm khiên 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+          "chu_thich": "pháp bảo tấm khiên 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối, nửa phải tối một nấc) + viền tối 1 px; bỏ quầng bán trong suốt",
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
@@ -1605,7 +1605,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "VP-101/T.png",
-          "chu_thich": "hài lông sương 24x24: thân lam nhạt ba tông, miệng hài lông trắng xù, dải mây trắng lượn sóng dưới đế; viền tối",
+          "chu_thich": "hài lông sương 24x24: thân lam sương ba tông (đậm hơn lông và mây cho rõ trên ô sáng), miệng hài lông trắng xù, dải mây trắng lượn sóng dưới đế; viền tối",
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
