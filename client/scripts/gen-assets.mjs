@@ -3386,12 +3386,13 @@ function outlineBody(s, hex) {
   for (let i = 0; i < edge.length; i += 2) s.set(edge[i], edge[i + 1], hex, 255);
 }
 
-/** Một chân thú nhìn ngang: đùi to, ống thon, bàn chân nhô về trước; `lift` nhấc chân (px) ở nhịp đi. */
-function drawBeastLeg(s, x, top, foot, wTop, wBot, lift, col, pawCol) {
+/** Một chân thú nhìn ngang: đùi to, ống thon, bàn chân nhô về trước; `lift` nhấc chân (px) ở nhịp đi; `lean` đưa bàn chân lệch khỏi háng (px, dương = về trước) cho chân chếch. */
+function drawBeastLeg(s, x, top, foot, wTop, wBot, lift, col, pawCol, lean = 0) {
   const y1 = foot - lift;
-  s.tri(x - wTop / 2, top, x + wTop / 2, top, x + wBot / 2, y1, col);
-  s.tri(x - wTop / 2, top, x - wBot / 2, y1, x + wBot / 2, y1, col);
-  s.rect(Math.round(x - wBot / 2), y1 - 1, wBot + 1, 2, pawCol);
+  const xb = x + lean;
+  s.tri(x - wTop / 2, top, x + wTop / 2, top, xb + wBot / 2, y1, col);
+  s.tri(x - wTop / 2, top, xb - wBot / 2, y1, xb + wBot / 2, y1, col);
+  s.rect(Math.round(xb - wBot / 2), y1 - 1, wBot + 1, 2, pawCol);
 }
 
 function drawMonsterFrameTuLam(id, step) {
@@ -3468,12 +3469,15 @@ function drawMonsterFrameTuLam(id, step) {
     // hai đuôi bông xoè lệch pha, chóp sáng
     const ty = a ? 1 : -1;
     // quầng sương băng quanh hai đuôi (hai lớp, nhạt dần ra ngoài; cũng vẽ trước thân)
-    s.circle(9.6, 19.6 + ty * 0.5, 8.6, 0xdff3fa, 80);
-    s.circle(8, 13 + ty, 3.4, 0xffffff, 95);
-    s.circle(13.4, 11.6 + ty, 1.8, 0xffffff, 95);
-    s.set(16, 9 - ty, 0xffffff, 170);
-    s.set(4, 9 + ty, 0xffffff, 150);
-    s.set(11, 30 + ty, 0xffffff, 160);
+    s.circle(9.6, 19.6 + ty * 0.5, 8.6, 0xf4fcff, 130);
+    s.circle(8, 13 + ty, 3.4, 0xffffff, 150);
+    s.circle(13.4, 11.6 + ty, 1.8, 0xffffff, 150);
+    // mấy điểm sáng rời (tinh thể sương): gần đục nhưng KHÔNG 255 để `outlineBody` không viền chúng
+    s.set(16, 9 - ty, 0xffffff, 235);
+    s.set(4, 9 + ty, 0xffffff, 235);
+    s.set(11, 8 + ty, 0xffffff, 235);
+    s.set(18, 13 - ty, 0xffffff, 220);
+    s.set(11, 30 + ty, 0xffffff, 220);
     s.ellipse(8.6, 25.4 - ty * 0.5, 5, 2.6, DARK);
     s.circle(4.8, 26 - ty * 0.5, 2, BELLY);
     s.ellipse(8.6, 18.4 + ty, 5, 2.8, MID);
@@ -3481,8 +3485,8 @@ function drawMonsterFrameTuLam(id, step) {
     s.circle(4.6, 15.6 + ty, 2.6, BELLY);
     s.circle(5.6, 17.4 + ty, 2, LIGHT);
     // hai chân bên kia (tối hơn)
-    drawBeastLeg(s, 14 + (a ? 2 : -1), 25, 33, 3, 1.6, a ? 0 : 1, DARK, DARK);
-    drawBeastLeg(s, 26 + (a ? -1 : 2), 25, 33, 3, 1.6, a ? 1 : 0, DARK, DARK);
+    drawBeastLeg(s, 14.4, 25, 33, 3, 1.6, a ? 0 : 2, DARK, DARK, a ? -2 : 2.4);
+    drawBeastLeg(s, 26.4, 25, 33, 3, 1.6, a ? 2 : 0, DARK, DARK, a ? 2.6 : -2);
     // thân thon: lưng sẫm mảnh, bụng trắng băng, hông sau tròn
     s.ellipse(19, 22.4 + bob, 9, 4.6, MID);
     s.ellipse(16.4, 19.6 + bob, 5.6, 2.6, MID);
@@ -3493,8 +3497,8 @@ function drawMonsterFrameTuLam(id, step) {
     s.ellipse(26, 21.4 + bob, 4.4, 5, LIGHT);
     s.ellipse(27, 24 + bob, 3, 2.4, BELLY);
     // hai chân bên này (sáng hơn), bàn chân trắng
-    drawBeastLeg(s, 16 + (a ? -1 : 2), 26, 33, 3.4, 1.6, a ? 1 : 0, MID, BELLY);
-    drawBeastLeg(s, 28 + (a ? 2 : -1), 26, 33, 3.4, 1.6, a ? 0 : 1, LIGHT, BELLY);
+    drawBeastLeg(s, 15.6, 26, 33, 3.4, 1.6, a ? 2 : 0, MID, BELLY, a ? 2.4 : -2.4);
+    drawBeastLeg(s, 28, 26, 33, 3.4, 1.6, a ? 0 : 2, LIGHT, BELLY, a ? -2 : 2.6);
     // đầu nhỏ, má xù trắng, mõm nhọn dài, mũi sẫm
     const hy = 15 + (a ? 0 : 1);
     s.ellipse(30.4, hy, 5.2, 4.4, MID);
@@ -3565,12 +3569,12 @@ function drawMonsterFrameTuLam(id, step) {
     drawBeastLeg(s, 13 + (a ? -1 : 2), 33, 39, 6.4, 5, a ? 1 : 0, SKIN, SKIN_L);
     drawBeastLeg(s, 30 + (a ? 2 : -1), 33, 39, 6.4, 5, a ? 0 : 1, SKIN, SKIN_L);
     // đầu: sọ, hàm dưới sáng, mỏ tù, mảng đá trên trán
-    s.ellipse(40, hy, 4.4, 3.8, SKIN);
-    s.ellipse(40.4, hy + 2, 3.6, 1.6, SKIN_L);
+    s.ellipse(39.8, hy - 0.6, 5, 4.6, SKIN);
+    s.ellipse(40.4, hy + 2, 4, 1.8, SKIN_L);
     s.tri(43.4, hy - 1.6, 45.4, hy + 1, 43.4, hy + 2.6, SKIN_L);
-    s.ellipse(38.6, hy - 2.8, 3.2, 1.3, LIGHT);
-    s.set(37, hy - 4, MOSS);
-    s.set(38, hy - 4, MOSS);
+    s.ellipse(38.4, hy - 3.8, 3.4, 1.3, LIGHT);
+    s.set(37, hy - 5, MOSS);
+    s.set(38, hy - 5, MOSS);
     // mắt vàng đục dưới mày tối, khe miệng
     s.rect(40, hy - 2, 3, 1, OUT);
     s.rect(41, hy - 1, 2, 2, 0xe8d36a);
