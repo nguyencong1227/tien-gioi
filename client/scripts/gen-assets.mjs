@@ -6397,7 +6397,7 @@ const VAT_PHAM_TU_LAM = {
   suong_van_ngoa: {
     ma: "VP-101",
     chu_thich:
-      "hài lông sương 24x24: thân lam nhạt ba tông, miệng hài lông trắng xù, dải mây trắng lượn sóng dưới đế; viền tối",
+      "hài lông sương 24x24: thân lam sương ba tông (đậm hơn lông và mây cho rõ trên ô sáng), miệng hài lông trắng xù, dải mây trắng lượn sóng dưới đế; viền tối",
   },
   giao_anh_ngoa: {
     ma: "VP-107",
@@ -6412,7 +6412,7 @@ const VAT_PHAM_TU_LAM = {
   tho_nguyet_boi: {
     ma: "VP-086",
     chu_thich:
-      "ngọc bội trăng khuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+      "ngọc bội trăng khuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối, bụng trăng tối một nấc) + viền tối 1 px; bỏ quầng bán trong suốt",
   },
   mang_tinh_boi: {
     ma: "VP-088",
@@ -6437,7 +6437,7 @@ const VAT_PHAM_TU_LAM = {
   ho_than_an: {
     ma: "VP-096",
     chu_thich:
-      "pháp bảo tấm khiên 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+      "pháp bảo tấm khiên 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối, nửa phải tối một nấc) + viền tối 1 px; bỏ quầng bán trong suốt",
   },
   hap_linh_chau: {
     ma: "VP-094",
@@ -6650,11 +6650,21 @@ const NGOC_PHAP_BAO_TU_LAM = {
 };
 
 /**
+ * MẶT TỐI thêm cho món SÁNG MÀU bị nhạt trên ô túi thật (vòng tròn sáng sau icon; B soi ảnh thật ở #1868): điểm BÊN TRONG thân (không phải mép) rơi vào vùng này
+ * tối đi một nấc, cho món có khối và tách khỏi nền sáng. Trăng khuyết: bụng trăng (nửa dưới); khiên: nửa phải (sáng từ trên-trái).
+ */
+const MAT_TOI_TU_LAM = {
+  tho_nguyet_boi: (x, y) => y >= 12,
+  ho_than_an: (x, y) => x >= 12 || y >= 15,
+};
+
+/**
  * Dựng thân đặc từ icon đang dùng: bỏ bóng đổ và mọi điểm bán trong suốt (quầng, vòng linh khí), bỏ hai hàng / cột sát mép (chừa chỗ cho viền),
  * rồi tạo khối: điểm thân có láng giềng TRÊN hoặc TRÁI trống thì sáng lên, có láng giềng DƯỚI hoặc PHẢI trống thì tối đi (sáng từ trên-trái).
  */
 function khoiTuHinhDangDung(id) {
   const cu = drawItemIcon(id);
+  const toi = MAT_TOI_TU_LAM[id];
   const s = new Surface(24, 24);
   const body = (x, y) => x >= 2 && y >= 2 && x <= 21 && y <= 21 && cu.data[cu.idx(x, y) + 3] >= 200;
   for (let y = 2; y <= 21; y++)
@@ -6664,7 +6674,17 @@ function khoiTuHinhDangDung(id) {
       const hex = (cu.data[i] << 16) | (cu.data[i + 1] << 8) | cu.data[i + 2];
       const lit = !body(x, y - 1) || !body(x - 1, y);
       const dark = !body(x, y + 1) || !body(x + 1, y);
-      s.set(x, y, dark ? shadeHex(hex, 0.62) : lit ? shadeHex(hex, 1.4) : hex);
+      s.set(
+        x,
+        y,
+        dark
+          ? shadeHex(hex, 0.62)
+          : lit
+            ? shadeHex(hex, 1.4)
+            : toi?.(x, y)
+              ? shadeHex(hex, 0.78)
+              : hex,
+      );
     }
   return s;
 }
@@ -7288,15 +7308,15 @@ function drawItemIconTuLam(id) {
     s.rect(7, 3, 8, 1, 0xffd34d);
   } else if (id === "suong_van_ngoa") {
     ink = 0x1c2e38;
-    // hài lông sương đạp mây: thân lam nhạt, miệng hài LÔNG trắng xù, dưới đế là DẢI MÂY trắng dày lượn sóng thay cho đế da
-    haiTuLam(s, 0xa9c6d8, 0xeaf6fa);
+    // hài lông sương đạp mây: thân lam sương (đậm hơn bản đầu 0xa9c6d8: bản đầu nhạt gần bằng lông + mây trắng nên chìm trên ô túi sáng), miệng hài LÔNG trắng xù, dưới đế là DẢI MÂY trắng dày lượn sóng thay cho đế da
+    haiTuLam(s, 0x7fa6c6, 0xeaf6fa);
     for (let x = 6; x <= 15; x++) s.set(x, x % 2 ? 3 : 2, 0xffffff);
     s.rect(7, 3, 8, 2, 0xffffff);
     s.set(9, 4, 0xd6e6ee);
     s.set(12, 4, 0xd6e6ee);
     s.rect(7, 19, 14, 2, 0xffffff);
     for (const x of [8, 12, 16, 20]) s.set(x, 21, 0xffffff);
-    for (const x of [10, 14, 18]) s.set(x, 20, 0xcfe3ea);
+    for (const x of [10, 14, 18]) s.set(x, 20, 0xa9c6d8);
     s.set(6, 20, 0xffffff);
     s.line(10, 9, 12, 11, 0xeaf6fa, 1);
   } else if (id === "giao_anh_ngoa") {
