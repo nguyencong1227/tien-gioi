@@ -126,6 +126,9 @@ const CASES = [
   ["hon_tinh_thien_lang", "VP-163", 0x12302c],
   ["manh_ao_liet_duong", "VP-167", 0x3a0c0c],
   ["manh_so_tran", "VP-168", 0x3a2c12],
+  ["bao_huyet_nguyet", "VP-157", 0x2a0f0c],
+  ["kiem_nanh_nguyet", "VP-158", 0x1a2230],
+  ["phu_hon_thien_lang", "VP-159", 0x12302c],
   ["kinh_hoa_van_kiem", "VP-020", 0x241a12],
   ["kinh_bon_thach_quyen", "VP-021", 0x241a12],
   ["kinh_ung_trao", "VP-022", 0x241a12],
@@ -655,7 +658,7 @@ describe("trang bị ba bộ Kim Đan + bộ Nguyên Anh tự làm (kiếm / ph�
     expect(xa(21)).toBeGreaterThan(xa(19));
   });
 
-  it("KHUNG CHUNG của bảy phù trang bị: thẻ RỘNG (hàng giữa đặc >= 13 px, bản đầu 8 px đọc ra đèn lồng / lọ đan), đầu thẻ có DẢI NGANG khác màu thân, hai bên thẻ không có gì chìa ra", () => {
+  it("KHUNG CHUNG của tám phù trang bị (bảy phù bộ I-VIII + Phù Hồn Thiên Lang): thẻ RỘNG (hàng giữa đặc >= 13 px, bản đầu 8 px đọc ra đèn lồng / lọ đan), đầu thẻ có DẢI NGANG khác màu thân, hai bên thẻ không có gì chìa ra", () => {
     for (const id of [
       "lang_nha_phu",
       "ho_hon_phu",
@@ -664,6 +667,7 @@ describe("trang bị ba bộ Kim Đan + bộ Nguyên Anh tự làm (kiếm / ph�
       "quy_tuc_phu",
       "giao_long_phu",
       "phong_nha_phu",
+      "phu_hon_thien_lang",
     ]) {
       const p = moi(id);
       let w = 0;
@@ -867,7 +871,12 @@ const KEEP_NL = [
   ["manh_ao_liet_duong", 0x3a0c0c],
   ["manh_so_tran", 0x3a2c12],
 ] as const;
-const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL] as const;
+/** Bộ Thiên Lang (Hóa Thần): áo + kiếm giữ dáng riêng của hình đang dùng (phù vẽ lại trên khung thẻ rộng, có ca riêng). */
+const KEEP_TL = [
+  ["bao_huyet_nguyet", 0x2a0f0c],
+  ["kiem_nanh_nguyet", 0x1a2230],
+] as const;
+const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL, ...KEEP_TL] as const;
 
 /** Món SÁNG MÀU bị nhạt trên ô túi thật (B soi ảnh thật ở #1868): vùng bên trong thân được tối đi một nấc (cùng luật với `MAT_TOI_TU_LAM` của `gen-assets.mjs`). */
 const MAT_TOI: Record<string, (x: number, y: number) => boolean> = {
@@ -931,6 +940,46 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
     };
     expect(new Set(KINH_QUYEN.map(mask)).size).toBe(1);
     expect(new Set(KINH_QUYEN.map((id) => sha(moi(id)))).size).toBe(KINH_QUYEN.length);
+  });
+});
+
+describe("bộ Thiên Lang tự làm (VP-157 / 158 / 159)", () => {
+  it("Phù Hồn Thiên Lang: MẶT SÓI trắng đối xứng trên thẻ (hai tai nhọn TÁCH nhau ở trên, má rộng hơn mõm), hai mắt xếch + mũi sẫm, dưới chân treo mảnh hồn tinh nhọn hai đầu (không tua dây)", () => {
+    const p = moi("phu_hon_thien_lang");
+    const F = 0xeaf6f2;
+    const E = 0x1f4a44;
+    // đối xứng quanh cột 12 (trừ hai điểm bóng má phải)
+    for (let y = 9; y <= 16; y++)
+      for (let x = 8; x <= 11; x++)
+        if (hexAt(p, x, y) === F || hexAt(p, x, y) === E)
+          expect([F, E, 0xc4dcd6], `${x},${y}`).toContain(hexAt(p, 24 - x, y));
+    // hai tai: hàng 9 có đúng hai điểm trắng rời nhau, giữa là nền thẻ
+    expect(count(p, F, [9, 9])).toBe(2);
+    expect(hexAt(p, 12, 9)).not.toBe(F);
+    expect(hexAt(p, 12, 10)).not.toBe(F);
+    // má (hàng 12) rộng hơn mõm (hàng 16)
+    const w = (y: number) => count(p, F, [y, y]) + count(p, E, [y, y]);
+    expect(w(12)).toBeGreaterThanOrEqual(7);
+    expect(w(16)).toBeLessThanOrEqual(3);
+    expect(w(16)).toBeGreaterThanOrEqual(1);
+    // mắt xếch: mỗi bên hai điểm chéo nhau (không nằm ngang), mũi một điểm giữa
+    expect(halves(p, E, [12, 13])).toEqual([2, 2]);
+    expect(count(p, E, [12, 12])).toBe(2);
+    expect(count(p, E, [13, 13])).toBe(2);
+    expect(hexAt(p, 12, 15)).toBe(E);
+    // mảnh hồn tinh: hình thoi (1 - 3 - 1 điểm thân ở hàng 19 / 20 / 21), không có tua đỏ dưới hàng 18
+    const than = (y: number) => {
+      let n = 0;
+      for (let x = 0; x < 24; x++) if (solid(p, x, y) && hexAt(p, x, y) !== 0x12302c) n++;
+      return n;
+    };
+    expect([than(19), than(20), than(21)]).toEqual([1, 3, 1]);
+    expect(count(p, 0xb3261e, [19, 23])).toBe(0);
+  });
+  it("áo + kiếm Thiên Lang: hai dáng khác nhau, khác hẳn bản đang dùng (có viền + khối)", () => {
+    expect(maskOf(moi("bao_huyet_nguyet"))).not.toBe(maskOf(moi("kiem_nanh_nguyet")));
+    expect(count(moi("bao_huyet_nguyet"), 0x2a0f0c)).toBeGreaterThan(30);
+    expect(count(moi("kiem_nanh_nguyet"), 0x1a2230)).toBeGreaterThan(30);
   });
 });
 
