@@ -11353,9 +11353,9 @@ function hatTuLam(name) {
         const v = -dx * Math.sin(-0.5) + dy * Math.cos(-0.5);
         if ((u / 6.2) ** 2 + (v / 2.9) ** 2 <= 1) blk(gx, gy, v > 0.6 ? 2 : 3);
       } else if (name === "ember") {
-        // tàn lửa hình thoi: lõi đặc, vành thoi mờ một nấc
-        const m = ax + ay;
-        blk(gx, gy, m <= 2.6 ? 3 : m <= 3.6 ? 2 : 0);
+        // tàn lửa: Ô VUÔNG 4x4 ô, lõi 2x2 đặc, vành mờ một nấc (A chốt ở #1894: bản hình thoi thu 0,35 lần chỉ còn dấu cộng 3 px, đọc ra "+" hơn là than hồng;
+        // ô vuông thu nhỏ vẫn là ô vuông ~3 px)
+        if (ax < 2 && ay < 2) blk(gx, gy, ax < 1 && ay < 1 ? 3 : 2);
       }
     }
   return s;
