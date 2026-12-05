@@ -6258,27 +6258,33 @@ function drawGrassTuLam(mapId) {
   const g = DIA_HINH_TU_LAM[mapId].grass;
   const s = new Surface(16, 16);
   s.rect(0, 0, 16, 16, g.base);
-  // ba khóm cỏ: mỗi khóm ba ngọn toả ra từ một gốc (ngọn giữa cao), nằm gọn trong ô để lặp liền mạch
+  // hai KHÓM CỎ xoè như bản đang dùng (A dặn giữ cụm cỏ để nền không phẳng): mỗi khóm năm ngọn toả từ một gốc (ngọn giữa cao nhất, gốc dày 3 px), hai đốm sáng giữa các ngọn;
+  // cộng một ngọn chữ V nhỏ. Tất cả nằm gọn trong ô (không chạm mép) để lặp liền mạch.
   for (const [x, y] of [
-    [3, 5],
-    [11, 3],
-    [8, 12],
+    [4, 6],
+    [11, 13],
   ]) {
-    s.set(x, y, g.dark);
-    s.set(x, y - 1, g.dark);
-    s.set(x, y - 2, g.dark);
-    s.set(x - 1, y - 1, g.dark);
-    s.set(x - 2, y - 2, g.dark);
-    s.set(x + 1, y - 1, g.dark);
-    s.set(x + 2, y - 2, g.dark);
+    for (const [dx, dy] of [
+      [0, 0],
+      [0, -1],
+      [0, -2],
+      [0, -3],
+      [-1, 0],
+      [-1, -1],
+      [-2, -2],
+      [-3, -3],
+      [1, 0],
+      [1, -1],
+      [2, -2],
+      [3, -3],
+    ])
+      s.set(x + dx, y + dy, g.dark);
+    s.set(x - 1, y - 2, g.light);
+    s.set(x + 1, y - 2, g.light);
   }
-  for (const [x, y] of [
-    [7, 6],
-    [14, 9],
-    [2, 13],
-    [13, 14],
-  ])
-    s.set(x, y, g.light);
+  s.set(12, 4, g.dark);
+  s.set(11, 3, g.dark);
+  s.set(13, 3, g.dark);
   return s;
 }
 
@@ -6357,29 +6363,28 @@ function wangLut() {
   return WANG_LUT;
 }
 
-/** Cảnh thử: `d` = đường đất, `c` = cát, `s` = đá lát (sân trấn), `n` = nước, `.` = cỏ. Có đường ngang / dọc, ngã rẽ, sân, ao, bãi cát, ô nước lẻ. Mỗi loại ghép góc RIÊNG với chính nó (như bản đồ thật). */
+/** Cảnh thử: `d` = đường đất, `c` = cát, `s` = đá lát (sân trấn), `n` = nước, `.` = cỏ. Có đường ngang / dọc, ngã rẽ, sân, ao, bãi cát, ô nước lẻ, và chỗ các loại CHẠM nhau (đường đất gặp sân đá lát, nước gặp cát: A dặn kiểm). Mỗi loại ghép góc RIÊNG với chính nó (như bản đồ thật), nên giữa hai loại kề nhau luôn có một dải cỏ hẹp, ở bản đang dùng cũng vậy. */
 const CANH_THU_DIA_HINH = [
   "..............",
   ".dddddd..nnn..",
   "......d.nnnnn.",
-  "..ss..d..nnn..",
-  ".ssss.dddd....",
-  ".ssss.d..cc...",
-  "..ss..d.cccc..",
-  "......d..cc.n.",
+  "..ss..d..nnncc",
+  ".ssssddddd.ccc",
+  ".ssss.d...cc..",
+  "..ss..d.......",
+  "......d....n..",
   "..............",
 ];
 const CHU_DIA_HINH = { d: "dat", c: "cat", s: "dalat", n: "nuoc" };
 
+/** Cảnh thử 1x (14 x 9 ô = 224 x 144 px) ghép bằng ô ĐANG DÙNG (`tuLam` = false: cắt từ ảnh tileset của gói theo đúng mặt nạ) hoặc ô TỰ LÀM. */
 /** Tờ mẫu địa hình: trái = ô đang dùng (cắt từ ảnh tileset của gói theo đúng mặt nạ), phải = ô tự làm; cùng một cảnh thử. Phóng `k` lần. */
-function diaHinhSheet(mapId, k = 4) {
+function diaHinhCanh(mapId, tuLam) {
   const rows = CANH_THU_DIA_HINH;
   const H = rows.length;
   const W = rows[0].length;
   const chAt = (x, y) => (y >= 0 && y < H && x >= 0 && x < W ? rows[y][x] : ".");
-  const gap = 4;
-  const sheet = new Surface(W * 16 * 2 + gap, H * 16);
-  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  const out = new Surface(W * 16, H * 16);
   const lut = wangLut();
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
@@ -6398,17 +6403,27 @@ function diaHinhSheet(mapId, k = 4) {
       ].forEach(([dx, dy], i) => {
         if (chAt(x + dx, y + dy) === ch) mask |= 1 << i;
       });
-      if (!kind) {
-        // ô cỏ trơn của gói ở (2, 11)
-        sheet.blit(currentTile(mapId, 2, 11), x * 16, y * 16);
-        sheet.blit(drawGrassTuLam(mapId), W * 16 + gap + x * 16, y * 16);
-        continue;
+      let tile;
+      if (!kind)
+        tile = tuLam ? drawGrassTuLam(mapId) : currentTile(mapId, 2, 11); // ô cỏ trơn của gói ở (2, 11)
+      else if (tuLam) tile = drawTerrainTileTuLam(mapId, mask, kind);
+      else {
+        const [lc, lr] = lut[matNaChuan(mask)];
+        const [bc, br] = LOAI_DIA_HINH[kind];
+        tile = currentTile(mapId, bc + lc, br + lr);
       }
-      const [lc, lr] = lut[matNaChuan(mask)];
-      const [bc, br] = LOAI_DIA_HINH[kind];
-      sheet.blit(currentTile(mapId, bc + lc, br + lr), x * 16, y * 16);
-      sheet.blit(drawTerrainTileTuLam(mapId, mask, kind), W * 16 + gap + x * 16, y * 16);
+      out.blit(tile, x * 16, y * 16);
     }
+  return out;
+}
+function diaHinhSheet(mapId, k = 4) {
+  const cu = diaHinhCanh(mapId, false);
+  const moi = diaHinhCanh(mapId, true);
+  const gap = 4;
+  const sheet = new Surface(cu.w * 2 + gap, cu.h);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  sheet.blit(cu, 0, 0);
+  sheet.blit(moi, cu.w + gap, 0);
   return scaleUp(sheet, k);
 }
 
@@ -11038,6 +11053,35 @@ if (tuLam >= 0) {
           co_goc: [w, h],
           so_khung: 2,
           ngay: "2026-12-05",
+        },
+      ],
+    };
+  }
+  // địa hình tự làm của Lạc Hà (#1827, 2D-3b; A chốt 05/12: đưa vào trang duyệt thành phương án T, CHƯA làm bản đồ khác tới khi người dùng tick): mã MỚI `DH-01`,
+  // hình = cả cảnh thử 224 x 144 (địa hình phải xem theo mảng, không xem từng ô)
+  {
+    const ma = "DH-01";
+    fs.mkdirSync(path.join(dir, ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, ma, "hien-tai.png"), diaHinhCanh("lac_ha", false).toPNG());
+    const moi = diaHinhCanh("lac_ha", true);
+    fs.writeFileSync(path.join(dir, ma, "T.png"), moi.toPNG());
+    manifest.ma[ma] = {
+      doi_tuong: "Địa hình (cỏ, đường đất, cát, đá lát, nước) — Lạc Hà Trấn",
+      hien_tai: {
+        anh: `${ma}/hien-tai.png`,
+        chu_thich:
+          "đang dùng (bộ ô ghép góc của gói Ninja Adventure tô theo vùng), cùng một cảnh thử",
+      },
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${ma}/T.png`,
+          chu_thich:
+            "cảnh thử 14x9 ô: 47 ô mỗi loại sinh từ mặt nạ ghép góc (thay đúng từng ô): mép bo tròn bám lưới, đá lát là gạch so le có mạch vữa, nước viền bọt + gợn sóng, cát có hạt, cỏ có khóm xoè",
+          co_goc: [moi.w, moi.h],
+          so_khung: 1,
+          ngay: "2026-12-06",
         },
       ],
     };

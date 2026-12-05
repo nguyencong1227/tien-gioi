@@ -204,6 +204,80 @@ describe("bốn loại địa hình", () => {
   });
 });
 
+describe("trang duyệt: DH-01 (địa hình Lạc Hà)", () => {
+  const REPO_DIR = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
+  interface Entry {
+    doi_tuong?: string;
+    hien_tai?: { anh: string };
+    phuong_an: {
+      chu: string;
+      anh: string;
+      co_goc: number[];
+      so_khung: number;
+      chu_thich: string;
+    }[];
+  }
+  let dir = "";
+  let made: Record<string, Entry> = {};
+  beforeAll(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-dh-duyet-"));
+    execFileSync(process.execPath, [SCRIPT, "--tu-lam", dir], { stdio: "pipe" });
+    made = (
+      JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8")) as {
+        ma: Record<string, Entry>;
+      }
+    ).ma;
+    return () => fs.rmSync(dir, { recursive: true, force: true });
+  }, 60000);
+
+  it("hien-tai.png và T.png là hai nửa (đang dùng | tự làm) của CÙNG cảnh thử 224 x 144; khai đủ đối tượng, chú thích <= 200 ký tự", () => {
+    const e = made["DH-01"]!;
+    expect(e.doi_tuong).toMatch(/Lạc Hà/);
+    expect(e.hien_tai?.anh).toBe("DH-01/hien-tai.png");
+    expect(e.phuong_an).toHaveLength(1);
+    expect(e.phuong_an[0]).toMatchObject({
+      chu: "T",
+      anh: "DH-01/T.png",
+      co_goc: [224, 144],
+      so_khung: 1,
+    });
+    expect(e.phuong_an[0]!.chu_thich.length).toBeLessThanOrEqual(200);
+    const sheet = img["canh-dia-hinh-mau-truoc-sau"]!;
+    for (const [f, x0] of [
+      ["hien-tai.png", 0],
+      ["T.png", 224 + 4],
+    ] as const) {
+      const p = decode(fs.readFileSync(path.join(dir, "DH-01", f)));
+      expect([p.w, p.h], f).toEqual([224, 144]);
+      // tờ so sánh là hai ảnh này phóng 4 lần: so từng điểm
+      for (let y = 0; y < 144; y += 5)
+        for (let x = 0; x < 224; x += 3)
+          expect(hexAt(sheet, (x0 + x) * 4 + 1, y * 4 + 1), `${f} (${x}, ${y})`).toBe(
+            hexAt(p, x, y),
+          );
+    }
+    expect(sha(decode(fs.readFileSync(path.join(dir, "DH-01", "T.png"))))).not.toBe(
+      sha(decode(fs.readFileSync(path.join(dir, "DH-01", "hien-tai.png")))),
+    );
+  });
+
+  it("tệp TRONG REPO khớp bản sinh từng byte (sửa hình thì chạy lại `node client/scripts/gen-assets.mjs --tu-lam`)", () => {
+    const repo = (
+      JSON.parse(fs.readFileSync(path.join(REPO_DIR, "manifest.json"), "utf-8")) as {
+        ma: Record<string, Entry>;
+      }
+    ).ma;
+    expect(repo["DH-01"]).toEqual(made["DH-01"]);
+    for (const f of ["T.png", "hien-tai.png"])
+      expect(
+        fs
+          .readFileSync(path.join(REPO_DIR, "DH-01", f))
+          .equals(fs.readFileSync(path.join(dir, "DH-01", f))),
+        f,
+      ).toBe(true);
+  });
+});
+
 describe("ghép trên bản đồ", () => {
   /** Lưới đất ngẫu nhiên có hạt cố định (LCG), 24 x 16 ô, ~55 % đất. */
   const W = 24;
@@ -265,8 +339,56 @@ describe("ghép trên bản đồ", () => {
         if (hexAt(g, x, y) === GRASS[1]) dark++;
         if (hexAt(g, x, y) === GRASS[2]) light++;
       }
-    expect(dark).toBeGreaterThanOrEqual(15);
-    expect(light).toBeGreaterThanOrEqual(3);
+    expect(dark).toBeGreaterThanOrEqual(24);
+    expect(light).toBeGreaterThanOrEqual(4);
+    // A dặn giữ CỤM CỎ (không chỉ chấm lẻ): có ít nhất hai khóm, mỗi khóm là một mảng sẫm liền >= 10 điểm (kề cạnh hoặc kề chéo)
+    const seen = new Uint8Array(256);
+    const big: number[] = [];
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        if (hexAt(g, x, y) !== GRASS[1] || seen[y * 16 + x]) continue;
+        let n = 0;
+        const st = [x, y];
+        seen[y * 16 + x] = 1;
+        while (st.length) {
+          const cy = st.pop()!;
+          const cx = st.pop()!;
+          n++;
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = cx + dx;
+              const ny = cy + dy;
+              if (nx < 0 || ny < 0 || nx > 15 || ny > 15 || seen[ny * 16 + nx]) continue;
+              if (hexAt(g, nx, ny) !== GRASS[1]) continue;
+              seen[ny * 16 + nx] = 1;
+              st.push(nx, ny);
+            }
+        }
+        if (n >= 10) big.push(n);
+      }
+    expect(big.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("cảnh thử có chỗ các loại CHẠM nhau (A dặn): trong nửa tự làm, dọc đường biên giữa ô đường đất và ô đá lát kề nhau không có điểm đất chạm thẳng điểm đá (luôn cách nhau bằng cỏ)", () => {
+    const s = img["canh-dia-hinh-mau-truoc-sau"]!;
+    // nửa phải bắt đầu ở x = (14 * 16 + 4) * 4; ô đá lát (4, 4) kề ô đất (5, 4): xét hai cột điểm sát biên chung, lấy mẫu giữa mỗi điểm phóng 4 lần
+    const ox = (14 * 16 + 4) * 4;
+    const at = (tx: number, px: number, py: number) =>
+      hexAt(s, ox + (tx * 16 + px) * 4 + 1, (4 * 16 + py) * 4 + 1);
+    const STONE = [0xb9a98a, 0x9d8c70, 0xd9ccb0, 0xe9dfc7];
+    let stone = 0;
+    let dirt = 0;
+    for (let py = 0; py < 16; py++) {
+      for (let px = 0; px < 16; px++) {
+        if (STONE.includes(at(4, px, py))) stone++;
+        if (DIRT.includes(at(5, px, py))) dirt++;
+      }
+      // sát biên chung: cột 15 của ô đá và cột 0 của ô đất đều là cỏ
+      expect(GRASS, `đá, hàng ${py}`).toContain(at(4, 15, py));
+      expect(GRASS, `đất, hàng ${py}`).toContain(at(5, 0, py));
+    }
+    expect(stone).toBeGreaterThanOrEqual(80);
+    expect(dirt).toBeGreaterThanOrEqual(60);
   });
 
   it("tất định: chạy lại ra đúng từng byte; tờ cảnh thử gồm hai nửa (đang dùng | tự làm) của cảnh 14 x 9 ô, phóng 4 lần", () => {

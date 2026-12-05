@@ -541,6 +541,24 @@
         }
       ]
     },
+    "DH-01": {
+      "doi_tuong": "Địa hình (cỏ, đường đất, cát, đá lát, nước) — Lạc Hà Trấn",
+      "hien_tai": {
+        "anh": "DH-01/hien-tai.png",
+        "chu_thich": "đang dùng (bộ ô ghép góc của gói Ninja Adventure tô theo vùng), cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-01/T.png",
+          "chu_thich": "cảnh thử 14x9 ô: 47 ô mỗi loại sinh từ mặt nạ ghép góc (thay đúng từng ô): mép bo tròn bám lưới, đá lát là gạch so le có mạch vữa, nước viền bọt + gợn sóng, cát có hạt, cỏ có khóm xoè",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-06"
+        }
+      ]
+    },
     "NPC-01": {
       "phuong_an": [
         {
