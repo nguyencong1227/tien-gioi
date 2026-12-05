@@ -78,6 +78,17 @@ const CASES = [
   ["suong_van_ngoa", "VP-101", 0x1c2e38],
   ["giao_anh_ngoa", "VP-107", 0x0c141c],
   ["tuyet_hanh_ngoa", "VP-114", 0x1c2a44],
+  ["tho_nguyet_boi", "VP-086", 0x3a3626],
+  ["mang_tinh_boi", "VP-088", 0x16240f],
+  ["suong_linh_boi", "VP-100", 0x1c2e38],
+  ["giao_chau_boi", "VP-104", 0x0c141c],
+  ["han_tinh_boi", "VP-109", 0x1c3048],
+  ["ho_than_an", "VP-096", 0x1a2634],
+  ["hap_linh_chau", "VP-094", 0x1e1838],
+  ["xich_diem_an", "VP-103", 0x3a0c0c],
+  ["han_bang_an", "VP-093", 0x1c3048],
+  ["dinh_tam_chung", "VP-115", 0x33260c],
+  ["phong_hanh_boi", "VP-112", 0x16302a],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -668,6 +679,90 @@ describe("hài tự làm (năm đôi tới Nguyên Anh): cùng dáng nghiêng m�
     for (const y of [7, 10, 13])
       expect(count(p, 0x2f5f9a, [y, y + 1]), `dây ${y}`).toBeGreaterThanOrEqual(4);
     expect(count(p, 0xeaf6ff, [20, 20])).toBe(3);
+  });
+});
+
+const KEEP_SHAPE = [
+  ["tho_nguyet_boi", 0x3a3626],
+  ["mang_tinh_boi", 0x16240f],
+  ["suong_linh_boi", 0x1c2e38],
+  ["giao_chau_boi", 0x0c141c],
+  ["han_tinh_boi", 0x1c3048],
+  ["ho_than_an", 0x1a2634],
+  ["hap_linh_chau", 0x1e1838],
+  ["xich_diem_an", 0x3a0c0c],
+  ["han_bang_an", 0x1c3048],
+  ["dinh_tam_chung", 0x33260c],
+  ["phong_hanh_boi", 0x16302a],
+] as const;
+
+describe("ngọc bội + pháp bảo tự làm: GIỮ dáng riêng từng món của hình đang dùng, thêm khối + viền", () => {
+  /** Thân của bản đang dùng: điểm gần đặc (alpha >= 200) cách mép từ 2 px. */
+  const oldBody = (id: string, x: number, y: number) =>
+    x >= 2 && y >= 2 && x <= 21 && y <= 21 && alphaAt(cu(id), x, y) >= 200;
+
+  it.each(KEEP_SHAPE)(
+    "%s: thân bản mới = ĐÚNG thân bản đang dùng (từng điểm), viền nằm ngoài thân",
+    (id, out) => {
+      const p = moi(id);
+      let body = 0;
+      for (let y = 0; y < 24; y++)
+        for (let x = 0; x < 24; x++) {
+          const isBody = solid(p, x, y) && hexAt(p, x, y) !== out;
+          expect(isBody, `${x},${y}`).toBe(oldBody(id, x, y));
+          if (isBody) body++;
+        }
+      expect(body).toBeGreaterThan(60);
+    },
+  );
+
+  it.each(KEEP_SHAPE)(
+    "%s: có khối: mép trên-trái sáng hơn màu gốc, mép dưới-phải tối hơn (sáng từ trên-trái); bên trong giữ màu gốc",
+    (id, out) => {
+      const p = moi(id);
+      const c = cu(id);
+      const lum = (h: number) => ((h >> 16) & 255) + ((h >> 8) & 255) + (h & 255);
+      let lit = 0;
+      let dark = 0;
+      let same = 0;
+      for (let y = 2; y <= 21; y++)
+        for (let x = 2; x <= 21; x++) {
+          if (!oldBody(id, x, y)) continue;
+          const d = lum(hexAt(p, x, y)) - lum(hexAt(c, x, y));
+          const openBelow = !oldBody(id, x, y + 1) || !oldBody(id, x + 1, y);
+          const openAbove = !oldBody(id, x, y - 1) || !oldBody(id, x - 1, y);
+          if (openBelow) {
+            expect(d, `tối ${x},${y}`).toBeLessThanOrEqual(0);
+            dark++;
+          } else if (openAbove) {
+            expect(d, `sáng ${x},${y}`).toBeGreaterThanOrEqual(0);
+            lit++;
+          } else {
+            expect(hexAt(p, x, y), `giữa ${x},${y}`).toBe(hexAt(c, x, y));
+            same++;
+          }
+        }
+      expect(lit).toBeGreaterThan(5);
+      expect(dark).toBeGreaterThan(8);
+      expect(same).toBeGreaterThan(20);
+      expect(count(p, out)).toBeGreaterThan(30);
+    },
+  );
+
+  it("dáng vẫn riêng từng món: mười MẶT NẠ khác nhau; riêng hai ấn vuông (Xích Diễm / Hàn Băng) cùng khung ấn như bản đang dùng, khác nhau ở hình khắc + màu", () => {
+    const mask = (id: string) => {
+      const p = moi(id);
+      let m = "";
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) m += solid(p, x, y) ? "1" : "0";
+      return m;
+    };
+    expect(new Set(KEEP_SHAPE.map(([id]) => mask(id))).size).toBe(KEEP_SHAPE.length - 1);
+    expect(mask("xich_diem_an")).toBe(mask("han_bang_an"));
+    expect(sha(moi("xich_diem_an"))).not.toBe(sha(moi("han_bang_an")));
+    // hình khắc khác nhau thật: lửa có lõi vàng nhạt, hoa tuyết có nét trắng
+    expect(count(moi("xich_diem_an"), 0xfff0d0)).toBeGreaterThanOrEqual(6);
+    expect(count(moi("han_bang_an"), 0xfff0d0)).toBe(0);
+    expect(count(moi("han_bang_an"), 0xffffff)).toBeGreaterThanOrEqual(12);
   });
 });
 

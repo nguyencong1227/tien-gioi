@@ -6409,6 +6409,61 @@ const VAT_PHAM_TU_LAM = {
     chu_thich:
       "hài tuyết 24x24: thân lam băng ba tông, miệng hài lông dày hai tầng, dây buộc lam sẫm trên ống, đế dày có ba đinh băng; viền tối",
   },
+  tho_nguyet_boi: {
+    ma: "VP-086",
+    chu_thich:
+      "ngọc bội trăng khuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  mang_tinh_boi: {
+    ma: "VP-088",
+    chu_thich:
+      "bài ngọc khắc rắn uốn 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  suong_linh_boi: {
+    ma: "VP-100",
+    chu_thich:
+      "ngọc thoi khắc hoa tuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  giao_chau_boi: {
+    ma: "VP-104",
+    chu_thich:
+      "ngọc giọt châu 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  han_tinh_boi: {
+    ma: "VP-109",
+    chu_thich:
+      "ngọc sao băng sáu cánh 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  ho_than_an: {
+    ma: "VP-096",
+    chu_thich:
+      "pháp bảo tấm khiên 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  hap_linh_chau: {
+    ma: "VP-094",
+    chu_thich:
+      "pháp bảo viên châu xoáy trên đế 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  xich_diem_an: {
+    ma: "VP-103",
+    chu_thich:
+      "pháp bảo ấn vuông khắc lửa 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  han_bang_an: {
+    ma: "VP-093",
+    chu_thich:
+      "pháp bảo ấn vuông khắc hoa tuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  dinh_tam_chung: {
+    ma: "VP-115",
+    chu_thich:
+      "pháp bảo quả chuông 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  phong_hanh_boi: {
+    ma: "VP-112",
+    chu_thich:
+      "pháp bảo mặt dây khắc vệt gió 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
 };
 
 /** Lưỡi kiếm chéo dưới-trái -> trên-phải (cùng hướng với icon đang dùng): mặt trên-trái `hi`, mặt dưới-phải `lo`, sống kiếm `spine`; `wide` nới bản lưỡi về phía trên-trái (px). */
@@ -6479,12 +6534,50 @@ function haiTuLam(s, main, sole) {
   s.rect(7, 19, 14, 1, sole);
 }
 
+/** Ngọc bội + pháp bảo đã có HÌNH RIÊNG từng món (B vẽ, #590 / M7.4): bản tự làm GIỮ dáng đó, chỉ thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối + bóng như mọi icon tự làm. */
+const NGOC_PHAP_BAO_TU_LAM = {
+  tho_nguyet_boi: 0x3a3626,
+  mang_tinh_boi: 0x16240f,
+  suong_linh_boi: 0x1c2e38,
+  giao_chau_boi: 0x0c141c,
+  han_tinh_boi: 0x1c3048,
+  ho_than_an: 0x1a2634,
+  hap_linh_chau: 0x1e1838,
+  xich_diem_an: 0x3a0c0c,
+  han_bang_an: 0x1c3048,
+  dinh_tam_chung: 0x33260c,
+  phong_hanh_boi: 0x16302a,
+};
+
+/**
+ * Dựng thân đặc từ icon đang dùng: bỏ bóng đổ và mọi điểm bán trong suốt (quầng, vòng linh khí), bỏ hai hàng / cột sát mép (chừa chỗ cho viền),
+ * rồi tạo khối: điểm thân có láng giềng TRÊN hoặc TRÁI trống thì sáng lên, có láng giềng DƯỚI hoặc PHẢI trống thì tối đi (sáng từ trên-trái).
+ */
+function khoiTuHinhDangDung(id) {
+  const cu = drawItemIcon(id);
+  const s = new Surface(24, 24);
+  const body = (x, y) => x >= 2 && y >= 2 && x <= 21 && y <= 21 && cu.data[cu.idx(x, y) + 3] >= 200;
+  for (let y = 2; y <= 21; y++)
+    for (let x = 2; x <= 21; x++) {
+      if (!body(x, y)) continue;
+      const i = cu.idx(x, y);
+      const hex = (cu.data[i] << 16) | (cu.data[i + 1] << 8) | cu.data[i + 2];
+      const lit = !body(x, y - 1) || !body(x - 1, y);
+      const dark = !body(x, y + 1) || !body(x + 1, y);
+      s.set(x, y, dark ? shadeHex(hex, 0.62) : lit ? shadeHex(hex, 1.4) : hex);
+    }
+  return s;
+}
+
 /** Icon vật phẩm tự làm (id lạ thì trả về bản đang dùng để tờ so sánh không vỡ). */
 function drawItemIconTuLam(id) {
   if (!VAT_PHAM_TU_LAM[id]) return drawItemIcon(id);
-  const s = new Surface(24, 24);
+  let s = new Surface(24, 24);
   let ink;
-  if (id === "hoi_huyet_dan") {
+  if (NGOC_PHAP_BAO_TU_LAM[id]) {
+    ink = NGOC_PHAP_BAO_TU_LAM[id];
+    s = khoiTuHinhDangDung(id);
+  } else if (id === "hoi_huyet_dan") {
     ink = 0x3a0f0d;
     // khối cầu: tông theo hướng sáng trên-trái, tính từng điểm rồi lượng tử hoá thành bốn tông (không chuyển màu mịn: giữ nét pixel)
     const cx = 11.5;
@@ -12187,7 +12280,7 @@ if (xemThu >= 0) {
   for (const [name, n] of [
     ["vat-pham-mau-truoc-sau.png", 10],
     ["trang-bi-kim-dan-truoc-sau.png", 12],
-    ["hai-truoc-sau.png", 5],
+    ["hai-ngoc-boi-phap-bao-truoc-sau.png", 16],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());
