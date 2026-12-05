@@ -663,20 +663,42 @@ describe("trang bị ba bộ Kim Đan + bộ Nguyên Anh tự làm (kiếm / ph�
     expect(count(p, 0xffffff, [18, 18])).toBeGreaterThanOrEqual(4);
     expect(count(p, 0xffffff, [21, 21])).toBe(1);
   });
-  it("Quy Tức Phù: MAI RÙA bầu dục đặc có khe tối chia ô (không phải vòng rỗng đọc thành số 0, không phải ba ô rời đọc thành mặt người), bốn chân nhú hai bên", () => {
+  it("Quy Tức Phù: CON RÙA nhìn từ trên (mai có MỘT ô mai giữa sáng viền khe tối, đầu nhú trên mai, đuôi dưới mai, bốn chân hai bên); không còn khe chữ thập chia bốn (đọc ra cỏ bốn lá)", () => {
     const p = moi("quy_tuc_phu");
     const R = 0xc9d36a;
-    expect(count(p, R, [9, 16])).toBeGreaterThanOrEqual(20);
-    const [l, r] = halves(p, R, [9, 16]);
-    expect(Math.abs(l - r - (count(p, R, [9, 16]) % 2))).toBeLessThanOrEqual(6);
-    // khe mai: một khe ngang liền qua giữa mai + khe dọc bên dưới
-    expect(count(p, 0x4b5840, [12, 12])).toBeGreaterThanOrEqual(7);
-    expect(count(p, 0x4b5840, [13, 15])).toBeGreaterThanOrEqual(3);
-    expect(count(p, 0x4b5840, [10, 11])).toBeGreaterThanOrEqual(4);
-    // tâm mai KHÔNG rỗng (không thành số 0): điểm giữa là khe, hai bên là mai
-    expect(hexAt(p, 10, 13)).toBe(R);
-    expect(hexAt(p, 14, 13)).toBe(R);
-    expect(halves(p, 0x8fb85a)).toEqual([2, 2]);
+    const KHE = 0x4b5840;
+    const O = 0xf0f6c0;
+    const DA = 0x8fb85a;
+    // ô mai giữa: khối sáng 3x2 liền, bao kín bởi khe tối (mọi láng giềng 8 hướng của ô sáng là khe hoặc ô sáng)
+    expect(count(p, O)).toBe(6);
+    for (let y = 12; y <= 13; y++)
+      for (let x = 11; x <= 13; x++) {
+        expect(hexAt(p, x, y), `ô ${x},${y}`).toBe(O);
+        for (const [dx, dy] of [
+          [-1, -1],
+          [0, -1],
+          [1, -1],
+          [-1, 0],
+          [1, 0],
+          [-1, 1],
+          [0, 1],
+          [1, 1],
+        ])
+          expect([O, KHE], `quanh ${x},${y}`).toContain(hexAt(p, x + dx!, y + dy!));
+      }
+    // vành mai bao ngoài khe, cả hai nửa
+    const [l, r] = halves(p, R, [10, 15]);
+    expect(l).toBeGreaterThanOrEqual(5);
+    expect(r).toBeGreaterThanOrEqual(5);
+    // KHÔNG còn khe chữ thập: tâm mai (12, 12) không phải khe, khe không chạy suốt cột 12 lẫn suốt hàng 12
+    expect(hexAt(p, 12, 12)).not.toBe(KHE);
+    // đầu ở trên mai (hàng 8-9), đuôi ngay dưới mai (12, 16), bốn chân: hai trái hai phải, hai trên hai dưới
+    expect(count(p, DA, [8, 9])).toBeGreaterThanOrEqual(5);
+    expect(hexAt(p, 12, 16)).toBe(DA);
+    expect(halves(p, DA, [10, 10])).toEqual([1, 1]);
+    expect(halves(p, DA, [15, 15])).toEqual([1, 1]);
+    // đầu hẹp hơn mai
+    expect(count(p, DA, [9, 9])).toBeLessThan(count(p, R, [10, 10]) + count(p, 0xe6ee9a, [10, 10]));
   });
   it("Giao Long Phù: hai sừng NẰM TRONG thẻ ngay trên đầu giao (không chĩa ra ngoài góc thẻ), thân giao gấp khúc (mỗi hàng một điểm), hạt treo là giọt huyết đỏ; dây KHÔNG đỏ", () => {
     const p = moi("giao_long_phu");
@@ -933,11 +955,8 @@ const KEEP_NL = [
   ["manh_ao_liet_duong", 0x3a0c0c],
   ["manh_so_tran", 0x3a2c12],
 ] as const;
-/** Bộ Thiên Lang (Hóa Thần): áo + kiếm giữ dáng riêng của hình đang dùng (phù vẽ lại trên khung thẻ rộng, có ca riêng). */
-const KEEP_TL = [
-  ["bao_huyet_nguyet", 0x2a0f0c],
-  ["kiem_nanh_nguyet", 0x1a2230],
-] as const;
+/** Bộ Thiên Lang (Hóa Thần): áo giữ dáng riêng của hình đang dùng (kiếm + phù vẽ lại, có ca riêng). */
+const KEEP_TL = [["bao_huyet_nguyet", 0x2a0f0c]] as const;
 const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL, ...KEEP_TL] as const;
 
 /** Món SÁNG MÀU bị nhạt trên ô túi thật (B soi ảnh thật ở #1868): vùng bên trong thân được tối đi một nấc (cùng luật với `MAT_TOI_TU_LAM` của `gen-assets.mjs`). */
@@ -1028,7 +1047,16 @@ describe("bộ Thiên Lang tự làm (VP-157 / 158 / 159)", () => {
     expect(halves(p, E, [12, 13])).toEqual([2, 2]);
     expect(count(p, E, [12, 12])).toBe(2);
     expect(count(p, E, [13, 13])).toBe(2);
-    expect(hexAt(p, 12, 15)).toBe(E);
+    // mũi ở CHÓT mõm; mõm dài thu nhọn dần 5 - 3 - 1 (hàng 14 / 15 / 16), không cụt như mặt mèo
+    expect(hexAt(p, 12, 16)).toBe(E);
+    // (tính cả điểm bóng má phải 0xc4dcd6)
+    const wm = (y: number) => w(y) + count(p, 0xc4dcd6, [y, y]);
+    expect([wm(14), wm(15), wm(16)]).toEqual([5, 3, 1]);
+    // tai HẠ ra hai bên: chóp tai ở cột 8 và 16 (xa trục 4 px), lông má chĩa ngang ở hàng 13
+    expect(hexAt(p, 8, 9)).toBe(F);
+    expect(hexAt(p, 16, 9)).toBe(F);
+    expect(hexAt(p, 8, 13)).toBe(F);
+    expect(hexAt(p, 16, 13)).toBe(F);
     // mảnh hồn tinh: hình thoi (1 - 3 - 1 điểm thân ở hàng 19 / 20 / 21), không có tua đỏ dưới hàng 18
     const than = (y: number) => {
       let n = 0;
@@ -1037,6 +1065,54 @@ describe("bộ Thiên Lang tự làm (VP-157 / 158 / 159)", () => {
     };
     expect([than(19), than(20), than(21)]).toEqual([1, 3, 1]);
     expect(count(p, 0xb3261e, [19, 23])).toBe(0);
+  });
+  it("Kiếm Nanh Trăng: LƯỠI MẢNH cong (bề dày thân theo hàng ngang <= 4 px ở mọi hàng của lưỡi, không phình giữa như lông vũ), mũi ở trên-phải, CHẮN TAY vàng vắt ngang gốc lưỡi, núm chuôi vàng ở dưới-trái", () => {
+    const p = moi("kiem_nanh_nguyet");
+    const INK = 0x1a2230;
+    const BLADE = [0xdfe6f2, 0xffffff, 0x8a96aa];
+    // lưỡi: mỗi hàng 5..12 có thân lưỡi, đoạn liền dài nhất không quá 5 px (bản giữ dáng cũ phình tới 7-8 px)
+    for (let y = 5; y <= 12; y++) {
+      let run = 0;
+      let best = 0;
+      for (let x = 0; x < 24; x++) {
+        run = solid(p, x, y) && BLADE.includes(hexAt(p, x, y)) ? run + 1 : 0;
+        best = Math.max(best, run);
+      }
+      expect(best, `lưỡi hàng ${y}`).toBeGreaterThanOrEqual(1);
+      expect(best, `lưỡi hàng ${y}`).toBeLessThanOrEqual(5);
+    }
+    // cong: lưỡi ở hàng 5 nằm bên phải, ở hàng 12 nằm bên trái (mũi trên-phải)
+    const cx = (y: number) => {
+      let sx = 0;
+      let n = 0;
+      for (let x = 0; x < 24; x++)
+        if (BLADE.includes(hexAt(p, x, y)) && solid(p, x, y)) {
+          sx += x;
+          n++;
+        }
+      return sx / n;
+    };
+    expect(cx(5)).toBeGreaterThan(cx(12) + 5);
+    // chắn tay vàng: vắt chéo qua gốc lưỡi, trải >= 4 cột và >= 4 hàng
+    const G = 0xe8c25a;
+    let x0 = 24;
+    let x1 = -1;
+    let y0 = 24;
+    let y1 = -1;
+    for (let y = 13; y <= 19; y++)
+      for (let x = 4; x <= 11; x++)
+        if (hexAt(p, x, y) === G) {
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          y0 = Math.min(y0, y);
+          y1 = Math.max(y1, y);
+        }
+    expect(x1 - x0).toBeGreaterThanOrEqual(3);
+    expect(y1 - y0).toBeGreaterThanOrEqual(3);
+    // núm chuôi vàng ở góc dưới-trái, chuôi sẫm nối chắn tay với núm
+    expect(count(p, G, [20, 21])).toBeGreaterThanOrEqual(2);
+    expect(count(p, 0x3a4658)).toBeGreaterThanOrEqual(4);
+    expect(count(p, INK)).toBeGreaterThan(30);
   });
   it("áo + kiếm Thiên Lang: hai dáng khác nhau, khác hẳn bản đang dùng (có viền + khối)", () => {
     expect(maskOf(moi("bao_huyet_nguyet"))).not.toBe(maskOf(moi("kiem_nanh_nguyet")));
