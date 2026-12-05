@@ -364,6 +364,19 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "T-03": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-03/T.png",
+          "chu_thich": "trùm sư tử băng 88x80: thân lam thẫm lưng sáng gầm tối, bốn chân cột có vuốt băng, hai hàng gai tinh thể dọc lưng, bờm tinh thể toả tia, mão băng ba mũi, mắt lam phát sáng, hai nanh, râu băng, đuôi túm băng, hàn khí + sương dưới chân; viền tối; hai nhịp",
+          "co_goc": [88, 80],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }
