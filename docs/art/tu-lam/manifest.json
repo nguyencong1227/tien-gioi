@@ -286,6 +286,58 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "Q-07": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-07/T.png",
+          "chu_thich": "sói băng 48x44 lam nhạt: lưng sẫm bụng sáng, gai băng dọc sống lưng cao dần về gáy, mắt lam sáng dưới mày tối, bốn chân chếch lệch pha, sương lạnh dưới chân, viền tối; hai nhịp đi",
+          "co_goc": [48, 44],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "Q-08": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-08/T.png",
+          "chu_thich": "chim săn lông thép bạc xám 44x44: ba lông cánh dựng như lưỡi dao có sống sáng, mào gáy nhọn, mỏ quặp + vuốt vàng kim, mắt vàng dưới mày tối, vệt gió sau cánh, viền tối; hai nhịp (cánh nhấp, chân đổi)",
+          "co_goc": [44, 44],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "Q-09": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-09/T.png",
+          "chu_thich": "voi xương 56x52: lồng sườn hở thấy khoang tối, gai đốt sống, xương chậu + bả vai nổi khối, chân cột có khớp gối, sọ có hốc mắt than hồng + hốc mũi, vòi từng đốt, hai ngà cong, tuyết phủ lưng; viền tối",
+          "co_goc": [56, 52],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "Q-10": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-10/T.png",
+          "chu_thich": "sẻ độc 36x36 lông lục thẫm: lưng sẫm bụng vàng nhạt, cánh xếp có vạch sáng + lông cánh vểnh, mào gáy, mỏ cam, mắt đỏ dưới mày tối, túi độc tím phập phồng ở cổ (quầng tím), giọt độc; viền tối",
+          "co_goc": [36, 36],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }

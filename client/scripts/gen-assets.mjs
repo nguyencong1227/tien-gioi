@@ -3395,10 +3395,117 @@ function drawBeastLeg(s, x, top, foot, wTop, wBot, lift, col, pawCol, lean = 0) 
   s.rect(Math.round(xb - wBot / 2), y1 - 1, wBot + 1, 2, pawCol);
 }
 
+/**
+ * Sói TỰ LÀM 48x44 (cùng khung, đường chân, hai nhịp với `drawWolf`), tham số hoá bằng CHÍNH bảng `WOLF_PALETTES` của bản đang dùng: loài nào khác loài nào ở bảng màu,
+ * dạng bờm (`spike` gai băng / `tuft` chỏm lông / `flame` lửa / `wind` lưỡi gió), dấu trán và hạt dưới chân. Dáng theo Hôi Lang tự làm (Q-02): lưng sẫm bụng sáng, hông + ngực nổi khối,
+ * bốn chân chếch lệch pha, viền tối. Mới đăng ký Hàn Lang (Q-07); sáu sói Lang Hoang dùng lại hàm này khi tới lượt.
+ */
+function drawWolfTuLam(step, p) {
+  const a = step % 2 === 1;
+  const bob = a ? 1 : 0;
+  const OUT = shadeHex(p.ear, 0.3);
+  const BACK = shadeHex(p.body, 0.72);
+  const MID = p.body;
+  const LIGHT = p.fur;
+  const BELLY = p.belly;
+  const s = new Surface(48, 44);
+  s.ellipse(24, 38, 16, 4, 0x000000, 65);
+  // hạt dưới chân theo loài (bán trong: vẽ TRƯỚC thân để không pha lên viền)
+  if (p.ground === "frost") {
+    s.ellipse(22, 37.6, 15, 1.6, p.groundColor, 70);
+    s.circle(13, 37, 2.6, p.groundColor, 100);
+    s.circle(31, 38, 2.8, p.groundColor, 90);
+    s.set(8, 34 + bob, p.groundColor, 230);
+    s.set(40, 35 - bob, p.groundColor, 230);
+    s.set(24, 40, p.groundColor, 220);
+  } else if (p.ground === "dust") {
+    s.circle(12, 38, 2, p.groundColor, 100);
+    s.circle(33, 38.4, 2, p.groundColor, 100);
+  } else if (p.ground === "ember" || p.ground === "blood" || p.ground === "mote") {
+    s.circle(14, 38, 1.4, p.groundColor, 170);
+    s.circle(30, 39, 1.6, p.groundColor, 150);
+    s.set(22, 40 - bob, p.groundColor, 230);
+  } else if (p.ground === "wind") {
+    s.line(4, 33, 12, 33, p.groundColor, 1, 150);
+    s.line(1, 37, 9, 37, p.groundColor, 1, 110);
+  }
+  // đuôi bông cụp chếch xuống, chóp sáng
+  const ty = a ? 1 : -1;
+  s.ellipse(8.4, 24 + ty, 5.4, 3.2, p.tail);
+  s.ellipse(7, 23 + ty, 4, 1.7, MID);
+  s.ellipse(4.2, 25.6 + ty, 2.4, 1.8, p.tailTip);
+  // hai chân bên kia (tối)
+  drawBeastLeg(s, 15, 28, 36, 4.6, 2.2, a ? 0 : 2, p.legD, p.legD, a ? -2 : 2.4);
+  drawBeastLeg(s, 31, 28, 36, 4.6, 2.2, a ? 2 : 0, p.legD, p.legD, a ? 2.6 : -2);
+  // thân: khối giữa, lưng sẫm, bụng sáng; hông sau tròn
+  s.ellipse(22, 25 + bob, p.heavy ? 13 : 12, p.heavy ? 7.4 : 6.6, MID);
+  s.ellipse(21, 21.8 + bob, 10.6, 3, BACK);
+  s.ellipse(22.6, 29.4 + bob, 8.4, 2.2, BELLY);
+  s.ellipse(13.6, 25 + bob, 5.4, 5.8, MID);
+  s.ellipse(13, 22.6 + bob, 4.2, 2.6, BACK);
+  // ngực + bờm cổ sáng
+  s.ellipse(30.6, 24 + bob, 6, 6.8, LIGHT);
+  s.ellipse(31.6, 27.6 + bob, 4, 3, BELLY);
+  // bờm dọc sống lưng theo loài (cao dần về phía gáy)
+  const spine = [
+    [16, 0],
+    [20.5, 1],
+    [25, 2],
+    [29.5, 3],
+  ];
+  for (const [x, i] of spine) {
+    const y0 = 20.6 + bob;
+    if (p.mane === "spike") {
+      const hgt = (p.heavy ? 8 : 6) + i;
+      s.tri(x - 2, y0, x + 2, y0, x - 1.2, y0 - hgt, p.maneA);
+      if (p.maneB !== p.maneA)
+        s.tri(x - 1.4, y0 - hgt + 3, x + 0.4, y0 - hgt + 3, x - 1.2, y0 - hgt, p.maneB);
+    } else if (p.mane === "tuft") {
+      s.tri(x - 2, y0, x + 2, y0, x - 1.2, y0 - 2 - (i > 0 ? 1 : 0), p.maneA);
+    } else if (p.mane === "flame") {
+      s.tri(x - 2.6, y0, x + 2.6, y0, x - 0.6 + ty, y0 - 7 - i, p.maneA);
+      s.tri(x - 1.2, y0, x + 1.4, y0, x - 0.4 + ty, y0 - 4 - i, p.maneB);
+    } else if (p.mane === "wind") {
+      s.tri(x - 1, y0, x + 3, y0, x - 8, y0 - 4 - i, p.maneA);
+      s.line(x - 6, y0 - 3 - i, x + 1, y0 - 1, p.maneB, 1);
+    }
+  }
+  // hai chân bên này (sáng), bàn chân sáng
+  drawBeastLeg(s, 17, 29, 36, 5.2, 2.4, a ? 2 : 0, MID, BELLY, a ? 2.4 : -2.4);
+  drawBeastLeg(s, 33, 29, 36, 5.2, 2.4, a ? 0 : 2, LIGHT, BELLY, a ? -2 : 2.6);
+  // đầu: tai nhọn (tai xa tối), sọ, trán sẫm, má sáng, mõm dài, mũi tối
+  const hy = 17 + (a ? 0 : 1);
+  s.tri(31.6, hy - 3, 32.6, hy - 10, 36, hy - 4, p.ear);
+  s.tri(35.4, hy - 3.6, 38, hy - 10.6, 40, hy - 3, MID);
+  s.tri(36.6, hy - 4.2, 38, hy - 8, 39, hy - 4, shadeHex(BELLY, 0.86));
+  s.ellipse(37, hy, p.heavy ? 6.6 : 6, p.heavy ? 5.6 : 5, p.head);
+  s.ellipse(36.4, hy - 2.6, 4.6, 1.8, BACK);
+  s.ellipse(37.6, hy + 2.4, 4, 2, LIGHT);
+  s.tri(39.4, hy - 2, 45, hy + 1.6, 39.4, hy + 3.6, LIGHT);
+  s.tri(39.8, hy + 1.6, 44.4, hy + 2.2, 39.8, hy + 4, BELLY);
+  s.rect(44, hy, 2, 2, OUT);
+  // dấu trên trán
+  if (p.mark && p.mark.kind === "crescent") {
+    s.circle(34.6, hy - 2.6, 2, p.mark.color);
+    s.circle(35.6, hy - 3, 1.7, BACK);
+  } else if (p.mark && p.mark.kind === "scar") {
+    s.line(34, hy - 4, 39, hy + 1, p.mark.color, 1);
+  }
+  // mắt phát sáng dưới mày tối (đốm lõi sáng), nanh
+  s.rect(38, hy - 2, 4, 1, OUT);
+  s.rect(39, hy - 1, 2, 2, p.eyeGlow);
+  s.set(40, hy - 1, p.eyeCore);
+  s.rect(42, hy + 4, 1, 2, p.fang);
+  outlineBody(s, OUT);
+  return s;
+}
+
 function drawMonsterFrameTuLam(id, step) {
   // Nhịp đi hai khung: cặp chân chéo đổi nhau, thân nhún 1 px, đuôi và đầu lệch pha
   const a = step % 2 === 1;
   const bob = a ? 1 : 0;
+  // Hàn Lang (48x44): sói băng lam nhạt, gai băng dọc sống lưng, mắt lam sáng, sương lạnh dưới chân
+  if (id === "han_lang") return drawWolfTuLam(step, WOLF_PALETTES.han_lang);
   if (id === "tho") {
     // Linh Thố (32x32): thỏ trắng ngà nhìn sang phải, tai dài lòng hồng, mắt hồng ngọc, đuôi bông, đốm linh quang ngọc trên trán. Nhịp 0 ngồi thu mình, nhịp 1 bật nhảy
     // (cả thân nhấc 2 px, chân sau duỗi ra sau, chân trước vươn tới) như bản đang dùng nhấc thân ở nhịp lẻ.
@@ -3514,6 +3621,211 @@ function drawMonsterFrameTuLam(id, step) {
     s.set(32, hy - 1, 0xffffff);
     s.set(30, hy - 2, 0x9fe8f5);
     s.set(29, hy - 1, 0x9fe8f5);
+    outlineBody(s, OUT);
+    return s;
+  }
+  if (id === "phong_nha") {
+    // Phong Nha (44x44): chim săn lông thép bạc xám nhìn sang phải, ba lông cánh dựng như lưỡi dao có sống sáng, mào gáy nhọn, mỏ quặp + vuốt vàng kim, mắt vàng dưới mày tối, vệt gió sau cánh
+    const OUT = 0x1d2029;
+    const DARK = 0x6a707c;
+    const MID = 0x9aa0ab;
+    const LIGHT = 0xc9ccd6;
+    const WHITE = 0xeef0f4;
+    const GOLD = 0xe8c25a;
+    const GOLD_D = 0xb08a2a;
+    const s = new Surface(44, 44);
+    s.ellipse(22, 38, 14, 4, 0x000000, 65);
+    const wy = a ? -1 : 1;
+    const sh = a ? -1 : 1;
+    // vệt gió mờ sau cánh (vẽ trước thân để không pha màu lên viền)
+    s.line(1, 13 + wy, 7, 13 + wy, WHITE, 1, 130);
+    s.line(2, 19 - wy, 6, 19 - wy, WHITE, 1, 110);
+    s.line(1, 25 + wy, 5, 25 + wy, WHITE, 1, 90);
+    // cánh bên kia (tối) + đuôi hai lưỡi
+    s.tri(12, 23 + bob, 9, 8 + wy, 21, 19 + bob, DARK);
+    s.tri(5, 31 - wy, 15, 25 + bob, 15, 33 + bob, DARK);
+    s.tri(8, 35, 16, 29 + bob, 17, 34 + bob, MID);
+    s.line(6, 31 - wy, 14, 27 + bob, LIGHT, 1);
+    // chân: ống vàng, bàn vuốt xoè (chân bên kia sẫm hơn, lệch pha)
+    s.rect(18 + sh, 31, 2, 5, GOLD_D);
+    s.rect(16 + sh, 36, 6, 1, GOLD_D);
+    s.rect(24 - sh, 31, 2, a ? 4 : 5, GOLD);
+    s.rect(22 - sh, a ? 35 : 36, 7, 1, GOLD);
+    // thân: lưng sẫm, ngực sáng có vảy lông
+    s.ellipse(22, 24 + bob, 10, 7.4, MID);
+    s.ellipse(17, 20.6 + bob, 6, 3, DARK);
+    s.ellipse(25.4, 25.6 + bob, 6.4, 5.6, LIGHT);
+    s.ellipse(26.4, 26.8 + bob, 4, 3.4, WHITE);
+    for (const [x, y] of [
+      [23, 25],
+      [26, 24],
+      [28, 27],
+      [24, 28],
+      [27, 29],
+    ]) {
+      s.set(x, y + bob, MID);
+      s.set(x + 1, y + 1 + bob, MID);
+    }
+    // cánh bên này: ba lông lưỡi dao xoè như quạt, mép trước có sống sáng, khe tối giữa các lông
+    s.tri(12, 25 + bob, 8, 7 + wy, 19, 20 + bob, MID);
+    s.tri(15, 23 + bob, 14, 4 + wy, 23, 19 + bob, LIGHT);
+    s.tri(19, 21 + bob, 21, 6 + wy, 26, 19 + bob, WHITE);
+    s.line(12, 24 + bob, 8.4, 9 + wy, WHITE, 1);
+    s.line(15.4, 22 + bob, 14.4, 6 + wy, WHITE, 1);
+    s.line(18, 21 + bob, 14.6, 8 + wy, DARK, 1);
+    s.line(22, 20 + bob, 20.6, 9 + wy, MID, 1);
+    // cổ + đầu, mào gáy nhọn, đỉnh đầu sẫm
+    const hy = 16 + (a ? 0 : 1);
+    s.ellipse(28.6, hy + 4, 4.4, 5, LIGHT);
+    s.tri(27, hy - 3, 24.6, hy - 8, 30, hy - 4, DARK);
+    s.tri(28.6, hy - 4, 28, hy - 9.4, 31.4, hy - 4.6, MID);
+    s.circle(31.4, hy, 5.2, LIGHT);
+    s.ellipse(30.4, hy - 3, 4, 1.8, MID);
+    s.ellipse(32, hy + 3, 3, 1.4, WHITE);
+    // mỏ quặp vàng kim, đầu mỏ sẫm
+    s.tri(35, hy - 2.4, 41, hy + 1.6, 35, hy + 3, GOLD);
+    s.tri(38.6, hy + 1, 41, hy + 1.6, 39.4, hy + 5, GOLD_D);
+    s.set(37, hy - 1, GOLD_D);
+    // mắt vàng dưới mày tối
+    s.rect(31, hy - 2, 4, 1, OUT);
+    s.rect(32, hy - 1, 2, 2, 0xffe066);
+    s.set(33, hy, OUT);
+    outlineBody(s, OUT);
+    return s;
+  }
+  if (id === "cot_tuong") {
+    // Cốt Tượng (56x52): voi xương khổng lồ nhìn sang phải: lồng sườn hở thấy khoang tối, cột sống có gai đốt, xương chậu + bả vai nổi khối, bốn chân cột có khớp gối, sọ voi có hốc mắt than hồng,
+    // hốc mũi, vòi xương từng đốt, hai ngà cong; tuyết phủ lưng và đỉnh sọ, đất khô bám bàn chân
+    const OUT = 0x2a2118;
+    const GAP = 0x4a3a2a;
+    const BONE_DD = 0x9a8a6a;
+    const BONE_D = 0xcdbfa0;
+    const BONE = 0xe8dfc8;
+    const BONE_L = 0xf7f0de;
+    const TUSK = 0xfff4d8;
+    const DIRT = 0x8a6a42;
+    const SNOW = 0xffffff;
+    const s = new Surface(56, 52);
+    s.ellipse(28, 47, 22, 5, 0x000000, 70);
+    const ty = a ? 1 : -1;
+    /** Chân cột: ống xương, mép trái sẫm, khớp gối sáng, bàn chân bám đất khô. */
+    const leg = (x, top, lift, c, cD) => {
+      const y1 = 45 - lift;
+      s.rect(x, top, 7, y1 - top + 1, c);
+      s.rect(x, top, 2, y1 - top + 1, cD);
+      s.rect(x - 1, top + 4, 9, 2, c);
+      s.rect(x - 1, y1 - 1, 9, 2, DIRT);
+      s.set(x + 2, y1, cD);
+      s.set(x + 5, y1, cD);
+    };
+    // đuôi xương
+    s.line(8, 25 + bob, 4, 34 + ty, BONE_D, 2);
+    s.circle(4, 35 + ty, 1.8, BONE);
+    // hai chân bên kia (sẫm)
+    leg(13 + (a ? 1 : -1), 35, a ? 0 : 1, BONE_DD, 0x7a6c50);
+    leg(34 + (a ? -1 : 1), 35, a ? 1 : 0, BONE_DD, 0x7a6c50);
+    // lồng sườn: khoang tối, sống lưng, xương sườn cong có mép sáng, xương ức
+    s.ellipse(25, 28 + bob, 17, 9, GAP);
+    s.ellipse(25, 21.4 + bob, 17, 3.2, BONE);
+    s.ellipse(24, 20.6 + bob, 13, 1.2, BONE_L);
+    for (let x = 15; x <= 31; x += 5) {
+      s.line(x, 22 + bob, x + 1.6, 35 + bob, BONE, 2.2);
+      s.line(x - 0.6, 23 + bob, x + 0.8, 34 + bob, BONE_L, 1);
+    }
+    s.line(12, 36 + bob, 37, 36 + bob, BONE_D, 2);
+    // gai đốt sống
+    for (let x = 10; x <= 34; x += 5) s.tri(x, 19 + bob, x + 2, 15 + bob, x + 4, 19 + bob, BONE_L);
+    // xương chậu + bả vai nổi khối
+    s.ellipse(11.6, 27 + bob, 5.2, 7, BONE);
+    s.ellipse(11, 30 + bob, 3.4, 3, BONE_D);
+    s.ellipse(35, 27.4 + bob, 5.4, 7.6, BONE);
+    s.ellipse(35.6, 31 + bob, 3.6, 3, BONE_D);
+    // tuyết phủ lưng
+    s.ellipse(22, 17.6 + bob, 8, 1.5, SNOW);
+    s.ellipse(32, 17.4 + bob, 3, 1.2, SNOW);
+    // hai chân bên này (sáng)
+    leg(19 + (a ? -1 : 1), 36, a ? 1 : 0, BONE, BONE_D);
+    leg(39 + (a ? 1 : -1), 36, a ? 0 : 1, BONE, BONE_D);
+    // sọ voi: tấm xương tai phía sau, vòm sọ sáng, má sẫm, tuyết trên đỉnh
+    const hy = 22 + (a ? 0 : 1);
+    s.ellipse(36.4, hy - 2, 3.6, 5.6, BONE_D);
+    s.ellipse(43, hy, 8.6, 8, BONE);
+    s.ellipse(41.6, hy - 4.4, 5, 2.4, BONE_L);
+    s.ellipse(45.4, hy + 3.6, 4, 3.6, BONE_D);
+    s.ellipse(42, hy - 7.4, 4, 1.3, SNOW);
+    // ngà bên kia (sẫm), vòi xương từng đốt, ngà bên này cong vểnh
+    s.tri(44, hy + 7, 52, hy + 14, 46, hy + 10, BONE_D);
+    for (let i = 0; i < 5; i++)
+      s.circle(
+        50 + i * 0.3,
+        hy + 6.6 + i * 2.6 + (i > 2 ? ty * 0.5 : 0),
+        1.7,
+        i % 2 ? BONE_D : BONE,
+      );
+    s.tri(41, hy + 5.6, 53, hy + 10, 42, hy + 8.6, TUSK);
+    s.tri(49, hy + 8.4, 53.4, hy + 7, 53, hy + 10, TUSK);
+    // hốc mắt than hồng, hốc mũi
+    s.circle(45, hy - 1, 3, 0x3a2a1c);
+    s.rect(44, hy - 2, 2, 2, 0xff5a3a);
+    s.set(45, hy - 2, 0xffb080);
+    s.ellipse(49.4, hy + 2, 1.5, 2.2, 0x3a2a1c);
+    outlineBody(s, OUT);
+    return s;
+  }
+  if (id === "doc_tuoc") {
+    // Độc Tước (36x36): sẻ độc nhỏ nhìn sang phải: lông lục thẫm lưng sẫm, bụng vàng nhạt, cánh xếp có vạch sáng + hai lông cánh vểnh, mào gáy, mỏ cam, mắt đỏ dưới mày tối,
+    // túi độc tím phập phồng ở cổ họng (quầng tím mờ), giọt độc xanh trước mỏ
+    const OUT = 0x16241a;
+    const DARK = 0x3f6e34;
+    const MID = 0x5f9a4a;
+    const LIGHT = 0x86bf66;
+    const BELLY = 0xd7e89a;
+    const BELLY_D = 0xb4c877;
+    const ORANGE = 0xe8a33a;
+    const ORANGE_D = 0xb8772a;
+    const SAC = 0x9a5fc8;
+    const s = new Surface(36, 36);
+    s.ellipse(18, 31, 11, 3, 0x000000, 60);
+    const wy = a ? -1 : 1;
+    const sh = a ? -1 : 1;
+    const hy = 12 + (a ? 0 : 1);
+    // quầng tím của túi độc + giọt độc (bán trong: vẽ trước thân để không pha lên viền)
+    s.circle(26.6, hy + 6.4, a ? 5 : 4.2, 0xbf8aff, 80);
+    s.circle(32.4, hy + 9 + (a ? 1 : 0), 1.1, 0x8fe35a, 220);
+    // đuôi hai lớp
+    s.tri(3, 24 - wy, 12, 19 + bob, 12, 26 + bob, DARK);
+    s.tri(5, 27, 12, 22 + bob, 13, 27 + bob, MID);
+    // chân mảnh màu cam, bàn chân xoè (chân bên kia sẫm, lệch pha)
+    s.rect(15 + sh, 25, 1, 4, ORANGE_D);
+    s.rect(13 + sh, 29, 4, 1, ORANGE_D);
+    s.rect(20 - sh, 25, 1, a ? 3 : 4, ORANGE);
+    s.rect(19 - sh, a ? 28 : 29, 4, 1, ORANGE);
+    // thân tròn: lưng sẫm, bụng vàng nhạt có bóng dưới
+    s.ellipse(17.6, 19.4 + bob, 9, 6.6, MID);
+    s.ellipse(20, 21.8 + bob, 6.4, 4.2, BELLY);
+    s.ellipse(19, 24.2 + bob, 4.4, 1.3, BELLY_D);
+    // cánh xếp bên sườn + hai lông cánh vểnh, vạch sáng trên cánh
+    s.tri(8, 19 + bob, 5, 10 + wy, 15, 16 + bob, DARK);
+    s.tri(11, 18 + bob, 11, 8 + wy, 18, 15 + bob, 0x4f8640);
+    s.ellipse(12.6, 19 + bob, 5, 3.2, DARK);
+    s.line(9, 18 + bob, 6, 12 + wy, LIGHT, 1);
+    s.line(9, 20 + bob, 16, 18.4 + bob, LIGHT, 1);
+    // đầu: mào gáy, đỉnh đầu sẫm, má sáng
+    s.tri(21, hy - 3, 20, hy - 8, 24, hy - 4, DARK);
+    s.circle(25.4, hy, 4.8, MID);
+    s.ellipse(24.4, hy - 3, 3.4, 1.6, DARK);
+    s.ellipse(26, hy + 2, 3, 1.6, LIGHT);
+    // mỏ cam ngắn nhọn
+    s.tri(29, hy - 1.6, 33.4, hy + 0.6, 29, hy + 2.6, ORANGE);
+    s.set(31, hy + 1, ORANGE_D);
+    // túi độc tím phập phồng ở cổ họng, đốm sáng
+    s.circle(26.6, hy + 6.4, a ? 3 : 2.5, SAC);
+    s.set(26, hy + 5, 0xd0a8ff);
+    s.set(27, hy + 5, 0xd0a8ff);
+    // mắt đỏ dưới mày tối
+    s.rect(25, hy - 3, 4, 1, OUT);
+    s.rect(26, hy - 2, 2, 2, 0xff4d5a);
+    s.set(27, hy - 1, OUT);
     outlineBody(s, OUT);
     return s;
   }
@@ -3806,6 +4118,10 @@ const QUAI_TU_LAM = {
   suong_ho: "Q-04",
   thach_quy: "Q-05",
   doc_thiem: "Q-06",
+  han_lang: "Q-07",
+  phong_nha: "Q-08",
+  cot_tuong: "Q-09",
+  doc_tuoc: "Q-10",
 };
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
@@ -4855,7 +5171,8 @@ function tuLamSheet(id, k = 8) {
  * khối trên phóng 1 lần (đúng điểm ảnh người chơi thấy), khối dưới phóng 2 lần (điện thoại). Để soi viền 1 px và chi tiết nhỏ có thành nhiễu không.
  */
 function coThatSheet() {
-  const CELL = 48;
+  // ô 56: vừa khung lớn nhất (Cốt Tượng 56 x 52); khung rộng hơn ô sẽ đè sang cột bên
+  const CELL = 56;
   const TILE = 32;
   const cols = [
     ...Object.keys(NPC_TU_LAM).map((id) => [drawNpcSprite(id), drawNpcSpriteTuLam(id)]),
@@ -9202,6 +9519,10 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "Q-10": "2026-12-05",
+  "Q-09": "2026-12-05",
+  "Q-08": "2026-12-05",
+  "Q-07": "2026-12-05",
   "Q-06": "2026-12-05",
   "Q-05": "2026-12-05",
   "Q-04": "2026-12-05",
@@ -9241,6 +9562,26 @@ const NHAN_VAT_TU_LAM = [
   },
 ];
 const TU_LAM_GHI_CHU = {
+  doc_tuoc: {
+    doi_tuong: "Độc Tước",
+    chu_thich:
+      "sẻ độc 36x36 lông lục thẫm: lưng sẫm bụng vàng nhạt, cánh xếp có vạch sáng + lông cánh vểnh, mào gáy, mỏ cam, mắt đỏ dưới mày tối, túi độc tím phập phồng ở cổ (quầng tím), giọt độc; viền tối",
+  },
+  cot_tuong: {
+    doi_tuong: "Cốt Tượng",
+    chu_thich:
+      "voi xương 56x52: lồng sườn hở thấy khoang tối, gai đốt sống, xương chậu + bả vai nổi khối, chân cột có khớp gối, sọ có hốc mắt than hồng + hốc mũi, vòi từng đốt, hai ngà cong, tuyết phủ lưng; viền tối",
+  },
+  phong_nha: {
+    doi_tuong: "Phong Nha",
+    chu_thich:
+      "chim săn lông thép bạc xám 44x44: ba lông cánh dựng như lưỡi dao có sống sáng, mào gáy nhọn, mỏ quặp + vuốt vàng kim, mắt vàng dưới mày tối, vệt gió sau cánh, viền tối; hai nhịp (cánh nhấp, chân đổi)",
+  },
+  han_lang: {
+    doi_tuong: "Hàn Lang",
+    chu_thich:
+      "sói băng 48x44 lam nhạt: lưng sẫm bụng sáng, gai băng dọc sống lưng cao dần về gáy, mắt lam sáng dưới mày tối, bốn chân chếch lệch pha, sương lạnh dưới chân, viền tối; hai nhịp đi",
+  },
   doc_thiem: {
     doi_tuong: "Độc Thiềm",
     chu_thich:

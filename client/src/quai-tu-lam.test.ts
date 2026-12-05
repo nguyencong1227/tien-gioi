@@ -108,6 +108,48 @@ const CASES = [
     markMin: 40,
     tonesMin: 0,
   },
+  // Hàn Lang: khung 48 x 44 (KHÔNG vuông: `h`); dấu hiệu là gai băng dọc sống lưng
+  {
+    id: "han_lang",
+    size: 48,
+    h: 44,
+    out: 0x212c34,
+    eye: 0x7fe8ff,
+    mark: 0xe6f6ff,
+    markMin: 50,
+    tonesMin: 10,
+  },
+  // Phong Nha: dấu hiệu là mỏ + vuốt vàng kim; bản cũ có quầng mắt bán trong pha lên đầu (tông giả) nên so số tông tuyệt đối
+  {
+    id: "phong_nha",
+    size: 44,
+    out: 0x1d2029,
+    eye: 0xffe066,
+    mark: 0xe8c25a,
+    markMin: 22,
+    tonesMin: 8,
+  },
+  // Cốt Tượng: khung 56 x 52; dấu hiệu là ngà; bản cũ có tuyết bán trong pha lên xương (19 "tông" giả) nên so số tông tuyệt đối
+  {
+    id: "cot_tuong",
+    size: 56,
+    h: 52,
+    out: 0x2a2118,
+    eye: 0xff5a3a,
+    mark: 0xfff4d8,
+    markMin: 16,
+    tonesMin: 12,
+  },
+  // Độc Tước: dấu hiệu là túi độc tím ở cổ họng (phập phồng: nhịp 0 nhỏ hơn nhịp 1)
+  {
+    id: "doc_tuoc",
+    size: 36,
+    out: 0x16241a,
+    eye: 0xff4d5a,
+    mark: 0x9a5fc8,
+    markMin: 12,
+    tonesMin: 11,
+  },
   // Độc Thiềm: dấu hiệu là mụn độc xanh trên lưng
   {
     id: "doc_thiem",
@@ -120,14 +162,17 @@ const CASES = [
   },
 ] as const;
 
-describe.each(CASES)("quái tự làm: $id", ({ id, size, out, eye, mark, markMin, tonesMin }) => {
+describe.each(CASES)("quái tự làm: $id", (c) => {
+  const { id, size, out, eye, mark, markMin, tonesMin } = c;
+  /** Chiều cao khung (đa số quái khung vuông; sói 48 x 44 khai `h`). */
+  const hgt = "h" in c ? c.h : size;
   const cu = (s: number) => img[`${id}-cu-${s}`]!;
   const moi = (s: number) => img[`${id}-moi-${s}`]!;
 
   it("cùng cỡ khung với bản đang dùng (thay được mà không sửa logic / thanh máu / vùng bấm)", () => {
     for (const s of [0, 1]) {
-      expect([cu(s).w, cu(s).h]).toEqual([size, size]);
-      expect([moi(s).w, moi(s).h]).toEqual([size, size]);
+      expect([cu(s).w, cu(s).h]).toEqual([size, hgt]);
+      expect([moi(s).w, moi(s).h]).toEqual([size, hgt]);
     }
   });
 
@@ -139,17 +184,17 @@ describe.each(CASES)("quái tự làm: $id", ({ id, size, out, eye, mark, markMi
   it("thân không chạm mép khung (không bị cắt cụt), còn chừa ít nhất 1 px mỗi phía", () => {
     for (const s of [0, 1]) {
       const p = moi(s);
-      for (let i = 0; i < size; i++) {
+      for (let i = 0; i < hgt; i++)
         expect(solid(p, 0, i) || solid(p, size - 1, i), `cột mép, hàng ${i}`).toBe(false);
-        expect(solid(p, i, 0) || solid(p, i, size - 1), `hàng mép, cột ${i}`).toBe(false);
-      }
+      for (let i = 0; i < size; i++)
+        expect(solid(p, i, 0) || solid(p, i, hgt - 1), `hàng mép, cột ${i}`).toBe(false);
     }
   });
 
   it("có viền tối bao quanh: mọi điểm thân kề điểm trống / bóng đều là màu viền", () => {
     const p = moi(0);
     let edge = 0;
-    for (let y = 1; y < size - 1; y++)
+    for (let y = 1; y < hgt - 1; y++)
       for (let x = 1; x < size - 1; x++) {
         if (!solid(p, x, y)) continue;
         const open =
@@ -242,8 +287,19 @@ describe("lệnh xem thử", () => {
 
   it("tờ CỠ THẬT (#1842): 14 NPC + mọi quái tự làm trên ô cỏ / ô đá, khối x1 rồi khối x2; hàng dưới mỗi nền là bản TỰ LÀM đúng từng điểm thân", () => {
     const p = img["co-that-npc-quai"]!;
-    const CELL = 48;
-    const ids = ["tho", "lang", "ho", "suong_ho", "thach_quy", "doc_thiem"];
+    const CELL = 56;
+    const ids = [
+      "tho",
+      "lang",
+      "ho",
+      "suong_ho",
+      "thach_quy",
+      "doc_thiem",
+      "han_lang",
+      "phong_nha",
+      "cot_tuong",
+      "doc_tuoc",
+    ];
     const cols = 14 + ids.length;
     expect([p.w, p.h]).toEqual([cols * CELL * 2, CELL * 4 + CELL * 8]);
     ids.forEach((id, k) => {
@@ -314,19 +370,24 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     ["Q-04", "suong_ho", 40],
     ["Q-05", "thach_quy", 48],
     ["Q-06", "doc_thiem", 40],
+    ["Q-07", "han_lang", 48],
+    ["Q-08", "phong_nha", 44],
+    ["Q-09", "cot_tuong", 56],
+    ["Q-10", "doc_tuoc", 36],
   ] as const)(
     "%s: dải ngang 2 khung cỡ thật, đúng hai nhịp của bản tự làm, nền trong suốt",
     (ma, id, size) => {
+      const hgt = img[`${id}-moi-0`]!.h;
       const strip = decode(fs.readFileSync(path.join(dir, ma, "T.png")));
-      expect([strip.w, strip.h]).toEqual([size * 2, size]);
+      expect([strip.w, strip.h]).toEqual([size * 2, hgt]);
       for (const step of [0, 1]) {
         const frame = img[`${id}-moi-${step}`]!;
-        const cut = new Uint8Array(size * size * 4);
-        for (let y = 0; y < size; y++) {
+        const cut = new Uint8Array(size * hgt * 4);
+        for (let y = 0; y < hgt; y++) {
           const src = (y * strip.w + step * size) * 4;
           cut.set(strip.data.subarray(src, src + size * 4), y * size * 4);
         }
-        expect(sha({ w: size, h: size, data: cut }), `khung ${step}`).toBe(sha(frame));
+        expect(sha({ w: size, h: hgt, data: cut }), `khung ${step}`).toBe(sha(frame));
       }
       // góc trên trái trong suốt (không có nền tô)
       expect(strip.data[3]).toBe(0);
@@ -335,7 +396,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       expect(o[0]).toMatchObject({
         chu: "T",
         anh: `${ma}/T.png`,
-        co_goc: [size, size],
+        co_goc: [size, hgt],
         so_khung: 2,
       });
       expect(o[0]!.ngay).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -367,6 +428,10 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-04",
       "Q-05",
       "Q-06",
+      "Q-07",
+      "Q-08",
+      "Q-09",
+      "Q-10",
       "X-99",
     ]);
   });
@@ -375,7 +440,18 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     const repo = JSON.parse(
       fs.readFileSync(path.join(REPO_DIR, "manifest.json"), "utf-8"),
     ) as Manifest;
-    for (const ma of ["Q-01", "Q-02", "Q-03", "Q-04", "Q-05", "Q-06"]) {
+    for (const ma of [
+      "Q-01",
+      "Q-02",
+      "Q-03",
+      "Q-04",
+      "Q-05",
+      "Q-06",
+      "Q-07",
+      "Q-08",
+      "Q-09",
+      "Q-10",
+    ]) {
       expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
       expect(
         fs
