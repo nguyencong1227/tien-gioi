@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
+import { LEARNABLE_SKILLS } from "@tien-gioi/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 
 interface Img {
@@ -274,6 +275,19 @@ const CASES = [
   ["phu_phong_an", "VP-221", 0x434031],
   ["thien_giai_ngoa", "VP-222", 0x38352c],
   ["thien_mon_boi", "VP-223", 0x333b42],
+  ["kinh_thai_am_han_vuc", "VP-224", 0x241a12],
+  ["kinh_cuu_minh_truy_hon", "VP-225", 0x241a12],
+  ["kinh_quy_xa_ho_the", "VP-226", 0x241a12],
+  ["kinh_am_nguyet_phuoc_hon", "VP-227", 0x241a12],
+  ["kinh_doc_hoa_khai_no", "VP-228", 0x241a12],
+  ["kinh_bao_cat_phong_toa", "VP-229", 0x241a12],
+  ["kinh_giap_cat_ho_the", "VP-230", 0x241a12],
+  ["kinh_van_kiem_quy_phong", "VP-231", 0x241a12],
+  ["kinh_khoi_loi_ho_phap", "VP-232", 0x241a12],
+  ["kinh_am_binh_khoa_tran", "VP-233", 0x241a12],
+  ["kinh_xich_phong_an_toa", "VP-234", 0x241a12],
+  ["kinh_hao_quang_chieu_the", "VP-235", 0x241a12],
+  ["kinh_loi_kiep_giang_the", "VP-236", 0x241a12],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -332,10 +346,18 @@ describe("icon vật phẩm tự làm: khung chung", () => {
       ...nl2![1]!.matchAll(/^ {2}([a-z_]+): \["([A-Z]+-\d+)", (0x[0-9a-f]{6}),/gm),
       ...tb2![1]!.matchAll(/^ {2}([a-z_]+): \["([A-Z]+-\d+)", (0x[0-9a-f]{6}),/gm),
     ];
+    // kinh quyển đợt 4 (mã mới VP-224..): bảng `KINH_QUYEN_2_TU_LAM`, nạp sau trang bị đợt 2
+    const kq2 = /const KINH_QUYEN_2_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
+    expect(kq2, "không thấy KINH_QUYEN_2_TU_LAM").not.toBeNull();
+    const sach2 = [...kq2![1]!.matchAll(/^ {2}([a-z_]+): \["([A-Z]+-\d+)", "/gm)].map((m) => [
+      m[1],
+      m[2],
+    ]);
     expect([
       ...ids.map((id, i) => [id, mas[i]]),
       ...sach,
       ...moiMa.map((m) => [m[1], m[2]]),
+      ...sach2,
     ]).toEqual(CASES.map((c) => [c[0], c[1]]));
     // màu viền trong bảng mã vẽ khớp `CASES`
     for (const m of moiMa) expect(Number(m[3]), m[1]).toBe(CASES.find((c) => c[0] === m[1])![2]);
@@ -1030,11 +1052,13 @@ const KEEP_TL = [["bao_huyet_nguyet", 0x2a0f0c]] as const;
 const MA_MOI = CASES.filter(([, ma]) => Number(ma.slice(3)) >= 172);
 /** Mã mới GIỮ dáng: nguyên liệu + vật phẩm cốt truyện đợt 2 (VP-172..201) và trang bị đợt 2 (VP-202..223); ba món khắc lại hình (nét cũ đọc ra chữ) có ca riêng. */
 const KHAC_LAI = ["am_binh_lenh", "phu_cot_long", "huyet_anh_ngoa"];
-const KEEP_NL2 = MA_MOI.filter(([id]) => !KHAC_LAI.includes(id)).map(
-  ([id, , ink]) => [id, ink] as const,
-);
+const KEEP_NL2 = MA_MOI.filter(
+  ([id, ma]) => !KHAC_LAI.includes(id) && Number(ma.slice(3)) <= 223,
+).map(([id, , ink]) => [id, ink] as const);
 const NL2 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) <= 201);
 const TB2 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 202 && Number(ma.slice(3)) <= 223);
+/** Kinh quyển đợt 4 (Luyện Hư -> Độ Kiếp; mã mới VP-224..236): cùng khung sách khâu chỉ, các ca kinh quyển chung tự áp qua `SACH`. */
+const KQ4 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 224);
 const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL, ...KEEP_TL, ...KEEP_NL2] as const;
 
 /** Món SÁNG MÀU bị nhạt trên ô túi thật (B soi ảnh thật ở #1868): vùng bên trong thân được tối đi một nấc (cùng luật với `MAT_TOI_TU_LAM` của `gen-assets.mjs`). */
@@ -1053,8 +1077,28 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
   it("bảng trong test khớp bảng `KINH_QUYEN_TU_LAM` của mã vẽ (cùng id, cùng mã, cùng thứ tự)", () => {
     const m = /const KINH_QUYEN_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT)![1]!;
     const rows = [...m.matchAll(/^\s+(kinh_\w+): "(VP-\d+)"/gm)].map((x) => [x[1], x[2]]);
-    expect(rows).toEqual(SACH.map(([id, ma]) => [id, ma]));
     expect(rows.length).toBe(93);
+    // đợt 4 (mã mới, có tên) ở bảng riêng `KINH_QUYEN_2_TU_LAM`: hai bảng nối lại = mọi dòng viền bìa da sách của `CASES`
+    const m2 = /const KINH_QUYEN_2_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT)![1]!;
+    const rows2 = [...m2.matchAll(/^\s+(kinh_\w+): \["(VP-\d+)", "([^"]+)"\]/gm)].map((x) => [
+      x[1],
+      x[2],
+    ]);
+    expect(rows2.length).toBe(13);
+    expect([...rows, ...rows2]).toEqual(SACH.map(([id, ma]) => [id, ma]));
+  });
+  it("đợt 4: đủ 13 quyển Luyện Hư -> Độ Kiếp, mã liền nhau VP-224..236, tên sách ở trang duyệt không trùng và đúng `bookName` của chiêu", () => {
+    expect(KQ4.map(([, ma]) => ma)).toEqual(Array.from({ length: 13 }, (_, i) => `VP-${224 + i}`));
+    expect(KQ4.every(([id, , ink]) => id.startsWith("kinh_") && ink === 0x241a12)).toBe(true);
+    const mf = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
+      ma: Record<string, { doi_tuong?: string }>;
+    };
+    expect(new Set(KQ4.map(([, ma]) => mf.ma[ma]!.doi_tuong)).size).toBe(13);
+    for (const [id, ma] of KQ4) {
+      const skill = LEARNABLE_SKILLS.find((s) => `kinh_${s.id}` === id);
+      expect(skill, id).toBeDefined();
+      expect(mf.ma[ma]!.doi_tuong, id).toBe(skill!.bookName);
+    }
   });
   it.each(KINH_QUYEN)(
     "%s: bìa + DẤU giữa bìa giữ đúng từng điểm của hình đang dùng (vùng trong bìa, cột 8..17 hàng 6..18)",
