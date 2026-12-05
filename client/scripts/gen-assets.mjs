@@ -8216,6 +8216,32 @@ if (tuLam >= 0) {
       ],
     };
   }
+  {
+    // NV-01 (người chơi nam): dải 4 khung ĐI XUỐNG; đủ bốn hướng + chém + thử nhuộm xem ở `docs/screenshots/tu-lam/NV-01-*.png`
+    const p = NHAN_VAT_MAU;
+    const frames = [0, 1, 2, 3].map((f) =>
+      drawCultivatorFrameTuLam(p.robe, p.trim, p.hair, "down", "walk", f),
+    );
+    const { w, h } = frames[0];
+    const strip = new Surface(w * frames.length, h);
+    frames.forEach((f, i) => strip.blit(f, i * w, 0));
+    fs.mkdirSync(path.join(dir, p.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, p.ma, "T.png"), strip.toPNG());
+    manifest.ma[p.ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${p.ma}/T.png`,
+          chu_thich:
+            "tu sĩ nam 32x40: áo có vai và vạt, ba tông, viền tối, mặt có mắt, tóc búi + trâm; dải đi xuống 4 khung (bốn hướng, chém, nhuộm 12 áo: docs/screenshots/tu-lam)",
+          co_goc: [w, h],
+          so_khung: frames.length,
+          ngay: TU_LAM_NGAY,
+        },
+      ],
+    };
+  }
   manifest.ma = Object.fromEntries(
     Object.entries(manifest.ma).sort(([a], [b]) => (a < b ? -1 : 1)),
   );
@@ -8247,6 +8273,24 @@ if (xemThu >= 0) {
     }
     process.stdout.write(`${file}\n`);
   }
+  // khung thô 1x của nhân vật mẫu (mọi hướng / chế độ / nhịp; `cu` = đang dùng, `moi` = tự làm): `client/src/nhan-vat-tu-lam.test.ts` giải mã
+  for (const d of ["down", "up", "left", "right"])
+    for (const [mode, n] of [
+      ["idle", 1],
+      ["walk", 4],
+      ["slash", 3],
+    ])
+      for (let f = 0; f < n; f++) {
+        const a = [NHAN_VAT_MAU.robe, NHAN_VAT_MAU.trim, NHAN_VAT_MAU.hair, d, mode, f];
+        fs.writeFileSync(
+          path.join(dir, `nv-cu-${d}-${mode}-${f}.png`),
+          drawCultivatorFrame(...a).toPNG(),
+        );
+        fs.writeFileSync(
+          path.join(dir, `nv-moi-${d}-${mode}-${f}.png`),
+          drawCultivatorFrameTuLam(...a).toPNG(),
+        );
+      }
   const nvFile = path.join(dir, `${NHAN_VAT_MAU.ma}-${NHAN_VAT_MAU.key}-truoc-sau.png`);
   fs.writeFileSync(nvFile, nhanVatSheet(NHAN_VAT_MAU).toPNG());
   fs.writeFileSync(

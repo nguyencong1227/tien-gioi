@@ -244,7 +244,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
 
   it("giữ nguyên mã khác đã có trong manifest; khoá sắp theo mã", () => {
     expect(made.ma["X-99"]).toEqual({ doi_tuong: "mẫu", nhom: "Q", phuong_an: [] });
-    expect(Object.keys(made.ma)).toEqual(["Q-02", "Q-03", "X-99"]);
+    expect(Object.keys(made.ma)).toEqual(["NV-01", "Q-02", "Q-03", "X-99"]);
   });
 
   it("tệp TRONG REPO khớp bản sinh từng byte (sửa hình thì chạy lại `node client/scripts/gen-assets.mjs --tu-lam`)", () => {
