@@ -155,7 +155,8 @@ try {
         for (const im of sc.fogImages || []) im.destroy();
         sc.fogImages = [];
         // giấu HUD DOM (đè lên bảng), chỉ để lại canvas của game
-        for (const el of document.querySelectorAll('body > *')) if (!el.querySelector('canvas') && el.tagName !== 'CANVAS' && el.id !== 'game') el.style.visibility = 'hidden';
+        const cvs = sc.game.canvas;
+        for (const el of document.querySelectorAll('body *')) if (el !== cvs && !el.contains(cvs)) el.style.visibility = 'hidden';
         const cam = sc.cameras.main;
         cam.stopFollow && cam.stopFollow();
         cam.centerOn(me.x, me.y);
