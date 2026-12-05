@@ -260,6 +260,19 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "Q-05": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-05/T.png",
+          "chu_thich": "rùa đá mai vòm chia mảng, rêu phủ rủ theo khe, vành mai sáng, yếm vàng đất, chân trụ ngắn, mảng đá trên trán, mắt vàng đục, viền tối; hai nhịp đi",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }

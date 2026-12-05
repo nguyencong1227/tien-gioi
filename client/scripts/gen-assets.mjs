@@ -3500,6 +3500,72 @@ function drawMonsterFrameTuLam(id, step) {
     outlineBody(s, OUT);
     return s;
   }
+  if (id === "thach_quy") {
+    // Thạch Quy (48x48): rùa đá chậm và dày, mai vòm chia mảng có rêu phủ, vành mai sáng, yếm vàng đất, chân trụ ngắn, đầu thò ra phía phải có mảng đá trên trán, mắt vàng đục
+    const OUT = 0x1e2620;
+    const DARK = 0x44523a;
+    const MID = 0x5f7050;
+    const LIGHT = 0x7d8f68;
+    const RIM = 0xa3b08c;
+    const MOSS = 0x8fc257;
+    const MOSS_L = 0xb9e07a;
+    const SKIN = 0x8a9a78;
+    const SKIN_D = 0x66755a;
+    const SKIN_L = 0xaab894;
+    const BELLY = 0xcfc998;
+    const s = new Surface(48, 48);
+    s.ellipse(24, 41, 18, 5, 0x000000, 70);
+    // đuôi ngắn nhọn, khẽ vẫy
+    const ty = a ? 1 : 0;
+    s.tri(4, 31 + ty, 10, 28, 10, 33, SKIN_D);
+    // hai chân bên kia (tối hơn)
+    drawBeastLeg(s, 17 + (a ? 2 : -1), 31, 39, 6, 5, a ? 0 : 1, SKIN_D, SKIN_D);
+    drawBeastLeg(s, 33 + (a ? -1 : 2), 31, 39, 6, 5, a ? 1 : 0, SKIN_D, SKIN_D);
+    // cổ + yếm
+    const hy = 29 + (a ? 1 : 0);
+    s.ellipse(35.6, hy + 2, 5, 3, SKIN_D);
+    s.ellipse(22.4, 33.4, 13, 2.6, BELLY);
+    // mai vòm: khối tối, mặt mai, mảng sáng phía trên
+    s.ellipse(22, 25 + bob, 15, 10, DARK);
+    s.ellipse(22, 24 + bob, 13.4, 8.6, MID);
+    s.ellipse(19.6, 20 + bob, 9, 3.4, LIGHT);
+    // đường chia mảng mai: ba mảng lớn + hàng mảng viền
+    s.line(9, 28.4 + bob, 35, 28.4 + bob, DARK, 1);
+    s.line(15.6, 17 + bob, 14.6, 28 + bob, DARK, 1);
+    s.line(22, 15.4 + bob, 22, 28 + bob, DARK, 1);
+    s.line(28.4, 17 + bob, 29.4, 28 + bob, DARK, 1);
+    for (const x of [12, 18, 25, 31]) s.rect(x, 29 + bob, 1, 3, DARK);
+    // vành mai sáng
+    s.ellipse(22, 33 + bob, 15.4, 1.6, RIM);
+    s.rect(8, 33 + bob, 28, 1, LIGHT);
+    // rêu phủ trên mai, rủ xuống theo khe
+    s.ellipse(17, 17 + bob, 4.6, 1.8, MOSS);
+    s.ellipse(16, 16.4 + bob, 2.4, 0.9, MOSS_L);
+    s.ellipse(27.4, 18.6 + bob, 3.4, 1.5, MOSS);
+    s.set(28, 18 + bob, MOSS_L);
+    s.rect(14, 19 + bob, 1, 3, MOSS);
+    s.rect(19, 19 + bob, 1, 2, MOSS);
+    s.rect(29, 20 + bob, 1, 3, MOSS);
+    s.circle(11.6, 25 + bob, 1.5, MOSS);
+    s.set(33, 24 + bob, MOSS);
+    // hai chân bên này (sáng hơn), bàn chân có móng sáng
+    drawBeastLeg(s, 13 + (a ? -1 : 2), 33, 39, 6.4, 5, a ? 1 : 0, SKIN, SKIN_L);
+    drawBeastLeg(s, 30 + (a ? 2 : -1), 33, 39, 6.4, 5, a ? 0 : 1, SKIN, SKIN_L);
+    // đầu: sọ, hàm dưới sáng, mỏ tù, mảng đá trên trán
+    s.ellipse(40, hy, 4.4, 3.8, SKIN);
+    s.ellipse(40.4, hy + 2, 3.6, 1.6, SKIN_L);
+    s.tri(43.4, hy - 1.6, 45.4, hy + 1, 43.4, hy + 2.6, SKIN_L);
+    s.ellipse(38.6, hy - 2.8, 3.2, 1.3, LIGHT);
+    s.set(37, hy - 4, MOSS);
+    s.set(38, hy - 4, MOSS);
+    // mắt vàng đục dưới mày tối, khe miệng
+    s.rect(40, hy - 2, 3, 1, OUT);
+    s.rect(41, hy - 1, 2, 2, 0xe8d36a);
+    s.set(42, hy, OUT);
+    s.rect(41, hy + 2, 4, 1, SKIN_D);
+    outlineBody(s, OUT);
+    return s;
+  }
   if (id === "lang") {
     // Hôi Lang (40x40): sói xám lam, lưng sẫm bụng sáng, bờm cổ dựng, đuôi bông, mắt vàng
     const OUT = 0x20232a;
@@ -3647,7 +3713,13 @@ function drawMonsterFrameTuLam(id, step) {
 }
 
 /** Các quái đã có bản tự làm chờ duyệt: id trong game -> mã ở trang duyệt. */
-const QUAI_TU_LAM = { tho: "Q-01", lang: "Q-02", ho: "Q-03", suong_ho: "Q-04" };
+const QUAI_TU_LAM = {
+  tho: "Q-01",
+  lang: "Q-02",
+  ho: "Q-03",
+  suong_ho: "Q-04",
+  thach_quy: "Q-05",
+};
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
 function scaleUp(src, k) {
@@ -8983,6 +9055,7 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "Q-05": "2026-12-05",
   "Q-04": "2026-12-05",
   "Q-01": "2026-12-05",
   "Q-02": "2026-12-03",
@@ -9020,6 +9093,11 @@ const NHAN_VAT_TU_LAM = [
   },
 ];
 const TU_LAM_GHI_CHU = {
+  thach_quy: {
+    doi_tuong: "Thạch Quy",
+    chu_thich:
+      "rùa đá mai vòm chia mảng, rêu phủ rủ theo khe, vành mai sáng, yếm vàng đất, chân trụ ngắn, mảng đá trên trán, mắt vàng đục, viền tối; hai nhịp đi",
+  },
   suong_ho: {
     doi_tuong: "Sương Hồ",
     chu_thich:

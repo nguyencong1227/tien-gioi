@@ -98,6 +98,16 @@ const CASES = [
     markMin: 97,
     tonesMin: 9,
   },
+  // Thạch Quy: dấu hiệu là rêu phủ trên mai
+  {
+    id: "thach_quy",
+    size: 48,
+    out: 0x1e2620,
+    eye: 0xe8d36a,
+    mark: 0x8fc257,
+    markMin: 40,
+    tonesMin: 0,
+  },
 ] as const;
 
 describe.each(CASES)("quái tự làm: $id", ({ id, size, out, eye, mark, markMin, tonesMin }) => {
@@ -228,6 +238,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     ["Q-02", "lang", 40],
     ["Q-03", "ho", 48],
     ["Q-04", "suong_ho", 40],
+    ["Q-05", "thach_quy", 48],
   ] as const)(
     "%s: dải ngang 2 khung cỡ thật, đúng hai nhịp của bản tự làm, nền trong suốt",
     (ma, id, size) => {
@@ -279,6 +290,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-02",
       "Q-03",
       "Q-04",
+      "Q-05",
       "X-99",
     ]);
   });
@@ -287,7 +299,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     const repo = JSON.parse(
       fs.readFileSync(path.join(REPO_DIR, "manifest.json"), "utf-8"),
     ) as Manifest;
-    for (const ma of ["Q-01", "Q-02", "Q-03", "Q-04"]) {
+    for (const ma of ["Q-01", "Q-02", "Q-03", "Q-04", "Q-05"]) {
       expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
       expect(
         fs
