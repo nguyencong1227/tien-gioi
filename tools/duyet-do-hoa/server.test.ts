@@ -81,6 +81,7 @@ beforeAll(async () => {
   mails = [];
   mailMode = "ok";
   const mailer = {
+    to: ["i", "a"],
     async notify(text: string) {
       mails.push(text);
       if (mailMode === "ném") throw new Error("hộp thư hỏng");
@@ -369,11 +370,11 @@ describe("POST /api/tick", () => {
     mailMode = "loi";
     const a = await tick({ ma: "NV-01", phuong_an: "A" });
     expect(a.status).toBe(200);
-    expect(a.json().thu).toEqual({ gui: 0, loi: 2 });
+    expect(a.json().thu).toEqual({ gui: 0, loi: 2, den: ["i", "a"] });
     mailMode = "ném";
     const b = await tick({ ma: "NV-02", phuong_an: "C" });
     expect(b.status).toBe(200);
-    expect(b.json().thu).toEqual({ gui: 0, loi: 1 });
+    expect(b.json().thu).toEqual({ gui: 0, loi: 1, den: ["i", "a"] });
     expect(Object.keys(JSON.parse(await fs.readFile(outFile, "utf8")).duyet).sort()).toEqual([
       "NV-01",
       "NV-02",

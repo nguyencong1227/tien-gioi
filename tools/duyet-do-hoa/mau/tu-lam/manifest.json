@@ -1,0 +1,54 @@
+{
+  "phien_ban": 1,
+  "ma": {
+    "Q-02": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "mẫu tĩnh (đổi tông + viền)",
+          "anh": "Q-02/T.png",
+          "chu_thich": "bản vẽ thử: tông xám-xanh, viền tối",
+          "co_goc": [40, 40],
+          "ngay": "2026-12-03"
+        },
+        {
+          "chu": "U",
+          "ten": "mẫu 4 khung",
+          "anh": "Q-02/U.png",
+          "chu_thich": "dải ngang 4 khung nhấp nhô",
+          "co_goc": [40, 40],
+          "so_khung": 4,
+          "ngay": "2026-12-03"
+        }
+      ]
+    },
+    "VP-900": {
+      "doi_tuong": "Đan dược thử (mã MỚI của bản tự làm)",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-900/hien-tai.png",
+        "chu_thich": "icon đan dược hiện tại",
+        "co_goc": [24, 24]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đổi tông",
+          "anh": "VP-900/T.png",
+          "chu_thich": "cùng hình, tông xanh",
+          "co_goc": [24, 24],
+          "ngay": "2026-12-03"
+        }
+      ]
+    },
+    "NV-77": {
+      "doi_tuong": "Mã cố ý SAI để thấy khung báo lỗi",
+      "phuong_an": [
+        {
+          "chu": "A",
+          "anh": "NV-77/A.png"
+        }
+      ]
+    }
+  }
+}

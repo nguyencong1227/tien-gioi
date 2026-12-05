@@ -1,0 +1,42 @@
+{
+  "phien_ban": "1",
+  "tao_luc": "mẫu",
+  "ghi_chu": "DỮ LIỆU MẪU để thử trang duyệt bản tự làm (tools/duyet-do-hoa/mau), KHÔNG phải duyet.json thật",
+  "nguon": {},
+  "nhom": [
+    {
+      "id": "12",
+      "kieu": "Q",
+      "tieu_de": "Nhóm 12 — Quái thường (Q) [mẫu]",
+      "to_cong_khai": "",
+      "ma": [
+        {
+          "ma": "Q-02",
+          "doi_tuong": "Hôi Lang",
+          "moi": false,
+          "khuyen_nghi": "",
+          "hien_tai": {
+            "nguon": "cur",
+            "ten_nguon": "Hiện tại",
+            "giay_phep": "của nhóm (vẽ bằng mã)",
+            "rieng": false,
+            "goc_nhin": "top-down",
+            "chu_thich": "sói xám hiện tại",
+            "co_hinh": true,
+            "anh": "duyet/Q-02/hien-tai.png",
+            "co_goc": [40, 40],
+            "so_khung": 1
+          },
+          "phuong_an": []
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "kieu": "VP",
+      "tieu_de": "Nhóm 14 — Vật phẩm (VP) [mẫu]",
+      "to_cong_khai": "",
+      "ma": []
+    }
+  ]
+}

@@ -3463,6 +3463,7 @@ function drawMonsterFrameTuLam(id, step) {
     const BELLY = 0x62565f;
     const GOLD = 0xdca23a;
     const GOLD_L = 0xffd872;
+    const MUZZLE = 0x9a8d95;
     const s = new Surface(48, 48);
     s.ellipse(24, 40, 16, 4, 0x000000, 80);
     // đuôi dài cong lên, khoang vàng, chóp vểnh
@@ -3477,13 +3478,13 @@ function drawMonsterFrameTuLam(id, step) {
     drawBeastLeg(s, 15 + (a ? 2 : -1), 29, 38, 6, 3, a ? 0 : 1, DARK, DARK);
     drawBeastLeg(s, 31 + (a ? -1 : 2), 29, 38, 6, 3, a ? 1 : 0, DARK, DARK);
     // thân dài, lưng sẫm, bụng sáng hơn
-    s.ellipse(23, 26 + bob, 13, 7.4, MID);
+    s.ellipse(23, 25.4 + bob, 13, 6.4, MID);
     s.ellipse(22, 22.4 + bob, 12, 3.2, DARK);
-    s.ellipse(23, 31 + bob, 9, 2.2, BELLY);
+    s.ellipse(23, 30 + bob, 9, 2, BELLY);
     // hông sau + vai u cơ bắp
-    s.ellipse(13.4, 26 + bob, 6, 7, MID);
+    s.ellipse(13.4, 25.4 + bob, 6, 6.2, MID);
     s.ellipse(12.6, 23 + bob, 4.6, 3, DARK);
-    s.ellipse(30.6, 24.6 + bob, 7.4, 7.6, LIGHT);
+    s.ellipse(30.4, 24.4 + bob, 7, 6.8, LIGHT);
     s.ellipse(30, 21.4 + bob, 6, 3, MID);
     // vằn vàng kim: nêm thuôn từ sống lưng xuống sườn, nghiêng theo dáng
     for (const [x, len, lean] of [
@@ -3497,18 +3498,24 @@ function drawMonsterFrameTuLam(id, step) {
       s.set(Math.round(x), 20 + bob, GOLD_L);
     }
     // hai chân bên này (sáng), khoang vàng ở đùi, bàn chân to + vuốt
-    drawBeastLeg(s, 17 + (a ? -1 : 2), 30, 38, 7, 3.4, a ? 1 : 0, MID, BELLY);
-    drawBeastLeg(s, 34 + (a ? 2 : -1), 30, 38, 7, 3.4, a ? 0 : 1, LIGHT, BELLY);
-    s.rect(15 + (a ? -1 : 2), 32, 4, 1, GOLD);
-    s.rect(32 + (a ? 2 : -1), 32, 4, 1, GOLD);
+    drawBeastLeg(s, 17 + (a ? -1 : 2), 28, 38, 7, 3.6, a ? 1 : 0, MID, MUZZLE);
+    drawBeastLeg(s, 33 + (a ? 2 : -1), 27, 38, 6.4, 3.6, a ? 0 : 1, LIGHT, MUZZLE);
+    s.rect(15 + (a ? -1 : 2), 33, 4, 1, GOLD);
+    s.rect(31 + (a ? 2 : -1), 33, 4, 1, GOLD);
     // đầu to: sọ, trán sẫm, má bạnh sáng, mõm trắng xám, mũi hồng sẫm
     const hy = 19 + (a ? 0 : 1);
-    const MUZZLE = 0x9a8d95;
     // tai tròn (vẽ trước để sọ đè lên chân tai), lòng tai sáng
     s.circle(32.4, hy - 6, 2.6, DARK);
     s.circle(39, hy - 6.6, 2.6, MID);
     s.circle(39.2, hy - 6.4, 1.2, MUZZLE);
+    // khe tối sau gáy / dưới hàm: đầu tách khỏi khối vai
+    for (let t = 1.75; t <= 3.7; t += 0.06) {
+      s.set(37 + Math.cos(t) * 8.2, hy + Math.sin(t) * 8.2, OUT);
+      s.set(37 + Math.cos(t) * 7.6, hy + Math.sin(t) * 7.6, OUT);
+    }
     s.circle(37, hy, 7, MID);
+    for (let t = 1.9; t <= 3.5; t += 0.06)
+      s.set(37 + Math.cos(t) * 6.5, hy + Math.sin(t) * 6.5, BELLY);
     s.ellipse(36.6, hy - 4, 5.4, 2.4, DARK);
     s.ellipse(34.6, hy + 3, 3.6, 3.4, LIGHT);
     s.ellipse(41.4, hy + 2.8, 3.8, 3, BELLY);
@@ -8123,6 +8130,67 @@ function buildMonsterPacks() {
     fs.writeFileSync(path.join(outDir, "atlas.png"), png);
     fs.writeFileSync(path.join(outDir, "atlas.json"), json);
   }
+}
+
+// Phương án TỰ LÀM cho trang duyệt (#1831, hợp đồng của A): mỗi mã một dải ngang `so_khung` khung cỡ thật, nền trong suốt, ở `docs/art/tu-lam/<mã>/T.png`,
+// kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
+const TU_LAM_NGAY = "2026-12-03";
+const TU_LAM_GHI_CHU = {
+  lang: {
+    doi_tuong: "Hôi Lang",
+    chu_thich: "sói xám lam, lưng sẫm bụng sáng, bờm gáy dựng, viền tối; hai nhịp đi",
+  },
+  ho: {
+    doi_tuong: "Hắc Hổ",
+    chu_thich: "hổ đen vằn vàng kim, vai u, đuôi cong có khoang, mắt hoàng kim; hai nhịp đi",
+  },
+};
+const tuLam = process.argv.indexOf("--tu-lam");
+if (tuLam >= 0) {
+  const arg = process.argv[tuLam + 1];
+  const dir = path.resolve(
+    arg && !arg.startsWith("--")
+      ? arg
+      : fileURLToPath(new URL("../../docs/art/tu-lam", import.meta.url)),
+  );
+  fs.mkdirSync(dir, { recursive: true });
+  const manifestFile = path.join(dir, "manifest.json");
+  const manifest = fs.existsSync(manifestFile)
+    ? JSON.parse(fs.readFileSync(manifestFile, "utf-8"))
+    : { phien_ban: 1, ma: {} };
+  for (const id of Object.keys(QUAI_TU_LAM)) {
+    const ma = QUAI_TU_LAM[id];
+    const frames = [drawMonsterFrameTuLam(id, 0), drawMonsterFrameTuLam(id, 1)];
+    const { w, h } = frames[0];
+    const strip = new Surface(w * frames.length, h);
+    frames.forEach((f, i) => strip.blit(f, i * w, 0));
+    fs.mkdirSync(path.join(dir, ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, ma, "T.png"), strip.toPNG());
+    manifest.ma[ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${ma}/T.png`,
+          chu_thich: TU_LAM_GHI_CHU[id].chu_thich,
+          co_goc: [w, h],
+          so_khung: frames.length,
+          ngay: TU_LAM_NGAY,
+        },
+      ],
+    };
+  }
+  manifest.ma = Object.fromEntries(
+    Object.entries(manifest.ma).sort(([a], [b]) => (a < b ? -1 : 1)),
+  );
+  // `co_goc` viết trên một dòng như Prettier (để `prettier --check .` không lệch với tệp sinh)
+  const text = JSON.stringify(manifest, null, 2).replace(
+    /\[\n\s+(\d+),\n\s+(\d+)\n\s+\]/g,
+    "[$1, $2]",
+  );
+  fs.writeFileSync(manifestFile, `${text}\n`);
+  process.stdout.write(`${manifestFile}\n`);
+  process.exit(0);
 }
 
 // Xem thử quái tự làm (#1823): chỉ ghi ảnh so sánh ra thư mục được chỉ, KHÔNG sinh lại tài nguyên game
