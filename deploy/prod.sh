@@ -332,7 +332,9 @@ cmd_prune_images() {
     exit 1
   fi
   local keep=" "
-  add_keep() { [[ -n "$1" && "$keep" != *" $1 "* ]] && keep+="$1 " || true; }
+  # bỏ tiền tố v như `up` / `rollback` (.last-tag sửa tay thành v0.5.5 vẫn giữ đúng thẻ 0.5.5). Cố ý dùng thay thế đầu chuỗi
+  # chứ không dùng cú pháp cắt tiền tố của `up`: ca kiểm tĩnh validateProdSh tìm đúng cú pháp đó để chắc `up` đã chuẩn hoá.
+  add_keep() { local v="${1/#v/}"; [[ -n "$v" && "$keep" != *" $v "* ]] && keep+="$v " || true; }
   add_keep "$(tr -d '[:space:]' < "$cur_file")"
   if [[ -f "$PROD_DIR/.last-tag" ]]; then
     add_keep "$(tr -d '[:space:]' < "$PROD_DIR/.last-tag")"

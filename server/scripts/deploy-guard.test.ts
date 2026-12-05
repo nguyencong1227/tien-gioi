@@ -532,7 +532,8 @@ echo "docker $* [TIEN_GIOI_TAG=\${TIEN_GIOI_TAG:-}]" >> "$STUB_LOG"
 case "$1" in
   ps)
     if [[ " $* " == *"{{.Image}}"* ]]; then
-      if [[ -n "\${STUB_PS_IMAGES:-}" ]]; then printf "%s\\n" $STUB_PS_IMAGES; fi
+      # chỉ liệt kê container ĐÃ DỪNG khi có -a (như docker thật)
+      if [[ " $* " == *" -a "* && -n "\${STUB_PS_IMAGES:-}" ]]; then printf "%s\\n" $STUB_PS_IMAGES; fi
       exit 0
     fi
     if [[ " $* " == *"--format"* ]]; then
@@ -697,9 +698,15 @@ fi
     expect(existsSync(path.join(prodDir(), ".current-tag"))).toBe(false);
   });
 
+  it("prod.sh và restore-test.sh có bit thực thi (docs / systemd gọi ./prod.sh trực tiếp; `bash <tệp>` ở các ca khác không bắt được)", () => {
+    for (const f of ["prod.sh", "restore-test.sh"])
+      expect(statSync(path.join(deployDir, f)).mode & 0o111, f).not.toBe(0);
+  });
+
   describe("prune-images: dọn ảnh game cũ (mỗi thẻ ~620 MB; 15 thẻ cũ từng ăn ~9 GB ổ gốc)", () => {
     const REPO = "ghcr.io/nguyencong1227/tien-gioi";
-    const TAGS = "0.1.1 0.5.4 0.5.5 0.6.0 0.7.0-rc.1 latest <none>";
+    // thẻ lạ (latest, <none>, foo-0.1.0, x0.1.0, v0.5.0) KHÔNG bao giờ bị xoá: chỉ X.Y.Z[-...] khớp trọn chuỗi
+    const TAGS = "0.1.1 0.5.4 0.5.5 0.6.0 0.7.0-rc.1 latest <none> foo-0.1.0 x0.1.0 v0.5.0";
     const rmiCalls = (): string[] =>
       dockerLog()
         .filter((l) => l.startsWith("docker rmi "))
@@ -741,6 +748,15 @@ fi
       expect(rmiCalls()).not.toContain(`${REPO}:0.5.4`);
       expect(r.out).toContain("Giữ lại các thẻ: 0.6.0 0.5.5 0.5.4\n"); // mỗi thẻ đúng một lần (0.6.0 vừa là current vừa có container)
       expect(rmiCalls().sort()).toEqual([`${REPO}:0.1.1`, `${REPO}:0.7.0-rc.1`].sort());
+    });
+
+    it(".last-tag sửa tay có tiền tố v (v0.5.5) vẫn giữ đúng thẻ 0.5.5 (như up / rollback chuẩn hoá)", () => {
+      setup();
+      writeFileSync(path.join(prodDir(), ".last-tag"), "v0.5.5\n");
+      const r = prod(["prune-images", "--yes"], { STUB_IMAGE_TAGS: TAGS });
+      expect(r.code).toBe(0);
+      expect(rmiCalls()).not.toContain(`${REPO}:0.5.5`);
+      expect(r.out).toContain("Giữ lại các thẻ: 0.6.0 0.5.5\n");
     });
 
     it("một thẻ không xoá được: vẫn thử các thẻ còn lại, báo cảnh báo và thoát khác 0", () => {
