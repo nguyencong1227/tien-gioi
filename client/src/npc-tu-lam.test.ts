@@ -73,6 +73,7 @@ const CASES = [
   ["tram_truong_han", "NPC-10"],
   ["lai_buon_han", "NPC-11"],
   ["tho_ren_han", "NPC-12"],
+  ["cao_thi", "NPC-04"],
 ] as const;
 
 let img: Record<string, Img>;
@@ -153,6 +154,55 @@ describe("NPC tự làm: khung chung", () => {
       expect(build![0]).not.toMatch(/drawNpcSpriteTuLam/);
     },
   );
+});
+
+describe("Bảng cáo thị tự làm (NPC-04): là VẬT, không phải người", () => {
+  const p = () => moi("cao_thi");
+
+  it("không có da / mắt người; có mái ngói (hàng ngói sáng trên nền mái sẫm) rộng hơn mặt bảng, nẹp vàng dưới mái", () => {
+    expect(count(p(), 0xedcfae)).toBe(0);
+    expect(count(p(), 0x5a4640, [4, 11])).toBeGreaterThanOrEqual(12);
+    expect(count(p(), 0x3d2e28, [2, 12])).toBeGreaterThanOrEqual(60);
+    const width = (y: number) => {
+      let n = 0;
+      for (let x = 0; x < 36; x++) if (solid(p(), x, y)) n++;
+      return n;
+    };
+    expect(width(11)).toBeGreaterThan(width(20));
+    expect(count(p(), 0xc9a24a, [12, 13])).toBeGreaterThanOrEqual(20);
+  });
+
+  it("ba tờ cáo thị: giấy mới + một tờ CŨ ngả vàng, mỗi tờ có nét mực ngang (không phải chữ thật: mọi nét là đoạn thẳng liền một hàng), có ấn đỏ", () => {
+    expect(count(p(), 0xf3ecda)).toBeGreaterThanOrEqual(70);
+    expect(count(p(), 0xe6d9b0)).toBeGreaterThanOrEqual(20);
+    expect(count(p(), 0xa31d1d)).toBeGreaterThanOrEqual(6);
+    // nét mực: mỗi hàng có mực thì mực nằm thành các đoạn ngang dài >= 3 điểm, không có nét dọc (cột mực cao tối đa 1 điểm)
+    const INK = 0x4a4038;
+    expect(count(p(), INK)).toBeGreaterThanOrEqual(24);
+    for (let y = 1; y < 41; y++)
+      for (let x = 0; x < 36; x++) {
+        if (hexAt(p(), x, y) !== INK) continue;
+        expect(hexAt(p(), x, y - 1), `(${x}, ${y})`).not.toBe(INK);
+        const run = [x - 2, x - 1, x + 1, x + 2].filter((i) => hexAt(p(), i, y) === INK).length;
+        expect(run, `(${x}, ${y})`).toBeGreaterThanOrEqual(2);
+      }
+  });
+
+  it("đứng trên HAI cột gỗ có đá kê chân (dưới mặt bảng có hai cụm rời nhau), tua đỏ treo ở đầu mái phải", () => {
+    let runs = 0;
+    let prev = false;
+    for (let x = 0; x < 36; x++) {
+      const c = solid(p(), x, 33);
+      if (c && !prev) runs++;
+      prev = c;
+    }
+    expect(runs).toBe(2);
+    expect(count(p(), 0x8a8478, [36, 38])).toBeGreaterThanOrEqual(8);
+    let tassel = 0;
+    for (let y = 13; y <= 22; y++)
+      for (let x = 28; x < 36; x++) if (hexAt(p(), x, y) === 0xc8323a) tassel++;
+    expect(tassel).toBeGreaterThanOrEqual(10);
+  });
 });
 
 describe("Trưởng trấn Lạc Hà tự làm (NPC-01)", () => {

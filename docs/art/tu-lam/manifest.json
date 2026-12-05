@@ -580,6 +580,19 @@
         }
       ]
     },
+    "NPC-04": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-04/T.png",
+          "chu_thich": "bảng cáo thị 36x42: hai cột gỗ có mặt sáng / tối + đá kê chân, khung gỗ ba tông, mái ngói có hàng ngói + nẹp vàng + đầu mái cong, ba tờ giấy có nét mực + ấn đỏ (một tờ cũ ngả vàng), tua đỏ; viền tối",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-06"
+        }
+      ]
+    },
     "NPC-05": {
       "phuong_an": [
         {
