@@ -3900,6 +3900,98 @@ function drawMonsterFrameTuLam(id, step) {
     s.line(55, 15.4 + k, 58, 17.4 + k, 0xff4d6d, 1, 200);
     return s;
   }
+  if (id === "hac_giao") {
+    // Hắc Giao (trùm 80x72): giao long đen biếc cuộn ba tầng (dưới sẫm, lên cao sáng dần), vảy ánh lam, vây lưng răng cưa sau gáy + vai, cổ vươn có yếm bụng xám lam chia đốt,
+    // đầu dài mõm nhọn, hai sừng ngà chẻ nhánh, bờm lam sau gáy, mắt lam phát sáng dưới mày tối, nanh trắng, một chân trước có vuốt bấu lên thân; râu dài bán trong vẽ SAU viền;
+    // nhịp 1 tầng giữa + đầu nhún 1 px, chóp đuôi vẫy
+    const OUT = 0x0a1018;
+    const DD = 0x111c28;
+    const D = 0x16222f;
+    const M = 0x1d3550;
+    const L = 0x24465f;
+    const HL = 0x2e5a7a;
+    const SC = 0x3e7a9a;
+    const SC_L = 0x4a90b0;
+    const CYAN = 0x6fc3e6;
+    const HORN = 0xd9e3ea;
+    const HORN_D = 0xa9b8c4;
+    const BELLY = 0x8fb4c4;
+    const s = new Surface(80, 72);
+    s.ellipse(40, 64, 30, 8, 0x000000, 80);
+    const k = a ? 1 : 0;
+    const ty = a ? 1 : -1;
+    // chóp đuôi thò ra bên trái, có vây đuôi
+    s.line(13, 56, 7, 50 + ty, D, 3);
+    s.line(7, 50 + ty, 8, 45 + ty, M, 2);
+    s.tri(8, 46 + ty, 4, 40 + ty, 11, 41 + ty, SC);
+    // vây lưng răng cưa nhô sau vai tầng giữa (vẽ trước để gốc vây nằm sau thân)
+    s.tri(19, 43 + k, 14, 34 + k, 25, 38 + k, SC);
+    s.tri(24, 38 + k, 21, 30 + k, 31, 35 + k, SC);
+    // tầng dưới: sẫm, mặt trên sáng hơn, gầm tối, hàng vảy lam
+    s.ellipse(36, 53, 26, 9, D);
+    s.ellipse(35, 48.6, 21, 2.8, M);
+    s.ellipse(37, 58.4, 20, 2.4, DD);
+    for (let x = 16; x <= 56; x += 6) {
+      s.circle(x, 54, 1.8, SC);
+      s.set(x, 52, SC_L);
+    }
+    // tầng giữa
+    s.ellipse(40, 42 + k, 21, 8, M);
+    s.ellipse(40, 47 + k, 17, 2, D);
+    s.ellipse(39, 37.6 + k, 16, 2.2, L);
+    for (let x = 24; x <= 54; x += 6) {
+      s.circle(x, 42.6 + k, 1.6, SC);
+      s.set(x, 41 + k, SC_L);
+    }
+    // vây gáy (sau cổ)
+    s.tri(38, 27, 34, 18 + k, 44, 22 + k, SC);
+    s.tri(42, 21 + k, 40, 13 + k, 47, 17 + k, SC);
+    // tầng trên
+    s.ellipse(37, 31, 15, 7, L);
+    s.ellipse(37, 35, 12, 1.8, M);
+    s.ellipse(36, 27.4, 10, 1.8, HL);
+    for (let x = 28; x <= 40; x += 6) s.circle(x, 31.4, 1.4, SC);
+    // cổ vươn lên, yếm bụng xám lam chia đốt phía trước
+    s.line(44, 30, 49, 20 + k, M, 9);
+    s.line(49, 31, 53, 23 + k, BELLY, 3);
+    for (let y = 24; y <= 30; y += 2) s.rect(47, y + k, 7, 1, 0x5f8496);
+    // chân trước bấu lên tầng giữa: bàn chân + ba vuốt ngà
+    s.ellipse(57, 37 + k, 4.4, 3, L);
+    s.ellipse(56.4, 35.6 + k, 2.6, 1, HL);
+    s.ellipse(57, 39.4 + k, 4, 0.8, D);
+    for (let i = 0; i < 3; i++) s.rect(54 + i * 3, 40 + k, 1, 3, HORN);
+    // bờm lam sau gáy
+    s.tri(45, 13 + k, 38, 11 + k, 45, 18 + k, SC_L);
+    s.tri(45, 17 + k, 39, 19 + k, 46, 22 + k, SC);
+    // hai sừng ngà chẻ nhánh (vẽ trước sọ để gốc sừng nằm sau đầu)
+    s.tri(47, 12 + k, 42, 3 + k, 51, 11 + k, HORN);
+    s.tri(44.6, 8 + k, 39.6, 7 + k, 45.6, 10 + k, HORN);
+    s.tri(53, 11 + k, 53.4, 3 + k, 58, 11 + k, HORN);
+    s.tri(55, 7 + k, 59.6, 4.6 + k, 56.4, 9 + k, HORN);
+    s.line(46.4, 11 + k, 43, 5 + k, HORN_D, 1);
+    s.line(54, 10 + k, 54, 5 + k, HORN_D, 1);
+    // đầu: sọ, mõm dài, hàm dưới
+    s.ellipse(52, 17 + k, 9, 6.5, L);
+    s.ellipse(51, 13.2 + k, 6, 1.6, HL);
+    s.ellipse(61, 19 + k, 7, 3.8, L);
+    s.ellipse(61, 17 + k, 5, 1.1, HL);
+    s.ellipse(59.6, 22.6 + k, 6, 1.5, M);
+    s.set(66, 18 + k, OUT);
+    // mắt lam phát sáng dưới mày tối
+    s.circle(56, 16 + k, 3.4, CYAN, 90);
+    s.rect(54, 14 + k, 5, 1, OUT);
+    s.rect(55, 15 + k, 3, 2, 0xcff4ff);
+    s.set(57, 15 + k, OUT);
+    // nanh trắng
+    s.tri(62.4, 22 + k, 64, 26.4 + k, 60.6, 22.6 + k, 0xffffff);
+    outlineBody(s, OUT);
+    // râu dài: vẽ SAU viền, bán trong và bắt đầu ngoài viền mõm (râu đục sẽ bị coi là thân và viền thành hai vệt đen dày)
+    s.line(70, 18 + k, 74, 15 + k, CYAN, 1.4, 200);
+    s.line(74, 15 + k, 77, 11 + k, CYAN, 1, 200);
+    s.line(70, 21 + k, 74, 24 + k, CYAN, 1.4, 200);
+    s.line(74, 24 + k, 77, 28 + k, CYAN, 1, 200);
+    return s;
+  }
   if (id === "thach_quy") {
     // Thạch Quy (48x48): rùa đá chậm và dày, mai vòm chia mảng có rêu phủ, vành mai sáng, yếm vàng đất, chân trụ ngắn, đầu thò ra phía phải có mảng đá trên trán, mắt vàng đục
     const OUT = 0x1e2620;
@@ -4195,6 +4287,7 @@ const QUAI_TU_LAM = {
   doc_tuoc: "Q-10",
   // trùm (mã T-xx ở trang duyệt)
   mang: "T-01",
+  hac_giao: "T-02",
 };
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
@@ -9592,6 +9685,7 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "T-02": "2026-12-05",
   "T-01": "2026-12-05",
   "Q-10": "2026-12-05",
   "Q-09": "2026-12-05",
@@ -9640,6 +9734,11 @@ const TU_LAM_GHI_CHU = {
     doi_tuong: "Xích Mãng",
     chu_thich:
       "trùm mãng xà đỏ 64x64 cuộn ba tầng sáng dần lên cao, vảy vàng kim, cổ vươn có yếm bụng chia đốt, mang bành có vòng vàng, hai sừng vàng, mắt hoàng kim con ngươi dọc, lưỡi chẻ; viền tối; hai nhịp",
+  },
+  hac_giao: {
+    doi_tuong: "Hắc Giao",
+    chu_thich:
+      "trùm giao long đen biếc 80x72 cuộn ba tầng sáng dần lên cao, vảy ánh lam, vây lưng răng cưa, cổ vươn có yếm bụng chia đốt, hai sừng ngà chẻ nhánh, bờm lam, mắt lam phát sáng, nanh trắng, chân trước có vuốt, râu dài bán trong; viền tối; hai nhịp",
   },
   doc_tuoc: {
     doi_tuong: "Độc Tước",

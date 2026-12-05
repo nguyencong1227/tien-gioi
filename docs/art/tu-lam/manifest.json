@@ -351,6 +351,19 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "T-02": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-02/T.png",
+          "chu_thich": "trùm giao long đen biếc 80x72 cuộn ba tầng sáng dần lên cao, vảy ánh lam, vây lưng răng cưa, cổ vươn có yếm bụng chia đốt, hai sừng ngà chẻ nhánh, bờm lam, mắt lam phát sáng, nanh trắng, chân trước có vuốt, râu dài bán trong; viền tối; hai nhịp",
+          "co_goc": [80, 72],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }
