@@ -86,7 +86,8 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { planTileTint, styleIdFor, styleOf } from "../gfx/map-style";
+import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
+import { lairLabel, townSubLabel } from "../gfx/map-labels";
 import { decorTilesetKey, ensureDecorTileset } from "../gfx/decor-tileset";
 import { ambientEnabledByUrl, planWeather, weatherEnabledByUrl } from "../gfx/map-weather";
 import {
@@ -970,7 +971,11 @@ export class WorldScene extends Phaser.Scene {
     if (this.styleMemo?.mapId !== mapId)
       this.styleMemo = {
         mapId,
-        id: styleIdFor(mapId, typeof window === "undefined" ? "" : window.location.search),
+        // đấu trường chặn đường mượn kiểu của vùng gốc (`styleKeyOf`, #1136); xem trước `?debug&style=` vẫn thắng
+        id: styleIdFor(
+          styleKeyOf(this.map.def),
+          typeof window === "undefined" ? "" : window.location.search,
+        ),
       };
     return this.styleMemo.id;
   }
@@ -1421,11 +1426,16 @@ export class WorldScene extends Phaser.Scene {
         .setDepth(-5);
 
       const t2 = this.add
-        .text(this.map.townPx.x, this.map.townPx.y + 14, `${this.map.townName} · Khu an toàn`, {
-          fontFamily: '"Noto Serif", Georgia, serif',
-          fontSize: "16px",
-          color: "#5a4030",
-        })
+        .text(
+          this.map.townPx.x,
+          this.map.townPx.y + 14,
+          townSubLabel(this.map.def, this.map.townName),
+          {
+            fontFamily: '"Noto Serif", Georgia, serif',
+            fontSize: "16px",
+            color: "#5a4030",
+          },
+        )
         .setOrigin(0.5)
         .setAlpha(0.6)
         .setDepth(-5);
@@ -1448,7 +1458,7 @@ export class WorldScene extends Phaser.Scene {
         .setStrokeStyle(2, 0xa855f7, 0.45)
         .setDepth(-5);
       const lairTitle = this.add
-        .text(lx, ly - 24, "Hang Yêu Vương", {
+        .text(lx, ly - 24, lairLabel(this.map.def), {
           fontFamily: '"Noto Serif", Georgia, serif',
           fontSize: "20px",
           fontStyle: "bold",
