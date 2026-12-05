@@ -62,6 +62,8 @@ const CASES = [
   ["truong_tran", "NPC-01"],
   ["duoc_su", "NPC-02"],
   ["tho_ren", "NPC-03"],
+  ["lao_dan", "NPC-14"],
+  ["lao_phu", "NPC-15"],
 ] as const;
 
 let img: Record<string, Img>;
@@ -259,6 +261,80 @@ describe("Thợ rèn Thiết Ngưu tự làm (NPC-03)", () => {
     expect(box(0x4a3526, 15, 21, 21, 25)).toBeGreaterThanOrEqual(8); // yếm
     expect(box(0xdcb088, 8, 12, 26, 32)).toBeGreaterThanOrEqual(6); // cẳng tay trái trần
     expect(hexAt(p(), 10, 29)).toBe(0xdcb088); // chỗ này là cổ tay áo (màu viền) nếu tay áo không xắn
+  });
+});
+
+/** Số điểm đặc màu `hex` của NPC `id` trong hộp [x0..x1] x [y0..y1]. */
+function boxOf(id: string, hex: number, x0: number, x1: number, y0: number, y1: number): number {
+  const p = moi(id);
+  let n = 0;
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) if (solid(p, x, y) && hexAt(p, x, y) === hex) n++;
+  return n;
+}
+
+describe("năm NPC Lạc Hà là năm hình khác nhau", () => {
+  it("không NPC nào trùng hình NPC khác (không chỉ đổi màu áo: mỗi người một đầu / râu / đạo cụ)", () => {
+    expect(new Set(CASES.map(([id]) => sha(moi(id)))).size).toBe(CASES.length);
+    // hộp đạo cụ bên phải (x 26-34) của từng cặp phải khác nhau về HÌNH (mặt nạ đặc), không chỉ về màu
+    const mask = (id: string) => {
+      let s = "";
+      for (let y = 8; y < 38; y++)
+        for (let x = 26; x < 35; x++) s += solid(moi(id), x, y) ? "1" : "0";
+      return s;
+    };
+    expect(new Set(CASES.map(([id]) => mask(id))).size).toBe(CASES.length);
+  });
+});
+
+describe("Lão đan sư Mộc Diên tự làm (NPC-14)", () => {
+  const HAIR14 = 0xe8e4da;
+  it("lò đan ba chân đang cháy đặt bên phải: thân gang, đai vàng, hai chân, lửa hai lớp", () => {
+    expect(boxOf("lao_dan", 0x4a423c, 26, 34, 27, 35)).toBeGreaterThanOrEqual(15);
+    expect(boxOf("lao_dan", 0xc9a24a, 26, 34, 31, 33)).toBeGreaterThanOrEqual(4);
+    expect(boxOf("lao_dan", 0x2f2a26, 26, 34, 34, 36)).toBeGreaterThanOrEqual(8);
+    expect(boxOf("lao_dan", 0xff8a2a, 26, 34, 19, 27)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("lao_dan", 0xffd65a, 26, 34, 19, 27)).toBeGreaterThanOrEqual(4);
+  });
+
+  it("kim quan trên búi tóc, râu bạc CHẺ ĐÔI (giữa hai chòm không có râu), tay trái cầm quạt lá", () => {
+    expect(boxOf("lao_dan", 0xd94a3a, 17, 19, 5, 7)).toBe(1);
+    expect(boxOf("lao_dan", 0xc9a24a, 14, 22, 4, 7)).toBeGreaterThanOrEqual(8);
+    expect(boxOf("lao_dan", HAIR14, 14, 17, 21, 24)).toBeGreaterThanOrEqual(3);
+    expect(boxOf("lao_dan", HAIR14, 19, 22, 21, 24)).toBeGreaterThanOrEqual(3);
+    expect(boxOf("lao_dan", HAIR14, 18, 18, 22, 25)).toBe(0);
+    expect(boxOf("lao_dan", 0xd9c79a, 3, 10, 20, 28)).toBeGreaterThanOrEqual(15);
+    expect(count(moi("lao_dan"), 0xffffff, [12, 15])).toBe(2);
+  });
+});
+
+describe("Lão phù sư Tô Linh Ấn tự làm (NPC-15)", () => {
+  const HAIR15 = 0xe8e4da;
+  it("tay phải giơ dải phù vàng có đầu đỏ + nét chu sa; tay trái cầm bút lông", () => {
+    expect(boxOf("lao_phu", 0xf0dfa0, 27, 33, 10, 23)).toBeGreaterThanOrEqual(25);
+    expect(boxOf("lao_phu", 0xb8923f, 27, 33, 10, 23)).toBeGreaterThanOrEqual(20);
+    expect(boxOf("lao_phu", 0xb8372b, 28, 31, 11, 12)).toBe(8); // đầu đỏ
+    expect(boxOf("lao_phu", 0xb8372b, 28, 31, 14, 23)).toBe(8); // nét phù
+    expect(boxOf("lao_phu", 0x2b2623, 4, 9, 16, 22)).toBeGreaterThanOrEqual(4); // ngòi bút
+  });
+
+  it("nét phù là đường GẤP KHÚC trừu tượng: không có nét ngang nào dài từ 3 điểm (không thành hình chữ)", () => {
+    for (let y = 14; y <= 23; y++) {
+      let run = 0;
+      for (let x = 28; x <= 31; x++) {
+        run = hexAt(moi("lao_phu"), x, y) === 0xb8372b ? run + 1 : 0;
+        expect(run, `hàng ${y}`).toBeLessThan(3);
+      }
+    }
+  });
+
+  it("mũ cao sẫm đính ngọc, ria rủ + chòm râu dê HẸP (hai bên chòm râu không có râu)", () => {
+    expect(boxOf("lao_phu", 0x2b2623, 13, 23, 2, 8)).toBeGreaterThanOrEqual(35);
+    expect(boxOf("lao_phu", 0x8fd6b4, 18, 18, 6, 6)).toBe(1);
+    expect(boxOf("lao_phu", HAIR15, 17, 18, 19, 24)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("lao_phu", HAIR15, 14, 15, 21, 25)).toBe(0);
+    expect(boxOf("lao_phu", HAIR15, 20, 22, 21, 25)).toBe(0);
+    expect(count(moi("lao_phu"), 0xffffff, [12, 15])).toBe(2);
   });
 });
 

@@ -40,6 +40,32 @@
         }
       ]
     },
+    "NPC-14": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-14/T.png",
+          "chu_thich": "lão đan sư 36x42: áo vàng đất viền ngà, tóc bạc búi đội kim quan nhỏ, râu bạc chẻ đôi, tay trái cầm quạt lá, lò đan ba chân đai vàng đang cháy đặt bên phải; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-15": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-15/T.png",
+          "chu_thich": "lão phù sư 36x42: áo tím viền tím nhạt, mũ cao sẫm đính ngọc, ria rủ + chòm râu dê bạc, tay phải giơ dải phù vàng có nét chu sa đỏ, tay trái cầm bút lông; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {
