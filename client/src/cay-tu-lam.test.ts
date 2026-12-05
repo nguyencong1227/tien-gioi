@@ -94,15 +94,16 @@ describe.each(MAPS)("cây tự làm của $id", ({ id, leaf, wood }) => {
       if (solid(p, x, p.h - 1)) expect(Math.abs(x - 15.5), `cột ${x}`).toBeLessThanOrEqual(8);
   });
 
-  it("thấy THÂN dưới tán (khác cây đang dùng chỉ có tán + rễ): cột thân liền >= 3 px gỗ ở giữa, hai bên thân trống", () => {
+  it("thấy THÂN dưới tán (khác cây đang dùng chỉ có tán + rễ): ít nhất hai hàng có cột thân LIỀN 5 px gỗ ở giữa (x 14-18), hai bên thân trống", () => {
     const p = moi();
     let rows = 0;
     for (let y = 22; y <= 29; y++) {
       const isWood = (x: number) =>
         solid(p, x, y) && (wood as readonly number[]).includes(hexAt(p, x, y));
-      const n = [13, 14, 15, 16, 17, 18, 19].filter(isWood).length;
+      // rễ xoè đơn thuần để hở giữa (hai chân rễ tách nhau): phải là cột thân liền
+      const trunk = [14, 15, 16, 17, 18].every(isWood);
       // hai bên cách thân 5 px không có gì (thân tách khỏi tán)
-      if (n >= 3 && !solid(p, 7, y) && !solid(p, 24, y)) rows++;
+      if (trunk && !solid(p, 7, y) && !solid(p, 24, y)) rows++;
     }
     expect(rows).toBeGreaterThanOrEqual(2);
     // thân có mặt sáng lẫn mặt tối
