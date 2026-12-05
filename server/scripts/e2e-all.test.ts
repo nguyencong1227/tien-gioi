@@ -752,6 +752,21 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       ).toBeLessThanOrEqual(budget);
     });
 
+    it("e2e.yml: MỌI chỗ ghi `matrix.shard }}/<tổng>` (tên job, --shard, tiêu đề tóm tắt) khớp số phần tử của ma trận (lệch thì nightly bỏ sót kịch bản mà vẫn xanh)", () => {
+      const yml = readFileSync(path.resolve(__dirname, "../../.github/workflows/e2e.yml"), "utf-8");
+      const shardCount = Number(/shard:\s*\[([^\]]*)\]/.exec(yml)?.[1].split(",").length);
+      // bỏ dòng chú thích (ghi chú ở đầu job nhắc lại bốn chỗ này nên cũng khớp mẫu)
+      const code = yml
+        .split("\n")
+        .filter((l) => !/^\s*#/.test(l))
+        .join("\n");
+      const totals = [...code.matchAll(/matrix\.shard \}\}\/(\d+)/g)].map((m) => Number(m[1]));
+      expect(totals.length, "đủ bốn chỗ ghi tổng shard (tên job, tên bước, --shard, tóm tắt)").toBe(
+        4,
+      );
+      for (const t of totals) expect(t).toBe(shardCount);
+    });
+
     it("mọi khoá trong SCRIPT_COST_SEC là script e2e:* có thật; chi phí dương hữu hạn; tên lạ dùng giá trị mặc định (không tin constructor)", () => {
       for (const [name, cost] of Object.entries(SCRIPT_COST_SEC)) {
         expect(real, `SCRIPT_COST_SEC có khoá không có ở server/package.json: ${name}`).toContain(
