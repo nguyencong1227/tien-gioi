@@ -181,7 +181,7 @@ const CASES = [
     size: 48,
     h: 44,
     out: 0x2e2b36,
-    eye: 0xc8b0ff,
+    eye: 0x6a3fd8,
     mark: 0xffffff,
     markMin: 55,
     tonesMin: 11,
@@ -440,10 +440,28 @@ describe("sáu sói Lang Hoang (Q-13..18): cùng dáng, mỗi loài một nét r
       // mắt cùng màu đỏ chiếm 3 điểm: phải có thêm trăng khuyết
       expect(pick(img[`huyet_nguyet_lang-moi-${s}`]!, 0xff4a4a, head).n).toBeGreaterThanOrEqual(7);
       expect(pick(img[`ngan_nguyet_lang-moi-${s}`]!, 0x7a5ad0, head).n).toBeGreaterThanOrEqual(4);
-      expect(pick(img[`thuong_nguyet_lang-moi-${s}`]!, 0x3a5a52, head).n).toBeGreaterThanOrEqual(4);
-      for (const hex of [0xff4a4a, 0x7a5ad0, 0x3a5a52])
+      expect(pick(img[`thuong_nguyet_lang-moi-${s}`]!, 0x1c322c, head).n).toBeGreaterThanOrEqual(4);
+      for (const hex of [0xff4a4a, 0x7a5ad0, 0x1c322c])
         expect(pick(img[`da_lang-moi-${s}`]!, hex).n).toBe(0);
     }
+  });
+
+  it("B góp ý ở #1850: mắt Ngân Nguyệt Lang và sẹo Thương Nguyệt Lang phải TÁCH khỏi màu đầu (lệch độ sáng >= 60 / 255), không chìm", () => {
+    const lum = (h: number) => 0.299 * (h >> 16) + 0.587 * ((h >> 8) & 255) + 0.114 * (h & 255);
+    // màu đầu của hai loài trong bản tự làm = màu thân phổ biến nhất ở vùng đầu (x >= 31, y <= 22), trừ viền
+    const headTone = (id: string, skip: number[]) => {
+      const p = img[`${id}-moi-0`]!;
+      const n = new Map<number, number>();
+      for (let y = 0; y <= 22; y++)
+        for (let x = 31; x < p.w; x++)
+          if (solid(p, x, y) && !skip.includes(hexAt(p, x, y)))
+            n.set(hexAt(p, x, y), (n.get(hexAt(p, x, y)) ?? 0) + 1);
+      return [...n.entries()].sort((a, b) => b[1] - a[1])[0]![0];
+    };
+    const ngan = headTone("ngan_nguyet_lang", [0x2e2b36]);
+    expect(Math.abs(lum(0x6a3fd8) - lum(ngan))).toBeGreaterThanOrEqual(60);
+    const thuong = headTone("thuong_nguyet_lang", [0x182925]);
+    expect(Math.abs(lum(0x1c322c) - lum(thuong))).toBeGreaterThanOrEqual(60);
   });
 
   it("Thương Nguyệt Lang là sói GIÀ LỚN: thân nhiều điểm hơn Ngân Nguyệt Lang (cùng dạng bờm gai) ít nhất 20 điểm; Dã Lang (chỏm lông thấp) nhỏ nhất đàn", () => {

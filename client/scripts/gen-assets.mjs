@@ -3511,8 +3511,15 @@ function drawMonsterFrameTuLam(id, step) {
   if (id === "hac_phong_lang") return drawWolfTuLam(step, WOLF_PALETTES.hac_phong_lang);
   if (id === "huyet_nguyet_lang") return drawWolfTuLam(step, WOLF_PALETTES.huyet_nguyet_lang);
   if (id === "xich_diem_lang") return drawWolfTuLam(step, WOLF_PALETTES.xich_diem_lang);
-  if (id === "thuong_nguyet_lang") return drawWolfTuLam(step, WOLF_PALETTES.thuong_nguyet_lang);
-  if (id === "ngan_nguyet_lang") return drawWolfTuLam(step, WOLF_PALETTES.ngan_nguyet_lang);
+  // B góp ý ở #1850: sẹo Thương Nguyệt Lang mờ, mắt tím nhạt của Ngân Nguyệt Lang chìm vào đầu sáng (nhìn như nhắm mắt). Đè màu RIÊNG cho bản tự làm (KHÔNG sửa `WOLF_PALETTES`:
+  // bảng đó là của hình đang dùng trong game): sẹo sẫm hơn hẳn, mắt tím đậm
+  if (id === "thuong_nguyet_lang")
+    return drawWolfTuLam(step, {
+      ...WOLF_PALETTES.thuong_nguyet_lang,
+      mark: { kind: "scar", color: 0x1c322c },
+    });
+  if (id === "ngan_nguyet_lang")
+    return drawWolfTuLam(step, { ...WOLF_PALETTES.ngan_nguyet_lang, eyeGlow: 0x6a3fd8 });
   if (id === "tho") {
     // Linh Thố (32x32): thỏ trắng ngà nhìn sang phải, tai dài lòng hồng, mắt hồng ngọc, đuôi bông, đốm linh quang ngọc trên trán. Nhịp 0 ngồi thu mình, nhịp 1 bật nhảy
     // (cả thân nhấc 2 px, chân sau duỗi ra sau, chân trước vươn tới) như bản đang dùng nhấc thân ở nhịp lẻ.
