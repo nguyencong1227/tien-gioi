@@ -453,7 +453,7 @@ Nếu bảng Xã hội gặp lỗi ở máy bạn, thêm `?social=0` vào cuối
 
 ## Ba lựa chọn cuối: cánh cửa trời
 
-> **Chỉ có ở bản trò chơi đã gồm chương 10** (Độ Kiếp, Thiên Môn Hạ). Bản đang chạy thật có thể chưa có chương này: nếu bạn chưa thấy nút **Cánh cửa** ở HUD thì đó là lẽ thường, không phải lỗi.
+> **Chỉ có khi bạn đã đi tới cuối chương 10** (Độ Kiếp, Thiên Môn Hạ; chương này có trong bản chạy thật từ v0.6.0). Nếu bạn chưa thấy nút **Cánh cửa** ở HUD thì đó là lẽ thường, không phải lỗi: nút chỉ hiện khi bạn đã trả nhiệm vụ cuối chương 10 ở kiếp hiện tại và chưa chọn (xem "Khi nào chọn được" bên dưới).
 
 Cuối chương 10, lời sấm của cánh cửa trời hỏi người đời sau: **phong tiếp, mở ra, hay đứng nhìn kẻ khác chọn**. Đây là một lựa chọn **của riêng bạn**: nó **không khoá nội dung nào** và **không đổi thế giới chung** (người khác không thấy bản đồ hay quái đổi vì bạn chọn).
 
