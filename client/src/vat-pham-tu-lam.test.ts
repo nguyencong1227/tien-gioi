@@ -107,6 +107,25 @@ const CASES = [
   ["phu_hoa_tammoi", "VP-017", 0x3a2c12],
   ["phu_moc_kimlan", "VP-018", 0x3a2c12],
   ["phu_tho_tocphong", "VP-019", 0x3a2c12],
+  ["long_tho", "VP-116", 0x3a3226],
+  ["nanh_soi", "VP-117", 0x2a2018],
+  ["da_ho", "VP-118", 0x1f1810],
+  ["vay_mang", "VP-119", 0x3a0c0c],
+  ["suong_mao", "VP-120", 0x1c2e38],
+  ["quy_giap", "VP-121", 0x1a2116],
+  ["doc_nang", "VP-122", 0x1e1030],
+  ["giao_lan", "VP-123", 0x0c141c],
+  ["han_lang_mao", "VP-124", 0x1c2a44],
+  ["phong_nha_vu", "VP-125", 0x23262c],
+  ["tuong_cot", "VP-126", 0x3a3226],
+  ["doc_tuoc_nang", "VP-127", 0x16240f],
+  ["thien_han_chau", "VP-128", 0x0e2248],
+  ["bi_lang_hoang", "VP-160", 0x2a2018],
+  ["nanh_nguyet", "VP-161", 0x23262c],
+  ["cot_lang_vuong", "VP-162", 0x2a2a1c],
+  ["hon_tinh_thien_lang", "VP-163", 0x12302c],
+  ["manh_ao_liet_duong", "VP-167", 0x3a0c0c],
+  ["manh_so_tran", "VP-168", 0x3a2c12],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -178,11 +197,15 @@ describe("icon vật phẩm tự làm: khung chung", () => {
             shadow++;
           }
         }
-      // lá phù giấy rộng 16 px che gần hết bóng (bản đang dùng cũng vậy): chỉ đòi còn bóng ló ra; món khác phải thấy rõ bóng
+      // lá phù giấy rộng 16 px che gần hết bóng (bản đang dùng cũng vậy): chỉ đòi còn bóng ló ra; món khác phải thấy rõ bóng.
+      // Cũng vậy với món có ĐÁY RỘNG chạm tới hàng bóng (tấm da sói, mảnh áo: hàng 20 đặc từ 14 px trở lên, bản đang dùng cũng che bóng).
+      let day = 0;
+      for (let x = 0; x < 24; x++) if (solid(p, x, 20)) day++;
       expect(shadow).toBeGreaterThanOrEqual(
-        id.startsWith("phu_") &&
+        (id.startsWith("phu_") &&
           moi(id).w === 24 &&
-          maskOf(moi(id)) === maskOf(moi("phu_loi_loino"))
+          maskOf(moi(id)) === maskOf(moi("phu_loi_loino"))) ||
+          day >= 14
           ? 1
           : 8,
       );
@@ -790,13 +813,119 @@ const KEEP_PHU = [
   ["phu_moc_kimlan", 0x3a2c12],
   ["phu_tho_tocphong", 0x3a2c12],
 ] as const;
-const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU] as const;
+/** Mười sáu nguyên liệu đã có dáng riêng: giữ dáng của hình đang dùng (ba món sơ sài lông thỏ / nanh sói / da hổ vẽ mới, có ca riêng). */
+const KEEP_NL = [
+  ["vay_mang", 0x3a0c0c],
+  ["suong_mao", 0x1c2e38],
+  ["quy_giap", 0x1a2116],
+  ["doc_nang", 0x1e1030],
+  ["giao_lan", 0x0c141c],
+  ["han_lang_mao", 0x1c2a44],
+  ["phong_nha_vu", 0x23262c],
+  ["tuong_cot", 0x3a3226],
+  ["doc_tuoc_nang", 0x16240f],
+  ["thien_han_chau", 0x0e2248],
+  ["bi_lang_hoang", 0x2a2018],
+  ["nanh_nguyet", 0x23262c],
+  ["cot_lang_vuong", 0x2a2a1c],
+  ["hon_tinh_thien_lang", 0x12302c],
+  ["manh_ao_liet_duong", 0x3a0c0c],
+  ["manh_so_tran", 0x3a2c12],
+] as const;
+const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL] as const;
 
 /** Món SÁNG MÀU bị nhạt trên ô túi thật (B soi ảnh thật ở #1868): vùng bên trong thân được tối đi một nấc (cùng luật với `MAT_TOI_TU_LAM` của `gen-assets.mjs`). */
 const MAT_TOI: Record<string, (x: number, y: number) => boolean> = {
   tho_nguyet_boi: (_x, y) => y >= 12,
   ho_than_an: (x, y) => x >= 12 || y >= 15,
 };
+
+describe("nguyên liệu tự làm (VP-116..128, 160..163, 167, 168)", () => {
+  const mask = (id: string) => {
+    const p = moi(id);
+    let m = "";
+    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) m += solid(p, x, y) ? "1" : "0";
+    return m;
+  };
+  it("mười chín món mười chín DÁNG khác nhau (mặt nạ không trùng đôi nào)", () => {
+    const ids = [...KEEP_NL.map(([id]) => id), "long_tho", "nanh_soi", "da_ho"];
+    expect(ids.length).toBe(19);
+    expect(new Set(ids.map(mask)).size).toBe(19);
+  });
+  it("Lông thỏ: chùm bông ba tông (trắng ở trên-trái, kem giữa, bụng chùm tối ở dưới), có NGỌN LÔNG vểnh lên trên thân (không còn là một hình bầu dục trơn)", () => {
+    const p = moi("long_tho");
+    expect(count(p, 0xffffff)).toBeGreaterThanOrEqual(20);
+    expect(count(p, 0xf4efe2)).toBeGreaterThanOrEqual(30);
+    expect(count(p, 0xcfc4ac, [15, 19])).toBeGreaterThanOrEqual(10);
+    expect(count(p, 0xcfc4ac, [0, 8])).toBe(0);
+    // ngọn lông: các hàng 5-7 có ít nhất hai cụm thân rời nhau (bầu dục trơn chỉ có một cụm)
+    let twoTufts = false;
+    for (let y = 5; y <= 8; y++) {
+      let groups = 0;
+      for (let x = 1; x < 24; x++) if (solid(p, x, y) && !solid(p, x - 1, y)) groups++;
+      twoTufts ||= groups >= 2;
+    }
+    expect(twoTufts).toBe(true);
+  });
+  it("Nanh sói: nanh cong THU NHỌN từ gốc (trên-trái) xuống mũi (dưới-phải), gốc nanh nâu ở trên cùng, mặt trong tối", () => {
+    const p = moi("nanh_soi");
+    // bề dày thân (không tính viền) ở ba đoạn, đo theo hai hàng liền
+    const width = (y: number) => {
+      let n = 0;
+      for (const yy of [y, y + 1])
+        for (let x = 0; x < 24; x++) if (solid(p, x, yy) && hexAt(p, x, yy) !== 0x2a2018) n++;
+      return n;
+    };
+    // (gốc và giữa cắt ngang một nét chéo nên gần bằng nhau; cả hai phải dày hơn hẳn mũi)
+    expect(width(7)).toBeGreaterThan(width(17) + 3);
+    expect(width(12)).toBeGreaterThan(width(17) + 3);
+    expect(width(17)).toBeGreaterThanOrEqual(2);
+    const cx = (y: number) => {
+      let s = 0;
+      let n = 0;
+      for (let x = 0; x < 24; x++)
+        if (solid(p, x, y)) {
+          s += x;
+          n++;
+        }
+      return s / n;
+    };
+    // cong sang phải khi đi xuống
+    expect(cx(18)).toBeGreaterThan(cx(7) + 5);
+    expect(count(p, 0x8a6a4a, [2, 6])).toBeGreaterThanOrEqual(8);
+    expect(count(p, 0x8a6a4a, [8, 23])).toBe(0);
+    expect(count(p, FANG)).toBeGreaterThanOrEqual(40);
+    expect(count(p, 0xcfc4ac)).toBeGreaterThanOrEqual(8);
+  });
+  it("Da hổ: dáng TẤM DA căng (bốn chân choãi ra hai bên ở trên và dưới, eo giữa hẹp hơn), vằn đen hai bên SO LE (không thẳng hàng thành nét ngang qua thân: không thành chữ)", () => {
+    const p = moi("da_ho");
+    const ext = (y: number) => {
+      let lo = 24;
+      let hi = -1;
+      for (let x = 0; x < 24; x++)
+        if (solid(p, x, y) && hexAt(p, x, y) !== 0x1f1810) {
+          lo = Math.min(lo, x);
+          hi = Math.max(hi, x);
+        }
+      return hi - lo + 1;
+    };
+    // bề ngang THÂN (không tính viền): hàng có chân (8 = chân trước, 17 = chân sau) rộng hơn eo (hàng 12) từ 4 px
+    expect(ext(8)).toBeGreaterThanOrEqual(ext(12) + 4);
+    expect(ext(17)).toBeGreaterThanOrEqual(ext(12) + 4);
+    const S = 0x241e20;
+    expect(count(p, S)).toBeGreaterThanOrEqual(24);
+    expect(longestRun(p, S)).toBeLessThanOrEqual(3);
+    // so le: hàng nào có vằn 3 px bên trái thì bên phải (cột 14..16) hàng đó không có vằn 3 px
+    for (let y = 5; y <= 19; y++) {
+      const l = [7, 8, 9].every((x) => hexAt(p, x, y) === S);
+      const r = [14, 15, 16].every((x) => hexAt(p, x, y) === S);
+      expect(l && r, `hàng ${y}`).toBe(false);
+    }
+    // sáng từ trên-trái: nửa phải có tông tối, nửa trái không
+    expect(halves(p, 0xa87a26)[1]).toBeGreaterThanOrEqual(20);
+    expect(halves(p, 0xa87a26)[0]).toBe(0);
+  });
+});
 
 /** Thân của bản đang dùng: điểm gần đặc (alpha >= 200) cách mép từ 2 px. */
 const oldBodyOf = (id: string, x: number, y: number) =>
@@ -888,7 +1017,8 @@ describe("ngọc bội + pháp bảo + phù tự làm: GIỮ dáng riêng từng
         }
       expect(lit).toBeGreaterThan(5);
       expect(dark).toBeGreaterThan(8);
-      expect(same).toBeGreaterThan(20);
+      // nhúm lông sương là các sợi mảnh 1-2 px: gần như mọi điểm đều là mép, phần "bên trong" ít hơn món đặc
+      expect(same).toBeGreaterThan(id === "suong_mao" ? 12 : 20);
       expect(count(p, out)).toBeGreaterThan(30);
     },
   );

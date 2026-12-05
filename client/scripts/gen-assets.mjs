@@ -6554,6 +6554,102 @@ const VAT_PHAM_TU_LAM = {
     chu_thich:
       "lá phù giấy hệ phong bậc 2 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
   },
+  // nguyên liệu (VP-116..128, 160..163, 167, 168): mười sáu món đã có dáng riêng thì GIỮ dáng + thêm khối; ba món sơ sài (lông thỏ, nanh sói, da hổ) vẽ mới
+  long_tho: {
+    ma: "VP-116",
+    chu_thich:
+      "chùm lông thỏ trắng kem 24x24: ba tông (bụng chùm tối), ba ngọn lông vểnh, nét lông ngắn; viền tối",
+  },
+  nanh_soi: {
+    ma: "VP-117",
+    chu_thich:
+      "nanh sói ngà cong 24x24: thân nanh ba khúc thu nhọn, mặt trong tối, sống sáng, gốc nanh nâu còn chân răng; viền tối",
+  },
+  da_ho: {
+    ma: "VP-118",
+    chu_thich:
+      "tấm da hổ căng 24x24: dáng tấm da có đầu hai tai, bốn chân, đuôi; nền vàng da hổ hai tông, vằn đen ngắn từ hai mép vào, hai bên so le; viền tối",
+  },
+  vay_mang: {
+    ma: "VP-119",
+    chu_thich:
+      "vảy mãng đỏ hình thoi viền vàng 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  suong_mao: {
+    ma: "VP-120",
+    chu_thich:
+      "nhúm lông sương lam nhạt 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  quy_giap: {
+    ma: "VP-121",
+    chu_thich:
+      "mai rùa đá lục giác phủ rêu 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  doc_nang: {
+    ma: "VP-122",
+    chu_thich:
+      "túi độc tím thắt miệng, giọt độc lục 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  giao_lan: {
+    ma: "VP-123",
+    chu_thich:
+      "vảy giao đen biếc hình thoi có gân sáng 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  han_lang_mao: {
+    ma: "VP-124",
+    chu_thich:
+      "chùm lông sói băng kết sương 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  phong_nha_vu: {
+    ma: "VP-125",
+    chu_thich:
+      "lông vũ thép xám có cuống vàng 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  tuong_cot: {
+    ma: "VP-126",
+    chu_thich:
+      "khúc xương voi ngà nằm chéo 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  doc_tuoc_nang: {
+    ma: "VP-127",
+    chu_thich:
+      "túi độc tím bọc lục, nút vàng 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  thien_han_chau: {
+    ma: "VP-128",
+    chu_thich:
+      "viên châu băng lam có bốn tia 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  bi_lang_hoang: {
+    ma: "VP-160",
+    chu_thich:
+      "tấm da sói thảo nguyên căng bốn chân 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  nanh_nguyet: {
+    ma: "VP-161",
+    chu_thich:
+      "nanh sói bạc cong như trăng non 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  cot_lang_vuong: {
+    ma: "VP-162",
+    chu_thich:
+      "khúc xương sống sói có vân lục phát sáng 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  hon_tinh_thien_lang: {
+    ma: "VP-163",
+    chu_thich:
+      "tinh thể hồn sói xanh trắng hình thoi 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  manh_ao_liet_duong: {
+    ma: "VP-167",
+    chu_thich:
+      "mảnh áo đỏ cháy sém thêu nửa mặt trời 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  manh_so_tran: {
+    ma: "VP-168",
+    chu_thich:
+      "mảnh giấy sổ dính máu có dấu đỏ 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
 };
 
 /** Lưỡi kiếm chéo dưới-trái -> trên-phải (cùng hướng với icon đang dùng): mặt trên-trái `hi`, mặt dưới-phải `lo`, sống kiếm `spine`; `wide` nới bản lưỡi về phía trên-trái (px). */
@@ -6653,6 +6749,23 @@ const NGOC_PHAP_BAO_TU_LAM = {
   phu_hoa_tammoi: 0x3a2c12,
   phu_moc_kimlan: 0x3a2c12,
   phu_tho_tocphong: 0x3a2c12,
+  // nguyên liệu đã có dáng riêng (B vẽ từng món): giữ dáng, thêm khối + viền
+  vay_mang: 0x3a0c0c,
+  suong_mao: 0x1c2e38,
+  quy_giap: 0x1a2116,
+  doc_nang: 0x1e1030,
+  giao_lan: 0x0c141c,
+  han_lang_mao: 0x1c2a44,
+  phong_nha_vu: 0x23262c,
+  tuong_cot: 0x3a3226,
+  doc_tuoc_nang: 0x16240f,
+  thien_han_chau: 0x0e2248,
+  bi_lang_hoang: 0x2a2018,
+  nanh_nguyet: 0x23262c,
+  cot_lang_vuong: 0x2a2a1c,
+  hon_tinh_thien_lang: 0x12302c,
+  manh_ao_liet_duong: 0x3a0c0c,
+  manh_so_tran: 0x3a2c12,
 };
 
 /**
@@ -6808,6 +6921,84 @@ function drawItemIconTuLam(id) {
     ink = NGOC_PHAP_BAO_TU_LAM[id];
     s = khoiTuHinhDangDung(id);
     veBieuTuongPhuTuLam(s, id);
+  } else if (id === "long_tho") {
+    ink = 0x3a3226;
+    // chùm lông thỏ: ba lớp bông chồng nhau (bụng chùm tối, đỉnh trắng), ba NGỌN LÔNG vểnh lên, vài nét lông ngắn
+    s.ellipse(12, 13.4, 7, 5, 0xcfc4ac);
+    s.ellipse(11.4, 12.4, 6.6, 4.6, 0xf4efe2);
+    s.ellipse(10, 10.8, 4.2, 3, 0xffffff);
+    s.tri(7, 9, 9.4, 4.6, 11, 9, 0xffffff);
+    s.tri(11.6, 9, 14.6, 4.4, 15.4, 10, 0xf4efe2);
+    s.tri(15.6, 11, 19.6, 7.6, 18.4, 13, 0xf4efe2);
+    for (const [x, y] of [
+      [8, 14],
+      [11, 15],
+      [14, 13],
+      [15, 16],
+      [13, 10],
+    ]) {
+      s.set(x, y, 0xcfc4ac);
+      s.set(x + 1, y + 1, 0xcfc4ac);
+    }
+    // đáy chùm tối nhất + vệt kem nhạt chuyển tông ở vai chùm
+    for (let x = 9; x <= 15; x++) s.set(x, 18, 0xb0a488);
+    for (const [x, y] of [
+      [14, 9],
+      [15, 10],
+      [16, 12],
+      [17, 13],
+    ])
+      s.set(x, y, 0xe4dcc8);
+  } else if (id === "nanh_soi") {
+    ink = 0x2a2018;
+    const fang = 0xf6f0e2;
+    const lo = 0xcfc4ac;
+    // nanh cong ba khúc thu nhọn dần (gốc trên-trái, mũi dưới-phải), mặt trong (phải) tối, sống ngoài sáng; gốc nanh nâu còn chân răng
+    quad(s, 5.6, 6, 11.6, 4.6, 13, 10, 7.4, 11, fang);
+    quad(s, 7.4, 11, 13, 10, 15.6, 14.6, 11.4, 15.6, fang);
+    s.tri(11.4, 15.6, 15.6, 14.6, 18.4, 20, fang);
+    s.line(11.6, 6, 13, 10, lo, 1);
+    s.line(13, 10, 15.4, 14.4, lo, 1);
+    s.line(15.4, 14.4, 17.6, 19, lo, 1);
+    s.line(6.4, 7, 8, 11, 0xffffff, 1);
+    s.line(8, 11, 11.6, 15, 0xffffff, 1);
+    quad(s, 4.6, 4, 11.4, 2.6, 12, 5, 5.4, 6.6, 0x8a6a4a);
+    s.line(5, 4.4, 11, 3, 0xb08a60, 1);
+    s.set(11, 4, 0x5e4630);
+  } else if (id === "da_ho") {
+    ink = 0x1f1810;
+    const hide = 0xd8a63a;
+    const lo = 0xa87a26;
+    const stripe = 0x241e20;
+    // tấm da hổ căng phơi: thân rộng + đầu nhú có hai tai + bốn chân choãi + đuôi; nửa phải tối; vằn đen NGẮN từ hai mép vào, hai bên SO LE nhau
+    // (bản thử đầu vằn hai bên thẳng hàng chừa sống lưng: đọc ra một chữ / bộ xương)
+    s.rect(7, 5, 10, 14, hide);
+    s.rect(10, 3, 4, 2, hide);
+    s.set(9, 3, hide);
+    s.set(14, 3, lo);
+    s.rect(4, 6, 3, 3, hide);
+    s.rect(17, 6, 3, 3, lo);
+    s.rect(4, 15, 3, 4, hide);
+    s.rect(17, 15, 3, 4, lo);
+    s.rect(11, 19, 2, 2, hide);
+    s.rect(14, 5, 3, 14, lo);
+    s.rect(7, 5, 1, 14, 0xf0c460);
+    s.rect(10, 3, 4, 1, 0xf0c460);
+    s.rect(4, 6, 3, 1, 0xf0c460);
+    for (const y of [7, 10, 13, 16]) {
+      s.rect(7, y, 3, 1, stripe);
+      s.set(7, y + 1, stripe);
+      s.rect(14, y + 1, 3, 1, stripe);
+      s.set(16, y + 2, stripe);
+    }
+    s.set(5, 8, stripe);
+    s.set(18, 7, stripe);
+    s.set(5, 17, stripe);
+    s.set(18, 16, stripe);
+    s.set(12, 20, stripe);
+    // mép dưới thân + chân sau tối nhất
+    s.rect(8, 18, 9, 1, 0x86601c);
+    s.rect(17, 18, 3, 1, 0x86601c);
   } else if (id === "hoi_huyet_dan") {
     ink = 0x3a0f0d;
     // khối cầu: tông theo hướng sáng trên-trái, tính từng điểm rồi lượng tử hoá thành bốn tông (không chuyển màu mịn: giữ nét pixel)
@@ -12574,6 +12765,7 @@ if (xemThu >= 0) {
     ["trang-bi-kim-dan-truoc-sau.png", 12],
     ["hai-ngoc-boi-phap-bao-truoc-sau.png", 16],
     ["dan-duoc-phu-truoc-sau.png", 18],
+    ["nguyen-lieu-truoc-sau.png", 19],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());
