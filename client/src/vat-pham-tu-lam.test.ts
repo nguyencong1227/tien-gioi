@@ -296,25 +296,22 @@ describe("Lang Nha Kiếm tự làm (VP-079)", () => {
 
 describe("Lang Nha Phù tự làm (VP-080)", () => {
   const p = () => moi("lang_nha_phu");
-  it("thẻ đá ba tông (mép trái sáng, mép phải tối), dây + tua đỏ, HAI nanh ngà hai bên (trái và phải đều có)", () => {
+  it("thẻ đá ba tông (mép trái sáng, mép phải tối), dây + tua đỏ, HAI nanh ngà nằm TRÊN MẶT THẺ (trái và phải đều có, không còn xâu ngoài thẻ)", () => {
     expect(count(p(), 0x9c9585)).toBeGreaterThan(30);
     expect(count(p(), 0xbfbab0)).toBeGreaterThan(8);
     expect(count(p(), 0x6a655a)).toBeGreaterThan(8);
     expect(count(p(), 0xb3261e)).toBeGreaterThanOrEqual(8);
-    let left = 0;
-    let right = 0;
-    for (let y = 0; y < 24; y++)
-      for (let x = 0; x < 24; x++)
-        if (solid(p(), x, y) && hexAt(p(), x, y) === FANG) {
-          if (x < 12) left++;
-          else right++;
-        }
-    expect(left).toBeGreaterThanOrEqual(4);
-    expect(right).toBeGreaterThanOrEqual(4);
+    const [left, right] = halves(p(), FANG, [9, 16]);
+    expect(left).toBeGreaterThanOrEqual(6);
+    expect(right).toBeGreaterThanOrEqual(6);
+    expect(count(p(), FANG, [0, 8])).toBe(0);
+    // nanh thu nhọn dần: gốc (hàng 9) rộng hơn mũi (hàng 14)
+    expect(count(p(), FANG, [9, 9])).toBeGreaterThan(count(p(), FANG, [14, 14]));
   });
   it("linh văn lam là nét TRỪU TƯỢNG đối xứng trái-phải quanh trục dọc (không thành hình chữ)", () => {
     const RUNE = 0x9fd0ea;
-    expect(count(p(), RUNE)).toBeGreaterThanOrEqual(10);
+    expect(count(p(), RUNE)).toBeGreaterThanOrEqual(7);
+    expect(longestRun(p(), RUNE)).toBeLessThanOrEqual(3);
     for (let y = 0; y < 24; y++)
       for (let x = 0; x < 24; x++)
         if (solid(p(), x, y) && hexAt(p(), x, y) === RUNE)
@@ -450,14 +447,13 @@ describe("trang bị bộ III Xích Mãng tự làm (VP-089 / 090 / 091)", () =>
     expect(count(p, 0xd9a520)).toBeGreaterThanOrEqual(6);
     expect(count(p, 0xffd34d)).toBeGreaterThanOrEqual(4);
   });
-  it("Mãng Đảm Phù: thẻ đỏ, HAI vảy vàng cam hai bên, ba làn sóng gấp khúc đối xứng trái-phải (không thành chữ)", () => {
+  it("Mãng Đảm Phù: thẻ đỏ dải vàng cam, ba hàng vảy gấp khúc đối xứng trái-phải (không thành chữ), không còn vảy xâu ngoài thẻ", () => {
     const p = moi("mang_dam_phu");
     expect(count(p, 0xc0392b)).toBeGreaterThan(30);
-    const [l, r] = halves(p, 0xe8a23a, [5, 9]);
-    expect(l).toBeGreaterThanOrEqual(3);
-    expect(r).toBeGreaterThanOrEqual(3);
+    expect(count(p, 0xe8a23a)).toBe(0);
+    expect(count(p, 0xd9861e, [7, 7])).toBeGreaterThanOrEqual(9);
     const RUNE = 0xffb23f;
-    expect(count(p, RUNE)).toBeGreaterThanOrEqual(13);
+    expect(count(p, RUNE)).toBeGreaterThanOrEqual(24);
     expect(longestRun(p, RUNE)).toBe(1);
     for (let y = 0; y < 24; y++)
       for (let x = 0; x < 24; x++)
@@ -531,7 +527,7 @@ describe("trang bị ba bộ Kim Đan + bộ Nguyên Anh tự làm (kiếm / ph�
     expect(hexAt(p, 9, 14)).toBe(0xffffff);
   });
 
-  it("Hồ Tâm Phù: tinh thể hình thoi RỖNG đối xứng (không thành chữ), tua là chóp đuôi trắng rộng hơn tua dây", () => {
+  it("Hồ Tâm Phù: tinh thể hình thoi RỖNG đối xứng (không thành chữ), dưới chân là chóp đuôi trắng RỘNG TRÊN NHỌN DƯỚI (không phải đáy tròn của lọ đan)", () => {
     const p = moi("ho_tam_phu");
     const R = 0xeaf6fa;
     expect(count(p, R, [9, 16])).toBeGreaterThanOrEqual(12);
@@ -540,32 +536,46 @@ describe("trang bị ba bộ Kim Đan + bộ Nguyên Anh tự làm (kiếm / ph�
       for (let x = 9; x <= 15; x++)
         if (hexAt(p, x, y) === R) expect(hexAt(p, 24 - x, y), `${x},${y}`).toBe(R);
     expect(hexAt(p, 12, 10)).not.toBe(R);
-    expect(count(p, 0xffffff, [20, 21])).toBeGreaterThanOrEqual(5);
+    expect(count(p, 0xffffff, [18, 21])).toBeGreaterThanOrEqual(10);
+    expect(count(p, 0xffffff, [18, 18])).toBeGreaterThanOrEqual(4);
+    expect(count(p, 0xffffff, [21, 21])).toBe(1);
   });
-  it("Quy Tức Phù: BA ô mai rời nhau xếp tam giác (không phải một vòng kín đọc thành số 0)", () => {
+  it("Quy Tức Phù: MAI RÙA bầu dục đặc có khe tối chia ô (không phải vòng rỗng đọc thành số 0, không phải ba ô rời đọc thành mặt người), bốn chân nhú hai bên", () => {
     const p = moi("quy_tuc_phu");
     const R = 0xc9d36a;
-    expect(count(p, R, [9, 10])).toBe(3);
-    expect(halves(p, R, [13, 14])).toEqual([3, 3]);
-    expect(count(p, R, [11, 12])).toBe(0);
-    expect(count(p, 0x8fb85a)).toBeGreaterThanOrEqual(3);
+    expect(count(p, R, [9, 16])).toBeGreaterThanOrEqual(20);
+    const [l, r] = halves(p, R, [9, 16]);
+    expect(Math.abs(l - r - (count(p, R, [9, 16]) % 2))).toBeLessThanOrEqual(6);
+    // khe mai: một khe ngang liền qua giữa mai + khe dọc bên dưới
+    expect(count(p, 0x4b5840, [12, 12])).toBeGreaterThanOrEqual(7);
+    expect(count(p, 0x4b5840, [13, 15])).toBeGreaterThanOrEqual(3);
+    expect(count(p, 0x4b5840, [10, 11])).toBeGreaterThanOrEqual(4);
+    // tâm mai KHÔNG rỗng (không thành số 0): điểm giữa là khe, hai bên là mai
+    expect(hexAt(p, 10, 13)).toBe(R);
+    expect(hexAt(p, 14, 13)).toBe(R);
+    expect(halves(p, 0x8fb85a)).toEqual([2, 2]);
   });
-  it("Giao Long Phù: hai sừng lam chĩa ra hai góc trên, thân giao gấp khúc (mỗi hàng một điểm), giọt huyết đỏ; dây KHÔNG đỏ", () => {
+  it("Giao Long Phù: hai sừng NẰM TRONG thẻ ngay trên đầu giao (không chĩa ra ngoài góc thẻ), thân giao gấp khúc (mỗi hàng một điểm), hạt treo là giọt huyết đỏ; dây KHÔNG đỏ", () => {
     const p = moi("giao_long_phu");
     const R = 0x6fc3e6;
-    const [l, r] = halves(p, R, [3, 6]);
-    expect(l).toBeGreaterThanOrEqual(2);
-    expect(r).toBeGreaterThanOrEqual(2);
-    for (let y = 9; y <= 15; y++) {
+    for (const x of [10, 14]) {
+      expect(hexAt(p, x, 9), `sừng ${x}`).toBe(R);
+      expect(hexAt(p, x, 8), `mũi sừng ${x}`).toBe(0xbfe8f4);
+    }
+    // phía trên thẻ (hàng 0..3, ngoài dây + nút) không có gì: không còn hai "cánh tay"
+    for (let y = 0; y <= 3; y++)
+      for (let x = 0; x < 24; x++)
+        if (x < 10 || x > 14) expect(solid(p, x, y), `${x},${y}`).toBe(false);
+    for (let y = 11; y <= 16; y++) {
       let n = 0;
-      for (let x = 9; x <= 14; x++) if (hexAt(p, x, y) === R) n++;
+      for (let x = 9; x <= 15; x++) if (hexAt(p, x, y) === R) n++;
       expect(n, `hàng ${y}`).toBe(1);
     }
-    expect(count(p, 0xd9433b, [17, 18])).toBeGreaterThanOrEqual(3);
-    expect(count(p, 0xd9433b, [0, 8])).toBe(0);
+    expect(count(p, 0xd9433b, [18, 18])).toBeGreaterThanOrEqual(2);
+    expect(count(p, 0xd9433b, [0, 17])).toBe(0);
     expect(count(p, 0xb3261e)).toBe(0);
   });
-  it("Phong Nha Phù: ba chữ V ngược vàng xếp tầng đối xứng, HAI lông vũ trắng xám hai bên", () => {
+  it("Phong Nha Phù: ba chữ V ngược vàng xếp tầng đối xứng, HAI lông vũ trắng treo choãi DƯỚI CHÂN (không còn cài hai bên thẻ)", () => {
     const p = moi("phong_nha_phu");
     const R = 0xe8c25a;
     for (const y of [9, 12, 15]) expect(hexAt(p, 12, y), `đỉnh ${y}`).toBe(R);
@@ -573,9 +583,42 @@ describe("trang bị ba bộ Kim Đan + bộ Nguyên Anh tự làm (kiếm / ph�
       for (let x = 9; x <= 15; x++)
         if (hexAt(p, x, y) === R) expect(hexAt(p, 24 - x, y), `${x},${y}`).toBe(R);
     expect(longestRun(p, R)).toBe(1);
-    const [l, r] = halves(p, 0xe6e9ee, [6, 14]);
-    expect(l).toBeGreaterThanOrEqual(8);
-    expect(r).toBeGreaterThanOrEqual(8);
+    expect(count(p, 0xe6e9ee, [0, 18])).toBe(0);
+    const [l, r] = halves(p, 0xe6e9ee, [19, 21]);
+    expect(l).toBeGreaterThanOrEqual(5);
+    expect(r).toBeGreaterThanOrEqual(5);
+    // choãi ra: hàng dưới cùng của lông nằm xa trục hơn hàng trên cùng
+    const xa = (y: number) => {
+      let m = 0;
+      for (let x = 0; x < 24; x++)
+        if (hexAt(p, x, y) === 0xe6e9ee) m = Math.max(m, Math.abs(x - 12));
+      return m;
+    };
+    expect(xa(21)).toBeGreaterThan(xa(19));
+  });
+
+  it("KHUNG CHUNG của bảy phù trang bị: thẻ RỘNG (hàng giữa đặc >= 13 px, bản đầu 8 px đọc ra đèn lồng / lọ đan), đầu thẻ có DẢI NGANG khác màu thân, hai bên thẻ không có gì chìa ra", () => {
+    for (const id of [
+      "lang_nha_phu",
+      "ho_hon_phu",
+      "mang_dam_phu",
+      "ho_tam_phu",
+      "quy_tuc_phu",
+      "giao_long_phu",
+      "phong_nha_phu",
+    ]) {
+      const p = moi(id);
+      let w = 0;
+      for (let x = 0; x < 24; x++) if (solid(p, x, 12)) w++;
+      expect(w, `${id}: bề rộng`).toBeGreaterThanOrEqual(13);
+      // dải ngang: hàng 7 (cột 8..16) một màu, khác màu thân ở hàng 8
+      const band = hexAt(p, 8, 7);
+      for (let x = 8; x <= 16; x++) expect(hexAt(p, x, 7), `${id}: dải ${x}`).toBe(band);
+      expect(hexAt(p, 7, 8), `${id}: thân`).not.toBe(band);
+      for (let y = 6; y <= 17; y++)
+        for (const x of [0, 1, 2, 3, 4, 20, 21, 22, 23])
+          expect(solid(p, x, y), `${id}: ${x},${y}`).toBe(false);
+    }
   });
 
   it("Sương Hồ Bào: cổ lông trắng quanh vai (hàng 4-6, cả hai bên), cổ tay lông, không gấu lông (khác Thố Nhung Bào)", () => {
