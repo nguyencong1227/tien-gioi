@@ -3577,7 +3577,7 @@ function quad(s, x0, y0, x1, y1, x2, y2, x3, y3, hex) {
  * má hồng, tóc mai + búi + trâm, tay áo rộng có cổ tay, đai lưng có tua, kiếm trong vỏ đeo chéo lưng, mỗi hướng vẽ riêng (lưng thấy tóc dài + kiếm, nghiêng thấy
  * mũi và một tay). CHƯA dùng trong atlas: hình thật giữ tới khi người dùng tick.
  */
-function drawCultivatorFrameTuLam(robe, trim, hair, dir, mode, step) {
+function drawCultivatorFrameTuLam(robe, trim, hair, dir, mode, step, nu = false) {
   const s = new Surface(32, 40);
   const OUT = 0x241c18;
   const SKIN = 0xf2d7b6;
@@ -3719,6 +3719,56 @@ function drawCultivatorFrameTuLam(robe, trim, hair, dir, mode, step) {
     s.set(Math.round(hx + sg * 3), y(14), 0xe9a394, 200);
   }
 
+  // Dáng NỮ (`nu`, NV-02): cùng thân và khung với nam, thêm tóc dài buông, hoa cài búi, mi mắt, môi hồng, dải lụa thắt eo. Vẽ SAU phần chung nên bản nam không đổi điểm nào.
+  if (nu) {
+    const PINK = 0xe58fa7;
+    const PINK_D = 0xc4627f;
+    const bx = Math.round(hx - (side ? sg * 1 : 0));
+    if (dir === "down") {
+      // hai lọn tóc dài buông trước vai, mi mắt, môi
+      quad(s, 8.6, y(8), 10.6, y(8), 11, y(21), 9, y(21), hair);
+      quad(s, 21.4, y(8), 23.4, y(8), 23, y(21), 21, y(21), hair);
+      s.set(9, y(13), hairL);
+      s.set(22, y(13), hairL);
+      s.set(12, y(11), 0x241c18);
+      s.set(20, y(11), 0x241c18);
+      s.rect(15, y(15), 2, 1, PINK_D);
+      // dải lụa thắt eo thay tua vàng: nơ + hai đuôi
+      s.rect(13, y(25), 1, 4, robe);
+      s.rect(14, y(22), 4, 2, PINK);
+      s.rect(14, y(24), 1, 5, PINK);
+      s.rect(17, y(24), 1, 4, PINK_D);
+    } else if (dir === "up") {
+      // tóc dài tới eo, buộc dải lụa
+      quad(s, 12, y(13), 20, y(13), 19.6, y(27), 12.4, y(27), hair);
+      s.line(15, y(14), 14.6, y(26), hairL, 1);
+      s.line(18, y(15), 17.8, y(25), hairL, 1);
+      s.rect(13, y(17), 6, 1, PINK);
+      s.rect(15, y(18), 1, 3, PINK_D);
+    } else {
+      // nghiêng: tóc dài sau lưng tới eo, mi mắt, môi
+      quad(
+        s,
+        hx - sg * 6.6,
+        y(11),
+        hx - sg * 3.6,
+        y(11),
+        hx - sg * 4.6,
+        y(26),
+        hx - sg * 7,
+        y(26),
+        hair,
+      );
+      s.line(hx - sg * 5, y(13), hx - sg * 5.6, y(24), hairL, 1);
+      s.rect(Math.round(hx - sg * 6.6) - (sg > 0 ? 0 : 2), y(18), 3, 1, PINK);
+      s.set(Math.round(hx + sg * 5), y(14.6), PINK_D);
+    }
+    // hoa cài bên búi tóc (cả bốn hướng)
+    const fx = dir === "up" ? bx - 3 : bx + (side ? -sg * 2 : 3);
+    s.circle(fx, y(4.6), 1.6, PINK);
+    s.set(fx, y(5), 0xffe9a8);
+  }
+
   // Vung kiếm: lưỡi sáng + vệt kiếm khí mờ quét từ nhịp trước
   if (mode === "slash") {
     const angles = [-0.65, 0.0, 0.65];
@@ -3755,7 +3805,7 @@ function drawCultivatorFrameTuLam(robe, trim, hair, dir, mode, step) {
 }
 
 /** Tờ so sánh nhân vật: hai khối (đứng bốn hướng + đi xuống 4 khung; đi phải 4 khung + chém phải 3 khung + chém xuống), mỗi khối hàng trên là bản đang dùng, hàng dưới là bản tự làm. */
-function nhanVatSheet(p, k = 6) {
+function nhanVatSheet(p, k = 6, nu = false) {
   const blocks = [
     [
       ["down", "idle", 0],
@@ -3786,10 +3836,11 @@ function nhanVatSheet(p, k = 6) {
   blocks.forEach((cols, b) =>
     [drawCultivatorFrame, drawCultivatorFrameTuLam].forEach((fn, r) =>
       cols.forEach(([dir, mode, step], c) => {
+        // hàng trên luôn là thân chibi đang dùng (nữ hiện dùng thân khác cỡ, xem ghi chú ở PR); hàng dưới là bản tự làm (nam / nữ theo `nu`)
         const x = pad + c * (w + pad);
         const yy = pad + (b * 2 + r) * (h + pad);
         sheet.rect(x, yy, w, h, c % 2 === 0 ? 0x6f9a55 : 0xb5ab95);
-        sheet.blit(fn(p.robe, p.trim, p.hair, dir, mode, step), x, yy);
+        sheet.blit(fn(p.robe, p.trim, p.hair, dir, mode, step, nu), x, yy);
       }),
     ),
   );
@@ -8294,6 +8345,8 @@ if (xemThu >= 0) {
       }
   const nvFile = path.join(dir, `${NHAN_VAT_MAU.ma}-${NHAN_VAT_MAU.key}-truoc-sau.png`);
   fs.writeFileSync(nvFile, nhanVatSheet(NHAN_VAT_MAU).toPNG());
+  // MẪU nữ (NV-02): hàng trên = thân chibi nam đang dùng (để so dáng), hàng dưới = nữ tự làm
+  fs.writeFileSync(path.join(dir, "NV-02-nu-mau.png"), nhanVatSheet(NHAN_VAT_MAU, 6, true).toPNG());
   fs.writeFileSync(
     path.join(dir, `${NHAN_VAT_MAU.ma}-${NHAN_VAT_MAU.key}-nhuom-12-ao.png`),
     nhuomSheet(NHAN_VAT_MAU).toPNG(),
