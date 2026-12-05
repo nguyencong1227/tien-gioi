@@ -9,6 +9,7 @@
 import argparse
 import glob
 import importlib.util
+import json
 import os
 import sys
 
@@ -178,6 +179,14 @@ class Loaders:
     def cur(self, name):
         return self.at.get(name)
 
+    # hiện tại, khung nằm trong GÓI atlas tải lười của client (`client/public/packs/atlas-<tên>/`), không trong atlas chính: thân NỮ Xianxia `me-nu-*` của `atlas-than_xianxia`
+    def cur_pack(self, pack, name):
+        d = os.path.join(ROOT, "client/public/packs", f"atlas-{pack}")
+        fr = json.load(open(os.path.join(d, "atlas.json")))["frames"]
+        fr = fr if isinstance(fr, dict) else {x["filename"]: x for x in fr}
+        f = fr[name]["frame"]
+        return load(os.path.join(d, "atlas.png")).crop((f["x"], f["y"], f["x"] + f["w"], f["y"] + f["h"]))
+
     # Ninja Adventure: sprite.png 64x112 = 4 cột (hướng: xuống, lên, trái, phải) x 7 hàng (0-3 đi, 4 chém)
     def ninja(self, who, direction=0, row=0, palette=None):
         sheet = load(f"{NINJA}/content/character/{who}/sprite.png")
@@ -293,8 +302,9 @@ class Loaders:
 
 # ---------------------------------------------------------------- tờ ảnh
 class Cell:
-    def __init__(self, letter, src, frames, cap, game_h, view=None, note=None):
+    def __init__(self, letter, src, frames, cap, game_h, view=None, note=None, info=None):
         self.letter, self.src, self.cap, self.note = letter, src, cap, note  # note: chữ trong ô trống thay câu mặc định
+        self.info = info or {}  # ghi đè siêu dữ liệu của ô trong duyet.json (`goc_nhin`, `giay_phep`) khi nguồn chung `SRC[src]` nói sai cho ô này
         self.frames, self.game_h = frames, game_h  # frames: list[Image] (hoặc [] = không có); game_h None = giữ cỡ thật
         self.view = view or VIEW  # hệ số phóng thêm (giao diện dùng 1, biểu tượng điểm ảnh nhỏ dùng 3)
 
@@ -391,23 +401,25 @@ def render_sheet(title, rows, path, public):
 
 
 # ---------------------------------------------------------------- dữ liệu các nhóm
-def cell(L, letter, src, getter, cap, game_h, view=None):
-    """Ô phương án: `getter` trả Image hoặc list[Image]; trả về ô trống nếu lỗi tìm tệp (ghi rõ trong tờ)."""
+def cell(L, letter, src, getter, cap, game_h, view=None, info=None):
+    """Ô phương án: `getter` trả Image hoặc list[Image]; trả về ô trống nếu lỗi tìm tệp (ghi rõ trong tờ). `info`: ghi đè siêu dữ liệu duyet.json của ô (xem `Cell`)."""
     try:
         v = getter()
     except (FileNotFoundError, KeyError, IndexError):
         v = []
-    return Cell(letter, src, v if isinstance(v, list) else [v], cap, game_h, view)
+    return Cell(letter, src, v if isinstance(v, list) else [v], cap, game_h, view, info=info)
 
 
 def group_nv(L):
     SAM = L.mm.REALM_PALETTE
     rows = []
-    rows.append(dict(code="NV-01", name="Người chơi (nam), đứng", rec="B (thân top-down 8 hướng) hoặc A", cur=cell(L, "", "cur", lambda: L.cur("me-idle-down"), "đạo sĩ áo trắng 32x40", 40),
+    rows.append(dict(code="NV-01", name="Người chơi (nam), đứng", rec="B (thân top-down 8 hướng) hoặc A", cur=cell(L, "", "cur", lambda: L.cur("me-idle-down"), "đạo sĩ áo trắng 32x40 (chibi, ĐANG chạy; thân nam Xianxia = phương án C còn tắt sau cờ ?than_nam)", 40),
         opts=[cell(L, "A", "ninja", lambda: L.ninja("samurai_blue", 0, 0, SAM["Luyện Khí"]), "samurai (đạo bào Luyện Khí) 16 px", 40),
               cell(L, "B", "wuxia", lambda: L.wuxia("Core_Units", "Swordsman", "Idle", "South"), "Swordsman, 8 hướng, 156x180", 40),
               cell(L, "C", "xian", lambda: L.xian("xf_hero_swordsman", "idle"), "swordsman NHÌN NGANG", 40)]))
-    rows.append(dict(code="NV-02", name="Người chơi (nữ), đứng", rec="C cho chân dung; thân cần tô lại", cur=Cell("", "cur", [], "chưa có nhân vật nữ", 40),
+    rows.append(dict(code="NV-02", name="Người chơi (nữ), đứng", rec="C cho chân dung; thân cần tô lại", cur=cell(L, "", "cur", lambda: [L.cur_pack("than_xianxia", "me-nu-idle-right-0"), L.cur_pack("than_xianxia", "me-nu-idle-left-0")],
+        "thân nữ Xianxia 32x52 ĐANG chạy (gói atlas:than_xianxia, bộ me-nu): NHÌN NGANG; xuống = khung phải, lên = khung trái (dùng chung khung ngang)", 46,
+        info={"goc_nhin": "NHÌN NGANG (xuống = phải, lên = trái)", "giay_phep": "CC0 (Xianxia Pixel Pack, đã dựng vào gói thân)"}),
         opts=[cell(L, "A", "xian", lambda: L.xian("xf_hero_heroine", "idle"), "heroine NHÌN NGANG", 40),
               cell(L, "B", "sunny", lambda: L.sunny_human("longhair"), "Human tóc dài 16 px, nhìn ngang", 40),
               Cell("C", "ninja", [], "", 40)]))
@@ -954,9 +966,9 @@ def _cell_info(c, rel_path):
     return {
         "nguon": c.src,
         "ten_nguon": name,
-        "giay_phep": lic,
+        "giay_phep": c.info.get("giay_phep", lic),
         "rieng": private,
-        "goc_nhin": view if c.game_h is not None else None,  # giao diện (game_h None) không có "góc nhìn"
+        "goc_nhin": c.info.get("goc_nhin", view if c.game_h is not None else None),  # giao diện (game_h None) không có "góc nhìn"
         "chu_thich": c.cap or (c.note or ""),
         "co_hinh": has,
         "anh": rel_path if has else None,
