@@ -18,7 +18,7 @@ Ngoài ra chữ sát thương bay (`fx-font`, `glyphs.ts`) và chớp / rung mà
 
 Bậc chất lượng (`client/src/gfx/quality.ts`): Thấp 60 hạt / 4 emitter, Vừa 220 / 10, Cao 520 / 24, Rất cao 1000 / 40. Một lần dùng chiêu được tối đa ~1/4 ngân sách emitter (`castPointsFor`: 1 / 2 / 6 / 8 điểm phát).
 
-## 2. Chiêu học được: 106 chiêu, 11 hình, 21 kiểu hiệu ứng
+## 2. Chiêu học được: 106 chiêu, 11 hình, 19 kiểu hiệu ứng đang dùng (trên 21 id)
 
 Danh sách đo hiệu năng `FX_CAST_SKILLS` (`client/scripts/fx-driver.mjs`) có đủ 106 chiêu của `LEARNABLE_SKILLS` (test `fx-driver.test.ts` giữ hai bên trùng nhau).
 
@@ -38,7 +38,7 @@ Danh sách đo hiệu năng `FX_CAST_SKILLS` (`client/scripts/fx-driver.mjs`) c�
 
 Cờ đặc biệt: chiêu vận `windupMs` 2 chiêu (vòng tụ khí `windup-layer`), kéo `displace` 3, dấu + kích `combo` 2, `ally` 1.
 
-**Theo kiểu hạt (`SkillDef.fx`, 21 id ở `SKILL_FX_IDS`)**, mỗi kiểu MỘT công thức `cast-<fx>` (màu cuối theo HỆ của chiêu): `claw_metal` 19 chiêu, `slash_fire` 13, `punch_earth` 12, `bolt` 9, `ground_earth` 8, `zone` 7, `aura_water` / `needle_wood` / `aura_wind` 5 mỗi kiểu, `aura` / `trap` 4, `aura_metal` / `fan_ice` 3, `slash_earth` / `bolt_ice` / `chain` 2, `dash_wind` / `pull` / `totem` 1. Ba kiểu đầu phủ 44 / 106 chiêu.
+**Theo kiểu hạt (`SkillDef.fx`; `SKILL_FX_IDS` có 21 id, 106 chiêu học được dùng 19 trong số đó)**, mỗi kiểu MỘT công thức `cast-<fx>` (màu cuối theo HỆ của chiêu): `claw_metal` 19 chiêu, `slash_fire` 13, `punch_earth` 12, `bolt` 9, `ground_earth` 8, `zone` 7, `aura_water` / `needle_wood` / `aura_wind` 5 mỗi kiểu, `aura` / `trap` 4, `aura_metal` / `fan_ice` 3, `slash_earth` / `bolt_ice` / `chain` 2, `dash_wind` / `pull` / `totem` 1. Ba kiểu đầu phủ 44 / 106 chiêu.
 
 ## 3. Nhận xét: chỗ nào trông yếu nhất
 
@@ -60,6 +60,8 @@ Cờ đặc biệt: chiêu vận `windupMs` 2 chiêu (vòng tụ khí `windup-la
 | M5 | **Hoa văn trận** cho `zone` / `trap` (nét đứt + bốn chấm phương vị quay chậm, tắt khi giảm chuyển động) | có logic (`persist-layer.ts`) | giữ bán kính, thời lượng, nhịp `tickMs` | vài lệnh vẽ thêm mỗi khung mỗi vùng; trong trần `persistLimits` |
 
 Thứ tự đề nghị: M1 (xong mẫu) -> M2 -> M3 -> M4 -> M5. M2 là mẫu "có logic" đầu tiên vì đòn bẩy lớn nhất và rủi ro hiệu năng bằng 0.
+
+**Lưu ý cho M2 (B soi ở #1893):** `new Phaser.Game` ở `client/src/main.ts` không đặt `pixelArt` / `antialias` và không đâu gọi `setFilter`, nên mọi texture (kể cả `fx-atlas`) đang lọc TUYẾN TÍNH: hạt nét 1 px bị phóng / xoay theo `scale` + `angle` của công thức sẽ mờ lại như đốm mềm. M2 phải (a) đặt lọc `NEAREST` RIÊNG cho texture `fx-atlas` (không đụng nhân vật / cảnh), (b) chụp trước / sau ở `zoom` / DPR thật, không chỉ 1x.
 
 ## 5. Cách bật khi chưa được duyệt
 
