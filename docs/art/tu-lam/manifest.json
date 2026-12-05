@@ -1144,6 +1144,19 @@
         }
       ]
     },
+    "VP-084": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-084/T.png",
+          "chu_thich": "hài da hổ 24x24: thân vàng da hổ ba tông có vằn đen trên ống và bàn, miệng hài viền lông nâu, đế da; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "VP-085": {
       "phuong_an": [
         {
@@ -1151,6 +1164,45 @@
           "ten": "tự làm v1",
           "anh": "VP-085/T.png",
           "chu_thich": "bùa hổ hồn 24x24: thẻ gỗ nâu có hai tai hổ ở góc trên, ba vết vuốt vàng xiên (nét trừu tượng, không chữ), dây + tua đỏ; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-086": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-086/T.png",
+          "chu_thich": "ngọc bội trăng khuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-087": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-087/T.png",
+          "chu_thich": "hài vảy mãng 24x24: thân lục ba tông phủ vảy sáng so le, mũi nhọn dài như đầu rắn, miệng hài nẹp vàng; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-088": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-088/T.png",
+          "chu_thich": "bài ngọc khắc rắn uốn 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
@@ -1209,6 +1261,32 @@
         }
       ]
     },
+    "VP-093": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-093/T.png",
+          "chu_thich": "pháp bảo ấn vuông khắc hoa tuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-094": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-094/T.png",
+          "chu_thich": "pháp bảo viên châu xoáy trên đế 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "VP-095": {
       "phuong_an": [
         {
@@ -1216,6 +1294,19 @@
           "ten": "tự làm v1",
           "anh": "VP-095/T.png",
           "chu_thich": "bùa sương hồ 24x24: thẻ lam sương, tinh thể hình thoi rỗng (nét trừu tượng, không chữ), tua là chóp đuôi hồ ly trắng; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-096": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-096/T.png",
+          "chu_thich": "pháp bảo tấm khiên 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
@@ -1261,6 +1352,32 @@
         }
       ]
     },
+    "VP-100": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-100/T.png",
+          "chu_thich": "ngọc thoi khắc hoa tuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-101": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-101/T.png",
+          "chu_thich": "hài lông sương 24x24: thân lam nhạt ba tông, miệng hài lông trắng xù, dải mây trắng lượn sóng dưới đế; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "VP-102": {
       "phuong_an": [
         {
@@ -1268,6 +1385,32 @@
           "ten": "tự làm v1",
           "anh": "VP-102/T.png",
           "chu_thich": "kiếm sương 24x24: lưỡi hẹp trắng sương / lam xám, ba hạt sương trên mặt sáng, chắn khuyên bạc tròn; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-103": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-103/T.png",
+          "chu_thich": "pháp bảo ấn vuông khắc lửa 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-104": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-104/T.png",
+          "chu_thich": "ngọc giọt châu 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
@@ -1300,6 +1443,19 @@
         }
       ]
     },
+    "VP-107": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-107/T.png",
+          "chu_thich": "hài vảy giao 24x24: thân lam thẫm ba tông, vảy lam thưa, hai vây giao nhọn sau gót, miệng hài lam; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "VP-108": {
       "phuong_an": [
         {
@@ -1307,6 +1463,19 @@
           "ten": "tự làm v1",
           "anh": "VP-108/T.png",
           "chu_thich": "áo lông Hàn Lang 24x24: thân lam băng, khăn lông sói xám trắng phủ hai vai, hàng khuy xương ngà dọc vạt, gấu lông; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-109": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-109/T.png",
+          "chu_thich": "ngọc sao băng sáu cánh 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
@@ -1339,6 +1508,19 @@
         }
       ]
     },
+    "VP-112": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-112/T.png",
+          "chu_thich": "pháp bảo mặt dây khắc vệt gió 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "VP-113": {
       "phuong_an": [
         {
@@ -1346,6 +1528,32 @@
           "ten": "tự làm v1",
           "anh": "VP-113/T.png",
           "chu_thich": "bùa lông vũ 24x24: thẻ thép, ba chữ V ngược vàng xếp tầng (nét trừu tượng, không chữ), hai lông vũ xám trắng cài hai bên; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-114": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-114/T.png",
+          "chu_thich": "hài tuyết 24x24: thân lam băng ba tông, miệng hài lông dày hai tầng, dây buộc lam sẫm trên ống, đế dày có ba đinh băng; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-115": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-115/T.png",
+          "chu_thich": "pháp bảo quả chuông 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
