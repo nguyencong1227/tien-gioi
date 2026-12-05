@@ -1316,6 +1316,37 @@ try {
   }
   await send("Emulation.setTouchEmulationEnabled", { enabled: false });
 
+  // #1136: đấu trường mượn kiểu + nhãn của vùng gốc. Đi ĐÚNG đường qua cổng (`scene.changeMap(room, getMap(id))`) rồi đọc cái cảnh THẬT dùng
+  // (`styleId()` và các chữ `townVisuals` do `buildMapVisuals` vẽ): test đơn vị chỉ giữ hàm thuần `styleKeyOf` / `townSubLabel` / `lairLabel`,
+  // dòng NỐI vào `WorldScene` chỉ bị bắt ở đây (đột biến `void 0` đúng dòng nối phải ĐỎ ca này).
+  const probe = await J(`(() => {
+    const sc = window.__scene;
+    const out = {};
+    for (const id of ['arena_han_van', 'han_van', 'bi_canh_linh_hu']) {
+      const m = window.__getMap(id);
+      if (!m) throw new Error('không tra được bản đồ ' + id);
+      sc.changeMap(sc.room, m);
+      out[id] = { style: sc.styleId(), texts: (sc.townVisuals || []).filter((o) => typeof o.text === 'string').map((o) => o.text) };
+    }
+    sc.changeMap(sc.room, window.__getMap('lac_ha'));
+    return out;
+  })()`);
+  check(
+    probe.arena_han_van.style === "han_van" && probe.han_van.style === "han_van",
+    `đấu trường Hàn Vân mượn kiểu của Hàn Vân (styleId: '${probe.arena_han_van.style}')`,
+  );
+  check(
+    !probe.arena_han_van.texts.some((t) => /an toàn/i.test(t)) &&
+      !probe.arena_han_van.texts.includes("Hang Yêu Vương") &&
+      probe.arena_han_van.texts.includes("Chỗ kẻ chặn đường"),
+    `đấu trường: không ghi 'Khu an toàn' / 'Hang Yêu Vương', hang địch ghi 'Chỗ kẻ chặn đường' (${JSON.stringify(probe.arena_han_van.texts)})`,
+  );
+  check(
+    probe.han_van.texts.some((t) => /Khu an toàn/.test(t)) &&
+      probe.bi_canh_linh_hu.texts.includes("Hang Yêu Vương"),
+    "bản đồ thường vẫn ghi 'Khu an toàn' và bí cảnh vẫn là 'Hang Yêu Vương' (nhãn đấu trường không lan sang)",
+  );
+
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
 } finally {
   server.close();
