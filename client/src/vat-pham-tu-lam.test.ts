@@ -1,4 +1,4 @@
-// ICON VẬT PHẨM TỰ LÀM (#1828, 2D-4; QUYET_DINH_M3 mục 78 / 79): MẪU phong cách bốn icon (`drawItemIconTuLam` ở `client/scripts/gen-assets.mjs`). Giữ cỡ 24x24 và bóng đổ
+// ICON VẬT PHẨM TỰ LÀM (#1828, 2D-4; QUYET_DINH_M3 mục 78 / 79): mẫu phong cách (đan + bộ I) rồi trang bị bộ II / III (`drawItemIconTuLam` ở `client/scripts/gen-assets.mjs`). Giữ cỡ 24x24 và bóng đổ
 // của `drawItemIcon` (thay được mà không sửa logic), chỉ vào TRANG DUYỆT (`docs/art/tu-lam/<mã>/T.png`), CHƯA vào `atlas.png` / `items/` khi người dùng chưa tick.
 // Test chạy `--xem-thu-tu-lam` / `--tu-lam` rồi giải mã PNG.
 import { execFileSync } from "node:child_process";
@@ -55,6 +55,12 @@ const CASES = [
   ["lang_nha_kiem", "VP-079", 0x2a2018],
   ["lang_nha_phu", "VP-080", 0x26211c],
   ["tho_nhung_bao", "VP-081", 0x3a3226],
+  ["hac_ho_kiem", "VP-083", 0x15110e],
+  ["ho_hon_phu", "VP-085", 0x1f1810],
+  ["hac_ho_bao", "VP-082", 0x120e0b],
+  ["xich_mang_kiem", "VP-091", 0x3a0c0c],
+  ["mang_dam_phu", "VP-089", 0x3a0c0c],
+  ["xich_lan_bao", "VP-090", 0x3a0c0c],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -143,7 +149,7 @@ describe("icon vật phẩm tự làm: khung chung", () => {
     },
   );
 
-  it("bốn icon là bốn hình khác nhau", () => {
+  it("mọi icon tự làm là những hình khác nhau", () => {
     expect(new Set(CASES.map(([id]) => sha(moi(id)))).size).toBe(CASES.length);
   });
 
@@ -290,7 +296,120 @@ describe("Thố Nhung Bào tự làm (VP-081)", () => {
   });
 });
 
-describe("trang duyệt: bốn icon vào manifest thành phương án T", () => {
+/** Đếm điểm đặc màu `hex` ở nửa trái (x < 12) và nửa phải. */
+function halves(p: Img, hex: number, rows: [number, number] = [0, 23]): [number, number] {
+  let left = 0;
+  let right = 0;
+  for (let y = rows[0]; y <= rows[1]; y++)
+    for (let x = 0; x < 24; x++)
+      if (solid(p, x, y) && hexAt(p, x, y) === hex) {
+        if (x < 12) left++;
+        else right++;
+      }
+  return [left, right];
+}
+/** Đoạn ngang liền dài nhất của màu `hex` (nét chữ thường có nét ngang dài; nét trừu tượng thì không). */
+function longestRun(p: Img, hex: number): number {
+  let best = 0;
+  for (let y = 0; y < p.h; y++) {
+    let run = 0;
+    for (let x = 0; x < p.w; x++) {
+      run = solid(p, x, y) && hexAt(p, x, y) === hex ? run + 1 : 0;
+      best = Math.max(best, run);
+    }
+  }
+  return best;
+}
+/** Có điểm đặc nào trong ô vuông 8x8 bắt đầu ở (x0, y0) không. */
+function anyIn(p: Img, x0: number, y0: number): boolean {
+  for (let y = y0; y < y0 + 8; y++)
+    for (let x = x0; x < x0 + 8; x++) if (solid(p, x, y)) return true;
+  return false;
+}
+
+describe("trang bị bộ II Hắc Hổ tự làm (VP-082 / 083 / 085)", () => {
+  it("Hắc Hổ Kiếm: cùng hướng chéo; lưỡi thép đen hai mặt, mép viền hổ phách; chuôi DA HỔ (nền vàng có vằn đen)", () => {
+    const p = moi("hac_ho_kiem");
+    expect([anyIn(p, 16, 0), anyIn(p, 0, 16), anyIn(p, 0, 0), anyIn(p, 16, 16)]).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+    expect(count(p, 0x8a7c6c)).toBeGreaterThan(12);
+    expect(count(p, 0x453b32)).toBeGreaterThan(8);
+    expect(count(p, 0xe8a838)).toBeGreaterThanOrEqual(10);
+    expect(count(p, 0xc99636, [15, 21])).toBeGreaterThanOrEqual(2);
+    expect(count(p, 0x1c1612, [15, 21])).toBeGreaterThanOrEqual(3);
+  });
+  it("Hổ Hồn Phù: thẻ có HAI TAI HỔ nhô lên ở hai góc trên, ba vết vuốt vàng XIÊN (không có nét ngang dài: không thành chữ)", () => {
+    const p = moi("ho_hon_phu");
+    const [l, r] = halves(p, 0x6b5a44, [4, 5]);
+    expect(l).toBeGreaterThanOrEqual(2);
+    expect(r).toBeGreaterThanOrEqual(2);
+    // giữa hai tai là khe trống (không phải một thanh ngang)
+    expect(solid(p, 12, 5) && hexAt(p, 12, 5) === 0x6b5a44).toBe(false);
+    expect(count(p, 0xffd34d)).toBeGreaterThanOrEqual(12);
+    expect(longestRun(p, 0xffd34d)).toBeLessThanOrEqual(2);
+    // ba vết: hàng 12 có đúng ba cụm vàng rời nhau
+    let groups = 0;
+    for (let x = 1; x < 24; x++)
+      if (hexAt(p, x, 12) === 0xffd34d && hexAt(p, x - 1, 12) !== 0xffd34d) groups++;
+    expect(groups).toBe(3);
+  });
+  it("Hắc Hổ Bào: thân nâu đen (nửa phải tối hơn), cầu vai, vằn hổ phách ở CẢ hai tay áo, gấu nẹp da không có lông trắng", () => {
+    const p = moi("hac_ho_bao");
+    expect(halves(p, 0x4a3d32)[0]).toBeGreaterThan(halves(p, 0x4a3d32)[1] + 10);
+    expect(count(p, 0x7a6450, [3, 6])).toBeGreaterThanOrEqual(4);
+    const [l, r] = halves(p, 0xe8a838, [8, 11]);
+    expect(l).toBeGreaterThanOrEqual(2);
+    expect(r).toBeGreaterThanOrEqual(2);
+    expect(count(p, 0xe8a838)).toBeGreaterThan(25);
+    expect(count(p, 0xffffff)).toBe(0);
+  });
+});
+
+describe("trang bị bộ III Xích Mãng tự làm (VP-089 / 090 / 091)", () => {
+  it("Xích Mãng Kiếm: cùng hướng chéo; lưỡi đỏ hai mặt có vảy sẫm so le, chắn + đầu chuôi vàng", () => {
+    const p = moi("xich_mang_kiem");
+    expect([anyIn(p, 16, 0), anyIn(p, 0, 16), anyIn(p, 0, 0), anyIn(p, 16, 16)]).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+    expect(count(p, 0xff8a5a)).toBeGreaterThan(12);
+    expect(count(p, 0xc0342a)).toBeGreaterThan(8);
+    expect(count(p, 0x781818, [4, 14])).toBeGreaterThanOrEqual(6);
+    expect(count(p, 0xd9a520)).toBeGreaterThanOrEqual(6);
+    expect(count(p, 0xffd34d)).toBeGreaterThanOrEqual(4);
+  });
+  it("Mãng Đảm Phù: thẻ đỏ, HAI vảy vàng cam hai bên, ba làn sóng gấp khúc đối xứng trái-phải (không thành chữ)", () => {
+    const p = moi("mang_dam_phu");
+    expect(count(p, 0xc0392b)).toBeGreaterThan(30);
+    const [l, r] = halves(p, 0xe8a23a, [5, 9]);
+    expect(l).toBeGreaterThanOrEqual(3);
+    expect(r).toBeGreaterThanOrEqual(3);
+    const RUNE = 0xffb23f;
+    expect(count(p, RUNE)).toBeGreaterThanOrEqual(13);
+    expect(longestRun(p, RUNE)).toBe(1);
+    for (let y = 0; y < 24; y++)
+      for (let x = 0; x < 24; x++)
+        if (solid(p, x, y) && hexAt(p, x, y) === RUNE)
+          expect(hexAt(p, 24 - x, y), `${x},${y}`).toBe(RUNE);
+  });
+  it("Xích Lân Bào: thân đỏ, VẢY sáng ở nửa trái và vảy sẫm hơn ở nửa phải (theo hướng sáng), gấu vảy vàng xen kẽ", () => {
+    const p = moi("xich_lan_bao");
+    expect(halves(p, 0xa32a22)[0]).toBeGreaterThan(halves(p, 0xa32a22)[1] + 10);
+    expect(halves(p, 0xe0685a, [8, 18])).toEqual([expect.any(Number), 0]);
+    expect(halves(p, 0xe0685a, [8, 18])[0]).toBeGreaterThanOrEqual(6);
+    expect(halves(p, 0xc0443a, [8, 18])[0]).toBe(0);
+    expect(halves(p, 0xc0443a, [8, 18])[1]).toBeGreaterThanOrEqual(6);
+    expect(count(p, 0xffd34d, [20, 20])).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe("trang duyệt: mọi icon tự làm vào manifest thành phương án T", () => {
   it.each(CASES)("%s -> %s/T.png 24x24 đúng bản tự làm; tệp trong repo khớp bản sinh", (id, ma) => {
     const m = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
       ma: Record<string, { doi_tuong?: string; phuong_an: Array<Record<string, unknown>> }>;

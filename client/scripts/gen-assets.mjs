@@ -6294,7 +6294,81 @@ const VAT_PHAM_TU_LAM = {
     chu_thich:
       "áo lông Linh Thố 24x24: thân + hai tay áo xoè ba tông, nếp gấp, cổ chữ Y và đai lục, viền lông trắng ở cổ tay và gấu; viền tối",
   },
+  hac_ho_kiem: {
+    ma: "VP-083",
+    chu_thich:
+      "kiếm Hắc Hổ 24x24: lưỡi thép đen bản rộng mép viền hổ phách, chắn sắt thẳng bịt hổ phách, chuôi bọc da hổ vàng vằn đen; viền tối",
+  },
+  ho_hon_phu: {
+    ma: "VP-085",
+    chu_thich:
+      "bùa hổ hồn 24x24: thẻ gỗ nâu có hai tai hổ ở góc trên, ba vết vuốt vàng xiên (nét trừu tượng, không chữ), dây + tua đỏ; viền tối",
+  },
+  hac_ho_bao: {
+    ma: "VP-082",
+    chu_thich:
+      "áo da hổ 24x24: thân nâu đen ba tông, cầu vai dày, vằn hổ phách trên tay áo và vạt, cổ + đai hổ phách, gấu nẹp da; viền tối",
+  },
+  xich_mang_kiem: {
+    ma: "VP-091",
+    chu_thich:
+      "kiếm Xích Mãng 24x24: lưỡi đỏ than hồng hai mặt, vảy sẫm so le, mũi rực, chắn vàng hai mấu lõi ngọc đỏ, chuôi đỏ quấn chỉ vàng; viền tối",
+  },
+  mang_dam_phu: {
+    ma: "VP-089",
+    chu_thich:
+      "bùa vảy mãng 24x24: thẻ đỏ ba tông, ba làn sóng vàng cam gấp khúc (nét trừu tượng, không chữ), hai vảy vàng xâu hai bên, tua vàng cam; viền tối",
+  },
+  xich_lan_bao: {
+    ma: "VP-090",
+    chu_thich:
+      "áo kết vảy mãng 24x24: thân đỏ ba tông, vảy sáng so le phủ vạt và tay áo, cổ + đai vàng, gấu vảy vàng / đỏ xen kẽ; viền tối",
+  },
 };
+
+/** Lưỡi kiếm chéo dưới-trái -> trên-phải (cùng hướng với icon đang dùng): mặt trên-trái `hi`, mặt dưới-phải `lo`, sống kiếm `spine`; `wide` nới bản lưỡi về phía trên-trái (px). */
+function luoiKiemTuLam(s, hi, lo, spine, wide = 0) {
+  quad(s, 8 - wide, 12.6 - wide, 17.4, 3.4, 20.6, 3.4, 10, 14.4, hi);
+  quad(s, 10, 14.4, 20.6, 3.4, 20, 6.4, 11, 15.4, lo);
+  s.line(10, 14, 19.6, 4.4, spine, 1);
+}
+
+/** Thẻ bùa vát góc ba tông (mép trái + trên sáng, mép phải + dưới tối) treo dây có nút thắt, tua dưới chân: khung chung của các phù trang bị; hình trên thẻ do từng món tự vẽ. */
+function theBuaTuLam(s, stone, cord, cordHi) {
+  s.line(12, 2, 12, 4, cord, 1);
+  s.rect(11, 3, 2, 2, cord);
+  s.set(11, 3, cordHi);
+  s.rect(8, 7, 8, 12, stone);
+  s.rect(9, 6, 6, 14, stone);
+  s.rect(8, 7, 1, 11, shadeHex(stone, 1.35));
+  s.rect(9, 6, 6, 1, shadeHex(stone, 1.35));
+  s.rect(15, 8, 1, 11, shadeHex(stone, 0.68));
+  s.rect(9, 19, 6, 1, shadeHex(stone, 0.68));
+  s.rect(11, 20, 2, 1, cord);
+  s.set(11, 21, cord);
+  s.set(12, 21, cord);
+  s.set(13, 21, cordHi);
+}
+
+/** Thân áo + hai tay áo xoè ba tông (nửa phải tối), nếp gấp, cổ chữ Y + đai màu `trim`, nút đai `buckle`: khung chung của các pháp bào; hoa văn và gấu do từng món tự vẽ. */
+function aoThanTuLam(s, robe, trim, buckle) {
+  const lo = shadeHex(robe, 0.72);
+  const lo2 = shadeHex(robe, 0.52);
+  quad(s, 8, 4.6, 2.4, 12, 5.4, 15.6, 9.4, 10, robe);
+  quad(s, 16, 4.6, 21.6, 12, 18.6, 15.6, 14.6, 10, lo);
+  quad(s, 8, 4.6, 16, 4.6, 18, 19.4, 6, 19.4, robe);
+  quad(s, 13, 5, 16, 4.6, 18, 19.4, 14, 19.4, lo);
+  s.line(9, 14.6, 8.4, 19, lo, 1);
+  s.line(15.4, 14.6, 16.2, 19, lo2, 1);
+  s.set(8, 10, lo2);
+  s.set(15, 10, lo2);
+  s.line(8, 5, 4, 10.4, shadeHex(robe, 1.45), 1);
+  s.line(9.6, 4.6, 12, 11, trim, 1.4);
+  s.line(14.4, 4.6, 12, 11, trim, 1.4);
+  s.rect(7, 12, 10, 2, trim);
+  s.rect(7, 13, 10, 1, shadeHex(trim, 0.7));
+  s.rect(11, 12, 2, 2, buckle);
+}
 
 /** Icon vật phẩm tự làm (id lạ thì trả về bản đang dùng để tờ so sánh không vỡ). */
 function drawItemIconTuLam(id) {
@@ -6413,6 +6487,137 @@ function drawItemIconTuLam(id) {
     s.set(11, 21, cord);
     s.set(12, 21, cord);
     s.set(13, 21, 0xe0584a);
+  } else if (id === "hac_ho_kiem") {
+    ink = 0x15110e;
+    const amber = 0xe8a838;
+    // lưỡi thép đen bản rộng, mép trên viền hổ phách (sát khí), mũi sáng
+    luoiKiemTuLam(s, 0x8a7c6c, 0x453b32, 0x2b221b, 0.8);
+    s.line(7.4, 11.6, 16.6, 3.6, amber, 1);
+    s.set(20, 4, 0xffe9b0);
+    s.set(21, 3, 0xffe9b0);
+    // chắn kiếm: thanh sắt thẳng, hai đầu bịt hổ phách
+    s.line(6.6, 12.4, 11.6, 17.4, 0x7a6c5c, 2.2);
+    s.set(9, 15, 0xb0a290);
+    s.rect(5, 11, 2, 2, amber);
+    s.rect(12, 17, 2, 2, amber);
+    // chuôi bọc da Hắc Hổ: nền vàng da hổ, ba vằn đen; đầu chuôi sắt có đinh hổ phách
+    s.line(7.4, 16.6, 4.6, 19.4, 0xc99636, 2.2);
+    s.set(7, 17, 0x1c1612);
+    s.set(6, 18, 0x1c1612);
+    s.set(5, 19, 0x1c1612);
+    s.set(6, 17, 0xf0c060);
+    s.circle(3.6, 20.4, 1.3, 0x3a3028);
+    s.set(3, 20, amber);
+  } else if (id === "xich_mang_kiem") {
+    ink = 0x3a0c0c;
+    const gold = 0xffd34d;
+    // lưỡi đỏ than hồng: mặt sáng cam đỏ, mặt tối đỏ sẫm, vảy mãng sẫm so le dọc mặt tối, mũi rực
+    luoiKiemTuLam(s, 0xff8a5a, 0xc0342a, 0x781818);
+    for (const [x, y] of [
+      [12, 13],
+      [14, 11],
+      [16, 9],
+      [18, 7],
+    ])
+      s.set(x, y, 0x781818);
+    for (const [x, y] of [
+      [11, 11],
+      [13, 9],
+      [15, 7],
+      [17, 5],
+    ])
+      s.set(x, y, 0xffc9a0);
+    s.set(20, 4, 0xfff3b0);
+    s.set(21, 3, 0xfff3b0);
+    // chắn kiếm vàng cong về phía lưỡi (hai mấu), lõi ngọc đỏ
+    s.line(6.6, 12.4, 11.6, 17.4, 0xd9a520, 2.2);
+    s.set(7, 11, gold);
+    s.set(13, 17, gold);
+    s.set(9, 15, 0xe04838);
+    // chuôi đỏ sẫm quấn chỉ vàng, đầu chuôi vàng
+    s.line(7.4, 16.6, 4.6, 19.4, 0x781818, 2.2);
+    s.set(7, 17, gold);
+    s.set(5, 19, gold);
+    s.circle(3.6, 20.4, 1.3, 0xd9a520);
+    s.set(3, 20, gold);
+  } else if (id === "ho_hon_phu") {
+    ink = 0x1f1810;
+    const stone = 0x6b5a44;
+    const rune = 0xffd34d;
+    // thẻ gỗ nâu có HAI TAI HỔ ở hai góc trên (dáng đầu hổ), dây + tua đỏ
+    theBuaTuLam(s, stone, 0xb3261e, 0xe0584a);
+    s.tri(8, 7, 8, 4, 11, 6.4, stone);
+    s.tri(16, 7, 16, 4, 13, 6.4, stone);
+    s.set(8, 5, shadeHex(stone, 1.35));
+    s.set(15, 5, shadeHex(stone, 0.68));
+    // ba vết vuốt vàng xiên (hổ hồn bị phong ấn): nét trừu tượng, không chữ; quầng sáng mờ
+    s.rect(9, 9, 6, 8, rune, 50);
+    // (mỗi vết lệch trái 1 px sau bốn hàng, ba vết luôn cách nhau một cột: không dính thành nét ngang)
+    for (const [x0, y0, y1] of [
+      [10, 10, 15],
+      [12, 9, 16],
+      [14, 10, 15],
+    ]) {
+      for (let y = y0; y <= y1; y++) s.set(x0 - Math.floor((y - 9) / 4), y, rune);
+      s.set(x0, y0, 0xfff3b0);
+    }
+  } else if (id === "mang_dam_phu") {
+    ink = 0x3a0c0c;
+    const stone = 0xc0392b;
+    const rune = 0xffb23f;
+    // thẻ đỏ luyện từ vảy mãng: hai VẢY vàng cam xâu hai bên nút, dây + tua vàng cam
+    theBuaTuLam(s, stone, 0xd9861e, 0xffd34d);
+    s.line(8, 5, 16, 5, 0xd9861e, 1);
+    s.circle(6.4, 7, 1.5, 0xe8a23a);
+    s.circle(17.6, 7, 1.5, 0xe8a23a);
+    s.set(6, 6, 0xffe0a0);
+    s.set(17, 6, 0xffe0a0);
+    // linh lực cuộn chảy: ba làn sóng gấp khúc (nét trừu tượng, không chữ), giữa có hạt sáng
+    for (const y of [9, 12, 15]) for (let x = 10; x <= 14; x++) s.set(x, y + (x % 2 ? 1 : 0), rune);
+    s.set(12, 12, 0xffffff);
+  } else if (id === "hac_ho_bao") {
+    ink = 0x120e0b;
+    const robe = 0x4a3d32;
+    const trim = 0xe8a838;
+    // áo da hổ dày: thân nâu đen, cầu vai dày, vằn hổ phách trên tay áo và vạt, gấu nẹp da
+    aoThanTuLam(s, robe, trim, 0xfff3b0);
+    s.rect(6, 4, 3, 2, 0x7a6450);
+    s.rect(15, 4, 3, 2, 0x5a4a3c);
+    for (const [x0, y0, x1, y1] of [
+      [3.6, 11.6, 5.6, 13],
+      [5.4, 9.4, 7.2, 10.8],
+      [20.4, 11.6, 18.4, 13],
+      [18.6, 9.4, 16.8, 10.8],
+      [7, 16, 9, 17],
+      [17, 16, 15, 17],
+    ])
+      s.line(x0, y0, x1, y1, trim, 1);
+    s.rect(11, 14, 2, 5, shadeHex(trim, 0.8));
+    s.rect(6, 19, 13, 1, shadeHex(trim, 0.62));
+    s.rect(6, 20, 13, 1, shadeHex(robe, 0.6));
+  } else if (id === "xich_lan_bao") {
+    ink = 0x3a0c0c;
+    const robe = 0xa32a22;
+    const trim = 0xffd34d;
+    // áo kết vảy mãng: thân đỏ, vảy sáng so le phủ vạt và tay áo, cổ + đai vàng, gấu vảy tròn vàng / đỏ xen kẽ
+    aoThanTuLam(s, robe, trim, 0xfff3b0);
+    for (let y = 15; y <= 18; y++)
+      for (let x = 7; x <= 17; x++)
+        if ((x + y * 2) % 4 === 0 && (x < 11 || x > 12)) s.set(x, y, x > 12 ? 0xc0443a : 0xe0685a);
+    for (const [x, y] of [
+      [4, 11],
+      [6, 12],
+      [5, 13],
+      [7, 9],
+      [19, 11],
+      [17, 12],
+      [18, 13],
+      [16, 9],
+    ])
+      s.set(x, y, x > 12 ? 0xc0443a : 0xe0685a);
+    s.rect(11, 14, 2, 5, shadeHex(trim, 0.8));
+    for (let x = 6; x <= 18; x++) s.set(x, x % 2 ? 20 : 19, x % 2 ? trim : 0xe0685a);
+    for (let x = 7; x <= 17; x += 2) s.set(x, 19, shadeHex(robe, 0.72));
   } else {
     // tho_nhung_bao
     ink = 0x3a3226;

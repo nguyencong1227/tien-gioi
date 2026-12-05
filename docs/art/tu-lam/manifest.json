@@ -1117,6 +1117,84 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "VP-082": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-082/T.png",
+          "chu_thich": "áo da hổ 24x24: thân nâu đen ba tông, cầu vai dày, vằn hổ phách trên tay áo và vạt, cổ + đai hổ phách, gấu nẹp da; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-083": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-083/T.png",
+          "chu_thich": "kiếm Hắc Hổ 24x24: lưỡi thép đen bản rộng mép viền hổ phách, chắn sắt thẳng bịt hổ phách, chuôi bọc da hổ vàng vằn đen; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-085": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-085/T.png",
+          "chu_thich": "bùa hổ hồn 24x24: thẻ gỗ nâu có hai tai hổ ở góc trên, ba vết vuốt vàng xiên (nét trừu tượng, không chữ), dây + tua đỏ; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-089": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-089/T.png",
+          "chu_thich": "bùa vảy mãng 24x24: thẻ đỏ ba tông, ba làn sóng vàng cam gấp khúc (nét trừu tượng, không chữ), hai vảy vàng xâu hai bên, tua vàng cam; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-090": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-090/T.png",
+          "chu_thich": "áo kết vảy mãng 24x24: thân đỏ ba tông, vảy sáng so le phủ vạt và tay áo, cổ + đai vàng, gấu vảy vàng / đỏ xen kẽ; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-091": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-091/T.png",
+          "chu_thich": "kiếm Xích Mãng 24x24: lưỡi đỏ than hồng hai mặt, vảy sẫm so le, mũi rực, chắn vàng hai mấu lõi ngọc đỏ, chuôi đỏ quấn chỉ vàng; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }
