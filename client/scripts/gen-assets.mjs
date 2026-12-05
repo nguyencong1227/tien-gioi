@@ -5684,10 +5684,10 @@ function drawBushTuLam(mapId) {
   const s = new Surface(16, 16);
   // bốn cụm lá lô nhô (không phải một ụ đặc): cụm sau cao, hai cụm bên thấp, cụm trước nhỏ
   const clumps = [
-    [3.4, 11.4, 2.6],
-    [8, 8.4, 3.4],
-    [12.4, 10.8, 2.8],
-    [7.6, 12.2, 2.6],
+    [2.6, 10.8, 2.5],
+    [7.8, 8.4, 2.8],
+    [13, 10.4, 2.5],
+    [7.8, 12.6, 2.4],
   ];
   for (const [x, y, r] of clumps) s.circle(x, y, r, p.leafD);
   for (const [x, y, r] of clumps) s.circle(x - 0.2, y - 0.6, r - 1, p.leafM);
@@ -5696,18 +5696,17 @@ function drawBushTuLam(mapId) {
     s.set(x - r * 0.4 + 1, y - r * 0.6, p.bushL);
     s.set(x - r * 0.4, y - r * 0.6 + 1, p.bushL);
   }
-  // ngọn lá nhọn chĩa lên giữa các cụm
-  s.set(5, 7, p.leafM);
-  s.set(5, 8, p.leafM);
-  s.set(11, 6, p.leafM);
-  s.set(11, 7, p.leafM);
-  s.set(14, 8, p.leafM);
-  s.set(1, 9, p.leafM);
+  // ngọn lá nhọn trên đỉnh từng cụm
+  s.set(8, 5, p.leafM);
+  s.set(2, 8, p.leafM);
+  s.set(14, 7, p.leafM);
+  // gốc bụi liền nhau sát đất (khe chỉ ở phía trên)
+  s.rect(2, 13, 12, 2, p.leafD);
   if (p.dot) {
-    s.set(6, 6, p.dot);
-    s.set(11, 9, p.dot);
-    s.set(3, 12, p.dot);
-    s.set(9, 13, p.dot);
+    s.set(9, 7, p.dot);
+    s.set(13, 10, p.dot);
+    s.set(3, 11, p.dot);
+    s.set(8, 13, p.dot);
   }
   // viền bằng màu lá sẫm (không viền đen: bụi nằm dưới chân nhân vật, viền đen sẽ nặng như vật chặn đường)
   outlineBody(s, shadeHex(p.leafD, 0.62));

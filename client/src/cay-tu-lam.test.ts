@@ -225,6 +225,16 @@ describe.each(SMALL)("đá + bụi cỏ tự làm của $id", ({ id, stone, cap,
       }
     }
     expect(turns).toBeGreaterThanOrEqual(3);
+    // có KHE giữa hai cụm: một cột thấp hơn đỉnh ở CẢ hai phía ít nhất 2 px (một ụ tròn + vài ngọn lá 1 px không có khe như vậy)
+    let valley = 0;
+    for (let x = 1; x < p.w - 1; x++) {
+      let l = p.h;
+      let r = p.h;
+      for (let i = 0; i < x; i++) l = Math.min(l, top(i));
+      for (let i = x + 1; i < p.w; i++) r = Math.min(r, top(i));
+      valley = Math.max(valley, top(x) - Math.max(l, r));
+    }
+    expect(valley).toBeGreaterThanOrEqual(2);
     expect(count(p, bushL)).toBeGreaterThanOrEqual(8);
     expect(count(p, OUT)).toBe(0);
   });
