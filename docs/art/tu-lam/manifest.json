@@ -455,6 +455,19 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "T-04": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-04/T.png",
+          "chu_thich": "trùm yêu thú tím 72x72: lưng sáng gầm tối, vằn sẫm, bốn chân cột vuốt ngà, gai lưng, đuôi chóp gai, hai sừng ngà dài, mắt hoàng kim dưới mày cau, hai nanh, quầng + đốm ma khí; viền tối; hai nhịp",
+          "co_goc": [72, 72],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }

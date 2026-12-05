@@ -230,6 +230,16 @@ const CASES = [
     markMin: 350,
     tonesMin: 14,
   },
+  // Linh Hư Yêu Vương (TRÙM bí cảnh, T-04): dấu hiệu là sừng + vuốt + chóp đuôi ngà
+  {
+    id: "yeu_vuong",
+    size: 72,
+    out: 0x1a0c28,
+    eye: 0xffd24c,
+    mark: 0xe8d9f5,
+    markMin: 100,
+    tonesMin: 0,
+  },
   // Hắc Giao (TRÙM, T-02): khung 80 x 72; dấu hiệu là vảy + vây ánh lam
   {
     id: "hac_giao",
@@ -637,6 +647,94 @@ describe("trùm Thiên Hàn Vương (T-03)", () => {
   });
 });
 
+describe("trùm Linh Hư Yêu Vương (T-04)", () => {
+  const runs = (p: Img, y: number, x0: number, x1: number) => {
+    let n = 0;
+    let prev = false;
+    for (let x = x0; x <= x1; x++) {
+      const c = solid(p, x, y);
+      if (c && !prev) n++;
+      prev = c;
+    }
+    return n;
+  };
+  const count2 = (p: Img, hex: number, where: (x: number, y: number) => boolean) => {
+    let n = 0;
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < p.w; x++)
+        if (solid(p, x, y) && hexAt(p, x, y) === hex && where(x, y)) n++;
+    return n;
+  };
+
+  it("hai sừng ngà dài tách rời nhau trên đỉnh đầu (mọi hàng y 6-12 cắt đúng hai sừng), hai nanh trắng dưới hàm", () => {
+    for (const s of [0, 1]) {
+      const p = img[`yeu_vuong-moi-${s}`]!;
+      for (let y = 6 + s; y <= 12 + s; y += 2)
+        expect(runs(p, y, 30, 66), `nhịp ${s}, hàng ${y}`).toBe(2);
+      expect(count2(p, 0xe8d9f5, (x, y) => y <= 20 && x >= 30)).toBeGreaterThanOrEqual(55);
+      expect(count2(p, 0xffffff, (x, y) => y >= 30 && y <= 40 && x >= 46)).toBeGreaterThanOrEqual(
+        16,
+      );
+    }
+  });
+
+  it("đứng trên chân: sát đất có ít nhất hai cụm chân rời nhau (hở bụng), thấy cả chân gần lẫn chân xa sẫm hơn", () => {
+    for (const s of [0, 1]) {
+      const p = img[`yeu_vuong-moi-${s}`]!;
+      for (const y of [54, 56])
+        expect(runs(p, y, 8, 64), `nhịp ${s}, hàng ${y}`).toBeGreaterThanOrEqual(2);
+      expect(
+        count2(p, 0x5b2a8c, (_x, y) => y === 55),
+        `chân gần, nhịp ${s}`,
+      ).toBeGreaterThanOrEqual(8);
+      expect(
+        count2(p, 0x3d1b5c, (_x, y) => y === 55),
+        `chân xa, nhịp ${s}`,
+      ).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it("thân là MỘT khối liền; đốm ma khí quanh chân bán trong (>= 60 điểm tím bán trong ở y 50-71), không đốm nào đục", () => {
+    for (const s of [0, 1]) {
+      const p = img[`yeu_vuong-moi-${s}`]!;
+      const seen = new Uint8Array(p.w * p.h);
+      let comps = 0;
+      for (let y = 0; y < p.h; y++)
+        for (let x = 0; x < p.w; x++) {
+          if (!solid(p, x, y) || seen[y * p.w + x]) continue;
+          comps++;
+          const st = [x, y];
+          seen[y * p.w + x] = 1;
+          while (st.length) {
+            const cy = st.pop()!;
+            const cx = st.pop()!;
+            for (const [dx, dy] of [
+              [1, 0],
+              [-1, 0],
+              [0, 1],
+              [0, -1],
+            ] as const) {
+              const nx = cx + dx;
+              const ny = cy + dy;
+              if (nx < 0 || ny < 0 || nx >= p.w || ny >= p.h) continue;
+              if (!solid(p, nx, ny) || seen[ny * p.w + nx]) continue;
+              seen[ny * p.w + nx] = 1;
+              st.push(nx, ny);
+            }
+          }
+        }
+      expect(comps, `nhịp ${s}`).toBe(1);
+      let wisp = 0;
+      for (let y = 50; y < p.h; y++)
+        for (let x = 0; x < p.w; x++) {
+          const i = (y * p.w + x) * 4;
+          if (p.data[i + 3]! > 0 && p.data[i + 3]! < 255 && p.data[i + 2]! > 150) wisp++;
+        }
+      expect(wisp, `ma khí, nhịp ${s}`).toBeGreaterThanOrEqual(60);
+    }
+  });
+});
+
 describe("lệnh xem thử", () => {
   it("tất định: chạy lại ra đúng từng byte điểm ảnh (không Math.random / ngày giờ)", () => {
     const again = render();
@@ -754,6 +852,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     ["T-01", "mang", 64],
     ["T-02", "hac_giao", 80],
     ["T-03", "thien_han_vuong", 88],
+    ["T-04", "yeu_vuong", 72],
   ] as const)(
     "%s: dải ngang 2 khung cỡ thật, đúng hai nhịp của bản tự làm, nền trong suốt",
     (ma, id, size) => {
@@ -821,6 +920,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "T-01",
       "T-02",
       "T-03",
+      "T-04",
       "X-99",
     ]);
   });
@@ -849,6 +949,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "T-01",
       "T-02",
       "T-03",
+      "T-04",
     ]) {
       expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
       expect(

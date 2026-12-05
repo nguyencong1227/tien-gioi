@@ -4089,6 +4089,77 @@ function drawMonsterFrameTuLam(id, step) {
     outlineBody(s, OUT);
     return s;
   }
+  if (id === "yeu_vuong") {
+    // Linh Hư Yêu Vương (trùm bí cảnh 72x72): yêu thú tím đồ sộ nhìn sang phải; lưng sáng gầm tối, vằn sẫm trên sườn, hông nổi khối, bốn chân cột (cặp xa sẫm) có vuốt ngà,
+    // hàng gai lưng, đuôi dày chóp gai ngà, đầu to hai sừng ngà dài, mày tối cau trên mắt hoàng kim, hàm rộng hai nanh; quầng ma khí + đốm ma khí bán trong vẽ TRƯỚC thân;
+    // nhịp 1 cặp chân chéo nhấc 2 px, đầu nhún 1 px, đuôi vẫy
+    const OUT = 0x1a0c28;
+    const DD = 0x2a1240;
+    const D = 0x3d1b5c;
+    const M = 0x5b2a8c;
+    const L = 0x7a3fb0;
+    const HL = 0x9a5fd0;
+    const HORN = 0xe8d9f5;
+    const HORN_D = 0xb9a3d0;
+    const GOLD = 0xffd24c;
+    const s = new Surface(72, 72);
+    s.ellipse(36, 64, 28, 7, 0x000000, 80);
+    s.circle(36, 34, 30, 0x7a3fb0, 40);
+    const k = a ? 1 : 0;
+    const ty = a ? 2 : 0;
+    // đốm ma khí bốc quanh chân
+    s.circle(9, 57, 3, HL, 90);
+    s.circle(63, 55, 3, HL, 80);
+    s.circle(36, 66, 2.6, HL, 70);
+    // đuôi dày vểnh lên, chóp gai ngà
+    s.line(15, 39, 8, 36 + ty * 0.5, D, 4);
+    s.line(8, 36 + ty * 0.5, 6, 29 + ty, M, 3);
+    s.tri(3, 30 + ty, 9, 30 + ty, 5.6, 21 + ty, HORN);
+    // cặp chân xa (sẫm)
+    drawBeastLeg(s, 28, 42, 60, 9, 6, a ? 0 : 2, D, HORN_D, 1);
+    drawBeastLeg(s, 50, 42, 60, 9, 6, a ? 2 : 0, D, HORN_D, 1);
+    // hàng gai lưng (vẽ trước thân để gốc gai nằm sau lưng)
+    for (let x = 12; x <= 36; x += 8) {
+      s.tri(x, 31, x + 4, 19 + (a ? 1 : 0), x + 8, 31, D);
+      s.line(x + 4, 21 + (a ? 1 : 0), x + 5.6, 29, L, 1);
+    }
+    // thân đồ sộ: lưng sáng, bụng nhạt, gầm tối
+    s.ellipse(34, 38, 21, 11, M);
+    s.ellipse(32, 30.6, 15, 2.6, L);
+    s.ellipse(36, 43, 13, 3.8, L);
+    s.ellipse(36, 47, 11, 1.6, D);
+    // vằn sẫm trên sườn
+    for (let x = 25; x <= 39; x += 7) s.line(x, 31, x - 2, 39, D, 1.6);
+    // hông sau nổi khối
+    s.circle(19, 39, 9, M);
+    s.ellipse(17, 33.6, 6, 2.2, L);
+    // cặp chân gần, vuốt ngà
+    drawBeastLeg(s, 17, 42, 61, 12, 7, a ? 2 : 0, M, HORN, 2);
+    drawBeastLeg(s, 42, 44, 61, 11, 7, a ? 0 : 2, M, HORN, 2);
+    s.ellipse(16, 44, 5, 2, L);
+    // hai sừng ngà dài (vẽ trước sọ để gốc sừng nằm sau đầu)
+    s.tri(40, 20 + k, 37, 3 + k, 47, 17 + k, HORN);
+    s.tri(53, 17 + k, 59, 3 + k, 60, 19 + k, HORN);
+    s.line(41, 18 + k, 38.4, 7 + k, HORN_D, 1);
+    s.line(55, 16 + k, 58, 7 + k, HORN_D, 1);
+    // bờm cổ sẫm dưới hàm
+    s.tri(41, 33 + k, 44, 43 + k, 51, 35 + k, D);
+    // đầu to: sọ, trán sáng, hàm rộng, miệng, hai nanh
+    s.ellipse(50, 25 + k, 12, 10, M);
+    s.ellipse(48, 18.4 + k, 7, 2, L);
+    s.ellipse(57, 29 + k, 7, 5, L);
+    s.ellipse(57, 26 + k, 4.6, 1.4, HL);
+    s.circle(62.4, 27 + k, 1.2, OUT);
+    s.line(48, 32 + k, 62, 32 + k, 0x20102e, 1.6);
+    s.tri(50, 32 + k, 52, 37 + k, 54, 32 + k, 0xffffff);
+    s.tri(56, 32 + k, 58, 37 + k, 60, 32 + k, 0xffffff);
+    // mắt hoàng kim dưới mày tối cau
+    s.line(48, 20 + k, 57, 22.6 + k, DD, 2);
+    s.rect(51, 23 + k, 4, 2, GOLD);
+    s.set(53, 23 + k, OUT);
+    outlineBody(s, OUT);
+    return s;
+  }
   if (id === "thach_quy") {
     // Thạch Quy (48x48): rùa đá chậm và dày, mai vòm chia mảng có rêu phủ, vành mai sáng, yếm vàng đất, chân trụ ngắn, đầu thò ra phía phải có mảng đá trên trán, mắt vàng đục
     const OUT = 0x1e2620;
@@ -4392,6 +4463,7 @@ const QUAI_TU_LAM = {
   mang: "T-01",
   hac_giao: "T-02",
   thien_han_vuong: "T-03",
+  yeu_vuong: "T-04",
 };
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
@@ -9795,6 +9867,7 @@ const TU_LAM_NGAY = {
   "Q-15": "2026-12-05",
   "Q-14": "2026-12-05",
   "Q-13": "2026-12-05",
+  "T-04": "2026-12-05",
   "T-03": "2026-12-05",
   "T-02": "2026-12-05",
   "T-01": "2026-12-05",
@@ -9855,6 +9928,11 @@ const TU_LAM_GHI_CHU = {
     doi_tuong: "Thiên Hàn Vương",
     chu_thich:
       "trùm sư tử băng 88x80: thân lam thẫm, bốn chân cột vuốt băng, gai tinh thể dọc lưng, bờm toả tia, mão băng ba mũi, mắt lam sáng, hai nanh, râu băng, đuôi túm băng, hàn khí + sương; viền tối",
+  },
+  yeu_vuong: {
+    doi_tuong: "Linh Hư Yêu Vương",
+    chu_thich:
+      "trùm yêu thú tím 72x72: lưng sáng gầm tối, vằn sẫm, bốn chân cột vuốt ngà, gai lưng, đuôi chóp gai, hai sừng ngà dài, mắt hoàng kim dưới mày cau, hai nanh, quầng + đốm ma khí; viền tối; hai nhịp",
   },
   doc_tuoc: {
     doi_tuong: "Độc Tước",
