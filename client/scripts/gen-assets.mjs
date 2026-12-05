@@ -6259,6 +6259,7 @@ function matNaChuan(mask) {
 function drawTerrainTileTuLam(mapId, mask) {
   const pal = DIA_HINH_TU_LAM[mapId];
   const t = pal.dat;
+  // (chuẩn hoá ở đây chỉ để rõ ý: các nhánh góc lõm bên dưới vốn chỉ đọc bit góc khi hai cạnh kề đều có đất, nên bỏ dòng này hình không đổi; ca "mặt nạ CHƯA chuẩn" canh tính chất đó)
   const c = matNaChuan(mask);
   const has = (i) => (c >> i) & 1;
   const [TL, T, TR, L, R, BL, B, BR] = [0, 1, 2, 3, 4, 5, 6, 7].map(has);
