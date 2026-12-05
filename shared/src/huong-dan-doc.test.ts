@@ -31,6 +31,19 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md", () => {
     expect(CJK.test(readDoc())).toBe(false);
   });
 
+  it("không gọi bản đồ nào trong sổ MAPS là 'CHƯA mở' (từ v0.6.0 cả mười bản đồ nối nhau bằng cổng, không cờ khoá)", () => {
+    const text = readDoc();
+    // sổ thật phải có đủ ba bản đồ từng bị ghi nhầm là 'CHƯA mở' (Triều Khư, U Hồn Điện, Thiên Môn Hạ): nếu đổi tên thì test này
+    // phải đỏ để người sửa cập nhật cả tài liệu, không để ca bên dưới đúng vì khớp rỗng
+    const names = MAPS.map((m) => m.name);
+    for (const must of ["Triều Khư", "U Hồn Điện", "Thiên Môn Hạ"]) expect(names).toContain(must);
+    for (const name of names) {
+      // tên bản đồ, rồi (trong cùng câu, không qua dấu chấm / xuống dòng) cụm 'chưa mở': khớp cả "chương 7 CHƯA mở" lẫn "(chương 8, CHƯA mở)"
+      const re = new RegExp(`${name}[^.\\n]{0,80}chưa mở`, "i");
+      expect(text.match(re)?.[0] ?? null, `${name} bị ghi 'chưa mở' trong hướng dẫn`).toBeNull();
+    }
+  });
+
   it("các liên kết nội bộ tới docs/ trỏ tới tệp thật", () => {
     const text = readDoc();
     // Bắt [mô tả](đường-dẫn) — chỉ xét liên kết không phải ảnh (![...]) và không phải liên kết neo thuần (#...)
