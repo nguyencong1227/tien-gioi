@@ -6859,6 +6859,33 @@ for (const [id, [ma, , ten]] of MA_MOI_GIU_DANG) {
   };
 }
 
+/**
+ * KINH QUYỂN đợt 4 (#1828; Luyện Hư -> Độ Kiếp): id quyển -> [mã trang duyệt, tên sách]. Mã MỚI VP-224.. (chưa có thẻ ở `duyet.json`) nên có tên để manifest khai `doi_tuong` + `hien_tai`;
+ * nạp SAU trang bị đợt 2 để thứ tự `VAT_PHAM_TU_LAM` = thứ tự mã. Cùng khung `sachTuLam` với 93 quyển của bảng `KINH_QUYEN_TU_LAM`.
+ */
+const KINH_QUYEN_2_TU_LAM = {
+  kinh_thai_am_han_vuc: ["VP-224", "Thái Âm Hàn Kinh"],
+  kinh_cuu_minh_truy_hon: ["VP-225", "Cửu Minh Chân Kinh"],
+  kinh_quy_xa_ho_the: ["VP-226", "Quy Xà Chân Kinh"],
+  kinh_am_nguyet_phuoc_hon: ["VP-227", "Ám Nguyệt Quyết"],
+  kinh_doc_hoa_khai_no: ["VP-228", "Hạt Độc Phổ"],
+  kinh_bao_cat_phong_toa: ["VP-229", "Sa Phong Quyết"],
+  kinh_giap_cat_ho_the: ["VP-230", "Cát Giáp Quyết"],
+  kinh_van_kiem_quy_phong: ["VP-231", "Quy Phong Kiếm Phổ"],
+  kinh_khoi_loi_ho_phap: ["VP-232", "Khôi Giáp Quyết"],
+  kinh_am_binh_khoa_tran: ["VP-233", "Âm Khóa Trận Đồ"],
+  kinh_xich_phong_an_toa: ["VP-234", "Xích Ấn Chú Thư"],
+  kinh_hao_quang_chieu_the: ["VP-235", "Quang Chiếu Quyết"],
+  kinh_loi_kiep_giang_the: ["VP-236", "Kiếp Lôi Chân Kinh"],
+};
+for (const [id, [ma, ten]] of Object.entries(KINH_QUYEN_2_TU_LAM))
+  VAT_PHAM_TU_LAM[id] = {
+    ma,
+    ten,
+    chu_thich:
+      "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+  };
+
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
 function sachTuLam(id) {
   const s = khoiTuHinhDangDung(id);
@@ -7225,7 +7252,7 @@ function drawItemIconTuLam(id) {
     s.rect(11, 20, 3, 1, 0x9fd8c8);
     s.set(12, 20, 0xffffff);
     s.set(12, 21, 0x5fa898);
-  } else if (KINH_QUYEN_TU_LAM[id]) {
+  } else if (KINH_QUYEN_TU_LAM[id] || KINH_QUYEN_2_TU_LAM[id]) {
     ink = KINH_QUYEN_INK;
     s = sachTuLam(id);
   } else if (id === "long_tho") {
@@ -13098,6 +13125,7 @@ if (xemThu >= 0) {
     ["kinh-quyen-3-truoc-sau.png", 34],
     ["nguyen-lieu-2-truoc-sau.png", 30],
     ["trang-bi-2-truoc-sau.png", 22],
+    ["kinh-quyen-4-truoc-sau.png", 13],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());
