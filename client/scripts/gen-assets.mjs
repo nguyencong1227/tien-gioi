@@ -9830,12 +9830,12 @@ const TU_LAM_GHI_CHU = {
   hac_giao: {
     doi_tuong: "Hắc Giao",
     chu_thich:
-      "trùm giao long đen biếc 80x72 cuộn ba tầng sáng dần lên cao, vảy ánh lam, vây lưng răng cưa, cổ vươn có yếm bụng chia đốt, hai sừng ngà chẻ nhánh, bờm lam, mắt lam phát sáng, nanh trắng, chân trước có vuốt, râu dài bán trong; viền tối; hai nhịp",
+      "trùm giao long đen biếc 80x72 cuộn ba tầng sáng dần, vảy + vây lưng ánh lam, yếm bụng chia đốt, hai sừng ngà chẻ nhánh, bờm lam, mắt lam sáng, nanh trắng, vuốt trước, râu bán trong; viền tối",
   },
   thien_han_vuong: {
     doi_tuong: "Thiên Hàn Vương",
     chu_thich:
-      "trùm sư tử băng 88x80: thân lam thẫm lưng sáng gầm tối, bốn chân cột có vuốt băng, hai hàng gai tinh thể dọc lưng, bờm tinh thể toả tia, mão băng ba mũi, mắt lam phát sáng, hai nanh, râu băng, đuôi túm băng, hàn khí + sương dưới chân; viền tối; hai nhịp",
+      "trùm sư tử băng 88x80: thân lam thẫm, bốn chân cột vuốt băng, gai tinh thể dọc lưng, bờm toả tia, mão băng ba mũi, mắt lam sáng, hai nanh, râu băng, đuôi túm băng, hàn khí + sương; viền tối",
   },
   doc_tuoc: {
     doi_tuong: "Độc Tước",
