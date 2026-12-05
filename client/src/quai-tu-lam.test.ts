@@ -150,6 +150,8 @@ const CASES = [
     markMin: 12,
     tonesMin: 11,
   },
+  // Xích Mãng (TRÙM, T-01): dấu hiệu là vảy + sừng vàng kim
+  { id: "mang", size: 64, out: 0x2a0a0c, eye: 0xffe066, mark: 0xe8c25a, markMin: 90, tonesMin: 0 },
   // Độc Thiềm: dấu hiệu là mụn độc xanh trên lưng
   {
     id: "doc_thiem",
@@ -272,6 +274,43 @@ describe("nét riêng B góp ý ở #1842", () => {
   });
 });
 
+describe("trùm Xích Mãng (T-01)", () => {
+  it("lưỡi chẻ hồng thò ra trước mõm, KHÔNG bị viền thành khối đen (lưỡi bán trong, vẽ sau viền, không điểm nào đục)", () => {
+    for (const s of [0, 1]) {
+      const p = img[`mang-moi-${s}`]!;
+      let tongue = 0;
+      for (let y = 0; y < p.h; y++)
+        for (let x = 50; x < p.w; x++) {
+          const i = (y * p.w + x) * 4;
+          const pink = p.data[i]! > 200 && p.data[i + 1]! < 120;
+          if (pink && p.data[i + 3]! > 0 && p.data[i + 3]! < 255) tongue++;
+          // bên phải viền mõm (x >= 50) không có điểm đục nào (lưỡi mà đục thì `outlineBody` / ca "viền" sẽ coi là thân)
+          expect(p.data[i + 3], `(${x}, ${y})`).not.toBe(255);
+        }
+      expect(tongue, `nhịp ${s}`).toBeGreaterThanOrEqual(12);
+    }
+  });
+
+  it("ba tầng cuộn sáng dần lên cao: mỗi tầng có màu thân riêng, tầng dưới rộng nhất", () => {
+    const p = img["mang-moi-0"]!;
+    const row = (y: number, hex: number) => {
+      let n = 0;
+      for (let x = 0; x < p.w; x++) if (solid(p, x, y) && hexAt(p, x, y) === hex) n++;
+      return n;
+    };
+    expect(row(47, 0x8f1d21)).toBeGreaterThanOrEqual(20);
+    expect(row(38, 0xb3262a)).toBeGreaterThanOrEqual(16);
+    expect(row(28, 0xc93236)).toBeGreaterThanOrEqual(10);
+    const width = (y: number) => {
+      let n = 0;
+      for (let x = 0; x < p.w; x++) if (solid(p, x, y)) n++;
+      return n;
+    };
+    expect(width(47)).toBeGreaterThan(width(38));
+    expect(width(38)).toBeGreaterThan(width(28));
+  });
+});
+
 describe("lệnh xem thử", () => {
   it("tất định: chạy lại ra đúng từng byte điểm ảnh (không Math.random / ngày giờ)", () => {
     const again = render();
@@ -374,6 +413,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     ["Q-08", "phong_nha", 44],
     ["Q-09", "cot_tuong", 56],
     ["Q-10", "doc_tuoc", 36],
+    ["T-01", "mang", 64],
   ] as const)(
     "%s: dải ngang 2 khung cỡ thật, đúng hai nhịp của bản tự làm, nền trong suốt",
     (ma, id, size) => {
@@ -432,6 +472,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-08",
       "Q-09",
       "Q-10",
+      "T-01",
       "X-99",
     ]);
   });
@@ -451,6 +492,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-08",
       "Q-09",
       "Q-10",
+      "T-01",
     ]) {
       expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
       expect(

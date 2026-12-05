@@ -338,6 +338,19 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "T-01": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-01/T.png",
+          "chu_thich": "trùm mãng xà đỏ 64x64 cuộn ba tầng sáng dần lên cao, vảy vàng kim, cổ vươn có yếm bụng chia đốt, mang bành có vòng vàng, hai sừng vàng, mắt hoàng kim con ngươi dọc, lưỡi chẻ; viền tối; hai nhịp",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }

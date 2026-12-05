@@ -3829,6 +3829,77 @@ function drawMonsterFrameTuLam(id, step) {
     outlineBody(s, OUT);
     return s;
   }
+  if (id === "mang") {
+    // Xích Mãng (trùm 64x64): mãng xà đỏ cuộn ba tầng (tầng dưới sẫm, lên cao sáng dần), vảy vàng kim dọc thân, cổ vươn lên có yếm bụng ngà chia đốt, mang bành rắn hổ có vòng vàng,
+    // hai sừng vàng kim, mắt hoàng kim con ngươi dọc dưới mày tối, lưỡi chẻ; nhịp 1 tầng giữa + đầu nhún 1 px, chóp đuôi vẫy
+    const OUT = 0x2a0a0c;
+    const DD = 0x6e1418;
+    const D = 0x8f1d21;
+    const M = 0xb3262a;
+    const L = 0xc93236;
+    const HL = 0xe65a50;
+    const GOLD = 0xe8c25a;
+    const GOLD_L = 0xffe9a0;
+    const BELLY = 0xf0d9a0;
+    const s = new Surface(64, 64);
+    s.ellipse(32, 54, 24, 7, 0x000000, 80);
+    const k = a ? 1 : 0;
+    const ty = a ? 1 : -1;
+    // chóp đuôi thò ra bên trái
+    s.line(11, 49, 5, 45 + ty, D, 3);
+    s.line(5, 45 + ty, 6, 40 + ty, M, 2);
+    // tầng dưới: sẫm, mặt trên sáng hơn, gầm tối, hàng vảy vàng
+    s.ellipse(30, 46, 20, 7, D);
+    s.ellipse(29, 43, 16, 2.4, M);
+    s.ellipse(31, 50, 15, 2, DD);
+    for (let x = 14; x <= 46; x += 5) {
+      s.circle(x, 46.4, 1.4, GOLD);
+      s.set(x, 45, GOLD_L);
+    }
+    // tầng giữa
+    s.ellipse(32, 37 + k, 16, 6.2, M);
+    s.ellipse(32, 40.6 + k, 13, 1.8, D);
+    s.ellipse(31, 34.2 + k, 12, 1.8, L);
+    for (let x = 20; x <= 44; x += 6) {
+      s.circle(x, 37.6 + k, 1.3, GOLD);
+      s.set(x, 36 + k, GOLD_L);
+    }
+    // tầng trên
+    s.ellipse(30, 28, 12, 5.4, L);
+    s.ellipse(30, 31, 9.6, 1.6, M);
+    s.ellipse(29, 25.4, 8, 1.5, HL);
+    for (let x = 22; x <= 34; x += 6) s.circle(x, 28.4, 1.1, GOLD);
+    // cổ vươn lên, yếm bụng ngà chia đốt phía trước
+    s.line(34, 27, 36, 18 + k, M, 7);
+    s.line(37.6, 27, 39.4, 19 + k, BELLY, 3);
+    for (let y = 20; y <= 26; y += 2) s.rect(36, y + k, 5, 1, 0xc9a86a);
+    // mang bành: vành sẫm, lòng sáng hơn, hai vòng vàng
+    s.ellipse(35.6, 15 + k, 10.6, 7.6, D);
+    s.ellipse(36, 15.4 + k, 8.2, 5.6, M);
+    s.ring(29.6, 16 + k, 1.7, 1, GOLD, 255);
+    s.ring(36, 20 + k, 1.5, 1, GOLD, 255);
+    // sừng vàng kim (vẽ trước sọ để gốc sừng nằm sau đầu)
+    s.tri(34, 10 + k, 31.4, 2.6 + k, 37.4, 9 + k, GOLD);
+    s.tri(39.4, 9 + k, 40, 2 + k, 43.4, 9.6 + k, GOLD);
+    s.line(33.4, 9 + k, 31.8, 4 + k, GOLD_L, 1);
+    s.line(40, 8 + k, 40.2, 3.4 + k, GOLD_L, 1);
+    // đầu: sọ, mõm, hàm dưới ngà
+    s.ellipse(40, 13 + k, 6, 4.6, L);
+    s.ellipse(39, 10.6 + k, 4, 1.4, HL);
+    s.ellipse(44.6, 14.4 + k, 3.6, 2.6, L);
+    s.ellipse(43.6, 16.6 + k, 3.6, 1.1, BELLY);
+    s.set(47, 14 + k, DD);
+    // mắt hoàng kim con ngươi dọc dưới mày tối
+    s.rect(41, 11 + k, 5, 1, OUT);
+    s.rect(42, 12 + k, 3, 2, 0xffe066);
+    s.rect(43, 12 + k, 1, 2, OUT);
+    outlineBody(s, OUT);
+    // lưỡi chẻ: vẽ SAU viền, bán trong (200: ba nét chồng nhau ở chỗ chẻ vẫn chưa thành 255 nên không bị tính là thân) và bắt đầu ngoài viền mõm
+    s.line(50, 16 + k, 55, 15.4 + k, 0xff4d6d, 1.4, 200);
+    s.line(55, 15.4 + k, 58, 13.4 + k, 0xff4d6d, 1, 200);
+    s.line(55, 15.4 + k, 58, 17.4 + k, 0xff4d6d, 1, 200);
+    return s;
+  }
   if (id === "thach_quy") {
     // Thạch Quy (48x48): rùa đá chậm và dày, mai vòm chia mảng có rêu phủ, vành mai sáng, yếm vàng đất, chân trụ ngắn, đầu thò ra phía phải có mảng đá trên trán, mắt vàng đục
     const OUT = 0x1e2620;
@@ -4122,6 +4193,8 @@ const QUAI_TU_LAM = {
   phong_nha: "Q-08",
   cot_tuong: "Q-09",
   doc_tuoc: "Q-10",
+  // trùm (mã T-xx ở trang duyệt)
+  mang: "T-01",
 };
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
@@ -5176,10 +5249,10 @@ function coThatSheet() {
   const TILE = 32;
   const cols = [
     ...Object.keys(NPC_TU_LAM).map((id) => [drawNpcSprite(id), drawNpcSpriteTuLam(id)]),
-    ...Object.keys(QUAI_TU_LAM).map((id) => [
-      drawMonsterFrame(id, 0),
-      drawMonsterFrameTuLam(id, 0),
-    ]),
+    // trùm (khung rộng hơn ô) không vào tờ này: sẽ đè sang cột bên
+    ...Object.keys(QUAI_TU_LAM)
+      .filter((id) => drawMonsterFrame(id, 0).w <= CELL)
+      .map((id) => [drawMonsterFrame(id, 0), drawMonsterFrameTuLam(id, 0)]),
   ];
   const one = new Surface(cols.length * CELL, CELL * 4);
   // nền: 0 = cỏ, 6 = đá lát trấn (cùng bảng màu và cùng hạt 2 px với ô thật)
@@ -9519,6 +9592,7 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "T-01": "2026-12-05",
   "Q-10": "2026-12-05",
   "Q-09": "2026-12-05",
   "Q-08": "2026-12-05",
@@ -9562,6 +9636,11 @@ const NHAN_VAT_TU_LAM = [
   },
 ];
 const TU_LAM_GHI_CHU = {
+  mang: {
+    doi_tuong: "Xích Mãng",
+    chu_thich:
+      "trùm mãng xà đỏ 64x64 cuộn ba tầng sáng dần lên cao, vảy vàng kim, cổ vươn có yếm bụng chia đốt, mang bành có vòng vàng, hai sừng vàng, mắt hoàng kim con ngươi dọc, lưỡi chẻ; viền tối; hai nhịp",
+  },
   doc_tuoc: {
     doi_tuong: "Độc Tước",
     chu_thich:
