@@ -835,6 +835,9 @@ describe("đan dược tự làm: phân biệt LOẠI bằng dáng, phân biệt
     // hồ lô: bầu trên NHỎ hơn hẳn bầu dưới (hai bầu chồng nhau), dây đỏ thắt ở chỗ nối, nút gỗ trên đỉnh
     const g = moi("tu_khi_dan");
     expect(rowWidth(g, 7)).toBeLessThanOrEqual(rowWidth(g, 15) - 3);
+    // bầu trên CÓ THẬT (hàng 7 rộng ít nhất 6 điểm) và nối liền bầu dưới (không hàng trống nào giữa hai bầu)
+    expect(rowWidth(g, 7)).toBeGreaterThanOrEqual(6);
+    for (let y = 5; y <= 18; y++) expect(rowWidth(g, y), `hàng ${y}`).toBeGreaterThan(0);
     expect(rowWidth(g, 3)).toBeLessThanOrEqual(4);
     expect(count(g, 0xb3261e, [10, 12])).toBeGreaterThanOrEqual(5);
     expect(count(g, 0x7a5a3a, [2, 3])).toBeGreaterThanOrEqual(2);
