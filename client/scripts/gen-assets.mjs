@@ -5669,15 +5669,111 @@ const CAY_TU_LAM = {
     bushL: 0xeef6fb,
     bg: 0xdde6ec,
   },
+  // ---- chương 5-10 (#1827 lát 2): bảng màu lấy từ cây / đá / bụi đang dùng của từng bản đồ; lá làm sẫm / đổi sắc để tách khỏi NỀN THẬT (ca "lệch độ sáng >= 30") ----
+  // Lang Hoang: thảo nguyên khô, tuyết thưa: lá úa vàng ô-liu, tán lốm đốm tuyết
+  lang_hoang: {
+    kind: "broad",
+    leafL: 0x8c8450,
+    leafM: 0x6f6a3e,
+    leafD: 0x4c4a2c,
+    wood: 0x8a7358,
+    woodD: 0x574836,
+    dot: 0xf2f0e6,
+    stoneL: 0xa5a29a,
+    stoneM: 0x7f7c76,
+    stoneD: 0x615e59,
+    bushL: 0x9f9260,
+    bg: 0xb4a66f,
+  },
+  // Uy Vân Kinh: đá đỏ, cờ huyết, ban đêm: lá đỏ huyết sẫm
+  uy_van: {
+    kind: "broad",
+    leafL: 0x9a4038,
+    leafM: 0x70302b,
+    leafD: 0x4a211f,
+    wood: 0x5f5346,
+    woodD: 0x2f2921,
+    dot: null,
+    stoneL: 0xa8564b,
+    stoneM: 0x6f3b36,
+    stoneD: 0x4f2623,
+    bushL: 0xb4574c,
+    bg: 0x8e8068,
+  },
+  // Triều Khư: bãi ngập, đá rêu, sương mặn: tán lục xám sẫm, tảo rủ dưới tán
+  trieu_khu: {
+    kind: "moss",
+    leafL: 0x587a6e,
+    leafM: 0x3f5a52,
+    leafD: 0x2a3e39,
+    wood: 0x776c56,
+    woodD: 0x4c4436,
+    dot: null,
+    stoneL: 0x7f9080,
+    stoneM: 0x4d5d52,
+    stoneD: 0x35432f,
+    bushL: 0x66817a,
+    bg: 0x7d968a,
+  },
+  // U Hồn Điện: sa mạc cát vàng: cây gai tán DẸT như cái ô, lá khô nâu ô-liu
+  u_hon_dien: {
+    kind: "flat",
+    leafL: 0x9c8646,
+    leafM: 0x7d6a36,
+    leafD: 0x5a4b26,
+    wood: 0x92703f,
+    woodD: 0x5b4428,
+    dot: null,
+    stoneL: 0xbb9d6c,
+    stoneM: 0x7a6247,
+    stoneD: 0x59432d,
+    bushL: 0xa8934e,
+    bg: 0xd4b97c,
+  },
+  // Kiếm Trạch: "kiếm cắm thành rừng": ô cây là một THANH KIẾM LỚN cắm xuống đất tro (lá = ba tông thép của lưỡi kiếm, gỗ = chuôi + ụ tro)
+  kiem_trach: {
+    kind: "sword",
+    leafL: 0xb9bdc6,
+    leafM: 0x7d818a,
+    leafD: 0x4a4d55,
+    wood: 0x635d58,
+    woodD: 0x3e3a36,
+    dot: 0xa8894a,
+    stoneL: 0x8d9096,
+    stoneM: 0x54565b,
+    stoneD: 0x3a3c41,
+    bushL: 0x5d6067,
+    bg: 0x8a8b8e,
+  },
+  // Thiên Môn Hạ: băng trắng, hào quang: tùng băng lam tím phủ tuyết, điểm hào quang vàng nhạt
+  thien_mon_ha: {
+    kind: "pine",
+    leafL: 0xfdfcf7,
+    leafM: 0x7a86a6,
+    leafD: 0x56607e,
+    wood: 0x6a7380,
+    woodD: 0x434a54,
+    dot: 0xf2d98a,
+    stoneL: 0xc8d0dc,
+    stoneM: 0x8e98a7,
+    stoneD: 0x6c7686,
+    bushL: 0xfdfcf7,
+    bg: 0xf1efe7,
+  },
 };
 const CAY_OUT = 0x141b1b;
+/** Nhóm bản đồ của tờ mẫu (mỗi PR một nhóm): bốn bản đồ đầu, rồi sáu bản đồ chương 5-10. */
+const CANH_NHOM = [
+  ["lac_ha", "hac_phong", "am_suong", "han_van"],
+  ["lang_hoang", "uy_van", "trieu_khu", "u_hon_dien", "kiem_trach", "thien_mon_ha"],
+];
 /** Mã trang duyệt của cảnh tự làm (A chốt 05/12: I tự khai trong manifest tự làm, đặt theo cặp NHÓM + BẢN ĐỒ để người dùng tick từng bản đồ): `CAY-0n` cây nhỏ, `DA-0n` tảng đá, `BUI-0n` bụi cỏ. */
 const CANH_TU_LAM = [
   {
     n: 1,
     id: "lac_ha",
     ten: "Lạc Hà Trấn",
-    cay: "tán tròn xanh tươi điểm hoa đào",
+    cay: "thân nối liền tán, tán tròn xanh tươi điểm hoa đào",
     da: "đá ngà phủ rêu",
     bui: "bụi lá điểm hoa",
   },
@@ -5685,7 +5781,7 @@ const CANH_TU_LAM = [
     n: 2,
     id: "hac_phong",
     ten: "Hắc Phong Cốc",
-    cay: "tán tròn lá úa sẫm",
+    cay: "thân nối liền tán, tán tròn lá úa sẫm",
     da: "đá xám nâu phủ rêu úa",
     bui: "bụi lá úa",
   },
@@ -5693,7 +5789,7 @@ const CANH_TU_LAM = [
     n: 3,
     id: "am_suong",
     ten: "Âm Sương Trạch",
-    cay: "tán tròn lục xám, rêu rủ dưới tán",
+    cay: "thân nối liền tán, tán tròn lục xám, rêu rủ dưới tán",
     da: "đá xám lục phủ rêu",
     bui: "bụi lá đầm lầy",
   },
@@ -5701,15 +5797,93 @@ const CANH_TU_LAM = [
     n: 4,
     id: "han_van",
     ten: "Hàn Vân Lĩnh",
-    cay: "tùng ba tầng phủ tuyết",
+    cay: "thân nối liền tán, tùng ba tầng phủ tuyết",
     da: "đá băng phủ tuyết",
     bui: "bụi đọng tuyết",
+  },
+  {
+    n: 5,
+    id: "lang_hoang",
+    ten: "Lang Hoang",
+    cay: "thân nối liền tán, tán tròn lá úa vàng lốm đốm tuyết",
+    da: "đá xám phủ rêu úa",
+    bui: "bụi lá úa vàng",
+  },
+  {
+    n: 6,
+    id: "uy_van",
+    ten: "Uy Vân Kinh",
+    cay: "thân nối liền tán, tán tròn lá đỏ huyết sẫm",
+    da: "đá đỏ gạch",
+    bui: "bụi lá đỏ sẫm",
+  },
+  {
+    n: 7,
+    id: "trieu_khu",
+    ten: "Triều Khư",
+    cay: "thân nối liền tán, tán tròn lục xám sẫm, tảo rủ dưới tán",
+    da: "đá rêu lục xám",
+    bui: "bụi tảo lục xám",
+  },
+  {
+    n: 8,
+    id: "u_hon_dien",
+    ten: "U Hồn Điện",
+    cay: "cây gai sa mạc thân trần, tán DẸT như cái ô, lá khô",
+    da: "sa thạch vàng nâu",
+    bui: "bụi gai khô",
+  },
+  {
+    n: 9,
+    id: "kiem_trach",
+    ten: "Kiếm Trạch",
+    cay: "ô cây là THANH KIẾM LỚN cắm xuống đất tro (rừng kiếm), lưỡi thép nửa sáng nửa tối",
+    da: "phiến thép xám phủ tro",
+    bui: "bụi thép xám",
+  },
+  {
+    n: 10,
+    id: "thien_mon_ha",
+    ten: "Thiên Môn Hạ",
+    cay: "thân nối liền tán, tùng băng lam tím phủ tuyết điểm hào quang vàng",
+    da: "phiến băng sắt phủ tuyết",
+    bui: "bụi băng đọng tuyết",
   },
 ];
 
 function drawTreeTuLam(mapId) {
   const p = CAY_TU_LAM[mapId];
   const s = new Surface(32, 32);
+  if (p.kind === "sword") {
+    // THANH KIẾM LỚN cắm xuống đất tro (Kiếm Trạch): ụ tro chạm đáy khung (điểm neo), lưỡi kiếm thuôn dần xuống mũi, nửa trái sáng nửa phải tối, rãnh máu ở giữa,
+    // vài vết mẻ; chắn tay ngang có đinh đồng, chuôi quấn dây, đốc kiếm trên cùng
+    s.ellipse(16, 30.4, 7, 1.8, p.woodD);
+    s.ellipse(15, 29.6, 4.6, 1.2, p.wood);
+    quad(s, 11, 11, 16, 11, 16, 30, 14.4, 27, p.leafL);
+    quad(s, 16, 11, 21.4, 11, 18, 27, 16, 30, p.leafD);
+    s.line(16, 12, 16, 25, p.leafM, 1);
+    s.set(12, 16, p.leafD);
+    s.set(13, 21, p.leafD);
+    s.set(19, 17, p.leafM);
+    s.set(18, 22, p.leafM);
+    s.set(12, 12, 0xffffff);
+    s.set(13, 13, 0xffffff);
+    s.set(13, 14, 0xffffff);
+    // chắn tay + chuôi + đốc
+    s.rect(6, 8, 21, 3, p.wood);
+    s.rect(17, 8, 10, 3, p.woodD);
+    s.rect(6, 10, 21, 1, p.woodD);
+    s.set(16, 9, p.dot);
+    s.set(8, 9, p.dot);
+    s.set(24, 9, p.dot);
+    s.rect(15, 4, 3, 4, p.woodD);
+    s.set(15, 5, p.wood);
+    s.set(15, 7, p.wood);
+    s.rect(14, 2, 5, 2, p.wood);
+    s.set(16, 2, p.dot);
+    outlineBody(s, CAY_OUT);
+    return s;
+  }
   // thân + rễ xoè chạm đáy khung (điểm neo); mặt phải của thân tối
   s.rect(14, 20, 5, 10, p.wood);
   s.rect(17, 20, 2, 10, p.woodD);
@@ -5733,6 +5907,41 @@ function drawTreeTuLam(mapId) {
       s.rect(Math.round(cx - half) + 1, bot - 1, 4, 1, p.leafL);
     }
     s.set(16, 2, p.leafL);
+    // hào quang rơi trên lá (Thiên Môn Hạ)
+    if (p.dot)
+      for (const [x, y] of [
+        [19, 10],
+        [12, 17],
+        [22, 18],
+        [9, 23],
+        [20, 24],
+      ])
+        s.set(x, y, p.dot);
+  } else if (p.kind === "flat") {
+    // cây gai sa mạc: thân trần cao, hai cành chĩa ra đỡ tán DẸT rộng như cái ô (tán chỉ cao ~9 px), một chùm lá thấp bên phải
+    s.rect(14, 13, 5, 8, p.wood);
+    s.rect(17, 13, 2, 8, p.woodD);
+    s.line(15, 15, 8, 10, p.wood, 2);
+    s.line(18, 15, 25, 10, p.woodD, 2);
+    s.ellipse(16, 8, 14, 5, p.leafD);
+    s.ellipse(15.4, 7, 12.4, 3.6, p.leafM);
+    s.ellipse(12, 5.4, 7.4, 1.8, p.leafL);
+    s.ellipse(25, 13.4, 4.6, 2.2, p.leafD);
+    s.ellipse(24.6, 12.8, 3.2, 1.2, p.leafM);
+    for (const [x, y] of [
+      [8, 8],
+      [9, 9],
+      [18, 8],
+      [19, 9],
+      [23, 7],
+    ])
+      s.set(x, y, p.leafD);
+    for (const [x, y] of [
+      [20, 6],
+      [6, 9],
+      [24, 12],
+    ])
+      s.set(x, y, p.leafL);
   } else {
     // tán: nền tối -> cụm giữa -> cụm sáng phía trên trái
     s.circle(16, 13.4, 10.6, p.leafD);
@@ -5934,8 +6143,7 @@ function currentCrop(mapId, x0, y0, w, h) {
 }
 
 /** Tờ mẫu đá + bụi cỏ: mỗi bản đồ một cột trên nền của bản đồ đó; hàng 1 = đang dùng (đá, bụi), hàng 2 = tự làm. Phóng `k` lần (trong game ô 16 px vẽ phóng đôi). */
-function daBuiSheet(k = 10) {
-  const ids = Object.keys(CAY_TU_LAM);
+function daBuiSheet(ids, k = 10) {
   const CW = 44;
   const CH = 22;
   const sheet = new Surface(ids.length * CW, CH * 2);
@@ -5968,8 +6176,7 @@ function lawn(sheet, mapId, x0, w) {
  * Tờ mẫu cây: mỗi bản đồ một cột trên nền cỏ / tuyết của bản đồ đó; hàng 1 = cây đang dùng, hàng 2 = cây tự làm, hàng 3 = ba cây tự làm đứng sát nhau so le (rừng dày: xem tán có
  * thành "dải" không). Phóng `k` lần.
  */
-function caySheet(k = 6) {
-  const ids = Object.keys(CAY_TU_LAM);
+function caySheet(ids, k = 6) {
   const CW = 72;
   const CH = 40;
   const sheet = new Surface(ids.length * CW, CH * 2 + 56);
@@ -10624,7 +10831,7 @@ if (tuLam >= 0) {
         "Cây nhỏ",
         currentTree(m.id),
         drawTreeTuLam(m.id),
-        `cây nhỏ 32x32 neo ở gốc: thân nối liền tán, ${m.cay}; ba tông, viền tối`,
+        `cây nhỏ 32x32 neo ở gốc: ${m.cay}; ba tông, viền tối`,
       ],
       [
         "DA",
@@ -10641,7 +10848,7 @@ if (tuLam >= 0) {
         `ô bụi 16x16: ${m.bui}; ba cụm lá ba tông, viền màu lá sẫm`,
       ],
     ]) {
-      const ma = `${pre}-0${m.n}`;
+      const ma = `${pre}-${String(m.n).padStart(2, "0")}`;
       fs.mkdirSync(path.join(dir, ma), { recursive: true });
       fs.writeFileSync(path.join(dir, ma, "hien-tai.png"), cu.toPNG());
       fs.writeFileSync(path.join(dir, ma, "T.png"), moi.toPNG());
@@ -10706,8 +10913,16 @@ if (xemThu >= 0) {
       );
   }
   // cây tự làm (#1827): tờ mẫu + khung thô 1x từng bản đồ (`cu` = đang dùng, `moi` = tự làm): `client/src/cay-tu-lam.test.ts` giải mã
-  fs.writeFileSync(path.join(dir, "canh-cay-nho-truoc-sau.png"), caySheet().toPNG());
-  fs.writeFileSync(path.join(dir, "canh-da-bui-truoc-sau.png"), daBuiSheet().toPNG());
+  fs.writeFileSync(path.join(dir, "canh-cay-nho-truoc-sau.png"), caySheet(CANH_NHOM[0]).toPNG());
+  fs.writeFileSync(path.join(dir, "canh-da-bui-truoc-sau.png"), daBuiSheet(CANH_NHOM[0]).toPNG());
+  fs.writeFileSync(
+    path.join(dir, "canh-cay-nho-chuong-5-10-truoc-sau.png"),
+    caySheet(CANH_NHOM[1]).toPNG(),
+  );
+  fs.writeFileSync(
+    path.join(dir, "canh-da-bui-chuong-5-10-truoc-sau.png"),
+    daBuiSheet(CANH_NHOM[1]).toPNG(),
+  );
   for (const id of Object.keys(CAY_TU_LAM)) {
     fs.writeFileSync(path.join(dir, `cay-cu-${id}.png`), currentTree(id).toPNG());
     fs.writeFileSync(path.join(dir, `cay-moi-${id}.png`), drawTreeTuLam(id).toPNG());
