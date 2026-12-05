@@ -85,6 +85,7 @@ beforeAll(() => {
 
 /** id trong game, cỡ khung, màu viền, màu mắt, màu dấu hiệu (bụng sáng của sói / vằn vàng kim của hổ) và số điểm tối thiểu của dấu hiệu. */
 const CASES = [
+  { id: "tho", size: 32, out: 0x3a3038, eye: 0xd93848, mark: 0xebb3b8, markMin: 8 },
   { id: "lang", size: 40, out: 0x20232a, eye: 0xffc93c, mark: 0xd3d8df, markMin: 20 },
   { id: "ho", size: 48, out: 0x08070a, eye: 0xffd23c, mark: 0xdca23a, markMin: 30 },
 ] as const;
@@ -175,6 +176,7 @@ describe("lệnh xem thử", () => {
   }, 60000);
 
   it("ghi đủ tờ so sánh trước / sau phóng 8 lần cho hai mã ở trang duyệt", () => {
+    expect(img["Q-01-tho-truoc-sau"]!.w).toBe((32 + 2) * 4 * 8 + 16);
     expect(img["Q-02-lang-truoc-sau"]!.w).toBe((40 + 2) * 4 * 8 + 16);
     expect(img["Q-03-ho-truoc-sau"]!.w).toBe((48 + 2) * 4 * 8 + 16);
   });
@@ -252,6 +254,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "NPC-15",
       "NV-01",
       "NV-02",
+      "Q-01",
       "Q-02",
       "Q-03",
       "X-99",
