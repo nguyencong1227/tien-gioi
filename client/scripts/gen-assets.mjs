@@ -6193,6 +6193,189 @@ function caySheet(ids, k = 6) {
   return scaleUp(sheet, k);
 }
 
+// ---- ĐỊA HÌNH TỰ LÀM (#1827, 2D-3b; MẪU đầu tiên để chốt phong cách: ô cỏ + đường đất của Lạc Hà) ----
+// Địa hình đang dùng là khối 47 ô Wang blob của gói (mỗi loại đất một khối 11 x 7 ô 16 px, chọn ô bằng `resolveAutotile(mặt nạ 8 hàng xóm)` của `shared/src/autotile.ts`).
+// Bản tự làm KHÔNG vẽ tay 47 ô: một hàm sinh ô từ CHÍNH mặt nạ hàng xóm (mép đất lùi vào `R_MEP` px, góc lồi / lõm bo tròn, mép gợn nhẹ nhưng bằng 0 ở biên ô để hai ô kề nhau
+// khớp mép), nên thay được đúng từng ô của khối mà không đổi dữ liệu bản đồ hay logic ghép góc. CHƯA thay hình thật: chỉ ghi ảnh xem thử.
+const DIA_HINH_TU_LAM = {
+  lac_ha: {
+    grass: { base: 0x9cb77e, dark: 0x86a068, light: 0xb2ca92 },
+    dat: { base: 0xbfa078, dark: 0xa88a66, light: 0xd2b990 },
+  },
+};
+const R_MEP = 3;
+
+/** Băm tất định (x, y, hạt) -> [0, 1): thay cho ngẫu nhiên, để ô sinh ra giống hệt nhau mỗi lần chạy. */
+function bam(x, y, seed) {
+  let h = (x * 374761393 + y * 668265263 + seed * 2147483647) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/** Ô cỏ nền 16 x 16 (lặp liền mạch: hoạ tiết nằm gọn trong ô): nền + vài ngọn cỏ chữ V sẫm + đốm sáng. */
+function drawGrassTuLam(mapId) {
+  const g = DIA_HINH_TU_LAM[mapId].grass;
+  const s = new Surface(16, 16);
+  s.rect(0, 0, 16, 16, g.base);
+  // ba khóm cỏ: mỗi khóm ba ngọn toả ra từ một gốc (ngọn giữa cao), nằm gọn trong ô để lặp liền mạch
+  for (const [x, y] of [
+    [3, 5],
+    [11, 3],
+    [8, 12],
+  ]) {
+    s.set(x, y, g.dark);
+    s.set(x, y - 1, g.dark);
+    s.set(x, y - 2, g.dark);
+    s.set(x - 1, y - 1, g.dark);
+    s.set(x - 2, y - 2, g.dark);
+    s.set(x + 1, y - 1, g.dark);
+    s.set(x + 2, y - 2, g.dark);
+  }
+  for (const [x, y] of [
+    [7, 6],
+    [14, 9],
+    [2, 13],
+    [13, 14],
+  ])
+    s.set(x, y, g.light);
+  return s;
+}
+
+/** Chuẩn hoá mặt nạ 8 hàng xóm như `canonicalMask` của `shared/src/autotile.ts` (bit: 0 TL, 1 T, 2 TR, 3 L, 4 R, 5 BL, 6 B, 7 BR): góc chỉ tính khi hai cạnh kề đều là đất. */
+function matNaChuan(mask) {
+  const has = (i) => (mask >> i) & 1;
+  let c = mask & 0b01011010;
+  if (has(0) && has(1) && has(3)) c |= 1;
+  if (has(2) && has(1) && has(4)) c |= 4;
+  if (has(5) && has(6) && has(3)) c |= 32;
+  if (has(7) && has(6) && has(4)) c |= 128;
+  return c;
+}
+
+/**
+ * Một ô địa hình 16 x 16 sinh từ mặt nạ hàng xóm: `d` = khoảng cách từ điểm ảnh tới vùng KHÔNG phải đất gần nhất (cạnh thiếu: khoảng cách vuông góc + gợn; góc lõm: khoảng cách tới
+ * đỉnh ô; góc lồi: bo tròn bán kính `BO`); `d > R_MEP` là đất (một điểm sát mép sẫm hơn), ngoài ra là cỏ (ô cỏ nền; sát mép có bóng cỏ sẫm + ngọn cỏ chĩa vào). Đất có vân gợn ngang lượn sóng + sỏi sáng.
+ */
+function drawTerrainTileTuLam(mapId, mask) {
+  const pal = DIA_HINH_TU_LAM[mapId];
+  const t = pal.dat;
+  const c = matNaChuan(mask);
+  const has = (i) => (c >> i) & 1;
+  const [TL, T, TR, L, R, BL, B, BR] = [0, 1, 2, 3, 4, 5, 6, 7].map(has);
+  const s = drawGrassTuLam(mapId);
+  const BO = 4;
+  // gợn mép: lệch tối đa ~1 px, nhân cửa sổ sin để bằng 0 ở hai đầu cạnh (khớp với ô kề)
+  const gon = (along, seed) =>
+    (bam(Math.floor(along / 3), seed, 7) - 0.5) * 3.6 * Math.sin((Math.PI * (along + 0.5)) / 16);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const px = x + 0.5;
+      const py = y + 0.5;
+      let d = 99;
+      if (!T) d = Math.min(d, py + gon(x, 1));
+      if (!B) d = Math.min(d, 16 - py + gon(x, 2));
+      if (!L) d = Math.min(d, px + gon(y, 3));
+      if (!R) d = Math.min(d, 16 - px + gon(y, 4));
+      // góc lồi (hai cạnh kề đều thiếu): bo tròn
+      const k = R_MEP + BO;
+      const bo = (ax, ay) => {
+        if (ax < k && ay < k) d = Math.min(d, k - Math.hypot(k - ax, k - ay));
+      };
+      if (!T && !L) bo(px, py);
+      if (!T && !R) bo(16 - px, py);
+      if (!B && !L) bo(px, 16 - py);
+      if (!B && !R) bo(16 - px, 16 - py);
+      // góc lõm (hai cạnh có đất, ô chéo không): cỏ lấn vào một phần tư hình tròn
+      if (T && L && !TL) d = Math.min(d, Math.hypot(px, py));
+      if (T && R && !TR) d = Math.min(d, Math.hypot(16 - px, py));
+      if (B && L && !BL) d = Math.min(d, Math.hypot(px, 16 - py));
+      if (B && R && !BR) d = Math.min(d, Math.hypot(16 - px, 16 - py));
+      if (d <= R_MEP) {
+        // cỏ: sát mép đất có bóng cỏ sẫm + vài ngọn cỏ chĩa vào (mép không còn là một nét thẳng)
+        if (d > R_MEP - 1.1 || (d > R_MEP - 2.4 && bam(x, y, 3) < 0.3)) s.set(x, y, pal.grass.dark);
+        continue;
+      }
+      let col = t.base;
+      // viền trong: một điểm sát mép sẫm hơn (không viền nâu đậm: đất không phải miếng dán)
+      if (d <= R_MEP + 1.1) col = t.dark;
+      // vân đất gợn ngang lượn sóng + sỏi sáng + vệt sẫm lẻ
+      else if (
+        (y + Math.round(Math.sin((x + (y >> 2) * 3) / 2.2))) % 4 === 1 &&
+        bam(x >> 2, y >> 2, 5) < 0.75
+      )
+        col = t.dark;
+      else if (bam(x, y, 11) < 0.05) col = t.light;
+      s.set(x, y, col);
+    }
+  return s;
+}
+
+let WANG_LUT = null;
+/** Bảng `WANG_BLOB_LUT` (mặt nạ chuẩn -> [cột, hàng] trong khối 11 x 7) đọc THẲNG từ `shared/src/autotile.ts` (không chép lại bảng): chỉ dùng để cắt ô ĐANG DÙNG cho hàng "trước". */
+function wangLut() {
+  if (WANG_LUT) return WANG_LUT;
+  const src = fs.readFileSync(
+    fileURLToPath(new URL("../../shared/src/autotile.ts", import.meta.url)),
+    "utf-8",
+  );
+  const a = src.indexOf("= [", src.indexOf("export const WANG_BLOB_LUT"));
+  const b = src.indexOf("] as const", a);
+  WANG_LUT = [...src.slice(a, b).matchAll(/\[(\d+),\s*(\d+)\]/g)].map((m) => [+m[1], +m[2]]);
+  if (WANG_LUT.length !== 256) throw new Error(`WANG_BLOB_LUT: ${WANG_LUT.length} mục (cần 256)`);
+  return WANG_LUT;
+}
+
+/** Cảnh thử: `d` = đường đất, `.` = cỏ. Có đủ các tình huống hay gặp: đường ngang / dọc, ngã rẽ, quảng trường, ô đất lẻ, hai mảng chạm chéo. */
+const CANH_THU_DIA_HINH = [
+  "..............",
+  ".dddddd....d..",
+  "......d.......",
+  "..dd..d..dddd.",
+  "..dd..dddddddd",
+  "......d..dddd.",
+  ".d....d...dd..",
+  "..d...d.......",
+  "..............",
+];
+
+/** Tờ mẫu địa hình: trái = ô đang dùng (cắt từ ảnh tileset của gói theo đúng mặt nạ), phải = ô tự làm; cùng một cảnh thử. Phóng `k` lần. */
+function diaHinhSheet(mapId, k = 4) {
+  const rows = CANH_THU_DIA_HINH;
+  const H = rows.length;
+  const W = rows[0].length;
+  const isDat = (x, y) => y >= 0 && y < H && x >= 0 && x < W && rows[y][x] === "d";
+  const gap = 4;
+  const sheet = new Surface(W * 16 * 2 + gap, H * 16);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  const lut = wangLut();
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      let mask = 0;
+      [
+        [-1, -1],
+        [0, -1],
+        [1, -1],
+        [-1, 0],
+        [1, 0],
+        [-1, 1],
+        [0, 1],
+        [1, 1],
+      ].forEach(([dx, dy], i) => {
+        if (isDat(x + dx, y + dy)) mask |= 1 << i;
+      });
+      const dat = isDat(x, y);
+      const [lc, lr] = lut[matNaChuan(mask)];
+      // khối ĐẤT của gói nằm ở (0, 7); ô cỏ trơn ở (2, 11)
+      sheet.blit(dat ? currentTile(mapId, lc, 7 + lr) : currentTile(mapId, 2, 11), x * 16, y * 16);
+      sheet.blit(
+        dat ? drawTerrainTileTuLam(mapId, mask) : drawGrassTuLam(mapId),
+        W * 16 + gap + x * 16,
+        y * 16,
+      );
+    }
+  return scaleUp(sheet, k);
+}
+
 /**
  * Tờ so sánh TRƯỚC / SAU của một quái: hàng trên là hình đang dùng, hàng dưới là bản tự làm; mỗi hàng hai khung đi, trên nền cỏ và nền đất (hai nền hay gặp nhất)
  * để thấy độ tách nền. Phóng `k` lần. Không chữ trên ảnh (tên cột ghi ở PR / trang duyệt).
@@ -10902,6 +11085,18 @@ if (xemThu >= 0) {
     }
     process.stdout.write(`${file}\n`);
   }
+  // địa hình tự làm (#1827, 2D-3b, MẪU): tờ cảnh thử + ô cỏ + vài ô đất theo mặt nạ (`client/src/dia-hinh-tu-lam.test.ts` giải mã)
+  fs.writeFileSync(
+    path.join(dir, "canh-dia-hinh-mau-truoc-sau.png"),
+    diaHinhSheet("lac_ha").toPNG(),
+  );
+  fs.writeFileSync(path.join(dir, "dh-co-lac_ha.png"), drawGrassTuLam("lac_ha").toPNG());
+  for (let m = 0; m < 256; m++)
+    if (matNaChuan(m) === m)
+      fs.writeFileSync(
+        path.join(dir, `dh-dat-lac_ha-${m}.png`),
+        drawTerrainTileTuLam("lac_ha", m).toPNG(),
+      );
   // quái con (Q-11 / Q-12): tờ xem + khung thô 1x hai nhịp (`client/src/quai-con-tu-lam.test.ts` giải mã)
   for (const id of Object.keys(QUAI_CON_TU_LAM)) {
     const v = QUAI_CON_TU_LAM[id];
