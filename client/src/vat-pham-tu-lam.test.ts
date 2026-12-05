@@ -98,6 +98,15 @@ const CASES = [
   ["dot_pha_dan", "VP-008", 0x361f0a],
   ["kinh_chi_dan", "VP-009", 0x2c0f0b],
   ["duong_anh_dan", "VP-010", 0x210f1f],
+  ["phu_hoa_dan", "VP-011", 0x3a2c12],
+  ["phu_hoa_cuonghuyet", "VP-012", 0x3a2c12],
+  ["phu_kim_phicham", "VP-013", 0x3a2c12],
+  ["phu_kim_toagia", "VP-014", 0x3a2c12],
+  ["phu_hoa_lieutiem", "VP-015", 0x3a2c12],
+  ["phu_loi_loino", "VP-016", 0x3a2c12],
+  ["phu_hoa_tammoi", "VP-017", 0x3a2c12],
+  ["phu_moc_kimlan", "VP-018", 0x3a2c12],
+  ["phu_tho_tocphong", "VP-019", 0x3a2c12],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -169,7 +178,8 @@ describe("icon vật phẩm tự làm: khung chung", () => {
             shadow++;
           }
         }
-      expect(shadow).toBeGreaterThanOrEqual(8);
+      // lá phù giấy rộng 16 px che gần hết bóng (bản đang dùng cũng vậy): chỉ đòi còn bóng ló ra; món khác phải thấy rõ bóng
+      expect(shadow).toBeGreaterThanOrEqual(KEEP_PHU.some(([phu]) => phu === id) ? 1 : 8);
       // phía trên hàng 19 không có điểm bán trong suốt nào (thân là điểm đặc, không răng cưa mờ)
       for (let y = 0; y < 19; y++)
         for (let x = 0; x < 24; x++) expect([0, 255], `${x},${y}`).toContain(alphaAt(p, x, y));
@@ -187,8 +197,13 @@ describe("icon vật phẩm tự làm: khung chung", () => {
     },
   );
 
-  it("mọi icon tự làm là những hình khác nhau", () => {
-    expect(new Set(CASES.map(([id]) => sha(moi(id)))).size).toBe(CASES.length);
+  it("mọi icon tự làm là những hình khác nhau, TRỪ các cặp vốn đã trùng hình ở bản đang dùng (hai cặp phù cùng hệ cùng bậc)", () => {
+    const distinctNew = new Set(CASES.map(([id]) => sha(moi(id)))).size;
+    const distinctOld = new Set(CASES.map(([id]) => sha(cu(id)))).size;
+    expect(distinctNew).toBe(distinctOld);
+    expect(CASES.length - distinctNew).toBe(2);
+    expect(sha(moi("phu_hoa_dan"))).toBe(sha(moi("phu_hoa_cuonghuyet")));
+    expect(sha(moi("phu_kim_phicham"))).toBe(sha(moi("phu_kim_toagia")));
   });
 
   it.each(CASES)(
@@ -705,13 +720,26 @@ const KEEP_SHAPE = [
   ["dinh_tam_chung", 0x33260c],
   ["phong_hanh_boi", 0x16302a],
 ] as const;
+/** Phù tiêu hao: cũng giữ nguyên hình đang dùng (lá bùa giấy + hình hệ + chấm bậc), chín lá CÙNG khung giấy. */
+const KEEP_PHU = [
+  ["phu_hoa_dan", 0x3a2c12],
+  ["phu_hoa_cuonghuyet", 0x3a2c12],
+  ["phu_kim_phicham", 0x3a2c12],
+  ["phu_kim_toagia", 0x3a2c12],
+  ["phu_hoa_lieutiem", 0x3a2c12],
+  ["phu_loi_loino", 0x3a2c12],
+  ["phu_hoa_tammoi", 0x3a2c12],
+  ["phu_moc_kimlan", 0x3a2c12],
+  ["phu_tho_tocphong", 0x3a2c12],
+] as const;
+const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU] as const;
 
-describe("ngọc bội + pháp bảo tự làm: GIỮ dáng riêng từng món của hình đang dùng, thêm khối + viền", () => {
+describe("ngọc bội + pháp bảo + phù tự làm: GIỮ dáng riêng từng món của hình đang dùng, thêm khối + viền", () => {
   /** Thân của bản đang dùng: điểm gần đặc (alpha >= 200) cách mép từ 2 px. */
   const oldBody = (id: string, x: number, y: number) =>
     x >= 2 && y >= 2 && x <= 21 && y <= 21 && alphaAt(cu(id), x, y) >= 200;
 
-  it.each(KEEP_SHAPE)(
+  it.each(KEEP_ALL)(
     "%s: thân bản mới = ĐÚNG thân bản đang dùng (từng điểm), viền nằm ngoài thân",
     (id, out) => {
       const p = moi(id);
@@ -726,7 +754,7 @@ describe("ngọc bội + pháp bảo tự làm: GIỮ dáng riêng từng món c
     },
   );
 
-  it.each(KEEP_SHAPE)(
+  it.each(KEEP_ALL)(
     "%s: có khối: mép trên-trái sáng hơn màu gốc, mép dưới-phải tối hơn (sáng từ trên-trái); bên trong giữ màu gốc",
     (id, out) => {
       const p = moi(id);
@@ -878,6 +906,33 @@ describe("đan dược tự làm: phân biệt LOẠI bằng dáng, phân biệt
       expect(count(p, 0xfff3b0, [9, 22])).toBe(7 * tier);
     },
   );
+
+  it("mũi tên của đan hộ đạo DÀY 2 px (nét sáng trên nét vàng đậm): đếm được ở cỡ thật", () => {
+    for (const [id, tier] of [
+      ["dot_pha_dan", 1],
+      ["kinh_chi_dan", 2],
+      ["duong_anh_dan", 3],
+    ] as const) {
+      const p = moi(id);
+      expect(count(p, 0xe8b830, [9, 22]), id).toBe(7 * tier);
+      for (let y = 9; y < 22; y++)
+        for (let x = 0; x < 24; x++)
+          if (solid(p, x, y) && hexAt(p, x, y) === 0xfff3b0)
+            expect(hexAt(p, x, y + 1), `${id} ${x},${y}`).toBe(0xe8b830);
+    }
+  });
+
+  it("chín lá phù: cùng khung giấy như bản đang dùng (một mặt nạ), khác nhau ở hình hệ / số chấm bậc: chín hình khác nhau từng điểm, trừ hai cặp vốn trùng hình ở bản đang dùng", () => {
+    const ids = KEEP_PHU.map(([id]) => id);
+    expect(new Set(ids.map((id) => maskOf(moi(id)))).size).toBe(1);
+    // số hình khác nhau của bản mới = đúng số hình khác nhau của bản đang dùng (không làm mất phân biệt nào)
+    expect(new Set(ids.map((id) => sha(moi(id)))).size).toBe(
+      new Set(ids.map((id) => sha(cu(id)))).size,
+    );
+    // chấm bậc (ô 2x2 màu 0xb8780a ở hàng 18-19) còn nguyên số lượng
+    for (const id of ids)
+      expect(count(moi(id), 0xb8780a, [18, 19]), id).toBe(count(cu(id), 0xb8780a, [18, 19]));
+  });
 
   it("ba đan hộ đạo khác màu thân theo bậc (cam / đỏ gạch / tím) như bản đang dùng", () => {
     expect(count(moi("dot_pha_dan"), 0xe0953f)).toBeGreaterThan(15);

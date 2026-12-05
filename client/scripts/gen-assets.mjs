@@ -6509,6 +6509,51 @@ const VAT_PHAM_TU_LAM = {
     chu_thich:
       "đan hộ đạo bậc 3 24x24: viên đan tím bốn tông, ngọn lửa luyện trên đỉnh, BA mũi tên lên vàng; viền tối",
   },
+  phu_hoa_dan: {
+    ma: "VP-011",
+    chu_thich:
+      "lá phù giấy hệ hoả bậc 1 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+  },
+  phu_hoa_cuonghuyet: {
+    ma: "VP-012",
+    chu_thich:
+      "lá phù giấy hệ hoả bậc 1 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+  },
+  phu_kim_phicham: {
+    ma: "VP-013",
+    chu_thich:
+      "lá phù giấy hệ kim bậc 2 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+  },
+  phu_kim_toagia: {
+    ma: "VP-014",
+    chu_thich:
+      "lá phù giấy hệ kim bậc 2 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+  },
+  phu_hoa_lieutiem: {
+    ma: "VP-015",
+    chu_thich:
+      "lá phù giấy hệ hoả bậc 2 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+  },
+  phu_loi_loino: {
+    ma: "VP-016",
+    chu_thich:
+      "lá phù giấy hệ lôi bậc 3 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+  },
+  phu_hoa_tammoi: {
+    ma: "VP-017",
+    chu_thich:
+      "lá phù giấy hệ hoả bậc 4 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+  },
+  phu_moc_kimlan: {
+    ma: "VP-018",
+    chu_thich:
+      "lá phù giấy hệ mộc bậc 4 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+  },
+  phu_tho_tocphong: {
+    ma: "VP-019",
+    chu_thich:
+      "lá phù giấy hệ phong bậc 2 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+  },
 };
 
 /** Lưỡi kiếm chéo dưới-trái -> trên-phải (cùng hướng với icon đang dùng): mặt trên-trái `hi`, mặt dưới-phải `lo`, sống kiếm `spine`; `wide` nới bản lưỡi về phía trên-trái (px). */
@@ -6592,6 +6637,16 @@ const NGOC_PHAP_BAO_TU_LAM = {
   han_bang_an: 0x1c3048,
   dinh_tam_chung: 0x33260c,
   phong_hanh_boi: 0x16302a,
+  // phù tiêu hao (#817): lá bùa giấy đã có hình hệ + chấm bậc đếm được: giữ nguyên, thêm khối + viền
+  phu_hoa_dan: 0x3a2c12,
+  phu_hoa_cuonghuyet: 0x3a2c12,
+  phu_kim_phicham: 0x3a2c12,
+  phu_kim_toagia: 0x3a2c12,
+  phu_hoa_lieutiem: 0x3a2c12,
+  phu_loi_loino: 0x3a2c12,
+  phu_hoa_tammoi: 0x3a2c12,
+  phu_moc_kimlan: 0x3a2c12,
+  phu_tho_tocphong: 0x3a2c12,
 };
 
 /**
@@ -7270,7 +7325,7 @@ function drawItemIconTuLam(id) {
     s.set(12, 6, 0xffffff);
     cauTuLam(s, 11.5, 14.6, 6.4, [shadeHex(dark, 0.72), dark, main, shadeHex(main, 1.4)]);
     s.rect(7, 12, 2, 1, 0xffffff);
-    const top = 14 - (tier - 1) * 1.5;
+    const top = 13.6 - (tier - 1) * 1.5;
     for (let k = 0; k < tier; k++) {
       const y = Math.round(top + k * 3);
       for (const [dx, dy] of [
@@ -7281,8 +7336,11 @@ function drawItemIconTuLam(id) {
         [1, 0],
         [2, 1],
         [3, 2],
-      ])
+      ]) {
+        // mũi tên dày 2 px (nét trên sáng, nét dưới vàng đậm) để đếm được ở cỡ thật
+        s.set(12 + dx, y + dy + 1, 0xe8b830);
         s.set(12 + dx, y + dy, 0xfff3b0);
+      }
     }
   } else {
     // tho_nhung_bao
@@ -12435,7 +12493,7 @@ if (xemThu >= 0) {
     ["vat-pham-mau-truoc-sau.png", 10],
     ["trang-bi-kim-dan-truoc-sau.png", 12],
     ["hai-ngoc-boi-phap-bao-truoc-sau.png", 16],
-    ["dan-duoc-truoc-sau.png", 9],
+    ["dan-duoc-phu-truoc-sau.png", 18],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());
