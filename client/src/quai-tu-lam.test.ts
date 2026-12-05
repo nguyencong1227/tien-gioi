@@ -140,6 +140,16 @@ const CASES = [
     markMin: 16,
     tonesMin: 12,
   },
+  // Độc Tước: dấu hiệu là túi độc tím ở cổ họng (phập phồng: nhịp 0 nhỏ hơn nhịp 1)
+  {
+    id: "doc_tuoc",
+    size: 36,
+    out: 0x16241a,
+    eye: 0xff4d5a,
+    mark: 0x9a5fc8,
+    markMin: 12,
+    tonesMin: 11,
+  },
   // Độc Thiềm: dấu hiệu là mụn độc xanh trên lưng
   {
     id: "doc_thiem",
@@ -288,6 +298,7 @@ describe("lệnh xem thử", () => {
       "han_lang",
       "phong_nha",
       "cot_tuong",
+      "doc_tuoc",
     ];
     const cols = 14 + ids.length;
     expect([p.w, p.h]).toEqual([cols * CELL * 2, CELL * 4 + CELL * 8]);
@@ -362,6 +373,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     ["Q-07", "han_lang", 48],
     ["Q-08", "phong_nha", 44],
     ["Q-09", "cot_tuong", 56],
+    ["Q-10", "doc_tuoc", 36],
   ] as const)(
     "%s: dải ngang 2 khung cỡ thật, đúng hai nhịp của bản tự làm, nền trong suốt",
     (ma, id, size) => {
@@ -419,6 +431,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-07",
       "Q-08",
       "Q-09",
+      "Q-10",
       "X-99",
     ]);
   });
@@ -427,7 +440,18 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     const repo = JSON.parse(
       fs.readFileSync(path.join(REPO_DIR, "manifest.json"), "utf-8"),
     ) as Manifest;
-    for (const ma of ["Q-01", "Q-02", "Q-03", "Q-04", "Q-05", "Q-06", "Q-07", "Q-08", "Q-09"]) {
+    for (const ma of [
+      "Q-01",
+      "Q-02",
+      "Q-03",
+      "Q-04",
+      "Q-05",
+      "Q-06",
+      "Q-07",
+      "Q-08",
+      "Q-09",
+      "Q-10",
+    ]) {
       expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
       expect(
         fs

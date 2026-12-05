@@ -325,6 +325,19 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "Q-10": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-10/T.png",
+          "chu_thich": "sẻ độc 36x36 lông lục thẫm: lưng sẫm bụng vàng nhạt, cánh xếp có vạch sáng + lông cánh vểnh, mào gáy, mỏ cam, mắt đỏ dưới mày tối, túi độc tím phập phồng ở cổ (quầng tím), giọt độc; viền tối",
+          "co_goc": [36, 36],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }

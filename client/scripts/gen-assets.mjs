@@ -3772,6 +3772,63 @@ function drawMonsterFrameTuLam(id, step) {
     outlineBody(s, OUT);
     return s;
   }
+  if (id === "doc_tuoc") {
+    // Độc Tước (36x36): sẻ độc nhỏ nhìn sang phải: lông lục thẫm lưng sẫm, bụng vàng nhạt, cánh xếp có vạch sáng + hai lông cánh vểnh, mào gáy, mỏ cam, mắt đỏ dưới mày tối,
+    // túi độc tím phập phồng ở cổ họng (quầng tím mờ), giọt độc xanh trước mỏ
+    const OUT = 0x16241a;
+    const DARK = 0x3f6e34;
+    const MID = 0x5f9a4a;
+    const LIGHT = 0x86bf66;
+    const BELLY = 0xd7e89a;
+    const BELLY_D = 0xb4c877;
+    const ORANGE = 0xe8a33a;
+    const ORANGE_D = 0xb8772a;
+    const SAC = 0x9a5fc8;
+    const s = new Surface(36, 36);
+    s.ellipse(18, 31, 11, 3, 0x000000, 60);
+    const wy = a ? -1 : 1;
+    const sh = a ? -1 : 1;
+    const hy = 12 + (a ? 0 : 1);
+    // quầng tím của túi độc + giọt độc (bán trong: vẽ trước thân để không pha lên viền)
+    s.circle(26.6, hy + 6.4, a ? 5 : 4.2, 0xbf8aff, 80);
+    s.circle(32.4, hy + 9 + (a ? 1 : 0), 1.1, 0x8fe35a, 220);
+    // đuôi hai lớp
+    s.tri(3, 24 - wy, 12, 19 + bob, 12, 26 + bob, DARK);
+    s.tri(5, 27, 12, 22 + bob, 13, 27 + bob, MID);
+    // chân mảnh màu cam, bàn chân xoè (chân bên kia sẫm, lệch pha)
+    s.rect(15 + sh, 25, 1, 4, ORANGE_D);
+    s.rect(13 + sh, 29, 4, 1, ORANGE_D);
+    s.rect(20 - sh, 25, 1, a ? 3 : 4, ORANGE);
+    s.rect(19 - sh, a ? 28 : 29, 4, 1, ORANGE);
+    // thân tròn: lưng sẫm, bụng vàng nhạt có bóng dưới
+    s.ellipse(17.6, 19.4 + bob, 9, 6.6, MID);
+    s.ellipse(20, 21.8 + bob, 6.4, 4.2, BELLY);
+    s.ellipse(19, 24.2 + bob, 4.4, 1.3, BELLY_D);
+    // cánh xếp bên sườn + hai lông cánh vểnh, vạch sáng trên cánh
+    s.tri(8, 19 + bob, 5, 10 + wy, 15, 16 + bob, DARK);
+    s.tri(11, 18 + bob, 11, 8 + wy, 18, 15 + bob, 0x4f8640);
+    s.ellipse(12.6, 19 + bob, 5, 3.2, DARK);
+    s.line(9, 18 + bob, 6, 12 + wy, LIGHT, 1);
+    s.line(9, 20 + bob, 16, 18.4 + bob, LIGHT, 1);
+    // đầu: mào gáy, đỉnh đầu sẫm, má sáng
+    s.tri(21, hy - 3, 20, hy - 8, 24, hy - 4, DARK);
+    s.circle(25.4, hy, 4.8, MID);
+    s.ellipse(24.4, hy - 3, 3.4, 1.6, DARK);
+    s.ellipse(26, hy + 2, 3, 1.6, LIGHT);
+    // mỏ cam ngắn nhọn
+    s.tri(29, hy - 1.6, 33.4, hy + 0.6, 29, hy + 2.6, ORANGE);
+    s.set(31, hy + 1, ORANGE_D);
+    // túi độc tím phập phồng ở cổ họng, đốm sáng
+    s.circle(26.6, hy + 6.4, a ? 3 : 2.5, SAC);
+    s.set(26, hy + 5, 0xd0a8ff);
+    s.set(27, hy + 5, 0xd0a8ff);
+    // mắt đỏ dưới mày tối
+    s.rect(25, hy - 3, 4, 1, OUT);
+    s.rect(26, hy - 2, 2, 2, 0xff4d5a);
+    s.set(27, hy - 1, OUT);
+    outlineBody(s, OUT);
+    return s;
+  }
   if (id === "thach_quy") {
     // Thạch Quy (48x48): rùa đá chậm và dày, mai vòm chia mảng có rêu phủ, vành mai sáng, yếm vàng đất, chân trụ ngắn, đầu thò ra phía phải có mảng đá trên trán, mắt vàng đục
     const OUT = 0x1e2620;
@@ -4064,6 +4121,7 @@ const QUAI_TU_LAM = {
   han_lang: "Q-07",
   phong_nha: "Q-08",
   cot_tuong: "Q-09",
+  doc_tuoc: "Q-10",
 };
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
@@ -9461,6 +9519,7 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "Q-10": "2026-12-05",
   "Q-09": "2026-12-05",
   "Q-08": "2026-12-05",
   "Q-07": "2026-12-05",
@@ -9503,6 +9562,11 @@ const NHAN_VAT_TU_LAM = [
   },
 ];
 const TU_LAM_GHI_CHU = {
+  doc_tuoc: {
+    doi_tuong: "Độc Tước",
+    chu_thich:
+      "sẻ độc 36x36 lông lục thẫm: lưng sẫm bụng vàng nhạt, cánh xếp có vạch sáng + lông cánh vểnh, mào gáy, mỏ cam, mắt đỏ dưới mày tối, túi độc tím phập phồng ở cổ (quầng tím), giọt độc; viền tối",
+  },
   cot_tuong: {
     doi_tuong: "Cốt Tượng",
     chu_thich:
