@@ -766,7 +766,7 @@ describe("lệnh xem thử", () => {
     expect(img["Q-03-ho-truoc-sau"]!.w).toBe((48 + 2) * 4 * 8 + 16);
   });
 
-  it("tờ CỠ THẬT (#1842): 14 NPC + mọi quái tự làm trên ô cỏ / ô đá, khối x1 rồi khối x2; hàng dưới mỗi nền là bản TỰ LÀM đúng từng điểm thân", () => {
+  it("tờ CỠ THẬT (#1842): 15 NPC (kể cả bảng cáo thị) + mọi quái tự làm trên ô cỏ / ô đá, khối x1 rồi khối x2; hàng dưới mỗi nền là bản TỰ LÀM đúng từng điểm thân", () => {
     const p = img["co-that-npc-quai"]!;
     const CELL = 56;
     const ids = [
@@ -787,7 +787,7 @@ describe("lệnh xem thử", () => {
       "thuong_nguyet_lang",
       "ngan_nguyet_lang",
     ];
-    const cols = 14 + ids.length;
+    const cols = 15 + ids.length;
     expect([p.w, p.h]).toEqual([cols * CELL * 2, CELL * 4 + CELL * 8]);
     ids.forEach((id, k) => {
       for (const [ten, row] of [
@@ -796,7 +796,7 @@ describe("lệnh xem thử", () => {
       ] as const) {
         const f = img[`${id}-${ten}-0`]!;
         for (const band of [0, 1]) {
-          const ox = (14 + k) * CELL + Math.floor((CELL - f.w) / 2);
+          const ox = (15 + k) * CELL + Math.floor((CELL - f.w) / 2);
           const oy = band * CELL * 2 + row * CELL + (CELL - f.h);
           let n = 0;
           for (let y = 0; y < f.h; y++)
@@ -937,6 +937,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "NPC-01",
       "NPC-02",
       "NPC-03",
+      "NPC-04",
       "NPC-05",
       "NPC-06",
       "NPC-07",

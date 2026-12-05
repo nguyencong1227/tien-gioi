@@ -5119,15 +5119,92 @@ const NPC_TU_LAM = {
     chu_thich:
       "thợ rèn Hàn Vân 36x42: khăn choàng lam trùm đầu phủ hai vai, râu xám ngắn, áo màu mận xắn tay, tạp dề xám thép, tay phải cầm búa sắt; cùng phong cách NPC-01",
   },
+  // Bảng cáo thị (VẬT, không phải người: `vat` -> `drawCaoThiTuLam`): bảng gỗ hai cột dưới mái ngói, ba tờ cáo thị có dòng chữ giả (nét mực ngang, KHÔNG phải chữ thật) + ấn đỏ, tua đỏ treo đầu mái
+  cao_thi: {
+    ma: "NPC-04",
+    vat: true,
+    chu_thich:
+      "bảng cáo thị 36x42: hai cột gỗ có mặt sáng / tối + đá kê chân, khung gỗ ba tông, mái ngói có hàng ngói + nẹp vàng + đầu mái cong, ba tờ giấy có nét mực + ấn đỏ (một tờ cũ ngả vàng), tua đỏ; viền tối",
+  },
 };
 
 /**
  * NPC TỰ LÀM bản mới (2D-1 lát c, #1826): cùng khung 36x42, cùng đường chân và bóng với `drawNpcSprite` (thay được mà không sửa logic), cùng phong cách với
  * `drawCultivatorFrameTuLam` (vai ngang + vạt xoè, ba tông, viền tối, mắt có đốm sáng). MẪU đầu: `truong_tran`. CHƯA dùng trong atlas: hình thật giữ tới khi người dùng tick.
  */
+/** Bảng cáo thị TỰ LÀM 36x42 (NPC-04; cùng khung + đường chân với bảng đang dùng: hai chân cột chạm y = 37). */
+function drawCaoThiTuLam() {
+  const OUT = 0x241c18;
+  const W_D = 0x5c3d24;
+  const W_M = 0x7a5232;
+  const W_L = 0x9c6d44;
+  const W_HL = 0xb98a5c;
+  const ROOF = 0x3d2e28;
+  const ROOF_L = 0x5a4640;
+  const GOLD = 0xc9a24a;
+  const PAPER = 0xf3ecda;
+  const PAPER_D = 0xd8cdb4;
+  const OLD = 0xe6d9b0;
+  const INK = 0x4a4038;
+  const SEAL = 0xa31d1d;
+  const s = new Surface(36, 42);
+  s.ellipse(18, 38, 13, 2.4, 0x000000, 60);
+  // hai cột gỗ: mặt trái sáng, mặt phải tối; đá kê chân
+  for (const x of [8, 25]) {
+    s.rect(x, 13, 3, 24, W_M);
+    s.rect(x, 13, 1, 24, W_L);
+    s.rect(x + 2, 13, 1, 24, W_D);
+    s.rect(x - 1, 36, 5, 2, 0x8a8478);
+    s.rect(x - 1, 36, 2, 1, 0xb4ada0);
+  }
+  // khung bảng + mặt bảng ghép ván
+  s.rect(5, 12, 26, 18, W_D);
+  s.rect(7, 14, 22, 14, W_L);
+  s.rect(7, 14, 22, 1, W_HL);
+  s.rect(7, 27, 22, 1, W_M);
+  for (const x of [14, 21]) s.rect(x, 15, 1, 12, W_M);
+  // mái ngói: thân mái sẫm, ba hàng ngói so le, nẹp vàng dưới mái, hai đầu mái cong lên
+  s.tri(18, 3, 4, 12, 32, 12, ROOF);
+  s.rect(4, 11, 29, 2, ROOF);
+  for (let r = 0; r < 3; r++)
+    for (let x = 9 - r * 2 + (r % 2); x <= 27 + r * 2; x += 3)
+      // chỉ chấm ngói TRÊN thân mái (chấm ra ngoài tam giác sẽ thành răng cưa ở mép mái)
+      if (s.data[s.idx(x, 6 + r * 2) + 3] === 255) s.set(x, 6 + r * 2, ROOF_L);
+  s.rect(17, 3, 3, 1, ROOF_L);
+  s.rect(4, 12, 29, 1, GOLD);
+  s.set(3, 11, ROOF);
+  s.set(3, 10, ROOF);
+  s.set(33, 11, ROOF);
+  s.set(33, 10, ROOF);
+  // ba tờ cáo thị: tờ lớn mới, tờ nhỏ, tờ cũ ngả vàng; nét mực ngang (không phải chữ) + ấn đỏ
+  s.rect(9, 15, 8, 11, PAPER);
+  s.rect(9, 25, 8, 1, PAPER_D);
+  for (const [y, w] of [
+    [17, 6],
+    [19, 5],
+    [21, 6],
+  ])
+    s.rect(10, y, w, 1, INK);
+  s.rect(13, 23, 3, 2, SEAL);
+  s.rect(19, 15, 7, 6, PAPER);
+  s.rect(20, 17, 5, 1, INK);
+  s.rect(20, 19, 3, 1, INK);
+  s.rect(20, 22, 8, 5, OLD);
+  s.rect(21, 23, 5, 1, INK);
+  s.rect(25, 25, 2, 1, SEAL);
+  s.set(20, 22, PAPER_D);
+  // tua đỏ treo đầu mái phải
+  s.rect(31, 13, 1, 3, GOLD);
+  s.rect(30, 16, 3, 4, 0xc8323a);
+  s.rect(31, 20, 1, 2, 0xc8323a);
+  outlineBody(s, OUT);
+  return s;
+}
+
 function drawNpcSpriteTuLam(id) {
   const cfg = NPC_TU_LAM[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
+  if (cfg.vat) return drawCaoThiTuLam();
   const s = new Surface(36, 42);
   const OUT = 0x241c18;
   const SKIN = cfg.skin ?? 0xedcfae;
@@ -10827,6 +10904,7 @@ const TU_LAM_NGAY = {
   "NPC-01": "2026-12-05",
   "NPC-02": "2026-12-05",
   "NPC-03": "2026-12-05",
+  "NPC-04": "2026-12-06",
   "NPC-05": "2026-12-05",
   "NPC-06": "2026-12-05",
   "NPC-07": "2026-12-05",
