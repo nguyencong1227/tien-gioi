@@ -11141,6 +11141,78 @@ function drawSwordBeam() {
   return s;
 }
 
+// ---- VỆT CHÉM TỰ LÀM (#1829, 2D-5, mẫu M3 của `docs/KHAO_SAT_HIEU_UNG_CHIEU.md`; CHỈ là ảnh thử, CHƯA đụng `WorldScene.fxSlash`) ----
+// Đòn chém thường đang vẽ bằng hai cung tròn trơn của `Graphics` (cung dày 6 px ở 0,8 tầm + cung mảnh 2 px ở đúng tầm). Bản tự làm: MỘT lưỡi TRĂNG KHUYẾT đặc, hai đầu
+// thu nhọn đúng ở hai mép góc quạt (±arc / 2), mép ngoài sáng (lưỡi), thân màu vũ khí, mép trong nhạt dần một nấc: cùng tâm, cùng tầm `SKILLS.slash.range`, cùng góc
+// `SKILLS.slash.arc` (không đổi vùng trúng: máy chủ quyết định), vẫn vẽ được bằng chính `Graphics` hiện có (hai cung tròn khép kín thành một đa giác tô).
+const VET_CHEM = { range: 64, arc: Math.PI * 0.6, day: 11 };
+
+/** Độ lệch tâm `d` và bán kính `r2` của cung TRONG sao cho hai cung cắt nhau đúng ở hai mép góc quạt và lưỡi dày `day` px ở giữa (giải R + d - sqrt(R² + 2Rd·cos h + d²) = day). */
+function vetChemHinh(R, half, day) {
+  const d = (day * (2 * R - day)) / (2 * (R * (1 - Math.cos(half)) - day));
+  return { d, r2: Math.sqrt(R * R + 2 * R * d * Math.cos(half) + d * d) };
+}
+
+/** Vệt chém ĐANG DÙNG (dựng lại từ `fxSlash`): trả [màu, độ trong] của điểm (dx, dy) tính từ tâm, hướng chém `ang`; `null` nếu trống. */
+function vetChemCu(dx, dy, ang, scale, color) {
+  const r = VET_CHEM.range * scale;
+  const half = VET_CHEM.arc / 2;
+  const dist = Math.hypot(dx, dy);
+  let da = Math.atan2(dy, dx) - ang;
+  da = Math.atan2(Math.sin(da), Math.cos(da));
+  if (Math.abs(dist - r * 0.8) <= 3 * scale && Math.abs(da) <= half) return [color, 230];
+  if (Math.abs(dist - r) <= 1 && Math.abs(da) <= half * 0.8) return [color, 128];
+  return null;
+}
+
+/** Vệt chém TỰ LÀM: lưỡi trăng khuyết giữa cung ngoài (tâm người chém, bán kính = tầm) và cung trong (tâm lùi `d` về sau lưng). */
+function vetChemMoi(dx, dy, ang, scale, color) {
+  const R = VET_CHEM.range * scale;
+  const half = VET_CHEM.arc / 2;
+  const { d, r2 } = vetChemHinh(R, half, VET_CHEM.day * scale);
+  const dist = Math.hypot(dx, dy);
+  if (dist > R) return null;
+  const cx = -d * Math.cos(ang);
+  const cy = -d * Math.sin(ang);
+  const din = Math.hypot(dx - cx, dy - cy);
+  if (din < r2) return null;
+  // mép ngoài 2 px: lưỡi sáng (pha về trắng); mép trong 2 px: nhạt một nấc; giữa: màu vũ khí
+  if (R - dist <= 2) return [shadeHex(color, 1.6), 255];
+  if (din - r2 <= 2) return [color, 150];
+  return [color, 235];
+}
+
+/** Tờ trước / sau của vệt chém: hàng = [đang dùng, tự làm]; cột = chém sang phải (trắng), chém chéo lên (cam), chém xuống (lục) trên nền tối; chém phải trên nền cỏ; đòn của quái (đỏ, 0,6 lần). */
+function vetChemSheet(k = 4) {
+  const CELLS = [
+    [0, 0xffffff, 1, 0x23262c],
+    [-0.9, 0xff9a4a, 1, 0x23262c],
+    [1.57, 0x8ae08a, 1, 0x23262c],
+    [0, 0xffffff, 1, 0x6f9a55],
+    [2.6, 0xff6050, 0.6, 0x6f9a55],
+  ];
+  const C = 152;
+  const sheet = new Surface(CELLS.length * C + 2, 2 * C + 2);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  [vetChemCu, vetChemMoi].forEach((fn, r) =>
+    CELLS.forEach(([ang, color, scale, bg], c) => {
+      const x0 = 2 + c * C;
+      const y0 = 2 + r * C;
+      sheet.rect(x0, y0, C - 2, C - 2, bg);
+      const ox = x0 + (C - 2) / 2;
+      const oy = y0 + (C - 2) / 2;
+      // người chém: một chấm ở tâm (để thấy tầm so với thân)
+      sheet.rect(ox - 3, oy - 5, 6, 10, 0x8a8f9a);
+      for (let y = y0; y < y0 + C - 2; y++)
+        for (let x = x0; x < x0 + C - 2; x++) {
+          const p = fn(x + 0.5 - ox, y + 0.5 - oy, ang, scale, color);
+          if (p) sheet.set(x, y, p[0], p[1]);
+        }
+    }),
+  );
+  return scaleUp(sheet, k);
+}
+
 /**
  * KIẾM KHÍ TỰ LÀM (#1829, 2D-5; MẪU để A chốt phong cách hiệu ứng chiêu): cùng khung 48x16, cùng chiều bay (đầu rộng bên PHẢI dẫn đường, đuôi nhọn bên trái) với `drawSwordBeam`,
  * nên thay thẳng khung `swordbeam` của atlas mà không sửa `fxSword` (ảnh vẫn xoay theo hướng, cộng sáng ADD, nhuộm màu vũ khí bằng `setTint`: giữ tông trắng / lam nhạt để nhuộm ra đúng màu).
@@ -13240,6 +13312,8 @@ if (xemThu >= 0) {
   fs.writeFileSync(path.join(dir, "hu-cu-swordbeam.png"), drawSwordBeam().toPNG());
   fs.writeFileSync(path.join(dir, "hu-moi-swordbeam.png"), drawSwordBeamTuLam().toPNG());
   fs.writeFileSync(path.join(dir, "kiem-khi-truoc-sau.png"), kiemKhiSheet().toPNG());
+  // vệt chém tự làm (#1829, mẫu M3; chỉ ảnh thử): tờ trước / sau
+  fs.writeFileSync(path.join(dir, "vet-chem-truoc-sau.png"), vetChemSheet().toPNG());
   // mỗi nhóm PR một tờ (thêm nhóm thì thêm dòng: [tên tệp, số icon]); thứ tự theo `VAT_PHAM_TU_LAM`
   let vpFrom = 0;
   for (const [name, n] of [
