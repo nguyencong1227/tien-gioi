@@ -6778,6 +6778,54 @@ for (const [id, ma] of Object.entries(KINH_QUYEN_TU_LAM))
       "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
   };
 
+/**
+ * NGUYÊN LIỆU + VẬT PHẨM CỐT TRUYỆN đợt 2 (#1828; Hóa Thần trở lên): id -> [mã trang duyệt, màu viền, tên hiện ở trang duyệt].
+ * Các món này CHƯA có mã ở `docs/art/huong-moi/duyet.json` (dừng ở VP-171): A đồng ý (06/12) để Dev I tự cấp VP-172.. và khai `doi_tuong` + `nhom` + `hien_tai` trong manifest.
+ * Mọi món đã có dáng riêng (B vẽ): GIỮ dáng + thêm khối + viền, bỏ quầng bán trong suốt (`khoiTuHinhDangDung`). Thêm món: thêm dòng ở đây + `CASES` của test + danh sách khoá `quai-tu-lam.test.ts`.
+ */
+const NGUYEN_LIEU_2_TU_LAM = {
+  manh_bia_vuc_sau: ["VP-172", 0x22262a, "Mảnh bia vực sâu"],
+  manh_bia_chan_cua: ["VP-173", 0x382f1a, "Mảnh bia chắn cửa"],
+  manh_tan_bia_kiem_trach: ["VP-174", 0x2b2d30, "Mảnh tàn bia Đoạn Thiên"],
+  manh_xich_phong_an: ["VP-175", 0x262a2f, "Mảnh xích phong ấn"],
+  la_kho_hinh_cua: ["VP-176", 0x38311a, "Lá khô vẽ hình cánh cửa"],
+  an_phong_tiep: ["VP-177", 0x262a2f, "Ấn Phong Tiếp"],
+  an_mo_ra: ["VP-178", 0x3e331a, "Ấn Mở Ra"],
+  an_dung_nhin: ["VP-179", 0x2b2b2f, "Ấn Đứng Nhìn"],
+  huyet_anh_tinh: ["VP-180", 0x311014, "Huyết Ảnh Tinh"],
+  tuy_phi_cuong: ["VP-181", 0x222622, "Tủy Phi Cương"],
+  gan_giao_han: ["VP-182", 0x28353c, "Gân Giao Hàn"],
+  lan_giao_long: ["VP-183", 0x0d1a29, "Lân Giao Long"],
+  giac_giao_long: ["VP-184", 0x394043, "Sừng Giao Long"],
+  cot_long_huyet: ["VP-185", 0x311419, "Cốt Long Huyết"],
+  xac_tram_ho: ["VP-186", 0x1f2825, "Xác Trầm Hồ"],
+  nang_doc_hat: ["VP-187", 0x2b2f14, "Nang Độc Hạt"],
+  gai_doc_hat_vuong: ["VP-188", 0x192214, "Gai Độc Hạt Vương"],
+  duoi_cuu_tiet: ["VP-189", 0x1d2f1d, "Đuôi Cửu Tiết"],
+  tuy_tu_sa: ["VP-190", 0x2b193a, "Tủy Tử Sa"],
+  kim_vi_cat: ["VP-191", 0x3e3314, "Kim Đuôi Cát"],
+  tan_kiem_y: ["VP-192", 0x393c3f, "Tàn Kiếm Ý"],
+  co_khoi_tan_giap: ["VP-193", 0x26282b, "Cổ Khôi Tàn Giáp"],
+  co_khoi_hach: ["VP-194", 0x2b3a40, "Cổ Khôi Hạch"],
+  hon_nguyen_kim_tuy: ["VP-195", 0x3c3314, "Hỗn Nguyên Kim Tủy"],
+  am_binh_lenh: ["VP-196", 0x1a282b, "Âm Binh Lệnh"],
+  tan_anh_phach: ["VP-197", 0x2f3236, "Tàn Ảnh Phách"],
+  khoen_xich_phong_an: ["VP-198", 0x23262b, "Khoen Xích Phong Ấn"],
+  manh_hao_quang: ["VP-199", 0x434031, "Mảnh Hào Quang"],
+  con_bang_tan_vu: ["VP-200", 0x333b42, "Côn Bằng Tàn Vũ"],
+  bach_ho_sat_cot: ["VP-201", 0x43423e, "Bạch Hổ Sát Cốt"],
+};
+for (const [id, [ma, , ten]] of Object.entries(NGUYEN_LIEU_2_TU_LAM)) {
+  VAT_PHAM_TU_LAM[id] = {
+    ma,
+    ten,
+    chu_thich:
+      id === "am_binh_lenh"
+        ? "24x24: GIỮ dáng thẻ đồng gỉ xanh của hình đang dùng, thêm khối + viền tối 1 px; ba nét khắc (đọc ra chữ) thay bằng ngọn giáo dựng: mũi tam giác + cán thẳng"
+        : "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+  };
+}
+
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
 function sachTuLam(id) {
   const s = khoiTuHinhDangDung(id);
@@ -6906,6 +6954,8 @@ const NGOC_PHAP_BAO_TU_LAM = {
   manh_ao_liet_duong: 0x3a0c0c,
   manh_so_tran: 0x3a2c12,
 };
+// nguyên liệu + vật phẩm cốt truyện đợt 2: cũng giữ dáng (màu viền lấy từ bảng `NGUYEN_LIEU_2_TU_LAM`)
+for (const [id, [, ink]] of Object.entries(NGUYEN_LIEU_2_TU_LAM)) NGOC_PHAP_BAO_TU_LAM[id] = ink;
 
 /**
  * MẶT TỐI thêm cho món SÁNG MÀU bị nhạt trên ô túi thật (vòng tròn sáng sau icon; B soi ảnh thật ở #1868): điểm BÊN TRONG thân (không phải mép) rơi vào vùng này
@@ -7060,6 +7110,15 @@ function drawItemIconTuLam(id) {
     ink = NGOC_PHAP_BAO_TU_LAM[id];
     s = khoiTuHinhDangDung(id);
     veBieuTuongPhuTuLam(s, id);
+    if (id === "am_binh_lenh") {
+      // Thẻ lệnh âm binh: hình đang dùng khắc ba nét (hai ngang một dọc) cho chữ "lệnh" đã mòn, ở 24 px đọc ra một CHỮ HÁN (quy tắc: không chữ Hán trên hình).
+      // Bản tự làm xoá ba nét đó, khắc NGỌN GIÁO dựng (mũi tam giác + cán thẳng): binh khí của đạo quân chết trận.
+      s.rect(10, 10, 5, 8, 0x7aaab0);
+      // mũi giáo TAM GIÁC ba hàng (1 - 3 - 5 điểm, đáy phẳng) + cán 6 hàng: đọc ra mũi giáo / mũi tên chĩa lên.
+      // (Hai bản thử trước: mũi hình thoi nhỏ đọc ra cây thập tự, mũi hình thoi to có tâm tối đọc ra bông hoa.)
+      for (let r = 0; r <= 2; r++) for (let x = 12 - r; x <= 12 + r; x++) s.set(x, 9 + r, 0x3a5a56);
+      for (let y = 12; y <= 17; y++) s.set(12, y, 0x3a5a56);
+    }
   } else if (id === "kiem_nanh_nguyet") {
     ink = 0x1a2230;
     // đao cong nanh trăng: LƯỠI MẢNH (2-3 px) cong như vành trăng non từ chắn tay (dưới-trái) lên mũi (trên-phải), sống ngoài sáng, bụng trong tối;
@@ -12827,7 +12886,19 @@ if (tuLam >= 0) {
     const f = drawItemIconTuLam(id);
     fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
     fs.writeFileSync(path.join(dir, v.ma, "T.png"), f.toPNG());
+    // mã MỚI (chưa có thẻ ở `duyet.json`): có `ten` thì khai đối tượng + nhóm + hình hiện tại để trang duyệt dựng thẻ so sánh
+    if (v.ten) fs.writeFileSync(path.join(dir, v.ma, "hien-tai.png"), drawItemIcon(id).toPNG());
     manifest.ma[v.ma] = {
+      ...(v.ten
+        ? {
+            doi_tuong: v.ten,
+            nhom: "VP",
+            hien_tai: {
+              anh: `${v.ma}/hien-tai.png`,
+              chu_thich: "hiện tại (hình đang dùng trong game)",
+            },
+          }
+        : {}),
       phuong_an: [
         {
           chu: "T",
@@ -12970,6 +13041,7 @@ if (xemThu >= 0) {
     ["kinh-quyen-1-truoc-sau.png", 31],
     ["kinh-quyen-2-truoc-sau.png", 28],
     ["kinh-quyen-3-truoc-sau.png", 34],
+    ["nguyen-lieu-2-truoc-sau.png", 30],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());

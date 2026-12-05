@@ -222,6 +222,36 @@ const CASES = [
   ["kinh_huyet_ma_thon_thien", "VP-169", 0x241a12],
   ["kinh_am_hoa_thieu_cot", "VP-170", 0x241a12],
   ["kinh_huyet_lao_khon_thien", "VP-171", 0x241a12],
+  ["manh_bia_vuc_sau", "VP-172", 0x22262a],
+  ["manh_bia_chan_cua", "VP-173", 0x382f1a],
+  ["manh_tan_bia_kiem_trach", "VP-174", 0x2b2d30],
+  ["manh_xich_phong_an", "VP-175", 0x262a2f],
+  ["la_kho_hinh_cua", "VP-176", 0x38311a],
+  ["an_phong_tiep", "VP-177", 0x262a2f],
+  ["an_mo_ra", "VP-178", 0x3e331a],
+  ["an_dung_nhin", "VP-179", 0x2b2b2f],
+  ["huyet_anh_tinh", "VP-180", 0x311014],
+  ["tuy_phi_cuong", "VP-181", 0x222622],
+  ["gan_giao_han", "VP-182", 0x28353c],
+  ["lan_giao_long", "VP-183", 0x0d1a29],
+  ["giac_giao_long", "VP-184", 0x394043],
+  ["cot_long_huyet", "VP-185", 0x311419],
+  ["xac_tram_ho", "VP-186", 0x1f2825],
+  ["nang_doc_hat", "VP-187", 0x2b2f14],
+  ["gai_doc_hat_vuong", "VP-188", 0x192214],
+  ["duoi_cuu_tiet", "VP-189", 0x1d2f1d],
+  ["tuy_tu_sa", "VP-190", 0x2b193a],
+  ["kim_vi_cat", "VP-191", 0x3e3314],
+  ["tan_kiem_y", "VP-192", 0x393c3f],
+  ["co_khoi_tan_giap", "VP-193", 0x26282b],
+  ["co_khoi_hach", "VP-194", 0x2b3a40],
+  ["hon_nguyen_kim_tuy", "VP-195", 0x3c3314],
+  ["am_binh_lenh", "VP-196", 0x1a282b],
+  ["tan_anh_phach", "VP-197", 0x2f3236],
+  ["khoen_xich_phong_an", "VP-198", 0x23262b],
+  ["manh_hao_quang", "VP-199", 0x434031],
+  ["con_bang_tan_vu", "VP-200", 0x333b42],
+  ["bach_ho_sat_cot", "VP-201", 0x43423e],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -271,7 +301,17 @@ describe("icon vật phẩm tự làm: khung chung", () => {
     const kq = /const KINH_QUYEN_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
     expect(kq, "không thấy KINH_QUYEN_TU_LAM").not.toBeNull();
     const sach = [...kq![1]!.matchAll(/^ {2}([a-z_]+): "([A-Z]+-\d+)"/gm)].map((m) => [m[1], m[2]]);
-    expect([...ids.map((id, i) => [id, mas[i]]), ...sach]).toEqual(CASES.map((c) => [c[0], c[1]]));
+    // nguyên liệu + vật phẩm cốt truyện đợt 2 (mã mới VP-172..): bảng `NGUYEN_LIEU_2_TU_LAM`, nạp sau kinh quyển
+    const nl2 = /const NGUYEN_LIEU_2_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
+    expect(nl2, "không thấy NGUYEN_LIEU_2_TU_LAM").not.toBeNull();
+    const moiMa = [...nl2![1]!.matchAll(/^ {2}([a-z_]+): \["([A-Z]+-\d+)", (0x[0-9a-f]{6}),/gm)];
+    expect([
+      ...ids.map((id, i) => [id, mas[i]]),
+      ...sach,
+      ...moiMa.map((m) => [m[1], m[2]]),
+    ]).toEqual(CASES.map((c) => [c[0], c[1]]));
+    // màu viền trong bảng mã vẽ khớp `CASES`
+    for (const m of moiMa) expect(Number(m[3]), m[1]).toBe(CASES.find((c) => c[0] === m[1])![2]);
   });
 
   it.each(CASES)("%s: 24x24 như bản đang dùng, không chạm mép khung", (id) => {
@@ -957,7 +997,13 @@ const KEEP_NL = [
 ] as const;
 /** Bộ Thiên Lang (Hóa Thần): áo giữ dáng riêng của hình đang dùng (kiếm + phù vẽ lại, có ca riêng). */
 const KEEP_TL = [["bao_huyet_nguyet", 0x2a0f0c]] as const;
-const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL, ...KEEP_TL] as const;
+/** Mã MỚI do Dev I cấp (VP-172 trở đi; chưa có thẻ ở `duyet.json`): manifest phải khai `doi_tuong` + `nhom` + `hien_tai`. */
+const MA_MOI = CASES.filter(([, ma]) => Number(ma.slice(3)) >= 172);
+/** Nguyên liệu + vật phẩm cốt truyện đợt 2 giữ dáng (Âm Binh Lệnh đổi hình khắc nên có ca riêng). */
+const KEEP_NL2 = MA_MOI.filter(([id]) => id !== "am_binh_lenh").map(
+  ([id, , ink]) => [id, ink] as const,
+);
+const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL, ...KEEP_TL, ...KEEP_NL2] as const;
 
 /** Món SÁNG MÀU bị nhạt trên ô túi thật (B soi ảnh thật ở #1868): vùng bên trong thân được tối đi một nấc (cùng luật với `MAT_TOI_TU_LAM` của `gen-assets.mjs`). */
 const MAT_TOI: Record<string, (x: number, y: number) => boolean> = {
@@ -1118,6 +1164,45 @@ describe("bộ Thiên Lang tự làm (VP-157 / 158 / 159)", () => {
     expect(maskOf(moi("bao_huyet_nguyet"))).not.toBe(maskOf(moi("kiem_nanh_nguyet")));
     expect(count(moi("bao_huyet_nguyet"), 0x2a0f0c)).toBeGreaterThan(30);
     expect(count(moi("kiem_nanh_nguyet"), 0x1a2230)).toBeGreaterThan(30);
+  });
+});
+
+describe("nguyên liệu + vật phẩm cốt truyện đợt 2 tự làm (mã mới VP-172..201)", () => {
+  it("đủ 30 món, mã liền nhau VP-172..201, 30 dáng khác nhau, tên ở trang duyệt không trùng", () => {
+    expect(MA_MOI.map(([, ma]) => ma)).toEqual(
+      Array.from({ length: 30 }, (_, i) => `VP-${172 + i}`),
+    );
+    expect(new Set(MA_MOI.map(([id]) => maskOf(moi(id)))).size).toBe(30);
+    const m = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
+      ma: Record<string, { doi_tuong?: string }>;
+    };
+    expect(new Set(MA_MOI.map(([, ma]) => m.ma[ma]!.doi_tuong)).size).toBe(30);
+  });
+  it("Âm Binh Lệnh: GIỮ dáng thẻ đồng (thân = thân hình đang dùng), nhưng ba nét khắc đọc ra CHỮ (hai nét ngang 5 px + một nét dọc) được thay bằng ngọn giáo: mũi tam giác 1-3-5 + cán thẳng, không còn hai nét ngang song song", () => {
+    const p = moi("am_binh_lenh");
+    const c = cu("am_binh_lenh");
+    const NET = 0x3a5a56;
+    // bản đang dùng: hai nét ngang 5 px ở hàng 10 và 13 (đây là thứ phải bỏ)
+    const ngang = (im: Img, y: number) =>
+      [10, 11, 12, 13, 14].every((x) => hexAt(im, x, y) === NET);
+    expect(ngang(c, 10) && ngang(c, 13)).toBe(true);
+    // bản tự làm: đúng MỘT hàng có nét ngang 5 px (đáy mũi giáo), không có hàng thứ hai
+    let hang = 0;
+    for (let y = 8; y <= 18; y++) if (ngang(p, y)) hang++;
+    expect(hang).toBe(1);
+    // mũi tam giác: 1 - 3 - 5 điểm ở hàng 9 / 10 / 11, cán một cột ở hàng 12..17
+    const dem = (y: number) => count(p, NET, [y, y]);
+    expect([dem(9), dem(10), dem(11)]).toEqual([1, 3, 5]);
+    for (let y = 12; y <= 17; y++) {
+      expect(dem(y), `cán ${y}`).toBe(1);
+      expect(hexAt(p, 12, y)).toBe(NET);
+    }
+    // dáng thẻ giữ nguyên
+    for (let y = 0; y < 24; y++)
+      for (let x = 0; x < 24; x++) {
+        const body = solid(p, x, y) && hexAt(p, x, y) !== 0x1a282b;
+        expect(body, `${x},${y}`).toBe(oldBodyOf("am_binh_lenh", x, y));
+      }
   });
 });
 
@@ -1533,8 +1618,22 @@ describe("trang duyệt: mọi icon tự làm vào manifest thành phương án 
       ma: Record<string, { doi_tuong?: string; phuong_an: Array<Record<string, unknown>> }>;
     };
     const e = m.ma[ma]!;
-    // thẻ VP đã có ở duyet.json: không khai doi_tuong / hien_tai
-    expect(e.doi_tuong).toBeUndefined();
+    if (Number(ma.slice(3)) >= 172) {
+      // mã MỚI (chưa có thẻ ở duyet.json): khai đối tượng (tên tiếng Việt, không chữ Hán) + nhóm VP + hình hiện tại = đúng icon đang dùng
+      const en = e as unknown as { doi_tuong: string; nhom: string; hien_tai: { anh: string } };
+      expect(en.doi_tuong.length).toBeGreaterThan(2);
+      expect(en.doi_tuong).not.toMatch(/[\u3400-\u9fff]/);
+      expect(en.nhom).toBe("VP");
+      expect(en.hien_tai.anh).toBe(`${ma}/hien-tai.png`);
+      const ht = decode(fs.readFileSync(path.join(outDir, ma, "hien-tai.png")));
+      expect(sha(ht)).toBe(sha(cu(id)));
+      expect(sha(decode(fs.readFileSync(path.join(REPO_TU_LAM, ma, "hien-tai.png"))))).toBe(
+        sha(ht),
+      );
+    } else {
+      // thẻ VP đã có ở duyet.json: không khai doi_tuong / hien_tai
+      expect(e.doi_tuong).toBeUndefined();
+    }
     expect(e.phuong_an).toHaveLength(1);
     expect(e.phuong_an[0]).toMatchObject({
       chu: "T",
