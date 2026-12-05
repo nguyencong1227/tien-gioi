@@ -4037,6 +4037,17 @@ const NPC_TU_LAM = {
     chu_thich:
       "trạm úy 36x42: da rám, mũ da nẹp thép, râu ngắn, áo ô-liu có giáp da ngực đinh tán + cầu vai, tay phải chống giáo dài đầu thép tua đỏ; cùng phong cách NPC-01",
   },
+  // Thủ môn bí cảnh Huyền Cơ: lão nhân kín tiếng giữ cửa bí cảnh, áo lam trùm mũ áo, râu bạc dài, ngọc phù lam trước ngực, tay phải chống gậy treo đèn lồng
+  thu_mon: {
+    ma: "NPC-13",
+    robe: 0x3a6f8f,
+    trim: 0xb8e0f0,
+    hair: 0xd8d2c5,
+    prop: "lantern",
+    head: "hood",
+    chu_thich:
+      "thủ môn bí cảnh 36x42: lão nhân áo lam trùm mũ áo nhọn, râu bạc dài, ngọc phù lam trước ngực, tay phải chống gậy cong treo đèn lồng vàng có quầng sáng và tua đỏ; cùng phong cách NPC-01",
+  },
 };
 
 /**
@@ -4062,6 +4073,11 @@ function drawNpcSpriteTuLam(id) {
 
   s.ellipse(18, 38, 11, 4, 0x000000, 75);
 
+  if (prop === "lantern") {
+    // quầng sáng mờ của đèn lồng (vẽ trước mọi thứ, nằm sau người và gậy)
+    s.ellipse(27.4, 13.6, 6.4, 6.4, 0xffe9a0, 46);
+    s.ellipse(27.4, 13.6, 4.2, 4.2, 0xffe9a0, 60);
+  }
   if (prop === "pack") {
     // Khung gùi gỗ SAU lưng (vẽ trước thân): hai cọc gỗ, cuộn vải đỏ sọc vàng vắt ngang sau đầu, hòm hàng bên trái, bầu nước treo bên phải
     s.rect(6, 10, 2, 24, WOOD);
@@ -4124,6 +4140,15 @@ function drawNpcSpriteTuLam(id) {
     s.circle(30.6, 7.6, 1.4, 0xe9b84a);
     s.set(29, 6, 0xffffff);
     s.rect(29, 13, 3, 1, trim);
+  } else if (prop === "lantern") {
+    // Gậy gỗ đầu uốn cong (đèn lồng treo ở đầu gậy vẽ SAU cùng, xem cuối hàm để không bị mũ áo / tay áo che)
+    s.rect(31, 8, 2, 29, WOOD);
+    s.rect(31, 12, 1, 24, shadeHex(WOOD, 1.35));
+    s.rect(28, 7, 5, 1, WOOD);
+    // ngọc phù lam treo trước ngực (dấu của người giữ cửa bí cảnh)
+    s.rect(17, 29, 3, 3, 0x7fe0f0);
+    s.set(18, 30, 0xe6fbff);
+    s.rect(18, 28, 1, 1, trimD);
   } else if (prop === "spear") {
     // Giáo dài dựng bên phải: cán gỗ sẫm, đầu giáo thép có sống sáng, tua đỏ buộc dưới lưỡi
     s.line(30, 8, 30, 36, 0x6e5a3a, 2);
@@ -4193,6 +4218,11 @@ function drawNpcSpriteTuLam(id) {
     s.ellipse(27.6, 27.4, 2.6, 1.4, trimD);
     s.circle(29.6, 27.6, 1.7, SKIN);
     s.set(30, 28, SKIN_D);
+  } else if (prop === "lantern") {
+    // tay phải nắm gậy đèn
+    s.ellipse(28.6, 27.4, 2.6, 1.4, trimD);
+    s.circle(31.4, 27.6, 1.7, SKIN);
+    s.set(32, 28, SKIN_D);
   } else if (prop === "pack") {
     // tay phải buông cầm xâu tiền đồng; hai dây gùi vắt qua vai
     s.ellipse(25.8, 28.2, 2.6, 1.4, trimD);
@@ -4288,6 +4318,17 @@ function drawNpcSpriteTuLam(id) {
     s.rect(12, 8, 12, 1, trim);
     s.rect(21, 8, 3, 1, trimD);
     s.set(18, 8, 0xffe08a);
+  } else if (cfg.head === "hood") {
+    // mũ áo trùm đầu: chóp nhọn, vòm mũ che tóc và búi, hai vạt mũ buông xuống vai (vạt phải trong bóng), mép mũ viền sáng quanh mặt
+    s.erase(14, 0, 9, 4);
+    s.tri(15.4, 5, 20.6, 5, 18, 2.2, robeD);
+    s.ellipse(18, 8, 7.6, 4.8, robeD);
+    s.ellipse(16.4, 6.4, 4.2, 1.8, robe);
+    s.rect(10, 9, 2, 10, robeD);
+    s.rect(24, 9, 2, 10, robeDD);
+    s.rect(12, 10, 1, 7, trim);
+    s.rect(23, 10, 1, 7, trimD);
+    s.rect(13, 11, 10, 1, trim);
   } else if (cfg.head === "skullcap") {
     // mũ quả dưa của lái buôn: chỏm tròn sẫm màu áo ôm đỉnh đầu, đai mũ màu viền, khuy vàng trên đỉnh
     s.erase(14, 0, 9, 4);
@@ -4393,6 +4434,17 @@ function drawNpcSpriteTuLam(id) {
     s.line(20, 18, 19, 23, hairD, 0.8);
   }
   s.rect(17, 17, 2, 1, 0xb9725f);
+  if (prop === "lantern") {
+    // Đèn lồng treo ở đầu gậy, giữa đầu và gậy (vẽ sau mũ áo và tay áo): dây treo, nắp + đáy sẫm, thân vàng có lõi sáng, tua đỏ
+    s.rect(28, 8, 1, 1, 0x3d2e28);
+    s.rect(26, 9, 5, 1, 0x3d2e28);
+    s.rect(26, 10, 5, 6, 0xe8a838);
+    s.rect(27, 11, 3, 4, 0xffe9a0);
+    s.rect(28, 12, 1, 2, 0xffffff);
+    s.rect(26, 16, 5, 1, 0x3d2e28);
+    s.rect(28, 17, 1, 3, 0xc03030);
+    s.rect(27, 17, 1, 2, 0xc03030);
+  }
 
   outlineBody(s, OUT);
   return s;
@@ -8749,6 +8801,7 @@ const TU_LAM_NGAY = {
   "NPC-03": "2026-12-05",
   "NPC-05": "2026-12-05",
   "NPC-06": "2026-12-05",
+  "NPC-13": "2026-12-05",
   "NPC-14": "2026-12-05",
   "NPC-15": "2026-12-05",
 };

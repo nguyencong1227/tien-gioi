@@ -66,6 +66,7 @@ const CASES = [
   ["lao_phu", "NPC-15"],
   ["lai_buon", "NPC-05"],
   ["tran_uy", "NPC-06"],
+  ["thu_mon", "NPC-13"],
 ] as const;
 
 let img: Record<string, Img>;
@@ -384,6 +385,31 @@ describe("Trạm úy Lôi Báo tự làm (NPC-06)", () => {
     expect(boxOf("tran_uy", 0xd8dee4, 14, 21, 23, 23)).toBeGreaterThanOrEqual(2); // đinh tán
     expect(boxOf("tran_uy", 0x6e5a3a, 8, 13, 18, 22)).toBeGreaterThanOrEqual(6); // cầu vai trái
     expect(count(moi("tran_uy"), 0xffffff, [12, 15])).toBe(2);
+  });
+});
+
+describe("Thủ môn bí cảnh Huyền Cơ tự làm (NPC-13)", () => {
+  it("gậy treo ĐÈN LỒNG bên phải, đèn KHÔNG bị mũ áo / tay áo che: thân vàng 5 x 6 có lõi sáng, nắp + đáy sẫm, tua đỏ", () => {
+    // thân đèn (vàng + lõi + đốm trắng) phủ kín hộp 5 x 6: bị lớp khác đè lên thì thiếu điểm
+    expect(
+      boxOf("thu_mon", 0xe8a838, 26, 30, 10, 15) +
+        boxOf("thu_mon", 0xffe9a0, 26, 30, 10, 15) +
+        boxOf("thu_mon", 0xffffff, 26, 30, 10, 15),
+    ).toBe(30);
+    expect(boxOf("thu_mon", 0xffe9a0, 27, 29, 11, 14)).toBeGreaterThanOrEqual(10);
+    expect(boxOf("thu_mon", 0x3d2e28, 26, 30, 9, 9)).toBe(5);
+    expect(boxOf("thu_mon", 0x3d2e28, 26, 30, 16, 16)).toBe(5);
+    expect(boxOf("thu_mon", 0xc03030, 26, 30, 17, 20)).toBeGreaterThanOrEqual(4);
+    expect(boxOf("thu_mon", WOOD, 30, 34, 7, 36)).toBeGreaterThanOrEqual(25);
+  });
+
+  it("trùm MŨ ÁO lam có chóp (không thấy búi tóc / trâm), râu bạc dài, ngọc phù lam trước ngực", () => {
+    // 0x315d78 = áo lam 0x3a6f8f làm tối 0,84 (vòm mũ)
+    expect(boxOf("thu_mon", 0x315d78, 10, 26, 2, 12)).toBeGreaterThanOrEqual(40);
+    expect(boxOf("thu_mon", 0xc9a24a, 13, 23, 2, 9)).toBe(0); // không còn vòng vàng của búi tóc
+    expect(boxOf("thu_mon", HAIR, 14, 22, 20, 26)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("thu_mon", 0x7fe0f0, 16, 20, 28, 32)).toBe(8);
+    expect(boxOf("thu_mon", 0xffffff, 13, 23, 12, 15)).toBe(2); // hai mắt có đốm sáng (đốm trắng của lõi đèn nằm ngoài vùng mặt)
   });
 });
 
