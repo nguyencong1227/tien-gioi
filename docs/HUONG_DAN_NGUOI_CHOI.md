@@ -6,6 +6,7 @@ Tiên Giới là một game tu tiên 2D, chiến đấu thời gian thực, chơ
 
 Mục lục:
 
+- [Tạo nhân vật: đạo hiệu và giới tính Nam / Nữ](#tạo-nhân-vật-đạo-hiệu-và-giới-tính-nam--nữ)
 - [Bắt đầu và điều khiển](#bắt-đầu-và-điều-khiển)
 - [Chiến đấu: đánh, chiêu, ô chiêu](#chiến-đấu-đánh-chiêu-ô-chiêu)
 - [Cảnh giới và thanh tu vi](#cảnh-giới-và-thanh-tu-vi)
@@ -22,6 +23,34 @@ Mục lục:
 - [Xã hội: xếp hạng, thành tựu, trùm thế giới](#xã-hội-xếp-hạng-thành-tựu-trùm-thế-giới)
 - [Ba lựa chọn cuối: cánh cửa trời](#ba-lựa-chọn-cuối-cánh-cửa-trời)
 - [Phụ lục: quái theo bậc và bản đồ](#phụ-lục-quái-theo-bậc-và-bản-đồ)
+
+---
+
+## Tạo nhân vật: đạo hiệu và giới tính Nam / Nữ
+
+Lần đầu vào game bạn đặt **đạo hiệu** (2-16 ký tự) và chọn **giới tính** của nhân vật: **Nam** hoặc **Nữ**. Mỗi ô chọn có ảnh xem trước nhỏ đúng dáng bạn sẽ thấy trong game; nếu máy chưa tải được ảnh thì ô chỉ hiện chữ Nam / Nữ, vẫn chọn bình thường.
+
+**Chọn ở đâu**
+
+- **Đăng nhập bằng tài khoản:** sau khi đăng ký hoặc đăng nhập, nếu tài khoản chưa có nhân vật thì hiện màn **Khởi Tạo Đạo Hiệu**. Dưới ô đạo hiệu có hai ô Nam / Nữ, kèm dòng "chọn một lần, không đổi được sau này". Bấm **Nhập Thế** để vào game.
+- **Chế độ cũ (đạo hiệu + mã bí mật):** hai ô Nam / Nữ nằm ngay dưới ô đạo hiệu ở màn vào game, kèm dòng "chỉ áp dụng khi tạo nhân vật mới". Nếu đạo hiệu đó **đã có nhân vật** thì lựa chọn bị bỏ qua: không ai đổi dáng nhân vật cũ bằng cách chọn lại ở màn này.
+- Ô **Nam** được chọn sẵn; bạn không chạm vào thì nhân vật là Nam. Lỡ tải lại trang giữa lúc đặt đạo hiệu và lần vào đầu tiên thì lựa chọn của bạn vẫn được giữ cho tới khi vào được game.
+
+**Đổi được sau không?** **Không.** Giới tính chọn **một lần lúc tạo nhân vật** rồi cố định; bản này không có cách đổi lại (không có vật phẩm, NPC hay nút nào làm việc đó). Nhân vật tạo từ **trước khi có tính năng này** mặc định là **Nam**, hình không đổi gì so với trước.
+
+**Luân hồi có giữ không?** **Có.** Giới tính thuộc về nhân vật, không thuộc về kiếp: khi chết do yêu thú rồi đầu thai (xem [Luân hồi và Hoàng Tuyền](#luân-hồi-và-hoàng-tuyền)), hay khi qua cổng sang bản đồ khác, bạn vẫn giữ nguyên giới tính và đạo hiệu. Thứ mất theo kiếp (túi đồ, ví, chiêu chưa khắc) không liên quan tới việc này.
+
+**Chỉ khác về hình ảnh.** Nam hay Nữ **không** đổi chỉ số, tốc độ tu luyện, đồ rơi, giá cả hay độ khó. Lời thoại NPC cũng **không** xưng hô theo giới tính.
+
+**Nhân vật Nữ hiển thị thế nào**
+
+- Dáng nữ vẽ riêng theo kiểu tu tiên nhìn ngang (nguồn ảnh ghi ở `CREDITS.md`), cao hơn dáng nam một chút. Khi đi **lên / xuống**, dáng nữ dùng chung khung nhìn ngang.
+- Dáng nam giữ nguyên như trước (chibi). Bản thân nam kiểu Xianxia đã có trong mã nhưng **chưa bật** cho người chơi.
+- Ba pháp bào có bản vẽ riêng cho dáng nữ: **Thố Nhung Bào**, **Hắc Hổ Bào**, **Xích Lân Bào**. Pháp bào khác thì thân nữ được nhuộm theo màu pháp bào, vẫn giữ dáng nữ.
+- Người chơi khác thấy đúng dáng bạn đã chọn (giới tính là thông tin công khai của nhân vật).
+- Hình dáng nữ được tải theo nhu cầu khi bạn vào phòng. Nếu mạng chậm hoặc lỗi, nhân vật nữ tạm hiện dáng nam cũ cho tới khi hình về; giới tính vẫn là Nữ, chỉ hình ảnh tạm khác.
+
+Chi tiết thiết kế: [docs/THIET_KE_GIOI_TINH_NHAN_VAT.md](THIET_KE_GIOI_TINH_NHAN_VAT.md) và [docs/THIET_KE_THAN_XIANXIA.md](THIET_KE_THAN_XIANXIA.md).
 
 ---
 
@@ -362,6 +391,7 @@ Khi đầu thai:
 - **Túi đồ và ví bị trống.** Bạn chỉ giữ những gì mở khóa bởi cây **Tam Sinh Thạch** (giữ trang bị, mang theo Linh thạch, sẵn đan hồi…).
 - Bạn mang theo **Duyên** — điểm tích luỹ từ cảnh giới đạt được, thời gian sống và số trùm hạ. Duyên mở khóa các nhánh vĩnh viễn ở Tam Sinh Thạch: tăng tốc tu luyện, mang Linh thạch qua kiếp, sẵn đan hồi cho kiếp mới, giữ trang bị, khắc công pháp.
 - Bạn chọn lại **xuất thân** (gia thế thường, kiếm khách, thể tu, linh tu), mỗi loại cho một chỉ số ban đầu khác nhau.
+- **Đạo hiệu và giới tính nhân vật không đổi** qua các kiếp (xem [Tạo nhân vật](#tạo-nhân-vật-đạo-hiệu-và-giới-tính-nam--nữ)).
 
 > **Mẹo bảo mạng (rất quan trọng):**
 > - **Giữ kết nối.** Rớt mạng bất thường, nhân vật vẫn được giữ lại khoảng **90 giây** để nối lại — đừng hoảng, hãy thử nối lại ngay. Thoát chủ động hoặc ngắt vì spam thì không được giữ.
