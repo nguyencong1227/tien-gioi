@@ -984,6 +984,14 @@ fi
     expect(failUp).toBeGreaterThan(failRun);
   });
 
+  it("restore-test.sh: dọn container tạm bằng `rm -f -v` (xoá cả volume ẩn danh của postgres; thiếu -v rò ~48 MB mỗi tuần)", () => {
+    const content = readFileSync(restoreTestShPath, "utf-8");
+    // mọi lệnh rm container tạm đều phải có -v
+    const rms = [...content.matchAll(/docker_cmd rm\b[^\n]*"\$TEST_CONTAINER"/g)].map((m) => m[0]);
+    expect(rms.length).toBeGreaterThan(0);
+    for (const r of rms) expect(r, r).toMatch(/ -f -v | -v -f | -fv /);
+  });
+
   it("restore-test.sh: danh sách bảng khớp migration, không nuốt lỗi, nạp bằng ON_ERROR_STOP", () => {
     const script = readFileSync(restoreTestShPath, "utf-8");
     const listed = (script.match(/^REQUIRED_TABLES=\(([^)]*)\)/m)?.[1] ?? "")
