@@ -188,6 +188,40 @@ const CASES = [
   ["kinh_loi_lien_chau", "VP-076", 0x241a12],
   ["kinh_hon_phien_tuong", "VP-077", 0x241a12],
   ["kinh_pha_son_nhat_kich", "VP-078", 0x241a12],
+  ["kinh_thai_hoa_bo_nguyen", "VP-129", 0x241a12],
+  ["kinh_huyet_co_bi_kinh", "VP-130", 0x241a12],
+  ["kinh_toa_long_cam_na", "VP-131", 0x241a12],
+  ["kinh_huyet_ti_phuoc_than", "VP-132", 0x241a12],
+  ["kinh_no_dao_bai_khong", "VP-133", 0x241a12],
+  ["kinh_huyet_trao_pha_mach", "VP-134", 0x241a12],
+  ["kinh_bach_cot_hong_nhan", "VP-135", 0x241a12],
+  ["kinh_niep_hon_doat_phat", "VP-136", 0x241a12],
+  ["kinh_loi_hoa_pha_ta_chuong", "VP-137", 0x241a12],
+  ["kinh_chan_hon_loi_phap", "VP-138", 0x241a12],
+  ["kinh_thuc_hon_nhat_chi", "VP-139", 0x241a12],
+  ["kinh_tich_da_phan_anh", "VP-140", 0x241a12],
+  ["kinh_thuc_phat_am_trao", "VP-141", 0x241a12],
+  ["kinh_kho_mach_dan_luu", "VP-142", 0x241a12],
+  ["kinh_giao_can_cung", "VP-143", 0x241a12],
+  ["kinh_han_suong_toa", "VP-144", 0x241a12],
+  ["kinh_bang_phach_than_cham", "VP-145", 0x241a12],
+  ["kinh_loi_am_an", "VP-146", 0x241a12],
+  ["kinh_tu_dien_thoa", "VP-147", 0x241a12],
+  ["kinh_xich_viem", "VP-148", 0x241a12],
+  ["kinh_chu_canh_dao_hong", "VP-149", 0x241a12],
+  ["kinh_hoa_duoc_no", "VP-150", 0x241a12],
+  ["kinh_quy_hoa_phe_hon", "VP-151", 0x241a12],
+  ["kinh_ma_trao_phe_huyet", "VP-152", 0x241a12],
+  ["kinh_phat_hoa_hang_ma", "VP-153", 0x241a12],
+  ["kinh_huyet_mang_pha_giap", "VP-154", 0x241a12],
+  ["kinh_quy_anh_me_tung", "VP-155", 0x241a12],
+  ["kinh_am_phong_quyen_hon", "VP-156", 0x241a12],
+  ["kinh_xich_luyen_doan_hon", "VP-164", 0x241a12],
+  ["kinh_tam_kiem_vo_hinh", "VP-165", 0x241a12],
+  ["kinh_thai_son_ap_dinh", "VP-166", 0x241a12],
+  ["kinh_huyet_ma_thon_thien", "VP-169", 0x241a12],
+  ["kinh_am_hoa_thieu_cot", "VP-170", 0x241a12],
+  ["kinh_huyet_lao_khon_thien", "VP-171", 0x241a12],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -923,7 +957,7 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
     const m = /const KINH_QUYEN_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT)![1]!;
     const rows = [...m.matchAll(/^\s+(kinh_\w+): "(VP-\d+)"/gm)].map((x) => [x[1], x[2]]);
     expect(rows).toEqual(SACH.map(([id, ma]) => [id, ma]));
-    expect(rows.length).toBeGreaterThanOrEqual(59);
+    expect(rows.length).toBe(93);
   });
   it.each(KINH_QUYEN)(
     "%s: bìa + DẤU giữa bìa giữ đúng từng điểm của hình đang dùng (vùng trong bìa, cột 8..17 hàng 6..18)",
