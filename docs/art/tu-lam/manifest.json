@@ -1079,6 +1079,123 @@
         }
       ]
     },
+    "VP-002": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-002/T.png",
+          "chu_thich": "giọt linh dịch lam 24x24: thân giọt bốn tông đầu nhọn phía trên, vệt sáng chéo, đốm sáng; khác dáng viên cầu đỏ của Hồi Huyết Đan; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-003": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-003/T.png",
+          "chu_thich": "hồ lô vàng 24x24: hai bầu bốn tông, nút gỗ, dây đỏ thắt eo; khác dáng viên cầu và giọt; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-004": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-004/T.png",
+          "chu_thich": "viên đan đỏ bậc 2 24x24: cùng viên cầu có cung vân đan của bậc 1, bao trong MỘT vòng vàng; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-005": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-005/T.png",
+          "chu_thich": "giọt linh dịch lam bậc 2 24x24: cùng giọt lam của bậc 1, bao trong MỘT vòng vàng; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-006": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-006/T.png",
+          "chu_thich": "viên đan đỏ bậc 3 24x24: viên cầu đỏ trong vòng vàng NẠM bốn hạt sáng ở bốn góc; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-007": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-007/T.png",
+          "chu_thich": "giọt linh dịch lam bậc 3 24x24: giọt lam trong vòng vàng NẠM bốn hạt sáng ở bốn góc; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-008": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-008/T.png",
+          "chu_thich": "đan hộ đạo bậc 1 24x24: viên đan cam bốn tông, ngọn lửa luyện trên đỉnh, MỘT mũi tên lên vàng; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-009": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-009/T.png",
+          "chu_thich": "đan hộ đạo bậc 2 24x24: viên đan đỏ gạch bốn tông, ngọn lửa luyện trên đỉnh, HAI mũi tên lên vàng; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-010": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-010/T.png",
+          "chu_thich": "đan hộ đạo bậc 3 24x24: viên đan tím bốn tông, ngọn lửa luyện trên đỉnh, BA mũi tên lên vàng; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "VP-079": {
       "phuong_an": [
         {

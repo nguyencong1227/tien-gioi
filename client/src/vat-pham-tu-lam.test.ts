@@ -89,6 +89,15 @@ const CASES = [
   ["han_bang_an", "VP-093", 0x1c3048],
   ["dinh_tam_chung", "VP-115", 0x33260c],
   ["phong_hanh_boi", "VP-112", 0x16302a],
+  ["hoi_linh_dan", "VP-002", 0x0e2248],
+  ["tu_khi_dan", "VP-003", 0x3a2c08],
+  ["dai_hoi_huyet_dan", "VP-004", 0x3a0f0d],
+  ["dai_hoi_linh_dan", "VP-005", 0x0e2248],
+  ["thuong_hoi_huyet_dan", "VP-006", 0x3a0f0d],
+  ["thuong_hoi_linh_dan", "VP-007", 0x0e2248],
+  ["dot_pha_dan", "VP-008", 0x361f0a],
+  ["kinh_chi_dan", "VP-009", 0x2c0f0b],
+  ["duong_anh_dan", "VP-010", 0x210f1f],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -172,7 +181,8 @@ describe("icon vật phẩm tự làm: khung chung", () => {
     (id, _ma, out) => {
       expect(count(moi(id), out)).toBeGreaterThan(30);
       expect(bare(moi(id), out)).toBe(0);
-      expect(tones(moi(id))).toBeGreaterThanOrEqual(tones(cu(id)) + 3);
+      // nhiều tông hơn bản cũ ít nhất 3, hoặc đã đủ 6 tông (đan dược bản cũ vốn nhiều tông do vòng sáng / tia: không đòi hơn nữa)
+      expect(tones(moi(id))).toBeGreaterThanOrEqual(Math.min(tones(cu(id)) + 3, 6));
       expect(sha(moi(id))).not.toBe(sha(cu(id)));
     },
   );
@@ -763,6 +773,116 @@ describe("ngọc bội + pháp bảo tự làm: GIỮ dáng riêng từng món c
     expect(count(moi("xich_diem_an"), 0xfff0d0)).toBeGreaterThanOrEqual(6);
     expect(count(moi("han_bang_an"), 0xfff0d0)).toBe(0);
     expect(count(moi("han_bang_an"), 0xffffff)).toBeGreaterThanOrEqual(12);
+  });
+});
+
+/** Mặt nạ điểm đặc (kể cả viền) dạng chuỗi: so DÁNG, bỏ màu. */
+function maskOf(p: Img): string {
+  let m = "";
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) m += solid(p, x, y) ? "1" : "0";
+  return m;
+}
+/** Hàng đặc cao nhất của hình. */
+function topRow(p: Img): number {
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (solid(p, x, y)) return y;
+  return -1;
+}
+/** Bề rộng đặc của một hàng. */
+function rowWidth(p: Img, y: number): number {
+  let n = 0;
+  for (let x = 0; x < p.w; x++) if (solid(p, x, y)) n++;
+  return n;
+}
+
+describe("đan dược tự làm: phân biệt LOẠI bằng dáng, phân biệt BẬC bằng dấu đếm được (điều kiện của A ở #1861)", () => {
+  it("ba loại đan bậc 1 là ba DÁNG khác nhau khi bỏ màu: viên cầu (huyết), giọt nhọn đầu (linh), hồ lô hai bầu (tụ khí)", () => {
+    const ids = ["hoi_huyet_dan", "hoi_linh_dan", "tu_khi_dan"];
+    expect(new Set(ids.map((id) => maskOf(moi(id)))).size).toBe(3);
+    // bản đang dùng: ba loại CÙNG một viên tròn (chỉ đổi màu)
+    expect(new Set(ids.map((id) => maskOf(cu(id)))).size).toBe(1);
+    // giọt: đỉnh hẹp (<= 3 điểm) rồi phình ra; cầu: đỉnh đã rộng
+    const drop = moi("hoi_linh_dan");
+    expect(rowWidth(drop, topRow(drop))).toBeLessThanOrEqual(3);
+    expect(rowWidth(moi("hoi_huyet_dan"), topRow(moi("hoi_huyet_dan")))).toBeGreaterThanOrEqual(6);
+    // hồ lô: bầu trên NHỎ hơn hẳn bầu dưới (hai bầu chồng nhau), dây đỏ thắt ở chỗ nối, nút gỗ trên đỉnh
+    const g = moi("tu_khi_dan");
+    expect(rowWidth(g, 7)).toBeLessThanOrEqual(rowWidth(g, 15) - 3);
+    expect(rowWidth(g, 3)).toBeLessThanOrEqual(4);
+    expect(count(g, 0xb3261e, [10, 12])).toBeGreaterThanOrEqual(5);
+    expect(count(g, 0x7a5a3a, [2, 3])).toBeGreaterThanOrEqual(2);
+  });
+
+  it.each([
+    ["hoi_linh_dan", "dai_hoi_linh_dan", "thuong_hoi_linh_dan"],
+    ["hoi_huyet_dan", "dai_hoi_huyet_dan", "thuong_hoi_huyet_dan"],
+  ])(
+    "%s -> %s -> %s: bậc 1 không vòng, bậc 2 có vòng vàng, bậc 3 vòng vàng nạm BỐN hạt sáng",
+    (t1, t2, t3) => {
+      const GOLD = 0xd9a520;
+      const GEM = 0xfff3b0;
+      expect(count(moi(t1), GOLD)).toBe(0);
+      expect(count(moi(t2), GOLD)).toBeGreaterThan(30);
+      expect(count(moi(t3), GOLD)).toBeGreaterThan(20);
+      expect(count(moi(t2), GEM)).toBe(0);
+      // bốn hạt 2x2 ở bốn góc phần tư
+      const p = moi(t3);
+      for (const [x0, y0] of [
+        [0, 0],
+        [12, 0],
+        [0, 12],
+        [12, 12],
+      ] as const) {
+        let n = 0;
+        for (let y = y0; y < y0 + 12; y++)
+          for (let x = x0; x < x0 + 12; x++) if (solid(p, x, y) && hexAt(p, x, y) === GEM) n++;
+        expect(n, `góc ${x0},${y0}`).toBe(4);
+      }
+      // vòng bao quanh: có vàng ở cả bốn phía của tâm
+      for (const [x, y] of [
+        [11, 3],
+        [11, 21],
+        [2, 12],
+        [20, 12],
+      ] as const)
+        expect(
+          [hexAt(moi(t2), x, y), hexAt(moi(t2), x + 1, y), hexAt(moi(t2), x, y - 1)],
+          `${x},${y}`,
+        ).toContain(GOLD);
+    },
+  );
+
+  it("giọt lam giữ dáng giọt ở cả ba bậc (đỉnh hẹp nằm TRÊN tâm), không có cung sáng cân giữa (đọc thành miệng cười)", () => {
+    for (const id of ["hoi_linh_dan", "dai_hoi_linh_dan", "thuong_hoi_linh_dan"]) {
+      const p = moi(id);
+      // lam sáng nhất chỉ ở nửa trái-trên; vệt sáng là ba điểm chéo, mỗi hàng một điểm
+      expect(count(p, 0x7fb0f0), id).toBeGreaterThan(6);
+      expect(count(p, 0xbfe0ff), id).toBe(3);
+      expect(longestRun(p, 0xbfe0ff), id).toBe(1);
+    }
+  });
+
+  it.each([
+    ["dot_pha_dan", 1],
+    ["kinh_chi_dan", 2],
+    ["duong_anh_dan", 3],
+  ] as const)(
+    "%s: ngọn lửa luyện trên đỉnh + đúng %i mũi tên lên vàng (đếm theo cột giữa)",
+    (id, tier) => {
+      const p = moi(id);
+      expect(count(p, 0xff8a2a, [1, 8])).toBeGreaterThanOrEqual(8);
+      expect(count(p, 0xffe27a, [3, 8])).toBeGreaterThanOrEqual(3);
+      let tips = 0;
+      for (let y = 9; y < 23; y++) if (solid(p, 12, y) && hexAt(p, 12, y) === 0xfff3b0) tips++;
+      expect(tips).toBe(tier);
+      // mỗi mũi tên rộng 7 điểm: tổng điểm vàng nhạt = 7 x bậc
+      expect(count(p, 0xfff3b0, [9, 22])).toBe(7 * tier);
+    },
+  );
+
+  it("ba đan hộ đạo khác màu thân theo bậc (cam / đỏ gạch / tím) như bản đang dùng", () => {
+    expect(count(moi("dot_pha_dan"), 0xe0953f)).toBeGreaterThan(15);
+    expect(count(moi("kinh_chi_dan"), 0xc8503f)).toBeGreaterThan(15);
+    expect(count(moi("duong_anh_dan"), 0xa655a0)).toBeGreaterThan(15);
   });
 });
 

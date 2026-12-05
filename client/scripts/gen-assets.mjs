@@ -6464,6 +6464,51 @@ const VAT_PHAM_TU_LAM = {
     chu_thich:
       "pháp bảo mặt dây khắc vệt gió 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
   },
+  hoi_linh_dan: {
+    ma: "VP-002",
+    chu_thich:
+      "giọt linh dịch lam 24x24: thân giọt bốn tông đầu nhọn phía trên, vệt sáng chéo, đốm sáng; khác dáng viên cầu đỏ của Hồi Huyết Đan; viền tối",
+  },
+  tu_khi_dan: {
+    ma: "VP-003",
+    chu_thich:
+      "hồ lô vàng 24x24: hai bầu bốn tông, nút gỗ, dây đỏ thắt eo; khác dáng viên cầu và giọt; viền tối",
+  },
+  dai_hoi_huyet_dan: {
+    ma: "VP-004",
+    chu_thich:
+      "viên đan đỏ bậc 2 24x24: cùng viên cầu có cung vân đan của bậc 1, bao trong MỘT vòng vàng; viền tối",
+  },
+  dai_hoi_linh_dan: {
+    ma: "VP-005",
+    chu_thich:
+      "giọt linh dịch lam bậc 2 24x24: cùng giọt lam của bậc 1, bao trong MỘT vòng vàng; viền tối",
+  },
+  thuong_hoi_huyet_dan: {
+    ma: "VP-006",
+    chu_thich:
+      "viên đan đỏ bậc 3 24x24: viên cầu đỏ trong vòng vàng NẠM bốn hạt sáng ở bốn góc; viền tối",
+  },
+  thuong_hoi_linh_dan: {
+    ma: "VP-007",
+    chu_thich:
+      "giọt linh dịch lam bậc 3 24x24: giọt lam trong vòng vàng NẠM bốn hạt sáng ở bốn góc; viền tối",
+  },
+  dot_pha_dan: {
+    ma: "VP-008",
+    chu_thich:
+      "đan hộ đạo bậc 1 24x24: viên đan cam bốn tông, ngọn lửa luyện trên đỉnh, MỘT mũi tên lên vàng; viền tối",
+  },
+  kinh_chi_dan: {
+    ma: "VP-009",
+    chu_thich:
+      "đan hộ đạo bậc 2 24x24: viên đan đỏ gạch bốn tông, ngọn lửa luyện trên đỉnh, HAI mũi tên lên vàng; viền tối",
+  },
+  duong_anh_dan: {
+    ma: "VP-010",
+    chu_thich:
+      "đan hộ đạo bậc 3 24x24: viên đan tím bốn tông, ngọn lửa luyện trên đỉnh, BA mũi tên lên vàng; viền tối",
+  },
 };
 
 /** Lưỡi kiếm chéo dưới-trái -> trên-phải (cùng hướng với icon đang dùng): mặt trên-trái `hi`, mặt dưới-phải `lo`, sống kiếm `spine`; `wide` nới bản lưỡi về phía trên-trái (px). */
@@ -6567,6 +6612,39 @@ function khoiTuHinhDangDung(id) {
       s.set(x, y, dark ? shadeHex(hex, 0.62) : lit ? shadeHex(hex, 1.4) : hex);
     }
   return s;
+}
+
+/** Khối cầu bốn tông sáng từ trên-trái (cùng công thức với viên Hồi Huyết Đan mẫu VP-001): lượng tử hoá, không chuyển màu mịn. `tones` = [tối nhất, tối, chính, sáng]. */
+function cauTuLam(s, cx, cy, r, tones) {
+  for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++)
+    for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+      const dx = (x - cx) / r;
+      const dy = (y - cy) / r;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > 1) continue;
+      const l = -dx * 0.5 - dy * 0.62 + Math.sqrt(1 - d2) * 0.6;
+      s.set(x, y, tones[l > 0.82 ? 3 : l > 0.5 ? 2 : l > 0.12 ? 1 : 0]);
+    }
+}
+
+/** Dấu BẬC của đan hồi phục (đếm được bằng hình, không chỉ màu): bậc 2 (Đại) = vòng vàng bao quanh; bậc 3 (Thượng) = vòng vàng nạm bốn hạt sáng ở bốn góc chéo. */
+function vongBacDanTuLam(s, tier) {
+  if (tier < 2) return;
+  s.ring(11.5, 12, 9.6, 1.1, 0xd9a520);
+  for (const [x, y] of [
+    [5, 5],
+    [6, 4],
+    [4, 6],
+  ])
+    s.set(x, y, 0xffe08a);
+  if (tier < 3) return;
+  for (const [x, y] of [
+    [5, 5],
+    [17, 5],
+    [5, 18],
+    [17, 18],
+  ])
+    s.rect(x, y, 2, 2, 0xfff3b0);
 }
 
 /** Icon vật phẩm tự làm (id lạ thì trả về bản đang dùng để tờ so sánh không vỡ). */
@@ -7130,6 +7208,82 @@ function drawItemIconTuLam(id) {
     }
     s.rect(7, 18, 14, 1, 0x2f5f9a);
     for (const x of [9, 14, 19]) s.set(x, 20, 0xeaf6ff);
+  } else if (id === "dai_hoi_huyet_dan" || id === "thuong_hoi_huyet_dan") {
+    ink = 0x3a0f0d;
+    // Hồi Huyết Đan bậc cao: CÙNG viên cầu đỏ có cung vân đan của bậc 1 (VP-001), nhỏ hơn một chút để lọt trong vòng vàng của bậc
+    cauTuLam(s, 11.5, 12, 6.6, [0x7a1a17, 0xb02a25, 0xd9433b, 0xf0736a]);
+    for (const [x, y] of [
+      [10, 15],
+      [11, 16],
+      [12, 16],
+      [13, 15],
+      [14, 14],
+      [15, 13],
+      [15, 12],
+    ]) {
+      s.set(x, y + 1, 0x7a1a17);
+      s.set(x, y, 0xffb3a6);
+    }
+    s.rect(8, 7, 2, 2, 0xffffff);
+    vongBacDanTuLam(s, id.startsWith("dai_") ? 2 : 3);
+  } else if (id.endsWith("hoi_linh_dan")) {
+    ink = 0x0e2248;
+    // Hồi Linh Đan: GIỌT linh dịch lam (đầu nhọn phía trên), khác DÁNG với viên cầu đỏ của Hồi Huyết Đan; vệt sáng chéo trong thân
+    const tier = id.startsWith("dai_") ? 2 : id.startsWith("thuong_") ? 3 : 1;
+    const r = tier > 1 ? 5.6 : 6.6;
+    const cy = tier > 1 ? 13.6 : 13.4;
+    const tip = tier > 1 ? 4.6 : 2.6;
+    const tones = [0x163a70, 0x1f4b8f, 0x3b7bd9, 0x7fb0f0];
+    s.tri(11.5 - r * 0.86, cy - r * 0.5, 11.5 + r * 0.86, cy - r * 0.5, 11.5, tip, tones[2]);
+    s.tri(11.5, cy - r * 0.4, 11.5 + r * 0.86, cy - r * 0.5, 11.5, tip, tones[1]);
+    s.line(11.2, tip + 1.4, 9, cy - r * 0.7, tones[3], 1);
+    cauTuLam(s, 11.5, cy, r, tones);
+    s.rect(8, Math.round(cy - 3), 2, 2, 0xffffff);
+    // vệt sáng chéo trong thân (KHÔNG vẽ cung cân giữa: đọc thành miệng cười)
+    s.set(14, Math.round(cy) + 1, 0xbfe0ff);
+    s.set(13, Math.round(cy) + 2, 0xbfe0ff);
+    s.set(12, Math.round(cy) + 3, 0xbfe0ff);
+    vongBacDanTuLam(s, tier);
+  } else if (id === "tu_khi_dan") {
+    ink = 0x3a2c08;
+    // Tụ Khí Đan: HỒ LÔ vàng nhỏ (hai bầu, nút gỗ, dây đỏ thắt eo), khác dáng cả viên cầu lẫn giọt; làn khí trắng thoát ở miệng
+    const tones = [0xa68319, 0xcfa52a, 0xe8c547, 0xfff3b0];
+    cauTuLam(s, 11.5, 7.6, 3.6, tones);
+    cauTuLam(s, 11.5, 14.6, 5.8, tones);
+    s.rect(10, 10, 4, 2, 0xb3261e);
+    s.set(10, 10, 0xe0584a);
+    s.set(14, 11, 0xb3261e);
+    s.set(15, 12, 0xb3261e);
+    s.rect(11, 2, 2, 2, 0x7a5a3a);
+    s.set(11, 2, 0xa07a50);
+    s.set(8, 12, 0xffffff);
+    s.set(9, 6, 0xffffff);
+  } else if (id === "dot_pha_dan" || id === "kinh_chi_dan" || id === "duong_anh_dan") {
+    // Đan hộ đạo: viên đan có NGỌN LỬA luyện trên đỉnh; số mũi tên lên vàng = bậc (1 Luyện Khí, 2 Trúc Cơ, 3 Kim Đan) như hình đang dùng, nay có khối bốn tông
+    const tier = id === "dot_pha_dan" ? 1 : id === "kinh_chi_dan" ? 2 : 3;
+    const main = [0xe0953f, 0xc8503f, 0xa655a0][tier - 1];
+    const dark = [0x9a5a1c, 0x7e2a20, 0x5e2a5a][tier - 1];
+    ink = shadeHex(dark, 0.35);
+    s.tri(10, 7.6, 13.6, 7.6, 12.6, 1.6, 0xff8a2a);
+    s.ellipse(11.6, 6.6, 2, 2, 0xff8a2a);
+    s.tri(10.4, 7.6, 13.2, 7.6, 12.2, 3.6, 0xffe27a);
+    s.set(12, 6, 0xffffff);
+    cauTuLam(s, 11.5, 14.6, 6.4, [shadeHex(dark, 0.72), dark, main, shadeHex(main, 1.4)]);
+    s.rect(7, 12, 2, 1, 0xffffff);
+    const top = 14 - (tier - 1) * 1.5;
+    for (let k = 0; k < tier; k++) {
+      const y = Math.round(top + k * 3);
+      for (const [dx, dy] of [
+        [-3, 2],
+        [-2, 1],
+        [-1, 0],
+        [0, -1],
+        [1, 0],
+        [2, 1],
+        [3, 2],
+      ])
+        s.set(12 + dx, y + dy, 0xfff3b0);
+    }
   } else {
     // tho_nhung_bao
     ink = 0x3a3226;
@@ -12281,6 +12435,7 @@ if (xemThu >= 0) {
     ["vat-pham-mau-truoc-sau.png", 10],
     ["trang-bi-kim-dan-truoc-sau.png", 12],
     ["hai-ngoc-boi-phap-bao-truoc-sau.png", 16],
+    ["dan-duoc-truoc-sau.png", 9],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());
