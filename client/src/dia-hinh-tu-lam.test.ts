@@ -137,6 +137,14 @@ describe("bộ ô đường đất sinh từ mặt nạ", () => {
       expect(isDirt(lone, x, y), `góc (${x}, ${y})`).toBe(false);
   });
 
+  it("mặt nạ CHƯA chuẩn (ô chéo là đất nhưng thiếu cạnh kề) ra đúng ô của mặt nạ chuẩn: bản đồ đưa mặt nạ thô nào vào cũng không sinh ô lạ", () => {
+    for (const m of [1, 7, 165, 162]) {
+      const c = canonicalMask(m);
+      expect(c, `mặt nạ ${m} phải là mặt nạ chưa chuẩn`).not.toBe(m);
+      expect(sha(img[`dh-tho-lac_ha-${m}`]!), `${m} -> ${c}`).toBe(sha(tile(c)));
+    }
+  });
+
   it("góc lõm: đủ bốn cạnh nhưng thiếu một ô chéo thì cỏ lấn vào đúng góc đó (và chỉ góc đó)", () => {
     // bit 0 = TL: mặt nạ 255 trừ TL
     const p = tile(255 & ~1);

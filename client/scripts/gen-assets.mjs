@@ -11091,6 +11091,12 @@ if (xemThu >= 0) {
     diaHinhSheet("lac_ha").toPNG(),
   );
   fs.writeFileSync(path.join(dir, "dh-co-lac_ha.png"), drawGrassTuLam("lac_ha").toPNG());
+  // vài mặt nạ CHƯA chuẩn (góc bật nhưng thiếu cạnh kề): phải ra đúng ô của mặt nạ chuẩn tương ứng
+  for (const m of [1, 7, 165, 162])
+    fs.writeFileSync(
+      path.join(dir, `dh-tho-lac_ha-${m}.png`),
+      drawTerrainTileTuLam("lac_ha", m).toPNG(),
+    );
   for (let m = 0; m < 256; m++)
     if (matNaChuan(m) === m)
       fs.writeFileSync(
