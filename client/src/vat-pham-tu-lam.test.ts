@@ -1018,6 +1018,8 @@ describe("trang duyệt: mọi icon tự làm vào manifest thành phương án 
       so_khung: 1,
     });
     expect(String(e.phuong_an[0]!.chu_thich)).not.toMatch(/[\u3400-\u9fff]/);
+    // trang duyệt từ chối chú thích dài quá 200 ký tự (`tools/duyet-do-hoa`): canh ngay ở đây để không lọt tới bước ghép
+    expect(String(e.phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
     const t = decode(fs.readFileSync(path.join(outDir, ma, "T.png")));
     expect(sha(t)).toBe(sha(moi(id)));
     expect(sha(decode(fs.readFileSync(path.join(REPO_TU_LAM, ma, "T.png"))))).toBe(sha(t));

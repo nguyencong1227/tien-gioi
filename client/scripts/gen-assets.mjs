@@ -6512,22 +6512,22 @@ const VAT_PHAM_TU_LAM = {
   phu_hoa_dan: {
     ma: "VP-011",
     chu_thich:
-      "lá phù giấy hệ hoả bậc 1, biểu tượng CẦU LỬA có vệt đuôi (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+      "lá phù giấy hệ hoả bậc 1, biểu tượng CẦU LỬA có vệt đuôi (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + chấm bậc; thêm khối sáng / tối + viền tối",
   },
   phu_hoa_cuonghuyet: {
     ma: "VP-012",
     chu_thich:
-      "lá phù giấy hệ hoả bậc 1, biểu tượng GIỌT HUYẾT bốc lửa (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+      "lá phù giấy hệ hoả bậc 1, biểu tượng GIỌT HUYẾT bốc lửa (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + chấm bậc; thêm khối sáng / tối + viền tối",
   },
   phu_kim_phicham: {
     ma: "VP-013",
     chu_thich:
-      "lá phù giấy hệ kim bậc 2, biểu tượng BA MŨI KIM bay xiên (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+      "lá phù giấy hệ kim bậc 2, biểu tượng BA MŨI KIM bay xiên (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + chấm bậc; thêm khối sáng / tối + viền tối",
   },
   phu_kim_toagia: {
     ma: "VP-014",
     chu_thich:
-      "lá phù giấy hệ kim bậc 2, biểu tượng TẤM GIÁP nứt vỡ (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+      "lá phù giấy hệ kim bậc 2, biểu tượng TẤM GIÁP nứt vỡ (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + chấm bậc; thêm khối sáng / tối + viền tối",
   },
   phu_hoa_lieutiem: {
     ma: "VP-015",
