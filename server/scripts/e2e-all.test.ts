@@ -683,7 +683,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
   describe("shardScripts chia theo CHI PHÍ (nightly 46209511732: Shard 3 quá 30 phút, #1577)", () => {
     const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
     const real = getE2eScripts(realPkg);
-    const N = 5; // số shard của .github/workflows/e2e.yml
+    const N = 6; // số shard của .github/workflows/e2e.yml
     const sharded = (scripts: string[], total: number) =>
       Array.from({ length: total }, (_, i) => shardScripts(scripts, { index: i + 1, total }));
     const loads = (shards: string[][]) => shards.map((sh) => estimatedCostSec(sh));
