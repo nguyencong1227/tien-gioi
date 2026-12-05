@@ -3498,16 +3498,16 @@ function drawMonsterFrameTuLam(id, step) {
       s.set(Math.round(x), 20 + bob, GOLD_L);
     }
     // hai chân bên này (sáng), khoang vàng ở đùi, bàn chân to + vuốt
-    drawBeastLeg(s, 17 + (a ? -1 : 2), 28, 38, 7, 3.6, a ? 1 : 0, MID, MUZZLE);
-    drawBeastLeg(s, 33 + (a ? 2 : -1), 27, 38, 6.4, 3.6, a ? 0 : 1, LIGHT, MUZZLE);
+    drawBeastLeg(s, 17 + (a ? -1 : 2), 30, 38, 6.4, 3.6, a ? 1 : 0, MID, MUZZLE);
+    drawBeastLeg(s, 33 + (a ? 2 : -1), 30, 38, 6, 3.6, a ? 0 : 1, LIGHT, MUZZLE);
     s.rect(15 + (a ? -1 : 2), 33, 4, 1, GOLD);
     s.rect(31 + (a ? 2 : -1), 33, 4, 1, GOLD);
     // đầu to: sọ, trán sẫm, má bạnh sáng, mõm trắng xám, mũi hồng sẫm
     const hy = 19 + (a ? 0 : 1);
-    // tai tròn (vẽ trước để sọ đè lên chân tai), lòng tai sáng
-    s.circle(32.4, hy - 6, 2.6, DARK);
-    s.circle(39, hy - 6.6, 2.6, MID);
-    s.circle(39.2, hy - 6.4, 1.2, MUZZLE);
+    // tai nhọn dựng (vẽ trước để sọ đè lên chân tai), lòng tai sáng
+    s.tri(30, hy - 4, 32, hy - 9, 35, hy - 5, DARK);
+    s.tri(36.4, hy - 5.6, 40, hy - 9.6, 42, hy - 4.6, MID);
+    s.tri(38.8, hy - 6, 40, hy - 8.2, 41, hy - 5.6, BELLY);
     // khe tối sau gáy / dưới hàm: đầu tách khỏi khối vai
     for (let t = 1.75; t <= 3.7; t += 0.06) {
       s.set(37 + Math.cos(t) * 8.2, hy + Math.sin(t) * 8.2, OUT);
@@ -3519,7 +3519,8 @@ function drawMonsterFrameTuLam(id, step) {
     s.ellipse(36.6, hy - 4, 5.4, 2.4, DARK);
     s.ellipse(34.6, hy + 3, 3.6, 3.4, LIGHT);
     s.ellipse(41.4, hy + 2.8, 3.8, 3, BELLY);
-    s.ellipse(42, hy + 4, 3, 1.6, MUZZLE);
+    s.ellipse(42, hy + 4, 3, 1.4, BELLY);
+    s.rect(41, hy + 5, 4, 1, MUZZLE);
     s.rect(44, hy + 1, 2, 2, 0x8a3a3e);
     // vằn trán + vằn má vàng kim
     s.rect(35, hy - 6, 1, 3, GOLD);
