@@ -312,6 +312,70 @@ cmd_rollback() {
 }
 
 # ------------------------------------------------------------------------------
+# Lệnh prune-images: dọn ảnh game CŨ (mỗi thẻ ~620 MB riêng; 15 thẻ cũ từng chiếm ~9 GB làm ổ gốc đầy)
+# MẶC ĐỊNH CHỈ LIỆT KÊ; thêm --yes mới xoá. GIỮ: .current-tag (đang chạy), .last-tag (bản lùi của
+# rollback) và mọi thẻ đang có container dùng. Chỉ đụng thẻ ngữ nghĩa X.Y.Z[-...] của ảnh game:
+# không đụng postgres, ảnh treo (dùng `docker image prune -f`, VAN_HANH 7.3), thẻ lạ như latest.
+# ------------------------------------------------------------------------------
+cmd_prune_images() {
+  local yes=0 arg
+  for arg in "$@"; do
+    case "$arg" in
+      --yes) yes=1 ;;
+      *) echo "[LỖI] Tham số không hợp lệ: $arg (chỉ nhận --yes)" >&2; exit 1 ;;
+    esac
+  done
+  local repo="ghcr.io/nguyencong1227/tien-gioi"
+  local cur_file="$PROD_DIR/.current-tag"
+  if [[ ! -f "$cur_file" ]]; then
+    echo "[LỖI] Không có $cur_file: không biết thẻ nào đang chạy nên KHÔNG dọn gì." >&2
+    exit 1
+  fi
+  local keep=" "
+  # bỏ tiền tố v như `up` / `rollback` (.last-tag sửa tay thành v0.5.5 vẫn giữ đúng thẻ 0.5.5). Cố ý dùng thay thế đầu chuỗi
+  # chứ không dùng cú pháp cắt tiền tố của `up`: ca kiểm tĩnh validateProdSh tìm đúng cú pháp đó để chắc `up` đã chuẩn hoá.
+  add_keep() { local v="${1/#v/}"; [[ -n "$v" && "$keep" != *" $v "* ]] && keep+="$v " || true; }
+  add_keep "$(tr -d '[:space:]' < "$cur_file")"
+  if [[ -f "$PROD_DIR/.last-tag" ]]; then
+    add_keep "$(tr -d '[:space:]' < "$PROD_DIR/.last-tag")"
+  fi
+  # mọi thẻ của ảnh game đang có container (chạy hay đã dừng) dùng
+  local img
+  while IFS= read -r img; do
+    if [[ "$img" == "$repo":* ]]; then add_keep "${img#"$repo":}"; fi
+  done < <(docker_cmd ps -a --format '{{.Image}}' 2>/dev/null || true)
+
+  local old=() tag
+  while IFS= read -r tag; do
+    [[ "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$ ]] || continue
+    [[ "$keep" == *" $tag "* ]] && continue
+    old+=("$tag")
+  done < <(docker_cmd images "$repo" --format '{{.Tag}}' 2>/dev/null || true)
+
+  echo "==> Giữ lại các thẻ:${keep% }"
+  if [[ ${#old[@]} -eq 0 ]]; then
+    echo "==> Không có thẻ ảnh cũ nào để dọn."
+    return 0
+  fi
+  echo "==> Thẻ ảnh cũ (${#old[@]}): ${old[*]}"
+  if [[ "$yes" -ne 1 ]]; then
+    echo "    (Chỉ liệt kê. Thêm --yes để xoá; kéo lại được từ GHCR bằng '$0 up <thẻ>' nếu cần.)"
+    return 0
+  fi
+  local failed=0
+  for tag in "${old[@]}"; do
+    if docker_cmd rmi "$repo:$tag" >/dev/null 2>&1; then
+      echo "  - đã xoá $repo:$tag"
+    else
+      echo "  - [CẢNH BÁO] không xoá được $repo:$tag (đang được dùng?)" >&2
+      failed=$((failed + 1))
+    fi
+  done
+  echo "==> Xong: xoá $(( ${#old[@]} - failed ))/${#old[@]} thẻ."
+  [[ "$failed" -eq 0 ]] || exit 1
+}
+
+# ------------------------------------------------------------------------------
 # Lệnh smoke: kiểm tra nhanh sức khoẻ hệ thống tại chỗ
 # ------------------------------------------------------------------------------
 cmd_smoke() {
@@ -695,6 +759,7 @@ Các lệnh:
   backup            Sao lưu cơ sở dữ liệu PostgreSQL vào $PROD_DIR/backups/
   restore <tệp>     Khôi phục cơ sở dữ liệu từ tệp sao lưu (.sql.gz)
   rollback          Quay lại phiên bản trước đó (được ghi trong .last-tag)
+  prune-images [--yes] Liệt kê (có --yes thì XOÁ) ảnh game cũ, giữ thẻ đang chạy + .last-tag + thẻ có container dùng
   check             Kiểm tra sau triển khai CHỈ ĐỌC (container, /health, /metrics, log 3 phút; không ngắt người chơi)
   smoke             Kiểm tra sức khoẻ server chạy thật (health, metrics, tắt êm < 25s; làm gián đoạn vài giây)
   xoa-tai-khoan <tên> [--yes] Xoá tài khoản người chơi (tự sao lưu + tắt game khi có --yes)
@@ -714,6 +779,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     backup)   cmd_backup "$@" ;;
     restore)  cmd_restore "$@" ;;
     rollback) cmd_rollback "$@" ;;
+    prune-images) cmd_prune_images "$@" ;;
     check)    cmd_check "$@" ;;
     smoke)    cmd_smoke "$@" ;;
     xoa-tai-khoan) cmd_xoa_tai_khoan "$@" ;;
