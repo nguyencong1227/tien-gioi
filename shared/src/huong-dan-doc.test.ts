@@ -44,6 +44,14 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md", () => {
     }
   });
 
+  it("không còn nói bản chạy thật 'có thể chưa có' chương 10 / nút Cánh cửa (bản thật chạy v0.6.0 đã có cả hai)", () => {
+    const text = readDoc();
+    expect(text.match(/chạy thật có thể chưa có[^.\n]*/i)?.[0] ?? null).toBeNull();
+    // mục cánh cửa trời phải nói đúng điều kiện hiện nút (trả nhiệm vụ cuối chương 10), không đổ cho phiên bản
+    const mục = text.slice(text.indexOf("## Ba lựa chọn cuối"));
+    expect(mục.slice(0, 800)).toMatch(/nút chỉ hiện khi bạn đã trả nhiệm vụ cuối chương 10/);
+  });
+
   it("các liên kết nội bộ tới docs/ trỏ tới tệp thật", () => {
     const text = readDoc();
     // Bắt [mô tả](đường-dẫn) — chỉ xét liên kết không phải ảnh (![...]) và không phải liên kết neo thuần (#...)
