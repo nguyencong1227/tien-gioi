@@ -331,17 +331,16 @@ cmd_prune_images() {
     echo "[LỖI] Không có $cur_file: không biết thẻ nào đang chạy nên KHÔNG dọn gì." >&2
     exit 1
   fi
-  local keep=" " t
-  t="$(tr -d '[:space:]' < "$cur_file")"
-  [[ -n "$t" ]] && keep+="$t "
+  local keep=" "
+  add_keep() { [[ -n "$1" && "$keep" != *" $1 "* ]] && keep+="$1 " || true; }
+  add_keep "$(tr -d '[:space:]' < "$cur_file")"
   if [[ -f "$PROD_DIR/.last-tag" ]]; then
-    t="$(tr -d '[:space:]' < "$PROD_DIR/.last-tag")"
-    [[ -n "$t" ]] && keep+="$t "
+    add_keep "$(tr -d '[:space:]' < "$PROD_DIR/.last-tag")"
   fi
   # mọi thẻ của ảnh game đang có container (chạy hay đã dừng) dùng
   local img
   while IFS= read -r img; do
-    [[ "$img" == "$repo":* ]] && keep+="${img#"$repo":} "
+    if [[ "$img" == "$repo":* ]]; then add_keep "${img#"$repo":}"; fi
   done < <(docker_cmd ps -a --format '{{.Image}}' 2>/dev/null || true)
 
   local old=() tag

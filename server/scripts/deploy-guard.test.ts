@@ -739,6 +739,7 @@ fi
       });
       expect(r.code).toBe(0);
       expect(rmiCalls()).not.toContain(`${REPO}:0.5.4`);
+      expect(r.out).toContain("Giữ lại các thẻ: 0.6.0 0.5.5 0.5.4\n"); // mỗi thẻ đúng một lần (0.6.0 vừa là current vừa có container)
       expect(rmiCalls().sort()).toEqual([`${REPO}:0.1.1`, `${REPO}:0.7.0-rc.1`].sort());
     });
 
