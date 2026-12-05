@@ -64,6 +64,8 @@ const CASES = [
   ["tho_ren", "NPC-03"],
   ["lao_dan", "NPC-14"],
   ["lao_phu", "NPC-15"],
+  ["lai_buon", "NPC-05"],
+  ["tran_uy", "NPC-06"],
 ] as const;
 
 let img: Record<string, Img>;
@@ -273,7 +275,7 @@ function boxOf(id: string, hex: number, x0: number, x1: number, y0: number, y1: 
   return n;
 }
 
-describe("năm NPC Lạc Hà là năm hình khác nhau", () => {
+describe("các NPC tự làm là những hình khác nhau", () => {
   it("không NPC nào trùng hình NPC khác (không chỉ đổi màu áo: mỗi người một đầu / râu / đạo cụ)", () => {
     expect(new Set(CASES.map(([id]) => sha(moi(id)))).size).toBe(CASES.length);
     // hộp đạo cụ bên phải (x 26-34) của từng cặp phải khác nhau về HÌNH (mặt nạ đặc), không chỉ về màu
@@ -335,6 +337,53 @@ describe("Lão phù sư Tô Linh Ấn tự làm (NPC-15)", () => {
     expect(boxOf("lao_phu", HAIR15, 14, 15, 21, 25)).toBe(0);
     expect(boxOf("lao_phu", HAIR15, 20, 22, 21, 25)).toBe(0);
     expect(count(moi("lao_phu"), 0xffffff, [12, 15])).toBe(2);
+  });
+});
+
+describe("Lái buôn Mạc Thông tự làm (NPC-05)", () => {
+  it("khung gùi SAU lưng: hai cọc gỗ, cuộn vải đỏ sọc vàng hai bên đầu, hòm hàng bên trái, bầu nước bên phải", () => {
+    expect(boxOf("lai_buon", 0xb8503a, 4, 11, 12, 16)).toBeGreaterThanOrEqual(8);
+    expect(boxOf("lai_buon", 0xb8503a, 25, 31, 12, 16)).toBeGreaterThanOrEqual(8);
+    // cuộn vải nằm SAU đầu: vùng mặt không có màu vải
+    expect(boxOf("lai_buon", 0xb8503a, 13, 23, 10, 18)).toBe(0);
+    expect(boxOf("lai_buon", 0x9c6d44, 2, 9, 18, 25)).toBeGreaterThanOrEqual(10);
+    expect(boxOf("lai_buon", 0xd8a63a, 29, 34, 19, 24)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("lai_buon", WOOD, 5, 8, 8, 12)).toBeGreaterThanOrEqual(2);
+    expect(boxOf("lai_buon", WOOD, 27, 30, 8, 12)).toBeGreaterThanOrEqual(2);
+  });
+
+  it("mũ quả dưa có khuy vàng, ria mép nhưng cằm nhẵn (không râu), tay phải cầm xâu tiền", () => {
+    expect(boxOf("lai_buon", 0xc9a24a, 16, 19, 1, 4)).toBeGreaterThanOrEqual(3);
+    expect(boxOf("lai_buon", 0x49365e, 11, 25, 3, 9)).toBeGreaterThanOrEqual(25); // chỏm mũ = áo tím 0x6b4f8a làm tối 0,68
+    expect(boxOf("lai_buon", 0x241c18, 15, 20, 16, 16)).toBe(6); // ria
+    expect(boxOf("lai_buon", 0x241c18, 15, 21, 18, 24)).toBe(0); // cằm nhẵn
+    expect(boxOf("lai_buon", 0xe6c365, 24, 28, 31, 35)).toBeGreaterThanOrEqual(6);
+    expect(count(moi("lai_buon"), 0xffffff, [12, 15])).toBe(2);
+  });
+});
+
+describe("Trạm úy Lôi Báo tự làm (NPC-06)", () => {
+  it("chống GIÁO dài bên phải: đầu thép nhọn có sống sáng, tua đỏ, cán gỗ tới chân", () => {
+    expect(boxOf("tran_uy", 0xc8d4dc, 27, 34, 2, 9)).toBeGreaterThanOrEqual(8);
+    expect(boxOf("tran_uy", 0xf0f6fa, 30, 30, 3, 8)).toBe(6);
+    expect(boxOf("tran_uy", 0xc03030, 28, 32, 10, 12)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("tran_uy", 0x6e5a3a, 29, 31, 13, 36)).toBeGreaterThanOrEqual(15);
+    // đầu giáo hẹp dần lên đỉnh (nhọn): hàng 3 hẹp hơn hàng 8
+    const width = (y: number) =>
+      boxOf("tran_uy", 0xc8d4dc, 26, 34, y, y) + boxOf("tran_uy", 0xf0f6fa, 26, 34, y, y);
+    expect(width(3)).toBeLessThan(width(8));
+  });
+
+  it("mũ da nẹp thép, da rám, râu ngắn, giáp da ngực có đinh tán + cầu vai", () => {
+    expect(boxOf("tran_uy", 0x5a4630, 11, 25, 3, 13)).toBeGreaterThanOrEqual(30);
+    expect(boxOf("tran_uy", 0x9aa0a8, 12, 23, 9, 9)).toBeGreaterThanOrEqual(8);
+    expect(count(moi("tran_uy"), 0xe0b890)).toBeGreaterThanOrEqual(25);
+    expect(count(moi("tran_uy"), 0xedcfae)).toBe(0);
+    expect(boxOf("tran_uy", 0x241c18, 14, 22, 17, 20)).toBeGreaterThanOrEqual(10); // râu ngắn
+    expect(boxOf("tran_uy", 0x241c18, 15, 21, 23, 26)).toBe(0); // không chấm ngực
+    expect(boxOf("tran_uy", 0xd8dee4, 14, 21, 23, 23)).toBeGreaterThanOrEqual(2); // đinh tán
+    expect(boxOf("tran_uy", 0x6e5a3a, 8, 13, 18, 22)).toBeGreaterThanOrEqual(6); // cầu vai trái
+    expect(count(moi("tran_uy"), 0xffffff, [12, 15])).toBe(2);
   });
 });
 
