@@ -32,7 +32,9 @@ docker_cmd() {
 
 cleanup() {
   echo "  - Dọn dẹp container tạm $TEST_CONTAINER..."
-  docker_cmd rm -f "$TEST_CONTAINER" >/dev/null 2>&1 || true
+  # -v: xoá cả VOLUME ẨN DANH của ảnh postgres (VOLUME /var/lib/postgresql/data); thiếu -v thì mỗi lượt chạy hằng tuần rò ~48 MB
+  # (đã gặp 05/12/2026: 10 volume mồ côi ~513 MB trên ổ gốc đang đầy)
+  docker_cmd rm -f -v "$TEST_CONTAINER" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
