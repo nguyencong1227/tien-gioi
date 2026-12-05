@@ -903,14 +903,15 @@ describe("nguyên liệu tự làm (VP-116..128, 160..163, 167, 168)", () => {
       let lo = 24;
       let hi = -1;
       for (let x = 0; x < 24; x++)
-        if (solid(p, x, y)) {
+        if (solid(p, x, y) && hexAt(p, x, y) !== 0x1f1810) {
           lo = Math.min(lo, x);
           hi = Math.max(hi, x);
         }
       return hi - lo + 1;
     };
-    expect(ext(7)).toBeGreaterThan(ext(12) + 3);
-    expect(ext(17)).toBeGreaterThan(ext(12) + 3);
+    // bề ngang THÂN (không tính viền): hàng có chân (8 = chân trước, 17 = chân sau) rộng hơn eo (hàng 12) từ 4 px
+    expect(ext(8)).toBeGreaterThanOrEqual(ext(12) + 4);
+    expect(ext(17)).toBeGreaterThanOrEqual(ext(12) + 4);
     const S = 0x241e20;
     expect(count(p, S)).toBeGreaterThanOrEqual(24);
     expect(longestRun(p, S)).toBeLessThanOrEqual(3);
