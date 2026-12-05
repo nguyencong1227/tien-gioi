@@ -6,6 +6,8 @@
 import Phaser from "phaser";
 import { FX_FRAMES, type FxFrame } from "./recipes";
 import { FX_CHARS, glyphUvs, layoutGlyphGrid } from "./glyphs";
+import { fxTuLam } from "./fx-variant";
+import { hatTuLamRgba } from "./hat-tu-lam";
 
 export const FX_ATLAS_KEY = "fx-atlas";
 export const FX_FONT_KEY = "fx-font";
@@ -89,13 +91,24 @@ const DRAWERS: Record<FxFrame, Draw> = {
     ]),
 };
 
-/** Dựng atlas hạt (một lần cho mỗi game). */
-export function ensureFxAtlas(scene: Phaser.Scene): void {
+/**
+ * Dựng atlas hạt (một lần cho mỗi game). `tuLam` (mặc định theo `?fx=tulam`, TẮT): năm khung có bản tự làm (`hat-tu-lam.ts`) được ghi thẳng bằng điểm ảnh và texture
+ * lọc `NEAREST`; khung không có bản tự làm (`smoke`) và TOÀN BỘ đường TẮT đi đúng mã cũ, không đổi một lệnh vẽ nào.
+ */
+export function ensureFxAtlas(scene: Phaser.Scene, tuLam: boolean = fxTuLam()): void {
   if (scene.textures.exists(FX_ATLAS_KEY)) return;
   const tex = scene.textures.createCanvas(FX_ATLAS_KEY, FRAME_PX * FX_FRAMES.length, FRAME_PX);
   if (!tex) throw new Error("Không tạo được texture atlas hạt");
   const ctx = tex.getContext();
   FX_FRAMES.forEach((name, i) => {
+    const rgba = tuLam ? hatTuLamRgba(name) : null;
+    if (rgba) {
+      const im = ctx.createImageData(FRAME_PX, FRAME_PX);
+      im.data.set(rgba);
+      ctx.putImageData(im, i * FRAME_PX, 0);
+      tex.add(name, 0, i * FRAME_PX, 0, FRAME_PX, FRAME_PX);
+      return;
+    }
     ctx.save();
     ctx.translate(i * FRAME_PX, 0);
     ctx.beginPath();
@@ -106,6 +119,8 @@ export function ensureFxAtlas(scene: Phaser.Scene): void {
     tex.add(name, 0, i * FRAME_PX, 0, FRAME_PX, FRAME_PX);
   });
   tex.refresh();
+  // nét cứng chỉ còn cứng khi không bị lọc tuyến tính lúc phóng / thu; CHỈ texture này, chỉ khi bật (nhân vật / cảnh không đổi)
+  if (tuLam) tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 
 const CELL_W = 48;
