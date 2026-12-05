@@ -119,6 +119,73 @@ const CASES = [
     markMin: 50,
     tonesMin: 10,
   },
+  // Sáu sói Lang Hoang (Q-13..18): CÙNG khung 48 x 44 và dáng Hàn Lang tự làm, khác nhau ở bảng màu / bờm / dấu trán; bản cũ có quầng mắt bán trong pha lên đầu (tông giả) nên so số tông tuyệt đối
+  // Dã Lang: dấu hiệu là chỏm lông ngắn màu rơm
+  {
+    id: "da_lang",
+    size: 48,
+    h: 44,
+    out: 0x211c14,
+    eye: 0xffc94c,
+    mark: 0xc8b48a,
+    markMin: 24,
+    tonesMin: 10,
+  },
+  // Hắc Phong Lang: dấu hiệu là sống sáng của các lưỡi gió
+  {
+    id: "hac_phong_lang",
+    size: 48,
+    h: 44,
+    out: 0x121519,
+    eye: 0xa8f0ff,
+    mark: 0xf2f7fb,
+    markMin: 34,
+    tonesMin: 13,
+  },
+  // Huyết Nguyệt Lang: dấu hiệu là gai bờm đỏ
+  {
+    id: "huyet_nguyet_lang",
+    size: 48,
+    h: 44,
+    out: 0x0d0608,
+    eye: 0xff4a4a,
+    mark: 0x8a2a2a,
+    markMin: 35,
+    tonesMin: 13,
+  },
+  // Xích Diễm Lang: dấu hiệu là lớp lửa cam của bờm
+  {
+    id: "xich_diem_lang",
+    size: 48,
+    h: 44,
+    out: 0x2a0f0a,
+    eye: 0xffe066,
+    mark: 0xff9a3c,
+    markMin: 42,
+    tonesMin: 12,
+  },
+  // Thương Nguyệt Lang: dấu hiệu là gai bờm bạc màu
+  {
+    id: "thuong_nguyet_lang",
+    size: 48,
+    h: 44,
+    out: 0x182925,
+    eye: 0xe8f4a0,
+    mark: 0xb8d8cc,
+    markMin: 50,
+    tonesMin: 12,
+  },
+  // Ngân Nguyệt Lang: dấu hiệu là gai bờm + chóp đuôi trắng tinh
+  {
+    id: "ngan_nguyet_lang",
+    size: 48,
+    h: 44,
+    out: 0x2e2b36,
+    eye: 0xc8b0ff,
+    mark: 0xffffff,
+    markMin: 55,
+    tonesMin: 11,
+  },
   // Phong Nha: dấu hiệu là mỏ + vuốt vàng kim; bản cũ có quầng mắt bán trong pha lên đầu (tông giả) nên so số tông tuyệt đối
   {
     id: "phong_nha",
@@ -162,6 +229,16 @@ const CASES = [
     mark: 0xcfeeff,
     markMin: 350,
     tonesMin: 14,
+  },
+  // Linh Hư Yêu Vương (TRÙM bí cảnh, T-04): dấu hiệu là sừng + vuốt + chóp đuôi ngà
+  {
+    id: "yeu_vuong",
+    size: 72,
+    out: 0x1a0c28,
+    eye: 0xffd24c,
+    mark: 0xe8d9f5,
+    markMin: 100,
+    tonesMin: 0,
   },
   // Hắc Giao (TRÙM, T-02): khung 80 x 72; dấu hiệu là vảy + vây ánh lam
   {
@@ -292,6 +369,89 @@ describe("nét riêng B góp ý ở #1842", () => {
       const n = mist(img[`suong_ho-moi-${s}`]!);
       expect(n, `nhịp ${s}`).toBeGreaterThanOrEqual(40);
       expect(n).toBeGreaterThan(mist(img[`suong_ho-cu-${s}`]!) * 2);
+    }
+  });
+});
+
+describe("sáu sói Lang Hoang (Q-13..18): cùng dáng, mỗi loài một nét riêng", () => {
+  const WOLVES = [
+    "han_lang",
+    "da_lang",
+    "hac_phong_lang",
+    "huyet_nguyet_lang",
+    "xich_diem_lang",
+    "thuong_nguyet_lang",
+    "ngan_nguyet_lang",
+  ] as const;
+  /** Số điểm thân đúng màu `hex` thoả `where`, và cột nhỏ nhất của chúng. */
+  const pick = (p: Img, hex: number, where: (x: number, y: number) => boolean = () => true) => {
+    let n = 0;
+    let minX = p.w;
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < p.w; x++)
+        if (solid(p, x, y) && hexAt(p, x, y) === hex && where(x, y)) {
+          n++;
+          if (x < minX) minX = x;
+        }
+    return { n, minX };
+  };
+  const body = (p: Img) => {
+    let k = 0;
+    for (let i = 3; i < p.data.length; i += 4) if (p.data[i] === 255) k++;
+    return k;
+  };
+
+  it("bảy loài sói (kể cả Hàn Lang) đôi một KHÁC hình ở cả hai nhịp", () => {
+    for (const s of [0, 1]) {
+      const seen = new Set(WOLVES.map((id) => sha(img[`${id}-moi-${s}`]!)));
+      expect(seen.size, `nhịp ${s}`).toBe(WOLVES.length);
+    }
+  });
+
+  it("Hắc Phong Lang: lưỡi gió RẠP VỀ SAU (chóp vươn tới x <= 12, xa hơn hẳn gai dựng của Hàn Lang), mỗi lưỡi có sống sáng", () => {
+    for (const s of [0, 1]) {
+      const wind = pick(img[`hac_phong_lang-moi-${s}`]!, 0xf2f7fb, (_x, y) => y < 21);
+      expect(wind.n, `nhịp ${s}`).toBeGreaterThanOrEqual(34);
+      expect(wind.minX, `nhịp ${s}`).toBeLessThanOrEqual(12);
+      const spike = pick(img[`han_lang-moi-${s}`]!, 0xe6f6ff, (x, y) => y < 21 && x > 10);
+      expect(spike.minX).toBeGreaterThan(wind.minX + 2);
+    }
+  });
+
+  it("Xích Diễm Lang: bờm lửa HAI lớp (cam ngoài, vàng trong) và lay theo nhịp (lõi vàng đổi chỗ giữa hai nhịp)", () => {
+    const core = (s: number) => {
+      const p = img[`xich_diem_lang-moi-${s}`]!;
+      const at: string[] = [];
+      for (let y = 0; y < 21; y++)
+        for (let x = 0; x < p.w; x++)
+          if (solid(p, x, y) && hexAt(p, x, y) === 0xffd36b) at.push(`${x},${y}`);
+      return at;
+    };
+    for (const s of [0, 1]) {
+      expect(core(s).length, `lõi, nhịp ${s}`).toBeGreaterThanOrEqual(20);
+      expect(pick(img[`xich_diem_lang-moi-${s}`]!, 0xff9a3c).n).toBeGreaterThanOrEqual(42);
+    }
+    expect(core(0).join(" ")).not.toBe(core(1).join(" "));
+  });
+
+  it("dấu trán: trăng khuyết đỏ của Huyết Nguyệt Lang, trăng khuyết tím của Ngân Nguyệt Lang, sẹo của Thương Nguyệt Lang (đều ở vùng đầu x >= 30); Dã Lang không có dấu", () => {
+    for (const s of [0, 1]) {
+      const head = (x: number) => x >= 30;
+      // mắt cùng màu đỏ chiếm 3 điểm: phải có thêm trăng khuyết
+      expect(pick(img[`huyet_nguyet_lang-moi-${s}`]!, 0xff4a4a, head).n).toBeGreaterThanOrEqual(7);
+      expect(pick(img[`ngan_nguyet_lang-moi-${s}`]!, 0x7a5ad0, head).n).toBeGreaterThanOrEqual(4);
+      expect(pick(img[`thuong_nguyet_lang-moi-${s}`]!, 0x3a5a52, head).n).toBeGreaterThanOrEqual(4);
+      for (const hex of [0xff4a4a, 0x7a5ad0, 0x3a5a52])
+        expect(pick(img[`da_lang-moi-${s}`]!, hex).n).toBe(0);
+    }
+  });
+
+  it("Thương Nguyệt Lang là sói GIÀ LỚN: thân nhiều điểm hơn Ngân Nguyệt Lang (cùng dạng bờm gai) ít nhất 20 điểm; Dã Lang (chỏm lông thấp) nhỏ nhất đàn", () => {
+    for (const s of [0, 1]) {
+      const n = (id: string) => body(img[`${id}-moi-${s}`]!);
+      expect(n("thuong_nguyet_lang")).toBeGreaterThanOrEqual(n("ngan_nguyet_lang") + 20);
+      for (const id of WOLVES)
+        if (id !== "da_lang") expect(n(id), id).toBeGreaterThan(n("da_lang"));
     }
   });
 });
@@ -487,6 +647,94 @@ describe("trùm Thiên Hàn Vương (T-03)", () => {
   });
 });
 
+describe("trùm Linh Hư Yêu Vương (T-04)", () => {
+  const runs = (p: Img, y: number, x0: number, x1: number) => {
+    let n = 0;
+    let prev = false;
+    for (let x = x0; x <= x1; x++) {
+      const c = solid(p, x, y);
+      if (c && !prev) n++;
+      prev = c;
+    }
+    return n;
+  };
+  const count2 = (p: Img, hex: number, where: (x: number, y: number) => boolean) => {
+    let n = 0;
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < p.w; x++)
+        if (solid(p, x, y) && hexAt(p, x, y) === hex && where(x, y)) n++;
+    return n;
+  };
+
+  it("hai sừng ngà dài tách rời nhau trên đỉnh đầu (mọi hàng y 6-12 cắt đúng hai sừng), hai nanh trắng dưới hàm", () => {
+    for (const s of [0, 1]) {
+      const p = img[`yeu_vuong-moi-${s}`]!;
+      for (let y = 6 + s; y <= 12 + s; y += 2)
+        expect(runs(p, y, 30, 66), `nhịp ${s}, hàng ${y}`).toBe(2);
+      expect(count2(p, 0xe8d9f5, (x, y) => y <= 20 && x >= 30)).toBeGreaterThanOrEqual(55);
+      expect(count2(p, 0xffffff, (x, y) => y >= 30 && y <= 40 && x >= 46)).toBeGreaterThanOrEqual(
+        16,
+      );
+    }
+  });
+
+  it("đứng trên chân: sát đất có ít nhất hai cụm chân rời nhau (hở bụng), thấy cả chân gần lẫn chân xa sẫm hơn", () => {
+    for (const s of [0, 1]) {
+      const p = img[`yeu_vuong-moi-${s}`]!;
+      for (const y of [54, 56])
+        expect(runs(p, y, 8, 64), `nhịp ${s}, hàng ${y}`).toBeGreaterThanOrEqual(2);
+      expect(
+        count2(p, 0x5b2a8c, (_x, y) => y === 55),
+        `chân gần, nhịp ${s}`,
+      ).toBeGreaterThanOrEqual(8);
+      expect(
+        count2(p, 0x3d1b5c, (_x, y) => y === 55),
+        `chân xa, nhịp ${s}`,
+      ).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it("thân là MỘT khối liền; đốm ma khí quanh chân bán trong (>= 60 điểm tím bán trong ở y 50-71), không đốm nào đục", () => {
+    for (const s of [0, 1]) {
+      const p = img[`yeu_vuong-moi-${s}`]!;
+      const seen = new Uint8Array(p.w * p.h);
+      let comps = 0;
+      for (let y = 0; y < p.h; y++)
+        for (let x = 0; x < p.w; x++) {
+          if (!solid(p, x, y) || seen[y * p.w + x]) continue;
+          comps++;
+          const st = [x, y];
+          seen[y * p.w + x] = 1;
+          while (st.length) {
+            const cy = st.pop()!;
+            const cx = st.pop()!;
+            for (const [dx, dy] of [
+              [1, 0],
+              [-1, 0],
+              [0, 1],
+              [0, -1],
+            ] as const) {
+              const nx = cx + dx;
+              const ny = cy + dy;
+              if (nx < 0 || ny < 0 || nx >= p.w || ny >= p.h) continue;
+              if (!solid(p, nx, ny) || seen[ny * p.w + nx]) continue;
+              seen[ny * p.w + nx] = 1;
+              st.push(nx, ny);
+            }
+          }
+        }
+      expect(comps, `nhịp ${s}`).toBe(1);
+      let wisp = 0;
+      for (let y = 50; y < p.h; y++)
+        for (let x = 0; x < p.w; x++) {
+          const i = (y * p.w + x) * 4;
+          if (p.data[i + 3]! > 0 && p.data[i + 3]! < 255 && p.data[i + 2]! > 150) wisp++;
+        }
+      expect(wisp, `ma khí, nhịp ${s}`).toBeGreaterThanOrEqual(60);
+    }
+  });
+});
+
 describe("lệnh xem thử", () => {
   it("tất định: chạy lại ra đúng từng byte điểm ảnh (không Math.random / ngày giờ)", () => {
     const again = render();
@@ -514,6 +762,12 @@ describe("lệnh xem thử", () => {
       "phong_nha",
       "cot_tuong",
       "doc_tuoc",
+      "da_lang",
+      "hac_phong_lang",
+      "huyet_nguyet_lang",
+      "xich_diem_lang",
+      "thuong_nguyet_lang",
+      "ngan_nguyet_lang",
     ];
     const cols = 14 + ids.length;
     expect([p.w, p.h]).toEqual([cols * CELL * 2, CELL * 4 + CELL * 8]);
@@ -589,9 +843,16 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     ["Q-08", "phong_nha", 44],
     ["Q-09", "cot_tuong", 56],
     ["Q-10", "doc_tuoc", 36],
+    ["Q-13", "da_lang", 48],
+    ["Q-14", "hac_phong_lang", 48],
+    ["Q-15", "huyet_nguyet_lang", 48],
+    ["Q-16", "xich_diem_lang", 48],
+    ["Q-17", "thuong_nguyet_lang", 48],
+    ["Q-18", "ngan_nguyet_lang", 48],
     ["T-01", "mang", 64],
     ["T-02", "hac_giao", 80],
     ["T-03", "thien_han_vuong", 88],
+    ["T-04", "yeu_vuong", 72],
   ] as const)(
     "%s: dải ngang 2 khung cỡ thật, đúng hai nhịp của bản tự làm, nền trong suốt",
     (ma, id, size) => {
@@ -650,9 +911,16 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-08",
       "Q-09",
       "Q-10",
+      "Q-13",
+      "Q-14",
+      "Q-15",
+      "Q-16",
+      "Q-17",
+      "Q-18",
       "T-01",
       "T-02",
       "T-03",
+      "T-04",
       "X-99",
     ]);
   });
@@ -672,9 +940,16 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-08",
       "Q-09",
       "Q-10",
+      "Q-13",
+      "Q-14",
+      "Q-15",
+      "Q-16",
+      "Q-17",
+      "Q-18",
       "T-01",
       "T-02",
       "T-03",
+      "T-04",
     ]) {
       expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
       expect(
