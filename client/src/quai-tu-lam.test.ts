@@ -119,6 +119,16 @@ const CASES = [
     markMin: 50,
     tonesMin: 10,
   },
+  // Phong Nha: dấu hiệu là mỏ + vuốt vàng kim; bản cũ có quầng mắt bán trong pha lên đầu (tông giả) nên so số tông tuyệt đối
+  {
+    id: "phong_nha",
+    size: 44,
+    out: 0x1d2029,
+    eye: 0xffe066,
+    mark: 0xe8c25a,
+    markMin: 22,
+    tonesMin: 8,
+  },
   // Độc Thiềm: dấu hiệu là mụn độc xanh trên lưng
   {
     id: "doc_thiem",
@@ -257,7 +267,16 @@ describe("lệnh xem thử", () => {
   it("tờ CỠ THẬT (#1842): 14 NPC + mọi quái tự làm trên ô cỏ / ô đá, khối x1 rồi khối x2; hàng dưới mỗi nền là bản TỰ LÀM đúng từng điểm thân", () => {
     const p = img["co-that-npc-quai"]!;
     const CELL = 48;
-    const ids = ["tho", "lang", "ho", "suong_ho", "thach_quy", "doc_thiem", "han_lang"];
+    const ids = [
+      "tho",
+      "lang",
+      "ho",
+      "suong_ho",
+      "thach_quy",
+      "doc_thiem",
+      "han_lang",
+      "phong_nha",
+    ];
     const cols = 14 + ids.length;
     expect([p.w, p.h]).toEqual([cols * CELL * 2, CELL * 4 + CELL * 8]);
     ids.forEach((id, k) => {
@@ -329,6 +348,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     ["Q-05", "thach_quy", 48],
     ["Q-06", "doc_thiem", 40],
     ["Q-07", "han_lang", 48],
+    ["Q-08", "phong_nha", 44],
   ] as const)(
     "%s: dải ngang 2 khung cỡ thật, đúng hai nhịp của bản tự làm, nền trong suốt",
     (ma, id, size) => {
@@ -384,6 +404,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-05",
       "Q-06",
       "Q-07",
+      "Q-08",
       "X-99",
     ]);
   });
@@ -392,7 +413,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     const repo = JSON.parse(
       fs.readFileSync(path.join(REPO_DIR, "manifest.json"), "utf-8"),
     ) as Manifest;
-    for (const ma of ["Q-01", "Q-02", "Q-03", "Q-04", "Q-05", "Q-06", "Q-07"]) {
+    for (const ma of ["Q-01", "Q-02", "Q-03", "Q-04", "Q-05", "Q-06", "Q-07", "Q-08"]) {
       expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
       expect(
         fs

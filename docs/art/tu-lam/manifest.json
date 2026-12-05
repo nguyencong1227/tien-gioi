@@ -299,6 +299,19 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "Q-08": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-08/T.png",
+          "chu_thich": "chim săn lông thép bạc xám 44x44: ba lông cánh dựng như lưỡi dao có sống sáng, mào gáy nhọn, mỏ quặp + vuốt vàng kim, mắt vàng dưới mày tối, vệt gió sau cánh, viền tối; hai nhịp (cánh nhấp, chân đổi)",
+          "co_goc": [44, 44],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }

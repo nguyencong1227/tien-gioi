@@ -3624,6 +3624,75 @@ function drawMonsterFrameTuLam(id, step) {
     outlineBody(s, OUT);
     return s;
   }
+  if (id === "phong_nha") {
+    // Phong Nha (44x44): chim săn lông thép bạc xám nhìn sang phải, ba lông cánh dựng như lưỡi dao có sống sáng, mào gáy nhọn, mỏ quặp + vuốt vàng kim, mắt vàng dưới mày tối, vệt gió sau cánh
+    const OUT = 0x1d2029;
+    const DARK = 0x6a707c;
+    const MID = 0x9aa0ab;
+    const LIGHT = 0xc9ccd6;
+    const WHITE = 0xeef0f4;
+    const GOLD = 0xe8c25a;
+    const GOLD_D = 0xb08a2a;
+    const s = new Surface(44, 44);
+    s.ellipse(22, 38, 14, 4, 0x000000, 65);
+    const wy = a ? -1 : 1;
+    const sh = a ? -1 : 1;
+    // vệt gió mờ sau cánh (vẽ trước thân để không pha màu lên viền)
+    s.line(1, 13 + wy, 7, 13 + wy, WHITE, 1, 130);
+    s.line(2, 19 - wy, 6, 19 - wy, WHITE, 1, 110);
+    s.line(1, 25 + wy, 5, 25 + wy, WHITE, 1, 90);
+    // cánh bên kia (tối) + đuôi hai lưỡi
+    s.tri(12, 23 + bob, 9, 8 + wy, 21, 19 + bob, DARK);
+    s.tri(5, 31 - wy, 15, 25 + bob, 15, 33 + bob, DARK);
+    s.tri(8, 35, 16, 29 + bob, 17, 34 + bob, MID);
+    s.line(6, 31 - wy, 14, 27 + bob, LIGHT, 1);
+    // chân: ống vàng, bàn vuốt xoè (chân bên kia sẫm hơn, lệch pha)
+    s.rect(18 + sh, 31, 2, 5, GOLD_D);
+    s.rect(16 + sh, 36, 6, 1, GOLD_D);
+    s.rect(24 - sh, 31, 2, a ? 4 : 5, GOLD);
+    s.rect(22 - sh, a ? 35 : 36, 7, 1, GOLD);
+    // thân: lưng sẫm, ngực sáng có vảy lông
+    s.ellipse(22, 24 + bob, 10, 7.4, MID);
+    s.ellipse(17, 20.6 + bob, 6, 3, DARK);
+    s.ellipse(25.4, 25.6 + bob, 6.4, 5.6, LIGHT);
+    s.ellipse(26.4, 26.8 + bob, 4, 3.4, WHITE);
+    for (const [x, y] of [
+      [23, 25],
+      [26, 24],
+      [28, 27],
+      [24, 28],
+      [27, 29],
+    ]) {
+      s.set(x, y + bob, MID);
+      s.set(x + 1, y + 1 + bob, MID);
+    }
+    // cánh bên này: ba lông lưỡi dao xoè như quạt, mép trước có sống sáng, khe tối giữa các lông
+    s.tri(12, 25 + bob, 8, 7 + wy, 19, 20 + bob, MID);
+    s.tri(15, 23 + bob, 14, 4 + wy, 23, 19 + bob, LIGHT);
+    s.tri(19, 21 + bob, 21, 6 + wy, 26, 19 + bob, WHITE);
+    s.line(12, 24 + bob, 8.4, 9 + wy, WHITE, 1);
+    s.line(15.4, 22 + bob, 14.4, 6 + wy, WHITE, 1);
+    s.line(18, 21 + bob, 14.6, 8 + wy, DARK, 1);
+    s.line(22, 20 + bob, 20.6, 9 + wy, MID, 1);
+    // cổ + đầu, mào gáy nhọn, đỉnh đầu sẫm
+    const hy = 16 + (a ? 0 : 1);
+    s.ellipse(28.6, hy + 4, 4.4, 5, LIGHT);
+    s.tri(27, hy - 3, 24.6, hy - 8, 30, hy - 4, DARK);
+    s.tri(28.6, hy - 4, 28, hy - 9.4, 31.4, hy - 4.6, MID);
+    s.circle(31.4, hy, 5.2, LIGHT);
+    s.ellipse(30.4, hy - 3, 4, 1.8, MID);
+    s.ellipse(32, hy + 3, 3, 1.4, WHITE);
+    // mỏ quặp vàng kim, đầu mỏ sẫm
+    s.tri(35, hy - 2.4, 41, hy + 1.6, 35, hy + 3, GOLD);
+    s.tri(38.6, hy + 1, 41, hy + 1.6, 39.4, hy + 5, GOLD_D);
+    s.set(37, hy - 1, GOLD_D);
+    // mắt vàng dưới mày tối
+    s.rect(31, hy - 2, 4, 1, OUT);
+    s.rect(32, hy - 1, 2, 2, 0xffe066);
+    s.set(33, hy, OUT);
+    outlineBody(s, OUT);
+    return s;
+  }
   if (id === "thach_quy") {
     // Thạch Quy (48x48): rùa đá chậm và dày, mai vòm chia mảng có rêu phủ, vành mai sáng, yếm vàng đất, chân trụ ngắn, đầu thò ra phía phải có mảng đá trên trán, mắt vàng đục
     const OUT = 0x1e2620;
@@ -3914,6 +3983,7 @@ const QUAI_TU_LAM = {
   thach_quy: "Q-05",
   doc_thiem: "Q-06",
   han_lang: "Q-07",
+  phong_nha: "Q-08",
 };
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
@@ -9310,6 +9380,7 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "Q-08": "2026-12-05",
   "Q-07": "2026-12-05",
   "Q-06": "2026-12-05",
   "Q-05": "2026-12-05",
@@ -9350,6 +9421,11 @@ const NHAN_VAT_TU_LAM = [
   },
 ];
 const TU_LAM_GHI_CHU = {
+  phong_nha: {
+    doi_tuong: "Phong Nha",
+    chu_thich:
+      "chim săn lông thép bạc xám 44x44: ba lông cánh dựng như lưỡi dao có sống sáng, mào gáy nhọn, mỏ quặp + vuốt vàng kim, mắt vàng dưới mày tối, vệt gió sau cánh, viền tối; hai nhịp (cánh nhấp, chân đổi)",
+  },
   han_lang: {
     doi_tuong: "Hàn Lang",
     chu_thich:
