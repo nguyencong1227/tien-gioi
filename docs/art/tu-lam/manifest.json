@@ -1047,6 +1047,58 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "VP-001": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-001/T.png",
+          "chu_thich": "viên đan đỏ 24x24: khối cầu bốn tông sáng từ trên-trái, vân mây xoáy khắc nổi, đốm sáng, vành hắt sáng dưới; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-079": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-079/T.png",
+          "chu_thich": "kiếm gỗ khảm nanh sói 24x24: lưỡi hai mặt sáng / tối theo sống kiếm, mũi nhọn, chắn kiếm là hai nanh ngà, chuôi quấn dây, đầu chuôi nanh; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-080": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-080/T.png",
+          "chu_thich": "bùa xâu nanh sói 24x24: thẻ đá vát góc ba tông, linh văn lam (nét trừu tượng, không chữ), dây đỏ thắt nút, hai nanh ngà xâu hai bên, tua đỏ; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-081": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-081/T.png",
+          "chu_thich": "áo lông Linh Thố 24x24: thân + hai tay áo xoè ba tông, nếp gấp, cổ chữ Y và đai lục, viền lông trắng ở cổ tay và gấu; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }

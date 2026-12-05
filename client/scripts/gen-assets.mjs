@@ -6270,6 +6270,216 @@ function caySheet(ids, k = 6) {
   return scaleUp(sheet, k);
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Icon vật phẩm TỰ LÀM (#1828, 2D-4): MẪU phong cách, bốn icon 24x24 (một viên đan + bộ trang bị I: kiếm, phù, áo). Cùng cỡ, cùng bóng đổ dưới chân với `drawItemIcon`;
+// khác ở: khối có ba tông (sáng từ trên-trái), viền tối 1 px tách khỏi nền ô túi lẫn nền cỏ, chi tiết đúng lời mô tả vật phẩm. CHƯA thay hình thật: chỉ là phương án T ở trang duyệt.
+const VAT_PHAM_TU_LAM = {
+  hoi_huyet_dan: {
+    ma: "VP-001",
+    chu_thich:
+      "viên đan đỏ 24x24: khối cầu bốn tông sáng từ trên-trái, vân mây xoáy khắc nổi, đốm sáng, vành hắt sáng dưới; viền tối",
+  },
+  lang_nha_kiem: {
+    ma: "VP-079",
+    chu_thich:
+      "kiếm gỗ khảm nanh sói 24x24: lưỡi hai mặt sáng / tối theo sống kiếm, mũi nhọn, chắn kiếm là hai nanh ngà, chuôi quấn dây, đầu chuôi nanh; viền tối",
+  },
+  lang_nha_phu: {
+    ma: "VP-080",
+    chu_thich:
+      "bùa xâu nanh sói 24x24: thẻ đá vát góc ba tông, linh văn lam (nét trừu tượng, không chữ), dây đỏ thắt nút, hai nanh ngà xâu hai bên, tua đỏ; viền tối",
+  },
+  tho_nhung_bao: {
+    ma: "VP-081",
+    chu_thich:
+      "áo lông Linh Thố 24x24: thân + hai tay áo xoè ba tông, nếp gấp, cổ chữ Y và đai lục, viền lông trắng ở cổ tay và gấu; viền tối",
+  },
+};
+
+/** Icon vật phẩm tự làm (id lạ thì trả về bản đang dùng để tờ so sánh không vỡ). */
+function drawItemIconTuLam(id) {
+  if (!VAT_PHAM_TU_LAM[id]) return drawItemIcon(id);
+  const s = new Surface(24, 24);
+  let ink;
+  if (id === "hoi_huyet_dan") {
+    ink = 0x3a0f0d;
+    // khối cầu: tông theo hướng sáng trên-trái, tính từng điểm rồi lượng tử hoá thành bốn tông (không chuyển màu mịn: giữ nét pixel)
+    const cx = 11.5;
+    const cy = 11.5;
+    const r = 8;
+    const tones = [0x7a1a17, 0xb02a25, 0xd9433b, 0xf0736a];
+    for (let y = 2; y <= 21; y++)
+      for (let x = 2; x <= 21; x++) {
+        const dx = (x - cx) / r;
+        const dy = (y - cy) / r;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > 1) continue;
+        const nz = Math.sqrt(1 - d2);
+        const l = -dx * 0.5 - dy * 0.62 + nz * 0.6;
+        s.set(x, y, tones[l > 0.82 ? 3 : l > 0.5 ? 2 : l > 0.12 ? 1 : 0]);
+      }
+    // vành hắt sáng dưới-phải (ánh sáng dội từ nền): một cung mảnh sát mép
+    for (const [x, y] of [
+      [15, 18],
+      [16, 17],
+      [17, 16],
+      [18, 15],
+    ])
+      s.set(x, y, 0xc24a3a);
+    // vân đan: một cung khắc nổi LỆCH về dưới-phải, từ đáy vòng lên sườn phải (nét sáng + bóng nét ngay dưới; cung cân giữa đọc thành miệng cười); KHÔNG thêm chấm phía trên (cung + chấm đọc thành mặt cười) và không khép thành hình giống chữ số
+    const arc = [
+      [10, 16],
+      [11, 16],
+      [12, 16],
+      [13, 16],
+      [14, 15],
+      [15, 14],
+      [16, 13],
+      [16, 12],
+      [16, 11],
+      [16, 10],
+    ];
+    for (const [x, y] of arc) s.set(x, y + 1, 0x7a1a17);
+    for (const [x, y] of arc) s.set(x, y, 0xffb3a6);
+    // đốm sáng
+    s.rect(7, 6, 2, 2, 0xffffff);
+    s.set(9, 6, 0xffd9d2);
+    s.set(7, 8, 0xffd9d2);
+  } else if (id === "lang_nha_kiem") {
+    ink = 0x2a2018;
+    const wood = 0xd8c9a8;
+    const fang = 0xf6f0e2;
+    // lưỡi kiếm chéo dưới-trái -> trên-phải: nửa trên-trái sáng, nửa dưới-phải tối, sống kiếm sẫm ở giữa
+    quad(s, 8, 12.6, 17.4, 3.4, 20.6, 3.4, 10, 14.4, shadeHex(wood, 1.5));
+    quad(s, 10, 14.4, 20.6, 3.4, 20, 6.4, 11, 15.4, shadeHex(wood, 0.8));
+    s.line(10, 14, 19.6, 4.4, shadeHex(wood, 0.5), 1);
+    s.set(20, 4, 0xffffff);
+    s.set(21, 3, 0xffffff);
+    // ba mảnh nanh khảm dọc lưỡi (đốm ngà)
+    for (const [x, y] of [
+      [12, 11],
+      [14, 9],
+      [16, 7],
+    ])
+      s.set(x, y, fang);
+    // chắn kiếm: hai nanh ngà chĩa ra hai bên, lõi đồng ở giữa
+    s.tri(5, 10.4, 8.4, 12.4, 7.2, 13.6, fang);
+    s.tri(13.6, 19, 11.6, 15.6, 10.4, 16.8, fang);
+    s.set(5, 10, shadeHex(fang, 0.8));
+    s.set(13, 19, shadeHex(fang, 0.8));
+    s.line(7.6, 13.4, 10.6, 16.4, 0xb8862e, 2);
+    s.set(9, 15, 0xf0d070);
+    // chuôi quấn dây + đầu chuôi nanh
+    s.line(7.4, 16.6, 4.6, 19.4, 0x7a5a3a, 2.2);
+    s.set(7, 17, 0x3e2c1c);
+    s.set(5, 19, 0x3e2c1c);
+    s.set(6, 17, 0xa07a50);
+    s.circle(3.6, 20.4, 1.3, fang);
+  } else if (id === "lang_nha_phu") {
+    ink = 0x26211c;
+    const stone = 0x9c9585;
+    const rune = 0x9fd0ea;
+    const cord = 0xb3261e;
+    const fang = 0xf6f0e2;
+    // dây treo + nút thắt
+    s.line(12, 2, 12, 4, cord, 1);
+    s.rect(11, 3, 2, 2, cord);
+    s.set(11, 3, 0xe0584a);
+    // hai nanh xâu hai bên nút (cong ra ngoài, mũi chĩa xuống)
+    s.tri(5.4, 5, 8.4, 5, 5.6, 11, fang);
+    s.tri(18.6, 5, 15.6, 5, 18.4, 11, fang);
+    s.set(6, 10, shadeHex(fang, 0.78));
+    s.set(18, 10, shadeHex(fang, 0.78));
+    s.line(8, 5, 16, 5, cord, 1);
+    // thẻ đá vát góc: mép trái + trên sáng, mép phải + dưới tối
+    s.rect(8, 7, 8, 12, stone);
+    s.rect(9, 6, 6, 14, stone);
+    s.rect(8, 7, 1, 11, shadeHex(stone, 1.35));
+    s.rect(9, 6, 6, 1, shadeHex(stone, 1.35));
+    s.rect(15, 8, 1, 11, shadeHex(stone, 0.68));
+    s.rect(9, 19, 6, 1, shadeHex(stone, 0.68));
+    // linh văn lam (nét trừu tượng: trục dọc, hai nét xiên, một chấm) + quầng sáng mờ
+    s.rect(10, 9, 4, 8, rune, 60);
+    s.line(12, 8.6, 12, 17, rune, 1);
+    s.set(11, 10, rune);
+    s.set(13, 10, rune);
+    s.set(10, 11, rune);
+    s.set(14, 11, rune);
+    s.set(11, 15, rune);
+    s.set(13, 15, rune);
+    s.set(12, 13, 0xffffff);
+    // tua đỏ dưới chân
+    s.rect(11, 20, 2, 1, cord);
+    s.set(11, 21, cord);
+    s.set(12, 21, cord);
+    s.set(13, 21, 0xe0584a);
+  } else {
+    // tho_nhung_bao
+    ink = 0x3a3226;
+    const robe = 0xe9e1cf;
+    const trim = 0x4ba368;
+    const fur = 0xffffff;
+    const lo = shadeHex(robe, 0.78);
+    const lo2 = shadeHex(robe, 0.62);
+    // hai tay áo xoè (tay phải ở phía tối)
+    quad(s, 8, 4.6, 2.4, 12, 5.4, 15.6, 9.4, 10, robe);
+    quad(s, 16, 4.6, 21.6, 12, 18.6, 15.6, 14.6, 10, lo);
+    // thân áo loe dần xuống gấu
+    quad(s, 8, 4.6, 16, 4.6, 18, 19.4, 6, 19.4, robe);
+    quad(s, 13, 5, 16, 4.6, 18, 19.4, 14, 19.4, lo);
+    // nếp gấp dọc vạt + bóng dưới nách
+    s.line(9, 14.6, 8.4, 19, lo, 1);
+    s.line(15.4, 14.6, 16.2, 19, lo2, 1);
+    s.set(8, 10, lo2);
+    s.set(15, 10, lo2);
+    // mép sáng vai trái
+    s.line(8, 5, 4, 10.4, shadeHex(robe, 1.5), 1);
+    // cổ chữ Y + đai lưng lục, nút đai vàng
+    s.line(9.6, 4.6, 12, 11, trim, 1.4);
+    s.line(14.4, 4.6, 12, 11, trim, 1.4);
+    s.rect(7, 12, 10, 2, trim);
+    s.rect(7, 13, 10, 1, shadeHex(trim, 0.7));
+    s.rect(11, 12, 2, 2, 0xe8c25a);
+    s.rect(11, 14, 2, 4, shadeHex(trim, 0.85));
+    // viền lông trắng: cổ tay + gấu (cụm tròn so le)
+    for (const [x, y] of [
+      [3, 13],
+      [4, 14],
+      [5, 15],
+      [20, 13],
+      [19, 14],
+      [18, 15],
+    ])
+      s.set(x, y, fur);
+    for (let x = 6; x <= 18; x++) s.set(x, x % 2 ? 20 : 19, fur);
+    for (let x = 6; x <= 18; x += 2) s.set(x, 20, 0xd8d2c2);
+  }
+  outlineBody(s, ink);
+  // bóng đổ như bản đang dùng (vẽ SAU viền để không bị tính là thân); không đè lên thân
+  const sh = new Surface(24, 24);
+  sh.ellipse(12, 21, 7, 2, 0x000000, 65);
+  sh.blit(s, 0, 0);
+  return sh;
+}
+
+/**
+ * Tờ TRƯỚC / SAU của icon vật phẩm tự làm: mỗi icon một cột; hàng 1-2 = đang dùng / tự làm trên nền ô túi tối, hàng 3-4 = đang dùng / tự làm trên nền cỏ (đồ rơi dưới đất).
+ * Phóng `k` lần. Không chữ trên ảnh.
+ */
+function vatPhamSheet(k = 8) {
+  const ids = Object.keys(VAT_PHAM_TU_LAM);
+  const C = 28;
+  const sheet = new Surface(ids.length * C + 2, 4 * C + 2);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  ids.forEach((id, c) =>
+    [0, 1, 2, 3].forEach((r) => {
+      sheet.rect(2 + c * C, 2 + r * C, C - 2, C - 2, r < 2 ? 0x2c2620 : 0x6f9a55);
+      sheet.blit(r % 2 ? drawItemIconTuLam(id) : drawItemIcon(id), 3 + c * C, 3 + r * C);
+    }),
+  );
+  return scaleUp(sheet, k);
+}
+
 /**
  * Tờ so sánh TRƯỚC / SAU của một quái: hàng trên là hình đang dùng, hàng dưới là bản tự làm; mỗi hàng hai khung đi, trên nền cỏ và nền đất (hai nền hay gặp nhất)
  * để thấy độ tách nền. Phóng `k` lần. Không chữ trên ảnh (tên cột ghi ở PR / trang duyệt).
@@ -10949,6 +11159,26 @@ if (tuLam >= 0) {
         ],
       };
     }
+  // icon vật phẩm tự làm (#1828): thẻ VP đã có ở duyet.json (hình hiện tại 24x24 + A-C): chỉ thêm phương án T, một khung cỡ thật
+  for (const id of Object.keys(VAT_PHAM_TU_LAM)) {
+    const v = VAT_PHAM_TU_LAM[id];
+    const f = drawItemIconTuLam(id);
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), f.toPNG());
+    manifest.ma[v.ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [f.w, f.h],
+          so_khung: 1,
+          ngay: "2026-12-05",
+        },
+      ],
+    };
+  }
   manifest.ma = Object.fromEntries(
     Object.entries(manifest.ma).sort(([a], [b]) => (a < b ? -1 : 1)),
   );
@@ -11042,6 +11272,12 @@ if (xemThu >= 0) {
       npcTuLamSheet(id).toPNG(),
     );
   }
+  // icon vật phẩm tự làm (#1828): khung thô 1x (`cu` = đang dùng, `moi` = tự làm) + tờ trước / sau: `client/src/vat-pham-tu-lam.test.ts` giải mã
+  for (const id of Object.keys(VAT_PHAM_TU_LAM)) {
+    fs.writeFileSync(path.join(dir, `vp-cu-${id}.png`), drawItemIcon(id).toPNG());
+    fs.writeFileSync(path.join(dir, `vp-moi-${id}.png`), drawItemIconTuLam(id).toPNG());
+  }
+  fs.writeFileSync(path.join(dir, "vat-pham-mau-truoc-sau.png"), vatPhamSheet().toPNG());
   // tờ cỡ thật x1 / x2 trên ô cỏ + ô đá trấn (mọi NPC + quái tự làm cạnh nhau)
   fs.writeFileSync(path.join(dir, "co-that-npc-quai.png"), coThatSheet().toPNG());
   const nvFile = path.join(dir, `${NHAN_VAT_MAU.ma}-${NHAN_VAT_MAU.key}-truoc-sau.png`);
