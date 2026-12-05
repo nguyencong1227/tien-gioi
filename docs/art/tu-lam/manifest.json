@@ -273,6 +273,19 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "Q-06": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-06/T.png",
+          "chu_thich": "cóc độc tím ngồi chồm hỗm, lưng sẫm đầy mụn độc xanh sáng, mắt lồi vàng con ngươi ngang, miệng rộng, bìu cổ xanh nhạt phồng theo nhịp, hơi độc mờ, viền tối; hai nhịp",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }

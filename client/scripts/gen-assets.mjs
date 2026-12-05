@@ -3566,6 +3566,75 @@ function drawMonsterFrameTuLam(id, step) {
     outlineBody(s, OUT);
     return s;
   }
+  if (id === "doc_thiem") {
+    // Độc Thiềm (40x40): cóc độc tím ngồi chồm hỗm nhìn sang phải, lưng sẫm đầy mụn độc xanh phát sáng, mắt lồi vàng con ngươi ngang, miệng rộng, bìu cổ xanh nhạt
+    // phồng lên ở nhịp 1 (thân nhổm 1 px, bàn chân xê dịch), hơi độc mờ trước miệng
+    const OUT = 0x1c1430;
+    const DARK = 0x4a3b6e;
+    const MID = 0x6b5a90;
+    const LIGHT = 0x8d7cb4;
+    const BELLY = 0xc4e09a;
+    const BELLY_D = 0x93b56c;
+    const WART = 0x8fe35a;
+    const WART_L = 0xd6ff9a;
+    const EYE = 0xffd24c;
+    const s = new Surface(40, 40);
+    s.ellipse(20, 34, 14, 4, 0x000000, 65);
+    const dy = a ? -1 : 0;
+    const sh = a ? -1 : 1;
+    // hơi độc mờ trước miệng (vẽ trước thân để không pha màu lên viền)
+    s.circle(36, 29 + dy, 1.6, WART, 90);
+    s.circle(37.4, 26 - dy, 1, WART, 80);
+    // chân sau bên kia
+    s.ellipse(15, 31, 4, 2.4, DARK);
+    // thân phình: khối giữa, lưng sẫm, bụng xanh nhạt
+    s.ellipse(18, 25 + dy, 11, 8, MID);
+    s.ellipse(16, 20.4 + dy, 8.6, 3, DARK);
+    s.ellipse(20.4, 30 + dy, 8, 2.8, BELLY);
+    s.ellipse(19, 31.4 + dy, 6, 1.2, BELLY_D);
+    // chân sau gập: đùi to có mảng sáng, bàn chân dài áp đất
+    s.ellipse(11, 28 + dy, 5.4, 4.6, MID);
+    s.ellipse(10.4, 25.6 + dy, 3.4, 1.5, LIGHT);
+    s.ellipse(12, 31.6 + dy, 3.6, 1, DARK);
+    s.rect(6 + sh, 33, 9, 2, DARK);
+    s.set(14 + sh, 33, LIGHT);
+    s.set(12 + sh, 33, LIGHT);
+    // chân trước chống đất
+    s.rect(23, 28 + dy, 3, 5 - dy, MID);
+    s.rect(23, 28 + dy, 1, 5 - dy, DARK);
+    s.rect(22 - sh, 33, 6, 2, DARK);
+    s.set(27 - sh, 33, LIGHT);
+    s.set(25 - sh, 33, LIGHT);
+    // đầu rộng, bìu cổ phồng theo nhịp, khe miệng rộng
+    s.ellipse(29, 22 + dy, 7, 5.4, MID);
+    s.ellipse(27.6, 19 + dy, 4.6, 1.6, DARK);
+    s.ellipse(30, 26.6 + dy, a ? 6.4 : 5.4, a ? 3.6 : 2.4, BELLY);
+    s.ellipse(29.4, 28 + dy, a ? 4.4 : 3.6, 1, BELLY_D);
+    s.rect(25, 24 + dy, 11, 1, 0x2a1f40);
+    s.set(35, 21 + dy, OUT);
+    // hai mắt lồi trên đỉnh đầu (mắt xa nhỏ và tối), con ngươi ngang
+    s.circle(26, 17 + dy, 2.4, DARK);
+    s.circle(26.4, 16.8 + dy, 1.3, EYE);
+    s.circle(31.4, 16.6 + dy, 3.3, LIGHT);
+    s.circle(31.6, 16.6 + dy, 2.3, EYE);
+    s.rect(30, 16 + dy, 4, 1, OUT);
+    s.set(30, 15 + dy, 0xfff3b0);
+    // mụn độc xanh phát sáng trên lưng và đùi
+    for (const [x, y] of [
+      [12, 21],
+      [17, 18.6],
+      [22, 20.6],
+      [16, 24],
+      [8, 27],
+    ]) {
+      s.circle(x, y + dy, 1.5, WART);
+      s.set(Math.round(x), Math.round(y + dy - 0.6), WART_L);
+    }
+    s.set(21, 25 + dy, WART);
+    s.set(25, 20 + dy, WART);
+    outlineBody(s, OUT);
+    return s;
+  }
   if (id === "lang") {
     // Hôi Lang (40x40): sói xám lam, lưng sẫm bụng sáng, bờm cổ dựng, đuôi bông, mắt vàng
     const OUT = 0x20232a;
@@ -3719,6 +3788,7 @@ const QUAI_TU_LAM = {
   ho: "Q-03",
   suong_ho: "Q-04",
   thach_quy: "Q-05",
+  doc_thiem: "Q-06",
 };
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
@@ -9055,6 +9125,7 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "Q-06": "2026-12-05",
   "Q-05": "2026-12-05",
   "Q-04": "2026-12-05",
   "Q-01": "2026-12-05",
@@ -9093,6 +9164,11 @@ const NHAN_VAT_TU_LAM = [
   },
 ];
 const TU_LAM_GHI_CHU = {
+  doc_thiem: {
+    doi_tuong: "Độc Thiềm",
+    chu_thich:
+      "cóc độc tím ngồi chồm hỗm, lưng sẫm đầy mụn độc xanh sáng, mắt lồi vàng con ngươi ngang, miệng rộng, bìu cổ xanh nhạt phồng theo nhịp, hơi độc mờ, viền tối; hai nhịp",
+  },
   thach_quy: {
     doi_tuong: "Thạch Quy",
     chu_thich:
