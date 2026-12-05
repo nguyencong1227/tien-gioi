@@ -3900,6 +3900,133 @@ function nhuomSheet(p, k = 6) {
 /** Nhân vật mẫu chờ chốt phong cách (#1826): bộ áo mặc định của người chơi (`me`). */
 const NHAN_VAT_MAU = { key: "me", ma: "NV-01", robe: 0xf0ece1, trim: 0x2b6e8f, hair: 0x1f1a17 };
 
+/** NPC đã có bản tự làm chờ duyệt (#1826 lát c): id trong game -> mã ở trang duyệt + bảng màu (cùng nghĩa với `cfg` của `drawNpcSprite`). */
+const NPC_TU_LAM = {
+  // Trưởng trấn Lạc Hà: lão nhân áo nâu viền vàng, tóc bạc búi, mày bạc, râu dài, chống trượng gỗ đầu ngọc
+  truong_tran: { ma: "NPC-01", robe: 0x7a5c3e, trim: 0xe6c365, hair: 0xd8d2c5 },
+};
+
+/**
+ * NPC TỰ LÀM bản mới (2D-1 lát c, #1826): cùng khung 36x42, cùng đường chân và bóng với `drawNpcSprite` (thay được mà không sửa logic), cùng phong cách với
+ * `drawCultivatorFrameTuLam` (vai ngang + vạt xoè, ba tông, viền tối, mắt có đốm sáng). MẪU đầu: `truong_tran`. CHƯA dùng trong atlas: hình thật giữ tới khi người dùng tick.
+ */
+function drawNpcSpriteTuLam(id) {
+  const cfg = NPC_TU_LAM[id];
+  if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
+  const s = new Surface(36, 42);
+  const OUT = 0x241c18;
+  const SKIN = 0xedcfae;
+  const SKIN_D = 0xcfa684;
+  const GOLD = 0xc9a24a;
+  const { robe, trim, hair } = cfg;
+  const robeL = shadeHex(robe, 1.22);
+  const robeD = shadeHex(robe, 0.84);
+  const robeDD = shadeHex(robe, 0.68);
+  const trimD = shadeHex(trim, 0.72);
+  const hairD = shadeHex(hair, 0.8);
+  const WOOD = 0x5c3d24;
+
+  s.ellipse(18, 38, 11, 4, 0x000000, 75);
+
+  // Giày vải
+  for (const x of [13, 19]) {
+    s.rect(x, 35, 4, 3, 0x2b2623);
+    s.rect(x, 35, 4, 1, 0x4a413b);
+  }
+
+  // Áo khoác ngoài: vai ngang, vạt xoè, nửa phải trong bóng; áo trong sáng hơn lộ ở giữa, nẹp vàng chạy dọc hai mép
+  quad(s, 11, 19, 25, 19, 28, 36, 8, 36, robe);
+  quad(s, 23, 19, 25, 19, 28, 36, 24, 36, robeD);
+  quad(s, 15, 19, 21, 19, 22, 35, 14, 35, robeL);
+  s.line(15, 19.4, 14, 35, trim, 1.2);
+  s.line(21, 19.4, 22, 35, trimD, 1.2);
+  s.rect(8, 35, 21, 1, robeDD);
+  // nếp vạt
+  s.line(11, 28, 10, 34, robeD, 1);
+  s.line(25.4, 27, 26.4, 34, robeDD, 1);
+  // Cổ áo + đai lưng có khoá ngọc và dây ngọc bội
+  s.tri(15, 19, 21, 19, 18, 22.6, SKIN_D);
+  s.rect(11, 26, 15, 2, GOLD);
+  s.rect(11, 27, 15, 1, shadeHex(GOLD, 0.78));
+  s.rect(17, 25, 3, 4, 0x8fd6b4);
+  s.set(17, 25, 0xdff7ea);
+  s.rect(21, 28, 1, 4, trimD);
+  s.rect(20, 32, 3, 2, 0x8fd6b4);
+
+  // Trượng gỗ đầu ngọc (bên phải người xem, sau bàn tay): thân có vân sáng, đầu trượng uốn ôm viên ngọc vàng
+  s.line(30, 10, 30, 37, WOOD, 2);
+  s.line(29.4, 12, 29.4, 36, shadeHex(WOOD, 1.35), 0.8);
+  s.circle(30, 7, 3.4, WOOD);
+  s.circle(30, 7, 2.4, 0xffe08a);
+  s.circle(30.6, 7.6, 1.4, 0xe9b84a);
+  s.set(29, 6, 0xffffff);
+  s.rect(29, 13, 3, 1, trim);
+
+  // Tay áo rộng: tay trái buông, tay phải nắm trượng
+  s.ellipse(10.2, 24.6, 3.2, 5.6, robe);
+  s.ellipse(9.2, 24.6, 1.4, 4.4, robeD);
+  s.ellipse(10.2, 29.4, 2.8, 1.4, trim);
+  s.circle(10.2, 31, 1.4, SKIN);
+  s.ellipse(26.2, 23.4, 3.2, 5, robeD);
+  s.ellipse(27.2, 23.6, 1.4, 4, robeDD);
+  s.ellipse(27.6, 27.4, 2.6, 1.4, trimD);
+  s.circle(29.6, 27.6, 1.7, SKIN);
+  s.set(30, 28, SKIN_D);
+
+  // Đầu: mặt, bóng cằm, tai
+  s.circle(18, 13, 6.4, SKIN);
+  s.rect(11, 13, 1, 3, SKIN_D);
+  s.rect(24, 13, 1, 3, SKIN_D);
+  // Tóc bạc: mái rẽ giữa, tóc mai dài, búi cao cài trâm gỗ + vòng vàng
+  s.ellipse(18, 8.8, 6.8, 3.6, hair);
+  s.tri(12, 9, 18, 9, 13.4, 12.6, hair);
+  s.tri(18, 9, 24, 9, 22.6, 12.6, hair);
+  s.rect(11, 10, 2, 6, hair);
+  s.rect(23, 10, 2, 6, hairD);
+  s.line(18, 6.6, 18, 9.6, hairD, 1);
+  s.circle(18, 5.4, 2.8, hair);
+  s.set(19, 6, hairD);
+  s.rect(15, 7, 7, 1, GOLD);
+  s.line(13.6, 4.6, 22.6, 5.6, WOOD, 1);
+  // Mặt lão nhân: mày bạc rậm xệ, mắt có đốm sáng, nếp má, ria + râu dài chẻ ba chấm ngực
+  s.rect(14, 12, 3, 1, hair);
+  s.rect(19, 12, 3, 1, hair);
+  s.set(13, 13, hair);
+  s.set(22, 13, hair);
+  for (const ex of [15, 20]) {
+    s.rect(ex, 13, 2, 2, 0x241c18);
+    s.set(ex, 13, 0xffffff);
+  }
+  s.set(14, 16, SKIN_D);
+  s.set(22, 16, SKIN_D);
+  s.rect(15, 16, 6, 1, hair);
+  s.tri(14, 17, 22, 17, 18, 26, hair);
+  s.rect(14, 17, 2, 3, hair);
+  s.rect(21, 17, 2, 3, hairD);
+  s.line(18, 18, 18, 24, hairD, 1);
+  s.line(20, 18, 19, 23, hairD, 0.8);
+  s.rect(17, 17, 2, 1, 0xb9725f);
+
+  outlineBody(s, OUT);
+  return s;
+}
+
+/** Tờ so sánh TRƯỚC / SAU của một NPC (đứng yên, một khung): trái là hình đang dùng, phải là bản tự làm, mỗi bản trên nền cỏ và nền đất lát của trấn. Phóng `k` lần. */
+function npcTuLamSheet(id, k = 8) {
+  const cu = drawNpcSprite(id);
+  const moi = drawNpcSpriteTuLam(id);
+  const { w, h } = cu;
+  const pad = 2;
+  const sheet = new Surface((w + pad) * 4 + pad, h + pad * 2);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  [cu, cu, moi, moi].forEach((f, c) => {
+    const x = pad + c * (w + pad);
+    sheet.rect(x, pad, w, h, c % 2 === 0 ? 0x6f9a55 : 0xa58a66);
+    sheet.blit(f, x, pad);
+  });
+  return scaleUp(sheet, k);
+}
+
 /**
  * Tờ so sánh TRƯỚC / SAU của một quái: hàng trên là hình đang dùng, hàng dưới là bản tự làm; mỗi hàng hai khung đi, trên nền cỏ và nền đất (hai nền hay gặp nhất)
  * để thấy độ tách nền. Phóng `k` lần. Không chữ trên ảnh (tên cột ghi ở PR / trang duyệt).
@@ -8369,6 +8496,15 @@ if (xemThu >= 0) {
           drawCultivatorFrameTuLam(...a, true).toPNG(),
         );
       }
+  // NPC tự làm: khung thô 1x (`cu` = đang dùng, `moi` = tự làm) + tờ trước / sau
+  for (const id of Object.keys(NPC_TU_LAM)) {
+    fs.writeFileSync(path.join(dir, `npc-cu-${id}.png`), drawNpcSprite(id).toPNG());
+    fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
+    fs.writeFileSync(
+      path.join(dir, `${NPC_TU_LAM[id].ma}-${id}-truoc-sau.png`),
+      npcTuLamSheet(id).toPNG(),
+    );
+  }
   const nvFile = path.join(dir, `${NHAN_VAT_MAU.ma}-${NHAN_VAT_MAU.key}-truoc-sau.png`);
   fs.writeFileSync(nvFile, nhanVatSheet(NHAN_VAT_MAU).toPNG());
   // MẪU nữ (NV-02): hàng trên = thân chibi nam đang dùng (để so dáng), hàng dưới = nữ tự làm
