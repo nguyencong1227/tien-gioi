@@ -6519,7 +6519,7 @@ function drawItemIconTuLam(id) {
       [16, 9],
       [18, 7],
     ])
-      s.set(x, y, 0x781818);
+      s.set(x, y, 0x5a1010);
     for (const [x, y] of [
       [11, 11],
       [13, 9],

@@ -361,9 +361,15 @@ describe("trang bị bộ II Hắc Hổ tự làm (VP-082 / 083 / 085)", () => {
     const p = moi("hac_ho_bao");
     expect(halves(p, 0x4a3d32)[0]).toBeGreaterThan(halves(p, 0x4a3d32)[1] + 10);
     expect(count(p, 0x7a6450, [3, 6])).toBeGreaterThanOrEqual(4);
-    const [l, r] = halves(p, 0xe8a838, [8, 11]);
-    expect(l).toBeGreaterThanOrEqual(2);
-    expect(r).toBeGreaterThanOrEqual(2);
+    // vằn trên TAY ÁO (cột 0-7 và 16-23, hàng 9-13: ngoài cổ chữ Y và đai)
+    const sleeve = (x0: number, x1: number) => {
+      let n = 0;
+      for (let y = 9; y <= 13; y++)
+        for (let x = x0; x <= x1; x++) if (solid(p, x, y) && hexAt(p, x, y) === 0xe8a838) n++;
+      return n;
+    };
+    expect(sleeve(0, 6)).toBeGreaterThanOrEqual(3);
+    expect(sleeve(17, 23)).toBeGreaterThanOrEqual(3);
     expect(count(p, 0xe8a838)).toBeGreaterThan(25);
     expect(count(p, 0xffffff)).toBe(0);
   });
@@ -381,6 +387,9 @@ describe("trang bị bộ III Xích Mãng tự làm (VP-089 / 090 / 091)", () =>
     expect(count(p, 0xff8a5a)).toBeGreaterThan(12);
     expect(count(p, 0xc0342a)).toBeGreaterThan(8);
     expect(count(p, 0x781818, [4, 14])).toBeGreaterThanOrEqual(6);
+    // vảy sẫm so le trên mặt tối (màu riêng, khác sống kiếm) + vảy sáng trên mặt sáng
+    expect(count(p, 0x5a1010, [5, 14])).toBeGreaterThanOrEqual(4);
+    expect(count(p, 0xffc9a0, [4, 12])).toBeGreaterThanOrEqual(4);
     expect(count(p, 0xd9a520)).toBeGreaterThanOrEqual(6);
     expect(count(p, 0xffd34d)).toBeGreaterThanOrEqual(4);
   });
