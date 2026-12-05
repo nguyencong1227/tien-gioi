@@ -4086,6 +4086,48 @@ const NPC_TU_LAM = {
     chu_thich:
       "thợ rèn Vọng Sương 36x42: da sạm, khăn đỏ trùm đầu thắt nút bên trái, râu nâu ngắn, áo đỏ đất xắn tay, tạp dề da đen, tay phải cầm búa sắt; cùng phong cách NPC-01",
   },
+  // Trạm trưởng Hàn Vân Thôi Tuyết Phong: lão trạm trưởng trên núi tuyết, áo lam băng, mũ lông xanh thẫm viền lông trắng có chỏm, râu bạc ngắn, gậy treo đèn lồng
+  tram_truong_han: {
+    ma: "NPC-10",
+    robe: 0x3f5f8a,
+    trim: 0xe6f6ff,
+    hair: 0xe6ecf2,
+    prop: "lantern",
+    head: "furcap",
+    cap: 0x2a4468,
+    fur: 0xf2f6fa,
+    beard: "short",
+    chu_thich:
+      "trạm trưởng Hàn Vân 36x42: áo lam băng, mũ lông xanh thẫm viền lông trắng có chỏm, râu bạc ngắn, ngọc phù, tay phải chống gậy treo đèn lồng; cùng phong cách NPC-01",
+  },
+  // Lái buôn Hàn Vân Kỳ Thiên Lộc: lái buôn núi tuyết tóc xám, mặt nhẵn, mũ da che tai viền lông, áo lam xám viền vàng, khung gùi sau lưng, xâu tiền
+  lai_buon_han: {
+    ma: "NPC-11",
+    robe: 0x5d6f9a,
+    trim: 0xf0d27a,
+    hair: 0x4a4f5c,
+    prop: "pack",
+    head: "earflap",
+    cap: 0x7a5a3a,
+    fur: 0xe8e0d0,
+    beard: "clean",
+    chu_thich:
+      "lái buôn Hàn Vân 36x42: mũ da nâu che tai viền lông ngà, mặt nhẵn, áo lam xám viền vàng, khung gùi gỗ sau lưng chất cuộn vải + hòm hàng, tay phải cầm xâu tiền; cùng phong cách NPC-01",
+  },
+  // Thợ rèn Hàn Vân Lô Băng Thiết: thợ rèn xứ lạnh, khăn choàng lam trùm đầu phủ vai, râu xám ngắn, áo mận xắn tay, tạp dề xám thép, búa sắt
+  tho_ren_han: {
+    ma: "NPC-12",
+    robe: 0x6a3f4a,
+    trim: 0x9fd0ea,
+    hair: 0xa4adb8,
+    prop: "hammer",
+    head: "shawl",
+    shawl: 0x6a8ab0,
+    beard: "short",
+    apron: 0x3a4a5a,
+    chu_thich:
+      "thợ rèn Hàn Vân 36x42: khăn choàng lam trùm đầu phủ hai vai, râu xám ngắn, áo màu mận xắn tay, tạp dề xám thép, tay phải cầm búa sắt; cùng phong cách NPC-01",
+  },
 };
 
 /**
@@ -4356,6 +4398,36 @@ function drawNpcSpriteTuLam(id) {
     s.rect(12, 8, 12, 1, trim);
     s.rect(21, 8, 3, 1, trimD);
     s.set(18, 8, 0xffe08a);
+  } else if (cfg.head === "furcap") {
+    // mũ lông chống tuyết: thân mũ tròn, vành lông xù dày ngang trán có hai búi lông hai bên, chỏm lông trên đỉnh
+    s.erase(14, 0, 9, 4);
+    s.ellipse(18, 6.8, 7.2, 4, cfg.cap);
+    s.ellipse(16.6, 5.4, 3.8, 1.4, shadeHex(cfg.cap, 1.3));
+    s.rect(11, 9, 14, 2, cfg.fur);
+    s.rect(19, 10, 6, 1, shadeHex(cfg.fur, 0.86));
+    s.circle(10.6, 10, 1.5, cfg.fur);
+    s.circle(25.4, 10, 1.5, shadeHex(cfg.fur, 0.86));
+    s.circle(18, 3.6, 1.6, cfg.fur);
+  } else if (cfg.head === "earflap") {
+    // mũ da che tai: thân mũ tròn, dải lông ngang trán, hai tai mũ dài buông tới vai có chóp lông
+    s.erase(14, 0, 9, 4);
+    s.ellipse(18, 7, 7.2, 4.2, cfg.cap);
+    s.ellipse(16.6, 5.6, 3.8, 1.4, shadeHex(cfg.cap, 1.3));
+    s.rect(11, 9, 14, 2, cfg.fur);
+    s.rect(9, 10, 3, 9, cfg.cap);
+    s.rect(24, 10, 3, 9, shadeHex(cfg.cap, 0.78));
+    s.rect(9, 18, 3, 2, cfg.fur);
+    s.rect(24, 18, 3, 2, shadeHex(cfg.fur, 0.86));
+  } else if (cfg.head === "shawl") {
+    // khăn choàng trùm đầu phủ vai: vòm khăn che tóc, mép khăn sẫm quanh mặt, hai vạt xoè rộng phủ hai vai (vạt phải trong bóng)
+    const shD = shadeHex(cfg.shawl, 0.78);
+    s.erase(14, 0, 9, 4);
+    s.ellipse(18, 8, 7.8, 5, cfg.shawl);
+    s.ellipse(16.2, 6, 4, 1.6, shadeHex(cfg.shawl, 1.3));
+    s.tri(11.4, 9, 6.6, 21, 13.4, 19, cfg.shawl);
+    s.tri(24.6, 9, 29.4, 21, 22.6, 19, shD);
+    s.rect(13, 11, 10, 1, shD);
+    s.line(9, 20, 12, 18.6, shadeHex(cfg.shawl, 1.3), 1);
   } else if (cfg.head === "scholar") {
     // khăn nho sinh: mũ vải mềm sẫm che búi tóc (đỉnh lệch, có nếp sáng), đai lam ngang trán, hai dải lam buông bên trái
     s.erase(14, 0, 9, 4);
@@ -4458,12 +4530,15 @@ function drawNpcSpriteTuLam(id) {
   }
   s.set(14, 16, SKIN_D);
   s.set(22, 16, SKIN_D);
-  if (cfg.beard !== "none") s.rect(15, 16, 6, 1, hair);
+  if (cfg.beard !== "none" && cfg.beard !== "clean") s.rect(15, 16, 6, 1, hair);
   if (cfg.beard === "none") {
     // không râu: cằm vuông có bóng, vệt nhọ than trên má
     s.rect(15, 18, 6, 1, SKIN_D);
     s.set(22, 15, 0x6a5a4c);
     s.set(23, 15, 0x6a5a4c);
+  } else if (cfg.beard === "clean") {
+    // mặt nhẵn: chỉ có bóng cằm
+    s.rect(16, 19, 4, 1, SKIN_D);
   } else if (cfg.beard === "mustache") {
     // chỉ có ria mép tỉa nhọn vểnh hai đầu, cằm nhẵn
     s.set(14, 15, hair);
@@ -8869,6 +8944,9 @@ const TU_LAM_NGAY = {
   "NPC-07": "2026-12-05",
   "NPC-08": "2026-12-05",
   "NPC-09": "2026-12-05",
+  "NPC-10": "2026-12-05",
+  "NPC-11": "2026-12-05",
+  "NPC-12": "2026-12-05",
   "NPC-13": "2026-12-05",
   "NPC-14": "2026-12-05",
   "NPC-15": "2026-12-05",

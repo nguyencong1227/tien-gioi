@@ -70,6 +70,9 @@ const CASES = [
   ["tram_truong", "NPC-07"],
   ["lai_buon_suong", "NPC-08"],
   ["tho_ren_suong", "NPC-09"],
+  ["tram_truong_han", "NPC-10"],
+  ["lai_buon_han", "NPC-11"],
+  ["tho_ren_han", "NPC-12"],
 ] as const;
 
 let img: Record<string, Img>;
@@ -461,6 +464,38 @@ describe("ba NPC Vọng Sương tự làm (NPC-07 / 08 / 09): dùng lại đạo
     expect(count(moi("tho_ren_suong"), 0xd9aa80)).toBeGreaterThanOrEqual(25);
     expect(boxOf("tho_ren_suong", 0x3a3028, 13, 23, 21, 35)).toBeGreaterThanOrEqual(40);
     expect(boxOf("tho_ren_suong", 0x6e737b, 26, 34, 9, 15)).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe("ba NPC Hàn Vân tự làm (NPC-10 / 11 / 12): đồ chống rét, khác đầu với NPC cùng nghề ở trạm khác", () => {
+  it("Trạm trưởng (NPC-10): mũ lông xanh thẫm, vành lông trắng dày ngang trán + chỏm lông, râu bạc ngắn, đèn lồng nguyên vẹn", () => {
+    expect(boxOf("tram_truong_han", 0x2a4468, 11, 25, 3, 9)).toBeGreaterThanOrEqual(30);
+    expect(boxOf("tram_truong_han", 0xf2f6fa, 9, 26, 9, 11)).toBeGreaterThanOrEqual(18);
+    expect(boxOf("tram_truong_han", 0xf2f6fa, 16, 20, 2, 5)).toBeGreaterThanOrEqual(5); // chỏm lông
+    expect(boxOf("tram_truong_han", 0xe6ecf2, 14, 22, 22, 27)).toBe(0); // râu ngắn
+    expect(
+      boxOf("tram_truong_han", 0xe8a838, 26, 30, 10, 15) +
+        boxOf("tram_truong_han", 0xffe9a0, 26, 30, 10, 15) +
+        boxOf("tram_truong_han", 0xffffff, 26, 30, 10, 15),
+    ).toBe(30);
+  });
+
+  it("Lái buôn (NPC-11): mũ da che tai (hai tai mũ buông tới vai, chóp lông), mặt NHẴN không ria, vẫn có khung gùi", () => {
+    expect(boxOf("lai_buon_han", 0x7a5a3a, 9, 11, 10, 17)).toBeGreaterThanOrEqual(16); // tai mũ trái
+    expect(boxOf("lai_buon_han", 0xe8e0d0, 9, 11, 18, 19)).toBeGreaterThanOrEqual(4); // chóp lông
+    expect(boxOf("lai_buon_han", 0xe8e0d0, 11, 24, 9, 10)).toBeGreaterThanOrEqual(20);
+    expect(boxOf("lai_buon_han", 0x4a4f5c, 14, 22, 16, 24)).toBe(0); // không ria, không râu
+    expect(boxOf("lai_buon_han", 0xb9725f, 16, 19, 17, 17)).toBe(2); // có miệng
+    expect(boxOf("lai_buon_han", 0x9c6d44, 2, 9, 18, 25)).toBeGreaterThanOrEqual(10);
+  });
+
+  it("Thợ rèn (NPC-12): khăn choàng lam trùm đầu PHỦ HAI VAI (rộng dần xuống vai), râu xám ngắn, tạp dề xám thép, búa", () => {
+    expect(boxOf("tho_ren_han", 0x6a8ab0, 10, 26, 3, 12)).toBeGreaterThanOrEqual(40);
+    // vạt trái ở hàng vai (19-20) nằm NGOÀI bề rộng đầu (x < 11)
+    expect(boxOf("tho_ren_han", 0x6a8ab0, 5, 10, 17, 21)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("tho_ren_han", 0xa4adb8, 14, 22, 16, 21)).toBeGreaterThanOrEqual(10);
+    expect(boxOf("tho_ren_han", 0x3a4a5a, 13, 23, 21, 35)).toBeGreaterThanOrEqual(40);
+    expect(boxOf("tho_ren_han", 0x6e737b, 26, 34, 9, 15)).toBeGreaterThanOrEqual(10);
   });
 });
 
