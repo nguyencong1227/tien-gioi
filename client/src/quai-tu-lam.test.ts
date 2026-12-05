@@ -179,3 +179,93 @@ describe("lệnh xem thử", () => {
     expect(img["Q-03-ho-truoc-sau"]!.w).toBe((48 + 2) * 4 * 8 + 16);
   });
 });
+
+// Đầu ra cho TRANG DUYỆT (#1831): `docs/art/tu-lam/<mã>/T.png` + `manifest.json` do `--tu-lam` sinh; tệp trong repo phải khớp bản sinh (sửa hình mà quên sinh lại thì đỏ).
+describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
+  const REPO_DIR = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
+  interface Option {
+    chu: string;
+    anh: string;
+    co_goc: [number, number];
+    so_khung: number;
+    ngay: string;
+  }
+  interface Manifest {
+    phien_ban: number;
+    ma: Record<string, { doi_tuong?: string; nhom?: string; phuong_an: Option[] }>;
+  }
+  let dir: string;
+  let made: Manifest;
+  beforeAll(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-tu-lam-out-"));
+    // manifest có sẵn một mã KHÁC (vd bản mẫu của B): lệnh phải giữ nguyên nó
+    fs.writeFileSync(
+      path.join(dir, "manifest.json"),
+      JSON.stringify({
+        phien_ban: 1,
+        ma: { "X-99": { doi_tuong: "mẫu", nhom: "Q", phuong_an: [] } },
+      }),
+    );
+    execFileSync(process.execPath, [SCRIPT, "--tu-lam", dir], { stdio: "pipe" });
+    made = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8")) as Manifest;
+    return () => fs.rmSync(dir, { recursive: true, force: true });
+  }, 60000);
+
+  it.each([
+    ["Q-02", "lang", 40],
+    ["Q-03", "ho", 48],
+  ] as const)(
+    "%s: dải ngang 2 khung cỡ thật, đúng hai nhịp của bản tự làm, nền trong suốt",
+    (ma, id, size) => {
+      const strip = decode(fs.readFileSync(path.join(dir, ma, "T.png")));
+      expect([strip.w, strip.h]).toEqual([size * 2, size]);
+      for (const step of [0, 1]) {
+        const frame = img[`${id}-moi-${step}`]!;
+        const cut = new Uint8Array(size * size * 4);
+        for (let y = 0; y < size; y++) {
+          const src = (y * strip.w + step * size) * 4;
+          cut.set(strip.data.subarray(src, src + size * 4), y * size * 4);
+        }
+        expect(sha({ w: size, h: size, data: cut }), `khung ${step}`).toBe(sha(frame));
+      }
+      // góc trên trái trong suốt (không có nền tô)
+      expect(strip.data[3]).toBe(0);
+      const o = made.ma[ma]!.phuong_an;
+      expect(o).toHaveLength(1);
+      expect(o[0]).toMatchObject({
+        chu: "T",
+        anh: `${ma}/T.png`,
+        co_goc: [size, size],
+        so_khung: 2,
+      });
+      expect(o[0]!.ngay).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    },
+  );
+
+  it("giữ nguyên mã khác đã có trong manifest; khoá sắp theo mã", () => {
+    expect(made.ma["X-99"]).toEqual({ doi_tuong: "mẫu", nhom: "Q", phuong_an: [] });
+    expect(Object.keys(made.ma)).toEqual(["NV-01", "Q-02", "Q-03", "X-99"]);
+  });
+
+  it("tệp TRONG REPO khớp bản sinh từng byte (sửa hình thì chạy lại `node client/scripts/gen-assets.mjs --tu-lam`)", () => {
+    const repo = JSON.parse(
+      fs.readFileSync(path.join(REPO_DIR, "manifest.json"), "utf-8"),
+    ) as Manifest;
+    for (const ma of ["Q-02", "Q-03"]) {
+      expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
+      expect(
+        fs
+          .readFileSync(path.join(REPO_DIR, ma, "T.png"))
+          .equals(fs.readFileSync(path.join(dir, ma, "T.png"))),
+        `${ma}/T.png`,
+      ).toBe(true);
+    }
+    // mọi phương án tự làm trong repo dùng chữ T-Z và trỏ tới tệp có thật trong thư mục
+    for (const [ma, v] of Object.entries(repo.ma))
+      for (const o of v.phuong_an) {
+        expect(o.chu, ma).toMatch(/^[T-Z]$/);
+        expect(o.anh.includes(".."), o.anh).toBe(false);
+        expect(fs.existsSync(path.join(REPO_DIR, o.anh)), o.anh).toBe(true);
+      }
+  });
+});

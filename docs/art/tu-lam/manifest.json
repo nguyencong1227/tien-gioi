@@ -1,4 +1,44 @@
 {
   "phien_ban": 1,
-  "ma": {}
+  "ma": {
+    "NV-01": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NV-01/T.png",
+          "chu_thich": "tu sĩ nam 32x40: áo có vai và vạt, ba tông, viền tối, mặt có mắt, tóc búi + trâm; dải 8 khung = đi xuống 4 + đi phải 4 (đủ bốn hướng, chém, nhuộm 12 áo: docs/screenshots/tu-lam)",
+          "co_goc": [32, 40],
+          "so_khung": 8,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "Q-02": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-02/T.png",
+          "chu_thich": "sói xám lam, lưng sẫm bụng sáng, bờm gáy dựng, viền tối; hai nhịp đi",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-03"
+        }
+      ]
+    },
+    "Q-03": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-03/T.png",
+          "chu_thich": "hổ đen vằn vàng kim, vai u, đuôi cong có khoang, mắt hoàng kim; hai nhịp đi",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
+    }
+  }
 }

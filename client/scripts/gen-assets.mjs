@@ -3463,6 +3463,7 @@ function drawMonsterFrameTuLam(id, step) {
     const BELLY = 0x62565f;
     const GOLD = 0xdca23a;
     const GOLD_L = 0xffd872;
+    const MUZZLE = 0x9a8d95;
     const s = new Surface(48, 48);
     s.ellipse(24, 40, 16, 4, 0x000000, 80);
     // đuôi dài cong lên, khoang vàng, chóp vểnh
@@ -3477,13 +3478,13 @@ function drawMonsterFrameTuLam(id, step) {
     drawBeastLeg(s, 15 + (a ? 2 : -1), 29, 38, 6, 3, a ? 0 : 1, DARK, DARK);
     drawBeastLeg(s, 31 + (a ? -1 : 2), 29, 38, 6, 3, a ? 1 : 0, DARK, DARK);
     // thân dài, lưng sẫm, bụng sáng hơn
-    s.ellipse(23, 26 + bob, 13, 7.4, MID);
+    s.ellipse(23, 25.4 + bob, 13, 6.4, MID);
     s.ellipse(22, 22.4 + bob, 12, 3.2, DARK);
-    s.ellipse(23, 31 + bob, 9, 2.2, BELLY);
+    s.ellipse(23, 30 + bob, 9, 2, BELLY);
     // hông sau + vai u cơ bắp
-    s.ellipse(13.4, 26 + bob, 6, 7, MID);
+    s.ellipse(13.4, 25.4 + bob, 6, 6.2, MID);
     s.ellipse(12.6, 23 + bob, 4.6, 3, DARK);
-    s.ellipse(30.6, 24.6 + bob, 7.4, 7.6, LIGHT);
+    s.ellipse(30.4, 24.4 + bob, 7, 6.8, LIGHT);
     s.ellipse(30, 21.4 + bob, 6, 3, MID);
     // vằn vàng kim: nêm thuôn từ sống lưng xuống sườn, nghiêng theo dáng
     for (const [x, len, lean] of [
@@ -3497,22 +3498,29 @@ function drawMonsterFrameTuLam(id, step) {
       s.set(Math.round(x), 20 + bob, GOLD_L);
     }
     // hai chân bên này (sáng), khoang vàng ở đùi, bàn chân to + vuốt
-    drawBeastLeg(s, 17 + (a ? -1 : 2), 30, 38, 7, 3.4, a ? 1 : 0, MID, BELLY);
-    drawBeastLeg(s, 34 + (a ? 2 : -1), 30, 38, 7, 3.4, a ? 0 : 1, LIGHT, BELLY);
-    s.rect(15 + (a ? -1 : 2), 32, 4, 1, GOLD);
-    s.rect(32 + (a ? 2 : -1), 32, 4, 1, GOLD);
+    drawBeastLeg(s, 17 + (a ? -1 : 2), 30, 38, 6.4, 3.6, a ? 1 : 0, MID, MUZZLE);
+    drawBeastLeg(s, 33 + (a ? 2 : -1), 30, 38, 6, 3.6, a ? 0 : 1, LIGHT, MUZZLE);
+    s.rect(15 + (a ? -1 : 2), 33, 4, 1, GOLD);
+    s.rect(31 + (a ? 2 : -1), 33, 4, 1, GOLD);
     // đầu to: sọ, trán sẫm, má bạnh sáng, mõm trắng xám, mũi hồng sẫm
     const hy = 19 + (a ? 0 : 1);
-    const MUZZLE = 0x9a8d95;
-    // tai tròn (vẽ trước để sọ đè lên chân tai), lòng tai sáng
-    s.circle(32.4, hy - 6, 2.6, DARK);
-    s.circle(39, hy - 6.6, 2.6, MID);
-    s.circle(39.2, hy - 6.4, 1.2, MUZZLE);
+    // tai nhọn dựng (vẽ trước để sọ đè lên chân tai), lòng tai sáng
+    s.tri(30, hy - 4, 32, hy - 9, 35, hy - 5, DARK);
+    s.tri(36.4, hy - 5.6, 40, hy - 9.6, 42, hy - 4.6, MID);
+    s.tri(38.8, hy - 6, 40, hy - 8.2, 41, hy - 5.6, BELLY);
+    // khe tối sau gáy / dưới hàm: đầu tách khỏi khối vai
+    for (let t = 1.75; t <= 3.7; t += 0.06) {
+      s.set(37 + Math.cos(t) * 8.2, hy + Math.sin(t) * 8.2, OUT);
+      s.set(37 + Math.cos(t) * 7.6, hy + Math.sin(t) * 7.6, OUT);
+    }
     s.circle(37, hy, 7, MID);
+    for (let t = 1.9; t <= 3.5; t += 0.06)
+      s.set(37 + Math.cos(t) * 6.5, hy + Math.sin(t) * 6.5, BELLY);
     s.ellipse(36.6, hy - 4, 5.4, 2.4, DARK);
     s.ellipse(34.6, hy + 3, 3.6, 3.4, LIGHT);
     s.ellipse(41.4, hy + 2.8, 3.8, 3, BELLY);
-    s.ellipse(42, hy + 4, 3, 1.6, MUZZLE);
+    s.ellipse(42, hy + 4, 3, 1.4, BELLY);
+    s.rect(41, hy + 5, 4, 1, MUZZLE);
     s.rect(44, hy + 1, 2, 2, 0x8a3a3e);
     // vằn trán + vằn má vàng kim
     s.rect(35, hy - 6, 1, 3, GOLD);
@@ -3550,6 +3558,296 @@ function scaleUp(src, k) {
     }
   return out;
 }
+
+/** Làm tối (`k` < 1) hoặc sáng (`k` > 1, pha về trắng) một màu: dựng tông sáng / tối của áo, tóc từ MỘT màu gốc để mọi bộ áo dùng chung hàm vẽ. */
+function shadeHex(hex, k) {
+  const f = (c) => Math.max(0, Math.min(255, Math.round(k <= 1 ? c * k : c + (255 - c) * (k - 1))));
+  return (f((hex >> 16) & 255) << 16) | (f((hex >> 8) & 255) << 8) | f(hex & 255);
+}
+
+/** Tứ giác lồi (hai tam giác): vạt áo, tay áo. */
+function quad(s, x0, y0, x1, y1, x2, y2, x3, y3, hex) {
+  s.tri(x0, y0, x1, y1, x2, y2, hex);
+  s.tri(x0, y0, x2, y2, x3, y3, hex);
+}
+
+/**
+ * Tu sĩ người chơi TỰ LÀM bản mới (2D-1 lát a, #1826): cùng khung 32x40, cùng tham số, cùng hướng / chế độ / số khung với `drawCultivatorFrame` (đứng, đi 4 khung,
+ * chém 3 khung, bốn hướng) nên thay được mà không sửa logic. Khác bản cũ: dáng áo có vai và vạt (không còn hình nón), ba tông sáng tối, viền tối, mặt có mắt +
+ * má hồng, tóc mai + búi + trâm, tay áo rộng có cổ tay, đai lưng có tua, kiếm trong vỏ đeo chéo lưng, mỗi hướng vẽ riêng (lưng thấy tóc dài + kiếm, nghiêng thấy
+ * mũi và một tay). CHƯA dùng trong atlas: hình thật giữ tới khi người dùng tick.
+ */
+function drawCultivatorFrameTuLam(robe, trim, hair, dir, mode, step) {
+  const s = new Surface(32, 40);
+  const OUT = 0x241c18;
+  const SKIN = 0xf2d7b6;
+  const SKIN_D = 0xd9b08c;
+  const GOLD = 0xc9a24a;
+  const robeD = shadeHex(robe, 0.88);
+  const robeDD = shadeHex(robe, 0.74);
+  const trimD = shadeHex(trim, 0.75);
+  const hairL = shadeHex(hair, 1.28);
+  const walk = mode === "walk";
+  const bob = walk ? (step % 2 === 1 ? -1 : 0) : 0;
+  const swing = walk ? (step === 0 ? -2 : step === 2 ? 2 : 0) : 0;
+  const side = dir === "left" || dir === "right";
+  const sg = dir === "left" ? -1 : 1;
+  const y = (v) => v + bob;
+
+  s.ellipse(16, 36, 9, 3, 0x000000, 65);
+
+  // KHÔNG vẽ kiếm đeo lưng trên thân: game tự vẽ thanh kiếm theo vũ khí đang trang bị (`weaponVisual` ở `WorldScene.applyPlayerEquip`, chéo trái-trên -> phải-dưới);
+  // vẽ sẵn thêm một vỏ kiếm sẽ thành hai thanh chéo nhau. Kiếm chỉ xuất hiện ở khung chém.
+
+  // Giày vải: mũi sáng hơn thân
+  const shoe = (x) => {
+    s.rect(x, 33, 4, 3, 0x2b2623);
+    s.rect(x, 33, 4, 1, 0x4a413b);
+  };
+  if (side) {
+    // bước rõ: hai bàn chân tách xa nhau ở nhịp bước, chân sau tối hơn
+    shoe(Math.round(14 - sg * 1 + swing * 1.5 * sg));
+    shoe(Math.round(14 + sg * 1 - swing * 1.5 * sg));
+  } else {
+    shoe(11 + swing);
+    shoe(17 - swing);
+  }
+
+  if (side) {
+    // Thân nghiêng: hẹp hơn, vạt sau tối, nẹp áo chạy dọc mép trước
+    const cx = 16;
+    quad(s, cx - 6, y(17), cx + 6, y(17), cx + 7, y(33), cx - 7, y(33), robe);
+    quad(s, cx - sg * 6, y(17), cx - sg * 3, y(17), cx - sg * 3, y(33), cx - sg * 7, y(33), robeD);
+    s.line(cx + sg * 4.4, y(18), cx + sg * 6, y(32), trim, 1.6);
+    s.rect(cx - 7, y(32), 15, 1, trimD);
+    s.rect(cx - 5, y(23), 11, 2, GOLD);
+    s.rect(cx + sg * 3, y(25), 1, 4, GOLD);
+    // Tay áo phía người xem: đung đưa theo bước, bàn tay ló ra
+    const ax = cx - sg * 0.5 - sg * swing * 0.8;
+    s.ellipse(ax, y(22.5), 3.6, 5.6, robeDD);
+    s.ellipse(ax + sg * 0.6, y(22.3), 2.6, 4.8, robeD);
+    s.ellipse(ax + sg * 1, y(21.4), 1.4, 3, robe);
+    s.ellipse(ax, y(27.2), 3, 1.5, trim);
+    s.circle(ax, y(29), 1.5, SKIN);
+  } else {
+    // Thân chính diện / lưng: vai ngang, vạt xoè nhẹ, nửa phải trong bóng
+    quad(s, 10, y(17), 22, y(17), 25, y(34), 7, y(34), robe);
+    quad(s, 20, y(17), 22, y(17), 25, y(34), 21.4, y(34), robeD);
+    s.rect(7, y(33), 19, 1, trimD);
+    if (dir === "down") {
+      // Cổ áo chữ V + nẹp giữa + đai lưng có nút và tua
+      s.tri(13, y(17), 19, y(17), 16, y(21), SKIN_D);
+      s.line(12.4, y(17), 16, y(22), trim, 1.6);
+      s.line(19.6, y(17), 16, y(22), trim, 1.6);
+      s.rect(15, y(24), 2, 9, trim);
+      s.rect(10, y(23), 13, 2, GOLD);
+      s.rect(15, y(22), 2, 4, shadeHex(GOLD, 1.3));
+      s.rect(13, y(25), 1, 4, GOLD);
+    } else {
+      // Lưng: sống áo + đai
+      s.rect(15, y(19), 2, 14, robeD);
+      s.rect(10, y(23), 13, 2, GOLD);
+    }
+    // Hai tay áo rộng, cổ tay viền màu, bàn tay ló ra; tay bên bóng tối hơn
+    const armL = y(22.5) + (walk ? -swing * 0.5 : 0);
+    const armR = y(22.5) + (walk ? swing * 0.5 : 0);
+    s.ellipse(8.4, armL, 3.2, 5.6, robe);
+    s.ellipse(7.4, armL, 1.4, 4.4, robeD);
+    s.ellipse(8.4, armL + 4.6, 2.8, 1.4, trim);
+    s.circle(8.4, armL + 6.2, 1.4, SKIN);
+    s.ellipse(23.6, armR, 3.2, 5.6, robeD);
+    s.ellipse(24.6, armR, 1.4, 4.4, robeDD);
+    s.ellipse(23.6, armR + 4.6, 2.8, 1.4, trimD);
+    s.circle(23.6, armR + 6.2, 1.4, SKIN_D);
+  }
+
+  // Đầu: mặt, bóng cằm, tai
+  const hx = 16 + (side ? sg * 0.5 : 0);
+  s.circle(hx, y(11), 6.4, SKIN);
+  s.ellipse(hx, y(15.6), 4.4, 1.6, SKIN_D);
+  if (dir === "down") {
+    s.rect(9, y(11), 1, 3, SKIN_D);
+    s.rect(22, y(11), 1, 3, SKIN_D);
+  }
+  // Tóc: mái + tóc mai, búi + trâm; sau lưng thì tóc dài phủ gáy
+  if (dir === "up") {
+    s.ellipse(16, y(10.4), 6.8, 6, hair);
+    quad(s, 12, y(13), 20, y(13), 18.6, y(22), 13.4, y(22), hair);
+    s.line(15, y(8), 15, y(20), hairL, 1);
+    s.line(18, y(10), 17.6, y(18), hairL, 1);
+  } else if (side) {
+    s.ellipse(hx - sg * 2.6, y(10), 4.6, 5.6, hair);
+    s.ellipse(hx, y(6.6), 6.6, 3.2, hair);
+    s.tri(hx + sg * 2, y(7), hx + sg * 6, y(7.4), hx + sg * 4.6, y(10.4), hair);
+    quad(
+      s,
+      hx - sg * 6.4,
+      y(11),
+      hx - sg * 4,
+      y(11),
+      hx - sg * 4.4,
+      y(16.4),
+      hx - sg * 6,
+      y(16.4),
+      hair,
+    );
+    s.line(hx - sg * 4, y(7), hx - sg * 5, y(13), hairL, 1);
+  } else {
+    s.ellipse(16, y(6.8), 6.8, 3.6, hair);
+    s.tri(10, y(7), 16, y(7), 11.4, y(11), hair);
+    s.tri(16, y(7), 22, y(7), 20.6, y(11), hair);
+    s.rect(9, y(8), 2, 5, hair);
+    s.rect(21, y(8), 2, 5, hair);
+    s.line(13, y(5.4), 18, y(5), hairL, 1);
+  }
+  s.circle(hx - (side ? sg * 1 : 0), y(3.8), 2.8, hair);
+  s.set(Math.round(hx - (side ? sg * 1 : 0)) - 1, y(3), hairL);
+  s.rect(Math.round(hx - (side ? sg * 1 : 0)) - 3, y(5), 7, 1, GOLD);
+  // Mặt: mắt có đốm sáng, má hồng, miệng
+  const eye = (ex) => {
+    s.rect(ex, y(11), 2, 2, 0x241c18);
+    s.set(ex, y(11), 0xffffff);
+  };
+  if (dir === "down") {
+    eye(13);
+    eye(18);
+    s.set(12, y(14), 0xe9a394, 200);
+    s.set(20, y(14), 0xe9a394, 200);
+    s.rect(15, y(15), 2, 1, 0xb9725f);
+  } else if (side) {
+    eye(Math.round(hx + sg * 3) - (sg > 0 ? 1 : 0));
+    s.set(Math.round(hx + sg * 6.6), y(12), SKIN);
+    s.set(Math.round(hx + sg * 3), y(14), 0xe9a394, 200);
+  }
+
+  // Vung kiếm: lưỡi sáng + vệt kiếm khí mờ quét từ nhịp trước
+  if (mode === "slash") {
+    const angles = [-0.65, 0.0, 0.65];
+    const base =
+      dir === "right" ? 0 : dir === "down" ? Math.PI / 2 : dir === "left" ? Math.PI : -Math.PI / 2;
+    const a = base + angles[step % 3];
+    for (let t = 0.1; t <= 0.9; t += 0.06) {
+      const b = a - t * 0.9;
+      s.set(
+        16 + Math.cos(b) * 13.6,
+        y(20) + Math.sin(b) * 13.6,
+        0xbfe9ff,
+        Math.round(170 * (1 - t)),
+      );
+      s.set(
+        16 + Math.cos(b) * 12.4,
+        y(20) + Math.sin(b) * 12.4,
+        0xbfe9ff,
+        Math.round(110 * (1 - t)),
+      );
+    }
+    const gx = 16 + Math.cos(a) * 6;
+    const gy = y(20) + Math.sin(a) * 6;
+    const tx = 16 + Math.cos(a) * 14.4;
+    const ty = y(20) + Math.sin(a) * 14.4;
+    s.line(gx, gy, tx, ty, 0xe8f6ff, 2.4);
+    s.line(gx, gy, tx, ty, 0x9ad8f0, 1);
+    s.circle(gx, gy, 1.8, GOLD);
+    s.circle(16 + Math.cos(a) * 4, y(20) + Math.sin(a) * 4, 1.5, SKIN);
+  }
+
+  outlineBody(s, OUT);
+  return s;
+}
+
+/** Tờ so sánh nhân vật: hai khối (đứng bốn hướng + đi xuống 4 khung; đi phải 4 khung + chém phải 3 khung + chém xuống), mỗi khối hàng trên là bản đang dùng, hàng dưới là bản tự làm. */
+function nhanVatSheet(p, k = 6) {
+  const blocks = [
+    [
+      ["down", "idle", 0],
+      ["up", "idle", 0],
+      ["left", "idle", 0],
+      ["right", "idle", 0],
+      ["down", "walk", 0],
+      ["down", "walk", 1],
+      ["down", "walk", 2],
+      ["down", "walk", 3],
+    ],
+    [
+      ["right", "walk", 0],
+      ["right", "walk", 1],
+      ["right", "walk", 2],
+      ["right", "walk", 3],
+      ["right", "slash", 0],
+      ["right", "slash", 1],
+      ["right", "slash", 2],
+      ["up", "walk", 1],
+    ],
+  ];
+  const w = 32;
+  const h = 40;
+  const pad = 2;
+  const sheet = new Surface((w + pad) * 8 + pad, (h + pad) * 4 + pad);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  blocks.forEach((cols, b) =>
+    [drawCultivatorFrame, drawCultivatorFrameTuLam].forEach((fn, r) =>
+      cols.forEach(([dir, mode, step], c) => {
+        const x = pad + c * (w + pad);
+        const yy = pad + (b * 2 + r) * (h + pad);
+        sheet.rect(x, yy, w, h, c % 2 === 0 ? 0x6f9a55 : 0xb5ab95);
+        sheet.blit(fn(p.robe, p.trim, p.hair, dir, mode, step), x, yy);
+      }),
+    ),
+  );
+  return scaleUp(sheet, k);
+}
+
+/**
+ * Mười hai pháp bào (id, màu `ItemDef.color`): thân `me` / `other` bị NHÂN màu này trong game (`sprite.setTint(robeDef.color)`) khi áo không có bộ khung vẽ riêng.
+ * Bảng chép từ `shared/src/items.ts` (script .mjs không nhập được TypeScript); `client/src/nhan-vat-tu-lam.test.ts` canh khớp từng dòng.
+ */
+const ROBE_TINTS = [
+  ["tho_nhung_bao", 0xe9e1cf],
+  ["hac_ho_bao", 0x3e3328],
+  ["xich_lan_bao", 0xa32a22],
+  ["suong_ho_bao", 0xd9e7ec],
+  ["quy_giap_bao", 0x49573f],
+  ["giao_lan_bao", 0x1d3550],
+  ["han_lang_bao", 0x7fa6cc],
+  ["bao_huyet_nguyet", 0xa85a4a],
+  ["bao_lan_giao", 0x2f5f95],
+  ["bao_sa_giap", 0x9a7a4a],
+  ["bao_khoi_giap", 0x8a919c],
+  ["bao_hao_quang", 0x7f8a9c],
+];
+
+/** Nhuộm như `setTint` của Phaser: nhân từng kênh màu của MỌI điểm ảnh với màu áo (giữ độ trong suốt). */
+function tintSurface(src, hex) {
+  const out = new Surface(src.w, src.h);
+  const k = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
+  for (let i = 0; i < src.data.length; i += 4) {
+    for (let c = 0; c < 3; c++) out.data[i + c] = Math.round((src.data[i + c] * k[c]) / 255);
+    out.data[i + 3] = src.data[i + 3];
+  }
+  return out;
+}
+
+/** Tờ thử NHUỘM: 12 màu áo thật nhân lên thân `me` đứng nhìn xuống; hàng 1-2 bản đang dùng, hàng 3-4 bản tự làm (6 áo mỗi hàng, cùng thứ tự `ROBE_TINTS`). */
+function nhuomSheet(p, k = 6) {
+  const w = 32;
+  const h = 40;
+  const pad = 2;
+  const sheet = new Surface((w + pad) * 6 + pad, (h + pad) * 4 + pad);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  [drawCultivatorFrame, drawCultivatorFrameTuLam].forEach((fn, r) => {
+    const base = fn(p.robe, p.trim, p.hair, "down", "idle", 0);
+    ROBE_TINTS.forEach(([, hex], i) => {
+      const x = pad + (i % 6) * (w + pad);
+      const yy = pad + (r * 2 + Math.floor(i / 6)) * (h + pad);
+      sheet.rect(x, yy, w, h, 0x6f9a55);
+      sheet.blit(tintSurface(base, hex), x, yy);
+    });
+  });
+  return scaleUp(sheet, k);
+}
+
+/** Nhân vật mẫu chờ chốt phong cách (#1826): bộ áo mặc định của người chơi (`me`). */
+const NHAN_VAT_MAU = { key: "me", ma: "NV-01", robe: 0xf0ece1, trim: 0x2b6e8f, hair: 0x1f1a17 };
 
 /**
  * Tờ so sánh TRƯỚC / SAU của một quái: hàng trên là hình đang dùng, hàng dưới là bản tự làm; mỗi hàng hai khung đi, trên nền cỏ và nền đất (hai nền hay gặp nhất)
@@ -7872,6 +8170,94 @@ function buildMonsterPacks() {
   }
 }
 
+// Phương án TỰ LÀM cho trang duyệt (#1831, hợp đồng của A): mỗi mã một dải ngang `so_khung` khung cỡ thật, nền trong suốt, ở `docs/art/tu-lam/<mã>/T.png`,
+// kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
+/** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
+const TU_LAM_NGAY = { "Q-02": "2026-12-03", "Q-03": "2026-12-05", "NV-01": "2026-12-05" };
+const TU_LAM_GHI_CHU = {
+  lang: {
+    doi_tuong: "Hôi Lang",
+    chu_thich: "sói xám lam, lưng sẫm bụng sáng, bờm gáy dựng, viền tối; hai nhịp đi",
+  },
+  ho: {
+    doi_tuong: "Hắc Hổ",
+    chu_thich: "hổ đen vằn vàng kim, vai u, đuôi cong có khoang, mắt hoàng kim; hai nhịp đi",
+  },
+};
+const tuLam = process.argv.indexOf("--tu-lam");
+if (tuLam >= 0) {
+  const arg = process.argv[tuLam + 1];
+  const dir = path.resolve(
+    arg && !arg.startsWith("--")
+      ? arg
+      : fileURLToPath(new URL("../../docs/art/tu-lam", import.meta.url)),
+  );
+  fs.mkdirSync(dir, { recursive: true });
+  const manifestFile = path.join(dir, "manifest.json");
+  const manifest = fs.existsSync(manifestFile)
+    ? JSON.parse(fs.readFileSync(manifestFile, "utf-8"))
+    : { phien_ban: 1, ma: {} };
+  for (const id of Object.keys(QUAI_TU_LAM)) {
+    const ma = QUAI_TU_LAM[id];
+    const frames = [drawMonsterFrameTuLam(id, 0), drawMonsterFrameTuLam(id, 1)];
+    const { w, h } = frames[0];
+    const strip = new Surface(w * frames.length, h);
+    frames.forEach((f, i) => strip.blit(f, i * w, 0));
+    fs.mkdirSync(path.join(dir, ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, ma, "T.png"), strip.toPNG());
+    manifest.ma[ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${ma}/T.png`,
+          chu_thich: TU_LAM_GHI_CHU[id].chu_thich,
+          co_goc: [w, h],
+          so_khung: frames.length,
+          ngay: TU_LAM_NGAY[ma],
+        },
+      ],
+    };
+  }
+  {
+    // NV-01 (người chơi nam): dải 8 khung: ĐI XUỐNG 4 rồi ĐI PHẢI 4 (để thấy cả hướng nghiêng trước khi tick); đủ bốn hướng + chém + thử nhuộm xem ở `docs/screenshots/tu-lam/NV-01-*.png`
+    const p = NHAN_VAT_MAU;
+    const frames = ["down", "right"].flatMap((d) =>
+      [0, 1, 2, 3].map((f) => drawCultivatorFrameTuLam(p.robe, p.trim, p.hair, d, "walk", f)),
+    );
+    const { w, h } = frames[0];
+    const strip = new Surface(w * frames.length, h);
+    frames.forEach((f, i) => strip.blit(f, i * w, 0));
+    fs.mkdirSync(path.join(dir, p.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, p.ma, "T.png"), strip.toPNG());
+    manifest.ma[p.ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${p.ma}/T.png`,
+          chu_thich:
+            "tu sĩ nam 32x40: áo có vai và vạt, ba tông, viền tối, mặt có mắt, tóc búi + trâm; dải 8 khung = đi xuống 4 + đi phải 4 (đủ bốn hướng, chém, nhuộm 12 áo: docs/screenshots/tu-lam)",
+          co_goc: [w, h],
+          so_khung: frames.length,
+          ngay: TU_LAM_NGAY[p.ma],
+        },
+      ],
+    };
+  }
+  manifest.ma = Object.fromEntries(
+    Object.entries(manifest.ma).sort(([a], [b]) => (a < b ? -1 : 1)),
+  );
+  // `co_goc` viết trên một dòng như Prettier (để `prettier --check .` không lệch với tệp sinh)
+  const text = JSON.stringify(manifest, null, 2).replace(
+    /\[\n\s+(\d+),\n\s+(\d+)\n\s+\]/g,
+    "[$1, $2]",
+  );
+  fs.writeFileSync(manifestFile, `${text}\n`);
+  process.stdout.write(`${manifestFile}\n`);
+  process.exit(0);
+}
+
 // Xem thử quái tự làm (#1823): chỉ ghi ảnh so sánh ra thư mục được chỉ, KHÔNG sinh lại tài nguyên game
 const xemThu = process.argv.indexOf("--xem-thu-tu-lam");
 if (xemThu >= 0) {
@@ -7890,6 +8276,31 @@ if (xemThu >= 0) {
     }
     process.stdout.write(`${file}\n`);
   }
+  // khung thô 1x của nhân vật mẫu (mọi hướng / chế độ / nhịp; `cu` = đang dùng, `moi` = tự làm): `client/src/nhan-vat-tu-lam.test.ts` giải mã
+  for (const d of ["down", "up", "left", "right"])
+    for (const [mode, n] of [
+      ["idle", 1],
+      ["walk", 4],
+      ["slash", 3],
+    ])
+      for (let f = 0; f < n; f++) {
+        const a = [NHAN_VAT_MAU.robe, NHAN_VAT_MAU.trim, NHAN_VAT_MAU.hair, d, mode, f];
+        fs.writeFileSync(
+          path.join(dir, `nv-cu-${d}-${mode}-${f}.png`),
+          drawCultivatorFrame(...a).toPNG(),
+        );
+        fs.writeFileSync(
+          path.join(dir, `nv-moi-${d}-${mode}-${f}.png`),
+          drawCultivatorFrameTuLam(...a).toPNG(),
+        );
+      }
+  const nvFile = path.join(dir, `${NHAN_VAT_MAU.ma}-${NHAN_VAT_MAU.key}-truoc-sau.png`);
+  fs.writeFileSync(nvFile, nhanVatSheet(NHAN_VAT_MAU).toPNG());
+  fs.writeFileSync(
+    path.join(dir, `${NHAN_VAT_MAU.ma}-${NHAN_VAT_MAU.key}-nhuom-12-ao.png`),
+    nhuomSheet(NHAN_VAT_MAU).toPNG(),
+  );
+  process.stdout.write(`${nvFile}\n`);
   process.exit(0);
 }
 
