@@ -279,7 +279,8 @@ describe("trùm Xích Mãng (T-01)", () => {
     for (const s of [0, 1]) {
       const p = img[`mang-moi-${s}`]!;
       let tongue = 0;
-      for (let y = 0; y < p.h; y++)
+      // dải ngang của đầu (y 8-22): phía dưới là các tầng cuộn, rộng hơn mõm
+      for (let y = 8; y <= 22; y++)
         for (let x = 50; x < p.w; x++) {
           const i = (y * p.w + x) * 4;
           const pink = p.data[i]! > 200 && p.data[i + 1]! < 120;
