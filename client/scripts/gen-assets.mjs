@@ -5486,6 +5486,228 @@ function npcTuLamSheet(id, k = 8) {
   return scaleUp(sheet, k);
 }
 
+// ---- CÂY TỰ LÀM (#1827, 2D-3a; mẫu đầu tiên để chốt phong cách) ----
+// Cây nhỏ nguyên khối 32 x 32 neo ở GỐC (giữa đáy khung), CÙNG khung `TREE_FRAME` của `client/scripts/art/dung-tileset-world.py` / `VISUAL_TREE_FRAME` của client: tán chạm hai mép trái / phải,
+// rễ chạm đáy, hai góc trên trong suốt. Khác cây đang dùng (một khối tán tròn phẳng + rễ, không thấy thân): có THÂN, tán chia cụm lá ba tông (sáng trên trái, tối dưới phải), viền tối.
+// Mỗi bản đồ một bảng màu lấy từ CHÍNH cây đang dùng của bản đồ đó; Hàn Vân là tùng phủ tuyết ba tầng. CHƯA thay hình thật: chỉ ghi ảnh xem thử (`--xem-thu-tu-lam`).
+const CAY_TU_LAM = {
+  lac_ha: {
+    kind: "broad",
+    leafL: 0x7fb066,
+    leafM: 0x5e8f58,
+    leafD: 0x3e6e4d,
+    wood: 0xa88a66,
+    woodD: 0x73563f,
+    dot: 0xf2b8c6,
+    bg: 0x93a86c,
+  },
+  hac_phong: {
+    kind: "broad",
+    leafL: 0x6c8250,
+    leafM: 0x52663f,
+    leafD: 0x3b4f33,
+    wood: 0x766d65,
+    woodD: 0x4d4740,
+    dot: null,
+    bg: 0x6f7558,
+  },
+  am_suong: {
+    kind: "moss",
+    leafL: 0x6a8c76,
+    leafM: 0x51705f,
+    leafD: 0x3a5a4d,
+    wood: 0x6a5e49,
+    woodD: 0x443b2f,
+    dot: null,
+    bg: 0x6c8272,
+  },
+  han_van: {
+    kind: "pine",
+    leafL: 0xeef6fb,
+    leafM: 0x7f97a8,
+    leafD: 0x5d7486,
+    wood: 0x77838f,
+    woodD: 0x4d565f,
+    dot: null,
+    bg: 0xdde6ec,
+  },
+};
+const CAY_OUT = 0x141b1b;
+
+function drawTreeTuLam(mapId) {
+  const p = CAY_TU_LAM[mapId];
+  const s = new Surface(32, 32);
+  // thân + rễ xoè chạm đáy khung (điểm neo); mặt phải của thân tối
+  s.rect(14, 20, 5, 10, p.wood);
+  s.rect(17, 20, 2, 10, p.woodD);
+  s.tri(10, 31.6, 14, 25, 16, 31.6, p.wood);
+  s.tri(17, 31.6, 19, 25, 23, 31.6, p.woodD);
+  s.rect(13, 30, 7, 2, p.wood);
+  s.rect(17, 30, 3, 2, p.woodD);
+  s.set(15, 24, p.woodD);
+  s.set(15, 27, p.woodD);
+  if (p.kind === "pine") {
+    // tùng ba tầng: mỗi tầng một tam giác lá kim, mép dưới tối, vai trái phủ tuyết
+    const tiers = [
+      [16, 12, 15.4, 25],
+      [16, 6, 13, 19],
+      [16, 2, 9.6, 12],
+    ];
+    for (const [cx, top, half, bot] of tiers) {
+      s.tri(cx, top, cx - half, bot, cx + half, bot, p.leafM);
+      s.tri(cx + 1, top + 4, cx - half + 3, bot, cx + half, bot, p.leafD);
+      s.tri(cx, top, cx - half + 1, bot - 2, cx + 1, top + (bot - top) * 0.55, p.leafL);
+      s.rect(Math.round(cx - half) + 1, bot - 1, 4, 1, p.leafL);
+    }
+    s.set(16, 2, p.leafL);
+  } else {
+    // tán: nền tối -> cụm giữa -> cụm sáng phía trên trái
+    s.circle(16, 13.4, 10.6, p.leafD);
+    s.circle(8, 15, 7, p.leafD);
+    s.circle(24, 15, 7, p.leafD);
+    s.circle(15, 11.6, 9.2, p.leafM);
+    s.circle(7.6, 13.4, 5.4, p.leafM);
+    s.circle(23.6, 13, 5.4, p.leafM);
+    s.circle(12.6, 8.4, 5.6, p.leafL);
+    s.circle(6.6, 11.4, 2.8, p.leafL);
+    s.circle(21.6, 9.6, 3.2, p.leafL);
+    // gân cụm lá: vài cung tối tách các cụm, vài đốm sáng ở cụm tối
+    for (const [x, y] of [
+      [10, 14],
+      [11, 15],
+      [12, 15],
+      [18, 12],
+      [19, 13],
+      [20, 13],
+      [15, 18],
+      [16, 19],
+      [17, 19],
+      [25, 16],
+      [26, 17],
+      [5, 16],
+      [6, 17],
+    ])
+      s.set(x, y, p.leafD);
+    for (const [x, y] of [
+      [17, 16],
+      [22, 17],
+      [12, 19],
+      [27, 13],
+    ])
+      s.set(x, y, p.leafL);
+    if (p.dot)
+      for (const [x, y] of [
+        [9, 7],
+        [15, 5],
+        [20, 9],
+        [6, 13],
+        [13, 12],
+        [24, 14],
+        [18, 17],
+        [10, 18],
+      ]) {
+        s.set(x, y, p.dot);
+        s.set(x + 1, y, p.dot);
+      }
+    if (p.kind === "moss") {
+      // rêu rủ dưới tán (đầm lầy): các dải rêu dài ngắn so le
+      for (const [x, len] of [
+        [4, 4],
+        [8, 6],
+        [11, 3],
+        [21, 5],
+        [25, 7],
+        [28, 3],
+      ])
+        s.rect(x, 20, 1, len, p.leafD);
+      s.rect(9, 21, 1, 3, p.leafM);
+      s.rect(24, 21, 1, 4, p.leafM);
+    }
+  }
+  outlineBody(s, CAY_OUT);
+  return s;
+}
+
+/** Giải mã PNG RGBA 8 bit không xen kẽ (có lọc hàng) thành Surface: để cắt cây ĐANG DÙNG từ ảnh tileset của gói bản đồ làm hàng "trước". */
+function decodePng(buf) {
+  const idat = [];
+  for (let off = 8; off < buf.length;) {
+    const len = buf.readUInt32BE(off);
+    if (buf.toString("ascii", off + 4, off + 8) === "IDAT")
+      idat.push(buf.subarray(off + 8, off + 8 + len));
+    off += 12 + len;
+  }
+  const w = buf.readUInt32BE(16);
+  const h = buf.readUInt32BE(20);
+  if (buf[24] !== 8 || buf[25] !== 6 || buf[28] !== 0)
+    throw new Error("decodePng: chỉ nhận RGBA 8 bit không xen kẽ");
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const out = new Surface(w, h);
+  const stride = w * 4;
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)];
+    const src = y * (stride + 1) + 1;
+    const dst = y * stride;
+    for (let i = 0; i < stride; i++) {
+      const left = i >= 4 ? out.data[dst + i - 4] : 0;
+      const up = y > 0 ? out.data[dst - stride + i] : 0;
+      const ul = y > 0 && i >= 4 ? out.data[dst - stride + i - 4] : 0;
+      let v = raw[src + i];
+      if (f === 1) v += left;
+      else if (f === 2) v += up;
+      else if (f === 3) v += (left + up) >> 1;
+      else if (f === 4) {
+        const pa = Math.abs(up - ul);
+        const pb = Math.abs(left - ul);
+        const pc = Math.abs(left + up - 2 * ul);
+        v += pa <= pb && pa <= pc ? left : pb <= pc ? up : ul;
+      }
+      out.data[dst + i] = v & 255;
+    }
+  }
+  return out;
+}
+
+/** Cây ĐANG DÙNG của một bản đồ: khung `TREE_FRAME` (217, 1, 32 x 32) cắt từ `client/public/packs/map-<id>/tileset_world.png`. */
+function currentTree(mapId) {
+  const file = fileURLToPath(
+    new URL(`../public/packs/map-${mapId}/tileset_world.png`, import.meta.url),
+  );
+  const img = decodePng(fs.readFileSync(file));
+  const out = new Surface(32, 32);
+  for (let y = 0; y < 32; y++)
+    for (let x = 0; x < 32; x++) {
+      const si = img.idx(217 + x, 1 + y);
+      const di = out.idx(x, y);
+      for (let c = 0; c < 4; c++) out.data[di + c] = img.data[si + c];
+    }
+  return out;
+}
+
+/**
+ * Tờ mẫu cây: mỗi bản đồ một cột trên nền cỏ / tuyết của bản đồ đó; hàng 1 = cây đang dùng, hàng 2 = cây tự làm, hàng 3 = ba cây tự làm đứng sát nhau so le (rừng dày: xem tán có
+ * thành "dải" không). Phóng `k` lần.
+ */
+function caySheet(k = 6) {
+  const ids = Object.keys(CAY_TU_LAM);
+  const CW = 72;
+  const CH = 40;
+  const sheet = new Surface(ids.length * CW, CH * 2 + 56);
+  ids.forEach((id, c) => {
+    const p = CAY_TU_LAM[id];
+    sheet.rect(c * CW, 0, CW, sheet.h, p.bg);
+    sheet.rect(c * CW, 0, 1, sheet.h, 0x1d1a16);
+    sheet.blit(currentTree(id), c * CW + 20, 4);
+    const t = drawTreeTuLam(id);
+    sheet.blit(t, c * CW + 20, CH + 4);
+    // rừng dày: hàng sau hai cây, hàng trước một cây (xếp lớp theo y như trong game)
+    sheet.blit(t, c * CW + 6, CH * 2 + 4);
+    sheet.blit(t, c * CW + 34, CH * 2 + 4);
+    sheet.blit(t, c * CW + 20, CH * 2 + 20);
+  });
+  return scaleUp(sheet, k);
+}
+
 /**
  * Tờ so sánh TRƯỚC / SAU của một quái: hàng trên là hình đang dùng, hàng dưới là bản tự làm; mỗi hàng hai khung đi, trên nền cỏ và nền đất (hai nền hay gặp nhất)
  * để thấy độ tách nền. Phóng `k` lần. Không chữ trên ảnh (tên cột ghi ở PR / trang duyệt).
@@ -10123,6 +10345,12 @@ if (xemThu >= 0) {
       );
     }
     process.stdout.write(`${file}\n`);
+  }
+  // cây tự làm (#1827): tờ mẫu + khung thô 1x từng bản đồ (`cu` = đang dùng, `moi` = tự làm): `client/src/cay-tu-lam.test.ts` giải mã
+  fs.writeFileSync(path.join(dir, "CAY-01-cay-nho-truoc-sau.png"), caySheet().toPNG());
+  for (const id of Object.keys(CAY_TU_LAM)) {
+    fs.writeFileSync(path.join(dir, `cay-cu-${id}.png`), currentTree(id).toPNG());
+    fs.writeFileSync(path.join(dir, `cay-moi-${id}.png`), drawTreeTuLam(id).toPNG());
   }
   // khung thô 1x của nhân vật mẫu (mọi hướng / chế độ / nhịp; `cu` = đang dùng, `moi` = tự làm): `client/src/nhan-vat-tu-lam.test.ts` giải mã
   for (const d of ["down", "up", "left", "right"])
