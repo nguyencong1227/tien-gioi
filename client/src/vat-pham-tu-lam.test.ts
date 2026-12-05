@@ -126,6 +126,40 @@ const CASES = [
   ["hon_tinh_thien_lang", "VP-163", 0x12302c],
   ["manh_ao_liet_duong", "VP-167", 0x3a0c0c],
   ["manh_so_tran", "VP-168", 0x3a2c12],
+  ["bao_huyet_nguyet", "VP-157", 0x2a0f0c],
+  ["kiem_nanh_nguyet", "VP-158", 0x1a2230],
+  ["phu_hon_thien_lang", "VP-159", 0x12302c],
+  ["kinh_hoa_van_kiem", "VP-020", 0x241a12],
+  ["kinh_bon_thach_quyen", "VP-021", 0x241a12],
+  ["kinh_ung_trao", "VP-022", 0x241a12],
+  ["kinh_trong_nhac_tram", "VP-023", 0x241a12],
+  ["kinh_huyen_bang_chi", "VP-024", 0x241a12],
+  ["kinh_kim_chung_trao", "VP-025", 0x241a12],
+  ["kinh_bich_thuy_hoi_xuan", "VP-026", 0x241a12],
+  ["kinh_phieu_phong_bo", "VP-027", 0x241a12],
+  ["kinh_thanh_tung_phi_cham", "VP-028", 0x241a12],
+  ["kinh_lac_tuyet_phan_phi", "VP-029", 0x241a12],
+  ["kinh_cuu_cung_khon_sat", "VP-030", 0x241a12],
+  ["kinh_me_tung_bo", "VP-031", 0x241a12],
+  ["kinh_han_quang_tien", "VP-032", 0x241a12],
+  ["kinh_bach_kim_trao", "VP-033", 0x241a12],
+  ["kinh_van_thach_tran", "VP-034", 0x241a12],
+  ["kinh_bang_hoa_loan", "VP-035", 0x241a12],
+  ["kinh_liet_hoa_kiem", "VP-036", 0x241a12],
+  ["kinh_van_hanh_bo", "VP-037", 0x241a12],
+  ["kinh_thanh_van_kiem_khi", "VP-038", 0x241a12],
+  ["kinh_ban_thach_ho_the", "VP-039", 0x241a12],
+  ["kinh_thu_thuy_kiem_anh", "VP-040", 0x241a12],
+  ["kinh_liet_dia_nhat_quyen", "VP-041", 0x241a12],
+  ["kinh_phan_nhac_tram", "VP-042", 0x241a12],
+  ["kinh_van_kiem_quy_tong", "VP-043", 0x241a12],
+  ["kinh_kim_thoa_xuyen_tam", "VP-044", 0x241a12],
+  ["kinh_thuc_giap_phi_tan", "VP-045", 0x241a12],
+  ["kinh_thiet_sa_chuong", "VP-046", 0x241a12],
+  ["kinh_chuong_vu_phong_lam", "VP-047", 0x241a12],
+  ["kinh_hu_thuy_chuong", "VP-048", 0x241a12],
+  ["kinh_trien_xa_thu", "VP-049", 0x241a12],
+  ["kinh_hac_sa_doc_chuong", "VP-050", 0x241a12],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -171,7 +205,11 @@ describe("icon vật phẩm tự làm: khung chung", () => {
     expect(block, "không thấy VAT_PHAM_TU_LAM").not.toBeNull();
     const ids = [...block![1]!.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
     const mas = [...block![1]!.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
-    expect(ids.map((id, i) => [id, mas[i]])).toEqual(CASES.map((c) => [c[0], c[1]]));
+    // kinh quyển không nằm trong khối chữ trên: nối từ bảng `KINH_QUYEN_TU_LAM` (vòng `for` ngay sau bảng), theo đúng thứ tự
+    const kq = /const KINH_QUYEN_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
+    expect(kq, "không thấy KINH_QUYEN_TU_LAM").not.toBeNull();
+    const sach = [...kq![1]!.matchAll(/^ {2}([a-z_]+): "([A-Z]+-\d+)"/gm)].map((m) => [m[1], m[2]]);
+    expect([...ids.map((id, i) => [id, mas[i]]), ...sach]).toEqual(CASES.map((c) => [c[0], c[1]]));
   });
 
   it.each(CASES)("%s: 24x24 như bản đang dùng, không chạm mép khung", (id) => {
@@ -620,7 +658,7 @@ describe("trang bị ba bộ Kim Đan + bộ Nguyên Anh tự làm (kiếm / ph�
     expect(xa(21)).toBeGreaterThan(xa(19));
   });
 
-  it("KHUNG CHUNG của bảy phù trang bị: thẻ RỘNG (hàng giữa đặc >= 13 px, bản đầu 8 px đọc ra đèn lồng / lọ đan), đầu thẻ có DẢI NGANG khác màu thân, hai bên thẻ không có gì chìa ra", () => {
+  it("KHUNG CHUNG của tám phù trang bị (bảy phù bộ I-VIII + Phù Hồn Thiên Lang): thẻ RỘNG (hàng giữa đặc >= 13 px, bản đầu 8 px đọc ra đèn lồng / lọ đan), đầu thẻ có DẢI NGANG khác màu thân, hai bên thẻ không có gì chìa ra", () => {
     for (const id of [
       "lang_nha_phu",
       "ho_hon_phu",
@@ -629,6 +667,7 @@ describe("trang bị ba bộ Kim Đan + bộ Nguyên Anh tự làm (kiếm / ph�
       "quy_tuc_phu",
       "giao_long_phu",
       "phong_nha_phu",
+      "phu_hon_thien_lang",
     ]) {
       const p = moi(id);
       let w = 0;
@@ -832,13 +871,117 @@ const KEEP_NL = [
   ["manh_ao_liet_duong", 0x3a0c0c],
   ["manh_so_tran", 0x3a2c12],
 ] as const;
-const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL] as const;
+/** Bộ Thiên Lang (Hóa Thần): áo + kiếm giữ dáng riêng của hình đang dùng (phù vẽ lại trên khung thẻ rộng, có ca riêng). */
+const KEEP_TL = [
+  ["bao_huyet_nguyet", 0x2a0f0c],
+  ["kiem_nanh_nguyet", 0x1a2230],
+] as const;
+const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL, ...KEEP_TL] as const;
 
 /** Món SÁNG MÀU bị nhạt trên ô túi thật (B soi ảnh thật ở #1868): vùng bên trong thân được tối đi một nấc (cùng luật với `MAT_TOI_TU_LAM` của `gen-assets.mjs`). */
 const MAT_TOI: Record<string, (x: number, y: number) => boolean> = {
   tho_nguyet_boi: (_x, y) => y >= 12,
   ho_than_an: (x, y) => x >= 12 || y >= 15,
 };
+
+/** Kinh quyển tự làm: mọi dòng của `CASES` có viền màu bìa da sách (cùng bảng `KINH_QUYEN_TU_LAM` của `gen-assets.mjs`; KHÔNG lọc theo tiền tố `kinh_`: Kinh Chỉ Đan là đan dược). */
+const SACH = CASES.filter(([, , ink]) => ink === 0x241a12);
+const KINH_QUYEN = SACH.map(([id]) => id);
+const CHI = [0xe8dcb8, 0xb8a888];
+const RUOT = [0xd8ceb0, 0xa89c7c];
+
+describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bìa + dấu riêng từng quyển", () => {
+  it("bảng trong test khớp bảng `KINH_QUYEN_TU_LAM` của mã vẽ (cùng id, cùng mã, cùng thứ tự)", () => {
+    const m = /const KINH_QUYEN_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT)![1]!;
+    const rows = [...m.matchAll(/^\s+(kinh_\w+): "(VP-\d+)"/gm)].map((x) => [x[1], x[2]]);
+    expect(rows).toEqual(SACH.map(([id, ma]) => [id, ma]));
+    expect(rows.length).toBeGreaterThanOrEqual(31);
+  });
+  it.each(KINH_QUYEN)(
+    "%s: bìa + DẤU giữa bìa giữ đúng từng điểm của hình đang dùng (vùng trong bìa, cột 8..17 hàng 6..18)",
+    (id) => {
+      const p = moi(id);
+      const c = cu(id);
+      let n = 0;
+      for (let y = 6; y <= 18; y++)
+        for (let x = 8; x <= 17; x++) {
+          expect(hexAt(p, x, y), `${x},${y}`).toBe(hexAt(c, x, y));
+          n++;
+        }
+      expect(n).toBe(130);
+      // có dấu thật (không phải bìa trơn): vùng dấu có từ hai màu trở lên
+      const set = new Set<number>();
+      for (let y = 9; y <= 17; y++) for (let x = 8; x <= 16; x++) set.add(hexAt(p, x, y));
+      expect(set.size).toBeGreaterThanOrEqual(2);
+    },
+  );
+  it.each(KINH_QUYEN)(
+    "%s: gáy khâu chỉ (đường chỉ dọc kín cột 7 hàng 5..19, đúng BỐN mũi chỉ ở cột 6, mép gáy cột 5 không có chỉ), ruột giấy ló kín đáy bìa (hàng 20)",
+    (id) => {
+      const p = moi(id);
+      for (let y = 5; y <= 19; y++) expect(CHI, `chỉ dọc ${y}`).toContain(hexAt(p, 7, y));
+      let mui = 0;
+      for (let y = 2; y <= 21; y++) {
+        if (CHI.includes(hexAt(p, 6, y))) mui++;
+        expect(CHI, `mép gáy ${y}`).not.toContain(hexAt(p, 5, y));
+      }
+      expect(mui).toBe(4);
+      for (let x = 8; x <= 18; x++) expect(RUOT, `ruột ${x}`).toContain(hexAt(p, x, 20));
+      // bản đang dùng không có chỉ khâu
+      for (let y = 5; y <= 19; y++) expect(CHI).not.toContain(hexAt(cu(id), 7, y));
+    },
+  );
+  it("mọi quyển cùng MỘT dáng sách (mặt nạ trùng nhau) nhưng không quyển nào trùng hình quyển nào", () => {
+    const mask = (id: string) => {
+      const p = moi(id);
+      let s = "";
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) s += solid(p, x, y) ? "1" : "0";
+      return s;
+    };
+    expect(new Set(KINH_QUYEN.map(mask)).size).toBe(1);
+    expect(new Set(KINH_QUYEN.map((id) => sha(moi(id)))).size).toBe(KINH_QUYEN.length);
+  });
+});
+
+describe("bộ Thiên Lang tự làm (VP-157 / 158 / 159)", () => {
+  it("Phù Hồn Thiên Lang: MẶT SÓI trắng đối xứng trên thẻ (hai tai nhọn TÁCH nhau ở trên, má rộng hơn mõm), hai mắt xếch + mũi sẫm, dưới chân treo mảnh hồn tinh nhọn hai đầu (không tua dây)", () => {
+    const p = moi("phu_hon_thien_lang");
+    const F = 0xeaf6f2;
+    const E = 0x1f4a44;
+    // đối xứng quanh cột 12 (trừ hai điểm bóng má phải)
+    for (let y = 9; y <= 16; y++)
+      for (let x = 8; x <= 11; x++)
+        if (hexAt(p, x, y) === F || hexAt(p, x, y) === E)
+          expect([F, E, 0xc4dcd6], `${x},${y}`).toContain(hexAt(p, 24 - x, y));
+    // hai tai: hàng 9 có đúng hai điểm trắng rời nhau, giữa là nền thẻ
+    expect(count(p, F, [9, 9])).toBe(2);
+    expect(hexAt(p, 12, 9)).not.toBe(F);
+    expect(hexAt(p, 12, 10)).not.toBe(F);
+    // má (hàng 12) rộng hơn mõm (hàng 16)
+    const w = (y: number) => count(p, F, [y, y]) + count(p, E, [y, y]);
+    expect(w(12)).toBeGreaterThanOrEqual(7);
+    expect(w(16)).toBeLessThanOrEqual(3);
+    expect(w(16)).toBeGreaterThanOrEqual(1);
+    // mắt xếch: mỗi bên hai điểm chéo nhau (không nằm ngang), mũi một điểm giữa
+    expect(halves(p, E, [12, 13])).toEqual([2, 2]);
+    expect(count(p, E, [12, 12])).toBe(2);
+    expect(count(p, E, [13, 13])).toBe(2);
+    expect(hexAt(p, 12, 15)).toBe(E);
+    // mảnh hồn tinh: hình thoi (1 - 3 - 1 điểm thân ở hàng 19 / 20 / 21), không có tua đỏ dưới hàng 18
+    const than = (y: number) => {
+      let n = 0;
+      for (let x = 0; x < 24; x++) if (solid(p, x, y) && hexAt(p, x, y) !== 0x12302c) n++;
+      return n;
+    };
+    expect([than(19), than(20), than(21)]).toEqual([1, 3, 1]);
+    expect(count(p, 0xb3261e, [19, 23])).toBe(0);
+  });
+  it("áo + kiếm Thiên Lang: hai dáng khác nhau, khác hẳn bản đang dùng (có viền + khối)", () => {
+    expect(maskOf(moi("bao_huyet_nguyet"))).not.toBe(maskOf(moi("kiem_nanh_nguyet")));
+    expect(count(moi("bao_huyet_nguyet"), 0x2a0f0c)).toBeGreaterThan(30);
+    expect(count(moi("kiem_nanh_nguyet"), 0x1a2230)).toBeGreaterThan(30);
+  });
+});
 
 describe("nguyên liệu tự làm (VP-116..128, 160..163, 167, 168)", () => {
   const mask = (id: string) => {

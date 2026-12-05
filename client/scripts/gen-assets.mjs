@@ -6650,7 +6650,80 @@ const VAT_PHAM_TU_LAM = {
     chu_thich:
       "mảnh giấy sổ dính máu có dấu đỏ 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
   },
+  // bộ Thiên Lang (Hóa Thần; B vẽ hình riêng 29/11): áo + kiếm GIỮ dáng, phù vẽ lại trên khung thẻ rộng chung của các phù trang bị
+  bao_huyet_nguyet: {
+    ma: "VP-157",
+    chu_thich:
+      "áo choàng đỏ cổ lông sói, trăng khuyết vàng trước ngực 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+  },
+  kiem_nanh_nguyet: {
+    ma: "VP-158",
+    chu_thich:
+      "đao cong nanh trăng bạc 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  phu_hon_thien_lang: {
+    ma: "VP-159",
+    chu_thich:
+      "bùa hồn sói 24x24: thẻ rộng lục ngọc dải đỏ (khung chung các phù trang bị), MẶT SÓI trắng hai tai nhọn mắt xếch, dưới chân treo mảnh hồn tinh hình thoi; viền tối",
+  },
 };
+
+/**
+ * KINH QUYỂN tự làm (#1828): id quyển -> mã trang duyệt. Mọi quyển chung MỘT khung sách (như bản đang dùng: bìa màu theo hệ + dấu riêng từng quyển ở `BOOKS`),
+ * nên bản tự làm cũng làm MỘT lần ở `sachTuLam`: giữ bìa + dấu của hình đang dùng, thêm khối + viền, và đóng gáy kiểu SÁCH KHÂU CHỈ (đường chỉ dọc + bốn mũi chỉ ngang trên gáy).
+ * Thêm quyển: thêm một dòng ở đây + một dòng ở `KINH_QUYEN` của `client/src/vat-pham-tu-lam.test.ts`.
+ */
+const KINH_QUYEN_TU_LAM = {
+  kinh_hoa_van_kiem: "VP-020", // Hỏa Vân Kiếm Pháp
+  kinh_bon_thach_quyen: "VP-021", // Bôn Thạch Quyền
+  kinh_ung_trao: "VP-022", // Ưng Trảo Công
+  kinh_trong_nhac_tram: "VP-023", // Trọng Nhạc Kiếm Pháp
+  kinh_huyen_bang_chi: "VP-024", // Huyền Băng Chỉ
+  kinh_kim_chung_trao: "VP-025", // Kim Chung Tráo
+  kinh_bich_thuy_hoi_xuan: "VP-026", // Bích Thủy Hồi Xuân Thuật
+  kinh_phieu_phong_bo: "VP-027", // Phiêu Phong Bộ
+  kinh_thanh_tung_phi_cham: "VP-028", // Thanh Tùng Châm Quyết
+  kinh_lac_tuyet_phan_phi: "VP-029", // Lạc Tuyết Kiếm Quyết
+  kinh_cuu_cung_khon_sat: "VP-030", // Cửu Cung Trận Quyết
+  kinh_me_tung_bo: "VP-031", // Mê Tung Bộ
+  kinh_han_quang_tien: "VP-032", // Hàn Quang Tiễn Quyết
+  kinh_bach_kim_trao: "VP-033", // Bạch Kim Trảo
+  kinh_van_thach_tran: "VP-034", // Vân Thạch Trận Pháp
+  kinh_bang_hoa_loan: "VP-035", // Băng Hoa Loạn Quyết
+  kinh_liet_hoa_kiem: "VP-036", // Liệt Hỏa Kiếm Quyết
+  kinh_van_hanh_bo: "VP-037", // Vân Hành Bộ
+  kinh_thanh_van_kiem_khi: "VP-038", // Thanh Vân Kiếm Quyết
+  kinh_ban_thach_ho_the: "VP-039", // Bàn Thạch Hộ Thể Công
+  kinh_thu_thuy_kiem_anh: "VP-040", // Thu Thủy Kiếm Quyết
+  kinh_liet_dia_nhat_quyen: "VP-041", // Liệt Địa Quyền
+  kinh_phan_nhac_tram: "VP-042", // Phân Nhạc Kiếm Quyết
+  kinh_van_kiem_quy_tong: "VP-043", // Thanh Vân Vạn Kiếm Quyết
+  kinh_kim_thoa_xuyen_tam: "VP-044", // Phi Thoa Thuật
+  kinh_thuc_giap_phi_tan: "VP-045", // Thực Giáp Tán
+  kinh_thiet_sa_chuong: "VP-046", // Thiết Sa Chưởng
+  kinh_chuong_vu_phong_lam: "VP-047", // Ngũ Chướng Huyền Công
+  kinh_hu_thuy_chuong: "VP-048", // Hủ Thủy Chưởng
+  kinh_trien_xa_thu: "VP-049", // Triền Xà Thủ
+  kinh_hac_sa_doc_chuong: "VP-050", // Hắc Sa Độc Chưởng
+};
+const KINH_QUYEN_INK = 0x241a12;
+for (const [id, ma] of Object.entries(KINH_QUYEN_TU_LAM))
+  VAT_PHAM_TU_LAM[id] = {
+    ma,
+    chu_thich:
+      "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+  };
+
+/** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
+function sachTuLam(id) {
+  const s = khoiTuHinhDangDung(id);
+  const chi = 0xe8dcb8;
+  for (let y = 5; y <= 19; y++) s.set(7, y, y % 2 ? chi : 0xb8a888);
+  // mũi chỉ chỉ nhú 1 px về phía gáy, KHÔNG chạm mép ngoài (vắt ra tận mép thì đọc ra gáy lò xo của sổ tay)
+  for (const y of [6, 10, 14, 18]) s.set(6, y, chi);
+  for (let x = 8; x <= 18; x++) s.set(x, 20, x % 3 ? 0xd8ceb0 : 0xa89c7c);
+  return s;
+}
 
 /** Lưỡi kiếm chéo dưới-trái -> trên-phải (cùng hướng với icon đang dùng): mặt trên-trái `hi`, mặt dưới-phải `lo`, sống kiếm `spine`; `wide` nới bản lưỡi về phía trên-trái (px). */
 function luoiKiemTuLam(s, hi, lo, spine, wide = 0) {
@@ -6749,6 +6822,9 @@ const NGOC_PHAP_BAO_TU_LAM = {
   phu_hoa_tammoi: 0x3a2c12,
   phu_moc_kimlan: 0x3a2c12,
   phu_tho_tocphong: 0x3a2c12,
+  // bộ Thiên Lang: áo + kiếm đã có dáng riêng
+  bao_huyet_nguyet: 0x2a0f0c,
+  kiem_nanh_nguyet: 0x1a2230,
   // nguyên liệu đã có dáng riêng (B vẽ từng món): giữ dáng, thêm khối + viền
   vay_mang: 0x3a0c0c,
   suong_mao: 0x1c2e38,
@@ -6921,6 +6997,33 @@ function drawItemIconTuLam(id) {
     ink = NGOC_PHAP_BAO_TU_LAM[id];
     s = khoiTuHinhDangDung(id);
     veBieuTuongPhuTuLam(s, id);
+  } else if (id === "phu_hon_thien_lang") {
+    ink = 0x12302c;
+    const face = 0xeaf6f2;
+    const eye = 0x1f4a44;
+    // bùa cài mảnh hồn tinh Thiên Lang: thẻ lục ngọc dải đỏ; MẶT SÓI trắng nhìn thẳng (hai tai nhọn dựng, má rộng, mõm thu nhỏ), mắt xếch + mũi sẫm;
+    // dưới chân KHÔNG tua dây mà treo MẢNH HỒN TINH hình thoi xanh trắng
+    theBuaTuLam(s, 0x7fb8aa, 0xb3261e, 0xe0584a, false);
+    s.rect(9, 11, 7, 4, face);
+    s.rect(10, 15, 5, 1, face);
+    s.rect(11, 16, 3, 1, face);
+    for (const d of [-1, 1]) {
+      s.set(12 + d * 3, 9, face);
+      s.rect(12 + d * 3 - (d < 0 ? 0 : 1), 10, 2, 1, face);
+      s.set(12 + d * 2, 12, eye);
+      s.set(12 + d, 13, eye);
+    }
+    s.set(12, 15, eye);
+    s.set(15, 14, 0xc4dcd6);
+    s.set(14, 15, 0xc4dcd6);
+    s.rect(11, 18, 3, 1, 0xb3261e);
+    s.set(12, 19, 0x9fd8c8);
+    s.rect(11, 20, 3, 1, 0x9fd8c8);
+    s.set(12, 20, 0xffffff);
+    s.set(12, 21, 0x5fa898);
+  } else if (KINH_QUYEN_TU_LAM[id]) {
+    ink = KINH_QUYEN_INK;
+    s = sachTuLam(id);
   } else if (id === "long_tho") {
     ink = 0x3a3226;
     // chùm lông thỏ: ba lớp bông chồng nhau (bụng chùm tối, đỉnh trắng), ba NGỌN LÔNG vểnh lên, vài nét lông ngắn
@@ -12766,6 +12869,8 @@ if (xemThu >= 0) {
     ["hai-ngoc-boi-phap-bao-truoc-sau.png", 16],
     ["dan-duoc-phu-truoc-sau.png", 18],
     ["nguyen-lieu-truoc-sau.png", 19],
+    ["thien-lang-truoc-sau.png", 3],
+    ["kinh-quyen-1-truoc-sau.png", 31],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());
