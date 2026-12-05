@@ -207,7 +207,7 @@ describe("trang duyệt: KK-01 (kiếm khí)", () => {
     const t = e.phuong_an[0]!;
     expect([t.chu, t.anh, t.co_goc, t.so_khung]).toEqual(["T", "KK-01/T.png", [48, 16], 1]);
     expect(t.chu_thich.length).toBeLessThanOrEqual(200);
-    expect(`${e.doi_tuong}${t.chu_thich}`).not.toMatch(/[㐀-鿿]/);
+    expect(`${e.doi_tuong}${t.chu_thich}`).not.toMatch(/[\u3400-\u9fff]/);
     const T = decode(fs.readFileSync(path.join(dir, "KK-01", "T.png")));
     const H = decode(fs.readFileSync(path.join(dir, "KK-01", "hien-tai.png")));
     expect(Buffer.from(T.data).equals(Buffer.from(moi.data))).toBe(true);
