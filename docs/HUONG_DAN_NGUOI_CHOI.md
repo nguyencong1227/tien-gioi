@@ -46,9 +46,9 @@ Lần đầu vào game bạn đặt **đạo hiệu** (2-16 ký tự) và chọn
 
 - Dáng nữ vẽ riêng theo kiểu tu tiên nhìn ngang (nguồn ảnh ghi ở `CREDITS.md`), cao hơn dáng nam một chút. Khi đi **lên / xuống**, dáng nữ dùng chung khung nhìn ngang.
 - Dáng nam giữ nguyên như trước (chibi). Bản thân nam kiểu Xianxia đã có trong mã nhưng **chưa bật** cho người chơi.
-- Ba pháp bào có bản vẽ riêng cho dáng nữ: **Thố Nhung Bào**, **Hắc Hổ Bào**, **Xích Lân Bào**. Pháp bào khác thì thân nữ được nhuộm theo màu pháp bào, vẫn giữ dáng nữ.
+- **Cả mười hai pháp bào** đều có bản vẽ riêng cho dáng nữ (**Thố Nhung Bào**, **Hắc Hổ Bào**, **Xích Lân Bào**, **Sương Hồ Bào**, **Quy Giáp Bào**, **Giao Lân Bào**, **Hàn Lang Bào**, **Bào Huyết Nguyệt**, **Bào Lân Giao**, **Bào Sa Giáp**, **Bào Khôi Giáp**, **Bào Hào Quang**): mặc áo nào thì nhân vật nữ hiện đúng áo đó, không bị nhuộm màu. Hình áo tải theo nhu cầu khi có người chơi nữ mặc nó; hình chưa về thì tạm hiện thân nữ gốc (áo đỏ), không đổi màu theo pháp bào.
 - Người chơi khác thấy đúng dáng bạn đã chọn (giới tính là thông tin công khai của nhân vật).
-- Hình dáng nữ được tải theo nhu cầu khi bạn vào phòng. Nếu mạng chậm hoặc lỗi, nhân vật nữ tạm hiện dáng nam cũ cho tới khi hình về; giới tính vẫn là Nữ, chỉ hình ảnh tạm khác.
+- Hình dáng nữ được tải theo nhu cầu khi bạn vào phòng. Nếu mạng chậm hoặc lỗi, nhân vật nữ tạm hiện dáng nam cũ cho tới khi hình thân về, rồi tới thân nữ gốc cho tới khi hình áo về; giới tính vẫn là Nữ, chỉ hình ảnh tạm khác.
 
 Chi tiết thiết kế: [docs/THIET_KE_GIOI_TINH_NHAN_VAT.md](THIET_KE_GIOI_TINH_NHAN_VAT.md) và [docs/THIET_KE_THAN_XIANXIA.md](THIET_KE_THAN_XIANXIA.md).
 
