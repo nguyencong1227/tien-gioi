@@ -6347,7 +6347,7 @@ const VAT_PHAM_TU_LAM = {
   quy_tuc_phu: {
     ma: "VP-098",
     chu_thich:
-      "bùa rùa già 24x24: thẻ lục rêu rộng dải nâu, mai rùa bầu dục có khe chia ô (không chữ), bốn chân nhú, dây + tua nâu; viền tối",
+      "bùa rùa già 24x24: thẻ lục rêu rộng dải nâu, con rùa nhìn từ trên (mai lục giác có ô mai giữa sáng, đầu nhú, đuôi nhọn, bốn chân), dây + tua nâu; viền tối",
   },
   quy_giap_bao: {
     ma: "VP-097",
@@ -6659,12 +6659,12 @@ const VAT_PHAM_TU_LAM = {
   kiem_nanh_nguyet: {
     ma: "VP-158",
     chu_thich:
-      "đao cong nanh trăng bạc 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+      "đao cong nanh trăng bạc 24x24: lưỡi mảnh cong như vành trăng non (sống ngoài sáng, bụng trong tối), chắn tay vàng vắt ngang gốc lưỡi, chuôi sẫm quấn vàng, núm vàng; viền tối",
   },
   phu_hon_thien_lang: {
     ma: "VP-159",
     chu_thich:
-      "bùa hồn sói 24x24: thẻ rộng lục ngọc dải đỏ (khung chung các phù trang bị), MẶT SÓI trắng hai tai nhọn mắt xếch, dưới chân treo mảnh hồn tinh hình thoi; viền tối",
+      "bùa hồn sói 24x24: thẻ rộng lục ngọc dải đỏ (khung chung các phù trang bị), MẶT SÓI trắng tai hạ hai bên, mắt xếch, mõm dài nhọn, dưới chân treo mảnh hồn tinh hình thoi; viền tối",
   },
 };
 
@@ -6886,9 +6886,8 @@ const NGOC_PHAP_BAO_TU_LAM = {
   phu_hoa_tammoi: 0x3a2c12,
   phu_moc_kimlan: 0x3a2c12,
   phu_tho_tocphong: 0x3a2c12,
-  // bộ Thiên Lang: áo + kiếm đã có dáng riêng
+  // bộ Thiên Lang: áo đã có dáng riêng (kiếm vẽ riêng ở nhánh `kiem_nanh_nguyet`)
   bao_huyet_nguyet: 0x2a0f0c,
-  kiem_nanh_nguyet: 0x1a2230,
   // nguyên liệu đã có dáng riêng (B vẽ từng món): giữ dáng, thêm khối + viền
   vay_mang: 0x3a0c0c,
   suong_mao: 0x1c2e38,
@@ -7061,6 +7060,30 @@ function drawItemIconTuLam(id) {
     ink = NGOC_PHAP_BAO_TU_LAM[id];
     s = khoiTuHinhDangDung(id);
     veBieuTuongPhuTuLam(s, id);
+  } else if (id === "kiem_nanh_nguyet") {
+    ink = 0x1a2230;
+    // đao cong nanh trăng: LƯỠI MẢNH (2-3 px) cong như vành trăng non từ chắn tay (dưới-trái) lên mũi (trên-phải), sống ngoài sáng, bụng trong tối;
+    // CHẮN TAY vàng vắt ngang gốc lưỡi, chuôi sẫm quấn vàng, núm chuôi vàng. (Bản đầu giữ dáng hình đang dùng + viền: lưỡi dày phình giữa, B soi đọc ra lông vũ / con cá.)
+    const cong = (u) => [
+      (1 - u) * (1 - u) * 7.6 + 2 * u * (1 - u) * 9 + u * u * 19.6,
+      (1 - u) * (1 - u) * 16.4 + 2 * u * (1 - u) * 7.5 + u * u * 4.4,
+    ];
+    for (let k = 0; k < 24; k++) {
+      const [x0, y0] = cong(k / 24);
+      const [x1, y1] = cong((k + 1) / 24);
+      s.line(x0 + 0.5, y0 + 0.6, x1 + 0.5, y1 + 0.6, 0x8a96aa, k < 16 ? 2.2 : 1.2);
+    }
+    for (let k = 0; k < 24; k++) {
+      const [x0, y0] = cong(k / 24);
+      const [x1, y1] = cong((k + 1) / 24);
+      s.line(x0, y0, x1, y1, k < 20 ? 0xdfe6f2 : 0xffffff, k < 14 ? 1.8 : 1);
+    }
+    s.line(4.6, 14.4, 9.6, 18.6, 0xe8c25a, 1.8);
+    s.set(5, 14, 0xfff3b0);
+    s.line(6.2, 18, 3.8, 20.4, 0x3a4658, 2.2);
+    s.set(5, 19, 0xe8c25a);
+    s.rect(2, 20, 2, 2, 0xe8c25a);
+    s.set(2, 20, 0xfff3b0);
   } else if (id === "phu_hon_thien_lang") {
     ink = 0x12302c;
     const face = 0xeaf6f2;
@@ -7068,18 +7091,21 @@ function drawItemIconTuLam(id) {
     // bùa cài mảnh hồn tinh Thiên Lang: thẻ lục ngọc dải đỏ; MẶT SÓI trắng nhìn thẳng (hai tai nhọn dựng, má rộng, mõm thu nhỏ), mắt xếch + mũi sẫm;
     // dưới chân KHÔNG tua dây mà treo MẢNH HỒN TINH hình thoi xanh trắng
     theBuaTuLam(s, 0x7fb8aa, 0xb3261e, 0xe0584a, false);
-    s.rect(9, 11, 7, 4, face);
-    s.rect(10, 15, 5, 1, face);
-    s.rect(11, 16, 3, 1, face);
+    // (bản đầu tai dựng sát nhau + mõm ngắn: B soi đọc ra mèo / cáo) tai HẠ ra hai bên, lông má chĩa ngang, MÕM DÀI thu nhọn 5 - 3 - 1, mũi ở chót mõm
+    s.rect(9, 11, 7, 3, face);
+    s.rect(10, 14, 5, 1, face);
+    s.rect(11, 15, 3, 1, face);
     for (const d of [-1, 1]) {
-      s.set(12 + d * 3, 9, face);
-      s.rect(12 + d * 3 - (d < 0 ? 0 : 1), 10, 2, 1, face);
+      s.set(12 + d * 4, 9, face);
+      s.rect(12 + d * 4 - (d < 0 ? 0 : 1), 10, 2, 1, face);
+      s.set(12 + d * 4, 13, face);
       s.set(12 + d * 2, 12, eye);
       s.set(12 + d, 13, eye);
     }
-    s.set(12, 15, eye);
-    s.set(15, 14, 0xc4dcd6);
-    s.set(14, 15, 0xc4dcd6);
+    s.set(12, 16, eye);
+    s.set(15, 13, 0xc4dcd6);
+    s.set(14, 14, 0xc4dcd6);
+    s.set(13, 15, 0xc4dcd6);
     s.rect(11, 18, 3, 1, 0xb3261e);
     s.set(12, 19, 0x9fd8c8);
     s.rect(11, 20, 3, 1, 0x9fd8c8);
@@ -7494,22 +7520,25 @@ function drawItemIconTuLam(id) {
     const rune = 0xc9d36a;
     // bùa hơi thở rùa già: thẻ lục rêu dải nâu, BA Ô MAI RÙA 3x3 xếp tam giác (nét trừu tượng; một lục giác rỗng đọc thành số 0), đốm rêu, tua nâu
     theBuaTuLam(s, 0x6e8060, 0x7a5a3a, 0xa07a50);
-    // MAI RÙA: vòm bầu dục vàng rêu, khe mai tối chia ô (một khe ngang, hai khe xiên trên, một khe dọc dưới), bốn chân nhú ở bốn góc
+    // CON RÙA nhìn từ trên: mai lục giác vàng rêu có MỘT ô mai giữa sáng viền khe tối, ĐẦU nhú lên trên, ĐUÔI nhọn dưới, bốn chân chĩa chéo.
+    // (Bản trước là vòm bầu dục chia bốn bằng khe chữ thập + bốn chấm chân: B soi đọc ra cỏ bốn lá.)
+    const skin = 0x8fb85a;
+    s.rect(11, 8, 3, 2, skin);
+    s.set(12, 8, 0xc4e08a);
+    s.set(12, 16, skin);
     for (const [x, y] of [
       [8, 10],
       [16, 10],
       [8, 15],
       [16, 15],
     ])
-      s.set(x, y, 0x8fb85a);
-    s.ellipse(12, 12.5, 3.6, 3.6, rune);
-    s.rect(9, 12, 7, 1, 0x4b5840);
-    s.set(11, 10, 0x4b5840);
-    s.set(11, 11, 0x4b5840);
-    s.set(13, 10, 0x4b5840);
-    s.set(13, 11, 0x4b5840);
-    s.rect(12, 13, 1, 3, 0x4b5840);
-    s.set(10, 10, 0xf0f6c0);
+      s.set(x, y, skin);
+    s.rect(10, 10, 5, 6, rune);
+    s.rect(9, 11, 7, 4, rune);
+    s.rect(10, 11, 5, 4, 0x4b5840);
+    s.rect(11, 12, 3, 2, 0xf0f6c0);
+    s.set(9, 11, 0xe6ee9a);
+    s.set(10, 10, 0xe6ee9a);
   } else if (id === "giao_long_phu") {
     ink = 0x0c141c;
     const rune = 0x6fc3e6;
