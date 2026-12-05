@@ -11141,6 +11141,81 @@ function drawSwordBeam() {
   return s;
 }
 
+/**
+ * KIẾM KHÍ TỰ LÀM (#1829, 2D-5; MẪU để A chốt phong cách hiệu ứng chiêu): cùng khung 48x16, cùng chiều bay (đầu rộng bên PHẢI dẫn đường, đuôi nhọn bên trái) với `drawSwordBeam`,
+ * nên thay thẳng khung `swordbeam` của atlas mà không sửa `fxSword` (ảnh vẫn xoay theo hướng, cộng sáng ADD, nhuộm màu vũ khí bằng `setTint`: giữ tông trắng / lam nhạt để nhuộm ra đúng màu).
+ * Khác bản đang dùng (ba tam giác lồng nhau): LƯỠI TRĂNG KHUYẾT dẫn đầu có mép trước trắng đặc, thân khí thu nhọn ba nấc sáng lượng tử hoá (không chuyển màu mịn),
+ * đuôi tan thành ô so le, hai vệt gió mảnh đứt quãng chạy song song hai bên. CHƯA thay hình thật: chỉ ghi ảnh xem thử + phương án T ở trang duyệt.
+ */
+function drawSwordBeamTuLam() {
+  const s = new Surface(48, 16);
+  const cy = 7.5;
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 48; x++) {
+      const dy = Math.abs(y - cy);
+      // lưỡi trăng khuyết: trong đĩa ngoài (tâm 37, r 9), ngoài đĩa trong (tâm 32,4, r 9,4)
+      const ngoai = (x - 37) ** 2 + (y - cy) ** 2 <= 81;
+      const trong = (x - 32.4) ** 2 + (y - cy) ** 2 <= 9.4 ** 2;
+      if (ngoai && !trong && x >= 37) {
+        // mép trước (2 px ngoài cùng) trắng đặc, lưng lưỡi lam nhạt
+        const mep = (x + 1.6 - 37) ** 2 + (y - cy) ** 2 > 81;
+        s.set(x, y, mep ? 0xffffff : 0xbfe8ff, mep ? 255 : 235);
+        continue;
+      }
+      // thân khí: nêm từ x = 5 (nhọn) tới lưng lưỡi, nửa cao lớn dần tới 4,2 px
+      if (x >= 5 && (x < 32 || trong)) {
+        const h = ((x - 5) / 36) * 4.2 + 0.5;
+        if (dy <= h) {
+          const k = dy / h;
+          // đuôi (x < 15) tan thành ô so le (so le theo khoảng cách tới trục bay để hai nửa đối xứng)
+          if (x < 15 && (x + Math.floor(dy)) % 2 === 0) continue;
+          if (k <= 0.34) s.set(x, y, 0xffffff, x < 15 ? 200 : 255);
+          else if (k <= 0.7) s.set(x, y, 0xbfe8ff, 215);
+          else s.set(x, y, 0x6ec6ff, 150);
+          continue;
+        }
+      }
+      // hai vệt gió mảnh, đứt quãng (3 sáng 2 tắt), lệch pha nhau
+      if (
+        (y === 2 && x >= 16 && x <= 33 && x % 5 < 3) ||
+        (y === 13 && x >= 12 && x <= 31 && (x + 2) % 5 < 3)
+      )
+        s.set(x, y, 0x6ec6ff, 130);
+    }
+  return s;
+}
+
+/** Tờ trước / sau của kiếm khí: hàng = [đang dùng, tự làm]; cột = không nhuộm / nhuộm ba màu vũ khí, trên nền tối (cộng sáng như trong game: `ADD` + `setTint`), rồi hai ô cuối trên nền cỏ. */
+function kiemKhiSheet(k = 6) {
+  const TINTS = [0xffffff, 0xff9a4a, 0x8ae08a, 0xc9a8ff];
+  const W = 52;
+  const H = 20;
+  const cols = TINTS.length + 2;
+  const sheet = new Surface(cols * W + 2, 2 * H + 2);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  [drawSwordBeam(), drawSwordBeamTuLam()].forEach((img, r) => {
+    for (let c = 0; c < cols; c++) {
+      const bg = c < TINTS.length ? 0x23262c : c === TINTS.length ? 0x6f9a55 : 0xb9a98a;
+      const tint = c < TINTS.length ? TINTS[c] : 0xffffff;
+      sheet.rect(2 + c * W, 2 + r * H, W - 2, H - 2, bg);
+      for (let y = 0; y < img.h; y++)
+        for (let x = 0; x < img.w; x++) {
+          const i = img.idx(x, y);
+          const a = img.data[i + 3] / 255;
+          if (!a) continue;
+          // cộng sáng: nền + (màu ảnh x màu nhuộm) x alpha, kẹp 255
+          const ch = (n, sh) =>
+            Math.min(
+              255,
+              ((bg >> sh) & 255) + Math.round(((img.data[i + n] * ((tint >> sh) & 255)) / 255) * a),
+            );
+          sheet.set(4 + c * W + x, 4 + r * H + y, (ch(0, 16) << 16) | (ch(1, 8) << 8) | ch(2, 0));
+        }
+    }
+  });
+  return scaleUp(sheet, k);
+}
+
 // ---- KHUNG HẠT TỰ LÀM (#1829, 2D-5, mẫu M2 của `docs/KHAO_SAT_HIEU_UNG_CHIEU.md`; CHỈ là ảnh thử để A chốt, CHƯA nối vào `client/src/gfx/fx/atlas.ts`) ----
 // Sáu khung hạt 32x32 của game (`dot`, `spark`, `ring`, `smoke`, `petal`, `ember`) đang là đốm trắng chuyển màu mịn (canvas `radialGradient`, sinh lúc chạy).
 // Bản tự làm vẽ trên LƯỚI 16x16 Ô, mỗi ô 2x2 px (hạt trong game bị thu về 0,35-0,85 lần: ô 2 px còn ~1-2 px màn hình, nét 1 px sẽ rã), trắng thuần, độ trong LƯỢNG TỬ HOÁ tối đa
@@ -13160,6 +13235,33 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // kiếm khí tự làm (#1829, 2D-5; MẪU hiệu ứng chiêu): mã MỚI `KK-01`, khung `swordbeam` 48x16 của atlas (đòn Ngự Kiếm cơ bản)
+  {
+    const ma = "KK-01";
+    fs.mkdirSync(path.join(dir, ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, ma, "hien-tai.png"), drawSwordBeam().toPNG());
+    const moi = drawSwordBeamTuLam();
+    fs.writeFileSync(path.join(dir, ma, "T.png"), moi.toPNG());
+    manifest.ma[ma] = {
+      doi_tuong: "Kiếm khí (đòn Ngự Kiếm cơ bản)",
+      hien_tai: {
+        anh: `${ma}/hien-tai.png`,
+        chu_thich: "đang dùng (ba tam giác lồng nhau, vẽ bằng mã)",
+      },
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${ma}/T.png`,
+          chu_thich:
+            "khung 48x16 cùng chiều bay: lưỡi trăng khuyết dẫn đầu mép trắng, thân khí thu nhọn ba nấc sáng, đuôi tan ô so le, hai vệt gió đứt quãng; trong game được cộng sáng + nhuộm màu vũ khí",
+          co_goc: [moi.w, moi.h],
+          so_khung: 1,
+          ngay: "2026-12-06",
+        },
+      ],
+    };
+  }
   // cảnh tự làm (#1827): mã MỚI (chưa có trong duyet.json) nên khai `doi_tuong` + `hien_tai` (ô / khung đang dùng cắt từ ảnh tileset của gói bản đồ); không `nhom` -> nhóm "Mã mới do bản tự làm"
   for (const m of CANH_TU_LAM)
     for (const [pre, ten, cu, moi, ghi] of [
@@ -13363,6 +13465,10 @@ if (xemThu >= 0) {
     fs.writeFileSync(path.join(dir, `hat-moi-${name}.png`), hatTuLam(name).toPNG());
   }
   fs.writeFileSync(path.join(dir, "hat-truoc-sau.png"), hatSheet().toPNG());
+  // kiếm khí tự làm (#1829, mẫu hiệu ứng): khung thô + tờ trước / sau (cộng sáng + nhuộm như trong game): `client/src/kiem-khi-tu-lam.test.ts` giải mã
+  fs.writeFileSync(path.join(dir, "hu-cu-swordbeam.png"), drawSwordBeam().toPNG());
+  fs.writeFileSync(path.join(dir, "hu-moi-swordbeam.png"), drawSwordBeamTuLam().toPNG());
+  fs.writeFileSync(path.join(dir, "kiem-khi-truoc-sau.png"), kiemKhiSheet().toPNG());
   // mỗi nhóm PR một tờ (thêm nhóm thì thêm dòng: [tên tệp, số icon]); thứ tự theo `VAT_PHAM_TU_LAM`
   let vpFrom = 0;
   for (const [name, n] of [

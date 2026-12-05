@@ -559,6 +559,24 @@
         }
       ]
     },
+    "KK-01": {
+      "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
+      "hien_tai": {
+        "anh": "KK-01/hien-tai.png",
+        "chu_thich": "đang dùng (ba tam giác lồng nhau, vẽ bằng mã)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KK-01/T.png",
+          "chu_thich": "khung 48x16 cùng chiều bay: lưỡi trăng khuyết dẫn đầu mép trắng, thân khí thu nhọn ba nấc sáng, đuôi tan ô so le, hai vệt gió đứt quãng; trong game được cộng sáng + nhuộm màu vũ khí",
+          "co_goc": [48, 16],
+          "so_khung": 1,
+          "ngay": "2026-12-06"
+        }
+      ]
+    },
     "NPC-01": {
       "phuong_an": [
         {
