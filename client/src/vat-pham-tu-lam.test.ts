@@ -160,6 +160,34 @@ const CASES = [
   ["kinh_hu_thuy_chuong", "VP-048", 0x241a12],
   ["kinh_trien_xa_thu", "VP-049", 0x241a12],
   ["kinh_hac_sa_doc_chuong", "VP-050", 0x241a12],
+  ["kinh_thi_doc_am_chuong", "VP-051", 0x241a12],
+  ["kinh_thiem_to_cong", "VP-052", 0x241a12],
+  ["kinh_doan_truong_chi_phap", "VP-053", 0x241a12],
+  ["kinh_kho_moc_phung_xuan_quyet", "VP-054", 0x241a12],
+  ["kinh_man_da_hoa_kinh", "VP-055", 0x241a12],
+  ["kinh_me_hon_huong_quyet", "VP-056", 0x241a12],
+  ["kinh_liet_diem_chuong", "VP-057", 0x241a12],
+  ["kinh_xich_tuoc_phu", "VP-058", 0x241a12],
+  ["kinh_phuong_minh_cau_hoang", "VP-059", 0x241a12],
+  ["kinh_han_bang_nhat_chuong", "VP-060", 0x241a12],
+  ["kinh_minh_anh_phuc_chuong", "VP-061", 0x241a12],
+  ["kinh_loi_dinh_nhat_miet", "VP-062", 0x241a12],
+  ["kinh_hoi_phong_lien_chuong", "VP-063", 0x241a12],
+  ["kinh_thien_la_loi_cam", "VP-064", 0x241a12],
+  ["kinh_chuong_tam_loi_bao", "VP-065", 0x241a12],
+  ["kinh_bach_thu_khieu_phong", "VP-066", 0x241a12],
+  ["kinh_minh_vu_lac_hon", "VP-067", 0x241a12],
+  ["kinh_huyet_anh_xuyen_tam", "VP-068", 0x241a12],
+  ["kinh_su_tu_hong", "VP-069", 0x241a12],
+  ["kinh_cam_long_khau", "VP-070", 0x241a12],
+  ["kinh_hoa_huyet_phe_nguyen", "VP-071", 0x241a12],
+  ["kinh_long_tuong_ho_the", "VP-072", 0x241a12],
+  ["kinh_doc_dang_phuc", "VP-073", 0x241a12],
+  ["kinh_phi_kiem_tam_lien", "VP-074", 0x241a12],
+  ["kinh_liet_diem_tran", "VP-075", 0x241a12],
+  ["kinh_loi_lien_chau", "VP-076", 0x241a12],
+  ["kinh_hon_phien_tuong", "VP-077", 0x241a12],
+  ["kinh_pha_son_nhat_kich", "VP-078", 0x241a12],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -895,7 +923,7 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
     const m = /const KINH_QUYEN_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT)![1]!;
     const rows = [...m.matchAll(/^\s+(kinh_\w+): "(VP-\d+)"/gm)].map((x) => [x[1], x[2]]);
     expect(rows).toEqual(SACH.map(([id, ma]) => [id, ma]));
-    expect(rows.length).toBeGreaterThanOrEqual(31);
+    expect(rows.length).toBeGreaterThanOrEqual(59);
   });
   it.each(KINH_QUYEN)(
     "%s: bìa + DẤU giữa bìa giữ đúng từng điểm của hình đang dùng (vùng trong bìa, cột 8..17 hàng 6..18)",

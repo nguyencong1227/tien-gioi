@@ -6705,6 +6705,35 @@ const KINH_QUYEN_TU_LAM = {
   kinh_hu_thuy_chuong: "VP-048", // Hủ Thủy Chưởng
   kinh_trien_xa_thu: "VP-049", // Triền Xà Thủ
   kinh_hac_sa_doc_chuong: "VP-050", // Hắc Sa Độc Chưởng
+  // đợt 2 (VP-051..078)
+  kinh_thi_doc_am_chuong: "VP-051", // Thi Độc Âm Chưởng
+  kinh_thiem_to_cong: "VP-052", // Thiềm Tô Công
+  kinh_doan_truong_chi_phap: "VP-053", // Đoạn Trường Chỉ Pháp
+  kinh_kho_moc_phung_xuan_quyet: "VP-054", // Khô Mộc Phùng Xuân Quyết
+  kinh_man_da_hoa_kinh: "VP-055", // Mạn Đà Hoa Kinh
+  kinh_me_hon_huong_quyet: "VP-056", // Mê Hồn Hương Quyết
+  kinh_liet_diem_chuong: "VP-057", // Liệt Diễm Chưởng
+  kinh_xich_tuoc_phu: "VP-058", // Xích Tước Phù Lục
+  kinh_phuong_minh_cau_hoang: "VP-059", // Phượng Cầu Hoàng Quyết
+  kinh_han_bang_nhat_chuong: "VP-060", // Hàn Băng Chưởng
+  kinh_minh_anh_phuc_chuong: "VP-061", // Minh Ảnh Chưởng
+  kinh_loi_dinh_nhat_miet: "VP-062", // Điện Mâu Quyết
+  kinh_hoi_phong_lien_chuong: "VP-063", // Hồi Phong Chưởng
+  kinh_thien_la_loi_cam: "VP-064", // Thiên La Lôi Trận
+  kinh_chuong_tam_loi_bao: "VP-065", // Chưởng Tâm Lôi
+  kinh_bach_thu_khieu_phong: "VP-066", // Vạn Thú Triều Phong
+  kinh_minh_vu_lac_hon: "VP-067", // Minh Vũ Kiếm Quyết
+  kinh_huyet_anh_xuyen_tam: "VP-068", // Huyết Ảnh Chỉ
+  kinh_su_tu_hong: "VP-069", // Sư Tử Hống
+  kinh_cam_long_khau: "VP-070", // Cầm Long Thủ
+  kinh_hoa_huyet_phe_nguyen: "VP-071", // Hóa Huyết Đại Pháp
+  kinh_long_tuong_ho_the: "VP-072", // Long Tượng Bá Thể
+  kinh_doc_dang_phuc: "VP-073", // Độc Đằng Phục Kinh
+  kinh_phi_kiem_tam_lien: "VP-074", // Tam Liên Kiếm Quyết
+  kinh_liet_diem_tran: "VP-075", // Liệt Diễm Trận Đồ
+  kinh_loi_lien_chau: "VP-076", // Liên Châu Lôi Kinh
+  kinh_hon_phien_tuong: "VP-077", // Hồn Phiên Trận Kinh
+  kinh_pha_son_nhat_kich: "VP-078", // Phá Sơn Quyền Kinh
 };
 const KINH_QUYEN_INK = 0x241a12;
 for (const [id, ma] of Object.entries(KINH_QUYEN_TU_LAM))
@@ -12871,6 +12900,7 @@ if (xemThu >= 0) {
     ["nguyen-lieu-truoc-sau.png", 19],
     ["thien-lang-truoc-sau.png", 3],
     ["kinh-quyen-1-truoc-sau.png", 31],
+    ["kinh-quyen-2-truoc-sau.png", 28],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());
