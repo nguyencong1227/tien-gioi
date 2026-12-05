@@ -4835,6 +4835,55 @@ function tuLamSheet(id, k = 8) {
   return scaleUp(sheet, k);
 }
 
+/**
+ * Tờ CỠ THẬT (B xin ở #1842): mọi NPC + quái tự làm đứng cạnh nhau trên nền ô cỏ rồi ô đá trấn (màu nền + hạt như `buildTileset`), hàng trên = đang dùng, hàng dưới = tự làm;
+ * khối trên phóng 1 lần (đúng điểm ảnh người chơi thấy), khối dưới phóng 2 lần (điện thoại). Để soi viền 1 px và chi tiết nhỏ có thành nhiễu không.
+ */
+function coThatSheet() {
+  const CELL = 48;
+  const TILE = 32;
+  const cols = [
+    ...Object.keys(NPC_TU_LAM).map((id) => [drawNpcSprite(id), drawNpcSpriteTuLam(id)]),
+    ...Object.keys(QUAI_TU_LAM).map((id) => [
+      drawMonsterFrame(id, 0),
+      drawMonsterFrameTuLam(id, 0),
+    ]),
+  ];
+  const one = new Surface(cols.length * CELL, CELL * 4);
+  // nền: 0 = cỏ, 6 = đá lát trấn (cùng bảng màu và cùng hạt 2 px với ô thật)
+  [
+    [0, [0x93a86c, 0x7f9458, 0xa5ba7e]],
+    [6, [0xd2c5aa, 0xb8aa8e, 0xe2d7bf]],
+  ].forEach(([tid, [base, dark, light]], band) => {
+    const tile = new Surface(TILE, TILE);
+    tile.rect(0, 0, TILE, TILE, base);
+    const r = rng(2026 + tid * 97);
+    for (let i = 0; i < 36; i++) {
+      const px = Math.floor(r() * TILE);
+      const py = Math.floor(r() * TILE);
+      tile.rect(px, py, 2, 2, i % 3 === 0 ? light : dark);
+    }
+    for (let y = 0; y < CELL * 2; y += TILE)
+      for (let x = 0; x < one.w; x += TILE) one.blit(tile, x, band * CELL * 2 + y);
+    cols.forEach((pair, c) =>
+      pair.forEach((f, row) =>
+        // căn giữa theo chiều ngang, chân sát đáy ô
+        one.blit(
+          f,
+          c * CELL + Math.floor((CELL - f.w) / 2),
+          band * CELL * 2 + row * CELL + (CELL - f.h),
+        ),
+      ),
+    );
+  });
+  const two = scaleUp(one, 2);
+  const sheet = new Surface(two.w, one.h + two.h);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  sheet.blit(one, 0, 0);
+  sheet.blit(two, 0, one.h);
+  return sheet;
+}
+
 function drawMonsterFrame(id, step) {
   const shift = step % 2 === 1 ? -1 : 1;
   if (id === "tho") {
@@ -9349,6 +9398,8 @@ if (xemThu >= 0) {
       npcTuLamSheet(id).toPNG(),
     );
   }
+  // tờ cỡ thật x1 / x2 trên ô cỏ + ô đá trấn (mọi NPC + quái tự làm cạnh nhau)
+  fs.writeFileSync(path.join(dir, "co-that-npc-quai.png"), coThatSheet().toPNG());
   const nvFile = path.join(dir, `${NHAN_VAT_MAU.ma}-${NHAN_VAT_MAU.key}-truoc-sau.png`);
   fs.writeFileSync(nvFile, nhanVatSheet(NHAN_VAT_MAU).toPNG());
   // MẪU nữ (NV-02): hàng trên = thân chibi nam đang dùng (để so dáng), hàng dưới = nữ tự làm

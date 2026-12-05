@@ -239,6 +239,41 @@ describe("lệnh xem thử", () => {
     expect(img["Q-02-lang-truoc-sau"]!.w).toBe((40 + 2) * 4 * 8 + 16);
     expect(img["Q-03-ho-truoc-sau"]!.w).toBe((48 + 2) * 4 * 8 + 16);
   });
+
+  it("tờ CỠ THẬT (#1842): 14 NPC + mọi quái tự làm trên ô cỏ / ô đá, khối x1 rồi khối x2; hàng dưới mỗi nền là bản TỰ LÀM đúng từng điểm thân", () => {
+    const p = img["co-that-npc-quai"]!;
+    const CELL = 48;
+    const ids = ["tho", "lang", "ho", "suong_ho", "thach_quy", "doc_thiem"];
+    const cols = 14 + ids.length;
+    expect([p.w, p.h]).toEqual([cols * CELL * 2, CELL * 4 + CELL * 8]);
+    ids.forEach((id, k) => {
+      for (const [ten, row] of [
+        ["cu", 0],
+        ["moi", 1],
+      ] as const) {
+        const f = img[`${id}-${ten}-0`]!;
+        for (const band of [0, 1]) {
+          const ox = (14 + k) * CELL + Math.floor((CELL - f.w) / 2);
+          const oy = band * CELL * 2 + row * CELL + (CELL - f.h);
+          let n = 0;
+          for (let y = 0; y < f.h; y++)
+            for (let x = 0; x < f.w; x++) {
+              if (!solid(f, x, y)) continue;
+              n++;
+              expect(hexAt(p, ox + x, oy + y), `${id} ${ten} nền ${band} (${x}, ${y})`).toBe(
+                hexAt(f, x, y),
+              );
+              // khối x2: cùng điểm, phóng đôi
+              expect(hexAt(p, (ox + x) * 2 + 1, CELL * 4 + (oy + y) * 2 + 1)).toBe(hexAt(f, x, y));
+            }
+          expect(n).toBeGreaterThan(200);
+        }
+      }
+    });
+    // nền không trong suốt (có ô cỏ / ô đá phía sau)
+    expect(p.data[3]).toBe(255);
+    expect(hexAt(p, 0, 0)).not.toBe(hexAt(p, 0, CELL * 2 + 0));
+  });
 });
 
 // Đầu ra cho TRANG DUYỆT (#1831): `docs/art/tu-lam/<mã>/T.png` + `manifest.json` do `--tu-lam` sinh; tệp trong repo phải khớp bản sinh (sửa hình mà quên sinh lại thì đỏ).
