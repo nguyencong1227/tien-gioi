@@ -14,6 +14,19 @@
         }
       ]
     },
+    "NV-02": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NV-02/T.png",
+          "chu_thich": "nữ tu chibi 32x40 BỐN hướng (cùng bộ khung với nam; thân đang dùng là 32x52 chỉ nhìn ngang): tóc dài buông, hoa cài + dải lụa hồng; dải 8 khung = đi xuống 4 + đi phải 4",
+          "co_goc": [32, 40],
+          "so_khung": 8,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "Q-02": {
       "phuong_an": [
         {
