@@ -252,6 +252,28 @@ const CASES = [
   ["manh_hao_quang", "VP-199", 0x434031],
   ["con_bang_tan_vu", "VP-200", 0x333b42],
   ["bach_ho_sat_cot", "VP-201", 0x43423e],
+  ["huyet_anh_ngoa", "VP-202", 0x2f1014],
+  ["huyet_tinh_boi", "VP-203", 0x351418],
+  ["kiem_giac_giao", "VP-204", 0x394043],
+  ["bao_lan_giao", "VP-205", 0x0d1a29],
+  ["phu_cot_long", "VP-206", 0x33221d],
+  ["trieu_hanh_ngoa", "VP-207", 0x16262c],
+  ["vong_xuyen_boi", "VP-208", 0x10222b],
+  ["kiem_hat_vi", "VP-209", 0x192214],
+  ["bao_sa_giap", "VP-210", 0x2b2214],
+  ["kim_sa_phu", "VP-211", 0x3a3114],
+  ["sa_hanh_ngoa", "VP-212", 0x312614],
+  ["tu_sa_boi", "VP-213", 0x261431],
+  ["kiem_tan_y", "VP-214", 0x393c3f],
+  ["bao_khoi_giap", "VP-215", 0x26282b],
+  ["phu_khoi_hach", "VP-216", 0x2b3a40],
+  ["hanh_quan_ngoa", "VP-217", 0x26282c],
+  ["tuong_lenh_boi", "VP-218", 0x2b3a41],
+  ["kiem_pha_an", "VP-219", 0x43423e],
+  ["bao_hao_quang", "VP-220", 0x23262b],
+  ["phu_phong_an", "VP-221", 0x434031],
+  ["thien_giai_ngoa", "VP-222", 0x38352c],
+  ["thien_mon_boi", "VP-223", 0x333b42],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -304,7 +326,12 @@ describe("icon vật phẩm tự làm: khung chung", () => {
     // nguyên liệu + vật phẩm cốt truyện đợt 2 (mã mới VP-172..): bảng `NGUYEN_LIEU_2_TU_LAM`, nạp sau kinh quyển
     const nl2 = /const NGUYEN_LIEU_2_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
     expect(nl2, "không thấy NGUYEN_LIEU_2_TU_LAM").not.toBeNull();
-    const moiMa = [...nl2![1]!.matchAll(/^ {2}([a-z_]+): \["([A-Z]+-\d+)", (0x[0-9a-f]{6}),/gm)];
+    const tb2 = /const TRANG_BI_2_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
+    expect(tb2, "không thấy TRANG_BI_2_TU_LAM").not.toBeNull();
+    const moiMa = [
+      ...nl2![1]!.matchAll(/^ {2}([a-z_]+): \["([A-Z]+-\d+)", (0x[0-9a-f]{6}),/gm),
+      ...tb2![1]!.matchAll(/^ {2}([a-z_]+): \["([A-Z]+-\d+)", (0x[0-9a-f]{6}),/gm),
+    ];
     expect([
       ...ids.map((id, i) => [id, mas[i]]),
       ...sach,
@@ -347,7 +374,9 @@ describe("icon vật phẩm tự làm: khung chung", () => {
           maskOf(moi(id)) === maskOf(moi("phu_loi_loino"))) ||
           day >= 14
           ? 1
-          : 8,
+          : day >= 11
+            ? 4 // lá bùa treo rộng 11-13 px (Kim Sa Phù, Phù Phong Ấn): đáy che phần giữa bóng, còn hai mép bóng ló ra
+            : 8,
       );
       // phía trên hàng 19 không có điểm bán trong suốt nào (thân là điểm đặc, không răng cưa mờ)
       for (let y = 0; y < 19; y++)
@@ -999,10 +1028,13 @@ const KEEP_NL = [
 const KEEP_TL = [["bao_huyet_nguyet", 0x2a0f0c]] as const;
 /** Mã MỚI do Dev I cấp (VP-172 trở đi; chưa có thẻ ở `duyet.json`): manifest phải khai `doi_tuong` + `nhom` + `hien_tai`. */
 const MA_MOI = CASES.filter(([, ma]) => Number(ma.slice(3)) >= 172);
-/** Nguyên liệu + vật phẩm cốt truyện đợt 2 giữ dáng (Âm Binh Lệnh đổi hình khắc nên có ca riêng). */
-const KEEP_NL2 = MA_MOI.filter(([id]) => id !== "am_binh_lenh").map(
+/** Mã mới GIỮ dáng: nguyên liệu + vật phẩm cốt truyện đợt 2 (VP-172..201) và trang bị đợt 2 (VP-202..223); ba món khắc lại hình (nét cũ đọc ra chữ) có ca riêng. */
+const KHAC_LAI = ["am_binh_lenh", "phu_cot_long", "huyet_anh_ngoa"];
+const KEEP_NL2 = MA_MOI.filter(([id]) => !KHAC_LAI.includes(id)).map(
   ([id, , ink]) => [id, ink] as const,
 );
+const NL2 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) <= 201);
+const TB2 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 202 && Number(ma.slice(3)) <= 223);
 const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL, ...KEEP_TL, ...KEEP_NL2] as const;
 
 /** Món SÁNG MÀU bị nhạt trên ô túi thật (B soi ảnh thật ở #1868): vùng bên trong thân được tối đi một nấc (cùng luật với `MAT_TOI_TU_LAM` của `gen-assets.mjs`). */
@@ -1169,14 +1201,12 @@ describe("bộ Thiên Lang tự làm (VP-157 / 158 / 159)", () => {
 
 describe("nguyên liệu + vật phẩm cốt truyện đợt 2 tự làm (mã mới VP-172..201)", () => {
   it("đủ 30 món, mã liền nhau VP-172..201, 30 dáng khác nhau, tên ở trang duyệt không trùng", () => {
-    expect(MA_MOI.map(([, ma]) => ma)).toEqual(
-      Array.from({ length: 30 }, (_, i) => `VP-${172 + i}`),
-    );
-    expect(new Set(MA_MOI.map(([id]) => maskOf(moi(id)))).size).toBe(30);
+    expect(NL2.map(([, ma]) => ma)).toEqual(Array.from({ length: 30 }, (_, i) => `VP-${172 + i}`));
+    expect(new Set(NL2.map(([id]) => maskOf(moi(id)))).size).toBe(30);
     const m = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
       ma: Record<string, { doi_tuong?: string }>;
     };
-    expect(new Set(MA_MOI.map(([, ma]) => m.ma[ma]!.doi_tuong)).size).toBe(30);
+    expect(new Set(NL2.map(([, ma]) => m.ma[ma]!.doi_tuong)).size).toBe(30);
   });
   it("Âm Binh Lệnh: GIỮ dáng thẻ đồng (thân = thân hình đang dùng), nhưng ba nét khắc đọc ra CHỮ (hai nét ngang 5 px + một nét dọc) được thay bằng ngọn giáo: mũi tam giác 1-3-5 + cán thẳng, không còn hai nét ngang song song", () => {
     const p = moi("am_binh_lenh");
@@ -1203,6 +1233,74 @@ describe("nguyên liệu + vật phẩm cốt truyện đợt 2 tự làm (mã m
         const body = solid(p, x, y) && hexAt(p, x, y) !== 0x1a282b;
         expect(body, `${x},${y}`).toBe(oldBodyOf("am_binh_lenh", x, y));
       }
+  });
+});
+
+describe("trang bị đợt 2 tự làm (bộ V hài / bội tới bộ IX; mã mới VP-202..223)", () => {
+  it("đủ 22 món, mã liền nhau VP-202..223, 22 hình khác nhau, tên ở trang duyệt không trùng", () => {
+    expect(TB2.map(([, ma]) => ma)).toEqual(Array.from({ length: 22 }, (_, i) => `VP-${202 + i}`));
+    expect(new Set(TB2.map(([id]) => sha(moi(id)))).size).toBe(22);
+    // hai lá bùa treo (Kim Sa Phù, Phù Phong Ấn) chung dáng lá bùa như hình đang dùng, khác nhau ở màu + hình khắc: 21 dáng
+    expect(new Set(TB2.map(([id]) => maskOf(moi(id)))).size).toBe(21);
+    expect(maskOf(moi("kim_sa_phu"))).toBe(maskOf(moi("phu_phong_an")));
+    const m = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
+      ma: Record<string, { doi_tuong?: string }>;
+    };
+    expect(new Set(TB2.map(([, ma]) => m.ma[ma]!.doi_tuong)).size).toBe(22);
+  });
+  it("Phù Cốt Long: GIỮ dáng đốt xương, nét khắc cũ (một nét DỌC liền + nét xiên: đọc ra chữ R / K) thay bằng đường rồng lượn mỗi hàng MỘT điểm, uốn sang cả hai bên", () => {
+    const p = moi("phu_cot_long");
+    const c = cu("phu_cot_long");
+    const NET = 0xf2d6c8;
+    // bản đang dùng có nét dọc liền ở cột 10: thứ phải bỏ
+    let docCu = 0;
+    for (let y = 7; y <= 17; y++)
+      if (alphaAt(c, 10, y) === 255 && hexAt(c, 10, y) !== 0xb04a5a) docCu++;
+    expect(docCu).toBeGreaterThanOrEqual(8);
+    const xs: number[] = [];
+    for (let y = 8; y <= 18; y++) {
+      const hang: number[] = [];
+      for (let x = 8; x <= 16; x++) if (hexAt(p, x, y) === NET) hang.push(x);
+      expect(hang.length, `hàng ${y}`).toBe(1);
+      xs.push(hang[0]!);
+    }
+    // không còn nét dọc: không có 3 hàng liền nào cùng một cột
+    for (let i = 2; i < xs.length; i++)
+      expect(xs[i] === xs[i - 1] && xs[i] === xs[i - 2], `hàng ${8 + i}`).toBe(false);
+    // uốn hai bên
+    expect(Math.min(...xs)).toBeLessThanOrEqual(10);
+    expect(Math.max(...xs)).toBeGreaterThanOrEqual(13);
+    expect(hexAt(p, 11, 7)).toBe(0xffffff);
+    // dáng giữ nguyên
+    const INK = CASES.find(([id]) => id === "phu_cot_long")![2];
+    for (let y = 0; y < 24; y++)
+      for (let x = 0; x < 24; x++)
+        expect(solid(p, x, y) && hexAt(p, x, y) !== INK, `${x},${y}`).toBe(
+          oldBodyOf("phu_cot_long", x, y),
+        );
+  });
+  it("Huyết Ảnh Ngoa: nét DỌC dưới nẹp cổ hài (cùng nẹp ngang đọc ra chữ T) thay bằng mũi chỉ gấp khúc (không hai hàng liền nào cùng cột); ba vệt bóng ĐẶC sau gót (cột <= 5)", () => {
+    const p = moi("huyet_anh_ngoa");
+    const CHI = 0xff6a78;
+    expect(count(p, CHI, [8, 8])).toBeGreaterThanOrEqual(4);
+    const xs: number[] = [];
+    for (let y = 9; y <= 13; y++) {
+      const hang: number[] = [];
+      for (let x = 8; x <= 13; x++) if (hexAt(p, x, y) === CHI) hang.push(x);
+      expect(hang.length, `hàng ${y}`).toBe(1);
+      xs.push(hang[0]!);
+    }
+    for (let i = 1; i < xs.length; i++) expect(xs[i], `hàng ${9 + i}`).not.toBe(xs[i - 1]);
+    let vet = 0;
+    for (let y = 2; y <= 21; y++) {
+      let n = 0;
+      for (let x = 0; x <= 5; x++) if (solid(p, x, y) && hexAt(p, x, y) === 0x68242d) n++;
+      if (n >= 2) vet++;
+    }
+    expect(vet).toBe(3);
+    // bản đang dùng không có điểm ĐẶC nào ở cột <= 5 (vệt cũ bán trong suốt)
+    for (let y = 0; y < 24; y++)
+      for (let x = 0; x <= 5; x++) expect(alphaAt(cu("huyet_anh_ngoa"), x, y)).toBeLessThan(200);
   });
 });
 
