@@ -150,6 +150,30 @@ const CASES = [
     markMin: 12,
     tonesMin: 11,
   },
+  // Xích Mãng (TRÙM, T-01): dấu hiệu là vảy + sừng vàng kim
+  { id: "mang", size: 64, out: 0x2a0a0c, eye: 0xffe066, mark: 0xe8c25a, markMin: 90, tonesMin: 0 },
+  // Thiên Hàn Vương (TRÙM, T-03): khung 88 x 80; dấu hiệu là băng tinh thể (gai lưng, tia bờm, mão); bản cũ có quầng + sương bán trong pha lên thân (tông giả) nên so số tông tuyệt đối
+  {
+    id: "thien_han_vuong",
+    size: 88,
+    h: 80,
+    out: 0x0e1c2c,
+    eye: 0xeaffff,
+    mark: 0xcfeeff,
+    markMin: 350,
+    tonesMin: 14,
+  },
+  // Hắc Giao (TRÙM, T-02): khung 80 x 72; dấu hiệu là vảy + vây ánh lam
+  {
+    id: "hac_giao",
+    size: 80,
+    h: 72,
+    out: 0x0a1018,
+    eye: 0xcff4ff,
+    mark: 0x3e7a9a,
+    markMin: 180,
+    tonesMin: 0,
+  },
   // Độc Thiềm: dấu hiệu là mụn độc xanh trên lưng
   {
     id: "doc_thiem",
@@ -272,6 +296,197 @@ describe("nét riêng B góp ý ở #1842", () => {
   });
 });
 
+describe("trùm Xích Mãng (T-01)", () => {
+  it("lưỡi chẻ hồng thò ra trước mõm, KHÔNG bị viền thành khối đen (lưỡi bán trong, vẽ sau viền, không điểm nào đục)", () => {
+    for (const s of [0, 1]) {
+      const p = img[`mang-moi-${s}`]!;
+      let tongue = 0;
+      // dải ngang của đầu (y 8-22): phía dưới là các tầng cuộn, rộng hơn mõm
+      for (let y = 8; y <= 22; y++)
+        for (let x = 50; x < p.w; x++) {
+          const i = (y * p.w + x) * 4;
+          const pink = p.data[i]! > 200 && p.data[i + 1]! < 120;
+          if (pink && p.data[i + 3]! > 0 && p.data[i + 3]! < 255) tongue++;
+          // bên phải viền mõm (x >= 50) không có điểm đục nào (lưỡi mà đục thì `outlineBody` / ca "viền" sẽ coi là thân)
+          expect(p.data[i + 3], `(${x}, ${y})`).not.toBe(255);
+        }
+      expect(tongue, `nhịp ${s}`).toBeGreaterThanOrEqual(12);
+    }
+  });
+
+  it("ba tầng cuộn sáng dần lên cao: mỗi tầng có màu thân riêng, tầng dưới rộng nhất", () => {
+    const p = img["mang-moi-0"]!;
+    const row = (y: number, hex: number) => {
+      let n = 0;
+      for (let x = 0; x < p.w; x++) if (solid(p, x, y) && hexAt(p, x, y) === hex) n++;
+      return n;
+    };
+    expect(row(47, 0x8f1d21)).toBeGreaterThanOrEqual(20);
+    expect(row(38, 0xb3262a)).toBeGreaterThanOrEqual(16);
+    expect(row(28, 0xc93236)).toBeGreaterThanOrEqual(10);
+    const width = (y: number) => {
+      let n = 0;
+      for (let x = 0; x < p.w; x++) if (solid(p, x, y)) n++;
+      return n;
+    };
+    expect(width(47)).toBeGreaterThan(width(38));
+    expect(width(38)).toBeGreaterThan(width(28));
+  });
+});
+
+describe("trùm Hắc Giao (T-02)", () => {
+  it("hai sợi râu lam thò ra trước mõm, KHÔNG bị viền thành vệt đen (râu bán trong, vẽ sau viền, không điểm nào đục)", () => {
+    for (const s of [0, 1]) {
+      const p = img[`hac_giao-moi-${s}`]!;
+      let up = 0;
+      let down = 0;
+      for (let y = 8; y <= 32; y++)
+        for (let x = 70; x < p.w; x++) {
+          const i = (y * p.w + x) * 4;
+          const cyan = p.data[i + 2]! > 180 && p.data[i]! < 160;
+          if (cyan && p.data[i + 3]! > 0 && p.data[i + 3]! < 255) {
+            // mõm ở y ~19-20 (nhún 1 px ở nhịp 1): một sợi vểnh lên, một sợi rủ xuống
+            if (y < 20 + s) up++;
+            else down++;
+          }
+          expect(p.data[i + 3], `(${x}, ${y})`).not.toBe(255);
+        }
+      expect(up, `râu trên, nhịp ${s}`).toBeGreaterThanOrEqual(8);
+      expect(down, `râu dưới, nhịp ${s}`).toBeGreaterThanOrEqual(8);
+    }
+  });
+
+  it("ba tầng cuộn sáng dần lên cao: mỗi tầng có màu thân riêng, tầng dưới rộng nhất", () => {
+    const p = img["hac_giao-moi-0"]!;
+    const row = (y: number, hex: number) => {
+      let n = 0;
+      for (let x = 0; x < p.w; x++) if (solid(p, x, y) && hexAt(p, x, y) === hex) n++;
+      return n;
+    };
+    expect(row(56, 0x16222f)).toBeGreaterThanOrEqual(24);
+    expect(row(44, 0x1d3550)).toBeGreaterThanOrEqual(18);
+    expect(row(31, 0x24465f)).toBeGreaterThanOrEqual(10);
+    const width = (y: number) => {
+      let n = 0;
+      for (let x = 0; x < p.w; x++) if (solid(p, x, y)) n++;
+      return n;
+    };
+    expect(width(56)).toBeGreaterThan(width(44));
+    expect(width(44)).toBeGreaterThan(width(31));
+  });
+
+  it("hai sừng ngà chẻ nhánh trên đỉnh đầu + nanh trắng dưới hàm (cả hai nhịp)", () => {
+    for (const s of [0, 1]) {
+      const p = img[`hac_giao-moi-${s}`]!;
+      let horn = 0;
+      let fang = 0;
+      for (let y = 0; y < p.h; y++)
+        for (let x = 0; x < p.w; x++) {
+          if (!solid(p, x, y)) continue;
+          if (y <= 13 && hexAt(p, x, y) === 0xd9e3ea) horn++;
+          if (y >= 20 && y <= 30 && x >= 58 && hexAt(p, x, y) === 0xffffff) fang++;
+        }
+      expect(horn, `sừng, nhịp ${s}`).toBeGreaterThanOrEqual(30);
+      expect(fang, `nanh, nhịp ${s}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+describe("trùm Thiên Hàn Vương (T-03)", () => {
+  /** Số đoạn đặc rời nhau trên một hàng, trong khoảng cột [x0, x1]. */
+  const runs = (p: Img, y: number, x0 = 0, x1 = p.w - 1) => {
+    let n = 0;
+    let prev = false;
+    for (let x = x0; x <= x1; x++) {
+      const c = solid(p, x, y);
+      if (c && !prev) n++;
+      prev = c;
+    }
+    return n;
+  };
+
+  it("thân là MỘT khối liền (không có mảnh băng rời bị viền thành cục đen lơ lửng)", () => {
+    for (const s of [0, 1]) {
+      const p = img[`thien_han_vuong-moi-${s}`]!;
+      const seen = new Uint8Array(p.w * p.h);
+      let comps = 0;
+      for (let y = 0; y < p.h; y++)
+        for (let x = 0; x < p.w; x++) {
+          if (!solid(p, x, y) || seen[y * p.w + x]) continue;
+          comps++;
+          const st = [x, y];
+          seen[y * p.w + x] = 1;
+          while (st.length) {
+            const cy = st.pop()!;
+            const cx = st.pop()!;
+            for (const [dx, dy] of [
+              [1, 0],
+              [-1, 0],
+              [0, 1],
+              [0, -1],
+            ] as const) {
+              const nx = cx + dx;
+              const ny = cy + dy;
+              if (nx < 0 || ny < 0 || nx >= p.w || ny >= p.h) continue;
+              if (!solid(p, nx, ny) || seen[ny * p.w + nx]) continue;
+              seen[ny * p.w + nx] = 1;
+              st.push(nx, ny);
+            }
+          }
+        }
+      expect(comps, `nhịp ${s}`).toBe(1);
+    }
+  });
+
+  it("mão băng ba mũi trên đỉnh đầu (có hàng cắt ngang đủ ba mũi rời nhau), mũi giữa cao nhất và trắng tinh", () => {
+    for (const s of [0, 1]) {
+      const p = img[`thien_han_vuong-moi-${s}`]!;
+      let best = 0;
+      for (let y = 6; y <= 16; y++) best = Math.max(best, runs(p, y, 50, 80));
+      expect(best, `nhịp ${s}`).toBeGreaterThanOrEqual(3);
+      // hàng cao nhất của thân chỉ có mũi giữa (x 60-68)
+      const top = bodyRows(p)[0];
+      for (let x = 0; x < p.w; x++)
+        if (solid(p, x, top)) expect(x, `đỉnh, nhịp ${s}`).toBeGreaterThanOrEqual(60);
+      let white = 0;
+      for (let y = 0; y <= 20; y++)
+        for (let x = 58; x <= 70; x++) if (solid(p, x, y) && hexAt(p, x, y) === 0xffffff) white++;
+      expect(white, `mũi giữa, nhịp ${s}`).toBeGreaterThanOrEqual(40);
+    }
+  });
+
+  it("đứng trên chân: sát đất có hai cụm chân trước / sau rời nhau (hở bụng), mỗi hàng thấy cả chân gần lẫn chân xa sẫm hơn", () => {
+    for (const s of [0, 1]) {
+      const p = img[`thien_han_vuong-moi-${s}`]!;
+      for (const y of [60, 62]) {
+        expect(runs(p, y, 10, 70), `nhịp ${s}, hàng ${y}`).toBeGreaterThanOrEqual(2);
+        let near = 0;
+        let far = 0;
+        for (let x = 10; x <= 70; x++) {
+          if (!solid(p, x, y)) continue;
+          if (hexAt(p, x, y) === 0x2d5f8c) near++;
+          if (hexAt(p, x, y) === 0x24507a) far++;
+        }
+        expect(near, `chân gần, nhịp ${s}, hàng ${y}`).toBeGreaterThanOrEqual(8);
+        expect(far, `chân xa, nhịp ${s}, hàng ${y}`).toBeGreaterThanOrEqual(5);
+      }
+    }
+  });
+
+  it("sương lạnh bán trong dưới chân (>= 60 điểm sáng bán trong ở y 62-75), không điểm sương nào đục", () => {
+    for (const s of [0, 1]) {
+      const p = img[`thien_han_vuong-moi-${s}`]!;
+      let frost = 0;
+      for (let y = 62; y <= 75; y++)
+        for (let x = 0; x < p.w; x++) {
+          const i = (y * p.w + x) * 4;
+          if (p.data[i + 3]! > 0 && p.data[i + 3]! < 255 && p.data[i]! > 120) frost++;
+        }
+      expect(frost, `nhịp ${s}`).toBeGreaterThanOrEqual(60);
+    }
+  });
+});
+
 describe("lệnh xem thử", () => {
   it("tất định: chạy lại ra đúng từng byte điểm ảnh (không Math.random / ngày giờ)", () => {
     const again = render();
@@ -374,6 +589,9 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     ["Q-08", "phong_nha", 44],
     ["Q-09", "cot_tuong", 56],
     ["Q-10", "doc_tuoc", 36],
+    ["T-01", "mang", 64],
+    ["T-02", "hac_giao", 80],
+    ["T-03", "thien_han_vuong", 88],
   ] as const)(
     "%s: dải ngang 2 khung cỡ thật, đúng hai nhịp của bản tự làm, nền trong suốt",
     (ma, id, size) => {
@@ -432,6 +650,9 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-08",
       "Q-09",
       "Q-10",
+      "T-01",
+      "T-02",
+      "T-03",
       "X-99",
     ]);
   });
@@ -451,6 +672,9 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-08",
       "Q-09",
       "Q-10",
+      "T-01",
+      "T-02",
+      "T-03",
     ]) {
       expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
       expect(

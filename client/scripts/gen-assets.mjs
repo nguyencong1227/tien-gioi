@@ -3829,6 +3829,259 @@ function drawMonsterFrameTuLam(id, step) {
     outlineBody(s, OUT);
     return s;
   }
+  if (id === "mang") {
+    // Xích Mãng (trùm 64x64): mãng xà đỏ cuộn ba tầng (tầng dưới sẫm, lên cao sáng dần), vảy vàng kim dọc thân, cổ vươn lên có yếm bụng ngà chia đốt, mang bành rắn hổ có vòng vàng,
+    // hai sừng vàng kim, mắt hoàng kim con ngươi dọc dưới mày tối, lưỡi chẻ; nhịp 1 tầng giữa + đầu nhún 1 px, chóp đuôi vẫy
+    const OUT = 0x2a0a0c;
+    const DD = 0x6e1418;
+    const D = 0x8f1d21;
+    const M = 0xb3262a;
+    const L = 0xc93236;
+    const HL = 0xe65a50;
+    const GOLD = 0xe8c25a;
+    const GOLD_L = 0xffe9a0;
+    const BELLY = 0xf0d9a0;
+    const s = new Surface(64, 64);
+    s.ellipse(32, 54, 24, 7, 0x000000, 80);
+    const k = a ? 1 : 0;
+    const ty = a ? 1 : -1;
+    // chóp đuôi thò ra bên trái
+    s.line(11, 49, 5, 45 + ty, D, 3);
+    s.line(5, 45 + ty, 6, 40 + ty, M, 2);
+    // tầng dưới: sẫm, mặt trên sáng hơn, gầm tối, hàng vảy vàng
+    s.ellipse(30, 46, 20, 7, D);
+    s.ellipse(29, 43, 16, 2.4, M);
+    s.ellipse(31, 50, 15, 2, DD);
+    for (let x = 14; x <= 46; x += 5) {
+      s.circle(x, 46.4, 1.4, GOLD);
+      s.set(x, 45, GOLD_L);
+    }
+    // tầng giữa
+    s.ellipse(32, 37 + k, 16, 6.2, M);
+    s.ellipse(32, 40.6 + k, 13, 1.8, D);
+    s.ellipse(31, 34.2 + k, 12, 1.8, L);
+    for (let x = 20; x <= 44; x += 6) {
+      s.circle(x, 37.6 + k, 1.3, GOLD);
+      s.set(x, 36 + k, GOLD_L);
+    }
+    // tầng trên
+    s.ellipse(30, 28, 12, 5.4, L);
+    s.ellipse(30, 31, 9.6, 1.6, M);
+    s.ellipse(29, 25.4, 8, 1.5, HL);
+    for (let x = 22; x <= 34; x += 6) s.circle(x, 28.4, 1.1, GOLD);
+    // cổ vươn lên, yếm bụng ngà chia đốt phía trước
+    s.line(34, 27, 36, 18 + k, M, 7);
+    s.line(37.6, 27, 39.4, 19 + k, BELLY, 3);
+    for (let y = 20; y <= 26; y += 2) s.rect(36, y + k, 5, 1, 0xc9a86a);
+    // mang bành: vành sẫm, lòng sáng hơn, hai vòng vàng
+    s.ellipse(35.6, 15 + k, 10.6, 7.6, D);
+    s.ellipse(36, 15.4 + k, 8.2, 5.6, M);
+    s.ring(29.6, 16 + k, 1.7, 1, GOLD, 255);
+    s.ring(36, 20 + k, 1.5, 1, GOLD, 255);
+    // sừng vàng kim (vẽ trước sọ để gốc sừng nằm sau đầu)
+    s.tri(34, 10 + k, 31.4, 2.6 + k, 37.4, 9 + k, GOLD);
+    s.tri(39.4, 9 + k, 40, 2 + k, 43.4, 9.6 + k, GOLD);
+    s.line(33.4, 9 + k, 31.8, 4 + k, GOLD_L, 1);
+    s.line(40, 8 + k, 40.2, 3.4 + k, GOLD_L, 1);
+    // đầu: sọ, mõm, hàm dưới ngà
+    s.ellipse(40, 13 + k, 6, 4.6, L);
+    s.ellipse(39, 10.6 + k, 4, 1.4, HL);
+    s.ellipse(44.6, 14.4 + k, 3.6, 2.6, L);
+    s.ellipse(43.6, 16.6 + k, 3.6, 1.1, BELLY);
+    s.set(47, 14 + k, DD);
+    // mắt hoàng kim con ngươi dọc dưới mày tối
+    s.rect(41, 11 + k, 5, 1, OUT);
+    s.rect(42, 12 + k, 3, 2, 0xffe066);
+    s.rect(43, 12 + k, 1, 2, OUT);
+    outlineBody(s, OUT);
+    // lưỡi chẻ: vẽ SAU viền, bán trong (200: ba nét chồng nhau ở chỗ chẻ vẫn chưa thành 255 nên không bị tính là thân) và bắt đầu ngoài viền mõm
+    s.line(50, 16 + k, 55, 15.4 + k, 0xff4d6d, 1.4, 200);
+    s.line(55, 15.4 + k, 58, 13.4 + k, 0xff4d6d, 1, 200);
+    s.line(55, 15.4 + k, 58, 17.4 + k, 0xff4d6d, 1, 200);
+    return s;
+  }
+  if (id === "hac_giao") {
+    // Hắc Giao (trùm 80x72): giao long đen biếc cuộn ba tầng (dưới sẫm, lên cao sáng dần), vảy ánh lam, vây lưng răng cưa sau gáy + vai, cổ vươn có yếm bụng xám lam chia đốt,
+    // đầu dài mõm nhọn, hai sừng ngà chẻ nhánh, bờm lam sau gáy, mắt lam phát sáng dưới mày tối, nanh trắng, một chân trước có vuốt bấu lên thân; râu dài bán trong vẽ SAU viền;
+    // nhịp 1 tầng giữa + đầu nhún 1 px, chóp đuôi vẫy
+    const OUT = 0x0a1018;
+    const DD = 0x111c28;
+    const D = 0x16222f;
+    const M = 0x1d3550;
+    const L = 0x24465f;
+    const HL = 0x2e5a7a;
+    const SC = 0x3e7a9a;
+    const SC_L = 0x4a90b0;
+    const CYAN = 0x6fc3e6;
+    const HORN = 0xd9e3ea;
+    const HORN_D = 0xa9b8c4;
+    const BELLY = 0x8fb4c4;
+    const s = new Surface(80, 72);
+    s.ellipse(40, 64, 30, 8, 0x000000, 80);
+    const k = a ? 1 : 0;
+    const ty = a ? 1 : -1;
+    // chóp đuôi thò ra bên trái, có vây đuôi
+    s.line(13, 56, 7, 50 + ty, D, 3);
+    s.line(7, 50 + ty, 8, 45 + ty, M, 2);
+    s.tri(8, 46 + ty, 4, 40 + ty, 11, 41 + ty, SC);
+    // vây lưng răng cưa nhô sau vai tầng giữa (vẽ trước để gốc vây nằm sau thân)
+    s.tri(19, 43 + k, 14, 34 + k, 25, 38 + k, SC);
+    s.tri(24, 38 + k, 21, 30 + k, 31, 35 + k, SC);
+    // tầng dưới: sẫm, mặt trên sáng hơn, gầm tối, hàng vảy lam
+    s.ellipse(36, 53, 26, 9, D);
+    s.ellipse(35, 48.6, 21, 2.8, M);
+    s.ellipse(37, 58.4, 20, 2.4, DD);
+    for (let x = 16; x <= 56; x += 6) {
+      s.circle(x, 54, 1.8, SC);
+      s.set(x, 52, SC_L);
+    }
+    // tầng giữa
+    s.ellipse(40, 42 + k, 21, 8, M);
+    s.ellipse(40, 47 + k, 17, 2, D);
+    s.ellipse(39, 37.6 + k, 16, 2.2, L);
+    for (let x = 24; x <= 54; x += 6) {
+      s.circle(x, 42.6 + k, 1.6, SC);
+      s.set(x, 41 + k, SC_L);
+    }
+    // vây gáy (sau cổ)
+    s.tri(38, 27, 34, 18 + k, 44, 22 + k, SC);
+    s.tri(42, 21 + k, 40, 13 + k, 47, 17 + k, SC);
+    // tầng trên
+    s.ellipse(37, 31, 15, 7, L);
+    s.ellipse(37, 35, 12, 1.8, M);
+    s.ellipse(36, 27.4, 10, 1.8, HL);
+    for (let x = 28; x <= 40; x += 6) s.circle(x, 31.4, 1.4, SC);
+    // cổ vươn lên, yếm bụng xám lam chia đốt phía trước
+    s.line(44, 30, 49, 20 + k, M, 9);
+    s.line(49, 31, 53, 23 + k, BELLY, 3);
+    for (let y = 24; y <= 30; y += 2) s.rect(47, y + k, 7, 1, 0x5f8496);
+    // chân trước bấu lên tầng giữa: bàn chân + ba vuốt ngà
+    s.ellipse(57, 37 + k, 4.4, 3, L);
+    s.ellipse(56.4, 35.6 + k, 2.6, 1, HL);
+    s.ellipse(57, 39.4 + k, 4, 0.8, D);
+    for (let i = 0; i < 3; i++) s.rect(54 + i * 3, 40 + k, 1, 3, HORN);
+    // bờm lam sau gáy
+    s.tri(45, 13 + k, 38, 11 + k, 45, 18 + k, SC_L);
+    s.tri(45, 17 + k, 39, 19 + k, 46, 22 + k, SC);
+    // hai sừng ngà chẻ nhánh (vẽ trước sọ để gốc sừng nằm sau đầu)
+    s.tri(47, 12 + k, 42, 3 + k, 51, 11 + k, HORN);
+    s.tri(44.6, 8 + k, 39.6, 7 + k, 45.6, 10 + k, HORN);
+    s.tri(53, 11 + k, 53.4, 3 + k, 58, 11 + k, HORN);
+    s.tri(55, 7 + k, 59.6, 4.6 + k, 56.4, 9 + k, HORN);
+    s.line(46.4, 11 + k, 43, 5 + k, HORN_D, 1);
+    s.line(54, 10 + k, 54, 5 + k, HORN_D, 1);
+    // đầu: sọ, mõm dài, hàm dưới
+    s.ellipse(52, 17 + k, 9, 6.5, L);
+    s.ellipse(51, 13.2 + k, 6, 1.6, HL);
+    s.ellipse(61, 19 + k, 7, 3.8, L);
+    s.ellipse(61, 17 + k, 5, 1.1, HL);
+    s.ellipse(59.6, 22.6 + k, 6, 1.5, M);
+    s.set(66, 18 + k, OUT);
+    // mắt lam phát sáng dưới mày tối
+    s.circle(56, 16 + k, 3.4, CYAN, 90);
+    s.rect(54, 14 + k, 5, 1, OUT);
+    s.rect(55, 15 + k, 3, 2, 0xcff4ff);
+    s.set(57, 15 + k, OUT);
+    // nanh trắng
+    s.tri(62.4, 22 + k, 64, 26.4 + k, 60.6, 22.6 + k, 0xffffff);
+    outlineBody(s, OUT);
+    // râu dài: vẽ SAU viền, bán trong và bắt đầu ngoài viền mõm (râu đục sẽ bị coi là thân và viền thành hai vệt đen dày)
+    s.line(70, 18 + k, 74, 15 + k, CYAN, 1.4, 200);
+    s.line(74, 15 + k, 77, 11 + k, CYAN, 1, 200);
+    s.line(70, 21 + k, 74, 24 + k, CYAN, 1.4, 200);
+    s.line(74, 24 + k, 77, 28 + k, CYAN, 1, 200);
+    return s;
+  }
+  if (id === "thien_han_vuong") {
+    // Thiên Hàn Vương (trùm 88x80): sư tử băng khổng lồ nhìn sang phải; thân lam thẫm lưng sáng gầm tối, hông + vai nổi khối, bốn chân cột (cặp xa sẫm hơn) có vuốt băng,
+    // hai hàng gai tinh thể dọc sống lưng, bờm tinh thể toả tia quanh đầu, mão băng ba mũi (mũi giữa cao nhất), mày tối cau, mắt lam phát sáng, mũi + mõm sáng, hai nanh, chòm râu băng dưới cằm,
+    // đuôi có túm băng; quầng hàn khí + sương dưới chân bán trong (vẽ TRƯỚC thân để không pha lên viền); nhịp 1 cặp chân chéo nhấc 2 px, đầu + bờm nhún 1 px, đuôi vẫy
+    const OUT = 0x0e1c2c;
+    const DD = 0x1b3c5e;
+    const D = 0x24507a;
+    const M = 0x2d5f8c;
+    const L = 0x4a86b8;
+    const HL = 0x6aa0cc;
+    const ICE_D = 0x6fb4d8;
+    const ICE = 0x8fd0ee;
+    const ICE_L = 0xcfeeff;
+    const WHITE = 0xffffff;
+    const s = new Surface(88, 80);
+    s.ellipse(44, 72, 34, 8, 0x000000, 85);
+    s.circle(44, 38, 36, 0x6fc3e6, 38);
+    const k = a ? 1 : 0;
+    const ty = a ? 2 : 0;
+    // sương lạnh dưới chân
+    s.circle(13, 68, 3.4, WHITE, 80);
+    s.circle(42, 70, 4, WHITE, 70);
+    s.circle(75, 68, 3.4, WHITE, 80);
+    // đuôi cong xuống, túm băng ở chóp
+    s.line(13, 40, 7, 46 + ty * 0.5, M, 4);
+    s.line(7, 46 + ty * 0.5, 6, 55 + ty, L, 3);
+    s.tri(3, 53 + ty, 10, 53 + ty, 6, 65 + ty, ICE_L);
+    s.line(6, 55 + ty, 6, 62 + ty, WHITE, 1);
+    // cặp chân xa (sẫm)
+    drawBeastLeg(s, 29, 48, 67, 10, 7, a ? 0 : 2, D, ICE, 1);
+    drawBeastLeg(s, 59, 48, 67, 10, 7, a ? 2 : 0, D, ICE, 1);
+    // thân đồ sộ: lưng sáng, gầm tối, bụng nhạt
+    s.ellipse(40, 43, 28, 13, M);
+    s.ellipse(38, 35, 21, 3.2, L);
+    s.ellipse(41, 49, 17, 4.6, L);
+    s.ellipse(41, 53.6, 15, 2, D);
+    // hông sau nổi khối
+    s.circle(20, 44, 10, M);
+    s.ellipse(18, 38.6, 6.4, 2.4, L);
+    // cặp chân gần
+    drawBeastLeg(s, 18, 47, 68, 13, 8, a ? 2 : 0, M, ICE_L, 2);
+    drawBeastLeg(s, 50, 50, 68, 12, 8, a ? 0 : 2, M, ICE_L, 2);
+    s.ellipse(17, 49, 5, 2, L);
+    s.line(15, 56, 17, 63 - (a ? 2 : 0), D, 1);
+    s.line(47, 57, 49, 63 - (a ? 0 : 2), D, 1);
+    // hai hàng gai tinh thể dọc sống lưng: hàng sau sẫm, hàng trước sáng có mặt cắt trắng
+    for (let x = 12; x <= 40; x += 7) s.tri(x, 34, x + 4, 21 + (a ? 1 : 0), x + 8, 34, ICE);
+    for (let x = 16; x <= 44; x += 7) {
+      s.tri(x, 32, x + 3, 23 - (a ? 1 : 0), x + 6, 32, ICE_L);
+      s.line(x + 3, 25 - (a ? 1 : 0), x + 2, 31, WHITE, 1);
+    }
+    // bờm tinh thể: khối tròn + tia băng toả quanh, lòng bờm sẫm hơn để mặt nổi lên
+    s.ellipse(58, 31 + k, 17, 15, ICE);
+    for (let i = 0; i < 7; i++) {
+      const ang = -Math.PI * 0.95 + (i * Math.PI * 1.05) / 8;
+      const bx = 58 + Math.cos(ang) * 15;
+      const by = 31 + k + Math.sin(ang) * 14;
+      s.tri(bx - 3, by, bx + 3, by, bx + Math.cos(ang) * 9, by + Math.sin(ang) * 9, ICE_L);
+    }
+    // tia bờm phía dưới (ngực + sau gáy)
+    s.tri(44, 38 + k, 39, 46 + k, 49, 43 + k, ICE_L);
+    s.tri(50, 43 + k, 49, 53 + k, 57, 46 + k, ICE_L);
+    s.ellipse(59, 33 + k, 13, 11, ICE_D);
+    // chòm râu băng dưới cằm
+    s.tri(60, 43 + k, 64, 54 + k, 69, 43 + k, ICE_L);
+    s.line(64, 45 + k, 64, 51 + k, WHITE, 1);
+    // mão băng ba mũi (vẽ trước mặt để gốc mão nằm sau trán)
+    s.tri(53, 20 + k, 56.6, 7 + k, 60, 19 + k, ICE_L);
+    s.tri(59, 19 + k, 64, 3 + k, 69, 19 + k, WHITE);
+    s.tri(68, 20 + k, 72, 8 + k, 75, 21 + k, ICE_L);
+    s.line(64, 6 + k, 62, 18 + k, ICE, 1);
+    s.line(56.6, 10 + k, 55.4, 18 + k, ICE, 1);
+    s.line(72, 11 + k, 71, 19 + k, ICE, 1);
+    // mặt: sọ, trán sáng, mõm, mũi, miệng, hai nanh
+    s.ellipse(63, 33 + k, 10, 8, L);
+    s.ellipse(62, 27.4 + k, 6.4, 2, HL);
+    s.ellipse(70, 37 + k, 7, 5, HL);
+    s.ellipse(70, 34.4 + k, 4.4, 1.4, ICE);
+    s.circle(75, 35 + k, 1.6, 0x20303a);
+    s.line(65, 41 + k, 76, 41 + k, 0x10203a, 1.5);
+    s.tri(66, 41 + k, 68, 47 + k, 70, 41 + k, WHITE);
+    s.tri(72, 41 + k, 74, 47 + k, 76, 41 + k, WHITE);
+    // mắt lam phát sáng dưới mày tối cau
+    s.circle(65, 29 + k, 4.4, 0x9ff0ff, 80);
+    s.line(61, 26 + k, 69, 28 + k, DD, 2);
+    s.rect(63, 29 + k, 4, 2, 0xeaffff);
+    s.set(66, 29 + k, OUT);
+    outlineBody(s, OUT);
+    return s;
+  }
   if (id === "thach_quy") {
     // Thạch Quy (48x48): rùa đá chậm và dày, mai vòm chia mảng có rêu phủ, vành mai sáng, yếm vàng đất, chân trụ ngắn, đầu thò ra phía phải có mảng đá trên trán, mắt vàng đục
     const OUT = 0x1e2620;
@@ -4122,6 +4375,10 @@ const QUAI_TU_LAM = {
   phong_nha: "Q-08",
   cot_tuong: "Q-09",
   doc_tuoc: "Q-10",
+  // trùm (mã T-xx ở trang duyệt)
+  mang: "T-01",
+  hac_giao: "T-02",
+  thien_han_vuong: "T-03",
 };
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
@@ -5176,10 +5433,10 @@ function coThatSheet() {
   const TILE = 32;
   const cols = [
     ...Object.keys(NPC_TU_LAM).map((id) => [drawNpcSprite(id), drawNpcSpriteTuLam(id)]),
-    ...Object.keys(QUAI_TU_LAM).map((id) => [
-      drawMonsterFrame(id, 0),
-      drawMonsterFrameTuLam(id, 0),
-    ]),
+    // trùm (khung rộng hơn ô) không vào tờ này: sẽ đè sang cột bên
+    ...Object.keys(QUAI_TU_LAM)
+      .filter((id) => drawMonsterFrame(id, 0).w <= CELL)
+      .map((id) => [drawMonsterFrame(id, 0), drawMonsterFrameTuLam(id, 0)]),
   ];
   const one = new Surface(cols.length * CELL, CELL * 4);
   // nền: 0 = cỏ, 6 = đá lát trấn (cùng bảng màu và cùng hạt 2 px với ô thật)
@@ -9519,6 +9776,9 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "T-03": "2026-12-05",
+  "T-02": "2026-12-05",
+  "T-01": "2026-12-05",
   "Q-10": "2026-12-05",
   "Q-09": "2026-12-05",
   "Q-08": "2026-12-05",
@@ -9562,6 +9822,21 @@ const NHAN_VAT_TU_LAM = [
   },
 ];
 const TU_LAM_GHI_CHU = {
+  mang: {
+    doi_tuong: "Xích Mãng",
+    chu_thich:
+      "trùm mãng xà đỏ 64x64 cuộn ba tầng sáng dần lên cao, vảy vàng kim, cổ vươn có yếm bụng chia đốt, mang bành có vòng vàng, hai sừng vàng, mắt hoàng kim con ngươi dọc, lưỡi chẻ; viền tối; hai nhịp",
+  },
+  hac_giao: {
+    doi_tuong: "Hắc Giao",
+    chu_thich:
+      "trùm giao long đen biếc 80x72 cuộn ba tầng sáng dần, vảy + vây lưng ánh lam, yếm bụng chia đốt, hai sừng ngà chẻ nhánh, bờm lam, mắt lam sáng, nanh trắng, vuốt trước, râu bán trong; viền tối",
+  },
+  thien_han_vuong: {
+    doi_tuong: "Thiên Hàn Vương",
+    chu_thich:
+      "trùm sư tử băng 88x80: thân lam thẫm, bốn chân cột vuốt băng, gai tinh thể dọc lưng, bờm toả tia, mão băng ba mũi, mắt lam sáng, hai nanh, râu băng, đuôi túm băng, hàn khí + sương; viền tối",
+  },
   doc_tuoc: {
     doi_tuong: "Độc Tước",
     chu_thich:
