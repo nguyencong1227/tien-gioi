@@ -6815,7 +6815,40 @@ const NGUYEN_LIEU_2_TU_LAM = {
   con_bang_tan_vu: ["VP-200", 0x333b42, "Côn Bằng Tàn Vũ"],
   bach_ho_sat_cot: ["VP-201", 0x43423e, "Bạch Hổ Sát Cốt"],
 };
-for (const [id, [ma, , ten]] of Object.entries(NGUYEN_LIEU_2_TU_LAM)) {
+/**
+ * TRANG BỊ bộ V (hài + ngọc bội) tới bộ IX (#1828; Hóa Thần -> Độ Kiếp): id -> [mã trang duyệt, màu viền, tên]. Mã mới VP-202.. xếp theo bậc tăng dần rồi theo ô (kiếm, bào, phù, hài, ngọc bội).
+ * Mọi món đã có dáng riêng (B vẽ): GIỮ dáng + thêm khối + viền như bảng trên; hai món có nét đọc ra CHỮ CÁI ở 24 px được khắc lại (xem `drawItemIconTuLam`).
+ */
+const TRANG_BI_2_TU_LAM = {
+  huyet_anh_ngoa: ["VP-202", 0x2f1014, "Huyết Ảnh Ngoa"],
+  huyet_tinh_boi: ["VP-203", 0x351418, "Huyết Tinh Bội"],
+  kiem_giac_giao: ["VP-204", 0x394043, "Kiếm Sừng Giao"],
+  bao_lan_giao: ["VP-205", 0x0d1a29, "Bào Lân Giao"],
+  phu_cot_long: ["VP-206", 0x33221d, "Phù Cốt Long"],
+  trieu_hanh_ngoa: ["VP-207", 0x16262c, "Triều Hành Ngoa"],
+  vong_xuyen_boi: ["VP-208", 0x10222b, "Vong Xuyên Bội"],
+  kiem_hat_vi: ["VP-209", 0x192214, "Kiếm Hạt Vĩ"],
+  bao_sa_giap: ["VP-210", 0x2b2214, "Bào Sa Giáp"],
+  kim_sa_phu: ["VP-211", 0x3a3114, "Kim Sa Phù"],
+  sa_hanh_ngoa: ["VP-212", 0x312614, "Sa Hành Ngoa"],
+  tu_sa_boi: ["VP-213", 0x261431, "Tử Sa Bội"],
+  kiem_tan_y: ["VP-214", 0x393c3f, "Kiếm Tàn Ý"],
+  bao_khoi_giap: ["VP-215", 0x26282b, "Bào Khôi Giáp"],
+  phu_khoi_hach: ["VP-216", 0x2b3a40, "Phù Khôi Hạch"],
+  hanh_quan_ngoa: ["VP-217", 0x26282c, "Hành Quân Ngoa"],
+  tuong_lenh_boi: ["VP-218", 0x2b3a41, "Tướng Lệnh Bội"],
+  kiem_pha_an: ["VP-219", 0x43423e, "Kiếm Phá Ấn"],
+  bao_hao_quang: ["VP-220", 0x23262b, "Bào Hào Quang"],
+  phu_phong_an: ["VP-221", 0x434031, "Phù Phong Ấn"],
+  thien_giai_ngoa: ["VP-222", 0x38352c, "Thiên Giai Ngoa"],
+  thien_mon_boi: ["VP-223", 0x333b42, "Thiên Môn Bội"],
+};
+/** Mọi mã MỚI giữ dáng (chưa có thẻ ở `duyet.json`): nguyên liệu đợt 2 rồi trang bị đợt 2, đúng thứ tự mã. */
+const MA_MOI_GIU_DANG = [
+  ...Object.entries(NGUYEN_LIEU_2_TU_LAM),
+  ...Object.entries(TRANG_BI_2_TU_LAM),
+];
+for (const [id, [ma, , ten]] of MA_MOI_GIU_DANG) {
   VAT_PHAM_TU_LAM[id] = {
     ma,
     ten,
@@ -6955,7 +6988,7 @@ const NGOC_PHAP_BAO_TU_LAM = {
   manh_so_tran: 0x3a2c12,
 };
 // nguyên liệu + vật phẩm cốt truyện đợt 2: cũng giữ dáng (màu viền lấy từ bảng `NGUYEN_LIEU_2_TU_LAM`)
-for (const [id, [, ink]] of Object.entries(NGUYEN_LIEU_2_TU_LAM)) NGOC_PHAP_BAO_TU_LAM[id] = ink;
+for (const [id, [, ink]] of MA_MOI_GIU_DANG) NGOC_PHAP_BAO_TU_LAM[id] = ink;
 
 /**
  * MẶT TỐI thêm cho món SÁNG MÀU bị nhạt trên ô túi thật (vòng tròn sáng sau icon; B soi ảnh thật ở #1868): điểm BÊN TRONG thân (không phải mép) rơi vào vùng này
@@ -7110,6 +7143,28 @@ function drawItemIconTuLam(id) {
     ink = NGOC_PHAP_BAO_TU_LAM[id];
     s = khoiTuHinhDangDung(id);
     veBieuTuongPhuTuLam(s, id);
+    if (id === "phu_cot_long") {
+      // Bùa khắc trên đốt long huyết: hình đang dùng khắc một nét dọc + hai nét xiên, ở 24 px đọc ra CHỮ CÁI (R / K). Bản tự làm xoá nét đó,
+      // khắc một ĐƯỜNG RỒNG LƯỢN (mỗi hàng một điểm, uốn trái-phải sáu hàng một nhịp), đầu rồng sáng ở trên: nét trừu tượng, không chữ.
+      for (let y = 7; y <= 18; y++)
+        for (let x = 9; x <= 15; x++) {
+          const i = s.idx(x, y);
+          const hex = (s.data[i] << 16) | (s.data[i + 1] << 8) | s.data[i + 2];
+          if (s.data[i + 3] === 255 && (hex === 0xdc848b || hex === 0xf2d6c8 || hex === 0xd27780))
+            s.set(x, y, 0xb04a5a);
+        }
+      for (let y = 7; y <= 18; y++) s.set(11 + [0, 1, 2, 1, 0, -1][(y - 7) % 6], y, 0xf2d6c8);
+      s.set(11, 7, 0xffffff);
+    }
+    if (id === "huyet_anh_ngoa") {
+      // Hài thêu chỉ đỏ: hình đang dùng có một nét ngang ở cổ hài + một nét dọc bên dưới, đọc ra CHỮ T. Bản tự làm giữ nét ngang (nẹp cổ hài), thay nét dọc bằng
+      // MŨI CHỈ gấp khúc; thêm lại "vệt bóng chạy theo sau" bằng ba vệt ĐẶC sau gót (bản đang dùng vẽ vệt bán trong suốt, bị bỏ cùng quầng mờ).
+      for (let y = 9; y <= 13; y++) s.set(11, y, 0xa83a48);
+      for (let y = 9; y <= 13; y++) s.set(y % 2 ? 10 : 12, y, 0xff6a78);
+      s.rect(3, 9, 3, 1, 0x68242d);
+      s.rect(2, 13, 4, 1, 0x68242d);
+      s.rect(3, 17, 2, 1, 0x68242d);
+    }
     if (id === "am_binh_lenh") {
       // Thẻ lệnh âm binh: hình đang dùng khắc ba nét (hai ngang một dọc) cho chữ "lệnh" đã mòn, ở 24 px đọc ra một CHỮ HÁN (quy tắc: không chữ Hán trên hình).
       // Bản tự làm xoá ba nét đó, khắc NGỌN GIÁO dựng (mũi tam giác + cán thẳng): binh khí của đạo quân chết trận.
@@ -13042,6 +13097,7 @@ if (xemThu >= 0) {
     ["kinh-quyen-2-truoc-sau.png", 28],
     ["kinh-quyen-3-truoc-sau.png", 34],
     ["nguyen-lieu-2-truoc-sau.png", 30],
+    ["trang-bi-2-truoc-sau.png", 22],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());
