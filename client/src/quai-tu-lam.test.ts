@@ -973,6 +973,10 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "T-02",
       "T-03",
       "T-04",
+      "VP-001",
+      "VP-079",
+      "VP-080",
+      "VP-081",
       "X-99",
     ]);
   });
