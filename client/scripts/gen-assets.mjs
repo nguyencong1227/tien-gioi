@@ -3693,6 +3693,85 @@ function drawMonsterFrameTuLam(id, step) {
     outlineBody(s, OUT);
     return s;
   }
+  if (id === "cot_tuong") {
+    // Cốt Tượng (56x52): voi xương khổng lồ nhìn sang phải: lồng sườn hở thấy khoang tối, cột sống có gai đốt, xương chậu + bả vai nổi khối, bốn chân cột có khớp gối, sọ voi có hốc mắt than hồng,
+    // hốc mũi, vòi xương từng đốt, hai ngà cong; tuyết phủ lưng và đỉnh sọ, đất khô bám bàn chân
+    const OUT = 0x2a2118;
+    const GAP = 0x4a3a2a;
+    const BONE_DD = 0x9a8a6a;
+    const BONE_D = 0xcdbfa0;
+    const BONE = 0xe8dfc8;
+    const BONE_L = 0xf7f0de;
+    const TUSK = 0xfff4d8;
+    const DIRT = 0x8a6a42;
+    const SNOW = 0xffffff;
+    const s = new Surface(56, 52);
+    s.ellipse(28, 47, 22, 5, 0x000000, 70);
+    const ty = a ? 1 : -1;
+    /** Chân cột: ống xương, mép trái sẫm, khớp gối sáng, bàn chân bám đất khô. */
+    const leg = (x, top, lift, c, cD) => {
+      const y1 = 45 - lift;
+      s.rect(x, top, 7, y1 - top + 1, c);
+      s.rect(x, top, 2, y1 - top + 1, cD);
+      s.rect(x - 1, top + 4, 9, 2, c);
+      s.rect(x - 1, y1 - 1, 9, 2, DIRT);
+      s.set(x + 2, y1, cD);
+      s.set(x + 5, y1, cD);
+    };
+    // đuôi xương
+    s.line(8, 25 + bob, 4, 34 + ty, BONE_D, 2);
+    s.circle(4, 35 + ty, 1.8, BONE);
+    // hai chân bên kia (sẫm)
+    leg(13 + (a ? 1 : -1), 35, a ? 0 : 1, BONE_DD, 0x7a6c50);
+    leg(34 + (a ? -1 : 1), 35, a ? 1 : 0, BONE_DD, 0x7a6c50);
+    // lồng sườn: khoang tối, sống lưng, xương sườn cong có mép sáng, xương ức
+    s.ellipse(25, 28 + bob, 17, 9, GAP);
+    s.ellipse(25, 21.4 + bob, 17, 3.2, BONE);
+    s.ellipse(24, 20.6 + bob, 13, 1.2, BONE_L);
+    for (let x = 15; x <= 31; x += 5) {
+      s.line(x, 22 + bob, x + 1.6, 35 + bob, BONE, 2.2);
+      s.line(x - 0.6, 23 + bob, x + 0.8, 34 + bob, BONE_L, 1);
+    }
+    s.line(12, 36 + bob, 37, 36 + bob, BONE_D, 2);
+    // gai đốt sống
+    for (let x = 10; x <= 34; x += 5) s.tri(x, 19 + bob, x + 2, 15 + bob, x + 4, 19 + bob, BONE_L);
+    // xương chậu + bả vai nổi khối
+    s.ellipse(11.6, 27 + bob, 5.2, 7, BONE);
+    s.ellipse(11, 30 + bob, 3.4, 3, BONE_D);
+    s.ellipse(35, 27.4 + bob, 5.4, 7.6, BONE);
+    s.ellipse(35.6, 31 + bob, 3.6, 3, BONE_D);
+    // tuyết phủ lưng
+    s.ellipse(22, 17.6 + bob, 8, 1.5, SNOW);
+    s.ellipse(32, 17.4 + bob, 3, 1.2, SNOW);
+    // hai chân bên này (sáng)
+    leg(19 + (a ? -1 : 1), 36, a ? 1 : 0, BONE, BONE_D);
+    leg(39 + (a ? 1 : -1), 36, a ? 0 : 1, BONE, BONE_D);
+    // sọ voi: tấm xương tai phía sau, vòm sọ sáng, má sẫm, tuyết trên đỉnh
+    const hy = 22 + (a ? 0 : 1);
+    s.ellipse(36.4, hy - 2, 3.6, 5.6, BONE_D);
+    s.ellipse(43, hy, 8.6, 8, BONE);
+    s.ellipse(41.6, hy - 4.4, 5, 2.4, BONE_L);
+    s.ellipse(45.4, hy + 3.6, 4, 3.6, BONE_D);
+    s.ellipse(42, hy - 7.4, 4, 1.3, SNOW);
+    // ngà bên kia (sẫm), vòi xương từng đốt, ngà bên này cong vểnh
+    s.tri(44, hy + 7, 52, hy + 14, 46, hy + 10, BONE_D);
+    for (let i = 0; i < 5; i++)
+      s.circle(
+        50 + i * 0.3,
+        hy + 6.6 + i * 2.6 + (i > 2 ? ty * 0.5 : 0),
+        1.7,
+        i % 2 ? BONE_D : BONE,
+      );
+    s.tri(41, hy + 5.6, 53, hy + 10, 42, hy + 8.6, TUSK);
+    s.tri(49, hy + 8.4, 53.4, hy + 7, 53, hy + 10, TUSK);
+    // hốc mắt than hồng, hốc mũi
+    s.circle(45, hy - 1, 3, 0x3a2a1c);
+    s.rect(44, hy - 2, 2, 2, 0xff5a3a);
+    s.set(45, hy - 2, 0xffb080);
+    s.ellipse(49.4, hy + 2, 1.5, 2.2, 0x3a2a1c);
+    outlineBody(s, OUT);
+    return s;
+  }
   if (id === "thach_quy") {
     // Thạch Quy (48x48): rùa đá chậm và dày, mai vòm chia mảng có rêu phủ, vành mai sáng, yếm vàng đất, chân trụ ngắn, đầu thò ra phía phải có mảng đá trên trán, mắt vàng đục
     const OUT = 0x1e2620;
@@ -3984,6 +4063,7 @@ const QUAI_TU_LAM = {
   doc_thiem: "Q-06",
   han_lang: "Q-07",
   phong_nha: "Q-08",
+  cot_tuong: "Q-09",
 };
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
@@ -5033,7 +5113,8 @@ function tuLamSheet(id, k = 8) {
  * khối trên phóng 1 lần (đúng điểm ảnh người chơi thấy), khối dưới phóng 2 lần (điện thoại). Để soi viền 1 px và chi tiết nhỏ có thành nhiễu không.
  */
 function coThatSheet() {
-  const CELL = 48;
+  // ô 56: vừa khung lớn nhất (Cốt Tượng 56 x 52); khung rộng hơn ô sẽ đè sang cột bên
+  const CELL = 56;
   const TILE = 32;
   const cols = [
     ...Object.keys(NPC_TU_LAM).map((id) => [drawNpcSprite(id), drawNpcSpriteTuLam(id)]),
@@ -9380,6 +9461,7 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "Q-09": "2026-12-05",
   "Q-08": "2026-12-05",
   "Q-07": "2026-12-05",
   "Q-06": "2026-12-05",
@@ -9421,6 +9503,11 @@ const NHAN_VAT_TU_LAM = [
   },
 ];
 const TU_LAM_GHI_CHU = {
+  cot_tuong: {
+    doi_tuong: "Cốt Tượng",
+    chu_thich:
+      "voi xương 56x52: lồng sườn hở thấy khoang tối, gai đốt sống, xương chậu + bả vai nổi khối, chân cột có khớp gối, sọ có hốc mắt than hồng + hốc mũi, vòi từng đốt, hai ngà cong, tuyết phủ lưng; viền tối",
+  },
   phong_nha: {
     doi_tuong: "Phong Nha",
     chu_thich:

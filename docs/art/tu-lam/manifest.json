@@ -312,6 +312,19 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "Q-09": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-09/T.png",
+          "chu_thich": "voi xương 56x52: lồng sườn hở thấy khoang tối, gai đốt sống, xương chậu + bả vai nổi khối, chân cột có khớp gối, sọ có hốc mắt than hồng + hốc mũi, vòi từng đốt, hai ngà cong, tuyết phủ lưng; viền tối",
+          "co_goc": [56, 52],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }

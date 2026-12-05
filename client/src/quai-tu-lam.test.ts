@@ -129,6 +129,17 @@ const CASES = [
     markMin: 22,
     tonesMin: 8,
   },
+  // Cốt Tượng: khung 56 x 52; dấu hiệu là ngà; bản cũ có tuyết bán trong pha lên xương (19 "tông" giả) nên so số tông tuyệt đối
+  {
+    id: "cot_tuong",
+    size: 56,
+    h: 52,
+    out: 0x2a2118,
+    eye: 0xff5a3a,
+    mark: 0xfff4d8,
+    markMin: 16,
+    tonesMin: 12,
+  },
   // Độc Thiềm: dấu hiệu là mụn độc xanh trên lưng
   {
     id: "doc_thiem",
@@ -266,7 +277,7 @@ describe("lệnh xem thử", () => {
 
   it("tờ CỠ THẬT (#1842): 14 NPC + mọi quái tự làm trên ô cỏ / ô đá, khối x1 rồi khối x2; hàng dưới mỗi nền là bản TỰ LÀM đúng từng điểm thân", () => {
     const p = img["co-that-npc-quai"]!;
-    const CELL = 48;
+    const CELL = 56;
     const ids = [
       "tho",
       "lang",
@@ -276,6 +287,7 @@ describe("lệnh xem thử", () => {
       "doc_thiem",
       "han_lang",
       "phong_nha",
+      "cot_tuong",
     ];
     const cols = 14 + ids.length;
     expect([p.w, p.h]).toEqual([cols * CELL * 2, CELL * 4 + CELL * 8]);
@@ -349,6 +361,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     ["Q-06", "doc_thiem", 40],
     ["Q-07", "han_lang", 48],
     ["Q-08", "phong_nha", 44],
+    ["Q-09", "cot_tuong", 56],
   ] as const)(
     "%s: dải ngang 2 khung cỡ thật, đúng hai nhịp của bản tự làm, nền trong suốt",
     (ma, id, size) => {
@@ -405,6 +418,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-06",
       "Q-07",
       "Q-08",
+      "Q-09",
       "X-99",
     ]);
   });
@@ -413,7 +427,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     const repo = JSON.parse(
       fs.readFileSync(path.join(REPO_DIR, "manifest.json"), "utf-8"),
     ) as Manifest;
-    for (const ma of ["Q-01", "Q-02", "Q-03", "Q-04", "Q-05", "Q-06", "Q-07", "Q-08"]) {
+    for (const ma of ["Q-01", "Q-02", "Q-03", "Q-04", "Q-05", "Q-06", "Q-07", "Q-08", "Q-09"]) {
       expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
       expect(
         fs
