@@ -1,7 +1,7 @@
 // Test đơn giản cho tài liệu hướng dẫn người chơi docs/HUONG_DAN_NGUOI_CHOI.md (issue #886, G2).
 // Không có công cụ kiểm liên kết markdown sẵn trong repo, nên tự kiểm: tệp tồn tại, không rỗng,
 // đủ độ dài, các liên kết nội bộ tới docs/ khác trỏ tới tệp thật, và KHÔNG có chữ Hán (quy tắc hiển thị).
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -115,6 +115,7 @@ import {
   LOOT_DESPAWN_MS,
   MASTERY_NEED,
   MAX_STATUSES,
+  MAIN_QUEST_START,
   MAPS,
   DUNGEON_MAPS,
   MONSTERS,
@@ -127,6 +128,7 @@ import {
   PARTY_MAX,
   QUESTS,
   RARITY_NAMES,
+  QUEST_BY_ID,
   REALMS,
   SECT_CREATE_COST,
   SECT_DEPOSIT_DAY_CAP,
@@ -169,6 +171,39 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md: số liệu khớp dữ liệu thật (#
     co(`**x${phay(ELEMENT_ADVANTAGE_MULT)}**`, "ELEMENT_ADVANTAGE_MULT");
     co(`**x${phay(ELEMENT_DISADVANTAGE_MULT)}**`, "ELEMENT_DISADVANTAGE_MULT");
     co(`tối đa ${MAX_STATUSES} trạng thái`, "MAX_STATUSES");
+  });
+
+  it("cảnh bản đồ kiểu mới: số bản đồ trong hướng dẫn = số gói map-<id> THẬT có visual.json (lớp hình Tiled)", () => {
+    // WorldScene vẽ cảnh kiểu mới cho MỌI bản đồ có gói `map:<id>` kèm `visual.json` (gfx/map-visual.ts), nên đếm từ chính thư mục gói, không viết cứng
+    const packs = resolve(here, "../../client/public/packs");
+    const coHinh = readdirSync(packs).filter(
+      (d) => d.startsWith("map-") && existsSync(resolve(packs, d, "visual.json")),
+    );
+    expect(
+      coHinh.length,
+      "không tìm thấy gói map-<id>/visual.json nào: sai đường dẫn thư mục gói?",
+    ).toBeGreaterThan(0);
+    const CHU = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín", "mười"];
+    co(
+      `${CHU[coHinh.length] ?? String(coHinh.length)} bản đồ được vẽ lại bằng hình pixel art`,
+      "số bản đồ có lớp hình Tiled",
+    );
+  });
+
+  it("chuỗi chính: các chương đi theo thứ tự bản đồ trong sổ MAPS và kết thúc ở đúng cảnh giới của nhiệm vụ cuối", () => {
+    // đi từ nhap_the theo `next` tới nhiệm vụ cuối (đã có test chuoi-truyen giữ chuỗi nối liền); chống lặp vô hạn
+    let id: string | undefined = MAIN_QUEST_START;
+    let cuoi = QUEST_BY_ID[MAIN_QUEST_START];
+    const da = new Set<string>();
+    while (id && !da.has(id) && QUEST_BY_ID[id]) {
+      da.add(id);
+      cuoi = QUEST_BY_ID[id];
+      id = cuoi.next;
+    }
+    const canh = cuoi.minRealm ? REALMS[cuoi.minRealm.realm].name : "";
+    expect(canh, `nhiệm vụ cuối ${cuoi.id} không có minRealm`).not.toBe("");
+    co(`tới tận ${canh}`, "cảnh giới của nhiệm vụ cuối chuỗi chính");
+    co(MAPS.map((m) => m.name).join(" → "), "thứ tự các chương / bản đồ của chuỗi chính (MAPS)");
   });
 
   it("thang cảnh giới: đúng thứ tự tên và số bậc nhỏ; nội dung chơi được tới đúng cảnh giới cao nhất của quái", () => {
