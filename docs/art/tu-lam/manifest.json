@@ -14,6 +14,19 @@
         }
       ]
     },
+    "NPC-02": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-02/T.png",
+          "chu_thich": "lão dược sư (lão ÔNG) 36x42: áo lục viền lục nhạt, mũ thầy thuốc, mày + râu bạc ngắn, dây túi thuốc đeo chéo, tay trái cầm nhánh linh thảo, tay phải xách hồ lô đan dược nút đỏ; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {

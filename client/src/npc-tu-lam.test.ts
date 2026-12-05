@@ -58,7 +58,10 @@ const HAIR = 0xd8d2c5;
 const JADE = 0x8fd6b4;
 const WOOD = 0x5c3d24;
 /** NPC đã có bản tự làm: id trong game -> mã trang duyệt (thêm NPC ở `NPC_TU_LAM` thì thêm dòng ở đây). */
-const CASES = [["truong_tran", "NPC-01"]] as const;
+const CASES = [
+  ["truong_tran", "NPC-01"],
+  ["duoc_su", "NPC-02"],
+] as const;
 
 let img: Record<string, Img>;
 let outDir: string;
@@ -181,6 +184,44 @@ describe("Trưởng trấn Lạc Hà tự làm (NPC-01)", () => {
     // góc dưới trái của khung thân KHÔNG đặc (bản hộp vuông có đáy phẳng kéo tới mép), còn giữa gấu thì đặc
     expect(solid(p(), 7, 36)).toBe(false);
     expect(solid(p(), 12, 36)).toBe(true);
+  });
+});
+
+describe("Lão dược sư Hà lão tự làm (NPC-02)", () => {
+  const p = () => moi("duoc_su");
+  const GOURD = 0xc9922c;
+  const CAP = 0x2b5236; // áo lục 0x3f7850 làm tối 0,68
+  const LEAF = 0x7fd06a;
+  const box = (hex: number, x0: number, x1: number, y0: number, y1: number) => {
+    let n = 0;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) if (solid(p(), x, y) && hexAt(p(), x, y) === hex) n++;
+    return n;
+  };
+
+  it("là hình KHÁC Trưởng trấn (không chỉ đổi màu): xách hồ lô thay trượng, không có ngọc đầu trượng", () => {
+    expect(sha(p())).not.toBe(sha(moi("truong_tran")));
+    expect(box(GOURD, 26, 35, 24, 36)).toBeGreaterThanOrEqual(10);
+    expect(box(0xa31d1d, 26, 35, 22, 32)).toBeGreaterThanOrEqual(4); // dây + thắt đỏ của hồ lô
+    expect(count(p(), 0xffe08a, [3, 7])).toBe(0);
+    expect(box(WOOD, 28, 35, 0, 41)).toBe(0);
+  });
+
+  it("LÃO ÔNG (lời thoại xưng lão phu): mày + râu bạc NGẮN ôm cằm, không chấm ngực; hai mắt có đốm sáng", () => {
+    expect(count(p(), 0xffffff, [12, 15])).toBe(2);
+    expect(box(HAIR, 13, 23, 16, 21)).toBeGreaterThanOrEqual(12);
+    expect(box(HAIR, 14, 22, 22, 27)).toBe(0);
+    // Trưởng trấn thì râu dài tới hàng 22-26 (để hai NPC không lẫn nhau)
+    let dai = 0;
+    for (let y = 22; y <= 26; y++)
+      for (let x = 14; x <= 22; x++) if (hexAt(moi("truong_tran"), x, y) === HAIR) dai++;
+    expect(dai).toBeGreaterThanOrEqual(4);
+  });
+
+  it("mũ thầy thuốc che búi tóc, tay trái cầm nhánh linh thảo, túi thuốc đeo chéo", () => {
+    expect(box(CAP, 12, 24, 1, 8)).toBeGreaterThanOrEqual(30);
+    expect(box(LEAF, 3, 11, 20, 30)).toBeGreaterThanOrEqual(4);
+    expect(box(0x6b4a2c, 11, 16, 28, 32)).toBeGreaterThanOrEqual(6);
   });
 });
 
