@@ -33,7 +33,7 @@ Lần đầu vào game bạn đặt **đạo hiệu** (2-16 ký tự) và chọn
 **Chọn ở đâu**
 
 - **Đăng nhập bằng tài khoản:** sau khi đăng ký hoặc đăng nhập, nếu tài khoản chưa có nhân vật thì hiện màn **Khởi Tạo Đạo Hiệu**. Dưới ô đạo hiệu có hai ô Nam / Nữ, kèm dòng "chọn một lần, không đổi được sau này". Bấm **Nhập Thế** để vào game.
-- **Chế độ cũ (đạo hiệu + mã bí mật):** hai ô Nam / Nữ nằm ngay dưới ô đạo hiệu ở màn vào game, kèm dòng "chỉ áp dụng khi tạo nhân vật mới". Nếu đạo hiệu đó **đã có nhân vật** thì lựa chọn bị bỏ qua: không ai đổi dáng nhân vật cũ bằng cách chọn lại ở màn này.
+- **Chế độ cũ (chỉ đặt đạo hiệu, không đăng nhập tài khoản; trình duyệt tự giữ mã bí mật của nhân vật, bạn không phải gõ):** hai ô Nam / Nữ nằm ngay dưới ô đạo hiệu ở màn vào game, kèm dòng "chỉ áp dụng khi tạo nhân vật mới". Nếu đạo hiệu đó **đã có nhân vật** thì lựa chọn bị bỏ qua: không ai đổi dáng nhân vật cũ bằng cách chọn lại ở màn này.
 - Ô **Nam** được chọn sẵn; bạn không chạm vào thì nhân vật là Nam. Lỡ tải lại trang giữa lúc đặt đạo hiệu và lần vào đầu tiên thì lựa chọn của bạn vẫn được giữ cho tới khi vào được game.
 
 **Đổi được sau không?** **Không.** Giới tính chọn **một lần lúc tạo nhân vật** rồi cố định; bản này không có cách đổi lại (không có vật phẩm, NPC hay nút nào làm việc đó). Nhân vật tạo từ **trước khi có tính năng này** mặc định là **Nam**, hình không đổi gì so với trước.
