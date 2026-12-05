@@ -258,3 +258,38 @@ describe("nối dây (canh mã nguồn; hành vi trong trang thật: e2e:tai-kho
     expect(css).toMatch(/\.gender-preview\s*\{[^}]*image-rendering:\s*pixelated;/);
   });
 });
+
+describe("màn đăng nhập ở khung thấp + ô giới tính không nhảy khi ảnh tải xong (đo Chrome thật ở lượt 1897)", () => {
+  const css = read("./style.css");
+  const rule = (sel: string) => {
+    const m = new RegExp(`${sel.replace(/[.#\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`).exec(css);
+    return m ? m[1]! : "";
+  };
+
+  it("ô Nam / Nữ cao sẵn bằng khung xem trước CAO NHẤT (+ 2 px viền): ảnh hiện ra không làm nút bên dưới nhảy", () => {
+    let tallest = 0;
+    for (const [g, male] of [
+      ["nam", false],
+      ["nam", true],
+      ["nu", false],
+    ] as const) {
+      const src = previewSourceOf(g, male);
+      const file = src.packId ? `../public/packs/${src.json}` : `../public${src.json}`;
+      const f = parseAtlasFrame(JSON.parse(read(file)), src.frameName);
+      expect(f, `${g} ${male}: khung ${src.frameName} có trong ${file}`).not.toBeNull();
+      tallest = Math.max(tallest, f!.frame.h);
+    }
+    const minH = Number(/min-height:\s*(\d+)px/.exec(rule("#login .gender-opt"))?.[1]);
+    expect(minH).toBeGreaterThanOrEqual(tallest + 2);
+  });
+
+  it("khung thấp (max-height 460px): ẩn ấn + khẩu hiệu, thu tiêu đề để nút Nhập thế lọt khung", () => {
+    const m = /@media \(max-height: 460px\)\s*\{(?<body>(?:[^{}]*\{[^}]*\})+)\s*\}/.exec(css);
+    expect(m).not.toBeNull();
+    const body = m!.groups!.body!;
+    expect(body).toMatch(/#login \.seal,\s*#login \.sub\s*\{\s*display:\s*none;/);
+    expect(body).toMatch(/#login h1\s*\{[^}]*font-size:\s*26px/);
+    // KHÔNG đụng ô giới tính (cảnh báo "không đổi được sau này" và nút bấm phải còn nguyên)
+    expect(body).not.toMatch(/gender/);
+  });
+});

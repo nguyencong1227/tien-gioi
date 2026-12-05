@@ -138,6 +138,24 @@ body:has(#login:not([hidden])) {
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* Khung thấp (điện thoại nằm ngang 844x390 / 667x375, bàn phím ảo đang mở): bỏ ấn "Tiên" + câu khẩu hiệu và thu tiêu đề + đệm, để ô giới tính và nút
+ * "Nhập thế" lọt khung mà không phải cuộn trong tấm đăng nhập (trước khi có ô giới tính nút nằm trọn khung, sau đó tụt khỏi mép dưới tấm). */
+@media (max-height: 460px) {
+  #login {
+    padding: 12px 20px 10px;
+  }
+  #login .seal,
+  #login .sub {
+    display: none;
+  }
+  #login h1 {
+    margin: 0 0 2px;
+    font-size: 26px;
+  }
+  #login .login-legal {
+    margin-top: 8px;
+  }
+}
 
 /* Các trường và nút chuyên dụng cho hệ thống tài khoản */
 .auth-view h3 {
@@ -203,7 +221,8 @@ body:has(#login:not([hidden])) {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
+  /* chừa sẵn chỗ ảnh xem trước (khung cao nhất 52 px + 2 px viền): ảnh tải xong khỏi đẩy nút "Nhập thế" xuống 10 px đúng lúc người chơi sắp bấm */
+  min-height: 54px;
   border: 1px solid #b9a77e;
   border-radius: 6px;
   background: #fffaf0;
