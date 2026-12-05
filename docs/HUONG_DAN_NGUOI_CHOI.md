@@ -257,7 +257,7 @@ Ba ô đầu (Vũ khí, Áo bào, Hộ phù) ảnh hưởng ngoại hình và hi
 
 Trên đầu NPC (và trên bản đồ) có hai dấu: **!** là NPC có nhiệm vụ mới để bạn **nhận**; **?** màu **vàng**, to hơn, là NPC đang chờ bạn **trả nhiệm vụ** (bạn đã làm đủ mục tiêu). Sổ nhiệm vụ mở bằng **N**.
 
-- **Chuỗi chính** dẫn bạn từ Phàm Nhân qua Luyện Khí, Trúc Cơ, Kim Đan tới Nguyên Anh, mỗi chặng ở một vùng đất mới (Lạc Hà Trấn → Hắc Phong Cốc → Âm Sương Trạch → Hàn Vân Lĩnh). Chuỗi dạy lần lượt: đánh quái, nhặt đồ, đột phá, đả tọa, đổi đồ, dùng đan.
+- **Chuỗi chính** dẫn bạn từ Phàm Nhân qua Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh tới tận Độ Kiếp: mười chương, mỗi chương ở một vùng đất mới (Lạc Hà Trấn → Hắc Phong Cốc → Âm Sương Trạch → Hàn Vân Lĩnh → Lang Hoang → Uy Vân Kinh → Triều Khư → U Hồn Điện → Kiếm Trạch → Thiên Môn Hạ). Mấy chương đầu dạy lần lượt: đánh quái, nhặt đồ, đột phá, đả tọa, đổi đồ, dùng đan.
 - **Việc phụ** (không bắt buộc): thường là hạ một con trùm (Xích Mãng, Hắc Giao…) — **nên đi theo đội**.
 - **Nhiệm vụ hằng ngày** ở Bảng cáo thị: làm lặp lại mỗi ngày để có thêm phần thưởng.
 

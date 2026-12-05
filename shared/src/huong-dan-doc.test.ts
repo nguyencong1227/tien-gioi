@@ -115,6 +115,7 @@ import {
   LOOT_DESPAWN_MS,
   MASTERY_NEED,
   MAX_STATUSES,
+  MAIN_QUEST_START,
   MAPS,
   DUNGEON_MAPS,
   MONSTERS,
@@ -127,6 +128,7 @@ import {
   PARTY_MAX,
   QUESTS,
   RARITY_NAMES,
+  QUEST_BY_ID,
   REALMS,
   SECT_CREATE_COST,
   SECT_DEPOSIT_DAY_CAP,
@@ -186,6 +188,22 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md: số liệu khớp dữ liệu thật (#
       `${CHU[coHinh.length] ?? String(coHinh.length)} bản đồ được vẽ lại bằng hình pixel art`,
       "số bản đồ có lớp hình Tiled",
     );
+  });
+
+  it("chuỗi chính: các chương đi theo thứ tự bản đồ trong sổ MAPS và kết thúc ở đúng cảnh giới của nhiệm vụ cuối", () => {
+    // đi từ nhap_the theo `next` tới nhiệm vụ cuối (đã có test chuoi-truyen giữ chuỗi nối liền); chống lặp vô hạn
+    let id: string | undefined = MAIN_QUEST_START;
+    let cuoi = QUEST_BY_ID[MAIN_QUEST_START];
+    const da = new Set<string>();
+    while (id && !da.has(id) && QUEST_BY_ID[id]) {
+      da.add(id);
+      cuoi = QUEST_BY_ID[id];
+      id = cuoi.next;
+    }
+    const canh = cuoi.minRealm ? REALMS[cuoi.minRealm.realm].name : "";
+    expect(canh, `nhiệm vụ cuối ${cuoi.id} không có minRealm`).not.toBe("");
+    co(`tới tận ${canh}`, "cảnh giới của nhiệm vụ cuối chuỗi chính");
+    co(MAPS.map((m) => m.name).join(" → "), "thứ tự các chương / bản đồ của chuỗi chính (MAPS)");
   });
 
   it("thang cảnh giới: đúng thứ tự tên và số bậc nhỏ; nội dung chơi được tới đúng cảnh giới cao nhất của quái", () => {
