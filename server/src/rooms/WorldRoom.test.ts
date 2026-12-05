@@ -2874,6 +2874,10 @@ describe("chân linh và bộ đếm kiếp (M3 bước 2)", () => {
     killMonster(sr.world, bid, bmc);
     expect([ctrl().life.kills, ctrl().life.bossKills]).toEqual([2, 1]);
     const first = ctrl().life.playMs;
+    // Về trấn TRƯỚC khi thoát (#1862): vị trí lưu ở ngoài thành thì lúc vào lại người chơi đứng giữa quái; dưới tải CI quái hạ
+    // người đó trong lúc chờ -> `beginLimbo` đặt bộ đếm kiếp về 0 -> "expected 0 to be greater than N" (không phải mất `playMs` thật).
+    p.x = sr.world.map.townPx.x;
+    p.y = sr.world.map.townPx.y;
     await leave(a);
     const saved1 = await waitFor(() => {
       try {
@@ -2888,9 +2892,26 @@ describe("chân linh và bộ đếm kiếp (M3 bước 2)", () => {
     // vào lại: bộ đếm nạp từ file rồi cộng tiếp
     const b = await join(name);
     const sr2 = serverRoom(b.room) as any;
-    expect(sr2.world.ctrl.get(b.room.sessionId).life.kills).toBe(2);
-    await sleep(400);
-    expect(sr2.world.ctrl.get(b.room.sessionId).life.playMs).toBeGreaterThan(saved1.playMs);
+    const c2 = () => sr2.world.ctrl.get(b.room.sessionId);
+    expect(c2().life.kills).toBe(2);
+    // thời gian chơi cũng nạp từ file ngay lúc vào (trước khi tick nào cộng thêm): đây là chỗ bắt lỗi "quên playMs"
+    expect(c2().life.playMs).toBeGreaterThanOrEqual(saved1.playMs);
+    const loaded = c2().life.playMs;
+    // vào lại ở khu an toàn: quái không đụng tới nên bộ đếm không bị đặt lại giữa chừng (#1862)
+    const p2 = serverState(b.room).players.get(b.room.sessionId)!;
+    expect(sr2.world.map.inSafe(p2.x, p2.y)).toBe(true);
+    // chờ theo điều kiện (không `sleep` cố định): playMs chỉ tăng khi tick chạy cho người này
+    // (ra khỏi vòng chờ cả khi người này gục: để dòng `limbo` bên dưới báo đúng nguyên nhân thay vì chỉ "hết giờ")
+    await waitFor(
+      () => c2().limbo || c2().life.playMs > loaded,
+      4000,
+      "playMs cộng tiếp sau khi vào lại",
+    );
+    expect(
+      c2().limbo,
+      "người vào lại gục (Hoàng Tuyền đặt bộ đếm về 0), không phải mất playMs",
+    ).toBeFalsy();
+    expect(c2().life.kills).toBe(2);
   });
 
   it("bộ đếm hỏng trong file (âm, chữ, vô cùng) được làm sạch khi vào game, không làm hỏng phòng", async () => {
