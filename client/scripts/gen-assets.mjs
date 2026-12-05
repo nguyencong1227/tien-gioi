@@ -6512,22 +6512,22 @@ const VAT_PHAM_TU_LAM = {
   phu_hoa_dan: {
     ma: "VP-011",
     chu_thich:
-      "lá phù giấy hệ hoả bậc 1 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+      "lá phù giấy hệ hoả bậc 1, biểu tượng CẦU LỬA có vệt đuôi (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
   },
   phu_hoa_cuonghuyet: {
     ma: "VP-012",
     chu_thich:
-      "lá phù giấy hệ hoả bậc 1 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+      "lá phù giấy hệ hoả bậc 1, biểu tượng GIỌT HUYẾT bốc lửa (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
   },
   phu_kim_phicham: {
     ma: "VP-013",
     chu_thich:
-      "lá phù giấy hệ kim bậc 2 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+      "lá phù giấy hệ kim bậc 2, biểu tượng BA MŨI KIM bay xiên (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
   },
   phu_kim_toagia: {
     ma: "VP-014",
     chu_thich:
-      "lá phù giấy hệ kim bậc 2 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+      "lá phù giấy hệ kim bậc 2, biểu tượng TẤM GIÁP nứt vỡ (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
   },
   phu_hoa_lieutiem: {
     ma: "VP-015",
@@ -6702,6 +6702,77 @@ function vongBacDanTuLam(s, tier) {
     s.rect(x, y, 2, 2, 0xfff3b0);
 }
 
+/**
+ * Bốn lá phù tiêu hao VỐN trùng hình từng đôi ở bản đang dùng (cùng hệ, cùng bậc): A quyết (06/12) vẽ KHÁC nhau theo TÊN, giữ màu hệ ở dải đầu + khung giấy + chấm bậc.
+ * Xoá hình hệ chung ở giữa lá bùa rồi vẽ biểu tượng riêng (không chữ): Hỏa Đạn = cầu lửa có vệt đuôi; Cuồng Huyết = giọt huyết bốc lửa (đậm hơn Hỏa Đạn);
+ * Phi Châm = ba mũi kim bay xiên; Toái Giáp = tấm giáp nứt vỡ (tối hơn Phi Châm).
+ */
+function veBieuTuongPhuTuLam(s, id) {
+  const paper = 0xf0dfa0;
+  if (id === "phu_hoa_dan") {
+    s.rect(6, 5, 12, 13, paper);
+    // ba vệt đuôi chéo từ dưới-trái lên cầu lửa ở trên-phải
+    s.line(7, 16, 12, 11, 0xd9532a, 1.6);
+    s.line(7, 12, 10, 9, 0xe8962a, 1);
+    s.line(11, 16, 14, 13, 0xe8962a, 1);
+    s.circle(13.6, 8.6, 2.8, 0xe8742a);
+    s.circle(13.6, 8.6, 1.4, 0xffe27a);
+    s.set(15, 7, 0xffffff);
+  } else if (id === "phu_hoa_cuonghuyet") {
+    s.rect(6, 5, 12, 13, paper);
+    // giọt huyết đỏ sẫm, hai lưỡi lửa cam bốc hai bên vai giọt
+    s.tri(12, 5.6, 8.8, 12, 15.2, 12, 0xa01818);
+    s.circle(12, 12.4, 3.4, 0xa01818);
+    s.circle(12.6, 13, 2, 0x7a1010);
+    s.set(10, 11, 0xff9a8a);
+    s.set(10, 12, 0xff9a8a);
+    for (const [x, y] of [
+      [8, 9],
+      [7, 8],
+      [7, 7],
+      [8, 6],
+      [16, 9],
+      [17, 8],
+      [17, 7],
+      [16, 6],
+    ])
+      s.set(x, y, 0xe8742a);
+  } else if (id === "phu_kim_phicham") {
+    s.rect(6, 5, 12, 13, paper);
+    // ba mũi kim song song bay xiên lên phải: thân thép, mũi nhọn sẫm, đuôi sáng
+    for (const k of [0, 1, 2]) {
+      const x = 7 + k * 3;
+      s.line(x, 15.4, x + 4, 6.6, 0x7a8094, 1);
+      s.set(x + 4, 6, 0x3a4050);
+      s.set(x + 4, 7, 0x3a4050);
+      s.set(x, 16, 0xc8cede);
+    }
+  } else if (id === "phu_kim_toagia") {
+    s.rect(6, 5, 12, 13, paper);
+    // tấm giáp thép sẫm vai vuông đáy vát, vết nứt gấp khúc xẻ đôi, một mảnh vỡ văng ra góc dưới-phải
+    s.rect(7, 6, 9, 7, 0x565c6e);
+    s.tri(7, 13, 16, 13, 11.5, 16.6, 0x565c6e);
+    s.rect(7, 6, 9, 1, 0x8a90a4);
+    s.set(8, 8, 0xc8cede);
+    s.set(14, 8, 0xc8cede);
+    for (const [x, y] of [
+      [12, 6],
+      [11, 7],
+      [11, 8],
+      [12, 9],
+      [13, 10],
+      [12, 11],
+      [11, 12],
+      [11, 13],
+      [12, 14],
+      [12, 15],
+    ])
+      s.set(x, y, paper);
+    s.rect(16, 14, 2, 2, 0x565c6e);
+    s.set(16, 14, 0x8a90a4);
+  }
+}
+
 /** Icon vật phẩm tự làm (id lạ thì trả về bản đang dùng để tờ so sánh không vỡ). */
 function drawItemIconTuLam(id) {
   if (!VAT_PHAM_TU_LAM[id]) return drawItemIcon(id);
@@ -6710,6 +6781,7 @@ function drawItemIconTuLam(id) {
   if (NGOC_PHAP_BAO_TU_LAM[id]) {
     ink = NGOC_PHAP_BAO_TU_LAM[id];
     s = khoiTuHinhDangDung(id);
+    veBieuTuongPhuTuLam(s, id);
   } else if (id === "hoi_huyet_dan") {
     ink = 0x3a0f0d;
     // khối cầu: tông theo hướng sáng trên-trái, tính từng điểm rồi lượng tử hoá thành bốn tông (không chuyển màu mịn: giữ nét pixel)
