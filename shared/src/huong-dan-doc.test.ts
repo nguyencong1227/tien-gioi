@@ -58,6 +58,17 @@ import {
   AMBUSH_OFFER_MS,
   AMBUSH_TIME_MS,
   AMBUSH_FLEE_CHANNEL_MS,
+  AMBUSH_AFTER_REBIRTH_MS,
+  AMBUSH_ARM_MS,
+  AMBUSH_EXP_PRICE_MIN,
+  AMBUSH_FLEE_MIN_COIN,
+  AMBUSH_LOGIN_COOLDOWN_MS,
+  AMBUSH_MIN_PROTOCOL,
+  AMBUSH_REWARD_MIN,
+  AMBUSH_ROLL_P_MAX,
+  AMBUSH_ROLL_P_MIN,
+  AMBUSH_SEEN_MS,
+  AMBUSH_STRIDE_PX,
   BOSS_BY_KIND,
   BOSS_MIN_TELEGRAPH_MS,
   BREAK_CHANCE_CAP,
@@ -278,6 +289,36 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md: số liệu khớp dữ liệu thật (#
     co(
       `khoảng **${NET_RECONNECT_GRACE_S} giây** để nối lại`,
       "NET_RECONNECT_GRACE_S (mẹo bảo mạng)",
+    );
+  });
+
+  it('chặn đường (đang BẬT ở bản chạy thật từ 05/12): nhịp gặp, giá, thưởng, chống bấm nhầm khớp mã (từng lệch: giá Linh thạch giữa trận ghi "gấp đôi" khi mã đã bỏ hệ số x2)', () => {
+    const pct = (p: number): number => Math.round(p * 100);
+    co(`giao thức từ ${AMBUSH_MIN_PROTOCOL}`, "AMBUSH_MIN_PROTOCOL");
+    co(
+      `xác suất ${pct(AMBUSH_ROLL_P_MIN)}% ở rìa trấn, tăng dần tới ${pct(AMBUSH_ROLL_P_MAX)}%`,
+      "AMBUSH_ROLL_P_MIN / MAX",
+    );
+    co(`khoảng ${AMBUSH_STRIDE_PX} px`, "AMBUSH_STRIDE_PX");
+    co(
+      `thêm ${phut(AMBUSH_LOGIN_COOLDOWN_MS)} phút đầu sau khi vào game`,
+      "AMBUSH_LOGIN_COOLDOWN_MS",
+    );
+    co(`vừa đầu thai (${giay(AMBUSH_AFTER_REBIRTH_MS)} giây)`, "AMBUSH_AFTER_REBIRTH_MS");
+    co(
+      `**${AMBUSH_EXP_PRICE_MIN.offer} phút săn** (tu vi hoặc Linh thạch) ở hộp thoại, ${AMBUSH_EXP_PRICE_MIN.mid} phút giữa trận`,
+      "AMBUSH_EXP_PRICE_MIN (giá hộp thoại / giữa trận, cả tu vi lẫn Linh thạch)",
+    );
+    co(
+      `(cả Linh thạch lẫn tu vi là ${AMBUSH_EXP_PRICE_MIN.mid} phút săn thay vì ${AMBUSH_EXP_PRICE_MIN.offer} phút)`,
+      "giá bỏ chạy giữa trận",
+    );
+    co(`giá Linh thạch có sàn ${AMBUSH_FLEE_MIN_COIN}`, "AMBUSH_FLEE_MIN_COIN");
+    co(`${phay(giay(AMBUSH_ARM_MS))} giây đầu bị bỏ qua`, "AMBUSH_ARM_MS");
+    co(`trong ${giay(AMBUSH_SEEN_MS)} giây) thì hộp thoại tự huỷ`, "AMBUSH_SEEN_MS");
+    co(
+      `${AMBUSH_REWARD_MIN.normal} phút với kẻ chặn đường thường, ${AMBUSH_REWARD_MIN.elite} phút với tinh anh, ${AMBUSH_REWARD_MIN.leader} phút với kẻ cầm đầu`,
+      "AMBUSH_REWARD_MIN (thưởng tu vi và Linh thạch)",
     );
   });
 
