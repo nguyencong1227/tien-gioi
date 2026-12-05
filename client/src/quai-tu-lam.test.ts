@@ -85,7 +85,7 @@ beforeAll(() => {
 
 /** id trong game, cỡ khung, màu viền, màu mắt, màu dấu hiệu (bụng sáng của sói / vằn vàng kim của hổ) và số điểm tối thiểu của dấu hiệu. */
 const CASES = [
-  { id: "tho", size: 32, out: 0x3a3038, eye: 0xd93848, mark: 0xebb3b8, markMin: 8 },
+  { id: "tho", size: 32, out: 0x3a3038, eye: 0xd93848, mark: 0xebb3b8, markMin: 13 },
   { id: "lang", size: 40, out: 0x20232a, eye: 0xffc93c, mark: 0xd3d8df, markMin: 20 },
   { id: "ho", size: 48, out: 0x08070a, eye: 0xffd23c, mark: 0xdca23a, markMin: 30 },
 ] as const;
@@ -214,6 +214,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
   }, 60000);
 
   it.each([
+    ["Q-01", "tho", 32],
     ["Q-02", "lang", 40],
     ["Q-03", "ho", 48],
   ] as const)(
@@ -265,7 +266,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     const repo = JSON.parse(
       fs.readFileSync(path.join(REPO_DIR, "manifest.json"), "utf-8"),
     ) as Manifest;
-    for (const ma of ["Q-02", "Q-03"]) {
+    for (const ma of ["Q-01", "Q-02", "Q-03"]) {
       expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
       expect(
         fs
