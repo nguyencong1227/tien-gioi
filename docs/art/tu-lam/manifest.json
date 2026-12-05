@@ -1,6 +1,188 @@
 {
   "phien_ban": 1,
   "ma": {
+    "NPC-01": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-01/T.png",
+          "chu_thich": "lão trưởng trấn 36x42: áo khoác nâu nẹp vàng lộ áo trong, gấu áo lượn, đai có vòng ngọc bội, tóc búi + mày + râu bạc dài, chống trượng gỗ đầu ngọc; viền tối, ba tông (cùng phong cách NV-01)",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-02": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-02/T.png",
+          "chu_thich": "lão dược sư (lão ÔNG) 36x42: áo lục viền lục nhạt, mũ thầy thuốc, mày + râu bạc ngắn, dây túi thuốc đeo chéo, tay trái cầm nhánh linh thảo, tay phải xách hồ lô đan dược nút đỏ; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-03": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-03/T.png",
+          "chu_thich": "thợ rèn tráng niên 36x42: da rám, tóc đen búi buộc khăn trán, không râu, áo đỏ gạch xắn tay, tạp dề da sẫm có yếm, tay phải cầm búa sắt đầu thép; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-05": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-05/T.png",
+          "chu_thich": "lái buôn 36x42: áo tím viền vàng, mũ quả dưa khuy vàng, ria mép, khung gùi gỗ sau lưng chất cuộn vải đỏ + hòm hàng + bầu nước, tay phải cầm xâu tiền; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-06": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-06/T.png",
+          "chu_thich": "trạm úy 36x42: da rám, mũ da nẹp thép, râu ngắn, áo ô-liu có giáp da ngực đinh tán + cầu vai, tay phải chống giáo dài đầu thép tua đỏ; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-07": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-07/T.png",
+          "chu_thich": "trạm trưởng Vọng Sương 36x42: lão nho sinh áo lam xám, khăn nho sinh sẫm có đai và dải lam buông bên trái, râu bạc ngắn, ngọc phù, tay phải chống gậy treo đèn lồng; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-08": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-08/T.png",
+          "chu_thich": "lái buôn Vọng Sương 36x42: nón lá rộng vành, tóc râu hoa râm ngắn, áo tím xám viền vàng, khung gùi gỗ sau lưng chất cuộn vải + hòm hàng, tay phải cầm xâu tiền; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-09": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-09/T.png",
+          "chu_thich": "thợ rèn Vọng Sương 36x42: da sạm, khăn đỏ trùm đầu thắt nút bên trái, râu nâu ngắn, áo đỏ đất xắn tay, tạp dề da đen, tay phải cầm búa sắt; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-10": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-10/T.png",
+          "chu_thich": "trạm trưởng Hàn Vân 36x42: áo lam băng, mũ lông xanh thẫm viền lông trắng có chỏm, râu bạc ngắn, ngọc phù, tay phải chống gậy treo đèn lồng; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-11": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-11/T.png",
+          "chu_thich": "lái buôn Hàn Vân 36x42: mũ da nâu che tai viền lông ngà, mặt nhẵn, áo lam xám viền vàng, khung gùi gỗ sau lưng chất cuộn vải + hòm hàng, tay phải cầm xâu tiền; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-12": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-12/T.png",
+          "chu_thich": "thợ rèn Hàn Vân 36x42: khăn choàng lam trùm đầu phủ hai vai, râu xám ngắn, áo màu mận xắn tay, tạp dề xám thép, tay phải cầm búa sắt; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-13": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-13/T.png",
+          "chu_thich": "thủ môn bí cảnh 36x42: lão nhân áo lam trùm mũ áo nhọn, râu bạc dài, ngọc phù lam trước ngực, tay phải chống gậy cong treo đèn lồng vàng có quầng sáng và tua đỏ; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-14": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-14/T.png",
+          "chu_thich": "lão đan sư 36x42: áo vàng đất viền ngà, tóc bạc búi đội kim quan nhỏ, râu bạc chẻ đôi, tay trái cầm quạt lá, lò đan ba chân đai vàng đang cháy đặt bên phải; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-15": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-15/T.png",
+          "chu_thich": "lão phù sư 36x42: áo tím viền tím nhạt, mũ cao sẫm đính ngọc, ria rủ + chòm râu dê bạc, tay phải giơ dải phù vàng có nét chu sa đỏ, tay trái cầm bút lông; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {
@@ -27,6 +209,19 @@
         }
       ]
     },
+    "Q-01": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-01/T.png",
+          "chu_thich": "thỏ trắng ngà, tai dài lòng hồng, mắt hồng ngọc, đuôi bông, đốm linh quang trên trán, viền tối; hai nhịp: ngồi thu mình và bật nhảy",
+          "co_goc": [32, 32],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "Q-02": {
       "phuong_an": [
         {
@@ -48,6 +243,45 @@
           "anh": "Q-03/T.png",
           "chu_thich": "hổ đen vằn vàng kim, vai u, đuôi cong có khoang, mắt hoàng kim; hai nhịp đi",
           "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "Q-04": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-04/T.png",
+          "chu_thich": "hồ ly sương màu băng nhạt, thân thon, hai đuôi bông chóp sáng, tai lớn lòng hồng, mắt lục lam, đốm sương trên trán, làn sương quanh chân, viền tối; hai nhịp đi",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "Q-05": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-05/T.png",
+          "chu_thich": "rùa đá mai vòm chia mảng, rêu phủ rủ theo khe, vành mai sáng, yếm vàng đất, chân trụ ngắn, mảng đá trên trán, mắt vàng đục, viền tối; hai nhịp đi",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "Q-06": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-06/T.png",
+          "chu_thich": "cóc độc tím ngồi chồm hỗm, lưng sẫm đầy mụn độc xanh sáng, mắt lồi vàng con ngươi ngang, miệng rộng, bìu cổ xanh nhạt phồng theo nhịp, hơi độc mờ, viền tối; hai nhịp",
+          "co_goc": [40, 40],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }

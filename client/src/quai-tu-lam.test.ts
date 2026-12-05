@@ -83,13 +83,44 @@ beforeAll(() => {
   img = render();
 }, 60000);
 
-/** id trong game, cỡ khung, màu viền, màu mắt, màu dấu hiệu (bụng sáng của sói / vằn vàng kim của hổ) và số điểm tối thiểu của dấu hiệu. */
+/** id trong game, cỡ khung, màu viền, màu mắt, màu dấu hiệu (bụng sáng của sói / vằn vàng kim của hổ) và số điểm tối thiểu của dấu hiệu; `tonesMin` > 0 thì so số tông tuyệt đối thay vì "hơn bản cũ 2 tông". */
 const CASES = [
-  { id: "lang", size: 40, out: 0x20232a, eye: 0xffc93c, mark: 0xd3d8df, markMin: 20 },
-  { id: "ho", size: 48, out: 0x08070a, eye: 0xffd23c, mark: 0xdca23a, markMin: 30 },
+  { id: "tho", size: 32, out: 0x3a3038, eye: 0xd93848, mark: 0xebb3b8, markMin: 13, tonesMin: 0 },
+  { id: "lang", size: 40, out: 0x20232a, eye: 0xffc93c, mark: 0xd3d8df, markMin: 20, tonesMin: 0 },
+  { id: "ho", size: 48, out: 0x08070a, eye: 0xffd23c, mark: 0xdca23a, markMin: 30, tonesMin: 0 },
+  // Sương Hồ: bản cũ có quầng sáng / sương bán trong PHA lên thân nên đếm ra 15 "tông" giả; bản mới so theo số tông tuyệt đối
+  {
+    id: "suong_ho",
+    size: 40,
+    out: 0x24323c,
+    eye: 0x4fe0c0,
+    mark: 0xf2fafc,
+    markMin: 97,
+    tonesMin: 9,
+  },
+  // Thạch Quy: dấu hiệu là rêu phủ trên mai
+  {
+    id: "thach_quy",
+    size: 48,
+    out: 0x1e2620,
+    eye: 0xe8d36a,
+    mark: 0x8fc257,
+    markMin: 40,
+    tonesMin: 0,
+  },
+  // Độc Thiềm: dấu hiệu là mụn độc xanh trên lưng
+  {
+    id: "doc_thiem",
+    size: 40,
+    out: 0x1c1430,
+    eye: 0xffd24c,
+    mark: 0x8fe35a,
+    markMin: 32,
+    tonesMin: 0,
+  },
 ] as const;
 
-describe.each(CASES)("quái tự làm: $id", ({ id, size, out, eye, mark, markMin }) => {
+describe.each(CASES)("quái tự làm: $id", ({ id, size, out, eye, mark, markMin, tonesMin }) => {
   const cu = (s: number) => img[`${id}-cu-${s}`]!;
   const moi = (s: number) => img[`${id}-moi-${s}`]!;
 
@@ -134,7 +165,7 @@ describe.each(CASES)("quái tự làm: $id", ({ id, size, out, eye, mark, markMi
     for (const s of [0, 1]) {
       expect(count(moi(s), eye)).toBeGreaterThanOrEqual(2);
       expect(count(moi(s), mark)).toBeGreaterThanOrEqual(markMin);
-      expect(tones(moi(s))).toBeGreaterThanOrEqual(tones(cu(s)) + 2);
+      expect(tones(moi(s))).toBeGreaterThanOrEqual(tonesMin > 0 ? tonesMin : tones(cu(s)) + 2);
     }
   });
 
@@ -167,6 +198,35 @@ describe.each(CASES)("quái tự làm: $id", ({ id, size, out, eye, mark, markMi
   });
 });
 
+describe("nét riêng B góp ý ở #1842", () => {
+  it("Linh Thố: cục đuôi bông trắng nhô ra sau mông (>= 16 điểm trắng tinh ở x <= 10, cả hai nhịp)", () => {
+    for (const s of [0, 1]) {
+      const p = img[`tho-moi-${s}`]!;
+      let k = 0;
+      for (let y = 0; y < p.h; y++)
+        for (let x = 0; x <= 10; x++) if (solid(p, x, y) && hexAt(p, x, y) === 0xffffff) k++;
+      expect(k, `nhịp ${s}`).toBeGreaterThanOrEqual(16);
+    }
+  });
+
+  it("Sương Hồ: quầng sương bán trong quanh hai đuôi (>= 40 điểm sáng bán trong ở góc trên trái, nhiều hơn hẳn bản cũ)", () => {
+    const mist = (p: Img) => {
+      let k = 0;
+      for (let y = 0; y < 20; y++)
+        for (let x = 0; x < 20; x++) {
+          const i = (y * p.w + x) * 4;
+          if (p.data[i + 3]! > 0 && p.data[i + 3]! < 255 && p.data[i]! > 180) k++;
+        }
+      return k;
+    };
+    for (const s of [0, 1]) {
+      const n = mist(img[`suong_ho-moi-${s}`]!);
+      expect(n, `nhịp ${s}`).toBeGreaterThanOrEqual(40);
+      expect(n).toBeGreaterThan(mist(img[`suong_ho-cu-${s}`]!) * 2);
+    }
+  });
+});
+
 describe("lệnh xem thử", () => {
   it("tất định: chạy lại ra đúng từng byte điểm ảnh (không Math.random / ngày giờ)", () => {
     const again = render();
@@ -175,8 +235,44 @@ describe("lệnh xem thử", () => {
   }, 60000);
 
   it("ghi đủ tờ so sánh trước / sau phóng 8 lần cho hai mã ở trang duyệt", () => {
+    expect(img["Q-01-tho-truoc-sau"]!.w).toBe((32 + 2) * 4 * 8 + 16);
     expect(img["Q-02-lang-truoc-sau"]!.w).toBe((40 + 2) * 4 * 8 + 16);
     expect(img["Q-03-ho-truoc-sau"]!.w).toBe((48 + 2) * 4 * 8 + 16);
+  });
+
+  it("tờ CỠ THẬT (#1842): 14 NPC + mọi quái tự làm trên ô cỏ / ô đá, khối x1 rồi khối x2; hàng dưới mỗi nền là bản TỰ LÀM đúng từng điểm thân", () => {
+    const p = img["co-that-npc-quai"]!;
+    const CELL = 48;
+    const ids = ["tho", "lang", "ho", "suong_ho", "thach_quy", "doc_thiem"];
+    const cols = 14 + ids.length;
+    expect([p.w, p.h]).toEqual([cols * CELL * 2, CELL * 4 + CELL * 8]);
+    ids.forEach((id, k) => {
+      for (const [ten, row] of [
+        ["cu", 0],
+        ["moi", 1],
+      ] as const) {
+        const f = img[`${id}-${ten}-0`]!;
+        for (const band of [0, 1]) {
+          const ox = (14 + k) * CELL + Math.floor((CELL - f.w) / 2);
+          const oy = band * CELL * 2 + row * CELL + (CELL - f.h);
+          let n = 0;
+          for (let y = 0; y < f.h; y++)
+            for (let x = 0; x < f.w; x++) {
+              if (!solid(f, x, y)) continue;
+              n++;
+              expect(hexAt(p, ox + x, oy + y), `${id} ${ten} nền ${band} (${x}, ${y})`).toBe(
+                hexAt(f, x, y),
+              );
+              // khối x2: cùng điểm, phóng đôi
+              expect(hexAt(p, (ox + x) * 2 + 1, CELL * 4 + (oy + y) * 2 + 1)).toBe(hexAt(f, x, y));
+            }
+          expect(n).toBeGreaterThan(200);
+        }
+      }
+    });
+    // nền không trong suốt (có ô cỏ / ô đá phía sau)
+    expect(p.data[3]).toBe(255);
+    expect(hexAt(p, 0, 0)).not.toBe(hexAt(p, 0, CELL * 2 + 0));
   });
 });
 
@@ -212,8 +308,12 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
   }, 60000);
 
   it.each([
+    ["Q-01", "tho", 32],
     ["Q-02", "lang", 40],
     ["Q-03", "ho", 48],
+    ["Q-04", "suong_ho", 40],
+    ["Q-05", "thach_quy", 48],
+    ["Q-06", "doc_thiem", 40],
   ] as const)(
     "%s: dải ngang 2 khung cỡ thật, đúng hai nhịp của bản tự làm, nền trong suốt",
     (ma, id, size) => {
@@ -244,14 +344,38 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
 
   it("giữ nguyên mã khác đã có trong manifest; khoá sắp theo mã", () => {
     expect(made.ma["X-99"]).toEqual({ doi_tuong: "mẫu", nhom: "Q", phuong_an: [] });
-    expect(Object.keys(made.ma)).toEqual(["NV-01", "NV-02", "Q-02", "Q-03", "X-99"]);
+    expect(Object.keys(made.ma)).toEqual([
+      "NPC-01",
+      "NPC-02",
+      "NPC-03",
+      "NPC-05",
+      "NPC-06",
+      "NPC-07",
+      "NPC-08",
+      "NPC-09",
+      "NPC-10",
+      "NPC-11",
+      "NPC-12",
+      "NPC-13",
+      "NPC-14",
+      "NPC-15",
+      "NV-01",
+      "NV-02",
+      "Q-01",
+      "Q-02",
+      "Q-03",
+      "Q-04",
+      "Q-05",
+      "Q-06",
+      "X-99",
+    ]);
   });
 
   it("tệp TRONG REPO khớp bản sinh từng byte (sửa hình thì chạy lại `node client/scripts/gen-assets.mjs --tu-lam`)", () => {
     const repo = JSON.parse(
       fs.readFileSync(path.join(REPO_DIR, "manifest.json"), "utf-8"),
     ) as Manifest;
-    for (const ma of ["Q-02", "Q-03"]) {
+    for (const ma of ["Q-01", "Q-02", "Q-03", "Q-04", "Q-05", "Q-06"]) {
       expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
       expect(
         fs

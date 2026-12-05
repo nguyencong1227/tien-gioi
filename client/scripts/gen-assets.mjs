@@ -3386,18 +3386,272 @@ function outlineBody(s, hex) {
   for (let i = 0; i < edge.length; i += 2) s.set(edge[i], edge[i + 1], hex, 255);
 }
 
-/** Một chân thú nhìn ngang: đùi to, ống thon, bàn chân nhô về trước; `lift` nhấc chân (px) ở nhịp đi. */
-function drawBeastLeg(s, x, top, foot, wTop, wBot, lift, col, pawCol) {
+/** Một chân thú nhìn ngang: đùi to, ống thon, bàn chân nhô về trước; `lift` nhấc chân (px) ở nhịp đi; `lean` đưa bàn chân lệch khỏi háng (px, dương = về trước) cho chân chếch. */
+function drawBeastLeg(s, x, top, foot, wTop, wBot, lift, col, pawCol, lean = 0) {
   const y1 = foot - lift;
-  s.tri(x - wTop / 2, top, x + wTop / 2, top, x + wBot / 2, y1, col);
-  s.tri(x - wTop / 2, top, x - wBot / 2, y1, x + wBot / 2, y1, col);
-  s.rect(Math.round(x - wBot / 2), y1 - 1, wBot + 1, 2, pawCol);
+  const xb = x + lean;
+  s.tri(x - wTop / 2, top, x + wTop / 2, top, xb + wBot / 2, y1, col);
+  s.tri(x - wTop / 2, top, xb - wBot / 2, y1, xb + wBot / 2, y1, col);
+  s.rect(Math.round(xb - wBot / 2), y1 - 1, wBot + 1, 2, pawCol);
 }
 
 function drawMonsterFrameTuLam(id, step) {
   // Nhịp đi hai khung: cặp chân chéo đổi nhau, thân nhún 1 px, đuôi và đầu lệch pha
   const a = step % 2 === 1;
   const bob = a ? 1 : 0;
+  if (id === "tho") {
+    // Linh Thố (32x32): thỏ trắng ngà nhìn sang phải, tai dài lòng hồng, mắt hồng ngọc, đuôi bông, đốm linh quang ngọc trên trán. Nhịp 0 ngồi thu mình, nhịp 1 bật nhảy
+    // (cả thân nhấc 2 px, chân sau duỗi ra sau, chân trước vươn tới) như bản đang dùng nhấc thân ở nhịp lẻ.
+    const OUT = 0x3a3038;
+    const FUR = 0xf3ede0;
+    const SHADE = 0xd3c8ba;
+    const WHITE = 0xffffff;
+    const PINK = 0xebb3b8;
+    const s = new Surface(32, 32);
+    s.ellipse(16, 27, a ? 7 : 9, a ? 2 : 3, 0x000000, 60);
+    const dy = a ? -2 : 0;
+    // cục đuôi bông tròn trắng nhô hẳn ra sau mông (nét nhận biết "thố" ở cỡ nhỏ)
+    s.circle(8.4, 21 + dy, 3.2, WHITE);
+    s.set(7, 23 + dy, SHADE);
+    s.set(8, 23 + dy, SHADE);
+    // chân sau: ngồi thì bàn chân dài áp đất, nhảy thì duỗi ra sau
+    if (a) {
+      s.ellipse(11, 24.6 + dy, 3.2, 1.3, SHADE);
+      s.ellipse(13.4, 22.6 + dy, 3.2, 2.6, FUR);
+    } else {
+      s.ellipse(13.6, 25.4, 3.6, 1.3, SHADE);
+    }
+    // mông tròn + thân, lưng có bóng, bụng trắng
+    s.ellipse(14, 20.2 + dy, 4.6, 5.4, FUR);
+    s.ellipse(17, 20 + dy, 5.6, 5.8, FUR);
+    s.ellipse(14.6, 15.8 + dy, 3.6, 1.3, SHADE);
+    s.ellipse(17, 23.6 + dy, 4, 1.8, WHITE);
+    // bóng ở khe giữa mông và cục đuôi: đuôi đọc ra là một cục riêng
+    s.rect(10, 19 + dy, 1, 4, SHADE);
+    s.set(11, 23 + dy, SHADE);
+    // chân trước
+    if (a) {
+      s.ellipse(22.6, 23.6 + dy, 2.6, 1.2, FUR);
+      s.set(25, 24 + dy, SHADE);
+    } else {
+      s.rect(20, 23, 2, 4, FUR);
+      s.rect(22, 24, 1, 3, SHADE);
+    }
+    // tai dài hơi ngả sau (tai xa tối hơn), lòng tai hồng
+    s.ellipse(19.4, 9 + dy, 1.7, 4.6, SHADE);
+    s.ellipse(19.4, 9.4 + dy, 0.7, 3.2, PINK);
+    s.ellipse(23, 8.6 + dy, 1.8, 4.6, FUR);
+    s.ellipse(23, 9 + dy, 0.8, 3.4, PINK);
+    // đầu, má trắng, mũi hồng, mắt hồng ngọc có đốm sáng, đốm linh quang trên trán
+    s.circle(22.4, 15.6 + dy, 4.8, FUR);
+    s.ellipse(23.6, 17.6 + dy, 3, 1.8, WHITE);
+    s.set(27, 16 + dy, 0xe58fa0);
+    s.rect(24, 14 + dy, 2, 2, 0xd93848);
+    s.set(24, 14 + dy, WHITE);
+    s.set(21, 12 + dy, 0x8fe0c8);
+    s.set(22, 11 + dy, 0xc8f5e6);
+    outlineBody(s, OUT);
+    return s;
+  }
+  if (id === "suong_ho") {
+    // Sương Hồ (40x40): hồ ly sương thân thon màu băng nhạt, hai đuôi bông chóp sáng, tai lớn lòng hồng, mắt lục lam, đốm sương trên trán, làn sương quanh chân
+    const OUT = 0x24323c;
+    const DARK = 0x7f9cab;
+    const MID = 0xb4cfd9;
+    const LIGHT = 0xd6e8ee;
+    const BELLY = 0xf2fafc;
+    const s = new Surface(40, 40);
+    s.ellipse(20, 34, 12, 3, 0x000000, 60);
+    // làn sương mờ sau chân (vẽ trước thân để không pha màu lên viền)
+    s.ellipse(20, 33.6, 14, 1.8, 0xeaf6fa, 85);
+    s.circle(11, 33, 3, 0xffffff, 70);
+    s.circle(30, 33.4, 2.6, 0xffffff, 60);
+    // hai đuôi bông xoè lệch pha, chóp sáng
+    const ty = a ? 1 : -1;
+    // quầng sương băng quanh hai đuôi (hai lớp, nhạt dần ra ngoài; cũng vẽ trước thân)
+    s.circle(9.6, 19.6 + ty * 0.5, 8.6, 0xf4fcff, 130);
+    s.circle(8, 13 + ty, 3.4, 0xffffff, 150);
+    s.circle(13.4, 11.6 + ty, 1.8, 0xffffff, 150);
+    // mấy điểm sáng rời (tinh thể sương): gần đục nhưng KHÔNG 255 để `outlineBody` không viền chúng
+    s.set(16, 9 - ty, 0xffffff, 235);
+    s.set(4, 9 + ty, 0xffffff, 235);
+    s.set(11, 8 + ty, 0xffffff, 235);
+    s.set(18, 13 - ty, 0xffffff, 220);
+    s.set(11, 30 + ty, 0xffffff, 220);
+    s.ellipse(8.6, 25.4 - ty * 0.5, 5, 2.6, DARK);
+    s.circle(4.8, 26 - ty * 0.5, 2, BELLY);
+    s.ellipse(8.6, 18.4 + ty, 5, 2.8, MID);
+    s.ellipse(8, 17.6 + ty, 3.6, 1.2, LIGHT);
+    s.circle(4.6, 15.6 + ty, 2.6, BELLY);
+    s.circle(5.6, 17.4 + ty, 2, LIGHT);
+    // hai chân bên kia (tối hơn)
+    drawBeastLeg(s, 14.4, 25, 33, 3, 1.6, a ? 0 : 2, DARK, DARK, a ? -2 : 2.4);
+    drawBeastLeg(s, 26.4, 25, 33, 3, 1.6, a ? 2 : 0, DARK, DARK, a ? 2.6 : -2);
+    // thân thon: lưng sẫm mảnh, bụng trắng băng, hông sau tròn
+    s.ellipse(19, 22.4 + bob, 9, 4.6, MID);
+    s.ellipse(16.4, 19.6 + bob, 5.6, 2.6, MID);
+    s.ellipse(17.6, 18.4 + bob, 6.6, 1.5, DARK);
+    s.ellipse(19.6, 25.4 + bob, 6.4, 1.6, BELLY);
+    s.ellipse(12.4, 22.4 + bob, 4, 4.4, MID);
+    // bờm ngực xù sáng
+    s.ellipse(26, 21.4 + bob, 4.4, 5, LIGHT);
+    s.ellipse(27, 24 + bob, 3, 2.4, BELLY);
+    // hai chân bên này (sáng hơn), bàn chân trắng
+    drawBeastLeg(s, 15.6, 26, 33, 3.4, 1.6, a ? 2 : 0, MID, BELLY, a ? 2.4 : -2.4);
+    drawBeastLeg(s, 28, 26, 33, 3.4, 1.6, a ? 0 : 2, LIGHT, BELLY, a ? -2 : 2.6);
+    // đầu nhỏ, má xù trắng, mõm nhọn dài, mũi sẫm
+    const hy = 15 + (a ? 0 : 1);
+    s.ellipse(30.4, hy, 5.2, 4.4, MID);
+    s.ellipse(30, hy + 2.4, 4.2, 2, BELLY);
+    s.tri(33.6, hy - 0.8, 37.4, hy + 1.6, 33.6, hy + 3, LIGHT);
+    s.set(37, hy + 1, OUT);
+    // hai tai lớn nhọn (tai xa tối hơn), lòng tai hồng
+    s.tri(26.4, hy - 2, 27, hy - 9.6, 30.4, hy - 3, DARK);
+    s.tri(30, hy - 3, 32.6, hy - 10, 34.2, hy - 2.4, MID);
+    s.tri(31, hy - 3.6, 32.4, hy - 7.6, 33.2, hy - 3.4, 0xeab3c0);
+    // mắt lục lam có đốm sáng, đốm sương trên trán
+    s.rect(32, hy - 1, 2, 2, 0x4fe0c0);
+    s.set(32, hy - 1, 0xffffff);
+    s.set(30, hy - 2, 0x9fe8f5);
+    s.set(29, hy - 1, 0x9fe8f5);
+    outlineBody(s, OUT);
+    return s;
+  }
+  if (id === "thach_quy") {
+    // Thạch Quy (48x48): rùa đá chậm và dày, mai vòm chia mảng có rêu phủ, vành mai sáng, yếm vàng đất, chân trụ ngắn, đầu thò ra phía phải có mảng đá trên trán, mắt vàng đục
+    const OUT = 0x1e2620;
+    const DARK = 0x44523a;
+    const MID = 0x5f7050;
+    const LIGHT = 0x7d8f68;
+    const RIM = 0xa3b08c;
+    const MOSS = 0x8fc257;
+    const MOSS_L = 0xb9e07a;
+    const SKIN = 0x8a9a78;
+    const SKIN_D = 0x66755a;
+    const SKIN_L = 0xaab894;
+    const BELLY = 0xcfc998;
+    const s = new Surface(48, 48);
+    s.ellipse(24, 41, 18, 5, 0x000000, 70);
+    // đuôi ngắn nhọn, khẽ vẫy
+    const ty = a ? 1 : 0;
+    s.tri(4, 31 + ty, 10, 28, 10, 33, SKIN_D);
+    // hai chân bên kia (tối hơn)
+    drawBeastLeg(s, 17 + (a ? 2 : -1), 31, 39, 6, 5, a ? 0 : 1, SKIN_D, SKIN_D);
+    drawBeastLeg(s, 33 + (a ? -1 : 2), 31, 39, 6, 5, a ? 1 : 0, SKIN_D, SKIN_D);
+    // cổ + yếm
+    const hy = 29 + (a ? 1 : 0);
+    s.ellipse(35.6, hy + 2, 5, 3, SKIN_D);
+    s.ellipse(22.4, 33.4, 13, 2.6, BELLY);
+    // mai vòm: khối tối, mặt mai, mảng sáng phía trên
+    s.ellipse(22, 25 + bob, 15, 10, DARK);
+    s.ellipse(22, 24 + bob, 13.4, 8.6, MID);
+    s.ellipse(19.6, 20 + bob, 9, 3.4, LIGHT);
+    // đường chia mảng mai: ba mảng lớn + hàng mảng viền
+    s.line(9, 28.4 + bob, 35, 28.4 + bob, DARK, 1);
+    s.line(15.6, 17 + bob, 14.6, 28 + bob, DARK, 1);
+    s.line(22, 15.4 + bob, 22, 28 + bob, DARK, 1);
+    s.line(28.4, 17 + bob, 29.4, 28 + bob, DARK, 1);
+    for (const x of [12, 18, 25, 31]) s.rect(x, 29 + bob, 1, 3, DARK);
+    // vành mai sáng
+    s.ellipse(22, 33 + bob, 15.4, 1.6, RIM);
+    s.rect(8, 33 + bob, 28, 1, LIGHT);
+    // rêu phủ trên mai, rủ xuống theo khe
+    s.ellipse(17, 17 + bob, 4.6, 1.8, MOSS);
+    s.ellipse(16, 16.4 + bob, 2.4, 0.9, MOSS_L);
+    s.ellipse(27.4, 18.6 + bob, 3.4, 1.5, MOSS);
+    s.set(28, 18 + bob, MOSS_L);
+    s.rect(14, 19 + bob, 1, 3, MOSS);
+    s.rect(19, 19 + bob, 1, 2, MOSS);
+    s.rect(29, 20 + bob, 1, 3, MOSS);
+    s.circle(11.6, 25 + bob, 1.5, MOSS);
+    s.set(33, 24 + bob, MOSS);
+    // hai chân bên này (sáng hơn), bàn chân có móng sáng
+    drawBeastLeg(s, 13 + (a ? -1 : 2), 33, 39, 6.4, 5, a ? 1 : 0, SKIN, SKIN_L);
+    drawBeastLeg(s, 30 + (a ? 2 : -1), 33, 39, 6.4, 5, a ? 0 : 1, SKIN, SKIN_L);
+    // đầu: sọ, hàm dưới sáng, mỏ tù, mảng đá trên trán
+    s.ellipse(39.8, hy - 0.6, 5, 4.6, SKIN);
+    s.ellipse(40.4, hy + 2, 4, 1.8, SKIN_L);
+    s.tri(43.4, hy - 1.6, 45.4, hy + 1, 43.4, hy + 2.6, SKIN_L);
+    s.ellipse(38.4, hy - 3.8, 3.4, 1.3, LIGHT);
+    s.set(37, hy - 5, MOSS);
+    s.set(38, hy - 5, MOSS);
+    // mắt vàng đục dưới mày tối, khe miệng
+    s.rect(40, hy - 2, 3, 1, OUT);
+    s.rect(41, hy - 1, 2, 2, 0xe8d36a);
+    s.set(42, hy, OUT);
+    s.rect(41, hy + 2, 4, 1, SKIN_D);
+    outlineBody(s, OUT);
+    return s;
+  }
+  if (id === "doc_thiem") {
+    // Độc Thiềm (40x40): cóc độc tím ngồi chồm hỗm nhìn sang phải, lưng sẫm đầy mụn độc xanh phát sáng, mắt lồi vàng con ngươi ngang, miệng rộng, bìu cổ xanh nhạt
+    // phồng lên ở nhịp 1 (thân nhổm 1 px, bàn chân xê dịch), hơi độc mờ trước miệng
+    const OUT = 0x1c1430;
+    const DARK = 0x4a3b6e;
+    const MID = 0x6b5a90;
+    const LIGHT = 0x8d7cb4;
+    const BELLY = 0xc4e09a;
+    const BELLY_D = 0x93b56c;
+    const WART = 0x8fe35a;
+    const WART_L = 0xd6ff9a;
+    const EYE = 0xffd24c;
+    const s = new Surface(40, 40);
+    s.ellipse(20, 34, 14, 4, 0x000000, 65);
+    const dy = a ? -1 : 0;
+    const sh = a ? -1 : 1;
+    // hơi độc mờ trước miệng (vẽ trước thân để không pha màu lên viền)
+    s.circle(36, 29 + dy, 1.6, WART, 90);
+    s.circle(37.4, 26 - dy, 1, WART, 80);
+    // chân sau bên kia
+    s.ellipse(15, 31, 4, 2.4, DARK);
+    // thân phình: khối giữa, lưng sẫm, bụng xanh nhạt
+    s.ellipse(18, 25 + dy, 11, 8, MID);
+    s.ellipse(16, 20.4 + dy, 8.6, 3, DARK);
+    s.ellipse(20.4, 30 + dy, 8, 2.8, BELLY);
+    s.ellipse(19, 31.4 + dy, 6, 1.2, BELLY_D);
+    // chân sau gập: đùi to có mảng sáng, bàn chân dài áp đất
+    s.ellipse(11, 28 + dy, 5.4, 4.6, MID);
+    s.ellipse(10.4, 25.6 + dy, 3.4, 1.5, LIGHT);
+    s.ellipse(12, 31.6 + dy, 3.6, 1, DARK);
+    s.rect(6 + sh, 33, 9, 2, DARK);
+    s.set(14 + sh, 33, LIGHT);
+    s.set(12 + sh, 33, LIGHT);
+    // chân trước chống đất
+    s.rect(23, 28 + dy, 3, 5 - dy, MID);
+    s.rect(23, 28 + dy, 1, 5 - dy, DARK);
+    s.rect(22 - sh, 33, 6, 2, DARK);
+    s.set(27 - sh, 33, LIGHT);
+    s.set(25 - sh, 33, LIGHT);
+    // đầu rộng, bìu cổ phồng theo nhịp, khe miệng rộng
+    s.ellipse(29, 22 + dy, 7, 5.4, MID);
+    s.ellipse(27.6, 19 + dy, 4.6, 1.6, DARK);
+    s.ellipse(30, 26.6 + dy, a ? 6.4 : 5.4, a ? 3.6 : 2.4, BELLY);
+    s.ellipse(29.4, 28 + dy, a ? 4.4 : 3.6, 1, BELLY_D);
+    s.rect(25, 24 + dy, 11, 1, 0x2a1f40);
+    s.set(35, 21 + dy, OUT);
+    // hai mắt lồi trên đỉnh đầu (mắt xa nhỏ và tối), con ngươi ngang
+    s.circle(26, 17 + dy, 2.4, DARK);
+    s.circle(26.4, 16.8 + dy, 1.3, EYE);
+    s.circle(31.4, 16.6 + dy, 3.3, LIGHT);
+    s.circle(31.6, 16.6 + dy, 2.3, EYE);
+    s.rect(30, 16 + dy, 4, 1, OUT);
+    s.set(30, 15 + dy, 0xfff3b0);
+    // mụn độc xanh phát sáng trên lưng và đùi
+    for (const [x, y] of [
+      [12, 21],
+      [17, 18.6],
+      [22, 20.6],
+      [16, 24],
+      [8, 27],
+    ]) {
+      s.circle(x, y + dy, 1.5, WART);
+      s.set(Math.round(x), Math.round(y + dy - 0.6), WART_L);
+    }
+    s.set(21, 25 + dy, WART);
+    s.set(25, 20 + dy, WART);
+    outlineBody(s, OUT);
+    return s;
+  }
   if (id === "lang") {
     // Hôi Lang (40x40): sói xám lam, lưng sẫm bụng sáng, bờm cổ dựng, đuôi bông, mắt vàng
     const OUT = 0x20232a;
@@ -3545,7 +3799,14 @@ function drawMonsterFrameTuLam(id, step) {
 }
 
 /** Các quái đã có bản tự làm chờ duyệt: id trong game -> mã ở trang duyệt. */
-const QUAI_TU_LAM = { lang: "Q-02", ho: "Q-03" };
+const QUAI_TU_LAM = {
+  tho: "Q-01",
+  lang: "Q-02",
+  ho: "Q-03",
+  suong_ho: "Q-04",
+  thach_quy: "Q-05",
+  doc_thiem: "Q-06",
+};
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
 function scaleUp(src, k) {
@@ -3900,6 +4161,673 @@ function nhuomSheet(p, k = 6) {
 /** Nhân vật mẫu chờ chốt phong cách (#1826): bộ áo mặc định của người chơi (`me`). */
 const NHAN_VAT_MAU = { key: "me", ma: "NV-01", robe: 0xf0ece1, trim: 0x2b6e8f, hair: 0x1f1a17 };
 
+/** NPC đã có bản tự làm chờ duyệt (#1826 lát c): id trong game -> mã ở trang duyệt + bảng màu (cùng nghĩa với `cfg` của `drawNpcSprite`). */
+const NPC_TU_LAM = {
+  // Trưởng trấn Lạc Hà: lão nhân áo nâu viền vàng, tóc bạc búi, mày bạc, râu dài, chống trượng gỗ đầu ngọc
+  truong_tran: {
+    ma: "NPC-01",
+    robe: 0x7a5c3e,
+    trim: 0xe6c365,
+    hair: 0xd8d2c5,
+    chu_thich:
+      "lão trưởng trấn 36x42: áo khoác nâu nẹp vàng lộ áo trong, gấu áo lượn, đai có vòng ngọc bội, tóc búi + mày + râu bạc dài, chống trượng gỗ đầu ngọc; viền tối, ba tông (cùng phong cách NV-01)",
+  },
+  // Lão dược sư Hà lão (LÃO ÔNG: lời thoại xưng "lão phu"): áo lục viền lục nhạt, mũ thầy thuốc, râu bạc ngắn tỉa tròn, tay trái cầm nhánh linh thảo, tay phải xách hồ lô đan dược, túi thuốc đeo chéo
+  duoc_su: {
+    ma: "NPC-02",
+    robe: 0x3f7850,
+    trim: 0xb8e0a0,
+    hair: 0xd8d2c5,
+    prop: "gourd",
+    head: "cap",
+    beard: "short",
+    chu_thich:
+      "lão dược sư (lão ÔNG) 36x42: áo lục viền lục nhạt, mũ thầy thuốc, mày + râu bạc ngắn, dây túi thuốc đeo chéo, tay trái cầm nhánh linh thảo, tay phải xách hồ lô đan dược nút đỏ; cùng phong cách NPC-01",
+  },
+  // Thợ rèn Thiết Ngưu: tráng niên vạm vỡ da rám lửa lò, tóc đen búi buộc khăn trán, không râu, áo đỏ gạch xắn tay, tạp dề da sẫm, tay phải cầm búa sắt
+  tho_ren: {
+    ma: "NPC-03",
+    robe: 0x8c3b2a,
+    trim: 0x473933,
+    hair: 0x241c18,
+    skin: 0xdcb088,
+    prop: "hammer",
+    head: "band",
+    beard: "none",
+    apron: 0x4a3526,
+    chu_thich:
+      "thợ rèn tráng niên 36x42: da rám, tóc đen búi buộc khăn trán, không râu, áo đỏ gạch xắn tay, tạp dề da sẫm có yếm, tay phải cầm búa sắt đầu thép; cùng phong cách NPC-01",
+  },
+  // Lão đan sư Mộc Diên: áo vàng đất viền ngà, tóc bạc búi đội kim quan nhỏ, râu bạc chẻ đôi, tay trái phe phẩy quạt lá, lò đan ba chân đang cháy đặt bên phải
+  lao_dan: {
+    ma: "NPC-14",
+    robe: 0xb07a3a,
+    trim: 0xf2e0b0,
+    hair: 0xe8e4da,
+    prop: "cauldron",
+    head: "crown",
+    beard: "fork",
+    chu_thich:
+      "lão đan sư 36x42: áo vàng đất viền ngà, tóc bạc búi đội kim quan nhỏ, râu bạc chẻ đôi, tay trái cầm quạt lá, lò đan ba chân đai vàng đang cháy đặt bên phải; cùng phong cách NPC-01",
+  },
+  // Lão phù sư Tô Linh Ấn: áo tím viền tím nhạt, mũ cao sẫm đính ngọc, ria rủ + chòm râu dê, tay phải giơ dải phù vàng nét chu sa, tay trái cầm bút lông
+  lao_phu: {
+    ma: "NPC-15",
+    robe: 0x7a5aa0,
+    trim: 0xe9dcf5,
+    hair: 0xe8e4da,
+    prop: "talisman",
+    head: "tallhat",
+    beard: "goatee",
+    chu_thich:
+      "lão phù sư 36x42: áo tím viền tím nhạt, mũ cao sẫm đính ngọc, ria rủ + chòm râu dê bạc, tay phải giơ dải phù vàng có nét chu sa đỏ, tay trái cầm bút lông; cùng phong cách NPC-01",
+  },
+  // Lái buôn Mạc Thông (Thanh Lộ): áo tím viền vàng, mũ quả dưa đính khuy vàng, ria mép, khung gùi gỗ sau lưng chất cuộn vải đỏ + hòm hàng, tay phải cầm xâu tiền
+  lai_buon: {
+    ma: "NPC-05",
+    robe: 0x6b4f8a,
+    trim: 0xe6c365,
+    hair: 0x241c18,
+    prop: "pack",
+    head: "skullcap",
+    beard: "mustache",
+    chu_thich:
+      "lái buôn 36x42: áo tím viền vàng, mũ quả dưa khuy vàng, ria mép, khung gùi gỗ sau lưng chất cuộn vải đỏ + hòm hàng + bầu nước, tay phải cầm xâu tiền; cùng phong cách NPC-01",
+  },
+  // Trạm úy Lôi Báo (Thanh Lộ): đội trưởng thợ săn giữ ải, da rám, mũ da nẹp thép, râu quai nón ngắn, áo ô-liu có giáp da ngực + cầu vai, tay phải chống giáo tua đỏ
+  tran_uy: {
+    ma: "NPC-06",
+    robe: 0x4a6b3a,
+    trim: 0xc9d36a,
+    hair: 0x241c18,
+    skin: 0xe0b890,
+    prop: "spear",
+    head: "leathercap",
+    beard: "short",
+    armor: 0x6e5a3a,
+    chu_thich:
+      "trạm úy 36x42: da rám, mũ da nẹp thép, râu ngắn, áo ô-liu có giáp da ngực đinh tán + cầu vai, tay phải chống giáo dài đầu thép tua đỏ; cùng phong cách NPC-01",
+  },
+  // Thủ môn bí cảnh Huyền Cơ: lão nhân kín tiếng giữ cửa bí cảnh, áo lam trùm mũ áo, râu bạc dài, ngọc phù lam trước ngực, tay phải chống gậy treo đèn lồng
+  thu_mon: {
+    ma: "NPC-13",
+    robe: 0x3a6f8f,
+    trim: 0xb8e0f0,
+    hair: 0xd8d2c5,
+    prop: "lantern",
+    head: "hood",
+    chu_thich:
+      "thủ môn bí cảnh 36x42: lão nhân áo lam trùm mũ áo nhọn, râu bạc dài, ngọc phù lam trước ngực, tay phải chống gậy cong treo đèn lồng vàng có quầng sáng và tua đỏ; cùng phong cách NPC-01",
+  },
+  // Trạm trưởng Vọng Sương Tống Vân Hạc: lão nho sinh giữ trạm bên đầm sương, áo lam xám, khăn nho sinh sẫm có dải lam buông, râu bạc ngắn, gậy treo đèn lồng
+  tram_truong: {
+    ma: "NPC-07",
+    robe: 0x4a6b78,
+    trim: 0xd9e7ec,
+    hair: 0xd8d2c5,
+    prop: "lantern",
+    head: "scholar",
+    beard: "short",
+    chu_thich:
+      "trạm trưởng Vọng Sương 36x42: lão nho sinh áo lam xám, khăn nho sinh sẫm có đai và dải lam buông bên trái, râu bạc ngắn, ngọc phù, tay phải chống gậy treo đèn lồng; cùng phong cách NPC-01",
+  },
+  // Lái buôn Vọng Sương Phó Quang: lái buôn đầm lầy tóc hoa râm, nón lá rộng vành che sương, râu ngắn, áo tím xám viền vàng, khung gùi sau lưng, xâu tiền
+  lai_buon_suong: {
+    ma: "NPC-08",
+    robe: 0x7a5f8c,
+    trim: 0xe8c25a,
+    hair: 0x8a8f99,
+    prop: "pack",
+    head: "strawhat",
+    beard: "short",
+    chu_thich:
+      "lái buôn Vọng Sương 36x42: nón lá rộng vành, tóc râu hoa râm ngắn, áo tím xám viền vàng, khung gùi gỗ sau lưng chất cuộn vải + hòm hàng, tay phải cầm xâu tiền; cùng phong cách NPC-01",
+  },
+  // Thợ rèn Vọng Sương Hồ Thiết: thợ rèn đứng tuổi da sạm, khăn đỏ trùm đầu thắt nút, râu nâu ngắn, áo đỏ đất xắn tay, tạp dề da đen, búa sắt
+  tho_ren_suong: {
+    ma: "NPC-09",
+    robe: 0x9a4a30,
+    trim: 0xc9d36a,
+    hair: 0x4a3f38,
+    skin: 0xd9aa80,
+    prop: "hammer",
+    head: "bandana",
+    beard: "short",
+    apron: 0x3a3028,
+    chu_thich:
+      "thợ rèn Vọng Sương 36x42: da sạm, khăn đỏ trùm đầu thắt nút bên trái, râu nâu ngắn, áo đỏ đất xắn tay, tạp dề da đen, tay phải cầm búa sắt; cùng phong cách NPC-01",
+  },
+  // Trạm trưởng Hàn Vân Thôi Tuyết Phong: lão trạm trưởng trên núi tuyết, áo lam băng, mũ lông xanh thẫm viền lông trắng có chỏm, râu bạc ngắn, gậy treo đèn lồng
+  tram_truong_han: {
+    ma: "NPC-10",
+    robe: 0x3f5f8a,
+    trim: 0xe6f6ff,
+    hair: 0xe6ecf2,
+    prop: "lantern",
+    head: "furcap",
+    cap: 0x2a4468,
+    fur: 0xf2f6fa,
+    beard: "short",
+    chu_thich:
+      "trạm trưởng Hàn Vân 36x42: áo lam băng, mũ lông xanh thẫm viền lông trắng có chỏm, râu bạc ngắn, ngọc phù, tay phải chống gậy treo đèn lồng; cùng phong cách NPC-01",
+  },
+  // Lái buôn Hàn Vân Kỳ Thiên Lộc: lái buôn núi tuyết tóc xám, mặt nhẵn, mũ da che tai viền lông, áo lam xám viền vàng, khung gùi sau lưng, xâu tiền
+  lai_buon_han: {
+    ma: "NPC-11",
+    robe: 0x5d6f9a,
+    trim: 0xf0d27a,
+    hair: 0x4a4f5c,
+    prop: "pack",
+    head: "earflap",
+    cap: 0x7a5a3a,
+    fur: 0xe8e0d0,
+    beard: "clean",
+    chu_thich:
+      "lái buôn Hàn Vân 36x42: mũ da nâu che tai viền lông ngà, mặt nhẵn, áo lam xám viền vàng, khung gùi gỗ sau lưng chất cuộn vải + hòm hàng, tay phải cầm xâu tiền; cùng phong cách NPC-01",
+  },
+  // Thợ rèn Hàn Vân Lô Băng Thiết: thợ rèn xứ lạnh, khăn choàng lam trùm đầu phủ vai, râu xám ngắn, áo mận xắn tay, tạp dề xám thép, búa sắt
+  tho_ren_han: {
+    ma: "NPC-12",
+    robe: 0x6a3f4a,
+    trim: 0x9fd0ea,
+    hair: 0xa4adb8,
+    prop: "hammer",
+    head: "shawl",
+    shawl: 0x6a8ab0,
+    beard: "short",
+    apron: 0x3a4a5a,
+    chu_thich:
+      "thợ rèn Hàn Vân 36x42: khăn choàng lam trùm đầu phủ hai vai, râu xám ngắn, áo màu mận xắn tay, tạp dề xám thép, tay phải cầm búa sắt; cùng phong cách NPC-01",
+  },
+};
+
+/**
+ * NPC TỰ LÀM bản mới (2D-1 lát c, #1826): cùng khung 36x42, cùng đường chân và bóng với `drawNpcSprite` (thay được mà không sửa logic), cùng phong cách với
+ * `drawCultivatorFrameTuLam` (vai ngang + vạt xoè, ba tông, viền tối, mắt có đốm sáng). MẪU đầu: `truong_tran`. CHƯA dùng trong atlas: hình thật giữ tới khi người dùng tick.
+ */
+function drawNpcSpriteTuLam(id) {
+  const cfg = NPC_TU_LAM[id];
+  if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
+  const s = new Surface(36, 42);
+  const OUT = 0x241c18;
+  const SKIN = cfg.skin ?? 0xedcfae;
+  const SKIN_D = cfg.skin ? shadeHex(cfg.skin, 0.84) : 0xcfa684;
+  const GOLD = 0xc9a24a;
+  const { robe, trim, hair } = cfg;
+  const robeL = shadeHex(robe, 1.22);
+  const robeD = shadeHex(robe, 0.84);
+  const robeDD = shadeHex(robe, 0.68);
+  const trimD = shadeHex(trim, 0.72);
+  const hairD = shadeHex(hair, 0.8);
+  const WOOD = 0x5c3d24;
+  const prop = cfg.prop ?? "staff";
+
+  s.ellipse(18, 38, 11, 4, 0x000000, 75);
+
+  if (prop === "lantern") {
+    // quầng sáng mờ của đèn lồng (vẽ trước mọi thứ, nằm sau người và gậy)
+    s.ellipse(27.4, 13.6, 6.4, 6.4, 0xffe9a0, 46);
+    s.ellipse(27.4, 13.6, 4.2, 4.2, 0xffe9a0, 60);
+  }
+  if (prop === "pack") {
+    // Khung gùi gỗ SAU lưng (vẽ trước thân): hai cọc gỗ, cuộn vải đỏ sọc vàng vắt ngang sau đầu, hòm hàng bên trái, bầu nước treo bên phải
+    // (B góp ý ở #1842: dáng quá rộng ở cỡ thật -> khung thu vào 2 px mỗi bên, hòm và bầu nép sát thân)
+    s.rect(8, 10, 2, 24, WOOD);
+    s.rect(26, 10, 2, 24, WOOD);
+    s.rect(8, 10, 1, 24, shadeHex(WOOD, 1.35));
+    s.rect(7, 12, 22, 4, 0xb8503a);
+    s.rect(7, 12, 22, 1, 0xd9735a);
+    for (const x of [8, 10, 25, 27]) s.rect(x, 12, 1, 4, 0xe6c365);
+    s.rect(5, 18, 5, 7, 0x9c6d44);
+    s.rect(5, 18, 5, 1, 0xc49a66);
+    s.rect(5, 21, 5, 1, 0x5c3d24);
+    s.set(7, 21, 0xe6c365);
+    s.rect(29, 17, 1, 3, 0x5c3d24);
+    s.circle(29.4, 21.6, 2, 0xd8a63a);
+    s.set(29, 21, 0xf2cf6a);
+  }
+
+  // Giày vải
+  for (const x of [13, 19]) {
+    s.rect(x, 35, 4, 3, 0x2b2623);
+    s.rect(x, 35, 4, 1, 0x4a413b);
+  }
+
+  // Áo khoác ngoài: vai ngang, vạt xoè, nửa phải trong bóng; áo trong sáng hơn lộ ở giữa, nẹp vàng chạy dọc hai mép
+  // (nit của A: thân dưới không còn hộp vuông: eo thắt nhẹ ở đai, vạt xoè ra, gấu áo LƯỢN cong lên hai bên)
+  quad(s, 11, 19, 25, 19, 24, 26, 12, 26, robe);
+  quad(s, 12, 26, 24, 26, 28, 34, 8, 34, robe);
+  s.ellipse(18, 34, 10, 2.6, robe);
+  quad(s, 23, 19, 25, 19, 24, 26, 22.6, 26, robeD);
+  quad(s, 22.6, 26, 24, 26, 28, 34, 24, 35, robeD);
+  quad(s, 15, 19, 21, 19, 22, 36, 14, 36, robeL);
+  s.line(15, 19.4, 14, 36, trim, 1.2);
+  s.line(21, 19.4, 22, 36, trimD, 1.2);
+  // viền gấu theo đường cong của gấu áo
+  for (let x = 8; x <= 28; x++) {
+    const t = (x - 18) / 10;
+    s.set(x, Math.round(36.4 - t * t * 2.6), robeDD);
+  }
+  // nếp vạt
+  s.line(11, 28, 10, 34, robeD, 1);
+  s.line(25.4, 27, 26.4, 34, robeDD, 1);
+  // Cổ áo + đai lưng có khoá ngọc và dây ngọc bội
+  s.tri(15, 19, 21, 19, 18, 22.6, SKIN_D);
+  s.rect(11, 26, 15, 2, GOLD);
+  s.rect(11, 27, 15, 1, shadeHex(GOLD, 0.78));
+  // khoá đai vàng nhỏ; ngọc bội (nit của A: không còn là một cục): dây mảnh + VÒNG ngọc rỗng giữa + tua đỏ
+  s.rect(17, 26, 2, 2, shadeHex(GOLD, 1.35));
+  if (prop === "staff") {
+    s.rect(21, 28, 1, 2, trimD);
+    s.rect(20, 30, 3, 3, 0x8fd6b4);
+    s.set(21, 31, robe);
+    s.set(20, 30, 0xdff7ea);
+    s.rect(21, 33, 1, 2, 0xa8322c);
+
+    // Trượng gỗ đầu ngọc (bên phải người xem, sau bàn tay): thân có vân sáng, đầu trượng uốn ôm viên ngọc vàng
+    s.line(30, 10, 30, 36, WOOD, 2);
+    s.line(29.4, 12, 29.4, 36, shadeHex(WOOD, 1.35), 0.8);
+    s.circle(30, 7, 3.4, WOOD);
+    s.circle(30, 7, 2.4, 0xffe08a);
+    s.circle(30.6, 7.6, 1.4, 0xe9b84a);
+    s.set(29, 6, 0xffffff);
+    s.rect(29, 13, 3, 1, trim);
+  } else if (prop === "lantern") {
+    // Gậy gỗ đầu uốn cong (đèn lồng treo ở đầu gậy vẽ SAU cùng, xem cuối hàm để không bị mũ áo / tay áo che)
+    s.rect(31, 8, 2, 29, WOOD);
+    s.rect(31, 12, 1, 24, shadeHex(WOOD, 1.35));
+    s.rect(28, 7, 5, 1, WOOD);
+    // ngọc phù lam treo trước ngực (dấu của người giữ cửa bí cảnh)
+    s.rect(17, 29, 3, 3, 0x7fe0f0);
+    s.set(18, 30, 0xe6fbff);
+    s.rect(18, 28, 1, 1, trimD);
+  } else if (prop === "spear") {
+    // Giáo dài dựng bên phải: cán gỗ sẫm, đầu giáo thép có sống sáng, tua đỏ buộc dưới lưỡi
+    s.line(30, 8, 30, 36, 0x6e5a3a, 2);
+    s.line(29.4, 12, 29.4, 35, 0x94794e, 0.8);
+    s.tri(30.5, 2, 28, 9, 33, 9, 0xc8d4dc);
+    s.rect(30, 3, 1, 6, 0xf0f6fa);
+    s.rect(29, 10, 3, 2, 0xc03030);
+    s.set(29, 12, 0xc03030);
+    s.set(31, 12, 0x8a2020);
+  } else if (prop === "hammer") {
+    // Búa rèn dựng đứng bên phải: cán gỗ có đai sắt, đầu búa thép khối có mặt sáng và cạnh tối
+    s.line(30, 15, 30, 33, WOOD, 2);
+    s.line(29.4, 17, 29.4, 32, shadeHex(WOOD, 1.35), 0.8);
+    s.rect(27, 10, 7, 5, 0x6e737b);
+    s.rect(27, 10, 7, 1, 0xb4bac2);
+    s.rect(28, 11, 4, 1, 0x9aa0a8);
+    s.rect(32, 11, 2, 4, 0x4c5058);
+    s.rect(29, 15, 3, 1, 0x3a3d44);
+  } else if (prop === "gourd") {
+    // Dây túi thuốc đeo chéo vai + túi da nhỏ bên hông trái (nắp sáng, khuy vàng)
+    s.line(22.4, 19.6, 13.4, 27, 0x5a3f26, 1.4);
+    s.rect(12, 28, 4, 4, 0x6b4a2c);
+    s.rect(12, 28, 4, 1, 0x8a6540);
+    s.set(13, 30, GOLD);
+    // Hồ lô đan dược xách ở tay phải: dây treo, hai bầu vàng nâu có bóng và đốm sáng, thắt dây đỏ, nút đỏ
+    s.rect(30, 24, 1, 2, 0xa31d1d);
+    s.circle(30, 27.4, 2.2, 0xd8a63a);
+    s.circle(30, 31.6, 3.3, 0xc9922c);
+    s.circle(30.8, 32.2, 2, 0xa87420);
+    s.rect(28, 29, 5, 1, 0xa31d1d);
+    s.set(29, 27, 0xffe9a8);
+    s.set(28, 31, 0xf2cf6a);
+    s.set(29, 30, 0xf2cf6a);
+  }
+
+  if (cfg.armor !== undefined) {
+    // Giáp da ngực: tấm da ôm ngực có mép sáng và ba đinh tán, đai da chéo vai
+    const armorL = shadeHex(cfg.armor, 1.3);
+    quad(s, 14, 20, 22, 20, 22.4, 26, 13.6, 26, cfg.armor);
+    s.rect(14, 20, 8, 1, armorL);
+    s.rect(21, 21, 1, 5, shadeHex(cfg.armor, 0.75));
+    for (const x of [15, 18, 20]) s.set(x, 23, 0xd8dee4);
+    s.line(14, 19.6, 21.6, 25.4, shadeHex(cfg.armor, 0.6), 1);
+  }
+  if (cfg.apron !== undefined) {
+    // Tạp dề da: yếm che ngực + thân tạp dề phủ áo trong, hai dây vắt vai, mép dưới sờn sáng, vệt xém than
+    const apronL = shadeHex(cfg.apron, 1.25);
+    quad(s, 15, 21, 21, 21, 21, 26, 15, 26, cfg.apron);
+    quad(s, 13.6, 28, 22.4, 28, 23, 35, 13, 35, cfg.apron);
+    s.line(15, 21, 14, 19.4, apronL, 1);
+    s.line(21, 21, 22, 19.4, apronL, 1);
+    s.rect(15, 21, 6, 1, apronL);
+    s.rect(13, 35, 10, 1, apronL);
+    s.rect(21, 29, 2, 6, shadeHex(cfg.apron, 0.78));
+    s.set(16, 31, 0x241c18);
+    s.set(19, 33, 0x241c18);
+  }
+
+  // Tay áo rộng: tay trái buông, tay phải nắm trượng
+  s.ellipse(10.2, 24.6, 3.2, 5.6, robe);
+  s.ellipse(9.2, 24.6, 1.4, 4.4, robeD);
+  s.ellipse(10.2, 29.4, 2.8, 1.4, trim);
+  s.circle(10.2, 31, 1.4, SKIN);
+  s.ellipse(26.2, 23.4, 3.2, 5, robeD);
+  s.ellipse(27.2, 23.6, 1.4, 4, robeDD);
+  if (prop === "staff") {
+    s.ellipse(27.6, 27.4, 2.6, 1.4, trimD);
+    s.circle(29.6, 27.6, 1.7, SKIN);
+    s.set(30, 28, SKIN_D);
+  } else if (prop === "lantern") {
+    // tay phải nắm gậy đèn
+    s.ellipse(28.6, 27.4, 2.6, 1.4, trimD);
+    s.circle(31.4, 27.6, 1.7, SKIN);
+    s.set(32, 28, SKIN_D);
+  } else if (prop === "pack") {
+    // tay phải buông cầm xâu tiền đồng; hai dây gùi vắt qua vai
+    s.ellipse(25.8, 28.2, 2.6, 1.4, trimD);
+    s.circle(25.8, 29.8, 1.4, SKIN_D);
+    s.rect(26, 31, 1, 5, 0x8a6a3a);
+    for (const y of [31, 33, 35]) s.rect(25, y, 3, 1, 0xe6c365);
+    s.line(13, 19.4, 12.4, 25, 0x5c3d24, 1);
+    s.line(23, 19.4, 23.6, 25, 0x5c3d24, 1);
+  } else if (prop === "spear") {
+    // tay phải nắm cán giáo; cầu vai da hai bên có mép sáng
+    s.ellipse(27.6, 27.4, 2.6, 1.4, trimD);
+    s.circle(29.8, 27.6, 1.7, SKIN);
+    s.set(30, 28, SKIN_D);
+    if (cfg.armor !== undefined) {
+      s.ellipse(10.6, 20.4, 3, 2, cfg.armor);
+      s.rect(9, 19, 4, 1, shadeHex(cfg.armor, 1.3));
+      s.ellipse(25.4, 20.4, 3, 2, shadeHex(cfg.armor, 0.8));
+      s.rect(24, 19, 3, 1, cfg.armor);
+    }
+  } else if (prop === "hammer") {
+    // tay áo xắn: cẳng tay trần rám nắng, tay phải nắm cán búa
+    s.ellipse(10.2, 28.8, 1.9, 2.6, SKIN);
+    s.set(9, 29, SKIN_D);
+    s.ellipse(28.2, 26.2, 2.4, 1.7, SKIN);
+    s.circle(30, 26.4, 1.8, SKIN);
+    s.set(31, 27, SKIN_D);
+  } else if (prop === "cauldron") {
+    // tay phải buông; lò đan ba chân đặt dưới đất bên phải: thân gang có mặt sáng, vành miệng, hai quai, đai vàng, lửa hai lớp bốc lên
+    s.ellipse(25.8, 28.2, 2.6, 1.4, trimD);
+    s.circle(25.6, 29.8, 1.4, SKIN_D);
+    s.tri(27.4, 27, 32.6, 27, 30, 20.4, 0xff8a2a);
+    s.tri(28.6, 27, 31.4, 27, 30, 23, 0xffd65a);
+    s.set(32, 22, 0xffd65a);
+    s.rect(27, 34, 2, 3, 0x2f2a26);
+    s.rect(31, 34, 2, 3, 0x2f2a26);
+    s.ellipse(29.8, 31, 3.4, 3.4, 0x4a423c);
+    s.ellipse(29, 30, 1.8, 1.6, 0x6e655c);
+    s.rect(26, 27, 8, 2, 0x2f2a26);
+    s.rect(26, 27, 8, 1, 0x5a524a);
+    s.rect(27, 32, 6, 1, GOLD);
+    // tay trái cầm quạt lá phe phẩy lò: cán gỗ, mặt quạt ngà có gân
+    s.line(9.6, 31.4, 7.8, 27.6, WOOD, 1);
+    s.ellipse(6.6, 24.4, 3, 3.6, 0xd9c79a);
+    s.line(7.6, 27.4, 5, 21.8, 0xa8925e, 0.8);
+    s.line(7.6, 27.4, 7.4, 21, 0xa8925e, 0.8);
+    s.line(7.6, 27.4, 9, 22.4, 0xa8925e, 0.8);
+  } else if (prop === "talisman") {
+    // tay phải giơ dải phù vàng (đầu đỏ, nét chu sa gấp khúc); tay trái cầm bút lông chấm chu sa
+    s.rect(27, 10, 6, 14, 0xb8923f);
+    s.rect(28, 11, 4, 12, 0xf0dfa0);
+    s.rect(28, 11, 4, 2, 0xb8372b);
+    // nét phù TRỪU TƯỢNG (đường gấp khúc + chấm), cố ý không giống chữ nào
+    for (let k = 0; k < 6; k++) s.set(29 + (k % 2), 15 + k, 0xb8372b);
+    s.set(28, 22, 0xb8372b);
+    s.set(31, 22, 0xb8372b);
+    s.ellipse(28.2, 25.4, 2.4, 1.5, trimD);
+    s.circle(30, 25.2, 1.7, SKIN);
+    s.line(9.8, 31.2, 7.4, 22, WOOD, 1.2);
+    s.tri(6, 22, 8.6, 21.6, 6.4, 17.6, 0x2b2623);
+    s.set(6, 18, 0xb8372b);
+    s.set(7, 19, 0xb8372b);
+  } else if (prop === "gourd") {
+    // tay phải nắm dây hồ lô; tay trái cầm nhánh linh thảo ba lá
+    s.ellipse(28, 24.6, 2.4, 1.4, trimD);
+    s.circle(30, 24.4, 1.6, SKIN);
+    s.line(9.6, 31.6, 7.6, 25, 0x3d7a3a, 1);
+    s.ellipse(6.4, 25.4, 1.6, 1, 0x7fd06a);
+    s.ellipse(9, 23.8, 1.6, 1, 0x7fd06a);
+    s.ellipse(7.4, 22.4, 1.2, 1.6, 0xa8e68a);
+    s.set(7, 28, 0x7fd06a);
+  }
+
+  // Đầu: mặt, bóng cằm, tai
+  s.circle(18, 13, 6.4, SKIN);
+  s.rect(11, 13, 1, 3, SKIN_D);
+  s.rect(24, 13, 1, 3, SKIN_D);
+  // Tóc bạc: mái rẽ giữa, tóc mai dài, búi cao cài trâm gỗ + vòng vàng
+  s.ellipse(18, 8.8, 6.8, 3.6, hair);
+  s.tri(12, 9, 18, 9, 13.4, 12.6, hair);
+  s.tri(18, 9, 24, 9, 22.6, 12.6, hair);
+  s.rect(11, 10, 2, 6, hair);
+  s.rect(23, 10, 2, 6, hairD);
+  s.line(18, 6.6, 18, 9.6, hairD, 1);
+  s.circle(18, 5.4, 2.8, hair);
+  s.set(19, 6, hairD);
+  if (cfg.head === "cap") {
+    // mũ thầy thuốc: mũ vải vuông sẫm màu áo che búi tóc, đai mũ màu viền, một viên ngọc nhỏ giữa trán
+    s.erase(14, 0, 9, 4);
+    s.rect(13, 3, 10, 6, robeDD);
+    s.rect(14, 2, 8, 1, robeDD);
+    s.rect(13, 3, 10, 1, robeD);
+    s.rect(20, 4, 3, 4, shadeHex(robe, 0.52));
+    s.rect(12, 8, 12, 1, trim);
+    s.rect(21, 8, 3, 1, trimD);
+    s.set(18, 8, 0xffe08a);
+  } else if (cfg.head === "furcap") {
+    // mũ lông chống tuyết: thân mũ tròn, vành lông xù dày ngang trán có hai búi lông hai bên, chỏm lông trên đỉnh
+    s.erase(14, 0, 9, 4);
+    s.ellipse(18, 6.8, 7.2, 4, cfg.cap);
+    s.ellipse(16.6, 5.4, 3.8, 1.4, shadeHex(cfg.cap, 1.3));
+    s.rect(11, 9, 14, 2, cfg.fur);
+    s.rect(19, 10, 6, 1, shadeHex(cfg.fur, 0.86));
+    s.circle(10.6, 10, 1.5, cfg.fur);
+    s.circle(25.4, 10, 1.5, shadeHex(cfg.fur, 0.86));
+    s.circle(18, 3.6, 1.6, cfg.fur);
+  } else if (cfg.head === "earflap") {
+    // mũ da che tai: thân mũ tròn, dải lông ngang trán, hai tai mũ dài buông tới vai có chóp lông
+    s.erase(14, 0, 9, 4);
+    s.ellipse(18, 7, 7.2, 4.2, cfg.cap);
+    s.ellipse(16.6, 5.6, 3.8, 1.4, shadeHex(cfg.cap, 1.3));
+    s.rect(11, 9, 14, 2, cfg.fur);
+    s.rect(9, 10, 3, 9, cfg.cap);
+    s.rect(24, 10, 3, 9, shadeHex(cfg.cap, 0.78));
+    s.rect(9, 18, 3, 2, cfg.fur);
+    s.rect(24, 18, 3, 2, shadeHex(cfg.fur, 0.86));
+  } else if (cfg.head === "shawl") {
+    // khăn choàng trùm đầu phủ vai: vòm khăn che tóc, mép khăn sẫm quanh mặt, hai vạt xoè rộng phủ hai vai (vạt phải trong bóng)
+    const shD = shadeHex(cfg.shawl, 0.78);
+    s.erase(14, 0, 9, 4);
+    s.ellipse(18, 8, 7.8, 5, cfg.shawl);
+    s.ellipse(16.2, 6, 4, 1.6, shadeHex(cfg.shawl, 1.3));
+    s.tri(11.4, 9, 6.6, 21, 13.4, 19, cfg.shawl);
+    s.tri(24.6, 9, 29.4, 21, 22.6, 19, shD);
+    s.rect(13, 11, 10, 1, shD);
+    s.line(9, 20, 12, 18.6, shadeHex(cfg.shawl, 1.3), 1);
+  } else if (cfg.head === "scholar") {
+    // khăn nho sinh: mũ vải mềm sẫm che búi tóc (đỉnh lệch, có nếp sáng), đai lam ngang trán, hai dải lam buông bên trái
+    s.erase(14, 0, 9, 4);
+    s.rect(14, 3, 8, 6, 0x2b2623);
+    s.rect(15, 2, 5, 1, 0x2b2623);
+    s.rect(15, 3, 4, 1, 0x4a4340);
+    s.rect(12, 8, 12, 1, 0x6a8ab0);
+    s.rect(21, 8, 3, 1, 0x4a6a8c);
+    s.tri(12, 8, 7, 10.4, 11, 12, 0x6a8ab0);
+    s.rect(9, 12, 1, 3, 0x4a6a8c);
+  } else if (cfg.head === "strawhat") {
+    // nón lá rộng vành: chóp nhọn, nửa phải trong bóng, vành sẫm, vài nan nón
+    s.erase(12, 0, 13, 6);
+    s.tri(18, 2.2, 6, 10.4, 30, 10.4, 0xd9c079);
+    s.tri(18, 2.2, 19, 10.4, 30, 10.4, 0xbfa35c);
+    s.line(18, 3, 12, 10, 0xbfa35c, 0.8);
+    s.line(18, 3, 24, 10, 0xa58a48, 0.8);
+    s.rect(6, 10, 25, 1, 0x8a7440);
+    s.set(18, 2, 0xf0dc9a);
+  } else if (cfg.head === "bandana") {
+    // khăn đỏ trùm đầu của thợ rèn: vòm khăn che tóc, mép khăn sẫm ngang trán, nút thắt + đuôi khăn bên trái
+    s.erase(14, 0, 9, 4);
+    s.ellipse(18, 7.4, 7, 4.2, 0xb0452f);
+    s.ellipse(16.4, 5.8, 3.6, 1.4, 0xcf6a4a);
+    s.rect(12, 10, 12, 1, 0x8a3222);
+    s.tri(12, 8.6, 8, 7.6, 9.6, 12.4, 0xb0452f);
+    s.set(11, 9, 0x8a3222);
+  } else if (cfg.head === "hood") {
+    // mũ áo trùm đầu: chóp nhọn, vòm mũ che tóc và búi, hai vạt mũ buông xuống vai (vạt phải trong bóng), mép mũ viền sáng quanh mặt
+    s.erase(14, 0, 9, 4);
+    s.tri(15.4, 5, 20.6, 5, 18, 2.2, robeD);
+    s.ellipse(18, 8, 7.6, 4.8, robeD);
+    s.ellipse(16.4, 6.4, 4.2, 1.8, robe);
+    s.rect(10, 9, 2, 10, robeD);
+    s.rect(24, 9, 2, 10, robeDD);
+    s.rect(12, 10, 1, 7, trim);
+    s.rect(23, 10, 1, 7, trimD);
+    s.rect(13, 11, 10, 1, trim);
+  } else if (cfg.head === "skullcap") {
+    // mũ quả dưa của lái buôn: chỏm tròn sẫm màu áo ôm đỉnh đầu, đai mũ màu viền, khuy vàng trên đỉnh
+    s.erase(14, 0, 9, 4);
+    s.ellipse(18, 7, 6.6, 3.6, robeDD);
+    s.ellipse(17, 6, 4, 1.6, robeD);
+    s.rect(12, 9, 12, 1, trim);
+    s.rect(21, 9, 3, 1, trimD);
+    s.rect(17, 2, 2, 2, GOLD);
+    s.set(17, 2, 0xffe9a8);
+  } else if (cfg.head === "leathercap") {
+    // mũ da của thợ săn giữ ải: chỏm da nâu ôm đầu, nẹp thép ngang trán có đinh sáng, hai tai mũ che thái dương
+    s.erase(14, 0, 9, 4);
+    s.ellipse(18, 7, 6.8, 4, 0x5a4630);
+    s.ellipse(16.6, 5.6, 4, 1.6, 0x7a6244);
+    s.rect(12, 9, 12, 1, 0x9aa0a8);
+    s.set(18, 9, 0xe8eef2);
+    s.set(14, 9, 0xe8eef2);
+    s.set(22, 9, 0x6e737b);
+    s.rect(11, 10, 2, 4, 0x5a4630);
+    s.rect(23, 10, 2, 4, 0x46351f);
+  } else if (cfg.head === "crown") {
+    // kim quan nhỏ ôm búi tóc: vành vàng, ba cánh sen, một hạt hồng ngọc; trâm ngọc cài ngang
+    s.line(13.6, 5.6, 22.6, 4.8, 0x8fd6b4, 1);
+    s.rect(15, 6, 7, 2, GOLD);
+    s.rect(15, 7, 7, 1, shadeHex(GOLD, 0.78));
+    s.set(15, 5, GOLD);
+    s.rect(18, 4, 1, 2, shadeHex(GOLD, 1.35));
+    s.set(21, 5, GOLD);
+    s.set(18, 6, 0xd94a3a);
+  } else if (cfg.head === "tallhat") {
+    // mũ cao sẫm của phù sư che búi tóc: thân mũ có mặt sáng, đai mũ màu viền, viên ngọc lục giữa trán, hai dải mũ buông sau tai
+    s.erase(14, 0, 9, 4);
+    s.rect(14, 2, 9, 7, 0x2b2623);
+    s.rect(14, 2, 9, 1, 0x4a4340);
+    s.rect(15, 3, 1, 5, 0x4a4340);
+    s.rect(12, 8, 12, 1, trim);
+    s.rect(21, 8, 3, 1, trimD);
+    s.set(18, 6, 0x8fd6b4);
+    s.set(18, 5, 0xdff7ea);
+    s.rect(10, 9, 1, 5, 0x2b2623);
+    s.rect(25, 9, 1, 5, 0x2b2623);
+  } else if (cfg.head === "band") {
+    // khăn buộc trán thấm mồ hôi: dải vải ngà ngang trán, nút thắt + hai đuôi khăn bên trái, tóc đen có vệt bóng
+    s.rect(12, 9, 12, 2, 0xe6ddc8);
+    s.rect(20, 10, 4, 1, 0xbfb49c);
+    s.tri(12, 9.4, 9, 10.6, 11, 13, 0xe6ddc8);
+    s.set(11, 10, 0xbfb49c);
+    s.set(17, 4, shadeHex(hair, 1.3));
+    s.rect(14, 7, 3, 1, shadeHex(hair, 1.3));
+  } else {
+    s.rect(15, 7, 7, 1, GOLD);
+    s.line(13.6, 4.6, 22.6, 5.6, WOOD, 1);
+  }
+  // Mặt lão nhân: mày bạc rậm xệ, mắt có đốm sáng, nếp má, ria + râu dài chẻ ba chấm ngực
+  if (prop === "pack") {
+    // lái buôn (B góp ý ở #1842): mày + tóc mai sẫm liền với mắt đọc thành "kính đen" ở cỡ thật -> mày mảnh màu da sẫm, bỏ tóc mai, mắt hẹp 1 x 2 có lòng trắng bên cạnh
+    s.rect(15, 12, 2, 1, shadeHex(SKIN, 0.66));
+    s.rect(20, 12, 2, 1, shadeHex(SKIN, 0.66));
+    for (const ex of [15, 20]) {
+      s.rect(ex, 13, 2, 2, 0xffffff);
+      s.rect(ex + 1, 13, 1, 2, 0x241c18);
+    }
+  } else {
+    s.rect(14, 12, 3, 1, hair);
+    s.rect(19, 12, 3, 1, hair);
+    s.set(13, 13, hair);
+    s.set(22, 13, hair);
+    for (const ex of [15, 20]) {
+      s.rect(ex, 13, 2, 2, 0x241c18);
+      s.set(ex, 13, 0xffffff);
+    }
+  }
+  s.set(14, 16, SKIN_D);
+  s.set(22, 16, SKIN_D);
+  if (cfg.beard !== "none" && cfg.beard !== "clean") s.rect(15, 16, 6, 1, hair);
+  if (cfg.beard === "none") {
+    // không râu: cằm vuông có bóng, vệt nhọ than trên má
+    s.rect(15, 18, 6, 1, SKIN_D);
+    s.set(22, 15, 0x6a5a4c);
+    s.set(23, 15, 0x6a5a4c);
+  } else if (cfg.beard === "clean") {
+    // mặt nhẵn: chỉ có bóng cằm
+    s.rect(16, 19, 4, 1, SKIN_D);
+  } else if (cfg.beard === "mustache") {
+    // chỉ có ria mép tỉa nhọn vểnh hai đầu, cằm nhẵn
+    s.set(14, 15, hair);
+    s.set(21, 15, hair);
+    s.rect(16, 19, 4, 1, SKIN_D);
+  } else if (cfg.beard === "fork") {
+    // râu chẻ đôi: hai chòm dài rẽ sang hai bên, lộ nẹp áo ở giữa
+    s.rect(14, 17, 8, 2, hair);
+    s.tri(14, 18, 18, 18, 15.4, 25, hair);
+    s.tri(18, 18, 22, 18, 20.6, 25, hair);
+    s.line(21, 19, 20.6, 23, hairD, 1);
+    s.set(15, 22, hairD);
+  } else if (cfg.beard === "goatee") {
+    // ria dài rủ hai bên mép + chòm râu dê hẹp
+    s.rect(14, 17, 1, 3, hair);
+    s.rect(21, 17, 1, 3, hairD);
+    s.rect(17, 18, 2, 6, hair);
+    s.set(18, 22, hairD);
+    s.set(18, 23, hairD);
+    s.set(17, 24, hair);
+  } else if (cfg.beard === "short") {
+    // râu ngắn tỉa tròn ôm cằm (không chấm ngực như trưởng trấn), ria vểnh hai bên
+    s.ellipse(18, 18.6, 4, 2.6, hair);
+    s.rect(20, 18, 2, 2, hairD);
+    s.set(18, 20, hairD);
+    s.set(13, 16, hair);
+    s.set(22, 16, hair);
+  } else {
+    s.tri(14, 17, 22, 17, 18, 26, hair);
+    s.rect(14, 17, 2, 3, hair);
+    s.rect(21, 17, 2, 3, hairD);
+    s.line(18, 18, 18, 24, hairD, 1);
+    s.line(20, 18, 19, 23, hairD, 0.8);
+  }
+  s.rect(17, 17, 2, 1, 0xb9725f);
+  if (prop === "lantern") {
+    // Đèn lồng treo ở đầu gậy, giữa đầu và gậy (vẽ sau mũ áo và tay áo): dây treo, nắp + đáy sẫm, thân vàng có lõi sáng, tua đỏ
+    s.rect(28, 8, 1, 1, 0x3d2e28);
+    s.rect(26, 9, 5, 1, 0x3d2e28);
+    s.rect(26, 10, 5, 6, 0xe8a838);
+    s.rect(27, 11, 3, 4, 0xffe9a0);
+    s.rect(28, 12, 1, 2, 0xffffff);
+    s.rect(26, 16, 5, 1, 0x3d2e28);
+    s.rect(28, 17, 1, 3, 0xc03030);
+    s.rect(27, 17, 1, 2, 0xc03030);
+  }
+
+  outlineBody(s, OUT);
+  return s;
+}
+
+/** Tờ so sánh TRƯỚC / SAU của một NPC (đứng yên, một khung): trái là hình đang dùng, phải là bản tự làm, mỗi bản trên nền cỏ và nền đất lát của trấn. Phóng `k` lần. */
+function npcTuLamSheet(id, k = 8) {
+  const cu = drawNpcSprite(id);
+  const moi = drawNpcSpriteTuLam(id);
+  const { w, h } = cu;
+  const pad = 2;
+  const sheet = new Surface((w + pad) * 4 + pad, h + pad * 2);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  [cu, cu, moi, moi].forEach((f, c) => {
+    const x = pad + c * (w + pad);
+    sheet.rect(x, pad, w, h, c % 2 === 0 ? 0x6f9a55 : 0xa58a66);
+    sheet.blit(f, x, pad);
+  });
+  return scaleUp(sheet, k);
+}
+
 /**
  * Tờ so sánh TRƯỚC / SAU của một quái: hàng trên là hình đang dùng, hàng dưới là bản tự làm; mỗi hàng hai khung đi, trên nền cỏ và nền đất (hai nền hay gặp nhất)
  * để thấy độ tách nền. Phóng `k` lần. Không chữ trên ảnh (tên cột ghi ở PR / trang duyệt).
@@ -3920,6 +4848,55 @@ function tuLamSheet(id, k = 8) {
     }),
   );
   return scaleUp(sheet, k);
+}
+
+/**
+ * Tờ CỠ THẬT (B xin ở #1842): mọi NPC + quái tự làm đứng cạnh nhau trên nền ô cỏ rồi ô đá trấn (màu nền + hạt như `buildTileset`), hàng trên = đang dùng, hàng dưới = tự làm;
+ * khối trên phóng 1 lần (đúng điểm ảnh người chơi thấy), khối dưới phóng 2 lần (điện thoại). Để soi viền 1 px và chi tiết nhỏ có thành nhiễu không.
+ */
+function coThatSheet() {
+  const CELL = 48;
+  const TILE = 32;
+  const cols = [
+    ...Object.keys(NPC_TU_LAM).map((id) => [drawNpcSprite(id), drawNpcSpriteTuLam(id)]),
+    ...Object.keys(QUAI_TU_LAM).map((id) => [
+      drawMonsterFrame(id, 0),
+      drawMonsterFrameTuLam(id, 0),
+    ]),
+  ];
+  const one = new Surface(cols.length * CELL, CELL * 4);
+  // nền: 0 = cỏ, 6 = đá lát trấn (cùng bảng màu và cùng hạt 2 px với ô thật)
+  [
+    [0, [0x93a86c, 0x7f9458, 0xa5ba7e]],
+    [6, [0xd2c5aa, 0xb8aa8e, 0xe2d7bf]],
+  ].forEach(([tid, [base, dark, light]], band) => {
+    const tile = new Surface(TILE, TILE);
+    tile.rect(0, 0, TILE, TILE, base);
+    const r = rng(2026 + tid * 97);
+    for (let i = 0; i < 36; i++) {
+      const px = Math.floor(r() * TILE);
+      const py = Math.floor(r() * TILE);
+      tile.rect(px, py, 2, 2, i % 3 === 0 ? light : dark);
+    }
+    for (let y = 0; y < CELL * 2; y += TILE)
+      for (let x = 0; x < one.w; x += TILE) one.blit(tile, x, band * CELL * 2 + y);
+    cols.forEach((pair, c) =>
+      pair.forEach((f, row) =>
+        // căn giữa theo chiều ngang, chân sát đáy ô
+        one.blit(
+          f,
+          c * CELL + Math.floor((CELL - f.w) / 2),
+          band * CELL * 2 + row * CELL + (CELL - f.h),
+        ),
+      ),
+    );
+  });
+  const two = scaleUp(one, 2);
+  const sheet = new Surface(two.w, one.h + two.h);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  sheet.blit(one, 0, 0);
+  sheet.blit(two, 0, one.h);
+  return sheet;
 }
 
 function drawMonsterFrame(id, step) {
@@ -8225,10 +9202,28 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "Q-06": "2026-12-05",
+  "Q-05": "2026-12-05",
+  "Q-04": "2026-12-05",
+  "Q-01": "2026-12-05",
   "Q-02": "2026-12-03",
   "Q-03": "2026-12-05",
   "NV-01": "2026-12-05",
   "NV-02": "2026-12-05",
+  "NPC-01": "2026-12-05",
+  "NPC-02": "2026-12-05",
+  "NPC-03": "2026-12-05",
+  "NPC-05": "2026-12-05",
+  "NPC-06": "2026-12-05",
+  "NPC-07": "2026-12-05",
+  "NPC-08": "2026-12-05",
+  "NPC-09": "2026-12-05",
+  "NPC-10": "2026-12-05",
+  "NPC-11": "2026-12-05",
+  "NPC-12": "2026-12-05",
+  "NPC-13": "2026-12-05",
+  "NPC-14": "2026-12-05",
+  "NPC-15": "2026-12-05",
 };
 /** Nhân vật người chơi tự làm ở trang duyệt: cùng hàm vẽ, cùng màu mẫu; `nu` bật các nét của dáng nữ. */
 const NHAN_VAT_TU_LAM = [
@@ -8246,6 +9241,26 @@ const NHAN_VAT_TU_LAM = [
   },
 ];
 const TU_LAM_GHI_CHU = {
+  doc_thiem: {
+    doi_tuong: "Độc Thiềm",
+    chu_thich:
+      "cóc độc tím ngồi chồm hỗm, lưng sẫm đầy mụn độc xanh sáng, mắt lồi vàng con ngươi ngang, miệng rộng, bìu cổ xanh nhạt phồng theo nhịp, hơi độc mờ, viền tối; hai nhịp",
+  },
+  thach_quy: {
+    doi_tuong: "Thạch Quy",
+    chu_thich:
+      "rùa đá mai vòm chia mảng, rêu phủ rủ theo khe, vành mai sáng, yếm vàng đất, chân trụ ngắn, mảng đá trên trán, mắt vàng đục, viền tối; hai nhịp đi",
+  },
+  suong_ho: {
+    doi_tuong: "Sương Hồ",
+    chu_thich:
+      "hồ ly sương màu băng nhạt, thân thon, hai đuôi bông chóp sáng, tai lớn lòng hồng, mắt lục lam, đốm sương trên trán, làn sương quanh chân, viền tối; hai nhịp đi",
+  },
+  tho: {
+    doi_tuong: "Linh Thố",
+    chu_thich:
+      "thỏ trắng ngà, tai dài lòng hồng, mắt hồng ngọc, đuôi bông, đốm linh quang trên trán, viền tối; hai nhịp: ngồi thu mình và bật nhảy",
+  },
   lang: {
     doi_tuong: "Hôi Lang",
     chu_thich: "sói xám lam, lưng sẫm bụng sáng, bờm gáy dựng, viền tối; hai nhịp đi",
@@ -8315,6 +9330,26 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // NPC tự làm: đứng yên MỘT khung cỡ thật (NPC không có hoạt ảnh), cùng cỡ với `hien-tai.png` của thẻ
+  for (const id of Object.keys(NPC_TU_LAM)) {
+    const v = NPC_TU_LAM[id];
+    const f = drawNpcSpriteTuLam(id);
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), f.toPNG());
+    manifest.ma[v.ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [f.w, f.h],
+          so_khung: 1,
+          ngay: TU_LAM_NGAY[v.ma],
+        },
+      ],
+    };
+  }
   manifest.ma = Object.fromEntries(
     Object.entries(manifest.ma).sort(([a], [b]) => (a < b ? -1 : 1)),
   );
@@ -8369,6 +9404,17 @@ if (xemThu >= 0) {
           drawCultivatorFrameTuLam(...a, true).toPNG(),
         );
       }
+  // NPC tự làm: khung thô 1x (`cu` = đang dùng, `moi` = tự làm) + tờ trước / sau
+  for (const id of Object.keys(NPC_TU_LAM)) {
+    fs.writeFileSync(path.join(dir, `npc-cu-${id}.png`), drawNpcSprite(id).toPNG());
+    fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
+    fs.writeFileSync(
+      path.join(dir, `${NPC_TU_LAM[id].ma}-${id}-truoc-sau.png`),
+      npcTuLamSheet(id).toPNG(),
+    );
+  }
+  // tờ cỡ thật x1 / x2 trên ô cỏ + ô đá trấn (mọi NPC + quái tự làm cạnh nhau)
+  fs.writeFileSync(path.join(dir, "co-that-npc-quai.png"), coThatSheet().toPNG());
   const nvFile = path.join(dir, `${NHAN_VAT_MAU.ma}-${NHAN_VAT_MAU.key}-truoc-sau.png`);
   fs.writeFileSync(nvFile, nhanVatSheet(NHAN_VAT_MAU).toPNG());
   // MẪU nữ (NV-02): hàng trên = thân chibi nam đang dùng (để so dáng), hàng dưới = nữ tự làm

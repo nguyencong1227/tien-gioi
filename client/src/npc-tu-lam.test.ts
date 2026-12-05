@@ -1,0 +1,565 @@
+// NPC TỰ LÀM (#1826 lát c; QUYET_DINH_M3 mục 78 / 79): `drawNpcSpriteTuLam` ở `client/scripts/gen-assets.mjs` phải giữ cỡ khung 36x42 và đường chân của `drawNpcSprite`
+// (thay được mà không sửa logic), chỉ vào TRANG DUYỆT (`docs/art/tu-lam/<mã>/T.png`), CHƯA vào `atlas.png` khi người dùng chưa tick. Mẫu đầu: Trưởng trấn Lạc Hà (NPC-01).
+// Test chạy `--xem-thu-tu-lam` / `--tu-lam` rồi giải mã PNG.
+import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import zlib from "node:zlib";
+import { beforeAll, describe, expect, it } from "vitest";
+
+interface Img {
+  w: number;
+  h: number;
+  data: Uint8Array;
+}
+/** Giải mã PNG RGBA 8 bit, bộ lọc None (đúng bộ mã hoá của `gen-assets.mjs`). */
+function decode(b: Buffer): Img {
+  const idat: Buffer[] = [];
+  for (let off = 8; off < b.length;) {
+    const len = b.readUInt32BE(off);
+    if (b.toString("ascii", off + 4, off + 8) === "IDAT")
+      idat.push(b.subarray(off + 8, off + 8 + len));
+    off += 12 + len;
+  }
+  const w = b.readUInt32BE(16);
+  const h = b.readUInt32BE(20);
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const data = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) raw.copy(data, y * w * 4, y * (w * 4 + 1) + 1, (y + 1) * (w * 4 + 1));
+  return { w, h, data };
+}
+const sha = (p: Img) => crypto.createHash("sha256").update(p.data).digest("hex");
+const SCRIPT = fileURLToPath(new URL("../scripts/gen-assets.mjs", import.meta.url));
+const SCRIPT_TEXT = fs.readFileSync(SCRIPT, "utf-8");
+const ASSETS = fileURLToPath(new URL("../public/assets/", import.meta.url));
+const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
+
+const solid = (p: Img, x: number, y: number) => p.data[(y * p.w + x) * 4 + 3] === 255;
+const hexAt = (p: Img, x: number, y: number) => {
+  const i = (y * p.w + x) * 4;
+  return (p.data[i]! << 16) | (p.data[i + 1]! << 8) | p.data[i + 2]!;
+};
+function count(p: Img, hex: number, rows?: [number, number]): number {
+  let n = 0;
+  for (let y = rows?.[0] ?? 0; y <= (rows?.[1] ?? p.h - 1); y++)
+    for (let x = 0; x < p.w; x++) if (solid(p, x, y) && hexAt(p, x, y) === hex) n++;
+  return n;
+}
+function bottomRow(p: Img): number {
+  for (let y = p.h - 1; y >= 0; y--) for (let x = 0; x < p.w; x++) if (solid(p, x, y)) return y;
+  return -1;
+}
+
+const OUT = 0x241c18;
+const HAIR = 0xd8d2c5;
+const JADE = 0x8fd6b4;
+const WOOD = 0x5c3d24;
+/** NPC đã có bản tự làm: id trong game -> mã trang duyệt (thêm NPC ở `NPC_TU_LAM` thì thêm dòng ở đây). */
+const CASES = [
+  ["truong_tran", "NPC-01"],
+  ["duoc_su", "NPC-02"],
+  ["tho_ren", "NPC-03"],
+  ["lao_dan", "NPC-14"],
+  ["lao_phu", "NPC-15"],
+  ["lai_buon", "NPC-05"],
+  ["tran_uy", "NPC-06"],
+  ["thu_mon", "NPC-13"],
+  ["tram_truong", "NPC-07"],
+  ["lai_buon_suong", "NPC-08"],
+  ["tho_ren_suong", "NPC-09"],
+  ["tram_truong_han", "NPC-10"],
+  ["lai_buon_han", "NPC-11"],
+  ["tho_ren_han", "NPC-12"],
+] as const;
+
+let img: Record<string, Img>;
+let outDir: string;
+beforeAll(() => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-npc-"));
+  outDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-npc-out-"));
+  execFileSync(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir], { stdio: "pipe" });
+  execFileSync(process.execPath, [SCRIPT, "--tu-lam", outDir], { stdio: "pipe" });
+  img = {};
+  for (const f of fs.readdirSync(dir))
+    if (f.startsWith("npc-"))
+      img[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
+  fs.rmSync(dir, { recursive: true, force: true });
+  return () => fs.rmSync(outDir, { recursive: true, force: true });
+}, 60000);
+
+const cu = (id: string) => img[`npc-cu-${id}`]!;
+const moi = (id: string) => img[`npc-moi-${id}`]!;
+function tones(p: Img): number {
+  const s = new Set<number>();
+  for (let y = 0; y < p.h; y++)
+    for (let x = 0; x < p.w; x++) if (solid(p, x, y)) s.add(hexAt(p, x, y));
+  return s.size;
+}
+/** Hàng đặc thấp nhất của một cột (-1 nếu cột trống). */
+function colBottom(p: Img, x: number): number {
+  for (let y = p.h - 1; y >= 0; y--) if (solid(p, x, y)) return y;
+  return -1;
+}
+
+describe("NPC tự làm: khung chung", () => {
+  it("bảng CASES khớp NPC_TU_LAM trong gen-assets.mjs (thêm NPC mà quên ca canh thì đỏ)", () => {
+    const block = /const NPC_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
+    expect(block, "không thấy NPC_TU_LAM").not.toBeNull();
+    const ids = [...block![1]!.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
+    const mas = [...block![1]!.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
+    expect(ids.map((id, i) => [id, mas[i]])).toEqual(CASES.map((c) => [...c]));
+  });
+
+  it.each(CASES)(
+    "%s: 36x42 như bản đang dùng, đường chân lệch tối đa 2 px (viền), không chạm mép khung",
+    (id) => {
+      const p = moi(id);
+      expect([p.w, p.h]).toEqual([36, 42]);
+      expect([cu(id).w, cu(id).h]).toEqual([36, 42]);
+      expect(Math.abs(bottomRow(p) - bottomRow(cu(id)))).toBeLessThanOrEqual(2);
+      for (let y = 0; y < p.h; y++)
+        expect(solid(p, 0, y) || solid(p, p.w - 1, y), `hàng ${y}`).toBe(false);
+      for (let x = 0; x < p.w; x++)
+        expect(solid(p, x, 0) || solid(p, x, p.h - 1), `cột ${x}`).toBe(false);
+    },
+  );
+
+  it.each(CASES)("%s: có viền tối bao quanh, nhiều tông hơn bản cũ, khác hẳn bản cũ", (id) => {
+    expect(count(moi(id), OUT)).toBeGreaterThan(100);
+    expect(tones(moi(id))).toBeGreaterThanOrEqual(tones(cu(id)) + 5);
+    expect(sha(moi(id))).not.toBe(sha(cu(id)));
+  });
+
+  it.each(CASES)(
+    "%s: CHƯA thay hình thật: khung `npc-<id>` trong atlas.png vẫn là bản đang dùng",
+    (id) => {
+      const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
+        frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+      };
+      const sheet = decode(fs.readFileSync(path.join(ASSETS, "atlas.png")));
+      const f = atlas.frames[`npc-${id}`]!.frame;
+      const data = new Uint8Array(f.w * f.h * 4);
+      for (let y = 0; y < f.h; y++) {
+        const src = ((f.y + y) * sheet.w + f.x) * 4;
+        data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
+      }
+      const cut = { w: f.w, h: f.h, data };
+      expect(sha(cut)).toBe(sha(cu(id)));
+      expect(sha(cut)).not.toBe(sha(moi(id)));
+      const build = /function buildAtlas\(\) \{[\s\S]*?\n\}\n/.exec(SCRIPT_TEXT);
+      expect(build![0]).not.toMatch(/drawNpcSpriteTuLam/);
+    },
+  );
+});
+
+describe("Trưởng trấn Lạc Hà tự làm (NPC-01)", () => {
+  const p = () => moi("truong_tran");
+
+  it("mặt lão nhân: hai mắt có đốm sáng, râu bạc dài chấm ngực (hàng 17-26)", () => {
+    expect(count(p(), 0xffffff, [12, 15])).toBe(2);
+    expect(count(p(), HAIR, [17, 26])).toBeGreaterThanOrEqual(15);
+    // râu nằm GIỮA thân, không phải tóc mai hai bên
+    let mid = 0;
+    for (let y = 20; y <= 25; y++)
+      for (let x = 15; x <= 21; x++) if (hexAt(p(), x, y) === HAIR) mid++;
+    expect(mid).toBeGreaterThanOrEqual(6);
+  });
+
+  it("chống trượng gỗ bên phải, đầu trượng có ngọc vàng; trượng không thò xuống dưới đường chân", () => {
+    let wood = 0;
+    for (let y = 0; y < 42; y++)
+      for (let x = 28; x < 36; x++) if (solid(p(), x, y) && hexAt(p(), x, y) === WOOD) wood++;
+    expect(wood).toBeGreaterThanOrEqual(40);
+    expect(count(p(), 0xffe08a, [3, 10])).toBeGreaterThanOrEqual(8);
+    expect(colBottom(p(), 30)).toBeLessThanOrEqual(colBottom(p(), 14));
+  });
+
+  it("ngọc bội là VÒNG ngọc rỗng giữa treo dây (nit của A: không phải một cục)", () => {
+    const n = count(p(), JADE);
+    expect(n).toBeGreaterThanOrEqual(5);
+    expect(n).toBeLessThanOrEqual(8);
+    expect(hexAt(p(), 21, 31)).not.toBe(JADE);
+    for (const [x, y] of [
+      [21, 30],
+      [20, 31],
+      [22, 31],
+      [21, 32],
+    ] as const)
+      expect(hexAt(p(), x, y), `${x},${y}`).toBe(JADE);
+  });
+
+  it("gấu áo LƯỢN (nit của A: thân dưới không hộp vuông): mép gấu cao hơn giữa gấu ít nhất 2 px, góc đáy không đặc", () => {
+    expect(colBottom(p(), 12) - colBottom(p(), 7)).toBeGreaterThanOrEqual(2);
+    // góc dưới trái của khung thân KHÔNG đặc (bản hộp vuông có đáy phẳng kéo tới mép), còn giữa gấu thì đặc
+    expect(solid(p(), 7, 36)).toBe(false);
+    expect(solid(p(), 12, 36)).toBe(true);
+  });
+});
+
+describe("Lão dược sư Hà lão tự làm (NPC-02)", () => {
+  const p = () => moi("duoc_su");
+  const GOURD = 0xc9922c;
+  const CAP = 0x2b5236; // áo lục 0x3f7850 làm tối 0,68
+  const LEAF = 0x7fd06a;
+  const box = (hex: number, x0: number, x1: number, y0: number, y1: number) => {
+    let n = 0;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) if (solid(p(), x, y) && hexAt(p(), x, y) === hex) n++;
+    return n;
+  };
+
+  it("là hình KHÁC Trưởng trấn (không chỉ đổi màu): xách hồ lô thay trượng, không có ngọc đầu trượng", () => {
+    expect(sha(p())).not.toBe(sha(moi("truong_tran")));
+    expect(box(GOURD, 26, 35, 24, 36)).toBeGreaterThanOrEqual(10);
+    expect(box(0xa31d1d, 26, 35, 22, 32)).toBeGreaterThanOrEqual(4); // dây + thắt đỏ của hồ lô
+    expect(count(p(), 0xffe08a, [3, 7])).toBe(0);
+    expect(box(WOOD, 28, 35, 0, 41)).toBe(0);
+  });
+
+  it("LÃO ÔNG (lời thoại xưng lão phu): mày + râu bạc NGẮN ôm cằm, không chấm ngực; hai mắt có đốm sáng", () => {
+    expect(count(p(), 0xffffff, [12, 15])).toBe(2);
+    expect(box(HAIR, 13, 23, 16, 21)).toBeGreaterThanOrEqual(12);
+    expect(box(HAIR, 14, 22, 22, 27)).toBe(0);
+    // Trưởng trấn thì râu dài tới hàng 22-26 (để hai NPC không lẫn nhau)
+    let dai = 0;
+    for (let y = 22; y <= 26; y++)
+      for (let x = 14; x <= 22; x++) if (hexAt(moi("truong_tran"), x, y) === HAIR) dai++;
+    expect(dai).toBeGreaterThanOrEqual(4);
+  });
+
+  it("mũ thầy thuốc che búi tóc, tay trái cầm nhánh linh thảo, túi thuốc đeo chéo", () => {
+    expect(box(CAP, 12, 24, 1, 8)).toBeGreaterThanOrEqual(30);
+    expect(box(LEAF, 3, 11, 20, 30)).toBeGreaterThanOrEqual(4);
+    expect(box(0x6b4a2c, 11, 16, 28, 32)).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("Thợ rèn Thiết Ngưu tự làm (NPC-03)", () => {
+  const p = () => moi("tho_ren");
+  const box = (hex: number, x0: number, x1: number, y0: number, y1: number) => {
+    let n = 0;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) if (solid(p(), x, y) && hexAt(p(), x, y) === hex) n++;
+    return n;
+  };
+
+  it("cầm BÚA sắt bên phải (đầu thép + cán gỗ), không phải trượng đầu ngọc hay hồ lô; khác hai NPC kia", () => {
+    expect(new Set(["truong_tran", "duoc_su", "tho_ren"].map((id) => sha(moi(id)))).size).toBe(3);
+    expect(box(0x6e737b, 26, 34, 9, 15)).toBeGreaterThanOrEqual(10);
+    expect(box(0xb4bac2, 26, 34, 9, 15)).toBeGreaterThanOrEqual(5); // mặt sáng của đầu búa
+    expect(box(WOOD, 28, 34, 15, 34)).toBeGreaterThanOrEqual(12);
+    expect(count(p(), 0xffe08a)).toBe(0);
+    expect(count(p(), 0xc9922c)).toBe(0);
+  });
+
+  it("tráng niên KHÔNG râu, da rám, khăn buộc trán; hai mắt có đốm sáng, có miệng", () => {
+    expect(count(p(), 0xffffff, [12, 15])).toBe(2);
+    // vùng cằm / mép (dưới mắt) không có điểm màu tóc: không ria, không râu
+    expect(box(0x241c18, 15, 21, 16, 19)).toBe(0);
+    expect(box(0xb9725f, 16, 19, 17, 17)).toBe(2);
+    expect(count(p(), 0xdcb088)).toBeGreaterThanOrEqual(30);
+    expect(count(p(), 0xedcfae)).toBe(0); // không dùng màu da của hai lão nhân
+    expect(box(0xe6ddc8, 8, 24, 9, 13)).toBeGreaterThanOrEqual(10);
+  });
+
+  it("tạp dề da sẫm che thân trước (yếm + thân), tay áo xắn lộ cẳng tay", () => {
+    expect(box(0x4a3526, 13, 23, 21, 35)).toBeGreaterThanOrEqual(40);
+    expect(box(0x4a3526, 15, 21, 21, 25)).toBeGreaterThanOrEqual(8); // yếm
+    expect(box(0xdcb088, 8, 12, 26, 32)).toBeGreaterThanOrEqual(6); // cẳng tay trái trần
+    expect(hexAt(p(), 10, 29)).toBe(0xdcb088); // chỗ này là cổ tay áo (màu viền) nếu tay áo không xắn
+  });
+});
+
+/** Số điểm đặc màu `hex` của NPC `id` trong hộp [x0..x1] x [y0..y1]. */
+function boxOf(id: string, hex: number, x0: number, x1: number, y0: number, y1: number): number {
+  const p = moi(id);
+  let n = 0;
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) if (solid(p, x, y) && hexAt(p, x, y) === hex) n++;
+  return n;
+}
+
+describe("các NPC tự làm là những hình khác nhau", () => {
+  it("không NPC nào trùng hình NPC khác (không chỉ đổi màu áo: mỗi người một đầu / râu / đạo cụ)", () => {
+    expect(new Set(CASES.map(([id]) => sha(moi(id)))).size).toBe(CASES.length);
+    // DÁNG (mặt nạ điểm đặc của cả khung) của từng cặp phải khác nhau, không chỉ khác màu: NPC dùng chung đạo cụ (đèn lồng, gùi, búa) thì phải khác đầu / mũ
+    const mask = (id: string) => {
+      let s = "";
+      for (let y = 0; y < 42; y++)
+        for (let x = 0; x < 36; x++) s += solid(moi(id), x, y) ? "1" : "0";
+      return s;
+    };
+    // và khác nhau ĐỦ NHIỀU: ít nhất 12 điểm dáng lệch giữa mọi cặp (một hai điểm lệch thì mắt không phân biệt được)
+    const ids = CASES.map(([id]) => id);
+    for (let i = 0; i < ids.length; i++)
+      for (let j = i + 1; j < ids.length; j++) {
+        const a = mask(ids[i]!);
+        const b = mask(ids[j]!);
+        let d = 0;
+        for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) d++;
+        expect(d, `${ids[i]} / ${ids[j]}`).toBeGreaterThanOrEqual(12);
+      }
+    expect(new Set(CASES.map(([id]) => mask(id))).size).toBe(CASES.length);
+  });
+});
+
+describe("Lão đan sư Mộc Diên tự làm (NPC-14)", () => {
+  const HAIR14 = 0xe8e4da;
+  it("lò đan ba chân đang cháy đặt bên phải: thân gang, đai vàng, hai chân, lửa hai lớp", () => {
+    expect(boxOf("lao_dan", 0x4a423c, 26, 34, 27, 35)).toBeGreaterThanOrEqual(15);
+    expect(boxOf("lao_dan", 0xc9a24a, 26, 34, 31, 33)).toBeGreaterThanOrEqual(4);
+    expect(boxOf("lao_dan", 0x2f2a26, 26, 34, 34, 36)).toBeGreaterThanOrEqual(8);
+    expect(boxOf("lao_dan", 0xff8a2a, 26, 34, 19, 27)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("lao_dan", 0xffd65a, 26, 34, 19, 27)).toBeGreaterThanOrEqual(4);
+  });
+
+  it("kim quan trên búi tóc, râu bạc CHẺ ĐÔI (giữa hai chòm không có râu), tay trái cầm quạt lá", () => {
+    expect(boxOf("lao_dan", 0xd94a3a, 17, 19, 5, 7)).toBe(1);
+    expect(boxOf("lao_dan", 0xc9a24a, 14, 22, 4, 7)).toBeGreaterThanOrEqual(8);
+    expect(boxOf("lao_dan", HAIR14, 14, 17, 21, 24)).toBeGreaterThanOrEqual(3);
+    expect(boxOf("lao_dan", HAIR14, 19, 22, 21, 24)).toBeGreaterThanOrEqual(3);
+    expect(boxOf("lao_dan", HAIR14, 18, 18, 22, 25)).toBe(0);
+    expect(boxOf("lao_dan", 0xd9c79a, 3, 10, 20, 28)).toBeGreaterThanOrEqual(15);
+    expect(count(moi("lao_dan"), 0xffffff, [12, 15])).toBe(2);
+  });
+});
+
+describe("Lão phù sư Tô Linh Ấn tự làm (NPC-15)", () => {
+  const HAIR15 = 0xe8e4da;
+  it("tay phải giơ dải phù vàng có đầu đỏ + nét chu sa; tay trái cầm bút lông", () => {
+    expect(boxOf("lao_phu", 0xf0dfa0, 27, 33, 10, 23)).toBeGreaterThanOrEqual(25);
+    expect(boxOf("lao_phu", 0xb8923f, 27, 33, 10, 23)).toBeGreaterThanOrEqual(20);
+    expect(boxOf("lao_phu", 0xb8372b, 28, 31, 11, 12)).toBe(8); // đầu đỏ
+    expect(boxOf("lao_phu", 0xb8372b, 28, 31, 14, 23)).toBe(8); // nét phù
+    expect(boxOf("lao_phu", 0x2b2623, 4, 9, 16, 22)).toBeGreaterThanOrEqual(4); // ngòi bút
+  });
+
+  it("nét phù là đường GẤP KHÚC trừu tượng: không có nét ngang nào dài từ 3 điểm (không thành hình chữ)", () => {
+    for (let y = 14; y <= 23; y++) {
+      let run = 0;
+      for (let x = 28; x <= 31; x++) {
+        run = hexAt(moi("lao_phu"), x, y) === 0xb8372b ? run + 1 : 0;
+        expect(run, `hàng ${y}`).toBeLessThan(3);
+      }
+    }
+  });
+
+  it("mũ cao sẫm đính ngọc, ria rủ + chòm râu dê HẸP (hai bên chòm râu không có râu)", () => {
+    expect(boxOf("lao_phu", 0x2b2623, 13, 23, 2, 8)).toBeGreaterThanOrEqual(35);
+    expect(boxOf("lao_phu", 0x8fd6b4, 18, 18, 6, 6)).toBe(1);
+    expect(boxOf("lao_phu", HAIR15, 17, 18, 19, 24)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("lao_phu", HAIR15, 14, 15, 21, 25)).toBe(0);
+    expect(boxOf("lao_phu", HAIR15, 20, 22, 21, 25)).toBe(0);
+    expect(count(moi("lao_phu"), 0xffffff, [12, 15])).toBe(2);
+  });
+});
+
+describe("Lái buôn Mạc Thông tự làm (NPC-05)", () => {
+  it("khung gùi SAU lưng: hai cọc gỗ, cuộn vải đỏ sọc vàng hai bên đầu, hòm hàng bên trái, bầu nước bên phải", () => {
+    expect(boxOf("lai_buon", 0xb8503a, 6, 12, 12, 16)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("lai_buon", 0xb8503a, 24, 30, 12, 16)).toBeGreaterThanOrEqual(6);
+    // cuộn vải nằm SAU đầu: vùng mặt không có màu vải
+    expect(boxOf("lai_buon", 0xb8503a, 13, 23, 10, 18)).toBe(0);
+    expect(boxOf("lai_buon", 0x9c6d44, 2, 9, 18, 25)).toBeGreaterThanOrEqual(10);
+    expect(boxOf("lai_buon", 0xd8a63a, 27, 32, 19, 24)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("lai_buon", WOOD, 7, 10, 8, 12)).toBeGreaterThanOrEqual(2);
+    expect(boxOf("lai_buon", WOOD, 25, 28, 8, 12)).toBeGreaterThanOrEqual(2);
+  });
+
+  // B góp ý ở #1842 (xem ở cỡ thật x1 / x2): dáng ba lái buôn quá rộng, mày + tóc mai + mắt sẫm liền nhau đọc thành "kính đen"
+  it.each(["lai_buon", "lai_buon_suong", "lai_buon_han"])(
+    "%s: dáng không rộng quá 29 điểm (x 4-32), mắt có lòng trắng cạnh con ngươi, vùng mắt không thành mảng tối",
+    (id) => {
+      const p = moi(id);
+      let x0 = p.w;
+      let x1 = 0;
+      for (let y = 0; y < p.h; y++)
+        for (let x = 0; x < p.w; x++)
+          if (solid(p, x, y)) {
+            x0 = Math.min(x0, x);
+            x1 = Math.max(x1, x);
+          }
+      expect([x0, x1]).toEqual([4, 32]);
+      for (const ex of [15, 20]) {
+        expect(boxOf(id, 0xffffff, ex, ex, 13, 14)).toBe(2);
+        expect(boxOf(id, 0x241c18, ex + 1, ex + 1, 13, 14)).toBe(2);
+      }
+      // điểm tối (màu viền / tóc đen) trong vùng mày + mắt: bản trước là 17 ở NPC-05
+      expect(boxOf(id, 0x241c18, 13, 22, 12, 14)).toBeLessThanOrEqual(9);
+    },
+  );
+
+  it("mũ quả dưa có khuy vàng, ria mép nhưng cằm nhẵn (không râu), tay phải cầm xâu tiền", () => {
+    expect(boxOf("lai_buon", 0xc9a24a, 16, 19, 1, 4)).toBeGreaterThanOrEqual(3);
+    expect(boxOf("lai_buon", 0x49365e, 11, 25, 3, 9)).toBeGreaterThanOrEqual(25); // chỏm mũ = áo tím 0x6b4f8a làm tối 0,68
+    expect(boxOf("lai_buon", 0x241c18, 15, 20, 16, 16)).toBe(6); // ria
+    expect(boxOf("lai_buon", 0x241c18, 15, 21, 18, 24)).toBe(0); // cằm nhẵn
+    expect(boxOf("lai_buon", 0xe6c365, 24, 28, 31, 35)).toBeGreaterThanOrEqual(6);
+    expect(count(moi("lai_buon"), 0xffffff, [12, 15])).toBe(4); // lòng trắng 1 x 2 mỗi mắt
+  });
+});
+
+describe("Trạm úy Lôi Báo tự làm (NPC-06)", () => {
+  it("chống GIÁO dài bên phải: đầu thép nhọn có sống sáng, tua đỏ, cán gỗ tới chân", () => {
+    expect(boxOf("tran_uy", 0xc8d4dc, 27, 34, 2, 9)).toBeGreaterThanOrEqual(8);
+    expect(boxOf("tran_uy", 0xf0f6fa, 30, 30, 3, 8)).toBe(6);
+    expect(boxOf("tran_uy", 0xc03030, 28, 32, 10, 12)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("tran_uy", 0x6e5a3a, 29, 31, 13, 36)).toBeGreaterThanOrEqual(15);
+    // đầu giáo hẹp dần lên đỉnh (nhọn): hàng 3 hẹp hơn hàng 8
+    const width = (y: number) =>
+      boxOf("tran_uy", 0xc8d4dc, 26, 34, y, y) + boxOf("tran_uy", 0xf0f6fa, 26, 34, y, y);
+    expect(width(3)).toBeLessThan(width(8));
+  });
+
+  it("mũ da nẹp thép, da rám, râu ngắn, giáp da ngực có đinh tán + cầu vai", () => {
+    expect(boxOf("tran_uy", 0x5a4630, 11, 25, 3, 13)).toBeGreaterThanOrEqual(30);
+    expect(boxOf("tran_uy", 0x9aa0a8, 12, 23, 9, 9)).toBeGreaterThanOrEqual(8);
+    expect(count(moi("tran_uy"), 0xe0b890)).toBeGreaterThanOrEqual(25);
+    expect(count(moi("tran_uy"), 0xedcfae)).toBe(0);
+    expect(boxOf("tran_uy", 0x241c18, 14, 22, 17, 20)).toBeGreaterThanOrEqual(10); // râu ngắn
+    expect(boxOf("tran_uy", 0x241c18, 15, 21, 23, 26)).toBe(0); // không chấm ngực
+    expect(boxOf("tran_uy", 0xd8dee4, 14, 21, 23, 23)).toBeGreaterThanOrEqual(2); // đinh tán
+    expect(boxOf("tran_uy", 0x6e5a3a, 8, 13, 18, 22)).toBeGreaterThanOrEqual(6); // cầu vai trái
+    expect(count(moi("tran_uy"), 0xffffff, [12, 15])).toBe(2);
+  });
+});
+
+describe("Thủ môn bí cảnh Huyền Cơ tự làm (NPC-13)", () => {
+  it("gậy treo ĐÈN LỒNG bên phải, đèn KHÔNG bị mũ áo / tay áo che: thân vàng 5 x 6 có lõi sáng, nắp + đáy sẫm, tua đỏ", () => {
+    // thân đèn (vàng + lõi + đốm trắng) phủ kín hộp 5 x 6: bị lớp khác đè lên thì thiếu điểm
+    expect(
+      boxOf("thu_mon", 0xe8a838, 26, 30, 10, 15) +
+        boxOf("thu_mon", 0xffe9a0, 26, 30, 10, 15) +
+        boxOf("thu_mon", 0xffffff, 26, 30, 10, 15),
+    ).toBe(30);
+    expect(boxOf("thu_mon", 0xffe9a0, 27, 29, 11, 14)).toBeGreaterThanOrEqual(10);
+    expect(boxOf("thu_mon", 0x3d2e28, 26, 30, 9, 9)).toBe(5);
+    expect(boxOf("thu_mon", 0x3d2e28, 26, 30, 16, 16)).toBe(5);
+    expect(boxOf("thu_mon", 0xc03030, 26, 30, 17, 20)).toBeGreaterThanOrEqual(4);
+    expect(boxOf("thu_mon", WOOD, 30, 34, 7, 36)).toBeGreaterThanOrEqual(25);
+  });
+
+  it("trùm MŨ ÁO lam có chóp (không thấy búi tóc / trâm), râu bạc dài, ngọc phù lam trước ngực", () => {
+    // 0x315d78 = áo lam 0x3a6f8f làm tối 0,84 (vòm mũ)
+    expect(boxOf("thu_mon", 0x315d78, 10, 26, 2, 12)).toBeGreaterThanOrEqual(40);
+    expect(boxOf("thu_mon", 0xc9a24a, 13, 23, 2, 9)).toBe(0); // không còn vòng vàng của búi tóc
+    expect(boxOf("thu_mon", HAIR, 14, 22, 20, 26)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("thu_mon", 0x7fe0f0, 16, 20, 28, 32)).toBe(8);
+    expect(boxOf("thu_mon", 0xffffff, 13, 23, 12, 15)).toBe(2); // hai mắt có đốm sáng (đốm trắng của lõi đèn nằm ngoài vùng mặt)
+  });
+});
+
+describe("ba NPC Vọng Sương tự làm (NPC-07 / 08 / 09): dùng lại đạo cụ đã có, khác đầu và chi tiết", () => {
+  it("Trạm trưởng (NPC-07): khăn nho sinh sẫm có đai + dải lam bên trái, râu bạc ngắn, đèn lồng nguyên vẹn", () => {
+    expect(boxOf("tram_truong", 0x2b2623, 13, 22, 2, 8)).toBeGreaterThanOrEqual(30);
+    expect(boxOf("tram_truong", 0x6a8ab0, 6, 23, 8, 12)).toBeGreaterThanOrEqual(14);
+    expect(boxOf("tram_truong", 0x6a8ab0, 6, 11, 9, 12)).toBeGreaterThanOrEqual(4); // dải buông bên trái
+    expect(boxOf("tram_truong", HAIR, 14, 22, 22, 27)).toBe(0); // râu ngắn, không chấm ngực
+    expect(boxOf("tram_truong", HAIR, 14, 22, 17, 20)).toBeGreaterThanOrEqual(10);
+    expect(
+      boxOf("tram_truong", 0xe8a838, 26, 30, 10, 15) +
+        boxOf("tram_truong", 0xffe9a0, 26, 30, 10, 15) +
+        boxOf("tram_truong", 0xffffff, 26, 30, 10, 15),
+    ).toBe(30);
+  });
+
+  it("Lái buôn (NPC-08): nón lá rộng vành (rộng hơn đầu, chóp nhọn), tóc râu hoa râm, vẫn có khung gùi + xâu tiền", () => {
+    const hat = (y: number) =>
+      boxOf("lai_buon_suong", 0xd9c079, 4, 31, y, y) +
+      boxOf("lai_buon_suong", 0xbfa35c, 4, 31, y, y) +
+      boxOf("lai_buon_suong", 0xa58a48, 4, 31, y, y);
+    expect(hat(9)).toBeGreaterThanOrEqual(18); // vành rộng hơn đầu (đầu rộng ~13)
+    expect(hat(4)).toBeLessThanOrEqual(8); // chóp nhọn
+    expect(boxOf("lai_buon_suong", 0x8a7440, 5, 31, 10, 10)).toBeGreaterThanOrEqual(20);
+    expect(boxOf("lai_buon_suong", 0x8a8f99, 13, 23, 16, 21)).toBeGreaterThanOrEqual(10);
+    expect(boxOf("lai_buon_suong", 0x9c6d44, 2, 9, 18, 25)).toBeGreaterThanOrEqual(10);
+    expect(boxOf("lai_buon_suong", 0xe8c25a, 24, 28, 31, 35)).toBe(0); // xâu tiền giữ màu đồng chung 0xe6c365, không theo viền áo
+    expect(boxOf("lai_buon_suong", 0xe6c365, 24, 28, 31, 35)).toBeGreaterThanOrEqual(6);
+  });
+
+  it("Thợ rèn (NPC-09): khăn ĐỎ trùm đầu thắt nút bên trái, râu nâu ngắn, da sạm, tạp dề đen, búa sắt", () => {
+    expect(boxOf("tho_ren_suong", 0xb0452f, 8, 25, 3, 12)).toBeGreaterThanOrEqual(40);
+    expect(boxOf("tho_ren_suong", 0xb0452f, 7, 11, 7, 12)).toBeGreaterThanOrEqual(4); // nút + đuôi khăn
+    expect(boxOf("tho_ren_suong", 0x4a3f38, 14, 22, 16, 21)).toBeGreaterThanOrEqual(10);
+    expect(count(moi("tho_ren_suong"), 0xd9aa80)).toBeGreaterThanOrEqual(25);
+    expect(boxOf("tho_ren_suong", 0x3a3028, 13, 23, 21, 35)).toBeGreaterThanOrEqual(40);
+    expect(boxOf("tho_ren_suong", 0x6e737b, 26, 34, 9, 15)).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe("ba NPC Hàn Vân tự làm (NPC-10 / 11 / 12): đồ chống rét, khác đầu với NPC cùng nghề ở trạm khác", () => {
+  it("Trạm trưởng (NPC-10): mũ lông xanh thẫm, vành lông trắng dày ngang trán + chỏm lông, râu bạc ngắn, đèn lồng nguyên vẹn", () => {
+    expect(boxOf("tram_truong_han", 0x2a4468, 11, 25, 3, 9)).toBeGreaterThanOrEqual(30);
+    expect(boxOf("tram_truong_han", 0xf2f6fa, 9, 26, 9, 11)).toBeGreaterThanOrEqual(18);
+    expect(boxOf("tram_truong_han", 0xf2f6fa, 16, 20, 2, 5)).toBeGreaterThanOrEqual(5); // chỏm lông
+    expect(boxOf("tram_truong_han", 0xe6ecf2, 14, 22, 22, 27)).toBe(0); // râu ngắn
+    expect(
+      boxOf("tram_truong_han", 0xe8a838, 26, 30, 10, 15) +
+        boxOf("tram_truong_han", 0xffe9a0, 26, 30, 10, 15) +
+        boxOf("tram_truong_han", 0xffffff, 26, 30, 10, 15),
+    ).toBe(30);
+  });
+
+  it("Lái buôn (NPC-11): mũ da che tai (hai tai mũ buông tới vai, chóp lông), mặt NHẴN không ria, vẫn có khung gùi", () => {
+    expect(boxOf("lai_buon_han", 0x7a5a3a, 9, 11, 10, 17)).toBeGreaterThanOrEqual(16); // tai mũ trái
+    expect(boxOf("lai_buon_han", 0xe8e0d0, 9, 11, 18, 19)).toBeGreaterThanOrEqual(4); // chóp lông
+    expect(boxOf("lai_buon_han", 0xe8e0d0, 11, 24, 9, 10)).toBeGreaterThanOrEqual(20);
+    expect(boxOf("lai_buon_han", 0x4a4f5c, 14, 22, 16, 24)).toBe(0); // không ria, không râu
+    expect(boxOf("lai_buon_han", 0xb9725f, 16, 19, 17, 17)).toBe(2); // có miệng
+    expect(boxOf("lai_buon_han", 0x9c6d44, 2, 9, 18, 25)).toBeGreaterThanOrEqual(10);
+  });
+
+  it("Thợ rèn (NPC-12): khăn choàng lam trùm đầu PHỦ HAI VAI (rộng dần xuống vai), râu xám ngắn, tạp dề xám thép, búa", () => {
+    expect(boxOf("tho_ren_han", 0x6a8ab0, 10, 26, 3, 12)).toBeGreaterThanOrEqual(40);
+    // vạt trái ở hàng vai (19-20) nằm NGOÀI bề rộng đầu (x < 11)
+    expect(boxOf("tho_ren_han", 0x6a8ab0, 5, 10, 17, 21)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("tho_ren_han", 0xa4adb8, 14, 22, 16, 21)).toBeGreaterThanOrEqual(10);
+    expect(boxOf("tho_ren_han", 0x3a4a5a, 13, 23, 21, 35)).toBeGreaterThanOrEqual(40);
+    expect(boxOf("tho_ren_han", 0x6e737b, 26, 34, 9, 15)).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe("NPC ở trang duyệt (docs/art/tu-lam)", () => {
+  it.each(CASES)(
+    "%s: T.png là MỘT khung 36x42 của bản tự làm; manifest khai chữ T, co_goc [36, 42], so_khung 1, chú thích <= 200 ký tự",
+    (id, ma) => {
+      const t = decode(fs.readFileSync(path.join(outDir, ma, "T.png")));
+      expect(sha(t)).toBe(sha(moi(id)));
+      const made = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
+        ma: Record<string, { phuong_an: Record<string, unknown>[] }>;
+      };
+      expect(Object.keys(made.ma[ma]!)).toEqual(["phuong_an"]);
+      expect(made.ma[ma]!.phuong_an).toHaveLength(1);
+      expect(made.ma[ma]!.phuong_an[0]).toMatchObject({
+        chu: "T",
+        anh: `${ma}/T.png`,
+        co_goc: [36, 42],
+        so_khung: 1,
+      });
+      expect(made.ma[ma]!.phuong_an[0]!.ngay).toMatch(/^2026-\d\d-\d\d$/);
+      expect(String(made.ma[ma]!.phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
+    },
+  );
+
+  it.each(CASES)(
+    "%s: tệp TRONG REPO khớp bản sinh từng byte (sửa hình thì chạy lại `node client/scripts/gen-assets.mjs --tu-lam`)",
+    (_id, ma) => {
+      const read = (dir: string) =>
+        (
+          JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8")) as {
+            ma: Record<string, unknown>;
+          }
+        ).ma[ma];
+      expect(read(REPO_TU_LAM)).toBeDefined();
+      expect(read(REPO_TU_LAM)).toEqual(read(outDir));
+      expect(
+        fs
+          .readFileSync(path.join(REPO_TU_LAM, ma, "T.png"))
+          .equals(fs.readFileSync(path.join(outDir, ma, "T.png"))),
+      ).toBe(true);
+    },
+  );
+});
