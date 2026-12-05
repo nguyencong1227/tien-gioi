@@ -1,6 +1,19 @@
 {
   "phien_ban": 1,
   "ma": {
+    "NPC-01": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-01/T.png",
+          "chu_thich": "lão trưởng trấn 36x42: áo khoác nâu nẹp vàng lộ áo trong, gấu áo lượn, đai có vòng ngọc bội, tóc búi + mày + râu bạc dài, chống trượng gỗ đầu ngọc; viền tối, ba tông (cùng phong cách NV-01)",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {

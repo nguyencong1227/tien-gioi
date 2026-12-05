@@ -3903,7 +3903,14 @@ const NHAN_VAT_MAU = { key: "me", ma: "NV-01", robe: 0xf0ece1, trim: 0x2b6e8f, h
 /** NPC đã có bản tự làm chờ duyệt (#1826 lát c): id trong game -> mã ở trang duyệt + bảng màu (cùng nghĩa với `cfg` của `drawNpcSprite`). */
 const NPC_TU_LAM = {
   // Trưởng trấn Lạc Hà: lão nhân áo nâu viền vàng, tóc bạc búi, mày bạc, râu dài, chống trượng gỗ đầu ngọc
-  truong_tran: { ma: "NPC-01", robe: 0x7a5c3e, trim: 0xe6c365, hair: 0xd8d2c5 },
+  truong_tran: {
+    ma: "NPC-01",
+    robe: 0x7a5c3e,
+    trim: 0xe6c365,
+    hair: 0xd8d2c5,
+    chu_thich:
+      "lão trưởng trấn 36x42: áo khoác nâu nẹp vàng lộ áo trong, gấu áo lượn, đai có vòng ngọc bội, tóc búi + mày + râu bạc dài, chống trượng gỗ đầu ngọc; viền tối, ba tông (cùng phong cách NV-01)",
+  },
 };
 
 /**
@@ -3935,12 +3942,20 @@ function drawNpcSpriteTuLam(id) {
   }
 
   // Áo khoác ngoài: vai ngang, vạt xoè, nửa phải trong bóng; áo trong sáng hơn lộ ở giữa, nẹp vàng chạy dọc hai mép
-  quad(s, 11, 19, 25, 19, 28, 36, 8, 36, robe);
-  quad(s, 23, 19, 25, 19, 28, 36, 24, 36, robeD);
-  quad(s, 15, 19, 21, 19, 22, 35, 14, 35, robeL);
-  s.line(15, 19.4, 14, 35, trim, 1.2);
-  s.line(21, 19.4, 22, 35, trimD, 1.2);
-  s.rect(8, 35, 21, 1, robeDD);
+  // (nit của A: thân dưới không còn hộp vuông: eo thắt nhẹ ở đai, vạt xoè ra, gấu áo LƯỢN cong lên hai bên)
+  quad(s, 11, 19, 25, 19, 24, 26, 12, 26, robe);
+  quad(s, 12, 26, 24, 26, 28, 34, 8, 34, robe);
+  s.ellipse(18, 34, 10, 2.6, robe);
+  quad(s, 23, 19, 25, 19, 24, 26, 22.6, 26, robeD);
+  quad(s, 22.6, 26, 24, 26, 28, 34, 24, 35, robeD);
+  quad(s, 15, 19, 21, 19, 22, 36, 14, 36, robeL);
+  s.line(15, 19.4, 14, 36, trim, 1.2);
+  s.line(21, 19.4, 22, 36, trimD, 1.2);
+  // viền gấu theo đường cong của gấu áo
+  for (let x = 8; x <= 28; x++) {
+    const t = (x - 18) / 10;
+    s.set(x, Math.round(36.4 - t * t * 2.6), robeDD);
+  }
   // nếp vạt
   s.line(11, 28, 10, 34, robeD, 1);
   s.line(25.4, 27, 26.4, 34, robeDD, 1);
@@ -3948,13 +3963,16 @@ function drawNpcSpriteTuLam(id) {
   s.tri(15, 19, 21, 19, 18, 22.6, SKIN_D);
   s.rect(11, 26, 15, 2, GOLD);
   s.rect(11, 27, 15, 1, shadeHex(GOLD, 0.78));
-  s.rect(17, 25, 3, 4, 0x8fd6b4);
-  s.set(17, 25, 0xdff7ea);
-  s.rect(21, 28, 1, 4, trimD);
-  s.rect(20, 32, 3, 2, 0x8fd6b4);
+  // khoá đai vàng nhỏ; ngọc bội (nit của A: không còn là một cục): dây mảnh + VÒNG ngọc rỗng giữa + tua đỏ
+  s.rect(17, 26, 2, 2, shadeHex(GOLD, 1.35));
+  s.rect(21, 28, 1, 2, trimD);
+  s.rect(20, 30, 3, 3, 0x8fd6b4);
+  s.set(21, 31, robe);
+  s.set(20, 30, 0xdff7ea);
+  s.rect(21, 33, 1, 2, 0xa8322c);
 
   // Trượng gỗ đầu ngọc (bên phải người xem, sau bàn tay): thân có vân sáng, đầu trượng uốn ôm viên ngọc vàng
-  s.line(30, 10, 30, 37, WOOD, 2);
+  s.line(30, 10, 30, 36, WOOD, 2);
   s.line(29.4, 12, 29.4, 36, shadeHex(WOOD, 1.35), 0.8);
   s.circle(30, 7, 3.4, WOOD);
   s.circle(30, 7, 2.4, 0xffe08a);
@@ -8356,6 +8374,7 @@ const TU_LAM_NGAY = {
   "Q-03": "2026-12-05",
   "NV-01": "2026-12-05",
   "NV-02": "2026-12-05",
+  "NPC-01": "2026-12-05",
 };
 /** Nhân vật người chơi tự làm ở trang duyệt: cùng hàm vẽ, cùng màu mẫu; `nu` bật các nét của dáng nữ. */
 const NHAN_VAT_TU_LAM = [
@@ -8437,6 +8456,26 @@ if (tuLam >= 0) {
           chu_thich: v.chu_thich,
           co_goc: [w, h],
           so_khung: frames.length,
+          ngay: TU_LAM_NGAY[v.ma],
+        },
+      ],
+    };
+  }
+  // NPC tự làm: đứng yên MỘT khung cỡ thật (NPC không có hoạt ảnh), cùng cỡ với `hien-tai.png` của thẻ
+  for (const id of Object.keys(NPC_TU_LAM)) {
+    const v = NPC_TU_LAM[id];
+    const f = drawNpcSpriteTuLam(id);
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), f.toPNG());
+    manifest.ma[v.ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [f.w, f.h],
+          so_khung: 1,
           ngay: TU_LAM_NGAY[v.ma],
         },
       ],

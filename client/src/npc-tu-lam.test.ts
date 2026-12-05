@@ -1,0 +1,227 @@
+// NPC TỰ LÀM (#1826 lát c; QUYET_DINH_M3 mục 78 / 79): `drawNpcSpriteTuLam` ở `client/scripts/gen-assets.mjs` phải giữ cỡ khung 36x42 và đường chân của `drawNpcSprite`
+// (thay được mà không sửa logic), chỉ vào TRANG DUYỆT (`docs/art/tu-lam/<mã>/T.png`), CHƯA vào `atlas.png` khi người dùng chưa tick. Mẫu đầu: Trưởng trấn Lạc Hà (NPC-01).
+// Test chạy `--xem-thu-tu-lam` / `--tu-lam` rồi giải mã PNG.
+import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import zlib from "node:zlib";
+import { beforeAll, describe, expect, it } from "vitest";
+
+interface Img {
+  w: number;
+  h: number;
+  data: Uint8Array;
+}
+/** Giải mã PNG RGBA 8 bit, bộ lọc None (đúng bộ mã hoá của `gen-assets.mjs`). */
+function decode(b: Buffer): Img {
+  const idat: Buffer[] = [];
+  for (let off = 8; off < b.length;) {
+    const len = b.readUInt32BE(off);
+    if (b.toString("ascii", off + 4, off + 8) === "IDAT")
+      idat.push(b.subarray(off + 8, off + 8 + len));
+    off += 12 + len;
+  }
+  const w = b.readUInt32BE(16);
+  const h = b.readUInt32BE(20);
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const data = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) raw.copy(data, y * w * 4, y * (w * 4 + 1) + 1, (y + 1) * (w * 4 + 1));
+  return { w, h, data };
+}
+const sha = (p: Img) => crypto.createHash("sha256").update(p.data).digest("hex");
+const SCRIPT = fileURLToPath(new URL("../scripts/gen-assets.mjs", import.meta.url));
+const SCRIPT_TEXT = fs.readFileSync(SCRIPT, "utf-8");
+const ASSETS = fileURLToPath(new URL("../public/assets/", import.meta.url));
+const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
+
+const solid = (p: Img, x: number, y: number) => p.data[(y * p.w + x) * 4 + 3] === 255;
+const hexAt = (p: Img, x: number, y: number) => {
+  const i = (y * p.w + x) * 4;
+  return (p.data[i]! << 16) | (p.data[i + 1]! << 8) | p.data[i + 2]!;
+};
+function count(p: Img, hex: number, rows?: [number, number]): number {
+  let n = 0;
+  for (let y = rows?.[0] ?? 0; y <= (rows?.[1] ?? p.h - 1); y++)
+    for (let x = 0; x < p.w; x++) if (solid(p, x, y) && hexAt(p, x, y) === hex) n++;
+  return n;
+}
+function bottomRow(p: Img): number {
+  for (let y = p.h - 1; y >= 0; y--) for (let x = 0; x < p.w; x++) if (solid(p, x, y)) return y;
+  return -1;
+}
+
+const OUT = 0x241c18;
+const HAIR = 0xd8d2c5;
+const JADE = 0x8fd6b4;
+const WOOD = 0x5c3d24;
+/** NPC đã có bản tự làm: id trong game -> mã trang duyệt (thêm NPC ở `NPC_TU_LAM` thì thêm dòng ở đây). */
+const CASES = [["truong_tran", "NPC-01"]] as const;
+
+let img: Record<string, Img>;
+let outDir: string;
+beforeAll(() => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-npc-"));
+  outDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-npc-out-"));
+  execFileSync(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir], { stdio: "pipe" });
+  execFileSync(process.execPath, [SCRIPT, "--tu-lam", outDir], { stdio: "pipe" });
+  img = {};
+  for (const f of fs.readdirSync(dir))
+    if (f.startsWith("npc-"))
+      img[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
+  fs.rmSync(dir, { recursive: true, force: true });
+  return () => fs.rmSync(outDir, { recursive: true, force: true });
+}, 60000);
+
+const cu = (id: string) => img[`npc-cu-${id}`]!;
+const moi = (id: string) => img[`npc-moi-${id}`]!;
+function tones(p: Img): number {
+  const s = new Set<number>();
+  for (let y = 0; y < p.h; y++)
+    for (let x = 0; x < p.w; x++) if (solid(p, x, y)) s.add(hexAt(p, x, y));
+  return s.size;
+}
+/** Hàng đặc thấp nhất của một cột (-1 nếu cột trống). */
+function colBottom(p: Img, x: number): number {
+  for (let y = p.h - 1; y >= 0; y--) if (solid(p, x, y)) return y;
+  return -1;
+}
+
+describe("NPC tự làm: khung chung", () => {
+  it("bảng CASES khớp NPC_TU_LAM trong gen-assets.mjs (thêm NPC mà quên ca canh thì đỏ)", () => {
+    const block = /const NPC_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
+    expect(block, "không thấy NPC_TU_LAM").not.toBeNull();
+    const ids = [...block![1]!.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
+    const mas = [...block![1]!.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
+    expect(ids.map((id, i) => [id, mas[i]])).toEqual(CASES.map((c) => [...c]));
+  });
+
+  it.each(CASES)(
+    "%s: 36x42 như bản đang dùng, đường chân lệch tối đa 2 px (viền), không chạm mép khung",
+    (id) => {
+      const p = moi(id);
+      expect([p.w, p.h]).toEqual([36, 42]);
+      expect([cu(id).w, cu(id).h]).toEqual([36, 42]);
+      expect(Math.abs(bottomRow(p) - bottomRow(cu(id)))).toBeLessThanOrEqual(2);
+      for (let y = 0; y < p.h; y++)
+        expect(solid(p, 0, y) || solid(p, p.w - 1, y), `hàng ${y}`).toBe(false);
+      for (let x = 0; x < p.w; x++)
+        expect(solid(p, x, 0) || solid(p, x, p.h - 1), `cột ${x}`).toBe(false);
+    },
+  );
+
+  it.each(CASES)("%s: có viền tối bao quanh, nhiều tông hơn bản cũ, khác hẳn bản cũ", (id) => {
+    expect(count(moi(id), OUT)).toBeGreaterThan(100);
+    expect(tones(moi(id))).toBeGreaterThanOrEqual(tones(cu(id)) + 5);
+    expect(sha(moi(id))).not.toBe(sha(cu(id)));
+  });
+
+  it.each(CASES)(
+    "%s: CHƯA thay hình thật: khung `npc-<id>` trong atlas.png vẫn là bản đang dùng",
+    (id) => {
+      const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
+        frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+      };
+      const sheet = decode(fs.readFileSync(path.join(ASSETS, "atlas.png")));
+      const f = atlas.frames[`npc-${id}`]!.frame;
+      const data = new Uint8Array(f.w * f.h * 4);
+      for (let y = 0; y < f.h; y++) {
+        const src = ((f.y + y) * sheet.w + f.x) * 4;
+        data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
+      }
+      const cut = { w: f.w, h: f.h, data };
+      expect(sha(cut)).toBe(sha(cu(id)));
+      expect(sha(cut)).not.toBe(sha(moi(id)));
+      const build = /function buildAtlas\(\) \{[\s\S]*?\n\}\n/.exec(SCRIPT_TEXT);
+      expect(build![0]).not.toMatch(/drawNpcSpriteTuLam/);
+    },
+  );
+});
+
+describe("Trưởng trấn Lạc Hà tự làm (NPC-01)", () => {
+  const p = () => moi("truong_tran");
+
+  it("mặt lão nhân: hai mắt có đốm sáng, râu bạc dài chấm ngực (hàng 17-26)", () => {
+    expect(count(p(), 0xffffff, [12, 15])).toBe(2);
+    expect(count(p(), HAIR, [17, 26])).toBeGreaterThanOrEqual(15);
+    // râu nằm GIỮA thân, không phải tóc mai hai bên
+    let mid = 0;
+    for (let y = 20; y <= 25; y++)
+      for (let x = 15; x <= 21; x++) if (hexAt(p(), x, y) === HAIR) mid++;
+    expect(mid).toBeGreaterThanOrEqual(6);
+  });
+
+  it("chống trượng gỗ bên phải, đầu trượng có ngọc vàng; trượng không thò xuống dưới đường chân", () => {
+    let wood = 0;
+    for (let y = 0; y < 42; y++)
+      for (let x = 28; x < 36; x++) if (solid(p(), x, y) && hexAt(p(), x, y) === WOOD) wood++;
+    expect(wood).toBeGreaterThanOrEqual(40);
+    expect(count(p(), 0xffe08a, [3, 10])).toBeGreaterThanOrEqual(8);
+    expect(colBottom(p(), 30)).toBeLessThanOrEqual(colBottom(p(), 14));
+  });
+
+  it("ngọc bội là VÒNG ngọc rỗng giữa treo dây (nit của A: không phải một cục)", () => {
+    const n = count(p(), JADE);
+    expect(n).toBeGreaterThanOrEqual(5);
+    expect(n).toBeLessThanOrEqual(8);
+    expect(hexAt(p(), 21, 31)).not.toBe(JADE);
+    for (const [x, y] of [
+      [21, 30],
+      [20, 31],
+      [22, 31],
+      [21, 32],
+    ] as const)
+      expect(hexAt(p(), x, y), `${x},${y}`).toBe(JADE);
+  });
+
+  it("gấu áo LƯỢN (nit của A: thân dưới không hộp vuông): mép gấu cao hơn giữa gấu ít nhất 2 px, góc đáy không đặc", () => {
+    expect(colBottom(p(), 12) - colBottom(p(), 7)).toBeGreaterThanOrEqual(2);
+    // góc dưới trái của khung thân KHÔNG đặc (bản hộp vuông có đáy phẳng kéo tới mép), còn giữa gấu thì đặc
+    expect(solid(p(), 7, 36)).toBe(false);
+    expect(solid(p(), 12, 36)).toBe(true);
+  });
+});
+
+describe("NPC ở trang duyệt (docs/art/tu-lam)", () => {
+  it.each(CASES)(
+    "%s: T.png là MỘT khung 36x42 của bản tự làm; manifest khai chữ T, co_goc [36, 42], so_khung 1, chú thích <= 200 ký tự",
+    (id, ma) => {
+      const t = decode(fs.readFileSync(path.join(outDir, ma, "T.png")));
+      expect(sha(t)).toBe(sha(moi(id)));
+      const made = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
+        ma: Record<string, { phuong_an: Record<string, unknown>[] }>;
+      };
+      expect(Object.keys(made.ma[ma]!)).toEqual(["phuong_an"]);
+      expect(made.ma[ma]!.phuong_an).toHaveLength(1);
+      expect(made.ma[ma]!.phuong_an[0]).toMatchObject({
+        chu: "T",
+        anh: `${ma}/T.png`,
+        co_goc: [36, 42],
+        so_khung: 1,
+      });
+      expect(made.ma[ma]!.phuong_an[0]!.ngay).toMatch(/^2026-\d\d-\d\d$/);
+      expect(String(made.ma[ma]!.phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
+    },
+  );
+
+  it.each(CASES)(
+    "%s: tệp TRONG REPO khớp bản sinh từng byte (sửa hình thì chạy lại `node client/scripts/gen-assets.mjs --tu-lam`)",
+    (_id, ma) => {
+      const read = (dir: string) =>
+        (
+          JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8")) as {
+            ma: Record<string, unknown>;
+          }
+        ).ma[ma];
+      expect(read(REPO_TU_LAM)).toBeDefined();
+      expect(read(REPO_TU_LAM)).toEqual(read(outDir));
+      expect(
+        fs
+          .readFileSync(path.join(REPO_TU_LAM, ma, "T.png"))
+          .equals(fs.readFileSync(path.join(outDir, ma, "T.png"))),
+      ).toBe(true);
+    },
+  );
+});
