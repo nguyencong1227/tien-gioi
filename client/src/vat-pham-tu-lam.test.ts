@@ -1414,11 +1414,26 @@ describe("đan dược tự làm: phân biệt LOẠI bằng dáng, phân biệt
     ["kinh_chi_dan", 2],
     ["duong_anh_dan", 3],
   ] as const)(
-    "%s: ngọn lửa luyện trên đỉnh + đúng %i mũi tên lên vàng (đếm theo cột giữa)",
+    "%s: VÀNH LỬA ba lưỡi THẤP ôm nửa trên viên đan (không còn một ngọn lửa cao dựng giữa đỉnh như bấc đèn) + đúng %i mũi tên lên vàng (đếm theo cột giữa)",
     (id, tier) => {
       const p = moi(id);
-      expect(count(p, 0xff8a2a, [1, 8])).toBeGreaterThanOrEqual(8);
-      expect(count(p, 0xffe27a, [3, 8])).toBeGreaterThanOrEqual(3);
+      const LUA = 0xff8a2a;
+      expect(count(p, LUA, [4, 12])).toBeGreaterThanOrEqual(10);
+      expect(count(p, 0xffe27a, [5, 9])).toBeGreaterThanOrEqual(3);
+      // THẤP: không có lửa ở hàng 0..3 (bản đầu ngọn lửa lên tới hàng 2); lưỡi giữa chỉ nhô 3-5 hàng trên đỉnh viên đan
+      expect(count(p, LUA, [0, 3])).toBe(0);
+      expect(count(p, 0xffe27a, [0, 3])).toBe(0);
+      // BA lưỡi: lửa có ở cả bên trái (cột <= 8), giữa (cột 11..13) và bên phải (cột >= 15), hai lưỡi bên thấp hơn lưỡi giữa
+      const dinh = (x0: number, x1: number) => {
+        for (let y = 0; y < 24; y++)
+          for (let x = x0; x <= x1; x++) if (solid(p, x, y) && hexAt(p, x, y) === LUA) return y;
+        return 99;
+      };
+      expect(dinh(11, 13)).toBeLessThanOrEqual(6);
+      expect(dinh(4, 8)).toBeGreaterThan(dinh(11, 13));
+      expect(dinh(15, 19)).toBeGreaterThan(dinh(11, 13));
+      expect(dinh(4, 8)).toBeLessThanOrEqual(10);
+      expect(dinh(15, 19)).toBeLessThanOrEqual(10);
       let tips = 0;
       for (let y = 9; y < 23; y++) if (solid(p, 12, y) && hexAt(p, 12, y) === 0xfff3b0) tips++;
       expect(tips).toBe(tier);

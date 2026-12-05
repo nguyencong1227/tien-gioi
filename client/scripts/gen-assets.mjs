@@ -6497,17 +6497,17 @@ const VAT_PHAM_TU_LAM = {
   dot_pha_dan: {
     ma: "VP-008",
     chu_thich:
-      "đan hộ đạo bậc 1 24x24: viên đan cam bốn tông, ngọn lửa luyện trên đỉnh, MỘT mũi tên lên vàng; viền tối",
+      "đan hộ đạo bậc 1 24x24: viên đan cam bốn tông, vành lửa ba lưỡi thấp ôm nửa trên, MỘT mũi tên lên vàng; viền tối",
   },
   kinh_chi_dan: {
     ma: "VP-009",
     chu_thich:
-      "đan hộ đạo bậc 2 24x24: viên đan đỏ gạch bốn tông, ngọn lửa luyện trên đỉnh, HAI mũi tên lên vàng; viền tối",
+      "đan hộ đạo bậc 2 24x24: viên đan đỏ gạch bốn tông, vành lửa ba lưỡi thấp ôm nửa trên, HAI mũi tên lên vàng; viền tối",
   },
   duong_anh_dan: {
     ma: "VP-010",
     chu_thich:
-      "đan hộ đạo bậc 3 24x24: viên đan tím bốn tông, ngọn lửa luyện trên đỉnh, BA mũi tên lên vàng; viền tối",
+      "đan hộ đạo bậc 3 24x24: viên đan tím bốn tông, vành lửa ba lưỡi thấp ôm nửa trên, BA mũi tên lên vàng; viền tối",
   },
   phu_hoa_dan: {
     ma: "VP-011",
@@ -7781,15 +7781,19 @@ function drawItemIconTuLam(id) {
     s.set(8, 12, 0xffffff);
     s.set(9, 6, 0xffffff);
   } else if (id === "dot_pha_dan" || id === "kinh_chi_dan" || id === "duong_anh_dan") {
-    // Đan hộ đạo: viên đan có NGỌN LỬA luyện trên đỉnh; số mũi tên lên vàng = bậc (1 Luyện Khí, 2 Trúc Cơ, 3 Kim Đan) như hình đang dùng, nay có khối bốn tông
+    // Đan hộ đạo: viên đan còn LỬA LUYỆN ôm quanh nửa trên; số mũi tên lên vàng = bậc (1 Luyện Khí, 2 Trúc Cơ, 3 Kim Đan) như hình đang dùng, nay có khối bốn tông
     const tier = id === "dot_pha_dan" ? 1 : id === "kinh_chi_dan" ? 2 : 3;
     const main = [0xe0953f, 0xc8503f, 0xa655a0][tier - 1];
     const dark = [0x9a5a1c, 0x7e2a20, 0x5e2a5a][tier - 1];
     ink = shadeHex(dark, 0.35);
-    s.tri(10, 7.6, 13.6, 7.6, 12.6, 1.6, 0xff8a2a);
-    s.ellipse(11.6, 6.6, 2, 2, 0xff8a2a);
-    s.tri(10.4, 7.6, 13.2, 7.6, 12.2, 3.6, 0xffe27a);
-    s.set(12, 6, 0xffffff);
+    // VÀNH LỬA ba lưỡi THẤP ôm nửa trên viên đan (lưỡi giữa cao 3-4 px, hai lưỡi bên ngả ra ngoài), vẽ TRƯỚC viên đan để gốc lửa khuất sau thân.
+    // (Bản đầu là MỘT ngọn lửa cao 6 px dựng giữa đỉnh: B soi đọc ra đèn dầu / bom có ngòi.)
+    s.tri(9.6, 9.6, 14, 9.6, 12, 4.4, 0xff8a2a);
+    s.tri(5.6, 12.4, 9.6, 9, 6.6, 6.4, 0xff8a2a);
+    s.tri(17.6, 12.4, 13.8, 9, 16.8, 6.4, 0xff8a2a);
+    s.tri(10.8, 9.6, 13.2, 9.6, 12, 6.4, 0xffe27a);
+    s.set(7, 9, 0xffe27a);
+    s.set(16, 9, 0xffe27a);
     cauTuLam(s, 11.5, 14.6, 6.4, [shadeHex(dark, 0.72), dark, main, shadeHex(main, 1.4)]);
     s.rect(7, 12, 2, 1, 0xffffff);
     const top = 13.6 - (tier - 1) * 1.5;
