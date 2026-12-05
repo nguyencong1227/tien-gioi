@@ -756,6 +756,7 @@ fi
       writeFileSync(logFile, "");
       const noTag = prod(["prune-images", "--yes"], { STUB_IMAGE_TAGS: TAGS });
       expect(noTag.code).not.toBe(0);
+      expect(noTag.out).toContain("KHÔNG dọn gì"); // lỗi rõ ràng, không phải chết ngẫu nhiên vì `set -e`
       expect(rmiCalls()).toEqual([]);
       setup();
       const bad = prod(["prune-images", "--all"], { STUB_IMAGE_TAGS: TAGS });
