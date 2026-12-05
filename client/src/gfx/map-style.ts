@@ -331,6 +331,15 @@ export function styleOf(mapId: string): MapStyle {
 export const DEFAULT_MAP_STYLE: MapStyle = DEFAULT_STYLE;
 
 /**
+ * Khoá kiểu thị giác của bản đồ `def` (#1136): bình thường là `def.id`; riêng ĐẤU TRƯỜNG chặn đường (`arena_<id>`, `MapDef.arenaFor`) mượn kiểu của bản đồ gốc
+ * (tint nền, ánh sáng, vignette, sương, thời tiết, mật độ trang trí) để vào đấu trường vẫn thấy cùng vùng (Hàn Vân trắng tuyết, Triều Khư sương xanh...) thay vì
+ * rơi về kiểu mặc định như mọi vùng. Chỉ mượn khi bản đồ gốc CÓ kiểu riêng; `arenaFor` lạ (kể cả "constructor") thì giữ `def.id`. Thuần dữ liệu: 0 byte gói tải.
+ */
+export function styleKeyOf(def: { readonly id: string; readonly arenaFor?: string }): string {
+  return def.arenaFor !== undefined && hasOwnStyle(def.arenaFor) ? def.arenaFor : def.id;
+}
+
+/**
  * Id kiểu để vẽ: bình thường là `mapId`; riêng ở chế độ gỡ lỗi (`?debug`) có thể xem trước kiểu của bản đồ KHÁC bằng `?style=<id>` (vd `han_van` khi bản đồ thứ tư
  * chưa có phòng). Id lạ (kể cả "constructor") hoặc thiếu `?debug` thì bỏ qua, giữ `mapId`: không ai đổi được diện mạo bản đồ thật của mình trên bản phát hành.
  */
