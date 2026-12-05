@@ -1050,8 +1050,14 @@ const KEEP_NL = [
 const KEEP_TL = [["bao_huyet_nguyet", 0x2a0f0c]] as const;
 /** Mã MỚI do Dev I cấp (VP-172 trở đi; chưa có thẻ ở `duyet.json`): manifest phải khai `doi_tuong` + `nhom` + `hien_tai`. */
 const MA_MOI = CASES.filter(([, ma]) => Number(ma.slice(3)) >= 172);
-/** Mã mới GIỮ dáng: nguyên liệu + vật phẩm cốt truyện đợt 2 (VP-172..201) và trang bị đợt 2 (VP-202..223); ba món khắc lại hình (nét cũ đọc ra chữ) có ca riêng. */
-const KHAC_LAI = ["am_binh_lenh", "phu_cot_long", "huyet_anh_ngoa"];
+/** Mã mới GIỮ dáng: nguyên liệu + vật phẩm cốt truyện đợt 2 (VP-172..201) và trang bị đợt 2 (VP-202..223); ba món khắc lại hình (nét cũ đọc ra chữ) và hai món sửa theo nit của B ở #1884 (tàn ảnh, vết kiếm chém) có ca riêng. */
+const KHAC_LAI = [
+  "am_binh_lenh",
+  "phu_cot_long",
+  "huyet_anh_ngoa",
+  "tan_anh_phach",
+  "manh_tan_bia_kiem_trach",
+];
 const KEEP_NL2 = MA_MOI.filter(
   ([id, ma]) => !KHAC_LAI.includes(id) && Number(ma.slice(3)) <= 223,
 ).map(([id, , ink]) => [id, ink] as const);
@@ -1251,6 +1257,56 @@ describe("nguyên liệu + vật phẩm cốt truyện đợt 2 tự làm (mã m
       ma: Record<string, { doi_tuong?: string }>;
     };
     expect(new Set(NL2.map(([, ma]) => m.ma[ma]!.doi_tuong)).size).toBe(30);
+  });
+  it("Tàn Ảnh Phách: giữ hạt phách của hình đang dùng, thêm lại hai TÀN ẢNH đặc tối dần lệch lên trái (hình đang dùng vẽ bán trong suốt, bản đầu bỏ mất), không tàn ảnh nào ở phía dưới-phải hạt", () => {
+    const p = moi("tan_anh_phach");
+    const INK = CASES.find(([id]) => id === "tan_anh_phach")![2];
+    const XA = 0x5f6a7e;
+    const GAN = 0x8590a4;
+    // hạt phách giữ nguyên: mọi điểm thân của hình đang dùng vẫn là thân
+    let cuBody = 0;
+    let moiBody = 0;
+    for (let y = 0; y < 24; y++)
+      for (let x = 0; x < 24; x++) {
+        const body = solid(p, x, y) && hexAt(p, x, y) !== INK;
+        if (oldBodyOf("tan_anh_phach", x, y)) {
+          expect(body, `${x},${y}`).toBe(true);
+          cuBody++;
+        }
+        if (body) moiBody++;
+        // tàn ảnh chỉ ở phía trên-trái tâm hạt (14, 13.6)
+        if (solid(p, x, y) && [XA, GAN].includes(hexAt(p, x, y)))
+          expect(x + y, `${x},${y}`).toBeLessThan(27);
+      }
+    expect(moiBody).toBeGreaterThanOrEqual(cuBody + 30);
+    // hai tàn ảnh đều thấy rõ, đĩa xa tối hơn đĩa gần; hình đang dùng không có điểm ĐẶC nào hai màu này
+    expect(count(p, XA)).toBeGreaterThanOrEqual(8);
+    expect(count(p, GAN)).toBeGreaterThanOrEqual(20);
+    // vành tối tách hai tàn ảnh: có điểm màu viền nằm GIỮA thân (bốn phía đều đặc)
+    let vanh = 0;
+    for (let y = 3; y <= 14; y++)
+      for (let x = 3; x <= 14; x++)
+        if (
+          hexAt(p, x, y) === INK &&
+          [XA, GAN].includes(hexAt(p, x - 1, y - 1)) &&
+          [XA, GAN].includes(hexAt(p, x + 1, y + 1))
+        )
+          vanh++;
+    expect(vanh).toBeGreaterThanOrEqual(3);
+  });
+  it("Mảnh tàn bia Đoạn Thiên: giữ dáng phiến bia, thêm VẾT KIẾM CHÉM chéo tám điểm sáng cắt qua các dòng khắc (tách khỏi Mảnh bia vực sâu cùng họ bia xám vạch ngang)", () => {
+    const p = moi("manh_tan_bia_kiem_trach");
+    const SANG = 0xe4ecf4;
+    for (let i = 0; i <= 7; i++) expect(hexAt(p, 16 - i, 10 + i), `vết ${i}`).toBe(SANG);
+    expect(count(cu("manh_tan_bia_kiem_trach"), SANG)).toBe(0);
+    // dáng phiến bia giữ nguyên từng điểm
+    const INK = CASES.find(([id]) => id === "manh_tan_bia_kiem_trach")![2];
+    for (let y = 0; y < 24; y++)
+      for (let x = 0; x < 24; x++) {
+        const body = solid(p, x, y) && hexAt(p, x, y) !== INK;
+        expect(body, `${x},${y}`).toBe(oldBodyOf("manh_tan_bia_kiem_trach", x, y));
+      }
+    expect(count(moi("manh_bia_vuc_sau"), SANG)).toBe(0);
   });
   it("Âm Binh Lệnh: GIỮ dáng thẻ đồng (thân = thân hình đang dùng), nhưng ba nét khắc đọc ra CHỮ (hai nét ngang 5 px + một nét dọc) được thay bằng ngọn giáo: mũi tam giác 1-3-5 + cán thẳng, không còn hai nét ngang song song", () => {
     const p = moi("am_binh_lenh");

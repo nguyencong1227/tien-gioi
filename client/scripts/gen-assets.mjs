@@ -6855,7 +6855,11 @@ for (const [id, [ma, , ten]] of MA_MOI_GIU_DANG) {
     chu_thich:
       id === "am_binh_lenh"
         ? "24x24: GIỮ dáng thẻ đồng gỉ xanh của hình đang dùng, thêm khối + viền tối 1 px; ba nét khắc (đọc ra chữ) thay bằng ngọn giáo dựng: mũi tam giác + cán thẳng"
-        : "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+        : id === "tan_anh_phach"
+          ? "24x24: GIỮ hạt phách của hình đang dùng, thêm khối + viền tối 1 px; hai tàn ảnh bán trong suốt vẽ lại thành hai đĩa ĐẶC tối dần lệch lên trái"
+          : id === "manh_tan_bia_kiem_trach"
+            ? "24x24: GIỮ dáng phiến bia của hình đang dùng, thêm khối + viền tối 1 px; thêm vết kiếm chém chéo cắt qua các dòng khắc"
+            : "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
   };
 }
 
@@ -7191,6 +7195,25 @@ function drawItemIconTuLam(id) {
       s.rect(3, 9, 3, 1, 0x68242d);
       s.rect(2, 13, 4, 1, 0x68242d);
       s.rect(3, 17, 2, 1, 0x68242d);
+    }
+    if (id === "tan_anh_phach") {
+      // Tàn Ảnh Phách: hình đang dùng có hai TÀN ẢNH bán trong suốt lệch lên trái (bị bỏ cùng quầng mờ nên bản đầu chỉ còn một hạt tròn, mất ý "ảnh dư": B soi ở #1884).
+      // Vẽ lại hai tàn ảnh bằng hai đĩa ĐẶC tối dần về phía xa (cùng tâm + bán kính với hình đang dùng), nằm SAU hạt phách.
+      const g = new Surface(24, 24);
+      // đĩa gần có vành tối (màu viền) ở chỗ đè lên đĩa xa, hạt phách có sẵn vành xám của hình đang dùng: đọc ra ba hình tròn chồng nhau, không phải một viên thuốc dài
+      g.circle(7.4, 8.4, 4.6, 0x5f6a7e);
+      g.circle(9.4, 10.4, 6.2, 0x2f3236);
+      g.circle(9.4, 10.4, 5.4, 0x8590a4);
+      g.blit(s, 0, 0);
+      s = g;
+    }
+    if (id === "manh_tan_bia_kiem_trach") {
+      // Mảnh tàn bia Đoạn Thiên: cùng họ "phiến bia xám có vạch ngang" với Mảnh bia vực sâu (B soi ở #1884) -> thêm VẾT KIẾM CHÉM chéo cắt qua bốn dòng khắc
+      // (vệt sáng từ trên-phải xuống dưới-trái, mép dưới vệt tối): bia của bãi kiếm, đọc khác hẳn bia rêu.
+      for (let i = 0; i <= 7; i++) {
+        s.set(16 - i, 10 + i, 0xe4ecf4);
+        s.set(16 - i, 11 + i, 0x4a525c);
+      }
     }
     if (id === "am_binh_lenh") {
       // Thẻ lệnh âm binh: hình đang dùng khắc ba nét (hai ngang một dọc) cho chữ "lệnh" đã mòn, ở 24 px đọc ra một CHỮ HÁN (quy tắc: không chữ Hán trên hình).
