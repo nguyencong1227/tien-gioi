@@ -1144,6 +1144,19 @@
         }
       ]
     },
+    "VP-084": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-084/T.png",
+          "chu_thich": "hài da hổ 24x24: thân vàng da hổ ba tông có vằn đen trên ống và bàn, miệng hài viền lông nâu, đế da; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "VP-085": {
       "phuong_an": [
         {
@@ -1151,6 +1164,19 @@
           "ten": "tự làm v1",
           "anh": "VP-085/T.png",
           "chu_thich": "bùa hổ hồn 24x24: thẻ gỗ nâu có hai tai hổ ở góc trên, ba vết vuốt vàng xiên (nét trừu tượng, không chữ), dây + tua đỏ; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-087": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-087/T.png",
+          "chu_thich": "hài vảy mãng 24x24: thân lục ba tông phủ vảy sáng so le, mũi nhọn dài như đầu rắn, miệng hài nẹp vàng; viền tối",
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
@@ -1261,6 +1287,19 @@
         }
       ]
     },
+    "VP-101": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-101/T.png",
+          "chu_thich": "hài lông sương 24x24: thân lam nhạt ba tông, miệng hài lông trắng xù, dải mây trắng lượn sóng dưới đế; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "VP-102": {
       "phuong_an": [
         {
@@ -1294,6 +1333,19 @@
           "ten": "tự làm v1",
           "anh": "VP-106/T.png",
           "chu_thich": "áo kết vảy giao 24x24: thân lam thẫm, vảy lam xếp dải chéo, gấu lượn sóng lam, nút đai hạt châu; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-107": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-107/T.png",
+          "chu_thich": "hài vảy giao 24x24: thân lam thẫm ba tông, vảy lam thưa, hai vây giao nhọn sau gót, miệng hài lam; viền tối",
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
@@ -1346,6 +1398,19 @@
           "ten": "tự làm v1",
           "anh": "VP-113/T.png",
           "chu_thich": "bùa lông vũ 24x24: thẻ thép, ba chữ V ngược vàng xếp tầng (nét trừu tượng, không chữ), hai lông vũ xám trắng cài hai bên; viền tối",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-114": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-114/T.png",
+          "chu_thich": "hài tuyết 24x24: thân lam băng ba tông, miệng hài lông dày hai tầng, dây buộc lam sẫm trên ống, đế dày có ba đinh băng; viền tối",
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"

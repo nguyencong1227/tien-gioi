@@ -73,6 +73,11 @@ const CASES = [
   ["han_vu_kiem", "VP-110", 0x1c3048],
   ["phong_nha_phu", "VP-113", 0x23262c],
   ["han_lang_bao", "VP-108", 0x1c2a44],
+  ["ho_bo_ngoa", "VP-084", 0x1f1810],
+  ["mang_hanh_ngoa", "VP-087", 0x16240f],
+  ["suong_van_ngoa", "VP-101", 0x1c2e38],
+  ["giao_anh_ngoa", "VP-107", 0x0c141c],
+  ["tuyet_hanh_ngoa", "VP-114", 0x1c2a44],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -565,6 +570,97 @@ describe("trang bị ba bộ Kim Đan + bộ Nguyên Anh tự làm (kiếm / ph�
     expect(n).toBeGreaterThanOrEqual(13);
     expect(count(p, 0xf6f0e2, [15, 17])).toBeGreaterThanOrEqual(4);
     expect(count(p, 0xffffff, [19, 20])).toBeGreaterThanOrEqual(6);
+  });
+});
+
+/** Cột đặc xa nhất bên phải / bên trái của hình (kể cả viền). */
+function extentX(p: Img): [number, number] {
+  let lo = p.w;
+  let hi = -1;
+  for (let y = 0; y < p.h; y++)
+    for (let x = 0; x < p.w; x++)
+      if (solid(p, x, y)) {
+        lo = Math.min(lo, x);
+        hi = Math.max(hi, x);
+      }
+  return [lo, hi];
+}
+const BOOTS = [
+  "ho_bo_ngoa",
+  "mang_hanh_ngoa",
+  "suong_van_ngoa",
+  "giao_anh_ngoa",
+  "tuyet_hanh_ngoa",
+] as const;
+
+describe("hài tự làm (năm đôi tới Nguyên Anh): cùng dáng nghiêng mũi hướng phải, mỗi đôi một điểm nhận diện", () => {
+  it.each(BOOTS)(
+    "%s: ống đứng bên TRÁI, mũi hài bên PHẢI ở nửa dưới (như bản đang dùng); góc trên-phải trống",
+    (id) => {
+      const p = moi(id);
+      expect(anyIn(p, 6, 2)).toBe(true);
+      expect(anyIn(p, 15, 13)).toBe(true);
+      for (let y = 0; y < 11; y++)
+        for (let x = 17; x < 24; x++) expect(solid(p, x, y), `${x},${y}`).toBe(false);
+    },
+  );
+  it("năm đôi là năm hình KHÁC nhau cả khi bỏ màu (so mặt nạ điểm đặc): không chỉ đổi bảng màu", () => {
+    const mask = (id: string) => {
+      const p = moi(id);
+      let m = "";
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) m += solid(p, x, y) ? "1" : "0";
+      return m;
+    };
+    expect(new Set(BOOTS.map(mask)).size).toBe(BOOTS.length);
+    // bản đang dùng thì năm đôi CÙNG một mặt nạ (chỉ đổi màu): đó là điều nhóm này sửa
+    const old = (id: string) => {
+      const p = cu(id);
+      let m = "";
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) m += solid(p, x, y) ? "1" : "0";
+      return m;
+    };
+    expect(new Set(BOOTS.map(old)).size).toBe(1);
+  });
+  it("Hổ Bộ Ngoa: vằn đen trên ống (ba vằn rời theo chiều dọc) và trên bàn", () => {
+    const p = moi("ho_bo_ngoa");
+    for (const y of [7, 10, 13])
+      expect(count(p, 0x241e20, [y, y + 1]), `vằn ${y}`).toBeGreaterThanOrEqual(3);
+    expect(count(p, 0x241e20, [9, 9])).toBe(0);
+    expect(count(p, 0x241e20, [15, 17])).toBeGreaterThanOrEqual(3);
+  });
+  it("Mãng Hành Ngoa: mũi NHỌN vươn xa hơn mọi đôi khác, vảy sáng phủ ống + bàn, nẹp vàng ở miệng", () => {
+    const p = moi("mang_hanh_ngoa");
+    for (const id of BOOTS)
+      if (id !== "mang_hanh_ngoa") expect(extentX(p)[1], id).toBeGreaterThan(extentX(moi(id))[1]);
+    expect(count(p, 0x86b46a, [6, 13])).toBeGreaterThanOrEqual(6);
+    expect(count(p, 0x86b46a, [15, 17])).toBeGreaterThanOrEqual(5);
+    expect(count(p, 0xffd34d, [3, 3])).toBeGreaterThanOrEqual(6);
+  });
+  it("Sương Vân Ngoa: miệng hài lông xù (mép trên so le hai hàng), đế là dải mây trắng dày hai hàng có mép dưới lượn", () => {
+    const p = moi("suong_van_ngoa");
+    expect(count(p, 0xffffff, [2, 2])).toBeGreaterThanOrEqual(4);
+    expect(count(p, 0xffffff, [3, 3])).toBeGreaterThanOrEqual(8);
+    expect(count(p, 0xffffff, [19, 19])).toBeGreaterThanOrEqual(12);
+    expect(count(p, 0xffffff, [21, 21])).toBe(4);
+  });
+  it("Giao Ảnh Ngoa: HAI vây lam chĩa ra SAU gót (vươn sang trái hơn mọi đôi khác), vảy lam thưa", () => {
+    const p = moi("giao_anh_ngoa");
+    for (const id of BOOTS)
+      if (id !== "giao_anh_ngoa") expect(extentX(p)[0], id).toBeLessThan(extentX(moi(id))[0]);
+    let fin = 0;
+    for (let y = 5; y <= 16; y++)
+      for (let x = 0; x < 8; x++) if (hexAt(p, x, y) === 0x6fc3e6 && solid(p, x, y)) fin++;
+    expect(fin).toBeGreaterThanOrEqual(5);
+    // hai vây rời nhau: hàng 11 phía sau gót không có lam
+    for (let x = 0; x < 7; x++)
+      expect(hexAt(p, x, 11) === 0x6fc3e6 && solid(p, x, 11), `${x}`).toBe(false);
+  });
+  it("Tuyết Hành Ngoa: miệng hài lông DÀY (ba hàng, rộng hơn ống), ba nút dây buộc lam sẫm, ba đinh băng dưới đế", () => {
+    const p = moi("tuyet_hanh_ngoa");
+    expect(count(p, 0xffffff, [2, 3])).toBeGreaterThanOrEqual(16);
+    for (const y of [7, 10, 13])
+      expect(count(p, 0x2f5f9a, [y, y + 1]), `dây ${y}`).toBeGreaterThanOrEqual(4);
+    expect(count(p, 0xeaf6ff, [20, 20])).toBe(3);
   });
 });
 

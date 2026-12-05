@@ -6384,6 +6384,31 @@ const VAT_PHAM_TU_LAM = {
     chu_thich:
       "áo lông Hàn Lang 24x24: thân lam băng, khăn lông sói xám trắng phủ hai vai, hàng khuy xương ngà dọc vạt, gấu lông; viền tối",
   },
+  ho_bo_ngoa: {
+    ma: "VP-084",
+    chu_thich:
+      "hài da hổ 24x24: thân vàng da hổ ba tông có vằn đen trên ống và bàn, miệng hài viền lông nâu, đế da; viền tối",
+  },
+  mang_hanh_ngoa: {
+    ma: "VP-087",
+    chu_thich:
+      "hài vảy mãng 24x24: thân lục ba tông phủ vảy sáng so le, mũi nhọn dài như đầu rắn, miệng hài nẹp vàng; viền tối",
+  },
+  suong_van_ngoa: {
+    ma: "VP-101",
+    chu_thich:
+      "hài lông sương 24x24: thân lam nhạt ba tông, miệng hài lông trắng xù, dải mây trắng lượn sóng dưới đế; viền tối",
+  },
+  giao_anh_ngoa: {
+    ma: "VP-107",
+    chu_thich:
+      "hài vảy giao 24x24: thân lam thẫm ba tông, vảy lam thưa, hai vây giao nhọn sau gót, miệng hài lam; viền tối",
+  },
+  tuyet_hanh_ngoa: {
+    ma: "VP-114",
+    chu_thich:
+      "hài tuyết 24x24: thân lam băng ba tông, miệng hài lông dày hai tầng, dây buộc lam sẫm trên ống, đế dày có ba đinh băng; viền tối",
+  },
 };
 
 /** Lưỡi kiếm chéo dưới-trái -> trên-phải (cùng hướng với icon đang dùng): mặt trên-trái `hi`, mặt dưới-phải `lo`, sống kiếm `spine`; `wide` nới bản lưỡi về phía trên-trái (px). */
@@ -6438,6 +6463,20 @@ function chuoiKiemTuLam(s, guard, guardHi, grip, wrap, pommel) {
   s.set(7, 17, wrap);
   s.set(5, 19, wrap);
   s.circle(3.6, 20.4, 1.3, pommel);
+}
+
+/** Hài nhìn nghiêng, mũi hướng phải (cùng dáng với icon đang dùng): ống + bàn ba tông (mặt sau ống và nửa dưới bàn tối), mũi tròn có đốm sáng, đế `sole`; miệng hài và hoa văn do từng món tự vẽ. */
+function haiTuLam(s, main, sole) {
+  const lo = shadeHex(main, 0.72);
+  s.rect(8, 5, 6, 11, main);
+  s.rect(12, 5, 2, 10, lo);
+  s.rect(8, 5, 1, 10, shadeHex(main, 1.35));
+  s.rect(8, 14, 10, 5, main);
+  s.ellipse(18, 16.5, 2.6, 2.4, main);
+  s.rect(8, 17, 12, 2, lo);
+  s.set(17, 15, shadeHex(main, 1.5));
+  s.set(18, 15, shadeHex(main, 1.5));
+  s.rect(7, 19, 14, 1, sole);
 }
 
 /** Icon vật phẩm tự làm (id lạ thì trả về bản đang dùng để tờ so sánh không vỡ). */
@@ -6930,6 +6969,74 @@ function drawItemIconTuLam(id) {
       s.set(12, y, bone);
     }
     for (let x = 6; x <= 18; x++) s.set(x, x % 2 ? 20 : 19, x % 3 ? 0xffffff : 0xb8c4d2);
+  } else if (id === "ho_bo_ngoa") {
+    ink = 0x1f1810;
+    // hài da hổ: thân vàng da hổ có ba VẰN ĐEN trên ống + một vằn trên bàn, miệng hài viền lông nâu sẫm, đế da
+    haiTuLam(s, 0xc99636, 0x4a3a20);
+    for (const y of [7, 10, 13]) s.line(9, y, 12, y + 1, 0x241e20, 1);
+    s.line(14, 15, 16, 17, 0x241e20, 1);
+    s.rect(7, 3, 8, 2, 0x6e5a2a);
+    s.rect(7, 3, 8, 1, 0x9a8048);
+  } else if (id === "mang_hanh_ngoa") {
+    ink = 0x16240f;
+    // hài vảy mãng: thân lục, VẢY sáng so le, MŨI NHỌN như đầu rắn (dài hơn hài thường), miệng hài nẹp vàng
+    haiTuLam(s, 0x4f7a3c, 0x2f4a24);
+    s.tri(18, 14.4, 21.4, 17.6, 18, 18.6, 0x4f7a3c);
+    s.set(21, 18, 0x3a5a2c);
+    for (let y = 6; y <= 17; y++)
+      for (let x = 9; x <= 18; x++)
+        if ((x + y * 2) % 4 === 0 && (y < 15 ? x <= 12 : true)) s.set(x, y, 0x86b46a);
+    s.rect(7, 3, 8, 2, 0xd9a520);
+    s.rect(7, 3, 8, 1, 0xffd34d);
+  } else if (id === "suong_van_ngoa") {
+    ink = 0x1c2e38;
+    // hài lông sương đạp mây: thân lam nhạt, miệng hài LÔNG trắng xù, dưới đế là DẢI MÂY trắng dày lượn sóng thay cho đế da
+    haiTuLam(s, 0xa9c6d8, 0xeaf6fa);
+    for (let x = 6; x <= 15; x++) s.set(x, x % 2 ? 3 : 2, 0xffffff);
+    s.rect(7, 3, 8, 2, 0xffffff);
+    s.set(9, 4, 0xd6e6ee);
+    s.set(12, 4, 0xd6e6ee);
+    s.rect(7, 19, 14, 2, 0xffffff);
+    for (const x of [8, 12, 16, 20]) s.set(x, 21, 0xffffff);
+    for (const x of [10, 14, 18]) s.set(x, 20, 0xcfe3ea);
+    s.set(6, 20, 0xffffff);
+    s.line(10, 9, 12, 11, 0xeaf6fa, 1);
+  } else if (id === "giao_anh_ngoa") {
+    ink = 0x0c141c;
+    const cyan = 0x6fc3e6;
+    // hài vảy giao: thân lam thẫm, vảy lam sáng thưa, VÂY GIAO sau gót (hai mũi nhọn chĩa ra sau), miệng + đế lam
+    haiTuLam(s, 0x2e5a7a, 0x16384f);
+    s.tri(8, 8, 4.6, 6.4, 8, 11, cyan);
+    s.tri(8, 13, 5, 12, 8, 16, cyan);
+    s.set(6, 8, 0xdff6ff);
+    for (const [x, y] of [
+      [10, 7],
+      [11, 10],
+      [10, 13],
+      [12, 16],
+      [15, 16],
+      [17, 17],
+    ])
+      s.set(x, y, cyan);
+    s.rect(7, 3, 8, 2, cyan);
+    s.rect(7, 4, 8, 1, 0x3f8ab0);
+  } else if (id === "tuyet_hanh_ngoa") {
+    ink = 0x1c2a44;
+    // hài tuyết: thân lam băng, miệng hài LÔNG dày hai tầng, DÂY BUỘC chéo lam sẫm trên ống, đế dày lam sẫm có ba ĐINH băng
+    haiTuLam(s, 0xa4c4d8, 0x2f5f9a);
+    s.rect(6, 2, 10, 3, 0xffffff);
+    s.rect(6, 4, 10, 1, 0xc8d6e2);
+    s.set(6, 2, 0xc8d6e2);
+    s.set(15, 2, 0xc8d6e2);
+    for (const y of [7, 10, 13]) {
+      s.set(10, y, 0x2f5f9a);
+      s.set(11, y + 1, 0x2f5f9a);
+      s.set(11, y, 0x2f5f9a);
+      s.set(10, y + 1, 0x2f5f9a);
+      s.set(9, y, 0x2f5f9a);
+    }
+    s.rect(7, 18, 14, 1, 0x2f5f9a);
+    for (const x of [9, 14, 19]) s.set(x, 20, 0xeaf6ff);
   } else {
     // tho_nhung_bao
     ink = 0x3a3226;
@@ -12080,6 +12187,7 @@ if (xemThu >= 0) {
   for (const [name, n] of [
     ["vat-pham-mau-truoc-sau.png", 10],
     ["trang-bi-kim-dan-truoc-sau.png", 12],
+    ["hai-truoc-sau.png", 5],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());
