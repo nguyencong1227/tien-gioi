@@ -6740,16 +6740,34 @@ for (const [id, ma] of Object.entries(KINH_QUYEN_TU_LAM))
   VAT_PHAM_TU_LAM[id] = {
     ma,
     chu_thich:
-      "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+      "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên sáng, dưới-phải tối), gáy sẫm khâu chỉ (chỉ dọc + bốn vạch chỉ ngang qua gáy), ruột giấy ló dưới đáy; viền tối 1 px",
   };
 
-/** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
+/** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), gáy sẫm, đường chỉ dọc sát gáy, bốn vạch chỉ ngang băng qua gáy, và một hàng ruột giấy ló dưới đáy bìa. */
 function sachTuLam(id) {
   const s = khoiTuHinhDangDung(id);
   const chi = 0xe8dcb8;
   for (let y = 5; y <= 19; y++) s.set(7, y, y % 2 ? chi : 0xb8a888);
-  // mũi chỉ chỉ nhú 1 px về phía gáy, KHÔNG chạm mép ngoài (vắt ra tận mép thì đọc ra gáy lò xo của sổ tay)
-  for (const y of [6, 10, 14, 18]) s.set(6, y, chi);
+  // GÁY SẪM (cột 5-6 tối hơn bìa một nấc, kể cả mép trái vốn được làm sáng) + bốn VẠCH CHỈ NGANG sáng băng qua gáy: sợi chỉ quấn qua gáy sách cổ.
+  // (Bản đầu là bốn chấm 1 px trên gáy sáng: B soi ở 24 px thấy hơi giống gáy lò xo của sổ tay, #1876.)
+  const cu = drawItemIcon(id);
+  for (let y = 4; y <= 20; y++)
+    for (const x of [5, 6]) {
+      const i = cu.idx(x, y);
+      if (cu.data[i + 3] < 200) continue;
+      s.set(
+        x,
+        y,
+        shadeHex(
+          (cu.data[i] << 16) | (cu.data[i + 1] << 8) | cu.data[i + 2],
+          y === 20 ? 0.6 : 0.78,
+        ),
+      );
+    }
+  for (const y of [6, 10, 14, 18]) {
+    s.set(5, y, chi);
+    s.set(6, y, chi);
+  }
   for (let x = 8; x <= 18; x++) s.set(x, 20, x % 3 ? 0xd8ceb0 : 0xa89c7c);
   return s;
 }

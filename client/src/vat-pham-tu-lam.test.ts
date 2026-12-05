@@ -944,16 +944,24 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
     },
   );
   it.each(KINH_QUYEN)(
-    "%s: gáy khâu chỉ (đường chỉ dọc kín cột 7 hàng 5..19, đúng BỐN mũi chỉ ở cột 6, mép gáy cột 5 không có chỉ), ruột giấy ló kín đáy bìa (hàng 20)",
+    "%s: gáy SẪM khâu chỉ (đường chỉ dọc kín cột 7 hàng 5..19; đúng BỐN vạch chỉ NGANG băng qua gáy ở cột 5 + 6, cùng hàng; phần gáy còn lại tối hơn bìa), ruột giấy ló kín đáy bìa (hàng 20)",
     (id) => {
       const p = moi(id);
+      const lum = (h: number) => ((h >> 16) & 255) + ((h >> 8) & 255) + (h & 255);
       for (let y = 5; y <= 19; y++) expect(CHI, `chỉ dọc ${y}`).toContain(hexAt(p, 7, y));
-      let mui = 0;
+      const vach: number[] = [];
       for (let y = 2; y <= 21; y++) {
-        if (CHI.includes(hexAt(p, 6, y))) mui++;
-        expect(CHI, `mép gáy ${y}`).not.toContain(hexAt(p, 5, y));
+        const a = CHI.includes(hexAt(p, 5, y));
+        const b = CHI.includes(hexAt(p, 6, y));
+        // vạch chỉ băng HẾT bề ngang gáy (hai cột cùng hàng), không có chấm lẻ một cột
+        expect(a, `vạch ${y}`).toBe(b);
+        if (a) vach.push(y);
+        // gáy sẫm: ngoài vạch chỉ, hai cột gáy tối hơn mặt bìa (điểm bìa trơn 17,8)
+        else if (y >= 5 && y <= 19)
+          for (const x of [5, 6])
+            expect(lum(hexAt(p, x, y)), `gáy ${x},${y}`).toBeLessThan(lum(hexAt(p, 17, 8)));
       }
-      expect(mui).toBe(4);
+      expect(vach).toEqual([6, 10, 14, 18]);
       for (let x = 8; x <= 18; x++) expect(RUOT, `ruột ${x}`).toContain(hexAt(p, x, 20));
       // bản đang dùng không có chỉ khâu
       for (let y = 5; y <= 19; y++) expect(CHI).not.toContain(hexAt(cu(id), 7, y));
