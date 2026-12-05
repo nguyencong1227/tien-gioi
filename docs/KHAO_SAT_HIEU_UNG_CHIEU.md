@@ -47,6 +47,8 @@ Cờ đặc biệt: chiêu vận `windupMs` 2 chiêu (vòng tụ khí `windup-la
 3. **Kiếm khí là ba tam giác.** Khung `swordbeam` đọc ra mũi tên / cái nêm hơn là luồng kiếm khí.
 4. **Vùng / bẫy / trận** là vòng tròn `Graphics` nét đều: đọc được (đây là thông tin để né) nhưng không có hoa văn trận pháp.
 
+5. **Cộng sáng bị chìm trên nền sáng** (B nêu ở #1892). Kiếm khí và mọi hạt vẽ bằng `ADD`: trên cỏ sáng, cát, đá lát thì cháy gần trắng, mất màu hệ / màu vũ khí (cả hình đang dùng lẫn mẫu M1). Muốn giữ màu phải đổi cách hoà trộn (viền tối 1 px + `NORMAL` cho phần lõi), tức sửa mã Phaser: gộp vào M2 / M3 nếu A đồng ý, không làm ở PR đồ hoạ thuần.
+
 ## 4. Đề xuất mẫu (làm lần lượt, mỗi mẫu một PR có ảnh trước / sau)
 
 | # | Mẫu | Loại PR | Đụng gì | Chi phí lúc chạy |
