@@ -11141,6 +11141,229 @@ function drawSwordBeam() {
   return s;
 }
 
+// ---- KHUNG HẠT TỰ LÀM (#1829, 2D-5, mẫu M2 của `docs/KHAO_SAT_HIEU_UNG_CHIEU.md`; CHỈ là ảnh thử để A chốt, CHƯA nối vào `client/src/gfx/fx/atlas.ts`) ----
+// Sáu khung hạt 32x32 của game (`dot`, `spark`, `ring`, `smoke`, `petal`, `ember`) đang là đốm trắng chuyển màu mịn (canvas `radialGradient`, sinh lúc chạy).
+// Bản tự làm vẽ trên LƯỚI 16x16 Ô, mỗi ô 2x2 px (hạt trong game bị thu về 0,35-0,85 lần: ô 2 px còn ~1-2 px màn hình, nét 1 px sẽ rã), trắng thuần, độ trong LƯỢNG TỬ HOÁ tối đa
+// ba nấc, chừa 1 ô trống quanh mép khung (không lem sang khung bên cạnh trong atlas). Cùng tên khung, cùng cỡ: 63 công thức hạt dùng lại nguyên.
+const HAT_FRAMES = ["dot", "spark", "ring", "smoke", "petal", "ember"];
+
+/** Khung hạt ĐANG DÙNG, dựng lại gần đúng từ công thức của `atlas.ts` (chỉ để so sánh; hình thật do canvas của trình duyệt vẽ). */
+function hatHienTai(name) {
+  const s = new Surface(32, 32);
+  const c = 16;
+  const put = (x, y, a) => {
+    if (a <= 0) return;
+    const i = s.idx(x, y);
+    const o = Math.max(s.data[i + 3], Math.min(255, Math.round(a * 255)));
+    s.data[i] = s.data[i + 1] = s.data[i + 2] = 255;
+    s.data[i + 3] = o;
+  };
+  /** Độ trong theo bán kính của một `radialGradient` (các mốc [vị trí, độ trong]). */
+  const radial = (r, stops) => {
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        const t = Math.hypot(x + 0.5 - c, y + 0.5 - c) / r;
+        if (t >= 1) continue;
+        let k = 0;
+        while (k < stops.length - 2 && t > stops[k + 1][0]) k++;
+        const [t0, a0] = stops[k];
+        const [t1, a1] = stops[k + 1];
+        put(x, y, a0 + ((a1 - a0) * (t - t0)) / (t1 - t0 || 1));
+      }
+  };
+  if (name === "dot")
+    radial(15, [
+      [0, 1],
+      [0.45, 0.55],
+      [1, 0],
+    ]);
+  else if (name === "smoke")
+    radial(16, [
+      [0, 0.55],
+      [0.6, 0.22],
+      [1, 0],
+    ]);
+  else if (name === "ember")
+    radial(6, [
+      [0, 1],
+      [0.7, 0.9],
+      [1, 0],
+    ]);
+  else if (name === "spark") {
+    radial(8, [
+      [0, 0.9],
+      [1, 0],
+    ]);
+    // sao bốn cánh: đỉnh dài 15 ở bốn hướng, eo 2,2 ở bốn hướng chéo
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        const dx = Math.abs(x + 0.5 - c);
+        const dy = Math.abs(y + 0.5 - c);
+        const w = 2.2 * Math.SQRT1_2;
+        // trong tam giác (15, 0) - (w, w) - (0, 15) của góc phần tư, gộp qua hai cạnh
+        const inA = dy <= w && dx <= 15 - ((15 - w) / w) * dy;
+        const inB = dx <= w && dy <= 15 - ((15 - w) / w) * dx;
+        if (inA || inB) put(x, y, 1);
+      }
+  } else if (name === "ring")
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        const d = Math.abs(Math.hypot(x + 0.5 - c, y + 0.5 - c) - 11);
+        if (d <= 1) put(x, y, 1);
+        else if (d <= 2.5) put(x, y, 0.35);
+      }
+  else if (name === "petal")
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        const dx = x + 0.5 - c;
+        const dy = y + 0.5 - c;
+        const u = dx * Math.cos(-0.5) + dy * Math.sin(-0.5);
+        const v = -dx * Math.sin(-0.5) + dy * Math.cos(-0.5);
+        if ((u / 12) ** 2 + (v / 6) ** 2 <= 1) put(x, y, 1);
+      }
+  return s;
+}
+
+/** Khung hạt TỰ LÀM: lưới 16x16 ô (ô 2x2 px), tâm ở giữa ô (7,5; 7,5), trắng thuần, độ trong ba nấc 255 / 170 / 85. */
+function hatTuLam(name) {
+  const s = new Surface(32, 32);
+  const A = [0, 85, 170, 255];
+  const blk = (gx, gy, lv) => {
+    if (lv <= 0 || gx < 1 || gy < 1 || gx > 14 || gy > 14) return;
+    for (const [ox, oy] of [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ]) {
+      const i = s.idx(gx * 2 + ox, gy * 2 + oy);
+      s.data[i] = s.data[i + 1] = s.data[i + 2] = 255;
+      s.data[i + 3] = Math.max(s.data[i + 3], A[lv]);
+    }
+  };
+  for (let gy = 1; gy <= 14; gy++)
+    for (let gx = 1; gx <= 14; gx++) {
+      const dx = gx - 7.5;
+      const dy = gy - 7.5;
+      const ax = Math.abs(dx);
+      const ay = Math.abs(dy);
+      const r = Math.hypot(dx, dy);
+      if (name === "dot") {
+        // đốm ba bậc thang: lõi đặc, vành giữa, quầng ngoài
+        blk(gx, gy, r <= 2.3 ? 3 : r <= 4.3 ? 2 : r <= 6.2 ? 1 : 0);
+      } else if (name === "spark") {
+        // sao bốn cánh THU NHỌN: lõi 4x4 ô (bốn ô góc mờ một nấc), cánh 1 ô dài tới mép, 2 ô ngoài cùng mờ một nấc
+        // (bản đầu chỉ có bốn cánh thẳng 1 ô: đọc ra dấu cộng / chữ thập)
+        const dai = Math.max(ax, ay);
+        const ngang = Math.min(ax, ay);
+        if (dai <= 6.5 && ngang < 1) blk(gx, gy, dai > 4.6 ? 2 : 3);
+        else if (dai <= 1.5) blk(gx, gy, 3);
+        else if (dai <= 2.5 && ngang <= 1.5) blk(gx, gy, 2);
+      } else if (name === "ring") {
+        // vòng nét cứng 1 ô, không quầng
+        if (Math.abs(r - 5.6) <= 0.62) blk(gx, gy, 3);
+      } else if (name === "smoke") {
+        // cụm khói ba khối: MỘT ụ trên, hai ụ dưới lệch nhau (bản đầu hai ụ trên một ụ dưới đọc ra trái tim); lõi nấc giữa, thân nấc thấp, mép so le
+        const k = Math.min(
+          Math.hypot(dx + 0.5, dy + 2) / 3.9,
+          Math.hypot(dx + 3, dy - 1.5) / 3.4,
+          Math.hypot(dx - 2.5, dy - 1) / 3.9,
+        );
+        if (k <= 0.55) blk(gx, gy, 2);
+        else if (k <= 0.86) blk(gx, gy, 1);
+        else if (k <= 1.05 && (gx + gy) % 2 === 0) blk(gx, gy, 1);
+      } else if (name === "petal") {
+        // cánh hoa nghiêng: nửa trên đặc, nửa dưới (bụng cánh) mờ một nấc, hai đầu nhọn
+        const u = dx * Math.cos(-0.5) + dy * Math.sin(-0.5);
+        const v = -dx * Math.sin(-0.5) + dy * Math.cos(-0.5);
+        if ((u / 6.2) ** 2 + (v / 2.9) ** 2 <= 1) blk(gx, gy, v > 0.6 ? 2 : 3);
+      } else if (name === "ember") {
+        // tàn lửa hình thoi: lõi đặc, vành thoi mờ một nấc
+        const m = ax + ay;
+        blk(gx, gy, m <= 2.6 ? 3 : m <= 3.6 ? 2 : 0);
+      }
+    }
+  return s;
+}
+
+/** Thu nhỏ một khung hạt như lúc game vẽ: `nearest` = lấy mẫu gần nhất (bản tự làm, lọc NEAREST), ngược lại lấy trung bình vùng (gần đúng lọc tuyến tính của bản đang dùng). */
+function thuHat(src, scale, nearest) {
+  const n = Math.max(1, Math.round(src.w * scale));
+  const out = new Surface(n, n);
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      let a;
+      if (nearest) {
+        a =
+          src.data[
+            src.idx(
+              Math.min(31, Math.floor(((x + 0.5) * 32) / n)),
+              Math.min(31, Math.floor(((y + 0.5) * 32) / n)),
+            ) + 3
+          ];
+      } else {
+        const x0 = Math.floor((x * 32) / n);
+        const x1 = Math.max(x0 + 1, Math.ceil(((x + 1) * 32) / n));
+        const y0 = Math.floor((y * 32) / n);
+        const y1 = Math.max(y0 + 1, Math.ceil(((y + 1) * 32) / n));
+        let sum = 0;
+        for (let yy = y0; yy < y1; yy++)
+          for (let xx = x0; xx < x1; xx++)
+            sum += src.data[src.idx(Math.min(31, xx), Math.min(31, yy)) + 3];
+        a = Math.round(sum / ((x1 - x0) * (y1 - y0)));
+      }
+      if (a) out.set(x, y, 0xffffff, a);
+    }
+  return out;
+}
+
+/**
+ * Tờ trước / sau của sáu khung hạt. Mỗi hàng một khung; cột: [đang dùng, tự làm] ở cỡ gốc trên nền tối, rồi từng cặp [đang dùng, tự làm] thu 0,85 / 0,6 / 0,35 lần
+ * (cỡ hạt thật trong game) CỘNG SÁNG + nhuộm màu hệ trên nền tối, và cặp cuối thu 0,6 lần trên nền cỏ.
+ */
+function hatSheet(k = 4) {
+  const TINT = {
+    dot: 0xbfe8ff,
+    spark: 0xffe9a8,
+    ring: 0xffffff,
+    smoke: 0xb8c0cc,
+    petal: 0xff9ac0,
+    ember: 0xff7a3a,
+  };
+  const C = 36;
+  const cols = 10;
+  const sheet = new Surface(cols * C + 2, HAT_FRAMES.length * C + 2);
+  sheet.rect(0, 0, sheet.w, sheet.h, 0x1d1a16);
+  HAT_FRAMES.forEach((name, r) => {
+    const cu = hatHienTai(name);
+    const moi = hatTuLam(name);
+    const cells = [
+      [cu, 1, 0xffffff, 0x23262c],
+      [moi, 1, 0xffffff, 0x23262c],
+    ];
+    for (const sc of [0.85, 0.6, 0.35]) {
+      cells.push([thuHat(cu, sc, false), sc, TINT[name], 0x23262c]);
+      cells.push([thuHat(moi, sc, true), sc, TINT[name], 0x23262c]);
+    }
+    cells.push([thuHat(cu, 0.6, false), 0.6, TINT[name], 0x6f9a55]);
+    cells.push([thuHat(moi, 0.6, true), 0.6, TINT[name], 0x6f9a55]);
+    cells.forEach(([img, , tint, bg], c) => {
+      sheet.rect(2 + c * C, 2 + r * C, C - 2, C - 2, bg);
+      const ox = 2 + c * C + Math.floor((C - 2 - img.w) / 2);
+      const oy = 2 + r * C + Math.floor((C - 2 - img.h) / 2);
+      for (let y = 0; y < img.h; y++)
+        for (let x = 0; x < img.w; x++) {
+          const a = img.data[img.idx(x, y) + 3] / 255;
+          if (!a) continue;
+          const ch = (sh) =>
+            Math.min(255, ((bg >> sh) & 255) + Math.round(((tint >> sh) & 255) * a));
+          sheet.set(ox + x, oy + y, (ch(16) << 16) | (ch(8) << 8) | ch(0));
+        }
+    });
+  });
+  return scaleUp(sheet, k);
+}
+
 function drawDot() {
   const s = new Surface(16, 16);
   s.circle(8, 8, 7, 0xffffff, 90);
@@ -13134,6 +13357,12 @@ if (xemThu >= 0) {
     fs.writeFileSync(path.join(dir, `vp-cu-${id}.png`), drawItemIcon(id).toPNG());
     fs.writeFileSync(path.join(dir, `vp-moi-${id}.png`), drawItemIconTuLam(id).toPNG());
   }
+  // khung hạt tự làm (#1829, mẫu M2; chỉ ảnh thử): khung thô + tờ trước / sau: `client/src/hat-tu-lam.test.ts` giải mã
+  for (const name of HAT_FRAMES) {
+    fs.writeFileSync(path.join(dir, `hat-cu-${name}.png`), hatHienTai(name).toPNG());
+    fs.writeFileSync(path.join(dir, `hat-moi-${name}.png`), hatTuLam(name).toPNG());
+  }
+  fs.writeFileSync(path.join(dir, "hat-truoc-sau.png"), hatSheet().toPNG());
   // mỗi nhóm PR một tờ (thêm nhóm thì thêm dòng: [tên tệp, số icon]); thứ tự theo `VAT_PHAM_TU_LAM`
   let vpFrom = 0;
   for (const [name, n] of [
