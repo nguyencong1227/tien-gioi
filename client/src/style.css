@@ -1052,7 +1052,10 @@ html[data-input="touch"] .mm-foot small {
   color: #ffe08a;
   letter-spacing: 0.05em;
 }
+/* inline-block + nowrap: chữ chức danh ("Trưởng trấn") không bị ngắt đôi giữa hai dòng khi tên dài + chân dung chiếm hết chỗ ở điện thoại 390 px (chơi thử người mới 06/12: "Trưởng" ở dòng tên, "trấn" rớt xuống dòng dưới, mỗi mảnh một nền); hết chỗ thì cả thẻ xuống dòng dưới */
 .dlg-badge {
+  display: inline-block;
+  white-space: nowrap;
   font-size: var(--fs-11);
   margin-left: 8px;
   padding: 2px 7px;
