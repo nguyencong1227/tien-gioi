@@ -555,6 +555,32 @@
         }
       ]
     },
+    "Q-11": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-11/T.png",
+          "chu_thich": "rắn đỏ non 32x32 cùng bảng màu Xích Mãng, KHÔNG sừng / mang bành: cuộn hai vòng thấp, cổ vươn, bụng ngà, vảy vàng, mắt hoàng kim, lưỡi chẻ; viền tối; hai nhịp. Game hiện chưa có hình riêng",
+          "co_goc": [32, 32],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "Q-12": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-12/T.png",
+          "chu_thich": "phân thân 36x36 của Linh Hư Yêu Vương: tím nhạt, hai sừng ngà, gai lưng, mắt hoàng kim rỗng, một nanh; không chân, thân dưới tan thành vệt ma khí; viền tối; hai nhịp. Game hiện chưa có hình riêng",
+          "co_goc": [36, 36],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "Q-13": {
       "phuong_an": [
         {

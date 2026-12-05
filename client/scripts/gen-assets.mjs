@@ -3511,8 +3511,15 @@ function drawMonsterFrameTuLam(id, step) {
   if (id === "hac_phong_lang") return drawWolfTuLam(step, WOLF_PALETTES.hac_phong_lang);
   if (id === "huyet_nguyet_lang") return drawWolfTuLam(step, WOLF_PALETTES.huyet_nguyet_lang);
   if (id === "xich_diem_lang") return drawWolfTuLam(step, WOLF_PALETTES.xich_diem_lang);
-  if (id === "thuong_nguyet_lang") return drawWolfTuLam(step, WOLF_PALETTES.thuong_nguyet_lang);
-  if (id === "ngan_nguyet_lang") return drawWolfTuLam(step, WOLF_PALETTES.ngan_nguyet_lang);
+  // B góp ý ở #1850: sẹo Thương Nguyệt Lang mờ, mắt tím nhạt của Ngân Nguyệt Lang chìm vào đầu sáng (nhìn như nhắm mắt). Đè màu RIÊNG cho bản tự làm (KHÔNG sửa `WOLF_PALETTES`:
+  // bảng đó là của hình đang dùng trong game): sẹo sẫm hơn hẳn, mắt tím đậm
+  if (id === "thuong_nguyet_lang")
+    return drawWolfTuLam(step, {
+      ...WOLF_PALETTES.thuong_nguyet_lang,
+      mark: { kind: "scar", color: 0x1c322c },
+    });
+  if (id === "ngan_nguyet_lang")
+    return drawWolfTuLam(step, { ...WOLF_PALETTES.ngan_nguyet_lang, eyeGlow: 0x6a3fd8 });
   if (id === "tho") {
     // Linh Thố (32x32): thỏ trắng ngà nhìn sang phải, tai dài lòng hồng, mắt hồng ngọc, đuôi bông, đốm linh quang ngọc trên trán. Nhịp 0 ngồi thu mình, nhịp 1 bật nhảy
     // (cả thân nhấc 2 px, chân sau duỗi ra sau, chân trước vươn tới) như bản đang dùng nhấc thân ở nhịp lẻ.
@@ -4160,6 +4167,82 @@ function drawMonsterFrameTuLam(id, step) {
     outlineBody(s, OUT);
     return s;
   }
+  if (id === "ran_con") {
+    // Rắn Con (quái con của Xích Mãng, 32x32; CHƯA có hình riêng trong game: đang vẽ bằng ảnh dự phòng): rắn đỏ non cùng bảng màu với mẹ nhưng KHÔNG sừng, không mang bành;
+    // cuộn hai vòng thấp, cổ vươn, bụng ngà, vài vảy vàng, mắt hoàng kim, lưỡi chẻ bán trong vẽ sau viền; nhịp 1 vòng trên + đầu nhún 1 px, chóp đuôi vẫy
+    const OUT = 0x2a0a0c;
+    const D = 0x8f1d21;
+    const M = 0xb3262a;
+    const L = 0xc93236;
+    const HL = 0xe65a50;
+    const GOLD = 0xe8c25a;
+    const BELLY = 0xf0d9a0;
+    const s = new Surface(32, 32);
+    s.ellipse(16, 27, 9, 3, 0x000000, 70);
+    const k = a ? 1 : 0;
+    const ty = a ? 1 : -1;
+    s.line(7, 24, 4, 20 + ty, D, 2);
+    s.ellipse(14, 23, 9, 3.6, D);
+    s.ellipse(13.6, 21.6, 6.6, 1.2, M);
+    for (const x of [8, 13, 18]) s.set(x, 23, GOLD);
+    s.ellipse(15, 18.4 + k, 6, 2.8, M);
+    s.ellipse(14.6, 17.4 + k, 4, 0.9, L);
+    s.set(13, 19 + k, GOLD);
+    s.set(17, 19 + k, GOLD);
+    s.line(18.4, 17 + k, 20.4, 10.4 + k, M, 3.4);
+    s.line(20.6, 16 + k, 21.8, 11.4 + k, BELLY, 1);
+    s.ellipse(22, 8.6 + k, 4, 3, L);
+    s.ellipse(25.2, 9.4 + k, 2.6, 1.9, L);
+    s.set(21, 7 + k, HL);
+    s.set(22, 7 + k, HL);
+    s.rect(23, 7 + k, 3, 1, OUT);
+    s.rect(23, 8 + k, 2, 1, 0xffe066);
+    outlineBody(s, OUT);
+    s.line(29.4, 10 + k, 30.4, 9 + k, 0xff4d6d, 1, 200);
+    s.line(29.4, 10 + k, 30.4, 11 + k, 0xff4d6d, 1, 200);
+    return s;
+  }
+  if (id === "phan_than_yeu_vuong") {
+    // Phân Thân Yêu Vương (quái con của Linh Hư Yêu Vương, 36x36; CHƯA có hình riêng trong game): bản thu nhỏ NHẠT màu của trùm (tím nhạt theo `MONSTERS.color`), hai sừng ngà, gai lưng,
+    // mắt hoàng kim rỗng không con ngươi, một nanh; KHÔNG có chân: thân dưới tan thành ba vệt ma khí nhọn + đốm ma khí bán trong (phân thân, không phải thú thật);
+    // nhịp 1 đầu nhún 1 px, vệt ma khí đổi độ dài
+    const OUT = 0x24123a;
+    const D = 0x5a3a8c;
+    const M = 0x7c52b4;
+    const L = 0x9b6fd0;
+    const HL = 0xbd97e6;
+    const HORN = 0xe8d9f5;
+    const s = new Surface(36, 36);
+    s.ellipse(18, 31, 10, 3, 0x000000, 60);
+    s.circle(18, 18, 14, L, 40);
+    const k = a ? 1 : 0;
+    const ty = a ? 2 : 0;
+    s.circle(9, 29, 2.6, HL, 110);
+    s.circle(18, 32, 2.4, HL, 90);
+    s.circle(27, 28, 2.4, HL, 110);
+    // gai lưng (vẽ trước thân)
+    s.tri(8, 18, 10.4, 12, 13, 18, D);
+    s.tri(13, 17, 15.6, 11, 18, 17, D);
+    // thân dưới tan thành ba vệt ma khí nhọn
+    s.tri(7, 21, 4, 28 + ty, 12.6, 25, D);
+    s.tri(12.6, 24, 15.6, 31 - ty, 19.6, 24, D);
+    s.tri(19.6, 23, 24.6, 29 + ty * 0.5, 25, 21, D);
+    // thân
+    s.ellipse(15.6, 21, 9, 5.6, M);
+    s.ellipse(14.6, 17.8, 6, 1.4, L);
+    // sừng ngà (vẽ trước sọ)
+    s.tri(20, 12 + k, 19, 3 + k, 23.4, 10.6 + k, HORN);
+    s.tri(26, 10.4 + k, 29, 3 + k, 29.8, 11.6 + k, HORN);
+    // đầu, mõm, mày, mắt rỗng, nanh
+    s.ellipse(24, 15 + k, 6.4, 5.4, M);
+    s.ellipse(23, 11.8 + k, 3.6, 1.1, L);
+    s.ellipse(28.4, 17 + k, 3.6, 2.6, L);
+    s.line(24, 12.6 + k, 28.4, 13.6 + k, OUT, 1);
+    s.rect(26, 14 + k, 2, 2, 0xffd24c);
+    s.tri(27, 19 + k, 28, 22.6 + k, 29.4, 19 + k, 0xffffff);
+    outlineBody(s, OUT);
+    return s;
+  }
   if (id === "thach_quy") {
     // Thạch Quy (48x48): rùa đá chậm và dày, mai vòm chia mảng có rêu phủ, vành mai sáng, yếm vàng đất, chân trụ ngắn, đầu thò ra phía phải có mảng đá trên trán, mắt vàng đục
     const OUT = 0x1e2620;
@@ -4465,6 +4548,45 @@ const QUAI_TU_LAM = {
   thien_han_vuong: "T-03",
   yeu_vuong: "T-04",
 };
+
+/**
+ * Quái CON do trùm triệu hồi (`SUMMON_ONLY_KINDS`): game CHƯA có hình riêng (không có khung `mon-<id>` trong atlas, client vẽ ảnh dự phòng), nên KHÔNG nằm trong `QUAI_TU_LAM`
+ * (bảng đó so với hình đang dùng). Bản tự làm chỉ là phương án T ở trang duyệt; `me` = trùm mẹ (để đặt cạnh nhau so cỡ + bảng màu).
+ */
+const QUAI_CON_TU_LAM = {
+  ran_con: {
+    ma: "Q-11",
+    me: "mang",
+    chu_thich:
+      "rắn đỏ non 32x32 cùng bảng màu Xích Mãng, KHÔNG sừng / mang bành: cuộn hai vòng thấp, cổ vươn, bụng ngà, vảy vàng, mắt hoàng kim, lưỡi chẻ; viền tối; hai nhịp. Game hiện chưa có hình riêng",
+  },
+  phan_than_yeu_vuong: {
+    ma: "Q-12",
+    me: "yeu_vuong",
+    chu_thich:
+      "phân thân 36x36 của Linh Hư Yêu Vương: tím nhạt, hai sừng ngà, gai lưng, mắt hoàng kim rỗng, một nanh; không chân, thân dưới tan thành vệt ma khí; viền tối; hai nhịp. Game hiện chưa có hình riêng",
+  },
+};
+for (const v of Object.values(QUAI_CON_TU_LAM))
+  if (v.chu_thich.length > 200) throw new Error(`chu_thich quá 200 ký tự: ${v.ma}`);
+
+/** Tờ xem quái con: trái = trùm mẹ tự làm (để so cỡ + màu), rồi hai nhịp của quái con, trên nền cỏ và nền đá. Phóng `k` lần. */
+function quaiConSheet(id, k = 8) {
+  const v = QUAI_CON_TU_LAM[id];
+  const me = drawMonsterFrameTuLam(v.me, 0);
+  const f = [drawMonsterFrameTuLam(id, 0), drawMonsterFrameTuLam(id, 1)];
+  const pad = 2;
+  const cw = me.w + f[0].w * 2 + pad * 4;
+  const sheet = new Surface(cw * 2, me.h + pad * 2);
+  [0x6f9a55, 0xa58a66].forEach((bg, c) => {
+    const x0 = c * cw;
+    sheet.rect(x0, 0, cw, sheet.h, bg);
+    sheet.rect(x0, 0, 1, sheet.h, 0x1d1a16);
+    sheet.blit(me, x0 + pad, pad);
+    f.forEach((fr, i) => sheet.blit(fr, x0 + pad * 2 + me.w + i * (fr.w + pad), pad + me.h - fr.h));
+  });
+  return scaleUp(sheet, k);
+}
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
 function scaleUp(src, k) {
@@ -10471,6 +10593,29 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // quái con (Q-11 / Q-12): thẻ đã có ở duyet.json (không hình hiện tại): chỉ thêm phương án T, dải hai nhịp
+  for (const id of Object.keys(QUAI_CON_TU_LAM)) {
+    const v = QUAI_CON_TU_LAM[id];
+    const frames = [drawMonsterFrameTuLam(id, 0), drawMonsterFrameTuLam(id, 1)];
+    const { w, h } = frames[0];
+    const strip = new Surface(w * 2, h);
+    frames.forEach((f, i) => strip.blit(f, i * w, 0));
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), strip.toPNG());
+    manifest.ma[v.ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [w, h],
+          so_khung: 2,
+          ngay: "2026-12-05",
+        },
+      ],
+    };
+  }
   // cảnh tự làm (#1827): mã MỚI (chưa có trong duyet.json) nên khai `doi_tuong` + `hien_tai` (ô / khung đang dùng cắt từ ảnh tileset của gói bản đồ); không `nhom` -> nhóm "Mã mới do bản tự làm"
   for (const m of CANH_TU_LAM)
     for (const [pre, ten, cu, moi, ghi] of [
@@ -10549,6 +10694,16 @@ if (xemThu >= 0) {
       );
     }
     process.stdout.write(`${file}\n`);
+  }
+  // quái con (Q-11 / Q-12): tờ xem + khung thô 1x hai nhịp (`client/src/quai-con-tu-lam.test.ts` giải mã)
+  for (const id of Object.keys(QUAI_CON_TU_LAM)) {
+    const v = QUAI_CON_TU_LAM[id];
+    fs.writeFileSync(path.join(dir, `${v.ma}-${id}-tu-lam.png`), quaiConSheet(id).toPNG());
+    for (const step of [0, 1])
+      fs.writeFileSync(
+        path.join(dir, `con-${id}-${step}.png`),
+        drawMonsterFrameTuLam(id, step).toPNG(),
+      );
   }
   // cây tự làm (#1827): tờ mẫu + khung thô 1x từng bản đồ (`cu` = đang dùng, `moi` = tự làm): `client/src/cay-tu-lam.test.ts` giải mã
   fs.writeFileSync(path.join(dir, "canh-cay-nho-truoc-sau.png"), caySheet().toPNG());
