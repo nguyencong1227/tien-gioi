@@ -34,6 +34,7 @@ function decode(b: Buffer): { w: number; h: number; data: Uint8Array } {
   return { w, h, data };
 }
 const SCRIPT = fileURLToPath(new URL("../../../scripts/gen-assets.mjs", import.meta.url));
+const REPO_TU_LAM = fileURLToPath(new URL("../../../../docs/art/tu-lam/", import.meta.url));
 
 const node: Record<string, { w: number; h: number; data: Uint8Array }> = {};
 beforeAll(() => {
@@ -92,4 +93,44 @@ describe("hat-tu-lam.ts (bản trong game) khớp `hatTuLam` của gen-assets.mj
       expect([...HAT_ALPHA]).toEqual([0, 85, 170, 255]);
     },
   );
+
+  it("trang duyệt HAT-01: dải T.png = đúng BỐN khung đã nối (thứ tự `HAT_TU_LAM_FRAMES`) trên nền tối; chú thích ghi cách thử `?fx=tulam`; tệp trong repo khớp manifest", () => {
+    const m = JSON.parse(fs.readFileSync(`${REPO_TU_LAM}manifest.json`, "utf-8")) as {
+      ma: Record<
+        string,
+        {
+          doi_tuong?: string;
+          hien_tai?: { anh: string };
+          phuong_an: { anh: string; co_goc: number[]; chu_thich: string }[];
+        }
+      >;
+    };
+    const e = m.ma["HAT-01"]!;
+    expect(e.doi_tuong).toMatch(/Hạt hiệu ứng/);
+    expect(e.hien_tai?.anh).toBe("HAT-01/hien-tai.png");
+    expect(e.phuong_an).toHaveLength(1);
+    const t = e.phuong_an[0]!;
+    expect(t.co_goc).toEqual([HAT_TU_LAM_FRAMES.length * HAT_PX, HAT_PX]);
+    expect(t.chu_thich).toContain("?fx=tulam");
+    expect(t.chu_thich.length).toBeLessThanOrEqual(200);
+    const T = decode(fs.readFileSync(`${REPO_TU_LAM}HAT-01/T.png`));
+    expect([T.w, T.h]).toEqual([HAT_TU_LAM_FRAMES.length * HAT_PX, HAT_PX]);
+    const BG = [0x23, 0x26, 0x2c];
+    HAT_TU_LAM_FRAMES.forEach((n, k) => {
+      const a = hatTuLamRgba(n)!;
+      for (let y = 0; y < HAT_PX; y++)
+        for (let x = 0; x < HAT_PX; x++) {
+          const al = a[(y * HAT_PX + x) * 4 + 3]! / 255;
+          const i = (y * T.w + k * HAT_PX + x) * 4;
+          // khung trắng thuần hoà lên nền tối đặc
+          for (let c = 0; c < 3; c++)
+            expect(
+              Math.abs(T.data[i + c]! - Math.round(255 * al + BG[c]! * (1 - al))),
+              `${n} ${x},${y}`,
+            ).toBeLessThanOrEqual(1);
+          expect(T.data[i + 3]).toBe(255);
+        }
+    });
+    expect(fs.existsSync(`${REPO_TU_LAM}HAT-01/hien-tai.png`)).toBe(true);
+  });
 });
