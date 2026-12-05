@@ -1272,6 +1272,9 @@ describe.skipIf(!can)("dung-bang-duyet.py: dựng thật (nhóm 10-17)", () => {
 interface DuyetOpt {
   chu?: string;
   nguon: string;
+  giay_phep?: string;
+  goc_nhin?: string | null;
+  chu_thich?: string;
   rieng: boolean;
   anh: string | null;
   co_hinh: boolean;
@@ -1358,6 +1361,29 @@ describe("dung-bang-duyet.py: duyet.json cho trang web duyệt (mục 74), phầ
         expect(o.rieng, `${m.ma}/${o.chu ?? "hien-tai"} nguồn ${o.nguon}`).toBe(
           data.nguon[o.nguon].rieng,
         );
+  });
+
+  it("NV-02 (nữ): hình HIỆN TẠI có thật (game ĐANG chạy thân nữ Xianxia `me-nu`), ghi NHÌN NGANG + xuống = phải / lên = trái; hai khung nguồn có trong gói atlas:than_xianxia; NV-01 ghi chibi nam là bản đang chạy (thư A 05/12)", () => {
+    const cur = items.find(({ m }) => m.ma === "NV-02")!.m.hien_tai;
+    expect(
+      cur.co_hinh,
+      "thẻ NV-02 không được ghi 'chưa có nhân vật nữ' khi game đã chạy thân nữ",
+    ).toBe(true);
+    expect(cur.anh).toBe("duyet/NV-02/hien-tai.png");
+    expect(cur.so_khung).toBe(2);
+    expect(cur.co_goc).toEqual([32, 52]);
+    expect(cur.goc_nhin).toMatch(/NGANG/);
+    expect(cur.chu_thich).toMatch(/xuống = khung phải, lên = khung trái/);
+    expect(cur.giay_phep).toMatch(/^CC0/);
+    const atlas = JSON.parse(
+      fs.readFileSync(path.join(repo, "client/public/packs/atlas-than_xianxia/atlas.json"), "utf8"),
+    ) as { frames: Record<string, { frame: { w: number; h: number } }> };
+    for (const f of ["me-nu-idle-right-0", "me-nu-idle-left-0"]) {
+      expect(atlas.frames[f], `thiếu khung ${f} trong gói`).toBeTruthy();
+      expect([atlas.frames[f].frame.w, atlas.frames[f].frame.h]).toEqual(cur.co_goc);
+    }
+    const nam = items.find(({ m }) => m.ma === "NV-01")!.m.hien_tai;
+    expect(nam.chu_thich).toMatch(/ĐANG chạy.*\?than_nam/);
   });
 
   it("đường dẫn ảnh luôn TƯƠNG ĐỐI thư mục preview riêng (duyet/<mã>/<hien-tai|A|B|C>.png), không bao giờ đường dẫn tuyệt đối hay vào repo; ô không hình có anh null", () => {
