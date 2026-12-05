@@ -258,6 +258,7 @@ describe("Thợ rèn Thiết Ngưu tự làm (NPC-03)", () => {
     expect(box(0x4a3526, 13, 23, 21, 35)).toBeGreaterThanOrEqual(40);
     expect(box(0x4a3526, 15, 21, 21, 25)).toBeGreaterThanOrEqual(8); // yếm
     expect(box(0xdcb088, 8, 12, 26, 32)).toBeGreaterThanOrEqual(6); // cẳng tay trái trần
+    expect(hexAt(p(), 10, 29)).toBe(0xdcb088); // chỗ này là cổ tay áo (màu viền) nếu tay áo không xắn
   });
 });
 
