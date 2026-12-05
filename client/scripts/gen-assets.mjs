@@ -4371,19 +4371,20 @@ function drawNpcSpriteTuLam(id) {
   }
   if (prop === "pack") {
     // Khung gùi gỗ SAU lưng (vẽ trước thân): hai cọc gỗ, cuộn vải đỏ sọc vàng vắt ngang sau đầu, hòm hàng bên trái, bầu nước treo bên phải
-    s.rect(6, 10, 2, 24, WOOD);
-    s.rect(28, 10, 2, 24, WOOD);
-    s.rect(6, 10, 1, 24, shadeHex(WOOD, 1.35));
-    s.rect(5, 12, 26, 4, 0xb8503a);
-    s.rect(5, 12, 26, 1, 0xd9735a);
-    for (const x of [7, 10, 26, 29]) s.rect(x, 12, 1, 4, 0xe6c365);
-    s.rect(3, 18, 6, 7, 0x9c6d44);
-    s.rect(3, 18, 6, 1, 0xc49a66);
-    s.rect(3, 21, 6, 1, 0x5c3d24);
-    s.set(6, 21, 0xe6c365);
-    s.rect(31, 17, 1, 3, 0x5c3d24);
-    s.circle(31.4, 21.6, 2, 0xd8a63a);
-    s.set(31, 21, 0xf2cf6a);
+    // (B góp ý ở #1842: dáng quá rộng ở cỡ thật -> khung thu vào 2 px mỗi bên, hòm và bầu nép sát thân)
+    s.rect(8, 10, 2, 24, WOOD);
+    s.rect(26, 10, 2, 24, WOOD);
+    s.rect(8, 10, 1, 24, shadeHex(WOOD, 1.35));
+    s.rect(7, 12, 22, 4, 0xb8503a);
+    s.rect(7, 12, 22, 1, 0xd9735a);
+    for (const x of [8, 10, 25, 27]) s.rect(x, 12, 1, 4, 0xe6c365);
+    s.rect(5, 18, 5, 7, 0x9c6d44);
+    s.rect(5, 18, 5, 1, 0xc49a66);
+    s.rect(5, 21, 5, 1, 0x5c3d24);
+    s.set(7, 21, 0xe6c365);
+    s.rect(29, 17, 1, 3, 0x5c3d24);
+    s.circle(29.4, 21.6, 2, 0xd8a63a);
+    s.set(29, 21, 0xf2cf6a);
   }
 
   // Giày vải
@@ -4731,13 +4732,23 @@ function drawNpcSpriteTuLam(id) {
     s.line(13.6, 4.6, 22.6, 5.6, WOOD, 1);
   }
   // Mặt lão nhân: mày bạc rậm xệ, mắt có đốm sáng, nếp má, ria + râu dài chẻ ba chấm ngực
-  s.rect(14, 12, 3, 1, hair);
-  s.rect(19, 12, 3, 1, hair);
-  s.set(13, 13, hair);
-  s.set(22, 13, hair);
-  for (const ex of [15, 20]) {
-    s.rect(ex, 13, 2, 2, 0x241c18);
-    s.set(ex, 13, 0xffffff);
+  if (prop === "pack") {
+    // lái buôn (B góp ý ở #1842): mày + tóc mai sẫm liền với mắt đọc thành "kính đen" ở cỡ thật -> mày mảnh màu da sẫm, bỏ tóc mai, mắt hẹp 1 x 2 có lòng trắng bên cạnh
+    s.rect(15, 12, 2, 1, shadeHex(SKIN, 0.66));
+    s.rect(20, 12, 2, 1, shadeHex(SKIN, 0.66));
+    for (const ex of [15, 20]) {
+      s.rect(ex, 13, 2, 2, 0xffffff);
+      s.rect(ex + 1, 13, 1, 2, 0x241c18);
+    }
+  } else {
+    s.rect(14, 12, 3, 1, hair);
+    s.rect(19, 12, 3, 1, hair);
+    s.set(13, 13, hair);
+    s.set(22, 13, hair);
+    for (const ex of [15, 20]) {
+      s.rect(ex, 13, 2, 2, 0x241c18);
+      s.set(ex, 13, 0xffffff);
+    }
   }
   s.set(14, 16, SKIN_D);
   s.set(22, 16, SKIN_D);

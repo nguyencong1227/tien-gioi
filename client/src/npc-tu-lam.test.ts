@@ -359,15 +359,38 @@ describe("Lão phù sư Tô Linh Ấn tự làm (NPC-15)", () => {
 
 describe("Lái buôn Mạc Thông tự làm (NPC-05)", () => {
   it("khung gùi SAU lưng: hai cọc gỗ, cuộn vải đỏ sọc vàng hai bên đầu, hòm hàng bên trái, bầu nước bên phải", () => {
-    expect(boxOf("lai_buon", 0xb8503a, 4, 11, 12, 16)).toBeGreaterThanOrEqual(8);
-    expect(boxOf("lai_buon", 0xb8503a, 25, 31, 12, 16)).toBeGreaterThanOrEqual(8);
+    expect(boxOf("lai_buon", 0xb8503a, 6, 12, 12, 16)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("lai_buon", 0xb8503a, 24, 30, 12, 16)).toBeGreaterThanOrEqual(6);
     // cuộn vải nằm SAU đầu: vùng mặt không có màu vải
     expect(boxOf("lai_buon", 0xb8503a, 13, 23, 10, 18)).toBe(0);
     expect(boxOf("lai_buon", 0x9c6d44, 2, 9, 18, 25)).toBeGreaterThanOrEqual(10);
-    expect(boxOf("lai_buon", 0xd8a63a, 29, 34, 19, 24)).toBeGreaterThanOrEqual(6);
-    expect(boxOf("lai_buon", WOOD, 5, 8, 8, 12)).toBeGreaterThanOrEqual(2);
-    expect(boxOf("lai_buon", WOOD, 27, 30, 8, 12)).toBeGreaterThanOrEqual(2);
+    expect(boxOf("lai_buon", 0xd8a63a, 27, 32, 19, 24)).toBeGreaterThanOrEqual(6);
+    expect(boxOf("lai_buon", WOOD, 7, 10, 8, 12)).toBeGreaterThanOrEqual(2);
+    expect(boxOf("lai_buon", WOOD, 25, 28, 8, 12)).toBeGreaterThanOrEqual(2);
   });
+
+  // B góp ý ở #1842 (xem ở cỡ thật x1 / x2): dáng ba lái buôn quá rộng, mày + tóc mai + mắt sẫm liền nhau đọc thành "kính đen"
+  it.each(["lai_buon", "lai_buon_suong", "lai_buon_han"])(
+    "%s: dáng không rộng quá 29 điểm (x 4-32), mắt có lòng trắng cạnh con ngươi, vùng mắt không thành mảng tối",
+    (id) => {
+      const p = moi(id);
+      let x0 = p.w;
+      let x1 = 0;
+      for (let y = 0; y < p.h; y++)
+        for (let x = 0; x < p.w; x++)
+          if (solid(p, x, y)) {
+            x0 = Math.min(x0, x);
+            x1 = Math.max(x1, x);
+          }
+      expect([x0, x1]).toEqual([4, 32]);
+      for (const ex of [15, 20]) {
+        expect(boxOf(id, 0xffffff, ex, ex, 13, 14)).toBe(2);
+        expect(boxOf(id, 0x241c18, ex + 1, ex + 1, 13, 14)).toBe(2);
+      }
+      // điểm tối (màu viền / tóc đen) trong vùng mày + mắt: bản trước là 17 ở NPC-05
+      expect(boxOf(id, 0x241c18, 13, 22, 12, 14)).toBeLessThanOrEqual(9);
+    },
+  );
 
   it("mũ quả dưa có khuy vàng, ria mép nhưng cằm nhẵn (không râu), tay phải cầm xâu tiền", () => {
     expect(boxOf("lai_buon", 0xc9a24a, 16, 19, 1, 4)).toBeGreaterThanOrEqual(3);
@@ -375,7 +398,7 @@ describe("Lái buôn Mạc Thông tự làm (NPC-05)", () => {
     expect(boxOf("lai_buon", 0x241c18, 15, 20, 16, 16)).toBe(6); // ria
     expect(boxOf("lai_buon", 0x241c18, 15, 21, 18, 24)).toBe(0); // cằm nhẵn
     expect(boxOf("lai_buon", 0xe6c365, 24, 28, 31, 35)).toBeGreaterThanOrEqual(6);
-    expect(count(moi("lai_buon"), 0xffffff, [12, 15])).toBe(2);
+    expect(count(moi("lai_buon"), 0xffffff, [12, 15])).toBe(4); // lòng trắng 1 x 2 mỗi mắt
   });
 });
 
