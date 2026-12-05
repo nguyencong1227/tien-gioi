@@ -1,6 +1,6 @@
 // Atlas hạt sau công tắc `?fx=tulam` (#1829, M2; điều kiện (b) của A ở #1893): khi TẮT thì `ensureFxAtlas` phải phát ra ĐÚNG chuỗi lệnh canvas như trước khi có công tắc
-// (băm chuỗi lệnh ghim ở `OFF_SHA`, đo trên `atlas.ts` của `main` trước PR này), không ghi điểm ảnh, không đổi bộ lọc texture. Khi BẬT: năm khung ghi bằng điểm ảnh
-// (đúng dữ liệu của `hat-tu-lam.ts`), `smoke` vẫn vẽ bằng đường cũ, texture lọc NEAREST đúng một lần.
+// (băm chuỗi lệnh ghim ở `OFF_SHA`, đo trên `atlas.ts` của `main` trước PR này), không ghi điểm ảnh, không đổi bộ lọc texture. Khi BẬT: bốn khung ghi bằng điểm ảnh
+// (đúng dữ liệu của `hat-tu-lam.ts`), `smoke` + `petal` vẫn vẽ bằng đường cũ; bộ lọc texture KHÔNG đổi ở cả hai bản (A chốt ở #1894: không ép NEAREST).
 import crypto from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 
@@ -125,7 +125,7 @@ describe("ensureFxAtlas: công tắc TẮT = giống hệt trước khi có côn
 });
 
 describe("ensureFxAtlas: công tắc BẬT", () => {
-  it("năm khung ghi bằng điểm ảnh đúng dữ liệu `hat-tu-lam.ts` vào đúng ô của khung; `smoke` vẫn vẽ bằng `radialGradient`; cùng cỡ atlas, cùng sáu khung, lọc NEAREST đúng một lần SAU `refresh`", () => {
+  it("bốn khung ghi bằng điểm ảnh đúng dữ liệu `hat-tu-lam.ts` vào đúng ô của khung; `smoke` vẫn vẽ bằng `radialGradient`, `petal` bằng hai `ellipse`; cùng cỡ atlas, cùng sáu khung; KHÔNG đổi bộ lọc texture", () => {
     const { scene, rec } = fakeScene();
     ensureFxAtlas(scene, true);
     expect(rec.created).toEqual([[FX_ATLAS_KEY, 32 * FX_FRAMES.length, 32]]);
@@ -143,8 +143,14 @@ describe("ensureFxAtlas: công tắc BẬT", () => {
     const iSmoke = rec.log.indexOf(`translate(${FX_FRAMES.indexOf("smoke") * 32},0)`);
     expect(iSmoke).toBeGreaterThanOrEqual(0);
     expect(rec.log.indexOf(grads[0]!)).toBeGreaterThan(iSmoke);
-    expect(rec.filters).toEqual([1]);
-    expect(rec.log.indexOf("setFilter(1)")).toBeGreaterThan(rec.log.indexOf("refresh"));
+    // petal: đường cũ (hai ellipse) trong ô của khung petal, không ghi điểm ảnh vào ô đó
+    const iPetal = rec.log.indexOf(`translate(${FX_FRAMES.indexOf("petal") * 32},0)`);
+    expect(iPetal).toBeGreaterThanOrEqual(0);
+    expect(rec.log.filter((l) => l.startsWith("ellipse(")).length).toBe(2);
+    expect(rec.puts.some((p) => p.x === FX_FRAMES.indexOf("petal") * 32)).toBe(false);
+    expect(rec.puts.some((p) => p.x === FX_FRAMES.indexOf("smoke") * 32)).toBe(false);
+    expect(rec.filters).toEqual([]);
+    expect(rec.log.some((l) => l.startsWith("setFilter"))).toBe(false);
     expect(rec.refresh).toBe(1);
   });
 

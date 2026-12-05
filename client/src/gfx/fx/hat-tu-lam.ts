@@ -1,5 +1,5 @@
 /**
- * Hình NĂM khung hạt tự làm (#1829, 2D-5, mẫu M2; A chốt ở #1894: `dot`, `spark`, `ring`, `petal`, `ember`; `smoke` GIỮ bản mềm). Dữ liệu THUẦN, không Phaser, không canvas:
+ * Hình BỐN khung hạt tự làm (#1829, 2D-5, mẫu M2; A chốt ở #1894: `dot`, `spark`, `ring`, `ember`; `smoke` và `petal` GIỮ bản mềm: cánh hoa nét cứng xoay ra răng cưa). Dữ liệu THUẦN, không Phaser, không canvas:
  * mỗi khung là lưới 16x16 Ô (ô 2x2 px trong khung 32x32), giá trị 0..3 = nấc độ trong (`HAT_ALPHA`), trắng thuần để công thức nhuộm bằng `tint`.
  * Hình này cũng được vẽ ở `client/scripts/gen-assets.mjs` (`hatTuLam`, cho ảnh so sánh / trang duyệt): hai nơi phải ra CÙNG từng điểm ảnh, ca canh `hat-tu-lam.test.ts`
  * so bản ở đây với PNG do kịch bản ghi (sửa một bên mà quên bên kia là đỏ).
@@ -10,8 +10,8 @@ export const HAT_GRID = 16;
 export const HAT_PX = 32;
 /** Độ trong của bốn nấc 0..3. */
 export const HAT_ALPHA: readonly number[] = [0, 85, 170, 255];
-/** Các khung có bản tự làm (thứ khác, vd `smoke`, giữ hình gốc). */
-export const HAT_TU_LAM_FRAMES: readonly FxFrame[] = ["dot", "spark", "ring", "petal", "ember"];
+/** Các khung có bản tự làm (`smoke`, `petal` giữ hình gốc). */
+export const HAT_TU_LAM_FRAMES: readonly FxFrame[] = ["dot", "spark", "ring", "ember"];
 
 /** Nấc độ trong (0..3) của ô (gx, gy) trong khung `name`; ô mép (0 và 15) luôn trống để không lem sang khung kề trong atlas. */
 function level(name: FxFrame, gx: number, gy: number): number {
@@ -37,13 +37,6 @@ function level(name: FxFrame, gx: number, gy: number): number {
     case "ring":
       // vòng nét cứng 1 ô, không quầng
       return Math.abs(r - 5.6) <= 0.62 ? 3 : 0;
-    case "petal": {
-      // cánh hoa nghiêng: nửa trên đặc, bụng cánh mờ một nấc, hai đầu nhọn
-      const u = dx * Math.cos(-0.5) + dy * Math.sin(-0.5);
-      const v = -dx * Math.sin(-0.5) + dy * Math.cos(-0.5);
-      if ((u / 6.2) ** 2 + (v / 2.9) ** 2 <= 1) return v > 0.6 ? 2 : 3;
-      return 0;
-    }
     case "ember":
       // tàn lửa: ô vuông 4x4 ô, lõi 2x2 đặc, vành mờ một nấc
       return ax < 2 && ay < 2 ? (ax < 1 && ay < 1 ? 3 : 2) : 0;

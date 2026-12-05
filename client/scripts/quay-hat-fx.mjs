@@ -1,10 +1,9 @@
 /* global console, setTimeout */
 /**
  * Chụp bảng so sánh KHUNG HẠT trong Chrome thật (#1829, mẫu M2; A yêu cầu ở #1894: kết luận lọc NEAREST bằng hình trong game ở DPR 1 và 2, hạt xoay + thu nhỏ).
- * Không cần server (`?duel=mock&debug=1`, phục vụ `client/dist` tĩnh). Mỗi DPR chụp BA bản:
- *   - `goc`            : không tham số (atlas đang dùng, lọc tuyến tính);
- *   - `tulam`          : `?fx=tulam` (năm khung nét cứng, lọc NEAREST);
- *   - `tulam-tuyentinh`: `?fx=tulam` rồi ép texture `fx-atlas` về lọc tuyến tính (phương án lùi: chỉ đổi dáng).
+ * Không cần server (`?duel=mock&debug=1`, phục vụ `client/dist` tĩnh). Mỗi DPR chụp HAI bản: `goc` (không tham số) và `tulam` (`?fx=tulam`: bốn khung `dot` / `spark` / `ring` /
+ * `ember` nét cứng; `petal` + `smoke` giữ bản mềm). Không bản nào đổi bộ lọc texture (kịch bản kiểm điều đó): lần chụp đầu (06/12) có thêm bản ép NEAREST ở DPR 1, `ring` vỡ
+ * nét đứt khi thu nhỏ nên A chốt bỏ (#1894).
  * Trong trang dựng một BẢNG ảnh của chính texture `fx-atlas`: mỗi hàng một khung, mỗi cột một nấc thu nhỏ từ 0,85 về 0,08 (các nấc mà hạt đi qua khi `scale.end = 0`),
  * ba hàng đầu xoay dần; cộng sáng + nhuộm như công thức. Nửa trên trên nền tối, nửa dưới trên nền đất thật của bản đồ. Cạnh bảng phát vài công thức THẬT (`fx.play`).
  *
@@ -72,9 +71,8 @@ for (const sig of ["SIGINT", "SIGTERM"])
   });
 
 const VARIANTS = [
-  { name: "goc", query: "", linear: false },
-  { name: "tulam", query: "&fx=tulam", linear: false },
-  { name: "tulam-tuyentinh", query: "&fx=tulam", linear: true },
+  { name: "goc", query: "" },
+  { name: "tulam", query: "&fx=tulam" },
 ];
 let failed = 0;
 try {
@@ -161,7 +159,6 @@ try {
         cam.stopFollow && cam.stopFollow();
         cam.centerOn(me.x, me.y);
         const tex = sc.textures.get('fx-atlas');
-        if (${v.linear}) tex.setFilter(0);
         const FRAMES = [['ember', 0xff7a3a, true], ['spark', 0xffe9a8, true], ['petal', 0xff9ac0, true], ['dot', 0xbfe8ff, false], ['ring', 0xffffff, false], ['smoke', 0xb8c0cc, false]];
         const SCALES = [0.85, 0.7, 0.6, 0.5, 0.42, 0.35, 0.28, 0.22, 0.16, 0.12, 0.08];
         const STEP = 30, ox = me.x - 330, oy = me.y - 190;
@@ -210,8 +207,8 @@ try {
       console.log(
         `DPR ${dpr} ${v.name}: zoom ${info.zoom}, canvas ${info.canvas.join("x")}, lọc fx-atlas = ${info.filter} (0 tuyến tính, 1 NEAREST), search=${info.search} aa=${info.aa} other=${info.other} keys=${info.keys} -> ${file}`,
       );
-      // Phaser tự bật `pixelArt` (mọi texture NEAREST) khi `scale.zoom !== 1`, tức khi tỉ lệ dựng hình khác 1 (DPR 2): lúc đó bản gốc cũng đã là NEAREST
-      const want = v.linear ? 0 : v.name === "tulam" || !info.aa ? 1 : 0;
+      // KHÔNG bản nào được đổi bộ lọc: Phaser tự bật `pixelArt` (mọi texture NEAREST) khi `scale.zoom !== 1` (DPR 2), còn DPR 1 lọc tuyến tính
+      const want = info.aa ? 0 : 1;
       if (info.filter !== want) {
         failed++;
         console.error(`  ✗ bộ lọc fx-atlas = ${info.filter}, cần ${want}`);

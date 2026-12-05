@@ -92,8 +92,8 @@ const DRAWERS: Record<FxFrame, Draw> = {
 };
 
 /**
- * Dựng atlas hạt (một lần cho mỗi game). `tuLam` (mặc định theo `?fx=tulam`, TẮT): năm khung có bản tự làm (`hat-tu-lam.ts`) được ghi thẳng bằng điểm ảnh và texture
- * lọc `NEAREST`; khung không có bản tự làm (`smoke`) và TOÀN BỘ đường TẮT đi đúng mã cũ, không đổi một lệnh vẽ nào.
+ * Dựng atlas hạt (một lần cho mỗi game). `tuLam` (mặc định theo `?fx=tulam`, TẮT): bốn khung có bản tự làm (`hat-tu-lam.ts`: `dot`, `spark`, `ring`, `ember`) được ghi thẳng
+ * bằng điểm ảnh; khung không có bản tự làm (`smoke`, `petal`) và TOÀN BỘ đường TẮT đi đúng mã cũ, không đổi một lệnh vẽ nào. Bộ lọc texture không đổi ở cả hai bản.
  */
 export function ensureFxAtlas(scene: Phaser.Scene, tuLam: boolean = fxTuLam()): void {
   if (scene.textures.exists(FX_ATLAS_KEY)) return;
@@ -119,8 +119,8 @@ export function ensureFxAtlas(scene: Phaser.Scene, tuLam: boolean = fxTuLam()): 
     tex.add(name, 0, i * FRAME_PX, 0, FRAME_PX, FRAME_PX);
   });
   tex.refresh();
-  // nét cứng chỉ còn cứng khi không bị lọc tuyến tính lúc phóng / thu; CHỈ texture này, chỉ khi bật (nhân vật / cảnh không đổi)
-  if (tuLam) tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+  // KHÔNG đặt bộ lọc riêng cho texture này (A chốt ở #1894 sau khi xem ảnh Chrome thật): lọc theo mặc định của game (Phaser bật `pixelArt` = NEAREST toàn game khi
+  // `scale.zoom !== 1`, tức DPR >= 2; DPR 1 lọc tuyến tính: ép NEAREST ở DPR 1 làm `ring` vỡ nét đứt khi hạt thu nhỏ).
 }
 
 const CELL_W = 48;

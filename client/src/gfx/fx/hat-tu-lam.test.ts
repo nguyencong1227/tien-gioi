@@ -1,4 +1,4 @@
-// MỘT nguồn sự thật cho hình năm khung hạt tự làm (#1829, M2; điều kiện của A ở #1894): bản TS chạy trong game (`hat-tu-lam.ts`, ghi vào atlas lúc chạy) phải ra ĐÚNG từng
+// MỘT nguồn sự thật cho hình bốn khung hạt tự làm (#1829, M2; điều kiện của A ở #1894): bản TS chạy trong game (`hat-tu-lam.ts`, ghi vào atlas lúc chạy) phải ra ĐÚNG từng
 // điểm ảnh của bản Node (`hatTuLam` ở `client/scripts/gen-assets.mjs`, dùng cho ảnh so sánh / trang duyệt). Sửa hình một bên mà quên bên kia là đỏ.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -44,10 +44,12 @@ beforeAll(() => {
 }, 60000);
 
 describe("hat-tu-lam.ts (bản trong game) khớp `hatTuLam` của gen-assets.mjs (bản Node)", () => {
-  it("năm khung có bản tự làm đúng như A chốt; `smoke` KHÔNG có (giữ bản mềm)", () => {
-    expect([...HAT_TU_LAM_FRAMES]).toEqual(["dot", "spark", "ring", "petal", "ember"]);
-    expect(hatTuLamRgba("smoke")).toBeNull();
-    expect(hatTuLamLevels("smoke")).toBeNull();
+  it("bốn khung có bản tự làm đúng như A chốt; `smoke` và `petal` KHÔNG có (giữ bản mềm)", () => {
+    expect([...HAT_TU_LAM_FRAMES]).toEqual(["dot", "spark", "ring", "ember"]);
+    for (const n of ["smoke", "petal"] as const) {
+      expect(hatTuLamRgba(n)).toBeNull();
+      expect(hatTuLamLevels(n)).toBeNull();
+    }
     for (const n of HAT_TU_LAM_FRAMES) expect(FX_FRAMES).toContain(n);
   });
 
