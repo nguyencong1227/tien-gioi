@@ -286,6 +286,19 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "Q-07": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-07/T.png",
+          "chu_thich": "sói băng 48x44 lam nhạt: lưng sẫm bụng sáng, gai băng dọc sống lưng cao dần về gáy, mắt lam sáng dưới mày tối, bốn chân chếch lệch pha, sương lạnh dưới chân, viền tối; hai nhịp đi",
+          "co_goc": [48, 44],
+          "so_khung": 2,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }

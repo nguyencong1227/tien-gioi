@@ -3395,10 +3395,117 @@ function drawBeastLeg(s, x, top, foot, wTop, wBot, lift, col, pawCol, lean = 0) 
   s.rect(Math.round(xb - wBot / 2), y1 - 1, wBot + 1, 2, pawCol);
 }
 
+/**
+ * Sói TỰ LÀM 48x44 (cùng khung, đường chân, hai nhịp với `drawWolf`), tham số hoá bằng CHÍNH bảng `WOLF_PALETTES` của bản đang dùng: loài nào khác loài nào ở bảng màu,
+ * dạng bờm (`spike` gai băng / `tuft` chỏm lông / `flame` lửa / `wind` lưỡi gió), dấu trán và hạt dưới chân. Dáng theo Hôi Lang tự làm (Q-02): lưng sẫm bụng sáng, hông + ngực nổi khối,
+ * bốn chân chếch lệch pha, viền tối. Mới đăng ký Hàn Lang (Q-07); sáu sói Lang Hoang dùng lại hàm này khi tới lượt.
+ */
+function drawWolfTuLam(step, p) {
+  const a = step % 2 === 1;
+  const bob = a ? 1 : 0;
+  const OUT = shadeHex(p.ear, 0.3);
+  const BACK = shadeHex(p.body, 0.72);
+  const MID = p.body;
+  const LIGHT = p.fur;
+  const BELLY = p.belly;
+  const s = new Surface(48, 44);
+  s.ellipse(24, 38, 16, 4, 0x000000, 65);
+  // hạt dưới chân theo loài (bán trong: vẽ TRƯỚC thân để không pha lên viền)
+  if (p.ground === "frost") {
+    s.ellipse(22, 37.6, 15, 1.6, p.groundColor, 70);
+    s.circle(13, 37, 2.6, p.groundColor, 100);
+    s.circle(31, 38, 2.8, p.groundColor, 90);
+    s.set(8, 34 + bob, p.groundColor, 230);
+    s.set(40, 35 - bob, p.groundColor, 230);
+    s.set(24, 40, p.groundColor, 220);
+  } else if (p.ground === "dust") {
+    s.circle(12, 38, 2, p.groundColor, 100);
+    s.circle(33, 38.4, 2, p.groundColor, 100);
+  } else if (p.ground === "ember" || p.ground === "blood" || p.ground === "mote") {
+    s.circle(14, 38, 1.4, p.groundColor, 170);
+    s.circle(30, 39, 1.6, p.groundColor, 150);
+    s.set(22, 40 - bob, p.groundColor, 230);
+  } else if (p.ground === "wind") {
+    s.line(4, 33, 12, 33, p.groundColor, 1, 150);
+    s.line(1, 37, 9, 37, p.groundColor, 1, 110);
+  }
+  // đuôi bông cụp chếch xuống, chóp sáng
+  const ty = a ? 1 : -1;
+  s.ellipse(8.4, 24 + ty, 5.4, 3.2, p.tail);
+  s.ellipse(7, 23 + ty, 4, 1.7, MID);
+  s.ellipse(4.2, 25.6 + ty, 2.4, 1.8, p.tailTip);
+  // hai chân bên kia (tối)
+  drawBeastLeg(s, 15, 28, 36, 4.6, 2.2, a ? 0 : 2, p.legD, p.legD, a ? -2 : 2.4);
+  drawBeastLeg(s, 31, 28, 36, 4.6, 2.2, a ? 2 : 0, p.legD, p.legD, a ? 2.6 : -2);
+  // thân: khối giữa, lưng sẫm, bụng sáng; hông sau tròn
+  s.ellipse(22, 25 + bob, p.heavy ? 13 : 12, p.heavy ? 7.4 : 6.6, MID);
+  s.ellipse(21, 21.8 + bob, 10.6, 3, BACK);
+  s.ellipse(22.6, 29.4 + bob, 8.4, 2.2, BELLY);
+  s.ellipse(13.6, 25 + bob, 5.4, 5.8, MID);
+  s.ellipse(13, 22.6 + bob, 4.2, 2.6, BACK);
+  // ngực + bờm cổ sáng
+  s.ellipse(30.6, 24 + bob, 6, 6.8, LIGHT);
+  s.ellipse(31.6, 27.6 + bob, 4, 3, BELLY);
+  // bờm dọc sống lưng theo loài (cao dần về phía gáy)
+  const spine = [
+    [16, 0],
+    [20.5, 1],
+    [25, 2],
+    [29.5, 3],
+  ];
+  for (const [x, i] of spine) {
+    const y0 = 20.6 + bob;
+    if (p.mane === "spike") {
+      const hgt = (p.heavy ? 8 : 6) + i;
+      s.tri(x - 2, y0, x + 2, y0, x - 1.2, y0 - hgt, p.maneA);
+      if (p.maneB !== p.maneA)
+        s.tri(x - 1.4, y0 - hgt + 3, x + 0.4, y0 - hgt + 3, x - 1.2, y0 - hgt, p.maneB);
+    } else if (p.mane === "tuft") {
+      s.tri(x - 2, y0, x + 2, y0, x - 1.2, y0 - 2 - (i > 0 ? 1 : 0), p.maneA);
+    } else if (p.mane === "flame") {
+      s.tri(x - 2.6, y0, x + 2.6, y0, x - 0.6 + ty, y0 - 7 - i, p.maneA);
+      s.tri(x - 1.2, y0, x + 1.4, y0, x - 0.4 + ty, y0 - 4 - i, p.maneB);
+    } else if (p.mane === "wind") {
+      s.tri(x - 1, y0, x + 3, y0, x - 8, y0 - 4 - i, p.maneA);
+      s.line(x - 6, y0 - 3 - i, x + 1, y0 - 1, p.maneB, 1);
+    }
+  }
+  // hai chân bên này (sáng), bàn chân sáng
+  drawBeastLeg(s, 17, 29, 36, 5.2, 2.4, a ? 2 : 0, MID, BELLY, a ? 2.4 : -2.4);
+  drawBeastLeg(s, 33, 29, 36, 5.2, 2.4, a ? 0 : 2, LIGHT, BELLY, a ? -2 : 2.6);
+  // đầu: tai nhọn (tai xa tối), sọ, trán sẫm, má sáng, mõm dài, mũi tối
+  const hy = 17 + (a ? 0 : 1);
+  s.tri(31.6, hy - 3, 32.6, hy - 10, 36, hy - 4, p.ear);
+  s.tri(35.4, hy - 3.6, 38, hy - 10.6, 40, hy - 3, MID);
+  s.tri(36.6, hy - 4.2, 38, hy - 8, 39, hy - 4, shadeHex(BELLY, 0.86));
+  s.ellipse(37, hy, p.heavy ? 6.6 : 6, p.heavy ? 5.6 : 5, p.head);
+  s.ellipse(36.4, hy - 2.6, 4.6, 1.8, BACK);
+  s.ellipse(37.6, hy + 2.4, 4, 2, LIGHT);
+  s.tri(39.4, hy - 2, 45, hy + 1.6, 39.4, hy + 3.6, LIGHT);
+  s.tri(39.8, hy + 1.6, 44.4, hy + 2.2, 39.8, hy + 4, BELLY);
+  s.rect(44, hy, 2, 2, OUT);
+  // dấu trên trán
+  if (p.mark && p.mark.kind === "crescent") {
+    s.circle(34.6, hy - 2.6, 2, p.mark.color);
+    s.circle(35.6, hy - 3, 1.7, BACK);
+  } else if (p.mark && p.mark.kind === "scar") {
+    s.line(34, hy - 4, 39, hy + 1, p.mark.color, 1);
+  }
+  // mắt phát sáng dưới mày tối (đốm lõi sáng), nanh
+  s.rect(38, hy - 2, 4, 1, OUT);
+  s.rect(39, hy - 1, 2, 2, p.eyeGlow);
+  s.set(40, hy - 1, p.eyeCore);
+  s.rect(42, hy + 4, 1, 2, p.fang);
+  outlineBody(s, OUT);
+  return s;
+}
+
 function drawMonsterFrameTuLam(id, step) {
   // Nhịp đi hai khung: cặp chân chéo đổi nhau, thân nhún 1 px, đuôi và đầu lệch pha
   const a = step % 2 === 1;
   const bob = a ? 1 : 0;
+  // Hàn Lang (48x44): sói băng lam nhạt, gai băng dọc sống lưng, mắt lam sáng, sương lạnh dưới chân
+  if (id === "han_lang") return drawWolfTuLam(step, WOLF_PALETTES.han_lang);
   if (id === "tho") {
     // Linh Thố (32x32): thỏ trắng ngà nhìn sang phải, tai dài lòng hồng, mắt hồng ngọc, đuôi bông, đốm linh quang ngọc trên trán. Nhịp 0 ngồi thu mình, nhịp 1 bật nhảy
     // (cả thân nhấc 2 px, chân sau duỗi ra sau, chân trước vươn tới) như bản đang dùng nhấc thân ở nhịp lẻ.
@@ -3806,6 +3913,7 @@ const QUAI_TU_LAM = {
   suong_ho: "Q-04",
   thach_quy: "Q-05",
   doc_thiem: "Q-06",
+  han_lang: "Q-07",
 };
 
 /** Phóng to nguyên điểm ảnh (láng giềng gần nhất) để xem bằng mắt. */
@@ -9202,6 +9310,7 @@ function buildMonsterPacks() {
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
 const TU_LAM_NGAY = {
+  "Q-07": "2026-12-05",
   "Q-06": "2026-12-05",
   "Q-05": "2026-12-05",
   "Q-04": "2026-12-05",
@@ -9241,6 +9350,11 @@ const NHAN_VAT_TU_LAM = [
   },
 ];
 const TU_LAM_GHI_CHU = {
+  han_lang: {
+    doi_tuong: "Hàn Lang",
+    chu_thich:
+      "sói băng 48x44 lam nhạt: lưng sẫm bụng sáng, gai băng dọc sống lưng cao dần về gáy, mắt lam sáng dưới mày tối, bốn chân chếch lệch pha, sương lạnh dưới chân, viền tối; hai nhịp đi",
+  },
   doc_thiem: {
     doi_tuong: "Độc Thiềm",
     chu_thich:
