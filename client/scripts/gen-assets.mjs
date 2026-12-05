@@ -4048,6 +4048,44 @@ const NPC_TU_LAM = {
     chu_thich:
       "thủ môn bí cảnh 36x42: lão nhân áo lam trùm mũ áo nhọn, râu bạc dài, ngọc phù lam trước ngực, tay phải chống gậy cong treo đèn lồng vàng có quầng sáng và tua đỏ; cùng phong cách NPC-01",
   },
+  // Trạm trưởng Vọng Sương Tống Vân Hạc: lão nho sinh giữ trạm bên đầm sương, áo lam xám, khăn nho sinh sẫm có dải lam buông, râu bạc ngắn, gậy treo đèn lồng
+  tram_truong: {
+    ma: "NPC-07",
+    robe: 0x4a6b78,
+    trim: 0xd9e7ec,
+    hair: 0xd8d2c5,
+    prop: "lantern",
+    head: "scholar",
+    beard: "short",
+    chu_thich:
+      "trạm trưởng Vọng Sương 36x42: lão nho sinh áo lam xám, khăn nho sinh sẫm có đai và dải lam buông bên trái, râu bạc ngắn, ngọc phù, tay phải chống gậy treo đèn lồng; cùng phong cách NPC-01",
+  },
+  // Lái buôn Vọng Sương Phó Quang: lái buôn đầm lầy tóc hoa râm, nón lá rộng vành che sương, râu ngắn, áo tím xám viền vàng, khung gùi sau lưng, xâu tiền
+  lai_buon_suong: {
+    ma: "NPC-08",
+    robe: 0x7a5f8c,
+    trim: 0xe8c25a,
+    hair: 0x8a8f99,
+    prop: "pack",
+    head: "strawhat",
+    beard: "short",
+    chu_thich:
+      "lái buôn Vọng Sương 36x42: nón lá rộng vành, tóc râu hoa râm ngắn, áo tím xám viền vàng, khung gùi gỗ sau lưng chất cuộn vải + hòm hàng, tay phải cầm xâu tiền; cùng phong cách NPC-01",
+  },
+  // Thợ rèn Vọng Sương Hồ Thiết: thợ rèn đứng tuổi da sạm, khăn đỏ trùm đầu thắt nút, râu nâu ngắn, áo đỏ đất xắn tay, tạp dề da đen, búa sắt
+  tho_ren_suong: {
+    ma: "NPC-09",
+    robe: 0x9a4a30,
+    trim: 0xc9d36a,
+    hair: 0x4a3f38,
+    skin: 0xd9aa80,
+    prop: "hammer",
+    head: "bandana",
+    beard: "short",
+    apron: 0x3a3028,
+    chu_thich:
+      "thợ rèn Vọng Sương 36x42: da sạm, khăn đỏ trùm đầu thắt nút bên trái, râu nâu ngắn, áo đỏ đất xắn tay, tạp dề da đen, tay phải cầm búa sắt; cùng phong cách NPC-01",
+  },
 };
 
 /**
@@ -4318,6 +4356,33 @@ function drawNpcSpriteTuLam(id) {
     s.rect(12, 8, 12, 1, trim);
     s.rect(21, 8, 3, 1, trimD);
     s.set(18, 8, 0xffe08a);
+  } else if (cfg.head === "scholar") {
+    // khăn nho sinh: mũ vải mềm sẫm che búi tóc (đỉnh lệch, có nếp sáng), đai lam ngang trán, hai dải lam buông bên trái
+    s.erase(14, 0, 9, 4);
+    s.rect(14, 3, 8, 6, 0x2b2623);
+    s.rect(15, 2, 5, 1, 0x2b2623);
+    s.rect(15, 3, 4, 1, 0x4a4340);
+    s.rect(12, 8, 12, 1, 0x6a8ab0);
+    s.rect(21, 8, 3, 1, 0x4a6a8c);
+    s.tri(12, 8, 7, 10.4, 11, 12, 0x6a8ab0);
+    s.rect(9, 12, 1, 3, 0x4a6a8c);
+  } else if (cfg.head === "strawhat") {
+    // nón lá rộng vành: chóp nhọn, nửa phải trong bóng, vành sẫm, vài nan nón
+    s.erase(12, 0, 13, 6);
+    s.tri(18, 2.2, 6, 10.4, 30, 10.4, 0xd9c079);
+    s.tri(18, 2.2, 19, 10.4, 30, 10.4, 0xbfa35c);
+    s.line(18, 3, 12, 10, 0xbfa35c, 0.8);
+    s.line(18, 3, 24, 10, 0xa58a48, 0.8);
+    s.rect(6, 10, 25, 1, 0x8a7440);
+    s.set(18, 2, 0xf0dc9a);
+  } else if (cfg.head === "bandana") {
+    // khăn đỏ trùm đầu của thợ rèn: vòm khăn che tóc, mép khăn sẫm ngang trán, nút thắt + đuôi khăn bên trái
+    s.erase(14, 0, 9, 4);
+    s.ellipse(18, 7.4, 7, 4.2, 0xb0452f);
+    s.ellipse(16.4, 5.8, 3.6, 1.4, 0xcf6a4a);
+    s.rect(12, 10, 12, 1, 0x8a3222);
+    s.tri(12, 8.6, 8, 7.6, 9.6, 12.4, 0xb0452f);
+    s.set(11, 9, 0x8a3222);
   } else if (cfg.head === "hood") {
     // mũ áo trùm đầu: chóp nhọn, vòm mũ che tóc và búi, hai vạt mũ buông xuống vai (vạt phải trong bóng), mép mũ viền sáng quanh mặt
     s.erase(14, 0, 9, 4);
@@ -8801,6 +8866,9 @@ const TU_LAM_NGAY = {
   "NPC-03": "2026-12-05",
   "NPC-05": "2026-12-05",
   "NPC-06": "2026-12-05",
+  "NPC-07": "2026-12-05",
+  "NPC-08": "2026-12-05",
+  "NPC-09": "2026-12-05",
   "NPC-13": "2026-12-05",
   "NPC-14": "2026-12-05",
   "NPC-15": "2026-12-05",

@@ -67,6 +67,9 @@ const CASES = [
   ["lai_buon", "NPC-05"],
   ["tran_uy", "NPC-06"],
   ["thu_mon", "NPC-13"],
+  ["tram_truong", "NPC-07"],
+  ["lai_buon_suong", "NPC-08"],
+  ["tho_ren_suong", "NPC-09"],
 ] as const;
 
 let img: Record<string, Img>;
@@ -279,13 +282,23 @@ function boxOf(id: string, hex: number, x0: number, x1: number, y0: number, y1: 
 describe("các NPC tự làm là những hình khác nhau", () => {
   it("không NPC nào trùng hình NPC khác (không chỉ đổi màu áo: mỗi người một đầu / râu / đạo cụ)", () => {
     expect(new Set(CASES.map(([id]) => sha(moi(id)))).size).toBe(CASES.length);
-    // hộp đạo cụ bên phải (x 26-34) của từng cặp phải khác nhau về HÌNH (mặt nạ đặc), không chỉ về màu
+    // DÁNG (mặt nạ điểm đặc của cả khung) của từng cặp phải khác nhau, không chỉ khác màu: NPC dùng chung đạo cụ (đèn lồng, gùi, búa) thì phải khác đầu / mũ
     const mask = (id: string) => {
       let s = "";
-      for (let y = 8; y < 38; y++)
-        for (let x = 26; x < 35; x++) s += solid(moi(id), x, y) ? "1" : "0";
+      for (let y = 0; y < 42; y++)
+        for (let x = 0; x < 36; x++) s += solid(moi(id), x, y) ? "1" : "0";
       return s;
     };
+    // và khác nhau ĐỦ NHIỀU: ít nhất 12 điểm dáng lệch giữa mọi cặp (một hai điểm lệch thì mắt không phân biệt được)
+    const ids = CASES.map(([id]) => id);
+    for (let i = 0; i < ids.length; i++)
+      for (let j = i + 1; j < ids.length; j++) {
+        const a = mask(ids[i]!);
+        const b = mask(ids[j]!);
+        let d = 0;
+        for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) d++;
+        expect(d, `${ids[i]} / ${ids[j]}`).toBeGreaterThanOrEqual(12);
+      }
     expect(new Set(CASES.map(([id]) => mask(id))).size).toBe(CASES.length);
   });
 });
@@ -410,6 +423,44 @@ describe("Thủ môn bí cảnh Huyền Cơ tự làm (NPC-13)", () => {
     expect(boxOf("thu_mon", HAIR, 14, 22, 20, 26)).toBeGreaterThanOrEqual(6);
     expect(boxOf("thu_mon", 0x7fe0f0, 16, 20, 28, 32)).toBe(8);
     expect(boxOf("thu_mon", 0xffffff, 13, 23, 12, 15)).toBe(2); // hai mắt có đốm sáng (đốm trắng của lõi đèn nằm ngoài vùng mặt)
+  });
+});
+
+describe("ba NPC Vọng Sương tự làm (NPC-07 / 08 / 09): dùng lại đạo cụ đã có, khác đầu và chi tiết", () => {
+  it("Trạm trưởng (NPC-07): khăn nho sinh sẫm có đai + dải lam bên trái, râu bạc ngắn, đèn lồng nguyên vẹn", () => {
+    expect(boxOf("tram_truong", 0x2b2623, 13, 22, 2, 8)).toBeGreaterThanOrEqual(30);
+    expect(boxOf("tram_truong", 0x6a8ab0, 6, 23, 8, 12)).toBeGreaterThanOrEqual(14);
+    expect(boxOf("tram_truong", 0x6a8ab0, 6, 11, 9, 12)).toBeGreaterThanOrEqual(4); // dải buông bên trái
+    expect(boxOf("tram_truong", HAIR, 14, 22, 22, 27)).toBe(0); // râu ngắn, không chấm ngực
+    expect(boxOf("tram_truong", HAIR, 14, 22, 17, 20)).toBeGreaterThanOrEqual(10);
+    expect(
+      boxOf("tram_truong", 0xe8a838, 26, 30, 10, 15) +
+        boxOf("tram_truong", 0xffe9a0, 26, 30, 10, 15) +
+        boxOf("tram_truong", 0xffffff, 26, 30, 10, 15),
+    ).toBe(30);
+  });
+
+  it("Lái buôn (NPC-08): nón lá rộng vành (rộng hơn đầu, chóp nhọn), tóc râu hoa râm, vẫn có khung gùi + xâu tiền", () => {
+    const hat = (y: number) =>
+      boxOf("lai_buon_suong", 0xd9c079, 4, 31, y, y) +
+      boxOf("lai_buon_suong", 0xbfa35c, 4, 31, y, y) +
+      boxOf("lai_buon_suong", 0xa58a48, 4, 31, y, y);
+    expect(hat(9)).toBeGreaterThanOrEqual(18); // vành rộng hơn đầu (đầu rộng ~13)
+    expect(hat(4)).toBeLessThanOrEqual(8); // chóp nhọn
+    expect(boxOf("lai_buon_suong", 0x8a7440, 5, 31, 10, 10)).toBeGreaterThanOrEqual(20);
+    expect(boxOf("lai_buon_suong", 0x8a8f99, 13, 23, 16, 21)).toBeGreaterThanOrEqual(10);
+    expect(boxOf("lai_buon_suong", 0x9c6d44, 2, 9, 18, 25)).toBeGreaterThanOrEqual(10);
+    expect(boxOf("lai_buon_suong", 0xe8c25a, 24, 28, 31, 35)).toBe(0); // xâu tiền giữ màu đồng chung 0xe6c365, không theo viền áo
+    expect(boxOf("lai_buon_suong", 0xe6c365, 24, 28, 31, 35)).toBeGreaterThanOrEqual(6);
+  });
+
+  it("Thợ rèn (NPC-09): khăn ĐỎ trùm đầu thắt nút bên trái, râu nâu ngắn, da sạm, tạp dề đen, búa sắt", () => {
+    expect(boxOf("tho_ren_suong", 0xb0452f, 8, 25, 3, 12)).toBeGreaterThanOrEqual(40);
+    expect(boxOf("tho_ren_suong", 0xb0452f, 7, 11, 7, 12)).toBeGreaterThanOrEqual(4); // nút + đuôi khăn
+    expect(boxOf("tho_ren_suong", 0x4a3f38, 14, 22, 16, 21)).toBeGreaterThanOrEqual(10);
+    expect(count(moi("tho_ren_suong"), 0xd9aa80)).toBeGreaterThanOrEqual(25);
+    expect(boxOf("tho_ren_suong", 0x3a3028, 13, 23, 21, 35)).toBeGreaterThanOrEqual(40);
+    expect(boxOf("tho_ren_suong", 0x6e737b, 26, 34, 9, 15)).toBeGreaterThanOrEqual(10);
   });
 });
 
