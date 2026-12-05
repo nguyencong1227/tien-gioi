@@ -8224,7 +8224,27 @@ function buildMonsterPacks() {
 // Phương án TỰ LÀM cho trang duyệt (#1831, hợp đồng của A): mỗi mã một dải ngang `so_khung` khung cỡ thật, nền trong suốt, ở `docs/art/tu-lam/<mã>/T.png`,
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
 /** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
-const TU_LAM_NGAY = { "Q-02": "2026-12-03", "Q-03": "2026-12-05", "NV-01": "2026-12-05" };
+const TU_LAM_NGAY = {
+  "Q-02": "2026-12-03",
+  "Q-03": "2026-12-05",
+  "NV-01": "2026-12-05",
+  "NV-02": "2026-12-05",
+};
+/** Nhân vật người chơi tự làm ở trang duyệt: cùng hàm vẽ, cùng màu mẫu; `nu` bật các nét của dáng nữ. */
+const NHAN_VAT_TU_LAM = [
+  {
+    ma: "NV-01",
+    nu: false,
+    chu_thich:
+      "tu sĩ nam 32x40: áo có vai và vạt, ba tông, viền tối, mặt có mắt, tóc búi + trâm; dải 8 khung = đi xuống 4 + đi phải 4 (đủ bốn hướng, chém, nhuộm 12 áo: docs/screenshots/tu-lam)",
+  },
+  {
+    ma: "NV-02",
+    nu: true,
+    chu_thich:
+      "nữ tu chibi 32x40 BỐN hướng (cùng bộ khung với nam; thân đang dùng là 32x52 chỉ nhìn ngang): tóc dài buông, hoa cài + dải lụa hồng; dải 8 khung = đi xuống 4 + đi phải 4",
+  },
+];
 const TU_LAM_GHI_CHU = {
   lang: {
     doi_tuong: "Hôi Lang",
@@ -8270,28 +8290,27 @@ if (tuLam >= 0) {
       ],
     };
   }
-  {
-    // NV-01 (người chơi nam): dải 8 khung: ĐI XUỐNG 4 rồi ĐI PHẢI 4 (để thấy cả hướng nghiêng trước khi tick); đủ bốn hướng + chém + thử nhuộm xem ở `docs/screenshots/tu-lam/NV-01-*.png`
+  // NV-01 (người chơi nam) / NV-02 (nữ): dải 8 khung: ĐI XUỐNG 4 rồi ĐI PHẢI 4 (để thấy cả hướng nghiêng trước khi tick); đủ bốn hướng + chém + thử nhuộm xem ở `docs/screenshots/tu-lam/NV-0*.png`
+  for (const v of NHAN_VAT_TU_LAM) {
     const p = NHAN_VAT_MAU;
     const frames = ["down", "right"].flatMap((d) =>
-      [0, 1, 2, 3].map((f) => drawCultivatorFrameTuLam(p.robe, p.trim, p.hair, d, "walk", f)),
+      [0, 1, 2, 3].map((f) => drawCultivatorFrameTuLam(p.robe, p.trim, p.hair, d, "walk", f, v.nu)),
     );
     const { w, h } = frames[0];
     const strip = new Surface(w * frames.length, h);
     frames.forEach((f, i) => strip.blit(f, i * w, 0));
-    fs.mkdirSync(path.join(dir, p.ma), { recursive: true });
-    fs.writeFileSync(path.join(dir, p.ma, "T.png"), strip.toPNG());
-    manifest.ma[p.ma] = {
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), strip.toPNG());
+    manifest.ma[v.ma] = {
       phuong_an: [
         {
           chu: "T",
           ten: "tự làm v1",
-          anh: `${p.ma}/T.png`,
-          chu_thich:
-            "tu sĩ nam 32x40: áo có vai và vạt, ba tông, viền tối, mặt có mắt, tóc búi + trâm; dải 8 khung = đi xuống 4 + đi phải 4 (đủ bốn hướng, chém, nhuộm 12 áo: docs/screenshots/tu-lam)",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
           co_goc: [w, h],
           so_khung: frames.length,
-          ngay: TU_LAM_NGAY[p.ma],
+          ngay: TU_LAM_NGAY[v.ma],
         },
       ],
     };
@@ -8343,6 +8362,11 @@ if (xemThu >= 0) {
         fs.writeFileSync(
           path.join(dir, `nv-moi-${d}-${mode}-${f}.png`),
           drawCultivatorFrameTuLam(...a).toPNG(),
+        );
+        // dáng nữ (NV-02): `client/src/nhan-vat-nu-tu-lam.test.ts` giải mã
+        fs.writeFileSync(
+          path.join(dir, `nv-nu-${d}-${mode}-${f}.png`),
+          drawCultivatorFrameTuLam(...a, true).toPNG(),
         );
       }
   const nvFile = path.join(dir, `${NHAN_VAT_MAU.ma}-${NHAN_VAT_MAU.key}-truoc-sau.png`);
