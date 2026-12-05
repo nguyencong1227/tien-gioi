@@ -6650,6 +6650,22 @@ const VAT_PHAM_TU_LAM = {
     chu_thich:
       "mảnh giấy sổ dính máu có dấu đỏ 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
   },
+  // bộ Thiên Lang (Hóa Thần; B vẽ hình riêng 29/11): áo + kiếm GIỮ dáng, phù vẽ lại trên khung thẻ rộng chung của các phù trang bị
+  bao_huyet_nguyet: {
+    ma: "VP-157",
+    chu_thich:
+      "áo choàng đỏ cổ lông sói, trăng khuyết vàng trước ngực 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
+  },
+  kiem_nanh_nguyet: {
+    ma: "VP-158",
+    chu_thich:
+      "đao cong nanh trăng bạc 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
+  },
+  phu_hon_thien_lang: {
+    ma: "VP-159",
+    chu_thich:
+      "bùa hồn sói 24x24: thẻ rộng lục ngọc dải đỏ (khung chung các phù trang bị), MẶT SÓI trắng hai tai nhọn mắt xếch, dưới chân treo mảnh hồn tinh hình thoi; viền tối",
+  },
 };
 
 /**
@@ -6806,6 +6822,9 @@ const NGOC_PHAP_BAO_TU_LAM = {
   phu_hoa_tammoi: 0x3a2c12,
   phu_moc_kimlan: 0x3a2c12,
   phu_tho_tocphong: 0x3a2c12,
+  // bộ Thiên Lang: áo + kiếm đã có dáng riêng
+  bao_huyet_nguyet: 0x2a0f0c,
+  kiem_nanh_nguyet: 0x1a2230,
   // nguyên liệu đã có dáng riêng (B vẽ từng món): giữ dáng, thêm khối + viền
   vay_mang: 0x3a0c0c,
   suong_mao: 0x1c2e38,
@@ -6978,6 +6997,30 @@ function drawItemIconTuLam(id) {
     ink = NGOC_PHAP_BAO_TU_LAM[id];
     s = khoiTuHinhDangDung(id);
     veBieuTuongPhuTuLam(s, id);
+  } else if (id === "phu_hon_thien_lang") {
+    ink = 0x12302c;
+    const face = 0xeaf6f2;
+    const eye = 0x1f4a44;
+    // bùa cài mảnh hồn tinh Thiên Lang: thẻ lục ngọc dải đỏ; MẶT SÓI trắng nhìn thẳng (hai tai nhọn dựng, má rộng, mõm thu nhỏ), mắt xếch + mũi sẫm;
+    // dưới chân KHÔNG tua dây mà treo MẢNH HỒN TINH hình thoi xanh trắng
+    theBuaTuLam(s, 0x7fb8aa, 0xb3261e, 0xe0584a, false);
+    s.rect(9, 11, 7, 4, face);
+    s.rect(10, 15, 5, 1, face);
+    s.rect(11, 16, 3, 1, face);
+    for (const d of [-1, 1]) {
+      s.set(12 + d * 3, 9, face);
+      s.rect(12 + d * 3 - (d < 0 ? 0 : 1), 10, 2, 1, face);
+      s.set(12 + d * 2, 12, eye);
+      s.set(12 + d, 13, eye);
+    }
+    s.set(12, 15, eye);
+    s.set(15, 14, 0xc4dcd6);
+    s.set(14, 15, 0xc4dcd6);
+    s.rect(11, 18, 3, 1, 0xb3261e);
+    s.set(12, 19, 0x9fd8c8);
+    s.rect(11, 20, 3, 1, 0x9fd8c8);
+    s.set(12, 20, 0xffffff);
+    s.set(12, 21, 0x5fa898);
   } else if (KINH_QUYEN_TU_LAM[id]) {
     ink = KINH_QUYEN_INK;
     s = sachTuLam(id);
@@ -12826,6 +12869,7 @@ if (xemThu >= 0) {
     ["hai-ngoc-boi-phap-bao-truoc-sau.png", 16],
     ["dan-duoc-phu-truoc-sau.png", 18],
     ["nguyen-lieu-truoc-sau.png", 19],
+    ["thien-lang-truoc-sau.png", 3],
     ["kinh-quyen-1-truoc-sau.png", 31],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
