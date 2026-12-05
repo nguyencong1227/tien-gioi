@@ -198,6 +198,35 @@ describe.each(CASES)("quái tự làm: $id", ({ id, size, out, eye, mark, markMi
   });
 });
 
+describe("nét riêng B góp ý ở #1842", () => {
+  it("Linh Thố: cục đuôi bông trắng nhô ra sau mông (>= 16 điểm trắng tinh ở x <= 10, cả hai nhịp)", () => {
+    for (const s of [0, 1]) {
+      const p = img[`tho-moi-${s}`]!;
+      let k = 0;
+      for (let y = 0; y < p.h; y++)
+        for (let x = 0; x <= 10; x++) if (solid(p, x, y) && hexAt(p, x, y) === 0xffffff) k++;
+      expect(k, `nhịp ${s}`).toBeGreaterThanOrEqual(16);
+    }
+  });
+
+  it("Sương Hồ: quầng sương bán trong quanh hai đuôi (>= 40 điểm sáng bán trong ở góc trên trái, nhiều hơn hẳn bản cũ)", () => {
+    const mist = (p: Img) => {
+      let k = 0;
+      for (let y = 0; y < 20; y++)
+        for (let x = 0; x < 20; x++) {
+          const i = (y * p.w + x) * 4;
+          if (p.data[i + 3]! > 0 && p.data[i + 3]! < 255 && p.data[i]! > 180) k++;
+        }
+      return k;
+    };
+    for (const s of [0, 1]) {
+      const n = mist(img[`suong_ho-moi-${s}`]!);
+      expect(n, `nhịp ${s}`).toBeGreaterThanOrEqual(40);
+      expect(n).toBeGreaterThan(mist(img[`suong_ho-cu-${s}`]!) * 2);
+    }
+  });
+});
+
 describe("lệnh xem thử", () => {
   it("tất định: chạy lại ra đúng từng byte điểm ảnh (không Math.random / ngày giờ)", () => {
     const again = render();

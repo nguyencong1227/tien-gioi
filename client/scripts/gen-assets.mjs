@@ -3409,21 +3409,25 @@ function drawMonsterFrameTuLam(id, step) {
     const s = new Surface(32, 32);
     s.ellipse(16, 27, a ? 7 : 9, a ? 2 : 3, 0x000000, 60);
     const dy = a ? -2 : 0;
-    // đuôi bông
-    s.circle(7, 21 + dy, 2.6, WHITE);
-    s.set(6, 22 + dy, SHADE);
+    // cục đuôi bông tròn trắng nhô hẳn ra sau mông (nét nhận biết "thố" ở cỡ nhỏ)
+    s.circle(8.4, 21 + dy, 3.2, WHITE);
+    s.set(7, 23 + dy, SHADE);
+    s.set(8, 23 + dy, SHADE);
     // chân sau: ngồi thì bàn chân dài áp đất, nhảy thì duỗi ra sau
     if (a) {
-      s.ellipse(8.6, 24.4 + dy, 3.4, 1.3, SHADE);
-      s.ellipse(11, 22.6 + dy, 3.4, 2.6, FUR);
+      s.ellipse(11, 24.6 + dy, 3.2, 1.3, SHADE);
+      s.ellipse(13.4, 22.6 + dy, 3.2, 2.6, FUR);
     } else {
-      s.ellipse(11.4, 25.4, 3.8, 1.3, SHADE);
+      s.ellipse(13.6, 25.4, 3.6, 1.3, SHADE);
     }
     // mông tròn + thân, lưng có bóng, bụng trắng
-    s.ellipse(11.4, 20.4 + dy, 5, 5, FUR);
-    s.ellipse(16, 20 + dy, 6.6, 5.6, FUR);
-    s.ellipse(12.8, 16.2 + dy, 4.4, 1.4, SHADE);
-    s.ellipse(16.4, 23.4 + dy, 4.6, 1.8, WHITE);
+    s.ellipse(14, 20.2 + dy, 4.6, 5.4, FUR);
+    s.ellipse(17, 20 + dy, 5.6, 5.8, FUR);
+    s.ellipse(14.6, 15.8 + dy, 3.6, 1.3, SHADE);
+    s.ellipse(17, 23.6 + dy, 4, 1.8, WHITE);
+    // bóng ở khe giữa mông và cục đuôi: đuôi đọc ra là một cục riêng
+    s.rect(10, 19 + dy, 1, 4, SHADE);
+    s.set(11, 23 + dy, SHADE);
     // chân trước
     if (a) {
       s.ellipse(22.6, 23.6 + dy, 2.6, 1.2, FUR);
@@ -3458,10 +3462,18 @@ function drawMonsterFrameTuLam(id, step) {
     const s = new Surface(40, 40);
     s.ellipse(20, 34, 12, 3, 0x000000, 60);
     // làn sương mờ sau chân (vẽ trước thân để không pha màu lên viền)
+    s.ellipse(20, 33.6, 14, 1.8, 0xeaf6fa, 85);
     s.circle(11, 33, 3, 0xffffff, 70);
     s.circle(30, 33.4, 2.6, 0xffffff, 60);
     // hai đuôi bông xoè lệch pha, chóp sáng
     const ty = a ? 1 : -1;
+    // quầng sương băng quanh hai đuôi (hai lớp, nhạt dần ra ngoài; cũng vẽ trước thân)
+    s.circle(9.6, 19.6 + ty * 0.5, 8.6, 0xdff3fa, 80);
+    s.circle(8, 13 + ty, 3.4, 0xffffff, 95);
+    s.circle(13.4, 11.6 + ty, 1.8, 0xffffff, 95);
+    s.set(16, 9 - ty, 0xffffff, 170);
+    s.set(4, 9 + ty, 0xffffff, 150);
+    s.set(11, 30 + ty, 0xffffff, 160);
     s.ellipse(8.6, 25.4 - ty * 0.5, 5, 2.6, DARK);
     s.circle(4.8, 26 - ty * 0.5, 2, BELLY);
     s.ellipse(8.6, 18.4 + ty, 5, 2.8, MID);
@@ -3473,7 +3485,8 @@ function drawMonsterFrameTuLam(id, step) {
     drawBeastLeg(s, 26 + (a ? -1 : 2), 25, 33, 3, 1.6, a ? 1 : 0, DARK, DARK);
     // thân thon: lưng sẫm mảnh, bụng trắng băng, hông sau tròn
     s.ellipse(19, 22.4 + bob, 9, 4.6, MID);
-    s.ellipse(18, 19.6 + bob, 7.6, 1.6, DARK);
+    s.ellipse(16.4, 19.6 + bob, 5.6, 2.6, MID);
+    s.ellipse(17.6, 18.4 + bob, 6.6, 1.5, DARK);
     s.ellipse(19.6, 25.4 + bob, 6.4, 1.6, BELLY);
     s.ellipse(12.4, 22.4 + bob, 4, 4.4, MID);
     // bờm ngực xù sáng
