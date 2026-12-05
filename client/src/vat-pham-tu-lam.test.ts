@@ -61,6 +61,18 @@ const CASES = [
   ["xich_mang_kiem", "VP-091", 0x3a0c0c],
   ["mang_dam_phu", "VP-089", 0x3a0c0c],
   ["xich_lan_bao", "VP-090", 0x3a0c0c],
+  ["suong_vu_kiem", "VP-102", 0x1c2e38],
+  ["ho_tam_phu", "VP-095", 0x1c2e38],
+  ["suong_ho_bao", "VP-099", 0x1c2e38],
+  ["huyen_quy_kiem", "VP-092", 0x1a2116],
+  ["quy_tuc_phu", "VP-098", 0x1a2116],
+  ["quy_giap_bao", "VP-097", 0x141a10],
+  ["hac_giao_kiem", "VP-111", 0x0c141c],
+  ["giao_long_phu", "VP-105", 0x0c141c],
+  ["giao_lan_bao", "VP-106", 0x080e16],
+  ["han_vu_kiem", "VP-110", 0x1c3048],
+  ["phong_nha_phu", "VP-113", 0x23262c],
+  ["han_lang_bao", "VP-108", 0x1c2a44],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -415,6 +427,144 @@ describe("trang bị bộ III Xích Mãng tự làm (VP-089 / 090 / 091)", () =>
     expect(halves(p, 0xc0443a, [8, 18])[0]).toBe(0);
     expect(halves(p, 0xc0443a, [8, 18])[1]).toBeGreaterThanOrEqual(6);
     expect(count(p, 0xffd34d, [20, 20])).toBeGreaterThanOrEqual(5);
+  });
+});
+
+/** Số điểm đặc (kể cả viền) của icon: đo độ "nặng" của hình. */
+function mass(p: Img): number {
+  let n = 0;
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (solid(p, x, y)) n++;
+  return n;
+}
+const DIAG = [true, true, false, false];
+const diag = (p: Img) => [anyIn(p, 16, 0), anyIn(p, 0, 16), anyIn(p, 0, 0), anyIn(p, 16, 16)];
+
+describe("trang bị ba bộ Kim Đan + bộ Nguyên Anh tự làm (kiếm / phù / áo)", () => {
+  it.each(["suong_vu_kiem", "huyen_quy_kiem", "hac_giao_kiem", "han_vu_kiem"])(
+    "%s: cùng hướng chéo dưới-trái -> trên-phải với bản đang dùng",
+    (id) => expect(diag(moi(id))).toEqual(DIAG),
+  );
+  it("kiếm khác nhau về DÁNG, không chỉ màu: Sương Vũ mảnh nhất trong mọi kiếm tự làm; Huyền Quy bản rộng hơn hẳn Sương Vũ và hơn Lang Nha", () => {
+    const m = (id: string) => mass(moi(id));
+    for (const id of [
+      "lang_nha_kiem",
+      "hac_ho_kiem",
+      "xich_mang_kiem",
+      "huyen_quy_kiem",
+      "hac_giao_kiem",
+      "han_vu_kiem",
+    ])
+      expect(m("suong_vu_kiem"), id).toBeLessThan(m(id) - 15);
+    expect(m("huyen_quy_kiem")).toBeGreaterThan(m("suong_vu_kiem") + 25);
+    expect(m("huyen_quy_kiem")).toBeGreaterThan(m("lang_nha_kiem"));
+  });
+  it("Sương Vũ Kiếm: khuyên bạc tròn có lỗ ở chắn kiếm, hạt sương trắng trên lưỡi", () => {
+    const p = moi("suong_vu_kiem");
+    expect(count(p, 0xb4cfd9)).toBeGreaterThanOrEqual(8);
+    expect(hexAt(p, 9, 15)).toBe(0x2c4a5a);
+    expect(count(p, 0xffffff, [3, 11])).toBeGreaterThanOrEqual(4);
+  });
+  it("Huyền Quy Kiếm: ô mai sáng / sẫm xen kẽ trên lưỡi, hai đinh vàng lục ở chắn", () => {
+    const p = moi("huyen_quy_kiem");
+    expect(count(p, 0xa9b88c, [4, 13])).toBeGreaterThanOrEqual(3);
+    expect(count(p, 0xc9d36a, [11, 19])).toBeGreaterThanOrEqual(6);
+  });
+  it("Hắc Giao Kiếm: BA vây trên sống lưng (ba chóp lam rời nhau), mép dưới ánh lam", () => {
+    const p = moi("hac_giao_kiem");
+    for (const [x, y] of [
+      [9, 8],
+      [12, 5],
+      [15, 2],
+    ] as const)
+      expect(hexAt(p, x, y), `${x},${y}`).toBe(0x6fc3e6);
+    expect(halves(p, 0x6fc3e6, [7, 13])[1]).toBeGreaterThanOrEqual(4);
+  });
+  it("Hàn Vũ Kiếm: hai nhũ băng rủ DƯỚI lưỡi, hạt châu trắng ở chắn", () => {
+    const p = moi("han_vu_kiem");
+    expect(count(p, 0xcfeeff, [9, 16])).toBeGreaterThanOrEqual(6);
+    expect(hexAt(p, 9, 15)).toBe(0xffffff);
+    expect(hexAt(p, 9, 14)).toBe(0xffffff);
+  });
+
+  it("Hồ Tâm Phù: tinh thể hình thoi RỖNG đối xứng (không thành chữ), tua là chóp đuôi trắng rộng hơn tua dây", () => {
+    const p = moi("ho_tam_phu");
+    const R = 0xeaf6fa;
+    expect(count(p, R, [9, 16])).toBeGreaterThanOrEqual(12);
+    expect(longestRun(p, R)).toBeLessThanOrEqual(2);
+    for (let y = 9; y <= 16; y++)
+      for (let x = 9; x <= 15; x++)
+        if (hexAt(p, x, y) === R) expect(hexAt(p, 24 - x, y), `${x},${y}`).toBe(R);
+    expect(hexAt(p, 12, 10)).not.toBe(R);
+    expect(count(p, 0xffffff, [20, 21])).toBeGreaterThanOrEqual(5);
+  });
+  it("Quy Tức Phù: BA ô mai rời nhau xếp tam giác (không phải một vòng kín đọc thành số 0)", () => {
+    const p = moi("quy_tuc_phu");
+    const R = 0xc9d36a;
+    expect(count(p, R, [9, 10])).toBe(3);
+    expect(halves(p, R, [13, 14])).toEqual([3, 3]);
+    expect(count(p, R, [11, 12])).toBe(0);
+    expect(count(p, 0x8fb85a)).toBeGreaterThanOrEqual(3);
+  });
+  it("Giao Long Phù: hai sừng lam chĩa ra hai góc trên, thân giao gấp khúc (mỗi hàng một điểm), giọt huyết đỏ; dây KHÔNG đỏ", () => {
+    const p = moi("giao_long_phu");
+    const R = 0x6fc3e6;
+    const [l, r] = halves(p, R, [3, 6]);
+    expect(l).toBeGreaterThanOrEqual(2);
+    expect(r).toBeGreaterThanOrEqual(2);
+    for (let y = 9; y <= 15; y++) {
+      let n = 0;
+      for (let x = 9; x <= 14; x++) if (hexAt(p, x, y) === R) n++;
+      expect(n, `hàng ${y}`).toBe(1);
+    }
+    expect(count(p, 0xd9433b, [17, 18])).toBeGreaterThanOrEqual(3);
+    expect(count(p, 0xd9433b, [0, 8])).toBe(0);
+    expect(count(p, 0xb3261e)).toBe(0);
+  });
+  it("Phong Nha Phù: ba chữ V ngược vàng xếp tầng đối xứng, HAI lông vũ trắng xám hai bên", () => {
+    const p = moi("phong_nha_phu");
+    const R = 0xe8c25a;
+    for (const y of [9, 12, 15]) expect(hexAt(p, 12, y), `đỉnh ${y}`).toBe(R);
+    for (let y = 9; y <= 17; y++)
+      for (let x = 9; x <= 15; x++)
+        if (hexAt(p, x, y) === R) expect(hexAt(p, 24 - x, y), `${x},${y}`).toBe(R);
+    expect(longestRun(p, R)).toBe(1);
+    const [l, r] = halves(p, 0xe6e9ee, [6, 14]);
+    expect(l).toBeGreaterThanOrEqual(8);
+    expect(r).toBeGreaterThanOrEqual(8);
+  });
+
+  it("Sương Hồ Bào: cổ lông trắng quanh vai (hàng 4-6, cả hai bên), cổ tay lông, không gấu lông (khác Thố Nhung Bào)", () => {
+    const p = moi("suong_ho_bao");
+    const [l, r] = halves(p, 0xffffff, [4, 6]);
+    expect(l).toBeGreaterThanOrEqual(3);
+    expect(r).toBeGreaterThanOrEqual(3);
+    expect(count(p, 0xffffff, [12, 16])).toBeGreaterThanOrEqual(6);
+    expect(count(p, 0xffffff, [19, 20])).toBe(0);
+  });
+  it("Quy Giáp Bào: hai cầu vai mai + ba tấm mai ở vạt, tấm bên phải tối hơn bên trái", () => {
+    const p = moi("quy_giap_bao");
+    expect(halves(p, 0x7f9068, [4, 6])[0]).toBeGreaterThanOrEqual(3);
+    expect(halves(p, 0x637051, [4, 6])[1]).toBeGreaterThanOrEqual(3);
+    expect(count(p, 0x7f9068, [15, 18]) + count(p, 0x637051, [15, 18])).toBeGreaterThanOrEqual(6);
+    expect(count(p, 0x2f3a28, [17, 20])).toBeGreaterThanOrEqual(12);
+  });
+  it("Giao Lân Bào: vảy lam sáng bên trái / sẫm bên phải, gấu LƯỢN SÓNG (lam ở cả hai hàng 19 và 20)", () => {
+    const p = moi("giao_lan_bao");
+    expect(halves(p, 0x5aa6cc, [9, 18])).toEqual([expect.any(Number), 0]);
+    expect(halves(p, 0x5aa6cc, [9, 18])[0]).toBeGreaterThanOrEqual(6);
+    expect(halves(p, 0x3f7ea8, [9, 18])[1]).toBeGreaterThanOrEqual(6);
+    expect(count(p, 0x6fc3e6, [19, 19])).toBeGreaterThanOrEqual(4);
+    expect(count(p, 0x6fc3e6, [20, 20])).toBeGreaterThanOrEqual(4);
+  });
+  it("Hàn Lang Bào: khăn lông phủ KÍN hai vai (hàng 4-5 gần như liền từ trái sang phải), khuy xương ngà dọc vạt, gấu lông", () => {
+    const p = moi("han_lang_bao");
+    const fur = (x: number, y: number) =>
+      [0xffffff, 0xe2e8f0, 0xb8c4d2].includes(hexAt(p, x, y)) && solid(p, x, y);
+    let n = 0;
+    for (let x = 5; x <= 18; x++) if (fur(x, 4)) n++;
+    expect(n).toBeGreaterThanOrEqual(13);
+    expect(count(p, 0xf6f0e2, [15, 17])).toBeGreaterThanOrEqual(4);
+    expect(count(p, 0xffffff, [19, 20])).toBeGreaterThanOrEqual(6);
   });
 });
 
