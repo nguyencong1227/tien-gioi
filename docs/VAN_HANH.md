@@ -306,8 +306,11 @@ df -h /
 Nếu dung lượng còn dưới 2 GB:
 1. Dọn dẹp ảnh Docker cũ không dùng:
    ```bash
-   docker image prune -f
+   docker image prune -f                  # chỉ ảnh TREO (không thẻ, không container)
+   ~/TT/tien-gioi-prod/prod.sh prune-images          # liệt kê thẻ ảnh game cũ (mặc định KHÔNG xoá)
+   ~/TT/tien-gioi-prod/prod.sh prune-images --yes    # xoá chúng
    ```
+   `prune-images` giữ thẻ đang chạy (`.current-tag`), bản lùi của `rollback` (`.last-tag`) và mọi thẻ đang có container dùng; chỉ đụng thẻ ngữ nghĩa `X.Y.Z[-...]` của ảnh game (không đụng `postgres`, `latest`). Mỗi thẻ cũ chiếm ~620 MB riêng (lớp `npm ci` không dùng chung): 15 thẻ cũ từng ăn ~9 GB ổ gốc (05/12/2026). Cần bản `prod.sh` mới trong thư mục chạy thật (chạy lại `init` hoặc chép từ `deploy/prod.sh`). Kéo lại thẻ cũ khi cần: `prod.sh up <thẻ>` (từ GHCR).
 2. Dọn bớt các bản sao lưu cũ trong `~/TT/tien-gioi-prod/backups/`.
 3. Kiểm tra log Docker: `docker system df`.
 

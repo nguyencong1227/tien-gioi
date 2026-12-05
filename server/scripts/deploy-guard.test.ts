@@ -531,6 +531,10 @@ describe("Hành vi thật của deploy/*.sh (docker giả, #299)", () => {
 echo "docker $* [TIEN_GIOI_TAG=\${TIEN_GIOI_TAG:-}]" >> "$STUB_LOG"
 case "$1" in
   ps)
+    if [[ " $* " == *"{{.Image}}"* ]]; then
+      if [[ -n "\${STUB_PS_IMAGES:-}" ]]; then printf "%s\\n" $STUB_PS_IMAGES; fi
+      exit 0
+    fi
     if [[ " $* " == *"--format"* ]]; then
       if [[ -n "\${STUB_PS_OUT:-}" ]]; then
         printf "%s\\n" "$STUB_PS_OUT"
@@ -559,6 +563,12 @@ case "$1" in
     if [[ " $* " == *" psql "* ]]; then cat > "$STUB_PSQL_IN"; exit "\${STUB_PSQL_RC:-0}"; fi
     exit 0 ;;
   inspect) echo "\${STUB_EXIT_CODE:-0}"; exit 0 ;;
+  images)
+    if [[ -n "\${STUB_IMAGE_TAGS:-}" ]]; then printf "%s\\n" $STUB_IMAGE_TAGS; fi
+    exit 0 ;;
+  rmi)
+    if [[ " \${STUB_RMI_FAIL:-} " == *" \${2##*:} "* ]]; then echo "in use" >&2; exit 1; fi
+    exit 0 ;;
 esac
 exit 0
 `;
@@ -685,6 +695,81 @@ fi
     }
     expect(dockerLog().filter((l) => / pull /.test(l))).toEqual([]);
     expect(existsSync(path.join(prodDir(), ".current-tag"))).toBe(false);
+  });
+
+  describe("prune-images: dọn ảnh game cũ (mỗi thẻ ~620 MB; 15 thẻ cũ từng ăn ~9 GB ổ gốc)", () => {
+    const REPO = "ghcr.io/nguyencong1227/tien-gioi";
+    const TAGS = "0.1.1 0.5.4 0.5.5 0.6.0 0.7.0-rc.1 latest <none>";
+    const rmiCalls = (): string[] =>
+      dockerLog()
+        .filter((l) => l.startsWith("docker rmi "))
+        .map((l) => l.replace(/^docker rmi /, "").replace(/ \[TIEN_GIOI_TAG=.*$/, ""));
+    function setup(): void {
+      prod(["init"]);
+      prod(["up", "0.5.5"]);
+      prod(["up", "0.6.0"]); // .current-tag 0.6.0, .last-tag 0.5.5
+      writeFileSync(logFile, "");
+    }
+
+    it("mặc định CHỈ liệt kê: không gọi rmi; nêu thẻ giữ và thẻ cũ", () => {
+      setup();
+      const r = prod(["prune-images"], { STUB_IMAGE_TAGS: TAGS });
+      expect(r.code).toBe(0);
+      expect(rmiCalls()).toEqual([]);
+      expect(r.out).toContain("Giữ lại các thẻ: 0.6.0 0.5.5");
+      expect(r.out).toContain("0.1.1 0.5.4 0.7.0-rc.1");
+      expect(r.out).toContain("--yes");
+    });
+
+    it("--yes: xoá đúng các thẻ ngữ nghĩa cũ; KHÔNG đụng .current-tag, .last-tag, latest, <none>", () => {
+      setup();
+      const r = prod(["prune-images", "--yes"], { STUB_IMAGE_TAGS: TAGS });
+      expect(r.code).toBe(0);
+      expect(rmiCalls().sort()).toEqual(
+        [`${REPO}:0.1.1`, `${REPO}:0.5.4`, `${REPO}:0.7.0-rc.1`].sort(),
+      );
+      expect(r.out).toContain("xoá 3/3 thẻ");
+    });
+
+    it("thẻ đang có container dùng (kể cả đã dừng) được GIỮ dù không phải current / last", () => {
+      setup();
+      const r = prod(["prune-images", "--yes"], {
+        STUB_IMAGE_TAGS: TAGS,
+        STUB_PS_IMAGES: `${REPO}:0.5.4 postgres:16 ${REPO}:0.6.0`,
+      });
+      expect(r.code).toBe(0);
+      expect(rmiCalls()).not.toContain(`${REPO}:0.5.4`);
+      expect(rmiCalls().sort()).toEqual([`${REPO}:0.1.1`, `${REPO}:0.7.0-rc.1`].sort());
+    });
+
+    it("một thẻ không xoá được: vẫn thử các thẻ còn lại, báo cảnh báo và thoát khác 0", () => {
+      setup();
+      const r = prod(["prune-images", "--yes"], { STUB_IMAGE_TAGS: TAGS, STUB_RMI_FAIL: "0.5.4" });
+      expect(r.code).not.toBe(0);
+      expect(rmiCalls()).toHaveLength(3);
+      expect(r.out).toContain(`không xoá được ${REPO}:0.5.4`);
+      expect(r.out).toContain("xoá 2/3 thẻ");
+    });
+
+    it("không có .current-tag (không biết thẻ nào đang chạy) hoặc tham số lạ: KHÔNG xoá gì", () => {
+      prod(["init"]);
+      writeFileSync(logFile, "");
+      const noTag = prod(["prune-images", "--yes"], { STUB_IMAGE_TAGS: TAGS });
+      expect(noTag.code).not.toBe(0);
+      expect(rmiCalls()).toEqual([]);
+      setup();
+      const bad = prod(["prune-images", "--all"], { STUB_IMAGE_TAGS: TAGS });
+      expect(bad.code).not.toBe(0);
+      expect(rmiCalls()).toEqual([]);
+    });
+
+    it("không có thẻ cũ: báo gọn và thoát 0", () => {
+      setup();
+      const r = prod(["prune-images", "--yes"], { STUB_IMAGE_TAGS: "0.5.5 0.6.0" });
+      expect(r.code).toBe(0);
+      expect(rmiCalls()).toEqual([]);
+      expect(r.out).toContain("Không có thẻ ảnh cũ nào để dọn");
+    });
   });
 
   it("up: kéo ảnh hỏng thì KHÔNG đổi .env.production / .current-tag / .last-tag", () => {
