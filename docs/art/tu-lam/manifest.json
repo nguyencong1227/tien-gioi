@@ -27,6 +27,19 @@
         }
       ]
     },
+    "NPC-03": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-03/T.png",
+          "chu_thich": "thợ rèn tráng niên 36x42: da rám, tóc đen búi buộc khăn trán, không râu, áo đỏ gạch xắn tay, tạp dề da sẫm có yếm, tay phải cầm búa sắt đầu thép; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {

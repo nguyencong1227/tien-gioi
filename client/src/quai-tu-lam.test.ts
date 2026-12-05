@@ -247,6 +247,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     expect(Object.keys(made.ma)).toEqual([
       "NPC-01",
       "NPC-02",
+      "NPC-03",
       "NV-01",
       "NV-02",
       "Q-02",

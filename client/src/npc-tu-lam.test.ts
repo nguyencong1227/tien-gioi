@@ -61,6 +61,7 @@ const WOOD = 0x5c3d24;
 const CASES = [
   ["truong_tran", "NPC-01"],
   ["duoc_su", "NPC-02"],
+  ["tho_ren", "NPC-03"],
 ] as const;
 
 let img: Record<string, Img>;
@@ -222,6 +223,41 @@ describe("Lão dược sư Hà lão tự làm (NPC-02)", () => {
     expect(box(CAP, 12, 24, 1, 8)).toBeGreaterThanOrEqual(30);
     expect(box(LEAF, 3, 11, 20, 30)).toBeGreaterThanOrEqual(4);
     expect(box(0x6b4a2c, 11, 16, 28, 32)).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("Thợ rèn Thiết Ngưu tự làm (NPC-03)", () => {
+  const p = () => moi("tho_ren");
+  const box = (hex: number, x0: number, x1: number, y0: number, y1: number) => {
+    let n = 0;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) if (solid(p(), x, y) && hexAt(p(), x, y) === hex) n++;
+    return n;
+  };
+
+  it("cầm BÚA sắt bên phải (đầu thép + cán gỗ), không phải trượng đầu ngọc hay hồ lô; khác hai NPC kia", () => {
+    expect(new Set(["truong_tran", "duoc_su", "tho_ren"].map((id) => sha(moi(id)))).size).toBe(3);
+    expect(box(0x6e737b, 26, 34, 9, 15)).toBeGreaterThanOrEqual(10);
+    expect(box(0xb4bac2, 26, 34, 9, 15)).toBeGreaterThanOrEqual(5); // mặt sáng của đầu búa
+    expect(box(WOOD, 28, 34, 15, 34)).toBeGreaterThanOrEqual(12);
+    expect(count(p(), 0xffe08a)).toBe(0);
+    expect(count(p(), 0xc9922c)).toBe(0);
+  });
+
+  it("tráng niên KHÔNG râu, da rám, khăn buộc trán; hai mắt có đốm sáng, có miệng", () => {
+    expect(count(p(), 0xffffff, [12, 15])).toBe(2);
+    // vùng cằm / mép (dưới mắt) không có điểm màu tóc: không ria, không râu
+    expect(box(0x241c18, 15, 21, 16, 19)).toBe(0);
+    expect(box(0xb9725f, 16, 19, 17, 17)).toBe(2);
+    expect(count(p(), 0xdcb088)).toBeGreaterThanOrEqual(30);
+    expect(count(p(), 0xedcfae)).toBe(0); // không dùng màu da của hai lão nhân
+    expect(box(0xe6ddc8, 8, 24, 9, 13)).toBeGreaterThanOrEqual(10);
+  });
+
+  it("tạp dề da sẫm che thân trước (yếm + thân), tay áo xắn lộ cẳng tay", () => {
+    expect(box(0x4a3526, 13, 23, 21, 35)).toBeGreaterThanOrEqual(40);
+    expect(box(0x4a3526, 15, 21, 21, 25)).toBeGreaterThanOrEqual(8); // yếm
+    expect(box(0xdcb088, 8, 12, 26, 32)).toBeGreaterThanOrEqual(6); // cẳng tay trái trần
   });
 });
 

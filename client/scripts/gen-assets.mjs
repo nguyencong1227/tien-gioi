@@ -3923,6 +3923,20 @@ const NPC_TU_LAM = {
     chu_thich:
       "lão dược sư (lão ÔNG) 36x42: áo lục viền lục nhạt, mũ thầy thuốc, mày + râu bạc ngắn, dây túi thuốc đeo chéo, tay trái cầm nhánh linh thảo, tay phải xách hồ lô đan dược nút đỏ; cùng phong cách NPC-01",
   },
+  // Thợ rèn Thiết Ngưu: tráng niên vạm vỡ da rám lửa lò, tóc đen búi buộc khăn trán, không râu, áo đỏ gạch xắn tay, tạp dề da sẫm, tay phải cầm búa sắt
+  tho_ren: {
+    ma: "NPC-03",
+    robe: 0x8c3b2a,
+    trim: 0x473933,
+    hair: 0x241c18,
+    skin: 0xdcb088,
+    prop: "hammer",
+    head: "band",
+    beard: "none",
+    apron: 0x4a3526,
+    chu_thich:
+      "thợ rèn tráng niên 36x42: da rám, tóc đen búi buộc khăn trán, không râu, áo đỏ gạch xắn tay, tạp dề da sẫm có yếm, tay phải cầm búa sắt đầu thép; cùng phong cách NPC-01",
+  },
 };
 
 /**
@@ -3934,8 +3948,8 @@ function drawNpcSpriteTuLam(id) {
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   const s = new Surface(36, 42);
   const OUT = 0x241c18;
-  const SKIN = 0xedcfae;
-  const SKIN_D = 0xcfa684;
+  const SKIN = cfg.skin ?? 0xedcfae;
+  const SKIN_D = cfg.skin ? shadeHex(cfg.skin, 0.84) : 0xcfa684;
   const GOLD = 0xc9a24a;
   const { robe, trim, hair } = cfg;
   const robeL = shadeHex(robe, 1.22);
@@ -3993,6 +4007,15 @@ function drawNpcSpriteTuLam(id) {
     s.circle(30.6, 7.6, 1.4, 0xe9b84a);
     s.set(29, 6, 0xffffff);
     s.rect(29, 13, 3, 1, trim);
+  } else if (prop === "hammer") {
+    // Búa rèn dựng đứng bên phải: cán gỗ có đai sắt, đầu búa thép khối có mặt sáng và cạnh tối
+    s.line(30, 15, 30, 33, WOOD, 2);
+    s.line(29.4, 17, 29.4, 32, shadeHex(WOOD, 1.35), 0.8);
+    s.rect(27, 10, 7, 5, 0x6e737b);
+    s.rect(27, 10, 7, 1, 0xb4bac2);
+    s.rect(28, 11, 4, 1, 0x9aa0a8);
+    s.rect(32, 11, 2, 4, 0x4c5058);
+    s.rect(29, 15, 3, 1, 0x3a3d44);
   } else if (prop === "gourd") {
     // Dây túi thuốc đeo chéo vai + túi da nhỏ bên hông trái (nắp sáng, khuy vàng)
     s.line(22.4, 19.6, 13.4, 27, 0x5a3f26, 1.4);
@@ -4010,6 +4033,20 @@ function drawNpcSpriteTuLam(id) {
     s.set(29, 30, 0xf2cf6a);
   }
 
+  if (cfg.apron !== undefined) {
+    // Tạp dề da: yếm che ngực + thân tạp dề phủ áo trong, hai dây vắt vai, mép dưới sờn sáng, vệt xém than
+    const apronL = shadeHex(cfg.apron, 1.25);
+    quad(s, 15, 21, 21, 21, 21, 26, 15, 26, cfg.apron);
+    quad(s, 13.6, 28, 22.4, 28, 23, 35, 13, 35, cfg.apron);
+    s.line(15, 21, 14, 19.4, apronL, 1);
+    s.line(21, 21, 22, 19.4, apronL, 1);
+    s.rect(15, 21, 6, 1, apronL);
+    s.rect(13, 35, 10, 1, apronL);
+    s.rect(21, 29, 2, 6, shadeHex(cfg.apron, 0.78));
+    s.set(16, 31, 0x241c18);
+    s.set(19, 33, 0x241c18);
+  }
+
   // Tay áo rộng: tay trái buông, tay phải nắm trượng
   s.ellipse(10.2, 24.6, 3.2, 5.6, robe);
   s.ellipse(9.2, 24.6, 1.4, 4.4, robeD);
@@ -4021,6 +4058,13 @@ function drawNpcSpriteTuLam(id) {
     s.ellipse(27.6, 27.4, 2.6, 1.4, trimD);
     s.circle(29.6, 27.6, 1.7, SKIN);
     s.set(30, 28, SKIN_D);
+  } else if (prop === "hammer") {
+    // tay áo xắn: cẳng tay trần rám nắng, tay phải nắm cán búa
+    s.ellipse(10.2, 28.8, 1.9, 2.6, SKIN);
+    s.set(9, 29, SKIN_D);
+    s.ellipse(28.2, 26.2, 2.4, 1.7, SKIN);
+    s.circle(30, 26.4, 1.8, SKIN);
+    s.set(31, 27, SKIN_D);
   } else if (prop === "gourd") {
     // tay phải nắm dây hồ lô; tay trái cầm nhánh linh thảo ba lá
     s.ellipse(28, 24.6, 2.4, 1.4, trimD);
@@ -4055,6 +4099,14 @@ function drawNpcSpriteTuLam(id) {
     s.rect(12, 8, 12, 1, trim);
     s.rect(21, 8, 3, 1, trimD);
     s.set(18, 8, 0xffe08a);
+  } else if (cfg.head === "band") {
+    // khăn buộc trán thấm mồ hôi: dải vải ngà ngang trán, nút thắt + hai đuôi khăn bên trái, tóc đen có vệt bóng
+    s.rect(12, 9, 12, 2, 0xe6ddc8);
+    s.rect(20, 10, 4, 1, 0xbfb49c);
+    s.tri(12, 9.4, 9, 10.6, 11, 13, 0xe6ddc8);
+    s.set(11, 10, 0xbfb49c);
+    s.set(17, 4, shadeHex(hair, 1.3));
+    s.rect(14, 7, 3, 1, shadeHex(hair, 1.3));
   } else {
     s.rect(15, 7, 7, 1, GOLD);
     s.line(13.6, 4.6, 22.6, 5.6, WOOD, 1);
@@ -4070,8 +4122,13 @@ function drawNpcSpriteTuLam(id) {
   }
   s.set(14, 16, SKIN_D);
   s.set(22, 16, SKIN_D);
-  s.rect(15, 16, 6, 1, hair);
-  if (cfg.beard === "short") {
+  if (cfg.beard !== "none") s.rect(15, 16, 6, 1, hair);
+  if (cfg.beard === "none") {
+    // không râu: cằm vuông có bóng, vệt nhọ than trên má
+    s.rect(15, 18, 6, 1, SKIN_D);
+    s.set(22, 15, 0x6a5a4c);
+    s.set(23, 15, 0x6a5a4c);
+  } else if (cfg.beard === "short") {
     // râu ngắn tỉa tròn ôm cằm (không chấm ngực như trưởng trấn), ria vểnh hai bên
     s.ellipse(18, 18.6, 4, 2.6, hair);
     s.rect(20, 18, 2, 2, hairD);
@@ -8438,6 +8495,7 @@ const TU_LAM_NGAY = {
   "NV-02": "2026-12-05",
   "NPC-01": "2026-12-05",
   "NPC-02": "2026-12-05",
+  "NPC-03": "2026-12-05",
 };
 /** Nhân vật người chơi tự làm ở trang duyệt: cùng hàm vẽ, cùng màu mẫu; `nu` bật các nét của dáng nữ. */
 const NHAN_VAT_TU_LAM = [
