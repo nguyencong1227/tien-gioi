@@ -51,7 +51,7 @@ function render(): Record<string, Img> {
     execFileSync(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir], { stdio: "pipe" });
     const out: Record<string, Img> = {};
     for (const f of fs.readdirSync(dir))
-      if (/^(cay-|CAY-)/.test(f))
+      if (/^(cay-|CAY-|da-|bui-)/.test(f))
         out[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
     return out;
   } finally {
@@ -149,6 +149,92 @@ describe.each(MAPS)("cây tự làm của $id", ({ id, leaf, wood }) => {
   });
 });
 
+/** Bảng đá + bụi từng bản đồ (KHỚP `CAY_TU_LAM`): đá sáng / vừa / tối, màu phủ đỉnh đá (rêu = lá vừa; Hàn Vân = tuyết), lá bụi sáng. */
+const SMALL = [
+  { id: "lac_ha", stone: [0xd9ccb0, 0xb9a98a, 0x9d8c70], cap: 0x5e8f58, bushL: 0x86a068 },
+  { id: "hac_phong", stone: [0x8a837a, 0x6b655e, 0x524d47], cap: 0x52663f, bushL: 0x6a7c52 },
+  { id: "am_suong", stone: [0x7c8a82, 0x5c6a62, 0x46524b], cap: 0x51705f, bushL: 0x6b8776 },
+  { id: "han_van", stone: [0xc4d0da, 0x8d9aa7, 0x6e7b88], cap: 0xeef6fb, bushL: 0xeef6fb },
+] as const;
+
+describe.each(SMALL)("đá + bụi cỏ tự làm của $id", ({ id, stone, cap, bushL }) => {
+  const da = () => img[`da-moi-${id}`]!;
+  const bui = () => img[`bui-moi-${id}`]!;
+  const bbox = (p: Img) => {
+    let x0 = p.w;
+    let y0 = p.h;
+    let x1 = -1;
+    let y1 = -1;
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < p.w; x++)
+        if (solid(p, x, y)) {
+          x0 = Math.min(x0, x);
+          y0 = Math.min(y0, y);
+          x1 = Math.max(x1, x);
+          y1 = Math.max(y1, y);
+        }
+    return [x0, y0, x1, y1];
+  };
+
+  it("cùng cỡ ô 16 x 16 với ô đang dùng; ngồi sát đáy ô, rộng gần kín ô (đá chặn đường, bụi phủ ô)", () => {
+    for (const k of ["da", "bui"] as const) {
+      expect([img[`${k}-moi-${id}`]!.w, img[`${k}-moi-${id}`]!.h]).toEqual([16, 16]);
+      expect([img[`${k}-cu-${id}`]!.w, img[`${k}-cu-${id}`]!.h]).toEqual([16, 16]);
+      const [x0, , x1, y1] = bbox(img[`${k}-moi-${id}`]!);
+      expect(y1).toBe(15);
+      expect(x1 - x0 + 1).toBeGreaterThanOrEqual(14);
+    }
+    // bụi giữ 2 hàng trên cùng trống như bụi đang dùng (không chọc sang ô phía bắc)
+    expect(bbox(bui())[1]).toBeGreaterThanOrEqual(2);
+  });
+
+  it("đá có KHỐI: ba tông đá, tông sáng cao hơn tông tối; đỉnh phủ rêu / tuyết; viền tối", () => {
+    const p = da();
+    const meanY = (hex: number) => {
+      let s = 0;
+      let n = 0;
+      for (let y = 0; y < p.h; y++)
+        for (let x = 0; x < p.w; x++)
+          if (solid(p, x, y) && hexAt(p, x, y) === hex) {
+            s += y;
+            n++;
+          }
+      return s / n;
+    };
+    for (const c of stone) expect(count(p, c), c.toString(16)).toBeGreaterThanOrEqual(10);
+    expect(meanY(stone[0])).toBeLessThan(meanY(stone[2]) - 2);
+    expect(count(p, cap, (_x, y) => y <= 7)).toBeGreaterThanOrEqual(8);
+    expect(count(p, cap, (_x, y) => y >= 10)).toBe(0);
+    expect(count(p, OUT)).toBeGreaterThanOrEqual(30);
+  });
+
+  it("bụi là các CỤM LÁ lô nhô (mép trên không phẳng, không phải một ụ đặc), có lá sáng, KHÔNG viền đen", () => {
+    const p = bui();
+    const top = (x: number) => {
+      for (let y = 0; y < p.h; y++) if (solid(p, x, y)) return y;
+      return p.h;
+    };
+    // mép trên đổi chiều (lên rồi xuống rồi lên...) ít nhất 3 lần: có nhiều cụm
+    let turns = 0;
+    let dir = 0;
+    for (let x = 1; x < p.w; x++) {
+      const d = Math.sign(top(x) - top(x - 1));
+      if (d !== 0 && d !== dir) {
+        if (dir !== 0) turns++;
+        dir = d;
+      }
+    }
+    expect(turns).toBeGreaterThanOrEqual(3);
+    expect(count(p, bushL)).toBeGreaterThanOrEqual(8);
+    expect(count(p, OUT)).toBe(0);
+  });
+
+  it("CHƯA thay hình thật: ô đá / bụi trong ảnh tileset của gói vẫn là bản đang dùng, khác bản tự làm", () => {
+    expect(sha(img[`da-cu-${id}`]!)).not.toBe(sha(da()));
+    expect(sha(img[`bui-cu-${id}`]!)).not.toBe(sha(bui()));
+  });
+});
+
 describe("bộ bốn cây", () => {
   it("mỗi bản đồ một cây khác nhau; Hàn Vân là TÙNG (đỉnh nhọn: hàng trên cùng hẹp, rộng dần xuống), ba bản đồ kia tán tròn", () => {
     expect(new Set(MAPS.map((m) => sha(img[`cay-moi-${m.id}`]!))).size).toBe(MAPS.length);
@@ -182,5 +268,9 @@ describe("bộ bốn cây", () => {
     const again = render();
     for (const k of Object.keys(img)) expect(sha(again[k]!), k).toBe(sha(img[k]!));
     expect(img["CAY-01-cay-nho-truoc-sau"]!.w).toBe(4 * 72 * 6);
+    expect(img["CAY-02-da-bui-truoc-sau"]!.w).toBe(4 * 44 * 10);
+    // đá / bụi bốn bản đồ đôi một khác nhau
+    for (const k of ["da", "bui"])
+      expect(new Set(MAPS.map((m) => sha(img[`${k}-moi-${m.id}`]!))).size, k).toBe(MAPS.length);
   }, 60000);
 });

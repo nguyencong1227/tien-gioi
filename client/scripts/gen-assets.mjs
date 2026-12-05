@@ -5499,6 +5499,10 @@ const CAY_TU_LAM = {
     wood: 0xa88a66,
     woodD: 0x73563f,
     dot: 0xf2b8c6,
+    stoneL: 0xd9ccb0,
+    stoneM: 0xb9a98a,
+    stoneD: 0x9d8c70,
+    bushL: 0x86a068,
     bg: 0x93a86c,
   },
   hac_phong: {
@@ -5509,6 +5513,10 @@ const CAY_TU_LAM = {
     wood: 0x766d65,
     woodD: 0x4d4740,
     dot: null,
+    stoneL: 0x8a837a,
+    stoneM: 0x6b655e,
+    stoneD: 0x524d47,
+    bushL: 0x6a7c52,
     bg: 0x6f7558,
   },
   am_suong: {
@@ -5519,6 +5527,10 @@ const CAY_TU_LAM = {
     wood: 0x6a5e49,
     woodD: 0x443b2f,
     dot: null,
+    stoneL: 0x7c8a82,
+    stoneM: 0x5c6a62,
+    stoneD: 0x46524b,
+    bushL: 0x6b8776,
     bg: 0x6c8272,
   },
   han_van: {
@@ -5529,6 +5541,10 @@ const CAY_TU_LAM = {
     wood: 0x77838f,
     woodD: 0x4d565f,
     dot: null,
+    stoneL: 0xc4d0da,
+    stoneM: 0x8d9aa7,
+    stoneD: 0x6e7b88,
+    bushL: 0xeef6fb,
     bg: 0xdde6ec,
   },
 };
@@ -5628,6 +5644,76 @@ function drawTreeTuLam(mapId) {
   return s;
 }
 
+/**
+ * Tảng đá TỰ LÀM 16 x 16 (ô `GID_ROCK`, vẽ phóng đôi trong game; cùng khuôn ô với đá đang dùng: kín ô, chặn đường): tảng lớn + mỏm nhỏ bên trái, ba tông đá (sáng trên trái,
+ * tối dưới phải), một khe nứt, đỉnh phủ rêu màu lá của vùng (Hàn Vân: phủ tuyết), viền tối.
+ */
+function drawRockTuLam(mapId) {
+  const p = CAY_TU_LAM[mapId];
+  const s = new Surface(16, 16);
+  s.ellipse(8.6, 9.4, 5.8, 4.8, p.stoneM);
+  s.ellipse(4.6, 10.4, 3, 3.4, p.stoneM);
+  s.ellipse(9.6, 12, 4.6, 2, p.stoneD);
+  s.ellipse(4.4, 12.6, 2.4, 1.2, p.stoneD);
+  s.ellipse(7.4, 7.4, 3.6, 2.2, p.stoneL);
+  s.set(3, 9, p.stoneL);
+  s.set(4, 9, p.stoneL);
+  // khe nứt
+  s.line(10, 7, 11, 11, p.stoneD, 1);
+  s.set(12, 9, p.stoneD);
+  // rêu / tuyết phủ đỉnh, rủ một vệt xuống vai
+  const cap = p.kind === "pine" ? p.leafL : p.leafM;
+  s.ellipse(8.4, 5.2, 4, 1.4, cap);
+  s.set(5, 6, cap);
+  s.set(12, 6, cap);
+  s.set(6, 7, cap);
+  if (p.kind !== "pine") {
+    s.set(7, 4, p.leafL);
+    s.set(8, 4, p.leafL);
+  }
+  outlineBody(s, CAY_OUT);
+  return s;
+}
+
+/**
+ * Bụi cỏ TỰ LÀM 16 x 16 (ô `GID_TALL_GRASS`, lớp decor dưới chân nhân vật, KHÔNG chặn đường; cùng khuôn với bụi đang dùng: 2 hàng trên cùng trống): bốn cụm lá lô nhô ba tông (sáng trên trái),
+ * sáng hơn tán cây một nấc như bụi đang dùng; Lạc Hà điểm hoa, Hàn Vân đốm sáng là tuyết đọng trên ngọn; viền bằng màu lá sẫm (không đen).
+ */
+function drawBushTuLam(mapId) {
+  const p = CAY_TU_LAM[mapId];
+  const s = new Surface(16, 16);
+  // bốn cụm lá lô nhô (không phải một ụ đặc): cụm sau cao, hai cụm bên thấp, cụm trước nhỏ
+  const clumps = [
+    [3.4, 11.4, 2.6],
+    [8, 8.4, 3.4],
+    [12.4, 10.8, 2.8],
+    [7.6, 12.2, 2.6],
+  ];
+  for (const [x, y, r] of clumps) s.circle(x, y, r, p.leafD);
+  for (const [x, y, r] of clumps) s.circle(x - 0.2, y - 0.6, r - 1, p.leafM);
+  for (const [x, y, r] of clumps) {
+    s.set(x - r * 0.4, y - r * 0.6, p.bushL);
+    s.set(x - r * 0.4 + 1, y - r * 0.6, p.bushL);
+    s.set(x - r * 0.4, y - r * 0.6 + 1, p.bushL);
+  }
+  // ngọn lá nhọn chĩa lên giữa các cụm
+  s.set(5, 7, p.leafM);
+  s.set(5, 8, p.leafM);
+  s.set(11, 6, p.leafM);
+  s.set(11, 7, p.leafM);
+  s.set(14, 8, p.leafM);
+  s.set(1, 9, p.leafM);
+  if (p.dot) {
+    s.set(6, 6, p.dot);
+    s.set(11, 9, p.dot);
+    s.set(3, 12, p.dot);
+    s.set(9, 13, p.dot);
+  }
+  // viền bằng màu lá sẫm (không viền đen: bụi nằm dưới chân nhân vật, viền đen sẽ nặng như vật chặn đường)
+  outlineBody(s, shadeHex(p.leafD, 0.62));
+  return s;
+}
+
 /** Giải mã PNG RGBA 8 bit không xen kẽ (có lọc hàng) thành Surface: để cắt cây ĐANG DÙNG từ ảnh tileset của gói bản đồ làm hàng "trước". */
 function decodePng(buf) {
   const idat = [];
@@ -5670,18 +5756,42 @@ function decodePng(buf) {
 
 /** Cây ĐANG DÙNG của một bản đồ: khung `TREE_FRAME` (217, 1, 32 x 32) cắt từ `client/public/packs/map-<id>/tileset_world.png`. */
 function currentTree(mapId) {
+  return currentCrop(mapId, 217, 1, 32, 32);
+}
+/** Ô 16 x 16 ĐANG DÙNG ở (cột, hàng) của ảnh tileset đã đùn mép (lề 1, khe 2): đá = (18, 27), bụi cỏ = (19, 27) (`SLOT_ROCK` / `SLOT_BUSH` của dung-tileset-world.py). */
+function currentTile(mapId, col, row) {
+  return currentCrop(mapId, 1 + col * 18, 1 + row * 18, 16, 16);
+}
+function currentCrop(mapId, x0, y0, w, h) {
   const file = fileURLToPath(
     new URL(`../public/packs/map-${mapId}/tileset_world.png`, import.meta.url),
   );
   const img = decodePng(fs.readFileSync(file));
-  const out = new Surface(32, 32);
-  for (let y = 0; y < 32; y++)
-    for (let x = 0; x < 32; x++) {
-      const si = img.idx(217 + x, 1 + y);
+  const out = new Surface(w, h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const si = img.idx(x0 + x, y0 + y);
       const di = out.idx(x, y);
       for (let c = 0; c < 4; c++) out.data[di + c] = img.data[si + c];
     }
   return out;
+}
+
+/** Tờ mẫu đá + bụi cỏ: mỗi bản đồ một cột trên nền của bản đồ đó; hàng 1 = đang dùng (đá, bụi), hàng 2 = tự làm. Phóng `k` lần (trong game ô 16 px vẽ phóng đôi). */
+function daBuiSheet(k = 10) {
+  const ids = Object.keys(CAY_TU_LAM);
+  const CW = 44;
+  const CH = 22;
+  const sheet = new Surface(ids.length * CW, CH * 2);
+  ids.forEach((id, c) => {
+    sheet.rect(c * CW, 0, CW, sheet.h, CAY_TU_LAM[id].bg);
+    sheet.rect(c * CW, 0, 1, sheet.h, 0x1d1a16);
+    sheet.blit(currentTile(id, 18, 27), c * CW + 4, 3);
+    sheet.blit(currentTile(id, 19, 27), c * CW + 24, 3);
+    sheet.blit(drawRockTuLam(id), c * CW + 4, CH + 3);
+    sheet.blit(drawBushTuLam(id), c * CW + 24, CH + 3);
+  });
+  return scaleUp(sheet, k);
 }
 
 /**
@@ -10348,9 +10458,14 @@ if (xemThu >= 0) {
   }
   // cây tự làm (#1827): tờ mẫu + khung thô 1x từng bản đồ (`cu` = đang dùng, `moi` = tự làm): `client/src/cay-tu-lam.test.ts` giải mã
   fs.writeFileSync(path.join(dir, "CAY-01-cay-nho-truoc-sau.png"), caySheet().toPNG());
+  fs.writeFileSync(path.join(dir, "CAY-02-da-bui-truoc-sau.png"), daBuiSheet().toPNG());
   for (const id of Object.keys(CAY_TU_LAM)) {
     fs.writeFileSync(path.join(dir, `cay-cu-${id}.png`), currentTree(id).toPNG());
     fs.writeFileSync(path.join(dir, `cay-moi-${id}.png`), drawTreeTuLam(id).toPNG());
+    fs.writeFileSync(path.join(dir, `da-cu-${id}.png`), currentTile(id, 18, 27).toPNG());
+    fs.writeFileSync(path.join(dir, `da-moi-${id}.png`), drawRockTuLam(id).toPNG());
+    fs.writeFileSync(path.join(dir, `bui-cu-${id}.png`), currentTile(id, 19, 27).toPNG());
+    fs.writeFileSync(path.join(dir, `bui-moi-${id}.png`), drawBushTuLam(id).toPNG());
   }
   // khung thô 1x của nhân vật mẫu (mọi hướng / chế độ / nhịp; `cu` = đang dùng, `moi` = tự làm): `client/src/nhan-vat-tu-lam.test.ts` giải mã
   for (const d of ["down", "up", "left", "right"])
