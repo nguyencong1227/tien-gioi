@@ -216,16 +216,18 @@ describe("bảng nhuộm 12 pháp bào", () => {
 });
 
 describe("NV-01 ở trang duyệt (docs/art/tu-lam)", () => {
-  it("T.png là dải 4 khung ĐI XUỐNG của bản tự làm; manifest khai chữ T, co_goc [32, 40], so_khung 4", () => {
+  it("T.png là dải 8 khung của bản tự làm (đi xuống 4 rồi đi phải 4); manifest khai chữ T, co_goc [32, 40], so_khung 8, ngày của đúng mã", () => {
     const strip = decode(fs.readFileSync(path.join(outDir, "NV-01", "T.png")));
-    expect([strip.w, strip.h]).toEqual([128, 40]);
-    for (let f = 0; f < 4; f++) {
+    expect([strip.w, strip.h]).toEqual([256, 40]);
+    for (let i = 0; i < 8; i++) {
       const data = new Uint8Array(32 * 40 * 4);
       for (let y = 0; y < 40; y++) {
-        const src = (y * strip.w + f * 32) * 4;
+        const src = (y * strip.w + i * 32) * 4;
         data.set(strip.data.subarray(src, src + 32 * 4), y * 32 * 4);
       }
-      expect(sha({ w: 32, h: 40, data }), `khung ${f}`).toBe(sha(moi("down", "walk", f)));
+      expect(sha({ w: 32, h: 40, data }), `khung ${i}`).toBe(
+        sha(moi(i < 4 ? "down" : "right", "walk", i % 4)),
+      );
     }
     const made = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
       ma: Record<string, { phuong_an: Record<string, unknown>[] }>;
@@ -235,8 +237,11 @@ describe("NV-01 ở trang duyệt (docs/art/tu-lam)", () => {
       chu: "T",
       anh: "NV-01/T.png",
       co_goc: [32, 40],
-      so_khung: 4,
+      so_khung: 8,
+      ngay: "2026-12-05",
     });
+    // ngày ghi theo TỪNG mã (Hôi Lang vẽ 03/12, không bị kéo theo ngày của mã khác)
+    expect(made.ma["Q-02"]!.phuong_an[0]).toMatchObject({ ngay: "2026-12-03" });
   });
 
   it("tệp TRONG REPO khớp bản sinh từng byte (sửa hình thì chạy lại `node client/scripts/gen-assets.mjs --tu-lam`)", () => {

@@ -3616,18 +3616,19 @@ function drawCultivatorFrameTuLam(robe, trim, hair, dir, mode, step) {
   if (side) {
     // Thân nghiêng: hẹp hơn, vạt sau tối, nẹp áo chạy dọc mép trước
     const cx = 16;
-    quad(s, cx - 5, y(17), cx + 5, y(17), cx + 7, y(33), cx - 7, y(33), robe);
-    quad(s, cx - sg * 5, y(17), cx - sg * 2, y(17), cx - sg * 3, y(33), cx - sg * 7, y(33), robeD);
+    quad(s, cx - 6, y(17), cx + 6, y(17), cx + 7, y(33), cx - 7, y(33), robe);
+    quad(s, cx - sg * 6, y(17), cx - sg * 3, y(17), cx - sg * 3, y(33), cx - sg * 7, y(33), robeD);
     s.line(cx + sg * 4.4, y(18), cx + sg * 6, y(32), trim, 1.6);
     s.rect(cx - 7, y(32), 15, 1, trimD);
     s.rect(cx - 5, y(23), 11, 2, GOLD);
     s.rect(cx + sg * 3, y(25), 1, 4, GOLD);
     // Tay áo phía người xem: đung đưa theo bước, bàn tay ló ra
     const ax = cx - sg * 0.5 - sg * swing * 0.8;
-    s.ellipse(ax, y(22.5), 3, 5.4, robe);
-    s.ellipse(ax - sg * 1, y(22.5), 1.6, 4.6, robeD);
-    s.ellipse(ax, y(27), 2.6, 1.4, trim);
-    s.circle(ax, y(28.6), 1.4, SKIN);
+    s.ellipse(ax, y(22.5), 3.6, 5.6, robeDD);
+    s.ellipse(ax + sg * 0.6, y(22.3), 2.6, 4.8, robeD);
+    s.ellipse(ax + sg * 1, y(21.4), 1.4, 3, robe);
+    s.ellipse(ax, y(27.2), 3, 1.5, trim);
+    s.circle(ax, y(29), 1.5, SKIN);
   } else {
     // Thân chính diện / lưng: vai ngang, vạt xoè nhẹ, nửa phải trong bóng
     quad(s, 10, y(17), 22, y(17), 25, y(34), 7, y(34), robe);
@@ -8171,7 +8172,8 @@ function buildMonsterPacks() {
 
 // Phương án TỰ LÀM cho trang duyệt (#1831, hợp đồng của A): mỗi mã một dải ngang `so_khung` khung cỡ thật, nền trong suốt, ở `docs/art/tu-lam/<mã>/T.png`,
 // kèm dòng trong `manifest.json` (hợp đồng: `docs/art/tu-lam/README.md`; Q-02 / Q-03 đã có thẻ ở `duyet.json` nên không khai `doi_tuong` / `nhom`). `node client/scripts/gen-assets.mjs --tu-lam [thư mục]` (mặc định `docs/art/tu-lam`); mã khác đã có trong manifest được GIỮ.
-const TU_LAM_NGAY = "2026-12-03";
+/** Ngày VẼ của từng mã (ghi vào manifest; sửa hình thì đổi ngày của đúng mã đó). */
+const TU_LAM_NGAY = { "Q-02": "2026-12-03", "Q-03": "2026-12-05", "NV-01": "2026-12-05" };
 const TU_LAM_GHI_CHU = {
   lang: {
     doi_tuong: "Hôi Lang",
@@ -8212,16 +8214,16 @@ if (tuLam >= 0) {
           chu_thich: TU_LAM_GHI_CHU[id].chu_thich,
           co_goc: [w, h],
           so_khung: frames.length,
-          ngay: TU_LAM_NGAY,
+          ngay: TU_LAM_NGAY[ma],
         },
       ],
     };
   }
   {
-    // NV-01 (người chơi nam): dải 4 khung ĐI XUỐNG; đủ bốn hướng + chém + thử nhuộm xem ở `docs/screenshots/tu-lam/NV-01-*.png`
+    // NV-01 (người chơi nam): dải 8 khung: ĐI XUỐNG 4 rồi ĐI PHẢI 4 (để thấy cả hướng nghiêng trước khi tick); đủ bốn hướng + chém + thử nhuộm xem ở `docs/screenshots/tu-lam/NV-01-*.png`
     const p = NHAN_VAT_MAU;
-    const frames = [0, 1, 2, 3].map((f) =>
-      drawCultivatorFrameTuLam(p.robe, p.trim, p.hair, "down", "walk", f),
+    const frames = ["down", "right"].flatMap((d) =>
+      [0, 1, 2, 3].map((f) => drawCultivatorFrameTuLam(p.robe, p.trim, p.hair, d, "walk", f)),
     );
     const { w, h } = frames[0];
     const strip = new Surface(w * frames.length, h);
@@ -8235,10 +8237,10 @@ if (tuLam >= 0) {
           ten: "tự làm v1",
           anh: `${p.ma}/T.png`,
           chu_thich:
-            "tu sĩ nam 32x40: áo có vai và vạt, ba tông, viền tối, mặt có mắt, tóc búi + trâm; dải đi xuống 4 khung (bốn hướng, chém, nhuộm 12 áo: docs/screenshots/tu-lam)",
+            "tu sĩ nam 32x40: áo có vai và vạt, ba tông, viền tối, mặt có mắt, tóc búi + trâm; dải 8 khung = đi xuống 4 + đi phải 4 (đủ bốn hướng, chém, nhuộm 12 áo: docs/screenshots/tu-lam)",
           co_goc: [w, h],
           so_khung: frames.length,
-          ngay: TU_LAM_NGAY,
+          ngay: TU_LAM_NGAY[p.ma],
         },
       ],
     };
