@@ -63,3 +63,16 @@ Cần A chốt: (a) đồng ý công tắc `?gd=tulam` + lớp trên `<html>`? (
 - **Bố cục không đổi:** đo `getBoundingClientRect()` của các phần tử trong cụm trước / sau công tắc trong Chrome thật (kịch bản chụp in ra): phải trùng từng px.
 - **Hiệu năng:** `npm run check:budget -w client` (CSS tăng bao nhiêu byte gzip); không dùng `backdrop-filter` / `filter` mới trên phần tử luôn hiện (tốn GPU trên điện thoại); không hoạt ảnh CSS chạy mãi.
 - **Kịch bản có sẵn:** `npm run e2e:giao-dien -w server`, `contrast.test.ts`, các ca `text-scale`, vùng chạm.
+
+## 6. Việc kèm theo lần ĐỔI MẶC ĐỊNH `?gd=tulam` (A gom từ review G1-G5, 06/12)
+
+Khi người dùng tick ở trang duyệt, "một PR nhỏ đổi mặc định" của mục 4 thực ra là một lô việc. Danh sách dưới đây gom những điều đã ghi rải rác ở comment PR #1909, #1914, #1916, #1919, #1921, #1923, #1925, #1926 để lần đó không bỏ sót (làm theo thứ tự; mỗi nhóm một PR, có ảnh trước / sau cho người dùng duyệt):
+
+1. **Làm TRƯỚC khi đổi mặc định: G3b** (ký tự do MÃ ghi đè `textContent`, không bọc được bằng cặp `.gd-cu` / `.gd-moi`): 👁 ở `auth-ui.ts` (bật / tắt hiện mật khẩu ghi lại cả chữ), `#duend-seal`, `#dend-reward-coin`, `#mute-icon`, và 💎 trong câu (10 dòng `ui.ts`, sửa `check-shop-qty.mjs` so nguyên văn). Cần MỘT cơ chế chung (lớp trạng thái + CSS chọn hình, không ghi `textContent`). Không có G3b thì sau khi đổi mặc định màn hình trộn hai kiểu ký hiệu.
+2. **Gỡ bản cũ ở DOM (G3a, G3a-2):** xoá mọi emoji `.gd-cu` (13 cặp ở `index.html`), luật `.gd-moi { display: none }` ở `style.css` và hai luật đổi cặp ở `gd-tulam.css`, ngoại lệ `display` trong ca canh "không thuộc tính nào đổi bố cục", ca canh đếm cặp; gộp ba luật kích thước của ⚔ (`.gd-moi.gd-ico-kiem`, `.duib-badge .gd-moi`, `.newbie-icon .gd-moi`) thành luật chung của `.gd-moi`.
+3. **Gộp CSS:** chuyển `gd-tulam.css` vào `style.css` (bỏ tiền tố `html.gd-tulam`, luật nào thắng luật cũ cùng bộ chọn thì thay luật cũ, đừng để hai bản sống lâu); gỡ công tắc `gd-variant.ts` và `<link>`; ca canh tiền tố đổi thành ca canh "không còn `gd-tulam` ở đâu"; `npm run check:budget -w client`.
+4. **Bốn bảng đã loại khỏi khung G2:** Cài đặt và Phím tắt (hộp tự cuộn: xử lý thanh cuộn rồi mới đưa vào khung), kết thúc bí cảnh, "Phiên bản đã cũ" (nền / viền riêng).
+5. **Tương phản chưa đạt, có từ TRƯỚC G1-G5** (cả hai bản đều dưới 3:1, không phải lỗi của bản mới, nhưng là dịp sửa): chữ "Đả tọa" của `.sk.on` (đĩa tối hơn hoặc chữ đổ bóng đậm hơn); `#chat.idle` opacity 0,4 -> ~0,5 (B đo bong bóng 2,75 so với 2,85); đo bằng SỐ tương phản số lượng trên quầng độ hiếm bậc cao nhất (túi G4, thẻ trang bị G4b).
+6. **Kiểm trước khi bấm merge:** `npm run e2e:giao-dien -w server` (bản mặc định MỚI), `quay-giao-dien.mjs` trước / sau ở ba khung, hộp trùng từng px so với bản cũ, `npm test` ĐỦ, và mọi kịch bản `check-*` / `e2e-*` đo bố cục; giữ `docs/screenshots/tu-lam/` làm bằng chứng. Một bản phát hành có cửa thoát `?gd=cu` (đọc một lần như `?gd=tulam`) rồi mới gỡ hẳn.
+
+**Đã quyết KHÔNG làm** (đừng quét lại): thông báo nhận đồ `#gain-feed` ở điện thoại nằm ngang (B đo: giới hạn dòng không đủ, dời chỗ không có chỗ sạch ở 844x390, chỉ chồng 2,8 s và `pointer-events: none`); thêm nét kép cho ba nút ngữ cảnh nhặt / nói / cổng (bóng màu đặt bằng id, dễ chọi) trừ khi thấy lạc bộ ở bản chụp.
