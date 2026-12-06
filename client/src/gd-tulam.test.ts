@@ -5,8 +5,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compositeOver, contrast, parseHex, type Rgb } from "./contrast";
+import { RARITY_MARKS } from "./rarity";
 import { applyGdVariant, GD_TU_LAM_CLASS, parseGdTuLam } from "./gd-variant";
-import { CURRENCY_NAME } from "@tien-gioi/shared";
+import { CURRENCY_NAME, RARITY_COLORS } from "@tien-gioi/shared";
 import { GD_ICONS, gdIconHtml, setGdIcon, setGdText, type GdIconName } from "./gd-icon";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -949,6 +950,55 @@ describe("gd-tulam.css", () => {
     const quay = read("../scripts/quay-giao-dien.mjs");
     expect(quay).toMatch(new RegExp(`\\? "${mo}"\\s*: "0\\.4"`));
     expect(quay).toContain("mo.opacity === MO");
+  });
+
+  it("lát 11 (phần 3): chữ số lượng của ô túi: >= 4,5:1 trên quầng độ hiếm sáng nhất, và trên thẻ mực của bản tự làm >= 4,5:1 dù phía sau là gì (góc ke ô đang chọn, hình món đồ)", () => {
+    const base = read("./style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const kieu = /\n\.inv-slot \.slot-qty \{([^}]*)\}/.exec(base)![1]!;
+    const chu = parseHex(/color: (#[0-9a-f]{6});/.exec(kieu)![1]!);
+    expect(kieu).toMatch(/font-size: var\(--fs-11\);\s*font-weight: 700;/);
+    // nền ô của style.css: đen 45 % trên nền bảng (mực): coi như mực đặc là ca SÁNG nhất của nền ô
+    const ink = parseHex(/--ink: (#[0-9a-f]{6});/.exec(base)![1]!);
+    // quầng: bóng trong hắt từ đáy; đo trong Chrome điểm sáng nhất dưới chữ số ở bậc cao nhất là (128, 91, 36) = 50 % màu bậc trên nền ô gần đen (18, 16, 13): 5,66:1.
+    // Ghim hình của bóng (đổi độ nhoè / độ lan là đổi đỉnh quầng) và tính đỉnh 50 % trên nền MỰC (sáng hơn nền ô thật: tính dè) cho mọi bậc CÓ quầng (bậc có dấu)
+    const of = (sel: string) =>
+      new Map(rules.find((r) => r.selectors.length === 1 && r.selectors[0] === sel)!.decls);
+    expect(of("html.gd-tulam .inv-slot").get("box-shadow")).toContain(
+      "inset 0 -12px 12px -10px var(--gd-quang, transparent)",
+    );
+    const mau = (c: number): Rgb => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+    const tpQuang = RARITY_COLORS.filter((_, i) => RARITY_MARKS[i] !== "").map((c) =>
+      contrast(chu, compositeOver([...mau(c), 0.5], ink)),
+    );
+    expect(tpQuang).toHaveLength(4);
+    expect(RARITY_MARKS[0]).toBe("");
+    for (const t of tpQuang) expect(t).toBeGreaterThanOrEqual(4.5);
+    // thẻ mực sau chữ số: chỉ khi có số (ô một món không ghi số: phần tử rỗng không để lại chấm), chỉ tô (không đổi hộp)
+    const THE = "html.gd-tulam .inv-slot .slot-qty:not(:empty)";
+    expect(
+      rules.filter((r) => r.selectors.some((x) => x.includes(".slot-qty"))).map((r) => r.selectors),
+    ).toEqual([[THE]]);
+    const the = of(THE);
+    expect([...the.keys()].sort()).toEqual(["background-color", "border-radius", "box-shadow"]);
+    const nen = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(the.get("background-color")!)!;
+    expect(the.get("box-shadow")).toBe(`0 0 0 1px ${nen[0]}`);
+    const theRgba = [Number(nen[1]), Number(nen[2]), Number(nen[3]), Number(nen[4])] as const;
+    // ca xấu nhất phía sau thẻ: trắng tuyệt đối (sáng hơn nét góc ke và mọi hình món đồ)
+    expect(contrast(chu, compositeOver(theRgba, [255, 255, 255]))).toBeGreaterThanOrEqual(4.5);
+    // ... mà không có thẻ thì chữ số trên nét góc ke của ô đang chọn gần như mất (đo 1,09)
+    const ke = /linear-gradient\(rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/.exec(
+      of("html.gd-tulam .inv-slot.selected").get("background-image")!,
+    )!;
+    expect(
+      contrast(
+        chu,
+        compositeOver([Number(ke[1]), Number(ke[2]), Number(ke[3]), Number(ke[4])], ink),
+      ),
+    ).toBeLessThan(1.5);
+    // thẻ còn trong (không đặc): quầng và hình vẫn thấp thoáng phía sau
+    expect(theRgba[3]).toBeLessThan(0.9);
+    // phần tử số lượng do mã tạo sẵn ở MỌI ô và để rỗng khi chỉ có một món
+    expect(read("./ui.ts")).toContain('qty.className = "slot-qty";');
   });
 
   it("G4: ô túi đồ: ô trống nhận diện bằng lớp `empty` mà ui.ts / sect-tabs.ts bật, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
