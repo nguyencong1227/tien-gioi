@@ -10,6 +10,7 @@
  *   - `bossCast`: "Đang vận: <tên chiêu>" bằng CHỮ + thanh tiến độ, giữ thêm một chút rồi tắt; `bossPhase` chớp rồi hết; `bossEnrage` hiện chỉ báo "Cuồng nộ" bằng chữ;
  *   - vùng cảnh báo VÀNH KHUYÊN (`warn` có `r0`): đứng ở TÂM (chỗ an toàn) KHÔNG báo nguy hiểm, bước lên DẢI thì báo, vòng tròn đặc thì báo cả ở tâm;
  *   - thanh nằm gọn trong khung nhìn, không chặn chạm (`pointer-events: none`), không chữ Hán. `--shots`: lưu ảnh mỗi khung nhìn.
+ *   - dòng báo (`#toast`) nằm TRÊN thanh trùm, banner trùm thế giới (`#wb-banner`) và HUD phục kích (`#ambush-hud`): `elementFromPoint`, bố cục thật + ép chồng vào giữa HUD.
  * `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả lập runner khung chậm, xem `slow-frame.mjs`.
  *
  * Chờ THEO ĐIỀU KIỆN (nightly #1458, lô 20): không còn `sleep` cố định. Điều khẳng định 'tự tắt sau vài giây' (chiêu, tiếng gầm, chớp, giáp, dòng gọi quái) chờ tới khi điều kiện đúng (hạn dài) thay vì
@@ -736,6 +737,80 @@ async function main() {
         tov.bar && tov.barHit && tov.n >= 40 && tov.hid === 0,
         `dòng báo không bị thanh trùm che: ${tov.n - tov.hid} / ${tov.n} điểm thấy được (dòng báo ${tov.top}-${tov.bottom} px, thanh trùm ${tov.barTop}-${tov.barBottom} px; phép đo thấy được thanh: ${tov.barHit})`,
       );
+      // ---- dòng báo cũng nằm TRÊN banner trùm thế giới (#wb-banner) và HUD phục kích (#ambush-hud): cùng z-index 19 với nhau, dưới dòng báo (20) ----
+      // Trước đây chỉ `toast-tren-thanh-hud.test.ts` canh NGUỒN hai khối này; ở đây đo thật bằng `elementFromPoint`, mỗi HUD hai phép đo trong MỘT lệnh (máy tải cao không làm dòng báo hết hạn giữa hai lệnh):
+      //  (a) BỐ CỤC THẬT: dòng báo ở chỗ của nó (16 % chiều cao) và HUD ở chỗ của nó: mọi điểm của dòng báo phải thuộc `#toast` (chồng nhau bao nhiêu thì tuỳ khung);
+      //  (b) CHỒNG ÉP: dời `#toast` vào đúng giữa HUD (tạm, bằng `top` nội tuyến) để ca KHÔNG phụ thuộc việc khung đó có chồng thật hay không (một thay đổi bố cục làm hai hộp xa nhau
+      //      sẽ làm (a) xanh suông); chỉ tính khi >= 25 % điểm của dòng báo nằm trong hộp HUD (dòng báo thường rộng hơn HUD phục kích). Tự kiểm phép đo: khi CHƯA có dòng báo, điểm giữa HUD phải trả về chính HUD.
+      // `elementFromPoint` bỏ qua phần tử `pointer-events: none`, nên BẬT `auto` tạm cho cả hai trong chính lệnh đo.
+      const toastOverHud = (sel, show, hide) =>
+        evalJs(`(() => {
+        const st = document.createElement("style");
+        st.textContent = ${JSON.stringify(`#toast, #toast *, ${sel}, ${sel} * { pointer-events: auto !important }`)};
+        document.head.append(st);
+        const toastEl = document.getElementById("toast");
+        try {
+          ${show}
+          const hud = document.querySelector(${JSON.stringify(sel)});
+          const hb = () => hud.getBoundingClientRect();
+          const h0 = hb();
+          const mid = document.elementFromPoint(h0.left + h0.width / 2, h0.top + h0.height / 2);
+          const hudHit = !hud.hidden && Boolean(mid && hud.contains(mid));
+          window.__ui.toast({ text: "Nhặt được: Linh thạch x12 và Đan dược hồi phục", tone: "info" });
+          const p = document.querySelector("#toast p:last-child");
+          const measure = () => {
+            const r = p.getBoundingClientRect(), h = hb();
+            let n = 0, hid = 0, inHud = 0;
+            for (let i = 0; i <= 12; i++) for (let j = 0; j <= 4; j++) {
+              const x = r.left + 1 + (r.width - 2) * i / 12, y = r.top + 1 + (r.height - 2) * j / 4;
+              if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
+              n++;
+              if (x >= h.left && x <= h.right && y >= h.top && y <= h.bottom) inHud++;
+              const el = document.elementFromPoint(x, y);
+              if (!el || !toastEl.contains(el)) hid++;
+            }
+            return { n, hid, inHud, top: Math.round(r.top), bottom: Math.round(r.bottom), hudTop: Math.round(h.top), hudBottom: Math.round(h.bottom) };
+          };
+          const real = measure();
+          const savedTop = toastEl.style.top;
+          const hh = hb(), pr = p.getBoundingClientRect(), tr = toastEl.getBoundingClientRect();
+          toastEl.style.top = (hh.top + hh.height / 2 - pr.height / 2 - (pr.top - tr.top)) + "px";
+          const forced = measure();
+          toastEl.style.top = savedTop;
+          p.remove();
+          return { hudHit, real, forced };
+        } finally { st.remove(); ${hide} }
+      })()`);
+      for (const [sel, nameVi, show, hide] of [
+        [
+          "#wb-banner",
+          "banner trùm thế giới",
+          `window.__ui.setWorldBoss(window.__sample.worldBoss("live"));`,
+          `window.__ui.setWorldBoss(window.__sample.worldBoss("none"));`,
+        ],
+        [
+          "#ambush-hud",
+          "HUD phục kích",
+          `window.__ui.onAmbushState({ msLeft: 83000, price: { exp: 840, coin: { price: 60, enough: true } } });`,
+          `window.__ui.hideAmbush();`,
+        ],
+      ]) {
+        const o = await toastOverHud(sel, show, hide);
+        check(
+          o.hudHit && o.real.n >= 40 && o.real.hid === 0,
+          `dòng báo không bị ${nameVi} che (bố cục thật): ${o.real.n - o.real.hid} / ${o.real.n} điểm thấy được, chồng thật ${o.real.inHud} điểm (dòng báo ${o.real.top}-${o.real.bottom} px, ${nameVi} ${o.real.hudTop}-${o.real.hudBottom} px; phép đo thấy được ${nameVi}: ${o.hudHit})`,
+        );
+        check(
+          o.forced.n >= 40 && o.forced.inHud >= o.forced.n * 0.25 && o.forced.hid === 0,
+          `dòng báo dời vào giữa ${nameVi}: ${o.forced.n - o.forced.hid} / ${o.forced.n} điểm thấy được, ${o.forced.inHud} điểm nằm trong hộp ${nameVi} (dòng báo ${o.forced.top}-${o.forced.bottom} px, ${nameVi} ${o.forced.hudTop}-${o.forced.hudBottom} px)`,
+        );
+        await until(
+          async () =>
+            await evalJs(
+              `document.getElementById(${JSON.stringify(sel.slice(1))}).hidden && !document.body.classList.contains("in-arena")`,
+            ),
+        );
+      }
       if (shotsDir) {
         await fx({ kind: "bossCast", by: "m1", x: 0, y: 0, ability: "cuon_minh", ms: 5000 });
         await frames(10);
