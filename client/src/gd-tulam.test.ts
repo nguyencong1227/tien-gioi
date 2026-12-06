@@ -228,6 +228,12 @@ describe("gd-tulam.css", () => {
     expect(tm[0]![4]).not.toMatch(/stroke|currentColor/);
     expect(tm[0]![4]).toContain('fill="#f3ecda"');
     expect(tm[0]![4]).toContain('fill="#6fb0c4"');
+    // bậc đá (A chốt ở #1923): MỘT dải giấy tối rộng hơn tường ở đáy cho điện "đứng vững" ở cỡ lớn; tường / cửa dừng ở mặt bậc (y = 14,4), không chồng
+    // xuống bậc; KHÔNG thêm ngói / trang trí (đúng 4 path: bậc, tường, mái, cửa)
+    expect(tm[0]![4]!.match(/<path/g)).toHaveLength(4);
+    expect(tm[0]![4]).toMatch(/^\s*<path d="M1\.5 14\.4h13v1h-13Z" fill="#bdb39a" \/>/);
+    expect(tm[0]![4]).toContain("M2.6 10.8h10.8v3.6H2.6Z");
+    expect(tm[0]![4]).toContain("M6.7 11.7h2.6v2.7H6.7Z");
     expect(html).toMatch(/<span class="sect-icon"\s*><span class="gd-cu">🏯<\/span/);
     expect(html).toMatch(
       /<span class="sib-badge"\s*><span class="gd-cu">🏯<\/span[\s\S]{0,900}?<\/svg>\s+TÔNG MÔN<\/span/,
