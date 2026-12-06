@@ -195,6 +195,7 @@ import {
   type SectInvitedMsg,
 } from "@tien-gioi/shared";
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
+import { mapHint } from "../map-hint";
 import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
@@ -3506,7 +3507,7 @@ export class WorldScene extends Phaser.Scene {
     if (sub) {
       sub.textContent =
         viewId === null
-          ? "Mũi tên xanh là đạo hữu, đầu nhọn chỉ hướng nhìn. Lăn chuột hoặc chụm hai ngón để phóng to, kéo để di chuyển"
+          ? mapHint(document.documentElement.dataset.input)
           : `Đang xem bản đồ khác. Đạo hữu đang đứng ở ${this.map.def.name}: bấm "Về chỗ mình" để quay lại`;
     }
     this.updateMapGraphNav();
