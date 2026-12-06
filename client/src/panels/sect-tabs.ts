@@ -126,6 +126,8 @@ function fillVaultSlot(
   btn.classList.toggle("selected", selected);
   btn.setAttribute("aria-selected", String(selected));
   const def = slot ? ITEM_BY_ID[slot.itemId] : undefined;
+  // Lớp `empty` cho ô không có món, cùng tên với ô túi đồ (`.inv-slot` dùng chung; G4, #1919)
+  btn.classList.toggle("empty", !(slot && def));
   if (slot && def) {
     btn.style.borderColor = rarityStyle(def.rarity).color;
     if (icon) d.applyItemVisual(icon, def);

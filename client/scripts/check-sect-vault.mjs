@@ -374,6 +374,21 @@ async function main() {
       check(s.vaultCells === 40, `lưới kho có 40 ô (${s.vaultCells})`);
       check(s.bagCells > 0, `lưới túi có ô (${s.bagCells})`);
       check(s.count === "(3 / 40 ô)", `đếm ô dùng: "${s.count}"`);
+      // Lớp `empty` (G4, #1919): CSS nhận ô trống bằng lớp thay vì chữ aria-label; hai lưới dùng chung `.inv-slot`, nên lớp có đúng khi và chỉ khi nhãn là "Ô trống"
+      const emp = await evalJs(`(() => {
+        const q = (id) => [...document.querySelectorAll("#" + id + " .inv-slot")];
+        const same = (a) => a.every((e) => e.classList.contains("empty") === (e.getAttribute("aria-label") === "Ô trống"));
+        const g = q("sect-vault-grid"), b = q("sect-vault-bag");
+        return { gEmpty: g.filter((e) => e.classList.contains("empty")).length, gSame: same(g), bEmpty: b.filter((e) => e.classList.contains("empty")).length, bN: b.length, bSame: same(b) };
+      })()`);
+      check(
+        emp.gEmpty === 37 && emp.gSame,
+        `kho: 37 / 40 ô mang lớp empty, đúng khi và chỉ khi nhãn "Ô trống" (${emp.gEmpty}, ${emp.gSame})`,
+      );
+      check(
+        emp.bSame && emp.bEmpty > 0 && emp.bEmpty < emp.bN,
+        `túi (trong tab Kho): lớp empty đúng khi và chỉ khi nhãn "Ô trống" (${emp.bEmpty} / ${emp.bN}, ${emp.bSame})`,
+      );
       // M8: số ô kho theo cấp tông (`SectVaultView.unlocked`): chỉ vẽ ô ĐÃ MỞ + ghi chú ô còn khoá; cấp 1 giữ nguyên 40 ô
       for (const [n, note] of [
         [50, /Còn 30 ô chưa mở.*cấp tông 3/],
