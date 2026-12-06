@@ -4270,6 +4270,17 @@ html[data-input="touch"] #set-prefer-row {
 .duib-badge .gd-moi {
   margin-right: 0.5px;
 }
+/* G3a-3 (lát 6): ☯ (Duyên ở Hoàng Tuyền) và ⏱ (đồng hồ quyết đấu) là ký tự CHỮ, không phải emoji màu: bước ngang hẹp hơn 1,25 em. Hình rộng đúng bằng bước của
+   ký tự cũ để dòng Duyên / hộp đồng hồ không dài ra (đo trong Chrome: ☯ 11,66 px và ⏱ 13,2 px, đều ở cỡ chữ 13 px) */
+.gd-moi.gd-ico-thai-cuc {
+  width: 0.897em;
+}
+/* ký tự ⏱ còn đội dòng của hộp đồng hồ lên 22 px (phông dự phòng cao hơn chữ số đơn cách 13 px): hình cao đúng chừng đó, đặt sát đỉnh dòng, để hộp không lùn đi 6 px */
+.duel-hud-clock-icon .gd-moi {
+  width: 1.016em;
+  height: 1.692em;
+  vertical-align: top;
+}
 .coin-val {
   color: #ffe08a;
 }

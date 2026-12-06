@@ -137,8 +137,8 @@ describe("gd-tulam.css", () => {
     const html = read("../index.html");
     const cu = html.match(/class="gd-cu"/g) ?? [];
     const moi = html.match(/class="gd-moi /g) ?? [];
-    // 13 chỗ tĩnh của G3a + 4 chỗ ban đầu của ký hiệu đổi theo trạng thái (G3b: ba nút mắt, một loa)
-    expect(cu.length).toBe(17);
+    // 13 chỗ tĩnh của G3a + 4 chỗ ban đầu của ký hiệu đổi theo trạng thái (G3b: ba nút mắt, một loa) + 4 thẻ hướng dẫn người mới (G3a-3) + 6 chỗ tĩnh còn lại (G3a-3 lát 6)
+    expect(cu.length).toBe(27);
     expect(moi.length).toBe(cu.length);
     // cặp liền nhau trong CÙNG một phần tử bọc: <span class="gd-cu">emoji</span><svg class="gd-moi ...">
     const pairs = [
@@ -151,7 +151,10 @@ describe("gd-tulam.css", () => {
       "mat",
       "mat",
       "mat",
+      "lua",
+      "dong-ho-cat",
       "kiem",
+      "dong-ho-bam",
       "linh-thach",
       "dao-huu",
       "menu",
@@ -164,7 +167,14 @@ describe("gd-tulam.css", () => {
       "linh-thach",
       "kiem",
       "tong-mon",
+      "thai-cuc",
+      "di-bo",
       "kiem",
+      "sach",
+      "da-toa",
+      "cuon-thu",
+      "truyen-am",
+      "bat-canh",
     ]);
     // mọi viên Linh thạch là MỘT hình (chép y hệt, chỉ khác khoảng trắng): tiền tệ không hiện hai kiểu giữa HUD và các bảng
     const gems = pairs
@@ -197,7 +207,12 @@ describe("gd-tulam.css", () => {
     // mọi cặp tĩnh là hình TRANG TRÍ (tên đã có ở chữ bên cạnh / nhãn của nút), TRỪ viên Linh thạch của quỹ tông môn: "Số dư quỹ tông môn: <số> 💎" không nêu
     // đơn vị ở đâu khác nên hình mang tên (G3b-2, A chốt ở #1932)
     const coNhan = pairs.filter((m) => !m[3]!.includes('aria-hidden="true"'));
-    expect(coNhan).toHaveLength(1);
+    // ... và ký hiệu truyền âm trong câu hướng dẫn chạm ("chạm 💬 để chat"): hình là thứ DUY NHẤT nói phải chạm vào đâu, ẩn nó thì câu đọc thành "chạm để chat"
+    // (quy tắc nhãn A chốt ở #1932 / thư lát 7)
+    expect(coNhan).toHaveLength(2);
+    expect(coNhan[1]![2]).toBe("truyen-am");
+    expect(coNhan[1]![3]).toMatch(/role="img"\s+aria-label="nút truyền âm"/);
+    expect(pairs.indexOf(coNhan[1]!)).toBe(pairs.map((m) => m[2]).lastIndexOf("truyen-am"));
     expect(coNhan[0]![2]).toBe("linh-thach");
     expect(coNhan[0]![3]).toMatch(/role="img"\s+aria-label="Linh thạch"/);
     expect(pairs.indexOf(coNhan[0]!)).toBe(pairs.findIndex((m) => m[2] === "tong-mon") + 1);
@@ -269,6 +284,106 @@ describe("gd-tulam.css", () => {
     expect(html).toMatch(
       /<span class="sib-badge"\s*><span class="gd-cu">🏯<\/span[\s\S]{0,900}?<\/svg>\s+TÔNG MÔN<\/span/,
     );
+    // thẻ hướng dẫn người mới (G3a-3): năm thẻ, năm hình NÉT theo màu chữ của thẻ (cùng kiểu với hai kiếm chéo đã có ở thẻ thứ hai: không tô màu riêng, không mã màu),
+    // đúng thứ tự thẻ; emoji cũ còn nguyên trong `.gd-cu`; bốn hình mới dùng bề rộng chung 1,25 em của `.gd-moi` (emoji màu), không thêm luật kích thước nào
+    const theMoi = [
+      ...html.matchAll(
+        /<span class="newbie-icon"\s*><span class="gd-cu">([^<]+)<\/span\s*><svg\s+class="gd-moi gd-ico-([a-z-]+)"[^>]*>([\s\S]*?)<\/svg\s*><\/span\s*>/g,
+      ),
+    ];
+    expect(theMoi.map((m) => [m[1], m[2]])).toEqual([
+      ["🚶", "di-bo"],
+      ["⚔", "kiem"],
+      ["📖", "sach"],
+      ["🧘", "da-toa"],
+      ["📜", "cuon-thu"],
+    ]);
+    expect(html.match(/class="newbie-icon"/g)).toHaveLength(5);
+    for (const m of theMoi) {
+      expect(m[3], m[2]).toMatch(/<g fill="none" stroke="currentColor" stroke-linecap="round"/);
+      expect(m[3], m[2]).not.toMatch(/#[0-9a-f]{3,6}/i);
+      // nét không mảnh hơn 1 (ở cỡ 24 px một đơn vị lưới là 1,5 px) và mọi toạ độ nằm trong lưới 16x16
+      for (const w of m[3]!.matchAll(/stroke-width="([\d.]+)"/g))
+        expect(Number(w[1]), m[2]).toBeGreaterThanOrEqual(1);
+    }
+    // độ đậm đồng đều (A chốt ở #1943: "đi bộ" và "đả tọa" bản đầu mảnh hơn sách / kiếm): nét CHÍNH của mỗi hình (đường đầu tiên: thân + chân, bìa sách, tờ thư)
+    // chênh nhau không quá 0,4
+    const netChinh = theMoi
+      .filter((m) => m[2] !== "kiem")
+      .map((m) => Number(/<path\s+d="[^"]+"\s+stroke-width="([\d.]+)"/.exec(m[3]!)![1]));
+    expect(netChinh).toHaveLength(4);
+    expect(Math.max(...netChinh) - Math.min(...netChinh)).toBeLessThanOrEqual(0.4 + 1e-9);
+    expect(Math.min(...netChinh)).toBeGreaterThanOrEqual(1.3);
+    // đả tọa (B góp ý ở #1943: bản đầu có elip chân khép kín đọc ra cái chuông): chân là HAI nét thẳng bắt chéo, tay xuôi ra hai gối, thân tô đặc; không đường cong
+    // khép kín nào ngoài thân và đầu
+    const daToa = theMoi.find((m) => m[2] === "da-toa")![3]!;
+    expect(daToa).toContain('d="M2.6 11.9l7.4 1.7M13.4 11.9L6 13.6"');
+    expect(daToa.match(/z"/g)).toHaveLength(1);
+    expect(daToa).not.toMatch(/d="[^"]*[cCsSaA][^"]*z"/);
+    for (const ten of ["di-bo", "sach", "da-toa", "cuon-thu"])
+      expect(read("./style.css") + CSS, ten).not.toContain(`gd-ico-${ten}`);
+    // G3a-3 lát 6: sáu chỗ TĨNH còn lại của index.html (mã không ghi đè chữ của chúng): mỗi chỗ đúng emoji cũ + đúng hình, ở đúng phần tử
+    const o6 = (ten: string) => pairs.filter((m) => m[2] === ten);
+    for (const [ten, emoji] of [
+      ["lua", "🔥"],
+      ["dong-ho-cat", "⏳"],
+      ["dong-ho-bam", "⏱"],
+      ["thai-cuc", "☯"],
+      ["bat-canh", "🍵"],
+    ] as const)
+      expect(
+        o6(ten).map((m) => m[1]),
+        ten,
+      ).toEqual([emoji]);
+    expect(html).toMatch(
+      /id="boss-bar-enrage" class="boss-bar-enrage" hidden\s*><span class="gd-cu">🔥<\/span[\s\S]{0,700}?<\/svg>\s+Cuồng nộ<\/span/,
+    );
+    expect(html).toMatch(/<span class="dhud-clock-icon"\s*><span class="gd-cu">⏳<\/span/);
+    expect(html).toMatch(/<span class="duel-hud-clock-icon"\s*><span class="gd-cu">⏱<\/span/);
+    expect(html).toMatch(
+      /<b id="limbo-duyen-total">0<\/b>\s+<span class="gd-cu">☯<\/span[\s\S]{0,900}?<\/svg>\s*<\/div>/,
+    );
+    expect(html).toMatch(/<div class="reborn-bowl">\s*<span class="gd-cu">🍵<\/span/);
+    // mã chỉ bật / tắt `hidden` của chỉ báo cuồng nộ và chỉ ghi SỐ Duyên vào <b>: không chỗ nào ghi đè chữ của sáu phần tử này (ghi đè là mất cặp)
+    const maTrum = read("./boss-bar-ui.ts");
+    expect(maTrum).toContain("this.enrage.hidden = !m.enraged;");
+    expect(maTrum).not.toMatch(/this\.enrage\.(textContent|innerHTML|innerText)/);
+    const maClient = maTrum + read("./ui.ts") + read("./panels/limbo.ts");
+    for (const lop of ["dhud-clock-icon", "duel-hud-clock-icon", "lduyen-total", "reborn-bowl"])
+      expect(maClient, lop).not.toContain(lop);
+    // ký hiệu 💬 trong câu hướng dẫn chạm chỉ vào NÚT truyền âm nên dùng ĐÚNG hình của nút đó (chép y hệt), không vẽ hình thứ hai
+    const chatHai = o6("truyen-am");
+    expect(chatHai.map((m) => m[1])).toEqual(["💬", "💬"]);
+    expect(new Set(chatHai.map((m) => m[4]!.replace(/\s+/g, " ").trim())).size).toBe(1);
+    expect(html).toMatch(
+      /chạm\s+<b\s*><span class="gd-cu">💬<\/span[\s\S]{0,900}?<\/svg\s*><\/b\s*>\s+để chat\./,
+    );
+    // lửa / đồng hồ / thái cực vẽ theo màu chữ của chỗ chứa (nhãn đỏ chữ trắng, hộp đồng hồ chữ vàng, dòng Duyên), không mã màu riêng
+    for (const ten of ["lua", "dong-ho-cat", "dong-ho-bam", "thai-cuc"]) {
+      expect(o6(ten)[0]![4], ten).toContain("currentColor");
+      expect(o6(ten)[0]![4], ten).not.toMatch(/#[0-9a-f]{3,6}/i);
+    }
+    // thái cực: hai chấm là đường con của CÙNG một path tô `evenodd` (chấm trong nửa đặc thành lỗ, chấm trong nửa rỗng thành đặc) nên không cần biết màu nền
+    expect(o6("thai-cuc")[0]![4]).toMatch(/<path\s+fill="currentColor"\s+fill-rule="evenodd"/);
+    expect(o6("thai-cuc")[0]![4]!.match(/a1 1 0 1 0 0 2/g)).toHaveLength(2);
+    // bát canh hiện TO (48 px) trên màn chuyển cảnh: tô đặc ba màu của bảng (giấy, lam ngọc, giấy tối) như điện tông môn, không dựa màu chữ
+    const bat = o6("bat-canh")[0]![4]!;
+    expect(bat).not.toContain("currentColor");
+    expect([...new Set(bat.match(/#[0-9a-f]{6}/g))].sort()).toEqual([
+      "#6fb0c4",
+      "#bdb39a",
+      "#f3ecda",
+    ]);
+    // ☯ và ⏱ là ký tự CHỮ (hẹp hơn emoji màu): hình có bề rộng riêng đúng bằng bước của ký tự cũ (đo trong Chrome); ⏱ còn đội dòng 22 px nên hình giữ chiều cao đó
+    expect(read("./style.css")).toMatch(/\n\.gd-moi\.gd-ico-thai-cuc \{\n {2}width: 0\.897em;\n\}/);
+    expect(read("./style.css")).toMatch(
+      /\n\.duel-hud-clock-icon \.gd-moi \{\n {2}width: 1\.016em;\n {2}height: 1\.692em;\n {2}vertical-align: top;\n\}/,
+    );
+    // CHƯA làm, có chủ ý: 📋 ở nút sao chép mã khôi phục bị auth-ui.ts ghi đè chữ ("✓ Đã sao chép" rồi trả chữ cũ) nên thuộc lát do MÃ ghi; ⚠ của huy hiệu
+    // tài khoản giả chỉ hiện ở chế độ giả lập (A chốt bỏ qua)
+    expect(html).toMatch(/class="auth-btn-copy">📋 Sao chép<\/button>/);
+    expect(read("./auth-ui.ts")).toContain('copyBtn.textContent = "✓ Đã sao chép";');
+    expect(html).toMatch(/id="auth-mock-badge"[^>]*>\s*⚠ /);
     // truyền âm: khung chat tự mờ còn 40 % (`#chat.idle`), nét vàng rỗng chìm vào cỏ (B đo 1,9 so với 2,85 của emoji) -> phải là KHỐI trắng đặc viền mực,
     // không dựa vào `currentColor` (đo thật: `quay-giao-dien.mjs --do-mo`)
     const chat = pairs.find((m) => m[2] === "truyen-am")![4]!;
@@ -744,6 +859,43 @@ describe("gd-tulam.css", () => {
     for (const cls of ["dungeon-end-modal", "outdated-modal"])
       expect(html).toMatch(new RegExp(`class="panel modal-box [^"]*\\b${cls}"`));
     const box = of(boxSel[0]!);
+    // bảng chỉ dẫn người mới tự làm tối màn bằng lớp bóng 100vmax: luật khung thay cả `box-shadow` nên phải kê lại ĐÚNG hai lớp bóng gốc sau nét kép (G3a-3)
+    const nguoiMoi = rules.filter((r) => r.selectors.some((x) => x.includes("newbie-guide-modal")));
+    expect(nguoiMoi.map((r) => r.selectors)).toEqual([
+      [
+        'html.gd-tulam:not([data-form="phone"]) #newbie-guide-modal:not(#settings-modal):not(#keys-modal)',
+      ],
+    ]);
+    // độ ưu tiên: luật khung có hai `:not(#id)` (mỗi cái tính như một id) nên luật kê lại phải có NHIỀU id hơn mới thắng (hai bản đầu viết bằng lớp: đứng sau mà
+    // vẫn thua, đo trong Chrome thật thấy màn vẫn sáng)
+    const soId = (x: string) => (x.match(/#[a-z-]+/g) ?? []).length;
+    expect(soId(boxSel[0]!)).toBe(2);
+    expect(soId(nguoiMoi[0]!.selectors[0]!)).toBeGreaterThan(soId(boxSel[0]!));
+    expect(html).toMatch(/id="newbie-guide-modal"\s+class="panel modal-box /);
+    expect(rules.indexOf(nguoiMoi[0]!)).toBeGreaterThan(
+      rules.findIndex((r) => r.selectors.includes(boxSel[0]!)),
+    );
+    const bongGoc = /\n\.sheet\.newbie-guide-modal \{[^}]*?box-shadow:\s*([^;]+);/
+      .exec(read("./style.css"))![1]!
+      .replace(/\s+/g, " ");
+    expect(bongGoc).toBe("0 0 0 100vmax rgba(0, 0, 0, 0.75), 0 12px 32px rgba(0, 0, 0, 0.85)");
+    expect(nguoiMoi[0]!.decls).toEqual([
+      [
+        "box-shadow",
+        `inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(201, 162, 74, 0.22), ${bongGoc}`,
+      ],
+    ]);
+    expect(
+      box
+        .get("box-shadow")!
+        .startsWith(
+          "inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(201, 162, 74, 0.22), ",
+        ),
+    ).toBe(true);
+    // không bảng nào KHÁC trong khung còn lớp tối 100vmax bị luật khung nuốt (bản cũ đã bị loại khỏi khung)
+    expect(
+      [...read("./style.css").matchAll(/\n(?: {2})?([^\n{]+) \{[^{}]*?100vmax/g)].map((m) => m[1]),
+    ).toEqual([".sheet.outdated-modal", ".sheet.outdated-modal", ".sheet.newbie-guide-modal"]);
     expect(box.has("background")).toBe(false);
     expect(box.has("background-color")).toBe(false);
     expect(box.get("background-repeat")).toBe("no-repeat");
