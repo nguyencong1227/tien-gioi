@@ -5,8 +5,10 @@
 import { describe, expect, it } from "vitest";
 import {
   HOA_VAN,
+  HOA_VAN_DOAN,
   HOA_VAN_R_MIN,
   hoaVanCham,
+  hoaVanSoDiem,
   hoaVanSoDuong,
   veHoaVanTran,
   type HoaVanGraphics,
@@ -150,12 +152,28 @@ describe("hoa văn trận (M5)", () => {
         for (const c of log) {
           if (c[0] === "moveTo" || c[0] === "lineTo")
             expect(Math.hypot(c[1]!, c[2]!)).toBeLessThanOrEqual(r + 1e-9);
-          if (c[0] === "arc") {
-            expect(c[3]).toBeCloseTo(r * HOA_VAN[kind].vong, 10);
-            expect(c[5]! - c[4]!).toBeCloseTo(HOA_VAN[kind].cung, 10);
-          }
         }
         expect(paths(log)).toBe(hoaVanSoDuong(kind, r));
+        expect(log.filter((c) => c[0] === "moveTo" || c[0] === "lineTo")).toHaveLength(
+          hoaVanSoDiem(kind, r),
+        );
+        // KHÔNG dùng arc (Phaser WebGL chia mỗi arc thành ~100 điểm); nét đứt là đường gấp khúc nằm đúng trên vòng trong, dài đúng `cung`
+        expect(log.some((c) => c[0] === "arc")).toBe(false);
+        const ri = r * HOA_VAN[kind].vong;
+        let i = log.findIndex((c) => c[0] === "beginPath");
+        for (let k = 0; k < HOA_VAN[kind].net; k++) {
+          const dash = log.slice(i + 1, i + 2 + HOA_VAN_DOAN);
+          expect(dash.map((c) => c[0])).toEqual(["moveTo", ...Array(HOA_VAN_DOAN).fill("lineTo")]);
+          for (const c of dash) expect(Math.hypot(c[1]!, c[2]!)).toBeCloseTo(ri, 9);
+          const a0 = Math.atan2(dash[0]![2]!, dash[0]![1]!);
+          const a1 = Math.atan2(dash[HOA_VAN_DOAN]![2]!, dash[HOA_VAN_DOAN]![1]!);
+          const span = (((a1 - a0) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+          expect(span).toBeCloseTo(HOA_VAN[kind].cung, 9);
+          expect(log[i + 2 + HOA_VAN_DOAN]![0]).toBe("strokePath");
+          i += 3 + HOA_VAN_DOAN;
+        }
+        // lệch khỏi cung thật (độ võng của một đoạn) dưới 1 px
+        expect(ri * (1 - Math.cos(HOA_VAN[kind].cung / HOA_VAN_DOAN / 2))).toBeLessThan(1);
       }
     });
 
@@ -170,6 +188,9 @@ describe("hoa văn trận (M5)", () => {
     it("chi phí có trần: vùng thêm 11 đường, bẫy thêm 8 đường mỗi khung", () => {
       expect(hoaVanSoDuong("zone", 80)).toBe(11);
       expect(hoaVanSoDuong("trap", 80)).toBe(8);
+      expect(hoaVanSoDiem("zone", 80)).toBe(44);
+      expect(hoaVanSoDiem("trap", 80)).toBe(32);
+      expect(hoaVanSoDiem("zone", 10)).toBe(0);
     });
 
     it("vùng quá nhỏ / số liệu hỏng / độ đậm 0: không vẽ gì", () => {

@@ -4,7 +4,7 @@
  * `?fx=tulam` (`fx-variant.ts`, mặc định TẮT) và bậc chất lượng có `detail`. Chỉ là hình: bán kính, thời lượng, nhịp do máy chủ / `persist-fx.ts` quyết định, hoa văn nằm
  * TRONG vòng viền (không làm vùng trông rộng hơn tầm thật: đây là thông tin để né).
  *
- * Gồm: (1) vòng trong NÉT ĐỨT quay chậm ngược chiều; (2) với vùng: một hình vuông nội tiếp vòng trong quay chậm; (3) BỐN chấm thoi phương vị trên vòng viền, thẳng
+ * Gồm: (1) vòng trong NÉT ĐỨT (đường gấp khúc ngắn) quay chậm ngược chiều; (2) với vùng: một hình vuông nội tiếp vòng trong quay chậm; (3) BỐN chấm thoi phương vị trên vòng viền, thẳng
  * hàng với bốn đỉnh hình vuông. Giảm chuyển động (`spin = 0`) thì hoa văn đứng yên. Không cấp phát trong lúc vẽ (không tạo mảng / đối tượng).
  */
 
@@ -25,6 +25,17 @@ export const HOA_VAN: Readonly<Record<"zone" | "trap", HoaVanSpec>> = {
   trap: { vong: 0.62, net: 4, cung: 0.6, vuong: false },
 };
 
+/**
+ * Mỗi nét đứt là một đường gấp khúc `HOA_VAN_DOAN` đoạn, KHÔNG dùng `arc`: bộ vẽ WebGL của Phaser chia MỌI lệnh `arc` thành ~100 điểm bất kể cung dài hay ngắn
+ * (A đo ở #1906: ~600 điểm mỗi vùng chỉ cho sáu nét). Ba đoạn cho nét 0,5-0,6 rad lệch khỏi cung thật dưới 1 px tới bán kính vùng ~300 px.
+ */
+export const HOA_VAN_DOAN = 3;
+/** Số điểm (đỉnh đường) hoa văn đưa vào bộ vẽ mỗi khung: nét đứt `HOA_VAN_DOAN + 1` điểm, hình vuông 4, mỗi chấm thoi 4. */
+export function hoaVanSoDiem(kind: "zone" | "trap", r: number): number {
+  if (!(r >= HOA_VAN_R_MIN)) return 0;
+  const s = HOA_VAN[kind];
+  return s.net * (HOA_VAN_DOAN + 1) + (s.vuong ? 4 : 0) + 16;
+}
 /** Vùng nhỏ hơn mức này thì không vẽ hoa văn (rối, không đọc được). */
 export const HOA_VAN_R_MIN = 18;
 /** Tốc độ quay so với `spin` của lớp: vòng nét đứt quay ngược, hình vuông + chấm phương vị quay xuôi chậm hơn. */
@@ -52,7 +63,6 @@ export interface HoaVanGraphics {
   lineStyle(width: number, color: number, alpha?: number): unknown;
   fillStyle(color: number, alpha?: number): unknown;
   beginPath(): unknown;
-  arc(x: number, y: number, r: number, a0: number, a1: number): unknown;
   moveTo(x: number, y: number): unknown;
   lineTo(x: number, y: number): unknown;
   closePath(): unknown;
@@ -78,7 +88,11 @@ export function veHoaVanTran(
   for (let k = 0; k < s.net; k++) {
     const t = q + (k * TAU) / s.net;
     g.beginPath();
-    g.arc(0, 0, ri, t, t + s.cung);
+    g.moveTo(Math.cos(t) * ri, Math.sin(t) * ri);
+    for (let j = 1; j <= HOA_VAN_DOAN; j++) {
+      const u = t + (s.cung * j) / HOA_VAN_DOAN;
+      g.lineTo(Math.cos(u) * ri, Math.sin(u) * ri);
+    }
     g.strokePath();
   }
   const p = spin * HOA_VAN_QUAY_PHUONG_VI;
