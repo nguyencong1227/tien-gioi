@@ -22,10 +22,11 @@ describe("ô xác nhận giải tán tông môn: guard, cuộn, Esc, cỡ nút",
     );
   });
   it("Huỷ và Xác nhận giải tán bỏ click ma vừa sau khi mở ô; Huỷ / Xác nhận ghi guard.closed", () => {
+    // `(?:(?!bindTap\()[^])*?`: chỉ khớp TRONG thân handler của chính nút đó (không "mượn" `closed` của handler đứng sau: đột biến bỏ `closed` ở Huỷ từng xanh nhầm, A 06/12)
     for (const id of ["sect-btn-disband-cancel", "sect-btn-disband-confirm"]) {
       expect(ui).toMatch(
         new RegExp(
-          `bindTap\\("${id}", \\(\\) => \\{\\s*if \\(disbandGuard\\.ignoreInside\\(performance\\.now\\(\\)\\)\\) return;[^]*?disbandGuard\\.closed\\(performance\\.now\\(\\)\\);`,
+          `bindTap\\("${id}", \\(\\) => \\{\\s*if \\(disbandGuard\\.ignoreInside\\(performance\\.now\\(\\)\\)\\) return;(?:(?!bindTap\\()[^])*?disbandGuard\\.closed\\(performance\\.now\\(\\)\\);`,
         ),
       );
     }
