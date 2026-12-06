@@ -155,10 +155,10 @@ try {
   };
 
   // Dòng báo (`#toast p`) phải nằm TRÊN bảng (B 06/12, Dev I thấy ở ?dungeon=fallen): ở điện thoại dọc bảng chiếm cột trái đúng chỗ dòng báo hiện (16 % chiều cao) và có z-index CAO HƠN `#toast`,
-  // nên che tới 60-70 % điểm trên các dòng "Túi đồ đã đầy" / lỗi / thưởng. Đo bằng `elementFromPoint` tại các điểm của dòng báo nằm TRONG hộp bảng: không điểm nào được rơi vào bảng.
+  // nên che tới 60-70 % điểm trên các dòng "Túi đồ đã đầy" / lỗi / thưởng. Đo bằng `elementFromPoint` tại các điểm của dòng báo nằm TRONG hộp bảng: không điểm nào được rơi vào bảng. `#toast` có `pointer-events: none` (elementFromPoint bỏ qua nó dù nằm trên) nên BẬT `auto` lúc đo rồi trả lại.
   const toastHiddenByHud = (hudId) =>
     J(`(() => {
-      const box = document.getElementById('toast'); box.innerHTML = '';
+      const box = document.getElementById('toast'); box.innerHTML = ''; box.style.pointerEvents = 'auto';
       for (const t of [{ text: 'Túi đồ đã đầy, không nhặt được', tone: 'bad' }, { text: 'Hộ đạo: cộng 15% xác suất đột phá lần kế trong 15 phút', tone: 'good' }, { text: 'Đã nhận nhiệm vụ: Diệt Hôi Lang', tone: 'info' }]) window.__ui.toast(t);
       const hr = document.getElementById(${JSON.stringify(hudId)}).getBoundingClientRect();
       let overlap = 0, hidden = 0;
@@ -170,7 +170,7 @@ try {
           overlap++; const el = document.elementFromPoint(x, y); if (!(el && box.contains(el))) hidden++;
         }
       }
-      box.innerHTML = '';
+      box.innerHTML = ''; box.style.pointerEvents = '';
       return { overlap, hidden };
     })()`);
   // Click ma (B 06/12; hộp giải tán tông môn từng dính, #1933): nút kích hoạt mở hộp ở `pointerdown` rồi ẨN, hộp THẾ CHỖ ngay dưới ngón, và `click` của cú chạm đó rơi vào phần tử vừa hiện.
