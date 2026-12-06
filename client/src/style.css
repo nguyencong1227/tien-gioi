@@ -6133,7 +6133,7 @@ body.low-fx.in-limbo .stone-item {
 
 /* Màn kết quả Bí cảnh + hộp "Phiên bản đã cũ" trên điện thoại NẰM NGANG thấp: nút hành động nằm DƯỚI nếp gập (đo 06/12 ở 568 x 320: kết quả cao hơn màn 146 px, cả hai nút "Thu chiến lợi phẩm" /
    "Về Lạc Hà ngay" ở y 330 / 384 > 320 nên người chơi chỉ thấy phần thưởng mà không thấy nút; hộp bản cũ: nút "Tải lại trang" (hành động DUY NHẤT) cắt còn 20 / 48 px; 844 x 390: nút "Về Lạc Hà ngay"
-   ở y 384 > 390 - cạnh trên). Sửa: (1) hàng nút của kết quả Bí cảnh nằm NGANG và DÍNH đáy hộp cuộn (nền đặc, kéo ra hết bề rộng hộp) nên luôn thấy; (2) hộp bản cũ bỏ chữ "Tiên" trang trí và thu
+   ở y 384..428 thò khỏi hộp 12..378). Sửa: (1) hàng nút của kết quả Bí cảnh nằm NGANG và DÍNH đáy hộp cuộn (nền đặc, kéo ra hết bề rộng hộp) nên luôn thấy; (2) hộp bản cũ bỏ chữ "Tiên" trang trí và thu
    khoảng đệm khi màn cao <= 380 px. Chỉ cảm ứng + điện thoại + nằm ngang; dọc và máy tính không đổi. */
 html[data-input="touch"][data-form="phone"][data-orient="landscape"]
   .sheet.dungeon-end-modal

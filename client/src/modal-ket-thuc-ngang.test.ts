@@ -6,10 +6,12 @@ import { describe, expect, it } from "vitest";
 describe("màn kết quả Bí cảnh + hộp Phiên bản đã cũ trên điện thoại nằm ngang", () => {
   const css = readFileSync(new URL("./style.css", import.meta.url), "utf-8");
   const LAND = 'html[data-input="touch"][data-form="phone"][data-orient="landscape"]';
+  // prettier có thể ngắt bộ chọn dài thành nhiều dòng: so khớp bỏ qua khoảng trắng
   const ruleOf = (sel: string) => {
-    const i = css.indexOf(`\n${sel} {`);
-    expect(i, `thiếu luật ${sel}`).toBeGreaterThanOrEqual(0);
-    return css.slice(i, css.indexOf("\n}", i));
+    const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
+    const m = new RegExp(`\\n${esc}\\s*\\{`).exec(css);
+    expect(m, `thiếu luật ${sel}`).not.toBeNull();
+    return css.slice(m!.index, css.indexOf("\n}", m!.index));
   };
 
   it("hàng nút kết quả Bí cảnh: nằm NGANG, dính đáy, nền đặc, bù lề hộp (không để nội dung cuộn lộ ra hai bên)", () => {
