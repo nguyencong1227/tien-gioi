@@ -1,6 +1,6 @@
 /* global console, Buffer */
 /**
- * Kiểm THANH MÁU TRÙM + VÙNG CẢNH BÁO VÀNH KHUYÊN (QUYET_DINH_M3 mục 42, issue T4 #873) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite), 5 khung nhìn:
+ * Kiểm THANH MÁU TRÙM + VÙNG CẢNH BÁO VÀNH KHUYÊN (QUYET_DINH_M3 mục 42, issue T4 #873) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite), 6 khung nhìn (có 568x320):
  *
  *   npm run build -w client && node client/scripts/check-boss-bar.mjs [--shots <thư mục>] [--vp <khung>]
  *
@@ -37,6 +37,7 @@ export const VIEWPORTS = [
   { name: "844x390", w: 844, h: 390, dpr: 2, mobile: true },
   { name: "390x844", w: 390, h: 844, dpr: 2, mobile: true },
   { name: "360x640", w: 360, h: 640, dpr: 2, mobile: true },
+  { name: "568x320", w: 568, h: 320, dpr: 2, mobile: true },
 ];
 
 async function main() {
