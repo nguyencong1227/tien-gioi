@@ -6944,6 +6944,41 @@ html[data-input="touch"][data-form="phone"][data-orient="landscape"]
     grid-template-columns: repeat(5, 1fr);
   }
 }
+/* Điện thoại NẰM NGANG (khung cao <= 400 px: 844x390, 667x375, 640x360, 568x320): khi chọn một món, thanh hành động dính đáy cao ~215 px trong vùng cuộn chỉ 161-231 px: nó che gần hết lưới ô và nửa trên (tên món + bộ chỉnh số) bị cắt mất. Thu còn ~100 px: nút Góp / Rút cùng hàng với tên món, bộ chỉnh số MỘT hàng (bỏ ×100, còn − / + / ×10 / Tối đa), chữ xem trước chỉ hiện khi báo lỗi (nút vẫn >= 44 px). Chỉ phụ thuộc cỡ khung (điện thoại nằm ngang), không phụ thuộc chuột / chạm: đổi kiểu nhập giữa chừng không làm bố cục nhảy. Máy tính và điện thoại dọc không đổi. */
+@media (max-height: 400px) {
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 4px 8px;
+    margin: 4px 0;
+  }
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-sel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-actions .sect-primary-btn {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  html[data-form="phone"][data-orient="landscape"] #sect-vault-qty-box {
+    grid-column: 1 / -1;
+  }
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-why {
+    grid-column: 1 / -1;
+  }
+  html[data-form="phone"][data-orient="landscape"]
+    .sect-vault-actions
+    .qty-btn[aria-label="Nhân một trăm"],
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-actions .qty-note:not(.bad) {
+    display: none;
+  }
+  /* ô gõ thu cơ sở 88 -> 72 px: ở 568x320 (thanh rộng 313 px) − / ô / + / ×10 / Tối đa vừa MỘT hàng (300 px) thay vì rớt xuống hai */
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-actions .qty-input {
+    flex-basis: 72px;
+  }
+}
 .sect-tab.active {
   background: rgba(212, 175, 55, 0.15);
   border-color: rgba(212, 175, 55, 0.4);
