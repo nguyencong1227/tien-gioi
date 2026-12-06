@@ -196,6 +196,11 @@ try {
       }
       await sleep(500);
       const file = `gd-${ten}-${pn.replace(/Modal$/, "").toLowerCase()}${TEN}.png`;
+      // hộp của bảng đang mở, tiêu đề, nút đóng và mọi con trực tiếp: trước / sau công tắc phải trùng (G2 chỉ đổi hình, không đổi bố cục)
+      const pr = await evalJs(
+        `JSON.stringify([...document.querySelectorAll('.modal-box:not([hidden]), .modal-box:not([hidden]) > *, .modal-box:not([hidden]) .modal-close')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className || e.tagName, r.x, r.y, r.width, r.height].join(' '); }))`,
+      );
+      fs.appendFileSync(path.join(OUT, `gd-${ten}-hop${TEN}.json`), pn + " " + pr + "\n");
       fs.writeFileSync(path.join(OUT, file), Buffer.from(await snap(), "base64"));
       console.log(`  ${pn} -> ${file}`);
       await evalJs(`window.__ui['toggle${pn}'](false)`);

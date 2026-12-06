@@ -54,3 +54,67 @@ html.gd-tulam .bar span {
     0 1px 0 #000,
     0 0 3px #000;
 }
+
+/* --- G2: khung bảng dùng chung (hộp giữa màn; tấm trượt toàn màn của điện thoại không có viền nên chỉ nhận vạch tiêu đề) --- */
+
+/* nét kép mực / vàng bên trong viền vàng sẵn có + bốn góc "ke" vàng + lớp sáng nhạt từ đỉnh (màu nền giữ nguyên từ style.css / sheet.css) */
+html.gd-tulam:not([data-form="phone"]) .modal-box {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 3px rgba(201, 162, 74, 0.22),
+    0 12px 36px rgba(0, 0, 0, 0.75);
+  background-image:
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(180deg, rgba(243, 236, 218, 0.07) 0, rgba(243, 236, 218, 0) 96px);
+  background-repeat: no-repeat;
+  background-size:
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    100% 100%;
+  background-position:
+    left 5px top 5px,
+    left 5px top 5px,
+    right 5px top 5px,
+    right 5px top 5px,
+    left 5px bottom 5px,
+    left 5px bottom 5px,
+    right 5px bottom 5px,
+    right 5px bottom 5px,
+    0 0;
+}
+
+/* vạch dưới tiêu đề kiểu nét bút: đậm ở đầu, nhạt dần (đè lên đường kẻ 1 px sẵn có) */
+html.gd-tulam .modal-box > header {
+  background-image: linear-gradient(
+    90deg,
+    rgba(201, 162, 74, 0.95) 0,
+    rgba(201, 162, 74, 0.95) 36px,
+    rgba(201, 162, 74, 0) 62%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  background-position: left bottom;
+}
+
+/* nút đóng của MÁY TÍNH thành ấn son vuông (điện thoại dùng nút nổi "Đóng": giữ nguyên) */
+html.gd-tulam:not([data-input="touch"]) .modal-close {
+  border-radius: 2px;
+  background-color: rgba(163, 29, 29, 0.88);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 2px rgba(243, 236, 218, 0.22);
+}

@@ -53,6 +53,8 @@ const LAYOUT =
   /^(width|height|min-.*|max-.*|padding.*|margin.*|font.*|line-height|letter-spacing|word-spacing|display|position|top|right|bottom|left|inset.*|float|clear|flex.*|grid.*|gap|order|align-.*|justify-.*|place-.*|border|border-(top|right|bottom|left|width|style|block|inline).*|box-sizing|overflow.*|white-space|transform.*|translate|scale|rotate|zoom|content|visibility|vertical-align|text-indent|writing-mode|columns?.*|aspect-ratio)$/;
 /** Thứ tốn GPU / chạy mãi: cấm ở mọi nơi. */
 const HEAVY = /^(filter|backdrop-filter|animation.*|transition.*|will-change)$/;
+/** Bộ chọn phải bắt đầu bằng `html.gd-tulam` (được kèm `:not([data-...])` để chia máy tính / điện thoại) rồi tới dấu cách. */
+const PREFIX = /^html\.gd-tulam(:not\(\[data-(form|input)="[a-z]+"\]\))* \S/;
 const isPseudo = (sel: string) => /::(before|after)$/.test(sel);
 
 describe("công tắc ?gd=tulam", () => {
@@ -103,11 +105,11 @@ describe("công tắc ?gd=tulam", () => {
 describe("gd-tulam.css", () => {
   const rules = parse(CSS);
 
-  it("có luật, và MỌI bộ chọn bắt đầu bằng `html.gd-tulam ` (không có lớp thì không luật nào khớp)", () => {
+  it("có luật, và MỌI bộ chọn bắt đầu bằng `html.gd-tulam` (không có lớp thì không luật nào khớp)", () => {
     expect(rules.length).toBeGreaterThan(0);
     for (const r of rules) {
       expect(r.decls.length, r.selectors.join()).toBeGreaterThan(0);
-      for (const s of r.selectors) expect(s.startsWith("html.gd-tulam "), s).toBe(true);
+      for (const s of r.selectors) expect(s, s).toMatch(PREFIX);
     }
   });
 
@@ -152,5 +154,61 @@ describe("gd-tulam.css", () => {
     const base = read("./style.css");
     for (const k of ["hp", "mp", "exp"])
       expect(base).toContain(`.bar.${k} i {\n  background: var(--${k});`);
+  });
+
+  it("tiền tố: nhận `html.gd-tulam ` và `html.gd-tulam:not([data-form=...]) `, không nhận bộ chọn lỏng", () => {
+    for (const ok of [
+      "html.gd-tulam .bar",
+      'html.gd-tulam:not([data-form="phone"]) .modal-box',
+      'html.gd-tulam:not([data-input="touch"]) .modal-close',
+    ])
+      expect(ok).toMatch(PREFIX);
+    for (const bad of [
+      ".bar",
+      "html .bar",
+      "html.gd-tulam",
+      "html.gd-tulamx .bar",
+      "body html.gd-tulam .bar",
+      "html:not(.gd-tulam) .bar",
+      "html.gd-tulam, .bar",
+      "html.gd-tulam:not([hidden]) .bar",
+      "html.gd-tulam:is(html) .bar",
+    ])
+      expect(bad).not.toMatch(PREFIX);
+  });
+
+  it("G2: khung chỉ áp cho hộp giữa màn (không phải điện thoại), ấn son chỉ cho nút đóng của máy tính; nền / viền gốc không bị đè", () => {
+    const of = (sel: string) => new Map(rules.find((r) => r.selectors.includes(sel))!.decls);
+    const box = of('html.gd-tulam:not([data-form="phone"]) .modal-box');
+    expect(box.has("background")).toBe(false);
+    expect(box.has("background-color")).toBe(false);
+    expect(box.get("background-repeat")).toBe("no-repeat");
+    // tám nét góc + một lớp sáng: ba danh sách cùng 9 mục (lệch là góc lặp kín bảng)
+    // đếm mục ở cấp ngoài cùng (dấu phẩy trong ngoặc không tính)
+    const n = (v: string) => {
+      let depth = 0,
+        count = 1;
+      for (const ch of v) {
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        else if (ch === "," && depth === 0) count++;
+      }
+      return count;
+    };
+    expect(n(box.get("background-image")!)).toBe(9);
+    expect(n(box.get("background-size")!)).toBe(9);
+    expect(n(box.get("background-position")!)).toBe(9);
+    // bóng đổ ngoài của hộp giữ nguyên như style.css
+    expect(box.get("box-shadow")).toContain("0 12px 36px rgba(0, 0, 0, 0.75)");
+    const close = of('html.gd-tulam:not([data-input="touch"]) .modal-close');
+    expect(close.has("background-color")).toBe(true);
+    expect(
+      rules.some((r) =>
+        r.selectors.some(
+          (s) => /\.modal-close/.test(s) && !s.includes('not([data-input="touch"])'),
+        ),
+      ),
+    ).toBe(false);
+    expect(rules.some((r) => r.selectors.includes("html.gd-tulam .modal-box > header"))).toBe(true);
   });
 });
