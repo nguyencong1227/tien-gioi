@@ -135,7 +135,7 @@ describe("gd-tulam.css", () => {
     const html = read("../index.html");
     const cu = html.match(/class="gd-cu"/g) ?? [];
     const moi = html.match(/class="gd-moi /g) ?? [];
-    expect(cu.length).toBe(7);
+    expect(cu.length).toBe(8);
     expect(moi.length).toBe(cu.length);
     // cặp liền nhau trong CÙNG một phần tử bọc: <span class="gd-cu">emoji</span><svg class="gd-moi ...">
     const pairs = [
@@ -147,6 +147,7 @@ describe("gd-tulam.css", () => {
     expect(pairs.map((m) => m[2])).toEqual([
       "linh-thach",
       "dao-huu",
+      "menu",
       "cai-dat",
       "truyen-am",
       "linh-thach",
@@ -182,6 +183,15 @@ describe("gd-tulam.css", () => {
       expect(m[3]).toContain('focusable="false"');
       expect(m[4]).not.toMatch(/<text|<image|<use|<script|<style|href|url\(|<a\b/);
     }
+    // nút menu màn hẹp (☰, G3a-2): ba vệt bút TÔ ĐẶC theo màu chữ của nút (như ký tự cũ), không nét rỗng; nằm trong đúng phần tử `aria-hidden` cũ của nút
+    const menu = pairs.find((m) => m[2] === "menu")!;
+    expect(menu[1]).toBe("☰");
+    expect(menu[4]).toMatch(/<g\s+fill="currentColor"\s+stroke="currentColor"/);
+    expect(menu[4]!.match(/<path /g)).toHaveLength(3);
+    expect(menu[4]).not.toMatch(/fill="none"/);
+    expect(html).toMatch(
+      /id="btn-menu"[^>]*aria-label="Mở menu"[^>]*>\s*<span aria-hidden="true"\s*><span class="gd-cu">☰<\/span/,
+    );
     // truyền âm: khung chat tự mờ còn 40 % (`#chat.idle`), nét vàng rỗng chìm vào cỏ (B đo 1,9 so với 2,85 của emoji) -> phải là KHỐI trắng đặc viền mực,
     // không dựa vào `currentColor` (đo thật: `quay-giao-dien.mjs --do-mo`)
     const chat = pairs.find((m) => m[2] === "truyen-am")![4]!;
