@@ -259,6 +259,7 @@ import type { MasteryView } from "./skill-mastery";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { optionTag, skipHintText, skipTitleText, tapVerb } from "./dialog-opt";
+import { partyInviteState } from "./party-invite";
 import {
   dropConfirmText,
   dropStillValid,
@@ -6019,10 +6020,10 @@ export const ui = {
     $("pm-name").textContent = name;
     $("pm-realm").textContent = realmLabel(realm, tier);
 
-    const isFull = partyData.members.length >= PARTY_MAX;
     const btn = $("pm-invite-btn") as HTMLButtonElement;
-    btn.disabled = isFull;
-    btn.textContent = isFull ? "Đội đã đủ (4/4)" : "Mời vào tổ đội";
+    const invite = partyInviteState(partyData.members, name, PARTY_MAX);
+    btn.disabled = invite.disabled;
+    btn.textContent = invite.label;
 
     // Nút Thách đấu (M3.5, #218)
     const duelBtn = $("pm-duel-btn") as HTMLButtonElement | null;
