@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import {
   HOA_VAN,
   HOA_VAN_DOAN,
+  HOA_VAN_QUAY_PHUONG_VI,
+  HOA_VAN_QUAY_VONG,
   HOA_VAN_R_MIN,
   hoaVanCham,
   hoaVanSoDiem,
@@ -175,6 +177,19 @@ describe("hoa văn trận (M5)", () => {
         // lệch khỏi cung thật (độ võng của một đoạn) dưới 1 px
         expect(ri * (1 - Math.cos(HOA_VAN[kind].cung / HOA_VAN_DOAN / 2))).toBeLessThan(1);
       }
+    });
+
+    it("chiều quay: vòng nét đứt quay NGƯỢC, hình vuông + chấm phương vị quay XUÔI và chậm hơn (nit của A ở #1906)", () => {
+      expect(HOA_VAN_QUAY_VONG).toBeLessThan(0);
+      expect(HOA_VAN_QUAY_PHUONG_VI).toBeGreaterThan(0);
+      expect(HOA_VAN_QUAY_PHUONG_VI).toBeLessThan(Math.abs(HOA_VAN_QUAY_VONG));
+      // vẽ thật ở một góc quay nhỏ: điểm đầu nét đứt thứ nhất lệch về góc ÂM, đỉnh đầu của hình vuông lệch về góc DƯƠNG, đúng theo hai hằng số
+      const spin = 0.2;
+      const log = pts("zone", 80, spin);
+      const moves = log.filter((c) => c[0] === "moveTo");
+      const ang = (c: Cmd) => Math.atan2(c[2]!, c[1]!);
+      expect(ang(moves[0]!)).toBeCloseTo(spin * HOA_VAN_QUAY_VONG, 9);
+      expect(ang(moves[HOA_VAN.zone.net]!)).toBeCloseTo(spin * HOA_VAN_QUAY_PHUONG_VI, 9);
     });
 
     it("nét đứt thật sự đứt (tổng cung < 60 % vòng), chấm phương vị 2,5-5 px", () => {
