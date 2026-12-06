@@ -7,7 +7,7 @@
  * `--query "&gd=tulam" --ten -tulam`: chụp bản tự làm (thêm tham số URL, hậu tố tên tệp); mỗi lượt ghi `gd-<khung>-hop<hậu tố>.json` = hộp (x, y, rộng, cao) của ba thanh
  * chỉ số và hai cột HUD để so bố cục trước / sau.
  *
- * Chạy: npm run build -w client && node client/scripts/quay-giao-dien.mjs --out <thư mục> [--bang Inventory,CharModal] [--id outdated-modal] [--js "…"] [--query "&gd=tulam"] [--ten -tulam]
+ * Chạy: npm run build -w client && node client/scripts/quay-giao-dien.mjs --out <thư mục> [--bang Inventory,CharModal] [--id outdated-modal] [--js "…"] [--re ".inv-slot:nth-child(3)"] [--query "&gd=tulam"] [--ten -tulam]
  */
 import http from "node:http";
 import fs from "node:fs";
@@ -149,6 +149,7 @@ try {
   // đủ để xem khung và nền riêng của bảng); vd `--id dungeon-end-modal,duel-end-modal,newbie-guide-modal,outdated-modal`
   const IDS = argOf("--id", "").split(",").filter(Boolean);
   const JS = argOf("--js", "");
+  const RE = argOf("--re", "");
   for (const [ten, w, h, dpr, touch] of [
     ["may-tinh", 1280, 720, 1, false],
     ["dien-thoai", 390, 844, 2, true],
@@ -209,6 +210,25 @@ try {
       fs.appendFileSync(path.join(OUT, `gd-${ten}-hop${TEN}.json`), pn + " " + pr + "\n");
       fs.writeFileSync(path.join(OUT, file), Buffer.from(await snap(), "base64"));
       console.log(`  ${pn} -> ${file}`);
+      // `--re "<bộ chọn>"` (chỉ khung máy tính): bảng nào đang mở có phần tử khớp thì rê chuột thật lên phần tử ĐẦU TIÊN khớp và chụp thêm một tấm `-re`
+      if (!touch && RE) {
+        const c = JSON.parse(
+          await evalJs(
+            `(() => { const b = [...document.querySelectorAll(${JSON.stringify(RE)})].find((e) => e.getClientRects().length); if (!b) return 'null'; const r = b.getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`,
+          ),
+        );
+        if (c) {
+          await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: c[0], y: c[1] });
+          await sleep(250);
+          fs.writeFileSync(
+            path.join(OUT, file.replace(/\.png$/, "-re.png")),
+            Buffer.from(await snap(), "base64"),
+          );
+          console.log(`  ${pn} rê chuột ${RE} -> ${file.replace(/\.png$/, "-re.png")}`);
+          await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 715 });
+          await sleep(150);
+        }
+      }
       await evalJs(`window.__ui['toggle${pn}'](false)`);
       await sleep(300);
     }

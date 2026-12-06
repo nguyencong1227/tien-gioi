@@ -201,7 +201,7 @@ describe("gd-tulam.css", () => {
     );
   });
 
-  it("G4: ô túi đồ: ô trống nhận diện bằng đúng nhãn mà ui.ts đặt, quầng độ hiếm lấy `--rar` của rarity.ts, ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
+  it("G4: ô túi đồ: ô trống nhận diện bằng đúng nhãn mà ui.ts đặt, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
     const of = (sel: string) =>
       new Map(rules.find((r) => r.selectors.length === 1 && r.selectors[0] === sel)!.decls);
     const EMPTY = 'html.gd-tulam .inv-slot[aria-label="Ô trống"]';
@@ -210,8 +210,16 @@ describe("gd-tulam.css", () => {
     expect(read("./rarity.ts")).toContain('el.style.setProperty("--rar", s.color)');
     expect(of(EMPTY).has("background-color")).toBe(true);
     expect(of(`${EMPTY} .slot-icon`).get("box-shadow")).toBe("none");
-    const filled = of('html.gd-tulam .inv-slot:not([aria-label="Ô trống"])');
-    expect(filled.get("box-shadow")).toContain("var(--rar, transparent)");
+    // quầng độ hiếm: mọi ô đọc `--gd-quang` (mặc định trong suốt), CHỈ ô có dấu độ hiếm mới gán nó = `--rar` (bậc thấp nhất không quầng)
+    expect(of("html.gd-tulam .inv-slot").get("box-shadow")).toContain(
+      "var(--gd-quang, transparent)",
+    );
+    expect([...of("html.gd-tulam .inv-slot[data-rbadge]")]).toEqual([["--gd-quang", "var(--rar)"]]);
+    expect(
+      rules.filter((r) => r.decls.some(([k]) => k === "--gd-quang")).map((r) => r.selectors),
+    ).toEqual([["html.gd-tulam .inv-slot[data-rbadge]"]]);
+    expect(read("./rarity.ts")).toMatch(/if \(s\.mark\) el\.dataset\.rbadge = s\.mark;/);
+    expect(CSS.replace(/\/\*[\s\S]*?\*\//g, "")).not.toContain("var(--rar,");
     const sel = of("html.gd-tulam .inv-slot.selected");
     // vòng sáng của style.css (`.inv-slot.selected`) phải còn: luật này đè `box-shadow` nên tự chép lại
     expect(read("./style.css")).toMatch(
@@ -220,7 +228,7 @@ describe("gd-tulam.css", () => {
     expect(sel.get("box-shadow")).toMatch(
       /^0 0 0 2px rgba\(255, 224, 138, 1\), 0 0 12px rgba\(255, 224, 138, 0\.55\),/,
     );
-    expect(sel.get("box-shadow")).toContain("var(--rar, transparent)");
+    expect(sel.get("box-shadow")).toContain("var(--gd-quang, transparent)");
     expect(sel.get("background-repeat")).toBe("no-repeat");
     const n = (v: string) => {
       let depth = 0,
