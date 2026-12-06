@@ -497,8 +497,8 @@ try {
     { id: "mobile-l", w: 844, h: 390, mobile: true },
     { id: "mobile-p", w: 390, h: 844, mobile: true },
     { id: "mobile-sm", w: 360, h: 640, mobile: true },
-    // 568x320: điện thoại ngang nhỏ nhất (quét 06/12). Đo được: danh sách 105 px lúc rảnh (hai hàng), 0 px khi mở Lọc (bốn ô chọn + ô tìm ăn hết chiều cao;
-    // bấm lại nút Lọc để gập thì thấy kết quả). Ngưỡng riêng `minList` ghi lại mức hiện có, không phải mức mong muốn.
+    // 568x320: điện thoại ngang nhỏ nhất (quét 06/12). Danh sách 105 px lúc rảnh (hai hàng): ngưỡng riêng `minList` ghi lại mức hiện có, không phải mức mong muốn.
+    // (Mở Lọc: danh sách từng co về 0 px, nay giữ 100 px bằng `min-height` và tấm cuộn tới nó: xem ca "mở Lọc" bên dưới.)
     { id: "mobile-xs", w: 568, h: 320, mobile: true, minList: 100 },
   ];
   for (const f of FRAMES) {
@@ -532,11 +532,23 @@ try {
       L.modalY[0] >= 0 && L.modalY[1] <= L.vh + 1,
       `cả bảng nằm trong màn hình (y ${L.modalY}, cao ${L.vh})`,
     );
-    check(
-      L.listH >= 60 || f.h < 450,
-      `mở Lọc: danh sách vẫn thấy được (${L.listH} px; modal ${L.modalY})`,
-    );
+    // Mở Lọc ở màn thấp: tấm cao bằng màn hình, ô tìm + 4 ô chọn + ô tích ăn hết chiều cao nên danh sách từng co về 0 px (568x320, 06/12) và 75 px (844x390): `min-height: 100px`
+    // khi nút Lọc mở. Ngưỡng 100 px cho MỌI khung (trước: `>= 60 || f.h < 450` miễn cả hai khung ngang thấp).
+    check(L.listH >= 100, `mở Lọc: danh sách giữ >= 100 px (${L.listH} px; modal ${L.modalY})`);
     await shot(`so-chieu-60-loc-${f.id}`);
+    // Giữ chỗ chưa đủ: danh sách phải VỚI TỚI được. Cuộn tấm hết cỡ rồi đo phần danh sách nằm trong vùng nhìn (trên nút Đóng nổi của điện thoại, nó `position: fixed` che đáy tấm).
+    const R = await J(`(() => {
+      const m = document.getElementById('skills-modal'); m.scrollTop = m.scrollHeight;
+      const mr = m.getBoundingClientRect(), lr = document.getElementById('skills-list').getBoundingClientRect();
+      const cl = document.getElementById('skills-close'), floating = getComputedStyle(cl).position === 'fixed';
+      const bottom = Math.min(lr.bottom, floating ? cl.getBoundingClientRect().top : mr.bottom, mr.bottom, innerHeight);
+      return { seen: Math.round(bottom - Math.max(lr.top, mr.top, 0)), listH: Math.round(lr.height) };
+    })()`);
+    check(
+      R.seen >= Math.min(R.listH, 100),
+      `mở Lọc, cuộn tấm hết cỡ: danh sách nằm trọn trong vùng nhìn (thấy ${R.seen} / ${R.listH} px)`,
+    );
+    await shot(`so-chieu-60-loc-cuon-${f.id}`);
     await evalJs("window.__ui.toggleSkillsModal(false); 1");
   }
 

@@ -2321,6 +2321,11 @@ html[data-input="touch"] #skill-slots .sk.slot .keycap {
   #skills-modal.sk-has-filter .sk-filter {
     margin-bottom: 0;
   }
+  /* Mở Lọc ở màn thấp (568x320: ô tìm + bốn ô chọn + ô tích dài 365 px trong tấm cao 320): danh sách là con flex cuộn riêng nên co về 0 px, người chơi mất kết quả dù tấm cuộn được
+     (B quét 06/12, A đo lại). Giữ tối thiểu HAI hàng (100 px): tấm cuộn tới danh sách, hàng đầu còn ló ngay lúc mở Lọc báo "kết quả ở dưới". Chỉ khi nút Lọc đang mở (aria-expanded). */
+  #skills-modal:has(#skills-filter-toggle[aria-expanded="true"]) .skills-list {
+    min-height: 100px;
+  }
 }
 /* Phẩm (Hoàng / Huyền / Địa / Thiên): nhãn nhỏ cạnh tên; màu CHỈ là phụ, chữ vẫn nói phẩm gì (không dựa vào màu) */
 .sk-grade {
