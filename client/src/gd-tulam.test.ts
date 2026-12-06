@@ -4,6 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { compositeOver, contrast, parseHex } from "./contrast";
 import { applyGdVariant, GD_TU_LAM_CLASS, parseGdTuLam } from "./gd-variant";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -53,8 +54,9 @@ const LAYOUT =
   /^(width|height|min-.*|max-.*|padding.*|margin.*|font.*|line-height|letter-spacing|word-spacing|display|position|top|right|bottom|left|inset.*|float|clear|flex.*|grid.*|gap|order|align-.*|justify-.*|place-.*|border|border-(top|right|bottom|left|width|style|block|inline).*|box-sizing|overflow.*|white-space|transform.*|translate|scale|rotate|zoom|content|visibility|vertical-align|text-indent|writing-mode|columns?.*|aspect-ratio)$/;
 /** Thứ tốn GPU / chạy mãi: cấm ở mọi nơi. */
 const HEAVY = /^(filter|backdrop-filter|animation.*|transition.*|will-change)$/;
-/** Bộ chọn phải bắt đầu bằng `html.gd-tulam` (được kèm `:not([data-...])` để chia máy tính / điện thoại) rồi tới dấu cách. */
-const PREFIX = /^html\.gd-tulam(:not\(\[data-(form|input)="[a-z]+"\]\))* \S/;
+/** Bộ chọn phải bắt đầu bằng `html.gd-tulam` (được kèm `[data-...]` / `:not([data-...])` để chia máy tính / điện thoại) rồi tới dấu cách. */
+const PREFIX =
+  /^html\.gd-tulam(:not\(\[data-(form|input)="[a-z]+"\]\)|\[data-(form|input)="[a-z]+"\])* \S/;
 const isPseudo = (sel: string) => /::(before|after)$/.test(sel);
 
 describe("công tắc ?gd=tulam", () => {
@@ -156,11 +158,54 @@ describe("gd-tulam.css", () => {
       expect(base).toContain(`.bar.${k} i {\n  background: var(--${k});`);
   });
 
+  it("G1: chữ số vẫn đọc được trên dải màu: lớp sáng DƯỚI chữ số (sau nét sáng 2 px sát mép trên) giữ >= 90 % tương phản của bản đang dùng", () => {
+    const of = (sel: string) => new Map(rules.find((r) => r.selectors.includes(sel))!.decls);
+    const grad = of("html.gd-tulam .bar i").get("background-image")!;
+    // các chặng `rgba(255, 255, 255, a) <vị trí>` của vệt sáng, theo thứ tự
+    const stops = [...grad.matchAll(/rgba\(255, 255, 255, ([\d.]+)\) (\S+?)[,)]/g)].map((m) => ({
+      a: Number(m[1]),
+      at: m[2]!,
+    }));
+    expect(stops.length).toBeGreaterThanOrEqual(3);
+    // nét sáng mạnh chỉ nằm trong 2 px đầu (trên đầu chữ số); mọi chặng sau đó là lớp nằm DƯỚI chữ
+    const under = stops.filter((s) => s.a <= 0.1);
+    const strong = stops.filter((s) => s.a > 0.1);
+    for (const s of strong) expect(["0", "2px"], `chặng sáng ${s.a} ở ${s.at}`).toContain(s.at);
+    const peak = Math.max(...under.map((s) => s.a));
+    expect(peak).toBeGreaterThan(0);
+    const base = read("./style.css");
+    const cssVar = (k: string) => new RegExp(`--${k}: (#[0-9a-f]{6});`).exec(base)![1]!;
+    const text = parseHex(cssVar("paper"));
+    for (const k of ["hp", "mp", "exp"]) {
+      const bg = parseHex(cssVar(k));
+      const before = contrast(text, bg);
+      const after = contrast(text, compositeOver([255, 255, 255, peak], bg));
+      expect(
+        after / before,
+        `${k}: ${before.toFixed(2)} -> ${after.toFixed(2)}`,
+      ).toBeGreaterThanOrEqual(0.9);
+    }
+  });
+
+  it("G1: nấc chia là nấc NGẮN ở hai mép (không vạch suốt chiều cao cắt ngang chữ số); điện thoại bỏ nét bóng cứng", () => {
+    const of = (sel: string) => new Map(rules.find((r) => r.selectors.includes(sel))!.decls);
+    const tick = of("html.gd-tulam .bar::after");
+    expect(tick.get("background-repeat")).toBe("no-repeat");
+    expect(tick.get("background-size")).toBe("100% 3px");
+    expect(tick.get("background-position")).toBe("0 0, 0 100%");
+    expect(tick.get("background-image")!.match(/linear-gradient/g)).toHaveLength(2);
+    expect(tick.get("background-image")).not.toMatch(/50%/);
+    expect(of('html.gd-tulam[data-form="phone"] .bar span').get("text-shadow")).toBe(
+      "0 0 3px #000",
+    );
+  });
+
   it("tiền tố: nhận `html.gd-tulam ` và `html.gd-tulam:not([data-form=...]) `, không nhận bộ chọn lỏng", () => {
     for (const ok of [
       "html.gd-tulam .bar",
       'html.gd-tulam:not([data-form="phone"]) .modal-box',
       'html.gd-tulam:not([data-input="touch"]) .modal-close',
+      'html.gd-tulam[data-form="phone"] .bar span',
     ])
       expect(ok).toMatch(PREFIX);
     for (const bad of [
@@ -173,6 +218,7 @@ describe("gd-tulam.css", () => {
       "html.gd-tulam, .bar",
       "html.gd-tulam:not([hidden]) .bar",
       "html.gd-tulam:is(html) .bar",
+      "html.gd-tulam[hidden] .bar",
     ])
       expect(bad).not.toMatch(PREFIX);
   });
