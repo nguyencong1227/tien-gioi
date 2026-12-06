@@ -1,8 +1,9 @@
-// Vẽ thanh máu TRÙM (T4 #873) từ `BossBarModel` (`boss-bar.ts`). Chỉ `createElement` + `textContent` (không `innerHTML`); cập nhật CÓ ĐIỀU KIỆN (chỉ ghi DOM khi giá trị đổi) vì gọi ~10 lần / giây.
+// Vẽ thanh máu TRÙM (T4 #873) từ `BossBarModel` (`boss-bar.ts`). Chỉ `createElement` + `textContent` (không `innerHTML`; riêng ký hiệu đầu dòng giáp / hồi máu đi qua `setGdText`: chữ và số vẫn là nút văn bản, hình dựng từ bảng hằng `GD_ICONS`); cập nhật CÓ ĐIỀU KIỆN (chỉ ghi DOM khi giá trị đổi) vì gọi ~10 lần / giây.
 // Kênh thông tin KHÔNG chỉ bằng màu (người mù màu): tên chiêu bằng CHỮ, vạch giai đoạn có số, chỉ báo cuồng nộ bằng chữ + biểu tượng, `progressbar` có `aria-valuetext`.
 import { showArtImage } from "./art-image";
 import { bossBarText, type BossBarModel } from "./boss-bar";
 import { bossCardTarget } from "./boss-card";
+import { setGdText, type GdIconName } from "./gd-icon";
 import { applyMapCard, type CardImg } from "./map-card";
 
 export class BossBarDom {
@@ -104,7 +105,7 @@ export class BossBarDom {
     const armorText = m.armor
       ? `🛡 Giáp: nhận ${m.armor.pct}% sát thương (${Math.max(1, Math.ceil(m.armor.leftMs / 1000))} s)`
       : "";
-    setText(this.armor, armorText);
+    setNote(this.armor, armorText, "khien");
     this.armor.hidden = !m.armor;
     setText(this.summon, m.summonN !== null ? `Gọi ${m.summonN} quái con` : "");
     this.summon.hidden = m.summonN === null;
@@ -116,7 +117,9 @@ export class BossBarDom {
           ? "✂ Đã CẮT hồi máu của trùm"
           : `💚 Trùm hồi +${m.healNote.amount.toLocaleString("vi-VN")}`
         : "";
-    setText(this.heal, healText);
+    // dòng "đã CẮT" mở đầu bằng kéo, hai dòng còn lại bằng tim
+    const healIcon: GdIconName = !m.heal && m.healNote?.state === "cut" ? "keo" : "tim";
+    setNote(this.heal, healText, healIcon);
     this.heal.hidden = healText === "";
     this.notes.hidden = !m.armor && m.summonN === null && healText === "";
     toggle(this.root, "roaring", m.roaring);
@@ -129,6 +132,10 @@ export class BossBarDom {
 
 function setText(e: HTMLElement, t: string): void {
   if (e.textContent !== t) e.textContent = t;
+}
+/** Dòng ghi chú có ký hiệu đầu dòng (G3a-3 lát 7): chỉ ghi khi chữ đổi (`textContent` sau khi ghi vẫn đúng bằng `t`), ký hiệu thành cặp emoji cũ / hình mới. */
+function setNote(e: HTMLElement, t: string, name: GdIconName): void {
+  if (e.textContent !== t) setGdText(e, t, name);
 }
 function toggle(e: HTMLElement, cls: string, on: boolean): void {
   if (e.classList.contains(cls) !== on) e.classList.toggle(cls, on);

@@ -67,6 +67,28 @@ export const GD_ICONS = {
       NET +
       '<path d="M3.5 7.5h9v6.2h-9z" fill="currentColor" stroke-width="1" /><path d="M5.5 7.3V5.3a2.5 2.5 0 0 1 5 0v2" stroke-width="1.5" /></g>',
   },
+  // khiên (G3a-3 lát 7): dòng "Giáp: nhận N% sát thương" trên thanh trùm. MỘT khối đặc phủ gần hết lưới: ô của nó chỉ rộng bằng ký tự cũ (~10 px ở cỡ 12 px),
+  // bản nửa đặc nửa viền co lại còn ~7 px, yếu hơn hẳn ký tự cũ
+  khien: {
+    emoji: "🛡",
+    svg:
+      NET +
+      '<path d="M8 1.2l6.3 2.2v4.5c0 3.4-2.3 5.9-6.3 7.5-4-1.6-6.3-4.1-6.3-7.5V3.4z" fill="currentColor" stroke-width="1" /></g>',
+  },
+  // tim (G3a-3 lát 7): trùm đang hồi máu / đã hồi; tô đặc theo màu chữ của chip lục (chữ cạnh nó nói "hồi máu" nên không mang nhãn)
+  tim: {
+    emoji: "💚",
+    svg:
+      NET +
+      '<path d="M8 13.7C4.3 10.9 1.8 8.6 1.8 6a3.1 3.1 0 0 1 6.2-1.3A3.1 3.1 0 0 1 14.2 6c0 2.6-2.5 4.9-6.2 7.7z" fill="currentColor" stroke-width="1" /></g>',
+  },
+  // kéo (G3a-3 lát 7): "Đã CẮT hồi máu của trùm"; hai vòng tay cầm + hai lưỡi chéo
+  keo: {
+    emoji: "✂",
+    svg:
+      NET +
+      '<path d="M5.5 5.6l8.9 6.1M5.5 10.4l8.9-6.1" stroke-width="1.5" /><circle cx="3.9" cy="4.3" r="1.9" stroke-width="1.3" /><circle cx="3.9" cy="11.7" r="1.9" stroke-width="1.3" /></g>',
+  },
 } as const;
 
 export type GdIconName = keyof typeof GD_ICONS;
