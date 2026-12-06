@@ -1,4 +1,4 @@
-/* global console, process, setTimeout */
+/* global console, process, setTimeout, Buffer */
 // Kiểm VÒNG TIÊU ĐIỂM bàn phím của nút lựa chọn ở hộp thoại NPC (`.dlg-opt-btn:focus-visible`) có nằm TRỌN trong vùng cuộn `.dlg-scroll` không (B, 06/12; I thấy vòng bị cắt ở ảnh G6 mẫu 2).
 // Lỗi cũ: `outline: 2px; outline-offset: 2px` nhô ra 4 px quanh nút mà nút đầy bề ngang `.dlg-scroll` (`overflow-y: auto`, không đệm), nên hai cạnh bên (và cạnh trên / dưới ở nút đầu / cuối) bị cắt.
 // Chrome thật, chuột giả lập (con trỏ mịn: luật `:focus-visible` chỉ áp ở `(pointer: fine) and (min-width: 641px)`), Tab THẬT qua `Input.dispatchKeyEvent`; hộp dựng bằng `window.__ui.onDialog` (cảnh `?skills=mock`).
