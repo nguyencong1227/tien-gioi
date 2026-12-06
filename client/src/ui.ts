@@ -289,6 +289,7 @@ import {
 import { craftButtonText, craftFeeHint, craftSubtitle, craftTitle } from "./craft-ui";
 import {
   CHAT_PREF_KEY,
+  DUNGEON_HUD_PREF_KEY,
   MAP_LEGEND_PREF_KEY,
   MINIMAP_PREF_KEY,
   PARTY_PREF_KEY,
@@ -1917,6 +1918,8 @@ function renderInventory() {
     const btn = slotEls[i];
     if (!btn) continue;
     btn.classList.toggle("selected", i === selectedSlot);
+    // Lớp `empty` cho ô không có món (G4, #1919): CSS nhận ô trống bằng lớp, không buộc vào chữ aria-label tiếng Việt
+    btn.classList.toggle("empty", !(s && def));
     if (s && def) {
       used++;
       btn.style.borderColor = rarityStyle(def.rarity).color;
@@ -2034,6 +2037,8 @@ function setupPanelPref(
     toggleId: string;
     apply: (open: boolean) => void;
     legacyCollapsedKey?: string;
+    /** Chưa chọn thì mở / thu thế này, KHÔNG theo độ gọn của màn (HUD Bí cảnh: giữ mở như cũ); bỏ trống = theo `panelOpen` */
+    fallbackOpen?: boolean;
   },
   bindTap: (id: string, fn: () => void) => void,
 ): PanelPrefHandle {
@@ -2042,7 +2047,8 @@ function setupPanelPref(
     const legacy = readPref(opts.legacyCollapsedKey);
     pref = legacy === "1" ? false : legacy === "0" ? true : null;
   }
-  const isOpen = () => panelOpen(pref, getDisplay());
+  const isOpen = () =>
+    opts.fallbackOpen === undefined ? panelOpen(pref, getDisplay()) : (pref ?? opts.fallbackOpen);
   const apply = () => opts.apply(isOpen());
   apply();
   onDisplayChange(apply); // xoay máy / đổi cỡ cửa sổ: chưa chọn thì tự đổi theo độ gọn mới
@@ -4090,6 +4096,22 @@ export const ui = {
           partyPanelEl.classList.toggle("collapsed", !open);
           partyToggleBtn.textContent = open ? "▾" : "▸";
           partyToggleBtn.setAttribute("aria-expanded", String(open));
+        },
+      },
+      bindTap,
+    );
+    // HUD Bí cảnh (điện thoại): nút thu gọn trong hàng thống kê, nhớ lựa chọn (`tg_dhud_open`), chưa chọn thì MỞ (giữ như cũ). CSS chỉ cho `collapsed` hiệu lực ở bố cục điện thoại.
+    const dhudEl = $("dungeon-hud");
+    const dhudToggleBtn = $("dhud-btn-toggle");
+    setupPanelPref(
+      {
+        key: DUNGEON_HUD_PREF_KEY,
+        toggleId: "dhud-btn-toggle",
+        fallbackOpen: true,
+        apply: (open) => {
+          dhudEl.classList.toggle("collapsed", !open);
+          dhudToggleBtn.textContent = open ? "▾" : "▸";
+          dhudToggleBtn.setAttribute("aria-expanded", String(open));
         },
       },
       bindTap,

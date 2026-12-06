@@ -5834,6 +5834,11 @@ body.low-fx.in-limbo .stone-item {
   margin-bottom: 6px;
 }
 
+/* Nút thu gọn bảng bí cảnh: chỉ có ở bố cục điện thoại (khối @media bên dưới); máy tính: ẩn, `collapsed` không có hiệu lực */
+.dhud-btn-toggle {
+  display: none;
+}
+
 .dhud-boss-wrap {
   background: rgba(0, 0, 0, 0.45);
   border: 1px solid rgba(239, 68, 68, 0.45);
@@ -6132,6 +6137,53 @@ body.low-fx.in-limbo .stone-item {
     transform: none;
     width: 218px;
     padding: 8px 10px;
+    /* Điện thoại NẰM NGANG (844 x 390, 568 x 320): bảng mở cao 295 px bắt đầu ở y = 162 nên tràn dưới màn (đáy 457 > 390) và nút Rời Bí Cảnh nằm ngoài tầm với; trần cao theo
+       màn + tự cuộn trong bảng (nút Rời cuộn tới được; thu gọn thì vừa màn). Dọc: bảng 295 px < màn nên không đổi. `vh` trước, `dvh` (thanh địa chỉ trình duyệt di động) ghi đè nơi hỗ trợ. */
+    max-height: calc(100vh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    max-height: calc(100dvh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Bảng này chiếm 218 x 288 px (19 % màn 390 x 844, 34 % màn 320 x 568) ngay trên-trái màn chơi, che quái / đồng đội giữa trận: nút thu gọn nằm trong hàng "Yêu thú hộ vệ còn lại"
+     (hàng đủ chỗ; tiêu đề đã kín 190 / 198 px nên không đặt ở đó), >= 40 px như nút Tổ đội / Chat trên cảm ứng. Thu gọn giữ: tên + pha + đồng hồ, số yêu thú, thanh máu trùm;
+     ẩn: tên / số máu trùm (thanh vẫn đủ), danh sách đồng đội, nút Rời Bí Cảnh (~136 px thay vì ~310). Đang chờ xác nhận rời (phím R) thì hộp xác nhận vẫn hiện. */
+  .dhud-stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .dhud-btn-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-width: 40px;
+    min-height: 40px;
+    /* vùng chạm 40 px nhưng hàng chỉ cao ~24 px: lấn 8 px lên / xuống vào khe 6 px của hàng tiêu đề (trống bên dưới đồng hồ) và của khung trùm (không bấm được) */
+    margin-block: -8px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: #d8b4fe;
+    font-size: var(--fs-15);
+    cursor: pointer;
+  }
+
+  #dungeon-hud.collapsed .dhud-members,
+  #dungeon-hud.collapsed .dhud-actions,
+  #dungeon-hud.collapsed .dhud-boss-head {
+    display: none;
+  }
+
+  #dungeon-hud.collapsed .dhud-boss-wrap {
+    margin-bottom: 0;
+  }
+
+  #dungeon-hud.collapsed .dhud-actions:has(#dhud-leave-confirm:not([hidden])) {
+    display: flex;
   }
 
   #dhud-map-name {
@@ -6149,6 +6201,34 @@ body.low-fx.in-limbo .stone-item {
 
   .dend-actions {
     flex-direction: column;
+  }
+}
+
+/* Màn kết quả Bí cảnh + hộp "Phiên bản đã cũ" trên điện thoại NẰM NGANG thấp: nút hành động nằm DƯỚI nếp gập (đo 06/12 ở 568 x 320: kết quả cao hơn màn 146 px, cả hai nút "Thu chiến lợi phẩm" /
+   "Về Lạc Hà ngay" ở y 330 / 384 > 320 nên người chơi chỉ thấy phần thưởng mà không thấy nút; hộp bản cũ: nút "Tải lại trang" (hành động DUY NHẤT) cắt còn 20 / 48 px; 844 x 390: nút "Về Lạc Hà ngay"
+   ở y 384..428 thò khỏi hộp 12..378). Sửa: (1) hàng nút của kết quả Bí cảnh nằm NGANG và DÍNH đáy hộp cuộn (nền đặc, kéo ra hết bề rộng hộp) nên luôn thấy; (2) hộp bản cũ bỏ chữ "Tiên" trang trí và thu
+   khoảng đệm khi màn cao <= 380 px. Chỉ cảm ứng + điện thoại + nằm ngang; dọc và máy tính không đổi. */
+html[data-input="touch"][data-form="phone"][data-orient="landscape"]
+  .sheet.dungeon-end-modal
+  .dend-actions {
+  flex-direction: row;
+  position: sticky;
+  bottom: -18px;
+  margin: 0 -16px -18px;
+  padding: 10px 16px 18px;
+  background: rgba(18, 15, 24, 0.98);
+  border-top: 1px solid rgba(168, 85, 247, 0.35);
+}
+@media (max-height: 380px) {
+  html[data-input="touch"][data-form="phone"][data-orient="landscape"] .outdated-icon {
+    display: none;
+  }
+  html[data-input="touch"][data-form="phone"][data-orient="landscape"] .outdated-body {
+    padding: 12px 16px;
+    gap: 8px;
+  }
+  html[data-input="touch"][data-form="phone"][data-orient="landscape"] .outdated-footer {
+    padding: 8px 16px 12px;
   }
 }
 
@@ -6616,7 +6696,26 @@ body.low-fx.in-limbo .stone-item {
     transform: none;
     width: 218px;
     padding: 8px 10px;
+    /* Điện thoại NẰM NGANG thấp (568 x 320, kiểu iPhone 5 / SE đời đầu): bảng cao 185 px bắt đầu ở y = 162 nên đáy 347 > 320, nút Nhận thua / hộp xác nhận bị cắt 27 px. Trần cao theo màn +
+       tự cuộn trong bảng (cùng cách với HUD Bí cảnh); màn đủ cao (844 x 390, dọc) bảng vừa nên không đổi. `vh` trước, `dvh` ghi đè nơi hỗ trợ. */
+    max-height: calc(100vh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    max-height: calc(100dvh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
+}
+
+/* Hộp lời mời (bí cảnh / thách đấu / tông môn) trên điện thoại NẰM NGANG: ở dọc chúng neo ĐÁY, cao 195 px trên mép dưới (trên cụm nút), nhưng ở nằm ngang thấp hộp cao ~210 px nên đỉnh hộp
+   lọt khỏi màn (đo 06/12: 844 x 390 hộp bí cảnh đỉnh -27; 568 x 320 đỉnh -97 / -39 / -37): mất dòng tiêu đề + người mời. Nằm ngang cụm nút điều khiển nằm hai bên / đáy, giữa-trên trống, nên
+   đưa hộp lên ĐỈNH màn (cách 8 px), trần cao theo màn + tự cuộn nếu màn còn thấp hơn. Hộp lời mời Tổ đội neo đỉnh sẵn nên không dính. */
+html[data-input="touch"][data-form="phone"][data-orient="landscape"]
+  :is(.dungeon-invite-box, .duel-invite-box, .sect-invite-box) {
+  top: max(8px, env(safe-area-inset-top));
+  bottom: auto;
+  max-height: calc(100vh - max(8px, env(safe-area-inset-top)) - 8px);
+  max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - 8px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* ==================== TÔNG MÔN (M3.6, #230) ==================== */
@@ -6856,6 +6955,41 @@ body.low-fx.in-limbo .stone-item {
 @media (max-width: 620px) {
   .sect-vault-grid {
     grid-template-columns: repeat(5, 1fr);
+  }
+}
+/* Điện thoại NẰM NGANG (khung cao <= 400 px: 844x390, 667x375, 640x360, 568x320): khi chọn một món, thanh hành động dính đáy cao ~215 px trong vùng cuộn chỉ 161-231 px: nó che gần hết lưới ô và nửa trên (tên món + bộ chỉnh số) bị cắt mất. Thu còn ~100 px: nút Góp / Rút cùng hàng với tên món, bộ chỉnh số MỘT hàng (bỏ ×100, còn − / + / ×10 / Tối đa), chữ xem trước chỉ hiện khi báo lỗi (nút vẫn >= 44 px). Chỉ phụ thuộc cỡ khung (điện thoại nằm ngang), không phụ thuộc chuột / chạm: đổi kiểu nhập giữa chừng không làm bố cục nhảy. Máy tính và điện thoại dọc không đổi. */
+@media (max-height: 400px) {
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 4px 8px;
+    margin: 4px 0;
+  }
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-sel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-actions .sect-primary-btn {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  html[data-form="phone"][data-orient="landscape"] #sect-vault-qty-box {
+    grid-column: 1 / -1;
+  }
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-why {
+    grid-column: 1 / -1;
+  }
+  html[data-form="phone"][data-orient="landscape"]
+    .sect-vault-actions
+    .qty-btn[aria-label="Nhân một trăm"],
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-actions .qty-note:not(.bad) {
+    display: none;
+  }
+  /* ô gõ thu cơ sở 88 -> 72 px: ở 568x320 (thanh rộng 313 px) − / ô / + / ×10 / Tối đa vừa MỘT hàng (300 px) thay vì rớt xuống hai */
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-actions .qty-input {
+    flex-basis: 72px;
   }
 }
 .sect-tab.active {

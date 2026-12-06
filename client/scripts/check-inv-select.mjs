@@ -308,6 +308,45 @@ async function main() {
       const longTho = await nameOf("long_tho");
       const nSlots = await evalJs(`document.querySelectorAll("#inv-grid .inv-slot").length`);
       check(nSlots >= 6 && Boolean(longTho), `túi có ${nSlots} ô, tên món: "${longTho}"`);
+      // Lớp `empty` (G4, #1919): CSS nhận ô trống bằng lớp thay vì chữ aria-label; lớp có đúng khi và chỉ khi nhãn là "Ô trống", và đổi theo khi ô được lấp / để trống lại
+      const emptyState = () =>
+        evalJs(`(() => {
+          const bs = [...document.querySelectorAll("#inv-grid .inv-slot")];
+          return {
+            n: bs.length,
+            empty: bs.filter((b) => b.classList.contains("empty")).length,
+            same: bs.every((b) => b.classList.contains("empty") === (b.getAttribute("aria-label") === "Ô trống")),
+            filledMarked: [0, 1, 2, 3, 5].filter((i) => bs[i].classList.contains("empty")).length,
+            slot4: bs[4].classList.contains("empty"),
+          };
+        })()`);
+      const e0 = await emptyState();
+      check(
+        e0.same && e0.filledMarked === 0 && e0.slot4 && e0.empty === e0.n - 5,
+        `túi: ${e0.empty} / ${e0.n} ô mang lớp empty (5 ô có đồ không), lớp khớp nhãn "Ô trống" (${JSON.stringify(e0)})`,
+      );
+      const refill = (slot4) =>
+        evalJs(`(() => {
+          window.__ui.onInv({ slots: [
+            { itemId: "hoi_huyet_dan", qty: 5 }, { itemId: "hoi_linh_dan", qty: 3 }, { itemId: "long_tho", qty: 7 },
+            { itemId: "lang_nha_kiem", qty: 1 }, ${slot4}, { itemId: "long_tho", qty: 2 },
+          ], cd: {} });
+          return 1;
+        })()`);
+      await refill(`{ itemId: "hoi_huyet_dan", qty: 1 }`);
+      await sleep(150);
+      const e1 = await emptyState();
+      check(
+        e1.same && !e1.slot4 && e1.empty === e1.n - 6,
+        `túi: lấp ô 4 thì lớp empty gỡ khỏi ô đó (${JSON.stringify(e1)})`,
+      );
+      await refill("null");
+      await sleep(150);
+      const e2 = await emptyState();
+      check(
+        e2.same && e2.slot4 && e2.empty === e0.empty,
+        `túi: để trống lại thì lớp empty trở về (${JSON.stringify(e2)})`,
+      );
 
       if (!vp.mobile) {
         // ================= CHUỘT =================
