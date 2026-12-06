@@ -1052,10 +1052,10 @@ html[data-input="touch"] .mm-foot small {
   color: #ffe08a;
   letter-spacing: 0.05em;
 }
-/* inline-block + nowrap: chữ chức danh ("Trưởng trấn") không bị ngắt đôi giữa hai dòng khi tên dài + chân dung chiếm hết chỗ ở điện thoại 390 px (chơi thử người mới 06/12: "Trưởng" ở dòng tên, "trấn" rớt xuống dòng dưới, mỗi mảnh một nền); hết chỗ thì cả thẻ xuống dòng dưới */
+/* inline-block (KHÔNG nowrap): chữ chức danh ("Trưởng trấn") không bị ngắt đôi giữa hai dòng khi tên dài + chân dung chiếm hết chỗ ở điện thoại 390 px (chơi thử người mới 06/12: "Trưởng" ở dòng tên, "trấn" rớt xuống dòng dưới, mỗi mảnh một nền); hết chỗ thì cả thẻ xuống dòng dưới tên.
+   Không đặt nowrap: ở 320 px thẻ dài nhất có chân dung ("Trạm trưởng Vọng Sương", 184 px) tràn đè nút Đóng 28 px (đo A / B ở #1896); chỉ inline-block thì thẻ tự gói chữ TRONG khối (2 dòng, 156 px) và không tràn. */
 .dlg-badge {
   display: inline-block;
-  white-space: nowrap;
   font-size: var(--fs-11);
   margin-left: 8px;
   padding: 2px 7px;

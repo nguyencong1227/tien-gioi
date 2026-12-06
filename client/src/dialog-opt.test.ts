@@ -43,9 +43,12 @@ describe("thẻ chức danh NPC ở đầu hộp thoại (.dlg-badge)", () => {
   const css = readFileSync(new URL("./style.css", import.meta.url), "utf-8");
   const rule = /\n\.dlg-badge \{([^}]*)\}/.exec(css)?.[1] ?? "";
 
-  it("không bao giờ bị ngắt giữa chữ: inline-block + nowrap (hết chỗ thì cả thẻ xuống dòng)", () => {
+  it("không bị ngắt đôi giữa hai dòng: inline-block (một khối), hết chỗ thì cả thẻ xuống dòng", () => {
     expect(rule, "thiếu luật .dlg-badge").not.toBe("");
     expect(rule).toMatch(/display:\s*inline-block/);
-    expect(rule).toMatch(/white-space:\s*nowrap/);
+  });
+
+  it("KHÔNG nowrap: ở 320 px thẻ 'Trạm trưởng Vọng Sương' (184 px) tràn đè nút Đóng 28 px; để thẻ tự gói chữ trong khối", () => {
+    expect(rule).not.toMatch(/white-space:\s*nowrap/);
   });
 });
