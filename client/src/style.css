@@ -4231,6 +4231,19 @@ html[data-input="touch"] #set-prefer-row {
   height: 1.15em;
   vertical-align: -0.2em;
 }
+/* G3a-2: hai kiếm chéo thay ký tự ⚔ (ký tự CHỮ, hẹp hơn emoji): rộng bằng bước của ký tự cũ để huy hiệu không dài ra; huy hiệu thách đấu có giãn chữ 0,5 px
+   (áp cho ký tự, không áp cho hình) nên bù bằng lề phải */
+.gd-moi.gd-ico-kiem {
+  width: 0.9em;
+}
+/* thẻ hướng dẫn người mới: ô ký hiệu cao đúng một dòng (`line-height: 1`), hình không được đội dòng */
+.newbie-icon .gd-moi {
+  height: 1em;
+  vertical-align: top;
+}
+.duib-badge .gd-moi {
+  margin-right: 0.5px;
+}
 .coin-val {
   color: #ffe08a;
 }

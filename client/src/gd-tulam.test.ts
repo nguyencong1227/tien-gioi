@@ -135,7 +135,7 @@ describe("gd-tulam.css", () => {
     const html = read("../index.html");
     const cu = html.match(/class="gd-cu"/g) ?? [];
     const moi = html.match(/class="gd-moi /g) ?? [];
-    expect(cu.length).toBe(8);
+    expect(cu.length).toBe(11);
     expect(moi.length).toBe(cu.length);
     // cặp liền nhau trong CÙNG một phần tử bọc: <span class="gd-cu">emoji</span><svg class="gd-moi ...">
     const pairs = [
@@ -145,6 +145,7 @@ describe("gd-tulam.css", () => {
     ];
     // G3a-2: thêm ba chỗ 💎 TĨNH ở bảng nhân vật, cửa hàng và quỹ tông môn (💎 trong chuỗi do ui.ts ghi là việc của G3b)
     expect(pairs.map((m) => m[2])).toEqual([
+      "kiem",
       "linh-thach",
       "dao-huu",
       "menu",
@@ -153,6 +154,8 @@ describe("gd-tulam.css", () => {
       "linh-thach",
       "linh-thach",
       "linh-thach",
+      "kiem",
+      "kiem",
     ]);
     // mọi viên Linh thạch là MỘT hình (chép y hệt, chỉ khác khoảng trắng): tiền tệ không hiện hai kiểu giữa HUD và các bảng
     const gems = pairs
@@ -191,6 +194,29 @@ describe("gd-tulam.css", () => {
     expect(menu[4]).not.toMatch(/fill="none"/);
     expect(html).toMatch(
       /id="btn-menu"[^>]*aria-label="Mở menu"[^>]*>\s*<span aria-hidden="true"\s*><span class="gd-cu">☰<\/span/,
+    );
+    // hai kiếm chéo (⚔, G3a-2): MỘT hình ở cả ba chỗ tĩnh (huy hiệu quyết đấu, huy hiệu thách đấu, thẻ hướng dẫn), vẽ theo màu chữ của chỗ chứa. Ký tự ⚔ là ký tự
+    // CHỮ (hẹp hơn emoji) nên hình có bề rộng riêng ở style.css để huy hiệu không dài ra; `#duend-seal` KHÔNG có cặp vì ui.ts ghi đè chữ của nó
+    const kiem = pairs.filter((m) => m[2] === "kiem");
+    expect(kiem.map((m) => m[1])).toEqual(["⚔", "⚔", "⚔"]);
+    expect(new Set(kiem.map((m) => m[4]!.replace(/\s+/g, " ").trim())).size).toBe(1);
+    expect(kiem[0]![4]).toMatch(/<g fill="none" stroke="currentColor" stroke-linecap="round">/);
+    expect(kiem[0]![4]).not.toMatch(/#[0-9a-f]{3,6}/i);
+    expect(html).toMatch(
+      /<span class="duel-hud-badge"\s*><span class="gd-cu">⚔<\/span[\s\S]{0,700}?<\/svg>\s+QUYẾT ĐẤU<\/span/,
+    );
+    expect(html).toMatch(
+      /<span class="duib-badge"\s*><span class="gd-cu">⚔<\/span[\s\S]{0,700}?<\/svg>\s+THÁCH ĐẤU<\/span/,
+    );
+    expect(html).toMatch(/<span class="newbie-icon"\s*><span class="gd-cu">⚔<\/span/);
+    expect(html).toMatch(/id="duend-seal" class="duend-seal won">⚔<\/div>/);
+    expect(read("./ui.ts")).toContain('sealEl.textContent = "⚔"');
+    expect(read("./style.css")).toMatch(/\n\.gd-moi\.gd-ico-kiem \{\n {2}width: 0\.9em;\n\}/);
+    expect(read("./style.css")).toMatch(
+      /\n\.duib-badge \.gd-moi \{\n {2}margin-right: 0\.5px;\n\}/,
+    );
+    expect(read("./style.css")).toMatch(
+      /\n\.newbie-icon \.gd-moi \{\n {2}height: 1em;\n {2}vertical-align: top;\n\}/,
     );
     // truyền âm: khung chat tự mờ còn 40 % (`#chat.idle`), nét vàng rỗng chìm vào cỏ (B đo 1,9 so với 2,85 của emoji) -> phải là KHỐI trắng đặc viền mực,
     // không dựa vào `currentColor` (đo thật: `quay-giao-dien.mjs --do-mo`)
