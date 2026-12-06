@@ -2887,6 +2887,15 @@ html[data-form="phone"][data-orient="portrait"] .inv-slot .slot-icon {
 #toast p.bad {
   color: #ff9b8e;
 }
+/* Dòng báo phải nằm TRÊN bảng bí cảnh (`.dungeon-hud` z-index 22) và bảng quyết đấu (`.duel-hud` z-index 80): ở điện thoại dọc hai bảng chiếm cột trái đúng chỗ dòng báo hiện (16 % chiều cao)
+   và có z-index cao hơn #toast (15), nên che 20-70 % dòng "Túi đồ đã đầy" / lỗi / thưởng (B đo 06/12: 42 / 42 điểm mẫu chồng bị che ở 390x844). Tin chớp 3 s và `pointer-events: none` nên chồng lên bảng
+   không chặn chạm. Chỉ nâng trong hai chế độ này; dấu vết khác (túi đồ z 14, hộp thoại 25, màn kết quả 42 / 100) vẫn che dòng báo như cũ. `check-dhud-thu-gon.mjs` / `check-duel-hud-ngang.mjs` đo. */
+body.in-dungeon #toast {
+  z-index: 23;
+}
+body.in-duel #toast {
+  z-index: 81;
+}
 @keyframes fade {
   0%,
   80% {
