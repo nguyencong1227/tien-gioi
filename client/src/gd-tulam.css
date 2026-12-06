@@ -1,8 +1,8 @@
 /*
  * Giao diện bản TỰ LÀM (#1830, 2D-6). CHỈ có tác dụng khi `<html>` mang lớp `gd-tulam` (tham số `?gd=tulam`, `gd-variant.ts`; mặc định TẮT).
  * Luật của tệp này (ca canh `gd-tulam.test.ts`): mọi bộ chọn bắt đầu bằng `html.gd-tulam`; KHÔNG đặt thuộc tính đổi bố cục (width, height, padding, margin, font-size,
- * line-height, display, position, border...) trừ ở phần tử giả `::before` / `::after` (hộp mới, bắt buộc `position: absolute` + `pointer-events: none`); không `@media`,
- * không hoạt ảnh, không `filter` / `backdrop-filter`.
+ * line-height, display, position, border...) trừ ở phần tử giả `::before` / `::after` (hộp mới, bắt buộc `position: absolute` + `pointer-events: none`); không `@media`
+ * (ngoại lệ CÓ TÊN duy nhất: khối kê lại bóng của bảng "Phiên bản đã cũ" ở lát 10a), không hoạt ảnh, không `filter` / `backdrop-filter`.
  */
 
 /* --- G1: ba thanh chỉ số (Khí huyết / Linh lực / Tu vi) --- */
@@ -179,7 +179,20 @@ html.gd-tulam:not([data-form="phone"]) .sheet.outdated-modal {
     0 0;
 }
 
-/* kết thúc bí cảnh: viền tím 2 px của style.css là dấu riêng của bí cảnh nên nét trong và góc ke theo TÍM (nhạt hơn viền), không pha vàng; bóng ngoài của `.modal-box` kê lại */
+/* style.css làm lớp tối + bóng của bảng này ĐẬM hơn ở máy cảm ứng và ở cửa sổ hẹp <= 640 px (0.8 / 0.95). Luật khung ở trên (độ ưu tiên cao hơn) kê bản máy tính
+   rộng (0.75 / 0.9) nên phải kê lại bản đậm ở ĐÚNG điều kiện đó, cùng bộ chọn, đứng SAU. Khối `@media` DUY NHẤT của tệp (ca canh "lát 10a" ghim) */
+@media (pointer: coarse), (max-width: 640px) {
+  html.gd-tulam:not([data-form="phone"]) .sheet.outdated-modal {
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+      inset 0 0 0 3px rgba(201, 162, 74, 0.22),
+      0 0 0 100vmax rgba(0, 0, 0, 0.8),
+      0 16px 40px rgba(0, 0, 0, 0.95);
+  }
+}
+
+/* kết thúc bí cảnh: viền tím 2 px của style.css là dấu riêng của bí cảnh nên nét trong và góc ke theo TÍM (nhạt hơn viền), không pha vàng; bóng ngoài của `.modal-box` kê lại.
+   Hai tím này (168, 85, 247 và 216, 180, 254) là ngoại lệ CÓ TÊN ngoài bảng màu của tệp, CHỈ được có trong luật này (ca canh "lát 10a") */
 html.gd-tulam:not([data-form="phone"]) .sheet.dungeon-end-modal {
   border-radius: 3px;
   box-shadow:

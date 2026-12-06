@@ -17,11 +17,27 @@ interface Rule {
   decls: Array<[string, string]>;
 }
 
-/** Tách tệp CSS PHẲNG (không khối lồng) thành các luật; ném nếu gặp `@` hay ngoặc lồng. */
-function parse(css: string): Rule[] {
-  const body = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  if (body.includes("@"))
-    throw new Error("gd-tulam.css không được có khối @ (media / keyframes / import)");
+interface MediaBlock {
+  prelude: string;
+  rules: Rule[];
+}
+
+/** Bỏ chú thích và tách các khối `@media` (một tầng) ra khỏi phần phẳng. */
+function splitMedia(css: string): {
+  flat: string;
+  media: Array<{ prelude: string; body: string }>;
+} {
+  const media: Array<{ prelude: string; body: string }> = [];
+  const flat = css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/@media([^{}]+)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g, (_all, pre: string, body: string) => {
+      media.push({ prelude: `@media ${pre.trim().replace(/\s+/g, " ")}`, body });
+      return "";
+    });
+  return { flat, media };
+}
+
+function parseFlat(body: string): Rule[] {
   const rules: Rule[] = [];
   const re = /([^{}]+)\{([^{}]*)\}/g;
   let m: RegExpExecArray | null;
@@ -49,6 +65,21 @@ function parse(css: string): Rule[] {
   if (rest.trim() !== "")
     throw new Error(`gd-tulam.css có phần không phân tích được: ${rest.trim().slice(0, 60)}`);
   return rules;
+}
+
+/**
+ * Tách phần PHẲNG của tệp CSS thành các luật; ném nếu gặp `@` (keyframes / import / media lồng) hay ngoặc lồng. Khối `@media` một tầng được tách riêng
+ * (`parseMedia`) và bị ca canh "lát 10a" giới hạn ở ĐÚNG MỘT khối có tên.
+ */
+function parse(css: string): Rule[] {
+  const { flat } = splitMedia(css);
+  if (flat.includes("@"))
+    throw new Error("gd-tulam.css không được có khối @ ngoài khối @media một tầng đã khai");
+  return parseFlat(flat);
+}
+
+function parseMedia(css: string): MediaBlock[] {
+  return splitMedia(css).media.map((b) => ({ prelude: b.prelude, rules: parseFlat(b.body) }));
 }
 
 /** Thuộc tính làm đổi kích thước / vị trí / dòng chảy của hộp: cấm ở phần tử thật. */
@@ -929,6 +960,33 @@ describe("gd-tulam.css", () => {
       `inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(201, 162, 74, 0.22), ${bongCu}`,
     );
     expect(cu.get("background-image")!.match(/rgba\(201, 162, 74, 0\.9\)/g)).toHaveLength(16);
+    // ... và bản ĐẬM của style.css ở máy cảm ứng / cửa sổ hẹp (`@media (pointer: coarse), (max-width: 640px)`: 0.8 / 0.95) cũng kê lại nguyên văn. Đây là khối
+    // `@media` DUY NHẤT của tệp: cùng điều kiện, cùng bộ chọn với luật khung, chỉ `box-shadow`, đứng SAU luật khung (cùng độ ưu tiên thì luật sau thắng)
+    const media = parseMedia(CSS);
+    const mediaCu = /\n(@media [^{]+) \{\n {2}\.sheet\.outdated-modal \{([^}]*)\}\n\}/.exec(base)!;
+    const bongDam = /box-shadow:\s*([^;]+);/.exec(mediaCu[2]!)![1]!.replace(/\s+/g, " ");
+    expect(mediaCu[1]).toBe("@media (pointer: coarse), (max-width: 640px)");
+    expect(bongDam).toBe("0 0 0 100vmax rgba(0, 0, 0, 0.8), 0 16px 40px rgba(0, 0, 0, 0.95)");
+    expect(base.match(/\.sheet\.outdated-modal \{/g)).toHaveLength(2);
+    expect(media).toEqual([
+      {
+        prelude: mediaCu[1],
+        rules: [
+          {
+            selectors: [CU],
+            decls: [
+              [
+                "box-shadow",
+                `inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(201, 162, 74, 0.22), ${bongDam}`,
+              ],
+            ],
+          },
+        ],
+      },
+    ]);
+    const tran = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(tran.indexOf("@media")).toBeGreaterThan(tran.indexOf(`${CU} {`));
+    expect(tran.match(/@/g)).toHaveLength(1);
     // kết thúc bí cảnh: nét trong lấy ĐÚNG màu viền tím của style.css (#a855f7 = 168, 85, 247), góc ke tím nhạt, KHÔNG pha vàng; bóng ngoài là bóng của `.modal-box`
     const bc = of(BC);
     expect(/\n\.sheet\.dungeon-end-modal \{[^}]*border: 2px solid #a855f7;/.test(base)).toBe(true);
@@ -941,6 +999,44 @@ describe("gd-tulam.css", () => {
     expect(bc.get("background-image")).not.toContain("201, 162, 74");
     expect(bc.has("background")).toBe(false);
     expect(bc.has("background-color")).toBe(false);
+    // TÍM là ngoại lệ CÓ TÊN ngoài bảng màu của tệp (A chốt ở #1954): chỉ ĐÚNG ba giá trị dưới đây, chỉ trong luật khung của bí cảnh. Quét mọi màu tím-ish viết
+    // bằng rgba / hex ở TOÀN tệp (kể cả khối @media): kênh lam trội hơn lục rõ rệt và đỏ > lục là tím; ngoài luật bí cảnh không được có màu nào như vậy
+    const TIM_BI_CANH = [
+      "rgba(168, 85, 247, 0.3)",
+      "rgba(216, 180, 254, 0.9)",
+      "rgba(216, 180, 254, 0.07)",
+      "rgba(216, 180, 254, 0)",
+    ];
+    const laTim = (r: number, g: number, b: number) => b - g >= 40 && r - g >= 20;
+    const timTrong = (v: string) => [
+      ...[...v.matchAll(/rgba?\((\d+), ?(\d+), ?(\d+)[^)]*\)/g)]
+        .filter((m) => laTim(Number(m[1]), Number(m[2]), Number(m[3])))
+        .map((m) => m[0]),
+      ...[...v.matchAll(/#[0-9a-fA-F]{6}\b/g)]
+        .filter((m) => {
+          const c = parseHex(m[0]);
+          return laTim(c[0], c[1], c[2]);
+        })
+        .map((m) => m[0]),
+    ];
+    expect(laTim(168, 85, 247) && laTim(216, 180, 254) && laTim(147, 51, 234)).toBe(true);
+    expect(laTim(201, 162, 74) || laTim(163, 29, 29) || laTim(243, 236, 218)).toBe(false);
+    const moiLuat = [...rules, ...media.flatMap((b) => b.rules)];
+    for (const r of moiLuat)
+      for (const [p, v] of r.decls) {
+        const tim = timTrong(v);
+        if (r.selectors.length === 1 && r.selectors[0] === BC)
+          for (const t of tim) expect(TIM_BI_CANH, `${p}: ${t}`).toContain(t);
+        else expect(tim, `${r.selectors.join()} ${p}`).toEqual([]);
+      }
+    expect(timTrong([...bc.values()].join(" ")).length).toBe(1 + 16 + 2);
+    expect(
+      bc
+        .get("background-image")!
+        .endsWith(
+          ", linear-gradient(180deg, rgba(216, 180, 254, 0.07) 0, rgba(216, 180, 254, 0) 96px)",
+        ),
+    ).toBe(true);
     // tiêu đề canh giữa của bí cảnh: bỏ vạch nét bút (luật đứng SAU luật vạch chung, cùng độ ưu tiên); bảng bản cũ vẫn có vạch
     const VACH = "html.gd-tulam .modal-box > header";
     const BO = "html.gd-tulam .dungeon-end-modal > header";
