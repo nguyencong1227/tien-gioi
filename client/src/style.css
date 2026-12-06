@@ -6683,7 +6683,26 @@ html[data-input="touch"][data-form="phone"][data-orient="landscape"]
     transform: none;
     width: 218px;
     padding: 8px 10px;
+    /* Điện thoại NẰM NGANG thấp (568 x 320, kiểu iPhone 5 / SE đời đầu): bảng cao 185 px bắt đầu ở y = 162 nên đáy 347 > 320, nút Nhận thua / hộp xác nhận bị cắt 27 px. Trần cao theo màn +
+       tự cuộn trong bảng (cùng cách với HUD Bí cảnh); màn đủ cao (844 x 390, dọc) bảng vừa nên không đổi. `vh` trước, `dvh` ghi đè nơi hỗ trợ. */
+    max-height: calc(100vh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    max-height: calc(100dvh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
+}
+
+/* Hộp lời mời (bí cảnh / thách đấu / tông môn) trên điện thoại NẰM NGANG: ở dọc chúng neo ĐÁY, cao 195 px trên mép dưới (trên cụm nút), nhưng ở nằm ngang thấp hộp cao ~210 px nên đỉnh hộp
+   lọt khỏi màn (đo 06/12: 844 x 390 hộp bí cảnh đỉnh -27; 568 x 320 đỉnh -97 / -39 / -37): mất dòng tiêu đề + người mời. Nằm ngang cụm nút điều khiển nằm hai bên / đáy, giữa-trên trống, nên
+   đưa hộp lên ĐỈNH màn (cách 8 px), trần cao theo màn + tự cuộn nếu màn còn thấp hơn. Hộp lời mời Tổ đội neo đỉnh sẵn nên không dính. */
+html[data-input="touch"][data-form="phone"][data-orient="landscape"]
+  :is(.dungeon-invite-box, .duel-invite-box, .sect-invite-box) {
+  top: max(8px, env(safe-area-inset-top));
+  bottom: auto;
+  max-height: calc(100vh - max(8px, env(safe-area-inset-top)) - 8px);
+  max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - 8px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* ==================== TÔNG MÔN (M3.6, #230) ==================== */
