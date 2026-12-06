@@ -8335,6 +8335,27 @@ body.ui-hidden
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Điện thoại ĐỨNG hẹp (<= 400 px): ô ghi chú chỉ 274-344 px nên "💚 Trùm đang hồi máu: dồn sát thương để CẮT (37%)" (~325 px) bị cắt bằng "..." đúng chỗ số % (B đo 07/12: 360x640 cắt 13 px,
+   320x568 cắt ~50 px; số % tiến độ cắt hồi máu là thông tin chính của chip). Ở đây cho chip GẬP DÒNG (chip vừa dòng thì vẫn một dòng; hai chip cùng hiện thì chip sau xuống dòng dưới). Điện thoại ĐỨNG còn
+   nhiều chỗ dọc (thanh nằm ở y ~194-300 của màn >= 568 px cao, dưới nửa khung); điện thoại NGANG và máy tính rộng hơn 400 px giữ MỘT dòng như cũ (844x390 / 568x320 không được thấp thêm). */
+@media (max-width: 400px) and (orientation: portrait) {
+  .boss-bar-notes {
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    margin-top: 0;
+  }
+  /* chip giáp (~217 px, đổi theo chữ số giây) + chip gọi quái con (~98 px) vừa KHÍT 314 px ở 360x640: lúc vừa một dòng lúc gập hai tuỳ chữ số (đáy thanh 310 / 331, nửa khung 320). Bớt đệm ngang chip 6 -> 4 px,
+     khe 6 -> 4 px và nới thanh từ `100vw - 24px` ra `100vw - 16px` để cặp đó luôn vừa MỘT dòng (dư ~11 px) */
+  .boss-bar-notes > span {
+    white-space: normal;
+    padding-inline: 4px;
+  }
+  /* chip gập dòng thêm ~17 px: bớt 6 px đệm (đệm dưới 8 -> 4 px, bỏ lề trên ô ghi chú, khe dòng 4 -> 2 px) để đáy thanh ở 360x640 vẫn không quá nửa khung nhìn (320 px; trước 307, gập dòng không bớt đệm 324) */
+  .boss-bar {
+    width: calc(100vw - 16px);
+    padding-bottom: 4px;
+  }
+}
 .boss-bar-armor {
   font-size: var(--fs-12);
   font-weight: 700;
