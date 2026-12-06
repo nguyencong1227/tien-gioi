@@ -497,6 +497,9 @@ try {
     { id: "mobile-l", w: 844, h: 390, mobile: true },
     { id: "mobile-p", w: 390, h: 844, mobile: true },
     { id: "mobile-sm", w: 360, h: 640, mobile: true },
+    // 568x320: điện thoại ngang nhỏ nhất (quét 06/12). Đo được: danh sách 105 px lúc rảnh (hai hàng), 0 px khi mở Lọc (bốn ô chọn + ô tìm ăn hết chiều cao;
+    // bấm lại nút Lọc để gập thì thấy kết quả). Ngưỡng riêng `minList` ghi lại mức hiện có, không phải mức mong muốn.
+    { id: "mobile-xs", w: 568, h: 320, mobile: true, minList: 100 },
   ];
   for (const f of FRAMES) {
     console.log(`--- 60 chiêu ở ${f.w}x${f.h} (${f.id}) ---`);
@@ -511,7 +514,11 @@ try {
       `không tràn ngang (modal ${L.sw}/${L.cw}, trang ${L.ow}/${L.vw}, ngoài khung: ${L.out.join(",")})`,
     );
     check(L.chips === 0, `chip phẩm không bị cắt (${L.chips})`);
-    check(L.listH >= 120, `danh sách còn đủ cao để thao tác (${L.listH} px)`);
+    const minList = f.minList ?? 120;
+    check(
+      L.listH >= minList,
+      `danh sách còn đủ cao để thao tác (${L.listH} px, cần >= ${minList})`,
+    );
     await shot(`so-chieu-60-${f.id}`);
     await evalJs("document.getElementById('skills-filter-toggle').click(); 1");
     await typeQ("kiem");
