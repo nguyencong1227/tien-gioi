@@ -137,7 +137,7 @@ describe("gd-tulam.css", () => {
     const html = read("../index.html");
     const cu = html.match(/class="gd-cu"/g) ?? [];
     const moi = html.match(/class="gd-moi /g) ?? [];
-    // 13 viTri tĩnh của G3a + 4 viTri ban đầu của ký hiệu đổi theo trạng thái (G3b: ba nút mắt, một loa)
+    // 13 chỗ tĩnh của G3a + 4 chỗ ban đầu của ký hiệu đổi theo trạng thái (G3b: ba nút mắt, một loa)
     expect(cu.length).toBe(17);
     expect(moi.length).toBe(cu.length);
     // cặp liền nhau trong CÙNG một phần tử bọc: <span class="gd-cu">emoji</span><svg class="gd-moi ...">
@@ -146,7 +146,7 @@ describe("gd-tulam.css", () => {
         /<span class="gd-cu">([^<]+)<\/span\s*><svg\s+class="gd-moi gd-ico-([a-z-]+)"([^>]*)>([\s\S]*?)<\/svg\s*>/g,
       ),
     ];
-    // G3a-2: thêm ba viTri 💎 TĨNH ở bảng nhân vật, cửa hàng và quỹ tông môn (💎 trong chuỗi do ui.ts ghi là việc của G3b)
+    // G3a-2: thêm ba chỗ 💎 TĨNH ở bảng nhân vật, cửa hàng và quỹ tông môn (💎 trong chuỗi do ui.ts ghi là việc của G3b)
     expect(pairs.map((m) => m[2])).toEqual([
       "mat",
       "mat",
@@ -175,7 +175,7 @@ describe("gd-tulam.css", () => {
     expect(pairs.filter((m) => m[2] === "linh-thach").map((m) => m[1])).toEqual(
       Array(4).fill("💎"),
     );
-    // ba viTri mới nằm đúng nơi: ngay sau số dư ở bảng nhân vật / cửa hàng, và trong `.coin-gem` của quỹ tông môn; mã chỉ ghi vào phần tử SỐ, không ghi đè phần tử bọc
+    // ba chỗ mới nằm đúng nơi: ngay sau số dư ở bảng nhân vật / cửa hàng, và trong `.coin-gem` của quỹ tông môn; mã chỉ ghi vào phần tử SỐ, không ghi đè phần tử bọc
     expect(html).toMatch(
       /<b id="char-coin" class="coin-val">0<\/b>\s+<span class="gd-cu">💎<\/span/,
     );
@@ -210,7 +210,7 @@ describe("gd-tulam.css", () => {
     expect(html).toMatch(
       /id="btn-menu"[^>]*aria-label="Mở menu"[^>]*>\s*<span aria-hidden="true"\s*><span class="gd-cu">☰<\/span/,
     );
-    // hai kiếm chéo (⚔, G3a-2): MỘT hình ở cả ba viTri tĩnh (huy hiệu quyết đấu, huy hiệu thách đấu, thẻ hướng dẫn), vẽ theo màu chữ của viTri chứa. Ký tự ⚔ là ký tự
+    // hai kiếm chéo (⚔, G3a-2): MỘT hình ở cả ba chỗ tĩnh (huy hiệu quyết đấu, huy hiệu thách đấu, thẻ hướng dẫn), vẽ theo màu chữ của chỗ chứa. Ký tự ⚔ là ký tự
     // CHỮ (hẹp hơn emoji) nên hình có bề rộng riêng ở style.css để huy hiệu không dài ra; `#duend-seal` KHÔNG có cặp vì ui.ts ghi đè chữ của nó
     const kiem = pairs.filter((m) => m[2] === "kiem");
     expect(kiem.map((m) => m[1])).toEqual(["⚔", "⚔", "⚔"]);
@@ -233,7 +233,7 @@ describe("gd-tulam.css", () => {
     expect(read("./style.css")).toMatch(
       /\n\.newbie-icon \.gd-moi \{\n {2}height: 1em;\n {2}vertical-align: top;\n\}/,
     );
-    // ấn kết thúc thách đấu là viTri duy nhất hai kiếm hiện TO (B, #1932): lưỡi MẢNH hơn hình của bảng (1,7), chắn tay và chuôi dày hơn lưỡi, để không đọc ra dấu X;
+    // ấn kết thúc thách đấu là chỗ duy nhất hai kiếm hiện TO (B, #1932): lưỡi MẢNH hơn hình của bảng (1,7), chắn tay và chuôi dày hơn lưỡi, để không đọc ra dấu X;
     // chỉ đổi nét (không đổi hộp), chỉ trong `.duend-seal`, và hình của bảng vẫn đúng ba đường theo thứ tự lưỡi / chắn tay / chuôi
     const net = [1, 2, 3].map((i) => {
       const m = read("./style.css").match(
@@ -252,14 +252,14 @@ describe("gd-tulam.css", () => {
       ),
     ).toEqual(["1.7", "1.5", "1.9"]);
     // điện tông môn (🏯, G3a-2): MỘT hình ở biểu tượng "Khai Tông Lập Phái" và huy hiệu lời mời tông môn; tô đặc màu sáng KHÔNG viền mực (bản đầu viền mực +
-    // mái tối chìm hẳn trên nền tối của bảng), không dựa màu chữ của viTri chứa
+    // mái tối chìm hẳn trên nền tối của bảng), không dựa màu chữ của chỗ chứa
     const tm = pairs.filter((m) => m[2] === "tong-mon");
     expect(tm.map((m) => m[1])).toEqual(["🏯", "🏯"]);
     expect(new Set(tm.map((m) => m[4]!.replace(/\s+/g, " ").trim())).size).toBe(1);
     expect(tm[0]![4]).not.toMatch(/stroke|currentColor/);
     expect(tm[0]![4]).toContain('fill="#f3ecda"');
     expect(tm[0]![4]).toContain('fill="#6fb0c4"');
-    // bậc đá (A chốt ở #1923): MỘT dải giấy tối rộng hơn tường ở đáy cho điện "đứng vững" ở kichCo lớn; tường / cửa dừng ở mặt bậc (y = 14,4), không chồng
+    // bậc đá (A chốt ở #1923): MỘT dải giấy tối rộng hơn tường ở đáy cho điện "đứng vững" ở cỡ lớn; tường / cửa dừng ở mặt bậc (y = 14,4), không chồng
     // xuống bậc; KHÔNG thêm ngói / trang trí (đúng 4 path: bậc, tường, mái, cửa)
     expect(tm[0]![4]!.match(/<path/g)).toHaveLength(4);
     expect(tm[0]![4]).toMatch(/^\s*<path d="M1\.5 14\.4h13v1h-13Z" fill="#bdb39a" \/>/);
@@ -372,7 +372,7 @@ describe("gd-tulam.css", () => {
         .trim();
     const PAIR =
       /^<span class="gd-cu">([^<]+)<\/span><svg class="gd-moi gd-ico-([a-z-]+)" viewBox="0 0 16 16" (aria-hidden="true"|role="img" aria-label="[^"<>&]+") focusable="false">(.*)<\/svg>$/;
-    // bảng một chiều: mỗi khoá giữ CẢ emoji cũ lẫn hình (viTri gọi không tự ghép hai thứ)
+    // bảng một chiều: mỗi khoá giữ CẢ emoji cũ lẫn hình (chỗ gọi không tự ghép hai thứ)
     expect(Object.entries(GD_ICONS).map(([k, v]) => [k, v.emoji, Object.keys(v).join()])).toEqual([
       ["loa", "🔊", "emoji,svg"],
       ["loa-tat", "🔇", "emoji,svg"],
@@ -390,7 +390,7 @@ describe("gd-tulam.css", () => {
       expect(gdIconHtml(name).replace(/<[^>]*>/g, "")).toBe(GD_ICONS[name].emoji);
       // hình: không chữ, không tải gì, không màu cứng (theo màu chữ của nút)
       expect(m[4]).not.toMatch(/<text|<image|<use|<script|<style|href|url\(|<a\b/i);
-      // Linh thạch có màu riêng của tiền tệ; mọi ký hiệu khác vẽ theo màu chữ của viTri chứa, không màu cứng
+      // Linh thạch có màu riêng của tiền tệ; mọi ký hiệu khác vẽ theo màu chữ của chỗ chứa, không màu cứng
       if (name !== "linh-thach") {
         expect(m[4]).not.toMatch(/#[0-9a-f]{3,6}/i);
         expect(m[4]).toMatch(/^<g fill="none" stroke="currentColor" /);
@@ -420,7 +420,7 @@ describe("gd-tulam.css", () => {
 
   it("G3b: chuỗi HTML của ký hiệu CHỈ dựng từ bảng hằng: gdIconHtml không nội suy gì ngoài khoá và mục của bảng; không đường nào cho chuỗi động", () => {
     const src = read("./gd-icon.ts").replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
-    // mọi viTri nội suy trong tệp: đúng ba, đều trong gdIconHtml
+    // mọi chỗ nội suy trong tệp: đúng ba, đều trong gdIconHtml
     expect(src.match(/\$\{[^}]*\}/g)).toEqual([
       "${ico.label}",
       "${ico.emoji}",
@@ -583,7 +583,7 @@ describe("gd-tulam.css", () => {
     const dung = { innerHTML: "" };
     setGdIcon(dung, "linh-thach");
     expect(dung.innerHTML).toBe(tt);
-    // tên trong bảng == tên tiền tệ của game; câu thưởng (bí cảnh, trả nhiệm vụ) tự nêu tên đó -> hình ở các viTri ấy là trang trí
+    // tên trong bảng == tên tiền tệ của game; câu thưởng (bí cảnh, trả nhiệm vụ) tự nêu tên đó -> hình ở các chỗ ấy là trang trí
     expect(GD_ICONS["linh-thach"].label).toBe(CURRENCY_NAME);
     expect(read("./quest-reward-view.ts")).toContain(
       'lines.push({ kind: "coin", text: `+${fmt(msg.coin)} ${CURRENCY_NAME}` });',
@@ -603,13 +603,13 @@ describe("gd-tulam.css", () => {
       expect(flat.split(`focusable="false">${norm(GD_ICONS[name].svg)}</svg>`), name).toHaveLength(
         n + 1,
       );
-    // bản tĩnh khớp ĐÚNG cặp của bảng: quỹ tông môn = cặp mang tên, ba viTri còn lại (HUD, bảng nhân vật, cửa hàng) = cặp trang trí
+    // bản tĩnh khớp ĐÚNG cặp của bảng: quỹ tông môn = cặp mang tên, ba chỗ còn lại (HUD, bảng nhân vật, cửa hàng) = cặp trang trí
     expect(flat.split(norm(lt)), "cặp mang tên").toHaveLength(2);
     expect(flat.split(norm(tt)), "cặp trang trí").toHaveLength(4);
     expect(flat).toMatch(
       /Số dư quỹ tông môn:<\/small><div class="sect-treasury-amount"><span class="coin-gem"><span class="gd-cu">💎<\/span><svg class="gd-moi gd-ico-linh-thach" viewBox="0 0 16 16" role="img" aria-label="Linh thạch"/,
     );
-    // nối thật: không còn viTri nào trong ui.ts gán thẳng chuỗi có 💎 / ⚔ vào textContent
+    // nối thật: không còn chỗ nào trong ui.ts gán thẳng chuỗi có 💎 / ⚔ vào textContent
     const ui = read("./ui.ts");
     expect(ui).not.toMatch(/textContent =[^;]*[💎⚔]/u);
     expect(ui.match(/setGdText\(/g)).toHaveLength(5);
@@ -1084,7 +1084,7 @@ describe("gd-tulam.css", () => {
     // tên NPC: cùng nét bút với tiêu đề bảng G2
     const tieuDe = rules.find((r) => r.selectors.includes("html.gd-tulam .modal-box > header"))!;
     expect([...dau]).toEqual(tieuDe.decls);
-    // chân dung / thẻ / nút: chỉ góc + bóng (bóng không chiếm viTri); nền, viền, màu chữ, độ mờ không bị đè
+    // chân dung / thẻ / nút: chỉ góc + bóng (bóng không chiếm chỗ); nền, viền, màu chữ, độ mờ không bị đè
     for (const m of [anh, the, nut]) expect([...m.keys()]).toEqual(["border-radius", "box-shadow"]);
     // chân dung: bóng NGOÀI đúng 1 px (không chạm góc ke ở lề 8 px); thẻ và nút: bóng TRONG (không tràn ra ngoài hộp của chúng)
     expect(anh.get("box-shadow")).toBe("0 0 0 1px rgba(0, 0, 0, 0.9)");
