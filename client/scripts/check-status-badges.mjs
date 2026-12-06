@@ -178,6 +178,7 @@ try {
   for (const [W, H] of [
     [1280, 720],
     [360, 640],
+    [568, 320],
   ]) {
     console.log(`\n--- ${W}x${H} ---`);
     // Đo chiều cao HUD lúc CHƯA có trạng thái
