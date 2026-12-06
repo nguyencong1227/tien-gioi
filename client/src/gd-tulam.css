@@ -292,6 +292,13 @@ html.gd-tulam .sk.on {
     0 0 14px rgba(201, 162, 74, 1),
     inset 0 0 0 1px rgba(0, 0, 0, 0.85),
     inset 0 0 0 2px rgba(201, 162, 74, 0.22);
+  /* lát 11 (tương phản có từ trước): style.css tô đĩa đang bật bằng vàng 45 % TRONG SUỐT nên cảnh xuyên qua: chữ "Đả tọa" (giấy, mờ 0,85, 10 px) chỉ còn 1,99:1
+     trên cỏ sáng (đo trong Chrome) và ~1,2:1 trên cảnh trắng. Ở bản tự làm đĩa nằm trên nền MỰC ĐẶC, lớp vàng 45 % giữ nguyên: nền chữ thành màu nâu vàng cố định,
+     4,78:1 trên MỌI cảnh. Lớp sáng từ đỉnh của kiểu viền chung giữ nguyên (tắt hẳn ở 55 % chiều cao, chữ nằm dưới mốc đó) */
+  background-color: #1d1a16;
+  background-image:
+    linear-gradient(180deg, rgba(243, 236, 218, 0.1) 0, rgba(243, 236, 218, 0) 55%),
+    linear-gradient(rgba(201, 162, 74, 0.45), rgba(201, 162, 74, 0.45));
 }
 
 html.gd-tulam .sk.slot.k-ready {

@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { compositeOver, contrast, parseHex } from "./contrast";
+import { compositeOver, contrast, parseHex, type Rgb } from "./contrast";
 import { applyGdVariant, GD_TU_LAM_CLASS, parseGdTuLam } from "./gd-variant";
 import { CURRENCY_NAME } from "@tien-gioi/shared";
 import { GD_ICONS, gdIconHtml, setGdIcon, setGdText, type GdIconName } from "./gd-icon";
@@ -864,6 +864,44 @@ describe("gd-tulam.css", () => {
     expect(bb).not.toMatch(/\.innerHTML\b/);
   });
 
+  it("lát 11: nút đang bật (`.sk.on`, Đả tọa): chữ nhỏ đọc được >= 4,5:1 trên MỌI cảnh ở bản tự làm (đĩa trên nền mực đặc, lớp vàng 45 % giữ nguyên); bản đang dùng dưới 3:1 trên cảnh sáng", () => {
+    const base = read("./style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const cssVar = (k: string) => parseHex(new RegExp(`--${k}: (#[0-9a-f]{6});`).exec(base)![1]!);
+    const rgba = (v: string) => {
+      const m = /rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/.exec(v)!;
+      return [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])] as const;
+    };
+    // màu chữ và độ mờ của nhãn nút lấy từ style.css: giấy, mờ 0,85
+    expect(base).toMatch(/\n\.sk \{[^}]*color: var\(--paper\);/);
+    const mo = Number(/\n\.sk small \{[^}]*opacity: ([\d.]+);/.exec(base)![1]);
+    expect(mo).toBe(0.85);
+    const paper = cssVar("paper");
+    const chuTren = (nen: Rgb) => contrast(compositeOver([...paper, mo], nen), nen);
+    // bản đang dùng: đĩa vàng TRONG SUỐT, cảnh xuyên qua
+    const vangCu = rgba(/\n\.sk\.on \{[^}]*background: (rgba\([^)]+\));/.exec(base)![1]!);
+    expect(vangCu).toEqual([201, 162, 74, 0.45]);
+    const CO_SANG: Rgb = [150, 160, 111]; // điểm cỏ sáng nhất dưới chữ, đo trong Chrome ở 390x844 (bản đồ mặc định)
+    expect(chuTren(compositeOver(vangCu, CO_SANG))).toBeLessThan(3);
+    // bản tự làm: nền mực ĐẶC (không alpha) + lớp vàng đúng 45 % như bản đang dùng + lớp sáng của kiểu viền chung tắt hẳn ở 55 %
+    const on = new Map(rules.find((r) => r.selectors.includes("html.gd-tulam .sk.on"))!.decls);
+    expect(parseHex(on.get("background-color")!)).toEqual(cssVar("ink"));
+    const anh = on.get("background-image")!;
+    const chung = new Map(rules.find((r) => r.selectors.includes("html.gd-tulam .sk"))!.decls);
+    expect(anh.startsWith(`${chung.get("background-image")}, `)).toBe(true);
+    expect(chung.get("background-image")).toMatch(/rgba\(243, 236, 218, 0\) 55%\)$/);
+    const lopVang = anh.slice(chung.get("background-image")!.length + 2);
+    expect(lopVang).toBe(
+      `linear-gradient(rgba(${vangCu.slice(0, 3).join(", ")}, ${vangCu[3]}), rgba(${vangCu.slice(0, 3).join(", ")}, ${vangCu[3]}))`,
+    );
+    // nền chữ không còn phụ thuộc cảnh: cùng một số trên cỏ sáng, trắng tuyệt đối, đen
+    const nen = compositeOver(vangCu, cssVar("ink"));
+    const tp = chuTren(nen);
+    expect(tp).toBeGreaterThanOrEqual(4.5);
+    expect(tp).toBeLessThan(5.2); // đĩa không tối quá mức cần (vẫn là nâu VÀNG, còn nhận ra trạng thái bật)
+    // quầng vàng báo trạng thái bật giữ nguyên
+    expect(on.get("box-shadow")).toContain("0 0 14px rgba(201, 162, 74, 1)");
+  });
+
   it("G4: ô túi đồ: ô trống nhận diện bằng lớp `empty` mà ui.ts / sect-tabs.ts bật, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
     const of = (sel: string) =>
       new Map(rules.find((r) => r.selectors.length === 1 && r.selectors[0] === sel)!.decls);
@@ -1109,8 +1147,10 @@ describe("gd-tulam.css", () => {
     ];
     for (const r of g5)
       for (const [k] of r.decls)
+        // hai ngoại lệ có chủ ý được đặt màu nền: chỗ để hình của ô đan dược trống (G5) và đĩa nút đang bật (lát 11: nền mực đặc cho chữ đọc được)
         if (!(
-          k === "background-color" && r.selectors.join() === "html.gd-tulam .qslot.empty .qicon"
+          k === "background-color" &&
+          ["html.gd-tulam .qslot.empty .qicon", "html.gd-tulam .sk.on"].includes(r.selectors.join())
         ))
           expect(PAINT, `${r.selectors.join()} { ${k} }`).toContain(k);
     // không luật nào nhắm nút bằng id (ba nút ngữ cảnh giữ hình đang dùng; vùng chạm đo theo id)
