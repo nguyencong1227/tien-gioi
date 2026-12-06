@@ -1,4 +1,4 @@
-/* global console, process, setTimeout */
+/* global console, process */
 // Kiểm HUD Quyết đấu trên điện thoại ở cả bốn khung (dọc 390x844 / 320x568, NẰM NGANG 844x390 / 568x320): bảng hiện, nằm gọn trong màn HOẶC tự cuộn mà nút Nhận thua (và hộp xác nhận) cuộn tới được.
 // Phát hiện (B, quét tràn khung 06/12): ở 568x320 bảng cao 185 px bắt đầu y = 162 nên đáy 347 > 320, nút Nhận thua bị cắt. Chrome thật, giả lập CHẠM; HUD dựng bằng `window.__ui.onDuelState` (cảnh `?duel=mock`).
 //   node client/scripts/check-duel-hud-ngang.mjs [--url <client đang chạy sẵn, tuỳ chọn>]
