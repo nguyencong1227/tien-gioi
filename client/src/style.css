@@ -5821,6 +5821,11 @@ body.low-fx.in-limbo .stone-item {
   margin-bottom: 6px;
 }
 
+/* Nút thu gọn bảng bí cảnh: chỉ có ở bố cục điện thoại (khối @media bên dưới); máy tính: ẩn, `collapsed` không có hiệu lực */
+.dhud-btn-toggle {
+  display: none;
+}
+
 .dhud-boss-wrap {
   background: rgba(0, 0, 0, 0.45);
   border: 1px solid rgba(239, 68, 68, 0.45);
@@ -6119,6 +6124,53 @@ body.low-fx.in-limbo .stone-item {
     transform: none;
     width: 218px;
     padding: 8px 10px;
+    /* Điện thoại NẰM NGANG (844 x 390, 568 x 320): bảng mở cao 295 px bắt đầu ở y = 162 nên tràn dưới màn (đáy 457 > 390) và nút Rời Bí Cảnh nằm ngoài tầm với; trần cao theo
+       màn + tự cuộn trong bảng (nút Rời cuộn tới được; thu gọn thì vừa màn). Dọc: bảng 295 px < màn nên không đổi. `vh` trước, `dvh` (thanh địa chỉ trình duyệt di động) ghi đè nơi hỗ trợ. */
+    max-height: calc(100vh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    max-height: calc(100dvh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Bảng này chiếm 218 x 288 px (19 % màn 390 x 844, 34 % màn 320 x 568) ngay trên-trái màn chơi, che quái / đồng đội giữa trận: nút thu gọn nằm trong hàng "Yêu thú hộ vệ còn lại"
+     (hàng đủ chỗ; tiêu đề đã kín 190 / 198 px nên không đặt ở đó), >= 40 px như nút Tổ đội / Chat trên cảm ứng. Thu gọn giữ: tên + pha + đồng hồ, số yêu thú, thanh máu trùm;
+     ẩn: tên / số máu trùm (thanh vẫn đủ), danh sách đồng đội, nút Rời Bí Cảnh (~136 px thay vì ~310). Đang chờ xác nhận rời (phím R) thì hộp xác nhận vẫn hiện. */
+  .dhud-stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .dhud-btn-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-width: 40px;
+    min-height: 40px;
+    /* vùng chạm 40 px nhưng hàng chỉ cao ~24 px: lấn 8 px lên / xuống vào khe 6 px của hàng tiêu đề (trống bên dưới đồng hồ) và của khung trùm (không bấm được) */
+    margin-block: -8px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: #d8b4fe;
+    font-size: var(--fs-15);
+    cursor: pointer;
+  }
+
+  #dungeon-hud.collapsed .dhud-members,
+  #dungeon-hud.collapsed .dhud-actions,
+  #dungeon-hud.collapsed .dhud-boss-head {
+    display: none;
+  }
+
+  #dungeon-hud.collapsed .dhud-boss-wrap {
+    margin-bottom: 0;
+  }
+
+  #dungeon-hud.collapsed .dhud-actions:has(#dhud-leave-confirm:not([hidden])) {
+    display: flex;
   }
 
   #dhud-map-name {
