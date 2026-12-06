@@ -331,6 +331,7 @@ import { createQtyStepper, type QtyStepper } from "./qty-stepper";
 import { buyQtyMax, sellQtyMax } from "./shop-qty";
 import { createTapDedupe } from "./tap-dedupe";
 import { createConfirmGuard } from "./confirm-guard";
+import { syncMuteButtonPressed } from "./mute-button";
 import { setGdIcon, setGdText } from "./gd-icon";
 
 // `fmt` từng được xuất từ đây (test `sect.test.ts` nhập động): giữ tên xuất cũ sau khi chuyển sang `ui-util.ts`.
@@ -4830,6 +4831,7 @@ export const ui = {
   updateMuteIcon(muted: boolean) {
     const icon = $("mute-icon");
     if (icon) setGdIcon(icon, muted ? "loa-tat" : "loa");
+    syncMuteButtonPressed(document.getElementById("btn-mute"), muted);
     const muteChk = document.getElementById("set-mute") as HTMLInputElement | null;
     if (muteChk) muteChk.checked = muted;
   },
