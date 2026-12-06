@@ -379,10 +379,17 @@ describe("gd-tulam.css", () => {
     expect(read("./style.css")).toMatch(
       /\n\.duel-hud-clock-icon \.gd-moi \{\n {2}width: 1\.016em;\n {2}height: 1\.692em;\n {2}vertical-align: top;\n\}/,
     );
-    // CHƯA làm, có chủ ý: 📋 ở nút sao chép mã khôi phục bị auth-ui.ts ghi đè chữ ("✓ Đã sao chép" rồi trả chữ cũ) nên thuộc lát do MÃ ghi; ⚠ của huy hiệu
-    // tài khoản giả chỉ hiện ở chế độ giả lập (A chốt bỏ qua)
+    // 📋 ở nút sao chép mã khôi phục: KHÔNG có cặp tĩnh (auth-ui.ts ghi đè chữ của nút), mã dựng cặp lúc nối dây và mỗi lần trả chữ (lát 9, `setupCopyButton`,
+    // ca canh ở auth-copy-btn.test.ts). CHƯA làm, có chủ ý: ⚠ của huy hiệu tài khoản giả chỉ hiện ở chế độ giả lập (A chốt bỏ qua)
     expect(html).toMatch(/class="auth-btn-copy">📋 Sao chép<\/button>/);
-    expect(read("./auth-ui.ts")).toContain('copyBtn.textContent = "✓ Đã sao chép";');
+    expect(read("./auth-ui.ts")).toContain('setGdText(btn, COPY_LABEL, "bang-chep")');
+    // bảng kẹp: kẹp tô đặc + viền bảng và hai dòng, theo màu chữ của nút (chữ tối trên nền vàng), không màu cứng, không nhãn
+    const bk = GD_ICONS["bang-chep"];
+    expect(bk.svg).toMatch(/^<g fill="none" stroke="currentColor"/);
+    expect(bk.svg).not.toMatch(/#[0-9a-f]{3,6}/i);
+    expect(bk.svg.match(/<path /g)).toHaveLength(2);
+    expect(bk.svg.match(/fill="currentColor"/g)).toHaveLength(1);
+    expect("label" in bk).toBe(false);
     expect(html).toMatch(/id="auth-mock-badge"[^>]*>\s*⚠ /);
     // truyền âm: khung chat tự mờ còn 40 % (`#chat.idle`), nét vàng rỗng chìm vào cỏ (B đo 1,9 so với 2,85 của emoji) -> phải là KHỐI trắng đặc viền mực,
     // không dựa vào `currentColor` (đo thật: `quay-giao-dien.mjs --do-mo`)
@@ -500,6 +507,7 @@ describe("gd-tulam.css", () => {
       ["khien", "🛡", "emoji,svg"],
       ["tim", "💚", "emoji,svg"],
       ["keo", "✂", "emoji,svg"],
+      ["bang-chep", "📋", "emoji,svg"],
     ]);
     for (const name of Object.keys(GD_ICONS) as GdIconName[]) {
       const m = PAIR.exec(gdIconHtml(name))!;

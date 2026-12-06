@@ -21,7 +21,7 @@ import {
 import { genderPickHtml, readPendingGender, writePendingGender } from "./gender-pick";
 import { browserPreviewDeps, fillGenderPreviews } from "./gender-preview";
 import { xianxiaMaleEnabled } from "./gfx/body-pack";
-import { setGdIcon } from "./gd-icon";
+import { setGdIcon, setGdText, type GdTextTarget } from "./gd-icon";
 
 export type AuthView =
   "login" | "register" | "recovery" | "character" | "claim" | "forgot" | "legacy";
@@ -124,6 +124,48 @@ export function setupPasswordToggle(inputEl: HTMLInputElement, toggleBtn: HTMLBu
     setGdIcon(toggleBtn, isPass ? "mat-nham" : "mat");
     syncPressed();
   });
+}
+
+/** Chữ nghỉ của nút sao chép mã khôi phục (trùng bản tĩnh ở `index.html`). */
+export const COPY_LABEL = "📋 Sao chép";
+
+/** Những thứ nút sao chép cần từ trình duyệt; test thay bằng bản giả. */
+export interface CopyButtonDeps {
+  write: (text: string) => Promise<void>;
+  later: (fn: () => void, ms: number) => unknown;
+}
+
+/**
+ * Nút "Sao chép" mã khôi phục (G3a-3 lát 9, #1830). Chữ nghỉ "📋 Sao chép" LUÔN ghi bằng `setGdText` (cặp emoji cũ / hình `bang-chep` của bảng): lúc nối dây
+ * (thay chữ trần của `index.html`) VÀ mỗi lần trả chữ sau "✓ Đã sao chép". Trước đây mã lưu `textContent` đang có rồi trả lại sau 2 giây: bấm lần hai trong
+ * 2 giây đó là lưu nhầm "✓ Đã sao chép" và nút kẹt chữ ấy; nay chữ nghỉ là HẰNG, và chỉ lượt bấm MỚI NHẤT được trả chữ (lượt cũ hết hạn không cắt ngang
+ * thông báo của lượt mới).
+ */
+export function setupCopyButton(
+  btn: GdTextTarget & { onclick: unknown },
+  getCode: () => string,
+  deps: CopyButtonDeps = {
+    write: (t) => navigator.clipboard.writeText(t),
+    later: (fn, ms) => setTimeout(fn, ms),
+  },
+): void {
+  let luot = 0;
+  const nghi = () => setGdText(btn, COPY_LABEL, "bang-chep");
+  nghi();
+  btn.onclick = async () => {
+    const code = getCode();
+    if (!code) return;
+    const cua = ++luot;
+    try {
+      await deps.write(code);
+      btn.textContent = "✓ Đã sao chép";
+      deps.later(() => {
+        if (cua === luot) nghi();
+      }, 2000);
+    } catch {
+      btn.textContent = "Không thể copy";
+    }
+  };
 }
 
 function extractJoinErrorMessage(err: any): string {
@@ -359,20 +401,7 @@ export async function initAuthUi(callbacks: AuthUiCallbacks): Promise<void> {
   });
 
   // 6. Màn hình Lưu Mã Khôi Phục
-  const copyBtn = $("auth-copy-code-btn") as HTMLButtonElement;
-  copyBtn.onclick = async () => {
-    if (!currentRecoveryCode) return;
-    try {
-      await navigator.clipboard.writeText(currentRecoveryCode);
-      const oldText = copyBtn.textContent;
-      copyBtn.textContent = "✓ Đã sao chép";
-      setTimeout(() => {
-        copyBtn.textContent = oldText;
-      }, 2000);
-    } catch {
-      copyBtn.textContent = "Không thể copy";
-    }
-  };
+  setupCopyButton($("auth-copy-code-btn") as HTMLButtonElement, () => currentRecoveryCode);
 
   const confirmCb = $("auth-recovery-confirm-cb") as HTMLInputElement;
   const continueBtn = $("auth-recovery-continue-btn") as HTMLButtonElement;

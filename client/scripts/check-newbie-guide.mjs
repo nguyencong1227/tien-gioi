@@ -337,7 +337,7 @@ try {
         `?gd=tulam (lát 6): ${x.sel} còn đúng một cặp emoji cũ (ẩn) + hình tự vẽ đúng khoá, nhãn đúng: ${JSON.stringify(x)}`,
       );
     }
-    // G3a-3 lát 7 + 8 (#1946 và PR thanh trùm): ký hiệu do MÃ ghi (không có sẵn trong index.html). Dựng từng trạng thái bằng đường thật của giao diện (`BossBarDom.update`, `onParty`,
+    // G3a-3 lát 7 + 8 + 9 (#1946, #1950 và PR nút sao chép): ký hiệu do MÃ ghi (không có sẵn trong index.html). Dựng từng trạng thái bằng đường thật của giao diện (`BossBarDom.update`, `onParty`,
     // màn Hoàng Tuyền giả lập) và đọc DOM trong CÙNG một lượt chạy trong trang: vòng cập nhật của cảnh giấu thanh trùm ở khung kế (không có trùm thật)
     const l7 = JSON.parse(
       await evalJs(`(() => {
@@ -384,6 +384,8 @@ try {
         window.__debugLimbo();
         out.khoa = doc([...document.querySelectorAll('#limbo-origin-list .origin-card-cost')].find((e) => e.querySelector('.gd-cu')), '🔒', 'o-khoa', null);
         out.expectDaHoi = '💚 Trùm hồi +' + (4321).toLocaleString('vi-VN');
+        // lát 9: nút sao chép mã khôi phục (màn đang ẩn: không đo hộp): initAuthUi đã đổi chữ trần của index.html thành cặp ngay lúc nối dây
+        out.saoChep = doc(document.getElementById('auth-copy-code-btn'), '📋', 'bang-chep', null);
         return JSON.stringify(out);
       })()`),
     );
@@ -420,6 +422,21 @@ try {
       l7.giapTat.chu === "" && l7.giapTat.con === 0,
       `?gd=tulam (lát 7): hết giáp thì dòng giáp không còn chữ lẫn hình sót: ${JSON.stringify(l7.giapTat)}`,
     );
+    {
+      const x = l7.saoChep;
+      check(
+        !x.loi &&
+          x.chu === "📋 Sao chép" &&
+          x.cu === 1 &&
+          x.moi === 1 &&
+          x.emoji &&
+          x.cuAn &&
+          x.moiHien &&
+          x.khoa &&
+          x.nhan,
+        `?gd=tulam (lát 9): nút sao chép mã khôi phục: chữ giữ nguyên, đúng một cặp emoji cũ (ẩn) + hình bảng kẹp, trang trí: ${JSON.stringify(x)}`,
+      );
+    }
     check(
       l7.soVuongMien === 1,
       `?gd=tulam (lát 7): đội hai người chỉ MỘT vương miện (${l7.soVuongMien})`,
