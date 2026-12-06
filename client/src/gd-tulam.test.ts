@@ -137,8 +137,8 @@ describe("gd-tulam.css", () => {
     const html = read("../index.html");
     const cu = html.match(/class="gd-cu"/g) ?? [];
     const moi = html.match(/class="gd-moi /g) ?? [];
-    // 13 chỗ tĩnh của G3a + 4 chỗ ban đầu của ký hiệu đổi theo trạng thái (G3b: ba nút mắt, một loa)
-    expect(cu.length).toBe(17);
+    // 13 chỗ tĩnh của G3a + 4 chỗ ban đầu của ký hiệu đổi theo trạng thái (G3b: ba nút mắt, một loa) + 4 thẻ hướng dẫn người mới (G3a-3)
+    expect(cu.length).toBe(21);
     expect(moi.length).toBe(cu.length);
     // cặp liền nhau trong CÙNG một phần tử bọc: <span class="gd-cu">emoji</span><svg class="gd-moi ...">
     const pairs = [
@@ -164,7 +164,11 @@ describe("gd-tulam.css", () => {
       "linh-thach",
       "kiem",
       "tong-mon",
+      "di-bo",
       "kiem",
+      "sach",
+      "da-toa",
+      "cuon-thu",
     ]);
     // mọi viên Linh thạch là MỘT hình (chép y hệt, chỉ khác khoảng trắng): tiền tệ không hiện hai kiểu giữa HUD và các bảng
     const gems = pairs
@@ -269,6 +273,30 @@ describe("gd-tulam.css", () => {
     expect(html).toMatch(
       /<span class="sib-badge"\s*><span class="gd-cu">🏯<\/span[\s\S]{0,900}?<\/svg>\s+TÔNG MÔN<\/span/,
     );
+    // thẻ hướng dẫn người mới (G3a-3): năm thẻ, năm hình NÉT theo màu chữ của thẻ (cùng kiểu với hai kiếm chéo đã có ở thẻ thứ hai: không tô màu riêng, không mã màu),
+    // đúng thứ tự thẻ; emoji cũ còn nguyên trong `.gd-cu`; bốn hình mới dùng bề rộng chung 1,25 em của `.gd-moi` (emoji màu), không thêm luật kích thước nào
+    const theMoi = [
+      ...html.matchAll(
+        /<span class="newbie-icon"\s*><span class="gd-cu">([^<]+)<\/span\s*><svg\s+class="gd-moi gd-ico-([a-z-]+)"[^>]*>([\s\S]*?)<\/svg\s*><\/span\s*>/g,
+      ),
+    ];
+    expect(theMoi.map((m) => [m[1], m[2]])).toEqual([
+      ["🚶", "di-bo"],
+      ["⚔", "kiem"],
+      ["📖", "sach"],
+      ["🧘", "da-toa"],
+      ["📜", "cuon-thu"],
+    ]);
+    expect(html.match(/class="newbie-icon"/g)).toHaveLength(5);
+    for (const m of theMoi) {
+      expect(m[3], m[2]).toMatch(/<g fill="none" stroke="currentColor" stroke-linecap="round"/);
+      expect(m[3], m[2]).not.toMatch(/#[0-9a-f]{3,6}/i);
+      // nét không mảnh hơn 1 (ở cỡ 24 px một đơn vị lưới là 1,5 px) và mọi toạ độ nằm trong lưới 16x16
+      for (const w of m[3]!.matchAll(/stroke-width="([\d.]+)"/g))
+        expect(Number(w[1]), m[2]).toBeGreaterThanOrEqual(1);
+    }
+    for (const ten of ["di-bo", "sach", "da-toa", "cuon-thu"])
+      expect(read("./style.css") + CSS, ten).not.toContain(`gd-ico-${ten}`);
     // truyền âm: khung chat tự mờ còn 40 % (`#chat.idle`), nét vàng rỗng chìm vào cỏ (B đo 1,9 so với 2,85 của emoji) -> phải là KHỐI trắng đặc viền mực,
     // không dựa vào `currentColor` (đo thật: `quay-giao-dien.mjs --do-mo`)
     const chat = pairs.find((m) => m[2] === "truyen-am")![4]!;
@@ -744,6 +772,43 @@ describe("gd-tulam.css", () => {
     for (const cls of ["dungeon-end-modal", "outdated-modal"])
       expect(html).toMatch(new RegExp(`class="panel modal-box [^"]*\\b${cls}"`));
     const box = of(boxSel[0]!);
+    // bảng chỉ dẫn người mới tự làm tối màn bằng lớp bóng 100vmax: luật khung thay cả `box-shadow` nên phải kê lại ĐÚNG hai lớp bóng gốc sau nét kép (G3a-3)
+    const nguoiMoi = rules.filter((r) => r.selectors.some((x) => x.includes("newbie-guide-modal")));
+    expect(nguoiMoi.map((r) => r.selectors)).toEqual([
+      [
+        'html.gd-tulam:not([data-form="phone"]) #newbie-guide-modal:not(#settings-modal):not(#keys-modal)',
+      ],
+    ]);
+    // độ ưu tiên: luật khung có hai `:not(#id)` (mỗi cái tính như một id) nên luật kê lại phải có NHIỀU id hơn mới thắng (hai bản đầu viết bằng lớp: đứng sau mà
+    // vẫn thua, đo trong Chrome thật thấy màn vẫn sáng)
+    const soId = (x: string) => (x.match(/#[a-z-]+/g) ?? []).length;
+    expect(soId(boxSel[0]!)).toBe(2);
+    expect(soId(nguoiMoi[0]!.selectors[0]!)).toBeGreaterThan(soId(boxSel[0]!));
+    expect(html).toMatch(/id="newbie-guide-modal"\s+class="panel modal-box /);
+    expect(rules.indexOf(nguoiMoi[0]!)).toBeGreaterThan(
+      rules.findIndex((r) => r.selectors.includes(boxSel[0]!)),
+    );
+    const bongGoc = /\n\.sheet\.newbie-guide-modal \{[^}]*?box-shadow:\s*([^;]+);/
+      .exec(read("./style.css"))![1]!
+      .replace(/\s+/g, " ");
+    expect(bongGoc).toBe("0 0 0 100vmax rgba(0, 0, 0, 0.75), 0 12px 32px rgba(0, 0, 0, 0.85)");
+    expect(nguoiMoi[0]!.decls).toEqual([
+      [
+        "box-shadow",
+        `inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(201, 162, 74, 0.22), ${bongGoc}`,
+      ],
+    ]);
+    expect(
+      box
+        .get("box-shadow")!
+        .startsWith(
+          "inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(201, 162, 74, 0.22), ",
+        ),
+    ).toBe(true);
+    // không bảng nào KHÁC trong khung còn lớp tối 100vmax bị luật khung nuốt (bản cũ đã bị loại khỏi khung)
+    expect(
+      [...read("./style.css").matchAll(/\n(?: {2})?([^\n{]+) \{[^{}]*?100vmax/g)].map((m) => m[1]),
+    ).toEqual([".sheet.outdated-modal", ".sheet.outdated-modal", ".sheet.newbie-guide-modal"]);
     expect(box.has("background")).toBe(false);
     expect(box.has("background-color")).toBe(false);
     expect(box.get("background-repeat")).toBe("no-repeat");
