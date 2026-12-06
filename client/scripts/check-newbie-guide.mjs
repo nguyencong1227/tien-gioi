@@ -5,7 +5,7 @@
 //  - có thẻ "Chiêu Thức" nói quyển học ở Túi đồ (nút Học), phím L U I O và bảng Công pháp, nhãn phím theo phím ĐANG GÁN (đổi phím thì chữ đổi theo);
 //  - Esc / Cách đóng hộp.
 // Ở bốn khung nhìn (1280x720 chuột; 844x390, 390x844, 360x640 CẢM ỨNG THẬT: `Emulation.setTouchEmulationEnabled`, `data-input="touch"`): ở cảm ứng hộp chỉ dẫn / dòng chào nêu NÚT thay vì phím (#690). Có thể chụp ảnh: `--shots <thư mục>`. Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn.
-// Cuối cùng một lượt 1280x720 với `?gd=tulam` (giao diện tự làm, #1830): năm thẻ có đủ cặp emoji cũ / hình tự vẽ và bảng còn lớp tối phủ màn.
+// Cuối cùng một lượt 1280x720 với `?gd=tulam` (giao diện tự làm, #1830; kèm sáu chỗ tĩnh của lát 6): năm thẻ có đủ cặp emoji cũ / hình tự vẽ và bảng còn lớp tối phủ màn.
 //   node client/scripts/check-newbie-guide.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--slow-frame <ms>] [--shots /tmp/tg-b-shots]
 import fs from "node:fs";
 import path from "node:path";
@@ -296,6 +296,47 @@ try {
       /0px 0px 0px 1280px/.test(t.bong),
       `?gd=tulam: bảng vẫn có lớp tối phủ màn (box-shadow lan 1280 px): ${t.bong}`,
     );
+    // G3a-3 lát 6 (#1945): sáu chỗ emoji tĩnh còn lại của index.html. Đọc DOM SAU KHI trò chơi đã chạy (mã ghi `textContent` lên chỗ chứa là cặp mất ngay):
+    // mỗi chỗ còn đúng MỘT emoji cũ (ẩn) + MỘT hình tự vẽ đúng khoá (không ẩn). Phần lớn chỗ chứa đang ẩn ở cảnh này nên so `display` tính được của
+    // chính cặp, không đo hộp
+    const LAT6 = [
+      ["#boss-bar-enrage", "🔥", "lua", null],
+      [".dhud-clock-icon", "⏳", "dong-ho-cat", null],
+      [".duel-hud-clock-icon", "⏱", "dong-ho-bam", null],
+      [".lduyen-total", "☯", "thai-cuc", null],
+      [".reborn-bowl", "🍵", "bat-canh", null],
+      // câu hướng dẫn chạm: hình là thứ duy nhất nói phải chạm vào đâu nên mang nhãn
+      [
+        "#newbie-guide-modal .newbie-card:last-child .guide-touch",
+        "💬",
+        "truyen-am",
+        "nút truyền âm",
+      ],
+    ];
+    const l6 = JSON.parse(
+      await evalJs(`JSON.stringify(${JSON.stringify(LAT6)}.map(([sel, emoji, khoa, nhan]) => {
+        const c = document.querySelector(sel);
+        if (!c) return { sel, loi: 'không thấy chỗ chứa' };
+        const cu = c.querySelectorAll('.gd-cu');
+        const moi = c.querySelectorAll('svg.gd-moi');
+        return {
+          sel,
+          cu: cu.length,
+          moi: moi.length,
+          emoji: cu[0] ? cu[0].textContent === emoji : false,
+          cuAn: cu[0] ? getComputedStyle(cu[0]).display === 'none' : false,
+          moiHien: moi[0] ? getComputedStyle(moi[0]).display !== 'none' : false,
+          khoa: moi[0] ? moi[0].classList.contains('gd-ico-' + khoa) : false,
+          nhan: moi[0] ? (nhan === null ? moi[0].getAttribute('aria-hidden') === 'true' && !moi[0].hasAttribute('aria-label') : moi[0].getAttribute('role') === 'img' && moi[0].getAttribute('aria-label') === nhan) : false,
+        };
+      }))`),
+    );
+    for (const x of l6) {
+      check(
+        !x.loi && x.cu === 1 && x.moi === 1 && x.emoji && x.cuAn && x.moiHien && x.khoa && x.nhan,
+        `?gd=tulam (lát 6): ${x.sel} còn đúng một cặp emoji cũ (ẩn) + hình tự vẽ đúng khoá, nhãn đúng: ${JSON.stringify(x)}`,
+      );
+    }
   }
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
