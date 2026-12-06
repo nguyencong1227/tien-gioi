@@ -331,6 +331,84 @@ describe("gd-tulam.css", () => {
     );
   });
 
+  it("G4: ô túi đồ: ô trống nhận diện bằng lớp `empty` mà ui.ts / sect-tabs.ts bật, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
+    const of = (sel: string) =>
+      new Map(rules.find((r) => r.selectors.length === 1 && r.selectors[0] === sel)!.decls);
+    const EMPTY = "html.gd-tulam .inv-slot.empty";
+    // lớp và biến mà CSS dựa vào phải còn trong mã (bỏ dòng bật lớp ở ui.ts / sect-tabs.ts hay đổi rarity.ts mà quên CSS thì đỏ); KHÔNG bộ chọn nào còn buộc
+    // vào chữ tiếng Việt của aria-label (A chốt ở #1919; lớp do #1924 thêm ở túi đồ và hai lưới kho tông môn)
+    expect(read("./ui.ts")).toContain('btn.classList.toggle("empty", !(s && def));');
+    expect(read("./panels/sect-tabs.ts")).toContain(
+      'btn.classList.toggle("empty", !(slot && def));',
+    );
+    expect(CSS.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/aria-label/);
+    expect(rules.filter((r) => r.selectors.some((x) => x.startsWith(EMPTY)))).toHaveLength(1);
+    expect(read("./rarity.ts")).toContain('el.style.setProperty("--rar", s.color)');
+    // ô trống KHÔNG được sáng hơn ô có đồ (B, #1919): không luật nào của ô trống đặt nền, nên nó dùng chung nền tối của `.inv-slot` ở style.css
+    for (const r of rules)
+      if (r.selectors.includes(EMPTY))
+        expect(r.decls.filter(([k]) => k.startsWith("background"))).toEqual([]);
+    expect(read("./style.css")).toMatch(
+      /\n\.inv-slot \{\n(?: {2}[^\n]*\n)*? {2}background: rgba\(0, 0, 0, 0\.45\);/,
+    );
+    expect(of(`${EMPTY} .slot-icon`).get("box-shadow")).toBe("none");
+    // quầng độ hiếm: mọi ô đọc `--gd-quang` (mặc định trong suốt), CHỈ ô có dấu độ hiếm mới gán nó = `--rar` (bậc thấp nhất không quầng)
+    expect(of("html.gd-tulam .inv-slot").get("box-shadow")).toContain(
+      "var(--gd-quang, transparent)",
+    );
+    expect([...of("html.gd-tulam .inv-slot[data-rbadge]")]).toEqual([["--gd-quang", "var(--rar)"]]);
+    expect(
+      rules.filter((r) => r.decls.some(([k]) => k === "--gd-quang")).map((r) => r.selectors),
+    ).toEqual([["html.gd-tulam .inv-slot[data-rbadge]"]]);
+    expect(read("./rarity.ts")).toMatch(/if \(s\.mark\) el\.dataset\.rbadge = s\.mark;/);
+    expect(CSS.replace(/\/\*[\s\S]*?\*\//g, "")).not.toContain("var(--rar,");
+    const sel = of("html.gd-tulam .inv-slot.selected");
+    // vòng sáng của style.css (`.inv-slot.selected`) phải còn: luật này đè `box-shadow` nên tự chép lại
+    expect(read("./style.css")).toMatch(
+      /\.inv-slot\.selected \{\n {2}box-shadow:\n {4}0 0 0 2px #ffe08a,/,
+    );
+    expect(sel.get("box-shadow")).toMatch(
+      /^0 0 0 2px rgba\(255, 224, 138, 1\), 0 0 12px rgba\(255, 224, 138, 0\.55\),/,
+    );
+    expect(sel.get("box-shadow")).toContain("var(--gd-quang, transparent)");
+    expect(sel.get("background-repeat")).toBe("no-repeat");
+    const n = (v: string) => {
+      let depth = 0,
+        count = 1;
+      for (const ch of v) {
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        else if (ch === "," && depth === 0) count++;
+      }
+      return count;
+    };
+    for (const k of ["background-image", "background-size", "background-position"])
+      expect(n(sel.get(k)!), k).toBe(8);
+    expect(sel.has("background")).toBe(false);
+    // ô đang chọn CÓ dấu độ hiếm: BA góc (dấu ◆ ★ ở góc trên-trái thay góc thứ tư). Luật riêng chỉ đổi `background-size`, hai lớp ĐẦU về 0 và đó đúng là
+    // hai lớp nằm ở góc trên-trái; sáu lớp còn lại y như ô chọn thường
+    const sel3 = of("html.gd-tulam .inv-slot.selected[data-rbadge]");
+    expect([...sel3.keys()]).toEqual(["background-size"]);
+    const layers = (v: string) => v.split(",").map((x) => x.trim());
+    const size4 = layers(sel.get("background-size")!);
+    const size3 = layers(sel3.get("background-size")!);
+    expect(size3.slice(0, 2)).toEqual(["0 0", "0 0"]);
+    expect(size3.slice(2)).toEqual(size4.slice(2));
+    expect(size4.every((x) => x === "7px 2px" || x === "2px 7px")).toBe(true);
+    expect(layers(sel.get("background-position")!).slice(0, 2)).toEqual([
+      "left 2px top 2px",
+      "left 2px top 2px",
+    ]);
+    expect(read("./style.css")).toMatch(
+      /\.inv-slot\[data-rbadge\]::before,[\s\S]{0,400}?top: 2px;\n {2}left: 4px;/,
+    );
+    expect(sel.has("background-color")).toBe(false);
+    // viền theo độ hiếm do mã đặt nội tuyến: không luật nào của ô túi đụng `border-color`
+    for (const r of rules)
+      if (r.selectors.some((x) => x.includes(".inv-slot")))
+        expect(r.decls.some(([k]) => k.startsWith("border-") && k !== "border-radius")).toBe(false);
+  });
+
   it("tiền tố: nhận `html.gd-tulam ` và `html.gd-tulam:not([data-form=...]) `, không nhận bộ chọn lỏng", () => {
     for (const ok of [
       "html.gd-tulam .bar",

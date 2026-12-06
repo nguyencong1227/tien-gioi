@@ -7,7 +7,7 @@
  * `--query "&gd=tulam" --ten -tulam`: chụp bản tự làm (thêm tham số URL, hậu tố tên tệp); mỗi lượt ghi `gd-<khung>-hop<hậu tố>.json` = hộp (x, y, rộng, cao) của ba thanh
  * chỉ số và hai cột HUD để so bố cục trước / sau.
  *
- * Chạy: npm run build -w client && node client/scripts/quay-giao-dien.mjs --out <thư mục> [--bang Inventory,CharModal] [--id outdated-modal] [--trang-thai "#btn-settings"] [--do-mo] [--query "&gd=tulam"] [--ten -tulam]
+ * Chạy: npm run build -w client && node client/scripts/quay-giao-dien.mjs --out <thư mục> [--bang Inventory,CharModal] [--id outdated-modal] [--js "…"] [--re ".inv-slot:nth-child(3)"] [--trang-thai "#btn-settings"] [--do-mo] [--query "&gd=tulam"] [--ten -tulam]
  */
 import http from "node:http";
 import fs from "node:fs";
@@ -148,6 +148,8 @@ try {
   // bảng KHÔNG có hàm `toggle*` (kết thúc bí cảnh / thách đấu, hướng dẫn người mới, bản cũ): mở bằng cách gỡ thuộc tính `hidden` theo id (nội dung có thể trống,
   // đủ để xem khung và nền riêng của bảng); vd `--id dungeon-end-modal,duel-end-modal,newbie-guide-modal,outdated-modal`
   const IDS = argOf("--id", "").split(",").filter(Boolean);
+  const JS = argOf("--js", "");
+  const RE = argOf("--re", "");
   const STATES = argOf("--trang-thai", "").split(",").filter(Boolean);
   const DO_MO = process.argv.includes("--do-mo");
   for (const [ten, w, h, dpr, touch] of [
@@ -171,6 +173,8 @@ try {
       "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__ui)",
     );
     await sleep(1500);
+    // `--js "<biểu thức>"`: chạy trong trang sau khi nạp xong mỗi khung (vd nạp vài món vào túi bằng `window.__ui.onInv(...)` để chụp ô có đồ)
+    if (JS) await evalJs(`(() => { ${JS}; return 1; })()`);
     const env = JSON.parse(
       await evalJs(
         `JSON.stringify({ input: document.documentElement.dataset.input, form: document.documentElement.dataset.form, fine: matchMedia('(pointer: fine)').matches, hover: matchMedia('(hover: hover)').matches })`,
@@ -353,11 +357,30 @@ try {
       const file = `gd-${ten}-${pn.replace(/Modal$/, "").toLowerCase()}${TEN}.png`;
       // hộp của bảng đang mở, tiêu đề, nút đóng và mọi con trực tiếp: trước / sau công tắc phải trùng (G2 chỉ đổi hình, không đổi bố cục)
       const pr = await evalJs(
-        `JSON.stringify([...document.querySelectorAll('.modal-box:not([hidden]), .modal-box:not([hidden]) > *, .modal-box:not([hidden]) .modal-close')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className || e.tagName, r.x, r.y, r.width, r.height].join(' '); }))`,
+        `JSON.stringify([...document.querySelectorAll('.modal-box:not([hidden]), .modal-box:not([hidden]) > *, .modal-box:not([hidden]) .modal-close, .modal-box:not([hidden]) .inv-slot, .modal-box:not([hidden]) .inv-slot > *')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className || e.tagName, r.x, r.y, r.width, r.height].join(' '); }))`,
       );
       fs.appendFileSync(path.join(OUT, `gd-${ten}-hop${TEN}.json`), pn + " " + pr + "\n");
       fs.writeFileSync(path.join(OUT, file), Buffer.from(await snap(), "base64"));
       console.log(`  ${pn} -> ${file}`);
+      // `--re "<bộ chọn>"` (chỉ khung máy tính): bảng nào đang mở có phần tử khớp thì rê chuột thật lên phần tử ĐẦU TIÊN khớp và chụp thêm một tấm `-re`
+      if (!touch && RE) {
+        const c = JSON.parse(
+          await evalJs(
+            `(() => { const b = [...document.querySelectorAll(${JSON.stringify(RE)})].find((e) => e.getClientRects().length); if (!b) return 'null'; const r = b.getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`,
+          ),
+        );
+        if (c) {
+          await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: c[0], y: c[1] });
+          await sleep(250);
+          fs.writeFileSync(
+            path.join(OUT, file.replace(/\.png$/, "-re.png")),
+            Buffer.from(await snap(), "base64"),
+          );
+          console.log(`  ${pn} rê chuột ${RE} -> ${file.replace(/\.png$/, "-re.png")}`);
+          await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 715 });
+          await sleep(150);
+        }
+      }
       await evalJs(`window.__ui['toggle${pn}'](false)`);
       await sleep(300);
     }
