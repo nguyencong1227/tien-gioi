@@ -12,6 +12,16 @@ export function skipHintText(input: string | null | undefined): string {
   return input === "touch" ? "Chạm để hiện hết chữ ▸" : "Enter hoặc nhấp để hiện hết chữ ▸";
 }
 
+/** Động từ chạm vào giao diện theo CÁCH NHẬP: cảm ứng "Chạm", chuột / bàn phím / thiếu / lạ "Nhấp" (chơi thử người mới 06/12: PC vẫn đọc "Chạm vào một nhiệm vụ..."). */
+export function tapVerb(input: string | null | undefined): "Chạm" | "Nhấp" {
+  return input === "touch" ? "Chạm" : "Nhấp";
+}
+
+/** Gợi ý khi rê chuột lên thân hộp thoại (thuộc tính `title`): cùng quy tắc với `skipHintText`. */
+export function skipTitleText(input: string | null | undefined): string {
+  return `${tapVerb(input)} để tua nhanh chữ`;
+}
+
 export interface OptionTag {
   text: string;
   /** Màu chữ: vàng cho thẻ thường, đỏ nhạt khi lựa chọn bị khoá */
