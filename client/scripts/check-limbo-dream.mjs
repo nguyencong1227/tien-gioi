@@ -2,7 +2,7 @@
 // Kiểm "giấc mơ bến sông" ở màn Hoàng Tuyền (#1464 lát 2) bằng Chrome THẬT qua CDP ở chế độ giả lập `?duel=mock&debug=1` (KHÔNG cần máy chủ trò chơi):
 // ngoài Hoàng Tuyền dòng ẩn; kiếp 1 khép lại thì hiện ĐÚNG lời trong `limbo-dream.ts`, chữ nghiêng, nằm giữa "Kiếp thứ 1 khép lại" và bảng tóm tắt, không
 // tràn ngang hộp; kiếp 2 trở đi ẩn và xoá chữ (màn dùng lại giữa các lần vào); mua thêm (`updateSoul`, vẽ lại) giữ nguyên dòng; 0 lỗi trang. Năm khung nhìn
-// (máy tính 1280x720 / 1920x1080, điện thoại dọc 360x640, ngang 640x360, máy tính bảng 768x1024). Có thể chụp ảnh: `--shots <thư mục>`.
+// (máy tính 1280x720 / 1920x1080, điện thoại dọc 360x640, ngang 640x360 và 568x320 (nhỏ nhất), máy tính bảng 768x1024). Có thể chụp ảnh: `--shots <thư mục>`.
 // Mặc định phục vụ `client/dist` bằng máy chủ tĩnh của script (chạy `npm run build -w client` trước); `--url` để dùng client đang chạy sẵn.
 //   node client/scripts/check-limbo-dream.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shots /tmp/tg-b-shots] [--slow-frame <ms>]
 import http from "node:http";
@@ -78,6 +78,7 @@ const VIEWPORTS = [
   { name: "360x640", w: 360, h: 640, mobile: true },
   { name: "640x360", w: 640, h: 360, mobile: true },
   { name: "768x1024", w: 768, h: 1024, mobile: true },
+  { name: "568x320", w: 568, h: 320, mobile: true },
 ];
 const LIMBO = (kiep) => ({
   summary: { kiep, realm: 1, tier: 3, minutes: 42, kills: 120, bossKills: 2, gain: 35 },

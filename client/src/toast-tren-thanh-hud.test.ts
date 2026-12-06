@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 // Dòng báo `#toast` phải nằm TRÊN các thanh HUD đầu màn (thanh máu trùm, banner trùm thế giới, HUD phục kích): ở điện thoại ngang thanh trùm chiếm 8-109 px còn dòng báo hiện ở 16 % chiều cao
 // (55-100 px), nên nằm TRỌN dưới thanh và suốt trận đánh trùm mọi thông báo biến mất (đo 65 / 65 điểm bị che ở 568x320 và 844x390). Hành vi thật được đo trong Chrome bởi `check-boss-bar.mjs`
-// (`elementFromPoint`, 5 khung nhìn); test này canh NGUỒN để ai nâng z-index của một thanh cũng phải nâng dòng báo theo mà không cần Chrome. KHÔNG dựa vào thứ tự DOM khi z-index bằng nhau.
+// (`elementFromPoint`, 6 khung nhìn); test này canh NGUỒN để ai nâng z-index của một thanh cũng phải nâng dòng báo theo mà không cần Chrome. KHÔNG dựa vào thứ tự DOM khi z-index bằng nhau.
 describe("dòng báo nằm trên các thanh HUD đầu màn", () => {
   const css = readFileSync(new URL("./style.css", import.meta.url), "utf-8");
   /** Mọi z-index của các khối có MỘT bộ chọn (trong danh sách phân cách bằng dấu phẩy) tận cùng bằng `sel` (kể cả khối trong `@media`, kể cả `body.x .boss-bar`). */

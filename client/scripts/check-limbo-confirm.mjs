@@ -1,7 +1,7 @@
 /* global console, Buffer */
 /**
  * Kiểm hộp xác nhận ở màn HOÀNG TUYỀN (issue #779, docs/RA_SOAT_THAO_TAC.md hàng 11, 12; `act-confirm.ts`: `unlockPlan` / `rebirthPlan`) trong Chrome THẬT, chế độ mock (`?duel=mock&debug=1`,
- * `window.__debugLimbo`; không cần máy chủ / Vite), 5 khung nhìn:
+ * `window.__debugLimbo`; không cần máy chủ / Vite), 6 khung nhìn (có 568x320):
  *
  *   npm run build -w client && node client/scripts/check-limbo-confirm.mjs [--shots <thư mục>] [--vp <khung>] [--slow-frame <ms>]
  *
@@ -33,13 +33,14 @@ const __filename = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(__filename), "../..");
 const DIST = path.join(REPO, "client/dist");
 
-/** Năm khung nhìn như `check-forge-shop.mjs`; máy tính đứng đầu (Chrome headless không tắt được giả lập cảm ứng trong cùng phiên). */
+/** Sáu khung nhìn (năm khung của `check-forge-shop.mjs` + 568x320, điện thoại ngang nhỏ nhất); máy tính đứng đầu (Chrome headless không tắt được giả lập cảm ứng trong cùng phiên). */
 export const VIEWPORTS = [
   { name: "1280x720", w: 1280, h: 720, dpr: 1, mobile: false },
   { name: "768x1024", w: 768, h: 1024, dpr: 2, mobile: true },
   { name: "844x390", w: 844, h: 390, dpr: 2, mobile: true },
   { name: "390x844", w: 390, h: 844, dpr: 2, mobile: true },
   { name: "360x640", w: 360, h: 640, dpr: 2, mobile: true },
+  { name: "568x320", w: 568, h: 320, dpr: 2, mobile: true },
 ];
 
 export const MIN_TAP_PX = 44;

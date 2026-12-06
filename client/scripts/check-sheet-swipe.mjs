@@ -147,6 +147,7 @@ try {
   const VPS = [
     { name: "390x844", w: 390, h: 844, form: "phone", orient: "portrait", panels: PANELS },
     { name: "844x390", w: 844, h: 390, form: "phone", orient: "landscape", panels: PANELS },
+    { name: "568x320", w: 568, h: 320, form: "phone", orient: "landscape", panels: PANELS },
     {
       name: "360x640",
       w: 360,
