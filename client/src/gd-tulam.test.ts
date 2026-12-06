@@ -875,6 +875,14 @@ describe("gd-tulam.css", () => {
     expect(base).toMatch(/\n\.sk \{[^}]*color: var\(--paper\);/);
     const mo = Number(/\n\.sk small \{[^}]*opacity: ([\d.]+);/.exec(base)![1]);
     expect(mo).toBe(0.85);
+    // ... và bản tự làm KHÔNG đè màu / độ mờ của nhãn (tỉ số dưới đây tính với đúng 0,85 đó: hạ độ mờ chữ ở bất kỳ tệp nào thì ca này đỏ)
+    for (const r of rules)
+      if (r.selectors.some((x) => /\.sk\b.*\bsmall\b/.test(x) || /\.sk(\.on)?$/.test(x)))
+        expect(
+          r.decls.filter(([k]) => k === "opacity" || k === "color"),
+          r.selectors.join(),
+        ).toEqual([]);
+    expect(base.match(/\n\.sk[^{\n]*small[^{\n]*\{[^}]*opacity:/g)).toHaveLength(1);
     const paper = cssVar("paper");
     const chuTren = (nen: Rgb) => contrast(compositeOver([...paper, mo], nen), nen);
     // bản đang dùng: đĩa vàng TRONG SUỐT, cảnh xuyên qua
