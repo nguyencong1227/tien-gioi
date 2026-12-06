@@ -711,6 +711,10 @@ async function main() {
         st.textContent = "#toast, #toast *, .boss-bar, .boss-bar * { pointer-events: auto !important }";
         document.head.append(st);
         try {
+          // tự kiểm phép đo: khi CHƯA có dòng báo, điểm giữa thanh trùm phải trả về chính thanh trùm (thiếu pointer-events auto cho thanh thì nó bị bỏ qua và ca này xanh giả)
+          const bb0 = document.getElementById("boss-bar").getBoundingClientRect();
+          const mid = document.elementFromPoint(bb0.left + bb0.width / 2, bb0.top + bb0.height / 2);
+          const barHit = Boolean(mid && document.getElementById("boss-bar").contains(mid));
           window.__ui.toast({ text: "Nhặt được: Linh thạch x12 và Đan dược hồi phục", tone: "info" });
           const p = document.querySelector("#toast p:last-child");
           const r = p.getBoundingClientRect();
@@ -724,12 +728,12 @@ async function main() {
           }
           p.remove();
           const bb = document.getElementById("boss-bar").getBoundingClientRect();
-          return { n, hid, top: Math.round(r.top), bottom: Math.round(r.bottom), barTop: Math.round(bb.top), barBottom: Math.round(bb.bottom), bar: !document.getElementById("boss-bar").hidden };
+          return { barHit, n, hid, top: Math.round(r.top), bottom: Math.round(r.bottom), barTop: Math.round(bb.top), barBottom: Math.round(bb.bottom), bar: !document.getElementById("boss-bar").hidden };
         } finally { st.remove(); }
       })()`);
       check(
-        tov.bar && tov.n >= 40 && tov.hid === 0,
-        `dòng báo không bị thanh trùm che: ${tov.n - tov.hid} / ${tov.n} điểm thấy được (dòng báo ${tov.top}-${tov.bottom} px, thanh trùm ${tov.barTop}-${tov.barBottom} px)`,
+        tov.bar && tov.barHit && tov.n >= 40 && tov.hid === 0,
+        `dòng báo không bị thanh trùm che: ${tov.n - tov.hid} / ${tov.n} điểm thấy được (dòng báo ${tov.top}-${tov.bottom} px, thanh trùm ${tov.barTop}-${tov.barBottom} px; phép đo thấy được thanh: ${tov.barHit})`,
       );
       if (shotsDir) {
         await fx({ kind: "bossCast", by: "m1", x: 0, y: 0, ability: "cuon_minh", ms: 5000 });
