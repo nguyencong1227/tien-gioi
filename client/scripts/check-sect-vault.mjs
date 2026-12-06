@@ -30,11 +30,12 @@ const __filename = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(__filename), "../..");
 const DIST = path.join(REPO, "client/dist");
 
-/** Năm khung nhìn như `check-forge-shop.mjs`; máy tính đứng đầu (Chrome headless không tắt được giả lập cảm ứng trong cùng phiên). */
+/** Sáu khung nhìn: năm như `check-forge-shop.mjs` + 568x320 (điện thoại nằm ngang nhỏ nhất, cao ~ một Safari nằm ngang có thanh địa chỉ: vùng cuộn của bảng chỉ còn 161 px); máy tính đứng đầu (Chrome headless không tắt được giả lập cảm ứng trong cùng phiên). */
 export const VIEWPORTS = [
   { name: "1280x720", w: 1280, h: 720, dpr: 1, mobile: false },
   { name: "768x1024", w: 768, h: 1024, dpr: 2, mobile: true },
   { name: "844x390", w: 844, h: 390, dpr: 2, mobile: true },
+  { name: "568x320", w: 568, h: 320, dpr: 2, mobile: true },
   { name: "390x844", w: 390, h: 844, dpr: 2, mobile: true },
   { name: "360x640", w: 360, h: 640, dpr: 2, mobile: true },
 ];
@@ -374,6 +375,21 @@ async function main() {
       check(s.vaultCells === 40, `lưới kho có 40 ô (${s.vaultCells})`);
       check(s.bagCells > 0, `lưới túi có ô (${s.bagCells})`);
       check(s.count === "(3 / 40 ô)", `đếm ô dùng: "${s.count}"`);
+      // Lớp `empty` (G4, #1919): CSS nhận ô trống bằng lớp thay vì chữ aria-label; hai lưới dùng chung `.inv-slot`, nên lớp có đúng khi và chỉ khi nhãn là "Ô trống"
+      const emp = await evalJs(`(() => {
+        const q = (id) => [...document.querySelectorAll("#" + id + " .inv-slot")];
+        const same = (a) => a.every((e) => e.classList.contains("empty") === (e.getAttribute("aria-label") === "Ô trống"));
+        const g = q("sect-vault-grid"), b = q("sect-vault-bag");
+        return { gEmpty: g.filter((e) => e.classList.contains("empty")).length, gSame: same(g), bEmpty: b.filter((e) => e.classList.contains("empty")).length, bN: b.length, bSame: same(b) };
+      })()`);
+      check(
+        emp.gEmpty === 37 && emp.gSame,
+        `kho: 37 / 40 ô mang lớp empty, đúng khi và chỉ khi nhãn "Ô trống" (${emp.gEmpty}, ${emp.gSame})`,
+      );
+      check(
+        emp.bSame && emp.bEmpty > 0 && emp.bEmpty < emp.bN,
+        `túi (trong tab Kho): lớp empty đúng khi và chỉ khi nhãn "Ô trống" (${emp.bEmpty} / ${emp.bN}, ${emp.bSame})`,
+      );
       // M8: số ô kho theo cấp tông (`SectVaultView.unlocked`): chỉ vẽ ô ĐÃ MỞ + ghi chú ô còn khoá; cấp 1 giữ nguyên 40 ô
       for (const [n, note] of [
         [50, /Còn 30 ô chưa mở.*cấp tông 3/],
@@ -410,7 +426,9 @@ async function main() {
       })()`);
       check(!geo.over && !geo.pageOver, "không tràn ngang");
       check(!geo.han, "không có chữ Hán trong tab");
-      const cell = await center(slotSel("vault", 0));
+      // Vùng cuộn thấp (điện thoại nằm ngang) có thanh hành động dính đáy che điểm GIỮA vùng nhìn: như `tapSel`, thử lại với ô ở ĐẦU vùng cuộn (nơi thanh không tới)
+      let cell = await center(slotSel("vault", 0));
+      if (!cell || !cell.hit) cell = await center(slotSel("vault", 0), 0, "start");
       check(
         cell && cell.hit && (!vp.mobile || (cell.w >= MIN_TAP_PX && cell.h >= MIN_TAP_PX)),
         `ô kho bấm được, không bị che (${Math.round(cell.w)}x${Math.round(cell.h)})`,
@@ -438,6 +456,18 @@ async function main() {
       check(s.act === "Rút" && !s.actDisabled && s.why === "", `nút "Rút" bấm được (${s.act})`);
       check(s.selText === "Trong kho: Hồi Huyết Đan (có 20)", `món đang chọn: "${s.selText}"`);
       check(!s.qtyHidden && s.qty === "1", "có bộ chỉnh số lượng, bắt đầu từ 1");
+      // Điện thoại NẰM NGANG: thanh hành động (dính đáy) khi đã chọn món không được chiếm quá 70 % vùng cuộn của bảng: trước đây ~215 px trong vùng 161-231 px che gần hết lưới ô và cắt mất nửa trên (tên món + bộ chỉnh số)
+      if (vp.mobile && vp.w > vp.h) {
+        const fit = await evalJs(`(() => {
+          const bar = document.getElementById("sect-vault-actions").getBoundingClientRect();
+          const sc = document.getElementById("sect-view-detail").getBoundingClientRect();
+          return { barH: Math.round(bar.height), scH: Math.round(sc.height) };
+        })()`);
+        check(
+          fit.barH <= fit.scH * 0.7,
+          `nằm ngang: thanh hành động ${fit.barH} px <= 70 % vùng cuộn ${fit.scH} px (còn thấy lưới ô)`,
+        );
+      }
       await shot("chon-rut");
 
       console.log(
