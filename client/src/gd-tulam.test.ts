@@ -1210,7 +1210,7 @@ describe("gd-tulam.css", () => {
       .flatMap((r) => r.selectors.map((x) => /(\.[a-z-]+)$/.exec(x)![1]!));
     expect([...daDoi].sort()).toEqual([...conBo].sort());
     // khối @media điện thoại của style.css không bo lại lớp nào của màn này
-    for (const m of base.matchAll(/\n  (\.(?:limbo|stone|origin|relic)[a-z-]*) \{([^}]*)\}/g))
+    for (const m of base.matchAll(/\n {2}(\.(?:limbo|stone|origin|relic)[a-z-]*) \{([^}]*)\}/g))
       expect(m[2], m[1]).not.toContain("border-radius");
     // không mã màu tím nào của style.css bị chép sang tệp này
     const khoiCss = CSS.slice(CSS.indexOf("G6 (mẫu 3)")).replace(/\/\*[\s\S]*?\*\//g, "");
