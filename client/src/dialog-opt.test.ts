@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { optionTag, skipHintText } from "./dialog-opt";
 
@@ -34,5 +35,20 @@ describe("optionTag: thẻ phụ dưới nhãn lựa chọn", () => {
     expect(optionTag("shop", "Xem hàng")?.text).toBe("Cửa hàng");
     expect(optionTag("trade", "Đổi 5 Lông thỏ lấy 1 Hồi Huyết Đan")).toBeNull();
     expect(optionTag("close", "Rời đi")).toBeNull();
+  });
+});
+
+describe("thẻ chức danh NPC ở đầu hộp thoại (.dlg-badge)", () => {
+  // Chơi thử người mới 06/12, điện thoại 390 px: tên dài ("Lâm Thanh Tùng") + chân dung + nút đóng hết chỗ, thẻ inline bị ngắt đôi ("Trưởng" ở dòng tên, "trấn" rớt xuống dòng dưới, mỗi mảnh một nền)
+  const css = readFileSync(new URL("./style.css", import.meta.url), "utf-8");
+  const rule = /\n\.dlg-badge \{([^}]*)\}/.exec(css)?.[1] ?? "";
+
+  it("không bị ngắt đôi giữa hai dòng: inline-block (một khối), hết chỗ thì cả thẻ xuống dòng", () => {
+    expect(rule, "thiếu luật .dlg-badge").not.toBe("");
+    expect(rule).toMatch(/display:\s*inline-block/);
+  });
+
+  it("KHÔNG nowrap: ở 320 px thẻ 'Trạm trưởng Vọng Sương' (184 px) tràn đè nút Đóng 28 px; để thẻ tự gói chữ trong khối", () => {
+    expect(rule).not.toMatch(/white-space:\s*nowrap/);
   });
 });
