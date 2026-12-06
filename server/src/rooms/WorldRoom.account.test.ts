@@ -13,6 +13,7 @@ import {
   JOIN_BAD_TOKEN,
   JOIN_NEED_CHARACTER,
   JOIN_WRONG_MAP,
+  NET_BEAT_MS,
   newSoul,
   parseWrongMap,
   roomNameOf,
@@ -244,6 +245,26 @@ describe("vào phòng bằng token", () => {
     expect(e.code).toBe(409);
     expect(e.message).toContain("đang ở trong game");
   });
+
+  it("phiên cũ IM LẶNG (socket còn mở, #1907): chính chủ (cùng tài khoản) vào lại được, phiên cũ bị đóng mã 4409, chỉ còn một nhân vật của tài khoản", async () => {
+    const a = await account("Im Lang Tai Khoa");
+    const first = await joinWith({ token: a.token, beatMs: NET_BEAT_MS });
+    const sid1 = first.room.sessionId;
+    let code = 0;
+    first.room.onLeave((c) => (code = c));
+    // còn nghe thấy tin: vẫn 409
+    expect((await joinError({ token: a.token })).code).toBe(409);
+    // ngừng gửi tin, socket vẫn mở: sau 3 giây là hồn lìa xác
+    await waitFor(() => worldOf(first.room).ctrl.get(sid1)?.silent === true, 6000);
+    expect(first.room.connection.isOpen).toBe(true);
+    const second = await joinWith({ token: a.token, beatMs: NET_BEAT_MS });
+    expect(second.me().name).toBe("Im Lang Tai Khoa");
+    await waitFor(() => code === 4409, 3000);
+    const w = worldOf(second.room);
+    expect(w.ghosts.has(sid1)).toBe(false);
+    expect(w.ctrl.has(sid1)).toBe(false);
+    expect([...w.ctrl.values()].filter((c) => c.identity.accountId === a.id)).toHaveLength(1);
+  }, 20_000);
 
   it("rớt mạng rồi đăng nhập lại (mất token nối lại): chính chủ huỷ chờ và vào được, chỉ còn một nhân vật của tài khoản", async () => {
     const a = await account("Hoi Lai Nguoi");
