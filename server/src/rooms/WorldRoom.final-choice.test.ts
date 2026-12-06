@@ -280,7 +280,12 @@ describe("lựa chọn cuối qua phòng thật", () => {
     choose(h, "mo_ra");
     await until(() => countOf(h, "an_mo_ra") === 1, 4000, "món kỷ niệm vào túi");
     expect(countOf(h, "an_phong_tiep") + countOf(h, "an_dung_nhin")).toBe(0);
-    expect(h.toasts.some((t) => t.tone === "good" && t.text.includes("Ấn Mở Ra"))).toBe(true);
+    // món vào túi (đọc bên máy chủ) xảy ra TRƯỚC khi toast tới client qua mạng: chờ toast theo điều kiện, không khẳng định ngay (chập chờn ở CI chậm, 06/12)
+    await until(
+      () => h.toasts.some((t) => t.tone === "good" && t.text.includes("Ấn Mở Ra")),
+      4000,
+      "toast nhận món kỷ niệm",
+    );
     const ev = audits
       .map((l) => JSON.parse(l) as Record<string, unknown>)
       .find((e) => e.ev === "story.final_choice");
