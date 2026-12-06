@@ -331,7 +331,7 @@ import { createQtyStepper, type QtyStepper } from "./qty-stepper";
 import { buyQtyMax, sellQtyMax } from "./shop-qty";
 import { createTapDedupe } from "./tap-dedupe";
 import { createConfirmGuard } from "./confirm-guard";
-import { setGdIcon } from "./gd-icon";
+import { setGdIcon, setGdText } from "./gd-icon";
 
 // `fmt` từng được xuất từ đây (test `sect.test.ts` nhập động): giữ tên xuất cũ sau khi chuyển sang `ui-util.ts`.
 export { fmt };
@@ -1999,7 +1999,7 @@ function showCoinGainFeed(amount: number) {
 
   const icon = document.createElement("i");
   icon.className = "coin-icon";
-  icon.textContent = "💎";
+  setGdIcon(icon, "linh-thach");
   icon.style.fontStyle = "normal";
 
   const text = document.createElement("span");
@@ -2246,7 +2246,7 @@ function showQuestReward(view: QuestRewardView, questId: string) {
     } else if (line.kind === "exp") {
       ico.textContent = "✦";
     } else if (line.kind === "coin") {
-      ico.textContent = "💎";
+      setGdIcon(ico, "linh-thach");
     }
     row.append(ico, text);
     list.append(row);
@@ -2968,7 +2968,7 @@ function renderShopBuyImpl() {
 
     const priceTag = document.createElement("span");
     priceTag.className = "shop-price-tag";
-    priceTag.textContent = `${unitPrice} 💎 / cái`;
+    setGdText(priceTag, `${unitPrice} 💎 / cái`, "linh-thach");
 
     nameRow.append(name, priceTag);
 
@@ -3012,7 +3012,11 @@ function renderShopBuyImpl() {
       const total = unitPrice * q;
       const canAfford = currentCoin >= total;
       buyBtn.disabled = !canAfford;
-      buyBtnText.textContent = canAfford ? `Mua (${total} 💎)` : `Thiếu ${total - currentCoin} 💎`;
+      setGdText(
+        buyBtnText,
+        canAfford ? `Mua (${total} 💎)` : `Thiếu ${total - currentCoin} 💎`,
+        "linh-thach",
+      );
     };
     refreshBuyBtn();
 
@@ -3085,7 +3089,7 @@ function renderShopSellImpl() {
 
     const priceTag = document.createElement("span");
     priceTag.className = "shop-price-tag";
-    priceTag.textContent = canSell ? `Thu mua: ${unitPrice} 💎 / cái` : "Không thể bán";
+    setGdText(priceTag, canSell ? `Thu mua: ${unitPrice} 💎 / cái` : "Không thể bán", "linh-thach");
 
     nameRow.append(name, priceTag);
 
@@ -3125,7 +3129,11 @@ function renderShopSellImpl() {
       const refreshSellBtn = () => {
         const q = qtyStepper.getQty();
         sellBtn.disabled = q === null;
-        sellBtnText.textContent = q === null ? "Nhập số lượng" : `Bán (+${unitPrice * q} 💎)`;
+        setGdText(
+          sellBtnText,
+          q === null ? "Nhập số lượng" : `Bán (+${unitPrice * q} 💎)`,
+          "linh-thach",
+        );
       };
       refreshSellBtn();
 
@@ -6535,7 +6543,7 @@ export const ui = {
 
       const coinEl = $("dend-reward-coin");
       if (coinEl) {
-        coinEl.textContent = `+${msg.reward.coin} ${CURRENCY_NAME} 💎`;
+        setGdText(coinEl, `+${msg.reward.coin} ${CURRENCY_NAME} 💎`, "linh-thach");
       }
 
       const itemsEl = $("dend-reward-items");
@@ -6758,7 +6766,7 @@ export const ui = {
     const sealEl = $("duend-seal");
     if (sealEl) {
       sealEl.className = `duend-seal ${msg.result}`;
-      sealEl.textContent = "⚔";
+      setGdIcon(sealEl, "kiem");
     }
 
     const titleEl = $("duend-title");

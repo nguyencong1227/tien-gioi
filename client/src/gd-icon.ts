@@ -40,17 +40,50 @@ export const GD_ICONS = {
       NET +
       '<path d="M1.6 6.8c1.7 2.5 3.9 3.7 6.4 3.7s4.7-1.2 6.4-3.7" stroke-width="1.4" /><path d="M4.1 9.9l-1 1.9M8 10.7v2.1M11.9 9.9l1 1.9" stroke-width="1.2" /></g>',
   },
+  // Linh thạch (G3a): viên đá lam có vạch cắt, màu riêng của tiền tệ (không theo màu chữ). CÓ `label`: ở nhãn giá hình là ĐƠN VỊ ("Mua (12 💎)"), emoji cũ bị ẩn
+  // khi bật bản tự làm nên hình phải tự mang nghĩa cho trình đọc màn hình
+  "linh-thach": {
+    emoji: "💎",
+    label: "Linh thạch",
+    svg: '<path d="M4.4 1.2h7.2l3.8 4.6L8 15.2.6 5.8Z" fill="#5fb8e0" stroke="#0b0a08" stroke-width="1" stroke-linejoin="round" /><path d="M1.4 5.8h13.2M4.8 1.6l1 4.2L8 14.4l2.2-8.6 1-4.2" fill="none" stroke="#e2f6ff" stroke-width=".9" stroke-linejoin="round" opacity=".9" />',
+  },
+  // hai kiếm chéo (G3a-2): ấn kết thúc thách đấu
+  kiem: {
+    emoji: "⚔",
+    svg: '<g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M2.6 2.4l8.6 8.8M13.4 2.4l-8.6 8.8" stroke-width="1.7" /><path d="M9.3 13.1l3.8-3.9M6.7 13.1L2.9 9.2" stroke-width="1.5" /><path d="M11.7 11.7l2 2M4.3 11.7l-2 2" stroke-width="1.9" /></g>',
+  },
 } as const;
 
 export type GdIconName = keyof typeof GD_ICONS;
 
-/** Hàm thuần: mã HTML của cặp emoji cũ / hình mới của MỘT khoá trong bảng. */
+/** Hàm thuần: mã HTML của cặp emoji cũ / hình mới của MỘT khoá trong bảng. Khoá có `label` thì hình là `role="img"` mang tên đó, không thì hình trang trí. */
 export function gdIconHtml(name: GdIconName): string {
   const ico = GD_ICONS[name];
-  return `<span class="gd-cu">${ico.emoji}</span><svg class="gd-moi gd-ico-${name}" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ico.svg}</svg>`;
+  const a11y = "label" in ico ? `role="img" aria-label="${ico.label}"` : 'aria-hidden="true"';
+  return `<span class="gd-cu">${ico.emoji}</span><svg class="gd-moi gd-ico-${name}" viewBox="0 0 16 16" ${a11y} focusable="false">${ico.svg}</svg>`;
 }
 
 /** Thay nội dung của `el` bằng cặp emoji cũ / hình mới (dùng thay cho `el.textContent = emoji`). */
 export function setGdIcon(el: { innerHTML: string }, name: GdIconName): void {
   el.innerHTML = gdIconHtml(name);
+}
+
+/** Phần tử nhận chữ kèm ký hiệu: đủ ba thao tác của `Element` mà `setGdText` dùng. */
+export interface GdTextTarget {
+  textContent: string | null;
+  append(text: string): void;
+  insertAdjacentHTML(position: "beforeend", html: string): void;
+}
+
+/**
+ * Ghi câu có ký hiệu (vd `Mua (12 💎)`) vào `el` thay cho `el.textContent = text`. Chữ / số ĐỘNG đi vào bằng `textContent` / `append` (nút văn bản, KHÔNG qua bộ
+ * phân tích HTML); chỉ mỗi chỗ emoji của khoá `name` trong câu được thay bằng cặp cũ / mới dựng từ bảng hằng. `textContent` của `el` sau khi ghi == `text`.
+ */
+export function setGdText(el: GdTextTarget, text: string, name: GdIconName): void {
+  const parts = text.split(GD_ICONS[name].emoji);
+  el.textContent = parts[0]!;
+  for (let i = 1; i < parts.length; i++) {
+    el.insertAdjacentHTML("beforeend", gdIconHtml(name));
+    if (parts[i]) el.append(parts[i]!);
+  }
 }
