@@ -192,9 +192,10 @@ html.gd-tulam .inv-slot[data-rbadge] {
 }
 
 /* ô TRỐNG: chỉ bỏ "vòng tròn" (bóng trong của chỗ để hình) để lưới trống không thành một bảng chấm. NỀN GIỮ NGUYÊN của style.css: bản nháp đầu đặt nền giấy
-   4,5 % làm 18 ô trống của túi người mới SÁNG hơn 6 ô có đồ, mắt bị kéo về phần trống (B chọn ở #1919); ô trống không được sáng hơn ô có đồ */
+   4,5 % làm 18 ô trống của túi người mới SÁNG hơn 6 ô có đồ, mắt bị kéo về phần trống (B chọn ở #1919); ô trống không được sáng hơn ô có đồ.
+   Nhận ô trống bằng LỚP `empty` (ui.ts + sect-tabs.ts bật / tắt, #1924), không buộc vào chữ tiếng Việt của aria-label */
 
-html.gd-tulam .inv-slot[aria-label="Ô trống"] .slot-icon {
+html.gd-tulam .inv-slot.empty .slot-icon {
   box-shadow: none;
 }
 

@@ -311,12 +311,18 @@ describe("gd-tulam.css", () => {
     );
   });
 
-  it("G4: ô túi đồ: ô trống nhận diện bằng đúng nhãn mà ui.ts đặt, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
+  it("G4: ô túi đồ: ô trống nhận diện bằng lớp `empty` mà ui.ts / sect-tabs.ts bật, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
     const of = (sel: string) =>
       new Map(rules.find((r) => r.selectors.length === 1 && r.selectors[0] === sel)!.decls);
-    const EMPTY = 'html.gd-tulam .inv-slot[aria-label="Ô trống"]';
-    // nhãn và biến mà CSS dựa vào phải còn trong mã (đổi chữ ở ui.ts / rarity.ts mà quên CSS thì đỏ)
-    expect(read("./ui.ts")).toContain('btn.setAttribute("aria-label", "Ô trống")');
+    const EMPTY = "html.gd-tulam .inv-slot.empty";
+    // lớp và biến mà CSS dựa vào phải còn trong mã (bỏ dòng bật lớp ở ui.ts / sect-tabs.ts hay đổi rarity.ts mà quên CSS thì đỏ); KHÔNG bộ chọn nào còn buộc
+    // vào chữ tiếng Việt của aria-label (A chốt ở #1919; lớp do #1924 thêm ở túi đồ và hai lưới kho tông môn)
+    expect(read("./ui.ts")).toContain('btn.classList.toggle("empty", !(s && def));');
+    expect(read("./panels/sect-tabs.ts")).toContain(
+      'btn.classList.toggle("empty", !(slot && def));',
+    );
+    expect(CSS.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/aria-label/);
+    expect(rules.filter((r) => r.selectors.some((x) => x.startsWith(EMPTY)))).toHaveLength(1);
     expect(read("./rarity.ts")).toContain('el.style.setProperty("--rar", s.color)');
     // ô trống KHÔNG được sáng hơn ô có đồ (B, #1919): không luật nào của ô trống đặt nền, nên nó dùng chung nền tối của `.inv-slot` ở style.css
     for (const r of rules)
