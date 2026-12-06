@@ -289,6 +289,22 @@ html.gd-tulam .sk.slot.k-ready {
     inset 0 0 0 2px rgba(255, 224, 138, 0.5);
 }
 
+/* nút SẴN SÀNG (`.sk.ready`: Đột phá, nút tròn) chạy hoạt ảnh `pulse` của style.css trên `box-shadow`. Bóng `inset` không nội suy được với bóng ngoài của khung
+   hình nên nét kép bằng bóng sẽ BẬT / TẮT giật giữa nhịp: ở nút này vẽ nét kép bằng nền (vòng đồng tâm sát mép) và trả `box-shadow` về không, để nhịp sáng
+   chạy mượt y như bản đang dùng */
+html.gd-tulam .sk.ready {
+  box-shadow: none;
+  background-image:
+    radial-gradient(
+      closest-side,
+      rgba(0, 0, 0, 0) calc(100% - 2px),
+      rgba(255, 224, 138, 0.5) calc(100% - 2px),
+      rgba(255, 224, 138, 0.5) calc(100% - 1px),
+      rgba(0, 0, 0, 0.85) calc(100% - 1px)
+    ),
+    linear-gradient(180deg, rgba(243, 236, 218, 0.1) 0, rgba(243, 236, 218, 0) 55%);
+}
+
 /* HỒI CHIÊU của ô chiêu: phần còn lại tối hơn một chút (0,66 -> 0,72) và có KIM sáng ở mép quét (1,2 % vòng) để thấy vòng đang chạy tới đâu; `--cd` = 0 thì
    mọi mốc nằm ở góc <= 0 nên cả ô trong suốt như bản đang dùng */
 html.gd-tulam .sk.slot .cdv {

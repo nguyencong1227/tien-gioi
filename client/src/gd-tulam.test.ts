@@ -565,6 +565,18 @@ describe("gd-tulam.css", () => {
       expect(mine, sel).toContain(v!.replace("var(--gold)", `rgba(${gr}, ${gg}, ${gb}, 1)`));
       expect(mine, sel).toContain(NET);
     }
+    // `.sk.ready` chạy `pulse` trên box-shadow (bóng ngoài): nét kép bằng bóng inset sẽ bật / tắt giật giữa nhịp -> ở nút này nét kép vẽ bằng NỀN, bóng trả về không
+    expect(base).toMatch(/\.sk\.ready \{\s*animation: pulse /);
+    expect(base).toMatch(/@keyframes pulse \{\s*50% \{\s*box-shadow: 0 0 18px #ffe08a;/);
+    const ready = of("html.gd-tulam .sk.ready");
+    expect(ready.get("box-shadow")).toBe("none");
+    expect(ready.get("background-image")).toMatch(
+      /^radial-gradient\( ?closest-side, .*calc\(100% - 2px\).*rgba\(0, 0, 0, 0\.85\) calc\(100% - 1px\) ?\), linear-gradient\(/,
+    );
+    // chỉ nút TRÒN mới mang lớp ready (vòng đồng tâm không khớp ô vuông): đúng một nơi bật, trên #sk-break
+    expect(read("./ui.ts").match(/classList\.toggle\("ready"/g)).toHaveLength(1);
+    expect(read("./ui.ts")).toContain('$("sk-break").classList.toggle("ready", canBreak);');
+    expect(read("../index.html")).toMatch(/class="sk"\s+id="sk-break"/);
     // hồi chiêu ô chiêu: vẫn theo biến `--cd` do skill-bar-dom.ts đặt, kết thúc bằng trong suốt (hết hồi = ô sáng hẳn), kim sáng nằm ngay TRƯỚC mép quét
     expect(read("./skill-bar-dom.ts")).toContain('style.setProperty("--cd"');
     const cdv = of("html.gd-tulam .sk.slot .cdv").get("background-image")!;
