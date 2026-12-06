@@ -559,6 +559,24 @@
         }
       ]
     },
+    "HAT-01": {
+      "doi_tuong": "Hạt hiệu ứng chiêu (đốm, tia sao, vòng, tàn lửa)",
+      "hien_tai": {
+        "anh": "HAT-01/hien-tai.png",
+        "chu_thich": "đang dùng (đốm trắng chuyển màu mịn, vẽ lúc chạy; ảnh dựng lại gần đúng), trên nền tối"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HAT-01/T.png",
+          "chu_thich": "bốn khung 32x32 nét cứng (lưới ô 2 px, ba nấc trong); khói + cánh hoa giữ bản mềm. Thử trong game: mở game với ?fx=tulam ở cuối địa chỉ (mặc định tắt)",
+          "co_goc": [128, 32],
+          "so_khung": 1,
+          "ngay": "2026-12-06"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {

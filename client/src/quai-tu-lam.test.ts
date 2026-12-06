@@ -934,6 +934,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "DA-09",
       "DA-10",
       "DH-01",
+      "HAT-01",
       "KK-01",
       "NPC-01",
       "NPC-02",

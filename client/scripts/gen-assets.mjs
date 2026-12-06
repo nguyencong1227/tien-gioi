@@ -13235,6 +13235,42 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // khung hạt tự làm (#1829, 2D-5, mẫu M2): mã MỚI `HAT-01`, dải BỐN khung đã nối vào game sau công tắc `?fx=tulam` (`dot`, `spark`, `ring`, `ember`;
+  // KHỚP `HAT_TU_LAM_FRAMES` của `client/src/gfx/fx/hat-tu-lam.ts`); `smoke` + `petal` giữ bản mềm nên không vào thẻ
+  {
+    const ma = "HAT-01";
+    const NOI = ["dot", "spark", "ring", "ember"];
+    const dai = (ve) => {
+      const s = new Surface(NOI.length * 32, 32);
+      s.rect(0, 0, s.w, s.h, 0x23262c);
+      NOI.forEach((n, i) => s.blit(ve(n), i * 32, 0));
+      return s;
+    };
+    fs.mkdirSync(path.join(dir, ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, ma, "hien-tai.png"), dai(hatHienTai).toPNG());
+    const moi = dai(hatTuLam);
+    fs.writeFileSync(path.join(dir, ma, "T.png"), moi.toPNG());
+    manifest.ma[ma] = {
+      doi_tuong: "Hạt hiệu ứng chiêu (đốm, tia sao, vòng, tàn lửa)",
+      hien_tai: {
+        anh: `${ma}/hien-tai.png`,
+        chu_thich:
+          "đang dùng (đốm trắng chuyển màu mịn, vẽ lúc chạy; ảnh dựng lại gần đúng), trên nền tối",
+      },
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${ma}/T.png`,
+          chu_thich:
+            "bốn khung 32x32 nét cứng (lưới ô 2 px, ba nấc trong); khói + cánh hoa giữ bản mềm. Thử trong game: mở game với ?fx=tulam ở cuối địa chỉ (mặc định tắt)",
+          co_goc: [moi.w, moi.h],
+          so_khung: 1,
+          ngay: "2026-12-06",
+        },
+      ],
+    };
+  }
   // kiếm khí tự làm (#1829, 2D-5; MẪU hiệu ứng chiêu): mã MỚI `KK-01`, khung `swordbeam` 48x16 của atlas (đòn Ngự Kiếm cơ bản)
   {
     const ma = "KK-01";

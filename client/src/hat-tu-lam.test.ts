@@ -155,8 +155,12 @@ describe("khung hạt tự làm (ảnh thử M2)", () => {
     expect(levels(moi("smoke")).has(255)).toBe(false);
   });
 
-  it("atlas hạt THẬT chưa đổi: `atlas.ts` vẫn vẽ bằng `createRadialGradient`, không nhắc tới bản tự làm", () => {
+  it("atlas hạt THẬT mặc định chưa đổi: `atlas.ts` vẫn vẽ bằng `createRadialGradient`; bản tự làm chỉ vào sau công tắc `tuLam` (mặc định theo `?fx=tulam`, TẮT)", () => {
     expect(ATLAS_TS).toContain("createRadialGradient");
-    expect(ATLAS_TS).not.toMatch(/tulam|tu-lam|hatTuLam/i);
+    // mọi chỗ dùng hình tự làm đều nằm sau cờ (ca canh hành vi: `gfx/fx/atlas.test.ts`)
+    const uses = ATLAS_TS.match(/hatTuLamRgba\(/g) ?? [];
+    expect(uses).toHaveLength(1);
+    expect(ATLAS_TS).toContain("const rgba = tuLam ? hatTuLamRgba(name) : null;");
+    expect(ATLAS_TS).toContain("tuLam: boolean = fxTuLam()");
   });
 });
