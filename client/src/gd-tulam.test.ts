@@ -1073,12 +1073,12 @@ describe("gd-tulam.css", () => {
       xa = Math.max(xa, Number(p[2]) + Number(ngang[2]));
     }
     expect(neo.size).toBe(4);
-    // lề hẹp nhất của hộp trong style.css (kể cả hai khối @media): nét góc phải kết thúc trước nội dung ít nhất 2 px
+    // lề hẹp nhất của hộp trong style.css (kể cả hai khối @media): nét góc phải kết thúc trước nội dung ít nhất 3 px (A chốt ở #1935)
     const le = [...base.matchAll(/#dialog-modal \{[^}]*?padding: (\d+)px (\d+)px;/g)].flatMap(
       (m) => [Number(m[1]), Number(m[2])],
     );
     expect(le.length).toBeGreaterThanOrEqual(6);
-    expect(xa + 2).toBeLessThanOrEqual(Math.min(...le));
+    expect(xa + 3).toBeLessThanOrEqual(Math.min(...le));
     // hộp không tự cuộn (chữ cuộn trong .dlg-scroll): không thanh cuộn nào che góc ke
     expect(base).toMatch(/#dialog-modal \{[^}]*overflow: hidden;\s*\}/);
     // tên NPC: cùng nét bút với tiêu đề bảng G2
