@@ -508,6 +508,13 @@ async function main() {
         lookIdle.opacity === 1 && lookIdle.borderStyle === "solid" && lookIdle.cursor === "pointer",
         `nút lúc rảnh: rõ, viền liền, con trỏ tay (${JSON.stringify(lookIdle)})`,
       );
+      if (shotsDir) {
+        // màn chuyển cảnh Mạnh Bà của ca trước còn mờ dần ngay đây: ẩn đi cho ảnh sạch (CHỈ khi chụp ảnh; ca sau tự ẩn nó như cũ)
+        await evalJs(
+          `document.getElementById("reborn-overlay").hidden = true; document.getElementById("limbo-btn-rebirth").scrollIntoView({ block: "center" }); 1`,
+        );
+        await shot("hoang-tuyen-nut-roi");
+      }
       await evalJs(`window.__limboRefuse = ${JSON.stringify(REASON)}; 1`);
       await tapUntil("#limbo-btn-rebirth", boxOpen);
       await tapUntil("#act-btn-yes", boxClosed);
@@ -558,6 +565,7 @@ async function main() {
         busyLooks && (await btnBusy()),
         `nút ĐANG CHỜ máy chủ trông khoá: mờ ${lookBusy.opacity} (rảnh ${lookIdle.opacity}), viền đứt, con trỏ cấm, bỏ quầng sáng (${JSON.stringify(lookBusy)})`,
       );
+      await shot("hoang-tuyen-nut-cho");
       // máy chủ IM LẶNG tới hết giờ chờ (3 s): nói rõ + mở lại nút (không để người chơi nhìn nút khoá không lý do)
       await until(
         `(() => { const e = document.getElementById("limbo-rebirth-status"); return !e.hidden && e.classList.contains("bad") && /chưa phản hồi/.test(e.textContent); })()`,
