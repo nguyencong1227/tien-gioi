@@ -625,6 +625,9 @@ async function main() {
           const cs = getComputedStyle(r);
           return {
             text: h.hidden ? "" : h.textContent,
+            // chip bị cắt chữ ("...") khi chữ thừa nằm ngoài clientWidth; chip gập dòng thì KHÔNG cắt (scrollHeight vẫn bằng clientHeight)
+            clipped: h.scrollWidth > h.clientWidth + 1 || h.scrollHeight > h.clientHeight + 1,
+            hw: Math.round(h.clientWidth), hsw: Math.round(h.scrollWidth),
             healing: r.classList.contains("healing"),
             notesHidden: document.getElementById("boss-bar-notes").hidden,
             outline: cs.outlineStyle + " " + cs.outlineColor,
@@ -656,6 +659,11 @@ async function main() {
           healRun.start.healing &&
           !healRun.start.notesHidden,
         `hồi máu: đang vận công, chữ nhắc dồn sát thương để CẮT (0%) + thanh viền xanh (${JSON.stringify(healRun.start)})`,
+      );
+      // chip hồi máu KHÔNG bị cắt chữ ở khung nào (điện thoại đứng hẹp từng cắt đúng chỗ số %: 360x640 cắt 13 px, "(100%)" dài hơn "(0%)" hai ký tự nên cắt nhiều hơn)
+      check(
+        !healRun.start.clipped && !healRun.full.clipped,
+        `hồi máu: chip không bị cắt chữ "..." (đang vận công 0 %: ${healRun.start.hw} / ${healRun.start.hsw} px, 100 %: ${healRun.full.hw} / ${healRun.full.hsw} px)`,
       );
       check(
         /^solid /.test(healRun.start.outline) &&
@@ -690,6 +698,39 @@ async function main() {
       await evalJs(
         `(() => { const sc = window.__scene; sc.state.monsters.delete("m9"); sc.bossFx.forget("m9"); return 1; })()`,
       );
+      // ---- giáp VÀ hồi máu cùng hiện (điện thoại đứng hẹp <= 400 px, nơi chip gập dòng): chip hồi máu xuống DÒNG DƯỚI nguyên bề rộng, không bị bóp thành cột hẹp cạnh chip giáp ----
+      // (`flex-wrap` của ô ghi chú: thiếu nó chip hồi máu bị bóp còn ~100 px và gập 4 dòng). Một lượt đo trong trang với đồng hồ ảo như ca hồi máu ở trên; trùm riêng `m10` để không dính trạng thái của `m9`.
+      if (vp.w <= 400 && vp.h > vp.w) {
+        await setBoss("m10", {
+          kind: "thien_lang_vuong",
+          hp: 100000,
+          maxHp: 100000,
+          x: await evalJs(`window.__start.x + 5000`),
+        });
+        const pair = await evalJs(`(() => {
+          const sc = window.__scene, t0 = sc.time.now, X = ${bx}, Y = ${by};
+          try {
+            sc.onFx({ kind: "bossArmor", by: "m10", x: X, y: Y, ms: 2500, mult: 0.5 });
+            sc.onFx({ kind: "bossCast", by: "m10", x: X, y: Y, ability: "yeu_huyet_tai_sinh", ms: 3000 });
+            sc.bossBar.update(sc.bossFx.modelOf({ id: "m10", kind: "thien_lang_vuong", hp: 100000, maxHp: 100000 }, t0 + 100));
+            const a = document.getElementById("boss-bar-armor"), h = document.getElementById("boss-bar-heal");
+            const clipped = (e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1;
+            return { armor: !a.hidden, heal: !h.hidden, aw: Math.round(a.clientWidth), hw: Math.round(h.clientWidth), hsw: Math.round(h.scrollWidth), clipped: clipped(a) || clipped(h),
+              hLines: Math.round(h.getBoundingClientRect().height / 17) };
+          } finally { sc.time.now = t0; }
+        })()`);
+        check(
+          pair.armor && pair.heal,
+          `giáp và hồi máu cùng hiện (tự kiểm phép đo: giáp ${pair.armor}, hồi máu ${pair.heal})`,
+        );
+        check(
+          !pair.clipped && pair.hw >= 200,
+          `giáp + hồi máu cùng hiện: không chip nào bị cắt, chip hồi máu xuống dòng dưới nguyên bề rộng (giáp ${pair.aw} px, hồi máu ${pair.hw} / ${pair.hsw} px, ~${pair.hLines} dòng)`,
+        );
+        await evalJs(
+          `(() => { const sc = window.__scene; sc.state.monsters.delete("m10"); sc.bossFx.forget("m10"); return 1; })()`,
+        );
+      }
 
       // ---- bố cục ----
       check(b.pe === "none", "thanh không chặn chạm / nhấp (pointer-events: none)");
@@ -749,6 +790,7 @@ async function main() {
         st.textContent = ${JSON.stringify(`#toast, #toast *, ${sel}, ${sel} * { pointer-events: auto !important }`)};
         document.head.append(st);
         const toastEl = document.getElementById("toast");
+        const savedTop = toastEl.style.top;
         try {
           ${show}
           const hud = document.querySelector(${JSON.stringify(sel)});
@@ -772,14 +814,12 @@ async function main() {
             return { n, hid, inHud, top: Math.round(r.top), bottom: Math.round(r.bottom), hudTop: Math.round(h.top), hudBottom: Math.round(h.bottom) };
           };
           const real = measure();
-          const savedTop = toastEl.style.top;
           const hh = hb(), pr = p.getBoundingClientRect(), tr = toastEl.getBoundingClientRect();
           toastEl.style.top = (hh.top + hh.height / 2 - pr.height / 2 - (pr.top - tr.top)) + "px";
           const forced = measure();
-          toastEl.style.top = savedTop;
           p.remove();
           return { hudHit, real, forced };
-        } finally { st.remove(); ${hide} }
+        } finally { toastEl.style.top = savedTop; st.remove(); ${hide} }
       })()`);
       for (const [sel, nameVi, show, hide] of [
         [
