@@ -4191,7 +4191,10 @@ html[data-input="touch"] #set-prefer-row {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 140px;
+  /* tên co theo chỗ còn lại của đầu menu (hộp 240 px - nút đóng 44 px ~ 176 px), không còn trần 140 px: đạo hiệu 20 ký tự rộng ~152 px từng bị cắt "..." ở mọi khung (B đo 07/12) */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 .pm-close {
   min-width: 44px;
