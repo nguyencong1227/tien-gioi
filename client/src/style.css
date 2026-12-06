@@ -6116,6 +6116,12 @@ body.low-fx.in-limbo .stone-item {
     transform: none;
     width: 218px;
     padding: 8px 10px;
+    /* Điện thoại NẰM NGANG (844 x 390, 568 x 320): bảng mở cao 295 px bắt đầu ở y = 162 nên tràn dưới màn (đáy 457 > 390) và nút Rời Bí Cảnh nằm ngoài tầm với; trần cao theo
+       màn + tự cuộn trong bảng (nút Rời cuộn tới được; thu gọn thì vừa màn). Dọc: bảng 295 px < màn nên không đổi. `vh` trước, `dvh` (thanh địa chỉ trình duyệt di động) ghi đè nơi hỗ trợ. */
+    max-height: calc(100vh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    max-height: calc(100dvh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   /* Bảng này chiếm 218 x 288 px (19 % màn 390 x 844, 34 % màn 320 x 568) ngay trên-trái màn chơi, che quái / đồng đội giữa trận: nút thu gọn nằm trong hàng "Yêu thú hộ vệ còn lại"

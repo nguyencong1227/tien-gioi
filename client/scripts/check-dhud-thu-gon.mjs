@@ -102,7 +102,21 @@ try {
       100,
     );
     if (!settled) throw new Error("phông chưa tải xong / thiếu data-input sau 30 s");
-    await evalJs(`window.__ui.onDungeonState(${JSON.stringify(STATE)}); 0`);
+    // Vite lạnh có thể nạp lại trang sau lần nạp đầu (tối ưu phụ thuộc): bơm trạng thái bí cảnh LẶP LẠI tới khi bảng hiện thật
+    const shown = await waitUntilTrue(
+      async () => {
+        try {
+          return await evalJs(
+            `(() => { if (!window.__ui) return false; window.__ui.onDungeonState(${JSON.stringify(STATE)}); const h = document.getElementById('dungeon-hud'); return Boolean(h) && !h.hidden && h.getBoundingClientRect().height > 0; })()`,
+          );
+        } catch {
+          return false; // trang đang nạp lại giữa chừng
+        }
+      },
+      30000,
+      400,
+    );
+    if (!shown) throw new Error("HUD Bí cảnh không hiện sau 30 s");
     await sleep(300);
   };
   const probe = () =>
@@ -114,7 +128,7 @@ try {
       const bar = document.querySelector('.dhud-boss-bar');
       return {
         input: document.documentElement.dataset.input, vw: innerWidth, vh: innerHeight,
-        hud: rect('dungeon-hud'), toggle: vis(tg) ? rect('dhud-btn-toggle') : null,
+        hud: rect('dungeon-hud'), hudScrollH: hud.scrollHeight, toggle: vis(tg) ? rect('dhud-btn-toggle') : null,
         collapsedClass: hud.classList.contains('collapsed'), expanded: tg ? tg.getAttribute('aria-expanded') : null,
         timer: rect('dhud-timer'), mobs: rect('dhud-mobs'), bossBar: vis(bar) ? bar.getBoundingClientRect().height : 0,
         bossHead: vis(document.querySelector('.dhud-boss-head')), members: vis(document.getElementById('dhud-members')),
@@ -140,10 +154,8 @@ try {
     fs.writeFileSync(path.join(SHOTS, name), Buffer.from(png.result.data, "base64"));
   };
 
-  for (const [w, h] of [
-    [390, 844],
-    [320, 568],
-  ]) {
+  const FRAMES = JSON.parse(argOf("--frames", "[[390,844],[320,568],[844,390],[568,320]]"));
+  for (const [w, h] of FRAMES) {
     console.log(`\n--- điện thoại ${w}x${h} (chạm) ---`);
     await send("Emulation.setDeviceMetricsOverride", {
       width: w,
@@ -172,6 +184,23 @@ try {
         open.toggle.x + open.toggle.w <= open.hud.x + open.hud.w + 0.5,
       "nút nằm TRONG bảng (không tràn ngang)",
     );
+    // bảng MỞ phải nằm gọn trong màn; điện thoại NẰM NGANG thấp hơn bảng thì bảng tự cuộn và nút Rời Bí Cảnh cuộn tới được (trước đây tràn dưới màn, nút Rời ngoài tầm với)
+    check(
+      open.hud.y + open.hud.h <= h + 0.5,
+      `bảng mở nằm gọn trong màn (y ${Math.round(open.hud.y)} .. ${Math.round(open.hud.y + open.hud.h)} / cao màn ${h})`,
+    );
+    const reach = await J(`(() => {
+      const hud = document.getElementById('dungeon-hud'); const btn = document.getElementById('dhud-btn-leave');
+      hud.scrollTop = hud.scrollHeight; const b = btn.getBoundingClientRect(); const r = hud.getBoundingClientRect();
+      const out = { scrolls: hud.scrollHeight > hud.clientHeight + 1, top: b.top, bottom: b.bottom, hudTop: r.top, hudBottom: r.bottom, vh: innerHeight };
+      hud.scrollTop = 0; return out;
+    })()`);
+    check(
+      reach.bottom <= reach.vh + 0.5 &&
+        reach.bottom <= reach.hudBottom + 0.5 &&
+        reach.top >= reach.hudTop - 0.5,
+      `nút Rời Bí Cảnh tới được (cuộn trong bảng: ${reach.scrolls ? "có" : "không cần"}; đáy nút ${Math.round(reach.bottom)} <= ${Math.round(Math.min(reach.vh, reach.hudBottom))})`,
+    );
     await shot(`dhud-${w}x${h}-mo.png`);
 
     await tap("dhud-btn-toggle");
@@ -182,8 +211,12 @@ try {
     );
     check(shut.pref === "0", `lưu lựa chọn tg_dhud_open = 0 (${shut.pref})`);
     check(
-      shut.hud.h <= open.hud.h * 0.55,
-      `thu gọn cao ${Math.round(shut.hud.h)} px <= 55 % của ${Math.round(open.hud.h)} px (còn ${Math.round(((100 * shut.hud.w * shut.hud.h) / (w * h)) * 10) / 10} % màn, trước đây ${Math.round((1000 * 218 * 288) / (w * h)) / 10} %)`,
+      shut.hud.h <= open.hudScrollH * 0.55,
+      `thu gọn cao ${Math.round(shut.hud.h)} px <= 55 % của ${Math.round(open.hudScrollH)} px (nội dung bảng mở) (còn ${Math.round(((100 * shut.hud.w * shut.hud.h) / (w * h)) * 10) / 10} % màn, trước đây ${Math.round((1000 * 218 * 288) / (w * h)) / 10} %)`,
+    );
+    check(
+      shut.hud.y + shut.hud.h <= h + 0.5,
+      `thu gọn nằm gọn trong màn (đáy ${Math.round(shut.hud.y + shut.hud.h)} <= ${h})`,
     );
     check(Boolean(shut.timer) && Boolean(shut.mobs), "giữ đồng hồ + số yêu thú");
     check(shut.bossBar > 0, `giữ thanh máu trùm (cao ${Math.round(shut.bossBar)} px)`);

@@ -90,6 +90,18 @@ describe("HUD Bí cảnh trên điện thoại: nút thu gọn", () => {
     }
   });
 
+  it("điện thoại NẰM NGANG: bảng có trần cao theo màn + tự cuộn (đáy bảng mở 457 px > màn 390 px làm nút Rời ngoài tầm với)", () => {
+    const rule = /\n {2}\.dungeon-hud \{([^}]*)\}/.exec(phone)?.[1] ?? "";
+    expect(rule, "thiếu luật .dungeon-hud trong khối điện thoại").toMatch(/width:\s*218px/);
+    expect(rule).toMatch(/max-height:\s*calc\(100vh - /);
+    expect(rule).toMatch(/max-height:\s*calc\(100dvh - /);
+    expect(rule).toMatch(/overflow-y:\s*auto/);
+    // trần trừ ĐÚNG đỉnh của bảng (top: 154 + lề an toàn) cộng khe đáy
+    const top = /top:\s*calc\(max\(8px, env\(safe-area-inset-top\)\) \+ (\d+)px\)/.exec(rule)?.[1];
+    expect(top).toBeDefined();
+    expect(rule).toContain(`max(8px, env(safe-area-inset-top)) + ${top}px`);
+  });
+
   it("đang chờ xác nhận rời bí cảnh (phím R) thì hộp xác nhận vẫn hiện dù đang thu gọn", () => {
     expect(phone).toMatch(
       /#dungeon-hud\.collapsed \.dhud-actions:has\(#dhud-leave-confirm:not\(\[hidden\]\)\) \{\s*display: flex;/,
