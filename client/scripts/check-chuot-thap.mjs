@@ -125,6 +125,9 @@ try {
     ],
     ["newbie-guide-modal", "window.__ui.showNewbieGuide(true)"],
   ];
+  /** Ba nút ngữ cảnh (phím F) và cao tối thiểu để khẳng định chồng chéo của chúng với thông báo nhận đồ: khớp mốc `min-height: 620px` của luật `#gain-feed` ở style.css */
+  const CTX_BUTTONS = ["btn-talk", "btn-portal", "btn-pickup"];
+  const CTX_MIN_H = 620;
   const HUD_SEL = [
     "#hud-col-left",
     "#quest-tracker",
@@ -137,6 +140,10 @@ try {
     "#sk-sword",
     "#sk-slash",
     "#btn-talk",
+    // ba nút ngữ cảnh dùng chung một chỗ (F: nói / cổng / nhặt) và khung thông báo nhận đồ: ẩn mặc định; vòng ngữ cảnh ở cuối mỗi khung ép hiện TỪNG nút một + bơm thông báo
+    "#btn-portal",
+    "#btn-pickup",
+    "#gain-feed",
     "#quick-1",
     "#quick-2",
     // gợi ý phím (#1911): không được chồng bản đồ nhỏ / cột HUD trái (chỉ hiện ở máy tính: `vis` bỏ qua khi ẩn)
@@ -144,12 +151,21 @@ try {
   ];
   /** Bảng KHÔNG được tự cuộn làm mất nút: nút (Dùng / Vứt, Đóng, Đã Hiểu, lựa chọn hộp thoại, nút bản đồ) nằm ngoài phần nhìn thấy của bảng là bị CẮT */
   const CUT_PANELS = ["inv-modal", "char-modal", "dialog-modal", "newbie-guide-modal", "map-modal"];
-  const probeJs = (panelId) => `(() => {
+  const probeJs = (panelId, ctx = null) => `(() => {
     const vis = (e) => { if (!e || e.hidden) return false; const st = getComputedStyle(e); if (st.display === 'none' || st.visibility === 'hidden') return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     const out = { form: document.documentElement.dataset.form, input: document.documentElement.dataset.input, vw: innerWidth, vh: innerHeight, problems: [], scroll: 0 };
     const P = (m) => out.problems.push(m);
     const small = (e) => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; };
     if (!${JSON.stringify(panelId)}) {
+      // ctx = id một nút ngữ cảnh: ép hiện ĐÚNG nút đó (hai nút kia ẩn, vì chúng chung chỗ) và bơm NĂM thông báo nhận đồ (số dòng mà gain-feed-layout.test.ts bảo đảm vẫn dưới thanh nút bản đồ nhỏ; trong đó HAI tên dài >= 22 ký tự, tự xuống dòng ở trần 160 px) để đo ca xấu nhất
+      const ctx = ${JSON.stringify(ctx)};
+      if (ctx) {
+        for (const id of ['btn-talk', 'btn-portal', 'btn-pickup']) { const b = document.getElementById(id); if (b) b.hidden = id !== ctx; }
+        const feed = document.getElementById('gain-feed'); feed.replaceChildren();
+        for (const t of ['+1 Thương Hồi Linh Đan', '+3 Nanh sói', '+1 Mảnh tàn bia Đoạn Thiên', '+12 Linh thạch', '+25 tu vi']) { const it = document.createElement('div'); it.className = 'gain-item'; it.innerHTML = '<i></i><span></span>'; it.lastChild.textContent = t; it.style.animation = 'none'; feed.append(it); }
+        const cb = document.getElementById(ctx).getBoundingClientRect(); const fr = feed.getBoundingClientRect(); const rr = (r) => [r.left, r.top, r.right, r.bottom].map(Math.round); out.ctxRects = { nút: rr(cb), thôngBáo: rr(fr) };
+        if (cb.width < 43.5 || cb.height < 43.5) P('nút ngữ cảnh ' + ctx + ' < 44 px: ' + Math.round(cb.width) + 'x' + Math.round(cb.height));
+      }
       const de = document.documentElement;
       if (de.scrollWidth > innerWidth + 2) P('tràn ngang trang ' + de.scrollWidth + '/' + innerWidth);
       if (de.scrollHeight > innerHeight + 2) P('tràn dọc trang ' + de.scrollHeight + '/' + innerHeight);
@@ -260,10 +276,23 @@ try {
       await evalJs("window.__ui.closeAllModals(); 0");
       await sleep(150);
     }
+    // Ca xấu nhất của HUD: từng nút ngữ cảnh hiện CÙNG năm thông báo nhận đồ (hai tên dài xuống dòng). Chỉ khung xếp MÁY TÍNH và đủ cao (>= CTX_MIN_H): cửa sổ thấp còn chồng nút ngữ cảnh / thông báo với hàng ô chiêu là
+    // đánh đổi có chủ ý của #1895 / #1912 (thông báo giữ chỗ cũ khi < 620 px). Chạy SAU các bảng: ép hiện chỉ có tác dụng tới lần điều hướng kế.
+    row.ctx = {};
+    if (hud.form === "desktop" && h >= CTX_MIN_H) {
+      for (const id of CTX_BUTTONS) {
+        const c = await J(probeJs(null, id));
+        row.ctx[id] = c.problems;
+        console.log(
+          `  ngữ cảnh ${id.padEnd(11)} ${c.problems.length === 0 ? "ổn" : c.problems.join(" ; ")}  [nút ${c.ctxRects.nút} | thông báo ${c.ctxRects.thôngBáo}]`,
+        );
+      }
+    }
     results.push(row);
   }
   const badOf = (r) => [
     ...r.hud,
+    ...Object.entries(r.ctx ?? {}).flatMap(([k, v]) => v.map((x) => `ngữ cảnh ${k}: ${x}`)),
     ...Object.entries(r.panels).flatMap(([k, v]) => v.map((x) => `${k}: ${x}`)),
   ];
   console.log("\n=== TỔNG KẾT ===");
