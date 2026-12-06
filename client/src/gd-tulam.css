@@ -81,8 +81,11 @@ html.gd-tulam[data-form="phone"] .bar span {
 
 /* --- G2: khung bảng dùng chung (hộp giữa màn; tấm trượt toàn màn của điện thoại không có viền nên chỉ nhận vạch tiêu đề) --- */
 
-/* nét kép mực / vàng bên trong viền vàng sẵn có + bốn góc "ke" vàng + lớp sáng nhạt từ đỉnh (màu nền giữ nguyên từ style.css / sheet.css) */
-html.gd-tulam:not([data-form="phone"]) .modal-box {
+/* nét kép mực / vàng bên trong viền vàng sẵn có + bốn góc "ke" vàng + lớp sáng nhạt từ đỉnh (màu nền giữ nguyên từ style.css / sheet.css).
+   LOẠI khỏi khung (giữ hình đang dùng, đã xem tờ 16 bảng ở 1280x720): Cài đặt và Phím tắt (hộp tự cuộn, thanh cuộn che hai góc ke bên phải); kết thúc bí cảnh (viền tím
+   riêng); bản cũ (nền riêng). Ca canh ghim danh sách này */
+html.gd-tulam:not([data-form="phone"])
+  .modal-box:not(#settings-modal):not(#keys-modal):not(.dungeon-end-modal):not(.outdated-modal) {
   border-radius: 3px;
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.9),
@@ -134,11 +137,30 @@ html.gd-tulam .modal-box > header {
   background-position: left bottom;
 }
 
-/* nút đóng của MÁY TÍNH thành ấn son vuông (điện thoại dùng nút nổi "Đóng": giữ nguyên) */
-html.gd-tulam:not([data-input="touch"]) .modal-close {
+/* nút đóng của MÁY TÍNH thành ấn vuông: lúc nghỉ là nền mực ấm + viền son 1 px (có mặt ở mọi bảng nên không được hút mắt hơn tiêu đề); rê chuột / tiêu điểm bàn
+   phím mới đổ nền son. Dấu x giữ màu giấy của style.css. Điện thoại dùng nút nổi "Đóng": giữ nguyên.
+   `#inv-close` kê riêng: style.css đặt nền nút đóng Túi đồ bằng bộ chọn id (thắng mọi bộ chọn lớp) */
+html.gd-tulam:not([data-input="touch"]) .modal-close,
+html.gd-tulam:not([data-input="touch"]) #inv-close {
   border-radius: 2px;
-  background-color: rgba(163, 29, 29, 0.88);
+  border-color: rgba(163, 29, 29, 0.9);
+  background-color: #2a1616;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+html.gd-tulam:not([data-input="touch"]) .modal-close:hover,
+html.gd-tulam:not([data-input="touch"]) .modal-close:focus-visible,
+html.gd-tulam:not([data-input="touch"]) #inv-close:hover,
+html.gd-tulam:not([data-input="touch"]) #inv-close:focus-visible {
+  background-color: #a31d1d;
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.55),
     inset 0 0 0 2px rgba(243, 236, 218, 0.22);
+}
+
+/* tiêu điểm bàn phím: vòng giấy bên ngoài (vòng son mặc định của style.css chìm vào nền son) */
+html.gd-tulam:not([data-input="touch"]) .modal-close:focus-visible,
+html.gd-tulam:not([data-input="touch"]) #inv-close:focus-visible {
+  outline: 2px solid rgba(243, 236, 218, 0.9);
+  outline-offset: 2px;
 }

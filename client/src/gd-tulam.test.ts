@@ -135,14 +135,15 @@ describe("gd-tulam.css", () => {
     }
   });
 
-  it("không hoạt ảnh / filter / !important / url() / mã màu ngoài bảng (chỉ đen, trắng, mực, vàng, giấy)", () => {
+  it("không hoạt ảnh / filter / !important / url() / mã màu ngoài bảng (chỉ đen, trắng, mực, mực ấm, son, vàng, giấy)", () => {
     for (const r of rules)
       for (const [p, v] of r.decls) {
         expect(HEAVY.test(p), p).toBe(false);
         expect(v).not.toMatch(/!important|url\(/);
       }
     const hex = CSS.replace(/\/\*[\s\S]*?\*\//g, "").match(/#[0-9a-fA-F]{3,8}\b/g) ?? [];
-    for (const h of hex) expect(["#000", "#0b0a08", "#1d1a16"]).toContain(h.toLowerCase());
+    for (const h of hex)
+      expect(["#000", "#0b0a08", "#1d1a16", "#2a1616", "#a31d1d"]).toContain(h.toLowerCase());
   });
 
   it("G1: thanh chỉ số giữ màu nền của từng thanh (chỉ phủ `background-image` lên dải màu), chữ số nằm trên vạch chia", () => {
@@ -203,7 +204,7 @@ describe("gd-tulam.css", () => {
   it("tiền tố: nhận `html.gd-tulam ` và `html.gd-tulam:not([data-form=...]) `, không nhận bộ chọn lỏng", () => {
     for (const ok of [
       "html.gd-tulam .bar",
-      'html.gd-tulam:not([data-form="phone"]) .modal-box',
+      'html.gd-tulam:not([data-form="phone"]) .modal-box:not(#settings-modal)',
       'html.gd-tulam:not([data-input="touch"]) .modal-close',
       'html.gd-tulam[data-form="phone"] .bar span',
     ])
@@ -225,7 +226,19 @@ describe("gd-tulam.css", () => {
 
   it("G2: khung chỉ áp cho hộp giữa màn (không phải điện thoại), ấn son chỉ cho nút đóng của máy tính; nền / viền gốc không bị đè", () => {
     const of = (sel: string) => new Map(rules.find((r) => r.selectors.includes(sel))!.decls);
-    const box = of('html.gd-tulam:not([data-form="phone"]) .modal-box');
+    // khung chỉ có MỘT luật, và danh sách bảng bị loại (nền / viền riêng, hộp tự cuộn) đúng bốn bảng có thật trong index.html
+    const boxSel = rules
+      .flatMap((r) => r.selectors)
+      .filter((x) => /\.modal-box(:not\([^)]*\))*$/.test(x));
+    expect(boxSel).toEqual([
+      'html.gd-tulam:not([data-form="phone"]) .modal-box:not(#settings-modal):not(#keys-modal):not(.dungeon-end-modal):not(.outdated-modal)',
+    ]);
+    const html = read("../index.html");
+    for (const id of ["settings-modal", "keys-modal"])
+      expect(html).toMatch(new RegExp(`id="${id}"\\s+class="panel modal-box `));
+    for (const cls of ["dungeon-end-modal", "outdated-modal"])
+      expect(html).toMatch(new RegExp(`class="panel modal-box [^"]*\\b${cls}"`));
+    const box = of(boxSel[0]!);
     expect(box.has("background")).toBe(false);
     expect(box.has("background-color")).toBe(false);
     expect(box.get("background-repeat")).toBe("no-repeat");
@@ -246,8 +259,50 @@ describe("gd-tulam.css", () => {
     expect(n(box.get("background-position")!)).toBe(9);
     // bóng đổ ngoài của hộp giữ nguyên như style.css
     expect(box.get("box-shadow")).toContain("0 12px 36px rgba(0, 0, 0, 0.75)");
-    const close = of('html.gd-tulam:not([data-input="touch"]) .modal-close');
-    expect(close.has("background-color")).toBe(true);
+    // nút đóng: lúc nghỉ là nền mực ấm (KHÔNG phải son: nút có ở mọi bảng), viền son; rê chuột / tiêu điểm mới đổ son; dấu x màu giấy đọc được ở cả hai nền
+    const CLOSE = 'html.gd-tulam:not([data-input="touch"]) .modal-close';
+    const close = of(CLOSE);
+    // nút đóng nào bị style.css đặt nền bằng bộ chọn id (thắng bộ chọn lớp) thì phải được kê riêng ở CẢ ba luật, không thì nút đó đứng ngoài bản tự làm
+    const closeIds = [...read("../index.html").matchAll(/id="([a-z-]+)"\s+class="modal-close"/g)]
+      .map((m) => m[1]!)
+      .filter((id) => new RegExp(`(^|\\n)#${id} \\{[^}]*background`).test(read("./style.css")));
+    expect(closeIds).toEqual(["inv-close"]);
+    const P = 'html.gd-tulam:not([data-input="touch"]) ';
+    for (const id of closeIds)
+      for (const state of ["", ":hover", ":focus-visible"]) {
+        const withState = rules.filter((x) => x.selectors.includes(CLOSE + state));
+        expect(withState.length).toBeGreaterThan(0);
+        for (const r of withState)
+          expect(r.selectors, `${CLOSE}${state} thiếu #${id}`).toContain(`${P}#${id}${state}`);
+      }
+    const hot = new Map(
+      rules.find(
+        (r) =>
+          r.selectors.includes(`${CLOSE}:hover`) && r.selectors.includes(`${CLOSE}:focus-visible`),
+      )!.decls,
+    );
+    const base = read("./style.css");
+    const cssVar = (k: string) => new RegExp(`--${k}: (#[0-9a-f]{6});`).exec(base)![1]!;
+    expect(base).toMatch(/\.modal-close \{[^}]*color: var\(--paper\);/);
+    expect(close.has("color")).toBe(false);
+    expect(hot.has("color")).toBe(false);
+    const paper = parseHex(cssVar("paper"));
+    const rest = parseHex(close.get("background-color")!);
+    const son = parseHex(hot.get("background-color")!);
+    expect(hot.get("background-color")).toBe(cssVar("red"));
+    expect(contrast(paper, rest)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(paper, son)).toBeGreaterThanOrEqual(4.5);
+    // lúc nghỉ phải TRẦM: gần nền bảng (mực) hơn hẳn nền son
+    expect(contrast(rest, parseHex(cssVar("ink")))).toBeLessThan(1.15);
+    expect(contrast(son, parseHex(cssVar("ink")))).toBeGreaterThan(1.5);
+    expect(close.get("border-color")).toMatch(/^rgba\(163, 29, 29, /);
+    // tiêu điểm bàn phím có vòng riêng màu giấy (vòng son mặc định chìm vào nền son)
+    expect(
+      new Map(
+        rules.find((r) => r.selectors.length === 2 && r.selectors[0] === `${CLOSE}:focus-visible`)!
+          .decls,
+      ).get("outline"),
+    ).toMatch(/^2px solid rgba\(243, 236, 218, /);
     expect(
       rules.some((r) =>
         r.selectors.some(
