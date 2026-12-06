@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Quét tràn khung 06/12 (điện thoại nằm ngang): HUD Quyết đấu cao 185 px (305+ khi hiện hộp xác nhận) bắt đầu ở y = 162 nên tràn đáy màn 320 px (và khi hiện hộp xác nhận cả màn 390 px):
-// nút Nhận thua / xác nhận bị cắt. Nay bảng có trần cao theo màn và tự cuộn (cùng cách với HUD Bí cảnh).
+// Quét tràn khung 06/12 (điện thoại nằm ngang): HUD Quyết đấu cao 185 px (đáy 405 khi hiện hộp xác nhận) bắt đầu ở y = 162 nên tràn đáy màn 320 px (và lấn 15 px khỏi màn 390 px khi có hộp xác nhận):
+// nút Nhận thua / xác nhận bị cắt ở 320 px. Nay bảng có trần cao theo màn và tự cuộn (cùng cách với HUD Bí cảnh).
 describe("HUD Quyết đấu trên điện thoại: trần cao theo màn + tự cuộn", () => {
   const css = readFileSync(new URL("./style.css", import.meta.url), "utf-8");
   const rule = (() => {
