@@ -26,11 +26,11 @@ const FRAMES = JSON.parse(
     "[[568,320,true],[844,390,true],[390,844,true],[360,640,true],[1280,720,false]]",
   ),
 );
-// Đội giả: [tên, realm, tier]. Cảnh giới đủ dài (Trúc Cơ Trung kỳ ~ 101 px, Kim Đan Trung kỳ) để ép hàng phải xuống dòng.
+// Đội giả: [tên, realm, tier, mapId (tuỳ chọn: đồng đội ở BẢN ĐỒ KHÁC hiện thêm "(tên bản đồ)" trong hàng)]. Cảnh giới đủ dài (Trúc Cơ Trung kỳ ~ 101 px, Kim Đan Trung kỳ) để ép hàng phải xuống dòng.
 const SHORT = [
   ["Thanh Vân", 2, 1],
   ["Đồng Đạo Hữu", 1, 2],
-  ["Lạc Hà Khách", 3, 1],
+  ["Lạc Hà Khách", 3, 1, "am_suong"], // "(Âm Sương Trạch)": tên bản đồ dài nhất của game
 ];
 const LONG_NAME = "Bạch Vân Kiếm Tôn Giả";
 const CASES = [
@@ -113,25 +113,37 @@ try {
       30000,
       100,
     );
+    // `currentName` của giao diện chỉ được đặt khi cảnh gọi `ui.hud()` lần đầu (mỗi khung): đội dựng TRƯỚC lúc đó thì "mình là đội trưởng" sai và không có nút trục xuất (lần chạy lạnh ở khung đầu từng ra 0 nút).
+    const named = await waitUntilTrue(
+      () =>
+        evalJs(
+          `(() => { const n = document.getElementById("hud-name"); return Boolean(n && n.textContent && n.textContent === window.__scene.me().name); })()`,
+        ),
+      30000,
+      100,
+    );
+    if (!named) throw new Error("HUD chưa có tên nhân vật sau 30 s");
     for (const [name, asLeader, others] of CASES) {
       // Dựng đội và đo trong MỘT lệnh (máy tải cao không chen giữa hai lệnh CDP)
       const m = await J(`(() => {
         const sc = window.__scene, me = sc.me().name;
         const others = ${JSON.stringify(others)};
         const mem = [{ name: me, realm: 1, tier: 4, hp: 10, maxHp: 10, x: sc.predX, y: sc.predY }].concat(
-          others.map(([n, realm, tier], i) => ({ name: n, realm, tier, hp: 6 + i, maxHp: 10, x: sc.predX + 40 * (i + 1), y: sc.predY })));
+          others.map(([n, realm, tier, mapId], i) => ({ name: n, realm, tier, mapId, hp: 6 + i, maxHp: 10, x: sc.predX + 40 * (i + 1), y: sc.predY })));
         window.__ui.onParty({ leader: ${asLeader} ? me : others[0][0], members: mem });
         const p = document.getElementById("party-panel");
         const pr = p.getBoundingClientRect();
         const rows = [...p.querySelectorAll(".pmem-row")].map((row) => {
           const rr = row.getBoundingClientRect();
           const wrap = row.querySelector(".pmem-name-wrap"), nm = row.querySelector(".pmem-name"), rl = row.querySelector(".pmem-realm");
-          const kick = row.querySelector(".pmem-kick-btn");
+          const kick = row.querySelector(".pmem-kick-btn"), mp = row.querySelector(".pmem-map");
           const wr = wrap.getBoundingClientRect(), rlr = rl.getBoundingClientRect();
           return {
             name: nm.textContent, nameW: Math.round(nm.clientWidth), nameFull: Math.round(nm.scrollWidth),
             nameCut: nm.scrollWidth > nm.clientWidth + 1,
             realm: rl.textContent,
+            map: mp ? mp.textContent : null,
+            mapOut: mp ? mp.getBoundingClientRect().right > wr.right + 0.5 || mp.getBoundingClientRect().left < wr.left - 0.5 || mp.scrollWidth > mp.clientWidth + 1 : false,
             realmOut: rlr.right > wr.right + 0.5 || rlr.left < wr.left - 0.5 || rl.scrollWidth > rl.clientWidth + 1,
             wrapClipped: wrap.scrollHeight > wrap.clientHeight + 1 || wrap.scrollWidth > wrap.clientWidth + 1,
             kick: Boolean(kick),
@@ -161,6 +173,24 @@ try {
         squeezed.length === 0,
         `mọi tên hiện >= min(đủ, 72 px): ${m.rows.map((r) => `${r.name} ${r.nameW}/${r.nameFull}`).join(" | ")}${squeezed.length ? `; BỊ ÉP: ${squeezed.map((r) => r.name).join(", ")}` : ""}`,
       );
+      // Bảng rộng 240 px (máy tính, điện thoại ngang >= 844 px): mọi tên, kể cả 21 ký tự (cạnh nút trục xuất), hiện ĐỦ trên một dòng riêng; đội 2-3 người không đổi
+      if (m.panelW >= 240) {
+        const cutWide = m.rows.filter((r) => r.nameCut);
+        check(
+          cutWide.length === 0,
+          `bảng rộng ${m.panelW} px: mọi tên kể cả ${LONG_NAME.length} ký tự hiện ĐỦ, không "..."${cutWide.length ? `; CẮT: ${cutWide.map((r) => `${r.name} ${r.nameW}/${r.nameFull}`).join(", ")}` : ""}`,
+        );
+      }
+      // Đồng đội ở bản đồ khác: "(tên bản đồ)" có trong hàng và không bị cắt / tràn (tên bản đồ gập dòng như cảnh giới)
+      const withMap = others.filter((o) => o[3]).length;
+      if (withMap > 0) {
+        const mapRows = m.rows.filter((r) => r.map !== null);
+        const badMap = mapRows.filter((r) => r.mapOut);
+        check(
+          mapRows.length === withMap && badMap.length === 0,
+          `${mapRows.length} / ${withMap} hàng có "(tên bản đồ)" và không bị cắt / tràn: ${mapRows.map((r) => r.map).join(", ")}${badMap.length ? `; LỖI: ${badMap.map((r) => r.name).join(", ")}` : ""}`,
+        );
+      }
       const outRealm = m.rows.filter((r) => r.realmOut || r.wrapClipped);
       check(
         outRealm.length === 0,
