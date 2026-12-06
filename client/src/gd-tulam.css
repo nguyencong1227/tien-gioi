@@ -163,6 +163,17 @@ html.gd-tulam:not([data-input="touch"]) #inv-close:focus-visible {
   outline-offset: 2px;
 }
 
+/* --- G3a: ký hiệu tĩnh của HUD (Linh thạch, đạo hữu, cài đặt, truyền âm) --- */
+
+/* cặp emoji cũ / hình mới cùng nằm trong index.html: NGOẠI LỆ duy nhất được đổi `display` (ca canh ghim đúng hai bộ chọn này) */
+html.gd-tulam .gd-cu {
+  display: none;
+}
+
+html.gd-tulam .gd-moi {
+  display: inline-block;
+}
+
 /* --- G4: ô túi đồ (cùng cỡ, cùng lề; viền theo độ hiếm vẫn do mã đặt qua `border-color` nội tuyến) --- */
 
 /* mọi ô: góc vuông hơn cho hợp khung bảng (G2), nét mực sát trong viền, và quầng màu độ hiếm hắt từ đáy ô. Quầng chỉ có ở ô mang dấu độ hiếm
