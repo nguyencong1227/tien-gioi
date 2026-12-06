@@ -94,6 +94,7 @@ try {
       JSON.stringify([
         [1280, 720],
         [1366, 768],
+        [1920, 1080],
         [1280, 577],
         [1366, 625],
         [1280, 520],
@@ -138,6 +139,8 @@ try {
     "#btn-talk",
     "#quick-1",
     "#quick-2",
+    // gợi ý phím (#1911): không được chồng bản đồ nhỏ / cột HUD trái (chỉ hiện ở máy tính: `vis` bỏ qua khi ẩn)
+    "#help",
   ];
   /** Bảng KHÔNG được tự cuộn làm mất nút: nút (Dùng / Vứt, Đóng, Đã Hiểu, lựa chọn hộp thoại, nút bản đồ) nằm ngoài phần nhìn thấy của bảng là bị CẮT */
   const CUT_PANELS = ["inv-modal", "char-modal", "dialog-modal", "newbie-guide-modal", "map-modal"];
@@ -157,6 +160,15 @@ try {
         const a = els[i][1].getBoundingClientRect(), b = els[j][1].getBoundingClientRect();
         const xo = Math.min(a.right, b.right) - Math.max(a.left, b.left), yo = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (xo > 4 && yo > 4) P(els[i][0] + ' chồng ' + els[j][0] + ' (' + Math.round(xo) + 'x' + Math.round(yo) + ')');
+      }
+      // #help là NÚT: hộp phải CO THEO CHỮ, không giãn kín khoảng giữa cột HUD trái và bản đồ nhỏ (đặt cả left lẫn right làm thêm ~620 px vùng trống bấm được ở 1920 px; A bắt ở review #1911).
+      // Chữ một dòng thì bề rộng hộp <= bề rộng chữ + 2; chữ nhiều dòng (hộp chạm trần max-width) thì chồng chéo đã kiểm ở trên.
+      const hp = document.getElementById('help');
+      if (vis(hp)) {
+        const rg = document.createRange(); rg.selectNodeContents(hp);
+        const lines = rg.getClientRects().length, tw = rg.getBoundingClientRect().width, bw = hp.getBoundingClientRect().width;
+        out.help = { lines, tw: Math.round(tw), bw: Math.round(bw) };
+        if (lines === 1 && bw > tw + 2) P('#help giãn rộng hơn chữ (hộp ' + Math.round(bw) + ' px, chữ ' + Math.round(tw) + ' px): thêm vùng trống bấm được');
       }
       const sm = [...document.querySelectorAll('#sk-break, #sk-med, #sk-sword, #sk-slash, #btn-talk, #quick-1, #quick-2, #skill-slots .sk.slot')].filter(vis).filter(small);
       if (sm.length) P(sm.length + ' nút HUD < 44 px: ' + sm.slice(0, 4).map((b) => b.id || b.className).join(','));
@@ -219,6 +231,8 @@ try {
     console.log(
       `  data-form=${hud.form} data-input=${hud.input}  HUD: ${hud.problems.length === 0 ? "ổn" : hud.problems.join(" ; ")}`,
     );
+    if (hud.help)
+      console.log(`  #help: ${hud.help.lines} dòng, chữ ${hud.help.tw} px, hộp ${hud.help.bw} px`);
     if (SHOTS) {
       const png = await send("Page.captureScreenshot", { format: "png" });
       fs.mkdirSync(SHOTS, { recursive: true });

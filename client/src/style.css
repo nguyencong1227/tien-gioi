@@ -2923,11 +2923,20 @@ html[data-form="phone"][data-orient="portrait"] .inv-slot .slot-icon {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
+/* Gợi ý phím (máy tính). Dòng dài 878 px neo mép phải (`right: 12px`) nằm ĐÈ LÊN bản đồ nhỏ (rộng 122 px, đo 06/12 ở 1280 / 1366 / 1920 / 1024: 122 x 15 = 1800 px2 ở MỌI cỡ, mất "... M bản đồ · E cài đặt · Enter chat"),
+   và từ ~1160 px trở xuống còn bị cột HUD trái (rộng 260) che đầu dòng ("WASD / mũi tên đi ..."). Nay nằm trong KHOẢNG GIỮA hai khối (khe 12 px mỗi bên) và tự xuống dòng khi hẹp; ẩn hẳn ở <= 760 px và trên cảm ứng (có sẵn).
+   #help là NÚT (bấm mở chỉ dẫn, có tooltip): KHÔNG đặt `left` (hộp `position: fixed` sẽ giãn kín khoảng giữa, thêm ~620 px vùng trống bấm được ở 1920 px; A bắt ở review #1911). Chỉ neo `right` + trần `max-width` để hộp co theo chữ. */
 #help {
   position: fixed;
   z-index: 4;
   top: 10px;
-  right: 12px;
+  right: calc(max(10px, env(safe-area-inset-right)) + 134px); /* lề 10 + bản đồ nhỏ 122 + khe 12 */
+  /* trần = màn hình - (lề 10 + cột HUD trái 260 + khe 12) - (lề 10 + bản đồ nhỏ 122 + khe 12): hộp co theo chữ, xuống dòng khi dài hơn trần */
+  max-width: calc(
+    100vw - max(10px, env(safe-area-inset-left)) - 272px - max(10px, env(safe-area-inset-right)) -
+      134px
+  );
+  text-align: right;
   font-size: var(--fs-11);
   opacity: 0.6;
   text-shadow: 0 1px 2px #000;
