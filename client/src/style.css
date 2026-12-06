@@ -829,6 +829,12 @@ html[data-input="touch"] .qt-head {
 .qt-hint[hidden] {
   display: none;
 }
+/* Động từ chạm / nhấp trong chữ TĨNH của index.html: cảm ứng thấy "Chạm", còn lại (chuột, bàn phím) thấy "Nhấp" (`data-input` do display.ts đặt lên <html>; chữ động đi qua `tapVerb` ở dialog-opt.ts).
+   Khối ẩn bằng display: none nên không vào cây truy cập (trình đọc màn hình chỉ đọc một từ). */
+html[data-input="touch"] .tap-m,
+html:not([data-input="touch"]) .tap-t {
+  display: none;
+}
 #quest-tracker-list {
   display: flex;
   flex-direction: column;

@@ -267,7 +267,7 @@ try {
     check(
       c[3].hint.includes("+6 Tốc độ") &&
         c[3].hint.includes("+3% Bạo kích") &&
-        c[3].hint.endsWith("Chạm tháo"),
+        c[3].hint.endsWith("Nhấp tháo"),
       `gợi ý thẻ có chỉ số mới: "${c[3].hint}"`,
     );
 
@@ -287,14 +287,14 @@ try {
       (await speedBonus()) === "(+17)",
       `từ Kim Đan pháp bảo cộng vào tốc độ: "${await speedBonus()}"`,
     );
-    check(c[5].hint === "+11 Tốc độ · Chạm tháo", `pháp bảo CÓ chỉ số: gợi ý "${c[5].hint}"`);
+    check(c[5].hint === "+11 Tốc độ · Nhấp tháo", `pháp bảo CÓ chỉ số: gợi ý "${c[5].hint}"`);
     check(
       c[5].title.includes(info.desc) && c[5].aria.includes(info.desc),
       "title + aria chứa NGUYÊN VĂN câu nội tại của shared (không tự diễn giải)",
     );
     await setMe({ treasure: "zz_tre_plain" });
     c = await cards();
-    check(c[5].hint === "Có nội tại · Chạm tháo", `pháp bảo KHÔNG có chỉ số: gợi ý "${c[5].hint}"`);
+    check(c[5].hint === "Có nội tại · Nhấp tháo", `pháp bảo KHÔNG có chỉ số: gợi ý "${c[5].hint}"`);
     check(
       c[5].title.includes(info.desc),
       "pháp bảo không chỉ số: title vẫn chứa nguyên văn câu nội tại",
