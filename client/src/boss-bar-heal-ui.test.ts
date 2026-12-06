@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BossBarDom } from "./boss-bar-ui";
+import { gdIconHtml } from "./gd-icon";
 import type { BossBarModel } from "./boss-bar";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -11,13 +12,23 @@ const scene = readFileSync(new URL("./scenes/WorldScene.ts", import.meta.url), "
 
 class FakeEl {
   hidden = false;
-  textContent = "";
+  private txt = "";
+  get textContent(): string {
+    return this.txt;
+  }
+  // gán chữ xoá mọi con, kể cả cặp hình đã chèn (như DOM thật)
+  set textContent(v: string) {
+    this.txt = v;
+    this.html.length = 0;
+  }
   className = "";
   title = "";
   style: Record<string, string> = {};
   readonly attrs = new Map<string, string>();
   readonly classes = new Set<string>();
   readonly children: FakeEl[] = [];
+  /** mã HTML mà `setGdText` chèn (cặp emoji cũ / hình mới), theo thứ tự */
+  readonly html: string[] = [];
   parentElement: FakeEl | null = null;
   readonly classList = {
     contains: (c: string) => this.classes.has(c),
@@ -32,11 +43,21 @@ class FakeEl {
   querySelectorAll() {
     return [] as FakeEl[];
   }
-  append(...c: FakeEl[]) {
+  // chuỗi = nút văn bản (đường của `setGdText`): nối vào chữ như DOM thật; phần tử thì thành con
+  append(...c: (FakeEl | string)[]) {
     for (const x of c) {
+      if (typeof x === "string") {
+        this.txt += x;
+        continue;
+      }
       x.parentElement = this;
       this.children.push(x);
     }
+  }
+  // chữ của phần tử sau khi chèn = chữ trong mã HTML bỏ thẻ (hình không có chữ, chỉ còn emoji cũ), như `textContent` của DOM thật
+  insertAdjacentHTML(_pos: "beforeend", h: string) {
+    this.html.push(h);
+    this.txt += h.replace(/<[^>]*>/g, "");
   }
 }
 
@@ -98,6 +119,41 @@ describe("BossBarDom: hồi máu cắt được (#1606)", () => {
     const { doc, get } = fakeDoc();
     new BossBarDom(doc).update(model({ heal: { cutPct: null } }));
     expect(get("boss-bar-heal").textContent).toBe("💚 Trùm đang hồi máu: dồn sát thương để CẮT");
+  });
+
+  it("G3a-3 (lát 7): ký hiệu đầu dòng giáp / hồi máu / đã cắt là cặp emoji cũ + hình của bảng (khiên, tim, kéo); chữ của dòng không đổi; chữ không đổi thì không ghi lại", () => {
+    const { doc, get } = fakeDoc();
+    const bar = new BossBarDom(doc);
+    const heal = get("boss-bar-heal");
+    const armor = get("boss-bar-armor");
+    bar.update(model({ heal: { cutPct: 50 }, armor: { pct: 40, leftMs: 2500 } }));
+    expect(heal.html).toEqual([gdIconHtml("tim")]);
+    expect(armor.html).toEqual([gdIconHtml("khien")]);
+    expect(armor.textContent).toBe("🛡 Giáp: nhận 40% sát thương (3 s)");
+    // hình là trang trí (chữ cạnh nó đã nói giáp / hồi máu), không mang nhãn
+    for (const h of [...heal.html, ...armor.html]) expect(h).toContain('aria-hidden="true"');
+    // cùng chữ: không ghi lại DOM (cặp hình cũ còn nguyên là CHÍNH mảng đó, không bị dựng lại)
+    const dau = heal.html[0];
+    heal.html[0] = "dau-vet";
+    bar.update(model({ heal: { cutPct: 50 }, armor: { pct: 40, leftMs: 2400 } }));
+    expect(heal.html).toEqual(["dau-vet"]);
+    heal.html[0] = dau!;
+    // số giây của giáp đổi: ghi lại, vẫn đúng một cặp khiên
+    bar.update(model({ heal: { cutPct: 50 }, armor: { pct: 40, leftMs: 1500 } }));
+    expect(armor.textContent).toBe("🛡 Giáp: nhận 40% sát thương (2 s)");
+    expect(armor.html).toEqual([gdIconHtml("khien")]);
+    // đã hồi: tim; đã cắt: kéo (không còn tim); hết ghi chú: không còn hình nào
+    bar.update(model({ healNote: { state: "done", amount: 1234 } }));
+    expect(heal.html).toEqual([gdIconHtml("tim")]);
+    expect(armor.html).toEqual([]);
+    bar.update(model({ healNote: { state: "cut", amount: 0 } }));
+    expect(heal.html).toEqual([gdIconHtml("keo")]);
+    // đang vận công lần nữa trong lúc dòng "đã cắt" của lượt trước chưa tắt: dòng đang vận công (tim) thắng
+    bar.update(model({ heal: { cutPct: null }, healNote: { state: "cut", amount: 0 } }));
+    expect(heal.html).toEqual([gdIconHtml("tim")]);
+    bar.update(model());
+    expect(heal.html).toEqual([]);
+    expect(heal.textContent).toBe("");
   });
 
   it("kết quả: đã hồi (có số, định dạng vi-VN) / đã cắt; hết ghi chú thì ẩn cả dòng và cả vùng ghi chú", () => {
