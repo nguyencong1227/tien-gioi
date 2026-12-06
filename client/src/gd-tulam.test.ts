@@ -201,6 +201,47 @@ describe("gd-tulam.css", () => {
     );
   });
 
+  it("G4: ô túi đồ: ô trống nhận diện bằng đúng nhãn mà ui.ts đặt, quầng độ hiếm lấy `--rar` của rarity.ts, ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
+    const of = (sel: string) =>
+      new Map(rules.find((r) => r.selectors.length === 1 && r.selectors[0] === sel)!.decls);
+    const EMPTY = 'html.gd-tulam .inv-slot[aria-label="Ô trống"]';
+    // nhãn và biến mà CSS dựa vào phải còn trong mã (đổi chữ ở ui.ts / rarity.ts mà quên CSS thì đỏ)
+    expect(read("./ui.ts")).toContain('btn.setAttribute("aria-label", "Ô trống")');
+    expect(read("./rarity.ts")).toContain('el.style.setProperty("--rar", s.color)');
+    expect(of(EMPTY).has("background-color")).toBe(true);
+    expect(of(`${EMPTY} .slot-icon`).get("box-shadow")).toBe("none");
+    const filled = of('html.gd-tulam .inv-slot:not([aria-label="Ô trống"])');
+    expect(filled.get("box-shadow")).toContain("var(--rar, transparent)");
+    const sel = of("html.gd-tulam .inv-slot.selected");
+    // vòng sáng của style.css (`.inv-slot.selected`) phải còn: luật này đè `box-shadow` nên tự chép lại
+    expect(read("./style.css")).toMatch(
+      /\.inv-slot\.selected \{\n {2}box-shadow:\n {4}0 0 0 2px #ffe08a,/,
+    );
+    expect(sel.get("box-shadow")).toMatch(
+      /^0 0 0 2px rgba\(255, 224, 138, 1\), 0 0 12px rgba\(255, 224, 138, 0\.55\),/,
+    );
+    expect(sel.get("box-shadow")).toContain("var(--rar, transparent)");
+    expect(sel.get("background-repeat")).toBe("no-repeat");
+    const n = (v: string) => {
+      let depth = 0,
+        count = 1;
+      for (const ch of v) {
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        else if (ch === "," && depth === 0) count++;
+      }
+      return count;
+    };
+    for (const k of ["background-image", "background-size", "background-position"])
+      expect(n(sel.get(k)!), k).toBe(8);
+    expect(sel.has("background")).toBe(false);
+    expect(sel.has("background-color")).toBe(false);
+    // viền theo độ hiếm do mã đặt nội tuyến: không luật nào của ô túi đụng `border-color`
+    for (const r of rules)
+      if (r.selectors.some((x) => x.includes(".inv-slot")))
+        expect(r.decls.some(([k]) => k.startsWith("border-") && k !== "border-radius")).toBe(false);
+  });
+
   it("tiền tố: nhận `html.gd-tulam ` và `html.gd-tulam:not([data-form=...]) `, không nhận bộ chọn lỏng", () => {
     for (const ok of [
       "html.gd-tulam .bar",
