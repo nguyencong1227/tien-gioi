@@ -4793,7 +4793,7 @@ export const ui = {
 
   updateMuteIcon(muted: boolean) {
     const icon = $("mute-icon");
-    if (icon) setGdIcon(icon, muted ? "🔇" : "🔊", muted ? "loa-tat" : "loa");
+    if (icon) setGdIcon(icon, muted ? "loa-tat" : "loa");
     const muteChk = document.getElementById("set-mute") as HTMLInputElement | null;
     if (muteChk) muteChk.checked = muted;
   },

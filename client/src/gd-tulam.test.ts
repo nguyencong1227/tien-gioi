@@ -337,7 +337,7 @@ describe("gd-tulam.css", () => {
     );
   });
 
-  it("G3b: ký hiệu đổi theo trạng thái (loa, mắt) do mã dựng bằng ĐÚNG cặp `.gd-cu` / `.gd-moi`; chữ của phần tử vẫn là emoji cũ; bản tĩnh trong index.html khớp bảng hình", () => {
+  it("G3b: ký hiệu đổi theo trạng thái (loa, mắt) do mã dựng bằng ĐÚNG cặp `.gd-cu` / `.gd-moi` từ MỘT bảng (khoá -> emoji cũ + hình); chữ của phần tử vẫn là emoji cũ; bản tĩnh trong index.html khớp bảng", () => {
     const html = read("../index.html");
     const norm = (x: string) =>
       x
@@ -347,43 +347,70 @@ describe("gd-tulam.css", () => {
         .trim();
     const PAIR =
       /^<span class="gd-cu">([^<]+)<\/span><svg class="gd-moi gd-ico-([a-z-]+)" viewBox="0 0 16 16" aria-hidden="true" focusable="false">(.*)<\/svg>$/;
-    expect(Object.keys(GD_ICONS)).toEqual(["loa", "loa-tat", "mat", "mat-nham"]);
+    // bảng một chiều: mỗi khoá giữ CẢ emoji cũ lẫn hình (chỗ gọi không tự ghép hai thứ)
+    expect(Object.entries(GD_ICONS).map(([k, v]) => [k, v.emoji, Object.keys(v).join()])).toEqual([
+      ["loa", "🔊", "emoji,svg"],
+      ["loa-tat", "🔇", "emoji,svg"],
+      ["mat", "👁", "emoji,svg"],
+      ["mat-nham", "🙈", "emoji,svg"],
+    ]);
     for (const name of Object.keys(GD_ICONS) as GdIconName[]) {
-      const m = PAIR.exec(gdIconHtml("X", name))!;
+      const m = PAIR.exec(gdIconHtml(name))!;
       expect(m, name).not.toBeNull();
-      expect(m[1]).toBe("X");
       expect(m[2]).toBe(name);
-      // hình: không chữ (textContent của chỗ chứa = emoji cũ), không tải gì, không màu cứng (theo màu chữ của nút)
-      expect(m[3]!.replace(/<[^>]*>/g, "")).toBe("");
+      expect(m[3]).toBe(GD_ICONS[name].svg);
+      // chữ của cặp dựng ra (bỏ mọi thẻ) == emoji của khoá: kịch bản đang so `textContent` không vỡ
+      expect(gdIconHtml(name).replace(/<[^>]*>/g, "")).toBe(GD_ICONS[name].emoji);
+      // hình: không chữ, không tải gì, không màu cứng (theo màu chữ của nút)
       expect(m[3]).not.toMatch(/<text|<image|<use|<script|<style|href|url\(|<a\b|#[0-9a-f]{3,6}/i);
       expect(m[3]).toMatch(/^<g fill="none" stroke="currentColor" /);
     }
     // hai trạng thái của một ký hiệu KHÁC hình nhau; loa bật / tắt chung thân loa
-    expect(GD_ICONS.loa).not.toBe(GD_ICONS["loa-tat"]);
-    expect(GD_ICONS.mat).not.toBe(GD_ICONS["mat-nham"]);
+    expect(GD_ICONS.loa.svg).not.toBe(GD_ICONS["loa-tat"].svg);
+    expect(GD_ICONS.mat.svg).not.toBe(GD_ICONS["mat-nham"].svg);
     const than = /<path d="(M2\.4 6\.3[^"]+)" fill="currentColor"/;
-    expect(than.exec(GD_ICONS.loa)![1]).toBe(than.exec(GD_ICONS["loa-tat"])![1]);
+    expect(than.exec(GD_ICONS.loa.svg)![1]).toBe(than.exec(GD_ICONS["loa-tat"].svg)![1]);
     // setGdIcon ghi đúng cặp đó vào phần tử
     const el = { innerHTML: "🔊" };
-    setGdIcon(el, "🔇", "loa-tat");
-    expect(el.innerHTML).toBe(gdIconHtml("🔇", "loa-tat"));
+    setGdIcon(el, "loa-tat");
+    expect(el.innerHTML).toBe(gdIconHtml("loa-tat"));
     // bản TĨNH lúc mới nạp trang (trước khi mã chạy) là đúng cặp của trạng thái đầu: loa bật, mắt mở
     const flat = norm(html);
-    expect(flat).toContain(`<span id="mute-icon">${norm(gdIconHtml("🔊", "loa"))}</span>`);
-    expect(
-      flat.split(`aria-pressed="false">${norm(gdIconHtml("👁", "mat"))}</button>`),
-    ).toHaveLength(4);
-    // nối thật: hai nơi từng gán textContent nay gọi setGdIcon với cặp emoji / hình cùng điều kiện
+    expect(flat).toContain(`<span id="mute-icon">${norm(gdIconHtml("loa"))}</span>`);
+    expect(flat.split(`aria-pressed="false">${norm(gdIconHtml("mat"))}</button>`)).toHaveLength(4);
+    // nối thật: hai nơi từng gán textContent nay gọi setGdIcon chỉ với KHOÁ, cùng điều kiện cũ
     const ui = read("./ui.ts");
-    expect(ui).toContain(
-      'if (icon) setGdIcon(icon, muted ? "🔇" : "🔊", muted ? "loa-tat" : "loa");',
-    );
+    expect(ui).toContain('if (icon) setGdIcon(icon, muted ? "loa-tat" : "loa");');
     expect(ui).not.toMatch(/icon\.textContent = muted/);
     const auth = read("./auth-ui.ts");
-    expect(auth).toContain(
-      'setGdIcon(toggleBtn, isPass ? "🙈" : "👁", isPass ? "mat-nham" : "mat");',
-    );
+    expect(auth).toContain('setGdIcon(toggleBtn, isPass ? "mat-nham" : "mat");');
     expect(auth).not.toMatch(/toggleBtn\.textContent/);
+  });
+
+  it("G3b: chuỗi HTML của ký hiệu CHỈ dựng từ bảng hằng: gdIconHtml không nội suy gì ngoài khoá và mục của bảng; không đường nào cho chuỗi động", () => {
+    const src = read("./gd-icon.ts").replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
+    // mọi chỗ nội suy trong tệp: đúng ba, đều trong gdIconHtml
+    expect(src.match(/\$\{[^}]*\}/g)).toEqual(["${ico.emoji}", "${name}", "${ico.svg}"]);
+    expect(src).toMatch(
+      /export function gdIconHtml\(name: GdIconName\): string \{\s*const ico = GD_ICONS\[name\];\s*return `[^`]*`;\s*\}/,
+    );
+    // khoá là hợp các khoá của bảng (không phải string): không truyền được chuỗi động
+    expect(src).toContain("export type GdIconName = keyof typeof GD_ICONS;");
+    expect(src).toMatch(/\} as const;/);
+    // bảng chỉ gồm chuỗi hằng nối nhau: không gọi hàm, không đọc biến ngoài hai hằng dùng chung
+    const bang = /export const GD_ICONS = \{([\s\S]*?)\n\} as const;/.exec(src)![1]!;
+    expect(
+      bang.replace(/'[^']*'|"[^"]*"/g, "").replace(/\b(emoji|svg|loa|mat|NET|THAN_LOA)\b/g, ""),
+    ).toMatch(/^[\s{}:,+]*$/);
+    // đúng MỘT nơi ghi HTML, nhận đúng (el, name); không export nào nhận chuỗi tự do
+    expect(src.match(/innerHTML|insertAdjacentHTML|outerHTML/g)).toEqual([
+      "innerHTML",
+      "innerHTML",
+    ]);
+    expect(src).toMatch(
+      /export function setGdIcon\(el: \{ innerHTML: string \}, name: GdIconName\): void \{\s*el\.innerHTML = gdIconHtml\(name\);\s*\}/,
+    );
+    expect(src.match(/export function \w+\(([^)]*)\)/g)!.join("\n")).not.toMatch(/: string[,)]/);
   });
 
   it("G4: ô túi đồ: ô trống nhận diện bằng lớp `empty` mà ui.ts / sect-tabs.ts bật, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {

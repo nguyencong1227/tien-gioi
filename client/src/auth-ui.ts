@@ -114,7 +114,7 @@ function setupPasswordToggle(inputEl: HTMLInputElement, toggleBtn: HTMLButtonEle
   toggleBtn.addEventListener("click", () => {
     const isPass = inputEl.type === "password";
     inputEl.type = isPass ? "text" : "password";
-    setGdIcon(toggleBtn, isPass ? "🙈" : "👁", isPass ? "mat-nham" : "mat");
+    setGdIcon(toggleBtn, isPass ? "mat-nham" : "mat");
   });
 }
 
