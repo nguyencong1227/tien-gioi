@@ -39,4 +39,16 @@ describe("bảng Công pháp ở màn ngang thấp (844x390): đủ chỗ cho 4 
     const media = css.lastIndexOf("@media", at);
     expect(css.slice(media, at)).toMatch(/^@media \(max-height:\s*520px\)/);
   });
+
+  it("mở Lọc ở màn thấp: danh sách giữ tối thiểu 100 px (hai hàng) thay vì co về 0 px (568x320, B quét 06/12)", () => {
+    // Tấm cao đúng bằng màn hình nên danh sách (con flex có overflow) co về 0 khi ô tìm + bốn ô chọn + ô tích chiếm hết; `min-height` làm tấm cuộn được tới danh sách.
+    const sel = '#skills-modal:has(#skills-filter-toggle[aria-expanded="true"]) .skills-list';
+    const body = ruleBody(sel);
+    expect(body, `thiếu quy tắc ${sel}`).not.toBeNull();
+    expect(body).toMatch(/min-height:\s*100px/);
+    // chỉ ở màn thấp, và chỉ khi nút Lọc đang mở: không đổi danh sách lúc rảnh (105 px ở 568x320 vẫn do chỗ còn lại quyết định)
+    const at = css.indexOf(`${sel} {`);
+    const media = css.lastIndexOf("@media", at);
+    expect(css.slice(media, at)).toMatch(/^@media \(max-height:\s*520px\)/);
+  });
 });
