@@ -956,6 +956,89 @@ describe("bảo vệ tính mạng khi mất kết nối (mục 33)", () => {
     w.mctrl.delete(mid);
   }, 20_000);
 
+  it("chính chủ đăng nhập lại khi phiên cũ IM LẶNG (socket còn mở, #1907): chiếm ghế, phiên cũ bị đóng mã 4409, một nhân vật, đồ còn; phiên chưa im lặng và người sai mã vẫn 409", async () => {
+    const name = "Chiem Ghe Im";
+    const a = await join(name, secretOf(name), DEFAULT_MAP_ID, BEAT);
+    a.room.send("chat", { text: "/give nanh_soi 3" });
+    await waitFor(() => a.invs.find((m) => m.gained));
+    const oldSid = a.room.sessionId;
+    let oldCode = 0;
+    a.room.onLeave((c) => (oldCode = c));
+    // Còn vừa gửi tin (CHƯA im lặng): chính chủ vẫn bị 409 như trước
+    expect(ctrl(a.room).silent).toBeFalsy();
+    await expect(
+      new Client(`ws://localhost:${PORT}`).joinOrCreate(ROOM_NAME, {
+        name,
+        secret: secretOf(name),
+        ...BEAT,
+      }),
+    ).rejects.toThrow(/đang ở trong game/);
+    expect(a.room.connection.isOpen).toBe(true);
+    // Ngừng gửi tin, socket vẫn mở: sau 3 giây là hồn lìa xác
+    await waitFor(() => ctrl(a.room).silent === true, 6000);
+    expect(a.room.connection.isOpen).toBe(true);
+    // Người lạ biết tên nhưng sai mã: vẫn bị từ chối, phiên cũ không bị đụng tới
+    await expect(
+      new Client(`ws://localhost:${PORT}`).joinOrCreate(ROOM_NAME, {
+        name,
+        secret: secretOf("ke gian"),
+        ...BEAT,
+      }),
+    ).rejects.toThrow(/đang ở trong game/);
+    expect(a.room.connection.isOpen).toBe(true);
+    expect(serverState(a.room).players.get(oldSid)).toBeTruthy();
+    // Chính chủ vào lại: được, dù phiên cũ im lặng
+    const again = await join(name, secretOf(name), DEFAULT_MAP_ID, BEAT);
+    expect((await waitFor(() => again.invs[0])).slots[0]).toEqual({ itemId: "nanh_soi", qty: 3 });
+    expect(again.room.sessionId).not.toBe(oldSid);
+    await waitFor(() => oldCode === 4409, 3000); // phiên cũ nhận đúng mã "bị thay": client hiện mất kết nối, KHÔNG tự nối lại
+    const names: string[] = [];
+    serverState(again.room).players.forEach((p) => names.push(p.name));
+    expect(names.filter((n) => n === name)).toHaveLength(1);
+    expect(serverState(again.room).players.get(oldSid)).toBeUndefined();
+    const room = serverRoom(again.room) as any;
+    expect(room.ghosts.size).toBe(0); // không để lại chỗ chờ nối lại cho phiên đã bị thay
+    expect(room.limiters.has(oldSid)).toBe(false);
+    expect(room.world.ctrl.has(oldSid)).toBe(false);
+    expect(room.evicting.size).toBe(0);
+    // Token nối lại của phiên cũ không dùng được (không có ghost)
+    await expect(
+      new Client(`ws://localhost:${PORT}`).reconnect(a.room.reconnectionToken),
+    ).rejects.toThrow();
+  }, 25_000);
+
+  it("phiên cũ IM LẶNG mà socket không đáp khung đóng (nửa mở): sau 2 giây máy chủ ÉP ĐỨT, chính chủ vẫn vào được (#1907)", async () => {
+    const name = "Chiem Ghe Nua";
+    const a = await join(name, secretOf(name), DEFAULT_MAP_ID, BEAT);
+    const oldSid = a.room.sessionId;
+    await waitFor(() => ctrl(a.room).silent === true, 6000);
+    // giả socket nửa mở: lệnh đóng lịch sự của máy chủ không làm gì (chỉ `terminate` mới đứt)
+    const serverClient = (serverRoom(a.room) as any).clients.getById(oldSid);
+    serverClient.ref.close = () => {};
+    const t0 = Date.now();
+    const again = await join(name, secretOf(name), DEFAULT_MAP_ID, BEAT);
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(1500); // phải chờ hết hạn đóng lịch sự rồi mới ép đứt
+    expect(again.room.sessionId).not.toBe(oldSid);
+    expect(serverState(again.room).players.get(oldSid)).toBeUndefined();
+    expect((serverRoom(again.room) as any).evicting.size).toBe(0);
+  }, 20_000);
+
+  it("phiên cũ KHÔNG khai nhịp (bản cũ, không bao giờ im lặng) thì chính chủ đăng nhập lại vẫn 409 (giữ hành vi cũ)", async () => {
+    const name = "Chiem Ghe Cu";
+    const a = await join(name);
+    expect(ctrl(a.room).beatMs).toBeUndefined();
+    await sleep(3600);
+    expect(ctrl(a.room).silent).toBeFalsy();
+    await expect(
+      new Client(`ws://localhost:${PORT}`).joinOrCreate(ROOM_NAME, {
+        name,
+        secret: secretOf(name),
+        ...BEAT,
+      }),
+    ).rejects.toThrow(/đang ở trong game/);
+    expect(a.room.connection.isOpen).toBe(true);
+  }, 10_000);
+
   it("client KHÔNG khai nhịp (bản cũ) và im lặng: KHÔNG bị coi là hồn lìa xác (giữ hành vi cũ)", async () => {
     const a = await join("Ban Cu Im");
     const sid = a.room.sessionId;

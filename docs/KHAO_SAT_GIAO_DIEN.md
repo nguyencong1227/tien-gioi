@@ -36,7 +36,15 @@ Chỗ đang tốt, nên giữ: phông chữ và thứ bậc chữ; bốn nút h�
 | G5 | **Ô đan dược + nút hành động** cùng một kiểu viền; trạng thái hồi chiêu rõ hơn | CSS cụm hành động | thấp; đụng vùng chạm nên phải đo lại 44 px |
 | G6 | **Màn Hoàng Tuyền, hộp thoại NPC, thông báo nổi** | CSS từng màn | thấp |
 
-Thứ tự đề nghị: G1 -> G2 -> G3 -> G4 -> G5 -> G6. G1 nhỏ nhất, luôn nhìn thấy, không đụng DOM: hợp làm mẫu chốt phong cách. G3 để sau G2 vì là mẫu duy nhất đổi DOM.
+**Bổ sung sau góp ý của B ở #1908 (người làm giao diện, đã chơi thử trên máy tính và điện thoại thật):**
+
+- **Khung chụp:** Chrome headless mặc định báo `pointer: none`, nên phải bật cờ `--blink-settings` (chuột) cho khung máy tính và giả lập chạm TRƯỚC khi nạp trang cho khung điện thoại; `quay-giao-dien.mjs` đã sửa và tự kiểm `data-input` / `pointer: fine` của từng khung, chụp thêm 320x568 và mở bảng bằng `window.__ui.toggle*(true)`.
+- **G1:** thanh Tu vi lúc trống là một tấm đen, nên màu RÃNH quan trọng hơn màu dải; bóng chữ không được nặng.
+- **G2:** máy tính và điện thoại là HAI khung khác nhau. Trên điện thoại mọi bảng là tấm trượt đáy màn (`sheet.css`): có tay nắm ở đỉnh, KHÔNG có nút đóng ở tiêu đề mà là nút nổi `Đóng` góc dưới phải. "Nút đóng thành ấn vuông" chỉ áp cho nút đóng của máy tính (`html:not([data-input="touch"])`); góc vát của tấm trượt chỉ ở hai góc trên. `border-image` không đi cùng `border-radius`: dùng phần tử giả / `box-shadow`.
+- **G3 tách đôi:** **G3a** = emoji TĨNH trong `index.html` (số người, âm thanh, trò chuyện, cài đặt, chip ví); **G3b** = ký hiệu Linh thạch trong nhãn ĐỘNG ở `ui.ts` (10 dòng: `Mua (24 ...)`, `Bán (+6 ...)`, `Thiếu ...`, gán bằng `textContent` nên phải đổi sang dựng DOM), kèm sửa `client/scripts/check-shop-qty.mjs` đang so nguyên văn các nhãn đó. Cặp bản cũ / bản mới ẩn hiện bằng `display: none` theo `html.gd-tulam` (ngoại lệ có chủ ý duy nhất của luật "không đổi `display`").
+- **G5:** không làm ô đan dược cao hơn 62 px (đụng hàng ô chiêu / nút ngữ cảnh trên máy tính); đo hộp ở cả hai khung.
+
+Thứ tự (B đồng ý): G1 -> G2 -> G3a -> G4 -> G5 -> G3b -> G6. G1 nhỏ nhất, luôn nhìn thấy, không đụng DOM: hợp làm mẫu chốt phong cách. G3 để sau G2 vì là mẫu duy nhất đổi DOM.
 
 ## 4. Cách bật khi chưa được duyệt
 

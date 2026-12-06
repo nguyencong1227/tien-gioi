@@ -1,4 +1,5 @@
 import { installMockAmbush, isMockAmbushEnabled, mockAmbushOutcome } from "./ambush-mock";
+import { applyGdVariant } from "./gd-variant";
 import { Client, type Room } from "colyseus.js";
 import {
   DEFAULT_MAP_ID,
@@ -92,6 +93,7 @@ import { bindHdGate, createHdGate } from "./gfx/hd-gate";
 import { isReducedMotion } from "./a11y";
 
 // Lõi hiển thị M5 (#322): đặt data-form / data-orient / data-input và --safe-*, --vw, --vh lên <html> SỚM, trước khi dựng giao diện.
+applyGdVariant(document.documentElement, location.search); // `?gd=tulam`: giao diện bản tự làm (#1830), mặc định TẮT
 initDisplay();
 // Chặn cử chỉ mặc định của trình duyệt trên cảm ứng (phóng to hai ngón / chạm đúp, trình đơn nhấn giữ) (#327)
 installTouchGuards();
