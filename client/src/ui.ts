@@ -281,6 +281,7 @@ import {
   AIM_MODE_LABEL,
   AIM_MODE_STORAGE_KEY,
   DEFAULT_AIM_MODE,
+  aimManualOptionLabel,
   parseAimMode,
   type AimMode,
 } from "./auto-target";
@@ -4536,6 +4537,9 @@ export const ui = {
       hideNamesChk.checked = hideOtherNames;
       preferTargetChk.checked = preferTargetOverMouse;
       aimModeSel.value = aimModeSetting;
+      const manualOpt = aimModeSel.querySelector('option[value="manual"]');
+      if (manualOpt)
+        manualOpt.textContent = aimManualOptionLabel(document.documentElement.dataset.input);
       minimapChk.checked = minimapVisible;
       const q = getQuality();
       qualitySel.value = q.mode;

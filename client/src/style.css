@@ -3454,9 +3454,11 @@ body.low-fx #btn-talk {
   font-size: var(--fs-13);
   color: #d1d5db;
 }
-/* Cảm ứng không có bàn phím: ẩn dòng mở màn Phím tắt trong Cài đặt và nút "Xem tất cả phím tắt" ở bảng chỉ dẫn (không đổi hành vi điện thoại) */
+/* Cảm ứng không có bàn phím / chuột: ẩn dòng mở màn Phím tắt trong Cài đặt, nút "Xem tất cả phím tắt" ở bảng chỉ dẫn và ô "Ưu tiên mục tiêu hơn chuột" (con trỏ hợp lệ chỉ là
+   chuột thật, `aim-order.ts`: chạm / bút không bao giờ là ứng viên, nên ô này không có tác dụng trên điện thoại; giá trị đã lưu vẫn giữ, hành vi không đổi). Chơi thử người mới 06/12. */
 html[data-input="touch"] #set-keys-row,
-html[data-input="touch"] #newbie-btn-keys {
+html[data-input="touch"] #newbie-btn-keys,
+html[data-input="touch"] #set-prefer-row {
   display: none;
 }
 .newbie-footer {
