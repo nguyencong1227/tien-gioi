@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compositeOver, contrast, parseHex } from "./contrast";
 import { applyGdVariant, GD_TU_LAM_CLASS, parseGdTuLam } from "./gd-variant";
+import { GD_ICONS, gdIconHtml, setGdIcon, type GdIconName } from "./gd-icon";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const CSS = read("./gd-tulam.css");
@@ -135,7 +136,8 @@ describe("gd-tulam.css", () => {
     const html = read("../index.html");
     const cu = html.match(/class="gd-cu"/g) ?? [];
     const moi = html.match(/class="gd-moi /g) ?? [];
-    expect(cu.length).toBe(13);
+    // 13 chỗ tĩnh của G3a + 4 chỗ ban đầu của ký hiệu đổi theo trạng thái (G3b: ba nút mắt, một loa)
+    expect(cu.length).toBe(17);
     expect(moi.length).toBe(cu.length);
     // cặp liền nhau trong CÙNG một phần tử bọc: <span class="gd-cu">emoji</span><svg class="gd-moi ...">
     const pairs = [
@@ -145,10 +147,14 @@ describe("gd-tulam.css", () => {
     ];
     // G3a-2: thêm ba chỗ 💎 TĨNH ở bảng nhân vật, cửa hàng và quỹ tông môn (💎 trong chuỗi do ui.ts ghi là việc của G3b)
     expect(pairs.map((m) => m[2])).toEqual([
+      "mat",
+      "mat",
+      "mat",
       "kiem",
       "linh-thach",
       "dao-huu",
       "menu",
+      "loa",
       "cai-dat",
       "truyen-am",
       "linh-thach",
@@ -329,6 +335,55 @@ describe("gd-tulam.css", () => {
     expect(of('html.gd-tulam[data-form="phone"] .bar span').get("text-shadow")).toBe(
       "0 0 3px #000",
     );
+  });
+
+  it("G3b: ký hiệu đổi theo trạng thái (loa, mắt) do mã dựng bằng ĐÚNG cặp `.gd-cu` / `.gd-moi`; chữ của phần tử vẫn là emoji cũ; bản tĩnh trong index.html khớp bảng hình", () => {
+    const html = read("../index.html");
+    const norm = (x: string) =>
+      x
+        .replace(/\s+/g, " ")
+        .replace(/ ?(\/?>) ?/g, "$1")
+        .replace(/ ?</g, "<")
+        .trim();
+    const PAIR =
+      /^<span class="gd-cu">([^<]+)<\/span><svg class="gd-moi gd-ico-([a-z-]+)" viewBox="0 0 16 16" aria-hidden="true" focusable="false">(.*)<\/svg>$/;
+    expect(Object.keys(GD_ICONS)).toEqual(["loa", "loa-tat", "mat", "mat-nham"]);
+    for (const name of Object.keys(GD_ICONS) as GdIconName[]) {
+      const m = PAIR.exec(gdIconHtml("X", name))!;
+      expect(m, name).not.toBeNull();
+      expect(m[1]).toBe("X");
+      expect(m[2]).toBe(name);
+      // hình: không chữ (textContent của chỗ chứa = emoji cũ), không tải gì, không màu cứng (theo màu chữ của nút)
+      expect(m[3]!.replace(/<[^>]*>/g, "")).toBe("");
+      expect(m[3]).not.toMatch(/<text|<image|<use|<script|<style|href|url\(|<a\b|#[0-9a-f]{3,6}/i);
+      expect(m[3]).toMatch(/^<g fill="none" stroke="currentColor" /);
+    }
+    // hai trạng thái của một ký hiệu KHÁC hình nhau; loa bật / tắt chung thân loa
+    expect(GD_ICONS.loa).not.toBe(GD_ICONS["loa-tat"]);
+    expect(GD_ICONS.mat).not.toBe(GD_ICONS["mat-nham"]);
+    const than = /<path d="(M2\.4 6\.3[^"]+)" fill="currentColor"/;
+    expect(than.exec(GD_ICONS.loa)![1]).toBe(than.exec(GD_ICONS["loa-tat"])![1]);
+    // setGdIcon ghi đúng cặp đó vào phần tử
+    const el = { innerHTML: "🔊" };
+    setGdIcon(el, "🔇", "loa-tat");
+    expect(el.innerHTML).toBe(gdIconHtml("🔇", "loa-tat"));
+    // bản TĨNH lúc mới nạp trang (trước khi mã chạy) là đúng cặp của trạng thái đầu: loa bật, mắt mở
+    const flat = norm(html);
+    expect(flat).toContain(`<span id="mute-icon">${norm(gdIconHtml("🔊", "loa"))}</span>`);
+    expect(
+      flat.split(`aria-pressed="false">${norm(gdIconHtml("👁", "mat"))}</button>`),
+    ).toHaveLength(4);
+    // nối thật: hai nơi từng gán textContent nay gọi setGdIcon với cặp emoji / hình cùng điều kiện
+    const ui = read("./ui.ts");
+    expect(ui).toContain(
+      'if (icon) setGdIcon(icon, muted ? "🔇" : "🔊", muted ? "loa-tat" : "loa");',
+    );
+    expect(ui).not.toMatch(/icon\.textContent = muted/);
+    const auth = read("./auth-ui.ts");
+    expect(auth).toContain(
+      'setGdIcon(toggleBtn, isPass ? "🙈" : "👁", isPass ? "mat-nham" : "mat");',
+    );
+    expect(auth).not.toMatch(/toggleBtn\.textContent/);
   });
 
   it("G4: ô túi đồ: ô trống nhận diện bằng lớp `empty` mà ui.ts / sect-tabs.ts bật, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
