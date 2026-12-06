@@ -494,8 +494,20 @@ async function main() {
         evalJs(
           `document.getElementById("limbo-btn-rebirth").getAttribute("aria-disabled") === "true"`,
         );
+      // kiểu TÍNH ĐƯỢC của nút (không đọc CSS): lúc rảnh so với lúc chờ máy chủ phải khác thấy được (trước đây không có luật nào, nút y hệt lúc thường).
+      // Nút có `transition: all 0.15s` nên giá trị chưa chốt ngay lúc đổi trạng thái: chờ THEO ĐIỀU KIỆN tới khi trạng thái khoá / mở khớp rồi mới lấy mẫu.
+      const LOOK = `(() => { const cs = getComputedStyle(document.getElementById("limbo-btn-rebirth")); return { opacity: Number(cs.opacity), cursor: cs.cursor, borderStyle: cs.borderTopStyle, shadow: cs.boxShadow }; })()`;
+      const btnLook = () => evalJs(LOOK);
+      const IS_BUSY_LOOK = `(() => { const l = ${LOOK}; return l.opacity < 1 && l.borderStyle === "dashed" && l.cursor === "not-allowed" && l.shadow === "none"; })()`;
+      const IS_IDLE_LOOK = `(() => { const l = ${LOOK}; return l.opacity === 1 && l.borderStyle === "solid" && l.cursor === "pointer" && l.shadow !== "none"; })()`;
       await openLimbo();
       check((await status()).hidden, "chưa bấm gì: dòng trạng thái ẩn");
+      await until(IS_IDLE_LOOK);
+      const lookIdle = await btnLook();
+      check(
+        lookIdle.opacity === 1 && lookIdle.borderStyle === "solid" && lookIdle.cursor === "pointer",
+        `nút lúc rảnh: rõ, viền liền, con trỏ tay (${JSON.stringify(lookIdle)})`,
+      );
       await evalJs(`window.__limboRefuse = ${JSON.stringify(REASON)}; 1`);
       await tapUntil("#limbo-btn-rebirth", boxOpen);
       await tapUntil("#act-btn-yes", boxClosed);
@@ -539,6 +551,13 @@ async function main() {
         (await btnBusy()) && /Đang uống canh/.test((await status()).text),
         `toast không liên quan: vẫn "đang chờ", không báo lỗi oan ("${(await status()).text}")`,
       );
+      // đo TRONG lúc nút đang chờ (khoá 3 s): trông khoá thấy được, không chỉ bằng màu
+      const busyLooks = await until(IS_BUSY_LOOK, 2500);
+      const lookBusy = await btnLook();
+      check(
+        busyLooks && (await btnBusy()),
+        `nút ĐANG CHỜ máy chủ trông khoá: mờ ${lookBusy.opacity} (rảnh ${lookIdle.opacity}), viền đứt, con trỏ cấm, bỏ quầng sáng (${JSON.stringify(lookBusy)})`,
+      );
       // máy chủ IM LẶNG tới hết giờ chờ (3 s): nói rõ + mở lại nút (không để người chơi nhìn nút khoá không lý do)
       await until(
         `(() => { const e = document.getElementById("limbo-rebirth-status"); return !e.hidden && e.classList.contains("bad") && /chưa phản hồi/.test(e.textContent); })()`,
@@ -549,6 +568,11 @@ async function main() {
         `hết giờ chờ: báo "máy chủ chưa phản hồi" ("${sSilent.text}")`,
       );
       check(!(await btnBusy()), "hết giờ chờ: nút Đầu thai mở lại");
+      const openedLooks = await until(IS_IDLE_LOOK, 5000);
+      check(
+        openedLooks,
+        `hết giờ chờ: nút trông MỞ lại như lúc rảnh (${JSON.stringify(await btnLook())})`,
+      );
       await evalJs(`window.__limboHold = undefined; window.__ui.hideLimbo(); 1`);
     }
   } finally {
