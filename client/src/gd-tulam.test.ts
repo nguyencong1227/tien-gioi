@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { compositeOver, contrast, parseHex } from "./contrast";
+import { compositeOver, contrast, parseHex, type Rgb } from "./contrast";
 import { applyGdVariant, GD_TU_LAM_CLASS, parseGdTuLam } from "./gd-variant";
 import { CURRENCY_NAME } from "@tien-gioi/shared";
 import { GD_ICONS, gdIconHtml, setGdIcon, setGdText, type GdIconName } from "./gd-icon";
@@ -1059,6 +1059,58 @@ describe("gd-tulam.css", () => {
     expect(
       rules.flatMap((r) => r.selectors).some((x) => x.includes("outdated-modal > header")),
     ).toBe(false);
+  });
+
+  it("lát 10b: Cài đặt + Phím tắt (hộp tự cuộn): thanh cuộn chỉ đổi MÀU (rãnh trong suốt, không đổi bề rộng), rồi nhận đúng bộ nét của khung G2; nền riêng giữ nguyên; chỉ hộp giữa màn", () => {
+    const base = read("./style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const sheet = read("./sheet.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const S = 'html.gd-tulam:not([data-form="phone"]) #settings-modal';
+    const K = 'html.gd-tulam:not([data-form="phone"]) #keys-modal';
+    // đúng MỘT luật cho hai bảng (không luật nào khác của tệp bắt đầu bằng hai id này), và hai bảng vẫn nằm trong danh sách loại của luật khung chung
+    const mine = rules.filter((r) =>
+      r.selectors.some((x) => / #(settings|keys)-modal( |$)/.test(x)),
+    );
+    expect(mine.map((r) => r.selectors)).toEqual([[S, K]]);
+    for (const x of [S, K]) expect(x).toMatch(PREFIX);
+    const g2 = rules.find((r) =>
+      r.selectors.some((x) => x.includes(".modal-box:not(#settings-modal):not(#keys-modal)")),
+    )!;
+    // lý do phải có luật riêng: tấm chung TỰ cuộn (thanh cuộn nằm trong viền, trên hai góc ke phải)
+    expect(sheet).toMatch(/\n\.sheet \{[^}]*overflow-y: auto;/);
+    const html = read("../index.html");
+    for (const id of ["settings-modal", "keys-modal"])
+      expect(html).toMatch(new RegExp(`id="${id}"\\s+class="panel modal-box sheet"`));
+    // bộ nét = ĐÚNG từng thuộc tính của luật khung chung (hai bảng dùng bóng gốc của `.sheet`, trùng bóng của `.modal-box`), cộng đúng một thuộc tính thanh cuộn
+    const d = new Map(mine[0]!.decls);
+    expect([...d.keys()].sort()).toEqual([...g2.decls.map(([k]) => k), "scrollbar-color"].sort());
+    for (const [k, v] of g2.decls) expect(d.get(k), k).toBe(v);
+    const bong = (css: string, sel: string) =>
+      new RegExp(`\\n${sel} \\{[^}]*box-shadow: ([^;]+);`).exec(css)?.[1];
+    expect(bong(sheet, "\\.sheet")).toBe("0 12px 36px rgba(0, 0, 0, 0.75)");
+    expect(bong(sheet, "\\.sheet")).toBe(bong(base, "\\.modal-box"));
+    expect(d.get("box-shadow")!.endsWith(`, ${bong(sheet, "\\.sheet")}`)).toBe(true);
+    // hai bảng không có bóng / viền riêng ở style.css; nền riêng (Phím tắt nền ĐẶC để chữ bảng dưới không lộ) không bị đè: luật mới không đặt `background` / `background-color`
+    for (const id of ["settings-modal", "keys-modal"]) {
+      const luat = new RegExp(`\\n#${id} \\{([^}]*)\\}`).exec(base)![1]!;
+      expect(luat).not.toMatch(/box-shadow|border|overflow|scrollbar/);
+    }
+    const nenK = /\n#keys-modal \{[^}]*background: (rgb\((\d+), (\d+), (\d+)\));/.exec(base)!;
+    expect(d.has("background")).toBe(false);
+    expect(d.has("background-color")).toBe(false);
+    // thanh cuộn: CHỈ màu. `scrollbar-width` / `scrollbar-gutter` đổi bề rộng nội dung (đo trong Chrome: thin làm nội dung rộng thêm 5 px) nên cấm ở cả tệp
+    const tran = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(tran).not.toMatch(/scrollbar-(width|gutter)|::-webkit-scrollbar/);
+    expect(tran.match(/scrollbar-color/g)).toHaveLength(1);
+    const sc = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\) transparent$/.exec(
+      d.get("scrollbar-color")!,
+    )!;
+    const paper = parseHex(/--paper: (#[0-9a-f]{6});/.exec(base)![1]!);
+    expect([Number(sc[1]), Number(sc[2]), Number(sc[3])]).toEqual([...paper]);
+    // tay kéo nhìn thấy được (>= 3:1 so với nền bảng, chuẩn cho thành phần giao diện) nhưng không chói bằng chữ (< 4,5)
+    const nen: Rgb = [Number(nenK[2]), Number(nenK[3]), Number(nenK[4])];
+    const tay = compositeOver([...paper, Number(sc[4])], nen);
+    expect(contrast(tay, nen)).toBeGreaterThanOrEqual(3);
+    expect(contrast(tay, nen)).toBeLessThan(4.5);
   });
 
   it("G4: ô túi đồ: ô trống nhận diện bằng lớp `empty` mà ui.ts / sect-tabs.ts bật, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {

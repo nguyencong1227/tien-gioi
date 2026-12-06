@@ -82,8 +82,8 @@ html.gd-tulam[data-form="phone"] .bar span {
 /* --- G2: khung bảng dùng chung (hộp giữa màn; tấm trượt toàn màn của điện thoại không có viền nên chỉ nhận vạch tiêu đề) --- */
 
 /* nét kép mực / vàng bên trong viền vàng sẵn có + bốn góc "ke" vàng + lớp sáng nhạt từ đỉnh (màu nền giữ nguyên từ style.css / sheet.css).
-   LOẠI khỏi khung (giữ hình đang dùng, đã xem tờ 16 bảng ở 1280x720): Cài đặt và Phím tắt (hộp tự cuộn, thanh cuộn che hai góc ke bên phải); kết thúc bí cảnh (viền tím
-   riêng); bản cũ (nền riêng). Ca canh ghim danh sách này */
+   LOẠI khỏi luật này (đã xem tờ 16 bảng ở 1280x720), mỗi bảng có luật khung RIÊNG ở dưới: Cài đặt và Phím tắt (hộp tự cuộn: phải xử lý thanh cuộn, lát 10b); kết thúc
+   bí cảnh (viền tím riêng) và bản cũ (nền riêng), lát 10a. Ca canh ghim danh sách này */
 html.gd-tulam:not([data-form="phone"])
   .modal-box:not(#settings-modal):not(#keys-modal):not(.dungeon-end-modal):not(.outdated-modal) {
   border-radius: 3px;
@@ -209,6 +209,52 @@ html.gd-tulam:not([data-form="phone"]) .sheet.dungeon-end-modal {
     linear-gradient(rgba(216, 180, 254, 0.9), rgba(216, 180, 254, 0.9)),
     linear-gradient(rgba(216, 180, 254, 0.9), rgba(216, 180, 254, 0.9)),
     linear-gradient(180deg, rgba(216, 180, 254, 0.07) 0, rgba(216, 180, 254, 0) 96px);
+  background-repeat: no-repeat;
+  background-size:
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    100% 100%;
+  background-position:
+    left 5px top 5px,
+    left 5px top 5px,
+    right 5px top 5px,
+    right 5px top 5px,
+    left 5px bottom 5px,
+    left 5px bottom 5px,
+    right 5px bottom 5px,
+    right 5px bottom 5px,
+    0 0;
+}
+
+/* --- Lát 10b: Cài đặt và Phím tắt (hai bảng TỰ CUỘN bị loại khỏi khung G2 vì thanh cuộn che hai góc ke bên phải) --- */
+
+/* xử lý thanh cuộn TRƯỚC: `scrollbar-color` chỉ đổi MÀU (đo trong Chrome: thanh vẫn 15 px, bề rộng nội dung không đổi; `scrollbar-width: thin` làm nội dung rộng thêm
+   5 px nên không dùng). Rãnh trong suốt: nét kép và góc ke hiện xuyên qua, hết dải trắng của thanh mặc định. Tay kéo màu giấy 40 % (>= 3:1 so với nền bảng; không vàng: tay kéo vàng
+   lẫn vào nét đứng của góc ke khi ở đầu / cuối). Rồi cùng bộ nét của khung G2 (nét kép, bốn góc ke, góc 3 px); nền riêng của từng bảng (Phím tắt nền đặc) giữ nguyên */
+html.gd-tulam:not([data-form="phone"]) #settings-modal,
+html.gd-tulam:not([data-form="phone"]) #keys-modal {
+  scrollbar-color: rgba(243, 236, 218, 0.4) transparent;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 3px rgba(201, 162, 74, 0.22),
+    0 12px 36px rgba(0, 0, 0, 0.75);
+  background-image:
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(180deg, rgba(243, 236, 218, 0.07) 0, rgba(243, 236, 218, 0) 96px);
   background-repeat: no-repeat;
   background-size:
     16px 2px,
