@@ -101,6 +101,7 @@ try {
     [844, 390, true],
     [390, 844, true],
     [360, 640, true],
+    [568, 320, true],
   ]) {
     console.log(`\n--- ${W}x${H}${mobile ? " (cảm ứng)" : ""} ---`);
     await send("Emulation.setDeviceMetricsOverride", {
