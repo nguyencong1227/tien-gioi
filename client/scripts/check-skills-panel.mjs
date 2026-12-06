@@ -480,6 +480,8 @@ try {
     { id: "mobile-l", w: 844, h: 390, mobile: true },
     { id: "mobile-p", w: 390, h: 844, mobile: true },
     { id: "mobile-sm", w: 360, h: 640, mobile: true },
+    // điện thoại ngang nhỏ nhất (iPhone SE đời đầu): danh sách chỉ ~105 px, nút gắn ô của chiêu vừa mở phải được cuộn vào khung
+    { id: "mobile-xs", w: 568, h: 320, mobile: true },
   ];
   for (const f of FRAMES) {
     console.log(`--- 18 chiêu (12 thật + 6 tên dài giả) ở ${f.w}x${f.h} (${f.id}) ---`);
@@ -561,7 +563,8 @@ try {
       const btns = [...row.querySelectorAll('.sk-slot-btn')];
       return { n: btns.length, small: btns.filter((b) => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).length,
         below: btns.filter((b) => b.getBoundingClientRect().bottom > lr.bottom + 1).length, sw: row.scrollWidth, cw: row.clientWidth,
-        rowH: Math.round(row.getBoundingClientRect().height), listH: Math.round(lr.height) }; })()`);
+        rowH: Math.round(row.getBoundingClientRect().height), listH: Math.round(lr.height),
+        headIn: row.querySelector('.sk-line').getBoundingClientRect().top >= lr.top - 1 }; })()`);
     check(
       det.n === 4 && det.small === 0 && det.sw <= det.cw + 1,
       `chi tiết chiêu cuối: ${det.n} nút ô, ${det.small} nút < 44 px, không tràn (${det.sw}/${det.cw})`,
@@ -570,6 +573,12 @@ try {
       det.below === 0,
       `nút ô của chiêu vừa mở nằm TRONG vùng nhìn của danh sách, không phải cuộn (${det.below} nút bị cắt; danh sách cao ${det.listH} px, hàng ${det.rowH} px)`,
     );
+    // nút đã đủ chỗ thì KHÔNG cuộn thừa: đầu hàng (tên chiêu) vẫn nằm trong khung; chỉ khung rất thấp (mobile-xs) mới phải đẩy đầu hàng ra để giữ nút
+    if (f.id !== "mobile-xs")
+      check(
+        det.headIn,
+        `đầu hàng chiêu vừa mở vẫn nằm trong khung danh sách (không cuộn thừa khi nút ô đã đủ chỗ)`,
+      );
     await shot(`cong-phap-gon-18-mo-${f.id}`);
     // gập hết rồi mở một chiêu thật ở giữa danh sách, rồi gập lại bằng Enter
     await evalJs("window.__ui.toggleSkillsModal(false); 1");

@@ -3322,6 +3322,17 @@ function setSkillsOpen(list: HTMLElement, id: string | null, scroll: boolean) {
       const lr = list.getBoundingClientRect();
       const rr = r.getBoundingClientRect();
       if (rr.bottom > lr.bottom || rr.top < lr.top) list.scrollTop += rr.top - lr.top;
+      // Màn rất thấp (568x320: danh sách chỉ ~105 px): đầu hàng đã gần đầy khung nên nút gắn ô vẫn nằm dưới mép. Nút quan trọng hơn dòng mô tả: cuộn thêm tới khi nút
+      // cuối chạm mép dưới, nhưng không quá nút đầu (khung thấp hơn một nút thì giữ nút đầu ở mép trên). Màn đủ cao (nút đã trong khung) thì không cuộn thêm.
+      let btnTop = Infinity;
+      let btnBottom = -Infinity;
+      for (const b of r.querySelectorAll<HTMLElement>(".sk-slot-btn")) {
+        const br = b.getBoundingClientRect();
+        btnTop = Math.min(btnTop, br.top);
+        btnBottom = Math.max(btnBottom, br.bottom);
+      }
+      const cut = btnBottom - list.getBoundingClientRect().bottom;
+      if (cut > 0) list.scrollTop += Math.min(cut, btnTop - list.getBoundingClientRect().top);
     }
   }
 }
