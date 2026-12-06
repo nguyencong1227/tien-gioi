@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compositeOver, contrast, parseHex } from "./contrast";
 import { applyGdVariant, GD_TU_LAM_CLASS, parseGdTuLam } from "./gd-variant";
+import { GD_ICONS, gdIconHtml, setGdIcon, type GdIconName } from "./gd-icon";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const CSS = read("./gd-tulam.css");
@@ -135,7 +136,8 @@ describe("gd-tulam.css", () => {
     const html = read("../index.html");
     const cu = html.match(/class="gd-cu"/g) ?? [];
     const moi = html.match(/class="gd-moi /g) ?? [];
-    expect(cu.length).toBe(13);
+    // 13 chỗ tĩnh của G3a + 4 chỗ ban đầu của ký hiệu đổi theo trạng thái (G3b: ba nút mắt, một loa)
+    expect(cu.length).toBe(17);
     expect(moi.length).toBe(cu.length);
     // cặp liền nhau trong CÙNG một phần tử bọc: <span class="gd-cu">emoji</span><svg class="gd-moi ...">
     const pairs = [
@@ -145,10 +147,14 @@ describe("gd-tulam.css", () => {
     ];
     // G3a-2: thêm ba chỗ 💎 TĨNH ở bảng nhân vật, cửa hàng và quỹ tông môn (💎 trong chuỗi do ui.ts ghi là việc của G3b)
     expect(pairs.map((m) => m[2])).toEqual([
+      "mat",
+      "mat",
+      "mat",
       "kiem",
       "linh-thach",
       "dao-huu",
       "menu",
+      "loa",
       "cai-dat",
       "truyen-am",
       "linh-thach",
@@ -329,6 +335,82 @@ describe("gd-tulam.css", () => {
     expect(of('html.gd-tulam[data-form="phone"] .bar span').get("text-shadow")).toBe(
       "0 0 3px #000",
     );
+  });
+
+  it("G3b: ký hiệu đổi theo trạng thái (loa, mắt) do mã dựng bằng ĐÚNG cặp `.gd-cu` / `.gd-moi` từ MỘT bảng (khoá -> emoji cũ + hình); chữ của phần tử vẫn là emoji cũ; bản tĩnh trong index.html khớp bảng", () => {
+    const html = read("../index.html");
+    const norm = (x: string) =>
+      x
+        .replace(/\s+/g, " ")
+        .replace(/ ?(\/?>) ?/g, "$1")
+        .replace(/ ?</g, "<")
+        .trim();
+    const PAIR =
+      /^<span class="gd-cu">([^<]+)<\/span><svg class="gd-moi gd-ico-([a-z-]+)" viewBox="0 0 16 16" aria-hidden="true" focusable="false">(.*)<\/svg>$/;
+    // bảng một chiều: mỗi khoá giữ CẢ emoji cũ lẫn hình (chỗ gọi không tự ghép hai thứ)
+    expect(Object.entries(GD_ICONS).map(([k, v]) => [k, v.emoji, Object.keys(v).join()])).toEqual([
+      ["loa", "🔊", "emoji,svg"],
+      ["loa-tat", "🔇", "emoji,svg"],
+      ["mat", "👁", "emoji,svg"],
+      ["mat-nham", "🙈", "emoji,svg"],
+    ]);
+    for (const name of Object.keys(GD_ICONS) as GdIconName[]) {
+      const m = PAIR.exec(gdIconHtml(name))!;
+      expect(m, name).not.toBeNull();
+      expect(m[2]).toBe(name);
+      expect(m[3]).toBe(GD_ICONS[name].svg);
+      // chữ của cặp dựng ra (bỏ mọi thẻ) == emoji của khoá: kịch bản đang so `textContent` không vỡ
+      expect(gdIconHtml(name).replace(/<[^>]*>/g, "")).toBe(GD_ICONS[name].emoji);
+      // hình: không chữ, không tải gì, không màu cứng (theo màu chữ của nút)
+      expect(m[3]).not.toMatch(/<text|<image|<use|<script|<style|href|url\(|<a\b|#[0-9a-f]{3,6}/i);
+      expect(m[3]).toMatch(/^<g fill="none" stroke="currentColor" /);
+    }
+    // hai trạng thái của một ký hiệu KHÁC hình nhau; loa bật / tắt chung thân loa
+    expect(GD_ICONS.loa.svg).not.toBe(GD_ICONS["loa-tat"].svg);
+    expect(GD_ICONS.mat.svg).not.toBe(GD_ICONS["mat-nham"].svg);
+    const than = /<path d="(M2\.4 6\.3[^"]+)" fill="currentColor"/;
+    expect(than.exec(GD_ICONS.loa.svg)![1]).toBe(than.exec(GD_ICONS["loa-tat"].svg)![1]);
+    // setGdIcon ghi đúng cặp đó vào phần tử
+    const el = { innerHTML: "🔊" };
+    setGdIcon(el, "loa-tat");
+    expect(el.innerHTML).toBe(gdIconHtml("loa-tat"));
+    // bản TĨNH lúc mới nạp trang (trước khi mã chạy) là đúng cặp của trạng thái đầu: loa bật, mắt mở
+    const flat = norm(html);
+    expect(flat).toContain(`<span id="mute-icon">${norm(gdIconHtml("loa"))}</span>`);
+    expect(flat.split(`aria-pressed="false">${norm(gdIconHtml("mat"))}</button>`)).toHaveLength(4);
+    // nối thật: hai nơi từng gán textContent nay gọi setGdIcon chỉ với KHOÁ, cùng điều kiện cũ
+    const ui = read("./ui.ts");
+    expect(ui).toContain('if (icon) setGdIcon(icon, muted ? "loa-tat" : "loa");');
+    expect(ui).not.toMatch(/icon\.textContent = muted/);
+    const auth = read("./auth-ui.ts");
+    expect(auth).toContain('setGdIcon(toggleBtn, isPass ? "mat-nham" : "mat");');
+    expect(auth).not.toMatch(/toggleBtn\.textContent/);
+  });
+
+  it("G3b: chuỗi HTML của ký hiệu CHỈ dựng từ bảng hằng: gdIconHtml không nội suy gì ngoài khoá và mục của bảng; không đường nào cho chuỗi động", () => {
+    const src = read("./gd-icon.ts").replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
+    // mọi chỗ nội suy trong tệp: đúng ba, đều trong gdIconHtml
+    expect(src.match(/\$\{[^}]*\}/g)).toEqual(["${ico.emoji}", "${name}", "${ico.svg}"]);
+    expect(src).toMatch(
+      /export function gdIconHtml\(name: GdIconName\): string \{\s*const ico = GD_ICONS\[name\];\s*return `[^`]*`;\s*\}/,
+    );
+    // khoá là hợp các khoá của bảng (không phải string): không truyền được chuỗi động
+    expect(src).toContain("export type GdIconName = keyof typeof GD_ICONS;");
+    expect(src).toMatch(/\} as const;/);
+    // bảng chỉ gồm chuỗi hằng nối nhau: không gọi hàm, không đọc biến ngoài hai hằng dùng chung
+    const bang = /export const GD_ICONS = \{([\s\S]*?)\n\} as const;/.exec(src)![1]!;
+    expect(
+      bang.replace(/'[^']*'|"[^"]*"/g, "").replace(/\b(emoji|svg|loa|mat|NET|THAN_LOA)\b/g, ""),
+    ).toMatch(/^[\s{}:,+]*$/);
+    // đúng MỘT nơi ghi HTML, nhận đúng (el, name); không export nào nhận chuỗi tự do
+    expect(src.match(/innerHTML|insertAdjacentHTML|outerHTML/g)).toEqual([
+      "innerHTML",
+      "innerHTML",
+    ]);
+    expect(src).toMatch(
+      /export function setGdIcon\(el: \{ innerHTML: string \}, name: GdIconName\): void \{\s*el\.innerHTML = gdIconHtml\(name\);\s*\}/,
+    );
+    expect(src.match(/export function \w+\(([^)]*)\)/g)!.join("\n")).not.toMatch(/: string[,)]/);
   });
 
   it("G4: ô túi đồ: ô trống nhận diện bằng lớp `empty` mà ui.ts / sect-tabs.ts bật, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
