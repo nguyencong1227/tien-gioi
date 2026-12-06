@@ -89,6 +89,13 @@ export const GD_ICONS = {
       NET +
       '<path d="M5.5 5.6l8.9 6.1M5.5 10.4l8.9-6.1" stroke-width="1.5" /><circle cx="3.9" cy="4.3" r="1.9" stroke-width="1.3" /><circle cx="3.9" cy="11.7" r="1.9" stroke-width="1.3" /></g>',
   },
+  // bảng kẹp (G3a-3 lát 9): nút "Sao chép" mã khôi phục; kẹp tô đặc + viền bảng + hai dòng chữ, theo màu chữ của nút (chữ "Sao chép" cạnh nó là tên)
+  "bang-chep": {
+    emoji: "📋",
+    svg:
+      NET +
+      '<path d="M5.7 1.7h4.6v2.7H5.7z" fill="currentColor" stroke-width="1" /><path d="M4.2 3.1h-1v11.1h9.6V3.1h-1M5.7 8h4.6M5.7 10.9h3.1" stroke-width="1.3" /></g>',
+  },
 } as const;
 
 export type GdIconName = keyof typeof GD_ICONS;
