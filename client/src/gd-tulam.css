@@ -249,3 +249,19 @@ html.gd-tulam .inv-slot.selected[data-rbadge] {
     7px 2px,
     2px 7px;
 }
+
+/* --- G4b: ô trang bị của bảng Nhân vật (cùng ngôn ngữ với ô túi đồ G4; cùng cỡ, cùng lề, viền theo độ hiếm vẫn do mã đặt qua `border-color` nội tuyến) --- */
+
+/* mọi thẻ (có đồ / trống / khoá): góc 3 px như ô túi, nét mực sát trong viền, và quầng màu độ hiếm hắt từ đáy thẻ. Quầng chỉ có ở thẻ mang dấu độ hiếm
+   (`data-rbadge`); thẻ trống, thẻ khoá và món bậc thấp nhất không có biến nên quầng trong suốt. Nền, kiểu viền nét đứt của thẻ trống / khoá giữ nguyên từ style.css */
+html.gd-tulam .equip-slot-card {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    inset 0 -20px 18px -14px var(--gd-quang, transparent);
+}
+
+/* `--rar` do rarity.ts đặt cùng lúc với dấu ở góc (ui.ts gọi `applyRarityBadge` trên thẻ có đồ) */
+html.gd-tulam .equip-slot-card[data-rbadge] {
+  --gd-quang: var(--rar);
+}
