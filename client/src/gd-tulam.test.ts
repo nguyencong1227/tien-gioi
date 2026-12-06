@@ -208,7 +208,13 @@ describe("gd-tulam.css", () => {
     // nhãn và biến mà CSS dựa vào phải còn trong mã (đổi chữ ở ui.ts / rarity.ts mà quên CSS thì đỏ)
     expect(read("./ui.ts")).toContain('btn.setAttribute("aria-label", "Ô trống")');
     expect(read("./rarity.ts")).toContain('el.style.setProperty("--rar", s.color)');
-    expect(of(EMPTY).has("background-color")).toBe(true);
+    // ô trống KHÔNG được sáng hơn ô có đồ (B, #1919): không luật nào của ô trống đặt nền, nên nó dùng chung nền tối của `.inv-slot` ở style.css
+    for (const r of rules)
+      if (r.selectors.includes(EMPTY))
+        expect(r.decls.filter(([k]) => k.startsWith("background"))).toEqual([]);
+    expect(read("./style.css")).toMatch(
+      /\n\.inv-slot \{\n(?: {2}[^\n]*\n)*? {2}background: rgba\(0, 0, 0, 0\.45\);/,
+    );
     expect(of(`${EMPTY} .slot-icon`).get("box-shadow")).toBe("none");
     // quầng độ hiếm: mọi ô đọc `--gd-quang` (mặc định trong suốt), CHỈ ô có dấu độ hiếm mới gán nó = `--rar` (bậc thấp nhất không quầng)
     expect(of("html.gd-tulam .inv-slot").get("box-shadow")).toContain(

@@ -180,10 +180,8 @@ html.gd-tulam .inv-slot[data-rbadge] {
   --gd-quang: var(--rar);
 }
 
-/* ô TRỐNG: nền giấy tối nhạt hơn ô có đồ, bỏ "vòng tròn" (bóng trong của chỗ để hình) để lưới trống không thành một bảng chấm */
-html.gd-tulam .inv-slot[aria-label="Ô trống"] {
-  background-color: rgba(243, 236, 218, 0.045);
-}
+/* ô TRỐNG: chỉ bỏ "vòng tròn" (bóng trong của chỗ để hình) để lưới trống không thành một bảng chấm. NỀN GIỮ NGUYÊN của style.css: bản nháp đầu đặt nền giấy
+   4,5 % làm 18 ô trống của túi người mới SÁNG hơn 6 ô có đồ, mắt bị kéo về phần trống (B chọn ở #1919); ô trống không được sáng hơn ô có đồ */
 
 html.gd-tulam .inv-slot[aria-label="Ô trống"] .slot-icon {
   box-shadow: none;
