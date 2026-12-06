@@ -1,4 +1,4 @@
-/* global console, process */
+/* global console, process, setTimeout */
 // Kiểm hộp xác nhận Rời tông môn / Nhường vị / Trục xuất (`#sect-action-confirm`) bằng CÚ CHẠM THẬT (CDP `Input.dispatchTouchEvent`), không phải `.click()` giả (B, quét "click ma" 07/12).
 // Lỗi cũ: nút "Rời tông môn" mở hộp ở `pointerdown` (`bindTap`); hộp hiện NGAY CHỖ ngón vừa chạm nên `click` do trình duyệt tạo sau khi nhả ngón (chạm: gửi tới phần tử dưới ngón LÚC NHẢ) rơi vào
 // phần tử mới của hộp: ở 568x320 rơi đúng nút Huỷ, hộp biến mất sau ~100 ms và người chơi cảm ứng không rời được tông môn (bố cục khác thì có thể rơi vào nút đồng ý và rời luôn).
