@@ -1859,6 +1859,11 @@ html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-car
     outline: 2px solid #ffe08a;
     outline-offset: 2px;
   }
+  /* Nút lựa chọn của hộp thoại nằm trong `.dlg-scroll` (`overflow-y: auto`, không đệm) và đầy bề ngang: quầng 2 px cách 2 px nhô ra 4 px nên bị cắt ở hai cạnh bên (và cạnh trên / dưới
+     khi nút sát mép vùng cuộn). Vẽ quầng BÊN TRONG viền (-4 px: chiếm từ 2 đến 4 px phía trong, nút đệm 9 / 14 px nên không chạm chữ) để luôn nằm trọn trong vùng cuộn. `check-dialog-focus.mjs` đo. */
+  .dlg-opt-btn:focus-visible {
+    outline-offset: -4px;
+  }
 }
 
 /* Chip phím trong nút chữ (lời mời, rời bí cảnh, đầu hàng: "Nhận Y" / "Từ chối X"): chỉ máy tính, cảm ứng ẩn */
