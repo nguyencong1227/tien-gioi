@@ -135,7 +135,7 @@ describe("gd-tulam.css", () => {
     const html = read("../index.html");
     const cu = html.match(/class="gd-cu"/g) ?? [];
     const moi = html.match(/class="gd-moi /g) ?? [];
-    expect(cu.length).toBe(4);
+    expect(cu.length).toBe(7);
     expect(moi.length).toBe(cu.length);
     // cặp liền nhau trong CÙNG một phần tử bọc: <span class="gd-cu">emoji</span><svg class="gd-moi ...">
     const pairs = [
@@ -143,7 +143,38 @@ describe("gd-tulam.css", () => {
         /<span class="gd-cu">([^<]+)<\/span\s*><svg\s+class="gd-moi gd-ico-([a-z-]+)"([^>]*)>([\s\S]*?)<\/svg\s*>/g,
       ),
     ];
-    expect(pairs.map((m) => m[2])).toEqual(["linh-thach", "dao-huu", "cai-dat", "truyen-am"]);
+    // G3a-2: thêm ba chỗ 💎 TĨNH ở bảng nhân vật, cửa hàng và quỹ tông môn (💎 trong chuỗi do ui.ts ghi là việc của G3b)
+    expect(pairs.map((m) => m[2])).toEqual([
+      "linh-thach",
+      "dao-huu",
+      "cai-dat",
+      "truyen-am",
+      "linh-thach",
+      "linh-thach",
+      "linh-thach",
+    ]);
+    // mọi viên Linh thạch là MỘT hình (chép y hệt, chỉ khác khoảng trắng): tiền tệ không hiện hai kiểu giữa HUD và các bảng
+    const gems = pairs
+      .filter((m) => m[2] === "linh-thach")
+      .map((m) => m[4]!.replace(/\s+/g, " ").trim());
+    expect(gems).toHaveLength(4);
+    expect(new Set(gems).size).toBe(1);
+    expect(pairs.filter((m) => m[2] === "linh-thach").map((m) => m[1])).toEqual(
+      Array(4).fill("💎"),
+    );
+    // ba chỗ mới nằm đúng nơi: ngay sau số dư ở bảng nhân vật / cửa hàng, và trong `.coin-gem` của quỹ tông môn; mã chỉ ghi vào phần tử SỐ, không ghi đè phần tử bọc
+    expect(html).toMatch(
+      /<b id="char-coin" class="coin-val">0<\/b>\s+<span class="gd-cu">💎<\/span/,
+    );
+    expect(html).toMatch(
+      /<b id="shop-coin" class="coin-val">0<\/b>\s+<span class="gd-cu">💎<\/span/,
+    );
+    expect(html).toMatch(
+      /<span class="coin-gem"\s*><span class="gd-cu">💎<\/span[\s\S]{0,900}?<\/svg\s*><\/span\s*>\s*<b id="sect-treasury-value">/,
+    );
+    const ui = read("./ui.ts") + read("./panels/sect-tabs.ts");
+    for (const id of ["char-subtitle", "shop-wallet-badge"]) expect(ui).not.toContain(`"${id}"`);
+    expect(ui).not.toContain("sect-treasury-amount");
     for (const m of pairs) {
       expect(m[1]!.trim().length).toBeGreaterThan(0);
       expect(m[3]).toContain('viewBox="0 0 16 16"');
