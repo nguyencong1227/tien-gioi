@@ -2861,7 +2861,9 @@ html[data-form="phone"][data-orient="portrait"] .inv-slot .slot-icon {
 
 #toast {
   position: fixed;
-  z-index: 15;
+  /* 20: TRÊN thanh máu trùm (18), banner trùm thế giới và HUD phục kích (19), dưới mọi bảng / hộp thoại (>= 22). Ở điện thoại ngang thanh trùm nằm 8-109 px còn dòng báo ở 16 % chiều cao
+     (55-100 px) nên nằm TRỌN dưới thanh: suốt trận đánh trùm mọi thông báo (nhặt đồ, lỗi) biến mất (đo 65 / 65 điểm bị che ở 568x320 và 844x390). Dòng báo không chặn chạm. */
+  z-index: 20;
   top: 16%;
   left: 50%;
   transform: translateX(-50%);
