@@ -7,7 +7,7 @@
  * `--query "&gd=tulam" --ten -tulam`: chụp bản tự làm (thêm tham số URL, hậu tố tên tệp); mỗi lượt ghi `gd-<khung>-hop<hậu tố>.json` = hộp (x, y, rộng, cao) của ba thanh
  * chỉ số và hai cột HUD để so bố cục trước / sau.
  *
- * Chạy: npm run build -w client && node client/scripts/quay-giao-dien.mjs --out <thư mục> [--bang Inventory,CharModal] [--id outdated-modal] [--query "&gd=tulam"] [--ten -tulam]
+ * Chạy: npm run build -w client && node client/scripts/quay-giao-dien.mjs --out <thư mục> [--bang Inventory,CharModal] [--id outdated-modal] [--trang-thai "#btn-settings"] [--query "&gd=tulam"] [--ten -tulam]
  */
 import http from "node:http";
 import fs from "node:fs";
@@ -148,6 +148,7 @@ try {
   // bảng KHÔNG có hàm `toggle*` (kết thúc bí cảnh / thách đấu, hướng dẫn người mới, bản cũ): mở bằng cách gỡ thuộc tính `hidden` theo id (nội dung có thể trống,
   // đủ để xem khung và nền riêng của bảng); vd `--id dungeon-end-modal,duel-end-modal,newbie-guide-modal,outdated-modal`
   const IDS = argOf("--id", "").split(",").filter(Boolean);
+  const STATES = argOf("--trang-thai", "").split(",").filter(Boolean);
   for (const [ten, w, h, dpr, touch] of [
     ["may-tinh", 1280, 720, 1, false],
     ["dien-thoai", 390, 844, 2, true],
@@ -188,6 +189,103 @@ try {
     );
     fs.writeFileSync(path.join(OUT, `gd-${ten}-hop${TEN}.json`), rects + "\n");
     console.log(`  HUD -> gd-${ten}-hud${TEN}.png (${JSON.parse(rects).length} hộp đã đo)`);
+    // `--trang-thai "#btn-settings,#chat-toggle"` (chỉ khung máy tính): chụp từng nút lúc RÊ CHUỘT và lúc ĐANG BẤM bằng sự kiện chuột thật của CDP (không phải
+    // `__ui.toggle*`: lớp `:hover` / `:active` chỉ khớp với con trỏ thật); nhả chuột Ở NGOÀI nút nên không có `click`. Thêm một tấm HUD trên NỀN SÁNG giả
+    // (ẩn canvas, nền trang màu cỏ sáng) để xem ký hiệu / chip khi phía sau không tối.
+    if (!touch && STATES.length) {
+      for (const sel of STATES) {
+        const c = JSON.parse(
+          await evalJs(
+            `(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || !b.getClientRects().length) return 'null'; const r = b.getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`,
+          ),
+        );
+        if (!c) {
+          failed++;
+          console.error(`  ✗ không thấy ${sel}`);
+          continue;
+        }
+        const tag = sel.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+        // hộp của nút ở TỪNG tấm (nút có thể đổi chỗ khi bấm, vd thu gọn khung truyền âm): ghi vào `gd-<khung>-tt<hậu tố>.json` để cắt ảnh đúng chỗ
+        const noteBox = async (file) =>
+          fs.appendFileSync(
+            path.join(OUT, `gd-${ten}-tt${TEN}.json`),
+            JSON.stringify([
+              file,
+              sel,
+              ...JSON.parse(
+                await evalJs(
+                  `(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return JSON.stringify([r.x, r.y, r.width, r.height]); })()`,
+                ),
+              ),
+            ]) + "\n",
+          );
+        const info = () =>
+          evalJs(
+            `(() => { const b = document.querySelector(${JSON.stringify(sel)}); return 'hover=' + b.matches(':hover') + ' active=' + b.matches(':active') + ' expanded=' + b.getAttribute('aria-expanded'); })()`,
+          );
+        await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: c[0], y: c[1] });
+        await sleep(250);
+        fs.writeFileSync(
+          path.join(OUT, `gd-${ten}-tt-${tag}-re${TEN}.png`),
+          Buffer.from(await snap(), "base64"),
+        );
+        await noteBox(`gd-${ten}-tt-${tag}-re${TEN}.png`);
+        console.log(`  ${sel} rê chuột: ${await info()}`);
+        await send("Input.dispatchMouseEvent", {
+          type: "mousePressed",
+          x: c[0],
+          y: c[1],
+          button: "left",
+          clickCount: 1,
+        });
+        await sleep(200);
+        fs.writeFileSync(
+          path.join(OUT, `gd-${ten}-tt-${tag}-bam${TEN}.png`),
+          Buffer.from(await snap(), "base64"),
+        );
+        await noteBox(`gd-${ten}-tt-${tag}-bam${TEN}.png`);
+        console.log(`  ${sel} đang bấm: ${await info()}`);
+        await send("Input.dispatchMouseEvent", {
+          type: "mouseMoved",
+          x: 640,
+          y: 360,
+          button: "left",
+        });
+        await send("Input.dispatchMouseEvent", {
+          type: "mouseReleased",
+          x: 640,
+          y: 360,
+          button: "left",
+          clickCount: 1,
+        });
+        await sleep(200);
+      }
+      await evalJs(
+        `(() => { for (const c of document.querySelectorAll('canvas')) c.style.visibility = 'hidden'; document.body.style.background = '#cfe0a0'; document.documentElement.style.background = '#cfe0a0'; })()`,
+      );
+      await sleep(200);
+      fs.writeFileSync(
+        path.join(OUT, `gd-${ten}-tt-nen-sang${TEN}.png`),
+        Buffer.from(await snap(), "base64"),
+      );
+      for (const sel of STATES)
+        fs.appendFileSync(
+          path.join(OUT, `gd-${ten}-tt${TEN}.json`),
+          JSON.stringify([
+            `gd-${ten}-tt-nen-sang${TEN}.png`,
+            sel,
+            ...JSON.parse(
+              await evalJs(
+                `(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return '[]'; const r = b.getBoundingClientRect(); return JSON.stringify([r.x, r.y, r.width, r.height]); })()`,
+              ),
+            ),
+          ]) + "\n",
+        );
+      await evalJs(
+        `(() => { for (const c of document.querySelectorAll('canvas')) c.style.visibility = ''; document.body.style.background = ''; document.documentElement.style.background = ''; })()`,
+      );
+      await sleep(200);
+    }
     for (const pn of PANELS) {
       const ok = await evalJs(
         `(() => { const f = window.__ui && window.__ui['toggle${pn}']; if (typeof f !== 'function') return false; f.call(window.__ui, true); return true; })()`,
