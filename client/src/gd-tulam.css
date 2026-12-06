@@ -162,3 +162,14 @@ html.gd-tulam:not([data-input="touch"]) #inv-close:focus-visible {
   outline: 2px solid rgba(243, 236, 218, 0.9);
   outline-offset: 2px;
 }
+
+/* --- G3a: ký hiệu tĩnh của HUD (Linh thạch, đạo hữu, cài đặt, truyền âm) --- */
+
+/* cặp emoji cũ / hình mới cùng nằm trong index.html: NGOẠI LỆ duy nhất được đổi `display` (ca canh ghim đúng hai bộ chọn này) */
+html.gd-tulam .gd-cu {
+  display: none;
+}
+
+html.gd-tulam .gd-moi {
+  display: inline-block;
+}

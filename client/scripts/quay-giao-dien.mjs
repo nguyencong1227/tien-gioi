@@ -184,7 +184,7 @@ try {
     fs.writeFileSync(path.join(OUT, `gd-${ten}-hud${TEN}.png`), Buffer.from(base, "base64"));
     // hộp của ba thanh chỉ số + bảng HUD: so trước / sau công tắc phải trùng từng px (bố cục không đổi)
     const rects = await evalJs(
-      `JSON.stringify([...document.querySelectorAll('#hud .bar, #hud .bar i, #hud .bar span, #hud-col-left, #hud-col-right')].map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className, r.x, r.y, r.width, r.height].join(' '); }))`,
+      `JSON.stringify([...document.querySelectorAll('#hud .bar, #hud .bar i, #hud .bar span, #hud-col-left, #hud-col-right, .hud-chip, .hud-chip b, #btn-settings, .chat-toggle, .chat-caret')].map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className, r.x, r.y, r.width, r.height].join(' '); }))`,
     );
     fs.writeFileSync(path.join(OUT, `gd-${ten}-hop${TEN}.json`), rects + "\n");
     console.log(`  HUD -> gd-${ten}-hud${TEN}.png (${JSON.parse(rects).length} hộp đã đo)`);

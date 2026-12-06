@@ -562,7 +562,30 @@
           <div class="bar exp"><i id="exp-fill"></i><span id="exp-text"></span></div>
           <div class="hud-chips">
             <span id="hud-coin-badge" class="hud-chip" title="Linh thạch">
-              <span class="coin-gem" aria-hidden="true">💎</span><b id="hud-coin">0</b>
+              <span class="coin-gem" aria-hidden="true"
+                ><span class="gd-cu">💎</span
+                ><svg
+                  class="gd-moi gd-ico-linh-thach"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M5 2h6l3.4 4L8 14.6 1.6 6Z"
+                    fill="#5fb8e0"
+                    stroke="#0b0a08"
+                    stroke-width="1"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M2.2 6h11.6M5.2 2.4 6 6l2 8 2-8 .8-3.6"
+                    fill="none"
+                    stroke="#e2f6ff"
+                    stroke-width=".7"
+                    stroke-linejoin="round"
+                    opacity=".9"
+                  /></svg></span
+              ><b id="hud-coin">0</b>
             </span>
             <span
               id="hud-online"
@@ -570,7 +593,23 @@
               title="Đạo hữu đang trực tuyến"
               aria-label="Đạo hữu trực tuyến: 0"
             >
-              <span class="chip-ico" aria-hidden="true">👥</span><b id="hud-online-n">0</b>
+              <span class="chip-ico" aria-hidden="true"
+                ><span class="gd-cu">👥</span
+                ><svg
+                  class="gd-moi gd-ico-dao-huu"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <g fill="currentColor" stroke="#0b0a08" stroke-width=".8" stroke-linejoin="round">
+                    <g opacity=".6">
+                      <circle cx="11" cy="5" r="2.1" />
+                      <path d="M7.6 13.4c0-2.6 1.5-4.2 3.4-4.2s3.4 1.6 3.4 4.2z" />
+                    </g>
+                    <circle cx="6" cy="5.6" r="2.5" />
+                    <path d="M1.4 14.2c0-3.1 2-5 4.6-5s4.6 1.9 4.6 5z" />
+                  </g></svg></span
+              ><b id="hud-online-n">0</b>
             </span>
           </div>
           <div id="hud-status" class="hud-status" role="group" aria-label="Trạng thái" hidden></div>
@@ -749,7 +788,20 @@
               aria-label="Màn hình cài đặt (Phím E)"
               aria-expanded="false"
             >
-              <span>⚙</span>
+              <span
+                ><span class="gd-cu">⚙</span
+                ><svg
+                  class="gd-moi gd-ico-cai-dat"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <g fill="none" stroke="currentColor">
+                    <circle cx="8" cy="8" r="5.6" stroke-width="2.4" stroke-dasharray="2.2 2.198" />
+                    <circle cx="8" cy="8" r="4.1" stroke-width="1.6" />
+                    <circle cx="8" cy="8" r="1.5" stroke-width="1.2" />
+                  </g></svg
+              ></span>
             </button>
           </div>
         </nav>
@@ -773,7 +825,27 @@
           title="Thu gọn / mở khung truyền âm"
           aria-label="Thu gọn hoặc mở khung truyền âm"
         >
-          <span aria-hidden="true">💬</span><span class="chat-caret" aria-hidden="true">▾</span>
+          <span aria-hidden="true"
+            ><span class="gd-cu">💬</span
+            ><svg
+              class="gd-moi gd-ico-truyen-am"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M2 2.8h12v7.8H8.6L5.2 13.8v-3.2H2z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linejoin="round"
+              />
+              <g fill="currentColor">
+                <circle cx="5.2" cy="6.7" r=".9" />
+                <circle cx="8" cy="6.7" r=".9" />
+                <circle cx="10.8" cy="6.7" r=".9" />
+              </g></svg></span
+          ><span class="chat-caret" aria-hidden="true">▾</span>
         </button>
         <div
           id="chat-log"

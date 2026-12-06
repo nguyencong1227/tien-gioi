@@ -115,12 +115,49 @@ describe("gd-tulam.css", () => {
     }
   });
 
-  it("phần tử thật: không thuộc tính nào đổi bố cục", () => {
+  it("phần tử thật: không thuộc tính nào đổi bố cục (ngoại lệ duy nhất: `display` của cặp `.gd-cu` / `.gd-moi`, G3a)", () => {
     for (const r of rules)
       for (const s of r.selectors) {
         if (isPseudo(s)) continue;
-        for (const [p] of r.decls) expect(LAYOUT.test(p), `${s} { ${p} }`).toBe(false);
+        for (const [p, v] of r.decls) {
+          const pair =
+            p === "display" &&
+            r.decls.length === 1 &&
+            r.selectors.length === 1 &&
+            ((s === "html.gd-tulam .gd-cu" && v === "none") ||
+              (s === "html.gd-tulam .gd-moi" && v === "inline-block"));
+          expect(LAYOUT.test(p) && !pair, `${s} { ${p} }`).toBe(false);
+        }
       }
+  });
+
+  it("G3a: mỗi emoji tĩnh được thay có đúng một hình tự vẽ đứng ngay sau, ẩn mặc định; hình không chữ, không tải gì, không nhận tiêu điểm", () => {
+    const html = read("../index.html");
+    const cu = html.match(/class="gd-cu"/g) ?? [];
+    const moi = html.match(/class="gd-moi /g) ?? [];
+    expect(cu.length).toBe(4);
+    expect(moi.length).toBe(cu.length);
+    // cặp liền nhau trong CÙNG một phần tử bọc: <span class="gd-cu">emoji</span><svg class="gd-moi ...">
+    const pairs = [
+      ...html.matchAll(
+        /<span class="gd-cu">([^<]+)<\/span\s*><svg\s+class="gd-moi gd-ico-([a-z-]+)"([^>]*)>([\s\S]*?)<\/svg\s*>/g,
+      ),
+    ];
+    expect(pairs.map((m) => m[2])).toEqual(["linh-thach", "dao-huu", "cai-dat", "truyen-am"]);
+    for (const m of pairs) {
+      expect(m[1]!.trim().length).toBeGreaterThan(0);
+      expect(m[3]).toContain('viewBox="0 0 16 16"');
+      expect(m[3]).toContain('aria-hidden="true"');
+      expect(m[3]).toContain('focusable="false"');
+      expect(m[4]).not.toMatch(/<text|<image|<use|<script|<style|href|url\(|<a\b/);
+    }
+    // ẩn mặc định ở style.css (không có lớp gd-tulam thì người chơi chỉ thấy emoji như cũ); gd-tulam.css đổi cặp
+    expect(read("./style.css")).toMatch(/\n\.gd-moi \{\n {2}display: none;/);
+    expect(read("./style.css")).not.toMatch(/\.gd-cu\b/);
+    const of = (sel: string) =>
+      rules.find((r) => r.selectors.length === 1 && r.selectors[0] === sel)!.decls;
+    expect(of("html.gd-tulam .gd-cu")).toEqual([["display", "none"]]);
+    expect(of("html.gd-tulam .gd-moi")).toEqual([["display", "inline-block"]]);
   });
 
   it("phần tử giả ::before / ::after: đặt tuyệt đối, không nhận chuột, nằm gọn trong hộp cha", () => {
