@@ -698,6 +698,39 @@ async function main() {
       await evalJs(
         `(() => { const sc = window.__scene; sc.state.monsters.delete("m9"); sc.bossFx.forget("m9"); return 1; })()`,
       );
+      // ---- giáp VÀ hồi máu cùng hiện (điện thoại đứng hẹp <= 400 px, nơi chip gập dòng): chip hồi máu xuống DÒNG DƯỚI nguyên bề rộng, không bị bóp thành cột hẹp cạnh chip giáp ----
+      // (`flex-wrap` của ô ghi chú: thiếu nó chip hồi máu bị bóp còn ~100 px và gập 4 dòng). Một lượt đo trong trang với đồng hồ ảo như ca hồi máu ở trên; trùm riêng `m10` để không dính trạng thái của `m9`.
+      if (vp.w <= 400 && vp.h > vp.w) {
+        await setBoss("m10", {
+          kind: "thien_lang_vuong",
+          hp: 100000,
+          maxHp: 100000,
+          x: await evalJs(`window.__start.x + 5000`),
+        });
+        const pair = await evalJs(`(() => {
+          const sc = window.__scene, t0 = sc.time.now, X = ${bx}, Y = ${by};
+          try {
+            sc.onFx({ kind: "bossArmor", by: "m10", x: X, y: Y, ms: 2500, mult: 0.5 });
+            sc.onFx({ kind: "bossCast", by: "m10", x: X, y: Y, ability: "yeu_huyet_tai_sinh", ms: 3000 });
+            sc.bossBar.update(sc.bossFx.modelOf({ id: "m10", kind: "thien_lang_vuong", hp: 100000, maxHp: 100000 }, t0 + 100));
+            const a = document.getElementById("boss-bar-armor"), h = document.getElementById("boss-bar-heal");
+            const clipped = (e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1;
+            return { armor: !a.hidden, heal: !h.hidden, aw: Math.round(a.clientWidth), hw: Math.round(h.clientWidth), hsw: Math.round(h.scrollWidth), clipped: clipped(a) || clipped(h),
+              hLines: Math.round(h.getBoundingClientRect().height / 17) };
+          } finally { sc.time.now = t0; }
+        })()`);
+        check(
+          pair.armor && pair.heal,
+          `giáp và hồi máu cùng hiện (tự kiểm phép đo: giáp ${pair.armor}, hồi máu ${pair.heal})`,
+        );
+        check(
+          !pair.clipped && pair.hw >= 200,
+          `giáp + hồi máu cùng hiện: không chip nào bị cắt, chip hồi máu xuống dòng dưới nguyên bề rộng (giáp ${pair.aw} px, hồi máu ${pair.hw} / ${pair.hsw} px, ~${pair.hLines} dòng)`,
+        );
+        await evalJs(
+          `(() => { const sc = window.__scene; sc.state.monsters.delete("m10"); sc.bossFx.forget("m10"); return 1; })()`,
+        );
+      }
 
       // ---- bố cục ----
       check(b.pe === "none", "thanh không chặn chạm / nhấp (pointer-events: none)");
