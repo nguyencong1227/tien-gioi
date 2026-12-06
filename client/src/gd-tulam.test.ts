@@ -359,7 +359,10 @@ describe("gd-tulam.css", () => {
     expect([...of("html.gd-tulam .inv-slot[data-rbadge]")]).toEqual([["--gd-quang", "var(--rar)"]]);
     expect(
       rules.filter((r) => r.decls.some(([k]) => k === "--gd-quang")).map((r) => r.selectors),
-    ).toEqual([["html.gd-tulam .inv-slot[data-rbadge]"]]);
+    ).toEqual([
+      ["html.gd-tulam .inv-slot[data-rbadge]"],
+      ["html.gd-tulam .equip-slot-card[data-rbadge]"], // G4b: thẻ trang bị, cùng luật "chỉ ô có dấu"
+    ]);
     expect(read("./rarity.ts")).toMatch(/if \(s\.mark\) el\.dataset\.rbadge = s\.mark;/);
     expect(CSS.replace(/\/\*[\s\S]*?\*\//g, "")).not.toContain("var(--rar,");
     const sel = of("html.gd-tulam .inv-slot.selected");
@@ -599,5 +602,39 @@ describe("gd-tulam.css", () => {
     // ô đan dược trống: mã bật lớp `empty` trên chính ô
     expect(read("./ui.ts")).toContain('btn.classList.toggle("empty", total === 0);');
     expect(of("html.gd-tulam .qslot.empty .qicon").get("box-shadow")).toBe("none");
+  });
+
+  it("G4b: ô trang bị chỉ nhận góc + nét mực + quầng độ hiếm (quầng chỉ ở thẻ có dấu); nền, viền nét đứt của thẻ trống / khoá và màu viền do mã đặt không bị đè", () => {
+    const eq = rules.filter((r) => r.selectors.some((x) => x.includes(".equip-slot-card")));
+    expect(eq.map((r) => r.selectors)).toEqual([
+      ["html.gd-tulam .equip-slot-card"],
+      ["html.gd-tulam .equip-slot-card[data-rbadge]"],
+    ]);
+    expect(eq[0]!.decls.map(([k]) => k)).toEqual(["border-radius", "box-shadow"]);
+    expect(eq[1]!.decls).toEqual([["--gd-quang", "var(--rar)"]]);
+    const card = new Map(eq[0]!.decls);
+    // cùng góc và cùng nét mực với ô túi đồ (G4): hai loại ô đọc ra một bộ
+    const inv = new Map(rules.find((r) => r.selectors.includes("html.gd-tulam .inv-slot"))!.decls);
+    expect(card.get("border-radius")).toBe(inv.get("border-radius"));
+    const net = "inset 0 0 0 1px rgba(0, 0, 0, 0.6)";
+    expect(inv.get("box-shadow")!.startsWith(net)).toBe(true);
+    expect(card.get("box-shadow")!.startsWith(net)).toBe(true);
+    // quầng lấy màu từ biến, mặc định trong suốt: thẻ không có dấu (trống / khoá / bậc thấp nhất) không có quầng
+    expect(card.get("box-shadow")).toMatch(
+      /, inset 0 -\d+px \d+px -\d+px var\(--gd-quang, transparent\)$/,
+    );
+    // nối thật: thẻ có đồ được gắn dấu + `--rar` bằng applyRarityBadge, và rarity.ts đặt đúng hai thứ đó
+    const ui = read("./ui.ts");
+    expect(ui).toMatch(
+      /btn\.className = `equip-slot-card\$\{def \? " filled" : v\.locked \? " locked" : " empty"\}`;[\s\S]{0,200}applyRarityBadge\(btn, def\.rarity\);/,
+    );
+    const rar = read("./rarity.ts");
+    expect(rar).toContain('el.style.setProperty("--rar", s.color);');
+    expect(rar).toContain("el.dataset.rbadge = s.mark;");
+    // style.css vẫn là nơi quyết định nét đứt của thẻ trống / khoá và nền thẻ có đồ
+    const base = read("./style.css");
+    expect(base).toMatch(/\.equip-slot-card\.empty \{\s*border-style: dashed;/);
+    expect(base).toMatch(/\.equip-slot-card\.locked \{\s*border-style: dashed;/);
+    expect(base).toMatch(/\.equip-slot-card\.filled \{\s*background: /);
   });
 });
