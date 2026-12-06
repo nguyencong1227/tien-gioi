@@ -213,12 +213,12 @@ html.gd-tulam .sk.slot.k-ready {
     inset 0 0 0 2px rgba(255, 224, 138, 0.5);
 }
 
-/* HỒI CHIÊU của ô chiêu: phần còn lại tối hơn một chút (0,66 -> 0,72) và có KIM sáng ở mép quét (2 % vòng) để thấy vòng đang chạy tới đâu; `--cd` = 0 thì
+/* HỒI CHIÊU của ô chiêu: phần còn lại tối hơn một chút (0,66 -> 0,72) và có KIM sáng ở mép quét (1,2 % vòng) để thấy vòng đang chạy tới đâu; `--cd` = 0 thì
    mọi mốc nằm ở góc <= 0 nên cả ô trong suốt như bản đang dùng */
 html.gd-tulam .sk.slot .cdv {
   background-image: conic-gradient(
-    rgba(0, 0, 0, 0.72) calc(var(--cd, 0) * 1turn - 0.02turn),
-    rgba(255, 224, 138, 0.9) calc(var(--cd, 0) * 1turn - 0.02turn),
+    rgba(0, 0, 0, 0.72) calc(var(--cd, 0) * 1turn - 0.012turn),
+    rgba(255, 224, 138, 0.9) calc(var(--cd, 0) * 1turn - 0.012turn),
     rgba(255, 224, 138, 0.9) calc(var(--cd, 0) * 1turn),
     transparent 0
   );
