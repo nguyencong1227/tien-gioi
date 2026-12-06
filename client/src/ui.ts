@@ -1918,6 +1918,8 @@ function renderInventory() {
     const btn = slotEls[i];
     if (!btn) continue;
     btn.classList.toggle("selected", i === selectedSlot);
+    // Lớp `empty` cho ô không có món (G4, #1919): CSS nhận ô trống bằng lớp, không buộc vào chữ aria-label tiếng Việt
+    btn.classList.toggle("empty", !(s && def));
     if (s && def) {
       used++;
       btn.style.borderColor = rarityStyle(def.rarity).color;
