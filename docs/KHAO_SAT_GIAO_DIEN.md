@@ -1,0 +1,57 @@
+# Khảo sát giao diện (2D-6, #1830)
+
+> Dev I, 06/12/2026. Tài liệu khảo sát theo cùng quy trình với 2D-5 (`docs/KHAO_SAT_HIEU_UNG_CHIEU.md`): xem giao diện đang có, nêu chỗ yếu, đề xuất mẫu làm lần lượt. **Không đổi hình, không đổi CSS / DOM.**
+> Quy tắc chung: `docs/THIET_KE_DO_HOA_TU_LAM.md`. Ràng buộc của issue: KHÔNG đổi bố cục / hành vi; giữ ca kiểm độ tương phản (`client/src/contrast.test.ts`), cỡ chữ tối thiểu (`text-scale.css`), vùng chạm >= 44 px, tai thỏ, kịch bản `e2e:giao-dien`; bảng màu ở `docs/art/PHONG_CACH_MINH_HOA.md` mục 2. Sửa CSS / DOM là có logic với bố cục: **A review**, B xem thêm.
+
+## 1. Giao diện đang được dựng bằng gì
+
+| Phần | Ở đâu | Ghi chú |
+| --- | --- | --- |
+| HUD + mọi bảng | DOM: `client/index.html` (2 815 dòng, 19 `*-modal`), `client/src/ui.ts` (7 117 dòng) | không vẽ bằng Phaser; đè lên canvas |
+| Kiểu dáng | `client/src/style.css` (9 078 dòng), `sheet.css`, `text-scale.css`, `fonts.css` | 11 biến ở `:root` (`--ink`, `--paper`, `--paper-2`, `--red`, `--gold`, `--hp`, `--mp`, `--exp`, `--panel`, `--line`); 537 chỗ dùng `var(--...)` nhưng vẫn còn 186 mã màu hex viết thẳng; 225 chỗ `border-radius` |
+| Icon giao diện | 16 `<svg>` nét mảnh trong `index.html` (thanh menu, nút hành động) LẪN ký tự emoji / dingbat (`💎` 5 chỗ, `⚔` 4, `👁` 3, `☰` 3, `💬` 2, `🏯` 2, `🔊`, `📜`, `📖`, `🚶`, `🔥`; `ui.ts` dùng thêm 5 emoji khác) | emoji vẽ theo phông của TỪNG hệ điều hành (màu, kiểu khác nhau trên Android / iOS / Windows / Linux) |
+| Icon vật phẩm | atlas pixel (`gen-assets.mjs`), thuộc 2D-4 (#1828) | không thuộc phần này |
+
+Ảnh hiện trạng chụp bằng `client/scripts/quay-giao-dien.mjs` (Chrome thật, `?duel=mock`, không cần server): máy tính 1280x720 và điện thoại 390x844 DPR 2; kịch bản bấm lần lượt các phím mở bảng (B túi, C nhân vật, M bản đồ, N nhiệm vụ, G tông môn...). Ảnh KHÔNG đưa vào repo ở PR khảo sát (mỗi PR mẫu sẽ kèm ảnh trước / sau của đúng cụm nó sửa).
+
+## 2. Nhận xét: chỗ nào trông yếu nhất
+
+1. **Thanh Khí huyết / Linh lực / Tu vi là ba dải màu phẳng.** Không khung, không bóng, không nấc; chữ số đè thẳng lên dải màu. Đây là thứ người chơi nhìn NHIỀU NHẤT (luôn trên màn hình) mà lại ít "chất" nhất.
+2. **Mọi bảng là cùng một hộp tối mờ bo góc, viền vàng 1 px.** Đọc được, gọn, nhưng giống bảng của một ứng dụng web: không có mô-típ nào của thế giới (giấy, mực, thẻ tre, ấn son) dù bảng màu vốn là "mực + giấy + vàng + son". 19 bảng dùng chung kiểu này nên sửa MỘT lớp khung là cả 19 bảng đổi.
+3. **Icon trộn hai hệ.** Thanh menu và nút hành động dùng SVG nét mảnh cùng bộ (đẹp, đồng đều); ví Linh thạch, số người, nút trò chuyện, âm thanh, cài đặt... lại là emoji màu của hệ điều hành. Trên điện thoại emoji lệch tông hẳn với phần còn lại và mỗi máy một kiểu.
+4. **Ô túi đồ trống quá nặng.** 24 ô đen đặc có vòng tròn mờ; túi trống trông như một bảng lỗi. Chưa có khung phân biệt độ hiếm ở chính ô (thuộc phần hiển thị, không đổi dữ liệu).
+5. **Ô đan dược (1, 2) nhạt và viền đứt** cạnh bốn nút tròn viền vàng rất rõ: cùng một cụm thao tác mà hai ngôn ngữ hình.
+6. **Thế giới là pixel nét cứng, giao diện là chữ có chân + hộp mềm.** Đây là lựa chọn có chủ ý (giấy mực) và KHÔNG đề nghị đổi sang giao diện pixel; nhưng khung / thanh có thể mượn nét cứng 1-2 px và góc vát để hai lớp gần nhau hơn.
+
+Chỗ đang tốt, nên giữ: phông chữ và thứ bậc chữ; bốn nút hành động tròn (rõ, vùng chạm lớn); thanh menu icon SVG; bản đồ nhỏ; độ tương phản chữ.
+
+## 3. Đề xuất mẫu (làm lần lượt, mỗi mẫu một PR có ảnh trước / sau ở cả hai cỡ màn hình)
+
+| # | Mẫu | Đụng gì | Rủi ro bố cục |
+| --- | --- | --- | --- |
+| G1 | **Ba thanh chỉ số** (`.bar`): khung mực 1 px + rãnh tối, dải màu có vệt sáng trên / tối dưới, nấc chia 25 %, mép dải sáng; chữ số giữ nguyên chỗ, thêm bóng chữ để vẫn đạt tương phản | chỉ CSS của `.bar` (cùng chiều cao, cùng lề) | rất thấp: không đổi kích thước hộp |
+| G2 | **Khung bảng dùng chung**: góc vát + nét kép mực / vàng, vạch dưới tiêu đề kiểu nét bút, nút đóng thành ấn vuông | lớp khung chung của các `*-modal` + `.panel` | thấp nếu chỉ dùng `border-image` / `background` / `box-shadow` (không đổi `padding`, `width`) |
+| G3 | **Thay emoji bằng SVG cùng bộ nét** (Linh thạch, số người, trò chuyện, âm thanh, cài đặt, mắt, kiếm...) | `index.html` + chuỗi trong `ui.ts` | vừa: đổi DOM; phải giữ `aria-label`, cỡ hộp, và các kịch bản e2e đang tìm phần tử theo chữ |
+| G4 | **Ô túi đồ**: ô trống nhạt hơn (nền giấy tối, không vòng tròn), viền theo độ hiếm, ô đang chọn có góc sáng | CSS ô túi + ô trang bị | thấp |
+| G5 | **Ô đan dược + nút hành động** cùng một kiểu viền; trạng thái hồi chiêu rõ hơn | CSS cụm hành động | thấp; đụng vùng chạm nên phải đo lại 44 px |
+| G6 | **Màn Hoàng Tuyền, hộp thoại NPC, thông báo nổi** | CSS từng màn | thấp |
+
+Thứ tự đề nghị: G1 -> G2 -> G3 -> G4 -> G5 -> G6. G1 nhỏ nhất, luôn nhìn thấy, không đụng DOM: hợp làm mẫu chốt phong cách. G3 để sau G2 vì là mẫu duy nhất đổi DOM.
+
+## 4. Cách bật khi chưa được duyệt
+
+Hình thật chỉ đổi sau khi người dùng tick ở trang duyệt. Đề nghị cùng cách với 2D-5: bản mới nằm SAU một công tắc mặc định TẮT để vào `main` được mà game không đổi:
+
+- Tham số URL `?gd=tulam` gắn lớp `gd-tulam` lên `<html>` (một dòng ở chỗ khởi động, đọc một lần); mọi luật CSS mới viết dưới `html.gd-tulam ...`. Không có lớp thì KHÔNG luật mới nào khớp: giao diện y như cũ.
+- Ca canh: (1) hàm thuần đọc tham số (như `parseFxVariant`); (2) mọi bộ chọn trong tệp CSS mới đều bắt đầu bằng `html.gd-tulam` (đọc tệp, đột biến "bỏ tiền tố ở một luật" phải đỏ); (3) luật mới không đặt `width` / `height` / `padding` / `margin` / `font-size` / `display` / `position` (danh sách thuộc tính cấm, để chắc không đổi bố cục); (4) màu chữ / nền mới đi qua `contrast.test.ts`.
+- G3 (đổi DOM) không làm được bằng CSS thuần: SVG mới và emoji cũ cùng nằm trong DOM, hiện cái nào do lớp `gd-tulam` quyết định; hoặc A cho làm thẳng nếu thấy đủ an toàn.
+- Khi người dùng tick: một PR nhỏ đổi mặc định rồi gỡ luật cũ + công tắc.
+
+Cần A chốt: (a) đồng ý công tắc `?gd=tulam` + lớp trên `<html>`? (b) CSS mới để ở tệp riêng (`client/src/gd-tulam.css`, dễ kiểm tiền tố) hay cuối `style.css`? (c) thứ tự G1 -> G6 và có bỏ / thêm mẫu nào không?
+
+## 5. Cách đo và kiểm cho mỗi mẫu
+
+- **Ảnh:** `node client/scripts/quay-giao-dien.mjs --out <thư mục>` trước và sau (cùng cỡ + phóng nguyên số x4 cụm được sửa), máy tính và điện thoại.
+- **Bố cục không đổi:** đo `getBoundingClientRect()` của các phần tử trong cụm trước / sau công tắc trong Chrome thật (kịch bản chụp in ra): phải trùng từng px.
+- **Hiệu năng:** `npm run check:budget -w client` (CSS tăng bao nhiêu byte gzip); không dùng `backdrop-filter` / `filter` mới trên phần tử luôn hiện (tốn GPU trên điện thoại); không hoạt ảnh CSS chạy mãi.
+- **Kịch bản có sẵn:** `npm run e2e:giao-dien -w server`, `contrast.test.ts`, các ca `text-scale`, vùng chạm.
