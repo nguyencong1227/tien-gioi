@@ -363,7 +363,12 @@ try {
         const mau = (o) => Object.assign({ id: 'm1', kind: 'mang', name: 'Xích Mãng', hp: 8000, maxHp: 10000, frac: 0.8, phase: 0, phaseCount: 2, marks: [50], castName: null, castFrac: 0, roaring: false, enrageFlash: false, enraged: false, armor: null, summonN: null, heal: null, healNote: null }, o);
         const giap = document.getElementById('boss-bar-armor'), hoi = document.getElementById('boss-bar-heal');
         const out = {};
+        // chiều cao thanh KHÔNG đổi khi giáp hiện (A chốt ở #1946: bản cũ ký tự 🛡 đội dòng 19 -> 23 px, bản tự làm giữ 19 px): đo cùng dòng "đang hồi", không / có giáp
+        const thanh = document.getElementById('boss-bar');
+        sc.bossBar.update(mau({ heal: { cutPct: 50 } }));
+        out.caoKhongGiap = thanh.getBoundingClientRect().height;
         sc.bossBar.update(mau({ armor: { pct: 40, leftMs: 2500 }, heal: { cutPct: 50 } }));
+        out.caoCoGiap = thanh.getBoundingClientRect().height;
         out.giap = doc(giap, '🛡', 'khien', null);
         out.dangHoi = doc(hoi, '💚', 'tim', null);
         sc.bossBar.update(mau({ healNote: { state: 'done', amount: 4321 } }));
@@ -407,6 +412,10 @@ try {
         `?gd=tulam (lát 7): ${ten}: chữ giữ nguyên, đúng một cặp emoji cũ (ẩn) + hình tự vẽ đúng khoá (hiện, >= 8 px), nhãn đúng: ${JSON.stringify(x)}`,
       );
     }
+    check(
+      l7.caoKhongGiap > 40 && Math.abs(l7.caoCoGiap - l7.caoKhongGiap) <= 0.5,
+      `?gd=tulam (lát 8): thanh trùm cao như nhau khi không giáp / có giáp (${l7.caoKhongGiap} / ${l7.caoCoGiap} px, sai số <= 0,5): hình khiên không đội dòng ghi chú`,
+    );
     check(
       l7.giapTat.chu === "" && l7.giapTat.con === 0,
       `?gd=tulam (lát 7): hết giáp thì dòng giáp không còn chữ lẫn hình sót: ${JSON.stringify(l7.giapTat)}`,
