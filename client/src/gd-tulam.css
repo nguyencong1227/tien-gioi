@@ -124,6 +124,18 @@ html.gd-tulam:not([data-form="phone"])
     0 0;
 }
 
+/* bảng chỉ dẫn người mới tự làm TỐI phần màn còn lại bằng một lớp bóng `0 0 0 100vmax` trong `box-shadow` của nó (style.css); luật khung ở trên thay cả
+   `box-shadow` nên lớp tối đó mất (thấy ở ảnh chụp G3a-3: HUD phía sau sáng trưng). Kê lại: nét kép của khung + ĐÚNG hai lớp bóng gốc của bảng này.
+   Luật khung có hai `:not(#id)` (mỗi cái tính như MỘT id) nên luật này phải có BA id mới thắng dù đứng sau: id của bảng + lặp lại hai `:not(#id)` đó (hai bản đầu
+   viết bằng lớp, đo trong Chrome thật thấy vẫn thua) */
+html.gd-tulam:not([data-form="phone"]) #newbie-guide-modal:not(#settings-modal):not(#keys-modal) {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 3px rgba(201, 162, 74, 0.22),
+    0 0 0 100vmax rgba(0, 0, 0, 0.75),
+    0 12px 32px rgba(0, 0, 0, 0.85);
+}
+
 /* vạch dưới tiêu đề kiểu nét bút: đậm ở đầu, nhạt dần (đè lên đường kẻ 1 px sẵn có) */
 html.gd-tulam .modal-box > header {
   background-image: linear-gradient(
