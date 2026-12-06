@@ -249,3 +249,88 @@ html.gd-tulam .inv-slot.selected[data-rbadge] {
     7px 2px,
     2px 7px;
 }
+
+/* --- G5: ô đan dược + ô chiêu + nút hành động: cùng MỘT kiểu viền; hồi chiêu rõ hơn (cùng cỡ, cùng chỗ: vùng chạm không đổi) --- */
+
+/* kiểu viền chung: nét mực sát trong viền vàng sẵn có + nét vàng mảnh bên trong (nét kép như khung bảng G2), lớp sáng nhạt từ đỉnh. Nền / màu viền của từng
+   nút giữ nguyên từ style.css (nút chém nền son, nút thiếu linh lực viền lam...). Ba nút ngữ cảnh (nhặt / nói / cổng) đặt bóng bằng bộ chọn id: giữ hình đang dùng */
+html.gd-tulam .sk,
+html.gd-tulam .qslot {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 2px rgba(201, 162, 74, 0.22);
+  background-image: linear-gradient(180deg, rgba(243, 236, 218, 0.1) 0, rgba(243, 236, 218, 0) 55%);
+}
+
+/* ô vuông (đan dược, ô chiêu 2-5): cùng góc 3 px với ô túi đồ (G4); nút tròn (chém, đột phá, tĩnh toạ, mục tiêu) giữ tròn */
+html.gd-tulam .qslot,
+html.gd-tulam .sk.slot {
+  border-radius: 3px;
+}
+
+/* ô đan dược TRỐNG: bỏ bóng tròn của chỗ để hình (như ô túi trống ở G4) */
+html.gd-tulam .qslot.empty .qicon {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* các trạng thái có bóng riêng ở style.css (`.sk.on`, `.sk.slot.k-ready`): giữ ĐÚNG quầng đang dùng, thêm nét kép (không thì luật chung ở trên nuốt mất quầng) */
+html.gd-tulam .sk.on {
+  box-shadow:
+    0 0 14px rgba(201, 162, 74, 1),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 2px rgba(201, 162, 74, 0.22);
+}
+
+html.gd-tulam .sk.slot.k-ready {
+  box-shadow:
+    0 0 8px rgba(255, 224, 138, 0.45),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 2px rgba(255, 224, 138, 0.5);
+}
+
+/* nút SẴN SÀNG (`.sk.ready`: Đột phá, nút tròn) chạy hoạt ảnh `pulse` của style.css trên `box-shadow`. Bóng `inset` không nội suy được với bóng ngoài của khung
+   hình nên nét kép bằng bóng sẽ BẬT / TẮT giật giữa nhịp: ở nút này vẽ nét kép bằng nền (vòng đồng tâm sát mép) và trả `box-shadow` về không, để nhịp sáng
+   chạy mượt y như bản đang dùng */
+html.gd-tulam .sk.ready {
+  box-shadow: none;
+  background-image:
+    radial-gradient(
+      closest-side,
+      rgba(0, 0, 0, 0) calc(100% - 2px),
+      rgba(255, 224, 138, 0.5) calc(100% - 2px),
+      rgba(255, 224, 138, 0.5) calc(100% - 1px),
+      rgba(0, 0, 0, 0.85) calc(100% - 1px)
+    ),
+    linear-gradient(180deg, rgba(243, 236, 218, 0.1) 0, rgba(243, 236, 218, 0) 55%);
+}
+
+/* HỒI CHIÊU của ô chiêu: phần còn lại tối hơn một chút (0,66 -> 0,72) và có KIM sáng ở mép quét (1,2 % vòng) để thấy vòng đang chạy tới đâu; `--cd` = 0 thì
+   mọi mốc nằm ở góc <= 0 nên cả ô trong suốt như bản đang dùng */
+html.gd-tulam .sk.slot .cdv {
+  background-image: conic-gradient(
+    rgba(0, 0, 0, 0.72) calc(var(--cd, 0) * 1turn - 0.012turn),
+    rgba(255, 224, 138, 0.9) calc(var(--cd, 0) * 1turn - 0.012turn),
+    rgba(255, 224, 138, 0.9) calc(var(--cd, 0) * 1turn),
+    transparent 0
+  );
+}
+
+/* số giây: thêm nét cứng 1 px quanh chữ (đọc được trên cả phần tối lẫn phần đã sáng lại) */
+html.gd-tulam .sk.slot .cdn {
+  text-shadow:
+    0 1px 0 #000,
+    0 -1px 0 #000,
+    1px 0 0 #000,
+    -1px 0 0 #000,
+    0 1px 3px #000;
+}
+
+/* HỒI CHIÊU của nút chém / phi kiếm / đan dược (tấm tối rút từ trên xuống): mép trên của tấm có vạch sáng 2 px */
+html.gd-tulam .sk .cd,
+html.gd-tulam .qslot .cd {
+  background-image: linear-gradient(rgba(255, 224, 138, 0.9), rgba(255, 224, 138, 0.9));
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  background-position: left top;
+}
