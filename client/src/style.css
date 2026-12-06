@@ -3916,6 +3916,12 @@ html[data-input="touch"] #set-prefer-row {
   display: flex;
   align-items: center;
   gap: 4px;
+  /* Chiếm phần còn lại của hàng (nút trục xuất ở bên phải) và CO ĐƯỢC; hết chỗ thì cảnh giới / tên bản đồ XUỐNG DÒNG thay vì ép tên về 0 px: cảnh giới (không co) chiếm ~80 px của
+     hàng ~124 px nên ở Tổ đội 150-207 px (điện thoại) tên đồng đội bị cắt còn 0-40 px, đội trưởng mất cả tên (B đo 07/12: 568x320 5 / 5 tên cắt, 390x844 và 360x640 cũng vậy khi mình là đội trưởng) */
+  flex: 1 1 0;
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3935,7 +3941,10 @@ html[data-input="touch"] #set-prefer-row {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 95px;
+  /* tên chiếm được cả dòng (cảnh giới đã xuống dòng riêng khi hết chỗ); chỉ tên dài hơn cả hàng mới thành "..." */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 .pmem-name.is-me {
   color: #6ad06a;
@@ -3943,6 +3952,10 @@ html[data-input="touch"] #set-prefer-row {
 .pmem-realm {
   font-size: var(--fs-10);
   color: var(--gold);
+  /* hết chỗ (hàng có nút trục xuất chỉ còn ~84 px ở Tổ đội 150 px) thì cảnh giới tự xuống dòng ("Trúc Cơ Trung" / "Kỳ") thay vì bị cắt cứng; còn chỗ thì vẫn MỘT dòng */
+  white-space: normal;
+  min-width: 0;
+  line-height: 1.2;
 }
 .pmem-kick-btn {
   flex: none;
@@ -4622,6 +4635,9 @@ body.reconnecting #btn-pickup {
   color: #a8ff78;
   margin-left: 4px;
   font-style: italic;
+  white-space: normal;
+  min-width: 0;
+  line-height: 1.2;
 }
 
 /*
