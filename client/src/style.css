@@ -4223,6 +4223,14 @@ html[data-input="touch"] #set-prefer-row {
 .coin-gem {
   font-size: var(--fs-11);
 }
+/* G3a (#1830): ký hiệu bản tự làm nằm SẴN cạnh emoji đang dùng và ẩn mặc định; tệp CSS của bản tự làm đổi cặp emoji / hình khi công tắc bật */
+.gd-moi {
+  display: none;
+  /* rộng bằng bước chữ của emoji (1,25 em) để chip / nút không xê dịch khi đổi cặp */
+  width: 1.25em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
 .coin-val {
   color: #ffe08a;
 }
