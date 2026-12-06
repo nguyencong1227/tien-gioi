@@ -443,4 +443,71 @@ describe("gd-tulam.css", () => {
     ).toBe(false);
     expect(rules.some((r) => r.selectors.includes("html.gd-tulam .modal-box > header"))).toBe(true);
   });
+  it("G5: ô đan dược / ô chiêu / nút hành động chung một nét kép, không đè màu nền / viền / độ mờ của 7 trạng thái; quầng của trạng thái có bóng riêng còn nguyên; hồi chiêu vẫn đọc `--cd`", () => {
+    const of = (sel: string) => new Map(rules.find((r) => r.selectors.includes(sel))!.decls);
+    const g5 = rules.filter((r) => r.selectors.some((x) => /\.(sk|qslot)\b/.test(x)));
+    // chỉ thuộc tính TÔ: màu nền / màu viền / độ mờ / kiểu viền của từng trạng thái (khoá, trống, thiếu cảnh giới, choáng, hồi chiêu, thiếu linh lực, sẵn sàng) là của style.css
+    const PAINT = [
+      "box-shadow",
+      "background-image",
+      "background-repeat",
+      "background-size",
+      "background-position",
+      "border-radius",
+      "text-shadow",
+    ];
+    for (const r of g5)
+      for (const [k] of r.decls)
+        if (!(
+          k === "background-color" && r.selectors.join() === "html.gd-tulam .qslot.empty .qicon"
+        ))
+          expect(PAINT, `${r.selectors.join()} { ${k} }`).toContain(k);
+    // không luật nào nhắm nút bằng id (ba nút ngữ cảnh giữ hình đang dùng; vùng chạm đo theo id)
+    for (const r of g5) for (const x of r.selectors) expect(x).not.toMatch(/#/);
+    // MỘT luật chung cho cả nút tròn lẫn ô vuông: cùng nét kép mực + vàng
+    const chung = rules.find((r) => r.selectors.includes("html.gd-tulam .sk"))!;
+    expect(chung.selectors).toEqual(["html.gd-tulam .sk", "html.gd-tulam .qslot"]);
+    const NET = "inset 0 0 0 1px rgba(0, 0, 0, 0.85), inset 0 0 0 2px rgba(";
+    expect(new Map(chung.decls).get("box-shadow")).toContain(NET);
+    // ô vuông cùng góc với ô túi đồ; nút tròn KHÔNG bị đổi góc
+    const goc = rules.filter((r) => g5.includes(r) && r.decls.some(([k]) => k === "border-radius"));
+    expect(goc.map((r) => r.selectors)).toEqual([
+      ["html.gd-tulam .qslot", "html.gd-tulam .sk.slot"],
+    ]);
+    // trạng thái nào của style.css đặt bóng riêng bằng bộ chọn LỚP (thua luật chung về độ ưu tiên hoặc thắng nó) đều phải có luật riêng giữ đúng quầng đó + nét kép
+    const base = read("./style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const glow = [...base.matchAll(/(?:^|\n)(\.(?:sk|qslot)[.\w-]*) \{([^}]*)\}/g)]
+      .map((m) => [m[1]!, /box-shadow: ([^;]+);/.exec(m[2]!)?.[1]] as const)
+      .filter(([, v]) => v !== undefined);
+    expect(glow.map(([x]) => x)).toEqual([".sk.on", ".sk.slot.k-ready"]);
+    const gold = /--gold: (#[0-9a-f]{6});/.exec(base)![1]!;
+    const [gr, gg, gb] = parseHex(gold);
+    for (const [sel, v] of glow) {
+      const mine = of(`html.gd-tulam ${sel}`).get("box-shadow")!;
+      expect(mine, sel).toContain(v!.replace("var(--gold)", `rgba(${gr}, ${gg}, ${gb}, 1)`));
+      expect(mine, sel).toContain(NET);
+    }
+    // hồi chiêu ô chiêu: vẫn theo biến `--cd` do skill-bar-dom.ts đặt, kết thúc bằng trong suốt (hết hồi = ô sáng hẳn), kim sáng nằm ngay TRƯỚC mép quét
+    expect(read("./skill-bar-dom.ts")).toContain('style.setProperty("--cd"');
+    const cdv = of("html.gd-tulam .sk.slot .cdv").get("background-image")!;
+    expect(cdv).toMatch(/^conic-gradient\(/);
+    expect(cdv.match(/var\(--cd, 0\) \* 1turn/g)).toHaveLength(3);
+    expect(cdv).toMatch(/calc\(var\(--cd, 0\) \* 1turn\), transparent 0 ?\)$/);
+    const toi = Number(/^conic-gradient\( ?rgba\(0, 0, 0, ([\d.]+)\)/.exec(cdv)![1]);
+    expect(toi).toBeGreaterThanOrEqual(0.66);
+    expect(toi).toBeLessThanOrEqual(0.8);
+    // tấm hồi chiêu của nút chém / đan dược: chỉ thêm MỘT vạch ở mép trên, màu tấm (style.css) giữ nguyên; mã vẫn co tấm bằng scaleY
+    const tam = rules.find((r) => r.selectors.includes("html.gd-tulam .sk .cd"))!;
+    expect(tam.selectors).toEqual(["html.gd-tulam .sk .cd", "html.gd-tulam .qslot .cd"]);
+    const t = new Map(tam.decls);
+    expect(t.get("background-size")).toBe("100% 2px");
+    expect(t.get("background-position")).toBe("left top");
+    expect(t.get("background-repeat")).toBe("no-repeat");
+    expect(read("./ui.ts")).toMatch(
+      /querySelector\("\.cd"\) as HTMLElement\)\.style\.transform = `scaleY\(/,
+    );
+    // ô đan dược trống: mã bật lớp `empty` trên chính ô
+    expect(read("./ui.ts")).toContain('btn.classList.toggle("empty", total === 0);');
+    expect(of("html.gd-tulam .qslot.empty .qicon").get("box-shadow")).toBe("none");
+  });
 });
