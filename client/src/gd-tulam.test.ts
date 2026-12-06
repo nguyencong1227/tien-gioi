@@ -1098,4 +1098,97 @@ describe("gd-tulam.css", () => {
     expect(html).toMatch(/<header class="dlg-head">/);
     expect(read("./ui.ts")).toContain('btn.className = "dlg-opt-btn";');
   });
+
+  it("G6 (mẫu 3): màn Hoàng Tuyền chỉ đổi góc + thêm nét màu giấy / mực; KHÔNG kê lại bóng / quầng / nền / viền tím của style.css và không chép màu tím sang đây", () => {
+    const limbo = rules.filter((r) => r.selectors.some((x) => x.includes(".limbo-")));
+    expect(limbo.map((r) => r.selectors)).toEqual([
+      ["html.gd-tulam .limbo-box"],
+      ["html.gd-tulam .limbo-header"],
+      ["html.gd-tulam .limbo-seal"],
+      ["html.gd-tulam .limbo-block"],
+      ["html.gd-tulam .limbo-rebirth-status"],
+      ["html.gd-tulam .limbo-btn-rebirth"],
+    ]);
+    const [hop, dau, an, khoi, trangThai, nut] = limbo.map((r) => new Map(r.decls)) as [
+      Map<string, string>,
+      Map<string, string>,
+      Map<string, string>,
+      Map<string, string>,
+      Map<string, string>,
+      Map<string, string>,
+    ];
+    // hộp: KHÔNG có `box-shadow` (bóng + quầng tím của style.css còn nguyên), không đè nền / viền
+    expect([...hop.keys()]).toEqual([
+      "border-radius",
+      "background-image",
+      "background-repeat",
+      "background-size",
+      "background-position",
+    ]);
+    const base = read("./style.css");
+    expect(base).toMatch(
+      /\.limbo-box \{[^}]*box-shadow:\s*0 16px 48px rgba\(0, 0, 0, 0\.75\),\s*0 0 32px rgba\(147, 51, 234, 0\.15\);/,
+    );
+    // tám nét góc ke màu GIẤY (không vàng), mỗi góc một nét ngang + một nét dọc cùng điểm neo, nằm trong lề của hộp
+    const net = "linear-gradient(rgba(243, 236, 218, 0.5), rgba(243, 236, 218, 0.5))";
+    expect(hop.get("background-image")).toBe(Array(8).fill(net).join(", "));
+    expect(hop.get("background-repeat")).toBe("no-repeat");
+    const kichCo = hop.get("background-size")!.split(", ");
+    const viTri = hop.get("background-position")!.split(", ");
+    const neo = new Set<string>();
+    let xa = 0;
+    for (let i = 0; i < 8; i += 2) {
+      const ngang = /^(\d+)px (\d+)px$/.exec(kichCo[i]!)!;
+      const doc = /^(\d+)px (\d+)px$/.exec(kichCo[i + 1]!)!;
+      expect([ngang[1], ngang[2]]).toEqual([doc[2], doc[1]]);
+      expect(viTri[i]).toBe(viTri[i + 1]);
+      const p = /^(left|right) (\d+)px (top|bottom) (\d+)px$/.exec(viTri[i]!)!;
+      expect(p[2]).toBe(p[4]);
+      neo.add(`${p[1]} ${p[3]}`);
+      xa = Math.max(xa, Number(p[2]) + Number(ngang[2]));
+    }
+    expect(neo.size).toBe(4);
+    // lề hẹp nhất của hộp trong style.css (luật gốc 24 px + khối @media điện thoại 16 / 12 px): nét góc kết thúc trước nội dung ít nhất 3 px
+    const le = [...base.matchAll(/\.limbo-box \{[^}]*?padding: ([^;]+);/g)].flatMap((m) =>
+      m[1]!.split(" ").map((v) => Number(/^(\d+)px$/.exec(v)![1])),
+    );
+    expect(base.match(/\.limbo-box \{/g)).toHaveLength(2);
+    expect(le).toHaveLength(3);
+    expect(xa + 3).toBeLessThanOrEqual(Math.min(...le));
+    // đầu màn: nét bút ĐỐI XỨNG (đầu màn căn giữa), màu giấy, hai đầu trong suốt
+    expect([...dau.keys()]).toEqual([
+      "background-image",
+      "background-repeat",
+      "background-size",
+      "background-position",
+    ]);
+    expect(dau.get("background-image")).toMatch(
+      /^linear-gradient\( 90deg, rgba\(243, 236, 218, 0\) (\d+)%, rgba\(243, 236, 218, 0\.\d+\) 50%, rgba\(243, 236, 218, 0\) (\d+)% \)$/,
+    );
+    const hai = /\) (\d+)%, .* (\d+)% \)$/.exec(dau.get("background-image")!)!;
+    expect(Number(hai[1]) + Number(hai[2])).toBe(100);
+    expect(base).toMatch(/\.limbo-header \{\s*text-align: center;/);
+    // ấn, dòng trạng thái, nút Đầu thai: CHỈ góc (quầng tím của ấn, bóng hổ phách + trạng thái khoá của nút không bị đè)
+    for (const m of [an, trangThai, nut]) expect([...m]).toEqual([["border-radius", "3px"]]);
+    // khối: góc + nét mực TRONG; style.css không đặt box-shadow cho khối nên không nuốt gì
+    expect([...khoi]).toEqual([
+      ["border-radius", "3px"],
+      ["box-shadow", "inset 0 0 0 1px rgba(0, 0, 0, 0.55)"],
+    ]);
+    expect(/\.limbo-block \{([^}]*)\}/.exec(base)![1]).not.toContain("box-shadow");
+    // không mã màu tím nào của style.css bị chép sang tệp này
+    const khoiCss = CSS.slice(CSS.indexOf("G6 (mẫu 3)")).replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(khoiCss).not.toMatch(/147, 51, 234|170, 130, 220|168, 85, 247|192, 132, 252|#c084fc/);
+    // nối thật: index.html có đúng các lớp mà luật nhắm tới
+    const html = read("../index.html");
+    for (const c of [
+      "limbo-box",
+      "limbo-header",
+      "limbo-seal",
+      "limbo-block",
+      "limbo-rebirth-status",
+      "limbo-btn-rebirth",
+    ])
+      expect(html, c).toMatch(new RegExp(`class="${c}"`));
+  });
 });
