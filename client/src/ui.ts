@@ -1465,7 +1465,8 @@ function renderPartyPanel() {
     if (m.name === partyData.leader) {
       const leaderIcon = document.createElement("span");
       leaderIcon.className = "pmem-leader-icon";
-      leaderIcon.textContent = "👑";
+      // hình là thứ duy nhất báo "đội trưởng" (title không tới được trình đọc màn hình trên span): hình mang nhãn
+      setGdIcon(leaderIcon, "vuong-mien", true);
       leaderIcon.title = "Đội trưởng";
       nameWrap.append(leaderIcon);
     }

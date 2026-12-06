@@ -5,7 +5,7 @@
 //  - có thẻ "Chiêu Thức" nói quyển học ở Túi đồ (nút Học), phím L U I O và bảng Công pháp, nhãn phím theo phím ĐANG GÁN (đổi phím thì chữ đổi theo);
 //  - Esc / Cách đóng hộp.
 // Ở bốn khung nhìn (1280x720 chuột; 844x390, 390x844, 360x640 CẢM ỨNG THẬT: `Emulation.setTouchEmulationEnabled`, `data-input="touch"`): ở cảm ứng hộp chỉ dẫn / dòng chào nêu NÚT thay vì phím (#690). Có thể chụp ảnh: `--shots <thư mục>`. Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn.
-// Cuối cùng một lượt 1280x720 với `?gd=tulam` (giao diện tự làm, #1830; kèm sáu chỗ tĩnh của lát 6): năm thẻ có đủ cặp emoji cũ / hình tự vẽ và bảng còn lớp tối phủ màn.
+// Cuối cùng một lượt 1280x720 với `?gd=tulam` (giao diện tự làm, #1830; kèm sáu chỗ tĩnh của lát 6 và hai chỗ do mã ghi của lát 7): năm thẻ có đủ cặp emoji cũ / hình tự vẽ và bảng còn lớp tối phủ màn.
 //   node client/scripts/check-newbie-guide.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--slow-frame <ms>] [--shots /tmp/tg-b-shots]
 import fs from "node:fs";
 import path from "node:path";
@@ -337,6 +337,64 @@ try {
         `?gd=tulam (lát 6): ${x.sel} còn đúng một cặp emoji cũ (ẩn) + hình tự vẽ đúng khoá, nhãn đúng: ${JSON.stringify(x)}`,
       );
     }
+    // G3a-3 lát 7 (#1946): ký hiệu do MÃ ghi (không có sẵn trong index.html). Dựng bằng đường thật của giao diện (`__ui.onParty` với đội giả hai người,
+    // màn Hoàng Tuyền giả lập `__debugLimbo`; cả hai có sẵn ở `?debug=1` của lượt này) và đọc DOM trong CÙNG một lượt chạy trong trang
+    const l7 = JSON.parse(
+      await evalJs(`(() => {
+        const doc = (c, emoji, khoa, nhan) => {
+          if (!c) return { loi: 'không thấy chỗ chứa' };
+          const cu = c.querySelectorAll('.gd-cu');
+          const moi = c.querySelectorAll('svg.gd-moi');
+          const r = moi[0] ? moi[0].getBoundingClientRect() : { width: 0, height: 0 };
+          return {
+            chu: c.textContent,
+            cu: cu.length,
+            moi: moi.length,
+            emoji: cu[0] ? cu[0].textContent === emoji : false,
+            cuAn: cu[0] ? getComputedStyle(cu[0]).display === 'none' : false,
+            moiHien: moi[0] ? getComputedStyle(moi[0]).display !== 'none' : false,
+            rong: r.width,
+            cao: r.height,
+            khoa: moi[0] ? moi[0].classList.contains('gd-ico-' + khoa) : false,
+            nhan: moi[0] ? (nhan === null ? moi[0].getAttribute('aria-hidden') === 'true' && !moi[0].hasAttribute('aria-label') : moi[0].getAttribute('role') === 'img' && moi[0].getAttribute('aria-label') === nhan) : false,
+          };
+        };
+        const sc = window.__scene;
+        const out = {};
+        const ten = sc.me().name || 'Ta';
+        window.__ui.onParty({ leader: ten, members: [{ name: ten, realm: 1, tier: 1, hp: 90, maxHp: 100, x: 0, y: 0 }, { name: 'Đồng Đạo', realm: 1, tier: 1, hp: 50, maxHp: 100, x: 0, y: 0 }] });
+        out.doiTruong = doc(document.querySelector('#party-panel .pmem-leader-icon'), '👑', 'vuong-mien', 'Đội trưởng');
+        out.soVuongMien = document.querySelectorAll('#party-panel .gd-ico-vuong-mien').length;
+        window.__debugLimbo();
+        out.khoa = doc([...document.querySelectorAll('#limbo-origin-list .origin-card-cost')].find((e) => e.querySelector('.gd-cu')), '🔒', 'o-khoa', null);
+        return JSON.stringify(out);
+      })()`),
+    );
+    const LAT7 = [
+      ["doiTruong", "vương miện đội trưởng", "👑"],
+      ["khoa", "thẻ xuất thân khoá", "🔒 Khóa"],
+    ];
+    for (const [k, ten, chu] of LAT7) {
+      const x = l7[k];
+      check(
+        !x.loi &&
+          x.chu === chu &&
+          x.cu === 1 &&
+          x.moi === 1 &&
+          x.emoji &&
+          x.cuAn &&
+          x.moiHien &&
+          x.rong >= 8 &&
+          x.cao >= 8 &&
+          x.khoa &&
+          x.nhan,
+        `?gd=tulam (lát 7): ${ten}: chữ giữ nguyên, đúng một cặp emoji cũ (ẩn) + hình tự vẽ đúng khoá (hiện, >= 8 px), nhãn đúng: ${JSON.stringify(x)}`,
+      );
+    }
+    check(
+      l7.soVuongMien === 1,
+      `?gd=tulam (lát 7): đội hai người chỉ MỘT vương miện (${l7.soVuongMien})`,
+    );
   }
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
