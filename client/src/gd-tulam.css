@@ -355,7 +355,7 @@ html.gd-tulam .equip-slot-card[data-rbadge] {
 
 /* góc 3 px + nét kép mực / vàng như khung bảng G2, bóng đổ để dòng báo tách khỏi cảnh, và MỘT vạch dọc sát mép trái báo sắc thái
    (nằm gọn trong lề trái 14 px của dòng, không chạm chữ). KHÔNG phủ lớp sáng nào lên nền: lớp giấy 7 % từng thử làm tương phản chữ tụt ~16 %. Màu vạch lấy từ biến: dòng thường là giấy
-   60 % (0,35 từng thử chỉ đạt ~2,3:1 với nền trên cảnh sáng; vạch là hình báo nghĩa nên cần >= 3:1) */
+   60 % (0,35 từng thử chỉ đạt ~2,3:1 với nền trên cảnh sáng). Vạch chỉ là NÉT NHẤN PHỤ: nghĩa của dòng báo nằm ở chữ */
 html.gd-tulam #toast p {
   border-radius: 3px;
   box-shadow:
