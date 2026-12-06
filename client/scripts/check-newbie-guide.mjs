@@ -5,7 +5,7 @@
 //  - có thẻ "Chiêu Thức" nói quyển học ở Túi đồ (nút Học), phím L U I O và bảng Công pháp, nhãn phím theo phím ĐANG GÁN (đổi phím thì chữ đổi theo);
 //  - Esc / Cách đóng hộp.
 // Ở bốn khung nhìn (1280x720 chuột; 844x390, 390x844, 360x640 CẢM ỨNG THẬT: `Emulation.setTouchEmulationEnabled`, `data-input="touch"`): ở cảm ứng hộp chỉ dẫn / dòng chào nêu NÚT thay vì phím (#690). Có thể chụp ảnh: `--shots <thư mục>`. Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn.
-// Cuối cùng một lượt 1280x720 với `?gd=tulam` (giao diện tự làm, #1830; kèm sáu chỗ tĩnh của lát 6 và sáu chỗ do mã ghi của lát 7): năm thẻ có đủ cặp emoji cũ / hình tự vẽ và bảng còn lớp tối phủ màn.
+// Cuối cùng một lượt 1280x720 với `?gd=tulam` (giao diện tự làm, #1830; kèm sáu chỗ tĩnh của lát 6 và hai chỗ do mã ghi của lát 7): năm thẻ có đủ cặp emoji cũ / hình tự vẽ và bảng còn lớp tối phủ màn.
 //   node client/scripts/check-newbie-guide.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--slow-frame <ms>] [--shots /tmp/tg-b-shots]
 import fs from "node:fs";
 import path from "node:path";
@@ -337,8 +337,8 @@ try {
         `?gd=tulam (lát 6): ${x.sel} còn đúng một cặp emoji cũ (ẩn) + hình tự vẽ đúng khoá, nhãn đúng: ${JSON.stringify(x)}`,
       );
     }
-    // G3a-3 lát 7 (#1946): ký hiệu do MÃ ghi (không có sẵn trong index.html). Dựng từng trạng thái bằng đường thật của giao diện (`BossBarDom.update`, `onParty`,
-    // màn Hoàng Tuyền giả lập) và đọc DOM trong CÙNG một lượt chạy trong trang: vòng cập nhật của cảnh giấu thanh trùm ở khung kế (không có trùm thật)
+    // G3a-3 lát 7 (#1946): ký hiệu do MÃ ghi (không có sẵn trong index.html). Dựng bằng đường thật của giao diện (`__ui.onParty` với đội giả hai người,
+    // màn Hoàng Tuyền giả lập `__debugLimbo`; cả hai có sẵn ở `?debug=1` của lượt này) và đọc DOM trong CÙNG một lượt chạy trong trang
     const l7 = JSON.parse(
       await evalJs(`(() => {
         const doc = (c, emoji, khoa, nhan) => {
@@ -360,33 +360,17 @@ try {
           };
         };
         const sc = window.__scene;
-        const mau = (o) => Object.assign({ id: 'm1', kind: 'mang', name: 'Xích Mãng', hp: 8000, maxHp: 10000, frac: 0.8, phase: 0, phaseCount: 2, marks: [50], castName: null, castFrac: 0, roaring: false, enrageFlash: false, enraged: false, armor: null, summonN: null, heal: null, healNote: null }, o);
-        const giap = document.getElementById('boss-bar-armor'), hoi = document.getElementById('boss-bar-heal');
         const out = {};
-        sc.bossBar.update(mau({ armor: { pct: 40, leftMs: 2500 }, heal: { cutPct: 50 } }));
-        out.giap = doc(giap, '🛡', 'khien', null);
-        out.dangHoi = doc(hoi, '💚', 'tim', null);
-        sc.bossBar.update(mau({ healNote: { state: 'done', amount: 4321 } }));
-        out.daHoi = doc(hoi, '💚', 'tim', null);
-        out.giapTat = { chu: giap.textContent, con: giap.children.length };
-        sc.bossBar.update(mau({ healNote: { state: 'cut', amount: 0 } }));
-        out.daCat = doc(hoi, '✂', 'keo', null);
-        sc.bossBar.update(null);
         const ten = sc.me().name || 'Ta';
         window.__ui.onParty({ leader: ten, members: [{ name: ten, realm: 1, tier: 1, hp: 90, maxHp: 100, x: 0, y: 0 }, { name: 'Đồng Đạo', realm: 1, tier: 1, hp: 50, maxHp: 100, x: 0, y: 0 }] });
         out.doiTruong = doc(document.querySelector('#party-panel .pmem-leader-icon'), '👑', 'vuong-mien', 'Đội trưởng');
         out.soVuongMien = document.querySelectorAll('#party-panel .gd-ico-vuong-mien').length;
         window.__debugLimbo();
         out.khoa = doc([...document.querySelectorAll('#limbo-origin-list .origin-card-cost')].find((e) => e.querySelector('.gd-cu')), '🔒', 'o-khoa', null);
-        out.expectDaHoi = '💚 Trùm hồi +' + (4321).toLocaleString('vi-VN');
         return JSON.stringify(out);
       })()`),
     );
     const LAT7 = [
-      ["giap", "dòng giáp", "🛡 Giáp: nhận 40% sát thương (3 s)"],
-      ["dangHoi", "dòng trùm đang hồi máu", "💚 Trùm đang hồi máu: dồn sát thương để CẮT (50%)"],
-      ["daHoi", "dòng trùm đã hồi", l7.expectDaHoi],
-      ["daCat", "dòng đã cắt", "✂ Đã CẮT hồi máu của trùm"],
       ["doiTruong", "vương miện đội trưởng", "👑"],
       ["khoa", "thẻ xuất thân khoá", "🔒 Khóa"],
     ];
@@ -407,10 +391,6 @@ try {
         `?gd=tulam (lát 7): ${ten}: chữ giữ nguyên, đúng một cặp emoji cũ (ẩn) + hình tự vẽ đúng khoá (hiện, >= 8 px), nhãn đúng: ${JSON.stringify(x)}`,
       );
     }
-    check(
-      l7.giapTat.chu === "" && l7.giapTat.con === 0,
-      `?gd=tulam (lát 7): hết giáp thì dòng giáp không còn chữ lẫn hình sót: ${JSON.stringify(l7.giapTat)}`,
-    );
     check(
       l7.soVuongMien === 1,
       `?gd=tulam (lát 7): đội hai người chỉ MỘT vương miện (${l7.soVuongMien})`,

@@ -497,9 +497,6 @@ describe("gd-tulam.css", () => {
       ["kiem", "⚔", "emoji,svg"],
       ["vuong-mien", "👑", "emoji,label,svg"],
       ["o-khoa", "🔒", "emoji,svg"],
-      ["khien", "🛡", "emoji,svg"],
-      ["tim", "💚", "emoji,svg"],
-      ["keo", "✂", "emoji,svg"],
     ]);
     for (const name of Object.keys(GD_ICONS) as GdIconName[]) {
       const m = PAIR.exec(gdIconHtml(name))!;
@@ -559,7 +556,7 @@ describe("gd-tulam.css", () => {
     expect(
       bang
         .replace(/'[^']*'|"[^"]*"/g, "")
-        .replace(/\b(emoji|svg|label|loa|mat|kiem|khien|tim|keo|NET|THAN_LOA)\b/g, ""),
+        .replace(/\b(emoji|svg|label|loa|mat|kiem|NET|THAN_LOA)\b/g, ""),
     ).toMatch(/^[\s{}:,+]*$/);
     // đúng HAI nơi ghi HTML, cả hai chỉ nhận `gdIconHtml(name)`: không biến nào khác đi vào bộ phân tích HTML
     expect(src.match(/\.innerHTML = [^;]+;|\.insertAdjacentHTML\([^;]+;|outerHTML[^;]*;/g)).toEqual(
@@ -804,64 +801,6 @@ describe("gd-tulam.css", () => {
     expect(limbo).toContain('setGdText(lockTag, "🔒 Khóa", "o-khoa");');
     expect(limbo).not.toContain("lockTag.textContent");
     expect(limbo).toContain('import { setGdText } from "../gd-icon";');
-  });
-
-  it("G3a-3 (lát 7): khiên / tim / kéo của dòng ghi chú thanh trùm: ba hình khác nhau theo màu chữ của chip, không nhãn; boss-bar-ui.ts ghi qua setGdText, không gán thẳng emoji", () => {
-    const BA = ["khien", "tim", "keo"] as const;
-    expect(BA.map((k) => GD_ICONS[k].emoji)).toEqual(["🛡", "💚", "✂"]);
-    for (const name of BA) {
-      const ico = GD_ICONS[name];
-      // trang trí: chữ của dòng ("Giáp", "hồi máu", "Đã CẮT") là tên; xin nhãn cũng không có
-      expect("label" in ico, name).toBe(false);
-      expect(gdIconHtml(name, true), name).toBe(gdIconHtml(name));
-      // theo màu chữ của chip (ba chip ba màu chữ), không màu cứng; toạ độ trong lưới 16x16
-      expect(ico.svg, name).toMatch(/^<g fill="none" stroke="currentColor"/);
-      expect(ico.svg, name).not.toMatch(/#[0-9a-f]{3,6}/i);
-      for (const n of ico.svg.match(/-?\d*\.?\d+/g)!.map(Number))
-        expect(Math.abs(n), name).toBeLessThanOrEqual(16);
-    }
-    expect(new Set(BA.map((k) => GD_ICONS[k].svg)).size).toBe(3);
-    // khiên và tim: mỗi hình một khối đặc (ô chỉ ~10-15 px: nét rỗng không đọc được); kéo: hai lưỡi + hai vòng tay cầm rỗng
-    expect(GD_ICONS.khien.svg.match(/<path /g)).toHaveLength(1);
-    expect(GD_ICONS.khien.svg).toMatch(/<path d="[^"]+z" fill="currentColor"/);
-    // khiên phủ gần hết lưới (ô hẹp bằng ký tự cũ): rộng >= 12 / 16, cao >= 13 / 16
-    expect(GD_ICONS.khien.svg).toMatch(/d="M8 1\.2l6\.3 [^"]*-6\.3[^"]*"/);
-    expect(GD_ICONS.tim.svg).toMatch(/<path d="[^"]+z" fill="currentColor"/);
-    expect(GD_ICONS.keo.svg.match(/<circle /g)).toHaveLength(2);
-    expect(GD_ICONS.keo.svg).not.toContain('fill="currentColor"');
-    // 🛡 và ✂ là ký tự CHỮ hẹp: hình rộng đúng bước của ký tự cũ (đo trong Chrome ở cỡ 12 px) để chip không dài ra; tim giữ bề rộng emoji mặc định
-    expect(read("./style.css")).toMatch(/\n\.gd-moi\.gd-ico-khien \{\n {2}width: 0\.861em;\n\}/);
-    expect(read("./style.css")).toMatch(/\n\.gd-moi\.gd-ico-keo \{\n {2}width: 0\.838em;\n\}/);
-    expect(read("./style.css")).not.toMatch(/\.gd-ico-tim\b/);
-    // câu có SỐ của máy chủ: số đi vào bằng nút văn bản, mã HTML chỉ là cặp của bảng
-    const ops: [string, string][] = [];
-    const tag = {
-      set textContent(v: string | null) {
-        ops.push(["set", v ?? ""]);
-      },
-      append(v: string) {
-        ops.push(["text", v]);
-      },
-      insertAdjacentHTML(_pos: "beforeend", h: string) {
-        ops.push(["html", h]);
-      },
-    };
-    setGdText(tag, "🛡 Giáp: nhận 40% sát thương (3 s)", "khien");
-    expect(ops).toEqual([
-      ["set", ""],
-      ["html", gdIconHtml("khien")],
-      ["text", " Giáp: nhận 40% sát thương (3 s)"],
-    ]);
-    // nối thật: ba dòng đi qua bảng; mã không còn gán thẳng chữ có emoji vào hai chip
-    const bb = read("./boss-bar-ui.ts");
-    expect(bb).toContain('setNote(this.armor, armorText, "khien");');
-    expect(bb).toContain(
-      'const healIcon: GdIconName = !m.heal && m.healNote?.state === "cut" ? "keo" : "tim";',
-    );
-    expect(bb).toContain("setNote(this.heal, healText, healIcon);");
-    expect(bb).toContain("if (e.textContent !== t) setGdText(e, t, name);");
-    expect(bb).not.toMatch(/setText\(this\.(armor|heal),/);
-    expect(bb).not.toMatch(/\.innerHTML\b/);
   });
 
   it("G4: ô túi đồ: ô trống nhận diện bằng lớp `empty` mà ui.ts / sect-tabs.ts bật, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
