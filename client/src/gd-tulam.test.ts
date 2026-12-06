@@ -233,6 +233,24 @@ describe("gd-tulam.css", () => {
     expect(read("./style.css")).toMatch(
       /\n\.newbie-icon \.gd-moi \{\n {2}height: 1em;\n {2}vertical-align: top;\n\}/,
     );
+    // ấn kết thúc thách đấu là chỗ duy nhất hai kiếm hiện TO (B, #1932): lưỡi MẢNH hơn hình của bảng (1,7), chắn tay và chuôi dày hơn lưỡi, để không đọc ra dấu X;
+    // chỉ đổi nét (không đổi hộp), chỉ trong `.duend-seal`, và hình của bảng vẫn đúng ba đường theo thứ tự lưỡi / chắn tay / chuôi
+    const net = [1, 2, 3].map((i) => {
+      const m = read("./style.css").match(
+        new RegExp(
+          `\\n\\.duend-seal \\.gd-ico-kiem path:nth-child\\(${i}\\) \\{\\n {2}stroke-width: ([\\d.]+);\\n\\}`,
+        ),
+      );
+      return Number(m?.[1]);
+    });
+    expect(net[0]).toBeLessThanOrEqual(1);
+    expect(net[1]).toBeGreaterThan(net[0]!);
+    expect(net[2]).toBeGreaterThan(net[1]!);
+    expect(
+      [...GD_ICONS.kiem.svg.matchAll(/<path d="[^"]+" stroke-width="([\d.]+)" \/>/g)].map(
+        (m) => m[1],
+      ),
+    ).toEqual(["1.7", "1.5", "1.9"]);
     // điện tông môn (🏯, G3a-2): MỘT hình ở biểu tượng "Khai Tông Lập Phái" và huy hiệu lời mời tông môn; tô đặc màu sáng KHÔNG viền mực (bản đầu viền mực +
     // mái tối chìm hẳn trên nền tối của bảng), không dựa màu chữ của chỗ chứa
     const tm = pairs.filter((m) => m[2] === "tong-mon");
