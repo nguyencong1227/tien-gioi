@@ -85,6 +85,9 @@ try {
     { name: "390x844", w: 390, h: 844, phone: true },
     { name: "360x640", w: 360, h: 640, phone: true },
     { name: "844x390", w: 844, h: 390, phone: true },
+    // Hai khung ngang thấp: có luật CSS CHỈ áp ở đây (`max-width: 669px` / `620px`, `max-height: 339px`) mà 844x390 không chạm tới
+    { name: "640x360", w: 640, h: 360, phone: true },
+    { name: "568x320", w: 568, h: 320, phone: true },
     { name: "1280x720", w: 1280, h: 720, phone: false },
   ];
   // Mọi bảng mở được bằng toggle (mock): id, hàm mở
