@@ -249,6 +249,10 @@ const SAVE_EVERY_MS = 30_000;
 export const CLOSE_SPAM = 4429;
 /** Mã đóng kết nối sau khi đã đưa người chơi qua cổng (như thoát chủ động: client không hiện "mất kết nối") */
 export const CLOSE_TRAVEL = 4000;
+/** Mã đóng kết nối phiên CŨ khi chính chủ đăng nhập lại lúc phiên đó đang im lặng (#1907): client hiện "mất kết nối", KHÔNG tự nối lại (4000-4999 trừ 4000, `main.ts`) */
+export const CLOSE_REPLACED = 4409;
+/** Chờ phiên cũ đóng xong tới bao lâu (ms) trước khi ép đứt socket, rồi thêm bấy nhiêu nữa trước khi bỏ cuộc (409): socket nửa mở không trả lời khung đóng */
+const EVICT_WAIT_MS = 2000;
 /** Mã nhân vật dài hơn mức này thì từ chối luôn (client tạo mã 32 ký tự) */
 const MAX_SECRET_LEN = 256;
 /** Giây giữ nhân vật chờ kết nối lại khi rớt mạng bất thường (#116) */
@@ -440,6 +444,12 @@ export class WorldRoom extends Room<WorldState> {
 
   /** Người đang chờ kết nối lại, theo sessionId (#116) */
   private ghosts = new Map<string, Ghost>();
+
+  /**
+   * Phiên cũ đang bị CHÍNH CHỦ thay (#1907), theo sessionId: `done` xong khi `onLeave` của phiên đó đã dọn xong (đã lưu, đã xoá khỏi state).
+   * Chỉ có phiên đang IM LẶNG (hồn lìa xác do `net-guard`, socket còn mở) mới bị thay; phiên còn nghe thấy tin vẫn là "đang ở trong game" (409).
+   */
+  private evicting = new Map<string, { done: Promise<void>; resolve: () => void }>();
 
   /**
    * Gửi tin nhắn có vị trí cho những người chơi trong vùng nhìn quanh (x, y). `reach` là đoạn hiệu ứng còn
@@ -709,17 +719,59 @@ export class WorldRoom extends Room<WorldState> {
    */
   private async takeSeat(name: string, owns: (c: PlayerCtrl) => boolean) {
     const taken: Ghost[] = [];
+    const stale: string[] = [];
     let busy = false;
     this.state.players.forEach((p, sid) => {
       if (p.name.toLowerCase() !== name.toLowerCase()) return;
       const ghost = this.ghosts.get(sid);
       const c = this.world.ctrl.get(sid);
       if (ghost && c && owns(c)) taken.push(ghost);
+      // Phiên cũ còn socket nhưng IM LẶNG quá ngưỡng (tab đóng băng, đường hầm đứng, #1907): máy chủ đã coi là hồn lìa xác, nên chính chủ được chiếm ghế
+      // thay vì bị khoá khỏi nhân vật của mình tới khi socket kia tự chết. Phiên còn nghe thấy tin, hoặc không đúng chủ, vẫn là "đang ở trong game".
+      else if (!ghost && c?.silent === true && owns(c) && this.clients.getById(sid))
+        stale.push(sid);
       else busy = true;
     });
     if (busy) throw new ServerError(409, "Nhân vật này đang ở trong game.");
     for (const g of taken) g.cancel();
-    for (const g of taken) await g.done; // đợi lưu xong rồi mới nạp file
+    // đợi lưu xong rồi mới nạp file (`Promise.all` gắn bộ bắt lỗi ngay: một phiên cũ không chịu đóng thì 409, không để lời hứa bị từ chối không ai chờ)
+    await Promise.all([...taken.map((g) => g.done), ...stale.map((sid) => this.evict(sid))]);
+  }
+
+  /**
+   * Đóng phiên cũ IM LẶNG của chính chủ rồi đợi `onLeave` của nó dọn xong. Bỏ `limiters` trước (như `kick`): `onLeave` đi thẳng đường dọn (lưu + gỡ, như thoát
+   * chủ động), không dựng chỗ chờ nối lại cho một phiên đã bị thay. Gửi khung đóng mã `CLOSE_REPLACED`; socket không đáp thì ép đứt, vẫn không xong thì 409.
+   */
+  private async evict(sid: string) {
+    let e = this.evicting.get(sid);
+    if (!e) {
+      let resolve = () => {};
+      e = { done: new Promise<void>((r) => (resolve = r)), resolve };
+      this.evicting.set(sid, e);
+      const c = this.world.ctrl.get(sid);
+      audit("session.replaced", {
+        name: this.state.players.get(sid)?.name ?? null,
+        map: this.mapId,
+        silentMs: c?.lastHeardAt !== undefined ? Math.max(0, Date.now() - c.lastHeardAt) : null,
+      });
+      this.limiters.delete(sid);
+      this.clients.getById(sid)?.leave(CLOSE_REPLACED, "Đạo hữu đã đăng nhập ở nơi khác.");
+    }
+    const finished = (ms: number) =>
+      new Promise<boolean>((r) => {
+        const t = setTimeout(() => r(false), ms);
+        void e.done.then(() => {
+          clearTimeout(t);
+          r(true);
+        });
+      });
+    if (await finished(EVICT_WAIT_MS)) return;
+    // Socket nửa mở không trả lời khung đóng: ép đứt (sự kiện `close` vẫn tới `onLeave`)
+    (
+      this.clients.getById(sid) as unknown as { ref?: { terminate?: () => void } } | undefined
+    )?.ref?.terminate?.();
+    if (await finished(EVICT_WAIT_MS)) return;
+    throw new ServerError(409, "Nhân vật này đang ở trong game.");
   }
 
   /** Nhân vật đã có hồ sơ: chỉ vào đúng phòng của bản đồ nó đang ở. */
@@ -878,6 +930,19 @@ export class WorldRoom extends Room<WorldState> {
   }
 
   async onLeave(client: Client, consented?: boolean) {
+    try {
+      await this.handleLeave(client, consented);
+    } finally {
+      // phiên này đang bị chính chủ thay (#1907): báo xong cho `takeSeat` đang chờ (kể cả khi nhánh dọn gặp lỗi: không để người đăng nhập lại chờ tới hết giờ)
+      const e = this.evicting.get(client.sessionId);
+      if (e) {
+        this.evicting.delete(client.sessionId);
+        e.resolve();
+      }
+    }
+  }
+
+  private async handleLeave(client: Client, consented?: boolean) {
     const sid = client.sessionId;
     const p = this.state.players.get(sid);
     const c = this.world.ctrl.get(sid);
