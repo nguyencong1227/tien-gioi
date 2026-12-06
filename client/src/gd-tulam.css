@@ -175,6 +175,15 @@ html.gd-tulam:not([data-input="touch"]) #inv-close:focus-visible {
   outline-offset: 2px;
 }
 
+/* --- Lát 11 (phần 2): khung truyền âm lúc tự mờ --- */
+
+/* style.css mờ CẢ khung còn 0.4 khi không dùng (`#chat.idle`): độ mờ của phần tử làm nhạt cả chữ lẫn nền khung, nên chữ tin nhắn (giấy) chỉ còn 2,48:1 so với nền
+   quanh nó trên cỏ sáng nhất (đo trong Chrome; 0.5 mới được 3,13). 0.66 là mức THẤP NHẤT cho chữ tin nhắn >= 4,5:1 trên cỏ sáng nhất (đo 4,57): khung vẫn lùi ra
+   khi rảnh, không sáng hết cỡ. Ba `:not(...)` giữ nguyên việc sáng hẳn khi rê chuột / có tiêu điểm / đang gõ (luật `opacity: 1` của style.css yếu hơn luật này) */
+html.gd-tulam #chat.idle:not(:hover):not(:focus-within):not(.typing) {
+  opacity: 0.66;
+}
+
 /* --- G3a: ký hiệu tĩnh của HUD (Linh thạch, đạo hữu, cài đặt, truyền âm) --- */
 
 /* cặp emoji cũ / hình mới cùng nằm trong index.html: NGOẠI LỆ duy nhất được đổi `display` (ca canh ghim đúng hai bộ chọn này) */

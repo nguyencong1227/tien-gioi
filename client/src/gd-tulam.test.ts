@@ -910,6 +910,47 @@ describe("gd-tulam.css", () => {
     expect(on.get("box-shadow")).toContain("0 0 14px rgba(201, 162, 74, 1)");
   });
 
+  it("lát 11 (phần 2): khung truyền âm lúc tự mờ: chữ tin nhắn >= 4,5:1 so với nền quanh nó trên cỏ sáng nhất, ở mức mờ THẤP NHẤT đạt ngưỡng; rê chuột / tiêu điểm / đang gõ vẫn sáng hẳn", () => {
+    const base = read("./style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    // bản đang dùng: cả khung mờ còn 0.4; sáng hẳn bằng MỘT luật `opacity: 1` có độ ưu tiên thấp hơn luật của bản tự làm
+    expect(base).toMatch(/\n#chat\.idle \{\s*opacity: 0\.4;\s*\}/);
+    expect(base).toMatch(
+      /\n#chat:hover,\n#chat:focus-within,\n#chat\.typing \{\s*opacity: 1;\s*\}/,
+    );
+    expect(base.match(/\n#chat[^{]*\{[^}]*opacity:/g)).toHaveLength(2);
+    // ... nên luật mới phải tự loại ba trạng thái đó; đúng MỘT luật, chỉ `opacity`
+    const SEL = "html.gd-tulam #chat.idle:not(:hover):not(:focus-within):not(.typing)";
+    const mine = rules.filter((r) =>
+      r.selectors.some((x) => /#chat\b/.test(x) && !/ #chat /.test(x)),
+    );
+    expect(mine.map((r) => r.selectors)).toEqual([[SEL]]);
+    expect(mine[0]!.decls.map(([k]) => k)).toEqual(["opacity"]);
+    const mo = Number(mine[0]!.decls[0]![1]);
+    // mô hình (khớp số đo trong Chrome tới 0,05): độ mờ o của CẢ phần tử trộn chữ lẫn nền khung với cảnh. Nền khung = `--panel` của style.css
+    const panel = /--panel: rgba\((\d+), (\d+), (\d+), ([\d.]+)\);/.exec(base)!;
+    expect(base).toMatch(/\n\.panel \{\s*background: var\(--panel\);/);
+    expect(read("../index.html")).toMatch(/<div id="chat" class="panel[ "]/);
+    const paper = parseHex(/--paper: (#[0-9a-f]{6});/.exec(base)![1]!);
+    const CO_SANG: Rgb = [150, 160, 111]; // điểm cỏ sáng nhất, cùng số với ca nút đang bật
+    const tp = (o: number, chu: Rgb, canh: Rgb) => {
+      const khung = compositeOver(
+        [Number(panel[1]), Number(panel[2]), Number(panel[3]), Number(panel[4])],
+        canh,
+      );
+      return contrast(compositeOver([...chu, o], canh), compositeOver([...khung, o], canh));
+    };
+    expect(tp(0.4, paper, CO_SANG)).toBeLessThan(3); // bản đang dùng: 2,49
+    expect(tp(0.5, paper, CO_SANG)).toBeLessThan(4.5); // 0.5 của bản khảo sát CHƯA đủ: 3,14
+    expect(tp(mo, paper, CO_SANG)).toBeGreaterThanOrEqual(4.5);
+    // mức THẤP NHẤT đạt ngưỡng (bước 0,01): khung vẫn lùi ra khi rảnh
+    expect(tp(mo - 0.01, paper, CO_SANG)).toBeLessThan(4.5);
+    expect(mo).toBeLessThan(0.7);
+    // quay-giao-dien.mjs --do-mo chờ đúng hai mức này
+    const quay = read("../scripts/quay-giao-dien.mjs");
+    expect(quay).toMatch(new RegExp(`\\? "${mo}"\\s*: "0\\.4"`));
+    expect(quay).toContain("mo.opacity === MO");
+  });
+
   it("G4: ô túi đồ: ô trống nhận diện bằng lớp `empty` mà ui.ts / sect-tabs.ts bật, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
     const of = (sel: string) =>
       new Map(rules.find((r) => r.selectors.length === 1 && r.selectors[0] === sel)!.decls);
