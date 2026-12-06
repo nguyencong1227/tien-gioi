@@ -1,0 +1,156 @@
+/**
+ * Ca canh giao diện bản tự làm (#1830, 2D-6): công tắc `?gd=tulam` mặc định TẮT, và tệp `gd-tulam.css` KHÔNG THỂ đổi giao diện khi tắt (mọi bộ chọn bắt đầu bằng
+ * `html.gd-tulam`) cũng như không đổi BỐ CỤC khi bật (không thuộc tính nào làm đổi kích thước / vị trí hộp, trừ phần tử giả đặt tuyệt đối).
+ */
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { applyGdVariant, GD_TU_LAM_CLASS, parseGdTuLam } from "./gd-variant";
+
+const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
+const CSS = read("./gd-tulam.css");
+
+interface Rule {
+  selectors: string[];
+  decls: Array<[string, string]>;
+}
+
+/** Tách tệp CSS PHẲNG (không khối lồng) thành các luật; ném nếu gặp `@` hay ngoặc lồng. */
+function parse(css: string): Rule[] {
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  if (body.includes("@"))
+    throw new Error("gd-tulam.css không được có khối @ (media / keyframes / import)");
+  const rules: Rule[] = [];
+  const re = /([^{}]+)\{([^{}]*)\}/g;
+  let m: RegExpExecArray | null;
+  let rest = body;
+  while ((m = re.exec(body))) {
+    rest = rest.replace(m[0], "");
+    rules.push({
+      selectors: m[1]!.split(",").map((s) => s.trim().replace(/\s+/g, " ")),
+      decls: m[2]!
+        .split(";")
+        .map((d) => d.trim())
+        .filter(Boolean)
+        .map((d) => {
+          const i = d.indexOf(":");
+          return [
+            d.slice(0, i).trim(),
+            d
+              .slice(i + 1)
+              .trim()
+              .replace(/\s+/g, " "),
+          ] as [string, string];
+        }),
+    });
+  }
+  if (rest.trim() !== "")
+    throw new Error(`gd-tulam.css có phần không phân tích được: ${rest.trim().slice(0, 60)}`);
+  return rules;
+}
+
+/** Thuộc tính làm đổi kích thước / vị trí / dòng chảy của hộp: cấm ở phần tử thật. */
+const LAYOUT =
+  /^(width|height|min-.*|max-.*|padding.*|margin.*|font.*|line-height|letter-spacing|word-spacing|display|position|top|right|bottom|left|inset.*|float|clear|flex.*|grid.*|gap|order|align-.*|justify-.*|place-.*|border|border-(top|right|bottom|left|width|style|block|inline).*|box-sizing|overflow.*|white-space|transform.*|translate|scale|rotate|zoom|content|visibility|vertical-align|text-indent|writing-mode|columns?.*|aspect-ratio)$/;
+/** Thứ tốn GPU / chạy mãi: cấm ở mọi nơi. */
+const HEAVY = /^(filter|backdrop-filter|animation.*|transition.*|will-change)$/;
+const isPseudo = (sel: string) => /::(before|after)$/.test(sel);
+
+describe("công tắc ?gd=tulam", () => {
+  it("chỉ đúng giá trị tulam mới bật; thiếu / lạ / hỏng -> tắt", () => {
+    expect(parseGdTuLam("?gd=tulam")).toBe(true);
+    expect(parseGdTuLam("?duel=mock&gd=tulam&debug=1")).toBe(true);
+    for (const s of [
+      "",
+      "?",
+      "?gd=",
+      "?gd=1",
+      "?gd=TULAM",
+      "?gd=tulam2",
+      "?fx=tulam",
+      "?xgd=tulam",
+    ])
+      expect(parseGdTuLam(s), s).toBe(false);
+    for (const s of [undefined, null, 1, {}, ["?gd=tulam"]]) expect(parseGdTuLam(s)).toBe(false);
+  });
+
+  it("applyGdVariant gắn / gỡ đúng lớp gd-tulam trên phần tử gốc; không có phần tử thì không ném", () => {
+    const calls: Array<[string, boolean]> = [];
+    const root = { classList: { toggle: (n: string, on: boolean) => calls.push([n, on]) } };
+    expect(applyGdVariant(root, "?gd=tulam")).toBe(true);
+    expect(applyGdVariant(root, "")).toBe(false);
+    expect(calls).toEqual([
+      [GD_TU_LAM_CLASS, true],
+      [GD_TU_LAM_CLASS, false],
+    ]);
+    expect(GD_TU_LAM_CLASS).toBe("gd-tulam");
+    expect(applyGdVariant(null, "?gd=tulam")).toBe(true);
+  });
+
+  it("nối thật: main.ts áp công tắc lên <html> theo location.search; index.html nạp gd-tulam.css SAU ba tệp CSS gốc; không nơi nào khác gắn lớp", () => {
+    expect(read("./main.ts")).toContain(
+      "applyGdVariant(document.documentElement, location.search);",
+    );
+    const html = read("../index.html");
+    const at = (f: string) => html.indexOf(`href="/src/${f}"`);
+    expect(at("gd-tulam.css")).toBeGreaterThan(at("text-scale.css"));
+    expect(at("text-scale.css")).toBeGreaterThan(at("style.css"));
+    expect(html).not.toMatch(/class="[^"]*gd-tulam/);
+    for (const f of ["./style.css", "./sheet.css", "./text-scale.css"])
+      expect(read(f)).not.toContain("gd-tulam");
+  });
+});
+
+describe("gd-tulam.css", () => {
+  const rules = parse(CSS);
+
+  it("có luật, và MỌI bộ chọn bắt đầu bằng `html.gd-tulam ` (không có lớp thì không luật nào khớp)", () => {
+    expect(rules.length).toBeGreaterThan(0);
+    for (const r of rules) {
+      expect(r.decls.length, r.selectors.join()).toBeGreaterThan(0);
+      for (const s of r.selectors) expect(s.startsWith("html.gd-tulam "), s).toBe(true);
+    }
+  });
+
+  it("phần tử thật: không thuộc tính nào đổi bố cục", () => {
+    for (const r of rules)
+      for (const s of r.selectors) {
+        if (isPseudo(s)) continue;
+        for (const [p] of r.decls) expect(LAYOUT.test(p), `${s} { ${p} }`).toBe(false);
+      }
+  });
+
+  it("phần tử giả ::before / ::after: đặt tuyệt đối, không nhận chuột, nằm gọn trong hộp cha", () => {
+    const pseudo = rules.filter((r) => r.selectors.some(isPseudo));
+    for (const r of pseudo) {
+      expect(r.selectors.every(isPseudo), r.selectors.join()).toBe(true);
+      const d = new Map(r.decls);
+      expect(d.get("position")).toBe("absolute");
+      expect(d.get("pointer-events")).toBe("none");
+      expect(d.get("inset")).toBe("0");
+      expect(d.get("content")).toBe('""');
+    }
+  });
+
+  it("không hoạt ảnh / filter / !important / url() / mã màu ngoài bảng (chỉ đen, trắng, mực, vàng, giấy)", () => {
+    for (const r of rules)
+      for (const [p, v] of r.decls) {
+        expect(HEAVY.test(p), p).toBe(false);
+        expect(v).not.toMatch(/!important|url\(/);
+      }
+    const hex = CSS.replace(/\/\*[\s\S]*?\*\//g, "").match(/#[0-9a-fA-F]{3,8}\b/g) ?? [];
+    for (const h of hex) expect(["#000", "#0b0a08", "#1d1a16"]).toContain(h.toLowerCase());
+  });
+
+  it("G1: thanh chỉ số giữ màu nền của từng thanh (chỉ phủ `background-image` lên dải màu), chữ số nằm trên vạch chia", () => {
+    const of = (sel: string) => new Map(rules.find((r) => r.selectors.includes(sel))!.decls);
+    const fill = of("html.gd-tulam .bar i");
+    expect(fill.has("background-image")).toBe(true);
+    expect(fill.has("background")).toBe(false);
+    expect(fill.has("background-color")).toBe(false);
+    expect(of("html.gd-tulam .bar span").get("z-index")).toBe("1");
+    // style.css vẫn là nơi đặt màu và kích thước của thanh
+    const base = read("./style.css");
+    for (const k of ["hp", "mp", "exp"])
+      expect(base).toContain(`.bar.${k} i {\n  background: var(--${k});`);
+  });
+});

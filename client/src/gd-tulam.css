@@ -1,0 +1,61 @@
+/*
+ * Giao diện bản TỰ LÀM (#1830, 2D-6). CHỈ có tác dụng khi `<html>` mang lớp `gd-tulam` (tham số `?gd=tulam`, `gd-variant.ts`; mặc định TẮT).
+ * Luật của tệp này (ca canh `gd-tulam.test.ts`): mọi bộ chọn bắt đầu bằng `html.gd-tulam`; KHÔNG đặt thuộc tính đổi bố cục (width, height, padding, margin, font-size,
+ * line-height, display, position, border...) trừ ở phần tử giả `::before` / `::after` (hộp mới, bắt buộc `position: absolute` + `pointer-events: none`); không `@media`,
+ * không hoạt ảnh, không `filter` / `backdrop-filter`.
+ */
+
+/* --- G1: ba thanh chỉ số (Khí huyết / Linh lực / Tu vi) --- */
+
+/* rãnh tối + khung mực bên trong + viền vàng mảnh bên ngoài (bóng, không chiếm chỗ) */
+html.gd-tulam .bar {
+  background: linear-gradient(180deg, #0b0a08 0%, #1d1a16 100%);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(201, 162, 74, 0.4);
+}
+
+/* dải màu: vệt sáng nửa trên, tối dần nửa dưới, mép phải sáng (màu nền của từng thanh giữ nguyên từ style.css) */
+html.gd-tulam .bar i {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.07) 42%,
+    rgba(0, 0, 0, 0) 46%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+  box-shadow: inset -1px 0 0 rgba(255, 244, 214, 0.6);
+}
+
+/* nấc chia 25 %: ba vạch mực mảnh, nằm trên dải màu và DƯỚI chữ số */
+html.gd-tulam .bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent calc(25% - 1px),
+    rgba(0, 0, 0, 0.42) calc(25% - 1px),
+    rgba(0, 0, 0, 0.42) 25%,
+    transparent 25%,
+    transparent calc(50% - 1px),
+    rgba(0, 0, 0, 0.42) calc(50% - 1px),
+    rgba(0, 0, 0, 0.42) 50%,
+    transparent 50%,
+    transparent calc(75% - 1px),
+    rgba(0, 0, 0, 0.42) calc(75% - 1px),
+    rgba(0, 0, 0, 0.42) 75%,
+    transparent 75%
+  );
+}
+
+/* chữ số nổi trên vạch chia, bóng chữ đậm hơn để vẫn đọc được trên vệt sáng */
+html.gd-tulam .bar span {
+  z-index: 1;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 3px #000,
+    0 0 2px #000;
+}
