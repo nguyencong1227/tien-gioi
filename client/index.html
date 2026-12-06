@@ -522,7 +522,22 @@
       <section id="duel-hud" class="panel duel-hud" hidden aria-label="Quyết đấu">
         <div class="duel-hud-head">
           <div class="duel-hud-title-wrap">
-            <span class="duel-hud-badge">⚔ QUYẾT ĐẤU</span>
+            <span class="duel-hud-badge"
+              ><span class="gd-cu">⚔</span
+              ><svg
+                class="gd-moi gd-ico-kiem"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <g fill="none" stroke="currentColor" stroke-linecap="round">
+                  <path d="M2.6 2.4l8.6 8.8M13.4 2.4l-8.6 8.8" stroke-width="1.7" />
+                  <path d="M9.3 13.1l3.8-3.9M6.7 13.1L2.9 9.2" stroke-width="1.5" />
+                  <path d="M11.7 11.7l2 2M4.3 11.7l-2 2" stroke-width="1.9" />
+                </g>
+              </svg>
+              QUYẾT ĐẤU</span
+            >
             <b id="duel-hud-opponent">Đối thủ</b>
           </div>
           <div class="duel-hud-timer-box" title="Thời gian quyết đấu còn lại">
@@ -692,7 +707,25 @@
             aria-expanded="false"
             aria-controls="hud-menu-items"
           >
-            <span aria-hidden="true">☰</span>
+            <span aria-hidden="true"
+              ><span class="gd-cu">☰</span
+              ><svg
+                class="gd-moi gd-ico-menu"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <g
+                  fill="currentColor"
+                  stroke="currentColor"
+                  stroke-width=".6"
+                  stroke-linejoin="round"
+                >
+                  <path d="M2 3.1l12 .3v.8L2 4.5Z" />
+                  <path d="M2 7.3l12 .3v.8L2 8.7Z" />
+                  <path d="M2 11.5l12 .3v.8L2 12.9Z" />
+                </g></svg
+            ></span>
           </button>
           <div id="hud-menu-items" class="hud-menu-items">
             <button
@@ -1128,8 +1161,30 @@
             <h2 id="char-title">Đạo Thể · Trang Bị</h2>
             <small id="char-subtitle"
               ><span class="tap-t">Chạm</span><span class="tap-m">Nhấp</span> trang bị để mặc hoặc
-              tháo · Linh thạch: <b id="char-coin" class="coin-val">0</b> 💎</small
-            >
+              tháo · Linh thạch: <b id="char-coin" class="coin-val">0</b>
+              <span class="gd-cu">💎</span
+              ><svg
+                class="gd-moi gd-ico-linh-thach"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M4.4 1.2h7.2l3.8 4.6L8 15.2.6 5.8Z"
+                  fill="#5fb8e0"
+                  stroke="#0b0a08"
+                  stroke-width="1"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M1.4 5.8h13.2M4.8 1.6l1 4.2L8 14.4l2.2-8.6 1-4.2"
+                  fill="none"
+                  stroke="#e2f6ff"
+                  stroke-width=".9"
+                  stroke-linejoin="round"
+                  opacity=".9"
+                /></svg
+            ></small>
           </div>
           <button
             type="button"
@@ -1196,8 +1251,30 @@
           <div>
             <h2 id="shop-title">Cửa Hàng Lão Dược Sư</h2>
             <small id="shop-wallet-badge"
-              >Linh thạch hiện có: <b id="shop-coin" class="coin-val">0</b> 💎</small
-            >
+              >Linh thạch hiện có: <b id="shop-coin" class="coin-val">0</b>
+              <span class="gd-cu">💎</span
+              ><svg
+                class="gd-moi gd-ico-linh-thach"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M4.4 1.2h7.2l3.8 4.6L8 15.2.6 5.8Z"
+                  fill="#5fb8e0"
+                  stroke="#0b0a08"
+                  stroke-width="1"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M1.4 5.8h13.2M4.8 1.6l1 4.2L8 14.4l2.2-8.6 1-4.2"
+                  fill="none"
+                  stroke="#e2f6ff"
+                  stroke-width=".9"
+                  stroke-linejoin="round"
+                  opacity=".9"
+                /></svg
+            ></small>
           </div>
           <button
             type="button"
@@ -2077,7 +2154,30 @@
             <div class="sect-treasury-balance-box">
               <small>Số dư quỹ tông môn:</small>
               <div class="sect-treasury-amount">
-                <span class="coin-gem">💎</span>
+                <span class="coin-gem"
+                  ><span class="gd-cu">💎</span
+                  ><svg
+                    class="gd-moi gd-ico-linh-thach"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      d="M4.4 1.2h7.2l3.8 4.6L8 15.2.6 5.8Z"
+                      fill="#5fb8e0"
+                      stroke="#0b0a08"
+                      stroke-width="1"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M1.4 5.8h13.2M4.8 1.6l1 4.2L8 14.4l2.2-8.6 1-4.2"
+                      fill="none"
+                      stroke="#e2f6ff"
+                      stroke-width=".9"
+                      stroke-linejoin="round"
+                      opacity=".9"
+                    /></svg
+                ></span>
                 <b id="sect-treasury-value">0</b>
                 <span>Linh thạch</span>
               </div>
@@ -2284,7 +2384,22 @@
         aria-labelledby="duib-title"
       >
         <div class="duib-head">
-          <span class="duib-badge">⚔ THÁCH ĐẤU</span>
+          <span class="duib-badge"
+            ><span class="gd-cu">⚔</span
+            ><svg
+              class="gd-moi gd-ico-kiem"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <g fill="none" stroke="currentColor" stroke-linecap="round">
+                <path d="M2.6 2.4l8.6 8.8M13.4 2.4l-8.6 8.8" stroke-width="1.7" />
+                <path d="M9.3 13.1l3.8-3.9M6.7 13.1L2.9 9.2" stroke-width="1.5" />
+                <path d="M11.7 11.7l2 2M4.3 11.7l-2 2" stroke-width="1.9" />
+              </g>
+            </svg>
+            THÁCH ĐẤU</span
+          >
           <b id="duib-title">Quyết Đấu Luận Võ</b>
           <span id="duib-countdown" class="duib-countdown">20s</span>
         </div>
@@ -2758,7 +2873,20 @@
             </div>
           </div>
           <div class="newbie-card">
-            <span class="newbie-icon">⚔</span>
+            <span class="newbie-icon"
+              ><span class="gd-cu">⚔</span
+              ><svg
+                class="gd-moi gd-ico-kiem"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <g fill="none" stroke="currentColor" stroke-linecap="round">
+                  <path d="M2.6 2.4l8.6 8.8M13.4 2.4l-8.6 8.8" stroke-width="1.7" />
+                  <path d="M9.3 13.1l3.8-3.9M6.7 13.1L2.9 9.2" stroke-width="1.5" />
+                  <path d="M11.7 11.7l2 2M4.3 11.7l-2 2" stroke-width="1.9" />
+                </g></svg
+            ></span>
             <div class="newbie-info">
               <b>Chiến Đấu & Trừ Yêu</b>
               <p class="guide-keys">
