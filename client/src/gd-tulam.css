@@ -28,7 +28,7 @@ html.gd-tulam .bar i {
   box-shadow: inset -1px 0 0 rgba(255, 244, 214, 0.6);
 }
 
-/* nấc chia 25 %: ba vạch mực mảnh, nằm trên dải màu và DƯỚI chữ số */
+/* nấc chia: hai vạch mực mảnh ở 25 % và 75 % (không vạch giữa: chữ số nằm ở đó), trên dải màu và DƯỚI chữ số */
 html.gd-tulam .bar::after {
   content: "";
   position: absolute;
@@ -40,10 +40,6 @@ html.gd-tulam .bar::after {
     rgba(0, 0, 0, 0.42) calc(25% - 1px),
     rgba(0, 0, 0, 0.42) 25%,
     transparent 25%,
-    transparent calc(50% - 1px),
-    rgba(0, 0, 0, 0.42) calc(50% - 1px),
-    rgba(0, 0, 0, 0.42) 50%,
-    transparent 50%,
     transparent calc(75% - 1px),
     rgba(0, 0, 0, 0.42) calc(75% - 1px),
     rgba(0, 0, 0, 0.42) 75%,
@@ -51,11 +47,10 @@ html.gd-tulam .bar::after {
   );
 }
 
-/* chữ số nổi trên vạch chia, bóng chữ đậm hơn để vẫn đọc được trên vệt sáng */
+/* chữ số nổi trên vạch chia; bóng chữ thêm một nét cứng 1 px để vẫn đọc được trên vệt sáng (không làm nặng: chữ chỉ 10-14 px) */
 html.gd-tulam .bar span {
   z-index: 1;
   text-shadow:
     0 1px 0 #000,
-    0 0 3px #000,
-    0 0 2px #000;
+    0 0 3px #000;
 }

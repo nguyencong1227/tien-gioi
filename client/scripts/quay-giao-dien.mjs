@@ -1,13 +1,13 @@
 /* global console, setTimeout */
 /**
  * Chụp GIAO DIỆN (HUD DOM + các bảng) trong Chrome thật để so trước / sau khi làm đẹp (#1830, 2D-6). Không cần server (`?duel=mock&debug=1`, phục vụ `client/dist` tĩnh).
- * Chụp cả trang ở hai cỡ: máy tính 1280x720 (DPR 1) và điện thoại 390x844 (DPR 2); mỗi cỡ một ảnh HUD trống rồi lần lượt bấm từng phím mở bảng (bấm lại để đóng).
- * Mỗi phím in ra id các bảng đang hiện (để biết phím nào mở bảng nào); điện thoại không có bàn phím nên chỉ chụp HUD.
+ * Ba khung: máy tính 1280x720 (DPR 1, chuột: cờ `--blink-settings` cho `pointer: fine` + `hover`), điện thoại 390x844 và 320x568 (DPR 2, giả lập CHẠM bật trước khi nạp
+ * trang để `data-input` ra `touch`). Kịch bản in và KIỂM môi trường của từng khung (`data-input`, `pointer: fine`): sai khung thì đỏ.
+ * Mỗi khung chụp HUD rồi lần lượt mở từng bảng bằng `window.__ui.toggle<Tên>(true)` (trên điện thoại bảng là tấm trượt đáy màn, khác hộp giữa màn của máy tính).
+ * `--query "&gd=tulam" --ten -tulam`: chụp bản tự làm (thêm tham số URL, hậu tố tên tệp); mỗi lượt ghi `gd-<khung>-hop<hậu tố>.json` = hộp (x, y, rộng, cao) của ba thanh
+ * chỉ số và hai cột HUD để so bố cục trước / sau.
  *
- * `--query "&gd=tulam" --ten -tulam`: chụp bản tự làm (thêm tham số URL, hậu tố tên tệp); mỗi lượt ghi `gd-<cỡ>-hop<hậu tố>.json` = hộp (x, y, rộng, cao) của ba thanh chỉ số
- * và hai cột HUD để so bố cục trước / sau.
- *
- * Chạy: npm run build -w client && node client/scripts/quay-giao-dien.mjs --out <thư mục> [--phim b,c,k] [--query "&gd=tulam"] [--ten -tulam]
+ * Chạy: npm run build -w client && node client/scripts/quay-giao-dien.mjs --out <thư mục> [--bang Inventory,CharModal] [--query "&gd=tulam"] [--ten -tulam]
  */
 import http from "node:http";
 import fs from "node:fs";
@@ -53,7 +53,11 @@ await new Promise((r) => server.listen(port, "127.0.0.1", r));
 const BASE_URL = `http://127.0.0.1:${port}`;
 const launched = await launchChrome({
   name: "quay-giao-dien",
-  extraArgs: ["--window-size=1400,900"],
+  extraArgs: [
+    "--window-size=1400,900",
+    // Chrome headless báo `pointer: none` / `hover: none`: thiếu cờ này thì bố cục MÁY TÍNH (`@media (pointer: fine)`) không áp (B nêu ở #1908)
+    "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
+  ],
 });
 const cleanup = async () => {
   try {
@@ -134,20 +138,44 @@ try {
 
   const QUERY = argOf("--query", ""); // vd "&gd=tulam"
   const TEN = argOf("--ten", "");
-  const KEYS = argOf("--phim", "b,c,k,j,m,p,l,n,t,h,g,v,o,i,u,y").split(",");
-  for (const [ten, w, h, dpr, mobile] of [
+  // bảng mở bằng `window.__ui.toggle*(true)` (có sẵn với `?debug=1`): chạy được cả trên điện thoại (không bàn phím), nơi bảng là tấm trượt đáy màn
+  const PANELS = argOf(
+    "--bang",
+    "Inventory,CharModal,QuestModal,SkillsModal,SettingsModal,MapModal,SectModal",
+  )
+    .split(",")
+    .filter(Boolean);
+  for (const [ten, w, h, dpr, touch] of [
     ["may-tinh", 1280, 720, 1, false],
     ["dien-thoai", 390, 844, 2, true],
+    ["dien-thoai-nho", 320, 568, 2, true],
   ]) {
     await send("Emulation.setDeviceMetricsOverride", {
       width: w,
       height: h,
       deviceScaleFactor: dpr,
-      mobile,
+      mobile: touch,
     });
+    // PHẢI đặt trước khi nạp trang: client chọn bố cục theo `data-input` (chuột / chạm) lúc khởi động
+    await send(
+      "Emulation.setTouchEmulationEnabled",
+      touch ? { enabled: true, maxTouchPoints: 5 } : { enabled: false },
+    );
     await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1${QUERY}` });
-    await until("Boolean(window.__scene && window.__scene.me && window.__scene.me())");
+    await until(
+      "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__ui)",
+    );
     await sleep(1500);
+    const env = JSON.parse(
+      await evalJs(
+        `JSON.stringify({ input: document.documentElement.dataset.input, form: document.documentElement.dataset.form, fine: matchMedia('(pointer: fine)').matches, hover: matchMedia('(hover: hover)').matches })`,
+      ),
+    );
+    const envOk = touch ? env.input === "touch" : env.input !== "touch" && env.fine && env.hover;
+    console.log(
+      `${ten} ${w}x${h}: data-input=${env.input} data-form=${env.form} pointer-fine=${env.fine} hover=${env.hover} ${envOk ? "✓" : "✗ SAI KHUNG"}`,
+    );
+    if (!envOk) failed++;
     const snap = async () => (await send("Page.captureScreenshot", { format: "png" })).result.data;
     const base = await snap();
     fs.writeFileSync(path.join(OUT, `gd-${ten}-hud${TEN}.png`), Buffer.from(base, "base64"));
@@ -156,43 +184,22 @@ try {
       `JSON.stringify([...document.querySelectorAll('#hud .bar, #hud .bar i, #hud .bar span, #hud-col-left, #hud-col-right')].map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className, r.x, r.y, r.width, r.height].join(' '); }))`,
     );
     fs.writeFileSync(path.join(OUT, `gd-${ten}-hop${TEN}.json`), rects + "\n");
-    console.log(`${ten}: HUD -> gd-${ten}-hud${TEN}.png (${JSON.parse(rects).length} hộp đã đo)`);
-    if (mobile) continue; // điện thoại không có bàn phím: chỉ chụp HUD
-    for (const k of KEYS) {
-      const ev = {
-        key: k,
-        code: `Key${k.toUpperCase()}`,
-        windowsVirtualKeyCode: k.toUpperCase().charCodeAt(0),
-      };
-      const press = async () => {
-        await send("Input.dispatchKeyEvent", { type: "keyDown", ...ev });
-        await send("Input.dispatchKeyEvent", { type: "keyUp", ...ev });
-        await sleep(450);
-      };
-      await press();
-      const opened = await evalJs(
-        `[...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 200 && r.height > 150 && s.position !== 'static' && s.display !== 'none' && s.visibility !== 'hidden' && e.id && e.id !== 'hud' && e.tagName !== 'CANVAS'; }).map((e) => e.id).join(',')`,
+    console.log(`  HUD -> gd-${ten}-hud${TEN}.png (${JSON.parse(rects).length} hộp đã đo)`);
+    for (const pn of PANELS) {
+      const ok = await evalJs(
+        `(() => { const f = window.__ui && window.__ui['toggle${pn}']; if (typeof f !== 'function') return false; f.call(window.__ui, true); return true; })()`,
       );
-      const shot = await snap();
-      fs.writeFileSync(
-        path.join(OUT, `gd-${ten}-phim-${k}${TEN}.png`),
-        Buffer.from(shot, "base64"),
-      );
-      console.log(`${ten}: phím ${k} -> ${opened || "(không thấy bảng)"}`);
-      await press();
-      await send("Input.dispatchKeyEvent", {
-        type: "keyDown",
-        key: "Escape",
-        code: "Escape",
-        windowsVirtualKeyCode: 27,
-      });
-      await send("Input.dispatchKeyEvent", {
-        type: "keyUp",
-        key: "Escape",
-        code: "Escape",
-        windowsVirtualKeyCode: 27,
-      });
-      await sleep(250);
+      if (!ok) {
+        failed++;
+        console.error(`  ✗ không có __ui.toggle${pn}`);
+        continue;
+      }
+      await sleep(500);
+      const file = `gd-${ten}-${pn.replace(/Modal$/, "").toLowerCase()}${TEN}.png`;
+      fs.writeFileSync(path.join(OUT, file), Buffer.from(await snap(), "base64"));
+      console.log(`  ${pn} -> ${file}`);
+      await evalJs(`window.__ui['toggle${pn}'](false)`);
+      await sleep(300);
     }
   }
   if (pageErrors) {
