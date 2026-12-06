@@ -353,27 +353,21 @@ html.gd-tulam .equip-slot-card[data-rbadge] {
 
 /* --- G6 (mẫu): thông báo nổi `#toast p` (cùng chỗ, cùng cỡ, cùng màu chữ và nền `--panel` của style.css; hoạt ảnh mờ dần giữ nguyên) --- */
 
-/* góc 3 px + nét kép mực / vàng như khung bảng G2, bóng đổ để dòng báo tách khỏi cảnh, lớp sáng nhạt từ đỉnh, và MỘT vạch dọc sát mép trái báo sắc thái
-   (nằm gọn trong lề trái 14 px của dòng, không chạm chữ). Màu vạch lấy từ biến: dòng thường là giấy nhạt */
+/* góc 3 px + nét kép mực / vàng như khung bảng G2, bóng đổ để dòng báo tách khỏi cảnh, và MỘT vạch dọc sát mép trái báo sắc thái
+   (nằm gọn trong lề trái 14 px của dòng, không chạm chữ). KHÔNG phủ lớp sáng nào lên nền: lớp giấy 7 % từng thử làm tương phản chữ tụt ~16 %. Màu vạch lấy từ biến: dòng thường là giấy nhạt */
 html.gd-tulam #toast p {
   border-radius: 3px;
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.9),
     inset 0 0 0 2px rgba(201, 162, 74, 0.22),
     0 4px 12px rgba(0, 0, 0, 0.55);
-  background-image:
-    linear-gradient(
-      var(--gd-vach, rgba(243, 236, 218, 0.35)),
-      var(--gd-vach, rgba(243, 236, 218, 0.35))
-    ),
-    linear-gradient(180deg, rgba(243, 236, 218, 0.07) 0, rgba(243, 236, 218, 0) 100%);
+  background-image: linear-gradient(
+    var(--gd-vach, rgba(243, 236, 218, 0.35)),
+    var(--gd-vach, rgba(243, 236, 218, 0.35))
+  );
   background-repeat: no-repeat;
-  background-size:
-    3px calc(100% - 10px),
-    100% 100%;
-  background-position:
-    5px 5px,
-    0 0;
+  background-size: 3px calc(100% - 10px);
+  background-position: 5px 5px;
 }
 
 /* sắc thái do ui.ts đặt làm lớp của dòng (`good` / `bad`; `info` không có luật): tin tốt vạch vàng, tin xấu vạch son */

@@ -745,13 +745,14 @@ describe("gd-tulam.css", () => {
     expect(d.get("border-radius")).toBe(khung.get("border-radius"));
     expect(d.get("box-shadow")!.startsWith("inset 0 0 0 1px rgba(0, 0, 0, 0.9), ")).toBe(true);
     expect(khung.get("box-shadow")!.startsWith("inset 0 0 0 1px rgba(0, 0, 0, 0.9), ")).toBe(true);
-    // lớp đầu là vạch sắc thái: màu lấy từ biến (mặc định giấy nhạt), không lặp, đứng dọc sát mép trái
+    // lớp DUY NHẤT là vạch sắc thái (không lớp nào phủ lên vùng chữ: nền dưới chữ đúng là `--panel` nên tương phản chữ không đổi); màu lấy từ biến
+    // (mặc định giấy nhạt), không lặp, đứng dọc sát mép trái
     expect(d.get("background-image")).toMatch(
-      /^linear-gradient\( var\(--gd-vach, (rgba\(243, 236, 218, 0\.\d+\))\), var\(--gd-vach, \1\) \), linear-gradient\(/,
+      /^linear-gradient\( var\(--gd-vach, (rgba\(243, 236, 218, 0\.\d+\))\), var\(--gd-vach, \1\) \)$/,
     );
     expect(d.get("background-repeat")).toBe("no-repeat");
-    const size = /^(\d+)px calc\(100% - (\d+)px\), 100% 100%$/.exec(d.get("background-size")!)!;
-    const pos = /^(\d+)px (\d+)px, 0 0$/.exec(d.get("background-position")!)!;
+    const size = /^(\d+)px calc\(100% - (\d+)px\)$/.exec(d.get("background-size")!)!;
+    const pos = /^(\d+)px (\d+)px$/.exec(d.get("background-position")!)!;
     const [rong, hut, x, y] = [size[1], size[2], pos[1], pos[2]].map(Number) as [
       number,
       number,
