@@ -7,7 +7,7 @@
  * `--query "&gd=tulam" --ten -tulam`: chụp bản tự làm (thêm tham số URL, hậu tố tên tệp); mỗi lượt ghi `gd-<khung>-hop<hậu tố>.json` = hộp (x, y, rộng, cao) của ba thanh
  * chỉ số và hai cột HUD để so bố cục trước / sau.
  *
- * Chạy: npm run build -w client && node client/scripts/quay-giao-dien.mjs --out <thư mục> [--bang Inventory,CharModal] [--query "&gd=tulam"] [--ten -tulam]
+ * Chạy: npm run build -w client && node client/scripts/quay-giao-dien.mjs --out <thư mục> [--bang Inventory,CharModal] [--id outdated-modal] [--query "&gd=tulam"] [--ten -tulam]
  */
 import http from "node:http";
 import fs from "node:fs";
@@ -145,6 +145,9 @@ try {
   )
     .split(",")
     .filter(Boolean);
+  // bảng KHÔNG có hàm `toggle*` (kết thúc bí cảnh / thách đấu, hướng dẫn người mới, bản cũ): mở bằng cách gỡ thuộc tính `hidden` theo id (nội dung có thể trống,
+  // đủ để xem khung và nền riêng của bảng); vd `--id dungeon-end-modal,duel-end-modal,newbie-guide-modal,outdated-modal`
+  const IDS = argOf("--id", "").split(",").filter(Boolean);
   for (const [ten, w, h, dpr, touch] of [
     ["may-tinh", 1280, 720, 1, false],
     ["dien-thoai", 390, 844, 2, true],
@@ -196,10 +199,35 @@ try {
       }
       await sleep(500);
       const file = `gd-${ten}-${pn.replace(/Modal$/, "").toLowerCase()}${TEN}.png`;
+      // hộp của bảng đang mở, tiêu đề, nút đóng và mọi con trực tiếp: trước / sau công tắc phải trùng (G2 chỉ đổi hình, không đổi bố cục)
+      const pr = await evalJs(
+        `JSON.stringify([...document.querySelectorAll('.modal-box:not([hidden]), .modal-box:not([hidden]) > *, .modal-box:not([hidden]) .modal-close')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className || e.tagName, r.x, r.y, r.width, r.height].join(' '); }))`,
+      );
+      fs.appendFileSync(path.join(OUT, `gd-${ten}-hop${TEN}.json`), pn + " " + pr + "\n");
       fs.writeFileSync(path.join(OUT, file), Buffer.from(await snap(), "base64"));
       console.log(`  ${pn} -> ${file}`);
       await evalJs(`window.__ui['toggle${pn}'](false)`);
       await sleep(300);
+    }
+    for (const id of IDS) {
+      const ok = await evalJs(
+        `(() => { const e = document.getElementById(${JSON.stringify(id)}); if (!e || !e.classList.contains('modal-box')) return false; e.hidden = false; return true; })()`,
+      );
+      if (!ok) {
+        failed++;
+        console.error(`  ✗ không có bảng #${id}`);
+        continue;
+      }
+      await sleep(300);
+      const file = `gd-${ten}-${id.replace(/-modal$/, "")}${TEN}.png`;
+      const pr = await evalJs(
+        `JSON.stringify([document.getElementById(${JSON.stringify(id)}), ...document.getElementById(${JSON.stringify(id)}).children].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className || e.tagName, r.x, r.y, r.width, r.height].join(' '); }))`,
+      );
+      fs.appendFileSync(path.join(OUT, `gd-${ten}-hop${TEN}.json`), id + " " + pr + "\n");
+      fs.writeFileSync(path.join(OUT, file), Buffer.from(await snap(), "base64"));
+      console.log(`  #${id} -> ${file}`);
+      await evalJs(`document.getElementById(${JSON.stringify(id)}).hidden = true`);
+      await sleep(200);
     }
   }
   if (pageErrors) {

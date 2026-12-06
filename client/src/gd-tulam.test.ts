@@ -4,6 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { compositeOver, contrast, parseHex } from "./contrast";
 import { applyGdVariant, GD_TU_LAM_CLASS, parseGdTuLam } from "./gd-variant";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -53,6 +54,9 @@ const LAYOUT =
   /^(width|height|min-.*|max-.*|padding.*|margin.*|font.*|line-height|letter-spacing|word-spacing|display|position|top|right|bottom|left|inset.*|float|clear|flex.*|grid.*|gap|order|align-.*|justify-.*|place-.*|border|border-(top|right|bottom|left|width|style|block|inline).*|box-sizing|overflow.*|white-space|transform.*|translate|scale|rotate|zoom|content|visibility|vertical-align|text-indent|writing-mode|columns?.*|aspect-ratio)$/;
 /** Thứ tốn GPU / chạy mãi: cấm ở mọi nơi. */
 const HEAVY = /^(filter|backdrop-filter|animation.*|transition.*|will-change)$/;
+/** Bộ chọn phải bắt đầu bằng `html.gd-tulam` (được kèm `[data-...]` / `:not([data-...])` để chia máy tính / điện thoại) rồi tới dấu cách. */
+const PREFIX =
+  /^html\.gd-tulam(:not\(\[data-(form|input)="[a-z]+"\]\)|\[data-(form|input)="[a-z]+"\])* \S/;
 const isPseudo = (sel: string) => /::(before|after)$/.test(sel);
 
 describe("công tắc ?gd=tulam", () => {
@@ -103,11 +107,11 @@ describe("công tắc ?gd=tulam", () => {
 describe("gd-tulam.css", () => {
   const rules = parse(CSS);
 
-  it("có luật, và MỌI bộ chọn bắt đầu bằng `html.gd-tulam ` (không có lớp thì không luật nào khớp)", () => {
+  it("có luật, và MỌI bộ chọn bắt đầu bằng `html.gd-tulam` (không có lớp thì không luật nào khớp)", () => {
     expect(rules.length).toBeGreaterThan(0);
     for (const r of rules) {
       expect(r.decls.length, r.selectors.join()).toBeGreaterThan(0);
-      for (const s of r.selectors) expect(s.startsWith("html.gd-tulam "), s).toBe(true);
+      for (const s of r.selectors) expect(s, s).toMatch(PREFIX);
     }
   });
 
@@ -131,14 +135,15 @@ describe("gd-tulam.css", () => {
     }
   });
 
-  it("không hoạt ảnh / filter / !important / url() / mã màu ngoài bảng (chỉ đen, trắng, mực, vàng, giấy)", () => {
+  it("không hoạt ảnh / filter / !important / url() / mã màu ngoài bảng (chỉ đen, trắng, mực, mực ấm, son, vàng, giấy)", () => {
     for (const r of rules)
       for (const [p, v] of r.decls) {
         expect(HEAVY.test(p), p).toBe(false);
         expect(v).not.toMatch(/!important|url\(/);
       }
     const hex = CSS.replace(/\/\*[\s\S]*?\*\//g, "").match(/#[0-9a-fA-F]{3,8}\b/g) ?? [];
-    for (const h of hex) expect(["#000", "#0b0a08", "#1d1a16"]).toContain(h.toLowerCase());
+    for (const h of hex)
+      expect(["#000", "#0b0a08", "#1d1a16", "#2a1616", "#a31d1d"]).toContain(h.toLowerCase());
   });
 
   it("G1: thanh chỉ số giữ màu nền của từng thanh (chỉ phủ `background-image` lên dải màu), chữ số nằm trên vạch chia", () => {
@@ -152,5 +157,160 @@ describe("gd-tulam.css", () => {
     const base = read("./style.css");
     for (const k of ["hp", "mp", "exp"])
       expect(base).toContain(`.bar.${k} i {\n  background: var(--${k});`);
+  });
+
+  it("G1: chữ số vẫn đọc được trên dải màu: lớp sáng DƯỚI chữ số (sau nét sáng 2 px sát mép trên) giữ >= 90 % tương phản của bản đang dùng", () => {
+    const of = (sel: string) => new Map(rules.find((r) => r.selectors.includes(sel))!.decls);
+    const grad = of("html.gd-tulam .bar i").get("background-image")!;
+    // các chặng `rgba(255, 255, 255, a) <vị trí>` của vệt sáng, theo thứ tự
+    const stops = [...grad.matchAll(/rgba\(255, 255, 255, ([\d.]+)\) (\S+?)[,)]/g)].map((m) => ({
+      a: Number(m[1]),
+      at: m[2]!,
+    }));
+    expect(stops.length).toBeGreaterThanOrEqual(3);
+    // nét sáng mạnh chỉ nằm trong 2 px đầu (trên đầu chữ số); mọi chặng sau đó là lớp nằm DƯỚI chữ
+    const under = stops.filter((s) => s.a <= 0.1);
+    const strong = stops.filter((s) => s.a > 0.1);
+    for (const s of strong) expect(["0", "2px"], `chặng sáng ${s.a} ở ${s.at}`).toContain(s.at);
+    const peak = Math.max(...under.map((s) => s.a));
+    expect(peak).toBeGreaterThan(0);
+    const base = read("./style.css");
+    const cssVar = (k: string) => new RegExp(`--${k}: (#[0-9a-f]{6});`).exec(base)![1]!;
+    const text = parseHex(cssVar("paper"));
+    for (const k of ["hp", "mp", "exp"]) {
+      const bg = parseHex(cssVar(k));
+      const before = contrast(text, bg);
+      const after = contrast(text, compositeOver([255, 255, 255, peak], bg));
+      expect(
+        after / before,
+        `${k}: ${before.toFixed(2)} -> ${after.toFixed(2)}`,
+      ).toBeGreaterThanOrEqual(0.9);
+    }
+  });
+
+  it("G1: nấc chia là nấc NGẮN ở hai mép (không vạch suốt chiều cao cắt ngang chữ số); điện thoại bỏ nét bóng cứng", () => {
+    const of = (sel: string) => new Map(rules.find((r) => r.selectors.includes(sel))!.decls);
+    const tick = of("html.gd-tulam .bar::after");
+    expect(tick.get("background-repeat")).toBe("no-repeat");
+    expect(tick.get("background-size")).toBe("100% 3px");
+    expect(tick.get("background-position")).toBe("0 0, 0 100%");
+    expect(tick.get("background-image")!.match(/linear-gradient/g)).toHaveLength(2);
+    expect(tick.get("background-image")).not.toMatch(/50%/);
+    expect(of('html.gd-tulam[data-form="phone"] .bar span').get("text-shadow")).toBe(
+      "0 0 3px #000",
+    );
+  });
+
+  it("tiền tố: nhận `html.gd-tulam ` và `html.gd-tulam:not([data-form=...]) `, không nhận bộ chọn lỏng", () => {
+    for (const ok of [
+      "html.gd-tulam .bar",
+      'html.gd-tulam:not([data-form="phone"]) .modal-box:not(#settings-modal)',
+      'html.gd-tulam:not([data-input="touch"]) .modal-close',
+      'html.gd-tulam[data-form="phone"] .bar span',
+    ])
+      expect(ok).toMatch(PREFIX);
+    for (const bad of [
+      ".bar",
+      "html .bar",
+      "html.gd-tulam",
+      "html.gd-tulamx .bar",
+      "body html.gd-tulam .bar",
+      "html:not(.gd-tulam) .bar",
+      "html.gd-tulam, .bar",
+      "html.gd-tulam:not([hidden]) .bar",
+      "html.gd-tulam:is(html) .bar",
+      "html.gd-tulam[hidden] .bar",
+    ])
+      expect(bad).not.toMatch(PREFIX);
+  });
+
+  it("G2: khung chỉ áp cho hộp giữa màn (không phải điện thoại), ấn son chỉ cho nút đóng của máy tính; nền / viền gốc không bị đè", () => {
+    const of = (sel: string) => new Map(rules.find((r) => r.selectors.includes(sel))!.decls);
+    // khung chỉ có MỘT luật, và danh sách bảng bị loại (nền / viền riêng, hộp tự cuộn) đúng bốn bảng có thật trong index.html
+    const boxSel = rules
+      .flatMap((r) => r.selectors)
+      .filter((x) => /\.modal-box(:not\([^)]*\))*$/.test(x));
+    expect(boxSel).toEqual([
+      'html.gd-tulam:not([data-form="phone"]) .modal-box:not(#settings-modal):not(#keys-modal):not(.dungeon-end-modal):not(.outdated-modal)',
+    ]);
+    const html = read("../index.html");
+    for (const id of ["settings-modal", "keys-modal"])
+      expect(html).toMatch(new RegExp(`id="${id}"\\s+class="panel modal-box `));
+    for (const cls of ["dungeon-end-modal", "outdated-modal"])
+      expect(html).toMatch(new RegExp(`class="panel modal-box [^"]*\\b${cls}"`));
+    const box = of(boxSel[0]!);
+    expect(box.has("background")).toBe(false);
+    expect(box.has("background-color")).toBe(false);
+    expect(box.get("background-repeat")).toBe("no-repeat");
+    // tám nét góc + một lớp sáng: ba danh sách cùng 9 mục (lệch là góc lặp kín bảng)
+    // đếm mục ở cấp ngoài cùng (dấu phẩy trong ngoặc không tính)
+    const n = (v: string) => {
+      let depth = 0,
+        count = 1;
+      for (const ch of v) {
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        else if (ch === "," && depth === 0) count++;
+      }
+      return count;
+    };
+    expect(n(box.get("background-image")!)).toBe(9);
+    expect(n(box.get("background-size")!)).toBe(9);
+    expect(n(box.get("background-position")!)).toBe(9);
+    // bóng đổ ngoài của hộp giữ nguyên như style.css
+    expect(box.get("box-shadow")).toContain("0 12px 36px rgba(0, 0, 0, 0.75)");
+    // nút đóng: lúc nghỉ là nền mực ấm (KHÔNG phải son: nút có ở mọi bảng), viền son; rê chuột / tiêu điểm mới đổ son; dấu x màu giấy đọc được ở cả hai nền
+    const CLOSE = 'html.gd-tulam:not([data-input="touch"]) .modal-close';
+    const close = of(CLOSE);
+    // nút đóng nào bị style.css đặt nền bằng bộ chọn id (thắng bộ chọn lớp) thì phải được kê riêng ở CẢ ba luật, không thì nút đó đứng ngoài bản tự làm
+    const closeIds = [...read("../index.html").matchAll(/id="([a-z-]+)"\s+class="modal-close"/g)]
+      .map((m) => m[1]!)
+      .filter((id) => new RegExp(`(^|\\n)#${id} \\{[^}]*background`).test(read("./style.css")));
+    expect(closeIds).toEqual(["inv-close"]);
+    const P = 'html.gd-tulam:not([data-input="touch"]) ';
+    for (const id of closeIds)
+      for (const state of ["", ":hover", ":focus-visible"]) {
+        const withState = rules.filter((x) => x.selectors.includes(CLOSE + state));
+        expect(withState.length).toBeGreaterThan(0);
+        for (const r of withState)
+          expect(r.selectors, `${CLOSE}${state} thiếu #${id}`).toContain(`${P}#${id}${state}`);
+      }
+    const hot = new Map(rules.find((r) => r.selectors.includes(`${CLOSE}:hover`))!.decls);
+    // tiêu điểm KHÔNG đổ son: `a11y.ts` đưa tiêu điểm vào nút đóng mỗi lần mở bảng, mở bằng phím tắt là `:focus-visible` khớp ngay -> nút đỏ rực ở mọi bảng
+    expect(read("./a11y.ts")).toMatch(/classList\.contains\("modal-close"\)/);
+    for (const r of rules.filter((x) =>
+      x.decls.some(([k, v]) => k === "background-color" && v === "#a31d1d"),
+    ))
+      for (const sel of r.selectors) expect(sel).toMatch(/:hover$/);
+    const base = read("./style.css");
+    const cssVar = (k: string) => new RegExp(`--${k}: (#[0-9a-f]{6});`).exec(base)![1]!;
+    expect(base).toMatch(/\.modal-close \{[^}]*color: var\(--paper\);/);
+    expect(close.has("color")).toBe(false);
+    expect(hot.has("color")).toBe(false);
+    const paper = parseHex(cssVar("paper"));
+    const rest = parseHex(close.get("background-color")!);
+    const son = parseHex(hot.get("background-color")!);
+    expect(hot.get("background-color")).toBe(cssVar("red"));
+    expect(contrast(paper, rest)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(paper, son)).toBeGreaterThanOrEqual(4.5);
+    // lúc nghỉ phải TRẦM: gần nền bảng (mực) hơn hẳn nền son
+    expect(contrast(rest, parseHex(cssVar("ink")))).toBeLessThan(1.15);
+    expect(contrast(son, parseHex(cssVar("ink")))).toBeGreaterThan(1.5);
+    expect(close.get("border-color")).toMatch(/^rgba\(163, 29, 29, /);
+    // tiêu điểm bàn phím có vòng riêng màu giấy (vòng son mặc định chìm vào nền son)
+    expect(
+      new Map(
+        rules.find((r) => r.selectors.length === 2 && r.selectors[0] === `${CLOSE}:focus-visible`)!
+          .decls,
+      ).get("outline"),
+    ).toMatch(/^2px solid rgba\(243, 236, 218, /);
+    expect(
+      rules.some((r) =>
+        r.selectors.some(
+          (s) => /\.modal-close/.test(s) && !s.includes('not([data-input="touch"])'),
+        ),
+      ),
+    ).toBe(false);
+    expect(rules.some((r) => r.selectors.includes("html.gd-tulam .modal-box > header"))).toBe(true);
   });
 });

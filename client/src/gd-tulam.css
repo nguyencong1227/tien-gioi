@@ -16,41 +16,149 @@ html.gd-tulam .bar {
     0 0 0 1px rgba(201, 162, 74, 0.4);
 }
 
-/* dải màu: vệt sáng nửa trên, tối dần nửa dưới, mép phải sáng (màu nền của từng thanh giữ nguyên từ style.css) */
+/* dải màu: nét sáng 2 px sát mép trên (trên đầu chữ số), bên dưới chỉ còn lớp sáng rất nhạt rồi tối dần, mép phải sáng (màu nền của từng thanh giữ nguyên từ
+   style.css). Lớp sáng dưới chữ số giữ 5 %: chữ trắng ngà trên đỏ / lam / vàng vốn đã sát ngưỡng đọc, ca canh đo bằng số */
 html.gd-tulam .bar i {
   background-image: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.26) 0%,
-    rgba(255, 255, 255, 0.07) 42%,
+    rgba(255, 255, 255, 0.3) 0,
+    rgba(255, 255, 255, 0.3) 2px,
+    rgba(255, 255, 255, 0.05) 2px,
     rgba(0, 0, 0, 0) 46%,
     rgba(0, 0, 0, 0.3) 100%
   );
   box-shadow: inset -1px 0 0 rgba(255, 244, 214, 0.6);
 }
 
-/* nấc chia: hai vạch mực mảnh ở 25 % và 75 % (không vạch giữa: chữ số nằm ở đó), trên dải màu và DƯỚI chữ số */
+/* nấc chia: nấc mực NGẮN (cao 3 px) ở mép trên và mép dưới tại 25 % và 75 % (không vạch suốt chiều cao: vạch cắt ngang chữ số), trên dải màu và DƯỚI chữ số */
 html.gd-tulam .bar::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent calc(25% - 1px),
-    rgba(0, 0, 0, 0.42) calc(25% - 1px),
-    rgba(0, 0, 0, 0.42) 25%,
-    transparent 25%,
-    transparent calc(75% - 1px),
-    rgba(0, 0, 0, 0.42) calc(75% - 1px),
-    rgba(0, 0, 0, 0.42) 75%,
-    transparent 75%
-  );
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent calc(25% - 1px),
+      rgba(0, 0, 0, 0.6) calc(25% - 1px),
+      rgba(0, 0, 0, 0.6) 25%,
+      transparent 25%,
+      transparent calc(75% - 1px),
+      rgba(0, 0, 0, 0.6) calc(75% - 1px),
+      rgba(0, 0, 0, 0.6) 75%,
+      transparent 75%
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(25% - 1px),
+      rgba(0, 0, 0, 0.6) calc(25% - 1px),
+      rgba(0, 0, 0, 0.6) 25%,
+      transparent 25%,
+      transparent calc(75% - 1px),
+      rgba(0, 0, 0, 0.6) calc(75% - 1px),
+      rgba(0, 0, 0, 0.6) 75%,
+      transparent 75%
+    );
+  background-repeat: no-repeat;
+  background-size: 100% 3px;
+  background-position:
+    0 0,
+    0 100%;
 }
 
-/* chữ số nổi trên vạch chia; bóng chữ thêm một nét cứng 1 px để vẫn đọc được trên vệt sáng (không làm nặng: chữ chỉ 10-14 px) */
+/* chữ số nổi trên nấc chia; bóng chữ thêm một nét cứng 1 px để vẫn đọc được trên dải màu (không làm nặng: chữ chỉ 10-14 px) */
 html.gd-tulam .bar span {
   z-index: 1;
   text-shadow:
     0 1px 0 #000,
     0 0 3px #000;
+}
+
+/* điện thoại: thanh thấp so với cỡ chữ nên nét bóng cứng chạm sang thanh bên dưới -> chỉ giữ quầng mềm */
+html.gd-tulam[data-form="phone"] .bar span {
+  text-shadow: 0 0 3px #000;
+}
+
+/* --- G2: khung bảng dùng chung (hộp giữa màn; tấm trượt toàn màn của điện thoại không có viền nên chỉ nhận vạch tiêu đề) --- */
+
+/* nét kép mực / vàng bên trong viền vàng sẵn có + bốn góc "ke" vàng + lớp sáng nhạt từ đỉnh (màu nền giữ nguyên từ style.css / sheet.css).
+   LOẠI khỏi khung (giữ hình đang dùng, đã xem tờ 16 bảng ở 1280x720): Cài đặt và Phím tắt (hộp tự cuộn, thanh cuộn che hai góc ke bên phải); kết thúc bí cảnh (viền tím
+   riêng); bản cũ (nền riêng). Ca canh ghim danh sách này */
+html.gd-tulam:not([data-form="phone"])
+  .modal-box:not(#settings-modal):not(#keys-modal):not(.dungeon-end-modal):not(.outdated-modal) {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 3px rgba(201, 162, 74, 0.22),
+    0 12px 36px rgba(0, 0, 0, 0.75);
+  background-image:
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(180deg, rgba(243, 236, 218, 0.07) 0, rgba(243, 236, 218, 0) 96px);
+  background-repeat: no-repeat;
+  background-size:
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    100% 100%;
+  background-position:
+    left 5px top 5px,
+    left 5px top 5px,
+    right 5px top 5px,
+    right 5px top 5px,
+    left 5px bottom 5px,
+    left 5px bottom 5px,
+    right 5px bottom 5px,
+    right 5px bottom 5px,
+    0 0;
+}
+
+/* vạch dưới tiêu đề kiểu nét bút: đậm ở đầu, nhạt dần (đè lên đường kẻ 1 px sẵn có) */
+html.gd-tulam .modal-box > header {
+  background-image: linear-gradient(
+    90deg,
+    rgba(201, 162, 74, 0.95) 0,
+    rgba(201, 162, 74, 0.95) 36px,
+    rgba(201, 162, 74, 0) 62%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  background-position: left bottom;
+}
+
+/* nút đóng của MÁY TÍNH thành ấn vuông: lúc nghỉ là nền mực ấm + viền son 1 px (có mặt ở mọi bảng nên không được hút mắt hơn tiêu đề); CHỈ rê chuột mới đổ
+   nền son (mở bảng bằng phím tắt thì a11y.ts đưa tiêu điểm vào nút này: nếu tiêu điểm cũng đổ son thì bảng nào mở ra nút cũng đỏ rực). Dấu x giữ màu giấy của style.css. Điện thoại dùng nút nổi "Đóng": giữ nguyên.
+   `#inv-close` kê riêng: style.css đặt nền nút đóng Túi đồ bằng bộ chọn id (thắng mọi bộ chọn lớp) */
+html.gd-tulam:not([data-input="touch"]) .modal-close,
+html.gd-tulam:not([data-input="touch"]) #inv-close {
+  border-radius: 2px;
+  border-color: rgba(163, 29, 29, 0.9);
+  background-color: #2a1616;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+html.gd-tulam:not([data-input="touch"]) .modal-close:hover,
+html.gd-tulam:not([data-input="touch"]) #inv-close:hover {
+  background-color: #a31d1d;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 2px rgba(243, 236, 218, 0.22);
+}
+
+/* tiêu điểm bàn phím: vòng giấy bên ngoài, nền giữ mực ấm */
+html.gd-tulam:not([data-input="touch"]) .modal-close:focus-visible,
+html.gd-tulam:not([data-input="touch"]) #inv-close:focus-visible {
+  outline: 2px solid rgba(243, 236, 218, 0.9);
+  outline-offset: 2px;
 }
