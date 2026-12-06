@@ -769,9 +769,18 @@ describe("gd-tulam.css", () => {
         base,
       )!;
     expect(x + rong + 4).toBeLessThanOrEqual(Number(le[2]));
-    // sắc thái: mỗi luật CHỈ đặt biến màu vạch; tin tốt vàng, tin xấu son (cùng mã màu với viền son của ấn đóng G2)
-    expect(toast[1]!.decls).toEqual([["--gd-vach", "rgba(201, 162, 74, 0.9)"]]);
-    expect(toast[2]!.decls).toEqual([["--gd-vach", "rgba(163, 29, 29, 0.95)"]]);
+    // sắc thái: mỗi luật CHỈ đặt biến màu vạch và vạch == MÀU CHỮ cùng sắc thái (`currentColor`; luật không tự đặt `color` nên màu chữ là của
+    // style.css, nơi hai sắc thái phải có màu riêng, khác nhau)
+    expect(toast[1]!.decls).toEqual([["--gd-vach", "currentColor"]]);
+    expect(toast[2]!.decls).toEqual([["--gd-vach", "currentColor"]]);
+    const chu = (lop: string) =>
+      new RegExp(`#toast p\\.${lop} \\{\\s*color: (#[0-9a-f]{6});\\s*\\}`).exec(base)![1]!;
+    expect(chu("good")).not.toBe(chu("bad"));
+    // dòng thường: vạch giấy (cùng ba số với `--paper`, màu chữ mặc định) đủ đậm để còn >= 3:1 với nền trên cảnh sáng
+    const giay = /^linear-gradient\( var\(--gd-vach, rgba\(243, 236, 218, (0\.\d+)\)\)/.exec(
+      d.get("background-image")!,
+    )!;
+    expect(Number(giay[1])).toBeGreaterThanOrEqual(0.6);
     // nối thật: lớp của dòng chính là sắc thái của tin (ui.ts), và hợp đồng chỉ có ba sắc thái
     expect(read("./ui.ts")).toMatch(
       /p\.className = m\.tone \?\? "info";\s*p\.textContent = m\.text;\s*\$\("toast"\)\.append\(p\);/,
