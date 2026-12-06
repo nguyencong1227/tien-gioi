@@ -1007,6 +1007,22 @@ describe("bảo vệ tính mạng khi mất kết nối (mục 33)", () => {
     ).rejects.toThrow();
   }, 25_000);
 
+  it("phiên cũ IM LẶNG mà socket không đáp khung đóng (nửa mở): sau 2 giây máy chủ ÉP ĐỨT, chính chủ vẫn vào được (#1907)", async () => {
+    const name = "Chiem Ghe Nua";
+    const a = await join(name, secretOf(name), DEFAULT_MAP_ID, BEAT);
+    const oldSid = a.room.sessionId;
+    await waitFor(() => ctrl(a.room).silent === true, 6000);
+    // giả socket nửa mở: lệnh đóng lịch sự của máy chủ không làm gì (chỉ `terminate` mới đứt)
+    const serverClient = (serverRoom(a.room) as any).clients.getById(oldSid);
+    serverClient.ref.close = () => {};
+    const t0 = Date.now();
+    const again = await join(name, secretOf(name), DEFAULT_MAP_ID, BEAT);
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(1500); // phải chờ hết hạn đóng lịch sự rồi mới ép đứt
+    expect(again.room.sessionId).not.toBe(oldSid);
+    expect(serverState(again.room).players.get(oldSid)).toBeUndefined();
+    expect((serverRoom(again.room) as any).evicting.size).toBe(0);
+  }, 20_000);
+
   it("phiên cũ KHÔNG khai nhịp (bản cũ, không bao giờ im lặng) thì chính chủ đăng nhập lại vẫn 409 (giữ hành vi cũ)", async () => {
     const name = "Chiem Ghe Cu";
     const a = await join(name);
