@@ -2,6 +2,8 @@ import { getDisplay } from "../gfx/display";
 import { welcomeText } from "../welcome";
 import { createFxSystem, type FxSystem } from "../gfx/fx/fx";
 import { planCastFx } from "../gfx/fx/cast-fx";
+import { fxTuLam } from "../gfx/fx/fx-variant";
+import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import {
   PIP_ROW_Y,
   PIP_ROW_Y_BOSS,
@@ -4841,16 +4843,15 @@ export class WorldScene extends Phaser.Scene {
       .setAlpha(1)
       .setScale(1)
       .setVisible(true);
-    const r = SKILLS.slash.range * scale,
-      half = SKILLS.slash.arc / 2;
-    g.lineStyle(6 * scale, color, 0.9);
-    g.beginPath();
-    g.arc(0, 0, r * 0.8, angle - half, angle + half);
-    g.strokePath();
-    g.lineStyle(2, color, 0.5);
-    g.beginPath();
-    g.arc(0, 0, r, angle - half * 0.8, angle + half * 0.8);
-    g.strokePath();
+    // Hình vệt chém ở `gfx/fx/vet-chem.ts`: bản gốc (hai cung trơn) hoặc lưỡi trăng khuyết tự làm sau công tắc `?fx=tulam` (mặc định TẮT, #1829 M3)
+    (fxTuLam() ? veVetChemTuLam : veVetChemGoc)(
+      g,
+      angle,
+      SKILLS.slash.range,
+      SKILLS.slash.arc,
+      scale,
+      color,
+    );
     this.activeSlashes.push({ g, start: this.time.now });
     // Tia lửa ở hai đầu cung (gfx/fx/skill-fx.ts); đòn của yêu thú (scale < 1) không thêm
     if (scale >= 1)

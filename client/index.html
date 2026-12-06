@@ -1195,7 +1195,11 @@
             </div>
           </label>
           <label class="set-row toggle">
-            <span>Tắt toàn bộ âm thanh (Phím <b data-key-action="sound.mute">0</b>)</span>
+            <span
+              >Tắt toàn bộ âm thanh<span class="tap-m">
+                (Phím <b data-key-action="sound.mute">0</b>)</span
+              ></span
+            >
             <input type="checkbox" id="set-mute" />
           </label>
           <div class="set-row" id="set-keys-row">
@@ -1204,8 +1208,12 @@
           </div>
           <label class="set-row toggle">
             <span
-              >Hiện bản đồ nhỏ (Phím <b data-key-action="panel.minimap">Shift+M</b>; tắt thì còn
-              nhãn tên khu, bấm vẫn mở bản đồ lớn)</span
+              ><span class="tap-m"
+                >Hiện bản đồ nhỏ (Phím <b data-key-action="panel.minimap">Shift+M</b>; tắt thì còn
+                nhãn tên khu, bấm vẫn mở bản đồ lớn)</span
+              ><span class="tap-t"
+                >Hiện bản đồ nhỏ (tắt thì còn nhãn tên khu, chạm vẫn mở bản đồ lớn)</span
+              ></span
             >
             <input type="checkbox" id="set-minimap" checked />
           </label>
@@ -1220,7 +1228,7 @@
               <option value="manual">Thủ công: tự khoá mục tiêu (Tab, Esc bỏ khoá)</option>
             </select>
           </label>
-          <label class="set-row toggle">
+          <label class="set-row toggle" id="set-prefer-row">
             <span
               >Ưu tiên mục tiêu hơn chuột (chiêu bay về mục tiêu, kể cả khi chuột ở trong màn
               chơi)</span

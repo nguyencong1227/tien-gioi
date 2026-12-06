@@ -26,6 +26,16 @@ export const AIM_MODE_LABEL: Record<AimMode, string> = {
   manual: "Thủ công — khoá mục tiêu",
 };
 
+/**
+ * Nhãn tuỳ chọn "Thủ công" trong ô chọn chế độ nhắm ở Cài đặt, theo CÁCH NHẬP (`data-input` của `<html>`): bàn phím nhắc Tab / Esc; cảm ứng không có hai phím đó và chọn mục tiêu
+ * bằng nút "Mục tiêu" (chơi thử người mới 06/12: điện thoại đọc "(Tab, Esc bỏ khoá)").
+ */
+export function aimManualOptionLabel(input: string | null | undefined): string {
+  return input === "touch"
+    ? "Thủ công: tự khoá mục tiêu (nút Mục tiêu)"
+    : "Thủ công: tự khoá mục tiêu (Tab, Esc bỏ khoá)";
+}
+
 /** Chế độ kia (phím tắt đổi chế độ). */
 export function otherAimMode(m: AimMode): AimMode {
   return m === "auto" ? "manual" : "auto";

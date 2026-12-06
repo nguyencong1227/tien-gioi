@@ -1,5 +1,5 @@
 // Ca canh ẢNH THỬ vệt chém tự làm (#1829, 2D-5, mẫu M3 của `docs/KHAO_SAT_HIEU_UNG_CHIEU.md`): `vetChemMoi` / `vetChemSheet` ở `client/scripts/gen-assets.mjs`.
-// CHỈ là ảnh thử: `WorldScene.fxSlash` (hai cung `Graphics`) CHƯA đổi. Ràng buộc ở đây là điều kiện để sau này nối vào game mà không đổi vùng trúng:
+// Ảnh thử (bản Node); bản chạy trong game ở `gfx/fx/vet-chem.ts` sau công tắc `?fx=tulam` (ca canh riêng `gfx/fx/vet-chem.test.ts`). Ràng buộc ở đây là điều kiện để sau này nối vào game mà không đổi vùng trúng:
 // cùng tâm, không vượt tầm `SKILLS.slash.range`, hai đầu thu nhọn đúng ở hai mép góc quạt `SKILLS.slash.arc`.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -135,9 +135,14 @@ describe("vệt chém tự làm (ảnh thử M3)", () => {
     expect(r[0]![1] - r[0]![0]).toBeLessThan(8);
   });
 
-  it("`WorldScene.fxSlash` THẬT chưa đổi: vẫn hai cung `g.arc` với nét 6 px và 2 px", () => {
-    expect(SCENE_TEXT).toContain("g.lineStyle(6 * scale, color, 0.9);");
-    expect(SCENE_TEXT).toContain("g.arc(0, 0, r * 0.8, angle - half, angle + half);");
-    expect(SCENE_TEXT).toContain("g.arc(0, 0, r, angle - half * 0.8, angle + half * 0.8);");
+  it("`WorldScene.fxSlash` mặc định chưa đổi: hai cung trơn nay nằm ở `veVetChemGoc` (`gfx/fx/vet-chem.ts`), lưỡi trăng chỉ sau công tắc `fxTuLam()`", () => {
+    const VC = fs.readFileSync(
+      fileURLToPath(new URL("./gfx/fx/vet-chem.ts", import.meta.url)),
+      "utf-8",
+    );
+    expect(VC).toContain("g.lineStyle(6 * scale, color, 0.9);");
+    expect(VC).toContain("g.arc(0, 0, r * 0.8, angle - half, angle + half);");
+    expect(VC).toContain("g.arc(0, 0, r, angle - half * 0.8, angle + half * 0.8);");
+    expect(SCENE_TEXT).toContain("(fxTuLam() ? veVetChemTuLam : veVetChemGoc)(");
   });
 });
