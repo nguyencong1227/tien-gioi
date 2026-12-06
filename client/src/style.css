@@ -4299,6 +4299,14 @@ html[data-input="touch"] #set-prefer-row {
   height: 1.692em;
   vertical-align: top;
 }
+/* G3a-3 (lát 7): 🛡 và ✂ ở dòng ghi chú thanh trùm là ký tự CHỮ hẹp (đo trong Chrome ở cỡ 12 px: 10,33 px và 10,06 px): hình rộng đúng bằng bước của ký tự cũ để
+   chip giáp / hồi máu không dài ra (dòng ghi chú chỉ có MỘT hàng, điện thoại 360 px không được tràn). 💚 là emoji màu: giữ 1,25 em mặc định */
+.gd-moi.gd-ico-khien {
+  width: 0.861em;
+}
+.gd-moi.gd-ico-keo {
+  width: 0.838em;
+}
 .coin-val {
   color: #ffe08a;
 }
