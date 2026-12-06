@@ -154,6 +154,39 @@ try {
     fs.writeFileSync(path.join(SHOTS, name), Buffer.from(png.result.data, "base64"));
   };
 
+  // Dòng báo (`#toast p`) phải nằm TRÊN bảng (B 06/12, Dev I thấy ở ?dungeon=fallen): ở điện thoại dọc bảng chiếm cột trái đúng chỗ dòng báo hiện (16 % chiều cao) và có z-index CAO HƠN `#toast`,
+  // nên che tới 60-70 % điểm trên các dòng "Túi đồ đã đầy" / lỗi / thưởng. Đo bằng `elementFromPoint` tại các điểm của dòng báo nằm TRONG hộp bảng: không điểm nào được rơi vào bảng.
+  const toastHiddenByHud = (hudId) =>
+    J(`(() => {
+      const box = document.getElementById('toast'); box.innerHTML = '';
+      for (const t of [{ text: 'Túi đồ đã đầy, không nhặt được', tone: 'bad' }, { text: 'Hộ đạo: cộng 15% xác suất đột phá lần kế trong 15 phút', tone: 'good' }, { text: 'Đã nhận nhiệm vụ: Diệt Hôi Lang', tone: 'info' }]) window.__ui.toast(t);
+      const hr = document.getElementById(${JSON.stringify(hudId)}).getBoundingClientRect();
+      let overlap = 0, hidden = 0;
+      for (const p of document.querySelectorAll('#toast p')) {
+        const b = p.getBoundingClientRect();
+        for (let fx = 0.05; fx <= 0.96; fx += 0.1) for (let fy = 0.3; fy <= 0.71; fy += 0.2) {
+          const x = b.x + b.width * fx, y = b.y + b.height * fy;
+          if (x < hr.left || x > hr.right || y < hr.top || y > hr.bottom) continue;
+          overlap++; const el = document.elementFromPoint(x, y); if (!(el && box.contains(el))) hidden++;
+        }
+      }
+      box.innerHTML = '';
+      return { overlap, hidden };
+    })()`);
+  // Click ma (B 06/12; hộp giải tán tông môn từng dính, #1933): nút kích hoạt mở hộp ở `pointerdown` rồi ẨN, hộp THẾ CHỖ ngay dưới ngón, và `click` của cú chạm đó rơi vào phần tử vừa hiện.
+  // Hai nút xác nhận phải nằm HẲN dưới đáy nút kích hoạt (không chồng lên vùng nó vừa chiếm): đo ở điện thoại thật thấy khoảng cách chỉ 3-5 px NHỜ nhãn hộp xuống hai dòng, nhãn một dòng là hết an toàn.
+  const gapBelowTrigger = (hudId, triggerId, confirmId, yesId, noId) =>
+    J(`(() => {
+      const hud = document.getElementById(${JSON.stringify(hudId)}); hud.scrollTop = 0;
+      const trigger = document.getElementById(${JSON.stringify(triggerId)}); const box = document.getElementById(${JSON.stringify(confirmId)});
+      const wasHidden = box.hidden; box.hidden = true; trigger.hidden = false;
+      const t = trigger.getBoundingClientRect();
+      trigger.hidden = true; box.hidden = false;
+      const y = document.getElementById(${JSON.stringify(yesId)}).getBoundingClientRect(); const n = document.getElementById(${JSON.stringify(noId)}).getBoundingClientRect();
+      const out = { triggerBottom: t.bottom, yesTop: y.top, noTop: n.top, labelLines: Math.round(document.querySelector('#' + ${JSON.stringify(confirmId)} + ' > span').getBoundingClientRect().height) };
+      box.hidden = wasHidden; trigger.hidden = !wasHidden;
+      return out;
+    })()`);
   const FRAMES = JSON.parse(argOf("--frames", "[[390,844],[320,568],[844,390],[568,320]]"));
   for (const [w, h] of FRAMES) {
     console.log(`\n--- điện thoại ${w}x${h} (chạm) ---`);
@@ -177,6 +210,23 @@ try {
     check(
       Boolean(open.leave) && open.members && open.bossHead,
       "mở: có nút Rời, đồng đội, tên trùm",
+    );
+    // click ma: hai nút xác nhận không chồng lên vùng nút "Rời Bí Cảnh" mà hộp thế chỗ
+    const gapD = await gapBelowTrigger(
+      "dungeon-hud",
+      "dhud-btn-leave",
+      "dhud-leave-confirm",
+      "dhud-btn-leave-yes",
+      "dhud-btn-leave-no",
+    );
+    check(
+      gapD.yesTop >= gapD.triggerBottom - 0.5 && gapD.noTop >= gapD.triggerBottom - 0.5,
+      `hộp rời bí cảnh: nút xác nhận nằm DƯỚI nút Rời, không chồng (khoảng cách ${Math.round(Math.min(gapD.yesTop, gapD.noTop) - gapD.triggerBottom)} px, nhãn cao ${gapD.labelLines} px)`,
+    );
+    const tOpen = await toastHiddenByHud("dungeon-hud");
+    check(
+      tOpen.hidden === 0,
+      `bảng MỞ: dòng báo nằm TRÊN bảng (${tOpen.overlap} điểm mẫu của dòng báo chồng lên hộp bảng, ${tOpen.hidden} bị bảng che)`,
     );
     check(
       open.toggle &&
@@ -225,6 +275,11 @@ try {
       "ẩn nút Rời, đồng đội, dòng tên / số máu trùm",
     );
     check(Boolean(shut.toggle), "nút thu gọn vẫn còn để mở lại");
+    const tShut = await toastHiddenByHud("dungeon-hud");
+    check(
+      tShut.hidden === 0,
+      `bảng THU GỌN: dòng báo nằm TRÊN bảng (${tShut.overlap} điểm mẫu chồng, ${tShut.hidden} bị bảng che)`,
+    );
     await shot(`dhud-${w}x${h}-thu.png`);
 
     // đang chờ xác nhận rời (phím R / bàn phím vật lý): hộp xác nhận vẫn hiện dù thu gọn

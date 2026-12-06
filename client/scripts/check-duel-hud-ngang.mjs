@@ -69,6 +69,39 @@ try {
       const out = { vis, scrolls: hud.scrollHeight > hud.clientHeight + 1, top: b.top, bottom: b.bottom, hudTop: r.top, hudBottom: r.bottom, hudH: r.height, vh: innerHeight, hudY: r.top };
       hud.scrollTop = 0; return out;
     })()`);
+  // Dòng báo (`#toast p`) phải nằm TRÊN bảng (B 06/12, Dev I thấy ở ?dungeon=fallen): ở điện thoại dọc bảng chiếm cột trái đúng chỗ dòng báo hiện (16 % chiều cao) và có z-index CAO HƠN `#toast`,
+  // nên che tới 60-70 % điểm trên các dòng "Túi đồ đã đầy" / lỗi / thưởng. Đo bằng `elementFromPoint` tại các điểm của dòng báo nằm TRONG hộp bảng: không điểm nào được rơi vào bảng.
+  const toastHiddenByHud = (hudId) =>
+    J(`(() => {
+      const box = document.getElementById('toast'); box.innerHTML = '';
+      for (const t of [{ text: 'Túi đồ đã đầy, không nhặt được', tone: 'bad' }, { text: 'Hộ đạo: cộng 15% xác suất đột phá lần kế trong 15 phút', tone: 'good' }, { text: 'Đã nhận nhiệm vụ: Diệt Hôi Lang', tone: 'info' }]) window.__ui.toast(t);
+      const hr = document.getElementById(${JSON.stringify(hudId)}).getBoundingClientRect();
+      let overlap = 0, hidden = 0;
+      for (const p of document.querySelectorAll('#toast p')) {
+        const b = p.getBoundingClientRect();
+        for (let fx = 0.05; fx <= 0.96; fx += 0.1) for (let fy = 0.3; fy <= 0.71; fy += 0.2) {
+          const x = b.x + b.width * fx, y = b.y + b.height * fy;
+          if (x < hr.left || x > hr.right || y < hr.top || y > hr.bottom) continue;
+          overlap++; const el = document.elementFromPoint(x, y); if (!(el && box.contains(el))) hidden++;
+        }
+      }
+      box.innerHTML = '';
+      return { overlap, hidden };
+    })()`);
+  // Click ma (B 06/12; hộp giải tán tông môn từng dính, #1933): nút kích hoạt mở hộp ở `pointerdown` rồi ẨN, hộp THẾ CHỖ ngay dưới ngón, và `click` của cú chạm đó rơi vào phần tử vừa hiện.
+  // Hai nút xác nhận phải nằm HẲN dưới đáy nút kích hoạt (không chồng lên vùng nó vừa chiếm): đo ở điện thoại thật thấy khoảng cách chỉ 3-5 px NHỜ nhãn hộp xuống hai dòng, nhãn một dòng là hết an toàn.
+  const gapBelowTrigger = (hudId, triggerId, confirmId, yesId, noId) =>
+    J(`(() => {
+      const hud = document.getElementById(${JSON.stringify(hudId)}); hud.scrollTop = 0;
+      const trigger = document.getElementById(${JSON.stringify(triggerId)}); const box = document.getElementById(${JSON.stringify(confirmId)});
+      const wasHidden = box.hidden; box.hidden = true; trigger.hidden = false;
+      const t = trigger.getBoundingClientRect();
+      trigger.hidden = true; box.hidden = false;
+      const y = document.getElementById(${JSON.stringify(yesId)}).getBoundingClientRect(); const n = document.getElementById(${JSON.stringify(noId)}).getBoundingClientRect();
+      const out = { triggerBottom: t.bottom, yesTop: y.top, noTop: n.top, labelLines: Math.round(document.querySelector('#' + ${JSON.stringify(confirmId)} + ' > span').getBoundingClientRect().height) };
+      box.hidden = wasHidden; trigger.hidden = !wasHidden;
+      return out;
+    })()`);
   for (const [w, h] of FRAMES) {
     console.log(`\n--- điện thoại ${w}x${h} (chạm) ---`);
     await send("Emulation.setDeviceMetricsOverride", {
@@ -121,6 +154,23 @@ try {
     check(
       r.bottom <= Math.min(r.vh, r.hudBottom) + 0.5 && r.top >= r.hudTop - 0.5,
       `nút Nhận thua tới được (cuộn trong bảng: ${r.scrolls ? "có" : "không cần"}; đáy nút ${Math.round(r.bottom)} <= ${Math.round(Math.min(r.vh, r.hudBottom))})`,
+    );
+    // click ma: hai nút xác nhận không chồng lên vùng nút "Đầu Hàng" mà hộp thế chỗ (đo TRƯỚC khi bật hộp thật bên dưới)
+    const gapY = await gapBelowTrigger(
+      "duel-hud",
+      "duel-btn-yield",
+      "duel-yield-confirm",
+      "duel-btn-yield-yes",
+      "duel-btn-yield-no",
+    );
+    check(
+      gapY.yesTop >= gapY.triggerBottom - 0.5 && gapY.noTop >= gapY.triggerBottom - 0.5,
+      `hộp nhận thua: nút xác nhận nằm DƯỚI nút Đầu Hàng, không chồng (khoảng cách ${Math.round(Math.min(gapY.yesTop, gapY.noTop) - gapY.triggerBottom)} px, nhãn cao ${gapY.labelLines} px)`,
+    );
+    const tDuel = await toastHiddenByHud("duel-hud");
+    check(
+      tDuel.hidden === 0,
+      `bảng quyết đấu: dòng báo nằm TRÊN bảng (${tDuel.overlap} điểm mẫu chồng, ${tDuel.hidden} bị bảng che)`,
     );
     // hộp xác nhận nhận thua (thay nút) cũng phải tới được
     await evalJs(
