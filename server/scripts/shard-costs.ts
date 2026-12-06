@@ -21,7 +21,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:chuyen-canh": 158,
   "e2e:ban-phim": 144,
   "e2e:move-keys": 130,
-  "e2e:text-size": 128,
+  "e2e:text-size": 170, // ước: thêm 640x360 + 568x320 ở #1927 (A đo ~165 s, B đo 167 s cục bộ); thay bằng số đo CI của nightly kế
   "e2e:skill-touch": 120,
   "e2e:sell-confirm": 115,
   "e2e:shop-qty": 115,
