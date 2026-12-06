@@ -110,11 +110,19 @@ export function updateAccountDisplay(username: string) {
   if (badge) badge.textContent = username;
 }
 
-function setupPasswordToggle(inputEl: HTMLInputElement, toggleBtn: HTMLButtonElement) {
+/**
+ * Nút mắt hiện / ẩn mật khẩu. `aria-pressed` = mật khẩu đang HIỆN (nút có nhãn "Hiện mật khẩu"): lấy THẲNG từ `inputEl.type` nên không lệch với ô thật, và
+ * đặt ngay lúc nối dây (bản tĩnh ở `index.html` ghi `false`) lẫn sau mỗi lần bấm. Trước đây `aria-pressed` cố định `false` nên trình đọc màn hình luôn đọc "chưa bấm".
+ */
+export function setupPasswordToggle(inputEl: HTMLInputElement, toggleBtn: HTMLButtonElement) {
+  const syncPressed = () =>
+    toggleBtn.setAttribute("aria-pressed", String(inputEl.type !== "password"));
+  syncPressed();
   toggleBtn.addEventListener("click", () => {
     const isPass = inputEl.type === "password";
     inputEl.type = isPass ? "text" : "password";
     setGdIcon(toggleBtn, isPass ? "mat-nham" : "mat");
+    syncPressed();
   });
 }
 
