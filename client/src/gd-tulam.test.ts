@@ -719,4 +719,64 @@ describe("gd-tulam.css", () => {
     expect(base).toMatch(/\.equip-slot-card\.locked \{\s*border-style: dashed;/);
     expect(base).toMatch(/\.equip-slot-card\.filled \{\s*background: /);
   });
+
+  it("G6 (mẫu): thông báo nổi chỉ nhận góc + nét kép + bóng + vạch sắc thái nằm gọn trong lề trái; nền `--panel`, màu chữ và hoạt ảnh mờ dần vẫn của style.css", () => {
+    const toast = rules.filter((r) => r.selectors.some((x) => x.includes("#toast")));
+    expect(toast.map((r) => r.selectors)).toEqual([
+      ["html.gd-tulam #toast p"],
+      ["html.gd-tulam #toast p.good"],
+      ["html.gd-tulam #toast p.bad"],
+    ]);
+    // dòng báo: không đè `background` / `background-color` / `color` / `opacity` (nền, màu chữ theo sắc thái và hoạt ảnh `fade` giữ nguyên)
+    expect(toast[0]!.decls.map(([k]) => k)).toEqual([
+      "border-radius",
+      "box-shadow",
+      "background-image",
+      "background-repeat",
+      "background-size",
+      "background-position",
+    ]);
+    const d = new Map(toast[0]!.decls);
+    // cùng góc và cùng nét mực ngoài với khung bảng G2
+    const khung = new Map(
+      rules.find((r) => r.selectors.some((x) => x.includes(".modal-box:not(#settings-modal)")))!
+        .decls,
+    );
+    expect(d.get("border-radius")).toBe(khung.get("border-radius"));
+    expect(d.get("box-shadow")!.startsWith("inset 0 0 0 1px rgba(0, 0, 0, 0.9), ")).toBe(true);
+    expect(khung.get("box-shadow")!.startsWith("inset 0 0 0 1px rgba(0, 0, 0, 0.9), ")).toBe(true);
+    // lớp đầu là vạch sắc thái: màu lấy từ biến (mặc định giấy nhạt), không lặp, đứng dọc sát mép trái
+    expect(d.get("background-image")).toMatch(
+      /^linear-gradient\( var\(--gd-vach, (rgba\(243, 236, 218, 0\.\d+\))\), var\(--gd-vach, \1\) \), linear-gradient\(/,
+    );
+    expect(d.get("background-repeat")).toBe("no-repeat");
+    const size = /^(\d+)px calc\(100% - (\d+)px\), 100% 100%$/.exec(d.get("background-size")!)!;
+    const pos = /^(\d+)px (\d+)px, 0 0$/.exec(d.get("background-position")!)!;
+    const [rong, hut, x, y] = [size[1], size[2], pos[1], pos[2]].map(Number) as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    // vạch cách đều mép trên / dưới và nằm sau nét kép 2 px
+    expect(hut).toBe(2 * y);
+    expect(x).toBeGreaterThan(2);
+    // lề trái của dòng do style.css đặt: vạch phải kết thúc trước chữ ít nhất 4 px (dòng dài xuống hàng thì chữ bắt đầu sát lề)
+    const base = read("./style.css");
+    const le =
+      /#toast p \{\s*margin: 4px 0;\s*padding: (\d+)px (\d+)px;\s*border-radius: 6px;\s*background: var\(--panel\);\s*animation: fade 3s forwards;/.exec(
+        base,
+      )!;
+    expect(x + rong + 4).toBeLessThanOrEqual(Number(le[2]));
+    // sắc thái: mỗi luật CHỈ đặt biến màu vạch; tin tốt vàng, tin xấu son (cùng mã màu với viền son của ấn đóng G2)
+    expect(toast[1]!.decls).toEqual([["--gd-vach", "rgba(201, 162, 74, 0.9)"]]);
+    expect(toast[2]!.decls).toEqual([["--gd-vach", "rgba(163, 29, 29, 0.95)"]]);
+    // nối thật: lớp của dòng chính là sắc thái của tin (ui.ts), và hợp đồng chỉ có ba sắc thái
+    expect(read("./ui.ts")).toMatch(
+      /p\.className = m\.tone \?\? "info";\s*p\.textContent = m\.text;\s*\$\("toast"\)\.append\(p\);/,
+    );
+    expect(read("../../shared/src/game.ts")).toMatch(
+      /export interface ToastMsg \{\s*text: string;\s*tone\?: "good" \| "bad" \| "info";\s*\}/,
+    );
+  });
 });
