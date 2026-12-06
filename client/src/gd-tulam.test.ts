@@ -292,6 +292,23 @@ describe("gd-tulam.css", () => {
     for (const k of ["background-image", "background-size", "background-position"])
       expect(n(sel.get(k)!), k).toBe(8);
     expect(sel.has("background")).toBe(false);
+    // ô đang chọn CÓ dấu độ hiếm: BA góc (dấu ◆ ★ ở góc trên-trái thay góc thứ tư). Luật riêng chỉ đổi `background-size`, hai lớp ĐẦU về 0 và đó đúng là
+    // hai lớp nằm ở góc trên-trái; sáu lớp còn lại y như ô chọn thường
+    const sel3 = of("html.gd-tulam .inv-slot.selected[data-rbadge]");
+    expect([...sel3.keys()]).toEqual(["background-size"]);
+    const layers = (v: string) => v.split(",").map((x) => x.trim());
+    const size4 = layers(sel.get("background-size")!);
+    const size3 = layers(sel3.get("background-size")!);
+    expect(size3.slice(0, 2)).toEqual(["0 0", "0 0"]);
+    expect(size3.slice(2)).toEqual(size4.slice(2));
+    expect(size4.every((x) => x === "7px 2px" || x === "2px 7px")).toBe(true);
+    expect(layers(sel.get("background-position")!).slice(0, 2)).toEqual([
+      "left 2px top 2px",
+      "left 2px top 2px",
+    ]);
+    expect(read("./style.css")).toMatch(
+      /\.inv-slot\[data-rbadge\]::before,[\s\S]{0,400}?top: 2px;\n {2}left: 4px;/,
+    );
     expect(sel.has("background-color")).toBe(false);
     // viền theo độ hiếm do mã đặt nội tuyến: không luật nào của ô túi đụng `border-color`
     for (const r of rules)

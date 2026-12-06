@@ -234,3 +234,17 @@ html.gd-tulam .inv-slot.selected {
     right 2px bottom 2px,
     right 2px bottom 2px;
 }
+
+/* ô đang chọn CÓ dấu độ hiếm (◆ ★ nằm đúng góc trên-trái, `style.css` `.inv-slot[data-rbadge]::before`): chỉ vẽ BA góc, dấu đóng vai góc thứ tư.
+   Hai lớp đầu của `background-image` là góc trên-trái: thu về 0 (A chốt ở #1919) */
+html.gd-tulam .inv-slot.selected[data-rbadge] {
+  background-size:
+    0 0,
+    0 0,
+    7px 2px,
+    2px 7px,
+    7px 2px,
+    2px 7px,
+    7px 2px,
+    2px 7px;
+}
