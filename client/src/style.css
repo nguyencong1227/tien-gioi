@@ -2520,6 +2520,14 @@ html[data-input="touch"] #skill-slots .sk.slot .keycap {
   gap: 4px;
   pointer-events: none;
 }
+/* MÁY TÍNH, đủ cao: `#gain-feed` neo đáy 14 + 168 = 182 px, tức NGAY trong dải của hàng ô chiêu (đáy 180, đỉnh 238 px, bốn ô L U I O dính mép phải): mỗi thông báo nhận đồ / tu vi (2,8 s,
+   mỗi lần hạ quái) che ô U / I / O (đo 06/12 ở 1280 x 720: "+1 Hồi Huyết Đan" chồng 325 + 1450 + 1450 px2; xếp chồng nhiều dòng thì che cả hàng). Nâng lên TRÊN hàng ô chiêu, cách 10 px (đáy
+   14 + 234 = 248 px = đỉnh hàng 238 + 10). Cửa sổ thấp (< 620 px) giữ chỗ cũ (dòng thứ năm sẽ chạm thanh nút phía trên bản đồ nhỏ). Cảm ứng (data-input="touch") có bố cục riêng nên không dính. */
+@media (pointer: fine) and (min-width: 641px) and (min-height: 620px) {
+  html:not([data-input="touch"]) #gain-feed {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 234px);
+  }
+}
 .gain-item {
   display: inline-flex;
   align-items: center;
