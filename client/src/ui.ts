@@ -1684,6 +1684,12 @@ const actGuard = createConfirmGuard();
 let actConfirmFromShop = false;
 /** Hộp đang mở do biểu mẫu Lập / Nộp của bảng Tông môn: bảng đóng (Esc, bị trục xuất, đổi cảnh) thì hộp đóng theo, không lập / nộp vào chỗ không còn mở. */
 let actConfirmFromSect = false;
+/**
+ * Chống click ma của ô xác nhận GIẢI TÁN tông môn (cùng cơ chế `confirm-guard.ts` với hộp xác nhận chung và hộp vứt): ô hiện NGAY CHỖ nút "Giải tán tông môn" vừa chạm
+ * (`bindTap` chạy ở `pointerdown`), nên `click` do trình duyệt tạo sau khi nhả ngón rơi vào phần tử MỚI dưới ngón: ở điện thoại nằm ngang thấp (568x320) rơi đúng nút Huỷ
+ * (hộp biến mất ngay), và nếu bố cục khác đi thì có thể rơi vào "Xác nhận giải tán" làm giải tán luôn mà chưa kịp đọc. Nút bên dưới ô (sau khi Huỷ) cũng bỏ click đó.
+ */
+const disbandGuard = createConfirmGuard();
 
 /**
  * `click` "ma" (chuột / chạm: `detail > 0`) ngay sau khi hộp xác nhận vừa đóng, rơi xuống nút bên dưới hộp. Thao tác bằng BÀN PHÍM (Enter / Cách: `detail === 0`) hoặc lập trình thì không
@@ -3978,6 +3984,7 @@ export const ui = {
         const n = performance.now();
         actGuard.pointerDown(n);
         dropGuard.pointerDown(n);
+        disbandGuard.pointerDown(n);
       },
       true,
     );
@@ -3988,6 +3995,7 @@ export const ui = {
           const n = performance.now();
           actGuard.pointerUp(n);
           dropGuard.pointerUp(n);
+          disbandGuard.pointerUp(n);
         },
         true,
       );
@@ -4311,18 +4319,27 @@ export const ui = {
 
     // Giải tán tông môn
     bindTap("sect-btn-disband", () => {
+      if (disbandGuard.ignoreAfterClose(performance.now())) return; // click ma của cú chạm Huỷ vừa đóng ô: không mở lại
       $("sect-btn-disband").hidden = true;
-      $("sect-disband-confirm").hidden = false;
+      const box = $("sect-disband-confirm");
+      box.hidden = false;
+      disbandGuard.open(performance.now());
+      // hộp cao hơn nút nó thay chỗ: ở điện thoại nằm ngang hai nút Huỷ / Xác nhận rơi dưới mép vùng cuộn 28-47 px, nên cuộn hộp vào tầm nhìn
+      box.scrollIntoView({ block: "nearest" });
     });
 
     bindTap("sect-btn-disband-cancel", () => {
+      if (disbandGuard.ignoreInside(performance.now())) return; // click ma của cú chạm mở ô: không huỷ ngay
       $("sect-disband-confirm").hidden = true;
       $("sect-btn-disband").hidden = false;
+      disbandGuard.closed(performance.now());
     });
 
     bindTap("sect-btn-disband-confirm", () => {
+      if (disbandGuard.ignoreInside(performance.now())) return; // click ma của cú chạm mở ô: KHÔNG giải tán luôn
       $("sect-disband-confirm").hidden = true;
       $("sect-btn-disband").hidden = false;
+      disbandGuard.closed(performance.now());
       callbacks?.onSectDisband?.();
     });
 
@@ -5331,6 +5348,9 @@ export const ui = {
     const el = $("sect-disband-confirm");
     if (el && !el.hidden) {
       el.hidden = true;
+      // Esc = Huỷ: trả lại nút "Giải tán tông môn" như nút Huỷ (trước đây nút mất tới lần vẽ lại kế tiếp, Tông chủ không mở lại được hộp)
+      const btn = $("sect-btn-disband");
+      if (btn) btn.hidden = false;
       return true;
     }
     return false;
