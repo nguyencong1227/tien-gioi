@@ -5191,9 +5191,17 @@ body.in-limbo #chat-log {
   transition: all 0.15s ease;
 }
 
-.limbo-btn-rebirth:hover {
+.limbo-btn-rebirth:hover:not([aria-disabled="true"]) {
   background: linear-gradient(180deg, #a14610, #853b12);
   color: #ffffff;
+}
+/* đã bấm "Uống canh Mạnh Bà" và đang chờ máy chủ (`limbo.ts` đặt `aria-disabled="true"` tới 3 s): nút phải TRÔNG khoá như `.ambush-btn[aria-disabled]` (mờ + con trỏ cấm + viền đứt, không chỉ bằng màu;
+   tắt quầng sáng; không đổi màu khi rê chuột, xem luật :hover ngay trên). Trước đây không có luật nào: nút y hệt lúc thường, người chơi chỉ biết đang chờ nhờ dòng trạng thái (I thấy khi chụp #1938) */
+.limbo-btn-rebirth[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-style: dashed;
+  box-shadow: none;
 }
 
 /* Màn hình chuyển cảnh Mạnh Bà */
