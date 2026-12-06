@@ -66,6 +66,7 @@ export interface ScriptResult {
  * Sàn hạn chờ RIÊNG (giây) cho kịch bản chậm: hạn thực = max(--timeout, sàn), nên `--timeout` nhỏ hơn không cắt ngang chúng (#1458, A: KHÔNG nâng chung lên 600 s).
  * Sàn ~2,4-3 lần thời gian ĐO TRÊN CI (runner SwiftShader, không GPU; run 45539915300 và 45549071896 ngày 25/11): social-shell 380 s -> 900 (thống nhất A + C);
  * text-size 131-159 s -> 480; sect-hall 167-205 s -> 500; sect-confirm 167-210 s -> 540; sect-vault 164-182 s -> 540 (#1477).
+ * sect-confirm sau khi thêm khung 568x320 + khối thành viên / giải tán (B, 06/12): đo cục bộ 198 s (nhiều hơn ~30 % so với bản 5 khung): sàn 540 -> 600 (ước, trần còn được thử lại; hạ lại theo số đo CI của nightly kế).
  * Issue #1501 (C khảo sát số đo thật 3 lượt main 45658493051, 45691664338, 45701781366):
  * chuyen-canh bản hiện tại sau #1499 đo 86,9-173,9 s trên 13 lượt CI -> sàn 480 s (trước đó 300 s, tỷ lệ 58,0% nguy hiểm khi runner dao động 2,0x);
  * inv-select đo 133,6-173,9 s -> sàn 480 s (trước đó 300 s, tỷ lệ 58,0%). Cả hai hạn thực 480 s <= 600 s nên vẫn được thử lại.
@@ -85,7 +86,7 @@ export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
   "e2e:social-shell": 900,
   "e2e:text-size": 480,
   "e2e:sect-hall": 500,
-  "e2e:sect-confirm": 540,
+  "e2e:sect-confirm": 600,
   "e2e:sect-vault": 540,
   "e2e:chuyen-canh": 480,
   "e2e:inv-select": 480,
