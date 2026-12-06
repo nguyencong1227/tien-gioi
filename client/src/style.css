@@ -7496,7 +7496,7 @@ html[data-input="touch"][data-form="phone"][data-orient="landscape"]
   }
 
   .sect-action-btn {
-    min-height: 38px;
+    min-height: 44px;
     padding: 6px 12px;
     font-size: var(--fs-12);
   }
@@ -7513,7 +7513,7 @@ html[data-input="touch"][data-form="phone"][data-orient="landscape"]
 
   .sect-tiny-btn,
   .sect-small-btn {
-    min-height: 38px;
+    min-height: 44px;
     min-width: 60px;
   }
 

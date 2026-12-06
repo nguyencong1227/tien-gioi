@@ -48,6 +48,8 @@ export const VIEWPORTS = [
   { name: "844x390", w: 844, h: 390, dpr: 2, mobile: true },
   { name: "390x844", w: 390, h: 844, dpr: 2, mobile: true },
   { name: "360x640", w: 360, h: 640, dpr: 2, mobile: true },
+  // điện thoại ngang nhỏ nhất (iPhone SE đời đầu): vùng cuộn của bảng Tông môn chỉ ~160 px
+  { name: "568x320", w: 568, h: 320, dpr: 2, mobile: true },
 ];
 
 export const MIN_TAP_PX = 44;
@@ -772,6 +774,142 @@ async function main() {
       await key("Escape", "Escape", 27);
       await sleep(300);
       check(!(await sectOpen()), "Esc lần 2: đóng bảng Tông môn");
+
+      // ---- thao tác nguy hiểm của Tông chủ (B, quét điện thoại 06/12): nút hành động thành viên đủ lớn, hộp giải tán thấy ngay, Esc trả nút ----
+      console.log("\n  -- thành viên (Thăng / Giáng / Nhường / Trục xuất) + giải tán --");
+      const MEMBERS = [
+        { name: "Mộc Thanh", rank: "chu", joinedAt: NOW - 90000000 },
+        { name: "Lâm Phong Tử", rank: "truong_lao", joinedAt: NOW - 80000000 },
+        { name: "Thạch Dương Đạo Nhân", rank: "de_tu", joinedAt: NOW - 70000000 },
+        { name: "Bạch Vân", rank: "de_tu", joinedAt: NOW - 60000000 },
+      ];
+      const setChu = (members) =>
+        evalJs(`(() => {
+          window.__ui.onWallet({ coin: 5000 });
+          window.__ui.onSect({ sect: { name: "Thanh Vân", tag: "TV", motd: "", myRank: "chu", members: ${JSON.stringify(members)}, coin: 0, log: [], createdAt: ${NOW - 86400000} } });
+          window.__ui.toggleSectModal(false); window.__ui.toggleSectModal(true); return 1;
+        })()`);
+      // 1) hàng thành viên: mọi nút hành động >= 44 px ở điện thoại (kích thước đọc NGAY, chưa cuộn gì)
+      await evalJs(`window.__sent.length = 0; window.__ui.closeActConfirm(false); 1`);
+      await setChu(MEMBERS);
+      await evalJs(`window.__ui.switchSectTab("members"); 1`);
+      await sleep(400);
+      const acts = await evalJs(`(() => {
+        const bs = [...document.querySelectorAll("#sect-members-list .sect-action-btn")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+        return { n: bs.length, small: bs.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.trim(), Math.round(r.width), Math.round(r.height)]; }).filter(([, w, h]) => w < ${MIN_TAP_PX} - 0.5 || h < ${MIN_TAP_PX} - 0.5) };
+      })()`);
+      check(
+        acts.n >= 6,
+        `Tông chủ thấy các nút hành động của thành viên (${acts.n} nút, cần >= 6)`,
+      );
+      if (vp.mobile)
+        check(
+          acts.small.length === 0,
+          `nút Thăng / Giáng / Nhường / Trục xuất >= ${MIN_TAP_PX} px trên điện thoại${acts.small.length ? " (nhỏ: " + acts.small.map((a) => a.join(":")).join(", ") + ")" : ""}`,
+        );
+      await shot("thanh-vien-hanh-dong");
+      // 2) giải tán (Tông chủ một mình, quỹ 0): CHẠM thật nút "Giải tán tông môn" rồi đo hộp theo VÙNG CUỘN, chưa cuộn tay
+      await setChu([MEMBERS[0]]);
+      await evalJs(`window.__ui.switchSectTab("overview"); 1`);
+      await sleep(400);
+      await center("#sect-btn-disband"); // cuộn nút vào giữa; chờ cuộn xong rồi đo lại toạ độ trước khi chạm (khung thấp cuộn xa)
+      await sleep(400);
+      const dis0 = await center("#sect-btn-disband");
+      check(!!dis0 && dis0.hit, "nút Giải tán tông môn hiện và chạm trúng được");
+      if (dis0?.hit) {
+        await tap(dis0.x, dis0.y);
+        await sleep(400);
+        const dbox = await evalJs(`(() => {
+          const box = document.getElementById("sect-disband-confirm");
+          if (!box || box.hidden) return null;
+          let sc = null;
+          for (let p = box.parentElement; p; p = p.parentElement) if (/(auto|scroll)/.test(getComputedStyle(p).overflowY)) { sc = p; break; }
+          const sr = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+          const one = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return { topIn: Math.round(r.top - sr.top), botIn: Math.round(sr.bottom - r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
+          return { cancel: one("sect-btn-disband-cancel"), ok: one("sect-btn-disband-confirm"), btnHidden: document.getElementById("sect-btn-disband").hidden };
+        })()`);
+        check(
+          !!dbox && dbox.btnHidden,
+          "chạm Giải tán: hộp xác nhận hiện, nút Giải tán nhường chỗ",
+        );
+        if (dbox) {
+          check(
+            dbox.cancel.topIn >= -1 &&
+              dbox.cancel.botIn >= -1 &&
+              dbox.ok.topIn >= -1 &&
+              dbox.ok.botIn >= -1,
+            `hai nút Huỷ / Xác nhận giải tán nằm TRỌN trong vùng cuộn ngay khi hộp mở, không phải tự cuộn (huỷ: trên ${dbox.cancel.topIn} dưới ${dbox.cancel.botIn}; xác nhận: trên ${dbox.ok.topIn} dưới ${dbox.ok.botIn} px)`,
+          );
+          if (vp.mobile)
+            check(
+              dbox.cancel.h >= MIN_TAP_PX - 0.5 &&
+                dbox.ok.h >= MIN_TAP_PX - 0.5 &&
+                dbox.cancel.w >= MIN_TAP_PX - 0.5,
+              `nút Huỷ / Xác nhận giải tán >= ${MIN_TAP_PX} px trên điện thoại (huỷ ${dbox.cancel.w}x${dbox.cancel.h}, xác nhận ${dbox.ok.w}x${dbox.ok.h})`,
+            );
+        }
+        await shot("giai-tan-xac-nhan");
+        // 3) Esc = Huỷ (đường phím thật qua a11y): hộp đóng VÀ nút "Giải tán tông môn" hiện lại
+        await key("Escape", "Escape", 27);
+        await sleep(300);
+        const afterEsc = await evalJs(
+          `({ box: document.getElementById("sect-disband-confirm").hidden, btn: document.getElementById("sect-btn-disband").hidden })`,
+        );
+        check(
+          afterEsc.box && !afterEsc.btn,
+          `Esc đóng hộp giải tán và nút "Giải tán tông môn" hiện lại (hộp ẩn=${afterEsc.box}, nút ẩn=${afterEsc.btn})`,
+        );
+        // 4) click ma (KHÔNG phụ thuộc đồng hồ: cùng MỘT lượt JS, độ trễ ~0 ms): mở hộp rồi nhấn NGAY "Xác nhận giải tán" -> bị bỏ qua, không gửi
+        const SENT_DISBAND = /^sectDisband$/;
+        const PD = `const pd = (id) => document.getElementById(id).dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: "mouse", button: 0 }));`;
+        await sleep(560);
+        await evalJs(
+          `(() => { ${PD} pd("sect-btn-disband"); pd("sect-btn-disband-confirm"); return 1; })()`,
+        );
+        await sleep(150);
+        check(
+          (await evalJs(`!document.getElementById("sect-disband-confirm").hidden`)) &&
+            (await sentOf(SENT_DISBAND)).length === 0,
+          "nhấn Xác nhận giải tán NGAY khi hộp vừa mở (click ma): bị bỏ qua, hộp còn mở, không gửi",
+        );
+        // 5) Huỷ rồi click ma rơi xuống nút "Giải tán tông môn" vừa hiện lại: không mở lại hộp. Chờ HẾT hạn nợ `click` của nút mở (TAP_CLICK_MAX_WAIT_MS = 1500 ms,
+        // tap-dedupe.ts) để click ma không bị bộ chống chạm hai lần nuốt hộ: ca này phải do `disbandGuard` chặn thì mới có răng
+        await sleep(1700);
+        await evalJs(
+          `(() => { ${PD} pd("sect-btn-disband-cancel"); document.getElementById("sect-btn-disband").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 })); return 1; })()`,
+        );
+        await sleep(150);
+        check(
+          (await evalJs(`document.getElementById("sect-disband-confirm").hidden`)) &&
+            (await evalJs(`!document.getElementById("sect-btn-disband").hidden`)),
+          "Huỷ rồi click ma: hộp KHÔNG mở lại, nút Giải tán hiện",
+        );
+        // 6) xác nhận THẬT bằng chạm sau cửa sổ chống click ma: đúng MỘT tin sectDisband
+        await sleep(560);
+        await center("#sect-btn-disband");
+        await sleep(400);
+        const dis1 = await center("#sect-btn-disband");
+        if (dis1?.hit) {
+          await tap(dis1.x, dis1.y);
+          await sleep(700);
+          const okc = await center("#sect-btn-disband-confirm");
+          check(
+            !!okc && okc.hit,
+            `nút Xác nhận giải tán chạm trúng được (${Math.round(okc?.w ?? 0)}x${Math.round(okc?.h ?? 0)})`,
+          );
+          if (okc?.hit) {
+            await tap(okc.x, okc.y);
+            await sleep(300);
+            const sent = await sentOf(SENT_DISBAND);
+            check(
+              sent.length === 1 &&
+                (await evalJs(`document.getElementById("sect-disband-confirm").hidden`)),
+              `xác nhận thật: đúng MỘT tin sectDisband (${sent.length}), hộp đóng`,
+            );
+          }
+        } else check(false, "nút Giải tán không chạm được ở lần hai");
+        await evalJs(`window.__ui.closeSectDisbandConfirm(); window.__sent.length = 0; 1`);
+      }
     }
   } finally {
     server.close();
