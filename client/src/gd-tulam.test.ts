@@ -275,12 +275,13 @@ describe("gd-tulam.css", () => {
         for (const r of withState)
           expect(r.selectors, `${CLOSE}${state} thiếu #${id}`).toContain(`${P}#${id}${state}`);
       }
-    const hot = new Map(
-      rules.find(
-        (r) =>
-          r.selectors.includes(`${CLOSE}:hover`) && r.selectors.includes(`${CLOSE}:focus-visible`),
-      )!.decls,
-    );
+    const hot = new Map(rules.find((r) => r.selectors.includes(`${CLOSE}:hover`))!.decls);
+    // tiêu điểm KHÔNG đổ son: `a11y.ts` đưa tiêu điểm vào nút đóng mỗi lần mở bảng, mở bằng phím tắt là `:focus-visible` khớp ngay -> nút đỏ rực ở mọi bảng
+    expect(read("./a11y.ts")).toMatch(/classList\.contains\("modal-close"\)/);
+    for (const r of rules.filter((x) =>
+      x.decls.some(([k, v]) => k === "background-color" && v === "#a31d1d"),
+    ))
+      for (const sel of r.selectors) expect(sel).toMatch(/:hover$/);
     const base = read("./style.css");
     const cssVar = (k: string) => new RegExp(`--${k}: (#[0-9a-f]{6});`).exec(base)![1]!;
     expect(base).toMatch(/\.modal-close \{[^}]*color: var\(--paper\);/);

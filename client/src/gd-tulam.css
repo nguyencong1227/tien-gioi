@@ -137,8 +137,8 @@ html.gd-tulam .modal-box > header {
   background-position: left bottom;
 }
 
-/* nút đóng của MÁY TÍNH thành ấn vuông: lúc nghỉ là nền mực ấm + viền son 1 px (có mặt ở mọi bảng nên không được hút mắt hơn tiêu đề); rê chuột / tiêu điểm bàn
-   phím mới đổ nền son. Dấu x giữ màu giấy của style.css. Điện thoại dùng nút nổi "Đóng": giữ nguyên.
+/* nút đóng của MÁY TÍNH thành ấn vuông: lúc nghỉ là nền mực ấm + viền son 1 px (có mặt ở mọi bảng nên không được hút mắt hơn tiêu đề); CHỈ rê chuột mới đổ
+   nền son (mở bảng bằng phím tắt thì a11y.ts đưa tiêu điểm vào nút này: nếu tiêu điểm cũng đổ son thì bảng nào mở ra nút cũng đỏ rực). Dấu x giữ màu giấy của style.css. Điện thoại dùng nút nổi "Đóng": giữ nguyên.
    `#inv-close` kê riêng: style.css đặt nền nút đóng Túi đồ bằng bộ chọn id (thắng mọi bộ chọn lớp) */
 html.gd-tulam:not([data-input="touch"]) .modal-close,
 html.gd-tulam:not([data-input="touch"]) #inv-close {
@@ -149,16 +149,14 @@ html.gd-tulam:not([data-input="touch"]) #inv-close {
 }
 
 html.gd-tulam:not([data-input="touch"]) .modal-close:hover,
-html.gd-tulam:not([data-input="touch"]) .modal-close:focus-visible,
-html.gd-tulam:not([data-input="touch"]) #inv-close:hover,
-html.gd-tulam:not([data-input="touch"]) #inv-close:focus-visible {
+html.gd-tulam:not([data-input="touch"]) #inv-close:hover {
   background-color: #a31d1d;
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.55),
     inset 0 0 0 2px rgba(243, 236, 218, 0.22);
 }
 
-/* tiêu điểm bàn phím: vòng giấy bên ngoài (vòng son mặc định của style.css chìm vào nền son) */
+/* tiêu điểm bàn phím: vòng giấy bên ngoài, nền giữ mực ấm */
 html.gd-tulam:not([data-input="touch"]) .modal-close:focus-visible,
 html.gd-tulam:not([data-input="touch"]) #inv-close:focus-visible {
   outline: 2px solid rgba(243, 236, 218, 0.9);
