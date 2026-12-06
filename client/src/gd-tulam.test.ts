@@ -301,6 +301,20 @@ describe("gd-tulam.css", () => {
       for (const w of m[3]!.matchAll(/stroke-width="([\d.]+)"/g))
         expect(Number(w[1]), m[2]).toBeGreaterThanOrEqual(1);
     }
+    // độ đậm đồng đều (A chốt ở #1943: "đi bộ" và "đả tọa" bản đầu mảnh hơn sách / kiếm): nét CHÍNH của mỗi hình (đường đầu tiên: thân + chân, bìa sách, tờ thư)
+    // chênh nhau không quá 0,4
+    const netChinh = theMoi
+      .filter((m) => m[2] !== "kiem")
+      .map((m) => Number(/<path\s+d="[^"]+"\s+stroke-width="([\d.]+)"/.exec(m[3]!)![1]));
+    expect(netChinh).toHaveLength(4);
+    expect(Math.max(...netChinh) - Math.min(...netChinh)).toBeLessThanOrEqual(0.4 + 1e-9);
+    expect(Math.min(...netChinh)).toBeGreaterThanOrEqual(1.3);
+    // đả tọa (B góp ý ở #1943: bản đầu có elip chân khép kín đọc ra cái chuông): chân là HAI nét thẳng bắt chéo, tay xuôi ra hai gối, thân tô đặc; không đường cong
+    // khép kín nào ngoài thân và đầu
+    const daToa = theMoi.find((m) => m[2] === "da-toa")![3]!;
+    expect(daToa).toContain('d="M2.6 11.9l7.4 1.7M13.4 11.9L6 13.6"');
+    expect(daToa.match(/z"/g)).toHaveLength(1);
+    expect(daToa).not.toMatch(/d="[^"]*[cCsSaA][^"]*z"/);
     for (const ten of ["di-bo", "sach", "da-toa", "cuon-thu"])
       expect(read("./style.css") + CSS, ten).not.toContain(`gd-ico-${ten}`);
     // G3a-3 lát 6: sáu chỗ TĨNH còn lại của index.html (mã không ghi đè chữ của chúng): mỗi chỗ đúng emoji cũ + đúng hình, ở đúng phần tử
