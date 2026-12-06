@@ -135,7 +135,7 @@ describe("gd-tulam.css", () => {
     const html = read("../index.html");
     const cu = html.match(/class="gd-cu"/g) ?? [];
     const moi = html.match(/class="gd-moi /g) ?? [];
-    expect(cu.length).toBe(13);
+    expect(cu.length).toBe(11);
     expect(moi.length).toBe(cu.length);
     // cặp liền nhau trong CÙNG một phần tử bọc: <span class="gd-cu">emoji</span><svg class="gd-moi ...">
     const pairs = [
@@ -153,10 +153,8 @@ describe("gd-tulam.css", () => {
       "truyen-am",
       "linh-thach",
       "linh-thach",
-      "tong-mon",
       "linh-thach",
       "kiem",
-      "tong-mon",
       "kiem",
     ]);
     // mọi viên Linh thạch là MỘT hình (chép y hệt, chỉ khác khoảng trắng): tiền tệ không hiện hai kiểu giữa HUD và các bảng
@@ -219,18 +217,6 @@ describe("gd-tulam.css", () => {
     );
     expect(read("./style.css")).toMatch(
       /\n\.newbie-icon \.gd-moi \{\n {2}height: 1em;\n {2}vertical-align: top;\n\}/,
-    );
-    // điện tông môn (🏯, G3a-2): MỘT hình ở biểu tượng "Khai Tông Lập Phái" và huy hiệu lời mời tông môn; tô đặc màu sáng KHÔNG viền mực (bản đầu viền mực +
-    // mái tối chìm hẳn trên nền tối của bảng), không dựa màu chữ của chỗ chứa
-    const tm = pairs.filter((m) => m[2] === "tong-mon");
-    expect(tm.map((m) => m[1])).toEqual(["🏯", "🏯"]);
-    expect(new Set(tm.map((m) => m[4]!.replace(/\s+/g, " ").trim())).size).toBe(1);
-    expect(tm[0]![4]).not.toMatch(/stroke|currentColor/);
-    expect(tm[0]![4]).toContain('fill="#f3ecda"');
-    expect(tm[0]![4]).toContain('fill="#6fb0c4"');
-    expect(html).toMatch(/<span class="sect-icon"\s*><span class="gd-cu">🏯<\/span/);
-    expect(html).toMatch(
-      /<span class="sib-badge"\s*><span class="gd-cu">🏯<\/span[\s\S]{0,900}?<\/svg>\s+TÔNG MÔN<\/span/,
     );
     // truyền âm: khung chat tự mờ còn 40 % (`#chat.idle`), nét vàng rỗng chìm vào cỏ (B đo 1,9 so với 2,85 của emoji) -> phải là KHỐI trắng đặc viền mực,
     // không dựa vào `currentColor` (đo thật: `quay-giao-dien.mjs --do-mo`)
