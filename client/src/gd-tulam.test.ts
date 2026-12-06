@@ -207,7 +207,12 @@ describe("gd-tulam.css", () => {
     // mọi cặp tĩnh là hình TRANG TRÍ (tên đã có ở chữ bên cạnh / nhãn của nút), TRỪ viên Linh thạch của quỹ tông môn: "Số dư quỹ tông môn: <số> 💎" không nêu
     // đơn vị ở đâu khác nên hình mang tên (G3b-2, A chốt ở #1932)
     const coNhan = pairs.filter((m) => !m[3]!.includes('aria-hidden="true"'));
-    expect(coNhan).toHaveLength(1);
+    // ... và ký hiệu truyền âm trong câu hướng dẫn chạm ("chạm 💬 để chat"): hình là thứ DUY NHẤT nói phải chạm vào đâu, ẩn nó thì câu đọc thành "chạm để chat"
+    // (quy tắc nhãn A chốt ở #1932 / thư lát 7)
+    expect(coNhan).toHaveLength(2);
+    expect(coNhan[1]![2]).toBe("truyen-am");
+    expect(coNhan[1]![3]).toMatch(/role="img"\s+aria-label="nút truyền âm"/);
+    expect(pairs.indexOf(coNhan[1]!)).toBe(pairs.map((m) => m[2]).lastIndexOf("truyen-am"));
     expect(coNhan[0]![2]).toBe("linh-thach");
     expect(coNhan[0]![3]).toMatch(/role="img"\s+aria-label="Linh thạch"/);
     expect(pairs.indexOf(coNhan[0]!)).toBe(pairs.findIndex((m) => m[2] === "tong-mon") + 1);
