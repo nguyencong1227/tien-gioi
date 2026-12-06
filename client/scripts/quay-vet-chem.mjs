@@ -2,7 +2,7 @@
 /**
  * Chụp VỆT CHÉM của đòn đánh thường trong Chrome thật (#1829, mẫu M3; A yêu cầu ở #1897: ảnh `Graphics` THẬT ở DPR 1 và 2, không phải bản mô phỏng Node, kèm số lệnh vẽ
  * và thời gian `fxSlash` trước / sau). Không cần server (`?duel=mock&debug=1`, phục vụ `client/dist` tĩnh). Mỗi DPR chụp HAI bản: `goc` (không tham số: hai cung trơn)
- * và `tulam` (`?fx=tulam`: lưỡi trăng khuyết của `gfx/fx/vet-chem.ts`).
+ * và `tulam` (`?fx=tulam`: lưỡi trăng khuyết của `gfx/fx/vet-chem.ts`); thêm một lượt DPR 1 ở bậc chất lượng Thấp (`-thap`).
  * Trong trang gọi ĐÚNG `sc.fxSlash(...)` của game (năm kiểu như tờ ảnh thử: chém phải trắng, chéo lên cam, xuống lục, chém trái lam, đòn quái đỏ 0,6 lần), rút chúng khỏi
  * `activeSlashes` để đứng yên ở khung đầu (không mờ, không phóng), hàng trên trên nền tối, hàng dưới trên nền đất thật của bản đồ. Rồi đo trong MỘT lượt chạy trong trang:
  * số lệnh trong `commandBuffer` của một vệt, thời gian gọi `fxSlash` (tia lửa tắt), và thời gian `sys.render` của cảnh khi có 300 vệt đứng yên.
@@ -132,13 +132,18 @@ try {
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: `try {
       localStorage.setItem('tg_newbie_guide_dismissed', '1');
-      localStorage.setItem('tg_quality', 'high');
+      localStorage.setItem('tg_quality', new URLSearchParams(location.search).get('bac') || 'high');
       localStorage.removeItem('tg_reduced_motion');
     } catch (e) {}`,
   });
 
   const results = {};
-  for (const dpr of [1, 2]) {
+  // [DPR, bậc chất lượng]: thêm bậc Thấp ở 1x theo góp ý của B ở #1897 (đòn của quái là thông tin để né: phải rõ cả ở bậc Thấp)
+  for (const [dpr, bac] of [
+    [1, "high"],
+    [2, "high"],
+    [1, "low"],
+  ]) {
     await send("Emulation.setDeviceMetricsOverride", {
       width: 1280,
       height: 720,
@@ -146,7 +151,7 @@ try {
       mobile: false,
     });
     for (const v of VARIANTS) {
-      await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1${v.query}` });
+      await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1&bac=${bac}${v.query}` });
       await until(
         "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__fx)",
       );
@@ -225,7 +230,7 @@ try {
           sc.playFxPoints = realFx;
           return JSON.stringify({ callUs, grew, renderBaseMs: base, render300Ms: with300 });
         };
-        return JSON.stringify({ zoom: z, canvas: [sc.game.canvas.width, sc.game.canvas.height], search: location.search, shape, clip, graphics: countG(), active: sc.activeSlashes.length });
+        return JSON.stringify({ zoom: z, canvas: [sc.game.canvas.width, sc.game.canvas.height], search: location.search, bac: localStorage.getItem('tg_quality'), shape, clip, graphics: countG(), active: sc.activeSlashes.length });
       })()`),
       );
       const c = info.clip;
@@ -233,12 +238,15 @@ try {
         format: "png",
         clip: { x: Math.max(0, c.x), y: Math.max(0, c.y), width: c.w, height: c.h, scale: 1 },
       });
-      const file = path.join(OUT, `vet-chem-dpr${dpr}-${v.name}.png`);
+      const file = path.join(
+        OUT,
+        `vet-chem-dpr${dpr}${bac === "low" ? "-thap" : ""}-${v.name}.png`,
+      );
       fs.writeFileSync(file, Buffer.from(shot.result.data, "base64"));
       const m = JSON.parse(await evalJs("window.__donVetChem()"));
-      results[`dpr${dpr}-${v.name}`] = { ...info.shape, ...m };
+      results[`dpr${dpr}-${bac}-${v.name}`] = { ...info.shape, ...m };
       console.log(
-        `DPR ${dpr} ${v.name}: zoom ${info.zoom}, canvas ${info.canvas.join("x")}, một vệt = ${info.shape.len} ô lệnh (${info.shape.fill} mảng tô, ${info.shape.stroke} nét); fxSlash ${m.callUs.toFixed(2)} µs / lần; vẽ cảnh ${m.renderBaseMs.toFixed(3)} ms -> ${m.render300Ms.toFixed(3)} ms với 300 vệt (${(((m.render300Ms - m.renderBaseMs) / 300) * 1000).toFixed(1)} µs / vệt / khung); Graphics thêm ngoài pool: ${m.grew} -> ${file}`,
+        `DPR ${dpr} bậc ${info.bac} ${v.name}: zoom ${info.zoom}, canvas ${info.canvas.join("x")}, một vệt = ${info.shape.len} ô lệnh (${info.shape.fill} mảng tô, ${info.shape.stroke} nét); fxSlash ${m.callUs.toFixed(2)} µs / lần; vẽ cảnh ${m.renderBaseMs.toFixed(3)} ms -> ${m.render300Ms.toFixed(3)} ms với 300 vệt (${(((m.render300Ms - m.renderBaseMs) / 300) * 1000).toFixed(1)} µs / vệt / khung); Graphics thêm ngoài pool: ${m.grew} -> ${file}`,
       );
       const want = v.name === "goc" ? [0, 2] : [1, 1];
       if (info.shape.fill !== want[0] || info.shape.stroke !== want[1]) {
