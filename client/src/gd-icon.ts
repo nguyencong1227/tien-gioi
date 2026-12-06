@@ -52,6 +52,21 @@ export const GD_ICONS = {
     emoji: "⚔",
     svg: '<g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M2.6 2.4l8.6 8.8M13.4 2.4l-8.6 8.8" stroke-width="1.7" /><path d="M9.3 13.1l3.8-3.9M6.7 13.1L2.9 9.2" stroke-width="1.5" /><path d="M11.7 11.7l2 2M4.3 11.7l-2 2" stroke-width="1.9" /></g>',
   },
+  // vương miện (G3a-3 lát 7): dấu đội trưởng trong bảng tổ đội. CÓ `label`: hình đứng một mình trước tên, không chữ nào cạnh nó nói "đội trưởng"
+  "vuong-mien": {
+    emoji: "👑",
+    label: "Đội trưởng",
+    svg:
+      NET +
+      '<path d="M2.6 11.6L1.8 4.9l3.5 2.9L8 3.1l2.7 4.7 3.5-2.9-.8 6.7z" fill="currentColor" stroke-width="1" /><path d="M2.9 13.9h10.2" stroke-width="1.5" /></g>',
+  },
+  // ổ khoá (G3a-3 lát 7): xuất thân chưa mở ở Hoàng Tuyền; luôn đi kèm chữ "Khóa" nên không mang nhãn
+  "o-khoa": {
+    emoji: "🔒",
+    svg:
+      NET +
+      '<path d="M3.5 7.5h9v6.2h-9z" fill="currentColor" stroke-width="1" /><path d="M5.5 7.3V5.3a2.5 2.5 0 0 1 5 0v2" stroke-width="1.5" /></g>',
+  },
 } as const;
 
 export type GdIconName = keyof typeof GD_ICONS;
@@ -67,9 +82,12 @@ export function gdIconHtml(name: GdIconName, mangNhan = false): string {
   return `<span class="gd-cu">${ico.emoji}</span><svg class="gd-moi gd-ico-${name}" viewBox="0 0 16 16" ${a11y} focusable="false">${ico.svg}</svg>`;
 }
 
-/** Thay nội dung của `el` bằng cặp emoji cũ / hình mới (dùng thay cho `el.textContent = emoji`). Hình đứng riêng luôn là trang trí. */
-export function setGdIcon(el: { innerHTML: string }, name: GdIconName): void {
-  el.innerHTML = gdIconHtml(name);
+/**
+ * Thay nội dung của `el` bằng cặp emoji cũ / hình mới (dùng thay cho `el.textContent = emoji`). Mặc định hình là trang trí (nút chứa nó đã có tên);
+ * `mangNhan` = true khi hình đứng riêng là thứ DUY NHẤT báo nghĩa (vương miện đội trưởng): hình mang `label` của khoá.
+ */
+export function setGdIcon(el: { innerHTML: string }, name: GdIconName, mangNhan = false): void {
+  el.innerHTML = gdIconHtml(name, mangNhan);
 }
 
 /** Phần tử nhận chữ kèm ký hiệu: đủ ba thao tác của `Element` mà `setGdText` dùng. */

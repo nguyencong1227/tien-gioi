@@ -495,6 +495,8 @@ describe("gd-tulam.css", () => {
       ["mat-nham", "🙈", "emoji,svg"],
       ["linh-thach", "💎", "emoji,label,svg"],
       ["kiem", "⚔", "emoji,svg"],
+      ["vuong-mien", "👑", "emoji,label,svg"],
+      ["o-khoa", "🔒", "emoji,svg"],
     ]);
     for (const name of Object.keys(GD_ICONS) as GdIconName[]) {
       const m = PAIR.exec(gdIconHtml(name))!;
@@ -559,12 +561,12 @@ describe("gd-tulam.css", () => {
     // đúng HAI nơi ghi HTML, cả hai chỉ nhận `gdIconHtml(name)`: không biến nào khác đi vào bộ phân tích HTML
     expect(src.match(/\.innerHTML = [^;]+;|\.insertAdjacentHTML\([^;]+;|outerHTML[^;]*;/g)).toEqual(
       [
-        ".innerHTML = gdIconHtml(name);",
+        ".innerHTML = gdIconHtml(name, mangNhan);",
         '.insertAdjacentHTML("beforeend", gdIconHtml(name, mangNhan));',
       ],
     );
     expect(src).toMatch(
-      /export function setGdIcon\(el: \{ innerHTML: string \}, name: GdIconName\): void \{\s*el\.innerHTML = gdIconHtml\(name\);\s*\}/,
+      /export function setGdIcon\(el: \{ innerHTML: string \}, name: GdIconName, mangNhan = false\): void \{\s*el\.innerHTML = gdIconHtml\(name, mangNhan\);\s*\}/,
     );
     // chỉ setGdText nhận chuỗi tự do, và chuỗi đó chỉ đi vào nút VĂN BẢN (textContent / append), không vào HTML
     const fns = src.match(/export function \w+\([^)]*\)/g)!;
@@ -738,6 +740,67 @@ describe("gd-tulam.css", () => {
     const qs = read("./qty-stepper.ts");
     expect(qs).toMatch(/setGdText\(\s*note,[^;]*"linh-thach",\s*\);/);
     expect(qs).not.toMatch(/note\.textContent =/);
+  });
+
+  it("G3a-3 (lát 7, mẫu): vương miện đội trưởng và ổ khoá xuất thân do mã dựng từ bảng; vương miện MANG NHÃN (hình đứng một mình), ổ khoá là trang trí (chữ Khóa đứng cạnh)", () => {
+    // vương miện: hình mang tên "Đội trưởng"; không gọi kèm nhãn thì vẫn là trang trí như mọi khoá
+    const vm = gdIconHtml("vuong-mien", true);
+    expect(vm).toContain('role="img" aria-label="Đội trưởng"');
+    expect(vm).not.toContain("aria-hidden");
+    expect(gdIconHtml("vuong-mien")).toContain('aria-hidden="true"');
+    expect(GD_ICONS["vuong-mien"].label).toBe("Đội trưởng");
+    // setGdIcon chuyển đúng cờ nhãn; mặc định (hai tham số) vẫn là trang trí: các chỗ gọi cũ không đổi nghĩa
+    const el = { innerHTML: "" };
+    setGdIcon(el, "vuong-mien", true);
+    expect(el.innerHTML).toBe(vm);
+    setGdIcon(el, "vuong-mien");
+    expect(el.innerHTML).toBe(gdIconHtml("vuong-mien"));
+    // ổ khoá không có nhãn: dù xin nhãn cũng chỉ là trang trí (chữ "Khóa" cạnh nó là tên)
+    expect("label" in GD_ICONS["o-khoa"]).toBe(false);
+    expect(gdIconHtml("o-khoa", true)).toBe(gdIconHtml("o-khoa"));
+    expect(gdIconHtml("o-khoa")).toContain('aria-hidden="true"');
+    // câu "🔒 Khóa": hình đi trước, chữ là nút văn bản; chữ của phần tử không đổi
+    const ops: [string, string][] = [];
+    const tag = {
+      set textContent(v: string | null) {
+        ops.push(["set", v ?? ""]);
+      },
+      append(v: string) {
+        ops.push(["text", v]);
+      },
+      insertAdjacentHTML(_pos: "beforeend", h: string) {
+        ops.push(["html", h]);
+      },
+    };
+    setGdText(tag, "🔒 Khóa", "o-khoa");
+    expect(ops).toEqual([
+      ["set", ""],
+      ["html", gdIconHtml("o-khoa")],
+      ["text", " Khóa"],
+    ]);
+    expect(ops.map((o) => o[1].replace(/<[^>]*>/g, "")).join("")).toBe("🔒 Khóa");
+    // hai hình khác nhau, mỗi hình có phần tô đặc (đọc được ở 11 px) và một nét phụ
+    for (const name of ["vuong-mien", "o-khoa"] as const) {
+      const svg = GD_ICONS[name].svg;
+      expect(svg.match(/<path /g), name).toHaveLength(2);
+      expect(svg, name).toMatch(
+        /^<g [^>]*><path d="[^"]+z" fill="currentColor" stroke-width="1" \/>/,
+      );
+      // mọi toạ độ nằm trong lưới 16x16
+      for (const n of svg.match(/-?\d*\.?\d+/g)!.map(Number))
+        expect(Math.abs(n), name).toBeLessThanOrEqual(16);
+    }
+    expect(GD_ICONS["vuong-mien"].svg).not.toBe(GD_ICONS["o-khoa"].svg);
+    // nối thật: hai nơi từng gán textContent nay đi qua bảng; emoji không còn được gán thẳng ở đó
+    const ui = read("./ui.ts");
+    expect(ui).toContain('setGdIcon(leaderIcon, "vuong-mien", true);');
+    expect(ui).not.toContain('leaderIcon.textContent = "👑"');
+    // title "Đội trưởng" (chú giải khi rê chuột) giữ nguyên và trùng nhãn của hình
+    expect(ui).toContain(`leaderIcon.title = "${GD_ICONS["vuong-mien"].label}";`);
+    const limbo = read("./panels/limbo.ts");
+    expect(limbo).toContain('setGdText(lockTag, "🔒 Khóa", "o-khoa");');
+    expect(limbo).not.toContain("lockTag.textContent");
+    expect(limbo).toContain('import { setGdText } from "../gd-icon";');
   });
 
   it("G4: ô túi đồ: ô trống nhận diện bằng lớp `empty` mà ui.ts / sect-tabs.ts bật, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {

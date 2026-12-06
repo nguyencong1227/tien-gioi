@@ -26,6 +26,7 @@ import {
 } from "@tien-gioi/shared";
 import { rebirthPlan, unlockPlan, unlockStillValid, type ConfirmSpec } from "../act-confirm";
 import { readableOn } from "../contrast";
+import { setGdText } from "../gd-icon";
 import {
   ENGRAVE_CHECKED_BG,
   clampEngrave,
@@ -271,7 +272,7 @@ function renderLimboOriginsImpl() {
     if (!isAvailable) {
       const lockTag = document.createElement("span");
       lockTag.className = "origin-card-cost";
-      lockTag.textContent = "🔒 Khóa";
+      setGdText(lockTag, "🔒 Khóa", "o-khoa");
       nameRow.append(lockTag);
     }
     card.append(nameRow);
