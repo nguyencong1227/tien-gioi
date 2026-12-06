@@ -1001,4 +1001,101 @@ describe("gd-tulam.css", () => {
       /export interface ToastMsg \{\s*text: string;\s*tone\?: "good" \| "bad" \| "info";\s*\}/,
     );
   });
+
+  it("G6 (mẫu 2): hộp thoại NPC chỉ nhận góc + nét kép + tám nét góc ke nằm trong lề hẹp nhất; không lớp nào phủ vùng chữ; nền, viền, bố cục và ba trạng thái nút vẫn của style.css", () => {
+    const dlg = rules.filter((r) => r.selectors.some((x) => x.includes("#dialog-modal")));
+    // cùng MỘT hộp ở máy tính lẫn điện thoại: không luật nào chia theo data-form / data-input
+    expect(dlg.map((r) => r.selectors)).toEqual([
+      ["html.gd-tulam #dialog-modal"],
+      ["html.gd-tulam #dialog-modal > .dlg-head"],
+      ["html.gd-tulam #dialog-modal .dlg-npc-art"],
+      ["html.gd-tulam #dialog-modal .dlg-badge"],
+      ["html.gd-tulam #dialog-modal .dlg-opt-btn"],
+    ]);
+    const [hop, dau, anh, the, nut] = dlg.map((r) => new Map(r.decls)) as [
+      Map<string, string>,
+      Map<string, string>,
+      Map<string, string>,
+      Map<string, string>,
+      Map<string, string>,
+    ];
+    // hộp: không đè `background` / `background-color` / `border*` (nền 96 % và viền vàng của style.css giữ nguyên)
+    expect([...hop.keys()]).toEqual([
+      "border-radius",
+      "box-shadow",
+      "background-image",
+      "background-repeat",
+      "background-size",
+      "background-position",
+    ]);
+    const khung = new Map(
+      rules.find((r) => r.selectors.some((x) => x.includes(".modal-box:not(#settings-modal)")))!
+        .decls,
+    );
+    expect(hop.get("border-radius")).toBe(khung.get("border-radius"));
+    // cùng nét kép với khung bảng G2; bóng ngoài giữ đúng bóng của style.css
+    const base = read("./style.css");
+    const goc =
+      /#dialog-modal \{[^}]*?padding: (\d+)px (\d+)px;[^}]*?background: (rgba\([^)]*\));\s*border: 1px solid var\(--gold\);[^}]*?box-shadow: ([^;]+);/.exec(
+        base,
+      )!;
+    expect(hop.get("box-shadow")).toBe(
+      `inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(201, 162, 74, 0.22), ${goc[4]}`,
+    );
+    expect(
+      khung
+        .get("box-shadow")!
+        .startsWith(
+          "inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(201, 162, 74, 0.22), ",
+        ),
+    ).toBe(true);
+    // lớp nền: ĐÚNG tám nét góc cùng màu vàng của góc ke G2, không lớp nào khác (không lớp sáng phủ vùng chữ)
+    const net = "linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9))";
+    expect(hop.get("background-image")).toBe(Array(8).fill(net).join(", "));
+    expect(khung.get("background-image")!.startsWith(Array(8).fill(net).join(", "))).toBe(true);
+    expect(hop.get("background-repeat")).toBe("no-repeat");
+    const kichCo = hop.get("background-size")!.split(", ");
+    const viTri = hop.get("background-position")!.split(", ");
+    expect(kichCo).toHaveLength(8);
+    expect(viTri).toHaveLength(8);
+    // mỗi góc một nét ngang + một nét dọc cùng điểm neo; bốn góc khác nhau
+    const neo = new Set<string>();
+    let xa = 0;
+    for (let i = 0; i < 8; i += 2) {
+      const ngang = /^(\d+)px (\d+)px$/.exec(kichCo[i]!)!;
+      const doc = /^(\d+)px (\d+)px$/.exec(kichCo[i + 1]!)!;
+      expect([ngang[1], ngang[2]]).toEqual([doc[2], doc[1]]);
+      expect(viTri[i]).toBe(viTri[i + 1]);
+      const p = /^(left|right) (\d+)px (top|bottom) (\d+)px$/.exec(viTri[i]!)!;
+      expect(p[2]).toBe(p[4]);
+      neo.add(`${p[1]} ${p[3]}`);
+      // mép trong của nét (bề DÀY, phía hướng vào nội dung) tính từ mép lề
+      xa = Math.max(xa, Number(p[2]) + Number(ngang[2]));
+    }
+    expect(neo.size).toBe(4);
+    // lề hẹp nhất của hộp trong style.css (kể cả hai khối @media): nét góc phải kết thúc trước nội dung ít nhất 3 px (A chốt ở #1935)
+    const le = [...base.matchAll(/#dialog-modal \{[^}]*?padding: (\d+)px (\d+)px;/g)].flatMap(
+      (m) => [Number(m[1]), Number(m[2])],
+    );
+    expect(le.length).toBeGreaterThanOrEqual(6);
+    expect(xa + 3).toBeLessThanOrEqual(Math.min(...le));
+    // hộp không tự cuộn (chữ cuộn trong .dlg-scroll): không thanh cuộn nào che góc ke
+    expect(base).toMatch(/#dialog-modal \{[^}]*overflow: hidden;\s*\}/);
+    // tên NPC: cùng nét bút với tiêu đề bảng G2
+    const tieuDe = rules.find((r) => r.selectors.includes("html.gd-tulam .modal-box > header"))!;
+    expect([...dau]).toEqual(tieuDe.decls);
+    // chân dung / thẻ / nút: chỉ góc + bóng (bóng không chiếm chỗ); nền, viền, màu chữ, độ mờ không bị đè
+    for (const m of [anh, the, nut]) expect([...m.keys()]).toEqual(["border-radius", "box-shadow"]);
+    // chân dung: bóng NGOÀI đúng 1 px (không chạm góc ke ở lề 8 px); thẻ và nút: bóng TRONG (không tràn ra ngoài hộp của chúng)
+    expect(anh.get("box-shadow")).toBe("0 0 0 1px rgba(0, 0, 0, 0.9)");
+    expect(the.get("box-shadow")!.startsWith("inset ")).toBe(true);
+    expect(nut.get("box-shadow")).toBe("inset 0 0 0 1px rgba(0, 0, 0, 0.55)");
+    // vòng tiêu điểm của nút là `outline` (style.css), không phải box-shadow: luật trên không nuốt mất nó
+    expect(base).toMatch(/\.dlg-opt-btn:focus-visible,[^{]*\{\s*outline: 2px solid #ffe08a;/);
+    // nối thật: hộp trong index.html đúng id + lớp con mà luật nhắm tới
+    const html = read("../index.html");
+    expect(html).toMatch(/id="dialog-modal"\s+class="panel"/);
+    expect(html).toMatch(/<header class="dlg-head">/);
+    expect(read("./ui.ts")).toContain('btn.className = "dlg-opt-btn";');
+  });
 });
