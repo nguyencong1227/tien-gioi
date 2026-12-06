@@ -13,7 +13,7 @@
 // Đo lại khi một kịch bản đổi chi phí đáng kể (> 30 s); lệch nhỏ không cần vì chia theo chi phí chịu được sai số cỡ chục phần trăm.
 export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:social-shell": 335,
-  "e2e:sect-confirm": 208,
+  "e2e:sect-confirm": 270, // ước: 208 s ở CI + khung 568x320 + khối thành viên / giải tán (B, 06/12; đo cục bộ 198 s); thay bằng số đo CI của nightly kế
   "e2e:ambush": 200, // ước (chưa có số đo CI đầy đủ)
   "e2e:sect-hall": 200,
   "e2e:inv-select": 191,

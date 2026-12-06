@@ -1003,6 +1003,8 @@ async function main() {
     await press(ta, "sect-tab-btn-overview");
     await press(ta, "sect-btn-disband");
     await ta.waitFor(visible("sect-disband-confirm"), "ô xác nhận giải tán");
+    // Người thật đọc hộp rồi mới bấm: nút Xác nhận có `disbandGuard` (cửa sổ chống click ma ACT_CONFIRM_GUARD_MS sau khi hộp mở, #1933) nên bấm NGAY là bị bỏ qua
+    await sleep(ACT_CONFIRM_GUARD_MS + 150);
     await press(ta, "sect-btn-disband-confirm");
     await ta.waitFor(
       `/rút hết|Linh thạch/.test(document.getElementById('toast')?.textContent || '')`,
@@ -1017,8 +1019,12 @@ async function main() {
       "kho rỗng",
     );
     await press(ta, "sect-tab-btn-overview");
+    // nút "Giải tán tông môn" bỏ click ma ACT_CONFIRM_GUARD_MS sau khi hộp vừa ĐÓNG (`ignoreAfterClose`): cả chuỗi rút kho ở trên chạy nhanh hơn thế (kịch bản không có ngón tay), nên chờ như người thật
+    await sleep(ACT_CONFIRM_GUARD_MS + 150);
     await press(ta, "sect-btn-disband");
     await ta.waitFor(visible("sect-disband-confirm"), "ô xác nhận giải tán lần hai");
+    // Người thật đọc hộp rồi mới bấm: nút Xác nhận có `disbandGuard` (cửa sổ chống click ma ACT_CONFIRM_GUARD_MS sau khi hộp mở, #1933) nên bấm NGAY là bị bỏ qua
+    await sleep(ACT_CONFIRM_GUARD_MS + 150);
     await press(ta, "sect-btn-disband-confirm");
     await ta.waitFor(visible("sect-view-none"), "A về màn lập sau khi giải tán");
     if (sectFiles().length !== 0) throw new Error("Tệp tông môn phải bị xoá");

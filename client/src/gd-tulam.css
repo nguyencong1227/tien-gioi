@@ -379,3 +379,76 @@ html.gd-tulam #toast p.good {
 html.gd-tulam #toast p.bad {
   --gd-vach: currentColor;
 }
+
+/* --- G6 (mẫu 2): hộp thoại NPC `#dialog-modal` (hộp đáy màn, CÙNG một hộp ở máy tính lẫn điện thoại nên luật không chia theo `data-form`; cùng chỗ, cùng cỡ,
+   cùng nền `rgba(24, 21, 18, 0.96)` và viền vàng 1 px của style.css) --- */
+
+/* khung cùng ngôn ngữ với bảng G2: góc 3 px, nét kép mực / vàng, bốn góc ke vàng. KHÔNG có lớp sáng nào phủ vùng chữ (bài học tương phản của thông báo nổi):
+   lớp nền chỉ gồm tám nét góc, nằm trong lề của hộp (lề hẹp nhất 8 px ở điện thoại ngang; nét góc ôm sát nét kép, kết thúc ở 5 px: bản thử đặt ở 5 px / dài 16 px gần chạm chân dung và nút cuối ở điện thoại). Hộp không tự cuộn (chữ cuộn trong
+   `.dlg-scroll`) nên không có thanh cuộn nào che góc ke */
+html.gd-tulam #dialog-modal {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 3px rgba(201, 162, 74, 0.22),
+    0 12px 36px rgba(0, 0, 0, 0.85);
+  background-image:
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9));
+  background-repeat: no-repeat;
+  background-size:
+    12px 2px,
+    2px 12px,
+    12px 2px,
+    2px 12px,
+    12px 2px,
+    2px 12px,
+    12px 2px,
+    2px 12px;
+  background-position:
+    left 3px top 3px,
+    left 3px top 3px,
+    right 3px top 3px,
+    right 3px top 3px,
+    left 3px bottom 3px,
+    left 3px bottom 3px,
+    right 3px bottom 3px,
+    right 3px bottom 3px;
+}
+
+/* vạch dưới tên NPC kiểu nét bút như tiêu đề bảng G2 (đè lên đường kẻ 1 px sẵn có) */
+html.gd-tulam #dialog-modal > .dlg-head {
+  background-image: linear-gradient(
+    90deg,
+    rgba(201, 162, 74, 0.95) 0,
+    rgba(201, 162, 74, 0.95) 36px,
+    rgba(201, 162, 74, 0) 62%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  background-position: left bottom;
+}
+
+/* chân dung: góc 3 px + MỘT nét mực bên ngoài viền sẵn có (bóng ngoài không chiếm chỗ: tên và thẻ chức danh không xê dịch; chỉ 1 px để không chạm góc ke) */
+html.gd-tulam #dialog-modal .dlg-npc-art {
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9);
+}
+
+/* thẻ chức danh: góc 2 px + nét vàng mảnh bên trong (nền và màu chữ giữ nguyên) */
+html.gd-tulam #dialog-modal .dlg-badge {
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.35);
+}
+
+/* nút lựa chọn: góc 3 px + nét mực bên trong viền vàng (thành nét kép); nền, viền và độ mờ của ba trạng thái (thường / `primary` son / khoá nét đứt) vẫn của style.css */
+html.gd-tulam #dialog-modal .dlg-opt-btn {
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
