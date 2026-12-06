@@ -174,6 +174,82 @@ html.gd-tulam .gd-moi {
   display: inline-block;
 }
 
+/* --- G4: ô túi đồ (cùng cỡ, cùng lề; viền theo độ hiếm vẫn do mã đặt qua `border-color` nội tuyến) --- */
+
+/* mọi ô: góc vuông hơn cho hợp khung bảng (G2), nét mực sát trong viền, và quầng màu độ hiếm hắt từ đáy ô. Quầng chỉ có ở ô mang dấu độ hiếm
+   (`data-rbadge`: từ bậc có dấu trở lên); bậc thấp nhất và ô trống không có biến nên quầng trong suốt (màu bậc thấp nhất gần trắng: quầng thành một vệt xám sau
+   số lượng) */
+html.gd-tulam .inv-slot {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    inset 0 -12px 12px -10px var(--gd-quang, transparent);
+}
+
+/* `--rar` do rarity.ts đặt cùng lúc với viền và dấu */
+html.gd-tulam .inv-slot[data-rbadge] {
+  --gd-quang: var(--rar);
+}
+
+/* ô TRỐNG: chỉ bỏ "vòng tròn" (bóng trong của chỗ để hình) để lưới trống không thành một bảng chấm. NỀN GIỮ NGUYÊN của style.css: bản nháp đầu đặt nền giấy
+   4,5 % làm 18 ô trống của túi người mới SÁNG hơn 6 ô có đồ, mắt bị kéo về phần trống (B chọn ở #1919); ô trống không được sáng hơn ô có đồ.
+   Nhận ô trống bằng LỚP `empty` (ui.ts + sect-tabs.ts bật / tắt, #1924), không buộc vào chữ tiếng Việt của aria-label */
+
+html.gd-tulam .inv-slot.empty .slot-icon {
+  box-shadow: none;
+}
+
+/* ô ĐANG CHỌN: giữ vòng sáng của style.css, thêm bốn góc sáng (như góc ke của khung bảng) */
+html.gd-tulam .inv-slot.selected {
+  box-shadow:
+    0 0 0 2px rgba(255, 224, 138, 1),
+    0 0 12px rgba(255, 224, 138, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    inset 0 -12px 12px -10px var(--gd-quang, transparent);
+  background-image:
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95));
+  background-repeat: no-repeat;
+  background-size:
+    7px 2px,
+    2px 7px,
+    7px 2px,
+    2px 7px,
+    7px 2px,
+    2px 7px,
+    7px 2px,
+    2px 7px;
+  background-position:
+    left 2px top 2px,
+    left 2px top 2px,
+    right 2px top 2px,
+    right 2px top 2px,
+    left 2px bottom 2px,
+    left 2px bottom 2px,
+    right 2px bottom 2px,
+    right 2px bottom 2px;
+}
+
+/* ô đang chọn CÓ dấu độ hiếm (◆ ★ nằm đúng góc trên-trái, `style.css` `.inv-slot[data-rbadge]::before`): chỉ vẽ BA góc, dấu đóng vai góc thứ tư.
+   Hai lớp đầu của `background-image` là góc trên-trái: thu về 0 (A chốt ở #1919) */
+html.gd-tulam .inv-slot.selected[data-rbadge] {
+  background-size:
+    0 0,
+    0 0,
+    7px 2px,
+    2px 7px,
+    7px 2px,
+    2px 7px,
+    7px 2px,
+    2px 7px;
+}
+
 /* --- G5: ô đan dược + ô chiêu + nút hành động: cùng MỘT kiểu viền; hồi chiêu rõ hơn (cùng cỡ, cùng chỗ: vùng chạm không đổi) --- */
 
 /* kiểu viền chung: nét mực sát trong viền vàng sẵn có + nét vàng mảnh bên trong (nét kép như khung bảng G2), lớp sáng nhạt từ đỉnh. Nền / màu viền của từng
