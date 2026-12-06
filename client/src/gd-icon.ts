@@ -41,7 +41,7 @@ export const GD_ICONS = {
       '<path d="M1.6 6.8c1.7 2.5 3.9 3.7 6.4 3.7s4.7-1.2 6.4-3.7" stroke-width="1.4" /><path d="M4.1 9.9l-1 1.9M8 10.7v2.1M11.9 9.9l1 1.9" stroke-width="1.2" /></g>',
   },
   // Linh thạch (G3a): viên đá lam có vạch cắt, màu riêng của tiền tệ (không theo màu chữ). CÓ `label`: ở nhãn giá hình là ĐƠN VỊ ("Mua (12 💎)"), emoji cũ bị ẩn
-  // khi bật bản tự làm nên hình phải tự mang nghĩa cho trình đọc màn hình
+  // khi bật bản tự làm nên hình phải tự mang nghĩa cho trình đọc màn hình (xem `mangNhan` của gdIconHtml / setGdText)
   "linh-thach": {
     emoji: "💎",
     label: "Linh thạch",
@@ -56,14 +56,18 @@ export const GD_ICONS = {
 
 export type GdIconName = keyof typeof GD_ICONS;
 
-/** Hàm thuần: mã HTML của cặp emoji cũ / hình mới của MỘT khoá trong bảng. Khoá có `label` thì hình là `role="img"` mang tên đó, không thì hình trang trí. */
-export function gdIconHtml(name: GdIconName): string {
+/**
+ * Hàm thuần: mã HTML của cặp emoji cũ / hình mới của MỘT khoá trong bảng. Mặc định hình là TRANG TRÍ (`aria-hidden`): tên do chỗ chứa hoặc chữ bên cạnh đảm
+ * nhận. `mangNhan` = true (chỉ có tác dụng với khoá có `label`): hình là `role="img"` mang tên đó, dùng khi hình là thứ DUY NHẤT báo đơn vị ("Mua (12 💎)").
+ */
+export function gdIconHtml(name: GdIconName, mangNhan = false): string {
   const ico = GD_ICONS[name];
-  const a11y = "label" in ico ? `role="img" aria-label="${ico.label}"` : 'aria-hidden="true"';
+  const a11y =
+    mangNhan && "label" in ico ? `role="img" aria-label="${ico.label}"` : 'aria-hidden="true"';
   return `<span class="gd-cu">${ico.emoji}</span><svg class="gd-moi gd-ico-${name}" viewBox="0 0 16 16" ${a11y} focusable="false">${ico.svg}</svg>`;
 }
 
-/** Thay nội dung của `el` bằng cặp emoji cũ / hình mới (dùng thay cho `el.textContent = emoji`). */
+/** Thay nội dung của `el` bằng cặp emoji cũ / hình mới (dùng thay cho `el.textContent = emoji`). Hình đứng riêng luôn là trang trí. */
 export function setGdIcon(el: { innerHTML: string }, name: GdIconName): void {
   el.innerHTML = gdIconHtml(name);
 }
@@ -78,12 +82,15 @@ export interface GdTextTarget {
 /**
  * Ghi câu có ký hiệu (vd `Mua (12 💎)`) vào `el` thay cho `el.textContent = text`. Chữ / số ĐỘNG đi vào bằng `textContent` / `append` (nút văn bản, KHÔNG qua bộ
  * phân tích HTML); chỉ mỗi chỗ emoji của khoá `name` trong câu được thay bằng cặp cũ / mới dựng từ bảng hằng. `textContent` của `el` sau khi ghi == `text`.
+ * Hình mang tên đơn vị cho trình đọc màn hình CHỈ KHI câu không tự nêu tên đó ("+350 Linh thạch 💎" đã nêu: hình là trang trí, khỏi đọc trùng).
  */
 export function setGdText(el: GdTextTarget, text: string, name: GdIconName): void {
-  const parts = text.split(GD_ICONS[name].emoji);
+  const ico = GD_ICONS[name];
+  const mangNhan = "label" in ico && !text.includes(ico.label);
+  const parts = text.split(ico.emoji);
   el.textContent = parts[0]!;
   for (let i = 1; i < parts.length; i++) {
-    el.insertAdjacentHTML("beforeend", gdIconHtml(name));
+    el.insertAdjacentHTML("beforeend", gdIconHtml(name, mangNhan));
     if (parts[i]) el.append(parts[i]!);
   }
 }

@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compositeOver, contrast, parseHex } from "./contrast";
 import { applyGdVariant, GD_TU_LAM_CLASS, parseGdTuLam } from "./gd-variant";
+import { CURRENCY_NAME } from "@tien-gioi/shared";
 import { GD_ICONS, gdIconHtml, setGdIcon, setGdText, type GdIconName } from "./gd-icon";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -190,10 +191,16 @@ describe("gd-tulam.css", () => {
     for (const m of pairs) {
       expect(m[1]!.trim().length).toBeGreaterThan(0);
       expect(m[3]).toContain('viewBox="0 0 16 16"');
-      expect(m[3]).toContain('aria-hidden="true"');
       expect(m[3]).toContain('focusable="false"');
       expect(m[4]).not.toMatch(/<text|<image|<use|<script|<style|href|url\(|<a\b/);
     }
+    // mọi cặp tĩnh là hình TRANG TRÍ (tên đã có ở chữ bên cạnh / nhãn của nút), TRỪ viên Linh thạch của quỹ tông môn: "Số dư quỹ tông môn: <số> 💎" không nêu
+    // đơn vị ở đâu khác nên hình mang tên (G3b-2, A chốt ở #1932)
+    const coNhan = pairs.filter((m) => !m[3]!.includes('aria-hidden="true"'));
+    expect(coNhan).toHaveLength(1);
+    expect(coNhan[0]![2]).toBe("linh-thach");
+    expect(coNhan[0]![3]).toMatch(/role="img"\s+aria-label="Linh thạch"/);
+    expect(pairs.indexOf(coNhan[0]!)).toBe(pairs.findIndex((m) => m[2] === "tong-mon") + 1);
     // nút menu màn hẹp (☰, G3a-2): ba vệt bút TÔ ĐẶC theo màu chữ của nút (như ký tự cũ), không nét rỗng; nằm trong đúng phần tử `aria-hidden` cũ của nút
     const menu = pairs.find((m) => m[2] === "menu")!;
     expect(menu[1]).toBe("☰");
@@ -404,7 +411,7 @@ describe("gd-tulam.css", () => {
       "${ico.svg}",
     ]);
     expect(src).toMatch(
-      /export function gdIconHtml\(name: GdIconName\): string \{\s*const ico = GD_ICONS\[name\];\s*const a11y =\s*"label" in ico \? `role="img" aria-label="\$\{ico\.label\}"` : 'aria-hidden="true"';\s*return `[^`]*`;\s*\}/,
+      /export function gdIconHtml\(name: GdIconName, mangNhan = false\): string \{\s*const ico = GD_ICONS\[name\];\s*const a11y =\s*mangNhan && "label" in ico \? `role="img" aria-label="\$\{ico\.label\}"` : 'aria-hidden="true"';\s*return `[^`]*`;\s*\}/,
     );
     // khoá là hợp các khoá của bảng (không phải string): không truyền được chuỗi động
     expect(src).toContain("export type GdIconName = keyof typeof GD_ICONS;");
@@ -418,7 +425,10 @@ describe("gd-tulam.css", () => {
     ).toMatch(/^[\s{}:,+]*$/);
     // đúng HAI nơi ghi HTML, cả hai chỉ nhận `gdIconHtml(name)`: không biến nào khác đi vào bộ phân tích HTML
     expect(src.match(/\.innerHTML = [^;]+;|\.insertAdjacentHTML\([^;]+;|outerHTML[^;]*;/g)).toEqual(
-      [".innerHTML = gdIconHtml(name);", '.insertAdjacentHTML("beforeend", gdIconHtml(name));'],
+      [
+        ".innerHTML = gdIconHtml(name);",
+        '.insertAdjacentHTML("beforeend", gdIconHtml(name, mangNhan));',
+      ],
     );
     expect(src).toMatch(
       /export function setGdIcon\(el: \{ innerHTML: string \}, name: GdIconName\): void \{\s*el\.innerHTML = gdIconHtml\(name\);\s*\}/,
@@ -430,8 +440,12 @@ describe("gd-tulam.css", () => {
     ]);
     const body = /export function setGdText[^{]*\{([\s\S]*?)\n\}/.exec(src)![1]!;
     expect(body.replace(/\s+/g, " ").trim()).toBe(
-      'const parts = text.split(GD_ICONS[name].emoji); el.textContent = parts[0]!; for (let i = 1; i < parts.length; i++) { el.insertAdjacentHTML("beforeend", gdIconHtml(name)); if (parts[i]) el.append(parts[i]!); }',
+      'const ico = GD_ICONS[name]; const mangNhan = "label" in ico && !text.includes(ico.label); const parts = text.split(ico.emoji); el.textContent = parts[0]!; for (let i = 1; i < parts.length; i++) { el.insertAdjacentHTML("beforeend", gdIconHtml(name, mangNhan)); if (parts[i]) el.append(parts[i]!); }',
     );
+    // `mangNhan` là BOOLEAN (mặc định false), không phải chuỗi; tên đơn vị chỉ nằm ở MỘT nơi: bảng
+    expect(src).toContain("gdIconHtml(name: GdIconName, mangNhan = false)");
+    expect(src.match(/Linh thạch/g)).toHaveLength(1);
+    expect(src).toContain('label: "Linh thạch",');
   });
 
   it("G3b-2: Linh thạch trong câu có số và ấn thách đấu: số / chữ là nút văn bản, ký hiệu là cặp từ bảng; chữ của phần tử không đổi; hình ở nhãn giá mang tên đơn vị", () => {
@@ -456,7 +470,10 @@ describe("gd-tulam.css", () => {
         },
       };
     };
-    const lt = gdIconHtml("linh-thach");
+    // `lt`: hình MANG TÊN đơn vị (câu chỉ có hình báo đơn vị); `tt`: hình trang trí (câu đã nêu "Linh thạch": gắn tên nữa là trình đọc màn hình đọc trùng)
+    const lt = gdIconHtml("linh-thach", true);
+    const tt = gdIconHtml("linh-thach");
+    expect(lt).not.toBe(tt);
     for (const [cau, mong] of [
       [
         "Mua (12 💎)",
@@ -482,11 +499,34 @@ describe("gd-tulam.css", () => {
         ],
       ],
       [
+        "Thu mua: 6 💎 / cái",
+        [
+          ["text", "Thu mua: 6 "],
+          ["html", lt],
+          ["text", " / cái"],
+        ],
+      ],
+      [
+        "Bán (+6 💎)",
+        [
+          ["text", "Bán (+6 "],
+          ["html", lt],
+          ["text", ")"],
+        ],
+      ],
+      [
         "Tổng 1.200 💎, ví còn 964.",
         [
           ["text", "Tổng 1.200 "],
           ["html", lt],
           ["text", ", ví còn 964."],
+        ],
+      ],
+      [
+        "+350 Linh thạch 💎",
+        [
+          ["text", "+350 Linh thạch "],
+          ["html", tt],
         ],
       ],
       ["Không thể bán", [["text", "Không thể bán"]]],
@@ -514,11 +554,22 @@ describe("gd-tulam.css", () => {
       ["text", "<img src=x onerror=1> 5 "],
       ["html", lt],
     ]);
-    // hình Linh thạch là ĐƠN VỊ của giá: mang tên, không aria-hidden (emoji cũ bị ẩn khi bật bản tự làm); kiếm chéo là trang trí
+    // hình mang tên: `role="img"` + tên, không aria-hidden (emoji cũ bị ẩn khi bật bản tự làm). Mặc định và mọi hình ĐỨNG RIÊNG (setGdIcon) là trang trí; khoá
+    // không có `label` (kiếm chéo) thì xin mang tên cũng vẫn là trang trí
     expect(lt).toContain('role="img" aria-label="Linh thạch"');
     expect(lt).not.toContain("aria-hidden");
+    expect(tt).toContain('aria-hidden="true"');
+    expect(tt).not.toMatch(/role=|aria-label/);
+    expect(gdIconHtml("kiem", true)).toBe(gdIconHtml("kiem"));
     expect(gdIconHtml("kiem")).toContain('aria-hidden="true"');
-    expect(gdIconHtml("kiem")).not.toContain("role=");
+    const dung = { innerHTML: "" };
+    setGdIcon(dung, "linh-thach");
+    expect(dung.innerHTML).toBe(tt);
+    // tên trong bảng == tên tiền tệ của game; câu thưởng (bí cảnh, trả nhiệm vụ) tự nêu tên đó -> hình ở các chỗ ấy là trang trí
+    expect(GD_ICONS["linh-thach"].label).toBe(CURRENCY_NAME);
+    expect(read("./quest-reward-view.ts")).toContain(
+      'lines.push({ kind: "coin", text: `+${fmt(msg.coin)} ${CURRENCY_NAME}` });',
+    );
     // hình trong bảng == hình tĩnh G3a / G3a-2 của index.html: tiền tệ và kiếm không hiện hai kiểu
     const norm = (x: string) =>
       x
@@ -534,6 +585,12 @@ describe("gd-tulam.css", () => {
       expect(flat.split(`focusable="false">${norm(GD_ICONS[name].svg)}</svg>`), name).toHaveLength(
         n + 1,
       );
+    // bản tĩnh khớp ĐÚNG cặp của bảng: quỹ tông môn = cặp mang tên, ba chỗ còn lại (HUD, bảng nhân vật, cửa hàng) = cặp trang trí
+    expect(flat.split(norm(lt)), "cặp mang tên").toHaveLength(2);
+    expect(flat.split(norm(tt)), "cặp trang trí").toHaveLength(4);
+    expect(flat).toMatch(
+      /Số dư quỹ tông môn:<\/small><div class="sect-treasury-amount"><span class="coin-gem"><span class="gd-cu">💎<\/span><svg class="gd-moi gd-ico-linh-thach" viewBox="0 0 16 16" role="img" aria-label="Linh thạch"/,
+    );
     // nối thật: không còn chỗ nào trong ui.ts gán thẳng chuỗi có 💎 / ⚔ vào textContent
     const ui = read("./ui.ts");
     expect(ui).not.toMatch(/textContent =[^;]*[💎⚔]/u);
