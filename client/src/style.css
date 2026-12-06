@@ -2526,6 +2526,10 @@ html[data-input="touch"] #skill-slots .sk.slot .keycap {
 @media (pointer: fine) and (min-width: 641px) and (min-height: 620px) {
   html:not([data-input="touch"]) #gain-feed {
     bottom: calc(max(14px, env(safe-area-inset-bottom)) + 234px);
+    /* Sau khi nâng lên, cột thông báo nằm CÙNG dải dọc với hai nút Nói / Cổng (#1895: đáy +246 / +322 px, cách mép phải 168 px, rộng 66): thông báo canh phải dài hơn 168 px
+       (tên đồ >= 17 ký tự, 64 / 236 món; đo 06/12 ở 1280 / 1366 / 1920: "+1 Thương Hồi Linh Đan" rộng 186 px) tràn 18 px qua mép phải của nút. Trần 160 = 168 - khe 8
+       (cả hai neo cùng lề phải nên khe giữ nguyên ở mọi cỡ); tên dài tự xuống dòng thay vì cắt (vẫn đọc được đủ tên). */
+    max-width: 160px;
   }
 }
 .gain-item {
