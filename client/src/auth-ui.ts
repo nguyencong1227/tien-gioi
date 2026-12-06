@@ -21,6 +21,7 @@ import {
 import { genderPickHtml, readPendingGender, writePendingGender } from "./gender-pick";
 import { browserPreviewDeps, fillGenderPreviews } from "./gender-preview";
 import { xianxiaMaleEnabled } from "./gfx/body-pack";
+import { setGdIcon } from "./gd-icon";
 
 export type AuthView =
   "login" | "register" | "recovery" | "character" | "claim" | "forgot" | "legacy";
@@ -113,7 +114,7 @@ function setupPasswordToggle(inputEl: HTMLInputElement, toggleBtn: HTMLButtonEle
   toggleBtn.addEventListener("click", () => {
     const isPass = inputEl.type === "password";
     inputEl.type = isPass ? "text" : "password";
-    toggleBtn.textContent = isPass ? "🙈" : "👁";
+    setGdIcon(toggleBtn, isPass ? "mat-nham" : "mat");
   });
 }
 

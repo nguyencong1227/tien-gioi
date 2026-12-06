@@ -2,6 +2,7 @@
 // Có: ô gõ số (`inputmode="numeric"`: điện thoại hiện bàn phím số), nút − / +, nút nhanh ×10 / ×100, nút Tối đa (kẹp theo giới hạn do nơi dùng đặt),
 // giữ nút −/+ thì tăng / giảm nhanh dần, chữ xem trước kết quả, Enter = xác nhận, Esc = huỷ. Chỉ `createElement` + `textContent` (không `innerHTML`).
 // Phần logic thuần (đọc chữ, kẹp, nhịp giữ) ở `qty-input.ts`. Server vẫn kiểm số lượng: ô này chỉ giúp người chơi thấy trước điều sẽ được gửi.
+import { setGdText } from "./gd-icon";
 import {
   QTY_HOLD_DELAY_MS,
   applyHold,
@@ -123,7 +124,13 @@ export function createQtyStepper(opts: QtyStepperOptions): QtyStepper {
     input.disabled = max < 1;
     if (invalid) input.setAttribute("aria-invalid", "true");
     else input.removeAttribute("aria-invalid");
-    note.textContent = errNote || (qty !== null && opts.preview ? opts.preview(qty) : "");
+    // dòng xem trước của cửa hàng có ký hiệu Linh thạch ("Tổng 36 💎, ví còn 964."): chữ / số vẫn là nút văn bản, chỉ ký hiệu thành cặp cũ / mới (G3b-2);
+    // câu không có ký hiệu thì y như gán textContent
+    setGdText(
+      note,
+      errNote || (qty !== null && opts.preview ? opts.preview(qty) : ""),
+      "linh-thach",
+    );
     note.classList.toggle("bad", invalid || (max < 1 && errNote !== ""));
   };
 
