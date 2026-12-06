@@ -1071,6 +1071,8 @@ describe("gd-tulam.css", () => {
       neo.add(`${p[1]} ${p[3]}`);
       // mép trong của nét (bề DÀY, phía hướng vào nội dung) tính từ mép lề
       xa = Math.max(xa, Number(p[2]) + Number(ngang[2]));
+      // độ DÀI và bề dày của nét ke (A nêu ở review #1935: ke dài 12 -> 20 px từng lọt)
+      expect([ngang[1], ngang[2]]).toEqual(["12", "2"]);
     }
     expect(neo.size).toBe(4);
     // lề hẹp nhất của hộp trong style.css (kể cả hai khối @media): nét góc phải kết thúc trước nội dung ít nhất 3 px (A chốt ở #1935)
@@ -1088,6 +1090,10 @@ describe("gd-tulam.css", () => {
     for (const m of [anh, the, nut]) expect([...m.keys()]).toEqual(["border-radius", "box-shadow"]);
     // chân dung: bóng NGOÀI đúng 1 px (không chạm góc ke ở lề 8 px); thẻ và nút: bóng TRONG (không tràn ra ngoài hộp của chúng)
     expect(anh.get("box-shadow")).toBe("0 0 0 1px rgba(0, 0, 0, 0.9)");
+    // từng góc (A nêu ở review #1935: chân dung 3px -> 50% và thẻ 2px -> 6px từng lọt)
+    expect(anh.get("border-radius")).toBe("3px");
+    expect(the.get("border-radius")).toBe("2px");
+    expect(nut.get("border-radius")).toBe("3px");
     expect(the.get("box-shadow")!.startsWith("inset ")).toBe(true);
     expect(nut.get("box-shadow")).toBe("inset 0 0 0 1px rgba(0, 0, 0, 0.55)");
     // vòng tiêu điểm của nút là `outline` (style.css), không phải box-shadow: luật trên không nuốt mất nó
@@ -1097,5 +1103,133 @@ describe("gd-tulam.css", () => {
     expect(html).toMatch(/id="dialog-modal"\s+class="panel"/);
     expect(html).toMatch(/<header class="dlg-head">/);
     expect(read("./ui.ts")).toContain('btn.className = "dlg-opt-btn";');
+  });
+
+  it("G6 (mẫu 3): màn Hoàng Tuyền chỉ đổi góc + thêm nét màu giấy / mực; KHÔNG kê lại bóng / quầng / nền / viền tím của style.css và không chép màu tím sang đây", () => {
+    const limbo = rules.filter((r) => r.selectors.some((x) => x.includes(".limbo-")));
+    expect(limbo.map((r) => r.selectors)).toEqual([
+      ["html.gd-tulam .limbo-box"],
+      ["html.gd-tulam .limbo-header"],
+      ["html.gd-tulam .limbo-seal"],
+      ["html.gd-tulam .limbo-block"],
+      ["html.gd-tulam .limbo-rebirth-status"],
+      ["html.gd-tulam .limbo-btn-rebirth"],
+      [
+        "html.gd-tulam .limbo-box .limbo-summary",
+        "html.gd-tulam .limbo-box .stone-item",
+        "html.gd-tulam .limbo-box .stone-buy-btn",
+        "html.gd-tulam .limbo-box .origin-card",
+        "html.gd-tulam .limbo-box .relic-item",
+      ],
+    ]);
+    const [hop, dau, an, khoi, trangThai, nut, theCon] = limbo.map((r) => new Map(r.decls)) as [
+      Map<string, string>,
+      Map<string, string>,
+      Map<string, string>,
+      Map<string, string>,
+      Map<string, string>,
+      Map<string, string>,
+      Map<string, string>,
+    ];
+    // hộp: KHÔNG có `box-shadow` (bóng + quầng tím của style.css còn nguyên), không đè nền / viền
+    expect([...hop.keys()]).toEqual([
+      "border-radius",
+      "background-image",
+      "background-repeat",
+      "background-size",
+      "background-position",
+    ]);
+    const base = read("./style.css");
+    expect(base).toMatch(
+      /\.limbo-box \{[^}]*box-shadow:\s*0 16px 48px rgba\(0, 0, 0, 0\.75\),\s*0 0 32px rgba\(147, 51, 234, 0\.15\);/,
+    );
+    // tám nét góc ke màu GIẤY (không vàng), mỗi góc một nét ngang + một nét dọc cùng điểm neo, nằm trong lề của hộp
+    // giấy 60 % (A chốt ở #1938: đồng nhất với vạch dòng thường của thông báo nổi)
+    const net = "linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6))";
+    expect(hop.get("background-image")).toBe(Array(8).fill(net).join(", "));
+    expect(hop.get("background-repeat")).toBe("no-repeat");
+    const kichCo = hop.get("background-size")!.split(", ");
+    const viTri = hop.get("background-position")!.split(", ");
+    const neo = new Set<string>();
+    let xa = 0;
+    for (let i = 0; i < 8; i += 2) {
+      const ngang = /^(\d+)px (\d+)px$/.exec(kichCo[i]!)!;
+      const doc = /^(\d+)px (\d+)px$/.exec(kichCo[i + 1]!)!;
+      expect([ngang[1], ngang[2]]).toEqual([doc[2], doc[1]]);
+      expect(viTri[i]).toBe(viTri[i + 1]);
+      const p = /^(left|right) (\d+)px (top|bottom) (\d+)px$/.exec(viTri[i]!)!;
+      expect(p[2]).toBe(p[4]);
+      neo.add(`${p[1]} ${p[3]}`);
+      xa = Math.max(xa, Number(p[2]) + Number(ngang[2]));
+      // độ DÀI và bề dày của nét ke
+      expect([ngang[1], ngang[2]]).toEqual(["14", "2"]);
+    }
+    expect(neo.size).toBe(4);
+    expect(hop.get("border-radius")).toBe("3px");
+    // lề hẹp nhất của hộp trong style.css (luật gốc 24 px + khối @media điện thoại 16 / 12 px): nét góc kết thúc trước nội dung ít nhất 3 px
+    const le = [...base.matchAll(/\.limbo-box \{[^}]*?padding: ([^;]+);/g)].flatMap((m) =>
+      m[1]!.split(" ").map((v) => Number(/^(\d+)px$/.exec(v)![1])),
+    );
+    expect(base.match(/\.limbo-box \{/g)).toHaveLength(2);
+    expect(le).toHaveLength(3);
+    expect(xa + 3).toBeLessThanOrEqual(Math.min(...le));
+    // đầu màn: nét bút ĐỐI XỨNG (đầu màn căn giữa), màu giấy, hai đầu trong suốt
+    expect([...dau.keys()]).toEqual([
+      "background-image",
+      "background-repeat",
+      "background-size",
+      "background-position",
+    ]);
+    expect(dau.get("background-image")).toMatch(
+      /^linear-gradient\( 90deg, rgba\(243, 236, 218, 0\) (\d+)%, rgba\(243, 236, 218, 0\.\d+\) 50%, rgba\(243, 236, 218, 0\) (\d+)% \)$/,
+    );
+    const hai = /\) (\d+)%, .* (\d+)% \)$/.exec(dau.get("background-image")!)!;
+    expect(Number(hai[1]) + Number(hai[2])).toBe(100);
+    expect(base).toMatch(/\.limbo-header \{\s*text-align: center;/);
+    // ấn, dòng trạng thái, nút Đầu thai: CHỈ góc (quầng tím của ấn, bóng hổ phách + trạng thái khoá của nút không bị đè)
+    for (const m of [an, trangThai, nut]) expect([...m]).toEqual([["border-radius", "3px"]]);
+    // khối: góc + nét mực TRONG; style.css không đặt box-shadow cho khối nên không nuốt gì
+    expect([...khoi]).toEqual([
+      ["border-radius", "3px"],
+      ["box-shadow", "inset 0 0 0 1px rgba(0, 0, 0, 0.55)"],
+    ]);
+    expect(/\.limbo-block \{([^}]*)\}/.exec(base)![1]).not.toContain("box-shadow");
+    // thẻ con: MỘT luật nhóm CHỈ có góc (nền / viền / bóng / độ mờ / trạng thái khoá vẫn của style.css)
+    expect([...theCon]).toEqual([["border-radius", "3px"]]);
+    // không sót: MỌI lớp của màn Hoàng Tuyền trong style.css (từ `.limbo-overlay` tới trước `.reborn-overlay`) còn bo khác 3 px đều đã được luật nào đó ở đây đổi góc
+    const vung = base.slice(
+      base.indexOf("\n.limbo-overlay {"),
+      base.indexOf("\n.reborn-overlay {"),
+    );
+    const conBo = [...vung.matchAll(/\n(\.[a-z-]+) \{[^}]*?border-radius: ([^;]+);/g)]
+      .filter((m) => m[2] !== "3px")
+      .map((m) => m[1]!);
+    expect(conBo.length).toBeGreaterThanOrEqual(9);
+    const daDoi = limbo
+      .filter((r) => r.decls.some(([k]) => k === "border-radius"))
+      .flatMap((r) => r.selectors.map((x) => /(\.[a-z-]+)$/.exec(x)![1]!));
+    expect([...daDoi].sort()).toEqual([...conBo].sort());
+    // khối @media điện thoại của style.css không bo lại lớp nào của màn này
+    for (const m of base.matchAll(/\n {2}(\.(?:limbo|stone|origin|relic)[a-z-]*) \{([^}]*)\}/g))
+      expect(m[2], m[1]).not.toContain("border-radius");
+    // không mã màu tím nào của style.css bị chép sang tệp này
+    const khoiCss = CSS.slice(CSS.indexOf("G6 (mẫu 3)")).replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(khoiCss).not.toMatch(/147, 51, 234|170, 130, 220|168, 85, 247|192, 132, 252|#c084fc/);
+    // nối thật: index.html có đúng các lớp mà luật nhắm tới
+    const html = read("../index.html");
+    for (const c of [
+      "limbo-box",
+      "limbo-header",
+      "limbo-seal",
+      "limbo-block",
+      "limbo-rebirth-status",
+      "limbo-btn-rebirth",
+      "limbo-summary",
+    ])
+      expect(html, c).toMatch(new RegExp(`class="${c}"`));
+    // thẻ con do mã dựng: đúng tên lớp mà luật nhóm nhắm tới
+    const ui = read("./panels/limbo.ts");
+    for (const c of ["stone-item", "stone-buy-btn", "origin-card", "relic-item"])
+      expect(ui, c).toMatch(new RegExp(`["\`\\s]${c}["\`\\s$]`));
   });
 });

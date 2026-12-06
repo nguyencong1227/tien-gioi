@@ -452,3 +452,82 @@ html.gd-tulam #dialog-modal .dlg-opt-btn {
   border-radius: 3px;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
 }
+
+/* --- G6 (mẫu 3): màn Hoàng Tuyền `.limbo-box` (màn phủ kín sau khi gục; tông TÍM riêng của style.css GIỮ NGUYÊN: tệp này không thêm mã màu tím nào,
+   chỉ đổi HÌNH DẠNG (góc) và thêm nét bằng màu giấy / mực của bảng màu chung; cùng chỗ, cùng cỡ) --- */
+
+/* hộp: góc 3 px + bốn góc ke màu GIẤY 60 % (không vàng: vàng chọi với tím; 60 % như vạch dòng thường của thông báo nổi, A chốt ở #1938: 50 % dễ lẫn ở nét 2 px DPR 1). KHÔNG đặt `box-shadow`: bóng + quầng tím của style.css phải còn nguyên, mà kê lại
+   thì phải chép mã màu tím sang đây. Lề hộp 24 px (điện thoại 16 / 12 px), nét góc kết thúc ở 6 px */
+html.gd-tulam .limbo-box {
+  border-radius: 3px;
+  background-image:
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6));
+  background-repeat: no-repeat;
+  background-size:
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px;
+  background-position:
+    left 4px top 4px,
+    left 4px top 4px,
+    right 4px top 4px,
+    right 4px top 4px,
+    left 4px bottom 4px,
+    left 4px bottom 4px,
+    right 4px bottom 4px,
+    right 4px bottom 4px;
+}
+
+/* đầu màn căn GIỮA nên nét bút cũng đối xứng: đậm ở giữa, nhạt dần về hai phía (đè lên đường kẻ 1 px sẵn có) */
+html.gd-tulam .limbo-header {
+  background-image: linear-gradient(
+    90deg,
+    rgba(243, 236, 218, 0) 18%,
+    rgba(243, 236, 218, 0.55) 50%,
+    rgba(243, 236, 218, 0) 82%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  background-position: left bottom;
+}
+
+/* ấn "Luân Hồi": từ viên thuốc thành ấn vuông góc 3 px (viền, nền và quầng tím giữ nguyên) */
+html.gd-tulam .limbo-seal {
+  border-radius: 3px;
+}
+
+/* hai khối (Trắc linh, Chọn kiếp sau): góc 3 px + nét mực bên trong viền (thành nét kép); nền và viền tím giữ nguyên */
+html.gd-tulam .limbo-block {
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+/* dòng trạng thái và nút Đầu thai: chỉ góc 3 px (nền, viền, bóng và trạng thái khoá của nút do style.css / ui.ts giữ) */
+html.gd-tulam .limbo-rebirth-status {
+  border-radius: 3px;
+}
+html.gd-tulam .limbo-btn-rebirth {
+  border-radius: 3px;
+}
+
+/* thẻ con trong hộp (bảng tổng kết, mục Trắc linh + nút mở, thẻ căn cơ, mục di vật / khắc ấn): CHỈ góc 3 px, gom MỘT luật (A chốt ở #1938) để không còn
+   hai kiểu góc cạnh nhau; nền, viền, bóng, độ mờ và các trạng thái chọn / khoá / rê chuột vẫn của style.css */
+html.gd-tulam .limbo-box .limbo-summary,
+html.gd-tulam .limbo-box .stone-item,
+html.gd-tulam .limbo-box .stone-buy-btn,
+html.gd-tulam .limbo-box .origin-card,
+html.gd-tulam .limbo-box .relic-item {
+  border-radius: 3px;
+}
