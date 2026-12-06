@@ -151,6 +151,12 @@ describe("gd-tulam.css", () => {
       expect(m[3]).toContain('focusable="false"');
       expect(m[4]).not.toMatch(/<text|<image|<use|<script|<style|href|url\(|<a\b/);
     }
+    // truyền âm: khung chat tự mờ còn 40 % (`#chat.idle`), nét vàng rỗng chìm vào cỏ (B đo 1,9 so với 2,85 của emoji) -> phải là KHỐI trắng đặc viền mực,
+    // không dựa vào `currentColor` (đo thật: `quay-giao-dien.mjs --do-mo`)
+    const chat = pairs.find((m) => m[2] === "truyen-am")![4]!;
+    expect(chat).not.toContain("currentColor");
+    expect(chat).toMatch(/<path[^>]*fill="#ffffff"[^>]*stroke="#0b0a08"/);
+    expect(chat).not.toMatch(/fill="none"/);
     // ẩn mặc định ở style.css (không có lớp gd-tulam thì người chơi chỉ thấy emoji như cũ); gd-tulam.css đổi cặp
     expect(read("./style.css")).toMatch(/\n\.gd-moi \{\n {2}display: none;/);
     expect(read("./style.css")).not.toMatch(/\.gd-cu\b/);
