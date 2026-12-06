@@ -456,19 +456,19 @@ html.gd-tulam #dialog-modal .dlg-opt-btn {
 /* --- G6 (mẫu 3): màn Hoàng Tuyền `.limbo-box` (màn phủ kín sau khi gục; tông TÍM riêng của style.css GIỮ NGUYÊN: tệp này không thêm mã màu tím nào,
    chỉ đổi HÌNH DẠNG (góc) và thêm nét bằng màu giấy / mực của bảng màu chung; cùng chỗ, cùng cỡ) --- */
 
-/* hộp: góc 3 px + bốn góc ke màu GIẤY (không vàng: vàng chọi với tím). KHÔNG đặt `box-shadow`: bóng + quầng tím của style.css phải còn nguyên, mà kê lại
+/* hộp: góc 3 px + bốn góc ke màu GIẤY 60 % (không vàng: vàng chọi với tím; 60 % như vạch dòng thường của thông báo nổi, A chốt ở #1938: 50 % dễ lẫn ở nét 2 px DPR 1). KHÔNG đặt `box-shadow`: bóng + quầng tím của style.css phải còn nguyên, mà kê lại
    thì phải chép mã màu tím sang đây. Lề hộp 24 px (điện thoại 16 / 12 px), nét góc kết thúc ở 6 px */
 html.gd-tulam .limbo-box {
   border-radius: 3px;
   background-image:
-    linear-gradient(rgba(243, 236, 218, 0.5), rgba(243, 236, 218, 0.5)),
-    linear-gradient(rgba(243, 236, 218, 0.5), rgba(243, 236, 218, 0.5)),
-    linear-gradient(rgba(243, 236, 218, 0.5), rgba(243, 236, 218, 0.5)),
-    linear-gradient(rgba(243, 236, 218, 0.5), rgba(243, 236, 218, 0.5)),
-    linear-gradient(rgba(243, 236, 218, 0.5), rgba(243, 236, 218, 0.5)),
-    linear-gradient(rgba(243, 236, 218, 0.5), rgba(243, 236, 218, 0.5)),
-    linear-gradient(rgba(243, 236, 218, 0.5), rgba(243, 236, 218, 0.5)),
-    linear-gradient(rgba(243, 236, 218, 0.5), rgba(243, 236, 218, 0.5));
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6));
   background-repeat: no-repeat;
   background-size:
     14px 2px,
@@ -519,5 +519,15 @@ html.gd-tulam .limbo-rebirth-status {
   border-radius: 3px;
 }
 html.gd-tulam .limbo-btn-rebirth {
+  border-radius: 3px;
+}
+
+/* thẻ con trong hộp (bảng tổng kết, mục Trắc linh + nút mở, thẻ căn cơ, mục di vật / khắc ấn): CHỈ góc 3 px, gom MỘT luật (A chốt ở #1938) để không còn
+   hai kiểu góc cạnh nhau; nền, viền, bóng, độ mờ và các trạng thái chọn / khoá / rê chuột vẫn của style.css */
+html.gd-tulam .limbo-box .limbo-summary,
+html.gd-tulam .limbo-box .stone-item,
+html.gd-tulam .limbo-box .stone-buy-btn,
+html.gd-tulam .limbo-box .origin-card,
+html.gd-tulam .limbo-box .relic-item {
   border-radius: 3px;
 }
