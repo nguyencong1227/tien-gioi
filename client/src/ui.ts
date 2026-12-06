@@ -120,7 +120,7 @@ import {
   type AmbushDialog,
 } from "./ambush-view";
 import { REFRESH_NOTE, asBoardId, boardView, sanitizeBoardsMsg } from "./board-view";
-import { chatSpeaker } from "./chat-view";
+import { chatPlaceholderText, chatSpeaker } from "./chat-view";
 import {
   AskGate,
   achievementsView,
@@ -258,7 +258,7 @@ import {
 import type { MasteryView } from "./skill-mastery";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
-import { optionTag, skipHintText } from "./dialog-opt";
+import { optionTag, skipHintText, skipTitleText, tapVerb } from "./dialog-opt";
 import {
   dropConfirmText,
   dropStillValid,
@@ -2436,7 +2436,7 @@ function renderCharModalImpl() {
     if (def?.equip) {
       const statsText = describeEquipStats(def.equip.stats);
       // Pháp bảo không có chỉ số: thẻ nhỏ không chứa nổi câu nội tại, đặt đầy đủ ở `title` / aria
-      hint.textContent = `${def.equip.treasure && statsText === NO_STATS_TEXT ? "Có nội tại" : statsText} · Chạm tháo`;
+      hint.textContent = `${def.equip.treasure && statsText === NO_STATS_TEXT ? "Có nội tại" : statsText} · ${tapVerb(document.documentElement.dataset.input)} tháo`;
       const full = describeEquipStats(def.equip.stats, def.equip.treasure);
       btn.title = `${def.name}: ${full}`;
       btn.setAttribute("aria-label", `${v.aria}. ${full}`);
@@ -4649,6 +4649,14 @@ export const ui = {
     });
     chatEl.addEventListener("pointerenter", bumpChat);
     chatEl.addEventListener("focusin", bumpChat);
+    // gợi ý trong ô gõ theo cách nhập: điện thoại không có phím Enter và khung hẹp cắt chữ (chat-view.ts); đặt lại mỗi lần ô được chạm nếu cách nhập đổi
+    const syncChatPlaceholder = (): void => {
+      ($("chat-input") as HTMLInputElement).placeholder = chatPlaceholderText(
+        document.documentElement.dataset.input,
+      );
+    };
+    syncChatPlaceholder();
+    chatEl.addEventListener("focusin", syncChatPlaceholder);
     $("chat-input").addEventListener("focusout", () => chatEl.classList.remove("typing"));
     bumpChat();
 
@@ -5630,6 +5638,7 @@ export const ui = {
     $("dialog-modal").hidden = false;
     $("dlg-options").replaceChildren();
     $("dlg-skip-hint").textContent = skipHintText(document.documentElement.dataset.input);
+    $("dlg-body").title = skipTitleText(document.documentElement.dataset.input);
     $("dlg-skip-hint").hidden = false;
     modalStack.push("dialog-modal");
     focusModal($("dialog-modal"));
