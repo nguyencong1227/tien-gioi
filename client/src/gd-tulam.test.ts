@@ -418,8 +418,13 @@ describe("gd-tulam.css", () => {
         expect(v).not.toMatch(/!important|url\(/);
       }
     const hex = CSS.replace(/\/\*[\s\S]*?\*\//g, "").match(/#[0-9a-fA-F]{3,8}\b/g) ?? [];
+    // ngoại lệ DUY NHẤT (lát 10a): hai màu nền toả tròn của bảng "Phiên bản đã cũ" kê lại nguyên văn từ style.css (ca canh lát 10a so từng chữ), mỗi màu đúng một lần
+    const NEN_BAN_CU = ["#2a2318", "#18140f"];
     for (const h of hex)
-      expect(["#000", "#0b0a08", "#1d1a16", "#2a1616", "#a31d1d"]).toContain(h.toLowerCase());
+      expect(["#000", "#0b0a08", "#1d1a16", "#2a1616", "#a31d1d", ...NEN_BAN_CU]).toContain(
+        h.toLowerCase(),
+      );
+    for (const m of NEN_BAN_CU) expect(hex.filter((h) => h.toLowerCase() === m)).toHaveLength(1);
   });
 
   it("G1: thanh chỉ số giữ màu nền của từng thanh (chỉ phủ `background-image` lên dải màu), chữ số nằm trên vạch chia", () => {
@@ -862,6 +867,94 @@ describe("gd-tulam.css", () => {
     expect(bb).toContain("if (e.textContent !== t) setGdText(e, t, name);");
     expect(bb).not.toMatch(/setText\(this\.(armor|heal),/);
     expect(bb).not.toMatch(/\.innerHTML\b/);
+  });
+
+  it("lát 10a: hai bảng có nền / viền riêng (Phiên bản đã cũ, kết thúc bí cảnh) nhận nét kép + bốn góc ke + góc 3 px, GIỮ nguyên nền, viền và bóng gốc; chỉ hộp giữa màn; bí cảnh không có vạch tiêu đề", () => {
+    const of = (sel: string) => new Map(rules.find((r) => r.selectors.includes(sel))!.decls);
+    const base = read("./style.css");
+    const CU = 'html.gd-tulam:not([data-form="phone"]) .sheet.outdated-modal';
+    const BC = 'html.gd-tulam:not([data-form="phone"]) .sheet.dungeon-end-modal';
+    // mỗi bảng đúng MỘT luật khung, đứng một mình (không gộp bộ chọn), và vẫn nằm trong danh sách loại của khung G2 (hai luật không chồng nhau)
+    for (const sel of [CU, BC]) {
+      expect(rules.filter((r) => r.selectors.includes(sel)).map((r) => r.selectors)).toEqual([
+        [sel],
+      ]);
+      expect(sel).toMatch(PREFIX);
+    }
+    const g2 = rules.flatMap((r) => r.selectors).find((x) => x.includes(":not(#settings-modal)"))!;
+    expect(g2).toContain(":not(.dungeon-end-modal):not(.outdated-modal)");
+    // bộ chọn trùng lớp với luật gốc của style.css (`.sheet.<bảng>`), thêm tiền tố nên thắng mà không cần id / !important
+    expect(base).toContain("\n.sheet.outdated-modal {");
+    expect(base).toContain("\n.sheet.dungeon-end-modal {");
+    const n = (v: string) => {
+      let depth = 0,
+        count = 1;
+      for (const ch of v) {
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        else if (ch === "," && depth === 0) count++;
+      }
+      return count;
+    };
+    for (const sel of [CU, BC]) {
+      const d = of(sel);
+      // chỉ sáu thuộc tính vẽ, không thuộc tính nào đổi hộp; nền / viền gốc không bị đè
+      expect([...d.keys()].sort()).toEqual([
+        "background-image",
+        "background-position",
+        "background-repeat",
+        "background-size",
+        "border-radius",
+        "box-shadow",
+      ]);
+      expect(d.get("border-radius")).toBe("3px");
+      expect(d.get("background-repeat")).toBe("no-repeat");
+      // tám nét góc + lớp nền: ba danh sách cùng 9 mục; lớp nền phủ kín, tám nét là 16 x 2 / 2 x 16 cách mép 5 px như khung chung
+      for (const k of ["background-image", "background-size", "background-position"])
+        expect(n(d.get(k)!), `${sel} ${k}`).toBe(9);
+      expect(d.get("background-size")).toBe(of(g2).get("background-size"));
+      expect(d.get("background-position")).toBe(of(g2).get("background-position"));
+      expect(
+        d.get("box-shadow")!.startsWith("inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 3px "),
+      ).toBe(true);
+    }
+    // Phiên bản đã cũ: nền toả tròn + hai lớp bóng (lớp tối 100vmax) của style.css kê lại NGUYÊN VĂN; góc ke vàng của khung chung
+    const cu = of(CU);
+    const luatCu = /\n\.sheet\.outdated-modal \{([^}]*)\}/.exec(base)![1]!;
+    const nenCu = /background: (radial-gradient\([^;]+\));/.exec(luatCu)![1]!;
+    const bongCu = /box-shadow:\s*([^;]+);/.exec(luatCu)![1]!.replace(/\s+/g, " ");
+    expect(cu.get("background-image")!.endsWith(`, ${nenCu}`)).toBe(true);
+    expect(bongCu).toBe("0 0 0 100vmax rgba(0, 0, 0, 0.75), 0 16px 40px rgba(0, 0, 0, 0.9)");
+    expect(cu.get("box-shadow")).toBe(
+      `inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(201, 162, 74, 0.22), ${bongCu}`,
+    );
+    expect(cu.get("background-image")!.match(/rgba\(201, 162, 74, 0\.9\)/g)).toHaveLength(16);
+    // kết thúc bí cảnh: nét trong lấy ĐÚNG màu viền tím của style.css (#a855f7 = 168, 85, 247), góc ke tím nhạt, KHÔNG pha vàng; bóng ngoài là bóng của `.modal-box`
+    const bc = of(BC);
+    expect(/\n\.sheet\.dungeon-end-modal \{[^}]*border: 2px solid #a855f7;/.test(base)).toBe(true);
+    expect([0xa8, 0x55, 0xf7]).toEqual([168, 85, 247]);
+    expect(bc.get("box-shadow")).toBe(
+      "inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(168, 85, 247, 0.3), 0 12px 36px rgba(0, 0, 0, 0.75)",
+    );
+    expect(base).toMatch(/\n\.modal-box \{[^}]*box-shadow: 0 12px 36px rgba\(0, 0, 0, 0\.75\);/);
+    expect(bc.get("background-image")!.match(/rgba\(216, 180, 254, 0\.9\)/g)).toHaveLength(16);
+    expect(bc.get("background-image")).not.toContain("201, 162, 74");
+    expect(bc.has("background")).toBe(false);
+    expect(bc.has("background-color")).toBe(false);
+    // tiêu đề canh giữa của bí cảnh: bỏ vạch nét bút (luật đứng SAU luật vạch chung, cùng độ ưu tiên); bảng bản cũ vẫn có vạch
+    const VACH = "html.gd-tulam .modal-box > header";
+    const BO = "html.gd-tulam .dungeon-end-modal > header";
+    expect([...of(BO)]).toEqual([["background-image", "none"]]);
+    expect(rules.findIndex((r) => r.selectors.includes(BO))).toBeGreaterThan(
+      rules.findIndex((r) => r.selectors.includes(VACH)),
+    );
+    expect(base).toMatch(/\n\.dend-header \{\n {2}text-align: center;/);
+    expect(read("../index.html")).toMatch(
+      /class="panel modal-box sheet sheet-card dungeon-end-modal"[\s\S]{0,200}?<header class="dend-header">/,
+    );
+    expect(
+      rules.flatMap((r) => r.selectors).some((x) => x.includes("outdated-modal > header")),
+    ).toBe(false);
   });
 
   it("G4: ô túi đồ: ô trống nhận diện bằng lớp `empty` mà ui.ts / sect-tabs.ts bật, quầng độ hiếm lấy `--rar` của rarity.ts (chỉ ô có dấu), ô đang chọn giữ vòng sáng + bốn góc; không đè viền độ hiếm", () => {
