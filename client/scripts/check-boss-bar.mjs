@@ -702,6 +702,35 @@ async function main() {
         ).test(txt),
         "không chữ Hán",
       );
+      // ---- dòng báo (#toast) KHÔNG bị thanh trùm che (điện thoại ngang: thanh nằm 8-109 px, dòng báo ở 16 % chiều cao nên từng nằm trọn dưới thanh, 65 / 65 điểm bị che) ----
+      // `elementFromPoint` bỏ qua phần tử `pointer-events: none` (thanh trùm và dòng báo đều vậy), nên BẬT `auto` tạm thời cho cả hai trong CHÍNH lệnh đo rồi trả lại; đo trong MỘT lệnh để
+      // máy tải cao không làm dòng báo hết hạn giữa hai lệnh CDP.
+      await barUntil((x) => !x.hidden);
+      const tov = await evalJs(`(() => {
+        const st = document.createElement("style");
+        st.textContent = "#toast, #toast *, .boss-bar, .boss-bar * { pointer-events: auto !important }";
+        document.head.append(st);
+        try {
+          window.__ui.toast({ text: "Nhặt được: Linh thạch x12 và Đan dược hồi phục", tone: "info" });
+          const p = document.querySelector("#toast p:last-child");
+          const r = p.getBoundingClientRect();
+          let n = 0, hid = 0;
+          for (let i = 0; i <= 12; i++) for (let j = 0; j <= 4; j++) {
+            const x = r.left + 1 + (r.width - 2) * i / 12, y = r.top + 1 + (r.height - 2) * j / 4;
+            if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
+            n++;
+            const el = document.elementFromPoint(x, y);
+            if (!el || !document.getElementById("toast").contains(el)) hid++;
+          }
+          p.remove();
+          const bb = document.getElementById("boss-bar").getBoundingClientRect();
+          return { n, hid, top: Math.round(r.top), bottom: Math.round(r.bottom), barTop: Math.round(bb.top), barBottom: Math.round(bb.bottom), bar: !document.getElementById("boss-bar").hidden };
+        } finally { st.remove(); }
+      })()`);
+      check(
+        tov.bar && tov.n >= 40 && tov.hid === 0,
+        `dòng báo không bị thanh trùm che: ${tov.n - tov.hid} / ${tov.n} điểm thấy được (dòng báo ${tov.top}-${tov.bottom} px, thanh trùm ${tov.barTop}-${tov.barBottom} px)`,
+      );
       if (shotsDir) {
         await fx({ kind: "bossCast", by: "m1", x: 0, y: 0, ability: "cuon_minh", ms: 5000 });
         await frames(10);
