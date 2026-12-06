@@ -1,4 +1,4 @@
-/* global console, process, setTimeout */
+/* global console, process, setTimeout, Buffer */
 // Kiểm nút THU GỌN của HUD Bí cảnh trên điện thoại (B, chơi thử người mới 06/12: bảng 218 x 288 px = 19 % màn 390 x 844, 34 % màn 320 x 568 che màn chơi giữa trận).
 // Chrome thật, giả lập CHẠM (390x844 và 320x568, DPR 2) + chạm thật qua CDP (`Input.dispatchTouchEvent`) vào nút; HUD dựng bằng `window.__ui.onDungeonState` (cảnh `?skills=mock`).
 //   Điện thoại: mặc định MỞ (nút >= 40 px, chưa lưu lựa chọn); chạm -> thu gọn (cao <= 55 % bảng mở, còn thanh máu trùm + đồng hồ + số yêu thú, ẩn đồng đội / nút Rời), `aria-expanded`, lưu `tg_dhud_open=0`;
