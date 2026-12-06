@@ -625,6 +625,9 @@ async function main() {
           const cs = getComputedStyle(r);
           return {
             text: h.hidden ? "" : h.textContent,
+            // chip bị cắt chữ ("...") khi chữ thừa nằm ngoài clientWidth; chip gập dòng thì KHÔNG cắt (scrollHeight vẫn bằng clientHeight)
+            clipped: h.scrollWidth > h.clientWidth + 1 || h.scrollHeight > h.clientHeight + 1,
+            hw: Math.round(h.clientWidth), hsw: Math.round(h.scrollWidth),
             healing: r.classList.contains("healing"),
             notesHidden: document.getElementById("boss-bar-notes").hidden,
             outline: cs.outlineStyle + " " + cs.outlineColor,
@@ -656,6 +659,11 @@ async function main() {
           healRun.start.healing &&
           !healRun.start.notesHidden,
         `hồi máu: đang vận công, chữ nhắc dồn sát thương để CẮT (0%) + thanh viền xanh (${JSON.stringify(healRun.start)})`,
+      );
+      // chip hồi máu KHÔNG bị cắt chữ ở khung nào (điện thoại đứng hẹp từng cắt đúng chỗ số %: 360x640 cắt 13 px, "(100%)" dài hơn "(0%)" hai ký tự nên cắt nhiều hơn)
+      check(
+        !healRun.start.clipped && !healRun.full.clipped,
+        `hồi máu: chip không bị cắt chữ "..." (đang vận công 0 %: ${healRun.start.hw} / ${healRun.start.hsw} px, 100 %: ${healRun.full.hw} / ${healRun.full.hsw} px)`,
       );
       check(
         /^solid /.test(healRun.start.outline) &&
@@ -749,6 +757,7 @@ async function main() {
         st.textContent = ${JSON.stringify(`#toast, #toast *, ${sel}, ${sel} * { pointer-events: auto !important }`)};
         document.head.append(st);
         const toastEl = document.getElementById("toast");
+        const savedTop = toastEl.style.top;
         try {
           ${show}
           const hud = document.querySelector(${JSON.stringify(sel)});
@@ -772,14 +781,12 @@ async function main() {
             return { n, hid, inHud, top: Math.round(r.top), bottom: Math.round(r.bottom), hudTop: Math.round(h.top), hudBottom: Math.round(h.bottom) };
           };
           const real = measure();
-          const savedTop = toastEl.style.top;
           const hh = hb(), pr = p.getBoundingClientRect(), tr = toastEl.getBoundingClientRect();
           toastEl.style.top = (hh.top + hh.height / 2 - pr.height / 2 - (pr.top - tr.top)) + "px";
           const forced = measure();
-          toastEl.style.top = savedTop;
           p.remove();
           return { hudHit, real, forced };
-        } finally { st.remove(); ${hide} }
+        } finally { toastEl.style.top = savedTop; st.remove(); ${hide} }
       })()`);
       for (const [sel, nameVi, show, hide] of [
         [
