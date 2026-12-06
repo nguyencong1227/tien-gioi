@@ -120,7 +120,7 @@ import {
   type AmbushDialog,
 } from "./ambush-view";
 import { REFRESH_NOTE, asBoardId, boardView, sanitizeBoardsMsg } from "./board-view";
-import { chatSpeaker } from "./chat-view";
+import { chatPlaceholderText, chatSpeaker } from "./chat-view";
 import {
   AskGate,
   achievementsView,
@@ -4649,6 +4649,14 @@ export const ui = {
     });
     chatEl.addEventListener("pointerenter", bumpChat);
     chatEl.addEventListener("focusin", bumpChat);
+    // gợi ý trong ô gõ theo cách nhập: điện thoại không có phím Enter và khung hẹp cắt chữ (chat-view.ts); đặt lại mỗi lần ô được chạm nếu cách nhập đổi
+    const syncChatPlaceholder = (): void => {
+      ($("chat-input") as HTMLInputElement).placeholder = chatPlaceholderText(
+        document.documentElement.dataset.input,
+      );
+    };
+    syncChatPlaceholder();
+    chatEl.addEventListener("focusin", syncChatPlaceholder);
     $("chat-input").addEventListener("focusout", () => chatEl.classList.remove("typing"));
     bumpChat();
 
