@@ -5,6 +5,7 @@
 //  - có thẻ "Chiêu Thức" nói quyển học ở Túi đồ (nút Học), phím L U I O và bảng Công pháp, nhãn phím theo phím ĐANG GÁN (đổi phím thì chữ đổi theo);
 //  - Esc / Cách đóng hộp.
 // Ở bốn khung nhìn (1280x720 chuột; 844x390, 390x844, 360x640 CẢM ỨNG THẬT: `Emulation.setTouchEmulationEnabled`, `data-input="touch"`): ở cảm ứng hộp chỉ dẫn / dòng chào nêu NÚT thay vì phím (#690). Có thể chụp ảnh: `--shots <thư mục>`. Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn.
+// Cuối cùng một lượt 1280x720 với `?gd=tulam` (giao diện tự làm, #1830): năm thẻ có đủ cặp emoji cũ / hình tự vẽ và bảng còn lớp tối phủ màn.
 //   node client/scripts/check-newbie-guide.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--slow-frame <ms>] [--shots /tmp/tg-b-shots]
 import fs from "node:fs";
 import path from "node:path";
@@ -238,6 +239,63 @@ try {
       100,
     );
     check(closed, "hộp chỉ dẫn đã đóng");
+  }
+  // Bản giao diện tự làm (`?gd=tulam`, #1830 G3a-3; A yêu cầu ở #1943): đọc DOM THẬT ở khung máy tính: năm thẻ đều có đủ cặp emoji cũ (ẩn) + hình tự vẽ (hiện),
+  // không còn emoji trần nào ngoài `.gd-cu`, và bảng vẫn làm TỐI phần màn còn lại (lớp bóng 100vmax không bị khung của bản tự làm nuốt)
+  console.log("\n--- 1280x720 ?gd=tulam ---");
+  await send("Emulation.setEmitTouchEventsForMouse", { enabled: false });
+  await send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1280,
+    height: 720,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await evalJs("window.__isOldPage = true");
+  await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=2&debug=1&gd=tulam` });
+  const readyTuLam = await waitUntilTrue(
+    () =>
+      evalJs(
+        "Boolean(!window.__isOldPage && window.__ui && window.__scene && window.__scene.me && window.__scene.me() && window.__ui.isNewbieGuideOpen())",
+      ),
+    60000,
+    200,
+  );
+  check(readyTuLam, "?gd=tulam: trang nạp xong và hộp chỉ dẫn tự mở");
+  if (readyTuLam) {
+    const t = JSON.parse(
+      await evalJs(`JSON.stringify({
+        lop: document.documentElement.classList.contains('gd-tulam'),
+        the: [...document.querySelectorAll('#newbie-guide-modal .newbie-icon')].map((ic) => {
+          const cu = ic.querySelectorAll('.gd-cu');
+          const moi = ic.querySelectorAll('svg.gd-moi');
+          const r = moi[0] ? moi[0].getBoundingClientRect() : { width: 0, height: 0 };
+          return {
+            cu: cu.length,
+            moi: moi.length,
+            cuAn: cu[0] ? getComputedStyle(cu[0]).display === 'none' : false,
+            moiHien: r.width >= 12 && r.height >= 12,
+            tran: [...ic.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(''),
+          };
+        }),
+        bong: getComputedStyle(document.getElementById('newbie-guide-modal')).boxShadow,
+      })`),
+    );
+    check(t.lop, "?gd=tulam: <html> có lớp gd-tulam");
+    check(t.the.length === 5, `?gd=tulam: đủ năm thẻ (${t.the.length})`);
+    check(
+      t.the.every((x) => x.cu === 1 && x.moi === 1 && x.cuAn && x.moiHien),
+      `?gd=tulam: mỗi thẻ đúng MỘT emoji cũ (ẩn) + MỘT hình tự vẽ (hiện, >= 12 px): ${JSON.stringify(t.the)}`,
+    );
+    check(
+      t.the.every((x) => x.tran === ""),
+      "?gd=tulam: không còn emoji / chữ trần trong ô ký hiệu ngoài .gd-cu",
+    );
+    // `100vmax` ở 1280x720 = 1280 px: lớp bóng lan 1280 px phải còn (bản đầu của khung tự làm thay cả box-shadow nên màn phía sau sáng trưng)
+    check(
+      /0px 0px 0px 1280px/.test(t.bong),
+      `?gd=tulam: bảng vẫn có lớp tối phủ màn (box-shadow lan 1280 px): ${t.bong}`,
+    );
   }
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
