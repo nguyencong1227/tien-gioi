@@ -3803,6 +3803,27 @@ html[data-input="touch"] #set-prefer-row {
   }
 }
 
+/* Chat ĐANG MỞ (hoặc đang gõ) ở cửa sổ ngang thấp mà HẸP: hàng 8 nút HUD (#hud-menu-items, ~386 px, y từ ~124 / 129 px) nằm dưới cột phải và CHAT (z-index 5) nằm dưới nó (cột phải z-index 10),
+   nên phần đáy chat (log + ô nhập) bị nút che và NHẬN MẤT lần chạm: đo (B, 07/12) chat mở y 6-212 (máy tính) / 6-157 (điện thoại) chồng hàng nút 16 px (1100) / 66 (1000) / 99 (900) / 117 (844x390) / 152 px (740x360);
+   ở 740x360 tâm ô nhập (chạm giữa ô gõ) rơi trúng hàng nút nên bấm nhầm menu. Hai mép chạm nhau khi mép phải chat (50vw + min(170px, 17vw)) vượt mép trái hàng nút (100vw - 396px), tức dưới ~1132 px; lấy 1159 px cho dư ~27 px.
+   Không còn chỗ ngang (cột trái 216 + hàng nút 396 đã ~610 px của 740 - 900 px) nên chỉ còn chỗ DỌC: chat mở cao tối đa 112 px (đáy ~118 px, hàng nút bắt đầu từ ~124 px), cột xếp dọc: nút thu gọn + ô nhập giữ nguyên, log co lại (>= một dòng) và cuộn
+   được như mọi khi. Chat THU GỌN (một dòng, y 6-68 / 6-78) không chạm hàng nút nên không đổi. Rộng >= 1160 px không đổi gì.
+   Cảm ứng cần 120 px (nút thu gọn cao 32 px, ô nhập 44 px: dưới 120 px đáy ô nhập tràn khung) và hàng nút của điện thoại bắt đầu ở ~129 px (bản đồ nhỏ cao hơn 5 px) nên vẫn còn khe. */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 1159px) {
+  #chat:is(:not(.collapsed), .typing) {
+    display: flex;
+    flex-direction: column;
+    max-height: 112px;
+  }
+  html[data-input="touch"] #chat:is(:not(.collapsed), .typing) {
+    max-height: 120px;
+  }
+  #chat:is(:not(.collapsed), .typing) #chat-log {
+    flex: 1 1 auto;
+    min-height: calc(1.4em + 4px);
+  }
+}
+
 @media (max-width: 760px) and (pointer: fine) {
   #help {
     display: none;
