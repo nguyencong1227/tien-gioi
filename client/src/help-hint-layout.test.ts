@@ -44,6 +44,17 @@ describe("#help (gợi ý phím) nằm giữa cột HUD trái và bản đồ nh
     expect(help).not.toMatch(/white-space:\s*nowrap/);
     expect(help).toMatch(/text-align:\s*right/);
   });
+  it("cửa sổ máy tính thấp (landscape, <= 540 px): ẩn để không đè chat gọn nằm giữa mép trên (B, check-chuot-thap.mjs 07/12)", () => {
+    const m = /@media \(orientation: landscape\) and \(max-height: 540px\) \{([\s\S]*?)\n\}\n/.exec(
+      css,
+    );
+    expect(m, "thiếu khối @media landscape + max-height: 540px").not.toBeNull();
+    const block = m![1]!;
+    expect(block, "chat gọn nằm giữa mép trên trong khối này").toMatch(/#chat \{[^}]*left: 50%/);
+    expect(block, "#help phải ẩn trong cùng khối với chat gọn").toMatch(
+      /#help \{\s*display: none;/,
+    );
+  });
   it("vẫn ẩn trên cảm ứng và ở <= 760 px (luật có sẵn)", () => {
     expect(css).toMatch(/html\[data-input="touch"\] #help \{\s*display: none;/);
     expect(css).toMatch(
