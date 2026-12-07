@@ -147,6 +147,8 @@ async function main() {
         failures++;
         continue;
       }
+      // `:scope > span`: dòng chữ là span CON TRỰC TIẾP của `.qr-line`. Ô biểu tượng `<i>` của dòng Linh thạch (setGdIcon, #1932) chứa sẵn một span emoji
+      // `.gd-cu` ("💎") đứng TRƯỚC span chữ, nên `querySelector("span")` trần bắt nhầm nó (nightly 07/12: `dòng Linh thạch: "💎"`).
       const panel = () =>
         evalJs(`(() => {
           const b = document.getElementById("quest-reward");
@@ -155,7 +157,7 @@ async function main() {
             hidden: b.hidden,
             shown: b.getClientRects().length > 0,
             title: b.querySelector(".qr-title")?.textContent ?? null,
-            lines: Array.from(b.querySelectorAll(".qr-line")).map((l) => ({ cls: l.className, text: l.querySelector("span")?.textContent ?? "", icoW: l.querySelector("i")?.getBoundingClientRect().width ?? 0, icoBg: getComputedStyle(l.querySelector("i")).backgroundImage })),
+            lines: Array.from(b.querySelectorAll(".qr-line")).map((l) => ({ cls: l.className, text: l.querySelector(":scope > span")?.textContent ?? "", icoW: l.querySelector("i")?.getBoundingClientRect().width ?? 0, icoBg: getComputedStyle(l.querySelector("i")).backgroundImage })),
             ptr: getComputedStyle(b).pointerEvents,
             l: r.left, r: r.right, t: r.top, bt: r.bottom, vw: window.innerWidth, vh: window.innerHeight,
             scrollW: document.documentElement.scrollWidth,
