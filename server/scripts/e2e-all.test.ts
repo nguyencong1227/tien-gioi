@@ -57,7 +57,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(scripts.length).toBeGreaterThanOrEqual(72);
     });
 
-    it("server/package.json thật nối đủ các check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + equip-six + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + elite-badge + move-stop + anim + aim-cursor + transition + aim-mode + sfx + lod + tween + sheet-swipe + cast-fx + windup-fx + world-fx + ct2-fx + skill-fx + pbolt-fx + cultivation-fx + persist-fx + combat-fx + warn-bolt-fx + forced-colors + prefers-contrast + dialog-focus + reduced-motion) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
+    it("server/package.json thật nối đủ các check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + equip-six + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + elite-badge + move-stop + anim + aim-cursor + transition + aim-mode + sfx + lod + tween + sheet-swipe + cast-fx + windup-fx + world-fx + ct2-fx + skill-fx + pbolt-fx + cultivation-fx + persist-fx + combat-fx + warn-bolt-fx + forced-colors + prefers-contrast + dialog-focus + reduced-motion + party-panel + player-menu + duel-hud-ngang + modal-ket-thuc-ngang + moi-nam-ngang + sect-confirm-touch + dhud-thu-gon + hide-ghost-click) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
       const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
       const batch = [
         "skills-panel",
@@ -131,6 +131,14 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         "prefers-contrast",
         "dialog-focus",
         "reduced-motion",
+        "party-panel",
+        "player-menu",
+        "duel-hud-ngang",
+        "modal-ket-thuc-ngang",
+        "moi-nam-ngang",
+        "sect-confirm-touch",
+        "dhud-thu-gon",
+        "hide-ghost-click",
       ];
       for (const n of batch) {
         expect(realPkg.scripts[`e2e:${n}`], `thiếu e2e:${n}`).toBe(
@@ -178,6 +186,10 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(retryAllowed("e2e:sell-confirm", 300)).toBe(true); // sàn 420 s <= 600 s
       expect(timeoutSecFor("e2e:forced-colors", 300)).toBe(420); // CI đo tới 121,9 s: 3 x = 366 s > 300 (#1968)
       expect(retryAllowed("e2e:forced-colors", 300)).toBe(true); // sàn 420 s <= 600 s
+      expect(timeoutSecFor("e2e:sect-confirm-touch", 300)).toBe(600); // CI đo tới 199,4 s: 3 x = 598 s > 300 (B, 07/12)
+      expect(retryAllowed("e2e:sect-confirm-touch", 300)).toBe(true); // sàn 600 s <= 600 s
+      expect(timeoutSecFor("e2e:hide-ghost-click", 300)).toBe(900); // CI đo 211-306 s và MỘT lượt hết hạn 300 s (B, 07/12)
+      expect(retryAllowed("e2e:hide-ghost-click", 300)).toBe(false); // sàn 900 s > 600 s: không thử lại (như sheet-swipe)
       // --timeout chung lớn hơn 600 s cũng làm mọi kịch bản không được thử lại (chống treo + thử lại ăn hết timeout-minutes)
       expect(retryAllowed("e2e:ban-phim", 900)).toBe(false);
     });
@@ -820,15 +832,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       // Ngoại lệ ĐÃ CÓ khi ca này ra đời (07/12): kịch bản UI chưa nối nightly (chờ >= 5 lượt CI + đo thời gian + đột biến từng cái). KHÔNG thêm tên mới vào đây:
       // nối bằng một dòng `e2e:<tên>` ở server/package.json (thủ tục docs/VAN_HANH.md mục 10.3) rồi gỡ tên khỏi danh sách.
       const UNWIRED = new Set([
-        "check-dhud-thu-gon.mjs",
-        "check-duel-hud-ngang.mjs",
-        "check-hide-ghost-click.mjs",
-        "check-modal-ket-thuc-ngang.mjs",
-        "check-moi-nam-ngang.mjs",
         "check-npc-wuxia.mjs", // cần gói tài nguyên riêng (không có trong repo / CI)
-        "check-party-panel.mjs",
-        "check-player-menu.mjs",
-        "check-sect-confirm-touch.mjs",
       ]);
       const repoRoot = path.resolve(__dirname, "../..");
       const wiredText = ["package.json", "client/package.json", "server/package.json"]
