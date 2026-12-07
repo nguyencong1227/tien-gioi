@@ -132,6 +132,7 @@
     "e2e:warn-bolt-fx": "node ../client/scripts/check-warn-bolt-fx.mjs",
     "e2e:forced-colors": "node ../client/scripts/check-forced-colors.mjs",
     "e2e:prefers-contrast": "node ../client/scripts/check-prefers-contrast.mjs",
+    "e2e:dialog-focus": "node ../client/scripts/check-dialog-focus.mjs",
     "e2e:reduced-motion": "node ../client/scripts/check-reduced-motion.mjs",
     "e2e:equip-six": "node ../client/scripts/check-equip-six.mjs",
     "e2e:skill-book": "node ../client/scripts/check-skill-book.mjs",

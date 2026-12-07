@@ -107,7 +107,8 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:warn-bolt-fx": 129, // trung vị CI 128,3 s (5 lượt, chi-phi-shard)
   "e2e:forced-colors": 96, // trung vị CI 96,4 s (5 lượt only=forced-colors no_retry, 07/12, sau #1969 của I chạy thêm ?gd=tulam: 85,4 / 95,1 / 96,4 / 111,6 / 121,9 s; trước #1969 ~53 s)
   "e2e:prefers-contrast": 21, // trung vị CI 20,9 s (5 lượt only=prefers-contrast no_retry, 07/12: 14,1 / 16,7 / 20,9 / 21,6 / 25,7 s; 3 x lớn nhất = 77 s < 300 nên không cần sàn ở SCRIPT_TIMEOUT_SEC)
-  "e2e:reduced-motion": 10, // TẠM (chờ trung vị CI 5 lượt only=reduced-motion no_retry); một lõi cục bộ ~5 s
+  "e2e:dialog-focus": 37, // trung vị CI 36,5 s (5 lượt only=dialog-focus no_retry, 07/12: 19,3 / 29,2 / 36,5 / 36,6 / 40,2 s; 3 x lớn nhất = 121 s < 300 nên không cần sàn ở SCRIPT_TIMEOUT_SEC)
+  "e2e:reduced-motion": 29, // trung vị CI 29,0 s (5 lượt only=reduced-motion no_retry, 07/12: 19,1 / 27,2 / 29,0 / 32,6 / 40,6 s; 3 x lớn nhất = 122 s < 300 nên không cần sàn ở SCRIPT_TIMEOUT_SEC)
   "e2e:dau-thai-moi": 9,
   "e2e:quest-log": 9,
   "e2e:chat-title": 8,

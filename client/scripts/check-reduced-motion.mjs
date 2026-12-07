@@ -1,4 +1,4 @@
-/* global console, process, setTimeout */
+/* global console, process */
 // Kiểm MA TRẬN "giảm chuyển động" trong Chrome thật (B, 07/12; A gợi ý ở thư 07/12 10:28): tín hiệu của HỆ ĐIỀU HÀNH (`prefers-reduced-motion`, giả lập bằng CDP
 // `Emulation.setEmulatedMedia`) x cài đặt TRONG GAME (`localStorage.tg_reduced_motion`: chưa chọn / "0" / "1") => cùng một kết quả ở MỌI nơi dùng nó:
 //   - `isReducedMotion()` (qua `window.__ui.isReducedMotion()`), class `body.reduced-motion`, class `body.motion-ok`, ô `#set-reduced-motion`, thuộc tính `html[data-reduce-motion]`;
