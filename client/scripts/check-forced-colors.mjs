@@ -28,7 +28,13 @@ const PANELS = [
     "window.__ui.onDungeonEnd({ result: 'won', reason: 'boss_dead', reward: { coin: 700, items: [{ itemId: 'hoi_huyet_dan', qty: 2 }] }, rewardsLeft: 2 })",
     false,
   ],
+  ["Kho đồ", "inv-modal", "window.__ui.toggleInventory(true)", false],
+  ["Nhiệm vụ", "quest-modal", "window.__ui.toggleQuestModal(true)", false],
+  ["Kỹ năng", "skills-modal", "window.__ui.toggleSkillsModal(true)", false],
 ];
+// Mọi bảng chính còn lại (kể cả khi ẩn: `getComputedStyle` vẫn đọc được): nền tính được phải đặc khi ép màu. Nền phủ toàn màn (ambush, Hoàng Tuyền, chuyển cảnh), HUD và chat cố ý để trong suốt nên KHÔNG nằm ở đây
+const SOLID_SELECTOR =
+  ".panel.modal-box, #dialog-modal, .player-menu, .party-invite-box, .dungeon-invite-box, .duel-invite-box, .sect-invite-box";
 let failures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
@@ -221,6 +227,19 @@ try {
       }
       await evalJs(`document.getElementById(${JSON.stringify(id)}).hidden = true; 1`);
     }
+    const soft =
+      await J(`[...document.querySelectorAll(${JSON.stringify(SOLID_SELECTOR)})].map((el) => {
+      const mm = /rgba?\\(([^)]+)\\)/.exec(getComputedStyle(el).backgroundColor);
+      const p = mm ? mm[1].split(",").map(Number) : [0, 0, 0, 0];
+      return { id: el.id || el.className, alpha: p.length > 3 ? p[3] : 1 };
+    }).filter((x) => x.alpha < 0.99)`);
+    const total = await evalJs(
+      `document.querySelectorAll(${JSON.stringify(SOLID_SELECTOR)}).length`,
+    );
+    check(
+      total >= 15 && soft.length === 0,
+      `${total} bảng chính (.panel.modal-box, thoại NPC, menu người chơi, hộp lời mời) có nền đặc khi ép màu${soft.length ? `; còn TRONG SUỐT: ${soft.map((x) => `${x.id} (${x.alpha})`).join(", ")}` : ""}`,
+    );
     // nút chính (`.auth-btn-primary`: đăng nhập, đăng ký, Tải lại trang) phải có VIỀN khi ép màu: nền đỏ bị ép thành ButtonFace và `border: 0` làm nó thành chữ trần trên nền Canvas
     const btns = await J(
       `[...document.querySelectorAll(".auth-btn-primary")].map((b) => { const cs = getComputedStyle(b); return { id: b.id || b.textContent.trim().slice(0, 24), style: cs.borderTopStyle, w: parseFloat(cs.borderTopWidth) }; })`,
