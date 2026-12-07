@@ -7,7 +7,9 @@
 // Mỗi (khung x hộp x nút x thời gian giữ ngón 60 / 700 ms): chạm nút -> hộp ẩn, hành động chạy ĐÚNG MỘT lần (tin gửi đi), KHÔNG click nào tới được trang (bộ ghi click ở `document` pha bắt đứng SAU bộ nuốt
 // của `window`), KHÔNG bảng nào mở oan; đối chứng chống nuốt quá tay: ngay sau đó chạm một nút HUD khác BẰNG CÚ CHẠM THẬT (Túi đồ, hoặc Menu ở điện thoại) thì nó PHẢI ăn.
 // Chrome thật (Vite của cây này, không cần máy chủ, `?dungeon=mock&debug=1&map=am_suong`), lời mời dựng bằng `window.__ui.on*Invite*`, tin gửi đi bắt ở `__scene.room.send`.
-//   node client/scripts/check-hide-ghost-click.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--frames '[[568,320]]']
+// CHIA ĐÔI cho nightly (A quyết ở #1977, 07/12: một lượt ~300 s ở runner, sát trần): `--part a` = hộp đội + tông môn, `--part b` = quyết đấu + bí cảnh (`e2e:hide-ghost-click-a` / `-b`);
+// không cờ = chạy CẢ HAI nửa (dùng tay). Mỗi hộp thuộc ĐÚNG MỘT nửa: thêm ca mới vào `CASES` mà quên gán nửa thì kịch bản NÉM LỖI ngay lúc khởi động (không lặng lẽ rơi khỏi nightly).
+//   node client/scripts/check-hide-ghost-click.mjs [--part a|b] [--url <client đang chạy sẵn, tuỳ chọn>] [--frames '[[568,320]]']
 import WebSocket from "ws";
 import { resolveClientUrl } from "./client-url.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
@@ -21,6 +23,16 @@ const argOf = (name, dflt) => {
 const BASE_URL = await resolveClientUrl(argOf("--url", ""));
 const FRAMES = JSON.parse(argOf("--frames", "[[390,844],[320,568],[844,390],[568,320]]"));
 const HOLDS = [60, 700]; // ms giữ ngón: chạm nhanh và nhấn giữ lâu (click tới SAU cửa sổ thời gian cố định)
+const PART = argOf("--part", "");
+// hộp -> nửa; hai nửa gần bằng nhau (4 ca mỗi nửa) để mỗi nửa ~150 s ở runner CI
+const PART_OF_BOX = {
+  "party-invite-box": "a",
+  "sect-invite-box": "a",
+  "duel-invite-box": "b",
+  "dungeon-invite-box": "b",
+};
+if (PART !== "" && PART !== "a" && PART !== "b")
+  throw new Error(`--part chỉ nhận a hoặc b (nhận: ${PART})`);
 // `sent`: số tin gửi đi mong đợi (null = hộp này không gửi tin trong cảnh giả, chỉ kiểm hộp ẩn)
 const MSG = { from: "Mộc Thanh", ttlMs: 30000 };
 const CASES = [
@@ -82,6 +94,11 @@ const CASES = [
   },
 ];
 const BOXES = ["party-invite-box", "sect-invite-box", "duel-invite-box", "dungeon-invite-box"];
+for (const c of CASES)
+  if (!PART_OF_BOX[c.box])
+    throw new Error(`hộp ${c.box} (ca "${c.k}") chưa được gán nửa a / b ở PART_OF_BOX`);
+const RUN_CASES = PART === "" ? CASES : CASES.filter((c) => PART_OF_BOX[c.box] === PART);
+if (RUN_CASES.length === 0) throw new Error(`nửa ${PART} không có ca nào`);
 let failures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
@@ -174,7 +191,7 @@ try {
       window.__scene.room.send = (...a) => { window.__sent.push(a.map((x) => (typeof x === "string" ? x : JSON.stringify(x)))); };
       return 1;
     })()`);
-    for (const c of CASES) {
+    for (const c of RUN_CASES) {
       for (const hold of HOLDS) {
         const label = `${c.k}, giữ ngón ${hold} ms`;
         // dọn: ẩn mọi hộp mời + đóng bảng còn sót, xoá nhật ký; rồi hiện hộp cần thử

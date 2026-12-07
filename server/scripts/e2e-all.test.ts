@@ -57,7 +57,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(scripts.length).toBeGreaterThanOrEqual(72);
     });
 
-    it("server/package.json thật nối đủ các check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + equip-six + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + elite-badge + move-stop + anim + aim-cursor + transition + aim-mode + sfx + lod + tween + sheet-swipe + cast-fx + windup-fx + world-fx + ct2-fx + skill-fx + pbolt-fx + cultivation-fx + persist-fx + combat-fx + warn-bolt-fx + forced-colors + prefers-contrast + dialog-focus + reduced-motion + party-panel + player-menu + duel-hud-ngang + modal-ket-thuc-ngang + moi-nam-ngang + sect-confirm-touch + dhud-thu-gon + hide-ghost-click) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
+    it("server/package.json thật nối đủ các check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + equip-six + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + elite-badge + move-stop + anim + aim-cursor + transition + aim-mode + sfx + lod + tween + sheet-swipe + cast-fx + windup-fx + world-fx + ct2-fx + skill-fx + pbolt-fx + cultivation-fx + persist-fx + combat-fx + warn-bolt-fx + forced-colors + prefers-contrast + dialog-focus + reduced-motion + party-panel + player-menu + duel-hud-ngang + modal-ket-thuc-ngang + moi-nam-ngang + sect-confirm-touch + dhud-thu-gon + hide-ghost-click-a + hide-ghost-click-b) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
       const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
       const batch = [
         "skills-panel",
@@ -138,7 +138,6 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         "moi-nam-ngang",
         "sect-confirm-touch",
         "dhud-thu-gon",
-        "hide-ghost-click",
       ];
       for (const n of batch) {
         expect(realPkg.scripts[`e2e:${n}`], `thiếu e2e:${n}`).toBe(
@@ -149,6 +148,14 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
           `thiếu client/scripts/check-${n}.mjs`,
         ).toBe(true);
       }
+      // `check-hide-ghost-click.mjs` chia đôi theo cờ `--part` (A quyết ở #1977): hai nửa nối riêng, KHÔNG còn lệnh chạy nguyên bản (sẽ chạy trùng hai nửa)
+      expect(realPkg.scripts["e2e:hide-ghost-click-a"]).toBe(
+        "node ../client/scripts/check-hide-ghost-click.mjs --part a",
+      );
+      expect(realPkg.scripts["e2e:hide-ghost-click-b"]).toBe(
+        "node ../client/scripts/check-hide-ghost-click.mjs --part b",
+      );
+      expect(realPkg.scripts["e2e:hide-ghost-click"]).toBeUndefined();
     });
   });
 
@@ -188,8 +195,10 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(retryAllowed("e2e:forced-colors", 300)).toBe(true); // sàn 420 s <= 600 s
       expect(timeoutSecFor("e2e:sect-confirm-touch", 300)).toBe(600); // CI đo tới 199,4 s: 3 x = 598 s > 300 (B, 07/12)
       expect(retryAllowed("e2e:sect-confirm-touch", 300)).toBe(true); // sàn 600 s <= 600 s
-      expect(timeoutSecFor("e2e:hide-ghost-click", 300)).toBe(900); // CI đo 211-306 s và MỘT lượt hết hạn 300 s (B, 07/12)
-      expect(retryAllowed("e2e:hide-ghost-click", 300)).toBe(false); // sàn 900 s > 600 s: không thử lại (như sheet-swipe)
+      expect(timeoutSecFor("e2e:hide-ghost-click-a", 300)).toBe(540); // CI đo tới 161,2 s: 3 x = 484 s > 300 (trước khi chia đôi: 900 s, #1977)
+      expect(retryAllowed("e2e:hide-ghost-click-a", 300)).toBe(true); // sàn 540 s <= 600 s
+      expect(timeoutSecFor("e2e:hide-ghost-click-b", 300)).toBe(540); // CI đo tới 164,6 s: 3 x = 494 s > 300
+      expect(retryAllowed("e2e:hide-ghost-click-b", 300)).toBe(true);
       // --timeout chung lớn hơn 600 s cũng làm mọi kịch bản không được thử lại (chống treo + thử lại ăn hết timeout-minutes)
       expect(retryAllowed("e2e:ban-phim", 900)).toBe(false);
     });
@@ -808,7 +817,8 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       const checkScripts = Object.entries(realPkg.scripts as Record<string, string>)
         .filter(
           ([k, v]) =>
-            k.startsWith("e2e:") && /^node \.\.\/client\/scripts\/check-[a-z0-9-]+\.mjs$/.test(v),
+            k.startsWith("e2e:") &&
+            /^node \.\.\/client\/scripts\/check-[a-z0-9-]+\.mjs( --[a-z]+ [a-z0-9]+)?$/.test(v),
         )
         .map(([k]) => k);
       expect(checkScripts.length, "phải thấy các e2e:* kiểu check-*.mjs").toBeGreaterThan(60);
