@@ -7613,6 +7613,20 @@ html[data-input="touch"][data-form="phone"][data-orient="landscape"]
   justify-content: flex-start;
 }
 
+/* Tương phản cao (Windows High Contrast, `forced-colors: active`): trình duyệt GỠ ảnh nền dạng gradient và bóng đổ, mà bảng này chỉ có nền gradient (shorthand `background` đặt luôn màu nền trong suốt),
+   nên khi ép màu bảng TRONG SUỐT và bản đồ lộ rõ sau chữ (B đo 07/12: dải đệm sát đáy bảng chụp được 421-1636 màu). Cho nền `Canvas` đặc (màu nền hệ thống, người dùng đã chọn; chọn bằng `#outdated-modal` vì một ca canh nguồn đếm đúng hai luật theo lớp của bảng này, kể cả trong chú thích). Lớp tối 100vmax là bóng đổ
+   nên cũng mất; bảng đặc là đủ để chữ không rối với bản đồ. `check-forced-colors.mjs` đo bằng ảnh chụp thật. */
+@media (forced-colors: active) {
+  #outdated-modal {
+    background-color: Canvas;
+  }
+  /* nút chính của màn đăng nhập / bảng Phiên bản đã cũ không có viền (`border: 0`) và nền đỏ bị ép thành ButtonFace: trên nền Canvas nó thành CHỮ TRẦN, không còn nhận ra là nút; viền hệ thống trả lại hình nút (`#login .auth-btn-primary` để thắng luật `#login button { border: 0 }` có định danh) */
+  .auth-btn-primary,
+  #login .auth-btn-primary {
+    border: 1px solid ButtonText;
+  }
+}
+
 @media (pointer: coarse), (max-width: 640px) {
   .sheet.outdated-modal {
     --sheet-w: 360px;
