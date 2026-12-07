@@ -1,0 +1,196 @@
+/* global console, process */
+// Kiểm chế độ TƯƠNG PHẢN CAO (`forced-colors: active`, Windows High Contrast) cho các bảng có nền CHỈ là gradient (B, quét forced-colors 07/12; A đồng ý làm ở `style.css`).
+// Lỗi cũ: ở chế độ ép màu trình duyệt GỠ ảnh nền dạng gradient và bóng đổ; bảng "Phiên bản đã cũ" đặt nền bằng `background: radial-gradient(...)` (shorthand đặt luôn màu nền trong suốt) nên khi ép màu
+// bảng TRONG SUỐT: bản đồ lộ rõ sau chữ (chữ vẫn có nền ép màu từng cụm nên đọc được, nhưng rối). Nay `@media (forced-colors: active)` cho bảng nền `Canvas` đặc.
+// Chrome thật (Vite của cây này, không cần máy chủ, `?skills=mock&n=4&realm=4&debug=1`), giả lập ép màu bằng CDP `Emulation.setEmulatedMedia`; mỗi bảng: (a) tự kiểm `matchMedia` thật sự báo ép màu,
+// (b) màu nền tính được có alpha >= 0,99, (c) dải đệm dưới đáy bảng chụp được MỘT màu duy nhất (ảnh chụp thật, không dựa vào CSS tính được: bản đồ lộ ra thì nhiều màu).
+// Khung: 1280x720 (máy tính), 568x320 và 390x844 (điện thoại, chạm).
+//   node client/scripts/check-forced-colors.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--frames '[[568,320,true]]']
+import WebSocket from "ws";
+import { resolveClientUrl } from "./client-url.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+
+const argOf = (name, dflt) => {
+  const i = process.argv.indexOf(name);
+  return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
+};
+const BASE_URL = await resolveClientUrl(argOf("--url", ""));
+const FRAMES = JSON.parse(argOf("--frames", "[[1280,720,false],[568,320,true],[390,844,true]]"));
+// [tên, id bảng, lệnh mở]
+const PANELS = [["Phiên bản đã cũ", "outdated-modal", "window.__ui.showClientOutdated(5)"]];
+let failures = 0;
+const check = (ok, msg) => {
+  console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
+  if (!ok) failures++;
+};
+let launched = null;
+try {
+  launched = await launchChrome({ name: "forced-colors", extraArgs: [] });
+  const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
+  await new Promise((res, rej) => {
+    ws.onopen = res;
+    ws.onerror = rej;
+  });
+  let nextId = 1;
+  const pending = new Map();
+  let pageErrors = 0;
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.method === "Runtime.exceptionThrown") pageErrors++;
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg);
+      pending.delete(msg.id);
+    }
+  };
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const id = nextId++;
+      pending.set(id, resolve);
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+  const evalJs = async (expression) => {
+    const r = await send("Runtime.evaluate", {
+      expression,
+      returnByValue: true,
+      awaitPromise: true,
+    });
+    if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
+    return r.result?.result?.value;
+  };
+  const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
+  await send("Runtime.enable");
+  await send("Page.enable");
+  await send("Page.addScriptToEvaluateOnNewDocument", {
+    source:
+      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high')}catch(e){}",
+  });
+  /** Số màu KHÁC NHAU trong một dải chữ nhật (toạ độ CSS) của ảnh chụp thật: giải mã ảnh bằng canvas trong trang. */
+  const distinctColors = async (x, y, w, h) => {
+    const shot = await send("Page.captureScreenshot", {
+      format: "png",
+      clip: { x, y, width: w, height: h, scale: 1 },
+    });
+    const b64 = shot.result.data;
+    return await evalJs(`new Promise((res) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+        const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data, set = new Set();
+        for (let i = 0; i < d.length; i += 4) set.add(d[i] + "," + d[i + 1] + "," + d[i + 2]);
+        res(set.size);
+      };
+      img.onerror = () => res(-1);
+      img.src = "data:image/png;base64,${b64}";
+    })`);
+  };
+  for (const [w, h, touch] of FRAMES) {
+    console.log(
+      `\n--- ${touch ? "điện thoại (chạm)" : "máy tính"} ${w}x${h}, forced-colors: active ---`,
+    );
+    await send("Emulation.setEmulatedMedia", { features: [] });
+    await send("Emulation.setDeviceMetricsOverride", {
+      width: w,
+      height: h,
+      deviceScaleFactor: touch ? 2 : 1,
+      mobile: touch,
+    });
+    await send("Emulation.setTouchEmulationEnabled", { enabled: touch, maxTouchPoints: 5 });
+    await evalJs("window.__isOldPage = true; 0");
+    await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=4&realm=4&debug=1` });
+    const ready = await waitUntilTrue(
+      () =>
+        evalJs(
+          "Boolean(!window.__isOldPage && window.__ui && window.__scene && window.__scene.me && window.__scene.me())",
+        ),
+      60000,
+      300,
+    );
+    if (!ready) throw new Error("cảnh mock không sẵn sàng sau 60 s");
+    await waitUntilTrue(
+      () =>
+        evalJs(
+          `document.fonts.status === "loaded" && Boolean(document.documentElement.dataset.input)`,
+        ),
+      30000,
+      100,
+    );
+    await send("Emulation.setEmulatedMedia", {
+      features: [{ name: "forced-colors", value: "active" }],
+    });
+    const forced = await waitUntilTrue(
+      () => evalJs(`matchMedia("(forced-colors: active)").matches`),
+      10000,
+      100,
+    );
+    check(forced, "tự kiểm: trang báo forced-colors: active");
+    for (const [name, id, open] of PANELS) {
+      await evalJs(`${open}; 1`);
+      const shown = await waitUntilTrue(
+        () =>
+          evalJs(
+            `(() => { const m = document.getElementById(${JSON.stringify(id)}); return Boolean(m) && !m.hidden && m.getBoundingClientRect().height > 0; })()`,
+          ),
+        10000,
+        100,
+      );
+      check(shown, `[${name}] bảng hiện`);
+      if (!shown) continue;
+      // chờ bảng đứng yên (hoạt ảnh mở) rồi đo
+      let prev = "";
+      await waitUntilTrue(
+        async () => {
+          const cur = JSON.stringify(
+            await J(
+              `(() => { const r = document.getElementById(${JSON.stringify(id)}).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()`,
+            ),
+          );
+          const same = cur === prev;
+          prev = cur;
+          return same;
+        },
+        10000,
+        200,
+      );
+      const m = await J(`(() => {
+        const el = document.getElementById(${JSON.stringify(id)});
+        const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+        const mm = /rgba?\\(([^)]+)\\)/.exec(cs.backgroundColor);
+        const p = mm ? mm[1].split(",").map(Number) : [0, 0, 0, 0];
+        return { alpha: p.length > 3 ? p[3] : 1, bg: cs.backgroundColor, l: r.left, t: r.top, w: r.width, h: r.height };
+      })()`);
+      check(m.alpha >= 0.99, `[${name}] nền tính được đặc khi ép màu (${m.bg}, alpha ${m.alpha})`);
+      // dải đệm sát đáy bảng (dưới nút, không có chữ): ảnh chụp thật phải MỘT màu
+      const strip = await distinctColors(
+        Math.round(m.l + 12),
+        Math.round(m.t + m.h - 12),
+        Math.max(8, Math.round(m.w - 24)),
+        6,
+      );
+      check(
+        strip === 1,
+        `[${name}] dải đệm dưới đáy bảng chụp thật chỉ MỘT màu (thấy ${strip} màu; > 1 = bản đồ lộ sau bảng)`,
+      );
+      await evalJs(`document.getElementById(${JSON.stringify(id)}).hidden = true; 1`);
+    }
+    // nút chính (`.auth-btn-primary`: đăng nhập, đăng ký, Tải lại trang) phải có VIỀN khi ép màu: nền đỏ bị ép thành ButtonFace và `border: 0` làm nó thành chữ trần trên nền Canvas
+    const btns = await J(
+      `[...document.querySelectorAll(".auth-btn-primary")].map((b) => { const cs = getComputedStyle(b); return { id: b.id || b.textContent.trim().slice(0, 24), style: cs.borderTopStyle, w: parseFloat(cs.borderTopWidth) }; })`,
+    );
+    const bare = btns.filter((b) => b.style === "none" || b.w < 1);
+    check(
+      btns.length >= 1 && bare.length === 0,
+      `${btns.length} nút chính (.auth-btn-primary) có viền khi ép màu${bare.length ? `; KHÔNG viền: ${bare.map((b) => b.id).join(", ")}` : ""}`,
+    );
+  }
+  check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
+  ws.close();
+} catch (err) {
+  console.error(err);
+  failures++;
+} finally {
+  if (launched) await launched.close();
+}
+console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
+process.exit(failures === 0 ? 0 : 1);
