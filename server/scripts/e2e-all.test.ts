@@ -195,9 +195,9 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(retryAllowed("e2e:forced-colors", 300)).toBe(true); // sàn 420 s <= 600 s
       expect(timeoutSecFor("e2e:sect-confirm-touch", 300)).toBe(600); // CI đo tới 199,4 s: 3 x = 598 s > 300 (B, 07/12)
       expect(retryAllowed("e2e:sect-confirm-touch", 300)).toBe(true); // sàn 600 s <= 600 s
-      expect(timeoutSecFor("e2e:hide-ghost-click-a", 300)).toBe(540); // TẠM (chờ số đo CI; trước khi chia đôi: 900 s, #1977)
+      expect(timeoutSecFor("e2e:hide-ghost-click-a", 300)).toBe(540); // CI đo tới 161,2 s: 3 x = 484 s > 300 (trước khi chia đôi: 900 s, #1977)
       expect(retryAllowed("e2e:hide-ghost-click-a", 300)).toBe(true); // sàn 540 s <= 600 s
-      expect(timeoutSecFor("e2e:hide-ghost-click-b", 300)).toBe(540);
+      expect(timeoutSecFor("e2e:hide-ghost-click-b", 300)).toBe(540); // CI đo tới 164,6 s: 3 x = 494 s > 300
       expect(retryAllowed("e2e:hide-ghost-click-b", 300)).toBe(true);
       // --timeout chung lớn hơn 600 s cũng làm mọi kịch bản không được thử lại (chống treo + thử lại ăn hết timeout-minutes)
       expect(retryAllowed("e2e:ban-phim", 900)).toBe(false);
