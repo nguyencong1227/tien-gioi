@@ -4,7 +4,7 @@
 // bảng TRONG SUỐT: bản đồ lộ rõ sau chữ (chữ vẫn có nền ép màu từng cụm nên đọc được, nhưng rối). Nay `@media (forced-colors: active)` cho bảng nền `Canvas` đặc.
 // Chrome thật (Vite của cây này, không cần máy chủ, `?skills=mock&n=4&realm=4&debug=1`), giả lập ép màu bằng CDP `Emulation.setEmulatedMedia`; mỗi bảng: (a) tự kiểm `matchMedia` thật sự báo ép màu,
 // (b) màu nền tính được có alpha >= 0,99, (c) dải đệm dưới đáy bảng chụp được MỘT màu duy nhất (ảnh chụp thật, không dựa vào CSS tính được: bản đồ lộ ra thì nhiều màu).
-// (d) BẢN MẶC ĐỊNH (chưa ép màu) không đổi: nền bảng không đặc kiểu Canvas, nút chính không viền (đo trước khi bật ép màu; canh luật `Canvas` / `ButtonText` rò ra ngoài khối @media, A tìm ra ở #1960).
+// (d) BẢN MẶC ĐỊNH (chưa ép màu) không đổi: nền bảng KHÔNG ra đúng màu hệ thống Canvas, nút chính không viền (đo trước khi bật ép màu; canh luật `Canvas` / `ButtonText` rò ra ngoài khối @media, A tìm ra ở #1960).
 // Khung: 1280x720 (máy tính), 568x320 và 390x844 (điện thoại, chạm).
 //   node client/scripts/check-forced-colors.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--frames '[[568,320,true]]']
 import WebSocket from "ws";
@@ -18,8 +18,23 @@ const argOf = (name, dflt) => {
 };
 const BASE_URL = await resolveClientUrl(argOf("--url", ""));
 const FRAMES = JSON.parse(argOf("--frames", "[[1280,720,false],[568,320,true],[390,844,true]]"));
-// [tên, id bảng, lệnh mở]
-const PANELS = [["Phiên bản đã cũ", "outdated-modal", "window.__ui.showClientOutdated(5)"]];
+// [tên, id bảng, lệnh mở, có dải đệm TRỐNG sát đáy không]: bảng cuộn được (Cài đặt, Kết quả Bí cảnh ở cửa sổ thấp) có nội dung chạy tới sát đáy nên dải đáy có chữ, chỉ đo dải lề trái
+const PANELS = [
+  ["Phiên bản đã cũ", "outdated-modal", "window.__ui.showClientOutdated(5)", true],
+  ["Cài đặt", "settings-modal", "window.__ui.toggleSettingsModal(true)", false],
+  [
+    "Kết quả Bí cảnh",
+    "dungeon-end-modal",
+    "window.__ui.onDungeonEnd({ result: 'won', reason: 'boss_dead', reward: { coin: 700, items: [{ itemId: 'hoi_huyet_dan', qty: 2 }] }, rewardsLeft: 2 })",
+    false,
+  ],
+  ["Kho đồ", "inv-modal", "window.__ui.toggleInventory(true)", false],
+  ["Nhiệm vụ", "quest-modal", "window.__ui.toggleQuestModal(true)", false],
+  ["Kỹ năng", "skills-modal", "window.__ui.toggleSkillsModal(true)", false],
+];
+// Mọi bảng chính còn lại (kể cả khi ẩn: `getComputedStyle` vẫn đọc được): nền tính được phải đặc khi ép màu. Nền phủ toàn màn (ambush, Hoàng Tuyền, chuyển cảnh), HUD và chat cố ý để trong suốt nên KHÔNG nằm ở đây
+const SOLID_SELECTOR =
+  ".panel.modal-box, #dialog-modal, .player-menu, .party-invite-box, .dungeon-invite-box, .duel-invite-box, .sect-invite-box";
 let failures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
@@ -122,16 +137,17 @@ try {
     // `getComputedStyle` đọc được cả phần tử đang ẩn (`hidden`), nên không cần mở bảng.
     const normalMode = await evalJs(`!matchMedia("(forced-colors: active)").matches`);
     check(normalMode, "tự kiểm: bản mặc định KHÔNG báo forced-colors: active");
+    // Dấu hiệu rò là nền bảng ra ĐÚNG màu hệ thống `Canvas` (hỏi trình duyệt bằng một phần tử dò), không phải "nền đặc": có bảng mặc định vốn đặc (Cài đặt ở khung cảm ứng là rgb(24, 21, 18))
+    const canvasRgb = await evalJs(
+      `(() => { const d = document.createElement("div"); d.style.backgroundColor = "Canvas"; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })()`,
+    );
     for (const [name, id] of PANELS) {
-      const n = await J(`(() => {
-        const bg = getComputedStyle(document.getElementById(${JSON.stringify(id)})).backgroundColor;
-        const mm = /rgba?\\(([^)]+)\\)/.exec(bg);
-        const p = mm ? mm[1].split(",").map(Number) : [0, 0, 0, 0];
-        return { bg, alpha: p.length > 3 ? p[3] : 1 };
-      })()`);
+      const bg = await evalJs(
+        `getComputedStyle(document.getElementById(${JSON.stringify(id)})).backgroundColor`,
+      );
       check(
-        n.alpha < 0.99,
-        `[${name}] bản mặc định: nền tính được KHÔNG phải màu đặc kiểu Canvas (${n.bg}, alpha ${n.alpha}; đặc = luật ép màu rò ra ngoài khối @media)`,
+        bg !== canvasRgb,
+        `[${name}] bản mặc định: nền tính được KHÔNG phải màu hệ thống Canvas (${bg}; Canvas = ${canvasRgb}; trùng = luật ép màu rò ra ngoài khối @media)`,
       );
     }
     const normalBtns = await J(
@@ -151,7 +167,7 @@ try {
       100,
     );
     check(forced, "tự kiểm: trang báo forced-colors: active");
-    for (const [name, id, open] of PANELS) {
+    for (const [name, id, open, bottomStrip] of PANELS) {
       await evalJs(`${open}; 1`);
       const shown = await waitUntilTrue(
         () =>
@@ -184,22 +200,46 @@ try {
         const cs = getComputedStyle(el), r = el.getBoundingClientRect();
         const mm = /rgba?\\(([^)]+)\\)/.exec(cs.backgroundColor);
         const p = mm ? mm[1].split(",").map(Number) : [0, 0, 0, 0];
-        return { alpha: p.length > 3 ? p[3] : 1, bg: cs.backgroundColor, l: r.left, t: r.top, w: r.width, h: r.height };
+        return { alpha: p.length > 3 ? p[3] : 1, bg: cs.backgroundColor, l: r.left, t: r.top, w: r.width, h: r.height, vh: window.innerHeight };
       })()`);
       check(m.alpha >= 0.99, `[${name}] nền tính được đặc khi ép màu (${m.bg}, alpha ${m.alpha})`);
-      // dải đệm sát đáy bảng (dưới nút, không có chữ): ảnh chụp thật phải MỘT màu
-      const strip = await distinctColors(
-        Math.round(m.l + 12),
-        Math.round(m.t + m.h - 12),
-        Math.max(8, Math.round(m.w - 24)),
-        6,
-      );
+      // dải lề TRÁI trong bảng (khoảng đệm giữa viền và các khối nội dung, không có chữ): ảnh chụp thật phải MỘT màu. Đo cho MỌI bảng (dải đáy chỉ trống ở bảng không cuộn). Chỉ lấy phần TRÊN
+      // (<= 100 px): bảng cuộn ở cửa sổ thấp có chân dính kẻ một đường ngang suốt bề rộng (Kết quả Bí cảnh), đường đó cắt dải thành hai màu dù nền đặc.
+      const top = Math.max(0, Math.round(m.t + 12));
+      const bottom = Math.min(m.vh, Math.round(m.t + m.h - 12), top + 100);
+      const left = await distinctColors(Math.round(m.l + 5), top, 4, Math.max(8, bottom - top));
       check(
-        strip === 1,
-        `[${name}] dải đệm dưới đáy bảng chụp thật chỉ MỘT màu (thấy ${strip} màu; > 1 = bản đồ lộ sau bảng)`,
+        left === 1,
+        `[${name}] dải lề trái trong bảng chụp thật chỉ MỘT màu (thấy ${left} màu; > 1 = bản đồ lộ sau bảng)`,
       );
+      if (bottomStrip) {
+        // dải đệm sát đáy bảng (dưới nút, không có chữ): ảnh chụp thật phải MỘT màu
+        const strip = await distinctColors(
+          Math.round(m.l + 12),
+          Math.round(m.t + m.h - 12),
+          Math.max(8, Math.round(m.w - 24)),
+          6,
+        );
+        check(
+          strip === 1,
+          `[${name}] dải đệm dưới đáy bảng chụp thật chỉ MỘT màu (thấy ${strip} màu; > 1 = bản đồ lộ sau bảng)`,
+        );
+      }
       await evalJs(`document.getElementById(${JSON.stringify(id)}).hidden = true; 1`);
     }
+    const soft =
+      await J(`[...document.querySelectorAll(${JSON.stringify(SOLID_SELECTOR)})].map((el) => {
+      const mm = /rgba?\\(([^)]+)\\)/.exec(getComputedStyle(el).backgroundColor);
+      const p = mm ? mm[1].split(",").map(Number) : [0, 0, 0, 0];
+      return { id: el.id || el.className, alpha: p.length > 3 ? p[3] : 1 };
+    }).filter((x) => x.alpha < 0.99)`);
+    const total = await evalJs(
+      `document.querySelectorAll(${JSON.stringify(SOLID_SELECTOR)}).length`,
+    );
+    check(
+      total >= 15 && soft.length === 0,
+      `${total} bảng chính (.panel.modal-box, thoại NPC, menu người chơi, hộp lời mời) có nền đặc khi ép màu${soft.length ? `; còn TRONG SUỐT: ${soft.map((x) => `${x.id} (${x.alpha})`).join(", ")}` : ""}`,
+    );
     // nút chính (`.auth-btn-primary`: đăng nhập, đăng ký, Tải lại trang) phải có VIỀN khi ép màu: nền đỏ bị ép thành ButtonFace và `border: 0` làm nó thành chữ trần trên nền Canvas
     const btns = await J(
       `[...document.querySelectorAll(".auth-btn-primary")].map((b) => { const cs = getComputedStyle(b); return { id: b.id || b.textContent.trim().slice(0, 24), style: cs.borderTopStyle, w: parseFloat(cs.borderTopWidth) }; })`,
