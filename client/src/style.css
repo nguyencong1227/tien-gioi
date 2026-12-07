@@ -7644,6 +7644,16 @@ html[data-input="touch"][data-form="phone"][data-orient="landscape"]
   #dungeon-end-modal {
     background-color: Canvas;
   }
+  /* mọi bảng chính còn lại cùng một lỗi (quét 07/12: kho đồ, nhân vật, lò rèn, cửa hàng, nhiệm vụ, kỹ năng, bản đồ, giao lưu, tông môn, chọn cuối, kết thúc đấu = rgba 0,95 / 0,98; thoại NPC, menu người chơi, hộp lời mời = 0,95 / 0,96). KHÔNG đụng nền phủ toàn màn (ambush, Hoàng Tuyền, chuyển cảnh, đếm ngược đấu: chủ ý để lộ thế giới), HUD nhỏ và chat (chủ ý trong suốt một phần) */
+  .panel.modal-box,
+  #dialog-modal,
+  .player-menu,
+  .party-invite-box,
+  .dungeon-invite-box,
+  .duel-invite-box,
+  .sect-invite-box {
+    background-color: Canvas;
+  }
   /* nút chính của màn đăng nhập / bảng Phiên bản đã cũ không có viền (`border: 0`) và nền đỏ bị ép thành ButtonFace: trên nền Canvas nó thành CHỮ TRẦN, không còn nhận ra là nút; viền hệ thống trả lại hình nút (`#login .auth-btn-primary` để thắng luật `#login button { border: 0 }` có định danh) */
   .auth-btn-primary,
   #login .auth-btn-primary {

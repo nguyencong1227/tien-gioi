@@ -24,7 +24,7 @@ const FRAMES = JSON.parse(argOf("--frames", "[[1280,720,false],[568,320,true],[3
 const HIDE = (id) => `document.getElementById("${id}").hidden = true`;
 // Bản giao diện tự làm `?gd=tulam` (#1830, mặc định TẮT): bốn bảng nhận khung ở lát 10a / 10b vẽ nét kép bằng `box-shadow` và góc ke bằng `background-image` gradient, đúng hai thứ chế độ ép màu GỠ.
 // Yêu cầu: khi ép màu, bản tự làm KHÔNG ĐƯỢC KHÁC bản mặc định ở những thứ còn lại để đọc bảng: màu nền ép (kể cả độ đặc), VIỀN thật (`border`: thứ duy nhất còn cho thấy mép bảng khi bóng đổ mất)
-// và hộp bố cục. Vì thế mỗi khung đo cả bốn bảng ở bản mặc định TRƯỚC rồi so bản tự làm với đúng số đó; ba bảng có luật `Canvas` còn đo tuyệt đối ở CẢ HAI bản. Phím tắt không có luật ép màu riêng
+// và hộp bố cục. Vì thế mỗi khung đo mọi bảng ở bản mặc định TRƯỚC rồi so bản tự làm với đúng số đó; các bảng có luật `Canvas` còn đo tuyệt đối ở CẢ HAI bản. Phím tắt không có luật ép màu riêng
 // (nền vốn đặc) nên chỉ so với bản mặc định.
 const PANELS = [
   [
@@ -59,6 +59,23 @@ const PANELS = [
     false,
     false,
   ],
+  ["Kho đồ", "inv-modal", "window.__ui.toggleInventory(true)", HIDE("inv-modal"), true, false],
+  [
+    "Nhiệm vụ",
+    "quest-modal",
+    "window.__ui.toggleQuestModal(true)",
+    HIDE("quest-modal"),
+    true,
+    false,
+  ],
+  [
+    "Kỹ năng",
+    "skills-modal",
+    "window.__ui.toggleSkillsModal(true)",
+    HIDE("skills-modal"),
+    true,
+    false,
+  ],
 ];
 // [tên bản, đuôi URL]
 const VARIANTS = [
@@ -68,6 +85,9 @@ const VARIANTS = [
 /** số đo lúc ép màu của bản mặc định, khoá `<rộng>x<cao>|<id bảng>`, để so với bản tự làm */
 const baseline = new Map();
 const RUNS = FRAMES.flatMap((f) => VARIANTS.map((v) => [...f, ...v]));
+// Mọi bảng chính còn lại (kể cả khi ẩn: `getComputedStyle` vẫn đọc được): nền tính được phải đặc khi ép màu. Nền phủ toàn màn (ambush, Hoàng Tuyền, chuyển cảnh), HUD và chat cố ý để trong suốt nên KHÔNG nằm ở đây
+const SOLID_SELECTOR =
+  ".panel.modal-box, #dialog-modal, .player-menu, .party-invite-box, .dungeon-invite-box, .duel-invite-box, .sect-invite-box";
 let failures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
@@ -294,6 +314,19 @@ try {
       }
       await evalJs(`${close}; 1`);
     }
+    const soft =
+      await J(`[...document.querySelectorAll(${JSON.stringify(SOLID_SELECTOR)})].map((el) => {
+      const mm = /rgba?\\(([^)]+)\\)/.exec(getComputedStyle(el).backgroundColor);
+      const p = mm ? mm[1].split(",").map(Number) : [0, 0, 0, 0];
+      return { id: el.id || el.className, alpha: p.length > 3 ? p[3] : 1 };
+    }).filter((x) => x.alpha < 0.99)`);
+    const total = await evalJs(
+      `document.querySelectorAll(${JSON.stringify(SOLID_SELECTOR)}).length`,
+    );
+    check(
+      total >= 15 && soft.length === 0,
+      `${total} bảng chính (.panel.modal-box, thoại NPC, menu người chơi, hộp lời mời) có nền đặc khi ép màu${soft.length ? `; còn TRONG SUỐT: ${soft.map((x) => `${x.id} (${x.alpha})`).join(", ")}` : ""}`,
+    );
     // nút chính (`.auth-btn-primary`: đăng nhập, đăng ký, Tải lại trang) phải có VIỀN khi ép màu: nền đỏ bị ép thành ButtonFace và `border: 0` làm nó thành chữ trần trên nền Canvas
     const btns = await J(
       `[...document.querySelectorAll(".auth-btn-primary")].map((b) => { const cs = getComputedStyle(b); return { id: b.id || b.textContent.trim().slice(0, 24), style: cs.borderTopStyle, w: parseFloat(cs.borderTopWidth) }; })`,
