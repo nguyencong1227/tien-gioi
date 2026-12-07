@@ -439,15 +439,27 @@ describe("a11y: OS đổi giảm chuyển động lúc đang chơi (canh nguồn
     expect(main.slice(at, at + 200)).toContain('addEventListener?.("change"');
   });
 
-  it("bộ nghe đồng bộ class body (syncReducedMotionDom) TRƯỚC khi đọc lại hồ sơ chất lượng (refreshQuality)", () => {
+  it("bộ nghe gọi ui.syncReducedMotion() (class body + ô Cài đặt) TRƯỚC khi đọc lại hồ sơ chất lượng (refreshQuality)", () => {
     const block = main.slice(at, at + 400);
-    const sync = block.indexOf("syncReducedMotionDom()");
+    const sync = block.indexOf("ui.syncReducedMotion()");
     const refresh = block.indexOf("refreshQuality()");
     expect(
       sync,
-      "thiếu syncReducedMotionDom() trong bộ nghe: class reduced-motion kẹt khi OS đổi",
+      "thiếu ui.syncReducedMotion() trong bộ nghe: class reduced-motion và ô Cài đặt kẹt khi OS đổi",
     ).toBeGreaterThan(0);
     expect(refresh).toBeGreaterThan(sync);
+  });
+
+  it("ui.syncReducedMotion() đồng bộ class body (syncReducedMotionDom) VÀ gán lại ô #set-reduced-motion theo isReducedMotion()", () => {
+    const ui = readFileSync(path.resolve(__dirname, "ui.ts"), "utf-8");
+    const start = ui.indexOf("syncReducedMotion(): void {");
+    expect(start).toBeGreaterThan(0);
+    const body = ui.slice(start, start + 600);
+    expect(body).toContain("syncReducedMotionDom()");
+    expect(body, "ô Cài đặt không được gán lại khi OS đổi").toContain(
+      'getElementById("set-reduced-motion")',
+    );
+    expect(body).toContain(".checked = isReducedMotion()");
   });
 });
 
