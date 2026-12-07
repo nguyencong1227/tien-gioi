@@ -5,6 +5,7 @@
 // Chrome thật (Vite của cây này, không cần máy chủ, `?skills=mock&n=4&realm=4&debug=1`), giả lập ép màu bằng CDP `Emulation.setEmulatedMedia`; mỗi bảng: (a) tự kiểm `matchMedia` thật sự báo ép màu,
 // (b) màu nền tính được có alpha >= 0,99, (c) dải đệm dưới đáy bảng chụp được MỘT màu duy nhất (ảnh chụp thật, không dựa vào CSS tính được: bản đồ lộ ra thì nhiều màu).
 // (d) BẢN MẶC ĐỊNH (chưa ép màu) không đổi: nền bảng KHÔNG ra đúng màu hệ thống Canvas, nút chính không viền (đo trước khi bật ép màu; canh luật `Canvas` / `ButtonText` rò ra ngoài khối @media, A tìm ra ở #1960).
+// (e) BẢN TỰ LÀM `?gd=tulam` (I, #1830): bốn bảng nhận khung ở lát 10a / 10b (Phiên bản đã cũ, Kết quả Bí cảnh, Cài đặt, Phím tắt) khi ép màu phải có nền, viền và hộp Y HỆT bản mặc định đo ở cùng khung.
 // Khung: 1280x720 (máy tính), 568x320 và 390x844 (điện thoại, chạm).
 //   node client/scripts/check-forced-colors.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--frames '[[568,320,true]]']
 import WebSocket from "ws";
@@ -18,20 +19,75 @@ const argOf = (name, dflt) => {
 };
 const BASE_URL = await resolveClientUrl(argOf("--url", ""));
 const FRAMES = JSON.parse(argOf("--frames", "[[1280,720,false],[568,320,true],[390,844,true]]"));
-// [tên, id bảng, lệnh mở, có dải đệm TRỐNG sát đáy không]: bảng cuộn được (Cài đặt, Kết quả Bí cảnh ở cửa sổ thấp) có nội dung chạy tới sát đáy nên dải đáy có chữ, chỉ đo dải lề trái
+// [tên, id bảng, lệnh mở, lệnh đóng, đo TUYỆT ĐỐI (bảng có luật `Canvas` riêng khi ép màu: nền đặc, dải lề trái một màu, luật không rò ra ngoài khối @media), có dải đệm TRỐNG sát đáy không]:
+// bảng cuộn được (Cài đặt, Kết quả Bí cảnh ở cửa sổ thấp) có nội dung chạy tới sát đáy nên dải đáy có chữ, chỉ đo dải lề trái
+const HIDE = (id) => `document.getElementById("${id}").hidden = true`;
+// Bản giao diện tự làm `?gd=tulam` (#1830, mặc định TẮT): bốn bảng nhận khung ở lát 10a / 10b vẽ nét kép bằng `box-shadow` và góc ke bằng `background-image` gradient, đúng hai thứ chế độ ép màu GỠ.
+// Yêu cầu: khi ép màu, bản tự làm KHÔNG ĐƯỢC KHÁC bản mặc định ở những thứ còn lại để đọc bảng: màu nền ép (kể cả độ đặc), VIỀN thật (`border`: thứ duy nhất còn cho thấy mép bảng khi bóng đổ mất)
+// và hộp bố cục. Vì thế mỗi khung đo mọi bảng ở bản mặc định TRƯỚC rồi so bản tự làm với đúng số đó; các bảng có luật `Canvas` còn đo tuyệt đối ở CẢ HAI bản. Phím tắt không có luật ép màu riêng
+// (nền vốn đặc) nên chỉ so với bản mặc định.
 const PANELS = [
-  ["Phiên bản đã cũ", "outdated-modal", "window.__ui.showClientOutdated(5)", true],
-  ["Cài đặt", "settings-modal", "window.__ui.toggleSettingsModal(true)", false],
+  [
+    "Phiên bản đã cũ",
+    "outdated-modal",
+    "window.__ui.showClientOutdated(5)",
+    HIDE("outdated-modal"),
+    true,
+    true,
+  ],
+  [
+    "Cài đặt",
+    "settings-modal",
+    "window.__ui.toggleSettingsModal(true)",
+    "window.__ui.toggleSettingsModal(false)",
+    true,
+    false,
+  ],
   [
     "Kết quả Bí cảnh",
     "dungeon-end-modal",
     "window.__ui.onDungeonEnd({ result: 'won', reason: 'boss_dead', reward: { coin: 700, items: [{ itemId: 'hoi_huyet_dan', qty: 2 }] }, rewardsLeft: 2 })",
+    HIDE("dungeon-end-modal"),
+    true,
     false,
   ],
-  ["Kho đồ", "inv-modal", "window.__ui.toggleInventory(true)", false],
-  ["Nhiệm vụ", "quest-modal", "window.__ui.toggleQuestModal(true)", false],
-  ["Kỹ năng", "skills-modal", "window.__ui.toggleSkillsModal(true)", false],
+  [
+    "Phím tắt",
+    "keys-modal",
+    "window.__ui.toggleKeysModal(true)",
+    "window.__ui.toggleKeysModal(false)",
+    false,
+    false,
+  ],
+  ["Kho đồ", "inv-modal", "window.__ui.toggleInventory(true)", HIDE("inv-modal"), true, false],
+  [
+    "Nhiệm vụ",
+    "quest-modal",
+    "window.__ui.toggleQuestModal(true)",
+    HIDE("quest-modal"),
+    true,
+    false,
+  ],
+  [
+    "Kỹ năng",
+    "skills-modal",
+    "window.__ui.toggleSkillsModal(true)",
+    HIDE("skills-modal"),
+    true,
+    false,
+  ],
 ];
+// [tên bản, đuôi URL]
+const VARIANTS = [
+  ["bản mặc định", ""],
+  ["?gd=tulam", "&gd=tulam"],
+];
+/** số đo lúc ép màu của bản mặc định, khoá `<rộng>x<cao>|<id bảng>`, để so với bản tự làm */
+const baseline = new Map();
+/** tự kiểm cuối kịch bản (A, review #1969): số lượt chạy THẬT SỰ mang lớp `gd-tulam` và số bảng đã so với bản mặc định; mất biến thể `?gd=tulam` thì mọi ca so sánh lặng lẽ biến mất mà kịch bản vẫn xanh */
+let tuLamRuns = 0;
+let compared = 0;
+const RUNS = FRAMES.flatMap((f) => VARIANTS.map((v) => [...f, ...v]));
 // Mọi bảng chính còn lại (kể cả khi ẩn: `getComputedStyle` vẫn đọc được): nền tính được phải đặc khi ép màu. Nền phủ toàn màn (ambush, Hoàng Tuyền, chuyển cảnh), HUD và chat cố ý để trong suốt nên KHÔNG nằm ở đây
 const SOLID_SELECTOR =
   ".panel.modal-box, #dialog-modal, .player-menu, .party-invite-box, .dungeon-invite-box, .duel-invite-box, .sect-invite-box";
@@ -101,9 +157,9 @@ try {
       img.src = "data:image/png;base64,${b64}";
     })`);
   };
-  for (const [w, h, touch] of FRAMES) {
+  for (const [w, h, touch, gdName, gdQuery] of RUNS) {
     console.log(
-      `\n--- ${touch ? "điện thoại (chạm)" : "máy tính"} ${w}x${h}, forced-colors: active ---`,
+      `\n--- ${touch ? "điện thoại (chạm)" : "máy tính"} ${w}x${h}, ${gdName}, forced-colors: active ---`,
     );
     await send("Emulation.setEmulatedMedia", { features: [] });
     await send("Emulation.setDeviceMetricsOverride", {
@@ -114,7 +170,7 @@ try {
     });
     await send("Emulation.setTouchEmulationEnabled", { enabled: touch, maxTouchPoints: 5 });
     await evalJs("window.__isOldPage = true; 0");
-    await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=4&realm=4&debug=1` });
+    await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=4&realm=4&debug=1${gdQuery}` });
     const ready = await waitUntilTrue(
       () =>
         evalJs(
@@ -132,6 +188,13 @@ try {
       30000,
       100,
     );
+    // tự kiểm: đang đo ĐÚNG bản giao diện (thiếu lớp `gd-tulam` thì mọi ca của bản tự làm chỉ đo lại bản mặc định)
+    const tuLam = await evalJs(`document.documentElement.classList.contains("gd-tulam")`);
+    check(
+      tuLam === (gdQuery !== ""),
+      `tự kiểm: lớp gd-tulam trên <html> ${gdQuery ? "CÓ" : "KHÔNG có"} (${tuLam})`,
+    );
+    if (tuLam) tuLamRuns++;
     // Bản MẶC ĐỊNH (chưa ép màu) KHÔNG được đổi: hai luật `Canvas` / `ButtonText` chỉ được chạy khi ép màu. Đo TRƯỚC khi bật ép màu, trên cùng trang (A tìm ra khe hở khi duyệt #1960: đổi vỏ
     // `@media (forced-colors: active)` thành `@media all` vẫn xanh vì kịch bản chỉ đo lúc ép màu; lúc đó người chơi thường thấy bảng nền trắng và nút chính viền đen).
     // `getComputedStyle` đọc được cả phần tử đang ẩn (`hidden`), nên không cần mở bảng.
@@ -141,7 +204,8 @@ try {
     const canvasRgb = await evalJs(
       `(() => { const d = document.createElement("div"); d.style.backgroundColor = "Canvas"; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })()`,
     );
-    for (const [name, id] of PANELS) {
+    for (const [name, id, , , absolute] of PANELS) {
+      if (!absolute) continue;
       const bg = await evalJs(
         `getComputedStyle(document.getElementById(${JSON.stringify(id)})).backgroundColor`,
       );
@@ -167,7 +231,7 @@ try {
       100,
     );
     check(forced, "tự kiểm: trang báo forced-colors: active");
-    for (const [name, id, open, bottomStrip] of PANELS) {
+    for (const [name, id, open, close, absolute, bottomStrip] of PANELS) {
       await evalJs(`${open}; 1`);
       const shown = await waitUntilTrue(
         () =>
@@ -200,8 +264,36 @@ try {
         const cs = getComputedStyle(el), r = el.getBoundingClientRect();
         const mm = /rgba?\\(([^)]+)\\)/.exec(cs.backgroundColor);
         const p = mm ? mm[1].split(",").map(Number) : [0, 0, 0, 0];
-        return { alpha: p.length > 3 ? p[3] : 1, bg: cs.backgroundColor, l: r.left, t: r.top, w: r.width, h: r.height, vh: window.innerHeight };
+        const border = ["Top", "Right", "Bottom", "Left"].map((k) => cs["border" + k + "Style"] + " " + cs["border" + k + "Width"] + " " + cs["border" + k + "Color"]).join(" | ");
+        return { alpha: p.length > 3 ? p[3] : 1, bg: cs.backgroundColor, l: r.left, t: r.top, w: r.width, h: r.height, vh: window.innerHeight, border, fca: cs.forcedColorAdjust };
       })()`);
+      // so bản tự làm với bản mặc định vừa đo ở CÙNG khung (bản mặc định chạy trước trong RUNS)
+      const key = `${w}x${h}|${id}`;
+      if (!gdQuery) baseline.set(key, m);
+      else {
+        const b = baseline.get(key);
+        check(Boolean(b), `[${name}] có số đo bản mặc định để so`);
+        if (b) {
+          compared++;
+          check(
+            m.bg === b.bg && m.fca === b.fca,
+            `[${name}] ép màu: nền bản tự làm = bản mặc định (${m.bg}, forced-color-adjust ${m.fca}; mặc định ${b.bg}, ${b.fca})`,
+          );
+          check(
+            m.border === b.border,
+            `[${name}] ép màu: viền bản tự làm = bản mặc định (${m.border}${m.border === b.border ? "" : `; mặc định ${b.border}`})`,
+          );
+          const box = (o) => [o.l, o.t, o.w, o.h].join(", ");
+          check(
+            box(m) === box(b),
+            `[${name}] ép màu: hộp bản tự làm = bản mặc định (${box(m)}${box(m) === box(b) ? "" : `; mặc định ${box(b)}`})`,
+          );
+        }
+      }
+      if (!absolute) {
+        await evalJs(`${close}; 1`);
+        continue;
+      }
       check(m.alpha >= 0.99, `[${name}] nền tính được đặc khi ép màu (${m.bg}, alpha ${m.alpha})`);
       // dải lề TRÁI trong bảng (khoảng đệm giữa viền và các khối nội dung, không có chữ): ảnh chụp thật phải MỘT màu. Đo cho MỌI bảng (dải đáy chỉ trống ở bảng không cuộn). Chỉ lấy phần TRÊN
       // (<= 100 px): bảng cuộn ở cửa sổ thấp có chân dính kẻ một đường ngang suốt bề rộng (Kết quả Bí cảnh), đường đó cắt dải thành hai màu dù nền đặc.
@@ -225,7 +317,7 @@ try {
           `[${name}] dải đệm dưới đáy bảng chụp thật chỉ MỘT màu (thấy ${strip} màu; > 1 = bản đồ lộ sau bảng)`,
         );
       }
-      await evalJs(`document.getElementById(${JSON.stringify(id)}).hidden = true; 1`);
+      await evalJs(`${close}; 1`);
     }
     const soft =
       await J(`[...document.querySelectorAll(${JSON.stringify(SOLID_SELECTOR)})].map((el) => {
@@ -250,6 +342,14 @@ try {
       `${btns.length} nút chính (.auth-btn-primary) có viền khi ép màu${bare.length ? `; KHÔNG viền: ${bare.map((b) => b.id).join(", ")}` : ""}`,
     );
   }
+  check(
+    tuLamRuns === FRAMES.length,
+    `tự kiểm: bản tự làm (lớp gd-tulam CÓ trên <html>) đã chạy ở mọi khung (${tuLamRuns} / ${FRAMES.length})`,
+  );
+  check(
+    compared === FRAMES.length * PANELS.length,
+    `tự kiểm: đã so bản tự làm với bản mặc định ở mọi khung x mọi bảng (${compared} / ${FRAMES.length * PANELS.length})`,
+  );
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
 } catch (err) {
