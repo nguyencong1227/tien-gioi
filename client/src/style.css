@@ -7635,6 +7635,25 @@ html[data-input="touch"][data-form="phone"][data-orient="landscape"]
   justify-content: flex-start;
 }
 
+/* Người dùng bật "tăng tương phản" của hệ điều hành (`prefers-contrast: more`; macOS "Increase contrast", Android / iOS, Windows khi KHÔNG ép màu): nền bảng ĐẶC và viền rõ hơn. CHỈ trong khối này, bản mặc định KHÔNG đổi; dùng đúng màu sẵn có (nền `rgb(24, 21, 18)` là phần đặc của `rgba(24, 21, 18, 0.95)` ở `.modal-box`, `--panel` / `--line` chỉ nâng độ đặc của màu cũ), không màu mới. Đặt TRƯỚC khối `forced-colors` bên dưới để khi ép màu luật `Canvas` thắng (cùng độ ưu tiên, đứng sau). `check-prefers-contrast.mjs` đo bằng Chrome thật. */
+@media (prefers-contrast: more) {
+  :root {
+    --panel: rgb(29, 26, 22);
+    --line: rgba(243, 220, 160, 0.8);
+  }
+  .panel.modal-box,
+  #settings-modal,
+  #dungeon-end-modal,
+  #dialog-modal,
+  .player-menu,
+  .party-invite-box,
+  .dungeon-invite-box,
+  .duel-invite-box,
+  .sect-invite-box {
+    background-color: rgb(24, 21, 18);
+  }
+}
+
 /* Tương phản cao (Windows High Contrast, `forced-colors: active`): trình duyệt GỠ ảnh nền dạng gradient và bóng đổ, mà bảng này chỉ có nền gradient (shorthand `background` đặt luôn màu nền trong suốt),
    nên khi ép màu bảng TRONG SUỐT và bản đồ lộ rõ sau chữ (B đo 07/12: dải đệm sát đáy bảng chụp được 421-1636 màu). Cho nền `Canvas` đặc (màu nền hệ thống, người dùng đã chọn; chọn bằng `#outdated-modal` vì một ca canh nguồn đếm đúng hai luật theo lớp của bảng này, kể cả trong chú thích). Lớp tối 100vmax là bóng đổ
    nên cũng mất; bảng đặc là đủ để chữ không rối với bản đồ. `check-forced-colors.mjs` đo bằng ảnh chụp thật. */
