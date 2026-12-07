@@ -108,6 +108,14 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:forced-colors": 96, // trung vị CI 96,4 s (5 lượt only=forced-colors no_retry, 07/12, sau #1969 của I chạy thêm ?gd=tulam: 85,4 / 95,1 / 96,4 / 111,6 / 121,9 s; trước #1969 ~53 s)
   "e2e:prefers-contrast": 21, // trung vị CI 20,9 s (5 lượt only=prefers-contrast no_retry, 07/12: 14,1 / 16,7 / 20,9 / 21,6 / 25,7 s; 3 x lớn nhất = 77 s < 300 nên không cần sàn ở SCRIPT_TIMEOUT_SEC)
   "e2e:dialog-focus": 37, // trung vị CI 36,5 s (5 lượt only=dialog-focus no_retry, 07/12: 19,3 / 29,2 / 36,5 / 36,6 / 40,2 s; 3 x lớn nhất = 121 s < 300 nên không cần sàn ở SCRIPT_TIMEOUT_SEC)
+  "e2e:party-panel": 8, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
+  "e2e:player-menu": 8, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
+  "e2e:duel-hud-ngang": 8, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
+  "e2e:modal-ket-thuc-ngang": 30, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
+  "e2e:moi-nam-ngang": 30, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
+  "e2e:sect-confirm-touch": 150, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
+  "e2e:dhud-thu-gon": 35, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
+  "e2e:hide-ghost-click": 200, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
   "e2e:dau-thai-moi": 9,
   "e2e:quest-log": 9,
   "e2e:chat-title": 8,
