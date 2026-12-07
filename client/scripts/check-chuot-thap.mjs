@@ -105,6 +105,10 @@ try {
         [900, 577],
         [899, 577],
         [767, 500],
+        // máy tính HẸP + THẤP (chat mở mặc định chồng hàng nút HUD ở < ~1132 px khi cao <= 540; 07/12): trước đây mọi khung thấp đều rộng 1280 nên không thấy
+        [1100, 520],
+        [1000, 500],
+        [900, 500],
       ]),
     ),
   );
@@ -290,6 +294,73 @@ try {
     }
     results.push(row);
   }
+  // Điện thoại NGANG (cảm ứng): hàng nút HUD (#hud-menu-items, z-index 10) nằm TRÊN chat (z-index 5), nên chat MỞ mà chồng hàng nút thì phần đáy chat bị che và NHẬN MẤT lần chạm: ở 740x360 tâm ô nhập
+  // từng rơi trúng hàng nút (chạm giữa ô gõ bấm nhầm menu), ở 844x390 nửa phải ô nhập nằm dưới nút (B, 07/12). Mở bằng nút thu gọn THẬT của chat rồi đo ngay; thử chạm ở trái / giữa / phải ô nhập.
+  const PHONE_FRAMES = [
+    [932, 430],
+    [844, 390],
+    [740, 360],
+  ];
+  const chatOpenProbeJs = `(() => {
+    const out = { form: document.documentElement.dataset.form, input: document.documentElement.dataset.input, problems: [] };
+    const P = (m) => out.problems.push(m);
+    const chat = document.getElementById('chat'), items = document.getElementById('hud-menu-items'), log = document.getElementById('chat-log'), inp = document.getElementById('chat-input');
+    if (!chat || !items || !log || !inp) { P('thiếu #chat / #hud-menu-items / #chat-log / #chat-input'); return out; }
+    if (chat.classList.contains('collapsed')) document.getElementById('chat-toggle').click();
+    if (chat.classList.contains('collapsed')) { P('bấm #chat-toggle mà chat vẫn thu gọn'); return out; }
+    const rc = chat.getBoundingClientRect(), ri = items.getBoundingClientRect();
+    out.rects = { chat: [rc.left, rc.top, rc.right, rc.bottom].map(Math.round), nút: [ri.left, ri.top, ri.right, ri.bottom].map(Math.round) };
+    if (ri.width < 1) { P('hàng nút HUD không hiện: khung này không còn là ca cần đo'); return out; }
+    const xo = Math.min(rc.right, ri.right) - Math.max(rc.left, ri.left), yo = Math.min(rc.bottom, ri.bottom) - Math.max(rc.top, ri.top);
+    if (xo > 4 && yo > 4) P('chat mở chồng hàng nút HUD (' + Math.round(xo) + 'x' + Math.round(yo) + ')');
+    out.logH = Math.round(log.getBoundingClientRect().height);
+    if (out.logH < 20) P('log chat cao ' + out.logH + ' px (< một dòng)');
+    if (chat.scrollHeight > chat.clientHeight + 1) P('nội dung chat tràn khung (' + chat.scrollHeight + ' > ' + chat.clientHeight + ')');
+    const rin = inp.getBoundingClientRect();
+    for (const [name, x] of [['trái', rin.left + 8], ['giữa', (rin.left + rin.right) / 2], ['phải', rin.right - 8]]) {
+      const hit = document.elementFromPoint(x, (rin.top + rin.bottom) / 2);
+      if (hit !== inp) P('chạm ' + name + ' ô nhập (x=' + Math.round(x) + ') trúng ' + (hit ? hit.id || String(hit.className) || hit.tagName : 'không gì'));
+    }
+    return out;
+  })()`;
+  const phoneRows = [];
+  if (!MEASURE) {
+    for (const [w, h] of PHONE_FRAMES) {
+      console.log(`\n--- điện thoại ngang ${w}x${h} (cảm ứng) ---`);
+      await send("Emulation.setDeviceMetricsOverride", {
+        width: w,
+        height: h,
+        deviceScaleFactor: 1,
+        mobile: true,
+      });
+      await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+      await evalJs("window.__isOldPage = true");
+      await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=4&realm=4&debug=1` });
+      const ready = await waitUntilTrue(
+        () =>
+          evalJs(
+            "Boolean(!window.__isOldPage && window.__ui && window.__scene && window.__scene.me && window.__scene.me())",
+          ),
+        60000,
+        300,
+      );
+      if (!ready) throw new Error(`${w}x${h} cảm ứng: cảnh mock không sẵn sàng sau 60 s`);
+      const settled = await waitUntilTrue(
+        () =>
+          evalJs(
+            `document.fonts.status === "loaded" && Boolean(document.documentElement.dataset.input)`,
+          ),
+        30000,
+        100,
+      );
+      if (!settled) throw new Error(`${w}x${h} cảm ứng: phông chưa tải xong / thiếu data-input`);
+      const c = await J(chatOpenProbeJs);
+      phoneRows.push({ w, h, c });
+      console.log(
+        `  data-form=${c.form} data-input=${c.input}  chat mở: ${c.problems.length === 0 ? "ổn" : c.problems.join(" ; ")}  [chat ${c.rects?.chat} | hàng nút ${c.rects?.["nút"]} | log ${c.logH} px]`,
+      );
+    }
+  }
   const badOf = (r) => [
     ...r.hud,
     ...Object.entries(r.ctx ?? {}).flatMap(([k, v]) => v.map((x) => `ngữ cảnh ${k}: ${x}`)),
@@ -315,6 +386,16 @@ try {
           `${r.w}x${r.h} bố cục máy tính không vấn đề${bad.length ? `: ${bad.slice(0, 3).join(" ; ")}` : ""}`,
         );
       }
+    }
+    for (const { w, h, c } of phoneRows) {
+      check(
+        c.form === "phone" && c.input === "touch",
+        `${w}x${h} điện thoại ngang cảm ứng -> data-form=${c.form}, data-input=${c.input} (mong đợi phone / touch)`,
+      );
+      check(
+        c.problems.length === 0,
+        `${w}x${h} điện thoại ngang: chat MỞ không chồng hàng nút HUD, log >= một dòng, ô nhập nhận chạm${c.problems.length ? `: ${c.problems.slice(0, 3).join(" ; ")}` : ""}`,
+      );
     }
     check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   }
