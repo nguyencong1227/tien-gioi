@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -813,6 +813,44 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
           Object.prototype.hasOwnProperty.call(SCRIPT_COST_SEC, k),
           `${k} nay đã có dòng chi phí: bỏ khỏi COST_EXEMPT`,
         ).toBe(false);
+      }
+    });
+
+    it("mọi client/scripts/check-*.mjs được NỐI vào một lệnh npm (e2e:* ở server, hoặc lệnh riêng ở gốc / client) trừ danh sách ngoại lệ đóng băng: viết kịch bản mà quên nối thì hồi quy không ai thấy (A phát hiện ở check-dialog-focus, 07/12)", () => {
+      // Ngoại lệ ĐÃ CÓ khi ca này ra đời (07/12): kịch bản UI chưa nối nightly (chờ >= 5 lượt CI + đo thời gian + đột biến từng cái). KHÔNG thêm tên mới vào đây:
+      // nối bằng một dòng `e2e:<tên>` ở server/package.json (thủ tục docs/VAN_HANH.md mục 10.3) rồi gỡ tên khỏi danh sách.
+      const UNWIRED = new Set([
+        "check-dhud-thu-gon.mjs",
+        "check-duel-hud-ngang.mjs",
+        "check-hide-ghost-click.mjs",
+        "check-modal-ket-thuc-ngang.mjs",
+        "check-moi-nam-ngang.mjs",
+        "check-npc-wuxia.mjs", // cần gói tài nguyên riêng (không có trong repo / CI)
+        "check-party-panel.mjs",
+        "check-player-menu.mjs",
+        "check-sect-confirm-touch.mjs",
+      ]);
+      const repoRoot = path.resolve(__dirname, "../..");
+      const wiredText = ["package.json", "client/package.json", "server/package.json"]
+        .map((f) => {
+          const pkg = JSON.parse(readFileSync(path.join(repoRoot, f), "utf-8"));
+          return Object.values((pkg.scripts ?? {}) as Record<string, string>).join("\n");
+        })
+        .join("\n");
+      const files = readdirSync(path.join(repoRoot, "client/scripts")).filter((f) =>
+        /^check-[a-z0-9-]+\.mjs$/.test(f),
+      );
+      expect(files.length, "phải thấy các check-*.mjs").toBeGreaterThan(60);
+      const isWired = (f: string) =>
+        wiredText.includes(`client/scripts/${f}`) || wiredText.includes(`scripts/${f}`);
+      const missing = files.filter((f) => !UNWIRED.has(f) && !isWired(f));
+      expect(
+        missing,
+        `kịch bản chưa nối vào lệnh npm nào (thêm "e2e:<tên>": "node ../client/scripts/<tên>.mjs" ở server/package.json): ${missing.join(", ")}`,
+      ).toEqual([]);
+      for (const f of UNWIRED) {
+        expect(files, `ngoại lệ lạ (đã xoá tệp?): ${f}`).toContain(f);
+        expect(isWired(f), `${f} nay đã nối vào lệnh npm: bỏ khỏi UNWIRED`).toBe(false);
       }
     });
 
