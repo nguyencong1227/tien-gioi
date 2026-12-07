@@ -105,6 +105,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:persist-fx": 77, // trung vị CI 76,6 s (5 lượt, chi-phi-shard)
   "e2e:combat-fx": 164, // trung vị CI 164 s (4 lượt, chi-phi-shard)
   "e2e:warn-bolt-fx": 129, // trung vị CI 128,3 s (5 lượt, chi-phi-shard)
+  "e2e:forced-colors": 96, // trung vị CI 96,4 s (5 lượt only=forced-colors no_retry, 07/12, sau #1969 của I chạy thêm ?gd=tulam: 85,4 / 95,1 / 96,4 / 111,6 / 121,9 s; trước #1969 ~53 s)
   "e2e:dau-thai-moi": 9,
   "e2e:quest-log": 9,
   "e2e:chat-title": 8,
