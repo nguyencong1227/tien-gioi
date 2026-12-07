@@ -103,7 +103,8 @@ export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
   "e2e:ai-playtest-khung": 420,
   "e2e:forced-colors": 420,
   "e2e:sect-confirm-touch": 600,
-  "e2e:hide-ghost-click": 900,
+  "e2e:hide-ghost-click-a": 540,
+  "e2e:hide-ghost-click-b": 540,
 };
 
 /** Kịch bản có hạn chờ thực LỚN HƠN ngưỡng này KHÔNG được thử lại: một lần treo + thử lại sẽ ăn quá `timeout-minutes` của cả shard (A ở #1458). */
