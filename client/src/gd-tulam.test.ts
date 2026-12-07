@@ -5,8 +5,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compositeOver, contrast, parseHex, type Rgb } from "./contrast";
+import { RARITY_MARKS } from "./rarity";
 import { applyGdVariant, GD_TU_LAM_CLASS, parseGdTuLam } from "./gd-variant";
-import { CURRENCY_NAME } from "@tien-gioi/shared";
+import { CURRENCY_NAME, RARITY_COLORS } from "@tien-gioi/shared";
 import { GD_ICONS, gdIconHtml, setGdIcon, setGdText, type GdIconName } from "./gd-icon";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -908,6 +909,142 @@ describe("gd-tulam.css", () => {
     expect(bb).not.toMatch(/\.innerHTML\b/);
   });
 
+  it("lát 11: nút đang bật (`.sk.on`, Đả tọa): chữ nhỏ đọc được >= 4,5:1 trên MỌI cảnh ở bản tự làm (đĩa trên nền mực đặc, lớp vàng 45 % giữ nguyên); bản đang dùng dưới 3:1 trên cảnh sáng", () => {
+    const base = read("./style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const cssVar = (k: string) => parseHex(new RegExp(`--${k}: (#[0-9a-f]{6});`).exec(base)![1]!);
+    const rgba = (v: string) => {
+      const m = /rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/.exec(v)!;
+      return [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])] as const;
+    };
+    // màu chữ và độ mờ của nhãn nút lấy từ style.css: giấy, mờ 0,85
+    expect(base).toMatch(/\n\.sk \{[^}]*color: var\(--paper\);/);
+    const mo = Number(/\n\.sk small \{[^}]*opacity: ([\d.]+);/.exec(base)![1]);
+    expect(mo).toBe(0.85);
+    // ... và bản tự làm KHÔNG đè màu / độ mờ của nhãn (tỉ số dưới đây tính với đúng 0,85 đó: hạ độ mờ chữ ở bất kỳ tệp nào thì ca này đỏ)
+    for (const r of rules)
+      if (r.selectors.some((x) => /\.sk\b.*\bsmall\b/.test(x) || /\.sk(\.on)?$/.test(x)))
+        expect(
+          r.decls.filter(([k]) => k === "opacity" || k === "color"),
+          r.selectors.join(),
+        ).toEqual([]);
+    expect(base.match(/\n\.sk[^{\n]*small[^{\n]*\{[^}]*opacity:/g)).toHaveLength(1);
+    const paper = cssVar("paper");
+    const chuTren = (nen: Rgb) => contrast(compositeOver([...paper, mo], nen), nen);
+    // bản đang dùng: đĩa vàng TRONG SUỐT, cảnh xuyên qua
+    const vangCu = rgba(/\n\.sk\.on \{[^}]*background: (rgba\([^)]+\));/.exec(base)![1]!);
+    expect(vangCu).toEqual([201, 162, 74, 0.45]);
+    const CO_SANG: Rgb = [150, 160, 111]; // điểm cỏ sáng nhất dưới chữ, đo trong Chrome ở 390x844 (bản đồ mặc định)
+    expect(chuTren(compositeOver(vangCu, CO_SANG))).toBeLessThan(3);
+    // bản tự làm: nền mực ĐẶC (không alpha) + lớp vàng đúng 45 % như bản đang dùng + lớp sáng của kiểu viền chung tắt hẳn ở 55 %
+    const on = new Map(rules.find((r) => r.selectors.includes("html.gd-tulam .sk.on"))!.decls);
+    expect(parseHex(on.get("background-color")!)).toEqual(cssVar("ink"));
+    const anh = on.get("background-image")!;
+    const chung = new Map(rules.find((r) => r.selectors.includes("html.gd-tulam .sk"))!.decls);
+    expect(anh.startsWith(`${chung.get("background-image")}, `)).toBe(true);
+    expect(chung.get("background-image")).toMatch(/rgba\(243, 236, 218, 0\) 55%\)$/);
+    const lopVang = anh.slice(chung.get("background-image")!.length + 2);
+    expect(lopVang).toBe(
+      `linear-gradient(rgba(${vangCu.slice(0, 3).join(", ")}, ${vangCu[3]}), rgba(${vangCu.slice(0, 3).join(", ")}, ${vangCu[3]}))`,
+    );
+    // nền chữ không còn phụ thuộc cảnh: cùng một số trên cỏ sáng, trắng tuyệt đối, đen
+    const nen = compositeOver(vangCu, cssVar("ink"));
+    const tp = chuTren(nen);
+    expect(tp).toBeGreaterThanOrEqual(4.5);
+    expect(tp).toBeLessThan(5.2); // đĩa không tối quá mức cần (vẫn là nâu VÀNG, còn nhận ra trạng thái bật)
+    // quầng vàng báo trạng thái bật giữ nguyên
+    expect(on.get("box-shadow")).toContain("0 0 14px rgba(201, 162, 74, 1)");
+  });
+
+  it("lát 11 (phần 2): khung truyền âm lúc tự mờ: chữ tin nhắn >= 4,5:1 so với nền quanh nó trên cỏ sáng nhất, ở mức mờ THẤP NHẤT đạt ngưỡng; rê chuột / tiêu điểm / đang gõ vẫn sáng hẳn", () => {
+    const base = read("./style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    // bản đang dùng: cả khung mờ còn 0.4; sáng hẳn bằng MỘT luật `opacity: 1` có độ ưu tiên thấp hơn luật của bản tự làm
+    expect(base).toMatch(/\n#chat\.idle \{\s*opacity: 0\.4;\s*\}/);
+    expect(base).toMatch(
+      /\n#chat:hover,\n#chat:focus-within,\n#chat\.typing \{\s*opacity: 1;\s*\}/,
+    );
+    expect(base.match(/\n#chat[^{]*\{[^}]*opacity:/g)).toHaveLength(2);
+    // ... nên luật mới phải tự loại ba trạng thái đó; đúng MỘT luật, chỉ `opacity`
+    const SEL = "html.gd-tulam #chat.idle:not(:hover):not(:focus-within):not(.typing)";
+    const mine = rules.filter((r) =>
+      r.selectors.some((x) => /#chat\b/.test(x) && !/ #chat /.test(x)),
+    );
+    expect(mine.map((r) => r.selectors)).toEqual([[SEL]]);
+    expect(mine[0]!.decls.map(([k]) => k)).toEqual(["opacity"]);
+    const mo = Number(mine[0]!.decls[0]![1]);
+    // mô hình (khớp số đo trong Chrome tới 0,05): độ mờ o của CẢ phần tử trộn chữ lẫn nền khung với cảnh. Nền khung = `--panel` của style.css
+    const panel = /--panel: rgba\((\d+), (\d+), (\d+), ([\d.]+)\);/.exec(base)!;
+    expect(base).toMatch(/\n\.panel \{\s*background: var\(--panel\);/);
+    expect(read("../index.html")).toMatch(/<div id="chat" class="panel[ "]/);
+    const paper = parseHex(/--paper: (#[0-9a-f]{6});/.exec(base)![1]!);
+    const CO_SANG: Rgb = [150, 160, 111]; // điểm cỏ sáng nhất, cùng số với ca nút đang bật
+    const tp = (o: number, chu: Rgb, canh: Rgb) => {
+      const khung = compositeOver(
+        [Number(panel[1]), Number(panel[2]), Number(panel[3]), Number(panel[4])],
+        canh,
+      );
+      return contrast(compositeOver([...chu, o], canh), compositeOver([...khung, o], canh));
+    };
+    expect(tp(0.4, paper, CO_SANG)).toBeLessThan(3); // bản đang dùng: 2,49
+    expect(tp(0.5, paper, CO_SANG)).toBeLessThan(4.5); // 0.5 của bản khảo sát CHƯA đủ: 3,14
+    expect(tp(mo, paper, CO_SANG)).toBeGreaterThanOrEqual(4.5);
+    // mức THẤP NHẤT đạt ngưỡng (bước 0,01): khung vẫn lùi ra khi rảnh
+    expect(tp(mo - 0.01, paper, CO_SANG)).toBeLessThan(4.5);
+    expect(mo).toBeLessThan(0.7);
+    // quay-giao-dien.mjs --do-mo chờ đúng hai mức này
+    const quay = read("../scripts/quay-giao-dien.mjs");
+    expect(quay).toMatch(new RegExp(`\\? "${mo}"\\s*: "0\\.4"`));
+    expect(quay).toContain("mo.opacity === MO");
+  });
+
+  it("lát 11 (phần 3): chữ số lượng của ô túi: >= 4,5:1 trên quầng độ hiếm sáng nhất, và trên thẻ mực của bản tự làm >= 4,5:1 dù phía sau là gì (góc ke ô đang chọn, hình món đồ)", () => {
+    const base = read("./style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const kieu = /\n\.inv-slot \.slot-qty \{([^}]*)\}/.exec(base)![1]!;
+    const chu = parseHex(/color: (#[0-9a-f]{6});/.exec(kieu)![1]!);
+    expect(kieu).toMatch(/font-size: var\(--fs-11\);\s*font-weight: 700;/);
+    // nền ô của style.css: đen 45 % trên nền bảng (mực): coi như mực đặc là ca SÁNG nhất của nền ô
+    const ink = parseHex(/--ink: (#[0-9a-f]{6});/.exec(base)![1]!);
+    // quầng: bóng trong hắt từ đáy; đo trong Chrome điểm sáng nhất dưới chữ số ở bậc cao nhất là (128, 91, 36) = 50 % màu bậc trên nền ô gần đen (18, 16, 13): 5,66:1.
+    // Ghim hình của bóng (đổi độ nhoè / độ lan là đổi đỉnh quầng) và tính đỉnh 50 % trên nền MỰC (sáng hơn nền ô thật: tính dè) cho mọi bậc CÓ quầng (bậc có dấu)
+    const of = (sel: string) =>
+      new Map(rules.find((r) => r.selectors.length === 1 && r.selectors[0] === sel)!.decls);
+    expect(of("html.gd-tulam .inv-slot").get("box-shadow")).toContain(
+      "inset 0 -12px 12px -10px var(--gd-quang, transparent)",
+    );
+    const mau = (c: number): Rgb => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+    const tpQuang = RARITY_COLORS.filter((_, i) => RARITY_MARKS[i] !== "").map((c) =>
+      contrast(chu, compositeOver([...mau(c), 0.5], ink)),
+    );
+    expect(tpQuang).toHaveLength(4);
+    expect(RARITY_MARKS[0]).toBe("");
+    for (const t of tpQuang) expect(t).toBeGreaterThanOrEqual(4.5);
+    // thẻ mực sau chữ số: chỉ khi có số (ô một món không ghi số: phần tử rỗng không để lại chấm), chỉ tô (không đổi hộp)
+    const THE = "html.gd-tulam .inv-slot .slot-qty:not(:empty)";
+    expect(
+      rules.filter((r) => r.selectors.some((x) => x.includes(".slot-qty"))).map((r) => r.selectors),
+    ).toEqual([[THE]]);
+    const the = of(THE);
+    expect([...the.keys()].sort()).toEqual(["background-color", "border-radius", "box-shadow"]);
+    const nen = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(the.get("background-color")!)!;
+    expect(the.get("box-shadow")).toBe(`0 0 0 1px ${nen[0]}`);
+    const theRgba = [Number(nen[1]), Number(nen[2]), Number(nen[3]), Number(nen[4])] as const;
+    // ca xấu nhất phía sau thẻ: trắng tuyệt đối (sáng hơn nét góc ke và mọi hình món đồ)
+    expect(contrast(chu, compositeOver(theRgba, [255, 255, 255]))).toBeGreaterThanOrEqual(4.5);
+    // ... mà không có thẻ thì chữ số trên nét góc ke của ô đang chọn gần như mất (đo 1,09)
+    const ke = /linear-gradient\(rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/.exec(
+      of("html.gd-tulam .inv-slot.selected").get("background-image")!,
+    )!;
+    expect(
+      contrast(
+        chu,
+        compositeOver([Number(ke[1]), Number(ke[2]), Number(ke[3]), Number(ke[4])], ink),
+      ),
+    ).toBeLessThan(1.5);
+    // thẻ còn trong (không đặc): quầng và hình vẫn thấp thoáng phía sau
+    expect(theRgba[3]).toBeLessThan(0.9);
+    // phần tử số lượng do mã tạo sẵn ở MỌI ô và để rỗng khi chỉ có một món
+    expect(read("./ui.ts")).toContain('qty.className = "slot-qty";');
+  });
+
   it("lát 10a: hai bảng có nền / viền riêng (Phiên bản đã cũ, kết thúc bí cảnh) nhận nét kép + bốn góc ke + góc 3 px, GIỮ nguyên nền, viền và bóng gốc; chỉ hộp giữa màn; bí cảnh không có vạch tiêu đề", () => {
     const of = (sel: string) => new Map(rules.find((r) => r.selectors.includes(sel))!.decls);
     const base = read("./style.css");
@@ -1358,8 +1495,10 @@ describe("gd-tulam.css", () => {
     ];
     for (const r of g5)
       for (const [k] of r.decls)
+        // hai ngoại lệ có chủ ý được đặt màu nền: chỗ để hình của ô đan dược trống (G5) và đĩa nút đang bật (lát 11: nền mực đặc cho chữ đọc được)
         if (!(
-          k === "background-color" && r.selectors.join() === "html.gd-tulam .qslot.empty .qicon"
+          k === "background-color" &&
+          ["html.gd-tulam .qslot.empty .qicon", "html.gd-tulam .sk.on"].includes(r.selectors.join())
         ))
           expect(PAINT, `${r.selectors.join()} { ${k} }`).toContain(k);
     // không luật nào nhắm nút bằng id (ba nút ngữ cảnh giữ hình đang dùng; vùng chạm đo theo id)

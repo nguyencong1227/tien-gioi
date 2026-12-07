@@ -323,6 +323,15 @@ html.gd-tulam:not([data-input="touch"]) #inv-close:focus-visible {
   outline-offset: 2px;
 }
 
+/* --- Lát 11 (phần 2): khung truyền âm lúc tự mờ --- */
+
+/* style.css mờ CẢ khung còn 0.4 khi không dùng (`#chat.idle`): độ mờ của phần tử làm nhạt cả chữ lẫn nền khung, nên chữ tin nhắn (giấy) chỉ còn 2,48:1 so với nền
+   quanh nó trên cỏ sáng nhất (đo trong Chrome; 0.5 mới được 3,13). 0.66 là mức THẤP NHẤT cho chữ tin nhắn >= 4,5:1 trên cỏ sáng nhất (đo 4,57): khung vẫn lùi ra
+   khi rảnh, không sáng hết cỡ. Ba `:not(...)` giữ nguyên việc sáng hẳn khi rê chuột / có tiêu điểm / đang gõ (luật `opacity: 1` của style.css yếu hơn luật này) */
+html.gd-tulam #chat.idle:not(:hover):not(:focus-within):not(.typing) {
+  opacity: 0.66;
+}
+
 /* --- G3a: ký hiệu tĩnh của HUD (Linh thạch, đạo hữu, cài đặt, truyền âm) --- */
 
 /* cặp emoji cũ / hình mới cùng nằm trong index.html: NGOẠI LỆ duy nhất được đổi `display` (ca canh ghim đúng hai bộ chọn này) */
@@ -349,6 +358,15 @@ html.gd-tulam .inv-slot {
 /* `--rar` do rarity.ts đặt cùng lúc với viền và dấu */
 html.gd-tulam .inv-slot[data-rbadge] {
   --gd-quang: var(--rar);
+}
+
+/* lát 11 (phần 3): chữ số lượng nằm ở góc dưới phải, đúng chỗ quầng độ hiếm sáng nhất, góc ke của ô đang chọn và (ở điện thoại) mép hình món đồ. Trên quầng cam
+   của bậc cao nhất chữ số vẫn 5,66:1 (đo trong Chrome), nhưng trên nét góc ke của ô đang chọn chỉ còn 1,09:1. Một thẻ mực nhỏ sau chữ số (chỉ tô nền, không đổi
+   hộp) cho chữ số một nền cố định ở mọi ô. `:not(:empty)`: ô chỉ có MỘT món không ghi số, phần tử rỗng không được để lại chấm mực */
+html.gd-tulam .inv-slot .slot-qty:not(:empty) {
+  background-color: rgba(11, 10, 8, 0.78);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(11, 10, 8, 0.78);
 }
 
 /* ô TRỐNG: chỉ bỏ "vòng tròn" (bóng trong của chỗ để hình) để lưới trống không thành một bảng chấm. NỀN GIỮ NGUYÊN của style.css: bản nháp đầu đặt nền giấy
@@ -440,6 +458,13 @@ html.gd-tulam .sk.on {
     0 0 14px rgba(201, 162, 74, 1),
     inset 0 0 0 1px rgba(0, 0, 0, 0.85),
     inset 0 0 0 2px rgba(201, 162, 74, 0.22);
+  /* lát 11 (tương phản có từ trước): style.css tô đĩa đang bật bằng vàng 45 % TRONG SUỐT nên cảnh xuyên qua: chữ "Đả tọa" (giấy, mờ 0,85, 10 px) chỉ còn 1,99:1
+     trên cỏ sáng (đo trong Chrome) và ~1,2:1 trên cảnh trắng. Ở bản tự làm đĩa nằm trên nền MỰC ĐẶC, lớp vàng 45 % giữ nguyên: nền chữ thành màu nâu vàng cố định,
+     4,78:1 trên MỌI cảnh. Lớp sáng từ đỉnh của kiểu viền chung giữ nguyên (tắt hẳn ở 55 % chiều cao, chữ nằm dưới mốc đó) */
+  background-color: #1d1a16;
+  background-image:
+    linear-gradient(180deg, rgba(243, 236, 218, 0.1) 0, rgba(243, 236, 218, 0) 55%),
+    linear-gradient(rgba(201, 162, 74, 0.45), rgba(201, 162, 74, 0.45));
 }
 
 html.gd-tulam .sk.slot.k-ready {
