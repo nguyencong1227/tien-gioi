@@ -57,7 +57,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(scripts.length).toBeGreaterThanOrEqual(72);
     });
 
-    it("server/package.json thật nối đủ 67 check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + equip-six + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + elite-badge + move-stop + anim + aim-cursor + transition + aim-mode + sfx + lod + tween + sheet-swipe + cast-fx + windup-fx + world-fx + ct2-fx + skill-fx + pbolt-fx + cultivation-fx + persist-fx + combat-fx + warn-bolt-fx + forced-colors + prefers-contrast) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
+    it("server/package.json thật nối đủ các check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + equip-six + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + elite-badge + move-stop + anim + aim-cursor + transition + aim-mode + sfx + lod + tween + sheet-swipe + cast-fx + windup-fx + world-fx + ct2-fx + skill-fx + pbolt-fx + cultivation-fx + persist-fx + combat-fx + warn-bolt-fx + forced-colors + prefers-contrast) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
       const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
       const batch = [
         "skills-panel",
@@ -786,6 +786,32 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(costSecFor("e2e:khong-co-that")).toBe(DEFAULT_SCRIPT_COST_SEC);
       expect(costSecFor("constructor")).toBe(DEFAULT_SCRIPT_COST_SEC);
       expect(costSecFor("e2e:social-shell")).toBe(SCRIPT_COST_SEC["e2e:social-shell"]);
+    });
+
+    it("mọi e2e:* trỏ tới client/scripts/check-*.mjs có DÒNG chi phí ở SCRIPT_COST_SEC (trừ danh sách ngoại lệ đóng băng): thêm kịch bản mới mà quên dòng chi phí thì shard lệch (A nhận xét ở #1972)", () => {
+      // Ngoại lệ ĐÃ CÓ khi ca này ra đời (07/12): dùng giá trị mặc định 60 s. KHÔNG thêm tên mới vào đây: đo CI rồi ghi dòng ở shard-costs.ts.
+      const COST_EXEMPT = new Set(["e2e:lua-chon-cuoi"]);
+      const checkScripts = Object.entries(realPkg.scripts as Record<string, string>)
+        .filter(
+          ([k, v]) =>
+            k.startsWith("e2e:") && /^node \.\.\/client\/scripts\/check-[a-z0-9-]+\.mjs$/.test(v),
+        )
+        .map(([k]) => k);
+      expect(checkScripts.length, "phải thấy các e2e:* kiểu check-*.mjs").toBeGreaterThan(60);
+      const missing = checkScripts.filter(
+        (k) => !COST_EXEMPT.has(k) && !Object.prototype.hasOwnProperty.call(SCRIPT_COST_SEC, k),
+      );
+      expect(
+        missing,
+        `thiếu dòng chi phí ở server/scripts/shard-costs.ts (đo trung vị CI của >= 5 lượt only=<tên>): ${missing.join(", ")}`,
+      ).toEqual([]);
+      for (const k of COST_EXEMPT) {
+        expect(checkScripts, `ngoại lệ lạ (đã xoá khỏi package.json?): ${k}`).toContain(k);
+        expect(
+          Object.prototype.hasOwnProperty.call(SCRIPT_COST_SEC, k),
+          `${k} nay đã có dòng chi phí: bỏ khỏi COST_EXEMPT`,
+        ).toBe(false);
+      }
     });
 
     it("--shard in tổng chi phí ước tính của shard (log CI nói được shard nặng cỡ nào)", async () => {
