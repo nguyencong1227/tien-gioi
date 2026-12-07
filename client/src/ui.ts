@@ -4331,8 +4331,10 @@ export const ui = {
       $("sect-form-motd").hidden = true;
     });
 
-    // Rời tông môn: hộp xác nhận trong game
-    bindTap("sect-btn-leave", () => {
+    // Rời tông môn: hộp xác nhận trong game. Mở ở `click` (cùng cách với nút Nhường / Trục xuất ở danh sách thành viên), KHÔNG dùng `bindTap` (chạy ở `pointerdown`): hộp hiện NGAY CHỖ nút vừa chạm
+    // nên `click` do trình duyệt tạo sau khi nhả ngón rơi vào phần tử MỚI dưới ngón; ở điện thoại nằm ngang thấp (568x320) rơi đúng nút Huỷ: hộp biến mất sau ~100 ms và người chơi cảm ứng KHÔNG rời
+    // được tông môn (B đo 07/12 bằng cú chạm thật qua CDP); bố cục khác đi thì có thể rơi vào nút đồng ý và rời luôn. Mở bằng chính `click` thì không còn `click` nào đến sau cú chạm mở hộp.
+    document.getElementById("sect-btn-leave")?.addEventListener("click", () => {
       askSectConfirm("leave", "", () => callbacks?.onSectLeave?.());
     });
 

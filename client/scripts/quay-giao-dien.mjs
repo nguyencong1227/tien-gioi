@@ -199,7 +199,11 @@ try {
     // mà thư mục đã có số của lượt cờ tắt thì ĐỎ nếu thấp hơn (bản tự làm không được chìm hơn bản đang dùng: nét vàng rỗng từng chỉ còn ~1,9 so với 2,85).
     if (!touch && DO_MO) {
       await until("document.getElementById('chat').classList.contains('idle')", 15000);
-      await until("getComputedStyle(document.getElementById('chat')).opacity === '0.4'", 5000);
+      // bản tự làm mờ ít hơn (lát 11: 0.66 = mức thấp nhất cho chữ tin nhắn đạt 4,5:1 trên cỏ sáng); bản đang dùng 0.4
+      const MO = (await evalJs("document.documentElement.classList.contains('gd-tulam')"))
+        ? "0.66"
+        : "0.4";
+      await until(`getComputedStyle(document.getElementById('chat')).opacity === '${MO}'`, 5000);
       await sleep(300);
       const shot = await snap();
       const mo = JSON.parse(
@@ -236,7 +240,7 @@ try {
       const basePath = path.join(OUT, `gd-${ten}-mo.json`);
       const base =
         TEN && fs.existsSync(basePath) ? JSON.parse(fs.readFileSync(basePath, "utf8")) : null;
-      const ok = mo.opacity === "0.4" && (!base || mo.tuongPhan >= base.tuongPhan - 0.01);
+      const ok = mo.opacity === MO && (!base || mo.tuongPhan >= base.tuongPhan - 0.01);
       console.log(
         `  truyền âm lúc mờ (opacity ${mo.opacity}): tương phản ${mo.tuongPhan.toFixed(2)}${base ? ` (cờ tắt ${base.tuongPhan.toFixed(2)})` : ""} ${ok ? "✓" : "✗ CHÌM HƠN bản đang dùng"}`,
       );
