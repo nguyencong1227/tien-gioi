@@ -70,9 +70,153 @@ try {
     // `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả lập runner khung chậm, xem `slow-frame.mjs`
     source: `try{localStorage.removeItem('tg_newbie_guide_dismissed');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}${slowFrameSource(slowFrameMs())}`,
   });
+  const pressKey = async (key, code, vk, text) => {
+    await send("Input.dispatchKeyEvent", {
+      type: text ? "keyDown" : "rawKeyDown",
+      key,
+      code,
+      windowsVirtualKeyCode: vk,
+      nativeVirtualKeyCode: vk,
+      ...(text ? { text } : {}),
+    });
+    await send("Input.dispatchKeyEvent", {
+      type: "keyUp",
+      key,
+      code,
+      windowsVirtualKeyCode: vk,
+      nativeVirtualKeyCode: vk,
+    });
+  };
+  // Mở LẠI bảng Chỉ dẫn từ Cài đặt (A gợi ý ở review #1963, 07/12): bảng chỉ tự mở MỘT lần, còn lối mở lại cũ là bấm dòng gợi ý phím `#help`, vốn ẩn trên cảm ứng, cửa sổ <= 760 px và cửa sổ máy tính thấp
+  // <= 540 px. Nút "Xem lại chỉ dẫn" ở Cài đặt phải: là <button> thật, nhận chạm / bấm THẬT, mở bảng và bảng KHÔNG bị `click` ma của chính cú bấm đó đóng ngay (nút gắn bằng `click`, không `bindTap` ở
+  // `pointerdown`: bảng hiện ngay dưới ngón rồi `click` rơi vào nút của bảng; bài học #1959 / #1962), Esc đóng bảng mà Cài đặt vẫn mở và focus TRẢ VỀ đúng nút (trước đây luôn về `#help` đã ẩn).
+  const reopenFromSettings = async (tag, touch) => {
+    await evalJs("window.__ui.toggleSettingsModal(true); 0");
+    const settingsUp = await waitUntilTrue(
+      () =>
+        evalJs(
+          "Boolean(document.getElementById('set-open-guide')) && !document.getElementById('settings-modal').hidden",
+        ),
+      8000,
+      100,
+    );
+    check(settingsUp, `${tag}: Cài đặt mở và có nút "Xem lại chỉ dẫn"`);
+    if (!settingsUp) return;
+    const readPos = () =>
+      J(`(() => {
+      const b = document.getElementById('set-open-guide'); b.scrollIntoView({ block: 'center' });
+      const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y);
+      return { x, y, h: Math.round(r.height), shown: getComputedStyle(b).display !== 'none' && r.width > 0, tag: b.tagName, type: b.getAttribute('type'), hit: hit === b || b.contains(hit) };
+    })()`);
+    // Ở khung điện thoại Cài đặt là tấm TRƯỢT lên: đo vị trí ngay lúc mở là đo giữa lúc đang trượt (chạm trượt ra ngoài nút). Chờ THEO ĐIỀU KIỆN tới khi vị trí đứng yên 3 lần đo liền
+    let pos = await readPos();
+    let still = 0;
+    await waitUntilTrue(
+      async () => {
+        const p = await readPos();
+        still = p.x === pos.x && p.y === pos.y ? still + 1 : 0;
+        pos = p;
+        return still >= 3;
+      },
+      8000,
+      60,
+    );
+    check(
+      pos.shown && pos.tag === "BUTTON" && pos.type === "button",
+      `${tag}: nút "Xem lại chỉ dẫn" hiện, là <button type="button"> thật (${pos.tag} ${pos.type})`,
+    );
+    check(pos.hit, `${tag}: giữa nút nhận được lần chạm (không bị lớp nào chắn)`);
+    if (touch) check(pos.h >= 44, `${tag}: nút cao ${pos.h} px (>= 44 trên cảm ứng)`);
+    if (touch) {
+      await send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: pos.x, y: pos.y }],
+      });
+      await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    } else {
+      const m = { x: pos.x, y: pos.y, button: "left", clickCount: 1 };
+      await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pos.x, y: pos.y });
+      await send("Input.dispatchMouseEvent", { type: "mousePressed", ...m });
+      await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...m });
+    }
+    const opened = await waitUntilTrue(() => evalJs("window.__ui.isNewbieGuideOpen()"), 5000, 100);
+    check(opened, `${tag}: ${touch ? "chạm" : "bấm"} "Xem lại chỉ dẫn" mở bảng Chỉ dẫn`);
+    if (!opened) return;
+    // Cửa sổ 700 ms THEO ĐIỀU KIỆN: thăm dò mỗi 50 ms, bảng mà đóng ở BẤT KỲ lúc nào trong đó (click ma đến muộn) là đỏ; hết 700 ms mà bảng còn mở là đạt
+    const closedEarly = await waitUntilTrue(
+      async () => !(await evalJs("window.__ui.isNewbieGuideOpen()")),
+      700,
+      50,
+    );
+    check(
+      !closedEarly,
+      `${tag}: bảng Chỉ dẫn VẪN mở trong 700 ms sau khi bấm (không bị click ma của chính cú bấm đóng ngay)`,
+    );
+    const st = await J(`(() => {
+      const m = document.getElementById('newbie-guide-modal'), r = m.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + 30);
+      return { top: Boolean(hit && m.contains(hit)), focusIn: m.contains(document.activeElement), chat: document.activeElement?.id === 'chat-input' };
+    })()`);
+    check(
+      st.top && st.focusIn && !st.chat,
+      `${tag}: bảng Chỉ dẫn nằm TRÊN Cài đặt và nhận focus (trên cùng ${st.top}, focus trong bảng ${st.focusIn}, focus ở ô chat ${st.chat})`,
+    );
+    await pressKey("Escape", "Escape", 27);
+    const closed = await waitUntilTrue(
+      async () => !(await evalJs("window.__ui.isNewbieGuideOpen()")),
+      10000,
+      100,
+    );
+    check(closed, `${tag}: Esc đóng bảng Chỉ dẫn`);
+    const after = await J(
+      `({ settingsUp: !document.getElementById('settings-modal').hidden, active: document.activeElement?.id ?? '' })`,
+    );
+    check(after.settingsUp, `${tag}: Cài đặt vẫn mở bên dưới sau khi đóng bảng Chỉ dẫn`);
+    check(
+      after.active === "set-open-guide",
+      `${tag}: focus TRẢ VỀ nút "Xem lại chỉ dẫn" (đang ở "${after.active}")`,
+    );
+    if (!touch) {
+      // bàn phím: Enter trên nút đang giữ focus cũng mở bảng (nút <button>: Enter tự sinh click), focus vào bảng chứ không bị Enter kéo về ô chat
+      await evalJs("document.getElementById('set-open-guide').focus(); 0");
+      await pressKey("Enter", "Enter", 13, "\r");
+      const viaKey = await waitUntilTrue(
+        () => evalJs("window.__ui.isNewbieGuideOpen()"),
+        5000,
+        100,
+      );
+      check(viaKey, `${tag}: Enter trên nút mở bảng Chỉ dẫn`);
+      if (viaKey) {
+        await waitUntilTrue(
+          () =>
+            evalJs(
+              "document.getElementById('newbie-guide-modal').contains(document.activeElement)",
+            ),
+          3000,
+          50,
+        );
+        const k = await J(
+          `({ focusIn: document.getElementById('newbie-guide-modal').contains(document.activeElement), chat: document.activeElement?.id === 'chat-input' })`,
+        );
+        check(
+          k.focusIn && !k.chat,
+          `${tag}: sau Enter focus nằm trong bảng Chỉ dẫn (trong bảng ${k.focusIn}, ô chat ${k.chat})`,
+        );
+        await pressKey("Escape", "Escape", 27);
+        await waitUntilTrue(
+          async () => !(await evalJs("window.__ui.isNewbieGuideOpen()")),
+          10000,
+          100,
+        );
+        const a2 = await evalJs("document.activeElement?.id ?? ''");
+        check(a2 === "set-open-guide", `${tag}: Esc sau Enter trả focus về nút (đang ở "${a2}")`);
+      }
+    }
+    await evalJs("window.__ui.closeAllModals(); 0");
+  };
   // khung chuột TRƯỚC, khung cảm ứng SAU: một khi Chrome bật giả lập cảm ứng thì không tắt lại được trong cùng phiên (như capture-viewports)
   for (const [W, H, mobile, realTouch] of [
     [1280, 720, false, false],
+    [1280, 520, false, false], // cửa sổ máy tính THẤP (<= 540 px): `#help` ẩn (#1963), lối mở lại là nút trong Cài đặt
     [844, 390, true, true],
     [390, 844, true, true],
     [360, 640, true, true],
@@ -239,6 +383,15 @@ try {
       100,
     );
     check(closed, "hộp chỉ dẫn đã đóng");
+    // Mở lại từ Cài đặt, ở MỌI khung (kể cả 1280x720 nơi `#help` còn hiện: nút phải chạy bất kể); riêng khung thấp / cảm ứng khẳng định thêm `#help` đã ẩn (lý do cần nút này)
+    const tag = `${W}x${H}${mobile ? " cảm ứng" : ""}`;
+    if (realTouch || H <= 540) {
+      const helpShown = await evalJs(
+        "(() => { const h = document.getElementById('help'); return Boolean(h) && getComputedStyle(h).display !== 'none'; })()",
+      );
+      check(!helpShown, `${tag}: dòng gợi ý phím #help ẩn (lối mở lại cũ không còn)`);
+    }
+    await reopenFromSettings(tag, realTouch);
   }
   // Bản giao diện tự làm (`?gd=tulam`, #1830 G3a-3; A yêu cầu ở #1943): đọc DOM THẬT ở khung máy tính: năm thẻ đều có đủ cặp emoji cũ (ẩn) + hình tự vẽ (hiện),
   // không còn emoji trần nào ngoài `.gd-cu`, và bảng vẫn làm TỐI phần màn còn lại (lớp bóng 100vmax không bị khung của bản tự làm nuốt)

@@ -3482,6 +3482,7 @@ body.low-fx #btn-talk {
 .keys-change:focus-visible,
 #keys-reset:focus-visible,
 #set-open-keys:focus-visible,
+#set-open-guide:focus-visible,
 #newbie-btn-keys:focus-visible {
   outline: 2px solid #ffe08a;
   outline-offset: 2px;
