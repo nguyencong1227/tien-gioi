@@ -41,7 +41,6 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:skills-panel": 61,
   "e2e:act-confirm": 60,
   "e2e:giao-dien": 59,
-  "e2e:forced-colors": 53, // trung vị CI 52,7 s (5 lượt only=forced-colors no_retry, 07/12: 41,2 / 45,4 / 52,7 / 52,7 / 64,0 s)
   "e2e:equip-six": 52,
   "e2e:tap-hold": 50,
   "e2e:craft-ui": 47,
@@ -106,6 +105,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:persist-fx": 77, // trung vị CI 76,6 s (5 lượt, chi-phi-shard)
   "e2e:combat-fx": 164, // trung vị CI 164 s (4 lượt, chi-phi-shard)
   "e2e:warn-bolt-fx": 129, // trung vị CI 128,3 s (5 lượt, chi-phi-shard)
+  "e2e:forced-colors": 96, // trung vị CI 96,4 s (5 lượt only=forced-colors no_retry, 07/12, sau #1969 của I chạy thêm ?gd=tulam: 85,4 / 95,1 / 96,4 / 111,6 / 121,9 s; trước #1969 ~53 s)
   "e2e:dau-thai-moi": 9,
   "e2e:quest-log": 9,
   "e2e:chat-title": 8,
