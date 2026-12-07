@@ -94,6 +94,8 @@ beforeAll(async () => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
+  // cờ tĩnh của phòng KHÔNG được rò sang test kế: một lỗi giữa chừng ở test bật `achievements` từng kéo đỏ thêm 3 test luân hồi (CI main 47843009813, 07/12)
+  WorldRoomClass.achievements = false;
   await Promise.all(rooms.splice(0).map((r) => r.connection.isOpen && r.leave(true)));
   await sleep(100);
 });
@@ -3222,7 +3224,13 @@ describe("luân hồi: chết thật, Hoàng Tuyền, đầu thai (M3 bước 2)
       `không đầu thai được; toast: ${JSON.stringify(b.toasts.map((t) => t.text))}`,
     ).toBeDefined();
     expect(pb.dead).toBe(false);
-    expect(playerOf(name).limbo).toBeUndefined();
+    // `applyRebirth` đồng bộ (tin `reborn` đi trước) nhưng hồ sơ ghi SAU (`await this.persist` ở `WorldRoom.rebirth`): đọc tệp ngay là đua với ổ đĩa
+    // (CI main 47843009813, 07/12: đỏ ở dòng này), nên chờ theo điều kiện thay vì đọc một lần
+    await waitFor(
+      () => playerOf(name).limbo === undefined,
+      4000,
+      "hồ sơ đã ghi sau đầu thai (limbo bị xoá)",
+    );
     WorldRoomClass.achievements = false;
   });
 
