@@ -1,4 +1,4 @@
-/* global console, process, Buffer */
+/* global console, process */
 // Kiểm chế độ TƯƠNG PHẢN CAO (`forced-colors: active`, Windows High Contrast) cho các bảng có nền CHỈ là gradient (B, quét forced-colors 07/12; A đồng ý làm ở `style.css`).
 // Lỗi cũ: ở chế độ ép màu trình duyệt GỠ ảnh nền dạng gradient và bóng đổ; bảng "Phiên bản đã cũ" đặt nền bằng `background: radial-gradient(...)` (shorthand đặt luôn màu nền trong suốt) nên khi ép màu
 // bảng TRONG SUỐT: bản đồ lộ rõ sau chữ (chữ vẫn có nền ép màu từng cụm nên đọc được, nhưng rối). Nay `@media (forced-colors: active)` cho bảng nền `Canvas` đặc.
