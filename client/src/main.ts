@@ -90,7 +90,7 @@ import {
 import { mountPerfOverlay } from "./gfx/perf-overlay";
 import { browserPacksEnv, initPacks, packs } from "./gfx/packs";
 import { bindHdGate, createHdGate } from "./gfx/hd-gate";
-import { isReducedMotion, syncReducedMotionDom } from "./a11y";
+import { isReducedMotion } from "./a11y";
 
 // Lõi hiển thị M5 (#322): đặt data-form / data-orient / data-input và --safe-*, --vw, --vh lên <html> SỚM, trước khi dựng giao diện.
 applyGdVariant(document.documentElement, location.search); // `?gd=tulam`: giao diện bản tự làm (#1830), mặc định TẮT
@@ -124,9 +124,10 @@ initPacks(browserPacksEnv({ isNative: isNativeApp, hdAllowed: () => hdGate.allow
 document.addEventListener("visibilitychange", () => setQualityActive(!document.hidden));
 if (typeof window.matchMedia === "function") {
   // Hệ điều hành đổi "giảm chuyển động" lúc đang chơi: đồng bộ lại class của `body` (`reduced-motion` / `motion-ok`; trước đây chỉ làm mới hồ sơ chất lượng nên
-  // class đặt lúc khởi động kẹt lại: tải lúc OS bật rồi tắt giữa chừng thì hoạt ảnh vẫn bị ép tới khi tải lại) rồi mới đọc lại hồ sơ chất lượng
+  // class đặt lúc khởi động kẹt lại: tải lúc OS bật rồi tắt giữa chừng thì hoạt ảnh vẫn bị ép tới khi tải lại) VÀ ô "Giảm chuyển động" ở Cài đặt (`ui.syncReducedMotion`),
+  // rồi mới đọc lại hồ sơ chất lượng
   window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", () => {
-    syncReducedMotionDom();
+    ui.syncReducedMotion();
     refreshQuality();
   });
 }

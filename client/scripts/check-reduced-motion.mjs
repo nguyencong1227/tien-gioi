@@ -5,7 +5,7 @@
 //   - luật CSS toàn cục (`animation-duration` 0,01 ms + lặp 1 lần + `transition-duration` 0,01 ms) đo trên MỘT phần tử dò tự dựng, kể cả khối `@media` đứng RIÊNG (gỡ class `body` bằng tay);
 //   - hộp thoại NPC: giảm chuyển động thì hiện hết chữ + nút lựa chọn NGAY (không chạy máy gõ chữ).
 // Quy tắc đúng: giảm = (game "1") HOẶC (game chưa chọn VÀ OS bật); game "0" thắng OS (`motion-ok` gỡ luật `@media`).
-// Pha 2 / 3: OS đổi LÚC ĐANG CHƠI (không tải lại): luật `@media` đổi ngay và hồ sơ chất lượng (`data-reduce-motion`) theo kịp.
+// Pha 2 / 3: OS đổi LÚC ĐANG CHƠI (không tải lại): luật `@media` đổi ngay, hồ sơ chất lượng (`data-reduce-motion`) theo kịp và ô 'Giảm chuyển động' ở Cài đặt theo kịp.
 // Kịch bản TĨNH: mọi đo nằm trong MỘT lượt `Runtime.evaluate` đồng bộ hoặc chờ theo điều kiện (không đo thời gian / khung hình, không nhận `--slow-frame`).
 //   node client/scripts/check-reduced-motion.mjs [--url <client đang chạy sẵn, tuỳ chọn>]
 import WebSocket from "ws";
@@ -203,6 +203,10 @@ try {
   p = await probe();
   check(isFast(p), `OS bật: luật CSS ép ngay (hoạt ảnh ${p.anim.toFixed(4)} s x ${p.iter})`);
   check(await evalJs("window.__ui.isReducedMotion()"), "OS bật: isReducedMotion() thành true");
+  check(
+    await evalJs("document.getElementById('set-reduced-motion').checked === true"),
+    "OS bật lúc đang chơi: ô 'Giảm chuyển động' ở Cài đặt theo kịp (tích)",
+  );
   await send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
   });
@@ -218,6 +222,10 @@ try {
     `OS tắt lại: hoạt ảnh trở lại bình thường (${p.anim.toFixed(4)} s x ${p.iter})`,
   );
   check(!(await evalJs("window.__ui.isReducedMotion()")), "OS tắt lại: isReducedMotion() về false");
+  check(
+    await evalJs("document.getElementById('set-reduced-motion').checked === false"),
+    "OS tắt lại: ô 'Giảm chuyển động' ở Cài đặt theo kịp (bỏ tích)",
+  );
 
   // Pha 3: tải lúc OS BẬT rồi OS tắt lúc đang chơi (game chưa chọn): class `body.reduced-motion` (đặt lúc khởi động) không được kẹt lại làm hoạt ảnh vẫn bị ép
   console.log("\n--- tải lúc OS BẬT, rồi OS tắt LÚC ĐANG CHƠI (game chưa chọn) ---");
@@ -233,6 +241,10 @@ try {
     100,
   );
   check(Boolean(r3), 'OS tắt lúc đang chơi: html[data-reduce-motion] về "0"');
+  check(
+    await evalJs("document.getElementById('set-reduced-motion').checked === false"),
+    "OS tắt lúc đang chơi: ô 'Giảm chuyển động' ở Cài đặt theo kịp (bỏ tích)",
+  );
   check(
     !(await evalJs("window.__ui.isReducedMotion()")),
     "OS tắt lúc đang chơi: isReducedMotion() về false",

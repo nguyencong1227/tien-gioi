@@ -5612,6 +5612,9 @@ export const ui = {
 
   syncReducedMotion(): void {
     syncReducedMotionDom();
+    // Ô "Giảm chuyển động" ở Cài đặt chỉ được gán lúc `init`: hệ điều hành đổi giữa phiên (người chơi chưa tự chọn) thì ô phải theo kịp, không kẹt trạng thái cũ
+    const chk = document.getElementById("set-reduced-motion");
+    if (chk instanceof HTMLInputElement) chk.checked = isReducedMotion();
   },
 
   onInv(m: InvMsg) {
