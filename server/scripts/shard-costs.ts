@@ -41,6 +41,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:skills-panel": 61,
   "e2e:act-confirm": 60,
   "e2e:giao-dien": 59,
+  "e2e:forced-colors": 53, // trung vị CI 52,7 s (5 lượt only=forced-colors no_retry, 07/12: 41,2 / 45,4 / 52,7 / 52,7 / 64,0 s)
   "e2e:equip-six": 52,
   "e2e:tap-hold": 50,
   "e2e:craft-ui": 47,
