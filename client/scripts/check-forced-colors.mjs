@@ -4,8 +4,8 @@
 // bảng TRONG SUỐT: bản đồ lộ rõ sau chữ (chữ vẫn có nền ép màu từng cụm nên đọc được, nhưng rối). Nay `@media (forced-colors: active)` cho bảng nền `Canvas` đặc.
 // Chrome thật (Vite của cây này, không cần máy chủ, `?skills=mock&n=4&realm=4&debug=1`), giả lập ép màu bằng CDP `Emulation.setEmulatedMedia`; mỗi bảng: (a) tự kiểm `matchMedia` thật sự báo ép màu,
 // (b) màu nền tính được có alpha >= 0,99, (c) dải đệm dưới đáy bảng chụp được MỘT màu duy nhất (ảnh chụp thật, không dựa vào CSS tính được: bản đồ lộ ra thì nhiều màu).
-// (d) BẢN MẶC ĐỊNH (chưa ép màu) không đổi: nền bảng không đặc kiểu Canvas, nút chính không viền (đo trước khi bật ép màu; canh luật `Canvas` / `ButtonText` rò ra ngoài khối @media, A tìm ra ở #1960).
-// (e) BẢN TỰ LÀM `?gd=tulam` (I, #1830): bốn bảng nhận khung ở lát 10a / 10b (Phiên bản đã cũ, Kết thúc bí cảnh, Cài đặt, Phím tắt) khi ép màu phải có nền, viền và hộp Y HỆT bản mặc định đo ở cùng khung.
+// (d) BẢN MẶC ĐỊNH (chưa ép màu) không đổi: nền bảng KHÔNG ra đúng màu hệ thống Canvas, nút chính không viền (đo trước khi bật ép màu; canh luật `Canvas` / `ButtonText` rò ra ngoài khối @media, A tìm ra ở #1960).
+// (e) BẢN TỰ LÀM `?gd=tulam` (I, #1830): bốn bảng nhận khung ở lát 10a / 10b (Phiên bản đã cũ, Kết quả Bí cảnh, Cài đặt, Phím tắt) khi ép màu phải có nền, viền và hộp Y HỆT bản mặc định đo ở cùng khung.
 // Khung: 1280x720 (máy tính), 568x320 và 390x844 (điện thoại, chạm).
 //   node client/scripts/check-forced-colors.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--frames '[[568,320,true]]']
 import WebSocket from "ws";
@@ -19,32 +19,36 @@ const argOf = (name, dflt) => {
 };
 const BASE_URL = await resolveClientUrl(argOf("--url", ""));
 const FRAMES = JSON.parse(argOf("--frames", "[[1280,720,false],[568,320,true],[390,844,true]]"));
-// [tên, id bảng, lệnh mở, lệnh đóng, nền CHỈ là gradient ở bản mặc định: bảng có luật ép màu riêng nên đo TUYỆT ĐỐI (nền đặc, dải đáy một màu, luật `Canvas` không rò ra ngoài khối @media)]
+// [tên, id bảng, lệnh mở, lệnh đóng, đo TUYỆT ĐỐI (bảng có luật `Canvas` riêng khi ép màu: nền đặc, dải lề trái một màu, luật không rò ra ngoài khối @media), có dải đệm TRỐNG sát đáy không]:
+// bảng cuộn được (Cài đặt, Kết quả Bí cảnh ở cửa sổ thấp) có nội dung chạy tới sát đáy nên dải đáy có chữ, chỉ đo dải lề trái
 const HIDE = (id) => `document.getElementById("${id}").hidden = true`;
-const OUTDATED = [
-  "Phiên bản đã cũ",
-  "outdated-modal",
-  "window.__ui.showClientOutdated(5)",
-  HIDE("outdated-modal"),
-  true,
-];
 // Bản giao diện tự làm `?gd=tulam` (#1830, mặc định TẮT): bốn bảng nhận khung ở lát 10a / 10b vẽ nét kép bằng `box-shadow` và góc ke bằng `background-image` gradient, đúng hai thứ chế độ ép màu GỠ.
 // Yêu cầu: khi ép màu, bản tự làm KHÔNG ĐƯỢC KHÁC bản mặc định ở những thứ còn lại để đọc bảng: màu nền ép (kể cả độ đặc), VIỀN thật (`border`: thứ duy nhất còn cho thấy mép bảng khi bóng đổ mất)
-// và hộp bố cục. Vì thế mỗi khung đo cả bốn bảng ở bản mặc định TRƯỚC rồi so bản tự làm với đúng số đó (ba bảng sau có nền bán trong suốt và nội dung chạm đáy ngay ở bản mặc định nên không đo tuyệt đối được).
+// và hộp bố cục. Vì thế mỗi khung đo cả bốn bảng ở bản mặc định TRƯỚC rồi so bản tự làm với đúng số đó; ba bảng có luật `Canvas` còn đo tuyệt đối ở CẢ HAI bản. Phím tắt không có luật ép màu riêng
+// (nền vốn đặc) nên chỉ so với bản mặc định.
 const PANELS = [
-  OUTDATED,
   [
-    "Kết thúc bí cảnh",
-    "dungeon-end-modal",
-    `document.getElementById("dungeon-end-modal").hidden = false`,
-    HIDE("dungeon-end-modal"),
-    false,
+    "Phiên bản đã cũ",
+    "outdated-modal",
+    "window.__ui.showClientOutdated(5)",
+    HIDE("outdated-modal"),
+    true,
+    true,
   ],
   [
     "Cài đặt",
     "settings-modal",
     "window.__ui.toggleSettingsModal(true)",
     "window.__ui.toggleSettingsModal(false)",
+    true,
+    false,
+  ],
+  [
+    "Kết quả Bí cảnh",
+    "dungeon-end-modal",
+    "window.__ui.onDungeonEnd({ result: 'won', reason: 'boss_dead', reward: { coin: 700, items: [{ itemId: 'hoi_huyet_dan', qty: 2 }] }, rewardsLeft: 2 })",
+    HIDE("dungeon-end-modal"),
+    true,
     false,
   ],
   [
@@ -53,9 +57,10 @@ const PANELS = [
     "window.__ui.toggleKeysModal(true)",
     "window.__ui.toggleKeysModal(false)",
     false,
+    false,
   ],
 ];
-// [tên bản, đuôi URL, các bảng]
+// [tên bản, đuôi URL]
 const VARIANTS = [
   ["bản mặc định", ""],
   ["?gd=tulam", "&gd=tulam"],
@@ -171,17 +176,18 @@ try {
     // `getComputedStyle` đọc được cả phần tử đang ẩn (`hidden`), nên không cần mở bảng.
     const normalMode = await evalJs(`!matchMedia("(forced-colors: active)").matches`);
     check(normalMode, "tự kiểm: bản mặc định KHÔNG báo forced-colors: active");
-    for (const [name, id, , , gradOnly] of PANELS) {
-      if (!gradOnly) continue;
-      const n = await J(`(() => {
-        const bg = getComputedStyle(document.getElementById(${JSON.stringify(id)})).backgroundColor;
-        const mm = /rgba?\\(([^)]+)\\)/.exec(bg);
-        const p = mm ? mm[1].split(",").map(Number) : [0, 0, 0, 0];
-        return { bg, alpha: p.length > 3 ? p[3] : 1 };
-      })()`);
+    // Dấu hiệu rò là nền bảng ra ĐÚNG màu hệ thống `Canvas` (hỏi trình duyệt bằng một phần tử dò), không phải "nền đặc": có bảng mặc định vốn đặc (Cài đặt ở khung cảm ứng là rgb(24, 21, 18))
+    const canvasRgb = await evalJs(
+      `(() => { const d = document.createElement("div"); d.style.backgroundColor = "Canvas"; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })()`,
+    );
+    for (const [name, id, , , absolute] of PANELS) {
+      if (!absolute) continue;
+      const bg = await evalJs(
+        `getComputedStyle(document.getElementById(${JSON.stringify(id)})).backgroundColor`,
+      );
       check(
-        n.alpha < 0.99,
-        `[${name}] bản mặc định: nền tính được KHÔNG phải màu đặc kiểu Canvas (${n.bg}, alpha ${n.alpha}; đặc = luật ép màu rò ra ngoài khối @media)`,
+        bg !== canvasRgb,
+        `[${name}] bản mặc định: nền tính được KHÔNG phải màu hệ thống Canvas (${bg}; Canvas = ${canvasRgb}; trùng = luật ép màu rò ra ngoài khối @media)`,
       );
     }
     const normalBtns = await J(
@@ -201,7 +207,7 @@ try {
       100,
     );
     check(forced, "tự kiểm: trang báo forced-colors: active");
-    for (const [name, id, open, close, gradOnly] of PANELS) {
+    for (const [name, id, open, close, absolute, bottomStrip] of PANELS) {
       await evalJs(`${open}; 1`);
       const shown = await waitUntilTrue(
         () =>
@@ -235,7 +241,7 @@ try {
         const mm = /rgba?\\(([^)]+)\\)/.exec(cs.backgroundColor);
         const p = mm ? mm[1].split(",").map(Number) : [0, 0, 0, 0];
         const border = ["Top", "Right", "Bottom", "Left"].map((k) => cs["border" + k + "Style"] + " " + cs["border" + k + "Width"] + " " + cs["border" + k + "Color"]).join(" | ");
-        return { alpha: p.length > 3 ? p[3] : 1, bg: cs.backgroundColor, l: r.left, t: r.top, w: r.width, h: r.height, border, fca: cs.forcedColorAdjust };
+        return { alpha: p.length > 3 ? p[3] : 1, bg: cs.backgroundColor, l: r.left, t: r.top, w: r.width, h: r.height, vh: window.innerHeight, border, fca: cs.forcedColorAdjust };
       })()`);
       // so bản tự làm với bản mặc định vừa đo ở CÙNG khung (bản mặc định chạy trước trong RUNS)
       const key = `${w}x${h}|${id}`;
@@ -259,22 +265,33 @@ try {
           );
         }
       }
-      if (!gradOnly) {
+      if (!absolute) {
         await evalJs(`${close}; 1`);
         continue;
       }
       check(m.alpha >= 0.99, `[${name}] nền tính được đặc khi ép màu (${m.bg}, alpha ${m.alpha})`);
-      // dải đệm sát đáy bảng (dưới nút, không có chữ): ảnh chụp thật phải MỘT màu
-      const strip = await distinctColors(
-        Math.round(m.l + 12),
-        Math.round(m.t + m.h - 12),
-        Math.max(8, Math.round(m.w - 24)),
-        6,
-      );
+      // dải lề TRÁI trong bảng (khoảng đệm giữa viền và các khối nội dung, không có chữ): ảnh chụp thật phải MỘT màu. Đo cho MỌI bảng (dải đáy chỉ trống ở bảng không cuộn). Chỉ lấy phần TRÊN
+      // (<= 100 px): bảng cuộn ở cửa sổ thấp có chân dính kẻ một đường ngang suốt bề rộng (Kết quả Bí cảnh), đường đó cắt dải thành hai màu dù nền đặc.
+      const top = Math.max(0, Math.round(m.t + 12));
+      const bottom = Math.min(m.vh, Math.round(m.t + m.h - 12), top + 100);
+      const left = await distinctColors(Math.round(m.l + 5), top, 4, Math.max(8, bottom - top));
       check(
-        strip === 1,
-        `[${name}] dải đệm dưới đáy bảng chụp thật chỉ MỘT màu (thấy ${strip} màu; > 1 = bản đồ lộ sau bảng)`,
+        left === 1,
+        `[${name}] dải lề trái trong bảng chụp thật chỉ MỘT màu (thấy ${left} màu; > 1 = bản đồ lộ sau bảng)`,
       );
+      if (bottomStrip) {
+        // dải đệm sát đáy bảng (dưới nút, không có chữ): ảnh chụp thật phải MỘT màu
+        const strip = await distinctColors(
+          Math.round(m.l + 12),
+          Math.round(m.t + m.h - 12),
+          Math.max(8, Math.round(m.w - 24)),
+          6,
+        );
+        check(
+          strip === 1,
+          `[${name}] dải đệm dưới đáy bảng chụp thật chỉ MỘT màu (thấy ${strip} màu; > 1 = bản đồ lộ sau bảng)`,
+        );
+      }
       await evalJs(`${close}; 1`);
     }
     // nút chính (`.auth-btn-primary`: đăng nhập, đăng ký, Tải lại trang) phải có VIỀN khi ép màu: nền đỏ bị ép thành ButtonFace và `border: 0` làm nó thành chữ trần trên nền Canvas
