@@ -429,6 +429,28 @@ describe("a11y: isReducedMotion và setReducedMotionPref", () => {
   });
 });
 
+describe("a11y: OS đổi giảm chuyển động lúc đang chơi (canh nguồn main.ts)", () => {
+  // CI không có Chrome: hành vi thật do `client/scripts/check-reduced-motion.mjs` (pha 3) đo; ca này canh để bộ nghe không bị gỡ nối class `body`
+  const main = readFileSync(path.resolve(__dirname, "main.ts"), "utf-8");
+  const at = main.indexOf('matchMedia("(prefers-reduced-motion: reduce)")');
+
+  it("main.ts có bộ nghe `change` của prefers-reduced-motion", () => {
+    expect(at).toBeGreaterThan(0);
+    expect(main.slice(at, at + 200)).toContain('addEventListener?.("change"');
+  });
+
+  it("bộ nghe đồng bộ class body (syncReducedMotionDom) TRƯỚC khi đọc lại hồ sơ chất lượng (refreshQuality)", () => {
+    const block = main.slice(at, at + 400);
+    const sync = block.indexOf("syncReducedMotionDom()");
+    const refresh = block.indexOf("refreshQuality()");
+    expect(
+      sync,
+      "thiếu syncReducedMotionDom() trong bộ nghe: class reduced-motion kẹt khi OS đổi",
+    ).toBeGreaterThan(0);
+    expect(refresh).toBeGreaterThan(sync);
+  });
+});
+
 describe("a11y: NewbieGuide helper", () => {
   const store: Record<string, string> = {};
 
