@@ -84,6 +84,9 @@ const VARIANTS = [
 ];
 /** số đo lúc ép màu của bản mặc định, khoá `<rộng>x<cao>|<id bảng>`, để so với bản tự làm */
 const baseline = new Map();
+/** tự kiểm cuối kịch bản (A, review #1969): số lượt chạy THẬT SỰ mang lớp `gd-tulam` và số bảng đã so với bản mặc định; mất biến thể `?gd=tulam` thì mọi ca so sánh lặng lẽ biến mất mà kịch bản vẫn xanh */
+let tuLamRuns = 0;
+let compared = 0;
 const RUNS = FRAMES.flatMap((f) => VARIANTS.map((v) => [...f, ...v]));
 // Mọi bảng chính còn lại (kể cả khi ẩn: `getComputedStyle` vẫn đọc được): nền tính được phải đặc khi ép màu. Nền phủ toàn màn (ambush, Hoàng Tuyền, chuyển cảnh), HUD và chat cố ý để trong suốt nên KHÔNG nằm ở đây
 const SOLID_SELECTOR =
@@ -191,6 +194,7 @@ try {
       tuLam === (gdQuery !== ""),
       `tự kiểm: lớp gd-tulam trên <html> ${gdQuery ? "CÓ" : "KHÔNG có"} (${tuLam})`,
     );
+    if (tuLam) tuLamRuns++;
     // Bản MẶC ĐỊNH (chưa ép màu) KHÔNG được đổi: hai luật `Canvas` / `ButtonText` chỉ được chạy khi ép màu. Đo TRƯỚC khi bật ép màu, trên cùng trang (A tìm ra khe hở khi duyệt #1960: đổi vỏ
     // `@media (forced-colors: active)` thành `@media all` vẫn xanh vì kịch bản chỉ đo lúc ép màu; lúc đó người chơi thường thấy bảng nền trắng và nút chính viền đen).
     // `getComputedStyle` đọc được cả phần tử đang ẩn (`hidden`), nên không cần mở bảng.
@@ -270,6 +274,7 @@ try {
         const b = baseline.get(key);
         check(Boolean(b), `[${name}] có số đo bản mặc định để so`);
         if (b) {
+          compared++;
           check(
             m.bg === b.bg && m.fca === b.fca,
             `[${name}] ép màu: nền bản tự làm = bản mặc định (${m.bg}, forced-color-adjust ${m.fca}; mặc định ${b.bg}, ${b.fca})`,
@@ -337,6 +342,14 @@ try {
       `${btns.length} nút chính (.auth-btn-primary) có viền khi ép màu${bare.length ? `; KHÔNG viền: ${bare.map((b) => b.id).join(", ")}` : ""}`,
     );
   }
+  check(
+    tuLamRuns === FRAMES.length,
+    `tự kiểm: bản tự làm (lớp gd-tulam CÓ trên <html>) đã chạy ở mọi khung (${tuLamRuns} / ${FRAMES.length})`,
+  );
+  check(
+    compared === FRAMES.length * PANELS.length,
+    `tự kiểm: đã so bản tự làm với bản mặc định ở mọi khung x mọi bảng (${compared} / ${FRAMES.length * PANELS.length})`,
+  );
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
 } catch (err) {
