@@ -2,7 +2,7 @@
 // Kiểm MA TRẬN "giảm chuyển động" trong Chrome thật (B, 07/12; A gợi ý ở thư 07/12 10:28): tín hiệu của HỆ ĐIỀU HÀNH (`prefers-reduced-motion`, giả lập bằng CDP
 // `Emulation.setEmulatedMedia`) x cài đặt TRONG GAME (`localStorage.tg_reduced_motion`: chưa chọn / "0" / "1") => cùng một kết quả ở MỌI nơi dùng nó:
 //   - `isReducedMotion()` (qua `window.__ui.isReducedMotion()`), class `body.reduced-motion`, class `body.motion-ok`, ô `#set-reduced-motion`, thuộc tính `html[data-reduce-motion]`;
-//   - luật CSS toàn cục (`animation-duration` 0,01 ms + lặp 1 lần + `transition-duration` 0,01 ms) đo trên MỘT phần tử dò tự dựng;
+//   - luật CSS toàn cục (`animation-duration` 0,01 ms + lặp 1 lần + `transition-duration` 0,01 ms) đo trên MỘT phần tử dò tự dựng, kể cả khối `@media` đứng RIÊNG (gỡ class `body` bằng tay);
 //   - hộp thoại NPC: giảm chuyển động thì hiện hết chữ + nút lựa chọn NGAY (không chạy máy gõ chữ).
 // Quy tắc đúng: giảm = (game "1") HOẶC (game chưa chọn VÀ OS bật); game "0" thắng OS (`motion-ok` gỡ luật `@media`).
 // Pha 2 / 3: OS đổi LÚC ĐANG CHƠI (không tải lại): luật `@media` đổi ngay và hồ sơ chất lượng (`data-reduce-motion`) theo kịp.
@@ -171,6 +171,15 @@ try {
         want ? d.n >= 1 && d.full > 20 : d.n === 0 && d.full === 0,
         `hộp thoại NPC vừa mở: ${d.n} nút lựa chọn, ${d.full} ký tự đã hiện (${want ? "giảm chuyển động: hiện hết ngay" : "máy gõ chữ: chưa có nút"})`,
       );
+      // Luật `@media` tự đủ: OS bật và game không ép "0" thì gỡ class `reduced-motion` bằng tay vẫn bị ép (đường CSS thuần: trước khi giao diện khởi động, hoặc khi mã chưa chạy)
+      if (os === "reduce" && user !== "0") {
+        await evalJs("document.body.classList.remove('reduced-motion'); 1");
+        const q = await probe();
+        check(
+          isFast(q),
+          `luật @media tự đủ (gỡ class tay): hoạt ảnh ${q.anim.toFixed(4)} s x ${q.iter} (phải vẫn bị ép)`,
+        );
+      }
     }
   }
 
