@@ -2138,6 +2138,8 @@ function notifyQuestsReady() {
 // ---------- Màn Phím tắt trong Cài đặt (QUYET_DINH_M3 mục 13, #463) ----------
 
 let keysModalOpen = false;
+// Nút đã mở bảng Chỉ dẫn (`#help` hoặc `#set-open-guide` trong Cài đặt): đóng bảng thì trả focus đúng nút đó, không mặc định về `#help` (ẩn trên cảm ứng / cửa sổ hẹp / thấp)
+let newbieGuideOpener: HTMLElement | null = null;
 // Hộp "Ba lựa chọn cuối" (#1703 lát 10-E): cờ ý định mở, luồng tự mở một lần mỗi phiên (`final-choice-flow.ts`) và cờ "chờ hộp thoại NPC đóng rồi mới mở"
 let finalChoiceOpen = false;
 let finalChoiceFlow = INITIAL_FINAL_CHOICE_FLOW;
@@ -4755,6 +4757,11 @@ export const ui = {
     // Màn Phím tắt (#463): mở từ Cài đặt / chỉ dẫn; đổi phím bằng bàn phím (xem `onKeyCaptureKeydown` ở `panels/keys-modal.ts`, NẠP LƯỜI).
     // Nút Đóng / Khôi phục / Đổi phím do bảng tự gắn lúc nạp xong (`init`), vì chúng chỉ bấm được khi bảng đã hiện.
     bindTap("set-open-keys", () => this.toggleKeysModal(true, $("set-open-keys")));
+    // Mở lại bảng Chỉ dẫn từ Cài đặt (lối mở lại cho cảm ứng, cửa sổ hẹp <= 760 px và cửa sổ máy tính thấp <= 540 px, nơi `#help` ẩn): `click` THUẦN trên <button>, KHÔNG `bindTap`.
+    // `bindTap` chạy ở `pointerdown`: bảng Chỉ dẫn hiện ngay dưới ngón rồi `click` của CHÍNH cú chạm đó rơi vào nút Đóng / Đã Hiểu của bảng và đóng nó tức thì (bài học #1959 / #1962);
+    // Enter / Space trên <button> tự sinh `click`. Đóng bảng thì focus về đúng nút này (`newbieGuideOpener`).
+    const openGuideBtn = $("set-open-guide");
+    openGuideBtn?.addEventListener("click", () => this.showNewbieGuide(true, openGuideBtn));
     // Bộ bắt phím ở pha CAPTURE gắn NGAY ở đây (không đợi chunk) để vẫn chạy TRƯỚC bộ nghe capture của `WorldScene` (gắn sau khi vào game): phím bấm để gán không được đi đâu khác.
     window.addEventListener(
       "keydown",
@@ -5570,12 +5577,14 @@ export const ui = {
     );
   },
 
-  showNewbieGuide(force = false) {
+  /** `opener` = nút đã mở bảng (mặc định dòng gợi ý phím `#help`; từ Cài đặt là `#set-open-guide`): đóng bảng thì focus trả về đúng nút đó */
+  showNewbieGuide(force = false, opener: HTMLElement | null = $("help")) {
     if (!force && !shouldShowNewbieGuide()) return;
     const modal = $("newbie-guide-modal");
     if (modal) {
       modal.hidden = false;
-      modalStack.push("newbie-guide-modal", $("help"));
+      newbieGuideOpener = opener;
+      modalStack.push("newbie-guide-modal", opener);
       focusModal(modal);
     }
   },
@@ -5586,7 +5595,9 @@ export const ui = {
       modal.hidden = true;
       markNewbieGuideDismissed();
       modalStack.remove("newbie-guide-modal");
-      returnFocus($("help"));
+      const opener = newbieGuideOpener ?? $("help");
+      newbieGuideOpener = null;
+      returnFocus(opener);
     }
   },
 
