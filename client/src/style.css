@@ -3783,6 +3783,11 @@ html[data-input="touch"] #set-prefer-row {
     transform: translateX(-50%);
     width: min(340px, 34vw);
   }
+  /* Cửa sổ máy tính THẤP (chuột, <= 540 px): chat gọn ở GIỮA mép trên đúng chỗ dòng gợi ý phím `#help` (y 10-40), đo `check-chuot-thap.mjs` thấy chồng 340x30 từ 1280x540 trở xuống (B, 07/12).
+     Cảm ứng đã ẩn dòng này (luật `html[data-input="touch"] #help`) và cửa sổ hẹp <= 760 px cũng ẩn; giữ chat (nhập tin là việc thường xuyên) và ẩn gợi ý phím như hai nơi kia: bảng Chỉ dẫn vẫn mở được bằng phím của nó */
+  #help {
+    display: none;
+  }
   #minimap-wrap {
     width: 82px;
     padding: 2px;
