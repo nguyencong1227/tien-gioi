@@ -108,14 +108,15 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:forced-colors": 96, // trung vị CI 96,4 s (5 lượt only=forced-colors no_retry, 07/12, sau #1969 của I chạy thêm ?gd=tulam: 85,4 / 95,1 / 96,4 / 111,6 / 121,9 s; trước #1969 ~53 s)
   "e2e:prefers-contrast": 21, // trung vị CI 20,9 s (5 lượt only=prefers-contrast no_retry, 07/12: 14,1 / 16,7 / 20,9 / 21,6 / 25,7 s; 3 x lớn nhất = 77 s < 300 nên không cần sàn ở SCRIPT_TIMEOUT_SEC)
   "e2e:dialog-focus": 37, // trung vị CI 36,5 s (5 lượt only=dialog-focus no_retry, 07/12: 19,3 / 29,2 / 36,5 / 36,6 / 40,2 s; 3 x lớn nhất = 121 s < 300 nên không cần sàn ở SCRIPT_TIMEOUT_SEC)
-  "e2e:party-panel": 8, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
-  "e2e:player-menu": 8, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
-  "e2e:duel-hud-ngang": 8, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
-  "e2e:modal-ket-thuc-ngang": 30, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
-  "e2e:moi-nam-ngang": 30, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
-  "e2e:sect-confirm-touch": 150, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
-  "e2e:dhud-thu-gon": 35, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
-  "e2e:hide-ghost-click": 200, // TẠM (chờ trung vị CI 5 lượt only=<8 tên> no_retry)
+  "e2e:reduced-motion": 29, // trung vị CI 29,0 s (5 lượt only=reduced-motion no_retry, 07/12: 19,1 / 27,2 / 29,0 / 32,6 / 40,6 s; 3 x lớn nhất = 122 s < 300 nên không cần sàn ở SCRIPT_TIMEOUT_SEC)
+  "e2e:party-panel": 17, // trung vị CI (5 lượt only=<8 tên> no_retry, 07/12, runs 47749449892 / 47749476374 / 47750066511 / 47750810801 / 47751500791): 14,5 / 16,3 / 16,8 / 20,1 / 21,1 s
+  "e2e:player-menu": 10, // trung vị CI (5 lượt cùng đầu 8fd4f01d): 7,6 / 8,4 / 9,6 / 10,7 / 14,4 s
+  "e2e:duel-hud-ngang": 10, // trung vị CI (5 lượt cùng đầu 8fd4f01d): 9,1 / 9,7 / 10,3 / 10,9 / 12,9 s
+  "e2e:modal-ket-thuc-ngang": 41, // trung vị CI (5 lượt cùng đầu 8fd4f01d): 35,0 / 36,3 / 41,0 / 50,1 / 54,5 s
+  "e2e:moi-nam-ngang": 44, // trung vị CI (5 lượt cùng đầu 8fd4f01d): 34,4 / 41,2 / 43,7 / 44,8 / 44,9 s
+  "e2e:sect-confirm-touch": 171, // trung vị CI (5 lượt cùng đầu 8fd4f01d): 151,5 / 169,9 / 170,9 / 175,9 / 199,4 s; 3 x lớn nhất = 598 s > 300 nên có sàn ở SCRIPT_TIMEOUT_SEC
+  "e2e:dhud-thu-gon": 51, // trung vị CI (5 lượt cùng đầu 8fd4f01d): 31,1 / 38,8 / 51,2 / 53,3 / 53,6 s
+  "e2e:hide-ghost-click": 244, // trung vị CI (5 lượt cùng đầu 8fd4f01d): 211,3 / 222,4 / 243,7 / 299,1 s và MỘT lượt HẾT HẠN 300 s (lượt 2), nên có sàn 900 ở SCRIPT_TIMEOUT_SEC; đo lại 5 lượt only=hide-ghost-click ở PR
   "e2e:dau-thai-moi": 9,
   "e2e:quest-log": 9,
   "e2e:chat-title": 8,

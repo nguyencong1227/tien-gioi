@@ -133,6 +133,7 @@
     "e2e:forced-colors": "node ../client/scripts/check-forced-colors.mjs",
     "e2e:prefers-contrast": "node ../client/scripts/check-prefers-contrast.mjs",
     "e2e:dialog-focus": "node ../client/scripts/check-dialog-focus.mjs",
+    "e2e:reduced-motion": "node ../client/scripts/check-reduced-motion.mjs",
     "e2e:party-panel": "node ../client/scripts/check-party-panel.mjs",
     "e2e:player-menu": "node ../client/scripts/check-player-menu.mjs",
     "e2e:duel-hud-ngang": "node ../client/scripts/check-duel-hud-ngang.mjs",
