@@ -4,6 +4,7 @@
 // bảng TRONG SUỐT: bản đồ lộ rõ sau chữ (chữ vẫn có nền ép màu từng cụm nên đọc được, nhưng rối). Nay `@media (forced-colors: active)` cho bảng nền `Canvas` đặc.
 // Chrome thật (Vite của cây này, không cần máy chủ, `?skills=mock&n=4&realm=4&debug=1`), giả lập ép màu bằng CDP `Emulation.setEmulatedMedia`; mỗi bảng: (a) tự kiểm `matchMedia` thật sự báo ép màu,
 // (b) màu nền tính được có alpha >= 0,99, (c) dải đệm dưới đáy bảng chụp được MỘT màu duy nhất (ảnh chụp thật, không dựa vào CSS tính được: bản đồ lộ ra thì nhiều màu).
+// (d) BẢN MẶC ĐỊNH (chưa ép màu) không đổi: nền bảng không đặc kiểu Canvas, nút chính không viền (đo trước khi bật ép màu; canh luật `Canvas` / `ButtonText` rò ra ngoài khối @media, A tìm ra ở #1960).
 // Khung: 1280x720 (máy tính), 568x320 và 390x844 (điện thoại, chạm).
 //   node client/scripts/check-forced-colors.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--frames '[[568,320,true]]']
 import WebSocket from "ws";
@@ -115,6 +116,31 @@ try {
         ),
       30000,
       100,
+    );
+    // Bản MẶC ĐỊNH (chưa ép màu) KHÔNG được đổi: hai luật `Canvas` / `ButtonText` chỉ được chạy khi ép màu. Đo TRƯỚC khi bật ép màu, trên cùng trang (A tìm ra khe hở khi duyệt #1960: đổi vỏ
+    // `@media (forced-colors: active)` thành `@media all` vẫn xanh vì kịch bản chỉ đo lúc ép màu; lúc đó người chơi thường thấy bảng nền trắng và nút chính viền đen).
+    // `getComputedStyle` đọc được cả phần tử đang ẩn (`hidden`), nên không cần mở bảng.
+    const normalMode = await evalJs(`!matchMedia("(forced-colors: active)").matches`);
+    check(normalMode, "tự kiểm: bản mặc định KHÔNG báo forced-colors: active");
+    for (const [name, id] of PANELS) {
+      const n = await J(`(() => {
+        const bg = getComputedStyle(document.getElementById(${JSON.stringify(id)})).backgroundColor;
+        const mm = /rgba?\\(([^)]+)\\)/.exec(bg);
+        const p = mm ? mm[1].split(",").map(Number) : [0, 0, 0, 0];
+        return { bg, alpha: p.length > 3 ? p[3] : 1 };
+      })()`);
+      check(
+        n.alpha < 0.99,
+        `[${name}] bản mặc định: nền tính được KHÔNG phải màu đặc kiểu Canvas (${n.bg}, alpha ${n.alpha}; đặc = luật ép màu rò ra ngoài khối @media)`,
+      );
+    }
+    const normalBtns = await J(
+      `[...document.querySelectorAll(".auth-btn-primary")].map((b) => { const cs = getComputedStyle(b); return { id: b.id || b.textContent.trim().slice(0, 24), w: parseFloat(cs.borderTopWidth) }; })`,
+    );
+    const leaked = normalBtns.filter((b) => b.w >= 1);
+    check(
+      normalBtns.length >= 1 && leaked.length === 0,
+      `${normalBtns.length} nút chính (.auth-btn-primary) bản mặc định vẫn KHÔNG viền${leaked.length ? `; CÓ viền (luật ép màu rò ra ngoài khối @media): ${leaked.map((b) => b.id).join(", ")}` : ""}`,
     );
     await send("Emulation.setEmulatedMedia", {
       features: [{ name: "forced-colors", value: "active" }],
