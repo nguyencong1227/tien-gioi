@@ -80,7 +80,7 @@ export interface ScriptResult {
  * quá 480 s): nặng vì mỗi bước chạm là một vòng CDP chờ trang xử lý ở runner khung chậm, 13 tấm x 8 cú vuốt. 2,45 x 367 = 900 s > 600 nên KHÔNG được thử lại (một lượt treo ăn trọn 900 s của shard, đã tính
  * trong `shard-costs.ts`).
  * ai-playtest-chuong / ai-playtest-khung (#1780, bộ chơi thử AI chia hai) đo 137-171 s trên CI (5 lượt `only=ai-playtest-chuong,ai-playtest-khung no_retry` trên nhánh `b/ai-playtest-nightly`, runs 46562559432 ... 46564297539, 30/11; chuong 137-166 s, khung 137-171 s): 2,45 x 171 = 420 s > 300 -> sàn 420 s (<= 600 s nên vẫn được thử lại).
- * forced-colors (#1968, B; sau #1969 của Dev I chạy thêm ?gd=tulam: 3 khung x 2 bản giao diện) đo 85,4-121,9 s trên CI (5 lượt `only=forced-colors no_retry` đầu nhánh 8ea455b3, runs 47736243432, 47736272173, 47736712441, 47737021227, 47737401877 ngày 07/12): 3 x 121,9 = 366 s > 300 -> sàn 360 s (<= 600 s nên vẫn được thử lại).
+ * forced-colors (#1968, B; sau #1969 của Dev I chạy thêm ?gd=tulam: 3 khung x 2 bản giao diện) đo 85,4-121,9 s trên CI (5 lượt `only=forced-colors no_retry` đầu nhánh 8ea455b3, runs 47736243432, 47736272173, 47736712441, 47737021227, 47737401877 ngày 07/12): 3 x 121,9 = 366 s > 300 -> sàn 420 s (<= 600 s nên vẫn được thử lại; quy ước là 3 x GIÁ TRỊ LỚN NHẤT đã đo, không phải trung vị).
  * Kịch bản có 3 x thời gian CI <= 300 s không cần dòng ở đây. Thêm kịch bản chậm mới thì thêm vào đây theo số đo CI, đừng nâng `--timeout` chung.
  */
 export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
@@ -99,7 +99,7 @@ export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
   "e2e:sheet-swipe": 900,
   "e2e:ai-playtest-chuong": 420,
   "e2e:ai-playtest-khung": 420,
-  "e2e:forced-colors": 360,
+  "e2e:forced-colors": 420,
 };
 
 /** Kịch bản có hạn chờ thực LỚN HƠN ngưỡng này KHÔNG được thử lại: một lần treo + thử lại sẽ ăn quá `timeout-minutes` của cả shard (A ở #1458). */
