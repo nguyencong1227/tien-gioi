@@ -3185,6 +3185,12 @@ describe("luân hồi: chết thật, Hoàng Tuyền, đầu thai (M3 bước 2)
     const sr = serverRoom(a.room) as any;
     expect(sr.world.map.inTown(sp.x, sp.y)).toBe(true);
     expect(c).toBeDefined();
+    // hồ sơ ghi SAU tin `reborn` (`await this.persist` ở `WorldRoom.rebirth`): chờ theo điều kiện thay vì đọc tệp sau `sleep(300)` cố định (runner chậm ghi muộn hơn 300 ms)
+    await waitFor(
+      () => playerOf(name).limbo === undefined,
+      4000,
+      "hồ sơ đã ghi sau đầu thai (limbo bị xoá)",
+    );
     const after = playerOf(name);
     expect(after.limbo).toBeUndefined();
     expect(a.toasts.some((t) => /Đầu thai:.*bỏ 1 món/.test(t.text))).toBe(true);
@@ -3273,7 +3279,12 @@ describe("luân hồi: chết thật, Hoàng Tuyền, đầu thai (M3 bước 2)
     expect(book.slots).toEqual(["", "", "", ""]);
     const sk = await waitFor(() => skills.find((m) => m.learned.me_tung_bo === 1));
     expect(sk.slots).toEqual(["", "", "", ""]);
-    expect(playerOf(name).limbo).toBeUndefined();
+    // hồ sơ ghi SAU tin `reborn`: chờ limbo bị xoá (cùng một lần ghi với sách chiêu) rồi mới đọc, không dựa vào `sleep(300)` ở trên
+    await waitFor(
+      () => playerOf(name).limbo === undefined,
+      4000,
+      "hồ sơ đã ghi sau đầu thai (limbo bị xoá)",
+    );
     expect(playerOf(name).skills.learned).toEqual({ me_tung_bo: 1, hoa_van_kiem: 1 });
   });
 
