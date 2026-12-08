@@ -1,4 +1,4 @@
-/* global console, process, Buffer */
+/* global console, process, Buffer, setTimeout, clearTimeout */
 // Kiểm BÁO TRƯỚC ĐÒN (`warn`) và ĐẠN TẦM XA (`bolt`) của quái (M7.7, #508) trong Chrome THẬT (`?skills=mock`, không cần máy chủ): phát tin `fx` qua ĐÚNG đường tin
 // nhắn của cảnh (mock room `emit`) rồi đo ĐIỂM ẢNH THẬT của canvas (snapshotArea) chứ không chỉ đọc trạng thái:
 //  - vùng `circle` / `cone` / `line` hiện đúng KÍCH THƯỚC và đúng CHỖ (hộp bao của điểm ảnh đổi màu khớp r, góc mở, chiều dài, bề rộng theo zoom của camera);
@@ -19,6 +19,12 @@ import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
+import {
+  SCENE_DIAG_EXPR,
+  createTail,
+  formatSceneDiag,
+  tailLineOfCdpEvent,
+} from "./chrome-diag.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -56,6 +62,8 @@ const HTTP_PORT = await freePort();
 await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
 const BASE_URL = `http://127.0.0.1:${HTTP_PORT}`;
 const SHOTS = argOf("--shots", "");
+/** Hạn chờ cảnh mock dựng xong sau mỗi lần nạp trang (ms) */
+const SCENE_WAIT_MS = 60000;
 /** Trần theo bậc (khớp `telegraphLimits`): Thấp emitterBudget 4, Cao 24 */
 const LIMITS = { low: { warns: 4, bolts: 8 }, high: { warns: 14, bolts: 24 } };
 let launched = null;
@@ -99,9 +107,13 @@ try {
   let nextId = 1;
   const pending = new Map();
   let pageErrors = 0;
+  // Chẩn đoán khi cảnh không dựng kịp (chỉ ghi lại để IN, không đổi hành vi): vài dòng console / pageerror / log gần nhất của trang
+  const tail = createTail(8);
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.method === "Runtime.exceptionThrown") pageErrors++;
+    const tailLine = tailLineOfCdpEvent(msg);
+    if (tailLine) tail.push(tailLine);
     if (msg.id && pending.has(msg.id)) {
       pending.get(msg.id)(msg);
       pending.delete(msg.id);
@@ -131,8 +143,39 @@ try {
   const until = (probe, ms = 30000) => waitUntilTrue(async () => Boolean(await probe()), ms, 60);
   await send("Runtime.enable");
   await send("Page.enable");
+  await send("Log.enable");
   let scriptId = null;
+  let openCalls = 0;
+  /** In chẩn đoán trang khi hết hạn chờ cảnh (không nạp lại, không nuốt lỗi): trang treo thì `Runtime.evaluate` không trả, nên có hạn 5 s riêng. */
+  const dumpSceneDiag = async (attempt, quality, reduced, waitedMs) => {
+    let info;
+    let timer;
+    try {
+      info = await Promise.race([
+        evalJs(SCENE_DIAG_EXPR).then((v) => JSON.parse(v)),
+        new Promise((r) => {
+          timer = setTimeout(() => r(null), 5000);
+        }),
+      ]);
+    } catch (err) {
+      info = { error: String(err?.message ?? err) };
+    } finally {
+      clearTimeout(timer);
+    }
+    console.log(
+      formatSceneDiag({
+        attempt,
+        quality,
+        reduced,
+        waitedMs,
+        info,
+        tail: tail.lines(),
+        pageErrors,
+      }),
+    );
+  };
   const open = async (quality, { reduced = false } = {}) => {
+    const attempt = ++openCalls;
     if (scriptId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
     const r = await send("Page.addScriptToEvaluateOnNewDocument", {
       source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','${quality}');${reduced ? "localStorage.setItem('tg_reduced_motion','1')" : "localStorage.removeItem('tg_reduced_motion')"}}catch(e){}${slowFrameSource(slowFrameMs())}`,
@@ -145,16 +188,15 @@ try {
       mobile: false,
     });
     await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=4&debug=1` });
-    check(
-      await until(
-        () =>
-          evalJs(
-            "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__scene.telegraphs)",
-          ),
-        60000,
-      ),
-      "cảnh mock sẵn sàng (người chơi + lớp báo trước)",
+    const sceneReady = await until(
+      () =>
+        evalJs(
+          "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__scene.telegraphs)",
+        ),
+      SCENE_WAIT_MS,
     );
+    check(sceneReady, "cảnh mock sẵn sàng (người chơi + lớp báo trước)");
+    if (!sceneReady) await dumpSceneDiag(attempt, quality, reduced, SCENE_WAIT_MS);
     await frames(10);
     // Chế độ mock không chạy đối chiếu (predX / predY = 0): đặt người chơi vào giữa trấn thoáng, camera nhìn vào đó và đứng yên
     await evalJs(`(() => { const sc = window.__scene, me = sc.me(), t = sc.map.townPx;
