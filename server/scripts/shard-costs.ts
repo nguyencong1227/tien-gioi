@@ -17,20 +17,20 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:ambush": 200, // ước (chưa có số đo CI đầy đủ)
   "e2e:sect-hall": 200,
   "e2e:inv-select": 159, // đo CI trung vị 08/12 (191 -> 159; trung vị CI 158.5 s (3 lượt))
-  "e2e:sect-vault": 166,
+  "e2e:sect-vault": 214, // trung vị CI 213,4 s (4 lượt 06-08/12; 166 là số cũ)
   "e2e:chuyen-canh": 307, // đo CI trung vị 08/12 (158 -> 307; trung vị CI 306.9 s (3 lượt))
   "e2e:ban-phim": 97, // đo CI trung vị 08/12 (144 -> 97; trung vị CI 96.3 s (3 lượt))
   "e2e:move-keys": 130,
   "e2e:text-size": 209, // đo CI trung vị 08/12 (170 -> 209; trung vị CI 208.8 s (3 lượt))
   "e2e:skill-touch": 120,
-  "e2e:sell-confirm": 115,
+  "e2e:sell-confirm": 98, // trung vị CI 97,5 s (4 lượt)
   "e2e:shop-qty": 115,
   "e2e:limbo-confirm": 132, // đo CI trung vị 08/12 (109 -> 132; trung vị CI 132 s (3 lượt))
   "e2e:boss-bar": 121, // đo CI trung vị 08/12 (98 -> 121; trung vị CI 120.5 s (3 lượt))
   "e2e:nhip-tim": 95,
-  "e2e:map-card": 91,
-  "e2e:elite-badge": 90, // ước (chưa có số đo CI đầy đủ)
-  "e2e:map-style": 85,
+  "e2e:map-card": 105, // trung vị CI 104,8 s (4 lượt)
+  "e2e:elite-badge": 74, // trung vị CI 74 s (4 lượt)
+  "e2e:map-style": 68, // trung vị CI 67,6 s (4 lượt)
   "e2e:map": 127, // đo CI trung vị 08/12 (82 -> 127; trung vị CI 126.8 s (3 lượt))
   "e2e:chuot-thap": 129, // đo CI trung vị 08/12 (81 -> 129; trung vị CI 128.5 s (3 lượt))
   "e2e:xa-hoi": 116, // đo CI trung vị 08/12 (79 -> 116; trung vị CI 115.4 s (3 lượt))
@@ -55,7 +55,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:status-badges": 64, // đo CI trung vị 08/12 (40 -> 64; trung vị CI 63.6 s (3 lượt))
   "e2e:move-stop": 31, // đo CI trung vị 08/12 (45 -> 31; trung vị CI 30.5 s (3 lượt))
   "e2e:anim": 20, // ước (chưa có số đo CI đầy đủ)
-  "e2e:cast-fx": 110, // đo CI trung vị 08/12 (56 -> 110; trung vị CI 109.5 s (3 lượt))
+  "e2e:cast-fx": 81, // đo CI trung vị 08/12 (56 -> 81; trung vị CI 80,5 s (4 lượt); 3 lượt cho 109,5 s: hai mẫu rộng nhau nên giữa hai số)
   "e2e:transition": 33, // đo CI trung vị 08/12 (20 -> 33; trung vị CI 32.8 s (3 lượt))
   "e2e:sheet-swipe": 363, // đo CI trung vị 08/12 (300 -> 363; trung vị CI 362.4 s (3 lượt))
   "e2e:ai-playtest-khung": 160, // TB 5 lượt CI no_retry trên nhánh (runs 46562559432 ... 46564297539): 137-171 s
@@ -98,9 +98,9 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:sfx": 40,
   "e2e:lod": 50,
   "e2e:tween": 30, // đo CI trung vị 08/12 (46 -> 30; trung vị CI 29.9 s (3 lượt))
-  "e2e:windup-fx": 65,
+  "e2e:windup-fx": 76, // trung vị CI 75,6 s (4 lượt)
   "e2e:world-fx": 128,
-  "e2e:ct2-fx": 106, // đo CI trung vị 08/12 (69 -> 106; trung vị CI 105.5 s (3 lượt))
+  "e2e:ct2-fx": 85, // đo CI trung vị 08/12 (69 -> 85; trung vị CI 84,9 s (4 lượt); 3 lượt cho 105,5 s)
   "e2e:cultivation-fx": 58,
   "e2e:persist-fx": 77, // trung vị CI 76,6 s (5 lượt, chi-phi-shard)
   "e2e:combat-fx": 164, // trung vị CI 164 s (4 lượt, chi-phi-shard)
