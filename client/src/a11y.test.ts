@@ -454,7 +454,10 @@ describe("a11y: OS đổi giảm chuyển động lúc đang chơi (canh nguồn
     const ui = readFileSync(path.resolve(__dirname, "ui.ts"), "utf-8");
     const start = ui.indexOf("syncReducedMotion(): void {");
     expect(start).toBeGreaterThan(0);
-    const body = ui.slice(start, start + 600);
+    // Cắt đến dấu đóng của phương thức (thụt 2 ô: "\n  },\n"), không cắt theo số ký tự cố định: thêm chú thích dài vào hàm không làm ca này đỏ oan.
+    const end = ui.indexOf("\n  },\n", start);
+    expect(end, "không tìm thấy dấu đóng của syncReducedMotion trong ui.ts").toBeGreaterThan(start);
+    const body = ui.slice(start, end);
     expect(body).toContain("syncReducedMotionDom()");
     expect(body, "ô Cài đặt không được gán lại khi OS đổi").toContain(
       'getElementById("set-reduced-motion")',
