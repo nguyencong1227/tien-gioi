@@ -812,8 +812,9 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
     });
 
     it("mọi e2e:* trỏ tới client/scripts/check-*.mjs có DÒNG chi phí ở SCRIPT_COST_SEC (trừ danh sách ngoại lệ đóng băng): thêm kịch bản mới mà quên dòng chi phí thì shard lệch (A nhận xét ở #1972)", () => {
-      // Ngoại lệ ĐÃ CÓ khi ca này ra đời (07/12): dùng giá trị mặc định 60 s. KHÔNG thêm tên mới vào đây: đo CI rồi ghi dòng ở shard-costs.ts.
-      const COST_EXEMPT = new Set(["e2e:lua-chon-cuoi"]);
+      // Ngoại lệ ĐÃ CÓ khi ca này ra đời (07/12) là `e2e:lua-chon-cuoi` (dùng giá trị mặc định 60 s); đã có dòng đo CI ở 08/12 nên danh sách nay RỖNG.
+      // KHÔNG thêm tên mới vào đây: đo CI rồi ghi dòng ở shard-costs.ts.
+      const COST_EXEMPT = new Set<string>();
       const checkScripts = Object.entries(realPkg.scripts as Record<string, string>)
         .filter(
           ([k, v]) =>
