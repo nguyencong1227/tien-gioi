@@ -108,7 +108,7 @@ try {
   const pending = new Map();
   let pageErrors = 0;
   // Chẩn đoán khi cảnh không dựng kịp (chỉ ghi lại để IN, không đổi hành vi): vài dòng console / pageerror / log gần nhất của trang
-  const tail = createTail(8);
+  const tail = createTail(10);
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.method === "Runtime.exceptionThrown") pageErrors++;
@@ -176,6 +176,9 @@ try {
   };
   const open = async (quality, { reduced = false } = {}) => {
     const attempt = ++openCalls;
+    tail.push(
+      `--- lần mở thứ ${attempt} (bậc ${quality}${reduced ? ", giảm chuyển động" : ""}) ---`,
+    );
     if (scriptId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
     const r = await send("Page.addScriptToEvaluateOnNewDocument", {
       source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','${quality}');${reduced ? "localStorage.setItem('tg_reduced_motion','1')" : "localStorage.removeItem('tg_reduced_motion')"}}catch(e){}${slowFrameSource(slowFrameMs())}`,
