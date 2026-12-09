@@ -33,21 +33,21 @@ permissions:
 
 jobs:
   e2e:
-    # Ghi chú khi thay đổi số shard (hiện là 6 shard: 2 -> 4 ở #1458, 4 -> 5 ở 29/11/2026 khi 61 check-* đã nối làm shard nặng nhất ước 1627 s + 240 s dựng > 90 % của 30 phút, 5 -> 6 ở 05/12/2026: nightly 47466872643 bị HUỶ vì runner chậm ~1,7 lần làm Shard 1 vượt 30 phút; 5 shard chỉ chịu được runner chậm ~1,19 lần, 6 shard ~1,42 lần): cần cập nhật đồng thời ở 4 vị trí (và `const N` của test thật ở server/scripts/e2e-all.test.ts):
-    # 1. matrix.shard: [1, 2, 3, 4, 5, 6]
-    # 2. name: E2E Shard ${{ matrix.shard }}/6
-    # 3. args+=(--shard "${{ matrix.shard }}/6")
-    # 4. Job Summary: Kết quả E2E - Shard ${{ matrix.shard }}/6
+    # Ghi chú khi thay đổi số shard (hiện là 7 shard: 2 -> 4 ở #1458, 4 -> 5 ở 29/11/2026 khi 61 check-* đã nối làm shard nặng nhất ước 1627 s + 240 s dựng > 90 % của 30 phút, 5 -> 6 ở 05/12/2026: nightly 47466872643 bị HUỶ vì runner chậm ~1,7 lần làm Shard 1 vượt 30 phút; 5 shard chỉ chịu được runner chậm ~1,19 lần, 6 shard ~1,42 lần; 6 -> 7 ở 09/12/2026: hai lượt schedule 48004303940 / 48229810962 có job nặng nhất 27,5 / 27,7 phút trên 30 với 120 kịch bản, mô phỏng trên thời gian thật cho 6 shard ~26,2 phút so với 7 shard ~23,8 phút): cần cập nhật đồng thời ở 4 vị trí (và `const N` của test thật ở server/scripts/e2e-all.test.ts):
+    # 1. matrix.shard: [1, 2, 3, 4, 5, 6, 7]
+    # 2. name: E2E Shard ${{ matrix.shard }}/7
+    # 3. args+=(--shard "${{ matrix.shard }}/7")
+    # 4. Job Summary: Kết quả E2E - Shard ${{ matrix.shard }}/7
     # Kịch bản được chia cho các shard theo CHI PHÍ ước tính (server/scripts/shard-costs.ts + shardScripts ở e2e-all.ts), không còn round-robin: nightly 46209511732
     # (29/11/2026) bị HUỶ vì Shard 3 gom kịch bản nặng và vượt timeout-minutes. Test server/scripts/e2e-all.test.ts ĐỎ khi tải dự đoán của shard nặng nhất + 240 s dựng
     # vượt 90 % timeout-minutes: khi đó tăng số shard (4 vị trí ở trên) hoặc đo lại shard-costs.ts, ĐỪNG chỉ nâng timeout-minutes.
-    name: E2E Shard ${{ matrix.shard }}/6
+    name: E2E Shard ${{ matrix.shard }}/7
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7]
 
     steps:
       - name: Checkout mã nguồn
@@ -65,7 +65,7 @@ jobs:
       - name: Build client (harness phục vụ client/dist)
         run: npm run build
 
-      - name: Chạy kịch bản E2E Shard ${{ matrix.shard }}/6 (e2e:all)
+      - name: Chạy kịch bản E2E Shard ${{ matrix.shard }}/7 (e2e:all)
         id: e2e
         # Ghi chú về GPU:
         # Toàn bộ các kịch bản E2E của Tiên Giới đều dùng getChromeGpuFlags() (server/scripts/e2e-kit.ts).
@@ -84,7 +84,7 @@ jobs:
           IN_NO_RETRY: ${{ inputs.no_retry }}
         run: |
           mkdir -p "$GITHUB_WORKSPACE/e2e-logs"
-          args=(--logs "$GITHUB_WORKSPACE/e2e-logs" --shard "${{ matrix.shard }}/6")
+          args=(--logs "$GITHUB_WORKSPACE/e2e-logs" --shard "${{ matrix.shard }}/7")
 
           if [ -n "$IN_ONLY" ]; then
             if [[ ! "$IN_ONLY" =~ ^[a-z0-9:,_-]*$ ]]; then
@@ -124,7 +124,7 @@ jobs:
         if: always()
         run: |
           if [ -f "$GITHUB_WORKSPACE/e2e-logs/REPORT.md" ]; then
-            echo "## 📊 Kết quả E2E - Shard ${{ matrix.shard }}/6" >> $GITHUB_STEP_SUMMARY
+            echo "## 📊 Kết quả E2E - Shard ${{ matrix.shard }}/7" >> $GITHUB_STEP_SUMMARY
             cat "$GITHUB_WORKSPACE/e2e-logs/REPORT.md" >> $GITHUB_STEP_SUMMARY
           fi
 

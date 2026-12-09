@@ -14,12 +14,12 @@
 export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:social-shell": 335,
   "e2e:sect-confirm": 270, // ước: 208 s ở CI + khung 568x320 + khối thành viên / giải tán (B, 06/12; đo cục bộ 198 s); thay bằng số đo CI của nightly kế
-  "e2e:ambush": 200, // ước (chưa có số đo CI đầy đủ)
+  "e2e:ambush": 129, // ước (chưa có số đo CI đầy đủ); 09/12 trung vị 5 lượt: 200 -> 129
   "e2e:sect-hall": 200,
   "e2e:inv-select": 159, // đo CI trung vị 08/12 (191 -> 159; trung vị CI 158.5 s (3 lượt))
   "e2e:sect-vault": 214, // trung vị CI 213,4 s (4 lượt 06-08/12; 166 là số cũ)
-  "e2e:chuyen-canh": 307, // đo CI trung vị 08/12 (158 -> 307; trung vị CI 306.9 s (3 lượt))
-  "e2e:ban-phim": 97, // đo CI trung vị 08/12 (144 -> 97; trung vị CI 96.3 s (3 lượt))
+  "e2e:chuyen-canh": 200, // đo CI trung vị 08/12 (158 -> 307; trung vị CI 306.9 s (3 lượt)); 09/12 trung vị 5 lượt: 307 -> 200
+  "e2e:ban-phim": 142, // đo CI trung vị 08/12 (144 -> 97; trung vị CI 96.3 s (3 lượt)); 09/12 trung vị 5 lượt: 97 -> 142
   "e2e:move-keys": 130,
   "e2e:text-size": 209, // đo CI trung vị 08/12 (170 -> 209; trung vị CI 208.8 s (3 lượt))
   "e2e:skill-touch": 120,
@@ -29,7 +29,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:boss-bar": 121, // đo CI trung vị 08/12 (98 -> 121; trung vị CI 120.5 s (3 lượt))
   "e2e:nhip-tim": 95,
   "e2e:map-card": 105, // trung vị CI 104,8 s (4 lượt)
-  "e2e:elite-badge": 74, // trung vị CI 74 s (4 lượt)
+  "e2e:elite-badge": 63, // trung vị CI 74 s (4 lượt); 09/12 trung vị 5 lượt: 74 -> 63
   "e2e:map-style": 68, // trung vị CI 67,6 s (4 lượt)
   "e2e:map": 127, // đo CI trung vị 08/12 (82 -> 127; trung vị CI 126.8 s (3 lượt))
   "e2e:chuot-thap": 129, // đo CI trung vị 08/12 (81 -> 129; trung vị CI 128.5 s (3 lượt))
@@ -37,40 +37,40 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:hud": 93, // đo CI trung vị 08/12 (76 -> 93; trung vị CI 92.3 s (3 lượt))
   "e2e:skill-book": 44, // đo CI trung vị 08/12 (70 -> 44; trung vị CI 43.3 s (3 lượt))
   "e2e:chan-duong": 65,
-  "e2e:doc-duoc": 90, // đo CI trung vị 08/12 (63 -> 90; trung vị CI 89.2 s (3 lượt))
+  "e2e:doc-duoc": 64, // đo CI trung vị 08/12 (63 -> 90; trung vị CI 89.2 s (3 lượt)); 09/12 trung vị 5 lượt: 90 -> 64
   "e2e:skills-panel": 96, // đo CI trung vị 08/12 (61 -> 96; trung vị CI 95.1 s (3 lượt))
   "e2e:act-confirm": 60,
   "e2e:giao-dien": 59,
   "e2e:equip-six": 70, // đo CI trung vị 08/12 (52 -> 70; trung vị CI 69.6 s (3 lượt))
   "e2e:tap-hold": 104, // đo CI trung vị 08/12 (50 -> 104; trung vị CI 103.5 s (3 lượt))
   "e2e:craft-ui": 47,
-  "e2e:chieu": 46,
+  "e2e:chieu": 57, // 09/12 trung vị 5 lượt: 46 -> 57
   "e2e:dpr": 36, // đo CI trung vị 08/12 (46 -> 36; trung vị CI 35.5 s (3 lượt))
   "e2e:goi-tai": 46,
   "e2e:bang-nap-luoi": 7, // đo CI trung vị 08/12 (40 -> 7; trung vị CI 6.9 s (3 lượt))
-  "e2e:monster-status": 80, // đo CI trung vị 08/12 (46 -> 80; trung vị CI 79.4 s (3 lượt))
+  "e2e:monster-status": 47, // đo CI trung vị 08/12 (46 -> 80; trung vị CI 79.4 s (3 lượt)); 09/12 trung vị 5 lượt: 80 -> 47
   "e2e:aim-cursor": 50,
   "e2e:aim-mode": 35,
   "e2e:map-visual": 45,
   "e2e:status-badges": 64, // đo CI trung vị 08/12 (40 -> 64; trung vị CI 63.6 s (3 lượt))
   "e2e:move-stop": 31, // đo CI trung vị 08/12 (45 -> 31; trung vị CI 30.5 s (3 lượt))
   "e2e:anim": 20, // ước (chưa có số đo CI đầy đủ)
-  "e2e:cast-fx": 81, // đo CI trung vị 08/12 (56 -> 81; trung vị CI 80,5 s (4 lượt); 3 lượt cho 109,5 s: hai mẫu rộng nhau nên giữa hai số)
+  "e2e:cast-fx": 52, // đo CI trung vị 08/12 (56 -> 81; trung vị CI 80,5 s (4 lượt); 3 lượt cho 109,5 s: hai mẫu rộng nhau nên giữa hai số); 09/12 trung vị 5 lượt: 81 -> 52
   "e2e:transition": 33, // đo CI trung vị 08/12 (20 -> 33; trung vị CI 32.8 s (3 lượt))
   "e2e:sheet-swipe": 363, // đo CI trung vị 08/12 (300 -> 363; trung vị CI 362.4 s (3 lượt))
   "e2e:ai-playtest-khung": 160, // TB 5 lượt CI no_retry trên nhánh (runs 46562559432 ... 46564297539): 137-171 s
   "e2e:ai-playtest-chuong": 150, // TB 5 lượt: 137-166 s
-  "e2e:skill-fx": 39,
-  "e2e:pbolt-fx": 63, // đo CI trung vị 08/12 (44 -> 63; trung vị CI 62.4 s (3 lượt))
+  "e2e:skill-fx": 26, // 09/12 trung vị 5 lượt: 39 -> 26
+  "e2e:pbolt-fx": 47, // đo CI trung vị 08/12 (44 -> 63; trung vị CI 62.4 s (3 lượt)); 09/12 trung vị 5 lượt: 63 -> 47
   "e2e:forge-shop": 39,
   "e2e:limbo-dream": 28, // đo CI trung vị 08/12 (38 -> 28; trung vị CI 27.7 s (3 lượt))
-  "e2e:chieu-dau": 46, // đo CI trung vị 08/12 (32 -> 46; trung vị CI 45.7 s (3 lượt))
+  "e2e:chieu-dau": 31, // đo CI trung vị 08/12 (32 -> 46; trung vị CI 45.7 s (3 lượt)); 09/12 trung vị 5 lượt: 46 -> 31
   "e2e:boss-card": 29,
   "e2e:chieu-moi": 29,
   "e2e:khac-nguon": 40, // đo CI trung vị 08/12 (27 -> 40; trung vị CI 39.6 s (3 lượt))
   "e2e:net-shield": 26,
   "e2e:tai-khoan": 11, // đo CI trung vị 08/12 (26 -> 11; trung vị CI 10.8 s (3 lượt))
-  "e2e:skill-bar": 44, // đo CI trung vị 08/12 (25 -> 44; trung vị CI 43.2 s (3 lượt))
+  "e2e:skill-bar": 28, // đo CI trung vị 08/12 (25 -> 44; trung vị CI 43.2 s (3 lượt)); 09/12 trung vị 5 lượt: 44 -> 28
   "e2e:bi-canh": 14, // đo CI trung vị 08/12 (24 -> 14; trung vị CI 13.8 s (3 lượt))
   "e2e:limbo-engrave": 38, // đo CI trung vị 08/12 (24 -> 38; trung vị CI 37.2 s (3 lượt))
   "e2e:map-zoom": 23,
@@ -85,9 +85,9 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:book-bag": 30, // đo CI trung vị 08/12 (17 -> 30; trung vị CI 29.1 s (3 lượt))
   "e2e:noi-lai": 17,
   "e2e:status-speed": 16,
-  "e2e:tro-nang": 16,
+  "e2e:tro-nang": 28, // 09/12 trung vị 5 lượt: 16 -> 28
   "e2e:nguoi-moi": 15,
-  "e2e:atlas-hoa-than": 37, // đo CI trung vị 08/12 (14 -> 37; trung vị CI 36.5 s (3 lượt))
+  "e2e:atlas-hoa-than": 27, // đo CI trung vị 08/12 (14 -> 37; trung vị CI 36.5 s (3 lượt)); 09/12 trung vị 5 lượt: 37 -> 27
   "e2e:kiep-moi": 13,
   "e2e:net-slow": 13,
   "e2e:tra-nhiem-vu": 13,
@@ -95,16 +95,16 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:chieu-vo-sac": 12,
   "e2e:quick-labels": 12,
   "e2e:chat-luong": 11,
-  "e2e:sfx": 40,
+  "e2e:sfx": 30, // 09/12 trung vị 5 lượt: 40 -> 30
   "e2e:lod": 50,
   "e2e:tween": 30, // đo CI trung vị 08/12 (46 -> 30; trung vị CI 29.9 s (3 lượt))
   "e2e:windup-fx": 76, // trung vị CI 75,6 s (4 lượt)
-  "e2e:world-fx": 128,
-  "e2e:ct2-fx": 85, // đo CI trung vị 08/12 (69 -> 85; trung vị CI 84,9 s (4 lượt); 3 lượt cho 105,5 s)
+  "e2e:world-fx": 83, // 09/12 trung vị 4 lượt: 128 -> 83
+  "e2e:ct2-fx": 105, // đo CI trung vị 08/12 (69 -> 85; trung vị CI 84,9 s (4 lượt); 3 lượt cho 105,5 s); 09/12 trung vị 5 lượt: 85 -> 105
   "e2e:cultivation-fx": 58,
-  "e2e:persist-fx": 77, // trung vị CI 76,6 s (5 lượt, chi-phi-shard)
-  "e2e:combat-fx": 164, // trung vị CI 164 s (4 lượt, chi-phi-shard)
-  "e2e:warn-bolt-fx": 129, // trung vị CI 128,3 s (5 lượt, chi-phi-shard)
+  "e2e:persist-fx": 41, // trung vị CI 76,6 s (5 lượt, chi-phi-shard); 09/12 trung vị 5 lượt: 77 -> 41
+  "e2e:combat-fx": 118, // trung vị CI 164 s (4 lượt, chi-phi-shard); 09/12 trung vị 5 lượt: 164 -> 118
+  "e2e:warn-bolt-fx": 98, // trung vị CI 128,3 s (5 lượt, chi-phi-shard); 09/12 trung vị 4 lượt: 129 -> 98
   "e2e:forced-colors": 96, // trung vị CI 96,4 s (5 lượt only=forced-colors no_retry, 07/12, sau #1969 của I chạy thêm ?gd=tulam: 85,4 / 95,1 / 96,4 / 111,6 / 121,9 s; trước #1969 ~53 s)
   "e2e:prefers-contrast": 21, // trung vị CI 20,9 s (5 lượt only=prefers-contrast no_retry, 07/12: 14,1 / 16,7 / 20,9 / 21,6 / 25,7 s; 3 x lớn nhất = 77 s < 300 nên không cần sàn ở SCRIPT_TIMEOUT_SEC)
   "e2e:dialog-focus": 21, // đo CI trung vị 08/12 (37 -> 21; trung vị CI 20.5 s (1 lượt))
@@ -124,7 +124,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:newbie-guide": 25, // đo CI trung vị 08/12 (8 -> 25; trung vị CI 24.6 s (2 lượt))
   "e2e:quest-ready": 8,
   "e2e:limbo-fx": 7,
-  "e2e:pk": 19, // đo CI trung vị 08/12 (7 -> 19; trung vị CI 18.8 s (3 lượt))
+  "e2e:pk": 9, // đo CI trung vị 08/12 (7 -> 19; trung vị CI 18.8 s (3 lượt)); 09/12 trung vị 5 lượt: 19 -> 9
   "e2e:phien-ban": 6,
   "e2e:rarity": 6,
   "e2e:ban-do-trong": 5,
