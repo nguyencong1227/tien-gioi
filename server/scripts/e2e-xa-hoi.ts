@@ -51,25 +51,28 @@ async function main() {
   const { createStores } = await import("../src/stores.js");
   const { LeaderboardService } = await import("../src/leaderboard.js");
 
-  // Lịch MẪU một khung: bắt đầu ở mốc phút kế tiếp cách >= 60 giây (để mốc báo trước 1 phút còn nằm ở tương lai), kéo dài 5 phút, trùm Xích Mãng ở Lạc Hà (nơi hai người đứng)
-  const startAbs = Math.ceil((Date.now() + 60_000) / 60_000) * 60_000;
-  const vn = new Date(startAbs + 7 * 3600_000);
-  const slot: WorldBossSlot = {
-    id: "e2e_trum",
-    hour: vn.getUTCHours(),
-    minute: vn.getUTCMinutes(),
-    boss: "mang",
-    mapId: DEFAULT_MAP_ID,
-    durationMin: 5,
-    announceMin: [1],
-    reward: { ...REWARD, top: { itemId: "dai_hoi_huyet_dan", count: 1 } },
-  };
-  WorldRoom.hub.worldBoss.slots = [slot];
-  WorldRoom.hub.worldBoss.enabled = true;
+  // Lịch trùm MẪU KHÔNG đặt ở đây mà đặt trong `armBossSchedule` SAU KHI hai tab đã vào phòng (xem chú thích ở đó: mốc báo trước chỉ phát MỘT lần, không bù cho người vào sau).
   WorldRoom.achievements = true; // M9.5: cấp thành tựu + danh hiệu (mặc định TẮT ở máy chủ cho tới khi phát hành)
-  out(
-    `- Lịch mẫu: ${slot.boss} ở ${slot.mapId} lúc ${String(slot.hour).padStart(2, "0")}:${String(slot.minute).padStart(2, "0")} (UTC+7), báo trước 1 phút`,
-  );
+  const armBossSchedule = () => {
+    // Một khung: bắt đầu ở mốc phút kế tiếp cách >= 65 giây (mốc báo trước 1 phút còn >= 5 giây nữa: chỉ còn vài lệnh đồng bộ trước khi tab A chờ dòng đó), kéo dài 5 phút, trùm Xích Mãng ở Lạc Hà (nơi hai người đứng)
+    const startAbs = Math.ceil((Date.now() + 65_000) / 60_000) * 60_000;
+    const vn = new Date(startAbs + 7 * 3600_000);
+    const slot: WorldBossSlot = {
+      id: "e2e_trum",
+      hour: vn.getUTCHours(),
+      minute: vn.getUTCMinutes(),
+      boss: "mang",
+      mapId: DEFAULT_MAP_ID,
+      durationMin: 5,
+      announceMin: [1],
+      reward: { ...REWARD, top: { itemId: "dai_hoi_huyet_dan", count: 1 } },
+    };
+    WorldRoom.hub.worldBoss.slots = [slot];
+    WorldRoom.hub.worldBoss.enabled = true;
+    out(
+      `- Lịch mẫu: ${slot.boss} ở ${slot.mapId} lúc ${String(slot.hour).padStart(2, "0")}:${String(slot.minute).padStart(2, "0")} (UTC+7), báo trước 1 phút`,
+    );
+  };
 
   const now = new Date().toISOString();
   mkdirSync(path.join(dataDir, "souls"), { recursive: true });
@@ -133,6 +136,12 @@ async function main() {
     const tb = await Tab.open("B", (second as any).webSocketDebuggerUrl);
     tabs.push(ta, tb);
 
+    // Giả "dựng Chrome + trang + đăng nhập chậm" TRƯỚC khi vào phòng, để kiểm đua thời gian của lịch trùm (A, 08/12; chỉ dùng chạy tay, nightly không đặt): `E2E_XA_HOI_TRE_MS=70000 npm run e2e:xa-hoi -w server`. Lịch đặt TRƯỚC chỗ này thì mốc báo trước phát khi chưa ai ở trong phòng và bước [2/8] chờ hết WAIT_MS; đặt SAU khi hai tab vào phòng (`armBossSchedule()` ở dưới) thì độ trễ này vô hại.
+    const treMs = Number(process.env.E2E_XA_HOI_TRE_MS ?? 0);
+    if (Number.isFinite(treMs) && treMs > 0) {
+      out(`- (giả chậm ${treMs} ms trước khi đăng nhập, E2E_XA_HOI_TRE_MS)`);
+      await sleep(treMs);
+    }
     // 1. Đăng nhập cả hai bằng form thật vào Lạc Hà
     for (const [tab, p] of [
       [ta, A],
@@ -170,6 +179,8 @@ async function main() {
       p.y = getMap(DEFAULT_MAP_ID)!.townPx.y + 60;
     }
     out("  ✓ [1/8] Hai người đăng nhập bằng form thật, đứng trong trấn Lạc Hà");
+    // Đặt lịch trùm mẫu SAU khi cả hai đã vào phòng (nightly 47989724854, 08/12: lần 1 chết ở bước 2 sau 205 s, lần 2 qua): `tickWorldBoss` phát dòng 'sẽ xuất hiện' đúng MỘT lần lúc vượt mốc báo trước và KHÔNG bù cho người vào sau; lịch tính từ đầu kịch bản thì mốc đó cách lúc tính 0-60 giây NGẪU NHIÊN, dựng Chrome + đăng nhập trên runner chậm dài hơn khoảng đó thì dòng báo trước mất vĩnh viễn.
+    armBossSchedule();
 
     const text = (tab: Tab, id: string) =>
       tab.ev(`document.getElementById(${JSON.stringify(id)})?.textContent || ''`);
