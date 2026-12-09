@@ -61,6 +61,10 @@ if (targetViewports.length === 0) {
   process.exit(2);
 }
 
+/** Ca cổng xoáy: số ảnh chụp lúc hạt đang phát và số khung hình giữa hai ảnh (xem chú thích ở chỗ đo). */
+const PORTAL_SAMPLES = 10;
+const PORTAL_SAMPLE_GAP_FRAMES = 6;
+
 const MIMES = {
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
@@ -431,6 +435,20 @@ try {
     })()`);
     await clearFx();
 
+    // Camera đuổi theo vị trí mới kiểu nội suy (lerp) và còn bò dưới 1 px một lúc: cặp ảnh nền cách 20 khung có thể giống nhau (nhiễu 0) rồi ảnh SAU đó lệch 1 px, cả khung đổi ~29 000
+    // điểm ảnh (đo ở máy dev 09/12: scrollX 891 -> 892; ca cổng xoáy xanh nhờ NỀN TRÔI chứ không nhờ hạt, đột biến không bao giờ đỏ). Chờ camera đứng yên hẳn (3 lần đọc liên tiếp cách 10
+    // khung không đổi tới 0,01 px) rồi mới chụp ảnh nền; hết hạn (600 khung) thì chạy tiếp như cũ.
+    let camStill = 0;
+    let camLast = "";
+    for (let k = 0; k < 60 && camStill < 3; k++) {
+      const cur = await evalJs(
+        `(() => { const c = window.__scene.cameras.main; return c.scrollX.toFixed(2) + "," + c.scrollY.toFixed(2); })()`,
+      );
+      camStill = cur === camLast ? camStill + 1 : 0;
+      camLast = cur;
+      await frames(10);
+    }
+
     // Chờ nền đứng yên: lấy cặp ảnh cách nhau 20 khung hình (~0.3-0.4 s), lặp tối đa 4 lần cho tới khi nhiễu = 0
     let noise = Infinity;
     for (let k = 0; k < 4 && noise !== 0; k++) {
@@ -460,12 +478,19 @@ try {
       `[${vp.name}] cổng xoáy: đốm sáng liên tục (${portalStat.seen}/60 khung hình, đỉnh ${portalStat.peakAlive} hạt)`,
     );
 
-    // Chụp lại canvas khi hạt cổng đang phát để so khớp với ảnh chặn phát c2
-    await snap("s");
-    const best = await diff("c2", "s");
+    // Chụp lại canvas khi hạt cổng đang phát để so khớp với ảnh chặn phát c2. Hạt phát CÁCH QUÃNG (420 ms + nhiễu 0-120 ms, `nextDueAt`) và mờ dần, nên MỘT ảnh rơi vào lúc thưa hạt chỉ
+    // khác ảnh nền vài chục điểm ảnh (nightly 09/12, 844x390: 32 so với ngưỡng 40, các lượt khác 201-322; thử lại là qua). Chụp nhiều ảnh trải qua hơn hai chu kỳ phát (10 ảnh cách 6 khung
+    // hình ~ 1 s) và lấy ảnh NHIỀU hạt nhất: hạt không được vẽ thì mọi ảnh đều ~0 nên ca vẫn đỏ đúng.
+    const samples = [];
+    for (let k = 0; k < PORTAL_SAMPLES; k++) {
+      await snap("s");
+      samples.push(await diff("c2", "s"));
+      await frames(PORTAL_SAMPLE_GAP_FRAMES);
+    }
+    const best = Math.max(...samples);
     check(
       best - noise > 40,
-      `[${vp.name}] cổng xoáy: ${best} điểm ảnh khác ảnh chặn phát (nhiễu ${noise}; hạt thật sự được vẽ, vượt > 40)`,
+      `[${vp.name}] cổng xoáy: ${best} điểm ảnh khác ảnh chặn phát (nhiễu ${noise}; hạt thật sự được vẽ, vượt > 40; ${samples.length} ảnh: ${samples.join(" ")})`,
     );
     await evalJs(
       "for (const q of window.__scene.map.portals) window.__scene.portalFxAt.set(q.id, 1e12); 0",
