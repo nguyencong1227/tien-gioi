@@ -19,10 +19,10 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:inv-select": 159, // đo CI trung vị 08/12 (191 -> 159; trung vị CI 158.5 s (3 lượt))
   "e2e:sect-vault": 214, // trung vị CI 213,4 s (4 lượt 06-08/12; 166 là số cũ)
   "e2e:chuyen-canh": 200, // đo CI trung vị 08/12 (158 -> 307; trung vị CI 306.9 s (3 lượt)); 09/12 trung vị 5 lượt: 307 -> 200
-  "e2e:ban-phim": 142, // đo CI trung vị 08/12 (144 -> 97; trung vị CI 96.3 s (3 lượt)); 09/12 trung vị 5 lượt: 97 -> 142
+  "e2e:ban-phim": 93, // đo CI trung vị 08/12 (144 -> 97; trung vị CI 96.3 s (3 lượt)); 09/12 trung vị 5 lượt: 97 -> 142; 11/12 trung vị 3 lượt 7 shard: 142 -> 93
   "e2e:move-keys": 130,
   "e2e:text-size": 209, // đo CI trung vị 08/12 (170 -> 209; trung vị CI 208.8 s (3 lượt))
-  "e2e:skill-touch": 120,
+  "e2e:skill-touch": 141, // 11/12 trung vị 3 lượt 7 shard: 120 -> 141
   "e2e:sell-confirm": 98, // trung vị CI 97,5 s (4 lượt)
   "e2e:shop-qty": 115,
   "e2e:limbo-confirm": 132, // đo CI trung vị 08/12 (109 -> 132; trung vị CI 132 s (3 lượt))
@@ -33,12 +33,12 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:map-style": 68, // trung vị CI 67,6 s (4 lượt)
   "e2e:map": 127, // đo CI trung vị 08/12 (82 -> 127; trung vị CI 126.8 s (3 lượt))
   "e2e:chuot-thap": 129, // đo CI trung vị 08/12 (81 -> 129; trung vị CI 128.5 s (3 lượt))
-  "e2e:xa-hoi": 116, // đo CI trung vị 08/12 (79 -> 116; trung vị CI 115.4 s (3 lượt))
+  "e2e:xa-hoi": 88, // đo CI trung vị 08/12 (79 -> 116; trung vị CI 115.4 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 116 -> 88
   "e2e:hud": 93, // đo CI trung vị 08/12 (76 -> 93; trung vị CI 92.3 s (3 lượt))
-  "e2e:skill-book": 44, // đo CI trung vị 08/12 (70 -> 44; trung vị CI 43.3 s (3 lượt))
+  "e2e:skill-book": 55, // đo CI trung vị 08/12 (70 -> 44; trung vị CI 43.3 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 44 -> 55
   "e2e:chan-duong": 65,
   "e2e:doc-duoc": 64, // đo CI trung vị 08/12 (63 -> 90; trung vị CI 89.2 s (3 lượt)); 09/12 trung vị 5 lượt: 90 -> 64
-  "e2e:skills-panel": 96, // đo CI trung vị 08/12 (61 -> 96; trung vị CI 95.1 s (3 lượt))
+  "e2e:skills-panel": 71, // đo CI trung vị 08/12 (61 -> 96; trung vị CI 95.1 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 96 -> 71
   "e2e:act-confirm": 60,
   "e2e:giao-dien": 59,
   "e2e:equip-six": 70, // đo CI trung vị 08/12 (52 -> 70; trung vị CI 69.6 s (3 lượt))
@@ -48,20 +48,20 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:dpr": 36, // đo CI trung vị 08/12 (46 -> 36; trung vị CI 35.5 s (3 lượt))
   "e2e:goi-tai": 46,
   "e2e:bang-nap-luoi": 7, // đo CI trung vị 08/12 (40 -> 7; trung vị CI 6.9 s (3 lượt))
-  "e2e:monster-status": 47, // đo CI trung vị 08/12 (46 -> 80; trung vị CI 79.4 s (3 lượt)); 09/12 trung vị 5 lượt: 80 -> 47
+  "e2e:monster-status": 35, // đo CI trung vị 08/12 (46 -> 80; trung vị CI 79.4 s (3 lượt)); 09/12 trung vị 5 lượt: 80 -> 47; 11/12 trung vị 3 lượt 7 shard: 47 -> 35
   "e2e:aim-cursor": 50,
   "e2e:aim-mode": 35,
   "e2e:map-visual": 45,
-  "e2e:status-badges": 64, // đo CI trung vị 08/12 (40 -> 64; trung vị CI 63.6 s (3 lượt))
+  "e2e:status-badges": 80, // đo CI trung vị 08/12 (40 -> 64; trung vị CI 63.6 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 64 -> 80
   "e2e:move-stop": 31, // đo CI trung vị 08/12 (45 -> 31; trung vị CI 30.5 s (3 lượt))
   "e2e:anim": 20, // ước (chưa có số đo CI đầy đủ)
-  "e2e:cast-fx": 52, // đo CI trung vị 08/12 (56 -> 81; trung vị CI 80,5 s (4 lượt); 3 lượt cho 109,5 s: hai mẫu rộng nhau nên giữa hai số); 09/12 trung vị 5 lượt: 81 -> 52
-  "e2e:transition": 33, // đo CI trung vị 08/12 (20 -> 33; trung vị CI 32.8 s (3 lượt))
-  "e2e:sheet-swipe": 363, // đo CI trung vị 08/12 (300 -> 363; trung vị CI 362.4 s (3 lượt))
+  "e2e:cast-fx": 110, // đo CI trung vị 08/12 (56 -> 81; trung vị CI 80,5 s (4 lượt); 3 lượt cho 109,5 s: hai mẫu rộng nhau nên giữa hai số); 09/12 trung vị 5 lượt: 81 -> 52; 11/12 trung vị 3 lượt 7 shard: 52 -> 110
+  "e2e:transition": 23, // đo CI trung vị 08/12 (20 -> 33; trung vị CI 32.8 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 33 -> 23
+  "e2e:sheet-swipe": 307, // đo CI trung vị 08/12 (300 -> 363; trung vị CI 362.4 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 363 -> 307
   "e2e:ai-playtest-khung": 160, // TB 5 lượt CI no_retry trên nhánh (runs 46562559432 ... 46564297539): 137-171 s
   "e2e:ai-playtest-chuong": 150, // TB 5 lượt: 137-166 s
-  "e2e:skill-fx": 26, // 09/12 trung vị 5 lượt: 39 -> 26
-  "e2e:pbolt-fx": 47, // đo CI trung vị 08/12 (44 -> 63; trung vị CI 62.4 s (3 lượt)); 09/12 trung vị 5 lượt: 63 -> 47
+  "e2e:skill-fx": 38, // 09/12 trung vị 5 lượt: 39 -> 26; 11/12 trung vị 3 lượt 7 shard: 26 -> 38
+  "e2e:pbolt-fx": 34, // đo CI trung vị 08/12 (44 -> 63; trung vị CI 62.4 s (3 lượt)); 09/12 trung vị 5 lượt: 63 -> 47; 11/12 trung vị 3 lượt 7 shard: 47 -> 34
   "e2e:forge-shop": 39,
   "e2e:limbo-dream": 28, // đo CI trung vị 08/12 (38 -> 28; trung vị CI 27.7 s (3 lượt))
   "e2e:chieu-dau": 31, // đo CI trung vị 08/12 (32 -> 46; trung vị CI 45.7 s (3 lượt)); 09/12 trung vị 5 lượt: 46 -> 31
@@ -70,7 +70,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:khac-nguon": 40, // đo CI trung vị 08/12 (27 -> 40; trung vị CI 39.6 s (3 lượt))
   "e2e:net-shield": 26,
   "e2e:tai-khoan": 11, // đo CI trung vị 08/12 (26 -> 11; trung vị CI 10.8 s (3 lượt))
-  "e2e:skill-bar": 28, // đo CI trung vị 08/12 (25 -> 44; trung vị CI 43.2 s (3 lượt)); 09/12 trung vị 5 lượt: 44 -> 28
+  "e2e:skill-bar": 43, // đo CI trung vị 08/12 (25 -> 44; trung vị CI 43.2 s (3 lượt)); 09/12 trung vị 5 lượt: 44 -> 28; 11/12 trung vị 3 lượt 7 shard: 28 -> 43
   "e2e:bi-canh": 14, // đo CI trung vị 08/12 (24 -> 14; trung vị CI 13.8 s (3 lượt))
   "e2e:limbo-engrave": 38, // đo CI trung vị 08/12 (24 -> 38; trung vị CI 37.2 s (3 lượt))
   "e2e:map-zoom": 23,
@@ -80,12 +80,12 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:than-nu": 29, // đo CI trung vị 08/12 (47 -> 29; trung vị CI 28.4 s (3 lượt))
   "e2e:quest-reward": 20,
   "e2e:tong-mon": 30, // đo CI trung vị 08/12 (19 -> 30; trung vị CI 29.9 s (3 lượt))
-  "e2e:bi-canh-nga": 18,
+  "e2e:bi-canh-nga": 28, // 11/12 trung vị 3 lượt 7 shard: 18 -> 28
   e2e: 17,
   "e2e:book-bag": 30, // đo CI trung vị 08/12 (17 -> 30; trung vị CI 29.1 s (3 lượt))
   "e2e:noi-lai": 17,
   "e2e:status-speed": 16,
-  "e2e:tro-nang": 28, // 09/12 trung vị 5 lượt: 16 -> 28
+  "e2e:tro-nang": 18, // 09/12 trung vị 5 lượt: 16 -> 28; 11/12 trung vị 3 lượt 7 shard: 28 -> 18
   "e2e:nguoi-moi": 15,
   "e2e:atlas-hoa-than": 27, // đo CI trung vị 08/12 (14 -> 37; trung vị CI 36.5 s (3 lượt)); 09/12 trung vị 5 lượt: 37 -> 27
   "e2e:kiep-moi": 13,
@@ -94,14 +94,14 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:bag-names": 12,
   "e2e:chieu-vo-sac": 12,
   "e2e:quick-labels": 12,
-  "e2e:chat-luong": 11,
+  "e2e:chat-luong": 22, // 11/12 trung vị 3 lượt 7 shard: 11 -> 22
   "e2e:sfx": 30, // 09/12 trung vị 5 lượt: 40 -> 30
-  "e2e:lod": 50,
-  "e2e:tween": 30, // đo CI trung vị 08/12 (46 -> 30; trung vị CI 29.9 s (3 lượt))
-  "e2e:windup-fx": 76, // trung vị CI 75,6 s (4 lượt)
-  "e2e:world-fx": 83, // 09/12 trung vị 4 lượt: 128 -> 83
+  "e2e:lod": 36, // 11/12 trung vị 3 lượt 7 shard: 50 -> 36
+  "e2e:tween": 19, // đo CI trung vị 08/12 (46 -> 30; trung vị CI 29.9 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 30 -> 19
+  "e2e:windup-fx": 58, // trung vị CI 75,6 s (4 lượt); 11/12 trung vị 3 lượt 7 shard: 76 -> 58
+  "e2e:world-fx": 145, // 09/12 trung vị 4 lượt: 128 -> 83; 11/12 trung vị 3 lượt 7 shard: 83 -> 145
   "e2e:ct2-fx": 105, // đo CI trung vị 08/12 (69 -> 85; trung vị CI 84,9 s (4 lượt); 3 lượt cho 105,5 s); 09/12 trung vị 5 lượt: 85 -> 105
-  "e2e:cultivation-fx": 58,
+  "e2e:cultivation-fx": 42, // 11/12 trung vị 3 lượt 7 shard: 58 -> 42
   "e2e:persist-fx": 41, // trung vị CI 76,6 s (5 lượt, chi-phi-shard); 09/12 trung vị 5 lượt: 77 -> 41
   "e2e:combat-fx": 118, // trung vị CI 164 s (4 lượt, chi-phi-shard); 09/12 trung vị 5 lượt: 164 -> 118
   "e2e:warn-bolt-fx": 98, // trung vị CI 128,3 s (5 lượt, chi-phi-shard); 09/12 trung vị 4 lượt: 129 -> 98
@@ -125,7 +125,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:quest-ready": 8,
   "e2e:limbo-fx": 7,
   "e2e:pk": 9, // đo CI trung vị 08/12 (7 -> 19; trung vị CI 18.8 s (3 lượt)); 09/12 trung vị 5 lượt: 19 -> 9
-  "e2e:phien-ban": 6,
+  "e2e:phien-ban": 18, // 11/12 trung vị 3 lượt 7 shard: 6 -> 18
   "e2e:rarity": 6,
   "e2e:ban-do-trong": 5,
   "e2e:minimap-zone": 4,
