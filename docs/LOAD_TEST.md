@@ -2724,3 +2724,19 @@ Bot rút lui khi bị vây (`decideFlee` / `fleeAngle` / `isFleeThreat`, xem CHA
 - Hai ca hết giờ là một lỗi KHÁC, trước đây bị che vì bot gục trước: sau vài chục giây đánh nhau (log `uv_chuong_thu_hon`: ~50 dòng giao chiến trong 60 s đầu, rồi gần 400 s không giao chiến) bot tuần tra khắp sáu điểm với máu đầy mà không thấy quái đích. Chưa rõ nguyên nhân (bãi cạn quái sau đợt đầu và quái hồi sinh chậm; hay `moveTo` bị ngắt liên tục vì đồ rơi / quái trong 600 px mà không tới được). Cần một lượt đo riêng có log quái còn sống / thời gian hồi sinh trong bãi.
 - Việc còn lại của #1757: (1) tìm nguyên nhân bot tuần tra không gặp quái sau đợt đầu (có thể là việc của bot hoặc của tốc độ hồi sinh bãi); (2) quản lý linh lực (bốn chiêu cạn MP: 21/1400 ở 48.4); (3) `--chain` chương 5-8 và bảng tổng kết điểm gục; (4) dòng `castKit("tu_ve", ...)` chưa có đột biến đỏ.
 
+### 48.7. Bộ chiêu chấm theo một tia + rút lui (lát 4 của #1757; nit 2 + 3 của B ở #1991)
+Bộ chiêu từ Nguyên Anh đổi từ bốn quạt (`bang_hoa_loan`, `tich_da_phan_anh`, `lac_tuyet_phan_phi`, `van_kiem_quy_tong`) sang `han_quang_tien` (line 210 px), `liet_hoa_kiem` (cone 95), `bach_kim_trao` (cone 90), `liet_diem_chuong` (cone 85). Đo cùng với rút lui (48.6), máy chủ thật, cổng ngẫu nhiên, KHÔNG `taskset`:
+
+| Nhiệm vụ | Lượt | Kết quả |
+|---|---|---|
+| `lh_phi_qua_ai` | 1 | HOÀN THÀNH 119,6 s (5 lần rút) |
+| | 2 | gục 172,4 s ở bước THU THẬP 8 Bì Lang (sau khi đã hạ đủ 15 Dã Lang); quanh bot 7 con sáu loài; 16 lần rút, 112 lần bấm đan hồi huyết |
+| | 3 | HOÀN THÀNH 109,5 s (3 lần rút) |
+| `uv_chuong_thu_hon` | 1 | QUA săn 20 Ngạ Quỷ, gục ở săn 10 Cương Thi, 274,9 s; khí huyết 7744 -> 54 trong 9,6 s; 14 lần rút |
+| | 2 | QUA săn 20 Ngạ Quỷ, gục ở săn 10 Cương Thi, 170,8 s; khí huyết 6515 -> 154 trong 9,6 s (3 Ngạ Quỷ + 1 Cương Thi + 1 Huyết Ảnh + 1 Luyện Huyết Đệ Tử); 3 lần rút |
+
+Đọc (số mẫu nhỏ: so cỡ, không phải thống kê):
+- `lh_phi_qua_ai` hoàn thành 2/3 (trước lát 3: 1 trong 3 lượt cũ của B, 2 trong 4 lượt "kit" của B): tốt hơn hoặc ngang, chưa đủ mẫu để nói chắc; lượt gục xảy ra ở bước thu thập, tức nhặt đồ giữa bầy cũng cần rút lui / đứng yên hợp lý hơn.
+- Bước săn 10 Cương Thi gục 5/5 lượt ở mọi phiên bản bot đã đo (kit cũ, kit mới, có / không rút lui): đây là điểm chặn thật của bot solo. Ở hai lượt này khí huyết rơi từ trên 80 % xuống gần 0 trong dưới 10 s, nên mốc rút 50 % của `decideFlee` quá muộn với đòn dồn: việc kế là vào chế độ rút theo TỐC ĐỘ mất máu (ví dụ mất >= 30 % trong 3 s) hoặc ngay khi có Cương Thi trong tầm khoá, và đo xem Cương Thi 28.809 máu có hạ được bằng kéo từng con không trước khi kết luận số liệu quá khó.
+- Việc còn lại của #1757: (1) rút theo tốc độ mất máu / khi có quái đòn nặng; (2) bước thu thập giữa bầy; (3) lỗi hết giờ của 48.6 (bot tuần tra không gặp quái, B cũng gặp: `lh_phi_qua_ai` 375,9 s); (4) quản lý linh lực; (5) `--chain` chương 5-8.
+
