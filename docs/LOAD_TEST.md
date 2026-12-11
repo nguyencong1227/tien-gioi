@@ -2681,3 +2681,24 @@ Phân bổ như mục 42 (Săn 24 | Trấn 16 | Cổng 8 | Bí cảnh 12 | PK 8 
 ### 47.3. Kết luận và việc còn lại
 - Mười bản đồ mở có quái: RAM +45 MB, tick tổng TB 0,08 ms ở tải bot nhẹ; ở tải ép 500 người một luồng p95 chạm 9-10 ms (xem 47.1). Không có lỗi hay cảnh báo.
 - Chưa đo soak 10 phút 100 bot trên mười bản đồ (mục 46.4 làm với tám): C hoặc F chạy `npm run soak -w server -- --bots=100 --minutes=10 --m7 --boss --sect` (cổng riêng, KHÔNG 2567) khi chương 9-10 phát hành; chương 10 vẫn TẮT.
+
+## 48. Bot `quest-walk`: bộ chiêu đúng bậc (Dev A, 12/12/2026, Refs #1757, lát 1)
+
+### 48.1. Lỗi tìm ra
+Bot nạp BỐN chiêu Luyện Khí cố định (`hoa_van_kiem`, `thanh_tung_phi_cham`, `van_thach_tran`) ở mọi cảnh giới và gửi `cast {slot: 1}` / `{slot: 2}`. Ô chiêu học được là **2-5** (`LEARNABLE_SLOTS`; ô 1 là Kiếm chém), máy chủ bỏ `cast` ô 1 vì `slotOpen(1)` sai (`systems/cast.ts`), nên chiêu "tầm xa" của bot chưa từng chạy và ở Hóa Thần trở lên chỉ có đúng MỘT chiêu Luyện Khí (ô 2) hoạt động; ô 3-5 không bao giờ được bấm.
+
+### 48.2. Sửa
+`buildBotKit(realm)` chọn bốn chiêu gây sát thương hướng được (cone / line / fan / nova / bolt / chain, `mpPct <= 0,3`) có (hệ số công x số tia / hồi chiêu) cao nhất trong `LEARNABLE_SKILLS` mà cảnh giới học được, xếp vào các ô 2-5 đã mở; `pickKitCast` chọn ô hết hồi chiêu (`skillCooldownMs`), quái trong tầm, đủ linh lực (`skillMpCost`). Bộ chiêu theo cảnh giới: Luyện Khí `liet_diem_chuong`; Trúc Cơ thêm `tich_da_phan_anh`, `lac_tuyet_phan_phi`; Kim Đan thêm `am_phong_quyen_hon`; Nguyên Anh trở lên bốn ô `bang_hoa_loan` / `tich_da_phan_anh` / `lac_tuyet_phan_phi` / `van_kiem_quy_tong` (Độ Kiếp đổi `van_kiem_quy_phong` lên đầu). `quest-walk-kit.test.ts`: 18 ca (xem CHANGELOG).
+
+### 48.3. Số đo (một lượt mỗi ô, máy chủ thật cổng ngẫu nhiên; bot nạp theo `minRealm` của nhiệm vụ; MỘT mẫu nên chỉ để so cỡ, không phải thống kê)
+| Nhiệm vụ | Bước gục (cũ = `6d39c668`) | Cũ | Mới |
+|---|---|---|---|
+| `uv_chuong_thu_hon` (Hóa Thần 3, Uy Vân Kinh) | cũ: săn 20 Ngạ Quỷ; mới: QUA, gục ở săn 10 Cương Thi (28.809 máu) | 126,5 s | 141,9 s |
+| `uv_dan_huyet_te` (Hóa Thần 2, Uy Vân Kinh) | săn 15 Luyện Huyết Đệ Tử (cả hai) | 42,3 s | 45,2 s |
+| `lh_phi_qua_ai` (Hóa Thần 1, Lang Hoang) | săn 15 Dã Lang (cả hai) | 36,4 s | 48,6 s |
+| `lang_hoang_lang_con` (Hóa Thần 1, Lang Hoang) | săn 30 Dã Lang (chỉ đo mới) | – | 88,8 s |
+
+### 48.4. Kết luận và việc còn lại
+- Sửa đúng một lỗi thật của bot (bốn ô, đúng ô) và QUA thêm một bước săn ở `uv_chuong_thu_hon`; ba nhiệm vụ còn lại gục ở CÙNG bước với bot cũ (muộn hơn 3-12 s, nằm trong nhiễu của một mẫu). Bộ chiêu KHÔNG đủ để đi hết chương 5-8.
+- Điểm gục có chứng cứ: bot solo bị cả bầy Dã Lang (6.644 máu, công 394, tầm khoá 280 px) / Luyện Huyết Đệ Tử kéo tới và cạn máu dù có 99 đan hồi huyết; từ đây là câu hỏi "bot yếu hay dữ liệu quá khó": `docs/CAN_BANG.md` đã ghi nhiều bãi Hóa Thần "cần đội" (mô hình giả định người chơi né được một phần đòn mà bot không né). Chưa mở issue `dev-a` về dữ liệu quá khó vì chưa chứng minh được bot đã né / bỏ chạy hợp lý.
+- Việc còn lại của #1757: (1) né / bỏ chạy khi máu thấp và kéo từng con (thay vì đứng giữa bầy); (2) `--chain` đi hết chương 5-8; (3) báo điểm gục (nhiệm vụ, quái, HP) ở bảng tổng kết. Linh lực cạn (MP 21/1400 ở Cương Thi) là điểm nghẽn thứ hai: đan hồi linh `dai_hoi_linh_dan` ở ô 2 uống mỗi 1,5 s khi MP < 50 % vẫn không theo kịp bốn chiêu.
