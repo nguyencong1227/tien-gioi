@@ -170,6 +170,64 @@ export function pickKitCast(
   return null;
 }
 
+/** Một mẫu thể trạng của bot trong lúc săn (lấy mỗi `DEATH_SAMPLE_EVERY_MS`), để báo ĐIỂM GỤC có chứng cứ (#1757 việc 3). */
+export interface DeathSample {
+  at: number;
+  hp: number;
+  maxHp: number;
+  mp: number;
+  maxMp: number;
+  /** Quái còn sống trong `DEATH_FOE_RADIUS` quanh bot lúc lấy mẫu */
+  foes: { kind: string; dist: number }[];
+}
+
+export const DEATH_SAMPLE_EVERY_MS = 500;
+/** Chỉ giữ mẫu trong khoảng này trước lúc gục. */
+export const DEATH_WINDOW_MS = 10_000;
+export const DEATH_FOE_RADIUS = 400;
+
+/** Thêm mẫu vào bộ đệm (thưa theo `DEATH_SAMPLE_EVERY_MS`) và bỏ mẫu cũ hơn `DEATH_WINDOW_MS`. THUẦN theo tham số, sửa tại chỗ `buf`. */
+export function pushDeathSample(buf: DeathSample[], s: DeathSample): void {
+  const last = buf[buf.length - 1];
+  if (last && s.at - last.at < DEATH_SAMPLE_EVERY_MS) return;
+  buf.push(s);
+  while (buf.length > 0 && s.at - buf[0]!.at > DEATH_WINDOW_MS) buf.shift();
+}
+
+/**
+ * Một dòng chứng cứ về điểm gục: khí huyết đầu -> cuối cửa sổ, quái quanh bot lúc cuối (theo loài, gần nhất), linh lực, số lần bấm đan.
+ * Để phân biệt "bot yếu" (đứng giữa bầy, hết linh lực) với "dữ liệu quá khó" (một con đánh gục từ xa). Rỗng thì nói rõ không có mẫu.
+ */
+export function summarizeDeath(
+  samples: readonly DeathSample[],
+  pills: { hp: number; mp: number },
+): string {
+  const first = samples[0];
+  const last = samples[samples.length - 1];
+  if (!first || !last) return "không có mẫu thể trạng (gục ngoài vòng săn)";
+  const secs = (last.at - first.at) / 1000;
+  const byKind = new Map<string, { n: number; near: number }>();
+  for (const f of last.foes) {
+    const e = byKind.get(f.kind) ?? { n: 0, near: Infinity };
+    e.n++;
+    e.near = Math.min(e.near, f.dist);
+    byKind.set(f.kind, e);
+  }
+  const foes =
+    byKind.size === 0
+      ? `không thấy quái trong ${DEATH_FOE_RADIUS} px`
+      : [...byKind.entries()]
+          .sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1))
+          .map(([k, e]) => `${e.n} ${k} (gần nhất ${Math.round(e.near)} px)`)
+          .join(", ");
+  return (
+    `khí huyết ${Math.round(first.hp)} -> ${Math.round(last.hp)}/${Math.round(last.maxHp)} trong ${secs.toFixed(1)} s; ` +
+    `quanh bot (<= ${DEATH_FOE_RADIUS} px): ${foes}; ` +
+    `linh lực ${Math.round(last.mp)}/${Math.round(last.maxMp)}; ` +
+    `đã bấm đan hồi huyết ${pills.hp} lần, đan hồi linh ${pills.mp} lần (lệnh gửi đi, chưa chắc máy chủ nhận hết)`
+  );
+}
+
 /** Trang bị đầy đủ nhất 6 ô cho bot theo cảnh giới yêu cầu để đủ sức làm các nhiệm vụ nguy hiểm */
 export function buildFullBestGear(realm: number, tier: number): Equipment {
   const eq = emptyEquipment();
@@ -1146,6 +1204,9 @@ export async function walkSingleQuest(
   let invMsg: Inventory = invSlots;
   let lastToast: string = "";
   let abortReason: string | null = null;
+  const deathSamples: DeathSample[] = [];
+  const pillsUsed = { hp: 0, mp: 0 };
+  const deathNote = () => ` | điểm gục: ${summarizeDeath(deathSamples, pillsUsed)}`;
   let currentStepDesc = "Khởi tạo bot";
   let isPlannedTravel = false;
 
@@ -1184,7 +1245,7 @@ export async function walkSingleQuest(
         if (t?.text) lastToast = t.text;
       });
       r.onMessage("limbo", (_msg: any) => {
-        const reason = `bot_died: Bot gục ngã (nhận tin limbo) tại bản đồ '${currentMapId}' trong bước [${currentStepDesc}]`;
+        const reason = `bot_died: Bot gục ngã (nhận tin limbo) tại bản đồ '${currentMapId}' trong bước [${currentStepDesc}]${deathNote()}`;
         log(`[ABORT] ${reason}`);
         if (!abortReason) abortReason = reason;
       });
@@ -1395,7 +1456,7 @@ export async function walkSingleQuest(
         const me = room!.state.players?.get(room!.sessionId);
         if (!me || me.hp <= 0) {
           if (me && me.hp <= 0 && !abortReason) {
-            abortReason = `bot_died: Khí huyết bot cạn kiệt (HP <= 0) tại bản đồ '${currentMapId}' trong bước [${currentStepDesc}]`;
+            abortReason = `bot_died: Khí huyết bot cạn kiệt (HP <= 0) tại bản đồ '${currentMapId}' trong bước [${currentStepDesc}]${deathNote()}`;
           }
           checkAbort();
           await new Promise((res) => setTimeout(res, 50));
@@ -1409,19 +1470,40 @@ export async function walkSingleQuest(
           lastStatusLog = Date.now();
         }
 
+        // Mẫu thể trạng cho báo điểm gục (thưa 500 ms, giữ 10 s cuối)
+        {
+          const foes: DeathSample["foes"] = [];
+          room!.state.monsters?.forEach((m: any) => {
+            if (!m || m.hp <= 0) return;
+            const d = Math.hypot(m.x - me.x, m.y - me.y);
+            if (d <= DEATH_FOE_RADIUS) foes.push({ kind: String(m.kind), dist: d });
+          });
+          pushDeathSample(deathSamples, {
+            at: Date.now(),
+            hp: me.hp,
+            maxHp: me.maxHp,
+            mp: me.mp,
+            maxMp: me.maxMp,
+            foes,
+          });
+        }
+
         // Tự cắn đan hồi máu / hồi mana (2 loại đan hồi máu độc lập, cooldown server ~1.2s)
         if (me.hp < me.maxHp * 0.85) {
           if (Date.now() >= nextPillAt) {
             room!.send("useItem", { slot: 0 });
+            pillsUsed.hp++;
             nextPillAt = Date.now() + 1500;
           }
           if (me.hp < me.maxHp * 0.6 && Date.now() >= nextSmallPillAt) {
             room!.send("useItem", { slot: 1 });
+            pillsUsed.hp++;
             nextSmallPillAt = Date.now() + 1500;
           }
         }
         if (me.mp < me.maxMp * 0.5 && Date.now() >= nextManaAt) {
           room!.send("useItem", { slot: 2 });
+          pillsUsed.mp++;
           nextManaAt = Date.now() + 1500;
         }
 

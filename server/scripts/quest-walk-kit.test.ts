@@ -4,7 +4,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Server } from "colyseus";
+import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
 import { describe, expect, it } from "vitest";
@@ -20,11 +20,17 @@ import {
 } from "@tien-gioi/shared";
 import {
   BOT_SKILL_LEVEL,
+  DEATH_FOE_RADIUS,
+  DEATH_SAMPLE_EVERY_MS,
+  DEATH_WINDOW_MS,
   botKitStats,
   buildBotKit,
   pickKitCast,
+  pushDeathSample,
+  summarizeDeath,
   walkSingleQuest,
   type BotKitSlot,
+  type DeathSample,
 } from "./quest-walk";
 import { defineRooms } from "../src/rooms/WorldRoom";
 import { freePort } from "../src/test-port";
@@ -234,5 +240,137 @@ describe("quest-walk: dòng nối bộ chiêu vào vòng đánh (máy chủ th�
     expect(botKitStats.sites.tiep_can).toBeGreaterThan(0);
     // máy chủ thật sự NHẬN cast (đặt hồi chiêu ở ô 2-5 và báo lại), không chỉ bot gửi đi (cast ô 1 bị máy chủ bỏ qua)
     expect(botKitStats.confirmed).toBeGreaterThan(0);
+  }, 120_000);
+});
+
+describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
+  const sample = (at: number, hp: number, foes: DeathSample["foes"] = []): DeathSample => ({
+    at,
+    hp,
+    maxHp: 7744,
+    mp: 21,
+    maxMp: 1400,
+    foes,
+  });
+
+  it("pushDeathSample: bỏ mẫu dày hơn nhịp, giữ mẫu đúng nhịp", () => {
+    const buf: DeathSample[] = [];
+    pushDeathSample(buf, sample(1000, 100));
+    pushDeathSample(buf, sample(1000 + DEATH_SAMPLE_EVERY_MS - 1, 90));
+    expect(buf.map((s) => s.hp)).toEqual([100]);
+    pushDeathSample(buf, sample(1000 + DEATH_SAMPLE_EVERY_MS, 80));
+    expect(buf.map((s) => s.hp)).toEqual([100, 80]);
+  });
+
+  it("pushDeathSample: chỉ giữ cửa sổ DEATH_WINDOW_MS cuối (mẫu đúng mép vẫn giữ, quá mép bị bỏ)", () => {
+    const buf: DeathSample[] = [];
+    for (let t = 0; t <= DEATH_WINDOW_MS + 2 * DEATH_SAMPLE_EVERY_MS; t += DEATH_SAMPLE_EVERY_MS) {
+      pushDeathSample(buf, sample(t, 1000 - t / 10));
+    }
+    const lastAt = buf[buf.length - 1]!.at;
+    expect(lastAt - buf[0]!.at).toBeLessThanOrEqual(DEATH_WINDOW_MS);
+    expect(lastAt - buf[0]!.at).toBe(DEATH_WINDOW_MS);
+  });
+
+  it("summarizeDeath: không có mẫu thì nói rõ, không ném lỗi", () => {
+    expect(summarizeDeath([], { hp: 0, mp: 0 })).toContain("không có mẫu");
+  });
+
+  it("summarizeDeath: nêu khí huyết đầu -> cuối, thời gian, quái theo loài (đông nhất trước) kèm khoảng cách gần nhất, linh lực và số lần bấm đan", () => {
+    const text = summarizeDeath(
+      [
+        sample(0, 7744),
+        sample(9000, 657, [
+          { kind: "da_lang", dist: 120 },
+          { kind: "da_lang", dist: 41.4 },
+          { kind: "da_lang", dist: 300 },
+          { kind: "huyet_anh", dist: 200 },
+        ]),
+      ],
+      { hp: 12, mp: 3 },
+    );
+    expect(text).toContain("khí huyết 7744 -> 657/7744 trong 9.0 s");
+    expect(text).toContain(
+      `<= ${DEATH_FOE_RADIUS} px): 3 da_lang (gần nhất 41 px), 1 huyet_anh (gần nhất 200 px)`,
+    );
+    expect(text).toContain("linh lực 21/1400");
+    expect(text).toContain("đan hồi huyết 12 lần");
+    expect(text).toContain("đan hồi linh 3 lần");
+  });
+
+  it("summarizeDeath: không có quái quanh thì nói không thấy quái (phân biệt với đứng giữa bầy)", () => {
+    const text = summarizeDeath([sample(0, 5000), sample(2000, 0)], { hp: 0, mp: 0 });
+    expect(text).toContain(`không thấy quái trong ${DEATH_FOE_RADIUS} px`);
+  });
+
+  it("máy chủ thật: bot gục (tin limbo) thì lỗi bot_died kèm '| điểm gục:' và vẫn giữ đúng chuỗi cũ", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-guc-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await freePort();
+    assertNotProd(port, "quest-walk-guc-test");
+    await server.listen(port);
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      setTimeout(() => matchMaker.getLocalRoomById(rm.roomId)?.broadcast("limbo", {}), 200);
+      return rm;
+    };
+    let result;
+    try {
+      result = await walkSingleQuest(client, QUEST_BY_ID.thuoc_cho_tran, {
+        silent: true,
+        timeoutSec: 10,
+      });
+    } finally {
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(result.success).toBe(false);
+    expect(result.error).toContain("bot_died");
+    expect(result.error).toContain("nhận tin limbo");
+    expect(result.error).toContain("| điểm gục:");
+  }, 30_000);
+  it("máy chủ thật: gục GIỮA vòng săn (sau khi bot đã bấm chiêu) thì điểm gục có mẫu thật (quái quanh bot, linh lực), không phải 'không có mẫu'", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-guc2-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await freePort();
+    assertNotProd(port, "quest-walk-guc2-test");
+    await server.listen(port);
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    let roomId = "";
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      roomId = rm.roomId;
+      return rm;
+    };
+    // Khi bot đã săn đủ lâu để bấm chiêu (đang trong vòng săn, đã có mẫu) thì giả tin gục
+    botKitStats.casts = 0;
+    let sent = false;
+    const timer = setInterval(() => {
+      if (!sent && roomId && botKitStats.casts > 0) {
+        sent = true;
+        matchMaker.getLocalRoomById(roomId)?.broadcast("limbo", {});
+      }
+    }, 100);
+    const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
+    let result;
+    try {
+      result = await walkSingleQuest(client, q, { silent: true, timeoutSec: 90 });
+    } finally {
+      clearInterval(timer);
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(sent).toBe(true);
+    expect(result.success).toBe(false);
+    expect(result.error).toContain("| điểm gục: khí huyết");
+    expect(result.error).toContain(`quanh bot (<= ${DEATH_FOE_RADIUS} px)`);
+    expect(result.error).not.toContain("không có mẫu");
   }, 120_000);
 });
