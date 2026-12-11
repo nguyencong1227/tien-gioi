@@ -2702,3 +2702,11 @@ Bot nạp BỐN chiêu Luyện Khí cố định (`hoa_van_kiem`, `thanh_tung_ph
 - Sửa đúng một lỗi thật của bot (bốn ô, đúng ô) và QUA thêm một bước săn ở `uv_chuong_thu_hon`; ba nhiệm vụ còn lại gục ở CÙNG bước với bot cũ (muộn hơn 3-12 s, nằm trong nhiễu của một mẫu). Bộ chiêu KHÔNG đủ để đi hết chương 5-8.
 - Điểm gục có chứng cứ: bot solo bị cả bầy Dã Lang (6.644 máu, công 394, tầm khoá 280 px) / Luyện Huyết Đệ Tử kéo tới và cạn máu dù có 99 đan hồi huyết; từ đây là câu hỏi "bot yếu hay dữ liệu quá khó": `docs/CAN_BANG.md` đã ghi nhiều bãi Hóa Thần "cần đội" (mô hình giả định người chơi né được một phần đòn mà bot không né). Chưa mở issue `dev-a` về dữ liệu quá khó vì chưa chứng minh được bot đã né / bỏ chạy hợp lý.
 - Việc còn lại của #1757: (1) né / bỏ chạy khi máu thấp và kéo từng con (thay vì đứng giữa bầy); (2) `--chain` đi hết chương 5-8; (3) báo điểm gục (nhiệm vụ, quái, HP) ở bảng tổng kết. Linh lực cạn (MP 21/1400 ở Cương Thi) là điểm nghẽn thứ hai: đan hồi linh `dai_hoi_linh_dan` ở ô 2 uống mỗi 1,5 s khi MP < 50 % vẫn không theo kịp bốn chiêu.
+
+### 48.5. Báo điểm gục (lát 2 của #1757, việc 3)
+Lỗi `bot_died` kèm một dòng chứng cứ lấy từ mẫu 500 ms trong 10 s cuối (`summarizeDeath`): khí huyết đầu -> cuối, quái quanh bot (<= 400 px) theo loài kèm khoảng cách gần nhất, linh lực, số lần bấm đan. Mẫu thật (`lh_phi_qua_ai`, Hóa Thần 1, Lang Hoang, 61 s):
+
+> khí huyết 7744 -> 1647/7744 trong 9,6 s; quanh bot (<= 400 px): 2 hac_phong_lang (gần nhất 171 px), 2 huyet_nguyet_lang (gần nhất 8 px), 1 da_lang (gần nhất 30 px), 1 xich_diem_lang (gần nhất 44 px); linh lực 6/1400; đã bấm đan hồi huyết 22 lần, đan hồi linh 18 lần
+
+Đọc: nhiệm vụ chỉ đòi săn Dã Lang nhưng bot bị SÁU con BỐN loài (ba loài là sói Hóa Thần sâu hơn) vây trong 400 px, linh lực cạn (bốn chiêu + 18 lần uống đan vẫn không theo kịp), 22 lần bấm đan hồi huyết không đỡ nổi sát thương của cả bầy. Đây là hành vi của BOT (tuần tra thẳng vào vùng lẫn loài, không kéo từng con, không rút lui) hơn là dữ liệu quá khó cho người chơi biết kéo quái; vẫn cần việc (1) của 48.4 (né / bỏ chạy, kéo từng con) trước khi kết luận số liệu Hóa Thần "cần đội".
+
