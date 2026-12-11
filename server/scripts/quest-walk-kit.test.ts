@@ -7,6 +7,7 @@ import {
   SKILL_BY_ID,
   skillMpCost,
   slotOpen,
+  type SkillDef,
   type SkillSlot,
 } from "@tien-gioi/shared";
 import { BOT_SKILL_LEVEL, buildBotKit, pickKitCast, type BotKitSlot } from "./quest-walk";
@@ -125,5 +126,64 @@ describe("quest-walk: pickKitCast (chọn ô bấm)", () => {
     const k = pickKitCast(buildBotKit(5).plan, ready(), 0, 10, 1400, 1400);
     expect(k).not.toBeNull();
     expect((LEARNABLE_SLOTS as readonly number[]).includes(k!.slot as SkillSlot)).toBe(true);
+  });
+});
+
+describe("quest-walk: buildBotKit với bảng chiêu giả (lọc hình / tầm / cảnh giới)", () => {
+  const mk = (id: string, over: Partial<SkillDef>): SkillDef =>
+    ({
+      id,
+      name: id,
+      shape: "cone",
+      cooldown: 2000,
+      mpPct: 0.1,
+      range: 150,
+      mult: 2,
+      reqRealm: 1,
+      reqTier: 0,
+      effects: [],
+      ...over,
+    }) as SkillDef;
+
+  it("bỏ chiêu hình không ngắm được dù hệ số công rất cao (ground / zone / trap / self / dash / totem / aura)", () => {
+    const bad = ["ground", "zone", "trap", "self", "dash", "totem", "aura"].map((shape) =>
+      mk(`bad_${shape}`, { shape: shape as SkillDef["shape"], mult: 99 }),
+    );
+    const good = mk("good", { mult: 1 });
+    const { plan } = buildBotKit(4, [...bad, good]);
+    expect(plan.map((k) => k.id)).toEqual(["good"]);
+  });
+
+  it("bỏ chiêu không gây sát thương và chiêu tốn quá 30% linh lực", () => {
+    const { plan } = buildBotKit(4, [
+      mk("heal", { mult: 0 }),
+      mk("dat", { mpPct: 0.31, mult: 50 }),
+      mk("ok", { mpPct: 0.3 }),
+    ]);
+    expect(plan.map((k) => k.id)).toEqual(["ok"]);
+  });
+
+  it("kẹp tầm vào 60..260 px", () => {
+    const { plan } = buildBotKit(4, [
+      mk("gan", { range: 5, mult: 3 }),
+      mk("xa", { range: 900, mult: 2 }),
+    ]);
+    expect(plan.map((k) => [k.id, k.range])).toEqual([
+      ["gan", 60],
+      ["xa", 260],
+    ]);
+  });
+
+  it("chiêu cần cảnh giới cao hơn thì không được chọn", () => {
+    const { plan } = buildBotKit(2, [mk("cao", { reqRealm: 3, mult: 99 }), mk("thap", {})]);
+    expect(plan.map((k) => k.id)).toEqual(["thap"]);
+  });
+
+  it("nhiều tia (fan count) tính vào điểm: ít hệ số công nhưng nhiều tia thắng", () => {
+    const { plan } = buildBotKit(4, [
+      mk("don", { mult: 2 }),
+      mk("quat", { shape: "fan", mult: 1, count: 5 }),
+    ]);
+    expect(plan[0]!.id).toBe("quat");
   });
 });

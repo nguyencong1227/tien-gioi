@@ -51,6 +51,7 @@ import {
   type QuestDef,
   type QuestsMsg,
   type SkillBook,
+  type SkillDef,
   type SkillSlot,
 } from "@tien-gioi/shared";
 import { defineRooms } from "../src/rooms/WorldRoom";
@@ -106,10 +107,11 @@ export interface BotKit {
  * đúng các ô mở theo cảnh giới (`slotOpen`). Trước đây bot nạp bốn chiêu Luyện Khí cố định, gửi `cast {slot: 1}` (ô 1 là Kiếm chém, máy
  * chủ bỏ qua) và chỉ có ô 2 chạy thật. Số liệu lấy từ `LEARNABLE_SKILLS`, không tự chế.
  */
-export function buildBotKit(realm: number): BotKit {
-  const cands = LEARNABLE_SKILLS.filter(
-    (d) => d.reqRealm <= realm && d.mult > 0 && BOT_ATTACK_SHAPES.has(d.shape) && d.mpPct <= 0.3,
-  )
+export function buildBotKit(realm: number, skills: readonly SkillDef[] = LEARNABLE_SKILLS): BotKit {
+  const cands = skills
+    .filter(
+      (d) => d.reqRealm <= realm && d.mult > 0 && BOT_ATTACK_SHAPES.has(d.shape) && d.mpPct <= 0.3,
+    )
     .map((d) => ({
       d,
       score:
