@@ -27,6 +27,8 @@ import {
   THIEN_MON_HA_ID,
   ITEMS,
   ITEM_BY_ID,
+  LEARNABLE_SKILLS,
+  LEARNABLE_SLOTS,
   MONSTER_BY_ID,
   NPC_BY_ID,
   PROTOCOL_VERSION,
@@ -38,6 +40,9 @@ import {
   emptyEquipment,
   getMap,
   roomNameOf,
+  skillCooldownMs,
+  skillMpCost,
+  slotOpen,
   stepOf,
   type Equipment,
   type GameMap,
@@ -46,6 +51,7 @@ import {
   type QuestDef,
   type QuestsMsg,
   type SkillBook,
+  type SkillSlot,
 } from "@tien-gioi/shared";
 import { defineRooms } from "../src/rooms/WorldRoom";
 import { freePort } from "../src/test-port";
@@ -66,6 +72,92 @@ export const MAP_ORDER = [
   KIEM_TRACH_ID,
   THIEN_MON_HA_ID,
 ] as const;
+
+/** Tầng chiêu nạp sẵn cho bot (đầy đủ: hồi chiêu ngắn nhất, sát thương cao nhất). */
+export const BOT_SKILL_LEVEL = 3;
+
+/** Hình chiêu gây sát thương hướng theo `angle` (bot chỉ cần ngắm về phía quái); bỏ hộ thể / bộ pháp / bẫy / vùng đặt xa. */
+const BOT_ATTACK_SHAPES: ReadonlySet<string> = new Set([
+  "cone",
+  "line",
+  "fan",
+  "nova",
+  "bolt",
+  "chain",
+]);
+
+/** Một ô chiêu của bot: ô 2-5, tầm tối đa nên dùng, hồi chiêu và linh lực tiêu hao theo chính hàm của máy chủ. */
+export interface BotKitSlot {
+  slot: SkillSlot;
+  id: string;
+  /** Chỉ dùng khi quái trong tầm này (px) */
+  range: number;
+  cooldownMs: number;
+  mpPct: number;
+}
+
+export interface BotKit {
+  book: SkillBook;
+  plan: BotKitSlot[];
+}
+
+/**
+ * Bộ chiêu ĐÚNG BẬC cho bot (#1757): bốn chiêu gây sát thương tốt nhất (hệ số công x số tia / hồi chiêu) mà `realm` học được, xếp vào
+ * đúng các ô mở theo cảnh giới (`slotOpen`). Trước đây bot nạp bốn chiêu Luyện Khí cố định, gửi `cast {slot: 1}` (ô 1 là Kiếm chém, máy
+ * chủ bỏ qua) và chỉ có ô 2 chạy thật. Số liệu lấy từ `LEARNABLE_SKILLS`, không tự chế.
+ */
+export function buildBotKit(realm: number): BotKit {
+  const cands = LEARNABLE_SKILLS.filter(
+    (d) => d.reqRealm <= realm && d.mult > 0 && BOT_ATTACK_SHAPES.has(d.shape) && d.mpPct <= 0.3,
+  )
+    .map((d) => ({
+      d,
+      score:
+        (d.mult * Math.max(1, d.count ?? 1)) / Math.max(1, skillCooldownMs(d, BOT_SKILL_LEVEL)),
+    }))
+    .sort((a, b) => b.score - a.score || (a.d.id < b.d.id ? -1 : 1));
+  const learned: Record<string, number> = {};
+  const slots: string[] = ["", "", "", ""];
+  const plan: BotKitSlot[] = [];
+  let next = 0;
+  for (const { d } of cands) {
+    if (next >= LEARNABLE_SLOTS.length) break;
+    const slot = LEARNABLE_SLOTS[next];
+    if (!slotOpen(slot, realm)) break;
+    learned[d.id] = BOT_SKILL_LEVEL;
+    slots[next] = d.id;
+    plan.push({
+      slot,
+      id: d.id,
+      range: Math.max(60, Math.min(260, d.range)),
+      cooldownMs: skillCooldownMs(d, BOT_SKILL_LEVEL),
+      mpPct: d.mpPct,
+    });
+    next++;
+  }
+  return { book: { learned, slots: slots as SkillBook["slots"] }, plan };
+}
+
+/**
+ * Chọn ô chiêu nên bấm ngay: ô đã hết hồi chiêu (`readyAt` theo từng ô), quái trong tầm (`dist`) và đủ linh lực; ưu tiên ô đứng trước
+ * trong `plan` (đã xếp theo sức mạnh). Trả `null` nếu chưa có ô nào dùng được. Hàm THUẦN để test.
+ */
+export function pickKitCast(
+  plan: readonly BotKitSlot[],
+  readyAt: ReadonlyMap<number, number>,
+  now: number,
+  dist: number,
+  mp: number,
+  maxMp: number,
+): BotKitSlot | null {
+  for (const k of plan) {
+    if (now < (readyAt.get(k.slot) ?? 0)) continue;
+    if (dist > k.range) continue;
+    if (mp < skillMpCost(k, maxMp)) continue;
+    return k;
+  }
+  return null;
+}
 
 /** Trang bị đầy đủ nhất 6 ô cho bot theo cảnh giới yêu cầu để đủ sức làm các nhiệm vụ nguy hiểm */
 export function buildFullBestGear(realm: number, tier: number): Equipment {
@@ -1011,16 +1103,10 @@ export async function walkSingleQuest(
   invSlots[1] = { itemId: "hoi_huyet_dan", qty: 99 };
   invSlots[2] = { itemId: manaPillId, qty: 99 };
 
-  // Sổ chiêu thức nạp sẵn các chiêu thức phù hợp với cảnh giới
-  const skillBook: SkillBook = {
-    learned: {
-      hoa_van_kiem: 3,
-      thanh_tung_phi_cham: 3,
-      van_thach_tran: 3,
-      phong_hanh_quyet: 3,
-    },
-    slots: ["hoa_van_kiem", "thanh_tung_phi_cham", "van_thach_tran", ""],
-  };
+  // Sổ chiêu thức nạp sẵn đúng bậc (bốn chiêu tốt nhất học được ở cảnh giới này, xếp vào các ô đã mở)
+  const kit = buildBotKit(realm);
+  const skillBook: SkillBook = kit.book;
+  const kitReadyAt = new Map<number, number>();
 
   await savePlayer({
     name: botName,
@@ -1251,8 +1337,15 @@ export async function walkSingleQuest(
       let nextSmallPillAt = 0;
       let nextManaAt = 0;
       let nextAttackAt = 0;
-      let nextCastAt = 0;
       let nextSwordAt = 0;
+      // Bấm một chiêu của bộ chiêu đúng bậc (xem `buildBotKit`): ô nào hết hồi chiêu, quái trong tầm, đủ linh lực
+      const castKit = (angle: number, dist: number, mp: number, maxMp: number) => {
+        const t = Date.now();
+        const k = pickKitCast(kit.plan, kitReadyAt, t, dist, mp, maxMp);
+        if (!k) return;
+        room!.send(SKILL_MSG.cast, { slot: k.slot, angle });
+        kitReadyAt.set(k.slot, t + k.cooldownMs + 100);
+      };
       let nextPickupAt = 0;
       let seq = 0;
       const pickupAttempts = new Map<string, number>();
@@ -1439,10 +1532,7 @@ export async function walkSingleQuest(
             room!.send("attack", { angle: selfDefenseAngle });
             nextAttackAt = now + 350;
           }
-          if (now >= nextCastAt) {
-            room!.send(SKILL_MSG.cast, { slot: 2, angle: selfDefenseAngle });
-            nextCastAt = now + 3100;
-          }
+          castKit(selfDefenseAngle, 0, me.mp, me.maxMp);
           if (now >= nextSwordAt && me.mp >= 20) {
             room!.send("skill", { id: "sword", angle: selfDefenseAngle });
             nextSwordAt = now + 900;
@@ -1504,10 +1594,7 @@ export async function walkSingleQuest(
           }
 
           const now = Date.now();
-          if (dist <= 220 && now >= nextCastAt) {
-            room!.send(SKILL_MSG.cast, { slot: 1, angle }); // Thanh Tùng Phi Châm tầm xa
-            nextCastAt = now + 3100;
-          }
+          castKit(angle, dist, me.mp, me.maxMp);
           if (dist <= 180 && dist > 55 && now >= nextSwordAt && me.mp >= 20) {
             room!.send("skill", { id: "sword", angle });
             nextSwordAt = now + 900;
@@ -1521,10 +1608,6 @@ export async function walkSingleQuest(
               );
               room!.send("attack", { angle });
               nextAttackAt = now + 350;
-            }
-            if (now >= nextCastAt) {
-              room!.send(SKILL_MSG.cast, { slot: 2, angle });
-              nextCastAt = now + 3100;
             }
             if (now >= nextSwordAt && me.mp >= 20) {
               room!.send("skill", { id: "sword", angle });

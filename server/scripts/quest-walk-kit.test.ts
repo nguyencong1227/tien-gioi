@@ -1,0 +1,129 @@
+// Bộ chiêu ĐÚNG BẬC của bot quest-walk (#1757): chọn từ `LEARNABLE_SKILLS`, xếp vào đúng ô 2-5 đã mở, bấm theo hồi chiêu / tầm / linh lực.
+// Lỗi cũ cần canh: bot nạp bốn chiêu Luyện Khí cố định và gửi `cast {slot: 1}` (ô 1 là Kiếm chém: máy chủ bỏ qua vì `slotOpen(1)` sai),
+// nên ở Hóa Thần trở lên chỉ có đúng một chiêu Luyện Khí chạy thật.
+import { describe, expect, it } from "vitest";
+import {
+  LEARNABLE_SLOTS,
+  SKILL_BY_ID,
+  skillMpCost,
+  slotOpen,
+  type SkillSlot,
+} from "@tien-gioi/shared";
+import { BOT_SKILL_LEVEL, buildBotKit, pickKitCast, type BotKitSlot } from "./quest-walk";
+
+const SHAPES_OK = new Set(["cone", "line", "fan", "nova", "bolt", "chain"]);
+
+describe("quest-walk: buildBotKit (bộ chiêu đúng bậc)", () => {
+  it("cảnh giới thấp hơn Luyện Khí: chưa có ô nào mở nên bộ chiêu rỗng", () => {
+    const k = buildBotKit(0);
+    expect(k.plan).toEqual([]);
+    expect(k.book.slots).toEqual(["", "", "", ""]);
+    expect(k.book.learned).toEqual({});
+  });
+
+  it("số ô dùng được tăng theo cảnh giới đúng bảng mở ô (Luyện Khí 1, Trúc Cơ 2, Kim Đan 3, Nguyên Anh trở lên 4)", () => {
+    const want: Record<number, number> = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 4, 9: 4 };
+    for (const [realm, n] of Object.entries(want)) {
+      expect(buildBotKit(Number(realm)).plan.length, `cảnh giới ${realm}`).toBe(n);
+    }
+  });
+
+  it("mọi ô gắn chiêu ĐÚNG ô máy chủ nhận (2-5, KHÔNG BAO GIỜ ô 1), ô đã mở, sổ chiêu khớp kế hoạch", () => {
+    for (let realm = 0; realm <= 9; realm++) {
+      const { book, plan } = buildBotKit(realm);
+      plan.forEach((k, i) => {
+        expect(LEARNABLE_SLOTS as readonly number[], `cảnh giới ${realm}`).toContain(k.slot);
+        expect(k.slot, `cảnh giới ${realm}`).toBe(LEARNABLE_SLOTS[i]);
+        expect(slotOpen(k.slot, realm), `cảnh giới ${realm} ô ${k.slot}`).toBe(true);
+        expect(book.slots[i]).toBe(k.id);
+        expect(book.learned[k.id]).toBe(BOT_SKILL_LEVEL);
+      });
+      // ô không có trong kế hoạch phải trống
+      for (let i = plan.length; i < 4; i++) expect(book.slots[i]).toBe("");
+      expect(Object.keys(book.learned).sort()).toEqual(plan.map((k) => k.id).sort());
+    }
+  });
+
+  it("chỉ chọn chiêu gây sát thương hướng được, đã học được ở cảnh giới đó, không trùng, tầm và linh lực hợp lý", () => {
+    for (let realm = 1; realm <= 9; realm++) {
+      const { plan } = buildBotKit(realm);
+      expect(new Set(plan.map((k) => k.id)).size).toBe(plan.length);
+      for (const k of plan) {
+        const d = SKILL_BY_ID[k.id]!;
+        expect(d, k.id).toBeDefined();
+        expect(d.reqRealm, `${k.id} ở cảnh giới ${realm}`).toBeLessThanOrEqual(realm);
+        expect(d.mult, k.id).toBeGreaterThan(0);
+        expect(SHAPES_OK.has(d.shape), `${k.id}: hình ${d.shape}`).toBe(true);
+        expect(k.range).toBeGreaterThanOrEqual(60);
+        expect(k.range).toBeLessThanOrEqual(260);
+        expect(k.cooldownMs).toBeGreaterThan(0);
+        expect(k.mpPct).toBeLessThanOrEqual(0.3);
+      }
+    }
+  });
+
+  it("ô đứng trước mạnh hơn ô sau (hệ số công x số tia / hồi chiêu giảm dần)", () => {
+    const score = (k: BotKitSlot) => {
+      const d = SKILL_BY_ID[k.id]!;
+      return (d.mult * Math.max(1, d.count ?? 1)) / k.cooldownMs;
+    };
+    for (let realm = 2; realm <= 9; realm++) {
+      const { plan } = buildBotKit(realm);
+      for (let i = 1; i < plan.length; i++) {
+        expect(score(plan[i - 1]!), `cảnh giới ${realm} ô ${plan[i]!.slot}`).toBeGreaterThanOrEqual(
+          score(plan[i]!),
+        );
+      }
+    }
+  });
+
+  it("từ Nguyên Anh trở lên bộ chiêu KHÔNG còn là bốn chiêu Luyện Khí cũ (hồi quy lỗi nạp cố định)", () => {
+    const old = ["hoa_van_kiem", "thanh_tung_phi_cham", "van_thach_tran"];
+    const ids = buildBotKit(5).plan.map((k) => k.id);
+    expect(ids.filter((id) => old.includes(id))).toEqual([]);
+  });
+});
+
+describe("quest-walk: pickKitCast (chọn ô bấm)", () => {
+  const plan: BotKitSlot[] = [
+    { slot: 2, id: "a", range: 200, cooldownMs: 3000, mpPct: 0.1 },
+    { slot: 3, id: "b", range: 100, cooldownMs: 2000, mpPct: 0.1 },
+    { slot: 4, id: "c", range: 200, cooldownMs: 1000, mpPct: 0.3 },
+  ];
+  const ready = (m: Record<number, number> = {}) =>
+    new Map<number, number>(Object.entries(m).map(([k, v]) => [Number(k), v]));
+
+  it("tất cả sẵn sàng: chọn ô đứng đầu kế hoạch", () => {
+    expect(pickKitCast(plan, ready(), 1000, 50, 1000, 1000)?.slot).toBe(2);
+  });
+
+  it("ô đầu còn hồi chiêu: nhảy sang ô kế; hết hồi chiêu đúng mốc thì dùng lại", () => {
+    const r = ready({ 2: 5000 });
+    expect(pickKitCast(plan, r, 4999, 50, 1000, 1000)?.slot).toBe(3);
+    expect(pickKitCast(plan, r, 5000, 50, 1000, 1000)?.slot).toBe(2);
+  });
+
+  it("quái ngoài tầm của ô thì bỏ ô đó, ô tầm xa hơn vẫn dùng được", () => {
+    const r = ready({ 2: 1e9 });
+    expect(pickKitCast(plan, r, 0, 150, 1000, 1000)?.slot).toBe(4); // ô 3 tầm 100 không với tới
+    expect(pickKitCast(plan, r, 0, 100, 1000, 1000)?.slot).toBe(3);
+  });
+
+  it("thiếu linh lực thì bỏ ô đắt, vẫn dùng ô rẻ; hết sạch thì null", () => {
+    const r = ready({ 2: 1e9, 3: 1e9 });
+    const cost = skillMpCost({ mpPct: 0.3 }, 1000); // 300
+    expect(pickKitCast(plan, r, 0, 50, cost - 1, 1000)).toBeNull();
+    expect(pickKitCast(plan, r, 0, 50, cost, 1000)?.slot).toBe(4);
+  });
+
+  it("không có ô nào dùng được thì null; kế hoạch rỗng thì null", () => {
+    expect(pickKitCast(plan, ready({ 2: 9, 3: 9, 4: 9 }), 0, 50, 1000, 1000)).toBeNull();
+    expect(pickKitCast([], ready(), 0, 0, 1000, 1000)).toBeNull();
+  });
+
+  it("ô trả về luôn là ô máy chủ nhận (SkillSlot)", () => {
+    const k = pickKitCast(buildBotKit(5).plan, ready(), 0, 10, 1400, 1400);
+    expect(k).not.toBeNull();
+    expect((LEARNABLE_SLOTS as readonly number[]).includes(k!.slot as SkillSlot)).toBe(true);
+  });
+});
