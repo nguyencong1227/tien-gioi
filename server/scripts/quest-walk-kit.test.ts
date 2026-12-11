@@ -1,16 +1,34 @@
 // Bộ chiêu ĐÚNG BẬC của bot quest-walk (#1757): chọn từ `LEARNABLE_SKILLS`, xếp vào đúng ô 2-5 đã mở, bấm theo hồi chiêu / tầm / linh lực.
 // Lỗi cũ cần canh: bot nạp bốn chiêu Luyện Khí cố định và gửi `cast {slot: 1}` (ô 1 là Kiếm chém: máy chủ bỏ qua vì `slotOpen(1)` sai),
 // nên ở Hóa Thần trở lên chỉ có đúng một chiêu Luyện Khí chạy thật.
+import { mkdtempSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { Server } from "colyseus";
+import { WebSocketTransport } from "@colyseus/ws-transport";
+import { Client } from "colyseus.js";
 import { describe, expect, it } from "vitest";
 import {
   LEARNABLE_SLOTS,
   SKILL_BY_ID,
   skillMpCost,
   slotOpen,
+  QUEST_BY_ID,
+  type QuestDef,
   type SkillDef,
   type SkillSlot,
 } from "@tien-gioi/shared";
-import { BOT_SKILL_LEVEL, buildBotKit, pickKitCast, type BotKitSlot } from "./quest-walk";
+import {
+  BOT_SKILL_LEVEL,
+  botKitStats,
+  buildBotKit,
+  pickKitCast,
+  walkSingleQuest,
+  type BotKitSlot,
+} from "./quest-walk";
+import { defineRooms } from "../src/rooms/WorldRoom";
+import { freePort } from "../src/test-port";
+import { assertNotProd } from "./assert-not-prod";
 
 const SHAPES_OK = new Set(["cone", "line", "fan", "nova", "bolt", "chain"]);
 
@@ -186,4 +204,30 @@ describe("quest-walk: buildBotKit với bảng chiêu giả (lọc hình / tầm
     ]);
     expect(plan[0]!.id).toBe("quat");
   });
+});
+
+describe("quest-walk: dòng nối bộ chiêu vào vòng đánh (máy chủ thật)", () => {
+  it("bot Luyện Khí săn thỏ ở Lạc Hà thật sự bấm chiêu của bộ chiêu (botKitStats.casts > 0) và hoàn thành nhiệm vụ", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-kit-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await freePort();
+    assertNotProd(port, "quest-walk-kit-test");
+    await server.listen(port);
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    // Cùng nhiệm vụ thật `tru_tho` (máy chủ chỉ nhận id thật) nhưng bot nạp ở Luyện Khí để có ô chiêu mở (Phàm Nhân: mọi ô còn khoá)
+    const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
+    botKitStats.casts = 0;
+    let result;
+    try {
+      result = await walkSingleQuest(client, q, { silent: true, timeoutSec: 90 });
+    } finally {
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(result.error).toBeUndefined();
+    expect(result.success).toBe(true);
+    expect(botKitStats.casts).toBeGreaterThan(0);
+  }, 120_000);
 });

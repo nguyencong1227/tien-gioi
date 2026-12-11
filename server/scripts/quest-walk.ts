@@ -140,6 +140,9 @@ export function buildBotKit(realm: number, skills: readonly SkillDef[] = LEARNAB
   return { book: { learned, slots: slots as SkillBook["slots"] }, plan };
 }
 
+/** Số lần bot đã gửi `cast` bằng bộ chiêu đúng bậc (cộng dồn trong tiến trình; test dùng để kiểm dòng nối vào vòng đánh). */
+export const botKitStats = { casts: 0 };
+
 /**
  * Chọn ô chiêu nên bấm ngay: ô đã hết hồi chiêu (`readyAt` theo từng ô), quái trong tầm (`dist`) và đủ linh lực; ưu tiên ô đứng trước
  * trong `plan` (đã xếp theo sức mạnh). Trả `null` nếu chưa có ô nào dùng được. Hàm THUẦN để test.
@@ -1346,6 +1349,7 @@ export async function walkSingleQuest(
         const k = pickKitCast(kit.plan, kitReadyAt, t, dist, mp, maxMp);
         if (!k) return;
         room!.send(SKILL_MSG.cast, { slot: k.slot, angle });
+        botKitStats.casts++;
         kitReadyAt.set(k.slot, t + k.cooldownMs + 100);
       };
       let nextPickupAt = 0;
