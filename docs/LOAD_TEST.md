@@ -2708,5 +2708,5 @@ Lỗi `bot_died` kèm một dòng chứng cứ lấy từ mẫu 500 ms trong 10 
 
 > khí huyết 7744 -> 1647/7744 trong 9,6 s; quanh bot (<= 400 px): 2 hac_phong_lang (gần nhất 171 px), 2 huyet_nguyet_lang (gần nhất 8 px), 1 da_lang (gần nhất 30 px), 1 xich_diem_lang (gần nhất 44 px); linh lực 6/1400; đã bấm đan hồi huyết 22 lần, đan hồi linh 18 lần
 
-Đọc: nhiệm vụ chỉ đòi săn Dã Lang nhưng bot bị SÁU con BỐN loài (ba loài là sói Hóa Thần sâu hơn) vây trong 400 px, linh lực cạn (bốn chiêu + 18 lần uống đan vẫn không theo kịp), 22 lần bấm đan hồi huyết không đỡ nổi sát thương của cả bầy. Đây là hành vi của BOT (tuần tra thẳng vào vùng lẫn loài, không kéo từng con, không rút lui) hơn là dữ liệu quá khó cho người chơi biết kéo quái; vẫn cần việc (1) của 48.4 (né / bỏ chạy, kéo từng con) trước khi kết luận số liệu Hóa Thần "cần đội".
+Đọc: nhiệm vụ chỉ đòi săn Dã Lang nhưng bot bị SÁU con BỐN loài (ba loài còn lại cấp 20-21, Dã Lang cấp 19) vây trong 400 px, linh lực cạn (bốn chiêu + 18 lần uống đan vẫn không theo kịp), 22 lần bấm đan hồi huyết không đỡ nổi sát thương của cả bầy. Đây là hành vi của BOT (tuần tra thẳng vào vùng lẫn loài, không kéo từng con, không rút lui) hơn là dữ liệu quá khó cho người chơi biết kéo quái; vẫn cần việc (1) của 48.4 (né / bỏ chạy, kéo từng con) trước khi kết luận số liệu Hóa Thần "cần đội".
 
