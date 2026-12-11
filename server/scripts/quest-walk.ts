@@ -141,7 +141,13 @@ export function buildBotKit(realm: number, skills: readonly SkillDef[] = LEARNAB
 }
 
 /** Số lần bot đã gửi `cast` bằng bộ chiêu đúng bậc (cộng dồn trong tiến trình; test dùng để kiểm dòng nối vào vòng đánh). */
-export const botKitStats = { casts: 0 };
+export const botKitStats = {
+  casts: 0,
+  /** `cast` gửi ở từng chỗ gọi trong vòng đánh */
+  sites: { tiep_can: 0, tu_ve: 0 },
+  /** Số lần máy chủ báo lại ô chiêu đang hồi (`SKILL_MSG.skills` có `cd` > 0): bằng chứng máy chủ NHẬN cast, khác với số lần bot gửi */
+  confirmed: 0,
+};
 
 /**
  * Chọn ô chiêu nên bấm ngay: ô đã hết hồi chiêu (`readyAt` theo từng ô), quái trong tầm (`dist`) và đủ linh lực; ưu tiên ô đứng trước
@@ -1208,11 +1214,13 @@ export async function walkSingleQuest(
         "sect",
         "trade",
         "dialog",
-        SKILL_MSG.skills,
         SKILL_MSG.status,
       ]) {
         r.onMessage(m, () => {});
       }
+      r.onMessage(SKILL_MSG.skills, (msg: { cd?: number[] }) => {
+        if (Array.isArray(msg?.cd) && msg.cd.some((c) => c > 0)) botKitStats.confirmed++;
+      });
     };
 
     setupRoomListeners(room);
@@ -1344,12 +1352,19 @@ export async function walkSingleQuest(
       let nextAttackAt = 0;
       let nextSwordAt = 0;
       // Bấm một chiêu của bộ chiêu đúng bậc (xem `buildBotKit`): ô nào hết hồi chiêu, quái trong tầm, đủ linh lực
-      const castKit = (angle: number, dist: number, mp: number, maxMp: number) => {
+      const castKit = (
+        site: keyof typeof botKitStats.sites,
+        angle: number,
+        dist: number,
+        mp: number,
+        maxMp: number,
+      ) => {
         const t = Date.now();
         const k = pickKitCast(kit.plan, kitReadyAt, t, dist, mp, maxMp);
         if (!k) return;
         room!.send(SKILL_MSG.cast, { slot: k.slot, angle });
         botKitStats.casts++;
+        botKitStats.sites[site]++;
         kitReadyAt.set(k.slot, t + k.cooldownMs + 100);
       };
       let nextPickupAt = 0;
@@ -1538,7 +1553,7 @@ export async function walkSingleQuest(
             room!.send("attack", { angle: selfDefenseAngle });
             nextAttackAt = now + 350;
           }
-          castKit(selfDefenseAngle, 0, me.mp, me.maxMp);
+          castKit("tu_ve", selfDefenseAngle, 0, me.mp, me.maxMp);
           if (now >= nextSwordAt && me.mp >= 20) {
             room!.send("skill", { id: "sword", angle: selfDefenseAngle });
             nextSwordAt = now + 900;
@@ -1600,7 +1615,7 @@ export async function walkSingleQuest(
           }
 
           const now = Date.now();
-          castKit(angle, dist, me.mp, me.maxMp);
+          castKit("tiep_can", angle, dist, me.mp, me.maxMp);
           if (dist <= 180 && dist > 55 && now >= nextSwordAt && me.mp >= 20) {
             room!.send("skill", { id: "sword", angle });
             nextSwordAt = now + 900;

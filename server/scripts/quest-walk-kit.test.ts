@@ -219,6 +219,9 @@ describe("quest-walk: dòng nối bộ chiêu vào vòng đánh (máy chủ th�
     // Cùng nhiệm vụ thật `tru_tho` (máy chủ chỉ nhận id thật) nhưng bot nạp ở Luyện Khí để có ô chiêu mở (Phàm Nhân: mọi ô còn khoá)
     const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
     botKitStats.casts = 0;
+    botKitStats.sites.tiep_can = 0;
+    botKitStats.sites.tu_ve = 0;
+    botKitStats.confirmed = 0;
     let result;
     try {
       result = await walkSingleQuest(client, q, { silent: true, timeoutSec: 90 });
@@ -228,6 +231,8 @@ describe("quest-walk: dòng nối bộ chiêu vào vòng đánh (máy chủ th�
     }
     expect(result.error).toBeUndefined();
     expect(result.success).toBe(true);
-    expect(botKitStats.casts).toBeGreaterThan(0);
+    expect(botKitStats.sites.tiep_can).toBeGreaterThan(0);
+    // máy chủ thật sự NHẬN cast (đặt hồi chiêu ở ô 2-5 và báo lại), không chỉ bot gửi đi (cast ô 1 bị máy chủ bỏ qua)
+    expect(botKitStats.confirmed).toBeGreaterThan(0);
   }, 120_000);
 });
