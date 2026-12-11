@@ -372,5 +372,7 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     expect(result.error).toContain("| điểm gục: khí huyết");
     expect(result.error).toContain(`quanh bot (<= ${DEATH_FOE_RADIUS} px)`);
     expect(result.error).not.toContain("không có mẫu");
+    // bot đang bấm chiêu vào một con thỏ nên mẫu cuối phải thấy thỏ trong bán kính (bắt đột biến thu hẹp bán kính lấy mẫu)
+    expect(result.error).toMatch(/quanh bot \(<= \d+ px\): \d+ tho \(gần nhất \d+ px\)/);
   }, 120_000);
 });
