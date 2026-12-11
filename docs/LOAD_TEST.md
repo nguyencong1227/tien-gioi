@@ -2710,3 +2710,17 @@ Lỗi `bot_died` kèm một dòng chứng cứ lấy từ mẫu 500 ms trong 10 
 
 Đọc: nhiệm vụ chỉ đòi săn Dã Lang nhưng bot bị SÁU con BỐN loài (ba loài còn lại cấp 20-21, Dã Lang cấp 19) vây trong 400 px, linh lực cạn (bốn chiêu + 18 lần uống đan vẫn không theo kịp), 22 lần bấm đan hồi huyết không đỡ nổi sát thương của cả bầy. Đây là hành vi của BOT (tuần tra thẳng vào vùng lẫn loài, không kéo từng con, không rút lui) hơn là dữ liệu quá khó cho người chơi biết kéo quái; vẫn cần việc (1) của 48.4 (né / bỏ chạy, kéo từng con) trước khi kết luận số liệu Hóa Thần "cần đội".
 
+### 48.6. Rút lui khi nguy (lát 3 của #1757, việc 1)
+Bot rút lui khi bị vây (`decideFlee` / `fleeAngle` / `isFleeThreat`, xem CHANGELOG), đo trên cùng ba nhiệm vụ (MỘT lượt mỗi nhiệm vụ, nên chỉ để so cỡ):
+
+| Nhiệm vụ | Bot trước lát 3 | Bot có rút lui |
+|---|---|---|
+| `lh_phi_qua_ai` (Hóa Thần 1, Lang Hoang) | gục ở bước săn 15 Dã Lang, 36-61 s | **HOÀN THÀNH** 147,7 s, 13 lần rút |
+| `uv_dan_huyet_te` (Hóa Thần 2, Uy Vân Kinh) | gục ở bước săn 15 Luyện Huyết Đệ Tử, 42-45 s | không gục, 1 lần rút, HẾT GIỜ 401,7 s cùng bước |
+| `uv_chuong_thu_hon` (Hóa Thần 3, Uy Vân Kinh) | gục ở bước săn 20 Ngạ Quỷ / 10 Cương Thi, 126-195 s | không gục, 0 lần rút, HẾT GIỜ 501,1 s ở bước săn 20 Ngạ Quỷ |
+
+Đọc:
+- Nhận định ở 48.5 được xác nhận một phần: chỉ riêng việc rút khi bị vây đã chuyển ba ca "gục" thành một ca hoàn thành và hai ca hết giờ, nên điểm gục ở Hóa Thần 1-3 là hành vi của bot, không phải số liệu quái quá khó cho người biết kéo quái. Chưa kết luận gì về Cương Thi 28.809 máu vì bot chưa tới được bước đó lần này.
+- Hai ca hết giờ là một lỗi KHÁC, trước đây bị che vì bot gục trước: sau vài chục giây đánh nhau (log `uv_chuong_thu_hon`: ~50 dòng giao chiến trong 60 s đầu, rồi gần 400 s không giao chiến) bot tuần tra khắp sáu điểm với máu đầy mà không thấy quái đích. Chưa rõ nguyên nhân (bãi cạn quái sau đợt đầu và quái hồi sinh chậm; hay `moveTo` bị ngắt liên tục vì đồ rơi / quái trong 600 px mà không tới được). Cần một lượt đo riêng có log quái còn sống / thời gian hồi sinh trong bãi.
+- Việc còn lại của #1757: (1) tìm nguyên nhân bot tuần tra không gặp quái sau đợt đầu (có thể là việc của bot hoặc của tốc độ hồi sinh bãi); (2) quản lý linh lực (bốn chiêu cạn MP: 21/1400 ở 48.4); (3) `--chain` chương 5-8 và bảng tổng kết điểm gục; (4) dòng `castKit("tu_ve", ...)` chưa có đột biến đỏ.
+
