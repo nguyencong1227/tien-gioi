@@ -99,10 +99,10 @@ describe("quest-walk: buildBotKit (bộ chiêu đúng bậc)", () => {
     }
   });
 
-  it("ô đứng trước mạnh hơn ô sau (hệ số công x số tia / hồi chiêu giảm dần)", () => {
+  it("ô đứng trước mạnh hơn ô sau (hệ số công MỘT tia / hồi chiêu giảm dần)", () => {
     const score = (k: BotKitSlot) => {
       const d = SKILL_BY_ID[k.id]!;
-      return (d.mult * Math.max(1, d.count ?? 1)) / k.cooldownMs;
+      return d.mult / k.cooldownMs;
     };
     for (let realm = 2; realm <= 9; realm++) {
       const { plan } = buildBotKit(realm);
@@ -186,12 +186,12 @@ describe("quest-walk: buildBotKit với bảng chiêu giả (lọc hình / tầm
       mk(`bad_${shape}`, { shape: shape as SkillDef["shape"], mult: 99 }),
     );
     const good = mk("good", { mult: 1 });
-    const { plan } = buildBotKit(4, [...bad, good]);
+    const { plan } = buildBotKit(4, 8, [...bad, good]);
     expect(plan.map((k) => k.id)).toEqual(["good"]);
   });
 
   it("bỏ chiêu không gây sát thương và chiêu tốn quá 30% linh lực", () => {
-    const { plan } = buildBotKit(4, [
+    const { plan } = buildBotKit(4, 8, [
       mk("heal", { mult: 0 }),
       mk("dat", { mpPct: 0.31, mult: 50 }),
       mk("ok", { mpPct: 0.3 }),
@@ -200,7 +200,7 @@ describe("quest-walk: buildBotKit với bảng chiêu giả (lọc hình / tầm
   });
 
   it("kẹp tầm vào 60..260 px", () => {
-    const { plan } = buildBotKit(4, [
+    const { plan } = buildBotKit(4, 8, [
       mk("gan", { range: 5, mult: 3 }),
       mk("xa", { range: 900, mult: 2 }),
     ]);
@@ -211,16 +211,27 @@ describe("quest-walk: buildBotKit với bảng chiêu giả (lọc hình / tầm
   });
 
   it("chiêu cần cảnh giới cao hơn thì không được chọn", () => {
-    const { plan } = buildBotKit(2, [mk("cao", { reqRealm: 3, mult: 99 }), mk("thap", {})]);
+    const { plan } = buildBotKit(2, 8, [mk("cao", { reqRealm: 3, mult: 99 }), mk("thap", {})]);
     expect(plan.map((k) => k.id)).toEqual(["thap"]);
   });
 
-  it("nhiều tia (fan count) tính vào điểm: ít hệ số công nhưng nhiều tia thắng", () => {
-    const { plan } = buildBotKit(4, [
+  it("quạt nhiều tia KHÔNG được cộng thêm điểm (ở tầm bot bấm chỉ trúng 1 tia lên một quái): chiêu đơn hệ số cao hơn thắng", () => {
+    const { plan } = buildBotKit(4, 8, [
       mk("don", { mult: 2 }),
       mk("quat", { shape: "fan", mult: 1, count: 5 }),
     ]);
-    expect(plan[0]!.id).toBe("quat");
+    expect(plan.map((k) => k.id)).toEqual(["don", "quat"]);
+  });
+
+  it("tầng thấp không học được chiêu có reqTier cao hơn dù đủ cảnh giới (theo skillReqMet của máy chủ); tầng đủ thì được", () => {
+    const sk = [
+      mk("cao_tang", { reqRealm: 2, reqTier: 5, mult: 99 }),
+      mk("thuong", { reqRealm: 2 }),
+    ];
+    expect(buildBotKit(2, 4, sk).plan.map((k) => k.id)).toEqual(["thuong"]);
+    expect(buildBotKit(2, 5, sk).plan.map((k) => k.id)).toEqual(["cao_tang", "thuong"]);
+    // cảnh giới cao hơn thì mọi tầng đều đủ
+    expect(buildBotKit(3, 0, sk).plan.map((k) => k.id)).toEqual(["cao_tang", "thuong"]);
   });
 });
 

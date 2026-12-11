@@ -43,6 +43,7 @@ import {
   roomNameOf,
   skillCooldownMs,
   skillMpCost,
+  skillReqMet,
   slotOpen,
   stepOf,
   type Equipment,
@@ -104,20 +105,25 @@ export interface BotKit {
 }
 
 /**
- * Bộ chiêu ĐÚNG BẬC cho bot (#1757): bốn chiêu gây sát thương tốt nhất (hệ số công x số tia / hồi chiêu) mà `realm` học được, xếp vào
+ * Bộ chiêu ĐÚNG BẬC cho bot (#1757): bốn chiêu gây sát thương tốt nhất (hệ số công MỘT tia / hồi chiêu) mà (`realm`, `tier`) học được theo `skillReqMet` của máy chủ, xếp vào
  * đúng các ô mở theo cảnh giới (`slotOpen`). Trước đây bot nạp bốn chiêu Luyện Khí cố định, gửi `cast {slot: 1}` (ô 1 là Kiếm chém, máy
  * chủ bỏ qua) và chỉ có ô 2 chạy thật. Số liệu lấy từ `LEARNABLE_SKILLS`, không tự chế.
  */
-export function buildBotKit(realm: number, skills: readonly SkillDef[] = LEARNABLE_SKILLS): BotKit {
+export function buildBotKit(
+  realm: number,
+  tier = 8,
+  skills: readonly SkillDef[] = LEARNABLE_SKILLS,
+): BotKit {
   const cands = skills
     .filter(
-      (d) => d.reqRealm <= realm && d.mult > 0 && BOT_ATTACK_SHAPES.has(d.shape) && d.mpPct <= 0.3,
+      (d) =>
+        skillReqMet(d, realm, tier) &&
+        d.mult > 0 &&
+        BOT_ATTACK_SHAPES.has(d.shape) &&
+        d.mpPct <= 0.3,
     )
-    .map((d) => ({
-      d,
-      score:
-        (d.mult * Math.max(1, d.count ?? 1)) / Math.max(1, skillCooldownMs(d, BOT_SKILL_LEVEL)),
-    }))
+    // Điểm = hệ số công MỘT tia / hồi chiêu: ở tầm bot bấm (>= 100 px) quạt nhiều tia chỉ trúng 1 tia lên một quái (B đo `shapeHits`, #1991)
+    .map((d) => ({ d, score: d.mult / Math.max(1, skillCooldownMs(d, BOT_SKILL_LEVEL)) }))
     .sort((a, b) => b.score - a.score || (a.d.id < b.d.id ? -1 : 1));
   const learned: Record<string, number> = {};
   const slots: string[] = ["", "", "", ""];
@@ -1239,7 +1245,7 @@ export async function walkSingleQuest(
   invSlots[2] = { itemId: manaPillId, qty: 99 };
 
   // Sổ chiêu thức nạp sẵn đúng bậc (bốn chiêu tốt nhất học được ở cảnh giới này, xếp vào các ô đã mở)
-  const kit = buildBotKit(realm);
+  const kit = buildBotKit(realm, tier);
   const skillBook: SkillBook = kit.book;
   const kitReadyAt = new Map<number, number>();
 
