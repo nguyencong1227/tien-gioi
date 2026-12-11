@@ -664,6 +664,10 @@ async function main() {
         throw new Error(
           `Trả xong: cống hiến + công tích của B phải là ${ch}, thực tế ${mb.contrib} / ${mb.merit}`,
         );
+      // cống hiến + sổ ngày (tệp tông môn) ghi trước, gỡ khỏi sổ nhiệm vụ (bộ nhớ) SAU, cách nhau một `await` ở máy chủ: CHỜ theo điều kiện, đừng đọc sổ nhiệm vụ ngay
+      // (CI nightly 10/12, shard 2: lần 1 đỏ đúng chỗ này ở 16,9 s, lần thử lại xanh; tái hiện bằng độ trễ 400 ms chèn giữa hai bước)
+      for (let i = 0; i < 50 && ctrlOf(B.name).quests.active.some((a: any) => a.id === def.id); i++)
+        await sleep(100);
       if (ctrlOf(B.name).quests.active.some((a: any) => a.id === def.id))
         throw new Error("Trả xong, nhiệm vụ phải rời sổ nhiệm vụ");
       if (!mb.today.quests.length) throw new Error("Sổ ngày phải ghi nhiệm vụ đã trả");
