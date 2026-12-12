@@ -2772,3 +2772,18 @@ Bộ chiêu từ Nguyên Anh đổi từ bốn quạt (`bang_hoa_loan`, `tich_da
 - Hạn săn mỗi bước là `max(--timeout, số quái x 25 s)`: 10 Cương Thi chỉ được 300 s ở `--timeout=300`; lượt `--timeout=600` có 1 hoàn thành, 1 gục (mẫu 1-2 lượt, chưa kết luận hạn dài có chắc chắn hơn).
 - Việc tiếp theo nếu muốn đóng #1757: quản lý linh lực (chiêu rẻ khi MP thấp, uống đan hồi linh sớm) để tăng DPS lên Cương Thi; nit 4 của B; bước thu thập giữa bầy; `--chain`. Hoặc đóng #1757 với tổng kết ở đây (việc tuỳ chọn, ưu tiên thấp, không chặn phát hành; điểm chặn còn lại là DPS bot ở Hóa Thần 3, không phải dữ liệu quái).
 
+### 48.10. Giữ rút khi cửa sổ sát thương còn nóng (nit 1 của B ở #1993) + đo lại
+**Lỗi:** `decideFlee` nhánh `prev` (đang rút) chỉ xét `hpRatio < FLEE_HP_EXIT && nearestDist <= FLEE_CLEAR_RADIUS`, bỏ qua `lossRatio`. Rút bằng đường tốc độ mất máu ở máu cao (>= 80 %, ví dụ `7744/7744 ... nhận 27 %`) thì tick kế `prev` thoát ngay, cửa sổ 3 s vẫn còn đòn nên lại vào: xen kẽ một khung chạy / một khung đánh. B đếm log hai lượt `uv_dan_huyet_te`: **107 / 117 dòng `[FLEE]` vào khi khí huyết >= 80 %**, chỉ 10 lần là rút thật. Hệ quả: "50-113 lần rút" ở 48.8 / 48.9 và ở các mục CHANGELOG trước phần lớn là ĐẾM NHẤP NHÁY, không phải 50-113 lần chạy thoát; kết quả hoàn thành của các lượt đó vẫn đúng, nhưng quy hành vi cho "rút nhiều" là sai.
+
+**Sửa:** `if (prev) return (hpRatio < FLEE_HP_EXIT || lossRatio >= FLEE_LOSS_ENTER) && nearestDist <= FLEE_CLEAR_RADIUS`: đã rút thì giữ tới khi máu về 80 % VÀ cửa sổ sát thương nguội, hoặc quái xa quá 380 px. Một lần rút ở máu cao nay kéo dài ~3 s tính từ đòn cuối (cửa sổ `FLEE_LOSS_WINDOW_MS`) thay vì một khung.
+
+**Đo lại** (máy chủ thật, cổng ngẫu nhiên, một lượt mỗi nhiệm vụ, `--timeout=300`; Chuông thu hồn `--timeout=600`):
+
+| Nhiệm vụ | Kết quả | Dòng `[FLEE]` |
+|---|---|---|
+| `uv_dan_huyet_te` | HOÀN THÀNH 159,4 s | 6 (trước: 50) |
+| `lh_phi_qua_ai` | HOÀN THÀNH 166,5 s | 17 (trước: 37-113) |
+| `uv_chuong_thu_hon` | HOÀN THÀNH 514,5 s | 17 (trước: 77-178) |
+
+Đọc: số dòng `[FLEE]` giảm 3-10 lần (40 dòng ba lượt; 23 / 40 vào ở máu >= 80 % bằng đường tốc độ mất máu nhưng nay là rút thật kéo ~3 s), và ba nhiệm vụ đều hoàn thành, thời gian cùng cỡ các lượt trước (143-565 s). Mẫu một lượt mỗi ô: chưa đủ để nói giữ-rút làm bot sống chắc hơn, chỉ cho thấy nó KHÔNG làm chậm bot một cách rõ rệt.
+
