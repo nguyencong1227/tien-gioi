@@ -2740,3 +2740,19 @@ Bộ chiêu từ Nguyên Anh đổi từ bốn quạt (`bang_hoa_loan`, `tich_da
 - Bước săn 10 Cương Thi: gục 6/6 lượt ĐÃ TỚI bước đó (A: kit 141,9 s và 195,3 s, kit + rút lui 274,9 s và 170,8 s; B ở #1991: 127,9 s và 284,5 s; bot cũ chưa từng tới): đây là điểm chặn thật của bot solo. Ở hai lượt này khí huyết rơi từ trên 80 % xuống gần 0 trong dưới 10 s, nên mốc rút 50 % của `decideFlee` quá muộn với đòn dồn: việc kế là vào chế độ rút theo TỐC ĐỘ mất máu (ví dụ mất >= 30 % trong 3 s) hoặc ngay khi có Cương Thi trong tầm khoá, và đo xem Cương Thi 28.809 máu có hạ được bằng kéo từng con không trước khi kết luận số liệu quá khó.
 - Việc còn lại của #1757: (1) rút theo tốc độ mất máu / khi có quái đòn nặng; (2) bước thu thập giữa bầy; (3) lỗi hết giờ của 48.6 (bot tuần tra không gặp quái, B cũng gặp: `lh_phi_qua_ai` 375,9 s); (4) quản lý linh lực; (5) `--chain` chương 5-8.
 
+### 48.8. Rút theo tốc độ mất máu + mở rộng tuần tra khi bí (lát 5 của #1757)
+**Chẩn đoán lỗi hết giờ của 48.6** (log `[HUNT] ... quái thấy: N (đích M, gần nhất X px)`, `uv_chuong_thu_hon`, 500,7 s, hết giờ ở săn 20 Ngạ Quỷ): 101 / 118 mẫu là `đích 0`: bot thấy 4-10 con quái nhưng không con nào là Ngạ Quỷ. Nguyên nhân là hình học bãi chứ không phải bot "mù": `nga_quy` ở `uy_van` KHÔNG khai vùng sinh (`getMap("uy_van").spawnZonesOf("nga_quy")` rỗng) nên `spawnMonster` rải ngẫu nhiên tới mọi nơi `dangerAt >= minDanger` (0,15) với cap 12 và mỗi 10 s bù tối đa 3 con (`MONSTER_RESPAWN_MS`, `MAX_SPAWN_PER_TOPUP`), trong khi `getPatrolPoints` chỉ lấy dải `0,15 .. 0,50` quanh trấn (6 điểm, nửa đông nam). Nhiệm vụ đòi 20 con mà cap 12, nên sau đợt đầu bot phải đi tìm con mới hồi sinh ở nơi khác. Sửa: lâu (45 s / 90 s) không thấy quái đích thì mở rộng tuần tra (6 -> 18 điểm, tới `dangerAt` 0,77 rồi 1,0).
+
+**Số đo** (máy chủ thật, cổng ngẫu nhiên, bản có rút theo tốc độ mất máu + mở rộng tuần tra; chỉ để so cỡ):
+
+| Nhiệm vụ | Trước (lát 3) | Lát 5 |
+|---|---|---|
+| `uv_chuong_thu_hon` | hết giờ 501,1 s ở 20 Ngạ Quỷ (lát 3) / 500,7 s (lượt chẩn đoán) | lượt 1 **HOÀN THÀNH 461,3 s** (113 lần rút, mở rộng mức 1 sau 47 s: lần đầu hạ đủ 10 Cương Thi); lượt 2 qua 20 Ngạ Quỷ, gục ở săn 10 Cương Thi 429,6 s (88 lần rút) |
+| `uv_dan_huyet_te` | hết giờ 401,7 s ở 15 Luyện Huyết Đệ Tử | **HOÀN THÀNH 217,2 s** (50 lần rút) |
+
+Đọc:
+- Hai lỗi chặn bot đã tách rõ: (a) bị vây (lát 3: rút lui) và (b) hết quái đích trong dải tuần tra (lát 5: mở rộng). Cả hai là hành vi của BOT; ở mẫu nhỏ này dữ liệu Hóa Thần 2-3 hạ được bằng bot solo có rút lui, kể cả Cương Thi 28.809 máu (đòn của nó nhẹ: công 205, tốc độ 80; điểm gục là các quái đi kèm).
+- Giá phải trả: rút lui nhiều (50-113 lần mỗi lượt) và mỗi lượt dài 3,5-7,5 phút, nên `quest-walk` mặc định (hạn 300 s mỗi bước) có thể cần `--timeout` cao hơn cho nhiệm vụ Hóa Thần; chưa đổi mặc định.
+- Rút theo tốc độ mất máu: dùng tin `dmg` của máy chủ (không dùng chênh lệch khí huyết vì đan hồi 40 % che mất đòn); ngưỡng 25 % trong 3 s.
+- Việc còn lại của #1757: (1) bước thu thập giữa bầy (`lh_phi_qua_ai` gục khi nhặt đồ); (2) nit 4 của B: thoát rút khi quái xa > 380 px dù máu còn thấp rồi quay lại đi về phía bầy; (3) quản lý linh lực (MP về 44/1400 trong lượt dài); (4) `--chain` chương 5-8 (mỗi nhiệm vụ chạy riêng đã khả thi ở Hóa Thần 1-3; chưa chạy chuỗi liền); (5) đo thêm nhiều lượt (mẫu 1-3 mỗi ô) trước khi nâng bản đo thành tiêu chí.
+
