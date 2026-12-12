@@ -208,10 +208,15 @@ export function pushDeathSample(buf: DeathSample[], s: DeathSample): void {
 export function summarizeDeath(
   samples: readonly DeathSample[],
   pills: { hp: number; mp: number },
+  now?: number,
 ): string {
   const first = samples[0];
   const last = samples[samples.length - 1];
   if (!first || !last) return "không có mẫu thể trạng (gục ngoài vòng săn)";
+  // Bộ đệm chỉ được cắt khi có mẫu MỚI: gục ngoài vòng săn (đi đường, nói chuyện) sau một bước săn thì mẫu cuối đã cũ, đừng in như "10 s cuối"
+  if (now !== undefined && now - last.at > DEATH_WINDOW_MS) {
+    return `không có mẫu thể trạng gần đây (mẫu cuối cách ${((now - last.at) / 1000).toFixed(0)} s: gục ngoài vòng săn)`;
+  }
   const secs = (last.at - first.at) / 1000;
   const byKind = new Map<string, { n: number; near: number }>();
   for (const f of last.foes) {
@@ -231,7 +236,7 @@ export function summarizeDeath(
     `khí huyết ${Math.round(first.hp)} -> ${Math.round(last.hp)}/${Math.round(last.maxHp)} trong ${secs.toFixed(1)} s; ` +
     `quanh bot (<= ${DEATH_FOE_RADIUS} px): ${foes}; ` +
     `linh lực ${Math.round(last.mp)}/${Math.round(last.maxMp)}; ` +
-    `đã bấm đan hồi huyết ${pills.hp} lần, đan hồi linh ${pills.mp} lần (lệnh gửi đi, chưa chắc máy chủ nhận hết)`
+    `đã bấm đan hồi huyết ${pills.hp} lần, đan hồi linh ${pills.mp} lần (CẢ LƯỢT chạy, không chỉ cửa sổ này; lệnh gửi đi, chưa chắc máy chủ nhận hết)`
   );
 }
 
@@ -312,7 +317,7 @@ export function decideFlee(
 }
 
 /**
- * Góc (rad) để chạy khỏi bầy: ngược hướng tổng các vector từ quái tới bot, quái càng gần càng nặng (1 / khoảng cách bình phương); nếu
+ * Góc (rad) để chạy khỏi bầy: ngược hướng tổng các vector từ quái tới bot, quái càng gần càng nặng (vector đơn vị chia khoảng cách: độ lớn 1 / khoảng cách); nếu
  * phía đó có vật cản (`blocked` ở `FLEE_PROBE_PX` trước mặt) thì xoay dần 45 độ mỗi bên tới khi thông. Không có quái thì `null`.
  * Người chơi chạy 150 + 8 x cảnh giới (tối đa 198) px/giây so với quái 150-175: chạy thẳng thoát dần được. THUẦN theo `blocked`.
  */
@@ -1319,7 +1324,7 @@ export async function walkSingleQuest(
   const deathSamples: DeathSample[] = [];
   const pillsUsed = { hp: 0, mp: 0 };
   const hitLog: HitEvent[] = [];
-  const deathNote = () => ` | điểm gục: ${summarizeDeath(deathSamples, pillsUsed)}`;
+  const deathNote = () => ` | điểm gục: ${summarizeDeath(deathSamples, pillsUsed, Date.now())}`;
   let currentStepDesc = "Khởi tạo bot";
   let isPlannedTravel = false;
 
@@ -1580,8 +1585,20 @@ export async function walkSingleQuest(
         }
 
         if (Date.now() - lastStatusLog > 2000) {
+          // Chẩn đoán "tuần tra không gặp quái": bao nhiêu quái bot đang NHÌN THẤY (vùng nhìn của máy chủ), bao nhiêu là loài đích và gần nhất bao xa
+          let seen = 0;
+          let seenTarget = 0;
+          let nearestTarget = Infinity;
+          room!.state.monsters?.forEach((m: any) => {
+            if (!m || m.hp <= 0) return;
+            seen++;
+            if (!monsterKind || m.kind === monsterKind) {
+              seenTarget++;
+              nearestTarget = Math.min(nearestTarget, Math.hypot(m.x - me.x, m.y - me.y));
+            }
+          });
           log(
-            `[HUNT] Pos: (${Math.round(me.x)}, ${Math.round(me.y)}), HP: ${me.hp}/${me.maxHp}, MP: ${me.mp}/${me.maxMp}`,
+            `[HUNT] Pos: (${Math.round(me.x)}, ${Math.round(me.y)}), HP: ${me.hp}/${me.maxHp}, MP: ${me.mp}/${me.maxMp}, quái thấy: ${seen} (đích ${seenTarget}${seenTarget > 0 ? `, gần nhất ${Math.round(nearestTarget)} px` : ""})`,
           );
           lastStatusLog = Date.now();
         }

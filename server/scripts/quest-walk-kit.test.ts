@@ -326,6 +326,24 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     expect(text).toContain("đan hồi linh 3 lần");
   });
 
+  it("summarizeDeath: mẫu cuối cũ hơn DEATH_WINDOW_MS so với `now` thì KHÔNG in như 10 s cuối (gục ngoài vòng săn); đúng mép cửa sổ vẫn in", () => {
+    const smp = [sample(0, 7744), sample(2000, 5000)];
+    expect(summarizeDeath(smp, { hp: 1, mp: 1 }, 2000 + DEATH_WINDOW_MS)).toContain(
+      "khí huyết 7744 -> 5000",
+    );
+    const stale = summarizeDeath(smp, { hp: 1, mp: 1 }, 2000 + DEATH_WINDOW_MS + 1);
+    expect(stale).toContain("không có mẫu thể trạng gần đây");
+    expect(stale).not.toContain("khí huyết 7744");
+    // không truyền now: giữ hành vi cũ (hàm thuần, không đoán giờ)
+    expect(summarizeDeath(smp, { hp: 1, mp: 1 })).toContain("khí huyết 7744 -> 5000");
+  });
+
+  it("summarizeDeath: ghi rõ số lần bấm đan là của CẢ LƯỢT chạy", () => {
+    expect(summarizeDeath([sample(0, 100), sample(1000, 50)], { hp: 3, mp: 2 })).toContain(
+      "CẢ LƯỢT",
+    );
+  });
+
   it("summarizeDeath: không có quái quanh thì nói không thấy quái (phân biệt với đứng giữa bầy)", () => {
     const text = summarizeDeath([sample(0, 5000), sample(2000, 0)], { hp: 0, mp: 0 });
     expect(text).toContain(`không thấy quái trong ${DEATH_FOE_RADIUS} px`);
@@ -512,7 +530,7 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     const a = fleeAngle(0, 0, [{ x: 100, y: 0 }], () => true)!;
     expect(Math.cos(a)).toBeCloseTo(-1, 5);
   });
-  it("máy chủ thật: bot bị vây khi máu thấp thì RÚT LUI (botFleeStats.entered / frames > 0)", async () => {
+  it("máy chủ thật: bot bị sói dồn một phía khi máu thấp thì RÚT LUI ngược phía sói và KHÔNG bấm chiêu trong lúc rút", async () => {
     const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-flee-"));
     process.env.DATA_DIR = path.join(tempDir, "players");
     const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
@@ -535,24 +553,39 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     botFleeStats.frames = 0;
     let injected = false;
     let ended = false;
+    let observeFrom = 0;
+    let startX = 0;
+    let startCasts = 0;
+    let endX = 0;
+    let endCasts = 0;
+    const FLEE_OBSERVE_MS = 600; // ngắn: bot Luyện Khí chỉ 176 khí huyết, sói vẫn đuổi và đánh
     const timer = setInterval(() => {
       const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
       if (!room) return;
+      const w = room.world;
+      const p = w.state.players.get(sessionId);
+      if (!p) return;
       if (!injected && botKitStats.casts > 0) {
-        // Bot đang săn: thả năm sói gây hấn quanh bot và hạ khí huyết bot xuống 30 %
-        const w = room.world;
-        const p = w.state.players.get(sessionId);
-        if (!p) return;
+        // Bot đang săn: thả bốn sói gây hấn dồn về phía ĐÔNG của bot (cách 100-160 px) và hạ khí huyết bot xuống 65 %:
+        // đúng đường "bị vây >= 4 con khi dưới 70 %", và đủ máu (bot Luyện Khí chỉ 176) để bốn con đánh cùng một nhịp không hạ nổi bot
         injected = true;
-        for (let i = 0; i < 5; i++) {
-          const a = (i / 5) * Math.PI * 2;
-          addMonster(w, "lang", p.x + Math.cos(a) * 110, p.y + Math.sin(a) * 110);
-        }
-        p.hp = Math.floor(p.maxHp * 0.3);
+        for (let i = 0; i < 4; i++) addMonster(w, "lang", p.x + 100 + i * 20, p.y + (i - 1.5) * 25);
+        p.hp = Math.floor(p.maxHp * 0.65);
       }
-      if (injected && !ended && botFleeStats.frames > 0) {
-        ended = true;
-        room.broadcast("limbo", {}); // kết thúc lượt chạy ngay khi đã thấy bot rút lui
+      if (injected && !ended) {
+        // đan hồi huyết của bot hồi máu trong vài chục ms: giữ khí huyết thấp để bot còn ở chế độ rút suốt cửa sổ quan sát
+        p.hp = Math.floor(p.maxHp * 0.65);
+        if (botFleeStats.frames > 0 && observeFrom === 0) {
+          observeFrom = Date.now();
+          startX = p.x;
+          startCasts = botKitStats.casts;
+        }
+        if (observeFrom > 0 && Date.now() - observeFrom >= FLEE_OBSERVE_MS) {
+          ended = true;
+          endX = p.x;
+          endCasts = botKitStats.casts;
+          room.broadcast("limbo", {}); // kết thúc lượt chạy sau cửa sổ quan sát
+        }
       }
     }, 50);
     const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
@@ -565,9 +598,17 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       rmSync(tempDir, { recursive: true, force: true });
     }
     expect(injected).toBe(true);
+    expect(
+      ended,
+      `kết quả: ${JSON.stringify(result)} frames=${botFleeStats.frames} entered=${botFleeStats.entered}`,
+    ).toBe(true);
     expect(botFleeStats.entered).toBeGreaterThan(0);
     expect(botFleeStats.frames).toBeGreaterThan(0);
     expect(result.error).toContain("bot_died");
+    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot đi về phía tây): bắt đột biến đảo dấu hướng ở dòng gửi input
+    expect(startX - endX, `bot đi ${Math.round(startX - endX)} px về phía tây`).toBeGreaterThan(20);
+    // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút
+    expect(endCasts).toBe(startCasts);
   }, 120_000);
   it("máy chủ thật: bot nhận đòn dồn 30 % trong tích tắc (một con sói, máu còn đầy) vẫn rút qua đường tốc độ mất máu", async () => {
     const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-flee2-"));
