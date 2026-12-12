@@ -25,6 +25,8 @@ import {
   FLEE_HP_ENTER,
   FLEE_HP_EXIT,
   FLEE_HP_SWARM,
+  FLEE_LOSS_ENTER,
+  FLEE_LOSS_WINDOW_MS,
   FLEE_SWARM,
   FLEE_SWARM_RADIUS,
   FLEE_TRIGGER_RADIUS,
@@ -38,10 +40,13 @@ import {
   isFleeThreat,
   pickKitCast,
   pushDeathSample,
+  pushHit,
+  recentDamageRatio,
   summarizeDeath,
   walkSingleQuest,
   type BotKitSlot,
   type DeathSample,
+  type HitEvent,
 } from "./quest-walk";
 import { defineRooms } from "../src/rooms/WorldRoom";
 import { freePort } from "../src/test-port";
@@ -427,6 +432,45 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(FLEE_TRIGGER_RADIUS).toBeLessThan(FLEE_CLEAR_RADIUS);
   });
 
+  it("decideFlee: mất máu NHANH (>= FLEE_LOSS_ENTER trong cửa sổ) thì rút sớm dù máu còn cao, nhưng chỉ khi có quái trong tầm", () => {
+    expect(decideFlee(false, 0.8, 100, 1, FLEE_LOSS_ENTER)).toBe(true);
+    expect(decideFlee(false, 0.8, 100, 1, FLEE_LOSS_ENTER - 0.01)).toBe(false);
+    expect(decideFlee(false, 0.8, FLEE_TRIGGER_RADIUS + 1, 0, 0.9)).toBe(false); // không có mối đe doạ gần: không rút
+    expect(decideFlee(false, 0.8, 100, 1)).toBe(false); // mặc định không tính tốc độ mất máu
+  });
+
+  it("pushHit: gom đòn, bỏ đòn cũ hơn cửa sổ, bỏ số không hợp lệ", () => {
+    const buf: HitEvent[] = [];
+    pushHit(buf, 1000, 100);
+    pushHit(buf, 2000, 50);
+    pushHit(buf, 2500, Number.NaN);
+    pushHit(buf, 2600, -5);
+    pushHit(buf, 2700, 0);
+    expect(buf.map((h) => h.amount)).toEqual([100, 50]);
+    pushHit(buf, 1000 + FLEE_LOSS_WINDOW_MS, 7); // đòn lúc 1000 đúng mép cửa sổ: còn giữ
+    expect(buf.map((h) => h.amount)).toEqual([100, 50, 7]);
+    pushHit(buf, 1000 + FLEE_LOSS_WINDOW_MS + 1, 9); // quá mép: bỏ
+    expect(buf.map((h) => h.amount)).toEqual([50, 7, 9]);
+  });
+
+  it("recentDamageRatio: tổng sát thương trong cửa sổ / khí huyết tối đa (đan hồi huyết KHÔNG che sát thương đã nhận)", () => {
+    const now = 10_000;
+    const hits: HitEvent[] = [
+      { at: now - 5000, amount: 900 }, // quá cửa sổ
+      { at: now - 2500, amount: 100 },
+      { at: now - 1000, amount: 200 },
+    ];
+    expect(recentDamageRatio(hits, now, 1000)).toBeCloseTo(0.3, 10);
+    expect(
+      recentDamageRatio([{ at: now - FLEE_LOSS_WINDOW_MS, amount: 500 }], now, 1000),
+    ).toBeCloseTo(0.5, 10);
+    expect(recentDamageRatio([{ at: now - FLEE_LOSS_WINDOW_MS - 1, amount: 500 }], now, 1000)).toBe(
+      0,
+    );
+    expect(recentDamageRatio([], now, 1000)).toBe(0);
+    expect(recentDamageRatio(hits, now, 0)).toBe(0);
+  });
+
   it("isFleeThreat: chỉ quái gây hấn là mối đe doạ (thỏ hiền, loài lạ không)", () => {
     expect(isFleeThreat("lang")).toBe(true);
     expect(isFleeThreat("da_lang")).toBe(true);
@@ -509,6 +553,67 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       if (injected && !ended && botFleeStats.frames > 0) {
         ended = true;
         room.broadcast("limbo", {}); // kết thúc lượt chạy ngay khi đã thấy bot rút lui
+      }
+    }, 50);
+    const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
+    let result;
+    try {
+      result = await walkSingleQuest(client, q, { silent: true, timeoutSec: 90 });
+    } finally {
+      clearInterval(timer);
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(injected).toBe(true);
+    expect(botFleeStats.entered).toBeGreaterThan(0);
+    expect(botFleeStats.frames).toBeGreaterThan(0);
+    expect(result.error).toContain("bot_died");
+  }, 120_000);
+  it("máy chủ thật: bot nhận đòn dồn 30 % trong tích tắc (một con sói, máu còn đầy) vẫn rút qua đường tốc độ mất máu", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-flee2-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await freePort();
+    assertNotProd(port, "quest-walk-flee2-test");
+    await server.listen(port);
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    let roomId = "";
+    let sessionId = "";
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      roomId = rm.roomId;
+      sessionId = rm.sessionId;
+      return rm;
+    };
+    botKitStats.casts = 0;
+    botFleeStats.entered = 0;
+    botFleeStats.frames = 0;
+    let injected = false;
+    let ended = false;
+    const timer = setInterval(() => {
+      const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
+      if (!room) return;
+      if (!injected && botKitStats.casts > 0) {
+        const w = room.world;
+        const p = w.state.players.get(sessionId);
+        if (!p) return;
+        injected = true;
+        // MỘT con sói (swarm = 1), khí huyết ĐẦY (mốc 50 % và mốc bị vây không kích hoạt), nhưng máy chủ báo bot vừa nhận một đòn 30 % khí huyết tối đa:
+        // chỉ còn đường tốc độ mất máu (tin `dmg` có `target` = sessionId của bot, như `combat.ts`)
+        addMonster(w, "lang", p.x + 100, p.y);
+        room.broadcast("dmg", {
+          target: sessionId,
+          amount: p.maxHp * 0.3,
+          x: p.x,
+          y: p.y,
+          toPlayer: true,
+        });
+      }
+      if (injected && !ended && botFleeStats.frames > 0) {
+        ended = true;
+        room.broadcast("limbo", {});
       }
     }, 50);
     const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };

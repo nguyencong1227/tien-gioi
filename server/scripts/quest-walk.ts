@@ -256,18 +256,58 @@ export function isFleeThreat(kind: string): boolean {
 }
 
 /**
+ * Rút sớm theo TỐC ĐỘ mất máu: nhận sát thương >= `FLEE_LOSS_ENTER` khí huyết tối đa trong `FLEE_LOSS_WINDOW_MS` (đòn dồn: 6/6 lượt bot gục
+ * ở bước Cương Thi rơi từ > 80 % xuống gần 0 trong < 10 s, quá nhanh cho mốc 50 %). Đo bằng tin `dmg` của máy chủ chứ KHÔNG bằng chênh lệch
+ * khí huyết: đan hồi huyết hồi 40 % chỉ trong vài chục ms nên chênh lệch che mất sát thương đã nhận (ca máy chủ thật đỏ vì đúng lý do này).
+ */
+export const FLEE_LOSS_WINDOW_MS = 3000;
+export const FLEE_LOSS_ENTER = 0.25;
+
+/** Một đòn bot đã nhận (từ tin `dmg` có `target` là bot). */
+export interface HitEvent {
+  at: number;
+  amount: number;
+}
+
+/** Thêm đòn vào sổ và bỏ đòn cũ hơn `windowMs` (sửa tại chỗ). Số âm / không hữu hạn bị bỏ. THUẦN theo tham số. */
+export function pushHit(
+  buf: HitEvent[],
+  at: number,
+  amount: number,
+  windowMs = FLEE_LOSS_WINDOW_MS,
+) {
+  if (Number.isFinite(amount) && amount > 0) buf.push({ at, amount });
+  while (buf.length > 0 && at - buf[0]!.at > windowMs) buf.shift();
+}
+
+/** Tổng sát thương nhận trong `windowMs` gần nhất / khí huyết tối đa (0 nếu không có tối đa hợp lệ). THUẦN. */
+export function recentDamageRatio(
+  hits: readonly HitEvent[],
+  now: number,
+  maxHp: number,
+  windowMs = FLEE_LOSS_WINDOW_MS,
+): number {
+  if (!(maxHp > 0)) return 0;
+  let sum = 0;
+  for (const h of hits) if (now - h.at <= windowMs) sum += h.amount;
+  return sum / maxHp;
+}
+
+/**
  * Có nên đang rút lui không. Có độ trễ (`prev`): đã rút thì chỉ dừng khi máu về `FLEE_HP_EXIT` hoặc quái xa quá `FLEE_CLEAR_RADIUS`,
  * để bot không nhấp nháy giữa đánh và chạy ở mốc máu. `nearestDist` = quái gần nhất (Infinity nếu không có), `swarmCount` = số quái trong
- * `FLEE_SWARM_RADIUS`. THUẦN.
+ * `FLEE_SWARM_RADIUS`, `lossRatio` = `recentDamageRatio` (mặc định 0: chưa dùng). THUẦN.
  */
 export function decideFlee(
   prev: boolean,
   hpRatio: number,
   nearestDist: number,
   swarmCount: number,
+  lossRatio = 0,
 ): boolean {
   if (prev) return hpRatio < FLEE_HP_EXIT && nearestDist <= FLEE_CLEAR_RADIUS;
   if (hpRatio < FLEE_HP_ENTER && nearestDist <= FLEE_TRIGGER_RADIUS) return true;
+  if (lossRatio >= FLEE_LOSS_ENTER && nearestDist <= FLEE_TRIGGER_RADIUS) return true;
   return swarmCount >= FLEE_SWARM && hpRatio < FLEE_HP_SWARM;
 }
 
@@ -1278,6 +1318,7 @@ export async function walkSingleQuest(
   let abortReason: string | null = null;
   const deathSamples: DeathSample[] = [];
   const pillsUsed = { hp: 0, mp: 0 };
+  const hitLog: HitEvent[] = [];
   const deathNote = () => ` | điểm gục: ${summarizeDeath(deathSamples, pillsUsed)}`;
   let currentStepDesc = "Khởi tạo bot";
   let isPlannedTravel = false;
@@ -1334,6 +1375,8 @@ export async function walkSingleQuest(
         }
       });
       r.onMessage("dmg", (m: any) => {
+        // đòn lên người chơi mang `target` = sessionId (không phải tên); đòn bot đánh quái mang id quái
+        if (m?.target === r.sessionId) pushHit(hitLog, Date.now(), Number(m.amount));
         if (m?.target === botName || m?.source === botName) {
           log(`[DMG] ${m.source} -> ${m.target}: ${m.amount} (hp left: ${m.hp})`);
         }
@@ -1590,11 +1633,12 @@ export async function walkSingleQuest(
             if (f.dist < nearest) nearest = f.dist;
             if (f.dist <= FLEE_SWARM_RADIUS) swarm++;
           }
-          const now = decideFlee(fleeing, me.hp / me.maxHp, nearest, swarm);
+          const loss = recentDamageRatio(hitLog, Date.now(), me.maxHp);
+          const now = decideFlee(fleeing, me.hp / me.maxHp, nearest, swarm, loss);
           if (now && !fleeing) {
             botFleeStats.entered++;
             log(
-              `[FLEE] Rút lui: khí huyết ${Math.round(me.hp)}/${Math.round(me.maxHp)}, ${swarm} quái trong ${FLEE_SWARM_RADIUS} px, gần nhất ${Math.round(nearest)} px`,
+              `[FLEE] Rút lui: khí huyết ${Math.round(me.hp)}/${Math.round(me.maxHp)}, ${swarm} quái trong ${FLEE_SWARM_RADIUS} px, gần nhất ${Math.round(nearest)} px, nhận ${Math.round(loss * 100)} % khí huyết sát thương trong ${FLEE_LOSS_WINDOW_MS / 1000} s`,
             );
           }
           fleeing = now;
