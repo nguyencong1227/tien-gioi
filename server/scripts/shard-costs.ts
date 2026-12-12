@@ -19,7 +19,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:inv-select": 159, // đo CI trung vị 08/12 (191 -> 159; trung vị CI 158.5 s (3 lượt))
   "e2e:sect-vault": 214, // trung vị CI 213,4 s (4 lượt 06-08/12; 166 là số cũ)
   "e2e:chuyen-canh": 200, // đo CI trung vị 08/12 (158 -> 307; trung vị CI 306.9 s (3 lượt)); 09/12 trung vị 5 lượt: 307 -> 200
-  "e2e:ban-phim": 93, // đo CI trung vị 08/12 (144 -> 97; trung vị CI 96.3 s (3 lượt)); 09/12 trung vị 5 lượt: 97 -> 142; 11/12 trung vị 3 lượt 7 shard: 142 -> 93
+  "e2e:ban-phim": 128, // đo CI trung vị 08/12 (144 -> 97; trung vị CI 96.3 s (3 lượt)); 09/12 trung vị 5 lượt: 97 -> 142; 11/12 trung vị 3 lượt 7 shard: 142 -> 93; 12/12 trung vị 4 lượt (lượt 7 shard đầu 48963240208, thật 148 s): 93 -> 128
   "e2e:move-keys": 130,
   "e2e:text-size": 209, // đo CI trung vị 08/12 (170 -> 209; trung vị CI 208.8 s (3 lượt))
   "e2e:skill-touch": 141, // 11/12 trung vị 3 lượt 7 shard: 120 -> 141
@@ -103,7 +103,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:ct2-fx": 105, // đo CI trung vị 08/12 (69 -> 85; trung vị CI 84,9 s (4 lượt); 3 lượt cho 105,5 s); 09/12 trung vị 5 lượt: 85 -> 105
   "e2e:cultivation-fx": 42, // 11/12 trung vị 3 lượt 7 shard: 58 -> 42
   "e2e:persist-fx": 41, // trung vị CI 76,6 s (5 lượt, chi-phi-shard); 09/12 trung vị 5 lượt: 77 -> 41
-  "e2e:combat-fx": 118, // trung vị CI 164 s (4 lượt, chi-phi-shard); 09/12 trung vị 5 lượt: 164 -> 118
+  "e2e:combat-fx": 168, // trung vị CI 164 s (4 lượt, chi-phi-shard); 09/12 trung vị 5 lượt: 164 -> 118; 12/12 trung vị 4 lượt (gồm lượt 7 shard đầu 48963240208, thật 189 s): 118 -> 168
   "e2e:warn-bolt-fx": 98, // trung vị CI 128,3 s (5 lượt, chi-phi-shard); 09/12 trung vị 4 lượt: 129 -> 98
   "e2e:forced-colors": 96, // trung vị CI 96,4 s (5 lượt only=forced-colors no_retry, 07/12, sau #1969 của I chạy thêm ?gd=tulam: 85,4 / 95,1 / 96,4 / 111,6 / 121,9 s; trước #1969 ~53 s)
   "e2e:prefers-contrast": 21, // trung vị CI 20,9 s (5 lượt only=prefers-contrast no_retry, 07/12: 14,1 / 16,7 / 20,9 / 21,6 / 25,7 s; 3 x lớn nhất = 77 s < 300 nên không cần sàn ở SCRIPT_TIMEOUT_SEC)
