@@ -23,6 +23,7 @@ import {
 import {
   BOT_SKILL_LEVEL,
   DEATH_FOE_RADIUS,
+  PATROL_ENGAGE_RADIUS,
   PATROL_WIDEN_AFTER_MS,
   FLEE_CLEAR_RADIUS,
   FLEE_HP_ENTER,
@@ -46,6 +47,7 @@ import {
   pickKitCast,
   pushDeathSample,
   pushHit,
+  stallLevel,
   recentDamageRatio,
   summarizeDeath,
   walkSingleQuest,
@@ -749,6 +751,20 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
     expect(n(Number.NaN)).toBe(n(0));
   });
 
+  it("stallLevel: dưới mốc 1 là 0, đúng mốc 1 là 1, đúng mốc 2 là 2 (mốc là ngưỡng đóng)", () => {
+    const [a, b] = PATROL_WIDEN_AFTER_MS;
+    expect(stallLevel(0, [a, b])).toBe(0);
+    expect(stallLevel(a - 1, [a, b])).toBe(0);
+    expect(stallLevel(a, [a, b])).toBe(1);
+    expect(stallLevel(b - 1, [a, b])).toBe(1);
+    expect(stallLevel(b, [a, b])).toBe(2);
+    expect(stallLevel(1e9, [a, b])).toBe(2);
+  });
+
+  it("PATROL_ENGAGE_RADIUS là 600 px (bán kính bot bỏ tuần tra để đánh; cũng là ngưỡng 'đã thấy quái đích')", () => {
+    expect(PATROL_ENGAGE_RADIUS).toBe(600);
+  });
+
   it("mốc mặc định tăng dần và dương", () => {
     expect(PATROL_WIDEN_AFTER_MS[0]).toBeGreaterThan(0);
     expect(PATROL_WIDEN_AFTER_MS[1]).toBeGreaterThan(PATROL_WIDEN_AFTER_MS[0]);
@@ -811,5 +827,80 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
     // mức nâng phải thật sự đổi bộ điểm tuần tra đang dùng (bắt đột biến chỉ đếm mà không gán lại)
     expect(botPatrolStats.after).toBeGreaterThan(botPatrolStats.before);
     expect(result.error).toContain("bot_died");
+  }, 120_000);
+  it("máy chủ thật: MỘT con hổ ở rất xa (nằm trong vùng nhìn nhưng ngoài 600 px) KHÔNG đặt lại đồng hồ bí: bot vẫn mở rộng tuần tra", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-widen2-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await freePort();
+    assertNotProd(port, "quest-walk-widen2-test");
+    await server.listen(port);
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    let roomId = "";
+    let sessionId = "";
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      roomId = rm.roomId;
+      sessionId = rm.sessionId;
+      return rm;
+    };
+    botPatrolStats.widened = 0;
+    botPatrolStats.level = 0;
+    let farId = "";
+    let ended = false;
+    const timer = setInterval(() => {
+      const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
+      if (!room) return;
+      const w = room.world;
+      const p = w.state.players.get(sessionId);
+      if (!p) return;
+      // Giữ đúng MỘT con hổ, cách bot ~900 px (trong vùng nhìn, ngoài PATROL_ENGAGE_RADIUS); xoá mọi con hổ khác
+      const ids: string[] = [];
+      w.state.monsters.forEach((m: any, id: string) => {
+        if (m.kind === "ho" && id !== farId) ids.push(id);
+      });
+      for (const id of ids) {
+        w.state.monsters.delete(id);
+        w.mctrl.delete(id);
+      }
+      const far = farId ? w.state.monsters.get(farId) : null;
+      if (!far) {
+        const dir = p.x > w.map.worldW / 2 ? -1 : 1;
+        const before = new Set<string>(); // id mới sinh bởi addMonster
+        w.state.monsters.forEach((_m: any, id: string) => before.add(id));
+        addMonster(w, "ho", p.x + dir * 900, p.y);
+        w.state.monsters.forEach((m: any, id: string) => {
+          if (m.kind === "ho" && !before.has(id)) farId = id;
+        });
+      } else {
+        // đứng yên ở ~900 px: kéo nó về chỗ cũ mỗi nhịp để khoảng cách luôn > PATROL_ENGAGE_RADIUS
+        const dist = Math.hypot(far.x - p.x, far.y - p.y);
+        if (dist < PATROL_ENGAGE_RADIUS + 100) {
+          const dir = p.x > w.map.worldW / 2 ? -1 : 1;
+          far.x = p.x + dir * 900;
+          far.y = p.y;
+        }
+      }
+      if (!ended && botPatrolStats.widened > 0) {
+        ended = true;
+        room.broadcast("limbo", {});
+      }
+    }, 50);
+    let result;
+    try {
+      result = await walkSingleQuest(client, QUEST_BY_ID.lac_ha_tru_ho, {
+        silent: true,
+        timeoutSec: 60,
+        patrolWidenAfterMs: [200, 600],
+      });
+    } finally {
+      clearInterval(timer);
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(ended, `kết quả: ${JSON.stringify(result)}`).toBe(true);
+    expect(botPatrolStats.widened).toBeGreaterThan(0);
   }, 120_000);
 });

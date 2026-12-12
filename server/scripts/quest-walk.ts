@@ -1180,6 +1180,14 @@ export function getPatrolPoints(
 /** Mốc (ms) lâu không thấy một con quái đích nào trong vùng nhìn thì mở rộng tuần tra mức 1 / mức 2 (xem `getPatrolPoints`). */
 export const PATROL_WIDEN_AFTER_MS: readonly [number, number] = [45_000, 90_000];
 
+/** Tuần tra bỏ đi đánh khi có quái đích trong bán kính này (px); cũng là ngưỡng "đã thấy quái đích" của bộ đếm bí. */
+export const PATROL_ENGAGE_RADIUS = 600;
+
+/** Mức mở rộng tuần tra theo thời gian bí (`stalledMs` = lâu rồi không thấy quái đích): 0, 1 khi >= mốc 1, 2 khi >= mốc 2. THUẦN. */
+export function stallLevel(stalledMs: number, after: readonly [number, number]): 0 | 1 | 2 {
+  return stalledMs >= after[1] ? 2 : stalledMs >= after[0] ? 1 : 0;
+}
+
 /** Bộ đếm dòng nối mở rộng tuần tra (như `botKitStats`): số lần nâng mức, mức cao nhất đã đạt, số điểm tuần tra trước / sau lần nâng gần nhất. */
 export const botPatrolStats = { widened: 0, level: 0, before: 0, after: 0 };
 
@@ -1643,9 +1651,11 @@ export async function walkSingleQuest(
           );
           lastStatusLog = Date.now();
           // Bí: lâu không thấy quái đích nào thì mở rộng vùng tuần tra (quái rải khắp vùng nguy hiểm, bot chỉ đi một dải hẹp)
-          if (seenTarget > 0) lastTargetSeenAt = Date.now();
+          // chỉ tính là "thấy" khi quái đích đủ gần để bot BỎ tuần tra mà đánh: vùng nhìn rộng hơn 1000 px nên một con ở xa (vd 1176 px) vẫn hiện trong state mà bot không bao giờ tới
+          if (seenTarget > 0 && nearestTarget <= PATROL_ENGAGE_RADIUS)
+            lastTargetSeenAt = Date.now();
           const stalledMs = Date.now() - lastTargetSeenAt;
-          const wantLevel = stalledMs >= widenAfter[1] ? 2 : stalledMs >= widenAfter[0] ? 1 : 0;
+          const wantLevel = stallLevel(stalledMs, widenAfter);
           if (monDef && wantLevel > widenLevel) {
             widenLevel = wantLevel;
             botPatrolStats.before = patrolPoints.length;
@@ -1977,7 +1987,7 @@ export async function walkSingleQuest(
             if (room!.state.monsters) {
               room!.state.monsters.forEach((m: any) => {
                 if (isValidTarget(m)) {
-                  if (Math.hypot(m.x - curMe.x, m.y - curMe.y) <= 600) {
+                  if (Math.hypot(m.x - curMe.x, m.y - curMe.y) <= PATROL_ENGAGE_RADIUS) {
                     hasMon = true;
                   }
                 }
