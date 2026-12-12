@@ -2756,3 +2756,19 @@ Bộ chiêu từ Nguyên Anh đổi từ bốn quạt (`bang_hoa_loan`, `tich_da
 - Rút theo tốc độ mất máu: dùng tin `dmg` của máy chủ (không dùng chênh lệch khí huyết vì đan hồi 40 % che mất đòn); ngưỡng 25 % trong 3 s.
 - Việc còn lại của #1757: (1) bước thu thập giữa bầy (`lh_phi_qua_ai` gục khi nhặt đồ); (2) nit 4 của B: thoát rút khi quái xa > 380 px dù máu còn thấp rồi quay lại đi về phía bầy; (3) quản lý linh lực (MP về 44/1400 trong lượt dài); (4) `--chain` chương 5-8 (mỗi nhiệm vụ chạy riêng đã khả thi ở Hóa Thần 1-3; chưa chạy chuỗi liền); (5) đo thêm nhiều lượt (mẫu 1-3 mỗi ô) trước khi nâng bản đo thành tiêu chí.
 
+### 48.9. Đồng hồ bí chỉ tính quái đích gần + tổng kết mẫu lớn hơn (lát 5 của #1757)
+**Lỗi tìm ra bằng lượt đo hạn 600 s:** bot bí ~110 s ở bước 20 Ngạ Quỷ, log `quái thấy: 10 (đích 1, gần nhất 1176 px)`: vùng nhìn của máy chủ rộng 1100 px vào / 1300 px ra (`interest.ts` `VIEW_ENTER` / `VIEW_EXIT`) nên một con ở xa vẫn nằm trong state, đồng hồ bí bị đặt lại mỗi 2 s, trong khi tuần tra chỉ bỏ đi đánh khi quái đích trong 600 px. Sửa: đồng hồ chỉ đặt lại khi quái đích <= `PATROL_ENGAGE_RADIUS` (600 px, dùng chung với bán kính ngắt tuần tra). Ca máy chủ thật mới: một con hổ bám theo bot ở 900 px (nằm trong vùng nhìn, ngoài 600 px); bản đầu của ca không có răng vì con hổ đứng yên nên rời vùng nhìn khi bot đi tuần (đột biến "thấy ở mọi khoảng cách" lọt), sửa cho nó bám theo thì đột biến đỏ.
+
+**Tổng kết các lượt đo mã có rút lui (theo tốc độ mất máu) + mở rộng tuần tra** (máy chủ thật, cổng ngẫu nhiên; `--timeout=300` trừ khi ghi khác):
+
+| Nhiệm vụ | Lượt | Kết quả |
+|---|---|---|
+| `lh_phi_qua_ai` (Hóa Thần 1) | 3 | **3/3 HOÀN THÀNH** (146,8 s, 146,4 s, 115,2 s; 37-113 lần rút) |
+| `uv_dan_huyet_te` (Hóa Thần 2) | 1 | HOÀN THÀNH 217,2 s |
+| `uv_chuong_thu_hon` (Hóa Thần 3) | 6 | **2 hoàn thành** (461,3 s; 564,9 s với `--timeout=600`), **2 gục** ở săn 10 Cương Thi (429,6 s; 384,4 s với `--timeout=600`), **2 hết giờ** ở săn 10 Cương Thi (435,7 s, 405,1 s: sống nhưng chưa hạ đủ 10 con trong hạn 300 s) |
+
+Đọc:
+- Hóa Thần 1-2 đã đi được bằng bot solo có rút lui. Hóa Thần 3 `uv_chuong_thu_hon` còn phụ thuộc bước 10 Cương Thi: 4 trong 6 lượt vượt qua bước 20 Ngạ Quỷ nhanh rồi KHÔNG xong Cương Thi (2 gục + 2 hết giờ), 2 xong. Cương Thi 28.809 máu hạ chậm (DPS bot thấp khi linh lực cạn: MP 44-80 / 1400 ở cuối các lượt dài), đứng lâu giữa cụm nên các quái đi kèm đánh nặng (Huyết Mị công 809, Huyết Sát Chân Truyền) gây các lần gục: khí huyết rơi 4.860 -> 91 trong 9,9 s.
+- Hạn săn mỗi bước là `max(--timeout, số quái x 25 s)`: 10 Cương Thi chỉ được 300 s ở `--timeout=300`; lượt `--timeout=600` có 1 hoàn thành, 1 gục (mẫu 1-2 lượt, chưa kết luận hạn dài có chắc chắn hơn).
+- Việc tiếp theo nếu muốn đóng #1757: quản lý linh lực (chiêu rẻ khi MP thấp, uống đan hồi linh sớm) để tăng DPS lên Cương Thi; nit 4 của B; bước thu thập giữa bầy; `--chain`. Hoặc đóng #1757 với tổng kết ở đây (việc tuỳ chọn, ưu tiên thấp, không chặn phát hành; điểm chặn còn lại là DPS bot ở Hóa Thần 3, không phải dữ liệu quái).
+
