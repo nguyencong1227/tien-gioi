@@ -301,7 +301,7 @@ export function recentDamageRatio(
 }
 
 /**
- * Có nên đang rút lui không. Có độ trễ (`prev`): đã rút thì chỉ dừng khi máu về `FLEE_HP_EXIT` hoặc quái xa quá `FLEE_CLEAR_RADIUS`,
+ * Có nên đang rút lui không. Có độ trễ (`prev`): đã rút thì chỉ dừng khi máu về `FLEE_HP_EXIT` VÀ cửa sổ sát thương đã nguội (`lossRatio` < `FLEE_LOSS_ENTER`), hoặc quái xa quá `FLEE_CLEAR_RADIUS`,
  * để bot không nhấp nháy giữa đánh và chạy ở mốc máu. `nearestDist` = quái gần nhất (Infinity nếu không có), `swarmCount` = số quái trong
  * `FLEE_SWARM_RADIUS`, `lossRatio` = `recentDamageRatio` (mặc định 0: chưa dùng). THUẦN.
  */
@@ -312,7 +312,12 @@ export function decideFlee(
   swarmCount: number,
   lossRatio = 0,
 ): boolean {
-  if (prev) return hpRatio < FLEE_HP_EXIT && nearestDist <= FLEE_CLEAR_RADIUS;
+  // Đã rút: giữ rút tới khi máu về FLEE_HP_EXIT HOẶC cửa sổ sát thương nguội (< FLEE_LOSS_ENTER); nếu chỉ xét máu thì vào bằng đường tốc độ mất máu ở
+  // máu cao (>= 80 %) sẽ thoát ngay tick sau rồi vào lại: nhấp nháy một khung chạy / một khung đánh (B đo: 107 / 117 lần "rút" là như vậy)
+  if (prev)
+    return (
+      (hpRatio < FLEE_HP_EXIT || lossRatio >= FLEE_LOSS_ENTER) && nearestDist <= FLEE_CLEAR_RADIUS
+    );
   if (hpRatio < FLEE_HP_ENTER && nearestDist <= FLEE_TRIGGER_RADIUS) return true;
   if (lossRatio >= FLEE_LOSS_ENTER && nearestDist <= FLEE_TRIGGER_RADIUS) return true;
   return swarmCount >= FLEE_SWARM && hpRatio < FLEE_HP_SWARM;
