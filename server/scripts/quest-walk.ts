@@ -1180,8 +1180,8 @@ export function getPatrolPoints(
 /** Mốc (ms) lâu không thấy một con quái đích nào trong vùng nhìn thì mở rộng tuần tra mức 1 / mức 2 (xem `getPatrolPoints`). */
 export const PATROL_WIDEN_AFTER_MS: readonly [number, number] = [45_000, 90_000];
 
-/** Bộ đếm dòng nối mở rộng tuần tra (như `botKitStats`): số lần nâng mức và mức cao nhất đã đạt. */
-export const botPatrolStats = { widened: 0, level: 0 };
+/** Bộ đếm dòng nối mở rộng tuần tra (như `botKitStats`): số lần nâng mức, mức cao nhất đã đạt, số điểm tuần tra trước / sau lần nâng gần nhất. */
+export const botPatrolStats = { widened: 0, level: 0, before: 0, after: 0 };
 
 /** Chạy một nhiệm vụ trên Colyseus Server thật với bot client */
 export async function walkSingleQuest(
@@ -1648,7 +1648,9 @@ export async function walkSingleQuest(
           const wantLevel = stalledMs >= widenAfter[1] ? 2 : stalledMs >= widenAfter[0] ? 1 : 0;
           if (monDef && wantLevel > widenLevel) {
             widenLevel = wantLevel;
+            botPatrolStats.before = patrolPoints.length;
             patrolPoints = getPatrolPoints(mapObj, monDef, widenLevel);
+            botPatrolStats.after = patrolPoints.length;
             patrolIdx = 0;
             botPatrolStats.widened++;
             botPatrolStats.level = Math.max(botPatrolStats.level, widenLevel);

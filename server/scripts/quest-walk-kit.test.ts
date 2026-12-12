@@ -716,12 +716,22 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
     expect(p2.length).toBeGreaterThanOrEqual(p1.length);
     expect(maxDanger(p0)).toBeLessThanOrEqual(ngaQuy.minDanger + 0.35 + 1e-9);
     expect(maxDanger(p1)).toBeGreaterThan(maxDanger(p0));
+    // mức 1 phải vươn qua dải `minDanger + 0,35` của mức 0 (không chỉ chọn thêm điểm trong cùng dải)
+    expect(maxDanger(p1)).toBeGreaterThan(ngaQuy.minDanger + 0.35);
     expect(maxDanger(p2)).toBeGreaterThanOrEqual(maxDanger(p1));
     for (const p of [...p1, ...p2]) {
       expect(uyVan.isBlockedPx(p.x, p.y), `(${p.x}, ${p.y}) bị chặn`).toBe(false);
       expect(uyVan.inSafe(p.x, p.y), `(${p.x}, ${p.y}) trong khu an toàn`).toBe(false);
       expect(uyVan.dangerAt(p.x, p.y)).toBeGreaterThanOrEqual(ngaQuy.minDanger - 1e-9);
     }
+  });
+
+  it("sói / hổ ở Lạc Hà: hổ (không phải thỏ / sói) được mở rộng thêm điểm", () => {
+    const lacHa = getMap("lac_ha")!;
+    const ho = MONSTER_BY_ID["ho"]!;
+    expect(getPatrolPoints(lacHa, ho, 1).length).toBeGreaterThan(
+      getPatrolPoints(lacHa, ho, 0).length,
+    );
   });
 
   it("thỏ và sói giữ dải hẹp: mở rộng không đổi điểm tuần tra (luật sinh riêng)", () => {
@@ -762,15 +772,17 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
     };
     botPatrolStats.widened = 0;
     botPatrolStats.level = 0;
+    botPatrolStats.before = 0;
+    botPatrolStats.after = 0;
     let ended = false;
     const timer = setInterval(() => {
       const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
       if (!room) return;
       const w = room.world;
-      // Xoá sạch thỏ mỗi nhịp: bot không bao giờ thấy quái đích nên bị "bí"
+      // Xoá sạch hổ (loài đích của nhiệm vụ) mỗi nhịp: bot không bao giờ thấy quái đích nên bị "bí"
       const ids: string[] = [];
       w.state.monsters.forEach((m: any, id: string) => {
-        if (m.kind === "tho") ids.push(id);
+        if (m.kind === "ho") ids.push(id);
       });
       for (const id of ids) {
         w.state.monsters.delete(id);
@@ -783,7 +795,7 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
     }, 50);
     let result;
     try {
-      result = await walkSingleQuest(client, QUEST_BY_ID.tru_tho, {
+      result = await walkSingleQuest(client, QUEST_BY_ID.lac_ha_tru_ho, {
         silent: true,
         timeoutSec: 60,
         patrolWidenAfterMs: [200, 600],
@@ -796,6 +808,8 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
     expect(ended, `kết quả: ${JSON.stringify(result)}`).toBe(true);
     expect(botPatrolStats.widened).toBeGreaterThan(0);
     expect(botPatrolStats.level).toBeGreaterThanOrEqual(1);
+    // mức nâng phải thật sự đổi bộ điểm tuần tra đang dùng (bắt đột biến chỉ đếm mà không gán lại)
+    expect(botPatrolStats.after).toBeGreaterThan(botPatrolStats.before);
     expect(result.error).toContain("bot_died");
   }, 120_000);
 });
