@@ -875,13 +875,10 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
           if (m.kind === "ho" && !before.has(id)) farId = id;
         });
       } else {
-        // đứng yên ở ~900 px: kéo nó về chỗ cũ mỗi nhịp để khoảng cách luôn > PATROL_ENGAGE_RADIUS
-        const dist = Math.hypot(far.x - p.x, far.y - p.y);
-        if (dist < PATROL_ENGAGE_RADIUS + 100) {
-          const dir = p.x > w.map.worldW / 2 ? -1 : 1;
-          far.x = p.x + dir * 900;
-          far.y = p.y;
-        }
+        // Bám theo bot ở đúng ~900 px mỗi nhịp (bot tuần tra di chuyển nên đứng yên là sẽ rời vùng nhìn 1100 / 1300 px): luôn THẤY được nhưng ngoài PATROL_ENGAGE_RADIUS
+        const dir = p.x > w.map.worldW / 2 ? -1 : 1;
+        far.x = p.x + dir * 900;
+        far.y = p.y;
       }
       if (!ended && botPatrolStats.widened > 0) {
         ended = true;
