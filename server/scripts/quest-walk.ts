@@ -154,6 +154,8 @@ export const botKitStats = {
   sites: { tiep_can: 0, tu_ve: 0 },
   /** Số lần máy chủ báo lại ô chiêu đang hồi (`SKILL_MSG.skills` có `cd` > 0): bằng chứng máy chủ NHẬN cast, khác với số lần bot gửi */
   confirmed: 0,
+  /** Bảng hồi chiêu theo ô của lượt chạy hiện tại (test xoá nó để ép ô sẵn sàng; null khi chưa có lượt chạy) */
+  ready: null as Map<number, number> | null,
 };
 
 /**
@@ -1293,6 +1295,7 @@ export async function walkSingleQuest(
   const kit = buildBotKit(realm, tier);
   const skillBook: SkillBook = kit.book;
   const kitReadyAt = new Map<number, number>();
+  botKitStats.ready = kitReadyAt;
 
   await savePlayer({
     name: botName,

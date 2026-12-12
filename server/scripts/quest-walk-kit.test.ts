@@ -570,6 +570,9 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         // đúng đường "bị vây >= 4 con khi dưới 70 %", và đủ máu (bot Luyện Khí chỉ 176) để bốn con đánh cùng một nhịp không hạ nổi bot
         injected = true;
         for (let i = 0; i < 4; i++) addMonster(w, "lang", p.x + 100 + i * 20, p.y + (i - 1.5) * 25);
+        // Ép ô chiêu SẴN SÀNG và đặt một con thỏ (mục tiêu săn) sát bot: nếu bot KHÔNG đang rút thì nó sẽ bấm chiêu ngay vào con thỏ này
+        botKitStats.ready?.clear();
+        addMonster(w, "tho", p.x + 40, p.y);
         p.hp = Math.floor(p.maxHp * 0.65);
       }
       if (injected && !ended) {
