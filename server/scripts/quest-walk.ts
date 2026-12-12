@@ -195,10 +195,10 @@ export const DEATH_SAMPLE_EVERY_MS = 500;
 export const DEATH_WINDOW_MS = 10_000;
 export const DEATH_FOE_RADIUS = 400;
 
-/** Thêm mẫu vào bộ đệm (thưa theo `DEATH_SAMPLE_EVERY_MS`) và bỏ mẫu cũ hơn `DEATH_WINDOW_MS`. THUẦN theo tham số, sửa tại chỗ `buf`. */
-export function pushDeathSample(buf: DeathSample[], s: DeathSample): void {
+/** Thêm mẫu vào bộ đệm (thưa theo `DEATH_SAMPLE_EVERY_MS`, trừ khi `force`: mẫu lúc gục luôn được ghi) và bỏ mẫu cũ hơn `DEATH_WINDOW_MS`. THUẦN theo tham số, sửa tại chỗ `buf`. */
+export function pushDeathSample(buf: DeathSample[], s: DeathSample, force = false): void {
   const last = buf[buf.length - 1];
-  if (last && s.at - last.at < DEATH_SAMPLE_EVERY_MS) return;
+  if (!force && last && s.at - last.at < DEATH_SAMPLE_EVERY_MS) return;
   buf.push(s);
   while (buf.length > 0 && s.at - buf[0]!.at > DEATH_WINDOW_MS) buf.shift();
 }
@@ -720,6 +720,8 @@ export interface QuestWalkOptions {
   silent?: boolean;
   dataDir?: string;
   repeat?: number;
+  /** Mốc (ms) không thấy quái đích để mở rộng tuần tra mức 1, 2 (mặc định `PATROL_WIDEN_AFTER_MS`); test hạ xuống để khỏi chờ cả phút. */
+  patrolWidenAfterMs?: readonly [number, number];
 }
 
 export interface QuestWalkResult {
@@ -1116,10 +1118,21 @@ export async function moveTo(
 }
 
 /** Lấy danh sách toạ độ tuần tra các bãi quái sinh ra trên bản đồ, phân bổ đều 8 hướng quanh trấn */
-export function getPatrolPoints(map: GameMap, monDef: MonsterKind): { x: number; y: number }[] {
+export function getPatrolPoints(
+  map: GameMap,
+  monDef: MonsterKind,
+  widen = 0,
+): { x: number; y: number }[] {
   const grid = gridOf(map);
   const minD = monDef.minDanger;
-  const maxD = monDef.id === "tho" ? 0.22 : monDef.id === "lang" ? 0.6 : minD + 0.35;
+  // `widen` > 0 (bot BÍ: lâu không thấy quái đích): quái không khai vùng sinh rải khắp mọi nơi có `dangerAt >= minDanger` (`spawnMonster`), không
+  // chỉ dải `minD + 0,35` quanh trấn; mỗi mức mở thêm 0,35 độ nguy hiểm và lấy thêm điểm ở mỗi hướng. Thỏ / sói giữ dải hẹp (luật sinh riêng).
+  const w =
+    monDef.id === "tho" || monDef.id === "lang" || !Number.isFinite(widen)
+      ? 0
+      : Math.min(2, Math.max(0, Math.floor(widen)));
+  const maxD =
+    monDef.id === "tho" ? 0.22 : monDef.id === "lang" ? 0.6 : Math.min(1, minD + 0.35 * (1 + w));
 
   // Thu thập các điểm đi được theo từng góc hướng (8 hướng quanh trấn)
   const buckets: { x: number; y: number; dist: number; d: number }[][] = Array.from(
@@ -1150,20 +1163,25 @@ export function getPatrolPoints(map: GameMap, monDef: MonsterKind): { x: number;
   }
 
   const sampled: { x: number; y: number }[] = [];
-  // Từ mỗi hướng, lấy 1 điểm ở khoảng giữa dải nguy hiểm để tuần tra bao quát
+  // Từ mỗi hướng, lấy 1 điểm ở khoảng giữa dải nguy hiểm để tuần tra bao quát (mở rộng: thêm điểm gần và xa hơn)
+  const fractions = w === 0 ? [0.45] : [0.2, 0.5, 0.8];
   for (let b = 0; b < 8; b++) {
     const list = buckets[b];
-    if (list.length > 0) {
-      list.sort((p1, p2) => p1.dist - p2.dist);
-      const midIdx = Math.floor(list.length * 0.45);
-      const chosen = list[midIdx];
-      const spot = safeSpot(map, chosen.x, chosen.y);
-      sampled.push(spot);
+    if (list.length === 0) continue;
+    list.sort((p1, p2) => p1.dist - p2.dist);
+    for (const f of fractions) {
+      const chosen = list[Math.min(list.length - 1, Math.floor(list.length * f))];
+      sampled.push(safeSpot(map, chosen.x, chosen.y));
     }
   }
-
   return sampled.length > 0 ? sampled : [{ x: map.townPx.x, y: map.townPx.y }];
 }
+
+/** Mốc (ms) lâu không thấy một con quái đích nào trong vùng nhìn thì mở rộng tuần tra mức 1 / mức 2 (xem `getPatrolPoints`). */
+export const PATROL_WIDEN_AFTER_MS: readonly [number, number] = [45_000, 90_000];
+
+/** Bộ đếm dòng nối mở rộng tuần tra (như `botKitStats`): số lần nâng mức và mức cao nhất đã đạt. */
+export const botPatrolStats = { widened: 0, level: 0 };
 
 /** Chạy một nhiệm vụ trên Colyseus Server thật với bot client */
 export async function walkSingleQuest(
@@ -1327,7 +1345,24 @@ export async function walkSingleQuest(
   const deathSamples: DeathSample[] = [];
   const pillsUsed = { hp: 0, mp: 0 };
   const hitLog: HitEvent[] = [];
-  const deathNote = () => ` | điểm gục: ${summarizeDeath(deathSamples, pillsUsed, Date.now())}`;
+  // Lúc gục lấy THÊM một mẫu mới (bộ đệm chỉ được nạp trong vòng săn, không trong lúc `moveTo` tuần tra nên mẫu cuối có thể đã cũ nhiều giây)
+  const deathNote = () => {
+    const me = room?.state.players?.get(room.sessionId);
+    if (me) {
+      const foes: DeathSample["foes"] = [];
+      room!.state.monsters?.forEach((m: any) => {
+        if (!m || m.hp <= 0) return;
+        const d = Math.hypot(m.x - me.x, m.y - me.y);
+        if (d <= DEATH_FOE_RADIUS) foes.push({ kind: String(m.kind), dist: d });
+      });
+      pushDeathSample(
+        deathSamples,
+        { at: Date.now(), hp: me.hp, maxHp: me.maxHp, mp: me.mp, maxMp: me.maxMp, foes },
+        true,
+      );
+    }
+    return ` | điểm gục: ${summarizeDeath(deathSamples, pillsUsed, Date.now())}`;
+  };
   let currentStepDesc = "Khởi tạo bot";
   let isPlannedTravel = false;
 
@@ -1516,9 +1551,12 @@ export async function walkSingleQuest(
 
       const monDef = monsterKind ? MONSTER_BY_ID[monsterKind] : undefined;
       const mapObj = getMap(currentMapId) ?? getMap(DEFAULT_MAP_ID)!;
-      const patrolPoints = monDef
+      let patrolPoints = monDef
         ? getPatrolPoints(mapObj, monDef)
         : [{ x: mapObj.townPx.x, y: mapObj.townPx.y }];
+      let widenLevel = 0;
+      let lastTargetSeenAt = Date.now();
+      const widenAfter = options.patrolWidenAfterMs ?? PATROL_WIDEN_AFTER_MS;
       log(
         `[HUNT] Patrol points (${patrolPoints.length}): ${JSON.stringify(patrolPoints.slice(0, 5))}`,
       );
@@ -1604,6 +1642,20 @@ export async function walkSingleQuest(
             `[HUNT] Pos: (${Math.round(me.x)}, ${Math.round(me.y)}), HP: ${me.hp}/${me.maxHp}, MP: ${me.mp}/${me.maxMp}, quái thấy: ${seen} (đích ${seenTarget}${seenTarget > 0 ? `, gần nhất ${Math.round(nearestTarget)} px` : ""})`,
           );
           lastStatusLog = Date.now();
+          // Bí: lâu không thấy quái đích nào thì mở rộng vùng tuần tra (quái rải khắp vùng nguy hiểm, bot chỉ đi một dải hẹp)
+          if (seenTarget > 0) lastTargetSeenAt = Date.now();
+          const stalledMs = Date.now() - lastTargetSeenAt;
+          const wantLevel = stalledMs >= widenAfter[1] ? 2 : stalledMs >= widenAfter[0] ? 1 : 0;
+          if (monDef && wantLevel > widenLevel) {
+            widenLevel = wantLevel;
+            patrolPoints = getPatrolPoints(mapObj, monDef, widenLevel);
+            patrolIdx = 0;
+            botPatrolStats.widened++;
+            botPatrolStats.level = Math.max(botPatrolStats.level, widenLevel);
+            log(
+              `[HUNT] Mở rộng tuần tra mức ${widenLevel} sau ${Math.round(stalledMs / 1000)} s không thấy quái đích: ${patrolPoints.length} điểm`,
+            );
+          }
         }
 
         // Quái còn sống quanh bot (dùng cho mẫu điểm gục và cho quyết định rút lui)

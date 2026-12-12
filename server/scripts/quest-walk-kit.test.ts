@@ -10,6 +10,8 @@ import { Client } from "colyseus.js";
 import { describe, expect, it } from "vitest";
 import {
   LEARNABLE_SLOTS,
+  MONSTER_BY_ID,
+  getMap,
   SKILL_BY_ID,
   skillMpCost,
   slotOpen,
@@ -21,6 +23,7 @@ import {
 import {
   BOT_SKILL_LEVEL,
   DEATH_FOE_RADIUS,
+  PATROL_WIDEN_AFTER_MS,
   FLEE_CLEAR_RADIUS,
   FLEE_HP_ENTER,
   FLEE_HP_EXIT,
@@ -34,9 +37,11 @@ import {
   DEATH_WINDOW_MS,
   botFleeStats,
   botKitStats,
+  botPatrolStats,
   buildBotKit,
   decideFlee,
   fleeAngle,
+  getPatrolPoints,
   isFleeThreat,
   pickKitCast,
   pushDeathSample,
@@ -288,6 +293,15 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     expect(buf.map((s) => s.hp)).toEqual([100]);
     pushDeathSample(buf, sample(1000 + DEATH_SAMPLE_EVERY_MS, 80));
     expect(buf.map((s) => s.hp)).toEqual([100, 80]);
+  });
+
+  it("pushDeathSample: mẫu `force` (lúc gục) luôn được ghi dù dày hơn nhịp, và vẫn cắt cửa sổ cũ", () => {
+    const buf: DeathSample[] = [];
+    pushDeathSample(buf, sample(1000, 100));
+    pushDeathSample(buf, sample(1001, 90), true);
+    expect(buf.map((s) => s.hp)).toEqual([100, 90]);
+    pushDeathSample(buf, sample(1001 + DEATH_WINDOW_MS + 1, 80), true);
+    expect(buf.map((s) => s.hp)).toEqual([80]);
   });
 
   it("pushDeathSample: chỉ giữ cửa sổ DEATH_WINDOW_MS cuối (mẫu đúng mép vẫn giữ, quá mép bị bỏ)", () => {
@@ -672,6 +686,116 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(injected).toBe(true);
     expect(botFleeStats.entered).toBeGreaterThan(0);
     expect(botFleeStats.frames).toBeGreaterThan(0);
+    expect(result.error).toContain("bot_died");
+  }, 120_000);
+});
+
+describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không thấy)", () => {
+  const uyVan = getMap("uy_van")!;
+  const ngaQuy = MONSTER_BY_ID["nga_quy"]!;
+
+  it("widen = 0 giữ NGUYÊN điểm tuần tra cũ (hồi quy): sáu điểm của nga_quy ở Uy Vân Kinh", () => {
+    expect(getPatrolPoints(uyVan, ngaQuy)).toEqual([
+      { x: 2640, y: 3280 },
+      { x: 1488, y: 3280 },
+      { x: 1360, y: 3024 },
+      { x: 1744, y: 2512 },
+      { x: 2384, y: 2384 },
+      { x: 2640, y: 2768 },
+    ]);
+    expect(getPatrolPoints(uyVan, ngaQuy, 0)).toEqual(getPatrolPoints(uyVan, ngaQuy));
+  });
+
+  it("mức mở rộng 1, 2: nhiều điểm hơn, tới vùng nguy hiểm sâu hơn (quái không khai vùng sinh rải tới mọi nơi dangerAt >= minDanger), điểm nào cũng đi được và ngoài khu an toàn", () => {
+    const maxDanger = (pts: { x: number; y: number }[]) =>
+      Math.max(...pts.map((p) => uyVan.dangerAt(p.x, p.y)));
+    const p0 = getPatrolPoints(uyVan, ngaQuy, 0);
+    const p1 = getPatrolPoints(uyVan, ngaQuy, 1);
+    const p2 = getPatrolPoints(uyVan, ngaQuy, 2);
+    expect(p1.length).toBeGreaterThan(p0.length);
+    expect(p2.length).toBeGreaterThanOrEqual(p1.length);
+    expect(maxDanger(p0)).toBeLessThanOrEqual(ngaQuy.minDanger + 0.35 + 1e-9);
+    expect(maxDanger(p1)).toBeGreaterThan(maxDanger(p0));
+    expect(maxDanger(p2)).toBeGreaterThanOrEqual(maxDanger(p1));
+    for (const p of [...p1, ...p2]) {
+      expect(uyVan.isBlockedPx(p.x, p.y), `(${p.x}, ${p.y}) bị chặn`).toBe(false);
+      expect(uyVan.inSafe(p.x, p.y), `(${p.x}, ${p.y}) trong khu an toàn`).toBe(false);
+      expect(uyVan.dangerAt(p.x, p.y)).toBeGreaterThanOrEqual(ngaQuy.minDanger - 1e-9);
+    }
+  });
+
+  it("thỏ và sói giữ dải hẹp: mở rộng không đổi điểm tuần tra (luật sinh riêng)", () => {
+    const lacHa = getMap("lac_ha")!;
+    for (const id of ["tho", "lang"]) {
+      const def = MONSTER_BY_ID[id]!;
+      expect(getPatrolPoints(lacHa, def, 2), id).toEqual(getPatrolPoints(lacHa, def, 0));
+    }
+  });
+
+  it("mức mở rộng không hợp lệ (âm, lẻ, NaN) được kẹp: không ném lỗi, không nhiều điểm hơn mức hợp lệ gần nhất", () => {
+    const n = (w: number) => getPatrolPoints(uyVan, ngaQuy, w).length;
+    expect(n(-3)).toBe(n(0));
+    expect(n(1.9)).toBe(n(1));
+    expect(n(Number.NaN)).toBe(n(0));
+  });
+
+  it("mốc mặc định tăng dần và dương", () => {
+    expect(PATROL_WIDEN_AFTER_MS[0]).toBeGreaterThan(0);
+    expect(PATROL_WIDEN_AFTER_MS[1]).toBeGreaterThan(PATROL_WIDEN_AFTER_MS[0]);
+  });
+
+  it("máy chủ thật: bot lâu không thấy quái đích thì NÂNG mức tuần tra (botPatrolStats)", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-widen-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await freePort();
+    assertNotProd(port, "quest-walk-widen-test");
+    await server.listen(port);
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    let roomId = "";
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      roomId = rm.roomId;
+      return rm;
+    };
+    botPatrolStats.widened = 0;
+    botPatrolStats.level = 0;
+    let ended = false;
+    const timer = setInterval(() => {
+      const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
+      if (!room) return;
+      const w = room.world;
+      // Xoá sạch thỏ mỗi nhịp: bot không bao giờ thấy quái đích nên bị "bí"
+      const ids: string[] = [];
+      w.state.monsters.forEach((m: any, id: string) => {
+        if (m.kind === "tho") ids.push(id);
+      });
+      for (const id of ids) {
+        w.state.monsters.delete(id);
+        w.mctrl.delete(id);
+      }
+      if (!ended && botPatrolStats.widened > 0) {
+        ended = true;
+        room.broadcast("limbo", {}); // kết thúc lượt chạy ngay khi đã thấy bot mở rộng tuần tra
+      }
+    }, 50);
+    let result;
+    try {
+      result = await walkSingleQuest(client, QUEST_BY_ID.tru_tho, {
+        silent: true,
+        timeoutSec: 60,
+        patrolWidenAfterMs: [200, 600],
+      });
+    } finally {
+      clearInterval(timer);
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(ended, `kết quả: ${JSON.stringify(result)}`).toBe(true);
+    expect(botPatrolStats.widened).toBeGreaterThan(0);
+    expect(botPatrolStats.level).toBeGreaterThanOrEqual(1);
     expect(result.error).toContain("bot_died");
   }, 120_000);
 });
