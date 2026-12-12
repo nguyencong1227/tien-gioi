@@ -2752,7 +2752,7 @@ Bộ chiêu từ Nguyên Anh đổi từ bốn quạt (`bang_hoa_loan`, `tich_da
 
 Đọc:
 - Hai lỗi chặn bot đã tách rõ: (a) bị vây (lát 3: rút lui) và (b) hết quái đích trong dải tuần tra (lát 5: mở rộng). Cả hai là hành vi của BOT; ở mẫu nhỏ này dữ liệu Hóa Thần 2-3 hạ được bằng bot solo có rút lui, kể cả Cương Thi 28.809 máu (đòn của nó nhẹ: công 205, tốc độ 80; điểm gục là các quái đi kèm).
-- Giá phải trả: rút lui nhiều (50-113 lần mỗi lượt) và mỗi lượt dài 3,5-7,5 phút, nên `quest-walk` mặc định (hạn 300 s mỗi bước) có thể cần `--timeout` cao hơn cho nhiệm vụ Hóa Thần; chưa đổi mặc định.
+- Giá phải trả: rút lui nhiều (50-113 lần mỗi lượt) và mỗi lượt dài 3,5-7,5 phút, nhưng vẫn nằm trong hạn săn mỗi bước của bot, `max(--timeout, số quái cần x 25 s)` (`huntTimeoutMs`): 20 Ngạ Quỷ là 500 s, 10 Cương Thi là 300 s với `--timeout=300` (các lượt đo dùng cờ này; mặc định CLI là 60 s nên hạn chỉ còn `số quái x 25 s`, 250 s cho 10 Cương Thi). Chưa đổi mặc định; nếu chạy `quest-walk` Hóa Thần không cờ thì nên đặt `--timeout=300`.
 - Rút theo tốc độ mất máu: dùng tin `dmg` của máy chủ (không dùng chênh lệch khí huyết vì đan hồi 40 % che mất đòn); ngưỡng 25 % trong 3 s.
 - Việc còn lại của #1757: (1) bước thu thập giữa bầy (`lh_phi_qua_ai` gục khi nhặt đồ); (2) nit 4 của B: thoát rút khi quái xa > 380 px dù máu còn thấp rồi quay lại đi về phía bầy; (3) quản lý linh lực (MP về 44/1400 trong lượt dài); (4) `--chain` chương 5-8 (mỗi nhiệm vụ chạy riêng đã khả thi ở Hóa Thần 1-3; chưa chạy chuỗi liền); (5) đo thêm nhiều lượt (mẫu 1-3 mỗi ô) trước khi nâng bản đo thành tiêu chí.
 
