@@ -4,7 +4,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Server } from "colyseus";
+import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
 import { describe, expect, it } from "vitest";
@@ -20,14 +20,32 @@ import {
 } from "@tien-gioi/shared";
 import {
   BOT_SKILL_LEVEL,
+  DEATH_FOE_RADIUS,
+  FLEE_CLEAR_RADIUS,
+  FLEE_HP_ENTER,
+  FLEE_HP_EXIT,
+  FLEE_HP_SWARM,
+  FLEE_SWARM,
+  FLEE_SWARM_RADIUS,
+  FLEE_TRIGGER_RADIUS,
+  DEATH_SAMPLE_EVERY_MS,
+  DEATH_WINDOW_MS,
+  botFleeStats,
   botKitStats,
   buildBotKit,
+  decideFlee,
+  fleeAngle,
+  isFleeThreat,
   pickKitCast,
+  pushDeathSample,
+  summarizeDeath,
   walkSingleQuest,
   type BotKitSlot,
+  type DeathSample,
 } from "./quest-walk";
 import { defineRooms } from "../src/rooms/WorldRoom";
 import { freePort } from "../src/test-port";
+import { addMonster } from "../src/systems/test-helpers";
 import { assertNotProd } from "./assert-not-prod";
 
 const SHAPES_OK = new Set(["cone", "line", "fan", "nova", "bolt", "chain"]);
@@ -81,10 +99,10 @@ describe("quest-walk: buildBotKit (bộ chiêu đúng bậc)", () => {
     }
   });
 
-  it("ô đứng trước mạnh hơn ô sau (hệ số công x số tia / hồi chiêu giảm dần)", () => {
+  it("ô đứng trước mạnh hơn ô sau (hệ số công MỘT tia / hồi chiêu giảm dần)", () => {
     const score = (k: BotKitSlot) => {
       const d = SKILL_BY_ID[k.id]!;
-      return (d.mult * Math.max(1, d.count ?? 1)) / k.cooldownMs;
+      return d.mult / k.cooldownMs;
     };
     for (let realm = 2; realm <= 9; realm++) {
       const { plan } = buildBotKit(realm);
@@ -168,12 +186,12 @@ describe("quest-walk: buildBotKit với bảng chiêu giả (lọc hình / tầm
       mk(`bad_${shape}`, { shape: shape as SkillDef["shape"], mult: 99 }),
     );
     const good = mk("good", { mult: 1 });
-    const { plan } = buildBotKit(4, [...bad, good]);
+    const { plan } = buildBotKit(4, 8, [...bad, good]);
     expect(plan.map((k) => k.id)).toEqual(["good"]);
   });
 
   it("bỏ chiêu không gây sát thương và chiêu tốn quá 30% linh lực", () => {
-    const { plan } = buildBotKit(4, [
+    const { plan } = buildBotKit(4, 8, [
       mk("heal", { mult: 0 }),
       mk("dat", { mpPct: 0.31, mult: 50 }),
       mk("ok", { mpPct: 0.3 }),
@@ -182,7 +200,7 @@ describe("quest-walk: buildBotKit với bảng chiêu giả (lọc hình / tầm
   });
 
   it("kẹp tầm vào 60..260 px", () => {
-    const { plan } = buildBotKit(4, [
+    const { plan } = buildBotKit(4, 8, [
       mk("gan", { range: 5, mult: 3 }),
       mk("xa", { range: 900, mult: 2 }),
     ]);
@@ -193,16 +211,27 @@ describe("quest-walk: buildBotKit với bảng chiêu giả (lọc hình / tầm
   });
 
   it("chiêu cần cảnh giới cao hơn thì không được chọn", () => {
-    const { plan } = buildBotKit(2, [mk("cao", { reqRealm: 3, mult: 99 }), mk("thap", {})]);
+    const { plan } = buildBotKit(2, 8, [mk("cao", { reqRealm: 3, mult: 99 }), mk("thap", {})]);
     expect(plan.map((k) => k.id)).toEqual(["thap"]);
   });
 
-  it("nhiều tia (fan count) tính vào điểm: ít hệ số công nhưng nhiều tia thắng", () => {
-    const { plan } = buildBotKit(4, [
+  it("quạt nhiều tia KHÔNG được cộng thêm điểm (ở tầm bot bấm chỉ trúng 1 tia lên một quái): chiêu đơn hệ số cao hơn thắng", () => {
+    const { plan } = buildBotKit(4, 8, [
       mk("don", { mult: 2 }),
       mk("quat", { shape: "fan", mult: 1, count: 5 }),
     ]);
-    expect(plan[0]!.id).toBe("quat");
+    expect(plan.map((k) => k.id)).toEqual(["don", "quat"]);
+  });
+
+  it("tầng thấp không học được chiêu có reqTier cao hơn dù đủ cảnh giới (theo skillReqMet của máy chủ); tầng đủ thì được", () => {
+    const sk = [
+      mk("cao_tang", { reqRealm: 2, reqTier: 5, mult: 99 }),
+      mk("thuong", { reqRealm: 2 }),
+    ];
+    expect(buildBotKit(2, 4, sk).plan.map((k) => k.id)).toEqual(["thuong"]);
+    expect(buildBotKit(2, 5, sk).plan.map((k) => k.id)).toEqual(["cao_tang", "thuong"]);
+    // cảnh giới cao hơn thì mọi tầng đều đủ
+    expect(buildBotKit(3, 0, sk).plan.map((k) => k.id)).toEqual(["cao_tang", "thuong"]);
   });
 });
 
@@ -234,5 +263,266 @@ describe("quest-walk: dòng nối bộ chiêu vào vòng đánh (máy chủ th�
     expect(botKitStats.sites.tiep_can).toBeGreaterThan(0);
     // máy chủ thật sự NHẬN cast (đặt hồi chiêu ở ô 2-5 và báo lại), không chỉ bot gửi đi (cast ô 1 bị máy chủ bỏ qua)
     expect(botKitStats.confirmed).toBeGreaterThan(0);
+  }, 120_000);
+});
+
+describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
+  const sample = (at: number, hp: number, foes: DeathSample["foes"] = []): DeathSample => ({
+    at,
+    hp,
+    maxHp: 7744,
+    mp: 21,
+    maxMp: 1400,
+    foes,
+  });
+
+  it("pushDeathSample: bỏ mẫu dày hơn nhịp, giữ mẫu đúng nhịp", () => {
+    const buf: DeathSample[] = [];
+    pushDeathSample(buf, sample(1000, 100));
+    pushDeathSample(buf, sample(1000 + DEATH_SAMPLE_EVERY_MS - 1, 90));
+    expect(buf.map((s) => s.hp)).toEqual([100]);
+    pushDeathSample(buf, sample(1000 + DEATH_SAMPLE_EVERY_MS, 80));
+    expect(buf.map((s) => s.hp)).toEqual([100, 80]);
+  });
+
+  it("pushDeathSample: chỉ giữ cửa sổ DEATH_WINDOW_MS cuối (mẫu đúng mép vẫn giữ, quá mép bị bỏ)", () => {
+    const buf: DeathSample[] = [];
+    for (let t = 0; t <= DEATH_WINDOW_MS + 2 * DEATH_SAMPLE_EVERY_MS; t += DEATH_SAMPLE_EVERY_MS) {
+      pushDeathSample(buf, sample(t, 1000 - t / 10));
+    }
+    const lastAt = buf[buf.length - 1]!.at;
+    expect(lastAt - buf[0]!.at).toBeLessThanOrEqual(DEATH_WINDOW_MS);
+    expect(lastAt - buf[0]!.at).toBe(DEATH_WINDOW_MS);
+  });
+
+  it("summarizeDeath: không có mẫu thì nói rõ, không ném lỗi", () => {
+    expect(summarizeDeath([], { hp: 0, mp: 0 })).toContain("không có mẫu");
+  });
+
+  it("summarizeDeath: nêu khí huyết đầu -> cuối, thời gian, quái theo loài (đông nhất trước) kèm khoảng cách gần nhất, linh lực và số lần bấm đan", () => {
+    const text = summarizeDeath(
+      [
+        sample(0, 7744),
+        sample(9000, 657, [
+          { kind: "da_lang", dist: 120 },
+          { kind: "da_lang", dist: 41.4 },
+          { kind: "da_lang", dist: 300 },
+          { kind: "huyet_anh", dist: 200 },
+        ]),
+      ],
+      { hp: 12, mp: 3 },
+    );
+    expect(text).toContain("khí huyết 7744 -> 657/7744 trong 9.0 s");
+    expect(text).toContain(
+      `<= ${DEATH_FOE_RADIUS} px): 3 da_lang (gần nhất 41 px), 1 huyet_anh (gần nhất 200 px)`,
+    );
+    expect(text).toContain("linh lực 21/1400");
+    expect(text).toContain("đan hồi huyết 12 lần");
+    expect(text).toContain("đan hồi linh 3 lần");
+  });
+
+  it("summarizeDeath: không có quái quanh thì nói không thấy quái (phân biệt với đứng giữa bầy)", () => {
+    const text = summarizeDeath([sample(0, 5000), sample(2000, 0)], { hp: 0, mp: 0 });
+    expect(text).toContain(`không thấy quái trong ${DEATH_FOE_RADIUS} px`);
+  });
+
+  it("máy chủ thật: bot gục (tin limbo) thì lỗi bot_died kèm '| điểm gục:' và vẫn giữ đúng chuỗi cũ", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-guc-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await freePort();
+    assertNotProd(port, "quest-walk-guc-test");
+    await server.listen(port);
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      setTimeout(() => matchMaker.getLocalRoomById(rm.roomId)?.broadcast("limbo", {}), 200);
+      return rm;
+    };
+    let result;
+    try {
+      result = await walkSingleQuest(client, QUEST_BY_ID.thuoc_cho_tran, {
+        silent: true,
+        timeoutSec: 10,
+      });
+    } finally {
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(result.success).toBe(false);
+    expect(result.error).toContain("bot_died");
+    expect(result.error).toContain("nhận tin limbo");
+    expect(result.error).toContain("| điểm gục:");
+  }, 30_000);
+  it("máy chủ thật: gục GIỮA vòng săn (sau khi bot đã bấm chiêu) thì điểm gục có mẫu thật (quái quanh bot, linh lực), không phải 'không có mẫu'", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-guc2-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await freePort();
+    assertNotProd(port, "quest-walk-guc2-test");
+    await server.listen(port);
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    let roomId = "";
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      roomId = rm.roomId;
+      return rm;
+    };
+    // Khi bot đã săn đủ lâu để bấm chiêu (đang trong vòng săn, đã có mẫu) thì giả tin gục
+    botKitStats.casts = 0;
+    let sent = false;
+    const timer = setInterval(() => {
+      if (!sent && roomId && botKitStats.casts > 0) {
+        sent = true;
+        matchMaker.getLocalRoomById(roomId)?.broadcast("limbo", {});
+      }
+    }, 100);
+    const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
+    let result;
+    try {
+      result = await walkSingleQuest(client, q, { silent: true, timeoutSec: 90 });
+    } finally {
+      clearInterval(timer);
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(sent).toBe(true);
+    expect(result.success).toBe(false);
+    expect(result.error).toContain("| điểm gục: khí huyết");
+    expect(result.error).toContain(`quanh bot (<= ${DEATH_FOE_RADIUS} px)`);
+    expect(result.error).not.toContain("không có mẫu");
+    // bot đang bấm chiêu vào một con thỏ nên mẫu cuối phải thấy thỏ trong bán kính (bắt đột biến thu hẹp bán kính lấy mẫu)
+    expect(result.error).toMatch(/quanh bot \(<= \d+ px\): \d+ tho \(gần nhất \d+ px\)/);
+  }, 120_000);
+});
+
+describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
+  const free = () => false;
+
+  it("decideFlee: máu thấp + quái trong tầm thì bắt đầu rút; máu thấp nhưng quái xa thì không", () => {
+    expect(decideFlee(false, FLEE_HP_ENTER - 0.01, FLEE_TRIGGER_RADIUS, 0)).toBe(true);
+    expect(decideFlee(false, FLEE_HP_ENTER - 0.01, FLEE_TRIGGER_RADIUS + 1, 0)).toBe(false);
+    expect(decideFlee(false, FLEE_HP_ENTER, FLEE_TRIGGER_RADIUS, 0)).toBe(false); // đúng mốc: chưa rút
+  });
+
+  it("decideFlee: bị vây >= FLEE_SWARM con khi máu dưới FLEE_HP_SWARM thì rút dù máu còn trên mốc thường", () => {
+    expect(decideFlee(false, FLEE_HP_SWARM - 0.01, 100, FLEE_SWARM)).toBe(true);
+    expect(decideFlee(false, FLEE_HP_SWARM - 0.01, 100, FLEE_SWARM - 1)).toBe(false);
+    expect(decideFlee(false, FLEE_HP_SWARM, 100, FLEE_SWARM)).toBe(false);
+    expect(FLEE_SWARM_RADIUS).toBeLessThan(FLEE_TRIGGER_RADIUS);
+  });
+
+  it("decideFlee: có độ trễ (đã rút thì rút tới FLEE_HP_EXIT hoặc quái ra khỏi FLEE_CLEAR_RADIUS)", () => {
+    // máu 0,6 đã trên mốc vào (0,5) nhưng chưa tới mốc ra: đang rút thì vẫn rút, chưa rút thì không
+    expect(decideFlee(true, 0.6, 100, 0)).toBe(true);
+    expect(decideFlee(false, 0.6, 100, 0)).toBe(false);
+    expect(decideFlee(true, FLEE_HP_EXIT, 100, 0)).toBe(false);
+    expect(decideFlee(true, 0.3, FLEE_CLEAR_RADIUS, 0)).toBe(true);
+    expect(decideFlee(true, 0.3, FLEE_CLEAR_RADIUS + 1, 0)).toBe(false);
+    expect(FLEE_HP_ENTER).toBeLessThan(FLEE_HP_EXIT);
+    expect(FLEE_TRIGGER_RADIUS).toBeLessThan(FLEE_CLEAR_RADIUS);
+  });
+
+  it("isFleeThreat: chỉ quái gây hấn là mối đe doạ (thỏ hiền, loài lạ không)", () => {
+    expect(isFleeThreat("lang")).toBe(true);
+    expect(isFleeThreat("da_lang")).toBe(true);
+    expect(isFleeThreat("tho")).toBe(false);
+    expect(isFleeThreat("khong_co_loai_nay")).toBe(false);
+    expect(isFleeThreat("constructor")).toBe(false); // khoá thừa kế từ Object không phải loài quái
+  });
+
+  it("fleeAngle: không có quái thì null; một con phía đông thì chạy về phía tây", () => {
+    expect(fleeAngle(0, 0, [], free)).toBeNull();
+    const a = fleeAngle(0, 0, [{ x: 100, y: 0 }], free)!;
+    expect(Math.cos(a)).toBeCloseTo(-1, 5);
+    expect(Math.sin(a)).toBeCloseTo(0, 5);
+  });
+
+  it("fleeAngle: quái gần nặng hơn quái xa (con ở phía đông cách 50 thắng hai con ở phía tây cách 300)", () => {
+    const a = fleeAngle(
+      0,
+      0,
+      [
+        { x: 50, y: 0 },
+        { x: -300, y: 0 },
+        { x: -300, y: 1 },
+      ],
+      free,
+    )!;
+    expect(Math.cos(a)).toBeLessThan(0); // vẫn chạy về phía tây, ngược con gần
+  });
+
+  it("fleeAngle: hướng ngược bầy bị chặn thì xoay sang hướng thông (không đâm vào tường)", () => {
+    // bầy ở phía đông, tường chặn mọi điểm có x < -10: hướng tây bị chặn nên phải xoay lệch
+    const wall = (px: number, _py: number) => px < -10;
+    const a = fleeAngle(0, 0, [{ x: 100, y: 0 }], wall)!;
+    expect(wall(Math.cos(a) * 56, Math.sin(a) * 56)).toBe(false);
+    expect(Math.abs(Math.sin(a))).toBeGreaterThan(0.5); // đã lệch hẳn khỏi trục đông tây
+  });
+
+  it("fleeAngle: bị chặn mọi hướng thì trả góc gốc (không ném lỗi, không null)", () => {
+    const a = fleeAngle(0, 0, [{ x: 100, y: 0 }], () => true)!;
+    expect(Math.cos(a)).toBeCloseTo(-1, 5);
+  });
+  it("máy chủ thật: bot bị vây khi máu thấp thì RÚT LUI (botFleeStats.entered / frames > 0)", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-flee-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await freePort();
+    assertNotProd(port, "quest-walk-flee-test");
+    await server.listen(port);
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    let roomId = "";
+    let sessionId = "";
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      roomId = rm.roomId;
+      sessionId = rm.sessionId;
+      return rm;
+    };
+    botKitStats.casts = 0;
+    botFleeStats.entered = 0;
+    botFleeStats.frames = 0;
+    let injected = false;
+    let ended = false;
+    const timer = setInterval(() => {
+      const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
+      if (!room) return;
+      if (!injected && botKitStats.casts > 0) {
+        // Bot đang săn: thả năm sói gây hấn quanh bot và hạ khí huyết bot xuống 30 %
+        const w = room.world;
+        const p = w.state.players.get(sessionId);
+        if (!p) return;
+        injected = true;
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          addMonster(w, "lang", p.x + Math.cos(a) * 110, p.y + Math.sin(a) * 110);
+        }
+        p.hp = Math.floor(p.maxHp * 0.3);
+      }
+      if (injected && !ended && botFleeStats.frames > 0) {
+        ended = true;
+        room.broadcast("limbo", {}); // kết thúc lượt chạy ngay khi đã thấy bot rút lui
+      }
+    }, 50);
+    const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
+    let result;
+    try {
+      result = await walkSingleQuest(client, q, { silent: true, timeoutSec: 90 });
+    } finally {
+      clearInterval(timer);
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(injected).toBe(true);
+    expect(botFleeStats.entered).toBeGreaterThan(0);
+    expect(botFleeStats.frames).toBeGreaterThan(0);
+    expect(result.error).toContain("bot_died");
   }, 120_000);
 });

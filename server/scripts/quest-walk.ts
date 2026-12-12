@@ -30,6 +30,7 @@ import {
   LEARNABLE_SKILLS,
   LEARNABLE_SLOTS,
   MONSTER_BY_ID,
+  PLAYER_RADIUS,
   NPC_BY_ID,
   PROTOCOL_VERSION,
   QUESTS,
@@ -42,6 +43,7 @@ import {
   roomNameOf,
   skillCooldownMs,
   skillMpCost,
+  skillReqMet,
   slotOpen,
   stepOf,
   type Equipment,
@@ -103,20 +105,25 @@ export interface BotKit {
 }
 
 /**
- * Bộ chiêu ĐÚNG BẬC cho bot (#1757): bốn chiêu gây sát thương tốt nhất (hệ số công x số tia / hồi chiêu) mà `realm` học được, xếp vào
+ * Bộ chiêu ĐÚNG BẬC cho bot (#1757): bốn chiêu gây sát thương tốt nhất (hệ số công MỘT tia / hồi chiêu) mà (`realm`, `tier`) học được theo `skillReqMet` của máy chủ, xếp vào
  * đúng các ô mở theo cảnh giới (`slotOpen`). Trước đây bot nạp bốn chiêu Luyện Khí cố định, gửi `cast {slot: 1}` (ô 1 là Kiếm chém, máy
  * chủ bỏ qua) và chỉ có ô 2 chạy thật. Số liệu lấy từ `LEARNABLE_SKILLS`, không tự chế.
  */
-export function buildBotKit(realm: number, skills: readonly SkillDef[] = LEARNABLE_SKILLS): BotKit {
+export function buildBotKit(
+  realm: number,
+  tier = 8,
+  skills: readonly SkillDef[] = LEARNABLE_SKILLS,
+): BotKit {
   const cands = skills
     .filter(
-      (d) => d.reqRealm <= realm && d.mult > 0 && BOT_ATTACK_SHAPES.has(d.shape) && d.mpPct <= 0.3,
+      (d) =>
+        skillReqMet(d, realm, tier) &&
+        d.mult > 0 &&
+        BOT_ATTACK_SHAPES.has(d.shape) &&
+        d.mpPct <= 0.3,
     )
-    .map((d) => ({
-      d,
-      score:
-        (d.mult * Math.max(1, d.count ?? 1)) / Math.max(1, skillCooldownMs(d, BOT_SKILL_LEVEL)),
-    }))
+    // Điểm = hệ số công MỘT tia / hồi chiêu: ở tầm bot bấm (>= 100 px) quạt nhiều tia chỉ trúng 1 tia lên một quái (B đo `shapeHits`, #1991)
+    .map((d) => ({ d, score: d.mult / Math.max(1, skillCooldownMs(d, BOT_SKILL_LEVEL)) }))
     .sort((a, b) => b.score - a.score || (a.d.id < b.d.id ? -1 : 1));
   const learned: Record<string, number> = {};
   const slots: string[] = ["", "", "", ""];
@@ -168,6 +175,129 @@ export function pickKitCast(
     return k;
   }
   return null;
+}
+
+/** Một mẫu thể trạng của bot trong lúc săn (lấy mỗi `DEATH_SAMPLE_EVERY_MS`), để báo ĐIỂM GỤC có chứng cứ (#1757 việc 3). */
+export interface DeathSample {
+  at: number;
+  hp: number;
+  maxHp: number;
+  mp: number;
+  maxMp: number;
+  /** Quái còn sống trong `DEATH_FOE_RADIUS` quanh bot lúc lấy mẫu */
+  foes: { kind: string; dist: number }[];
+}
+
+export const DEATH_SAMPLE_EVERY_MS = 500;
+/** Chỉ giữ mẫu trong khoảng này trước lúc gục. */
+export const DEATH_WINDOW_MS = 10_000;
+export const DEATH_FOE_RADIUS = 400;
+
+/** Thêm mẫu vào bộ đệm (thưa theo `DEATH_SAMPLE_EVERY_MS`) và bỏ mẫu cũ hơn `DEATH_WINDOW_MS`. THUẦN theo tham số, sửa tại chỗ `buf`. */
+export function pushDeathSample(buf: DeathSample[], s: DeathSample): void {
+  const last = buf[buf.length - 1];
+  if (last && s.at - last.at < DEATH_SAMPLE_EVERY_MS) return;
+  buf.push(s);
+  while (buf.length > 0 && s.at - buf[0]!.at > DEATH_WINDOW_MS) buf.shift();
+}
+
+/**
+ * Một dòng chứng cứ về điểm gục: khí huyết đầu -> cuối cửa sổ, quái quanh bot lúc cuối (theo loài, gần nhất), linh lực, số lần bấm đan.
+ * Để phân biệt "bot yếu" (đứng giữa bầy, hết linh lực) với "dữ liệu quá khó" (một con đánh gục từ xa). Rỗng thì nói rõ không có mẫu.
+ */
+export function summarizeDeath(
+  samples: readonly DeathSample[],
+  pills: { hp: number; mp: number },
+): string {
+  const first = samples[0];
+  const last = samples[samples.length - 1];
+  if (!first || !last) return "không có mẫu thể trạng (gục ngoài vòng săn)";
+  const secs = (last.at - first.at) / 1000;
+  const byKind = new Map<string, { n: number; near: number }>();
+  for (const f of last.foes) {
+    const e = byKind.get(f.kind) ?? { n: 0, near: Infinity };
+    e.n++;
+    e.near = Math.min(e.near, f.dist);
+    byKind.set(f.kind, e);
+  }
+  const foes =
+    byKind.size === 0
+      ? `không thấy quái trong ${DEATH_FOE_RADIUS} px`
+      : [...byKind.entries()]
+          .sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1))
+          .map(([k, e]) => `${e.n} ${k} (gần nhất ${Math.round(e.near)} px)`)
+          .join(", ");
+  return (
+    `khí huyết ${Math.round(first.hp)} -> ${Math.round(last.hp)}/${Math.round(last.maxHp)} trong ${secs.toFixed(1)} s; ` +
+    `quanh bot (<= ${DEATH_FOE_RADIUS} px): ${foes}; ` +
+    `linh lực ${Math.round(last.mp)}/${Math.round(last.maxMp)}; ` +
+    `đã bấm đan hồi huyết ${pills.hp} lần, đan hồi linh ${pills.mp} lần (lệnh gửi đi, chưa chắc máy chủ nhận hết)`
+  );
+}
+
+/** Rút lui khi nguy (#1757 việc 1): vào khi khí huyết dưới `FLEE_HP_ENTER` mà có quái trong `FLEE_TRIGGER_RADIUS`, hoặc bị vây >= `FLEE_SWARM` con trong `FLEE_SWARM_RADIUS` khi dưới `FLEE_HP_SWARM`. */
+export const FLEE_HP_ENTER = 0.5;
+export const FLEE_HP_SWARM = 0.7;
+/** Hết rút khi khí huyết đã về mức này (đan hồi huyết đã kịp uống) hoặc quái đã ở xa quá `FLEE_CLEAR_RADIUS`. */
+export const FLEE_HP_EXIT = 0.8;
+export const FLEE_TRIGGER_RADIUS = 300;
+export const FLEE_SWARM_RADIUS = 250;
+export const FLEE_SWARM = 4;
+export const FLEE_CLEAR_RADIUS = 380;
+/** Dò vật cản trước mặt (px) khi chọn hướng chạy. */
+const FLEE_PROBE_PX = 56;
+
+/** Đếm bộ đếm của dòng nối rút lui vào vòng săn (như `botKitStats`): lần vào chế độ rút và số khung đã chạy. */
+export const botFleeStats = { entered: 0, frames: 0 };
+
+/** Quái có đáng để bỏ chạy không: chỉ loài biết gây hấn (`aggro > 0`); quái hiền (thỏ...) hoặc loài lạ thì không. */
+export function isFleeThreat(kind: string): boolean {
+  return (MONSTER_BY_ID[kind]?.aggro ?? 0) > 0;
+}
+
+/**
+ * Có nên đang rút lui không. Có độ trễ (`prev`): đã rút thì chỉ dừng khi máu về `FLEE_HP_EXIT` hoặc quái xa quá `FLEE_CLEAR_RADIUS`,
+ * để bot không nhấp nháy giữa đánh và chạy ở mốc máu. `nearestDist` = quái gần nhất (Infinity nếu không có), `swarmCount` = số quái trong
+ * `FLEE_SWARM_RADIUS`. THUẦN.
+ */
+export function decideFlee(
+  prev: boolean,
+  hpRatio: number,
+  nearestDist: number,
+  swarmCount: number,
+): boolean {
+  if (prev) return hpRatio < FLEE_HP_EXIT && nearestDist <= FLEE_CLEAR_RADIUS;
+  if (hpRatio < FLEE_HP_ENTER && nearestDist <= FLEE_TRIGGER_RADIUS) return true;
+  return swarmCount >= FLEE_SWARM && hpRatio < FLEE_HP_SWARM;
+}
+
+/**
+ * Góc (rad) để chạy khỏi bầy: ngược hướng tổng các vector từ quái tới bot, quái càng gần càng nặng (1 / khoảng cách bình phương); nếu
+ * phía đó có vật cản (`blocked` ở `FLEE_PROBE_PX` trước mặt) thì xoay dần 45 độ mỗi bên tới khi thông. Không có quái thì `null`.
+ * Người chơi chạy 150 + 8 x cảnh giới (tối đa 198) px/giây so với quái 150-175: chạy thẳng thoát dần được. THUẦN theo `blocked`.
+ */
+export function fleeAngle(
+  x: number,
+  y: number,
+  foes: readonly { x: number; y: number }[],
+  blocked: (px: number, py: number) => boolean,
+): number | null {
+  let vx = 0;
+  let vy = 0;
+  for (const f of foes) {
+    const dx = x - f.x;
+    const dy = y - f.y;
+    const d2 = Math.max(1, dx * dx + dy * dy);
+    vx += dx / d2;
+    vy += dy / d2;
+  }
+  if (foes.length === 0) return null;
+  const base = vx === 0 && vy === 0 ? 0 : Math.atan2(vy, vx);
+  for (const k of [0, 1, -1, 2, -2, 3, -3]) {
+    const a = base + (k * Math.PI) / 4;
+    if (!blocked(x + Math.cos(a) * FLEE_PROBE_PX, y + Math.sin(a) * FLEE_PROBE_PX)) return a;
+  }
+  return base;
 }
 
 /** Trang bị đầy đủ nhất 6 ô cho bot theo cảnh giới yêu cầu để đủ sức làm các nhiệm vụ nguy hiểm */
@@ -1115,7 +1245,7 @@ export async function walkSingleQuest(
   invSlots[2] = { itemId: manaPillId, qty: 99 };
 
   // Sổ chiêu thức nạp sẵn đúng bậc (bốn chiêu tốt nhất học được ở cảnh giới này, xếp vào các ô đã mở)
-  const kit = buildBotKit(realm);
+  const kit = buildBotKit(realm, tier);
   const skillBook: SkillBook = kit.book;
   const kitReadyAt = new Map<number, number>();
 
@@ -1146,6 +1276,9 @@ export async function walkSingleQuest(
   let invMsg: Inventory = invSlots;
   let lastToast: string = "";
   let abortReason: string | null = null;
+  const deathSamples: DeathSample[] = [];
+  const pillsUsed = { hp: 0, mp: 0 };
+  const deathNote = () => ` | điểm gục: ${summarizeDeath(deathSamples, pillsUsed)}`;
   let currentStepDesc = "Khởi tạo bot";
   let isPlannedTravel = false;
 
@@ -1184,7 +1317,7 @@ export async function walkSingleQuest(
         if (t?.text) lastToast = t.text;
       });
       r.onMessage("limbo", (_msg: any) => {
-        const reason = `bot_died: Bot gục ngã (nhận tin limbo) tại bản đồ '${currentMapId}' trong bước [${currentStepDesc}]`;
+        const reason = `bot_died: Bot gục ngã (nhận tin limbo) tại bản đồ '${currentMapId}' trong bước [${currentStepDesc}]${deathNote()}`;
         log(`[ABORT] ${reason}`);
         if (!abortReason) abortReason = reason;
       });
@@ -1351,6 +1484,7 @@ export async function walkSingleQuest(
       let nextManaAt = 0;
       let nextAttackAt = 0;
       let nextSwordAt = 0;
+      let fleeing = false;
       // Bấm một chiêu của bộ chiêu đúng bậc (xem `buildBotKit`): ô nào hết hồi chiêu, quái trong tầm, đủ linh lực
       const castKit = (
         site: keyof typeof botKitStats.sites,
@@ -1395,7 +1529,7 @@ export async function walkSingleQuest(
         const me = room!.state.players?.get(room!.sessionId);
         if (!me || me.hp <= 0) {
           if (me && me.hp <= 0 && !abortReason) {
-            abortReason = `bot_died: Khí huyết bot cạn kiệt (HP <= 0) tại bản đồ '${currentMapId}' trong bước [${currentStepDesc}]`;
+            abortReason = `bot_died: Khí huyết bot cạn kiệt (HP <= 0) tại bản đồ '${currentMapId}' trong bước [${currentStepDesc}]${deathNote()}`;
           }
           checkAbort();
           await new Promise((res) => setTimeout(res, 50));
@@ -1409,20 +1543,72 @@ export async function walkSingleQuest(
           lastStatusLog = Date.now();
         }
 
+        // Quái còn sống quanh bot (dùng cho mẫu điểm gục và cho quyết định rút lui)
+        const foeList: { kind: string; dist: number; x: number; y: number }[] = [];
+        room!.state.monsters?.forEach((m: any) => {
+          if (!m || m.hp <= 0) return;
+          const d = Math.hypot(m.x - me.x, m.y - me.y);
+          if (d <= DEATH_FOE_RADIUS)
+            foeList.push({ kind: String(m.kind), dist: d, x: m.x, y: m.y });
+        });
+        // Mẫu thể trạng cho báo điểm gục (thưa 500 ms, giữ 10 s cuối)
+        pushDeathSample(deathSamples, {
+          at: Date.now(),
+          hp: me.hp,
+          maxHp: me.maxHp,
+          mp: me.mp,
+          maxMp: me.maxMp,
+          foes: foeList.map((f) => ({ kind: f.kind, dist: f.dist })),
+        });
+
         // Tự cắn đan hồi máu / hồi mana (2 loại đan hồi máu độc lập, cooldown server ~1.2s)
         if (me.hp < me.maxHp * 0.85) {
           if (Date.now() >= nextPillAt) {
             room!.send("useItem", { slot: 0 });
+            pillsUsed.hp++;
             nextPillAt = Date.now() + 1500;
           }
           if (me.hp < me.maxHp * 0.6 && Date.now() >= nextSmallPillAt) {
             room!.send("useItem", { slot: 1 });
+            pillsUsed.hp++;
             nextSmallPillAt = Date.now() + 1500;
           }
         }
         if (me.mp < me.maxMp * 0.5 && Date.now() >= nextManaAt) {
           room!.send("useItem", { slot: 2 });
+          pillsUsed.mp++;
           nextManaAt = Date.now() + 1500;
+        }
+
+        // Rút lui khi nguy: chạy khỏi bầy trong lúc đan hồi huyết kịp uống, rồi quay lại đánh khi máu đã về
+        {
+          // Chỉ quái biết gây hấn (aggro > 0) là mối đe doạ: quái hiền (thỏ...) đứng cạnh không làm bot bỏ chạy
+          const threats = foeList.filter((f) => isFleeThreat(f.kind));
+          let nearest = Infinity;
+          let swarm = 0;
+          for (const f of threats) {
+            if (f.dist < nearest) nearest = f.dist;
+            if (f.dist <= FLEE_SWARM_RADIUS) swarm++;
+          }
+          const now = decideFlee(fleeing, me.hp / me.maxHp, nearest, swarm);
+          if (now && !fleeing) {
+            botFleeStats.entered++;
+            log(
+              `[FLEE] Rút lui: khí huyết ${Math.round(me.hp)}/${Math.round(me.maxHp)}, ${swarm} quái trong ${FLEE_SWARM_RADIUS} px, gần nhất ${Math.round(nearest)} px`,
+            );
+          }
+          fleeing = now;
+          if (fleeing) {
+            const ang = fleeAngle(me.x, me.y, threats, (px, py) =>
+              mapObj.circleBlocked(px, py, PLAYER_RADIUS),
+            );
+            if (ang !== null) {
+              room!.send("input", { seq: ++seq, dx: Math.cos(ang), dy: Math.sin(ang) });
+              botFleeStats.frames++;
+              await new Promise((res) => setTimeout(res, 50));
+              continue;
+            }
+          }
         }
 
         // Kiểm tra điều kiện hoàn thành
