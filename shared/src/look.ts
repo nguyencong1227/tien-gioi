@@ -12,7 +12,6 @@ import {
   cosmeticAt,
   cosmeticAvailable,
   cosmeticFitsGender,
-  COSMETIC_CODE_MAX,
   type CosmeticDef,
   type CosmeticSlot,
 } from "./cosmetics";
@@ -233,7 +232,6 @@ export function sanitizeLook(raw: unknown, ctx: SanitizeLookCtx): Look {
       if (!REQUIRED_CODE_KEYS.has(k)) out[k] = 0;
       continue;
     }
-    if (v > COSMETIC_CODE_MAX) continue;
     const def = cosmeticAt(k as CosmeticSlot, v, table);
     if (!def) continue;
     const ok =

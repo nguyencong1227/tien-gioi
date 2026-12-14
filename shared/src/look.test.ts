@@ -430,6 +430,32 @@ describe("sanitizeLook: chế độ tiệm tóc (salon) và tạo nhân vật (c
     expect(sanitizeLook({ hair: 2 }, ctx("create", { gender: "nu" })).hair).toBe(1);
   });
 
+  it("tạo nhân vật: mục khởi đầu ĐÃ GỠ không chọn mới được (mã vẫn chiếm chỗ, không ai nhận thêm)", () => {
+    const old: CosmeticDef = {
+      id: "face_old",
+      slot: "face",
+      code: 4,
+      name: "Mặt cũ",
+      desc: "Mặt khởi đầu đã gỡ.",
+      for: "chung",
+      source: { kind: "start" },
+      retired: true,
+    };
+    const table = [...TABLE, old];
+    const prev = defaultLook("nam", table);
+    expect(
+      sanitizeLook({ face: 4 }, { gender: "nam", owned: NONE, prev, mode: "create", table }).face,
+    ).toBe(prev.face);
+    // người ĐANG đeo mặt đã gỡ (hồ sơ cũ) vẫn giữ được khi đổi ô khác
+    const wearing = { ...prev, face: 4 };
+    expect(
+      sanitizeLook(
+        { skin: 3 },
+        { gender: "nam", owned: NONE, prev: wearing, mode: "create", table },
+      ),
+    ).toMatchObject({ face: 4, skin: 3 });
+  });
+
   it("chuỗi công khai cũng được nhận như đối tượng", () => {
     const want = { ...defaultLook("nam", TABLE), skin: 4, outfit: 1 };
     expect(sanitizeLook(encodeLook(want), ctx("create"))).toEqual(want);
