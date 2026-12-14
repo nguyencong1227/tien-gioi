@@ -19,6 +19,7 @@ import {
 } from "@tien-gioi/shared";
 import type { WorldRoom as WorldRoomT } from "./WorldRoom";
 import type { WorldState } from "../schema";
+import type { World } from "../world";
 import { loadPlayer, savePlayer } from "../store";
 import { listenWithRetry } from "../test-port";
 
@@ -275,7 +276,7 @@ describe("ngoại hình theo lớp ở phòng thật (bảng thật: mặt + tó
   it("lookSet với bảng thử: áo khởi đầu mặc được (đồng bộ cho người khác + lưu hồ sơ), áo bán chỉ khi có trong kho", async () => {
     const name = newName();
     const room = await join(name);
-    const world = serverRoom(room).world;
+    const world = (serverRoom(room) as unknown as { world: World }).world; // `world` là riêng tư của phòng: chỉ test được thò vào
     world.cosmetics = TABLE;
     const b = await join(newName());
     room.send(LOOK_MSG.set, { look: encodeLook({ ...defaultLook("nam", TABLE), outfit: 1 }) });
