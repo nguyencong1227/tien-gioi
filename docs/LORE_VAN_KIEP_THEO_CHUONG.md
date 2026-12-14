@@ -59,9 +59,42 @@ Nguồn: `~/TT/van-kiep-tu-tien-clone/site/assets/content-ClG6Ha-i.json`, khoá 
 
 ## Phần B — Theo chương (địa danh / nhân vật / sự kiện / quái / chặn đường)
 
-> **Trạng thái: đang làm.** Phần A (toàn bộ lore) đã đủ. Phần B dựng bảng cho từng chương 5–8 theo khung `docs/COT_TRUYEN.md` mục 6, mỗi dòng ghi khoá nguồn tra lại được; chương 9–10 để lượt sau. Chưa điền — sẽ bổ sung các bảng dưới đây khi khai thác `dia-danh.json`, `/content/enemies/*`, `/content/encounters/*`, `/content/npc/*`.
+> **Trạng thái:** Phần A (toàn bộ lore) ✓. **Chương 5 (Lang Hoang) ✓.** Còn chương 6, 7, 8 (để các lượt sau); chương 9–10 để cuối. Mỗi dòng ghi khoá nguồn tra lại được trong bản sao; khai thác `dia-danh.json`, `/content/enemies/*`, `/content/encounters/*`, `/content/npc/*`. Nhân vật cốt truyện (không có trong nguồn VKTT) ghi rõ, do E/D đặt theo `docs/TU_DIEN_TIEN_GIOI.md`.
 
-<!-- B-5 -->
+### Chương 5 — Lang Hoang (Hóa Thần)
+
+Nguồn COT_TRUYEN: `docs/COT_TRUYEN.md` mục 6.1. Trạm `townName` **Tuyết Đao Quan**, vùng hoang `wildName` **Lang Hoang**.
+
+| Loại | Tên | Khoá nguồn | Tóm tắt (viết lại) | Dùng cho |
+| --- | --- | --- | --- | --- |
+| địa danh (hoang) | Lang Hoang | `site/data/dia-danh.json` + `yeu:4` | Lãnh địa hoang của Lang tộc (`toc=lang`, `the_luc=yeu`, `cap_nen` 3,8). | `wildName` bản đồ chương 5. |
+| địa danh (trạm) | Tuyết Đao Quan | `site/data/dia-danh.json` + `quan_ai:3` | ải quan của Lương Quốc (`the_luc=luong`, `cap_nen` 2) — cổng vào chương. | `townName` trạm an toàn chương 5. |
+| địa danh (hang) | Huyết Lang Động | `site/data/dia-danh.json` + `azgaar:marker:50` | hang của Lang tộc (`loai=bi_canh`, `toc=lang`, `cap_nen` 4,7). | bước nhiệm vụ "theo mùi máu lên Huyết Lang Động". |
+| địa danh (lãnh địa) | Lang Lĩnh | `site/data/dia-danh.json` + `yeu:28` | lãnh địa lớn của Lang tộc (`cap_nen` 4,3). | bối cảnh nền / mốc truyện. |
+| địa danh (sào huyệt) | Lang Sào | `site/data/dia-danh.json` + `yeu:4:sao:351` | sào huyệt Lang tộc (`loai=sao_huyet`, `cap_nen` 5). | điểm cuối / trùm nhỏ. |
+| quái | Dã Lang | `/content/enemies/yeu_thu/tay_tho.yaml` + `enemy.da_lang` | sói hoang, `canh_gioi` 0 (mở đầu). | quái thường lớp 1. |
+| quái | Xích Diễm Lang | `/content/enemies/yeu_thu/tay_tho.yaml` + `enemy.xich_diem_lang` | sói lửa, `canh_gioi` 1. | quái thường. |
+| quái | Hắc Phong Lang | `/content/enemies/yeu_thu/tay_tho.yaml` + `enemy.hac_phong_lang` | lông đen như than, chạy ngược gió không nghe tiếng, `canh_gioi` 2. | quái thường. |
+| quái | Huyết Nguyệt Lang | `/content/enemies/yeu_thu/tay_tho.yaml` + `enemy.huyet_nguyet_lang` | trán có vệt trăng đỏ như vết dao, đàn sói theo mùi, `canh_gioi` 3. | quái thường. |
+| quái | Nguyệt Ảnh Lang | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` + `enemy.nguyet_anh_lang` | sói bóng trăng, `canh_gioi` 3. | quái thường. |
+| quái | Ngân Nguyệt Lang | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` + `enemy.ngan_nguyet_lang` | `canh_gioi` 4. | quái thường. |
+| quái | Thương Nguyệt Lang | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` + `enemy.thuong_nguyet_lang` | `canh_gioi` 5. | quái thường. |
+| trùm sinh sẵn | Lang Vương | `/content/enemies/yeu_thu/tay_tho.yaml` + `enemy.yeu_vuong` | thủ lĩnh Lang Lĩnh, thân cao bằng gian nhà, lông bạc, `canh_gioi` 4. | trùm sinh sẵn. |
+| trùm chương | Thiên Lang Vương | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` + `enemy.thien_lang_vuong` | `canh_gioi` 5 — chúa tể Lang tộc. | trùm chương 5 (theo `bosses.ts`, mục 42). |
+| chặn đường | Bắt sơn tặc | `/content/encounters/treo_thuong/bat_cuop.yaml` + `ev.tt_bat_cuop` | cảnh gặp sơn tặc (mã tặc) chặn đường. | cảnh chặn đường khu quan ải. |
+| chặn đường | Đạo phỉ chiếm mạch | `/content/encounters/treo_thuong/bat_cuop.yaml` + `ev.tt_bat_cuop_linh_mach` | đạo phỉ chiếm linh mạch. | cảnh phụ. |
+| chặn đường | Diệt ma tu | `/content/encounters/treo_thuong/ta_dao.yaml` + `ev.tt_ma_tu` | diệt ma tu (ma tu hút máu). | cảnh chặn đường. |
+| chặn đường | Thi tu đào mộ | `/content/encounters/treo_thuong/ta_dao.yaml` + `ev.tt_thi_tu_dao_mo` | thi tu đào mộ. | cảnh phụ. |
+| chặn đường | Phí qua ải | `/content/encounters/dia_diem/quan_ai.yaml` + `ev.qa_phi_qua_ai` | phí qua ải ở Tuyết Đao Quan. | việc phụ trạm ải. |
+| chặn đường | Lính ải sách nhiễu | `/content/encounters/dia_diem/quan_ai.yaml` + `ev.qa_linh_ai_sach_nhieu` | lính ải sách nhiễu người qua. | việc phụ. |
+| chặn đường | Phục binh trên ải | `/content/encounters/dia_diem/quan_ai.yaml` + `ev.tn_quan_ai_phuc_binh` | phục binh mai phục trên ải. | cảnh chặn đường. |
+| lore | Đàn lang con mất tích | `/content/world/lore.yaml` + `lore.huyet_luong_du_thu_trieu` | xem Phần A — động cơ thú triều, đường máu về phía quan ải. | móc nhiệm vụ chính. |
+| lore | Huyết Lương chi biến | `/content/world/lore.yaml` + `lore.huyet_luong_chinh_su` | xem Phần A — thú triều tràn khỏi Lang Lĩnh. | bối cảnh. |
+| nhân vật | Đoan Mộc Thu | COT_TRUYEN.md 6.1 (KHÔNG có trong nguồn VKTT) | "người xem cờ" gặp ở Tuyết Đao Quan. | NPC nhiệm vụ chính — E/D đặt theo `docs/TU_DIEN_TIEN_GIOI.md`. |
+| nhân vật | Lạc Thanh Sơn | COT_TRUYEN.md 6.1 (KHÔNG có trong nguồn VKTT) | dạy "gánh thử một lần". | NPC nhiệm vụ chính. |
+
+Ghi chú chương 5: `cap_nen` trong `dia-danh.json` cho độ khó tăng dần (Tuyết Đao Quan 2 → Lang Hoang 3,8 → Lang Lĩnh 4,3 → Huyết Lang Động 4,7 → Lang Sào 5); `canh_gioi` trong `enemies` là thang cảnh giới riêng của VKTT, Dev D ánh xạ sang cảnh giới Tiên Giới theo khung cân bằng. **Liệt Dương Tông** (cổng đích cuối chương, dẫn sang chương 6) lấy theo COT_TRUYEN, chưa tìm thấy tên trong nguồn VKTT — E/D xác nhận lại.
+
 <!-- B-6 -->
 <!-- B-7 -->
 <!-- B-8 -->
