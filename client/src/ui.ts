@@ -53,15 +53,7 @@ import {
   sellPrice,
   SHOP_BY_NPC,
   type WalletMsg,
-  UNLOCKS,
-  ORIGINS,
-  DEFAULT_ORIGIN,
-  ORIGIN_BUY_PREFIX,
-  levelOf,
   type SkillSlot,
-  keepSlotsOf,
-  engraveSlotsOf,
-  nextCost,
   type LimboMsg,
   type RebirthChoice,
   type SoulView,
@@ -87,7 +79,6 @@ import {
   type SectVaultView,
   type SectVaultDepositMsg,
   type SectVaultWithdrawMsg,
-  SECT_VAULT_SLOTS,
   canSect,
   SECT_CREATE_COST,
   cleanSectName,
@@ -103,6 +94,7 @@ import {
   type AmbushChooseMsg,
   type AmbushFleeMsg,
   type AmbushSeenMsg,
+  type FinalChoiceId,
 } from "@tien-gioi/shared";
 import {
   arenaHudView,
@@ -128,7 +120,7 @@ import {
   type AmbushDialog,
 } from "./ambush-view";
 import { REFRESH_NOTE, asBoardId, boardView, sanitizeBoardsMsg } from "./board-view";
-import { chatSpeaker } from "./chat-view";
+import { chatPlaceholderText, chatSpeaker } from "./chat-view";
 import {
   AskGate,
   achievementsView,
@@ -180,32 +172,6 @@ import {
   sectConfirmText,
   type SectConfirmKind,
 } from "./sect";
-import {
-  clampQty,
-  depositBlock,
-  drawPerDayOptions,
-  drawSummary,
-  maxDepositQty,
-  maxWithdrawQty,
-  planDeposit,
-  planStillValid,
-  planWithdraw,
-  sanitizeVaultView,
-  vaultBlockText,
-  vaultLogLine,
-  withdrawBlock,
-  type VaultPlan,
-  vaultLockedNote,
-} from "./sect-vault";
-import {
-  depositPreviewText,
-  hallLeaveWarning,
-  hallRefreshDelayMs,
-  hallShopRows,
-  sanitizeHallView,
-  shopBuyPreviewText,
-} from "./sect-hall";
-import { renderHall, updateHallCountdown, type HallUiState } from "./sect-hall-ui";
 import { canAffordFee, feeChipText, recipeFee } from "./forge-fee";
 import { perfRttText } from "./net-latency";
 import {
@@ -252,30 +218,16 @@ import {
   tabByKey,
   type SocialTabId,
 } from "./social-tabs";
+import { primaryKeyLabel } from "./keybinds";
+import { createPanelRunner, loadUiPanels, peekUiPanels, uiPanelsLoader } from "./panels-loader";
 import {
-  ACTION_BY_ID,
-  FIXED_KEYS,
-  getKeymap,
-  onKeymapChange,
-  primaryKeyLabel,
-  rebind,
-  resetKeymap,
-  type ActionId,
-} from "./keybinds";
-import { captureOutcome, keysScreenModel } from "./keys-screen";
+  INITIAL_FINAL_CHOICE_FLOW,
+  parseFinalChoiceState,
+  stepFinalChoice,
+} from "./final-choice-flow";
+import type { SectTabsDeps } from "./panels/sect-tabs";
+import type { LimboDeps } from "./panels/limbo";
 import { elementColor } from "./skill-bar";
-import { readableOn } from "./contrast";
-import {
-  clampEngrave,
-  effectiveEngrave,
-  engraveEmptyText,
-  engraveHint,
-  engraveItem,
-  engraveToSend,
-  toggleEngrave,
-  ENGRAVE_CHECKED_BG,
-} from "./engrave";
-import { isRebirthRefusal, safeRebirthChoice } from "./rebirth-choice";
 import { LEAVE_BUTTONS, pickPromptButton, pickVisible, type PromptAnswer } from "./prompts";
 import { dirOfArrowKey, moveFocus, ownsArrowKeys, withFocusKept } from "./panel-nav";
 import { skillIconSvg } from "./skill-icon";
@@ -306,7 +258,8 @@ import {
 import type { MasteryView } from "./skill-mastery";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
-import { optionTag, skipHintText } from "./dialog-opt";
+import { optionTag, skipHintText, skipTitleText, tapVerb } from "./dialog-opt";
+import { partyInviteState } from "./party-invite";
 import {
   dropConfirmText,
   dropStillValid,
@@ -316,16 +269,12 @@ import {
   type DropPlan,
 } from "./inv-drop";
 import {
-  inConfirmGuard,
-  rebirthPlan,
   sectCreatePlan,
   sectCreateStillValid,
   sectDepositPlan,
   sectDepositStillValid,
   sellPlan,
   sellStillValid,
-  unlockPlan,
-  unlockStillValid,
   type ConfirmSpec,
 } from "./act-confirm";
 import { PREFER_TARGET_STORAGE_KEY, parsePreferTarget } from "./aim-order";
@@ -333,12 +282,14 @@ import {
   AIM_MODE_LABEL,
   AIM_MODE_STORAGE_KEY,
   DEFAULT_AIM_MODE,
+  aimManualOptionLabel,
   parseAimMode,
   type AimMode,
 } from "./auto-target";
 import { craftButtonText, craftFeeHint, craftSubtitle, craftTitle } from "./craft-ui";
 import {
   CHAT_PREF_KEY,
+  DUNGEON_HUD_PREF_KEY,
   MAP_LEGEND_PREF_KEY,
   MINIMAP_PREF_KEY,
   PARTY_PREF_KEY,
@@ -378,6 +329,11 @@ import { renderPrivateCredits } from "./private-credits";
 import { describeStep, renderQuestTrackerView } from "./ui-quest-tracker";
 import { createQtyStepper, type QtyStepper } from "./qty-stepper";
 import { buyQtyMax, sellQtyMax } from "./shop-qty";
+import { createTapDedupe } from "./tap-dedupe";
+import { installHideGhostClick } from "./hide-ghost-click";
+import { createConfirmGuard } from "./confirm-guard";
+import { syncMuteButtonPressed } from "./mute-button";
+import { setGdIcon, setGdText } from "./gd-icon";
 
 // `fmt` từng được xuất từ đây (test `sect.test.ts` nhập động): giữ tên xuất cũ sau khi chuyển sang `ui-util.ts`.
 export { fmt };
@@ -459,6 +415,8 @@ export interface UiCallbacks {
    */
   onAmbushSeen?: (msg: AmbushSeenMsg) => boolean;
   onAmbushChoose?: (msg: AmbushChooseMsg) => boolean;
+  /** Ba lựa chọn cuối của truyện (#1703 lát 10-E): gửi `finalChoice { choice }`; `true` CHỈ khi tin thật sự đã gửi (đang nối lại thì `false`). */
+  onFinalChoice?: (choice: FinalChoiceId) => boolean;
   /** Bỏ chạy giữa trận ở đấu trường (`ambushFlee { choice }`, CD7 bước 3); `true` CHỈ khi tin thật sự đã gửi. */
   onAmbushFlee?: (msg: AmbushFleeMsg) => boolean;
   /** Bảng Xã hội, tab Thành tựu (M9.8): xin sổ thành tựu (máy chủ trả tin `achievements`) / đeo hoặc gỡ danh hiệu (`null` = gỡ; máy chủ LUÔN trả lại `achievements`) */
@@ -800,7 +758,7 @@ function pickAmbush(choice: unknown): void {
   const r = chooseAmbush(d, choice, performance.now());
   // như `pickFlee`: tin trả lời đến đồng bộ (máy chủ giả: đổi phòng đóng hộp thoại ngay) thì KHÔNG ghi đè trạng thái mới bằng bản cũ
   if (r.send !== null && callbacks?.onAmbushChoose?.(r.send) === true && ambushDlg === d)
-    ambushDlg = r.dialog;
+    ambushDlg = r.dialog; // ngoại-lệ-talk-dialog: `dialog` của hộp thoại phục kích, KHÔNG phải `NpcDef.dialog` (client/build/strip-server-text.test.ts)
   renderAmbush();
 }
 
@@ -1405,41 +1363,9 @@ function renderAch() {
   });
 }
 
-// ---- Nội vụ tông môn (M8.6, #843) ----
-/** Ảnh chụp "Nội vụ" MỚI NHẤT đã làm sạch + đồng hồ máy khách lúc nhận (để đếm ngược theo giờ máy chủ); `null` = chưa có. */
-let sectHall: { view: NonNullable<ReturnType<typeof sanitizeHallView>>; at: number } | null = null;
-/** Thao tác đang chờ máy chủ trả lời (khoá nút): `quest:<id>` / `shop:<itemId>`; mở khoá khi có ảnh chụp mới / toast / hết `HALL_BUSY_MS`. */
-const hallBusy = new Set<string>();
-/** Trạng thái mở / thu của các nhóm cửa hàng tông môn do người chơi đổi (khác mặc định); xoá khi rời / hết tông môn */
-const hallGroupOpen = new Map<string, boolean>();
-/** Khung "mua nhiều" của cửa hàng tông (ô số lượng dùng chung): hàng đang mở và MỘT ô số lượng dùng lại cho mọi hàng (`setQty` / `setMax` mỗi lần mở) */
-let hallBuyOpen: string | null = null;
-let hallBuyStepper: QtyStepper | null = null;
-let hallBusyTimer: ReturnType<typeof setTimeout> | null = null;
-const HALL_BUSY_MS = 5000;
-/** Đồng hồ đếm ngược của tab Nội vụ (mỗi giây, chỉ chạy khi tab đang xem) và mốc đặt lại đã xin ảnh chụp mới (mỗi mốc xin MỘT lần). */
-let hallClock: ReturnType<typeof setInterval> | null = null;
-let hallRefreshedFor = 0;
-/** Hẹn giờ NỀN (một lần, kể cả khi tab Nội vụ đóng): qua mốc đặt lại thì xin ảnh chụp mới để máy chủ gỡ nhiệm vụ tông quá ngày (`hallRefreshDelayMs`). */
-let hallResetTimer: ReturnType<typeof setTimeout> | null = null;
-// ---- Kho đồ tông môn (mục 27, K4, #788) ----
-/** Ảnh chụp kho đồ MỚI NHẤT máy chủ gửi (đã làm sạch); `null` = chưa có / không còn tông môn. */
-let sectVault: SectVaultView | null = null;
-/** Ô đang chọn: từ kho (rút) hoặc từ túi (góp). Chỉ bấm / chạm / bàn phím mới chọn, rê chuột KHÔNG chọn (mục 24, `inv-select.test.ts`). */
-let vaultSel: { from: "vault" | "bag"; index: number } | null = null;
-let vaultQty = 1;
-/** Ô nhập số lượng dùng chung (qty-stepper.ts, mục 47) của kho đồ tông môn, và của hai ô Linh thạch ở tab Quỹ; gắn một lần ở `setup` */
-let vaultStepper: QtyStepper | null = null;
+/** Hai ô nhập Linh thạch của tab Quỹ (qty-stepper.ts, mục 47), gắn một lần ở `init`. Trạng thái của hai tab Kho đồ / Nội vụ nằm ở `panels/sect-tabs.ts` (nạp lười, #1702 P2 PR 2). */
 let depositStepper: QtyStepper | null = null;
 let withdrawStepper: QtyStepper | null = null;
-/** Đang vẽ lại tab Kho đồ: `onChange` của ô số lượng bắn trong lúc `setMax` thì không vẽ lại lồng nhau */
-let vaultRendering = false;
-/** Đang chờ máy chủ trả lời một thao tác kho đồ (mỗi người một thao tác tại một thời điểm): khoá nút tới khi có ảnh chụp mới / toast / hết `VAULT_BUSY_MS`. */
-let vaultBusy = false;
-let vaultBusyTimer: ReturnType<typeof setTimeout> | null = null;
-const VAULT_BUSY_MS = 5000;
-const vaultSlotEls: HTMLButtonElement[] = [];
-const vaultBagEls: HTMLButtonElement[] = [];
 let currentSectInvite: SectInvitedMsg | null = null;
 let sectInviteInterval: number | null = null;
 let sectConfirmAction: (() => void) | null = null;
@@ -1453,7 +1379,7 @@ function askSectConfirm(kind: SectConfirmKind, name: string, onOk: () => void) {
   const { text, ok } = sectConfirmText(
     kind,
     name,
-    kind === "leave" ? hallLeaveWarning(sectHall?.view ?? null) : "",
+    kind === "leave" ? (peekUiPanels()?.sectTabs.leaveWarning() ?? "") : "",
   );
   sectConfirmAction = onOk;
   $("sect-action-confirm-text").textContent = text;
@@ -1540,7 +1466,8 @@ function renderPartyPanel() {
     if (m.name === partyData.leader) {
       const leaderIcon = document.createElement("span");
       leaderIcon.className = "pmem-leader-icon";
-      leaderIcon.textContent = "👑";
+      // hình là thứ duy nhất báo "đội trưởng" (title không tới được trình đọc màn hình trên span): hình mang nhãn
+      setGdIcon(leaderIcon, "vuong-mien", true);
       leaderIcon.title = "Đội trưởng";
       nameWrap.append(leaderIcon);
     }
@@ -1755,27 +1682,38 @@ function selectSlot(i: number) {
 // ---------- Hộp xác nhận DÙNG CHUNG (issue #779, docs/RA_SOAT_THAO_TAC.md) ----------
 let actConfirmAction: (() => void) | null = null;
 let actConfirmOpener: HTMLElement | null = null;
-let actConfirmOpenedAt = -Infinity;
+/** Chống click ma của hộp xác nhận dùng chung: GHÉP CẶP với cú chạm mở / đóng hộp (nhấn giữ lâu thì `click` của lần nhả vẫn bị bỏ), cửa sổ 450 ms làm cận dưới (confirm-guard.ts). */
+const actGuard = createConfirmGuard();
 /** Hộp đang mở do nút Bán ở cửa hàng: cửa hàng đóng (đi xa NPC, Esc...) thì hộp đóng theo, không bán vào chỗ không còn mở. */
 let actConfirmFromShop = false;
 /** Hộp đang mở do biểu mẫu Lập / Nộp của bảng Tông môn: bảng đóng (Esc, bị trục xuất, đổi cảnh) thì hộp đóng theo, không lập / nộp vào chỗ không còn mở. */
 let actConfirmFromSect = false;
-/** Lúc hộp xác nhận đóng gần nhất (ms, `performance.now`). Hộp đóng ngay ở `pointerdown`, nên `click` do trình duyệt tạo sau khi nhả ngón rơi xuống nút ở DƯỚI hộp (nút Bán): bỏ qua `click` trong cửa sổ chống click ma. */
-let actConfirmClosedAt = -1e12;
+/**
+ * Chống click ma của ô xác nhận GIẢI TÁN tông môn (cùng cơ chế `confirm-guard.ts` với hộp xác nhận chung và hộp vứt): ô hiện NGAY CHỖ nút "Giải tán tông môn" vừa chạm
+ * (`bindTap` chạy ở `pointerdown`), nên `click` do trình duyệt tạo sau khi nhả ngón rơi vào phần tử MỚI dưới ngón: ở điện thoại nằm ngang thấp (568x320) rơi đúng nút Huỷ
+ * (hộp biến mất ngay), và nếu bố cục khác đi thì có thể rơi vào "Xác nhận giải tán" làm giải tán luôn mà chưa kịp đọc. Nút bên dưới ô (sau khi Huỷ) cũng bỏ click đó.
+ */
+const disbandGuard = createConfirmGuard();
 
 /**
  * `click` "ma" (chuột / chạm: `detail > 0`) ngay sau khi hộp xác nhận vừa đóng, rơi xuống nút bên dưới hộp. Thao tác bằng BÀN PHÍM (Enter / Cách: `detail === 0`) hoặc lập trình thì không
  * phải click ma, không chặn (người dùng bàn phím xác nhận bằng Y rồi bấm Enter ngay phải được).
  */
 function ghostClick(e: MouseEvent): boolean {
-  return e.detail > 0 && inConfirmGuard(actConfirmClosedAt, performance.now());
+  // MỘT sự kiện có thể qua nhiều bộ xử lý đều hỏi `ghostClick` (nút bên dưới + bộ chặn chung): `ignoreAfterClose` tiêu khoản nợ ở lần hỏi đầu nên nhớ kết quả theo sự kiện
+  if (e === ghostMemoEvent) return ghostMemoResult;
+  ghostMemoEvent = e;
+  ghostMemoResult = e.detail > 0 && actGuard.ignoreAfterClose(performance.now());
+  return ghostMemoResult;
 }
+let ghostMemoEvent: MouseEvent | null = null;
+let ghostMemoResult = false;
 
 /** Mở hộp xác nhận: nêu hậu quả bằng chữ; "Giữ lại" được focus; `onOk` chỉ chạy khi bấm xác nhận SAU cửa sổ chống click ma. */
 function askActConfirm(spec: ConfirmSpec, onOk: () => void, opener: HTMLElement | null) {
   actConfirmAction = onOk;
   actConfirmOpener = opener;
-  actConfirmOpenedAt = performance.now();
+  actGuard.open(performance.now());
   $("act-confirm-text").textContent = spec.text;
   const warn = $("act-confirm-warn");
   warn.textContent = spec.warn ?? "";
@@ -1794,7 +1732,7 @@ function closeActConfirm(refocus = true): boolean {
   actConfirmAction = null;
   actConfirmFromShop = false;
   actConfirmFromSect = false;
-  actConfirmClosedAt = performance.now();
+  actGuard.closed(performance.now());
   const back = actConfirmOpener;
   actConfirmOpener = null;
   if (refocus && back && !back.hidden) back.focus();
@@ -1810,16 +1748,14 @@ let dropStepper: QtyStepper | null = null;
 /** Nút đã mở hộp (trả focus về đó khi đóng hộp bằng Esc / "Giữ lại") */
 let dropConfirmOpener: HTMLElement | null = null;
 /**
- * Chống "click ma" (cảm ứng): hộp xác nhận hiện NGAY CHỖ nút Vứt vừa chạm; `click` do trình duyệt tạo sau khi nhả ngón có thể rơi vào nút "Vứt" của
- * hộp (bố cục vừa đổi) và xác nhận luôn mà người chơi chưa kịp đọc. Hai nút trong hộp bỏ qua mọi lần bấm trong chừng này ms đầu sau khi hộp mở.
+ * Chống "click ma" (cảm ứng) của hộp xác nhận vứt: GHÉP CẶP với cú chạm mở / đóng hộp (confirm-guard.ts) và giữ `DROP_CONFIRM_GUARD_MS` làm cận dưới.
+ * - Hộp hiện NGAY CHỖ nút Vứt vừa chạm; `click` do trình duyệt tạo sau khi nhả ngón có thể rơi vào nút "Vứt" của hộp và xác nhận luôn mà người chơi chưa kịp đọc.
+ *   Nhấn GIỮ lâu thì `click` tới SAU cận dưới, nên chỉ cửa sổ thời gian là không đủ: hộp mở lúc con trỏ đang nhấn "nợ" đúng một `click`, bỏ qua dù trễ.
+ * - Hộp vừa ĐÓNG thì hàng nút "Vứt 1" / "Vứt hết" hiện lại, có khi đúng chỗ ngón vừa chạm "Vứt" / "Giữ lại"; `click` của cú chạm đóng hộp rơi vào nút đó
+ *   (`bindTap` nhớ lần chạm theo TỪNG nút nên không nhận ra) và mở hộp lần nữa ngay sau khi vừa vứt: hai nút này bỏ qua click chuột / chạm đó.
  */
 const DROP_CONFIRM_GUARD_MS = 450;
-let dropConfirmOpenedAt = -Infinity;
-/**
- * Lúc hộp xác nhận vừa ĐÓNG: hộp biến mất thì hàng nút "Vứt 1" / "Vứt hết" hiện lại, có khi đúng chỗ ngón vừa chạm "Vứt" / "Giữ lại", và `click` do trình duyệt tạo sau khi nhả ngón rơi
- * vào nút đó (`bindTap` nhớ lần chạm theo TỪNG nút nên không nhận ra) và mở hộp lần nữa ngay sau khi vừa vứt. Hai nút này bỏ qua click chuột / chạm trong cửa sổ chống click ma sau khi hộp đóng.
- */
-let dropConfirmClosedAt = -Infinity;
+const dropGuard = createConfirmGuard(DROP_CONFIRM_GUARD_MS);
 
 /** Mở hộp xác nhận vứt cho ô được chọn: ghi rõ TÊN + SỐ LƯỢNG (+ dòng nhắc đồ quý). `all` = "Vứt hết", ngược lại vứt 1. */
 function askDropConfirm(all: boolean, opener: HTMLElement | null) {
@@ -1829,7 +1765,7 @@ function askDropConfirm(all: boolean, opener: HTMLElement | null) {
   dropPlanPending = plan;
   dropPlanInit = plan;
   dropConfirmOpener = opener;
-  dropConfirmOpenedAt = performance.now();
+  dropGuard.open(performance.now());
   $("inv-drop-text").textContent = dropConfirmText(def.name, plan);
   // ô số lượng: chỉ khi có từ 2 cái (1 cái thì không có gì để chọn); "Vứt 1" mở với số 1, "Vứt hết" mở với toàn bộ, chỉnh được trước khi xác nhận
   const stepper = dropStepper;
@@ -1852,7 +1788,7 @@ function closeDropConfirm(refocus = true): boolean {
   const box = document.getElementById("inv-drop-confirm");
   if (!box || box.hidden) return false;
   box.hidden = true;
-  dropConfirmClosedAt = performance.now();
+  dropGuard.closed(performance.now());
   $("inv-detail").classList.remove("dropping");
   dropPlanPending = null;
   dropPlanInit = null;
@@ -1877,7 +1813,7 @@ function onDropQtyChange(q: number | null) {
  * Số trong ô trống / sai thì KHÔNG vứt và hộp vẫn mở (không gửi gì, không đoán số).
  */
 function confirmDrop() {
-  if (performance.now() - dropConfirmOpenedAt < DROP_CONFIRM_GUARD_MS) return; // click ma ngay sau khi hộp mở: bỏ qua
+  if (dropGuard.ignoreInside(performance.now())) return; // click ma của cú chạm mở hộp (ghép cặp) hoặc ngay sau khi hộp mở (cận dưới 450 ms): bỏ qua
   let plan = dropPlanPending;
   const init = dropPlanInit;
   if (plan && init && !$("inv-drop-qty").hidden && dropStepper) {
@@ -1992,6 +1928,8 @@ function renderInventory() {
     const btn = slotEls[i];
     if (!btn) continue;
     btn.classList.toggle("selected", i === selectedSlot);
+    // Lớp `empty` cho ô không có món (G4, #1919): CSS nhận ô trống bằng lớp, không buộc vào chữ aria-label tiếng Việt
+    btn.classList.toggle("empty", !(s && def));
     if (s && def) {
       used++;
       btn.style.borderColor = rarityStyle(def.rarity).color;
@@ -2070,7 +2008,7 @@ function showCoinGainFeed(amount: number) {
 
   const icon = document.createElement("i");
   icon.className = "coin-icon";
-  icon.textContent = "💎";
+  setGdIcon(icon, "linh-thach");
   icon.style.fontStyle = "normal";
 
   const text = document.createElement("span");
@@ -2109,6 +2047,8 @@ function setupPanelPref(
     toggleId: string;
     apply: (open: boolean) => void;
     legacyCollapsedKey?: string;
+    /** Chưa chọn thì mở / thu thế này, KHÔNG theo độ gọn của màn (HUD Bí cảnh: giữ mở như cũ); bỏ trống = theo `panelOpen` */
+    fallbackOpen?: boolean;
   },
   bindTap: (id: string, fn: () => void) => void,
 ): PanelPrefHandle {
@@ -2117,7 +2057,8 @@ function setupPanelPref(
     const legacy = readPref(opts.legacyCollapsedKey);
     pref = legacy === "1" ? false : legacy === "0" ? true : null;
   }
-  const isOpen = () => panelOpen(pref, getDisplay());
+  const isOpen = () =>
+    opts.fallbackOpen === undefined ? panelOpen(pref, getDisplay()) : (pref ?? opts.fallbackOpen);
   const apply = () => opts.apply(isOpen());
   apply();
   onDisplayChange(apply); // xoay máy / đổi cỡ cửa sổ: chưa chọn thì tự đổi theo độ gọn mới
@@ -2197,6 +2138,12 @@ function notifyQuestsReady() {
 // ---------- Màn Phím tắt trong Cài đặt (QUYET_DINH_M3 mục 13, #463) ----------
 
 let keysModalOpen = false;
+// Nút đã mở bảng Chỉ dẫn (`#help` hoặc `#set-open-guide` trong Cài đặt): đóng bảng thì trả focus đúng nút đó, không mặc định về `#help` (ẩn trên cảm ứng / cửa sổ hẹp / thấp)
+let newbieGuideOpener: HTMLElement | null = null;
+// Hộp "Ba lựa chọn cuối" (#1703 lát 10-E): cờ ý định mở, luồng tự mở một lần mỗi phiên (`final-choice-flow.ts`) và cờ "chờ hộp thoại NPC đóng rồi mới mở"
+let finalChoiceOpen = false;
+let finalChoiceFlow = INITIAL_FINAL_CHOICE_FLOW;
+let finalChoiceAutoPending = false;
 
 /**
  * Tấm kết quả (bí cảnh, quyết đấu) được bật / tắt bằng thuộc tính `hidden` ở nhiều chỗ nên không đi qua `toggle...`: theo dõi thuộc tính để tấm
@@ -2219,115 +2166,51 @@ function watchModalHidden(id: string) {
   sync(); // tấm đã hiện sẵn lúc gắn
 }
 
-/** Hành động đang chờ người chơi bấm phím mới; `null` = không chờ. */
-let keyCaptureFor: ActionId | null = null;
+// Phần vẽ danh sách phím, chờ bấm phím mới và áp dụng kết quả nằm ở `panels/keys-modal.ts` (NẠP LƯỜI, chunk `ui-panels-*.js`, #1702 P2); ở đây chỉ còn cờ ý định mở
+// `keysModalOpen` (bật ngay lúc bấm, kể cả khi chunk chưa về) và vỏ mỏng `toggleKeysModal`.
+/** Hàm gắn nút của `UI.init` (`bindTap`), để chuyển cho các bảng nạp lười lúc `init` của chúng. */
+let panelBindTap: ((id: string, fn: () => void) => void) | null = null;
 
-function setKeysStatus(msg: string) {
-  $("keys-status").textContent = msg;
-}
+// ---- Hai tab Kho đồ / Nội vụ của bảng Tông môn: NẠP LƯỜI (`panels/sect-tabs.ts`, #1702 P2 PR 2) ----
+/** Thứ `panels/sect-tabs.ts` cần từ `ui.ts`: đọc lúc dùng nên luôn thấy trạng thái mới nhất. */
+const sectTabsDeps: SectTabsDeps = {
+  isTabActive: (tab) => sectModalOpen && sectTab === tab,
+  sect: () => currentSect,
+  invSlots: () => invSlots,
+  callbacks: () => callbacks,
+  toast: (m) => ui.toast(m),
+  askActConfirm,
+  ghostClick,
+  applyItemVisual,
+};
 
-function renderKeysModal() {
-  withFocusKept($("keys-modal"), renderKeysModalImpl);
-}
-
-/** Vẽ danh sách phím từ bảng phím (`keysScreenModel`): mỗi hành động một dòng "tên / các phím / nút Đổi phím". */
-function renderKeysModalImpl() {
-  const list = $("keys-list");
-  list.replaceChildren();
-  for (const g of keysScreenModel(getKeymap())) {
-    const sec = document.createElement("section");
-    sec.className = "keys-group";
-    const h = document.createElement("h3");
-    h.textContent = g.title;
-    sec.append(h);
-    for (const r of g.rows) {
-      const row = document.createElement("div");
-      row.className = r.custom ? "keys-row custom" : "keys-row";
-      const name = document.createElement("span");
-      name.className = "keys-name";
-      name.textContent = r.label;
-      const caps = document.createElement("span");
-      caps.className = "keys-caps";
-      for (const k of r.keys) {
-        const kbd = document.createElement("kbd");
-        kbd.className = "key-chip";
-        kbd.textContent = k;
-        caps.append(kbd);
-      }
-      if (r.unbound) {
-        // phím mặc định của hành động này đã thuộc phím người chơi tự đổi: không im lặng, báo rõ và để người chơi gán lại
-        const none = document.createElement("span");
-        none.className = "keys-unbound";
-        none.textContent = "chưa gán phím";
-        caps.append(none);
-      }
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "keys-change";
-      btn.dataset.action = r.id;
-      btn.dataset.nav = `key:${r.id}`;
-      const waiting = keyCaptureFor === r.id;
-      btn.classList.toggle("waiting", waiting);
-      btn.textContent = waiting ? "Bấm phím mới..." : "Đổi phím";
-      btn.setAttribute(
-        "aria-label",
-        waiting
-          ? `${r.label}: đang chờ phím mới, bấm phím muốn gán hoặc Esc để huỷ`
-          : r.unbound
-            ? `Đổi phím ${r.label} (hiện chưa gán phím)`
-            : `Đổi phím ${r.label} (hiện là ${r.keys.join(" hoặc ")})`,
-      );
-      row.append(name, caps, btn);
-      sec.append(row);
-    }
-    list.append(sec);
-  }
-  const fixed = $("keys-fixed-list");
-  fixed.replaceChildren();
-  for (const f of FIXED_KEYS) {
-    const li = document.createElement("li");
-    const kbd = document.createElement("kbd");
-    kbd.className = "key-chip";
-    kbd.textContent = f.keys;
-    li.append(kbd, ` ${f.what}`);
-    fixed.append(li);
-  }
-}
-
-function startKeyCapture(id: ActionId) {
-  keyCaptureFor = id;
-  setKeysStatus(`Đang đổi phím "${ACTION_BY_ID[id].label}": bấm phím muốn gán (Esc để huỷ).`);
-  renderKeysModal();
-}
+type SectTabsApi = Awaited<ReturnType<typeof loadUiPanels>>["sectTabs"];
+/** Hàng đợi lời gọi vào module hai tab (giữ thứ tự gọi khi chunk chưa về; xem `createPanelRunner`). `init` chạy trước mỗi lời gọi nhưng chỉ gắn MỘT lần. */
+const sectTabsRunner = createPanelRunner(uiPanelsLoader, (m) => m.sectTabs.init(sectTabsDeps));
 
 /**
- * Bắt phím lúc đang chờ gán, gắn ở pha CAPTURE của `window` nên chạy TRƯỚC mọi bộ lắng nghe khác (Esc đóng bảng, phím hành động của thế giới,
- * Phaser): phím bấm để gán không được làm gì khác. Quyết định ở `captureOutcome` (thuần, có test); chỗ này chỉ áp dụng kết quả.
+ * Chạy `fn` với module hai tab Tông môn. Chunk đã nạp thì chạy ĐỒNG BỘ (như khi còn ở `ui.ts`); chưa thì chờ chunk rồi chạy, theo đúng thứ tự gọi.
+ * `load: false` = chỉ chạy nếu chunk đã nạp hoặc đang có lời gọi chờ (việc dọn dẹp không đáng để kéo chunk về). Tải lỗi: bỏ lời gọi; `userAction` thì báo, lần mở sau thử tải lại.
  */
-function onKeyCaptureKeydown(e: KeyboardEvent) {
-  const id = keyCaptureFor;
-  if (id === null) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  const out = captureOutcome(id, e, getKeymap());
-  switch (out.kind) {
-    case "ignore":
-      return;
-    case "reject":
-      setKeysStatus(out.message);
-      return;
-    case "cancel":
-      keyCaptureFor = null;
-      setKeysStatus(out.message);
-      renderKeysModal();
-      return;
-    case "bind":
-      keyCaptureFor = null; // trước rebind: rebind báo `onKeymapChange` để vẽ lại
-      rebind(id, out.token);
-      setKeysStatus(out.message);
-      return;
-  }
+function withSectTabs(
+  fn: (s: SectTabsApi) => void,
+  opts: { load?: boolean; userAction?: boolean } = {},
+) {
+  sectTabsRunner.run((m) => fn(m.sectTabs), {
+    load: opts.load,
+    onFail: opts.userAction
+      ? () => showToastLine({ text: "Chưa tải được tab này, hãy thử lại.", tone: "bad" }, 4000)
+      : undefined,
+  });
 }
+
+// ---- Màn Hoàng Tuyền: NẠP LƯỜI (`panels/limbo.ts`, #1702 P2 PR 3) ----
+const limboDeps: LimboDeps = { askActConfirm, ghostClick, toast: (m) => ui.toast(m) };
+/** Hàng đợi lời gọi vào module màn Hoàng Tuyền (đã nạp thì đồng bộ; chưa thì xếp hàng đúng thứ tự `show` -> `update` -> `hide`). */
+const limboRunner = createPanelRunner(uiPanelsLoader, (m) => m.limbo.init(limboDeps));
+
+/** Giới hạn thành viên theo cấp tông, lấy từ ảnh chụp Nội vụ (chunk tab chưa nạp / chưa có ảnh chụp thì mức cấp 1). */
+const hallMembersCap = () => sectMembersCap(peekUiPanels()?.sectTabs.hallView()?.caps.members);
 
 /**
  * Điền dòng "Thưởng: ..." vào `el`. Mỗi món thưởng là một <span> tô màu + dấu theo độ hiếm (như túi / cửa hàng); tu vi và dấu phẩy giữ màu vàng của dòng.
@@ -2374,7 +2257,7 @@ function showQuestReward(view: QuestRewardView, questId: string) {
     } else if (line.kind === "exp") {
       ico.textContent = "✦";
     } else if (line.kind === "coin") {
-      ico.textContent = "💎";
+      setGdIcon(ico, "linh-thach");
     }
     row.append(ico, text);
     list.append(row);
@@ -2573,7 +2456,7 @@ function renderCharModalImpl() {
     if (def?.equip) {
       const statsText = describeEquipStats(def.equip.stats);
       // Pháp bảo không có chỉ số: thẻ nhỏ không chứa nổi câu nội tại, đặt đầy đủ ở `title` / aria
-      hint.textContent = `${def.equip.treasure && statsText === NO_STATS_TEXT ? "Có nội tại" : statsText} · Chạm tháo`;
+      hint.textContent = `${def.equip.treasure && statsText === NO_STATS_TEXT ? "Có nội tại" : statsText} · ${tapVerb(document.documentElement.dataset.input)} tháo`;
       const full = describeEquipStats(def.equip.stats, def.equip.treasure);
       btn.title = `${def.name}: ${full}`;
       btn.setAttribute("aria-label", `${v.aria}. ${full}`);
@@ -3096,7 +2979,7 @@ function renderShopBuyImpl() {
 
     const priceTag = document.createElement("span");
     priceTag.className = "shop-price-tag";
-    priceTag.textContent = `${unitPrice} 💎 / cái`;
+    setGdText(priceTag, `${unitPrice} 💎 / cái`, "linh-thach");
 
     nameRow.append(name, priceTag);
 
@@ -3140,7 +3023,11 @@ function renderShopBuyImpl() {
       const total = unitPrice * q;
       const canAfford = currentCoin >= total;
       buyBtn.disabled = !canAfford;
-      buyBtnText.textContent = canAfford ? `Mua (${total} 💎)` : `Thiếu ${total - currentCoin} 💎`;
+      setGdText(
+        buyBtnText,
+        canAfford ? `Mua (${total} 💎)` : `Thiếu ${total - currentCoin} 💎`,
+        "linh-thach",
+      );
     };
     refreshBuyBtn();
 
@@ -3213,7 +3100,7 @@ function renderShopSellImpl() {
 
     const priceTag = document.createElement("span");
     priceTag.className = "shop-price-tag";
-    priceTag.textContent = canSell ? `Thu mua: ${unitPrice} 💎 / cái` : "Không thể bán";
+    setGdText(priceTag, canSell ? `Thu mua: ${unitPrice} 💎 / cái` : "Không thể bán", "linh-thach");
 
     nameRow.append(name, priceTag);
 
@@ -3253,7 +3140,11 @@ function renderShopSellImpl() {
       const refreshSellBtn = () => {
         const q = qtyStepper.getQty();
         sellBtn.disabled = q === null;
-        sellBtnText.textContent = q === null ? "Nhập số lượng" : `Bán (+${unitPrice * q} 💎)`;
+        setGdText(
+          sellBtnText,
+          q === null ? "Nhập số lượng" : `Bán (+${unitPrice * q} 💎)`,
+          "linh-thach",
+        );
       };
       refreshSellBtn();
 
@@ -3451,6 +3342,17 @@ function setSkillsOpen(list: HTMLElement, id: string | null, scroll: boolean) {
       const lr = list.getBoundingClientRect();
       const rr = r.getBoundingClientRect();
       if (rr.bottom > lr.bottom || rr.top < lr.top) list.scrollTop += rr.top - lr.top;
+      // Màn rất thấp (568x320: danh sách chỉ ~105 px): đầu hàng đã gần đầy khung nên nút gắn ô vẫn nằm dưới mép. Nút quan trọng hơn dòng mô tả: cuộn thêm tới khi nút
+      // cuối chạm mép dưới, nhưng không quá nút đầu (khung thấp hơn một nút thì giữ nút đầu ở mép trên). Màn đủ cao (nút đã trong khung) thì không cuộn thêm.
+      let btnTop = Infinity;
+      let btnBottom = -Infinity;
+      for (const b of r.querySelectorAll<HTMLElement>(".sk-slot-btn")) {
+        const br = b.getBoundingClientRect();
+        btnTop = Math.min(btnTop, br.top);
+        btnBottom = Math.max(btnBottom, br.bottom);
+      }
+      const cut = btnBottom - list.getBoundingClientRect().bottom;
+      if (cut > 0) list.scrollTop += Math.min(cut, btnTop - list.getBoundingClientRect().top);
     }
   }
 }
@@ -3796,427 +3698,7 @@ function bindSkillFilter() {
   });
 }
 
-// ---------- Luân hồi (M3.2) ----------
-let activeLimboMsg: LimboMsg | null = null;
-let activeSoulView: SoulView | null = null;
-let selectedOrigin = DEFAULT_ORIGIN;
-let selectedRelics: string[] = [];
-/** Tập chiêu khắc chân linh người chơi đã chọn; `null` = chưa đụng tới bộ chọn (hiện chiêu đã khắc, KHÔNG gửi `engrave` khi đầu thai) */
-let selectedEngrave: string[] | null = null;
-/** Đã bấm "đầu thai" (đang chờ máy chủ): bỏ qua lần bấm thứ hai trong lúc chờ, máy chủ cũng bỏ tin thứ hai */
-let rebirthBusy = false;
-let rebirthBusyTimer: ReturnType<typeof setTimeout> | null = null;
-const REBIRTH_BUSY_MS = 3000;
-
-/**
- * Dòng trạng thái ngay trên nút "Đầu thai" (lỗi gấp mục 58): hiện phần bị bỏ khỏi lựa chọn, "đang chờ", và LÝ DO khi máy chủ từ chối; ở lại tới lần bấm kế
- * (toast chỉ 3 giây nên người chơi chưa kịp đọc đã thấy "tắt luôn"). `kind` "bad" = tô đỏ.
- */
-function setLimboRebirthStatus(text: string | null, kind: "info" | "bad" = "info") {
-  const el = document.getElementById("limbo-rebirth-status");
-  if (!el) return;
-  el.hidden = text === null || text === "";
-  el.textContent = text ?? "";
-  el.classList.toggle("bad", kind === "bad");
-}
-
-/** Máy chủ chưa đầu thai được (toast từ chối / hết giờ chờ): mở khoá nút, ở lại Hoàng Tuyền, hiện lý do. */
-function limboRebirthFailed(reason: string) {
-  if (!activeLimboMsg || !rebirthBusy) return;
-  rebirthBusy = false;
-  if (rebirthBusyTimer) clearTimeout(rebirthBusyTimer);
-  rebirthBusyTimer = null;
-  document.getElementById("limbo-btn-rebirth")?.removeAttribute("aria-disabled");
-  setLimboRebirthStatus(`Chưa đầu thai được: ${reason}`, "bad");
-}
-let limboBuyCb: ((id: string) => void) | null = null;
-let limboRebirthCb: ((choice: RebirthChoice) => void) | null = null;
-
-function renderLimboStoneList() {
-  withFocusKept($("limbo-overlay"), renderLimboStoneListImpl);
-}
-
-function renderLimboStoneListImpl() {
-  const container = $("limbo-stone-list");
-  if (!container || !activeSoulView) return;
-  container.replaceChildren();
-
-  // 1. Duyệt các mục nâng cấp chính trong UNLOCKS
-  for (const def of UNLOCKS) {
-    const item = document.createElement("div");
-    item.className = "stone-item";
-
-    const info = document.createElement("div");
-    info.className = "stone-item-info";
-
-    const nameRow = document.createElement("div");
-    nameRow.className = "stone-item-name";
-    nameRow.textContent = def.name;
-
-    const currentLv = levelOf(activeSoulView.unlocks, def.id);
-    const maxLv = def.costs.length;
-
-    const lvBadge = document.createElement("span");
-    lvBadge.className = "stone-item-level";
-    lvBadge.textContent = `Nấc ${currentLv}/${maxLv}`;
-    nameRow.append(lvBadge);
-    info.append(nameRow);
-
-    const desc = document.createElement("div");
-    desc.className = "stone-item-desc";
-    desc.textContent = def.desc;
-    info.append(desc);
-
-    const effect = document.createElement("div");
-    effect.className = "stone-item-effect";
-    if (currentLv > 0) {
-      effect.textContent = `Hiện tại: ${def.effects[currentLv - 1]}`;
-    } else {
-      effect.textContent = "Chưa mở khóa";
-    }
-    info.append(effect);
-
-    item.append(info);
-
-    // Nút mua
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "stone-buy-btn";
-    btn.dataset.nav = `stone:${def.id}`;
-
-    const cost = nextCost(activeSoulView, def.id);
-    if (cost === null) {
-      btn.disabled = true;
-      btn.textContent = "Đã tối đa";
-    } else {
-      btn.textContent = `Mở · ${cost} Duyên`;
-      if (activeSoulView.duyen < cost) {
-        btn.disabled = true;
-        btn.title = `Thiếu ${cost - activeSoulView.duyen} Duyên`;
-      } else {
-        btn.disabled = false;
-        btn.addEventListener("click", (e) => {
-          // click "ma" sau khi vừa đóng hộp xác nhận (cảm ứng: hộp đóng ở pointerdown, click rơi xuống nút bên dưới): bỏ qua
-          if (ghostClick(e)) return;
-          const duyen = activeSoulView?.duyen ?? 0;
-          const plan = unlockPlan(`${def.name} nấc ${currentLv + 1}`, cost, duyen);
-          if (!plan) return;
-          askActConfirm(
-            plan.spec,
-            () => {
-              // chân linh có thể đổi trong lúc hộp mở: kiểm lại giá + Duyên, không trừ Duyên theo lời hỏi cũ
-              const now = activeSoulView ? nextCost(activeSoulView, def.id) : null;
-              if (!unlockStillValid(plan, now, activeSoulView?.duyen ?? 0)) {
-                ui.toast({ text: "Chân linh vừa đổi, chưa mở gì. Hãy xem lại.", tone: "info" });
-                renderLimboAll();
-                return;
-              }
-              limboBuyCb?.(def.id);
-            },
-            btn,
-          );
-        });
-      }
-    }
-    item.append(btn);
-    container.append(item);
-  }
-
-  // 2. Các xuất thân mở bằng Duyên (ORIGINS khác phàm gia)
-  for (const o of ORIGINS) {
-    if (o.cost <= 0) continue;
-    const item = document.createElement("div");
-    item.className = "stone-item";
-
-    const info = document.createElement("div");
-    info.className = "stone-item-info";
-
-    const nameRow = document.createElement("div");
-    nameRow.className = "stone-item-name";
-    nameRow.textContent = `Xuất thân: ${o.name}`;
-
-    const isUnlocked = activeSoulView.origins.includes(o.id);
-    const lvBadge = document.createElement("span");
-    lvBadge.className = "stone-item-level";
-    lvBadge.textContent = isUnlocked ? "Đã mở" : "Chưa mở";
-    nameRow.append(lvBadge);
-    info.append(nameRow);
-
-    const desc = document.createElement("div");
-    desc.className = "stone-item-desc";
-    desc.textContent = o.desc;
-    info.append(desc);
-
-    item.append(info);
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "stone-buy-btn";
-    btn.dataset.nav = `origin-buy:${o.id}`;
-    if (isUnlocked) {
-      btn.disabled = true;
-      btn.textContent = "Đã sở hữu";
-    } else {
-      btn.textContent = `Mở · ${o.cost} Duyên`;
-      if (activeSoulView.duyen < o.cost) {
-        btn.disabled = true;
-        btn.title = `Thiếu ${o.cost - activeSoulView.duyen} Duyên`;
-      } else {
-        btn.disabled = false;
-        btn.addEventListener("click", (e) => {
-          if (ghostClick(e)) return; // click ma sau khi đóng hộp
-          const duyen = activeSoulView?.duyen ?? 0;
-          const plan = unlockPlan(`xuất thân ${o.name}`, o.cost, duyen);
-          if (!plan) return;
-          askActConfirm(
-            plan.spec,
-            () => {
-              const owned = activeSoulView?.origins.includes(o.id) ?? false;
-              if (!unlockStillValid(plan, owned ? null : o.cost, activeSoulView?.duyen ?? 0)) {
-                ui.toast({ text: "Chân linh vừa đổi, chưa mở gì. Hãy xem lại.", tone: "info" });
-                renderLimboAll();
-                return;
-              }
-              limboBuyCb?.(`${ORIGIN_BUY_PREFIX}${o.id}`);
-            },
-            btn,
-          );
-        });
-      }
-    }
-    item.append(btn);
-    container.append(item);
-  }
-}
-
-function renderLimboOrigins() {
-  withFocusKept($("limbo-overlay"), renderLimboOriginsImpl);
-}
-
-function renderLimboOriginsImpl() {
-  const container = $("limbo-origin-list");
-  if (!container || !activeSoulView) return;
-  container.replaceChildren();
-
-  for (const o of ORIGINS) {
-    const isAvailable = o.cost === 0 || activeSoulView.origins.includes(o.id);
-    const card = document.createElement("div");
-    card.className = `origin-card${isAvailable ? "" : " locked"}${selectedOrigin === o.id ? " selected" : ""}`;
-
-    const nameRow = document.createElement("div");
-    nameRow.className = "origin-card-name";
-    nameRow.textContent = o.name;
-
-    if (!isAvailable) {
-      const lockTag = document.createElement("span");
-      lockTag.className = "origin-card-cost";
-      lockTag.textContent = "🔒 Khóa";
-      nameRow.append(lockTag);
-    }
-    card.append(nameRow);
-
-    const desc = document.createElement("div");
-    desc.className = "origin-card-desc";
-    desc.textContent = o.desc;
-    card.append(desc);
-
-    card.setAttribute("role", "radio");
-    card.setAttribute("aria-checked", String(selectedOrigin === o.id));
-    if (isAvailable) {
-      // bàn phím (#463): thẻ là một ô chọn có tiêu điểm; Enter / Cách chọn, mũi tên đi giữa các thẻ (panel-nav)
-      card.tabIndex = 0;
-      card.dataset.nav = `origin:${o.id}`;
-      card.addEventListener("click", () => {
-        selectedOrigin = o.id;
-        renderLimboOrigins();
-      });
-      card.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter" && e.key !== " ") return;
-        e.preventDefault();
-        if (!e.repeat) card.click();
-      });
-    } else {
-      card.setAttribute("aria-disabled", "true");
-    }
-
-    container.append(card);
-  }
-}
-
-function renderLimboRelics() {
-  withFocusKept($("limbo-overlay"), renderLimboRelicsImpl);
-}
-
-function renderLimboRelicsImpl() {
-  const container = $("limbo-relic-list");
-  const emptyEl = $("limbo-relic-empty");
-  const hintEl = $("limbo-relic-hint");
-  if (!container || !activeSoulView || !activeLimboMsg) return;
-
-  const cap = keepSlotsOf(activeSoulView.unlocks);
-  if (hintEl) hintEl.textContent = `Tối đa ${cap} món (đã chọn ${selectedRelics.length}/${cap})`;
-
-  const keepable = activeLimboMsg.keepable || [];
-  if (cap === 0 || keepable.length === 0) {
-    container.replaceChildren();
-    if (emptyEl) {
-      emptyEl.hidden = false;
-      emptyEl.textContent =
-        cap === 0
-          ? 'Chưa mở khóa "Ký vật" ở Tam Sinh Thạch.'
-          : "Không có trang bị nào để mang theo.";
-    }
-    return;
-  }
-
-  if (emptyEl) emptyEl.hidden = true;
-  container.replaceChildren();
-
-  keepable.forEach((itemId) => {
-    const itemDef = ITEM_BY_ID[itemId];
-    const itemName = itemDef?.name || itemId;
-    const isChecked = selectedRelics.includes(itemId);
-    const canCheck = isChecked || selectedRelics.length < cap;
-
-    const item = document.createElement("div");
-    item.className = `relic-item${isChecked ? " checked" : ""}${canCheck ? "" : " disabled"}`;
-
-    const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = isChecked;
-    cb.disabled = !canCheck && !isChecked;
-    cb.dataset.nav = `relic:${itemId}`;
-    cb.setAttribute("aria-label", itemName);
-    // Cách đã bật / tắt ô tích sẵn; thêm Enter cho thống nhất với các thẻ khác (#463)
-    cb.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
-      e.preventDefault();
-      if (!e.repeat) cb.click();
-    });
-    item.append(cb);
-
-    const nameSpan = document.createElement("span");
-    nameSpan.textContent = itemName;
-    if (itemDef?.rarity) {
-      applyRarityText(nameSpan, itemDef.rarity);
-    }
-    item.append(nameSpan);
-
-    item.addEventListener("click", (e) => {
-      e.preventDefault();
-      const pos = selectedRelics.indexOf(itemId);
-      if (pos >= 0) {
-        selectedRelics.splice(pos, 1);
-      } else if (selectedRelics.length < cap) {
-        selectedRelics.push(itemId);
-      }
-      renderLimboRelics();
-    });
-
-    container.append(item);
-  });
-}
-
-function renderLimboEngrave() {
-  withFocusKept($("limbo-overlay"), renderLimboEngraveImpl);
-}
-
-/** Bộ chọn khắc chân linh: tối đa `engraveSlotsOf` chiêu từ `LimboMsg.engravable`; mặc định hiện chiêu ĐÃ khắc (chưa đụng thì không gửi gì). */
-function renderLimboEngraveImpl() {
-  const container = $("limbo-engrave-list");
-  const emptyEl = $("limbo-engrave-empty");
-  const hintEl = $("limbo-engrave-hint");
-  if (!container || !activeSoulView || !activeLimboMsg) return;
-
-  const cap = engraveSlotsOf(activeSoulView.unlocks);
-  const engravable = activeLimboMsg.engravable ?? [];
-  const picked = effectiveEngrave(activeSoulView.engraved, selectedEngrave, engravable, cap);
-  if (hintEl) hintEl.textContent = engraveHint(cap, picked.length);
-
-  const emptyText = engraveEmptyText(cap, engravable.length);
-  container.replaceChildren();
-  if (emptyEl) {
-    emptyEl.hidden = emptyText === null;
-    if (emptyText !== null) emptyEl.textContent = emptyText;
-  }
-  if (emptyText !== null) return;
-
-  for (const id of engravable) {
-    const info = engraveItem(id);
-    const isChecked = picked.includes(id);
-    const canCheck = isChecked || picked.length < cap;
-
-    const item = document.createElement("div");
-    item.className = `relic-item engrave-item${isChecked ? " checked" : ""}${canCheck ? "" : " disabled"}`;
-
-    const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = isChecked;
-    cb.disabled = !canCheck;
-    cb.dataset.nav = `engrave:${id}`;
-    cb.setAttribute("aria-label", info.element ? `${info.name}, hệ ${info.element}` : info.name);
-    // Cách đã bật / tắt ô tích sẵn; thêm Enter cho thống nhất với các thẻ khác (#463)
-    cb.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
-      e.preventDefault();
-      if (!e.repeat) cb.click();
-    });
-    item.append(cb);
-
-    const nameSpan = document.createElement("span");
-    nameSpan.className = "engrave-name";
-    nameSpan.textContent = info.name;
-    // màu theo hệ như biểu tượng ở thanh chiêu, sáng thêm tới khi đủ 4,5:1 trên nền mục đã chọn (Âm / Hỏa / Thủy / Thổ gốc chỉ 3,0-4,0; a11y, nit của A ở #550)
-    nameSpan.style.color = readableOn(elementColor(info.def?.element), ENGRAVE_CHECKED_BG);
-    item.append(nameSpan);
-    if (info.element) {
-      const tag = document.createElement("small");
-      tag.className = "engrave-elem";
-      tag.textContent = info.element;
-      item.append(tag);
-    }
-
-    item.addEventListener("click", (e) => {
-      e.preventDefault();
-      if (!canCheck) return;
-      selectedEngrave = toggleEngrave(picked, id, engravable, cap);
-      renderLimboEngrave();
-    });
-    container.append(item);
-  }
-}
-
-function renderLimboAll() {
-  if (!activeLimboMsg || !activeSoulView) return;
-  const summary = activeLimboMsg.summary;
-
-  const sub = $("limbo-kiep-sub");
-  if (sub) sub.textContent = `Kiếp thứ ${summary.kiep} khép lại`;
-
-  const realmEl = $("limbo-sum-realm");
-  if (realmEl) realmEl.textContent = realmLabel(summary.realm, summary.tier);
-
-  const timeEl = $("limbo-sum-time");
-  if (timeEl) {
-    const hrs = Math.floor(summary.minutes / 60);
-    const mins = summary.minutes % 60;
-    timeEl.textContent = hrs > 0 ? `${hrs} giờ ${mins} phút` : `${mins} phút`;
-  }
-
-  const killsEl = $("limbo-sum-kills");
-  if (killsEl) killsEl.textContent = `${summary.kills} quái · ${summary.bossKills} trùm`;
-
-  const gainEl = $("limbo-duyen-gain");
-  if (gainEl) gainEl.textContent = `+${summary.gain}`;
-
-  const duyenEl = $("limbo-duyen-total");
-  if (duyenEl) duyenEl.textContent = `${activeSoulView.duyen}`;
-
-  renderLimboStoneList();
-  renderLimboOrigins();
-  renderLimboRelics();
-  renderLimboEngrave();
-}
+// ---------- Luân hồi (M3.2): phần vẽ + trạng thái màn Hoàng Tuyền nằm ở `panels/limbo.ts` (NẠP LƯỜI, #1702 P2 PR 3) ----------
 
 // ---------- Giao diện Tông môn (M3.6, #230) ----------
 
@@ -4228,10 +3710,7 @@ function renderSectMembersTab() {
   const merged = mergeMemberPresence(currentSect.members, currentSectPresence);
   const summaryEl = $("sect-members-summary");
   if (summaryEl) {
-    summaryEl.textContent = formatSectMembersSummary(
-      merged.length,
-      sectMembersCap(sectHall?.view.caps.members),
-    );
+    summaryEl.textContent = formatSectMembersSummary(merged.length, hallMembersCap());
   }
   const myRank = currentSect.myRank;
 
@@ -4282,7 +3761,7 @@ function renderSectMembersTab() {
         btnPromote.className = "sect-action-btn";
         btnPromote.textContent = "Thăng TL";
         // Giới hạn Trưởng lão theo CẤP TÔNG (3 ở cấp 1, tới 7 ở cấp 5): lấy từ ảnh chụp Nội vụ, không cứng 3 (máy chủ cho thăng tới mức này)
-        const eldersCap = sectEldersCap(sectHall?.view.caps.elders);
+        const eldersCap = sectEldersCap(peekUiPanels()?.sectTabs.hallView()?.caps.elders);
         btnPromote.disabled = elderCount >= eldersCap;
         btnPromote.title =
           elderCount >= eldersCap ? `Đã tối đa ${eldersCap} Trưởng lão` : "Thăng làm Trưởng lão";
@@ -4369,446 +3848,6 @@ function renderSectTreasuryTab() {
   }
 }
 
-// ---------- Kho đồ tông môn (mục 27, K4, #788) ----------
-
-function fillVaultSlot(
-  btn: HTMLButtonElement,
-  slot: { itemId: string; qty: number } | null,
-  selected: boolean,
-) {
-  const icon = btn.querySelector<HTMLElement>(".slot-icon");
-  const nameEl = btn.querySelector<HTMLElement>(".slot-name");
-  const qtyEl = btn.querySelector<HTMLElement>(".slot-qty");
-  btn.classList.toggle("selected", selected);
-  btn.setAttribute("aria-selected", String(selected));
-  const def = slot ? ITEM_BY_ID[slot.itemId] : undefined;
-  if (slot && def) {
-    btn.style.borderColor = rarityStyle(def.rarity).color;
-    if (icon) applyItemVisual(icon, def);
-    if (nameEl) nameEl.textContent = def.name;
-    btn.setAttribute("aria-label", itemAria(def, slot.qty));
-    btn.title = slot.qty > 1 ? `${def.name} ×${slot.qty}` : def.name; // rê chuột chỉ hiện chú thích, KHÔNG chọn ô
-    applyRarityBadge(btn, def.rarity);
-    if (qtyEl) qtyEl.textContent = slot.qty > 1 ? `${slot.qty}` : "";
-  } else {
-    btn.style.borderColor = "rgba(243, 220, 160, 0.22)";
-    if (icon) applyItemVisual(icon, undefined);
-    if (nameEl) nameEl.textContent = "";
-    btn.setAttribute("aria-label", "Ô trống");
-    btn.removeAttribute("title");
-    clearRarityBadge(btn);
-    if (qtyEl) qtyEl.textContent = "";
-  }
-}
-
-/** Số lượng tối đa chọn được cho ô đang chọn (0 nếu chưa chọn / ô trống). */
-function vaultSelMax(): number {
-  if (!vaultSel) return 0;
-  const rank = currentSect?.myRank ?? null;
-  if (vaultSel.from === "vault")
-    return sectVault ? maxWithdrawQty(sectVault, rank, vaultSel.index) : 0;
-  return maxDepositQty(invSlots, vaultSel.index);
-}
-
-/** Bỏ lựa chọn nếu ô đã chọn không còn gì (bị rút hết, đã góp hết) và kẹp số lượng vào [1, tối đa]. */
-function reconcileVaultSelection() {
-  if (!vaultSel) return;
-  const max = vaultSelMax();
-  if (max < 1) {
-    vaultSel = null;
-    resetVaultQty();
-    return;
-  }
-  vaultStepper?.setMax(max); // kẹp số đang chọn theo giới hạn mới (kho / túi / hạn mức đổi)
-  vaultQty = clampQty(vaultStepper?.getQty() ?? vaultQty, max) || 1;
-}
-
-/** Về số lượng 1 (đổi ô chọn, hết tông môn...): cả biến lẫn ô nhập. */
-function resetVaultQty() {
-  vaultQty = 1;
-  vaultStepper?.setQty(1);
-}
-
-function renderSectVaultTab() {
-  if (!currentSect) return;
-  if (vaultRendering) return;
-  vaultRendering = true;
-  try {
-    renderSectVaultTabImpl();
-  } finally {
-    vaultRendering = false;
-  }
-}
-
-function renderSectVaultTabImpl() {
-  if (!currentSect) return;
-  const v = sectVault;
-  const rank = currentSect.myRank;
-  // số ô kho theo cấp tông (M8, `SectVaultView.unlocked`): lưới vẽ lại khi số ô đổi (lên cấp), chỉ vẽ ô ĐÃ MỞ + ghi chú ô còn khoá
-  const wantCells = Math.max(SECT_VAULT_SLOTS, v?.slots.length ?? SECT_VAULT_SLOTS);
-  if (vaultSlotEls.length !== wantCells) buildSectVaultGrids(wantCells);
-  $("sect-vault-locked").textContent = v ? vaultLockedNote(v.slots.length) : "";
-  reconcileVaultSelection();
-  $("sect-vault-draw").textContent = v ? drawSummary(v, rank) : "Đang tải kho đồ…";
-  const used = v ? v.slots.filter((x) => x !== null).length : 0;
-  $("sect-vault-count").textContent = v ? `(${used} / ${v.slots.length} ô)` : "";
-  for (let i = 0; i < vaultSlotEls.length; i++) {
-    fillVaultSlot(
-      vaultSlotEls[i],
-      v?.slots[i] ?? null,
-      vaultSel?.from === "vault" && vaultSel.index === i,
-    );
-  }
-  for (let i = 0; i < vaultBagEls.length; i++) {
-    fillVaultSlot(
-      vaultBagEls[i],
-      invSlots[i] ?? null,
-      vaultSel?.from === "bag" && vaultSel.index === i,
-    );
-  }
-
-  // thanh hành động: món đang chọn, số lượng, nút Góp / Rút, lý do không bấm được (bằng chữ)
-  const selEl = $("sect-vault-sel");
-  const qtyBox = $("sect-vault-qty-box");
-  const act = $("sect-vault-act") as HTMLButtonElement;
-  const why = $("sect-vault-why");
-  if (!v || !vaultSel) {
-    selEl.textContent = "Chưa chọn món nào.";
-    qtyBox.hidden = true;
-    act.textContent = "Chọn món";
-    act.disabled = true;
-    why.textContent = v ? vaultBlockText("no_selection") : "";
-  } else {
-    const isVault = vaultSel.from === "vault";
-    const slot = isVault ? v.slots[vaultSel.index] : invSlots[vaultSel.index];
-    const def = slot ? ITEM_BY_ID[slot.itemId] : undefined;
-    const reason = isVault
-      ? withdrawBlock(v, rank, vaultSel.index)
-      : depositBlock(v, invSlots, vaultSel.index);
-    const max = vaultSelMax();
-    selEl.textContent = `${isVault ? "Trong kho" : "Trong túi"}: ${def?.name ?? "?"}${slot && slot.qty > 1 ? ` (có ${slot.qty})` : ""}`;
-    qtyBox.hidden = max <= 1 || reason !== null;
-    const typed = vaultStepper?.getQty() ?? null;
-    act.textContent = vaultBusy ? "Đang xử lý…" : isVault ? "Rút" : "Góp";
-    // ô số lượng đang trống / hỏng (và hiện ra) thì chưa bấm Góp / Rút được: nói rõ lý do bằng chữ
-    const needQty = !qtyBox.hidden && typed === null;
-    act.disabled = reason !== null || vaultBusy || needQty;
-    why.textContent =
-      reason !== null ? vaultBlockText(reason) : needQty ? "Nhập số lượng từ 1 trở lên." : "";
-  }
-
-  // chỉnh hạn mức: CHỈ Tông chủ (`canSect`); chọn sẵn giá trị hiện tại
-  const policy = $("sect-vault-policy");
-  const canPolicy = canSect("vaultPolicy", rank);
-  policy.hidden = !canPolicy || !v;
-  if (canPolicy && v) {
-    const sel = $("sect-vault-policy-sel") as HTMLSelectElement;
-    if (sel.options.length === 0) {
-      for (const n of drawPerDayOptions()) {
-        const o = document.createElement("option");
-        o.value = String(n);
-        o.textContent = n === 0 ? "0 (Đệ tử không rút được)" : `${n} lượt / ngày`;
-        sel.append(o);
-      }
-    }
-    if (document.activeElement !== sel) sel.value = String(v.drawPerDay);
-  }
-
-  // sổ kho đồ: mới nhất đứng đầu
-  const logEl = $("sect-vault-log");
-  logEl.replaceChildren();
-  const log = v?.log ?? [];
-  if (log.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "sect-empty-log";
-    empty.textContent = "Chưa có ai góp hay rút đồ.";
-    logEl.append(empty);
-  } else {
-    for (const e of log) {
-      const item = document.createElement("div");
-      item.className = `sect-log-item ${e.kind}`;
-      item.textContent = vaultLogLine(e);
-      logEl.append(item);
-    }
-  }
-}
-
-function endVaultBusy() {
-  if (vaultBusyTimer) clearTimeout(vaultBusyTimer);
-  vaultBusyTimer = null;
-  if (!vaultBusy) return;
-  vaultBusy = false;
-  if (sectModalOpen && sectTab === "vault") renderSectVaultTab();
-}
-
-function selectVaultSlot(from: "vault" | "bag", index: number) {
-  if (vaultSel?.from === from && vaultSel.index === index) return;
-  vaultSel = { from, index };
-  resetVaultQty();
-  if (sectModalOpen && sectTab === "vault") renderSectVaultTab();
-}
-
-/** Gửi một kế hoạch góp / rút (sau hộp xác nhận nếu có). Khoá nút tới khi máy chủ trả lời (ảnh chụp kho mới hoặc toast từ chối). */
-function sendVaultPlan(plan: VaultPlan) {
-  vaultBusy = true;
-  if (vaultBusyTimer) clearTimeout(vaultBusyTimer);
-  vaultBusyTimer = setTimeout(endVaultBusy, VAULT_BUSY_MS);
-  if (plan.type === "deposit")
-    callbacks?.onSectVaultDeposit?.({ slot: plan.msg.slot, qty: plan.qty });
-  else
-    callbacks?.onSectVaultWithdraw?.({
-      slot: plan.msg.slot,
-      itemId: plan.itemId,
-      qty: plan.qty,
-    });
-  renderSectVaultTab();
-}
-
-function runVaultAction() {
-  if (vaultBusy || !vaultSel || !sectVault || !currentSect) return;
-  const rank = currentSect.myRank;
-  const plan =
-    vaultSel.from === "vault"
-      ? planWithdraw(sectVault, rank, vaultSel.index, vaultQty)
-      : planDeposit(sectVault, invSlots, vaultSel.index, vaultQty);
-  if (!plan) return;
-  if (!plan.confirm) return sendVaultPlan(plan);
-  askActConfirm(
-    plan.confirm,
-    () => {
-      // ảnh chụp kho / túi có thể đổi trong lúc hộp mở: kiểm lại ĐÚNG món + số lượng, không gửi theo lời hỏi cũ
-      if (!planStillValid(sectVault, invSlots, plan)) {
-        ui.toast({ text: "Kho hoặc túi vừa đổi, chưa làm gì. Hãy chọn lại.", tone: "info" });
-        renderSectVaultTab();
-        return;
-      }
-      sendVaultPlan(plan);
-    },
-    $("sect-vault-act"),
-  );
-}
-
-function buildSectVaultGrids(vaultCount: number = SECT_VAULT_SLOTS) {
-  const make = (
-    host: HTMLElement,
-    count: number,
-    from: "vault" | "bag",
-    els: HTMLButtonElement[],
-  ) => {
-    host.replaceChildren();
-    els.length = 0;
-    for (let i = 0; i < count; i++) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "inv-slot";
-      btn.setAttribute("role", "gridcell");
-      const icon = document.createElement("i");
-      icon.className = "slot-icon";
-      const name = document.createElement("span");
-      name.className = "slot-name";
-      const qty = document.createElement("b");
-      qty.className = "slot-qty";
-      btn.append(icon, name, qty);
-      // CHỈ bấm chuột / chạm (`pointerdown`, nút chính) hoặc bàn phím (focus bằng mũi tên / Tab) mới CHỌN ô; rê chuột chỉ sáng ô bằng CSS và hiện chú thích (mục 24).
-      btn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        if (e.button !== 0) return;
-        selectVaultSlot(from, i);
-        // `preventDefault` ở trên chặn trình duyệt tự chuyển focus: tự chuyển, để ô được CHỌN và ô đang FOCUS (Enter chạy trên ô này) luôn là MỘT
-        btn.focus({ preventScroll: true });
-      });
-      btn.addEventListener("focus", () => selectVaultSlot(from, i));
-      btn.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter") return;
-        e.preventDefault();
-        if (e.repeat) return;
-        selectVaultSlot(from, i);
-        runVaultAction();
-      });
-      els.push(btn);
-      host.append(btn);
-    }
-  };
-  make($("sect-vault-grid"), vaultCount, "vault", vaultSlotEls);
-  make($("sect-vault-bag"), INVENTORY_SLOTS, "bag", vaultBagEls);
-}
-
-function endHallBusy() {
-  if (hallBusyTimer) clearTimeout(hallBusyTimer);
-  hallBusyTimer = null;
-  if (!hallBusy.size) return;
-  hallBusy.clear();
-  if (sectModalOpen && sectTab === "hall") renderSectHallTab();
-}
-
-function beginHallBusy(key: string) {
-  hallBusy.add(key);
-  if (hallBusyTimer) clearTimeout(hallBusyTimer);
-  hallBusyTimer = setTimeout(endHallBusy, HALL_BUSY_MS);
-  if (sectModalOpen && sectTab === "hall") renderSectHallTab();
-}
-
-function hallUiState(): HallUiState {
-  return {
-    view: sectHall?.view ?? null,
-    receivedAt: sectHall?.at ?? 0,
-    nowClient: Date.now(),
-    down: callbacks?.isSectDown?.() ?? false,
-    busy: hallBusy,
-    groupOpen: hallGroupOpen,
-    buy:
-      hallBuyOpen && hallBuyStepper ? { itemId: hallBuyOpen, stepperEl: hallBuyStepper.el } : null,
-  };
-}
-
-/** Hàng cửa hàng tông đang mở khung mua nhiều (theo ảnh chụp mới nhất), hoặc `null` nếu hàng không còn / đã khoá / hết lượt. */
-function hallBuyRow() {
-  const v = sectHall?.view;
-  if (!v || !hallBuyOpen) return null;
-  const row = hallShopRows(v, { down: callbacks?.isSectDown?.() ?? false }).find(
-    (r) => r.itemId === hallBuyOpen,
-  );
-  return row && row.maxBuy >= 1 ? row : null;
-}
-
-function closeHallBuy() {
-  hallBuyOpen = null;
-  if (sectModalOpen && sectTab === "hall") renderSectHallTab();
-}
-
-/** Mở / gấp khung "mua nhiều" của một hàng: một ô số lượng dùng chung, đặt lại về 1 mỗi lần mở sang hàng khác. */
-function toggleHallBuy(itemId: string) {
-  if (hallBuyOpen === itemId) return closeHallBuy();
-  hallBuyOpen = itemId;
-  const row = hallBuyRow();
-  if (!row) {
-    hallBuyOpen = null;
-    return;
-  }
-  if (!hallBuyStepper) {
-    hallBuyStepper = createQtyStepper({
-      label: "Số lượng đổi ở cửa hàng tông môn",
-      max: row.maxBuy,
-      initial: 1,
-      ids: { input: "sect-shop-qty" },
-      preview: (q) => {
-        const r = hallBuyRow();
-        return r ? shopBuyPreviewText(q, r.cost, sectHall?.view?.me.contrib ?? 0) : "";
-      },
-      onConfirm: () => runHallBuy(),
-      onCancel: () => closeHallBuy(),
-    });
-  }
-  hallBuyStepper.setMax(row.maxBuy);
-  hallBuyStepper.setQty(1);
-  renderSectHallTab();
-  hallBuyStepper.focus();
-}
-
-/** Xác nhận khung mua nhiều: đọc lại chữ trong ô (không tin số cũ), rồi gửi MỘT tin với số lượng đó (máy chủ vẫn kiểm lại tất cả). */
-function runHallBuy() {
-  const row = hallBuyRow();
-  if (!row) return closeHallBuy();
-  const qty = hallBuyStepper?.read() ?? null;
-  if (qty === null) {
-    ui.toast({ text: "Nhập số lượng từ 1 trở lên.", tone: "bad" });
-    return;
-  }
-  beginHallBusy(`shop:${row.itemId}`);
-  callbacks?.onSectShopBuy?.(row.itemId, qty);
-  hallBuyOpen = null; // đóng khung ngay; ảnh chụp mới về thì vẽ lại số lượt còn
-  if (sectModalOpen && sectTab === "hall") renderSectHallTab();
-}
-
-/**
- * Vẽ lại tab Nội vụ nhưng GIỮ focus và vùng chọn của ô số lượng mua nhiều: `renderHall` thay cả cây DOM nên phần tử ô bị gỡ ra rồi gắn lại, mà gỡ phần tử đang focus thì
- * mất focus (người chơi đang gõ dở sẽ bị ngắt mỗi khi ảnh chụp Nội vụ mới về).
- */
-function renderSectHallTab() {
-  const input = hallBuyOpen
-    ? (document.getElementById("sect-shop-qty") as HTMLInputElement | null)
-    : null;
-  const keep = input !== null && document.activeElement === input;
-  const from = keep ? input.selectionStart : null;
-  const to = keep ? input.selectionEnd : null;
-  renderSectHallTabImpl();
-  if (keep && hallBuyOpen && input.isConnected) {
-    input.focus();
-    if (from !== null && to !== null) input.setSelectionRange(from, to);
-  }
-}
-
-function renderSectHallTabImpl() {
-  // khung mua nhiều: giới hạn theo ảnh chụp MỚI (cống hiến / lượt còn đổi); hàng khoá hoặc hết thì đóng khung
-  if (hallBuyOpen) {
-    const row = hallBuyRow();
-    if (!row) hallBuyOpen = null;
-    else hallBuyStepper?.setMax(row.maxBuy);
-  }
-  renderHall($("sect-tab-hall"), hallUiState(), {
-    onAccept: (id) => {
-      beginHallBusy(`quest:${id}`);
-      callbacks?.onSectQuestAccept?.(id);
-    },
-    onTurnIn: (id) => {
-      beginHallBusy(`quest:${id}`);
-      callbacks?.onSectQuestTurnIn?.(id);
-    },
-    onBuy: (itemId) => {
-      beginHallBusy(`shop:${itemId}`);
-      callbacks?.onSectShopBuy?.(itemId);
-    },
-    onBuyMore: (itemId) => toggleHallBuy(itemId),
-    onBuyConfirm: () => runHallBuy(),
-    onBuyCancel: () => closeHallBuy(),
-    onGroupToggle: (key, open, defaultOpen) => {
-      // chỉ nhớ lựa chọn KHÁC mặc định (mặc định đổi theo cấp tông thì nhóm theo mặc định mới)
-      if (open === defaultOpen) hallGroupOpen.delete(key);
-      else hallGroupOpen.set(key, open);
-    },
-  });
-}
-
-/** Hẹn / bỏ hẹn giờ nền xin ảnh chụp Nội vụ mới khi qua mốc đặt lại (mỗi mốc MỘT lần, chung `hallRefreshedFor` với đồng hồ của tab nên không xin đôi). */
-function scheduleHallRefresh() {
-  if (hallResetTimer !== null) clearTimeout(hallResetTimer);
-  hallResetTimer = null;
-  if (!sectHall || !currentSect) return;
-  const view = sectHall.view;
-  hallResetTimer = setTimeout(
-    () => {
-      hallResetTimer = null;
-      if (!currentSect || sectHall?.view.resetAt !== view.resetAt) return;
-      if (hallRefreshedFor === view.resetAt) return;
-      hallRefreshedFor = view.resetAt;
-      callbacks?.onSectHallGet?.();
-    },
-    hallRefreshDelayMs(view, Date.now() - sectHall.at),
-  );
-}
-
-/** Đồng hồ tab Nội vụ: chạy khi tab đang xem; qua mốc đặt lại thì xin ảnh chụp mới (một lần cho mỗi mốc). */
-function syncHallClock() {
-  const want = sectModalOpen && sectTab === "hall" && currentSect !== null;
-  if (!want) {
-    if (hallClock !== null) clearInterval(hallClock);
-    hallClock = null;
-    return;
-  }
-  if (hallClock !== null) return;
-  hallClock = setInterval(() => {
-    const view = sectHall?.view;
-    if (!view) return;
-    if (
-      updateHallCountdown($("sect-tab-hall"), hallUiState()) &&
-      hallRefreshedFor !== view.resetAt
-    ) {
-      hallRefreshedFor = view.resetAt;
-      callbacks?.onSectHallGet?.();
-    }
-  }, 1000);
-}
-
 function renderSectModal() {
   withFocusKept($("sect-modal"), renderSectModalImpl);
 }
@@ -4850,14 +3889,13 @@ function renderSectModalImpl() {
   $("sect-tab-treasury").hidden = sectTab !== "treasury";
   $("sect-tab-vault").hidden = sectTab !== "vault";
   $("sect-tab-hall").hidden = sectTab !== "hall";
-  syncHallClock();
+  peekUiPanels()?.sectTabs.syncHallClock(); // rời tab Nội vụ thì dừng đồng hồ (chunk chưa nạp thì chưa có đồng hồ nào)
 
   if (sectTab === "overview") {
     $("sect-meta-tag").textContent = `[${currentSect.tag}]`;
     $("sect-meta-my-rank").textContent = formatSectRole(currentSect.myRank);
     // giới hạn thành viên theo cấp tông (M8): có ảnh chụp Nội vụ thì dùng, chưa có thì mức cấp 1
-    $("sect-meta-member-count").textContent =
-      `${currentSect.members.length} / ${sectMembersCap(sectHall?.view.caps.members)}`;
+    $("sect-meta-member-count").textContent = `${currentSect.members.length} / ${hallMembersCap()}`;
     $("sect-meta-treasury").textContent = formatSectTreasury(currentSect.coin);
 
     const motdEl = $("sect-motd-text");
@@ -4878,9 +3916,9 @@ function renderSectModalImpl() {
   } else if (sectTab === "treasury") {
     renderSectTreasuryTab();
   } else if (sectTab === "vault") {
-    renderSectVaultTab();
+    withSectTabs((s) => s.renderVault(), { userAction: true });
   } else if (sectTab === "hall") {
-    renderSectHallTab();
+    withSectTabs((s) => s.renderHallTab(), { userAction: true });
   }
 }
 
@@ -4964,18 +4002,46 @@ export const ui = {
       grid.append(btn);
     }
 
+    // Nuôi bộ chống click ma của hộp xác nhận bằng MỌI lần nhấn / nhả con trỏ trong trang (pha bắt: chạy TRƯỚC bộ xử lý của nút mở hộp, nên hộp mở bởi chính cú nhấn đó thấy con trỏ đang nhấn)
+    window.addEventListener(
+      "pointerdown",
+      () => {
+        const n = performance.now();
+        actGuard.pointerDown(n);
+        dropGuard.pointerDown(n);
+        disbandGuard.pointerDown(n);
+      },
+      true,
+    );
+    for (const ev of ["pointerup", "pointercancel"] as const)
+      window.addEventListener(
+        ev,
+        () => {
+          const n = performance.now();
+          actGuard.pointerUp(n);
+          dropGuard.pointerUp(n);
+          disbandGuard.pointerUp(n);
+        },
+        true,
+      );
+
+    // Nút bindTap tự ẩn hộp của nó ở `pointerdown` (Nhận / Từ chối lời mời, Đi / Huỷ qua cổng...): `click` của chính cú chạm không được rơi xuống nút HUD dưới hộp (hide-ghost-click.ts)
+    const hideGhost = installHideGhostClick(window);
     const bindTap = (id: string, fn: () => void) => {
       const el = $(id);
       if (!el) return;
-      // -Infinity (không phải 0): với 0, mọi `click` trong 300 ms đầu sau khi tải trang bị coi là trùng với một lần chạm và bỏ qua
-      let lastTap = -Infinity;
+      // `fn` chạy ở `pointerdown`; `click` đi kèm lần chạm đó bị bỏ qua. Mốc là `pointerdown` HOẶC `pointerup` gần nhất (xem tap-dedupe.ts): nhấn giữ lâu thì `click` vẫn tới ngay sau lần NHẢ
+      const tap = createTapDedupe();
       el.addEventListener("pointerdown", (e) => {
         e.preventDefault();
-        lastTap = performance.now();
+        tap.down(performance.now());
         fn();
+        // nút vừa biến mất (hộp tự ẩn): `click` của cú chạm này sẽ rơi vào phần tử khác dưới ngón, nuốt nó
+        if (el.getClientRects().length === 0) hideGhost.buttonHidden();
       });
+      el.addEventListener("pointerup", () => tap.up(performance.now()));
       el.addEventListener("click", (e) => {
-        if (performance.now() - lastTap < 300) return;
+        if (tap.ignoreClick(performance.now())) return;
         e.preventDefault();
         fn();
       });
@@ -4992,6 +4058,8 @@ export const ui = {
         if (e.key === " ") e.preventDefault();
       });
     };
+
+    panelBindTap = bindTap;
 
     // Túi đồ
     bindTap("btn-bag", () => this.toggleInventory());
@@ -5012,7 +4080,7 @@ export const ui = {
       $(id).addEventListener(
         "click",
         (e) => {
-          if (e.detail > 0 && performance.now() - dropConfirmClosedAt < DROP_CONFIRM_GUARD_MS)
+          if (e.detail > 0 && dropGuard.ignoreAfterClose(performance.now()))
             e.stopImmediatePropagation();
         },
         true,
@@ -5034,17 +4102,17 @@ export const ui = {
     bindTap("inv-drop-yes", () => confirmDrop());
     // Hộp xác nhận dùng chung: bỏ qua bấm trong cửa sổ chống click ma; "Chưa / Giữ lại" cũng vậy (hộp không được chớp tắt dưới ngón tay)
     bindTap("act-btn-yes", () => {
-      if (inConfirmGuard(actConfirmOpenedAt, performance.now())) return;
+      if (actGuard.ignoreInside(performance.now())) return;
       const go = actConfirmAction;
       closeActConfirm(true);
       go?.();
     });
     bindTap("act-btn-no", () => {
-      if (inConfirmGuard(actConfirmOpenedAt, performance.now())) return;
+      if (actGuard.ignoreInside(performance.now())) return;
       closeActConfirm(true);
     });
     bindTap("inv-drop-no", () => {
-      if (performance.now() - dropConfirmOpenedAt < DROP_CONFIRM_GUARD_MS) return;
+      if (dropGuard.ignoreInside(performance.now())) return;
       closeDropConfirm(true);
     });
     bindTap("quick-1", () => this.useQuick(1));
@@ -5065,6 +4133,22 @@ export const ui = {
           partyPanelEl.classList.toggle("collapsed", !open);
           partyToggleBtn.textContent = open ? "▾" : "▸";
           partyToggleBtn.setAttribute("aria-expanded", String(open));
+        },
+      },
+      bindTap,
+    );
+    // HUD Bí cảnh (điện thoại): nút thu gọn trong hàng thống kê, nhớ lựa chọn (`tg_dhud_open`), chưa chọn thì MỞ (giữ như cũ). CSS chỉ cho `collapsed` hiệu lực ở bố cục điện thoại.
+    const dhudEl = $("dungeon-hud");
+    const dhudToggleBtn = $("dhud-btn-toggle");
+    setupPanelPref(
+      {
+        key: DUNGEON_HUD_PREF_KEY,
+        toggleId: "dhud-btn-toggle",
+        fallbackOpen: true,
+        apply: (open) => {
+          dhudEl.classList.toggle("collapsed", !open);
+          dhudToggleBtn.textContent = open ? "▾" : "▸";
+          dhudToggleBtn.setAttribute("aria-expanded", String(open));
         },
       },
       bindTap,
@@ -5108,6 +4192,7 @@ export const ui = {
     $("btn-social").hidden = !socialOn;
     document.body.classList.toggle("social-on", socialOn); // CSS: hàng menu 8 nút cần mốc ☰ cao hơn (xem `body.social-on` ở style.css)
     bindTap("btn-social", () => this.toggleSocialModal());
+    bindTap("btn-final-choice", () => this.toggleFinalChoice(true, $("btn-final-choice")));
     bindTap("social-close", () => this.toggleSocialModal(false));
     for (const t of SOCIAL_TABS)
       bindTap(`social-tab-btn-${t.id}`, () => this.switchSocialTab(t.id));
@@ -5156,28 +4241,13 @@ export const ui = {
     bindTap("sect-tab-btn-treasury", () => this.switchSectTab("treasury"));
     bindTap("sect-tab-btn-vault", () => this.switchSectTab("vault"));
     bindTap("sect-tab-btn-hall", () => this.switchSectTab("hall"));
-    buildSectVaultGrids();
-    // Ô nhập SỐ LƯỢNG dùng chung (mục 47): gõ số, − / +, ×10 / ×100, Tối đa, giữ nút tăng nhanh dần, Enter xác nhận
-    vaultStepper = createQtyStepper({
-      label: "Số lượng góp hoặc rút",
-      max: 1,
-      ids: { input: "sect-vault-qty", minus: "sect-vault-minus", plus: "sect-vault-plus" },
-      preview: (q) =>
-        `${vaultSel?.from === "vault" ? "Rút" : "Góp"} ${q.toLocaleString("vi-VN")} trong tối đa ${vaultSelMax().toLocaleString("vi-VN")}.`,
-      onChange: (q) => {
-        if (q !== null) vaultQty = q;
-        if (!vaultRendering && sectModalOpen && sectTab === "vault") renderSectVaultTab();
-      },
-      onConfirm: () => runVaultAction(),
-    });
-    $("sect-vault-qty-box").append(vaultStepper.el);
     depositStepper = createQtyStepper({
       label: "Số Linh thạch góp vào quỹ",
       placeholder: "Số Linh thạch",
       max: currentCoin,
       initial: 1,
       ids: { input: "sect-input-deposit" },
-      preview: (q) => depositPreviewText(q, currentCoin, sectHall?.view?.me ?? null),
+      preview: (q) => peekUiPanels()?.sectTabs.depositPreview(q, currentCoin) ?? "",
       onConfirm: () => ($("sect-form-deposit") as HTMLFormElement).requestSubmit(),
     });
     $("sect-deposit-qty").append(depositStepper.el);
@@ -5194,19 +4264,6 @@ export const ui = {
     });
     $("sect-withdraw-qty").append(withdrawStepper.el);
     withdrawStepper.clear();
-    // Nút Góp / Rút dùng `click` (KHÔNG `bindTap`/pointerdown): hộp xác nhận đóng ở `pointerdown` của nút "Góp"/"Rút"/"Giữ lại" nằm ĐÚNG chỗ nút này, nên `click` ma sau khi nhả ngón
-    // sẽ rơi xuống đây và mở lại hộp; chỉ chặn click của chuột / chạm (`detail > 0`) trong cửa sổ chống click ma, Enter / Space bằng bàn phím (`detail` = 0) vẫn bấm được ngay.
-    $("sect-vault-act").addEventListener("click", (e) => {
-      e.preventDefault();
-      if (e.detail > 0 && inConfirmGuard(actConfirmClosedAt, performance.now())) return;
-      runVaultAction();
-    });
-    $("sect-vault-policy").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const sel = $("sect-vault-policy-sel") as HTMLSelectElement;
-      callbacks?.onSectVaultPolicy?.(Number(sel.value));
-    });
-
     // Form tạo tông môn
     $("sect-form-create")?.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -5276,8 +4333,10 @@ export const ui = {
       $("sect-form-motd").hidden = true;
     });
 
-    // Rời tông môn: hộp xác nhận trong game
-    bindTap("sect-btn-leave", () => {
+    // Rời tông môn: hộp xác nhận trong game. Mở ở `click` (cùng cách với nút Nhường / Trục xuất ở danh sách thành viên), KHÔNG dùng `bindTap` (chạy ở `pointerdown`): hộp hiện NGAY CHỖ nút vừa chạm
+    // nên `click` do trình duyệt tạo sau khi nhả ngón rơi vào phần tử MỚI dưới ngón; ở điện thoại nằm ngang thấp (568x320) rơi đúng nút Huỷ: hộp biến mất sau ~100 ms và người chơi cảm ứng KHÔNG rời
+    // được tông môn (B đo 07/12 bằng cú chạm thật qua CDP); bố cục khác đi thì có thể rơi vào nút đồng ý và rời luôn. Mở bằng chính `click` thì không còn `click` nào đến sau cú chạm mở hộp.
+    document.getElementById("sect-btn-leave")?.addEventListener("click", () => {
       askSectConfirm("leave", "", () => callbacks?.onSectLeave?.());
     });
 
@@ -5291,18 +4350,27 @@ export const ui = {
 
     // Giải tán tông môn
     bindTap("sect-btn-disband", () => {
+      if (disbandGuard.ignoreAfterClose(performance.now())) return; // click ma của cú chạm Huỷ vừa đóng ô: không mở lại
       $("sect-btn-disband").hidden = true;
-      $("sect-disband-confirm").hidden = false;
+      const box = $("sect-disband-confirm");
+      box.hidden = false;
+      disbandGuard.open(performance.now());
+      // hộp cao hơn nút nó thay chỗ: ở điện thoại nằm ngang hai nút Huỷ / Xác nhận rơi dưới mép vùng cuộn 28-47 px, nên cuộn hộp vào tầm nhìn
+      box.scrollIntoView({ block: "nearest" });
     });
 
     bindTap("sect-btn-disband-cancel", () => {
+      if (disbandGuard.ignoreInside(performance.now())) return; // click ma của cú chạm mở ô: không huỷ ngay
       $("sect-disband-confirm").hidden = true;
       $("sect-btn-disband").hidden = false;
+      disbandGuard.closed(performance.now());
     });
 
     bindTap("sect-btn-disband-confirm", () => {
+      if (disbandGuard.ignoreInside(performance.now())) return; // click ma của cú chạm mở ô: KHÔNG giải tán luôn
       $("sect-disband-confirm").hidden = true;
       $("sect-btn-disband").hidden = false;
+      disbandGuard.closed(performance.now());
       callbacks?.onSectDisband?.();
     });
 
@@ -5540,6 +4608,9 @@ export const ui = {
       hideNamesChk.checked = hideOtherNames;
       preferTargetChk.checked = preferTargetOverMouse;
       aimModeSel.value = aimModeSetting;
+      const manualOpt = aimModeSel.querySelector('option[value="manual"]');
+      if (manualOpt)
+        manualOpt.textContent = aimManualOptionLabel(document.documentElement.dataset.input);
       minimapChk.checked = minimapVisible;
       const q = getQuality();
       qualitySel.value = q.mode;
@@ -5653,6 +4724,14 @@ export const ui = {
     });
     chatEl.addEventListener("pointerenter", bumpChat);
     chatEl.addEventListener("focusin", bumpChat);
+    // gợi ý trong ô gõ theo cách nhập: điện thoại không có phím Enter và khung hẹp cắt chữ (chat-view.ts); đặt lại mỗi lần ô được chạm nếu cách nhập đổi
+    const syncChatPlaceholder = (): void => {
+      ($("chat-input") as HTMLInputElement).placeholder = chatPlaceholderText(
+        document.documentElement.dataset.input,
+      );
+    };
+    syncChatPlaceholder();
+    chatEl.addEventListener("focusin", syncChatPlaceholder);
     $("chat-input").addEventListener("focusout", () => chatEl.classList.remove("typing"));
     bumpChat();
 
@@ -5675,28 +4754,20 @@ export const ui = {
     bindTap("newbie-btn-dismiss", () => this.dismissNewbieGuide());
     bindTap("newbie-btn-keys", () => this.toggleKeysModal(true, $("newbie-btn-keys")));
 
-    // Màn Phím tắt (#463): mở từ Cài đặt / chỉ dẫn; đổi phím bằng bàn phím (xem onKeyCaptureKeydown)
+    // Màn Phím tắt (#463): mở từ Cài đặt / chỉ dẫn; đổi phím bằng bàn phím (xem `onKeyCaptureKeydown` ở `panels/keys-modal.ts`, NẠP LƯỜI).
+    // Nút Đóng / Khôi phục / Đổi phím do bảng tự gắn lúc nạp xong (`init`), vì chúng chỉ bấm được khi bảng đã hiện.
     bindTap("set-open-keys", () => this.toggleKeysModal(true, $("set-open-keys")));
-    bindTap("keys-close", () => this.toggleKeysModal(false));
-    bindTap("keys-reset", () => {
-      keyCaptureFor = null;
-      resetKeymap();
-      setKeysStatus("Đã khôi phục phím mặc định.");
-    });
-    $("keys-list").addEventListener("click", (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button.keys-change");
-      const id = btn?.dataset.action as ActionId | undefined;
-      if (!id || !Object.prototype.hasOwnProperty.call(ACTION_BY_ID, id)) return;
-      if (keyCaptureFor === id) {
-        keyCaptureFor = null; // bấm lại nút đang chờ = huỷ
-        setKeysStatus("Đã huỷ, giữ nguyên phím cũ.");
-        renderKeysModal();
-      } else startKeyCapture(id);
-    });
-    window.addEventListener("keydown", onKeyCaptureKeydown, true);
-    onKeymapChange(() => {
-      if (keysModalOpen) renderKeysModal();
-    });
+    // Mở lại bảng Chỉ dẫn từ Cài đặt (lối mở lại cho cảm ứng, cửa sổ hẹp <= 760 px và cửa sổ máy tính thấp <= 540 px, nơi `#help` ẩn): `click` THUẦN trên <button>, KHÔNG `bindTap`.
+    // `bindTap` chạy ở `pointerdown`: bảng Chỉ dẫn hiện ngay dưới ngón rồi `click` của CHÍNH cú chạm đó rơi vào nút Đóng / Đã Hiểu của bảng và đóng nó tức thì (bài học #1959 / #1962);
+    // Enter / Space trên <button> tự sinh `click`. Đóng bảng thì focus về đúng nút này (`newbieGuideOpener`).
+    const openGuideBtn = $("set-open-guide");
+    openGuideBtn?.addEventListener("click", () => this.showNewbieGuide(true, openGuideBtn));
+    // Bộ bắt phím ở pha CAPTURE gắn NGAY ở đây (không đợi chunk) để vẫn chạy TRƯỚC bộ nghe capture của `WorldScene` (gắn sau khi vào game): phím bấm để gán không được đi đâu khác.
+    window.addEventListener(
+      "keydown",
+      (e) => peekUiPanels()?.keysPanel.onKeyCaptureKeydown(e),
+      true,
+    );
     bindTap("help", () => this.showNewbieGuide(true));
 
     // Âm thanh
@@ -5774,7 +4845,8 @@ export const ui = {
 
   updateMuteIcon(muted: boolean) {
     const icon = $("mute-icon");
-    if (icon) icon.textContent = muted ? "🔇" : "🔊";
+    if (icon) setGdIcon(icon, muted ? "loa-tat" : "loa");
+    syncMuteButtonPressed(document.getElementById("btn-mute"), muted);
     const muteChk = document.getElementById("set-mute") as HTMLInputElement | null;
     if (muteChk) muteChk.checked = muted;
   },
@@ -5804,28 +4876,107 @@ export const ui = {
     return settingsModalOpen;
   },
 
-  /** Màn Phím tắt (#463). `trigger` = nút đã mở nó, để trả focus lại đúng chỗ khi đóng. */
+  /**
+   * Màn Phím tắt (#463), NẠP LƯỜI (#1702 P2). `trigger` = nút đã mở nó, để trả focus lại đúng chỗ khi đóng.
+   * Cờ ý định `keysModalOpen` đổi NGAY; phần vẽ ở `panels/keys-modal.ts`. Chunk đã về (thường: tải sẵn lúc rảnh) thì mở / đóng ĐỒNG BỘ như trước; chưa về thì lần mở đầu chờ chunk
+   * (vài chục ms) rồi mở nếu người chơi vẫn muốn mở; đóng trong lúc chờ thì chỉ tắt cờ (bảng chưa hiện, `hide` không làm gì); tải lỗi thì tắt cờ và báo, lần bấm sau thử tải lại.
+   */
   toggleKeysModal(force?: boolean, trigger?: HTMLElement) {
     const open = force ?? !keysModalOpen;
     if (open === keysModalOpen) return;
     keysModalOpen = open;
-    keyCaptureFor = null; // đóng / mở đều thôi chờ phím
-    $("keys-modal").hidden = !open;
-    if (open) {
-      setKeysStatus("");
-      renderKeysModal();
-      modalStack.push("keys-modal", trigger ?? null);
-      focusModal($("keys-modal"));
-    } else {
-      const top = modalStack.peek();
-      const back = top?.id === "keys-modal" ? top.triggerEl : null;
-      modalStack.remove("keys-modal");
-      returnFocus(back);
+    const ready = peekUiPanels();
+    if (!open) {
+      ready?.keysPanel.hide();
+      return;
     }
+    const showNow = (p: NonNullable<typeof ready>) => {
+      if (panelBindTap)
+        p.keysPanel.init({
+          bindTap: panelBindTap,
+          requestClose: () => this.toggleKeysModal(false),
+        });
+      if (keysModalOpen) p.keysPanel.show(trigger ?? null);
+    };
+    if (ready) return showNow(ready);
+    loadUiPanels().then(showNow, () => {
+      keysModalOpen = false;
+      showToastLine({ text: "Chưa tải được bảng Phím tắt, hãy thử lại.", tone: "bad" }, 4000);
+    });
   },
 
   isKeysModalOpen() {
     return keysModalOpen;
+  },
+
+  /**
+   * Hộp "Ba lựa chọn cuối" của truyện (#1703 lát 10-E, `panels/final-choice.ts`, NẠP LƯỜI): cờ ý định `finalChoiceOpen` đổi NGAY, phần vẽ ở chunk. Mở / đóng bằng nút HUD "Cánh cửa", ✕, "Để sau", Esc.
+   * `trigger` = nút đã mở (trả focus lại đúng chỗ); tự mở thì không có.
+   */
+  toggleFinalChoice(force?: boolean, trigger?: HTMLElement) {
+    const open = force ?? !finalChoiceOpen;
+    if (open === finalChoiceOpen) return;
+    finalChoiceOpen = open;
+    const ready = peekUiPanels();
+    if (!open) {
+      ready?.finalChoice.hide();
+      return;
+    }
+    // hộp mở thì mọi bảng khác đóng (người chơi đọc và chọn, không bị che); hộp thoại NPC thì tới lượt hộp sau khi đóng (`openFinalChoiceIfPending`)
+    const showNow = (p: NonNullable<typeof ready>) => {
+      if (panelBindTap)
+        p.finalChoice.init({
+          bindTap: panelBindTap,
+          send: (choice) => callbacks?.onFinalChoice?.(choice) === true,
+          requestClose: () => this.toggleFinalChoice(false),
+        });
+      if (finalChoiceOpen) p.finalChoice.show(trigger ?? null);
+    };
+    if (ready) return showNow(ready);
+    loadUiPanels().then(showNow, () => {
+      finalChoiceOpen = false;
+      showToastLine({ text: "Chưa tải được hộp lựa chọn, hãy thử lại.", tone: "bad" }, 4000);
+    });
+  },
+
+  isFinalChoiceOpen() {
+    return finalChoiceOpen;
+  },
+
+  /** Tin `finalChoiceState` (máy chủ gửi lúc vào phòng, khi trả nhiệm vụ cuối chương 10, sau mỗi lần chọn): làm sạch, cập nhật nút HUD, tự mở hộp ĐÚNG MỘT lần mỗi phiên (xem `final-choice-flow.ts`). */
+  onFinalChoiceState(raw: unknown) {
+    const msg = parseFinalChoiceState(raw);
+    if (msg === null) return;
+    const step = stepFinalChoice(finalChoiceFlow, msg);
+    finalChoiceFlow = step.flow;
+    $("btn-final-choice").hidden = !step.showButton;
+    document.body.classList.toggle("final-choice-on", step.showButton); // CSS: menu 9 nút xếp 3 + 3 + 3 ở màn hẹp (xem `body.final-choice-on` ở style.css)
+    if (step.closeBox) {
+      finalChoiceAutoPending = false;
+      this.toggleFinalChoice(false);
+    }
+    if (step.autoOpen) {
+      finalChoiceAutoPending = true;
+      this.openFinalChoiceIfPending();
+    }
+    if (!step.closeBox) peekUiPanels()?.finalChoice.onState(); // máy chủ từ chối thì gửi lại trạng thái cũ: mở khoá nút ngay
+  },
+
+  /** Mở hộp đang chờ tự mở khi KHÔNG còn gì che: không mở lúc đang hiện hộp thoại NPC (lời trả 10.3 đang đọc), màn Hoàng Tuyền hay hộp chặn đường; `closeDialog` gọi lại hàm này. */
+  openFinalChoiceIfPending() {
+    if (!finalChoiceAutoPending || !finalChoiceFlow.canChoose) return;
+    if (this.isDialogOpen() || this.isLimboOpen() || this.isAmbushOpen()) return;
+    finalChoiceAutoPending = false;
+    this.toggleFinalChoice(true);
+  },
+
+  /** Sang kiếp mới / gục: quest đã xoá nên không còn được chọn; bỏ nút và hộp (tin `finalChoiceState` mới sẽ tới khi lại trả nhiệm vụ cuối). */
+  resetFinalChoice() {
+    finalChoiceFlow = INITIAL_FINAL_CHOICE_FLOW;
+    finalChoiceAutoPending = false;
+    $("btn-final-choice").hidden = true;
+    document.body.classList.remove("final-choice-on");
+    this.toggleFinalChoice(false);
   },
 
   /**
@@ -5836,7 +4987,7 @@ export const ui = {
     const id = pickPromptButton(answer, buttonShown);
     if (!id) return false;
     // X (giữ lại) là ý định CHỦ Ý bằng bàn phím: không bị cửa sổ chống click ma của hộp xác nhận dùng chung chặn (Y vẫn bị chặn trong cửa sổ đó)
-    if (id === "act-btn-no") actConfirmOpenedAt = performance.now() - 10_000;
+    if (id === "act-btn-no") actGuard.expire();
     $(id).click();
     return true;
   },
@@ -6085,6 +5236,7 @@ export const ui = {
     $("dlg-options").replaceChildren();
     modalStack.remove("dialog-modal");
     returnFocus();
+    this.openFinalChoiceIfPending();
   },
 
   closeAllModals(): boolean {
@@ -6135,6 +5287,10 @@ export const ui = {
     }
     if (socialModalOpen) {
       this.toggleSocialModal(false);
+      closedAny = true;
+    }
+    if (finalChoiceOpen) {
+      this.toggleFinalChoice(false);
       closedAny = true;
     }
     if (this.isPlayerMenuOpen()) {
@@ -6191,6 +5347,9 @@ export const ui = {
       case "social-modal":
         this.toggleSocialModal(false);
         return true;
+      case "final-choice-modal":
+        this.toggleFinalChoice(false);
+        return true;
       case "dialog-modal":
         this.closeDialog();
         return true;
@@ -6226,6 +5385,9 @@ export const ui = {
     const el = $("sect-disband-confirm");
     if (el && !el.hidden) {
       el.hidden = true;
+      // Esc = Huỷ: trả lại nút "Giải tán tông môn" như nút Huỷ (trước đây nút mất tới lần vẽ lại kế tiếp, Tông chủ không mở lại được hộp)
+      const btn = $("sect-btn-disband");
+      if (btn) btn.hidden = false;
       return true;
     }
     return false;
@@ -6415,12 +5577,14 @@ export const ui = {
     );
   },
 
-  showNewbieGuide(force = false) {
+  /** `opener` = nút đã mở bảng (mặc định dòng gợi ý phím `#help`; từ Cài đặt là `#set-open-guide`): đóng bảng thì focus trả về đúng nút đó */
+  showNewbieGuide(force = false, opener: HTMLElement | null = $("help")) {
     if (!force && !shouldShowNewbieGuide()) return;
     const modal = $("newbie-guide-modal");
     if (modal) {
       modal.hidden = false;
-      modalStack.push("newbie-guide-modal", $("help"));
+      newbieGuideOpener = opener;
+      modalStack.push("newbie-guide-modal", opener);
       focusModal(modal);
     }
   },
@@ -6431,7 +5595,9 @@ export const ui = {
       modal.hidden = true;
       markNewbieGuideDismissed();
       modalStack.remove("newbie-guide-modal");
-      returnFocus($("help"));
+      const opener = newbieGuideOpener ?? $("help");
+      newbieGuideOpener = null;
+      returnFocus(opener);
     }
   },
 
@@ -6446,6 +5612,9 @@ export const ui = {
 
   syncReducedMotion(): void {
     syncReducedMotionDom();
+    // Ô "Giảm chuyển động" ở Cài đặt chỉ được gán lúc `init`: hệ điều hành đổi giữa phiên (người chơi chưa tự chọn) thì ô phải theo kịp, không kẹt trạng thái cũ
+    const chk = document.getElementById("set-reduced-motion");
+    if (chk instanceof HTMLInputElement) chk.checked = isReducedMotion();
   },
 
   onInv(m: InvMsg) {
@@ -6482,7 +5651,7 @@ export const ui = {
     renderQuestTracker();
     if (questModalOpen) renderQuestModal();
     if (shopModalOpen && shopTab === "sell") renderShopSell();
-    if (sectModalOpen && sectTab === "vault") renderSectVaultTab(); // túi đổi (góp xong, nhặt): lưới túi trong tab Kho đồ cũng đổi
+    if (sectModalOpen && sectTab === "vault") withSectTabs((s) => s.renderVault()); // túi đổi (góp xong, nhặt): lưới túi trong tab Kho đồ cũng đổi
   },
 
   onWallet(m: WalletMsg) {
@@ -6542,6 +5711,11 @@ export const ui = {
 
   onDialog(m: DialogMsg) {
     currentDialog = m;
+    // hộp "Ba lựa chọn cuối" đang mở (tin trạng thái tới TRƯỚC lời trả nhiệm vụ cuối): nhường hộp thoại NPC, mở lại sau khi người chơi đọc xong (`closeDialog`)
+    if (finalChoiceOpen) {
+      this.toggleFinalChoice(false);
+      finalChoiceAutoPending = finalChoiceFlow.canChoose;
+    }
     const npc = NPC_BY_ID[m.npcId];
     $("dlg-npc-name").textContent = npc?.name ?? "Kỳ nhân";
     $("dlg-npc-title").textContent = npc?.title ?? "";
@@ -6555,6 +5729,7 @@ export const ui = {
     $("dialog-modal").hidden = false;
     $("dlg-options").replaceChildren();
     $("dlg-skip-hint").textContent = skipHintText(document.documentElement.dataset.input);
+    $("dlg-body").title = skipTitleText(document.documentElement.dataset.input);
     $("dlg-skip-hint").hidden = false;
     modalStack.push("dialog-modal");
     focusModal($("dialog-modal"));
@@ -6935,10 +6110,10 @@ export const ui = {
     $("pm-name").textContent = name;
     $("pm-realm").textContent = realmLabel(realm, tier);
 
-    const isFull = partyData.members.length >= PARTY_MAX;
     const btn = $("pm-invite-btn") as HTMLButtonElement;
-    btn.disabled = isFull;
-    btn.textContent = isFull ? "Đội đã đủ (4/4)" : "Mời vào tổ đội";
+    const invite = partyInviteState(partyData.members, name, PARTY_MAX);
+    btn.disabled = invite.disabled;
+    btn.textContent = invite.label;
 
     // Nút Thách đấu (M3.5, #218)
     const duelBtn = $("pm-duel-btn") as HTMLButtonElement | null;
@@ -6979,14 +6154,11 @@ export const ui = {
           sectBtn.disabled = true;
           sectBtn.textContent = "Đã cùng tông môn";
           if (sectHint) sectHint.hidden = true;
-        } else if (
-          sectFullText(currentSect.members.length, sectMembersCap(sectHall?.view.caps.members))
-        ) {
+        } else if (sectFullText(currentSect.members.length, hallMembersCap())) {
           // Giới hạn thành viên theo CẤP TÔNG (30 tới 50), lấy từ ảnh chụp Nội vụ: không cứng 30 (máy chủ còn cho mời tới mức cấp)
           sectBtn.disabled = true;
           sectBtn.textContent =
-            sectFullText(currentSect.members.length, sectMembersCap(sectHall?.view.caps.members)) ??
-            "Tông môn đã đủ";
+            sectFullText(currentSect.members.length, hallMembersCap()) ?? "Tông môn đã đủ";
           if (sectHint) sectHint.hidden = true;
         } else {
           sectBtn.disabled = false;
@@ -7033,10 +6205,9 @@ export const ui = {
 
   toast(m: ToastMsg) {
     // đang chờ máy chủ trả lời thao tác kho đồ mà có toast tới: coi là lời từ chối / báo (`sectFailMessage`), mở khoá nút (ảnh chụp kho mới tới riêng)
-    if (vaultBusy) endVaultBusy();
-    if (hallBusy.size) endHallBusy(); // thao tác Nội vụ có toast trả lời (kết quả / từ chối): mở khoá nút
+    peekUiPanels()?.sectTabs.endBusy(); // thao tác Kho đồ / Nội vụ có toast trả lời (kết quả / từ chối): mở khoá nút
     // đang chờ máy chủ trả lời "đầu thai" mà có toast TỪ CHỐI tới (`isRebirthRefusal`): là lời từ chối (lựa chọn không hợp lệ, chưa ghi sổ...): giữ lý do trên màn Hoàng Tuyền
-    if (rebirthBusy && activeLimboMsg && isRebirthRefusal(m)) limboRebirthFailed(m.text);
+    peekUiPanels()?.limbo.onToast(m); // đang chờ "đầu thai" mà có toast TỪ CHỐI tới: mở khoá nút, giữ lý do trên màn (chunk chưa nạp thì chưa thể đang chờ)
     showToastLine(m, 3000);
   },
 
@@ -7114,7 +6285,10 @@ export const ui = {
     }
   },
 
-  /** Màn hình Hoàng Tuyền · Bến Vong Xuyên (M3.2) */
+  /**
+   * Màn hình Hoàng Tuyền · Bến Vong Xuyên (M3.2), NẠP LƯỜI (`panels/limbo.ts`). Phần DOM ĐỒNG BỘ làm ngay ở đây (đóng bảng khác, hiện lớp phủ, `in-limbo`, `modalStack`, focus) để `isLimboOpen()`
+   * và phím Esc đúng NGAY lúc gục kể cả khi chunk chưa về; nội dung (đá, xuất thân, di vật, khắc, nút Đầu thai) do panel vẽ ngay sau (chunk đã nạp: cùng lượt chạy; chưa: ngay khi về, theo thứ tự).
+   */
   showLimbo(
     msg: LimboMsg,
     callbacks?: {
@@ -7123,19 +6297,6 @@ export const ui = {
     },
   ) {
     closeActConfirm(false); // gục lúc hộp xác nhận (đột phá, bán...) còn mở: hộp nằm TRÊN màn hình Hoàng Tuyền nên phải đóng
-    activeLimboMsg = msg;
-    activeSoulView = msg.soul;
-    selectedOrigin =
-      msg.soul.origins && msg.soul.origins.length > 0 ? msg.soul.origins[0] : DEFAULT_ORIGIN;
-    selectedRelics = [];
-    selectedEngrave = null;
-    rebirthBusy = false;
-    if (rebirthBusyTimer) clearTimeout(rebirthBusyTimer);
-    rebirthBusyTimer = null;
-    setLimboRebirthStatus(null);
-    limboBuyCb = callbacks?.onBuy ?? null;
-    limboRebirthCb = callbacks?.onRebirth ?? null;
-
     this.closeAllModals();
     this.closeDuelEndModal();
     this.closeDialog();
@@ -7145,98 +6306,49 @@ export const ui = {
     document.body.classList.add("in-limbo");
     const overlay = $("limbo-overlay");
     if (overlay) overlay.hidden = false;
-
-    renderLimboAll();
     // Bàn phím (#463): màn Hoàng Tuyền là hộp thoại chiếm màn hình: vào modalStack (phím thế giới không chạy, Tab xoay trong màn, mũi tên đi giữa
     // các nút). Focus vào KHUNG chứ không vào nút: người vừa gục có thể còn đang nhấn Cách / Enter, nút mua / đầu thai không được ăn phím đó;
     // phải bấm mũi tên mới vào nút đầu tiên.
     modalStack.push("limbo-overlay", null);
-    if (overlay) overlay.focus();
-
-    const rebirthBtn = $("limbo-btn-rebirth");
-    if (rebirthBtn) {
-      rebirthBtn.removeAttribute("aria-disabled");
-      rebirthBtn.onclick = (e) => {
-        if (rebirthBusy) return; // đã gửi, đang chờ máy chủ: máy chủ cũng bỏ tin `rebirth` thứ hai
-        if (ghostClick(e)) return; // click ma sau khi đóng hộp xác nhận (cảm ứng)
-        const soul = activeSoulView;
-        // `engrave` CHỈ khi người chơi đã đổi tập chiêu khắc (vắng = giữ nguyên chiêu đã khắc); kẹp lại theo danh sách / nấc hiện hành
-        let engraveWish: string[] | undefined;
-        if (soul && activeLimboMsg) {
-          const cap = engraveSlotsOf(soul.unlocks);
-          const sel =
-            selectedEngrave === null
-              ? null
-              : clampEngrave(selectedEngrave, activeLimboMsg.engravable, cap);
-          engraveWish = engraveToSend(soul.engraved, sel);
-        }
-        // CHỈ GỬI phần máy chủ chấp nhận (lỗi gấp mục 58: một chỗ sai là máy chủ từ chối cả yêu cầu, người chơi kẹt): bỏ phần vượt ô / không có rồi báo
-        const { choice, dropped } = safeRebirthChoice(soul, activeLimboMsg, {
-          origin: selectedOrigin,
-          keep: selectedRelics,
-          engrave: engraveWish,
-        });
-        setLimboRebirthStatus(
-          dropped.length > 0 ? `Đã bỏ khỏi lựa chọn (không hợp lệ): ${dropped.join("; ")}.` : null,
-        );
-        // Tóm tắt trước khi đầu thai (issue #779): xuất thân, số di vật giữ, số chiêu khắc. Đường DUY NHẤT ra khỏi Hoàng Tuyền nên chỉ để bắt lỗi chọn nhầm ("Xem lại" quay về màn chọn)
-        const originName = ORIGINS.find((o) => o.id === choice.origin)?.name ?? choice.origin;
-        const engraveCount = (choice.engrave ?? soul?.engraved ?? []).length;
-        askActConfirm(
-          rebirthPlan(originName, choice.keep.length, engraveCount),
-          () => {
-            if (rebirthBusy) return;
-            rebirthBusy = true;
-            rebirthBtn.setAttribute("aria-disabled", "true");
-            // máy chủ từ chối (toast, vẫn ở Hoàng Tuyền) thì cho bấm lại sau một lát
-            if (dropped.length === 0) setLimboRebirthStatus("Đang uống canh Mạnh Bà...");
-            // máy chủ im lặng (không đầu thai, không toast): cho bấm lại và nói rõ, KHÔNG để người chơi nhìn nút khoá không lý do
-            rebirthBusyTimer = setTimeout(() => {
-              limboRebirthFailed("máy chủ chưa phản hồi, bấm lại để thử.");
-              rebirthBusy = false;
-              rebirthBusyTimer = null;
-              rebirthBtn.removeAttribute("aria-disabled");
-            }, REBIRTH_BUSY_MS);
-            limboRebirthCb?.(choice);
-          },
-          rebirthBtn,
-        );
-      };
-    }
+    // Focus đặt SAU khi panel vẽ xong (không trước): `withFocusKept` coi khung màn đang focus là "một phần tử trong khung" và vẽ lại sẽ đẩy focus sang nút đầu tiên, đúng điều comment trên cấm
+    // (người vừa gục còn nhấn Cách / Enter sẽ bấm nhầm nút mua / đầu thai). Trước khi chunk về, `modalStack` đã chặn phím thế giới nên chưa cần focus.
+    limboRunner.run(
+      (p) => {
+        p.limbo.show(msg, callbacks);
+        if (overlay) overlay.focus();
+      },
+      {
+        onFail: () => {
+          if (overlay) overlay.focus();
+          showToastLine(
+            { text: "Chưa tải được màn Hoàng Tuyền, hãy tải lại trang.", tone: "bad" },
+            8000,
+          );
+        },
+      },
+    );
   },
 
   /** Server cập nhật chân linh sau khi mua */
   updateSoul(soul: SoulView) {
-    activeSoulView = soul;
-    if (activeLimboMsg) {
-      activeLimboMsg.soul = soul;
-    }
-    renderLimboAll();
+    limboRunner.run((p) => p.limbo.update(soul));
   },
 
   /** Đóng màn hình Hoàng Tuyền */
   hideLimbo() {
     closeActConfirm(false); // máy chủ đóng Hoàng Tuyền (đã đầu thai) lúc hộp xác nhận còn mở
-    activeLimboMsg = null;
-    activeSoulView = null;
-    limboBuyCb = null;
-    limboRebirthCb = null;
-    selectedEngrave = null;
-    rebirthBusy = false;
-    if (rebirthBusyTimer) clearTimeout(rebirthBusyTimer);
-    rebirthBusyTimer = null;
-    setLimboRebirthStatus(null);
     const overlay = $("limbo-overlay");
     if (overlay) overlay.hidden = true;
     document.body.classList.remove("in-limbo");
     if (modalStack.remove("limbo-overlay")) returnFocus(null);
+    limboRunner.run((p) => p.limbo.hide(), { load: false }); // chunk chưa nạp (và không có gì đang chờ) thì chưa có trạng thái nào để bỏ
   },
 
   /** Tin `ambushOffer` (mục 52): làm sạch rồi mở / CẬP NHẬT hộp thoại (cùng `id` sau nối lại = cập nhật, không đóng bảng, không tính lại khoá 700 ms). */
   onAmbushOffer(raw: unknown) {
     const offer = parseAmbushOffer(raw);
     if (offer === null) return;
-    const { dialog, fresh } = openAmbush(ambushDlg, offer, performance.now());
+    const { dialog, fresh } = openAmbush(ambushDlg, offer, performance.now()); // ngoại-lệ-talk-dialog: hộp thoại phục kích, không phải `NpcDef.dialog`
     ambushDlg = dialog;
     const el = $("ambush-modal");
     if (fresh) {
@@ -7486,7 +6598,7 @@ export const ui = {
 
       const coinEl = $("dend-reward-coin");
       if (coinEl) {
-        coinEl.textContent = `+${msg.reward.coin} ${CURRENCY_NAME} 💎`;
+        setGdText(coinEl, `+${msg.reward.coin} ${CURRENCY_NAME} 💎`, "linh-thach");
       }
 
       const itemsEl = $("dend-reward-items");
@@ -7709,7 +6821,7 @@ export const ui = {
     const sealEl = $("duend-seal");
     if (sealEl) {
       sealEl.className = `duend-seal ${msg.result}`;
-      sealEl.textContent = "⚔";
+      setGdIcon(sealEl, "kiem");
     }
 
     const titleEl = $("duend-title");
@@ -7766,7 +6878,7 @@ export const ui = {
       $("btn-sect")?.setAttribute("aria-expanded", "false");
       modalStack.remove("sect-modal");
       returnFocus($("btn-sect"));
-      syncHallClock(); // đóng bảng thì dừng đồng hồ tab Nội vụ (trước đây chạy tiếp mỗi giây trên tab ẩn); qua mốc đặt lại đã có hẹn giờ nền (`scheduleHallRefresh`)
+      peekUiPanels()?.sectTabs.syncHallClock(); // đóng bảng thì dừng đồng hồ tab Nội vụ (trước đây chạy tiếp mỗi giây trên tab ẩn); qua mốc đặt lại đã có hẹn giờ nền (`scheduleHallRefresh`)
     }
   },
 
@@ -7952,18 +7064,23 @@ export const ui = {
 
   /** Ảnh chụp "Nội vụ" (M8.6): làm sạch, thay bản cũ, mở khoá nút; `hall: null` = không còn tông môn. */
   onSectHall(m: SectHallMsg) {
-    const view = sanitizeHallView(m?.hall);
-    sectHall = view ? { view, at: Date.now() } : null;
-    hallRefreshedFor = 0;
-    scheduleHallRefresh();
-    endHallBusy();
-    if (sectModalOpen && sectTab === "hall") renderSectHallTab();
-    else if (sectModalOpen && sectTab === "overview") renderSectModal();
+    const at = Date.now();
+    const raw = m?.hall;
+    // không còn tông môn (`hall` rỗng) mà chunk chưa nạp (cũng không có lời gọi nào đang chờ): chưa có gì để thay, khỏi tải
+    withSectTabs(
+      (s) => {
+        s.setHall(raw, at);
+        if (sectModalOpen && sectTab === "overview") renderSectModal(); // giới hạn thành viên ở tab Tổng quan lấy từ ảnh chụp mới
+      },
+      { load: raw != null },
+    );
+    if (raw == null && !peekUiPanels() && sectModalOpen && sectTab === "overview")
+      renderSectModal();
   },
 
-  /** Bản sao ảnh chụp "Nội vụ" hiện tại (cho script kiểm / gỡ lỗi). */
+  /** Bản sao ảnh chụp "Nội vụ" hiện tại (cho script kiểm / gỡ lỗi); `null` khi chưa có hoặc chunk tab chưa nạp. */
   getSectHall() {
-    return sectHall?.view ?? null;
+    return peekUiPanels()?.sectTabs.hallView() ?? null;
   },
 
   onSect(m: SectMsg) {
@@ -7972,15 +7089,7 @@ export const ui = {
     // Không còn tông môn (bị trục xuất / giải tán): hộp xác nhận cũ không còn ý nghĩa, kho đồ cũng không còn
     if (!m.sect) {
       closeSectConfirm();
-      sectVault = null;
-      vaultSel = null;
-      resetVaultQty();
-      endVaultBusy();
-      sectHall = null;
-      hallGroupOpen.clear();
-      hallBuyOpen = null;
-      scheduleHallRefresh(); // bỏ hẹn giờ: không còn tông môn thì không xin gì
-      endHallBusy();
+      withSectTabs((s) => s.onSectGone(), { load: false }); // chunk chưa nạp (và không có gì đang chờ) thì chưa có kho / Nội vụ nào để bỏ
     }
     if (sectModalOpen) {
       renderSectModal();
@@ -7989,20 +7098,13 @@ export const ui = {
 
   /** Ảnh chụp kho đồ tông môn (mục 27): thay bản cũ, mở khoá nút (máy chủ đã trả lời), vẽ lại nếu đang xem tab Kho đồ. `vault: null` = không còn tông môn. */
   onSectVault(m: SectVaultMsg) {
-    sectVault = sanitizeVaultView(m?.vault);
-    if (!sectVault) {
-      vaultSel = null;
-      resetVaultQty();
-    }
-    if (vaultBusyTimer) clearTimeout(vaultBusyTimer);
-    vaultBusyTimer = null;
-    vaultBusy = false;
-    if (sectModalOpen && sectTab === "vault") renderSectVaultTab();
+    const raw = m?.vault;
+    withSectTabs((s) => s.setVault(raw), { load: raw != null });
   },
 
-  /** Bản sao ảnh chụp kho đồ hiện tại (cho script kiểm / gỡ lỗi). */
+  /** Bản sao ảnh chụp kho đồ hiện tại (cho script kiểm / gỡ lỗi); `null` khi chưa có hoặc chunk tab chưa nạp. */
   getSectVault(): SectVaultView | null {
-    return sectVault;
+    return peekUiPanels()?.sectTabs.vaultView() ?? null;
   },
 
   onSectPresence(m: SectPresenceMsg) {

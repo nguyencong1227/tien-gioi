@@ -14,6 +14,21 @@ const atlas = JSON.parse(read("atlas.json").toString("utf-8")) as {
   meta: { size: { w: number; h: number } };
 };
 const png = read("atlas.png");
+// Các gói atlas quái (tải theo nhu cầu `atlas:hoa_than` = Hóa Thần, `atlas:luyen_hu` = Luyện Hư, `atlas:hop_the` = Hạt tộc Hợp Thể, `atlas:dai_thua` = quái Đại Thừa Kiếm Trạch, `atlas:do_kiep` = quái Độ Kiếp Thiên Môn Hạ, A chốt 29/11/2026): quái vẽ riêng nằm ở đây, KHÔNG thêm khung quái nào vào atlas chính
+const readPack = (dir: string) =>
+  JSON.parse(
+    fs.readFileSync(new URL(`../public/packs/${dir}/atlas.json`, import.meta.url), "utf-8"),
+  ) as { frames: Record<string, Frame> };
+const monPacks = [
+  readPack("atlas-hoa_than"),
+  readPack("atlas-luyen_hu"),
+  readPack("atlas-hop_the"),
+  readPack("atlas-dai_thua"),
+  readPack("atlas-do_kiep"),
+];
+/** Khung của một loài: ở gói atlas quái nếu loài đó có hình riêng (đủ mười khung cùng một atlas), không thì ở atlas chính. */
+const monFrames = (id: string): Record<string, Frame> =>
+  monPacks.find((p) => p.frames[`mon-${id}-0`])?.frames ?? atlas.frames;
 
 describe("atlas.json / atlas.png (sinh bằng gen-assets.mjs)", () => {
   it("kích thước trong ngân sách (<= 2048x2048) và khớp tiêu đề PNG", () => {
@@ -21,6 +36,11 @@ describe("atlas.json / atlas.png (sinh bằng gen-assets.mjs)", () => {
     expect(atlas.meta.size.h).toBeLessThanOrEqual(2048);
     expect(png.readUInt32BE(16)).toBe(atlas.meta.size.w);
     expect(png.readUInt32BE(20)).toBe(atlas.meta.size.h);
+  });
+
+  it("atlas CHÍNH còn dư địa chiều cao >= 256 px dưới trần 2048 (rộng 1024 từ 30/11/2026: cao ~1232 px; ở rộng 640 đã 1968 px, hết chỗ cho icon / chân dung NPC đợt 3): vượt thì cân nhắc chuyển chân dung NPC sang gói tải theo nhu cầu", () => {
+    expect(atlas.meta.size.w).toBe(1024);
+    expect(atlas.meta.size.h).toBeLessThanOrEqual(2048 - 256);
   });
 
   it("mọi khung nằm trong atlas và không khung nào đè lên khung khác", () => {
@@ -45,24 +65,25 @@ describe("atlas.json / atlas.png (sinh bằng gen-assets.mjs)", () => {
     }
   });
 
-  it("MỌI yêu thú có tranh trong atlas (kể cả quái Kim Đan và trùm bí cảnh): đủ khung đi, đánh, bị đánh, gục cùng kích thước khung đi", () => {
+  it("MỌI yêu thú có tranh trong atlas CHÍNH hoặc atlas Hóa Thần (kể cả quái Kim Đan và trùm bí cảnh): đủ khung đi, đánh, bị đánh, gục cùng kích thước khung đi", () => {
     // M6 #407: không còn quái nào rơi về ảnh dự phòng vẽ bằng mã (textures.ts) vì thiếu khung trong atlas
     expect(MONSTERS.length).toBeGreaterThanOrEqual(9);
     for (const m of MONSTERS) {
       // Quái con do trùm triệu hồi (#887): CHƯA có tranh thì dùng ảnh dự phòng vẽ bằng mã (`textures.ts`); nhưng đã có tranh thì phải ĐỦ khung (không nửa vời)
       if (SUMMON_ONLY_KINDS.includes(m.id)) {
-        const have = Object.keys(atlas.frames).filter((k) => k.startsWith(`mon-${m.id}`));
+        const have = Object.keys(monFrames(m.id)).filter((k) => k.startsWith(`mon-${m.id}`));
         const need = 2 + Object.values(MON_ONE_SHOT).reduce((n, shot) => n + shot.frames.length, 0);
         if (have.length === 0) continue;
         expect(have.length, `${m.id}: có tranh thì phải đủ khung`).toBeGreaterThanOrEqual(need);
       }
-      const base = atlas.frames[`mon-${m.id}-0`];
+      const frames = monFrames(m.id);
+      const base = frames[`mon-${m.id}-0`];
       expect(base, `mon-${m.id}-0`).toBeDefined();
-      expect(atlas.frames[`mon-${m.id}`], `mon-${m.id}`).toBeDefined();
-      expect(atlas.frames[`mon-${m.id}-1`], `mon-${m.id}-1`).toBeDefined();
+      expect(frames[`mon-${m.id}`], `mon-${m.id}`).toBeDefined();
+      expect(frames[`mon-${m.id}-1`], `mon-${m.id}-1`).toBeDefined();
       for (const shot of Object.values(MON_ONE_SHOT)) {
         for (const n of shot.frames) {
-          const f = atlas.frames[`mon-${m.id}-${n}`];
+          const f = frames[`mon-${m.id}-${n}`];
           expect(f, `mon-${m.id}-${n}`).toBeDefined();
           expect(f.frame.w).toBe(base.frame.w);
           expect(f.frame.h).toBe(base.frame.h);

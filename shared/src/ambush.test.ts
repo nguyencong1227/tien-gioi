@@ -47,7 +47,11 @@ import {
 } from "./ambush";
 import { ITEM_BY_ID } from "./items";
 import { PROTOCOL_VERSION } from "./protocol";
+import { REALMS, stepOf } from "./realms";
 import { NET_RECONNECT_GRACE_S } from "./net-guard";
+
+/** Số bậc của thang `stepOf` (bậc cuối của cảnh giới cuối + 1): hai bảng tu vi / Linh thạch mỗi phút săn PHẢI phủ đủ, không để bậc cao bị kẹp ở số của bậc thấp (#1663). */
+const TOTAL_STEPS = stepOf(REALMS.length - 1, REALMS[REALMS.length - 1].tiers.length - 1) + 1;
 
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
@@ -162,15 +166,22 @@ describe("giá bỏ chạy", () => {
       expect(ambushExpPrice(bad, 1e9, "mid"), String(bad)).toBe(3 * AMBUSH_HUNT_EXP_PER_MIN[0]);
     }
   });
-  it("bảng tu vi / phút săn: số nguyên dương, bậc ngoài bảng lấy bậc cuối của bảng, bậc rác lấy bậc 0", () => {
-    expect(AMBUSH_HUNT_EXP_PER_MIN).toHaveLength(19);
+  it("bảng tu vi / phút săn: phủ ĐỦ mọi bậc của REALMS (không bậc nào bị kẹp ở số của bậc thấp), số nguyên dương, bậc ngoài bảng lấy bậc cuối của bảng, bậc rác lấy bậc 0", () => {
+    expect(TOTAL_STEPS).toBe(34); // Phàm Nhân 1 + Luyện Khí 9 + tám cảnh giới x 3 bậc
+    expect(AMBUSH_HUNT_EXP_PER_MIN.length).toBeGreaterThanOrEqual(TOTAL_STEPS);
+    // mỗi bậc đọc đúng ô của mình (không kẹp): tra theo bậc của từng (cảnh giới, bậc) trả đúng phần tử tương ứng
+    for (let r = 0; r < REALMS.length; r++)
+      for (let t = 0; t < REALMS[r].tiers.length; t++)
+        expect(ambushHuntExpPerMin(stepOf(r, t)), `${REALMS[r].name} ${t}`).toBe(
+          AMBUSH_HUNT_EXP_PER_MIN[stepOf(r, t)],
+        );
     for (const v of AMBUSH_HUNT_EXP_PER_MIN) {
       expect(Number.isInteger(v)).toBe(true);
       expect(v).toBeGreaterThan(0);
     }
     const last = AMBUSH_HUNT_EXP_PER_MIN[AMBUSH_HUNT_EXP_PER_MIN.length - 1];
-    expect(ambushHuntExpPerMin(18)).toBe(last);
-    expect(ambushHuntExpPerMin(19)).toBe(last);
+    expect(ambushHuntExpPerMin(AMBUSH_HUNT_EXP_PER_MIN.length - 1)).toBe(last);
+    expect(ambushHuntExpPerMin(AMBUSH_HUNT_EXP_PER_MIN.length)).toBe(last);
     expect(ambushHuntExpPerMin(1e9)).toBe(last);
     expect(ambushHuntExpPerMin(2.9)).toBe(AMBUSH_HUNT_EXP_PER_MIN[2]); // làm tròn xuống
     for (const bad of [NaN, -3, Infinity, "5", null, undefined])
@@ -219,11 +230,12 @@ describe("giá bỏ chạy", () => {
     for (let s = 0; s < AMBUSH_HUNT_COIN_PER_MIN.length; s++)
       expect(ambushCoinPrice(s, "mid")).toBe(Math.round(3 * AMBUSH_HUNT_COIN_PER_MIN[s]));
   });
-  it("Linh thạch bỏ chạy: giữa trận đắt hơn hộp thoại (3 phút > 2 phút), tăng theo bậc", () => {
+  it("Linh thạch bỏ chạy: giữa trận đắt hơn hộp thoại (3 phút > 2 phút), tăng theo bậc (ngặt tới Nguyên Anh; từ Hóa Thần trở lên bảng sinh đi ngang nên chỉ cần không giảm)", () => {
     let prev = 0;
     for (let s = 0; s < AMBUSH_HUNT_COIN_PER_MIN.length; s++) {
       const offer = ambushCoinPrice(s, "offer");
-      expect(offer, `bậc ${s}`).toBeGreaterThan(prev);
+      if (s <= 18) expect(offer, `bậc ${s}`).toBeGreaterThan(prev);
+      else expect(offer, `bậc ${s}`).toBeGreaterThanOrEqual(prev);
       prev = offer;
       expect(ambushCoinPrice(s, "mid"), `bậc ${s}`).toBeGreaterThan(offer);
     }
@@ -238,19 +250,31 @@ describe("giá bỏ chạy", () => {
         Math.max(AMBUSH_FLEE_MIN_COIN, 2 * AMBUSH_HUNT_COIN_PER_MIN[0]),
       );
   });
-  it("bảng Linh thạch / phút săn: số nguyên dương, tăng dần, bậc ngoài bảng lấy bậc cuối, bậc rác lấy bậc 0", () => {
-    expect(AMBUSH_HUNT_COIN_PER_MIN).toHaveLength(19);
+  it("bảng Linh thạch / phút săn: phủ ĐỦ mọi bậc của REALMS, số nguyên dương, tăng dần (ngặt tới Nguyên Anh, sau đó không giảm), bậc ngoài bảng lấy bậc cuối, bậc rác lấy bậc 0", () => {
+    expect(AMBUSH_HUNT_COIN_PER_MIN.length).toBeGreaterThanOrEqual(TOTAL_STEPS);
+    expect(AMBUSH_HUNT_COIN_PER_MIN.length).toBe(AMBUSH_HUNT_EXP_PER_MIN.length); // hai bảng cùng thang
+    for (let r = 0; r < REALMS.length; r++)
+      for (let t = 0; t < REALMS[r].tiers.length; t++)
+        expect(ambushHuntCoinPerMin(stepOf(r, t)), `${REALMS[r].name} ${t}`).toBe(
+          AMBUSH_HUNT_COIN_PER_MIN[stepOf(r, t)],
+        );
     for (const v of AMBUSH_HUNT_COIN_PER_MIN) {
       expect(Number.isInteger(v)).toBe(true);
       expect(v).toBeGreaterThan(0);
     }
-    for (let s = 1; s < AMBUSH_HUNT_COIN_PER_MIN.length; s++)
-      expect(AMBUSH_HUNT_COIN_PER_MIN[s], `bậc ${s}`).toBeGreaterThan(
-        AMBUSH_HUNT_COIN_PER_MIN[s - 1],
-      );
+    for (let s = 1; s < AMBUSH_HUNT_COIN_PER_MIN.length; s++) {
+      if (s <= 18)
+        expect(AMBUSH_HUNT_COIN_PER_MIN[s], `bậc ${s}`).toBeGreaterThan(
+          AMBUSH_HUNT_COIN_PER_MIN[s - 1],
+        );
+      else
+        expect(AMBUSH_HUNT_COIN_PER_MIN[s], `bậc ${s}`).toBeGreaterThanOrEqual(
+          AMBUSH_HUNT_COIN_PER_MIN[s - 1],
+        );
+    }
     const last = AMBUSH_HUNT_COIN_PER_MIN[AMBUSH_HUNT_COIN_PER_MIN.length - 1];
-    expect(ambushHuntCoinPerMin(18)).toBe(last);
-    expect(ambushHuntCoinPerMin(19)).toBe(last);
+    expect(ambushHuntCoinPerMin(AMBUSH_HUNT_COIN_PER_MIN.length - 1)).toBe(last);
+    expect(ambushHuntCoinPerMin(AMBUSH_HUNT_COIN_PER_MIN.length)).toBe(last);
     expect(ambushHuntCoinPerMin(1e9)).toBe(last);
     expect(ambushHuntCoinPerMin(2.9)).toBe(AMBUSH_HUNT_COIN_PER_MIN[2]); // làm tròn xuống
     for (const bad of [NaN, -3, Infinity, "5", null, undefined])

@@ -580,10 +580,21 @@ async function main() {
         tb.ev(
           `(() => { const li = [...document.querySelectorAll('#sect-tab-hall li.sect-hall-row')].find((x) => x.textContent.includes(${JSON.stringify(needle)})); if (!li) return 'không có hàng'; const b = [...li.querySelectorAll('button')].find((x) => x.textContent === ${JSON.stringify(label)}); if (!b) return 'không có nút'; if (b.disabled) return 'khoá'; b.click(); return 'ok'; })()`,
         );
-      const reopenHall = async () => {
+      const reopenHall = async (extraCond?: string) => {
+        // `hall()` đọc ảnh chụp trang ĐANG GIỮ: bấm tab xong đọc ngay (hay `sleep(300)` cố định) đọc ảnh CŨ khi máy chủ / trang còn bận (đo ở một lõi + 2 vòng lặp ăn CPU: 2 / 4 lượt
+        // đỏ "Còn đúng 1 lượt và mua được, thực tế left=9"; run CI 46503003135 chỉ xanh ở lần thử lại). `setHall` thay ảnh bằng đối tượng MỚI mỗi lần nhận tin, nên ghi lại tham chiếu
+        // cũ rồi chờ tới khi `getSectHall()` KHÁC tham chiếu đó (đã vẽ lại tab, vì `setHall` vẽ ngay khi tab đang mở).
+        await tb.ev(`window.__hallBefore = window.__ui.getSectHall(); 1`);
         await press(tb, "sect-tab-btn-overview");
         await press(tb, "sect-tab-btn-hall"); // vào tab Nội vụ xin ảnh chụp mới
-        await sleep(300);
+        // Chờ theo NỘI DUNG, không chỉ "tham chiếu khác" (review A ở #1770): một tin `sectHall` sinh TRƯỚC lần mua / lần cộng nhưng tới muộn cũng làm tham chiếu khác. Cống hiến
+        // của B trong ảnh phải bằng ĐÚNG số máy chủ đang giữ (mọi bước trước `reopenHall` đã đổi cống hiến xong, không còn gì đang cộng); `extraCond` (biểu thức chạy trong trang)
+        // thêm điều kiện riêng của chỗ gọi khi bước vừa làm KHÔNG đổi cống hiến (vd số lượt mua còn lại).
+        const wantContrib = memberB()?.contrib ?? 0;
+        await tb.waitFor(
+          `window.__ui.getSectHall() !== window.__hallBefore && (window.__ui.getSectHall()?.me?.contrib ?? 0) === ${wantContrib}${extraCond ? ` && (${extraCond})` : ""}`,
+          `ảnh chụp Nội vụ MỚI từ máy chủ sau khi mở lại tab (cống hiến ${wantContrib}${extraCond ? " + điều kiện riêng" : ""})`,
+        );
       };
       await press(tb, "sect-tab-btn-hall");
       await tb.waitFor(
@@ -653,6 +664,10 @@ async function main() {
         throw new Error(
           `Trả xong: cống hiến + công tích của B phải là ${ch}, thực tế ${mb.contrib} / ${mb.merit}`,
         );
+      // cống hiến + sổ ngày (tệp tông môn) ghi trước, gỡ khỏi sổ nhiệm vụ (bộ nhớ) SAU, cách nhau một `await` ở máy chủ: CHỜ theo điều kiện, đừng đọc sổ nhiệm vụ ngay
+      // (CI nightly 10/12, shard 2: lần 1 đỏ đúng chỗ này ở 16,9 s, lần thử lại xanh; tái hiện bằng độ trễ 400 ms chèn giữa hai bước)
+      for (let i = 0; i < 50 && ctrlOf(B.name).quests.active.some((a: any) => a.id === def.id); i++)
+        await sleep(100);
       if (ctrlOf(B.name).quests.active.some((a: any) => a.id === def.id))
         throw new Error("Trả xong, nhiệm vụ phải rời sổ nhiệm vụ");
       if (!mb.today.quests.length) throw new Error("Sổ ngày phải ghi nhiệm vụ đã trả");
@@ -791,6 +806,8 @@ async function main() {
         throw new Error("Hồ sơ của B phải được lưu sau khi đổi (đồ mới nằm trong tệp)");
 
       // --- Đua lệnh mua món hạn mức 1 (limitDay: 1) + thử mua tuần tự lần hai: chỉ MỘT thành công ---
+      // Xin ảnh chụp MỚI (sau khi máy chủ đã trừ cống hiến ở lần đổi trên): ảnh trang giữ có thể còn là bản trước lần đổi (cùng lý do với `reopenHall`).
+      await reopenHall();
       const l1Item = (await hall()).shop.find((e: any) => e.limitDay === 1 && e.locked === null);
       if (!l1Item) throw new Error("Phải có món limitDay: 1 mua được để thử đua lệnh");
       const l1CountBefore = countItem(ctrlOf(B.name).inv, l1Item.itemId);
@@ -892,7 +909,9 @@ async function main() {
             : m,
         ),
       }));
-      await reopenHall();
+      await reopenHall(
+        `(window.__ui.getSectHall()?.shop ?? []).find((e) => e.itemId === ${JSON.stringify(item.itemId)})?.left === 1`,
+      );
       const last = (await hall()).shop.find((e: any) => e.itemId === item.itemId);
       if (last.left !== 1 || last.locked !== null)
         throw new Error(
@@ -988,6 +1007,8 @@ async function main() {
     await press(ta, "sect-tab-btn-overview");
     await press(ta, "sect-btn-disband");
     await ta.waitFor(visible("sect-disband-confirm"), "ô xác nhận giải tán");
+    // Người thật đọc hộp rồi mới bấm: nút Xác nhận có `disbandGuard` (cửa sổ chống click ma ACT_CONFIRM_GUARD_MS sau khi hộp mở, #1933) nên bấm NGAY là bị bỏ qua
+    await sleep(ACT_CONFIRM_GUARD_MS + 150);
     await press(ta, "sect-btn-disband-confirm");
     await ta.waitFor(
       `/rút hết|Linh thạch/.test(document.getElementById('toast')?.textContent || '')`,
@@ -1002,8 +1023,12 @@ async function main() {
       "kho rỗng",
     );
     await press(ta, "sect-tab-btn-overview");
+    // nút "Giải tán tông môn" bỏ click ma ACT_CONFIRM_GUARD_MS sau khi hộp vừa ĐÓNG (`ignoreAfterClose`): cả chuỗi rút kho ở trên chạy nhanh hơn thế (kịch bản không có ngón tay), nên chờ như người thật
+    await sleep(ACT_CONFIRM_GUARD_MS + 150);
     await press(ta, "sect-btn-disband");
     await ta.waitFor(visible("sect-disband-confirm"), "ô xác nhận giải tán lần hai");
+    // Người thật đọc hộp rồi mới bấm: nút Xác nhận có `disbandGuard` (cửa sổ chống click ma ACT_CONFIRM_GUARD_MS sau khi hộp mở, #1933) nên bấm NGAY là bị bỏ qua
+    await sleep(ACT_CONFIRM_GUARD_MS + 150);
     await press(ta, "sect-btn-disband-confirm");
     await ta.waitFor(visible("sect-view-none"), "A về màn lập sau khi giải tán");
     if (sectFiles().length !== 0) throw new Error("Tệp tông môn phải bị xoá");

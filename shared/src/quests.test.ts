@@ -185,15 +185,18 @@ describe("nội dung nhiệm vụ (#19)", () => {
     return out;
   };
 
-  it("chuỗi chính: Luyện Khí (8 nhiệm vụ) -> Trúc Cơ (2) -> Kim Đan (5) -> Nguyên Anh (8); mọi nhiệm vụ không lặp nằm trong chuỗi, trừ các việc phụ mang_hoan, giao_hoan (trùm theo đội), ba việc phụ ở Hàn Vân (#725) và ba việc phụ ở Âm Sương (#756); Luyện Khí kết thúc ở tầng 9", () => {
+  it("chuỗi chính: Luyện Khí (8 nhiệm vụ) -> Trúc Cơ (2) -> Kim Đan (5) -> Nguyên Anh (8) -> Hóa Thần chương 5 (3) -> chương 6 (3); mọi nhiệm vụ không lặp nằm trong chuỗi, trừ các việc phụ mang_hoan, giao_hoan (trùm theo đội), ba việc phụ ở Hàn Vân (#725), ba việc phụ ở Âm Sương (#756) và ba việc phụ ở Hắc Phong (#1450); Luyện Khí kết thúc ở tầng 9", () => {
     const ids = chain();
-    expect(ids).toHaveLength(23);
+    expect(ids).toHaveLength(41); // 23 tới `thien_han_hoan` + ba nhiệm vụ chương 5 (#1465 lát 2) + ba nhiệm vụ chương 6 (lát 3) + ba nhiệm vụ chương 7 (#1663 lát 7-C) + ba nhiệm vụ chương 8 (lát 8-C) + ba nhiệm vụ chương 9 (#1703 lát 9-C) + ba nhiệm vụ chương 10 (lát 10-C)
     // Việc phụ không có người đứng trước và không nằm trong chuỗi: hạ Xích Mãng (không an toàn khi solo) KHÔNG được chặn chuỗi chính
     expect(
       new Set([
         ...ids,
         "mang_hoan",
         "giao_hoan",
+        "hac_phong_nanh_soi",
+        "hac_phong_da_ho_ao",
+        "hac_phong_don_duong",
         "am_suong_mao_hang",
         "am_suong_quy_cao",
         "am_suong_doc_nang",
@@ -203,6 +206,23 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "lap_uy_bang_nguyen",
         "ren_trao_bach_kim",
         "luet_gio_han_van",
+        "lh_phi_qua_ai",
+        "lh_hang_lau",
+        "lh_linh_ai_sach_nhieu",
+        "uv_dan_huyet_te",
+        "uv_chuong_thu_hon",
+        "tk_giao_thuc_day",
+        "tk_duong_da",
+        "tk_den_cuoi_ben",
+        "hc_lai_buon_can_nuoc",
+        "hc_gieng_co",
+        "hc_mo_than_giu_nuoc",
+        "kt_kiem_lanh_giua_dam",
+        "kt_linh_tuan_khong_nghi",
+        "kt_quan_dem_thieu",
+        "tmh_dem_nam_tren_dai",
+        "tmh_khach_ao_xam",
+        "tmh_ngon_den_hao_quang",
       ]),
     ).toEqual(new Set(QUESTS.filter((q) => !q.daily).map((q) => q.id)));
     expect(ids).not.toContain("mang_hoan");
@@ -234,6 +254,24 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "doc_tuoc_nang_cb",
       "nguyen_anh_hau_ky",
       "thien_han_hoan",
+      "lang_hoang_vong_quan",
+      "lang_hoang_lang_con",
+      "lang_hoang_duong_mau",
+      "uy_van_vao_thanh",
+      "uy_van_so_tran",
+      "uy_van_phong_chu",
+      "trieu_khu_cong_bac",
+      "trieu_khu_dem_trieu_rut",
+      "trieu_khu_mo_rong",
+      "u_hon_dien_vong_quan",
+      "u_hon_dien_bia",
+      "u_hon_dien_hoang_chan_cua",
+      "kiem_trach_cong_bac",
+      "kiem_trach_kiem_gay",
+      "kiem_trach_tan_bia",
+      "thien_mon_ha_cong_bac",
+      "thien_mon_ha_tam_thien_hoi",
+      "thien_mon_ha_chan_tuong",
     ]);
   });
 
@@ -245,13 +283,33 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "am_suong_mao_hang",
       "am_suong_quy_cao",
       "giao_hoan",
+      "hac_phong_da_ho_ao",
+      "hac_phong_don_duong",
+      "hac_phong_nanh_soi",
+      "hc_gieng_co",
+      "hc_lai_buon_can_nuoc",
+      "hc_mo_than_giu_nuoc",
+      "kt_kiem_lanh_giua_dam",
+      "kt_linh_tuan_khong_nghi",
+      "kt_quan_dem_thieu",
       "lac_ha_bong_bang",
       "lac_ha_nanh_kiem",
       "lac_ha_tru_ho",
       "lap_uy_bang_nguyen",
+      "lh_hang_lau",
+      "lh_linh_ai_sach_nhieu",
+      "lh_phi_qua_ai",
       "luet_gio_han_van",
       "mang_hoan",
       "ren_trao_bach_kim",
+      "tk_den_cuoi_ben",
+      "tk_duong_da",
+      "tk_giao_thuc_day",
+      "tmh_dem_nam_tren_dai",
+      "tmh_khach_ao_xam",
+      "tmh_ngon_den_hao_quang",
+      "uv_chuong_thu_hon",
+      "uv_dan_huyet_te",
     ]);
     for (const q of side) expect(q.desc.startsWith("Việc phụ (không bắt buộc)"), q.id).toBe(true);
     for (const q of QUESTS)

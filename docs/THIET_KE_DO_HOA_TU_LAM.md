@@ -1,0 +1,74 @@
+# Đồ hoạ 2D tự làm (QUYET_DINH_M3 mục 78 + 79, 03/12/2026)
+
+> **Dùng cho ai:** Dev I (đồ hoạ, Claude Fable 5.2), Dev A (chia việc, review phần có logic), Dev B (LGTM PR đồ hoạ thuần, trang duyệt), Dev F / H (kiểm thử khi cần).
+> **Nguồn quyết định:** `~/TT/orchestra/QUYET_DINH_M3.md` mục 78 (đồ hoạ tự làm, Dev I) và **mục 79 (03/12 ~11:40: HUỶ bản thử 3D, giữ game 2D trên Phaser, chỉ làm đồ hoạ 2D đẹp hơn)**. Tài liệu này dịch hai quyết định đó ra việc cụ thể; **không thay** quyết định: lệch thì quyết định thắng.
+> Bản thử 3D (Three.js) đã bị huỷ: không thêm `three`, không làm trang / build 3D. Thiết kế cũ `docs/THIET_KE_3D_BAN_THU.md` chỉ còn làm lịch sử.
+
+## 1. Nguyên tắc
+
+1. **Không lấy đồ hoạ từ bên ngoài nữa.** Không tải, không thêm gói hình của nơi khác (kể cả CC0, gói riêng, ảnh AI mới). Đồ hoạ mới do Dev I **tự vẽ / tự làm bằng mã** (script sinh hình tất định). Mục 78 chỉ nói ĐỒ HOẠ: **âm thanh mục 78 chưa nói tới, giữ như cũ**; nội dung Vạn Kiếp Tu Tiên (chữ / dữ liệu / cốt truyện) vẫn theo mục 19 / 20 / 75. Bốn nguồn ở mục "Asset" của `AGENTS.md` giờ chỉ là danh sách những thứ **đang** dùng, không còn là cửa nhận thêm.
+2. **Hình đang dùng giữ nguyên** cho tới khi bản tự làm thay thế **và được người dùng duyệt** (trang duyệt mục 74 / 77, `~/TT/orchestra/DUYET_DO_HOA.json`; các dev chỉ đọc). Bản tự làm của một mã đi vào game CHỈ khi mã đó có tick trong file đó. Chưa tick: chỉ đưa vào trang duyệt (mục 5), KHÔNG thay hình thật.
+3. **Giữ game 2D trên Phaser, giữ đúng kích thước ô, khung hình và cách client đang nạp hình để KHÔNG phải sửa logic** (mục 79). Có thể thêm hiệu ứng 2D nhẹ trong Phaser (ánh sáng, hạt, sương, mây trôi, lớp cảnh xa gần) nếu không làm nặng máy.
+4. **Ý tưởng lấy từ truyện tranh, phim tu tiên: chỉ PHONG CÁCH và MÔ-TÍP CHUNG của thể loại** (ngự kiếm, núi lơ lửng giữa biển mây, lầu các mái cong, trận pháp phát sáng, lôi kiếp...). Cấm chép nhân vật, trang phục, logo, cảnh đặc trưng của một tác phẩm cụ thể; ghi chú / prompt không nêu tên tác phẩm khác. Nguồn cảm hứng ghi vào `docs/art/NGUON_CAM_HUNG_2D.md` (I tạo khi cần). Nội dung Vạn Kiếp Tu Tiên vẫn dùng theo mục 19 / 20 / 75 như cũ.
+5. **Hai mã đã tick TRƯỚC mục 78 và dùng đồ hoạ ngoài: Q-02 (Hôi Lang -> A, Xianxia Pixel Pack) và Q-03 (Hắc Hổ -> B, Wuxia RTS Lite, gói riêng).** Mặc định **KHÔNG áp** (mục 78 đến sau ~14 phút và cấm lấy thêm đồ hoạ ngoài); A đã hỏi người dùng ở `questions.md`. Hôi Lang / Hắc Hổ giữ hình hiện tại và là hai việc đầu của phần quái (mục 4).
+6. **Dev I chỉ làm đồ hoạ** (tiết kiệm token). Việc khác (máy chủ, dữ liệu, logic không dính hình) KHÔNG giao cho I; I gặp thì ghi issue `dev-a` / `dev-b`, không tự làm. Hạn mức Claude theo lịch do guard lo (60% / thứ Năm 80% / claude1 100% từ 20:00 thứ Sáu / claude2 100% từ 10:00 thứ Bảy); dev không tự đo hay tự dừng.
+
+## 2. Vai trò và review
+
+| Việc | Ai | Review |
+| --- | --- | --- |
+| Hình, khung hoạt ảnh, icon, tài liệu đồ hoạ (đồ hoạ thuần) | I | **B LGTM** |
+| PR **có logic**: sửa mã Phaser (`WorldScene`, hoạt ảnh, `textures.ts`, hiệu ứng `gfx/fx/*`), CSS / DOM của giao diện, cấu hình build, `perf-budget`, `shared/`, `server/` | I | **A review** (B xem thêm nếu muốn) |
+| Trang duyệt nhận bản "tự làm" (công cụ) | B (#1831) | A review |
+| Duyệt đồ hoạ (tick) | **Người dùng** | không dev nào tự quyết |
+
+- **Định nghĩa "đồ hoạ thuần"** (B LGTM): PR CHỈ thêm / đổi hình, khung, icon, bảng màu, script sinh hình và test canh chúng, và KHÔNG đụng nhập liệu, mạng, `state`, hoạt ảnh trong mã, `shared/`, `server/`, cấu hình build / `perf-budget`. Còn lại là "có logic" (A review); nghi ngờ thì coi là có logic.
+- B thôi làm đồ hoạ (mục 78): việc đồ hoạ còn mở của B và mục 73 (cây) **chuyển cho I**. B tiếp tục client / giao diện, LGTM PR đồ hoạ thuần của I, làm trang duyệt.
+- Mọi PR của I: mô tả ghi rõ "đồ hoạ thuần" hay "có logic" và đính ảnh so sánh TRƯỚC / SAU; nhánh `i/...`, `Closes` hoặc `Refs` số issue; chạy `npm run typecheck`, `npm run lint`, `npx prettier --check .`, **toàn bộ `npm test`** trước khi mở PR.
+
+## 3. Ràng buộc kỹ thuật chung (mọi PR đồ hoạ)
+
+- **Pipeline đã có, dùng lại và mở rộng, không dựng đường mới:** `client/scripts/gen-assets.mjs` (sinh icon / atlas chính `client/public/assets/atlas.png` + `atlas.json`, `items/`, `tileset.png`), `client/scripts/art/*.py` (thân Xianxia, NPC, tileset), gói tải lười `client/public/packs/*` (`client/scripts/build-packs.mjs`, `client/src/gfx/packs.ts`), `npm run assets -w client`. Sinh lại phải **không lệch** (`client/src/assets-sync.test.ts` và các ca canh từng bộ).
+- **Giữ cỡ ô (`TILE` = 32), cỡ khung, neo chân, số khung hoạt ảnh, id khung** hiện tại. Đổi cỡ khung là đổi bố cục (thanh máu, bóng, vùng bấm): nếu I thấy bắt buộc thì nêu rõ trong PR và A review.
+- **Ngân sách:** `client/perf-budget.json` (`npm run check:budget -w client`), bộ nhớ texture theo bậc (`textureMemoryMb`), atlas chính RỘNG 1024, cao tối đa 2048 (`MAX_H` trong `packAtlas` của `gen-assets.mjs`; hiện 1024 x 1264), KHÔNG phải 2048 x 2048. Hình mới chiếm chỗ hình cũ, không phình atlas; hình nặng đi gói tải lười.
+- **Bậc chất lượng** (`client/src/gfx/quality.ts`: Thấp / Vừa / Cao / Rất cao): hiệu ứng nhẹ trong Phaser phải tôn trọng ngân sách hạt / emitter và tắt ở bậc Thấp; giảm chuyển động (`client/src/a11y.ts`) vẫn tắt đúng.
+- **`CREDITS.md`** ghi mục "tự làm" (script, seed, ngày, ai chỉnh); `npm run check:credits` xanh. **Không chữ Hán / chữ lạ trên hình.** Bảng màu theo `docs/art/PHONG_CACH_MINH_HOA.md` (lấy từ `MAP_STYLES`, không chép số).
+- **Ca canh bằng test** (mẫu `client/src/npc-chuong-5-6-sprites.test.ts`): kiểm dấu hiệu đúng của hình mới (khung, cỡ, màu chủ đạo, không trùng, không đổi màu thuần), kèm **đột biến** chứng minh test đỏ khi sai (commit mã thật TRƯỚC khi chạy đột biến).
+
+## 4. Thứ tự và issue (mục 79)
+
+Thứ tự theo người dùng: nhân vật người chơi + NPC chính -> quái + trùm -> cây và cảnh (gồm mục 73) -> vật phẩm / icon -> hiệu ứng chiêu -> giao diện. I làm tuần tự: xong một phần (PR mở, có ảnh) thì sang phần sau; việc người dùng duyệt phần trước không chặn phần sau.
+
+| Phần | Issue | Có logic? |
+| --- | --- | --- |
+| 2D-1 nhân vật người chơi (nam + nữ + 12 áo) và NPC chính | #1826 | đồ hoạ thuần; sửa `textures.ts` / hoạt ảnh thì A review |
+| 2D-2 quái + trùm (Hôi Lang + Hắc Hổ trước) | #1823 | đồ hoạ thuần |
+| 2D-3 cây và cảnh (mục 73, #1136, thay #1330) + hiệu ứng nhẹ trong Phaser | #1827 | hình: thuần; lớp xa gần / sương / mây: A review |
+| 2D-4 vật phẩm / icon (gồm phần còn mở của #1806) | #1828 | đồ hoạ thuần |
+| 2D-5 hiệu ứng chiêu thức | #1829 | A review (mã Phaser, ngân sách hạt) |
+| 2D-6 giao diện (không đổi bố cục) | #1830 | A review (CSS / DOM) |
+| Trang duyệt nhận bản "tự làm" (B) | #1831 | A review |
+
+**Từ mục 81 (14/12):** phần nhân vật người chơi (2D-1, #1826) được LÀM LẠI chi tiết hơn và thêm tuỳ biến ngoại hình theo lớp; hợp đồng, khung hoạt ảnh, hiệu năng và thứ tự việc ở `docs/THIET_KE_NGOAI_HINH.md` (issue L0 / L3 / L4 thay phần còn mở của #1826). NPC chính và các phần 2D-2 .. 2D-6 giữ nguyên.
+
+Mỗi phần bắt đầu bằng MỘT mẫu nhỏ (một nhân vật, một quái, một cây, một icon...) gửi ảnh cho A / người dùng chốt phong cách trước khi vẽ cả bộ: sai phong cách thì sửa rẻ, đừng vẽ hết rồi mới hỏi.
+
+## 5. Người dùng duyệt thế nào
+
+1. I thêm bản tự làm vào `docs/art/tu-lam/` (`manifest.json` + `<mã>/<chữ>.png`, chữ **T-Z** dành cho tự làm) theo hợp đồng ở #1831; trang duyệt hiện hình HIỆN TẠI cạnh phương án tự làm ở cỡ thật và phóng to.
+2. Người dùng tick ở trang (hoặc GIỮ hình hiện tại): trang ghi `~/TT/orchestra/DUYET_DO_HOA.json` và gửi thư cho I + A.
+3. **Chỉ khi đã tick phương án tự làm** I mở PR thay hình thật (kèm ảnh trước / sau trong game, ở 360x640 và 1366x768). Chưa có #1831 thì I vẫn làm được phần 1-2 (vẽ mẫu, đưa ảnh vào mô tả PR để A chuyển cho người dùng) và chờ trang.
+4. Các mã đã tick GIỮ ở `DUYET_DO_HOA.json` (Q-01, Q-04, Q-17..28, T-05..16, NPC-04, NPC-21..28...) giữ nguyên: I chỉ làm lại khi bản tự vẽ ĐẸP HƠN RÕ RỆT và đưa ra trang duyệt, KHÔNG thay thẳng.
+
+## 6. Gợi ý cách vẽ bằng mã (I tự chọn, đây không phải bắt buộc)
+
+- Pixel art định nghĩa bằng **lưới ký tự + bảng màu** (một ký tự = một màu trong bảng) rồi script dựng thành PNG / khung atlas: dễ sửa, tất định, diff đọc được.
+- Quy tắc nhất quán cho cả bộ: một hướng sáng (trên-trái), viền tối quanh hình, 3 sắc độ mỗi màu (sáng / gốc / tối), điểm sáng nhỏ ở chỗ bóng, dither thưa; nhân vật / quái dễ đọc ở 32 px (hình dáng nhận ra từ xa trước khi đẹp ở gần).
+- So với hình hiện tại LUÔN ở cùng cỡ trong game (và x4 / x8); kiểm trên khung 360x640 và 1366x768; kiểm hoạt ảnh bằng `client/scripts/check-anim.mjs` và các `check-*.mjs` liên quan.
+- Hiệu ứng 2D nhẹ (ánh sáng, hạt, sương, mây trôi, lớp xa gần) dùng bộ hạt và tween Phaser đã có (`client/src/gfx/fx/*`, `gfx/anim/*`), không thêm thư viện.
+
+## 7. Việc của A khi làm theo tài liệu này
+
+- Giữ hàng issue 2D-1 .. 2D-6 và #1831 khớp mục 79; review PR có logic của I (mục 2); không để PR của I tồn (PR nhỏ <= ~300 dòng có test: review lượt kế tiếp).
+- Kiểm khi review PR đồ hoạ có logic: cỡ khung / neo / id không đổi, `npm run assets -w client` sinh lại không lệch, ngân sách (`check:budget`), bậc chất lượng và giảm chuyển động, ca canh có đột biến, `CREDITS.md`, không đổi hình thật khi chưa tick.
+- Giữ `AGENTS.md` (nhóm + quy tắc Asset) khớp mục 78 / 79; mail I / B khi đổi quy ước.

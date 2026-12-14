@@ -4,7 +4,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { launchChrome } from "./e2e-chrome";
+import { launchChrome, cdpWaitMs, DEFAULT_CDP_TIMEOUT_MS } from "./e2e-chrome";
 
 /** Tìm một cổng TCP rảnh cục bộ. */
 async function freePort(): Promise<number> {
@@ -84,6 +84,45 @@ describe("e2e-chrome: helper dựng Chrome với chẩn đoán và tự thử l�
     expect(logs).not.toContain("đã dựng lại Chrome lần 2");
 
     launched.kill();
+  });
+
+  it("cờ mặc định có --password-store=basic: keyring GNOME khoá làm Chrome treo ở bước điều hướng (28/11/2026); đột biến: bỏ cờ khỏi e2e-chrome.ts -> đỏ", async () => {
+    const port = await freePort();
+    const argsFile = path.join(tmpDir, "args-basic.json");
+    const fakeExe = path.join(tmpDir, "fake-chrome-args");
+    // Chrome giả (thực thi được): ghi các cờ nhận được rồi mở /json ở đúng cổng --remote-debugging-port
+    writeFileSync(
+      fakeExe,
+      `#!/usr/bin/env node
+const fs = require("node:fs");
+const http = require("node:http");
+fs.writeFileSync(${JSON.stringify(argsFile)}, JSON.stringify(process.argv.slice(2)));
+const arg = process.argv.find((a) => a.startsWith("--remote-debugging-port="));
+const port = Number(arg.split("=")[1]);
+http.createServer((req, res) => {
+  res.writeHead(200, { "Content-Type": "application/json" });
+  res.end(JSON.stringify([{ type: "page", webSocketDebuggerUrl: "ws://127.0.0.1:" + port + "/devtools/page/1" }]));
+}).listen(port, "127.0.0.1");
+setInterval(() => {}, 1000);
+`,
+      { mode: 0o755 },
+    );
+
+    const launched = await launchChrome({
+      cdpPort: port,
+      userDataDir: path.join(tmpDir, "user-data"),
+      executable: fakeExe,
+      timeoutMs: 5000,
+      pollIntervalMs: 50,
+      log: () => {},
+    });
+    try {
+      const args: string[] = JSON.parse(readFileSync(argsFile, "utf8"));
+      expect(args).toContain("--password-store=basic");
+      expect(args).toContain("--headless=new");
+    } finally {
+      launched.kill();
+    }
   });
 
   it("Ca 2: Chrome giả chết ngay ở lần 1, thành công ở lần 2 -> ghi log 'đã dựng lại Chrome lần 2'", async () => {
@@ -264,8 +303,8 @@ describe("e2e-chrome: helper dựng Chrome với chẩn đoán và tự thử l�
     const markerFile = path.join(tmpDir, "attempt-marker-hang.txt");
     const pid1File = path.join(tmpDir, "pid1.txt");
 
-    // Lần 1: ghi pid1, giữ tiến trình sống nhưng mở cổng sau tận 3000ms (> timeoutMs 400ms).
-    // Lần 2: mở cổng ngay sau 50ms với URL khác biệt (/attempt-2).
+    // Lần 1: ghi pid1, giữ tiến trình sống nhưng mở cổng sau tận 3000ms (> timeoutMs 1000ms).
+    // Lần 2: mở cổng ngay sau 50ms (< timeoutMs 1000ms, có biên an toàn khi vitest chạy song song / CPU tải nặng).
     writeFileSync(
       fakeScript,
       `
@@ -309,7 +348,7 @@ describe("e2e-chrome: helper dựng Chrome với chẩn đoán và tự thử l�
       userDataDir: path.join(tmpDir, "user-data"),
       executable: process.execPath,
       customArgs: (p) => [fakeScript, String(p)],
-      timeoutMs: 400,
+      timeoutMs: 1000,
       pollIntervalMs: 50,
       log: (m) => logs.push(m),
     });
@@ -414,5 +453,71 @@ describe("e2e-chrome: helper dựng Chrome với chẩn đoán và tự thử l�
     expect(elapsed).toBeLessThan(1000);
     expect(caught!.message).toContain(`Không chạy được ${nonExistentExec}:`);
     expect(logs).not.toContain("đã dựng lại Chrome lần 2");
+  });
+
+  it("Ca 8: cdpWaitMs và DEFAULT_CDP_TIMEOUT_MS trả 60000 ms khi CI, 30000 ms ở máy dev (#1506)", () => {
+    const oldCi = process.env.CI;
+    expect(DEFAULT_CDP_TIMEOUT_MS).toBe(oldCi ? 60000 : 30000);
+    try {
+      process.env.CI = "true";
+      expect(cdpWaitMs()).toBe(60000);
+      delete process.env.CI;
+      expect(cdpWaitMs()).toBe(30000);
+    } finally {
+      if (oldCi !== undefined) process.env.CI = oldCi;
+      else delete process.env.CI;
+    }
+  });
+
+  it("Ca 9: Chrome giả trả mảng rỗng [] hoặc target chưa phải page trong vài trăm ms -> đợi đúng page target và thành công ở LẦN 1 (#1506)", async () => {
+    const port = await freePort();
+    const fakeScript = path.join(tmpDir, "fake-chrome-empty-targets.js");
+
+    // Fake Chrome: 300 ms đầu trả target không phải 'page' (ví dụ service_worker / browser), sau 300 ms trả page target
+    writeFileSync(
+      fakeScript,
+      `
+      const http = require("node:http");
+      const port = Number(process.argv[2]);
+      const start = Date.now();
+      const server = http.createServer((req, res) => {
+        if (req.url === "/json") {
+          res.writeHead(200, { "Content-Type": "application/json" });
+          if (Date.now() - start < 300) {
+            res.end(JSON.stringify([
+              { type: "service_worker", webSocketDebuggerUrl: "ws://127.0.0.1:" + port + "/devtools/sw/1" }
+            ]));
+          } else {
+            res.end(JSON.stringify([
+              { type: "service_worker", webSocketDebuggerUrl: "ws://127.0.0.1:" + port + "/devtools/sw/1" },
+              { type: "page", webSocketDebuggerUrl: "ws://127.0.0.1:" + port + "/devtools/page/1" }
+            ]));
+          }
+        } else {
+          res.writeHead(404);
+          res.end();
+        }
+      });
+      server.listen(port, "127.0.0.1");
+      setInterval(() => {}, 1000);
+      `,
+    );
+
+    const logs: string[] = [];
+    const launched = await launchChrome({
+      cdpPort: port,
+      userDataDir: path.join(tmpDir, "user-data"),
+      executable: process.execPath,
+      customArgs: (p) => [fakeScript, String(p)],
+      timeoutMs: 4000,
+      pollIntervalMs: 50,
+      log: (m) => logs.push(m),
+    });
+
+    expect(launched.diag.attempts).toBe(1);
+    expect(launched.webSocketDebuggerUrl).toBe(`ws://127.0.0.1:${port}/devtools/page/1`);
+    expect(logs).not.toContain("đã dựng lại Chrome lần 2");
+
+    launched.kill();
   });
 });

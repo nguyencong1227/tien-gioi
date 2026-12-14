@@ -1,4 +1,5 @@
 import { installMockAmbush, isMockAmbushEnabled, mockAmbushOutcome } from "./ambush-mock";
+import { applyGdVariant } from "./gd-variant";
 import { Client, type Room } from "colyseus.js";
 import {
   DEFAULT_MAP_ID,
@@ -27,6 +28,7 @@ import {
 } from "@tien-gioi/shared";
 import type { WorldScene } from "./scenes/WorldScene";
 import { loadGameModules, prefetchGameModulesWhenIdle } from "./game-modules";
+import { prefetchUiPanelsWhenIdle } from "./panels-loader";
 import { ui } from "./ui";
 import { setBossCardOverride } from "./boss-card";
 import { setMapCardOverride } from "./map-card";
@@ -49,12 +51,13 @@ import {
   mockSkillCount,
   mockSkillsMsg,
 } from "./skill-bar";
-import { mockSpawnOf, mockStartMapId, mockSyncsState } from "./mock-map";
+import { MOCK_SESSION_ID, mockSpawnOf, mockStartMapId, mockSyncsState } from "./mock-map";
 import { parseMockStatus } from "./status-badges";
 import { questKind } from "./quest-log";
 import { captureEarlyMessages } from "./early-messages";
 import { dispatchMockMessage } from "./mock-dispatch";
 import { joinWithRedirect, isClientOutdatedError } from "./connection";
+import { clearPendingGender, readPendingGender } from "./gender-pick";
 import { clearToken, getToken } from "./auth";
 import { initAuthUi, switchAuthView } from "./auth-ui";
 import { setupPwa, canReloadSafely, isNativeApp, type PwaGameState } from "./pwa";
@@ -90,6 +93,7 @@ import { bindHdGate, createHdGate } from "./gfx/hd-gate";
 import { isReducedMotion } from "./a11y";
 
 // Lõi hiển thị M5 (#322): đặt data-form / data-orient / data-input và --safe-*, --vw, --vh lên <html> SỚM, trước khi dựng giao diện.
+applyGdVariant(document.documentElement, location.search); // `?gd=tulam`: giao diện bản tự làm (#1830), mặc định TẮT
 initDisplay();
 // Chặn cử chỉ mặc định của trình duyệt trên cảm ứng (phóng to hai ngón / chạm đúp, trình đơn nhấn giữ) (#327)
 installTouchGuards();
@@ -119,10 +123,13 @@ bindHdGate(
 initPacks(browserPacksEnv({ isNative: isNativeApp, hdAllowed: () => hdGate.allowed() }));
 document.addEventListener("visibilitychange", () => setQualityActive(!document.hidden));
 if (typeof window.matchMedia === "function") {
-  // Hệ điều hành đổi "giảm chuyển động" lúc đang chơi
-  window
-    .matchMedia("(prefers-reduced-motion: reduce)")
-    .addEventListener?.("change", refreshQuality);
+  // Hệ điều hành đổi "giảm chuyển động" lúc đang chơi: đồng bộ lại class của `body` (`reduced-motion` / `motion-ok`; trước đây chỉ làm mới hồ sơ chất lượng nên
+  // class đặt lúc khởi động kẹt lại: tải lúc OS bật rồi tắt giữa chừng thì hoạt ảnh vẫn bị ép tới khi tải lại) VÀ ô "Giảm chuyển động" ở Cài đặt (`ui.syncReducedMotion`),
+  // rồi mới đọc lại hồ sơ chất lượng
+  window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", () => {
+    ui.syncReducedMotion();
+    refreshQuality();
+  });
 }
 
 const NAME_KEY = "tien-gioi:name";
@@ -136,7 +143,7 @@ function createMockDungeonRoom(
 ): any {
   const handlers = new Map<string, ((msg: any) => void)[]>();
   return {
-    sessionId: "mock-session-01",
+    sessionId: MOCK_SESSION_ID,
     reconnectionToken: "mock-token-01",
     onMessage: (type: string, fn: (msg: any) => void) => {
       if (!handlers.has(type)) handlers.set(type, []);
@@ -164,7 +171,7 @@ function createMockDungeonRoom(
       players: (() => {
         const pMap = new Map<string, any>([
           [
-            "mock-session-01",
+            MOCK_SESSION_ID,
             {
               name: "Tô Vân Hạc",
               realm,
@@ -377,7 +384,9 @@ initAuthUi({
         storage: localStorage,
         token,
         name: charName,
+        gender: readPendingGender(localStorage),
       });
+      clearPendingGender(localStorage); // vào phòng thành công: từ đây giới tính do hồ sơ trên máy chủ quyết định
       if (charName) localStorage.setItem(NAME_KEY, charName);
       await start(room, mapId);
     } catch (e: any) {
@@ -403,7 +412,9 @@ initAuthUi({
         storage: localStorage,
         name,
         secret: secret(),
+        gender: readPendingGender(localStorage),
       });
+      clearPendingGender(localStorage);
       localStorage.setItem(NAME_KEY, name);
       await start(room, mapId);
     } catch (e: any) {
@@ -418,6 +429,8 @@ initAuthUi({
 
 // Màn đăng nhập đã dựng xong: tải sẵn Phaser + cảnh thế giới lúc rảnh để bấm Vào không phải chờ (#1097)
 prefetchGameModulesWhenIdle();
+// Chunk các bảng UI nạp lười (`ui-panels-*.js`, #1702 P2): tải sẵn lúc rảnh để lần mở đầu của bảng không phải chờ
+prefetchUiPanelsWhenIdle();
 
 // Giả lập hiển thị modal phiên bản quá cũ khi có cờ ?outdated=N (phục vụ kiểm thử và nghiệm thu giao diện, M4 2.5)
 if (

@@ -109,7 +109,7 @@ describe("nhãn phím HUD (#463)", () => {
     expect(els.get("quick-1")!.querySelector(".keycap")).toBeNull();
     expect(els.get("btn-mute")!.querySelector(".keycap")).toBeNull();
     expect(els.get("btn-settings")!.attrs.title).toBe("Cài đặt và phím tắt (E)");
-    expect(els.get("btn-mute")!.attrs.title).toBe("Bật hoặc tắt âm thanh (0)");
+    expect(els.get("btn-mute")!.attrs.title).toBe("Tắt âm thanh (0)");
   });
 
   it("gọi lại không nhân đôi thẻ keycap; nút vắng mặt thì bỏ qua", () => {

@@ -28,6 +28,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { costSecFor } from "./shard-costs.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -59,6 +60,67 @@ export interface ScriptResult {
   note?: string;
   logPath?: string;
   lastLines?: string[];
+}
+
+/**
+ * Sàn hạn chờ RIÊNG (giây) cho kịch bản chậm: hạn thực = max(--timeout, sàn), nên `--timeout` nhỏ hơn không cắt ngang chúng (#1458, A: KHÔNG nâng chung lên 600 s).
+ * Sàn ~2,4-3 lần thời gian ĐO TRÊN CI (runner SwiftShader, không GPU; run 45539915300 và 45549071896 ngày 25/11): social-shell 380 s -> 900 (thống nhất A + C);
+ * text-size 131-159 s -> 480; sect-hall 167-205 s -> 500; sect-confirm 167-210 s -> 540; sect-vault 164-182 s -> 540 (#1477).
+ * sect-confirm sau khi thêm khung 568x320 + khối thành viên / giải tán (B, 06/12): đo cục bộ 198 s (nhiều hơn ~30 % so với bản 5 khung): sàn 540 -> 600 (ước, trần còn được thử lại; hạ lại theo số đo CI của nightly kế).
+ * Issue #1501 (C khảo sát số đo thật 3 lượt main 45658493051, 45691664338, 45701781366):
+ * chuyen-canh bản hiện tại sau #1499 đo 86,9-173,9 s trên 13 lượt CI -> sàn 480 s (trước đó 300 s, tỷ lệ 58,0% nguy hiểm khi runner dao động 2,0x);
+ * inv-select đo 133,6-173,9 s -> sàn 480 s (trước đó 300 s, tỷ lệ 58,0%). Cả hai hạn thực 480 s <= 600 s nên vẫn được thử lại.
+ * Lưu ý: cả chuyen-canh và inv-select cùng nằm Shard 3 nên sàn giữ 480 s để nếu một script treo + thử lại không vượt trần 30 phút của shard.
+ * hud (lô 6, #1522) đo 61,5-103,8 s trên CI (5 lượt `only=hud,equip-six,skill-book`, runs 45762380754 ... 45763947053 ngày 26/11): 3 x 103,8 = 311 s > 300 -> sàn 360 s (A, nhận xét ở #1522); cùng nằm Shard 3 nên 360 <= các sàn khác, không đổi trần 30 phút của shard.
+ * skill-touch (lô 7, #1524) đo 130,2-138,3 s trên CI (runs 45765623259, 45766212473, 45766891291 ngày 26/11): 3 x 138,3 = 415 s > 300 -> sàn 420 s (<= 600 s nên vẫn được thử lại).
+ * shop-qty (nit #1530, `settle()` thay `sleep`) đo 100,3-162,6 s trên CI (runs 46127581294 ... 46128986171 và 46129592639 ... 46132055585 ngày 28/11): 3 x 162,6 = 488 s > 300 -> sàn 540 s (<= 600 s nên vẫn được thử lại).
+ * skills-panel đo 62,5-106,7 s trên CI (cùng 5 lượt 46129592639 ... 46132055585): 3 x 106,7 = 320 s > 300 -> sàn 360 s.
+ * sell-confirm (lô 9, #1541) đo 89,7-125,7 s trên CI (5 lượt `only=pwa,net-slow,sell-confirm,craft-ui`, runs 46132670788 ... 46133771831 ngày 28/11): 3 x 125,7 = 377 s > 300 -> sàn 420 s (<= 600 s nên vẫn được thử lại).
+ * sheet-swipe (lô 26, #1577) đo 250,5-367,0 s trên CI (5 lượt `only=sheet-swipe` đầu mã 15cf49a8, runs 46237744981 ... 46239774388 ngày 29/11; bản chưa rút số bước chạm đo 285-343 s và MỘT lượt
+ * quá 480 s): nặng vì mỗi bước chạm là một vòng CDP chờ trang xử lý ở runner khung chậm, 13 tấm x 8 cú vuốt. 2,45 x 367 = 900 s > 600 nên KHÔNG được thử lại (một lượt treo ăn trọn 900 s của shard, đã tính
+ * trong `shard-costs.ts`).
+ * ai-playtest-chuong / ai-playtest-khung (#1780, bộ chơi thử AI chia hai) đo 137-171 s trên CI (5 lượt `only=ai-playtest-chuong,ai-playtest-khung no_retry` trên nhánh `b/ai-playtest-nightly`, runs 46562559432 ... 46564297539, 30/11; chuong 137-166 s, khung 137-171 s): 2,45 x 171 = 420 s > 300 -> sàn 420 s (<= 600 s nên vẫn được thử lại).
+ * forced-colors (#1968, B; sau #1969 của Dev I chạy thêm ?gd=tulam: 3 khung x 2 bản giao diện) đo 85,4-121,9 s trên CI (5 lượt `only=forced-colors no_retry` đầu nhánh 8ea455b3, runs 47736243432, 47736272173, 47736712441, 47737021227, 47737401877 ngày 07/12): 3 x 121,9 = 366 s > 300 -> sàn 420 s (<= 600 s nên vẫn được thử lại; quy ước là 3 x GIÁ TRỊ LỚN NHẤT đã đo, không phải trung vị).
+ * sect-confirm-touch (B, nối nightly 07/12) đo 151,5-199,4 s trên CI (5 lượt `only=<8 tên> no_retry`, runs 47749449892 ... 47751500791): 3 x 199,4 = 598 s > 300 -> sàn 600 s (<= 600 s nên vẫn được thử lại).
+ * hide-ghost-click-a / -b (B, 07/12; A quyết chia đôi ở #1977 vì bản nguyên ~300 s ở runner, từng có sàn 900 s): mỗi nửa 4 hộp x 2 lần giữ ngón x 4 khung, đo 113,0-161,2 s (a) và 119,4-164,6 s (b) trên CI (5 lượt `only=hide-ghost-click-a,hide-ghost-click-b no_retry` đầu 5d05d6ef, runs 47836838059 ... 47839162112): 3 x 164,6 = 494 s > 300 -> sàn 540 s (<= 600 s nên vẫn được thử lại).
+ * Kịch bản có 3 x thời gian CI <= 300 s không cần dòng ở đây. Thêm kịch bản chậm mới thì thêm vào đây theo số đo CI, đừng nâng `--timeout` chung.
+ */
+export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
+  "e2e:social-shell": 900,
+  "e2e:text-size": 480,
+  "e2e:sect-hall": 500,
+  "e2e:sect-confirm": 600,
+  "e2e:sect-vault": 540,
+  "e2e:chuyen-canh": 480,
+  "e2e:inv-select": 480,
+  "e2e:hud": 360,
+  "e2e:skill-touch": 420,
+  "e2e:shop-qty": 540,
+  "e2e:skills-panel": 360,
+  "e2e:sell-confirm": 420,
+  "e2e:sheet-swipe": 900,
+  "e2e:ai-playtest-chuong": 420,
+  "e2e:ai-playtest-khung": 420,
+  "e2e:forced-colors": 420,
+  "e2e:sect-confirm-touch": 600,
+  "e2e:hide-ghost-click-a": 540,
+  "e2e:hide-ghost-click-b": 540,
+};
+
+/** Kịch bản có hạn chờ thực LỚN HƠN ngưỡng này KHÔNG được thử lại: một lần treo + thử lại sẽ ăn quá `timeout-minutes` của cả shard (A ở #1458). */
+export const RETRY_MAX_TIMEOUT_SEC = 600;
+
+/** Hạn chờ thực của một kịch bản: max(hạn chung, sàn riêng). Tra bằng `hasOwnProperty` (tên script đến từ package.json, không tin `constructor`). */
+export function timeoutSecFor(script: string, globalSec: number): number {
+  const own = Object.prototype.hasOwnProperty.call(SCRIPT_TIMEOUT_SEC, script)
+    ? SCRIPT_TIMEOUT_SEC[script]
+    : 0;
+  return Math.max(globalSec, own);
+}
+
+/** Có được thử lại khi lần đầu đỏ không: chỉ khi hạn chờ thực <= `RETRY_MAX_TIMEOUT_SEC`. */
+export function retryAllowed(script: string, globalSec: number): boolean {
+  return timeoutSecFor(script, globalSec) <= RETRY_MAX_TIMEOUT_SEC;
 }
 
 /** Đọc danh sách các script bắt đầu bằng "e2e" từ package.json, loại bỏ e2e:all và e2e-all */
@@ -161,17 +223,40 @@ export function parseShard(val: string): ShardConfig {
 }
 
 /**
- * Chia danh sách kịch bản theo shard M/N (hàm thuần pure function).
- * Sử dụng phân bổ vòng tròn (round-robin: idx % N === M - 1) để phân tán đều tải,
- * bảo toàn thứ tự kịch bản ban đầu và đảm bảo mỗi kịch bản chỉ xuất hiện đúng 1 lần qua các shard.
+ * Chia danh sách kịch bản theo shard M/N (hàm thuần pure function), CÂN THEO CHI PHÍ (Longest Processing Time first, cùng khuôn `vitest.sequencer.ts`, #1380):
+ * kịch bản nặng trước, mỗi kịch bản vào shard đang nhẹ nhất (hoà thì shard số nhỏ hơn), rồi mỗi shard giữ THỨ TỰ ban đầu. Tất định, mỗi kịch bản đúng MỘT shard.
+ * Chi phí lấy từ `SCRIPT_COST_SEC` (`shard-costs.ts`; thiếu thì `DEFAULT_SCRIPT_COST_SEC`); mọi chi phí bằng nhau thì kết quả đúng là chia vòng tròn (idx % N === M - 1).
+ * Trước đây chia vòng tròn thuần nên Shard 3 gom kịch bản nặng và vượt `timeout-minutes: 30` của job (nightly 46209511732, 29/11/2026).
  */
-export function shardScripts(scripts: string[], shard: ShardConfig): string[] {
+export function shardScripts(
+  scripts: string[],
+  shard: ShardConfig,
+  costOf: (script: string) => number = costSecFor,
+): string[] {
   const { index, total } = shard;
   if (total < 1 || index < 1 || index > total) {
     throw new Error(`Phạm vi shard không hợp lệ: ${index}/${total}. Yêu cầu 1 <= M <= N.`);
   }
+  const order = scripts
+    .map((script, idx) => ({ idx, cost: costOf(script) }))
+    .sort((a, b) => b.cost - a.cost || a.idx - b.idx);
+  const load: number[] = Array.from({ length: total }, () => 0);
+  const owner: number[] = Array.from({ length: scripts.length }, () => 0);
+  for (const item of order) {
+    let best = 0;
+    for (let k = 1; k < total; k++) if (load[k] < load[best]) best = k;
+    owner[item.idx] = best;
+    load[best] += item.cost;
+  }
+  return scripts.filter((_, idx) => owner[idx] === index - 1);
+}
 
-  return scripts.filter((_, idx) => idx % total === index - 1);
+/** Tổng chi phí ước tính (giây) của một danh sách kịch bản (để in kế hoạch shard và để test canh trần). */
+export function estimatedCostSec(
+  scripts: string[],
+  costOf: (script: string) => number = costSecFor,
+): number {
+  return scripts.reduce((sum, script) => sum + costOf(script), 0);
 }
 
 /** Phân tích các tham số dòng lệnh CLI */
@@ -640,7 +725,7 @@ export async function runE2eAll(args: string[] = process.argv.slice(2)): Promise
   );
   if (options.shard) {
     out(
-      `  --shard: ${options.shard.index}/${options.shard.total} (chạy ${toRun.length}/${selected.length} script)`,
+      `  --shard: ${options.shard.index}/${options.shard.total} (chạy ${toRun.length}/${selected.length} script, ước ~${estimatedCostSec(toRun)} s)`,
     );
   }
   if (options.only && options.only.length > 0) {
@@ -710,7 +795,7 @@ export async function runE2eAll(args: string[] = process.argv.slice(2)): Promise
     // Chạy lần 1
     const run1 = await executeScriptOnce(script, {
       cwd: repoRoot,
-      timeoutSec: options.timeoutSec,
+      timeoutSec: timeoutSecFor(script, options.timeoutSec),
       logFile,
       logsDir: options.logsDir,
       attempt: 1,
@@ -728,15 +813,15 @@ export async function runE2eAll(args: string[] = process.argv.slice(2)): Promise
       continue;
     }
 
-    // Nếu thất bại ở lần 1 và có bật retry
-    if (options.retry) {
+    // Nếu thất bại ở lần 1 và có bật retry (kịch bản có hạn chờ > RETRY_MAX_TIMEOUT_SEC thì không thử lại)
+    if (options.retry && retryAllowed(script, options.timeoutSec)) {
       process.stdout.write(
         `⚠️ Lần 1 thất bại (${run1.durationSec.toFixed(1)}s). Thử lại lần 2... `,
       );
 
       const run2 = await executeScriptOnce(script, {
         cwd: repoRoot,
-        timeoutSec: options.timeoutSec,
+        timeoutSec: timeoutSecFor(script, options.timeoutSec),
         logFile,
         logsDir: options.logsDir,
         attempt: 2,
@@ -775,7 +860,11 @@ export async function runE2eAll(args: string[] = process.argv.slice(2)): Promise
         status: "ĐỎ",
         durationSec: run1.durationSec,
         attempts: 1,
-        note: run1.timedOut ? "Hết thời gian (timeout)" : `Mã thoát ${run1.exitCode}`,
+        note:
+          (run1.timedOut ? "Hết thời gian (timeout)" : `Mã thoát ${run1.exitCode}`) +
+          (options.retry && !retryAllowed(script, options.timeoutSec)
+            ? `; không thử lại (hạn chờ > ${RETRY_MAX_TIMEOUT_SEC}s)`
+            : ""),
         logPath: logFile,
         lastLines,
       });

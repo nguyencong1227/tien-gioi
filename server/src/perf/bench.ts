@@ -13,6 +13,7 @@ import {
   SKILLS,
   TICK_MS,
   DEFAULT_MAP_ID,
+  MAPS,
   getMap,
   type GameMap,
 } from "@tien-gioi/shared";
@@ -183,6 +184,8 @@ export function runBench(
         ambushEnd: () => {},
         ambushState: () => {},
         worldBoss: () => {},
+        finalChoiceState: () => {},
+        wardrobe: () => {},
       },
       map,
     );
@@ -464,6 +467,8 @@ export function runMultiMapBench(
           ambushEnd: () => {},
           ambushState: () => {},
           worldBoss: () => {},
+          finalChoiceState: () => {},
+          wardrobe: () => {},
         },
         map,
       );
@@ -697,11 +702,10 @@ if (process.argv[1]?.endsWith("bench.ts")) {
     console.log(
       `Mô phỏng nhiều World đồng thời trong một tiến trình (${seconds}s = ${seconds * 20} tick), ngân sách tổng < 10 ms (#141)\n`,
     );
-    // `--maps=lac_ha,hac_phong,am_suong,han_van` chọn các bản đồ (mặc định bốn bản đồ, M7.10 #511); `--per-map N` người mỗi bản đồ (mặc định 50)
+    // `--maps=lac_ha,hac_phong,...` chọn các bản đồ; mặc định MỌI bản đồ thường đã đăng ký (`MAPS`: từ #1673 là tám, gồm Triều Khư + U Hồn Điện; trước đó sáu, M7.10 #511 + #1470).
+    // Muốn lại số cũ sáu bản đồ thì thêm `--maps=lac_ha,hac_phong,am_suong,han_van,lang_hoang,uy_van`. `--per-map N` người mỗi bản đồ (mặc định 50)
     const mapsArg = process.argv.find((a) => a.startsWith("--maps="));
-    const multiIds = mapsArg
-      ? mapsArg.slice(7).split(",").filter(Boolean)
-      : ["lac_ha", "hac_phong", "am_suong", "han_van"];
+    const multiIds = mapsArg ? mapsArg.slice(7).split(",").filter(Boolean) : MAPS.map((d) => d.id);
     const unknownMap = multiIds.find((id) => !getMap(id));
     if (unknownMap) {
       console.error(`Bản đồ lạ: ${unknownMap}`);

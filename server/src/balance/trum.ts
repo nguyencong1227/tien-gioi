@@ -60,6 +60,28 @@ export const BOSS_PLAYER_STEP: Readonly<Record<string, number>> = {
   mang: 12, // Trúc Cơ Hậu kỳ (bậc cuối của Trúc Cơ), cũng là `level` của loài
   hac_giao: 15, // Kim Đan Hậu kỳ
   thien_han_vuong: 18, // Nguyên Anh Hậu kỳ
+  // Bốn trùm Hóa Thần (cấp 22-24, Lang Hoang + Uy Vân Kinh): đội tới đánh ở Hóa Thần Hậu kỳ (bước 21 = `AMBUSH_FOE_LEVEL_CAP[5]`). Trước đây KHÔNG có mục nên đo ở bước = `level` (22 / 24 = Luyện Hư, một cảnh giới
+  // quá cao: người mạnh hơn thật), lệch hẳn khi bộ VI vào game (#1663 lát 7-B1: người Luyện Hư mặc bộ VI)
+  lang_vuong: 21,
+  thien_lang_vuong: 21,
+  huyet_hai_lao_ma: 21,
+  huyet_ma_ho_phap: 21,
+  // Ba trùm Giao của Triều Khư (#1663 lát 7-A2, cấp 25-27): đội tới đánh ở Luyện Hư Hậu kỳ (bước 24 = `AMBUSH_FOE_LEVEL_CAP[6]`), như Thiên Hàn Vương (cấp 21) đo ở Nguyên Anh Hậu kỳ (18)
+  giao_hoang: 24,
+  // Bốn trùm Kiếm Trạch (#1703 lát 9-A2, cấp 30-33): đội tới đánh ở Đại Thừa Hậu kỳ (bước 30 = `AMBUSH_FOE_LEVEL_CAP[8]`), như Giao ở Luyện Hư Hậu kỳ
+  co_chien_khoi_tuong: 30,
+  doan_thien_chien_hon: 30,
+  van_kiem_oan_hon: 30,
+  ngu_to_tan_tran: 30,
+  // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2, cấp 34-36): đội tới đánh ở Độ Kiếp Hậu kỳ (bước 33 = `AMBUSH_FOE_LEVEL_CAP[9]`), như Ngũ Tổ ở Đại Thừa Hậu kỳ
+  tan_bang_lao_to: 33,
+  ho_hoang_tan_hon: 33,
+  tan_hon_yeu_hoang: 33,
+  long_huyet_giao_vuong: 24,
+  tram_uyen_lao_giao: 24,
+  // Hai trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A, cấp 28 / 30): đội tới đánh ở Hợp Thể Hậu kỳ (bước 27 = `AMBUSH_FOE_LEVEL_CAP[7]`)
+  tu_sa_hat_vuong: 27,
+  hat_hoang_thu_lang: 27,
   yeu_vuong: DUNGEONS.find((d) => d.boss === "yeu_vuong")?.minStep ?? 9,
 };
 
@@ -119,6 +141,9 @@ export interface BossFight {
   enraged: boolean;
   /** Số chiêu trùm đã vận trong trận (`fx` `bossCast`): trận quá ngắn thì bộ chiêu chẳng có ý nghĩa */
   casts: number;
+  /** Chiêu hồi máu (`fx` `bossHeal`, #1606): số lần trùm HỒI được và số lần đội CẮT được trong trận */
+  healsDone: number;
+  healsCut: number;
 }
 
 /**
@@ -209,6 +234,8 @@ export function fightBossMoves(
       potionsUsed,
       enraged: mc.boss.enraged,
       casts: fx.filter((e) => e.kind === "bossCast").length,
+      healsDone: fx.filter((e) => e.kind === "bossHeal" && e.state === "done").length,
+      healsCut: fx.filter((e) => e.kind === "bossHeal" && e.state === "cut").length,
     };
   } finally {
     Math.random = saved;
@@ -229,6 +256,9 @@ export interface BossFightSummary {
   enrageRate: number;
   /** Số chiêu trùm vận trung bình mỗi trận THẮNG (null nếu không thắng trận nào) */
   castsPerWin: number | null;
+  /** Chiêu hồi máu (#1606): số lần trùm HỒI được / số lần đội CẮT được, trung bình mỗi trận (mọi trận, thắng hay không) */
+  healsDonePerRun: number;
+  healsCutPerRun: number;
 }
 
 export function summarizeBossFights(
@@ -241,8 +271,12 @@ export function summarizeBossFights(
   let deaths = 0;
   let enr = 0;
   let casts = 0;
+  let healsDone = 0;
+  let healsCut = 0;
   for (let i = 1; i <= runs; i++) {
     const r = fightBossMoves(def, party, i);
+    healsDone += r.healsDone;
+    healsCut += r.healsCut;
     deaths += r.deaths;
     if (r.enraged) enr++;
     if (r.killed) {
@@ -261,6 +295,8 @@ export function summarizeBossFights(
     deathsPerRun: deaths / runs,
     enrageRate: enr / runs,
     castsPerWin: wins > 0 ? casts / wins : null,
+    healsDonePerRun: healsDone / runs,
+    healsCutPerRun: healsCut / runs,
   };
 }
 
@@ -348,6 +384,15 @@ export function renderBossBalance(): string {
       `| ${boss.name} | ${d.casts} | ${d.dodgeHits} | ${d.standCasts} | ${d.standHits} (${d.standCasts > 0 ? pct(d.standHits / d.standCasts) : "-"}) |`,
     );
   }
+  // Hồi máu "cắt được" (#1606): chỉ trùm có chiêu `heal`; trận đánh thường không né, nên số "cắt" là cận trên của đội thật (đội thật né nên dồn sát thương chậm hơn)
+  const healRows: string[] = [];
+  for (const def of BOSSES) {
+    if (!def.abilities.some((a) => a.shape.t === "heal")) continue;
+    const cells = ASSUME_BOSS.parties.map((n) => summarizeBossFights(def, n));
+    healRows.push(
+      `| ${MONSTER_BY_ID[def.kind]!.name} | ${cells.map((c) => `${f1(c.healsDonePerRun)} / ${f1(c.healsCutPerRun)}`).join(" | ")} |`,
+    );
+  }
   const violations = bossBalanceViolations();
   const head = ASSUME_BOSS.parties.map((n) => (n === 1 ? "1 người" : `${n} người`)).join(" | ");
   return `## Trùm nhiều chiêu trên DỮ LIỆU THẬT (mục 42, T5 #874)
@@ -378,6 +423,14 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (\`boss-dodge-bot.ts\`, l�
 | Trùm | đòn đã đáp (bot né) | trúng bot NÉ (phải 0) | đòn đã đáp (bot đứng yên) | trúng bot ĐỨNG YÊN |
 |---|--:|--:|--:|--:|
 ${dodgeRows.join("\n")}
+
+### 4. Hồi máu "cắt được" (chiêu \`heal\`, #1606)
+
+Số lần trùm HỒI được / số lần đội CẮT được, trung bình mỗi trận (mọi trận, thắng hay không), cùng giả định mục 1 (đứng yên đánh thường, không né): đội thật né nên dồn sát thương chậm hơn, số "cắt" ở đây là cận trên. \`0 / 0\` = trùm chưa kịp vận chiêu hồi trước khi chết (hồi chỉ mở từ giai đoạn hoặc khi khí huyết đã mất đủ lượng sắp hồi).
+
+| Trùm | ${head} |
+|---|${ASSUME_BOSS.parties.map(() => "---").join("|")}|
+${healRows.join("\n")}
 
 ${violations.length === 0 ? "**Không vi phạm bất biến nào** (mọi đòn <= ngưỡng, bot né hoàn hảo không bị trúng, bot đứng yên bị trúng)." : `**VI PHẠM (${violations.length}):**\n\n${violations.map((v) => `- ${v}`).join("\n")}`}
 `;

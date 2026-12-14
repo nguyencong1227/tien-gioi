@@ -296,7 +296,7 @@ describe("M5.1 #330: perf-gate (cổng ngân sách cho perf:mobile)", () => {
           { castPlayed: 0, castRejected: 0 }, // đường onFx hỏng: không có lần play nào
           { castPlayed: 0, castRejected: 17 }, // ngân sách bỏ hết
           { castPlayed: MIN_CAST_PLAYED - 1, castRejected: 20 },
-          { castPlayed: 4, castRejected: 3 }, // gọi play quá ít (< MIN_CAST_CALLS)
+          { castPlayed: MIN_CAST_PLAYED, castRejected: MIN_CAST_CALLS - MIN_CAST_PLAYED - 1 }, // gọi play quá ít (< MIN_CAST_CALLS)
           { castPlayed: null },
           { castRejected: null },
           { castsEmitted: 0 },
@@ -307,7 +307,7 @@ describe("M5.1 #330: perf-gate (cổng ngân sách cho perf:mobile)", () => {
           expect(ev.ok, JSON.stringify(over)).toBe(false);
           expect(ev.violations[0].metric).toMatch(/cast/);
         }
-        // đúng ngưỡng thì xanh (bậc Thấp thật nhận 6-9 trong 17 lần gọi: dưới 10 lần gọi là đỏ, 10 là xanh)
+        // đúng ngưỡng thì xanh (bậc Thấp thật nhận 6-9 trong 17 lần gọi, runner chậm nightly 30/11 chỉ 7: dưới ngưỡng `MIN_CAST_CALLS` là đỏ, đúng ngưỡng là xanh)
         expect(
           evaluatePerfResults(
             [
@@ -317,6 +317,13 @@ describe("M5.1 #330: perf-gate (cổng ngân sách cho perf:mobile)", () => {
                 castRejected: MIN_CAST_CALLS - MIN_CAST_PLAYED,
               }),
             ],
+            budget,
+          ).ok,
+        ).toBe(true);
+        // runner nightly chậm 30/11 (FPS bậc Thấp 41-43, p95 JS gấp đôi): ĐÚNG 7 cast trong 5 s ở `boss-cast-high-4x`, cả lần chạy lại: phải XANH (trước đây ngưỡng 10 làm bench đỏ oan)
+        expect(
+          evaluatePerfResults(
+            [okCast("c", { castsEmitted: 7, castPlayed: 5, castRejected: 2 })],
             budget,
           ).ok,
         ).toBe(true);

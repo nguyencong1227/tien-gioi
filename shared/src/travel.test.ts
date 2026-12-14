@@ -8,7 +8,19 @@ import {
   roomNameOf,
   wrongMapMessage,
 } from "./travel";
-import { AM_SUONG_ID, DEFAULT_MAP_ID, HAC_PHONG_ID, MAPS, HAN_VAN_ID } from "./map";
+import {
+  AM_SUONG_ID,
+  DEFAULT_MAP_ID,
+  HAC_PHONG_ID,
+  MAPS,
+  HAN_VAN_ID,
+  LANG_HOANG_ID,
+  TRIEU_KHU_ID,
+  U_HON_DIEN_ID,
+  KIEM_TRACH_ID,
+  THIEN_MON_HA_ID,
+  UY_VAN_ID,
+} from "./map";
 import { ROOM_NAME } from "./game";
 import { NPCS, npcsOfMap } from "./npcs";
 
@@ -73,12 +85,69 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "lai_buon_han",
       "tho_ren_han",
     ]);
+    // Lang Hoang: thợ rèn Tuyết Đao (bộ V Hóa Thần, D1 #1466 lát A2) + ba NPC giao việc phụ (#1465 giai đoạn 2 lát 1) + hai cao nhân chuỗi chính (lát 2); Uy Vân Kinh chưa có NPC
+    expect(npcsOfMap(LANG_HOANG_ID).map((n) => n.id)).toEqual([
+      "tho_ren_tuyet_dao",
+      "quan_uy_tuyet_dao",
+      "lai_buon_tuyet_dao",
+      "do_thap_tam_nuong",
+      "doan_moc_thu",
+      "lac_thanh_son",
+    ]);
+    // Uy Vân Kinh: năm NPC giao / dẫn chuỗi chương 6 (#1465 giai đoạn 2 lát 3) + thợ rèn Mặc Lão Thiết (D1 #1466 lát D2)
+    expect(npcsOfMap(UY_VAN_ID).map((n) => n.id)).toEqual([
+      "do_uy_uy_van",
+      "dam_ba",
+      "co_tan",
+      "dao_co_do_tin",
+      "phong_chu",
+      "tho_ren_uy_van",
+    ]);
+    // Triều Khư (#1663 lát 7-B1 / 7-C): thợ rèn Hải Lão Thiết (bộ VI) + năm NPC chương 7; U Hồn Điện (lát 8-B1): thợ rèn Sa Lão Thiết ở Vọng Quan (bộ VII)
+    expect(npcsOfMap(TRIEU_KHU_ID).map((n) => n.id)).toEqual([
+      "tho_ren_ben_vong_xuyen",
+      "lao_do",
+      "minh_do",
+      "ong_chai_trieu_khu",
+      "quy_tram",
+      "nguoi_giu_den_ben",
+    ]);
+    expect(npcsOfMap(U_HON_DIEN_ID).map((n) => n.id)).toEqual([
+      "tho_ren_vong_quan",
+      "quan_uy_vong_quan",
+      "bang_that",
+      "tho_mo_ho_tam_chi",
+      "lai_buon_vong_quan",
+      "thu_bia_hat",
+    ]);
+    // Kiếm Trạch (#1703 lát 9-B1 / 9-C): thợ rèn Đoạn Lão Thiết (bộ VIII) và bốn NPC giao việc chương 9
+    expect(npcsOfMap(KIEM_TRACH_ID).map((n) => n.id)).toEqual([
+      "tho_ren_tieu_phong_quan",
+      "quan_thu_tieu_phong",
+      "kiem_nhan_gia",
+      "sa_di_giu_bia",
+      "doi_truong_tuan_tieu_phong",
+    ]);
+    // Thiên Môn Hạ (#1703 lát 10-B): thợ rèn Băng Lão Thiết (bộ IX) và bốn NPC giao việc chương 10 (#1703 lát 10-C)
+    expect(npcsOfMap(THIEN_MON_HA_ID).map((n) => n.id)).toEqual([
+      "tho_ren_ben_cuoi",
+      "lao_do_ben_cuoi",
+      "ninh_tam_sinh",
+      "phong_chu_tam_thien",
+      "nguoi_dem_nam",
+    ]);
     // mọi NPC thuộc đúng một bản đồ có thật
     expect(
       npcsOfMap(DEFAULT_MAP_ID).length +
         npcsOfMap(HAC_PHONG_ID).length +
         npcsOfMap(AM_SUONG_ID).length +
-        npcsOfMap(HAN_VAN_ID).length,
+        npcsOfMap(HAN_VAN_ID).length +
+        npcsOfMap(LANG_HOANG_ID).length +
+        npcsOfMap(UY_VAN_ID).length +
+        npcsOfMap(TRIEU_KHU_ID).length +
+        npcsOfMap(U_HON_DIEN_ID).length +
+        npcsOfMap(KIEM_TRACH_ID).length +
+        npcsOfMap(THIEN_MON_HA_ID).length,
     ).toBe(NPCS.length);
     expect(npcsOfMap("constructor")).toEqual([]);
   });

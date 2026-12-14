@@ -6,6 +6,7 @@ Tiên Giới là một game tu tiên 2D, chiến đấu thời gian thực, chơ
 
 Mục lục:
 
+- [Tạo nhân vật: đạo hiệu và giới tính Nam / Nữ](#tạo-nhân-vật-đạo-hiệu-và-giới-tính-nam--nữ)
 - [Bắt đầu và điều khiển](#bắt-đầu-và-điều-khiển)
 - [Chiến đấu: đánh, chiêu, ô chiêu](#chiến-đấu-đánh-chiêu-ô-chiêu)
 - [Cảnh giới và thanh tu vi](#cảnh-giới-và-thanh-tu-vi)
@@ -20,7 +21,36 @@ Mục lục:
 - [PK thách đấu](#pk-thách-đấu)
 - [Tông môn](#tông-môn)
 - [Xã hội: xếp hạng, thành tựu, trùm thế giới](#xã-hội-xếp-hạng-thành-tựu-trùm-thế-giới)
+- [Ba lựa chọn cuối: cánh cửa trời](#ba-lựa-chọn-cuối-cánh-cửa-trời)
 - [Phụ lục: quái theo bậc và bản đồ](#phụ-lục-quái-theo-bậc-và-bản-đồ)
+
+---
+
+## Tạo nhân vật: đạo hiệu và giới tính Nam / Nữ
+
+Lần đầu vào game bạn đặt **đạo hiệu** (2-16 ký tự) và chọn **giới tính** của nhân vật: **Nam** hoặc **Nữ**. Mỗi ô chọn có ảnh xem trước nhỏ đúng dáng bạn sẽ thấy trong game; nếu máy chưa tải được ảnh thì ô chỉ hiện chữ Nam / Nữ, vẫn chọn bình thường.
+
+**Chọn ở đâu**
+
+- **Đăng nhập bằng tài khoản:** sau khi đăng ký hoặc đăng nhập, nếu tài khoản chưa có nhân vật thì hiện màn **Khởi Tạo Đạo Hiệu**. Dưới ô đạo hiệu có hai ô Nam / Nữ, kèm dòng "chọn một lần, không đổi được sau này". Bấm **Nhập Thế** để vào game.
+- **Chế độ cũ (chỉ đặt đạo hiệu, không đăng nhập tài khoản; trình duyệt tự giữ mã bí mật của nhân vật, bạn không phải gõ):** hai ô Nam / Nữ nằm ngay dưới ô đạo hiệu ở màn vào game, kèm dòng "chỉ áp dụng khi tạo nhân vật mới". Nếu đạo hiệu đó **đã có nhân vật** thì lựa chọn bị bỏ qua: không ai đổi dáng nhân vật cũ bằng cách chọn lại ở màn này.
+- Ô **Nam** được chọn sẵn; bạn không chạm vào thì nhân vật là Nam. Lỡ tải lại trang giữa lúc đặt đạo hiệu và lần vào đầu tiên thì lựa chọn của bạn vẫn được giữ cho tới khi vào được game.
+
+**Đổi được sau không?** **Không.** Giới tính chọn **một lần lúc tạo nhân vật** rồi cố định; bản này không có cách đổi lại (không có vật phẩm, NPC hay nút nào làm việc đó). Nhân vật tạo từ **trước khi có tính năng này** mặc định là **Nam**, hình không đổi gì so với trước.
+
+**Luân hồi có giữ không?** **Có.** Giới tính thuộc về nhân vật, không thuộc về kiếp: khi chết do yêu thú rồi đầu thai (xem [Luân hồi và Hoàng Tuyền](#luân-hồi-và-hoàng-tuyền)), hay khi qua cổng sang bản đồ khác, bạn vẫn giữ nguyên giới tính và đạo hiệu. Thứ mất theo kiếp (túi đồ, ví, chiêu chưa khắc) không liên quan tới việc này.
+
+**Chỉ khác về hình ảnh.** Nam hay Nữ **không** đổi chỉ số, tốc độ tu luyện, đồ rơi, giá cả hay độ khó. Lời thoại NPC cũng **không** xưng hô theo giới tính.
+
+**Nhân vật Nữ hiển thị thế nào**
+
+- Dáng nữ vẽ riêng theo kiểu tu tiên nhìn ngang (nguồn ảnh ghi ở `CREDITS.md`), cao hơn dáng nam một chút. Khi đi **lên / xuống**, dáng nữ dùng chung khung nhìn ngang.
+- Dáng nam giữ nguyên như trước (chibi). Bản thân nam kiểu Xianxia đã có trong mã nhưng **chưa bật** cho người chơi.
+- **Cả mười hai pháp bào** đều có bản vẽ riêng cho dáng nữ (**Thố Nhung Bào**, **Hắc Hổ Bào**, **Xích Lân Bào**, **Sương Hồ Bào**, **Quy Giáp Bào**, **Giao Lân Bào**, **Hàn Lang Bào**, **Bào Huyết Nguyệt**, **Bào Lân Giao**, **Bào Sa Giáp**, **Bào Khôi Giáp**, **Bào Hào Quang**): mặc áo nào thì nhân vật nữ hiện đúng áo đó, không bị nhuộm màu. Hình áo tải theo nhu cầu khi có người chơi nữ mặc nó; hình chưa về thì tạm hiện thân nữ gốc (áo đỏ), không đổi màu theo pháp bào.
+- Người chơi khác thấy đúng dáng bạn đã chọn (giới tính là thông tin công khai của nhân vật).
+- Hình dáng nữ được tải theo nhu cầu khi bạn vào phòng. Nếu mạng chậm hoặc lỗi, nhân vật nữ tạm hiện dáng nam cũ cho tới khi hình thân về, rồi tới thân nữ gốc cho tới khi hình áo về; giới tính vẫn là Nữ, chỉ hình ảnh tạm khác.
+
+Chi tiết thiết kế: [docs/THIET_KE_GIOI_TINH_NHAN_VAT.md](THIET_KE_GIOI_TINH_NHAN_VAT.md) và [docs/THIET_KE_THAN_XIANXIA.md](THIET_KE_THAN_XIANXIA.md).
 
 ---
 
@@ -61,7 +91,7 @@ Bạn điều khiển nhân vật bằng bàn phím. Mặc định:
 
 Khi nói chuyện với NPC, bấm **1 – 9** để chọn dòng trả lời. Mọi phím đều đổi được ở màn **Cài đặt và phím tắt (E)**; chỉ có **Esc** là cố định.
 
-**Cảnh bản đồ kiểu mới:** bốn bản đồ được vẽ lại bằng hình pixel art (đất, cỏ, cây, nước, đường). Hình mới bật sẵn; nếu máy yếu hoặc thấy giật, tắt ô **"Cảnh bản đồ kiểu mới"** ở Cài đặt (E), cảnh đổi về kiểu cũ ngay, không cần tải lại. Chỉ là hình ảnh: đường đi, va chạm, vùng quái và cổng không đổi.
+**Cảnh bản đồ kiểu mới:** mười bản đồ được vẽ lại bằng hình pixel art (đất, cỏ, cây, nước, đường). Hình mới bật sẵn; nếu máy yếu hoặc thấy giật, tắt ô **"Cảnh bản đồ kiểu mới"** ở Cài đặt (E), cảnh đổi về kiểu cũ ngay, không cần tải lại. Chỉ là hình ảnh: đường đi, va chạm, vùng quái và cổng không đổi.
 
 > **Mẹo:** Tay trái giữ **WASD** di chuyển, tay phải dùng cụm **J K L U I O** để đánh và ra chiêu — đừng bỏ tay khỏi vị trí này khi giao chiến.
 
@@ -76,6 +106,8 @@ Trò chơi có hai đòn mặc định và các ô chiêu thức bạn tự gắ
 - **Kiếm chém** (J): đòn cận chiến nhanh, không tốn linh lực. Dùng để xử lý quái yếu và duy trì áp lực.
 - **Kiếm khí** (K): nhát kiếm tầm xa, mạnh hơn, tốn linh lực và có thời gian hồi chiêu. Dùng để đánh từ xa hoặc bổ sung sát thương.
 - **Ô chiêu thức 2–5** (L / U / I / O): bốn ô bạn gắn chiêu đã học. Mở bảng **Công pháp (Shift + K)** để gắn hoặc gỡ chiêu vào ô. Ô còn trống thì bấm sẽ báo lý do, không làm gì.
+
+> **Sổ tay chiêu thức:** danh sách đầy đủ **106 chiêu** học được — hệ, cảnh giới yêu cầu, phẩm, hình đòn, hồi chiêu, hiệu ứng và **cách có được** (bán ở cửa hàng nào và giá Linh thạch; rơi từ quái nào, tỉ lệ %; đổi ở Tàng Kinh Các tông môn; hoặc thưởng nhiệm vụ nào), kèm ma trận độ phủ hệ × cảnh giới: xem [`docs/SO_TAY_CHIEU_THUC.md`](SO_TAY_CHIEU_THUC.md).
 
 ### Hệ (ngũ hành) và tương khắc
 
@@ -155,7 +187,7 @@ Thang cảnh giới (từ thấp đến cao):
 | Đại Thừa | Sơ – Trung – Hậu kỳ |
 | Độ Kiếp | Sơ – Trung – Hậu kỳ |
 
-Hiện tại nội dung chơi được (bản đồ, quái, nhiệm vụ, chiêu) đi tới **Nguyên Anh**. Các cảnh giới từ **Hóa Thần** trở đi đã có tên trong thang nhưng chưa có nội dung — đừng vội lo, đó là đường phía trước.
+Hiện tại nội dung chơi được đi tới **Độ Kiếp**: bản đồ Lang Hoang có quái Hóa Thần, thợ rèn đồ Hóa Thần, việc phụ và chuỗi nhiệm vụ chính chương 5 (chiêu thức Hóa Thần mới có sáu chiêu: ba rơi ở Lang Hoang, ba rơi ở Uy Vân Kinh); bản đồ Uy Vân Kinh có quái và trùm Hóa Thần, NPC, thợ rèn hài và ngọc bội Hóa Thần (Mặc Lão Thiết) và chuỗi nhiệm vụ chính chương 6; bản đồ Triều Khư có quái và trùm Luyện Hư (Giao tộc và hồn nước), thợ rèn bộ đồ Luyện Hư (Hải Lão Thiết) và bốn chiêu Luyện Hư, cùng chuỗi nhiệm vụ chính chương 7 (nối tiếp từ Uy Vân Kinh) và ba việc phụ; bản đồ U Hồn Điện có quái và trùm Hợp Thể (Hạt tộc), thợ rèn bộ đồ Hợp Thể (Sa Lão Thiết), ba chiêu Hợp Thể, chuỗi nhiệm vụ chính chương 8 (nối tiếp từ Triều Khư) và ba việc phụ; bản đồ Kiếm Trạch có quái và trùm Đại Thừa (khôi lỗi, âm binh, kiếm linh, chiến hồn) và thợ rèn bộ đồ Đại Thừa (Đoạn Lão Thiết), ba chiêu Đại Thừa (Vạn Kiếm Quy Phong, Khôi Lỗi Hộ Pháp, Âm Binh Khóa Trận; sách rơi từ quái và trùm Kiếm Trạch), chuỗi nhiệm vụ chính chương 9 (nối tiếp từ U Hồn Điện) và ba việc phụ; bản đồ Thiên Môn Hạ có quái và trùm Độ Kiếp (tàn ảnh, hào quang, xích phong ấn; Tàn Bằng Lão Tổ, Hổ Hoàng Tàn Hồn, Tàn hồn Yêu Hoàng) và thợ rèn bộ đồ Độ Kiếp (Băng Lão Thiết); ba chiêu Độ Kiếp (Xích Phong Ấn Tỏa, Hào Quang Chiếu Thế, Lôi Kiếp Giáng Thế; sách rơi từ quái và trùm Thiên Môn Hạ). **Độ Kiếp** là cảnh giới cuối của thang (đỉnh tiên đồ), sau đó thanh tu vi chỉ để tích.
 
 ### Thanh tu vi
 
@@ -163,9 +195,9 @@ Bạn tích **tu vi** để lên bậc. Thanh đầy thì tới bước **Đột
 
 | Cảnh giới | Tu vi bậc đầu | Thời gian cày ước tính (solo) |
 | --- | --- | --- |
-| Luyện Khí (đủ 9 tầng) | 280 / tầng | ~53 phút hết Luyện Khí |
-| Trúc Cơ | 4.400 – 5.819 | ~2 giờ 52 phút |
-| Kim Đan | 48.000 – 63.480 | ~5,7 giờ |
+| Luyện Khí (đủ 9 tầng) | 280 – 600 / tầng | ~51 phút hết Luyện Khí |
+| Trúc Cơ | 4.400 – 5.819 | ~2 giờ 47 phút |
+| Kim Đan | 48.000 – 63.480 | ~3,9 giờ |
 
 (Phàm Nhân chỉ cần 40 tu vi để vào Luyện Khí.) Số liệu cân bằng đầy đủ ở [docs/CAN_BANG.md](CAN_BANG.md).
 
@@ -225,7 +257,7 @@ Ba ô đầu (Vũ khí, Áo bào, Hộ phù) ảnh hưởng ngoại hình và hi
 
 Trên đầu NPC (và trên bản đồ) có hai dấu: **!** là NPC có nhiệm vụ mới để bạn **nhận**; **?** màu **vàng**, to hơn, là NPC đang chờ bạn **trả nhiệm vụ** (bạn đã làm đủ mục tiêu). Sổ nhiệm vụ mở bằng **N**.
 
-- **Chuỗi chính** dẫn bạn từ Phàm Nhân qua Luyện Khí, Trúc Cơ, Kim Đan tới Nguyên Anh, mỗi chặng ở một vùng đất mới (Lạc Hà Trấn → Hắc Phong Cốc → Âm Sương Trạch → Hàn Vân Lĩnh). Chuỗi dạy lần lượt: đánh quái, nhặt đồ, đột phá, đả tọa, đổi đồ, dùng đan.
+- **Chuỗi chính** dẫn bạn từ Phàm Nhân qua Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh tới tận Độ Kiếp: mười chương, mỗi chương ở một vùng đất mới (Lạc Hà Trấn → Hắc Phong Cốc → Âm Sương Trạch → Hàn Vân Lĩnh → Lang Hoang → Uy Vân Kinh → Triều Khư → U Hồn Điện → Kiếm Trạch → Thiên Môn Hạ). Mấy chương đầu dạy lần lượt: đánh quái, nhặt đồ, đột phá, đả tọa, đổi đồ, dùng đan.
 - **Việc phụ** (không bắt buộc): thường là hạ một con trùm (Xích Mãng, Hắc Giao…) — **nên đi theo đội**.
 - **Nhiệm vụ hằng ngày** ở Bảng cáo thị: làm lặp lại mỗi ngày để có thêm phần thưởng.
 
@@ -289,7 +321,7 @@ Chi tiết thiết kế: [docs/THIET_KE_BI_CANH.md](THIET_KE_BI_CANH.md).
 
 ## Trùm nhiều chiêu: học né
 
-Từ bản 0.4.0, bốn con trùm (**Xích Mãng**, **Hắc Giao**, **Thiên Hàn Vương**, **Linh Hư Yêu Vương** ở bí cảnh) không còn chỉ đứng đánh: mỗi con có **bộ chiêu** riêng, đổi chiêu theo thanh máu. Chết do trùm ở bản đồ thường vẫn là **mất một kiếp**, nên đây là phần cần học kỹ.
+Hiện có 21 con trùm có **bộ chiêu** riêng (bốn con từ bản 0.4.0: **Xích Mãng**, **Hắc Giao**, **Thiên Hàn Vương**, **Linh Hư Yêu Vương** ở bí cảnh; thêm **Thanh Xà**, kẻ cầm đầu bầy chặn đường ở Lạc Hà; hai trùm Lang Hoang: **Lang Vương** (trùm nhỏ) và **Thiên Lang Vương**; hai trùm Uy Vân Kinh: **Huyết Hải Lão Ma** (trùm nhỏ) và **Huyết Ma Hộ Pháp**; và ba trùm Giao của Triều Khư (chương 7): **Giao Hoàng**, **Long Huyết Giao Vương** (trùm nhỏ, có chiêu hồi máu cắt được) và **Trầm Uyên Lão Giao** (trùm nhỏ); và hai trùm Hạt của U Hồn Điện (chương 8): **Tử Sa Hạt Vương** (trùm nhỏ) và **Hạt Hoàng Thủ Lăng**; và bốn trùm của Kiếm Trạch (chương 9): **Cổ Chiến Khôi Tướng** (trùm nhỏ), **Đoạn Thiên Chiến Hồn**, **Vạn Kiếm Oán Hồn** và **Ngũ Tổ Tàn Trận**; và ba trùm của Thiên Môn Hạ (chương 10): **Tàn Bằng Lão Tổ** (trùm nhỏ), **Hổ Hoàng Tàn Hồn** và **Tàn hồn Yêu Hoàng**): không còn chỉ đứng đánh, mỗi con ra chiêu có báo trước và nhiều con đổi chiêu theo thanh máu. Chết do trùm ở bản đồ thường vẫn là **mất một kiếp**, nên đây là phần cần học kỹ.
 
 ### Đọc vùng cảnh báo
 
@@ -305,7 +337,7 @@ Từ bản 0.4.0, bốn con trùm (**Xích Mãng**, **Hắc Giao**, **Thiên Hà
 - Trên thanh máu trùm (đầu màn hình) có **tên chiêu đang vận**, **vạch giai đoạn** và, khi có, **chỉ báo cuồng nộ**. Đang vận chiêu thì trùm đứng yên một nhịp: đó là lúc đánh trả.
 - Mạng chậm không sao: màn hình tự rút ngắn vòng đếm theo độ trễ của bạn để vòng đầy đúng lúc bạn còn né kịp (mạng quá chậm trên khoảng 190 ms vẫn thiệt thòi, hãy chơi gần đường truyền tốt).
 
-### Bốn trùm
+### Chín trùm
 
 | Trùm | Chiêu chính | Khi máu xuống thấp |
 | --- | --- | --- |
@@ -313,7 +345,13 @@ Từ bản 0.4.0, bốn con trùm (**Xích Mãng**, **Hắc Giao**, **Thiên Hà
 | **Hắc Giao** (Kim Đan, đội 3-4) | Sóng nước (đường), Vực xoáy (kéo rồi nổ), **Vảy giáp** (giảm 40% sát thương nhận trong 4 giây: có vầng giáp thấy được, đợi hết giáp rồi dồn sát thương) | Dưới 40% máu: cuồng nộ nhẹ (đánh mạnh hơn, ra chiêu dày hơn) |
 | **Thiên Hàn Vương** (Nguyên Anh, đội 3-4) | Đập đất, Hàn long lao tới, **Mưa băng**, Vùng băng giá (làm chậm) | Dưới 50%: **hàn khí** quanh thân gây tê cóng; dưới 25%: triệu hai **Hàn Lang** |
 | **Linh Hư Yêu Vương** (bí cảnh) | Vòng nổ yêu khí, Truy kích kẻ đứng **xa nhất**, Dịch chuyển chớp | Dưới 70%: dịch chuyển chớp; dưới 35%: **phân thân**; sau **5 phút**: cuồng nộ (đòn nặng hơn, nhanh hơn) |
+| **Thanh Xà** (Luyện Khí, chỉ gặp khi cầm đầu bầy chặn đường ở Lạc Hà) | Quật đuôi (nón), Xà xung lao tới (đường) | Chỉ một giai đoạn: không triệu hồi, không cuồng nộ; hai chiêu đều có báo trước đủ để né |
+| **Lang Vương** (Hóa Thần, trùm nhỏ ở Lang Hoang, đội 2–4 người) | Xé nát (nón), Lang Vương lao tới (đường), Tiếng hú (vành khuyên) | Chỉ một giai đoạn; sau **5 phút**: cuồng nộ |
+| **Thiên Lang Vương** (Hóa Thần, trùm chương 5, đội 3–4 người) | Xé nát (nón), Phệ nguyệt (đường, chảy máu), Thiên Lang Khiếu (vành khuyên, choáng ngắn), Vũng huyết nguyệt | Dưới 60%: **Mưa vuốt trăng** và **Yêu huyết tái sinh** (hồi máu, cắt được: xem dưới bảng); dưới 35%: gọi hai **Ngân Nguyệt Lang**, nhanh và mạnh hơn; sau **5 phút**: cuồng nộ |
+| **Huyết Hải Lão Ma** (Hóa Thần, trùm nhỏ ở Uy Vân Kinh, đội 2–4 người) | Huyết ảnh đoạt mệnh (đường), Thần thức trấn áp (vành khuyên, choáng ngắn), Vũng huyết tế (vũng chảy máu), **Huyết tế** (hồi máu, cắt được: xem dưới bảng) | Chỉ một giai đoạn; sau **5 phút**: cuồng nộ |
+| **Huyết Ma Hộ Pháp** (Hóa Thần, trùm chương 6, đội 3–4 người) | Phế huyết trảo (nón, chảy máu), Hộ Pháp lao tới (đường), Huyết ảnh đoạt mệnh (vành khuyên nặng), Huyết trì (vũng chảy máu) | Dưới 60%: **Huyết vũ phiêu linh**; dưới 35%: gọi hai **Ngạ Quỷ**, nhanh và mạnh hơn; sau **5 phút**: cuồng nộ |
 
+- **Trùm hồi máu: CẮT được.** Thiên Lang Vương (**Yêu huyết tái sinh**) và Huyết Hải Lão Ma (**Huyết tế**) có chiêu hồi máu: trùm đứng yên **vận công 3 giây** (thanh trùm hiện tên chiêu, thanh gồng và dòng chữ xanh "Trùm đang hồi máu: dồn sát thương để CẮT (N%)", N là phần đội đã dồn được). Trong 3 giây đó mà cả đội **dồn đủ sát thương** (Thiên Lang Vương: 4% khí huyết tối đa của trùm; Huyết Hải Lão Ma: 3%) thì chiêu **bị cắt**, trùm không hồi gì; không thì trùm hồi một phần máu (6% / 5%). Mỗi trùm nghỉ 30 giây giữa hai lần hồi, và **tổng hồi cả trận không quá 30%** khí huyết tối đa nên không bao giờ đánh mãi không hạ được. Chiêu này không có vùng cảnh báo trên đất (không có gì để né): đó là lúc **đánh dồn**, đừng né ra xa.
 - **Quái con** do trùm gọi (Rắn Con, Hàn Lang, phân thân) **không rơi đồ, không cho tu vi**: hạ chúng để bớt sát thương, đừng cày chúng.
 - **Linh Hư Yêu Vương** đánh nhẹ nhưng trận dài: đội 4 người vẫn hạ được khi trúng vài đòn; đội 3 người nên **né** gần như mọi đòn. Mang đủ đan hồi máu.
 - Thứ tự an toàn: **quan sát vùng, bước ra, rồi đánh**. Đừng tham thêm một đòn trong lúc vùng đã hiện.
@@ -324,15 +362,15 @@ Từ bản 0.4.0, bốn con trùm (**Xích Mãng**, **Hắc Giao**, **Thiên Hà
 
 ## Gặp chặn đường (đang thử nghiệm)
 
-> **Tính năng này chỉ có khi máy chủ bật.** Hiện nó **TẮT** ở bản chạy thật cho tới khi nghiệm thu xong (xem `docs/THIET_KE_CHAN_DUONG.md`). Khi bật, nó chỉ chạy với bản trò chơi mới: nếu thấy trang cũ, tải lại trang.
+> **Tính năng này ĐANG BẬT ở bản chạy thật từ 05/12/2026 (v0.6.0)**, nhưng vẫn gọi là "đang thử nghiệm" vì các con số có thể được chỉnh thêm (xem `docs/THIET_KE_CHAN_DUONG.md`). Nó chỉ chạy với bản trò chơi mới (giao thức từ 6): nếu thấy trang cũ, tải lại trang. Máy chủ chỉ bật khi quản trị đặt cờ, nên chơi trên máy chủ khác (hay bản thử) có thể không có.
 
-- **Khi nào gặp:** đi bộ ngoài vùng hoang, **thỉnh thoảng** (đi liên tục ngoài vùng hoang vài phút tới mười mấy phút mới gặp một lần, tuỳ độ nguy hiểm của vùng) có kẻ chặn đường: tán tu, tà tu, cường đạo hay yêu thú tuỳ vùng. Có thời gian hồi (khoảng 8 phút sau một lần) và **trần mỗi ngày** (12 lần). Chỉ **đi bộ thật** mới tính; dịch chuyển tức thời không tính.
-- **Sẽ KHÔNG bị chặn khi:** đang ở trấn / khu an toàn, trong bí cảnh, đang thách đấu PK, khí huyết dưới 30%, vừa đánh nhau hoặc bị đánh (8 giây), có đồng đội ở gần (khoảng 700 px) đang giao chiến, vừa đầu thai, hoặc đang rớt mạng chờ nối lại.
-- **Hộp thoại (10 giây):** nhân vật đứng yên, không ai đánh được. Có ba nút: **Chiến** (phím Enter), **Bỏ chạy: trả Linh thạch**, **Bỏ chạy: trả tu vi**. **Giá hiện ngay trên nút và đúng bằng số bị trừ**; giá tu vi tương đương **khoảng 2 phút săn quái** ở bậc của bạn (giữa trận khoảng 3 phút) và **không bao giờ làm rớt cảnh giới** (không trừ quá số tu vi bạn đang có trong thanh). Hết 10 giây không bấm thì tính là **Chiến**. Bỏ chạy ở hộp thoại: trả giá rồi đi tiếp như chưa có gì.
-- **Chiến:** bạn vào một đấu trường nhỏ **một mình** với kẻ chặn đường (đồng đội không vào được), có đồng hồ 2 phút. Hạ hết kẻ chặn đường là **thắng**: nhận tu vi (tương đương khoảng 4 phút săn quái với kẻ chặn đường thường, 6 phút với tinh anh, 10 phút với kẻ cầm đầu, tính theo bậc của bạn) và một ít Linh thạch (đồ rơi và sách chiêu sẽ có sau khi chốt cân bằng); sau vài giây bạn về **đúng chỗ cũ** và được bảo hộ 5 giây.
-- **Bỏ chạy giữa trận** luôn bấm được (kể cả khi bị khống chế) nhưng phải **vận 1 giây** mới thoát, và giá **cao hơn** giá ở hộp thoại (Linh thạch gấp đôi, tu vi khoảng 3 phút săn thay vì 2 phút). Bị hạ giữa lúc vận thì tính là thua.
+- **Khi nào gặp:** đi bộ ngoài vùng hoang, **thỉnh thoảng** có kẻ chặn đường. Cứ đi được khoảng 1200 px ngoài vùng hoang thì máy chủ tung một lần "xúc xắc": xác suất 2% ở rìa trấn, tăng dần tới 5% sâu trong vùng hoang (vùng càng nguy hiểm càng dễ gặp), tức là đi bộ liên tục thì chừng 2-6 phút mới trúng một lần (ước tính theo tốc độ đi bộ khoảng 170 px mỗi giây). Có **thời gian hồi** (khoảng 8 phút sau một lần, tính từ lúc lần trước kết thúc; thêm 3 phút đầu sau khi vào game, đăng nhập lại không xoá hồi), nên hai lần gặp thường cách nhau khoảng 10-20 phút chơi ở vùng hoang (trung bình chừng 15 phút); và **trần mỗi ngày** (12 lần) cho mỗi nhân vật (ngày tính theo giờ Việt Nam, đủ lại lúc 0 giờ). Chỉ **đi bộ thật** mới tính; dịch chuyển tức thời (vào phòng, hồi sinh, qua cổng) không tính. Kẻ chặn đường là **quái của vùng** (sói, hổ, rắn, cương thi, âm binh... tuỳ bản đồ và cảnh giới của bạn); cả mười bản đồ thường đều có.
+- **Sẽ KHÔNG bị chặn khi:** đang ở trấn / khu an toàn (kể cả quanh cổng bản đồ), trong bí cảnh hay đấu trường, đang thách đấu PK, vừa qua cổng (3 giây), đã gục / đang ở Hoàng Tuyền, vừa đầu thai (60 giây), đang rớt mạng chờ nối lại, khí huyết dưới 30%, vừa đánh nhau hoặc bị đánh (8 giây) hay đang có quái nhắm vào bạn, có đồng đội trong khoảng 700 px đang giao chiến, có trùm còn sống ở gần (trong khoảng 900 px), có sự kiện trùm thế giới đang diễn ra trong bản đồ (khi tính năng đó bật), đang có một hộp thoại chặn đường, còn hồi hoặc đã hết trần ngày. Số đan trong túi **không** giúp bạn tránh được (máy chủ hiện không loại ai theo số đan: người không có đan vẫn có thể bị chặn).
+- **Hộp thoại (10 giây):** nhân vật đứng yên, không ai đánh được. Có ba nút: **Chiến** (phím Enter hoặc Y; bỏ chạy không có phím tắt để khỏi bấm nhầm khi đang đánh), **Bỏ chạy: trả Linh thạch**, **Bỏ chạy: trả tu vi**. **Giá hiện ngay trên nút và đúng bằng số bị trừ**; cả hai giá đều đo bằng **phút săn quái** ở bậc của bạn: **2 phút săn** (tu vi hoặc Linh thạch) ở hộp thoại, 3 phút giữa trận. Giá tu vi **không bao giờ làm rớt cảnh giới** (không trừ quá số tu vi bạn đang có trong thanh; thanh trống thì nút tu vi khoá, chỉ còn nút Linh thạch); giá Linh thạch có sàn 5, nút mờ (vẫn hiện giá) khi ví không đủ. Hết 10 giây không bấm thì tính là **Chiến**; các lựa chọn đến trong 0,7 giây đầu bị bỏ qua (tránh bấm nhầm), và nếu trang không hiển thị (hộp thoại không được xác nhận đã thấy trong 4 giây) thì hộp thoại tự huỷ **không phạt**. Bỏ chạy ở hộp thoại: trả giá rồi đi tiếp như chưa có gì.
+- **Chiến:** bạn vào một đấu trường nhỏ **một mình** với kẻ chặn đường (đồng đội không vào được), có đồng hồ 2 phút. Hạ hết kẻ chặn đường là **thắng**: nhận **tu vi và Linh thạch** theo cùng thước phút săn quái ở bậc của bạn: 4 phút với kẻ chặn đường thường, 6 phút với tinh anh, 10 phút với kẻ cầm đầu (thưởng không phụ thuộc bạn chọn gì ở hộp thoại). **Chưa có đồ rơi và sách chiêu** (sẽ có sau khi chốt cân bằng). Bạn xem kết quả 4 giây rồi về **đúng chỗ cũ** và được bảo hộ 5 giây.
+- **Bỏ chạy giữa trận** luôn bấm được (kể cả khi bị khống chế) nhưng phải **vận 1 giây** mới thoát, và giá **cao hơn** giá ở hộp thoại (cả Linh thạch lẫn tu vi là 3 phút săn thay vì 2 phút). Nếu cách trả bạn chọn không đủ thì tự chuyển sang cách còn lại, và nếu cả hai đều không đủ thì vẫn thoát được. Bị hạ giữa lúc vận thì tính là thua.
 - **Thua là CHẾT THẬT:** bị hạ khi đang đánh trong đấu trường giống như chết ở bản đồ thường: bạn vào **Hoàng Tuyền và mất kiếp** (xem mục Luân hồi bên dưới), không trừ thêm giá. Để việc này công bằng: kẻ chặn đường **không mạnh vượt cảnh giới** của bạn, và **Bỏ chạy luôn là một lựa chọn**.
-- **Hết giờ, rời phòng, thoát chủ động:** trả giá giữa trận bằng tu vi (không thể né giá bằng cách thoát).
+- **Hết giờ (2 phút), rời phòng, thoát chủ động:** trả giá giữa trận bằng tu vi (không thể né giá bằng cách thoát; vẫn không bao giờ làm rớt cảnh giới). Hết giờ không phải là chết.
 - **Rớt mạng:** trò chơi **chờ nối lại 90 giây**, đồng hồ hộp thoại / trận **đóng băng** và kẻ địch bỏ mục tiêu; nối lại kịp thì mọi thứ còn nguyên. Chỉ khi quá hạn mới tính giá. Không ai bị phạt oan vì mạng chập chờn.
 - **Đội:** người trong đội gặp chặn đường vẫn đấu **một mình** (đấu trường chỉ nhận đúng một người, đồng đội không vào giúp được).
 
@@ -353,9 +391,11 @@ Khi đầu thai:
 - **Túi đồ và ví bị trống.** Bạn chỉ giữ những gì mở khóa bởi cây **Tam Sinh Thạch** (giữ trang bị, mang theo Linh thạch, sẵn đan hồi…).
 - Bạn mang theo **Duyên** — điểm tích luỹ từ cảnh giới đạt được, thời gian sống và số trùm hạ. Duyên mở khóa các nhánh vĩnh viễn ở Tam Sinh Thạch: tăng tốc tu luyện, mang Linh thạch qua kiếp, sẵn đan hồi cho kiếp mới, giữ trang bị, khắc công pháp.
 - Bạn chọn lại **xuất thân** (gia thế thường, kiếm khách, thể tu, linh tu), mỗi loại cho một chỉ số ban đầu khác nhau.
+- **Đạo hiệu và giới tính nhân vật không đổi** qua các kiếp (xem [Tạo nhân vật](#tạo-nhân-vật-đạo-hiệu-và-giới-tính-nam--nữ)).
 
 > **Mẹo bảo mạng (rất quan trọng):**
 > - **Giữ kết nối.** Rớt mạng bất thường, nhân vật vẫn được giữ lại khoảng **90 giây** để nối lại — đừng hoảng, hãy thử nối lại ngay. Thoát chủ động hoặc ngắt vì spam thì không được giữ.
+> - **Dải "Mất kết nối — nhân vật đang được bảo vệ" (chip Mạng chậm):** nếu máy chủ không phản hồi quá **2 giây**, dải này hiện lên, sớm hơn lúc game coi là rớt mạng (8 giây). Từ lúc đó máy chủ không để nhân vật chết vì mạng; có tin về lại thì dải tắt và game báo "Đã kết nối lại.".
 > - Đừng lao vào quái mạnh hơn cảnh giới của bạn. Quái càng xa trấn càng mạnh.
 > - Luôn mang đan hồi máu; uống trước khi máu xuống nửa.
 > - Với trùm, đi đội. Một người thường không hạ nổi.
@@ -411,7 +451,64 @@ Bấm nút **Xã hội** trên HUD (điện thoại: trong menu ☰) hoặc phí
 
 Nếu bảng Xã hội gặp lỗi ở máy bạn, thêm `?social=0` vào cuối địa chỉ trang để tắt tạm (nút, phím tắt, banner và danh hiệu cùng ẩn) rồi báo cho nhóm.
 
+## Ba lựa chọn cuối: cánh cửa trời
+
+> **Chỉ có khi bạn đã đi tới cuối chương 10** (Độ Kiếp, Thiên Môn Hạ; chương này có trong bản chạy thật từ v0.6.0). Nếu bạn chưa thấy nút **Cánh cửa** ở HUD thì đó là lẽ thường, không phải lỗi: nút chỉ hiện khi bạn đã trả nhiệm vụ cuối chương 10 ở kiếp hiện tại và chưa chọn (xem "Khi nào chọn được" bên dưới).
+
+Cuối chương 10, lời sấm của cánh cửa trời hỏi người đời sau: **phong tiếp, mở ra, hay đứng nhìn kẻ khác chọn**. Đây là một lựa chọn **của riêng bạn**: nó **không khoá nội dung nào** và **không đổi thế giới chung** (người khác không thấy bản đồ hay quái đổi vì bạn chọn).
+
+### Khi nào chọn được
+
+Bạn chọn được khi đã **TRẢ nhiệm vụ cuối chương 10, "Dưới chân cửa"**, ở **kiếp hiện tại**:
+
+1. Sau nhiệm vụ chính **"Tầm Thiên Hội ra mặt"** (Ninh Tam Sinh), nhận **"Dưới chân cửa"** ở **Lão Đò** (người chở đò Bến Cuối, bản đồ Thiên Môn Hạ). Nhiệm vụ này cần cảnh giới **Độ Kiếp Hậu kỳ**.
+2. Hạ **Tàn Bằng Lão Tổ** rồi **Tàn hồn Yêu Hoàng** dưới chân cửa trời (nên đi đội 3-4 người), rồi quay lại nói chuyện với Lão Đò.
+3. **Trả** nhiệm vụ cho Lão Đò (xem [Nhận, làm, rồi quay về TRẢ](#nhận-làm-rồi-quay-về-trả)).
+
+Ngay khi trả xong, nút **Cánh cửa** hiện trên HUD (điện thoại: trong menu ☰) và hộp **Cánh cửa trời** tự mở **một lần**. Nếu lúc đó bạn đang đọc hộp thoại với NPC, đang ở màn Hoàng Tuyền hoặc đang có hộp chặn đường thì hộp chờ tới khi không còn gì che mới mở.
+
+### Hộp chọn
+
+Hộp có ba nút, mỗi nút kèm một câu tả:
+
+| Nút | Câu tả |
+| --- | --- |
+| **Phong tiếp** | Giữ cánh cửa trời đóng như Ngũ Tổ đã làm: hồn vẫn quay vòng, nhưng Nhân giới còn nguyên linh khí. |
+| **Mở ra** | Đứng về phía Tầm Thiên Hội: cửa mở thì hồn lên được, không phải quay vòng nữa, và linh khí Nhân giới chảy theo. |
+| **Đứng nhìn** | Không chọn thay ai: để kẻ khác chọn, và chấp nhận cánh cửa ra sao thì ra vậy. |
+
+- **Đóng hộp mà không chọn thì KHÔNG ghi gì.** Bấm **✕**, **Để sau (chưa chọn gì)** hoặc phím **Esc**. "Đứng nhìn" là một lựa chọn thật, còn đóng hộp chỉ là chưa chọn.
+- Hộp **chỉ tự mở một lần mỗi lần mở trang**. Muốn mở lại, bấm nút **Cánh cửa** trên HUD: nút còn đó chừng nào bạn còn được chọn.
+- Chọn xong, game báo "Lựa chọn của ngươi đã được ghi lại.", hộp đóng và nút **Cánh cửa** biến mất.
+
+### Mỗi kiếp chọn một lần
+
+- **Mỗi kiếp chỉ chọn được MỘT lần.** Bấm chọn lần nữa trong cùng kiếp sẽ bị từ chối ("Kiếp này ngươi đã chọn rồi; hẹn kiếp sau."). Đang ở Hoàng Tuyền cũng chưa chọn được.
+- Lựa chọn được **lưu vào chân linh**, nên **qua kiếp vẫn còn**: NPC vẫn nhớ, danh hiệu vẫn giữ. Chết do quái (mất kiếp) **không làm mất** lựa chọn.
+- **Đổi ý ở kiếp sau:** sau đầu thai, sổ nhiệm vụ làm lại từ đầu, nên muốn chọn lại bạn phải đi lại tới lúc trả "Dưới chân cửa" ở kiếp mới. Khi đó chọn khác (hoặc chọn lại như cũ) sẽ **ghi đè** lựa chọn hiện tại.
+
+### Phần thưởng
+
+Mỗi lựa chọn cho **một danh hiệu (qua một thành tựu)** và **một Ấn kỷ niệm**:
+
+| Lựa chọn | Thành tựu | Danh hiệu | Ấn kỷ niệm |
+| --- | --- | --- | --- |
+| **Phong tiếp** | Người Giữ Cửa | Phong Thiên | **Ấn Phong Tiếp** (ấn đá xám khắc ổ khoá còn khép) |
+| **Mở ra** | Người Mở Cửa | Khai Thiên | **Ấn Mở Ra** (ấn đồng ám vàng khắc cánh cửa hé một khe sáng) |
+| **Đứng nhìn** | Người Đứng Nhìn | Quan Thiên | **Ấn Đứng Nhìn** (ấn đá dựng ba bậc, trên cùng một ngọn đèn nhỏ) |
+
+- **Danh hiệu** mở trong tab **Thành tựu** của bảng Xã hội (nhóm luân hồi), đeo như danh hiệu khác. Thành tựu này **chỉ cho danh hiệu**, không cộng Duyên. Danh hiệu **giữ mãi**: đổi ý ở kiếp sau thì mở thêm danh hiệu mới, không mất cái cũ.
+- **Ấn kỷ niệm** là vật phẩm cốt truyện để lưu niệm: **không có sức mạnh**, không bán, không rèn, không rơi từ quái (xếp chồng 1). Bạn nhận **MỘT Ấn cho mỗi lựa chọn, ở LẦN ĐẦU bạn chọn lựa chọn đó**: đổi ý sang lựa chọn khác ở kiếp sau thì nhận Ấn của lựa chọn **mới**, còn chọn lại đúng lựa chọn cũ thì **không nhận lại**. Túi đầy thì Ấn **rơi dưới chân bạn** và chỉ bạn nhặt được trước. Ấn nằm trong túi nên theo **luật túi đồ khi đầu thai** (túi trống, xem [Luân hồi và Hoàng Tuyền](#luân-hồi-và-hoàng-tuyền)); danh hiệu và việc "đã nhận Ấn" thì còn.
+
+### NPC nói khác theo lựa chọn
+
+Bốn NPC ở Bến Cuối (Thiên Môn Hạ) **nhớ lựa chọn hiện tại của bạn**: **Lão Đò**, **Ninh Tam Sinh**, **Phong chủ** (lãnh tụ Tầm Thiên Hội) và **Người đếm năm**. Mỗi người có một câu riêng cho từng lựa chọn, hiện ở **dòng đầu** của hộp thoại thường khi bạn nói chuyện. Chưa chọn thì không có câu này. Các NPC khác chưa phản ứng theo lựa chọn.
+
+Chi tiết thiết kế: [docs/THIET_KE_LUA_CHON_CUOI.md](THIET_KE_LUA_CHON_CUOI.md).
+
 ## Phụ lục: quái theo bậc và bản đồ
+
+> **Sổ tay quái và bảng rơi đồ:** đầy đủ mọi quái (bậc, máu, công, tu vi, Linh thạch rơi, xuất hiện ở bản đồ nào), bảng "vật phẩm rơi từ quái nào" và nơi rơi của từng sách chiêu: xem [`docs/SO_TAY_QUAI_VA_ROI.md`](SO_TAY_QUAI_VA_ROI.md).
 
 ### Quái tiêu biểu theo vùng (sắp theo độ mạnh tăng dần)
 
@@ -430,6 +527,58 @@ Nếu bảng Xã hội gặp lỗi ở máy bạn, thêm `?social=0` vào cuối
 | Cốt Tượng | Băng nguyên Hàn Vân | Máu rất dày, đập đất |
 | Độc Tước | Băng nguyên Hàn Vân (sâu) | Đạn độc, công cao máu mỏng |
 | Thiên Hàn Vương (trùm) | Đỉnh băng | Trùm Nguyên Anh, đội 3–4 người |
+| Dã Lang | Thảo nguyên Lang Hoang | Lao thẳng, đi bầy |
+| Hắc Phong Lang | Thảo nguyên Lang Hoang | Phóng đao gió từ xa |
+| Huyết Nguyệt Lang | Thảo nguyên Lang Hoang | Lao nhanh, trán có vệt trăng đỏ |
+| Xích Diễm Lang | Thảo nguyên Lang Hoang (sâu) | Đòn nặng, công cao |
+| Thương Nguyệt Lang | Thảo nguyên Lang Hoang (sâu) | Máu rất dày, chậm, đập đất |
+| Ngân Nguyệt Lang | Thảo nguyên Lang Hoang (sâu nhất) | Đòn nặng, công cao nhất bãi |
+| Ngạ Quỷ | Huyết Trận Uy Vân | Lao nhanh, đi đàn, máu thấp |
+| Luyện Huyết Đệ Tử | Huyết Trận Uy Vân | Cận chiến, gồng rồi lao |
+| Huyết Ảnh | Huyết Trận Uy Vân (sâu) | Phóng đạn từ xa |
+| Cương Thi | Huyết Trận Uy Vân (sâu) | Máu rất dày, chậm |
+| Huyết Mị | Huyết Trận Uy Vân (sâu) | Nhổ đạn độc, công cao |
+| Huyết Sát Chân Truyền | Huyết Trận Uy Vân (sâu nhất) | Nhổ đạn độc, công cao nhất bãi |
+| Lang Vương (trùm nhỏ) | Thảo nguyên Lang Hoang (sâu) | Trùm nhỏ Hóa Thần, đội 2–4 người |
+| Thiên Lang Vương (trùm) | Sâu nhất Lang Hoang | Trùm Hóa Thần, đội 3–4 người |
+| Huyết Hải Lão Ma (trùm nhỏ) | Huyết Trận Uy Vân (sâu) | Trùm nhỏ Hóa Thần, đội 2–4 người |
+| Huyết Ma Hộ Pháp (trùm) | Sâu nhất Uy Vân Kinh | Trùm Hóa Thần, đội 3–4 người |
+| Hàn Giao Ấu | Triều Khư | Lao thẳng, nhanh, máu thấp |
+| Nịch Hồn | Triều Khư | Hồn nước, lao rất nhanh, máu thấp |
+| Thủy Thi | Triều Khư (sâu) | Máu rất dày, chậm, công thấp |
+| Hải U Linh | Triều Khư (sâu) | Bắn đạn hồn từ xa, công cao máu mỏng |
+| Huyền Băng Giao | Triều Khư (sâu) | Giao băng, lao thẳng, đòn nặng |
+| Hàn Giao Hộ Vệ | Triều Khư (sâu nhất) | Máu rất dày, chậm, công thấp |
+| Sa Hạt | U Hồn Điện | Bọ cạp cát, gồng rồi lao |
+| Mê Hạt Vệ | U Hồn Điện | Gồng lao, máu khá dày |
+| Thiết Giáp Hạt | U Hồn Điện (sâu) | Máu rất dày, chậm, công thấp |
+| Huyết Vĩ Hạt | U Hồn Điện (sâu) | Gồng lao, đòn nặng |
+| Cửu Tiết Hạt | U Hồn Điện (sâu) | Máu rất dày, chậm, đập đất vòng rộng (gồng kịp tránh) |
+| Thiên Độc Hạt | U Hồn Điện (sâu nhất) | Gồng lao, đòn nặng, công cao nhất bãi |
+| Trầm Uyên Lão Giao (trùm nhỏ) | Triều Khư (sâu) | Trùm nhỏ Luyện Hư, đội 2–4 người |
+| Long Huyết Giao Vương (trùm nhỏ) | Triều Khư (sâu) | Trùm nhỏ Luyện Hư, biết hồi máu, đội 2–4 người |
+| Giao Hoàng (trùm) | Sâu nhất Triều Khư | Trùm Luyện Hư, đội 3–4 người |
+| Tử Sa Hạt Vương (trùm nhỏ) | U Hồn Điện (sâu) | Trùm nhỏ Hợp Thể, đội 2–4 người |
+| Hạt Hoàng Thủ Lăng (trùm) | Sâu nhất U Hồn Điện | Trùm Hợp Thể, đội 3–4 người |
+| Âm Binh | Kiếm Trạch | Lính hồn, lao thẳng, nhanh, máu thấp |
+| Cổ Chiến Khôi Binh | Kiếm Trạch | Khôi lỗi cổ chiến trường, gồng rồi lao |
+| Kiếm Linh | Kiếm Trạch | Bắn kiếm khí từ xa, công cao máu mỏng |
+| Thiết Giáp Âm Binh | Kiếm Trạch (sâu) | Máu rất dày, chậm, công thấp |
+| Âm Tướng | Kiếm Trạch (sâu) | Tướng hồn lao thẳng, đòn nặng |
+| Cổ Chiến Khôi Lỗi | Kiếm Trạch (sâu nhất) | Máu rất dày, chậm, đập đất vòng rộng (gồng kịp tránh) |
+| Cổ Chiến Khôi Tướng (trùm nhỏ) | Kiếm Trạch (sâu) | Trùm nhỏ Đại Thừa, đội 2–4 người |
+| Đoạn Thiên Chiến Hồn (trùm nhỏ) | Kiếm Trạch (sâu) | Trùm nhỏ Đại Thừa, cuồng bạo khi còn nửa máu, đội 2–4 người |
+| Vạn Kiếm Oán Hồn (trùm nhỏ) | Kiếm Trạch (sâu) | Trùm nhỏ Đại Thừa, sóng kiếm và vành khuyên, hai giai đoạn, đội 2–4 người |
+| Ngũ Tổ Tàn Trận (trùm) | Sâu nhất Kiếm Trạch | Trùm Đại Thừa, ba giai đoạn, đội 3–4 người |
+| Tàn Ảnh Âm Binh | Thiên Môn Hạ | Bóng lính chết trận, gồng rồi lao, chậm hơn Âm Binh |
+| Tàn Ảnh Giao | Thiên Môn Hạ | Bóng Giao tộc, gồng rồi lao |
+| Tàn Ảnh Lang | Thiên Môn Hạ (sâu) | Bóng sói, đứng xa bắn đạn |
+| Hào Quang Linh | Thiên Môn Hạ (sâu) | Linh thể sáng, bắn đạn sáng chậm báo trước dài |
+| Xích Ảnh Thủ | Thiên Môn Hạ (sâu) | Máu rất dày, chậm, công thấp |
+| Tàn Ảnh Hạt | Thiên Môn Hạ (sâu nhất) | Bóng Hạt tộc, gồng lâu rồi lao, đòn nặng nhất bãi |
+| Tàn Bằng Lão Tổ (trùm nhỏ) | Thiên Môn Hạ (sâu) | Trùm nhỏ Độ Kiếp, biết hồi máu, đội 2–4 người |
+| Hổ Hoàng Tàn Hồn (trùm lớn) | Thiên Môn Hạ (sâu) | Trùm Độ Kiếp, vũng lửa, biết hồi máu, cuồng bạo khi gần hết máu, đội 3–4 người |
+| Tàn hồn Yêu Hoàng (trùm) | Sâu nhất Thiên Môn Hạ | Trùm Độ Kiếp, ba giai đoạn, biết hồi máu, đội 3–4 người |
 
 ### Bản đồ
 
@@ -439,9 +588,30 @@ Nếu bảng Xã hội gặp lỗi ở máy bạn, thêm `?social=0` vào cuối
 | Hắc Phong Cốc | 128 × 96 | Thanh Lộ Trạm (nam) |
 | Âm Sương Trạch | 128 × 112 | Vọng Sương Trạm |
 | Hàn Vân Lĩnh | 128 × 128 | Hàn Vân Trạm |
+| Lang Hoang | 128 × 112 | Tuyết Đao Quan (nam), thợ rèn đồ Hóa Thần, nhiệm vụ chương 5 |
+| Uy Vân Kinh | 128 × 112 | Uy Vân Kinh (nam), quái và trùm Hóa Thần, thợ rèn hài / ngọc bội Hóa Thần, nhiệm vụ chương 6 |
+| Triều Khư | 128 × 112 | Bến Vong Xuyên (nam), bãi ngập đáy Vĩnh Triều Hải, quái và trùm Luyện Hư, thợ rèn đồ Luyện Hư |
+| U Hồn Điện | 128 × 112 | Vọng Quan (nam), sa mạc tàn tích điện, quái và trùm Hợp Thể, thợ rèn đồ Hợp Thể |
+| Kiếm Trạch | 128 × 112 | Tiểu Phong Quan (nam), chiến trường Đoạn Thiên, đất xám và kiếm cắm thành rừng, quái và trùm Đại Thừa, thợ rèn đồ Đại Thừa |
+| Thiên Môn Hạ | 128 × 112 | Bến Cuối (nam), dưới chân cửa trời, băng trắng và dây xích phong ấn, quái và trùm Độ Kiếp, thợ rèn đồ Độ Kiếp |
 | Linh Hư Bí Cảnh | 64 × 64 | Bí cảnh (vào qua Thủ môn) |
 
 Khu an toàn là trong trấn hoặc trong bán kính quanh cổng. Càng ra xa trấn, yêu thú càng mạnh và càng nguy hiểm.
+
+### Chuỗi cổng truyền tống liên thông các vùng đất
+
+Các bản đồ ngoài hoang được kết nối liên tục thành một chuỗi hai chiều:
+1. **Lạc Hà Trấn** (Bắc Môn Quan) ↔ **Hắc Phong Cốc** (Nam Môn Quan)
+2. **Hắc Phong Cốc** (Vọng Trạch Quan) ↔ **Âm Sương Trạch** (Hồi Phong Quan)
+3. **Âm Sương Trạch** (Lăng Hàn Quan) ↔ **Hàn Vân Lĩnh** (Hồi Sương Quan)
+4. **Hàn Vân Lĩnh** (Vọng Lang Quan) ↔ **Lang Hoang** (Hồi Tuyết Quan)
+5. **Lang Hoang** (Vọng Kinh Quan) ↔ **Uy Vân Kinh** (Hồi Lang Quan)
+6. **Uy Vân Kinh** (Vọng Khư Quan) ↔ **Triều Khư** (Hồi Kinh Quan)
+7. **Triều Khư** (Vọng Điện Quan) ↔ **U Hồn Điện** (Hồi Khư Quan)
+8. **U Hồn Điện** (Vọng Kiếm Quan) ↔ **Kiếm Trạch** (Hồi Điện Quan)
+9. **Kiếm Trạch** (Vọng Môn Quan) ↔ **Thiên Môn Hạ** (Hồi Trạch Quan)
+
+> **Lưu ý:** **Lang Hoang** đã có quái Hóa Thần (sáu loài sói và hai trùm), thợ rèn và NPC nhiệm vụ ở Tuyết Đao Quan. **Uy Vân Kinh** đã có sáu loài quái Hóa Thần, hai trùm, năm NPC ở trạm, thợ rèn Mặc Lão Thiết (rèn hài Huyết Ảnh Ngoa và ngọc bội Huyết Tinh Bội từ Huyết Ảnh Tinh của Huyết Ảnh / Huyết Mị và Tủy Phi Cương của Cương Thi / Huyết Sát Chân Truyền) và chuỗi nhiệm vụ chính chương 6 (đi tiếp từ Tuyết Đao Quan). Lang Hoang và Uy Vân Kinh nguy hiểm cho người dưới Hóa Thần: loài ở đây mạnh hơn mọi loài Hàn Vân, đừng vào sâu khi chưa đủ cảnh giới và đồ. **Triều Khư** (chương 7, Luyện Hư) có sáu loài quái Giao tộc / hồn nước, ba trùm Giao (Trầm Uyên Lão Giao, Long Huyết Giao Vương, Giao Hoàng), thợ rèn Hải Lão Thiết ở Bến Vong Xuyên và bốn chiêu Luyện Hư rơi từ quái; **U Hồn Điện** (chương 8, Hợp Thể) có sáu loài quái Hạt tộc, hai trùm Hạt (Tử Sa Hạt Vương, Hạt Hoàng Thủ Lăng), thợ rèn Sa Lão Thiết ở Vọng Quan và ba chiêu Hợp Thể rơi từ quái. Chuỗi nhiệm vụ chính của hai chương này nối tiếp chương 6 (Lão Đò chở người từ Bến Vong Xuyên sang Vọng Quan); cả hai bản đồ rất nguy hiểm cho người dưới Luyện Hư / Hợp Thể, đừng vào sâu khi chưa đủ cảnh giới và đồ. **Kiếm Trạch** (chương 9, Đại Thừa) có sáu loài quái (khôi lỗi, âm binh, kiếm linh), bốn trùm (Cổ Chiến Khôi Tướng, Đoạn Thiên Chiến Hồn, Vạn Kiếm Oán Hồn, Ngũ Tổ Tàn Trận) thợ rèn Đoạn Lão Thiết cùng bốn NPC nhiệm vụ ở Tiểu Phong Quan (quan thủ Chu Kiếm, kiếm nô Mạc Quy, sa di Vô Ngôn, đội trưởng Hạ Tòng), chuỗi nhiệm vụ chính chương 9 (nhận từ Quan úy Phương Hộ ở Vọng Quan khi đạt Đại Thừa) và ba việc phụ; rất nguy hiểm cho người dưới Đại Thừa, đừng vào sâu khi chưa đủ cảnh giới và đồ. **Thiên Môn Hạ** (chương 10, Độ Kiếp) có sáu loài quái (tàn ảnh Âm Binh / Giao / Lang / Hạt, Hào Quang Linh, Xích Ảnh Thủ), ba trùm (Tàn Bằng Lão Tổ, Hổ Hoàng Tàn Hồn, Tàn hồn Yêu Hoàng) và thợ rèn Băng Lão Thiết ở Bến Cuối (rèn bộ đồ Độ Kiếp từ vật rơi của tàn ảnh, xích phong ấn, hào quang và hai trùm cũ); cùng bốn NPC nhiệm vụ ở Bến Cuối (Lão Đò, nữ tu Ninh Tam Sinh, Phong chủ của Tầm Thiên Hội, Người đếm năm), chuỗi nhiệm vụ chính chương 10 (nhận từ Quan thủ Chu Kiếm ở Tiểu Phong Quan khi đạt Độ Kiếp) và ba việc phụ. Rất nguy hiểm cho người dưới Độ Kiếp, đừng vào sâu khi chưa đủ cảnh giới và đồ.
 
 ---
 

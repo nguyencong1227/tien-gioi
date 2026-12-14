@@ -115,4 +115,28 @@ describe("ba nút nối với ui.ts / WorldScene.ts / index.html / style.css", (
     expect(m![2]).toContain("168px + 58px + 8px"); // cột thứ hai: bên trái cột một (rộng 58 px) cách 8 px
     expect(m![2]).toContain("+ 128px"); // cùng hàng với nút nói chuyện
   });
+
+  it("máy tính đủ cao: nút Nói chuyện / cổng nằm TRÊN hàng ô chiêu, không che ô L / U (chơi thử người mới 06/12)", () => {
+    const css = read("./style.css");
+    // Đầu vào của phép đo: ô chiêu 58 px, hàng cách cụm kỹ năng 10 px, cụm kỹ năng cao 156 px, lề đáy 14 px. Đổi một trong các số này thì tính lại 246 / 322
+    expect(css).toMatch(/\.sk\.slot \{\s*width: 58px;\s*height: 58px;/);
+    expect(css).toMatch(
+      /#skill-slots \{\s*position: absolute;\s*right: 0;\s*bottom: 100%;\s*margin-bottom: 10px;/,
+    );
+    const rowTop = 14 + 156 + 10 + 58; // đỉnh hàng ô chiêu tính từ đáy màn: 238
+    const m = css.match(
+      /@media \(pointer: fine\) and \(min-width: 641px\) and \(min-height: (\d+)px\) \{\s*html:not\(\[data-input="touch"\]\) #btn-talk \{([^}]*)\}\s*html:not\(\[data-input="touch"\]\) #btn-portal \{([^}]*)\}/,
+    );
+    expect(
+      m,
+      "thiếu khối @media nâng #btn-talk / #btn-portal lên trên hàng ô chiêu",
+    ).not.toBeNull();
+    const off = (decl: string) => Number(/\+ (\d+)px\)/.exec(decl)?.[1]);
+    const talk = off(m![2]!);
+    const portal = off(m![3]!);
+    expect(talk).toBeGreaterThanOrEqual(rowTop + 8); // đáy nút nói chuyện cao hơn đỉnh hàng ô chiêu, khe >= 8 px
+    expect(portal).toBeGreaterThanOrEqual(talk + 66 + 8); // nút cổng không chồng nút nói chuyện (cao 66 px)
+    // đỉnh nút cổng (cách đáy portal + 66) phải thấp hơn thanh nút phía trên bản đồ nhỏ (đáy ~200 px tính từ ĐỈNH màn) ở cỡ thấp nhất của khối
+    expect(Number(m![1]) - (portal + 66)).toBeGreaterThanOrEqual(200 - 2);
+  });
 });

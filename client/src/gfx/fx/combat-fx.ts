@@ -61,6 +61,68 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   cot_tuong: 0xe8dfc8, // bụi xương ngà
   doc_tuoc: 0x9be05a, // độc lục sáng (khác vàng lục của Độc Thiềm)
   thien_han_vuong: 0xbff4ff, // băng sâu phát sáng (trùm)
+  thanh_xa: 0x4fd06a, // xanh rắn (trùm CẦM ĐƯỜNG Lạc Hà, CD5 #1065; khác xanh vàng của Độc Thiềm 0xc4f24a)
+  // Quái Hóa Thần của Lang Hoang (D1 #1466 lát A1): mỗi loài một màu, khác nhau và khác Hàn Lang xanh lam
+  da_lang: 0xc8b48a, // bụi đất nâu xám
+  hac_phong_lang: 0x9fb0c8, // gió xám xanh
+  huyet_nguyet_lang: 0xff4a4a, // đỏ máu
+  xich_diem_lang: 0xff7a3d, // cam lửa
+  thuong_nguyet_lang: 0x9fd8c8, // xanh ngọc nhạt (lông sói già)
+  ngan_nguyet_lang: 0xe8eef8, // bạc trăng
+  // Quái Hóa Thần của Uy Vân Kinh (D1 #1466 lát A1 chương 6): mỗi loài một màu, khác nhau và khác sáu sói Lang Hoang
+  luyen_huyet_de_tu: 0xd04848, // đỏ máu tươi (móng nhuộm đỏ)
+  nga_quy: 0x4fe0c0, // lửa xanh ngọc
+  cuong_thi: 0x8a9a6a, // xanh xám xác chết
+  huyet_mi: 0xe85a9a, // hồng máu (bóng thiếu nữ)
+  huyet_anh: 0xb03a52, // đỏ sẫm (bóng đỏ)
+  huyet_sat_chan_truyen: 0xff6a3a, // đỏ cam (huyết sát)
+  // Quái Luyện Hư của Triều Khư (#1663 lát 7-A1): mỗi loài một màu, khác nhau và khác quái Hóa Thần / Giao cũ
+  han_giao_au: 0x48b0d8, // xanh giao (vảy phủ sương)
+  nich_hon: 0xe6e0f0, // trắng bệch tím (bàn tay xác)
+  hai_u_linh: 0xb8a8ff, // tím nhạt (đèn ma trên biển)
+  thuy_thi: 0x6f8f86, // xanh xám úng nước
+  huyen_bang_giao: 0x9fd2ff, // băng giá sáng
+  han_giao_ho_ve: 0x4a78b0, // xanh thẫm vảy mòn
+  // Ba trùm Giao của Triều Khư (#1663 lát 7-A2)
+  giao_hoang: 0x2b5fd9, // xanh biển sâu rực (trùm chương 7)
+  long_huyet_giao_vuong: 0xc04a6a, // đỏ thẫm long huyết (trùm nhỏ)
+  tram_uyen_lao_giao: 0x5f7f8f, // xám xanh vực sâu (trùm nhỏ)
+  // Hạt tộc U Hồn Điện (#1663 lát 8-A): mỗi loài một màu, khác nhau và khác quái Luyện Hư / Hóa Thần
+  sa_hat: 0xd9b86a, // vàng cát
+  me_hat_ve: 0x8a7a50, // nâu xám bia đá
+  thiet_giap_hat: 0xa08040, // đồng đúc
+  huyet_vi_hat: 0xb03a3a, // đỏ sậm đuôi máu
+  cuu_tiet_hat: 0xc08a3a, // cam cát chín đốt
+  thien_doc_hat: 0x9a5ad0, // tím cát độc
+  tu_sa_hat_vuong: 0x7a3aa0, // tím sẫm (trùm nhỏ)
+  hat_hoang_thu_lang: 0x3a3a40, // đen đá (trùm chương 8)
+  // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): mỗi loài một màu, khác nhau và khác quái cũ
+  am_binh: 0x6f93b8, // xanh lạnh (lửa ma)
+  co_chien_khoi_binh: 0x9aa0aa, // xám thép khôi lỗi
+  kiem_linh: 0xe8f0fa, // trắng thép kiếm
+  thiet_giap_am_binh: 0x4f5d73, // xanh sắt thẫm
+  am_tuong: 0x8a6bc0, // tím lệnh bài
+  co_chien_khoi_loi: 0xc8a050, // đồng cổ (lõi sáng)
+  // Quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): xám băng nhạt, mỗi loài một sắc khác nhau và khác quái cũ
+  tan_anh_am_binh: 0x8fa3b5, // xám khói
+  tan_anh_giao: 0x86aecb, // xanh băng
+  tan_anh_lang: 0x6c7280, // xám đá đen
+  hao_quang_linh: 0xf2e6b0, // vàng nắng nhạt
+  xich_anh_thu: 0x5b6575, // xích sắt xám xanh
+  tan_anh_hat: 0x7a6a98, // tím khói
+  // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2)
+  tan_bang_lao_to: 0xb8d4ec, // xanh băng phong (cánh gãy)
+  ho_hoang_tan_hon: 0xe8a04a, // cam lửa ma
+  tan_hon_yeu_hoang: 0xf0d078, // vàng hào quang (sáng hơn đồng của Ngũ Tổ)
+  // Bốn trùm Kiếm Trạch (#1703 lát 9-A2)
+  co_chien_khoi_tuong: 0xa8b0bc, // thép bạc (mũ lông đỏ đã bạc)
+  doan_thien_chien_hon: 0x6a5fa0, // tím chàm (cờ rách)
+  van_kiem_oan_hon: 0xaac8e8, // xanh băng thép
+  ngu_to_tan_tran: 0xe6c070, // đồng năm sắc (sáng hơn đồng cổ của Khôi Lỗi)
+  huyet_hai_lao_ma: 0xb86ae0, // tím huyết hải (trùm nhỏ hệ âm)
+  huyet_ma_ho_phap: 0xe04a5a, // đỏ máu thẫm (trùm chương 6)
+  lang_vuong: 0xff9a5a, // cam lửa sáng (trùm nhỏ Lang Hoang, D1 lát B)
+  thien_lang_vuong: 0xf0f6ff, // bạc trắng phát sáng (trùm Lang Hoang)
 };
 
 /** Quái `kind` trong sổ game; id lạ / độc ("constructor", "__proto__") là `undefined` (state do server gửi, không tin). */

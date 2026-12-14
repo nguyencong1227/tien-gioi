@@ -6,8 +6,8 @@
  * Quét cây thư mục tài sản trong client/public/packs/<gói>/ để sinh ra manifest chuẩn:
  * client/public/packs/manifest.json = {
  *   packs: [{
- *     id: string,                 // "core", "map:<mapId>", "icons", "audio", "art:<tên>", "hd:<tên>"
- *     kind: "core" | "map" | "icons" | "audio" | "art" | "hd",
+ *     id: string,                 // "core", "map:<mapId>", "icons", "audio", "art:<tên>", "atlas:<tên>", "hd:<tên>"
+ *     kind: "core" | "map" | "icons" | "audio" | "art" | "atlas" | "hd",
  *     mapId?: string,             // chỉ có ở kind "map"
  *     files: [{ path: string, bytes: number, sha256: string }],
  *     bytes: number
@@ -121,10 +121,11 @@ export function computeFileSha256(filePath) {
  * - icons -> { id: "icons", kind: "icons" }
  * - audio -> { id: "audio", kind: "audio" }
  * - art-<tên> hoặc art_<tên> -> { id: "art:" + tên, kind: "art" } (ảnh minh hoạ AI tải theo nhu cầu: art-trum, art-npc; thư mục lồng art/<tên> cũng được)
+ * - atlas-<tên> hoặc atlas_<tên> -> { id: "atlas:" + tên, kind: "atlas" } (atlas hình tải theo nhu cầu: atlas-hoa_than = quái Hóa Thần vẽ riêng)
  * - map-<id> hoặc map_<id> -> { id: "map:" + id, kind: "map", mapId: id }
  * - hd-<name> hoặc hd_<name> -> { id: "hd:" + name (map- thành map:), kind: "hd" }
  * @param {string} dirName
- * @returns {{ id: string, kind: "core" | "map" | "icons" | "audio" | "art" | "hd", mapId?: string } | null}
+ * @returns {{ id: string, kind: "core" | "map" | "icons" | "audio" | "art" | "atlas" | "hd", mapId?: string } | null}
  */
 export function parsePackDir(dirName) {
   if (!dirName || dirName.startsWith(".")) return null;
@@ -148,6 +149,11 @@ export function parsePackDir(dirName) {
   const artMatch = dirName.match(/^art[-_:](.+)$/);
   if (artMatch) {
     return { id: `art:${artMatch[1]}`, kind: "art" };
+  }
+
+  const atlasMatch = dirName.match(/^atlas[-_:](.+)$/);
+  if (atlasMatch) {
+    return { id: `atlas:${atlasMatch[1]}`, kind: "atlas" };
   }
 
   const hdMatch = dirName.match(/^hd[-_:](.+)$/);

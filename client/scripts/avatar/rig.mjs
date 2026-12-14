@@ -1,0 +1,302 @@
+// Khung xương + tư thế của nhân vật theo LỚP (QUYET_DINH_M3 mục 81, #1996 L0; thiết kế `docs/THIET_KE_NGOAI_HINH.md` mục 4).
+// Một bộ xương 3D nhỏ (x = bên PHẢI của nhân vật, y = xuống, z = phía TRƯỚC mặt) chiếu ra ba hướng nhìn (`down` / `up` / `right`; `left` là gương của `right`).
+// Mọi lớp (thân, y phục, hài, tóc, mặt, vũ khí) vẽ từ CÙNG bộ khớp này nên hai giới và hai cỡ khung dùng chung lưới khung + điểm neo.
+
+/** Cỡ khung: `L` = 48x64 (đề xuất của A), `S` = 40x52. Số đo tính bằng điểm ảnh; `g` = phần khác nhau giữa hai giới. */
+export const SIZES = {
+  L: {
+    id: "48x64",
+    W: 48,
+    H: 64,
+    cx: 24,
+    ground: 62,
+    footH: 2,
+    footLen: 3.2,
+    shin: 10,
+    thigh: 10,
+    torso: 14,
+    neck: 2,
+    headR: 7,
+    armU: 7,
+    armF: 7,
+    hipJX: 3,
+    shJX: 6.1,
+    blade: 13,
+    g: {
+      nam: {
+        shHW: 6.6,
+        waistHW: 5,
+        hipHW: 5.4,
+        chestD: 3.6,
+        waistD: 3.1,
+        hipD: 3.4,
+        bust: 0,
+        rArm: 2.1,
+        rLeg: 2.6,
+      },
+      nu: {
+        shHW: 5.6,
+        waistHW: 4,
+        hipHW: 5.4,
+        chestD: 3.2,
+        waistD: 2.6,
+        hipD: 3.4,
+        bust: 0.9,
+        rArm: 1.8,
+        rLeg: 2.4,
+      },
+    },
+  },
+  S: {
+    id: "40x52",
+    W: 40,
+    H: 52,
+    cx: 20,
+    ground: 51,
+    footH: 2,
+    footLen: 2.6,
+    shin: 8,
+    thigh: 8,
+    torso: 11,
+    neck: 1.5,
+    headR: 6,
+    armU: 5.6,
+    armF: 5.6,
+    hipJX: 2.5,
+    shJX: 5.1,
+    blade: 10.5,
+    g: {
+      nam: {
+        shHW: 5.6,
+        waistHW: 4.2,
+        hipHW: 4.6,
+        chestD: 3,
+        waistD: 2.6,
+        hipD: 2.9,
+        bust: 0,
+        rArm: 1.7,
+        rLeg: 2.1,
+      },
+      nu: {
+        shHW: 4.7,
+        waistHW: 3.4,
+        hipHW: 4.6,
+        chestD: 2.7,
+        waistD: 2.2,
+        hipD: 2.9,
+        bust: 0.8,
+        rArm: 1.5,
+        rLeg: 2,
+      },
+    },
+  },
+};
+
+/** Bảng hoạt ảnh của MẪU L0 (tên + số khung theo `docs/THIET_KE_NGOAI_HINH.md` mục 4.1). */
+export const ANIMS = { idle: 4, walk: 6, slash: 5 };
+export const DIRS = ["down", "left", "right", "up"];
+
+const rad = (d) => (d * Math.PI) / 180;
+/** Hướng một đoạn chi: `a` = góc trước-sau (0 = buông thẳng xuống, 90 = chỉ ra trước, 180 = giơ thẳng lên), `s` = dang ra ngoài. */
+function vec(a, s) {
+  const ra = rad(a);
+  const rs = rad(s);
+  return { x: Math.sin(rs), y: Math.cos(ra) * Math.cos(rs), z: Math.sin(ra) * Math.cos(rs) };
+}
+const add = (p, v, k, side = 1) => ({
+  x: p.x + v.x * k * side,
+  y: p.y + v.y * k,
+  z: p.z + v.z * k,
+});
+
+/** Tư thế (góc tính bằng độ) của khung `f` trong hoạt ảnh `anim`. */
+export function pose(anim, f) {
+  const p = {
+    lean: 0,
+    twist: 0,
+    back: 0,
+    breath: 0,
+    hair: 0,
+    legL: { a: 0, k: 0 },
+    legR: { a: 0, k: 0 },
+    armL: { a: 3, s: 7, e: 8 },
+    armR: { a: 3, s: 9, e: 10 },
+    wp: { a: -14, s: 12 },
+  };
+  if (anim === "idle") {
+    p.breath = [0, 0, 1, 1][f];
+    p.hair = [0, 0, 1, 1][f];
+    p.wp.a = [-14, -14, -12, -12][f];
+  } else if (anim === "walk") {
+    const t = (2 * Math.PI * f) / ANIMS.walk;
+    const A = 26;
+    p.legL = { a: A * Math.sin(t), k: 42 * Math.max(0, Math.cos(t)) };
+    p.legR = { a: -A * Math.sin(t), k: 42 * Math.max(0, -Math.cos(t)) };
+    p.armL = { a: -20 * Math.sin(t), s: 6, e: 12 };
+    p.armR = { a: 20 * Math.sin(t), s: 8, e: 12 };
+    p.twist = 7 * Math.sin(t);
+    p.wp = { a: -18 + 14 * Math.sin(t), s: 10 };
+    p.hair = f % 2;
+  } else if (anim === "slash") {
+    const K = [
+      // lấy đà: kéo kiếm ra sau hông
+      {
+        armR: { a: -35, s: 12, e: 45 },
+        wp: { a: -75, s: 6 },
+        armL: { a: 12, s: 10, e: 25 },
+        lean: -3,
+        twist: -16,
+        legR: [-8, 0],
+        legL: [8, 4],
+      },
+      // vung lên: tay phải giơ cao chếch ra ngoài, kiếm ngả sau đầu
+      {
+        armR: { a: 138, s: 6, e: 24 },
+        wp: { a: 225, s: 28 },
+        armL: { a: 20, s: 12, e: 30 },
+        lean: -2,
+        twist: -8,
+        legR: [-4, 0],
+        legL: [10, 6],
+      },
+      // bổ xuống: kiếm quét chéo qua trước người
+      {
+        armR: { a: 64, s: -6, e: -12 },
+        wp: { a: 46, s: -22 },
+        armL: { a: -24, s: 16, e: 20 },
+        lean: 9,
+        twist: 18,
+        back: 6,
+        legR: [22, 14],
+        legL: [-18, 0],
+      },
+      // quá đà: kiếm xuống thấp sang bên kia
+      {
+        armR: { a: 30, s: -30, e: 14 },
+        wp: { a: 22, s: -52 },
+        armL: { a: -30, s: 18, e: 22 },
+        lean: 11,
+        twist: 24,
+        back: 6,
+        legR: [24, 16],
+        legL: [-20, 0],
+      },
+      // thu về
+      {
+        armR: { a: 12, s: 2, e: 14 },
+        wp: { a: -4, s: 6 },
+        armL: { a: -8, s: 9, e: 12 },
+        lean: 4,
+        twist: 8,
+        legR: [10, 6],
+        legL: [-8, 0],
+      },
+    ][f];
+    Object.assign(p, {
+      armR: K.armR,
+      armL: K.armL,
+      wp: K.wp,
+      lean: K.lean,
+      twist: K.twist,
+      back: K.back ?? 0,
+    });
+    p.legR = { a: K.legR[0], k: K.legR[1] };
+    p.legL = { a: K.legL[0], k: K.legL[1] };
+    p.hair = f === 2 || f === 3 ? 1 : 0;
+  }
+  return p;
+}
+
+/** Chiếu một điểm 3D ra màn hình theo hướng nhìn: trả `{x, y, d}` (`d` lớn = gần người xem). */
+function project(S, dir, p) {
+  if (dir === "down") return { x: S.cx - p.x, y: p.y + p.z * 0.34, d: p.z };
+  if (dir === "up") return { x: S.cx + p.x, y: p.y - p.z * 0.34, d: -p.z };
+  return { x: S.cx + p.z + p.x * 0.1, y: p.y, d: p.x };
+}
+
+/**
+ * Bộ khớp đã chiếu của một khung. `dir` là `down` / `up` / `right` (khung `left` = gương của `right`, làm ở bước ghép).
+ * Bàn chân thấp nhất luôn chạm `S.ground` (khoá đất) nên nhún người khi đi sinh ra tự nhiên từ góc chân.
+ */
+export function skeleton(S, gender, dir, anim, f) {
+  const G = S.g[gender];
+  const P = pose(anim, f);
+  const hipY = 0;
+  // `back`: lùi gốc người ra sau (đòn với xa vẫn nằm trong khung)
+  const hipC = { x: 0, y: hipY, z: -P.back * (S.W / 48) };
+  const up = vec(180 - P.lean, 0); // trục sống lưng (ngả trước khi `lean` > 0)
+  const shC = add(hipC, up, S.torso - P.breath);
+  const neckTop = add(shC, up, S.neck);
+  const head = add(neckTop, vec(180 - P.lean * 0.5, 0), S.headR);
+  const tw = rad(P.twist);
+  // khớp vai dùng CHUNG hai giới (`shJX`) để điểm neo tay / vũ khí trùng nhau; bề rộng thân mới khác theo giới
+  const sh = (side) => ({
+    x: shC.x + side * S.shJX * Math.cos(tw),
+    y: shC.y + 1,
+    z: shC.z + side * S.shJX * Math.sin(tw),
+  });
+  const arm = (side, A) => {
+    const s0 = sh(side);
+    const elbow = add(s0, vec(A.a, A.s), S.armU, side);
+    const hand = add(elbow, vec(A.a + A.e, A.s * 0.6), S.armF, side);
+    return { sh: s0, elbow, hand };
+  };
+  const leg = (side, A) => {
+    const hip = { x: side * S.hipJX, y: hipY, z: hipC.z };
+    const knee = add(hip, vec(A.a, 0), S.thigh);
+    const ankle = add(knee, vec(A.a - A.k, 0), S.shin);
+    const toe = add(ankle, { x: 0, y: 0.25, z: 1 }, S.footLen);
+    return { hip, knee, ankle, toe };
+  };
+  const j3 = {
+    hipC,
+    waistC: add(hipC, up, S.torso * 0.36),
+    shC,
+    neckTop,
+    head,
+    armR: arm(1, P.armR),
+    armL: arm(-1, P.armL),
+    legR: leg(1, P.legR),
+    legL: leg(-1, P.legL),
+  };
+  // vũ khí: cầm ở tay phải, mũi theo `wp`
+  const wdir = vec(P.wp.a, P.wp.s);
+  j3.wpTip = add(j3.armR.hand, wdir, S.blade + 3);
+  const pr = (p) => project(S, dir, p);
+  const map = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, pr(v)]));
+  const J = {
+    hipC: pr(j3.hipC),
+    waistC: pr(j3.waistC),
+    shC: pr(j3.shC),
+    neckTop: pr(j3.neckTop),
+    head: pr(j3.head),
+    armR: map(j3.armR),
+    armL: map(j3.armL),
+    legR: map(j3.legR),
+    legL: map(j3.legL),
+    wpTip: pr(j3.wpTip),
+  };
+  // khoá đất: bàn chân thấp nhất chạm đất
+  const low = Math.max(J.legR.ankle.y, J.legL.ankle.y);
+  const dy = S.ground - S.footH - low;
+  const shift = (p) => {
+    p.y += dy;
+  };
+  for (const k of ["hipC", "waistC", "shC", "neckTop", "head", "wpTip"]) shift(J[k]);
+  for (const limb of ["armR", "armL", "legR", "legL"]) for (const k in J[limb]) shift(J[limb][k]);
+  // điểm neo ĐẦU là số nguyên (ô tóc / mặt / mũ đặt đúng điểm ảnh)
+  J.headAnchor = { x: Math.round(J.head.x), y: Math.round(J.head.y) };
+  J.pose = P;
+  J.dir = dir;
+  J.G = G;
+  // góc vũ khí trên màn hình, lượng tử 8 hướng (0 = chỉ sang phải, tăng theo chiều kim đồng hồ, bước 45 độ)
+  const wa = Math.atan2(J.wpTip.y - J.armR.hand.y, J.wpTip.x - J.armR.hand.x);
+  J.weapon = {
+    x: Math.round(J.armR.hand.x),
+    y: Math.round(J.armR.hand.y),
+    ang: ((Math.round(wa / (Math.PI / 4)) % 8) + 8) % 8,
+    // gần người xem hơn thân thì vẽ TRÊN mọi lớp, ngược lại vẽ DƯỚI mọi lớp
+    z: (J.wpTip.d + J.armR.hand.d) / 2 >= J.shC.d - 0.5 ? "front" : "back",
+  };
+  return J;
+}

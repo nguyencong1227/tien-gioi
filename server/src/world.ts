@@ -35,6 +35,10 @@ import type {
   AmbushEndMsg,
   AmbushStateMsg,
   WorldBossMsg,
+  FinalChoiceStateMsg,
+  WardrobeMsg,
+  CosmeticDef,
+  CosmeticNpcDef,
 } from "@tien-gioi/shared";
 import type { WorldState, Player } from "./schema";
 import type { SavedPlayer, QuestSave, LifeCounters, LimboRecord } from "./store";
@@ -48,6 +52,7 @@ import type {
   StatMult,
   StatusMsg,
 } from "@tien-gioi/shared";
+import { COSMETICS, COSMETIC_NPCS } from "@tien-gioi/shared";
 import { Interest } from "./systems/interest";
 import type { SectService } from "./sect-service";
 import type { AuditFn } from "./audit";
@@ -305,6 +310,10 @@ export interface WorldEvents {
   ambushState(sessionId: string, msg: AmbushStateMsg): void;
   /** Trùm thế giới (M9.4, `systems/world-boss.ts`): báo trước / xuất hiện / kết thúc cho mọi người chơi, bảng đóng góp định kỳ cho người ở phòng đích (chỉ người nhận). */
   worldBoss(sessionId: string, msg: WorldBossMsg): void;
+  /** Ba lựa chọn cuối của truyện (#1703 lát 10-E, `systems/final-choice.ts`): lựa chọn hiện tại của chân linh + cờ được chọn ở kiếp này; chỉ chủ nhận (vào phòng nếu không phải mặc định, khi trả nhiệm vụ cuối, sau mỗi lần chọn, sau đầu thai). */
+  finalChoiceState(sessionId: string, msg: FinalChoiceStateMsg): void;
+  /** Kho ngoại trang + trạng thái Thợ Tóc, CHỈ gửi cho chủ (mục 81, `LOOK_MSG.wardrobe`). */
+  wardrobe(sessionId: string, msg: WardrobeMsg): void;
 }
 
 export class World {
@@ -433,6 +442,10 @@ export class World {
   onArenaExit: ((sid: string) => void) | null = null;
   /** Nhật ký kiểm toán (`server/src/audit.ts`): `WorldRoom` đặt; null (test, bench) = không ghi. Chỉ gọi khi có sự kiện nhạy cảm, không trong tick nóng. */
   audit: AuditFn | null = null;
+  /** Bảng ngoại trang đang dùng (mục 81; mặc định `COSMETICS`): test thay bằng bảng thử để thử mục mua / thưởng khi bảng thật mới có bộ khởi đầu. */
+  cosmetics: readonly CosmeticDef[] = COSMETICS;
+  /** NPC Thợ Tóc / bán ngoại trang (mặc định `COSMETIC_NPCS`, dữ liệu của E). */
+  cosmeticNpcs: readonly CosmeticNpcDef[] = COSMETIC_NPCS;
   /** Đổi ví từ ngần này trở lên (cộng hoặc trừ) thì ghi `wallet.big`. Infinity = không ghi. */
   auditCoinMin = Infinity;
 

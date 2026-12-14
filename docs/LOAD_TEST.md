@@ -225,7 +225,8 @@ Theo kiến trúc M3 phương án A (mỗi bản đồ là một phòng Colyseus
 - **Cách chạy:**
   ```bash
   # Chạy mô phỏng đồng thời 2 bản đồ: Lạc Hà (50 bot) + Hắc Phong Cốc (50 bot)
-  # (từ M7.10, #666, `--multi` không kèm `--maps` chạy cả BỐN bản đồ: số của bốn bản đồ ở mục 25)
+  # (`--multi` không kèm `--maps` chạy MỌI bản đồ thường đã đăng ký (`MAPS`): sáu từ #1470, tám từ #1673 (mục 46);
+  #  `multi-room-load.ts` và bot "travel" của `soak.ts` cũng lấy thẳng `MAPS`; số của bốn bản đồ ở mục 25)
   npm run bench -w server -- --multi --maps=lac_ha,hac_phong --seconds 20
 
   # Hoặc chạy mô phỏng riêng 1 bản đồ chỉ định
@@ -1058,7 +1059,7 @@ npx tsx --tsconfig server/tsconfig.json server/scripts/bot-kim-dan.ts --party
 
 ### 23.1. Bench ba bản đồ trong MỘT tiến trình
 
-`bench.ts --multi` chỉ có Lạc Hà + Hắc Phong; thêm `--maps=<id,id,...>` (lúc viết mục này mặc định là hai bản đồ đầu; từ M7.10, #666, mặc định là cả bốn bản đồ, muốn lại số cũ thì thêm `--maps=lac_ha,hac_phong`) và `--per-map N` (mặc định 50). Dựng một `World` mỗi bản đồ, tick lần lượt trong cùng tiến trình, ca săn quái, seed 1, 20 giây (400 tick):
+`bench.ts --multi` chỉ có Lạc Hà + Hắc Phong; thêm `--maps=<id,id,...>` (lúc viết mục này mặc định là hai bản đồ đầu; từ #1470 mặc định là cả sáu bản đồ, muốn lại số cũ thì thêm `--maps=lac_ha,hac_phong`) và `--per-map N` (mặc định 50). Dựng một `World` mỗi bản đồ, tick lần lượt trong cùng tiến trình, ca săn quái, seed 1, 20 giây (400 tick):
 
 ```bash
 npm run bench -w server -- --multi --maps=lac_ha,hac_phong,am_suong --per-map 33 --seconds 20
@@ -2352,4 +2353,437 @@ Lệnh: `nice -n 10 npm run soak -w server -- --bots=100 --minutes=10 --m7 --bos
 - Cơ chế `--boss` đạt **4/4 chiêu trùm Xích Mãng** trong 10 phút với 16 lượt thi triển (trong đó `cuon_minh` 2 lượt và `goi_ran_con` 2 lượt).
 - *Giới hạn thực nghiệm:* Đây là kết quả của một lần chạy đơn lẻ ($n = 1$) trong điều kiện máy yên tĩnh (`uptime load average ~0.23` lúc 05:25).
 
+---
+
+## 42. Thử tải dài sáu bản đồ trên `main` sau #1492 (Dev C, 26/11/2026, Refs #1470, #1496)
+
+### 42.1. Bối cảnh & Cấu hình thử nghiệm
+- **Commit thử nghiệm:** `b15fef93` (sau khi merge PR #1492 - đưa Lang Hoang & Uy Vân Kinh vào bot/thử tải và PR #1493 - cập nhật tài liệu).
+- **Mục tiêu:** Kiểm tra độ ổn định, rò rỉ bộ nhớ (RSS slope), tải CPU/tick, và khả năng lưu thông qua cổng khi chạy đồng thời sáu phòng bản đồ thường (`lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`) cùng phòng bí cảnh và đấu trường trong 10 phút với 100 bot kết hợp nội dung M7 (sổ chiêu, Nguyên Anh), bộ chiêu trùm (`--boss`) và tông môn (`--sect`).
+- **Lưu ý cấu hình đối chứng:** Lần chạy này có bật thêm tính năng tông môn `--sect` (12 bot tham gia 4 tông môn) trong khi mốc 41.5 (`c6d1418c`) không có cờ `--sect`. Phần chênh lệch VmRSS (~18 MB) đến từ việc chạy đồng thời sáu phòng bản đồ cộng với hoạt động của 4 tông môn (ví, kho, sổ thành viên), không phải hoàn toàn do hai bản đồ mới tạo ra.
+- **Lệnh thực thi:**
+  ```bash
+  nice -n 10 npm run soak -w server -- --bots=100 --minutes=10 --m7 --boss --sect --port=2587 --out=/tmp/c-soak-6map.json
+  ```
+- **Phân bổ 100 bot:** Săn quái 24 | Trấn/Shop 16 | Cổng 8 | Bí cảnh 12 | PK 8 | Tông môn 12 | Nguyên Anh (Hàn Vân) 20.
+
+### 42.2. Bảng kết quả tổng hợp
+
+| Chỉ số | Mốc đối chứng 4 bản đồ (41.5, `c6d1418c`, 10m) | Lần này: Sáu bản đồ (`b15fef93`, 10m) | Phân bố phòng / Bản đồ ghi nhận | Ngưỡng / Tiêu chuẩn | Đánh giá |
+|---|---:|---:|:---|---:|:---:|
+| Bot khởi tạo -> kết thúc | 100 -> 100 (rớt 0) | **100 -> 100 (rớt 0)** | Toàn bộ 6 phòng bản đồ thường + bí cảnh | rớt <= 5% | **ĐẠT** |
+| VmRSS ban đầu / sau 5m / cuối | 166,26 / 195,59 / 196,71 MB | **179,80 / 214,45 / 214,80 MB** | Tiến trình máy chủ duy nhất (6 phòng) | — | — |
+| Tăng sau warmup (5.0m) | +1,12 MB | **+0,35 MB** | Sau khi 6 phòng đã nạp tài nguyên | <= 50 MB | **ĐẠT** |
+| Dốc nửa sau (OLS) | +0,178 MB/phút | **+0,211 MB/phút** | Nửa sau ổn định, không rò bộ nhớ | <= 1,00 MB/phút | **ĐẠT** |
+| Tick p95 phòng tệ nhất (TB / max) | 1,30 / 1,98 ms | **1,53 / 1,89 ms** | Tệ nhất trong các phòng (soak lấy từ /metrics, không ghi id) | <= 10 ms | **ĐẠT** |
+| Tick overrun (> 50 ms) | 0 | **0** | Toàn bộ các phòng | 0 | **ĐẠT** |
+| CPU luồng chính / tick | TB 3,24 ms/tick | **TB 3,82 ms/tick** | 6 phòng + bí cảnh đồng thời | — | — |
+| Hàng đợi ghi nhân vật | Inflight max 0, Tuổi 0,0s, Lỗi 0 | **Inflight max 0, Tuổi max 0,0 s, Lỗi 0** | Lưu đĩa đồng bộ 6 bản đồ | — | **ĐẠT** |
+| Độ trễ vòng lặp p99 | 22,8 ms | **25,3 ms** | Event loop tiến trình chính | <= 100 ms | **ĐẠT** |
+| Băng thông nhận TB (p95) | 145 (219) B/tick | **158 (248) B/tick** | Trung bình tất cả các vai bot | <= 600 B/tick | **ĐẠT** |
+| Băng thông nhận TB / bot | 2,82 KB/s | **3,09 KB/s** | Mạng WebSocket nhận | — | **ĐẠT** |
+| Cảnh báo / lỗi log / lỗi `/metrics` | 0 / 0 / 0 | **0 / 0 / 0** | 0 lỗi `[lỗi]`, 0 cảnh báo | 0 | **ĐẠT** |
+| Số lỗi `wrong_map` ngoài ý muốn | 0 | **0** | Cổng chuyển cảnh chính xác 100% | 0 | **ĐẠT** |
+| `kiem-save` sau soak | 0 lỗi (100 / 100 / 4) | **0 lỗi (100 / 100 / 4)** | 100 nhân vật, 100 chân linh, 4 tông môn | 0 | **ĐẠT** |
+| Tệp hỏng `*.hong-*` | 0 | **0** | Thư mục dữ liệu tạm | 0 | **ĐẠT** |
+| Bảo toàn Linh thạch | ĐẠT (lệch 0) | **ĐẠT (lệch ví 0)** | Ban đầu 29.600 + Thả 8.613 - Tiêu 26.959 = Trần 38.213 \| Ví 11.254 + Kho 280 | lệch ví bot = 0 | **ĐẠT** |
+| Nội dung M7 | 6 / 6 chiêu Nguyên Anh | **903 lượt, 6 / 6 chiêu Nguyên Anh** | 20 bot Nguyên Anh ở Hàn Vân Lĩnh | đủ 6 / 6 | **ĐẠT** |
+| Chiêu trùm `--boss` | 4 / 4, 16 lượt | **4 / 4, 55 lượt** | `quat_duoi` 24, `phun_doc` 18, `cuon_minh` 6, `goi_ran_con` 7 | đủ 4 / 4 | **ĐẠT** |
+| Lưu thông qua cổng sáu bản đồ | — (4 bản đồ cũ) | **ĐẠT: Cả 6 bản đồ thường đều có bot qua lại** | `lang_hoang` 212 · `hac_phong` 166 · `uy_van` 159 · `lac_ha` 120 · `han_van` 106 · `am_suong` 106 · `bi_canh` 12 (881 lượt vào phòng đích) | Không thấy dấu hiệu kẹt | **ĐẠT** |
+
+### 42.3. Nhận xét & Kết luận
+1. **Lưu thông qua cổng trên sáu bản đồ:**
+   - 8 bot vai `travel` phân bổ trải đều đã di chuyển liên tục qua toàn bộ chuỗi 5 cặp cổng hai chiều kết nối sáu bản đồ.
+   - Tổng cộng ghi nhận **881 lượt vào phòng đích** thành công (869 lượt vào sáu bản đồ thường và 12 lượt vào bí cảnh), trong đó hai bản đồ mới tiếp nhận lưu lượng lớn: **Lang Hoang (212 lượt)** và **Uy Vân Kinh (159 lượt)**. Số liệu này lấy từ `mapVisits` của soak (chỉ đếm số lần vào phòng đích thành công sau khi `joinById` / `joinOrCreate` qua cổng, không đếm điểm xuất phát ban đầu).
+   - Không xuất hiện bất kỳ lỗi `wrong_map` ngoài ý muốn nào, không thấy dấu hiệu kẹt (mọi bản đồ đều có lượt vào qua cổng đều đặn).
+2. **Hiệu năng & Tài nguyên:**
+   - Chạy đồng thời sáu phòng bản đồ thường kết hợp tông môn làm VmRSS cuối dừng ở mức **214,80 MB**, mức tăng sau warmup chỉ **+0,35 MB** và dốc OLS nửa sau rất phẳng (**+0,211 MB/phút** $\ll 1,00$ MB/phút), khẳng định không có rò rỉ bộ nhớ.
+   - Tick p95 phòng tệ nhất đạt **1,53 ms** (max 1,89 ms $\ll 10,0$ ms), CPU luồng chính chỉ tốn **3,82 ms/tick**, loop lag p99 chỉ **25,3 ms**.
+3. **Tính toàn vẹn dữ liệu:**
+   - Hoàn tất 10 phút, `kiem-save` kiểm tra 100 nhân vật, 100 chân linh và 4 tông môn đạt **0 lỗi**, 0 tệp hỏng `*.hong-*`.
+   - Tính bảo toàn tiền tệ đạt chuẩn tuyệt đối (độ lệch ví bot = 0).
+
+---
+
+## 43. Thử tải đa phòng (11 phòng) và đo lường chi tiết trên bản đồ mới Lang Hoang, Uy Vân Kinh (Dev C, 28/11/2026, Refs #1470 [75-C1])
+
+### 43.1. Bối cảnh & Phương pháp đo
+- **Mục tiêu (theo Issue #1470):**
+  1. Mở đồng thời 10+ phòng hoạt động (gồm 6 phòng thế giới thường `lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`, 1 phòng bí cảnh `bi_canh_linh_hu`, và 4 phòng đấu trường `arena_*` trên 4 bản đồ khác nhau -> tổng cộng 11 phòng Colyseus thực).
+  2. Đo đạc mức chiếm dụng bộ nhớ (RAM VmRSS) theo số phòng mở: từ 0 phòng cơ sở -> 6 phòng world -> 11 phòng đầy đủ.
+  3. Đo lường chi tiết băng thông và lượng cập nhật trạng thái (patch byte/tick, RX KB/s) khi phân bổ bot ở trạm dịch chuyển an toàn vs ngoài dã ngoại (vùng quái) trên từng bản đồ, đặc biệt là hai bản đồ mới `lang_hoang` và `uy_van`.
+  4. Kiểm tra thời gian xử lý tick thực tế của các phòng Colyseus khi chạy 11 phòng ở nhịp 20 Hz (`TICK_MS = 50 ms`).
+- **Phương pháp đo lường thực tế (100% số đo thật):**
+  - Kịch bản đo lường tự động: `server/scripts/multi-room-load.ts` (test tự động hóa: `server/scripts/multi-room-load.test.ts`).
+  - Dùng Colyseus server thật và client `colyseus.js` thật kết nối qua WebSocket nội bộ.
+  - **RAM (VmRSS):** Đọc trực tiếp từ `process.memoryUsage().rss` tại các mốc mở phòng.
+  - **Thời gian tick:** Bọc hàm `update` của `WorldRoom` để lấy mẫu thời gian chạy thật bằng `performance.now() - t0` cho toàn bộ các phòng trong suốt 10 giây đo ổn định; tính toán TB, p95 và max từ phân phối mẫu thực tế.
+  - **Băng thông & Patch byte/tick:** Móc vào kết nối WebSocket (`onmessage` / `ws.on("message")`) của từng bot client ở cả 11 phòng (6 phòng world, 1 bí cảnh, 4 đấu trường) để ghi nhận chính xác dung lượng byte nhị phân `@colyseus/schema` gửi qua mạng.
+
+### 43.2. Bảng đo RAM (VmRSS) theo số phòng hoạt động
+
+| Mốc trạng thái phòng | Số phòng đồng thời | RAM VmRSS (MB) | Mức tăng so với cơ sở | Mức tăng trung bình / phòng |
+|---|---:|---:|---:|---:|
+| Cơ sở (server mới khởi động, 0 phòng) | 0 | **147 MB** | 0 MB | — |
+| 6 phòng thế giới thường (`MAPS`) | 6 | **179 MB** | +32 MB | ~5,3 MB / phòng |
+| 11 phòng đầy đủ (6 world + 1 bí cảnh + 4 đấu trường) | **11** | **180 MB** | **+33 MB** | **~3,0 MB / phòng** |
+
+> **Nhận xét về bộ nhớ:**
+> - 6 phòng thế giới thường nạp bản đồ dạng tile grid và các hệ thống state chiếm thêm ~32 MB (trung bình ~5,3 MB/phòng).
+> - Khi mở thêm 1 phòng bí cảnh (`bi_canh_linh_hu`) và 4 phòng đấu trường (`arena_*`), VmRSS chỉ tăng thêm 1 MB (từ 179 MB lên 180 MB, trung bình ~0,2 MB/phòng phụ trợ). Các phòng tạm này có kích thước nhỏ và vòng đời ngắn, chi phí RAM cực kỳ nhẹ và không gây áp lực bộ nhớ.
+
+### 43.3. Thời gian xử lý tick tổng của máy chủ (11 phòng, 20 Hz - Mẫu đo thật)
+
+| Chỉ số thời gian tick phòng | Kết quả đo lường thật | Ngân sách cho phép | Đánh giá |
+|---|---:|---:|:---:|
+| Trung bình (TB) | **0,09 ms** | < 10,0 ms | **ĐẠT** |
+| Phân vị 95 (p95) | **0,20 ms** | < 10,0 ms | **ĐẠT** |
+| Đỉnh cao nhất (Max) | **1,72 ms** | < 50,0 ms (không trễ nhịp) | **ĐẠT** |
+
+### 43.4. Bảng đo chi tiết lượng patch byte/tick và băng thông từng bản đồ (Đo từ WebSocket thật)
+
+| Bản đồ / Phòng | Loại | Số bot | Patch TB (byte/tick) | Ở trạm (byte/tick) | Vùng quái (byte/tick) | Băng thông (RX KB/s) |
+|---|---|---:|---:|---:|---:|---:|
+| Lạc Hà Trấn (`lac_ha`) | world | 4 | 93 | 107 | 78 | 1,81 |
+| Hắc Phong Cốc (`hac_phong`) | world | 4 | 18 | 18 | 18 | 0,35 |
+| Âm Sương Trạch (`am_suong`) | world | 4 | 6 | 4 | 9 | 0,13 |
+| Hàn Vân Lĩnh (`han_van`) | world | 4 | 8 | 9 | 7 | 0,15 |
+| **Lang Hoang** (`lang_hoang`) | world | 4 | **9** | **8** | **10** | **0,18** |
+| **Uy Vân Kinh** (`uy_van`) | world | 4 | **7** | **5** | **9** | **0,14** |
+| Linh Hư Bí Cảnh (`bi_canh_linh_hu`) | dungeon | 1 | 17 | — | 17 | 0,33 |
+| Đấu Trường (4 phòng) (`arena_lac_ha`) | arena | 4 | 9 | — | 9 | 0,18 |
+
+### 43.5. Nhận xét, Giới hạn thực nghiệm & Kết luận
+1. **Bản đồ mới Lang Hoang và Uy Vân Kinh:**
+   - **Lang Hoang (sau lát A3 & lát B - 64 quái Hóa Thần sinh thật):**
+     * Khi đã sinh đầy đủ 64 quái Hóa Thần (62 sói thường thuộc 6 loài + 2 trùm Lang Vương và Thiên Lang Vương, PR #1580 và #1583), lượng patch byte/tick đo được ổn định ở **9–14 byte/tick** (ở trạm 8–13 B/tick, ngoài dã ngoại vùng quái 9–15 B/tick), băng thông mạng đạt **0,17–0,27 KB/s** (chỉ chiếm ~2,3% ngân sách trần 600 B/tick).
+   - **Uy Vân Kinh (sau lát A3 & lát E chương 6 - 64 quái Hóa Thần sinh thật):**
+     * Sau khi PR #1590 và #1591 cho đủ 64 quái Hóa Thần sinh thật (62 quái thường: 16 Luyện Huyết Đệ Tử, 12 Ngạ Quỷ, 10 Cương Thi, 10 Huyết Mị, 8 Huyết Ảnh, 6 Huyết Sát Chân Truyền + 2 trùm: Huyết Hải Lão Ma, Huyết Ma Hộ Pháp), lượng patch byte/tick đo được đạt **7 byte/tick** (ở trạm Hồi Lang Quan 5 B/tick do quái ngoài tầm nhìn StateView, ngoài dã ngoại Huyết Trận Uy Vân 9 B/tick), băng thông RX đạt **0,14 KB/s** (chỉ chiếm ~1,2% ngân sách trần 600 B/tick).
+     * Mức tăng từ 2 byte/tick (nền khi chưa có quái) lên 7 byte/tick (TB) và 9 byte/tick (dã ngoại) phản ánh đúng hoạt động tuần tra của 64 quái Hóa Thần và đồng bộ tầm nhìn StateView.
+2. **Khả năng chịu tải đa phòng (11 phòng đồng thời):**
+   - Vòng lặp 20 Hz xử lý tick tổng của cả 11 phòng Colyseus chỉ tốn TB **0,09 ms/tick** (p95 **0,20 ms/tick**, max **1,72 ms** $\ll$ 10,0 ms ngân sách).
+   - *Giới hạn thực nghiệm:* 4 bot/phòng chỉ là tải cơ bản để kiểm tra việc quản lý đồng thời 11 phòng hoạt động (không xung đột vòng lặp, không rò rỉ socket). Kịch bản đông người dồn vào một phòng vẫn được kiểm chứng bởi `npm run bench -w server -- --crowd`.
+   - VmRSS cho 11 phòng dừng ở mức **180 MB** (tăng 33 MB so với cơ sở 147 MB, trung bình ~3,0 MB/phòng), hoàn toàn nhẹ nhàng trên máy chủ.
+3. **Kiểm chứng phản ứng với tải qua kiểm thử tự động:**
+   - Bộ test `server/scripts/multi-room-load.test.ts` đã chứng minh tính phản ứng thật của hệ thống đo: khi chèn tải chậm trễ giả lập 5 ms vào `WorldRoom.prototype.update`, chỉ số `tickP95Ms` tăng vọt từ 0,20 ms lên $\ge 4,5$ ms, chứng minh số liệu hoàn toàn không phải hằng số viết cứng.
+
+---
+
+## 44. Khảo sát Chuỗi Nhiệm vụ Chương 5 (Lang Hoang) & Chương 6 (Uy Vân Kinh) qua Bot Quest-Walk (Refs #1465, #1466; Lượt 1419)
+
+### 44.1. Bối cảnh & Mục tiêu
+- Sau khi chuỗi nhiệm vụ chính chương 5 (Lang Hoang, 3 nhiệm vụ chính + 3 việc phụ, PR #1585) và chương 6 (Uy Vân Kinh, 3 nhiệm vụ chính + 2 việc phụ, PR #1593) cùng hệ thống quái và NPC được tích hợp hoàn chỉnh vào `main`, tiến hành chạy bot kiểm thử thực tế `quest-walk` trên máy chủ Colyseus thật để rà soát:
+  1. Tính liên thông cổng chuyển bản đồ (portal) 6 bản đồ (`lac_ha` $\rightarrow$ `hac_phong` $\rightarrow$ `am_suong` $\rightarrow$ `han_van` $\rightarrow$ `lang_hoang` $\rightarrow$ `uy_van`).
+  2. Tính khả thi của các bước `talk` với 10 NPC mới ở hai chương.
+  3. Tính khả thi của bước `collect` vật phẩm cốt truyện `manh_so_tran` qua rơi thật từ quái dã ngoại.
+  4. Hành vi bot khi thực hiện bước `kill` trùm theo đội (`thien_lang_vuong`, `huyet_ma_ho_phap`).
+
+### 44.2. Bảng kết quả khảo sát chi tiết 11 nhiệm vụ Chương 5 & Chương 6
+
+| STT | Mã nhiệm vụ | Tên nhiệm vụ | Bản đồ | Bậc yêu cầu | Các bước chính | Khả thi tĩnh (`plan`) | Khảo sát thực tế bot | Ghi chú & Phân loại |
+|---|---|---|:---:|:---:|---|:---:|:---:|---|
+| 1 | `lang_hoang_vong_quan` | Vọng Lang Quan | `han_van` | Nguyên Anh 3 | `reachRealm` (Hóa Thần 1) | ✅ ĐẠT | ✅ **ĐẠT (0,5s)** | Trả tại Trạm trưởng Hàn Vân, thông luồng vào Lang Hoang |
+| 2 | `lang_hoang_lang_con` | Đàn lang con | `lang_hoang` | Hóa Thần 1 | `talk` (Đoan Mộc Thu) $\rightarrow$ `kill` (30 Dã Lang) $\rightarrow$ `talk` (Lạc Thanh Sơn) $\rightarrow$ `collect` (10 Bì Lang Hoang) | ✅ ĐẠT | ✅ **ĐẠT** | 2 NPC mới thông suốt; Dã Lang rơi Bì Lang Hoang 50% (1-2 cái) dã ngoại |
+| 3 | `lang_hoang_duong_mau` | Đường máu | `lang_hoang` | Hóa Thần 2 | `kill` (20 Huyết Nguyệt Lang) $\rightarrow$ `kill` (1 Thiên Lang Vương) $\rightarrow$ `collect` (1 Mảnh áo Liệt Dương) | ✅ ĐẠT | ⚠ **CẦN ĐỘI** | Thiên Lang Vương là trùm Hóa Thần đội 3-4 người; bot solo không hạ nổi trong thời gian timeout (ĐÚNG KỲ VỌNG THIẾT KẾ); `manh_ao_liet_duong` rơi từ trùm (`needsGive: true`) |
+| 4 | `lh_phi_qua_ai` | Phí qua ải | `lang_hoang` | Hóa Thần 1 | `kill` (15 Dã Lang) $\rightarrow$ `collect` (8 Bì Lang Hoang) | ✅ ĐẠT | ✅ **ĐẠT** | Việc phụ Tuyết Đao Quan, săn & nhặt rơi dã ngoại khả thi |
+| 5 | `lh_hang_lau` | Hàng lậu qua ải | `lang_hoang` | Hóa Thần 1 | `kill` (12 Hắc Phong Lang) $\rightarrow$ `collect` (8 Nanh Nguyệt) $\rightarrow$ `talk` (Quan úy Tuyết Đao Quan) | ✅ ĐẠT | ✅ **ĐẠT** | Nanh Nguyệt rơi từ Hắc Phong Lang 45% / Huyết Nguyệt Lang 50% dã ngoại |
+| 6 | `lh_linh_ai_sach_nhieu` | Lính ải sách nhiễu | `lang_hoang` | Hóa Thần 2 | `kill` (15 Huyết Nguyệt Lang) $\rightarrow$ `collect` (6 Nanh Nguyệt) | ✅ ĐẠT | ✅ **ĐẠT** | Việc phụ săn sói cấp cao |
+| 7 | `uy_van_vao_thanh` | Vào thành | `uy_van` | Hóa Thần 2 | `talk` (Đàm bà) $\rightarrow$ `kill` (25 Huyết Ảnh) $\rightarrow$ `collect` (6 Mảnh sổ huyết trận) | ✅ ĐẠT | ✅ **ĐẠT** | `talk` Đàm bà thành công; `manh_so_tran` rơi 30% từ Huyết Ảnh/Huyết Mị, bot nhặt rơi thật dã ngoại |
+| 8 | `uy_van_so_tran` | Sổ huyết trận | `uy_van` | Hóa Thần 3 | `collect` (6 Mảnh sổ huyết trận) $\rightarrow$ `talk` (Cố Tẫn) $\rightarrow$ `kill` (15 Luyện Huyết Đệ Tử) | ✅ ĐẠT | ✅ **ĐẠT** | `talk` Cố Tẫn thành công; Luyện Huyết Đệ Tử sinh 16 con dã ngoại |
+| 9 | `uy_van_phong_chu` | Phong chủ | `uy_van` | Hóa Thần 3 | `talk` (Phong chủ Tạ Hoài Chu) $\rightarrow$ `kill` (1 Huyết Ma Hộ Pháp) $\rightarrow$ `talk` (Cố Tẫn) | ✅ ĐẠT | ⚠ **CẦN ĐỘI** | `talk` Phong chủ & Cố Tẫn thành công 100%; Huyết Ma Hộ Pháp 221.030 HP trùm đội, bot solo tiếp cận và gây sát thương (220k $\rightarrow$ 217k) nhưng không hạ nổi solo trước khi timeout (ĐÚNG KỲ VỌNG THIẾT KẾ) |
+| 10 | `uv_dan_huyet_te` | Đàn huyết tế | `uy_van` | Hóa Thần 2 | `kill` (15 Luyện Huyết Đệ Tử) $\rightarrow$ `kill` (10 Huyết Ảnh) | ✅ ĐẠT | ✅ **ĐẠT** | Việc phụ Uy Vân Kinh, quái sinh dã ngoại đầy đủ |
+| 11 | `uv_chuong_thu_hon` | Chuông thu hồn | `uy_van` | Hóa Thần 3 | `kill` (20 Ngạ Quỷ) $\rightarrow$ `kill` (10 Cương Thi) | ✅ ĐẠT | ✅ **ĐẠT** | Việc phụ Đàm bà, Ngạ Quỷ (12 con) và Cương Thi (10 con) dã ngoại |
+
+### 44.3. Kết luận Khảo sát & Nâng cấp Công cụ Quest-Walk
+1. **Toàn bộ 60 nhiệm vụ (bao gồm chuỗi 29 nhiệm vụ chính qua 6 bản đồ):** Đạt 60/60 tính khả thi tĩnh (`feasible: true`), liên thông portal thông suốt.
+2. **NPC mới:** 10/10 NPC mới của hai chương tương tác trơn tru, không có trường hợp nào kẹt tọa độ hay không nhận/trả được nhiệm vụ.
+3. **Mảnh sổ huyết trận (`manh_so_tran`):** Nguồn rơi dã ngoại 30% từ Huyết Ảnh và Huyết Mị đạt chuẩn thiết kế (`expectedKills` ~ 20 quái $\le$ trần 60 quái), bot nhặt đồ rơi thật thành công.
+4. **Hai trùm theo đội (`thien_lang_vuong` và `huyet_ma_ho_phap`):** Đạt đúng thiết kế MMORPG thời gian thực (trùm Hóa Thần đội 3-4 người với 220k+ HP và bộ chiêu cuồng nộ/DoT). Bot solo tiếp cận, tự vệ và đánh trúng mục tiêu nhưng không thể hạ gục trong khung thời gian solo.
+5. **Vá công cụ `quest-walk.ts`:**
+   - Bổ sung `thien_lang_vuong`, `huyet_ma_ho_phap`, `huyet_hai_lao_ma` và `manh_ao_liet_duong` vào danh sách nhận diện `isBossQuest`.
+   - Bổ sung tầng cảnh giới tối thiểu tier 2 cho nhiệm vụ Hóa Thần (`realm === 5`).
+   - Cập nhật bộ lọc loại trừ trùm khi tìm quái rơi đồ dã ngoại (`d.monster !== "thien_lang_vuong" && d.monster !== "huyet_ma_ho_phap"`).
+
+---
+
+## 45. Đo tải đa phòng (11 phòng) và kiểm chứng nạp lười gói Atlas Hóa Thần trên bản main mới (Dev C, 29/11/2026, Refs #1600, #1601, #1604, #1605, #1607)
+
+### 45.1. Bối cảnh & Mục tiêu đo lường
+Sau khi toàn bộ gói atlas Hóa Thần riêng nạp lười (`atlas:hoa_than`, PR #1600 & #1604), 10 NPC mới có tranh riêng (#1602), dữ liệu chặn đường Hóa Thần (#1601) và ca kiểm tích hợp Colyseus thật (#1607) được hợp nhất hoàn chỉnh vào `main`, tiến hành đợt đo đạc thử tải cuối cùng nhằm:
+1. **Kiểm chứng nạp lười (lazy loading) của gói atlas Hóa Thần:**
+   - Xác nhận client khi vào các bản đồ thường (Lạc Hà, Hắc Phong, Âm Sương, Hàn Vân, Linh Hư) **hoàn toàn KHÔNG phát sinh bất kỳ yêu cầu mạng (HTTP request) nào** tới gói `atlas:hoa_than` khi chưa có quái Hóa Thần trong tầm nhìn (`StateView`).
+   - Xác nhận khi người chơi tiến vào bản đồ Hóa Thần (`lang_hoang`, `uy_van`) hoặc khi quái Hóa Thần xuất hiện, gói được tải ngay lập tức qua URL có băm SHA-256 từ `manifest.json`.
+   - Đánh giá dung lượng tải mạng và bộ nhớ đồ họa (RAM/VRAM) của client.
+2. **Đo tải đa phòng (11 phòng Colyseus đồng thời trên bản main mới):**
+   - 6 phòng thế giới thường: `lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`.
+   - 1 phòng bí cảnh: `bi_canh_linh_hu`.
+   - 4 phòng đấu trường solo: `arena_lac_ha`, `arena_hac_phong`, `arena_am_suong`, `arena_han_van`.
+   - Đo bộ nhớ máy chủ (VmRSS) theo 3 mốc (cơ sở 0 phòng $\rightarrow$ 6 phòng world $\rightarrow$ 11 phòng đầy đủ).
+   - Đo thời gian xử lý tick vòng lặp 20 Hz (`update` của Colyseus).
+   - Đo chi tiết lượng patch byte/tick và băng thông RX mạng trên từng bản đồ (đặc biệt là 2 bản đồ Hóa Thần mới).
+
+### 45.2. Kết quả kiểm chứng cơ chế Nạp Lười Gói Atlas Hóa Thần (Chrome thật qua CDP)
+
+Kịch bản kiểm thử Chrome headless thật: `client/scripts/check-atlas-hoa-than.mjs` (5/5 ca ĐẠT 100%):
+
+| Ca kiểm thử thực tế | Bản đồ / Tình huống | Hành vi yêu cầu mạng gói `atlas:hoa_than` | Trạng thái Texture & Khung hình hiển thị | Đánh giá |
+|---|---|---|---|:---:|
+| **Ca 1 (Bản đồ Hóa Thần)** | `lang_hoang` / `uy_van` (chưa có quái) | Tải ngay lập tức 2 tệp (`atlas.png`, `atlas.json`) qua URL băm SHA-256 | Texture `atlas-hoa-than` có mặt; 10 loài Hóa Thần dùng khung riêng đúng cỡ (64x58, 88x80...) | **ĐẠT** |
+| **Ca 2 (Bản đồ thường - Tải lười)** | `lac_ha`, `am_suong` (quái thường) | **0 yêu cầu tải gói** (hoàn toàn không gọi mạng) | `textures.exists("atlas-hoa-than") === false`; quái thường dùng atlas chính | **ĐẠT** |
+| **Ca 2b (Quái Hóa Thần xuất hiện ở map thường)** | Đột ngột xuất hiện Lang Vương | Gửi yêu cầu nạp gói ngay khi quái vào tầm nhìn | Tự động chuyển đổi sprite sang khung riêng sau khi gói về | **ĐẠT** |
+| **Ca 3 (Gói bị chặn / 404)** | Mạng lỗi, không có gói | Client nhận 404 không treo | Quái tự động rơi về khung bí danh ở atlas chính (`atlas.png`), hiện đủ hình không ô trống | **ĐẠT** |
+| **Ca 4 (Tệp ảnh gói lỗi)** | `atlas.png` lỗi 404 | Không nạp nửa vời, huỷ texture dở dang | Giữ khung bí danh ở atlas chính, hoạt ảnh vẫn chạy | **ĐẠT** |
+| **Ca 5 (Gói về muộn / lag mạng)** | Mạng chậm, giữ phản hồi | Hiện khung bí danh trước, cập nhật sau | Gói về thì sprite đang sống đổi ngay sang khung riêng mượt mà | **ĐẠT** |
+
+#### Đánh giá dung lượng mạng và bộ nhớ đồ họa client:
+- **Dung lượng gói:** Gói `atlas:hoa_than` nặng **78.249 byte = 76,4 KB trên đĩa** (ảnh PNG 43.451 byte + JSON 34.798 byte; số liệu `client/public/packs/manifest.json`), thấp hơn nhiều so với ngân sách trần của loại gói `atlas` (`perf-budget.json` `packs.atlas.maxKb`: 256 KB). Dung lượng truyền thật sau nén HTTP chưa được đo (JSON nén tốt nên nhỏ hơn con số trên).
+- **Bộ nhớ đồ họa (VRAM/RAM) trên client:**
+  - Ở 4 bản đồ thường (Lạc Hà, Hắc Phong, Âm Sương, Hàn Vân), việc không nạp gói giúp tiết kiệm 100% bộ nhớ texture phụ cho người chơi mới và người chơi các chương đầu. Atlas chính giữ nguyên chiều cao 1872 px $\le$ trần 2048 px.
+  - Khi nạp gói ở bản đồ Hóa Thần, texture riêng (ảnh gói 640x688 px) chỉ chiếm thêm ~1,7 MB RAM GPU (RGBA, chưa nén), không gây áp lực bộ nhớ cho client di động/web.
+
+### 45.3. Bảng đo RAM (VmRSS) Máy chủ theo Số phòng hoạt động (Bản main mới)
+
+| Mốc trạng thái phòng | Số phòng Colyseus | RAM VmRSS (MB) | Tăng so với cơ sở | Tăng trung bình / phòng |
+|---|---:|---:|---:|---:|
+| Cơ sở (Server mới khởi động, 0 phòng) | 0 | **143 MB** | 0 MB | — |
+| 6 phòng thế giới thường (`MAPS`) | 6 | **176 MB** | +33 MB | ~5,5 MB / phòng |
+| 11 phòng đầy đủ (6 world + 1 bí cảnh + 4 đấu trường) | **11** | **181 MB** | **+38 MB** | **~3,5 MB / phòng** |
+
+> **Nhận xét:**
+> - Bộ nhớ cơ sở của tiến trình Node.js server là 143 MB.
+> - Khi mở 6 bản đồ thế giới thường với tilemap và hệ thống sinh quái đầy đủ, VmRSS tăng thêm 33 MB (trung bình 5,5 MB/phòng).
+> - Khi mở thêm 1 phòng bí cảnh và 4 phòng đấu trường solo chặn đường (`arena_*`), VmRSS chỉ tăng thêm 5 MB (từ 176 lên 181 MB, tức ~1 MB/phòng phụ trợ).
+> - Tổng thể 11 phòng chỉ chiếm **181 MB RAM**, hoàn toàn an toàn và nhẹ nhàng trên VPS/máy chủ.
+
+### 45.4. Thời gian xử lý tick tổng của Máy chủ (11 phòng, 20 Hz - Mẫu đo thật)
+
+| Chỉ số thời gian tick phòng | Kết quả đo lường thật | Ngân sách trần | Đánh giá |
+|---|---:|---:|:---:|
+| Trung bình (TB) | **0,06 ms** | < 10,0 ms | **ĐẠT (chỉ chiếm 0,6% ngân sách)** |
+| Phân vị 95 (p95) | **0,14 ms** | < 10,0 ms | **ĐẠT (chỉ chiếm 1,4% ngân sách)** |
+| Đỉnh cao nhất (Max) | **0,43 ms** | < 50,0 ms (không trễ nhịp) | **ĐẠT** |
+
+### 45.5. Bảng đo chi tiết lượng patch byte/tick và băng thông từng bản đồ (Đo từ WebSocket thật)
+
+| Bản đồ / Phòng | Loại phòng | Số bot | Patch TB (byte/tick) | Ở trạm (byte/tick) | Vùng quái (byte/tick) | Băng thông (RX KB/s) |
+|---|---|---:|---:|---:|---:|---:|
+| Lạc Hà Trấn (`lac_ha`) | world | 4 | 85 | 101 | 69 | 1,66 |
+| Hắc Phong Cốc (`hac_phong`) | world | 4 | 14 | 13 | 14 | 0,27 |
+| Âm Sương Trạch (`am_suong`) | world | 4 | 5 | 6 | 4 | 0,10 |
+| Hàn Vân Lĩnh (`han_van`) | world | 4 | 7 | 7 | 7 | 0,14 |
+| **Lang Hoang** (`lang_hoang`) | world | 4 | **11** | **12** | **9** | **0,21** |
+| **Uy Vân Kinh** (`uy_van`) | world | 4 | **11** | **8** | **14** | **0,21** |
+| Linh Hư Bí Cảnh (`bi_canh_linh_hu`) | dungeon | 1 | 19 | — | 19 | 0,37 |
+| Đấu Trường (4 phòng) (`arena_lac_ha`) | arena | 4 | 9 | — | 9 | 0,19 |
+
+### 45.6. Kết luận đợt Thử tải cuối cùng
+
+1. **Gói Atlas Hóa Thần nạp lười:**
+   - Hoạt động đúng 100% thiết kế kỹ thuật: độc lập, cách ly, không gây ảnh hưởng hay phát sinh tải dư thừa cho người chơi ở các bản đồ thường.
+   - Gói 76,4 KB trên đĩa chỉ tải ở bản đồ Hóa Thần (không precache) và không tốn VRAM ở bản đồ thường.
+2. **Khả năng phục vụ đa phòng của Server:**
+   - Cả 11 phòng hoạt động đồng thời chỉ tiêu tốn 181 MB RAM VmRSS và 0,14 ms CPU tick p95, hoàn toàn ổn định và sẵn sàng cho môi trường chạy thật.
+
+
+
+
+
+
+## 46. Thử tải tám bản đồ sau khi đăng ký Triều Khư + U Hồn Điện (Dev C, 30/11/2026, Refs #1663 #1673)
+
+### 46.1. Bối cảnh & thay đổi công cụ
+- **Commit đo:** `main` `5f9d1211` (sau #1673: đăng ký `trieu_khu` + `u_hon_dien` + cổng `uy_van_bac`; hai bản đồ MỞ nhưng TRỐNG, `monsterCap: {}`) + thay đổi công cụ của PR này.
+- **Công cụ không còn danh sách bản đồ viết cứng:** `bench.ts --multi` (mặc định khi không có `--maps`), `multi-room-load.ts` (giai đoạn 1) và bot "travel" của `soak.ts` (`SOAK_MAP_IDS`) đều lấy thẳng `MAPS`, nên bản đồ đăng ký sau (Kiếm Trạch, đợt 3) tự vào đo. Muốn lại số sáu bản đồ cũ: `bench --multi --maps=lac_ha,hac_phong,am_suong,han_van,lang_hoang,uy_van`.
+- `multi-room-load.ts`: bot "vùng quái" đặt bằng `wildSpotOf(map)` (thử bốn hướng cách tâm trấn 800 px, giữ ô đi được / trong bản đồ / ngoài trấn, chọn `dangerAt` cao nhất) thay luật "x + 800, riêng Uy Vân y - 800". Hàn Vân và Lang Hoang đổi chỗ đứng ngoài (lên bắc / sang tây), các bản đồ khác giữ chỗ cũ. Trường báo cáo đổi tên `rss6RoomsMb` / `rss11RoomsMb` -> `rssWorldRoomsMb` / `rssAllRoomsMb` + thêm `worldRoomCount`; test kiểm phòng world đúng bằng `MAPS`.
+
+### 46.2. `bench --multi` (seed 1, 20 s = 400 tick, 50 người / bản đồ, ca săn quái, cùng máy cùng lúc)
+
+| Cấu hình | Người | Quái | Tick TB | p95 | Max |
+|---|---:|---:|---:|---:|---:|
+| Sáu bản đồ cũ (`--maps=...`) | 300 | 336 | 2,988 ms | 4,938 ms | 13,88 ms |
+| Tám bản đồ (mặc định mới, lượt 1) | 400 | 334 | 3,229 ms | 5,587 ms | 14,81 ms |
+| Tám bản đồ (lượt 2) | 400 | 334 | 3,227 ms | 5,671 ms | 14,83 ms |
+
+- Hai bản đồ mới: 0 quái, patch 0 byte (ca săn quái không có quái để săn nên 50 người đứng yên; party 0,41-0,42 KB/s như bản đồ khác). Thêm 100 người ở hai phòng trống tốn ~+0,24 ms TB / +0,7 ms p95: ngân sách tổng (< 10 ms TB và p95) ĐẠT. Max 14,8 ms là đỉnh lẻ một tick (đã có ở sáu bản đồ: 13,9 ms).
+- **Phải đo lại** khi lát 7-A3 / 7-E cho quái Triều Khư / U Hồn Điện SINH THẬT (khi đó hai phòng sẽ mang ~64 quái mỗi phòng như Uy Vân).
+
+### 46.3. `multi-room-load` (Colyseus thật, 10 s, 4 bot / phòng world)
+
+| Mốc | Số phòng | VmRSS | Tăng so với cơ sở |
+|---|---:|---:|---:|
+| Cơ sở | 0 | 144 MB | — |
+| Mọi phòng world (`MAPS`) | 8 | 184 MB | +40 MB (mục 45: 6 phòng +33 MB) |
+| Đủ mọi loại (8 world + 1 bí cảnh + 4 đấu trường) | **13** | **196 MB** | +52 MB, ~4,0 MB / phòng (mục 45: 11 phòng 181 MB) |
+
+- Tick tổng: TB 0,05 ms, p95 0,13 ms, max 0,92 ms (< 10 ms).
+- Patch / RX: Triều Khư 2 B/tick (0,04 KB/s), U Hồn Điện 2 B/tick (0,04 KB/s): phòng trống, chỉ có người. Các bản đồ cũ: Lạc Hà 101, Hắc Phong 13, Âm Sương 3, Hàn Vân 1, Lang Hoang 6, Uy Vân 11 B/tick; bí cảnh 23; đấu trường 8.
+
+### 46.4. Soak 10 phút, 100 bot (`nice -n 10 npm run soak -w server -- --bots=100 --minutes=10 --m7 --boss --sect --port=2587 --out=/tmp/c-soak-8map.json`)
+Phân bổ như mục 42 (Săn 24 | Trấn 16 | Cổng 8 | Bí cảnh 12 | PK 8 | Tông môn 12 | Nguyên Anh 20); 8 bot "travel" giờ xuất phát rải qua TÁM bản đồ.
+
+| Chỉ số | Mục 42 (sáu bản đồ, `b15fef93`) | Lần này (tám bản đồ, `5f9d1211`) | Ngưỡng | Đánh giá |
+|---|---:|---:|---:|:---:|
+| Bot đầu -> cuối | 100 -> 100 | **100 -> 100** | rớt <= 5 % | ĐẠT |
+| VmRSS đầu / 5 phút / cuối | 179,80 / 214,45 / 214,80 MB | **187,75 / 214,27 / 213,33 MB** | — | — |
+| Tăng sau warmup | +0,35 MB | **-0,94 MB** | <= 50 MB | ĐẠT |
+| Dốc nửa sau (OLS) | +0,211 MB/phút | **-0,152 MB/phút** | <= 1,00 | ĐẠT |
+| Tick p95 phòng tệ nhất (TB / max) | 1,53 / 1,89 ms | **2,25 / 5,54 ms** | <= 10 ms | ĐẠT |
+| Tick overrun (> 50 ms) | 0 | **0** | 0 | ĐẠT |
+| CPU luồng chính / tick | 3,82 ms | **4,55 ms** | — | — |
+| Loop lag p99 | 25,3 ms | **40 ms** | <= 100 ms | ĐẠT |
+| Nhận TB (p95) | 158 (248) B/tick | **141 (202) B/tick** | <= 600 | ĐẠT |
+| Cảnh báo / lỗi log / lỗi `/metrics` | 0 / 0 / 0 | **0 / 0 / 0** | 0 | ĐẠT |
+| `kiem-save`, tệp `*.hong-*` | 0, 0 | **0, 0** | 0 | ĐẠT |
+| Bảo toàn Linh thạch | lệch ví 0 | **lệch ví 0** (29.600 + 7.452 - 18.420 = trần 37.052; ví 18.632 + kho 5.070) | 0 | ĐẠT |
+| Chiêu Nguyên Anh | 6 / 6 | **6 / 6** (786 lượt chiêu) | đủ | ĐẠT |
+| Chiêu trùm `--boss` | 4 / 4, 55 lượt | **4 / 4, 19 lượt** (chỉ phút 00) | đủ 4 / 4 | ĐẠT |
+| Lượt qua cổng vào bản đồ | 881 (6 bản đồ + bí cảnh) | **969**: `trieu_khu` 160 · `uy_van` 107 · `hac_phong` 107 · `u_hon_dien` 106 · `han_van` 106 · `am_suong` 106 · `lang_hoang` 106 · `lac_ha` 59 · bí cảnh 12 | mọi bản đồ có lượt | ĐẠT |
+
+**Nhận xét:**
+1. Hai bản đồ mới **thông cổng hai chiều thật**: Triều Khư (160 lượt, nằm giữa Uy Vân và U Hồn Điện nên nhận từ hai phía) và U Hồn Điện (106 lượt, đầu mút chỉ một cổng nam). Không `wrong_map`, không kẹt.
+2. RAM không rò (dốc âm), cuối 213 MB ngang mục 42 dù thêm hai phòng: phòng trống tốn rất ít (đo riêng ở 46.3: ~+3,5 MB / phòng world).
+3. Tick p95 tệ nhất 2,25 ms (max 5,54 ms) và CPU 4,55 ms/tick cao hơn mục 42 nhưng còn xa ngân sách; một lượt, máy dùng chung với dev khác (`nice -n 10`), chưa đủ để kết luận là do hai phòng trống.
+4. Chiêu trùm chỉ 19 lượt và chỉ ở phút 00 (mục 42: 55 lượt). Bot săn trùm vẫn ở Hắc Phong và vẫn "thấy" 5 trùm mọi phút, PR này không đổi bot săn trùm; ghi lại để lượt soak sau đối chiếu (nếu lặp lại thì mở issue riêng về `--boss`, không thuộc phạm vi đăng ký bản đồ).
+5. **Đo lại khi quái chương 7 sinh thật** (lát 7-A3 / 7-E): `bench --multi`, `multi-room-load`, soak như trên; công cụ không cần sửa nữa vì đã lấy `MAPS`.
+
+---
+
+## 47. Đo lại mười bản đồ khi quái chương 7-10 đã sinh thật (Dev A, 30/11/2026, Refs #1703 #1663, việc "đo lại" của mục 46.2 / 46.5)
+
+**Commit đo:** `main` `f0e78d86` (cả mười bản đồ thường đã đăng ký: `lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`, `trieu_khu`, `u_hon_dien`, `kiem_trach`, `thien_mon_ha`; bốn bản đồ sau ĐÃ có quái, 64-66 mỗi phòng như Uy Vân). Máy dùng chung (load 4-7), `taskset -c 4`, cùng seed 1, 20 s = 400 tick, ca săn quái. Công cụ không đổi: `bench --multi` và `multi-room-load` đã lấy thẳng `MAPS` (mục 46.1).
+
+### 47.1. `bench --multi` (một tiến trình, mọi phòng chạy chung một luồng)
+
+| Cấu hình | Người | Quái | Tick TB | p95 | Max |
+|---|---:|---:|---:|---:|---:|
+| Sáu bản đồ cũ, 50 người / bản đồ (`--maps=...`) | 300 | 336 | 3,33 ms | 5,59 ms | 16,4 ms |
+| **Mười bản đồ, 50 người / bản đồ** (lượt 1 / 2 / 3) | 500 | 587 | 5,50 / 5,41 / 5,67 ms | **9,34 / 8,98 / 10,00 ms** | 20,5-23,7 ms |
+| Mười bản đồ, `--per-map 30` | 300 | 611 | 2,82 ms | 4,80 ms | 12,9 ms |
+| Mười bản đồ, `--per-map 20` | 200 | 622 | 1,80 ms | 3,18 ms | 10,9 ms |
+| Mười bản đồ, `--per-map 10` | 100 | 637 | 0,92 ms | 2,00 ms | 7,1 ms |
+
+- **Chi phí gần như tuyến tính theo TỔNG số người** (~0,011 ms TB mỗi người ở ca này; số quái ~600 gần như không đổi giữa các dòng nên không phải chỗ đắt): 100 người rải mười bản đồ hết 0,92 ms TB / 2,0 ms p95, mức một server nhỏ thật sự gặp.
+- **Ca mặc định (50 người x 10 bản đồ = 500 người trong MỘT luồng) chạm trần ngân sách tổng < 10 ms ở p95** (8,98 - 10,00 ms qua ba lượt; lượt 3 đúng 10,00 ms nên "VƯỢT" theo dấu `<`). TB 5,4-5,7 ms vẫn nửa ngân sách. So với sáu bản đồ (300 người) tăng 1,7 lần ở cả TB lẫn p95: đúng tỉ lệ người (500 / 300), KHÔNG có chi phí ẩn riêng cho bốn bản đồ mới.
+- **Hệ quả cho bản đồ thứ 11 trở đi:** bench mặc định (50 người mỗi bản đồ) sẽ ra ❌ ở p95 dù mã không hỏng. Khi đo bằng `bench --multi` sau này hãy giữ TỔNG người ~ 300-450 (`--per-map` nhỏ lại) hoặc so theo ms mỗi người; đừng nới ngân sách 10 ms. Không bài kiểm CI nào chạy `--multi` mặc định (các test dùng danh sách bản đồ tường minh, mục 5.1), nên không đỏ CI.
+- Chỉ số xác định (quái, tinh anh) giống hệt qua các lượt; Kiếm Trạch 66 quái (patch TB 96 B), Thiên Môn Hạ 65 quái (105 B): thấp nhất bảng (chưa tìm nguyên nhân; không ảnh hưởng ngân sách).
+
+### 47.2. `multi-room-load` (Colyseus thật, 15 phòng: 10 world + 1 bí cảnh + 4 đấu trường)
+
+| Mốc | Số phòng | VmRSS | Tăng so với cơ sở |
+|---|---:|---:|---:|
+| Cơ sở | 0 | 149 MB | — |
+| Mười phòng world thường | 10 | 194 MB | +45 MB |
+| Đủ mọi loại | **15** | **198 MB** | +49 MB, ~3,3 MB / phòng |
+
+- Tick tổng: TB 0,08 ms, p95 0,16 ms, max 3,78 ms (< 10 ms, 4 bot mỗi phòng). RAM mỗi phòng ~3,3 MB (mục 46.3: ~4,0 MB): chênh nằm trong sai số của một lượt đo VmRSS trên máy dùng chung, không kết luận phòng nhẹ đi.
+- Patch / RX mỗi bot: Lạc Hà 78 B/tick (1,53 KB/s, trấn đông bot), các bản đồ còn lại 6-14 B/tick (0,11-0,27 KB/s); Kiếm Trạch 11, Thiên Môn Hạ 12.
+
+### 47.3. Kết luận và việc còn lại
+- Mười bản đồ mở có quái: RAM +45 MB, tick tổng TB 0,08 ms ở tải bot nhẹ; ở tải ép 500 người một luồng p95 chạm 9-10 ms (xem 47.1). Không có lỗi hay cảnh báo.
+- Chưa đo soak 10 phút 100 bot trên mười bản đồ (mục 46.4 làm với tám): C hoặc F chạy `npm run soak -w server -- --bots=100 --minutes=10 --m7 --boss --sect` (cổng riêng, KHÔNG 2567) khi chương 9-10 phát hành; chương 10 vẫn TẮT.
+
+## 48. Bot `quest-walk`: bộ chiêu đúng bậc (Dev A, 12/12/2026, Refs #1757, lát 1)
+
+### 48.1. Lỗi tìm ra
+Bot nạp BỐN chiêu Luyện Khí cố định (`hoa_van_kiem`, `thanh_tung_phi_cham`, `van_thach_tran`) ở mọi cảnh giới và gửi `cast {slot: 1}` / `{slot: 2}`. Ô chiêu học được là **2-5** (`LEARNABLE_SLOTS`; ô 1 là Kiếm chém), máy chủ bỏ `cast` ô 1 vì `slotOpen(1)` sai (`systems/cast.ts`), nên chiêu "tầm xa" của bot chưa từng chạy và ở Hóa Thần trở lên chỉ có đúng MỘT chiêu Luyện Khí (ô 2) hoạt động; ô 3-5 không bao giờ được bấm.
+
+### 48.2. Sửa
+`buildBotKit(realm)` chọn bốn chiêu gây sát thương hướng được (cone / line / fan / nova / bolt / chain, `mpPct <= 0,3`) có (hệ số công x số tia / hồi chiêu) cao nhất trong `LEARNABLE_SKILLS` mà cảnh giới học được, xếp vào các ô 2-5 đã mở; `pickKitCast` chọn ô hết hồi chiêu (`skillCooldownMs`), quái trong tầm, đủ linh lực (`skillMpCost`). Bộ chiêu theo cảnh giới: Luyện Khí `liet_diem_chuong`; Trúc Cơ thêm `tich_da_phan_anh`, `lac_tuyet_phan_phi`; Kim Đan thêm `am_phong_quyen_hon`; Nguyên Anh trở lên bốn ô `bang_hoa_loan` / `tich_da_phan_anh` / `lac_tuyet_phan_phi` / `van_kiem_quy_tong` (Độ Kiếp đổi `van_kiem_quy_phong` lên đầu). `quest-walk-kit.test.ts`: 18 ca (xem CHANGELOG).
+
+### 48.3. Số đo (một lượt mỗi ô, máy chủ thật cổng ngẫu nhiên; bot nạp theo `minRealm` của nhiệm vụ; MỘT mẫu nên chỉ để so cỡ, không phải thống kê)
+| Nhiệm vụ | Bước gục (cũ = `6d39c668`) | Cũ | Mới |
+|---|---|---|---|
+| `uv_chuong_thu_hon` (Hóa Thần 3, Uy Vân Kinh) | cũ: săn 20 Ngạ Quỷ; mới: QUA, gục ở săn 10 Cương Thi (28.809 máu) | 126,5 s | 141,9 s |
+| `uv_dan_huyet_te` (Hóa Thần 2, Uy Vân Kinh) | săn 15 Luyện Huyết Đệ Tử (cả hai) | 42,3 s | 45,2 s |
+| `lh_phi_qua_ai` (Hóa Thần 1, Lang Hoang) | săn 15 Dã Lang (cả hai) | 36,4 s | 48,6 s |
+| `lang_hoang_lang_con` (Hóa Thần 1, Lang Hoang) | săn 30 Dã Lang (chỉ đo mới) | – | 88,8 s |
+
+### 48.4. Kết luận và việc còn lại
+- Sửa đúng một lỗi thật của bot (bốn ô, đúng ô) và QUA thêm một bước săn ở `uv_chuong_thu_hon`; ba nhiệm vụ còn lại KHÔNG phân biệt được với bot cũ bằng một mẫu mỗi ô (cùng bước gục, muộn hơn 3-12 s). **B chạy lại (nhận xét ở #1991, `taskset -c 4`, bản "cũ" = `main` `6d39c668`):** `uv_chuong_thu_hon` mới 2/2 lượt QUA săn 20 Ngạ Quỷ rồi gục ở săn 10 Cương Thi (127,9 s và 284,5 s), cũ 1 lượt gục ngay ở 20 Ngạ Quỷ (75,8 s) và 1 lượt bị cắt ở 420 s khi chưa gục; `lh_phi_qua_ai` mới 4 lượt = thành công 89,9 s / gục ở 15 Dã Lang 49,4 s / quá thời gian 375,9 s (tuần tra không gặp Dã Lang, máu đầy) / thành công 104,5 s, cũ 3 lượt = gục 85,1 s / gục 85,3 s / thành công 130,6 s. Tức `lh_phi_qua_ai` QUA được cả hai bản (mới 2/4, cũ 1/3) và dao động mạnh giữa lượt: bảng 48.3 chỉ để so cỡ, KHÔNG chứng minh bộ chiêu tốt hơn ở nhiệm vụ này; chỉ `uv_chuong_thu_hon` (Cương Thi gục 3/3 lượt mới) đứng vững cho kết luận "chưa đủ đi hết chương 5-8".
+- Điểm gục có chứng cứ: bot solo bị cả bầy Dã Lang (6.644 máu, công 394, tầm khoá 280 px) / Luyện Huyết Đệ Tử kéo tới và cạn máu dù có 99 đan hồi huyết; từ đây là câu hỏi "bot yếu hay dữ liệu quá khó": `docs/CAN_BANG.md` đã ghi nhiều bãi Hóa Thần "cần đội" (mô hình giả định người chơi né được một phần đòn mà bot không né). Chưa mở issue `dev-a` về dữ liệu quá khó vì chưa chứng minh được bot đã né / bỏ chạy hợp lý.
+- Việc còn lại của #1757: (1) né / bỏ chạy khi máu thấp và kéo từng con (thay vì đứng giữa bầy); (2) `--chain` đi hết chương 5-8; (3) báo điểm gục (nhiệm vụ, quái, HP) ở bảng tổng kết. Linh lực cạn (MP 21/1400 ở Cương Thi) là điểm nghẽn thứ hai: đan hồi linh `dai_hoi_linh_dan` ở ô 2 uống mỗi 1,5 s khi MP < 50 % vẫn không theo kịp bốn chiêu.
+
+### 48.5. Báo điểm gục (lát 2 của #1757, việc 3)
+Lỗi `bot_died` kèm một dòng chứng cứ lấy từ mẫu 500 ms trong 10 s cuối (`summarizeDeath`): khí huyết đầu -> cuối, quái quanh bot (<= 400 px) theo loài kèm khoảng cách gần nhất, linh lực, số lần bấm đan. Mẫu thật (`lh_phi_qua_ai`, Hóa Thần 1, Lang Hoang, 61 s):
+
+> khí huyết 7744 -> 1647/7744 trong 9,6 s; quanh bot (<= 400 px): 2 hac_phong_lang (gần nhất 171 px), 2 huyet_nguyet_lang (gần nhất 8 px), 1 da_lang (gần nhất 30 px), 1 xich_diem_lang (gần nhất 44 px); linh lực 6/1400; đã bấm đan hồi huyết 22 lần, đan hồi linh 18 lần
+
+Đọc: nhiệm vụ chỉ đòi săn Dã Lang nhưng bot bị SÁU con BỐN loài (ba loài còn lại cấp 20-21, Dã Lang cấp 19) vây trong 400 px, linh lực cạn (bốn chiêu + 18 lần uống đan vẫn không theo kịp), 22 lần bấm đan hồi huyết không đỡ nổi sát thương của cả bầy. Đây là hành vi của BOT (tuần tra thẳng vào vùng lẫn loài, không kéo từng con, không rút lui) hơn là dữ liệu quá khó cho người chơi biết kéo quái; vẫn cần việc (1) của 48.4 (né / bỏ chạy, kéo từng con) trước khi kết luận số liệu Hóa Thần "cần đội".
+
+### 48.6. Rút lui khi nguy (lát 3 của #1757, việc 1)
+Bot rút lui khi bị vây (`decideFlee` / `fleeAngle` / `isFleeThreat`, xem CHANGELOG), đo trên cùng ba nhiệm vụ (MỘT lượt mỗi nhiệm vụ, nên chỉ để so cỡ):
+
+| Nhiệm vụ | Bot trước lát 3 | Bot có rút lui |
+|---|---|---|
+| `lh_phi_qua_ai` (Hóa Thần 1, Lang Hoang) | gục ở bước săn 15 Dã Lang, 36-61 s | **HOÀN THÀNH** 147,7 s, 13 lần rút |
+| `uv_dan_huyet_te` (Hóa Thần 2, Uy Vân Kinh) | gục ở bước săn 15 Luyện Huyết Đệ Tử, 42-45 s | không gục, 1 lần rút, HẾT GIỜ 401,7 s cùng bước |
+| `uv_chuong_thu_hon` (Hóa Thần 3, Uy Vân Kinh) | gục ở bước săn 20 Ngạ Quỷ / 10 Cương Thi, 126-195 s | không gục, 0 lần rút, HẾT GIỜ 501,1 s ở bước săn 20 Ngạ Quỷ |
+
+Đọc:
+- Nhận định ở 48.5 được xác nhận một phần: chỉ riêng việc rút khi bị vây đã chuyển ba ca "gục" thành một ca hoàn thành và hai ca hết giờ, nên điểm gục ở Hóa Thần 1-3 là hành vi của bot, không phải số liệu quái quá khó cho người biết kéo quái. Chưa kết luận gì về Cương Thi 28.809 máu vì bot chưa tới được bước đó lần này.
+- Hai ca hết giờ là một lỗi KHÁC, trước đây bị che vì bot gục trước: sau vài chục giây đánh nhau (log `uv_chuong_thu_hon`: ~50 dòng giao chiến trong 60 s đầu, rồi gần 400 s không giao chiến) bot tuần tra khắp sáu điểm với máu đầy mà không thấy quái đích. Chưa rõ nguyên nhân (bãi cạn quái sau đợt đầu và quái hồi sinh chậm; hay `moveTo` bị ngắt liên tục vì đồ rơi / quái trong 600 px mà không tới được). Cần một lượt đo riêng có log quái còn sống / thời gian hồi sinh trong bãi.
+- Việc còn lại của #1757: (1) tìm nguyên nhân bot tuần tra không gặp quái sau đợt đầu (có thể là việc của bot hoặc của tốc độ hồi sinh bãi); (2) quản lý linh lực (bốn chiêu cạn MP: 21/1400 ở 48.4); (3) `--chain` chương 5-8 và bảng tổng kết điểm gục; (4) dòng `castKit("tu_ve", ...)` chưa có đột biến đỏ.
+
+### 48.7. Bộ chiêu chấm theo một tia + rút lui (lát 4 của #1757; nit 2 + 3 của B ở #1991)
+Bộ chiêu từ Nguyên Anh đổi từ bốn quạt (`bang_hoa_loan`, `tich_da_phan_anh`, `lac_tuyet_phan_phi`, `van_kiem_quy_tong`) sang `han_quang_tien` (line 210 px), `liet_hoa_kiem` (cone 95), `bach_kim_trao` (cone 90), `liet_diem_chuong` (cone 85). Đo cùng với rút lui (48.6), máy chủ thật, cổng ngẫu nhiên, KHÔNG `taskset`:
+
+| Nhiệm vụ | Lượt | Kết quả |
+|---|---|---|
+| `lh_phi_qua_ai` | 1 | HOÀN THÀNH 119,6 s (5 lần rút) |
+| | 2 | gục 172,4 s ở bước THU THẬP 8 Bì Lang (sau khi đã hạ đủ 15 Dã Lang); quanh bot 7 con sáu loài; 16 lần rút, 112 lần bấm đan hồi huyết |
+| | 3 | HOÀN THÀNH 109,5 s (3 lần rút) |
+| `uv_chuong_thu_hon` | 1 | QUA săn 20 Ngạ Quỷ, gục ở săn 10 Cương Thi, 274,9 s; khí huyết 7744 -> 54 trong 9,6 s; 14 lần rút |
+| | 2 | QUA săn 20 Ngạ Quỷ, gục ở săn 10 Cương Thi, 170,8 s; khí huyết 6515 -> 154 trong 9,6 s (3 Ngạ Quỷ + 1 Cương Thi + 1 Huyết Ảnh + 1 Luyện Huyết Đệ Tử); 3 lần rút |
+
+Đọc (số mẫu nhỏ: so cỡ, không phải thống kê):
+- `lh_phi_qua_ai` hoàn thành 2/3 (trước lát 3: 1 trong 3 lượt cũ của B, 2 trong 4 lượt "kit" của B): tốt hơn hoặc ngang, chưa đủ mẫu để nói chắc; lượt gục xảy ra ở bước thu thập, tức nhặt đồ giữa bầy cũng cần rút lui / đứng yên hợp lý hơn.
+- Bước săn 10 Cương Thi: gục 6/6 lượt ĐÃ TỚI bước đó (A: kit 141,9 s và 195,3 s, kit + rút lui 274,9 s và 170,8 s; B ở #1991: 127,9 s và 284,5 s; bot cũ chưa từng tới): đây là điểm chặn thật của bot solo. Ở hai lượt này khí huyết rơi từ trên 80 % xuống gần 0 trong dưới 10 s, nên mốc rút 50 % của `decideFlee` quá muộn với đòn dồn: việc kế là vào chế độ rút theo TỐC ĐỘ mất máu (ví dụ mất >= 30 % trong 3 s) hoặc ngay khi có Cương Thi trong tầm khoá, và đo xem Cương Thi 28.809 máu có hạ được bằng kéo từng con không trước khi kết luận số liệu quá khó.
+- Việc còn lại của #1757: (1) rút theo tốc độ mất máu / khi có quái đòn nặng; (2) bước thu thập giữa bầy; (3) lỗi hết giờ của 48.6 (bot tuần tra không gặp quái, B cũng gặp: `lh_phi_qua_ai` 375,9 s); (4) quản lý linh lực; (5) `--chain` chương 5-8.
+
+### 48.8. Rút theo tốc độ mất máu + mở rộng tuần tra khi bí (lát 5 của #1757)
+**Chẩn đoán lỗi hết giờ của 48.6** (log `[HUNT] ... quái thấy: N (đích M, gần nhất X px)`, `uv_chuong_thu_hon`, 500,7 s, hết giờ ở săn 20 Ngạ Quỷ): 101 / 118 mẫu là `đích 0`: bot thấy 4-10 con quái nhưng không con nào là Ngạ Quỷ. Nguyên nhân là hình học bãi chứ không phải bot "mù": `nga_quy` ở `uy_van` KHÔNG khai vùng sinh (`getMap("uy_van").spawnZonesOf("nga_quy")` rỗng) nên `spawnMonster` rải ngẫu nhiên tới mọi nơi `dangerAt >= minDanger` (0,15) với cap 12 và mỗi 10 s bù tối đa 3 con (`MONSTER_RESPAWN_MS`, `MAX_SPAWN_PER_TOPUP`), trong khi `getPatrolPoints` chỉ lấy dải `0,15 .. 0,50` quanh trấn (6 điểm, nửa đông nam). Nhiệm vụ đòi 20 con mà cap 12, nên sau đợt đầu bot phải đi tìm con mới hồi sinh ở nơi khác. Sửa: lâu (45 s / 90 s) không thấy quái đích thì mở rộng tuần tra (6 -> 18 điểm, tới `dangerAt` 0,77 rồi 1,0).
+
+**Số đo** (máy chủ thật, cổng ngẫu nhiên, bản có rút theo tốc độ mất máu + mở rộng tuần tra; chỉ để so cỡ):
+
+| Nhiệm vụ | Trước (lát 3) | Lát 5 |
+|---|---|---|
+| `uv_chuong_thu_hon` | hết giờ 501,1 s ở 20 Ngạ Quỷ (lát 3) / 500,7 s (lượt chẩn đoán) | lượt 1 **HOÀN THÀNH 461,3 s** (113 lần rút, mở rộng mức 1 sau 47 s: lần đầu hạ đủ 10 Cương Thi); lượt 2 qua 20 Ngạ Quỷ, gục ở săn 10 Cương Thi 429,6 s (88 lần rút) |
+| `uv_dan_huyet_te` | hết giờ 401,7 s ở 15 Luyện Huyết Đệ Tử | **HOÀN THÀNH 217,2 s** (50 lần rút) |
+
+Đọc:
+- Hai lỗi chặn bot đã tách rõ: (a) bị vây (lát 3: rút lui) và (b) hết quái đích trong dải tuần tra (lát 5: mở rộng). Cả hai là hành vi của BOT; ở mẫu nhỏ này dữ liệu Hóa Thần 2-3 hạ được bằng bot solo có rút lui, kể cả Cương Thi 28.809 máu (đòn của nó nhẹ: công 205, tốc độ 80; điểm gục là các quái đi kèm).
+- Giá phải trả: rút lui nhiều (50-113 lần mỗi lượt) và mỗi lượt dài 3,5-7,5 phút, nhưng vẫn nằm trong hạn săn mỗi bước của bot, `max(--timeout, số quái cần x 25 s)` (`huntTimeoutMs`): 20 Ngạ Quỷ là 500 s, 10 Cương Thi là 300 s với `--timeout=300` (các lượt đo dùng cờ này; mặc định CLI là 60 s nên hạn chỉ còn `số quái x 25 s`, 250 s cho 10 Cương Thi). Chưa đổi mặc định; nếu chạy `quest-walk` Hóa Thần không cờ thì nên đặt `--timeout=300`.
+- Rút theo tốc độ mất máu: dùng tin `dmg` của máy chủ (không dùng chênh lệch khí huyết vì đan hồi 40 % che mất đòn); ngưỡng 25 % trong 3 s.
+- Việc còn lại của #1757: (1) bước thu thập giữa bầy (`lh_phi_qua_ai` gục khi nhặt đồ); (2) nit 4 của B: thoát rút khi quái xa > 380 px dù máu còn thấp rồi quay lại đi về phía bầy; (3) quản lý linh lực (MP về 44/1400 trong lượt dài); (4) `--chain` chương 5-8 (mỗi nhiệm vụ chạy riêng đã khả thi ở Hóa Thần 1-3; chưa chạy chuỗi liền); (5) đo thêm nhiều lượt (mẫu 1-3 mỗi ô) trước khi nâng bản đo thành tiêu chí.
+
+### 48.9. Đồng hồ bí chỉ tính quái đích gần + tổng kết mẫu lớn hơn (lát 5 của #1757)
+**Lỗi tìm ra bằng lượt đo hạn 600 s:** bot bí ~110 s ở bước 20 Ngạ Quỷ, log `quái thấy: 10 (đích 1, gần nhất 1176 px)`: vùng nhìn của máy chủ rộng 1100 px vào / 1300 px ra (`interest.ts` `VIEW_ENTER` / `VIEW_EXIT`) nên một con ở xa vẫn nằm trong state, đồng hồ bí bị đặt lại mỗi 2 s, trong khi tuần tra chỉ bỏ đi đánh khi quái đích trong 600 px. Sửa: đồng hồ chỉ đặt lại khi quái đích <= `PATROL_ENGAGE_RADIUS` (600 px, dùng chung với bán kính ngắt tuần tra). Ca máy chủ thật mới: một con hổ bám theo bot ở 900 px (nằm trong vùng nhìn, ngoài 600 px); bản đầu của ca không có răng vì con hổ đứng yên nên rời vùng nhìn khi bot đi tuần (đột biến "thấy ở mọi khoảng cách" lọt), sửa cho nó bám theo thì đột biến đỏ.
+
+**Tổng kết các lượt đo mã có rút lui (theo tốc độ mất máu) + mở rộng tuần tra** (máy chủ thật, cổng ngẫu nhiên; `--timeout=300` trừ khi ghi khác):
+
+| Nhiệm vụ | Lượt | Kết quả |
+|---|---|---|
+| `lh_phi_qua_ai` (Hóa Thần 1) | 3 | **3/3 HOÀN THÀNH** (146,8 s, 146,4 s, 115,2 s; 37-113 lần rút) |
+| `uv_dan_huyet_te` (Hóa Thần 2) | 1 | HOÀN THÀNH 217,2 s |
+| `uv_chuong_thu_hon` (Hóa Thần 3) | 6 | **2 hoàn thành** (461,3 s; 564,9 s với `--timeout=600`), **2 gục** ở săn 10 Cương Thi (429,6 s; 384,4 s với `--timeout=600`), **2 hết giờ** ở săn 10 Cương Thi (435,7 s, 405,1 s: sống nhưng chưa hạ đủ 10 con trong hạn 300 s) |
+
+Đọc:
+- Hóa Thần 1-2 đã đi được bằng bot solo có rút lui. Hóa Thần 3 `uv_chuong_thu_hon` còn phụ thuộc bước 10 Cương Thi: 4 trong 6 lượt vượt qua bước 20 Ngạ Quỷ nhanh rồi KHÔNG xong Cương Thi (2 gục + 2 hết giờ), 2 xong. Cương Thi 28.809 máu hạ chậm (DPS bot thấp khi linh lực cạn: MP 44-80 / 1400 ở cuối các lượt dài), đứng lâu giữa cụm nên các quái đi kèm đánh nặng (Huyết Mị công 809, Huyết Sát Chân Truyền) gây các lần gục: khí huyết rơi 4.860 -> 91 trong 9,9 s.
+- Hạn săn mỗi bước là `max(--timeout, số quái x 25 s)`: 10 Cương Thi chỉ được 300 s ở `--timeout=300`; lượt `--timeout=600` có 1 hoàn thành, 1 gục (mẫu 1-2 lượt, chưa kết luận hạn dài có chắc chắn hơn).
+- Việc tiếp theo nếu muốn đóng #1757: quản lý linh lực (chiêu rẻ khi MP thấp, uống đan hồi linh sớm) để tăng DPS lên Cương Thi; nit 4 của B; bước thu thập giữa bầy; `--chain`. Hoặc đóng #1757 với tổng kết ở đây (việc tuỳ chọn, ưu tiên thấp, không chặn phát hành; điểm chặn còn lại là DPS bot ở Hóa Thần 3, không phải dữ liệu quái).
+
+### 48.10. Giữ rút khi cửa sổ sát thương còn nóng (nit 1 của B ở #1993) + đo lại
+**Lỗi:** `decideFlee` nhánh `prev` (đang rút) chỉ xét `hpRatio < FLEE_HP_EXIT && nearestDist <= FLEE_CLEAR_RADIUS`, bỏ qua `lossRatio`. Rút bằng đường tốc độ mất máu ở máu cao (>= 80 %, ví dụ `7744/7744 ... nhận 27 %`) thì tick kế `prev` thoát ngay, cửa sổ 3 s vẫn còn đòn nên lại vào: xen kẽ một khung chạy / một khung đánh. B đếm log hai lượt `uv_dan_huyet_te`: **107 / 117 dòng `[FLEE]` vào khi khí huyết >= 80 %**, chỉ 10 lần là rút thật. Hệ quả: "50-113 lần rút" ở 48.8 / 48.9 và ở các mục CHANGELOG trước phần lớn là ĐẾM NHẤP NHÁY, không phải 50-113 lần chạy thoát; kết quả hoàn thành của các lượt đó vẫn đúng, nhưng quy hành vi cho "rút nhiều" là sai.
+
+**Sửa:** `if (prev) return (hpRatio < FLEE_HP_EXIT || lossRatio >= FLEE_LOSS_ENTER) && nearestDist <= FLEE_CLEAR_RADIUS`: đã rút thì giữ tới khi máu về 80 % VÀ cửa sổ sát thương nguội, hoặc quái xa quá 380 px. Một lần rút ở máu cao nay kéo dài ~3 s tính từ đòn cuối (cửa sổ `FLEE_LOSS_WINDOW_MS`) thay vì một khung.
+
+**Đo lại** (máy chủ thật, cổng ngẫu nhiên, một lượt mỗi nhiệm vụ, `--timeout=300`; Chuông thu hồn `--timeout=600`):
+
+| Nhiệm vụ | Kết quả | Dòng `[FLEE]` |
+|---|---|---|
+| `uv_dan_huyet_te` | HOÀN THÀNH 159,4 s | 6 (trước: 50) |
+| `lh_phi_qua_ai` | HOÀN THÀNH 166,5 s | 17 (trước: 37-113) |
+| `uv_chuong_thu_hon` | HOÀN THÀNH 514,5 s | 17 (trước: 77-178) |
+
+Đọc: số dòng `[FLEE]` giảm 3-10 lần (40 dòng ba lượt; 23 / 40 vào ở máu >= 80 % bằng đường tốc độ mất máu nhưng nay là rút thật kéo ~3 s), và ba nhiệm vụ đều hoàn thành, thời gian cùng cỡ các lượt trước (143-565 s). Mẫu một lượt mỗi ô: chưa đủ để nói giữ-rút làm bot sống chắc hơn, chỉ cho thấy nó KHÔNG làm chậm bot một cách rõ rệt.
 

@@ -38,11 +38,12 @@ export const SOCIAL_FIXED_COUNTERS: Readonly<Record<string, SocialCounterMode>> 
   world_boss_top: "add",
 };
 
-/** HỌ bộ đếm có đuôi `<họ>:<id>`: `boss:<loài trùm>` (số lần hạ, add), `craft:<nghề>` (số lần chế, add), `map:<mã bản đồ>` (đã tới = 1, max). */
+/** HỌ bộ đếm có đuôi `<họ>:<id>`: `boss:<loài trùm>` (số lần hạ, add), `craft:<nghề>` (số lần chế, add), `map:<mã bản đồ>` (đã tới = 1, max), `choice:<lựa chọn cuối>` (đã từng chọn = 1, max; #1703 lát 10-E, `final-choice.ts`). */
 export const SOCIAL_COUNTER_FAMILIES: Readonly<Record<string, SocialCounterMode>> = {
   boss: "add",
   craft: "add",
   map: "max",
+  choice: "max",
 };
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);

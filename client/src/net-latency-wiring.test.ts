@@ -15,7 +15,7 @@ describe("bù độ trễ vùng cảnh báo: một nguồn RTT cho cả vùng b�
 
   it("`bossCast` rút ngắn `ms` bằng CÙNG hàm `warnShownMs` và CÙNG nguồn `rttMs()`", () => {
     expect(scene).toMatch(
-      /this\.bossFx\.onCast\(\s*m\.by,\s*m\.ability,\s*warnShownMs\(m\.ms,\s*this\.rttMs\(\)\),\s*this\.time\.now\s*\)/,
+      /this\.bossFx\.onCast\(\s*m\.by,\s*m\.ability,\s*warnShownMs\(m\.ms,\s*this\.rttMs\(\)\),\s*this\.time\.now\b/, // có thể kèm đối số thứ năm (khí huyết trùm lúc bắt đầu vận, #1606)
     );
   });
 

@@ -72,6 +72,79 @@ export const ITEM_VALUE: Record<string, number> = {
   han_vu_kiem: 15000,
   han_lang_bao: 12000,
   phong_nha_phu: 12000,
+  // Nguyên liệu Hóa Thần của Lang Hoang (D1 lát A2): ~x2,8 loài Nguyên Anh cùng vai (KHUNG mục 3); hồn tinh ~x2,8 Thiên Hàn châu
+  bi_lang_hoang: 380,
+  nanh_nguyet: 380,
+  cot_lang_vuong: 500,
+  hon_tinh_thien_lang: 5000,
+  // Vật phẩm CỐT TRUYỆN chương 5 (#1465 lát 2): giá trị 0 = KHÔNG bán được (sellPrice 0), không sinh Linh thạch; nhiệm vụ `lang_hoang_duong_mau` lấy đi lúc trả
+  manh_ao_liet_duong: 0,
+  // Vật phẩm CỐT TRUYỆN chương 6 (#1465 lát 3): giá trị 0 = KHÔNG bán được; nhiệm vụ `uy_van_vao_thanh` / `uy_van_so_tran` lấy đi lúc trả
+  manh_so_tran: 0,
+  // Vật phẩm CỐT TRUYỆN chương 7 (#1663 lát 7-C): giá trị 0 = KHÔNG bán được; nhiệm vụ `trieu_khu_dem_trieu_rut` lấy đi lúc trả
+  manh_bia_vuc_sau: 0,
+  // Vật phẩm CỐT TRUYỆN chương 8 (#1663 lát 8-C): giá trị 0 = KHÔNG bán được; nhiệm vụ `u_hon_dien_hoang_chan_cua` lấy đi lúc trả
+  manh_bia_chan_cua: 0,
+  // Vật phẩm CỐT TRUYỆN chương 9 (#1703 lát 9-C): giá trị 0 = KHÔNG bán được; nhiệm vụ `kiem_trach_tan_bia` lấy đi lúc trả
+  manh_tan_bia_kiem_trach: 0,
+  // Vật phẩm CỐT TRUYỆN chương 10 (#1703 lát 10-C): giá trị 0 = KHÔNG bán được; nhiệm vụ `thien_mon_ha_tam_thien_hoi`, `tmh_dem_nam_tren_dai`, `tmh_khach_ao_xam` lấy đi lúc trả
+  manh_xich_phong_an: 0,
+  la_kho_hinh_cua: 0,
+  // Vật phẩm KỶ NIỆM của ba lựa chọn cuối (#1703 lát 10-E): giá trị 0 = KHÔNG bán được; máy chủ trao một lần mỗi (linh hồn, lựa chọn)
+  an_phong_tiep: 0,
+  an_mo_ra: 0,
+  an_dung_nhin: 0,
+  // Nguyên liệu Hóa Thần của Uy Vân Kinh (D1 lát D2): ~x2,8 loài Nguyên Anh cùng vai, cùng mức nguyên liệu Lang Hoang (Cốt Lang Vương 500)
+  huyet_anh_tinh: 600,
+  tuy_phi_cuong: 520,
+  // Nguyên liệu Luyện Hư của Triều Khư (#1663 lát 7-B1): ~x2,8 nguyên liệu Hóa Thần cùng vai (Nanh Trăng 380 -> 1.060; xương long huyết ~x2,8 hồn tinh Thiên Lang 5.000 -> 14.000)
+  gan_giao_han: 1060,
+  lan_giao_long: 1060,
+  giac_giao_long: 1400,
+  cot_long_huyet: 14000,
+  xac_tram_ho: 900,
+  // Nguyên liệu Hợp Thể của U Hồn Điện (#1663 lát 8-B1): ~x2,8 nguyên liệu Luyện Hư cùng vai (gân giao hàn 1.060 -> 2.970; sừng giao 1.400 -> 3.920; cốt long huyết 14.000 -> 39.200)
+  nang_doc_hat: 2400,
+  gai_doc_hat_vuong: 3900,
+  duoi_cuu_tiet: 3900,
+  tuy_tu_sa: 39000,
+  kim_vi_cat: 2900,
+  // Bộ V Hóa Thần (D1 lát A2): ~x2,8 bộ IV, luôn thấp hơn phí rèn + nguyên liệu
+  kiem_nanh_nguyet: 42000,
+  bao_huyet_nguyet: 33600,
+  phu_hon_thien_lang: 33600,
+  // Bộ VI Luyện Hư (#1663 lát 7-B1): ~x2,8 bộ V, luôn thấp hơn phí rèn + nguyên liệu
+  kiem_giac_giao: 117600,
+  bao_lan_giao: 94080,
+  phu_cot_long: 94080,
+  // Bộ VII Hợp Thể (#1663 lát 8-B1): ~x2,8 bộ VI, luôn thấp hơn phí rèn + nguyên liệu
+  kiem_hat_vi: 329280,
+  bao_sa_giap: 263424,
+  kim_sa_phu: 263424,
+  // Nguyên liệu Đại Thừa của Kiếm Trạch (#1703 lát 9-B1): ~x2,8 nguyên liệu Hợp Thể cùng vai (Nang Độc Hạt 2.400 -> 6.800; Tủy Tử Sa 39.000 -> 109.000)
+  co_khoi_tan_giap: 6800,
+  tan_kiem_y: 11000,
+  am_binh_lenh: 8100,
+  co_khoi_hach: 11000,
+  hon_nguyen_kim_tuy: 109000,
+  // Bộ VIII Đại Thừa (#1703 lát 9-B1): ~x2,8 bộ VII; luôn thấp hơn phí rèn + nguyên liệu
+  kiem_tan_y: 921984,
+  bao_khoi_giap: 737587,
+  phu_khoi_hach: 737587,
+  hanh_quan_ngoa: 737587,
+  tuong_lenh_boi: 737587,
+  // Nguyên liệu Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-B): ~x2,8 nguyên liệu Đại Thừa cùng vai (Cổ Khôi Tàn Giáp 6.800 -> 19.000; Âm Binh Lệnh 8.100 -> 22.700; Cổ Khôi Hạch 11.000 -> 30.800; Hỗn Nguyên Kim Tủy 109.000 -> 305.000)
+  tan_anh_phach: 19000,
+  khoen_xich_phong_an: 22700,
+  manh_hao_quang: 30800,
+  con_bang_tan_vu: 85000,
+  bach_ho_sat_cot: 305000,
+  // Bộ IX Độ Kiếp (#1703 lát 10-B): ~x2,8 bộ VIII; luôn thấp hơn phí rèn + nguyên liệu
+  kiem_pha_an: 2581555,
+  bao_hao_quang: 2065244,
+  phu_phong_an: 2065244,
+  thien_giai_ngoa: 2065244,
+  thien_mon_boi: 2065244,
   // Đồ ba ô riêng của chủ (M7.4, `owner-gear.ts`)
   ...OWNER_GEAR_VALUE,
   // Kinh quyển 12 chiêu (M7.4, `books.ts`)
@@ -157,6 +230,8 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   lang: { chance: 0.7, min: 2, max: 6 },
   ho: { chance: 0.8, min: 8, max: 20 },
   mang: { chance: 1, min: 150, max: 300 },
+  // Thanh Xà: trùm CẦM ĐƯỜNG Lạc Hà bậc Luyện Khí (CD5 #1065), exp 650 < Xích Mãng 900 -> rơi trung bình ít hơn. Ambush-only (cap 0) nên xếp nhóm bí cảnh, giữ avg < yeu_vuong (currency.test)
+  thanh_xa: { chance: 1, min: 100, max: 200 },
   // Trùm bí cảnh (đã tính vào cân bằng 4c-2: `server/src/balance/dungeon.ts`); thưởng hoàn thành là `DUNGEONS[].reward.coin`, riêng với tiền rơi này
   yeu_vuong: { chance: 1, min: 300, max: 500 },
   // Quái Kim Đan (M6, #403): thu nhập 8-17k Linh thạch / giờ solo, gần Xích Mãng (~15k) nhưng không vượt 2x (docs/CAN_BANG.md)
@@ -171,6 +246,79 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   cot_tuong: { chance: 0.8, min: 200, max: 400 },
   doc_tuoc: { chance: 0.9, min: 230, max: 430 },
   thien_han_vuong: { chance: 1, min: 900, max: 1470 }, // trùm: chia cho đội
+  // Sói Hóa Thần của Lang Hoang (D1 #1466 lát A1 / A3): thu nhập ~x2,8-3,6 Nguyên Anh cùng vai (`docs/KHUNG_HOA_THAN.md` mục 3; đo ở `docs/CAN_BANG.md` mục "Hóa Thần sau nội dung"), giữ thứ tự theo `exp`
+  // trong cùng bản đồ (`currency.test.ts`: bản đồ nhà = Lang Hoang từ lát A3).
+  da_lang: { chance: 0.8, min: 250, max: 540 },
+  hac_phong_lang: { chance: 0.8, min: 270, max: 570 },
+  huyet_nguyet_lang: { chance: 0.8, min: 280, max: 580 },
+  xich_diem_lang: { chance: 0.9, min: 410, max: 680 },
+  thuong_nguyet_lang: { chance: 0.8, min: 600, max: 900 },
+  ngan_nguyet_lang: { chance: 0.9, min: 640, max: 980 },
+  // Trùm Lang Hoang (D1 lát B): chia cho đội; giữ thứ tự theo `exp` (Lang Vương 103.680 < Thiên Lang Vương 230.400) và ~x2,8 Thiên Hàn Vương (900-1470)
+  lang_vuong: { chance: 1, min: 1100, max: 1800 },
+  thien_lang_vuong: { chance: 1, min: 2500, max: 4000 },
+  // Quái Hóa Thần của Uy Vân Kinh (D1 #1466 lát A1 chương 6): CHƯA sinh nên (như sói Lang Hoang lúc A1) xếp chung nhóm "bi_canh" với trùm bí cảnh: trung bình mỗi con phải >= Linh Hư Yêu Vương 400.
+  // Giữ thứ tự theo `exp` (nga_quy 6.732 < luyen_huyet_de_tu 7.128 < huyet_anh 9.120 < cuong_thi 14.706 < huyet_mi 14.904 < huyet_sat_chan_truyen 18.216). Số khởi đầu, lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`.
+  nga_quy: { chance: 0.8, min: 330, max: 720 },
+  luyen_huyet_de_tu: { chance: 0.8, min: 340, max: 740 },
+  huyet_anh: { chance: 0.8, min: 380, max: 780 },
+  cuong_thi: { chance: 0.8, min: 550, max: 900 },
+  huyet_mi: { chance: 0.9, min: 560, max: 910 },
+  huyet_sat_chan_truyen: { chance: 0.9, min: 850, max: 1300 },
+  // Quái Luyện Hư của Triều Khư (#1663 lát 7-A1): CHƯA sinh nên xếp nhóm "chưa sinh" như quái Hóa Thần lúc A1: ~x2,4 tiền của vai tương ứng ở Uy Vân Kinh (tu vi ~x6, tiền tăng chậm hơn như mọi bậc trước).
+  // Giữ thứ tự theo `exp` (han_giao_au 40.392 < nich_hon 42.768 < hai_u_linh 54.720 < thuy_thi 88.236 < huyen_bang_giao 99.360 < han_giao_ho_ve 102.168). Số khởi đầu, lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`.
+  han_giao_au: { chance: 0.8, min: 800, max: 1730 },
+  nich_hon: { chance: 0.8, min: 820, max: 1780 },
+  hai_u_linh: { chance: 0.8, min: 910, max: 1870 },
+  thuy_thi: { chance: 0.8, min: 1320, max: 2160 },
+  huyen_bang_giao: { chance: 0.9, min: 1340, max: 2180 },
+  han_giao_ho_ve: { chance: 0.9, min: 2040, max: 3120 },
+  // Trùm Uy Vân Kinh (D1 lát E chương 6): chia cho đội; giữ thứ tự theo `exp` (Hải Lão Ma 103.680 < Hộ Pháp 230.400), như hai trùm Lang Hoang
+  huyet_hai_lao_ma: { chance: 1, min: 1100, max: 1800 },
+  huyet_ma_ho_phap: { chance: 1, min: 2500, max: 4000 },
+  // Ba trùm Giao của Triều Khư (#1663 lát 7-A2): ~x2,4 tiền của trùm chương Uy Vân (như quái thường Triều Khư), trùm nhỏ ~40-60 % trùm chương theo tu vi; chia cho đội.
+  // Giữ thứ tự theo `exp` (Trầm Uyên 552.960 < Long Huyết 829.440 < Giao Hoàng 1.382.400) và trên mọi quái thường Triều Khư (Hộ Vệ trung bình 2.580).
+  tram_uyen_lao_giao: { chance: 1, min: 2400, max: 3840 },
+  long_huyet_giao_vuong: { chance: 1, min: 3600, max: 5760 },
+  giao_hoang: { chance: 1, min: 6000, max: 9600 },
+  // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): CHƯA sinh nên xếp nhóm "chưa sinh" chung với quái / trùm Triều Khư chưa sinh: `currency.test.ts` đòi tiền trung bình tăng theo `exp` trong CẢ nhóm (hạt Hạt xen giữa Giao:
+  // sa_hat 242.352 < me_hat_ve 313.632 < thiet_giap_hat 529.416 < huyet_vi_hat 536.544 < Trầm Uyên Lão Giao 552.960 < cuu_tiet_hat 557.280 < thien_doc_hat 655.776 < Long Huyết Giao Vương 829.440), nên tiền thường Hạt chỉ nhích ~x1,05-1,25 quái Triều Khư
+  // (tiền tăng chậm hơn tu vi, như mọi bậc trước; lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`). Trùm Hạt: ~x2,4 trùm Triều Khư, trùm nhỏ ~45 % trùm chương. Số khởi đầu.
+  sa_hat: { chance: 0.8, min: 1900, max: 4100 },
+  me_hat_ve: { chance: 0.8, min: 2000, max: 4250 },
+  thiet_giap_hat: { chance: 0.8, min: 2200, max: 4550 },
+  huyet_vi_hat: { chance: 0.9, min: 2100, max: 4450 },
+  cuu_tiet_hat: { chance: 0.9, min: 2400, max: 4930 },
+  thien_doc_hat: { chance: 0.9, min: 3000, max: 5670 },
+  // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): CHƯA sinh nên xếp nhóm "chưa sinh": ~x2,3 tiền của vai tương ứng ở U Hồn Điện (tu vi ~x6, tiền tăng chậm hơn như mọi bậc trước).
+  // Giữ thứ tự theo `exp` (am_binh 1.454.112 < co_chien_khoi_binh 1.539.648 < kiem_linh 1.969.920 < thiet_giap_am_binh 3.176.496 < am_tuong 3.398.112 < co_chien_khoi_loi 4.012.416). Số khởi đầu, lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`.
+  am_binh: { chance: 0.8, min: 4400, max: 9400 },
+  co_chien_khoi_binh: { chance: 0.8, min: 4600, max: 9800 },
+  kiem_linh: { chance: 0.8, min: 5000, max: 10400 },
+  thiet_giap_am_binh: { chance: 0.8, min: 5400, max: 11100 },
+  am_tuong: { chance: 0.9, min: 5600, max: 11600 },
+  co_chien_khoi_loi: { chance: 0.9, min: 6400, max: 12900 },
+  // Bốn trùm Kiếm Trạch (#1703 lát 9-A2): ~x2,3 tiền của trùm Hợp Thể (như quái thường Kiếm Trạch), trùm nhỏ ~35-60 % trùm chương theo tu vi; chia cho đội.
+  // Giữ thứ tự theo `exp` (Khôi Tướng 17.418.240 < Chiến Hồn 24.883.200 < Oán Hồn 29.859.840 < Ngũ Tổ 49.766.400) và trên mọi quái thường Kiếm Trạch (Khôi Lỗi trung bình 8.685).
+  co_chien_khoi_tuong: { chance: 1, min: 14500, max: 23000 },
+  doan_thien_chien_hon: { chance: 1, min: 20000, max: 32000 },
+  van_kiem_oan_hon: { chance: 1, min: 24000, max: 38000 },
+  ngu_to_tan_tran: { chance: 1, min: 40000, max: 64000 },
+  // Quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): CHƯA sinh nên xếp nhóm "chưa sinh": ~x2,3 tiền của vai tương ứng ở Kiếm Trạch (tu vi ~x6, tiền tăng chậm hơn như mọi bậc trước), dưới mọi trùm Kiếm Trạch.
+  // Giữ thứ tự theo `exp` (Tàn Ảnh Âm Binh 8.724.672 < Tàn Ảnh Giao 10.264.320 < Tàn Ảnh Lang 11.819.520 < Hào Quang Linh 13.001.472 < Xích Ảnh Thủ 20.062.080 < Tàn Ảnh Hạt 21.461.760). Số khởi đầu, lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`.
+  tan_anh_am_binh: { chance: 0.8, min: 10100, max: 21600 },
+  tan_anh_giao: { chance: 0.8, min: 10600, max: 22500 },
+  tan_anh_lang: { chance: 0.8, min: 11500, max: 23900 },
+  hao_quang_linh: { chance: 0.8, min: 12400, max: 25500 },
+  xich_anh_thu: { chance: 0.8, min: 12900, max: 26500 },
+  tan_anh_hat: { chance: 0.9, min: 12900, max: 26700 },
+  // Ba trùm Thiên Môn Hạ (#1703 lát 10-A2): ~x2,3 tiền của trùm Kiếm Trạch tương ứng (trùm nhỏ ~45-60 % trùm chương theo tu vi); chia cho đội.
+  // Giữ thứ tự theo `exp` (Tàn Bằng 134.369.280 < Hổ Hoàng 179.159.040 < Yêu Hoàng 298.598.400) và trên mọi quái thường Thiên Môn Hạ (Tàn Ảnh Hạt trung bình 17.820) cùng trùm chương Đại Thừa.
+  tan_bang_lao_to: { chance: 1, min: 46000, max: 74000 },
+  ho_hoang_tan_hon: { chance: 1, min: 57000, max: 90000 },
+  tan_hon_yeu_hoang: { chance: 1, min: 92000, max: 148000 },
+  tu_sa_hat_vuong: { chance: 1, min: 6480, max: 10370 },
+  hat_hoang_thu_lang: { chance: 1, min: 14400, max: 23040 },
 };
 
 /** Tung rơi tiền. rng trả về số trong [0, 1) (truyền vào để test được). Quái không có bảng thì 0. */

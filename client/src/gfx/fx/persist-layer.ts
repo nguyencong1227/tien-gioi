@@ -26,6 +26,8 @@ import {
   type PersistPlan,
   type PersistWhy,
 } from "./persist-fx";
+import { fxTuLam } from "./fx-variant";
+import { veHoaVanTran } from "./hoa-van-tran";
 
 /** Vùng / bẫy / hào quang là hình trên mặt đất: vẽ trên nền, dưới mọi thực thể (cùng lớp với vùng báo trước đòn, trên nó một bậc). */
 export const PERSIST_GROUND_DEPTH = -3;
@@ -48,6 +50,8 @@ export interface PersistDeps {
   inView: (x: number, y: number, pad: number) => boolean;
   /** Vị trí hiện tại của người dùng hào quang (của mình: vị trí đoán trước) */
   anchor: (by: string, mine: boolean) => PersistAnchor | null;
+  /** Bản hiệu ứng tự làm (`?fx=tulam`)? Thiếu = đọc công tắc của phiên (`fxTuLam`, mặc định TẮT). Chỉ test truyền vào. */
+  tuLam?: () => boolean;
 }
 
 interface Item {
@@ -219,6 +223,13 @@ export class PersistLayer {
           this.drawAura(g, plan, r, a, mineBoost, pulse, spin, lim.detail);
           break;
       }
+      // Hoa văn trận (bản tự làm, #1829 M5): vẽ THÊM sau hình đang dùng, chỉ cho vùng và bẫy ĐÃ kích hoạt (bẫy chưa kích hoạt phải giữ mờ), ở bậc có chi tiết
+      if (
+        lim.detail &&
+        (plan.kind === "zone" || (plan.kind === "trap" && persistArmed(plan, elapsed))) &&
+        (this.deps.tuLam ?? fxTuLam)()
+      )
+        veHoaVanTran(g, plan.kind, r, plan.tint, a, spin);
     }
     if (pop >= 0) {
       // vòng nổ của bẫy: toả ra từ tâm, mờ dần; chớp trắng nửa đầu

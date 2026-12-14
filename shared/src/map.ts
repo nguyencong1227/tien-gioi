@@ -502,6 +502,18 @@ export const HAC_PHONG_ID = "hac_phong";
 export const AM_SUONG_ID = "am_suong";
 /** Bản đồ thứ tư (M7.5, #506): băng nguyên cho Nguyên Anh, nối với Âm Sương Trạch bằng cổng ở rìa bắc / nam. */
 export const HAN_VAN_ID = "han_van";
+/** Bản đồ thứ năm (mục 75, #1467 / A2): thảo nguyên khô + tuyết thưa cho Hóa Thần, sau cửa ải Tuyết Đao Quan; nối với Hàn Vân Lĩnh bằng cổng ở rìa nam (cổng bắc còn trống tới khi có Uy Vân Kinh). */
+export const LANG_HOANG_ID = "lang_hoang";
+/** Bản đồ thứ sáu (mục 75, #1467 / A2 lát 2): kinh đô Lương Quốc bị huyết trận bao quanh, sau Lang Hoang; nối với Lang Hoang bằng cổng ở rìa nam (cổng bắc còn trống tới khi có bản đồ sau). */
+export const UY_VAN_ID = "uy_van";
+/** Bản đồ thứ bảy (mục 75 đợt 2, #1663 lát 7-D, chương 7): đáy Vĩnh Triều Hải lộ ra khi triều rút cho Luyện Hư, sau Uy Vân Kinh; nối với Uy Vân Kinh bằng cổng ở rìa nam, với U Hồn Điện bằng cổng ở rìa bắc. */
+export const TRIEU_KHU_ID = "trieu_khu";
+/** Bản đồ thứ tám (mục 75 đợt 2, #1663 lát 7-D, chương 8): sa mạc tàn tích điện của Hạt tộc cho Hợp Thể, sau Triều Khư; nối với Triều Khư bằng cổng ở rìa nam (cổng bắc còn trống: Kiếm Trạch là đợt 3). */
+export const U_HON_DIEN_ID = "u_hon_dien";
+/** Bản đồ thứ chín (mục 75 đợt 3, #1703, chương 9): chiến trường Đoạn Thiên, đất xám và kiếm cắm thành rừng, cho Đại Thừa, sau U Hồn Điện; nối với U Hồn Điện bằng cổng ở rìa nam và với Thiên Môn Hạ bằng cổng ở rìa bắc (trạm Tiểu Phong Quan). Tệp do B làm ở #1713 / #1716, đăng ký ở PR của A. */
+export const KIEM_TRACH_ID = "kiem_trach";
+/** Bản đồ thứ mười (mục 75 đợt 3, #1703, chương 10): dưới chân cửa trời, băng trắng và dây xích phong ấn, cho Độ Kiếp, sau Kiếm Trạch (bản đồ cuối của mạch chính, KHÔNG có cổng bắc); trạm Bến Cuối. Tệp do B làm ở #1716. */
+export const THIEN_MON_HA_ID = "thien_mon_ha";
 
 /**
  * ĐỊNH NGHĨA SINH THEO `seed` của bốn bản đồ thường: nguồn gốc cũ, nay là "đồng hồ chuẩn" của test và đầu vào của công cụ `npm run map:bake -w server`
@@ -638,10 +650,318 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toMap: AM_SUONG_ID,
         toPortal: "am_suong_bac",
       },
+      // Cổng bắc (mục 75, #1467 / A2): đầu mút đường đất phía bắc (ô 59-60, hàng 2-4), tâm ở giữa hai ô đường ở hàng 3; chỗ xuất hiện lệch sang ô 59 vì hàng 7 có cây ở ô 60 (B đã kiểm bằng `circleBlocked`). Seed của Hàn Vân KHÔNG đổi (ô giữ nguyên, tệp lưu vẫn hợp lệ); chỉ thêm khu an toàn
+      // bán kính 192 px quanh cổng ở rìa bắc, nên quái sinh sau này tránh vùng đó (như `am_suong_bac` ở M7.5).
+      {
+        id: "han_van_bac",
+        name: "Vọng Lang Quan",
+        x: 1920,
+        y: 112,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 1904, y: 240 },
+        toMap: LANG_HOANG_ID,
+        toPortal: "lang_hoang_nam",
+      },
     ],
     // Bốn loài Nguyên Anh + trùm Thiên Hàn Vương (M7.5b, #506). Tổng 62 (như Hắc Phong Cốc / Âm Sương Trạch; trần ~70 để tick < 10 ms): số liệu quái ở
     // game.ts, vùng sinh theo `minDanger` của từng loài (0,2 / 0,4 / 0,55 / 0,7 / 0,85)
     monsterCap: { han_lang: 20, phong_nha: 16, cot_tuong: 12, doc_tuoc: 12, thien_han_vuong: 2 },
+  },
+  {
+    id: LANG_HOANG_ID,
+    name: "Lang Hoang",
+    // Bản đồ SỬA TAY ngay từ đầu (`handEdited`, #1467 bước 1): `seed` chỉ là hạt giống để B quét ra bố cục (4000 seed: nước + cát 7,4 %, liên thông 97,9 % từ trạm); tệp Tiled là nguồn duy nhất,
+    // `map:bake` bỏ qua nó. Mục này là SỔ ĐĂNG KÝ (`adoptTiledMaps` chỉ thay mục có sẵn; `ARENA_MAPS` / `mapById` dựng từ đây, đấu trường lấy `seed + 7919`), và phải khớp từng byte với tệp (test `tiled-maps`).
+    seed: 20264331,
+    w: 128,
+    h: 112,
+    // Trạm an toàn ở phía nam (Tuyết Đao Quan), cách cổng ~10 ô: càng đi lên bắc càng nguy hiểm (như Âm Sương Trạch)
+    town: { cx: 64, cy: 98, r: 5 },
+    townName: "Tuyết Đao Quan",
+    wildName: "Lang Hoang",
+    portals: [
+      {
+        id: "lang_hoang_nam",
+        name: "Hồi Tuyết Quan",
+        // Đầu mút đường đất phía nam (ô 64-65, hàng 108), tâm ở giữa hai ô đường
+        x: 2080,
+        y: 3472,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2080, y: 3344 },
+        toMap: HAN_VAN_ID,
+        toPortal: "han_van_bac",
+      },
+      // Cổng bắc (mục 75, #1467 / A2 lát 2): đầu mút đường đất phía bắc (ô 65-66, hàng 2-3), tâm ở giữa hai ô đường; chỗ xuất hiện lệch sang ô 65 vì hàng 7 chỉ có đường ở ô 64-65 (ô 66 bị chặn).
+      {
+        id: "lang_hoang_bac",
+        name: "Vọng Kinh Quan",
+        x: 2112,
+        y: 112,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2096, y: 240 },
+        toMap: UY_VAN_ID,
+        toPortal: "uy_van_nam",
+      },
+    ],
+    // Sáu loài sói Hóa Thần (D1 #1466 lát A3; `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 3 / 6): tổng 62 quái thường + 2 trùm (Lang Vương `minDanger` 0,78, Thiên Lang Vương 0,90; lát B) = 64, vùng sinh tăng dần theo `minDanger` (0,15 / 0,30 / 0,45 / 0,60 / 0,72 / 0,85, tăng cùng `exp`).
+    // Chưa có NPC giao việc (E2). Phải khớp thuộc tính `monsterCap` trong `shared/maps/lang_hoang.json` (test "sổ đăng ký khớp tệp").
+    monsterCap: {
+      da_lang: 16,
+      hac_phong_lang: 12,
+      huyet_nguyet_lang: 10,
+      xich_diem_lang: 12,
+      thuong_nguyet_lang: 4,
+      ngan_nguyet_lang: 8,
+      lang_vuong: 1,
+      thien_lang_vuong: 1,
+    },
+  },
+  {
+    id: UY_VAN_ID,
+    name: "Uy Vân Kinh",
+    // Bản đồ SỬA TAY ngay từ đầu (như Lang Hoang): `seed` chỉ là hạt giống B quét ra bố cục (4000 seed: nước + cát 6,1 %, liên thông 96,3 % từ trạm); tệp Tiled là nguồn duy nhất. Mục này là SỔ ĐĂNG KÝ và phải khớp tệp
+    // (ca "sổ đăng ký khớp tệp" ở `tiled-maps.test.ts`).
+    seed: 20267448,
+    w: 128,
+    h: 112,
+    // Trạm an toàn ở phía nam (khu an toàn do huyết trận giữ), cách cổng ~10 ô
+    town: { cx: 64, cy: 98, r: 5 },
+    townName: "Uy Vân Kinh",
+    wildName: "Huyết Trận Uy Vân",
+    portals: [
+      {
+        id: "uy_van_nam",
+        name: "Hồi Lang Quan",
+        // Đầu mút đường đất phía nam (ô 63-64, hàng 108), tâm ở giữa hai ô đường
+        x: 2048,
+        y: 3472,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2048, y: 3344 },
+        toMap: LANG_HOANG_ID,
+        toPortal: "lang_hoang_bac",
+      },
+      // Cổng bắc (mục 75 đợt 2, #1663 lát 7-D): đầu mút đường đất phía bắc (ô 76-77, hàng 3), tâm ở giữa hai ô đường; B đã tính bằng `GameMap` thật (#1665)
+      {
+        id: "uy_van_bac",
+        name: "Vọng Khư Quan",
+        x: 2464,
+        y: 112,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2464, y: 208 },
+        toMap: TRIEU_KHU_ID,
+        toPortal: "trieu_khu_nam",
+      },
+    ],
+    // Sáu loài quái Hóa Thần (D1 #1466 lát A3 chương 6; `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 4 / 6): tổng 62, vùng sinh tăng dần theo `minDanger` (0,15 / 0,30 / 0,45 / 0,60 / 0,70 / 0,82, tăng cùng `exp`).
+    // Hai trùm (Huyết Hải Lão Ma `minDanger` 0,78, Huyết Ma Hộ Pháp 0,90; D1 lát E chương 6) cộng thành 64; chưa có NPC giao việc. Cổng bắc `uy_van_bac` tới Triều Khư từ #1663 lát 7-D.
+    // Phải khớp thuộc tính `monsterCap` trong `shared/maps/uy_van.json` (test "sổ đăng ký khớp tệp").
+    monsterCap: {
+      luyen_huyet_de_tu: 16,
+      nga_quy: 12,
+      cuong_thi: 10,
+      huyet_mi: 10,
+      huyet_anh: 8,
+      huyet_sat_chan_truyen: 6,
+      huyet_hai_lao_ma: 1,
+      huyet_ma_ho_phap: 1,
+    },
+  },
+  {
+    id: TRIEU_KHU_ID,
+    name: "Triều Khư",
+    // Bản đồ SỬA TAY ngay từ đầu (như Uy Vân Kinh): `seed` là hạt giống B quét ra bố cục "bãi ngập" (4000 seed: nước + cát 22 %, liên thông 96,1 % từ trạm); tệp Tiled là nguồn duy nhất. Mục này là SỔ ĐĂNG KÝ và phải khớp tệp
+    // (ca "sổ đăng ký khớp tệp" ở `tiled-maps.test.ts`). Literal do B ghi ở mô tả #1665 / #1667.
+    seed: 20273878,
+    w: 128,
+    h: 112,
+    // Trạm an toàn ở phía nam: bến đò Vong Xuyên (tên đã có trong Hoàng Tuyền), cách cổng ~10 ô
+    town: { cx: 64, cy: 98, r: 5 },
+    townName: "Bến Vong Xuyên",
+    wildName: "Triều Khư",
+    portals: [
+      {
+        id: "trieu_khu_nam",
+        name: "Hồi Kinh Quan",
+        // Đầu mút đường đất phía nam (ô 62-63, hàng 108), tâm ở giữa hai ô đường
+        x: 2016,
+        y: 3472,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2016, y: 3344 },
+        toMap: UY_VAN_ID,
+        toPortal: "uy_van_bac",
+      },
+      {
+        id: "trieu_khu_bac",
+        name: "Vọng Điện Quan",
+        // Đầu mút đường đất phía bắc (ô 67-68, hàng 3), tâm ở giữa hai ô đường
+        x: 2176,
+        y: 112,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2176, y: 240 },
+        toMap: U_HON_DIEN_ID,
+        toPortal: "u_hon_dien_nam",
+      },
+    ],
+    // Sáu loài Luyện Hư (tổng 62) + ba trùm Giao (Trầm Uyên Lão Giao, Long Huyết Giao Vương, Giao Hoàng), cộng thành 65 (#1663 lát 7-A3; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 6). Phải khớp thuộc tính `monsterCap` trong `shared/maps/trieu_khu.json` (test "sổ đăng ký khớp tệp").
+    monsterCap: {
+      han_giao_au: 16,
+      nich_hon: 12,
+      thuy_thi: 10,
+      hai_u_linh: 8,
+      huyen_bang_giao: 10,
+      han_giao_ho_ve: 6,
+      tram_uyen_lao_giao: 1,
+      long_huyet_giao_vuong: 1,
+      giao_hoang: 1,
+    },
+  },
+  {
+    id: U_HON_DIEN_ID,
+    name: "U Hồn Điện",
+    // Bản đồ SỬA TAY ngay từ đầu: `seed` là hạt giống B quét ra bố cục kiểu sa mạc (4000 seed: nước 2,4 %, đá 7,6 %, liên thông 95,8 % từ trạm); tệp Tiled là nguồn duy nhất (literal ở mô tả #1667).
+    seed: 20283476,
+    w: 128,
+    h: 112,
+    // Trạm an toàn ở phía nam: cửa ải Vọng Quan, cách cổng ~10 ô
+    town: { cx: 64, cy: 98, r: 5 },
+    townName: "Vọng Quan",
+    wildName: "U Hồn Điện",
+    portals: [
+      {
+        id: "u_hon_dien_nam",
+        name: "Hồi Khư Quan",
+        // Đầu mút đường đất phía nam (ô 62-63, hàng 108), tâm ở giữa hai ô đường
+        x: 2016,
+        y: 3472,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2016, y: 3344 },
+        toMap: TRIEU_KHU_ID,
+        toPortal: "trieu_khu_bac",
+      },
+      // Cổng bắc (mục 75 đợt 3, #1703): đường đất phía bắc ở ô 56-57 hàng 3, tâm giữa hai ô đường; B tính bằng `GameMap` thật (literal ở mô tả #1713; tên cổng đổi 'Vọng Trạch Quan' -> 'Vọng Kiếm Quan' vì trùng cổng `am_suong_bac`, test tên cổng duy nhất), A thêm vào tệp soạn `u_hon_dien.json` + `map:build`
+      {
+        id: "u_hon_dien_bac",
+        name: "Vọng Kiếm Quan",
+        x: 1824,
+        y: 112,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 1824, y: 240 },
+        toMap: KIEM_TRACH_ID,
+        toPortal: "kiem_trach_nam",
+      },
+    ],
+    // Sáu loài Hợp Thể (tổng 62) + hai trùm Hạt (Tử Sa Hạt Vương, Hạt Hoàng Thủ Lăng), cộng thành 64 (#1663 lát 8-A3; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 6). CHƯA có cổng bắc (đường bắc ở ô 56-57 hàng 2-4 sẵn cho Kiếm Trạch, đợt 3). Phải khớp thuộc tính `monsterCap` trong `shared/maps/u_hon_dien.json` (test "sổ đăng ký khớp tệp").
+    monsterCap: {
+      sa_hat: 16,
+      thiet_giap_hat: 12,
+      me_hat_ve: 10,
+      huyet_vi_hat: 10,
+      cuu_tiet_hat: 8,
+      thien_doc_hat: 6,
+      tu_sa_hat_vuong: 1,
+      hat_hoang_thu_lang: 1,
+    },
+  },
+  {
+    id: KIEM_TRACH_ID,
+    name: "Kiếm Trạch",
+    // Bản đồ SỬA TAY ngay từ đầu: `seed` là hạt giống B quét ra bố cục kiểu đất xám cây dày (kiểu `kiem` của `map:scan`: 4000 seed 20290000-20293999, nước 3,1 %, cát 1,9 %, đá 6,0 %, cây 16,2 %, liên thông 96,0 % từ trạm); tệp Tiled là nguồn dữ liệu
+    // (ca "sổ đăng ký khớp tệp" ở `tiled-maps.test.ts`). Literal do B ghi ở mô tả #1713 / #1716.
+    seed: 20292497,
+    w: 128,
+    h: 112,
+    // Trạm an toàn ở phía nam: ải Tiểu Phong Quan, cách cổng ~10 ô
+    town: { cx: 64, cy: 98, r: 5 },
+    townName: "Tiểu Phong Quan",
+    wildName: "Kiếm Trạch",
+    portals: [
+      {
+        id: "kiem_trach_nam",
+        name: "Hồi Điện Quan",
+        // Đầu mút đường đất phía nam (hàng 108), tâm ở giữa hai ô đường
+        x: 2048,
+        y: 3472,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2048, y: 3344 },
+        toMap: U_HON_DIEN_ID,
+        toPortal: "u_hon_dien_bac",
+      },
+      {
+        id: "kiem_trach_bac",
+        name: "Vọng Môn Quan",
+        // Đầu mút đường đất phía bắc (hàng 3), tâm ở giữa hai ô đường
+        x: 1984,
+        y: 112,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 1984, y: 240 },
+        toMap: THIEN_MON_HA_ID,
+        toPortal: "thien_mon_ha_nam",
+      },
+    ],
+    // Sáu loài Đại Thừa (tổng 62) + bốn trùm (Cổ Chiến Khôi Tướng, Đoạn Thiên Chiến Hồn, Vạn Kiếm Oán Hồn, Ngũ Tổ Tàn Trận), cộng thành 66 (#1703 lát 9-D; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 6).
+    // Phải khớp thuộc tính `monsterCap` trong `shared/maps/kiem_trach.json` (test "sổ đăng ký khớp tệp"): sửa cả hai chỗ, rồi `npm run map:build -w server -- kiem_trach`.
+    monsterCap: {
+      co_chien_khoi_binh: 14,
+      am_binh: 12,
+      kiem_linh: 14,
+      thiet_giap_am_binh: 10,
+      am_tuong: 6,
+      co_chien_khoi_loi: 6,
+      co_chien_khoi_tuong: 1,
+      doan_thien_chien_hon: 1,
+      van_kiem_oan_hon: 1,
+      ngu_to_tan_tran: 1,
+    },
+  },
+  {
+    id: THIEN_MON_HA_ID,
+    name: "Thiên Môn Hạ",
+    // Bản đồ SỬA TAY ngay từ đầu: `seed` là hạt giống B quét ra bố cục kiểu băng (kiểu `bang`: 4000 seed 20300000-20303999, nước 10,5 %, cát 5,0 %, đá 7,1 %, cây 9,6 %, liên thông 97,6 % từ trạm); tệp Tiled là nguồn dữ liệu.
+    seed: 20301729,
+    w: 128,
+    h: 112,
+    // Trạm an toàn ở phía nam: Bến Cuối, chỗ cuối của Lão Đò, cách cổng ~10 ô
+    town: { cx: 64, cy: 98, r: 5 },
+    townName: "Bến Cuối",
+    wildName: "Thiên Môn Hạ",
+    portals: [
+      {
+        id: "thien_mon_ha_nam",
+        name: "Hồi Trạch Quan",
+        // Đầu mút đường đất phía nam (hàng 108), tâm ở giữa hai ô đường
+        x: 2080,
+        y: 3472,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2080, y: 3344 },
+        toMap: KIEM_TRACH_ID,
+        toPortal: "kiem_trach_bac",
+      },
+    ],
+    // Sáu loài Độ Kiếp (tổng 62) + ba trùm (Tàn Bằng Lão Tổ, Hổ Hoàng Tàn Hồn, Tàn hồn Yêu Hoàng), cộng thành 65 (#1703 lát 10-D; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 6). KHÔNG có cổng bắc (bản đồ cuối của mạch chính).
+    // Phải khớp thuộc tính `monsterCap` trong `shared/maps/thien_mon_ha.json` (test "sổ đăng ký khớp tệp"): sửa cả hai chỗ.
+    monsterCap: {
+      tan_anh_am_binh: 14,
+      tan_anh_giao: 12,
+      tan_anh_lang: 12,
+      hao_quang_linh: 6,
+      xich_anh_thu: 10,
+      tan_anh_hat: 8,
+      tan_bang_lao_to: 1,
+      ho_hoang_tan_hon: 1,
+      tan_hon_yeu_hoang: 1,
+    },
   },
 ];
 

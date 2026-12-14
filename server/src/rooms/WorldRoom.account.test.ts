@@ -13,6 +13,7 @@ import {
   JOIN_BAD_TOKEN,
   JOIN_NEED_CHARACTER,
   JOIN_WRONG_MAP,
+  NET_BEAT_MS,
   newSoul,
   parseWrongMap,
   roomNameOf,
@@ -76,6 +77,7 @@ beforeAll(async () => {
 
 afterEach(async () => {
   await Promise.all(rooms.splice(0).map((r) => r.connection.isOpen && r.leave(true)));
+  // Chờ đồng hồ: dọn dẹp kết nối socket harness giữa các ca kiểm
   await sleep(100);
 });
 
@@ -86,12 +88,16 @@ afterAll(async () => {
 });
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-async function waitFor<T>(fn: () => T | undefined | false, ms = 3000): Promise<T> {
+async function waitFor<T>(
+  fn: () => T | Promise<T | undefined | false> | undefined | false,
+  ms = 3000,
+  what = "điều kiện",
+): Promise<T> {
   const end = Date.now() + ms;
   for (;;) {
-    const v = fn();
+    const v = await fn();
     if (v) return v;
-    if (Date.now() > end) throw new Error("Hết thời gian chờ điều kiện");
+    if (Date.now() > end) throw new Error(`Hết thời gian chờ: ${what}`);
     await sleep(20);
   }
 }
@@ -199,6 +205,27 @@ describe("vào phòng bằng token", () => {
     }
   });
 
+  it("giới tính (NV-02): lần vào ĐẦU của đạo hiệu mới nhận `gender` từ JoinOptions; lần sau và giá trị rác không đổi dáng", async () => {
+    const a = await account("Nu Nhan Mot");
+    const j = await joinWith({ token: a.token, gender: "nu" });
+    expect(j.me().gender).toBe(1);
+    expect(playerFiles().find((p) => p.name === "Nu Nhan Mot").gender).toBe("nu");
+    const rid = j.room.roomId;
+    const sid = j.room.sessionId;
+    await j.room.leave(true);
+    // onLeave lưu hồ sơ rồi mới gỡ khỏi state: chờ theo điều kiện, không ngủ cố định
+    await waitFor(() => !matchMaker.getLocalRoomById(rid)?.state.players.has(sid));
+    const again = await joinWith({ token: a.token, gender: "nam" }); // đổi ý bằng cách gửi lại: bị bỏ qua
+    expect(again.me().gender).toBe(1);
+
+    const b = await account("Nam Mac Dinh");
+    const jb = await joinWith({ token: b.token }); // client cũ không gửi
+    expect(jb.me().gender).toBe(0);
+    const c = await account("Gia Tri Rac");
+    const jc = await joinWith({ token: c.token, gender: "constructor" });
+    expect(jc.me().gender).toBe(0);
+  });
+
   it("name / secret / mapId của client không đổi được đạo hiệu hay danh tính: luôn lấy từ tài khoản", async () => {
     const a = await account("Van Du Tien");
     const j = await joinWith({
@@ -219,6 +246,26 @@ describe("vào phòng bằng token", () => {
     expect(e.message).toContain("đang ở trong game");
   });
 
+  it("phiên cũ IM LẶNG (socket còn mở, #1907): chính chủ (cùng tài khoản) vào lại được, phiên cũ bị đóng mã 4409, chỉ còn một nhân vật của tài khoản", async () => {
+    const a = await account("Im Lang Tai Khoa");
+    const first = await joinWith({ token: a.token, beatMs: NET_BEAT_MS });
+    const sid1 = first.room.sessionId;
+    let code = 0;
+    first.room.onLeave((c) => (code = c));
+    // còn nghe thấy tin: vẫn 409
+    expect((await joinError({ token: a.token })).code).toBe(409);
+    // ngừng gửi tin, socket vẫn mở: sau 3 giây là hồn lìa xác
+    await waitFor(() => worldOf(first.room).ctrl.get(sid1)?.silent === true, 6000);
+    expect(first.room.connection.isOpen).toBe(true);
+    const second = await joinWith({ token: a.token, beatMs: NET_BEAT_MS });
+    expect(second.me().name).toBe("Im Lang Tai Khoa");
+    await waitFor(() => code === 4409, 3000);
+    const w = worldOf(second.room);
+    expect(w.ghosts.has(sid1)).toBe(false);
+    expect(w.ctrl.has(sid1)).toBe(false);
+    expect([...w.ctrl.values()].filter((c) => c.identity.accountId === a.id)).toHaveLength(1);
+  }, 20_000);
+
   it("rớt mạng rồi đăng nhập lại (mất token nối lại): chính chủ huỷ chờ và vào được, chỉ còn một nhân vật của tài khoản", async () => {
     const a = await account("Hoi Lai Nguoi");
     const first = await joinWith({ token: a.token });
@@ -234,8 +281,13 @@ describe("vào phòng bằng token", () => {
 
   it("đăng xuất / hết phiên: token bị thu hồi thì không vào được nữa", async () => {
     const a = await account("Thoat Phien");
-    await joinWith({ token: a.token }).then((j) => j.room.leave(true));
-    await sleep(150);
+    const j = await joinWith({ token: a.token });
+    const sid = j.room.sessionId;
+    const w = worldOf(j.room);
+    expect(w.ctrl.has(sid)).toBe(true);
+    await j.room.leave(true);
+    // Chờ dương: máy chủ xử lý xong onLeave và dọn người chơi khỏi phòng
+    await waitFor(() => !w.ctrl.has(sid), 3000, "người chơi đã dọn khỏi phòng");
     await auth.logout(a.token);
     expect((await joinError({ token: a.token })).code).toBe(JOIN_BAD_TOKEN);
   });
@@ -245,7 +297,15 @@ describe("vào phòng bằng token", () => {
     const j = await joinWith({ token: a.token });
     (serverRoom(j.room).state as any).players.get(j.room.sessionId).exp = 77;
     await j.room.leave(true);
-    await waitFor(() => stores.loadPlayer("Giu Tu Vi").then((s) => s?.exp === 77));
+    // Chờ dương: máy chủ lưu hồ sơ nhân vật cập nhật tu vi exp = 77 xuống đĩa
+    await waitFor(
+      async () => {
+        const s = await stores.loadPlayer("Giu Tu Vi");
+        return s?.exp === 77 ? s : undefined;
+      },
+      3000,
+      "hồ sơ nhân vật được lưu với exp = 77",
+    );
     const again = await joinWith({ token: a.token });
     expect(again.me().exp).toBe(77);
     expect((await souls.get(a.id))?.id).toBe(a.id);
@@ -253,9 +313,20 @@ describe("vào phòng bằng token", () => {
 
   it("nhân vật đang ở bản đồ khác: JOIN_WRONG_MAP báo bản đồ đúng", async () => {
     const a = await account("Hac Phong Khach");
-    await joinWith({ token: a.token }).then((j) => j.room.leave(true));
-    await sleep(150);
-    const save = (await stores.loadPlayer("Hac Phong Khach"))!;
+    const j = await joinWith({ token: a.token });
+    const sid = j.room.sessionId;
+    const w = worldOf(j.room);
+    expect(w.ctrl.has(sid)).toBe(true);
+    await j.room.leave(true);
+    // Chờ dương: máy chủ hoàn tất onLeave và lưu hồ sơ nhân vật (chỉ lần lưu lúc rời mới ghi trường life)
+    const save = await waitFor(
+      async () => {
+        const s = await stores.loadPlayer("Hac Phong Khach");
+        return s && s.life !== undefined && !w.ctrl.has(sid) ? s : undefined;
+      },
+      3000,
+      "hồ sơ nhân vật được lưu kèm life và dọn khỏi phòng",
+    );
     await stores.savePlayer({ ...save, mapId: HAC_PHONG_ID });
     const e = await joinError({ token: a.token });
     expect(e.code).toBe(JOIN_WRONG_MAP);

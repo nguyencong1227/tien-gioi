@@ -95,11 +95,11 @@ describe("nhịp tu luyện (mô hình simulate, có nội dung mới)", () => {
   const minutes = (rows: ReturnType<typeof simulate>, realm: number) =>
     rows.filter((r) => r.realm === realm).reduce((a, r) => a + r.minutes, 0);
 
-  it("quái Kim Đan KHÔNG phá nhịp Luyện Khí / Trúc Cơ; Trúc Cơ cộng dồn 2 giờ 49 phút (chuỗi nhiệm vụ Trúc Cơ mới thưởng 500 tu vi, mục tiêu ~3 giờ; #1333: `thanh_lo_tram` lên sàn 240 rút 1 phút)", () => {
+  it("quái Kim Đan KHÔNG phá nhịp Luyện Khí / Trúc Cơ; Trúc Cơ cộng dồn 2 giờ 47 phút (chuỗi nhiệm vụ Trúc Cơ mới thưởng 500 tu vi, mục tiêu ~3 giờ; #1333: `thanh_lo_tram` lên sàn 240 rút 1 phút; E1 #1450: ba việc phụ Hắc Phong 90 + 102 + 117 = 309 tu vi rút thêm 2 phút)", () => {
     const before = simulate(2);
     const after = withKimDan(() => simulate(2));
     expect(after.map((r) => r.minutes)).toEqual(before.map((r) => r.minutes));
-    expect(Math.round(after.at(-1)!.total)).toBe(169);
+    expect(Math.round(after.at(-1)!.total)).toBe(167);
     // Luyện Khí: 51 phút cộng dồn (bao gồm 3 việc phụ Lạc Hà #754 thưởng exp 25/30/35 = 90, trong trần 2,5 %)
     expect(Math.round(after.filter((r) => r.realm <= 1).at(-1)!.total)).toBe(51);
   });
@@ -246,19 +246,42 @@ describe("đi theo đội ở Kim Đan (#406 mục 5): số đo, không đổi q
 });
 
 describe("chuỗi nhiệm vụ chính làm được MỘT MÌNH (không chặn người chơi không có đội)", () => {
-  it("mọi bước kill của chuỗi chính, trừ nhiệm vụ cuối (trùm theo đội), Độc Thiềm, Độc Tước và Phong Nha Sơ kỳ (mục 30: cần đội 2), là loài an toàn solo ở bậc người chơi đang có", () => {
+  it("mọi bước kill của chuỗi chính, trừ ba trùm theo đội (Thiên Hàn Vương, Thiên Lang Vương, Huyết Ma Hộ Pháp), Độc Thiềm, Độc Tước và Phong Nha Sơ kỳ (mục 30: cần đội 2), là loài an toàn solo ở bậc người chơi đang có", () => {
     const chain: string[] = [];
     for (let id: string | undefined = MAIN_QUEST_START; id; id = QUEST_BY_ID[id].next)
       chain.push(id);
     expect(chain.length).toBeGreaterThan(10);
     let cur = 0; // bậc người chơi đang có khi tới từng bước (nhiệm vụ minRealm / reachRealm đẩy bậc lên)
-    for (const id of chain.slice(0, -1)) {
+    // Trùm theo đội nằm trong chuỗi chính từ M7.5c (Thiên Hàn Vương, Hàn Vân) và từ #1465 giai đoạn 2 lát 2 (Thiên Lang Vương, Lang Hoang; chuỗi đi tiếp qua Hàn Vân): solo KHÔNG an toàn, đúng thiết kế
+    // Từ #1663 lát 7-C thêm hai trùm Giao của chương 7 (nhiệm vụ cuối `trieu_khu_mo_rong` hạ Long Huyết Giao Vương rồi Giao Hoàng): solo KHÔNG an toàn, đúng thiết kế (bước trùm ghi "đội 3-4 người").
+    const TEAM_BOSSES = [
+      "thien_han_vuong",
+      "thien_lang_vuong",
+      "huyet_ma_ho_phap",
+      "long_huyet_giao_vuong",
+      "giao_hoang",
+      "tu_sa_hat_vuong",
+      "hat_hoang_thu_lang",
+      "van_kiem_oan_hon",
+      "ngu_to_tan_tran",
+      "ho_hoang_tan_hon",
+      "tan_bang_lao_to",
+      "tan_hon_yeu_hoang",
+    ];
+    for (const id of chain) {
       const q = QUEST_BY_ID[id];
       if (q.minRealm) cur = Math.max(cur, stepOf(q.minRealm.realm, q.minRealm.tier));
       for (const st of q.steps) {
         if (st.kind === "reachRealm") cur = Math.max(cur, stepOf(st.realm, st.tier));
         if (st.kind !== "kill") continue;
         const { realm: r, tier: t } = realmTierOfStep(cur);
+        if (TEAM_BOSSES.includes(st.monster)) {
+          expect(
+            huntRate(MONSTER_BY_ID[st.monster], r, t, 1),
+            `${id}: ${st.monster} là trùm theo đội, solo phải KHÔNG an toàn`,
+          ).toBeNull();
+          continue;
+        }
         // NGOẠI LỆ GHI CÓ CHỦ Ý (mục 30, QUYET_DINH_M3 16/11; người dùng giữ nguyên số ở mục 54): Độc Thiềm máu x1,5 không còn an toàn solo ở mọi bậc Kim Đan nên bước hạ Độc Thiềm
         // của `doc_thiem_nang` (và `phong_nha_cham` ở Sơ kỳ Nguyên Anh) cần ĐỘI 2 (danh sách ngoại lệ dưới đây; thêm loài khác vào đây thì test này mất ý nghĩa). Nếu sau này muốn khôi phục "chuỗi chính làm được một mình":
         // máu Độc Thiềm <= ~3.250 (x1,25) hoặc đổi mục tiêu bước (xem questions.md, A / B / C).
@@ -272,11 +295,32 @@ describe("chuỗi nhiệm vụ chính làm được MỘT MÌNH (không chặn n
           expect(huntRate(MONSTER_BY_ID[st.monster], r, t, 1), `${id}: Độc Thiềm solo`).toBeNull();
       }
     }
-    // nhiệm vụ cuối là trùm theo đội (từ M7.5c: Thiên Hàn Vương ở Hàn Vân): solo không an toàn ở mọi bậc Nguyên Anh, đúng thiết kế
+    // nhiệm vụ cuối là trùm theo đội (từ #1465 giai đoạn 2 lát 2: Thiên Lang Vương ở Lang Hoang; trước đó Thiên Hàn Vương ở Hàn Vân là nhiệm vụ cuối): solo không an toàn, đúng thiết kế
     const last = QUEST_BY_ID[chain.at(-1)!];
-    expect(last.steps.some((st) => st.kind === "kill" && st.monster === "thien_han_vuong")).toBe(
+    // nhiệm vụ cuối của chuỗi là `thien_mon_ha_chan_tuong` (Tàn Bằng Lão Tổ + Tàn hồn Yêu Hoàng, #1703 lát 10-C); Vạn Kiếm Oán Hồn + Ngũ Tổ Tàn Trận là bước kill của `kiem_trach_tan_bia` (#1703 lát 9-C); hai trùm Hạt là bước kill của `u_hon_dien_hoang_chan_cua` (#1663 lát 8-C); Giao Hoàng là bước kill của `trieu_khu_mo_rong` (7-C), Huyết Ma Hộ Pháp của `uy_van_phong_chu`
+    expect(last.steps.some((st) => st.kind === "kill" && st.monster === "tan_hon_yeu_hoang")).toBe(
       true,
     );
+    expect(
+      QUEST_BY_ID.u_hon_dien_hoang_chan_cua.steps.some(
+        (st) => st.kind === "kill" && st.monster === "hat_hoang_thu_lang",
+      ),
+    ).toBe(true);
+    expect(
+      QUEST_BY_ID.trieu_khu_mo_rong.steps.some(
+        (st) => st.kind === "kill" && st.monster === "giao_hoang",
+      ),
+    ).toBe(true);
+    expect(
+      QUEST_BY_ID.uy_van_phong_chu.steps.some(
+        (st) => st.kind === "kill" && st.monster === "huyet_ma_ho_phap",
+      ),
+    ).toBe(true);
+    expect(
+      QUEST_BY_ID.thien_han_hoan.steps.some(
+        (st) => st.kind === "kill" && st.monster === "thien_han_vuong",
+      ),
+    ).toBe(true);
     for (const tier of [0, 1, 2])
       expect(huntRate(MONSTER_BY_ID.thien_han_vuong, 4, tier), `Nguyên Anh bậc ${tier}`).toBeNull();
     // Hắc Giao (trùm Kim Đan, theo đội) là việc PHỤ `giao_hoan`, không còn nằm trong chuỗi chính: chuỗi không chặn người chơi không có đội

@@ -6,6 +6,12 @@ import {
   DEFAULT_MAP_ID,
   HAC_PHONG_ID,
   HAN_VAN_ID,
+  LANG_HOANG_ID,
+  UY_VAN_ID,
+  TRIEU_KHU_ID,
+  U_HON_DIEN_ID,
+  KIEM_TRACH_ID,
+  THIEN_MON_HA_ID,
   MAIN_QUEST_START,
   NPC_BY_ID,
   QUESTS,
@@ -26,7 +32,7 @@ type Room = ReturnType<typeof makeWorld> & {
   c: ReturnType<typeof addPlayer>["c"];
 };
 
-/** Bốn phòng, MỘT nhân vật "a" dùng chung nhiệm vụ / túi / ví (như khi qua cổng: lưu rồi nạp ở phòng đích). */
+/** Các phòng (tên hàm giữ từ lúc có bốn bản đồ; từ #1465 thêm Lang Hoang), MỘT nhân vật "a" dùng chung nhiệm vụ / túi / ví (như khi qua cổng: lưu rồi nạp ở phòng đích). */
 function fourRooms() {
   const mk = (id: string): Room => {
     const t = makeWorld(getMap(id)!);
@@ -38,6 +44,18 @@ function fourRooms() {
     [HAC_PHONG_ID]: mk(HAC_PHONG_ID),
     [AM_SUONG_ID]: mk(AM_SUONG_ID),
     [HAN_VAN_ID]: mk(HAN_VAN_ID),
+    // Phòng thứ năm (#1465 giai đoạn 2 lát 1): NPC giao việc phụ Tuyết Đao Quan đứng ở Lang Hoang, nên "nhiệm vụ nào cũng được giao ở phòng có thật" cần phòng này
+    [LANG_HOANG_ID]: mk(LANG_HOANG_ID),
+    // Phòng thứ sáu (#1465 giai đoạn 2 lát 3): NPC chuỗi chương 6 đứng ở Uy Vân Kinh
+    [UY_VAN_ID]: mk(UY_VAN_ID),
+    // Phòng thứ bảy (#1663 lát 7-C): NPC chuỗi chương 7 đứng ở Triều Khư
+    [TRIEU_KHU_ID]: mk(TRIEU_KHU_ID),
+    // Phòng thứ tám (#1663 lát 8-C): NPC chuỗi chương 8 đứng ở U Hồn Điện
+    [U_HON_DIEN_ID]: mk(U_HON_DIEN_ID),
+    // Phòng thứ chín (#1703 lát 9-C): NPC chuỗi chương 9 đứng ở Kiếm Trạch
+    [KIEM_TRACH_ID]: mk(KIEM_TRACH_ID),
+    // Phòng thứ mười (#1703 lát 10-C): NPC chuỗi chương 10 đứng ở Thiên Môn Hạ
+    [THIEN_MON_HA_ID]: mk(THIEN_MON_HA_ID),
   };
   const all = Object.values(rooms);
   const base = all[0];
@@ -113,8 +131,8 @@ describe("chuỗi nhiệm vụ chính qua bốn bản đồ", () => {
       expect(back.c.quests.done, `${id}: trả ở phòng của ${def.giver}`).toContain(id);
       done.push(id);
     }
-    expect(done).toHaveLength(23);
-    expect(done.slice(-13)).toEqual([
+    expect(done).toHaveLength(41); // 23 tới Thiên Hàn Vương + ba nhiệm vụ chương 5 (#1465 lát 2) + ba chương 6 (lát 3) + ba chương 7 (#1663 lát 7-C) + ba chương 8 (lát 8-C) + ba chương 9 (#1703 lát 9-C) + ba chương 10 (lát 10-C)
+    expect(done.slice(-31)).toEqual([
       "vong_suong",
       "suong_ho_hoan",
       "thach_quy_giap",
@@ -128,9 +146,27 @@ describe("chuỗi nhiệm vụ chính qua bốn bản đồ", () => {
       "doc_tuoc_nang_cb",
       "nguyen_anh_hau_ky",
       "thien_han_hoan",
+      "lang_hoang_vong_quan",
+      "lang_hoang_lang_con",
+      "lang_hoang_duong_mau",
+      "uy_van_vao_thanh",
+      "uy_van_so_tran",
+      "uy_van_phong_chu",
+      "trieu_khu_cong_bac",
+      "trieu_khu_dem_trieu_rut",
+      "trieu_khu_mo_rong",
+      "u_hon_dien_vong_quan",
+      "u_hon_dien_bia",
+      "u_hon_dien_hoang_chan_cua",
+      "kiem_trach_cong_bac",
+      "kiem_trach_kiem_gay",
+      "kiem_trach_tan_bia",
+      "thien_mon_ha_cong_bac",
+      "thien_mon_ha_tam_thien_hoi",
+      "thien_mon_ha_chan_tuong",
     ]);
-    // người chơi cuối chuỗi đã là Nguyên Anh hậu kỳ (các bước reachRealm đẩy bậc lên đúng thang)
-    expect(stepOf(all[0].p.realm, all[0].p.tier)).toBeGreaterThanOrEqual(stepOf(4, 2));
+    // người chơi cuối chuỗi đã là Hóa Thần hậu kỳ (`lang_hoang_vong_quan` đẩy lên sơ kỳ bằng `reachRealm`, `lang_hoang_duong_mau` đòi từ trung kỳ, `uy_van_so_tran` / `uy_van_phong_chu` đòi từ hậu kỳ); các bước reachRealm đẩy bậc lên đúng thang
+    expect(stepOf(all[0].p.realm, all[0].p.tier)).toBeGreaterThanOrEqual(stepOf(5, 2));
     expect(expToNext(4, 2)).toBe(Math.round(288000 * Math.pow(1.15, 2)));
     // nhiệm vụ nối `lang_han_quan` giao ở Âm Sương nhưng bước nói chuyện ở Hàn Vân: hai NPC ở hai phòng khác nhau
     expect(NPC_BY_ID[QUEST_BY_ID.lang_han_quan.giver].mapId).toBe(AM_SUONG_ID);

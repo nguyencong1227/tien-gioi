@@ -14,6 +14,7 @@ import {
 } from "./packs";
 import {
   PRIVATE_ART,
+  PRIVATE_ART_FALLBACK_GRID,
   PRIVATE_MAP_PACKS,
   privateArtUrl,
   privateArtViolations,
@@ -292,7 +293,8 @@ describe("gói riêng: gắn vào bản đồ (chờ cùng hạn với gói bả
     expect(await p.takeMapWait("constructor")).toBe("failed"); // không có gói map:constructor, và KHÔNG tra nhầm thuộc tính nguyên mẫu
     expect(log.texts).not.toContain(PRIVATE_PACK_MANIFEST_URL);
     expect(PRIVATE_MAP_PACKS).toEqual({});
-    expect(PRIVATE_ART).toEqual({});
+    // `PRIVATE_ART` chỉ có thân NPC Wuxia (`private-npc.test.ts` canh chi tiết); `PRIVATE_MAP_PACKS` rỗng nên không có gói riêng nào chặn màn chuyển cảnh
+    expect(Object.keys(PRIVATE_ART).every((k) => k.startsWith("npc-"))).toBe(true);
     const q = fake();
     const pq = createPacks(q.env); // mặc định
     expect(await pq.takeMapWait("lac_ha")).toBe("loaded");
@@ -344,8 +346,7 @@ describe("privateArtUrl / privateArtViolations", () => {
 
   it("BẢNG THẬT: mọi khoá có hình thay thế cùng lưới ô (rỗng thì hiển nhiên đạt; khi thêm khoá, thêm lưới hình thay thế vào đây)", () => {
     // `FALLBACK_GRID`: khoá -> [rộng, cao] của hình thay thế TRONG REPO (Ninja Adventure CC0 / vẽ bằng code). Cập nhật cùng lúc với `PRIVATE_ART`.
-    const FALLBACK_GRID: Record<string, readonly [number, number]> = {};
-    expect(privateArtViolations(PRIVATE_ART, FALLBACK_GRID)).toEqual([]);
+    expect(privateArtViolations(PRIVATE_ART, PRIVATE_ART_FALLBACK_GRID)).toEqual([]);
   });
 });
 

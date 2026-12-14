@@ -10,7 +10,7 @@ Mọi vật phẩm trong game phải có **ít nhất một đường vào** (ng
 
 Kiểm bằng hai hàm thuần trong `shared/src/item-sources.test.ts`:
 
-- `sourcesOf(itemId)` — mọi cách người chơi **nhận** vật phẩm: `drop` (rơi quái, `DROP_TABLES`), `shop` (`SHOPS`), `sect_shop` (mua ở cửa hàng tông `SECT_SHOP`), `recipe` (thành phẩm `RECIPES[].output`), `quest` (thưởng `QUESTS[].rewards.items`), `sect_quest` (thưởng nhiệm vụ tông `SECT_QUESTS[].byTier[*].rewards.items`), `trade` (NPC cho: `TRADES[].get` là thứ người chơi NHẬN), `dungeon` (thưởng `DUNGEONS[].reward.items`).
+- `sourcesOf(itemId)` — mọi cách người chơi **nhận** vật phẩm: `drop` (rơi quái, `DROP_TABLES`), `shop` (`SHOPS`), `sect_shop` (mua ở cửa hàng tông `SECT_SHOP`), `recipe` (thành phẩm `RECIPES[].output`), `quest` (thưởng `QUESTS[].rewards.items`), `sect_quest` (thưởng nhiệm vụ tông `SECT_QUESTS[].byTier[*].rewards.items`), `trade` (NPC cho: `TRADES[].get` là thứ người chơi NHẬN), `dungeon` (thưởng `DUNGEONS[].reward.items`). Thêm `final_choice` (#1703 lát 10-E): ba vật phẩm KỶ NIỆM của ba lựa chọn cuối (`FinalChoiceDef.keepsakeId`) do máy chủ trao khi chọn; chúng được miễn luật "nguyên liệu chết" vì chỉ để lưu niệm.
 - `consumedBy(itemId)` — mọi cách nguyên liệu bị **tiêu thụ**: `recipe` (nguyên liệu đầu vào `RECIPES[].inputs`), `quest` (bước thu thập `steps[].kind === "collect"`), `sect_quest` (bước thu thập `collect` của nhiệm vụ tông), `trade` (`TRADES[].give` là thứ người chơi NỘP).
 
 Test gồm 4 điều kiện (xem tệp test): mọi vật phẩm có ≥1 nguồn vào; mọi nguyên liệu được ≥1 nơi dùng; mọi itemId trong các bảng nguồn đều trỏ tới vật phẩm có thật; mọi mục ngoại lệ (nếu có) đều hợp lệ và nêu lý do.

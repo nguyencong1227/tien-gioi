@@ -1,5 +1,6 @@
 import {
   cleanName,
+  sanitizeGender,
   validatePassword,
   validateUsername,
   JOIN_BAD_TOKEN,
@@ -17,6 +18,10 @@ import {
   setToken,
   usernameReasonMessage,
 } from "./auth";
+import { genderPickHtml, readPendingGender, writePendingGender } from "./gender-pick";
+import { browserPreviewDeps, fillGenderPreviews } from "./gender-preview";
+import { xianxiaMaleEnabled } from "./gfx/body-pack";
+import { setGdIcon, setGdText, type GdTextTarget } from "./gd-icon";
 
 export type AuthView =
   "login" | "register" | "recovery" | "character" | "claim" | "forgot" | "legacy";
@@ -105,12 +110,62 @@ export function updateAccountDisplay(username: string) {
   if (badge) badge.textContent = username;
 }
 
-function setupPasswordToggle(inputEl: HTMLInputElement, toggleBtn: HTMLButtonElement) {
+/**
+ * Nút mắt hiện / ẩn mật khẩu. `aria-pressed` = mật khẩu đang HIỆN (nút có nhãn "Hiện mật khẩu"): lấy THẲNG từ `inputEl.type` nên không lệch với ô thật, và
+ * đặt ngay lúc nối dây (bản tĩnh ở `index.html` ghi `false`) lẫn sau mỗi lần bấm. Trước đây `aria-pressed` cố định `false` nên trình đọc màn hình luôn đọc "chưa bấm".
+ */
+export function setupPasswordToggle(inputEl: HTMLInputElement, toggleBtn: HTMLButtonElement) {
+  const syncPressed = () =>
+    toggleBtn.setAttribute("aria-pressed", String(inputEl.type !== "password"));
+  syncPressed();
   toggleBtn.addEventListener("click", () => {
     const isPass = inputEl.type === "password";
     inputEl.type = isPass ? "text" : "password";
-    toggleBtn.textContent = isPass ? "🙈" : "👁";
+    setGdIcon(toggleBtn, isPass ? "mat-nham" : "mat");
+    syncPressed();
   });
+}
+
+/** Chữ nghỉ của nút sao chép mã khôi phục (trùng bản tĩnh ở `index.html`). */
+export const COPY_LABEL = "📋 Sao chép";
+
+/** Những thứ nút sao chép cần từ trình duyệt; test thay bằng bản giả. */
+export interface CopyButtonDeps {
+  write: (text: string) => Promise<void>;
+  later: (fn: () => void, ms: number) => unknown;
+}
+
+/**
+ * Nút "Sao chép" mã khôi phục (G3a-3 lát 9, #1830). Chữ nghỉ "📋 Sao chép" LUÔN ghi bằng `setGdText` (cặp emoji cũ / hình `bang-chep` của bảng): lúc nối dây
+ * (thay chữ trần của `index.html`) VÀ mỗi lần trả chữ sau "✓ Đã sao chép". Trước đây mã lưu `textContent` đang có rồi trả lại sau 2 giây: bấm lần hai trong
+ * 2 giây đó là lưu nhầm "✓ Đã sao chép" và nút kẹt chữ ấy; nay chữ nghỉ là HẰNG, và chỉ lượt bấm MỚI NHẤT được trả chữ (lượt cũ hết hạn không cắt ngang
+ * thông báo của lượt mới).
+ */
+export function setupCopyButton(
+  btn: GdTextTarget & { onclick: unknown },
+  getCode: () => string,
+  deps: CopyButtonDeps = {
+    write: (t) => navigator.clipboard.writeText(t),
+    later: (fn, ms) => setTimeout(fn, ms),
+  },
+): void {
+  let luot = 0;
+  const nghi = () => setGdText(btn, COPY_LABEL, "bang-chep");
+  nghi();
+  btn.onclick = async () => {
+    const code = getCode();
+    if (!code) return;
+    const cua = ++luot;
+    try {
+      await deps.write(code);
+      btn.textContent = "✓ Đã sao chép";
+      deps.later(() => {
+        if (cua === luot) nghi();
+      }, 2000);
+    } catch {
+      btn.textContent = "Không thể copy";
+    }
+  };
 }
 
 function extractJoinErrorMessage(err: any): string {
@@ -192,7 +247,31 @@ export async function enterWithToken(
   }
 }
 
+/** Dựng ô chọn Nam / Nữ vào mọi `[data-gender-pick]` (chọn sẵn theo giá trị đang chờ gửi, mặc định nam). */
+function initGenderPicks(): void {
+  const saved = readPendingGender(localStorage);
+  document.querySelectorAll<HTMLElement>("[data-gender-pick]").forEach((el) => {
+    el.insertAdjacentHTML("beforeend", genderPickHtml(el.dataset.genderPick ?? "gender", saved));
+  });
+  // Ảnh xem trước (nit A ở #1786): tải nền, lỗi / thiếu gói thì ô giữ chữ Nam / Nữ (hàm không ném lỗi)
+  void fillGenderPreviews(
+    [...document.querySelectorAll<HTMLElement>(".gender-preview")],
+    xianxiaMaleEnabled(location.search),
+    browserPreviewDeps(),
+  );
+}
+
+/** Ghi lựa chọn đang hiện của một nhóm vào `tg.pendingGender` NGAY trước khi tạo / vào (kể cả mặc định nam): thứ người dùng thấy = thứ gửi đi. */
+function commitPickedGender(groupId: string): void {
+  const checked = document.querySelector<HTMLInputElement>(
+    `#${groupId} input[type="radio"]:checked`,
+  );
+  writePendingGender(localStorage, sanitizeGender(checked?.value));
+}
+
 export async function initAuthUi(callbacks: AuthUiCallbacks): Promise<void> {
+  initGenderPicks();
+
   // 1. Toggle mật khẩu
   const loginPass = $("auth-login-pass") as HTMLInputElement;
   const loginPassToggle = $("auth-login-pass-toggle") as HTMLButtonElement;
@@ -229,6 +308,7 @@ export async function initAuthUi(callbacks: AuthUiCallbacks): Promise<void> {
       if (!raw) return;
       legacyBtn.disabled = true;
       if (legacyErr) legacyErr.textContent = "";
+      commitPickedGender("login-gender");
       try {
         await callbacks.onLegacyAuth(raw);
       } catch (err: any) {
@@ -321,20 +401,7 @@ export async function initAuthUi(callbacks: AuthUiCallbacks): Promise<void> {
   });
 
   // 6. Màn hình Lưu Mã Khôi Phục
-  const copyBtn = $("auth-copy-code-btn") as HTMLButtonElement;
-  copyBtn.onclick = async () => {
-    if (!currentRecoveryCode) return;
-    try {
-      await navigator.clipboard.writeText(currentRecoveryCode);
-      const oldText = copyBtn.textContent;
-      copyBtn.textContent = "✓ Đã sao chép";
-      setTimeout(() => {
-        copyBtn.textContent = oldText;
-      }, 2000);
-    } catch {
-      copyBtn.textContent = "Không thể copy";
-    }
-  };
+  setupCopyButton($("auth-copy-code-btn") as HTMLButtonElement, () => currentRecoveryCode);
 
   const confirmCb = $("auth-recovery-confirm-cb") as HTMLInputElement;
   const continueBtn = $("auth-recovery-continue-btn") as HTMLButtonElement;
@@ -379,6 +446,8 @@ export async function initAuthUi(callbacks: AuthUiCallbacks): Promise<void> {
     }
 
     charBtn.disabled = true;
+    // Ghi TRƯỚC khi tạo: tải lại trang giữa lúc đặt đạo hiệu và lần vào đầu thì lần vào kế vẫn mang giới tính đã chọn
+    commitPickedGender("auth-char-gender");
     try {
       await authClient.createCharacter(token, { name });
       localStorage.setItem("tien-gioi:name", name);

@@ -4,6 +4,8 @@ import {
   HISTORY_MAX,
   RESPAWN_MS,
   calcDuyen,
+  defaultLook,
+  encodeLook,
   expMultOf,
   newSoul,
   stepOf,
@@ -234,6 +236,21 @@ describe("applyRebirth: đầu thai", () => {
     ...over,
   });
 
+  it("ngoại hình theo lớp (mục 81) và kho ngoại trang SỐNG QUA luân hồi: đầu thai không đổi `Player.look`, `save.look`, `Soul.wardrobe`", () => {
+    const t = setup();
+    const look = encodeLook({ ...defaultLook("nam"), skin: 4, hairColor: 7, dyeA: 3 });
+    t.p.look = look;
+    t.c.save = { ...t.c.save, look, lookFreeUsed: true };
+    t.c.soul = { ...t.c.soul, wardrobe: { owned: ["hat_ngoc_quan"] } };
+    kill(t);
+    t.c.soul = creditSoul(t.c.soul, { ...t.c.limbo!, credited: true }, "n");
+    applyRebirth(t.w, "a", t.p, t.c, choice());
+    expect(t.p.look).toBe(look);
+    expect(t.c.save.look).toBe(look);
+    expect(t.c.save.lookFreeUsed).toBe(true);
+    expect(t.c.soul.wardrobe).toEqual({ owned: ["hat_ngoc_quan"] });
+  });
+
   it("không có gì mở khóa: kiếp mới trắng tay ở trấn, hồi sinh đầy máu, Hoàng Tuyền đóng, báo reborn", () => {
     const t = setup();
     kill(t);
@@ -251,6 +268,30 @@ describe("applyRebirth: đầu thai", () => {
     expect(t.sys.some((x) => /luân hồi/.test(x) && /thứ 2/.test(x))).toBe(true);
     // sổ chiêu kiếp mới: ÉP kèm `mastery` rỗng để client bỏ thanh luyện của kiếp cũ (B, #1112): `{}`, không phải vắng trường
     expect(t.skillMsgs.at(-1)!.msg.mastery).toEqual({});
+  });
+
+  it("lựa chọn cuối (#1703 lát 10-E): GỤC cũng gửi `finalChoiceState` (canChoose false) dù đã trả nhiệm vụ cuối ở kiếp này, để client giữ cờ cũ không lệch; lựa chọn đã có thì vẫn báo", () => {
+    const t = setup();
+    t.c.quests.done.push("thien_mon_ha_chan_tuong");
+    t.c.soul = { ...t.c.soul, finalChoice: { choice: "mo_ra", kiep: 1, at: "t" } };
+    kill(t);
+    expect(t.c.quests.done).toEqual([]); // beginLimbo xoá sổ nhiệm vụ
+    expect(t.finalChoiceStates).toEqual([{ sid: "a", msg: { choice: "mo_ra", canChoose: false } }]);
+  });
+
+  it("lựa chọn cuối (#1703 lát 10-E): sau đầu thai luôn gửi `finalChoiceState` với canChoose = false (sổ nhiệm vụ dựng lại rỗng) và giữ lựa chọn của chân linh; client đang giữ `canChoose = true` cũ nhờ vậy đóng hộp chọn", () => {
+    const t = setup();
+    t.c.quests.done.push("thien_mon_ha_chan_tuong"); // đã trả nhiệm vụ cuối ở kiếp này, chưa chọn: canChoose đang true
+    kill(t);
+    t.c.soul = creditSoul(t.c.soul, { ...t.c.limbo!, credited: true }, "n");
+    applyRebirth(t.w, "a", t.p, t.c, choice());
+    expect(t.c.quests.done).toEqual([]);
+    // hai tin: một lúc gục (`beginLimbo`), một lúc đầu thai; tin SAU CÙNG (đầu thai) luôn có, canChoose false
+    expect(t.finalChoiceStates).toHaveLength(2);
+    expect(t.finalChoiceStates.at(-1)).toEqual({
+      sid: "a",
+      msg: { choice: null, canChoose: false },
+    });
   });
 
   it("Lễ Mạnh Bà, Ký vật, Kim nang, xuất thân: túi có quà + đồ giữ lại, Linh thạch tối đa theo trần, hệ số xuất thân", () => {

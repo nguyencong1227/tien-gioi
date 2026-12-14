@@ -1,26 +1,56 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, process, Buffer */
+/* global console, process, Buffer */
 // Kiểm HUY HIỆU TRẠNG THÁI CÓ HẠI TRÊN ĐẦU QUÁI (M7.7 bước 3b, #508) trong Chrome THẬT (`?skills=mock`, không cần máy chủ): đặt quái giả vào state với `fx` (mặt nạ bit
 // `Monster.fx` của máy chủ, #559) rồi đo ĐIỂM ẢNH THẬT của canvas (snapshotArea) tại đúng chỗ mong đợi (trên đầu quái, mỗi chấm đúng màu của trạng thái):
 //  - fx = 0: không chấm, không Graphics hiện; fx bật bit nào thì có đúng chấm đó (số chấm + tên) và đúng MÀU ở đúng VỊ TRÍ (cân giữa, cách đều, trên thanh máu);
 //  - sáu bit cùng lúc: sáu màu khác nhau, đều thấy; tắt về 0 thì hết sạch điểm ảnh chấm; trùm có hàng chấm cao hơn quái thường (tránh đè tên trùm);
 //  - bật / tắt 30 lần không tạo thêm Graphics (không rò); `fx` rác (NaN, chuỗi, bit lạ, âm) không chấm, không lỗi JS.
-// Có thể chụp ảnh: `--shots <thư mục>`. Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn.
-//   node client/scripts/check-monster-status.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shots /tmp/tg-b-shots]
+// Có thể chụp ảnh: `--shots <thư mục>`. Phục vụ `client/dist` bằng máy chủ tĩnh của script (nightly #1458, lô 21: không còn dựng Vite): chạy `npm run build -w client` trước.
+//   node client/scripts/check-monster-status.mjs [--shots /tmp/tg-b-shots] [--slow-frame <ms>]
+// Chờ THEO ĐIỀU KIỆN (không `sleep` cố định): chờ cảnh / quái sẵn sàng bằng `waitUntilTrue`, chờ N KHUNG HÌNH của trang (`frames(n)`) thay đoán giờ; `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả lập runner khung chậm.
 import fs from "node:fs";
-import os from "node:os";
+import http from "node:http";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-import { resolveClientUrl } from "./client-url.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const __filename = fileURLToPath(import.meta.url);
+const DIST = path.join(path.resolve(path.dirname(__filename), "../.."), "client/dist");
 const argOf = (name, dflt) => {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
 };
-const BASE_URL = await resolveClientUrl(argOf("--url", ""));
+if (!fs.existsSync(path.join(DIST, "index.html")))
+  throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
+const MIMES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+};
+const server = http.createServer((req, res) => {
+  const urlPath = req.url.split("?")[0];
+  let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
+  if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
+  try {
+    res.writeHead(200, {
+      "Content-Type": MIMES[path.extname(filePath)] || "application/octet-stream",
+    });
+    res.end(fs.readFileSync(filePath));
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+});
+const HTTP_PORT = await freePort();
+await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
+const BASE_URL = `http://127.0.0.1:${HTTP_PORT}`;
 const SHOTS = argOf("--shots", "");
 /** Bit -> [tên, màu 0xRRGGBB] (khớp `STATUS_BIT` và `PIP_STYLE`) */
 const BITS = [
@@ -32,41 +62,15 @@ const BITS = [
   [32, "Choáng", [255, 255, 255]],
 ];
 const PIP_STEP = 11;
-const CDP_PORT = await freePort();
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-monster-status-"));
-const chrome = spawn(
-  "google-chrome",
-  [
-    "--headless=new",
-    "--no-sandbox",
-    ...getChromeGpuFlags(),
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpDir}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+let launched = null;
 let failures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
   if (!ok) failures++;
 };
 try {
-  let targets = [];
-  for (let k = 0; k < 40; k++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-      if (res.ok) {
-        targets = await res.json();
-        break;
-      }
-    } catch {
-      await sleep(150);
-    }
-  }
-  const page = targets.find((t) => t.type === "page");
-  if (!page) throw new Error("Không tìm thấy Chrome page target.");
-  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  launched = await launchChrome({ name: "monster-status", extraArgs: [] });
+  const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
   await new Promise((res, rej) => {
     ws.onopen = res;
     ws.onerror = rej;
@@ -98,10 +102,15 @@ try {
     return r.result?.result?.value;
   };
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
+  /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+  const frames = (n) =>
+    evalJs(
+      `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+    );
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}`,
+    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}${slowFrameSource(slowFrameMs())}`,
   });
   await send("Emulation.setDeviceMetricsOverride", {
     width: 1280,
@@ -110,21 +119,25 @@ try {
     mobile: false,
   });
   await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=2&debug=1` });
-  for (let k = 0; k < 50; k++) {
-    await sleep(300);
-    if (
-      await evalJs(
-        "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__scene.state?.monsters)",
-      )
-    )
-      break;
-  }
-  await sleep(1200);
+  check(
+    await waitUntilTrue(
+      async () =>
+        Boolean(
+          await evalJs(
+            "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__scene.state?.monsters)",
+          ),
+        ),
+      60000,
+      100,
+    ),
+    "cảnh mock sẵn sàng (người chơi + state quái)",
+  );
+  await frames(10);
   // Chế độ mock không chạy đối chiếu: đặt người chơi giữa trấn, camera nhìn vào đó và đứng yên
   await evalJs(`(() => { const sc = window.__scene, me = sc.me(), t = sc.map.townPx;
     me.x = t.x; me.y = t.y; sc.predX = me.x; sc.predY = me.y; sc.pending.length = 0;
     sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(me.x, me.y); return 1; })()`);
-  await sleep(600);
+  await frames(8);
 
   /** Chạy `js` trong trang rồi chụp ở khung hình KẾ TIẾP vào window[name]; trả camera + vị trí gốc quái `id` đúng khung đó */
   const act = (js, name, id = "m1") =>
@@ -166,7 +179,16 @@ try {
 
   // Hôi Lang (bán kính 13) ở bên phải người chơi; trùm Xích Mãng (bán kính 24) ở bên trái
   await act(`${addMon("m1", "lang", 140, -40)}; ${addMon("boss", "mang", -160, -40)}`, "base0");
-  await sleep(300);
+  // thực thể quái dựng ở khung hình kế tiếp: chờ cả hai có mặt rồi cho vài khung để thanh / bóng dựng xong
+  await waitUntilTrue(
+    async () =>
+      Boolean(
+        await evalJs("window.__scene.monsters.has('m1') && window.__scene.monsters.has('boss')"),
+      ),
+    30000,
+    50,
+  );
+  await frames(6);
   const info0 = await act("0", "base");
   check(
     info0.pips && info0.pips.n === 0 && !info0.pips.visible,
@@ -262,16 +284,21 @@ try {
 
   // chỉ vẽ lại khi mặt nạ ĐỔI: giữ nguyên fx qua ~30 khung hình thì số lần vẽ không tăng
   await evalJs("window.__scene.state.monsters.get('m1').fx = 5; 0");
-  await sleep(250);
+  await waitUntilTrue(
+    async () => ((await J("window.__scene.monsterPips('m1')")).draws ?? 0) >= 1,
+    15000,
+    50,
+  );
+  await frames(8);
   const d0 = (await J("window.__scene.monsterPips('m1')")).draws;
-  await sleep(500);
+  await frames(30);
   const d1 = (await J("window.__scene.monsterPips('m1')")).draws;
   check(
     d1 === d0 && d0 >= 1,
     `giữ nguyên fx qua ~30 khung hình: không vẽ lại (số lần vẽ ${d0} -> ${d1})`,
   );
   await evalJs("window.__scene.state.monsters.get('m1').fx = 0; 0");
-  await sleep(150);
+  await frames(6);
 
   // không rò: bật / tắt 30 lần, số Graphics con của quái giữ nguyên
   const g0 = await evalJs(
@@ -280,7 +307,7 @@ try {
   await evalJs(
     `new Promise((res) => { const sc = window.__scene; let i = 0; const iv = setInterval(() => { sc.state.monsters.get('m1').fx = (i++ % 2) ? 0 : 1 + (i % 63); if (i >= 30) { clearInterval(iv); sc.state.monsters.get('m1').fx = 0; res(1); } }, 40); })`,
   );
-  await sleep(200);
+  await frames(8);
   const g1 = await evalJs(
     "window.__scene.monsters.get('m1').root.list.filter((o) => o.type === 'Graphics').length",
   );
@@ -300,13 +327,18 @@ try {
     "{}",
   ]) {
     await evalJs(`window.__scene.state.monsters.get('m1').fx = ${bad}; 0`);
-    await sleep(120);
+    await frames(8); // kiểm PHỦ ĐỊNH: cho cảnh xử lý ít nhất vài khung rồi mới khẳng định KHÔNG chấm
     const p = await J("window.__scene.monsterPips('m1')");
     check(p.n === 0 && !p.visible, `fx rác (${bad}): không chấm`);
   }
   // bit lạ | 2: bit lạ lẫn bit thật => chỉ bit thật
   await evalJs(`window.__scene.state.monsters.get('m1').fx = ${UNKNOWN_BIT} | 2; 0`);
-  await sleep(120);
+  await waitUntilTrue(
+    async () => (await J("window.__scene.monsterPips('m1')")).text === "Độc",
+    15000,
+    50,
+  );
+  await frames(4); // cho cảnh đứng yên rồi mới đọc (không có chấm thứ hai nào thò ra sau đó)
   const mixed = await J("window.__scene.monsterPips('m1')");
   check(
     mixed.n === 1 && mixed.text === "Độc",
@@ -314,7 +346,7 @@ try {
   );
   // 64 = `weaken` (mục 51) là bit THẬT: chấm "Suy Yếu" (cùng 2 = Độc cho ca trộn)
   await evalJs("window.__scene.state.monsters.get('m1').fx = 64 | 2; 0");
-  await sleep(120);
+  await waitUntilTrue(async () => (await J("window.__scene.monsterPips('m1')")).n === 2, 15000, 50);
   const weak = await J("window.__scene.monsterPips('m1')");
   check(
     weak.n === 2 && weak.text === "Độc, Suy Yếu",
@@ -322,7 +354,11 @@ try {
   );
   // quái rời state: không lỗi
   await evalJs("window.__scene.state.monsters.delete('m1'); 0");
-  await sleep(200);
+  await waitUntilTrue(
+    async () => (await evalJs("window.__scene.monsterPips('m1')")) === null,
+    15000,
+    50,
+  );
   check(
     (await evalJs("window.__scene.monsterPips('m1')")) === null,
     "quái rời state: entity dọn, không lỗi",
@@ -334,14 +370,8 @@ try {
   console.error(err);
   failures++;
 } finally {
-  const exited = new Promise((res) => chrome.once("exit", res));
-  chrome.kill();
-  await Promise.race([exited, sleep(3000)]);
-  try {
-    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  } catch {
-    /* bỏ qua */
-  }
+  await launched?.close();
+  server.close();
 }
 console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
 process.exit(failures === 0 ? 0 : 1);

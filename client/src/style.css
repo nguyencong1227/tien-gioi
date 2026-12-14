@@ -138,6 +138,24 @@ body:has(#login:not([hidden])) {
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* Khung thấp (điện thoại nằm ngang 844x390 / 667x375, bàn phím ảo đang mở): bỏ ấn "Tiên" + câu khẩu hiệu và thu tiêu đề + đệm, để ô giới tính và nút
+ * "Nhập thế" lọt khung mà không phải cuộn trong tấm đăng nhập (trước khi có ô giới tính nút nằm trọn khung, sau đó tụt khỏi mép dưới tấm). */
+@media (max-height: 460px) {
+  #login {
+    padding: 12px 20px 10px;
+  }
+  #login .seal,
+  #login .sub {
+    display: none;
+  }
+  #login h1 {
+    margin: 0 0 2px;
+    font-size: 26px;
+  }
+  #login .login-legal {
+    margin-top: 8px;
+  }
+}
 
 /* Các trường và nút chuyên dụng cho hệ thống tài khoản */
 .auth-view h3 {
@@ -176,6 +194,66 @@ body:has(#login:not([hidden])) {
 }
 .auth-pass-toggle:hover {
   opacity: 1;
+}
+/* Chọn giới tính lúc tạo nhân vật (NV-02): hai ô to >= 44 px, ô đang chọn tô đỏ như nút chính */
+.gender-pick {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.gender-pick legend {
+  width: 100%;
+  padding: 0 0 6px;
+  font-size: var(--fs-13);
+  line-height: 1.4;
+  opacity: 0.85;
+  text-align: left;
+}
+.gender-pick:has(legend) {
+  flex-wrap: wrap;
+}
+#login .gender-opt {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  /* chừa sẵn chỗ ảnh xem trước (khung cao nhất 52 px + 2 px viền): ảnh tải xong khỏi đẩy nút "Nhập thế" xuống 10 px đúng lúc người chơi sắp bấm */
+  min-height: 54px;
+  border: 1px solid #b9a77e;
+  border-radius: 6px;
+  background: #fffaf0;
+  cursor: pointer;
+}
+/* Ảnh xem trước thân Nam / Nữ (cắt từ atlas, cỡ thật 1:1, điểm ảnh vuông); ẩn tới khi gói về, thiếu gói thì ô chỉ còn chữ */
+.gender-preview {
+  display: inline-block;
+  flex: none;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.gender-preview[hidden] {
+  display: none;
+}
+#login .gender-opt input {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--red);
+}
+#login .gender-opt:has(input:checked) {
+  background: var(--red);
+  border-color: var(--red);
+  color: #f6e7c4;
+  font-weight: 700;
+}
+#login .gender-opt:has(input:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
 }
 .auth-btn-primary {
   width: 100%;
@@ -615,6 +693,19 @@ body.reduced-motion .st-badge.urgent {
   }
 }
 
+/* Nút "Cánh cửa" (lựa chọn cuối của truyện, #1749) HIỆN: menu thành 9 nút. 4 + 4 + 1 lẻ trông như thiếu nút, nên ở màn hẹp xếp 3 + 3 + 3 (hộp rộng ~148 px). Điện thoại NGANG thấp (<= 340 px cao, vd 568x320):
+   ba hàng cao 144 px làm nút thứ chín chạm đáy khung, nên xếp 5 + 4 (hai hàng, hộp rộng ~244 px; ở khung ngang chỗ bên trái hộp trống nên không chồng bảng nào). Đặt SAU hai quy tắc `body.social-on` cùng độ ưu tiên. */
+@media (max-width: 669px) {
+  body.final-choice-on .hud-menu-items {
+    max-width: min(152px, calc(100vw - 20px));
+  }
+}
+@media (max-width: 669px) and (max-height: 340px) {
+  body.final-choice-on .hud-menu-items {
+    max-width: min(248px, calc(100vw - 20px));
+  }
+}
+
 /* Cột trái HUD: chứa HUD, tổ đội, nhiệm vụ dạng flex không đè nhau (#91) */
 #hud-col-left {
   position: fixed;
@@ -736,6 +827,12 @@ html[data-input="touch"] .qt-head {
   opacity: 0.7;
 }
 .qt-hint[hidden] {
+  display: none;
+}
+/* Động từ chạm / nhấp trong chữ TĨNH của index.html: cảm ứng thấy "Chạm", còn lại (chuột, bàn phím) thấy "Nhấp" (`data-input` do display.ts đặt lên <html>; chữ động đi qua `tapVerb` ở dialog-opt.ts).
+   Khối ẩn bằng display: none nên không vào cây truy cập (trình đọc màn hình chỉ đọc một từ). */
+html[data-input="touch"] .tap-m,
+html:not([data-input="touch"]) .tap-t {
   display: none;
 }
 #quest-tracker-list {
@@ -929,12 +1026,12 @@ html[data-input="touch"] .mm-foot small {
   border-bottom: 1px solid var(--line);
   padding-bottom: 6px;
 }
-/* Chân dung NPC (ảnh AI 1:1, npc-portrait.ts): chỉ hiện khi ảnh đã tải xong; nhỏ hơn ở điện thoại ngang thấp để hộp thoại không cao thêm nhiều */
+/* Chân dung NPC (ảnh vuông 1:1: ảnh AI hoặc chân dung Xianxia CC0 128 px, 64 px CSS = 1:1 ở màn mật độ 2; npc-portrait.ts): chỉ hiện khi ảnh đã tải xong; nhỏ hơn ở điện thoại ngang thấp để hộp thoại không cao thêm nhiều */
 .dlg-head > .dlg-npc-art {
   display: block;
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
   margin-right: 10px;
   object-fit: cover;
   border-radius: 8px;
@@ -951,8 +1048,8 @@ html[data-input="touch"] .mm-foot small {
 }
 @media (max-height: 420px) {
   .dlg-head > .dlg-npc-art {
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     margin-right: 8px;
   }
 }
@@ -961,7 +1058,10 @@ html[data-input="touch"] .mm-foot small {
   color: #ffe08a;
   letter-spacing: 0.05em;
 }
+/* inline-block (KHÔNG nowrap): chữ chức danh ("Trưởng trấn") không bị ngắt đôi giữa hai dòng khi tên dài + chân dung chiếm hết chỗ ở điện thoại 390 px (chơi thử người mới 06/12: "Trưởng" ở dòng tên, "trấn" rớt xuống dòng dưới, mỗi mảnh một nền); hết chỗ thì cả thẻ xuống dòng dưới tên.
+   Không đặt nowrap: ở 320 px thẻ dài nhất có chân dung ("Trạm trưởng Vọng Sương", 184 px) tràn đè nút Đóng 28 px (đo A / B ở #1896); chỉ inline-block thì thẻ tự gói chữ TRONG khối (2 dòng, 156 px) và không tràn. */
 .dlg-badge {
+  display: inline-block;
   font-size: var(--fs-11);
   margin-left: 8px;
   padding: 2px 7px;
@@ -1199,6 +1299,11 @@ html[data-input="touch"] .mm-foot small {
     --sheet-w: min(92vw, 840px);
   }
 }
+/* Điện thoại XOAY NGANG: ngăn kéo mặc định rộng min(560px, 64%) = 540 px (`sheet.css`), nhưng TÁM nút bản đồ (mục 75 đợt 2) cùng MỘT hàng chỉ còn ~58 px mỗi nút nên 'Hắc Phong Cốc' / 'Âm Sương Trạch' xuống hai dòng
+   (nút cao 58 px, hàng lệch, `check-map-zoom.mjs` đỏ). Bản đồ lớn là bảng cần cả bề ngang (chiều cao mới là thứ quý): ngăn kéo rộng min(780px, 94%) ~ 90 px mỗi nút. Chỉ bản đồ lớn, các bảng khác giữ nguyên. */
+html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-card) {
+  width: min(780px, 94%);
+}
 /* Thẻ minh hoạ của bản đồ ĐANG XEM ở đầu bảng (ảnh AI 3:2, map-card.ts): ẩn cho tới khi ảnh tải xong, bản đồ chưa có thẻ thì không chỗ trống.
    Điện thoại ngang thấp (bản đồ cần từng điểm ảnh chiều cao) thì bỏ hẳn. */
 #map-modal .inv-head > div {
@@ -1272,8 +1377,9 @@ html[data-input="touch"] .mm-foot small {
   opacity: 0.85;
   color: #a8ff78;
 }
-/* Điện thoại ngang / cửa sổ thấp: sơ đồ thành MỘT HÀNG nút (Bắc -> Nam theo thứ tự), bỏ nhãn cổng (có trong chú giải của nút) để không chiếm chiều cao */
-@media (max-height: 520px) {
+/* Sơ đồ GỌN (điện thoại, máy tính bảng cảm ứng, cửa sổ hẹp / thấp): sáu bản đồ (mục 75) xếp DỌC kèm nhãn cổng cao ~390 px đẩy bản đồ lớn xuống dưới màn hình (đo 26/11: ở 390 x 844 khung vẽ bắt đầu y 580, ở 1280 x 720
+   cảm ứng gần ra ngoài màn), nên ở các khung này sơ đồ thành các HÀNG nút (Bắc -> Nam theo thứ tự), bỏ nhãn cổng (có trên bản đồ và trong chú giải); máy có chuột + rộng >= 900 px giữ cột trái bên dưới. */
+@media (max-height: 520px), (max-width: 899px), (pointer: coarse) {
   .map-graph {
     display: flex;
     flex-wrap: wrap;
@@ -1282,10 +1388,40 @@ html[data-input="touch"] .mm-foot small {
   .mg-edge {
     display: none;
   }
-  /* Bốn bản đồ (M7.5): nút bỏ bề rộng tối thiểu 120 px + lề bớt để cả hàng vẫn nằm trên MỘT dòng ở 844 x 390 (trước đó dòng hai chiếm thêm ~50 px chiều cao quý của bản đồ) */
   .map-graph .mg-node {
+    flex: 1 1 28%;
     min-width: 0;
-    padding: 4px 8px;
+    padding: 4px 6px;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+  }
+  /* Nhãn 'đang đứng' làm nút cao hơn nút khác (hàng lệch): ở sơ đồ gọn ẩn chữ, thay bằng gạch xanh dưới nút (cùng màu nhãn); aria-current='location' vẫn báo cho trình đọc màn hình */
+  .map-graph .mg-node small {
+    display: none;
+  }
+  .map-graph .mg-node[aria-current="location"] {
+    border-bottom: 3px solid #9ae59a;
+  }
+}
+/* Điện thoại ngang / cửa sổ thấp: cả tám nút trên MỘT hàng (không xuống dòng; không chiếm thêm chiều cao của bản đồ) */
+@media (max-height: 520px) {
+  .map-graph {
+    flex-wrap: nowrap;
+    gap: 4px;
+    align-items: stretch;
+    /* chữ 14 px (sàn điện thoại) làm tổng chiều rộng nội dung của MƯỜI nút (nowrap) vượt khung: ép bằng khung, nút co lại + dấu ba chấm */
+    width: 100%;
+    max-width: 100%;
+  }
+  /* MƯỜI nút (đợt 3, #1703) trên 844 px: tên dài ("Thiên Môn Hạ", "Âm Sương Trạch") xuống hai dòng làm hàng cao 58 px và lệch y; giữ MỘT dòng, chữ nhỏ hơn, cắt bằng dấu ba chấm (văn bản đầy đủ vẫn trong DOM cho trình đọc màn hình; thêm `title` ở `WorldScene`) */
+  .map-graph .mg-node {
+    flex: 1 1 0;
+    padding: 4px 2px;
+    /* KHÔNG đặt px cứng: sàn 14 px của điện thoại (text-scale.css) chỉ áp qua --fs-N; `check-text-size` đỏ khi 10px (nightly 1/12) */
+    font-size: var(--fs-11);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 .map-legend[hidden] {
@@ -1313,6 +1449,30 @@ html[data-input="touch"] .mm-foot small {
   }
   .map-graph .mg-node {
     min-width: 0;
+  }
+}
+/* (A, đăng ký Kiếm Trạch + Thiên Môn Hạ, #1703: MƯỜI nút thay vì tám, cột dọc có nhãn cao thêm ~128 px nên ngưỡng 'thấp' nâng 680 -> 820 px: `e2e:chuot-thap` đỏ ở 1280x720 / 1366x768 với ngưỡng cũ.)
+   Máy tính, cửa sổ THẤP (<= 820 px; trước là 680 với tám nút): TÁM nút bản đồ (mục 75 đợt 2) xếp CỘT dọc (mỗi nút một hàng lưới nội tuyến `gridRow` lẻ, nhãn cổng ở hàng chẵn) cao hơn phần nhìn thấy của bảng, bảng tự cuộn và nút cuối bị CẮT
+   (nightly 30/11, `check-chuot-thap.mjs` đỏ ở 1366x625, 1280x577, 900x577, 1280x500: bảng cuộn thêm 29-103 px). Ở khung thấp: HAI cột nút xếp bằng flex (bỏ `gridRow` nội tuyến như sơ đồ gọn của điện thoại), bỏ nhãn cổng (có trên
+   bản đồ và trong chú giải), cột trái rộng hơn. Từ 681 px trở lên giữ cột dọc có nhãn. */
+@media (pointer: fine) and (min-width: 900px) and (max-height: 820px) {
+  .map-body {
+    grid-template-columns: minmax(200px, 232px) minmax(0, 1fr);
+  }
+  .map-graph {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mg-edge {
+    display: none;
+  }
+  .map-graph .mg-node {
+    flex: 1 1 42%;
+    min-width: 0;
+    padding: 4px 6px;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
   }
 }
 .map-legend-toggle {
@@ -1699,6 +1859,11 @@ html[data-input="touch"] .mm-foot small {
     outline: 2px solid #ffe08a;
     outline-offset: 2px;
   }
+  /* Nút lựa chọn của hộp thoại nằm trong `.dlg-scroll` (`overflow-y: auto`, không đệm) và đầy bề ngang: quầng 2 px cách 2 px nhô ra 4 px nên bị cắt ở hai cạnh bên (và cạnh trên / dưới
+     khi nút sát mép vùng cuộn). Vẽ quầng BÊN TRONG viền (-4 px: chiếm từ 2 đến 4 px phía trong, nút đệm 9 / 14 px nên không chạm chữ) để luôn nằm trọn trong vùng cuộn. `check-dialog-focus.mjs` đo. */
+  .dlg-opt-btn:focus-visible {
+    outline-offset: -4px;
+  }
 }
 
 /* Chip phím trong nút chữ (lời mời, rời bí cảnh, đầu hàng: "Nhận Y" / "Từ chối X"): chỉ máy tính, cảm ứng ẩn */
@@ -1894,6 +2059,19 @@ html[data-input="touch"] .mm-foot small {
   }
   .sk.slot .keycap {
     top: 2px;
+  }
+}
+/* MÁY TÍNH, đủ cao: hàng ô chiêu (#skill-slots: bốn ô 58 px + khe 8 = 256 px, dính mép phải, ngay TRÊN cụm nút kỹ năng) có đáy cách đáy màn 14 + 156 + 10 = 180 px, đỉnh
+   238 px, và kéo sang trái tới 270 px tính từ mép phải, nên đè lên cột nút ngữ cảnh (cách mép phải 168 px). Đo ở 1280 x 720 khi đứng cạnh NPC (chơi thử người mới 06/12):
+   nút Nói chuyện (đáy +144 .. +210) che nửa hai ô L / U (1584 + 968 px2), nút cổng (+220 .. +286) chạm mép trên hai ô đó (144 + 88 px2). Nâng HAI nút này lên TRÊN hàng
+   ô chiêu, cách 8 px (đáy 246 = 238 + 8; cổng +322 = 246 + 76, cùng bước 66 + 10 của cột). Nút nhặt (+68 .. +134) nằm DƯỚI hàng nên giữ. Cửa sổ thấp (< 620 px)
+   giữ vị trí cũ: nút cổng ở +322 sẽ chạm thanh nút phía trên bản đồ nhỏ. Máy cảm ứng (data-input="touch") có bố cục riêng nên không dính. */
+@media (pointer: fine) and (min-width: 641px) and (min-height: 620px) {
+  html:not([data-input="touch"]) #btn-talk {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 246px);
+  }
+  html:not([data-input="touch"]) #btn-portal {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 322px);
   }
 }
 
@@ -2138,6 +2316,16 @@ html[data-input="touch"] #skill-slots .sk.slot .keycap {
   #skills-modal.sk-has-filter .skills-hint {
     display: none;
   }
+  /* Màn ngang thấp (844x390): tiêu đề tấm không còn co (flex-shrink 0, 23/11) lấy mất 7 px của danh sách (174 -> 167 px) nên 4 nút ô của chiêu vừa mở bị cắt mép dưới
+     (check-skills-panel đỏ ở khung mobile-l từ 1808279d). Bỏ khoảng cách dưới thanh lọc trả lại 8 px. */
+  #skills-modal.sk-has-filter .sk-filter {
+    margin-bottom: 0;
+  }
+  /* Mở Lọc ở màn thấp (568x320: ô tìm + bốn ô chọn + ô tích dài 365 px trong tấm cao 320): danh sách là con flex cuộn riêng nên co về 0 px, người chơi mất kết quả dù tấm cuộn được
+     (B quét 06/12, A đo lại). Giữ tối thiểu HAI hàng (100 px): tấm cuộn tới danh sách, hàng đầu còn ló ngay lúc mở Lọc báo "kết quả ở dưới". Chỉ khi nút Lọc đang mở (aria-expanded). */
+  #skills-modal:has(#skills-filter-toggle[aria-expanded="true"]) .skills-list {
+    min-height: 100px;
+  }
 }
 /* Phẩm (Hoàng / Huyền / Địa / Thiên): nhãn nhỏ cạnh tên; màu CHỈ là phụ, chữ vẫn nói phẩm gì (không dựa vào màu) */
 .sk-grade {
@@ -2341,6 +2529,18 @@ html[data-input="touch"] #skill-slots .sk.slot .keycap {
   align-items: flex-end;
   gap: 4px;
   pointer-events: none;
+}
+/* MÁY TÍNH, đủ cao: `#gain-feed` neo đáy 14 + 168 = 182 px, tức NGAY trong dải của hàng ô chiêu (đáy 180, đỉnh 238 px, bốn ô L U I O dính mép phải): mỗi thông báo nhận đồ / tu vi (2,8 s,
+   mỗi lần hạ quái) che ô U / I / O (đo 06/12 ở 1280 x 720: "+1 Hồi Huyết Đan" chồng 325 + 1450 + 1450 px2; xếp chồng nhiều dòng thì che cả hàng). Nâng lên TRÊN hàng ô chiêu, cách 10 px (đáy
+   14 + 234 = 248 px = đỉnh hàng 238 + 10). Cửa sổ thấp (< 620 px) giữ chỗ cũ (dòng thứ năm sẽ chạm thanh nút phía trên bản đồ nhỏ). Cảm ứng (data-input="touch") có bố cục riêng nên không dính. */
+@media (pointer: fine) and (min-width: 641px) and (min-height: 620px) {
+  html:not([data-input="touch"]) #gain-feed {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 234px);
+    /* Sau khi nâng lên, cột thông báo nằm CÙNG dải dọc với hai nút Nói / Cổng (#1895: đáy +246 / +322 px, cách mép phải 168 px, rộng 66): thông báo canh phải dài hơn 168 px
+       (tên đồ >= 17 ký tự, 64 / 236 món; đo 06/12 ở 1280 / 1366 / 1920: "+1 Thương Hồi Linh Đan" rộng 186 px) tràn 18 px qua mép phải của nút. Trần 160 = 168 - khe 8
+       (cả hai neo cùng lề phải nên khe giữ nguyên ở mọi cỡ); tên dài tự xuống dòng thay vì cắt (vẫn đọc được đủ tên). */
+    max-width: 160px;
+  }
 }
 .gain-item {
   display: inline-flex;
@@ -2666,7 +2866,9 @@ html[data-form="phone"][data-orient="portrait"] .inv-slot .slot-icon {
 
 #toast {
   position: fixed;
-  z-index: 15;
+  /* 20: TRÊN thanh máu trùm (18), banner trùm thế giới và HUD phục kích (19), dưới mọi bảng / hộp thoại (>= 22). Ở điện thoại ngang thanh trùm nằm 8-109 px còn dòng báo ở 16 % chiều cao
+     (55-100 px) nên nằm TRỌN dưới thanh: suốt trận đánh trùm mọi thông báo (nhặt đồ, lỗi) biến mất (đo 65 / 65 điểm bị che ở 568x320 và 844x390). Dòng báo không chặn chạm. */
+  z-index: 20;
   top: 16%;
   left: 50%;
   transform: translateX(-50%);
@@ -2689,6 +2891,15 @@ html[data-form="phone"][data-orient="portrait"] .inv-slot .slot-icon {
 }
 #toast p.bad {
   color: #ff9b8e;
+}
+/* Dòng báo phải nằm TRÊN bảng bí cảnh (`.dungeon-hud` z-index 22) và bảng quyết đấu (`.duel-hud` z-index 80): ở điện thoại dọc hai bảng chiếm cột trái đúng chỗ dòng báo hiện (16 % chiều cao)
+   và có z-index cao hơn #toast (15), nên che 20-70 % dòng "Túi đồ đã đầy" / lỗi / thưởng (B đo 06/12: 42 / 42 điểm mẫu chồng bị che ở 390x844). Tin chớp 3 s và `pointer-events: none` nên chồng lên bảng
+   không chặn chạm. Chỉ nâng trong hai chế độ này; dấu vết khác (túi đồ z 14, hộp thoại 25, màn kết quả 42 / 100) vẫn che dòng báo như cũ. `check-dhud-thu-gon.mjs` / `check-duel-hud-ngang.mjs` đo. */
+body.in-dungeon #toast {
+  z-index: 23;
+}
+body.in-duel #toast {
+  z-index: 81;
 }
 @keyframes fade {
   0%,
@@ -2737,11 +2948,20 @@ html[data-form="phone"][data-orient="portrait"] .inv-slot .slot-icon {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
+/* Gợi ý phím (máy tính). Dòng dài 878 px neo mép phải (`right: 12px`) nằm ĐÈ LÊN bản đồ nhỏ (rộng 122 px, đo 06/12 ở 1280 / 1366 / 1920 / 1024: 122 x 15 = 1800 px2 ở MỌI cỡ, mất "... M bản đồ · E cài đặt · Enter chat"),
+   và từ ~1160 px trở xuống còn bị cột HUD trái (rộng 260) che đầu dòng ("WASD / mũi tên đi ..."). Nay nằm trong KHOẢNG GIỮA hai khối (khe 12 px mỗi bên) và tự xuống dòng khi hẹp; ẩn hẳn ở <= 760 px và trên cảm ứng (có sẵn).
+   #help là NÚT (bấm mở chỉ dẫn, có tooltip): KHÔNG đặt `left` (hộp `position: fixed` sẽ giãn kín khoảng giữa, thêm ~620 px vùng trống bấm được ở 1920 px; A bắt ở review #1911). Chỉ neo `right` + trần `max-width` để hộp co theo chữ. */
 #help {
   position: fixed;
   z-index: 4;
   top: 10px;
-  right: 12px;
+  right: calc(max(10px, env(safe-area-inset-right)) + 134px); /* lề 10 + bản đồ nhỏ 122 + khe 12 */
+  /* trần = màn hình - (lề 10 + cột HUD trái 260 + khe 12) - (lề 10 + bản đồ nhỏ 122 + khe 12): hộp co theo chữ, xuống dòng khi dài hơn trần */
+  max-width: calc(
+    100vw - max(10px, env(safe-area-inset-left)) - 272px - max(10px, env(safe-area-inset-right)) -
+      134px
+  );
+  text-align: right;
   font-size: var(--fs-11);
   opacity: 0.6;
   text-shadow: 0 1px 2px #000;
@@ -3262,6 +3482,7 @@ body.low-fx #btn-talk {
 .keys-change:focus-visible,
 #keys-reset:focus-visible,
 #set-open-keys:focus-visible,
+#set-open-guide:focus-visible,
 #newbie-btn-keys:focus-visible {
   outline: 2px solid #ffe08a;
   outline-offset: 2px;
@@ -3276,9 +3497,11 @@ body.low-fx #btn-talk {
   font-size: var(--fs-13);
   color: #d1d5db;
 }
-/* Cảm ứng không có bàn phím: ẩn dòng mở màn Phím tắt trong Cài đặt và nút "Xem tất cả phím tắt" ở bảng chỉ dẫn (không đổi hành vi điện thoại) */
+/* Cảm ứng không có bàn phím / chuột: ẩn dòng mở màn Phím tắt trong Cài đặt, nút "Xem tất cả phím tắt" ở bảng chỉ dẫn và ô "Ưu tiên mục tiêu hơn chuột" (con trỏ hợp lệ chỉ là
+   chuột thật, `aim-order.ts`: chạm / bút không bao giờ là ứng viên, nên ô này không có tác dụng trên điện thoại; giá trị đã lưu vẫn giữ, hành vi không đổi). Chơi thử người mới 06/12. */
 html[data-input="touch"] #set-keys-row,
-html[data-input="touch"] #newbie-btn-keys {
+html[data-input="touch"] #newbie-btn-keys,
+html[data-input="touch"] #set-prefer-row {
   display: none;
 }
 .newbie-footer {
@@ -3561,6 +3784,11 @@ html[data-input="touch"] #newbie-btn-keys {
     transform: translateX(-50%);
     width: min(340px, 34vw);
   }
+  /* Cửa sổ máy tính THẤP (chuột, <= 540 px): chat gọn ở GIỮA mép trên đúng chỗ dòng gợi ý phím `#help` (y 10-40), đo `check-chuot-thap.mjs` thấy chồng 340x30 từ 1280x540 trở xuống (B, 07/12).
+     Cảm ứng đã ẩn dòng này (luật `html[data-input="touch"] #help`) và cửa sổ hẹp <= 760 px cũng ẩn; giữ chat (nhập tin là việc thường xuyên) và ẩn gợi ý phím như hai nơi kia: bảng Chỉ dẫn vẫn tự mở lần đầu (`shouldShowNewbieGuide`) nhưng ở cửa sổ này KHÔNG còn nút mở lại (lối duy nhất là bấm `#help`), giống cảm ứng và <= 760 px: ghi nhận để làm lối mở lại riêng */
+  #help {
+    display: none;
+  }
   #minimap-wrap {
     width: 82px;
     padding: 2px;
@@ -3572,6 +3800,27 @@ html[data-input="touch"] #newbie-btn-keys {
   .modal-box:not(.sheet) {
     overflow-y: auto;
     justify-content: flex-start;
+  }
+}
+
+/* Chat ĐANG MỞ (hoặc đang gõ) ở cửa sổ ngang thấp mà HẸP: hàng 8 nút HUD (#hud-menu-items, ~386 px, y từ ~124 / 129 px) nằm dưới cột phải và CHAT (z-index 5) nằm dưới nó (cột phải z-index 10),
+   nên phần đáy chat (log + ô nhập) bị nút che và NHẬN MẤT lần chạm: đo (B, 07/12) chat mở y 6-212 (máy tính) / 6-157 (điện thoại) chồng hàng nút 16 px (1100) / 66 (1000) / 99 (900) / 117 (844x390) / 152 px (740x360);
+   ở 740x360 tâm ô nhập (chạm giữa ô gõ) rơi trúng hàng nút nên bấm nhầm menu. Hai mép chạm nhau khi mép phải chat (50vw + min(170px, 17vw)) vượt mép trái hàng nút (100vw - 396px), tức dưới ~1132 px; lấy 1159 px cho dư ~27 px.
+   Không còn chỗ ngang (cột trái 216 + hàng nút 396 đã ~610 px của 740 - 900 px) nên chỉ còn chỗ DỌC: chat mở cao tối đa 112 px (đáy ~118 px, hàng nút bắt đầu từ ~124 px), cột xếp dọc: nút thu gọn + ô nhập giữ nguyên, log co lại (>= một dòng) và cuộn
+   được như mọi khi. Chat THU GỌN (một dòng, y 6-68 / 6-78) không chạm hàng nút nên không đổi. Rộng >= 1160 px không đổi gì.
+   Cảm ứng cần 120 px (nút thu gọn cao 32 px, ô nhập 44 px: dưới 120 px đáy ô nhập tràn khung) và hàng nút của điện thoại bắt đầu ở ~129 px (bản đồ nhỏ cao hơn 5 px) nên vẫn còn khe. */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 1159px) {
+  #chat:is(:not(.collapsed), .typing) {
+    display: flex;
+    flex-direction: column;
+    max-height: 112px;
+  }
+  html[data-input="touch"] #chat:is(:not(.collapsed), .typing) {
+    max-height: 120px;
+  }
+  #chat:is(:not(.collapsed), .typing) #chat-log {
+    flex: 1 1 auto;
+    min-height: calc(1.4em + 4px);
   }
 }
 
@@ -3694,6 +3943,12 @@ html[data-input="touch"] #newbie-btn-keys {
   display: flex;
   align-items: center;
   gap: 4px;
+  /* Chiếm phần còn lại của hàng (nút trục xuất ở bên phải) và CO ĐƯỢC; hết chỗ thì cảnh giới / tên bản đồ XUỐNG DÒNG thay vì ép tên về 0 px: cảnh giới (không co) chiếm ~80 px của
+     hàng ~124 px nên ở Tổ đội 150-207 px (điện thoại) tên đồng đội bị cắt còn 0-40 px, đội trưởng mất cả tên (B đo 07/12: 568x320 5 / 5 tên cắt, 390x844 và 360x640 cũng vậy khi mình là đội trưởng) */
+  flex: 1 1 0;
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3713,7 +3968,10 @@ html[data-input="touch"] #newbie-btn-keys {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 95px;
+  /* tên chiếm được cả dòng (cảnh giới đã xuống dòng riêng khi hết chỗ); chỉ tên dài hơn cả hàng mới thành "..." */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 .pmem-name.is-me {
   color: #6ad06a;
@@ -3721,6 +3979,10 @@ html[data-input="touch"] #newbie-btn-keys {
 .pmem-realm {
   font-size: var(--fs-10);
   color: var(--gold);
+  /* hết chỗ (hàng có nút trục xuất chỉ còn ~84 px ở Tổ đội 150 px) thì cảnh giới tự xuống dòng ("Trúc Cơ Trung" / "Kỳ") thay vì bị cắt cứng; còn chỗ thì vẫn MỘT dòng */
+  white-space: normal;
+  min-width: 0;
+  line-height: 1.2;
 }
 .pmem-kick-btn {
   flex: none;
@@ -3956,7 +4218,10 @@ html[data-input="touch"] #newbie-btn-keys {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 140px;
+  /* tên co theo chỗ còn lại của đầu menu (hộp 240 px - nút đóng 44 px ~ 176 px), không còn trần 140 px: đạo hiệu 20 ký tự rộng ~152 px từng bị cắt "..." ở mọi khung (B đo 07/12) */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 .pm-close {
   min-width: 44px;
@@ -4021,6 +4286,56 @@ html[data-input="touch"] #newbie-btn-keys {
 }
 .coin-gem {
   font-size: var(--fs-11);
+}
+/* G3a (#1830): ký hiệu bản tự làm nằm SẴN cạnh emoji đang dùng và ẩn mặc định; tệp CSS của bản tự làm đổi cặp emoji / hình khi công tắc bật */
+.gd-moi {
+  display: none;
+  /* rộng bằng bước chữ của emoji (1,25 em) để chip / nút không xê dịch khi đổi cặp */
+  width: 1.25em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+/* G3a-2: hai kiếm chéo thay ký tự ⚔ (ký tự CHỮ, hẹp hơn emoji): rộng bằng bước của ký tự cũ để huy hiệu không dài ra; huy hiệu thách đấu có giãn chữ 0,5 px
+   (áp cho ký tự, không áp cho hình) nên bù bằng lề phải */
+.gd-moi.gd-ico-kiem {
+  width: 0.9em;
+}
+/* thẻ hướng dẫn người mới: ô ký hiệu cao đúng một dòng (`line-height: 1`), hình không được đội dòng */
+.newbie-icon .gd-moi {
+  height: 1em;
+  vertical-align: top;
+}
+/* ấn kết thúc thách đấu là chỗ DUY NHẤT hai kiếm hiện TO (đĩa 56 px): thu mảnh lưỡi, giữ chắn tay + chuôi đậm để không đọc ra dấu X (B góp ý ở #1932) */
+.duend-seal .gd-ico-kiem path:nth-child(1) {
+  stroke-width: 0.9;
+}
+.duend-seal .gd-ico-kiem path:nth-child(2) {
+  stroke-width: 1.3;
+}
+.duend-seal .gd-ico-kiem path:nth-child(3) {
+  stroke-width: 2.1;
+}
+.duib-badge .gd-moi {
+  margin-right: 0.5px;
+}
+/* G3a-3 (lát 6): ☯ (Duyên ở Hoàng Tuyền) và ⏱ (đồng hồ quyết đấu) là ký tự CHỮ, không phải emoji màu: bước ngang hẹp hơn 1,25 em. Hình rộng đúng bằng bước của
+   ký tự cũ để dòng Duyên / hộp đồng hồ không dài ra (đo trong Chrome: ☯ 11,66 px và ⏱ 13,2 px, đều ở cỡ chữ 13 px) */
+.gd-moi.gd-ico-thai-cuc {
+  width: 0.897em;
+}
+/* ký tự ⏱ còn đội dòng của hộp đồng hồ lên 22 px (phông dự phòng cao hơn chữ số đơn cách 13 px): hình cao đúng chừng đó, đặt sát đỉnh dòng, để hộp không lùn đi 6 px */
+.duel-hud-clock-icon .gd-moi {
+  width: 1.016em;
+  height: 1.692em;
+  vertical-align: top;
+}
+/* G3a-3 (lát 7): 🛡 và ✂ ở dòng ghi chú thanh trùm là ký tự CHỮ hẹp (đo trong Chrome ở cỡ 12 px: 10,33 px và 10,06 px): hình rộng đúng bằng bước của ký tự cũ để
+   chip giáp / hồi máu không dài ra (dòng ghi chú chỉ có MỘT hàng, điện thoại 360 px không được tràn). 💚 là emoji màu: giữ 1,25 em mặc định */
+.gd-moi.gd-ico-khien {
+  width: 0.861em;
+}
+.gd-moi.gd-ico-keo {
+  width: 0.838em;
 }
 .coin-val {
   color: #ffe08a;
@@ -4358,6 +4673,9 @@ body.reconnecting #btn-pickup {
   color: #a8ff78;
   margin-left: 4px;
   font-style: italic;
+  white-space: normal;
+  min-width: 0;
+  line-height: 1.2;
 }
 
 /*
@@ -4581,6 +4899,16 @@ body.in-limbo #chat-log {
   color: #c084fc;
   margin: 0 0 14px;
   font-style: italic;
+}
+
+/* Giấc mơ bến sông (#1464): ngay dưới "Kiếp thứ 1 khép lại", chữ nghiêng nhạt hơn dòng tiêu đề; chiếm chỗ bằng margin của .limbo-sub nên kéo sát lên */
+.limbo-dream {
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  color: #d8b4fe;
+  margin: -6px 0 14px;
+  font-style: italic;
+  opacity: 0.9;
 }
 
 .limbo-summary {
@@ -4933,9 +5261,17 @@ body.in-limbo #chat-log {
   transition: all 0.15s ease;
 }
 
-.limbo-btn-rebirth:hover {
+.limbo-btn-rebirth:hover:not([aria-disabled="true"]) {
   background: linear-gradient(180deg, #a14610, #853b12);
   color: #ffffff;
+}
+/* đã bấm "Uống canh Mạnh Bà" và đang chờ máy chủ (`limbo.ts` đặt `aria-disabled="true"` tới 3 s): nút phải TRÔNG khoá như `.ambush-btn[aria-disabled]` (mờ + con trỏ cấm + viền đứt, không chỉ bằng màu;
+   tắt quầng sáng; không đổi màu khi rê chuột, xem luật :hover ngay trên). Trước đây không có luật nào: nút y hệt lúc thường, người chơi chỉ biết đang chờ nhờ dòng trạng thái (I thấy khi chụp #1938) */
+.limbo-btn-rebirth[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-style: dashed;
+  box-shadow: none;
 }
 
 /* Màn hình chuyển cảnh Mạnh Bà */
@@ -5602,6 +5938,11 @@ body.low-fx.in-limbo .stone-item {
   margin-bottom: 6px;
 }
 
+/* Nút thu gọn bảng bí cảnh: chỉ có ở bố cục điện thoại (khối @media bên dưới); máy tính: ẩn, `collapsed` không có hiệu lực */
+.dhud-btn-toggle {
+  display: none;
+}
+
 .dhud-boss-wrap {
   background: rgba(0, 0, 0, 0.45);
   border: 1px solid rgba(239, 68, 68, 0.45);
@@ -5900,6 +6241,53 @@ body.low-fx.in-limbo .stone-item {
     transform: none;
     width: 218px;
     padding: 8px 10px;
+    /* Điện thoại NẰM NGANG (844 x 390, 568 x 320): bảng mở cao 295 px bắt đầu ở y = 162 nên tràn dưới màn (đáy 457 > 390) và nút Rời Bí Cảnh nằm ngoài tầm với; trần cao theo
+       màn + tự cuộn trong bảng (nút Rời cuộn tới được; thu gọn thì vừa màn). Dọc: bảng 295 px < màn nên không đổi. `vh` trước, `dvh` (thanh địa chỉ trình duyệt di động) ghi đè nơi hỗ trợ. */
+    max-height: calc(100vh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    max-height: calc(100dvh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Bảng này chiếm 218 x 288 px (19 % màn 390 x 844, 34 % màn 320 x 568) ngay trên-trái màn chơi, che quái / đồng đội giữa trận: nút thu gọn nằm trong hàng "Yêu thú hộ vệ còn lại"
+     (hàng đủ chỗ; tiêu đề đã kín 190 / 198 px nên không đặt ở đó), >= 40 px như nút Tổ đội / Chat trên cảm ứng. Thu gọn giữ: tên + pha + đồng hồ, số yêu thú, thanh máu trùm;
+     ẩn: tên / số máu trùm (thanh vẫn đủ), danh sách đồng đội, nút Rời Bí Cảnh (~136 px thay vì ~310). Đang chờ xác nhận rời (phím R) thì hộp xác nhận vẫn hiện. */
+  .dhud-stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .dhud-btn-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-width: 40px;
+    min-height: 40px;
+    /* vùng chạm 40 px nhưng hàng chỉ cao ~24 px: lấn 8 px lên / xuống vào khe 6 px của hàng tiêu đề (trống bên dưới đồng hồ) và của khung trùm (không bấm được) */
+    margin-block: -8px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: #d8b4fe;
+    font-size: var(--fs-15);
+    cursor: pointer;
+  }
+
+  #dungeon-hud.collapsed .dhud-members,
+  #dungeon-hud.collapsed .dhud-actions,
+  #dungeon-hud.collapsed .dhud-boss-head {
+    display: none;
+  }
+
+  #dungeon-hud.collapsed .dhud-boss-wrap {
+    margin-bottom: 0;
+  }
+
+  #dungeon-hud.collapsed .dhud-actions:has(#dhud-leave-confirm:not([hidden])) {
+    display: flex;
   }
 
   #dhud-map-name {
@@ -5917,6 +6305,34 @@ body.low-fx.in-limbo .stone-item {
 
   .dend-actions {
     flex-direction: column;
+  }
+}
+
+/* Màn kết quả Bí cảnh + hộp "Phiên bản đã cũ" trên điện thoại NẰM NGANG thấp: nút hành động nằm DƯỚI nếp gập (đo 06/12 ở 568 x 320: kết quả cao hơn màn 146 px, cả hai nút "Thu chiến lợi phẩm" /
+   "Về Lạc Hà ngay" ở y 330 / 384 > 320 nên người chơi chỉ thấy phần thưởng mà không thấy nút; hộp bản cũ: nút "Tải lại trang" (hành động DUY NHẤT) cắt còn 20 / 48 px; 844 x 390: nút "Về Lạc Hà ngay"
+   ở y 384..428 thò khỏi hộp 12..378). Sửa: (1) hàng nút của kết quả Bí cảnh nằm NGANG và DÍNH đáy hộp cuộn (nền đặc, kéo ra hết bề rộng hộp) nên luôn thấy; (2) hộp bản cũ bỏ chữ "Tiên" trang trí và thu
+   khoảng đệm khi màn cao <= 380 px. Chỉ cảm ứng + điện thoại + nằm ngang; dọc và máy tính không đổi. */
+html[data-input="touch"][data-form="phone"][data-orient="landscape"]
+  .sheet.dungeon-end-modal
+  .dend-actions {
+  flex-direction: row;
+  position: sticky;
+  bottom: -18px;
+  margin: 0 -16px -18px;
+  padding: 10px 16px 18px;
+  background: rgba(18, 15, 24, 0.98);
+  border-top: 1px solid rgba(168, 85, 247, 0.35);
+}
+@media (max-height: 380px) {
+  html[data-input="touch"][data-form="phone"][data-orient="landscape"] .outdated-icon {
+    display: none;
+  }
+  html[data-input="touch"][data-form="phone"][data-orient="landscape"] .outdated-body {
+    padding: 12px 16px;
+    gap: 8px;
+  }
+  html[data-input="touch"][data-form="phone"][data-orient="landscape"] .outdated-footer {
+    padding: 8px 16px 12px;
   }
 }
 
@@ -6384,7 +6800,26 @@ body.low-fx.in-limbo .stone-item {
     transform: none;
     width: 218px;
     padding: 8px 10px;
+    /* Điện thoại NẰM NGANG thấp (568 x 320, kiểu iPhone 5 / SE đời đầu): bảng cao 185 px bắt đầu ở y = 162 nên đáy 347 > 320, nút Nhận thua / hộp xác nhận bị cắt 27 px. Trần cao theo màn +
+       tự cuộn trong bảng (cùng cách với HUD Bí cảnh); màn đủ cao (844 x 390, dọc) bảng vừa nên không đổi. `vh` trước, `dvh` ghi đè nơi hỗ trợ. */
+    max-height: calc(100vh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    max-height: calc(100dvh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
+}
+
+/* Hộp lời mời (bí cảnh / thách đấu / tông môn) trên điện thoại NẰM NGANG: ở dọc chúng neo ĐÁY, cao 195 px trên mép dưới (trên cụm nút), nhưng ở nằm ngang thấp hộp cao ~210 px nên đỉnh hộp
+   lọt khỏi màn (đo 06/12: 844 x 390 hộp bí cảnh đỉnh -27; 568 x 320 đỉnh -97 / -39 / -37): mất dòng tiêu đề + người mời. Nằm ngang cụm nút điều khiển nằm hai bên / đáy, giữa-trên trống, nên
+   đưa hộp lên ĐỈNH màn (cách 8 px), trần cao theo màn + tự cuộn nếu màn còn thấp hơn. Hộp lời mời Tổ đội neo đỉnh sẵn nên không dính. */
+html[data-input="touch"][data-form="phone"][data-orient="landscape"]
+  :is(.dungeon-invite-box, .duel-invite-box, .sect-invite-box) {
+  top: max(8px, env(safe-area-inset-top));
+  bottom: auto;
+  max-height: calc(100vh - max(8px, env(safe-area-inset-top)) - 8px);
+  max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - 8px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* ==================== TÔNG MÔN (M3.6, #230) ==================== */
@@ -6624,6 +7059,41 @@ body.low-fx.in-limbo .stone-item {
 @media (max-width: 620px) {
   .sect-vault-grid {
     grid-template-columns: repeat(5, 1fr);
+  }
+}
+/* Điện thoại NẰM NGANG (khung cao <= 400 px: 844x390, 667x375, 640x360, 568x320): khi chọn một món, thanh hành động dính đáy cao ~215 px trong vùng cuộn chỉ 161-231 px: nó che gần hết lưới ô và nửa trên (tên món + bộ chỉnh số) bị cắt mất. Thu còn ~100 px: nút Góp / Rút cùng hàng với tên món, bộ chỉnh số MỘT hàng (bỏ ×100, còn − / + / ×10 / Tối đa), chữ xem trước chỉ hiện khi báo lỗi (nút vẫn >= 44 px). Chỉ phụ thuộc cỡ khung (điện thoại nằm ngang), không phụ thuộc chuột / chạm: đổi kiểu nhập giữa chừng không làm bố cục nhảy. Máy tính và điện thoại dọc không đổi. */
+@media (max-height: 400px) {
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 4px 8px;
+    margin: 4px 0;
+  }
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-sel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-actions .sect-primary-btn {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  html[data-form="phone"][data-orient="landscape"] #sect-vault-qty-box {
+    grid-column: 1 / -1;
+  }
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-why {
+    grid-column: 1 / -1;
+  }
+  html[data-form="phone"][data-orient="landscape"]
+    .sect-vault-actions
+    .qty-btn[aria-label="Nhân một trăm"],
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-actions .qty-note:not(.bad) {
+    display: none;
+  }
+  /* ô gõ thu cơ sở 88 -> 72 px: ở 568x320 (thanh rộng 313 px) − / ô / + / ×10 / Tối đa vừa MỘT hàng (300 px) thay vì rớt xuống hai */
+  html[data-form="phone"][data-orient="landscape"] .sect-vault-actions .qty-input {
+    flex-basis: 72px;
   }
 }
 .sect-tab.active {
@@ -7120,7 +7590,7 @@ body.low-fx.in-limbo .stone-item {
   }
 
   .sect-action-btn {
-    min-height: 38px;
+    min-height: 44px;
     padding: 6px 12px;
     font-size: var(--fs-12);
   }
@@ -7137,7 +7607,7 @@ body.low-fx.in-limbo .stone-item {
 
   .sect-tiny-btn,
   .sect-small-btn {
-    min-height: 38px;
+    min-height: 44px;
     min-width: 60px;
   }
 
@@ -7163,6 +7633,52 @@ body.low-fx.in-limbo .stone-item {
     0 0 0 100vmax rgba(0, 0, 0, 0.75),
     0 16px 40px rgba(0, 0, 0, 0.9);
   justify-content: flex-start;
+}
+
+/* Người dùng bật "tăng tương phản" của hệ điều hành (`prefers-contrast: more`; macOS "Increase contrast", Android / iOS, Windows khi KHÔNG ép màu): nền bảng ĐẶC và viền rõ hơn. CHỈ trong khối này, bản mặc định KHÔNG đổi; dùng đúng màu sẵn có (nền `rgb(24, 21, 18)` là phần đặc của `rgba(24, 21, 18, 0.95)` ở `.modal-box`, `--panel` / `--line` chỉ nâng độ đặc của màu cũ), không màu mới. Đặt TRƯỚC khối `forced-colors` bên dưới để khi ép màu luật `Canvas` thắng (cùng độ ưu tiên, đứng sau). `check-prefers-contrast.mjs` đo bằng Chrome thật. */
+@media (prefers-contrast: more) {
+  :root {
+    --panel: rgb(29, 26, 22);
+    --line: rgba(243, 220, 160, 0.8);
+  }
+  .panel.modal-box,
+  #settings-modal,
+  #dungeon-end-modal,
+  #dialog-modal,
+  .player-menu,
+  .party-invite-box,
+  .dungeon-invite-box,
+  .duel-invite-box,
+  .sect-invite-box {
+    background-color: rgb(24, 21, 18);
+  }
+}
+
+/* Tương phản cao (Windows High Contrast, `forced-colors: active`): trình duyệt GỠ ảnh nền dạng gradient và bóng đổ, mà bảng này chỉ có nền gradient (shorthand `background` đặt luôn màu nền trong suốt),
+   nên khi ép màu bảng TRONG SUỐT và bản đồ lộ rõ sau chữ (B đo 07/12: dải đệm sát đáy bảng chụp được 421-1636 màu). Cho nền `Canvas` đặc (màu nền hệ thống, người dùng đã chọn; chọn bằng `#outdated-modal` vì một ca canh nguồn đếm đúng hai luật theo lớp của bảng này, kể cả trong chú thích). Lớp tối 100vmax là bóng đổ
+   nên cũng mất; bảng đặc là đủ để chữ không rối với bản đồ. `check-forced-colors.mjs` đo bằng ảnh chụp thật. */
+/* `#settings-modal` (nền rgba 0,95) và `#dungeon-end-modal` (rgba 0,98) KHÔNG phải gradient nhưng vẫn lộ: Chrome giữ kênh alpha khi ép màu nên nền thành `Canvas` ở 0,95 / 0,98 và bản đồ hiện mờ sau bảng (Dev I báo 07/12; B đo 7-11 màu ở dải lề trái 1280x720). `#keys-modal` vốn đặc. */
+@media (forced-colors: active) {
+  #outdated-modal,
+  #settings-modal,
+  #dungeon-end-modal {
+    background-color: Canvas;
+  }
+  /* mọi bảng chính còn lại cùng một lỗi (quét 07/12: kho đồ, nhân vật, lò rèn, cửa hàng, nhiệm vụ, kỹ năng, bản đồ, giao lưu, tông môn, chọn cuối, kết thúc đấu = rgba 0,95 / 0,98; thoại NPC, menu người chơi, hộp lời mời = 0,95 / 0,96). KHÔNG đụng nền phủ toàn màn (ambush, Hoàng Tuyền, chuyển cảnh, đếm ngược đấu: chủ ý để lộ thế giới), HUD nhỏ và chat (chủ ý trong suốt một phần) */
+  .panel.modal-box,
+  #dialog-modal,
+  .player-menu,
+  .party-invite-box,
+  .dungeon-invite-box,
+  .duel-invite-box,
+  .sect-invite-box {
+    background-color: Canvas;
+  }
+  /* nút chính của màn đăng nhập / bảng Phiên bản đã cũ không có viền (`border: 0`) và nền đỏ bị ép thành ButtonFace: trên nền Canvas nó thành CHỮ TRẦN, không còn nhận ra là nút; viền hệ thống trả lại hình nút (`#login .auth-btn-primary` để thắng luật `#login button { border: 0 }` có định danh) */
+  .auth-btn-primary,
+  #login .auth-btn-primary {
+    border: 1px solid ButtonText;
+  }
 }
 
 @media (pointer: coarse), (max-width: 640px) {
@@ -7892,6 +8408,27 @@ body.ui-hidden
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Điện thoại ĐỨNG hẹp (<= 400 px): ô ghi chú chỉ 274-344 px nên "💚 Trùm đang hồi máu: dồn sát thương để CẮT (37%)" (~325 px) bị cắt bằng "..." đúng chỗ số % (B đo 07/12: 360x640 cắt 13 px,
+   320x568 cắt ~50 px; số % tiến độ cắt hồi máu là thông tin chính của chip). Ở đây cho chip GẬP DÒNG (chip vừa dòng thì vẫn một dòng; hai chip cùng hiện thì chip sau xuống dòng dưới). Điện thoại ĐỨNG còn
+   nhiều chỗ dọc (thanh nằm ở y ~194-300 của màn >= 568 px cao, dưới nửa khung); điện thoại NGANG và máy tính rộng hơn 400 px giữ MỘT dòng như cũ (844x390 / 568x320 không được thấp thêm). */
+@media (max-width: 400px) and (orientation: portrait) {
+  .boss-bar-notes {
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    margin-top: 0;
+  }
+  /* chip giáp (~217 px, đổi theo chữ số giây) + chip gọi quái con (~98 px) vừa KHÍT 314 px ở 360x640: lúc vừa một dòng lúc gập hai tuỳ chữ số (đáy thanh 310 / 331, nửa khung 320). Bớt đệm ngang chip 6 -> 4 px,
+     khe 6 -> 4 px và nới thanh từ `100vw - 24px` ra `100vw - 16px` để cặp đó luôn vừa MỘT dòng (dư ~11 px) */
+  .boss-bar-notes > span {
+    white-space: normal;
+    padding-inline: 4px;
+  }
+  /* chip gập dòng thêm ~17 px: bớt 6 px đệm (đệm dưới 8 -> 4 px, bỏ lề trên ô ghi chú, khe dòng 4 -> 2 px) để đáy thanh ở 360x640 vẫn không quá nửa khung nhìn (320 px; trước 307, gập dòng không bớt đệm 324) */
+  .boss-bar {
+    width: calc(100vw - 16px);
+    padding-bottom: 4px;
+  }
+}
 .boss-bar-armor {
   font-size: var(--fs-12);
   font-weight: 700;
@@ -7909,6 +8446,20 @@ body.ui-hidden
   border: 1px solid rgba(220, 190, 255, 0.7);
   border-radius: 4px;
   padding: 0 6px;
+}
+.boss-bar-heal {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: #dcffe0;
+  background: rgba(40, 140, 80, 0.55);
+  border: 1px solid rgba(170, 240, 190, 0.7);
+  border-radius: 4px;
+  padding: 0 6px;
+}
+/* Trùm đang vận công hồi máu (#1606): viền xanh quanh thanh (kênh thứ ba ngoài chữ nhắc cắt và thanh gồng; không chuyển động nên không cần nhánh giảm chuyển động) */
+.boss-bar.healing {
+  outline: 1px solid rgba(120, 220, 150, 0.75);
+  outline-offset: 1px;
 }
 .boss-bar.armored .boss-bar-fill {
   filter: saturate(0.55) brightness(1.15);
@@ -8799,4 +9350,76 @@ body.in-arena .boss-bar {
   padding: 0;
   list-style: none;
   font-size: var(--fs-13);
+}
+
+/* Hộp "Ba lựa chọn cuối" của truyện (#final-choice-modal, chương 10, #1703 lát 10-E): thẻ giữa màn hình, ba nút xếp dọc (chữ + câu tả), nút "Để sau" ở chân */
+#final-choice-modal {
+  --sheet-w: 460px;
+  z-index: 23;
+}
+.fc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fc-head h2 {
+  margin: 0;
+  color: #ffe08a;
+  font-size: var(--fs-16);
+}
+.fc-intro {
+  margin: 0;
+  color: #e9d9a8;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+.fc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fc-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 162, 74, 0.6);
+  background: rgba(201, 162, 74, 0.14);
+  color: #fff6dc;
+  text-align: left;
+  cursor: pointer;
+}
+.fc-choice:hover:not(:disabled),
+.fc-choice:focus-visible {
+  background: rgba(201, 162, 74, 0.28);
+}
+.fc-choice:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.fc-label {
+  font-size: var(--fs-14);
+}
+.fc-blurb {
+  font-size: var(--fs-12);
+  color: #e9d9a8;
+  line-height: 1.4;
+}
+.fc-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.fc-later {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #d8d2c4;
+  font-size: var(--fs-13);
+  cursor: pointer;
 }

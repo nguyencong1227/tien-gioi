@@ -15,12 +15,28 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
-import { NPC_BY_ID, type NpcDef } from "@tien-gioi/shared";
+import {
+  FINAL_CHOICE_DEFS,
+  FINAL_CHOICE_QUEST_ID,
+  NPC_BY_ID,
+  QUEST_BY_ID,
+  getMap,
+  type NpcDef,
+} from "@tien-gioi/shared";
 import { getChromeGpuFlags, killChrome, removeTmpDirs, sleep } from "../e2e-kit";
-import { spawnPlaytestServer, currentHeadSha } from "./server-spawn";
+import {
+  spawnPlaytestServer,
+  currentHeadSha,
+  type PlaytestServer,
+  type SeedPlayer,
+} from "./server-spawn";
+import { chapterRoute } from "./chuong-map";
+import { selectSteps, splitList } from "./select";
+import { scaleTimeout, slowFrameMs, slowFrameSource } from "./slow-frame";
 import {
   DEFAULT_VIEWPORTS,
   validateManifest,
+  exitCodeOf,
   currentCommit,
   pickViewports,
   type Manifest,
@@ -36,6 +52,11 @@ import {
   closedFailFinding,
   ioErrorsBlockOk,
 } from "./detect";
+
+/** Hệ số giả CPU chậm (`--cpu-throttle N`); 1 = không giả. Đặt ở `main`, đọc ở `PlayTab.setViewport`. */
+let CPU_THROTTLE = 1;
+/** Số ms bận mỗi khung (`--slow-frame <ms>` / `TG_SLOW_FRAME_MS`); 0 = tắt. Đặt ở `main`, đọc ở `PlayTab.seedIdentity`. */
+let SLOW_FRAME_MS = 0;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../../..");
@@ -90,6 +111,10 @@ class PlayTab {
   private pending = new Map<number, (r: any) => void>();
   readonly errors: string[] = []; // console error + exception
   readonly networkErrors: string[] = [];
+  /** Ảnh chụp thêm giữa bước (`snap`), theo thứ tự; `runStep` ghép vào `shots` trước ảnh cuối bước. */
+  readonly extraShots: string[] = [];
+  /** Nơi / định dạng / tiền tố tên tệp của `snap` (do `runStep` đặt trước khi chạy hành động). */
+  snapTarget: { dir: string; fmt: "jpeg" | "png"; prefix: string } | null = null;
   private ws: WebSocket;
 
   private constructor(ws: WebSocket) {
@@ -164,7 +189,8 @@ class PlayTab {
     return r.result?.result?.value;
   }
 
-  async waitFor(expr: string, label: string, timeout = 12000) {
+  async waitFor(expr: string, label: string, baseTimeout = 12000) {
+    const timeout = scaleTimeout(baseTimeout, CPU_THROTTLE); // giả CPU chậm thì hạn chờ nhân hệ số (CI: giữ nguyên)
     const end = Date.now() + timeout;
     while (Date.now() < end) {
       try {
@@ -185,6 +211,8 @@ class PlayTab {
       mobile: v.touch,
     });
     await this.send("Emulation.setTouchEmulationEnabled", { enabled: v.touch });
+    // `--cpu-throttle N` (N > 1): giả máy chậm N lần (khung chậm, bộ hẹn giờ trễ) để thử bước ở nhiều tốc độ khung (AGENTS.md: lô nối nightly).
+    if (CPU_THROTTLE > 1) await this.send("Emulation.setCPUThrottlingRate", { rate: CPU_THROTTLE });
     await sleep(900); // Scale Manager + lõi hiển thị (data-form / data-orient) phân loại lại
     await this.ev(
       `document.documentElement.setAttribute('data-input', ${JSON.stringify(v.touch ? "touch" : "mouse")}); 1`,
@@ -197,6 +225,10 @@ class PlayTab {
     // CHỈ localStorage: `Page.addScriptToEvaluateOnNewDocument` chạy khi `documentElement` còn null
     // (trước khi `<html>` parse) → đụng `dataset` sẽ ném TypeError. `data-input` do client tự đặt
     // ("mouse" trong headless vì `pointer: coarse` = false), khớp pattern đã kiểm của e2e-ban-phim.ts.
+    if (SLOW_FRAME_MS > 0)
+      await this.send("Page.addScriptToEvaluateOnNewDocument", {
+        source: slowFrameSource(SLOW_FRAME_MS),
+      });
     await this.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `localStorage.setItem("tg_newbie_guide_dismissed","1");
         localStorage.setItem("tien-gioi:name",${JSON.stringify(name)});
@@ -206,6 +238,15 @@ class PlayTab {
 
   async navigate(url: string) {
     await this.send("Page.navigate", { url });
+  }
+
+  /** Chụp một MỐC giữa bước (vd. trước cổng / mới tới / ở trạm): tệp `<tiền tố>-<nhãn>.jpg`, ghi vào `extraShots`. */
+  async snap(label: string) {
+    if (!this.snapTarget) throw new Error("snap: runStep chưa đặt snapTarget");
+    const { dir, fmt, prefix } = this.snapTarget;
+    this.extraShots.push(
+      await this.shot(`${prefix}-${label}.${fmt === "png" ? "png" : "jpg"}`, dir, fmt),
+    );
   }
 
   async shot(file: string, dir: string, fmt: "jpeg" | "png") {
@@ -410,6 +451,16 @@ interface StepDef {
   after?: (tab: PlayTab) => Promise<Finding[]>;
   /** Id của modal cần kiểm tra đang hiển thị ngay trước khi chụp ảnh (nếu là bước bảng). */
   modalId?: string;
+  /**
+   * Hồ sơ gieo sẵn cho nhân vật của bước (cảnh giới, bản đồ, chỗ đứng), lưu TRƯỚC khi tab đăng nhập. Bỏ trống = nhân vật mới ở Lạc Hà.
+   * Bộ chơi thử không dịch chuyển lúc chạy: chỗ gieo là điểm xuất phát, mọi di chuyển sau đó đi bằng phím thật.
+   */
+  seed?: Omit<SeedPlayer, "name" | "secret">;
+  /**
+   * Giới tính chọn ở ô `#login-gender` TRƯỚC khi gửi biểu mẫu vào game (#1785: "bộ chơi thử AI chọn nữ một lượt"). Máy chủ chỉ đọc giới tính khi TẠO hồ sơ,
+   * nên bước dùng trường này PHẢI để trống `seed` (hồ sơ gieo sẵn thì máy chủ bỏ qua lựa chọn; test `play-gender.test.ts` canh).
+   */
+  gender?: "nu";
 }
 
 /** Nhóm 3 (mục 60.1): một bước cho MỖI bảng core — mở bằng phím, chụp khi đang mở, Esc đóng, kiểm đóng thật. */
@@ -449,29 +500,33 @@ function npcStand(npc: NpcDef, offset = 20): { x: number; y: number } {
 }
 
 /**
- * Đi bộ (WASD thật) từ vị trí hiện tại tới cạnh `npc`, rồi chờ nút Nói chuyện hiện. Ném nếu hết thời gian
- * (không tới nơi) — bước đỏ kèm lý do, không im lặng bỏ qua. NHẢ MỌI phím trước khi trả / khi lỗi.
+ * Đi bộ (WASD thật) từ vị trí hiện tại tới gần điểm `target` (cách < `nearPx`), hoặc tới khi `until()` đúng (nếu có). Ném nếu hết thời gian
+ * (không tới nơi) — bước đỏ kèm lý do, không im lặng bỏ qua. NHẢ MỌI phím trước khi trả / khi lỗi. Dùng chung cho đi tới NPC / cổng / trạm.
  */
-async function walkToNpc(
+async function walkToPoint(
   tab: PlayTab,
-  npc: NpcDef,
+  target: { x: number; y: number },
   label: string,
-  opts: { timeout?: number; nearPx?: number; offset?: number } = {},
+  opts: { timeout?: number; nearPx?: number; until?: () => Promise<boolean> } = {},
 ): Promise<void> {
-  const target = npcStand(npc, opts.offset);
   const nearPx = opts.nearPx ?? 26;
-  const deadline = Date.now() + (opts.timeout ?? 20000);
+  const timeout = scaleTimeout(opts.timeout ?? 20000, CPU_THROTTLE); // như waitFor: giả CPU chậm thì nhân hạn
+  const deadline = Date.now() + timeout;
   let held: readonly KeySpec[] = [];
   const releaseAll = async () => {
     for (const k of held) await tab.up(k);
     held = [];
   };
   try {
+    let arrived = false;
     while (Date.now() < deadline) {
       const pos = await samplePred(tab);
       const dx = target.x - pos.x;
       const dy = target.y - pos.y;
-      if (Math.hypot(dx, dy) < nearPx) break;
+      if (Math.hypot(dx, dy) < nearPx || (opts.until && (await opts.until()))) {
+        arrived = true;
+        break;
+      }
       const want = walkKeysToward(dx, dy);
       // chỉ bấm / nhả các phím THAY ĐỔI (giữ ổn định, tránh gõ lặp làm lệch hướng)
       for (const k of held) if (!want.some((w) => w.code === k.code)) await tab.up(k);
@@ -480,15 +535,29 @@ async function walkToNpc(
       await sleep(80);
     }
     await releaseAll();
-    await tab.waitFor(
-      `window.__scene.closestNpcId === ${JSON.stringify(npc.id)} && !document.getElementById('btn-talk').hidden`,
-      `đứng cạnh ${label}`,
-      6000,
-    );
+    if (!arrived) throw new Error(`không đi tới được ${label} trong ${timeout}ms`);
   } catch (err) {
     await releaseAll();
     throw err;
   }
+}
+
+/** Đi bộ tới cạnh `npc`, rồi chờ nút Nói chuyện hiện. */
+async function walkToNpc(
+  tab: PlayTab,
+  npc: NpcDef,
+  label: string,
+  opts: { timeout?: number; nearPx?: number; offset?: number } = {},
+): Promise<void> {
+  await walkToPoint(tab, npcStand(npc, opts.offset), label, {
+    timeout: opts.timeout,
+    nearPx: opts.nearPx,
+  });
+  await tab.waitFor(
+    `window.__scene.closestNpcId === ${JSON.stringify(npc.id)} && !document.getElementById('btn-talk').hidden`,
+    `đứng cạnh ${label}`,
+    6000,
+  );
 }
 
 /** Nhãn các lựa chọn hội thoại đang mở (`#dlg-options .dlg-opt-btn`); khớp bằng `includes` (bao gồm chữ số / tag). */
@@ -564,7 +633,198 @@ const QUEST_STEPS: StepDef[] = [
   },
 ];
 
-const STEPS: StepDef[] = [
+/**
+ * Chương 5-10 (#1469, mục 75): MỖI bản đồ một bước. Gieo nhân vật cạnh cổng BẮC của bản đồ liền trước (`chapterRoute`), đi bộ thật tới cổng,
+ * bấm F qua cổng (đường người chơi thật: nút "qua cổng" -> `travel` -> `travelTo` -> vào phòng mới), kiểm vào ĐÚNG bản đồ và đúng chỗ xuất hiện,
+ * đi bộ tới trạm an toàn, rồi giữ W một đoạn (kiểm đứng im / trôi ngay trong bản đồ mới). Ảnh chụp từng mốc: trước cổng, mới tới, ở trạm, cuối bước.
+ * CHƯA tới khu trùm (nhân vật gieo không đủ sức sống sót tới đó, và bộ chơi thử không có quyền máy chủ để che chở): lát sau.
+ */
+/** Cảnh giới gieo cho từng bản đồ (`docs/COT_TRUYEN.md`: ch5-6 Hóa Thần, ch7 Luyện Hư, ch8 Hợp Thể, ch9 Đại Thừa, ch10 Độ Kiếp; bậc: 5 Hóa Thần, 6 Luyện Hư, 7 Hợp Thể, 8 Đại Thừa, 9 Độ Kiếp). */
+const CHAPTER_REALM: Record<string, number> = {
+  lang_hoang: 5,
+  uy_van: 5,
+  trieu_khu: 6,
+  u_hon_dien: 7,
+  kiem_trach: 8,
+  thien_mon_ha: 9,
+};
+
+function chapterStep(mapId: string): StepDef {
+  const route = chapterRoute(mapId);
+  const dest = getMap(mapId);
+  if (!route || !dest) throw new Error(`chapterStep: không có tuyến tới ${mapId}`);
+  return {
+    id: `map-${mapId.replace(/_/g, "-")}`,
+    scenario: "travel",
+    title: `Chương: qua cổng ${route.fromPortal.name} tới ${dest.def.name}, tới trạm ${dest.def.townName}, đi một đoạn, chụp từng mốc`,
+    input: "keyboard",
+    viewports: ["412x915", "1366x768"],
+    seed: {
+      realm: CHAPTER_REALM[mapId] ?? 5,
+      tier: 0,
+      mapId: route.fromMapId,
+      x: route.seed.x,
+      y: route.seed.y,
+    },
+    action: async (tab) => {
+      const findings: Finding[] = [];
+      const inMap = (id: string) =>
+        `window.__scene?.map?.def?.id === ${JSON.stringify(id)} && !!window.__scene.room && !document.getElementById('ui')?.hidden`;
+      // 1. Vào game: hồ sơ gieo ở bản đồ trước nên máy chủ đẩy sang đúng phòng (JOIN_WRONG_MAP); chờ tới khi cảnh ở đó và client theo kịp chỗ đứng
+      await tab.waitFor(inMap(route.fromMapId), `vào bản đồ ${route.fromMapId}`, 30000);
+      await tab.waitFor(
+        `Math.hypot(window.__scene.predX - ${route.seed.x}, window.__scene.predY - ${route.seed.y}) < 40`,
+        "client theo kịp chỗ gieo",
+        10000,
+      );
+      await tab.waitFrames(3);
+      await tab.snap("1-truoc-cong");
+      // 2. Đi bộ tới cổng cho tới khi nút "qua cổng" hiện (client: `portalNear`), bấm F
+      await walkToPoint(tab, route.fromPortal, `cổng ${route.fromPortal.name}`, {
+        timeout: 20000,
+        nearPx: 20,
+        until: async () => Boolean(await tab.ev(`!document.getElementById('btn-portal').hidden`)),
+      });
+      await tab.waitFor(
+        `!document.getElementById('btn-portal').hidden`,
+        `nút qua cổng ${route.fromPortal.name} hiện`,
+        4000,
+      );
+      await tab.press(KEY.f);
+      // 3. Qua cổng: máy chủ lưu bản ghi đích, ngắt (travelTo), client nối phòng mới. Chờ ĐÚNG bản đồ đích
+      await tab.waitFor(inMap(mapId), `qua cổng tới ${mapId}`, 30000);
+      await tab.waitFrames(3);
+      const gap = Number(
+        await tab.ev(
+          `Math.hypot(window.__scene.predX - ${route.arrive.x}, window.__scene.predY - ${route.arrive.y})`,
+        ),
+      );
+      if (!(gap < 120))
+        findings.push({
+          kind: "stuck",
+          detail: `qua cổng nhưng không ở chỗ xuất hiện ${mapId} (${route.arrive.x},${route.arrive.y}), lệch ${Math.round(gap)} px`,
+        });
+      await tab.snap("2-moi-toi");
+      // 4. Đi bộ tới trạm an toàn của bản đồ mới
+      await walkToPoint(tab, route.town, `trạm ${dest.def.townName}`, {
+        timeout: 25000,
+        nearPx: 48,
+      });
+      const inTown = Boolean(
+        await tab.ev(`window.__scene.map.inTown(window.__scene.predX, window.__scene.predY)`),
+      );
+      if (!inTown)
+        findings.push({
+          kind: "stuck",
+          detail: `tới điểm trạm ${dest.def.townName} nhưng cảnh không báo đang ở trạm`,
+        });
+      await tab.snap("3-tram");
+      // 5. Đi tiếp ra vùng hoang (giữ W): đứng im / trôi ngay trong bản đồ mới
+      const s = await detectStuck(tab, KEY.w, 2000, 1.5);
+      if (s) findings.push(s);
+      const d = await detectDrift(tab, 300, 1.5);
+      if (d) findings.push(d);
+      return findings;
+    },
+  };
+}
+
+/** Mỗi bản đồ khai trong `CHAPTER_REALM` có một bước (một nguồn: thêm bản đồ = thêm một dòng ở bảng trên). */
+const CHAPTER_STEPS: StepDef[] = Object.keys(CHAPTER_REALM).map(chapterStep);
+
+/** Bấm Esc đóng bảng `modalId`, kiểm đóng thật (`closed-fail` nếu còn thấy). */
+async function closeModalById(tab: PlayTab, modalId: string): Promise<Finding[]> {
+  await tab.press(KEY.escape);
+  await sleep(300);
+  const f = closedFailFinding(Boolean(await tab.ev(modalShown(modalId))));
+  return f ? [f] : [];
+}
+
+/**
+ * Hộp "Cánh cửa trời" (chương 10, #1703 lát 10-E; #1469): Thiên Môn Hạ, nhân vật Độ Kiếp Hậu kỳ (tier 2) GIEO sẵn nhiệm vụ cuối ở bước nói chuyện (hai trận trùm đã xong: qua hồ sơ lưu,
+ * không cần quyền máy chủ lúc chạy). Đi bộ tới Lão Đò, F, trả nhiệm vụ: nút HUD "Cánh cửa" hiện, hộp lựa chọn chờ hộp thoại đóng rồi TỰ MỞ (ba lựa chọn); chụp; Esc đóng KHÔNG chọn
+ * (nút HUD còn); mở lại bằng nút HUD; ảnh cuối ở khung đang mở rồi Esc đóng + kiểm đóng thật. Cùng luồng với `e2e:lua-chon-cuoi-that` nhưng nhiều khung màn hình + ảnh cho bước AI chấm.
+ * KHÔNG bấm lựa chọn nào (chọn là ghi vĩnh viễn vào chân linh; đã có e2e riêng).
+ */
+function finalChoiceStep(): StepDef {
+  const route = chapterRoute("thien_mon_ha");
+  const giverId = "lao_do_ben_cuoi";
+  const giver = NPC_BY_ID[giverId];
+  const quest = QUEST_BY_ID[FINAL_CHOICE_QUEST_ID];
+  if (!route || !giver || !quest)
+    throw new Error("finalChoiceStep: thiếu tuyến / NPC / nhiệm vụ cuối");
+  const BOX = "final-choice-modal";
+  return {
+    id: "final-choice",
+    scenario: "dialogs",
+    title:
+      'Chương 10: trả nhiệm vụ cuối cho Lão Đò, hộp "Cánh cửa trời" tự mở, đóng không chọn, mở lại bằng nút HUD',
+    input: "keyboard",
+    viewports: ["360x640", "915x412", "1366x768"],
+    modalId: BOX,
+    seed: {
+      realm: 9,
+      tier: 2,
+      mapId: "thien_mon_ha",
+      x: route.arrive.x,
+      y: route.arrive.y,
+      quests: { active: [{ id: FINAL_CHOICE_QUEST_ID, step: 2, count: 0 }], done: [] },
+    },
+    action: async (tab) => {
+      const findings: Finding[] = [];
+      const hudHidden = () => tab.ev(`document.getElementById('btn-final-choice').hidden`);
+      await tab.waitFor(
+        `window.__scene?.map?.def?.id === "thien_mon_ha" && !!window.__scene.room && !document.getElementById('ui')?.hidden`,
+        "vào Thiên Môn Hạ",
+        30000,
+      );
+      await tab.waitFrames(3);
+      // Chưa trả nhiệm vụ cuối: chưa có nút "Cánh cửa", chưa có hộp
+      if (!(await hudHidden()) || (await tab.ev(modalShown(BOX))))
+        throw new Error("nhiệm vụ cuối còn dở mà nút / hộp 'Cánh cửa' đã hiện");
+      // Trả nhiệm vụ cho Lão Đò (đi bộ thật, F, phím số)
+      await walkToNpc(tab, giver, "Lão Đò", { timeout: 30000 });
+      const opts = await openNpcDialog(tab, giver);
+      await chooseDialogOpt(tab, opts, `Trả nhiệm vụ: ${quest.title}`);
+      await tab.waitFor(
+        `!document.getElementById('btn-final-choice').hidden`,
+        "nút HUD 'Cánh cửa' hiện sau khi trả nhiệm vụ",
+        12000,
+      );
+      // Lời trả còn mở: hộp lựa chọn chưa chen lên; đóng hộp thoại thì hộp TỰ MỞ
+      if (await tab.ev(modalShown("dialog-modal"))) {
+        if (await tab.ev(modalShown(BOX)))
+          throw new Error("hộp thoại lời trả còn mở mà hộp lựa chọn đã chen lên");
+        await tab.press(KEY.escape);
+        await tab.waitFor(`!(${modalShown("dialog-modal")})`, "đóng hộp thoại lời trả", 5000);
+      }
+      await tab.waitFor(modalShown(BOX), "hộp 'Cánh cửa trời' tự mở", 10000);
+      await tab.waitFrames(2);
+      const n = Number(
+        await tab.ev(`document.querySelectorAll('#final-choice-list .fc-label').length`),
+      );
+      if (n !== Object.keys(FINAL_CHOICE_DEFS).length)
+        throw new Error(
+          `hộp phải có ${Object.keys(FINAL_CHOICE_DEFS).length} lựa chọn, thực tế ${n}`,
+        );
+      await tab.snap("1-hop-tu-mo");
+      // Esc đóng KHÔNG chọn: hộp đóng thật, nút HUD còn
+      findings.push(...(await closeModalById(tab, BOX)));
+      if (await hudHidden()) throw new Error("đóng hộp không chọn mà nút HUD 'Cánh cửa' biến mất");
+      await tab.snap("2-da-dong");
+      // Mở lại bằng nút HUD
+      await tab.ev(`document.getElementById('btn-final-choice').click(); 1`);
+      await tab.waitFor(modalShown(BOX), "mở lại hộp bằng nút HUD", 6000);
+      await tab.waitFrames(2);
+      return findings;
+    },
+    after: (tab) => closeModalById(tab, BOX),
+  };
+}
+
+const FINAL_CHOICE_STEPS: StepDef[] = [finalChoiceStep()];
+
+export const STEPS: StepDef[] = [
   {
     id: "enter-game",
     scenario: "enter",
@@ -584,6 +844,29 @@ const STEPS: StepDef[] = [
     },
   },
   {
+    id: "enter-game-nu",
+    scenario: "enter",
+    title:
+      "Vào game bằng nhân vật NỮ mới: chọn Nữ ở màn vào, máy chủ đồng bộ Player.gender = 1, client vẽ thân nữ (me-nu)",
+    input: "keyboard",
+    viewports: ["1366x768"],
+    gender: "nu", // KHÔNG có `seed`: hồ sơ phải do máy chủ TẠO ở lần vào đầu thì mới đọc giới tính
+    action: async (tab) => {
+      await tab.waitFor(
+        `!document.getElementById('ui')?.hidden && !!window.__scene?.room && !!document.getElementById('hud-name')?.textContent`,
+        "HUD + scene sẵn sàng",
+      );
+      // gói thân nữ tải lười: chờ tới khi người chơi được vẽ bằng bộ me-nu VÀ state công khai báo nữ (mã 1)
+      await tab.waitFor(
+        `(() => { const sc = window.__scene; const e = sc?.players?.get(sc.sid); const p = sc?.state?.players?.get(sc.sid); return !!e && e.animPrefix === 'me-nu' && p?.gender === 1; })()`,
+        "nhân vật nữ được vẽ bằng thân nữ (me-nu) và Player.gender = 1",
+        20000,
+      );
+      await tab.waitFrames(3);
+      return [];
+    },
+  },
+  {
     id: "move-hold-w",
     scenario: "move",
     title: "Di chuyển: giữ W 2s (kiểm đứng im) rồi nhả (kiểm trôi)",
@@ -600,6 +883,8 @@ const STEPS: StepDef[] = [
   },
   ...PANEL_STEPS,
   ...QUEST_STEPS,
+  ...CHAPTER_STEPS,
+  ...FINAL_CHOICE_STEPS,
 ];
 
 // ---------------------------------------------------------------------------
@@ -669,7 +954,7 @@ async function runStep(
   tab: PlayTab,
   step: StepDef,
   vp: Viewport,
-  serverUrl: string,
+  server: PlaytestServer,
   outShots: string,
   fmt: "jpeg" | "png",
   name: string,
@@ -681,10 +966,18 @@ async function runStep(
   let fps: StepResult["metrics"] = { fps: { min: 0, avg: 0 }, player: [] };
   try {
     await tab.setViewport(vp);
+    if (step.seed) await server.seedPlayer({ name, secret: secretFor(name), ...step.seed });
+    tab.snapTarget = { dir: outShots, fmt, prefix: `${step.id}-${vp.id}` };
     await tab.seedIdentity(name, secretFor(name));
-    await tab.navigate(`${serverUrl}/?debug`);
+    await tab.navigate(`${server.url}/?debug`);
     // Chờ bundle JS gắn listener trước khi tin đăng nhập đi (như e2e.ts).
     await tab.waitFor(`typeof window.__switchAuthView === 'function'`, "client JS sẵn sàng", 12000);
+    if (step.gender) {
+      const picked = await tab.ev(
+        `(() => { const r = document.querySelector('#login-gender input[value="${step.gender}"]'); if (!r) return false; r.click(); return r.checked; })()`,
+      );
+      if (!picked) throw new Error(`không chọn được giới tính '${step.gender}' ở ô #login-gender`);
+    }
     await tab.ev(`document.getElementById('login-form')?.requestSubmit?.(); 1`);
     // Chờ vào game + đóng newbie-guide (nếu còn)
     await tab.waitFor(
@@ -716,7 +1009,7 @@ async function runStep(
     }
 
     const shotFile = `${step.id}-${vp.id}.${fmt === "png" ? "png" : "jpg"}`;
-    const shots = [await tab.shot(shotFile, outShots, fmt)];
+    const shots = [...tab.extraShots, await tab.shot(shotFile, outShots, fmt)];
 
     if (step.after) {
       const afterFindings = await step.after(tab);
@@ -767,10 +1060,8 @@ function secretFor(name: string): string {
 
 async function main() {
   const args = process.argv.slice(2);
-  const only = (argVal(args, "only") ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const only = splitList(argVal(args, "only"));
+  const scenarios = splitList(argVal(args, "scenario"));
   const vpIds = (argVal(args, "viewports") ?? "")
     .split(",")
     .map((s) => s.trim())
@@ -793,12 +1084,14 @@ async function main() {
     ambush: argFlag(args, "ambush"),
   };
   const fmt = runArgs.png ? "png" : "jpeg";
+  CPU_THROTTLE = Math.max(1, Number(argVal(args, "cpu-throttle") ?? "1") || 1);
+  SLOW_FRAME_MS = slowFrameMs(args, process.env);
 
   const outDir = path.resolve(repoRoot, runArgs.out);
   const outShots = path.join(outDir, "shots");
   mkdirSync(outShots, { recursive: true });
 
-  const steps = only.length > 0 ? STEPS.filter((s) => only.includes(s.id)) : STEPS;
+  const steps = selectSteps(STEPS, only, scenarios);
   // Kiểm tra trước viewports filter để fail-fast ngay lập tức nếu ID không hợp lệ
   if (vpFilter) {
     for (const step of steps) {
@@ -821,7 +1114,7 @@ async function main() {
         const tab = await PlayTab.open(wsUrl); // tab mới (profile riêng trong cùng Chrome)
         try {
           console.log(`▶ ${step.id} @ ${vp.id}`);
-          const r = await runStep(tab, step, vp, server.url, outShots, fmt, name);
+          const r = await runStep(tab, step, vp, server, outShots, fmt, name);
           results.push(r);
           console.log(
             `  ${r.ok ? "✓" : "✗"} fps ${r.metrics.fps.min}/${r.metrics.fps.avg} | findings ${r.findings.length} | console ${r.consoleErrors.length}`,
@@ -854,6 +1147,17 @@ async function main() {
     console.log(
       `\n✓ manifest hợp lệ: ${results.length} bước, ${failed} lỗi, ${findings} findings → ${path.relative(repoRoot, outDir)}`,
     );
+    // Mã thoát theo kết quả (#1780): 1 khi có bước đỏ hoặc không chạy bước nào (nối nightly cần mã thoát đúng)
+    process.exitCode = exitCodeOf(manifest.summary);
+    if (process.exitCode !== 0)
+      console.error(
+        results.length === 0
+          ? "✗ KHÔNG chạy bước nào (kiểm --only / --viewports)"
+          : `✗ ${failed} / ${results.length} bước ĐỎ: ${results
+              .filter((r) => !r.ok)
+              .map((r) => `${r.id}@${r.viewport}`)
+              .join(", ")}`,
+      );
   } finally {
     killChrome(chrome.proc);
     await server.close();

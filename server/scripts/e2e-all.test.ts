@@ -1,9 +1,10 @@
 import { execSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
+  estimatedCostSec,
   executeScriptOnce,
   extractLastLines,
   filterScripts,
@@ -13,10 +14,15 @@ import {
   getE2eScripts,
   parseCliArgs,
   parseShard,
+  retryAllowed,
+  RETRY_MAX_TIMEOUT_SEC,
   runE2eAll,
+  SCRIPT_TIMEOUT_SEC,
   shardScripts,
+  timeoutSecFor,
   type ScriptResult,
 } from "./e2e-all.js";
+import { costSecFor, DEFAULT_SCRIPT_COST_SEC, SCRIPT_COST_SEC } from "./shard-costs.js";
 
 describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
   describe("getE2eScripts", () => {
@@ -48,7 +54,166 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       const scripts = getE2eScripts(realPkg);
       expect(scripts).toContain("e2e:inv-select");
       expect(scripts).toContain("e2e:move-keys");
-      expect(scripts.length).toBeGreaterThanOrEqual(32);
+      expect(scripts.length).toBeGreaterThanOrEqual(72);
+    });
+
+    it("server/package.json thật nối đủ các check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + equip-six + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + elite-badge + move-stop + anim + aim-cursor + transition + aim-mode + sfx + lod + tween + sheet-swipe + cast-fx + windup-fx + world-fx + ct2-fx + skill-fx + pbolt-fx + cultivation-fx + persist-fx + combat-fx + warn-bolt-fx + forced-colors + prefers-contrast + dialog-focus + reduced-motion + party-panel + player-menu + duel-hud-ngang + modal-ket-thuc-ngang + moi-nam-ngang + sect-confirm-touch + dhud-thu-gon + hide-ghost-click-a + hide-ghost-click-b) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
+      const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
+      const batch = [
+        "skills-panel",
+        "social-shell",
+        "sect-hall",
+        "shop-qty",
+        "forge-shop",
+        "quest-log",
+        "quest-reward",
+        "quest-ready",
+        "text-size",
+        "act-confirm",
+        "sect-confirm",
+        "sect-vault",
+        "map-zoom",
+        "map-card",
+        "map-style",
+        "map-visual",
+        "minimap-zone",
+        "chat-title",
+        "quick-labels",
+        "bag-names",
+        "rarity",
+        "chuot-thap",
+        "skill-touch",
+        "newbie-guide",
+        "book-bag",
+        "status-speed",
+        "tap-hold",
+        "hud",
+        "equip-six",
+        "skill-book",
+        "pwa",
+        "net-slow",
+        "sell-confirm",
+        "craft-ui",
+        "npc-portrait",
+        "skill-bar",
+        "limbo-dream",
+        "limbo-engrave",
+        "limbo-confirm",
+        "limbo-fx",
+        "boss-card",
+        "atlas-hoa-than",
+        "net-shield",
+        "boss-bar",
+        "ambush",
+        "monster-status",
+        "status-badges",
+        "elite-badge",
+        "move-stop",
+        "anim",
+        "aim-cursor",
+        "transition",
+        "aim-mode",
+        "sfx",
+        "lod",
+        "tween",
+        "sheet-swipe",
+        "cast-fx",
+        "windup-fx",
+        "world-fx",
+        "ct2-fx",
+        "skill-fx",
+        "pbolt-fx",
+        "cultivation-fx",
+        "persist-fx",
+        "combat-fx",
+        "warn-bolt-fx",
+        "forced-colors",
+        "prefers-contrast",
+        "dialog-focus",
+        "reduced-motion",
+        "party-panel",
+        "player-menu",
+        "duel-hud-ngang",
+        "modal-ket-thuc-ngang",
+        "moi-nam-ngang",
+        "sect-confirm-touch",
+        "dhud-thu-gon",
+      ];
+      for (const n of batch) {
+        expect(realPkg.scripts[`e2e:${n}`], `thiếu e2e:${n}`).toBe(
+          `node ../client/scripts/check-${n}.mjs`,
+        );
+        expect(
+          existsSync(path.resolve(__dirname, `../../client/scripts/check-${n}.mjs`)),
+          `thiếu client/scripts/check-${n}.mjs`,
+        ).toBe(true);
+      }
+      // `check-hide-ghost-click.mjs` chia đôi theo cờ `--part` (A quyết ở #1977): hai nửa nối riêng, KHÔNG còn lệnh chạy nguyên bản (sẽ chạy trùng hai nửa)
+      expect(realPkg.scripts["e2e:hide-ghost-click-a"]).toBe(
+        "node ../client/scripts/check-hide-ghost-click.mjs --part a",
+      );
+      expect(realPkg.scripts["e2e:hide-ghost-click-b"]).toBe(
+        "node ../client/scripts/check-hide-ghost-click.mjs --part b",
+      );
+      expect(realPkg.scripts["e2e:hide-ghost-click"]).toBeUndefined();
+    });
+  });
+
+  describe("timeoutSecFor (hạn chờ riêng cho kịch bản chậm, #1458)", () => {
+    it("lấy max(hạn chung, hạn riêng): kịch bản chậm không bị cắt bởi --timeout nhỏ, hạn chung lớn hơn vẫn thắng", () => {
+      expect(timeoutSecFor("e2e:social-shell", 300)).toBe(SCRIPT_TIMEOUT_SEC["e2e:social-shell"]);
+      expect(SCRIPT_TIMEOUT_SEC["e2e:social-shell"]).toBeGreaterThan(300);
+      expect(timeoutSecFor("e2e:social-shell", 5000)).toBe(5000);
+    });
+
+    it("kịch bản không có hạn riêng (kể cả tên lạ như constructor) dùng hạn chung, không ra NaN", () => {
+      expect(timeoutSecFor("e2e:ban-phim", 300)).toBe(300);
+      expect(timeoutSecFor("constructor", 300)).toBe(300);
+      expect(timeoutSecFor("toString", 300)).toBe(300);
+    });
+
+    it("retryAllowed: kịch bản có hạn chờ thực > 600 s (social-shell) KHÔNG thử lại; còn lại thử lại như cũ", () => {
+      expect(RETRY_MAX_TIMEOUT_SEC).toBe(600);
+      expect(retryAllowed("e2e:social-shell", 300)).toBe(false);
+      expect(retryAllowed("e2e:ban-phim", 300)).toBe(true);
+      expect(retryAllowed("e2e:sect-hall", 300)).toBe(true); // sàn 500 s <= 600 s
+      expect(timeoutSecFor("e2e:chuyen-canh", 300)).toBe(480);
+      expect(timeoutSecFor("e2e:inv-select", 300)).toBe(480);
+      expect(retryAllowed("e2e:chuyen-canh", 300)).toBe(true); // sàn 480 s <= 600 s (#1501)
+      expect(retryAllowed("e2e:inv-select", 300)).toBe(true); // sàn 480 s <= 600 s (#1501)
+      expect(timeoutSecFor("e2e:hud", 300)).toBe(360); // CI đo tới 103,8 s: 3 x = 311 s > 300 (#1522)
+      expect(retryAllowed("e2e:hud", 300)).toBe(true); // sàn 360 s <= 600 s
+      expect(timeoutSecFor("e2e:skill-touch", 300)).toBe(420); // CI đo tới 138,3 s: 3 x = 415 s > 300 (#1524)
+      expect(retryAllowed("e2e:skill-touch", 300)).toBe(true); // sàn 420 s <= 600 s
+      expect(timeoutSecFor("e2e:shop-qty", 300)).toBe(540); // CI đo tới 162,6 s: 3 x = 488 s > 300 (#1530, #1532)
+      expect(retryAllowed("e2e:shop-qty", 300)).toBe(true); // sàn 540 s <= 600 s
+      expect(timeoutSecFor("e2e:skills-panel", 300)).toBe(360); // CI đo tới 106,7 s: 3 x = 320 s > 300 (#1532)
+      expect(retryAllowed("e2e:skills-panel", 300)).toBe(true); // sàn 360 s <= 600 s
+      expect(timeoutSecFor("e2e:sell-confirm", 300)).toBe(420); // CI đo tới 125,7 s: 3 x = 377 s > 300 (#1541)
+      expect(retryAllowed("e2e:sell-confirm", 300)).toBe(true); // sàn 420 s <= 600 s
+      expect(timeoutSecFor("e2e:forced-colors", 300)).toBe(420); // CI đo tới 121,9 s: 3 x = 366 s > 300 (#1968)
+      expect(retryAllowed("e2e:forced-colors", 300)).toBe(true); // sàn 420 s <= 600 s
+      expect(timeoutSecFor("e2e:sect-confirm-touch", 300)).toBe(600); // CI đo tới 199,4 s: 3 x = 598 s > 300 (B, 07/12)
+      expect(retryAllowed("e2e:sect-confirm-touch", 300)).toBe(true); // sàn 600 s <= 600 s
+      expect(timeoutSecFor("e2e:hide-ghost-click-a", 300)).toBe(540); // CI đo tới 161,2 s: 3 x = 484 s > 300 (trước khi chia đôi: 900 s, #1977)
+      expect(retryAllowed("e2e:hide-ghost-click-a", 300)).toBe(true); // sàn 540 s <= 600 s
+      expect(timeoutSecFor("e2e:hide-ghost-click-b", 300)).toBe(540); // CI đo tới 164,6 s: 3 x = 494 s > 300
+      expect(retryAllowed("e2e:hide-ghost-click-b", 300)).toBe(true);
+      // --timeout chung lớn hơn 600 s cũng làm mọi kịch bản không được thử lại (chống treo + thử lại ăn hết timeout-minutes)
+      expect(retryAllowed("e2e:ban-phim", 900)).toBe(false);
+    });
+
+    it("không script nào có sàn <= 300 s (thừa) và mọi sàn <= 900 s (thống nhất A + C ở #1458: treo không ăn quá 15 phút của timeout-minutes 30 của shard)", () => {
+      for (const [k, v] of Object.entries(SCRIPT_TIMEOUT_SEC)) {
+        expect(v, `${k} sàn thừa (<= --timeout mặc định 300 s)`).toBeGreaterThan(300);
+        expect(v, `${k} sàn quá lớn`).toBeLessThanOrEqual(900);
+      }
+    });
+
+    it("mọi khoá trong SCRIPT_TIMEOUT_SEC là script e2e:* có thật ở server/package.json (chống gõ sai tên)", () => {
+      const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
+      const names = getE2eScripts(realPkg);
+      for (const k of Object.keys(SCRIPT_TIMEOUT_SEC)) expect(names, `khoá lạ ${k}`).toContain(k);
     });
   });
 
@@ -542,6 +707,184 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
     });
   });
 
+  describe("shardScripts chia theo CHI PHÍ (nightly 46209511732: Shard 3 quá 30 phút, #1577)", () => {
+    const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
+    const real = getE2eScripts(realPkg);
+    const N = 7; // số shard của .github/workflows/e2e.yml
+    /**
+     * `e2e.yml` BỎ dòng chú thích: ghi chú đầu job nhắc lại bốn chỗ ghi tổng shard và có dòng `# 1. matrix.shard: [1, 2, ...]` khớp mẫu
+     * ma trận SỚM hơn ma trận thật, nên đọc yml nguyên văn thì ca kiểm đọc số phần tử từ CHÚ THÍCH (B bắt ở review #1846: sửa ma trận
+     * thật về [1..5] hay [1..7] vẫn xanh).
+     */
+    const e2eYmlCode = (): string =>
+      readFileSync(path.resolve(__dirname, "../../.github/workflows/e2e.yml"), "utf-8")
+        .split("\n")
+        .filter((l) => !/^\s*#/.test(l))
+        .join("\n");
+    const sharded = (scripts: string[], total: number) =>
+      Array.from({ length: total }, (_, i) => shardScripts(scripts, { index: i + 1, total }));
+    const loads = (shards: string[][]) => shards.map((sh) => estimatedCostSec(sh));
+    /** Chia vòng tròn thuần (idx % N): cách cũ, để chứng minh test này có răng */
+    const roundRobin = (scripts: string[], total: number) =>
+      Array.from({ length: total }, (_, i) => scripts.filter((_, idx) => idx % total === i));
+
+    it("mọi chi phí bằng nhau thì đúng là chia vòng tròn (giữ hành vi cũ cho tên lạ / mock)", () => {
+      const names = Array.from({ length: 21 }, (_, i) => `e2e:mock-${i + 1}`);
+      expect(sharded(names, 4)).toEqual(roundRobin(names, 4));
+      expect(sharded(names, 3)).toEqual(roundRobin(names, 3));
+    });
+
+    it("kịch bản nặng được rải ra các shard khác nhau (không gom hai kịch bản nặng vào một shard khi còn shard nhẹ)", () => {
+      const cost = (s: string) => (s.startsWith("e2e:nang") ? 300 : 10);
+      const names = [
+        "e2e:nang-1",
+        "e2e:nhe-1",
+        "e2e:nang-2",
+        "e2e:nhe-2",
+        "e2e:nang-3",
+        "e2e:nhe-3",
+      ];
+      const shards = Array.from({ length: 3 }, (_, i) =>
+        shardScripts(names, { index: i + 1, total: 3 }, cost),
+      );
+      for (const sh of shards) expect(sh.filter((s) => s.startsWith("e2e:nang"))).toHaveLength(1);
+      // mỗi shard giữ thứ tự ban đầu
+      for (const sh of shards) {
+        const idxs = sh.map((x) => names.indexOf(x));
+        expect(idxs).toEqual([...idxs].sort((a, b) => a - b));
+      }
+    });
+
+    it("tất định và mỗi kịch bản thật đúng MỘT shard (N = 1..7)", () => {
+      for (let total = 1; total <= 7; total++) {
+        const a = sharded(real, total);
+        const b = sharded(real, total);
+        expect(a).toEqual(b);
+        expect([...a.flat()].sort()).toEqual([...real].sort());
+      }
+    });
+
+    it("danh sách thật: tải dự đoán của các shard lệch không quá 10 % so với trung bình (round-robin cũ lệch tới ~58 %)", () => {
+      const l = loads(sharded(real, N));
+      const mean = l.reduce((a, b) => a + b, 0) / N;
+      expect(Math.max(...l)).toBeLessThanOrEqual(mean * 1.1);
+      // đối chứng: cách cũ trên cùng bảng chi phí lệch hơn hẳn (test có răng với round-robin)
+      const old = loads(roundRobin(real, N));
+      // (ngưỡng tuyệt đối 1,3 x trung bình đúng với 4 shard nhưng không còn đúng với 5 shard trên cùng bảng: so thẳng với tải nặng nhất của cách chia theo chi phí)
+      expect(Math.max(...old)).toBeGreaterThan(Math.max(...l));
+    });
+
+    it("danh sách thật: tải dự đoán + thời gian dựng của shard nặng nhất <= 90 % timeout-minutes của job (nightly sắp quá hạn thì nâng số shard)", () => {
+      const yml = e2eYmlCode();
+      const timeoutMin = Number(/timeout-minutes:\s*(\d+)/.exec(yml)?.[1]);
+      const shardCount = Number(/shard:\s*\[([^\]]*)\]/.exec(yml)?.[1].split(",").length);
+      expect(Number.isFinite(timeoutMin) && timeoutMin > 0).toBe(true);
+      expect(shardCount).toBe(N);
+      const SETUP_SEC = 240; // checkout + npm ci + build client + Chrome: ~3-4 phút trên runner (nightly 46209511732)
+      const worst = Math.max(...loads(sharded(real, N))) + SETUP_SEC;
+      const budget = timeoutMin * 60 * 0.9;
+      expect(
+        worst,
+        `Shard nặng nhất ước ${worst} s > ${budget} s (90 % của timeout-minutes ${timeoutMin}): tăng số shard ở e2e.yml (4 chỗ, xem ghi chú ở đó) hoặc đo lại shard-costs.ts`,
+      ).toBeLessThanOrEqual(budget);
+    });
+
+    it("e2e.yml: MỌI chỗ ghi `matrix.shard }}/<tổng>` (tên job, --shard, tiêu đề tóm tắt) khớp số phần tử của ma trận (lệch thì nightly bỏ sót kịch bản mà vẫn xanh)", () => {
+      const code = e2eYmlCode();
+      const shardCount = Number(/shard:\s*\[([^\]]*)\]/.exec(code)?.[1].split(",").length);
+      const totals = [...code.matchAll(/matrix\.shard \}\}\/(\d+)/g)].map((m) => Number(m[1]));
+      expect(totals.length, "đủ bốn chỗ ghi tổng shard (tên job, tên bước, --shard, tóm tắt)").toBe(
+        4,
+      );
+      for (const t of totals) expect(t).toBe(shardCount);
+    });
+
+    it("mọi khoá trong SCRIPT_COST_SEC là script e2e:* có thật; chi phí dương hữu hạn; tên lạ dùng giá trị mặc định (không tin constructor)", () => {
+      for (const [name, cost] of Object.entries(SCRIPT_COST_SEC)) {
+        expect(real, `SCRIPT_COST_SEC có khoá không có ở server/package.json: ${name}`).toContain(
+          name,
+        );
+        expect(Number.isFinite(cost) && cost > 0).toBe(true);
+      }
+      expect(costSecFor("e2e:khong-co-that")).toBe(DEFAULT_SCRIPT_COST_SEC);
+      expect(costSecFor("constructor")).toBe(DEFAULT_SCRIPT_COST_SEC);
+      expect(costSecFor("e2e:social-shell")).toBe(SCRIPT_COST_SEC["e2e:social-shell"]);
+    });
+
+    it("mọi e2e:* trỏ tới client/scripts/check-*.mjs có DÒNG chi phí ở SCRIPT_COST_SEC (trừ danh sách ngoại lệ đóng băng): thêm kịch bản mới mà quên dòng chi phí thì shard lệch (A nhận xét ở #1972)", () => {
+      // Ngoại lệ ĐÃ CÓ khi ca này ra đời (07/12) là `e2e:lua-chon-cuoi` (dùng giá trị mặc định 60 s); đã có dòng đo CI ở 08/12 nên danh sách nay RỖNG.
+      // KHÔNG thêm tên mới vào đây: đo CI rồi ghi dòng ở shard-costs.ts.
+      const COST_EXEMPT = new Set<string>();
+      const checkScripts = Object.entries(realPkg.scripts as Record<string, string>)
+        .filter(
+          ([k, v]) =>
+            k.startsWith("e2e:") &&
+            /^node \.\.\/client\/scripts\/check-[a-z0-9-]+\.mjs( --[a-z]+ [a-z0-9]+)?$/.test(v),
+        )
+        .map(([k]) => k);
+      expect(checkScripts.length, "phải thấy các e2e:* kiểu check-*.mjs").toBeGreaterThan(60);
+      const missing = checkScripts.filter(
+        (k) => !COST_EXEMPT.has(k) && !Object.prototype.hasOwnProperty.call(SCRIPT_COST_SEC, k),
+      );
+      expect(
+        missing,
+        `thiếu dòng chi phí ở server/scripts/shard-costs.ts (đo trung vị CI của >= 5 lượt only=<tên>): ${missing.join(", ")}`,
+      ).toEqual([]);
+      for (const k of COST_EXEMPT) {
+        expect(checkScripts, `ngoại lệ lạ (đã xoá khỏi package.json?): ${k}`).toContain(k);
+        expect(
+          Object.prototype.hasOwnProperty.call(SCRIPT_COST_SEC, k),
+          `${k} nay đã có dòng chi phí: bỏ khỏi COST_EXEMPT`,
+        ).toBe(false);
+      }
+    });
+
+    it("mọi client/scripts/check-*.mjs được NỐI vào một lệnh npm (e2e:* ở server, hoặc lệnh riêng ở gốc / client) trừ danh sách ngoại lệ đóng băng: viết kịch bản mà quên nối thì hồi quy không ai thấy (A phát hiện ở check-dialog-focus, 07/12)", () => {
+      // Ngoại lệ ĐÃ CÓ khi ca này ra đời (07/12): kịch bản UI chưa nối nightly (chờ >= 5 lượt CI + đo thời gian + đột biến từng cái). KHÔNG thêm tên mới vào đây:
+      // nối bằng một dòng `e2e:<tên>` ở server/package.json (thủ tục docs/VAN_HANH.md mục 10.3) rồi gỡ tên khỏi danh sách.
+      const UNWIRED = new Set([
+        "check-npc-wuxia.mjs", // cần gói tài nguyên riêng (không có trong repo / CI)
+      ]);
+      const repoRoot = path.resolve(__dirname, "../..");
+      const wiredText = ["package.json", "client/package.json", "server/package.json"]
+        .map((f) => {
+          const pkg = JSON.parse(readFileSync(path.join(repoRoot, f), "utf-8"));
+          return Object.values((pkg.scripts ?? {}) as Record<string, string>).join("\n");
+        })
+        .join("\n");
+      const files = readdirSync(path.join(repoRoot, "client/scripts")).filter((f) =>
+        /^check-[a-z0-9-]+\.mjs$/.test(f),
+      );
+      expect(files.length, "phải thấy các check-*.mjs").toBeGreaterThan(60);
+      const isWired = (f: string) =>
+        wiredText.includes(`client/scripts/${f}`) || wiredText.includes(`scripts/${f}`);
+      const missing = files.filter((f) => !UNWIRED.has(f) && !isWired(f));
+      expect(
+        missing,
+        `kịch bản chưa nối vào lệnh npm nào (thêm "e2e:<tên>": "node ../client/scripts/<tên>.mjs" ở server/package.json): ${missing.join(", ")}`,
+      ).toEqual([]);
+      for (const f of UNWIRED) {
+        expect(files, `ngoại lệ lạ (đã xoá tệp?): ${f}`).toContain(f);
+        expect(isWired(f), `${f} nay đã nối vào lệnh npm: bỏ khỏi UNWIRED`).toBe(false);
+      }
+    });
+
+    it("--shard in tổng chi phí ước tính của shard (log CI nói được shard nặng cỡ nào)", async () => {
+      const logs: string[] = [];
+      const logSpy = vi.spyOn(console, "log").mockImplementation((msg: string) => {
+        logs.push(String(msg));
+      });
+      try {
+        expect(await runE2eAll(["--dry-run", "--shard", "3/4"])).toBe(0);
+      } finally {
+        logSpy.mockRestore();
+      }
+      const line = logs.find((l) => l.includes("--shard: 3/4"));
+      const expected = estimatedCostSec(shardScripts(real, { index: 3, total: 4 }));
+      expect(line).toContain(`ước ~${expected} s`);
+    });
+  });
+
   describe("CLI --shard và mã thoát khi sai tham số (#1404)", () => {
     it("parseCliArgs nhận diện đúng cờ --shard M/N và --shard=M/N", () => {
       const opts1 = parseCliArgs(["--shard", "1/2"]);
@@ -614,10 +957,11 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         const union = [...shard1Scripts, ...shard2Scripts].sort();
         expect(union).toEqual([...allPkgScripts].sort());
 
-        // (c) Shard 1 có phần tử đầu = kịch bản đầu tiên của package.json
-        expect(shard1Scripts[0]).toBe(allPkgScripts[0]);
-        // (d) Shard 2 có phần tử đầu = kịch bản thứ hai của package.json
-        expect(shard2Scripts[0]).toBe(allPkgScripts[1]);
+        // (c) Mỗi shard giữ đúng THỨ TỰ của package.json (chia theo chi phí không xáo thứ tự trong shard)
+        for (const list of [shard1Scripts, shard2Scripts]) {
+          const idxs = list.map((x) => allPkgScripts.indexOf(x));
+          expect(idxs).toEqual([...idxs].sort((a, b) => a - b));
+        }
       } finally {
         logSpy.mockRestore();
       }
@@ -652,7 +996,13 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         };
 
         const scripts = parseDryRunScripts(logs);
-        expect(scripts).toEqual(["e2e:bi-canh"]);
+        // Tập chọn sau khi lọc là [bi-canh, xa-hoi]: shard 1/2 nhận ĐÚNG MỘT trong hai, và đúng cái `shardScripts` chia cho shard 1 trên tập đã lọc
+        // (chia theo chi phí: xa-hoi nặng hơn nên vào shard 1). Không có pk (đã bỏ), không phải toàn bộ danh sách.
+        expect(scripts).toEqual(
+          shardScripts(["e2e:bi-canh", "e2e:xa-hoi"], { index: 1, total: 2 }),
+        );
+        expect(scripts).toHaveLength(1);
+        expect(scripts).not.toContain("e2e:pk");
       } finally {
         logSpy.mockRestore();
       }

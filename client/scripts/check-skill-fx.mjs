@@ -1,54 +1,59 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, process, Buffer */
-// Kiểm hiệu ứng công pháp (kiếm khí rải hạt dọc đường bay, tia lửa hai đầu cung chém) trong Chrome thật (M5.2 #329). Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn. Dùng chế độ mock (?duel=mock&debug=1) nên KHÔNG cần server.
-//   node client/scripts/check-skill-fx.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shot docs/screenshots/combat-fx.webp]
+/* global console, process, Buffer */
+// Kiểm hiệu ứng công pháp (kiếm khí rải hạt dọc đường bay, tia lửa hai đầu cung chém) trong Chrome thật (M5.2 #329).
+// Phục vụ `client/dist` bằng máy chủ tĩnh của script (nightly #1458, lô 32: không còn dựng Vite): chạy `npm run build -w client` trước.
+//   node client/scripts/check-skill-fx.mjs [--shot docs/screenshots/combat-fx.webp] [--slow-frame <ms>]
+// Chờ THEO ĐIỀU KIỆN (không `sleep` cố định): cửa sổ `act` là một `time.delayedCall` CỦA CẢNH (hẹn giờ + hạt Phaser tiến theo delta KẸP của khung nên ở khung chậm đi chậm hơn giờ tường; hạt trễ của kiếm khí
+// hẹn bằng cùng bộ đó), dọn hạt cũ bằng `killAll` + chờ ngân sách (giờ tường) trả hết; `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả lập runner khung chậm.
 // Đo số HẠT SỐNG THẬT của Phaser, trạng thái chớp của camera VÀ điểm ảnh thật trên canvas (so với ảnh nền không hiệu ứng).
 import fs from "node:fs";
-import os from "node:os";
+import http from "node:http";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-import { resolveClientUrl } from "./client-url.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const i = process.argv.indexOf("--url");
-const BASE_URL = await resolveClientUrl(i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : "");
-const CDP_PORT = await freePort();
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-skill-fx-"));
-const chrome = spawn(
-  "google-chrome",
-  [
-    "--headless=new",
-    "--no-sandbox",
-    ...getChromeGpuFlags(),
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpDir}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+const __filename = fileURLToPath(import.meta.url);
+const DIST = path.join(path.resolve(path.dirname(__filename), "../.."), "client/dist");
+if (!fs.existsSync(path.join(DIST, "index.html")))
+  throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
+const MIMES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+};
+const server = http.createServer((req, res) => {
+  const urlPath = req.url.split("?")[0];
+  let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
+  if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
+  try {
+    res.writeHead(200, {
+      "Content-Type": MIMES[path.extname(filePath)] || "application/octet-stream",
+    });
+    res.end(fs.readFileSync(filePath));
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+});
+const HTTP_PORT = await freePort();
+await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
+const BASE_URL = `http://127.0.0.1:${HTTP_PORT}`;
+let launched = null;
 let failures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
   if (!ok) failures++;
 };
 try {
-  let targets = [];
-  for (let k = 0; k < 40; k++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-      if (res.ok) {
-        targets = await res.json();
-        break;
-      }
-    } catch {
-      await sleep(150);
-    }
-  }
-  const page = targets.find((t) => t.type === "page");
-  if (!page) throw new Error("Không tìm thấy Chrome page target.");
-  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  launched = await launchChrome({ name: "skill-fx", extraArgs: [] });
+  const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
   await new Promise((res, rej) => {
     ws.onopen = res;
     ws.onerror = rej;
@@ -80,13 +85,21 @@ try {
     return r.result?.result?.value;
   };
   const J = async (expression) => JSON.parse(await evalJs(`JSON.stringify(${expression})`));
+  /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+  const frames = (n) =>
+    evalJs(
+      `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+    );
+  /** Chờ tới khi `probe()` trả đúng (tối đa `ms`); trả có đạt không. */
+  const until = (probe, ms = 30000) => waitUntilTrue(async () => Boolean(await probe()), ms, 60);
 
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", {
     // Chất lượng Cao (cho rung + chớp), bỏ hướng dẫn tân thủ
     source:
-      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}",
+      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}" +
+      slowFrameSource(slowFrameMs()),
   });
   await send("Emulation.setDeviceMetricsOverride", {
     width: 900,
@@ -95,11 +108,14 @@ try {
     mobile: false,
   });
   await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1` });
-  for (let k = 0; k < 40; k++) {
-    await sleep(300);
-    if (await evalJs("Boolean(window.__scene && window.__scene.me && window.__scene.me())")) break;
-  }
-  await sleep(600);
+  check(
+    await until(
+      () => evalJs("Boolean(window.__scene && window.__scene.me && window.__scene.me())"),
+      60000,
+    ),
+    "cảnh mock sẵn sàng",
+  );
+  await frames(10);
 
   // Chế độ mock không chạy đối chiếu máy chủ: đặt vị trí đoán trước tại chỗ nhân vật và đưa camera về đó
   await evalJs(`(() => {
@@ -121,18 +137,20 @@ try {
       `window.__scene.children.list.filter((c) => c.type === 'ParticleEmitter').reduce((n, e) => n + e.getAliveParticleCount(), 0)`,
     );
   /**
-   * Chạy `js` TRONG trang, chờ `gameMs` THỜI GIAN TRÒ CHƠI rồi chụp ở khung hình kế tiếp (đo theo đồng hồ cảnh, không lệch khi máy bận).
-   * Trả về số hạt sống tại thời điểm chụp.
+   * Chạy `js` TRONG trang, chờ `gameMs` THỜI GIAN TRÒ CHƠI rồi chụp ở khung hình kế tiếp. "Thời gian trò chơi" = một `time.delayedCall(gameMs)` CỦA CẢNH: hẹn giờ và hạt Phaser tiến theo delta
+   * ĐÃ KẸP của khung nên ở khung chậm đi chậm hơn giờ tường và cả `sc.time.now` (hạt trễ của kiếm khí cũng hẹn bằng bộ hẹn giờ này: đo theo `time.now` thì cửa sổ đóng trước khi hạt trễ kịp ra).
+   * `gameMs = 0`: chụp ngay (khung kế tiếp). Trả về số hạt sống tại thời điểm chụp.
    */
   const act = (js, name, gameMs) =>
     evalJs(`new Promise((resolve) => {
-      const sc = window.__scene, r = sc.game.canvas.getBoundingClientRect(), t0 = sc.time.now;
+      const sc = window.__scene, r = sc.game.canvas.getBoundingClientRect();
       ${js};
       const count = () => sc.children.list.filter((c) => c.type === 'ParticleEmitter').reduce((n, e) => n + e.getAliveParticleCount(), 0);
-      let peak = 0;
+      let peak = 0, over = ${gameMs} <= 0;
+      if (!over) sc.time.delayedCall(${gameMs}, () => { over = true; });
       const shoot = () => {
         peak = Math.max(peak, count());
-        if (sc.time.now - t0 < ${gameMs}) return void requestAnimationFrame(shoot);
+        if (!over) return void requestAnimationFrame(shoot);
         sc.game.renderer.snapshotArea(0, 0, Math.round(r.width), Math.round(r.height), (img) => {
           const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
           const x = c.getContext("2d"); x.drawImage(img, 0, 0);
@@ -151,15 +169,12 @@ try {
   /** Chờ camera hội tụ (đồng hồ trò chơi >= 6,5 s, rồi 3 lần đọc liên tiếp bằng nhau, tối đa 8 s): camera còn đang nội suy về nhân vật thì ảnh chụp lệch 1 điểm ảnh làm "nhiễu nền" vọt lên (máy chậm / nhiều lớp phủ hơn => hội tụ muộn hơn). */
   const camStable = async () => {
     // Camera nội suy về nhân vật theo đồng hồ TRÒ CHƠI và chỉ "nhích" 1 điểm ảnh khi giá trị thực vượt mốc làm tròn (~3,9 s sau khi vào cảnh):
-    // đọc scroll nguyên không thấy được phần lẻ nên chờ cho đồng hồ trò chơi qua 6,5 s (tối đa 30 s thật) rồi mới đo.
-    for (let k = 0; k < 150; k++) {
-      if (Number(await evalJs("window.__scene.time.now")) >= 6500) break;
-      await sleep(200);
-    }
+    // đọc scroll nguyên không thấy được phần lẻ nên chờ cho đồng hồ trò chơi qua 6,5 s (tối đa 30 s thật) rồi mới đo; sau đó 3 lần đọc liên tiếp (cách nhau 3 khung) bằng nhau.
+    await until(async () => Number(await evalJs("window.__scene.time.now")) >= 6500);
     let prev = "";
     let same = 0;
     for (let k = 0; k < 53 && same < 3; k++) {
-      await sleep(150);
+      await frames(3);
       const cur = await evalJs(
         "JSON.stringify([window.__scene.cameras.main.scrollX, window.__scene.cameras.main.scrollY, window.__scene.cameras.main.zoom])",
       );
@@ -169,10 +184,13 @@ try {
   };
   const settle = async () => {
     await evalJs("window.__fx.clear(); 0");
-    for (let k = 0; k < 120; k++) {
-      await sleep(100);
-      if ((await alive()) === 0 && k >= 5) break;
-    }
+    // Hạt Phaser sống theo delta kẹp (ở khung chậm còn sống rất lâu sau khi ngân sách giờ tường đã trả): GIẾT hết hạt cũ, rồi chờ ngân sách hiệu ứng (giờ tường) trả hết
+    await evalJs(
+      "(() => { for (const e of window.__scene.children.list) if (e.type === 'ParticleEmitter') e.killAll(); return 1; })()",
+    );
+    await frames(3);
+    await until(async () => (await alive()) === 0);
+    await until(async () => (await evalJs("window.__fx.stats().liveEmitters")) === 0);
     await camStable();
   };
 
@@ -205,7 +223,6 @@ try {
   // 3) Hạt trễ theo thời gian bay: ngay khung đầu CHƯA có mũi nổ; xong thời gian bay thì có hạt mũi
   r = await act("sc.fxSword(sc.predX, sc.predY, 0, 260, 0xffffff, true)", "x", 0);
   const early = r.peak;
-  await sleep(10);
   const later = (await act("", "y", 300)).peak;
   check(
     later > early,
@@ -239,7 +256,7 @@ try {
   await evalJs(
     `(() => { const c = document.getElementById("set-quality"); c.value = "low"; c.dispatchEvent(new Event("change")); return 1; })()`,
   );
-  await sleep(300);
+  await frames(8); // bộ chọn chất lượng đổi xong ở khung kế tiếp
   await settle();
   const a0 = await evalJs("window.__fx.stats().admitted");
   r = await act("sc.fxSword(sc.predX, sc.predY, 0, 260, 0xffffff, true)", "lo", 300);
@@ -264,14 +281,14 @@ try {
   await evalJs(
     `(() => { const c = document.getElementById("set-quality"); c.value = "high"; c.dispatchEvent(new Event("change")); return 1; })()`,
   );
-  await sleep(300);
+  await frames(8);
   await settle();
 
   // 6) Giảm chuyển động: ít hạt hơn (x 0,3)
   await evalJs(
     `(() => { const c = document.getElementById("set-reduced-motion"); c.checked = true; c.dispatchEvent(new Event("change")); })()`,
   );
-  await sleep(200);
+  await frames(8);
   await settle();
   r = await act("sc.fxSword(sc.predX, sc.predY, 0, 260, 0xffffff, true)", "rm", 300);
   check(r.peak > 0 && r.peak < 14, `giảm chuyển động: đỉnh ${r.peak} hạt (32 x 0,3 ≈ 10)`);
@@ -282,7 +299,7 @@ try {
     await evalJs(
       `(() => { const c = document.getElementById("set-reduced-motion"); c.checked = false; c.dispatchEvent(new Event("change")); })()`,
     );
-    await sleep(200);
+    await frames(8);
     await settle();
     await act(
       "sc.fxSword(sc.predX, sc.predY, 0, 260, 0xbfe8ff, true); sc.fxSlash(sc.predX, sc.predY, -1.2, 0xffffff, 1, true)",
@@ -294,7 +311,6 @@ try {
       const sx = r.width / sc.scale.width, sy = r.height / sc.scale.height;
       return { x: r.left + (sc.predX - cam.worldView.x) * cam.zoom * sx, y: r.top + (sc.predY - cam.worldView.y) * cam.zoom * sy };
     })()`);
-    await sleep(0);
     const shot = await send("Page.captureScreenshot", {
       format: "webp",
       quality: 90,
@@ -313,9 +329,8 @@ try {
   check(pageErrors === 0, `không ngoại lệ trong trang (${pageErrors})`);
   ws.close();
 } finally {
-  chrome.kill();
-  await sleep(500);
-  fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  await launched?.close();
+  server.close();
 }
 console.log(failures ? `\n${failures} khẳng định SAI` : "\nTất cả khẳng định đúng");
 process.exit(failures ? 1 : 0);

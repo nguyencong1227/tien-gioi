@@ -141,6 +141,63 @@ describe("hàm đo", () => {
   });
 });
 
+describe("đo hồi máu cắt được (#1606)", () => {
+  const TLV = BOSSES.find((b) => b.kind === "thien_lang_vuong")!;
+  const LM = BOSSES.find((b) => b.kind === "huyet_hai_lao_ma")!;
+
+  it("fightBossMoves đếm fx bossHeal: trùm không có chiêu hồi thì 0 / 0; trận tất định theo hạt giống", () => {
+    const a = fightBossMoves(MANG, 2, 1);
+    expect([a.healsDone, a.healsCut]).toEqual([0, 0]);
+    const x = fightBossMoves(LM, 1, 1);
+    const y = fightBossMoves(LM, 1, 1);
+    expect([x.healsDone, x.healsCut]).toEqual([y.healsDone, y.healsCut]);
+  });
+
+  it("Huyết Hải Lão Ma đánh đơn: đội CẮT được hồi máu bằng đánh thường (>= 1 lần cắt mỗi trận trung bình), trùm không hồi được; Thiên Lang Vương đánh đôi (hai người): không hạ nổi và trùm HỒI được (cắt hiếm hơn hồi)", () => {
+    const lm = summarizeBossFights(LM, 1);
+    expect(lm.healsCutPerRun).toBeGreaterThanOrEqual(1);
+    expect(lm.healsDonePerRun).toBe(0);
+    // Thiên Lang Vương đo ở Hóa Thần Hậu kỳ (bước 21, `BOSS_PLAYER_STEP`; #1663 lát 7-B1): một người chết trước khi trùm vào giai đoạn hồi (dưới 60 %), nên lấy ĐÔI hai người
+    const tlv = summarizeBossFights(TLV, 2);
+    expect(tlv.healsDonePerRun).toBeGreaterThan(0);
+    expect(tlv.healsCutPerRun).toBeLessThan(tlv.healsDonePerRun);
+  });
+
+  it("summarizeBossFights: số hồi / cắt MỖI TRẬN = trung bình đúng của fightBossMoves trên các hạt giống 1..runs (không lệch mẫu số)", () => {
+    const runs = 3;
+    let done = 0;
+    let cut = 0;
+    for (let i = 1; i <= runs; i++) {
+      const f = fightBossMoves(LM, 1, i);
+      done += f.healsDone;
+      cut += f.healsCut;
+    }
+    const s = summarizeBossFights(LM, 1, runs);
+    expect(s.healsDonePerRun).toBeCloseTo(done / runs, 10);
+    expect(s.healsCutPerRun).toBeCloseTo(cut / runs, 10);
+    expect(cut).toBeGreaterThan(0); // ca có nghĩa: mẫu số sai sẽ lệch
+  });
+
+  // `renderBossBalance()` chạy lại cả mô phỏng trùm (như hai ca dùng `DATA_TEST_TIMEOUT_MS` ở trên): ~4,6 s một mình nhưng ~16 s trên ca CI tải nặng (run 46386142974 ở main, đỏ vì hạn
+  // mặc định 15 s), nên cùng hạn dữ liệu 60 s.
+  it(
+    "trùm không có chiêu hồi: số đo hồi máu 0; báo cáo có mục 4 liệt kê ĐÚNG ba trùm có chiêu hồi",
+    () => {
+      const s = summarizeBossFights(MANG, 3, 2);
+      expect([s.healsDonePerRun, s.healsCutPerRun]).toEqual([0, 0]);
+      const doc = renderBossBalance();
+      expect(doc).toContain('### 4. Hồi máu "cắt được"');
+      const section = doc.slice(doc.indexOf('### 4. Hồi máu "cắt được"'));
+      expect(section).toContain("| Thiên Lang Vương |");
+      expect(section).toContain("| Huyết Hải Lão Ma |");
+      expect(section).toContain("| Long Huyết Giao Vương |");
+      expect(section).not.toContain("| Xích Mãng |");
+      expect(section).not.toContain("| Giao Hoàng |"); // Giao Hoàng có giáp, không hồi máu
+    },
+    DATA_TEST_TIMEOUT_MS,
+  );
+});
+
 describe("mỗi luật ĐỎ khi dữ liệu bị phá (trùm giả)", () => {
   it("một đòn quá nặng (> 55% khí huyết tối đa) bị bắt", () => {
     const v = bossBalanceViolations([fakeBoss({ dmgMult: 20 })]);

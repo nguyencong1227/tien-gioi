@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   BOSS_FIRST_CAST_DELAY_MS,
+  BOSS_HEAL_TOTAL_CAP_PCT,
   BOSS_HIT_GRACE_PX,
   BOSS_MIN_CAST_GAP_MS,
   BOSS_MIN_TELEGRAPH_MS,
@@ -1229,5 +1230,155 @@ describe("cờ bật bộ chiêu", () => {
     expect(p.hp).toBeLessThan(1_000_000_000);
     expect(mon.mc.boss).toBeUndefined();
     expect(h.fx.some((f) => f.kind === "bossCast")).toBe(false);
+  });
+});
+
+describe('chiêu hồi máu "cắt được" (hình heal, #1606)', () => {
+  const HEAL_PCT = 0.1;
+  const CUT_PCT = 0.03;
+  const MAX = 100_000;
+  /** Chiêu hồi: vận công 3 giây (đúng mức tối thiểu của hợp đồng), nghỉ ngắn để ca lặp chạy nhanh (bộ thực thi không kiểm dữ liệu, `bossViolations` kiểm ở `shared/`). */
+  const healAb = (over: Partial<BossAbility> = {}) =>
+    ab(
+      "hoi",
+      { t: "heal", pct: HEAL_PCT, interruptPct: CUT_PCT },
+      {
+        telegraphMs: 3000,
+        recoverMs: 500,
+        cooldownMs: 4000,
+        dmgMult: 0,
+        ...over,
+      },
+    );
+  /** Cảnh một chiêu hồi: trùm khí huyết tối đa MAX (số tròn để phần trăm chia hết), hiện đang ở `hpFrac` của tối đa. */
+  const healScene = (hpFrac: number, d: BossDef = def([healAb()])) => {
+    const sc = scene(d);
+    sc.mon.m.maxHp = MAX;
+    sc.mon.m.hp = Math.round(MAX * hpFrac);
+    return sc;
+  };
+  type Heal = Extract<FxMsg, { kind: "bossHeal" }>;
+  const heals = (log: { fx: FxMsg }[]) =>
+    log.filter((l) => l.fx.kind === "bossHeal").map((l) => l.fx as Heal);
+
+  it("không ai cắt: sau vận công 3 giây trùm hồi ĐÚNG pct khí huyết tối đa, một fx bossHeal done; vận công báo bằng bossCast (3000 ms), KHÔNG có warn", () => {
+    const { w, mon, tick, until, log, warns, untilCast } = healScene(0.5);
+    const t = untilCast();
+    const cast = log.find((l) => l.fx.kind === "bossCast")!.fx;
+    expect(cast).toMatchObject({ kind: "bossCast", ability: "hoi", ms: 3000 });
+    const hp0 = mon.m.hp;
+    while (w.now < t + 3000 - TICK_MS) {
+      tick();
+      expect(mon.m.hp).toBe(hp0); // chưa tới hạn: chưa hồi
+    }
+    until(() => heals(log).length > 0);
+    expect(mon.m.hp).toBe(hp0 + HEAL_PCT * MAX);
+    expect(heals(log)).toHaveLength(1);
+    expect(heals(log)[0]).toMatchObject({
+      kind: "bossHeal",
+      state: "done",
+      amount: HEAL_PCT * MAX,
+    });
+    expect(warns()).toHaveLength(0);
+    expect(mon.mc.boss!.healed).toBe(HEAL_PCT * MAX);
+  });
+
+  it("đội dồn đủ sát thương trong lúc vận công thì CẮT: fx bossHeal cut (amount 0), khí huyết giữ nguyên (đã giảm do đội đánh), không hồi", () => {
+    const { mon, tick, until, log, untilCast } = healScene(0.5);
+    untilCast();
+    tick(10);
+    const hp0 = mon.m.hp;
+    mon.m.hp -= CUT_PCT * MAX; // ĐÚNG ngưỡng cắt
+    until(() => heals(log).length > 0);
+    expect(heals(log)[0]).toMatchObject({ state: "cut", amount: 0 });
+    expect(mon.m.hp).toBe(hp0 - CUT_PCT * MAX);
+    expect(mon.mc.boss!.healed).toBe(0);
+  });
+
+  it("thiếu MỘT điểm so với ngưỡng cắt thì KHÔNG cắt: trùm vẫn hồi (ranh giới của luật)", () => {
+    const { mon, tick, until, log, untilCast } = healScene(0.5);
+    untilCast();
+    tick(10);
+    const hp0 = mon.m.hp;
+    mon.m.hp -= CUT_PCT * MAX - 1;
+    until(() => heals(log).length > 0);
+    expect(heals(log)[0]).toMatchObject({ state: "done", amount: HEAL_PCT * MAX });
+    expect(mon.m.hp).toBe(hp0 - (CUT_PCT * MAX - 1) + HEAL_PCT * MAX);
+  });
+
+  it("chỉ vận công khi trùm đã mất ít nhất đúng lượng sắp hồi: gần đầy máu thì không chọn chiêu hồi (không hồi phí)", () => {
+    const full = healScene(1);
+    full.tick(200); // 10 giây: đủ để lần vận đầu (1,2 giây) và quét lại nhiều lần
+    expect(full.log.some((l) => l.fx.kind === "bossCast")).toBe(false);
+    const near = healScene(1 - HEAL_PCT + 0.001); // mất < pct
+    near.tick(200);
+    expect(near.log.some((l) => l.fx.kind === "bossCast")).toBe(false);
+    const enough = healScene(1 - HEAL_PCT); // mất ĐÚNG pct: được
+    enough.untilCast();
+    enough.until(() => heals(enough.log).length > 0);
+    expect(enough.mon.m.hp).toBe(MAX); // hồi vừa khít, không vượt tối đa
+  });
+
+  it("trần tổng hồi một trận: sau các lần hồi chạm 30 % khí huyết tối đa trùm KHÔNG vận chiêu hồi nữa dù khí huyết thấp và chiêu đã hết nghỉ", () => {
+    const { mon, tick, until, log } = healScene(0.2);
+    const bs = mon.mc.boss!;
+    const cap = Math.floor(BOSS_HEAL_TOTAL_CAP_PCT * MAX);
+    for (let i = 0; i < 3; i++) {
+      until(() => heals(log).length > i, 1200);
+      mon.m.hp = Math.round(MAX * 0.2); // đội "đánh" trùm xuống lại (không vượt ngưỡng cắt trong lúc vận công)
+    }
+    expect(heals(log).filter((h) => h.state === "done")).toHaveLength(3);
+    expect(bs.healed).toBe(cap);
+    const casts = log.filter((l) => l.fx.kind === "bossCast").length;
+    tick(1000); // 50 giây: lẽ ra còn chọn được nhiều lần
+    expect(log.filter((l) => l.fx.kind === "bossCast").length).toBe(casts);
+    expect(bs.healed).toBeLessThanOrEqual(cap);
+  });
+
+  it("lần hồi cuối bị kẹp theo phần còn lại của trần (không vượt 30 %)", () => {
+    const { mon, until, log } = healScene(0.2);
+    mon.mc.boss!.healed = Math.floor(BOSS_HEAL_TOTAL_CAP_PCT * MAX) - 4000; // còn 4000 trong trần
+    until(() => heals(log).length > 0, 400);
+    expect(heals(log)[0]).toMatchObject({ state: "done", amount: 4000 });
+    expect(mon.mc.boss!.healed).toBe(Math.floor(BOSS_HEAL_TOTAL_CAP_PCT * MAX));
+  });
+
+  it("chạm trần giữa lúc đang vận công (hết chỗ hồi): tới hạn không hồi và KHÔNG gửi fx rỗng", () => {
+    const { w, mon, tick, log, untilCast } = healScene(0.5);
+    const t = untilCast();
+    tick(5);
+    mon.mc.boss!.healed = Math.floor(BOSS_HEAL_TOTAL_CAP_PCT * MAX); // trần đã đầy khi chiêu đáp
+    const hp0 = mon.m.hp;
+    while (w.now < t + 3000 + 300) tick();
+    expect(heals(log)).toHaveLength(0);
+    expect(mon.m.hp).toBe(hp0);
+  });
+
+  it("chuyển giai đoạn lúc đang vận công hồi thì chiêu bị NGẮT (tới hạn cũ không hồi, không fx kết quả); lần hồi sau KHÔNG kéo trùm lùi giai đoạn", () => {
+    const d = def([healAb()]);
+    d.phases = [phase(["hoi"]), phase(["hoi"], { id: "p1", fromHp: 0.4 })];
+    const { w, mon, tick, log, untilCast, until } = healScene(0.45, d);
+    const t = untilCast();
+    tick(5);
+    mon.m.hp = Math.round(MAX * 0.35); // xuống dưới 40 %: sang giai đoạn 1, ngắt chiêu đang vận
+    const hp1 = mon.m.hp;
+    while (w.now < t + 3000 + 300) tick(); // qua mốc đáp CŨ của chiêu bị ngắt
+    expect(mon.mc.boss!.phase).toBe(1);
+    expect(heals(log)).toHaveLength(0);
+    expect(mon.m.hp).toBe(hp1);
+    until(() => heals(log).length > 0, 600); // chiêu hồi MỚI (sau tiếng gầm) hồi bình thường
+    expect(mon.m.hp).toBe(hp1 + HEAL_PCT * MAX);
+    expect(mon.m.hp / MAX).toBeGreaterThan(0.4); // khí huyết đã vượt lại ngưỡng 40 %...
+    expect(mon.mc.boss!.phase).toBe(1); // ...mà giai đoạn KHÔNG lùi
+  });
+
+  it("reset (mất hết mục tiêu) xoá bộ đếm tổng hồi cùng hồi đầy khí huyết", () => {
+    const { mon, p, tick, until, log } = healScene(0.5);
+    until(() => heals(log).length > 0);
+    expect(mon.mc.boss!.healed).toBeGreaterThan(0);
+    p.dead = true;
+    tick(5);
+    expect(mon.mc.boss!.healed).toBe(0);
+    expect(mon.m.hp).toBe(mon.m.maxHp);
   });
 });

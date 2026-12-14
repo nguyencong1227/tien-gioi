@@ -51,6 +51,7 @@ describe("kiểm toán nguồn vật phẩm (issue #751)", () => {
     const nguyen_lieu = ITEMS.filter((i) => i.type === "material");
     expect(nguyen_lieu.length, "phải có nguyên liệu để kiểm").toBeGreaterThan(0);
     for (const m of nguyen_lieu) {
+      if (sources[m.id].includes("final_choice")) continue; // vật phẩm kỷ niệm (#1703 lát 10-E): để lưu niệm, không ai dùng tới là CÓ CHỦ Ý
       const dung_vao = consumedBy(m.id);
       expect(
         dung_vao.length > 0,
@@ -101,6 +102,7 @@ describe("kiểm toán nguồn vật phẩm (issue #751)", () => {
       dungeons: [],
       sectShop: [],
       sectQuests: [],
+      keepsakes: [],
       trades: [{ give: [{ itemId: "chi_nop" }], get: { itemId: "chi_nhan" } }],
     };
     // món CHỈ ở `get`: có nguồn "trade", KHÔNG bị tiêu
@@ -135,6 +137,58 @@ describe("kiểm toán nguồn vật phẩm (issue #751)", () => {
 });
 
 // RĂNG của `itemSourceViolations` (Phần 2 #1200): dữ liệu GIẢ, mỗi lớp lỗi một ca; xoá / làm yếu một kiểm trong hàm thì ca đó ĐỎ.
+describe("vật phẩm kỷ niệm của lựa chọn cuối (#1703 lát 10-E)", () => {
+  it("ba món kỷ niệm THẬT có nguồn riêng `final_choice` (không mồ côi) và KHÔNG bị coi là nguyên liệu chết", () => {
+    for (const id of ["an_phong_tiep", "an_mo_ra", "an_dung_nhin"]) {
+      expect(sourcesOf(id), id).toEqual(["final_choice"]);
+      expect(consumedBy(id), id).toEqual([]); // không ai dùng tới: CÓ CHỦ Ý, chỉ để lưu niệm
+    }
+    expect(itemSourceViolations()).toEqual([]);
+  });
+
+  it("bảng giả: món khai là kỷ niệm có nguồn `final_choice` và được miễn luật nguyên liệu chết; món KHÔNG khai thì vẫn bị báo cả hai", () => {
+    const items = [
+      { id: "an_gia", type: "material" },
+      { id: "mat_chet", type: "material" },
+    ];
+    const tables = {
+      drops: {},
+      shops: [],
+      recipes: [],
+      quests: [],
+      trades: [],
+      dungeons: [],
+      sectShop: [],
+      sectQuests: [],
+      keepsakes: ["an_gia"],
+    };
+    expect(sourcesOf("an_gia", tables)).toEqual(["final_choice"]);
+    const v = itemSourceViolations({ items, tables, ownerGear: [] });
+    expect(v.some((m) => m.includes("mồ côi: mat_chet"))).toBe(true);
+    expect(v.some((m) => m.includes("nguyên liệu chết: mat_chet"))).toBe(true);
+    expect(v.some((m) => m.includes("an_gia"))).toBe(false);
+  });
+
+  it("món kỷ niệm trỏ vào id KHÔNG có trong ITEMS bị báo là lạ (khỏi trao một món không tồn tại)", () => {
+    const v = itemSourceViolations({
+      items: [{ id: "mat", type: "weapon" }],
+      tables: {
+        drops: { q: [{ itemId: "mat" }] },
+        shops: [],
+        recipes: [],
+        quests: [],
+        trades: [],
+        dungeons: [],
+        sectShop: [],
+        sectQuests: [],
+        keepsakes: ["khong_co"],
+      },
+      ownerGear: [],
+    });
+    expect(v.some((m) => m.includes("FINAL_CHOICE keepsake") && m.includes("khong_co"))).toBe(true);
+  });
+});
+
 describe("itemSourceViolations: bắt đủ 4 lớp lỗi (dữ liệu giả)", () => {
   const empty = {
     drops: {},
@@ -145,6 +199,7 @@ describe("itemSourceViolations: bắt đủ 4 lớp lỗi (dữ liệu giả)", 
     dungeons: [],
     sectShop: [],
     sectQuests: [],
+    keepsakes: [] as string[],
   };
   const clean = {
     items: [

@@ -1,5 +1,4 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, Buffer */
+/* global console, Buffer */
 /**
  * Kiểm HỘ THỂ 3 giây sau khi nối lại / được tha chết vì mạng (QUYET_DINH_M3 mục 33, `client/src/net-shield.ts`) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite), 5 khung nhìn:
  *
@@ -7,18 +6,22 @@ import { getChromeGpuFlags } from "./chrome-gpu.mjs";
  *
  * Máy chủ gửi riêng chủ `netShield { ms, reason }` (giả lập bằng `WorldScene.onNetShield`): vầng sáng bám nhân vật MÌNH + chữ "Hộ thể 2,4s" đếm ngược trên đầu, tắt sau ~3 giây;
  * tin hỏng (không phải số, âm, vô cực, thiếu) bị bỏ; tin ngắn đến sau không rút ngắn hộ thể đang chạy. `--shots`: lưu ảnh mỗi khung nhìn.
+ * `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả lập runner khung chậm, xem `slow-frame.mjs`.
+ *
+ * Chờ THEO ĐIỀU KIỆN (nightly #1458, lô 19): không còn `sleep` cố định. Chữ đếm ngược chạy theo đồng hồ client nên chờ tới khi nhãn đạt giá trị cần (nhỏ hơn mốc đầu, còn <= 2,4 s...),
+ * kiểm 'tin ngắn không rút ngắn hộ thể' đo bằng chính nhãn (đã trôi > 0,6 s mà vầng sáng vẫn còn: tin 300 ms mà có hiệu lực thì đã tắt).
  */
 import http from "node:http";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __filename = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(__filename), "../..");
 const DIST = path.join(REPO, "client/dist");
@@ -67,38 +70,15 @@ async function main() {
   });
   const HTTP_PORT = await freePort();
   await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
-  const CDP_PORT = await freePort();
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-net-shield-"));
-  const chrome = spawn(
-    "google-chrome",
-    [
-      "--headless=new",
-      "--no-sandbox",
-      ...getChromeGpuFlags(),
-      `--remote-debugging-port=${CDP_PORT}`,
-      `--user-data-dir=${tmp}`,
-      "about:blank",
-    ],
-    { stdio: "ignore", detached: true }, // nhóm tiến trình riêng: dọn được cả tiến trình con của Chrome một lần
-  );
+  let launched = null;
   let failures = 0;
   const check = (ok, msg) => {
     console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
     if (!ok) failures++;
   };
   try {
-    let page = null;
-    for (let i = 0; i < 100 && !page; i++) {
-      try {
-        const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-        page = (await res.json()).find((t) => t.type === "page") ?? null;
-      } catch {
-        // Chrome chưa mở cổng
-      }
-      if (!page) await sleep(150);
-    }
-    if (!page) throw new Error("Không tìm thấy Chrome page target.");
-    const ws = new WebSocket(page.webSocketDebuggerUrl);
+    launched = await launchChrome({ name: "net-shield", extraArgs: [] });
+    const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
     await new Promise((res, rej) => {
       ws.onopen = res;
       ws.onerror = rej;
@@ -127,10 +107,15 @@ async function main() {
       if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
       return r.result?.result?.value;
     };
+    /** Chờ `n` khung hình của trang (rAF liên tiếp): ở khung chậm mỗi khung dài hơn nên chờ tự co giãn theo (thay `sleep` cố định). */
+    const frames = (n) =>
+      evalJs(
+        `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+      );
     await send("Page.enable");
     await send("Runtime.enable");
     await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}`,
+      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
 
     for (const vp of VIEWPORTS) {
@@ -148,27 +133,28 @@ async function main() {
       await send("Page.navigate", {
         url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1&map=am_suong`,
       });
-      let ready = false;
-      for (let i = 0; i < 80 && !ready; i++) {
-        await sleep(200);
-        ready = Boolean(
-          await evalJs(
-            `Boolean(!window.__isOldPage && window.__getMap && window.__scene && window.__ui && !document.getElementById("ui")?.hidden)`,
+      const ready = await waitUntilTrue(
+        async () =>
+          Boolean(
+            await evalJs(
+              `Boolean(!window.__isOldPage && window.__getMap && window.__scene && window.__ui && !document.getElementById("ui")?.hidden)`,
+            ),
           ),
-        );
-      }
+        45000,
+        100,
+      );
       if (!ready) {
         console.log("  ✗ cảnh không sẵn sàng (cần ?debug)");
         failures++;
         continue;
       }
-      await sleep(600);
+      await frames(5);
       await evalJs(
         `["dungeon-mock-badge", "duel-mock-badge"].forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = true; })`,
       );
       const shot = async (name) => {
         if (!shotsDir) return;
-        await sleep(150);
+        await frames(4);
         const s = await send("Page.captureScreenshot", { format: "webp", quality: 75 });
         fs.writeFileSync(
           path.join(shotsDir, `${name}-${vp.name}.webp`),
@@ -182,7 +168,7 @@ async function main() {
         sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(me.x, me.y);
         return 1;
       })()`);
-      await sleep(400);
+      await frames(8);
       const state = () =>
         evalJs(`(() => {
           const sc = window.__scene, ring = sc.shieldRing, txt = sc.shieldText;
@@ -197,6 +183,25 @@ async function main() {
           };
         })()`);
 
+      /** Chờ tới khi `pred(trạng thái)` đúng (hạn THẬT `ms`); trả trạng thái cuối. */
+      const stateUntil = async (pred, ms = 8000) => {
+        let st = await state();
+        await waitUntilTrue(
+          async () => {
+            st = await state();
+            return pred(st);
+          },
+          ms,
+          50,
+        );
+        return st;
+      };
+      /** Số giây còn lại trong nhãn "Hộ thể 2,4s" (NaN nếu không có nhãn). */
+      const secsOf = (st) => {
+        const m = /(\d+),(\d)/.exec(st.text ?? "");
+        return m ? Number(`${m[1]}.${m[2]}`) : Number.NaN;
+      };
+
       console.log("  [1] chưa có tin netShield: không có vầng sáng");
       let st = await state();
       check(!st.ringVisible && !st.textVisible, "mặc định: không vầng sáng, không chữ");
@@ -206,8 +211,7 @@ async function main() {
       );
       const t0 = Date.now();
       await evalJs(`window.__scene.onNetShield({ ms: 3000, reason: "resume" })`);
-      await sleep(350);
-      st = await state();
+      st = await stateUntil((x) => x.ringVisible && x.textVisible);
       check(st.ringVisible && st.textVisible, "vầng sáng + chữ hiện");
       check(/^Hộ thể [0-3],\d+s$/.test(st.text), `chữ: "${st.text}"`);
       check(
@@ -216,48 +220,58 @@ async function main() {
       );
       check(st.below === true, "chữ nằm DƯỚI chân (trên đầu đã có tên + cảnh giới)");
       await shot("ho-the");
-      const secs1 = Number(
-        st.text
-          .match(/(\d+),(\d)/)
-          ?.slice(1, 3)
-          .join("."),
-      );
-      await sleep(1100);
-      st = await state();
-      const secs2 = Number(
-        st.text
-          .match(/(\d+),(\d)/)
-          ?.slice(1, 3)
-          .join("."),
-      );
+      const secs1 = secsOf(st);
+      // chữ đếm ngược theo đồng hồ client: chờ tới khi nhãn NHỎ HƠN mốc đầu (không đoán bằng giờ cố định)
+      st = await stateUntil((x) => secsOf(x) < secs1);
+      const secs2 = secsOf(st);
       check(secs2 < secs1, `chữ đếm ngược: ${secs1}s -> ${secs2}s`);
       // đứng yên chờ hết hạn
       let gone = -1;
-      while (Date.now() - t0 < 5000) {
-        st = await state();
-        if (!st.ringVisible && !st.textVisible) {
-          gone = Date.now() - t0;
-          break;
-        }
-        await sleep(100);
-      }
+      await waitUntilTrue(
+        async () => {
+          st = await state();
+          if (!st.ringVisible && !st.textVisible) {
+            gone = Date.now() - t0;
+            return true;
+          }
+          return false;
+        },
+        5000,
+        50,
+      );
       check(gone >= 2800 && gone <= 3800, `hết hạn: vầng sáng + chữ tắt sau ${gone} ms (~3000)`);
 
       console.log(
         "  [3] tin hỏng bị bỏ; tin 'spared' cũng hiện; tin mới không rút ngắn hộ thể đang chạy",
       );
-      for (const bad of [null, "3000", { ms: "x" }, { ms: -1 }, { ms: Infinity }, {}, []]) {
-        await evalJs(`window.__scene.onNetShield(${JSON.stringify(bad)})`);
+      // MÃ JS thô (không qua JSON.stringify: Infinity / NaN thành null qua JSON nên ca 'vô cực' từng KHÔNG được thử thật)
+      for (const bad of [
+        "null",
+        '"3000"',
+        '{ ms: "x" }',
+        "{ ms: -1 }",
+        "{ ms: Infinity }",
+        "{ ms: NaN }",
+        "{}",
+        "[]",
+      ]) {
+        await evalJs(`window.__scene.onNetShield(${bad})`);
       }
-      await sleep(200);
+      await frames(8); // cho cảnh xử lý hết tin hỏng (nếu có tin nào bị chấp nhận nhầm thì vầng sáng đã hiện)
       st = await state();
       check(!st.ringVisible, "tin hỏng: không bật vầng sáng");
       await evalJs(`window.__scene.onNetShield({ ms: 3000, reason: "spared" })`);
-      await sleep(200);
-      check((await state()).ringVisible, "tin 'spared' (vừa được tha chết): hiện");
+      st = await stateUntil((x) => x.ringVisible);
+      check(st.ringVisible, "tin 'spared' (vừa được tha chết): hiện");
+      const tShort = Date.now();
       await evalJs(`window.__scene.onNetShield({ ms: 300, reason: "resume" })`);
-      await sleep(900);
-      check((await state()).ringVisible, "tin ngắn đến sau KHÔNG rút ngắn hộ thể đang chạy");
+      // chờ giờ THẬT trôi qua hạn 300 ms của tin ngắn (điều khẳng định là về thời gian trôi: không có cách nào khác ngoài việc để thời gian trôi, nhưng chờ bằng điều kiện, không `sleep`)
+      await waitUntilTrue(async () => Date.now() - tShort >= 800, 8000, 50);
+      st = await state();
+      check(
+        st.ringVisible && secsOf(st) > 1.2,
+        `tin ngắn đến sau KHÔNG rút ngắn hộ thể đang chạy (sau ${Date.now() - tShort} ms vẫn còn ${secsOf(st)}s)`,
+      );
 
       console.log("  [4] đường đăng ký tin: tin 'netShield' của máy chủ tới WorldScene");
       const wired = await evalJs(`typeof window.__scene.onNetShield === "function"`);
@@ -267,21 +281,8 @@ async function main() {
       );
     }
   } finally {
-    try {
-      process.kill(-chrome.pid, "SIGKILL"); // cả nhóm
-    } catch {
-      chrome.kill("SIGKILL");
-    }
+    await launched?.close();
     server.close();
-    await new Promise((r) => {
-      chrome.once("exit", r);
-      setTimeout(r, 1500);
-    });
-    try {
-      fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-    } catch {
-      // bỏ qua
-    }
   }
   console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
   process.exit(failures === 0 ? 0 : 1);

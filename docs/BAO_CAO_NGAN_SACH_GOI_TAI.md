@@ -1,0 +1,162 @@
+# Báo cáo ngân sách gói tải client (30/11/2026)
+
+> Dev B, theo yêu cầu của Dev A (thư 30/11 05:59; Refs #1459). **Chỉ tài liệu, không đổi mã**: A xem rồi mới quyết có làm hay không.
+> Số liệu đo trên `main` `dcf731bd` bằng build thật (`vite build`, terser, gzip mức 9, từng chunk nén riêng, đúng cách `check-perf-budget.mjs` đo). Báo cáo cũ hơn (15/11) ở `docs/BAO_CAO_THANH_PHAN_GOI.md`: số của nó đã lỗi thời.
+
+## 1. Tóm tắt
+
+- Hai trần đang cùng sát: **tổng mã 557,31 / 560 KiB (còn 2,69)** và **gói khởi động `index-*.js` 216,70 / 220 KiB (còn 3,30)**. Dữ liệu `shared/` đi vào CHUNK KHỞI ĐỘNG, không phải chunk game tải sau (ghi chú ở `perf-budget.json` nói "nội dung nằm ở chunk game tải sau" không đúng với `shared/src`: cả 41 module `shared/src` nằm trong `index-*.js`).
+- Từ 22/11 tới 28/11 tổng mã tăng khoảng **+15 KiB**, phần lớn do chương 5-6 (NPC, nhiệm vụ, trùm, chiêu; ghi chú `_ghiChuJs`: ~533,4 -> ~548,8 KiB); sau đó đồ / icon Hóa Thần đẩy lên 557,31. Chương 7-10 sẽ cần cỡ +15 KiB mỗi cặp chương: **không còn chỗ** nếu không cắt.
+- **Phát hiện chính:** client KHÔNG đọc lời thoại `QuestDef.talk`, `NpcDef.dialog` và lời thoại nhiệm vụ tông môn (`SECT_QUESTS[].talk`): chỉ máy chủ dùng (`server/src/systems/npc.ts`), nhưng chúng nằm trong gói của MỌI người chơi. Bỏ chúng khỏi gói client (build thật, đã cắt thử): **-15,77 KiB tổng, và khởi động 216,70 -> 200,93 KiB**.
+- Hai cách khác đã THỬ và KHÔNG đáng làm (mục 4).
+
+## 2. Hiện trạng
+
+| Chunk (gzip mức 9)                        | KiB    | Ghi chú                                                |
+| ----------------------------------------- | ------ | ------------------------------------------------------ |
+| `phaser-arcade-physics.min-*.js`          | 276,75 | Phaser (đã dùng bản arcade-physics nén sẵn, mục 10.6)  |
+| `index-*.js` (khởi động)                  | 216,70 | trần 220: còn 3,30                                     |
+| `WorldScene-*.js`                         | 60,12  | cảnh thế giới, tải sau màn đăng nhập                   |
+| `index-*.js` (nhỏ) + `web-*.js`           | 3,73   |                                                        |
+| **Tổng MÃ (không tính `map-files`)**      | 557,31 | trần 560: còn 2,69                                     |
+| `map-files-*.js` (dữ liệu bản đồ Tiled)   | 18,72  | trần riêng 48, không tính vào tổng                     |
+
+Theo nhóm nguồn (gzip của từng module nén riêng rồi quy về gzip thật của chunk; xem mục 5):
+
+| Nhóm                                              | KiB    |
+| ------------------------------------------------- | ------ |
+| Phaser                                            | 276,75 |
+| `client/src` (không kể `ui*.ts`)                  | 138,77 |
+| **`shared/src` (hợp đồng + dữ liệu, 41 module)**  | 67,82  |
+| Thư viện khác (`@colyseus/schema`, msgpackr, ...) | 39,09  |
+| `client/src/ui*.ts`                               | 33,91  |
+| `shared/maps` (chunk `map-files`)                 | 18,57  |
+
+## 3. Top 15 module (không kể Phaser), gzip quy về chunk thật
+
+| #  | KiB   | Module                                          | Chunk     |
+| -- | ----- | ----------------------------------------------- | --------- |
+| 1  | 32,36 | `client/src/ui.ts`                              | khởi động |
+| 2  | 19,89 | `client/src/scenes/WorldScene.ts`               | WorldScene |
+| 3  | 13,86 | `node_modules/@colyseus/schema` (bản UMD)       | khởi động |
+| 4  | 11,28 | `shared/src/quests.ts`                          | khởi động |
+| 5  | 6,34  | `shared/src/npcs.ts`                            | khởi động |
+| 6  | 5,42  | `shared/src/items.ts`                           | khởi động |
+| 7  | 5,17  | `client/src/main.ts`                            | khởi động |
+| 8  | 4,52  | `node_modules/@colyseus/msgpackr/pack.js`       | khởi động |
+| 9  | 4,40  | `shared/src/skills.ts`                          | khởi động |
+| 10 | 4,23  | `node_modules/@colyseus/msgpackr/unpack.js`     | khởi động |
+| 11 | 3,77  | `shared/maps/han_van.logic.json`                | `map-files` (trần riêng) |
+| 12 | 3,57  | `shared/src/social.ts`                          | khởi động |
+| 13 | 3,50  | `shared/src/map.ts`                             | khởi động |
+| 14 | 3,29  | `shared/maps/am_suong.logic.json`               | `map-files` (trần riêng) |
+| 15 | 3,23  | `shared/maps/uy_van.logic.json`                 | `map-files` (trần riêng) |
+
+Họ `shared/src` (tổng 67,82 KiB): `skills*` 14,76 · `quests` 11,28 · `items` + `books` + `recipes` + `item-sources` 6,80 · `npcs` 6,34 · `map` + `tiled` 6,10 · `sect` + `sect-depth` 5,20 · `social` 3,89 · `bosses` 1,95 · còn lại 11,50. `glossary`, `moc-truyen`, `achievements` đã bị tree-shake (không vào gói).
+
+## 4. Đề xuất cắt, có số
+
+### P1. Đưa lời thoại CHỈ máy chủ dùng ra khỏi gói client: **-15,77 KiB** (khuyến nghị làm trước)
+
+Đo bằng build thật có cắt các khối dữ liệu (số gzip tổng mã sau cắt, so với 557,31):
+
+| Cắt khỏi gói client                               | Tổng mã | Giảm      | Ghi chú                                              |
+| ------------------------------------------------- | ------- | --------- | ---------------------------------------------------- |
+| `QuestDef.talk` (`quests.ts`, 60 khối dữ liệu)            | 548,49  | -8,82     | 78 % gzip của `quests.ts` là lời thoại               |
+| `NpcDef.dialog` (`npcs.ts`, 27 khối)              | 551,24  | -6,07     | 96 % gzip của `npcs.ts` là lời chào                  |
+| cả hai                                            | 542,16  | -15,15    | khởi động còn 201,55                                 |
+| cả hai + `SectQuest.talk` (`sect-depth.ts`, 12 khối dữ liệu)   | 541,54  | **-15,77**| khởi động còn **200,93** (dư 19,07 so với trần 220)  |
+
+Vì sao an toàn về hành vi: `grep` trong `client/src` (không kể test) không có chỗ nào đọc `.talk` của nhiệm vụ / nhiệm vụ tông môn hay `dialog` của NPC (`ui.ts:805 r.dialog` là kết quả phục kích, không phải `NpcDef`); máy chủ gửi lời thoại qua tin `dialog` (`server/src/systems/npc.ts:91,181`). Đề xuất lớn hơn con số hiện tại: chữ chiếm phần lớn mỗi nhiệm vụ / NPC mới, nên chương 7-10 (nhiều văn bản) tiết kiệm thêm theo tỉ lệ.
+
+> **Trạng thái (30/11, issue #1658):** A chốt cách (b) **bằng AST** và P1 đã làm: `client/build/strip-server-text.ts`. Số "61" / "13" khối ở bản thử là biểu thức chính quy đếm lẫn khai báo KIỂU (`talk: {...}` ở `quests.ts` và `sect-depth.ts`); khối dữ liệu thật là **60 / 27 / 12** (khớp `QUESTS.length`, `NPCS.length`, `SECT_QUESTS.length`). Build thật có plugin cho đúng số đo thử: tổng mã **541,54 KiB**, khởi động **200,93 KiB** (trần giữ 560 / 220).
+
+Hai cách làm (A quyết):
+
+- **(a) Tách dữ liệu:** `talk` / `dialog` sang tệp riêng chỉ `server/` import (vd `shared/src/quest-talk.ts` khoá theo `questId`, `npc-dialog.ts` khoá theo `npcId`); `QuestDef` / `NpcDef` bỏ trường. Sạch nhất, vĩnh viễn. **Rủi ro:** đổi hợp đồng `shared/` (PR riêng + một dev khác review), **20 tệp test** đang đọc `.talk` / `.dialog` (`quests.test.ts`, `npc-dialogue.test.ts`, các `*-sidequests.test.ts`, `*-chuoi.test.ts`, `moc-truyen.test.ts`, `ngon-ngu.test.ts`, `sect-depth.test.ts`, `npc-greeting.test.ts`...) phải đổi theo, và đụng thẳng tệp nội dung mà D / E / G đang soạn (xung đột khi chương 7-10 đang viết).
+- **(b) Cắt lúc dựng gói client:** một Vite plugin (chỉ `vite build` của client) thay các khối `talk: {...}` / `dialog: [...]` của ba tệp bằng giá trị rỗng. Không đổi dữ liệu, không đổi test, vài chục dòng. Đây chính là thí nghiệm ở bảng trên. **Rủi ro:** cắt bằng biểu thức chính quy dễ vỡ khi ai đó đổi cách viết (nên dùng AST hoặc dòng đánh dấu); lỡ client sau này cần hiện lời thoại thì chỉ thấy mảng rỗng, không báo lỗi (cần test "client không đọc `.talk` / `NpcDef.dialog`" và test chạy chính plugin trên nguồn thật, đột biến chứng minh đỏ).
+
+Khuyến nghị: làm **(b)** ngay (rẻ, đo được, không đụng nội dung đang soạn); cân nhắc **(a)** sau khi chương 7-10 vào.
+
+### P2. Nạp lười các bảng UI ít dùng khỏi `ui.ts`: ước **~14,5 KiB** (CHƯA đo lại)
+
+`ui.ts` là mục nặng nhất (32,36 KiB, trong chunk khởi động). `analyze-bundle.mjs` (số của 15/11, không đo lại hôm nay) liệt kê tám bảng tách được bằng `import()` (Phím tắt, Nhiệm vụ, Thợ rèn, Cửa hàng, Công pháp, Hoàng Tuyền, Tông môn, Tổ đội / Thách đấu: ~60,9 KiB thô, ước ~14,5 KiB gzip với tỉ lệ nén 4:1). Việc lớn hơn P1 nhiều và RỦI RO hơn: độ trễ lần mở đầu của từng bảng (cần chunk nạp trước lúc rảnh), Service Worker precache, và nhiều kịch bản `check-*` / E2E chờ DOM của các bảng này. Nếu chỉ cần ~3 KiB tới chương 7-8 thì P1 đủ, P2 để dành cho chương 9-10.
+
+> **Trạng thái P2 (30/11, #1702 lát 4/4):** PR 1 đã làm khuôn + bảng Phím tắt: `client/src/panels-loader.ts` (nạp lười, `peek` đồng bộ, thử lại khi lỗi, tải sẵn lúc rảnh), `client/src/ui-panels.ts` (cửa vào chunk), `client/src/panels/keys-modal.ts`; `perf-budget.json` có `lazyUiGzipKb` 3. Đo bằng build thật: khởi động 207,57 -> 206,69 (-0,88), tổng mã 549,25 -> 548,35 (-0,90), chunk 1,94 KiB. Mỗi bảng sau là một PR theo khuôn: module `panels/<tên>.ts` chỉ import module LÁ (KHÔNG import `ui.ts`: cần gì từ `ui.ts` thì nhận qua tham số `init`), một dòng `export * as` ở `ui-panels.ts`, vỏ mỏng ở `ui.ts` (`peekUiPanels()` đồng bộ khi đã nạp, `loadUiPanels()` khi chưa), nâng `lazyUiGzipKb` cho khớp số đo mới.
+
+> **Trạng thái P2 (30/11, PR 2):** hai tab Kho đồ / Nội vụ của Tông môn nạp lười (`client/src/panels/sect-tabs.ts`): khởi động 206,69 -> 200,00, tổng mã 548,35 -> 541,66, chunk 1,99 -> 11,02 KiB (`lazyUiGzipKb` 13). **Bài học đo được:** lợi lớn nhất KHÔNG nằm ở mã trong `ui.ts` mà ở các MODULE chỉ bảng đó import (ở đây ba module `sect-*` ~5,1 KiB gzip): một module nằm trong đúng một chunk nên chỉ rời gói khởi động khi KHÔNG còn import tĩnh nào từ `ui.ts` / `main.ts`; vì vậy trạng thái và ảnh chụp từ máy chủ cũng phải chuyển vào module lười, mã khởi động hỏi qua `peekUiPanels()` (có giá trị thay thế). Chunk lười nén kém hơn một chút (+9,1 KiB trong chunk cho -6,7 KiB ở gói khởi động). Bảng kế nên chọn theo SỐ MODULE chỉ-bảng-đó-dùng (ví dụ Hoàng Tuyền: `reincarnation`, `limbo-dream`), không theo số dòng trong `ui.ts`.
+
+> **Trạng thái P2 (30/11, PR 3):** màn Hoàng Tuyền nạp lười (`client/src/panels/limbo.ts` + `rebirth-choice.ts` + `engrave.ts` + bảng luân hồi chỉ màn này dùng): khởi động 201,95 -> 198,50 (-3,45), tổng mã 543,78 -> 540,33, chunk 11,02 -> 14,74 KiB (`lazyUiGzipKb` 17). Khuôn thêm một ý so với PR 2: màn là LỚP PHỦ chiếm màn hình nên phần DOM đồng bộ (hiện lớp phủ, `in-limbo`, `modalStack`, focus) ở lại `ui.ts` để trạng thái "đang mở" đúng ngay khi gục, chỉ phần NỘI DUNG chờ chunk. Còn dư địa (các bảng còn trong `ui.ts`): Nhiệm vụ, Cửa hàng, Công pháp, Thợ rèn, Tổ đội / Thách đấu; mục tiêu tổng mã còn thiếu ~5,3 KiB.
+
+### Đã thử, KHÔNG đáng
+
+| Thử                                                                        | Tổng mã | Giảm      |
+| -------------------------------------------------------------------------- | ------- | --------- |
+| coi mọi module `shared/src` không có hiệu ứng phụ (`sideEffects: false`)   | 557,22  | -0,09     |
+| ép `@colyseus/schema` dùng bản ESM thay bản UMD (điều kiện `browser`)      | 557,17  | -0,14     |
+
+Cả hai không đáng đổi cấu hình: tree-shake của `shared/` đã hiệu quả (dữ liệu không ai dùng như `glossary` đã tự rơi), và phần giải mã của `@colyseus/schema` client dùng gần hết.
+
+## 5. Cách đo (để A / ai đó lặp lại)
+
+1. `vite build` vào thư mục TẠM (không đụng `client/dist`), thêm một plugin `generateBundle` ghi `chunk.modules[id].code` của từng chunk.
+2. Từng module: nén bằng terser (như `vite build`) rồi gzip mức 9; cộng theo chunk, nhân hệ số `gzip thật của chunk / tổng gzip riêng lẻ` để số từng module cộng đúng gzip thật. Con số TỪNG MODULE là ước lượng (nén riêng bỏ mất từ điển chung); các số TỔNG ở bảng P1 và "Đã thử" là gzip thật của build, không ước lượng.
+3. Các thí nghiệm cắt: plugin `transform` (`enforce: "pre"`) bỏ khối `talk: {...}` / `dialog: [...]` (bỏ qua chuỗi khi ghép ngoặc) trong `shared/src/quests.ts`, `npcs.ts`, `sect-depth.ts`; dựng lại và đo tổng mã.
+4. Tổng và khởi động khớp `node client/scripts/check-perf-budget.mjs` trên cùng bản dựng: khởi động 216,7 KB, tổng mã 557,31 KB, map-files 18,72 KB (thư A ghi 556,8: lệch ~0,5 KiB, có thể do bản dựng khác; số ở đây là của `dcf731bd`).
+
+Script đo nằm ngoài repo (thư mục tạm của B, chưa đưa vào `client/scripts/`): nếu A muốn thì B thêm bản gọn vào repo ở một PR công cụ riêng, cùng test.
+
+## 6. Đo lại 30/11 cho đợt 3 (#1702): cắt chỉ-máy-chủ KHÔNG đủ, trần TỔNG cần quyết định
+
+> Dev B, trên `main` `1b6a81bf` (`npm run build -w client && npm run check:budget`): **tổng JS 549,31 / 560 KiB (còn 10,69), khởi động 207,77 / 220 KiB (còn 12,23)**. Thí nghiệm bằng build thật vào thư mục tạm (plugin `transform` cắt khối dữ liệu, gzip mức 9 từng chunk như `check-perf-budget.mjs`); chưa đổi mã nào của repo.
+
+### 6.1 Điều kiện nền: trần TỔNG tính MỌI chunk
+
+`checkTotalJsGzip` (`client/scripts/check-perf-budget.mjs`) cộng mọi tệp `.js` trong `dist/assets` trừ `map-files-*` (#1097 / #1283: chặn việc "giấu" mã vào chunk tải sau). Hệ quả: **nạp lười (P2) chỉ giảm gói KHỞI ĐỘNG, KHÔNG giảm tổng**. Tổng chỉ giảm khi bỏ HẲN mã / dữ liệu khỏi gói.
+
+### 6.2 Cắt dữ liệu chỉ máy chủ: nhỏ hơn dự đoán
+
+Dữ liệu lặp (id, hệ số, bảng rơi) nén gzip rất tốt nên phần trăm chữ là cái ăn byte, không phải số. Trần LÝ THUYẾT (bỏ cả bảng, KHÔNG dùng được vì client còn đọc một phần) và mức thực tế:
+
+| Ứng viên (`shared/src`)                                   | Client còn đọc                                                                 | Bỏ cả bảng (trần lý thuyết) | Bỏ trường chỉ máy chủ (thực tế) |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------- | ------------------------------- |
+| `BOSSES` (`bosses.ts`)                                    | `boss-bar.ts`: `abilities[].{id,name,element,shape.t,shape.interruptPct}`, `phases[].fromHp` | -2,60 KiB                   | -0,93 KiB (số, hồi chiêu, trọng số, `enrage`, `onEnter`...) |
+| `MONSTERS` (`game.ts`)                                    | hp, speed, radius, name, element, boss, level, color                           | không bỏ được               | -0,98 KiB (`atk`, `exp`, `aggro`, `attackCd`, `slam`, `behavior`...) |
+| `DROP_TABLES` (`items.ts`)                                | `quest-nav.ts`: `itemId` + `chance` (tìm quái rơi đồ)                          | -2,04 KiB                   | -0,16 KiB (chỉ `min` / `max`)   |
+| `SECT_QUESTS` + `SECT_SHOP` (`sect-depth.ts`)             | `sect-hall.ts`: tên, giá, tra theo id                                          | -1,33 KiB                   | chưa đo (ước <= 0,5)            |
+| `QuestDef` (`quests.ts`, sau khi bỏ `talk`)               | cả `title` / `desc` / `steps` / `rewards` (sổ nhiệm vụ)                        | không bỏ được               | 0                               |
+
+Cộng thực tế ~ **-2,5 đến -3,5 KiB** tổng (và về khởi động tương đương, vì cả `shared/src` nằm ở `index-*.js`).
+
+### 6.3 Đòn bẩy khác đã đo
+
+| Thử                                                                                                         | Tổng mã | Giảm   | Ghi chú                                                                 |
+| ----------------------------------------------------------------------------------------------------------- | ------- | ------ | ----------------------------------------------------------------------- |
+| terser `compress.passes: 2`                                                                                 | 548,97  | -0,34  | an toàn                                                                 |
+| terser `passes: 3` + `ecma: 2020` + `module: true`                                                          | 548,80  | -0,51  | an toàn                                                                 |
+| terser `pure_getters: true`                                                                                 | 547,43  | -1,88  | RỦI RO: có thể bỏ nhầm lần đọc getter có hiệu ứng phụ (chưa kiểm Phaser); phải chạy E2E Chrome         |
+| terser `passes: 3` + `unsafe_*` + `pure_getters`                                                            | 543,90  | -5,41  | RỦI RO như trên (khởi động chỉ giảm 0,33: phần lớn rơi ngoài `index-*.js`, tức Phaser / WorldScene)           |
+| Phaser dựng tuỳ biến (cờ `PLUGIN_CAMERA3D` / `PLUGIN_FBINSTANT`)                                           | -       | 0      | bản `phaser-arcade-physics.min.js` chính thức ĐÃ tắt hai plugin này (0 chỗ khớp `Sprite3D` / `FacebookInstantGamesPlugin`) |
+
+### 6.4 Kết luận cho đợt 3
+
+- Mục tiêu "tổng còn >= 25 KiB dưới 560" của #1702 **không đạt được chỉ bằng cắt**: tối đa ~ -3,5 (an toàn) tới ~ -9 KiB (kèm terser rủi ro) so với ~ +15 KiB ước tính cho chương 9-10 (xem mục 2: ~ +15 KiB mỗi cặp chương).
+- **Gói khởi động** thì P2 (nạp lười bảng UI, ước -14,5 KiB, chưa đo lại) cứu được: đó là trần sẽ chạm trước vì cả `shared/src` nằm ở `index-*.js`.
+- Để các lát dữ liệu đợt 3 vào được cần MỘT trong ba quyết định của A (B không tự làm vì `perf-budget.json` là hợp đồng ngân sách): (a) thêm trần RIÊNG cho chunk UI nạp lười (như `mapFilesGzipKb` ở #1283: chunk nạp theo yêu cầu không tải lúc khởi động) và tách khỏi trần TỔNG; (b) nâng `totalJsGzipKb` một lượng gắn với đúng phần đã chuyển sang chunk lười; (c) giữ trần và giới hạn lượng nội dung đợt 3.
+
+## 7. Colyseus dùng bản ESM: **-8,0 KiB** cả khởi động lẫn tổng mã (B, 1/12/2026, #1702)
+
+**Phát hiện:** `exports["."]` của `@colyseus/schema` (3.0.76) và `colyseus.js` (0.16.22) đặt điều kiện `"browser"` TRƯỚC `"import"`, nên `vite build` lấy bản UMD (`schema/build/umd/index.js`, 234 KiB thô) / CJS (`colyseus.js/build/cjs`): không tree-shake được, kéo cả phần MÃ HOÁ (`Encoder`...) chỉ máy chủ dùng vào gói client. Cả hai gói đều có `build/esm/index.mjs` (`module`). Mục 6.3 chưa thử đường này (chỉ đo terser / Phaser).
+
+**Cách làm:** `client/vite.config.ts` thêm hai `alias` (CHỈ `vite build`; dev và test không đổi) trỏ thẳng tệp ESM bằng đường dẫn tuyệt đối (`exports` của gói cấm nhập sâu kiểu `gói/build/esm/...`; `esmEntry` dừng build có lời nhắn nếu thiếu tệp, không im lặng quay về bản nặng). Test `client/build/colyseus-esm.test.ts` canh alias (đủ hai gói, tệp có thật, chỉ khớp đúng tên gói, dev không bị đổi).
+
+| Chỉ số (`npm run build -w client && npm run check:budget -w client`) | Trước (main `8e013147`) | Sau | Đổi |
+| --- | ---: | ---: | ---: |
+| Gói khởi động `index-*.js` (gzip, trần 220) | 201,63 | **193,63** | **-8,00** (còn 26,37, mục tiêu >= 20: ĐẠT) |
+| Tổng mã (trần 560) | 543,54 | **535,54** | **-8,00** (còn 24,46, mục tiêu >= 25: thiếu 0,54) |
+| Chunk UI nạp lười (trần riêng 17) | 15,23 | 15,23 | 0 |
+| Dữ liệu bản đồ (trần riêng 48) | 31,01 | 31,01 | 0 |
+
+**Bổ sung cùng PR: bỏ `H3Transport` (WebTransport) của `colyseus.js`:** `Connection.mjs` nhập tĩnh nhưng chỉ dùng khi `protocol === "h3"`, máy chủ chỉ nghe WebSocket. Plugin `client/build/colyseus-no-h3.ts` thay bằng lớp rỗng ném lỗi (build ĐỎ nếu không còn lần nhập nào để thay): khởi động 193,63 -> **192,98**, tổng mã 535,54 -> **534,89 KiB** (-0,65). Cộng dồn: **khởi động 201,63 -> 192,98 (dư 27,02), tổng mã 543,54 -> 534,89 (dư 25,11; mục tiêu >= 25 ĐẠT)**.
+
+**Kiểm hành vi (schema + colyseus.js chạy thật):** mười lăm kịch bản E2E máy chủ THẬT + Chrome thật đều ĐẠT với gói mới: `lua-chon-cuoi-that`, `tra-nhiem-vu`, `noi-lai` (nối lại bằng token), `chuyen-canh` (đổi phòng qua cổng), `pk` (hai tab), `dau-thai-moi`, `tai-khoan`, `bi-canh`, `xa-hoi`, `nguoi-moi`, `kiep-moi`, `tong-mon`, `phien-ban`, `map`, `chat-luong`.

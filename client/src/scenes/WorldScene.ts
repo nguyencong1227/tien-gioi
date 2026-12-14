@@ -2,6 +2,8 @@ import { getDisplay } from "../gfx/display";
 import { welcomeText } from "../welcome";
 import { createFxSystem, type FxSystem } from "../gfx/fx/fx";
 import { planCastFx } from "../gfx/fx/cast-fx";
+import { fxTuLam } from "../gfx/fx/fx-variant";
+import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import {
   PIP_ROW_Y,
   PIP_ROW_Y_BOSS,
@@ -63,6 +65,10 @@ import {
   visualPackPaths,
   visualFadePlan,
   visualOverDepth,
+  visualTreeSpots,
+  visualWithoutTreeTiles,
+  VISUAL_TREE_FRAME,
+  VISUAL_TREE_FRAME_NAME,
   visualRows,
   visualTextureKey,
   type VisualMap,
@@ -82,7 +88,8 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { planTileTint, styleIdFor, styleOf } from "../gfx/map-style";
+import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
+import { lairLabel, townSubLabel } from "../gfx/map-labels";
 import { decorTilesetKey, ensureDecorTileset } from "../gfx/decor-tileset";
 import { ambientEnabledByUrl, planWeather, weatherEnabledByUrl } from "../gfx/map-weather";
 import {
@@ -172,6 +179,9 @@ import {
   type DungeonEndMsg,
   DUEL_MSG,
   AMBUSH_MSG,
+  FINAL_CHOICE_MSG,
+  type FinalChoiceId,
+  type FinalChoiceMsg,
   DUEL_KO_MS,
   isDungeonMap,
   type DuelInvitedMsg,
@@ -187,8 +197,28 @@ import {
   type SectInvitedMsg,
 } from "@tien-gioi/shared";
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
+import { mapHint } from "../map-hint";
 import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
+import { genderOfPlayer, playerLook } from "../gender-pick";
+import {
+  bodyOffsets,
+  bodyPacksWanted,
+  robePackFor,
+  loadBodyAtlas,
+  packOfPersona,
+  registerBodyAnimations,
+  xianxiaMaleEnabled,
+  type BodyPack,
+} from "../gfx/body-pack";
+import { PRIVATE_NPC_PACK } from "../gfx/private-art";
+import {
+  hasPrivateNpcArt,
+  loadPrivateNpcTexture,
+  npcTextureKey,
+  privateNpcTextureKey,
+  privateNpcUrl,
+} from "../gfx/private-npc";
 import { socialEnabled } from "../social-tabs";
 import { StatusTracker } from "../status-track";
 import { BAR_SLOTS, SkillTracker, aimMode, blockedToast, slotView } from "../skill-bar";
@@ -215,6 +245,7 @@ import {
   isMockDungeonEnabled,
   MOCK_DUNGEON_SAMPLES,
 } from "../dungeon";
+import { MOCK_SESSION_ID } from "../mock-map";
 import { respawnDeathText } from "../death-text";
 import { dropSourceIn, hopLabel, nextHop, questGoal, type NavHop } from "../quest-nav";
 import { npcMarkerStyle } from "../npc-marker";
@@ -302,6 +333,14 @@ import {
   type MonAnimState,
 } from "../gfx/anim/mon-anim";
 import {
+  loadMonsterAtlas,
+  monAtlasKey,
+  packOfKind,
+  packsOfMap,
+  registerMonsterAnimations,
+  type MonsterAtlasPack,
+} from "../gfx/atlas-overlay";
+import {
   FAR_ANIM_DIST,
   SHADOW_ALPHA,
   SHADOW_KEY,
@@ -342,6 +381,8 @@ interface Entity {
   weaponVisual?: Phaser.GameObjects.Graphics;
   animPrefix?: string;
   lastEquipKey?: string;
+  /** Phần cao thêm trên đầu khi người chơi dùng thân Xianxia cao hơn chibi (`gfx/body-pack.ts`): thanh máu dời lên chừng này. 0 / thiếu = chibi. */
+  bodyExtraH?: number;
   lastBarKey?: number;
   /** Tinh anh (M7.3 bước 6, `Monster.elite`): cờ đã áp dụng + vầng sáng dưới chân (dựng lười một lần, `elite.ts`) */
   elite?: boolean;
@@ -624,7 +665,20 @@ export class WorldScene extends Phaser.Scene {
   private visualMapId = "";
   visualLayers: Phaser.Tilemaps.TilemapLayer[] = [];
   private visualTilemaps: Phaser.Tilemaps.Tilemap[] = [];
+  /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
+  private visualTrees: Phaser.GameObjects.Image[] = [];
   private visualSeq = 0;
+  /** Atlas quái (các gói `atlas:hoa_than`, `atlas:luyen_hu`..., `gfx/atlas-overlay.ts`): gói đang xin / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần MỖI gói). */
+  private monPackAsking = new Set<string>();
+  /** Thân NPC từ gói riêng (Wuxia, `gfx/private-npc.ts`): NPC đang nạp ảnh. */
+  private privateNpcBusy = new Set<string>();
+  private monPackTries = new Map<string, number>();
+  /** Gói thân Xianxia (`gfx/body-pack.ts`): đang xin / số lần đã xin MỖI gói trong scene này (lỗi thì xin lại ở lần đổi bản đồ sau, tối đa 3). */
+  private bodyPackAsking = new Set<string>();
+  private bodyPackTries = new Map<string, number>();
+  /** Cờ `?than_nam=1` (lát 2, NV-01; MẶC ĐỊNH TẮT tới khi người dùng đồng ý): bật thì người chơi nam cũng dùng thân Xianxia. Đọc MỘT lần (đổi cờ phải tải lại trang). */
+  private readonly thanNamOn =
+    typeof window !== "undefined" && xianxiaMaleEnabled(window.location.search);
   /** Số lần đã làm mờ chuyển từ nền cũ sang lớp hình (công khai cho script kiểm `?debug`). */
   visualFades = 0;
   /** Ánh sáng môi trường + vignette (M5.3 #332 bước 2b): hai ảnh phủ cố định theo màn hình, hiện theo hồ sơ chất lượng. */
@@ -681,8 +735,13 @@ export class WorldScene extends Phaser.Scene {
     this.buildMapVisuals();
     ui.setCurrentMapId(this.map.def.id);
     this.prefetchPacks();
+    // Bản đồ có gói quái vẽ riêng (Hóa Thần, Luyện Hư...): xin gói ngay (thiếu thì quái dùng hình mượn ở atlas chính, không treo)
+    for (const pack of packsOfMap(this.map.def.id)) this.wantMonsterPack(pack);
+    // Thân người chơi Xianxia (thân nữ): xin MỘT lần lúc vào phòng bất kể giới tính của mình (thiếu gói thì mọi người giữ dáng chibi, không treo)
+    this.wantBodyPack();
     // Nền từ gói riêng (mục 63): xin gói, nạp dải ô khi sẵn sàng (kể cả về muộn) rồi dựng lại nền MỘT lần; không có gói thì không làm gì
     this.refreshPrivateTileset();
+    this.refreshPrivateNpcs(); // thân NPC từ gói riêng (Wuxia): xin gói + nạp ảnh; không có gói thì NPC giữ chibi
     // Lớp hình Tiled (S3b): gói `map:<id>` có `visual.json` + ảnh tileset thì vẽ thay lớp ô cũ; về muộn thì dựng lại MỘT lần
     this.refreshMapVisual();
     // Người chơi bật / tắt "Cảnh bản đồ kiểu mới" ở Cài đặt: dựng lại nền ngay
@@ -690,6 +749,7 @@ export class WorldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offVisualPref);
     const offPrivateReady = packs().onReady((id) => {
       if (isPrivatePackDefId(id)) this.refreshPrivateTileset();
+      if (isPrivatePackDefId(id)) this.refreshPrivateNpcs(); // gói riêng về muộn: thân NPC (Wuxia) đổi ngay
       if (id === mapPackId(this.map.def.id)) this.refreshMapVisual();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offPrivateReady);
@@ -874,6 +934,7 @@ export class WorldScene extends Phaser.Scene {
       // Gặp chặn đường (mục 52): trả `true` chỉ khi tin thật sự đi (đang nối lại thì không gửi, hộp thoại thử lại sau)
       onAmbushSeen: (m) => this.sendAmbush(AMBUSH_MSG.seen, m),
       onAmbushChoose: (m) => this.sendAmbush(AMBUSH_MSG.choose, m),
+      onFinalChoice: (choice) => this.sendFinalChoice(choice),
       onAmbushFlee: (m) => this.sendAmbush(AMBUSH_MSG.flee, m),
       onAchievementsGet: () =>
         !this.isReconnecting && this.room.send(SOCIAL_MSG.achievementsGet, {}),
@@ -913,7 +974,11 @@ export class WorldScene extends Phaser.Scene {
     if (this.styleMemo?.mapId !== mapId)
       this.styleMemo = {
         mapId,
-        id: styleIdFor(mapId, typeof window === "undefined" ? "" : window.location.search),
+        // đấu trường chặn đường mượn kiểu của vùng gốc (`styleKeyOf`, #1136); xem trước `?debug&style=` vẫn thắng
+        id: styleIdFor(
+          styleKeyOf(this.map.def),
+          typeof window === "undefined" ? "" : window.location.search,
+        ),
       };
     return this.styleMemo.id;
   }
@@ -1034,6 +1099,38 @@ export class WorldScene extends Phaser.Scene {
    * Nền từ gói riêng (mục 63, `gfx/private-tileset.ts`): xin các gói riêng của bản đồ hiện tại (`PRIVATE_MAP_PACKS`), và khi dải ô `tileset` đã sẵn sàng thì nạp texture
    * rồi dựng lại nền MỘT lần. Bảng rỗng / gói thiếu / tệp lỗi / sai cỡ thì không làm gì (giữ hình thay thế `tileset.png`).
    */
+  /**
+   * Thân NPC từ gói riêng (Wuxia RTS Pixel Lite; NPC-02 / 05 / 08): xin gói, nạp ảnh của các NPC thuộc bản đồ HIỆN TẠI khi gói sẵn sàng (kể cả về muộn: gọi lại ở `onReady`), rồi đổi sprite NPC đang đứng sang
+   * thân riêng. Gói thiếu / lỗi / sai cỡ thì NPC giữ chibi (không ném lỗi, không toast). KHÔNG chặn màn chuyển cảnh (không nằm trong `PRIVATE_MAP_PACKS`).
+   */
+  private refreshPrivateNpcs() {
+    const mine = npcsOfMap(this.map.def.id).filter((n) => hasPrivateNpcArt(n.id));
+    if (mine.length === 0) return;
+    const p = packs();
+    void p.ensure(privatePackDefId(PRIVATE_NPC_PACK));
+    for (const npc of mine) {
+      if (this.privateNpcBusy.has(npc.id)) continue;
+      if (this.textures.exists(privateNpcTextureKey(npc.id))) {
+        this.applyPrivateNpc(npc.id);
+        continue;
+      }
+      const url = privateNpcUrl(p, npc.id);
+      if (!url) continue;
+      this.privateNpcBusy.add(npc.id);
+      loadPrivateNpcTexture(this, npc.id, url, (ok) => {
+        this.privateNpcBusy.delete(npc.id);
+        if (ok && this.sys.isActive()) this.applyPrivateNpc(npc.id);
+      });
+    }
+  }
+
+  /** Đổi sprite của NPC đang đứng sang thân riêng (cùng cỡ 36 x 42 nên vị trí / tên không dời). */
+  private applyPrivateNpc(npcId: string) {
+    const ne = this.npcs.get(npcId);
+    const key = privateNpcTextureKey(npcId);
+    if (ne && this.textures.exists(key) && ne.sprite.texture.key !== key) ne.sprite.setTexture(key);
+  }
+
   private refreshPrivateTileset() {
     const p = packs();
     const own = Object.prototype.hasOwnProperty.call(PRIVATE_MAP_PACKS, this.map.def.id)
@@ -1072,8 +1169,10 @@ export class WorldScene extends Phaser.Scene {
   private destroyTiledVisual() {
     for (const l of this.visualLayers) l.destroy();
     for (const t of this.visualTilemaps) t.destroy();
+    for (const tr of this.visualTrees) tr.destroy();
     this.visualLayers = [];
     this.visualTilemaps = [];
+    this.visualTrees = [];
   }
 
   /** Bỏ lớp hình của bản đồ vừa rời: huỷ lớp, quên `visual.json`, xoá texture (gói đã giải phóng), vô hiệu mọi lần xin đang chạy. */
@@ -1166,10 +1265,30 @@ export class WorldScene extends Phaser.Scene {
       this.visualLayers.push(layer);
       return true;
     };
+    // Cây vẽ bằng sprite nguyên khối (mục 73): bỏ ô thân (decor) + ô tán (over) khỏi hai lớp ô
     const ok =
-      mk(vm.ground, -10) && mk(vm.decor, -9) && mk(vm.over, visualOverDepth(this.map.worldH));
-    if (!ok) this.destroyTiledVisual();
-    return ok;
+      mk(vm.ground, -10) &&
+      mk(visualWithoutTreeTiles(vm.decor), -9) &&
+      mk(visualWithoutTreeTiles(vm.over), visualOverDepth(this.map.worldH));
+    if (!ok) {
+      this.destroyTiledVisual();
+      return false;
+    }
+    const tex = this.textures.get(key);
+    const f = VISUAL_TREE_FRAME;
+    if (!tex.has(VISUAL_TREE_FRAME_NAME)) tex.add(VISUAL_TREE_FRAME_NAME, 0, f.x, f.y, f.w, f.h);
+    for (const s of visualTreeSpots(vm.decor, vm.width, vm.height, TILE)) {
+      // gốc ở giữa đáy khung; độ sâu = y của gốc như mọi thực thể (đứng sau cây bị tán che, đứng trước che rễ)
+      this.visualTrees.push(
+        this.add
+          .image(s.x, s.y, key, VISUAL_TREE_FRAME_NAME)
+          .setOrigin(0.5, 1)
+          .setScale(TILE / VISUAL_TILE)
+          .setFlipX(s.flip)
+          .setDepth(s.y),
+      );
+    }
+    return true;
   }
 
   /** Tháo mọi đối tượng của cách vẽ nền CŨ (lớp ô, trang trí, nước, màu phủ) ra khỏi trạng thái cảnh và trả về để gỡ ngay hoặc gỡ sau khi làm mờ. */
@@ -1207,7 +1326,7 @@ export class WorldScene extends Phaser.Scene {
     const plan = visualFadePlan(legacy.length > 0, getQuality().reducedMotion);
     if (tiled && fade && plan.fade) {
       this.visualFades++;
-      const fresh = [...this.visualLayers]; // bản sao: nếu dựng lại giữa chừng thì tween chạy trên lớp đã gỡ (vô hại)
+      const fresh = [...this.visualLayers, ...this.visualTrees]; // bản sao: nếu dựng lại giữa chừng thì tween chạy trên lớp đã gỡ (vô hại)
       for (const l of fresh) l.setAlpha(0);
       this.tweens.add({
         targets: fresh,
@@ -1310,11 +1429,16 @@ export class WorldScene extends Phaser.Scene {
         .setDepth(-5);
 
       const t2 = this.add
-        .text(this.map.townPx.x, this.map.townPx.y + 14, `${this.map.townName} · Khu an toàn`, {
-          fontFamily: '"Noto Serif", Georgia, serif',
-          fontSize: "16px",
-          color: "#5a4030",
-        })
+        .text(
+          this.map.townPx.x,
+          this.map.townPx.y + 14,
+          townSubLabel(this.map.def, this.map.townName),
+          {
+            fontFamily: '"Noto Serif", Georgia, serif',
+            fontSize: "16px",
+            color: "#5a4030",
+          },
+        )
         .setOrigin(0.5)
         .setAlpha(0.6)
         .setDepth(-5);
@@ -1337,7 +1461,7 @@ export class WorldScene extends Phaser.Scene {
         .setStrokeStyle(2, 0xa855f7, 0.45)
         .setDepth(-5);
       const lairTitle = this.add
-        .text(lx, ly - 24, "Hang Yêu Vương", {
+        .text(lx, ly - 24, lairLabel(this.map.def), {
           fontFamily: '"Noto Serif", Georgia, serif',
           fontSize: "20px",
           fontStyle: "bold",
@@ -1402,7 +1526,8 @@ export class WorldScene extends Phaser.Scene {
     const mapNpcs = npcsOfMap(this.map.def.id);
     for (const npc of mapNpcs) {
       const root = this.add.container(npc.x, npc.y).setDepth(npc.y);
-      const texKey = `npc-${npc.id}`;
+      // thân riêng (Wuxia) nếu ĐÃ nạp, không thì chibi `npc-<id>` của atlas chính
+      const texKey = npcTextureKey(npc.id, (k) => this.textures.exists(k));
       const hasTex = this.textures.exists(texKey);
       const sprite = hasTex
         ? this.add.sprite(0, -12, texKey)
@@ -1892,6 +2017,14 @@ export class WorldScene extends Phaser.Scene {
     return true;
   }
 
+  /** Ba lựa chọn cuối (#1703 lát 10-E): gửi `finalChoice { choice }`; `false` khi đang nối lại (giao diện không coi là đã gửi, cho bấm lại). */
+  private sendFinalChoice(choice: FinalChoiceId): boolean {
+    if (this.isReconnecting) return false;
+    const msg: FinalChoiceMsg = { choice };
+    this.room.send(FINAL_CHOICE_MSG.choose, msg);
+    return true;
+  }
+
   private moveDir() {
     // hộp thoại chặn đường đang mở: nhân vật đứng yên (máy chủ cũng tiêu thụ input mà không đi); cần điều khiển ảo cũng không đi, để không đoán trước sai
     if (ui.isAmbushOpen()) return { dx: 0, dy: 0 };
@@ -2377,6 +2510,83 @@ export class WorldScene extends Phaser.Scene {
     this.room.send("travel", { portalId } satisfies TravelMsg);
   }
 
+  /**
+   * Xin atlas quái của gói `pack` (`atlas:hoa_than`, `atlas:luyen_hu`...) khi vào bản đồ của gói hoặc khi có quái thuộc gói xuất hiện. Không chặn gì: thiếu gói thì quái giữ khung bí danh ở atlas chính.
+   * Mỗi gói một lần xin tại một thời điểm; lỗi thì lần quái thuộc gói sinh sau xin lại (tối đa 3 lần mỗi gói, `packs.ts` cũng giới hạn số lần tải); đã có texture thì thôi.
+   */
+  private wantMonsterPack(pack: MonsterAtlasPack) {
+    const tries = this.monPackTries.get(pack.name) ?? 0;
+    if (this.monPackAsking.has(pack.name) || tries >= 3 || this.textures.exists(pack.key)) return;
+    this.monPackAsking.add(pack.name);
+    this.monPackTries.set(pack.name, tries + 1);
+    void packs()
+      .ensure(pack.packId)
+      .then((res) => {
+        this.monPackAsking.delete(pack.name);
+        if (!this.sys.isActive()) return;
+        if (res === "loaded" || res === "cached") this.applyMonsterPack(pack);
+      });
+  }
+
+  /** Gói đã sẵn sàng: nạp texture atlas, dựng lại hoạt ảnh các loài trong gói, đổi sprite đang sống sang khung riêng (hoạt ảnh phát lại ở lần cập nhật kế). */
+  private applyMonsterPack(pack: MonsterAtlasPack) {
+    const p = packs();
+    const imageUrl = p.fileUrl(pack.packId, pack.image);
+    const jsonUrl = p.fileUrl(pack.packId, pack.json);
+    if (!imageUrl || !jsonUrl) return;
+    loadMonsterAtlas(this, pack, imageUrl, jsonUrl, (ok) => {
+      if (!ok || !this.sys.isActive()) return;
+      registerMonsterAnimations(this.anims, this.textures, pack);
+      for (const e of this.monsters.values()) {
+        const kind = e.monKind;
+        if (!kind || packOfKind(kind) !== pack) continue;
+        const frame = `mon-${kind}`;
+        if (!this.textures.get(pack.key).has(frame)) continue;
+        e.sprite.setTexture(pack.key, frame);
+        e.monAnimState = undefined; // `updateMonsterAnim` phát lại hoạt ảnh (đã dựng lại từ khung riêng) ở lần cập nhật kế
+      }
+    });
+  }
+
+  /**
+   * Xin các gói thân người chơi Xianxia (`atlas:than_xianxia` luôn; `atlas:than_xianxia_nam` chỉ khi cờ `?than_nam` bật). Không chặn gì: thiếu gói thì người chơi giữ dáng chibi (`playerLook` lùi về).
+   * Mỗi gói một lần xin tại một thời điểm; lỗi thì lần đổi bản đồ sau xin lại (tối đa 3 lần mỗi gói). Đã có texture thì thôi.
+   */
+  private wantBodyPack() {
+    this.wantPacks(bodyPacksWanted(this.thanNamOn));
+  }
+
+  /** Xin một danh sách gói thân / áo (cùng luật: mỗi gói một lần tại một lúc, tối đa 3 lần, đã có texture thì thôi). */
+  private wantPacks(list: readonly BodyPack[]) {
+    for (const pack of list) {
+      const tries = this.bodyPackTries.get(pack.name) ?? 0;
+      if (this.bodyPackAsking.has(pack.name) || tries >= 3 || this.textures.exists(pack.key))
+        continue;
+      this.bodyPackAsking.add(pack.name);
+      this.bodyPackTries.set(pack.name, tries + 1);
+      void packs()
+        .ensure(pack.packId)
+        .then((res) => {
+          this.bodyPackAsking.delete(pack.name);
+          if (!this.sys.isActive()) return;
+          if (res === "loaded" || res === "cached") this.applyBodyPack(pack);
+        });
+    }
+  }
+
+  /** Gói đã sẵn sàng: nạp texture atlas, dựng hoạt ảnh các bộ trong gói, rồi làm mới ngoại hình MỌI người chơi đang có mặt (người đã vào trước khi gói về đổi từ chibi sang thân mới). */
+  private applyBodyPack(pack: BodyPack) {
+    const p = packs();
+    const imageUrl = p.fileUrl(pack.packId, pack.image);
+    const jsonUrl = p.fileUrl(pack.packId, pack.json);
+    if (!imageUrl || !jsonUrl) return;
+    loadBodyAtlas(this, pack, imageUrl, jsonUrl, (ok) => {
+      if (!ok || !this.sys.isActive()) return;
+      registerBodyAnimations(this.anims, this.textures, pack);
+      for (const e of this.players.values()) e.lastEquipKey = undefined; // `applyPlayerEquip` chọn lại ngoại hình ở lần cập nhật kế
+    });
+  }
+
   /** Lúc rảnh sau khi vào một bản đồ: tải trước gói `icons` và gói các bản đồ kề (chỉ khi mạng 4g, không tiết kiệm dữ liệu; `packs.ts`). */
   private prefetchPacks() {
     const p = packs();
@@ -2419,10 +2629,13 @@ export class WorldScene extends Phaser.Scene {
     this.buildMapVisuals();
     ui.setCurrentMapId(newMap.def.id);
     this.refreshPrivateTileset();
+    this.refreshPrivateNpcs();
     this.refreshMapVisual();
     this.attachRoom(room);
     this.syncAudioZone();
     this.prefetchPacks();
+    for (const pack of packsOfMap(newMap.def.id)) this.wantMonsterPack(pack);
+    this.wantBodyPack();
   }
 
   public attachRoom(room: Room) {
@@ -2632,6 +2845,7 @@ export class WorldScene extends Phaser.Scene {
 
   private onLimbo(m: LimboMsg) {
     ui.setKiep(m.soul.kiep);
+    ui.resetFinalChoice(); // gục: nhiệm vụ cuối chương 10 đã xoá theo kiếp, không còn được chọn
     ui.showLimbo(m, {
       onBuy: (id: string) => {
         const msg: SoulBuyMsg = { id };
@@ -2651,7 +2865,11 @@ export class WorldScene extends Phaser.Scene {
     // Phòng đã vào TỪ TRƯỚC khi gắn vào cảnh (qua cổng: đợi gói bản đồ tới 8 s sau khi vào phòng, main.ts `travelTo`): lần đồng bộ state đầu đã xảy ra rồi
     // và nơi đứng yên (không patch) sẽ không có lần nào nữa, nên `predX` / `predY` kẹt ở toạ độ bản đồ CŨ (camera nhìn sai chỗ, đường đi tính sai).
     // Đối chiếu ngay một lần; chưa có state / chưa có mình thì `reconcile` tự bỏ qua.
-    if (!isInitial) this.reconcile();
+    // CẢ LẦN VÀO ĐẦU (không chỉ qua cổng): vào phòng thật rồi mới dựng cảnh (tải gói / phông / cảnh mất vài trăm ms) thì lần đồng bộ state đầu đã xảy ra TRƯỚC `onStateChange` ở trên. Phòng có quái /
+    // người khác thì patch tới liên tục nên tự lành, nhưng BẢN ĐỒ TRỐNG (Lang Hoang, Uy Vân Kinh chưa quái; không ai khác) đứng yên không có patch nào: `hasMe` = false, `predX` / `predY` = (0, 0),
+    // camera nhìn góc trên-trái bản đồ (núi viền) thay vì chỗ người chơi đứng tới khi cử động (đo 26/11 ở Lang Hoang: me() = (2080, 3344), pred = (0, 0), camera (-71, -40) sau 3 s). Phòng GIẢ
+    // (`MOCK_SESSION_ID`) giữ nguyên: mock chỉ đồng bộ khi `?map=` (xem `mock-map.ts` `mockSyncsState`) để ảnh / số đo của các kịch bản cũ không đổi.
+    if (!isInitial || this.room.sessionId !== MOCK_SESSION_ID) this.reconcile();
     // Ghi lại handler theo loại để phát lại các tin server gửi ngay lúc vào phòng (xem early-messages.ts)
     const handlers: Record<string, (msg: any) => void> = {};
     const reg = (type: string, fn: (msg: any) => void) => {
@@ -2678,6 +2896,8 @@ export class WorldScene extends Phaser.Scene {
       ui.setKiep(m.kiep);
     });
     reg("reborn", (m: RebornMsg) => ui.showReborn(m.kiep));
+    // Ba lựa chọn cuối của truyện (#1703 lát 10-E): `ui` tự làm sạch, tự mở hộp đúng MỘT lần mỗi phiên trang (qua cổng máy chủ gửi lại tin này)
+    reg(FINAL_CHOICE_MSG.state, (m: unknown) => ui.onFinalChoiceState(m));
     reg(DUNGEON_MSG.invite, (m: DungeonInviteMsg) => ui.onDungeonInvite(m));
     reg(DUNGEON_MSG.state, (m: DungeonStateMsg) => ui.onDungeonState(m));
     reg(DUNGEON_MSG.end, (m: DungeonEndMsg) => ui.onDungeonEnd(m));
@@ -3289,7 +3509,7 @@ export class WorldScene extends Phaser.Scene {
     if (sub) {
       sub.textContent =
         viewId === null
-          ? "Mũi tên xanh là đạo hữu, đầu nhọn chỉ hướng nhìn. Lăn chuột hoặc chụm hai ngón để phóng to, kéo để di chuyển"
+          ? mapHint(document.documentElement.dataset.input)
           : `Đang xem bản đồ khác. Đạo hữu đang đứng ở ${this.map.def.name}: bấm "Về chỗ mình" để quay lại`;
     }
     this.updateMapGraphNav();
@@ -3324,6 +3544,7 @@ export class WorldScene extends Phaser.Scene {
       btn.style.gridColumn = String(c.col);
       btn.style.gridRow = String(c.row);
       btn.textContent = n.name;
+      btn.title = n.name; // tên đầy đủ khi nút bị cắt bằng dấu ba chấm (điện thoại ngang, MƯỜI nút)
       if (n.mapId === this.map.def.id) {
         btn.setAttribute("aria-current", "location");
         const here = document.createElement("small");
@@ -3530,10 +3751,16 @@ export class WorldScene extends Phaser.Scene {
     const animKey = playerAnimKey(prefix, state, dir);
     // Giảm chuyển động: gục KHÔNG phát 4 khung đổ xuống, chỉ hiện thẳng khung xác nằm lại (nit của A ở #346)
     const deadFrame = `${prefix}-die-${PLAYER_DIE_FRAMES - 1}`;
-    if (state === "die" && animReducedMotion() && this.textures.get(ATLAS_KEY).has(deadFrame)) {
+    const deadTex = packOfPersona(prefix)?.key ?? ATLAS_KEY; // khung xác của thân Xianxia nằm trong gói của bộ đó, không ở atlas chính
+    if (
+      state === "die" &&
+      animReducedMotion() &&
+      this.textures.exists(deadTex) &&
+      this.textures.get(deadTex).has(deadFrame)
+    ) {
       if (e.sprite.frame.name !== deadFrame) {
         e.sprite.anims.stop();
-        e.sprite.setFrame(deadFrame);
+        e.sprite.setTexture(deadTex, deadFrame);
       }
       e.sprite.setFlipX(false);
     } else if (this.anims.exists(animKey)) {
@@ -3553,17 +3780,25 @@ export class WorldScene extends Phaser.Scene {
     const weapon = p.weapon ?? "";
     const robe = p.robe ?? "";
     const talisman = p.talisman ?? "";
-    const equipKey = `${weapon}|${robe}|${talisman}`;
+    const gender = genderOfPlayer(p); // NV-02: state công khai `Player.gender` (0 nam, 1 nữ); máy chủ cũ không gửi = nam
+    const equipKey = `${weapon}|${robe}|${talisman}|${gender}`;
     if (e.lastEquipKey === equipKey) return;
     e.lastEquipKey = equipKey;
 
-    // 1. Pháp bào: ưu tiên bộ frame vẽ sẵn trong atlas (robe-<id>), không có thì nhuộm màu
-    const robePrefix = robe ? `robe-${robe}` : "";
-    if (robePrefix && this.anims.exists(`${robePrefix}-idle-down`)) {
-      e.animPrefix = robePrefix;
+    // 1. Pháp bào + giới tính: ưu tiên bộ frame vẽ sẵn (robe-<id>[-nu]), không có thì thân: chibi `me` nhuộm màu pháp bào, còn thân Xianxia (`me-nu`) KHÔNG nhuộm (xoá tint bên dưới); thiếu ảnh nữ thì lùi về dáng nam
+    // Áo có bản vẽ Xianxia (gói tải lười): xin khi thấy người NỮ (hoặc NAM khi cờ thân nam bật) mặc áo đó; về thì `applyBodyPack` làm mới ngoại hình
+    const robePack = robePackFor(robe, gender, this.thanNamOn);
+    if (robePack) this.wantPacks([robePack]);
+    const look = playerLook(who, robe, gender, (k) => this.anims.exists(k), this.thanNamOn);
+    e.animPrefix = look.prefix;
+    // Thân Xianxia cao hơn chibi: dời sprite lên cho chân vẫn chạm bóng, thanh máu lên theo; KHÔNG nhuộm màu pháp bào (nhân màu lên thân vẽ sẵn làm tối / lệch màu; áo riêng theo NV-03 sau)
+    const body = bodyOffsets(look.prefix);
+    e.spriteBaseY = body ? body.baseY : -12;
+    e.bodyExtraH = body ? body.extraH : 0;
+    e.lastBarKey = undefined; // thanh máu vẽ lại ở vị trí mới
+    if (look.bespokeRobe || body) {
       e.sprite.clearTint();
     } else {
-      e.animPrefix = who;
       const robeDef = robe ? ITEM_BY_ID[robe] : undefined;
       if (robeDef) e.sprite.setTint(robeDef.color);
       else e.sprite.clearTint();
@@ -3572,7 +3807,7 @@ export class WorldScene extends Phaser.Scene {
     // 2. Vũ khí: vẽ thanh kiếm đeo sau lưng theo màu kiếm đang trang bị
     if (e.weaponVisual) {
       e.weaponVisual.clear();
-      const wDef = weapon ? ITEM_BY_ID[weapon] : undefined;
+      const wDef = weapon && !body ? ITEM_BY_ID[weapon] : undefined; // thân Xianxia đã mang kiếm trên người: không vẽ thêm thanh kiếm sau lưng
       if (wDef) {
         const bladeCol = wDef.color;
         const hiltCol = RARITY_COLORS[wDef.rarity] ?? 0xd8b868;
@@ -3780,7 +4015,14 @@ export class WorldScene extends Phaser.Scene {
           e.lastLabel = label;
         }
       }
-      this.drawBar(e, p.hp / p.maxHp, isMe ? 0x6ad06a : 0xd0a040, -30, 28, p.hp < p.maxHp);
+      this.drawBar(
+        e,
+        p.hp / p.maxHp,
+        isMe ? 0x6ad06a : 0xd0a040,
+        -30 - (e.bodyExtraH ?? 0),
+        28,
+        p.hp < p.maxHp,
+      );
 
       // Cập nhật máu đối thủ trong HUD quyết đấu nếu đang trong trận PK (M3.5, #218)
       if (ui.isDuelActive()) {
@@ -3805,8 +4047,10 @@ export class WorldScene extends Phaser.Scene {
       let e = this.monsters.get(id);
       const def = MONSTER_BY_ID[m.kind];
       if (!e) {
-        e = this.makeEntity(`mon-${m.kind}`, m.x, m.y, false, monsterShadow(def.radius));
+        e = this.makeEntity(`mon-${m.kind}`, m.x, m.y, false, monsterShadow(def.radius), m.kind);
         e.monKind = m.kind;
+        const monPack = packOfKind(m.kind);
+        if (monPack) this.wantMonsterPack(monPack); // quái thuộc gói xuất hiện ở bản đồ khác (vd trùm thế giới): xin gói
         e.monAnim = newMonAnimClock();
         if (def.boss) {
           e.label = this.add
@@ -4166,11 +4410,15 @@ export class WorldScene extends Phaser.Scene {
     y: number,
     isPlayer: boolean,
     shadowDims: ShadowDims = playerShadow(),
+    monKind?: string,
   ): Entity {
     const root = this.add.container(x, y);
-    const hasAtlas = this.textures.exists(ATLAS_KEY) && this.textures.get(ATLAS_KEY).has(texture);
+    // Quái thuộc atlas Hóa Thần: khung riêng nếu gói đã nạp, không thì khung bí danh ở atlas chính (`gfx/atlas-overlay.ts`)
+    const atlasKey =
+      monKind === undefined ? ATLAS_KEY : monAtlasKey(this.textures, ATLAS_KEY, monKind, texture);
+    const hasAtlas = this.textures.exists(atlasKey) && this.textures.get(atlasKey).has(texture);
     const sprite = hasAtlas
-      ? this.add.sprite(0, isPlayer ? -12 : 0, ATLAS_KEY, texture)
+      ? this.add.sprite(0, isPlayer ? -12 : 0, atlasKey, texture)
       : this.add.sprite(0, isPlayer ? -12 : 0, texture);
     const bar = this.add.graphics();
     const e: Entity = { root, sprite, bar, tx: x, ty: y, spriteBaseY: isPlayer ? -12 : 0 };
@@ -4520,7 +4768,13 @@ export class WorldScene extends Phaser.Scene {
       case "bossCast":
         // Trùm bắt đầu vận chiêu (mục 42): tên chiêu lên thanh máu trùm; vùng cảnh báo trên đất do `fx` `warn` đi kèm lo.
         // `ms` rút ngắn đúng như vùng báo (`warnShownMs`, cùng RTT): thanh tiến độ + hoạt ảnh gồng đầy cùng lúc với vành khuyên / nón / đường
-        this.bossFx.onCast(m.by, m.ability, warnShownMs(m.ms, this.rttMs()), this.time.now);
+        this.bossFx.onCast(
+          m.by,
+          m.ability,
+          warnShownMs(m.ms, this.rttMs()),
+          this.time.now,
+          this.state.monsters.get(m.by)?.hp, // khí huyết lúc bắt đầu vận: chiêu hồi máu cho biết đội đã dồn bao nhiêu để cắt
+        );
         this.bossCastSound(m);
         return;
       case "bossPhase":
@@ -4541,6 +4795,10 @@ export class WorldScene extends Phaser.Scene {
           this.fx.play("boss-armor", m.x, m.y - 8, { priority: 1 });
           sound.boss("armor");
         }
+        return;
+      case "bossHeal":
+        // Kết quả chiêu hồi máu của trùm (#1606): dòng "Trùm hồi +N" / "Đã CẮT hồi máu" trên thanh trùm vài giây; vận công đã hiện qua `bossCast` (tên chiêu + thanh gồng + chữ nhắc cắt)
+        this.bossFx.onHeal(m.by, m.state, m.amount, this.time.now);
         return;
       case "bossSummon":
         // Trùm gọi quái con: chữ "Gọi N quái con" trên thanh trùm + hồn bốc lên ở chỗ trùm đứng + tiếng; quái con tự hiện qua state như quái thường
@@ -4585,16 +4843,15 @@ export class WorldScene extends Phaser.Scene {
       .setAlpha(1)
       .setScale(1)
       .setVisible(true);
-    const r = SKILLS.slash.range * scale,
-      half = SKILLS.slash.arc / 2;
-    g.lineStyle(6 * scale, color, 0.9);
-    g.beginPath();
-    g.arc(0, 0, r * 0.8, angle - half, angle + half);
-    g.strokePath();
-    g.lineStyle(2, color, 0.5);
-    g.beginPath();
-    g.arc(0, 0, r, angle - half * 0.8, angle + half * 0.8);
-    g.strokePath();
+    // Hình vệt chém ở `gfx/fx/vet-chem.ts`: bản gốc (hai cung trơn) hoặc lưỡi trăng khuyết tự làm sau công tắc `?fx=tulam` (mặc định TẮT, #1829 M3)
+    (fxTuLam() ? veVetChemTuLam : veVetChemGoc)(
+      g,
+      angle,
+      SKILLS.slash.range,
+      SKILLS.slash.arc,
+      scale,
+      color,
+    );
     this.activeSlashes.push({ g, start: this.time.now });
     // Tia lửa ở hai đầu cung (gfx/fx/skill-fx.ts); đòn của yêu thú (scale < 1) không thêm
     if (scale >= 1)

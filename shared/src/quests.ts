@@ -302,6 +302,84 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+  // ---------- Việc phụ Hắc Phong Cốc (Trúc Cơ, E1 #1450): Mạc Thông giao hai việc, Lôi Báo một việc; mỗi việc một tầng (0/1/2), KHÔNG thuộc chuỗi chính ----------
+  // Việc phụ KHÔNG bắt buộc, KHÔNG daily. Chỉ kill / collect quái và vật phẩm có thật ở Hắc Phong (Hôi Lang, Hắc Hổ; nanh sói, da hổ); Xích Mãng (theo đội) đã có `mang_hoan`.
+  // exp đặt sát sàn 2% thanh bậc nhận (kim-dan-world.test.ts): 90 / 102 / 117; cộng với `mang_hoan` (300) = 609 <= trần 4% tổng thanh Trúc Cơ (611). Tối đa một kinh quyển rarity <= 2 mỗi việc.
+  {
+    id: "hac_phong_nanh_soi",
+    title: "Nanh sói đổi hàng",
+    giver: "lai_buon",
+    desc: "Việc phụ (không bắt buộc): Mạc Thông thu nanh sói cho đoàn buôn đi Âm Sương. Hạ 10 Hôi Lang, mang về 6 chiếc nanh.",
+    steps: [
+      { kind: "kill", monster: "lang", count: 10 },
+      { kind: "collect", itemId: "nanh_soi", count: 6 },
+    ],
+    rewards: { exp: 90, items: [{ itemId: "hoi_huyet_dan", qty: 4 }] },
+    minRealm: { realm: 2, tier: 0 },
+    talk: {
+      offer: [
+        "Đoàn buôn lên Âm Sương hay hỏi mua nanh sói làm vật hộ thân, ta đang thiếu hàng. Ngươi vừa Trúc Cơ thì ra bìa cốc hạ mười con Hôi Lang, mang sáu chiếc nanh về đây.",
+      ],
+      progress: [
+        "Hôi Lang sống thành bầy, đánh một con rồi lùi ra, đừng để cả đàn vây. Nanh rơi ngay chỗ nó ngã.",
+      ],
+      complete: [
+        "Nanh còn mới, đủ chắc, đoàn buôn có hàng để chia rồi. Cầm mấy viên đan này, đỡ tốn tiền mua.",
+      ],
+    },
+  },
+  {
+    id: "hac_phong_da_ho_ao",
+    title: "Da hổ may áo gió",
+    giver: "lai_buon",
+    desc: "Việc phụ (không bắt buộc): Mạc Thông cần da hổ may áo chắn gió cho người trong đoàn buôn. Đạt Trúc Cơ trung kỳ, hạ 8 Hắc Hổ, mang về 5 tấm da.",
+    steps: [
+      { kind: "kill", monster: "ho", count: 8 },
+      { kind: "collect", itemId: "da_ho", count: 5 },
+    ],
+    rewards: {
+      exp: 102,
+      items: [
+        { itemId: "hoi_linh_dan", qty: 3 },
+        { itemId: "hoi_huyet_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 2, tier: 1 },
+    talk: {
+      offer: [
+        "Gió Hắc Phong cắt da, người trong đoàn buôn ngã bệnh không ít. Áo da hổ chắn gió tốt nhất. Ngươi đã qua sơ kỳ Trúc Cơ thì vào sâu hạ tám con Hắc Hổ, mang năm tấm da về.",
+      ],
+      progress: ["Hắc Hổ đòn nặng, da dày. Mang đủ đan, đừng đứng yên chịu trận."],
+      complete: ["Da dày lại đều, may áo được ngay. Ta trả bằng đan dược, ngươi giữ lấy mà dùng."],
+    },
+  },
+  {
+    id: "hac_phong_don_duong",
+    title: "Dọn đường trạm",
+    giver: "tran_uy",
+    desc: "Việc phụ (không bắt buộc): Lôi Báo muốn dọn sạch đường trạm trước mùa gió đen. Đạt Trúc Cơ hậu kỳ, hạ 8 Hôi Lang rồi 5 Hắc Hổ.",
+    steps: [
+      { kind: "kill", monster: "lang", count: 8 },
+      { kind: "kill", monster: "ho", count: 5 },
+    ],
+    rewards: {
+      exp: 117,
+      items: [
+        { itemId: "kinh_ban_thach_ho_the", qty: 1 },
+        { itemId: "hoi_huyet_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 2, tier: 2 },
+    talk: {
+      offer: [
+        "Mùa gió đen sắp tới, xe vận chuyển phải đi sớm. Ngươi đã Trúc Cơ hậu kỳ, đủ sức dọn đường: hạ tám con Hôi Lang cho thông bìa cốc, rồi năm con Hắc Hổ ở sâu hơn.",
+      ],
+      progress: ["Làm từng đợt: lang trước, hổ sau. Hắc Hổ đòn nặng, mang đủ Hồi Huyết Đan."],
+      complete: [
+        "Đường thông rồi, xe đi kịp mùa. Ta có quyển Bàn Thạch Hộ Thể, chiêu giữ thân vững như đá, hợp kẻ hay đứng đầu đàn thú. Mở Túi đồ rồi bấm Học.",
+      ],
+    },
+  },
   {
     id: "thanh_lo_tram",
     title: "Thanh Lộ Trạm",
@@ -738,6 +816,7 @@ export const QUESTS: QuestDef[] = [
       ],
     },
     minRealm: { realm: 4, tier: 1 },
+    next: "lang_hoang_vong_quan", // chương 5 (#1465 giai đoạn 2 lát 2): chuỗi chính nối tiếp lên Lang Hoang
     talk: {
       offer: [
         "Thiên Hàn Vương ngự nơi cao nhất, hàn khí đặc tới mức thở cũng thành sương. Hạ nó phải đội ba bốn người đồng tâm, ai cũng mang đủ đan.",
@@ -749,6 +828,906 @@ export const QUESTS: QuestDef[] = [
       complete: [
         "Thiên Hàn Vương đã ngã. Cả Hàn Vân Trạm sẽ nhớ tên đội ngươi.",
         "Băng nguyên này còn nhiều thứ chưa ai tới. Nhưng đó là chuyện của ngày khác.",
+      ],
+    },
+  },
+
+  // ---------- Chuỗi chính chương 5: Lang Hoang (#1465 giai đoạn 2 lát 2; `docs/KICH_BAN_CHUONG_5_6.md` mục 3.2) ----------
+  // Ba nhiệm vụ chính nối sau `thien_han_hoan`. Nhịp truyện: dã sử Lang tộc (lang con bị bắt, lang mẹ lần theo máu, đường máu dẫn về Liệt Dương Tông, KHÔNG phải Uy Vân Kinh).
+  // Thưởng tu vi MỘT lần theo sàn 5 % thanh bậc nhận (`kim-dan-world.test.ts`); chuỗi chương 6 nối sau (`uy_van_*`) sẽ dùng chung trần 10 % tổng thanh Hóa Thần.
+  {
+    id: "lang_hoang_vong_quan",
+    title: "Vọng Lang Quan",
+    giver: "tram_truong_han",
+    desc: "Đạt Hóa Thần sơ kỳ rồi quay lại gặp Thôi Tuyết Phong: ông tiễn ngươi lên Lang Hoang, nơi ải Tuyết Đao đang thiếu người.",
+    steps: [{ kind: "reachRealm", realm: 5, tier: 0 }],
+    rewards: { exp: 70000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 4, tier: 2 },
+    next: "lang_hoang_lang_con",
+    talk: {
+      offer: [
+        "Từ Vọng Lang Quan đi lên là đất Lang Hoang. Ải Tuyết Đao thiếu người từ khi lang con trong núi mất tích. Qua đó, đừng lấy kiếm làm lẽ phải.",
+        "Phải là Hóa Thần mới đứng vững được ở đó. Ngươi đạt Hóa Thần sơ kỳ rồi quay lại, ta tiễn ngươi lên bắc.",
+      ],
+      progress: ["Chưa tới Hóa Thần sơ kỳ. Gió bắc thảo nguyên không nể Nguyên Anh đâu."],
+      complete: [
+        "Hóa Thần rồi. Đi qua cổng bắc, tìm Quan úy Ngô Cự ở Tuyết Đao Quan. Ải ấy đang thiếu người.",
+        "Nhớ lời ta: qua đó, đừng lấy kiếm làm lẽ phải.",
+      ],
+    },
+  },
+  {
+    id: "lang_hoang_lang_con",
+    title: "Đàn lang con",
+    giver: "quan_uy_tuyet_dao",
+    desc: "Gặp Đoan Mộc Thu, hạ 30 Dã Lang, nghe Lạc Thanh Sơn rồi gánh 10 Da Lang Hoang về cho Quan úy Ngô Cự.",
+    steps: [
+      { kind: "talk", npcId: "doan_moc_thu" },
+      { kind: "kill", monster: "da_lang", count: 30 },
+      { kind: "talk", npcId: "lac_thanh_son" },
+      { kind: "collect", itemId: "bi_lang_hoang", count: 10 },
+    ],
+    rewards: { exp: 88000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 5, tier: 0 },
+    next: "lang_hoang_duong_mau",
+    talk: {
+      offer: [
+        "Thú triều chưa nổi, nhưng lang mẹ đã kéo tới chân ải ba đêm. Chúng không đánh. Chúng đứng nhìn về phía nam, rồi đào đất.",
+        "Ngươi sang hỏi Đoan Mộc Thu trên mái quán, rồi xuống bãi hạ ba mươi Dã Lang cho bầy lùi bớt. Xong thì gặp lão tiều phu ngồi nghỉ chân ở trạm.",
+      ],
+      progress: [
+        "Dã Lang đi từng đàn, kéo từng con ra rìa mà đánh. Da gánh về phải đủ mười tấm, thiếu một cũng không tính.",
+      ],
+      complete: [
+        "Mười tấm da, gánh về nguyên vẹn. Lang con mất, lang mẹ mới đứng chân ải: ta hiểu rồi. Cầm lấy đan này.",
+        "Còn đường máu ngoài bãi. Ngươi theo nó mà đi.",
+      ],
+    },
+  },
+  {
+    id: "lang_hoang_duong_mau",
+    title: "Đường máu",
+    giver: "quan_uy_tuyet_dao",
+    desc: "Hạ 20 Huyết Nguyệt Lang theo mùi máu, hạ Thiên Lang Vương (đội 3-4 người) và mang về 1 Mảnh áo Liệt Dương.",
+    steps: [
+      { kind: "kill", monster: "huyet_nguyet_lang", count: 20 },
+      { kind: "kill", monster: "thien_lang_vuong", count: 1 },
+      { kind: "collect", itemId: "manh_ao_liet_duong", count: 1 },
+    ],
+    rewards: {
+      exp: 100000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 5, tier: 1 },
+    next: "uy_van_vao_thanh", // chương 6 (#1465 giai đoạn 2 lát 3): chuỗi chính nối tiếp lên Uy Vân Kinh
+    talk: {
+      offer: [
+        "Máu rỏ từ trong núi xuống, dọc đường về phía ải. Đường máu ấy dài, và có kẻ rưới nó cố ý.",
+        "Hạ hai mươi Huyết Nguyệt Lang theo mùi máu, rồi tới Thiên Lang Vương đang chặn đường người đuổi con. Nó không phải thứ một người đối phó nổi: lập đội ba bốn người. Mang về mảnh áo nhặt từ xác.",
+      ],
+      progress: [
+        "Thiên Lang Vương gồng rồi lao, lại đập đất vòng rộng. Chia nhau chịu đòn, đừng để một người đứng mũi. Mảnh áo rơi từ xác nó.",
+      ],
+      complete: [
+        "Mảnh áo này cháy từ trong ra ngoài. Đường máu dẫn về cổng Liệt Dương Tông, chứ không phải Uy Vân Kinh.",
+        "Cổng bắc vẫn mở. Lên Uy Vân Kinh mà hỏi xem ai sợ đường máu này.",
+      ],
+    },
+  },
+
+  // ---------- Chuỗi chính chương 6: Uy Vân Kinh (#1465 giai đoạn 2 lát 3; `docs/KICH_BAN_CHUONG_5_6.md` mục 4.2) ----------
+  // Ba nhiệm vụ chính nối sau `lang_hoang_duong_mau`. Nhịp truyện: chân tướng một phần (huyết trận khắc xong trước thú triều ba tháng, ba nghìn người tế, không ai mặc áo Huyết Sát; người ghi sổ đóng dấu Phong chủ); kết bằng
+  // cảnh CHỨNG KIẾN (Cố Tẫn nhớ ra mặt trời cháy), KHÔNG lưu lựa chọn (chưa có cơ chế `choice`). Bản 2 so với kịch bản: nhiệm vụ 6.2 / 6.3 nhận từ Trung kỳ (`{5,2}`) vì Huyết Mị chỉ an toàn solo từ Hậu kỳ và Huyết Sát
+  // Chân Truyền chưa an toàn ở bậc nào (kịch bản cũ bắt hạ mười lăm con; thay bằng Luyện Huyết Đệ Tử canh sổ). Thưởng tu vi MỘT lần theo sàn 5 % thanh bậc nhận; cả chuỗi hai chương 588.000 / 6.000.480 = 9,8 % (trần 10 %).
+  {
+    id: "uy_van_vao_thanh",
+    title: "Vào thành",
+    giver: "do_uy_uy_van",
+    desc: "Hỏi Đàm bà về đèn đỏ, hạ 25 Huyết Ảnh ngoài trận và mang về 6 Mảnh sổ huyết trận cho Đô úy Lỗ Trọng.",
+    steps: [
+      { kind: "talk", npcId: "dam_ba" },
+      { kind: "kill", monster: "huyet_anh", count: 25 },
+      { kind: "collect", itemId: "manh_so_tran", count: 6 },
+    ],
+    rewards: { exp: 100000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 5, tier: 1 },
+    next: "uy_van_so_tran",
+    talk: {
+      offer: [
+        "Kinh đô này bình yên là nhờ huyết trận. Ngươi vào được, ra được, không ai đụng tới. Đừng hỏi trận được dựng bằng gì, ai cũng biết ơn nó.",
+        "Muốn ở lại thì làm quen đường: hỏi Đàm bà bán đèn ở cổng, rồi hạ hai mươi lăm Huyết Ảnh ngoài trận và nhặt sáu mảnh sổ chúng rơi.",
+      ],
+      progress: [
+        "Huyết Ảnh phóng đạn từ xa, đừng đứng thẳng đường đạn. Mảnh sổ rơi từ bóng nó, hạ chưa đủ nhiều thì chưa đủ sáu mảnh.",
+      ],
+      complete: [
+        "Sáu mảnh sổ, đủ nét. Cầm lấy đan này. Sổ ta giữ làm bằng.",
+        "Muốn đọc nó thì gom thêm sáu mảnh nữa, nhất là từ Huyết Mị, rồi mang cho Đạo cô Thanh Tố: bà ấy ghép được, ta thì không biết đọc.",
+      ],
+    },
+  },
+  {
+    id: "uy_van_so_tran",
+    title: "Sổ huyết trận",
+    giver: "dao_co_do_tin",
+    desc: "Gom thêm 6 Mảnh sổ huyết trận (nhất là từ Huyết Mị), nghe Cố Tẫn rồi hạ 15 Luyện Huyết Đệ Tử canh sổ.",
+    steps: [
+      { kind: "collect", itemId: "manh_so_tran", count: 6 },
+      { kind: "talk", npcId: "co_tan" },
+      { kind: "kill", monster: "luyen_huyet_de_tu", count: 15 },
+    ],
+    rewards: {
+      exp: 115000,
+      items: [
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+        { itemId: "thuong_hoi_huyet_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 5, tier: 2 },
+    next: "uy_van_phong_chu",
+    talk: {
+      offer: [
+        "Sổ trận bị xé trăm mảnh. Mảnh nào cũng dính một chữ. Ta ghép được, nhưng ta không dám ra bãi lấy.",
+        "Gom thêm sáu mảnh, nhất là từ Huyết Mị bám mùi máu. Rồi sang Cố Tẫn bên đống lửa, hắn thấy nhiều hơn người ngoài tưởng, và hạ mười lăm Luyện Huyết Đệ Tử canh sổ.",
+      ],
+      progress: [
+        "Huyết Mị nhổ đạn độc chậm nhưng công cao, đừng đánh khi khí huyết dưới nửa. Đệ tử huyết trì thì gồng rồi lao, đứng ngang mà né.",
+      ],
+      complete: [
+        "Ghép đủ rồi. Trận khắc xong trước thú triều ba tháng, số máu tế ghi sẵn cho đúng ba nghìn người, và trong ba nghìn người ấy không có ai mặc áo Huyết Sát.",
+        "Dấu cuối sổ là Phong chủ, mực đã đen như máu khô. Đô úy Lỗ Trọng sẽ cho ngươi vào điện.",
+      ],
+    },
+  },
+  {
+    id: "uy_van_phong_chu",
+    title: "Phong chủ",
+    giver: "do_uy_uy_van",
+    desc: "Gặp Phong chủ Tạ Hoài Chu, hạ Huyết Ma Hộ Pháp giữ điện (đội 3-4 người) rồi nghe Cố Tẫn.",
+    steps: [
+      { kind: "talk", npcId: "phong_chu" },
+      { kind: "kill", monster: "huyet_ma_ho_phap", count: 1 },
+      { kind: "talk", npcId: "co_tan" },
+    ],
+    rewards: {
+      exp: 115000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 4 },
+        { itemId: "thuong_hoi_linh_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 5, tier: 2 },
+    next: "trieu_khu_cong_bac",
+    talk: {
+      offer: [
+        "Điện huyết trận có Hộ Pháp giữ, Phong chủ ngồi sau nó. Ta là lính, chưa dám vào. Ngươi thì lập đội ba bốn người rồi hẵng đi.",
+        "Gặp Phong chủ trước, nghe ông ta nói; rồi hạ Hộ Pháp; rồi quay lại với Cố Tẫn. Hắn đang chờ ai đó làm việc mà hắn không dám.",
+      ],
+      progress: [
+        "Hộ Pháp ra chiêu báo trước dài, nhưng vòng sau nặng hơn vòng trước. Dưới sáu mươi phần máu có mưa máu, dưới ba mươi lăm có quỷ đói theo sau.",
+      ],
+      complete: [
+        "Hộ Pháp ngã rồi. Phong chủ không chối, Cố Tẫn đã thấy mặt trời của hắn. Từ nay ngươi biết hơn nửa kinh đô.",
+        "Kinh đô còn đường lên bắc: cổng bắc dẫn xuống bãi triều. Đó là chuyện của ngày khác, khi ngươi đủ Luyện Hư.",
+      ],
+    },
+  },
+
+  // ---------- Việc phụ ở Uy Vân Kinh (#1465 giai đoạn 2 lát 3; `docs/KICH_BAN_CHUONG_5_6.md` mục 4.3) ----------
+  // Hai việc phụ Hóa Thần, KHÔNG thuộc chuỗi chính; chỉ giết quái (chưa có nguyên liệu Uy Vân riêng ngoài mảnh sổ cốt truyện). Thưởng tu vi theo sàn 2 % thanh bậc nhận (41.000 / 47.000).
+  {
+    id: "uv_dan_huyet_te",
+    title: "Đàn huyết tế",
+    giver: "dao_co_do_tin",
+    desc: "Việc phụ (không bắt buộc): phá đàn tế nhỏ ngoài trận: hạ 15 Luyện Huyết Đệ Tử và 10 Huyết Ảnh.",
+    steps: [
+      { kind: "kill", monster: "luyen_huyet_de_tu", count: 15 },
+      { kind: "kill", monster: "huyet_anh", count: 10 },
+    ],
+    rewards: { exp: 41000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 5, tier: 1 },
+    talk: {
+      offer: [
+        "Ngoài trận có một đàn tế cũ, đệ tử huyết trì vẫn lén tới nộp máu. Phá đi thì sổ bớt người đọc trộm.",
+        "Hạ mười lăm Luyện Huyết Đệ Tử và mười bóng Huyết Ảnh canh quanh đàn. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: ["Đệ tử gồng rồi lao, bóng đỏ phóng đạn từ xa. Đừng gom cả hai loại một lúc."],
+      complete: ["Đàn tế vắng người rồi. Cầm lấy đan này, ta ghi công ngươi vào sổ khác."],
+    },
+  },
+  {
+    id: "uv_chuong_thu_hon",
+    title: "Chuông thu hồn",
+    giver: "dam_ba",
+    desc: "Việc phụ (không bắt buộc): dẹp bãi mộ có chuông thu hồn: hạ 20 Ngạ Quỷ và 10 Cương Thi.",
+    steps: [
+      { kind: "kill", monster: "nga_quy", count: 20 },
+      { kind: "kill", monster: "cuong_thi", count: 10 },
+    ],
+    rewards: { exp: 47000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] },
+    minRealm: { realm: 5, tier: 2 },
+    talk: {
+      offer: [
+        "Bãi mộ phía tây có chuông thu hồn, đêm nào cũng rung. Người chết không yên, đèn ta thắp cũng không yên.",
+        "Hạ hai mươi Ngạ Quỷ đang bám chuông và mười Cương Thi đứng gác. Dẹp xong thì chuông im, đèn ta cháy lại.",
+      ],
+      progress: [
+        "Ngạ Quỷ đi đàn, đói thì cắn. Cương Thi da cứng như sắt, chậm nhưng đòn nặng, đừng để bị kẹp giữa.",
+      ],
+      complete: [
+        "Chuông im rồi. Đèn ta thắp lại được. Cầm lấy đan này, coi như tiền nhang cho người dưới bãi.",
+      ],
+    },
+  },
+
+  // ---------- Chuỗi chính chương 7: Triều Khư (#1663 lát 7-C; `docs/KICH_BAN_CHUONG_7_8.md` mục 3.2) ----------
+  // Ba nhiệm vụ chính nối sau `uy_van_phong_chu` (7.1 nối bằng `reachRealm` {6,0} như `lang_hoang_vong_quan`). Nhịp truyện: dã sử -> chân tướng một phần (triều rút ngắn dần tới "năm ba nghìn" ngày, phong ấn rạn ngay dưới
+  // cánh cửa treo trên trời, Giao canh mộ rồng chứ không canh báu vật, Lão Đò thú nhận đã khoá cửa); cảnh THÚ NHẬN, KHÔNG lưu lựa chọn. Bản 2 so với kịch bản (căn cứ bảng an toàn solo ở `docs/CAN_BANG.md` mục "Luyện Hư sau nội dung"):
+  // 7.2 nhận từ Trung kỳ ({6,1}: Hải U Linh chỉ an toàn solo từ Trung kỳ, nơi nhặt mảnh bia) và 7.3 từ Hậu kỳ ({6,2}); 7.3 bỏ bước nói chuyện cuối với Lão Đò (người giao nói lời thú nhận lúc trả). Thưởng tu vi MỘT lần theo sàn 5 %
+  // thanh bậc nhận (7.1 theo sàn 5 % thanh {6,0}): 520.000 + 600.000 + 700.000 = 1.820.000 / 36.002.880 (5,06 %, trần 10 %).
+  {
+    id: "trieu_khu_cong_bac",
+    title: "Xuống bến",
+    giver: "do_uy_uy_van",
+    desc: "Đạt Luyện Hư sơ kỳ rồi quay lại gặp Đô úy Lỗ Trọng: ông tiễn ngươi qua cổng bắc xuống bãi triều, nơi Lão Đò chở người qua bến.",
+    steps: [{ kind: "reachRealm", realm: 6, tier: 0 }],
+    rewards: { exp: 520000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 5, tier: 2 },
+    next: "trieu_khu_dem_trieu_rut",
+    talk: {
+      offer: [
+        "Huyết trận giữ được người, giữ không được nước. Qua cổng bắc là bãi triều, ngươi cần Lão Đò chở qua. Đừng hỏi giá, ông ấy chỉ nhận một thứ.",
+        "Phải là Luyện Hư mới đứng vững dưới đó. Ngươi đạt Luyện Hư sơ kỳ rồi quay lại, ta tiễn ngươi xuống bến.",
+      ],
+      progress: [
+        "Chưa tới Luyện Hư sơ kỳ. Nước dưới bãi triều nặng hơn gió thảo nguyên, Hóa Thần chưa chống nổi.",
+      ],
+      complete: [
+        "Luyện Hư rồi. Đi qua cổng bắc, tìm ông chài Lý Triều Sinh ở bến Vong Xuyên. Ông ấy biết đêm triều rút.",
+        "Nhớ lời ta: dưới đó, đừng hỏi Lão Đò lấy gì để chở. Ông ấy sẽ nói khi ông ấy muốn.",
+      ],
+    },
+  },
+  {
+    id: "trieu_khu_dem_trieu_rut",
+    title: "Đêm triều rút",
+    giver: "ong_chai_trieu_khu",
+    desc: "Nghe Minh Độ về bia dưới đáy, hạ 20 Hải U Linh, gom 6 Mảnh bia vực sâu rồi đưa Quy Trầm đọc, mang kết quả về cho ông chài Lý Triều Sinh.",
+    steps: [
+      { kind: "talk", npcId: "minh_do" },
+      { kind: "kill", monster: "hai_u_linh", count: 20 },
+      { kind: "collect", itemId: "manh_bia_vuc_sau", count: 6 },
+      { kind: "talk", npcId: "quy_tram" },
+    ],
+    rewards: {
+      exp: 600000,
+      items: [
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+        { itemId: "thuong_hoi_huyet_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 6, tier: 1 },
+    next: "trieu_khu_mo_rong",
+    talk: {
+      offer: [
+        "Triều rút đêm nay lại sớm hơn đêm trước. Ông nội ta đếm được ba ngày, cha ta hai ngày, ta chỉ còn đếm được một. Ngươi hỏi Minh Độ, sư biết con số.",
+        "Rồi xuống bãi hạ hai mươi Hải U Linh, hồn nước giữ bia dưới đáy, nhặt sáu mảnh bia chúng rơi. Quy Trầm đọc được chữ trên bia.",
+      ],
+      progress: [
+        "Hải U Linh bắn đạn hồn từ xa, công cao máu mỏng. Đừng đứng thẳng đường đạn, và đừng xuống bãi khi khí huyết dưới nửa.",
+      ],
+      complete: [
+        "Chữ đếm ngày, mỗi lần một ngắn đi. Quy Trầm nói đúng: cửa đóng rồi, đáy mới rạn. Cầm lấy đan này.",
+        "Muốn biết thêm thì tìm Lão Đò. Ông ấy chở người ở bến này lâu hơn bia ở dưới đáy.",
+      ],
+    },
+  },
+  {
+    id: "trieu_khu_mo_rong",
+    title: "Mộ rồng",
+    giver: "lao_do",
+    desc: "Nghe Minh Độ về mộ rồng, hạ Long Huyết Giao Vương và Giao Hoàng (đội 3-4 người) rồi về nghe Lão Đò nói nốt phần của ông.",
+    steps: [
+      { kind: "talk", npcId: "minh_do" },
+      { kind: "kill", monster: "long_huyet_giao_vuong", count: 1 },
+      { kind: "kill", monster: "giao_hoang", count: 1 },
+    ],
+    rewards: {
+      exp: 700000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 6, tier: 2 },
+    next: "u_hon_dien_vong_quan",
+    talk: {
+      offer: [
+        "Giao canh mộ rồng chứ không canh báu vật. Dưới mộ là chỗ phong ấn rạn, và ta biết vì sao nó rạn. Ngươi nghe Minh Độ trước, rồi hạ hai con giữ mộ.",
+        "Long Huyết Giao Vương rồi Giao Hoàng, đội ba bốn người mới đáng đi. Về đây ta nói nốt.",
+      ],
+      progress: [
+        "Giao Hoàng có giáp, hạ giáp trước rồi mới đánh vào máu. Long Huyết Giao Vương biết hồi máu, cắt hồi bằng đòn đánh thường.",
+      ],
+      complete: [
+        "Hai con giữ mộ ngã rồi. Cửa ấy ta khoá. Ta chở người đi suốt ba nghìn năm vì nợ một người đứng ở phía bên kia, và ta chưa trả được.",
+        "Ngươi nghe rồi thì mang theo. Bắc là cát, là điện cổ, là Vọng Quan: ta còn một việc nhờ ngươi, tới đó tìm Quan úy Phương Hộ. Cầm lấy đan này.",
+      ],
+    },
+  },
+
+  // ---------- Việc phụ ở Bến Vong Xuyên (#1663 lát 7-C; `docs/KICH_BAN_CHUONG_7_8.md` mục 3.3) ----------
+  // Ba việc phụ Luyện Hư, KHÔNG thuộc chuỗi chính. Chỉ giết quái và gom nguyên liệu bộ VI (nguyên liệu bị lấy đi lúc trả, người chơi có thể gom lại ở bãi). Thưởng tu vi theo sàn 2 % thanh bậc nhận (210.000 / 240.000 / 280.000;
+  // tổng 730.000 / 36.002.880 = 2,03 % thanh Luyện Hư, trần việc phụ 4 % = 1.440.115). Bậc theo bảng an toàn solo: Hàn Giao Ấu / Nịch Hồn an toàn từ Sơ kỳ, Hàn Giao Hộ Vệ từ Trung kỳ.
+  {
+    id: "tk_giao_thuc_day",
+    title: "Phường săn giao",
+    giver: "ong_chai_trieu_khu",
+    desc: "Việc phụ (không bắt buộc): phường chài kẹt giữa bãi: hạ 25 Hàn Giao Ấu và mang về 8 Gân Giao Hàn.",
+    steps: [
+      { kind: "kill", monster: "han_giao_au", count: 25 },
+      { kind: "collect", itemId: "gan_giao_han", count: 8 },
+    ],
+    rewards: { exp: 210000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 6, tier: 0 },
+    talk: {
+      offer: [
+        "Phường săn giao đi kéo lưới giữa bãi, giờ bị đàn giao ấu quây lại. Ta không dám xuống. Hạ hai mươi lăm con cho phường ra được.",
+        "Gân giao hàn dệt lưới tốt hơn gai. Mang về tám sợi, ta trả công thêm.",
+      ],
+      progress: ["Giao ấu lao thẳng, nhanh nhưng máu mỏng. Đừng để cả đàn vây một lúc."],
+      complete: [
+        "Phường chài ra được rồi. Gân này dệt lưới cả mùa. Cầm lấy đan, coi như phần của phường.",
+      ],
+    },
+  },
+  {
+    id: "tk_duong_da",
+    title: "Đường đá dưới triều",
+    giver: "nguoi_giu_den_ben",
+    desc: "Việc phụ (không bắt buộc): dọn lối đá lộ khi triều rút: hạ 25 Nịch Hồn và mang về 6 Xác Trầm Hồ.",
+    steps: [
+      { kind: "kill", monster: "nich_hon", count: 25 },
+      { kind: "collect", itemId: "xac_tram_ho", count: 6 },
+    ],
+    rewards: { exp: 240000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] },
+    minRealm: { realm: 6, tier: 1 },
+    talk: {
+      offer: [
+        "Triều rút thì lộ đường đá dưới nước, thuyền đi theo ánh đèn. Nịch Hồn bò lên đường đá, ta dọn một lần là chúng đòi lại một lần.",
+        "Hạ hai mươi lăm Nịch Hồn, mang về sáu mảnh xác chúng rơi để ta đốt cho sạch đường.",
+      ],
+      progress: ["Nịch Hồn lao rất nhanh, máu thấp. Đứng cạnh vòng đèn thì chúng ngại tới gần."],
+      complete: ["Đường đá sạch rồi. Xác này ta đốt ở đuôi đèn. Cầm lấy đan này."],
+    },
+  },
+  {
+    id: "tk_den_cuoi_ben",
+    title: "Đèn cuối bến",
+    giver: "nguoi_giu_den_ben",
+    desc: "Việc phụ (không bắt buộc): lấy lân giao nấu dầu đèn: hạ 20 Hàn Giao Hộ Vệ và mang về 8 Lân Giao Long.",
+    steps: [
+      { kind: "kill", monster: "han_giao_ho_ve", count: 20 },
+      { kind: "collect", itemId: "lan_giao_long", count: 8 },
+    ],
+    rewards: {
+      exp: 280000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 6, tier: 2 },
+    talk: {
+      offer: [
+        "Dầu đèn ta nấu từ lân giao. Lân giao cháy chậm, sáng xanh, sương mặn không dập được, mà lân gần hết rồi.",
+        "Hạ hai mươi Hàn Giao Hộ Vệ canh bãi, mang về tám mảnh lân. Hộ vệ dày máu, chậm nhưng đừng để nó kẹp giữa.",
+      ],
+      progress: ["Hộ vệ da dày, đánh lâu. Tránh khi nó gồng, khoảng trống là lúc nó chậm nhất."],
+      complete: [
+        "Lân đủ rồi, đèn cháy tới mùa sau. Cầm lấy đan này, ngươi giữ cho bến sáng thêm một mùa.",
+      ],
+    },
+  },
+
+  // ---------- Chuỗi chính chương 8: U Hồn Điện (#1663 lát 8-C; `docs/KICH_BAN_CHUONG_7_8.md` mục 4.2) ----------
+  // Ba nhiệm vụ chính nối sau `trieu_khu_mo_rong` (8.1 nối bằng `reachRealm` {7,0}). Nhịp truyện: CHÂN TƯỚNG thứ nhất (bia Hạt tộc "Hoàng không cướp cửa. Hoàng chặn cửa."; kẻ trộm mộ bị Hạt tộc truy vì lấy mảnh bia; Bằng Thất bị
+  // hồn Yêu Hoàng nhập mà chưa hay: Yêu Hoàng chắn trước cửa nên bị chém và gánh tội); cảnh CHỨNG KIẾN, KHÔNG lưu lựa chọn. Bậc nhận theo bảng an toàn solo ở `docs/CAN_BANG.md` (Cửu Tiết Hạt an toàn từ Sơ kỳ). Thưởng tu vi MỘT lần theo sàn
+  // 5 % thanh bậc nhận (8.1 theo sàn 5 % thanh {7,0}): 3.200.000 + 3.200.000 + 3.700.000 = 10.100.000 / 216.017.280 (4,68 %, trần 10 %).
+  {
+    id: "u_hon_dien_vong_quan",
+    title: "Ải Vọng Quan",
+    giver: "lao_do",
+    desc: "Đạt Hợp Thể sơ kỳ rồi quay lại gặp Lão Đò: ông chở ngươi qua nốt đoạn cuối tới ải Vọng Quan, nơi cát nhớ nhiều hơn nước.",
+    steps: [{ kind: "reachRealm", realm: 7, tier: 0 }],
+    rewards: { exp: 3200000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 6, tier: 2 },
+    next: "u_hon_dien_bia",
+    talk: {
+      offer: [
+        "Bên kia bãi là cát. Cát nhớ nhiều hơn nước. Thư ta đã gửi Phương Hộ từ trước, ngươi đừng hỏi trong thư viết gì. Biết rồi, ngươi sẽ không còn muốn đi nữa.",
+        "Phải là Hợp Thể mới đứng được ở Vọng Quan. Ngươi đạt Hợp Thể sơ kỳ rồi quay lại, ta chở ngươi qua nốt đoạn cuối.",
+      ],
+      progress: ["Chưa tới Hợp Thể sơ kỳ. Cát nặng hơn nước, Luyện Hư chưa chống nổi."],
+      complete: [
+        "Hợp Thể rồi. Đi qua cổng bắc, tìm Quan úy Phương Hộ ở Vọng Quan. Thư của ta ông ấy đã biết, ngươi chỉ cần nói tên ta.",
+        "Nhớ lời ta: ở đó người ta không nói dối, vì cát nghe được. Cầm lấy đan này.",
+      ],
+    },
+  },
+  {
+    id: "u_hon_dien_bia",
+    title: "Bia chắn cửa",
+    giver: "quan_uy_vong_quan",
+    desc: "Nghe kẻ trộm mộ Hồ Tam Chỉ, hạ 25 Cửu Tiết Hạt ngoài ải rồi nghe lão giữ bia Thạch Thủ đọc bia, báo lại cho Quan úy Phương Hộ.",
+    steps: [
+      { kind: "talk", npcId: "tho_mo_ho_tam_chi" },
+      { kind: "kill", monster: "cuu_tiet_hat", count: 25 },
+      { kind: "talk", npcId: "thu_bia_hat" },
+    ],
+    rewards: {
+      exp: 3200000,
+      items: [
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+        { itemId: "thuong_hoi_huyet_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 7, tier: 0 },
+    next: "u_hon_dien_hoang_chan_cua",
+    talk: {
+      offer: [
+        "Ải này giữ cho người sống khỏi vào, không giữ cho cái chết khỏi ra. Trong trạm có một kẻ đào mộ, Hạt tộc đang đòi hắn. Ta chưa quyết giao hay không.",
+        "Hỏi hắn trước, rồi hạ hai mươi lăm Cửu Tiết Hạt đang chặn đường lên lăng, rồi hỏi lão giữ bia. Hai người ấy nói không giống nhau, nhưng ta cần nghe cả hai.",
+      ],
+      progress: [
+        "Cửu Tiết Hạt đập đất vòng rộng, gồng kịp tránh nếu ngươi chịu chờ. Đừng lùi thẳng, né sang bên rồi vào đánh.",
+      ],
+      complete: [
+        "Câu trên bia là 'Hoàng không cướp cửa. Hoàng chặn cửa.' Sử người chép gì thì mặc, ta ghi điều ngươi nghe được. Cầm lấy đan này.",
+        "Chưa hết. Người ta chặn cửa là có thứ ở phía sau, và Hạt tộc đã giữ lăng ba nghìn năm. Lên lăng thì lập đội ba bốn người.",
+      ],
+    },
+  },
+  {
+    id: "u_hon_dien_hoang_chan_cua",
+    title: "Hoàng chặn cửa",
+    giver: "quan_uy_vong_quan",
+    desc: "Hạ Tử Sa Hạt Vương rồi Hạt Hoàng Thủ Lăng (đội 3-4 người), nhặt Mảnh bia chắn cửa trong lăng và mang cho Bằng Thất.",
+    steps: [
+      { kind: "kill", monster: "tu_sa_hat_vuong", count: 1 },
+      { kind: "kill", monster: "hat_hoang_thu_lang", count: 1 },
+      { kind: "collect", itemId: "manh_bia_chan_cua", count: 1 },
+      { kind: "talk", npcId: "bang_that" },
+    ],
+    rewards: {
+      exp: 3700000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 7, tier: 1 },
+    next: "kiem_trach_cong_bac",
+    talk: {
+      offer: [
+        "Lăng có hai kẻ giữ: Tử Sa Hạt Vương ở ngoài, Hạt Hoàng Thủ Lăng ở trong. Lập đội ba bốn người rồi hẵng đi, đừng liều một mình.",
+        "Trong lăng có mảnh bia cuối. Nhặt nó, mang cho Bằng Thất. Hắn đang chờ ai đó làm việc mà hắn không dám.",
+      ],
+      progress: [
+        "Hạt Hoàng có giáp cát che thân, hạ giáp trước rồi mới đánh vào máu. Tử Sa Hạt Vương ném độc từ xa, đừng đứng thẳng đường độc.",
+      ],
+      complete: [
+        "Hai kẻ giữ lăng ngã rồi. Bằng Thất cầm mảnh bia, mắt đổi màu, và hắn nói điều hắn không nhớ mình nói: 'Ta không cướp. Ta chắn.'",
+        "Ngươi đã nghe. Từ nay ngươi biết hơn nửa chuyện cửa trời. Chuyện còn lại nằm ở phía bắc: cổng bắc ải này đã mở, khi nào đạt Đại Thừa thì quay lại gặp ta.",
+      ],
+    },
+  },
+
+  // ---------- Chuỗi chính chương 9: Kiếm Trạch (#1703 lát 9-C; `docs/KICH_BAN_CHUONG_9_10.md` mục 3.2) ----------
+  // Ba nhiệm vụ chính nối sau `u_hon_dien_hoang_chan_cua` (9.1 nối bằng `reachRealm` {8,0}). Nhịp truyện: CHÂN TƯỚNG thứ hai (tàn bia khắc năm cái tên, dòng cuối bị đục rồi khắc lại hai lần; "Thiên Môn không tự đóng,
+  // năm tổ sư phong nó, vì Linh giới hút cạn linh khí Nhân giới và vì cửa đóng rồi thì không còn ai đứng trên họ"): cảnh CHỨNG KIẾN, KHÔNG lưu lựa chọn. Bậc nhận theo bảng an toàn solo (đo bằng `huntRate` / `dangerFraction`:
+  // Âm Binh / Cổ Chiến Khôi Binh / Thiết Giáp Âm Binh an toàn từ Sơ kỳ, Kiếm Linh từ Trung kỳ, Cổ Chiến Khôi Lỗi từ Hậu kỳ, Âm Tướng không an toàn solo ở bậc nào nên KHÔNG là bước kill).
+  // 5 % thanh bậc nhận (9.1 theo sàn 5 % thanh {8,0}): 18.700.000 + 21.500.000 + 24.700.000 = 64.900.000 / 1.296.103.680 (5,0 %, trần 10 %).
+  {
+    id: "kiem_trach_cong_bac",
+    title: "Lên Kiếm Trạch",
+    giver: "quan_uy_vong_quan",
+    desc: "Đạt Đại Thừa sơ kỳ rồi quay lại gặp Quan úy Phương Hộ: ông tiễn ngươi ra cổng bắc, tới Tiểu Phong Quan ở Kiếm Trạch.",
+    steps: [{ kind: "reachRealm", realm: 8, tier: 0 }],
+    rewards: { exp: 18700000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 7, tier: 2 },
+    next: "kiem_trach_kiem_gay",
+    talk: {
+      offer: [
+        "Hợp Thể rồi, lại thêm một bậc nữa. Ra cổng bắc là hết cát: đất xám, kiếm cắm như mưa, ta chưa thấy thanh nào còn mũi.",
+        "Phải là Đại Thừa mới đứng được ở Tiểu Phong Quan. Ngươi đạt Đại Thừa sơ kỳ rồi quay lại, ta tiễn ngươi ra cổng bắc.",
+      ],
+      progress: ["Chưa tới Đại Thừa sơ kỳ. Đất xám không nể cảnh giới, Hợp Thể chưa chống nổi."],
+      complete: [
+        "Đại Thừa rồi. Ra cổng bắc, tìm Quan thủ Chu Kiếm ở Tiểu Phong Quan, nói tên ta là ông ấy hiểu.",
+        "Nhớ lời ta: kiếm của liên quân rơi lên bờ, kiếm nào cũng gãy ở mũi. Đừng nhặt về mà không hỏi chủ. Cầm lấy đan này.",
+      ],
+    },
+  },
+  {
+    id: "kiem_trach_kiem_gay",
+    title: "Kiếm gãy mũi",
+    giver: "quan_thu_tieu_phong",
+    desc: "Nghe kiếm nô Mạc Quy, hạ 25 Kiếm Linh trong đầm, mang về 8 Tàn Kiếm Ý cho Quan thủ Chu Kiếm.",
+    steps: [
+      { kind: "talk", npcId: "kiem_nhan_gia" },
+      { kind: "kill", monster: "kiem_linh", count: 25 },
+      { kind: "collect", itemId: "tan_kiem_y", count: 8 },
+    ],
+    rewards: {
+      exp: 21500000,
+      items: [
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+        { itemId: "thuong_hoi_huyet_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 8, tier: 1 },
+    next: "kiem_trach_tan_bia",
+    talk: {
+      offer: [
+        "Kiếm của liên quân rơi lên bờ này, kiếm nào cũng gãy ở mũi. Trong trạm có lão nhặt kiếm tên Mạc Quy. Hỏi lão trước, rồi hạ hai mươi lăm Kiếm Linh đang rên trong đầm.",
+        "Kiếm Linh rơi mảnh kiếm ý, mang tám mảnh về cho ta. Ta không ghép kiếm, ta cần biết kiếm nào còn muốn nằm xuống.",
+      ],
+      progress: [
+        "Kiếm Linh bắn kiếm khí từ xa, đứng thẳng đường là trúng. Chạy xéo rồi áp sát, máu chúng mỏng.",
+      ],
+      complete: [
+        "Kiếm này là của liên quân năm người, không ai nhận. Ta ghi sổ, thêm một thanh nữa. Cầm lấy đan này.",
+        "Mũi kiếm gãy mà ngươi từng nghe nhắc ở xa khớp đúng một thanh ở đây. Ngươi hiểu ý ta chưa? Chưa thì nghe tiếp ở tàn bia.",
+      ],
+    },
+  },
+  {
+    id: "kiem_trach_tan_bia",
+    title: "Tàn bia Đoạn Thiên",
+    giver: "quan_thu_tieu_phong",
+    desc: "Nghe sa di Vô Ngôn, hạ Vạn Kiếm Oán Hồn rồi Ngũ Tổ Tàn Trận (đội 3-4 người), nhặt Mảnh tàn bia Đoạn Thiên và để Vô Ngôn đọc.",
+    steps: [
+      { kind: "talk", npcId: "sa_di_giu_bia" },
+      { kind: "kill", monster: "van_kiem_oan_hon", count: 1 },
+      { kind: "collect", itemId: "manh_tan_bia_kiem_trach", count: 1 },
+      { kind: "kill", monster: "ngu_to_tan_tran", count: 1 },
+      { kind: "talk", npcId: "sa_di_giu_bia" },
+    ],
+    rewards: {
+      exp: 24700000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 8, tier: 2 },
+    next: "thien_mon_ha_cong_bac",
+    talk: {
+      offer: [
+        "Tàn bia dựng cạnh trận nhãn Ngũ Tổ, trong đất xám sâu nhất. Sa di Vô Ngôn trong trạm quét sân bên bia vỡ, hỏi chú ấy trước.",
+        "Rồi hạ Vạn Kiếm Oán Hồn lấy mảnh bia, rồi hạ Ngũ Tổ Tàn Trận ở trận nhãn. Hai kẻ ấy không phải việc của một người: lập đội ba bốn người.",
+      ],
+      progress: [
+        "Ngũ Tổ Tàn Trận có năm pho tượng cử động cùng một nhịp. Đừng đứng giữa vầng trận khi chúng giơ tay, và đợi giáp tổ tan rồi hẵng đánh vào máu.",
+      ],
+      complete: [
+        "Ghép mảnh bia lại ngươi đã đọc được: Thiên Môn không tự đóng. Năm người khoá nó. Họ không khoá vì ác, họ khoá vì sợ hết chỗ đứng.",
+        "Biết rồi thì mang theo, đừng kể cho kẻ nào cần ngươi tin điều ngược lại. Cầm lấy đan này. Chuyện còn lại nằm ở phía bắc: khi nào đạt Độ Kiếp thì quay lại gặp ta.",
+      ],
+    },
+  },
+
+  // ---------- Việc phụ ở Vọng Quan (#1663 lát 8-C; `docs/KICH_BAN_CHUONG_7_8.md` mục 4.3) ----------
+  // Ba việc phụ Hợp Thể, KHÔNG thuộc chuỗi chính. Bậc theo bảng an toàn solo: Sa Hạt / Cửu Tiết Hạt từ Sơ kỳ, Huyết Vĩ Hạt từ Hậu kỳ; Thiên Độc Hạt không an toàn solo ở bậc nào nên KHÔNG làm bước kill (bản 2 so với kịch bản).
+  // Nguyên liệu bị lấy đi lúc trả. Thưởng tu vi theo sàn 2 % thanh bậc nhận (1.250.000 / 1.450.000 / 1.650.000; tổng 4.350.000 / 216.017.280 = 2,01 % thanh Hợp Thể, trần việc phụ 4 %).
+  {
+    id: "hc_lai_buon_can_nuoc",
+    title: "Lái buôn cạn nước",
+    giver: "lai_buon_vong_quan",
+    desc: "Việc phụ (không bắt buộc): đổi nước cho đoàn lái buôn lạc đường: hạ 25 Sa Hạt và mang về 10 Nang Độc Hạt.",
+    steps: [
+      { kind: "kill", monster: "sa_hat", count: 25 },
+      { kind: "collect", itemId: "nang_doc_hat", count: 10 },
+    ],
+    rewards: { exp: 1250000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 7, tier: 0 },
+    talk: {
+      offer: [
+        "Đoàn ta lạc, nước còn một bầu. Sa Hạt bò quanh trại, ta không dám ra giếng. Hạ hai mươi lăm con cho đoàn ra được.",
+        "Nang độc dưới bụng chúng thợ độc trả giá cao. Mang về mười túi, ta đổi nước và trả công thêm.",
+      ],
+      progress: ["Sa Hạt gồng rồi lao thẳng, nhưng máu không dày. Đứng ngang đường lao mà né."],
+      complete: [
+        "Đoàn ra được rồi. Nang độc này đủ đổi nước cả chuyến. Cầm lấy đan, coi như phần của đoàn.",
+      ],
+    },
+  },
+  {
+    id: "hc_gieng_co",
+    title: "Giếng cổ giữa cát",
+    giver: "thu_bia_hat",
+    desc: "Việc phụ (không bắt buộc): dọn đàn Cửu Tiết Hạt quanh giếng cổ: hạ 20 Cửu Tiết Hạt và mang về 6 Gai Độc Hạt Vương.",
+    steps: [
+      { kind: "kill", monster: "cuu_tiet_hat", count: 20 },
+      { kind: "collect", itemId: "gai_doc_hat_vuong", count: 6 },
+    ],
+    rewards: { exp: 1450000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] },
+    minRealm: { realm: 7, tier: 1 },
+    talk: {
+      offer: [
+        "Giếng cổ giữa cát còn nước, nhưng Cửu Tiết Hạt giữ nó từ lâu. Hạt tộc không khóc, nhưng cũng không cho ai lấy nước của bia.",
+        "Hạ hai mươi con quanh giếng, mang về sáu gai độc. Ta cắm gai quanh miệng giếng cho cát khỏi lấp.",
+      ],
+      progress: [
+        "Cửu Tiết Hạt da dày, đánh lâu. Nó đập đất thì cứ lùi ra, đừng đứng trong vòng đập.",
+      ],
+      complete: [
+        "Giếng thoáng rồi. Gai này cắm quanh miệng giếng, cát không lấp được. Cầm lấy đan này.",
+      ],
+    },
+  },
+  {
+    id: "hc_mo_than_giu_nuoc",
+    title: "Mộ thần giữ nước",
+    giver: "tho_mo_ho_tam_chi",
+    desc: "Việc phụ (không bắt buộc): mở đường lui cho kẻ trộm mộ: hạ 20 Huyết Vĩ Hạt và mang về 10 Nang Độc Hạt.",
+    steps: [
+      { kind: "kill", monster: "huyet_vi_hat", count: 20 },
+      { kind: "collect", itemId: "nang_doc_hat", count: 10 },
+    ],
+    rewards: {
+      exp: 1650000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 7, tier: 2 },
+    talk: {
+      offer: [
+        "Mộ thần giữ nước nằm sau cồn cát phía đông, Huyết Vĩ Hạt canh dày. Ta muốn lấy đường lui qua đó trước khi Hạt tộc tìm ra ta.",
+        "Hạ hai mươi Huyết Vĩ Hạt, mang về mười túi nang độc cho ta tẩm áo. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: ["Huyết Vĩ Hạt gồng rồi lao, đòn nặng. Đừng đánh khi khí huyết dưới nửa."],
+      complete: [
+        "Đường lui có rồi. Nang này tẩm áo, Hạt không đuổi nữa. Cầm lấy đan này, ngươi đã giúp ta một việc lớn.",
+      ],
+    },
+  },
+
+  // ---------- Chuỗi chính chương 10: Thiên Môn Hạ (#1703 lát 10-C; `docs/KICH_BAN_CHUONG_9_10.md` mục 4.2) ----------
+  // Ba nhiệm vụ chính nối sau `kiem_trach_tan_bia` (10.1 nối bằng `reachRealm` {9,0}). Nhịp truyện: Tầm Thiên Hội ra mặt (cửa mở thì hồn được lên trên và linh khí chảy theo), hồn không chịu tan, rồi Lão Đò xưng tên Thích Không
+  // và thú nhận trọn ("cánh cửa ấy do chính tay ta khoá"); kết bằng LỰA CHỌN CUỐI (lát 10-E, chưa làm: nhiệm vụ 10.3 KHÔNG có `next`). Bậc nhận theo bảng an toàn solo đo bằng `huntRate` / `dangerFraction` (`docs/CAN_BANG.md` mục
+  // "Độ Kiếp sau nội dung"): Tàn Ảnh Âm Binh / Tàn Ảnh Giao / Xích Ảnh Thủ an toàn từ Sơ kỳ, Tàn Ảnh Lang / Hào Quang Linh từ Trung kỳ, Tàn Ảnh Hạt không an toàn solo ở bậc nào nên KHÔNG là bước kill.
+  // 5 % thanh bậc nhận (10.1 theo sàn 5 % thanh {9,0} = 111.974.400): 112.000.000 + 128.800.000 + 148.100.000 = 388.900.000 / 7.776.622.080 (5,0 %, trần 10 %).
+  {
+    id: "thien_mon_ha_cong_bac",
+    title: "Xuống Bến Cuối",
+    giver: "quan_thu_tieu_phong",
+    desc: "Đạt Độ Kiếp sơ kỳ rồi quay lại gặp Quan thủ Chu Kiếm: ông tiễn ngươi tới cổng bắc, xuống Bến Cuối dưới chân cửa trời.",
+    steps: [{ kind: "reachRealm", realm: 9, tier: 0 }],
+    rewards: { exp: 112000000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 8, tier: 2 },
+    next: "thien_mon_ha_tam_thien_hoi",
+    talk: {
+      offer: [
+        "Tàn bia ngươi đã đọc, năm cái tên ngươi đã biết. Phía bắc còn một đoạn nữa: hết đất xám là băng trắng, hết băng là dây xích. Đoạn ấy tên Bến Cuối.",
+        "Phải là Độ Kiếp mới xuống được. Ngươi đạt Độ Kiếp sơ kỳ rồi quay lại, ta tiễn ngươi tới cổng bắc.",
+      ],
+      progress: [
+        "Chưa tới Độ Kiếp sơ kỳ. Dưới đó không còn kiếm gãy nữa, chỉ còn bóng, mà bóng thì không nể cảnh giới.",
+      ],
+      complete: [
+        "Độ Kiếp rồi. Ra cổng bắc, xuống Bến Cuối, tìm nữ tu Ninh Tam Sinh dưới gốc hòe: nàng đứng đó từ trước khi bến có tên.",
+        "Hết đường chiến trường, chỉ còn đường lên. Ta chỉ tiễn được tới đây thôi. Cầm lấy đan này.",
+      ],
+    },
+  },
+  {
+    id: "thien_mon_ha_tam_thien_hoi",
+    title: "Tầm Thiên Hội ra mặt",
+    giver: "ninh_tam_sinh",
+    desc: "Nghe Phong chủ của Tầm Thiên Hội, hạ Hổ Hoàng Tàn Hồn (đội 3-4 người), mang 4 Mảnh xích phong ấn về cho Ninh Tam Sinh.",
+    steps: [
+      { kind: "talk", npcId: "phong_chu_tam_thien" },
+      { kind: "kill", monster: "ho_hoang_tan_hon", count: 1 },
+      { kind: "collect", itemId: "manh_xich_phong_an", count: 4 },
+      { kind: "talk", npcId: "ninh_tam_sinh" },
+    ],
+    rewards: {
+      exp: 128800000,
+      items: [
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+        { itemId: "thuong_hoi_huyet_dan", qty: 2 },
+      ],
+    },
+    minRealm: { realm: 9, tier: 1 },
+    next: "thien_mon_ha_chan_tuong",
+    talk: {
+      offer: [
+        "Ngươi tới đúng lúc: Tầm Thiên Hội đang ngồi trên bậc đá kia. Nghe Phong chủ nói trước, rồi hẵng hạ Hổ Hoàng Tàn Hồn giữ mảnh xích. Ta không bảo ngươi tin ai.",
+        "Hổ Hoàng không phải việc của một người: lập đội ba bốn người. Mang bốn Mảnh xích phong ấn về đây, ta xem lại dây xích có đúng như ta nhớ không.",
+      ],
+      progress: [
+        "Hổ Hoàng Tàn Hồn có vũng lửa ma và hồi máu lúc nửa chừng: dồn sát thương cắt nó khi vận công, đừng để nó hồi.",
+      ],
+      complete: [
+        "Nhớ. Nhớ hết. Ngươi và ta đều là hồn không chịu tan. Đi đi, rồi sẽ còn gặp lại.",
+        "Dây xích còn chắc, cửa còn đóng. Ngươi đã nghe Phong chủ, đã thấy xích; điều còn lại nằm dưới chân cửa. Cầm lấy đan này.",
+      ],
+    },
+  },
+  {
+    id: "thien_mon_ha_chan_tuong",
+    title: "Dưới chân cửa",
+    giver: "lao_do_ben_cuoi",
+    desc: "Hạ Tàn Bằng Lão Tổ rồi Tàn hồn Yêu Hoàng dưới chân cửa trời (đội 3-4 người), quay lại nghe Lão Đò.",
+    steps: [
+      { kind: "kill", monster: "tan_bang_lao_to", count: 1 },
+      { kind: "kill", monster: "tan_hon_yeu_hoang", count: 1 },
+      { kind: "talk", npcId: "lao_do_ben_cuoi" },
+    ],
+    rewards: {
+      exp: 148100000,
+      items: [
+        { itemId: "thuong_hoi_huyet_dan", qty: 3 },
+        { itemId: "thuong_hoi_linh_dan", qty: 3 },
+      ],
+    },
+    minRealm: { realm: 9, tier: 2 },
+    talk: {
+      offer: [
+        "Dưới chân cửa trời có hai kẻ đứng chắn từ ngày Đoạn Thiên: Tàn Bằng Lão Tổ cánh gãy chưa liền, và tàn hồn của kẻ bị chém. Lập đội ba bốn người, như ngày xưa.",
+        "Hạ Tàn Bằng Lão Tổ rồi tới Tàn hồn Yêu Hoàng. Xong thì quay lại: ta nợ ngươi phần cuối của câu chuyện.",
+      ],
+      progress: [
+        "Tàn hồn Yêu Hoàng đổi chiêu theo thanh máu và hồi máu lúc cuối: đủ đội, dồn sát thương cắt chiêu hồi, đừng đứng giữa vòng áp đỉnh.",
+      ],
+      complete: [
+        "Bần tăng là Thích Không. Cánh cửa ấy do chính tay ta khoá, hồn các ngươi quay vòng là vì ta. Chở các ngươi qua sông là món nợ ta trả.",
+        "Giờ ngươi đứng ở đây thì ngươi chọn: phong tiếp, mở ra, hay đứng nhìn kẻ khác chọn. Ta không cản. Cầm lấy đan này.",
+      ],
+    },
+  },
+
+  // ---------- Việc phụ ở Tiểu Phong Quan (#1703 lát 9-C; `docs/KICH_BAN_CHUONG_9_10.md` mục 3.3) ----------
+  // Ba việc phụ Đại Thừa, KHÔNG thuộc chuỗi chính. Bậc theo bảng an toàn solo: Âm Binh từ Sơ kỳ, Kiếm Linh từ Trung kỳ, Cổ Chiến Khôi Binh an toàn từ Sơ kỳ nhưng đặt Hậu kỳ cho đủ ba bậc. Nguyên liệu bị lấy đi lúc trả.
+  // Thưởng tu vi theo sàn 2 % thanh bậc nhận (7.500.000 / 8.600.000 / 9.900.000; tổng 26.000.000 / 1.296.103.680 = 2,0 % thanh Đại Thừa, trần việc phụ 4 %).
+  {
+    id: "kt_kiem_lanh_giua_dam",
+    title: "Kiếm lành giữa đầm",
+    giver: "kiem_nhan_gia",
+    desc: "Việc phụ (không bắt buộc): gom kiếm gãy cho Mạc Quy: hạ 20 Kiếm Linh và mang về 6 Tàn Kiếm Ý.",
+    steps: [
+      { kind: "kill", monster: "kiem_linh", count: 20 },
+      { kind: "collect", itemId: "tan_kiem_y", count: 6 },
+    ],
+    rewards: { exp: 8600000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] },
+    minRealm: { realm: 8, tier: 1 },
+    talk: {
+      offer: [
+        "Ta nhặt kiếm gãy ba mươi năm, chưa ghép được thanh nào. Kiếm Linh trong đầm giữ mảnh kiếm ý cuối. Hạ hai mươi con cho ta đi được tới giữa đầm.",
+        "Mang về sáu mảnh kiếm ý, ta ghép lại. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: [
+        "Kiếm Linh bắn kiếm khí từ xa, máu mỏng. Áp sát nhanh thì chúng không kịp bắn lần hai.",
+      ],
+      complete: [
+        "Sáu mảnh đủ cho một thanh. Gãy mũi, nhưng nằm yên. Cầm lấy đan này, coi như phần của kiếm.",
+      ],
+    },
+  },
+  {
+    id: "kt_linh_tuan_khong_nghi",
+    title: "Lính tuần không nghỉ",
+    giver: "doi_truong_tuan_tieu_phong",
+    desc: "Việc phụ (không bắt buộc): dọn đội tuần đêm chặn ải: hạ 40 Âm Binh và mang về 6 Âm Binh Lệnh.",
+    steps: [
+      { kind: "kill", monster: "am_binh", count: 40 },
+      { kind: "collect", itemId: "am_binh_lenh", count: 6 },
+    ],
+    rewards: { exp: 7500000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 8, tier: 0 },
+    talk: {
+      offer: [
+        "Âm Binh tuần đêm chặn đường ải, đi thành hàng mà không có bóng. Hạ bốn mươi con cho đội ta ra tuần được.",
+        "Mỗi con mang một tấm lệnh bài; mang về sáu tấm, ta ghi sổ trả công. Việc không bắt buộc.",
+      ],
+      progress: ["Âm Binh lao thẳng, nhanh, máu thấp. Đứng ngang đường lao mà né, rồi chém."],
+      complete: ["Sáu tấm lệnh đủ cho sổ tuần. Đội ta ra được rồi. Cầm lấy đan này."],
+    },
+  },
+  {
+    id: "kt_quan_dem_thieu",
+    title: "Quân đếm thiếu một con",
+    giver: "doi_truong_tuan_tieu_phong",
+    desc: "Việc phụ (không bắt buộc): hạ 20 Cổ Chiến Khôi Binh và mang về 8 Cổ Khôi Tàn Giáp cho đội trưởng báo quân số.",
+    steps: [
+      { kind: "kill", monster: "co_chien_khoi_binh", count: 20 },
+      { kind: "collect", itemId: "co_khoi_tan_giap", count: 8 },
+    ],
+    rewards: { exp: 9900000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 8, tier: 2 },
+    talk: {
+      offer: [
+        "Ta đếm quân mỗi sáng. Cổ Chiến Khôi Binh bước đều qua bao đời không lệch nhịp, nhưng sáng nay thiếu một con. Hạ hai mươi con ngoài ải cho ta xem con nào chưa về.",
+        "Mang về tám mảnh tàn giáp, ta đối số hiệu khắc trên giáp. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: ["Khôi Binh gồng rồi lao. Đứng ngoài tầm đẩy, vào đánh khi chúng vừa lao hụt."],
+      complete: [
+        "Số hiệu khớp đủ, trừ một con: con thiếu ấy vẫn đang đi tuần, chưa ai báo cho nó dừng. Cầm lấy đan này.",
+      ],
+    },
+  },
+
+  // ---------- Việc phụ ở Bến Cuối (#1703 lát 10-C; `docs/KICH_BAN_CHUONG_9_10.md` mục 4.3) ----------
+  // Ba việc phụ Độ Kiếp, KHÔNG thuộc chuỗi chính. Bậc theo bảng an toàn solo: Tàn Ảnh Giao an toàn từ Sơ kỳ, Tàn Ảnh Lang từ Trung kỳ, Hào Quang Linh từ Trung kỳ nhưng đặt Hậu kỳ cho đủ ba bậc. Nguyên liệu bị lấy đi lúc trả.
+  // Thưởng tu vi theo sàn 2 % thanh bậc nhận (44.800.000 / 51.600.000 / 59.300.000; tổng 155.700.000 / 7.776.622.080 thanh ba bậc, trần việc phụ 4 %).
+  {
+    id: "tmh_dem_nam_tren_dai",
+    title: "Đếm năm trên đài",
+    giver: "nguoi_dem_nam",
+    desc: "Việc phụ (không bắt buộc): hạ 25 Tàn Ảnh Giao dưới bậc thang và mang về 4 Mảnh xích phong ấn cho Người đếm năm.",
+    steps: [
+      { kind: "kill", monster: "tan_anh_giao", count: 25 },
+      { kind: "collect", itemId: "manh_xich_phong_an", count: 4 },
+    ],
+    rewards: { exp: 44800000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 9, tier: 0 },
+    talk: {
+      offer: [
+        "Tàn Ảnh Giao trườn lên đài làm rối vạch đếm của ta. Hạ hai mươi lăm con, giữ chân đài cho ta.",
+        "Rồi mang về bốn Mảnh xích phong ấn, ta đối vạch trên xích với vạch của ta. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: ["Tàn Ảnh Giao gồng rồi lao thẳng. Đứng ngang đường lao mà né, rồi chém."],
+      complete: ["Vạch khớp, sai một năm thôi, may cho ta. Cầm lấy đan này, coi như công đếm."],
+    },
+  },
+  {
+    id: "tmh_khach_ao_xam",
+    title: "Khách áo xám",
+    giver: "nguoi_dem_nam",
+    desc: "Việc phụ (không bắt buộc): hạ 25 Tàn Ảnh Lang và tìm 3 Lá khô vẽ hình cánh cửa cho Người đếm năm.",
+    steps: [
+      { kind: "kill", monster: "tan_anh_lang", count: 25 },
+      { kind: "collect", itemId: "la_kho_hinh_cua", count: 3 },
+    ],
+    rewards: { exp: 51600000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] },
+    minRealm: { realm: 9, tier: 1 },
+    talk: {
+      offer: [
+        "Có kẻ áo xám hay ngồi ở bậc thấp, hỏi ta mơ thấy mình từng sống một đời khác là điềm gì. Hắn để lại lá khô vẽ hình cánh cửa, bầy Tàn Ảnh Lang tha đi hết.",
+        "Hạ hai mươi lăm con, tìm về ba chiếc lá cho ta. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: ["Tàn Ảnh Lang đứng xa bắn đạn. Chạy xéo rồi áp sát, máu chúng mỏng."],
+      complete: [
+        "Ba chiếc lá cùng vẽ một cánh cửa, nét mực chưa khô dù lá đã héo. Hắn chẳng phải điềm gì cả, hắn là kẻ nhớ. Cầm lấy đan này.",
+      ],
+    },
+  },
+  {
+    id: "tmh_ngon_den_hao_quang",
+    title: "Ngọn đèn dưới hào quang",
+    giver: "ninh_tam_sinh",
+    desc: "Việc phụ (không bắt buộc): hạ 15 Hào Quang Linh và mang về 6 Mảnh Hào Quang để Ninh Tam Sinh thắp đèn.",
+    steps: [
+      { kind: "kill", monster: "hao_quang_linh", count: 15 },
+      { kind: "collect", itemId: "manh_hao_quang", count: 6 },
+    ],
+    rewards: { exp: 59300000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 9, tier: 2 },
+    talk: {
+      offer: [
+        "Dưới hào quang không có ngọn đèn nào. Ta muốn thắp một ngọn để người ta đợi tìm được lối. Hạ mười lăm linh thể sáng quanh cửa, lấy mảnh sáng của chúng.",
+        "Mang về sáu Mảnh Hào Quang, ta thắp. Việc không bắt buộc, nhưng ta trả công.",
+      ],
+      progress: ["Linh thể bắn đạn sáng chậm, báo trước dài: thấy sáng lên thì bước ngang là né."],
+      complete: [
+        "Đèn sáng rồi, nhỏ thôi, nhưng đứng cách ba trượng vẫn thấy. Nếu người ấy còn ở đâu đó dưới hào quang thì sẽ thấy. Cầm lấy đan này.",
       ],
     },
   },
@@ -1122,6 +2101,81 @@ export const QUESTS: QuestDef[] = [
       offer: ["Dược sư các trạm thu Độc tước nang mỗi ngày, sáu túi một lần."],
       progress: ["Chưa đủ sáu túi Độc tước nang."],
       complete: ["Túi độc còn tươi, tốt lắm."],
+    },
+  },
+
+  // ---------- Việc phụ ở Tuyết Đao Quan (Lang Hoang, #1465 giai đoạn 2 lát 1; `docs/KICH_BAN_CHUONG_5_6.md` mục 3.3) ----------
+  // Ba việc phụ Hóa Thần, KHÔNG thuộc chuỗi chính (chuỗi chính chương 5 vào sau, cùng trùm Thiên Lang Vương ở D1 lát B). Thưởng tu vi một lần theo sàn 2 % thanh bậc nhận
+  // (`kim-dan-world.test.ts`); đan thưởng là loại hồi cao nhất hiện có (đan riêng Hóa Thần chưa có). Quái ở bãi Lang Hoang, vật thu từ chính quái đó.
+  {
+    id: "lh_phi_qua_ai",
+    title: "Phí qua ải",
+    giver: "lai_buon_tuyet_dao",
+    desc: "Việc phụ (không bắt buộc): hạ 15 Dã Lang và mang về 8 Da Lang Hoang để thương nhân nộp đủ phí qua ải.",
+    steps: [
+      { kind: "kill", monster: "da_lang", count: 15 },
+      { kind: "collect", itemId: "bi_lang_hoang", count: 8 },
+    ],
+    rewards: { exp: 36000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 4 }] },
+    minRealm: { realm: 5, tier: 0 },
+    talk: {
+      offer: [
+        "Phí qua ải năm nay đòi theo tu vi, ta nộp thiếu thì hàng bị giữ lại. Da sói thợ rèn nhận được, bán đi là đủ phí.",
+        "Hạ mười lăm con Dã Lang, gom tám tấm da mang về cho ta. Dã Lang gồng một nhịp rồi lao, thấy đất sáng thì bước ngang.",
+      ],
+      progress: [
+        "Dã Lang đi đàn, đừng đứng giữa bầy. Kéo từng con ra rìa mà đánh, da mới không rách.",
+      ],
+      complete: [
+        "Đủ da rồi. Ta nộp phí xong là qua ải ngay. Cầm lấy đan này, coi như tiền công khiêng giúp.",
+      ],
+    },
+  },
+  {
+    id: "lh_hang_lau",
+    title: "Hàng lậu qua ải",
+    giver: "do_thap_tam_nuong",
+    desc: "Việc phụ (không bắt buộc): hạ 12 Hắc Phong Lang, gom 8 Nanh Trăng rồi đưa hàng tới Quan úy Ngô Cự cho qua ải.",
+    steps: [
+      { kind: "kill", monster: "hac_phong_lang", count: 12 },
+      { kind: "collect", itemId: "nanh_nguyet", count: 8 },
+      { kind: "talk", npcId: "quan_uy_tuyet_dao" },
+    ],
+    rewards: { exp: 36000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 4 }] },
+    minRealm: { realm: 5, tier: 0 },
+    talk: {
+      offer: [
+        "Có người nhờ ta mang một bọc nanh qua ải, bên kia trả công hậu. Lính ải không lục túi tu sĩ Hóa Thần, ta thì chưa đủ vai vế.",
+        "Ngươi hạ mười hai con Hắc Phong Lang, gom tám chiếc Nanh Trăng, đưa tới Quan úy Ngô Cự giúp ta. Công chia đôi.",
+      ],
+      progress: [
+        "Hắc Phong Lang bắn đạn gió từ xa, né ngang chứ đừng chạy thẳng. Nanh thì phải đủ tám mới có bọc để mang.",
+      ],
+      complete: ["Ngô Cự gật đầu cho qua là xong. Cầm lấy đan này, ta không nợ ngươi gì nữa."],
+    },
+  },
+  {
+    id: "lh_linh_ai_sach_nhieu",
+    title: "Lính ải sách nhiễu",
+    giver: "quan_uy_tuyet_dao",
+    desc: "Việc phụ (không bắt buộc): hạ 15 Huyết Nguyệt Lang quấy quanh ải và mang về 6 Nanh Trăng để đỡ tiền thuế cho lính.",
+    steps: [
+      { kind: "kill", monster: "huyet_nguyet_lang", count: 15 },
+      { kind: "collect", itemId: "nanh_nguyet", count: 6 },
+    ],
+    rewards: { exp: 41000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
+    minRealm: { realm: 5, tier: 1 },
+    talk: {
+      offer: [
+        "Đàn sói đỏ quanh ải làm lính ta không dám ra gác đêm, có kẻ còn nhân lúc đó đòi tiền qua ải gấp ba. Dẹp bớt sói thì ải đỡ loạn.",
+        "Hạ mười lăm con Huyết Nguyệt Lang, mang về sáu chiếc Nanh Trăng. Nanh đó ta đổi lương cho lính.",
+      ],
+      progress: [
+        "Huyết Nguyệt Lang gồng lâu hơn Dã Lang, đòn cũng nặng hơn. Đừng đánh lúc máu mình dưới nửa.",
+      ],
+      complete: [
+        "Lính ta có thịt khô qua mùa lạnh rồi. Ải này nhớ ơn ngươi. Đan này là phần của ta.",
+      ],
     },
   },
 ];

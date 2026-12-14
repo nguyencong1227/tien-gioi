@@ -18,7 +18,19 @@ export const DECOR_VARIANTS = 2;
 export const DECOR_FRAMES = DECOR_KINDS.length * DECOR_VARIANTS;
 
 /** Thời tiết bằng hạt (chỉ khi hồ sơ chất lượng `weather != "off"`). */
-export type WeatherKind = "none" | "petals" | "ash" | "spirit" | "wisp" | "snow";
+export type WeatherKind =
+  | "none"
+  | "petals"
+  | "ash"
+  | "spirit"
+  | "wisp"
+  | "snow"
+  | "dust"
+  | "ember"
+  | "mist"
+  | "sand"
+  | "ashrain"
+  | "glow";
 
 export interface MapStyle {
   /** Nhãn cho log / doc. */
@@ -184,6 +196,126 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
       },
     },
   },
+  // Lang Hoang (mục 75, #1467 / A2; bản đồ thứ năm): thảo nguyên khô sau cửa ải Tuyết Đao Quan. KIỂU TẠM do A đặt để bản đồ có kiểu RIÊNG (test bắt thiếu): ánh sáng vàng rơm nhạt, sương mỏng
+  // gió thổi nhanh, hạt bụi / hạt cỏ khô bay ngang (`dust`, công thức riêng của bản đồ; tuyết thưa là việc của bảng màu ô riêng của B, `tileset_world.png`), cỏ khô thay hoa, đá + bụi lang khô. B chỉnh lại khi có ảnh thật.
+  lang_hoang: {
+    label: "Lang Hoang (thảo nguyên khô)",
+    ambient: { color: 0xd8c9a0, alpha: 0.13 },
+    vignette: { color: 0x15110a, strength: 0.46 },
+    fog: { color: 0xe6e0d0, alpha: 0.16, speed: 13 },
+    weather: { kind: "dust", rate: 9 },
+    water: { shimmer: 0xdde6ea, alpha: 0.3, speed: 9 },
+    decor: {
+      density: { tuft: 0.06, flower: 0.008, pebble: 0.04, mushroom: 0.006, bush: 0.03 },
+      palette: {
+        tuft: [0xb8a368, 0x9c8a55], // cỏ khô vàng rơm
+        flower: [0xe9e4d8, 0xc9b99a], // hoa khô trắng ngà + be
+        pebble: [0x9a958a, 0x7a766d], // đá xám đất
+        mushroom: [0xb98f6c, 0x8c6a4e], // nấm nâu đất
+        bush: [0x6e6a3c, 0x575432], // bụi lang khô
+      },
+    },
+  },
+  // Uy Vân Kinh (mục 75, #1467 / A2 lát 2; bản đồ thứ sáu): kinh đô bị huyết trận bao quanh, ngả "ban đêm" (việc của lớp ánh sáng này, KHÔNG của bộ ô). B chỉnh theo ẢNH THẬT (26/11, `snap-ban-do-cay.mjs`): ánh đỏ gạch nhạt của bản A phủ lên bảng màu đã đỏ nâu làm cả cảnh hồng nhạt, mất cảm giác "đêm", nên
+  // ánh môi trường đổi sang đỏ tím SẪM (alpha 0,34, trần 0,4) + vignette 0,66 (trần 0,8): tối hơn mà cây / đá vẫn tách nền; sương hồng xám dưới trần 0,4, đốm lửa đỏ bay lên (`ember`), nước đục nâu xám, hoa huyết / nấm đỏ sẫm thay hoa cỏ, bụi cháy sẫm.
+  uy_van: {
+    label: "Uy Vân Kinh (huyết trận)",
+    ambient: { color: 0x4a1830, alpha: 0.34 },
+    vignette: { color: 0x0c0508, strength: 0.66 },
+    fog: { color: 0xb98a86, alpha: 0.24, speed: 8 },
+    weather: { kind: "ember", rate: 8 },
+    water: { shimmer: 0xb89a96, alpha: 0.3, speed: 5 },
+    decor: {
+      density: { tuft: 0.035, flower: 0.02, pebble: 0.05, mushroom: 0.015, bush: 0.03 },
+      palette: {
+        tuft: [0x8a7a66, 0x6f6050], // cỏ úa thấm bụi
+        flower: [0xc9585a, 0x8c3a40], // hoa huyết
+        pebble: [0x8f6f68, 0x6e524d], // đá đỏ xám
+        mushroom: [0xb04a44, 0x7e302e], // nấm đỏ sẫm
+        bush: [0x4a3a30, 0x382b24], // bụi cháy sẫm
+      },
+    },
+  },
+  // Triều Khư (mục 75 đợt 2, #1663 lát 7-D; bản đồ thứ bảy): đáy Vĩnh Triều Hải lộ ra khi triều rút, "bãi ngập, đá rêu, sương mặn". KIỂU TẠM do A đặt để bản đồ có kiểu RIÊNG (test bắt thiếu), B chỉnh theo ảnh thật:
+  // ánh lục xám lạnh, vignette vừa, sương muối dày nhưng dưới trần 0,4, hạt sương mặn trôi chậm lên (`mist`, công thức riêng), nước lục xám mặn, rêu / tảo / vỏ sò thay hoa cỏ.
+  trieu_khu: {
+    label: "Triều Khư (bãi ngập)",
+    ambient: { color: 0x3f6a6e, alpha: 0.2 },
+    vignette: { color: 0x07100f, strength: 0.52 },
+    fog: { color: 0xc3d6d1, alpha: 0.3, speed: 6 },
+    weather: { kind: "mist", rate: 7 },
+    water: { shimmer: 0xbfd9d9, alpha: 0.32, speed: 4 },
+    decor: {
+      density: { tuft: 0.05, flower: 0.006, pebble: 0.05, mushroom: 0.012, bush: 0.03 },
+      palette: {
+        tuft: [0x6f8f7e, 0x51705f], // rêu biển xám lục
+        flower: [0xd9e6e2, 0xaec7c0], // vỏ sò trắng + muối
+        pebble: [0x7f9080, 0x5c6c5f], // đá phủ rêu
+        mushroom: [0x86b5a0, 0x5f917f], // tảo xanh nhạt
+        bush: [0x364b45, 0x27382f], // bụi úng nước
+      },
+    },
+  },
+  // U Hồn Điện (mục 75 đợt 2, #1663 lát 7-D; bản đồ thứ tám): sa mạc tàn tích điện của Hạt tộc, đêm sao. KIỂU TẠM do A đặt, B chỉnh theo ảnh thật: ánh xanh đêm tím nhạt, vignette đậm, cát mịn bay NGANG nhanh
+  // (`sand`, công thức riêng), sương cát vàng mỏng, ốc đảo lục sẫm, bụi gai khô + đá sa thạch thay hoa cỏ.
+  u_hon_dien: {
+    label: "U Hồn Điện (sa mạc đêm)",
+    ambient: { color: 0x232a55, alpha: 0.28 },
+    vignette: { color: 0x07080f, strength: 0.6 },
+    fog: { color: 0xd9c9a0, alpha: 0.13, speed: 18 },
+    weather: { kind: "sand", rate: 10 },
+    water: { shimmer: 0x6aa58a, alpha: 0.34, speed: 6 },
+    decor: {
+      density: { tuft: 0.04, flower: 0.004, pebble: 0.05, mushroom: 0.004, bush: 0.035 },
+      palette: {
+        tuft: [0xb9975a, 0x977a40], // bụi gai khô vàng đồng
+        flower: [0xe9dcb0, 0xc9b078], // hoa sa mạc nhạt
+        pebble: [0xb89a6a, 0x8c7448], // sa thạch vàng nâu
+        mushroom: [0xa37a4a, 0x7a5a36], // nấm cát nâu
+        bush: [0x6a5a30, 0x504422], // bụi sa mạc sẫm
+      },
+    },
+  },
+  // Kiếm Trạch (mục 75 đợt 3, #1703; bản đồ thứ chín): chiến trường Đoạn Thiên, "đất xám, kiếm cắm thành rừng, mưa tro". KIỂU TẠM do A đặt, B chỉnh theo ảnh thật: ánh xám thép lạnh, vignette vừa,
+  // sương tro mỏng, hạt mưa tro rơi xiên nhanh (`ashrain`, công thức riêng, khác tro bay chậm của Hắc Phong), nước đầm xám đục, cỏ / hoa / đá phủ tro thép.
+  kiem_trach: {
+    label: "Kiếm Trạch (đất xám, mưa tro)",
+    ambient: { color: 0x3a4452, alpha: 0.16 },
+    vignette: { color: 0x07090d, strength: 0.45 },
+    fog: { color: 0xb7bfc8, alpha: 0.2, speed: 10 },
+    weather: { kind: "ashrain", rate: 12 },
+    water: { shimmer: 0x9aa4ad, alpha: 0.28, speed: 4 },
+    decor: {
+      density: { tuft: 0.03, flower: 0.003, pebble: 0.06, mushroom: 0.004, bush: 0.02 },
+      palette: {
+        tuft: [0x7d8791, 0x5d6670], // cỏ khô phủ tro thép
+        flower: [0xc9d1d8, 0xa0aab3], // mảnh tro trắng
+        pebble: [0x8a929a, 0x646c74], // đá xám thép
+        mushroom: [0x6e7a84, 0x4f5a63], // nấm tro
+        bush: [0x3b434b, 0x2a3036], // bụi cháy sẫm
+      },
+    },
+  },
+  // Thiên Môn Hạ (mục 75 đợt 3, #1703; bản đồ thứ mười): dưới chân cửa trời, "băng trắng, hào quang, dây xích của phong ấn". KIỂU TẠM do A đặt, B chỉnh theo ảnh thật: ánh trắng ngà sáng,
+  // vignette nhẹ, sương băng, hạt hào quang vàng nhạt rơi chậm (`glow`, công thức riêng, cộng sáng), băng phát sáng, cỏ / hoa băng + hào quang thay hoa cỏ.
+  thien_mon_ha: {
+    label: "Thiên Môn Hạ (băng trắng, hào quang)",
+    ambient: { color: 0xa9b8dc, alpha: 0.18 },
+    vignette: { color: 0x0a0f1a, strength: 0.5 },
+    fog: { color: 0xe4eaf6, alpha: 0.1, speed: 8 },
+    weather: { kind: "glow", rate: 9 },
+    water: { shimmer: 0xe8f0ff, alpha: 0.4, speed: 5 },
+    decor: {
+      density: { tuft: 0.03, flower: 0.006, pebble: 0.04, mushroom: 0.004, bush: 0.015 },
+      palette: {
+        tuft: [0xdfe6f0, 0xb8c4d8], // cỏ băng
+        flower: [0xf4e9b8, 0xe0cf8a], // đốm hào quang vàng nhạt
+        pebble: [0xa9b3c4, 0x7f8aa0], // đá sắt lạnh
+        mushroom: [0xd8d0e8, 0xb0a6cc], // nấm băng tím nhạt
+        bush: [0x7d8aa6, 0x5b6784], // bụi phủ sương
+      },
+    },
+  },
 };
 
 /** Bản đồ này có kiểu RIÊNG (không phải mặc định)? Dùng `Object.hasOwn` nên "constructor" / "__proto__" không lọt. */
@@ -197,6 +329,15 @@ export function styleOf(mapId: string): MapStyle {
 }
 
 export const DEFAULT_MAP_STYLE: MapStyle = DEFAULT_STYLE;
+
+/**
+ * Khoá kiểu thị giác của bản đồ `def` (#1136): bình thường là `def.id`; riêng ĐẤU TRƯỜNG chặn đường (`arena_<id>`, `MapDef.arenaFor`) mượn kiểu của bản đồ gốc
+ * (tint nền, ánh sáng, vignette, sương, thời tiết, mật độ trang trí) để vào đấu trường vẫn thấy cùng vùng (Hàn Vân trắng tuyết, Triều Khư sương xanh...) thay vì
+ * rơi về kiểu mặc định như mọi vùng. Chỉ mượn khi bản đồ gốc CÓ kiểu riêng; `arenaFor` lạ (kể cả "constructor") thì giữ `def.id`. Thuần dữ liệu: 0 byte gói tải.
+ */
+export function styleKeyOf(def: { readonly id: string; readonly arenaFor?: string }): string {
+  return def.arenaFor !== undefined && hasOwnStyle(def.arenaFor) ? def.arenaFor : def.id;
+}
 
 /**
  * Id kiểu để vẽ: bình thường là `mapId`; riêng ở chế độ gỡ lỗi (`?debug`) có thể xem trước kiểu của bản đồ KHÁC bằng `?style=<id>` (vd `han_van` khi bản đồ thứ tư

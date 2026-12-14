@@ -66,7 +66,7 @@ const MEASURE = `(() => {
   const hud = byId('hud');
   const chips = [...document.querySelectorAll('#hud .hud-chip')];
   const chipRow = byId('hud').querySelector('.hud-chips');
-  const items = [...document.querySelectorAll('#hud-menu-items > button')];
+  const items = [...document.querySelectorAll('#hud-menu-items > button')].filter((b) => shown(b)); // chỉ nút đang HIỆN: 'Cánh cửa' (#1749) ẩn tới khi máy chủ báo canChoose nên không tính vào tám nút của menu mặc định
   const toggle = byId('btn-menu');
   const panels = ['hud', 'party-panel', 'quest-tracker', 'chat', 'minimap-wrap', 'hud-menu'].filter((id) => shown(byId(id))).map((id) => ({ id, ...rect(byId(id)) }));
   const itemsShown = items.length > 0 && shown(byId('hud-menu-items'));
@@ -589,6 +589,11 @@ async function main() {
     );
     // phím nằm trong màn Phím tắt (cùng bảng phím với mọi hành động)
     await T.ev(`window.__ui.toggleKeysModal(true); 1`);
+    // bảng Phím tắt NẠP LƯỜI (#1702 P2): chờ tới khi thật sự hiện, không ngủ cố định
+    await T.waitFor(
+      `document.getElementById("keys-modal")?.hidden === false`,
+      "bảng Phím tắt hiện",
+    );
     await sleep(250);
     check(
       "Màn Phím tắt có dòng 'Ẩn / hiện toàn bộ giao diện' với phím H",

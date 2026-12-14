@@ -10,6 +10,7 @@ import {
   bossDefOf,
   bossPhaseMarks,
   bossPhaseOf,
+  type BossDef,
 } from "@tien-gioi/shared";
 
 /** Trùm ngoài hoang chỉ hiện thanh khi trong tầm này (px); bí cảnh luôn hiện (trùm duy nhất của run). */
@@ -20,6 +21,8 @@ export const BOSS_SFX_VIEW = 480;
 export const BOSS_CAST_LINGER_MS = 500;
 /** Dòng "Gọi N quái con" trên thanh trùm giữ chừng này (ms) sau lúc nhận `bossSummon`, rồi tắt (đọc kịp, không dán mãi). */
 export const BOSS_SUMMON_NOTE_MS = 3000;
+/** Dòng kết quả hồi máu ("Trùm hồi +N" / "Đã CẮT hồi máu!") trên thanh trùm giữ chừng này (ms) sau lúc nhận `bossHeal`, rồi tắt. */
+export const BOSS_HEAL_NOTE_MS = 3000;
 /** Cuồng nộ chớp mạnh chừng này (ms) lúc mới nhận `bossEnrage`, rồi giữ chỉ báo đứng yên. */
 export const BOSS_ENRAGE_FLASH_MS = 1500;
 
@@ -126,6 +129,13 @@ export interface BossBarModel {
   armor: { pct: number; leftMs: number } | null;
   /** Vừa gọi quái con (`bossSummon`, trong `BOSS_SUMMON_NOTE_MS`): số con; `null` = không */
   summonN: number | null;
+  /**
+   * Đang VẬN CÔNG HỒI MÁU (chiêu hình `heal`, #1606): `cutPct` = % ngưỡng cắt đội đã dồn được kể từ lúc trùm bắt đầu vận công (0..100; sát thương dồn / `interruptPct` x khí huyết tối đa),
+   * `null` nếu không biết khí huyết lúc bắt đầu. `null` (cả trường) = không đang vận công hồi máu.
+   */
+  heal: { cutPct: number | null } | null;
+  /** Vừa có kết quả hồi máu (`bossHeal`, trong `BOSS_HEAL_NOTE_MS`): đã hồi `amount` khí huyết hay bị CẮT; `null` = không */
+  healNote: { state: "done" | "cut"; amount: number } | null;
 }
 
 interface ArmorRec {
@@ -141,6 +151,8 @@ interface CastRec {
   ability: string;
   startAt: number;
   ms: number;
+  /** Khí huyết của trùm lúc bắt đầu vận chiêu (nếu biết): để tính đội đã dồn bao nhiêu sát thương trong lúc trùm vận công hồi máu */
+  hp?: number;
 }
 
 /**
@@ -148,16 +160,36 @@ interface CastRec {
  * Đồng hồ `now` do người gọi đưa vào (đồng hồ cảnh, ms): thuần, test được.
  */
 export class BossFxTracker {
+  /** `defOf` mặc định tra bảng trùm thật; test truyền bản giả (dữ liệu thật chưa có trùm nào dùng `heal`). */
+  constructor(private readonly defOf: (kind: string) => BossDef | undefined = bossDefOf) {}
   private cast = new Map<string, CastRec>();
+  private heal = new Map<string, { state: "done" | "cut"; amount: number; at: number }>();
   private phaseAt = new Map<string, number>();
   private enrageAt = new Map<string, number>();
   private armor = new Map<string, ArmorRec>();
   private summon = new Map<string, { at: number; n: number }>();
 
-  onCast(by: string, ability: string, ms: number, now: number): void {
+  onCast(by: string, ability: string, ms: number, now: number, hp?: number): void {
     if (typeof by !== "string" || typeof ability !== "string" || !finite(ms, now) || ms <= 0)
       return;
-    this.cast.set(by, { ability, startAt: now, ms });
+    this.cast.set(by, {
+      ability,
+      startAt: now,
+      ms,
+      ...(typeof hp === "number" && Number.isFinite(hp) && hp > 0 ? { hp } : {}),
+    });
+  }
+  /**
+   * `bossHeal` (#1606): kết quả chiêu hồi máu của trùm: `done` (hồi `amount` >= 1 khí huyết) hoặc `cut` (bị cắt, `amount` 0). Client không tin `fx`: `state` lạ, `amount` không phải số nguyên hữu hạn
+   * >= 0, hoặc `done` mà `amount` < 1 thì bỏ (không ghi "hồi +NaN"); kết quả mới thay kết quả cũ.
+   */
+  onHeal(by: string, state: unknown, amount: unknown, now: number): void {
+    if (typeof by !== "string" || !finite(now)) return;
+    if (state !== "done" && state !== "cut") return;
+    if (typeof amount !== "number" || !Number.isInteger(amount) || amount < 0 || amount > 1e12)
+      return;
+    if (state === "done" && amount < 1) return;
+    this.heal.set(by, { state, amount: state === "cut" ? 0 : amount, at: now });
   }
   onPhase(by: string, now: number): void {
     if (typeof by === "string" && finite(now)) this.phaseAt.set(by, now);
@@ -202,6 +234,7 @@ export class BossFxTracker {
     this.enrageAt.delete(id);
     this.armor.delete(id);
     this.summon.delete(id);
+    this.heal.delete(id);
   }
   clear(): void {
     this.cast.clear();
@@ -209,25 +242,39 @@ export class BossFxTracker {
     this.enrageAt.clear();
     this.armor.clear();
     this.summon.clear();
+    this.heal.clear();
   }
 
   /** Mô hình thanh của trùm `c` lúc `now`. Chiêu lạ (không có trong dữ liệu) vẫn hiện "Đang vận chiêu" để người chơi biết trùm đang gồng (không im lặng). */
   modelOf(c: BossCand, now: number): BossBarModel {
     const mon = MONSTER_BY_ID[c.kind]!;
-    const def = bossDefOf(c.kind);
+    const def = this.defOf(c.kind);
     const frac = Math.min(1, Math.max(0, c.hp / c.maxHp));
     const phase = def ? bossPhaseOf(def, frac) : 0;
     const marks = def ? bossMarkPercents(bossPhaseMarks(def)) : [];
     let castName: string | null = null;
     let castFrac = 0;
+    let heal: BossBarModel["heal"] = null;
     const rec = this.cast.get(c.id);
     if (rec) {
       const el = now - rec.startAt;
       if (el < rec.ms + BOSS_CAST_LINGER_MS) {
-        castName = def?.abilities.find((a) => a.id === rec.ability)?.name ?? "Đang vận chiêu";
+        const ab = def?.abilities.find((a) => a.id === rec.ability);
+        castName = ab?.name ?? "Đang vận chiêu";
         castFrac = Math.min(1, Math.max(0, el / rec.ms));
+        if (ab?.shape.t === "heal" && el < rec.ms) {
+          // đội đã dồn bao nhiêu so với ngưỡng cắt (`interruptPct` khí huyết tối đa) kể từ lúc trùm bắt đầu vận công
+          const need = ab.shape.interruptPct * c.maxHp;
+          heal = {
+            cutPct:
+              rec.hp !== undefined && need > 0
+                ? Math.round(100 * Math.min(1, Math.max(0, rec.hp - c.hp) / need))
+                : null,
+          };
+        }
       }
     }
+    const hn = this.heal.get(c.id);
     const pAt = this.phaseAt.get(c.id);
     const eAt = this.enrageAt.get(c.id);
     const ar = this.armorOf(c.id, now);
@@ -249,6 +296,11 @@ export class BossFxTracker {
       enraged: eAt !== undefined,
       armor: ar ? { pct: armorPercent(ar.mult) ?? 100, leftMs: ar.leftMs } : null,
       summonN: sm && now - sm.at >= 0 && now - sm.at < BOSS_SUMMON_NOTE_MS ? sm.n : null,
+      heal,
+      healNote:
+        hn && now - hn.at >= 0 && now - hn.at < BOSS_HEAL_NOTE_MS
+          ? { state: hn.state, amount: hn.amount }
+          : null,
     };
   }
 }
@@ -258,5 +310,8 @@ export function bossBarText(m: BossBarModel): string {
   const pct = Math.round(m.frac * 100);
   const ph = m.phaseCount > 1 ? `, giai đoạn ${m.phase + 1} / ${m.phaseCount}` : "";
   const ar = m.armor ? `, có giáp (nhận ${m.armor.pct} % sát thương)` : "";
-  return `${m.name}: ${pct} % khí huyết${ph}${ar}`;
+  const hl = m.heal
+    ? `, đang vận công hồi máu${m.heal.cutPct !== null ? ` (đã dồn ${m.heal.cutPct} % để cắt)` : ""}`
+    : "";
+  return `${m.name}: ${pct} % khí huyết${ph}${ar}${hl}`;
 }

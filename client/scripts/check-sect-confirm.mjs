@@ -1,9 +1,9 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, Buffer */
+/* global console, setTimeout, Buffer */
 /**
  * Kiểm hộp xác nhận LẬP tông môn và NỘP Linh thạch vào kho (issue #779, docs/RA_SOAT_THAO_TAC.md hàng 13-14; `act-confirm.ts`: `sectCreatePlan` / `sectDepositPlan`) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite), 5 khung nhìn:
  *
- *   npm run build -w client && node client/scripts/check-sect-confirm.mjs [--shots <thư mục>] [--vp <khung>]
+ *   npm run build -w client && node client/scripts/check-sect-confirm.mjs [--shots <thư mục>] [--vp <khung>] [--slow-frame <ms>]
+ *   (`--slow-frame <ms>` / `TG_SLOW_FRAME_MS`: mỗi khung hình trang bận `ms` ms (`slow-frame.mjs`) để thử khung chậm 25-50 ms, nhiều lõi VÀ một lõi `taskset -c 0`.)
  *
  * Dựng bảng Tông môn bằng `window.__ui.onSect` / `onWallet` (dữ liệu giả), bắt tin gửi đi bằng cách đè `window.__scene.room.send`:
  *   - Lập (ví đủ): hộp nêu tên + biệt hiệu + phí + số dư còn lại + "không hoàn lại"; focus ở "Chưa"; bấm "Lập" NGAY khi hộp vừa mở (click ma) bị bỏ qua; sau cửa sổ chống click ma: đúng MỘT tin `sectCreate`;
@@ -27,13 +27,14 @@ import { getChromeGpuFlags } from "./chrome-gpu.mjs";
  */
 import http from "node:http";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __filename = fileURLToPath(import.meta.url);
@@ -47,6 +48,8 @@ export const VIEWPORTS = [
   { name: "844x390", w: 844, h: 390, dpr: 2, mobile: true },
   { name: "390x844", w: 390, h: 844, dpr: 2, mobile: true },
   { name: "360x640", w: 360, h: 640, dpr: 2, mobile: true },
+  // điện thoại ngang nhỏ nhất (iPhone SE đời đầu): vùng cuộn của bảng Tông môn chỉ ~160 px
+  { name: "568x320", w: 568, h: 320, dpr: 2, mobile: true },
 ];
 
 export const MIN_TAP_PX = 44;
@@ -86,36 +89,15 @@ async function main() {
   });
   const HTTP_PORT = await freePort();
   await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
-  const CDP_PORT = await freePort();
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-sect-confirm-"));
-  const chrome = spawn(
-    "google-chrome",
-    [
-      "--headless=new",
-      "--no-sandbox",
-      ...getChromeGpuFlags(),
-      `--remote-debugging-port=${CDP_PORT}`,
-      `--user-data-dir=${tmp}`,
-      "about:blank",
-    ],
-    { stdio: "ignore", detached: true }, // nhóm tiến trình riêng: dọn được cả tiến trình con của Chrome một lần
-  );
   let failures = 0;
   const check = (ok, msg) => {
     console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
     if (!ok) failures++;
   };
+  let launched = null;
   try {
-    let page = null;
-    for (let i = 0; i < 100 && !page; i++) {
-      try {
-        const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-        page = (await res.json()).find((t) => t.type === "page") ?? null;
-      } catch {
-        // Chrome chưa mở cổng
-      }
-      if (!page) await sleep(150);
-    }
+    launched = await launchChrome({ name: "sect-confirm" });
+    const page = launched.page;
     if (!page) throw new Error("Không tìm thấy Chrome page target.");
     const ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((res, rej) => {
@@ -149,7 +131,7 @@ async function main() {
     await send("Page.enable");
     await send("Runtime.enable");
     await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}`,
+      source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
 
     for (const vp of VIEWPORTS) {
@@ -167,15 +149,15 @@ async function main() {
       await send("Page.navigate", {
         url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1&map=am_suong`,
       });
-      let ready = false;
-      for (let i = 0; i < 80 && !ready; i++) {
-        await sleep(200);
-        ready = Boolean(
-          await evalJs(
-            `Boolean(!window.__isOldPage && window.__getMap && window.__scene && window.__ui && !document.getElementById("ui")?.hidden)`,
+      const ready = Boolean(
+        await waitUntilTrue(async () =>
+          Boolean(
+            await evalJs(
+              `Boolean(!window.__isOldPage && window.__getMap && window.__scene && window.__ui && !document.getElementById("ui")?.hidden)`,
+            ),
           ),
-        );
-      }
+        ),
+      );
       if (!ready) {
         console.log("  ✗ cảnh không sẵn sàng (cần ?debug)");
         failures++;
@@ -345,13 +327,19 @@ async function main() {
         yes1.hit && (!vp.mobile || (yes1.w >= MIN_TAP_PX && yes1.h >= MIN_TAP_PX)),
         `nút Lập trong hộp bấm được (${Math.round(yes1.w)}x${Math.round(yes1.h)})`,
       );
-      await tap(yes1.x, yes1.y);
-      await sleep(150);
+      await shot("lap-tong-mon");
+      // KHÔNG phụ thuộc đồng hồ: đóng hộp bằng "Chưa" (SAU cửa sổ chống click ma; ngủ dài hơn chỉ an toàn hơn), rồi MỞ LẠI hộp và bấm "Lập" trong CÙNG MỘT lượt JS của trang (độ trễ ~0 ms, không qua CDP):
+      // cú bấm luôn rơi trong cửa sổ ACT_CONFIRM_GUARD_MS (450 ms) dù runner chậm (trước đây tap() chạy SAU khi mở hộp nên trên runner CI không GPU cú bấm trễ quá cửa sổ và được tính là thật)
+      await sleep(560);
+      const no1 = await center("#act-btn-no");
+      await tap(no1.x, no1.y);
+      await evalJs(
+        `(() => { const pd = (id) => document.getElementById(id).dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: "mouse", button: 0 })); document.getElementById("sect-btn-create").click(); pd("act-btn-yes"); return 1; })()`,
+      );
       check(
         (await box()).open && (await sentOf(SENT_CREATE)).length === 0,
         "bấm xác nhận NGAY khi hộp vừa mở (click ma): bị bỏ qua",
       );
-      await shot("lap-tong-mon");
       await sleep(560);
       await tap(yes1.x, yes1.y);
       await sleep(300);
@@ -372,12 +360,10 @@ async function main() {
       b = await center("#sect-btn-create");
       await tap(b.x, b.y);
       await sleep(600);
-      const no2 = await center("#act-btn-no");
-      await tap(no2.x, no2.y);
-      // click ma: ngay sau khi hộp đóng, một cú bấm chuột / chạm rơi xuống nút Lập nằm dưới hộp: không được mở lại hộp
-      const again = await center("#sect-btn-create");
-      await mouse("mousePressed", again.x, again.y);
-      await mouse("mouseReleased", again.x, again.y);
+      // click ma: ngay sau khi hộp đóng, một cú bấm chuột / chạm rơi xuống nút Lập nằm dưới hộp: không được mở lại hộp. Cùng MỘT lượt JS (không phụ thuộc đồng hồ): đóng bằng "Chưa" rồi click CHUỘT (detail 1)
+      await evalJs(
+        `(() => { const pd = (id) => document.getElementById(id).dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: "mouse", button: 0 })); pd("act-btn-no"); document.getElementById("sect-btn-create").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 })); return 1; })()`,
+      );
       await sleep(150);
       check(
         !(await box()).open && (await sentOf(SENT_CREATE)).length === 0,
@@ -478,11 +464,10 @@ async function main() {
       );
       await shot("nop-kho-de-tu");
       await sleep(560);
-      const no5 = await center("#act-btn-no");
-      await tap(no5.x, no5.y);
-      const dep = await center("#sect-btn-deposit");
-      await mouse("mousePressed", dep.x, dep.y);
-      await mouse("mouseReleased", dep.x, dep.y);
+      // cùng MỘT lượt JS (không phụ thuộc đồng hồ): đóng bằng "Giữ lại" rồi click CHUỘT (detail 1) vào nút Góp nằm dưới hộp
+      await evalJs(
+        `(() => { const pd = (id) => document.getElementById(id).dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: "mouse", button: 0 })); pd("act-btn-no"); document.getElementById("sect-btn-deposit").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 })); return 1; })()`,
+      );
       await sleep(150);
       check(
         !(await box()).open && (await sentOf(SENT_DEP)).length === 0,
@@ -675,9 +660,13 @@ async function main() {
       check((await press(3)) === "3000", "bấm ×100 : 130 -> 13000 bị kẹp về ví 3000");
       check((await press(0)) === "2999", "bấm − : 3000 -> 2999");
       check((await press(4)) === "3000", "bấm Tối đa : 3000 (= ví)");
-      // giữ nút +: nhanh dần; nhả thì dừng
+      // giữ nút +: nhanh dần; nhả thì dừng. Nhịp giữ nút theo CHỈ SỐ bước (qtyHoldStep: +1 x6, +5 x6, +10 x8, ...); thời gian thật chỉ quyết định BAO LÂU tới bước kế. Nên kiểm HÌNH DẠNG chuỗi bước ghi trong
+      // trang (mẫu 10 ms) và chờ theo ĐIỀU KIỆN, không đếm số lần trong đúng 1,7 s (runner CI chậm chỉ đạt 13 so với ngưỡng 20 của kiểm cũ)
       await fill("sect-input-deposit", "1");
       const hc = await center("#sect-deposit-qty button", 1);
+      await evalJs(
+        `(() => { const inp = document.getElementById("sect-input-deposit"); window.__qtyTrace = []; window.__qtyTimer = setInterval(() => { const v = Number(inp.value); const l = window.__qtyTrace[window.__qtyTrace.length - 1]; if (!l || l.v !== v) window.__qtyTrace.push({ v, t: performance.now() }); }, 10); return 1; })()`,
+      );
       if (vp.mobile)
         await send("Input.dispatchTouchEvent", {
           type: "touchStart",
@@ -693,15 +682,36 @@ async function main() {
         });
         await mouse("mousePressed", hc.x, hc.y);
       }
-      await sleep(1700);
-      const heldAt = Number((await qtyInfo()).value);
+      let heldAt = 0;
+      for (let i = 0; i < 120 && heldAt < 40; i++) {
+        await sleep(100);
+        heldAt = Number((await qtyInfo()).value);
+      }
       if (vp.mobile) await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       else await mouse("mouseReleased", hc.x, hc.y);
       await sleep(150);
       const afterRelease = Number((await qtyInfo()).value);
       await sleep(700);
       const later = Number((await qtyInfo()).value);
-      check(heldAt > 20, `giữ + 1,7 giây: tăng NHANH dần (1 -> ${heldAt}, nhịp đơn lẻ chỉ cho ~5)`);
+      const trace = JSON.parse(
+        await evalJs(
+          `(() => { clearInterval(window.__qtyTimer); return JSON.stringify(window.__qtyTrace); })()`,
+        ),
+      );
+      const vals = trace.map((x) => x.v);
+      const deltas = vals.slice(1).map((v, i) => v - vals[i]);
+      check(
+        heldAt >= 40,
+        `giữ +: lên tới ${heldAt} (chờ theo điều kiện tối đa 12 s, không theo 1,7 s cố định)`,
+      );
+      check(
+        deltas.length >= 8 &&
+          deltas[0] === 1 &&
+          deltas.every((d, i) => i === 0 || d >= deltas[i - 1]) &&
+          Math.max(...deltas) >= 5,
+        `giữ +: tăng NHANH dần theo nhịp (bước ${[...new Set(deltas)].join(" -> ")}, không bao giờ chậm lại)`,
+      );
+      // (Độ trễ lặp 380 ms KHÔNG kiểm ở đây: đo bằng mốc thời gian của bộ lấy mẫu 10 ms thì CPU runner bận làm mốc lệch, CI đỏ 'lặp đầu sau 180 / 242 ms'; hằng QTY_HOLD_DELAY_MS đã có test đơn vị `qty-input.test.ts`.)
       check(
         later === afterRelease,
         `nhả nút thì dừng hẳn (${afterRelease} -> ${later} sau 0,7 giây)`,
@@ -764,23 +774,146 @@ async function main() {
       await key("Escape", "Escape", 27);
       await sleep(300);
       check(!(await sectOpen()), "Esc lần 2: đóng bảng Tông môn");
+
+      // ---- thao tác nguy hiểm của Tông chủ (B, quét điện thoại 06/12): nút hành động thành viên đủ lớn, hộp giải tán thấy ngay, Esc trả nút ----
+      console.log("\n  -- thành viên (Thăng / Giáng / Nhường / Trục xuất) + giải tán --");
+      const MEMBERS = [
+        { name: "Mộc Thanh", rank: "chu", joinedAt: NOW - 90000000 },
+        { name: "Lâm Phong Tử", rank: "truong_lao", joinedAt: NOW - 80000000 },
+        { name: "Thạch Dương Đạo Nhân", rank: "de_tu", joinedAt: NOW - 70000000 },
+        { name: "Bạch Vân", rank: "de_tu", joinedAt: NOW - 60000000 },
+      ];
+      const setChu = (members) =>
+        evalJs(`(() => {
+          window.__ui.onWallet({ coin: 5000 });
+          window.__ui.onSect({ sect: { name: "Thanh Vân", tag: "TV", motd: "", myRank: "chu", members: ${JSON.stringify(members)}, coin: 0, log: [], createdAt: ${NOW - 86400000} } });
+          window.__ui.toggleSectModal(false); window.__ui.toggleSectModal(true); return 1;
+        })()`);
+      // 1) hàng thành viên: mọi nút hành động >= 44 px ở điện thoại (kích thước đọc NGAY, chưa cuộn gì)
+      await evalJs(`window.__sent.length = 0; window.__ui.closeActConfirm(false); 1`);
+      await setChu(MEMBERS);
+      await evalJs(`window.__ui.switchSectTab("members"); 1`);
+      await sleep(400);
+      const acts = await evalJs(`(() => {
+        const bs = [...document.querySelectorAll("#sect-members-list .sect-action-btn")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+        return { n: bs.length, small: bs.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.trim(), Math.round(r.width), Math.round(r.height)]; }).filter(([, w, h]) => w < ${MIN_TAP_PX} - 0.5 || h < ${MIN_TAP_PX} - 0.5) };
+      })()`);
+      check(
+        acts.n >= 6,
+        `Tông chủ thấy các nút hành động của thành viên (${acts.n} nút, cần >= 6)`,
+      );
+      if (vp.mobile)
+        check(
+          acts.small.length === 0,
+          `nút Thăng / Giáng / Nhường / Trục xuất >= ${MIN_TAP_PX} px trên điện thoại${acts.small.length ? " (nhỏ: " + acts.small.map((a) => a.join(":")).join(", ") + ")" : ""}`,
+        );
+      await shot("thanh-vien-hanh-dong");
+      // 2) giải tán (Tông chủ một mình, quỹ 0): CHẠM thật nút "Giải tán tông môn" rồi đo hộp theo VÙNG CUỘN, chưa cuộn tay
+      await setChu([MEMBERS[0]]);
+      await evalJs(`window.__ui.switchSectTab("overview"); 1`);
+      await sleep(400);
+      await center("#sect-btn-disband"); // cuộn nút vào giữa; chờ cuộn xong rồi đo lại toạ độ trước khi chạm (khung thấp cuộn xa)
+      await sleep(400);
+      const dis0 = await center("#sect-btn-disband");
+      check(!!dis0 && dis0.hit, "nút Giải tán tông môn hiện và chạm trúng được");
+      if (dis0?.hit) {
+        await tap(dis0.x, dis0.y);
+        await sleep(400);
+        const dbox = await evalJs(`(() => {
+          const box = document.getElementById("sect-disband-confirm");
+          if (!box || box.hidden) return null;
+          let sc = null;
+          for (let p = box.parentElement; p; p = p.parentElement) if (/(auto|scroll)/.test(getComputedStyle(p).overflowY)) { sc = p; break; }
+          const sr = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+          const one = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return { topIn: Math.round(r.top - sr.top), botIn: Math.round(sr.bottom - r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
+          return { cancel: one("sect-btn-disband-cancel"), ok: one("sect-btn-disband-confirm"), btnHidden: document.getElementById("sect-btn-disband").hidden };
+        })()`);
+        check(
+          !!dbox && dbox.btnHidden,
+          "chạm Giải tán: hộp xác nhận hiện, nút Giải tán nhường chỗ",
+        );
+        if (dbox) {
+          check(
+            dbox.cancel.topIn >= -1 &&
+              dbox.cancel.botIn >= -1 &&
+              dbox.ok.topIn >= -1 &&
+              dbox.ok.botIn >= -1,
+            `hai nút Huỷ / Xác nhận giải tán nằm TRỌN trong vùng cuộn ngay khi hộp mở, không phải tự cuộn (huỷ: trên ${dbox.cancel.topIn} dưới ${dbox.cancel.botIn}; xác nhận: trên ${dbox.ok.topIn} dưới ${dbox.ok.botIn} px)`,
+          );
+          if (vp.mobile)
+            check(
+              dbox.cancel.h >= MIN_TAP_PX - 0.5 &&
+                dbox.ok.h >= MIN_TAP_PX - 0.5 &&
+                dbox.cancel.w >= MIN_TAP_PX - 0.5,
+              `nút Huỷ / Xác nhận giải tán >= ${MIN_TAP_PX} px trên điện thoại (huỷ ${dbox.cancel.w}x${dbox.cancel.h}, xác nhận ${dbox.ok.w}x${dbox.ok.h})`,
+            );
+        }
+        await shot("giai-tan-xac-nhan");
+        // 3) Esc = Huỷ (đường phím thật qua a11y): hộp đóng VÀ nút "Giải tán tông môn" hiện lại
+        await key("Escape", "Escape", 27);
+        await sleep(300);
+        const afterEsc = await evalJs(
+          `({ box: document.getElementById("sect-disband-confirm").hidden, btn: document.getElementById("sect-btn-disband").hidden })`,
+        );
+        check(
+          afterEsc.box && !afterEsc.btn,
+          `Esc đóng hộp giải tán và nút "Giải tán tông môn" hiện lại (hộp ẩn=${afterEsc.box}, nút ẩn=${afterEsc.btn})`,
+        );
+        // 4) click ma (KHÔNG phụ thuộc đồng hồ: cùng MỘT lượt JS, độ trễ ~0 ms): mở hộp rồi nhấn NGAY "Xác nhận giải tán" -> bị bỏ qua, không gửi
+        const SENT_DISBAND = /^sectDisband$/;
+        const PD = `const pd = (id) => document.getElementById(id).dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: "mouse", button: 0 }));`;
+        await sleep(560);
+        await evalJs(
+          `(() => { ${PD} pd("sect-btn-disband"); pd("sect-btn-disband-confirm"); return 1; })()`,
+        );
+        await sleep(150);
+        check(
+          (await evalJs(`!document.getElementById("sect-disband-confirm").hidden`)) &&
+            (await sentOf(SENT_DISBAND)).length === 0,
+          "nhấn Xác nhận giải tán NGAY khi hộp vừa mở (click ma): bị bỏ qua, hộp còn mở, không gửi",
+        );
+        // 5) Huỷ rồi click ma rơi xuống nút "Giải tán tông môn" vừa hiện lại: không mở lại hộp. Chờ HẾT hạn nợ `click` của nút mở (TAP_CLICK_MAX_WAIT_MS = 1500 ms,
+        // tap-dedupe.ts) để click ma không bị bộ chống chạm hai lần nuốt hộ: ca này phải do `disbandGuard` chặn thì mới có răng
+        await sleep(1700);
+        await evalJs(
+          `(() => { ${PD} pd("sect-btn-disband-cancel"); document.getElementById("sect-btn-disband").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 })); return 1; })()`,
+        );
+        await sleep(150);
+        check(
+          (await evalJs(`document.getElementById("sect-disband-confirm").hidden`)) &&
+            (await evalJs(`!document.getElementById("sect-btn-disband").hidden`)),
+          "Huỷ rồi click ma: hộp KHÔNG mở lại, nút Giải tán hiện",
+        );
+        // 6) xác nhận THẬT bằng chạm sau cửa sổ chống click ma: đúng MỘT tin sectDisband
+        await sleep(560);
+        await center("#sect-btn-disband");
+        await sleep(400);
+        const dis1 = await center("#sect-btn-disband");
+        if (dis1?.hit) {
+          await tap(dis1.x, dis1.y);
+          await sleep(700);
+          const okc = await center("#sect-btn-disband-confirm");
+          check(
+            !!okc && okc.hit,
+            `nút Xác nhận giải tán chạm trúng được (${Math.round(okc?.w ?? 0)}x${Math.round(okc?.h ?? 0)})`,
+          );
+          if (okc?.hit) {
+            await tap(okc.x, okc.y);
+            await sleep(300);
+            const sent = await sentOf(SENT_DISBAND);
+            check(
+              sent.length === 1 &&
+                (await evalJs(`document.getElementById("sect-disband-confirm").hidden`)),
+              `xác nhận thật: đúng MỘT tin sectDisband (${sent.length}), hộp đóng`,
+            );
+          }
+        } else check(false, "nút Giải tán không chạm được ở lần hai");
+        await evalJs(`window.__ui.closeSectDisbandConfirm(); window.__sent.length = 0; 1`);
+      }
     }
   } finally {
-    try {
-      process.kill(-chrome.pid, "SIGKILL"); // cả nhóm
-    } catch {
-      chrome.kill("SIGKILL");
-    }
     server.close();
-    await new Promise((r) => {
-      chrome.once("exit", r);
-      setTimeout(r, 1500);
-    });
-    try {
-      fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-    } catch {
-      // bỏ qua
-    }
+    if (launched) await launched.close();
   }
   console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
   process.exit(failures === 0 ? 0 : 1);

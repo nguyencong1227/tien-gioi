@@ -42,6 +42,11 @@ export const trackerOpen = panelOpen;
 /** Khoá lưu trạng thái mở / thu của Tổ đội và Chat ("1" = mở, "0" = thu gọn; cùng quy ước với `TRACKER_PREF_KEY`). */
 export const PARTY_PREF_KEY = "tg_party_open";
 export const CHAT_PREF_KEY = "tg_chat_open";
+/**
+ * Bảng HUD Bí cảnh trên điện thoại (218 x 288 px = 19 % màn 390 x 844, 34 % màn 320 x 568: che nửa trên-trái màn chơi giữa trận): nút thu gọn, nhớ lựa chọn ("1" = mở, "0" = thu gọn).
+ * KHÁC ba bảng trên: chưa chọn thì MỞ (giữ hành vi cũ, không giấu nút Rời Bí Cảnh khỏi người mới) dù màn hẹp.
+ */
+export const DUNGEON_HUD_PREF_KEY = "tg_dhud_open";
 
 /** Khoá lưu việc hiện bản đồ nhỏ ("1" = hiện, "0" = thu gọn thành nhãn tên khu; QUYET_DINH_M3 mục 17.2, #496). */
 export const MINIMAP_PREF_KEY = "tg_minimap_open";

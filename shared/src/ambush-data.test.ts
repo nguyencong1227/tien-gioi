@@ -10,7 +10,7 @@ import {
 } from "./ambush-data";
 import { AMBUSH_FOE_COUNT_MAX, AMBUSH_FOE_LEVEL_CAP, AMBUSH_TIERS } from "./ambush";
 import { MONSTER_BY_ID } from "./game";
-import { stepOf } from "./realms";
+import { REALMS, stepOf } from "./realms";
 import { BOSSES } from "./bosses";
 import { DEFAULT_MAP_ID, MAPS } from "./map";
 
@@ -45,22 +45,58 @@ describe("dữ liệu chặn đường: khung", () => {
 });
 
 describe("dữ liệu chặn đường THẬT: bầy kẻ chặn đường (CD5b #1065)", () => {
-  it("24 bầy; độ phủ chỉ còn thiếu cảnh + bầy CẦM ĐẦU của Lạc Hà (E / D bổ sung cả hai rồi sửa dòng này)", () => {
-    expect(AMBUSH_FOES.length).toBe(24);
-    expect(ambushCoverageViolations()).toEqual([
-      "lac_ha / leader: thiếu cảnh",
-      "lac_ha / leader: thiếu bầy",
-    ]);
+  it("49 bầy; độ phủ ĐỦ cả ba bậc của MỌI bản đồ có chặn đường (Lang Hoang và Uy Vân Kinh do A nhập thay D / E / G đang tắt, #1466; Triều Khư và U Hồn Điện do A nhập ở lát chặn đường #1663; Kiếm Trạch ở lát 9-E và Thiên Môn Hạ ở lát 10-F, #1703): KHÔNG còn chỗ thiếu nào", () => {
+    expect(AMBUSH_FOES.length).toBe(49);
+    expect(ambushCoverageViolations()).toEqual([]);
+  });
+
+  it("Luyện Hư (bậc 22-24) / Hợp Thể (bậc 25-27) / Đại Thừa (bậc 28-30) / Độ Kiếp (bậc 31-33): Triều Khư, U Hồn Điện, Kiếm Trạch và Thiên Môn Hạ mỗi nơi hai bầy thường + một tinh anh + một cầm đầu; khoảng bậc đúng một cảnh giới; trần cấp 24 / 27 / 30 / 33 giữ; cảnh dùng đúng bản đồ và phủ đủ ba mức", () => {
+    for (const [mapId, realm] of [
+      ["trieu_khu", 6],
+      ["u_hon_dien", 7],
+      ["kiem_trach", 8],
+      ["thien_mon_ha", 9],
+    ] as const) {
+      const gs = AMBUSH_FOES.filter((g) => g.mapId === mapId);
+      expect(gs.map((g) => g.tier).sort(), mapId).toEqual(["elite", "leader", "normal", "normal"]);
+      for (const g of gs) {
+        expect([g.minStep, g.maxStep], g.id).toEqual([stepOf(realm, 0), stepOf(realm, 2)]);
+        for (const f of g.foes)
+          expect(MONSTER_BY_ID[f.kind]!.level, g.id).toBeLessThanOrEqual(
+            AMBUSH_FOE_LEVEL_CAP[realm]!,
+          );
+      }
+      const scenes = AMBUSH_SCENES.filter((c) => c.mapIds.includes(mapId));
+      expect(scenes.length, mapId).toBe(2);
+      expect(scenes.flatMap((c) => c.tiers).sort(), mapId).toEqual(["elite", "leader", "normal"]);
+      // cảnh gắn đúng MỘT bản đồ: không dùng chung cảnh của bản đồ khác (hộp thoại nhắc đúng địa danh)
+      for (const c of scenes) expect(c.mapIds, c.id).toEqual([mapId]);
+    }
+    expect([
+      stepOf(6, 0),
+      stepOf(6, 2),
+      stepOf(7, 0),
+      stepOf(7, 2),
+      stepOf(8, 0),
+      stepOf(8, 2),
+      stepOf(9, 0),
+      stepOf(9, 2),
+    ]).toEqual([22, 24, 25, 27, 28, 30, 31, 33]);
   });
 
   it("khoảng bậc HẸP (<= 5 bậc): `payRewards` chưa giảm tu vi theo chênh bậc nên người bậc cao hơn nhiều vẫn nhận đủ", () => {
     for (const g of AMBUSH_FOES) expect(g.maxStep - g.minStep, g.id).toBeLessThanOrEqual(5);
   });
 
-  it("kẻ cầm đầu là Xích Mãng đúng 1 con (trùm duy nhất thắng >= 60% một mình ở bậc >= 11); mọi bầy tinh anh / thường KHÔNG có trùm", () => {
+  it("kẻ cầm đầu đúng 1 con trùm, KHÔNG có lính: Xích Mãng (mang, các bản đồ khác) từ bậc >= 11; Thanh Xà (thanh_xa, Lạc Hà) từ bậc >= 7; mọi bầy tinh anh / thường KHÔNG có trùm", () => {
     for (const g of AMBUSH_FOES.filter((x) => x.tier === "leader")) {
-      expect(g.foes, g.id).toEqual([{ kind: "mang", count: 1 }]);
-      expect(g.minStep, g.id).toBeGreaterThanOrEqual(11);
+      expect(g.foes.length, g.id).toBe(1);
+      const f = g.foes[0]!;
+      expect(f.count, g.id).toBe(1);
+      expect(MONSTER_BY_ID[f.kind]!.boss ?? false, g.id).toBe(true);
+      // mang: trùm duy nhất đạt >= 60% một mình, từ bậc 11 (thực đơn A). thanh_xa: trùm CẦM ĐƯỜNG nhỏ bậc Luyện Khí, từ bậc 7 (đo CD5 #1065).
+      if (f.kind === "thanh_xa") expect(g.minStep, g.id).toBeGreaterThanOrEqual(7);
+      else expect(g.minStep, g.id).toBeGreaterThanOrEqual(11);
     }
     for (const g of AMBUSH_FOES.filter((x) => x.tier !== "leader"))
       for (const f of g.foes) expect(MONSTER_BY_ID[f.kind]!.boss ?? false, g.id).toBe(false);
@@ -248,7 +284,18 @@ describe("ambushViolations: bầy", () => {
         ],
       );
     it("trần theo cảnh giới đúng bảng và loài nằm đúng chỗ", () => {
-      expect(AMBUSH_FOE_LEVEL_CAP).toEqual({ 0: 1, 1: 7, 2: 12, 3: 15, 4: 18 });
+      expect(AMBUSH_FOE_LEVEL_CAP).toEqual({
+        0: 1,
+        1: 7,
+        2: 12,
+        3: 15,
+        4: 18,
+        5: 21,
+        6: 24,
+        7: 27,
+        8: 30,
+        9: 33,
+      });
       expect(MONSTER_BY_ID.lang!.level).toBeLessThanOrEqual(AMBUSH_FOE_LEVEL_CAP[0]!);
       expect(MONSTER_BY_ID.ho!.level).toBeLessThanOrEqual(AMBUSH_FOE_LEVEL_CAP[1]!);
       expect(MONSTER_BY_ID.mang!.level).toBeLessThanOrEqual(AMBUSH_FOE_LEVEL_CAP[2]!);
@@ -272,8 +319,26 @@ describe("ambushViolations: bầy", () => {
           new RegExp(`${kind} cấp \\d+ vượt trần ${AMBUSH_FOE_LEVEL_CAP[realm]}`),
         );
     });
-    it("cảnh giới chưa khai báo trần (Hóa Thần trở lên) bị bắt: phải thêm trần trước khi thêm nội dung", () => {
-      expect(at(5, "lang").join("\n")).toMatch(/chưa có trần cấp/);
+    it("MỌI cảnh giới của REALMS đều có trần (A1 #1461): từ Nguyên Anh mỗi cảnh giới thêm 3 cấp (mỗi cảnh giới 3 bậc)", () => {
+      expect(Object.keys(AMBUSH_FOE_LEVEL_CAP).length).toBe(REALMS.length);
+      for (let r = 4; r < REALMS.length; r++)
+        expect(AMBUSH_FOE_LEVEL_CAP[r], `trần cảnh giới ${r}`).toBe(18 + 3 * (r - 4));
+    });
+    it("Hóa Thần: loài cấp vừa tầm qua, và trùm Nguyên Anh (cấp 21) hợp lệ ở Hóa Thần nhưng vượt trần ở Nguyên Anh", () => {
+      expect(at(5, "lang")).toEqual([]);
+      expect(at(5, "thien_han_vuong")).toEqual([]); // cấp 21 <= trần 21
+      expect(at(4, "thien_han_vuong").join("\n")).toMatch(/thien_han_vuong cấp 21 vượt trần 18/);
+    });
+    it("cảnh giới thiếu trần bị bắt: phải thêm trần trước khi thêm nội dung (gỡ tạm khoá 5 để thử nhánh phòng thủ)", () => {
+      const cap = AMBUSH_FOE_LEVEL_CAP as Record<number, number>;
+      const saved = cap[5];
+      delete cap[5];
+      try {
+        expect(at(5, "lang").join("\n")).toMatch(/chưa có trần cấp/);
+      } finally {
+        cap[5] = saved!;
+      }
+      expect(at(5, "lang")).toEqual([]);
     });
     it("trần tính theo CẢNH GIỚI của bậc đầu (bầy trải nhiều bậc dùng bậc thấp nhất)", () => {
       // bầy từ Luyện Khí (bậc đầu) tới Kim Đan (bậc cuối) có Xích Mãng: vượt trần Luyện Khí nên bắt (người Luyện Khí gặp phải)

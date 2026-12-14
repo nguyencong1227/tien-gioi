@@ -36,6 +36,85 @@ const ORIG_INTROS: Record<string, string> = {
   // Trạm úy Thanh Lộ (D7 #755): NPC mới giao việc hằng ngày Hắc Phong, chốt chặn giữ dòng giới thiệu
   tran_uy:
     "Thanh Lộ Trạm là cửa ngõ duy nhất xuyên Hắc Phong Cốc, ta giữ con đường này bao năm bằng máu và nanh thú.",
+  // Thợ rèn Tuyết Đao (D1 #1466 lát A2): NPC mới bộ V Hóa Thần, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  tho_ren_tuyet_dao:
+    "Lò Tuyết Đao Quan nhóm lửa giữa gió thảo nguyên. Da Lang Hoang, nanh trăng, cốt Lang Vương: mang tới đây, thêm chút Linh thạch tiền than, ta rèn đồ Hóa Thần.",
+  // Ba NPC giao việc phụ Tuyết Đao Quan (#1465 giai đoạn 2 lát 1): chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  quan_uy_tuyet_dao:
+    "Tuyết Đao Quan giữ cửa bắc Lang Hoang, sau lưng là đất thú. Ai qua ải cũng phải ghi tên, kể cả tu sĩ Hóa Thần.",
+  lai_buon_tuyet_dao:
+    "Ta buôn qua lại Hàn Vân và Kinh Đô nhiều năm rồi, năm nào phí qua ải cũng tăng.",
+  do_thap_tam_nuong:
+    "Đỗ Thập Tam Nương. Con thứ mười ba nhà thợ săn. Ngươi có rượu không? Không có thì ta mời.",
+  // Hai cao nhân chuỗi chính chương 5 (#1465 giai đoạn 2 lát 2): chốt chặn giữ dòng giới thiệu (lời gặp nguyên văn của nguồn)
+  doan_moc_thu:
+    "Ngươi đi nước này, ta cược ngươi thua. Đừng nhìn vỏ hạt dưa dưới chân, nhìn bãi cờ ngoài ải kia kìa.",
+  lac_thanh_son:
+    "Đường dài, gánh nặng. Đi cùng một quãng chứ? Ngươi gánh thử một đoạn, gánh rồi mới biết đường xa thế nào.",
+  // Thợ rèn Uy Vân (D1 #1466 lát D2): NPC mới hài / ngọc bội bộ V Hóa Thần, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  tho_ren_uy_van:
+    "Lò nhà ta ở Uy Vân Kinh chỉ nhận hai thứ: Huyết Ảnh Tinh và Tủy Phi Cương. Mang tới, thêm chút Linh thạch tiền than, ta rèn hài và ngọc bội Hóa Thần.",
+  // Thợ rèn Bến Vong Xuyên (#1663 lát 7-B1): NPC mới bộ VI Luyện Hư, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  tho_ren_ben_vong_xuyen:
+    "Lò Bến Vong Xuyên cháy xanh như lửa ma. Mang Gân Giao Hàn, Lân Giao Long, Sừng Giao Long, Cốt Long Huyết, Xác Trầm Hồ tới, thêm Linh thạch tiền than, ta rèn đồ Luyện Hư.",
+  // Năm NPC chương 7 Triều Khư (#1663 lát 7-C): chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  lao_do:
+    "Ta chở người qua bến Vong Xuyên từ trước khi bến có tên. Ngươi muốn qua thì đứng đó chờ nước, đừng hỏi ta lấy gì. Ta chỉ nhận một thứ.",
+  minh_do:
+    "A di đà. Bần tăng Minh Độ, còn giữ chiếc vảy rắn từ miếu Xà Nương. Ở bến này bần tăng đếm triều rút thay những người không còn sức đếm.",
+  ong_chai_trieu_khu:
+    "Triều rút đêm nay lại sớm hơn đêm trước. Ông nội ta đếm được ba ngày, cha ta hai ngày, ta chỉ còn đếm được một. Ngươi hỏi Minh Độ, sư biết con số.",
+  quy_tram:
+    "Ta là Quy Trầm, nhớ ngày đất sụp. Ngươi đừng thấy ta chậm mà coi thường: Quy tộc chậm vì nhớ nhiều, không phải vì quên.",
+  nguoi_giu_den_ben:
+    "Đèn này thắp ở cuối bến từ ba nghìn năm trước, ta chỉ là người thay dầu. Sương mặn ăn tim đèn, mỗi đêm phải thay một lượt.",
+  // Năm NPC chương 8 U Hồn Điện (#1663 lát 8-C): chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  quan_uy_vong_quan:
+    "Ải Vọng Quan giữ cho người sống khỏi vào, không giữ cho cái chết khỏi ra. Ngươi tới được đây thì đã là Hợp Thể, nhưng sa mạc phía trước không nể cảnh giới.",
+  bang_that:
+    "Ta là Bằng Thất, cháu của lão bằng ở Hàn Vân. Ta tới U Hồn Điện tìm người nằm dưới cát. Ngươi chớ cản: ba nghìn năm nay chưa ai tới thăm Hoàng.",
+  tho_mo_ho_tam_chi:
+    "Ta lấy mảnh bia, không lấy vàng. Ai đào mộ mà không lấy vàng? Ta chỉ muốn biết trên bia ghi gì. Giờ ta biết, ta không muốn biết nữa.",
+  lai_buon_vong_quan:
+    "Ta là Mạc Thanh, lái buôn cạn nước. Đoàn của ta lạc ba ngày giữa cát, giờ chỉ còn một bầu nước và ba con lạc đà biết nhìn người.",
+  thu_bia_hat:
+    "Bia này dựng khi cát còn là biển. 'Hoàng không cướp cửa. Hoàng chặn cửa.' Sử người chép gì, mặc người. Ta chỉ chép điều ta đã thấy.",
+  // Thợ rèn Vọng Quan (#1663 lát 8-B1): NPC mới bộ VII Hợp Thể, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  tho_ren_vong_quan:
+    "Lò Vọng Quan nhóm bằng than sa mạc. Mang Nang Độc Hạt, Gai Độc Hạt Vương, Đuôi Cửu Tiết, Tủy Tử Sa, Kim Đuôi Cát tới, thêm Linh thạch tiền than, ta rèn đồ Hợp Thể.",
+  // Thợ rèn Tiểu Phong Quan (#1703 lát 9-B1): NPC mới bộ VIII Đại Thừa, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  tho_ren_tieu_phong_quan:
+    "Lò Tiểu Phong Quan cháy trắng như ánh kiếm. Mang Tàn Kiếm Ý, Cổ Khôi Tàn Giáp, Cổ Khôi Hạch, Hỗn Nguyên Kim Tủy, Âm Binh Lệnh tới, ta rèn đồ Đại Thừa.",
+  // Thợ rèn Bến Cuối (#1703 lát 10-B): NPC mới bộ IX Độ Kiếp, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  tho_ren_ben_cuoi:
+    "Lò Bến Cuối cháy lạnh, lửa xanh như băng. Mang Tàn Ảnh Phách, Khoen Xích Phong Ấn, Mảnh Hào Quang, Côn Bằng Tàn Vũ, Bạch Hổ Sát Cốt tới, ta rèn đồ Độ Kiếp.",
+  // Bốn NPC mới trạm Tiểu Phong Quan (#1703 lát 9-C): chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  quan_thu_tieu_phong:
+    "Tiểu Phong Quan là trạm cuối trước đất xám. Từ đây trở ra đều là chiến trường cũ, kiếm cắm thành rừng, gió lùa qua vạn thanh cùng rên một lúc.",
+  kiem_nhan_gia:
+    "Kiếm gãy nào cũng gãy ở mũi. Ta nhặt ba mươi năm mà chưa tìm được cái mũi nào. Có kẻ bảo mũi ở xa lắm, ở chỗ một thiếu niên nào đó.",
+  sa_di_giu_bia:
+    "Bia khắc năm cái tên. Dòng cuối bị đục đi, khắc lại, rồi lại đục. Người đục không phải kẻ thù: là chính người khắc.",
+  doi_truong_tuan_tieu_phong:
+    "Ta là Hạ Tòng, đội trưởng tuần ải. Đội tuần của ta đi sáu người mỗi đêm, sáng ra đếm lại thì thiếu một, mà không ai nhớ người đó tên gì.",
+  // Bốn NPC mới trạm Bến Cuối (#1703 lát 10-C): chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  lao_do_ben_cuoi:
+    "Bến này là chỗ cuối. Ta chở người qua sông từ lâu lắm, giờ không còn sông để chở, chỉ còn cánh cửa phía trên kia. Ngươi tới đây là đi hết đường rồi.",
+  ninh_tam_sinh:
+    "Ta đứng dưới gốc hòe này từ rất lâu, lâu hơn trí nhớ của chính ta. Đừng sợ: hồn không chịu tan thì không hại ai, chỉ đợi.",
+  phong_chu_tam_thien:
+    "Ta là Phong chủ của Tầm Thiên Hội. Chúng ta không giấu mình nữa: Bến Cuối là nơi cuối cùng, và cánh cửa trên kia là việc cuối cùng.",
+  nguoi_dem_nam:
+    "Ta ngồi bậc cuối Vọng Thiên Đài đếm năm: một vạch cho mỗi năm cửa trời còn đóng. Vạch đã kín cả cây quạt này, ta vẫn chưa dám ngừng.",
+  // Năm NPC trạm Uy Vân Kinh (#1465 giai đoạn 2 lát 3): chốt chặn giữ dòng giới thiệu (Cố Tẫn: lời gặp nguyên văn của nguồn)
+  do_uy_uy_van:
+    "Kinh đô này bình yên là nhờ huyết trận. Ngươi vào được, ra được, không ai đụng tới. Đừng hỏi trận được dựng bằng gì.",
+  dam_ba:
+    "Đèn đỏ này thắp nhớ ba nghìn người ngã xuống. Kẻ nói ba nghìn, kẻ nói hơn. Ta chỉ nhớ: không đứa nào trong đó mặc áo Huyết Sát.",
+  co_tan: "Cố Tẫn. Muốn đánh thì đánh, muốn đi thì đi. Đừng đứng đó nhìn.",
+  dao_co_do_tin:
+    "Ta dò tin trong kinh đô cho người trả giá cao nhất, kể cả người đã chết. Ngươi trả bằng gì?",
+  phong_chu: "Ta ghi sổ. Ta không bảo ai tế.",
   // Bàn phù (nghề nhỏ lát 2, #817): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
   lao_phu:
     "Bàn phù ta nhóm hương trầm cả ngày, vẽ phù trấn yêu cho kẻ qua lại. Mang nguyên liệu yêu thú tới, ta chế phù cho đạo hữu.",

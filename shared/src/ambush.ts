@@ -39,8 +39,10 @@ export const AMBUSH_FALL_MS = 3_000;
 export const AMBUSH_FLEE_CHANNEL_MS = 1_000;
 /**
  * Trần CẤP (`MonsterKind.level`) của loài kẻ chặn đường theo cảnh giới tối thiểu của bầy (mục 53: đối thủ không mạnh vượt cảnh giới người chơi). Phàm Nhân 1 (Sói Hoang), Luyện Khí 7 (Hắc Hổ), Trúc Cơ 12 (Xích Mãng),
- * Kim Đan 15 (Độc Thiềm), Nguyên Anh 18 (Độc Tước, Hắc Giao). `ambushViolations` bắt bầy có loài cấp cao hơn trần của cảnh giới của `minStep`; cảnh giới chưa liệt kê (Hóa Thần trở lên) thì
- * không có bầy hợp lệ (đòi khai báo trần trước khi thêm nội dung).
+ * Kim Đan 15 (Độc Thiềm), Nguyên Anh 18 (Độc Tước, Hắc Giao). `ambushViolations` bắt bầy có loài cấp cao hơn trần của cảnh giới của `minStep`; cảnh giới chưa liệt kê thì không có bầy hợp lệ
+ * (đòi khai báo trần trước khi thêm nội dung). Hóa Thần (5) -> Độ Kiếp (9) khai ở A1 #1461 (mục 75, `docs/KHUNG_HOA_THAN.md` mục 5): mỗi cảnh giới có 3 bậc nên cấp loài thường cao nhất tăng 3
+ * mỗi cảnh giới (Nguyên Anh 18 -> 21 / 24 / 27 / 30 / 33, đúng cấp vai "đòn nặng + độc" ở khung quái); trùm cấp cao hơn trần (như Thiên Hàn Vương cấp 21 ở Nguyên Anh) vẫn KHÔNG vào bầy chặn đường.
+ * Test giữ: có đủ khoá cho MỌI cảnh giới của `REALMS`.
  */
 export const AMBUSH_FOE_LEVEL_CAP: Readonly<Record<number, number>> = {
   0: 1,
@@ -48,6 +50,11 @@ export const AMBUSH_FOE_LEVEL_CAP: Readonly<Record<number, number>> = {
   2: 12,
   3: 15,
   4: 18,
+  5: 21,
+  6: 24,
+  7: 27,
+  8: 30,
+  9: 33,
 };
 /** Bảo hộ sau khi về chỗ cũ (quái quanh đó không nhắm, không đánh được). */
 export const AMBUSH_RETURN_GRACE_MS = 5_000;
@@ -117,13 +124,14 @@ export function ambushRollP(danger: unknown): number {
 export type AmbushPriceStage = "offer" | "mid";
 
 /**
- * Tu vi / PHÚT của người săn quái tốt nhất ở từng bậc (thang `stepOf`, 0 = Phàm Nhân ... 18 = Nguyên Anh tầng cuối): thước đo chung cho giá bỏ chạy và thưởng thắng, để "N phút" nghĩa là
+ * Tu vi / PHÚT của người săn quái tốt nhất ở từng bậc (thang `stepOf`, 0 = Phàm Nhân ... 33 = Độ Kiếp tầng cuối: ĐỦ mọi bậc của `REALMS`, #1663; bản cũ chỉ tới bậc 18 nên từ Hóa Thần trở lên giá và thưởng bị kẹp ở 396 trong khi số thật là 316 / 232 / 146 ở bậc 19-21 và ~147 từ bậc 22): thước đo chung cho giá bỏ chạy và thưởng thắng, để "N phút" nghĩa là
  * N phút săn quái ở CHÍNH bậc đó (thời gian săn đầy một thanh tu vi khác nhau tới ~160 lần giữa Luyện Khí và Nguyên Anh nên giá theo % thanh không dùng được: 5% thanh = 0,3 phút săn ở
  * Luyện Khí tầng 3 nhưng 48 phút ở Nguyên Anh tầng cuối). SINH từ mô phỏng (`bestOption` của `server/src/balance/simulate.ts`): `chan-duong.test.ts` buộc bảng này khớp bản sinh, đổi số liệu quái / đồ
  * làm lệch thì test đỏ và in ra bảng đúng để dán lại.
  */
 export const AMBUSH_HUNT_EXP_PER_MIN: readonly number[] = [
-  30, 48, 51, 54, 57, 59, 89, 107, 113, 120, 134, 139, 124, 507, 523, 536, 552, 475, 396,
+  30, 48, 51, 54, 57, 59, 89, 107, 113, 120, 134, 139, 124, 507, 523, 536, 552, 475, 396, 316, 232,
+  146, 147, 147, 147, 148, 148, 149, 149, 149, 149, 149, 149, 150,
 ];
 
 /** Tu vi / phút săn ở bậc `step` (kẹp vào bảng: bậc ngoài bảng lấy bậc gần nhất; không phải số hữu hạn -> bậc 0). Thuần. */
@@ -133,13 +141,14 @@ export function ambushHuntExpPerMin(step: unknown): number {
 }
 
 /**
- * Linh thạch / phút của người săn quái tốt nhất ở từng bậc (thang `stepOf`, 0 = Phàm Nhân ... 18 = Nguyên Anh tầng cuối): thước đo chung cho giá bỏ chạy và thưởng thắng
+ * Linh thạch / phút của người săn quái tốt nhất ở từng bậc (thang `stepOf`, 0 = Phàm Nhân ... 33 = Độ Kiếp tầng cuối, đủ mọi bậc của `REALMS` như `AMBUSH_HUNT_EXP_PER_MIN`): thước đo chung cho giá bỏ chạy và thưởng thắng
  * Linh thạch, để "N phút" nghĩa là N phút săn quái ở CHÍNH bậc đó (giống `AMBUSH_HUNT_EXP_PER_MIN` cho tu vi). SINH từ cùng mô phỏng (`monsterEconomy.totalCoinPerHour / 60`
  * của người săn quái tốt nhất mỗi bậc trong `server/src/balance/simulate.ts`: best coin hunter = best exp hunter ở mọi bậc, nên tỉ lệ coin/tu vi gần như không đổi theo bậc);
  * `chan-duong.test.ts` buộc bảng này khớp bản sinh, đổi số liệu quái / đồ làm lệch thì test đỏ và in ra bảng đúng để dán lại. CD6b chốt (comment #1066 7078639156).
  */
 export const AMBUSH_HUNT_COIN_PER_MIN: readonly number[] = [
-  18, 23, 25, 27, 28, 30, 50, 63, 68, 73, 84, 87, 91, 265, 274, 281, 291, 294, 297,
+  18, 23, 25, 27, 28, 30, 50, 63, 68, 73, 84, 87, 91, 265, 274, 281, 291, 294, 297, 303, 305, 307,
+  310, 310, 311, 313, 313, 314, 315, 315, 315, 316, 316, 316,
 ];
 
 /** Linh thạch / phút săn ở bậc `step` (kẹp vào bảng: bậc ngoài bảng lấy bậc gần nhất; không phải số hữu hạn -> bậc 0). Thuần. */

@@ -313,7 +313,7 @@ async function main() {
     const checkDest = async (mapId: string) => {
       await sleep(800);
       const dest =
-        await ev(`(() => { try { const s = window.__scene; return { decor: !!s.decorLayer, vis: s.visualLayers.length, visFades: s.visualFades, visTex: s.textures.exists('map-visual:' + s.map.def.id), staleTex: ['lac_ha', 'hac_phong', 'am_suong', 'han_van'].filter((m) => m !== s.map.def.id && s.textures.exists('map-visual:' + m)), fog: s.fogImages.length, light: s.lightVignette ? 1 : 0, mapId: s.map.def.id,
+        await ev(`(() => { try { const s = window.__scene; return { decor: !!s.decorLayer, vis: s.visualLayers.length, visFades: s.visualFades, visTex: s.textures.exists('map-visual:' + s.map.def.id), staleTex: ['lac_ha', 'hac_phong', 'am_suong', 'han_van', 'lang_hoang', 'uy_van'].filter((m) => m !== s.map.def.id && s.textures.exists('map-visual:' + m)), fog: s.fogImages.length, light: s.lightVignette ? 1 : 0, mapId: s.map.def.id,
         decorKey: s.decorLayer ? s.decorLayer.tileset[0].image.key : '', portals: s.map.portals.length, portalVisuals: s.portalVisuals.length,
         zone: document.getElementById('minimap-zone')?.textContent || '', town: s.map.def.townName, wild: s.map.def.wildName }; } catch (e) { return { err: String((e && e.stack) || e) }; } })()`);
       must(!dest.err, `đọc trạng thái bản đồ đích (${dest.err})`);
@@ -526,6 +526,168 @@ async function main() {
       `về Âm Sương xuất hiện cạnh Lăng Hàn Quan: (${backXY.x.toFixed(0)}, ${backXY.y.toFixed(0)}) cách (${amBac.spawn.x}, ${amBac.spawn.y}) < 80 px`,
     );
     ok("về Âm Sương Trạch đúng cạnh Lăng Hàn Quan");
+
+    // ---------------- Chặng bốn (Mục 75, #1470): Hàn Vân Lĩnh -> Lang Hoang -> Uy Vân Kinh và quay về ----------------
+    // HAI nhân vật lưu sẵn cạnh cổng (như chặng hai / ba), KHÔNG đi bộ xuyên Lang Hoang: bản đồ 128 x 112 ô, từ cổng nam lên cổng bắc ~3000 px; runner CI
+    // chạy ~4 FPS nên nhân vật đi ~14 px/s và 90 s không tới (run 45691664338 trên `main` 0001a87f: "tới sát tâm cổng lang_hoang_bac" hết 90 s, đỏ 2/2 lần,
+    // máy dev 60 FPS thì xanh). Mỗi đoạn chỉ đi bộ một quãng ngắn từ chỗ xuất hiện của cổng tới tâm cổng.
+    out(
+      "\n--- Sáu bản đồ: Hàn Vân Lĩnh <-> Lang Hoang <-> Uy Vân Kinh (cổng thật, nhân vật lưu sẵn cạnh từng cổng) ---",
+    );
+    const hvBac = getMap("han_van")!.portal("han_van_bac")!;
+    const lhBacPortal = getMap("lang_hoang")!.portal("lang_hoang_bac")!;
+    // Lưu một nhân vật Hóa Thần đứng ở chỗ xuất hiện của cổng `portal` trên bản đồ `mapId`, đăng nhập và chờ vào đúng phòng (qua `wrong_map`)
+    const enterSaved = async (
+      name: string,
+      secret: string,
+      mapId: string,
+      spawn: { x: number; y: number },
+      roomLabel: string,
+    ) => {
+      await savePlayer({
+        name,
+        secretHash: hashSecret(secret),
+        realm: 5,
+        tier: 0,
+        exp: 0,
+        mapId,
+        x: spawn.x,
+        y: spawn.y,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+      currentName = name;
+      currentSecret = secret;
+      await setStorage("");
+      await login(url);
+      await ev(
+        `(() => { const s = document.getElementById('set-quality'); s.value = 'high'; s.dispatchEvent(new Event('change')); })(); 1`,
+      );
+      await T.waitFor(
+        `window.__scene && window.__scene.map && window.__scene.map.def.id === ${JSON.stringify(mapId)}`,
+        `vào đúng phòng ${roomLabel} (wrong_map đưa về đúng phòng)`,
+        30000,
+      );
+      // Chờ vị trí THẬT của máy chủ (`me()`) về đúng chỗ xuất hiện rồi tới `predX` / `predY` (dự đoán của cảnh) khớp nó. Bản đồ trống (Lang Hoang, Uy Vân Kinh chưa quái) đứng yên không có patch state
+      // nào sau lần đồng bộ đầu: trước #1500 `predX` kẹt (0, 0) và BFS của `walkToPortal` hết đường (đã lách bằng cách nhích joystick; gỡ sau khi #1500 sửa client, `e2e:ban-do-trong` canh lỗi này).
+      // Hồi quy lại thì bước chờ pred dưới đây ĐỎ đúng chẩn đoán, không bị che.
+      const near = (a: string, b: string) =>
+        `Math.hypot(${a} - ${spawn.x}, ${b} - ${spawn.y}) < 120`;
+      await T.waitFor(
+        `(() => { const m = window.__scene.me && window.__scene.me(); return !!m && ${near("m.x", "m.y")}; })()`,
+        `máy chủ đặt nhân vật đúng chỗ xuất hiện (${Math.round(spawn.x)}, ${Math.round(spawn.y)}) ở ${roomLabel}`,
+        30000,
+      );
+      await T.waitFor(
+        near("window.__scene.predX", "window.__scene.predY"),
+        `dự đoán vị trí khớp chỗ xuất hiện ở ${roomLabel}`,
+        30000,
+      );
+      ok(`nhân vật lưu ở ${roomLabel} vào đúng phòng (qua wrong_map)`);
+    };
+    // 4a: cổng bắc Hàn Vân Lĩnh <-> cổng nam Lang Hoang (đi và về)
+    await enterSaved(
+      "Canh Lang Hoang",
+      "e2e_secret_cc_4444444444444",
+      "han_van",
+      hvBac.spawn,
+      "Hàn Vân Lĩnh",
+    );
+    await walkToPortal("han_van_bac");
+    await crossPortal("han_van_bac", "lang_hoang");
+    await checkDest("lang_hoang");
+    await walkToPortal("lang_hoang_nam");
+    await crossPortal("lang_hoang_nam", "han_van");
+    // 4b: cổng bắc Lang Hoang <-> cổng nam Uy Vân Kinh (đi và về)
+    await enterSaved(
+      "Canh Uy Van",
+      "e2e_secret_cc_5555555555555",
+      "lang_hoang",
+      lhBacPortal.spawn,
+      "Lang Hoang",
+    );
+    await walkToPortal("lang_hoang_bac");
+    await crossPortal("lang_hoang_bac", "uy_van");
+    await checkDest("uy_van");
+    await walkToPortal("uy_van_nam");
+    await crossPortal("uy_van_nam", "lang_hoang");
+    ok("qua lại thông suốt Hàn Vân Lĩnh <-> Lang Hoang <-> Uy Vân Kinh");
+    // 4c (mục 75 đợt 2, #1663 lát 7-D): chuỗi Uy Vân Kinh -> Triều Khư -> U Hồn Điện rồi quay về (đi và về). KHÔNG đi bộ xuyên cả bản đồ (Triều Khư dài ~3.300 px: ở khung chậm ~5-9 FPS của
+    // runner CI vượt hạn 90 s, nightly 30/11 đỏ ở `u_hon_dien_nam`): mỗi chặng vào lại bằng nhân vật đã lưu ĐỨNG CẠNH cổng cần qua (như chặng 4b), chỉ đi bộ vài ô tới tâm cổng
+    const uvBacPortal = getMap("uy_van")!.portal("uy_van_bac")!;
+    const tkBacPortal = getMap("trieu_khu")!.portal("trieu_khu_bac")!;
+    const tkNamPortal = getMap("trieu_khu")!.portal("trieu_khu_nam")!;
+    await enterSaved(
+      "Canh Trieu Khu",
+      "e2e_secret_cc_6666666666666",
+      "uy_van",
+      uvBacPortal.spawn,
+      "Uy Van",
+    );
+    await walkToPortal("uy_van_bac");
+    await crossPortal("uy_van_bac", "trieu_khu");
+    await checkDest("trieu_khu");
+    await enterSaved(
+      "Canh TK Bac",
+      "e2e_secret_cc_7777777777777",
+      "trieu_khu",
+      tkBacPortal.spawn,
+      "Trieu Khu",
+    );
+    await walkToPortal("trieu_khu_bac");
+    await crossPortal("trieu_khu_bac", "u_hon_dien");
+    await checkDest("u_hon_dien");
+    await walkToPortal("u_hon_dien_nam");
+    await crossPortal("u_hon_dien_nam", "trieu_khu");
+    await enterSaved(
+      "Canh TK Nam",
+      "e2e_secret_cc_8888888888888",
+      "trieu_khu",
+      tkNamPortal.spawn,
+      "Trieu Khu",
+    );
+    await walkToPortal("trieu_khu_nam");
+    await crossPortal("trieu_khu_nam", "uy_van");
+    ok("qua lại thông suốt Uy Vân Kinh <-> Triều Khư <-> U Hồn Điện");
+
+    // 4d (mục 75 đợt 3, #1703): chuỗi U Hồn Điện -> Kiếm Trạch -> Thiên Môn Hạ rồi quay về (đi và về). Như 4c, KHÔNG đi bộ xuyên cả bản đồ: mỗi chặng vào lại bằng nhân vật đã lưu ĐỨNG CẠNH cổng cần qua,
+    // chỉ đi bộ vài ô tới tâm cổng; mỗi bản đồ đích dựng đủ lớp hình + texture (`checkDest`)
+    const uhBacPortal = getMap("u_hon_dien")!.portal("u_hon_dien_bac")!;
+    const ktBacPortal = getMap("kiem_trach")!.portal("kiem_trach_bac")!;
+    const ktNamPortal = getMap("kiem_trach")!.portal("kiem_trach_nam")!;
+    await enterSaved(
+      "Canh UH Bac",
+      "e2e_secret_cc_9999999999999",
+      "u_hon_dien",
+      uhBacPortal.spawn,
+      "U Hon Dien",
+    );
+    await walkToPortal("u_hon_dien_bac");
+    await crossPortal("u_hon_dien_bac", "kiem_trach");
+    await checkDest("kiem_trach");
+    await enterSaved(
+      "Canh KT Bac",
+      "e2e_secret_cc_1010101010101",
+      "kiem_trach",
+      ktBacPortal.spawn,
+      "Kiem Trach",
+    );
+    await walkToPortal("kiem_trach_bac");
+    await crossPortal("kiem_trach_bac", "thien_mon_ha");
+    await checkDest("thien_mon_ha");
+    await walkToPortal("thien_mon_ha_nam");
+    await crossPortal("thien_mon_ha_nam", "kiem_trach");
+    await enterSaved(
+      "Canh KT Nam",
+      "e2e_secret_cc_1212121212121",
+      "kiem_trach",
+      ktNamPortal.spawn,
+      "Kiem Trach",
+    );
+    await walkToPortal("kiem_trach_nam");
+    await crossPortal("kiem_trach_nam", "u_hon_dien");
+    ok("qua lại thông suốt U Hồn Điện <-> Kiếm Trạch <-> Thiên Môn Hạ");
+
     must(T.errors.length === 0, `0 lỗi console / exception (${T.errors.slice(0, 2).join(" | ")})`);
     ok("0 lỗi console / exception");
     out("\n=== E2E CHUYỂN CẢNH QUA CỔNG ĐẠT ===");

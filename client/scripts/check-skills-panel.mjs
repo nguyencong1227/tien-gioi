@@ -1,5 +1,4 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, process, Buffer */
+/* global console, setTimeout, process, Buffer */
 // Kiểm bảng CÔNG PHÁP (M7.6, #507, docs/THIET_KE_THANH_CHIEU.md mục 4) trong Chrome THẬT qua CDP, chế độ `?skills=mock&n=2` (Trúc Cơ: ô 2, 3 mở; ô 4, 5 khoá), KHÔNG cần
 // máy chủ: Shift+K / nút HUD mở, Esc đóng và trả focus; phím thế giới (L U I O) không chạy khi bảng mở; danh sách chiêu ĐÃ học với số thật (sát thương, linh lực, hồi chiêu),
 // nhãn ô ("Ô N" / "Chưa gắn") trên MỖI HÀNG GỌN (một chiêu một hàng, #668); bấm / Enter mở chi tiết (mỗi lúc một hàng, đóng bảng thì gập lại), gắn ô bằng Enter -> đúng một tin
@@ -9,12 +8,10 @@ import { getChromeGpuFlags } from "./chrome-gpu.mjs";
 // Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn.
 //   node client/scripts/check-skills-panel.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shots /tmp/tg-b-shots]
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { spawn } from "node:child_process";
 import WebSocket from "ws";
-import { freePort } from "./free-port.mjs";
 import { resolveClientUrl } from "./client-url.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argOf = (name, dflt) => {
@@ -23,42 +20,19 @@ const argOf = (name, dflt) => {
 };
 const BASE_URL = await resolveClientUrl(argOf("--url", ""));
 const SHOTS = argOf("--shots", "");
-const CDP_PORT = await freePort();
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-skills-panel-"));
-const chrome = spawn(
-  "google-chrome",
-  [
-    "--headless=new",
-    "--no-sandbox",
-    // Chrome không đầu không có chuột: `pointer: fine` = false thì thanh chiêu (CSS chỉ cho máy tính) bị ẩn; giả lập chuột (4 = fine, 2 = hover)
-    "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
-    ...getChromeGpuFlags(),
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpDir}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+// Chrome không đầu không có chuột: `pointer: fine` = false thì thanh chiêu (CSS chỉ cho máy tính) bị ẩn; giả lập chuột (4 = fine, 2 = hover)
+const CHROME_ARGS = [
+  "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
+];
 let failures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
   if (!ok) failures++;
 };
+let launched = null;
 try {
-  let targets = [];
-  for (let k = 0; k < 40; k++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-      if (res.ok) {
-        targets = await res.json();
-        break;
-      }
-    } catch {
-      await sleep(150);
-    }
-  }
-  const page = targets.find((t) => t.type === "page");
-  if (!page) throw new Error("Không tìm thấy Chrome page target.");
+  launched = await launchChrome({ name: "skills-panel", extraArgs: CHROME_ARGS });
+  const page = launched.page;
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((res, rej) => {
     ws.onopen = res;
@@ -506,6 +480,8 @@ try {
     { id: "mobile-l", w: 844, h: 390, mobile: true },
     { id: "mobile-p", w: 390, h: 844, mobile: true },
     { id: "mobile-sm", w: 360, h: 640, mobile: true },
+    // điện thoại ngang nhỏ nhất (iPhone SE đời đầu): danh sách chỉ ~105 px, nút gắn ô của chiêu vừa mở phải được cuộn vào khung
+    { id: "mobile-xs", w: 568, h: 320, mobile: true },
   ];
   for (const f of FRAMES) {
     console.log(`--- 18 chiêu (12 thật + 6 tên dài giả) ở ${f.w}x${f.h} (${f.id}) ---`);
@@ -587,7 +563,8 @@ try {
       const btns = [...row.querySelectorAll('.sk-slot-btn')];
       return { n: btns.length, small: btns.filter((b) => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).length,
         below: btns.filter((b) => b.getBoundingClientRect().bottom > lr.bottom + 1).length, sw: row.scrollWidth, cw: row.clientWidth,
-        rowH: Math.round(row.getBoundingClientRect().height), listH: Math.round(lr.height) }; })()`);
+        rowH: Math.round(row.getBoundingClientRect().height), listH: Math.round(lr.height),
+        headIn: row.querySelector('.sk-line').getBoundingClientRect().top >= lr.top - 1 }; })()`);
     check(
       det.n === 4 && det.small === 0 && det.sw <= det.cw + 1,
       `chi tiết chiêu cuối: ${det.n} nút ô, ${det.small} nút < 44 px, không tràn (${det.sw}/${det.cw})`,
@@ -596,6 +573,12 @@ try {
       det.below === 0,
       `nút ô của chiêu vừa mở nằm TRONG vùng nhìn của danh sách, không phải cuộn (${det.below} nút bị cắt; danh sách cao ${det.listH} px, hàng ${det.rowH} px)`,
     );
+    // nút đã đủ chỗ thì KHÔNG cuộn thừa: đầu hàng (tên chiêu) vẫn nằm trong khung; chỉ khung rất thấp (mobile-xs) mới phải đẩy đầu hàng ra để giữ nút
+    if (f.id !== "mobile-xs")
+      check(
+        det.headIn,
+        `đầu hàng chiêu vừa mở vẫn nằm trong khung danh sách (không cuộn thừa khi nút ô đã đủ chỗ)`,
+      );
     await shot(`cong-phap-gon-18-mo-${f.id}`);
     // gập hết rồi mở một chiêu thật ở giữa danh sách, rồi gập lại bằng Enter
     await evalJs("window.__ui.toggleSkillsModal(false); 1");
@@ -607,14 +590,7 @@ try {
   console.error(err);
   failures++;
 } finally {
-  const exited = new Promise((res) => chrome.once("exit", res));
-  chrome.kill();
-  await Promise.race([exited, sleep(3000)]);
-  try {
-    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  } catch {
-    /* bỏ qua */
-  }
+  if (launched) await launched.close();
 }
 console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
 process.exit(failures === 0 ? 0 : 1);

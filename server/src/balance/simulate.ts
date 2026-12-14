@@ -15,6 +15,7 @@ import {
   QUESTS,
   SKILLS,
   breakthroughChance,
+  isPeak,
   expToNext,
   killExp,
   meditateExpPerSec,
@@ -50,6 +51,27 @@ export const ASSUME = {
     cot_tuong: 12,
     doc_tuoc: 14,
     thien_han_vuong: 90,
+    // Sói Hóa Thần của Lang Hoang (D1 #1466 lát A3): lấy theo loài Nguyên Anh cùng vai (Hàn Lang / Phong Nha / Cốt Tượng / Độc Tước); 62 con trên bản đồ 128 x 112 (Hàn Vân 62 trên 128 x 128 nên Lang Hoang
+    // hơi dày hơn). Loài sâu thưa hơn nên tìm lâu hơn. `search-check.ts` chưa đo Lang Hoang (đo sau khi trùm vào).
+    da_lang: 10,
+    hac_phong_lang: 10,
+    huyet_nguyet_lang: 12,
+    xich_diem_lang: 12,
+    thuong_nguyet_lang: 14,
+    ngan_nguyet_lang: 14,
+    // Quái Hóa Thần của Uy Vân Kinh (D1 #1466 lát A3 chương 6): cùng cỡ bản đồ (128 x 112) và cùng 62 con như Lang Hoang; loài đông (16 / 12) tìm nhanh, loài thưa (8 / 6) tìm lâu. Chưa đo bằng `search-check.ts`.
+    luyen_huyet_de_tu: 10,
+    nga_quy: 10,
+    cuong_thi: 12,
+    huyet_mi: 12,
+    huyet_anh: 14,
+    huyet_sat_chan_truyen: 14,
+    // Trùm Uy Vân Kinh (D1 lát E chương 6): như hai trùm Lang Hoang
+    huyet_hai_lao_ma: 90,
+    huyet_ma_ho_phap: 90,
+    // Trùm Lang Hoang (D1 lát B): như Thiên Hàn Vương (trùm chỉ vài con cả bản đồ, đi tìm lâu)
+    lang_vuong: 90,
+    thien_lang_vuong: 90,
   } as Record<string, number>,
   /** Tỉ lệ đòn của quái thực sự trúng (người chơi né / lùi được một phần) */
   hitTaken: 0.8,
@@ -185,7 +207,8 @@ export function simulate(lastRealm = 2, expMult = 1.0): Row[] {
       need = Math.max(0, need - (questExp.get(realm) ?? 0) / tiers);
       // Tu vi từ săn quái & đả tọa được nhân expMult
       let sec = need / (o.rate * expMult);
-      if (tier === tiers - 1) {
+      // Đỉnh tiên đồ (Độ Kiếp Hậu kỳ, `isPeak`): KHÔNG còn đột phá nên không có lần thất bại nào; thanh tu vi chỉ để tích (#1703, kinh tế chương 10)
+      if (tier === tiers - 1 && !isPeak(realm, tier)) {
         // Đột phá: mỗi lần thất bại mất 30% thanh, phải luyện lại
         const p = breakthroughChance(realm);
         sec += ((1 / p - 1) * 0.3 * bar) / (o.rate * expMult);

@@ -12,7 +12,9 @@ import Phaser from "phaser";
 import { FxBudget, type FxPriority } from "./budget";
 import { FloatSet, type FloatSpec } from "./float-set";
 import { ensureFxAtlas, ensureFxFont, FX_ATLAS_KEY, FX_FONT_KEY } from "./atlas";
-import { getRecipe, recipeCost, type FxRecipe } from "./recipes";
+import { recipeCost, type FxRecipe } from "./recipes";
+import { recipeFor } from "./recipes-tu-lam";
+import { fxTuLam } from "./fx-variant";
 import { registerPerfStat } from "../perf-overlay";
 import { REDUCED_MOTION_PARTICLE_FACTOR, type QualityProfile } from "../quality";
 import { makeZoneSource, type ZoneSource } from "./zone";
@@ -158,7 +160,8 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
   const sys: FxSystem = {
     play(id, x, y, opts) {
       if (destroyed) return false;
-      const r = getRecipe(id);
+      // bản tự làm của vài công thức sau công tắc `?fx=tulam` (mặc định TẮT: đúng `getRecipe`), #1829 M4
+      const r = recipeFor(id, fxTuLam());
       if (!r) return false;
       const prof = deps.getProfile();
       const priority = opts?.priority ?? r.priority;

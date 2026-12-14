@@ -28,6 +28,12 @@ import {
   HAC_PHONG_ID,
   AM_SUONG_ID,
   HAN_VAN_ID,
+  LANG_HOANG_ID,
+  TRIEU_KHU_ID,
+  U_HON_DIEN_ID,
+  KIEM_TRACH_ID,
+  THIEN_MON_HA_ID,
+  UY_VAN_ID,
   type MapDef,
   type PortalDef,
 } from "./map";
@@ -415,14 +421,37 @@ function reachableFrom(m: GameMap, tx: number, ty: number): Set<number> {
 describe("nhiều bản đồ: danh sách, cổng, khu an toàn (M3 bước 1)", () => {
   const all = MAPS.map((d) => getMap(d.id)!);
 
-  it("MAPS có Lạc Hà, Hắc Phong Cốc, Âm Sương Trạch và Hàn Vân Lĩnh; id duy nhất; getMap dựng được từng bản đồ", () => {
-    expect(MAPS.map((m) => m.id)).toEqual([DEFAULT_MAP_ID, HAC_PHONG_ID, AM_SUONG_ID, HAN_VAN_ID]);
+  it("MAPS có Lạc Hà, Hắc Phong Cốc, Âm Sương Trạch, Hàn Vân Lĩnh, Lang Hoang, Uy Vân Kinh, Triều Khư, U Hồn Điện, Kiếm Trạch và Thiên Môn Hạ; id duy nhất; getMap dựng được từng bản đồ", () => {
+    expect(MAPS.map((m) => m.id)).toEqual([
+      DEFAULT_MAP_ID,
+      HAC_PHONG_ID,
+      AM_SUONG_ID,
+      HAN_VAN_ID,
+      LANG_HOANG_ID,
+      UY_VAN_ID,
+      TRIEU_KHU_ID,
+      U_HON_DIEN_ID,
+      KIEM_TRACH_ID,
+      THIEN_MON_HA_ID,
+    ]);
     expect(new Set(MAPS.map((m) => m.id)).size).toBe(MAPS.length);
     for (const m of all) expect(m).toBeDefined();
     expect(getMap(HAC_PHONG_ID)!.def.w).toBe(128);
     expect(getMap(AM_SUONG_ID)!.def.w).toBe(128);
     expect(getMap(HAN_VAN_ID)!.def.w).toBe(128);
     expect(getMap(HAN_VAN_ID)!.def.h).toBe(128);
+    expect(getMap(LANG_HOANG_ID)!.def.w).toBe(128);
+    expect(getMap(LANG_HOANG_ID)!.def.h).toBe(112);
+    expect(getMap(UY_VAN_ID)!.def.w).toBe(128);
+    expect(getMap(UY_VAN_ID)!.def.h).toBe(112);
+    expect(getMap(TRIEU_KHU_ID)!.def.w).toBe(128);
+    expect(getMap(TRIEU_KHU_ID)!.def.h).toBe(112);
+    expect(getMap(U_HON_DIEN_ID)!.def.w).toBe(128);
+    expect(getMap(U_HON_DIEN_ID)!.def.h).toBe(112);
+    expect(getMap(KIEM_TRACH_ID)!.def.w).toBe(128);
+    expect(getMap(KIEM_TRACH_ID)!.def.h).toBe(112);
+    expect(getMap(THIEN_MON_HA_ID)!.def.w).toBe(128);
+    expect(getMap(THIEN_MON_HA_ID)!.def.h).toBe(112);
     expect(getMap("constructor")).toBeUndefined();
   });
 

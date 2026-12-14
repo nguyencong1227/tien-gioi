@@ -45,4 +45,5 @@ Vì sao ngưỡng 2 s < 3 s: trong khoảng 2-3 giây im lặng nhân vật CHƯ
 | `net.spared` | được tha chết do mạng | `name, silentMs, inWindow (lần tha thứ mấy trong 10 phút), from, to` |
 | `net.spare_denied` | bị hạ khi im lặng >= 2 giây nhưng đã hết hạn mức tha (chết thật) | `name, map, silentMs, inWindow, windowMs` |
 | `net.drop` | rớt socket thật (không chủ động thoát) | `name, map, hp, maxHp, recentlyHit, duel, silentMs` |
+| `session.replaced` | chính chủ đăng nhập lại khi phiên cũ đang im lặng (socket còn mở): phiên cũ bị đóng mã 4409 (#1907) | `name, map, silentMs` |
 | `duel.end` (`reason: disconnect`) | thách đấu huỷ vì một bên mất kết nối | có sẵn |

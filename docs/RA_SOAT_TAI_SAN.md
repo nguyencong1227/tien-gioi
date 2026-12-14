@@ -24,7 +24,7 @@
 
 ---
 
-<!-- AUTO-RA-SOAT-HEADER:START -->## 2. Bảng thống kê chi tiết tài sản (175 tệp tĩnh; các mô-đun vẽ bằng mã ở mục 2c)<!-- AUTO-RA-SOAT-HEADER:END -->
+<!-- AUTO-RA-SOAT-HEADER:START -->## 2. Bảng thống kê chi tiết tài sản (255 tệp tĩnh; các mô-đun vẽ bằng mã ở mục 2c)<!-- AUTO-RA-SOAT-HEADER:END -->
 
 | STT | Đường dẫn tệp | Loại tài nguyên | Nguồn gốc / Tác giả | Giấy phép | Tình trạng |
 |:---:|---|---|---|:---:|:---:|
@@ -196,13 +196,95 @@
 | 165 | `client/public/assets/items/kinh_chu_canh_dao_hong.png` | Icon kinh quyển `kinh_chu_canh_dao_hong` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
 | 166 | `client/public/assets/items/kinh_hoa_duoc_no.png` | Icon kinh quyển `kinh_hoa_duoc_no` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
 | 167 | `client/public/assets/items/kinh_xich_viem.png` | Icon kinh quyển `kinh_xich_viem` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 168 | `client/public/assets/items/bao_huyet_nguyet.png` | Icon vật phẩm `bao_huyet_nguyet` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 169 | `client/public/assets/items/bi_lang_hoang.png` | Icon vật phẩm `bi_lang_hoang` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 170 | `client/public/assets/items/cot_lang_vuong.png` | Icon vật phẩm `cot_lang_vuong` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 171 | `client/public/assets/items/hon_tinh_thien_lang.png` | Icon vật phẩm `hon_tinh_thien_lang` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 172 | `client/public/assets/items/kiem_nanh_nguyet.png` | Icon vật phẩm `kiem_nanh_nguyet` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 173 | `client/public/assets/items/nanh_nguyet.png` | Icon vật phẩm `nanh_nguyet` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 174 | `client/public/assets/items/phu_hon_thien_lang.png` | Icon vật phẩm `phu_hon_thien_lang` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 175 | `client/public/assets/items/kinh_tam_kiem_vo_hinh.png` | Icon kinh quyển `kinh_tam_kiem_vo_hinh` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 176 | `client/public/assets/items/kinh_thai_son_ap_dinh.png` | Icon kinh quyển `kinh_thai_son_ap_dinh` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 177 | `client/public/assets/items/kinh_xich_luyen_doan_hon.png` | Icon kinh quyển `kinh_xich_luyen_doan_hon` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 178 | `client/public/assets/items/manh_ao_liet_duong.png` | Icon vật phẩm `manh_ao_liet_duong` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 179 | `client/public/assets/items/manh_so_tran.png` | Icon vật phẩm `manh_so_tran` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 180 | `client/public/assets/items/kinh_am_hoa_thieu_cot.png` | Icon kinh quyển `kinh_am_hoa_thieu_cot` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 181 | `client/public/assets/items/kinh_huyet_lao_khon_thien.png` | Icon kinh quyển `kinh_huyet_lao_khon_thien` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 182 | `client/public/assets/items/kinh_huyet_ma_thon_thien.png` | Icon kinh quyển `kinh_huyet_ma_thon_thien` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 183 | `client/public/assets/items/huyet_anh_ngoa.png` | Icon vật phẩm `huyet_anh_ngoa` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 184 | `client/public/assets/items/huyet_anh_tinh.png` | Icon vật phẩm `huyet_anh_tinh` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 185 | `client/public/assets/items/huyet_tinh_boi.png` | Icon vật phẩm `huyet_tinh_boi` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 186 | `client/public/assets/items/tuy_phi_cuong.png` | Icon vật phẩm `tuy_phi_cuong` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 187 | `client/public/assets/items/cot_long_huyet.png` | Icon vật phẩm `cot_long_huyet` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 188 | `client/public/assets/items/gan_giao_han.png` | Icon vật phẩm `gan_giao_han` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 189 | `client/public/assets/items/giac_giao_long.png` | Icon vật phẩm `giac_giao_long` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 190 | `client/public/assets/items/lan_giao_long.png` | Icon vật phẩm `lan_giao_long` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 191 | `client/public/assets/items/trieu_hanh_ngoa.png` | Icon vật phẩm `trieu_hanh_ngoa` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 192 | `client/public/assets/items/vong_xuyen_boi.png` | Icon vật phẩm `vong_xuyen_boi` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 193 | `client/public/assets/items/xac_tram_ho.png` | Icon vật phẩm `xac_tram_ho` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 194 | `client/public/assets/items/bao_lan_giao.png` | Icon vật phẩm `bao_lan_giao` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 195 | `client/public/assets/items/kiem_giac_giao.png` | Icon vật phẩm `kiem_giac_giao` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 196 | `client/public/assets/items/phu_cot_long.png` | Icon vật phẩm `phu_cot_long` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 197 | `client/public/assets/items/kinh_am_nguyet_phuoc_hon.png` | Icon kinh quyển `kinh_am_nguyet_phuoc_hon` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 198 | `client/public/assets/items/kinh_cuu_minh_truy_hon.png` | Icon kinh quyển `kinh_cuu_minh_truy_hon` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 199 | `client/public/assets/items/kinh_quy_xa_ho_the.png` | Icon kinh quyển `kinh_quy_xa_ho_the` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 200 | `client/public/assets/items/kinh_thai_am_han_vuc.png` | Icon kinh quyển `kinh_thai_am_han_vuc` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 201 | `client/public/assets/items/bao_sa_giap.png` | Icon vật phẩm `bao_sa_giap` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 202 | `client/public/assets/items/duoi_cuu_tiet.png` | Icon vật phẩm `duoi_cuu_tiet` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 203 | `client/public/assets/items/gai_doc_hat_vuong.png` | Icon vật phẩm `gai_doc_hat_vuong` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 204 | `client/public/assets/items/kiem_hat_vi.png` | Icon vật phẩm `kiem_hat_vi` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 205 | `client/public/assets/items/kim_sa_phu.png` | Icon vật phẩm `kim_sa_phu` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 206 | `client/public/assets/items/kim_vi_cat.png` | Icon vật phẩm `kim_vi_cat` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 207 | `client/public/assets/items/nang_doc_hat.png` | Icon vật phẩm `nang_doc_hat` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 208 | `client/public/assets/items/sa_hanh_ngoa.png` | Icon vật phẩm `sa_hanh_ngoa` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 209 | `client/public/assets/items/tu_sa_boi.png` | Icon vật phẩm `tu_sa_boi` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 210 | `client/public/assets/items/tuy_tu_sa.png` | Icon vật phẩm `tuy_tu_sa` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 211 | `client/public/assets/items/kinh_bao_cat_phong_toa.png` | Icon kinh quyển `kinh_bao_cat_phong_toa` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 212 | `client/public/assets/items/kinh_doc_hoa_khai_no.png` | Icon kinh quyển `kinh_doc_hoa_khai_no` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 213 | `client/public/assets/items/kinh_giap_cat_ho_the.png` | Icon kinh quyển `kinh_giap_cat_ho_the` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 214 | `client/public/assets/items/manh_bia_chan_cua.png` | Icon vật phẩm `manh_bia_chan_cua` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 215 | `client/public/assets/items/manh_bia_vuc_sau.png` | Icon vật phẩm `manh_bia_vuc_sau` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 216 | `client/public/assets/items/hanh_quan_ngoa.png` | Icon vật phẩm `hanh_quan_ngoa` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 217 | `client/public/assets/items/tuong_lenh_boi.png` | Icon vật phẩm `tuong_lenh_boi` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 218 | `client/public/assets/items/am_binh_lenh.png` | Icon vật phẩm `am_binh_lenh` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 219 | `client/public/assets/items/bao_khoi_giap.png` | Icon vật phẩm `bao_khoi_giap` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 220 | `client/public/assets/items/co_khoi_hach.png` | Icon vật phẩm `co_khoi_hach` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 221 | `client/public/assets/items/co_khoi_tan_giap.png` | Icon vật phẩm `co_khoi_tan_giap` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 222 | `client/public/assets/items/hon_nguyen_kim_tuy.png` | Icon vật phẩm `hon_nguyen_kim_tuy` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 223 | `client/public/assets/items/kiem_tan_y.png` | Icon vật phẩm `kiem_tan_y` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 224 | `client/public/assets/items/phu_khoi_hach.png` | Icon vật phẩm `phu_khoi_hach` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 225 | `client/public/assets/items/tan_kiem_y.png` | Icon vật phẩm `tan_kiem_y` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 226 | `client/public/assets/items/manh_tan_bia_kiem_trach.png` | Icon vật phẩm `manh_tan_bia_kiem_trach` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 227 | `client/public/assets/items/bach_ho_sat_cot.png` | Icon vật phẩm `bach_ho_sat_cot` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 228 | `client/public/assets/items/bao_hao_quang.png` | Icon vật phẩm `bao_hao_quang` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 229 | `client/public/assets/items/con_bang_tan_vu.png` | Icon vật phẩm `con_bang_tan_vu` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 230 | `client/public/assets/items/khoen_xich_phong_an.png` | Icon vật phẩm `khoen_xich_phong_an` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 231 | `client/public/assets/items/kiem_pha_an.png` | Icon vật phẩm `kiem_pha_an` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 232 | `client/public/assets/items/manh_hao_quang.png` | Icon vật phẩm `manh_hao_quang` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 233 | `client/public/assets/items/phu_phong_an.png` | Icon vật phẩm `phu_phong_an` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 234 | `client/public/assets/items/tan_anh_phach.png` | Icon vật phẩm `tan_anh_phach` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 235 | `client/public/assets/items/thien_giai_ngoa.png` | Icon vật phẩm `thien_giai_ngoa` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 236 | `client/public/assets/items/thien_mon_boi.png` | Icon vật phẩm `thien_mon_boi` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 237 | `client/public/assets/items/la_kho_hinh_cua.png` | Icon vật phẩm `la_kho_hinh_cua` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 238 | `client/public/assets/items/manh_xich_phong_an.png` | Icon vật phẩm `manh_xich_phong_an` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 239 | `client/public/assets/items/kinh_am_binh_khoa_tran.png` | Icon kinh quyển `kinh_am_binh_khoa_tran` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 240 | `client/public/assets/items/kinh_hao_quang_chieu_the.png` | Icon kinh quyển `kinh_hao_quang_chieu_the` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 241 | `client/public/assets/items/kinh_khoi_loi_ho_phap.png` | Icon kinh quyển `kinh_khoi_loi_ho_phap` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 242 | `client/public/assets/items/kinh_loi_kiep_giang_the.png` | Icon kinh quyển `kinh_loi_kiep_giang_the` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 243 | `client/public/assets/items/kinh_van_kiem_quy_phong.png` | Icon kinh quyển `kinh_van_kiem_quy_phong` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 244 | `client/public/assets/items/kinh_xich_phong_an_toa.png` | Icon kinh quyển `kinh_xich_phong_an_toa` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 245 | `client/public/assets/items/an_dung_nhin.png` | Icon vật phẩm `an_dung_nhin` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 246 | `client/public/assets/items/an_mo_ra.png` | Icon vật phẩm `an_mo_ra` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 247 | `client/public/assets/items/an_phong_tiep.png` | Icon vật phẩm `an_phong_tiep` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
 <!-- AUTO-RA-SOAT-ITEM-ROWS:END -->
 
 > Hàng 2-3 (atlas) chứa toàn bộ khung nhân vật, quái, NPC, vật phẩm (xem 2b). Hàng 4-19 và các hàng từ 28 trở đi chứa biểu tượng vật phẩm và kinh quyển trong thế giới: 69 khớp 69 mặt hàng trong `ITEMS` của `shared/` (gồm 3 đan hộ đạo hàng 87-89, #763, vẽ SAU dữ liệu của Dev D, và 9 phù hàng 90-98, #817, vẽ SAU dữ liệu của Dev G) (mọi vật phẩm đều có icon riêng, không món nào dùng ảnh thay thế) + 12 icon Hàn Vân Lĩnh (hàng 69-80, M7.5 #506) + 6 icon kinh quyển đợt 2 (hàng 81-86, #654, A) vẽ TRƯỚC vật phẩm trong `shared/` + 6 icon kinh quyển Kim / Thổ (hàng 99-104, CT6 lát 1 #1051, A) + 6 icon chiêu dạng mới (hàng 105-110, CT9 lát 1 #1054, A) + 7 icon kinh quyển hệ Mộc/Thủy (hàng 111-117, CT7 #1052, E) + 6 icon kinh quyển Hỏa / Băng / Âm / Lôi / Phong (hàng 118-123, CT8 lát 1, A) và 5 icon kinh quyển Nguyên Anh (hàng 124-128, CT8 lát 2, A) và 5 icon kinh quyển vô sắc (hàng 129-133, CT8 lát 3, A) và 4 icon kinh quyển Kim / Thổ (hàng 134-137, CT17 lát 1, G) và 2 icon kinh quyển Mộc (hàng 138-139, CT17 lát 2, G) và 2 icon kinh quyển Lôi (hàng 140-141, CT15 đợt 2, #1185, D; B vẽ SAU dữ liệu) vẽ TRƯỚC dữ liệu (id chưa có trong `ITEMS` thì vô hại; A / Dev D / Dev E thêm dữ liệu sau).
+
+> **Atlas Hóa Thần (29/11/2026, Dev B; gói tải theo nhu cầu, NGOÀI phạm vi quét `assets/`, `icons/`, `fonts/` ở trên):** `client/public/packs/atlas-hoa_than/atlas.png` + `atlas.json` (gói `atlas:hoa_than` trong `client/public/packs/manifest.json`, kiểm bằng `npm run check:budget`: trần 256 KB mỗi gói, KHÔNG precache). Sinh bằng `gen-assets.mjs` (`drawWolfLord`, `buildHoaThanAtlas`) như atlas chính, CC0 1.0, dòng ghi công ở `CREDITS.md`. Atlas chính GIỮ <= 2048 px cao và không thêm khung quái; khung nào chưa vẽ riêng thì mượn BÍ DANH (không tốn điểm ảnh). Hiện có 10 loài (Lang Vương, Thiên Lang Vương, sáu quái + hai trùm Uy Vân Kinh; mỗi loài 10 khung). **Mỗi chương một gói** (30/11/2026): sáu quái thường + ba trùm Giao Triều Khư (ba loài Giao + ba hồn nước + Giao Hoàng, Long Huyết Giao Vương, Trầm Uyên Lão Giao) nằm ở gói RIÊNG `atlas:luyen_hu` (`client/public/packs/atlas-luyen_hu/`, ~80 KB; bảng `MONSTER_ATLAS_PACKS` ở `client/src/gfx/atlas-overlay.ts`), để người chơi Lang Hoang / Uy Vân không tải hình của bản đồ chưa tới; U Hồn Điện (Hạt tộc: sáu quái thường + hai trùm Hạt, hàm `drawHat`) có gói thứ ba RIÊNG `atlas:hop_the` (`client/public/packs/atlas-hop_the/`, ~81 KB, `maps = ['u_hon_dien']`, 30/11/2026); khung BÍ DANH của các loài này ở atlas chính GIỮ làm hình mượn khi chưa có gói; test `client/src/atlas-hoa-than.test.ts` canh và `client/scripts/check-atlas-hoa-than.mjs` (Chrome thật, ca 2 / 2b / 2c) kiểm đường tải thật.
 >
 > **Ấn kinh quyển (#1303, B):** quyển KHÔNG có dấu vẽ tay trong bảng `BOOKS` (`gen-assets.mjs`) tự có "ấn" 7 x 7 đối xứng sinh tất định từ id (`client/scripts/book-marks.mjs`; luật chống chữ Hán: không nét liền dài từ 4 điểm trở lên), nên quyển mới của G / D / E không phải vẽ tay. `client/scripts/book-marks.test.ts` giữ bất biến cho mọi quyển học được: không hai icon giống hệt, không cùng (bìa, viền, dấu), và hai quyển bìa + viền gần nhau phải khác nhau từ 10 điểm ảnh ở vùng dấu (trùng thì thêm `salt` ở phần tử thứ tư của mục `BOOKS`). Số khung atlas không đổi (mỗi quyển đã có khung).
 
-<!-- AUTO-RA-SOAT-ATLAS-HEADER:START -->### 2b. Khung atlas (tệp 2-3) sau NPC `tran_uy` (D7 #755, E): 518 khung, toàn bộ sinh bằng `gen-assets.mjs`<!-- AUTO-RA-SOAT-ATLAS-HEADER:END -->
+<!-- AUTO-RA-SOAT-ATLAS-HEADER:START -->### 2b. Khung atlas (tệp 2-3) sau NPC `tran_uy` (D7 #755, E): 1162 khung, toàn bộ sinh bằng `gen-assets.mjs`<!-- AUTO-RA-SOAT-ATLAS-HEADER:END -->
 
 | Nhóm khung | Số khung | Nội dung |
 |---|:---:|---|
@@ -210,7 +292,7 @@
 | `robe-*` | 123 | Ba bộ pháp bào `tho_nhung_bao`, `hac_ho_bao`, `xich_lan_bao` (3 x 41 khung như trên) |
 | `mon-*` | 140 | **9 yêu thú x 10 khung** (đứng, đi 0-1, đánh `atk-0..1`, bị đánh `hurt`, gục `die-0..3`): `tho`, `lang`, `ho`, `mang` và **M6 #407** `suong_ho`, `thach_quy`, `doc_thiem`, `hac_giao`, `yeu_vuong` và **M7.5b #506** (B, vẽ TRƯỚC khi loài vào `shared/`) `han_lang` (sói băng), `phong_nha` (chim nanh thép), `cot_tuong` (voi xương), `doc_tuoc` (sẻ độc), `thien_han_vuong` (trùm sư tử băng): **14 loài x 10 khung** (không còn "9 yêu thú x 10") |
 | `npc-*` | 15 | `truong_tran`, `duoc_su`, `tho_ren`, `cao_thi`, `lai_buon`, `thu_mon` và **M6** `tram_truong`, `lai_buon_suong`, `tho_ren_suong` và **#763** `lao_dan` (Mộc Diên, lão đan sư ôm lò đan) và **#817** `lao_phu` (Tô Linh Ấn, lão phù sư giơ dải phù) và **D7 #755** `tran_uy` (trạm úy Hắc Phong, cầm thương) |
-<!-- AUTO-RA-SOAT-ATLAS-ITEM-ROW:START -->| `item-*` | 156 | Biểu tượng vật phẩm trong thế giới (rơi trên đất), một khung cho mỗi icon ở bảng trên |<!-- AUTO-RA-SOAT-ATLAS-ITEM-ROW:END -->
+<!-- AUTO-RA-SOAT-ATLAS-ITEM-ROW:START -->| `item-*` | 236 | Biểu tượng vật phẩm trong thế giới (rơi trên đất), một khung cho mỗi icon ở bảng trên |<!-- AUTO-RA-SOAT-ATLAS-ITEM-ROW:END -->
 | `swordbeam`, `dot` | 1 + 1 | Kiếm khí, chấm nhỏ dùng chung |
 
 Tư thế đánh / bị đánh / gục của yêu thú và nhân vật suy từ khung đi / đứng bằng biến đổi + đổi màu NGAY trong script (không có ảnh ngoài).
@@ -286,7 +368,7 @@ Danh sách HIỆN HÀNH, lấy từ dữ liệu của `shared/` (bản M4 ghi id
 
 | Hạng mục | Kết quả |
 |---|---|
-<!-- AUTO-RA-SOAT-SUMMARY-ROW:START -->| Tệp tĩnh quét (`client/public/assets`, `icons`, `fonts`) | **175 tệp** (3 trong `assets/` + 6 ảnh AI `assets/ai/` (`login_bg.webp` + 5 thẻ bản đồ) + 156 icon + 5 icon PWA + 5 phông), **0 tệp thiếu nguồn / tác giả / giấy phép** |<!-- AUTO-RA-SOAT-SUMMARY-ROW:END -->
+<!-- AUTO-RA-SOAT-SUMMARY-ROW:START -->| Tệp tĩnh quét (`client/public/assets`, `icons`, `fonts`) | **255 tệp** (3 trong `assets/` + 6 ảnh AI `assets/ai/` (`login_bg.webp` + 5 thẻ bản đồ) + 236 icon + 5 icon PWA + 5 phông), **0 tệp thiếu nguồn / tác giả / giấy phép** |<!-- AUTO-RA-SOAT-SUMMARY-ROW:END -->
 | Tài sản bên thứ ba có SHA-256 khớp `CREDITS.md` mục 6 | 5 / 5 (4 tệp `woff2` + `OFL.txt`) |
 | Giấy phép | CC0 1.0 (Tiên Giới tự tạo) cho 39 tệp; SIL OFL 1.1 cho 5 tệp phông (Noto Serif); không có CC-BY mới |
 | Mô-đun đồ hoạ / âm thanh vẽ bằng mã | 7 dòng (mô-đun hoặc nhóm mô-đun) ở 2c, không có tài sản ngoài |
@@ -295,3 +377,90 @@ Danh sách HIỆN HÀNH, lấy từ dữ liệu của `shared/` (bản M4 ghi id
 
 **Việc còn mở (không chặn M6):** (1) rà soát nhãn hiệu thật sự cho tên gọi trước khi phát hành rộng (cần người, mục 3); (2) `docs/screenshots/` và `docs/screenshots/m5-baseline/` không nằm trong phạm vi quét của `check:credits` (không phát hành, mục 2d): nếu sau này ảnh chụp được dùng ngoài tài liệu (cửa hàng ứng dụng, trang giới thiệu) thì cần rà lại.
 
+
+---
+
+## 6. Rà soát hình MƯỢN / TẠM của nội dung chương 5-10 (#1806, 75-B4, lát 1; Dev B, 02/12/2026)
+
+> **Kết luận ngắn:** hàng B1 ở `docs/COT_TRUYEN.md` mục 9 ghi "NPC Chu Bách Lượng + Đồng Lão Thiết và icon vật phẩm Hóa Thần vẫn là ảnh tạm": **cũ**. Hai NPC đó có tranh riêng từ #1465 (commit `6fcddec2`), cả 61 icon chương 5-10 là hình vẽ riêng từng cái. Đo trên `main` (`a34862e9`) thì hình mượn thật sự còn lại chỉ là **hai cặp NPC cùng khuôn đổi màu** (4 người) cộng các **bí danh dự phòng** của quái khi gói atlas chưa tải. Ngân sách còn rộng (bảng 6.5).
+
+### 6.1 Phạm vi và cách đo
+
+- **Chương 5-10 = sáu bản đồ:** `lang_hoang`, `uy_van` (5-6), `trieu_khu` (7), `u_hon_dien` (8), `kiem_trach` (9), `thien_mon_ha` (10).
+- **Quái / trùm:** mọi id `MONSTER_REALM >= 5` (52 loài). **NPC:** mọi `NPCS` có `mapId` thuộc sáu bản đồ trên (34 người). **Icon:** 25 trang bị `ITEMS` có `equip.reqRealm >= 5` + 36 vật phẩm khác (nguyên liệu, mảnh bia, ấn kỷ niệm) vẽ từ `bi_lang_hoang` tới `phu_phong_an` và các `manh_*` / `an_*` / `la_kho_hinh_cua` ở `itemIds` của `gen-assets.mjs` = 61 icon; ngoài ra 19 kinh quyển bậc >= 5 (6 / 4 / 3 / 3 / 3 ở bậc 5-9).
+- **"Mượn" đo bằng bốn phép (đo trên tệp thật trong `client/public/`, không đọc chú thích mã):**
+  1. **Bí danh khung:** khung `mon-<id>-*` / `npc-<id>` ở `atlas.json` chép toạ độ của khung khác (`pushAlias` trong `gen-assets.mjs`).
+  2. **Cùng khuôn, chỉ đổi màu:** hai khung cùng cỡ có DÃY CHỈ SỐ MÀU y hệt (mỗi điểm ảnh gán chỉ số theo thứ tự màu xuất hiện lần đầu; trong suốt là một giá trị riêng): nghĩa là có một song ánh màu, hình không đổi một điểm ảnh nào.
+  3. **Trùng hệt:** băm SHA-256 của điểm ảnh RGBA giống nhau.
+  4. **Icon (24x24):** với mỗi icon, tỉ lệ ô ĐẶC (alpha 255) cùng toạ độ VÀ cùng màu với MỘT icon khác trên số ô đặc của hợp hai icon (lớn nhất trong 235 icon còn lại).
+- **Phép đã bỏ vì cho kết quả sai:** IoU của BÓNG (alpha > 0). Mọi vật liệu cùng vẽ quầng sáng tròn và bóng dưới chân nên `an_phong_tiep`, `manh_xich_phong_an`, `tan_anh_phach` đều ra IoU 1,00 dù nhìn là ba hình khác hẳn (ổ khoá, mắt xích, quả cầu). Phép (4) chỉ tính ô đặc nên không bị quầng ảnh hưởng.
+- **Cách chạy lại:** các số quái / NPC / icon ở 6.2-6.4 đo bằng các script dùng một lần (không commit: đọc `atlas.json`, `packs/atlas-*/atlas.json`, `items/*.png` rồi áp bốn phép trên); lô 1 của lát 2 (PR #1808) đưa MỘT ca canh bằng vitest (`client/src/npc-khong-cung-khuon.test.ts`: không hai khung `npc-*` cùng dãy chỉ số màu, theo kiểu cái thang với danh sách nhóm cũ đã biết; có đột biến) để số đo này không mục. Số ngân sách (6.5) lấy từ `npm run build -w client && npm run check:budget`.
+
+### 6.2 Quái và trùm (52 loài): 0 hình mượn vĩnh viễn
+
+| Nhóm | Loài | Tranh riêng ở | Ghi chú |
+|---|:---:|---|---|
+| Sáu sói Lang Hoang (`da_lang`, `hac_phong_lang`, `huyet_nguyet_lang`, `xich_diem_lang`, `thuong_nguyet_lang`, `ngan_nguyet_lang`) | 6 | atlas chính (`mon-<id>-0..`) | #1579 |
+| Chương 5-6 (`atlas:hoa_than`) | 10 | gói, đủ 10 khung mỗi loài | #1600, #1604 |
+| Chương 7 Triều Khư (`atlas:luyen_hu`) | 9 | gói | |
+| Chương 8 U Hồn Điện (`atlas:hop_the`) | 8 | gói | |
+| Chương 9 Kiếm Trạch (`atlas:dai_thua`) | 10 | gói | |
+| Chương 10 Thiên Môn Hạ (`atlas:do_kiep`) | 9 | gói | |
+| **Cộng** | **52** | | không loài nào thiếu khung; không cặp nào cùng khuôn đổi màu |
+
+Kiểm: mỗi gói có đủ khung của mọi loài trong `kinds` (46 loài, 10 khung mỗi loài, `mon-<id>` là bí danh của `-0`); sáu sói có `mon-<id>-0` ở atlas chính.
+
+**Hình mượn dự phòng (đây là thiết kế, A đã đồng ý ở B1):** atlas chính giữ 46 loài × 9 tên khung bí danh = 414 khung trỏ tới khung quái cũ, CHỈ hiện khi gói chưa tải xong / mạng lỗi / APK; gói về thì sprite đổi sang khung riêng. Loài → khung đang mượn:
+
+- **Hóa Thần (10):** `lang_vuong` → `han_lang`; `thien_lang_vuong` → `thien_han_vuong`; `luyen_huyet_de_tu` → `cot_tuong`; `nga_quy` → `suong_ho`; `cuong_thi` → `thach_quy`; `huyet_mi` → `doc_tuoc`; `huyet_anh` → `phong_nha`; `huyet_sat_chan_truyen` → `doc_thiem`; `huyet_hai_lao_ma` → `hac_giao`; `huyet_ma_ho_phap` → `thien_han_vuong`.
+- **Luyện Hư (9):** `han_giao_au` → `thanh_xa`; `nich_hon` → `suong_ho`; `hai_u_linh` → `phong_nha`; `thuy_thi` → `cot_tuong`; `huyen_bang_giao`, `tram_uyen_lao_giao`, `long_huyet_giao_vuong` → `hac_giao`; `han_giao_ho_ve` → `thach_quy`; `giao_hoang` → `thien_han_vuong`.
+- **Hợp Thể (8):** `sa_hat` → `doc_thiem`; `me_hat_ve` → `han_lang`; `thiet_giap_hat` → `thach_quy`; `huyet_vi_hat`, `thien_doc_hat` → `doc_tuoc`; `cuu_tiet_hat` → `cot_tuong`; `tu_sa_hat_vuong` → `hac_giao`; `hat_hoang_thu_lang` → `thien_han_vuong`.
+- **Đại Thừa (10):** `am_binh` → `nga_quy`; `co_chien_khoi_binh` → `han_lang`; `kiem_linh` → `phong_nha`; `thiet_giap_am_binh` → `thach_quy`; `am_tuong` → `cuong_thi`; `co_chien_khoi_loi`, `co_chien_khoi_tuong` → `cot_tuong`; `doan_thien_chien_hon` → `yeu_vuong`; `van_kiem_oan_hon` → `hac_giao`; `ngu_to_tan_tran` → `thien_han_vuong`.
+- **Độ Kiếp (9):** `tan_anh_am_binh` → `nga_quy`; `tan_anh_giao` → `han_giao_au`; `tan_anh_lang` → `hac_phong_lang`; `hao_quang_linh`, `tan_bang_lao_to` → `phong_nha`; `xich_anh_thu` → `thach_quy`; `tan_anh_hat` → `huyet_vi_hat`; `ho_hoang_tan_hon` → `ho`; `tan_hon_yeu_hoang` → `thien_han_vuong`.
+
+**Thiết kế cố ý, không tính là mượn:** bốn "tàn ảnh" Độ Kiếp (`tan_anh_am_binh`, `tan_anh_giao`, `tan_anh_lang`, `tan_anh_hat`) dựng từ khung quái nguồn nhuộm xám băng (`gen-assets.mjs`, mô tả ở khối `drawMonsterFrame(src)`): là bóng của quái cũ còn đứng dưới cửa trời.
+
+**Chú thích cũ trong mã (không đổi hành vi, dọn ở lô sau):** `gen-assets.mjs` ở khối bí danh còn ghi "CHƯA có ảnh riêng" cho ba trùm Thiên Môn Hạ và bốn trùm Kiếm Trạch; cả bảy đã có tranh riêng trong `atlas:do_kiep` / `atlas:dai_thua` (bảng trên).
+
+### 6.3 NPC (34 người trên sáu bản đồ): 2 cặp cùng khuôn đổi màu
+
+34 / 34 NPC có khung `npc-<id>` 36x42 ở atlas chính (không ai thiếu khung, không ai dùng thân Wuxia: ba thân gói riêng hiện chỉ là `duoc_su`, `lai_buon`, `lai_buon_suong`, không thuộc chương 5-10). 0 cặp trùng hệt.
+
+| Cặp cùng khuôn (trước #1808; chỉ đổi màu áo / chỏm) | Bản đồ (chương) | Giống nhau | Khác nhau |
+|---|---|---|---|
+| **Ngô Cự** `quan_uy_tuyet_dao` ~ **Lỗ Trọng** `do_uy_uy_van` | `lang_hoang` (5) ~ `uy_van` (6) | mũ sắt, mặt, râu, giáo, dáng áo, đai | áo xanh + chỏm xanh ~ áo đỏ + chỏm đỏ |
+| **Mặc Lão Thiết** `tho_ren_uy_van` ~ **Đoạn Lão Thiết** `tho_ren_tieu_phong_quan` | `uy_van` (6) ~ `kiem_trach` (9) | mũ vành, mặt, râu, búa lớn, dáng áo | áo tím + vàng ~ áo xám |
+
+- **Ngoài phạm vi chương 5-10 (lộ ra khi đo TOÀN BỘ khung `npc-*`, không chỉ 34 người này):** thêm hai nhóm cũ cũng cùng khuôn đổi màu: thợ rèn Âm Sương `tho_ren_suong` ~ Hàn Vân `tho_ren_han` (cùng dáng búa nhỏ, khác màu áo / tóc) và ba lão cầm đèn lồng `thu_mon` ~ `tram_truong` ~ `tram_truong_han`. Không thuộc #1806; lúc đo, ca canh của #1808 ghi chúng vào danh sách đã biết. **Nay đã vẽ lại hết:** thợ rèn ở #1811, ba lão cầm đèn lồng ở #1813; danh sách đã biết rỗng nên ca canh đã bỏ danh sách và đòi 0 nhóm.
+- **Bí danh có chủ ý:** `npc-lao_do_ben_cuoi` dùng khung của `npc-lao_do` (Lão Đò xuất hiện ở Triều Khư và Thiên Môn Hạ, cùng một người). Không tính là mượn.
+- **Đã có tranh riêng (hàng B1 ghi nhầm là còn tạm):** **Chu Bách Lượng** `lai_buon_tuyet_dao` (mũ nỉ rộng vành, lông chim đỏ, gùi hàng) và **Đồng Lão Thiết** `tho_ren_tuyet_dao` (mũ lông trắng, búa nhỏ + kìm kẹp sắt nung); cũng như Hải / Sa / Băng Lão Thiết (mỗi thợ một mũ và một búa khác) và các NPC còn lại: mọi NPC trong 34 đều có hình riêng trừ hai cặp ở bảng trên. Test `client/src/npc-chuong-5-6-sprites.test.ts` canh 12 NPC chương 5-6 nhưng chỉ so băm điểm ảnh, nên TRƯỚC #1808 không test nào canh "hai NPC cùng khuôn" (hai cặp trên qua vì màu khác); từ #1808 `client/src/npc-khong-cung-khuon.test.ts` canh bằng dãy chỉ số màu trên cả atlas.
+- **Chú thích cũ trong dữ liệu (lúc đo):** `shared/src/npcs.ts` ghi "Ảnh TẠM (B vẽ riêng sau)" ở tám chỗ (Đồng Lão Thiết, Ngô Cự / Chu Bách Lượng / Đỗ Thập Tam Nương, Đoan Mộc Thu / Lạc Thanh Sơn, cả trạm Uy Vân Kinh, Mặc / Hải / Sa / Đoạn Lão Thiết) dù đã có tranh riêng. **Đã sửa ở #1809** (A, PR `shared/` riêng chỉ đổi dòng `//`).
+
+### 6.4 Icon vật phẩm (61 icon + 19 kinh quyển): 0 hình mượn
+
+- **236 / 236** `ITEMS` có tệp `client/public/assets/items/<id>.png` 24x24 (A đã đếm 0 thiếu; đo lại: khớp).
+- **Trùng hệt (cả 236 icon):** đúng 2 cặp, đều là phù nghề nhỏ #817 ngoài phạm vi chương 5-10: `phu_hoa_dan` = `phu_hoa_cuonghuyet` (cùng hệ Hỏa, bậc 1) và `phu_kim_phicham` = `phu_kim_toagia` (cùng hệ Kim, bậc 2); do thiết kế "hệ + số chấm = bậc" của lát 2 nghề nhỏ, không làm gì.
+- **61 icon chương 5-10:** không có cặp trùng hệt, không có cặp cùng khuôn đổi màu. Phép (4): lớn nhất 0,15 (`tan_anh_phach` với `kinh_tam_kiem_vo_hinh`), trung vị 0,03; không icon nào đạt 0,30. Xem bằng mắt cả 61 icon phóng 5 lần: mỗi cái một hình khác (kiếm / bào / phù / hài / ngọc bội mỗi bậc có dáng riêng, nguyên liệu mỗi loại một vật thể).
+- **19 kinh quyển bậc >= 5:** dùng chung khuôn sách theo hệ (thiết kế, bìa + dấu riêng từng quyển); 0 trùng hệt trong cả 106 quyển.
+- **Đính chính (02/12, sau khi đếm lại nhãn trong `gen-assets.mjs`):** có **18 icon** mang nhãn `ẢNH TẠM` ở nhánh vẽ (bản đầu của mục này chỉ kể ba): Hóa Thần `hon_tinh_thien_lang`, `manh_so_tran`, `huyet_tinh_boi`; chương 9 `manh_tan_bia_kiem_trach`, `tan_kiem_y`, `co_khoi_tan_giap`, `co_khoi_hach`, `hon_nguyen_kim_tuy`, `am_binh_lenh`; chương 10 `kiem_pha_an`, `bao_hao_quang`, `tan_anh_phach`, `khoen_xich_phong_an`, `manh_hao_quang`, `con_bang_tan_vu`, `bach_ho_sat_cot`, `manh_xich_phong_an`, `la_kho_hinh_cua`. Nhãn là GHI CHÚ của tác giả đầu (ba mảnh cốt truyện ghi rõ "ảnh TẠM của A, B vẽ lại nếu muốn"), KHÔNG phải kết quả đo: cả 18 đều là hình riêng (phép (4) <= 0,15; xem bảng ảnh phóng to). Việc còn lại là CHẤT LƯỢNG chứ không phải gỡ hình mượn; nhìn bằng mắt, sáu cái đơn giản nhất là ứng viên lô 2: quả cầu xám `tan_anh_phach`, cục trắng `bach_ho_sat_cot`, quả cầu nứt `co_khoi_tan_giap`, và ba mảnh cốt truyện `manh_tan_bia_kiem_trach`, `manh_xich_phong_an`, `la_kho_hinh_cua`. Chú thích "ẢNH TẠM ... B vẽ riêng sau" cho nhóm Lang Hoang (khối "Hóa Thần của Lang Hoang") đã cũ và đã sửa ở #1808: sáu món (Kiếm Nanh Trăng, Bào Huyết Nguyệt, Phù Hồn Thiên Lang, Huyết Ảnh Ngoa, Cốt Lang Vương, Nanh Nguyệt) có hình riêng từ 29/11 (test `icon-hoa-than-sprites.test.ts`). **Cập nhật lô 2 (#1806, 02/12):** năm icon (`tan_anh_phach`, `bach_ho_sat_cot`, `co_khoi_tan_giap`, `manh_xich_phong_an`, `la_kho_hinh_cua`) đã vẽ lại và gỡ nhãn; `manh_tan_bia_kiem_trach` GIỮ NGUYÊN (phiến bia gãy chéo + dòng khắc bị đục đã đọc rõ vật thể); còn **13** icon mang nhãn `ẢNH TẠM` (đếm bằng `grep -c`: 14 dòng nhãn, `huyet_tinh_boi` có hai dòng).
+
+### 6.5 Ngân sách còn lại (đo `npm run build -w client && npm run check:budget`, `main` `a34862e9`)
+
+| Chỉ số | Hiện tại | Trần | Còn |
+|---|---:|---:|---:|
+| JS khởi động (gzip) `index-*.js` | 195,95 KB | 220 KB | 24,05 KB |
+| Tổng JS (5 tệp, gzip) | 538,51 KB | 560 KB | **21,49 KB (sát trần)** |
+| Chunk UI nạp lười | 15,23 KB | 17 KB | 1,77 KB |
+| Atlas + tileset (`atlas.png` + `.json` + tileset) | 525,41 KB | 1024 KB | 498,59 KB |
+| Chiều cao `atlas.png` (1024 x 1264) | 1264 px | 2048 px | 784 px |
+| VRAM ca xấu nhất bậc `low` | 35,07 MB | 48 MB | 12,93 MB |
+| Gói `atlas:hoa_than` / `luyen_hu` / `hop_the` / `dai_thua` / `do_kiep` | 43,60 / 52,94 / 52,87 / 68,12 / 75,91 KB | 256 KB mỗi gói | 212,40 / 203,06 / 203,13 / 187,88 / 180,09 KB |
+
+Hệ quả cho lát 2: thay NPC (khung 36x42 giữ nguyên) và icon (24x24, tệp `items/<id>.png` + khung `item-<id>` cùng cỡ) KHÔNG làm đổi cỡ khung nên atlas, gói và VRAM gần như không đổi; ràng buộc thật là **tổng JS còn 21,49 KB**: mọi lô vẽ bằng mã trong `gen-assets.mjs` KHÔNG đi vào gói JS (script chạy lúc sinh), nên không ăn khoản này.
+
+### 6.6 Lát 2: tiến độ và việc còn lại (cập nhật 02/12 sau #1808; A chốt thứ tự)
+
+1. **Lô 1 (NPC): XONG ở #1808** (`main` `73f30538`): **Lỗ Trọng** (mũ giáp sơn đỏ thẫm + kích lưỡi liềm) và **Đoạn Lão Thiết** (đầu trọc bịt mắt, tạp dề da, kiếm gãy nung đỏ trên đe) khác hẳn Ngô Cự và Mặc Lão Thiết; ca canh `client/src/npc-khong-cung-khuon.test.ts` quét cả atlas theo kiểu cái thang (danh sách `KNOWN_SAME_SHAPE` ghi hai nhóm cũ ở 6.3, bí danh `lao_do_ben_cuoi` tự được bỏ vì cùng toạ độ), năm đột biến đỏ.
+2. **Lô 3 (NPC cũ, LÀM TRƯỚC lô 2 vì là NPC ở các bản đồ người chơi đang thấy):** vẽ lại hai nhóm cùng khuôn ở 6.3, mỗi nhóm một PR nhỏ, xoá nhóm đó khỏi `KNOWN_SAME_SHAPE`: (a) `tho_ren_suong` ~ `tho_ren_han`; (b) `thu_mon` ~ `tram_truong` ~ `tram_truong_han`.
+3. **Lô 2 (icon): XONG ở PR của #1806 lô 2:** năm trong sáu icon vẽ lại (`tan_anh_phach` thành hạt phách để lại hai tàn ảnh; `bach_ho_sat_cot` thành xương vai hổ cong có khớp + tia sát khí; `co_khoi_tan_giap` thành mảnh giáp ngực có đinh tán + vết nứt; `manh_xich_phong_an` thành hai mắt xích lồng nhau gãy hở + sương băng; `la_kho_hinh_cua` thành lá khô có nét cửa vòm + then đỏ), 24x24, ca canh `client/src/icon-chuong-9-10-sprites.test.ts`; `manh_tan_bia_kiem_trach` giữ nguyên; 12 icon còn lại chỉ vẽ lại nếu A muốn.
+4. **Chú thích cũ:** ở `gen-assets.mjs` đã dọn ở #1808 (đầu ra sinh tài sản giống hệt); ở `shared/src/npcs.ts` do A sửa ở PR `shared/` riêng #1809 (chỉ dòng `//`).

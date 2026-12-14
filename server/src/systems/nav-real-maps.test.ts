@@ -14,6 +14,7 @@ import {
 import { addPlayer, makeWorld } from "./test-helpers";
 import {
   BOSS_SPAWN_MARGIN,
+  BOSS_STRICT_TRIES,
   bossSpawnOk,
   placeMonster,
   spawnMonster,
@@ -43,23 +44,70 @@ const BOSS_SITES: Array<{ map: GameMap; def: MonsterKind }> = [...MAPS, ...DUNGE
 );
 
 describe("chỗ sinh trùm trên bản đồ thật", () => {
-  it("có trùm ở bốn bản đồ thường (không bỏ sót bản đồ nào khi dữ liệu đổi)", () => {
+  it("có trùm ở các bản đồ thường đã có trùm (không bỏ sót bản đồ nào khi dữ liệu đổi): Lang Hoang có hai trùm (D1 #1466 lát B), Uy Vân Kinh có hai trùm (lát E chương 6), Triều Khư ba trùm (#1663 lát 7-A3), U Hồn Điện hai trùm (lát 8-A3), Kiếm Trạch bốn trùm (#1703 lát 9-D)", () => {
     expect(BOSS_SITES.map((s) => `${s.map.def.id}:${s.def.id}`).sort()).toEqual(
-      ["am_suong:hac_giao", "hac_phong:mang", "han_van:thien_han_vuong", "lac_ha:mang"].sort(),
+      [
+        "am_suong:hac_giao",
+        "hac_phong:mang",
+        "han_van:thien_han_vuong",
+        "lac_ha:mang",
+        "kiem_trach:co_chien_khoi_tuong",
+        "kiem_trach:doan_thien_chien_hon",
+        "kiem_trach:ngu_to_tan_tran",
+        "kiem_trach:van_kiem_oan_hon",
+        "lang_hoang:lang_vuong",
+        "lang_hoang:thien_lang_vuong",
+        "trieu_khu:giao_hoang",
+        "trieu_khu:long_huyet_giao_vuong",
+        "trieu_khu:tram_uyen_lao_giao",
+        "u_hon_dien:hat_hoang_thu_lang",
+        "thien_mon_ha:ho_hoang_tan_hon",
+        "thien_mon_ha:tan_bang_lao_to",
+        "thien_mon_ha:tan_hon_yeu_hoang",
+        "u_hon_dien:tu_sa_hat_vuong",
+        "uy_van:huyet_hai_lao_ma",
+        "uy_van:huyet_ma_ho_phap",
+      ].sort(),
     );
   });
 
   for (const { map, def } of BOSS_SITES) {
     it(`${map.def.id} / ${def.id}: 40 lần sinh đều ra, đều rộng (cách ô chặn >= bán kính + ${BOSS_SPAWN_MARGIN} px) và nằm trong vùng chính`, () => {
-      for (let i = 0; i < 40; i++) {
-        const { w } = makeWorld(map);
-        spawnMonster(w, def);
-        const bosses = [...w.state.monsters.values()].filter((m) => m.kind === def.id);
-        expect(bosses.length, `lần ${i}: trùm phải sinh được`).toBe(1);
-        const b = bosses[0];
-        expect(squareFree(map, b.x, b.y, def.radius + BOSS_SPAWN_MARGIN)).toBe(true);
-        expect(inMainRegion(map, def.radius * 0.8, b.x, b.y)).toBe(true);
-        expect(map.dangerAt(b.x, b.y)).toBeGreaterThanOrEqual(def.minDanger);
+      // Hạt giống cố định theo (bản đồ, trùm): đỏ là đỏ thật (trước đây dùng `Math.random` trần: CI main 06cbb364 đỏ ngẫu nhiên ở trieu_khu / giao_hoang)
+      const spy = vi
+        .spyOn(Math, "random")
+        .mockImplementation(lcg((map.def.seed ^ 0x51ed270b ^ def.id.length) >>> 0));
+      try {
+        for (let i = 0; i < 40; i++) {
+          const { w } = makeWorld(map);
+          spawnMonster(w, def);
+          const bosses = [...w.state.monsters.values()].filter((m) => m.kind === def.id);
+          expect(bosses.length, `lần ${i}: trùm phải sinh được`).toBe(1);
+          const b = bosses[0];
+          expect(squareFree(map, b.x, b.y, def.radius + BOSS_SPAWN_MARGIN)).toBe(true);
+          expect(inMainRegion(map, def.radius * 0.8, b.x, b.y)).toBe(true);
+          expect(map.dangerAt(b.x, b.y)).toBeGreaterThanOrEqual(def.minDanger);
+        }
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it(`${map.def.id} / ${def.id}: 3000 lần sinh (hạt giống cố định) KHÔNG lần nào rơi về luật cũ (chỗ chật)`, () => {
+      // Hạt giống 7 làm bản 200 lần thử cũ rơi về luật cũ 6 / 3000 lần ở trieu_khu / giao_hoang (đo 30/11)
+      expect(BOSS_STRICT_TRIES).toBeGreaterThanOrEqual(600);
+      const spy = vi.spyOn(Math, "random").mockImplementation(lcg(7));
+      try {
+        for (let i = 0; i < 3000; i++) {
+          const { w } = makeWorld(map);
+          spawnMonster(w, def);
+          const b = [...w.state.monsters.values()].find((m) => m.kind === def.id);
+          expect(b, `lần ${i}: trùm phải sinh được`).toBeDefined();
+          if (!squareFree(map, b!.x, b!.y, def.radius + BOSS_SPAWN_MARGIN))
+            throw new Error(`lần ${i}: trùm rơi về luật cũ, đặt ở chỗ chật (${b!.x}, ${b!.y})`);
+        }
+      } finally {
+        spy.mockRestore();
       }
     });
 
@@ -100,9 +148,12 @@ describe("chỗ sinh trùm: không có chỗ rộng thì quay về luật cũ (k
 
 describe("trùm đuổi người trên bản đồ thật, đường thẳng bị chặn", () => {
   for (const { map, def } of BOSS_SITES) {
-    it(`${map.def.id} / ${def.id}: 24 cặp (trùm, người) mà đường thẳng bị chặn: trùm tới tầm đánh trong 30 giây, không rút`, () => {
+    it(`${map.def.id} / ${def.id}: 24 cặp (trùm, người) mà đường thẳng bị chặn: trùm tới tầm đánh trong hạn (30 giây, dài hơn cho trùm chậm), không rút`, () => {
       const rnd = lcg(map.def.seed ^ 0x9e3779b9);
       const move = def.radius * 0.8;
+      // Hạn 30 giây cho trùm tốc độ thường (>= 100); trùm CHẬM (Hạt tộc, tốc độ 40-60, "bám chỗ" canh lăng) được hạn dài theo tỉ lệ vì đường vòng quanh vách của bản đồ sa mạc dài ~1.900 px (đo lát 8-A3:
+      // Hạt Hoàng 47 giây ở tốc độ 40). Trùm KẸT thật (không nhích tới, như cỡ 36 ở một chỗ hẹp) vẫn đỏ vì hạn chỉ dài thêm, không vô hạn.
+      const limitMs = Math.round(30_000 * Math.max(1, 100 / def.speed));
       let tried = 0;
       let guard = 0;
       const bad: string[] = [];
@@ -133,7 +184,7 @@ describe("trùm đuổi người trên bản đồ thật, đường thẳng b�
         const reach = def.attackRange + PLAYER_RADIUS;
         let ok = false;
         let evaded = false;
-        for (let t = 0; t < 30_000 && !ok && !evaded; t += 50) {
+        for (let t = 0; t < limitMs && !ok && !evaded; t += 50) {
           w.now += 50;
           tickMonsters(w, 0.05);
           ok = Math.hypot(m.x - p.x, m.y - p.y) <= reach;

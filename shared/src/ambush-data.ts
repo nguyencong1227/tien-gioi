@@ -119,6 +119,13 @@ export const AMBUSH_SCENES: readonly AmbushScene[] = [
     tiers: ["elite"],
     source: "/content/encounters/treo_thuong/ta_dao.yaml#ev.tt_ma_tu",
   },
+  {
+    id: "lac_ha_thanh_xa_lac_dan",
+    text: "Vân Mộng Sơn chiều nặng bóng, một con Thanh Xà rút lui về rừng sâu, sườn còn cắm nửa mũi tên của lính canh. Bị thương nên càng dữ, nó chắn ngay lối ngươi đi, vảy xanh lấp lánh, đuôi quật vỡ đá, gầm trầm không chịu tránh.",
+    mapIds: ["lac_ha"],
+    tiers: ["leader"],
+    source: "/content/encounters/bien_co/the_cuc.yaml#ev.bc_tt_thu_lac_dan",
+  },
   // === HẮC PHONG (Hắc Phong Cốc): hẻm núi, ải băng, bãi tha ma — Trúc Cơ / Kim Đan ===
   {
     id: "hac_phong_ai_bang_thu_phi",
@@ -311,12 +318,116 @@ export const AMBUSH_SCENES: readonly AmbushScene[] = [
     tiers: ["leader"],
     source: "/content/encounters/hoang_da/chu_o.yaml#ev.chu_o_lanh_tho",
   },
+  // === LANG HOANG (thảo nguyên sói, Tuyết Đao Quan): Hóa Thần (A nhập thay D / E / G đang tắt, #1466 / #1459) ===
+  {
+    id: "lang_hoang_huyet_nguyet_do",
+    text: "Trăng đỏ lên đỉnh Lang Hoang thì một con sói đứng trên mỏm đá trước mặt ngươi, vệt trăng trên trán đỏ như vết dao. Lang tộc gọi nó là Huyết Nguyệt Lang, chỉ ra khi trăng đỏ. Nó đã đánh hơi thấy ngươi.",
+    mapIds: ["lang_hoang"],
+    tiers: ["normal"],
+    source: "/content/encounters/bien_co/the_cuc.yaml#ev.bc_hn_huyet_nguyet_lang",
+  },
+  {
+    id: "lang_hoang_soi_vay_dem",
+    text: "Nửa đêm, quanh ngươi trên Lang Hoang sáng lên hai chục đốm mắt xanh. Bầy sói đã khép vòng. Trên mỏm đá, một con sói đầu đàn to gấp đôi đồng loại, chờ ngươi động trước.",
+    mapIds: ["lang_hoang"],
+    tiers: ["elite"],
+    source: "/content/encounters/bien_co/hoang_da.yaml#ev.bc_hd_soi_vay",
+  },
+  {
+    id: "lang_hoang_lanh_tho_co_chu",
+    text: "Quanh Lang Hoang không một tiếng chim, thú nhỏ cũng tuyệt tích. Dấu vết của một con rất lớn in khắp nơi, mùi tanh còn mới: nơi này có chủ. Đá vụn vương máu khô, xương thú chất thành đống trước một cửa động tối om, hơi thở nặng nề phả ra từ trong đó.",
+    mapIds: ["lang_hoang"],
+    tiers: ["leader"],
+    source: "/content/encounters/hoang_da/chu_o.yaml#ev.chu_o_lanh_tho",
+  },
+  // === UY VÂN KINH (huyết trận, ma vật): Hóa Thần ===
+  {
+    id: "uy_van_xac_chet_day",
+    text: "Ngươi đi ngang một nhà có đám tang. Nửa đêm, ván quan tài bật nắp, rồi một người đàn bà thét thất thanh. Cái xác hôm qua đã đứng giữa sân, móng tay dài ra, mắt trắng dã, đang quay về phía ngươi.",
+    mapIds: ["uy_van"],
+    tiers: ["normal"],
+    source: "/content/encounters/bien_co/thanh_tran.yaml#ev.bc_xac_chet_day",
+  },
+  {
+    id: "uy_van_huyet_te_tran_do",
+    text: 'Mây quanh ngươi bỗng nhuộm đỏ, bốn phía dựng lên tường sáng như máu loãng. Giữa trận, một ma tu cười khàn: "Ba năm chờ được một vật tế có linh căn."',
+    mapIds: ["uy_van"],
+    tiers: ["elite"],
+    source: "/content/encounters/bien_co/duong.yaml#ev.dc_huyet_te_tran",
+  },
+  {
+    id: "uy_van_co_mau_chu_nhan",
+    text: "Ma khí cuồn cuộn quanh Uy Vân Kinh. Một ma tu đang luyện huyết đan, xung quanh la liệt xác thú. Lá cờ máu cắm cạnh lò thêu tên chủ nhân: {ke_dich}.",
+    mapIds: ["uy_van"],
+    tiers: ["leader"],
+    source: "/content/encounters/chung.yaml#ev.ma_tu_ra_tay",
+  },
+  // === TRIỀU KHƯ (bến sông chìm, thuyền ma, giao): Luyện Hư (A nhập thay D / E / G, #1663 lát chặn đường; `docs/KICH_BAN_CHUONG_7_8.md` mục 5). Hai cảnh phủ ba mức: cảnh thứ hai dùng chung cho tinh anh và cầm đầu. ===
+  {
+    id: "trieu_khu_thuyen_ma_cap_ben",
+    text: "Đêm sương, một con thuyền buồm đen cập bãi Triều Khư, không nghe tiếng mái chèo, đèn trên cột cháy xanh. Một bóng người áo còn nhỏ nước đứng ở mũi thuyền, vẫy ngươi lên: thuyền sắp nhổ neo về cố hương. Mặt hắn chỉ còn hai hốc mắt đầy nước.",
+    mapIds: ["trieu_khu"],
+    tiers: ["normal"],
+    source: "/content/encounters/hoang_da/hai_dao.yaml#ev.hd_dao_thuyen_ma",
+  },
+  {
+    id: "trieu_khu_giu_nguoi_doi_chuoc",
+    text: "Trên bãi đá nhỏ ở Triều Khư, kẻ canh bến trói một thương nhân vào cột buồm gãy, đòi thương hội mang tiền chuộc tới trước khi triều lên. Triều mà lên, nước ngập tới cổ. Ngươi vừa đi ngang thì bọn chúng quay lại, tay đã đặt lên chuôi đao.",
+    mapIds: ["trieu_khu"],
+    tiers: ["elite", "leader"],
+    source: "/content/encounters/hoang_da/hai_dao.yaml#ev.hd_dao_hai_tac_giu_nguoi",
+  },
+  // === U HỒN ĐIỆN (sa mạc Hạt tộc, trạm Vọng Quan): Hợp Thể ===
+  {
+    id: "u_hon_dien_nguoi_dao_mo_bi_truy",
+    text: 'Giữa đồi cát ở U Hồn Điện có cái hố sập mới toanh, một người thò nửa thân lên, cát lấp tới ngực, tay nắm chặt mảnh da dê vẽ đường nét chi chít. Hắn xưng nghề đào mộ: "Kéo ta lên, mảnh này chia đôi, ta thề." Cát quanh hố bỗng rung lên: thứ gì đó đã đánh hơi thấy cả hai người.',
+    mapIds: ["u_hon_dien"],
+    tiers: ["normal"],
+    source: "/content/encounters/hoang_da/hoang_mac.yaml#ev.hd_mac_nguoi_dao_mo",
+  },
+  {
+    id: "u_hon_dien_phan_do_cho_chet",
+    text: 'Bên cột đá giữa cát ở U Hồn Điện, một kẻ tóc bết máu ngồi chờ, phản đồ bị tông môn treo thưởng khắp nơi. Hắn chìa cổ ra: "Đằng nào cũng chết. Để người lạ lĩnh thưởng còn hơn để sư huynh ta lĩnh." Ngươi chưa kịp đáp thì hắn cười: "Khoan. Nghĩ lại thì chết một mình buồn quá."',
+    mapIds: ["u_hon_dien"],
+    tiers: ["elite", "leader"],
+    source: "/content/encounters/hoang_da/hoang_mac.yaml#ev.hd_mac_phan_do_cho_chet",
+  },
+  // === KIẾM TRẠCH (chiến trường kiếm gãy, khôi lỗi và âm binh): Đại Thừa (A nhập thay D / E / G, #1703 lát 9-E) ===
+  {
+    id: "kiem_trach_cam_che_vong_cot",
+    text: "Giữa bãi kiếm gãy ở Kiếm Trạch có một vòng cột đá, khoảng không giữa các cột gợn như mặt nước: cấm chế cổ của chiến trường vẫn còn sống. Ngay cửa vòng, một người đồng rêu kín vai chìa bàn tay ra, như đòi lệnh bài. Ngươi chưa kịp đáp thì gió lùa qua rừng kiếm cắm trong đất, từng thanh rung lên, và những bóng lính xám dưới chân cột bắt đầu đứng dậy.",
+    mapIds: ["kiem_trach"],
+    tiers: ["normal", "elite"],
+    source: "/content/encounters/hoang_da/khoi_loi.yaml#ev.khoi_loi_cam_che_co",
+  },
+  {
+    id: "kiem_trach_khe_nut_duoi_troi",
+    text: "Giữa trời quang trên Kiếm Trạch nứt một khe dài như vết dao, rỉ xuống thứ linh khí lạnh và trong, đậm gấp mười linh mạch. Một kẻ áo đen đã bày trận chiếm chỗ ngay dưới khe, thấy ngươi bước tới liền đặt tay lên chuôi kiếm.",
+    mapIds: ["kiem_trach"],
+    tiers: ["leader"],
+    source: "/content/encounters/hoang_da/cam_dia.yaml#ev.hd_cd_khe_nut_troi",
+  },
+  // === THIÊN MÔN HẠ (dưới chân cửa trời, tàn ảnh và xích phong ấn): Độ Kiếp (A nhập thay D / E / G, #1703 lát 10-F) ===
+  {
+    id: "thien_mon_ha_dem_nam_bi_vay",
+    text: "Dưới bậc thang Vọng Thiên Đài ở Thiên Môn Hạ, một lão nhân gầy nhặt từng hạt sỏi bỏ vào bát gỗ, miệng lẩm nhẩm đếm năm. Lão bảo đã đếm bốn trăm năm, đếm hết bậc thang này sẽ biết phong ấn Thiên Môn còn giữ được mấy năm. Ngươi chưa kịp hỏi thì những cái bóng xám trườn lên từ sương băng, vây quanh lão rồi vây luôn cả ngươi.",
+    mapIds: ["thien_mon_ha"],
+    tiers: ["normal", "elite"],
+    source: "/content/encounters/hoang_da/hoang_mac.yaml#ev.hd_mac_nguoi_dem_cat",
+  },
+  {
+    id: "thien_mon_ha_giao_bi_xich",
+    text: 'Dưới chân cửa trời ở Thiên Môn Hạ, dây xích phong ấn buông xuống băng trắng, và một bóng giao khổng lồ nằm quấn trong đó, mỗi lần xích động, vảy nó rụng thành những hạt băng lam. Một kẻ áo xám đứng canh bên xích, cười: "Xích này giữ nó, hay giữ cả ngươi?" Ngươi chưa kịp đáp thì mắt con giao mở ra, và dây xích trên người nó lần lượt tuột khỏi các mắt khoá.',
+    mapIds: ["thien_mon_ha"],
+    tiers: ["leader"],
+    source: "/content/encounters/hoang_da/ho_nuoc.yaml#ev.hd_ho_giao_nhan_bi_xich",
+  },
 ];
 /**
  * Bảng kẻ chặn đường thật (CD5b #1065; A nhập vì D / E / G chưa kịp, chọn từ THỰC ĐƠN do `server/src/balance/chan-duong.ts` đo: người chơi đúng bậc `minStep` mặc đồ tốt nhất chỉ đánh thường, thắng
  * >= 90% (thường) / 80% (tinh anh) / 60% (cầm đầu); thiết kế `docs/THIET_KE_CHAN_DUONG.md` mục 9). Mọi bầy đều YẾU hơn trần cấp `AMBUSH_FOE_LEVEL_CAP` (bị hạ = chết thật, mục 53) và khoảng `minStep..maxStep`
  * hẹp (`payRewards` chưa giảm tu vi theo chênh bậc). Tinh anh Kim Đan / Nguyên Anh dùng loài cấp THẤP (`lang`, `ho`) vì loài cùng cấp tinh anh không đạt 80% ở bậc nào (Thạch Quy tinh anh đạt từ bậc 16 nhưng một trận ~99 giây thật, sát hạn 120 giây: bỏ); kẻ cầm đầu là Xích Mãng (`mang`, trùm
- * duy nhất đạt 60% một mình, từ bậc 11). Lạc Hà chưa có cảnh cầm đầu nên chưa có bầy cầm đầu. CHỌN LOÀI THEO CẢNH: văn mẫu (bản đồ, mức) chọn theo `mapIds` + `tiers`, không ghép theo loài nên đôi chỗ loài
+ * duy nhất đạt 60% một mình, từ bậc 11); Thanh Xà (`thanh_xa`, trùm CẦM ĐƯỜNG nhỏ của bãi Luyện Khí, chặn người chơi bậc 7-9, đo lại cân bằng CD5 #1065). CHỌN LOÀI THEO CẢNH: văn mẫu (bản đồ, mức) chọn theo `mapIds` + `tiers`, không ghép theo loài nên đôi chỗ loài
  * không khớp chữ trong cảnh (B nhắc ở review #1240): D / E tinh chỉnh ghép loài - cảnh sau, miễn qua `ambushViolations` + `chan-duong.test.ts`.
  */
 export const AMBUSH_FOES: readonly AmbushFoeGroup[] = [
@@ -383,6 +494,15 @@ export const AMBUSH_FOES: readonly AmbushFoeGroup[] = [
     maxStep: 11,
     tier: "elite",
     foes: [{ kind: "lang", count: 2 }],
+  },
+  {
+    id: "lac_ha_thanh_xa_chan_loi",
+    name: "Thanh Xà Chắn Đường",
+    mapId: "lac_ha",
+    minStep: 7,
+    maxStep: 9,
+    tier: "leader",
+    foes: [{ kind: "thanh_xa", count: 1 }],
   },
   // === HẮC PHONG (Hắc Phong Cốc): Trúc Cơ / Kim Đan ===
   {
@@ -539,6 +659,237 @@ export const AMBUSH_FOES: readonly AmbushFoeGroup[] = [
     maxStep: 18,
     tier: "leader",
     foes: [{ kind: "mang", count: 1 }],
+  },
+  // === HÓA THẦN (bậc 19-21; trần cấp 21): A đo bằng `chan-duong.ts` ở bậc 19 (ca khó nhất). Loài Hóa Thần cùng cấp thắng được khi ĐƠN LẺ hoặc đôi Dã Lang (thường >= 90%), nhưng tinh anh (nhân chỉ số)
+  // và bầy 2 con Hắc Phong / Huyết Nguyệt thua 0%: tinh anh dùng loài cấp THẤP như Kim Đan / Nguyên Anh (`lang`, `ho`, tiền lệ Hàn Vân), kẻ cầm đầu là Hắc Giao (cấp 18, trùm duy nhất dưới trần 21 ngoài
+  // Thiên Hàn Vương thua 0%), ngược lại Lang Vương / Hộ Pháp cấp 22 / 24 vượt trần nên KHÔNG dùng. Cảnh và loài ghép lỏng như các bản đồ trước (D / E tinh chỉnh sau). ===
+  // === LANG HOANG ===
+  {
+    id: "lang_hoang_huyet_nguyet_le",
+    name: "Huyết Nguyệt Lang Lẻ Bầy",
+    mapId: "lang_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "huyet_nguyet_lang", count: 1 }],
+  },
+  {
+    id: "lang_hoang_da_lang_doi",
+    name: "Đôi Dã Lang Đói",
+    mapId: "lang_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "da_lang", count: 2 }],
+  },
+  {
+    id: "lang_hoang_soi_vay",
+    name: "Bầy Sói Vây Đêm",
+    mapId: "lang_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "elite",
+    foes: [{ kind: "lang", count: 3 }],
+  },
+  {
+    id: "lang_hoang_yeu_vuong",
+    name: "Hắc Giao Lạc Thảo Nguyên",
+    mapId: "lang_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "leader",
+    foes: [{ kind: "hac_giao", count: 1 }],
+  },
+  // === UY VÂN KINH ===
+  {
+    id: "uy_van_cuong_thi_le",
+    name: "Cương Thi Dậy Giữa Sân",
+    mapId: "uy_van",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "cuong_thi", count: 1 }],
+  },
+  {
+    id: "uy_van_de_tu_doi",
+    name: "Đôi Đệ Tử Luyện Huyết",
+    mapId: "uy_van",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "luyen_huyet_de_tu", count: 2 }],
+  },
+  {
+    id: "uy_van_ho_te_mau",
+    name: "Đôi Hổ Bị Tế Máu",
+    mapId: "uy_van",
+    minStep: 19,
+    maxStep: 21,
+    tier: "elite",
+    foes: [{ kind: "ho", count: 2 }],
+  },
+  {
+    id: "uy_van_yeu_vuong",
+    name: "Hắc Giao Huyết Trận",
+    mapId: "uy_van",
+    minStep: 19,
+    maxStep: 21,
+    tier: "leader",
+    foes: [{ kind: "hac_giao", count: 1 }],
+  },
+  // === LUYỆN HƯ (bậc 22-24; trần cấp 24) và HỢP THỂ (bậc 25-27; trần cấp 27): A đo bằng `chan-duong.ts` ở bậc đầu của cảnh giới (bậc 22 / 25, ca khó nhất). Tinh anh nhân chỉ số nên loài cấp sát
+  // trần thường THUA 0 % (ở bậc 22: Hàn Giao Ấu, Nịch Hồn, Huyết Mị...; ở bậc 25: Sa Hạt, Huyết Mị, Huyết Sát Chân Truyền...), và luật cũ (`ambush-data.test.ts`) bắt tinh anh từ Kim Đan dùng loài cấp <= 7:
+  // chọn Hôi Lang x3 / Hắc Hổ x3 (thắng 100 % ở cả hai bậc, 8 s / 5 s, như tiền lệ Hóa Thần). Chỉ nhận bầy thắng 100 % ở CẢ HAI cách chơi: "biết bỏ chạy" cũng thắng nghĩa là không trận nào tụt khí huyết
+  // dưới 25 %; bầy chỉ thắng "tới cùng" mà bị ép bỏ chạy ở mọi trận (đôi Nịch Hồn, Hàn Giao Ấu tinh anh ở bậc 25) thì bỏ. Kẻ cầm đầu dùng trùm dưới trần: Triều Khư là Hắc Giao (cấp 18, 60 s), U Hồn Điện là
+  // Huyết Hải Lão Ma (cấp 22, 47 s). Trùm của chính hai bản đồ KHÔNG dùng: Trầm Uyên Lão Giao (25), Long Huyết Giao Vương (26) và Giao Hoàng (27) vượt trần 24 của Triều Khư; ở U Hồn Điện (trần 27) Giao Hoàng
+  // không thắng nổi ở bậc 25, Long Huyết Giao Vương 110 s, Trầm Uyên Lão Giao 73 s (ngoài khung 30-70 s), Tử Sa Hạt Vương (28) vượt trần. Cảnh và loài ghép lỏng như các bản đồ trước (D / E tinh chỉnh sau). ===
+  // === TRIỀU KHƯ ===
+  {
+    id: "trieu_khu_nich_hon_len_thuyen",
+    name: "Nịch Hồn Lên Thuyền Ma",
+    mapId: "trieu_khu",
+    minStep: 22,
+    maxStep: 24,
+    tier: "normal",
+    foes: [{ kind: "nich_hon", count: 1 }],
+  },
+  {
+    id: "trieu_khu_hai_u_linh_don_khach",
+    name: "Hải U Linh Đón Khách",
+    mapId: "trieu_khu",
+    minStep: 22,
+    maxStep: 24,
+    tier: "normal",
+    foes: [{ kind: "hai_u_linh", count: 1 }],
+  },
+  {
+    id: "trieu_khu_soi_canh_nguoi_troi",
+    name: "Bầy Hôi Lang Canh Người Bị Trói",
+    mapId: "trieu_khu",
+    minStep: 22,
+    maxStep: 24,
+    tier: "elite",
+    foes: [{ kind: "lang", count: 3 }],
+  },
+  {
+    id: "trieu_khu_giao_chan_ben",
+    name: "Hắc Giao Chắn Bến Triều",
+    mapId: "trieu_khu",
+    minStep: 22,
+    maxStep: 24,
+    tier: "leader",
+    foes: [{ kind: "hac_giao", count: 1 }],
+  },
+  // === U HỒN ĐIỆN ===
+  {
+    id: "u_hon_dien_sa_hat_doi",
+    name: "Đôi Sa Hạt Truy Kẻ Trộm Mộ",
+    mapId: "u_hon_dien",
+    minStep: 25,
+    maxStep: 27,
+    tier: "normal",
+    foes: [{ kind: "sa_hat", count: 2 }],
+  },
+  {
+    id: "u_hon_dien_thiet_giap_gac_mo",
+    name: "Thiết Giáp Hạt Gác Hố Mộ",
+    mapId: "u_hon_dien",
+    minStep: 25,
+    maxStep: 27,
+    tier: "normal",
+    foes: [{ kind: "thiet_giap_hat", count: 1 }],
+  },
+  {
+    id: "u_hon_dien_ho_bam_phan_do",
+    name: "Ba Hổ Bám Theo Phản Đồ",
+    mapId: "u_hon_dien",
+    minStep: 25,
+    maxStep: 27,
+    tier: "elite",
+    foes: [{ kind: "ho", count: 3 }],
+  },
+  {
+    id: "u_hon_dien_lao_ma_cho_chet",
+    name: "Huyết Hải Lão Ma Giữa Cát",
+    mapId: "u_hon_dien",
+    minStep: 25,
+    maxStep: 27,
+    tier: "leader",
+    foes: [{ kind: "huyet_hai_lao_ma", count: 1 }],
+  },
+  // === KIẾM TRẠCH (Đại Thừa, bậc 28-30; đo bằng `chan-duong.ts` ở bậc 28, #1703 lát 9-E) ===
+  {
+    id: "kiem_trach_am_binh_tuan_dem",
+    name: "Hai Âm Binh Tuần Đêm",
+    mapId: "kiem_trach",
+    minStep: 28,
+    maxStep: 30,
+    tier: "normal",
+    foes: [{ kind: "am_binh", count: 2 }],
+  },
+  {
+    id: "kiem_trach_thiet_giap_gac_cot",
+    name: "Thiết Giáp Âm Binh Gác Cột Đá",
+    mapId: "kiem_trach",
+    minStep: 28,
+    maxStep: 30,
+    tier: "normal",
+    foes: [{ kind: "thiet_giap_am_binh", count: 1 }],
+  },
+  {
+    id: "kiem_trach_ho_lac_kiem_mo",
+    name: "Ba Hổ Hoang Lạc Vào Kiếm Mộ",
+    mapId: "kiem_trach",
+    minStep: 28,
+    maxStep: 30,
+    tier: "elite",
+    foes: [{ kind: "ho", count: 3 }],
+  },
+  {
+    id: "kiem_trach_ho_phap_duoi_khe",
+    name: "Huyết Ma Hộ Pháp Bày Trận Dưới Khe",
+    mapId: "kiem_trach",
+    minStep: 28,
+    maxStep: 30,
+    tier: "leader",
+    foes: [{ kind: "huyet_ma_ho_phap", count: 1 }],
+  },
+  // === THIÊN MÔN HẠ (Độ Kiếp, bậc 31-33; đo bằng `chan-duong.ts` ở bậc 31, #1703 lát 10-F) ===
+  {
+    id: "thien_mon_ha_tan_anh_tuan_dem",
+    name: "Hai Tàn Ảnh Âm Binh Dưới Bậc Thang",
+    mapId: "thien_mon_ha",
+    minStep: 31,
+    maxStep: 33,
+    tier: "normal",
+    foes: [{ kind: "tan_anh_am_binh", count: 2 }],
+  },
+  {
+    id: "thien_mon_ha_xich_gac_bac",
+    name: "Xích Ảnh Thủ Gác Bậc Đá",
+    mapId: "thien_mon_ha",
+    minStep: 31,
+    maxStep: 33,
+    tier: "normal",
+    foes: [{ kind: "xich_anh_thu", count: 1 }],
+  },
+  {
+    id: "thien_mon_ha_ho_lac_bang",
+    name: "Ba Hổ Hoang Lạc Vào Băng Trắng",
+    mapId: "thien_mon_ha",
+    minStep: 31,
+    maxStep: 33,
+    tier: "elite",
+    foes: [{ kind: "ho", count: 3 }],
+  },
+  {
+    id: "thien_mon_ha_giao_hoang_duoi_cua",
+    name: "Giao Hoàng Tuột Xích Dưới Cửa Trời",
+    mapId: "thien_mon_ha",
+    minStep: 31,
+    maxStep: 33,
+    tier: "leader",
+    foes: [{ kind: "giao_hoang", count: 1 }],
   },
 ];
 

@@ -27,6 +27,21 @@ export const BOSS_ADDS_CAP = 6;
  */
 export const BOSS_ARMOR_MAX_MS = 60_000;
 /**
+ * Chiêu HỒI MÁU của trùm (`heal`, #1606; mức "cắt được": đội phải dồn sát thương trong lúc trùm vận công thì chiêu hỏng, không thì trùm lấy lại một phần khí huyết).
+ * Mọi mức nghiêng về người chơi (chết = mất kiếp, trùm không được "hồi vô hạn"); `bossViolations` bắt dữ liệu vượt mức, máy chủ thực thi theo đúng các hằng này.
+ *  - `BOSS_HEAL_MAX_PCT`: một lần hồi tối đa chừng này khí huyết TỐI ĐA của trùm;
+ *  - `BOSS_HEAL_MIN_CHANNEL_MS`: vận công (= `telegraphMs`) tối thiểu: đủ dài để cả đội kịp dồn sát thương cắt (người chơi chậm nhất cũng thấy báo trước);
+ *  - `BOSS_HEAL_MIN_COOLDOWN_MS`: nghỉ tối thiểu giữa hai lần hồi (`cooldownMs`);
+ *  - `BOSS_HEAL_INTERRUPT_MIN_PCT`: sát thương dồn cần để cắt (`interruptPct`, phân số khí huyết tối đa) không được thấp hơn mức này (quá thấp thì một đòn chém lẻ cũng cắt, chiêu vô nghĩa);
+ *    và không được CAO hơn `pct` (cắt phải rẻ hơn lượng trùm sắp hồi, nếu không thì cứ để trùm hồi còn hơn);
+ *  - `BOSS_HEAL_TOTAL_CAP_PCT`: tổng hồi tối đa trong MỘT trận (máy chủ chặn, tính theo khí huyết tối đa), kể cả khi đội không cắt lần nào.
+ */
+export const BOSS_HEAL_MAX_PCT = 0.1;
+export const BOSS_HEAL_MIN_CHANNEL_MS = 3000;
+export const BOSS_HEAL_MIN_COOLDOWN_MS = 20_000;
+export const BOSS_HEAL_INTERRUPT_MIN_PCT = 0.01;
+export const BOSS_HEAL_TOTAL_CAP_PCT = 0.3;
+/**
  * Tốc độ (px/giây) của người chơi CHẬM nhất dùng để kiểm "né được": cảnh giới 0, chưa trang bị (`statsFor`: 150 + 8 x cảnh giới + đồ). Chưa tính hiệu ứng làm chậm.
  * Đổi `statsFor` làm tốc độ cơ bản thấp hơn thì sửa cả hằng này (và chạy lại `bossViolations`).
  */
@@ -50,7 +65,8 @@ export const BOSS_REACT_MS = 400;
  *  - `pull`: kéo người trong vòng `r` vào giữa tối đa `pullPx` rồi nổ bán kính `blastR` (báo trước cả hai vùng);
  *  - `pool`: vũng bán kính `r` để lại `ttlMs`, gây sát thương mỗi `tickMs` (vị trí vũng được báo trước);
  *  - `blink`: trùm dịch chuyển tới điểm đáp rồi nổ bán kính `landR` (báo trước ở điểm đáp);
- *  - `summon` (triệu hồi `count` quái `kind`) và `buff` (giáp: nhận `dmgTakenMult` lần sát thương trong `ms`): không sát thương.
+ *  - `summon` (triệu hồi `count` quái `kind`), `buff` (giáp: nhận `dmgTakenMult` lần sát thương trong `ms`) và `heal` (hồi `pct` khí huyết tối đa sau khi vận công `telegraphMs`,
+ *    BỊ CẮT nếu trong lúc vận công trùm mất >= `interruptPct` khí huyết tối đa; xem `BOSS_HEAL_*`): không sát thương.
  */
 export type BossShape =
   | { t: "circleAt"; at: "target" | "farthest" | "self"; r: number }
@@ -63,11 +79,12 @@ export type BossShape =
   | { t: "pool"; r: number; ttlMs: number; tickMs: number }
   | { t: "blink"; landR: number }
   | { t: "summon"; kind: string; count: number }
-  | { t: "buff"; dmgTakenMult: number; ms: number };
+  | { t: "buff"; dmgTakenMult: number; ms: number }
+  | { t: "heal"; pct: number; interruptPct: number };
 
 /** Hình có gây sát thương (cần báo trước >= `BOSS_MIN_TELEGRAPH_MS`)? */
 export function bossShapeDamages(shape: BossShape): boolean {
-  return shape.t !== "summon" && shape.t !== "buff";
+  return shape.t !== "summon" && shape.t !== "buff" && shape.t !== "heal";
 }
 
 /** Điều kiện chọn chiêu (đều tuỳ chọn; thiếu = không hạn). */
@@ -496,6 +513,1366 @@ export const BOSSES: readonly BossDef[] = [
     ],
     enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
   },
+  {
+    // THANH XÀ (Lạc Hà, trùm CẦM ĐƯỜNG Luyện Khí; CD5 #1065): rắn xanh, trùm NHỎ một giai đoạn, hai chiêu báo trước đầy đủ (né được), KHÔNG triệu hồi con.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/chan-duong.ts` (docs/CAN_BANG.md mục "Chặn đường") — người bậc 7 mặc đồ tốt nhất chỉ đánh thường, thắng >= 60%
+    // và chết <= 5% ở giả định thận trọng (2 đan + đồ đúng bậc). Nếu lệch thì chỉnh `atk` / `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "thanh_xa",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "quat_duoi",
+        name: "Quật đuôi",
+        shape: { t: "cone", r: 140, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 700,
+        cooldownMs: 7000,
+        weight: 3,
+        dmgMult: 1.7,
+        cond: { maxDist: 170 },
+      },
+      {
+        id: "xau_xa",
+        name: "Xà xung lao tới",
+        shape: { t: "charge", len: 300, w: 76 },
+        telegraphMs: 900,
+        recoverMs: 900,
+        cooldownMs: 9000,
+        weight: 2,
+        dmgMult: 2,
+        cond: { minDist: 120 },
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["quat_duoi", "xau_xa"],
+      },
+    ],
+  },
+  {
+    // LANG VƯƠNG (Lang Hoang, trùm NHỎ, D1 #1466 lát B): thủ lĩnh Lang Lĩnh, một giai đoạn, ba chiêu báo trước đầy đủ (né được), KHÔNG triệu hồi. Bãi của đội 2-4 người; đứng trước Thiên Lang Vương.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts` (docs/CAN_BANG.md mục "Trùm nhiều chiêu"); lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "lang_vuong",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "xe_nat",
+        name: "Xé nát",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 7500,
+        weight: 3,
+        dmgMult: 3.4,
+        element: "hoa",
+        cond: { maxDist: 180 },
+      },
+      {
+        id: "lao_toi",
+        name: "Lang Vương lao tới",
+        shape: { t: "charge", len: 360, w: 85 },
+        telegraphMs: 900,
+        recoverMs: 900,
+        cooldownMs: 9500,
+        weight: 2,
+        dmgMult: 3.6,
+        element: "hoa",
+        cond: { minDist: 130 },
+      },
+      {
+        id: "tieng_hu",
+        name: "Tiếng hú Lang Lĩnh",
+        shape: { t: "ring", r0: 60, r: 220 },
+        telegraphMs: 1200,
+        recoverMs: 800,
+        cooldownMs: 13000,
+        weight: 2,
+        dmgMult: 3,
+        element: "phong",
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["xe_nat", "lao_toi", "tieng_hu"],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // THIÊN LANG VƯƠNG (Lang Hoang, trùm chương 5, D1 #1466 lát B): chúa Lang Hoang lẫn Lang Lĩnh. Xé nát (nón) + Phệ nguyệt (lao, chảy máu) + Thiên Lang Khiếu (vành khuyên, choáng ngắn) + Vũng huyết nguyệt;
+    // từ 60 %: Mưa vuốt trăng (năm vòng rơi lần lượt cách nhau đúng thời gian báo trước); từ 35 %: gọi hai Ngân Nguyệt Lang (quái con không rơi đồ / tu vi), nhanh và mạnh hơn. Cuồng nộ sau 5 phút. Bãi của đội 3-4 người (KHUNG mục 4.1: máu 221.030).
+    // Chiêu "Yêu huyết tái sinh" (hồi máu) của nguồn: hình `heal` "cắt được" (#1606; từ 60 %, vận công 3 giây, hồi 6 %, đội dồn >= 4 % khí huyết tối đa trong lúc vận thì CẮT).
+    kind: "thien_lang_vuong",
+    maxAdds: 2,
+    abilities: [
+      {
+        id: "xe_nat",
+        name: "Xé nát",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 7000,
+        weight: 3,
+        dmgMult: 3.5,
+        element: "phong",
+        cond: { maxDist: 190 },
+      },
+      {
+        id: "phe_nguyet",
+        name: "Phệ nguyệt",
+        shape: { t: "charge", len: 420, w: 90 },
+        telegraphMs: 900,
+        recoverMs: 900,
+        cooldownMs: 9500,
+        weight: 2,
+        dmgMult: 3.8,
+        element: "phong",
+        effect: { status: "bleed", ms: 4000, ratio: 0.06, chance: 0.6 },
+        cond: { minDist: 140 },
+      },
+      {
+        id: "lang_khieu",
+        name: "Thiên Lang Khiếu",
+        shape: { t: "ring", r0: 70, r: 250 },
+        telegraphMs: 1200,
+        recoverMs: 800,
+        cooldownMs: 14000,
+        weight: 2,
+        dmgMult: 3.2,
+        element: "phong",
+        effect: { status: "stun", ms: 600, ratio: 0, chance: 1 },
+      },
+      {
+        id: "vung_huyet",
+        name: "Vũng huyết nguyệt",
+        shape: { t: "pool", r: 70, ttlMs: 6000, tickMs: 1000 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 12000,
+        weight: 2,
+        dmgMult: 0.8,
+        element: "hoa",
+        effect: { status: "bleed", ms: 3000, ratio: 0.05, chance: 1 },
+      },
+      {
+        id: "mua_vuot",
+        name: "Mưa vuốt trăng",
+        shape: { t: "rain", r: 55, count: 5, spreadPx: 240, gapMs: 900 },
+        telegraphMs: 900,
+        recoverMs: 800,
+        cooldownMs: 13000,
+        weight: 3,
+        dmgMult: 2.8,
+        element: "phong",
+      },
+      {
+        id: "goi_ngan_nguyet",
+        name: "Triệu Ngân Nguyệt Lang",
+        shape: { t: "summon", kind: "ngan_nguyet_lang", count: 2 },
+        telegraphMs: 800,
+        recoverMs: 600,
+        cooldownMs: 25000,
+        weight: 1,
+        dmgMult: 0,
+      },
+      {
+        id: "yeu_huyet_tai_sinh",
+        name: "Yêu huyết tái sinh",
+        shape: { t: "heal", pct: 0.06, interruptPct: 0.04 },
+        telegraphMs: 3000,
+        recoverMs: 800,
+        cooldownMs: 30000,
+        weight: 2,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["xe_nat", "phe_nguyet", "lang_khieu", "vung_huyet"],
+      },
+      {
+        id: "mua_vuot",
+        fromHp: 0.6,
+        speedMult: 1,
+        atkMult: 1.1,
+        cdMult: 0.9,
+        castGapMs: 1300,
+        abilities: [
+          "xe_nat",
+          "phe_nguyet",
+          "lang_khieu",
+          "vung_huyet",
+          "mua_vuot",
+          "yeu_huyet_tai_sinh",
+        ],
+      },
+      {
+        id: "bay_lang",
+        fromHp: 0.35,
+        speedMult: 1.1,
+        atkMult: 1.2,
+        cdMult: 0.8,
+        castGapMs: 1200,
+        abilities: [
+          "xe_nat",
+          "phe_nguyet",
+          "lang_khieu",
+          "vung_huyet",
+          "mua_vuot",
+          "goi_ngan_nguyet",
+          "yeu_huyet_tai_sinh",
+        ],
+        onEnter: [{ t: "summon", kind: "ngan_nguyet_lang", count: 2 }],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // HUYẾT HẢI LÃO MA (Uy Vân Kinh, trùm NHỎ, D1 #1466 lát E chương 6): ma tu đổi ba thân xác, một giai đoạn, ba chiêu sát thương báo trước đầy đủ (né được) + một chiêu hồi máu cắt được (#1606), KHÔNG triệu hồi. Bãi của đội 2-4 người; đứng trước Huyết Ma Hộ Pháp.
+    // Chiêu của nguồn: huyết ảnh đoạt mệnh (đòn nặng, báo trước) -> lao tới; thần thức trấn áp (khống chế ngắn) -> vành khuyên choáng; huyết tế -> vũng huyết gây chảy máu (chiêu HỒI của nguồn chưa có hình trong khung chiêu trùm: để dành).
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    // "Huyết tế" (hồi máu) của nguồn: hình `heal` "cắt được" (#1606: vận công 3 giây, hồi 5 %, dồn >= 3 % khí huyết tối đa thì CẮT); vũng độc cũ giữ tên "Vũng huyết tế".
+    kind: "huyet_hai_lao_ma",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "doat_menh",
+        name: "Huyết ảnh đoạt mệnh",
+        shape: { t: "charge", len: 360, w: 85 },
+        telegraphMs: 1000,
+        recoverMs: 900,
+        cooldownMs: 9000,
+        weight: 3,
+        dmgMult: 3.7,
+        element: "am",
+        cond: { minDist: 120 },
+      },
+      {
+        id: "than_thuc",
+        name: "Thần thức trấn áp",
+        shape: { t: "ring", r0: 60, r: 230 },
+        telegraphMs: 1200,
+        recoverMs: 800,
+        cooldownMs: 14000,
+        weight: 2,
+        dmgMult: 2.8,
+        element: "am",
+        effect: { status: "stun", ms: 500, ratio: 0, chance: 1 },
+      },
+      {
+        id: "huyet_te",
+        name: "Vũng huyết tế",
+        shape: { t: "pool", r: 70, ttlMs: 6000, tickMs: 1000 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 12000,
+        weight: 2,
+        dmgMult: 0.8,
+        element: "am",
+        effect: { status: "bleed", ms: 3000, ratio: 0.05, chance: 1 },
+      },
+      {
+        id: "huyet_te_hoi",
+        name: "Huyết tế",
+        shape: { t: "heal", pct: 0.05, interruptPct: 0.03 },
+        telegraphMs: 3000,
+        recoverMs: 800,
+        cooldownMs: 30000,
+        weight: 2,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["doat_menh", "than_thuc", "huyet_te", "huyet_te_hoi"],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // HUYẾT MA HỘ PHÁP (Uy Vân Kinh, trùm chương 6, D1 #1466 lát E chương 6): Hóa Thần ngồi sau tông chủ, giữ điện huyết trận. Phế huyết trảo (nón, chảy máu) + Hộ Pháp lao tới + Huyết ảnh đoạt mệnh (vành khuyên nặng) + Huyết trì (vũng chảy máu);
+    // từ 60 %: Huyết vũ phiêu linh (năm vòng rơi lần lượt cách nhau đúng thời gian báo trước); từ 35 %: gọi hai Ngạ Quỷ (quái con không rơi đồ / tu vi), nhanh và mạnh hơn. Cuồng nộ sau 5 phút như mọi trùm.
+    // Chiêu "huyết tế" (hồi bằng thứ hút được) của nguồn CHƯA có hình trong khung chiêu trùm: để dành, không làm thay bằng chiêu khác.
+    kind: "huyet_ma_ho_phap",
+    maxAdds: 2,
+    abilities: [
+      {
+        id: "phe_huyet_trao",
+        name: "Phế huyết trảo",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 7000,
+        weight: 3,
+        dmgMult: 3.5,
+        element: "hoa",
+        effect: { status: "bleed", ms: 3000, ratio: 0.05, chance: 0.5 },
+        cond: { maxDist: 190 },
+      },
+      {
+        id: "lao_toi",
+        name: "Hộ Pháp lao tới",
+        shape: { t: "charge", len: 420, w: 90 },
+        telegraphMs: 900,
+        recoverMs: 900,
+        cooldownMs: 9500,
+        weight: 2,
+        dmgMult: 3.8,
+        element: "hoa",
+        cond: { minDist: 140 },
+      },
+      {
+        id: "doat_menh",
+        name: "Huyết ảnh đoạt mệnh",
+        shape: { t: "ring", r0: 70, r: 250 },
+        telegraphMs: 1200,
+        recoverMs: 800,
+        cooldownMs: 14000,
+        weight: 2,
+        dmgMult: 3.4,
+        element: "hoa",
+      },
+      {
+        id: "huyet_tri",
+        name: "Huyết trì",
+        shape: { t: "pool", r: 70, ttlMs: 6000, tickMs: 1000 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 12000,
+        weight: 2,
+        dmgMult: 0.8,
+        element: "hoa",
+        effect: { status: "bleed", ms: 3000, ratio: 0.05, chance: 1 },
+      },
+      {
+        id: "huyet_vu",
+        name: "Huyết vũ phiêu linh",
+        shape: { t: "rain", r: 55, count: 5, spreadPx: 240, gapMs: 900 },
+        telegraphMs: 900,
+        recoverMs: 800,
+        cooldownMs: 13000,
+        weight: 3,
+        dmgMult: 2.8,
+        element: "hoa",
+      },
+      {
+        id: "goi_nga_quy",
+        name: "Triệu Ngạ Quỷ",
+        shape: { t: "summon", kind: "nga_quy", count: 2 },
+        telegraphMs: 800,
+        recoverMs: 600,
+        cooldownMs: 25000,
+        weight: 1,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["phe_huyet_trao", "lao_toi", "doat_menh", "huyet_tri"],
+      },
+      {
+        id: "huyet_vu",
+        fromHp: 0.6,
+        speedMult: 1,
+        atkMult: 1.1,
+        cdMult: 0.9,
+        castGapMs: 1300,
+        abilities: ["phe_huyet_trao", "lao_toi", "doat_menh", "huyet_tri", "huyet_vu"],
+      },
+      {
+        id: "bay_quy",
+        fromHp: 0.35,
+        speedMult: 1.1,
+        atkMult: 1.2,
+        cdMult: 0.8,
+        castGapMs: 1200,
+        abilities: [
+          "phe_huyet_trao",
+          "lao_toi",
+          "doat_menh",
+          "huyet_tri",
+          "huyet_vu",
+          "goi_nga_quy",
+        ],
+        onEnter: [{ t: "summon", kind: "nga_quy", count: 2 }],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // TRẦM UYÊN LÃO GIAO (Triều Khư, trùm NHỎ ~40 %, #1663 lát 7-A2 chương 7): giao già canh cửa đá khắc chữ cổ dưới vực, mỗi trăm năm trồi lên xem trời. MỘT giai đoạn, bốn chiêu báo trước đầy đủ (né được), KHÔNG triệu hồi, KHÔNG hồi máu.
+    // Chiêu của nguồn: Mãnh Phác (đòn nặng) -> lao thẳng; Hàn Giao Thổ Tức (băng, làm chậm) -> nón lạnh; Hàn Triều Phúc Hải (đòn nặng nhất của tộc) -> sóng dài theo đường thẳng; Giao Long Ngâm (khống chế) -> vòng quanh thân, choáng NGẮN.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "tram_uyen_lao_giao",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "manh_phac",
+        name: "Mãnh Phác",
+        shape: { t: "charge", len: 380, w: 90 },
+        telegraphMs: 1000,
+        recoverMs: 900,
+        cooldownMs: 9000,
+        weight: 3,
+        dmgMult: 3.6,
+        element: "bang",
+        cond: { minDist: 120 },
+      },
+      {
+        id: "tho_tuc",
+        name: "Hàn Giao Thổ Tức",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 8000,
+        weight: 3,
+        dmgMult: 3.2,
+        element: "bang",
+        effect: { status: "chill", ms: 3000, ratio: 0.3, chance: 0.5 },
+        cond: { maxDist: 190 },
+      },
+      {
+        id: "han_trieu",
+        name: "Hàn Triều Phúc Hải",
+        shape: { t: "line", len: 440, w: 110 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 10000,
+        weight: 2,
+        dmgMult: 3.4,
+        element: "thuy",
+      },
+      {
+        id: "long_ngam",
+        name: "Giao Long Ngâm",
+        shape: { t: "circleAt", at: "self", r: 100 },
+        telegraphMs: 1200,
+        recoverMs: 800,
+        cooldownMs: 15000,
+        weight: 2,
+        dmgMult: 1.2,
+        element: "thuy",
+        effect: { status: "stun", ms: 500, ratio: 0, chance: 1 },
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["manh_phac", "tho_tuc", "han_trieu", "long_ngam"],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // LONG HUYẾT GIAO VƯƠNG (Triều Khư, trùm NHỎ ~60 %, #1663 lát 7-A2 chương 7): trong mạch còn một dòng long huyết, trên đầu nhú hai mầm sừng; giữ luật cổ của Giao tộc dưới đáy Vĩnh Triều Hải. MỘT giai đoạn, bốn chiêu sát thương
+    // báo trước đầy đủ (né được) + một chiêu hồi máu cắt được (#1606, khung hồi máu đã vào `main` ở #1629), KHÔNG triệu hồi. Đội 3-4 người; đứng trước Giao Hoàng.
+    // Chiêu của nguồn: Hàn Triều Phúc Hải (đòn nặng) -> sóng dài; Long Tức Phúc Hải (cả bãi, làm chậm) -> vành khuyên lớn (đứng sát trùm hoặc ra xa thì thoát); Giao Long Ngâm (khống chế) -> choáng NGẮN;
+    // Yêu Huyết Tái Sinh (hồi phục) -> hình `heal` (vận công 3 giây, hồi 5 %, đội dồn >= 3 % khí huyết tối đa trong lúc vận thì CẮT).
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "long_huyet_giao_vuong",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "han_trieu",
+        name: "Hàn Triều Phúc Hải",
+        shape: { t: "line", len: 460, w: 110 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 9000,
+        weight: 3,
+        dmgMult: 3.6,
+        element: "thuy",
+      },
+      {
+        id: "long_tuc",
+        name: "Long Tức Phúc Hải",
+        shape: { t: "ring", r0: 70, r: 240 },
+        telegraphMs: 1300,
+        recoverMs: 800,
+        cooldownMs: 13000,
+        weight: 2,
+        dmgMult: 2.8,
+        element: "thuy",
+        effect: { status: "chill", ms: 3000, ratio: 0.3, chance: 0.5 },
+      },
+      {
+        id: "long_ngam",
+        name: "Giao Long Ngâm",
+        shape: { t: "circleAt", at: "self", r: 100 },
+        telegraphMs: 1200,
+        recoverMs: 800,
+        cooldownMs: 15000,
+        weight: 2,
+        dmgMult: 1.2,
+        element: "thuy",
+        effect: { status: "stun", ms: 500, ratio: 0, chance: 1 },
+      },
+      {
+        id: "yeu_huyet_tai_sinh",
+        name: "Yêu Huyết Tái Sinh",
+        shape: { t: "heal", pct: 0.05, interruptPct: 0.03 },
+        telegraphMs: 3000,
+        recoverMs: 800,
+        cooldownMs: 30000,
+        weight: 2,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["han_trieu", "long_tuc", "long_ngam", "yeu_huyet_tai_sinh"],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // GIAO HOÀNG (Triều Khư, trùm chương 7, #1663 lát 7-A2): vua Giao tộc nằm dưới hồ băng sâu nhất, giữa ngực có mảng vảy cổ xám đá "vảy của tổ tiên rồng" (móc truyện: phong ấn "thở" ở chương 7).
+    // Giai đoạn 1: Hàn Triều Phúc Hải (sóng dài, đòn nặng nhất) + Long Tức Phúc Hải (vành khuyên lớn, làm chậm) + Giao Long Ngâm (vòng quanh thân, choáng NGẮN); dưới 50 % khí huyết ("cuồng bạo"):
+    // nhanh và mạnh hơn, thêm Cổ Lân Hộ Thể (giáp thấy được: nhận 0,6 lần sát thương trong 4 giây, như Hắc Giao; "khiên 2 nhịp" của nguồn). Không triệu hồi, không hồi máu (hồi máu là của Long Huyết Giao Vương). Cuồng nộ sau 5 phút.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "giao_hoang",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "han_trieu",
+        name: "Hàn Triều Phúc Hải",
+        shape: { t: "line", len: 500, w: 120 },
+        telegraphMs: 1100,
+        recoverMs: 800,
+        cooldownMs: 9000,
+        weight: 3,
+        dmgMult: 3.8,
+        element: "thuy",
+      },
+      {
+        id: "long_tuc",
+        name: "Long Tức Phúc Hải",
+        shape: { t: "ring", r0: 70, r: 260 },
+        telegraphMs: 1400,
+        recoverMs: 800,
+        cooldownMs: 13000,
+        weight: 2,
+        dmgMult: 3.0,
+        element: "thuy",
+        effect: { status: "chill", ms: 3000, ratio: 0.35, chance: 1 },
+      },
+      {
+        id: "long_ngam",
+        name: "Giao Long Ngâm",
+        shape: { t: "circleAt", at: "self", r: 100 },
+        telegraphMs: 1300,
+        recoverMs: 800,
+        cooldownMs: 15000,
+        weight: 2,
+        dmgMult: 1.2,
+        element: "thuy",
+        effect: { status: "stun", ms: 600, ratio: 0, chance: 1 },
+      },
+      {
+        id: "co_lan_ho_the",
+        name: "Cổ Lân Hộ Thể",
+        shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 },
+        telegraphMs: 800,
+        recoverMs: 600,
+        cooldownMs: 20000,
+        weight: 1,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["han_trieu", "long_tuc", "long_ngam"],
+      },
+      {
+        id: "cuong_bao",
+        fromHp: 0.5,
+        speedMult: 1.1,
+        atkMult: 1.15,
+        cdMult: 0.85,
+        castGapMs: 1300,
+        abilities: ["han_trieu", "long_tuc", "long_ngam", "co_lan_ho_the"],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // TỬ SA HẠT VƯƠNG (U Hồn Điện, trùm NHỎ ~45 %, #1663 lát 8-A chương 8): nằm ngay dưới cổng điện, tám chân bám tám cột đá, cát quanh đó tím sẫm, gió thổi qua mùi tanh ngọt lan cả dặm. MỘT giai đoạn, ba chiêu báo trước
+    // đầy đủ (né được), KHÔNG triệu hồi, KHÔNG hồi máu. Đội 3-4 người; đứng trước Hạt Hoàng Thủ Lăng.
+    // Chiêu của nguồn: Độc Vĩ Châm (đòn nặng + độc) -> nón độc; Vạn Độc Phệ Tâm (đạn toả, độc) -> mưa vòng độc rơi lần lượt cách nhau đúng thời gian báo trước; Hoàng Sa Phong Bạo (khống chế cả vùng) -> bão cát kéo vào rồi nổ.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "tu_sa_hat_vuong",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "doc_vi_cham",
+        name: "Độc Vĩ Châm",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 7000,
+        weight: 3,
+        dmgMult: 3.6,
+        element: "moc",
+        effect: { status: "poison", ms: 4000, ratio: 0.08, chance: 1 },
+        cond: { maxDist: 190 },
+      },
+      {
+        id: "van_doc",
+        name: "Vạn Độc Phệ Tâm",
+        shape: { t: "rain", r: 55, count: 5, spreadPx: 240, gapMs: 900 },
+        telegraphMs: 900,
+        recoverMs: 800,
+        cooldownMs: 13000,
+        weight: 2,
+        dmgMult: 2.6,
+        element: "moc",
+        effect: { status: "poison", ms: 4000, ratio: 0.08, chance: 0.5 },
+      },
+      {
+        id: "phong_bao",
+        name: "Hoàng Sa Phong Bạo",
+        shape: { t: "pull", r: 200, pullPx: 30, blastR: 70 },
+        telegraphMs: 1300,
+        recoverMs: 900,
+        cooldownMs: 14000,
+        weight: 2,
+        dmgMult: 3.8,
+        element: "tho",
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["doc_vi_cham", "van_doc", "phong_bao"],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // HẠT HOÀNG THỦ LĂNG (U Hồn Điện, trùm chương 8, #1663 lát 8-A): mẹ của cả Hạt tộc, nằm trong điện sâu nhất, thân cuộn quanh một cỗ quan tài đá, vỏ hóa đá đen, "ba nghìn năm chưa rời chỗ một bước" (móc truyện: bia
+    // 'Hoàng không cướp cửa, Hoàng chặn cửa'). Giai đoạn 1: Độc Vĩ Châm (nón độc) + Phong Lăng Độc Vực (vành khuyên lớn, độc) + Hoàng Sa Phong Bạo (kéo rồi nổ); dưới 50 % khí huyết ("cuồng bạo"): nhanh và mạnh hơn, thêm
+    // Sa Giáp Hộ Thân (giáp thấy được: nhận 0,6 lần sát thương trong 4 giây, như Hắc Giao / Giao Hoàng). Không triệu hồi, không hồi máu. Cuồng nộ sau 5 phút.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "hat_hoang_thu_lang",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "doc_vi_cham",
+        name: "Độc Vĩ Châm",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 7000,
+        weight: 3,
+        dmgMult: 3.8,
+        element: "moc",
+        effect: { status: "poison", ms: 4000, ratio: 0.08, chance: 1 },
+        cond: { maxDist: 190 },
+      },
+      {
+        id: "phong_lang",
+        name: "Phong Lăng Độc Vực",
+        shape: { t: "ring", r0: 70, r: 270 },
+        telegraphMs: 1500,
+        recoverMs: 800,
+        cooldownMs: 14000,
+        weight: 2,
+        dmgMult: 2.8,
+        element: "moc",
+        effect: { status: "poison", ms: 5000, ratio: 0.1, chance: 1 },
+      },
+      {
+        id: "phong_bao",
+        name: "Hoàng Sa Phong Bạo",
+        shape: { t: "pull", r: 220, pullPx: 30, blastR: 70 },
+        telegraphMs: 1400,
+        recoverMs: 900,
+        cooldownMs: 15000,
+        weight: 2,
+        dmgMult: 4.0,
+        element: "tho",
+      },
+      {
+        id: "sa_giap",
+        name: "Sa Giáp Hộ Thân",
+        shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 },
+        telegraphMs: 800,
+        recoverMs: 600,
+        cooldownMs: 20000,
+        weight: 1,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["doc_vi_cham", "phong_lang", "phong_bao"],
+      },
+      {
+        id: "cuong_bao",
+        fromHp: 0.5,
+        speedMult: 1.1,
+        atkMult: 1.15,
+        cdMult: 0.85,
+        castGapMs: 1300,
+        abilities: ["doc_vi_cham", "phong_lang", "phong_bao", "sa_giap"],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // CỔ CHIẾN KHÔI TƯỚNG (Kiếm Trạch, trùm NHỎ ~35 %, #1703 lát 9-A2 chương 9): khôi lỗi đội trưởng thời Đoạn Thiên, mũ trụ cắm lông đỏ đã bạc, đếm quân dưới trướng mỗi sáng. MỘT giai đoạn, ba chiêu báo trước đầy đủ (né được), KHÔNG triệu hồi, KHÔNG hồi máu.
+    // Chiêu của nguồn: Cổ Chiến Trảm -> nón chém; Phá Quân Kích -> lao thẳng; Liên Quân Trận -> sóng quân theo đường thẳng (nguồn gọi quân: Tiên Giới KHÔNG làm quái đi kèm riêng, mục 8 câu 4 của tài liệu đề xuất).
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "co_chien_khoi_tuong",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "co_chien_tram",
+        name: "Cổ Chiến Trảm",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 8000,
+        weight: 3,
+        dmgMult: 3.4,
+        element: "kim",
+        cond: { maxDist: 190 },
+      },
+      {
+        id: "pha_quan_kich",
+        name: "Phá Quân Kích",
+        shape: { t: "charge", len: 380, w: 90 },
+        telegraphMs: 1000,
+        recoverMs: 900,
+        cooldownMs: 9000,
+        weight: 3,
+        dmgMult: 3.6,
+        element: "kim",
+        cond: { minDist: 120 },
+      },
+      {
+        id: "lien_quan_tran",
+        name: "Liên Quân Trận",
+        shape: { t: "line", len: 440, w: 110 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 10000,
+        weight: 2,
+        dmgMult: 3.2,
+        element: "kim",
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["co_chien_tram", "pha_quan_kich", "lien_quan_tran"],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // ĐOẠN THIÊN CHIẾN HỒN (Kiếm Trạch, trùm VỪA ~50 %, #1703 lát 9-A2 chương 9): hồn vị tướng cầm cờ của liên quân, chết đứng trên Kiếm Đài mà tay chưa buông cán cờ. HAI giai đoạn: từ 50 % khí huyết CUỒNG BẠO (nhanh, mạnh, hồi chiêu ngắn), KHÔNG triệu hồi, KHÔNG hồi máu.
+    // Chiêu của nguồn: Âm Sát Trảm -> nón chém; Chiến Kỳ Quyển Vân -> vành khuyên quét (đứng sát trùm hoặc ra xa thì thoát); Đoạn Thiên Nhất Kích -> lao thẳng; U Minh Trấn Hồn -> vòng khống chế NGẮN.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "doan_thien_chien_hon",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "am_sat_tram",
+        name: "Âm Sát Trảm",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 8000,
+        weight: 3,
+        dmgMult: 3.6,
+        element: "am",
+        cond: { maxDist: 190 },
+      },
+      {
+        id: "chien_ky_quyen_van",
+        name: "Chiến Kỳ Quyển Vân",
+        shape: { t: "ring", r0: 70, r: 230 },
+        telegraphMs: 1300,
+        recoverMs: 900,
+        cooldownMs: 13000,
+        weight: 2,
+        dmgMult: 2.6,
+        element: "loi",
+      },
+      {
+        id: "doan_thien_nhat_kich",
+        name: "Đoạn Thiên Nhất Kích",
+        shape: { t: "charge", len: 420, w: 90 },
+        telegraphMs: 1000,
+        recoverMs: 900,
+        cooldownMs: 10000,
+        weight: 2,
+        dmgMult: 3.8,
+        element: "kim",
+        cond: { minDist: 120 },
+      },
+      {
+        id: "u_minh_tran_hon",
+        name: "U Minh Trấn Hồn",
+        shape: { t: "circleAt", at: "self", r: 100 },
+        telegraphMs: 1200,
+        recoverMs: 800,
+        cooldownMs: 15000,
+        weight: 2,
+        dmgMult: 1.2,
+        element: "am",
+        effect: { status: "stun", ms: 500, ratio: 0, chance: 1 },
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["am_sat_tram", "chien_ky_quyen_van", "doan_thien_nhat_kich"],
+      },
+      {
+        id: "cuong_bao",
+        fromHp: 0.5,
+        speedMult: 1.15,
+        atkMult: 1.15,
+        cdMult: 0.85,
+        castGapMs: 1200,
+        abilities: ["am_sat_tram", "chien_ky_quyen_van", "doan_thien_nhat_kich", "u_minh_tran_hon"],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // VẠN KIẾM OÁN HỒN (Kiếm Trạch, trùm LỚN ~60 %, #1703 lát 9-A2 chương 9): oán khí của vạn kiếm tu chết ngày Đoạn Thiên ngấm vào bùn Kiếm Trạch thành một bóng người cao ba trượng, thân cắm kín kiếm gãy, đi tới đâu mặt đầm đóng băng tới đó.
+    // HAI giai đoạn: từ 50 % khí huyết thêm Vạn Kiếm Tàng Hồn (khiên: nhận ít sát thương trong thời gian ngắn, hình `buff`); KHÔNG triệu hồi, KHÔNG hồi máu. Đội 3-4 người.
+    // Chiêu của nguồn: Kiếm Khí Tung Hoành -> sóng kiếm theo đường thẳng; Vạn Kiếm Quy Tông -> vành khuyên kiếm (đứng sát trùm hoặc ra xa thì thoát); Oán Niệm Triền Thân -> vũng băng làm chậm để lại.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "van_kiem_oan_hon",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "kiem_khi_tung_hoanh",
+        name: "Kiếm Khí Tung Hoành",
+        shape: { t: "line", len: 480, w: 100 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 8000,
+        weight: 3,
+        dmgMult: 3.4,
+        element: "kim",
+      },
+      {
+        id: "van_kiem_quy_tong",
+        name: "Vạn Kiếm Quy Tông",
+        shape: { t: "ring", r0: 60, r: 230 },
+        telegraphMs: 1300,
+        recoverMs: 900,
+        cooldownMs: 13000,
+        weight: 2,
+        dmgMult: 2.8,
+        element: "kim",
+      },
+      {
+        id: "oan_niem_trien_than",
+        name: "Oán Niệm Triền Thân",
+        shape: { t: "pool", r: 68, ttlMs: 5000, tickMs: 1000 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 14000,
+        weight: 2,
+        dmgMult: 1.0,
+        element: "bang",
+        effect: { status: "chill", ms: 3000, ratio: 0.3, chance: 1 },
+      },
+      {
+        id: "van_kiem_tang_hon",
+        name: "Vạn Kiếm Tàng Hồn",
+        shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 },
+        telegraphMs: 800,
+        recoverMs: 600,
+        cooldownMs: 22000,
+        weight: 1,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["kiem_khi_tung_hoanh", "van_kiem_quy_tong", "oan_niem_trien_than"],
+      },
+      {
+        id: "nua_sau",
+        fromHp: 0.5,
+        speedMult: 1.1,
+        atkMult: 1,
+        cdMult: 0.9,
+        castGapMs: 1300,
+        abilities: [
+          "kiem_khi_tung_hoanh",
+          "van_kiem_quy_tong",
+          "oan_niem_trien_than",
+          "van_kiem_tang_hon",
+        ],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // NGŨ TỔ TÀN TRẬN (Kiếm Trạch, trùm CHƯƠNG 9, #1703 lát 9-A2): trận nhãn còn sót của đại trận Ngũ Tổ, năm pho tượng đồng năm sắc áo tổ sư cử động cùng một nhịp như một người. BA giai đoạn (trận nhiều pha, mục 42): từ 60 % thêm Ngũ Hành Phong Ấn (vành khuyên rộng, choáng ngắn),
+    // từ 30 % thêm giáp Thần Giáp Ngũ Tổ (nhận ít sát thương trong thời gian ngắn) và CUỒNG NỘ (nhanh, mạnh, hồi chiêu ngắn). KHÔNG triệu hồi (nguồn gọi khôi binh qua Liên Quân Trận: Tiên Giới KHÔNG làm quái đi kèm riêng, mục 8 câu 4 của tài liệu đề xuất; Liên Quân Trận ở đây là sóng quân theo đường thẳng), KHÔNG hồi máu. Đội 3-4 người.
+    // Chiêu của nguồn: Cổ Chiến Trảm -> nón chém; Liên Quân Trận -> sóng quân đường thẳng; Ngũ Lôi -> năm vòng sét rơi lần lượt; Ngũ Hành Phong Ấn -> vành khuyên phong.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "ngu_to_tan_tran",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "co_chien_tram",
+        name: "Cổ Chiến Trảm",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 8000,
+        weight: 3,
+        dmgMult: 3.4,
+        element: "kim",
+        cond: { maxDist: 200 },
+      },
+      {
+        id: "lien_quan_tran",
+        name: "Liên Quân Trận",
+        shape: { t: "line", len: 480, w: 120 },
+        telegraphMs: 1100,
+        recoverMs: 900,
+        cooldownMs: 10000,
+        weight: 2,
+        dmgMult: 3.6,
+        element: "kim",
+      },
+      {
+        id: "ngu_loi",
+        name: "Ngũ Lôi",
+        shape: { t: "rain", r: 55, count: 5, spreadPx: 240, gapMs: 900 },
+        telegraphMs: 900,
+        recoverMs: 900,
+        cooldownMs: 14000,
+        weight: 2,
+        dmgMult: 2.4,
+        element: "loi",
+      },
+      {
+        id: "ngu_hanh_phong_an",
+        name: "Ngũ Hành Phong Ấn",
+        shape: { t: "ring", r0: 80, r: 260 },
+        telegraphMs: 1400,
+        recoverMs: 900,
+        cooldownMs: 16000,
+        weight: 2,
+        dmgMult: 3.0,
+        element: "kim",
+        effect: { status: "stun", ms: 600, ratio: 0, chance: 1 },
+      },
+      {
+        id: "than_giap_ngu_to",
+        name: "Thần Giáp Ngũ Tổ",
+        shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 },
+        telegraphMs: 800,
+        recoverMs: 600,
+        cooldownMs: 22000,
+        weight: 1,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["co_chien_tram", "lien_quan_tran", "ngu_loi"],
+      },
+      {
+        id: "giua",
+        fromHp: 0.6,
+        speedMult: 1.1,
+        atkMult: 1,
+        cdMult: 0.9,
+        castGapMs: 1300,
+        abilities: ["co_chien_tram", "lien_quan_tran", "ngu_loi", "ngu_hanh_phong_an"],
+      },
+      {
+        id: "cuong_no",
+        fromHp: 0.3,
+        speedMult: 1.2,
+        atkMult: 1.2,
+        cdMult: 0.8,
+        castGapMs: 1000,
+        abilities: [
+          "co_chien_tram",
+          "lien_quan_tran",
+          "ngu_loi",
+          "ngu_hanh_phong_an",
+          "than_giap_ngu_to",
+        ],
+      },
+    ],
+    enrage: { afterMs: 360_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // TÀN BẰNG LÃO TỔ (Thiên Môn Hạ, trùm VỪA ~45 %, #1703 lát 10-A2 chương 10): đời cuối của Bằng tộc còn sống từng thấy Yêu Hoàng, một cánh gãy từ trận Đoạn Thiên chưa liền nên bay nghiêng, lao xuống thay vì lượn. HAI giai đoạn: từ 60 % khí huyết
+    // thêm Hàn Vũ Tiễn và Yêu Huyết Tái Sinh (HỒI MÁU "cắt được": đội dồn sát thương trong lúc nó vận công thì chiêu hỏng, #1606). KHÔNG triệu hồi. Chiêu của nguồn: Phủ Điểu -> lao thẳng; Băng Tuyết Vũ -> năm vòng băng rơi lần lượt;
+    // Băng Phong Nhận -> sóng gió băng theo đường thẳng; Hàn Vũ Tiễn -> mũi tên băng đường hẹp làm chậm; Yêu Huyết Tái Sinh -> hồi máu.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "tan_bang_lao_to",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "phu_dieu",
+        name: "Phủ Điểu",
+        shape: { t: "charge", len: 440, w: 100 },
+        telegraphMs: 1000,
+        recoverMs: 900,
+        cooldownMs: 9000,
+        weight: 3,
+        dmgMult: 3.8,
+        element: "phong",
+        cond: { minDist: 120 },
+      },
+      {
+        id: "bang_tuyet_vu",
+        name: "Băng Tuyết Vũ",
+        shape: { t: "rain", r: 55, count: 5, spreadPx: 240, gapMs: 900 },
+        telegraphMs: 900,
+        recoverMs: 900,
+        cooldownMs: 13000,
+        weight: 2,
+        dmgMult: 2.2,
+        element: "bang",
+      },
+      {
+        id: "bang_phong_nhan",
+        name: "Băng Phong Nhận",
+        shape: { t: "line", len: 480, w: 100 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 8000,
+        weight: 3,
+        dmgMult: 3.2,
+        element: "bang",
+      },
+      {
+        id: "han_vu_tien",
+        name: "Hàn Vũ Tiễn",
+        shape: { t: "line", len: 540, w: 70 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 11000,
+        weight: 2,
+        dmgMult: 3.0,
+        element: "bang",
+        effect: { status: "chill", ms: 3000, ratio: 0.3, chance: 1 },
+      },
+      {
+        id: "yeu_huyet_tai_sinh",
+        name: "Yêu Huyết Tái Sinh",
+        shape: { t: "heal", pct: 0.05, interruptPct: 0.03 },
+        telegraphMs: 3000,
+        recoverMs: 800,
+        cooldownMs: 22000,
+        weight: 1,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["phu_dieu", "bang_tuyet_vu", "bang_phong_nhan"],
+      },
+      {
+        id: "nua_sau",
+        fromHp: 0.6,
+        speedMult: 1.1,
+        atkMult: 1.1,
+        cdMult: 0.9,
+        castGapMs: 1300,
+        abilities: [
+          "phu_dieu",
+          "bang_tuyet_vu",
+          "bang_phong_nhan",
+          "han_vu_tien",
+          "yeu_huyet_tai_sinh",
+        ],
+      },
+    ],
+    enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // HỔ HOÀNG TÀN HỒN (Thiên Môn Hạ, trùm LỚN ~60 %, #1703 lát 10-A2 chương 10): hồn Hổ Hoàng từng theo Yêu Hoàng, chết dưới cửa trời mà lửa trong mình chưa tắt. BA giai đoạn: từ 50 % khí huyết thêm Thôn Hồn Bổ Thân (HỒI MÁU "cắt được", #1606);
+    // từ 20 % là CUỒNG BẠO (nhanh, mạnh, hồi chiêu ngắn): thay cho đặc tính "Niết Bàn" của nguồn (sống lại một lần ở 20 %), vì khung trùm chưa có hồi sinh; muốn làm Niết Bàn thật thì cần thêm vào khung ở một PR `shared/` riêng. KHÔNG triệu hồi. Đội 3-4 người.
+    // Chiêu của nguồn: Bạch Hổ Liệt Sát -> nón chém nặng; Minh Hỏa Phần Hồn -> vũng lửa để lại (bỏng); Hổ Uy Áp -> vòng khống chế NGẮN quanh thân; Thôn Hồn Bổ Thân -> hồi máu.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "ho_hoang_tan_hon",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "bach_ho_liet_sat",
+        name: "Bạch Hổ Liệt Sát",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 8000,
+        weight: 3,
+        dmgMult: 4.0,
+        element: "kim",
+        cond: { maxDist: 200 },
+      },
+      {
+        id: "minh_hoa_phan_hon",
+        name: "Minh Hỏa Phần Hồn",
+        shape: { t: "pool", r: 70, ttlMs: 5000, tickMs: 1000 },
+        telegraphMs: 1000,
+        recoverMs: 800,
+        cooldownMs: 14000,
+        weight: 2,
+        dmgMult: 1.1,
+        element: "hoa",
+        effect: { status: "burn", ms: 3000, ratio: 0.1, chance: 1 },
+      },
+      {
+        id: "ho_uy_ap",
+        name: "Hổ Uy Áp",
+        shape: { t: "circleAt", at: "self", r: 100 },
+        telegraphMs: 1200,
+        recoverMs: 800,
+        cooldownMs: 15000,
+        weight: 2,
+        dmgMult: 1.2,
+        element: "hoa",
+        effect: { status: "stun", ms: 500, ratio: 0, chance: 1 },
+      },
+      {
+        id: "thon_hon_bo_than",
+        name: "Thôn Hồn Bổ Thân",
+        shape: { t: "heal", pct: 0.05, interruptPct: 0.03 },
+        telegraphMs: 3000,
+        recoverMs: 800,
+        cooldownMs: 22000,
+        weight: 1,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["bach_ho_liet_sat", "minh_hoa_phan_hon", "ho_uy_ap"],
+      },
+      {
+        id: "nua_sau",
+        fromHp: 0.5,
+        speedMult: 1.1,
+        atkMult: 1.1,
+        cdMult: 0.9,
+        castGapMs: 1300,
+        abilities: ["bach_ho_liet_sat", "minh_hoa_phan_hon", "ho_uy_ap", "thon_hon_bo_than"],
+      },
+      {
+        id: "cuong_bao",
+        fromHp: 0.2,
+        speedMult: 1.25,
+        atkMult: 1.25,
+        cdMult: 0.8,
+        castGapMs: 1000,
+        abilities: ["bach_ho_liet_sat", "minh_hoa_phan_hon", "ho_uy_ap", "thon_hon_bo_than"],
+      },
+    ],
+    enrage: { afterMs: 330_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
+  {
+    // TÀN HỒN YÊU HOÀNG (Thiên Môn Hạ, trùm CHƯƠNG 10, #1703 lát 10-A2): tàn hồn của Yêu Hoàng bị Ngũ Tổ chém ngày Đoạn Thiên rồi phong dưới cửa trời; NHÂN VẬT GỐC (nguồn chỉ nhắc, không có quái; chỉ lấy tên chiêu pháp khí `Yêu Hoàng Phiên`).
+    // BA giai đoạn (trận chọn ba lựa chọn cuối ở chương 10, `docs/COT_TRUYEN.md` mục 6.6 và 8): giai đoạn 1 Yêu Hoàng Lâm Thế + Thiên Môn Áp Đỉnh; từ 65 % "gọi hồn hai trùm cũ" (HÌNH ẢNH: hai đòn mang dáng Hổ Hoàng và Bằng Lão Tổ, KHÔNG thêm quái,
+    // `maxAdds` 0); từ 30 % cuồng nộ + Yêu Hoàng Tụ Hồn (HỒI MÁU "cắt được" bằng đánh thường: đội dồn >= 3 % khí huyết tối đa trong lúc nó vận công, #1606). KHÔNG giáp. Đội 3-4 người.
+    // Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`; lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước.
+    kind: "tan_hon_yeu_hoang",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "yeu_hoang_lam_the",
+        name: "Yêu Hoàng Lâm Thế",
+        shape: { t: "cone", r: 170, arc: (2 * Math.PI) / 3 },
+        telegraphMs: 1100,
+        recoverMs: 900,
+        cooldownMs: 8000,
+        weight: 3,
+        dmgMult: 3.6,
+        element: "hoa",
+        cond: { maxDist: 210 },
+      },
+      {
+        id: "thien_mon_ap_dinh",
+        name: "Thiên Môn Áp Đỉnh",
+        shape: { t: "ring", r0: 90, r: 290 },
+        telegraphMs: 1500,
+        recoverMs: 900,
+        cooldownMs: 16000,
+        weight: 2,
+        dmgMult: 3.0,
+        element: "kim",
+      },
+      {
+        id: "hon_ho_hoang",
+        name: "Hồn Hổ Hoàng",
+        shape: { t: "charge", len: 460, w: 100 },
+        telegraphMs: 1000,
+        recoverMs: 900,
+        cooldownMs: 10000,
+        weight: 2,
+        dmgMult: 3.8,
+        element: "hoa",
+        cond: { minDist: 120 },
+      },
+      {
+        id: "hon_bang_lao_to",
+        name: "Hồn Bằng Lão Tổ",
+        shape: { t: "rain", r: 55, count: 5, spreadPx: 240, gapMs: 900 },
+        telegraphMs: 900,
+        recoverMs: 900,
+        cooldownMs: 14000,
+        weight: 2,
+        dmgMult: 2.4,
+        element: "bang",
+      },
+      {
+        id: "yeu_hoang_tu_hon",
+        name: "Yêu Hoàng Tụ Hồn",
+        shape: { t: "heal", pct: 0.05, interruptPct: 0.03 },
+        telegraphMs: 3000,
+        recoverMs: 800,
+        cooldownMs: 22000,
+        weight: 1,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1500,
+        abilities: ["yeu_hoang_lam_the", "thien_mon_ap_dinh"],
+      },
+      {
+        id: "goi_hon",
+        fromHp: 0.65,
+        speedMult: 1.1,
+        atkMult: 1.1,
+        cdMult: 0.9,
+        castGapMs: 1300,
+        abilities: ["yeu_hoang_lam_the", "thien_mon_ap_dinh", "hon_ho_hoang", "hon_bang_lao_to"],
+      },
+      {
+        id: "cuong_no",
+        fromHp: 0.3,
+        speedMult: 1.2,
+        atkMult: 1.2,
+        cdMult: 0.8,
+        castGapMs: 1000,
+        abilities: [
+          "yeu_hoang_lam_the",
+          "thien_mon_ap_dinh",
+          "hon_ho_hoang",
+          "hon_bang_lao_to",
+          "yeu_hoang_tu_hon",
+        ],
+      },
+    ],
+    enrage: { afterMs: 420_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
+  },
 ];
 
 export const BOSS_BY_KIND: Readonly<Record<string, BossDef>> = Object.fromEntries(
@@ -570,6 +1947,16 @@ function shapeProblems(s: BossShape): string[] {
       )
         bad.push("giáp dmgTakenMult (0,1] / ms (<= BOSS_ARMOR_MAX_MS)");
       break;
+    case "heal":
+      if (!pos(s.pct) || s.pct > BOSS_HEAL_MAX_PCT)
+        bad.push(`hồi máu pct (0, ${BOSS_HEAL_MAX_PCT}] khí huyết tối đa`);
+      else if (
+        !pos(s.interruptPct) ||
+        s.interruptPct < BOSS_HEAL_INTERRUPT_MIN_PCT ||
+        s.interruptPct > s.pct
+      )
+        bad.push(`hồi máu interruptPct [${BOSS_HEAL_INTERRUPT_MIN_PCT}, pct]`);
+      break;
   }
   return bad;
 }
@@ -579,7 +1966,7 @@ function shapeProblems(s: BossShape): string[] {
 /**
  * Quãng đường (px) XẤU NHẤT một người đứng yên phải đi để ra khỏi vùng trúng của `shape`: từ điểm "sâu nhất" trong vùng (tâm vòng tròn, giữa bề rộng vành khuyên / đường
  * lao, trục nón ở chỗ cách đều mép) tới chỗ an toàn gần nhất. `reach` là mức nới của bộ thực thi (`PLAYER_RADIUS` - `BOSS_HIT_GRACE_PX`: tâm người chơi cách mép vùng <= `reach`
- * vẫn trúng) nên người đó phải ra xa thêm chừng ấy. `null` cho hình KHÔNG sát thương (`summon`, `buff`) hoặc số liệu hình không hợp lệ.
+ * vẫn trúng) nên người đó phải ra xa thêm chừng ấy. `null` cho hình KHÔNG sát thương (`summon`, `buff`, `heal`) hoặc số liệu hình không hợp lệ.
  *  - `circleAt`, `pool`, `rain` (mỗi vòng), `blink` (`landR`): `r` + `reach`;
  *  - `ring`: nếu lỗ giữa đủ chứa thân người (`r0` - `reach` >= `PLAYER_RADIUS`) thì chui vào lỗ hoặc ra ngoài, gần hơn: nửa bề rộng vành + `reach`; lỗ nhỏ hơn coi như vòng đặc;
  *  - `cone`: bán kính đường tròn lớn nhất nằm trong hình quạt (nửa góc mở <= 90 độ: `r` sin / (1 + sin); tới 270 độ: `r` / 2; QUÁ 270 độ coi như cả vòng: `r`) + `reach`. Quá 270 độ khoảng khuyết phía sau bị mức nới `reach` bít dần nên thoát thật xa hơn `r` / 2 (đo trên `bossInZone`, r 150: 300 độ 80 px, 340 độ 85, 350 độ 93, 355 độ 110, 359 độ 153; #935);
@@ -614,6 +2001,7 @@ export function bossEscapePx(
       return Math.max(shape.blastR, Math.min(shape.r, shape.blastR + shape.pullPx)) + reach;
     case "summon":
     case "buff":
+    case "heal":
       return null;
   }
 }
@@ -675,7 +2063,20 @@ export function bossViolations(defs: readonly BossDef[] = BOSSES): string[] {
         bad.push(`${w}: chiêu sát thương cần dmgMult > 0`);
       if (a.effect && !Object.prototype.hasOwnProperty.call(STATUS_BY_ID, a.effect.status))
         bad.push(`${w}: trạng thái ${a.effect.status} không có thật`);
+      if (a.shape.t === "heal") {
+        // Chiêu hồi máu (#1606): vận công đủ dài để đội kịp cắt, nghỉ đủ lâu giữa hai lần hồi, và không sát thương
+        if (!(a.telegraphMs >= BOSS_HEAL_MIN_CHANNEL_MS))
+          bad.push(
+            `${w}: hồi máu vận công ${a.telegraphMs} ms < ${BOSS_HEAL_MIN_CHANNEL_MS} ms (đội phải kịp cắt)`,
+          );
+        if (!(a.cooldownMs >= BOSS_HEAL_MIN_COOLDOWN_MS))
+          bad.push(`${w}: hồi máu nghỉ ${a.cooldownMs} ms < ${BOSS_HEAL_MIN_COOLDOWN_MS} ms`);
+        if (a.dmgMult !== 0) bad.push(`${w}: hồi máu không sát thương, dmgMult phải = 0`);
+        if (a.effect) bad.push(`${w}: hồi máu không gắn trạng thái`);
+      }
     }
+    if (d.abilities.filter((a) => a.shape.t === "heal").length > 1)
+      bad.push(`${k}: tối đa MỘT chiêu hồi máu`);
     if (d.phases.length < 1) bad.push(`${k}: thiếu giai đoạn`);
     let prev = 2;
     d.phases.forEach((ph, i) => {
@@ -695,8 +2096,19 @@ export function bossViolations(defs: readonly BossDef[] = BOSSES): string[] {
       let adds = 0;
       for (const act of ph.onEnter ?? []) {
         for (const p of shapeProblems(act)) bad.push(`${w}.onEnter: ${p}`);
+        if (act.t !== "summon" && act.t !== "buff")
+          bad.push(
+            `${w}.onEnter: chỉ triệu hồi / giáp, không phải ${String((act as { t?: unknown }).t)}`,
+          );
         if (act.t === "summon") adds += act.count;
       }
+      // Giai đoạn có chiêu hồi máu phải còn ít nhất một chiêu SÁT THƯƠNG (không để trùm chỉ đứng hồi)
+      const inPhase = d.abilities.filter((a) => ph.abilities.includes(a.id));
+      if (
+        inPhase.some((a) => a.shape.t === "heal") &&
+        !inPhase.some((a) => bossShapeDamages(a.shape))
+      )
+        bad.push(`${w}: có chiêu hồi máu mà không có chiêu sát thương nào`);
       if (adds > d.maxAdds) bad.push(`${w}: onEnter triệu hồi ${adds} > maxAdds ${d.maxAdds}`);
     });
     for (const a of d.abilities)

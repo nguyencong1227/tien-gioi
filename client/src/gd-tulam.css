@@ -1,0 +1,718 @@
+/*
+ * Giao diện bản TỰ LÀM (#1830, 2D-6). CHỈ có tác dụng khi `<html>` mang lớp `gd-tulam` (tham số `?gd=tulam`, `gd-variant.ts`; mặc định TẮT).
+ * Luật của tệp này (ca canh `gd-tulam.test.ts`): mọi bộ chọn bắt đầu bằng `html.gd-tulam`; KHÔNG đặt thuộc tính đổi bố cục (width, height, padding, margin, font-size,
+ * line-height, display, position, border...) trừ ở phần tử giả `::before` / `::after` (hộp mới, bắt buộc `position: absolute` + `pointer-events: none`); không `@media`
+ * (ngoại lệ CÓ TÊN duy nhất: khối kê lại bóng của bảng "Phiên bản đã cũ" ở lát 10a), không hoạt ảnh, không `filter` / `backdrop-filter`.
+ */
+
+/* --- G1: ba thanh chỉ số (Khí huyết / Linh lực / Tu vi) --- */
+
+/* rãnh tối + khung mực bên trong + viền vàng mảnh bên ngoài (bóng, không chiếm chỗ) */
+html.gd-tulam .bar {
+  background: linear-gradient(180deg, #0b0a08 0%, #1d1a16 100%);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(201, 162, 74, 0.4);
+}
+
+/* dải màu: nét sáng 2 px sát mép trên (trên đầu chữ số), bên dưới chỉ còn lớp sáng rất nhạt rồi tối dần, mép phải sáng (màu nền của từng thanh giữ nguyên từ
+   style.css). Lớp sáng dưới chữ số giữ 5 %: chữ trắng ngà trên đỏ / lam / vàng vốn đã sát ngưỡng đọc, ca canh đo bằng số */
+html.gd-tulam .bar i {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.3) 0,
+    rgba(255, 255, 255, 0.3) 2px,
+    rgba(255, 255, 255, 0.05) 2px,
+    rgba(0, 0, 0, 0) 46%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+  box-shadow: inset -1px 0 0 rgba(255, 244, 214, 0.6);
+}
+
+/* nấc chia: nấc mực NGẮN (cao 3 px) ở mép trên và mép dưới tại 25 % và 75 % (không vạch suốt chiều cao: vạch cắt ngang chữ số), trên dải màu và DƯỚI chữ số */
+html.gd-tulam .bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent calc(25% - 1px),
+      rgba(0, 0, 0, 0.6) calc(25% - 1px),
+      rgba(0, 0, 0, 0.6) 25%,
+      transparent 25%,
+      transparent calc(75% - 1px),
+      rgba(0, 0, 0, 0.6) calc(75% - 1px),
+      rgba(0, 0, 0, 0.6) 75%,
+      transparent 75%
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(25% - 1px),
+      rgba(0, 0, 0, 0.6) calc(25% - 1px),
+      rgba(0, 0, 0, 0.6) 25%,
+      transparent 25%,
+      transparent calc(75% - 1px),
+      rgba(0, 0, 0, 0.6) calc(75% - 1px),
+      rgba(0, 0, 0, 0.6) 75%,
+      transparent 75%
+    );
+  background-repeat: no-repeat;
+  background-size: 100% 3px;
+  background-position:
+    0 0,
+    0 100%;
+}
+
+/* chữ số nổi trên nấc chia; bóng chữ thêm một nét cứng 1 px để vẫn đọc được trên dải màu (không làm nặng: chữ chỉ 10-14 px) */
+html.gd-tulam .bar span {
+  z-index: 1;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 3px #000;
+}
+
+/* điện thoại: thanh thấp so với cỡ chữ nên nét bóng cứng chạm sang thanh bên dưới -> chỉ giữ quầng mềm */
+html.gd-tulam[data-form="phone"] .bar span {
+  text-shadow: 0 0 3px #000;
+}
+
+/* --- G2: khung bảng dùng chung (hộp giữa màn; tấm trượt toàn màn của điện thoại không có viền nên chỉ nhận vạch tiêu đề) --- */
+
+/* nét kép mực / vàng bên trong viền vàng sẵn có + bốn góc "ke" vàng + lớp sáng nhạt từ đỉnh (màu nền giữ nguyên từ style.css / sheet.css).
+   LOẠI khỏi luật này (đã xem tờ 16 bảng ở 1280x720), mỗi bảng có luật khung RIÊNG ở dưới: Cài đặt và Phím tắt (hộp tự cuộn: phải xử lý thanh cuộn, lát 10b); kết thúc
+   bí cảnh (viền tím riêng) và bản cũ (nền riêng), lát 10a. Ca canh ghim danh sách này */
+html.gd-tulam:not([data-form="phone"])
+  .modal-box:not(#settings-modal):not(#keys-modal):not(.dungeon-end-modal):not(.outdated-modal) {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 3px rgba(201, 162, 74, 0.22),
+    0 12px 36px rgba(0, 0, 0, 0.75);
+  background-image:
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(180deg, rgba(243, 236, 218, 0.07) 0, rgba(243, 236, 218, 0) 96px);
+  background-repeat: no-repeat;
+  background-size:
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    100% 100%;
+  background-position:
+    left 5px top 5px,
+    left 5px top 5px,
+    right 5px top 5px,
+    right 5px top 5px,
+    left 5px bottom 5px,
+    left 5px bottom 5px,
+    right 5px bottom 5px,
+    right 5px bottom 5px,
+    0 0;
+}
+
+/* bảng chỉ dẫn người mới tự làm TỐI phần màn còn lại bằng một lớp bóng `0 0 0 100vmax` trong `box-shadow` của nó (style.css); luật khung ở trên thay cả
+   `box-shadow` nên lớp tối đó mất (thấy ở ảnh chụp G3a-3: HUD phía sau sáng trưng). Kê lại: nét kép của khung + ĐÚNG hai lớp bóng gốc của bảng này.
+   Luật khung có hai `:not(#id)` (mỗi cái tính như MỘT id) nên luật này phải có BA id mới thắng dù đứng sau: id của bảng + lặp lại hai `:not(#id)` đó (hai bản đầu
+   viết bằng lớp, đo trong Chrome thật thấy vẫn thua) */
+html.gd-tulam:not([data-form="phone"]) #newbie-guide-modal:not(#settings-modal):not(#keys-modal) {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 3px rgba(201, 162, 74, 0.22),
+    0 0 0 100vmax rgba(0, 0, 0, 0.75),
+    0 12px 32px rgba(0, 0, 0, 0.85);
+}
+
+/* --- Lát 10a: hai bảng có nền / viền RIÊNG bị loại khỏi khung G2 nhận cùng bộ nét (nét kép trong viền + bốn góc ke + góc 3 px), GIỮ nền và viền riêng của chúng --- */
+
+/* "Phiên bản đã cũ": nền toả tròn và lớp tối 100vmax của style.css kê lại NGUYÊN VĂN (luật này thay cả `background-image` lẫn `box-shadow`); góc ke vàng như khung chung */
+html.gd-tulam:not([data-form="phone"]) .sheet.outdated-modal {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 3px rgba(201, 162, 74, 0.22),
+    0 0 0 100vmax rgba(0, 0, 0, 0.75),
+    0 16px 40px rgba(0, 0, 0, 0.9);
+  background-image:
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    radial-gradient(ellipse at 50% 20%, #2a2318, #18140f);
+  background-repeat: no-repeat;
+  background-size:
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    100% 100%;
+  background-position:
+    left 5px top 5px,
+    left 5px top 5px,
+    right 5px top 5px,
+    right 5px top 5px,
+    left 5px bottom 5px,
+    left 5px bottom 5px,
+    right 5px bottom 5px,
+    right 5px bottom 5px,
+    0 0;
+}
+
+/* style.css làm lớp tối + bóng của bảng này ĐẬM hơn ở máy cảm ứng và ở cửa sổ hẹp <= 640 px (0.8 / 0.95). Luật khung ở trên (độ ưu tiên cao hơn) kê bản máy tính
+   rộng (0.75 / 0.9) nên phải kê lại bản đậm ở ĐÚNG điều kiện đó, cùng bộ chọn, đứng SAU. Khối `@media` DUY NHẤT của tệp (ca canh "lát 10a" ghim) */
+@media (pointer: coarse), (max-width: 640px) {
+  html.gd-tulam:not([data-form="phone"]) .sheet.outdated-modal {
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+      inset 0 0 0 3px rgba(201, 162, 74, 0.22),
+      0 0 0 100vmax rgba(0, 0, 0, 0.8),
+      0 16px 40px rgba(0, 0, 0, 0.95);
+  }
+}
+
+/* kết thúc bí cảnh: viền tím 2 px của style.css là dấu riêng của bí cảnh nên nét trong và góc ke theo TÍM (nhạt hơn viền), không pha vàng; bóng ngoài của `.modal-box` kê lại.
+   Hai tím này (168, 85, 247 và 216, 180, 254) là ngoại lệ CÓ TÊN ngoài bảng màu của tệp, CHỈ được có trong luật này (ca canh "lát 10a") */
+html.gd-tulam:not([data-form="phone"]) .sheet.dungeon-end-modal {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 3px rgba(168, 85, 247, 0.3),
+    0 12px 36px rgba(0, 0, 0, 0.75);
+  background-image:
+    linear-gradient(rgba(216, 180, 254, 0.9), rgba(216, 180, 254, 0.9)),
+    linear-gradient(rgba(216, 180, 254, 0.9), rgba(216, 180, 254, 0.9)),
+    linear-gradient(rgba(216, 180, 254, 0.9), rgba(216, 180, 254, 0.9)),
+    linear-gradient(rgba(216, 180, 254, 0.9), rgba(216, 180, 254, 0.9)),
+    linear-gradient(rgba(216, 180, 254, 0.9), rgba(216, 180, 254, 0.9)),
+    linear-gradient(rgba(216, 180, 254, 0.9), rgba(216, 180, 254, 0.9)),
+    linear-gradient(rgba(216, 180, 254, 0.9), rgba(216, 180, 254, 0.9)),
+    linear-gradient(rgba(216, 180, 254, 0.9), rgba(216, 180, 254, 0.9)),
+    linear-gradient(180deg, rgba(216, 180, 254, 0.07) 0, rgba(216, 180, 254, 0) 96px);
+  background-repeat: no-repeat;
+  background-size:
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    100% 100%;
+  background-position:
+    left 5px top 5px,
+    left 5px top 5px,
+    right 5px top 5px,
+    right 5px top 5px,
+    left 5px bottom 5px,
+    left 5px bottom 5px,
+    right 5px bottom 5px,
+    right 5px bottom 5px,
+    0 0;
+}
+
+/* --- Lát 10b: Cài đặt và Phím tắt (hai bảng TỰ CUỘN bị loại khỏi khung G2 vì thanh cuộn che hai góc ke bên phải) --- */
+
+/* xử lý thanh cuộn TRƯỚC: `scrollbar-color` chỉ đổi MÀU (đo trong Chrome: thanh vẫn 15 px, bề rộng nội dung không đổi; `scrollbar-width: thin` làm nội dung rộng thêm
+   5 px nên không dùng). Rãnh trong suốt: nét kép và góc ke hiện xuyên qua, hết dải trắng của thanh mặc định. Tay kéo màu giấy 40 % (>= 3:1 so với nền bảng; không vàng: tay kéo vàng
+   lẫn vào nét đứng của góc ke khi ở đầu / cuối). Rồi cùng bộ nét của khung G2 (nét kép, bốn góc ke, góc 3 px); nền riêng của từng bảng (Phím tắt nền đặc) giữ nguyên */
+html.gd-tulam:not([data-form="phone"]) #settings-modal,
+html.gd-tulam:not([data-form="phone"]) #keys-modal {
+  scrollbar-color: rgba(243, 236, 218, 0.4) transparent;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 3px rgba(201, 162, 74, 0.22),
+    0 12px 36px rgba(0, 0, 0, 0.75);
+  background-image:
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(180deg, rgba(243, 236, 218, 0.07) 0, rgba(243, 236, 218, 0) 96px);
+  background-repeat: no-repeat;
+  background-size:
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    16px 2px,
+    2px 16px,
+    100% 100%;
+  background-position:
+    left 5px top 5px,
+    left 5px top 5px,
+    right 5px top 5px,
+    right 5px top 5px,
+    left 5px bottom 5px,
+    left 5px bottom 5px,
+    right 5px bottom 5px,
+    right 5px bottom 5px,
+    0 0;
+}
+
+/* vạch dưới tiêu đề kiểu nét bút: đậm ở đầu, nhạt dần (đè lên đường kẻ 1 px sẵn có) */
+html.gd-tulam .modal-box > header {
+  background-image: linear-gradient(
+    90deg,
+    rgba(201, 162, 74, 0.95) 0,
+    rgba(201, 162, 74, 0.95) 36px,
+    rgba(201, 162, 74, 0) 62%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  background-position: left bottom;
+}
+
+/* kết thúc bí cảnh có tiêu đề CANH GIỮA (ấn Thắng / Bại + tên + lý do): vạch nét bút đậm bên trái lệch hẳn khỏi khối chữ và dính sát dòng lý do -> bỏ vạch ở riêng
+   bảng này (cả máy tính lẫn điện thoại); đứng SAU luật vạch, cùng độ ưu tiên */
+html.gd-tulam .dungeon-end-modal > header {
+  background-image: none;
+}
+
+/* nút đóng của MÁY TÍNH thành ấn vuông: lúc nghỉ là nền mực ấm + viền son 1 px (có mặt ở mọi bảng nên không được hút mắt hơn tiêu đề); CHỈ rê chuột mới đổ
+   nền son (mở bảng bằng phím tắt thì a11y.ts đưa tiêu điểm vào nút này: nếu tiêu điểm cũng đổ son thì bảng nào mở ra nút cũng đỏ rực). Dấu x giữ màu giấy của style.css. Điện thoại dùng nút nổi "Đóng": giữ nguyên.
+   `#inv-close` kê riêng: style.css đặt nền nút đóng Túi đồ bằng bộ chọn id (thắng mọi bộ chọn lớp) */
+html.gd-tulam:not([data-input="touch"]) .modal-close,
+html.gd-tulam:not([data-input="touch"]) #inv-close {
+  border-radius: 2px;
+  border-color: rgba(163, 29, 29, 0.9);
+  background-color: #2a1616;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+html.gd-tulam:not([data-input="touch"]) .modal-close:hover,
+html.gd-tulam:not([data-input="touch"]) #inv-close:hover {
+  background-color: #a31d1d;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 2px rgba(243, 236, 218, 0.22);
+}
+
+/* tiêu điểm bàn phím: vòng giấy bên ngoài, nền giữ mực ấm */
+html.gd-tulam:not([data-input="touch"]) .modal-close:focus-visible,
+html.gd-tulam:not([data-input="touch"]) #inv-close:focus-visible {
+  outline: 2px solid rgba(243, 236, 218, 0.9);
+  outline-offset: 2px;
+}
+
+/* --- Lát 11 (phần 2): khung truyền âm lúc tự mờ --- */
+
+/* style.css mờ CẢ khung còn 0.4 khi không dùng (`#chat.idle`): độ mờ của phần tử làm nhạt cả chữ lẫn nền khung, nên chữ tin nhắn (giấy) chỉ còn 2,48:1 so với nền
+   quanh nó trên cỏ sáng nhất (đo trong Chrome; 0.5 mới được 3,13). 0.66 là mức THẤP NHẤT cho chữ tin nhắn >= 4,5:1 trên cỏ sáng nhất (đo 4,57): khung vẫn lùi ra
+   khi rảnh, không sáng hết cỡ. Ba `:not(...)` giữ nguyên việc sáng hẳn khi rê chuột / có tiêu điểm / đang gõ (luật `opacity: 1` của style.css yếu hơn luật này) */
+html.gd-tulam #chat.idle:not(:hover):not(:focus-within):not(.typing) {
+  opacity: 0.66;
+}
+
+/* --- G3a: ký hiệu tĩnh của HUD (Linh thạch, đạo hữu, cài đặt, truyền âm) --- */
+
+/* cặp emoji cũ / hình mới cùng nằm trong index.html: NGOẠI LỆ duy nhất được đổi `display` (ca canh ghim đúng hai bộ chọn này) */
+html.gd-tulam .gd-cu {
+  display: none;
+}
+
+html.gd-tulam .gd-moi {
+  display: inline-block;
+}
+
+/* --- G4: ô túi đồ (cùng cỡ, cùng lề; viền theo độ hiếm vẫn do mã đặt qua `border-color` nội tuyến) --- */
+
+/* mọi ô: góc vuông hơn cho hợp khung bảng (G2), nét mực sát trong viền, và quầng màu độ hiếm hắt từ đáy ô. Quầng chỉ có ở ô mang dấu độ hiếm
+   (`data-rbadge`: từ bậc có dấu trở lên); bậc thấp nhất và ô trống không có biến nên quầng trong suốt (màu bậc thấp nhất gần trắng: quầng thành một vệt xám sau
+   số lượng) */
+html.gd-tulam .inv-slot {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    inset 0 -12px 12px -10px var(--gd-quang, transparent);
+}
+
+/* `--rar` do rarity.ts đặt cùng lúc với viền và dấu */
+html.gd-tulam .inv-slot[data-rbadge] {
+  --gd-quang: var(--rar);
+}
+
+/* lát 11 (phần 3): chữ số lượng nằm ở góc dưới phải, đúng chỗ quầng độ hiếm sáng nhất, góc ke của ô đang chọn và (ở điện thoại) mép hình món đồ. Trên quầng cam
+   của bậc cao nhất chữ số vẫn 5,66:1 (đo trong Chrome), nhưng trên nét góc ke của ô đang chọn chỉ còn 1,09:1. Một thẻ mực nhỏ sau chữ số (chỉ tô nền, không đổi
+   hộp) cho chữ số một nền cố định ở mọi ô. `:not(:empty)`: ô chỉ có MỘT món không ghi số, phần tử rỗng không được để lại chấm mực */
+html.gd-tulam .inv-slot .slot-qty:not(:empty) {
+  background-color: rgba(11, 10, 8, 0.78);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(11, 10, 8, 0.78);
+}
+
+/* ô TRỐNG: chỉ bỏ "vòng tròn" (bóng trong của chỗ để hình) để lưới trống không thành một bảng chấm. NỀN GIỮ NGUYÊN của style.css: bản nháp đầu đặt nền giấy
+   4,5 % làm 18 ô trống của túi người mới SÁNG hơn 6 ô có đồ, mắt bị kéo về phần trống (B chọn ở #1919); ô trống không được sáng hơn ô có đồ.
+   Nhận ô trống bằng LỚP `empty` (ui.ts + sect-tabs.ts bật / tắt, #1924), không buộc vào chữ tiếng Việt của aria-label */
+
+html.gd-tulam .inv-slot.empty .slot-icon {
+  box-shadow: none;
+}
+
+/* ô ĐANG CHỌN: giữ vòng sáng của style.css, thêm bốn góc sáng (như góc ke của khung bảng) */
+html.gd-tulam .inv-slot.selected {
+  box-shadow:
+    0 0 0 2px rgba(255, 224, 138, 1),
+    0 0 12px rgba(255, 224, 138, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    inset 0 -12px 12px -10px var(--gd-quang, transparent);
+  background-image:
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95)),
+    linear-gradient(rgba(255, 244, 214, 0.95), rgba(255, 244, 214, 0.95));
+  background-repeat: no-repeat;
+  background-size:
+    7px 2px,
+    2px 7px,
+    7px 2px,
+    2px 7px,
+    7px 2px,
+    2px 7px,
+    7px 2px,
+    2px 7px;
+  background-position:
+    left 2px top 2px,
+    left 2px top 2px,
+    right 2px top 2px,
+    right 2px top 2px,
+    left 2px bottom 2px,
+    left 2px bottom 2px,
+    right 2px bottom 2px,
+    right 2px bottom 2px;
+}
+
+/* ô đang chọn CÓ dấu độ hiếm (◆ ★ nằm đúng góc trên-trái, `style.css` `.inv-slot[data-rbadge]::before`): chỉ vẽ BA góc, dấu đóng vai góc thứ tư.
+   Hai lớp đầu của `background-image` là góc trên-trái: thu về 0 (A chốt ở #1919) */
+html.gd-tulam .inv-slot.selected[data-rbadge] {
+  background-size:
+    0 0,
+    0 0,
+    7px 2px,
+    2px 7px,
+    7px 2px,
+    2px 7px,
+    7px 2px,
+    2px 7px;
+}
+
+/* --- G5: ô đan dược + ô chiêu + nút hành động: cùng MỘT kiểu viền; hồi chiêu rõ hơn (cùng cỡ, cùng chỗ: vùng chạm không đổi) --- */
+
+/* kiểu viền chung: nét mực sát trong viền vàng sẵn có + nét vàng mảnh bên trong (nét kép như khung bảng G2), lớp sáng nhạt từ đỉnh. Nền / màu viền của từng
+   nút giữ nguyên từ style.css (nút chém nền son, nút thiếu linh lực viền lam...). Ba nút ngữ cảnh (nhặt / nói / cổng) đặt bóng bằng bộ chọn id: giữ hình đang dùng */
+html.gd-tulam .sk,
+html.gd-tulam .qslot {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 2px rgba(201, 162, 74, 0.22);
+  background-image: linear-gradient(180deg, rgba(243, 236, 218, 0.1) 0, rgba(243, 236, 218, 0) 55%);
+}
+
+/* ô vuông (đan dược, ô chiêu 2-5): cùng góc 3 px với ô túi đồ (G4); nút tròn (chém, đột phá, tĩnh toạ, mục tiêu) giữ tròn */
+html.gd-tulam .qslot,
+html.gd-tulam .sk.slot {
+  border-radius: 3px;
+}
+
+/* ô đan dược TRỐNG: bỏ bóng tròn của chỗ để hình (như ô túi trống ở G4) */
+html.gd-tulam .qslot.empty .qicon {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* các trạng thái có bóng riêng ở style.css (`.sk.on`, `.sk.slot.k-ready`): giữ ĐÚNG quầng đang dùng, thêm nét kép (không thì luật chung ở trên nuốt mất quầng) */
+html.gd-tulam .sk.on {
+  box-shadow:
+    0 0 14px rgba(201, 162, 74, 1),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 2px rgba(201, 162, 74, 0.22);
+  /* lát 11 (tương phản có từ trước): style.css tô đĩa đang bật bằng vàng 45 % TRONG SUỐT nên cảnh xuyên qua: chữ "Đả tọa" (giấy, mờ 0,85, 10 px) chỉ còn 1,99:1
+     trên cỏ sáng (đo trong Chrome) và ~1,2:1 trên cảnh trắng. Ở bản tự làm đĩa nằm trên nền MỰC ĐẶC, lớp vàng 45 % giữ nguyên: nền chữ thành màu nâu vàng cố định,
+     4,78:1 trên MỌI cảnh. Lớp sáng từ đỉnh của kiểu viền chung giữ nguyên (tắt hẳn ở 55 % chiều cao, chữ nằm dưới mốc đó) */
+  background-color: #1d1a16;
+  background-image:
+    linear-gradient(180deg, rgba(243, 236, 218, 0.1) 0, rgba(243, 236, 218, 0) 55%),
+    linear-gradient(rgba(201, 162, 74, 0.45), rgba(201, 162, 74, 0.45));
+}
+
+html.gd-tulam .sk.slot.k-ready {
+  box-shadow:
+    0 0 8px rgba(255, 224, 138, 0.45),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 2px rgba(255, 224, 138, 0.5);
+}
+
+/* nút SẴN SÀNG (`.sk.ready`: Đột phá, nút tròn) chạy hoạt ảnh `pulse` của style.css trên `box-shadow`. Bóng `inset` không nội suy được với bóng ngoài của khung
+   hình nên nét kép bằng bóng sẽ BẬT / TẮT giật giữa nhịp: ở nút này vẽ nét kép bằng nền (vòng đồng tâm sát mép) và trả `box-shadow` về không, để nhịp sáng
+   chạy mượt y như bản đang dùng */
+html.gd-tulam .sk.ready {
+  box-shadow: none;
+  background-image:
+    radial-gradient(
+      closest-side,
+      rgba(0, 0, 0, 0) calc(100% - 2px),
+      rgba(255, 224, 138, 0.5) calc(100% - 2px),
+      rgba(255, 224, 138, 0.5) calc(100% - 1px),
+      rgba(0, 0, 0, 0.85) calc(100% - 1px)
+    ),
+    linear-gradient(180deg, rgba(243, 236, 218, 0.1) 0, rgba(243, 236, 218, 0) 55%);
+}
+
+/* HỒI CHIÊU của ô chiêu: phần còn lại tối hơn một chút (0,66 -> 0,72) và có KIM sáng ở mép quét (1,2 % vòng) để thấy vòng đang chạy tới đâu; `--cd` = 0 thì
+   mọi mốc nằm ở góc <= 0 nên cả ô trong suốt như bản đang dùng */
+html.gd-tulam .sk.slot .cdv {
+  background-image: conic-gradient(
+    rgba(0, 0, 0, 0.72) calc(var(--cd, 0) * 1turn - 0.012turn),
+    rgba(255, 224, 138, 0.9) calc(var(--cd, 0) * 1turn - 0.012turn),
+    rgba(255, 224, 138, 0.9) calc(var(--cd, 0) * 1turn),
+    transparent 0
+  );
+}
+
+/* số giây: thêm nét cứng 1 px quanh chữ (đọc được trên cả phần tối lẫn phần đã sáng lại) */
+html.gd-tulam .sk.slot .cdn {
+  text-shadow:
+    0 1px 0 #000,
+    0 -1px 0 #000,
+    1px 0 0 #000,
+    -1px 0 0 #000,
+    0 1px 3px #000;
+}
+
+/* HỒI CHIÊU của nút chém / phi kiếm / đan dược (tấm tối rút từ trên xuống): mép trên của tấm có vạch sáng 2 px */
+html.gd-tulam .sk .cd,
+html.gd-tulam .qslot .cd {
+  background-image: linear-gradient(rgba(255, 224, 138, 0.9), rgba(255, 224, 138, 0.9));
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  background-position: left top;
+}
+
+/* --- G4b: ô trang bị của bảng Nhân vật (cùng ngôn ngữ với ô túi đồ G4; cùng cỡ, cùng lề, viền theo độ hiếm vẫn do mã đặt qua `border-color` nội tuyến) --- */
+
+/* mọi thẻ (có đồ / trống / khoá): góc 3 px như ô túi, nét mực sát trong viền, và quầng màu độ hiếm hắt từ đáy thẻ. Quầng chỉ có ở thẻ mang dấu độ hiếm
+   (`data-rbadge`); thẻ trống, thẻ khoá và món bậc thấp nhất không có biến nên quầng trong suốt. Nền, kiểu viền nét đứt của thẻ trống / khoá giữ nguyên từ style.css */
+html.gd-tulam .equip-slot-card {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    inset 0 -12px 10px -10px var(--gd-quang, transparent);
+}
+
+/* `--rar` do rarity.ts đặt cùng lúc với dấu ở góc (ui.ts gọi `applyRarityBadge` trên thẻ có đồ) */
+html.gd-tulam .equip-slot-card[data-rbadge] {
+  --gd-quang: var(--rar);
+}
+
+/* --- G6 (mẫu): thông báo nổi `#toast p` (cùng chỗ, cùng cỡ, cùng màu chữ và nền `--panel` của style.css; hoạt ảnh mờ dần giữ nguyên) --- */
+
+/* góc 3 px + nét kép mực / vàng như khung bảng G2, bóng đổ để dòng báo tách khỏi cảnh, và MỘT vạch dọc sát mép trái báo sắc thái
+   (nằm gọn trong lề trái 14 px của dòng, không chạm chữ). KHÔNG phủ lớp sáng nào lên nền: lớp giấy 7 % từng thử làm tương phản chữ tụt ~16 %. Màu vạch lấy từ biến: dòng thường là giấy
+   60 % (0,35 từng thử chỉ đạt ~2,3:1 với nền trên cảnh sáng). Vạch chỉ là NÉT NHẤN PHỤ: nghĩa của dòng báo nằm ở chữ */
+html.gd-tulam #toast p {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 2px rgba(201, 162, 74, 0.22),
+    0 4px 12px rgba(0, 0, 0, 0.55);
+  background-image: linear-gradient(
+    var(--gd-vach, rgba(243, 236, 218, 0.6)),
+    var(--gd-vach, rgba(243, 236, 218, 0.6))
+  );
+  background-repeat: no-repeat;
+  background-size: 3px calc(100% - 10px);
+  background-position: 5px 5px;
+}
+
+/* sắc thái do ui.ts đặt làm lớp của dòng (`good` / `bad`; `info` không có luật). Quy tắc: VẠCH = MÀU CHỮ của sắc thái (`currentColor`, tức đúng màu
+   style.css đặt cho `#toast p.good` / `p.bad`): vạch son / vàng sẫm từng thử chìm trên cảnh sáng (son ~1,1:1), còn màu chữ thì đã đủ tương phản với nền */
+html.gd-tulam #toast p.good {
+  --gd-vach: currentColor;
+}
+html.gd-tulam #toast p.bad {
+  --gd-vach: currentColor;
+}
+
+/* --- G6 (mẫu 2): hộp thoại NPC `#dialog-modal` (hộp đáy màn, CÙNG một hộp ở máy tính lẫn điện thoại nên luật không chia theo `data-form`; cùng chỗ, cùng cỡ,
+   cùng nền `rgba(24, 21, 18, 0.96)` và viền vàng 1 px của style.css) --- */
+
+/* khung cùng ngôn ngữ với bảng G2: góc 3 px, nét kép mực / vàng, bốn góc ke vàng. KHÔNG có lớp sáng nào phủ vùng chữ (bài học tương phản của thông báo nổi):
+   lớp nền chỉ gồm tám nét góc, nằm trong lề của hộp (lề hẹp nhất 8 px ở điện thoại ngang; nét góc ôm sát nét kép, kết thúc ở 5 px: bản thử đặt ở 5 px / dài 16 px gần chạm chân dung và nút cuối ở điện thoại). Hộp không tự cuộn (chữ cuộn trong
+   `.dlg-scroll`) nên không có thanh cuộn nào che góc ke */
+html.gd-tulam #dialog-modal {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 3px rgba(201, 162, 74, 0.22),
+    0 12px 36px rgba(0, 0, 0, 0.85);
+  background-image:
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9)),
+    linear-gradient(rgba(201, 162, 74, 0.9), rgba(201, 162, 74, 0.9));
+  background-repeat: no-repeat;
+  background-size:
+    12px 2px,
+    2px 12px,
+    12px 2px,
+    2px 12px,
+    12px 2px,
+    2px 12px,
+    12px 2px,
+    2px 12px;
+  background-position:
+    left 3px top 3px,
+    left 3px top 3px,
+    right 3px top 3px,
+    right 3px top 3px,
+    left 3px bottom 3px,
+    left 3px bottom 3px,
+    right 3px bottom 3px,
+    right 3px bottom 3px;
+}
+
+/* vạch dưới tên NPC kiểu nét bút như tiêu đề bảng G2 (đè lên đường kẻ 1 px sẵn có) */
+html.gd-tulam #dialog-modal > .dlg-head {
+  background-image: linear-gradient(
+    90deg,
+    rgba(201, 162, 74, 0.95) 0,
+    rgba(201, 162, 74, 0.95) 36px,
+    rgba(201, 162, 74, 0) 62%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  background-position: left bottom;
+}
+
+/* chân dung: góc 3 px + MỘT nét mực bên ngoài viền sẵn có (bóng ngoài không chiếm chỗ: tên và thẻ chức danh không xê dịch; chỉ 1 px để không chạm góc ke) */
+html.gd-tulam #dialog-modal .dlg-npc-art {
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9);
+}
+
+/* thẻ chức danh: góc 2 px + nét vàng mảnh bên trong (nền và màu chữ giữ nguyên) */
+html.gd-tulam #dialog-modal .dlg-badge {
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.35);
+}
+
+/* nút lựa chọn: góc 3 px + nét mực bên trong viền vàng (thành nét kép); nền, viền và độ mờ của ba trạng thái (thường / `primary` son / khoá nét đứt) vẫn của style.css */
+html.gd-tulam #dialog-modal .dlg-opt-btn {
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+/* --- G6 (mẫu 3): màn Hoàng Tuyền `.limbo-box` (màn phủ kín sau khi gục; tông TÍM riêng của style.css GIỮ NGUYÊN: tệp này không thêm mã màu tím nào,
+   chỉ đổi HÌNH DẠNG (góc) và thêm nét bằng màu giấy / mực của bảng màu chung; cùng chỗ, cùng cỡ) --- */
+
+/* hộp: góc 3 px + bốn góc ke màu GIẤY 60 % (không vàng: vàng chọi với tím; 60 % như vạch dòng thường của thông báo nổi, A chốt ở #1938: 50 % dễ lẫn ở nét 2 px DPR 1). KHÔNG đặt `box-shadow`: bóng + quầng tím của style.css phải còn nguyên, mà kê lại
+   thì phải chép mã màu tím sang đây. Lề hộp 24 px (điện thoại 16 / 12 px), nét góc kết thúc ở 6 px */
+html.gd-tulam .limbo-box {
+  border-radius: 3px;
+  background-image:
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6)),
+    linear-gradient(rgba(243, 236, 218, 0.6), rgba(243, 236, 218, 0.6));
+  background-repeat: no-repeat;
+  background-size:
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px;
+  background-position:
+    left 4px top 4px,
+    left 4px top 4px,
+    right 4px top 4px,
+    right 4px top 4px,
+    left 4px bottom 4px,
+    left 4px bottom 4px,
+    right 4px bottom 4px,
+    right 4px bottom 4px;
+}
+
+/* đầu màn căn GIỮA nên nét bút cũng đối xứng: đậm ở giữa, nhạt dần về hai phía (đè lên đường kẻ 1 px sẵn có) */
+html.gd-tulam .limbo-header {
+  background-image: linear-gradient(
+    90deg,
+    rgba(243, 236, 218, 0) 18%,
+    rgba(243, 236, 218, 0.55) 50%,
+    rgba(243, 236, 218, 0) 82%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  background-position: left bottom;
+}
+
+/* ấn "Luân Hồi": từ viên thuốc thành ấn vuông góc 3 px (viền, nền và quầng tím giữ nguyên) */
+html.gd-tulam .limbo-seal {
+  border-radius: 3px;
+}
+
+/* hai khối (Trắc linh, Chọn kiếp sau): góc 3 px + nét mực bên trong viền (thành nét kép); nền và viền tím giữ nguyên */
+html.gd-tulam .limbo-block {
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+/* dòng trạng thái và nút Đầu thai: chỉ góc 3 px (nền, viền, bóng và trạng thái khoá của nút do style.css / ui.ts giữ) */
+html.gd-tulam .limbo-rebirth-status {
+  border-radius: 3px;
+}
+html.gd-tulam .limbo-btn-rebirth {
+  border-radius: 3px;
+}
+
+/* thẻ con trong hộp (bảng tổng kết, mục Trắc linh + nút mở, thẻ căn cơ, mục di vật / khắc ấn): CHỈ góc 3 px, gom MỘT luật (A chốt ở #1938) để không còn
+   hai kiểu góc cạnh nhau; nền, viền, bóng, độ mờ và các trạng thái chọn / khoá / rê chuột vẫn của style.css */
+html.gd-tulam .limbo-box .limbo-summary,
+html.gd-tulam .limbo-box .stone-item,
+html.gd-tulam .limbo-box .stone-buy-btn,
+html.gd-tulam .limbo-box .origin-card,
+html.gd-tulam .limbo-box .relic-item {
+  border-radius: 3px;
+}

@@ -47,13 +47,20 @@ import {
   roomNameOf,
   wrongMapMessage,
   addCoin,
+  LOOK_MSG,
+  defaultLook,
+  encodeLook,
+  genderCode,
   realmLabel,
+  sanitizeGender,
+  sanitizeLook,
   type InputMsg,
   type AttackMsg,
   type SkillMsg,
   type MeditateMsg,
   type ChatMsg,
   type ChatOut,
+  type Gender,
   type JoinOptions,
   type UseItemMsg,
   type PickupMsg,
@@ -85,6 +92,10 @@ import {
   cleanName,
   sanitizeSkillBook,
   SKILL_MSG,
+  FINAL_CHOICE_MSG,
+  ITEM_BY_ID,
+  canFinalChoose,
+  type FinalChoiceMsg,
   type FxMsg,
 } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
@@ -106,6 +117,13 @@ import { defaultSoulStore, type SoulStore } from "../soul";
 import { defaultPlayerStore, type PlayerStore } from "../player-store";
 import { legacyIdentity, type Identity } from "../identity";
 import type { AuthService } from "../auth-service";
+
+/** Lựa chọn cuối bị từ chối ngay trong `souls.update` (không ghi gì): luật kiểm lại trên bản chân linh MỚI NHẤT, nên hai tin cùng lúc chỉ một tin thắng. */
+class FinalChoiceRefused extends Error {
+  constructor(readonly reason: FinalChoiceRefusal) {
+    super(reason);
+  }
+}
 
 /** Mua mở khóa bị từ chối ngay trong `souls.update` (không ghi gì): mang theo lý do để báo người chơi. */
 class BuyRefused extends Error {
@@ -138,6 +156,7 @@ import { cast } from "../systems/cast";
 import { sendSkills, skillSlot } from "../systems/skills";
 import { sendStatus } from "../systems/status";
 import { sendWallet } from "../systems/wallet";
+import { loadLook, lookSet, sendWardrobe } from "../systems/look";
 import { buy, sell } from "../systems/shop";
 import { abandonQuest, acceptQuest, craft, talk, trade, turnInQuest } from "../systems/npc";
 import { equip, equipmentOf, sanitizeEquipment, setEquipment, unequip } from "../systems/equipment";
@@ -216,6 +235,16 @@ import {
 import { testExpMultFor } from "../test-exp";
 import type { LeaderboardService } from "../leaderboard";
 import { achievementsMsgOf, grantDue, unlockedTitles, wornTitle } from "../systems/achievements";
+import {
+  applyFinalChoice,
+  finalChoiceRefusal,
+  finalQuestDone,
+  grantKeepsake,
+  keepsakeDue,
+  parseFinalChoice,
+  sendFinalChoiceState,
+  type FinalChoiceRefusal,
+} from "../systems/final-choice";
 import { trackSocial } from "../systems/social";
 import { worldBossStatus } from "../systems/world-boss";
 import { defaultHub, type Hub } from "../hub";
@@ -225,6 +254,10 @@ const SAVE_EVERY_MS = 30_000;
 export const CLOSE_SPAM = 4429;
 /** Mã đóng kết nối sau khi đã đưa người chơi qua cổng (như thoát chủ động: client không hiện "mất kết nối") */
 export const CLOSE_TRAVEL = 4000;
+/** Mã đóng kết nối phiên CŨ khi chính chủ đăng nhập lại lúc phiên đó đang im lặng (#1907): client hiện "mất kết nối", KHÔNG tự nối lại (4000-4999 trừ 4000, `main.ts`) */
+export const CLOSE_REPLACED = 4409;
+/** Chờ phiên cũ đóng xong tới bao lâu (ms) trước khi ép đứt socket, rồi thêm bấy nhiêu nữa trước khi bỏ cuộc (409): socket nửa mở không trả lời khung đóng */
+const EVICT_WAIT_MS = 2000;
 /** Mã nhân vật dài hơn mức này thì từ chối luôn (client tạo mã 32 ký tự) */
 const MAX_SECRET_LEN = 256;
 /** Giây giữ nhân vật chờ kết nối lại khi rớt mạng bất thường (#116) */
@@ -257,6 +290,8 @@ export class WorldRoom extends Room<WorldState> {
   static players: PlayerStore | null = null; // null: `defaultPlayerStore()` (file JSON)
   /** Người đang ghi chân linh lúc đầu thai (khắc chiêu): chặn tin `rebirth` thứ hai chen vào giữa lúc chờ ghi */
   private readonly rebirthing = new Set<string>();
+  /** Người đang ghi lựa chọn cuối vào chân linh (#1703 lát 10-E): tin `finalChoice` thứ hai chen vào giữa lúc chờ ghi bị bỏ */
+  private readonly finalChoosing = new Set<string>();
   /** Lý do `rebirth` thất bại đã ghi nhật ký cho từng người (mỗi lý do một lần: tin lặp không làm phình nhật ký) */
   private readonly rebirthFailLogged = new WeakMap<PlayerCtrl, Set<string>>();
   static souls: SoulStore | null = null; // null: `defaultSoulStore()` (dựng lười, đọc DATA_DIR lúc dùng)
@@ -352,6 +387,8 @@ export class WorldRoom extends Room<WorldState> {
         ambushEnd: (sid, msg) => this.sendTo(sid, AMBUSH_MSG.end, msg),
         ambushState: (sid, msg) => this.sendTo(sid, AMBUSH_MSG.state, msg),
         worldBoss: (sid, msg) => this.sendTo(sid, SOCIAL_MSG.worldBoss, msg),
+        finalChoiceState: (sid, msg) => this.sendTo(sid, FINAL_CHOICE_MSG.state, msg),
+        wardrobe: (sid, msg) => this.sendTo(sid, LOOK_MSG.wardrobe, msg),
       },
       map,
       this.hub,
@@ -413,6 +450,12 @@ export class WorldRoom extends Room<WorldState> {
 
   /** Người đang chờ kết nối lại, theo sessionId (#116) */
   private ghosts = new Map<string, Ghost>();
+
+  /**
+   * Phiên cũ đang bị CHÍNH CHỦ thay (#1907), theo sessionId: `done` xong khi `onLeave` của phiên đó đã dọn xong (đã lưu, đã xoá khỏi state).
+   * Chỉ có phiên đang IM LẶNG (hồn lìa xác do `net-guard`, socket còn mở) mới bị thay; phiên còn nghe thấy tin vẫn là "đang ở trong game" (409).
+   */
+  private evicting = new Map<string, { done: Promise<void>; resolve: () => void }>();
 
   /**
    * Gửi tin nhắn có vị trí cho những người chơi trong vùng nhìn quanh (x, y). `reach` là đoạn hiệu ứng còn
@@ -538,6 +581,7 @@ export class WorldRoom extends Room<WorldState> {
     this.on(SECT_MSG.hallGet, (sid, m) => void sectHallGet(w, sid, m));
     this.on(SOCIAL_MSG.achievementsGet, (sid) => this.sendAchievements(sid)); // sổ thành tựu (M9.5): chỉ chủ, từ bản chân linh đang giữ
     this.on(SOCIAL_MSG.titleSet, (sid, m) => void this.titleSet(sid, m));
+    this.on(LOOK_MSG.set, (sid, m) => lookSet(w, sid, m)); // đổi ngoại trang (mục 81): máy chủ làm sạch, ô sai giữ giá trị cũ
     // Bảng xếp hạng (M9.3): tra bản chụp trong bộ nhớ (không I/O), chỉ cho người hỏi
     this.on(SOCIAL_MSG.boardsGet, (sid, m) => {
       const board = parseBoardsGet(m);
@@ -566,6 +610,8 @@ export class WorldRoom extends Room<WorldState> {
     this.on(SECT_MSG.vaultPolicy, (sid, m) => void sectVaultPolicy(w, sid, m));
     this.on<SoulBuyMsg>("soulBuy", (sid, m) => void this.soulBuy(sid, m?.id));
     this.on<RebirthMsg>("rebirth", (sid, m) => void this.rebirth(sid, m));
+    // Ba lựa chọn cuối của truyện (#1703 lát 10-E): mỗi tin hợp lệ có thể là MỘT lần ghi tệp chân linh, nên giới hạn chặt (rate-limit.ts)
+    this.on<FinalChoiceMsg>(FINAL_CHOICE_MSG.choose, (sid, m) => void this.finalChoice(sid, m));
     // Loại tin nhắn không đăng ký: bỏ qua, tính là spam
     this.onMessage("*", (c) => this.reject(c));
   }
@@ -640,7 +686,13 @@ export class WorldRoom extends Room<WorldState> {
       }
       return this.resume(existing, identity);
     }
-    return this.createFresh(name, hashSecret(secret), identity);
+    return this.createFresh(
+      name,
+      hashSecret(secret),
+      identity,
+      sanitizeGender(options?.gender),
+      options?.look,
+    );
   }
 
   /**
@@ -665,7 +717,13 @@ export class WorldRoom extends Room<WorldState> {
     if (existing) return this.resume(existing, identity);
     // Hồ sơ chưa có (lần vào đầu sau khi chọn đạo hiệu): tạo ở đây. Mã bí mật ngẫu nhiên không ai biết, để không ai
     // vào hoặc nhận nhân vật này bằng đường tên + mã bí mật.
-    return this.createFresh(name, hashSecret(randomBytes(32).toString("hex")), identity);
+    return this.createFresh(
+      name,
+      hashSecret(randomBytes(32).toString("hex")),
+      identity,
+      sanitizeGender(options?.gender),
+      options?.look,
+    );
   }
 
   /**
@@ -675,17 +733,59 @@ export class WorldRoom extends Room<WorldState> {
    */
   private async takeSeat(name: string, owns: (c: PlayerCtrl) => boolean) {
     const taken: Ghost[] = [];
+    const stale: string[] = [];
     let busy = false;
     this.state.players.forEach((p, sid) => {
       if (p.name.toLowerCase() !== name.toLowerCase()) return;
       const ghost = this.ghosts.get(sid);
       const c = this.world.ctrl.get(sid);
       if (ghost && c && owns(c)) taken.push(ghost);
+      // Phiên cũ còn socket nhưng IM LẶNG quá ngưỡng (tab đóng băng, đường hầm đứng, #1907): máy chủ đã coi là hồn lìa xác, nên chính chủ được chiếm ghế
+      // thay vì bị khoá khỏi nhân vật của mình tới khi socket kia tự chết. Phiên còn nghe thấy tin, hoặc không đúng chủ, vẫn là "đang ở trong game".
+      else if (!ghost && c?.silent === true && owns(c) && this.clients.getById(sid))
+        stale.push(sid);
       else busy = true;
     });
     if (busy) throw new ServerError(409, "Nhân vật này đang ở trong game.");
     for (const g of taken) g.cancel();
-    for (const g of taken) await g.done; // đợi lưu xong rồi mới nạp file
+    // đợi lưu xong rồi mới nạp file (`Promise.all` gắn bộ bắt lỗi ngay: một phiên cũ không chịu đóng thì 409, không để lời hứa bị từ chối không ai chờ)
+    await Promise.all([...taken.map((g) => g.done), ...stale.map((sid) => this.evict(sid))]);
+  }
+
+  /**
+   * Đóng phiên cũ IM LẶNG của chính chủ rồi đợi `onLeave` của nó dọn xong. Bỏ `limiters` trước (như `kick`): `onLeave` đi thẳng đường dọn (lưu + gỡ, như thoát
+   * chủ động), không dựng chỗ chờ nối lại cho một phiên đã bị thay. Gửi khung đóng mã `CLOSE_REPLACED`; socket không đáp thì ép đứt, vẫn không xong thì 409.
+   */
+  private async evict(sid: string) {
+    let e = this.evicting.get(sid);
+    if (!e) {
+      let resolve = () => {};
+      e = { done: new Promise<void>((r) => (resolve = r)), resolve };
+      this.evicting.set(sid, e);
+      const c = this.world.ctrl.get(sid);
+      audit("session.replaced", {
+        name: this.state.players.get(sid)?.name ?? null,
+        map: this.mapId,
+        silentMs: c?.lastHeardAt !== undefined ? Math.max(0, Date.now() - c.lastHeardAt) : null,
+      });
+      this.limiters.delete(sid);
+      this.clients.getById(sid)?.leave(CLOSE_REPLACED, "Đạo hữu đã đăng nhập ở nơi khác.");
+    }
+    const finished = (ms: number) =>
+      new Promise<boolean>((r) => {
+        const t = setTimeout(() => r(false), ms);
+        void e.done.then(() => {
+          clearTimeout(t);
+          r(true);
+        });
+      });
+    if (await finished(EVICT_WAIT_MS)) return;
+    // Socket nửa mở không trả lời khung đóng: ép đứt (sự kiện `close` vẫn tới `onLeave`)
+    (
+      this.clients.getById(sid) as unknown as { ref?: { terminate?: () => void } } | undefined
+    )?.ref?.terminate?.();
+    if (await finished(EVICT_WAIT_MS)) return;
+    throw new ServerError(409, "Nhân vật này đang ở trong game.");
   }
 
   /** Nhân vật đã có hồ sơ: chỉ vào đúng phòng của bản đồ nó đang ở. */
@@ -710,7 +810,14 @@ export class WorldRoom extends Room<WorldState> {
   }
 
   /** Nhân vật mới luôn bắt đầu ở bản đồ mặc định (không tạo file ở phòng sai). */
-  private async createFresh(name: string, secretHash: string, identity: Identity) {
+  /** `gender` đã qua `sanitizeGender` ở nơi gọi: CHỈ hồ sơ mới nhận dáng từ `JoinOptions`; hồ sơ có sẵn (`resume`) không bao giờ đọc nó. */
+  private async createFresh(
+    name: string,
+    secretHash: string,
+    identity: Identity,
+    gender: Gender,
+    look?: unknown,
+  ) {
     // Phòng bí cảnh không tạo nhân vật: người chưa có hồ sơ không thể là thành viên của run nào
     if (this.world.runId !== null || this.world.arena !== null)
       throw new ServerError(JOIN_NOT_IN_RUN, "Không có lần vào bí cảnh nào cho ngươi.");
@@ -720,6 +827,17 @@ export class WorldRoom extends Room<WorldState> {
     const fresh: SavedPlayer = {
       name,
       secretHash,
+      gender,
+      // Ngoại hình ban đầu (mục 81): CHỈ mục khởi đầu (chưa có kho ngoại trang), ô sai về bộ khởi đầu của giới; client cũ không gửi = bộ khởi đầu
+      look: encodeLook(
+        sanitizeLook(look, {
+          gender,
+          owned: new Set(),
+          prev: defaultLook(gender, this.world.cosmetics),
+          mode: "create",
+          table: this.world.cosmetics,
+        }),
+      ),
       realm: 0,
       tier: 0,
       exp: 0,
@@ -774,6 +892,8 @@ export class WorldRoom extends Room<WorldState> {
     const testMult = testExpMultFor(WorldRoom.testExpMult, p.name);
     if (testMult > 1) audit("test.exp_mult", { name: p.name, mult: testMult, map: this.mapId });
     p.title = wornTitle(soul.social); // danh hiệu đang đeo (M9.5), chỉ khi còn hợp lệ
+    p.gender = genderCode(sanitizeGender(save.gender)); // không tin file: thiếu / lạ = nam; gán MỘT lần, không patch lúc chơi
+    p.look = encodeLook(loadLook(save, new Set(soul.wardrobe?.owned ?? []), this.world.cosmetics)); // ngoại hình theo lớp (mục 81): làm sạch từ hồ sơ, thiếu = bộ khởi đầu của giới
     this.state.players.set(client.sessionId, p);
     this.world.ctrl.set(client.sessionId, {
       testExpMult: testMult > 1 ? testMult : undefined,
@@ -813,8 +933,10 @@ export class WorldRoom extends Room<WorldState> {
     this.state.online = this.state.players.size;
     sendInv(this.world, client.sessionId);
     sendQuests(this.world, client.sessionId);
+    sendFinalChoiceState(this.world, client.sessionId, true); // chỉ khi đã chọn / được chọn: người chơi chưa tới chương 10 không tốn tin
     sendSkills(this.world, client.sessionId, true); // ÉP kèm `mastery` (`{}` nếu chưa có): client hiện thanh luyện 0 / N ngay, không đợi điểm đầu tiên (B, #1112)
     sendWallet(this.world, client.sessionId);
+    sendWardrobe(this.world, client.sessionId); // kho ngoại trang + Thợ Tóc (mục 81), chỉ chủ
     this.world.events.soul(client.sessionId, soulView(soul)); // HUD ghi "Kiếp N" ngay từ lúc vào (không chỉ sau khi mua)
     // Thành tựu (M9.5): ghi nhận MỘT lần cho cả nhóm (bản đồ đã tới, kiếp, cảnh giới cao nhất); chân linh cũ được cấp thành tựu đến hạn ngay lần vào đầu tiên
     if (WorldRoom.achievements)
@@ -840,6 +962,19 @@ export class WorldRoom extends Room<WorldState> {
   }
 
   async onLeave(client: Client, consented?: boolean) {
+    try {
+      await this.handleLeave(client, consented);
+    } finally {
+      // phiên này đang bị chính chủ thay (#1907): báo xong cho `takeSeat` đang chờ (kể cả khi nhánh dọn gặp lỗi: không để người đăng nhập lại chờ tới hết giờ)
+      const e = this.evicting.get(client.sessionId);
+      if (e) {
+        this.evicting.delete(client.sessionId);
+        e.resolve();
+      }
+    }
+  }
+
+  private async handleLeave(client: Client, consented?: boolean) {
     const sid = client.sessionId;
     const p = this.state.players.get(sid);
     const c = this.world.ctrl.get(sid);
@@ -882,6 +1017,7 @@ export class WorldRoom extends Room<WorldState> {
         reconnected(this.world, sid, c, Math.max(0, Date.now() - droppedAt)); // hết hồn lìa xác, hộ thể 3 giây + quái mất mục tiêu (mục 33)
         sendInv(this.world, sid);
         sendQuests(this.world, sid);
+        sendFinalChoiceState(this.world, sid, true);
         sendSkills(this.world, sid, true); // nối lại: phòng mới, client mới nhận lại cả điểm luyện
         sendStatus(this.world, sid); // client mất hệ số tốc độ sau rớt mạng sẽ bị kéo giật nếu không gửi lại
         sendWallet(this.world, sid);
@@ -1262,24 +1398,103 @@ export class WorldRoom extends Room<WorldState> {
         granted = r.granted;
         return r.soul;
       });
-      for (const [sid, c] of this.world.ctrl) {
-        if (c.identity.soulKey !== soulKey) continue;
-        c.soul = soul;
-        if (granted.length === 0) continue;
-        for (const id of granted) {
-          this.sendTo(sid, SOCIAL_MSG.achievementNew, { id });
-          const def = ACHIEVEMENT_BY_ID[id];
-          if (def)
-            this.world.events.toast(sid, { text: `Đạt thành tựu: ${def.name}`, tone: "good" });
-        }
-        this.sendAchievements(sid);
-        this.world.events.soul(sid, soulView(soul)); // Duyên thưởng hiện ngay trên HUD
-      }
-      if (granted.length > 0)
-        audit("achievement.grant", { soul: soulKey, ids: granted.join(","), map: this.mapId });
+      this.publishSoul(soulKey, soul, granted);
     } catch (e) {
       console.error("[xã hội] ghi chân linh thất bại", e);
     }
+  }
+
+  /**
+   * Sau MỘT lần ghi chân linh đã xong: đưa bản mới cho mọi người trực tuyến cùng chân linh (`PlayerCtrl.soul`) và báo thành tựu vừa cấp (`granted`: tin `achievementNew`, toast, sổ thành tựu, HUD Duyên,
+   * nhật ký kiểm toán). Dùng chung cho `socialUpdate` và `finalChoice` (cùng đường cấp thành tựu / danh hiệu).
+   */
+  private publishSoul(soulKey: string, soul: Soul, granted: readonly string[]) {
+    for (const [sid, c] of this.world.ctrl) {
+      if (c.identity.soulKey !== soulKey) continue;
+      c.soul = soul;
+      if (granted.length === 0) continue;
+      for (const id of granted) {
+        this.sendTo(sid, SOCIAL_MSG.achievementNew, { id });
+        const def = ACHIEVEMENT_BY_ID[id];
+        if (def) this.world.events.toast(sid, { text: `Đạt thành tựu: ${def.name}`, tone: "good" });
+      }
+      this.sendAchievements(sid);
+      this.world.events.soul(sid, soulView(soul)); // Duyên thưởng hiện ngay trên HUD
+    }
+    if (granted.length > 0)
+      audit("achievement.grant", { soul: soulKey, ids: granted.join(","), map: this.mapId });
+  }
+
+  /**
+   * `finalChoice` (#1703 lát 10-E, `docs/THIET_KE_LUA_CHON_CUOI.md` mục 3): chọn một trong ba lựa chọn cuối của truyện. Máy chủ kiểm HẾT: `choice` thuộc ba giá trị (tin sai kiểu bị bỏ im lặng), không ở Hoàng Tuyền,
+   * đã trả `thien_mon_ha_chan_tuong` ở kiếp này, kiếp này CHƯA chọn (`canFinalChoose`, luật duy nhất dùng chung với client). Rồi ghi trong MỘT `SoulStore.update` nguyên tử: kiểm lại luật trên bản chân linh MỚI NHẤT
+   * + `finalChoice` + bộ đếm `choice:<id>` + `grantDue` (thành tựu / danh hiệu) cùng một lần ghi, nên sập máy không cấp một nửa và hai tin cùng lúc chỉ một tin thắng. Bị từ chối thì KHÔNG đổi gì, chỉ báo (toast) và gửi lại trạng thái.
+   */
+  private async finalChoice(sid: string, m: unknown) {
+    const choice = parseFinalChoice(m);
+    const p = this.state.players.get(sid);
+    const c = this.world.ctrl.get(sid);
+    if (choice === undefined || !p || !c) return;
+    if (this.finalChoosing.has(sid)) return; // đang ghi: tin thứ hai bị bỏ
+    const why = finalChoiceRefusal(c);
+    if (why) return this.finalChoiceRefused(sid, why);
+    const questDone = finalQuestDone(c);
+    const at = new Date().toISOString();
+    let granted: string[] = [];
+    let keepsake = false; // gán lại mỗi lần `update` chạy (PostgreSQL có thể thử lại)
+    this.finalChoosing.add(sid);
+    try {
+      const soul = await this.souls.update(c.identity.soulKey, (s) => {
+        // `update` có thể chạy muộn (xếp hàng theo chân linh): kiểm lại trên bản MỚI NHẤT, và không ghi nếu người chơi vừa gục (kiếp đã khép)
+        if (c.limbo) throw new FinalChoiceRefused("limbo");
+        if (!canFinalChoose(questDone, s.finalChoice, s.kiep))
+          throw new FinalChoiceRefused("already");
+        const next = applyFinalChoice(s, choice, at);
+        keepsake = keepsakeDue(s, next, choice); // sổ "đã nhận" = bộ đếm choice:<id>: đọc TRƯỚC, ghi cùng lần này
+        const r = WorldRoom.achievements
+          ? grantDue(next, at)
+          : { soul: next, granted: [] as string[] }; // gán lại mỗi lần chạy (PostgreSQL có thể thử lại)
+        granted = r.granted;
+        return r.soul;
+      });
+      this.publishSoul(c.identity.soulKey, soul, granted);
+      // Vật phẩm kỷ niệm: sổ "đã nhận" đã nằm trong kho (cùng lần ghi ở trên) TRƯỚC khi trao: sập máy giữa chừng chỉ làm mất, không nhân đôi
+      const item = keepsake ? grantKeepsake(this.world, sid, choice) : null;
+      audit("story.final_choice", {
+        soul: c.identity.soulKey,
+        name: p.name,
+        choice,
+        kiep: soul.kiep,
+        keepsake: item,
+        map: this.mapId,
+      });
+      this.world.events.toast(sid, { text: "Lựa chọn của ngươi đã được ghi lại.", tone: "info" });
+      if (item) {
+        this.world.events.toast(sid, {
+          text: `Nhận được: ${ITEM_BY_ID[item]?.name ?? item}`,
+          tone: "good",
+        });
+        void this.world.onSaveNow?.(sid); // lưu NGAY phần vừa trao (mất kết nối sau đó không làm mất vật phẩm)
+      }
+      sendFinalChoiceState(this.world, sid);
+    } catch (e) {
+      if (e instanceof FinalChoiceRefused) this.finalChoiceRefused(sid, e.reason);
+      else console.error("[truyện] ghi lựa chọn cuối thất bại", e);
+    } finally {
+      this.finalChoosing.delete(sid);
+    }
+  }
+
+  /** Từ chối một lần chọn: báo bằng toast (tone bad) + gửi lại trạng thái (client đóng hộp chọn nếu `canChoose` đã `false`). KHÔNG đổi gì ở chân linh. */
+  private finalChoiceRefused(sid: string, why: FinalChoiceRefusal) {
+    const text = {
+      bad: "Lựa chọn này không có.",
+      limbo: "Ngươi đang ở Hoàng Tuyền, chưa chọn được.",
+      not_ready: "Ngươi chưa đi hết con đường dẫn tới lựa chọn này.",
+      already: "Kiếp này ngươi đã chọn rồi; hẹn kiếp sau.",
+    }[why];
+    this.world.events.toast(sid, { text, tone: "bad" });
+    sendFinalChoiceState(this.world, sid);
   }
 
   /** Gửi `achievements` (đúng `Soul.social` rút gọn) cho chủ, từ bản chân linh đang giữ. */

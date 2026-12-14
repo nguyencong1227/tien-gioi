@@ -1,17 +1,16 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, process, Buffer */
+/* global console, setTimeout, process, Buffer */
 // Kiểm SỔ CHIÊU cho 48-80 chiêu (CT11a, #1056) trong Chrome THẬT qua CDP, chế độ `?skills=mock&n=2`, KHÔNG cần máy chủ: 60 chiêu (12 thật + 48 giả đủ hệ / phẩm, tên có dấu) ->
 // thanh tìm hiện (và KHÔNG hiện khi chỉ có 5 chiêu); gõ tên không dấu ra đúng chiêu, "Hiện X / 60 chiêu", "Bỏ lọc"; gõ chữ KHÔNG kích phím tắt của thế giới (Shift+K gõ trong ô tìm không đóng bảng);
 // Esc xoá chữ trước, Esc lần hai mới đóng bảng; nút Lọc gập / mở các lựa chọn hệ / phẩm / ô / xếp / chỉ chiêu dùng được; lọc ra rỗng báo "Không có chiêu nào khớp"; đóng rồi mở lại về đủ chiêu;
 // bấm hàng sau khi lọc mở đúng chi tiết và gắn ô gửi đúng `skillId`; ở 5 khung mọi điều khiển >= 44 px, không tràn ngang, không cắt chip phẩm. Có thể chụp ảnh: `--shots <thư mục>`.
-//   node client/scripts/check-skill-book.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shots /tmp/tg-b-shots]
+//   node client/scripts/check-skill-book.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--slow-frame <ms>] [--shots /tmp/tg-b-shots]
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { spawn } from "node:child_process";
 import WebSocket from "ws";
-import { freePort } from "./free-port.mjs";
 import { resolveClientUrl } from "./client-url.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argOf = (name, dflt) => {
@@ -20,41 +19,18 @@ const argOf = (name, dflt) => {
 };
 const BASE_URL = await resolveClientUrl(argOf("--url", ""));
 const SHOTS = argOf("--shots", "");
-const CDP_PORT = await freePort();
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-check-skill-book-"));
-const chrome = spawn(
-  "google-chrome",
-  [
-    "--headless=new",
-    "--no-sandbox",
-    // Chrome không đầu không có chuột: `pointer: fine` = false thì thanh chiêu (CSS chỉ cho máy tính) bị ẩn; giả lập chuột (4 = fine, 2 = hover)
-    "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
-    ...getChromeGpuFlags(),
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpDir}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+const POINTER_FLAGS = [
+  "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
+];
+let launched = null;
 let failures = 0;
 const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
   if (!ok) failures++;
 };
 try {
-  let targets = [];
-  for (let k = 0; k < 40; k++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-      if (res.ok) {
-        targets = await res.json();
-        break;
-      }
-    } catch {
-      await sleep(150);
-    }
-  }
-  const page = targets.find((t) => t.type === "page");
+  launched = await launchChrome({ name: "skill-book", extraArgs: POINTER_FLAGS });
+  const page = launched.page;
   if (!page) throw new Error("Không tìm thấy Chrome page target.");
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((res, rej) => {
@@ -92,8 +68,8 @@ try {
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", {
-    source:
-      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high')}catch(e){}",
+    // `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả lập runner khung chậm, xem `slow-frame.mjs`
+    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high')}catch(e){}${slowFrameSource(slowFrameMs())}`,
   });
 
   const open = async (query, w, h, mobile = false) => {
@@ -103,13 +79,28 @@ try {
       deviceScaleFactor: 1,
       mobile,
     });
+    // Đánh dấu tài liệu CŨ rồi mới điều hướng: điều kiện sẵn sàng KHÔNG được đúng trên tài liệu cũ (chưa kịp đổi trang)
+    await evalJs("window.__isOldPage = true");
     await send("Page.navigate", { url: `${BASE_URL}/?${query}&debug=1` });
-    for (let k = 0; k < 50; k++) {
-      await sleep(300);
-      if (await evalJs("Boolean(window.__scene && window.__scene.me && window.__scene.me())"))
-        break;
-    }
-    await sleep(1000);
+    const ready = await waitUntilTrue(
+      () =>
+        evalJs(
+          "Boolean(!window.__isOldPage && window.__scene && window.__scene.me && window.__scene.me())",
+        ),
+      60000,
+      300,
+    );
+    if (!ready) throw new Error(`cảnh mock không sẵn sàng sau 60 s`);
+    // Chờ THEO ĐIỀU KIỆN thay `sleep(1000)`: phông Noto Serif đã tải xong (đo chữ bằng phông dự phòng sẽ sai) và `data-input` đã đặt lên <html>
+    const settled = await waitUntilTrue(
+      () =>
+        evalJs(
+          `document.fonts.status === "loaded" && Boolean(document.documentElement.dataset.input)`,
+        ),
+      30000,
+      100,
+    );
+    if (!settled) throw new Error(`phông chưa tải xong / thiếu data-input sau 30 s`);
     await evalJs(`(() => { const sc = window.__scene; window.__sent = [];
       const orig = sc.room.send.bind(sc.room);
       sc.room.send = (t, d) => { if (t === "cast" || t === "skillSlot") window.__sent.push({ t, d }); return orig(t, d); };
@@ -230,6 +221,9 @@ try {
   /** Dựng 60 chiêu: 12 thật + 48 giả (hệ xoay vòng, phẩm xoay vòng, tên có dấu), bọc `ui.setSkillsModel` rồi mở bảng */
   const openMany = async (w, h, mobile, total = 60) => {
     await open("skills=mock&n=2", w, h, mobile);
+    // Máy chủ giả (`main.ts`) PHÁT LẠI tin `skills` sau 400 ms (hẹn giờ theo đồng hồ thật, chờ cảnh đăng ký xong handler): bơm mô hình TRƯỚC mốc đó thì tin mock ghi đè ô đã gắn
+    // (đo ở khung chậm: hai hàng đầu ra hoa_van_kiem + bon_thach_quyen thay vì + ung_trao). Hẹn giờ 450 ms đặt SAU hẹn giờ 400 ms của mock nên luôn chạy sau nó, dù khung chậm.
+    await evalJs("new Promise((r) => setTimeout(r, 450))");
     await evalJs(`(() => { const ui = window.__ui, sc = window.__scene;
       const orig = ui.setSkillsModel.bind(ui), EL = ${JSON.stringify(EL)}, GN = ${JSON.stringify(GN)}, NAMES = ${JSON.stringify(NAMES)}, TOTAL = ${total};
       ui.setSkillsModel = (m) => {
@@ -503,6 +497,9 @@ try {
     { id: "mobile-l", w: 844, h: 390, mobile: true },
     { id: "mobile-p", w: 390, h: 844, mobile: true },
     { id: "mobile-sm", w: 360, h: 640, mobile: true },
+    // 568x320: điện thoại ngang nhỏ nhất (quét 06/12). Danh sách 105 px lúc rảnh (hai hàng): ngưỡng riêng `minList` ghi lại mức hiện có, không phải mức mong muốn.
+    // (Mở Lọc: danh sách từng co về 0 px, nay giữ 100 px bằng `min-height` và tấm cuộn tới nó: xem ca "mở Lọc" bên dưới.)
+    { id: "mobile-xs", w: 568, h: 320, mobile: true, minList: 100 },
   ];
   for (const f of FRAMES) {
     console.log(`--- 60 chiêu ở ${f.w}x${f.h} (${f.id}) ---`);
@@ -517,7 +514,11 @@ try {
       `không tràn ngang (modal ${L.sw}/${L.cw}, trang ${L.ow}/${L.vw}, ngoài khung: ${L.out.join(",")})`,
     );
     check(L.chips === 0, `chip phẩm không bị cắt (${L.chips})`);
-    check(L.listH >= 120, `danh sách còn đủ cao để thao tác (${L.listH} px)`);
+    const minList = f.minList ?? 120;
+    check(
+      L.listH >= minList,
+      `danh sách còn đủ cao để thao tác (${L.listH} px, cần >= ${minList})`,
+    );
     await shot(`so-chieu-60-${f.id}`);
     await evalJs("document.getElementById('skills-filter-toggle').click(); 1");
     await typeQ("kiem");
@@ -531,11 +532,23 @@ try {
       L.modalY[0] >= 0 && L.modalY[1] <= L.vh + 1,
       `cả bảng nằm trong màn hình (y ${L.modalY}, cao ${L.vh})`,
     );
-    check(
-      L.listH >= 60 || f.h < 450,
-      `mở Lọc: danh sách vẫn thấy được (${L.listH} px; modal ${L.modalY})`,
-    );
+    // Mở Lọc ở màn thấp: tấm cao bằng màn hình, ô tìm + 4 ô chọn + ô tích ăn hết chiều cao nên danh sách từng co về 0 px (568x320, 06/12) và 75 px (844x390): `min-height: 100px`
+    // khi nút Lọc mở. Ngưỡng 100 px cho MỌI khung (trước: `>= 60 || f.h < 450` miễn cả hai khung ngang thấp).
+    check(L.listH >= 100, `mở Lọc: danh sách giữ >= 100 px (${L.listH} px; modal ${L.modalY})`);
     await shot(`so-chieu-60-loc-${f.id}`);
+    // Giữ chỗ chưa đủ: danh sách phải VỚI TỚI được. Cuộn tấm hết cỡ rồi đo phần danh sách nằm trong vùng nhìn (trên nút Đóng nổi của điện thoại, nó `position: fixed` che đáy tấm).
+    const R = await J(`(() => {
+      const m = document.getElementById('skills-modal'); m.scrollTop = m.scrollHeight;
+      const mr = m.getBoundingClientRect(), lr = document.getElementById('skills-list').getBoundingClientRect();
+      const cl = document.getElementById('skills-close'), floating = getComputedStyle(cl).position === 'fixed';
+      const bottom = Math.min(lr.bottom, floating ? cl.getBoundingClientRect().top : mr.bottom, mr.bottom, innerHeight);
+      return { seen: Math.round(bottom - Math.max(lr.top, mr.top, 0)), listH: Math.round(lr.height) };
+    })()`);
+    check(
+      R.seen >= Math.min(R.listH, 100),
+      `mở Lọc, cuộn tấm hết cỡ: danh sách nằm trọn trong vùng nhìn (thấy ${R.seen} / ${R.listH} px)`,
+    );
+    await shot(`so-chieu-60-loc-cuon-${f.id}`);
     await evalJs("window.__ui.toggleSkillsModal(false); 1");
   }
 
@@ -545,14 +558,7 @@ try {
   console.error(err);
   failures++;
 } finally {
-  const exited = new Promise((res) => chrome.once("exit", res));
-  chrome.kill();
-  await Promise.race([exited, sleep(3000)]);
-  try {
-    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  } catch {
-    /* bỏ qua */
-  }
+  if (launched) await launched.close();
 }
 console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
 process.exit(failures === 0 ? 0 : 1);

@@ -29,3 +29,13 @@ export function chatSpeaker(
     name: `${m.from}: `,
   };
 }
+
+/**
+ * Chữ gợi ý trong ô gõ chat theo CÁCH NHẬP (`data-input` của `<html>`): bàn phím có phím Enter nên ghi "(Enter)"; cảm ứng gửi bằng nút của bàn phím ảo và khung chat ở
+ * điện thoại chỉ rộng ~145 px, chữ cũ "Truyền âm… (Enter)" bị cắt thành "(En" (chơi thử người mới 06/12).
+ */
+export const CHAT_PLACEHOLDER_KEYS = "Truyền âm… (Enter)";
+export const CHAT_PLACEHOLDER_TOUCH = "Truyền âm…";
+export function chatPlaceholderText(input: string | null | undefined): string {
+  return input === "touch" ? CHAT_PLACEHOLDER_TOUCH : CHAT_PLACEHOLDER_KEYS;
+}

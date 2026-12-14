@@ -429,6 +429,43 @@ describe("a11y: isReducedMotion và setReducedMotionPref", () => {
   });
 });
 
+describe("a11y: OS đổi giảm chuyển động lúc đang chơi (canh nguồn main.ts)", () => {
+  // CI không có Chrome: hành vi thật do `client/scripts/check-reduced-motion.mjs` (pha 3) đo; ca này canh để bộ nghe không bị gỡ nối class `body`
+  const main = readFileSync(path.resolve(__dirname, "main.ts"), "utf-8");
+  const at = main.indexOf('matchMedia("(prefers-reduced-motion: reduce)")');
+
+  it("main.ts có bộ nghe `change` của prefers-reduced-motion", () => {
+    expect(at).toBeGreaterThan(0);
+    expect(main.slice(at, at + 200)).toContain('addEventListener?.("change"');
+  });
+
+  it("bộ nghe gọi ui.syncReducedMotion() (class body + ô Cài đặt) TRƯỚC khi đọc lại hồ sơ chất lượng (refreshQuality)", () => {
+    const block = main.slice(at, at + 400);
+    const sync = block.indexOf("ui.syncReducedMotion()");
+    const refresh = block.indexOf("refreshQuality()");
+    expect(
+      sync,
+      "thiếu ui.syncReducedMotion() trong bộ nghe: class reduced-motion và ô Cài đặt kẹt khi OS đổi",
+    ).toBeGreaterThan(0);
+    expect(refresh).toBeGreaterThan(sync);
+  });
+
+  it("ui.syncReducedMotion() đồng bộ class body (syncReducedMotionDom) VÀ gán lại ô #set-reduced-motion theo isReducedMotion()", () => {
+    const ui = readFileSync(path.resolve(__dirname, "ui.ts"), "utf-8");
+    const start = ui.indexOf("syncReducedMotion(): void {");
+    expect(start).toBeGreaterThan(0);
+    // Cắt đến dấu đóng của phương thức (thụt 2 ô: "\n  },\n"), không cắt theo số ký tự cố định: thêm chú thích dài vào hàm không làm ca này đỏ oan.
+    const end = ui.indexOf("\n  },\n", start);
+    expect(end, "không tìm thấy dấu đóng của syncReducedMotion trong ui.ts").toBeGreaterThan(start);
+    const body = ui.slice(start, end);
+    expect(body).toContain("syncReducedMotionDom()");
+    expect(body, "ô Cài đặt không được gán lại khi OS đổi").toContain(
+      'getElementById("set-reduced-motion")',
+    );
+    expect(body).toContain(".checked = isReducedMotion()");
+  });
+});
+
 describe("a11y: NewbieGuide helper", () => {
   const store: Record<string, string> = {};
 

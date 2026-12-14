@@ -6,7 +6,7 @@
 // một tab Chrome đăng nhập một đạo hiệu khác nhau. Server chạy từ mã `main` hiện tại (import động
 // `defineRooms`), nên manifest.commit ghi đúng SHA mà server thử được dựng từ.
 import { execSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { Server } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { listenWithRetry } from "../e2e-kit";
+import { listenWithRetry, sleep } from "../e2e-kit";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // File ở server/scripts/ai-playtest/ (sâu hơn e2e-ban-phim.ts một tầng) → ba `..` để về gốc repo.
@@ -29,8 +29,26 @@ export interface PlaytestServer {
   url: string;
   /** Thư mục DATA_DIR tạm (chứa players/sects/...); xoá khi close(). */
   dataDir: string;
+  /**
+   * Lưu sẵn một nhân vật (hồ sơ như người chơi quay lại: cảnh giới, bản đồ, chỗ đứng) TRƯỚC khi tab đăng nhập. Bộ chơi thử không
+   * dịch chuyển tức thời lúc chạy: bước chương 5-10 gieo nhân vật cạnh cổng của bản đồ liền trước rồi đi bộ qua cổng (#1469).
+   */
+  seedPlayer(p: SeedPlayer): Promise<void>;
   /** Ngắt server + xoá thư mục tạm. An toàn gọi nhiều lần. */
   close(): Promise<void>;
+}
+
+export interface SeedPlayer {
+  name: string;
+  /** Mã bí mật (chế độ đăng nhập legacy); khớp `seedIdentity` của tab. */
+  secret: string;
+  realm: number;
+  tier: number;
+  mapId: string;
+  x: number;
+  y: number;
+  /** Sổ nhiệm vụ gieo sẵn (vd. nhiệm vụ cuối chương 10 ở bước nói chuyện cuối); bỏ trống = sổ trống. Qua hồ sơ lưu, KHÔNG cần quyền máy chủ lúc chạy. */
+  quests?: { active: Array<{ id: string; step: number; count: number }>; done: string[] };
 }
 
 export interface SpawnOptions {
@@ -38,6 +56,59 @@ export interface SpawnOptions {
   pickPort: () => number;
   /** Bật cờ chặn đường (AMBUSH=on) cho scenario gặp chặn đường (mục 52). */
   ambush?: boolean;
+}
+
+/** Chữ ký thư mục (đệ quy): mọi tệp + kích thước + mtime, và có tệp `.tmp` (đang ghi dở) không. Thư mục chưa có / đang bị xoá thì coi như rỗng. */
+function dirSignature(dir: string): { sig: string; hasTmp: boolean } {
+  const parts: string[] = [];
+  let hasTmp = false;
+  const walk = (d: string) => {
+    let names: string[];
+    try {
+      names = readdirSync(d).sort();
+    } catch {
+      return;
+    }
+    for (const n of names) {
+      const f = path.join(d, n);
+      try {
+        const st = statSync(f);
+        if (st.isDirectory()) walk(f);
+        else {
+          if (n.endsWith(".tmp")) hasTmp = true;
+          parts.push(`${f}:${st.size}:${st.mtimeMs}`);
+        }
+      } catch {
+        /* tệp vừa bị đổi tên / xoá giữa hai lần đọc */
+      }
+    }
+  };
+  walk(dir);
+  return { sig: parts.join("|"), hasTmp };
+}
+
+/**
+ * Chờ thư mục `dir` LẶNG: không có tệp `.tmp` và chữ ký tệp không đổi trong `quietMs` liên tục; tối đa `maxMs`. Trả `true` nếu lặng, `false` nếu hết hạn.
+ * Dùng TRƯỚC khi xoá DATA_DIR của server thử (#1780): lưu muộn (người chơi còn trong phòng lúc đóng, `onLeave` lưu bất đồng bộ) mà `rmSync` chạy ngay thì hoặc
+ * hỏng giữa chừng (`save failed ... ENOENT`) hoặc TẠO LẠI thư mục tạm mồ côi ở `/tmp` (B thấy 1 / 3 lượt khi bước đỏ).
+ */
+export async function waitDirSettled(
+  dir: string,
+  opts: { quietMs?: number; maxMs?: number } = {},
+): Promise<boolean> {
+  const quietMs = opts.quietMs ?? 400;
+  const end = Date.now() + (opts.maxMs ?? 4000);
+  let last = dirSignature(dir).sig;
+  let since = Date.now();
+  while (Date.now() < end) {
+    const { sig, hasTmp } = dirSignature(dir);
+    if (sig !== last || hasTmp) {
+      last = sig;
+      since = Date.now();
+    } else if (Date.now() - since >= quietMs) return true;
+    await sleep(50);
+  }
+  return false;
 }
 
 /** SHA ngắn của HEAD hiện tại (dùng cho `manifest.commit`). */
@@ -67,6 +138,7 @@ export async function spawnPlaytestServer(opts: SpawnOptions): Promise<PlaytestS
 
   // Import ĐỘNG sau khi DATA_DIR (và AMBUSH) đã đặt: defineRooms dựng World đọc các env này một lần.
   const { defineRooms } = await import("../../src/rooms/WorldRoom.js");
+  const { savePlayer, hashSecret } = await import("../../src/store.js");
 
   const app = express();
   app.get("/health", (_req, res) => res.json({ ok: true }));
@@ -99,6 +171,14 @@ export async function spawnPlaytestServer(opts: SpawnOptions): Promise<PlaytestS
     } catch {
       /* đang tắt */
     }
+    // Đợi các lần lưu muộn (onLeave) ghi xong rồi mới xoá; quét thêm lần hai để dọn thư mục bị lưu muộn tạo lại (#1780)
+    await waitDirSettled(dataDir);
+    try {
+      rmSync(dataDir, { recursive: true, force: true });
+    } catch {
+      /* bỏ qua */
+    }
+    await sleep(300);
     try {
       rmSync(dataDir, { recursive: true, force: true });
     } catch {
@@ -110,6 +190,24 @@ export async function spawnPlaytestServer(opts: SpawnOptions): Promise<PlaytestS
     port,
     url: `http://127.0.0.1:${port}`,
     dataDir,
+    async seedPlayer(p) {
+      const now = new Date().toISOString();
+      await savePlayer({
+        name: p.name,
+        secretHash: hashSecret(p.secret),
+        realm: p.realm,
+        tier: p.tier,
+        exp: 0,
+        mapId: p.mapId,
+        x: p.x,
+        y: p.y,
+        ...(p.quests
+          ? { quests: { active: p.quests.active, done: p.quests.done, daily: {} } }
+          : {}),
+        createdAt: now,
+        updatedAt: now,
+      });
+    },
     close: cleanup,
   };
 }

@@ -4,6 +4,7 @@ import { trackSocial } from "./social";
 import {
   COIN_CAP,
   CURRENCY_NAME,
+  FINAL_CHOICE_QUEST_ID,
   QUESTS,
   QUEST_BY_ID,
   TRADES,
@@ -35,6 +36,7 @@ import { onTalked, questCtx, questsView, sendQuests } from "./quests";
 import { byId } from "./lookup";
 import { nearNpc } from "./near-npc";
 import { GATEKEEPER_ID, dungeonDialog } from "./dungeon";
+import { finalChoiceReaction, sendFinalChoiceState } from "./final-choice";
 
 // nearNpc sống ở near-npc.ts (để dungeon.ts không phải import npc.ts); giữ tên cũ cho các nơi đã import từ đây
 export { nearNpc };
@@ -120,6 +122,9 @@ export function talk(w: World, sid: string, npcId: unknown) {
       d.options = [...extra.options, ...d.options];
     }
   }
+  // Lựa chọn cuối của truyện (#1703 lát 10-E): NPC Bến Cuối nói thêm một câu theo lựa chọn HIỆN TẠI của chân linh, trước các dòng thoại thường (không thay dòng nào)
+  const reaction = finalChoiceReaction(r.c, r.npc.id);
+  if (reaction) d.lines = [reaction, ...d.lines];
   // Vừa xong một bước "tới gặp NPC này": báo cho người chơi biết
   if (met.length)
     d.lines = [`(${met.join(", ")}: đã gặp ${r.npc.title} ${r.npc.name}.)`, ...d.lines];
@@ -175,6 +180,7 @@ export function turnInQuest(w: World, sid: string, questId: unknown) {
     );
   }
   sendQuests(w, sid);
+  if (def.id === FINAL_CHOICE_QUEST_ID) sendFinalChoiceState(w, sid); // vừa trả nhiệm vụ cuối chương 10: client mở hộp chọn khi `canChoose` thành true (#1703 lát 10-E)
   // Bảng thưởng (mục 66, #1327): MỘT tin mỗi lần trả THÀNH CÔNG, sau khi đã trao (túi đầy thì thoát ở trên, không gửi). Vật phẩm là đúng `add` vừa vào túi.
   w.events.questReward(sid, questRewardMsg(def, gotExp));
   // Lời cảm ơn + các lựa chọn mới (vd nhiệm vụ tiếp theo trong chuỗi)
