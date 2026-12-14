@@ -105,10 +105,13 @@ export interface CosmeticNpcDef {
 }
 
 /**
- * NPC làm Thợ Tóc / bán ngoại trang. DỮ LIỆU của E (#2003, L6): **RỖNG tới khi E thêm NPC thật** (lúc đó `lookSalon` / `lookBuy` ở máy chủ mới có người dùng được);
- * bộ kiểm (`cosmeticViolations`) canh id có thật và bảng có người bán khi có mục `shop`.
+ * NPC làm Thợ Tóc / bán ngoại trang. DỮ LIỆU của E (#2003, L6): người bán phục sức (`shop`) đã có; Thợ Tóc (`salon`) đợi lô mặt / tóc.
+ * (Khi có NPC thật thì `lookSalon` / `lookBuy` ở máy chủ mới có người dùng được.) Bộ kiểm (`cosmeticViolations`) canh id có thật và bảng có người bán khi có mục `shop`.
  */
-export const COSMETIC_NPCS: readonly CosmeticNpcDef[] = [];
+export const COSMETIC_NPCS: readonly CosmeticNpcDef[] = [
+  // Người bán phục sức ở Lạc Hà Trấn (#2003, L6): bán các mục `shop` của bảng COSMETICS qua `lookBuy`.
+  { npcId: "song_cam_nhi", role: "shop" },
+];
 
 /** Số ngoại trang tối đa trong kho của một linh hồn (file sửa tay không phình được). */
 export const WARDROBE_MAX = 512;
@@ -154,6 +157,135 @@ export const COSMETICS: readonly CosmeticDef[] = [
     desc: "Mái tóc dài buông sau lưng, ai mới nhập thế cũng có.",
     for: "chung",
     source: { kind: "start" },
+  },
+  // --- Y phục (outfit): đè lên áo bào đang mặc, chỉ hình thức. ---
+  {
+    id: "outfit_bai_dao",
+    slot: "outfit",
+    code: 1,
+    name: "Y phục thường",
+    desc: "Áo vải gọn gàng của đệ tử mới nhập môn, đơn giản mà đứng dáng.",
+    for: "chung",
+    source: { kind: "shop", price: 1500 },
+  },
+  {
+    id: "outfit_giac_dao",
+    slot: "outfit",
+    code: 2,
+    name: "Y phục giác đạo",
+    desc: "Áo màu trầm, dành cho người ưa lặng lẽ tu hành một mình.",
+    for: "chung",
+    source: { kind: "shop", price: 2200 },
+  },
+  {
+    id: "outfit_hac_phong",
+    slot: "outfit",
+    code: 3,
+    name: "Y phục Hắc Phong",
+    desc: "Áo viền đen, tưởng niệm lần đầu đặt chân lên đỉnh Hắc Phong.",
+    for: "chung",
+    source: { kind: "achievement", id: "den_hac_phong" },
+  },
+  {
+    id: "outfit_am_suong",
+    slot: "outfit",
+    code: 4,
+    name: "Y phục Âm Sương",
+    desc: "Áo màu sương lạnh, ghi dấu hành trình xuyên qua vùng Âm Sương.",
+    for: "chung",
+    source: { kind: "achievement", id: "den_am_suong" },
+  },
+  {
+    id: "outfit_han_van",
+    slot: "outfit",
+    code: 5,
+    name: "Y phục Hàn Vân",
+    desc: "Áo vân giá lạnh, dành cho người đã đặt chân lên thành Hàn Vân.",
+    for: "chung",
+    source: { kind: "achievement", id: "den_han_van" },
+  },
+  {
+    id: "outfit_tuyet_dao",
+    slot: "outfit",
+    code: 6,
+    name: "Y phục Tuyết Đảo",
+    desc: "Áo trắng tinh viền băng, phong cách thanh thoát phương bắc.",
+    for: "chung",
+    source: { kind: "shop", price: 4000 },
+  },
+  // --- Mũ (hat): đội trên đầu, có thể che tóc. ---
+  {
+    id: "hat_phat_quan",
+    slot: "hat",
+    code: 1,
+    name: "Phát quan",
+    desc: "Mũ quan văn giản dị, cài trên búi tóc, dáng vẻ nho nhã.",
+    for: "chung",
+    source: { kind: "shop", price: 1200 },
+  },
+  {
+    id: "hat_toa_la",
+    slot: "hat",
+    code: 2,
+    name: "Mũ toả la",
+    desc: "Mũ rộng vành che nắng, tiện cho người đi đường dài.",
+    for: "chung",
+    source: { kind: "shop", price: 1800 },
+  },
+  {
+    id: "hat_ngoc_nghi",
+    slot: "hat",
+    code: 3,
+    name: "Mũ ngọc nghi",
+    desc: "Mũ đính ngọc nhỏ, dành cho những dịp lễ trọng của tông môn.",
+    for: "chung",
+    source: { kind: "shop", price: 3500 },
+  },
+  {
+    id: "hat_thien_phong",
+    slot: "hat",
+    code: 4,
+    name: "Mũ thiên phong",
+    desc: "Mũ cánh chim bay, tặng kèm khi đứng đầu bảng trùm thế giới.",
+    for: "chung",
+    source: { kind: "achievement", id: "sk_top_1" },
+  },
+  // --- Hài (boots): giày dép dưới chân. ---
+  {
+    id: "boots_da_nhe",
+    slot: "boots",
+    code: 1,
+    name: "Hài da nhẹ",
+    desc: "Giày da mềm, đi đứng khẽ khàng, thích hợp cho việc lén lút.",
+    for: "chung",
+    source: { kind: "shop", price: 1000 },
+  },
+  {
+    id: "boots_phi_van",
+    slot: "boots",
+    code: 2,
+    name: "Hài phi vân",
+    desc: "Giày thêu vân mây, bước đi nhẹ như lướt trên mây.",
+    for: "chung",
+    source: { kind: "shop", price: 2500 },
+  },
+  {
+    id: "boots_xac_man",
+    slot: "boots",
+    code: 3,
+    name: "Hài xích mãng",
+    desc: "Giày bọc vảy xích mãng, vững chãi, dấu tích lần đầu hạ trùm Xích Mãng.",
+    for: "chung",
+    source: { kind: "achievement", id: "trum_mang_1" },
+  },
+  {
+    id: "boots_tuyet_li",
+    slot: "boots",
+    code: 4,
+    name: "Hài tuyết lí",
+    desc: "Giày lông tuyết li, ấm áp, dành cho người ở chốn băng hàn.",
+    for: "chung",
+    source: { kind: "shop", price: 3000 },
   },
 ];
 

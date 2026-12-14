@@ -99,6 +99,21 @@ export const NPCS: NpcDef[] = [
     color: 0xc9a66b,
   },
   {
+    id: "song_cam_nhi",
+    name: "Tống Cẩm Nhi",
+    title: "Người bán phục sức",
+    x: TOWN_PX.x - 130,
+    y: TOWN_PX.y + 190,
+    dialog: [
+      "Phục sức ở đây đều do tay ta may, đạo hữu thích mẫu nào cứ nói.",
+      "Linh thạch đổi y phục đẹp, nhưng áo đẹp chỉ xứng với người dám vào sâu.",
+      "Áo viền đen kia là thưởng cho kẻ đặt chân lên đỉnh Hắc Phong, hiếm mà quý.",
+      "Mũ cánh chim chỉ dành cho người đứng đầu bảng trùm, đạo hữu có dám thi?",
+      "Gương đồng bên kia phố đổi kiểu tóc, đổi mặt, nhớ mang theo Linh thạch nhé.",
+    ],
+    color: 0xb07a4a,
+  },
+  {
     id: "lai_buon",
     mapId: HAC_PHONG_ID,
     name: "Mạc Thông",
