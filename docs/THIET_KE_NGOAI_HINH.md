@@ -99,7 +99,7 @@ export function sanitizeLook(raw: unknown, ctx: { gender: Gender; owned: Readonl
 - **State công khai:** `Player.look` (`@type("string")`, gán lúc `onJoin` và khi `lookSet` đổi). Người khác nhận chuỗi này (~30 ký tự) **một lần khi vào vùng nhìn**, 0 byte ở trạng thái ổn định. Đo `npm run bench -w server` và `perf.test.ts` (trước / sau, dán bảng vào PR).
 - **Tin nhắn mới** (`this.on(...)`, giới hạn tần suất ở `rate-limit.ts`, mẫu `titleSet` 1/s burst 3):
   - `lookSet { look: string }` (client -> máy chủ): máy chủ chạy `sanitizeLook`: ô nào không hợp lệ (id lạ, chưa sở hữu, sai giới, ô không thuộc `mode` của tin: `lookSet` là `wear`, `lookSalon` là `salon`) **trả về giá trị hiện có của ô đó** (không đổi), không ném lỗi, không đuổi người. Hợp lệ thì ghi hồ sơ + `Player.look`; LUÔN gửi lại `wardrobe` (đã là quy ước của `titleSet`). Không nhận khi gục / Hoàng Tuyền.
-  - `wardrobe { owned: number[] }` (máy chủ -> chủ, riêng tư): các `code` sở hữu, gửi khi vào phòng, sau cấp / mua, sau `lookSet`.
+  - `wardrobe { owned: string[] }` (máy chủ -> chủ, riêng tư): các `id` `COSMETICS` sở hữu (KHÔNG gửi `code`: `code` chỉ duy nhất TRONG một ô, một dãy số trần sẽ mơ hồ), tối đa 512 id; gửi khi vào phòng, sau cấp / mua, sau `lookSet`.
   - `lookBuy { id }`: mua mục `shop` ở NPC phục sức trong `NPC_RANGE`; tiền đi **trừ ví -> LƯU hồ sơ -> cấp vào kho** (chỉ được MẤT, không tăng; như tông môn).
   - `lookSalon { look }`: đổi ô `base` (tóc, mặt, màu tóc, mắt) ở Thợ Tóc / gương (mục 8); phí theo mục 8; `skin` và giới tính KHÔNG đổi được sau khi tạo.
 - **Vào phòng:** `JoinOptions.look` chỉ có tác dụng khi `createFresh` tạo hồ sơ mới, và CHỈ với mục `start` (mua / mở khoá không đi qua đường này); hồ sơ có sẵn bỏ qua (như `gender`).
