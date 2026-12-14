@@ -154,6 +154,71 @@ const MUTATIONS = [
     test: "server/src/systems/shop.test.ts",
     note: "sell: đảo `!validQty(qty)` (từ chối qty hợp lệ)",
   },
+  // ── TÚI ĐỒ (inventory.ts) — nhận / dùng / đọc lưu ───────────────────────────
+  {
+    grp: "tui",
+    file: "server/src/systems/inventory.ts",
+    find: "if (got > 0) sendInv(w, sid, [{ itemId, qty: got }]);",
+    replace: "if (got < 0) sendInv(w, sid, [{ itemId, qty: got }]);", // không bao giờ báo gained
+    test: "server/src/systems/items.test.ts",
+    note: "giveItem: `got > 0` → `< 0` (không gửi gained)",
+  },
+  {
+    grp: "tui",
+    file: "server/src/systems/inventory.ts",
+    find: "const got = Math.floor(qty) - left;",
+    replace: "const got = Math.floor(qty) + left;", // tính sai số đã nhận
+    test: "server/src/systems/items.test.ts",
+    note: "giveItem: `- left` → `+ left` (gained tính sai)",
+  },
+  {
+    grp: "tui",
+    file: "server/src/systems/inventory.ts",
+    find: "if (!c || !byId(ITEM_BY_ID, itemId)) return qty;",
+    replace: "if (!c || byId(ITEM_BY_ID, itemId)) return qty;", // đảo guard: món hợp lệ lại trả về ngay
+    test: "server/src/systems/items.test.ts",
+    note: "giveItem: đảo `!byId(...)` (món hợp lệ không cho vào túi)",
+  },
+  {
+    grp: "tui",
+    file: "server/src/systems/inventory.ts",
+    find: "qty: Math.min(qty, def.stack)",
+    replace: "qty: Math.max(qty, def.stack)", // bỏ kẹp trần stack → số lượng vượt stack
+    test: "server/src/systems/items.test.ts",
+    note: "sanitizeInventory: `Math.min` → `Math.max` (không kẹp stack)",
+  },
+  {
+    grp: "tui",
+    file: "server/src/systems/inventory.ts",
+    find: "  s.qty -= qty;",
+    replace: "  s.qty += qty;", // dùng đồ lại THÀNH cộng đồ
+    test: "server/src/systems/items.test.ts",
+    note: "takeFromSlot: `-= qty` → `+= qty` (dùng đồ thành cộng đồ)",
+  },
+  {
+    grp: "tui",
+    file: "server/src/systems/inventory.ts",
+    find: "  if (s.qty <= 0) inv[i] = null;",
+    replace: "  if (s.qty >= 0) inv[i] = null;", // luôn xoá ô (kể cả còn đồ)
+    test: "server/src/systems/items.test.ts",
+    note: "takeFromSlot: `<= 0` → `>= 0` (luôn xoá ô còn đồ)",
+  },
+  {
+    grp: "tui",
+    file: "server/src/systems/inventory.ts",
+    find: "p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * e.pct));",
+    replace: "p.hp = Math.max(p.maxHp, p.hp + Math.round(p.maxHp * e.pct));", // tràn trên maxHp
+    test: "server/src/systems/items.test.ts",
+    note: "useItem healHp: `Math.min` → `Math.max` (hồi vượt maxHp)",
+  },
+  {
+    grp: "tui",
+    file: "server/src/systems/inventory.ts",
+    find: "if (def.cooldown) c.itemCd.set(def.id, w.now + def.cooldown);",
+    replace: "if (def.cooldown) c.itemCd.set(def.id, w.now - def.cooldown);", // hồi chiêu về quá khứ → không chặn
+    test: "server/src/systems/items.test.ts",
+    note: "useItem: hồi chiêu đặt quá khứ (không chặn dùng lại)",
+  },
 ];
 
 // ── phần chạy ────────────────────────────────────────────────────────────────
