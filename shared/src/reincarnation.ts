@@ -10,6 +10,7 @@ import { REALMS, expToNext, stepOf } from "./realms";
 import { ENGRAVE_COSTS, sanitizeEngraved, skillOf } from "./skills";
 import { sanitizeSocial, type SoulSocial } from "./social-soul";
 import { sanitizeFinalChoice, type SoulFinalChoice } from "./final-choice";
+import { sanitizeWardrobe, type SoulWardrobe } from "./cosmetics";
 
 // ---------------------------------------------------------------------------------------------------------------
 // Duyên (điểm luân hồi)
@@ -299,6 +300,11 @@ export interface Soul {
   social?: SoulSocial;
   /** Lựa chọn cuối của truyện (chương 10, #1703 lát 10-E, `final-choice.ts`): TUỲ CHỌN (chưa chọn / file cũ = vắng), mỗi kiếp một lần, ghi bởi máy chủ trong `SoulStore.update`. */
   finalChoice?: SoulFinalChoice;
+  /**
+   * Kho ngoại trang (mục 81, `cosmetics.ts`): id mục đã sở hữu, theo LINH HỒN nên giữ qua mọi kiếp (như danh hiệu). TUỲ CHỌN (file cũ không có = chưa sở hữu gì ngoài bộ khởi đầu);
+   * ghi bởi máy chủ qua MỘT cổng cấp (`wardrobeWith`), đọc qua `sanitizeWardrobe` (đã nằm trong `sanitizeSoul`).
+   */
+  wardrobe?: SoulWardrobe;
   createdAt: string;
   updatedAt: string;
 }
@@ -368,6 +374,8 @@ export function sanitizeSoul(raw: unknown, now = ""): Soul | null {
   if (social) soul.social = social;
   const finalChoice = sanitizeFinalChoice(r.finalChoice); // #1703 lát 10-E: tuỳ chọn, không tin file
   if (finalChoice) soul.finalChoice = finalChoice;
+  const wardrobe = sanitizeWardrobe(r.wardrobe); // mục 81: tuỳ chọn, không tin file
+  if (wardrobe) soul.wardrobe = wardrobe;
   soul.updatedAt = str(r.updatedAt, 40) || soul.createdAt;
   return soul;
 }

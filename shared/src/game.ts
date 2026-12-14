@@ -1756,4 +1756,9 @@ export interface JoinOptions {
    * (lần vào đầu tiên của đạo hiệu); nhân vật đã có hồ sơ thì bỏ qua (không ai đổi dáng bằng cách gửi lại). Giá trị lạ / thiếu = nam.
    */
   gender?: Gender;
+  /**
+   * Ngoại hình ban đầu (mục 81, `shared/src/look.ts`, docs/THIET_KE_NGOAI_HINH.md mục 5.2): chuỗi `encodeLook`. Như `gender`: CHỈ có tác dụng khi máy chủ TẠO hồ sơ mới,
+   * và chỉ với mục khởi đầu (`sanitizeLook` chế độ `create`); hồ sơ có sẵn bỏ qua. Thiếu / rác = `defaultLook(gender)`.
+   */
+  look?: string;
 }
