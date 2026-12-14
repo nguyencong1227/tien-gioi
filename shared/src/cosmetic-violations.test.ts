@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   COSMETICS,
+  COSMETIC_NPCS,
   NPC_BY_ID,
   QUEST_BY_ID,
   cosmeticViolations,
@@ -180,5 +181,28 @@ describe("cosmeticViolations", () => {
   it("không ném lỗi với mục không phải đối tượng", () => {
     expect(() => cosmeticViolations([null as never, 5 as never, ...BASE])).not.toThrow();
     expect(cosmeticViolations([null as never, ...BASE]).join("\n")).toMatch(/không phải đối tượng/);
+  });
+});
+
+// Mục tiêu NỘI DUNG đợt 1 (mục 81 L6, #2003): guard số mục mỗi ô + NPC đã đăng ký, tránh tụt lùi khi sửa tay.
+// Đây là NGƯỠNG tối thiểu (đủ mở tính năng); thêm sau không bị red. Màu (da / màu tóc / màu mắt / nhuộm) là bảng màu của I/B, KHÔNG ở COSMETICS.
+describe("mục tiêu ngoại trang đợt 1 (#2003 L6)", () => {
+  const countSlot = (slot: string): number =>
+    COSMETICS.filter((c) => c.slot === slot && c.retired !== true).length;
+  it("đạt số mục tối thiểu mỗi ô (legs = 0 ở đợt 1 theo thiết kế)", () => {
+    expect(countSlot("face")).toBeGreaterThanOrEqual(6);
+    expect(countSlot("hair")).toBeGreaterThanOrEqual(8);
+    expect(countSlot("outfit")).toBeGreaterThanOrEqual(6);
+    expect(countSlot("hat")).toBeGreaterThanOrEqual(4);
+    expect(countSlot("boots")).toBeGreaterThanOrEqual(4);
+    expect(countSlot("cloak")).toBeGreaterThanOrEqual(3);
+    expect(countSlot("accessory")).toBeGreaterThanOrEqual(6);
+    expect(countSlot("weaponSkin")).toBeGreaterThanOrEqual(4);
+    expect(countSlot("legs")).toBe(0);
+  });
+  it("có người bán phục sức (shop) và Thợ Tóc (salon) trong COSMETIC_NPCS", () => {
+    const roles = COSMETIC_NPCS.map((n) => `${n.npcId}:${n.role}`).sort();
+    expect(roles.some((r) => r.endsWith(":shop"))).toBe(true);
+    expect(roles.some((r) => r.endsWith(":salon"))).toBe(true);
   });
 });
