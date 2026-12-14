@@ -12863,7 +12863,8 @@ function buildAtlas() {
     fs.writeFileSync(path.join(ITEMS_DIR, `${id}.png`), icon.toPNG());
   }
 
-  push("swordbeam", drawSwordBeam());
+  // kiếm khí TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` KK-01 = T); cùng cỡ 48x16, cùng tông trắng / lam nhạt để game nhuộm theo vũ khí
+  push("swordbeam", drawSwordBeamTuLam());
   push("dot", drawDot());
 
   // Sắp xếp shelf packing vào atlas rộng 1024 (trước 30/11/2026: 640), cao vừa đủ (làm tròn 16, trần 2048 theo ngân sách M5 mục 8). Đổi 640 -> 1024 giữ nguyên diện tích mà hạ chiều cao 1968 -> ~1232 px:
