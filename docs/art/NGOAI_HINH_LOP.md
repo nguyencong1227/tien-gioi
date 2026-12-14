@@ -48,6 +48,8 @@ Lớp nào dùng dải nào: xem bảng `allowed` trong `avatar.test.ts` (thân:
 
 Dùng CHUNG cho hai giới (khớp vai `shJX` trùng nhau; chỉ bề rộng thân khác). Trường:
 
+- `cot` `{idle: 0, walk: 4, slash: 10}`: cột ĐẦU của mỗi trạng thái trong lưới khung. **Trạng thái mới (L4) chỉ nối thêm cột ở cuối hoặc ở tệp riêng, không dời cột cũ**; bộ ghép đọc `cot`, không suy từ thứ tự của bảng hoạt ảnh.
+- **`phien_ban`** tăng khi đổi bảng màu quy ước, hằng của `rampOf` (`#fff8e8` 42 %, `#1a1830` 34 %, `#0c0a1c` 72 %) hay nghĩa của một trường neo.
 - `khung` `[rộng, cao]`; `neo_chan` `[x, y]`: điểm chân giữa-đáy (đế bàn chân thấp nhất luôn ở hàng `y - 1`: "khoá đất").
 - `o_dau` `{rong, cao, tam}`: cỡ ô đầu và vị trí TÂM ĐẦU trong ô. Đặt ô đầu sao cho `tam` trùng `head` của khung.
 - `o_vu_khi` `{canh, tam, so_goc}`: ô kiếm vuông, chuôi ở `tam`. Đặt sao cho `tam` trùng `weapon.x, weapon.y`.

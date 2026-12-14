@@ -67,6 +67,10 @@ export function anchorsOf(S, gender = "nam") {
     khung: [S.W, S.H],
     neo_chan: [S.cx, S.ground],
     hoat_anh: ANIMS,
+    // cột ĐẦU của mỗi trạng thái trong lưới khung: trạng thái mới chỉ NỐI THÊM cột ở cuối (hoặc tệp riêng), không dời cột cũ (B đọc từ đây, không suy từ thứ tự)
+    cot: Object.fromEntries(
+      ANIM_LIST.map(([a], i) => [a, ANIM_LIST.slice(0, i).reduce((n, [, k]) => n + k, 0)]),
+    ),
     huong_ve: DRAWN_DIRS,
     huong_left: "gương của right (lật ngang cả khung đã ghép; lớp asym mới vẽ riêng)",
     o_dau: { rong: T.w, cao: T.h, tam: [T.ox, T.oy] },

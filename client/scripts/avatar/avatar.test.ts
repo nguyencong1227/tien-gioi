@@ -127,6 +127,8 @@ describe("điểm neo", () => {
     (_id, S) => {
       const A = anchorsOf(S);
       expect(A.khung).toEqual([S.W, S.H]);
+      // cột đầu mỗi trạng thái ghi CỨNG: thêm trạng thái mới không được dời cột cũ (gói đã phát hành đọc theo cột)
+      expect(A.cot).toEqual({ idle: 0, walk: 4, slash: 10 });
       for (const d of DRAWN_DIRS)
         for (const [a, n] of Object.entries(ANIMS)) {
           expect(A.khung_hinh[d][a]).toHaveLength(n as number);
