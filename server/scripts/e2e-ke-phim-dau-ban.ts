@@ -11,16 +11,19 @@
 // FPS-AWARE (#1394, theo B + A): runner GitHub chạy WebGL phần mềm / bị bóp CPU (`CI=true taskset -c 0`) nên khung hình CHẬM
 // (vài khung / giây); khi đó client chỉ tiến MỘT bước ~8 px mỗi khung → vị trí tăng theo FPS chứ KHÔNG theo đồng hồ thật, đo
 // px/giây cố định sẽ ĐỎ giả (đỏ 2/2 trên runner ở đầu 4ad40ad6). Script ĐO thời gian khung hình bằng rAF TRƯỚC khi giữ phím:
-//   - KHUNG CHẬM (frameMs > SLOW_FRAME_MS, hoặc tốc độ TB < SLOW_FRAC×mong đợi): KHÔNG đòi tốc độ tuyệt đối — chỉ đòi đơn điệu,
-//     KHÔNG plateau đứng dài, trần không burst vượt tốc độ danh nghĩa (maxR <= 1,4×), thả phím dừng; in `⚠ khung chậm ... bỏ qua`.
+//   - KHUNG CHẬM (frameMs > SLOW_FRAME_MS = 32): KHÔNG đòi tốc độ tuyệt đối — chỉ đòi đơn điệu, KHÔNG plateau đứng dài, trần
+//     không burst vượt tốc độ danh nghĩa (maxR <= 1,4×), thả phím dừng; in `⚠ khung chậm ... bỏ qua`.
 //   - KHUNG NHANH: tốc độ TB TOÀN cửa sổ trong ±15% mong đợi (răng cho đột biến làm chậm/nhanh movement) + đơn điệu + plateau +
 //     thả phím. KHÔNG kiểm từng interval: biên tuyệt đối theo đồng hồ thật chập chờn ở dải khung 28-40 ms (A/C tái hiện đỏ ở
 //     --slow-frame 14: min 85,5 < sàn 90; và --slow-frame 36: TB ~130 < ±10%) — jitter lấy mẫu ±1 tick KHÔNG phải lỗi movement thật.
-// ĐỘT BIẾN TEST-ONLY (env `E2E_KE_PHIM_MUTATE=stall:<N>`): ngừng gửi input sau N bước giữ phím → giả "liệt nút"; cờ giữ-phím
-// (`window.__kphHoldStarted`) do KỊCH BẢN đặt qua CDP ngay trước khi gửi phím (KHÔNG đặt trong mã game — F không sửa mã trò chơi),
-// để đột biến đếm stall chỉ tính các bước SAU khi giữ phím. `--slow-frame <ms>` / `TG_SLOW_FRAME_MS` giả lập khung chậm
-// (client/scripts/slow-frame.mjs) để kiểm cả hai nhánh không cần runner.
-// Chạy: `npm run e2e:ke-phim-dau-ban -w server` [--slow-frame 150] [E2E_KE_PHIM_MUTATE=stall:20].
+//   - PHÂN LOẠI CHỈ theo frameMs (rAF), KHÔNG theo base: cận DƯỚI `|| base < 0,85×mong đợi` LÀ MÃ CHẾT (B 07:06) — đột biến chậm
+//     movement kéo base xuống < 0,85× → rơi nhánh CHẬM → thoát kiểm tốc độ → "có răng" là SAI. B thử: `frameMs > 32` → --slow-frame
+//     14/28/30/32 x3 = 12/12 PASS; đột biến slowdown x0,7 ĐỎ nhánh NHANH.
+// ĐỘT BIẾN TEST-ONLY (env `E2E_KE_PHIM_MUTATE`): `stall:<N>` ngừng gửi input sau N bước → giả "liệt nút" (răng plateau);
+// `slowdown:<f>` nhân bước di chuyển f<1 → giả movement CHẬM (răng TB nhánh NHANH — B 07:06). Cờ giữ-phím (`window.__kphHoldStarted`)
+// do KỊCH BẢN đặt qua CDP ngay trước khi gửi phím (KHÔNG đặt trong mã game — F không sửa mã trò chơi), để đột biến đếm chỉ tính các
+// bước SAU khi giữ phím. `--slow-frame <ms>` / `TG_SLOW_FRAME_MS` giả lập khung chậm (client/scripts/slow-frame.mjs).
+// Chạy: `npm run e2e:ke-phim-dau-ban -w server` [--slow-frame 150] [E2E_KE_PHIM_MUTATE=stall:20|slowdown:0.7].
 import { execSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import http from "node:http";
@@ -70,8 +73,11 @@ const WARMUP_MS = 1200; // bỏ các mốc đầu (client mới bắt đầu g�
 const EPS = 0.5; // sai số float khi khẳng định đơn điệu (px)
 
 // ---- FPS-aware (#1394) ----
-const SLOW_FRAME_MS = 40; // khung hình > 40 ms (~25 FPS) coi là khung chậm (dưới đây là runner WebGL phần mềm / taskset -c 0)
-const SLOW_FRAC = 0.85; // hoặc tốc độ mẫu < SLOW_FRAC×mong đợi → coi là khung chậm (chậm theo hiệu quả, dù frameMs biên)
+// Khung hình > SLOW_FRAME_MS coi là khung CHẬM → chỉ đòi bất biến theo FPS (bỏ kiểm tốc độ tuyệt đối). B (07:06) phát hiện cận DƯỚI
+// `|| base < SLOW_FRAC×mong đợi` LÀ MÃ CHẾT: đột biến "chậm movement" (x0,7) kéo base xuống < 0,85× → rơi vào nhánh CHẬM → thoát
+// kiểm tốc độ → "có răng" trong docs/mã là SAI. Sửa: PHÂN LOẠI CHỈ theo frameMs (đo rAF trực tiếp), KHÔNG theo base. Ngưỡng 32 ms
+// (B thử: --slow-frame 14/28/30/32 x3 = 12/12 PASS) thấp hơn 40 để capture dải runner WebGL phần mềm / taskset -c 0 (~31-37 ms).
+const SLOW_FRAME_MS = 32;
 const FAST_HI = 1.4; // khung CHẬM: trần tốc độ danh nghĩa — interval nhanh nhất KHÔNG được vượt (máy chậm KHÔNG thể nhanh hơn tốc độ thật)
 const WINDOW_FRAC = 0.15; // khung NHANH: tốc độ TB toàn cửa sổ phải trong ±15% mong đợi (±10% quá chặt ở khung 28-40 ms: jitter lấy mẫu ±1 tick
 // ≈ ±8 px/350 ms ≈ ±23 px/s, và TB hiệu quả bị giới hạn FPS tụt xuống ~130 px/s ở --slow-frame 36 → đỏ giả; C chốt ±10-15%, A muốn thông qua --slow-frame 25/36/50/80/150)
@@ -80,10 +86,16 @@ const WINDOW_FRAC = 0.15; // khung NHANH: tốc độ TB toàn cửa sổ phải
 // theo "mỗi interval phải nhích" (quá chặt ở khung cực chậm: lấy mẫu 350 ms có interval bắt đúng 0 bước → false red).
 const STALL_EPS_PX = 1; // interval coi là "đứng" nếu dx < 1 px
 const STALL_MAX_MS = 2200; // plateau đứng dài >= 2,2 s (≈ 6 interval) mới coi là liệt nút thật (blip jitter ngắn hơn thì qua)
-/** Đột biến TEST-ONLY (env `E2E_KE_PHIM_MUTATE=stall:<N>`): ngừng gửi input di chuyển sau N bước → giả "liệt nút" giữa đường.
- *  Chỉ dùng để chứng minh kiểm "không plateau đứng dài" có răng; KHÔNG bật khi chạy thường (mặc định tắt). */
+/** Đột biến TEST-ONLY (env `E2E_KE_PHIM_MUTATE`):
+ *  - `stall:<N>`: ngừng gửi input di chuyển sau N bước → giả "liệt nút" giữa đường (chứng minh kiểm plateau đứng dài có răng).
+ *  - `slowdown:<f>`: nhân bước di chuyển với f<1 → giả movement CHẬM (chứng minh kiểm TB cửa sổ nhánh NHANH có răng — B 07:06).
+ *  KHÔNG bật khi chạy thường (mặc định bỏ qua). */
 const MUTATE_STALL_AT = (() => {
   const m = /^stall:(\d+)$/.exec(process.env.E2E_KE_PHIM_MUTATE ?? "");
+  return m ? Number(m[1]) : 0;
+})();
+const MUTATE_SLOWDOWN = (() => {
+  const m = /^slowdown:([0-9.]+)$/.exec(process.env.E2E_KE_PHIM_MUTATE ?? "");
   return m ? Number(m[1]) : 0;
 })();
 
@@ -152,6 +164,39 @@ function mutateStallSource(at: number): string {
       })();`;
 }
 
+/**
+ * Mã đột biến TEST-ONLY `slowdown` (nạp ở đầu trang): bao gói `room.send` → sau khi giữ phím, với mọi tin `input` nhân `dx,dy` với
+ * f<1 TRƯỚC khi gửi → máy chủ (`applyInputs`: `moveWithCollision(p.x,p.y, dx*speed*step, dy*speed*step)`) nhận vector nhỏ hơn →
+ * `me.x` tiến CHẬM hơn mong đợi (~f×) → nhánh NHANH (frameMs ≤ SLOW_FRAME_MS) kéo TB cửa sổ ra khỏi ±15% → kiểm tốc độ ĐỎ. Chứng
+ * minh kiểm TB cửa sổ nhánh NHANH có răng (B 07:06: cận DƯỚI `|| base < 0,85×` là mã chết khiến đột biến chậm TRƯỚC ĐÂY KHÔNG đỏ).
+ *
+ * PHẢI scale vector nhập (`dx,dy` trong tin `input`) chứ KHÔNG phải vị trí dự đoán client (`predX`): `me.x` là state MÁY CHỦ, do máy
+ * chủ tính từ vector `{dx,dy}` + tốc độ trong `applyInputs`; scale `predX` (dự đoán client) KHÔNG đụng `me.x` → đột biến cũ KHÔNG
+ * đỏ (đo được lượt trước). Copy tin để KHÔNG làm lệch dự đoán client (vẫn chạy full-speed, chỉ tin gửi đi bị scale). KHÔNG chạy
+ * thường (f=0 → bỏ qua).
+ */
+function mutateSlowdownSource(f: number) {
+  return `
+      (() => {
+        const F = ${f};
+        let done = false, tries = 0;
+        const iv = setInterval(() => {
+          if (done || ++tries > 200) { clearInterval(iv); return; } // hết hạn (30 s) nếu scene KHÔNG xuất hiện
+          const sc = window.__scene;
+          if (!sc || !sc.room || typeof sc.room.send !== "function") return;
+          done = true; clearInterval(iv);
+          const origSend = sc.room.send.bind(sc.room);
+          sc.room.send = (type, msg) => {
+            // Chỉ scale tin NHẬP DI CHUYỂN SAU KHI GIỮ PHÍM; copy để dự đoán client (predX) KHÔNG bị lệch.
+            if (type === "input" && window.__kphHoldStarted && msg && typeof msg.dx === "number") {
+              msg = { ...msg, dx: msg.dx * F, dy: msg.dy * F };
+            }
+            return origSend(type, msg);
+          };
+        }, 100);
+      })();`;
+}
+
 async function main() {
   out(`=== E2E giữ phím di chuyển liên tục ${HOLD_MS} ms → vị trí tăng đều (mục 25) ===`);
   if (!existsSync(path.join(clientDist, "index.html"))) {
@@ -197,7 +242,8 @@ async function main() {
       localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)});
       localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});
       ${slowFrameSource(slowFrameMs())}
-      ${MUTATE_STALL_AT > 0 ? mutateStallSource(MUTATE_STALL_AT) : ""}`;
+      ${MUTATE_STALL_AT > 0 ? mutateStallSource(MUTATE_STALL_AT) : ""}
+      ${MUTATE_SLOWDOWN > 0 ? mutateSlowdownSource(MUTATE_SLOWDOWN) : ""}`;
     await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: initSource });
     await tab.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?debug` });
     await tab.waitFor(
@@ -316,8 +362,9 @@ async function main() {
           if (plateauMs > longestStallMs) longestStallMs = plateauMs;
         } else plateauMs = 0;
       }
-      // Phân loại: khung hình chậm HOẶC tốc độ TB hiệu quả dưới sàn → máy chậm (runner WebGL phần mềm / taskset -c 0).
-      const slow = frameMs > SLOW_FRAME_MS || base < SLOW_FRAC * expected;
+      // Phân loại CHỈ theo frameMs (đo rAF trực tiếp) — KHÔNG theo base: cận DƯỚI `|| base < SLOW_FRAC×mong đợi` LÀ MÃ CHẾT
+      // (B 07:06): đột biến "chậm movement" kéo base xuống < 0,85× → rơi nhánh CHẬM → thoát kiểm tốc độ → "có răng" là SAI.
+      const slow = frameMs > SLOW_FRAME_MS;
       out(
         `  (khung hình ${frameMs.toFixed(0)} ms; tốc độ TB toàn cửa sổ ${base.toFixed(1)} px/s, trung vị ${med.toFixed(1)}, min ${minR.toFixed(1)}, max ${maxR.toFixed(1)}; plateau đứng dài nhất ${longestStallMs.toFixed(0)} ms; mong đợi ${expected} px/s; ${steady.length} interval)`,
       );
@@ -340,7 +387,7 @@ async function main() {
       if (slow) {
         // KHUNG CHẬM: vị trí tăng theo FPS chứ không theo đồng hồ thật → KHÔNG đòi tốc độ tuyệt đối (B + A, #1394).
         out(
-          `  ⚠ khung chậm (frameMs ${frameMs.toFixed(0)} > ${SLOW_FRAME_MS} hoặc TB ${base.toFixed(0)} < ${SLOW_FRAC}×mong đợi): bỏ kiểm tốc độ tuyệt đối, chỉ đòi bất biến theo FPS`,
+          `  ⚠ khung chậm (frameMs ${frameMs.toFixed(0)} > ${SLOW_FRAME_MS}): bỏ kiểm tốc độ tuyệt đối, chỉ đòi bất biến theo FPS`,
         );
         // Không burst bất thường: interval nhanh nhất KHÔNG vượt quá trần danh nghĩa (máy chậm KHÔNG thể nhanh hơn tốc độ thật).
         check(
@@ -353,9 +400,10 @@ async function main() {
         // hồ thật chập chờn ở dải khung 25-50 ms, A/C #1394).
         const wLO = (1 - WINDOW_FRAC) * expected;
         const wHI = (1 + WINDOW_FRAC) * expected;
-        // Tốc độ TB TOÀN cửa sổ trong ±15% mong đợi — răng cho đột biến làm chậm/nhanh movement (kéo base ra khỏi ±15%). KHÔNG
-        // kiểm từng interval: biên tuyệt đối theo đồng hồ thật chập chờn ở dải khung 28-40 ms (A/C tái hiện đỏ ở --slow-frame 14,
-        // min 85,5 < sàn 90; --slow-frame 36: TB ~130 < ±10%) — jitter lấy mẫu ±1 tick không phải lỗi movement thật.
+        // Tốc độ TB TOÀN cửa sổ trong ±15% mong đợi — răng cho đột biến làm chậm/nhanh movement (kéo base ra khỏi ±15%; đột biến
+        // slowdown x0,7 → base ~105 < wLO 127,5 → ĐỎ nhánh NHANH, B 07:06). KHÔNG kiểm từng interval: biên tuyệt đối theo đồng hồ
+        // thật chập chờn ở dải khung 28-40 ms (A/C tái hiện đỏ ở --slow-frame 14, min 85,5 < sàn 90; --slow-frame 36: TB ~130 < ±10%)
+        // — jitter lấy mẫu ±1 tick không phải lỗi movement thật.
         check(
           "Tốc độ trung bình toàn cửa sổ ≈ mong đợi (đều, không chậm/lỡ)",
           base >= wLO && base <= wHI,
