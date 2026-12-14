@@ -52,7 +52,8 @@ const MUTATIONS = [
     grp: "vi",
     file: "server/src/systems/wallet.ts",
     find: "if (!c || !Number.isInteger(amount) || amount <= 0 || c.coin < amount) return false;",
-    replace: "if (!c || !Number.isInteger(amount) || amount <= 0 || c.coin <= amount) return false;", // `<=` cho phép tiêu hết rồi âm
+    replace:
+      "if (!c || !Number.isInteger(amount) || amount <= 0 || c.coin <= amount) return false;", // `<=` cho phép tiêu hết rồi âm
     test: "server/src/systems/wallet.test.ts",
     note: "trySpendCoin: `c.coin < amount` → `<=` (cho tiêu hết sai)",
   },
@@ -100,10 +101,11 @@ function git(args) {
 // "Sạch" = KHÔNG có tệp TRACKED nào bị sửa/chưa commit (để `git checkout -- <file>` hoàn tác đột biến an toàn).
 // Tệp untracked mới (chính script, docs kết quả) KHÔNG tính — chúng không cản hoàn tác theo tệp.
 function dirty() {
-  return git(["status", "--porcelain"])
-    .split("\n")
-    .filter((l) => l.trim() && !l.startsWith("??"))
-    .length > 0;
+  return (
+    git(["status", "--porcelain"])
+      .split("\n")
+      .filter((l) => l.trim() && !l.startsWith("??")).length > 0
+  );
 }
 
 function runVitest(pattern) {
@@ -121,14 +123,18 @@ function runVitest(pattern) {
 
 function main() {
   if (dirty()) {
-    console.error("❌ git status KHÔNG sạch — commit / stash hết sửa trước khi đột biến (quy tắc #1107).");
+    console.error(
+      "❌ git status KHÔNG sạch — commit / stash hết sửa trước khi đột biến (quy tắc #1107).",
+    );
     process.exit(2);
   }
   const only = process.argv[2];
   const groups = MUTATIONS.map((m) => m.grp);
   const selected = MUTATIONS.filter((m) => !only || m.grp === only);
   if (selected.length === 0) {
-    console.error(`Không có đột biến nào cho nhóm "${only}". Có: ${[...new Set(groups)].join(", ")}`);
+    console.error(
+      `Không có đột biến nào cho nhóm "${only}". Có: ${[...new Set(groups)].join(", ")}`,
+    );
     process.exit(2);
   }
 
@@ -156,8 +162,11 @@ function main() {
   const survived = rows.filter((r) => r.result === "SURVIVED").length;
   const skipped = rows.filter((r) => r.result === "SKIP").length;
   console.log("\n=== TÓM TẮT ===");
-  console.log(`Đã chạy: ${rows.length} | Bị giết: ${killed} | Sống sót: ${survived} | Bỏ loại: ${skipped}`);
-  if (survived > 0) console.log(`→ ${survived} đột biến sống sót cần viết test giết (xem danh sách dưới).`);
+  console.log(
+    `Đã chạy: ${rows.length} | Bị giết: ${killed} | Sống sót: ${survived} | Bỏ loại: ${skipped}`,
+  );
+  if (survived > 0)
+    console.log(`→ ${survived} đột biến sống sót cần viết test giết (xem danh sách dưới).`);
   for (const r of rows.filter((r) => r.result === "SURVIVED"))
     console.log(`   ⚠️  ${r.note} — ${r.test}`);
 
