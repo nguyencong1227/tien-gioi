@@ -36,7 +36,8 @@ interface Placement {
 /**
  * Chép một vùng của `img` vào `dst` (tại `(ox, oy)` của đích, khung rộng `fw` x cao `fh`, lật ngang nếu `flip`), nhuộm bằng `lookup`.
  * Điểm đặc (alpha 255) đè hẳn; điểm bán trong suốt hoà theo công thức của bản tham chiếu (lớp của I không có, giữ cho khớp khi lớp sau này có).
- * Điểm ngoài tờ nguồn, ngoài khung hoặc ngoài đích coi như trong suốt: KHÔNG ném lỗi.
+ * Điểm ngoài tờ nguồn (bên phải / dưới; toạ độ nguồn không bao giờ âm vì cột, tư thế tóc, góc kiếm đã được `parseAnchors` kiểm >= 0), ngoài khung hoặc ngoài đích
+ * coi như trong suốt: KHÔNG ném lỗi.
  */
 function blit(
   dst: RawImage,
@@ -54,11 +55,11 @@ function blit(
   for (let y = 0; y < p.h; y++) {
     const fy = p.dy + y;
     const sy = p.sy + y;
-    if (fy < 0 || fy >= fh || sy < 0 || sy >= img.h) continue;
+    if (fy < 0 || fy >= fh || sy >= img.h) continue;
     for (let x = 0; x < p.w; x++) {
       const fx = p.dx + x;
       const sx = p.sx + x;
-      if (fx < 0 || fx >= fw || sx < 0 || sx >= img.w) continue;
+      if (fx < 0 || fx >= fw || sx >= img.w) continue;
       const s = (sy * img.w + sx) * 4;
       const a = src[s + 3]!;
       if (a === 0) continue;
