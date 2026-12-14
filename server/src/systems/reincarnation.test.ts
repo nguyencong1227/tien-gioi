@@ -4,6 +4,8 @@ import {
   HISTORY_MAX,
   RESPAWN_MS,
   calcDuyen,
+  defaultLook,
+  encodeLook,
   expMultOf,
   newSoul,
   stepOf,
@@ -232,6 +234,21 @@ describe("applyRebirth: đầu thai", () => {
     origin: "pham_gia",
     keep: [],
     ...over,
+  });
+
+  it("ngoại hình theo lớp (mục 81) và kho ngoại trang SỐNG QUA luân hồi: đầu thai không đổi `Player.look`, `save.look`, `Soul.wardrobe`", () => {
+    const t = setup();
+    const look = encodeLook({ ...defaultLook("nam"), skin: 4, hairColor: 7, dyeA: 3 });
+    t.p.look = look;
+    t.c.save = { ...t.c.save, look, lookFreeUsed: true };
+    t.c.soul = { ...t.c.soul, wardrobe: { owned: ["hat_ngoc_quan"] } };
+    kill(t);
+    t.c.soul = creditSoul(t.c.soul, { ...t.c.limbo!, credited: true }, "n");
+    applyRebirth(t.w, "a", t.p, t.c, choice());
+    expect(t.p.look).toBe(look);
+    expect(t.c.save.look).toBe(look);
+    expect(t.c.save.lookFreeUsed).toBe(true);
+    expect(t.c.soul.wardrobe).toEqual({ owned: ["hat_ngoc_quan"] });
   });
 
   it("không có gì mở khóa: kiếp mới trắng tay ở trấn, hồi sinh đầy máu, Hoàng Tuyền đóng, báo reborn", () => {

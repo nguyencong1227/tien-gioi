@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HEARTBEAT_INTERVAL_MS } from "@tien-gioi/shared";
+import { HEARTBEAT_INTERVAL_MS, LOOK_MSG } from "@tien-gioi/shared";
 import { ABUSE, DEFAULT_LIMIT, MAX_TRACKED_TYPES, MESSAGE_LIMITS, RateLimiter } from "./rate-limit";
 
 describe("giới hạn tần suất tin nhắn", () => {
@@ -23,6 +23,17 @@ describe("giới hạn tần suất tin nhắn", () => {
       expect(lim.check(type, 0)).toBe("drop");
       expect(lim.check(type, 1000 / l.perSec)).toBe("ok"); // hồi lại
     }
+  });
+
+  it("ngoại hình (mục 81): lookSet chặt hơn mặc định (mỗi tin đổi thật là một lần ghi hồ sơ), người thật bấm vài lần vẫn qua, spam bị bỏ", () => {
+    const l = MESSAGE_LIMITS[LOOK_MSG.set];
+    expect(l).toBeDefined();
+    expect(l.perSec).toBeLessThan(DEFAULT_LIMIT.perSec);
+    expect(l.burst).toBeLessThan(DEFAULT_LIMIT.burst);
+    const lim = new RateLimiter(0);
+    for (let i = 0; i < l.burst; i++) expect(lim.check(LOOK_MSG.set, 0)).toBe("ok");
+    expect(lim.check(LOOK_MSG.set, 0)).toBe("drop");
+    expect(lim.check(LOOK_MSG.set, 1000 / l.perSec)).toBe("ok"); // hồi lại
   });
 
   it("nhịp tim: client thật (1 ping / 5 giây + 1 lúc quay lại tiền cảnh) không bao giờ bị bỏ; dồn dập thì bị chặn chặt", () => {
