@@ -1,0 +1,279 @@
+// Sinh MẪU nhân vật theo lớp (QUYET_DINH_M3 mục 81, #1996 L0): `node client/scripts/avatar/gen-avatar.mjs [--lop <thư mục>] [--tu-lam <thư mục>] [--anh <thư mục>]`.
+// - `--lop` (mặc định `docs/art/ngoai-hinh/l0`): PNG từng lớp tô bằng bảng màu QUY ƯỚC + `anchors.json`, cho hai cỡ khung (hợp đồng với bộ ghép của client, L2).
+// - `--tu-lam` (mặc định `docs/art/tu-lam`): thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52 (người dùng chọn CỠ KHUNG), giữ mọi mã khác của manifest.
+// - `--anh` (mặc định `docs/screenshots/tu-lam`): ảnh mẫu trên nền 360x640 và 1366x768 (x1 + x4).
+// Tất định: chạy lại không lệch byte nào (`client/src/nhan-vat-lop.test.ts` canh).
+import fs from "node:fs";
+import path from "node:path";
+import process from "node:process";
+import { fileURLToPath, URL } from "node:url";
+import { composeFrame, frameLayers, LOOKS, OUTFITS } from "./compose.mjs";
+import {
+  headTileSize,
+  hairBackTile,
+  hairFrontTile,
+  faceTile,
+  weaponTile,
+  Z_ORDER,
+} from "./layers.mjs";
+import { ANIMS, SIZES, skeleton } from "./rig.mjs";
+import { decodePNG, Surface } from "./surface.mjs";
+
+/** Mã ở trang duyệt + ngày vẽ. */
+export const MA = "NV-05";
+export const NGAY = "2026-12-14";
+/** Hướng VẼ (hướng `left` = gương của `right`). */
+export const DRAWN_DIRS = ["down", "right", "up"];
+const GENDERS = ["nam", "nu"];
+const ANIM_LIST = Object.entries(ANIMS);
+const COLS = ANIM_LIST.reduce((n, [, k]) => n + k, 0);
+
+const repo = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
+const arg = (flag, def) => {
+  const i = process.argv.indexOf(flag);
+  const v = i >= 0 ? process.argv[i + 1] : undefined;
+  return path.resolve(v && !v.startsWith("--") ? v : repo(def));
+};
+const write = (file, buf) => {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, buf);
+};
+const each = (fn) => {
+  for (const dir of DRAWN_DIRS) {
+    let col = 0;
+    for (const [anim, n] of ANIM_LIST) for (let f = 0; f < n; f++) fn(dir, anim, f, col++);
+  }
+};
+const pt = (p) => [Math.round(p.x), Math.round(p.y)];
+
+/** Bảng neo của một cỡ khung: dùng CHUNG cho hai giới (test canh). */
+export function anchorsOf(S, gender = "nam") {
+  const T = headTileSize(S);
+  const frames = {};
+  each((dir, anim, f) => {
+    const J = skeleton(S, gender, dir, anim, f);
+    ((frames[dir] ??= {})[anim] ??= []).push({
+      head: [J.headAnchor.x, J.headAnchor.y],
+      hairPose: J.pose.hair,
+      handR: pt(J.armR.hand),
+      handL: pt(J.armL.hand),
+      footR: pt(J.legR.ankle),
+      footL: pt(J.legL.ankle),
+      weapon: J.weapon,
+    });
+  });
+  return {
+    phien_ban: 1,
+    khung: [S.W, S.H],
+    neo_chan: [S.cx, S.ground],
+    hoat_anh: ANIMS,
+    // cột ĐẦU của mỗi trạng thái trong lưới khung: trạng thái mới chỉ NỐI THÊM cột ở cuối (hoặc tệp riêng), không dời cột cũ (B đọc từ đây, không suy từ thứ tự)
+    cot: Object.fromEntries(
+      ANIM_LIST.map(([a], i) => [a, ANIM_LIST.slice(0, i).reduce((n, [, k]) => n + k, 0)]),
+    ),
+    huong_ve: DRAWN_DIRS,
+    huong_left: "gương của right (lật ngang cả khung đã ghép; lớp asym mới vẽ riêng)",
+    o_dau: { rong: T.w, cao: T.h, tam: [T.ox, T.oy] },
+    o_vu_khi: {
+      canh: weaponTile(S, 0).w,
+      tam: [weaponTile(S, 0).w / 2, weaponTile(S, 0).w / 2],
+      so_goc: 8,
+    },
+    thu_tu_lop: Z_ORDER,
+    khung_hinh: frames,
+  };
+}
+
+/** Tờ lớp theo lưới khung: cột = idle 4 + walk 6 + slash 5, hàng = down / right / up. */
+function bodySheet(S, gender, name) {
+  const sheet = new Surface(COLS * S.W, DRAWN_DIRS.length * S.H);
+  each((dir, anim, f, col) => {
+    const { parts } = frameLayers(S, LOOKS[gender], dir, anim, f);
+    sheet.blit(parts[name].layer.paint(), col * S.W, DRAWN_DIRS.indexOf(dir) * S.H);
+  });
+  return sheet;
+}
+function tileSheet(S, cols, tile) {
+  const T = headTileSize(S);
+  const sheet = new Surface(cols * T.w, DRAWN_DIRS.length * T.h);
+  DRAWN_DIRS.forEach((dir, r) => {
+    for (let c = 0; c < cols; c++) sheet.blit(tile(dir, c).paint(), c * T.w, r * T.h);
+  });
+  return sheet;
+}
+
+export function writeLayers(dir) {
+  for (const S of Object.values(SIZES)) {
+    const d = path.join(dir, S.id);
+    for (const g of GENDERS) {
+      write(path.join(d, `body-${g}.png`), bodySheet(S, g, "body").toPNG());
+      write(path.join(d, `boots-1-${g}.png`), bodySheet(S, g, "boots").toPNG());
+      for (const id of Object.keys(OUTFITS))
+        write(path.join(d, `outfit-${id}-${g}.png`), bodySheet(S, g, "outfit").toPNG());
+    }
+    write(
+      path.join(d, "hair-1-back.png"),
+      tileSheet(S, 2, (dr, c) => hairBackTile(S, dr, c)).toPNG(),
+    );
+    write(path.join(d, "hair-1-front.png"), tileSheet(S, 1, (dr) => hairFrontTile(S, dr)).toPNG());
+    write(path.join(d, "face-1.png"), tileSheet(S, 1, (dr) => faceTile(S, dr)).toPNG());
+    const w0 = weaponTile(S, 0);
+    const ws = new Surface(8 * w0.w, w0.h);
+    for (let a = 0; a < 8; a++) ws.blit(weaponTile(S, a).paint(), a * w0.w, 0);
+    write(path.join(d, "weapon-1.png"), ws.toPNG());
+    write(path.join(d, "anchors.json"), `${JSON.stringify(anchorsOf(S))}\n`);
+  }
+}
+
+/** Dải mẫu của trang duyệt: mỗi giới idle xuống 4, đi xuống 6, đi phải 6, chém phải 5, đi lên 6 (27 khung x 2 giới). */
+const STRIP = [
+  ["down", "idle"],
+  ["down", "walk"],
+  ["right", "walk"],
+  ["right", "slash"],
+  ["up", "walk"],
+];
+export function stripOf(S) {
+  const frames = [];
+  for (const g of GENDERS)
+    for (const [dir, anim] of STRIP)
+      for (let f = 0; f < ANIMS[anim]; f++) frames.push(composeFrame(S, LOOKS[g], dir, anim, f));
+  const strip = new Surface(frames.length * S.W, S.H);
+  frames.forEach((fr, i) => strip.blit(fr, i * S.W, 0));
+  return { strip, n: frames.length };
+}
+
+/** Hình ĐANG dùng (chibi 32x40, bốn khung đi xuống) cắt từ atlas chính để so cỡ. */
+function hienTai() {
+  const atlas = JSON.parse(fs.readFileSync(repo("client/public/assets/atlas.json"), "utf-8"));
+  const png = decodePNG(fs.readFileSync(repo("client/public/assets/atlas.png")));
+  const out = new Surface(4 * 32, 40);
+  for (let i = 0; i < 4; i++) {
+    const f = atlas.frames[`me-walk-down-${i}`].frame;
+    for (let y = 0; y < f.h; y++)
+      for (let x = 0; x < f.w; x++) {
+        const a = png.alpha(f.x + x, f.y + y);
+        if (a) out.set(i * 32 + x, y, png.rgb(f.x + x, f.y + y), a);
+      }
+  }
+  return out;
+}
+
+export function writeTuLam(dir) {
+  const file = path.join(dir, "manifest.json");
+  const manifest = fs.existsSync(file)
+    ? JSON.parse(fs.readFileSync(file, "utf-8"))
+    : { phien_ban: 1, ma: {} };
+  const phuong_an = [];
+  for (const [chu, S] of [
+    ["T", SIZES.L],
+    ["U", SIZES.S],
+  ]) {
+    const { strip, n } = stripOf(S);
+    write(path.join(dir, MA, `${chu}.png`), strip.toPNG());
+    phuong_an.push({
+      chu,
+      ten: `theo lớp, khung ${S.id}`,
+      anh: `${MA}/${chu}.png`,
+      chu_thich: `khung ${S.id}, nhân vật cao ~${Math.round(S.footH + S.shin + S.thigh + S.torso + S.neck + 2.7 * S.headR)} px: nam rồi nữ, mỗi giới đứng 4 + đi xuống 6 + đi phải 6 + chém phải 5 + đi lên 6; ghép từ lớp thân / hài / đạo bào / mặt / tóc búi cao / kiếm`,
+      co_goc: [S.W, S.H],
+      so_khung: n,
+      ngay: NGAY,
+    });
+  }
+  write(path.join(dir, MA, "hien-tai.png"), hienTai().toPNG());
+  manifest.ma[MA] = {
+    doi_tuong: "Người chơi theo LỚP (mục 81): mẫu nam + nữ — chọn CỠ KHUNG",
+    nhom: "NV",
+    hien_tai: {
+      anh: `${MA}/hien-tai.png`,
+      chu_thich: "đang dùng: chibi 32x40 (đi xuống 4 khung)",
+      co_goc: [32, 40],
+      so_khung: 4,
+    },
+    phuong_an,
+  };
+  // `co_goc` viết trên một dòng như Prettier (cùng cách với `gen-assets.mjs --tu-lam`)
+  write(
+    file,
+    `${JSON.stringify(manifest, null, 2).replace(/\[\n\s+(\d+),\n\s+(\d+)\n\s+\]/g, "[$1, $2]")}\n`,
+  );
+}
+
+/** Ảnh mẫu trên nền cỡ màn hình: hàng trên x1 (hình đang dùng, rồi hai cỡ, hai giới, bốn hướng), bên dưới x4. */
+export function writeShots(dir) {
+  for (const [vw, vh] of [
+    [360, 640],
+    [1366, 768],
+  ]) {
+    const bg = new Surface(vw, vh).fill(0x6f8f5a);
+    for (let y = 0; y < vh; y += 32)
+      for (let x = (y / 32) % 2 ? 0 : 32; x < vw; x += 64)
+        for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) bg.set(x + i, y + j, 0x688856);
+    const cur = hienTai();
+    const one = new Surface(32, 40);
+    one.blit(cur, 0, 0);
+    let x = 8;
+    let y = 8;
+    bg.blit(one, x, y + 24);
+    x += 40;
+    for (const S of Object.values(SIZES))
+      for (const g of GENDERS)
+        for (const d of ["down", "right", "up", "left"]) {
+          if (x + S.W > vw) {
+            x = 8;
+            y += 72;
+          }
+          bg.blit(
+            composeFrame(S, LOOKS[g], d, d === "right" ? "walk" : "idle", 1),
+            x,
+            y + 64 - S.H,
+          );
+          x += S.W + 4;
+        }
+    y += 80;
+    x = 8;
+    const big = [];
+    for (const S of Object.values(SIZES))
+      for (const g of GENDERS)
+        big.push(
+          composeFrame(S, LOOKS[g], "down", "idle", 0).scale(4),
+          composeFrame(S, LOOKS[g], "right", "slash", 2).scale(4),
+        );
+    big.unshift(one.scale(4));
+    let rowH = 0;
+    for (const b of big) {
+      if (x + b.w > vw) {
+        x = 8;
+        y += rowH + 8;
+        rowH = 0;
+      }
+      if (y + b.h > vh) break;
+      bg.blit(b, x, y);
+      x += b.w + 8;
+      rowH = Math.max(rowH, b.h);
+    }
+    write(path.join(dir, `${MA}-mau-lop-${vw}x${vh}.png`), bg.toPNG());
+  }
+  // tờ đủ khung: mỗi cỡ, mỗi giới, bốn hướng x 15 khung (x2)
+  for (const S of Object.values(SIZES)) {
+    const sheet = new Surface(COLS * S.W, 8 * S.H).fill(0x6f8f5a);
+    let r = 0;
+    for (const g of GENDERS)
+      for (const d of ["down", "right", "up", "left"]) {
+        let c = 0;
+        for (const [anim, n] of ANIM_LIST)
+          for (let f = 0; f < n; f++)
+            sheet.blit(composeFrame(S, LOOKS[g], d, anim, f), c++ * S.W, r * S.H);
+        r++;
+      }
+    write(path.join(dir, `${MA}-du-khung-${S.id}.png`), sheet.scale(2).toPNG());
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  writeLayers(arg("--lop", "docs/art/ngoai-hinh/l0"));
+  writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
+  writeShots(arg("--anh", "docs/screenshots/tu-lam"));
+  process.stdout.write(`Đã sinh mẫu nhân vật theo lớp (${MA}).\n`);
+}
