@@ -1,0 +1,44 @@
+# Đo sức mạnh test tiền / đồ bằng đột biến có hệ thống
+
+> Issue **#1107** (Dev H). Đo xem bộ test hiện có cho tiền (Linh thạch) / vật phẩm có THẬT SỰ bắt được lỗi nhân đôi / mất đồ không, bằng cách áp đột biến vào mã thật rồi chạy test. Chỉ test / tài liệu; KHÔNG sửa mã trò chơi.
+
+## Cách chạy lại
+
+```bash
+# Kiểm git sạch (script từ chối nếu còn sửa chưa commit — quy tắc #1107).
+node server/scripts/mutate-money.mjs            # chạy MỌI nhóm đã điền
+node server/scripts/mutate-money.mjs vi         # chỉ nhóm ví
+```
+
+Script (`server/scripts/mutate-money.mjs`): với mỗi đột biến — áp chuỗi vào mã THẬT → chạy `npx vitest run <test>` → ghi **KILLED** (test ĐỎ = bắt được) / **SURVIVED** (test VẪN XANH = bỏ lọt) / **SKIP** (chuỗi tìm không đúng 1 lần) → `git checkout -- <file>` hoàn tác ngay. Ghi chi tiết vào `tmp/mutate-money/<stamps>.json` (KHÔNG commit). Thoát mã 1 nếu còn đột biến sống sót.
+
+**Quy tắc đột biến:** luôn commit mã thật / test thật TRƯỚC; mỗi đột biến xong hoàn tác đúng tệp; script kiểm `git status` sạch trước khi bắt và từ chối nếu không sạch (tệp untracked mới như chính script / docs này KHÔNG tính — không cản hoàn tác theo tệp).
+
+## Ký hiệu
+
+- **KILLED** — test bắt được đột biến (test có răng).
+- **SURVIVED** — test bỏ lọt → đã viết test giết (nếu là lỗ thật) hoặc đánh dấu **TƯƠNG ĐƯƠNG** (đột biến không đổi hành vi, ghi lý do — KHÔNG viết test vô ích).
+
+## Kết quả — nhóm VÍ (`wallet.ts`)
+
+Hàm: `changeCoin`, `trySpendCoin`, `splitCoin`. Test: `server/src/systems/wallet.test.ts`.
+
+| # | Hàm | Đột biến | Kết quả | Ghi chú |
+|---|-----|----------|---------|---------|
+| 1 | changeCoin | bỏ `c.coin = next` (không ghi số dư mới) | KILLED | test "cộng tiền: đổi số dư" bắt |
+| 2 | changeCoin | bỏ `if (delta === 0) return 0` | KILLED | test "trừ không xuống dưới 0" bắt (vẫn gửi tin khi không đổi) |
+| 3 | changeCoin | bỏ `gained` khi `sendWallet` | KILLED | test kiểm `msg.gained` bắt |
+| 4 | changeCoin | đảo `>=` → `<=` ở ngưỡng `auditCoinMin` | KILLED | test nhật ký `wallet.big` bắt |
+| 5 | trySpendCoin | `c.coin < amount` → `<=` | KILLED | test "trọn vẹn hoặc không gì cả" bắt (cho tiêu hết rồi âm) |
+| 6 | trySpendCoin | bỏ kiểm `amount <= 0` | KILLED | test bad amount (0 / âm / NaN) bắt |
+| 7 | splitCoin | `total <= 0` → `< 0` | **TƯƠNG ĐƯƠNG** | total=0 vẫn trả rỗng: `left = 0` nên vòng phân phối không set gì → kết quả giống hệt. Không test nào phân biệt được. |
+| 8 | splitCoin | `wt > 0` → `>= 0` (trọng số 0 lọt eligible) | **TƯƠNG ĐƯƠNG** | zero-weight luôn `base=0, rem=0`, xếp SAU mọi người `rem>0`; `left>0` luôn có người `rem>0` trúng phần lẻ trước → zero-weight không bao giờ nhận. `sum` không đổi (cộng thêm 0). Hành vi giữ nguyên. |
+| 9 | splitCoin | đảo comparator phần dư `b.rem-a.rem` → `a.rem-b.rem` | KILLED* | ban đầu SURVIVED (test chỉ có ca rem=0 hết bằng); đã thêm test "phần dư thưởng cho người rem LỚN NHẤT" (`splitCoin(5,{a:3,b:1})` → a=4,b=1) ⇒ giờ KILLED |
+
+\* #9 là **lỗ thật đã lấp**: test cũ chỉ xét ca chia hết bằng (tất cả `rem=0`), không buộc thứ tự phân phối phần dư khác nhau. Test mới bắt đột biến đảo thứ tự.
+
+**Tỉ lệ ví:** 9 đột biến · 7 KILLED · 2 TƯƠNG ĐƯƠNG (ghi lý do) · 0 lỗ sống sót còn lại. Test bắt 7/7 lỗ thật (100% sau khi lấp #9).
+
+## Kế các nhóm (đợt sau)
+
+Ưu tiên theo rủi ro (issue #1107): **cửa hàng (`shop.ts`)** → **kho tông môn (`systems/sect.ts`)** → **túi đồ (`inventory.ts`)** → **rơi đồ (`loot.ts`)**. Mỗi nhóm bổ sung đột biến vào `MUTATIONS` trong `mutate-money.mjs`, chạy, ghi bảng vào đây. Mục tiêu chung: ≥ 40 đột biến, ≥ 95% KILLED (còn lại là đột biến tương đương ghi lý do).
