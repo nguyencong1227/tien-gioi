@@ -4524,7 +4524,7 @@ function drawMonsterFrameTuLam(id, step) {
   throw new Error(`drawMonsterFrameTuLam: chưa có bản tự làm cho '${id}'`);
 }
 
-/** Các quái đã có bản tự làm chờ duyệt: id trong game -> mã ở trang duyệt. */
+/** Các quái có bản tự làm ĐÃ DUYỆT và ĐANG DÙNG trong game (QUYET_DINH_M3 mục 81; `drawMonsterFrameGame`): id trong game -> mã ở trang duyệt. */
 const QUAI_TU_LAM = {
   tho: "Q-01",
   lang: "Q-02",
@@ -8806,8 +8806,16 @@ function drawMonsterFrame(id, step) {
  *   hurt chớp trắng + giật lùi (1 khung);
  *   die-0..3: giật lùi chớp trắng -> đổ bẹp xám -> nằm tối -> tan thành điểm sáng.
  */
+/**
+ * Khung quái DÙNG TRONG GAME (atlas chính + gói quái): bản TỰ LÀM cho các quái / trùm đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026:
+ * `DUYET_DO_HOA.json` Q-01..10, Q-13..18, T-01..04 = T), bản cũ cho quái chưa có bản tự làm. Tư thế đánh / trúng đòn / ngã (`drawMonsterPose`) dựng từ CHÍNH khung này.
+ */
+function drawMonsterFrameGame(id, step) {
+  return QUAI_TU_LAM[id] ? drawMonsterFrameTuLam(id, step) : drawMonsterFrame(id, step);
+}
+
 function drawMonsterPose(id, pose) {
-  const base = drawMonsterFrame(id, 0);
+  const base = drawMonsterFrameGame(id, 0);
   const w = base.w;
   const h = base.h;
   switch (pose) {
@@ -12586,8 +12594,8 @@ function buildAtlas() {
     "thuong_nguyet_lang",
     "ngan_nguyet_lang",
   ]) {
-    const f0 = drawMonsterFrame(mId, 0);
-    const f1 = drawMonsterFrame(mId, 1);
+    const f0 = drawMonsterFrameGame(mId, 0);
+    const f1 = drawMonsterFrameGame(mId, 1);
     push(`mon-${mId}`, f0);
     push(`mon-${mId}-0`, f0);
     push(`mon-${mId}-1`, f1);
@@ -13006,9 +13014,9 @@ function buildMonsterPacks() {
   for (const { dir, monsters, W = 640 } of MONSTER_PACKS) {
     const entries = [];
     for (const mId of monsters) {
-      entries.push({ name: `mon-${mId}-0`, surf: drawMonsterFrame(mId, 0) });
+      entries.push({ name: `mon-${mId}-0`, surf: drawMonsterFrameGame(mId, 0) });
       entries.push({ name: `mon-${mId}`, alias: `mon-${mId}-0` });
-      entries.push({ name: `mon-${mId}-1`, surf: drawMonsterFrame(mId, 1) });
+      entries.push({ name: `mon-${mId}-1`, surf: drawMonsterFrameGame(mId, 1) });
       for (const pose of MONSTER_POSES)
         entries.push({ name: `mon-${mId}-${pose}`, surf: drawMonsterPose(mId, pose) });
     }
