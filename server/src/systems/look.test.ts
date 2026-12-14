@@ -598,6 +598,7 @@ describe("lookBuy (người bán phục sức)", () => {
     ]) {
       await lookBuy(t.w, t.souls, "a", { npcId: NPC, id });
       expect(t.c.coin, id).toBe(5000);
+      expect(t.last()?.text, id).toContain("không bán"); // báo ĐÚNG lý do, không phải "hết tiền"
     }
     expect(t.souls.writes).toBe(0);
     // váy nữ: nữ mua được

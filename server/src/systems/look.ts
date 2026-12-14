@@ -184,9 +184,9 @@ function hasRole(w: World, npcId: string, role: "salon" | "shop"): boolean {
 /**
  * `lookSalon { npcId, look }`: đổi ô GỐC (mặt, mắt, tóc, màu tóc; KHÔNG da) ở Thợ Tóc trong `NPC_RANGE`. Lần đầu của mỗi nhân vật MIỄN PHÍ (`SavedPlayer.lookFreeUsed`, nhân vật cũ cũng được một lần),
  * các lần sau thu `LOOK_SALON_FEE`. Không đổi được gì (ô sai, trùng hiện có) thì KHÔNG thu tiền và không tiêu lần miễn phí. Trừ ví và đổi ngoại hình xảy ra ĐỒNG BỘ (không `await` chen giữa:
- * hai tin sát nhau không thu hai lần hay đổi hai lần), rồi mới chờ lưu hồ sơ (ví và ngoại hình cùng nằm trong MỘT hồ sơ nên lưu một lần là đủ).
+ * hai tin sát nhau không thu hai lần hay đổi hai lần), rồi lưu hồ sơ ngay (ví và ngoại hình cùng nằm trong MỘT hồ sơ nên lưu một lần là đủ).
  */
-export async function lookSalon(w: World, sid: string, raw: unknown): Promise<void> {
+export function lookSalon(w: World, sid: string, raw: unknown): void {
   const msg = parseLookSalon(raw);
   if (!msg) return;
   const r = nearNpc(w, sid, msg.npcId);
@@ -212,7 +212,7 @@ export async function lookSalon(w: World, sid: string, raw: unknown): Promise<vo
     "good",
   );
   sendWardrobe(w, sid);
-  await w.onSaveNow?.(sid);
+  void w.onSaveNow?.(sid); // ví và ngoại hình nằm trong CÙNG hồ sơ: một lần lưu là đủ, không có bước nào phải chờ nó
 }
 
 /** Mua dở của từng người (theo `PlayerCtrl`): chặn hai tin `lookBuy` cùng món chen nhau giữa các `await` (sẽ trừ ví hai lần, cấp một lần). */
