@@ -47,6 +47,11 @@ export class Player extends Schema {
   @type("string") title = "";
   /** Giới tính (công khai, để người khác vẽ đúng dáng): mã số = chỉ số trong `GENDERS` (`shared/src/appearance.ts`; 0 = nam, 1 = nữ). Gán MỘT lần ở `onJoin`, không đổi lúc chơi nên không tốn patch. */
   @type("uint8") gender = 0;
+  /**
+   * Ngoại hình theo lớp (mục 81, `shared/src/look.ts`): chuỗi công khai `encodeLook` (~30 ký tự), người khác cần để vẽ đúng. Gán lúc `onJoin` và khi `lookSet` / `lookSalon` đổi
+   * (hiếm), nên 0 patch ở trạng thái ổn định; người mới vào vùng nhìn nhận một lần. Client cũ không đọc; trường rỗng (máy chủ cũ) client vẽ bộ khởi đầu (`displayLook`).
+   */
+  @type("string") look = "";
   // input cuối server đã xử lý (để client đối chiếu); chỉ chủ nhân vật nhận
   @view(TAG_OWNER) @type("uint32") lastSeq = 0;
   // Đồ đang mặc (itemId, "" = trống). Công khai để mọi người thấy ngoại hình; kiểu Equipment trong shared/src/items.ts.

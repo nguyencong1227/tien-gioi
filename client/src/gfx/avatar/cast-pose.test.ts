@@ -1,19 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  AVATAR_STATES,
+  CAST_POSES,
   ELEMENTS,
   LEARNABLE_SKILLS,
   SKILL_BY_ID,
   SKILL_SHAPES,
+  castStateOf,
+  type CastPose,
   type Element,
   type SkillShape,
 } from "@tien-gioi/shared";
-import {
-  CAST_POSES,
-  DEFAULT_CAST_POSE,
-  SKILL_POSE_OVERRIDE,
-  castPoseOf,
-  type CastPose,
-} from "./cast-pose";
+import { DEFAULT_CAST_POSE, SKILL_POSE_OVERRIDE, castPoseOf } from "./cast-pose";
 
 const ELEMENT_IDS = ELEMENTS.map((e) => e.id);
 const at = (shape: string, element: Element = "none", id = "x") =>
@@ -89,5 +87,10 @@ describe("tư thế niệm chiêu theo hình + hệ (cast-pose)", () => {
       expect(SKILL_BY_ID[id], id).toBeDefined();
       expect(CAST_POSES, id).toContain(pose);
     }
+  });
+
+  it("mọi tư thế có hàng hoạt ảnh `cast_<tư thế>` trong bảng của shared (chọn được tư thế mà không có hình để vẽ là lỗi)", () => {
+    for (const pose of CAST_POSES) expect(AVATAR_STATES, pose).toContain(castStateOf(pose));
+    expect(DEFAULT_CAST_POSE).toBe(CAST_POSES[0]);
   });
 });

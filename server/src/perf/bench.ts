@@ -185,6 +185,7 @@ export function runBench(
         ambushState: () => {},
         worldBoss: () => {},
         finalChoiceState: () => {},
+        wardrobe: () => {},
       },
       map,
     );
@@ -467,6 +468,7 @@ export function runMultiMapBench(
           ambushState: () => {},
           worldBoss: () => {},
           finalChoiceState: () => {},
+          wardrobe: () => {},
         },
         map,
       );

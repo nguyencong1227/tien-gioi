@@ -94,21 +94,23 @@ describe("sáu sói Lang Hoang: tranh riêng (không còn ảnh Hàn Lang tạm)
     expect(new Set(hash.values()).size, "có hai loài cùng một ảnh").toBe(WOLVES.length + 1);
   });
 
-  it("nhìn khác nhau thật: màu trung bình từng cặp (kể cả Hàn Lang) cách nhau >= 50 (tổng |ΔR|+|ΔG|+|ΔB|)", () => {
+  it("nhìn khác nhau thật: màu trung bình từng cặp (kể cả Hàn Lang) cách nhau >= 40 (tổng |ΔR|+|ΔG|+|ΔB|)", () => {
+    // Ngưỡng 50 -> 40 từ khi dùng bản TỰ LÀM đã duyệt (QUYET_DINH_M3 mục 81): Hàn Lang và Ngân Nguyệt Lang đều trắng bạc (cách nhau 45, khác bản đồ: Hàn Vân / Lang Hoang),
+    // phân biệt bằng bờm + dấu trán (`quai-tu-lam.test.ts`); mọi cặp còn lại >= 65.
     const ids = ["han_lang", ...WOLVES];
     const mean = Object.fromEntries(ids.map((id) => [id, meanColor(pixelsOf(`mon-${id}`))]));
     for (let i = 0; i < ids.length; i++)
       for (let j = i + 1; j < ids.length; j++)
-        expect(l1(mean[ids[i]], mean[ids[j]]), `${ids[i]} / ${ids[j]}`).toBeGreaterThanOrEqual(50);
+        expect(l1(mean[ids[i]], mean[ids[j]]), `${ids[i]} / ${ids[j]}`).toBeGreaterThanOrEqual(40);
   });
 
-  it("Hàn Lang KHÔNG đổi một điểm ảnh sau khi tách `drawWolf` (băm lấy từ atlas trước khi tách)", () => {
+  it("Hàn Lang trong atlas là bản TỰ LÀM đã duyệt (mục 81), kể cả tư thế đánh / trúng đòn / ngã dựng từ nó (băm ghim từ atlas 14/12/2026)", () => {
     const want: Record<string, string> = {
-      "": "bab8248292f769f23e8a351ec32d41d4d42915e44b3995e090a140efebca7b40",
-      "-1": "b3f11dc7fecb9812c043ec149733e408b5a3d68797223297ae7994cd24ffb379",
-      "-atk-0": "6520763c3d1207c850630255c313d3c3dbc78d0825f2252b0f3d1c16be209994",
-      "-hurt": "425d03456b539202163dac37aa610d6e8b51f31d1a1b3c0c9f7adda016e1db42",
-      "-die-3": "7ac5678e83932d4aa3c1216faef9265cb170fe7fc90c551f8424d136fc964c9b",
+      "": "1d2ae977f550903baa719a16ef501128beaa07a9a2a85942ab5323b91ed1064e",
+      "-1": "d8b24d5a1e1a0cd2b5b32d410793bca6b9d6c2ee038d649e17c09ac7ce463e78",
+      "-atk-0": "ea506c8f93cee9acf656421bc05bb2fcb422c87e2f017060cfac67e1bab17115",
+      "-hurt": "2e9f65c1d5b4367f6f10bce2428aaeef3453e4ab42d11e2b55397bc6f9eb5d26",
+      "-die-3": "39ff93a4d9603ac9caebb5e4e10eaaad1a25a14bc19451e8d2b03c0c777ccacc",
     };
     for (const [suf, h] of Object.entries(want))
       expect(sha(pixelsOf(`mon-han_lang${suf}`)), `han_lang${suf}`).toBe(h);

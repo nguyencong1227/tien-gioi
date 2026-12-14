@@ -325,7 +325,7 @@ describe.each(CASES)("quái tự làm: $id", (c) => {
     expect(Math.abs(n(moi(0)) - n(moi(1))) / n(moi(0))).toBeLessThan(0.12);
   });
 
-  it("CHƯA thay hình thật: khung trong atlas.png vẫn là bản đang dùng, không phải bản tự làm", () => {
+  it("ĐÃ thay hình thật (người dùng duyệt, QUYET_DINH_M3 mục 81): khung `mon-<id>-0/1` trong atlas.png là bản TỰ LÀM, không còn bản cũ", () => {
     const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
       frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
     };
@@ -338,8 +338,8 @@ describe.each(CASES)("quái tự làm: $id", (c) => {
         data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
       }
       const inAtlas = sha({ w: f.w, h: f.h, data });
-      expect(inAtlas).toBe(sha(cu(s)));
-      expect(inAtlas).not.toBe(sha(moi(s)));
+      expect(inAtlas).toBe(sha(moi(s)));
+      expect(inAtlas).not.toBe(sha(cu(s)));
     }
   });
 });
