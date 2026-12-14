@@ -68,8 +68,8 @@ export const FIXED_RAMPS: readonly Ramp[] = [
 /** Màu thật cho từng dải đổi được. Dải vắng thì giữ màu quy ước (vd lớp thân chỉ cần `skin`). */
 export type DyePalette = Readonly<Partial<Record<DyeSlot, Ramp>>>;
 
-/** Bảng tra màu quy ước -> màu thật (tối đa 20 mục). Dải vắng không có mục. */
-function lookupOf(pal: DyePalette): Map<Rgb, Rgb> {
+/** Bảng tra màu quy ước -> màu thật (tối đa 20 mục). Dải vắng không có mục. Bộ ghép (`compose.ts`) dựng một lần cho mỗi lớp rồi tra từng điểm ảnh. */
+export function dyeLookup(pal: DyePalette): ReadonlyMap<Rgb, Rgb> {
   const map = new Map<Rgb, Rgb>();
   for (const slot of DYE_SLOTS) {
     const to = pal[slot];
@@ -85,7 +85,7 @@ function lookupOf(pal: DyePalette): Map<Rgb, Rgb> {
  * màu thật tương ứng; điểm trong suốt, bán trong suốt hay màu lạ giữ nguyên (alpha KHÔNG bao giờ bị đổi). Trả số điểm ảnh đã đổi.
  */
 export function recolor(data: Uint8ClampedArray | Uint8Array, pal: DyePalette): number {
-  const map = lookupOf(pal);
+  const map = dyeLookup(pal);
   if (map.size === 0) return 0;
   let changed = 0;
   for (let i = 0; i + 3 < data.length; i += 4) {

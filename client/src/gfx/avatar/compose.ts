@@ -1,0 +1,164 @@
+// Bộ ghép lớp nhân vật THUẦN (mục 81, L2; `docs/THIET_KE_NGOAI_HINH.md` mục 4, 7): chồng các lớp PNG (đã giải mã thành RGBA) theo `thu_tu_lop` của
+// hướng, đặt đầu / kiếm theo điểm neo của từng khung, nhuộm màu quy ước khi chép (`dye.ts`), ghi vào một vùng của bộ đệm đích (một khung của trang atlas).
+// Không đụng Phaser / DOM: nhận mảng điểm ảnh, trả mảng điểm ảnh. Việc nạp PNG, trang atlas, hàng đợi, bộ nhớ đệm là của các bước sau.
+//
+// Quy ước hình (`docs/art/NGOAI_HINH_LOP.md`): lưới KHUNG (thân, hài, y phục) cột = `cot[hoạt ảnh] + số khung`, hàng = vị trí hướng trong `huong_ve`;
+// lưới Ô ĐẦU (tóc sau 2 cột theo `hairPose`, tóc trước, mặt 1 cột) hàng theo hướng; lưới Ô VŨ KHÍ 1 hàng `so_goc` ô. Hướng `left` = lật ngang CẢ khung đã ghép
+// của `right`. Đối chiếu từng byte với `composeFrame` của I (`client/scripts/avatar/compose.mjs`) ở `compose.test.ts`.
+import type { AvatarDir } from "@tien-gioi/shared";
+import { dyeLookup, type DyePalette } from "./dye";
+import type { AvatarAnchors, BakedDir, LayerName } from "./anchors";
+
+/** Ảnh RGBA 8 bit (`ImageData` hoặc tương đương): `data.length >= w * h * 4`. */
+export interface RawImage {
+  readonly w: number;
+  readonly h: number;
+  readonly data: Uint8ClampedArray | Uint8Array;
+}
+
+/** Ảnh của từng lớp (lưới nguyên tờ). Lớp vắng thì bỏ qua (gói hình chưa tải: người vẫn hiện, chỉ thiếu lớp đó). */
+export type LayerImages = Readonly<Partial<Record<LayerName, RawImage>>>;
+
+/** Bảng nhuộm của từng lớp (lớp vắng bảng = giữ màu quy ước). Hài cần bảng riêng (màu chính là màu hài), nên không dùng chung một bảng cho mọi lớp. */
+export type LayerPalettes = Readonly<Partial<Record<LayerName, DyePalette>>>;
+
+interface Placement {
+  /** Góc trên-trái của vùng nguồn trong tờ lớp, và cỡ vùng. */
+  sx: number;
+  sy: number;
+  w: number;
+  h: number;
+  /** Chỗ đặt trong khung (chưa lật). */
+  dx: number;
+  dy: number;
+}
+
+/**
+ * Chép một vùng của `img` vào `dst` (tại `(ox, oy)` của đích, khung rộng `fw` x cao `fh`, lật ngang nếu `flip`), nhuộm bằng `lookup`.
+ * Điểm đặc (alpha 255) đè hẳn; điểm bán trong suốt hoà theo công thức của bản tham chiếu (lớp của I không có, giữ cho khớp khi lớp sau này có).
+ * Điểm ngoài tờ nguồn, ngoài khung hoặc ngoài đích coi như trong suốt: KHÔNG ném lỗi.
+ */
+function blit(
+  dst: RawImage,
+  ox: number,
+  oy: number,
+  fw: number,
+  fh: number,
+  flip: boolean,
+  img: RawImage,
+  p: Placement,
+  lookup: ReadonlyMap<number, number>,
+): void {
+  const src = img.data;
+  const out = dst.data;
+  for (let y = 0; y < p.h; y++) {
+    const fy = p.dy + y;
+    const sy = p.sy + y;
+    if (fy < 0 || fy >= fh || sy < 0 || sy >= img.h) continue;
+    for (let x = 0; x < p.w; x++) {
+      const fx = p.dx + x;
+      const sx = p.sx + x;
+      if (fx < 0 || fx >= fw || sx < 0 || sx >= img.w) continue;
+      const s = (sy * img.w + sx) * 4;
+      const a = src[s + 3]!;
+      if (a === 0) continue;
+      const tx = ox + (flip ? fw - 1 - fx : fx);
+      const ty = oy + fy;
+      if (tx < 0 || tx >= dst.w || ty < 0 || ty >= dst.h) continue;
+      const d = (ty * dst.w + tx) * 4;
+      let r = src[s]!;
+      let g = src[s + 1]!;
+      let b = src[s + 2]!;
+      if (a === 255) {
+        const to = lookup.get((r << 16) | (g << 8) | b);
+        if (to !== undefined) {
+          r = to >> 16;
+          g = (to >> 8) & 255;
+          b = to & 255;
+        }
+        out[d] = r;
+        out[d + 1] = g;
+        out[d + 2] = b;
+        out[d + 3] = 255;
+      } else {
+        const k = a / 255;
+        out[d] = Math.round(r * k + out[d]! * (1 - k));
+        out[d + 1] = Math.round(g * k + out[d + 1]! * (1 - k));
+        out[d + 2] = Math.round(b * k + out[d + 2]! * (1 - k));
+        out[d + 3] = Math.max(out[d + 3]!, a);
+      }
+    }
+  }
+}
+
+/**
+ * Ghép MỘT khung nhân vật vào `dst` tại `(ox, oy)` (góc trên-trái của khung trong đích; vùng đích nên được xoá trước: ghép là chồng lớp, không xoá).
+ * `dir` có thể là `left` (lật `right`). Trả `false` (không ghi gì) nếu hoạt ảnh / số khung / hướng không có trong bảng neo: người gọi giữ bản dựng sẵn.
+ */
+export function composeFrameInto(
+  dst: RawImage,
+  ox: number,
+  oy: number,
+  anchors: AvatarAnchors,
+  images: LayerImages,
+  palettes: LayerPalettes,
+  dir: AvatarDir,
+  anim: string,
+  frame: number,
+): boolean {
+  const flip = dir === "left";
+  const baked: BakedDir = flip ? "right" : (dir as BakedDir);
+  const info = anchors.anims.get(anim);
+  const anchor = anchors.frames.get(baked)?.get(anim)?.[frame];
+  const row = anchors.dirs.indexOf(baked);
+  const order = anchors.order.get(baked);
+  if (!info || !anchor || row < 0 || !order) return false;
+
+  const { w: fw, h: fh } = anchors.frame;
+  const T = anchors.headTile;
+  const Wp = anchors.weaponTile;
+  const headAt = { dx: anchor.head[0] - T.cx, dy: anchor.head[1] - T.cy };
+  const places: Record<LayerName, Placement> = {
+    body: { sx: (info.col + frame) * fw, sy: row * fh, w: fw, h: fh, dx: 0, dy: 0 },
+    boots: { sx: (info.col + frame) * fw, sy: row * fh, w: fw, h: fh, dx: 0, dy: 0 },
+    outfit: { sx: (info.col + frame) * fw, sy: row * fh, w: fw, h: fh, dx: 0, dy: 0 },
+    hairBack: { sx: anchor.hairPose * T.w, sy: row * T.h, w: T.w, h: T.h, ...headAt },
+    hairFront: { sx: 0, sy: row * T.h, w: T.w, h: T.h, ...headAt },
+    face: { sx: 0, sy: row * T.h, w: T.w, h: T.h, ...headAt },
+    weapon: {
+      sx: anchor.weapon.ang * Wp.side,
+      sy: 0,
+      w: Wp.side,
+      h: Wp.side,
+      dx: anchor.weapon.x - Wp.cx,
+      dy: anchor.weapon.y - Wp.cy,
+    },
+  };
+
+  const layers: LayerName[] = [...order];
+  if (anchor.weapon.z === "front") layers.push("weapon");
+  else layers.unshift("weapon");
+  for (const name of layers) {
+    const img = images[name];
+    if (!img) continue;
+    blit(dst, ox, oy, fw, fh, flip, img, places[name], dyeLookup(palettes[name] ?? {}));
+  }
+  return true;
+}
+
+/** Như `composeFrameInto` nhưng cấp ảnh mới cỡ một khung (trong suốt, rồi ghép). `null` nếu bảng neo không có khung này. */
+export function composeFrame(
+  anchors: AvatarAnchors,
+  images: LayerImages,
+  palettes: LayerPalettes,
+  dir: AvatarDir,
+  anim: string,
+  frame: number,
+): RawImage | null {
+  const out: RawImage = {
+    w: anchors.frame.w,
+    h: anchors.frame.h,
+    data: new Uint8ClampedArray(anchors.frame.w * anchors.frame.h * 4),
+  };
+  return composeFrameInto(out, 0, 0, anchors, images, palettes, dir, anim, frame) ? out : null;
+}
