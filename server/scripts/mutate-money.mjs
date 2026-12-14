@@ -90,7 +90,70 @@ const MUTATIONS = [
     note: "splitCoin: đảo comparator phần dư (người đầu luôn trúng lẻ)",
   },
   // ── CỬA HÀNG (shop.ts) — ưu tiên rủi ro cao thứ 2 ────────────────────────────
-  // (điền đợt sau; để trống nhóm sẽ tự bỏ qua)
+  {
+    grp: "shop",
+    file: "server/src/systems/shop.ts",
+    find: "if (r.c.coin < total) return toast",
+    replace: "if (r.c.coin < 0) return toast", // kiểm đủ tiền bị vô hiệu → mua free khi thiếu tiền
+    test: "server/src/systems/shop.test.ts",
+    note: "buy: `r.c.coin < total` → `< 0` (bỏ kiểm đủ tiền)",
+  },
+  {
+    grp: "shop",
+    file: "server/src/systems/shop.ts",
+    find: "!exchangeItems(r.c.inv, [], [{ itemId, qty }])",
+    replace: "false", // bỏ kiểm túi đầy → mua khi túi đầy
+    test: "server/src/systems/shop.test.ts",
+    note: "buy: bỏ kiểm `exchangeItems` (túi đầy vẫn mua)",
+  },
+  {
+    grp: "shop",
+    file: "server/src/systems/shop.ts",
+    find: "trySpendCoin(w, sid, total)",
+    replace: "trySpendCoin(w, sid, 0)", // trừ 0 thay total → nhận đồ free
+    test: "server/src/systems/shop.test.ts",
+    note: "buy: `trySpendCoin(total)` → `trySpendCoin(0)` (không trừ tiền)",
+  },
+  {
+    grp: "shop",
+    file: "server/src/systems/shop.ts",
+    find: "if (!(total > 0)) return;",
+    replace: "if (!(total < 0)) return;", // total luôn >0 → luôn return, không bao giờ mua được
+    test: "server/src/systems/shop.test.ts",
+    note: "buy: `!(total > 0)` → `!(total < 0)` (chặn mọi mua)",
+  },
+  {
+    grp: "shop",
+    file: "server/src/systems/shop.ts",
+    find: "if (qty > s.qty)",
+    replace: "if (qty < s.qty)", // đảo: bán nhiều hơn đang có
+    test: "server/src/systems/shop.test.ts",
+    note: "sell: `qty > s.qty` → `<` (bán quá số có)",
+  },
+  {
+    grp: "shop",
+    file: "server/src/systems/shop.ts",
+    find: "if (r.c.coin + total > COIN_CAP)",
+    replace: "if (r.c.coin + total < 0)", // bỏ kiểm ví tràn → bán mất đồ lấy tiền bị cắt
+    test: "server/src/systems/shop.test.ts",
+    note: "sell: bỏ kiểm `coin + total > COIN_CAP` (ví tràn)",
+  },
+  {
+    grp: "shop",
+    file: "server/src/systems/shop.ts",
+    find: "if (unit <= 0)",
+    replace: "if (unit >= 0)", // đảo: bán được đồ không bán được (giá 0)
+    test: "server/src/systems/shop.test.ts",
+    note: "sell: `unit <= 0` → `>= 0` (bán đồ giá 0)",
+  },
+  {
+    grp: "shop",
+    file: "server/src/systems/shop.ts",
+    find: "if (!s || !validQty(qty)) return;",
+    replace: "if (!s || validQty(qty)) return;", // đảo validQty: từ chối số lượng hợp lệ
+    test: "server/src/systems/shop.test.ts",
+    note: "sell: đảo `!validQty(qty)` (từ chối qty hợp lệ)",
+  },
 ];
 
 // ── phần chạy ────────────────────────────────────────────────────────────────
