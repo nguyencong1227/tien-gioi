@@ -8266,6 +8266,29 @@ function diaHinhCanh(mapId, tuLam) {
     }
   return out;
 }
+/**
+ * Tờ VÁ địa hình tự làm của một bản đồ: cùng bố cục 22 x 28 ô (16 px, CHƯA đùn mép) với tờ gốc của `dung-tileset-world.py`; chỉ các ô được thay mới có hình
+ * (ô cỏ trơn (2, 11) + 47 ô ghép góc của mỗi loại đất / cát / đá lát / nước), chỗ khác trong suốt. Script Python dán tờ này lên tờ gốc trước khi đùn mép
+ * (`with_dia_hinh`), nên gid, bảng tra Wang và mã client không đổi. Người dùng duyệt DH-01 ở QUYET_DINH_M3 mục 81.
+ */
+function diaHinhTo(mapId) {
+  const out = new Surface(22 * 16, 28 * 16);
+  out.blit(drawGrassTuLam(mapId), 2 * 16, 11 * 16);
+  const lut = wangLut();
+  for (const [kind, [bc, br]] of Object.entries(LOAI_DIA_HINH)) {
+    const done = new Set();
+    for (let mask = 0; mask < 256; mask++) {
+      const c = matNaChuan(mask);
+      const [lc, lr] = lut[c];
+      const key = lc + lr * 11;
+      if (done.has(key)) continue;
+      done.add(key);
+      out.blit(drawTerrainTileTuLam(mapId, c, kind), (bc + lc) * 16, (br + lr) * 16);
+    }
+  }
+  return out;
+}
+
 function diaHinhSheet(mapId, k = 4) {
   const cu = diaHinhCanh(mapId, false);
   const moi = diaHinhCanh(mapId, true);
@@ -13297,12 +13320,14 @@ if (tuLam >= 0) {
     fs.writeFileSync(path.join(dir, ma, "hien-tai.png"), diaHinhCanh("lac_ha", false).toPNG());
     const moi = diaHinhCanh("lac_ha", true);
     fs.writeFileSync(path.join(dir, ma, "T.png"), moi.toPNG());
+    // tờ vá cho `dung-tileset-world.py` (`with_dia_hinh`): hình ĐANG DÙNG trong gói bản đồ Lạc Hà từ mục 81
+    fs.writeFileSync(path.join(dir, ma, "o-lac_ha.png"), diaHinhTo("lac_ha").toPNG());
     manifest.ma[ma] = {
       doi_tuong: "Địa hình (cỏ, đường đất, cát, đá lát, nước) — Lạc Hà Trấn",
       hien_tai: {
         anh: `${ma}/hien-tai.png`,
         chu_thich:
-          "đang dùng (bộ ô ghép góc của gói Ninja Adventure tô theo vùng), cùng một cảnh thử",
+          "đang dùng từ 14/12/2026: chính bản tự làm đã duyệt (mục 81; trước đó là bộ ô ghép góc của gói Ninja Adventure), cùng một cảnh thử",
       },
       phuong_an: [
         {
