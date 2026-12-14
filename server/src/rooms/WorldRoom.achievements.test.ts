@@ -8,10 +8,13 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client, type Room } from "colyseus.js";
 import {
   DEFAULT_MAP_ID,
+  LOOK_MSG,
   PROTOCOL_VERSION,
   SOCIAL_MSG,
   roomNameOf,
   type AchievementsMsg,
+  type CosmeticDef,
+  type WardrobeMsg,
 } from "@tien-gioi/shared";
 import { listenWithRetry } from "../test-port";
 import { trackSocial } from "../systems/social";
@@ -330,5 +333,101 @@ describe("thành tựu qua phòng thật", () => {
     expect(got).toBeGreaterThanOrEqual(3);
     expect(got).toBeLessThanOrEqual(8); // mỗi loại tối đa burst 3 + ~1 hồi: dưới 8; không giới hạn riêng thì tới 30
     expect(h.room.connection.isOpen).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Ngoại trang có nguồn THÀNH TỰU (mục 81): cấp TRONG CÙNG lần ghi chân linh với thành tựu, kể cả cấp bù
+// ---------------------------------------------------------------------------------------------------------------
+
+const MU_KIEP_2: CosmeticDef = {
+  id: "hat_kiep_2",
+  slot: "hat",
+  code: 1,
+  name: "Mũ tái sinh",
+  desc: "Mũ của thành tựu kiếp hai.",
+  for: "chung",
+  source: { kind: "achievement", id: "kiep_2" },
+};
+const AO_KIEP_3: CosmeticDef = {
+  id: "cloak_kiep_3",
+  slot: "cloak",
+  code: 1,
+  name: "Áo choàng ba kiếp",
+  desc: "Áo choàng của thành tựu kiếp ba.",
+  for: "chung",
+  source: { kind: "achievement", id: "kiep_3" },
+};
+
+describe("ngoại trang nguồn thành tựu qua phòng thật", () => {
+  it("đạt thành tựu -> mục tương ứng vào kho CÙNG lần ghi (đọc chân linh thấy cả hai), toast + wardrobe tới chủ, người khác không nhận, mục của thành tựu chưa đạt thì không, ghi lại không cấp hai lần", async () => {
+    WorldRoomCls.achievements = true;
+    const a = await spawn();
+    const b = await spawn();
+    const world = serverRoom(a.room).world;
+    world.cosmetics = [MU_KIEP_2, AO_KIEP_3];
+    const gotA: WardrobeMsg[] = [];
+    const gotB: WardrobeMsg[] = [];
+    a.room.onMessage(LOOK_MSG.wardrobe, (m: WardrobeMsg) => gotA.push(m));
+    b.room.onMessage(LOOK_MSG.wardrobe, (m: WardrobeMsg) => gotB.push(m));
+    trackSocial(world, a.room.sessionId, ["kiep", 2]);
+    // NGUYÊN TỬ: ngay khi chân linh có thành tựu thì ĐÃ có ngoại trang (không có khoảnh khắc "có thành tựu mà chưa có mũ")
+    const s = await until(
+      async () => {
+        const x = await soulOf(a);
+        return x?.social?.ach.kiep_2 ? x : undefined;
+      },
+      4000,
+      "thành tựu",
+    );
+    expect(s.wardrobe?.owned).toEqual(["hat_kiep_2"]);
+    await waitFor(() => gotA.some((m) => m.owned.includes("hat_kiep_2")), 4000, "wardrobe tới chủ");
+    expect(a.toasts.some((t) => t.includes("Nhận ngoại trang: Mũ tái sinh"))).toBe(true);
+    expect(s.wardrobe?.owned).not.toContain("cloak_kiep_3"); // thành tựu kiep_3 chưa đạt
+    // idempotent: ghi lại cùng mốc không cấp / toast lần nữa
+    trackSocial(world, a.room.sessionId, ["kiep", 2], ["pk_lost", 1]);
+    await until(
+      async () => ((await soulOf(a))?.social?.counters.pk_lost === 1 ? true : undefined),
+      4000,
+      "ghi lần hai",
+    );
+    expect((await soulOf(a))!.wardrobe?.owned).toEqual(["hat_kiep_2"]);
+    expect(a.toasts.filter((t) => t.includes("Nhận ngoại trang")).length).toBe(1);
+    await sleep(150);
+    expect(gotB.some((m) => m.owned.includes("hat_kiep_2"))).toBe(false); // người khác không nhận kho của A
+    expect(gotB.every((m) => m.owned.length === 0)).toBe(true);
+  });
+
+  it("CẤP BÙ: thành tựu đã đạt TRƯỚC khi mục ngoại trang ra đời vẫn được cấp ở lần ghi kế tiếp, kể cả khi lần ghi đó không đổi gì khác", async () => {
+    WorldRoomCls.achievements = true;
+    const h = await spawn();
+    const world = serverRoom(h.room).world;
+    world.cosmetics = []; // phòng dùng chung giữa các ca: về bảng chưa có mục nguồn thành tựu (như bản chạy thật hôm nay)
+    trackSocial(world, h.room.sessionId, ["kiep", 2]);
+    await waitFor(() => h.news.includes("kiep_2"), 4000, "kiep_2");
+    expect((await soulOf(h))!.wardrobe).toBeUndefined(); // chưa có mục nào nguồn thành tựu
+    world.cosmetics = [MU_KIEP_2]; // "bản mới" có mục thưởng kiep_2
+    // Bộ đếm `kiep` (max) KHÔNG tăng nên `social` không đổi: vẫn phải cấp bù (điều kiện bỏ qua ghi của `socialUpdate` phải tính cả ngoại trang đến hạn)
+    trackSocial(world, h.room.sessionId, ["kiep", 2]);
+    await until(
+      async () => ((await soulOf(h))?.wardrobe?.owned.includes("hat_kiep_2") ? true : undefined),
+      4000,
+      "cấp bù",
+    );
+    expect(h.toasts.some((t) => t.includes("Nhận ngoại trang: Mũ tái sinh"))).toBe(true);
+  });
+
+  it("tắt tính năng thành tựu (mặc định) thì không cấp ngoại trang dù đã có thành tựu trong sổ", async () => {
+    const h = await spawn();
+    const world = serverRoom(h.room).world;
+    world.cosmetics = [MU_KIEP_2];
+    trackSocial(world, h.room.sessionId, ["kiep", 2]);
+    await until(
+      async () => ((await soulOf(h))?.social?.counters.kiep === 2 ? true : undefined),
+      4000,
+      "bộ đếm",
+    );
+    await sleep(150);
+    expect((await soulOf(h))!.wardrobe).toBeUndefined();
   });
 });

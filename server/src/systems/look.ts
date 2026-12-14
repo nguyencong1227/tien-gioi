@@ -18,6 +18,7 @@ import {
   type CosmeticDef,
   type Look,
   type LookMode,
+  type Soul,
   type WardrobeMsg,
 } from "@tien-gioi/shared";
 import type { SoulStore } from "../soul";
@@ -284,4 +285,55 @@ export async function lookBuy(
   } finally {
     pending.delete(def.id);
   }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Nguồn thành tựu / nhiệm vụ: bảng `COSMETICS` trỏ NGƯỢC tới id thành tựu / nhiệm vụ (không sửa `AchievementDef` hay phần thưởng nhiệm vụ).
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Mục ngoại trang (chưa gỡ) có nguồn `kind` + `id`. So khớp CHÍNH XÁC theo id (không tra bảng đối tượng bằng khoá từ ngoài). */
+export function cosmeticsBySource(
+  kind: "achievement" | "quest" | "boss",
+  id: unknown,
+  table: readonly CosmeticDef[],
+): CosmeticDef[] {
+  if (typeof id !== "string") return [];
+  return table.filter(
+    (d) => d.retired !== true && d.source.kind === kind && "id" in d.source && d.source.id === id,
+  );
+}
+
+/**
+ * Cấp (THUẦN, không sửa `soul`) mọi mục có nguồn THÀNH TỰU mà linh hồn ĐÃ đạt (`soul.social.ach`) nhưng chưa sở hữu, kể cả thành tựu đạt từ TRƯỚC khi mục đó ra đời (cấp bù).
+ * Gọi TRONG cùng lần `SoulStore.update` với `grantDue` nên thành tựu và ngoại trang cùng một lần ghi (sập máy không cấp một nửa). Trả chân linh mới + các mục vừa thêm.
+ */
+export function withAchievementCosmetics(
+  soul: Soul,
+  table: readonly CosmeticDef[],
+): { soul: Soul; added: CosmeticDef[] } {
+  const ach = soul.social?.ach;
+  if (!ach) return { soul, added: [] };
+  let wardrobe = soul.wardrobe;
+  const added: CosmeticDef[] = [];
+  for (const d of table) {
+    if (d.retired === true || d.source.kind !== "achievement") continue;
+    if (!Object.prototype.hasOwnProperty.call(ach, d.source.id)) continue;
+    const r = wardrobeWith(wardrobe, d.id, table);
+    if (!r.ok || !r.added) continue;
+    wardrobe = r.wardrobe;
+    added.push(d);
+  }
+  return added.length === 0 ? { soul, added } : { soul: { ...soul, wardrobe }, added };
+}
+
+/** Cấp mọi mục có nguồn `kind` + `id` cho `sid` (nhiệm vụ vừa trả...). Idempotent, không ném lỗi; mỗi mục đi qua cổng `grantCosmeticResult`. */
+export async function grantFromSource(
+  w: World,
+  souls: Pick<SoulStore, "update">,
+  sid: string,
+  kind: "quest" | "boss",
+  id: string,
+): Promise<void> {
+  for (const d of cosmeticsBySource(kind, id, w.cosmetics))
+    await grantCosmeticResult(w, souls, sid, d.id, `${kind}:${id}`);
 }

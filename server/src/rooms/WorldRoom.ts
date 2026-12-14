@@ -48,6 +48,7 @@ import {
   wrongMapMessage,
   addCoin,
   LOOK_MSG,
+  cosmeticOf,
   defaultLook,
   encodeLook,
   genderCode,
@@ -156,7 +157,15 @@ import { cast } from "../systems/cast";
 import { sendSkills, skillSlot } from "../systems/skills";
 import { sendStatus } from "../systems/status";
 import { sendWallet } from "../systems/wallet";
-import { loadLook, lookBuy, lookSalon, lookSet, sendWardrobe } from "../systems/look";
+import {
+  grantFromSource,
+  loadLook,
+  lookBuy,
+  lookSalon,
+  lookSet,
+  sendWardrobe,
+  withAchievementCosmetics,
+} from "../systems/look";
 import { buy, sell } from "../systems/shop";
 import { abandonQuest, acceptQuest, craft, talk, trade, turnInQuest } from "../systems/npc";
 import { equip, equipmentOf, sanitizeEquipment, setEquipment, unequip } from "../systems/equipment";
@@ -583,7 +592,8 @@ export class WorldRoom extends Room<WorldState> {
     this.on(SOCIAL_MSG.titleSet, (sid, m) => void this.titleSet(sid, m));
     this.on(LOOK_MSG.set, (sid, m) => lookSet(w, sid, m));
     this.on(LOOK_MSG.salon, (sid, m) => void lookSalon(w, sid, m)); // Thợ Tóc (mục 81): đổi ô gốc, lần đầu miễn phí, sau đó thu Linh thạch
-    this.on(LOOK_MSG.buy, (sid, m) => void lookBuy(w, this.souls, sid, m)); // mua ngoại trang: trừ ví -> lưu hồ sơ -> cấp vào kho // đổi ngoại trang (mục 81): máy chủ làm sạch, ô sai giữ giá trị cũ
+    this.on(LOOK_MSG.buy, (sid, m) => void lookBuy(w, this.souls, sid, m));
+    w.onCosmeticDue = (sid, kind, id) => void grantFromSource(w, this.souls, sid, kind, id); // nguồn nhiệm vụ (mục 81): ngoại trang trỏ ngược tới id nhiệm vụ // mua ngoại trang: trừ ví -> lưu hồ sơ -> cấp vào kho // đổi ngoại trang (mục 81): máy chủ làm sạch, ô sai giữ giá trị cũ
     // Bảng xếp hạng (M9.3): tra bản chụp trong bộ nhớ (không I/O), chỉ cho người hỏi
     this.on(SOCIAL_MSG.boardsGet, (sid, m) => {
       const board = parseBoardsGet(m);
@@ -1386,21 +1396,25 @@ export class WorldRoom extends Room<WorldState> {
         const next = fn(online.soul.social);
         if (
           next === online.soul.social &&
-          (!WorldRoom.achievements || achievementsDue(next).length === 0)
+          (!WorldRoom.achievements ||
+            (achievementsDue(next).length === 0 &&
+              withAchievementCosmetics(online.soul, this.world.cosmetics).added.length === 0))
         )
           return;
       }
       let granted: string[] = [];
+      let cosmetics: string[] = [];
       const at = new Date().toISOString();
       const soul = await this.souls.update(soulKey, (s) => {
         const base = { ...s, social: fn(s.social) };
         const r = WorldRoom.achievements
-          ? grantDue(base, at)
-          : { soul: base, granted: [] as string[] }; // gán lại mỗi lần chạy (PostgreSQL có thể thử lại)
+          ? this.grantDueWithCosmetics(base, at)
+          : { soul: base, granted: [] as string[], cosmetics: [] as string[] }; // gán lại mỗi lần chạy (PostgreSQL có thể thử lại)
         granted = r.granted;
+        cosmetics = r.cosmetics;
         return r.soul;
       });
-      this.publishSoul(soulKey, soul, granted);
+      this.publishSoul(soulKey, soul, granted, cosmetics);
     } catch (e) {
       console.error("[xã hội] ghi chân linh thất bại", e);
     }
@@ -1410,10 +1424,24 @@ export class WorldRoom extends Room<WorldState> {
    * Sau MỘT lần ghi chân linh đã xong: đưa bản mới cho mọi người trực tuyến cùng chân linh (`PlayerCtrl.soul`) và báo thành tựu vừa cấp (`granted`: tin `achievementNew`, toast, sổ thành tựu, HUD Duyên,
    * nhật ký kiểm toán). Dùng chung cho `socialUpdate` và `finalChoice` (cùng đường cấp thành tựu / danh hiệu).
    */
-  private publishSoul(soulKey: string, soul: Soul, granted: readonly string[]) {
+  private publishSoul(
+    soulKey: string,
+    soul: Soul,
+    granted: readonly string[],
+    cosmetics: readonly string[] = [],
+  ) {
     for (const [sid, c] of this.world.ctrl) {
       if (c.identity.soulKey !== soulKey) continue;
       c.soul = soul;
+      if (cosmetics.length > 0) {
+        // Ngoại trang vừa nhận cùng lần ghi với thành tựu (mục 81): báo chủ + đồng bộ kho
+        for (const id of cosmetics) {
+          const def = cosmeticOf(id, this.world.cosmetics);
+          if (def)
+            this.world.events.toast(sid, { text: `Nhận ngoại trang: ${def.name}.`, tone: "good" });
+        }
+        sendWardrobe(this.world, sid);
+      }
       if (granted.length === 0) continue;
       for (const id of granted) {
         this.sendTo(sid, SOCIAL_MSG.achievementNew, { id });
@@ -1425,6 +1453,20 @@ export class WorldRoom extends Room<WorldState> {
     }
     if (granted.length > 0)
       audit("achievement.grant", { soul: soulKey, ids: granted.join(","), map: this.mapId });
+    if (cosmetics.length > 0)
+      audit("cosmetic.grant", {
+        soul: soulKey,
+        ids: cosmetics.join(","),
+        via: "achievement",
+        map: this.mapId,
+      });
+  }
+
+  /** `grantDue` + ngoại trang có nguồn thành tựu (mục 81) TRONG CÙNG phép biến đổi chân linh (dùng trong `SoulStore.update`, thuần). */
+  private grantDueWithCosmetics(soul: Soul, at: string) {
+    const r = grantDue(soul, at);
+    const c = withAchievementCosmetics(r.soul, this.world.cosmetics);
+    return { soul: c.soul, granted: r.granted, cosmetics: c.added.map((d) => d.id) };
   }
 
   /**
@@ -1443,6 +1485,7 @@ export class WorldRoom extends Room<WorldState> {
     const questDone = finalQuestDone(c);
     const at = new Date().toISOString();
     let granted: string[] = [];
+    let cosmetics: string[] = [];
     let keepsake = false; // gán lại mỗi lần `update` chạy (PostgreSQL có thể thử lại)
     this.finalChoosing.add(sid);
     try {
@@ -1454,12 +1497,13 @@ export class WorldRoom extends Room<WorldState> {
         const next = applyFinalChoice(s, choice, at);
         keepsake = keepsakeDue(s, next, choice); // sổ "đã nhận" = bộ đếm choice:<id>: đọc TRƯỚC, ghi cùng lần này
         const r = WorldRoom.achievements
-          ? grantDue(next, at)
-          : { soul: next, granted: [] as string[] }; // gán lại mỗi lần chạy (PostgreSQL có thể thử lại)
+          ? this.grantDueWithCosmetics(next, at)
+          : { soul: next, granted: [] as string[], cosmetics: [] as string[] }; // gán lại mỗi lần chạy (PostgreSQL có thể thử lại)
         granted = r.granted;
+        cosmetics = r.cosmetics;
         return r.soul;
       });
-      this.publishSoul(c.identity.soulKey, soul, granted);
+      this.publishSoul(c.identity.soulKey, soul, granted, cosmetics);
       // Vật phẩm kỷ niệm: sổ "đã nhận" đã nằm trong kho (cùng lần ghi ở trên) TRƯỚC khi trao: sập máy giữa chừng chỉ làm mất, không nhân đôi
       const item = keepsake ? grantKeepsake(this.world, sid, choice) : null;
       audit("story.final_choice", {
