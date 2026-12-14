@@ -313,6 +313,44 @@ def with_trees(extruded, src, pal):
     return out
 
 
+# Cảnh TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: CAY / DA / BUI-01..10 = T): số thứ tự mã theo bản đồ (KHỚP `CANH_TU_LAM` của gen-assets.mjs).
+# Hình lấy từ `docs/art/tu-lam/<mã>/T.png` (do `gen-assets.mjs --tu-lam` sinh, có test canh): cây 32 x 32 thay sprite ở `TREE_FRAME`, đá / bụi 16 x 16 thay ô `SLOT_ROCK` / `SLOT_BUSH`.
+TU_LAM_DIR = os.path.join(ROOT, "docs", "art", "tu-lam")
+TU_LAM_SO = {"lac_ha": 1, "hac_phong": 2, "am_suong": 3, "han_van": 4, "lang_hoang": 5, "uy_van": 6, "trieu_khu": 7, "u_hon_dien": 8, "kiem_trach": 9, "thien_mon_ha": 10}
+
+
+def with_tu_lam(img, mid):
+    """Dán cây / đá / bụi TỰ LÀM đã duyệt của bản đồ `mid` lên ảnh tileset đã đùn mép + đã có cây của gói. Bản đồ không có mã thì trả nguyên ảnh."""
+    n = TU_LAM_SO.get(mid)
+    if n is None:
+        return img
+    out = img.copy()
+
+    def tu_lam(ma, size):
+        t = Image.open(os.path.join(TU_LAM_DIR, f"{ma}-{n:02d}", "T.png")).convert("RGBA")
+        assert t.size == size, f"{ma}-{n:02d}: cỡ {t.size}, cần {size}"
+        assert set(t.getchannel("A").getdata()) <= {0, 255}, f"{ma}-{n:02d}: có điểm bán trong suốt"
+        return t
+
+    x, y, w, h = TREE_FRAME
+    out.paste((0, 0, 0, 0), (x, y, x + w, y + h))
+    out.paste(tu_lam("CAY", (w, h)), (x, y))
+    for ma, (c, r) in (("DA", SLOT_ROCK), ("BUI", SLOT_BUSH)):
+        tile = tu_lam(ma, (TILE, TILE))
+        x = MARGIN + c * (TILE + SPACING)
+        y = MARGIN + r * (TILE + SPACING)
+        # xoá cả ô lẫn viền đùn mép cũ rồi đùn mép lại như `extrude`
+        out.paste((0, 0, 0, 0), (x - 1, y - 1, x + TILE + 1, y + TILE + 1))
+        out.paste(tile, (x, y))
+        out.paste(tile.crop((0, 0, TILE, 1)), (x, y - 1))
+        out.paste(tile.crop((0, TILE - 1, TILE, TILE)), (x, y + TILE))
+        out.paste(tile.crop((0, 0, 1, TILE)), (x - 1, y))
+        out.paste(tile.crop((TILE - 1, 0, TILE, TILE)), (x + TILE, y))
+        for cx, cy, sx, sy in ((x - 1, y - 1, 0, 0), (x + TILE, y - 1, TILE - 1, 0), (x - 1, y + TILE, 0, TILE - 1), (x + TILE, y + TILE, TILE - 1, TILE - 1)):
+            out.paste(tile.crop((sx, sy, sx + 1, sy + 1)), (cx, cy))
+    return out
+
+
 def canopy_tile(pal):
     """Tán cây (lớp over, phủ trên đầu nhân vật): một búp lá tròn 16 x 12 viền đen như cây của gói, góc trong suốt, sáng ở trên trái; 4 hàng đáy của ô để hở cho rễ ở ô thân.
     Vẽ bằng mã (tất định): gói chỉ có cây 2x2 / 4x3 ô, không có tán 1 ô."""
@@ -587,7 +625,7 @@ def main():
         os.makedirs(a.out, exist_ok=True)
         for mid, sh in sheets.items():
             p = os.path.join(a.out, f"tileset_world_{mid}.png")
-            with_trees(extrude(sh), src, PALETTES[mid]).save(p, optimize=True)
+            with_tu_lam(with_trees(extrude(sh), src, PALETTES[mid]), mid).save(p, optimize=True)
             print(p, os.path.getsize(p), "byte")
     old4 = {mid: sheets[mid] for mid in PREVIEW_IDS}
     if a.preview:

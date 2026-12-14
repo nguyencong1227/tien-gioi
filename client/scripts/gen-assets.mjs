@@ -13405,7 +13405,8 @@ if (tuLam >= 0) {
         doi_tuong: `${ten} — ${m.ten}`,
         hien_tai: {
           anh: `${ma}/hien-tai.png`,
-          chu_thich: "đang dùng (gói Ninja Adventure tô theo vùng)",
+          chu_thich:
+            "đang dùng từ 14/12/2026: chính bản tự làm đã duyệt (mục 81; trước đó là hình gói Ninja Adventure tô theo vùng)",
         },
         phuong_an: [
           {
