@@ -82,10 +82,10 @@ export function applyLook(w: World, sid: string, next: Look): boolean {
   return true;
 }
 
-/** Người chơi có được đổi ngoại hình lúc này không: còn sống, không ở Hoàng Tuyền. */
+/** Người chơi có được đổi ngoại hình lúc này không: `World.ready` đã loại người gục và người đang chờ chọn phục kích; còn lại loại người ở Hoàng Tuyền (`limbo`). */
 export function canChangeLook(w: World, sid: string): boolean {
   const r = w.ready(sid);
-  return !!r && !r.p.dead && !r.c.limbo;
+  return !!r && !r.c.limbo;
 }
 
 function change(w: World, sid: string, raw: unknown, mode: LookMode): Look | null {
@@ -102,7 +102,7 @@ function change(w: World, sid: string, raw: unknown, mode: LookMode): Look | nul
 
 /**
  * `lookSet`: đổi ô NGOẠI TRANG (tủ đồ, miễn phí). Tin sai kiểu bị bỏ không trả lời; tin hợp lệ LUÔN được trả lại `wardrobe` (thành công hay không) để client đồng bộ.
- * Gục / Hoàng Tuyền: không đổi gì (vẫn trả `wardrobe`).
+ * Người gục hoặc đang chờ chọn phục kích (`World.ready` trả null): bỏ im lặng, không trả gì (tin kế tiếp sẽ đồng bộ). Ở Hoàng Tuyền: không đổi gì nhưng VẪN trả `wardrobe`.
  */
 export function lookSet(w: World, sid: string, raw: unknown): void {
   const msg = parseLookSet(raw);
