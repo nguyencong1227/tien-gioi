@@ -105,12 +105,14 @@ export interface CosmeticNpcDef {
 }
 
 /**
- * NPC làm Thợ Tóc / bán ngoại trang. DỮ LIỆU của E (#2003, L6): người bán phục sức (`shop`) đã có; Thợ Tóc (`salon`) đợi lô mặt / tóc.
+ * NPC làm Thợ Tóc / bán ngoại trang. DỮ LIỆU của E (#2003, L6): người bán phục sức (`shop`) và Thợ Tóc (`salon`) đều đã có ở Lạc Hà Trấn.
  * (Khi có NPC thật thì `lookSalon` / `lookBuy` ở máy chủ mới có người dùng được.) Bộ kiểm (`cosmeticViolations`) canh id có thật và bảng có người bán khi có mục `shop`.
  */
 export const COSMETIC_NPCS: readonly CosmeticNpcDef[] = [
   // Người bán phục sức ở Lạc Hà Trấn (#2003, L6): bán các mục `shop` của bảng COSMETICS qua `lookBuy`.
   { npcId: "song_cam_nhi", role: "shop" },
+  // Thợ Tóc / gương đồng (#2003, L6): đổi ô GỐC (mặt, mắt, tóc, màu tóc) qua `lookSalon`.
+  { npcId: "cam_tu_guong", role: "salon" },
 ];
 
 /** Số ngoại trang tối đa trong kho của một linh hồn (file sửa tay không phình được). */
@@ -141,6 +143,42 @@ export const COSMETICS: readonly CosmeticDef[] = [
     source: { kind: "start" },
   },
   {
+    id: "face_anh_tu",
+    slot: "face",
+    code: 3,
+    name: "Khuôn mặt anh tú",
+    desc: "Gương mặt tuấn tú, ai nhìn cũng nhớ.",
+    for: "chung",
+    source: { kind: "shop", price: 600 },
+  },
+  {
+    id: "face_trung_thuc",
+    slot: "face",
+    code: 4,
+    name: "Khuôn mặt trung thực",
+    desc: "Gương mặt phúc hậu, trông đáng tin cậy.",
+    for: "chung",
+    source: { kind: "shop", price: 600 },
+  },
+  {
+    id: "face_bach_ma",
+    slot: "face",
+    code: 5,
+    name: "Khuôn mặt bạch mã",
+    desc: "Gương mặt thanh tú, phong thái nam tước phương bắc.",
+    for: "chung",
+    source: { kind: "shop", price: 900 },
+  },
+  {
+    id: "face_phuong_hoa",
+    slot: "face",
+    code: 6,
+    name: "Khuôn mặt phương hoa",
+    desc: "Gương mặt sang trọng, dành cho những dịp lễ trọng.",
+    for: "chung",
+    source: { kind: "shop", price: 1200 },
+  },
+  {
     id: "hair_bui_cao",
     slot: "hair",
     code: 1,
@@ -157,6 +195,60 @@ export const COSMETICS: readonly CosmeticDef[] = [
     desc: "Mái tóc dài buông sau lưng, ai mới nhập thế cũng có.",
     for: "chung",
     source: { kind: "start" },
+  },
+  {
+    id: "hair_bui_ngoc",
+    slot: "hair",
+    code: 3,
+    name: "Búi ngọc",
+    desc: "Búi tóc cài trâm ngọc, gọn gàng mà sang trọng.",
+    for: "chung",
+    source: { kind: "shop", price: 500 },
+  },
+  {
+    id: "hair_tuong_dan",
+    slot: "hair",
+    code: 4,
+    name: "Tóc tướng đan",
+    desc: "Tóc bện chắc chắn, tiện cho người thường chiến đấu.",
+    for: "chung",
+    source: { kind: "shop", price: 600 },
+  },
+  {
+    id: "hair_hoa_luong",
+    slot: "hair",
+    code: 5,
+    name: "Tóc hoa lương",
+    desc: "Tóc tết điểm hoa, dịu dàng và nữ tính.",
+    for: "chung",
+    source: { kind: "shop", price: 700 },
+  },
+  {
+    id: "hair_xoan_nhe",
+    slot: "hair",
+    code: 6,
+    name: "Tóc xoăn nhẹ",
+    desc: "Mái tóc xoăn nhẹ tự nhiên, đáng yêu.",
+    for: "chung",
+    source: { kind: "shop", price: 600 },
+  },
+  {
+    id: "hair_than_long",
+    slot: "hair",
+    code: 7,
+    name: "Búi thần long",
+    desc: "Búi tóc cao vút như long ấn, oai phong lẫm liệt.",
+    for: "chung",
+    source: { kind: "shop", price: 1000 },
+  },
+  {
+    id: "hair_nhap_the",
+    slot: "hair",
+    code: 8,
+    name: "Tóc nhập thế",
+    desc: "Kiểu tóc đơn giản, tặng người mới nhập thế Lạc Hà.",
+    for: "chung",
+    source: { kind: "achievement", id: "den_lac_ha" },
   },
   // --- Y phục (outfit): đè lên áo bào đang mặc, chỉ hình thức. ---
   {
