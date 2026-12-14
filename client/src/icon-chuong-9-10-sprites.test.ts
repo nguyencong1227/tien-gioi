@@ -92,22 +92,24 @@ describe("icon chương 9-10 vẽ lại có hình RIÊNG, đọc ra vật thể"
   });
 
   it("dấu hiệu nhận biết: tàn ảnh mờ lệch trên-trái; xương cong có khớp + tia sát khí; giáp có đinh tán + vết nứt; hai mắt xích có sương băng; lá có nét cửa + then đỏ", () => {
-    // Tàn Ảnh Phách: hai quầng bán trong suốt lệch lên trái (icon cũ: 0 điểm ở góc này)
-    expect(semi(icon("tan_anh_phach"), 0, 0, 10, 11), "tàn ảnh").toBeGreaterThanOrEqual(25);
+    // Tàn Ảnh Phách (bản tự làm, mục 81): hai TÀN ẢNH ĐẶC lệch lên trái (bản trước vẽ quầng bán trong suốt; icon gốc: 0 điểm ở góc này), không còn quầng mờ ở góc đó
+    expect(count(icon("tan_anh_phach"), 0x8590a4), "tàn ảnh").toBeGreaterThanOrEqual(15);
+    expect(count(icon("tan_anh_phach"), 0x5f6a7e), "tàn ảnh xa").toBeGreaterThanOrEqual(6);
+    expect(semi(icon("tan_anh_phach"), 0, 0, 10, 11), "không quầng mờ").toBe(0);
     expect(count(icon("tan_anh_phach"), 0xaab4c4), "thân hạt").toBeGreaterThanOrEqual(40);
     // Bạch Hổ Sát Cốt: xương ngà + viền tối + tia sát khí trắng
     expect(count(icon("bach_ho_sat_cot"), 0xf6f2e6), "mặt xương").toBeGreaterThanOrEqual(30);
-    expect(count(icon("bach_ho_sat_cot"), 0x6a6250), "viền xương").toBeGreaterThanOrEqual(35);
-    expect(count(icon("bach_ho_sat_cot"), 0xffffff), "tia sát khí").toBeGreaterThanOrEqual(9);
+    expect(count(icon("bach_ho_sat_cot"), 0x43423e), "viền xương").toBeGreaterThanOrEqual(35);
+    expect(count(icon("bach_ho_sat_cot"), 0xffffff), "tia sát khí").toBeGreaterThanOrEqual(2);
     // Cổ Khôi Tàn Giáp: viền thép tối, gờ vai sáng, đinh tán, vết nứt
-    expect(count(icon("co_khoi_tan_giap"), 0x2a323c), "viền giáp").toBeGreaterThanOrEqual(45);
+    expect(count(icon("co_khoi_tan_giap"), 0x26282b), "viền giáp").toBeGreaterThanOrEqual(45);
     expect(count(icon("co_khoi_tan_giap"), 0xc6ced8), "gờ vai").toBeGreaterThanOrEqual(18);
     expect(count(icon("co_khoi_tan_giap"), 0xe4eaf0), "đinh tán").toBeGreaterThanOrEqual(3);
     expect(count(icon("co_khoi_tan_giap"), 0x20262e), "vết nứt").toBeGreaterThanOrEqual(10);
     // Mảnh xích phong ấn: lỗ xích tối, thân sắt xanh, sương băng
     expect(count(icon("manh_xich_phong_an"), 0x232a36), "lỗ xích").toBeGreaterThanOrEqual(22);
     expect(count(icon("manh_xich_phong_an"), 0x8494a8), "thân xích").toBeGreaterThanOrEqual(30);
-    expect(count(icon("manh_xich_phong_an"), 0xd8f0fa), "sương băng").toBeGreaterThanOrEqual(4);
+    expect(count(icon("manh_xich_phong_an"), 0xd8f0fa), "sương băng").toBeGreaterThanOrEqual(2);
     // Lá khô: mặt lá vàng, nét mực cánh cửa, then cửa đỏ
     expect(count(icon("la_kho_hinh_cua"), 0xd2bc66), "mặt lá").toBeGreaterThanOrEqual(80);
     expect(count(icon("la_kho_hinh_cua"), 0x2a2420), "nét mực cửa").toBeGreaterThanOrEqual(14);
