@@ -2,6 +2,8 @@
 import { describe, expect, it } from "vitest";
 import {
   LOOK_SALON_FEE,
+  NPC_BY_ID,
+  NPC_RANGE,
   defaultLook,
   encodeLook,
   newSoul,
@@ -15,6 +17,8 @@ import {
   currentLook,
   grantCosmetic,
   loadLook,
+  lookBuy,
+  lookSalon,
   lookSet,
   ownedOf,
   sendWardrobe,
@@ -376,5 +380,311 @@ describe("grantCosmetic (cổng cấp duy nhất, idempotent)", () => {
     await grantCosmetic(w, souls, "a", "outfit_shop", "shop");
     lookSet(w, "a", { look: encodeLook({ ...defaultLook("nam", TABLE), outfit: 2 }) });
     expect(currentLook(w, "a")?.outfit).toBe(2);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Thợ Tóc và người bán phục sức
+// ---------------------------------------------------------------------------------------------------------------
+
+const NPC = "duoc_su"; // NPC có thật ở Lạc Hà (bản đồ mặc định của `makeWorld`); bảng vai NPC do test đặt
+
+/** Người chơi đứng cạnh NPC với `coin` Linh thạch; NPC được đặt vai Thợ Tóc + người bán phục sức. */
+function atNpc(coin = 5000, gender: "nam" | "nu" = "nam") {
+  const t = setup(gender);
+  t.w.cosmeticNpcs = [
+    { npcId: NPC, role: "salon" },
+    { npcId: NPC, role: "shop" },
+  ];
+  t.p.x = NPC_BY_ID[NPC]!.x + 10;
+  t.p.y = NPC_BY_ID[NPC]!.y;
+  t.c.coin = coin;
+  const saves: string[] = [];
+  let saveOk = true;
+  t.w.onSaveNow = async (sid) => (saves.push(sid), saveOk);
+  const audits: [string, Record<string, unknown>][] = [];
+  t.w.audit = (ev, fields) => void audits.push([ev, fields as Record<string, unknown>]);
+  return {
+    ...t,
+    saves,
+    audits,
+    setSaveOk: (v: boolean) => (saveOk = v),
+    last: () => t.toasts.at(-1)?.msg,
+  };
+}
+const hairColorLook = (n: number): string =>
+  encodeLook({ ...defaultLook("nam", TABLE), hairColor: n });
+
+describe("lookSalon (Thợ Tóc)", () => {
+  it("lần ĐẦU miễn phí: đổi màu tóc, không mất tiền, cờ lookFreeUsed bật, lưu hồ sơ, kiểm toán, báo kho", async () => {
+    const t = atNpc();
+    await lookSalon(t.w, "a", { npcId: NPC, look: hairColorLook(5) });
+    expect(currentLook(t.w, "a")?.hairColor).toBe(5);
+    expect(t.c.coin).toBe(5000);
+    expect(t.c.save.lookFreeUsed).toBe(true);
+    expect(t.c.save.look).toBe(t.p.look);
+    expect(t.saves).toEqual(["a"]);
+    expect(t.audits).toEqual([["look.salon", { name: "a", fee: 0, free: true }]]);
+    expect(t.last()?.text).toContain("miễn phí");
+    expect(t.wardrobes.at(-1)?.msg.salonFree).toBe(false);
+  });
+
+  it("lần sau thu LOOK_SALON_FEE đúng MỘT lần, rồi hết tiền thì không đổi và không thu", async () => {
+    const t = atNpc(LOOK_SALON_FEE + 10);
+    await lookSalon(t.w, "a", { npcId: NPC, look: hairColorLook(5) }); // miễn phí
+    await lookSalon(t.w, "a", { npcId: NPC, look: hairColorLook(6) }); // thu phí
+    expect(t.c.coin).toBe(10);
+    expect(currentLook(t.w, "a")?.hairColor).toBe(6);
+    expect(t.audits.at(-1)).toEqual([
+      "look.salon",
+      { name: "a", fee: LOOK_SALON_FEE, free: false },
+    ]);
+    await lookSalon(t.w, "a", { npcId: NPC, look: hairColorLook(7) }); // hết tiền
+    expect(t.c.coin).toBe(10);
+    expect(currentLook(t.w, "a")?.hairColor).toBe(6);
+    expect(t.last()?.text).toContain("Không đủ Linh thạch");
+  });
+
+  it("không đổi được gì (trùng hiện có, hoặc ô sai) thì KHÔNG thu tiền và KHÔNG tiêu lần miễn phí", async () => {
+    const t = atNpc();
+    await lookSalon(t.w, "a", { npcId: NPC, look: t.p.look });
+    await lookSalon(t.w, "a", {
+      npcId: NPC,
+      look: encodeLook({ ...defaultLook("nam", TABLE), face: 2 }),
+    }); // mặt bán chưa mua
+    expect(t.c.save.lookFreeUsed).toBeUndefined();
+    expect(t.c.coin).toBe(5000);
+    expect(t.audits).toEqual([]);
+    expect(t.saves).toEqual([]);
+  });
+
+  it("tiệm tóc KHÔNG đổi da và ngoại trang, chỉ ô gốc", async () => {
+    const t = atNpc();
+    await lookSalon(t.w, "a", {
+      npcId: NPC,
+      look: encodeLook({
+        ...defaultLook("nam", TABLE),
+        skin: 6,
+        outfit: 1,
+        hairColor: 3,
+        eyeColor: 2,
+      }),
+    });
+    expect(currentLook(t.w, "a")).toMatchObject({ skin: 0, outfit: 0, hairColor: 3, eyeColor: 2 });
+  });
+
+  it("mặt bán chỉ chọn được khi đã sở hữu", async () => {
+    const t = atNpc();
+    t.c.soul = { ...t.c.soul, wardrobe: { owned: ["face_b"] } };
+    await lookSalon(t.w, "a", {
+      npcId: NPC,
+      look: encodeLook({ ...defaultLook("nam", TABLE), face: 2 }),
+    });
+    expect(currentLook(t.w, "a")?.face).toBe(2);
+  });
+
+  it("không có Thợ Tóc ở gần, NPC không có vai salon, tin sai kiểu, người gục: không đổi, không thu", async () => {
+    const t = atNpc();
+    t.p.x += NPC_RANGE + 50;
+    await lookSalon(t.w, "a", { npcId: NPC, look: hairColorLook(5) }); // xa
+    t.p.x -= NPC_RANGE + 50;
+    t.w.cosmeticNpcs = [{ npcId: NPC, role: "shop" }];
+    await lookSalon(t.w, "a", { npcId: NPC, look: hairColorLook(5) }); // đúng NPC nhưng không phải Thợ Tóc
+    t.w.cosmeticNpcs = [{ npcId: NPC, role: "salon" }];
+    for (const bad of [
+      undefined,
+      null,
+      5,
+      "x",
+      {},
+      { npcId: NPC },
+      { look: hairColorLook(5) },
+      { npcId: "constructor", look: hairColorLook(5) },
+      { npcId: NPC, look: "" },
+    ])
+      await lookSalon(t.w, "a", bad);
+    t.p.dead = true;
+    await lookSalon(t.w, "a", { npcId: NPC, look: hairColorLook(5) });
+    expect(t.p.look).toBe(encodeLook(defaultLook("nam", TABLE)));
+    expect(t.c.coin).toBe(5000);
+    expect(t.c.save.lookFreeUsed).toBeUndefined();
+  });
+
+  it("hai tin sát nhau CÙNG nội dung: chỉ một lần đổi / thu (không `await` chen giữa việc trừ ví và đổi)", async () => {
+    const t = atNpc(LOOK_SALON_FEE * 3);
+    t.c.save = { ...t.c.save, lookFreeUsed: true }; // đã hết lần miễn phí: mỗi lần đổi thu phí
+    await Promise.all([
+      lookSalon(t.w, "a", { npcId: NPC, look: hairColorLook(4) }),
+      lookSalon(t.w, "a", { npcId: NPC, look: hairColorLook(4) }),
+    ]);
+    expect(t.c.coin).toBe(LOOK_SALON_FEE * 2);
+    expect(currentLook(t.w, "a")?.hairColor).toBe(4);
+  });
+});
+
+describe("lookBuy (người bán phục sức)", () => {
+  /** Kho chân linh có ghi thứ tự sự kiện (lưu hồ sơ trước, cấp sau). */
+  function shopper(coin = 5000, gender: "nam" | "nu" = "nam") {
+    const t = atNpc(coin, gender);
+    const order: string[] = [];
+    t.w.onSaveNow = async (sid) => (order.push(`save:${sid}`), saveOkRef.v);
+    const saveOkRef = { v: true };
+    let cur = t.c.soul;
+    const souls = {
+      writes: 0,
+      fail: false,
+      update: async (_id: string, fn: (s: Soul) => Soul) => {
+        if (souls.fail) throw new Error("kho hỏng");
+        order.push("grant");
+        cur = fn(cur);
+        souls.writes++;
+        return cur;
+      },
+    };
+    return { ...t, souls, order, saveOkRef };
+  }
+
+  it("mua thành công: trừ đúng giá, LƯU hồ sơ TRƯỚC khi cấp, kho có món, toast + kiểm toán + báo kho", async () => {
+    const t = shopper();
+    await lookBuy(t.w, t.souls, "a", { npcId: NPC, id: "outfit_shop" });
+    expect(t.c.coin).toBe(5000 - 900);
+    expect(t.order).toEqual(["save:a", "grant"]);
+    expect(t.c.soul.wardrobe).toEqual({ owned: ["outfit_shop"] });
+    expect(t.last()?.text).toContain("Đã mua Áo bán (-900");
+    expect(t.audits.map((a) => a[0])).toEqual(["cosmetic.grant", "cosmetic.buy"]);
+    expect(t.audits.at(-1)?.[1]).toEqual({ name: "a", id: "outfit_shop", price: 900 });
+    expect(t.wardrobes.at(-1)?.msg.owned).toEqual(["outfit_shop"]);
+    // và mặc được ngay
+    lookSet(t.w, "a", { look: encodeLook({ ...defaultLook("nam", TABLE), outfit: 2 }) });
+    expect(currentLook(t.w, "a")?.outfit).toBe(2);
+  });
+
+  it("hết tiền / đã có: không trừ, không cấp", async () => {
+    const t = shopper(899);
+    await lookBuy(t.w, t.souls, "a", { npcId: NPC, id: "outfit_shop" });
+    expect(t.c.coin).toBe(899);
+    expect(t.souls.writes).toBe(0);
+    expect(t.last()?.text).toContain("Không đủ Linh thạch");
+    const u = shopper();
+    u.c.soul = { ...u.c.soul, wardrobe: { owned: ["outfit_shop"] } };
+    await lookBuy(u.w, u.souls, "a", { npcId: NPC, id: "outfit_shop" });
+    expect(u.c.coin).toBe(5000);
+    expect(u.souls.writes).toBe(0);
+    expect(u.last()?.text).toContain("đã có");
+  });
+
+  it("món không bán (khởi đầu, thành tựu, đã gỡ, sai giới, id lạ): không trừ, không cấp", async () => {
+    const t = shopper();
+    t.w.cosmetics = [
+      ...TABLE,
+      {
+        id: "outfit_old",
+        slot: "outfit",
+        code: 9,
+        name: "Áo cũ",
+        desc: "Áo đã gỡ.",
+        for: "chung",
+        source: { kind: "shop", price: 100 },
+        retired: true,
+      },
+    ];
+    for (const id of [
+      "outfit_a",
+      "hat_ach",
+      "outfit_old",
+      "outfit_nu",
+      "khong_co",
+      "constructor",
+    ]) {
+      await lookBuy(t.w, t.souls, "a", { npcId: NPC, id });
+      expect(t.c.coin, id).toBe(5000);
+    }
+    expect(t.souls.writes).toBe(0);
+    // váy nữ: nữ mua được
+    const f = shopper(5000, "nu");
+    await lookBuy(f.w, f.souls, "a", { npcId: NPC, id: "outfit_nu" });
+    expect(f.c.soul.wardrobe).toEqual({ owned: ["outfit_nu"] });
+  });
+
+  it("không có người bán ở gần, NPC không có vai shop, tin sai kiểu: không đổi gì", async () => {
+    const t = shopper();
+    t.p.x += NPC_RANGE + 50;
+    await lookBuy(t.w, t.souls, "a", { npcId: NPC, id: "outfit_shop" });
+    t.p.x -= NPC_RANGE + 50;
+    t.w.cosmeticNpcs = [{ npcId: NPC, role: "salon" }];
+    await lookBuy(t.w, t.souls, "a", { npcId: NPC, id: "outfit_shop" });
+    t.w.cosmeticNpcs = [{ npcId: NPC, role: "shop" }];
+    for (const bad of [
+      undefined,
+      null,
+      5,
+      "x",
+      {},
+      { npcId: NPC },
+      { id: "outfit_shop" },
+      { npcId: NPC, id: "Outfit Shop" },
+    ])
+      await lookBuy(t.w, t.souls, "a", bad);
+    expect(t.c.coin).toBe(5000);
+    expect(t.souls.writes).toBe(0);
+  });
+
+  it("lưu hồ sơ THẤT BẠI: hoàn ví, không cấp", async () => {
+    const t = shopper();
+    t.saveOkRef.v = false;
+    await lookBuy(t.w, t.souls, "a", { npcId: NPC, id: "outfit_shop" });
+    expect(t.c.coin).toBe(5000);
+    expect(t.souls.writes).toBe(0);
+    expect(t.c.soul.wardrobe).toBeUndefined();
+    expect(t.last()?.text).toContain("huỷ");
+  });
+
+  it("cấp vào kho THẤT BẠI (kho chân linh lỗi): hoàn ví", async () => {
+    const t = shopper();
+    t.souls.fail = true;
+    const orig = console.error;
+    console.error = () => {};
+    try {
+      await lookBuy(t.w, t.souls, "a", { npcId: NPC, id: "outfit_shop" });
+    } finally {
+      console.error = orig;
+    }
+    expect(t.c.coin).toBe(5000);
+    expect(t.c.soul.wardrobe).toBeUndefined();
+    expect(t.last()?.text).toContain("hoàn tiền");
+  });
+
+  it("hai tin mua CÙNG món chen nhau: trừ ví đúng MỘT lần, cấp một lần", async () => {
+    const t = shopper();
+    await Promise.all([
+      lookBuy(t.w, t.souls, "a", { npcId: NPC, id: "outfit_shop" }),
+      lookBuy(t.w, t.souls, "a", { npcId: NPC, id: "outfit_shop" }),
+      lookBuy(t.w, t.souls, "a", { npcId: NPC, id: "outfit_shop" }),
+    ]);
+    expect(t.c.coin).toBe(5000 - 900);
+    expect(t.souls.writes).toBe(1);
+    expect(t.c.soul.wardrobe).toEqual({ owned: ["outfit_shop"] });
+  });
+
+  it("mua hai món khác nhau liền nhau: trừ cả hai giá", async () => {
+    const t = shopper();
+    t.w.cosmetics = [
+      ...TABLE,
+      {
+        id: "boots_x",
+        slot: "boots",
+        code: 1,
+        name: "Hài X",
+        desc: "Hài bán.",
+        for: "chung",
+        source: { kind: "shop", price: 400 },
+      },
+    ];
+    await Promise.all([
+      lookBuy(t.w, t.souls, "a", { npcId: NPC, id: "outfit_shop" }),
+      lookBuy(t.w, t.souls, "a", { npcId: NPC, id: "boots_x" }),
+    ]);
+    expect(t.c.coin).toBe(5000 - 900 - 400);
+    expect(t.c.soul.wardrobe?.owned.sort()).toEqual(["boots_x", "outfit_shop"]);
   });
 });
