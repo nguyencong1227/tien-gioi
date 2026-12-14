@@ -1,6 +1,13 @@
 // Bộ kiểm cấu trúc bảng ngoại trang (mục 81): bảng thật sạch, và MỖI luật đều bắt được bảng hỏng tương ứng.
 import { describe, expect, it } from "vitest";
-import { COSMETICS, QUEST_BY_ID, cosmeticViolations, type CosmeticDef } from "./index";
+import {
+  COSMETICS,
+  NPC_BY_ID,
+  QUEST_BY_ID,
+  cosmeticViolations,
+  type CosmeticDef,
+  type CosmeticNpcDef,
+} from "./index";
 
 const OK_FACE: CosmeticDef = {
   id: "face_ok",
@@ -22,6 +29,8 @@ const OK_HAIR: CosmeticDef = {
 };
 const BASE = [OK_FACE, OK_HAIR];
 const QUEST_ID = Object.keys(QUEST_BY_ID)[0];
+const NPC_ID = Object.keys(NPC_BY_ID)[0];
+const SHOP_NPC: CosmeticNpcDef = { npcId: NPC_ID, role: "shop" };
 
 const hat = (over: Partial<CosmeticDef> & Record<string, unknown> = {}): CosmeticDef =>
   ({
@@ -36,7 +45,7 @@ const hat = (over: Partial<CosmeticDef> & Record<string, unknown> = {}): Cosmeti
   }) as CosmeticDef;
 
 function errsOf(...extra: CosmeticDef[]): string[] {
-  return cosmeticViolations([...BASE, ...extra]);
+  return cosmeticViolations([...BASE, ...extra], [SHOP_NPC]); // có người bán: các ca dưới không dính luật "mục shop cần NPC"
 }
 
 describe("cosmeticViolations", () => {
@@ -133,6 +142,39 @@ describe("cosmeticViolations", () => {
     const out = cosmeticViolations([{ ...OK_FACE, for: "nam" }, OK_HAIR]).join("\n");
     expect(out).toMatch(/giới nu không có mục khởi đầu nào cho ô face/);
     expect(out).not.toMatch(/giới nam không có mục khởi đầu nào cho ô face/);
+  });
+
+  describe("NPC phục sức (COSMETIC_NPCS)", () => {
+    const shopHat = hat({ id: "hat_shop", code: 1 });
+    it("bảng thật có NPC thì id phải có trong NPCS; bảng RỖNG hợp lệ (E chưa thêm)", () => {
+      expect(cosmeticViolations([...BASE], [])).toEqual([]);
+      expect(cosmeticViolations([...BASE, shopHat], [SHOP_NPC])).toEqual([]);
+      expect(cosmeticViolations([...BASE], [{ npcId: NPC_ID, role: "salon" }, SHOP_NPC])).toEqual(
+        [],
+      ); // một NPC hai vai
+    });
+    it("bắt NPC không có, vai lạ, trùng dòng, mục không phải đối tượng", () => {
+      expect(
+        cosmeticViolations(BASE, [{ npcId: "khong_co_npc", role: "shop" }]).join("\n"),
+      ).toMatch(/không có trong NPCS/);
+      expect(cosmeticViolations(BASE, [{ npcId: "constructor", role: "shop" }]).join("\n")).toMatch(
+        /không có trong NPCS/,
+      );
+      expect(
+        cosmeticViolations(BASE, [{ npcId: NPC_ID, role: "ban_hang" as never }]).join("\n"),
+      ).toMatch(/vai lạ/);
+      expect(cosmeticViolations(BASE, [SHOP_NPC, { ...SHOP_NPC }]).join("\n")).toMatch(
+        /trùng vai shop/,
+      );
+      expect(() => cosmeticViolations(BASE, [null as never, 5 as never])).not.toThrow();
+    });
+    it("có mục shop (chưa gỡ) mà không NPC nào bán thì báo; chỉ có Thợ Tóc không đủ; mục shop đã gỡ thì không đòi", () => {
+      expect(cosmeticViolations([...BASE, shopHat], []).join("\n")).toMatch(/không có NPC nào bán/);
+      expect(
+        cosmeticViolations([...BASE, shopHat], [{ npcId: NPC_ID, role: "salon" }]).join("\n"),
+      ).toMatch(/không có NPC nào bán/);
+      expect(cosmeticViolations([...BASE, { ...shopHat, retired: true }], [])).toEqual([]);
+    });
   });
 
   it("không ném lỗi với mục không phải đối tượng", () => {

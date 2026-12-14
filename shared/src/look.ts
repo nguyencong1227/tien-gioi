@@ -240,5 +240,8 @@ export function sanitizeLook(raw: unknown, ctx: SanitizeLookCtx): Look {
         : cosmeticAvailable(def, ctx.gender, ctx.owned);
     if (ok) out[k] = v;
   }
+  // Hai ô gốc luôn có giá trị dùng được (hồ sơ hỏng có sẵn 0 cũng được kéo về khởi đầu): trạng thái công khai `Player.look` luôn "sạch".
+  const def = defaultLook(ctx.gender, table);
+  for (const k of REQUIRED_CODE_KEYS) if (out[k] === 0) out[k] = def[k];
   return out;
 }

@@ -229,6 +229,16 @@ describe("encodeLook / decodeLook", () => {
     expect(s.length).toBeLessThanOrEqual(LOOK_STR_MAX);
   });
 
+  it("mỗi ô tối đa 3 ký tự dù giá trị khổng lồ (không bao giờ vượt trần của chuỗi công khai)", () => {
+    const huge = {
+      ...defaultLook("nam", TABLE),
+      hat: 1e9,
+      skin: 2 ** 40,
+      dyeA: Number.MAX_SAFE_INTEGER,
+    } as Look;
+    for (const part of encodeLook(huge).split(".")) expect(part.length).toBeLessThanOrEqual(3);
+  });
+
   it("chuỗi ngắn nhất / dài nhất đều nằm trong LOOK_STR_MAX", () => {
     const max = Object.fromEntries(LOOK_KEYS.map((k) => [k, 46655])) as Look;
     expect(encodeLook(max).length).toBeLessThanOrEqual(LOOK_STR_MAX);
@@ -459,6 +469,32 @@ describe("sanitizeLook: chế độ tiệm tóc (salon) và tạo nhân vật (c
   it("chuỗi công khai cũng được nhận như đối tượng", () => {
     const want = { ...defaultLook("nam", TABLE), skin: 4, outfit: 1 };
     expect(sanitizeLook(encodeLook(want), ctx("create"))).toEqual(want);
+  });
+});
+
+describe("sanitizeLook: mặt và tóc luôn dùng được", () => {
+  it("prev hỏng có sẵn mặt / tóc = 0 thì kết quả được kéo về khởi đầu ở MỌI chế độ, kể cả khi yêu cầu rác", () => {
+    const broken = { ...defaultLook("nam", TABLE), face: 0, hair: 0 };
+    for (const mode of ["create", "salon", "wear"] as const) {
+      for (const raw of [undefined, "", {}, { outfit: 1 }]) {
+        const out = sanitizeLook(raw, {
+          gender: "nam",
+          owned: NONE,
+          prev: broken,
+          mode,
+          table: TABLE,
+        });
+        expect(out.face, `${mode}`).toBe(1);
+        expect(out.hair, `${mode}`).toBe(1);
+      }
+    }
+  });
+  it("bảng không có mục khởi đầu thì giữ 0 (bộ kiểm dữ liệu báo, không ném lỗi)", () => {
+    const out = sanitizeLook(
+      {},
+      { gender: "nam", owned: NONE, prev: defaultLook("nam", []), mode: "wear", table: [] },
+    );
+    expect(out.face).toBe(0);
   });
 });
 

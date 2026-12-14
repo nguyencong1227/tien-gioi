@@ -7,6 +7,7 @@ import { bossDefOf } from "./bosses";
 import {
   COSMETICS,
   COSMETIC_CODE_MAX,
+  COSMETIC_NPCS,
   COSMETIC_DESC_MAX,
   COSMETIC_DUYEN_COST_MAX,
   COSMETIC_DUYEN_COST_MIN,
@@ -18,7 +19,9 @@ import {
   COSMETIC_SLOTS,
   cosmeticFitsGender,
   type CosmeticDef,
+  type CosmeticNpcDef,
 } from "./cosmetics";
+import { NPC_BY_ID } from "./npcs";
 import { QUEST_BY_ID } from "./quests";
 import { SECT_LEVEL_MAX } from "./sect-depth";
 import { achievementOf } from "./social";
@@ -34,7 +37,10 @@ const intIn = (v: unknown, lo: number, hi: number): boolean =>
 /** Hai ô GỐC mà ai cũng phải có (không có "trống"): mỗi giới cần >= 1 mục khởi đầu chưa gỡ ở đây. */
 const REQUIRED_START_SLOTS = ["face", "hair"] as const;
 
-export function cosmeticViolations(table: readonly CosmeticDef[] = COSMETICS): string[] {
+export function cosmeticViolations(
+  table: readonly CosmeticDef[] = COSMETICS,
+  npcs: readonly CosmeticNpcDef[] = COSMETIC_NPCS,
+): string[] {
   const errs: string[] = [];
   const ids = new Set<string>();
   const codes = new Set<string>();
@@ -95,6 +101,21 @@ export function cosmeticViolations(table: readonly CosmeticDef[] = COSMETICS): s
       if (!ok) errs.push(`ngoại trang: giới ${g} không có mục khởi đầu nào cho ô ${slot}`);
     }
   }
+  // NPC phục sức: id có thật, vai hợp lệ, không trùng; có mục `shop` (chưa gỡ) thì phải có ít nhất một NPC bán.
+  const seenNpc = new Set<string>();
+  for (const n of npcs) {
+    const key = `${String(n?.npcId)}:${String(n?.role)}`;
+    if (n === null || typeof n !== "object") errs.push("ngoại trang NPC: mục không phải đối tượng");
+    else if (typeof n.npcId !== "string" || !hasOwn(NPC_BY_ID, n.npcId))
+      errs.push(`ngoại trang NPC ${String(n.npcId)}: không có trong NPCS`);
+    else if (n.role !== "salon" && n.role !== "shop")
+      errs.push(`ngoại trang NPC ${n.npcId}: vai lạ "${String(n.role)}"`);
+    else if (seenNpc.has(key)) errs.push(`ngoại trang NPC ${n.npcId}: trùng vai ${n.role}`);
+    else seenNpc.add(key);
+  }
+  const sells = table.some((d) => d?.source?.kind === "shop" && d.retired !== true);
+  if (sells && !npcs.some((n) => n?.role === "shop"))
+    errs.push("ngoại trang: có mục shop mà không có NPC nào bán (COSMETIC_NPCS)");
   return errs;
 }
 

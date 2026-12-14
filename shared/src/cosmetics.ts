@@ -95,6 +95,21 @@ export const COSMETIC_DUYEN_COST_MAX = 10_000;
 /** Nhãn sự kiện của nguồn `event`. */
 export const COSMETIC_EVENT_TAG_RE = /^[a-z][a-z0-9_]{1,23}$/;
 
+/** Vai của NPC với ngoại trang: `salon` = Thợ Tóc / gương đồng (`lookSalon`), `shop` = người bán phục sức (`lookBuy`). Một NPC có cả hai vai thì hai dòng. */
+export type CosmeticNpcRole = "salon" | "shop";
+
+export interface CosmeticNpcDef {
+  /** id trong `NPCS` (`shared/src/npcs.ts`); đứng trong `NPC_RANGE` mới dùng được. */
+  npcId: string;
+  role: CosmeticNpcRole;
+}
+
+/**
+ * NPC làm Thợ Tóc / bán ngoại trang. DỮ LIỆU của E (#2003, L6): **RỖNG tới khi E thêm NPC thật** (lúc đó `lookSalon` / `lookBuy` ở máy chủ mới có người dùng được);
+ * bộ kiểm (`cosmeticViolations`) canh id có thật và bảng có người bán khi có mục `shop`.
+ */
+export const COSMETIC_NPCS: readonly CosmeticNpcDef[] = [];
+
 /** Số ngoại trang tối đa trong kho của một linh hồn (file sửa tay không phình được). */
 export const WARDROBE_MAX = 512;
 
@@ -211,19 +226,19 @@ export interface SoulWardrobe {
   owned: string[];
 }
 
-/** Đọc từ tệp lưu (KHÔNG tin): giữ id có thật trong bảng, bỏ trùng, cắt ở `WARDROBE_MAX`; không còn id nào thì `undefined` (không ghi trường rỗng). */
-export function sanitizeWardrobe(
-  raw: unknown,
-  table: readonly CosmeticDef[] = COSMETICS,
-): SoulWardrobe | undefined {
+/**
+ * Đọc từ tệp lưu (KHÔNG tin): giữ id đúng VĂN PHẠM (`COSMETIC_ID_RE`), bỏ trùng, cắt ở `WARDROBE_MAX`; không còn id nào thì `undefined` (không ghi trường rỗng).
+ * KHÔNG lọc theo bảng `COSMETICS` hiện tại (như `sanitizeSocial` với thành tựu): nếu bản chạy thật phải lùi về bản cũ có bảng ngắn hơn rồi lưu, các id mới
+ * không được mất vĩnh viễn. Id không có trong bảng chỉ bị bỏ qua lúc DÙNG (`cosmeticOf` trả `undefined`), không bị xoá khỏi kho.
+ */
+export function sanitizeWardrobe(raw: unknown): SoulWardrobe | undefined {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const list = (raw as { owned?: unknown }).owned;
   if (!Array.isArray(list)) return undefined;
-  const idx = cosmeticIndexOf(table).byId;
   const seen = new Set<string>();
   for (const id of list) {
     if (seen.size >= WARDROBE_MAX) break;
-    if (typeof id === "string" && idx.has(id)) seen.add(id);
+    if (typeof id === "string" && COSMETIC_ID_RE.test(id)) seen.add(id);
   }
   return seen.size > 0 ? { owned: [...seen] } : undefined;
 }

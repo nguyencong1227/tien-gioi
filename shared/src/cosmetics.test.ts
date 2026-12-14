@@ -107,10 +107,14 @@ describe("cosmeticAvailable", () => {
 });
 
 describe("sanitizeWardrobe (tệp lưu KHÔNG tin)", () => {
-  it("giữ id có thật, bỏ trùng và id lạ, giữ thứ tự", () => {
+  it("giữ id đúng khuôn (kể cả id CHƯA có trong bảng hiện tại: lùi bản vẫn không mất đồ), bỏ trùng và id sai khuôn, giữ thứ tự", () => {
     expect(
-      sanitizeWardrobe({ owned: ["hat_b", "nope", "hat_a", "hat_b", 7, null] }, TABLE),
-    ).toEqual({ owned: ["hat_b", "hat_a"] });
+      sanitizeWardrobe({
+        owned: ["hat_b", "bang_moi_hon", "hat_a", "hat_b", "Hat A", "x", 7, null, "a b"],
+      }),
+    ).toEqual({
+      owned: ["hat_b", "bang_moi_hon", "hat_a"],
+    });
   });
 
   it("rác -> undefined (không ghi trường rỗng)", () => {
@@ -123,24 +127,22 @@ describe("sanitizeWardrobe (tệp lưu KHÔNG tin)", () => {
       {},
       { owned: "hat_a" },
       { owned: [] },
-      { owned: ["nope"] },
-      { owned: ["constructor", "__proto__"] },
+      { owned: ["Sai Khuon", 3] },
+      { owned: { length: 1, 0: "hat_a" } },
     ])
-      expect(sanitizeWardrobe(bad, TABLE)).toBeUndefined();
+      expect(sanitizeWardrobe(bad)).toBeUndefined();
+  });
+
+  it("khoá của Object.prototype đúng khuôn vẫn chỉ là chuỗi (không gây hại), id 'constructor' / '__proto__' được giữ như mọi chuỗi đúng khuôn", () => {
+    expect(sanitizeWardrobe({ owned: ["constructor"] })).toEqual({ owned: ["constructor"] });
+    expect(sanitizeWardrobe({ owned: ["__proto__"] })).toBeUndefined(); // gạch dưới đầu: sai khuôn
+    // và `cosmeticOf` vẫn không nhận ra chúng khi DÙNG
+    expect(cosmeticOf("constructor", TABLE)).toBeUndefined();
   });
 
   it("cắt ở WARDROBE_MAX", () => {
-    const many: CosmeticDef[] = Array.from({ length: WARDROBE_MAX + 20 }, (_, i) => ({
-      id: `acc_${i}`,
-      slot: "accessory",
-      code: i + 1,
-      name: `Phụ kiện ${i}`,
-      desc: "Phụ kiện thử.",
-      for: "chung",
-      source: { kind: "shop", price: 100 },
-    }));
-    const out = sanitizeWardrobe({ owned: many.map((m) => m.id) }, many);
-    expect(out?.owned).toHaveLength(WARDROBE_MAX);
+    const ids = Array.from({ length: WARDROBE_MAX + 20 }, (_, i) => `acc_${i}`);
+    expect(sanitizeWardrobe({ owned: ids })?.owned).toHaveLength(WARDROBE_MAX);
   });
 });
 
@@ -176,12 +178,15 @@ describe("wardrobeWith (cổng cấp thuần, idempotent)", () => {
 
 describe("Soul.wardrobe qua sanitizeSoul", () => {
   const NOW = "2026-12-14T00:00:00.000Z";
-  it("hồ sơ chân linh cũ không có kho -> không có trường; kho hợp lệ được giữ, id lạ bị bỏ", () => {
+  it("hồ sơ chân linh cũ không có kho -> không có trường; kho hợp lệ được giữ, id sai khuôn bị bỏ, id đúng khuôn chưa có trong bảng vẫn giữ", () => {
     const s = newSoul("linh_hon_thu", NOW);
     expect(sanitizeSoul({ ...s }, NOW)?.wardrobe).toBeUndefined();
     const real = COSMETICS[0];
-    const out = sanitizeSoul({ ...s, wardrobe: { owned: [real.id, "khong_co", real.id] } }, NOW);
-    expect(out?.wardrobe).toEqual({ owned: [real.id] });
+    const out = sanitizeSoul(
+      { ...s, wardrobe: { owned: [real.id, "Khong Co", "id_cua_ban_moi", real.id] } },
+      NOW,
+    );
+    expect(out?.wardrobe).toEqual({ owned: [real.id, "id_cua_ban_moi"] });
   });
 
   it("kho rác không làm hỏng cả chân linh", () => {
