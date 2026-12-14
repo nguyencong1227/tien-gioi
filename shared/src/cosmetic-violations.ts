@@ -26,7 +26,7 @@ import { achievementOf } from "./social";
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
 
 /** Chữ Hán / CJK (đủ rộng cho tên và mô tả; quy tắc "không chữ Hán" của mục 78 / Từ điển). */
-const CJK_RE = /[⺀-鿿豈-﫿＀-￯]|[\u{20000}-\u{2fa1f}]/u;
+const CJK_RE = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]|[\u{20000}-\u{2fa1f}]/u;
 
 const intIn = (v: unknown, lo: number, hi: number): boolean =>
   typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
