@@ -47,9 +47,13 @@ import {
   roomNameOf,
   wrongMapMessage,
   addCoin,
+  LOOK_MSG,
+  defaultLook,
+  encodeLook,
   genderCode,
   realmLabel,
   sanitizeGender,
+  sanitizeLook,
   type InputMsg,
   type AttackMsg,
   type SkillMsg,
@@ -152,6 +156,7 @@ import { cast } from "../systems/cast";
 import { sendSkills, skillSlot } from "../systems/skills";
 import { sendStatus } from "../systems/status";
 import { sendWallet } from "../systems/wallet";
+import { loadLook, lookSet, sendWardrobe } from "../systems/look";
 import { buy, sell } from "../systems/shop";
 import { abandonQuest, acceptQuest, craft, talk, trade, turnInQuest } from "../systems/npc";
 import { equip, equipmentOf, sanitizeEquipment, setEquipment, unequip } from "../systems/equipment";
@@ -383,6 +388,7 @@ export class WorldRoom extends Room<WorldState> {
         ambushState: (sid, msg) => this.sendTo(sid, AMBUSH_MSG.state, msg),
         worldBoss: (sid, msg) => this.sendTo(sid, SOCIAL_MSG.worldBoss, msg),
         finalChoiceState: (sid, msg) => this.sendTo(sid, FINAL_CHOICE_MSG.state, msg),
+        wardrobe: (sid, msg) => this.sendTo(sid, LOOK_MSG.wardrobe, msg),
       },
       map,
       this.hub,
@@ -575,6 +581,7 @@ export class WorldRoom extends Room<WorldState> {
     this.on(SECT_MSG.hallGet, (sid, m) => void sectHallGet(w, sid, m));
     this.on(SOCIAL_MSG.achievementsGet, (sid) => this.sendAchievements(sid)); // sổ thành tựu (M9.5): chỉ chủ, từ bản chân linh đang giữ
     this.on(SOCIAL_MSG.titleSet, (sid, m) => void this.titleSet(sid, m));
+    this.on(LOOK_MSG.set, (sid, m) => lookSet(w, sid, m)); // đổi ngoại trang (mục 81): máy chủ làm sạch, ô sai giữ giá trị cũ
     // Bảng xếp hạng (M9.3): tra bản chụp trong bộ nhớ (không I/O), chỉ cho người hỏi
     this.on(SOCIAL_MSG.boardsGet, (sid, m) => {
       const board = parseBoardsGet(m);
@@ -679,7 +686,13 @@ export class WorldRoom extends Room<WorldState> {
       }
       return this.resume(existing, identity);
     }
-    return this.createFresh(name, hashSecret(secret), identity, sanitizeGender(options?.gender));
+    return this.createFresh(
+      name,
+      hashSecret(secret),
+      identity,
+      sanitizeGender(options?.gender),
+      options?.look,
+    );
   }
 
   /**
@@ -709,6 +722,7 @@ export class WorldRoom extends Room<WorldState> {
       hashSecret(randomBytes(32).toString("hex")),
       identity,
       sanitizeGender(options?.gender),
+      options?.look,
     );
   }
 
@@ -797,7 +811,13 @@ export class WorldRoom extends Room<WorldState> {
 
   /** Nhân vật mới luôn bắt đầu ở bản đồ mặc định (không tạo file ở phòng sai). */
   /** `gender` đã qua `sanitizeGender` ở nơi gọi: CHỈ hồ sơ mới nhận dáng từ `JoinOptions`; hồ sơ có sẵn (`resume`) không bao giờ đọc nó. */
-  private async createFresh(name: string, secretHash: string, identity: Identity, gender: Gender) {
+  private async createFresh(
+    name: string,
+    secretHash: string,
+    identity: Identity,
+    gender: Gender,
+    look?: unknown,
+  ) {
     // Phòng bí cảnh không tạo nhân vật: người chưa có hồ sơ không thể là thành viên của run nào
     if (this.world.runId !== null || this.world.arena !== null)
       throw new ServerError(JOIN_NOT_IN_RUN, "Không có lần vào bí cảnh nào cho ngươi.");
@@ -808,6 +828,16 @@ export class WorldRoom extends Room<WorldState> {
       name,
       secretHash,
       gender,
+      // Ngoại hình ban đầu (mục 81): CHỈ mục khởi đầu (chưa có kho ngoại trang), ô sai về bộ khởi đầu của giới; client cũ không gửi = bộ khởi đầu
+      look: encodeLook(
+        sanitizeLook(look, {
+          gender,
+          owned: new Set(),
+          prev: defaultLook(gender, this.world.cosmetics),
+          mode: "create",
+          table: this.world.cosmetics,
+        }),
+      ),
       realm: 0,
       tier: 0,
       exp: 0,
@@ -863,6 +893,7 @@ export class WorldRoom extends Room<WorldState> {
     if (testMult > 1) audit("test.exp_mult", { name: p.name, mult: testMult, map: this.mapId });
     p.title = wornTitle(soul.social); // danh hiệu đang đeo (M9.5), chỉ khi còn hợp lệ
     p.gender = genderCode(sanitizeGender(save.gender)); // không tin file: thiếu / lạ = nam; gán MỘT lần, không patch lúc chơi
+    p.look = encodeLook(loadLook(save, new Set(soul.wardrobe?.owned ?? []), this.world.cosmetics)); // ngoại hình theo lớp (mục 81): làm sạch từ hồ sơ, thiếu = bộ khởi đầu của giới
     this.state.players.set(client.sessionId, p);
     this.world.ctrl.set(client.sessionId, {
       testExpMult: testMult > 1 ? testMult : undefined,
@@ -905,6 +936,7 @@ export class WorldRoom extends Room<WorldState> {
     sendFinalChoiceState(this.world, client.sessionId, true); // chỉ khi đã chọn / được chọn: người chơi chưa tới chương 10 không tốn tin
     sendSkills(this.world, client.sessionId, true); // ÉP kèm `mastery` (`{}` nếu chưa có): client hiện thanh luyện 0 / N ngay, không đợi điểm đầu tiên (B, #1112)
     sendWallet(this.world, client.sessionId);
+    sendWardrobe(this.world, client.sessionId); // kho ngoại trang + Thợ Tóc (mục 81), chỉ chủ
     this.world.events.soul(client.sessionId, soulView(soul)); // HUD ghi "Kiếp N" ngay từ lúc vào (không chỉ sau khi mua)
     // Thành tựu (M9.5): ghi nhận MỘT lần cho cả nhóm (bản đồ đã tới, kiếp, cảnh giới cao nhất); chân linh cũ được cấp thành tựu đến hạn ngay lần vào đầu tiên
     if (WorldRoom.achievements)
