@@ -123,6 +123,18 @@ describe("splitCoin", () => {
     expect([...splitCoin(1, w, () => seq[i++ % 4]!).keys()]).toEqual(["b"]);
   });
 
+  it("phần dư làm tròn được thưởng cho người có PHẦN DƯ LỚN NHẤT (không phải người đầu / nhỏ nhất)", () => {
+    // splitCoin(5, {a:3, b:1}): a = 3.75 (base 3, rem .75), b = 1.25 (base 1, rem .25); left = 1.
+    // Người rem lớn hơn (a) phải nhận phần dư → a = 4, b = 1. Đảo comparator (rem asc) sẽ cho b = 2, a = 3 => ĐỎ.
+    const out = splitCoin(5, new Map([
+      ["a", 3],
+      ["b", 1],
+    ]));
+    expect(out.get("a")).toBe(4);
+    expect(out.get("b")).toBe(1);
+    expect(sum(out)).toBe(5);
+  });
+
   it("bỏ qua trọng số không hợp lệ; khoản rơi không hợp lệ hoặc không ai đủ điều kiện thì rỗng", () => {
     const w = new Map([
       ["ok", 1],
