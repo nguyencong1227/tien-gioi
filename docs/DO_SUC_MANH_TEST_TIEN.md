@@ -39,6 +39,23 @@ Hàm: `changeCoin`, `trySpendCoin`, `splitCoin`. Test: `server/src/systems/walle
 
 **Tỉ lệ ví:** 9 đột biến · 7 KILLED · 2 TƯƠNG ĐƯƠNG (ghi lý do) · 0 lỗ sống sót còn lại. Test bắt 7/7 lỗ thật (100% sau khi lấp #9).
 
+## Kết quả — nhóm CỬA HÀNG (`shop.ts`)
+
+Hàm: `buy` (mua đan), `sell` (bán đồ). Test: `server/src/systems/shop.test.ts`.
+
+| # | Hàm | Đột biến | Kết quả | Ghi chú |
+|---|-----|----------|---------|---------|
+| 1 | buy | `r.c.coin < total` → `< 0` (bỏ kiểm đủ tiền) | KILLED | test "không đủ tiền: không đổi gì" bắt (mua free) |
+| 2 | buy | bỏ kiểm `exchangeItems` (túi đầy vẫn mua) | KILLED | test "túi không đủ chỗ" bắt |
+| 3 | buy | `trySpendCoin(total)` → `trySpendCoin(0)` (không trừ tiền) | KILLED | test "đủ tiền" bắt (coin không giảm) |
+| 4 | buy | `!(total > 0)` → `!(total < 0)` (chặn mọi mua) | KILLED | test "đủ tiền, túi còn chỗ" bắt (không nhận đồ) |
+| 5 | sell | `qty > s.qty` → `<` (bán quá số có) | KILLED | test "không bán quá số đang có" bắt |
+| 6 | sell | bỏ kiểm `coin + total > COIN_CAP` (ví tràn) | KILLED | test "ví chạm trần" bắt (mất đồ lấy tiền bị cắt) |
+| 7 | sell | `unit <= 0` → `>= 0` (bán đồ giá 0) | KILLED | test "không bán được" / kinh tế bắt |
+| 8 | sell | đảo `!validQty(qty)` (từ chối qty hợp lệ) | KILLED | test "bán một phần ô" bắt (qty hợp lệ bị từ chối) |
+
+**Tỉ lệ cửa hàng:** 8 đột biến · **8 KILLED** · 0 sống sót · 0 tương đương. Bộ test cửa hàng bắt 100% mọi đột biến.
+
 ## Kế các nhóm (đợt sau)
 
-Ưu tiên theo rủi ro (issue #1107): **cửa hàng (`shop.ts`)** → **kho tông môn (`systems/sect.ts`)** → **túi đồ (`inventory.ts`)** → **rơi đồ (`loot.ts`)**. Mỗi nhóm bổ sung đột biến vào `MUTATIONS` trong `mutate-money.mjs`, chạy, ghi bảng vào đây. Mục tiêu chung: ≥ 40 đột biến, ≥ 95% KILLED (còn lại là đột biến tương đương ghi lý do).
+Đã xong **ví** + **cửa hàng** (17 đột biến). Còn: **kho tông môn (`systems/sect.ts`)** → **túi đồ (`inventory.ts`)** → **rơi đồ (`loot.ts`)**. Mỗi nhóm bổ sung đột biến vào `MUTATIONS` trong `mutate-money.mjs`, chạy, ghi bảng vào đây. Mục tiêu chung: ≥ 40 đột biến, ≥ 95% KILLED (còn lại là đột biến tương đương ghi lý do).
