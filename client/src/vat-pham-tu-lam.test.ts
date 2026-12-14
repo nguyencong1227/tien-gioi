@@ -425,7 +425,7 @@ describe("icon vật phẩm tự làm: khung chung", () => {
   });
 
   it.each(CASES)(
-    "%s: CHƯA thay hình thật: khung `item-<id>` trong atlas.png và tệp `items/<id>.png` vẫn là bản đang dùng",
+    "%s: ĐÃ thay hình thật (người dùng duyệt, QUYET_DINH_M3 mục 81): khung `item-<id>` trong atlas.png và tệp `items/<id>.png` là bản TỰ LÀM",
     (id) => {
       const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
         frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
@@ -438,13 +438,14 @@ describe("icon vật phẩm tự làm: khung chung", () => {
         data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
       }
       const cut = { w: f.w, h: f.h, data };
-      expect(sha(cut)).toBe(sha(cu(id)));
-      expect(sha(cut)).not.toBe(sha(moi(id)));
+      expect(sha(cut)).toBe(sha(moi(id)));
+      expect(sha(cut)).not.toBe(sha(cu(id)));
       expect(sha(decode(fs.readFileSync(path.join(ASSETS, "items", `${id}.png`))))).toBe(
-        sha(cu(id)),
+        sha(moi(id)),
       );
       const build = /function buildAtlas\(\) \{[\s\S]*?\n\}\n/.exec(SCRIPT_TEXT);
-      expect(build![0]).not.toMatch(/drawItemIconTuLam/);
+      expect(build![0]).toMatch(/const icon = drawItemIconTuLam\(id\)/);
+      expect(build![0]).not.toMatch(/const icon = drawItemIcon\(id\)/);
     },
   );
 });

@@ -86,12 +86,20 @@ describe("hình ngọc bội: mỗi món một hình, không giống con mắt",
   it("không có lỗ đen LỚN ở giữa mặt ngọc (chỉ còn lỗ xỏ dây nhỏ): ít điểm đen đặc", () => {
     for (const id of JADES) {
       const im = decodePng(id);
+      // Chỉ đếm điểm đen NẰM SÂU trong hình (cả ô 5x5 quanh nó đều đặc): bản tự làm (mục 81) có VIỀN tối 1-2 px quanh hình, viền không phải "lỗ mắt".
+      const op = (x: number, y: number) =>
+        x >= 0 && y >= 0 && x < im.w && y < im.h && im.px[(y * im.w + x) * 4 + 3] >= OPAQUE;
       let dark = 0;
-      for (let k = 0; k < im.w * im.h; k++) {
-        const o = k * 4;
-        if (im.px[o + 3] >= OPAQUE && Math.max(im.px[o], im.px[o + 1], im.px[o + 2]) < 0x30) dark++;
-      }
-      // bản cũ: 21 điểm (đĩa đen bán kính 2,6); lỗ xỏ dây bán kính ~1 chỉ vài điểm
+      for (let y = 0; y < im.h; y++)
+        for (let x = 0; x < im.w; x++) {
+          const o = (y * im.w + x) * 4;
+          if (!op(x, y) || Math.max(im.px[o], im.px[o + 1], im.px[o + 2]) >= 0x30) continue;
+          let deep = true;
+          for (let dy = -2; dy <= 2 && deep; dy++)
+            for (let dx = -2; dx <= 2; dx++) if (!op(x + dx, y + dy)) deep = false;
+          if (deep) dark++;
+        }
+      // bản cũ: 21 điểm (đĩa đen bán kính 2,6 giữa mặt ngọc); lỗ xỏ dây bán kính ~1 chỉ vài điểm
       expect(dark, id).toBeLessThanOrEqual(8);
     }
   });

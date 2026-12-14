@@ -200,11 +200,19 @@ describe("biểu tượng vật phẩm và NPC Hàn Vân Lĩnh", () => {
 
   it("ngọc bội Hàn Tinh không giống con mắt: không có lỗ đen lớn (chỉ lỗ xỏ dây)", () => {
     const p = iconPixels("han_tinh_boi");
+    // chỉ đếm điểm đen NẰM SÂU trong hình (ô 5x5 quanh nó đều đặc): viền tối của bản tự làm (mục 81) không phải "lỗ mắt"
+    const op = (x: number, y: number) =>
+      x >= 0 && y >= 0 && x < p.w && y < p.h && p.data[(y * p.w + x) * 4 + 3] >= 200;
     let dark = 0;
-    for (let k = 0; k < p.w * p.h; k++) {
-      const o = k * 4;
-      if (p.data[o + 3] >= 200 && Math.max(p.data[o], p.data[o + 1], p.data[o + 2]) < 0x30) dark++;
-    }
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < p.w; x++) {
+        const o = (y * p.w + x) * 4;
+        if (!op(x, y) || Math.max(p.data[o], p.data[o + 1], p.data[o + 2]) >= 0x30) continue;
+        let deep = true;
+        for (let dy = -2; dy <= 2 && deep; dy++)
+          for (let dx = -2; dx <= 2; dx++) if (!op(x + dx, y + dy)) deep = false;
+        if (deep) dark++;
+      }
     expect(dark).toBeLessThanOrEqual(8);
   });
 
@@ -299,55 +307,30 @@ describe("viền tối của icon Hàn Vân nhạt (M7.5c: ô túi nền nhạt 
     "tuyet_hanh_ngoa",
     "han_tinh_boi",
   ];
-  /** Số điểm màu viền (0x2a3340, độ đục 235) của icon. */
-  const outlinePixels = (id: string) => {
+  // Từ khi dùng icon TỰ LÀM (QUYET_DINH_M3 mục 81) viền không còn là một màu cố định (0x2a3340 độ đục 235) mà là mực tối riêng từng món:
+  // điểm MÉP = điểm đặc kề (trên / dưới / trái / phải) một điểm không đặc; viền đạt khi MỌI điểm mép đều tối (độ chói < 0x60).
+  const edge = (id: string) => {
     const p = iconPixels(id);
-    let n = 0;
-    for (let k = 0; k < p.w * p.h; k++) {
-      const o = k * 4;
-      if (
-        p.data[o] === 0x2a &&
-        p.data[o + 1] === 0x33 &&
-        p.data[o + 2] === 0x40 &&
-        p.data[o + 3] === 235
-      )
-        n++;
-    }
-    return n;
+    const op = (x: number, y: number) =>
+      x >= 0 && y >= 0 && x < p.w && y < p.h && p.data[(y * p.w + x) * 4 + 3] >= 200;
+    const out: { x: number; y: number; dark: boolean }[] = [];
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < p.w; x++) {
+        if (!op(x, y) || (op(x - 1, y) && op(x + 1, y) && op(x, y - 1) && op(x, y + 1))) continue;
+        const o = (y * p.w + x) * 4;
+        const luma = 0.299 * p.data[o] + 0.587 * p.data[o + 1] + 0.114 * p.data[o + 2];
+        out.push({ x, y, dark: luma < 0x60 });
+      }
+    return out;
   };
 
-  it("chín icon nhạt có viền tối quanh hình (đủ điểm viền); đan và Thiên Hàn Châu (đã có vòng tối / viền vàng) không thêm viền", () => {
-    for (const id of OUTLINED) expect(outlinePixels(id), id).toBeGreaterThanOrEqual(25);
-    for (const id of ["thuong_hoi_huyet_dan", "thuong_hoi_linh_dan", "thien_han_chau"])
-      expect(outlinePixels(id), id).toBe(0);
+  it("chín icon nhạt có viền tối quanh hình (đủ điểm viền); đan và Thiên Hàn Châu bản tự làm cũng có viền", () => {
+    for (const id of [...OUTLINED, "thuong_hoi_huyet_dan", "thuong_hoi_linh_dan", "thien_han_chau"])
+      expect(edge(id).filter((e) => e.dark).length, id).toBeGreaterThanOrEqual(25);
   });
 
-  it("viền chỉ nằm NGOÀI hình: mọi điểm viền kề một điểm đặc, không có điểm viền nào đứng xa hình", () => {
-    for (const id of OUTLINED) {
-      const p = iconPixels(id);
-      const isOutline = (x: number, y: number) => {
-        const o = (y * p.w + x) * 4;
-        return (
-          p.data[o] === 0x2a &&
-          p.data[o + 1] === 0x33 &&
-          p.data[o + 2] === 0x40 &&
-          p.data[o + 3] === 235
-        );
-      };
-      const solid = (x: number, y: number) =>
-        x >= 0 &&
-        y >= 0 &&
-        x < p.w &&
-        y < p.h &&
-        p.data[(y * p.w + x) * 4 + 3] >= 200 &&
-        !isOutline(x, y);
-      for (let y = 0; y < p.h; y++)
-        for (let x = 0; x < p.w; x++)
-          if (isOutline(x, y))
-            expect(
-              solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1),
-              `${id} (${x},${y})`,
-            ).toBe(true);
-    }
+  it("viền KÍN: không điểm mép nào của hình còn sáng (icon nhạt không hở ra nền ô túi nhạt)", () => {
+    for (const id of OUTLINED)
+      for (const e of edge(id)) expect(e.dark, `${id} (${e.x},${e.y})`).toBe(true);
   });
 });
