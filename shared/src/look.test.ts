@@ -278,6 +278,26 @@ describe("encodeLook / decodeLook", () => {
     },
   );
 
+  it("chuỗi dài quá LOOK_STR_MAX bị bác cả chuỗi (chặn chuỗi khổng lồ), dù các ô đầu đọc được", () => {
+    const def = defaultLook("nam", TABLE);
+    const okLen = encodeLook({ ...def, skin: 5 }) + ".1".repeat(20);
+    expect(okLen.length).toBeLessThanOrEqual(LOOK_STR_MAX);
+    expect(decodeLook(okLen, "nam", TABLE).skin).toBe(5); // vừa trần: đọc bình thường, phần thừa bị bỏ
+    const tooLong = encodeLook({ ...def, skin: 5 }) + ".1".repeat(60);
+    expect(tooLong.length).toBeGreaterThan(LOOK_STR_MAX);
+    expect(decodeLook(tooLong, "nam", TABLE)).toEqual(def);
+    // `sanitizeLook` cũng bác: không ô nào đổi
+    expect(
+      sanitizeLook(tooLong, {
+        gender: "nam",
+        owned: new Set(),
+        prev: def,
+        mode: "create",
+        table: TABLE,
+      }),
+    ).toEqual(def);
+  });
+
   it("thiếu ô cuối (bản cũ) lấy giá trị khởi đầu của ô; thừa ô (bản mới) bị bỏ", () => {
     const def = defaultLook("nam", TABLE);
     const short = decodeLook("3.2.1.2", "nam", TABLE); // chỉ 4 ô đầu

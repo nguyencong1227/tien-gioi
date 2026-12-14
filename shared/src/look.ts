@@ -206,7 +206,7 @@ export interface SanitizeLookCtx {
 /**
  * Làm sạch một yêu cầu đổi ngoại hình. `raw` là chuỗi công khai hoặc một đối tượng `{ <ô>: số }` (bất kỳ thứ gì khác = không đổi gì).
  * Với từng ô THUỘC `mode` (`LOOK_MODE_KEYS`): giá trị hợp lệ thì nhận, KHÔNG hợp lệ thì GIỮ giá trị hiện có của ô đó (không ném lỗi, không từ chối cả yêu cầu);
- * ô ngoài `mode` luôn giữ nguyên. Hợp lệ nghĩa là:
+ * ô ngoài `mode` luôn giữ nguyên. Vì vậy một mục đã gỡ / mất quyền mà người này ĐANG đeo vẫn còn nguyên (gửi lại đúng mã đó không đổi gì), nhưng gỡ ra rồi thì không mặc lại được. Hợp lệ nghĩa là:
  *  - ô bảng màu: số nguyên trong `0..LOOK_PALETTE_MAX`;
  *  - ô mã: bằng giá trị hiện có (không đổi), hoặc `0` (chỉ ô ngoại trang; `face` / `hair` không có 0), hoặc mục có thật, hợp giới, chưa gỡ, và
  *    (`create`: là mục `start`; còn lại: `start` hoặc có trong `owned`).
@@ -225,7 +225,6 @@ export function sanitizeLook(raw: unknown, ctx: SanitizeLookCtx): Look {
   const out: Look = { ...base };
   for (const k of LOOK_MODE_KEYS[ctx.mode]) {
     const v = cand[k];
-    if (v === base[k]) continue; // không đổi: luôn chấp nhận (kể cả mục đã gỡ / mất quyền mà người này đang đeo)
     if (isPaletteKey(k)) {
       if (v >= 0 && v <= LOOK_PALETTE_MAX[k]) out[k] = v;
       continue;
