@@ -189,7 +189,11 @@ export function writeTuLam(dir) {
     },
     phuong_an,
   };
-  write(file, `${JSON.stringify(manifest, null, 2)}\n`);
+  // `co_goc` viết trên một dòng như Prettier (cùng cách với `gen-assets.mjs --tu-lam`)
+  write(
+    file,
+    `${JSON.stringify(manifest, null, 2).replace(/\[\n\s+(\d+),\n\s+(\d+)\n\s+\]/g, "[$1, $2]")}\n`,
+  );
 }
 
 /** Ảnh mẫu trên nền cỡ màn hình: hàng trên x1 (hình đang dùng, rồi hai cỡ, hai giới, bốn hướng), bên dưới x4. */
