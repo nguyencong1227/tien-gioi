@@ -56,6 +56,23 @@ Hàm: `buy` (mua đan), `sell` (bán đồ). Test: `server/src/systems/shop.test
 
 **Tỉ lệ cửa hàng:** 8 đột biến · **8 KILLED** · 0 sống sót · 0 tương đương. Bộ test cửa hàng bắt 100% mọi đột biến.
 
+## Kết quả — nhóm TÚI ĐỒ (`inventory.ts`)
+
+Hàm: `giveItem`, `sanitizeInventory`, `takeFromSlot`, `useItem` (healHp / hồi chiêu). Test: `server/src/systems/items.test.ts`.
+
+| # | Hàm | Đột biến | Kết quả | Ghi chú |
+|---|-----|----------|---------|---------|
+| 1 | giveItem | `got > 0` → `< 0` (không gửi gained) | KILLED | test "nhận đồ ... kèm gained" bắt |
+| 2 | giveItem | `- left` → `+ left` (gained tính sai) | KILLED | test "nhận đồ ... kèm gained" bắt (số gained sai) |
+| 3 | giveItem | đảo `!byId(...)` (món hợp lệ không cho vào túi) | KILLED | test "nhận đồ thì cộng dồn" bắt (túi trống) |
+| 4 | sanitizeInventory | `Math.min(qty, stack)` → `Math.max` (không kẹp stack) | KILLED | test "đọc file lưu" bắt (qty vượt stack) |
+| 5 | takeFromSlot | `-= qty` → `+= qty` (dùng đồ thành cộng đồ) | KILLED | test "Hồi Huyết Đan ... trừ 1 viên" bắt |
+| 6 | takeFromSlot | `<= 0` → `>= 0` (luôn xoá ô còn đồ) | KILLED | test "dùng liên tục ... hết hồi chiêu" bắt (ô bị xoá) |
+| 7 | useItem healHp | `Math.min(maxHp,…)` → `Math.max` (hồi vượt maxHp) | KILLED | test "Hồi Huyết Đan hồi 40%" bắt |
+| 8 | useItem | hồi chiêu đặt `w.now - cooldown` (quá khứ) | KILLED | test "dùng liên tục bị chặn bởi hồi chiêu" bắt |
+
+**Tỉ lệ túi đồ:** 8 đột biến · **8 KILLED** · 0 sống sót · 0 tương đương. Bộ test túi đồ bắt 100% mọi đột biến.
+
 ## Kế các nhóm (đợt sau)
 
-Đã xong **ví** + **cửa hàng** (17 đột biến). Còn: **kho tông môn (`systems/sect.ts`)** → **túi đồ (`inventory.ts`)** → **rơi đồ (`loot.ts`)**. Mỗi nhóm bổ sung đột biến vào `MUTATIONS` trong `mutate-money.mjs`, chạy, ghi bảng vào đây. Mục tiêu chung: ≥ 40 đột biến, ≥ 95% KILLED (còn lại là đột biến tương đương ghi lý do).
+Đã xong **ví** + **cửa hàng** + **túi đồ** (25 đột biến). Còn: **kho tông môn (`systems/sect.ts`)** → **rơi đồ / nhặt / vứt (`systems/loot.ts`)**. Mỗi nhóm bổ sung đột biến vào `MUTATIONS` trong `mutate-money.mjs`, chạy, ghi bảng vào đây. Mục tiêu chung: ≥ 40 đột biến, ≥ 95% KILLED (còn lại là đột biến tương đương ghi lý do).
