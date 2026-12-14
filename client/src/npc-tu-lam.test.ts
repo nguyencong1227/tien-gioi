@@ -135,7 +135,7 @@ describe("NPC tự làm: khung chung", () => {
   });
 
   it.each(CASES)(
-    "%s: CHƯA thay hình thật: khung `npc-<id>` trong atlas.png vẫn là bản đang dùng",
+    "%s: ĐÃ thay hình thật (người dùng duyệt, QUYET_DINH_M3 mục 81): khung `npc-<id>` trong atlas.png là bản TỰ LÀM",
     (id) => {
       const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
         frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
@@ -148,10 +148,12 @@ describe("NPC tự làm: khung chung", () => {
         data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
       }
       const cut = { w: f.w, h: f.h, data };
-      expect(sha(cut)).toBe(sha(cu(id)));
-      expect(sha(cut)).not.toBe(sha(moi(id)));
+      expect(sha(cut)).toBe(sha(moi(id)));
+      expect(sha(cut)).not.toBe(sha(cu(id)));
       const build = /function buildAtlas\(\) \{[\s\S]*?\n\}\n/.exec(SCRIPT_TEXT);
-      expect(build![0]).not.toMatch(/drawNpcSpriteTuLam/);
+      expect(build![0]).toMatch(
+        /NPC_TU_LAM\[npcId\] \? drawNpcSpriteTuLam\(npcId\) : drawNpcSprite\(npcId\)/,
+      );
     },
   );
 });

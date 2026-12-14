@@ -4941,7 +4941,7 @@ function nhuomSheet(p, k = 6) {
 /** Nhân vật mẫu chờ chốt phong cách (#1826): bộ áo mặc định của người chơi (`me`). */
 const NHAN_VAT_MAU = { key: "me", ma: "NV-01", robe: 0xf0ece1, trim: 0x2b6e8f, hair: 0x1f1a17 };
 
-/** NPC đã có bản tự làm chờ duyệt (#1826 lát c): id trong game -> mã ở trang duyệt + bảng màu (cùng nghĩa với `cfg` của `drawNpcSprite`). */
+/** NPC có bản tự làm ĐÃ DUYỆT, ĐANG DÙNG trong game từ mục 81 (#1826 lát c): id trong game -> mã ở trang duyệt + bảng màu (cùng nghĩa với `cfg` của `drawNpcSprite`). */
 const NPC_TU_LAM = {
   // Trưởng trấn Lạc Hà: lão nhân áo nâu viền vàng, tóc bạc búi, mày bạc, râu dài, chống trượng gỗ đầu ngọc
   truong_tran: {
@@ -12714,7 +12714,8 @@ function buildAtlas() {
     "tran_uy",
     "lao_phu",
   ]) {
-    push(`npc-${npcId}`, drawNpcSprite(npcId));
+    // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ
+    push(`npc-${npcId}`, NPC_TU_LAM[npcId] ? drawNpcSpriteTuLam(npcId) : drawNpcSprite(npcId));
   }
   // Lão Đò đứng ở hai bản đồ (id khác nhau, cùng một người): dùng lại khung `lao_do`, không tốn điểm ảnh
   pushAlias("npc-lao_do_ben_cuoi", "npc-lao_do");
