@@ -49,6 +49,8 @@ Thứ tự theo người dùng: nhân vật người chơi + NPC chính -> quái
 | 2D-6 giao diện (không đổi bố cục) | #1830 | A review (CSS / DOM) |
 | Trang duyệt nhận bản "tự làm" (B) | #1831 | A review |
 
+**Từ mục 81 (14/12):** phần nhân vật người chơi (2D-1, #1826) được LÀM LẠI chi tiết hơn và thêm tuỳ biến ngoại hình theo lớp; hợp đồng, khung hoạt ảnh, hiệu năng và thứ tự việc ở `docs/THIET_KE_NGOAI_HINH.md` (issue L0 / L3 / L4 thay phần còn mở của #1826). NPC chính và các phần 2D-2 .. 2D-6 giữ nguyên.
+
 Mỗi phần bắt đầu bằng MỘT mẫu nhỏ (một nhân vật, một quái, một cây, một icon...) gửi ảnh cho A / người dùng chốt phong cách trước khi vẽ cả bộ: sai phong cách thì sửa rẻ, đừng vẽ hết rồi mới hỏi.
 
 ## 5. Người dùng duyệt thế nào
