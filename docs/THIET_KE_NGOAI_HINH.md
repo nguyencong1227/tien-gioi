@@ -23,7 +23,7 @@ Ngoại hình của một người là một bộ giá trị `Look` (một số 
 
 ## 3. Danh mục lớp
 
-Thứ tự vẽ từ dưới lên trên (`z`); lớp đánh dấu (D) nhận **nhuộm** (mục 4.4). Số lượng là **mục tiêu đợt 1** (đủ mở tính năng), thêm sau bằng dữ liệu.
+Thứ tự vẽ từ dưới lên trên (`z`) của bảng dưới là thứ tự MẶC ĐỊNH; **thứ tự thật ĐỔI THEO HƯỚNG và nằm trong dữ liệu** (`thu_tu_lop` của `anchors.json`, `docs/art/NGOAI_HINH_LOP.md` mục 3), không code cứng: ví dụ hướng `up` thì tóc phần sau vẽ TRÊN y phục (tóc phủ lưng), vũ khí có `z` riêng từng khung (`front` / `back`). Lớp đánh dấu (D) nhận **nhuộm** (mục 4.4). Số lượng là **mục tiêu đợt 1** (đủ mở tính năng), thêm sau bằng dữ liệu.
 
 | z | Ô lớp | Giới | Nguồn | Mục tiêu đợt 1 | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
@@ -64,33 +64,34 @@ Cộng 181 khung đầy đủ cho một ngoại hình (mỗi hướng 23 + 20 ni
 
 ### 4.2 Cỡ khung và điểm neo
 - **Đề xuất của A: khung 48x64 px, neo chân giữa-đáy, nhân vật cao ~56 px** (hiện 32x40 chibi và 46 px thân Xianxia). Chi tiết hơn cần nhiều điểm ảnh hơn nên mục 79 ("giữ đúng cỡ khung") phải nới ở đúng chỗ này: I vẽ **mẫu ở hai cỡ** (48x64 và 40x52) để người dùng chọn trên trang duyệt (mục 11, câu 3); chọn xong ghi MỘT hằng `AVATAR_FRAME` ở `shared/` và không đổi nữa. Thanh máu, bóng, vùng bấm, tên bay đọc hằng này.
-- Mỗi khung kèm **bảng neo** (`anchors`): toạ độ đầu, tay phải / trái, hai chân. Lớp ĐẦU và vũ khí **vẽ theo tư thế** (đầu: 4 hướng x ~4 tư thế; vũ khí: 4 hướng x 8 góc) rồi composer **đặt theo bảng neo của từng khung** (chỉ `dx`, `dy`; vũ khí chọn ô gần nhất trong 8 góc ĐÃ VẼ, KHÔNG xoay điểm ảnh vì xoay làm mờ / răng cưa), không vẽ lại mỗi một trong 181 khung. Đây là chỗ tiết kiệm công vẽ lớn nhất: kiểu tóc / mũ mới tốn ~16 ô vẽ thay vì 181.
+- Mỗi khung kèm **bảng neo** (`anchors.json`, do Dev I sinh cùng gói hình, mẫu L0 ở `docs/art/ngoai-hinh/l0/`): toạ độ đầu, tay phải / trái, hai chân, vị trí và góc kiếm (một trong 8 góc đã vẽ), tư thế lay của tóc sau. Lớp ĐẦU và vũ khí **vẽ theo tư thế** (đầu: 4 hướng x ~4 tư thế; vũ khí: 4 hướng x 8 góc) rồi composer **đặt theo bảng neo của từng khung** (chỉ `dx`, `dy`; vũ khí chọn ô gần nhất trong 8 góc ĐÃ VẼ, KHÔNG xoay điểm ảnh vì xoay làm mờ / răng cưa; y phục thì vẽ theo ĐÚNG lưới khung của thân và đã KHOÉT sẵn chỗ bàn tay / đầu ở gần người xem hơn vải, nên chồng lớp theo `thu_tu_lop` là đủ, không cần mặt nạ), không vẽ lại mỗi một trong 181 khung. Đây là chỗ tiết kiệm công vẽ lớn nhất: kiểu tóc / mũ mới tốn ~16 ô vẽ thay vì 181.
 
 ### 4.3 Y phục theo trang bị ("hoạ tiết theo tên trang bị", ghi chú NV-03 của người dùng)
 - Y phục mặc định lấy từ `Player.robe`: **một bộ y phục cho mỗi bậc** (theo `reqRealm` của áo: Phàm Nhân, Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần...), **nhuộm bằng `ItemDef.color`**, **viền / hoạ tiết theo độ hiếm** (`rarity`), cộng lớp hoạ tiết riêng cho áo có tên (Hắc Hổ, Xích Lân...) trong bảng client `ROBE_PATTERN[itemId]`. Hệ quả: **áo mới do D / E thêm tự có hình hợp lý** (đúng bậc, đúng màu), không phải chờ I vẽ; muốn riêng thì thêm dòng vào bảng hoạ tiết.
 - Áo / vũ khí đang mặc đổi thì hiển thị đổi (như `applyPlayerEquip` hôm nay); ngoại trang `outfit` / `weaponSkin` khác 0 thì đè lên.
 
 ### 4.4 Nhuộm (đổi màu bằng đổi bảng màu, không vẽ lại)
-- Lớp (D) vẽ bằng **màu quy ước**: vùng chính dùng một dải 3 sắc (sáng / gốc / tối) của màu "chính", vùng phụ một dải của màu "phụ"; composer **thay dải đó bằng dải của `dyeA` / `dyeB`** khi ghép (đổi điểm ảnh một lần, kết quả nằm trong texture đệm). Tóc, da, mắt cũng đi bằng đường này (`HAIR_COLORS`, `SKIN_TONES`, `EYE_COLORS`).
+- Lớp (D) vẽ bằng **màu quy ước** (chốt ở mẫu L0, `docs/art/NGOAI_HINH_LOP.md` mục 2): mỗi điểm ảnh hoặc trong suốt hẳn hoặc đặc hẳn và mang ĐÚNG một màu quy ước (không màu lẻ, không khử răng cưa; bộ ghép so khớp CHÍNH XÁC, không theo khoảng cách màu). Vùng chính dùng một dải **4 sắc** (sáng / gốc / tối / mực viền) của màu "chính", vùng phụ một dải của màu "phụ"; mỗi dải của một màu nhuộm **sinh từ MỘT màu gốc** (`rampOf` ở `client/scripts/avatar/compose.mjs`), nên `DYE_PALETTE` chỉ cần lưu màu gốc; composer **thay dải đó bằng dải của `dyeA` / `dyeB`** khi ghép (đổi điểm ảnh một lần, kết quả nằm trong texture đệm). Tóc, da, mắt cũng đi bằng đường này (`HAIR_COLORS`, `SKIN_TONES`, `EYE_COLORS`).
 - Bảng màu nhuộm `DYE_PALETTE` (16 màu gốc, miễn phí; màu hiếm là ngoại trang ô `dye` có nguồn mở khoá). **I và B chốt quy ước màu trong mẫu đầu** và ghi `docs/art/NGOAI_HINH_LOP.md`.
 
 ### 4.5 Kỹ năng: tư thế niệm chiêu theo hệ chiêu
-Năm tư thế (`thrust` kiếm chỉ / đâm, `sweep` vung ngang, `raise` giơ tay phóng, `slam` dậm đập, `channel` kết ấn / thủ thế) chọn **ở client** từ `SkillDef.shape` + `element` (`cone`, `line` -> `thrust`; `bolt` -> `thrust`, riêng hệ hoả / lôi / thuỷ / băng -> `raise`; `fan`, `chain` -> `sweep`; `nova` -> `raise`; `ground`, `zone`, `trap` -> `slam`; `self`, `aura`, `totem`, `dash` -> `channel`), kèm bảng ghi đè `SKILL_POSE_OVERRIDE[skillId]` khi chiêu nào cần khác. **Không đổi `SkillDef`, không đổi `shared/` cho phần này** (chiêu mới của D / E tự có tư thế). Hiệu ứng của chiêu vẫn thuộc #1829 (2D-5); I làm cho **khớp điểm xuất phát** (tay / mũi kiếm theo bảng neo).
+Năm tư thế (`thrust` kiếm chỉ / đâm, `sweep` vung ngang, `raise` giơ tay phóng, `slam` dậm đập, `channel` kết ấn / thủ thế) chọn **ở client** từ `SkillDef.shape` + `element` (`cone`, `line` -> `thrust`; `bolt` -> `thrust`, riêng hệ hoả / lôi / thuỷ / băng -> `raise`; `fan`, `chain` -> `sweep`; `nova` -> `raise`; `ground`, `zone`, `trap` -> `slam`; `self`, `aura`, `totem`, `dash` -> `channel`), kèm bảng ghi đè `SKILL_POSE_OVERRIDE[skillId]` khi chiêu nào cần khác. `CAST_POSES` / `CastPose` định nghĩa MỘT nơi ở `shared/src/avatar-anim.ts` (client import, không khai lại). **Không đổi `SkillDef`, không đổi `shared/` cho phần chọn tư thế** (chiêu mới của D / E tự có tư thế). Hiệu ứng của chiêu vẫn thuộc #1829 (2D-5); I làm cho **khớp điểm xuất phát** (tay / mũi kiếm theo bảng neo).
 
 ## 5. Lưu trữ và giao thức
 
 ### 5.1 Hợp đồng `shared/` (PR riêng, chỉ `shared/`, một dev khác review)
-Mở rộng `shared/src/appearance.ts` (giữ `GENDERS` và hàm cũ nguyên):
+**ĐÃ LÀM ở PR #2010 (L1a).** Phần ngoại hình nằm ở `shared/src/look.ts` (KHÔNG ở `appearance.ts`: `sanitizeLook` cần bảng `COSMETICS`, mà `cosmetics.ts` cần kiểu `Gender` của `appearance.ts`, nhập chéo sẽ thành vòng); `appearance.ts` (giới tính) giữ nguyên. Chữ ký thật:
 ```ts
 export const LOOK_KEYS = ["skin","face","eyeColor","hair","hairColor","outfit","legs","boots","hat","cloak","accessory","weaponSkin","dyeA","dyeB"] as const; // THỨ TỰ cố định: chỉ thêm ở cuối
 export type Look = Record<(typeof LOOK_KEYS)[number], number>; // mỗi giá trị là số nguyên >= 0; 0 = mặc định / theo trang bị / không đeo
-export function defaultLook(g: Gender): Look;        // bộ khởi đầu của giới (mọi giá trị trong tập MIỄN PHÍ)
+export function defaultLook(g?: Gender): Look;       // bộ khởi đầu của giới (mọi giá trị trong tập MIỄN PHÍ)
 export function encodeLook(l: Look): string;         // chuỗi công khai: các số hệ 36 nối bằng ".", theo LOOK_KEYS
-export function decodeLook(s: unknown): Look;        // KHÔNG tin: thiếu trường = 0, thừa trường bỏ, rác = defaultLook; không bao giờ ném lỗi
+export function decodeLook(s: unknown, g?: Gender): Look; // KHÔNG tin: ô thiếu / hỏng = giá trị KHỞI ĐẦU của ô, thừa ô bỏ, chuỗi rác hoặc > LOOK_STR_MAX = defaultLook; không ném lỗi
+export function displayLook(s: unknown, g?: Gender): Look; // cho CLIENT vẽ người bất kỳ: màu ngoài bảng -> 0, mã lạ -> 0 (riêng mặt / tóc -> khởi đầu); KHÔNG kiểm sở hữu
 export type LookMode = "create" | "salon" | "wear";   // create: mọi ô nhưng CHỈ mục `start`; salon: ô gốc trừ `skin`; wear: ô ngoại trang
 export function sanitizeLook(raw: unknown, ctx: { gender: Gender; owned: ReadonlySet<string>; prev: Look; mode: LookMode }): Look;
 ```
-- Bảng nội dung `COSMETICS: readonly CosmeticDef[]` (tệp `shared/src/cosmetics.ts`, DỮ LIỆU của D / E): `{ id, slot, code, name, desc, for, source, retired? }`, `source` là MỘT trong `{kind:"start"}` (miễn phí, ai cũng có), `{kind:"shop", price}` (Linh thạch, mua ở NPC phục sức), `{kind:"achievement", id}`, `{kind:"quest", id}`, `{kind:"duyen", cost}` (Tam Sinh Thạch), đợt sau `{kind:"boss", id}`, `{kind:"sect_level", level}`, `{kind:"event", tag}`. `cosmeticViolations()` kiểm: mã duy nhất trong ô, id nguồn có thật (thành tựu / nhiệm vụ), `for` hợp lệ, `shop.price` trong khung, mỗi ô có >= 1 mục `start` cho mỗi giới. **Nối vào `npm run check:content`.**
+- Bảng nội dung `COSMETICS: readonly CosmeticDef[]` (tệp `shared/src/cosmetics.ts`, DỮ LIỆU của D / E): `{ id, slot, code, name, desc, for, source, retired? }`, `source` là MỘT trong `{kind:"start"}` (miễn phí, ai cũng có), `{kind:"shop", price}` (Linh thạch, mua ở NPC phục sức), `{kind:"achievement", id}`, `{kind:"quest", id}`, `{kind:"duyen", cost}` (Tam Sinh Thạch), đợt sau `{kind:"boss", id}`, `{kind:"sect_level", level}`, `{kind:"event", tag}`. `cosmeticViolations()` (tệp `cosmetic-violations.ts`, tách khỏi `cosmetics.ts` vì vòng nhập) kiểm: id / mã duy nhất trong ô (mã của mục đã gỡ vẫn chiếm chỗ), id nguồn có thật (thành tựu / nhiệm vụ / trùm / cấp tông), `for` hợp lệ, `shop.price` trong khung, không chữ Hán, và mỗi giới có >= 1 mục `start` cho hai ô GỐC `face` và `hair` (hai ô không có "trống"; ô ngoại trang có `0` = theo trang bị nên không đòi). **Đã nối vào `npm run check:content` (bộ thứ 11).** Kho `Soul.wardrobe` + `wardrobeWith` (cổng cấp thuần, idempotent) và bộ đọc tin `look-msg.ts` cũng ở L1a.
 - **KHÔNG tăng `PROTOCOL_VERSION`:** chỉ thêm trường tuỳ chọn vào `JoinOptions` (`look?: string`) và một trường state; client cũ không đọc nên vẫn chạy (vẽ như nay), máy chủ cũ bỏ qua tin mới. `MIN_PROTOCOL_VERSION` không đổi.
 
 ### 5.2 Máy chủ
@@ -155,7 +156,7 @@ Chống lạm dụng: cấp chỉ ở máy chủ và chỉ qua `grantCosmetic` (
 | # | Việc | Ai | Phụ thuộc | Review |
 | --- | --- | --- | --- | --- |
 | L0 | **Mẫu:** MỘT thân nam + MỘT thân nữ, 1 kiểu tóc, 1 y phục, 1 vũ khí, bảng neo, nhuộm, các hàng `idle / walk / slash` ở HAI cỡ khung; thả lên trang duyệt | I | không | người dùng chọn cỡ + phong cách (A chuyển) |
-| L1a | PR `shared/`: `Look`, `encodeLook / decodeLook / sanitizeLook`, `COSMETICS` + `cosmeticViolations`, `avatar-anim.ts`, `AVATAR_FRAME` (chờ L0 chốt cỡ; phần còn lại không chờ) | A | không | B hoặc C |
+| L1a | PR `shared/` (#2010): `look.ts` (`Look`, `encodeLook / decodeLook / displayLook / sanitizeLook`), `cosmetics.ts` + `cosmetic-violations.ts`, `look-msg.ts`, `avatar-anim.ts`, `AVATAR_FRAME` TẠM 48x64 (chờ người dùng chốt cỡ qua mẫu L0) | A | không | B hoặc C |
 | L1b | PR máy chủ: `SavedPlayer.look`, `Player.look`, `createFresh`, `lookSet`, `Soul.wardrobe` + `grantCosmetic`, `wardrobe`, audit, bench | A | L1a | B / C |
 | L2 | Bộ ghép lớp: hàng lười + trang atlas chung + LRU + bản rút gọn + gói tải lười, sau cờ `AVATAR_LAYERS`, khớp `applyPlayerEquip` | B | L0, L1a | A (có logic) |
 | L2' | Màn tạo nhân vật có xem trước | B | L2, L1b | A |
