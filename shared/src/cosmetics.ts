@@ -1,0 +1,250 @@
+// Ngoại trang (mục 81, `docs/THIET_KE_NGOAI_HINH.md` mục 3, 5, 6): bảng mục tuỳ biến ngoại hình theo LỚP + kho ngoại trang theo linh hồn.
+//
+// Tệp này chỉ giữ KIỂU, BẢNG và hàm tra / làm sạch thuần; KHÔNG import `social` / `quests` / `bosses` (các tệp đó import `reincarnation`, mà
+// `reincarnation` import tệp này để làm sạch `Soul.wardrobe`: nhập chéo sẽ thành vòng). Bộ kiểm cấu trúc (cần tra thành tựu / nhiệm vụ / trùm)
+// ở `cosmetic-violations.ts`, nối vào `npm run check:content`.
+//
+// Quy tắc dữ liệu (DỮ LIỆU của D / E, hợp đồng của A):
+//  - `code` là số nguyên >= 1, duy nhất TRONG MỘT Ô, **chỉ thêm, không đổi, không dùng lại** (xoá một mục = `retired: true`): `code` nằm trong
+//    chuỗi ngoại hình công khai (`look.ts`) mà người khác đang thấy. `0` KHÔNG phải mục (= trống / theo trang bị).
+//  - `id` là khoá bền (kho ngoại trang `Soul.wardrobe` lưu id, KHÔNG lưu code: `code` chỉ duy nhất trong một ô).
+//  - Ngoại trang CHỈ là hình thức: không có trường chỉ số nào ở đây và `statsFor` không bao giờ đọc nó.
+import type { Gender } from "./appearance";
+
+/**
+ * Ô lớp nhận mã từ bảng `COSMETICS` (các ô còn lại của `Look` là chỉ số bảng màu). Thứ tự chỉ để liệt kê.
+ * `face` và `hair` là ô GỐC (không có "trống": ai cũng có mặt và tóc); phần còn lại là ngoại trang, `0` = theo trang bị / không đeo.
+ */
+export const COSMETIC_SLOTS = [
+  "face",
+  "hair",
+  "outfit",
+  "legs",
+  "boots",
+  "hat",
+  "cloak",
+  "accessory",
+  "weaponSkin",
+] as const;
+
+export type CosmeticSlot = (typeof COSMETIC_SLOTS)[number];
+
+/** Chữ cho giao diện tủ đồ. */
+export const COSMETIC_SLOT_NAMES: Record<CosmeticSlot, string> = {
+  face: "Khuôn mặt",
+  hair: "Kiểu tóc",
+  outfit: "Y phục",
+  legs: "Quần váy",
+  boots: "Hài",
+  hat: "Mũ phát quan",
+  cloak: "Áo choàng",
+  accessory: "Phụ kiện",
+  weaponSkin: "Ngoại hình vũ khí",
+};
+
+/** Dùng cho giới nào: `chung` = cả hai (lớp ĐẦU và vũ khí dùng chung hai thân, lớp THÂN vẽ riêng mỗi giới). */
+export type CosmeticFor = "chung" | Gender;
+
+/** Nguồn có được một mục (mục 6 của thiết kế). Mỗi mục có đúng MỘT nguồn. */
+export type CosmeticSource =
+  /** Miễn phí, ai cũng có (bộ khởi đầu): không cần ghi vào kho. */
+  | { kind: "start" }
+  /** Mua bằng Linh thạch ở NPC phục sức (`lookBuy`). */
+  | { kind: "shop"; price: number }
+  /** Có khi đạt thành tựu `id` (`ACHIEVEMENTS`); bảng này trỏ NGƯỢC, không sửa `AchievementDef`. */
+  | { kind: "achievement"; id: string }
+  /** Có khi trả xong nhiệm vụ `id` (`QUEST_BY_ID`). */
+  | { kind: "quest"; id: string }
+  /** Mua bằng Duyên ở Tam Sinh Thạch. */
+  | { kind: "duyen"; cost: number }
+  /** (đợt 2) Lần đầu hạ trùm `id` (`bossDefOf`). */
+  | { kind: "boss"; id: string }
+  /** (đợt 2) Tông môn của người chơi đạt cấp `level` (`SECT_LEVELS`). */
+  | { kind: "sect_level"; level: number }
+  /** (đợt 2) Sự kiện, cấp tay có kiểm toán; `tag` là nhãn sự kiện. */
+  | { kind: "event"; tag: string };
+
+export type CosmeticSourceKind = CosmeticSource["kind"];
+
+export interface CosmeticDef {
+  /** Khoá bền, `COSMETIC_ID_RE`. */
+  id: string;
+  slot: CosmeticSlot;
+  /** Mã trong chuỗi ngoại hình công khai: số nguyên 1..`COSMETIC_CODE_MAX`, duy nhất trong ô, KHÔNG dùng lại. */
+  code: number;
+  /** Tên hiển thị (<= `COSMETIC_NAME_MAX`, không chữ Hán). */
+  name: string;
+  /** Mô tả / cách có được (<= `COSMETIC_DESC_MAX`, câu đủ, không chữ Hán). */
+  desc: string;
+  for: CosmeticFor;
+  source: CosmeticSource;
+  /** Đã gỡ khỏi danh mục: KHÔNG ai nhận thêm, người đang đeo vẫn thấy (mã không bao giờ dùng lại). */
+  retired?: boolean;
+}
+
+export const COSMETIC_ID_RE = /^[a-z][a-z0-9_]{1,47}$/;
+export const COSMETIC_NAME_MAX = 40;
+export const COSMETIC_DESC_MAX = 160;
+/** Số lớn nhất của `code` (chuỗi ngoại hình dùng hệ 36 tối đa 3 chữ số = 46 655; 4 095 chừa dư và dễ nhớ). */
+export const COSMETIC_CODE_MAX = 4095;
+/** Khung giá (Linh thạch) của mục `shop` và Duyên của mục `duyen`: D / E cân trong khung, số cụ thể theo `docs/NGHE_NHO_KINH_TE.md`. */
+export const COSMETIC_SHOP_PRICE_MIN = 10;
+export const COSMETIC_SHOP_PRICE_MAX = 100_000;
+export const COSMETIC_DUYEN_COST_MIN = 1;
+export const COSMETIC_DUYEN_COST_MAX = 10_000;
+/** Nhãn sự kiện của nguồn `event`. */
+export const COSMETIC_EVENT_TAG_RE = /^[a-z][a-z0-9_]{1,23}$/;
+
+/** Số ngoại trang tối đa trong kho của một linh hồn (file sửa tay không phình được). */
+export const WARDROBE_MAX = 512;
+
+/**
+ * Bảng ngoại trang. **Đợt 1, phần khung của A (L1a, #1997): CHỈ bộ khởi đầu tối thiểu để tính năng chạy được** (mỗi giới có >= 1 mặt và >= 1 kiểu tóc
+ * miễn phí, `defaultLook` cần); nội dung đầy đủ (tên, mô tả, nguồn mở khoá của y phục / mũ / hài / áo choàng / phụ kiện / vũ khí) là việc L6 của D / E (#2003).
+ * Mặt và tóc dùng chung hai giới (`for: "chung"`: lớp đầu vẽ theo tư thế và đặt theo bảng neo, mục 4.2).
+ */
+export const COSMETICS: readonly CosmeticDef[] = [
+  {
+    id: "face_ngay_ngan",
+    slot: "face",
+    code: 1,
+    name: "Khuôn mặt ngay ngắn",
+    desc: "Khuôn mặt hiền hoà, ai mới nhập thế cũng có.",
+    for: "chung",
+    source: { kind: "start" },
+  },
+  {
+    id: "face_tinh_anh",
+    slot: "face",
+    code: 2,
+    name: "Khuôn mặt tinh anh",
+    desc: "Đôi mày sắc, ánh mắt tinh anh, ai mới nhập thế cũng có.",
+    for: "chung",
+    source: { kind: "start" },
+  },
+  {
+    id: "hair_bui_cao",
+    slot: "hair",
+    code: 1,
+    name: "Búi tóc cao",
+    desc: "Tóc búi cao gọn gàng, kiểu tóc đầu tiên của người tu hành.",
+    for: "chung",
+    source: { kind: "start" },
+  },
+  {
+    id: "hair_xoa_dai",
+    slot: "hair",
+    code: 2,
+    name: "Tóc xõa dài",
+    desc: "Mái tóc dài buông sau lưng, ai mới nhập thế cũng có.",
+    for: "chung",
+    source: { kind: "start" },
+  },
+];
+
+/** Chỉ mục tra nhanh, KHÔNG dùng đối tượng thường làm bảng (`"constructor"` không phải `undefined`): dùng `Map`. */
+export interface CosmeticIndex {
+  byId: ReadonlyMap<string, CosmeticDef>;
+  /** Khoá `<ô>:<mã>`. */
+  bySlotCode: ReadonlyMap<string, CosmeticDef>;
+}
+
+const INDEX_CACHE = new WeakMap<readonly CosmeticDef[], CosmeticIndex>();
+
+/** Dựng (và nhớ) chỉ mục của một bảng; trùng id / ô+mã thì giữ mục ĐẦU (bộ kiểm báo lỗi riêng). */
+export function cosmeticIndexOf(table: readonly CosmeticDef[] = COSMETICS): CosmeticIndex {
+  const hit = INDEX_CACHE.get(table);
+  if (hit) return hit;
+  const byId = new Map<string, CosmeticDef>();
+  const bySlotCode = new Map<string, CosmeticDef>();
+  for (const d of table) {
+    if (!byId.has(d.id)) byId.set(d.id, d);
+    const k = `${d.slot}:${d.code}`;
+    if (!bySlotCode.has(k)) bySlotCode.set(k, d);
+  }
+  const idx: CosmeticIndex = { byId, bySlotCode };
+  INDEX_CACHE.set(table, idx);
+  return idx;
+}
+
+/** Tra theo id BẤT KỲ (id từ tin nhắn / tệp lưu): không có thì `undefined`, `"constructor"` cũng vậy. */
+export function cosmeticOf(
+  id: unknown,
+  table: readonly CosmeticDef[] = COSMETICS,
+): CosmeticDef | undefined {
+  return typeof id === "string" ? cosmeticIndexOf(table).byId.get(id) : undefined;
+}
+
+/** Tra theo (ô, mã). */
+export function cosmeticAt(
+  slot: CosmeticSlot,
+  code: number,
+  table: readonly CosmeticDef[] = COSMETICS,
+): CosmeticDef | undefined {
+  return cosmeticIndexOf(table).bySlotCode.get(`${slot}:${code}`);
+}
+
+/** Mục dùng được cho giới `gender`. */
+export function cosmeticFitsGender(def: CosmeticDef, gender: Gender): boolean {
+  return def.for === "chung" || def.for === gender;
+}
+
+/**
+ * Người sở hữu `owned` có được dùng mục này không: chưa gỡ (`retired`), hợp giới, và là mục `start` hoặc có trong kho.
+ * Mục đã gỡ mà người đó đang đeo thì `sanitizeLook` vẫn để nguyên (so với giá trị hiện có), không qua hàm này.
+ */
+export function cosmeticAvailable(
+  def: CosmeticDef,
+  gender: Gender,
+  owned: ReadonlySet<string>,
+): boolean {
+  if (def.retired === true || !cosmeticFitsGender(def, gender)) return false;
+  return def.source.kind === "start" || owned.has(def.id);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Kho ngoại trang theo LINH HỒN (`Soul.wardrobe`): giữ qua mọi kiếp (như danh hiệu), ghi bởi máy chủ qua MỘT cổng cấp.
+// ---------------------------------------------------------------------------------------------------------------
+
+export interface SoulWardrobe {
+  /** id `COSMETICS` đã sở hữu, không trùng, tối đa `WARDROBE_MAX`. Mục `start` không cần ghi. */
+  owned: string[];
+}
+
+/** Đọc từ tệp lưu (KHÔNG tin): giữ id có thật trong bảng, bỏ trùng, cắt ở `WARDROBE_MAX`; không còn id nào thì `undefined` (không ghi trường rỗng). */
+export function sanitizeWardrobe(
+  raw: unknown,
+  table: readonly CosmeticDef[] = COSMETICS,
+): SoulWardrobe | undefined {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const list = (raw as { owned?: unknown }).owned;
+  if (!Array.isArray(list)) return undefined;
+  const idx = cosmeticIndexOf(table).byId;
+  const seen = new Set<string>();
+  for (const id of list) {
+    if (seen.size >= WARDROBE_MAX) break;
+    if (typeof id === "string" && idx.has(id)) seen.add(id);
+  }
+  return seen.size > 0 ? { owned: [...seen] } : undefined;
+}
+
+export type WardrobeGrant =
+  { ok: true; wardrobe: SoulWardrobe; added: boolean } | { ok: false; reason: "unknown" | "full" };
+
+/**
+ * Thêm một ngoại trang vào kho (thuần, KHÔNG sửa `w`). Idempotent: đã có hoặc là mục `start` thì `added: false`, kho giữ nguyên (nhận hai lần = một).
+ * Id lạ -> `unknown`; kho đầy -> `full` (không gỡ mục nào). Cổng duy nhất của máy chủ (`grantCosmetic`) bọc hàm này.
+ */
+export function wardrobeWith(
+  w: SoulWardrobe | undefined,
+  id: unknown,
+  table: readonly CosmeticDef[] = COSMETICS,
+): WardrobeGrant {
+  const def = cosmeticOf(id, table);
+  if (!def) return { ok: false, reason: "unknown" };
+  const owned = w?.owned ?? [];
+  if (def.source.kind === "start" || owned.includes(def.id))
+    return { ok: true, wardrobe: { owned: [...owned] }, added: false };
+  if (owned.length >= WARDROBE_MAX) return { ok: false, reason: "full" };
+  return { ok: true, wardrobe: { owned: [...owned, def.id] }, added: true };
+}

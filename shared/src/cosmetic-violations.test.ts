@@ -1,0 +1,142 @@
+// Bộ kiểm cấu trúc bảng ngoại trang (mục 81): bảng thật sạch, và MỖI luật đều bắt được bảng hỏng tương ứng.
+import { describe, expect, it } from "vitest";
+import { COSMETICS, QUEST_BY_ID, cosmeticViolations, type CosmeticDef } from "./index";
+
+const OK_FACE: CosmeticDef = {
+  id: "face_ok",
+  slot: "face",
+  code: 1,
+  name: "Mặt thử",
+  desc: "Mặt khởi đầu thử.",
+  for: "chung",
+  source: { kind: "start" },
+};
+const OK_HAIR: CosmeticDef = {
+  id: "hair_ok",
+  slot: "hair",
+  code: 1,
+  name: "Tóc thử",
+  desc: "Tóc khởi đầu thử.",
+  for: "chung",
+  source: { kind: "start" },
+};
+const BASE = [OK_FACE, OK_HAIR];
+const QUEST_ID = Object.keys(QUEST_BY_ID)[0];
+
+const hat = (over: Partial<CosmeticDef> & Record<string, unknown> = {}): CosmeticDef =>
+  ({
+    id: "hat_x",
+    slot: "hat",
+    code: 1,
+    name: "Mũ thử",
+    desc: "Mũ thử nghiệm.",
+    for: "chung",
+    source: { kind: "shop", price: 300 },
+    ...over,
+  }) as CosmeticDef;
+
+function errsOf(...extra: CosmeticDef[]): string[] {
+  return cosmeticViolations([...BASE, ...extra]);
+}
+
+describe("cosmeticViolations", () => {
+  it("bảng thật sạch", () => {
+    expect(cosmeticViolations()).toEqual([]);
+    expect(cosmeticViolations(COSMETICS)).toEqual([]);
+  });
+
+  it("bảng nền + một mục hợp lệ mỗi loại nguồn đều sạch", () => {
+    const good = [
+      hat({ id: "hat_shop", code: 1 }),
+      hat({ id: "hat_ach", code: 2, source: { kind: "achievement", id: "kiep_2" } }),
+      hat({ id: "hat_quest", code: 3, source: { kind: "quest", id: QUEST_ID } }),
+      hat({ id: "hat_duyen", code: 4, source: { kind: "duyen", cost: 5 } }),
+      hat({ id: "hat_start", code: 5, source: { kind: "start" } }),
+      hat({ id: "hat_ev", code: 6, source: { kind: "event", tag: "le_hoi_1" } }),
+      hat({ id: "hat_gone", code: 7, retired: true }),
+    ];
+    expect(errsOf(...good)).toEqual([]);
+  });
+
+  const BAD: [string, CosmeticDef, RegExp][] = [
+    ["id sai khuôn", hat({ id: "Hat X" }), /id sai khuôn/],
+    ["id quá ngắn", hat({ id: "h" }), /id sai khuôn/],
+    ["ô lạ", hat({ slot: "constructor" as never }), /ô lạ/],
+    ["code 0", hat({ code: 0 }), /code phải là số nguyên/],
+    ["code âm", hat({ code: -1 }), /code phải là số nguyên/],
+    ["code lẻ", hat({ code: 1.5 }), /code phải là số nguyên/],
+    ["code quá lớn", hat({ code: 4096 }), /code phải là số nguyên/],
+    ["tên rỗng", hat({ name: "  " }), /name rỗng/],
+    ["tên quá dài", hat({ name: "x".repeat(41) }), /name dài quá/],
+    ["mô tả thừa khoảng trắng", hat({ desc: "hai  dấu cách" }), /desc thừa khoảng trắng/],
+    ["tên có chữ Hán", hat({ name: "Mũ 帽" }), /name có chữ Hán/],
+    ["mô tả có chữ Hán", hat({ desc: "Mũ 帽 thử." }), /desc có chữ Hán/],
+    ["for lạ", hat({ for: "khac" as never }), /for lạ/],
+    ["retired sai kiểu", hat({ retired: "yes" as never }), /retired phải là boolean/],
+    ["thiếu source", hat({ source: undefined as never }), /thiếu source/],
+    ["nguồn lạ", hat({ source: { kind: "mua_bang_tien_that" } as never }), /nguồn lạ/],
+    ["giá quá thấp", hat({ source: { kind: "shop", price: 1 } }), /shop\.price/],
+    ["giá quá cao", hat({ source: { kind: "shop", price: 1e9 } }), /shop\.price/],
+    ["giá lẻ", hat({ source: { kind: "shop", price: 10.5 } }), /shop\.price/],
+    ["Duyên 0", hat({ source: { kind: "duyen", cost: 0 } }), /duyen\.cost/],
+    ["thành tựu không có", hat({ source: { kind: "achievement", id: "khong_co" } }), /thành tựu/],
+    [
+      "thành tựu là khoá prototype",
+      hat({ source: { kind: "achievement", id: "constructor" } }),
+      /thành tựu/,
+    ],
+    ["nhiệm vụ không có", hat({ source: { kind: "quest", id: "khong_co" } }), /nhiệm vụ/],
+    ["nhiệm vụ là khoá prototype", hat({ source: { kind: "quest", id: "__proto__" } }), /nhiệm vụ/],
+    ["trùm không có", hat({ source: { kind: "boss", id: "khong_co" } }), /trùm/],
+    ["cấp tông quá thấp", hat({ source: { kind: "sect_level", level: 1 } }), /sect_level/],
+    ["cấp tông quá cao", hat({ source: { kind: "sect_level", level: 99 } }), /sect_level/],
+    ["nhãn sự kiện sai", hat({ source: { kind: "event", tag: "Le Hoi" } }), /event\.tag/],
+  ];
+  it.each(BAD)("bắt: %s", (_ten, d, re) => {
+    expect(errsOf(d).join("\n")).toMatch(re);
+  });
+
+  it("bắt id trùng và mã trùng trong CÙNG ô (nhưng cùng mã ở ô khác thì được)", () => {
+    expect(errsOf(hat({ id: "hat_a", code: 1 }), hat({ id: "hat_a", code: 2 })).join("\n")).toMatch(
+      /id trùng/,
+    );
+    expect(errsOf(hat({ id: "hat_a", code: 1 }), hat({ id: "hat_b", code: 1 })).join("\n")).toMatch(
+      /code 1 trùng trong ô hat/,
+    );
+    expect(
+      errsOf(hat({ id: "hat_a", code: 1 }), hat({ id: "cloak_a", slot: "cloak", code: 1 })),
+    ).toEqual([]);
+  });
+
+  it("mã của mục ĐÃ GỠ vẫn chiếm chỗ (không dùng lại)", () => {
+    expect(
+      errsOf(hat({ id: "hat_old", code: 1, retired: true }), hat({ id: "hat_new", code: 1 })).join(
+        "\n",
+      ),
+    ).toMatch(/không được dùng lại/);
+  });
+
+  it("mỗi giới phải có mặt và tóc khởi đầu chưa gỡ", () => {
+    expect(cosmeticViolations([])).toHaveLength(4); // nam + nữ x mặt + tóc
+    expect(cosmeticViolations([OK_HAIR]).join("\n")).toMatch(
+      /giới nam không có mục khởi đầu nào cho ô face/,
+    );
+    expect(cosmeticViolations([{ ...OK_FACE, retired: true }, OK_HAIR]).join("\n")).toMatch(
+      /ô face/,
+    );
+    expect(
+      cosmeticViolations([{ ...OK_FACE, source: { kind: "shop", price: 100 } }, OK_HAIR]).join(
+        "\n",
+      ),
+    ).toMatch(/ô face/);
+    // mặt riêng nam: nữ thiếu
+    const out = cosmeticViolations([{ ...OK_FACE, for: "nam" }, OK_HAIR]).join("\n");
+    expect(out).toMatch(/giới nu không có mục khởi đầu nào cho ô face/);
+    expect(out).not.toMatch(/giới nam không có mục khởi đầu nào cho ô face/);
+  });
+
+  it("không ném lỗi với mục không phải đối tượng", () => {
+    expect(() => cosmeticViolations([null as never, 5 as never, ...BASE])).not.toThrow();
+    expect(cosmeticViolations([null as never, ...BASE]).join("\n")).toMatch(/không phải đối tượng/);
+  });
+});

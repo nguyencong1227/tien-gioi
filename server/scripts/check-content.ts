@@ -25,6 +25,7 @@ import {
   achievementViolations,
   ambushViolations,
   bossViolations,
+  cosmeticViolations,
   itemSourceViolations,
   MAPS,
   portalLinkViolations,
@@ -94,6 +95,12 @@ export const CHECKS: readonly Check[] = [
     name: "thành tựu (ACHIEVEMENTS)",
     file: "shared/src/social.ts",
     run: () => achievementViolations(),
+  },
+  {
+    func: "cosmeticViolations",
+    name: "ngoại trang (COSMETICS)",
+    file: "shared/src/cosmetic-violations.ts",
+    run: () => cosmeticViolations(),
   },
   {
     func: "titleViolations",

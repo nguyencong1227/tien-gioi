@@ -25,8 +25,9 @@ Mỗi hàm trả danh sách chuỗi lỗi; in kèm tên nhóm + tệp nguồn. T
 | Trùm thế giới (lịch) | `WORLD_BOSS_SCHEDULE` | `worldBossViolations` | `shared/src/social.ts` |
 | Thành tựu | `ACHIEVEMENTS` | `achievementViolations` | `shared/src/social.ts` |
 | Danh hiệu | `TITLES` | `titleViolations` | `shared/src/social.ts` |
+| Ngoại trang | `COSMETICS` | `cosmeticViolations` | `shared/src/cosmetic-violations.ts` |
 
-**Dữ liệu game hiện tại qua sạch** cả 10 bộ kiểm (chạy 2026-11-23). Thời gian < 5 giây.
+**Dữ liệu game hiện tại qua sạch** cả 11 bộ kiểm (chạy 2026-12-14; bộ thứ 11 là ngoại trang, mục 81). Thời gian < 5 giây.
 
 ### 1b. Kiểm CHÉO nguồn vật phẩm (Phần 2 — đã làm)
 
