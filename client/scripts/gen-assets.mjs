@@ -6272,7 +6272,7 @@ function caySheet(ids, k = 6) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // Icon vật phẩm TỰ LÀM (#1828, 2D-4): MẪU phong cách, bốn icon 24x24 (một viên đan + bộ trang bị I: kiếm, phù, áo). Cùng cỡ, cùng bóng đổ dưới chân với `drawItemIcon`;
-// khác ở: khối có ba tông (sáng từ trên-trái), viền tối 1 px tách khỏi nền ô túi lẫn nền cỏ, chi tiết đúng lời mô tả vật phẩm. CHƯA thay hình thật: chỉ là phương án T ở trang duyệt.
+// khác ở: khối có ba tông (sáng từ trên-trái), viền tối 1 px tách khỏi nền ô túi lẫn nền cỏ, chi tiết đúng lời mô tả vật phẩm. ĐÃ thay hình thật từ 14/12/2026 (người dùng duyệt cả bộ, QUYET_DINH_M3 mục 81): `buildAtlas` gọi `drawItemIconTuLam`; `drawItemIcon` còn lại làm khối gốc + hình "hiện tại" ở trang duyệt.
 const VAT_PHAM_TU_LAM = {
   hoi_huyet_dan: {
     ma: "VP-001",
@@ -12846,8 +12846,10 @@ function buildAtlas() {
     "phu_moc_kimlan",
     "phu_tho_tocphong",
   ];
+  // Người dùng đã DUYỆT toàn bộ icon tự làm (QUYET_DINH_M3 mục 81, 14/12/2026; `DUYET_DO_HOA.json` VP-001..236 = T): atlas + `items/` dùng bản tự làm.
+  // `drawItemIconTuLam` trả bản cũ cho id chưa có trong `VAT_PHAM_TU_LAM`, nên icon mới thêm sau này vẫn hiện (bằng nét cũ) tới khi có bản tự làm.
   for (const id of itemIds) {
-    const icon = drawItemIcon(id);
+    const icon = drawItemIconTuLam(id);
     push(`item-${id}`, icon);
     fs.writeFileSync(path.join(ITEMS_DIR, `${id}.png`), icon.toPNG());
   }

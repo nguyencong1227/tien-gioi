@@ -66,19 +66,21 @@ describe("icon Hóa Thần có hình RIÊNG (không còn khuôn chung đổi mà
 
   it("dấu hiệu nhận biết từng món: đao cong răng cưa + chuôi vàng, áo lông sói + trăng vàng, phù mặt sói, hài tàn ảnh + vân huyết, đốt xương ngà vân lam, nanh ngà chân khía", () => {
     const k = icon("kiem_nanh_nguyet");
-    expect(count(k, 0xc4cfe0), "lưỡi bạc").toBeGreaterThanOrEqual(18);
-    expect(count(k, 0x6a7a92), "viền + răng cưa").toBeGreaterThanOrEqual(20);
+    expect(count(k, 0xdfe6f2), "lưỡi bạc").toBeGreaterThanOrEqual(18);
+    expect(count(k, 0x1a2230), "viền + răng cưa").toBeGreaterThanOrEqual(40);
     expect(count(k, 0xe8c25a), "chuôi vàng").toBeGreaterThanOrEqual(5);
     const b = icon("bao_huyet_nguyet");
     expect(count(b, 0xdfe3e8), "cổ lông sói").toBeGreaterThanOrEqual(10);
     expect(count(b, 0xffd966), "trăng khuyết vàng").toBeGreaterThanOrEqual(18);
     expect(count(b, 0xb8923f), "viền cung trăng").toBeGreaterThanOrEqual(8);
     const f = icon("phu_hon_thien_lang");
-    expect(count(f, 0xeaf6f2), "đầu sói trắng").toBeGreaterThanOrEqual(60);
-    expect(count(f, 0x2a5a50), "mắt sói").toBeGreaterThanOrEqual(6);
+    expect(count(f, 0xeaf6f2), "mặt sói trắng").toBeGreaterThanOrEqual(25);
+    expect(count(f, 0x1f4a44), "mắt xếch + mũi sói").toBeGreaterThanOrEqual(5);
     const g = icon("huyet_anh_ngoa");
     expect(count(g, 0xff6a78), "vân huyết").toBeGreaterThanOrEqual(3);
-    expect(semi(g), "tàn ảnh mờ").toBeGreaterThanOrEqual(70);
+    // bản tự làm (mục 81): tàn ảnh là ba VỆT ĐẶC sau gót thay quầng bán trong suốt (chỉ còn bóng đổ dưới chân là bán trong suốt)
+    expect(count(g, 0x68242d), "vệt tàn ảnh").toBeGreaterThanOrEqual(15);
+    expect(semi(g), "chỉ còn bóng đổ").toBeLessThanOrEqual(40);
     const c = icon("cot_lang_vuong");
     expect(count(c, 0xe8dcc0), "ngà xương").toBeGreaterThanOrEqual(25);
     expect(count(c, 0x4fa890), "vân khắc lam").toBeGreaterThanOrEqual(8);
@@ -89,7 +91,7 @@ describe("icon Hóa Thần có hình RIÊNG (không còn khuôn chung đổi mà
 
   it("các món cùng bảng màu KHÔNG bị đổi hình: Kiếm Hàn Vũ vẫn là khuôn kiếm thẳng có nhũ băng, phù nghề nhỏ vẫn là dải giấy vàng, Hộ phù cũ vẫn là phù ngọc", () => {
     // khuôn kiếm chung vẽ lưỡi THẲNG chéo: không có răng cưa bạc đậm của Kiếm Nanh Nguyệt
-    expect(count(icon("han_vu_kiem"), 0x6a7a92)).toBe(0);
+    expect(count(icon("han_vu_kiem"), 0x1a2230)).toBe(0);
     expect(count(icon("han_vu_kiem"), 0xcfeeff), "nhũ băng").toBeGreaterThan(0);
     // phù nghề nhỏ (`phu_*`): KHÔNG có đầu sói trắng
     expect(count(icon("phu_hoa_dan"), 0xeaf6f2)).toBe(0);
