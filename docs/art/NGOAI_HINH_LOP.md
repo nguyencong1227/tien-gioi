@@ -1,0 +1,82 @@
+# Nhân vật theo LỚP: quy ước hình (mẫu L0, #1996)
+
+> Hợp đồng giữa hình (Dev I) và bộ ghép của client (Dev B, L2). Thiết kế tổng: `docs/THIET_KE_NGOAI_HINH.md` (mục 3, 4, 7). Quyết định: QUYET_DINH_M3 mục 81.
+> Mọi thứ ở đây sinh bằng mã, tất định: `node client/scripts/avatar/gen-avatar.mjs` (test `client/scripts/avatar/avatar.test.ts` đỏ nếu tệp trong repo lệch bản sinh).
+> **Trạng thái: MẪU chờ người dùng chốt cỡ khung + phong cách** (thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52). Chưa có gì vào `client/public/`.
+
+## 1. Tệp
+
+`docs/art/ngoai-hinh/l0/<48x64|40x52>/`:
+
+| Tệp | Lưới | Ghi chú |
+| --- | --- | --- |
+| `body-<nam\|nu>.png` | 15 cột x 3 hàng khung | thân trần theo dải DA + đồ lót trắng cố định |
+| `boots-1-<giới>.png` | như trên | hài |
+| `outfit-dao_bao-<giới>.png` | như trên | y phục (đạo bào cổ chéo) |
+| `hair-1-back.png` | 2 cột (tư thế lay 0 / 1) x 3 hàng Ô ĐẦU | phần tóc sau |
+| `hair-1-front.png`, `face-1.png` | 1 cột x 3 hàng ô đầu | mái + búi + trâm; mắt, mày, miệng |
+| `weapon-1.png` | 8 ô vuông | kiếm ở 8 góc (0 = chỉ sang phải, mỗi bước 45 độ theo chiều kim đồng hồ), chuôi ở tâm ô |
+| `anchors.json` | | bảng neo (mục 3) |
+
+- **Cột** của lưới khung: `idle` 0-3, `walk` 4-9, `slash` 10-14. **Hàng**: `down`, `right`, `up`.
+- **Hướng `left` = lật ngang CẢ KHUNG đã ghép của `right`** (kể cả kiếm đổi tay). Lớp nào lệch trái-phải theo thiết kế (`asym`) mới vẽ riêng hàng `left`; mẫu L0 chưa có lớp nào như vậy.
+- Lớp THÂN (`body`, `boots`, `outfit`) riêng mỗi giới; lớp ĐẦU (tóc, mặt) và vũ khí dùng CHUNG hai giới.
+
+## 2. Quy ước nhuộm
+
+Mỗi điểm ảnh của lớp là **hoặc trong suốt hẳn, hoặc đặc hẳn (alpha 255)** và mang ĐÚNG một trong các màu quy ước dưới đây: **không màu lẻ, không khử răng cưa, không bán trong suốt**. Bộ ghép thay màu bằng so khớp CHÍNH XÁC (không theo khoảng cách màu).
+
+Mỗi dải có **bốn sắc**: sáng, gốc, tối, và **mực viền** (viền nằm TRONG hình của từng lớp, cùng dải với vùng nó viền):
+
+| Dải | Sáng | Gốc | Tối | Mực | Thay bằng |
+| --- | --- | --- | --- | --- | --- |
+| chính | `#f0a0c8` | `#d0508c` | `#902060` | `#501038` | `dyeA` của lớp (màu áo / màu hài) |
+| phụ | `#a0f0e0` | `#40c8b0` | `#208070` | `#104038` | `dyeB` của lớp (viền, cổ, đai, dải buộc tóc) |
+| da | `#ffe0c0` | `#f0b890` | `#c88860` | `#704030` | `SKIN_TONES[skin]` |
+| tóc | `#8088a0` | `#505870` | `#303448` | `#181a28` | `HAIR_COLORS[hairColor]` (mày và mi mắt cũng dùng dải này) |
+| mắt | `#90c0ff` | `#4080e0` | `#204890` | `#102040` | `EYE_COLORS[eyeColor]` |
+
+Dải CỐ ĐỊNH (giữ nguyên khi ghép): thép `#f4f8ff #c2ccdc #8490a8 #2c3446`, trắng `#ffffff #e6e8ee #b8bcc8 #5a5e6c`, vàng `#ffe9a0 #e8b84a #a87820 #4a3210`, chuôi `#9a6a48 #6e4630 #482c1e #24140c`, môi `#e08078 #c0605a #904040 #602828`.
+
+**Dải của một màu nhuộm** sinh từ MỘT màu gốc `c` (`rampOf` ở `client/scripts/avatar/compose.mjs`; bản đồ màu `DYE_PALETTE` chỉ cần lưu màu gốc):
+
+- sáng = trộn `c` với `#fff8e8` 42 %; gốc = `c`; tối = trộn `c` với `#1a1830` 34 %; mực = trộn `c` với `#0c0a1c` 72 % (làm tròn từng kênh).
+
+Lớp nào dùng dải nào: xem bảng `allowed` trong `avatar.test.ts` (thân: da + trắng; hài: chính + phụ; y phục: chính + phụ + trắng; tóc: tóc + phụ + vàng; mặt: tóc + mắt + trắng + môi; kiếm: thép + vàng + chuôi).
+
+## 3. Bảng neo (`anchors.json`)
+
+Dùng CHUNG cho hai giới (khớp vai `shJX` trùng nhau; chỉ bề rộng thân khác). Trường:
+
+- `cot` `{idle: 0, walk: 4, slash: 10}`: cột ĐẦU của mỗi trạng thái trong lưới khung. **Trạng thái mới (L4) chỉ nối thêm cột ở cuối hoặc ở tệp riêng, không dời cột cũ**; bộ ghép đọc `cot`, không suy từ thứ tự của bảng hoạt ảnh.
+- **`phien_ban`** tăng khi đổi bảng màu quy ước, hằng của `rampOf` (`#fff8e8` 42 %, `#1a1830` 34 %, `#0c0a1c` 72 %) hay nghĩa của một trường neo.
+- `khung` `[rộng, cao]`; `neo_chan` `[x, y]`: điểm chân giữa-đáy (đế bàn chân thấp nhất luôn ở hàng `y - 1`: "khoá đất").
+- `o_dau` `{rong, cao, tam}`: cỡ ô đầu và vị trí TÂM ĐẦU trong ô. Đặt ô đầu sao cho `tam` trùng `head` của khung.
+- `o_vu_khi` `{canh, tam, so_goc}`: ô kiếm vuông, chuôi ở `tam`. Đặt sao cho `tam` trùng `weapon.x, weapon.y`.
+- `thu_tu_lop`: thứ tự vẽ dưới -> trên THEO HƯỚNG. **Hướng `up`: `hairBack` vẽ TRÊN y phục** (tóc phủ lưng); hai hướng kia `hairBack` ở dưới thân.
+- `khung_hinh[hướng][hoạt ảnh][i]`: `head`, `hairPose` (cột của `hair-1-back.png`), `handR`, `handL`, `footR`, `footL`, `weapon {x, y, ang, z}`; `weapon.z = "front"` thì kiếm vẽ TRÊN mọi lớp, `"back"` thì DƯỚI mọi lớp.
+
+## 4. Hai điều bộ ghép cần biết
+
+1. **Lớp y phục đã KHOÉT sẵn** chỗ bàn tay / đầu ở gần người xem hơn vải (vd bàn tay buông trước vạt áo): chỉ cần chồng lớp theo `thu_tu_lop`, không cần mặt nạ. Hệ quả: y phục vẽ theo ĐÚNG lưới khung của thân (không dùng lại cho bộ khung khác).
+2. **Tóc, mặt, mũ, phụ kiện, vũ khí KHÔNG vẽ theo từng khung**: vẽ theo hướng (+ tư thế lay) rồi đặt theo neo. Kiểu tóc mới = 3 hướng x 2 tư thế.
+
+## 5. Thêm y phục bằng dữ liệu
+
+Y phục là một bảng số trong `OUTFITS` (`compose.mjs`), `outfitLayer` (`layers.mjs`) tự dựng đủ khung, hai giới, hai cỡ:
+
+```js
+dao_bao: {
+  collar: "cheo", belt: true, hem: true, cuff: true,
+  nam: { sleeve: { len: 0.72, flare: 1.5 }, skirt: { len: 1.62, flare: 1.4 } },
+  nu:  { sleeve: { len: 0.8,  flare: 2 },   skirt: { len: 1.82, flare: 2.2 } },
+}
+```
+
+`sleeve.len` 0..1 = phần cẳng tay được che, `flare` = độ loe cổ tay (px ở khung 48); `skirt.len` 0..2 = vạt dài tới đâu (1 = gối, 2 = cổ chân), `flare` = độ xoè. Hoạ tiết theo tên áo (`ROBE_PATTERN`, thiết kế mục 4.3) là việc của L3.
+
+## 6. Giới hạn của mẫu L0
+
+- Một kiểu tóc dùng cho cả hai giới nên hai mẫu chỉ khác thân, áo và màu; mặt nhìn ngang còn đơn giản.
+- Kiếm ngắn (13 / 10,5 px) và đòn chém lùi người để mọi khung nằm trong khung hình; muốn kiếm dài hơn thì bộ ghép phải cho lớp vũ khí tràn khung.
+- Chưa có: chạy, niệm chiêu, bị đánh, ngã, đả toạ (L4); da / tóc / mắt nhiều màu, mũ, áo choàng, phụ kiện (L3).

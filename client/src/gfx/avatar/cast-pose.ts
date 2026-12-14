@@ -3,13 +3,10 @@
  *
  * Năm tư thế (`thrust` kiếm chỉ / đâm, `sweep` vung ngang, `raise` giơ tay phóng, `slam` dậm đập, `channel` kết ấn / thủ thế) được chọn Ở CLIENT
  * từ `SkillDef.shape` + `element`: KHÔNG đổi `SkillDef` hay `shared/`, nên chiêu mới của D / E tự có tư thế. Chiêu nào cần khác thì thêm
- * một dòng vào `SKILL_POSE_OVERRIDE` (khoá = id chiêu). Hàm THUẦN, test không cần Phaser; tên hoạt ảnh `cast_<tư thế>` do bảng hoạt ảnh
- * (`shared/src/avatar-anim.ts`, L1a) và bộ ghép lớp (L2) lo.
+ * một dòng vào `SKILL_POSE_OVERRIDE` (khoá = id chiêu). Hàm THUẦN, test không cần Phaser; danh sách tư thế `CAST_POSES` / kiểu `CastPose` và tên hoạt ảnh
+ * `cast_<tư thế>` (`castStateOf`) nằm MỘT nơi ở `shared/src/avatar-anim.ts` (L1a); bộ ghép lớp (L2) lo phần vẽ.
  */
-import type { Element, SkillShape } from "@tien-gioi/shared";
-
-export const CAST_POSES = ["thrust", "sweep", "raise", "slam", "channel"] as const;
-export type CastPose = (typeof CAST_POSES)[number];
+import type { CastPose, Element, SkillShape } from "@tien-gioi/shared";
 
 /**
  * Tư thế theo HÌNH chiêu. `Record<SkillShape, ...>` buộc trình biên dịch báo lỗi khi `shared/` thêm hình mới mà bảng này chưa có dòng.
