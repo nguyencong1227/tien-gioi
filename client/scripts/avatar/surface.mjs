@@ -109,3 +109,53 @@ export class Surface {
     ]);
   }
 }
+
+/** Giải mã PNG RGBA 8 bit không xen kẽ (đủ cho atlas của repo). */
+export function decodePNG(buf) {
+  let o = 8;
+  const idat = [];
+  let w = 0;
+  let h = 0;
+  while (o < buf.length) {
+    const len = buf.readUInt32BE(o);
+    const type = buf.toString("ascii", o + 4, o + 8);
+    if (type === "IHDR") {
+      w = buf.readUInt32BE(o + 8);
+      h = buf.readUInt32BE(o + 12);
+      if (buf[o + 16] !== 8 || buf[o + 17] !== 6 || buf[o + 20] !== 0)
+        throw new Error("decodePNG: chỉ nhận RGBA 8 bit không xen kẽ");
+    } else if (type === "IDAT") idat.push(buf.subarray(o + 8, o + 8 + len));
+    o += 12 + len;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const out = new Surface(w, h);
+  const bpl = w * 4;
+  const paeth = (a, b, c) => {
+    const p = a + b - c;
+    const pa = Math.abs(p - a);
+    const pb = Math.abs(p - b);
+    const pc = Math.abs(p - c);
+    return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+  };
+  for (let y = 0; y < h; y++) {
+    const ft = raw[y * (bpl + 1)];
+    for (let i = 0; i < bpl; i++) {
+      const x = raw[y * (bpl + 1) + 1 + i];
+      const a = i >= 4 ? out.data[y * bpl + i - 4] : 0;
+      const b = y ? out.data[(y - 1) * bpl + i] : 0;
+      const c = y && i >= 4 ? out.data[(y - 1) * bpl + i - 4] : 0;
+      const v =
+        ft === 0
+          ? x
+          : ft === 1
+            ? x + a
+            : ft === 2
+              ? x + b
+              : ft === 3
+                ? x + ((a + b) >> 1)
+                : x + paeth(a, b, c);
+      out.data[y * bpl + i] = v & 255;
+    }
+  }
+  return out;
+}

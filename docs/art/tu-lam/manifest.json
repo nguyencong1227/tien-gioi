@@ -13,7 +13,10 @@
           "ten": "tự làm v1",
           "anh": "BUI-01/T.png",
           "chu_thich": "ô bụi 16x16: bụi lá điểm hoa; ba cụm lá ba tông, viền màu lá sẫm",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -31,7 +34,10 @@
           "ten": "tự làm v1",
           "anh": "BUI-02/T.png",
           "chu_thich": "ô bụi 16x16: bụi lá úa; ba cụm lá ba tông, viền màu lá sẫm",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -49,7 +55,10 @@
           "ten": "tự làm v1",
           "anh": "BUI-03/T.png",
           "chu_thich": "ô bụi 16x16: bụi lá đầm lầy; ba cụm lá ba tông, viền màu lá sẫm",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -67,7 +76,10 @@
           "ten": "tự làm v1",
           "anh": "BUI-04/T.png",
           "chu_thich": "ô bụi 16x16: bụi đọng tuyết; ba cụm lá ba tông, viền màu lá sẫm",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -85,7 +97,10 @@
           "ten": "tự làm v1",
           "anh": "BUI-05/T.png",
           "chu_thich": "ô bụi 16x16: bụi lá úa vàng; ba cụm lá ba tông, viền màu lá sẫm",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -103,7 +118,10 @@
           "ten": "tự làm v1",
           "anh": "BUI-06/T.png",
           "chu_thich": "ô bụi 16x16: bụi lá đỏ sẫm; ba cụm lá ba tông, viền màu lá sẫm",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -121,7 +139,10 @@
           "ten": "tự làm v1",
           "anh": "BUI-07/T.png",
           "chu_thich": "ô bụi 16x16: bụi tảo lục xám; ba cụm lá ba tông, viền màu lá sẫm",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -139,7 +160,10 @@
           "ten": "tự làm v1",
           "anh": "BUI-08/T.png",
           "chu_thich": "ô bụi 16x16: bụi gai khô; ba cụm lá ba tông, viền màu lá sẫm",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -157,7 +181,10 @@
           "ten": "tự làm v1",
           "anh": "BUI-09/T.png",
           "chu_thich": "ô bụi 16x16: bụi thép xám; ba cụm lá ba tông, viền màu lá sẫm",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -175,7 +202,10 @@
           "ten": "tự làm v1",
           "anh": "BUI-10/T.png",
           "chu_thich": "ô bụi 16x16: bụi băng đọng tuyết; ba cụm lá ba tông, viền màu lá sẫm",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -193,7 +223,10 @@
           "ten": "tự làm v1",
           "anh": "CAY-01/T.png",
           "chu_thich": "cây nhỏ 32x32 neo ở gốc: thân nối liền tán, tán tròn xanh tươi điểm hoa đào; ba tông, viền tối",
-          "co_goc": [32, 32],
+          "co_goc": [
+            32,
+            32
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -211,7 +244,10 @@
           "ten": "tự làm v1",
           "anh": "CAY-02/T.png",
           "chu_thich": "cây nhỏ 32x32 neo ở gốc: thân nối liền tán, tán tròn lá úa sẫm; ba tông, viền tối",
-          "co_goc": [32, 32],
+          "co_goc": [
+            32,
+            32
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -229,7 +265,10 @@
           "ten": "tự làm v1",
           "anh": "CAY-03/T.png",
           "chu_thich": "cây nhỏ 32x32 neo ở gốc: thân nối liền tán, tán tròn lục xám, rêu rủ dưới tán; ba tông, viền tối",
-          "co_goc": [32, 32],
+          "co_goc": [
+            32,
+            32
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -247,7 +286,10 @@
           "ten": "tự làm v1",
           "anh": "CAY-04/T.png",
           "chu_thich": "cây nhỏ 32x32 neo ở gốc: thân nối liền tán, tùng ba tầng phủ tuyết; ba tông, viền tối",
-          "co_goc": [32, 32],
+          "co_goc": [
+            32,
+            32
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -265,7 +307,10 @@
           "ten": "tự làm v1",
           "anh": "CAY-05/T.png",
           "chu_thich": "cây nhỏ 32x32 neo ở gốc: thân nối liền tán, tán tròn lá úa vàng lốm đốm tuyết; ba tông, viền tối",
-          "co_goc": [32, 32],
+          "co_goc": [
+            32,
+            32
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -283,7 +328,10 @@
           "ten": "tự làm v1",
           "anh": "CAY-06/T.png",
           "chu_thich": "cây nhỏ 32x32 neo ở gốc: thân nối liền tán, tán tròn lá đỏ huyết sẫm; ba tông, viền tối",
-          "co_goc": [32, 32],
+          "co_goc": [
+            32,
+            32
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -301,7 +349,10 @@
           "ten": "tự làm v1",
           "anh": "CAY-07/T.png",
           "chu_thich": "cây nhỏ 32x32 neo ở gốc: thân nối liền tán, tán tròn lục xám sẫm, tảo rủ dưới tán; ba tông, viền tối",
-          "co_goc": [32, 32],
+          "co_goc": [
+            32,
+            32
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -319,7 +370,10 @@
           "ten": "tự làm v1",
           "anh": "CAY-08/T.png",
           "chu_thich": "cây nhỏ 32x32 neo ở gốc: cây gai sa mạc thân trần, tán DẸT như cái ô, lá khô; ba tông, viền tối",
-          "co_goc": [32, 32],
+          "co_goc": [
+            32,
+            32
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -337,7 +391,10 @@
           "ten": "tự làm v1",
           "anh": "CAY-09/T.png",
           "chu_thich": "cây nhỏ 32x32 neo ở gốc: ô cây là THANH KIẾM LỚN cắm xuống đất tro (rừng kiếm), lưỡi thép nửa sáng nửa tối; ba tông, viền tối",
-          "co_goc": [32, 32],
+          "co_goc": [
+            32,
+            32
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -355,7 +412,10 @@
           "ten": "tự làm v1",
           "anh": "CAY-10/T.png",
           "chu_thich": "cây nhỏ 32x32 neo ở gốc: thân nối liền tán, tùng băng lam tím phủ tuyết điểm hào quang vàng; ba tông, viền tối",
-          "co_goc": [32, 32],
+          "co_goc": [
+            32,
+            32
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -373,7 +433,10 @@
           "ten": "tự làm v1",
           "anh": "DA-01/T.png",
           "chu_thich": "ô đá 16x16: đá ngà phủ rêu; ba tông, khe nứt, viền tối",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -391,7 +454,10 @@
           "ten": "tự làm v1",
           "anh": "DA-02/T.png",
           "chu_thich": "ô đá 16x16: đá xám nâu phủ rêu úa; ba tông, khe nứt, viền tối",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -409,7 +475,10 @@
           "ten": "tự làm v1",
           "anh": "DA-03/T.png",
           "chu_thich": "ô đá 16x16: đá xám lục phủ rêu; ba tông, khe nứt, viền tối",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -427,7 +496,10 @@
           "ten": "tự làm v1",
           "anh": "DA-04/T.png",
           "chu_thich": "ô đá 16x16: đá băng phủ tuyết; ba tông, khe nứt, viền tối",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -445,7 +517,10 @@
           "ten": "tự làm v1",
           "anh": "DA-05/T.png",
           "chu_thich": "ô đá 16x16: đá xám phủ rêu úa; ba tông, khe nứt, viền tối",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -463,7 +538,10 @@
           "ten": "tự làm v1",
           "anh": "DA-06/T.png",
           "chu_thich": "ô đá 16x16: đá đỏ gạch; ba tông, khe nứt, viền tối",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -481,7 +559,10 @@
           "ten": "tự làm v1",
           "anh": "DA-07/T.png",
           "chu_thich": "ô đá 16x16: đá rêu lục xám; ba tông, khe nứt, viền tối",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -499,7 +580,10 @@
           "ten": "tự làm v1",
           "anh": "DA-08/T.png",
           "chu_thich": "ô đá 16x16: sa thạch vàng nâu; ba tông, khe nứt, viền tối",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -517,7 +601,10 @@
           "ten": "tự làm v1",
           "anh": "DA-09/T.png",
           "chu_thich": "ô đá 16x16: phiến thép xám phủ tro; ba tông, khe nứt, viền tối",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -535,7 +622,10 @@
           "ten": "tự làm v1",
           "anh": "DA-10/T.png",
           "chu_thich": "ô đá 16x16: phiến băng sắt phủ tuyết; ba tông, khe nứt, viền tối",
-          "co_goc": [16, 16],
+          "co_goc": [
+            16,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -553,7 +643,10 @@
           "ten": "tự làm v1",
           "anh": "DH-01/T.png",
           "chu_thich": "cảnh thử 14x9 ô: 47 ô mỗi loại sinh từ mặt nạ ghép góc (thay đúng từng ô): mép bo tròn bám lưới, đá lát là gạch so le có mạch vữa, nước viền bọt + gợn sóng, cát có hạt, cỏ có khóm xoè",
-          "co_goc": [224, 144],
+          "co_goc": [
+            224,
+            144
+          ],
           "so_khung": 1,
           "ngay": "2026-12-06"
         }
@@ -571,7 +664,10 @@
           "ten": "tự làm v1",
           "anh": "HAT-01/T.png",
           "chu_thich": "bốn khung 32x32 nét cứng (lưới ô 2 px, ba nấc trong); khói + cánh hoa giữ bản mềm. Thử trong game: mở game với ?fx=tulam ở cuối địa chỉ (mặc định tắt)",
-          "co_goc": [128, 32],
+          "co_goc": [
+            128,
+            32
+          ],
           "so_khung": 1,
           "ngay": "2026-12-06"
         }
@@ -589,7 +685,10 @@
           "ten": "tự làm v1",
           "anh": "KK-01/T.png",
           "chu_thich": "khung 48x16 cùng chiều bay: lưỡi trăng khuyết dẫn đầu mép trắng, thân khí thu nhọn ba nấc sáng, đuôi tan ô so le, hai vệt gió đứt quãng; trong game được cộng sáng + nhuộm màu vũ khí",
-          "co_goc": [48, 16],
+          "co_goc": [
+            48,
+            16
+          ],
           "so_khung": 1,
           "ngay": "2026-12-06"
         }
@@ -602,7 +701,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-01/T.png",
           "chu_thich": "lão trưởng trấn 36x42: áo khoác nâu nẹp vàng lộ áo trong, gấu áo lượn, đai có vòng ngọc bội, tóc búi + mày + râu bạc dài, chống trượng gỗ đầu ngọc; viền tối, ba tông (cùng phong cách NV-01)",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -615,7 +717,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-02/T.png",
           "chu_thich": "lão dược sư (lão ÔNG) 36x42: áo lục viền lục nhạt, mũ thầy thuốc, mày + râu bạc ngắn, dây túi thuốc đeo chéo, tay trái cầm nhánh linh thảo, tay phải xách hồ lô đan dược nút đỏ; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -628,7 +733,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-03/T.png",
           "chu_thich": "thợ rèn tráng niên 36x42: da rám, tóc đen búi buộc khăn trán, không râu, áo đỏ gạch xắn tay, tạp dề da sẫm có yếm, tay phải cầm búa sắt đầu thép; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -641,7 +749,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-04/T.png",
           "chu_thich": "bảng cáo thị 36x42: hai cột gỗ có mặt sáng / tối + đá kê chân, khung gỗ ba tông, mái ngói có hàng ngói + nẹp vàng + đầu mái cong, ba tờ giấy có nét mực + ấn đỏ (một tờ cũ ngả vàng), tua đỏ; viền tối",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-06"
         }
@@ -654,7 +765,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-05/T.png",
           "chu_thich": "lái buôn 36x42: áo tím viền vàng, mũ quả dưa khuy vàng, ria mép, khung gùi gỗ sau lưng chất cuộn vải đỏ + hòm hàng + bầu nước, tay phải cầm xâu tiền; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -667,7 +781,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-06/T.png",
           "chu_thich": "trạm úy 36x42: da rám, mũ da nẹp thép, râu ngắn, áo ô-liu có giáp da ngực đinh tán + cầu vai, tay phải chống giáo dài đầu thép tua đỏ; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -680,7 +797,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-07/T.png",
           "chu_thich": "trạm trưởng Vọng Sương 36x42: lão nho sinh áo lam xám, khăn nho sinh sẫm có đai và dải lam buông bên trái, râu bạc ngắn, ngọc phù, tay phải chống gậy treo đèn lồng; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -693,7 +813,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-08/T.png",
           "chu_thich": "lái buôn Vọng Sương 36x42: nón lá rộng vành, tóc râu hoa râm ngắn, áo tím xám viền vàng, khung gùi gỗ sau lưng chất cuộn vải + hòm hàng, tay phải cầm xâu tiền; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -706,7 +829,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-09/T.png",
           "chu_thich": "thợ rèn Vọng Sương 36x42: da sạm, khăn đỏ trùm đầu thắt nút bên trái, râu nâu ngắn, áo đỏ đất xắn tay, tạp dề da đen, tay phải cầm búa sắt; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -719,7 +845,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-10/T.png",
           "chu_thich": "trạm trưởng Hàn Vân 36x42: áo lam băng, mũ lông xanh thẫm viền lông trắng có chỏm, râu bạc ngắn, ngọc phù, tay phải chống gậy treo đèn lồng; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -732,7 +861,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-11/T.png",
           "chu_thich": "lái buôn Hàn Vân 36x42: mũ da nâu che tai viền lông ngà, mặt nhẵn, áo lam xám viền vàng, khung gùi gỗ sau lưng chất cuộn vải + hòm hàng, tay phải cầm xâu tiền; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -745,7 +877,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-12/T.png",
           "chu_thich": "thợ rèn Hàn Vân 36x42: khăn choàng lam trùm đầu phủ hai vai, râu xám ngắn, áo màu mận xắn tay, tạp dề xám thép, tay phải cầm búa sắt; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -758,7 +893,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-13/T.png",
           "chu_thich": "thủ môn bí cảnh 36x42: lão nhân áo lam trùm mũ áo nhọn, râu bạc dài, ngọc phù lam trước ngực, tay phải chống gậy cong treo đèn lồng vàng có quầng sáng và tua đỏ; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -771,7 +909,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-14/T.png",
           "chu_thich": "lão đan sư 36x42: áo vàng đất viền ngà, tóc bạc búi đội kim quan nhỏ, râu bạc chẻ đôi, tay trái cầm quạt lá, lò đan ba chân đai vàng đang cháy đặt bên phải; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -784,7 +925,10 @@
           "ten": "tự làm v1",
           "anh": "NPC-15/T.png",
           "chu_thich": "lão phù sư 36x42: áo tím viền tím nhạt, mũ cao sẫm đính ngọc, ria rủ + chòm râu dê bạc, tay phải giơ dải phù vàng có nét chu sa đỏ, tay trái cầm bút lông; cùng phong cách NPC-01",
-          "co_goc": [36, 42],
+          "co_goc": [
+            36,
+            42
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -797,7 +941,10 @@
           "ten": "tự làm v1",
           "anh": "NV-01/T.png",
           "chu_thich": "tu sĩ nam 32x40: áo có vai và vạt, ba tông, viền tối, mặt có mắt, tóc búi + trâm; dải 8 khung = đi xuống 4 + đi phải 4 (đủ bốn hướng, chém, nhuộm 12 áo: docs/screenshots/tu-lam)",
-          "co_goc": [32, 40],
+          "co_goc": [
+            32,
+            40
+          ],
           "so_khung": 8,
           "ngay": "2026-12-05"
         }
@@ -810,7 +957,10 @@
           "ten": "tự làm v1",
           "anh": "NV-02/T.png",
           "chu_thich": "nữ tu chibi 32x40 BỐN hướng (cùng bộ khung với nam; thân đang dùng là 32x52 chỉ nhìn ngang): tóc dài buông, hoa cài + dải lụa hồng; dải 8 khung = đi xuống 4 + đi phải 4",
-          "co_goc": [32, 40],
+          "co_goc": [
+            32,
+            40
+          ],
           "so_khung": 8,
           "ngay": "2026-12-05"
         }
@@ -823,7 +973,10 @@
           "ten": "tự làm v1",
           "anh": "Q-01/T.png",
           "chu_thich": "thỏ trắng ngà, tai dài lòng hồng, mắt hồng ngọc, đuôi bông, đốm linh quang trên trán, viền tối; hai nhịp: ngồi thu mình và bật nhảy",
-          "co_goc": [32, 32],
+          "co_goc": [
+            32,
+            32
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -836,7 +989,10 @@
           "ten": "tự làm v1",
           "anh": "Q-02/T.png",
           "chu_thich": "sói xám lam, lưng sẫm bụng sáng, bờm gáy dựng, viền tối; hai nhịp đi",
-          "co_goc": [40, 40],
+          "co_goc": [
+            40,
+            40
+          ],
           "so_khung": 2,
           "ngay": "2026-12-03"
         }
@@ -849,7 +1005,10 @@
           "ten": "tự làm v1",
           "anh": "Q-03/T.png",
           "chu_thich": "hổ đen vằn vàng kim, vai u, đuôi cong có khoang, mắt hoàng kim; hai nhịp đi",
-          "co_goc": [48, 48],
+          "co_goc": [
+            48,
+            48
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -862,7 +1021,10 @@
           "ten": "tự làm v1",
           "anh": "Q-04/T.png",
           "chu_thich": "hồ ly sương màu băng nhạt, thân thon, hai đuôi bông chóp sáng, tai lớn lòng hồng, mắt lục lam, đốm sương trên trán, làn sương quanh chân, viền tối; hai nhịp đi",
-          "co_goc": [40, 40],
+          "co_goc": [
+            40,
+            40
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -875,7 +1037,10 @@
           "ten": "tự làm v1",
           "anh": "Q-05/T.png",
           "chu_thich": "rùa đá mai vòm chia mảng, rêu phủ rủ theo khe, vành mai sáng, yếm vàng đất, chân trụ ngắn, mảng đá trên trán, mắt vàng đục, viền tối; hai nhịp đi",
-          "co_goc": [48, 48],
+          "co_goc": [
+            48,
+            48
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -888,7 +1053,10 @@
           "ten": "tự làm v1",
           "anh": "Q-06/T.png",
           "chu_thich": "cóc độc tím ngồi chồm hỗm, lưng sẫm đầy mụn độc xanh sáng, mắt lồi vàng con ngươi ngang, miệng rộng, bìu cổ xanh nhạt phồng theo nhịp, hơi độc mờ, viền tối; hai nhịp",
-          "co_goc": [40, 40],
+          "co_goc": [
+            40,
+            40
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -901,7 +1069,10 @@
           "ten": "tự làm v1",
           "anh": "Q-07/T.png",
           "chu_thich": "sói băng 48x44 lam nhạt: lưng sẫm bụng sáng, gai băng dọc sống lưng cao dần về gáy, mắt lam sáng dưới mày tối, bốn chân chếch lệch pha, sương lạnh dưới chân, viền tối; hai nhịp đi",
-          "co_goc": [48, 44],
+          "co_goc": [
+            48,
+            44
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -914,7 +1085,10 @@
           "ten": "tự làm v1",
           "anh": "Q-08/T.png",
           "chu_thich": "chim săn lông thép bạc xám 44x44: ba lông cánh dựng như lưỡi dao có sống sáng, mào gáy nhọn, mỏ quặp + vuốt vàng kim, mắt vàng dưới mày tối, vệt gió sau cánh, viền tối; hai nhịp (cánh nhấp, chân đổi)",
-          "co_goc": [44, 44],
+          "co_goc": [
+            44,
+            44
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -927,7 +1101,10 @@
           "ten": "tự làm v1",
           "anh": "Q-09/T.png",
           "chu_thich": "voi xương 56x52: lồng sườn hở thấy khoang tối, gai đốt sống, xương chậu + bả vai nổi khối, chân cột có khớp gối, sọ có hốc mắt than hồng + hốc mũi, vòi từng đốt, hai ngà cong, tuyết phủ lưng; viền tối",
-          "co_goc": [56, 52],
+          "co_goc": [
+            56,
+            52
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -940,7 +1117,10 @@
           "ten": "tự làm v1",
           "anh": "Q-10/T.png",
           "chu_thich": "sẻ độc 36x36 lông lục thẫm: lưng sẫm bụng vàng nhạt, cánh xếp có vạch sáng + lông cánh vểnh, mào gáy, mỏ cam, mắt đỏ dưới mày tối, túi độc tím phập phồng ở cổ (quầng tím), giọt độc; viền tối",
-          "co_goc": [36, 36],
+          "co_goc": [
+            36,
+            36
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -953,7 +1133,10 @@
           "ten": "tự làm v1",
           "anh": "Q-11/T.png",
           "chu_thich": "rắn đỏ non 32x32 cùng bảng màu Xích Mãng, KHÔNG sừng / mang bành: cuộn hai vòng thấp, cổ vươn, bụng ngà, vảy vàng, mắt hoàng kim, lưỡi chẻ; viền tối; hai nhịp. Game hiện chưa có hình riêng",
-          "co_goc": [32, 32],
+          "co_goc": [
+            32,
+            32
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -966,7 +1149,10 @@
           "ten": "tự làm v1",
           "anh": "Q-12/T.png",
           "chu_thich": "phân thân 36x36 của Linh Hư Yêu Vương: tím nhạt, hai sừng ngà, gai lưng, mắt hoàng kim rỗng, một nanh; không chân, thân dưới tan thành vệt ma khí; viền tối; hai nhịp. Game hiện chưa có hình riêng",
-          "co_goc": [36, 36],
+          "co_goc": [
+            36,
+            36
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -979,7 +1165,10 @@
           "ten": "tự làm v1",
           "anh": "Q-13/T.png",
           "chu_thich": "sói đồng cỏ 48x44 nâu xám: lưng sẫm bụng ngà, chỏm lông ngắn dọc sống lưng, mắt hổ phách dưới mày tối, bốn chân chếch lệch pha, bụi dưới chân, viền tối; hai nhịp đi",
-          "co_goc": [48, 44],
+          "co_goc": [
+            48,
+            44
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -992,7 +1181,10 @@
           "ten": "tự làm v1",
           "anh": "Q-14/T.png",
           "chu_thich": "sói gió 48x44 xám xanh thẫm: lưng sẫm bụng xám nhạt, bờm là các lưỡi gió trắng rạp về sau, mắt lam nhạt dưới mày tối, vệt gió sau đuôi, viền tối; hai nhịp đi",
-          "co_goc": [48, 44],
+          "co_goc": [
+            48,
+            44
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -1005,7 +1197,10 @@
           "ten": "tự làm v1",
           "anh": "Q-15/T.png",
           "chu_thich": "sói huyết nguyệt 48x44 nâu đỏ sẫm: gai bờm đỏ đầu sáng, vệt trăng khuyết đỏ máu trên trán, mắt đỏ dưới mày tối, đốm máu dưới chân, viền tối; hai nhịp đi",
-          "co_goc": [48, 44],
+          "co_goc": [
+            48,
+            44
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -1018,7 +1213,10 @@
           "ten": "tự làm v1",
           "anh": "Q-16/T.png",
           "chu_thich": "sói lửa 48x44 đỏ cam: lưng sẫm bụng vàng kem, bờm bốc lửa hai lớp (cam ngoài, vàng trong) lay theo nhịp, mắt vàng dưới mày tối, tàn lửa dưới chân, viền tối; hai nhịp đi",
-          "co_goc": [48, 44],
+          "co_goc": [
+            48,
+            44
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -1031,7 +1229,10 @@
           "ten": "tự làm v1",
           "anh": "Q-17/T.png",
           "chu_thich": "sói già lớn 48x44 lông ngả xanh ngọc: thân + đầu to hơn các loài khác, gai bờm bạc màu cao, vết sẹo chéo qua trán, mắt vàng nhạt dưới mày tối, đốm linh quang dưới chân, viền tối; hai nhịp đi",
-          "co_goc": [48, 44],
+          "co_goc": [
+            48,
+            44
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -1044,7 +1245,10 @@
           "ten": "tự làm v1",
           "anh": "Q-18/T.png",
           "chu_thich": "sói ngân nguyệt 48x44 lông bạc: lưng sẫm bụng sáng, gai bờm trắng tinh, vệt trăng khuyết tím trên trán, mắt sáng dưới mày tối, đốm linh quang dưới chân, viền tối; hai nhịp đi",
-          "co_goc": [48, 44],
+          "co_goc": [
+            48,
+            44
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -1057,7 +1261,10 @@
           "ten": "tự làm v1",
           "anh": "T-01/T.png",
           "chu_thich": "trùm mãng xà đỏ 64x64 cuộn ba tầng sáng dần lên cao, vảy vàng kim, cổ vươn có yếm bụng chia đốt, mang bành có vòng vàng, hai sừng vàng, mắt hoàng kim con ngươi dọc, lưỡi chẻ; viền tối; hai nhịp",
-          "co_goc": [64, 64],
+          "co_goc": [
+            64,
+            64
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -1070,7 +1277,10 @@
           "ten": "tự làm v1",
           "anh": "T-02/T.png",
           "chu_thich": "trùm giao long đen biếc 80x72 cuộn ba tầng sáng dần, vảy + vây lưng ánh lam, yếm bụng chia đốt, hai sừng ngà chẻ nhánh, bờm lam, mắt lam sáng, nanh trắng, vuốt trước, râu bán trong; viền tối",
-          "co_goc": [80, 72],
+          "co_goc": [
+            80,
+            72
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -1083,7 +1293,10 @@
           "ten": "tự làm v1",
           "anh": "T-03/T.png",
           "chu_thich": "trùm sư tử băng 88x80: thân lam thẫm, bốn chân cột vuốt băng, gai tinh thể dọc lưng, bờm toả tia, mão băng ba mũi, mắt lam sáng, hai nanh, râu băng, đuôi túm băng, hàn khí + sương; viền tối",
-          "co_goc": [88, 80],
+          "co_goc": [
+            88,
+            80
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -1096,7 +1309,10 @@
           "ten": "tự làm v1",
           "anh": "T-04/T.png",
           "chu_thich": "trùm yêu thú tím 72x72: lưng sáng gầm tối, vằn sẫm, bốn chân cột vuốt ngà, gai lưng, đuôi chóp gai, hai sừng ngà dài, mắt hoàng kim dưới mày cau, hai nanh, quầng + đốm ma khí; viền tối; hai nhịp",
-          "co_goc": [72, 72],
+          "co_goc": [
+            72,
+            72
+          ],
           "so_khung": 2,
           "ngay": "2026-12-05"
         }
@@ -1109,7 +1325,10 @@
           "ten": "tự làm v1",
           "anh": "VP-001/T.png",
           "chu_thich": "viên đan đỏ 24x24: khối cầu bốn tông sáng từ trên-trái, vân mây xoáy khắc nổi, đốm sáng, vành hắt sáng dưới; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1122,7 +1341,10 @@
           "ten": "tự làm v1",
           "anh": "VP-002/T.png",
           "chu_thich": "giọt linh dịch lam 24x24: thân giọt bốn tông đầu nhọn phía trên, vệt sáng chéo, đốm sáng; khác dáng viên cầu đỏ của Hồi Huyết Đan; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1135,7 +1357,10 @@
           "ten": "tự làm v1",
           "anh": "VP-003/T.png",
           "chu_thich": "hồ lô vàng 24x24: hai bầu bốn tông, nút gỗ, dây đỏ thắt eo; khác dáng viên cầu và giọt; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1148,7 +1373,10 @@
           "ten": "tự làm v1",
           "anh": "VP-004/T.png",
           "chu_thich": "viên đan đỏ bậc 2 24x24: cùng viên cầu có cung vân đan của bậc 1, bao trong MỘT vòng vàng; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1161,7 +1389,10 @@
           "ten": "tự làm v1",
           "anh": "VP-005/T.png",
           "chu_thich": "giọt linh dịch lam bậc 2 24x24: cùng giọt lam của bậc 1, bao trong MỘT vòng vàng; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1174,7 +1405,10 @@
           "ten": "tự làm v1",
           "anh": "VP-006/T.png",
           "chu_thich": "viên đan đỏ bậc 3 24x24: viên cầu đỏ trong vòng vàng NẠM bốn hạt sáng ở bốn góc; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1187,7 +1421,10 @@
           "ten": "tự làm v1",
           "anh": "VP-007/T.png",
           "chu_thich": "giọt linh dịch lam bậc 3 24x24: giọt lam trong vòng vàng NẠM bốn hạt sáng ở bốn góc; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1200,7 +1437,10 @@
           "ten": "tự làm v1",
           "anh": "VP-008/T.png",
           "chu_thich": "đan hộ đạo bậc 1 24x24: viên đan cam bốn tông, vành lửa ba lưỡi thấp ôm nửa trên, MỘT mũi tên lên vàng; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1213,7 +1453,10 @@
           "ten": "tự làm v1",
           "anh": "VP-009/T.png",
           "chu_thich": "đan hộ đạo bậc 2 24x24: viên đan đỏ gạch bốn tông, vành lửa ba lưỡi thấp ôm nửa trên, HAI mũi tên lên vàng; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1226,7 +1469,10 @@
           "ten": "tự làm v1",
           "anh": "VP-010/T.png",
           "chu_thich": "đan hộ đạo bậc 3 24x24: viên đan tím bốn tông, vành lửa ba lưỡi thấp ôm nửa trên, BA mũi tên lên vàng; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1239,7 +1485,10 @@
           "ten": "tự làm v1",
           "anh": "VP-011/T.png",
           "chu_thich": "lá phù giấy hệ hoả bậc 1, biểu tượng CẦU LỬA có vệt đuôi (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + chấm bậc; thêm khối sáng / tối + viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1252,7 +1501,10 @@
           "ten": "tự làm v1",
           "anh": "VP-012/T.png",
           "chu_thich": "lá phù giấy hệ hoả bậc 1, biểu tượng GIỌT HUYẾT bốc lửa (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + chấm bậc; thêm khối sáng / tối + viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1265,7 +1517,10 @@
           "ten": "tự làm v1",
           "anh": "VP-013/T.png",
           "chu_thich": "lá phù giấy hệ kim bậc 2, biểu tượng BA MŨI KIM bay xiên (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + chấm bậc; thêm khối sáng / tối + viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1278,7 +1533,10 @@
           "ten": "tự làm v1",
           "anh": "VP-014/T.png",
           "chu_thich": "lá phù giấy hệ kim bậc 2, biểu tượng TẤM GIÁP nứt vỡ (vẽ riêng theo tên) 24x24: giữ khung giấy + dải màu hệ + chấm bậc; thêm khối sáng / tối + viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1291,7 +1549,10 @@
           "ten": "tự làm v1",
           "anh": "VP-015/T.png",
           "chu_thich": "lá phù giấy hệ hoả bậc 2 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1304,7 +1565,10 @@
           "ten": "tự làm v1",
           "anh": "VP-016/T.png",
           "chu_thich": "lá phù giấy hệ lôi bậc 3 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1317,7 +1581,10 @@
           "ten": "tự làm v1",
           "anh": "VP-017/T.png",
           "chu_thich": "lá phù giấy hệ hoả bậc 4 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1330,7 +1597,10 @@
           "ten": "tự làm v1",
           "anh": "VP-018/T.png",
           "chu_thich": "lá phù giấy hệ mộc bậc 4 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1343,7 +1613,10 @@
           "ten": "tự làm v1",
           "anh": "VP-019/T.png",
           "chu_thich": "lá phù giấy hệ phong bậc 2 24x24: GIỮ hình hệ + số chấm bậc của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1356,7 +1629,10 @@
           "ten": "tự làm v1",
           "anh": "VP-020/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1369,7 +1645,10 @@
           "ten": "tự làm v1",
           "anh": "VP-021/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1382,7 +1661,10 @@
           "ten": "tự làm v1",
           "anh": "VP-022/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1395,7 +1677,10 @@
           "ten": "tự làm v1",
           "anh": "VP-023/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1408,7 +1693,10 @@
           "ten": "tự làm v1",
           "anh": "VP-024/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1421,7 +1709,10 @@
           "ten": "tự làm v1",
           "anh": "VP-025/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1434,7 +1725,10 @@
           "ten": "tự làm v1",
           "anh": "VP-026/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1447,7 +1741,10 @@
           "ten": "tự làm v1",
           "anh": "VP-027/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1460,7 +1757,10 @@
           "ten": "tự làm v1",
           "anh": "VP-028/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1473,7 +1773,10 @@
           "ten": "tự làm v1",
           "anh": "VP-029/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1486,7 +1789,10 @@
           "ten": "tự làm v1",
           "anh": "VP-030/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1499,7 +1805,10 @@
           "ten": "tự làm v1",
           "anh": "VP-031/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1512,7 +1821,10 @@
           "ten": "tự làm v1",
           "anh": "VP-032/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1525,7 +1837,10 @@
           "ten": "tự làm v1",
           "anh": "VP-033/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1538,7 +1853,10 @@
           "ten": "tự làm v1",
           "anh": "VP-034/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1551,7 +1869,10 @@
           "ten": "tự làm v1",
           "anh": "VP-035/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1564,7 +1885,10 @@
           "ten": "tự làm v1",
           "anh": "VP-036/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1577,7 +1901,10 @@
           "ten": "tự làm v1",
           "anh": "VP-037/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1590,7 +1917,10 @@
           "ten": "tự làm v1",
           "anh": "VP-038/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1603,7 +1933,10 @@
           "ten": "tự làm v1",
           "anh": "VP-039/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1616,7 +1949,10 @@
           "ten": "tự làm v1",
           "anh": "VP-040/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1629,7 +1965,10 @@
           "ten": "tự làm v1",
           "anh": "VP-041/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1642,7 +1981,10 @@
           "ten": "tự làm v1",
           "anh": "VP-042/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1655,7 +1997,10 @@
           "ten": "tự làm v1",
           "anh": "VP-043/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1668,7 +2013,10 @@
           "ten": "tự làm v1",
           "anh": "VP-044/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1681,7 +2029,10 @@
           "ten": "tự làm v1",
           "anh": "VP-045/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1694,7 +2045,10 @@
           "ten": "tự làm v1",
           "anh": "VP-046/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1707,7 +2061,10 @@
           "ten": "tự làm v1",
           "anh": "VP-047/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1720,7 +2077,10 @@
           "ten": "tự làm v1",
           "anh": "VP-048/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1733,7 +2093,10 @@
           "ten": "tự làm v1",
           "anh": "VP-049/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1746,7 +2109,10 @@
           "ten": "tự làm v1",
           "anh": "VP-050/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1759,7 +2125,10 @@
           "ten": "tự làm v1",
           "anh": "VP-051/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1772,7 +2141,10 @@
           "ten": "tự làm v1",
           "anh": "VP-052/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1785,7 +2157,10 @@
           "ten": "tự làm v1",
           "anh": "VP-053/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1798,7 +2173,10 @@
           "ten": "tự làm v1",
           "anh": "VP-054/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1811,7 +2189,10 @@
           "ten": "tự làm v1",
           "anh": "VP-055/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1824,7 +2205,10 @@
           "ten": "tự làm v1",
           "anh": "VP-056/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1837,7 +2221,10 @@
           "ten": "tự làm v1",
           "anh": "VP-057/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1850,7 +2237,10 @@
           "ten": "tự làm v1",
           "anh": "VP-058/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1863,7 +2253,10 @@
           "ten": "tự làm v1",
           "anh": "VP-059/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1876,7 +2269,10 @@
           "ten": "tự làm v1",
           "anh": "VP-060/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1889,7 +2285,10 @@
           "ten": "tự làm v1",
           "anh": "VP-061/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1902,7 +2301,10 @@
           "ten": "tự làm v1",
           "anh": "VP-062/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1915,7 +2317,10 @@
           "ten": "tự làm v1",
           "anh": "VP-063/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1928,7 +2333,10 @@
           "ten": "tự làm v1",
           "anh": "VP-064/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1941,7 +2349,10 @@
           "ten": "tự làm v1",
           "anh": "VP-065/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1954,7 +2365,10 @@
           "ten": "tự làm v1",
           "anh": "VP-066/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1967,7 +2381,10 @@
           "ten": "tự làm v1",
           "anh": "VP-067/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1980,7 +2397,10 @@
           "ten": "tự làm v1",
           "anh": "VP-068/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -1993,7 +2413,10 @@
           "ten": "tự làm v1",
           "anh": "VP-069/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2006,7 +2429,10 @@
           "ten": "tự làm v1",
           "anh": "VP-070/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2019,7 +2445,10 @@
           "ten": "tự làm v1",
           "anh": "VP-071/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2032,7 +2461,10 @@
           "ten": "tự làm v1",
           "anh": "VP-072/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2045,7 +2477,10 @@
           "ten": "tự làm v1",
           "anh": "VP-073/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2058,7 +2493,10 @@
           "ten": "tự làm v1",
           "anh": "VP-074/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2071,7 +2509,10 @@
           "ten": "tự làm v1",
           "anh": "VP-075/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2084,7 +2525,10 @@
           "ten": "tự làm v1",
           "anh": "VP-076/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2097,7 +2541,10 @@
           "ten": "tự làm v1",
           "anh": "VP-077/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2110,7 +2557,10 @@
           "ten": "tự làm v1",
           "anh": "VP-078/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2123,7 +2573,10 @@
           "ten": "tự làm v1",
           "anh": "VP-079/T.png",
           "chu_thich": "kiếm gỗ khảm nanh sói 24x24: lưỡi hai mặt sáng / tối theo sống kiếm, mũi nhọn, chắn kiếm là hai nanh ngà, chuôi quấn dây, đầu chuôi nanh; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2136,7 +2589,10 @@
           "ten": "tự làm v1",
           "anh": "VP-080/T.png",
           "chu_thich": "bùa nanh sói 24x24: thẻ đá rộng dải đỏ, hai nanh ngà cong trên mặt thẻ, giữa là linh văn lam (nét trừu tượng, không chữ), dây + tua đỏ; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2149,7 +2605,10 @@
           "ten": "tự làm v1",
           "anh": "VP-081/T.png",
           "chu_thich": "áo lông Linh Thố 24x24: thân + hai tay áo xoè ba tông, nếp gấp, cổ chữ Y và đai lục, viền lông trắng ở cổ tay và gấu; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2162,7 +2621,10 @@
           "ten": "tự làm v1",
           "anh": "VP-082/T.png",
           "chu_thich": "áo da hổ 24x24: thân nâu đen ba tông, cầu vai dày, vằn hổ phách trên tay áo và vạt, cổ + đai hổ phách, gấu nẹp da; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2175,7 +2637,10 @@
           "ten": "tự làm v1",
           "anh": "VP-083/T.png",
           "chu_thich": "kiếm Hắc Hổ 24x24: lưỡi thép đen bản rộng mép viền hổ phách, chắn sắt thẳng bịt hổ phách, chuôi bọc da hổ vàng vằn đen; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2188,7 +2653,10 @@
           "ten": "tự làm v1",
           "anh": "VP-084/T.png",
           "chu_thich": "hài da hổ 24x24: thân vàng da hổ ba tông có vằn đen trên ống và bàn, miệng hài viền lông nâu, đế da; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2201,7 +2669,10 @@
           "ten": "tự làm v1",
           "anh": "VP-085/T.png",
           "chu_thich": "bùa hổ hồn 24x24: thẻ gỗ nâu rộng dải đỏ, hai tai hổ nhọn ở góc trên, ba vết vuốt vàng xiên (nét trừu tượng, không chữ), dây + tua đỏ; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2214,7 +2685,10 @@
           "ten": "tự làm v1",
           "anh": "VP-086/T.png",
           "chu_thich": "ngọc bội trăng khuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối, bụng trăng tối một nấc) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2227,7 +2701,10 @@
           "ten": "tự làm v1",
           "anh": "VP-087/T.png",
           "chu_thich": "hài vảy mãng 24x24: thân lục ba tông phủ vảy sáng so le, mũi nhọn dài như đầu rắn, miệng hài nẹp vàng; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2240,7 +2717,10 @@
           "ten": "tự làm v1",
           "anh": "VP-088/T.png",
           "chu_thich": "bài ngọc khắc rắn uốn 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2253,7 +2733,10 @@
           "ten": "tự làm v1",
           "anh": "VP-089/T.png",
           "chu_thich": "bùa vảy mãng 24x24: thẻ đỏ rộng dải vàng cam, ba hàng vảy gối nhau (sóng gấp khúc, nét trừu tượng, không chữ), hạt sáng giữa, tua vàng cam; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2266,7 +2749,10 @@
           "ten": "tự làm v1",
           "anh": "VP-090/T.png",
           "chu_thich": "áo kết vảy mãng 24x24: thân đỏ ba tông, vảy sáng so le phủ vạt và tay áo, cổ + đai vàng, gấu vảy vàng / đỏ xen kẽ; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2279,7 +2765,10 @@
           "ten": "tự làm v1",
           "anh": "VP-091/T.png",
           "chu_thich": "kiếm Xích Mãng 24x24: lưỡi đỏ than hồng hai mặt, vảy sẫm so le, mũi rực, chắn vàng hai mấu lõi ngọc đỏ, chuôi đỏ quấn chỉ vàng; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2292,7 +2781,10 @@
           "ten": "tự làm v1",
           "anh": "VP-092/T.png",
           "chu_thich": "kiếm mai rùa 24x24: lưỡi bản rất rộng lục rêu có ô mai sẫm, chắn dày ba đinh vàng lục, chuôi sẫm; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2305,7 +2797,10 @@
           "ten": "tự làm v1",
           "anh": "VP-093/T.png",
           "chu_thich": "pháp bảo ấn vuông khắc hoa tuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2318,7 +2813,10 @@
           "ten": "tự làm v1",
           "anh": "VP-094/T.png",
           "chu_thich": "pháp bảo viên châu xoáy trên đế 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2331,7 +2829,10 @@
           "ten": "tự làm v1",
           "anh": "VP-095/T.png",
           "chu_thich": "bùa sương hồ 24x24: thẻ lam sương rộng dải lam đậm, tinh thể hình thoi rỗng (nét trừu tượng, không chữ), dưới chân là chóp đuôi hồ ly trắng nhọn; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2344,7 +2845,10 @@
           "ten": "tự làm v1",
           "anh": "VP-096/T.png",
           "chu_thich": "pháp bảo tấm khiên 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối, nửa phải tối một nấc) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2357,7 +2861,10 @@
           "ten": "tự làm v1",
           "anh": "VP-097/T.png",
           "chu_thich": "áo ghép mai rùa 24x24: thân lục sẫm, hai cầu vai mai to, ba tấm mai ghép ở vạt có mép sáng / tối, đai vàng lục; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2370,7 +2877,10 @@
           "ten": "tự làm v1",
           "anh": "VP-098/T.png",
           "chu_thich": "bùa rùa già 24x24: thẻ lục rêu rộng dải nâu, con rùa nhìn từ trên (mai lục giác có ô mai giữa sáng, đầu nhú, đuôi nhọn, bốn chân), dây + tua nâu; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2383,7 +2893,10 @@
           "ten": "tự làm v1",
           "anh": "VP-099/T.png",
           "chu_thich": "áo lông Sương Hồ 24x24: thân lam sương ba tông, cổ lông trắng xù quanh vai, cổ tay lông, vạt loang sương; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2396,7 +2909,10 @@
           "ten": "tự làm v1",
           "anh": "VP-100/T.png",
           "chu_thich": "ngọc thoi khắc hoa tuyết 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2409,7 +2925,10 @@
           "ten": "tự làm v1",
           "anh": "VP-101/T.png",
           "chu_thich": "hài lông sương 24x24: thân lam sương ba tông (đậm hơn lông và mây cho rõ trên ô sáng), miệng hài lông trắng xù, dải mây trắng lượn sóng dưới đế; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2422,7 +2941,10 @@
           "ten": "tự làm v1",
           "anh": "VP-102/T.png",
           "chu_thich": "kiếm sương 24x24: lưỡi hẹp trắng sương / lam xám, ba hạt sương trên mặt sáng, chắn khuyên bạc tròn; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2435,7 +2957,10 @@
           "ten": "tự làm v1",
           "anh": "VP-103/T.png",
           "chu_thich": "pháp bảo ấn vuông khắc lửa 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2448,7 +2973,10 @@
           "ten": "tự làm v1",
           "anh": "VP-104/T.png",
           "chu_thich": "ngọc giọt châu 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2461,7 +2989,10 @@
           "ten": "tự làm v1",
           "anh": "VP-105/T.png",
           "chu_thich": "bùa giao long 24x24: thẻ lam thẫm rộng, giao gấp khúc dọc có hai sừng ngắn nằm trong thẻ (không chữ), hạt treo là giọt huyết đỏ, tua lam; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2474,7 +3005,10 @@
           "ten": "tự làm v1",
           "anh": "VP-106/T.png",
           "chu_thich": "áo kết vảy giao 24x24: thân lam thẫm, vảy lam xếp dải chéo, gấu lượn sóng lam, nút đai hạt châu; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2487,7 +3021,10 @@
           "ten": "tự làm v1",
           "anh": "VP-107/T.png",
           "chu_thich": "hài vảy giao 24x24: thân lam thẫm ba tông, vảy lam thưa, hai vây giao nhọn sau gót, miệng hài lam; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2500,7 +3037,10 @@
           "ten": "tự làm v1",
           "anh": "VP-108/T.png",
           "chu_thich": "áo lông Hàn Lang 24x24: thân lam băng, khăn lông sói xám trắng phủ hai vai, hàng khuy xương ngà dọc vạt, gấu lông; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2513,7 +3053,10 @@
           "ten": "tự làm v1",
           "anh": "VP-109/T.png",
           "chu_thich": "ngọc sao băng sáu cánh 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2526,7 +3069,10 @@
           "ten": "tự làm v1",
           "anh": "VP-110/T.png",
           "chu_thich": "kiếm băng 24x24: lưỡi băng trắng lam, hai nhũ băng rủ dưới lưỡi, chắn cánh băng có hạt châu trắng; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2539,7 +3085,10 @@
           "ten": "tự làm v1",
           "anh": "VP-111/T.png",
           "chu_thich": "kiếm Hắc Giao 24x24: lưỡi lam thẫm sống lưng răng cưa ba vây, mép dưới ánh lam, chắn hai sừng lam, đầu chuôi hạt châu; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2552,7 +3101,10 @@
           "ten": "tự làm v1",
           "anh": "VP-112/T.png",
           "chu_thich": "pháp bảo mặt dây khắc vệt gió 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2565,7 +3117,10 @@
           "ten": "tự làm v1",
           "anh": "VP-113/T.png",
           "chu_thich": "bùa lông vũ 24x24: thẻ thép rộng dải đỏ, ba chữ V ngược vàng xếp tầng (nét trừu tượng, không chữ), hai lông vũ trắng treo choãi dưới chân; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2578,7 +3133,10 @@
           "ten": "tự làm v1",
           "anh": "VP-114/T.png",
           "chu_thich": "hài tuyết 24x24: thân lam băng ba tông, miệng hài lông dày hai tầng, dây buộc lam sẫm trên ống, đế dày có ba đinh băng; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2591,7 +3149,10 @@
           "ten": "tự làm v1",
           "anh": "VP-115/T.png",
           "chu_thich": "pháp bảo quả chuông 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2604,7 +3165,10 @@
           "ten": "tự làm v1",
           "anh": "VP-116/T.png",
           "chu_thich": "chùm lông thỏ trắng kem 24x24: ba tông (bụng chùm tối), ba ngọn lông vểnh, nét lông ngắn; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2617,7 +3181,10 @@
           "ten": "tự làm v1",
           "anh": "VP-117/T.png",
           "chu_thich": "nanh sói ngà cong 24x24: thân nanh ba khúc thu nhọn, mặt trong tối, sống sáng, gốc nanh nâu còn chân răng; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2630,7 +3197,10 @@
           "ten": "tự làm v1",
           "anh": "VP-118/T.png",
           "chu_thich": "tấm da hổ căng 24x24: dáng tấm da có đầu hai tai, bốn chân, đuôi; nền vàng da hổ hai tông, vằn đen ngắn từ hai mép vào, hai bên so le; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2643,7 +3213,10 @@
           "ten": "tự làm v1",
           "anh": "VP-119/T.png",
           "chu_thich": "vảy mãng đỏ hình thoi viền vàng 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2656,7 +3229,10 @@
           "ten": "tự làm v1",
           "anh": "VP-120/T.png",
           "chu_thich": "nhúm lông sương lam nhạt 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2669,7 +3245,10 @@
           "ten": "tự làm v1",
           "anh": "VP-121/T.png",
           "chu_thich": "mai rùa đá lục giác phủ rêu 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2682,7 +3261,10 @@
           "ten": "tự làm v1",
           "anh": "VP-122/T.png",
           "chu_thich": "túi độc tím thắt miệng, giọt độc lục 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2695,7 +3277,10 @@
           "ten": "tự làm v1",
           "anh": "VP-123/T.png",
           "chu_thich": "vảy giao đen biếc hình thoi có gân sáng 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2708,7 +3293,10 @@
           "ten": "tự làm v1",
           "anh": "VP-124/T.png",
           "chu_thich": "chùm lông sói băng kết sương 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2721,7 +3309,10 @@
           "ten": "tự làm v1",
           "anh": "VP-125/T.png",
           "chu_thich": "lông vũ thép xám có cuống vàng 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2734,7 +3325,10 @@
           "ten": "tự làm v1",
           "anh": "VP-126/T.png",
           "chu_thich": "khúc xương voi ngà nằm chéo 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2747,7 +3341,10 @@
           "ten": "tự làm v1",
           "anh": "VP-127/T.png",
           "chu_thich": "túi độc tím bọc lục, nút vàng 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2760,7 +3357,10 @@
           "ten": "tự làm v1",
           "anh": "VP-128/T.png",
           "chu_thich": "viên châu băng lam có bốn tia 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2773,7 +3373,10 @@
           "ten": "tự làm v1",
           "anh": "VP-129/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2786,7 +3389,10 @@
           "ten": "tự làm v1",
           "anh": "VP-130/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2799,7 +3405,10 @@
           "ten": "tự làm v1",
           "anh": "VP-131/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2812,7 +3421,10 @@
           "ten": "tự làm v1",
           "anh": "VP-132/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2825,7 +3437,10 @@
           "ten": "tự làm v1",
           "anh": "VP-133/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2838,7 +3453,10 @@
           "ten": "tự làm v1",
           "anh": "VP-134/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2851,7 +3469,10 @@
           "ten": "tự làm v1",
           "anh": "VP-135/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2864,7 +3485,10 @@
           "ten": "tự làm v1",
           "anh": "VP-136/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2877,7 +3501,10 @@
           "ten": "tự làm v1",
           "anh": "VP-137/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2890,7 +3517,10 @@
           "ten": "tự làm v1",
           "anh": "VP-138/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2903,7 +3533,10 @@
           "ten": "tự làm v1",
           "anh": "VP-139/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2916,7 +3549,10 @@
           "ten": "tự làm v1",
           "anh": "VP-140/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2929,7 +3565,10 @@
           "ten": "tự làm v1",
           "anh": "VP-141/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2942,7 +3581,10 @@
           "ten": "tự làm v1",
           "anh": "VP-142/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2955,7 +3597,10 @@
           "ten": "tự làm v1",
           "anh": "VP-143/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2968,7 +3613,10 @@
           "ten": "tự làm v1",
           "anh": "VP-144/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2981,7 +3629,10 @@
           "ten": "tự làm v1",
           "anh": "VP-145/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -2994,7 +3645,10 @@
           "ten": "tự làm v1",
           "anh": "VP-146/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3007,7 +3661,10 @@
           "ten": "tự làm v1",
           "anh": "VP-147/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3020,7 +3677,10 @@
           "ten": "tự làm v1",
           "anh": "VP-148/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3033,7 +3693,10 @@
           "ten": "tự làm v1",
           "anh": "VP-149/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3046,7 +3709,10 @@
           "ten": "tự làm v1",
           "anh": "VP-150/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3059,7 +3725,10 @@
           "ten": "tự làm v1",
           "anh": "VP-151/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3072,7 +3741,10 @@
           "ten": "tự làm v1",
           "anh": "VP-152/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3085,7 +3757,10 @@
           "ten": "tự làm v1",
           "anh": "VP-153/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3098,7 +3773,10 @@
           "ten": "tự làm v1",
           "anh": "VP-154/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3111,7 +3789,10 @@
           "ten": "tự làm v1",
           "anh": "VP-155/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3124,7 +3805,10 @@
           "ten": "tự làm v1",
           "anh": "VP-156/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3137,7 +3821,10 @@
           "ten": "tự làm v1",
           "anh": "VP-157/T.png",
           "chu_thich": "áo choàng đỏ cổ lông sói, trăng khuyết vàng trước ngực 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3150,7 +3837,10 @@
           "ten": "tự làm v1",
           "anh": "VP-158/T.png",
           "chu_thich": "đao cong nanh trăng bạc 24x24: lưỡi mảnh cong như vành trăng non (sống ngoài sáng, bụng trong tối), chắn tay vàng vắt ngang gốc lưỡi, chuôi sẫm quấn vàng, núm vàng; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3163,7 +3853,10 @@
           "ten": "tự làm v1",
           "anh": "VP-159/T.png",
           "chu_thich": "bùa hồn sói 24x24: thẻ rộng lục ngọc dải đỏ (khung chung các phù trang bị), MẶT SÓI trắng tai hạ hai bên, mắt xếch, mõm dài nhọn, dưới chân treo mảnh hồn tinh hình thoi; viền tối",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3176,7 +3869,10 @@
           "ten": "tự làm v1",
           "anh": "VP-160/T.png",
           "chu_thich": "tấm da sói thảo nguyên căng bốn chân 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3189,7 +3885,10 @@
           "ten": "tự làm v1",
           "anh": "VP-161/T.png",
           "chu_thich": "nanh sói bạc cong như trăng non 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3202,7 +3901,10 @@
           "ten": "tự làm v1",
           "anh": "VP-162/T.png",
           "chu_thich": "khúc xương sống sói có vân lục phát sáng 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3215,7 +3917,10 @@
           "ten": "tự làm v1",
           "anh": "VP-163/T.png",
           "chu_thich": "tinh thể hồn sói xanh trắng hình thoi 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3228,7 +3933,10 @@
           "ten": "tự làm v1",
           "anh": "VP-164/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3241,7 +3949,10 @@
           "ten": "tự làm v1",
           "anh": "VP-165/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3254,7 +3965,10 @@
           "ten": "tự làm v1",
           "anh": "VP-166/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3267,7 +3981,10 @@
           "ten": "tự làm v1",
           "anh": "VP-167/T.png",
           "chu_thich": "mảnh áo đỏ cháy sém thêu nửa mặt trời 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3280,7 +3997,10 @@
           "ten": "tự làm v1",
           "anh": "VP-168/T.png",
           "chu_thich": "mảnh giấy sổ dính máu có dấu đỏ 24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3293,7 +4013,10 @@
           "ten": "tự làm v1",
           "anh": "VP-169/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3306,7 +4029,10 @@
           "ten": "tự làm v1",
           "anh": "VP-170/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3319,7 +4045,10 @@
           "ten": "tự làm v1",
           "anh": "VP-171/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3338,7 +4067,10 @@
           "ten": "tự làm v1",
           "anh": "VP-172/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3357,7 +4089,10 @@
           "ten": "tự làm v1",
           "anh": "VP-173/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3376,7 +4111,10 @@
           "ten": "tự làm v1",
           "anh": "VP-174/T.png",
           "chu_thich": "24x24: GIỮ dáng phiến bia của hình đang dùng, thêm khối + viền tối 1 px; thêm vết kiếm chém chéo cắt qua các dòng khắc",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3395,7 +4133,10 @@
           "ten": "tự làm v1",
           "anh": "VP-175/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3414,7 +4155,10 @@
           "ten": "tự làm v1",
           "anh": "VP-176/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3433,7 +4177,10 @@
           "ten": "tự làm v1",
           "anh": "VP-177/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3452,7 +4199,10 @@
           "ten": "tự làm v1",
           "anh": "VP-178/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3471,7 +4221,10 @@
           "ten": "tự làm v1",
           "anh": "VP-179/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3490,7 +4243,10 @@
           "ten": "tự làm v1",
           "anh": "VP-180/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3509,7 +4265,10 @@
           "ten": "tự làm v1",
           "anh": "VP-181/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3528,7 +4287,10 @@
           "ten": "tự làm v1",
           "anh": "VP-182/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3547,7 +4309,10 @@
           "ten": "tự làm v1",
           "anh": "VP-183/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3566,7 +4331,10 @@
           "ten": "tự làm v1",
           "anh": "VP-184/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3585,7 +4353,10 @@
           "ten": "tự làm v1",
           "anh": "VP-185/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3604,7 +4375,10 @@
           "ten": "tự làm v1",
           "anh": "VP-186/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3623,7 +4397,10 @@
           "ten": "tự làm v1",
           "anh": "VP-187/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3642,7 +4419,10 @@
           "ten": "tự làm v1",
           "anh": "VP-188/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3661,7 +4441,10 @@
           "ten": "tự làm v1",
           "anh": "VP-189/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3680,7 +4463,10 @@
           "ten": "tự làm v1",
           "anh": "VP-190/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3699,7 +4485,10 @@
           "ten": "tự làm v1",
           "anh": "VP-191/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3718,7 +4507,10 @@
           "ten": "tự làm v1",
           "anh": "VP-192/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3737,7 +4529,10 @@
           "ten": "tự làm v1",
           "anh": "VP-193/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3756,7 +4551,10 @@
           "ten": "tự làm v1",
           "anh": "VP-194/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3775,7 +4573,10 @@
           "ten": "tự làm v1",
           "anh": "VP-195/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3794,7 +4595,10 @@
           "ten": "tự làm v1",
           "anh": "VP-196/T.png",
           "chu_thich": "24x24: GIỮ dáng thẻ đồng gỉ xanh của hình đang dùng, thêm khối + viền tối 1 px; ba nét khắc (đọc ra chữ) thay bằng ngọn giáo dựng: mũi tam giác + cán thẳng",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3813,7 +4617,10 @@
           "ten": "tự làm v1",
           "anh": "VP-197/T.png",
           "chu_thich": "24x24: GIỮ hạt phách của hình đang dùng, thêm khối + viền tối 1 px; hai tàn ảnh bán trong suốt vẽ lại thành hai đĩa ĐẶC tối dần lệch lên trái",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3832,7 +4639,10 @@
           "ten": "tự làm v1",
           "anh": "VP-198/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3851,7 +4661,10 @@
           "ten": "tự làm v1",
           "anh": "VP-199/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3870,7 +4683,10 @@
           "ten": "tự làm v1",
           "anh": "VP-200/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3889,7 +4705,10 @@
           "ten": "tự làm v1",
           "anh": "VP-201/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3908,7 +4727,10 @@
           "ten": "tự làm v1",
           "anh": "VP-202/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3927,7 +4749,10 @@
           "ten": "tự làm v1",
           "anh": "VP-203/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3946,7 +4771,10 @@
           "ten": "tự làm v1",
           "anh": "VP-204/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3965,7 +4793,10 @@
           "ten": "tự làm v1",
           "anh": "VP-205/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -3984,7 +4815,10 @@
           "ten": "tự làm v1",
           "anh": "VP-206/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4003,7 +4837,10 @@
           "ten": "tự làm v1",
           "anh": "VP-207/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4022,7 +4859,10 @@
           "ten": "tự làm v1",
           "anh": "VP-208/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4041,7 +4881,10 @@
           "ten": "tự làm v1",
           "anh": "VP-209/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4060,7 +4903,10 @@
           "ten": "tự làm v1",
           "anh": "VP-210/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4079,7 +4925,10 @@
           "ten": "tự làm v1",
           "anh": "VP-211/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4098,7 +4947,10 @@
           "ten": "tự làm v1",
           "anh": "VP-212/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4117,7 +4969,10 @@
           "ten": "tự làm v1",
           "anh": "VP-213/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4136,7 +4991,10 @@
           "ten": "tự làm v1",
           "anh": "VP-214/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4155,7 +5013,10 @@
           "ten": "tự làm v1",
           "anh": "VP-215/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4174,7 +5035,10 @@
           "ten": "tự làm v1",
           "anh": "VP-216/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4193,7 +5057,10 @@
           "ten": "tự làm v1",
           "anh": "VP-217/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4212,7 +5079,10 @@
           "ten": "tự làm v1",
           "anh": "VP-218/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4231,7 +5101,10 @@
           "ten": "tự làm v1",
           "anh": "VP-219/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4250,7 +5123,10 @@
           "ten": "tự làm v1",
           "anh": "VP-220/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4269,7 +5145,10 @@
           "ten": "tự làm v1",
           "anh": "VP-221/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4288,7 +5167,10 @@
           "ten": "tự làm v1",
           "anh": "VP-222/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4307,7 +5189,10 @@
           "ten": "tự làm v1",
           "anh": "VP-223/T.png",
           "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4326,7 +5211,10 @@
           "ten": "tự làm v1",
           "anh": "VP-224/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4345,7 +5233,10 @@
           "ten": "tự làm v1",
           "anh": "VP-225/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4364,7 +5255,10 @@
           "ten": "tự làm v1",
           "anh": "VP-226/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4383,7 +5277,10 @@
           "ten": "tự làm v1",
           "anh": "VP-227/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4402,7 +5299,10 @@
           "ten": "tự làm v1",
           "anh": "VP-228/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4421,7 +5321,10 @@
           "ten": "tự làm v1",
           "anh": "VP-229/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4440,7 +5343,10 @@
           "ten": "tự làm v1",
           "anh": "VP-230/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4459,7 +5365,10 @@
           "ten": "tự làm v1",
           "anh": "VP-231/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4478,7 +5387,10 @@
           "ten": "tự làm v1",
           "anh": "VP-232/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4497,7 +5409,10 @@
           "ten": "tự làm v1",
           "anh": "VP-233/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4516,7 +5431,10 @@
           "ten": "tự làm v1",
           "anh": "VP-234/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4535,7 +5453,10 @@
           "ten": "tự làm v1",
           "anh": "VP-235/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
         }
@@ -4554,9 +5475,51 @@
           "ten": "tự làm v1",
           "anh": "VP-236/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
+          "co_goc": [
+            24,
+            24
+          ],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NV-05": {
+      "doi_tuong": "Người chơi theo LỚP (mục 81): mẫu nam + nữ — chọn CỠ KHUNG",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-05/hien-tai.png",
+        "chu_thich": "đang dùng: chibi 32x40 (đi xuống 4 khung)",
+        "co_goc": [
+          32,
+          40
+        ],
+        "so_khung": 4
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "theo lớp, khung 48x64",
+          "anh": "NV-05/T.png",
+          "chu_thich": "khung 48x64, nhân vật cao ~57 px: nam rồi nữ, mỗi giới đứng 4 + đi xuống 6 + đi phải 6 + chém phải 5 + đi lên 6; ghép từ lớp thân / hài / đạo bào / mặt / tóc búi cao / kiếm",
+          "co_goc": [
+            48,
+            64
+          ],
+          "so_khung": 54,
+          "ngay": "2026-12-14"
+        },
+        {
+          "chu": "U",
+          "ten": "theo lớp, khung 40x52",
+          "anh": "NV-05/U.png",
+          "chu_thich": "khung 40x52, nhân vật cao ~47 px: nam rồi nữ, mỗi giới đứng 4 + đi xuống 6 + đi phải 6 + chém phải 5 + đi lên 6; ghép từ lớp thân / hài / đạo bào / mặt / tóc búi cao / kiếm",
+          "co_goc": [
+            40,
+            52
+          ],
+          "so_khung": 54,
+          "ngay": "2026-12-14"
         }
       ]
     }

@@ -20,6 +20,7 @@ export const SIZES = {
     armU: 7,
     armF: 7,
     hipJX: 3,
+    shJX: 6.1,
     blade: 13,
     g: {
       nam: {
@@ -62,6 +63,7 @@ export const SIZES = {
     armU: 5.6,
     armF: 5.6,
     hipJX: 2.5,
+    shJX: 5.1,
     blade: 10.5,
     g: {
       nam: {
@@ -139,8 +141,8 @@ export function pose(anim, f) {
     const K = [
       // lấy đà: kéo kiếm ra sau hông
       {
-        armR: { a: -35, s: 22, e: 45 },
-        wp: { a: -75, s: 28 },
+        armR: { a: -35, s: 12, e: 45 },
+        wp: { a: -75, s: 6 },
         armL: { a: 12, s: 10, e: 25 },
         lean: -3,
         twist: -16,
@@ -149,8 +151,8 @@ export function pose(anim, f) {
       },
       // vung lên: tay phải giơ cao chếch ra ngoài, kiếm ngả sau đầu
       {
-        armR: { a: 152, s: 38, e: 22 },
-        wp: { a: 205, s: 30 },
+        armR: { a: 138, s: 6, e: 24 },
+        wp: { a: 225, s: 28 },
         armL: { a: 20, s: 12, e: 30 },
         lean: -2,
         twist: -8,
@@ -164,7 +166,7 @@ export function pose(anim, f) {
         armL: { a: -24, s: 16, e: 20 },
         lean: 9,
         twist: 18,
-        back: 4,
+        back: 6,
         legR: [22, 14],
         legL: [-18, 0],
       },
@@ -175,7 +177,7 @@ export function pose(anim, f) {
         armL: { a: -30, s: 18, e: 22 },
         lean: 11,
         twist: 24,
-        back: 4,
+        back: 6,
         legR: [24, 16],
         legL: [-20, 0],
       },
@@ -227,10 +229,11 @@ export function skeleton(S, gender, dir, anim, f) {
   const neckTop = add(shC, up, S.neck);
   const head = add(neckTop, vec(180 - P.lean * 0.5, 0), S.headR);
   const tw = rad(P.twist);
+  // khớp vai dùng CHUNG hai giới (`shJX`) để điểm neo tay / vũ khí trùng nhau; bề rộng thân mới khác theo giới
   const sh = (side) => ({
-    x: shC.x + side * G.shHW * Math.cos(tw),
+    x: shC.x + side * S.shJX * Math.cos(tw),
     y: shC.y + 1,
-    z: shC.z + side * G.shHW * Math.sin(tw),
+    z: shC.z + side * S.shJX * Math.sin(tw),
   });
   const arm = (side, A) => {
     const s0 = sh(side);

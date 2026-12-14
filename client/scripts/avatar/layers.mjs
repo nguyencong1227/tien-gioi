@@ -286,8 +286,10 @@ function drawFoot(L, S, J, side, ramp, grow = 0, bias = 0) {
   const G = side > 0 ? J.legR : J.legL;
   const far = J.dir === "right" && side < 0 ? 1 : 0;
   const r = S.footH / 2 + 0.55 + grow;
-  const a = { x: G.ankle.x, y: G.ankle.y + S.footH / 2, d: G.ankle.d };
-  const b = { x: G.toe.x, y: Math.min(S.ground - r + 0.4, G.toe.y + S.footH / 2), d: G.toe.d };
+  // đế bàn chân không bao giờ thấp hơn đường chân (hàng cuối của hình là `ground - 1`)
+  const cap = S.ground - 0.3 - r;
+  const a = { x: G.ankle.x, y: Math.min(cap, G.ankle.y + S.footH / 2), d: G.ankle.d };
+  const b = { x: G.toe.x, y: Math.min(cap, G.toe.y + S.footH / 2), d: G.toe.d };
   L.capsule(a, b, r, r - 0.2, ramp, side > 0 ? PART.LEG_R : PART.LEG_L, -0.4 + bias, far);
 }
 
