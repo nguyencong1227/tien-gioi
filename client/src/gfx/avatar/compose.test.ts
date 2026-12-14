@@ -133,6 +133,8 @@ describe("parseAnchors: bảng neo thật của I", () => {
     /tên lạ/,
   );
   bad("cot thiếu một hoạt ảnh", (a) => delete a.cot.slash);
+  bad("cot có hoạt ảnh thừa (không có trong hoat_anh)", (a) => (a.cot.run = 20), /cot/);
+  bad("o_vu_khi.tam ngoài ô", (a) => (a.o_vu_khi.tam = [21, 42]), /o_vu_khi\.tam/);
   bad("hai hoạt ảnh chồng cột", (a) => (a.cot.walk = 2), /chồng/);
   bad("số khung không khớp danh sách khung", (a) => a.khung_hinh.down.walk.pop(), /đúng 6 khung/);
   bad("weapon.z lạ", (a) => (a.khung_hinh.right.slash[0].weapon.z = "mid"), /weapon\.z/);
@@ -282,20 +284,6 @@ describe("composeFrameInto / composeFrame: hành vi", () => {
     expect(changed).toBeGreaterThan(w * h * 0.12);
   });
 
-  it("đích nhỏ hơn khung hoặc lệch ra ngoài: cắt êm, không ném lỗi", () => {
-    const a = A();
-    const images = layersOf("48x64", "nu");
-    for (const [ox, oy, dw, dh] of [
-      [0, 0, 10, 10],
-      [-20, -30, 48, 64],
-      [40, 60, 48, 64],
-      [1000, 1000, 48, 64],
-    ] as const)
-      expect(() =>
-        composeFrameInto(blank(dw, dh), ox, oy, a, images, {}, "left", "walk", 3),
-      ).not.toThrow();
-  });
-
   it("hướng left là GƯƠNG NGANG của right (cả khung)", () => {
     const a = A();
     const images = layersOf("48x64", "nam");
@@ -361,29 +349,202 @@ describe("composeFrameInto / composeFrame: hành vi", () => {
     expect([...seen].sort()).toEqual(["back", "front"]); // cả hai nhánh đều được chạm tới
   });
 
-  it("điểm bán trong suốt hoà theo công thức của bản tham chiếu; điểm trong suốt hẳn không đổi đích", () => {
+  it.each([1, 60, 127, 128, 254])(
+    "điểm bán trong suốt (alpha %i) hoà theo công thức của bản tham chiếu",
+    (alpha) => {
+      const a = A();
+      const { w, h } = a.frame;
+      const dst = solid(w, h, 0x102030);
+      composeFrameInto(
+        dst,
+        0,
+        0,
+        a,
+        { body: solid(15 * w, 3 * h, 0xc86432, alpha) },
+        {},
+        "down",
+        "idle",
+        0,
+      );
+      const k = alpha / 255;
+      expect(px(dst, 5, 5)).toEqual([
+        Math.round(0xc8 * k + 0x10 * (1 - k)),
+        Math.round(0x64 * k + 0x20 * (1 - k)),
+        Math.round(0x32 * k + 0x30 * (1 - k)),
+        255,
+      ]);
+    },
+  );
+
+  it("điểm trong suốt hẳn (alpha 0) không đổi đích", () => {
     const a = A();
     const { w, h } = a.frame;
-    const body = solid(15 * w, 3 * h, 0xc86432, 128);
     const dst = solid(w, h, 0x102030);
-    composeFrameInto(dst, 0, 0, a, { body }, {}, "down", "idle", 0);
-    const k = 128 / 255;
-    expect(px(dst, 5, 5)).toEqual([
-      Math.round(0xc8 * k + 0x10 * (1 - k)),
-      Math.round(0x64 * k + 0x20 * (1 - k)),
-      Math.round(0x32 * k + 0x30 * (1 - k)),
-      255,
-    ]);
-    const clear = solid(15 * w, 3 * h, 0xffffff, 0);
-    const dst2 = solid(w, h, 0x102030);
-    composeFrameInto(dst2, 0, 0, a, { body: clear }, {}, "down", "idle", 0);
-    expect(px(dst2, 5, 5)).toEqual([0x10, 0x20, 0x30, 255]);
+    composeFrameInto(
+      dst,
+      0,
+      0,
+      a,
+      { body: solid(15 * w, 3 * h, 0xffffff, 0) },
+      {},
+      "down",
+      "idle",
+      0,
+    );
+    expect(px(dst, 5, 5)).toEqual([0x10, 0x20, 0x30, 255]);
   });
 
-  it("tờ nguồn nhỏ hơn vùng cần đọc (gói hỏng / cỡ khung khác bảng neo): coi như trong suốt, không ném lỗi", () => {
+  it("alpha đích = lớn nhất (không bị lớp bán trong suốt hạ xuống)", () => {
     const a = A();
+    const { w, h } = a.frame;
+    const dst = blank(w, h);
+    composeFrameInto(
+      dst,
+      0,
+      0,
+      a,
+      { body: solid(15 * w, 3 * h, 0xc86432, 200) },
+      {},
+      "down",
+      "idle",
+      0,
+    );
+    expect(px(dst, 5, 5)[3]).toBe(200);
+    composeFrameInto(
+      dst,
+      0,
+      0,
+      a,
+      { body: solid(15 * w, 3 * h, 0x112233, 90) },
+      {},
+      "down",
+      "idle",
+      0,
+    );
+    expect(px(dst, 5, 5)[3]).toBe(200);
+  });
+
+  it("lớp tràn khung (tóc / kiếm đặc kín ô) bị CẮT ở mép khung: ô kề bên trong trang atlas không dính điểm nào", () => {
+    const a = A();
+    const { w, h } = a.frame;
+    const T = a.headTile;
+    const solids = {
+      hairBack: solid(2 * T.w, 3 * T.h, 0xff0000),
+      hairFront: solid(T.w, 3 * T.h, 0xff0000),
+      face: solid(T.w, 3 * T.h, 0xff0000),
+      weapon: solid(8 * a.weaponTile.side, a.weaponTile.side, 0xff0000),
+    };
+    const bg = [0x12, 0x34, 0x56, 255];
+    for (const [dir, anim, f] of [
+      ["right", "slash", 2],
+      ["left", "slash", 2],
+      ["down", "walk", 0],
+      ["up", "idle", 1],
+    ] as const) {
+      const dst = solid(w * 3, h * 3, 0x123456);
+      composeFrameInto(dst, w, h, a, solids, {}, dir, anim, f);
+      let inside = 0;
+      for (let y = 0; y < dst.h; y++)
+        for (let x = 0; x < dst.w; x++) {
+          const painted = px(dst, x, y).join() !== bg.join();
+          if (painted) inside++;
+          if (x < w || x >= 2 * w || y < h || y >= 2 * h)
+            expect(painted, `${dir} ${anim} ${f}: (${x},${y}) ngoài khung`).toBe(false);
+        }
+      expect(inside).toBeGreaterThan(100);
+    }
+  });
+
+  it("kiếm / đầu đặt sát MỌI mép khung (trên, dưới, trái, phải): vẫn cắt đúng ở khung, không tràn sang ô kề", () => {
+    const raw = rawAnchors("48x64");
+    const spots: [number, number][] = [
+      [24, 2], // kiếm sát mép trên
+      [24, 62], // sát mép dưới
+      [2, 30], // sát mép trái
+      [46, 30], // sát mép phải
+    ];
+    spots.forEach(([x, y], i) => {
+      const fr = raw.khung_hinh.down.idle[i];
+      fr.weapon = { x, y, ang: 0, z: "front" };
+      fr.head = [x, y];
+    });
+    const r = parseAnchors(raw);
+    if (!r.ok) throw new Error(r.error);
+    const a = r.anchors;
+    const { w, h } = a.frame;
+    const T = a.headTile;
+    const solids: LayerImages = {
+      hairFront: solid(T.w, 3 * T.h, 0xff0000),
+      weapon: solid(8 * a.weaponTile.side, a.weaponTile.side, 0xff0000),
+    };
+    spots.forEach((_, i) => {
+      for (const dir of ["down", "left"] as const) {
+        const dst = solid(w * 3, h * 3, 0x123456);
+        expect(composeFrameInto(dst, w, h, a, solids, {}, dir, "idle", i)).toBe(true);
+        let inside = 0;
+        for (let y = 0; y < dst.h; y++)
+          for (let x = 0; x < dst.w; x++) {
+            if (px(dst, x, y).join() === [0x12, 0x34, 0x56, 255].join()) continue;
+            const ok = x >= w && x < 2 * w && y >= h && y < 2 * h;
+            expect(ok, `${dir} khung ${i}: (${x},${y}) tràn ra ngoài khung`).toBe(true);
+            inside++;
+          }
+        expect(inside, `${dir} khung ${i}`).toBeGreaterThan(50);
+      }
+    });
+  });
+
+  it("đích nhỏ hơn khung hoặc lệch ra ngoài: phần thấy được == đúng phần cắt của khung đầy đủ (không tràn sang hàng khác)", () => {
+    const a = A();
+    const { w, h } = a.frame;
+    const images = layersOf("48x64", "nu");
+    const pals = palettesOf(ref.LOOKS.nu);
+    const full = composeFrame(a, images, pals, "left", "walk", 3)!;
+    for (const [ox, oy, dw, dh] of [
+      [0, 0, 10, 10],
+      [-20, -30, 20, 30],
+      [-20, -30, w, h],
+      [30, 40, 30, 40],
+      [-5, 10, 12, 20],
+    ] as const) {
+      const dst = blank(dw, dh);
+      composeFrameInto(dst, ox, oy, a, images, pals, "left", "walk", 3);
+      for (let y = 0; y < dh; y++)
+        for (let x = 0; x < dw; x++) {
+          const fx = x - ox;
+          const fy = y - oy;
+          const want = fx >= 0 && fx < w && fy >= 0 && fy < h ? px(full, fx, fy) : [0, 0, 0, 0];
+          expect(px(dst, x, y), `ox=${ox} oy=${oy} (${x},${y})`).toEqual(want);
+        }
+    }
+    expect(() =>
+      composeFrameInto(blank(8, 8), 1000, 1000, a, images, pals, "up", "idle", 0),
+    ).not.toThrow();
+  });
+
+  it("tờ nguồn nhỏ hơn vùng cần đọc (gói hỏng / cỡ khung khác bảng neo): phần ngoài tờ coi như trong suốt, đích không bị ghi bậy", () => {
+    const a = A();
+    const { w, h } = a.frame;
+    const bg = [0x12, 0x34, 0x56, 255];
     const tiny = solid(7, 5, 0xabcdef);
     const images: LayerImages = Object.fromEntries(LAYER_NAMES.map((n) => [n, tiny]));
+    // chỉ lớp thân, khung đầu tiên: đúng vùng 7x5 ở góc trên-trái của khung được tô, mọi điểm khác giữ nền
+    const dst = solid(w, h, 0x123456);
+    composeFrameInto(dst, 0, 0, a, { body: tiny }, {}, "down", "idle", 0);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        expect(px(dst, x, y), `(${x},${y})`).toEqual(x < 7 && y < 5 ? [0xab, 0xcd, 0xef, 255] : bg);
+    // khung mà vùng đọc nằm hoàn toàn ngoài tờ: không tô gì cả (kể cả chiều ngang / chiều dọc)
+    for (const [dir, anim, f] of [
+      ["up", "slash", 4],
+      ["right", "walk", 5],
+    ] as const) {
+      const d2 = solid(w, h, 0x123456);
+      expect(
+        composeFrameInto(d2, 0, 0, a, { body: tiny, outfit: tiny, boots: tiny }, {}, dir, anim, f),
+      ).toBe(true);
+      expect([...d2.data]).toEqual([...solid(w, h, 0x123456).data]);
+    }
     expect(() => composeFrame(a, images, {}, "up", "slash", 4)).not.toThrow();
   });
 });
