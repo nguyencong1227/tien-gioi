@@ -269,10 +269,7 @@ export class RowAtlas {
             const e = row[c];
             if (e === null) continue;
             if (e.refs > 0) {
-              ok = false;
-              // mọi đoạn bắt đầu trước khi hàng đang dùng này kết thúc đều chứa nó: nhảy tới ngay sau nó
-              // (vòng `for` cộng thêm 1 nên đặt về ô CUỐI của hàng đó)
-              col = e.slot.col + e.slot.cells - 1;
+              ok = false; // hàng đang được dùng chắn đoạn này
               break;
             }
             victims.add(e);

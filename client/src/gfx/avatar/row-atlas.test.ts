@@ -207,15 +207,17 @@ describe("RowAtlas (xếp hàng hoạt ảnh vào trang dùng chung)", () => {
       expect(a.has("a0") && a.has("a1")).toBe(true);
     });
 
-    it("cùng 'mới nhất' thì chọn đoạn gỡ ÍT hàng hơn", () => {
+    it("cùng 'mới nhất' thì chọn đoạn gỡ ÍT hàng hơn (dù đoạn nhiều hàng đứng trước)", () => {
       const a = mk(1, { pageW: 288, pageH: 128 });
-      a.acquire("x", 6, 10); // dòng 0: một hàng 6 ô
-      a.acquire("y0", 2, 10); // dòng 1: ba hàng 2 ô
+      a.acquire("y0", 2, 10); // dòng 0: ba hàng 2 ô (quét trước)
       a.acquire("y1", 2, 10);
       a.acquire("y2", 2, 10);
-      for (const k of ["x", "y0", "y1", "y2"]) a.release(k);
-      const r = a.acquire("moi", 4, 20)!; // dòng 0: gỡ x (1 hàng); dòng 1: gỡ 2 hàng
+      a.acquire("x", 6, 10); // dòng 1: một hàng 6 ô
+      for (const k of ["y0", "y1", "y2", "x"]) a.release(k);
+      const r = a.acquire("moi", 4, 20)!; // dòng 0: phải gỡ 2 hàng; dòng 1: gỡ 1 hàng
       expect(r.evicted).toEqual(["x"]);
+      expect(r.slot).toMatchObject({ line: 1, col: 0 });
+      expect(a.has("y0") && a.has("y1") && a.has("y2")).toBe(true);
     });
   });
 
