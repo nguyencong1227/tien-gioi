@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   COSMETICS,
+  COSMETIC_NPCS,
   NPC_BY_ID,
   QUEST_BY_ID,
   cosmeticViolations,
@@ -52,6 +53,8 @@ describe("cosmeticViolations", () => {
   it("bảng thật sạch", () => {
     expect(cosmeticViolations()).toEqual([]);
     expect(cosmeticViolations(COSMETICS)).toEqual([]);
+    // Bảng NPC thật (hiện RỖNG theo ràng buộc mục 82) kết hợp bảng thật cũng phải sạch.
+    expect(cosmeticViolations(COSMETICS, COSMETIC_NPCS)).toEqual([]);
   });
 
   it("bảng nền + một mục hợp lệ mỗi loại nguồn đều sạch", () => {
@@ -180,5 +183,24 @@ describe("cosmeticViolations", () => {
   it("không ném lỗi với mục không phải đối tượng", () => {
     expect(() => cosmeticViolations([null as never, 5 as never, ...BASE])).not.toThrow();
     expect(cosmeticViolations([null as never, ...BASE]).join("\n")).toMatch(/không phải đối tượng/);
+  });
+});
+
+// Mục tiêu NỘI DUNG đợt 1 (mục 81 L6, #2003): guard số mục mỗi ô, tránh tụt lùi khi sửa tay.
+// Sau ràng buộc mục 82 (14/12): COSMETICS chỉ còn mục NGUỒN THÀNH TỰU của ô E (y phục / hài / áo choàng / vũ khí);
+// mọi mục shop + NPC chưa vào main (chuyển sang docs/NGOAI_TRANG_DE_XUAT.md), nên KHÔNG guard NPC nữa.
+// Mũ (hat) + phụ kiện (accessory) là ô của D — dữ liệu để D thêm khi làm phần của D (xem docs/NGOAI_TRANG_DE_XUAT.md).
+// Đây là NGƯỠNG tối thiểu (đủ mở tính năng); thêm sau không bị red. Màu (da / màu tóc / màu mắt / nhuộm) là bảng màu của I/B, KHÔNG ở COSMETICS.
+describe("mục tiêu ngoại trang đợt 1 (#2003 L6)", () => {
+  const countSlot = (slot: string): number =>
+    COSMETICS.filter((c) => c.slot === slot && c.retired !== true).length;
+  it("đạt số mục tối thiểu mỗi ô của E (legs = 0 ở đợt 1 theo thiết kế)", () => {
+    expect(countSlot("face")).toBeGreaterThanOrEqual(6); // tóc / mặt của D (đã có trên main)
+    expect(countSlot("hair")).toBeGreaterThanOrEqual(8);
+    expect(countSlot("outfit")).toBeGreaterThanOrEqual(3);
+    expect(countSlot("boots")).toBeGreaterThanOrEqual(1);
+    expect(countSlot("cloak")).toBeGreaterThanOrEqual(2);
+    expect(countSlot("weaponSkin")).toBeGreaterThanOrEqual(1);
+    expect(countSlot("legs")).toBe(0);
   });
 });

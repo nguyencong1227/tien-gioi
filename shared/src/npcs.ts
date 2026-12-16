@@ -98,6 +98,8 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0xc9a66b,
   },
+  // Hai NPC ngoại trang (Tống Cẩm Nhi người bán phục sức / Cầm Tú Thợ tóc) CHƯA vào NPCS:
+  // ràng buộc mục 82 (#2003) — chưa có hình lớp nên KHÔNG thêm NPC vào main; lời thoại + dữ liệu ở docs/NGOAI_TRANG_DE_XUAT.md.
   {
     id: "lai_buon",
     mapId: HAC_PHONG_ID,
