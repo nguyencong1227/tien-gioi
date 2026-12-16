@@ -13,7 +13,7 @@ import {
 import { achievementsMsgOf, grantDue, unlockedTitles, wornTitle } from "./achievements";
 import { dealMonsterDamage } from "./combat";
 import { gainExp } from "./progression";
-import { trackSocial } from "./social";
+import { trackSocial, trackSocialKey } from "./social";
 import { addMonster, addPlayer, makeWorld } from "./test-helpers";
 
 const AT = "2026-11-17T10:00:00.000Z";
@@ -122,6 +122,22 @@ describe("trackSocial nối vào hạ trùm và tăng bậc", () => {
     t.w.onSocial = null;
     expect(() => trackSocial(t.w, "Alpha", ["kiep", 1])).not.toThrow();
     trackSocial(t.w, "Alpha"); // không có mục nào: bỏ
+  });
+
+  it("trackSocialKey: theo khoá linh hồn, KHÔNG cần người còn trong phòng (người rời lúc chờ ghi vẫn được tính); không hook / không mục thì im lặng", () => {
+    const t = setup();
+    const key = t.pa.c.identity.soulKey;
+    t.w.ctrl.delete("Alpha"); // đã rời phòng
+    trackSocial(t.w, "Alpha", ["tower", 10]);
+    expect(t.calls.length).toBe(0); // theo phiên: không còn người thì bỏ
+    trackSocialKey(t.w, key, ["tower", 10], ["xyz", 5]);
+    expect(t.calls.length).toBe(1);
+    expect(t.calls[0].key).toBe(key);
+    expect(applyAll(t.calls)!.counters).toEqual({ tower: 10 });
+    trackSocialKey(t.w, key); // không có mục nào: bỏ
+    expect(t.calls.length).toBe(1);
+    t.w.onSocial = null;
+    expect(() => trackSocialKey(t.w, key, ["tower", 20])).not.toThrow();
   });
 
   it("không có gì đổi: fn trả ĐÚNG phần xã hội đang có (để phòng bỏ qua ghi kho thừa)", () => {

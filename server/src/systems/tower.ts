@@ -587,6 +587,10 @@ export function payTowerFloorReward(
 }
 
 /** Thắng tầng nhưng KHÔNG được thưởng vì hết lượt ngày (`TOWER_DAILY_FLOORS`): báo rõ lý do (tiến độ vẫn ghi). */
+export function towerNotOpen(w: World, sid: string, floor: number): void {
+  toast(w, sid, `Tầng ${floor} chưa mở cho ngươi: không ghi tiến độ, không thưởng.`, "info");
+}
+
 export function towerNoReward(w: World, sid: string, floor: number): void {
   toast(
     w,
