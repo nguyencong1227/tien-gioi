@@ -316,6 +316,61 @@ try {
     `6 tin hỏng bị bỏ, HUD giữ nguyên, 0 lỗi trang (lỗi: ${pageErrors})`,
   );
 
+  // Gục trong tháp (không mất kiếp): lớp phủ + toast bằng chữ của THÁP, mất quyền Lên tầng kế / Rời trong lúc bị đưa ra, tin kế tiếp của máy chủ không làm chúng hiện lại
+  const homeMap = await evalJs("window.__scene.map.def.id");
+  await evalJs("window.__ui.hideDungeonHud(); 0");
+  check(
+    (await evalJs("window.__ui.isTowerActive()")) === false,
+    "rời tháp: isTowerActive() = false",
+  );
+  await showTower("cleared");
+  check(
+    (await evalJs("window.__ui.isTowerActive()")) === true,
+    "đang ở tháp: isTowerActive() = true",
+  );
+  await evalJs(`window.__ui.setCurrentMapId(${JSON.stringify("bi_canh_linh_hu")}); 0`);
+  p = await probe();
+  check(p.title === "Tầng 7 / 40", `vào bản đồ bí cảnh KHÔNG ghi đè tiêu đề tháp (${p.title})`);
+  await evalJs(`window.__scene.room.emit("dungeonFallen", { exitInMs: 3000, rewardsLeft: 7 }); 0`);
+  await sleep(800);
+  p = await probe();
+  const death = await J(
+    "({ hidden: document.getElementById('death').hidden, text: document.getElementById('death-t').textContent })",
+  );
+  check(
+    !death.hidden &&
+      death.text.includes("Vô Nhai Uyên") &&
+      death.text.includes("7/10") &&
+      !death.text.includes("bí cảnh"),
+    `lớp phủ gục nói chữ của tháp (${death.text})`,
+  );
+  check(p.next === null && p.leave === null, "gục: không còn nút Lên tầng kế / Rời");
+  check(
+    JSON.stringify(p.members) === JSON.stringify(["✕ Đã gục, đang được đưa ra...|dead"]),
+    `gục: đội báo đang được đưa ra (${JSON.stringify(p.members)})`,
+  );
+  await showTower("cleared");
+  p = await probe();
+  check(
+    p.next === null && p.leave === null,
+    "tin towerState kế tiếp KHÔNG làm nút hiện lại khi đang bị đưa ra",
+  );
+  await evalJs(`window.__ui.setCurrentMapId(${JSON.stringify(homeMap)}); 0`);
+  await sleep(200);
+  const toast = await evalJs(
+    "[...document.querySelectorAll('#toast p')].map((e) => e.textContent).join(' | ')",
+  );
+  check(
+    toast.includes("khỏi Vô Nhai Uyên") &&
+      toast.includes("7/10") &&
+      !toast.includes("mất một lượt"),
+    `ra khỏi phòng: toast của tháp, không "mất một lượt" (${toast})`,
+  );
+  check(
+    (await evalJs("window.__ui.isTowerActive()")) === false,
+    "ra khỏi phòng: isTowerActive() = false",
+  );
+
   // Rời tháp: khung về dạng bí cảnh, bí cảnh sau đó gửi dungeonLeave
   await evalJs("window.__ui.hideDungeonHud(); 0");
   await evalJs(
