@@ -482,3 +482,102 @@ describe("towerViolations: tổng gộp đủ sáu bộ con (tiêm sai vào từ
       expect(hasMsg(bad, part), part).toBe(true);
   });
 });
+
+describe("bộ kiểm trả lỗi chứ KHÔNG ném khi dữ liệu hỏng cấu trúc (nit của B ở #2052)", () => {
+  // KHÔNG có `undefined`: tham số `undefined` nghĩa là "dùng bảng thật" (giá trị mặc định)
+  const JUNK: unknown[] = [null, 5, "x", true, [], [null], [5], () => 1];
+
+  it("pools: gốc / dải / hệ không phải đối tượng", () => {
+    for (const j of JUNK) {
+      expect(() => towerViolations({ pools: j as TowerPools }), `gốc ${String(j)}`).not.toThrow();
+      expect(
+        towerViolations({ pools: j as TowerPools }).length,
+        `gốc ${String(j)}`,
+      ).toBeGreaterThan(0);
+      const band = { thap: j, cao: j } as unknown as TowerPools;
+      expect(() => towerViolations({ pools: band }), `dải ${String(j)}`).not.toThrow();
+      expect(towerViolations({ pools: band }).length).toBeGreaterThan(0);
+      const el = { thap: { kim: j }, cao: { kim: j } } as unknown as TowerPools;
+      expect(() => towerViolations({ pools: el }), `hệ ${String(j)}`).not.toThrow();
+      expect(
+        hasMsg(towerViolations({ pools: el }), "pools.thap.kim: phải là đối tượng") ||
+          Array.isArray(j),
+      ).toBe(true);
+    }
+    expect(
+      hasMsg(towerViolations({ pools: null as unknown as TowerPools }), "pools: phải là đối tượng"),
+    ).toBe(true);
+    expect(
+      hasMsg(
+        towerViolations({ pools: { thap: null, cao: {} } as unknown as TowerPools }),
+        "pools.thap: phải là đối tượng",
+      ),
+    ).toBe(true);
+    expect(
+      hasMsg(
+        towerViolations({ pools: { thap: { kim: null } } as unknown as TowerPools }),
+        "pools.thap.kim: phải là đối tượng",
+      ),
+    ).toBe(true);
+  });
+
+  it("rewards: gốc / dải / ô / items / mục thưởng hỏng", () => {
+    for (const j of JUNK) {
+      expect(
+        () => towerViolations({ rewards: j as TowerData["rewards"] }),
+        String(j),
+      ).not.toThrow();
+      expect(towerViolations({ rewards: j as TowerData["rewards"] }).length).toBeGreaterThan(0);
+      const band = { thap: j, cao: j } as unknown as TowerData["rewards"];
+      expect(() => towerViolations({ rewards: band }), String(j)).not.toThrow();
+      const cell = { thap: { lau_la: j }, cao: { lau_la: j } } as unknown as TowerData["rewards"];
+      expect(() => towerViolations({ rewards: cell }), String(j)).not.toThrow();
+      const items = { thap: { lau_la: { coin: 1, items: j } } } as unknown as TowerData["rewards"];
+      expect(() => towerViolations({ rewards: items }), String(j)).not.toThrow();
+      const one = { thap: { lau_la: { coin: 1, items: [j] } } } as unknown as TowerData["rewards"];
+      expect(() => towerViolations({ rewards: one }), String(j)).not.toThrow();
+    }
+    expect(
+      hasMsg(
+        towerViolations({ rewards: null as unknown as TowerData["rewards"] }),
+        "thưởng: phải là đối tượng",
+      ),
+    ).toBe(true);
+    const noItems = { thap: { lau_la: { coin: 1 } } } as unknown as TowerData["rewards"];
+    expect(
+      hasMsg(towerViolations({ rewards: noItems }), "thưởng thap.lau_la: items phải là danh sách"),
+    ).toBe(true);
+    const badItem = {
+      thap: { lau_la: { coin: 1, items: [null] } },
+    } as unknown as TowerData["rewards"];
+    expect(hasMsg(towerViolations({ rewards: badItem }), "mục thưởng phải là đối tượng")).toBe(
+      true,
+    );
+  });
+
+  it("plans: tầng không phải danh sách, mục không phải đối tượng", () => {
+    for (const j of JUNK) {
+      expect(() => towerViolations({ plans: [j, j, j, j, j] as never }), String(j)).not.toThrow();
+      expect(() => towerViolations({ plans: [[j]] as never }), String(j)).not.toThrow();
+    }
+    expect(
+      hasMsg(
+        towerViolations({ plans: [null, [], [], [], []] as never }),
+        "TOWER_PLAN tầng 1: phải là danh sách",
+      ),
+    ).toBe(true);
+    expect(
+      hasMsg(
+        towerViolations({ plans: [[null], [], [], [], []] as never }),
+        "TOWER_PLAN tầng 1: mục phải là đối tượng",
+      ),
+    ).toBe(true);
+  });
+
+  it("names / milestones / npcs: không ném với phần tử rác", () => {
+    expect(() => towerViolations({ names: JUNK, milestones: JUNK, npcs: JUNK })).not.toThrow();
+    expect(towerViolations({ names: JUNK, milestones: JUNK, npcs: JUNK }).length).toBeGreaterThan(
+      0,
+    );
+  });
+});

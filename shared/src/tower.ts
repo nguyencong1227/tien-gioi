@@ -162,6 +162,10 @@ type LoosePools = Partial<
  * Quy tắc: đúng bậc của dải (`TOWER_BAND_REALM`, `MONSTER_REALM`), `trum` là quái `boss`, không dùng quái chỉ-triệu-hồi (`SUMMON_ONLY_KINDS`);
  * ưu tiên cùng hệ với đoạn. **Hệ còn THIẾU quái ở bậc đó thì mượn hệ gần nhất** (ô ghi `// mượn`): Nguyên Anh chưa có quái hệ hoả,
  * Hóa Thần chưa có quái hệ kim / mộc / thuỷ; D quyết (hoặc báo A thêm quái, mục 4 của thiết kế).
+ *
+ * Hai NHÓM ô chưa tầng nào dùng ở bản 40 tầng (nhắc của B ở #2052): `thap.tho` (đoạn 1-4 là kim / mộc / thuỷ / hoả) và `cao.hoa` (đoạn 5-8 là thổ / kim / mộc / thuỷ).
+ * Vẫn PHẢI đủ (`towerPoolProblems` đòi đủ 30 ô) để thêm tầng 41+ chỉ là thêm bảng, nhưng D không cần đầu tư công sức vào hai nhóm này lúc T3 (điền tối thiểu).
+ * Mỗi ô `trum` chỉ được dùng ĐÚNG MỘT tầng (trùm đoạn ở tầng 5, 10, ..., 40; xoay `(n + 0) % độ dài` luôn ra cùng một con): một con là đủ, thêm con thì thừa ở bản này.
  */
 export const TOWER_POOLS: TowerPools = {
   thap: {
@@ -180,7 +184,10 @@ export const TOWER_POOLS: TowerPools = {
   },
 };
 
-/** Phần thưởng hoàn thành một tầng (cùng dạng `DungeonReward`): bảng SỐ MẪU, D cân bằng ở lát T3 (`npm run can-bang -w server`). */
+/**
+ * Phần thưởng hoàn thành một tầng (cùng dạng `DungeonReward`): bảng SỐ MẪU, D cân bằng ở lát T3 (`npm run can-bang -w server`). Số mẫu cố ý THẤP (một tầng ~ 5 phút, Linh Hư Bí Cảnh
+ * cho 700 một lượt ~ 17 phút; 10 tầng thưởng / ngày): chỉ để khung chạy được, KHÔNG phải số đã cân.
+ */
 export interface TowerReward {
   readonly coin: number;
   readonly items: readonly {
@@ -192,14 +199,14 @@ export interface TowerReward {
 
 export const TOWER_REWARD: Readonly<Record<TowerBand, Readonly<Record<TowerKind, TowerReward>>>> = {
   thap: {
-    lau_la: { coin: 400, items: [] },
-    tinh_anh: { coin: 600, items: [] },
-    trum: { coin: 1000, items: [] },
+    lau_la: { coin: 120, items: [] },
+    tinh_anh: { coin: 180, items: [] },
+    trum: { coin: 300, items: [] },
   },
   cao: {
-    lau_la: { coin: 700, items: [] },
-    tinh_anh: { coin: 1000, items: [] },
-    trum: { coin: 1600, items: [] },
+    lau_la: { coin: 200, items: [] },
+    tinh_anh: { coin: 300, items: [] },
+    trum: { coin: 500, items: [] },
   },
 };
 

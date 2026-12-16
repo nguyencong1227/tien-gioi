@@ -38,6 +38,8 @@ export const TOWER_REWARD_COIN_MAX = 5_000;
 export const TOWER_NAME_MAX = 32;
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
+/** Đối tượng thường (không null, không mảng): bộ kiểm trả lỗi chứ không ném khi dữ liệu hỏng cấu trúc. */
+const isObj = (x: unknown): boolean => x !== null && typeof x === "object" && !Array.isArray(x);
 
 /** Kiểm tên tầng: đủ `expected` tên, mỗi tên không rỗng / không thừa khoảng trắng / <= `TOWER_NAME_MAX` ký tự / không chữ Hán, không trùng. */
 export function towerNameProblems(
@@ -73,10 +75,18 @@ export function towerPlanProblems(
     bad.push(`TOWER_PLAN: có ${plans.length} tầng, cần ${TOWER_SEGMENT_FLOORS}`);
   plans.forEach((plan, i) => {
     const at = `TOWER_PLAN tầng ${i + 1}`;
+    if (!Array.isArray(plan)) {
+      bad.push(`${at}: phải là danh sách`);
+      return;
+    }
     if (plan.length === 0) bad.push(`${at}: rỗng`);
     let total = 0;
     const seen = new Set<string>();
     for (const e of plan) {
+      if (!isObj(e)) {
+        bad.push(`${at}: mục phải là đối tượng`);
+        continue;
+      }
       if (!(TOWER_ROLES as readonly string[]).includes(e.role))
         bad.push(`${at}: vai lạ "${e.role}"`);
       if (seen.has(e.role)) bad.push(`${at}: vai "${e.role}" lặp`);
@@ -96,12 +106,17 @@ export function towerPlanProblems(
  */
 export function towerPoolProblems(pools: TowerPools = TOWER_POOLS): string[] {
   const bad: string[] = [];
+  if (!isObj(pools)) return ["pools: phải là đối tượng"];
   for (const band of Object.keys(pools)) {
     if (!(TOWER_BANDS as readonly string[]).includes(band)) bad.push(`pools: dải lạ "${band}"`);
   }
   for (const band of TOWER_BANDS) {
     if (!hasOwn(pools, band)) {
       bad.push(`pools: thiếu dải "${band}"`);
+      continue;
+    }
+    if (!isObj(pools[band])) {
+      bad.push(`pools.${band}: phải là đối tượng`);
       continue;
     }
     for (const el of Object.keys(pools[band])) {
@@ -111,6 +126,10 @@ export function towerPoolProblems(pools: TowerPools = TOWER_POOLS): string[] {
     for (const el of TOWER_ELEMENTS) {
       if (!hasOwn(pools[band], el)) {
         bad.push(`pools.${band}: thiếu hệ "${el}"`);
+        continue;
+      }
+      if (!isObj(pools[band][el])) {
+        bad.push(`pools.${band}.${el}: phải là đối tượng`);
         continue;
       }
       for (const role of Object.keys(pools[band][el])) {
@@ -158,6 +177,7 @@ export function towerRewardProblems(
   rewards: Readonly<Record<string, Readonly<Record<string, TowerReward>>>> = TOWER_REWARD,
 ): string[] {
   const bad: string[] = [];
+  if (!isObj(rewards)) return ["thưởng: phải là đối tượng"];
   for (const band of Object.keys(rewards)) {
     if (!(TOWER_BANDS as readonly string[]).includes(band)) bad.push(`thưởng: dải lạ "${band}"`);
   }
@@ -165,14 +185,24 @@ export function towerRewardProblems(
     for (const role of TOWER_ROLES) {
       const at = `thưởng ${band}.${role}`;
       const r =
-        hasOwn(rewards, band) && hasOwn(rewards[band], role) ? rewards[band][role] : undefined;
-      if (!r) {
-        bad.push(`${at}: thiếu`);
+        hasOwn(rewards, band) && isObj(rewards[band]) && hasOwn(rewards[band], role)
+          ? rewards[band][role]
+          : undefined;
+      if (!r || !isObj(r)) {
+        bad.push(`${at}: thiếu hoặc không phải đối tượng`);
+        continue;
+      }
+      if (!Array.isArray(r.items)) {
+        bad.push(`${at}: items phải là danh sách`);
         continue;
       }
       if (!Number.isInteger(r.coin) || r.coin < 0 || r.coin > TOWER_REWARD_COIN_MAX)
         bad.push(`${at}: Linh thạch phải nguyên 0..${TOWER_REWARD_COIN_MAX}`);
       for (const it of r.items) {
+        if (!isObj(it)) {
+          bad.push(`${at}: mục thưởng phải là đối tượng`);
+          continue;
+        }
         if (typeof it.itemId !== "string" || !hasOwn(ITEM_BY_ID, it.itemId))
           bad.push(`${at}: vật phẩm "${String(it.itemId)}" không có thật`);
         if (!Number.isInteger(it.qty) || it.qty < 1) bad.push(`${at}: qty phải nguyên >= 1`);
