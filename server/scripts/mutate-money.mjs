@@ -284,6 +284,71 @@ const MUTATIONS = [
     test: "server/src/systems/items.test.ts",
     note: "pickup: `left > 0` → `< 0` (nhặt partial xoá đồ thừa)",
   },
+  // ── KHO TÔNG MÔN (sect.ts — góp/rút kho đồ) ─────────────────────────────────
+  {
+    grp: "sect",
+    file: "server/src/systems/sect.ts",
+    find: "if (!(await saveNow(w, sid))) {",
+    replace: "if (await saveNow(w, sid)) {", // ngược: lưu KHÔNG được lại tiếp tục góp (nhân đôi)
+    test: "server/src/systems/sect-vault.test.ts",
+    note: "deposit: đảo `!saveNow` (lưu lỗi vẫn góp vào kho)",
+  },
+  {
+    grp: "sect",
+    file: "server/src/systems/sect.ts",
+    find: "if (!sectVaultAccepts(itemId)) return toastFail(w, sid, \"vault_denied\");",
+    replace: "if (sectVaultAccepts(itemId)) return toastFail(w, sid, \"vault_denied\");", // đảo: món bị chặn lại được góp
+    test: "server/src/systems/sect-vault.test.ts",
+    note: "deposit: đảo `!sectVaultAccepts` (món chặn vẫn góp)",
+  },
+  {
+    grp: "sect",
+    file: "server/src/systems/sect.ts",
+    find: "if (!s2 || s2.itemId !== itemId || msg.qty > s2.qty) return toastFail(w, sid, \"item_invalid\");",
+    replace: "if (!s2 || s2.itemId !== itemId || msg.qty < s2.qty) return toastFail(w, sid, \"item_invalid\");", // bỏ kiểm lại số lượng
+    test: "server/src/systems/sect-vault.test.ts",
+    note: "deposit: kiểm lại `msg.qty > s2.qty` → `<` (góp quá số đang có)",
+  },
+  {
+    grp: "sect",
+    file: "server/src/systems/sect.ts",
+    find: "if (!bagHolds(c.inv, msg.itemId, msg.qty)) return toastFail(w, sid, \"bag_full\");",
+    replace: "if (bagHolds(c.inv, msg.itemId, msg.qty)) return toastFail(w, sid, \"bag_full\");", // đảo: túi đầy vẫn rút
+    test: "server/src/systems/sect-vault.test.ts",
+    note: "withdraw: đảo `!bagHolds` (túi đầy vẫn rút)",
+  },
+  {
+    grp: "sect",
+    file: "server/src/systems/sect.ts",
+    find: "if (newLifeLockLeft(w, sid) > 0) return toastFail(w, sid, \"vault_locked\");",
+    replace: "if (newLifeLockLeft(w, sid) < 0) return toastFail(w, sid, \"vault_locked\");", // khoá kiếp mới không còn hiệu lực
+    test: "server/src/systems/sect-vault.test.ts",
+    note: "withdraw: `newLifeLockLeft > 0` → `< 0` (kiếp mới vẫn rút được)",
+  },
+  {
+    grp: "sect",
+    file: "server/src/systems/sect.ts",
+    find: "if (got > 0) await saveNow(w, sid);",
+    replace: "if (got < 0) await saveNow(w, sid);", // rút thành công lại KHÔNG lưu hồ sơ
+    test: "server/src/systems/sect-vault.test.ts",
+    note: "withdraw: `got > 0` → `< 0` (rút xong không lưu)",
+  },
+  {
+    grp: "sect",
+    file: "server/src/systems/sect.ts",
+    find: "    if (left > 0) {\n      // trả phần chưa nhận được vào kho",
+    replace: "    if (left < 0) {\n      // trả phần chưa nhận được vào kho", // túi đầy giữa chừng lại KHÔNG trả thừa vào kho (mất đồ)
+    test: "server/src/systems/sect-vault.test.ts",
+    note: "withdraw: `left > 0` → `< 0` (không trả phần thừa vào kho)",
+  },
+  {
+    grp: "sect",
+    file: "server/src/systems/sect.ts",
+    find: "if (!cur) return toastFail(w, sid, \"not_in_sect\"); // khỏi trừ rồi hoàn",
+    replace: "if (cur) return toastFail(w, sid, \"not_in_sect\"); // khỏi trừ rồi hoàn", // đảo: người ngoài tông môn vẫn góp
+    test: "server/src/systems/sect-vault.test.ts",
+    note: "deposit: đảo `!cur` (người ngoài tông môn vẫn góp)",
+  },
 ];
 
 // ── phần chạy ────────────────────────────────────────────────────────────────
