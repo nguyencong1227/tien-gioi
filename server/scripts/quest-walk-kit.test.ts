@@ -37,7 +37,6 @@ import {
   DEATH_SAMPLE_EVERY_MS,
   DEATH_WINDOW_MS,
   botFleeStats,
-  FLEE_DIR_SAMPLE,
   botKitStats,
   botPatrolStats,
   buildBotKit,
@@ -601,13 +600,25 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       const rm = await (origJoin as any)(...args);
       roomId = rm.roomId;
       sessionId = rm.sessionId;
+      // Ghi hướng (dx) của TÁM input RÚT đầu tiên NGAY Ở DÂY GỬI ĐI (bot tăng `botFleeStats.frames` trước khi gửi nên input nào làm `frames` tăng là input rút): bắt cả đột biến đảo dấu
+      // ở đúng dòng gửi input; đo hướng chứ không đo vị trí về sau vì bot đảo hướng chạy vào đàn sói rồi vòng qua, vị trí không còn phân biệt được
+      const origSend = rm.send.bind(rm);
+      rm.send = (type: string | number, message?: any, ...rest: any[]) => {
+        if (type === "input" && botFleeStats.frames > seenFleeFrames) {
+          seenFleeFrames = botFleeStats.frames;
+          if (sentFleeDx.length < FLEE_DIR_SAMPLE) sentFleeDx.push(message?.dx);
+        }
+        return (origSend as any)(type, message, ...rest);
+      };
       return rm;
     };
+    const FLEE_DIR_SAMPLE = 8;
+    const sentFleeDx: number[] = [];
+    let seenFleeFrames = 0;
     botKitStats.casts = 0;
     botFleeStats.entered = 0;
     botFleeStats.frames = 0;
     botFleeStats.castsWhileFleeing = 0;
-    botFleeStats.firstDx.length = 0;
     let injected = false;
     let ended = false;
     let observeFrom = 0;
@@ -652,7 +663,7 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         }
         if (
           observeFrom > 0 &&
-          ((-fleeDx >= FLEE_MOVED_PX && botFleeStats.firstDx.length >= FLEE_DIR_SAMPLE) ||
+          ((-fleeDx >= FLEE_MOVED_PX && sentFleeDx.length >= FLEE_DIR_SAMPLE) ||
             Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
         ) {
           ended = true;
@@ -677,13 +688,12 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(botFleeStats.entered).toBeGreaterThan(0);
     expect(botFleeStats.frames).toBeGreaterThan(0);
     expect(result.error).toContain("bot_died");
-    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot chọn hướng tây): bắt đột biến đảo dấu hướng ở dòng gửi input. Đo HƯỚNG bot CHỌN ở tám khung rút đầu (`firstDx`: cos góc rút, lúc đàn sói
-    // còn ở một phía), không đo vị trí: bot đảo hướng chạy vào đàn sói rồi vòng qua nên vị trí về sau không còn phân biệt được. Vị trí chỉ để chắc máy chủ đã chạy các input rút.
-    expect(botFleeStats.firstDx.length).toBe(FLEE_DIR_SAMPLE);
-    const dirSum = botFleeStats.firstDx.reduce((a, b) => a + b, 0);
+    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot gửi input hướng tây): bắt đột biến đảo dấu hướng ở dòng gửi input (đo hướng đã gửi ở tám input rút đầu, xem trên)
+    expect(sentFleeDx.length).toBe(FLEE_DIR_SAMPLE);
+    const dirSum = sentFleeDx.reduce((a, b) => a + b, 0);
     expect(
       dirSum,
-      `tổng cos hướng rút ở ${FLEE_DIR_SAMPLE} khung đầu = ${dirSum.toFixed(2)}`,
+      `tổng dx của ${FLEE_DIR_SAMPLE} input rút đầu = ${dirSum.toFixed(2)}`,
     ).toBeLessThan(-FLEE_DIR_SAMPLE / 2);
     expect(-fleeDx, `bot rút ${Math.round(-fleeDx)} px về phía tây`).toBeGreaterThan(0);
     // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút (đo thẳng trong mã bot, tất định)
