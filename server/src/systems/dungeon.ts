@@ -521,7 +521,7 @@ function stateOf(w: World, run: Run, def: DungeonDef): DungeonStateMsg {
 
 /** Gửi `dungeonState` cho mọi thành viên đang ở trong phòng (HUD). */
 export function sendDungeonState(w: World, run: Run) {
-  if (isTowerRun(run)) return; // tháp có tin trạng thái riêng (`towerState`, `systems/tower.ts`), không gửi HUD bí cảnh
+  // `dungeonOf` KHÔNG thấy tháp (tháp có tin trạng thái riêng, `towerState` ở `systems/tower.ts`): run tháp không bao giờ gửi HUD bí cảnh
   const def = dungeonOf(run.dungeonId);
   if (!def) return;
   const msg = stateOf(w, run, def);
