@@ -8,6 +8,16 @@ afterEach(() => {
   for (const s of servers.splice(0)) s.close();
 });
 
+/**
+ * Ngân sách chờ cho hai ca "page đến muộn" dưới đây. Dưới tải CI (taskset 1 lõi + nhiều worker), đồng hồ tường bị kéo dài
+ * nhiều lần → ngân sách hẹp cũ (5000 ms) từng hết hạn trước khi `waitPageTarget` poll đủ lượt thấy page
+ * (flake cpu-load đã ghi `docs/data/flaky-cpu-load.json`: ca "mở cổng MUỘN" fail 1/20, `expected undefined to be 'p'`;
+ * CI run 49872959353). Nới lên 10000 ms (vẫn dưới testTimeout 15 s, dư đầu cho freePort/listen).
+ * QUAN TRỌNG: hai ca này đợi theo SỐ LẦN poll (`calls`) — server ĐÃ lắng nghe từ đầu, chỉ trả `[]` tới lượt K —
+ * nên KHÔNG phụ thuộc setTimeout wall-clock (gốc rễ flake: `setTimeout(400)` bị kéo > budget).
+ */
+const PAGE_LATE_BUDGET_MS = 10000;
+
 /** Máy chủ /json giả của Chrome: trả `body()` mỗi lần được hỏi */
 async function fakeCdp(port: number, body: () => unknown) {
   const server = http.createServer((req, res) => {
@@ -28,16 +38,24 @@ describe("chrome-wait: chờ Chrome sẵn sàng cho check-*.mjs ở nightly (#14
     expect(START_WAIT_MS).toBe(60000);
   });
 
-  it("waitPageTarget: Chrome mở cổng MUỘN (sau 400 ms) vẫn lấy được page target", async () => {
+  it("waitPageTarget: page đến MUỘN (lượt poll thứ 4) vẫn lấy được, và chọn đúng loại `page` (không phải background_page)", async () => {
     const port = await freePort();
-    setTimeout(() => {
-      void fakeCdp(port, () => [
-        { type: "background_page", id: "b" },
-        { type: "page", id: "p", webSocketDebuggerUrl: "ws://127.0.0.1:1/devtools/page/p" },
-      ]);
-    }, 400);
-    const page = await waitPageTarget(port, 5000);
+    let calls = 0;
+    // Server ĐÃ lắng nghe từ đầu (KHÔNG setTimeout wall-clock — gốc rễ flake cpu-load), chỉ trả [] tới lượt 4.
+    // Nhiều target: `background_page` đứng TRƯỚC `page` để kiểm `find(type==="page")` chọn đúng, không lấy background_page.
+    await fakeCdp(port, () =>
+      ++calls >= 4
+        ? [
+            { type: "background_page", id: "b" },
+            { type: "page", id: "p", webSocketDebuggerUrl: "ws://127.0.0.1:1/devtools/page/p" },
+          ]
+        : [],
+    );
+    // Đợi theo SỐ LẦN poll: page xuất hiện ở lượt gọi thứ 4 bất kể CI có trễ bao nhiêu; calls >= 4 chứng minh vòng thử lại chạy.
+    const page = await waitPageTarget(port, PAGE_LATE_BUDGET_MS);
     expect(page?.id).toBe("p");
+    expect(page?.type).toBe("page");
+    expect(calls).toBeGreaterThanOrEqual(4);
   });
 
   it("waitPageTarget: cổng mở nhưng page xuất hiện sau (danh sách rỗng lúc đầu) vẫn đợi", async () => {
@@ -48,7 +66,9 @@ describe("chrome-wait: chờ Chrome sẵn sàng cho check-*.mjs ở nightly (#14
         ? []
         : [{ type: "page", id: "p2", webSocketDebuggerUrl: "ws://127.0.0.1:1/devtools/page/p2" }],
     );
-    const page = await waitPageTarget(port, 5000);
+    // Đợi theo SỐ LẦN poll: page xuất hiện ở lượt gọi thứ 4 của fake server. Ngân sách rộng (PAGE_LATE_BUDGET_MS)
+    // đủ để waitPageTarget poll thấy page dù sleep(150) bị kéo dài dưới tải CI — từng TIMEOUT hết hạn ở CI run 49872959353.
+    const page = await waitPageTarget(port, PAGE_LATE_BUDGET_MS);
     expect(page?.id).toBe("p2");
     expect(calls).toBeGreaterThanOrEqual(4);
   });
