@@ -45,6 +45,15 @@ describe("mockLookOf", () => {
     expect(keys.size).toBe(100);
   });
 
+  it("TOÀN DẢI `MOCK_LOOK_COUNT` chỉ số cho ngần ấy ngoại hình khác nhau (không ô màu nào bị bỏ quên)", () => {
+    const all = new Set<string>();
+    for (let i = 0; i < MOCK_LOOK_COUNT; i++) {
+      const m = mockLookOf(i);
+      all.add(`${m.gender}:${m.look}`);
+    }
+    expect(all.size).toBe(MOCK_LOOK_COUNT);
+  });
+
   it("giới tính xen kẽ nam / nữ theo chỉ số, mã giới nằm trong bảng giới tính", () => {
     expect([0, 1, 2, 3].map((i) => mockLookOf(i).gender)).toEqual([0, 1, 0, 1]);
     for (let i = 0; i < 20; i++) expect(GENDERS[mockLookOf(i).gender]).toBeDefined();
