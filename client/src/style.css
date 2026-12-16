@@ -195,6 +195,92 @@ body:has(#login:not([hidden])) {
 .auth-pass-toggle:hover {
   opacity: 1;
 }
+/* Bảng chọn ngoại hình ở màn tạo nhân vật (#2000, chỉ dựng khi `?avatar=lop`): khung xem trước + các hàng chọn; nút >= 40 px để chạm */
+.look-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 8px 0 12px;
+  align-items: flex-start;
+}
+
+.look-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.look-preview {
+  width: 144px;
+  height: 192px;
+  image-rendering: pixelated;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+}
+
+.look-preview.is-missing {
+  opacity: 0.4;
+}
+
+.look-preview-note {
+  margin: 0;
+  max-width: 144px;
+  font-size: var(--fs-11);
+  opacity: 0.85;
+  text-align: center;
+}
+
+.look-preview-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.look-preview-btns button,
+.look-row button {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+  font-size: var(--fs-14);
+  cursor: pointer;
+}
+
+.look-preview-btns button[aria-pressed="true"] {
+  background: rgba(74, 222, 128, 0.2);
+  border-color: rgba(134, 239, 172, 0.55);
+}
+
+.look-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.look-row {
+  display: grid;
+  grid-template-columns: 1fr auto minmax(72px, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-12);
+}
+
+.look-label {
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+
+.look-value {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 /* Chọn giới tính lúc tạo nhân vật (NV-02): hai ô to >= 44 px, ô đang chọn tô đỏ như nút chính */
 .gender-pick {
   display: flex;
