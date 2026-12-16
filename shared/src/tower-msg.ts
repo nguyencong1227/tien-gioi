@@ -75,6 +75,8 @@ export interface TowerStateMsg {
   best: number;
   /** Tầng này được tính thưởng hôm nay cho NGƯỜI NHẬN (còn trong trần ngày) */
   rewarded: boolean;
+  /** Số tầng còn được tính thưởng hôm nay của NGƯỜI NHẬN (0..`TOWER_DAILY_FLOORS`, `towerRewardsLeft`): HUD nói rõ "hôm nay còn N / 10 tầng thưởng" và lý do không thưởng */
+  rewardsLeft: number;
   /** Đội trưởng được chọn "Lên tầng kế" lúc này (`cleared`, còn tầng và còn lượt trong lần mở) */
   canNext: boolean;
   members: { name: string; alive: boolean }[];

@@ -5,6 +5,7 @@ import {
   DEFAULT_MAP_ID,
   DUNGEON_INVITE_MS,
   DUNGEON_OPEN_COOLDOWN_MS,
+  dayKey,
   LINH_HU_MAP_ID,
   MAX_DUNGEON_RUNS,
   NPC_BY_ID,
@@ -47,6 +48,7 @@ import {
   towerMemberJoined,
   towerNext,
   towerNoReward,
+  towerNotOpen,
   towerOpenFailMessage,
   towerSpots,
   type TowerMemberCheck,
@@ -779,6 +781,22 @@ describe("nhịp tick (tickTowerRun)", () => {
     ]);
   });
 
+  it("towerState báo số tầng còn tính thưởng hôm nay của CHÍNH người nhận (trần ngày TOWER_DAILY_FLOORS)", () => {
+    const r = room();
+    r.b.c.soul.tower = { best: 4, daily: { day: dayKey(r.w.now), floors: 7 } };
+    r.t.towerStates.length = 0;
+    r.w.tick = 20;
+    tickTowerRun(r.w);
+    const by = Object.fromEntries(r.t.towerStates.map((x) => [x.sid, x.msg]));
+    expect(by[LEADER].rewardsLeft).toBe(TOWER_DAILY_FLOORS);
+    expect(by[MEMBER].rewardsLeft).toBe(TOWER_DAILY_FLOORS - 7);
+    // ngày khác thì bộ đếm cũ không tính
+    r.b.c.soul.tower = { best: 4, daily: { day: "2020-01-01", floors: 10 } };
+    r.t.towerStates.length = 0;
+    tickTowerRun(r.w);
+    expect(r.t.towerStates.find((x) => x.sid === MEMBER)!.msg.rewardsLeft).toBe(TOWER_DAILY_FLOORS);
+  });
+
   it("canNext chỉ bật cho đội trưởng khi đã thắng và còn tầng / lượt", () => {
     const r = room();
     killAll(r, "lau_la");
@@ -1008,6 +1026,15 @@ describe("thưởng tầng (payTowerFloorReward)", () => {
     expect(payTowerFloorReward(r.w, "NguoiLa", 1)).toBeUndefined();
     expect(payTowerFloorReward(r.w, LEADER, 0)).toBeUndefined();
     expect(payTowerFloorReward(r.w, LEADER, 41)).toBeUndefined();
+    expect(r.a.c.coin).toBe(0);
+  });
+
+  it("tầng chưa mở cho người này (nhảy tầng): toast nói rõ tầng, không thưởng", () => {
+    const r = room();
+    towerNotOpen(r.w, LEADER, 7);
+    expect(r.t.toasts.at(-1)?.msg.text).toContain("Tầng 7");
+    expect(r.t.toasts.at(-1)?.msg.text).toContain("chưa mở");
+    expect(r.st.awarded.size).toBe(0);
     expect(r.a.c.coin).toBe(0);
   });
 

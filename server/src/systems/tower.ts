@@ -29,6 +29,7 @@ import {
   stepOf,
   towerCanEnter,
   towerFloorOf,
+  towerRewardsLeft,
   type DungeonMemberView,
   type MonsterKind,
   type TowerFloor,
@@ -529,6 +530,7 @@ function stateFor(w: World, run: Run, sid: string, key: string): TowerStateMsg |
     runFloors: st.runFloors,
     best: c.soul.tower?.best ?? 0,
     rewarded: st.awarded.has(sid),
+    rewardsLeft: towerRewardsLeft(c.soul.tower, w.now),
     canNext:
       key === towerLeaderKey(w, run) &&
       st.phase === "cleared" &&
@@ -584,6 +586,11 @@ export function payTowerFloorReward(
   );
   if (run) sendTowerState(w, run);
   return { coin, items };
+}
+
+/** Nhảy tầng (người đi cùng chưa mở tới tầng này, `towerRecordWin` từ chối): KHÔNG ghi tiến độ, không thưởng, nhưng báo rõ lý do thay vì im lặng. */
+export function towerNotOpen(w: World, sid: string, floor: number): void {
+  toast(w, sid, `Tầng ${floor} chưa mở cho ngươi: không ghi tiến độ, không thưởng.`, "info");
 }
 
 /** Thắng tầng nhưng KHÔNG được thưởng vì hết lượt ngày (`TOWER_DAILY_FLOORS`): báo rõ lý do (tiến độ vẫn ghi). */

@@ -281,7 +281,7 @@ try {
 
   // Qua tầng nhưng KHÔNG phải đội trưởng
   await evalJs(
-    "window.__mockTower.raw({ ...JSON.parse(JSON.stringify({ floor: 7, name: 'x', element: 'kim', kind: 'tinh_anh', phase: 'cleared', goalRole: 'tinh_anh', goalLeft: 0, goalTotal: 5, deadlineInMs: 20000, runFloors: 3, best: 12, rewarded: false, canNext: false, members: [] })) }); 0",
+    "window.__mockTower.raw({ ...JSON.parse(JSON.stringify({ floor: 7, name: 'x', element: 'kim', kind: 'tinh_anh', phase: 'cleared', goalRole: 'tinh_anh', goalLeft: 0, goalTotal: 5, deadlineInMs: 20000, runFloors: 3, best: 12, rewarded: false, rewardsLeft: 7, canNext: false, members: [] })) }); 0",
   );
   await sleep(150);
   p = await probe();
