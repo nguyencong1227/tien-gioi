@@ -379,4 +379,33 @@ describe("Thợ Tóc và người bán phục sức ở phòng thật (bảng th
     expect(publicLook(room)).toBe(before);
     expect(c.coin).toBe(2000);
   });
+
+  it("nguồn NHIỆM VỤ nối thật vào phòng: `World.onCosmeticDue` do WorldRoom đặt, gọi vào thì mục có nguồn nhiệm vụ đó vào chân linh (tệp) và báo kho cho chủ", async () => {
+    const room = await join(newName());
+    const world = (serverRoom(room) as unknown as { world: World }).world;
+    expect(world.onCosmeticDue).not.toBeNull(); // nếu WorldRoom quên nối thì trả nhiệm vụ không bao giờ cấp ngoại trang
+    world.cosmetics = [
+      ...TABLE,
+      {
+        id: "hat_nhap_the",
+        slot: "hat",
+        code: 1,
+        name: "Mũ nhập thế",
+        desc: "Mũ thưởng nhiệm vụ nhập thế.",
+        for: "chung",
+        source: { kind: "quest", id: "nhap_the" },
+      },
+    ];
+    const n = wardrobes.get(room.sessionId)!.length;
+    world.onCosmeticDue?.(room.sessionId, "quest", "nhap_the");
+    world.onCosmeticDue?.(room.sessionId, "quest", "nhiem_vu_khac"); // nguồn khác: không cấp
+    await waitFor(() =>
+      wardrobes
+        .get(room.sessionId)!
+        .slice(n)
+        .some((m) => m.owned.includes("hat_nhap_the")),
+    );
+    const c = world.ctrl.get(room.sessionId)!;
+    expect(c.soul.wardrobe?.owned).toEqual(["hat_nhap_the"]);
+  });
 });
