@@ -462,15 +462,22 @@ export interface SoulView {
   origins: string[];
   /** Công pháp đã khắc vào chân linh (id `SkillDef`): bảng Hoàng Tuyền hiện và cho đổi khi đầu thai; bỏ trống = chưa khắc gì (client dùng `?? []`) */
   engraved?: string[];
+  /**
+   * Tầng cao nhất đã thắng ở Vô Nhai Uyên (`Soul.tower.best`, 1..`TOWER_FLOORS`; mục 83): hộp thoại Thủ Môn dựng danh sách tầng mở từ số này (`towerOpenFloor({ best })`). BỎ TRỐNG = chưa thắng tầng nào
+   * (client dùng `?? 0`, như `engraved`); máy chủ gửi lại tin `soul` mỗi khi tầng cao nhất tăng. Chỉ để vẽ: máy chủ kiểm lại tầng ở `towerEnter`, không tin số này từ client.
+   */
+  tower?: number;
 }
 
 export function soulView(soul: Soul): SoulView {
+  const best = soul.tower?.best ?? 0;
   return {
     kiep: soul.kiep,
     duyen: soul.duyen,
     unlocks: { ...soul.unlocks },
     origins: [...soul.origins],
     engraved: [...soul.engraved],
+    ...(best > 0 ? { tower: best } : {}), // chưa chơi tháp thì KHÔNG thêm khoá (tin `soul` giữ nguyên byte như trước)
   };
 }
 

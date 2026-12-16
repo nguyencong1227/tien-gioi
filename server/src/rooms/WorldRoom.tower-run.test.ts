@@ -29,6 +29,7 @@ import {
   type DungeonStateMsg,
   type PartyInvitedMsg,
   type PartyMsg,
+  type SoulView,
   type TowerStateMsg,
   type TravelToMsg,
 } from "@tien-gioi/shared";
@@ -103,6 +104,8 @@ interface Hero {
   invites: DungeonInviteMsg[];
   states: DungeonStateMsg[];
   towers: TowerStateMsg[];
+  /** Mọi tin `soul` đã nhận (giữ qua các lần qua cổng): HUD Kiếp N và, từ mục 83, tầng cao nhất của tháp */
+  souls: SoulView[];
   travels: TowerTravel[];
   parties: PartyMsg[];
   partyInvited: PartyInvitedMsg[];
@@ -113,10 +116,11 @@ function listen(room: Room, h: Hero) {
   room.onMessage(DUNGEON_MSG.invite, (m: DungeonInviteMsg) => h.invites.push(m));
   room.onMessage(DUNGEON_MSG.state, (m: DungeonStateMsg) => h.states.push(m));
   room.onMessage(TOWER_MSG.state, (m: TowerStateMsg) => h.towers.push(m));
+  room.onMessage("soul", (m: SoulView) => h.souls.push(m));
   room.onMessage("travelTo", (m: TravelToMsg) => h.travels.push(m));
   room.onMessage("party", (m: PartyMsg) => h.parties.push(m));
   room.onMessage("partyInvited", (m: PartyInvitedMsg) => h.partyInvited.push(m));
-  for (const t of ["inv", "wallet", "quests", "dialog", "chat", "fx", "dmg", "soul", "toast"])
+  for (const t of ["inv", "wallet", "quests", "dialog", "chat", "fx", "dmg", "toast"])
     room.onMessage(t, () => {});
 }
 
@@ -134,6 +138,7 @@ async function spawn(): Promise<Hero> {
     invites: [],
     states: [],
     towers: [],
+    souls: [],
     travels: [],
     parties: [],
     partyInvited: [],
@@ -378,9 +383,16 @@ describe("Vô Nhai Uyên qua tin nhắn thật (T2.2)", () => {
       }
     };
     const coin0 = c.coin;
+    // trước khi thắng gì: tin `soul` lúc vào phòng KHÔNG có khoá `tower` (chưa chơi tháp, byte như cũ)
+    await waitFor(() => h.souls.length > 0, 4000, "tin soul lúc vào phòng tháp");
+    expect(h.souls.every((m) => !("tower" in m))).toBe(true);
     killAllFloor();
     // sổ ghi TRƯỚC, thưởng SAU (đợi cả hai)
     await waitFor(() => c.soul.tower?.best === 1, 5000, "Soul.tower.best = 1");
+    // tầng cao nhất tăng: máy chủ gửi lại `soul` cho chủ để hộp thoại Thủ Môn mở thêm tầng (đúng MỘT tin cho tầng này)
+    await waitFor(() => h.souls.at(-1)?.tower === 1, 5000, "tin soul mang tower = 1");
+    expect(h.souls.filter((m) => m.tower === 1)).toHaveLength(1);
+    expect(h.souls.at(-1)).toMatchObject({ kiep: 1, tower: 1 });
     await waitFor(
       () => c.coin === coin0 + TOWER_REWARD.thap.lau_la.coin,
       5000,
@@ -407,13 +419,66 @@ describe("Vô Nhai Uyên qua tin nhắn thật (T2.2)", () => {
     const coin1 = c.coin;
     killAllFloor();
     await waitFor(() => c.soul.tower?.best === 2, 5000, "Soul.tower.best = 2 dù hết lượt thưởng");
+    await waitFor(
+      () => h.souls.at(-1)?.tower === 2,
+      5000,
+      "tin soul mang tower = 2 dù hết lượt thưởng",
+    );
     await sleep(300);
     expect(c.coin).toBe(coin1); // không thưởng
+    // thắng lại một tầng đã qua (best không tăng): vẫn ghi sổ nhưng KHÔNG gửi lại `soul`
+    const soulsBefore = h.souls.length;
+    await (serverRoom(ra) as any).towerWin(sid, 1);
+    await sleep(200);
+    expect(h.souls).toHaveLength(soulsBefore);
     expect((await souls.get(soulKey)).tower).toMatchObject({
       best: 2,
       daily: { floors: TOWER_DAILY_FLOORS },
     });
     await waitFor(() => c.soul.social?.counters?.tower === 2, 5000, "bộ đếm xã hội tower = 2");
+  });
+
+  it("nhảy tầng (tầng chưa mở cho người này): KHÔNG ghi sổ, KHÔNG thưởng, nhưng có toast nói rõ lý do (góp ý của B ở #2075)", async () => {
+    const h = await atGate();
+    const { ra } = await intoTower(h);
+    const w = (serverRoom(ra) as any).world;
+    const sid = ra.sessionId;
+    const c = w.ctrl.get(sid);
+    const souls = (serverRoom(ra) as any).souls;
+    const coin0 = c.coin;
+    const toasts: string[] = [];
+    ra.onMessage("toast", (m: { text: string }) => toasts.push(m.text));
+    w.onTowerWin(sid, 5); // chưa từng thắng tầng nào mà báo thắng tầng 5
+    await waitFor(
+      () => toasts.some((t) => t.includes("Tầng 5") && t.includes("chưa mở")),
+      5000,
+      "toast tầng chưa mở",
+    );
+    await sleep(200);
+    expect(c.coin).toBe(coin0);
+    expect((await souls.get(c.identity.soulKey)).tower).toBeUndefined();
+    expect(c.soul.social?.counters?.tower).toBeUndefined();
+  });
+
+  it("người rời phòng LÚC CHỜ GHI: thưởng mất (sổ đã ghi) nhưng bộ đếm xã hội `tower` vẫn được tính theo linh hồn (góp ý của B ở #2075)", async () => {
+    const h = await atGate();
+    const { ra } = await intoTower(h);
+    const w = (serverRoom(ra) as any).world;
+    const sid = ra.sessionId;
+    const c = w.ctrl.get(sid);
+    const souls = (serverRoom(ra) as any).souls;
+    const soulKey: string = c.identity.soulKey;
+    const coin0 = c.coin;
+    w.onTowerWin(sid, 1);
+    w.ctrl.delete(sid); // rời phòng ngay sau khi gửi, trước khi lần ghi chân linh xong
+    await waitFor(
+      async () => (await souls.get(soulKey)).social?.counters?.tower === 1,
+      5000,
+      "bộ đếm xã hội tower = 1 dù người đã rời",
+    );
+    expect((await souls.get(soulKey)).tower).toMatchObject({ best: 1 });
+    expect(c.coin).toBe(coin0); // thưởng mất
+    w.ctrl.set(sid, c); // trả lại để phòng dọn bình thường
   });
 
   it("tin rác và sai quyền: không lập run, không mất kết nối", async () => {
