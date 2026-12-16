@@ -69,6 +69,8 @@ describe("atlas.json / atlas.png (sinh bằng gen-assets.mjs)", () => {
     // M6 #407: không còn quái nào rơi về ảnh dự phòng vẽ bằng mã (textures.ts) vì thiếu khung trong atlas
     expect(MONSTERS.length).toBeGreaterThanOrEqual(9);
     for (const m of MONSTERS) {
+      // Quái MƯỢN HÌNH (`art`, A4): không có khung riêng, khung bí danh dựng lúc chạy từ quái `like` (test riêng ở mục "quái mượn hình" bên dưới)
+      if (m.art) continue;
       // Quái con do trùm triệu hồi (#887): CHƯA có tranh thì dùng ảnh dự phòng vẽ bằng mã (`textures.ts`); nhưng đã có tranh thì phải ĐỦ khung (không nửa vời)
       if (SUMMON_ONLY_KINDS.includes(m.id)) {
         const have = Object.keys(monFrames(m.id)).filter((k) => k.startsWith(`mon-${m.id}`));

@@ -198,8 +198,62 @@ Lời sấm: đến kỳ, "người đời sau phải chọn lại: phong tiếp
 
 ## 10. Câu hỏi mở cho người dùng
 
+> **ĐÃ TRẢ LỜI (QUYET_DINH_M3 mục 83, 14/12/2026): cả năm câu lấy MẶC ĐỊNH**, ghi ở mục 11.1.
+
 1. **Phạm vi chương 5-10:** sáu bản đồ mới (một kinh đô, ba bản đồ chiến trường, một vùng yêu tộc, một bến cuối) có đúng ý chưa, hay muốn thêm bản đồ theo tộc yêu ngay đợt 1 (Hồ Lâm Hải, Xà tộc...)? Mặc định: chỉ sáu bản đồ trên.
 2. **Tông môn người chơi lập có được trùng tên tông phái trong truyện không** (vd Huyền Vũ Môn)? Mặc định: KHÔNG chặn (người chơi tự đặt tên, hệ thống tông môn giữ nguyên).
 3. **Lựa chọn cuối truyện** chỉ lưu vào chân linh và đổi lời thoại / thưởng (mặc định) hay muốn đổi cả thế giới chung (sự kiện toàn máy chủ)?
 4. **Tên nhân vật gốc Tiên Giới** (lãnh tụ Tầm Thiên Hội, "Phong chủ"): để Dev E đặt theo Từ điển (mặc định) hay người dùng muốn tự đặt?
 5. **Hình ảnh / âm thanh** của Vạn Kiếp cho bản đồ mới: mặc định chỉ dùng cảnh đã duyệt (Ninja Adventure); hình nhân vật / quái từ nguồn chỉ khi bảng duyệt (mục 74) có tick.
+
+## 11. Đợt 4: mở rộng nội dung theo Vạn Kiếp Tu Tiên (QUYET_DINH_M3 mục 83, 14/12/2026)
+
+> Người dùng mục 83: (1) tông môn / địa danh nguồn thành điểm đến, NPC, nhiệm vụ phụ, kỳ ngộ; (2) bản đồ yêu tộc (Hồ, Xà, Hùng...); (3) Vô Nhai Uyên (A thiết kế trước); (4) vật phẩm / công thức / chiêu / lời thoại còn tồn kho. **Câu hỏi mục 10 lấy MẶC ĐỊNH. Chỉ dùng hình đã có, không Fable. Chia cho D–H (mục 82): G lore, E nhiệm vụ / NPC, D dữ liệu / cân bằng, F / H test + chơi thử.** Mọi quy tắc nguồn của mục 1 giữ nguyên (bản sao trên máy, đổi tên riêng theo Từ điển, một dòng `NGUON_NOI_DUNG.md` mục 3 mỗi mục, không chữ Hán).
+
+### 11.1 Mục 10 đã chốt theo mặc định
+1. Mạch chính giữ **sáu bản đồ chương 5-10** (đã xong); bản đồ theo tộc yêu làm ở đợt 4 này như **nhánh phụ ngoài mạch** (mục 11.3), không đổi thứ tự chương.
+2. Tông môn người chơi lập **không chặn** trùng tên tông phái trong truyện (hệ tông môn M3 / M8 giữ nguyên).
+3. Lựa chọn cuối truyện **chỉ lưu chân linh** (đã làm: `final-choice.ts`).
+4. Tên nhân vật gốc Tiên Giới: **Dev E đặt theo Từ điển** (ghi rõ "nhân vật gốc").
+5. Hình / âm: **chỉ cảnh đã duyệt và hình ĐÃ CÓ** (mục 83). Quái / NPC mới KHÔNG vẽ mới: dùng khung hình có sẵn (khung bí danh `atlas-overlay.ts`, hoặc đổi màu từ quái cùng loài do mã sinh: A làm cơ chế ở 11.5). Cái gì cần hình mới thì để `retired` / tài liệu, chưa vào game.
+
+### 11.2 Hướng 1: tông môn / địa danh nguồn thành ĐIỂM ĐẾN
+- **Không dựng bản đồ riêng mỗi tông môn.** Một điểm đến = (a) một **NPC sứ giả / trạm** đặt ở bản đồ ĐÃ CÓ phù hợp địa lý + cảnh giới, (b) một **chuỗi việc phụ** (2-4 bước: đưa thư, hộ tống bằng việc `kill` / `collect` / `talk`, tìm vật, đối thoại) nhận và trả tại NPC đó, (c) 1-2 **kỳ ngộ** (mục 11.4), (d) lore ngắn trong lời thoại. Thưởng nằm dưới `QUEST_EXP_CAP_SIDE` và khung thành tựu / danh hiệu (không đồ mới ngoài bảng đã có).
+- **Tông môn nguồn** (`site/data/dia-danh.json`: `loai: "tong_mon"`, 73 mục, kèm `the_luc`): đợt 4a chọn sáu: Huyền Vũ Môn (Bắc Minh), Thanh Vân Kiếm Tông, Ngân Hạc Kiếm Tông, Huyết Sát Tông (Lương), Liệt Dương Tông, Kim Cương Tự (Viêm). **Không thành tông môn người chơi lập được** (mục 7). Địa danh khác (`bi_canh` 32, `di_tich` 42, `thanh` 99...) lấy thêm theo sổ lore.
+- Ai: **G** soạn sổ lore (`docs/SO_LORE_DOT_4.md`); **E** kịch bản + NPC + việc phụ (dữ liệu + test); **F** kiểm chéo (NPC ↔ bản đồ ↔ nhiệm vụ ↔ vật phẩm); **H** chơi thử bằng bot.
+
+### 11.3 Hướng 2: bản đồ yêu tộc (nhánh phụ)
+Nguồn: `/content/world/toc_yeu.yaml` (16 tộc), `dia-danh.json` (`loai: "lanh_dia_yeu"`, có `toc`, toạ độ, `cap_nen`), `/content/enemies/yeu_thu/*.yaml`. Đã dùng trong mạch chính: Lang (ch.5), Giao + Quy (ch.3, 7), Hạt (ch.8), Bằng (ch.4, một phần). **Năm bản đồ đợt 4 (đề xuất, G / A chốt sau sổ lore):**
+
+| Bản đồ (đề xuất id) | Tộc, lãnh địa nguồn | Bậc gợi ý | Nối vào | Nét chính (từ nguồn) |
+| --- | --- | --- | --- | --- |
+| Hồ Lâm Hải (`ho_lam_hai`) | Hồ tộc, "Hồ Lâm Hải" | Trúc Cơ - Kim Đan | cổng phụ của Hắc Phong Cốc hoặc Âm Sương Trạch | cáo, mị thuật, hoá hình sống lẫn người; Cửu Vĩ Thiên Hồ (trùm, hệ mộc / hoả) |
+| Ma Xà Hoang (`ma_xa_hoang`) | Xà tộc, "Ma Xà Hoang" | Kim Đan | cổng phụ của Âm Sương Trạch | rắn "thần làng" sống nhờ hương hoả, bị phái trừ tà truy diệt; Chu tộc (nhện) theo Xà |
+| U Hùng Lĩnh (`u_hung_linh`) | Hùng tộc, "U Hùng Lĩnh" | Nguyên Anh | cổng phụ của Hàn Vân Lĩnh | gấu chậm, lì, trọng lời thề; chư hầu Tuyết Bằng |
+| Liệt Hổ Hoang (`liet_ho_hoang`) | Hổ tộc, "Liệt Hổ Hoang" | Hóa Thần | cổng phụ của Lang Hoang | cọp hiếu chiến, tôn kẻ mạnh, tranh ngôi đầu yêu tộc với Tuyết Bằng |
+| Linh Viên Sơn (`linh_vien_son`) | Viên tộc, "Linh Viên Sơn" | Hóa Thần - Luyện Hư | cổng phụ của Uy Vân Kinh | vượn hiếu học, bắt chước người, nghe kinh dưới chùa Kim Cương |
+
+(Tàn Bằng Uyên của Bằng tộc để đợt sau.) **Quy trình mỗi bản đồ** (theo khuôn chương 5-10, mục 6 và mục 9): G sổ lore tộc -> D **đề xuất quái + trùm** thành TÀI LIỆU (mẫu `docs/QUAI_HOA_THAN_DE_XUAT.md`) -> **A** (có B làm tệp Tiled bằng công cụ sẵn có, không vẽ mới) đăng ký bản đồ + cổng phụ, **MỞ NHƯNG TRỐNG** (`monsterCap {}`, như chương 7-8) -> D dữ liệu quái / trùm / rơi / cân bằng (`can-bang`) -> E NPC + chuỗi việc + kỳ ngộ -> F / H kiểm + chơi thử. Mỗi bản đồ <= 6 trùm sinh sẵn, tổng quái < ~70 (mục 6). Một bản đồ chỉ bật cho người chơi sau khi đủ quái + NPC + việc (A bật theo kiểu "chưa bật phát hành" đã dùng ở đợt 2-3).
+
+**Hình của bản đồ yêu tộc (B nhắc ở #2044, A chốt):** mỗi bản đồ có GÓI HÌNH RIÊNG (`packs/map-<id>/tileset_world.png`, `dung-tileset-world.py`, `PALETTES[<id>]`, `TU_LAM_SO[<id>]`, `map-visual.test.ts`). Vì Dev I đang tắt (mục 82, không vẽ mới), **năm bản đồ yêu tộc TÁI DÙNG bảng màu + bộ cây / đá / bụi của bản đồ cha** bằng một dòng ánh xạ ở từng bảng trên: nhìn gần giống bản đồ cha, chỉ khác bố cục địa hình, vùng quái và decor sắp xếp. Sắc riêng cho từng bản đồ là việc đồ hoạ, chờ khi có người vẽ lại. **Thứ tự việc để B làm được:** A5 chốt trước **id bản đồ + kích thước + toạ độ cổng phụ ở bản đồ cha** (lấy từ sổ lore G + đề xuất quái D), vì cổng phụ phải khớp `PORTALS` của bản đồ cha; sau đó B dựng tệp Tiled bằng `map-scan` / `map-builder` hiện có (địa hình + decor + vùng quái trống + cổng nối).
+
+### 11.4 Hướng 1b: "kỳ ngộ" (khuôn dữ liệu, KHÔNG thêm hệ mới)
+- Nguồn: `/content/encounters/**` (1.509 mục; `docs/TON_KHO_NOI_DUNG_VKTT.md` mục 3.3: phần lớn cần hệ kích hoạt ngẫu nhiên ở VKTT, chỉ cụm "sạch" mới chuyển được).
+- **Kỳ ngộ của Tiên Giới = điểm kỳ ngộ CỐ ĐỊNH** (không ngẫu nhiên): một NPC ẩn đứng chỗ vắng của bản đồ (tên dạng "Kỳ ngộ: ..."), mỗi kiếp chỉ làm MỘT lần (việc phụ một lần, `QuestDef` không `daily`), thưởng nhỏ trong khung, lời thoại lấy / chỉnh từ biến cố nguồn. Chỉ dùng hệ NPC / nhiệm vụ / cửa hàng SẴN CÓ.
+- **Cần hệ mới thì DỪNG và gửi `dev-a`:** lựa chọn có hậu quả rẽ nhánh (mất / được đồ theo lựa chọn), kích hoạt theo điều kiện / thời tiết / xác suất, biến cố toàn máy chủ. A thiết kế riêng nếu người dùng muốn (hiện chưa).
+
+### 11.5 Việc kỹ thuật của A cho đợt 4
+| Mã | Việc | Ghi chú |
+| --- | --- | --- |
+| A3 | `docs/THIET_KE_VO_NHAI_UYEN.md` (xong ở bản này) | lát T1-T6 ở tài liệu đó |
+| A4 | Cơ chế **quái dùng lại hình có sẵn**: khung bí danh `mon-<kind>` trỏ khung của quái cùng loài (+ tuỳ chọn đổi màu bằng mã sinh, tất định) để quái mới vào game không cần hình mới | cho D (quái yêu tộc, tháp) |
+| A5 | Đăng ký 5 bản đồ yêu tộc (tệp Tiled của B, cổng phụ, `MAPS`, `validate()`), MỞ NHƯNG TRỐNG | sau sổ lore + đề xuất quái |
+| A6 | Tháp: T1 / T2 | `THIET_KE_VO_NHAI_UYEN.md` mục 8 |
+
+### 11.6 Việc của D–H (issue mở theo mục 82; mỗi PR nhỏ, A review)
+| Hướng | Việc | Ai |
+| --- | --- | --- |
+| Lore | sổ lore tông môn + địa danh (6 tông môn đầu); sổ lore yêu tộc (5 tộc) | G |
+| NPC / nhiệm vụ | điểm đến cho 6 tông môn (sứ giả + chuỗi việc phụ); kỳ ngộ đợt 1 | E |
+| Dữ liệu / cân bằng | đề xuất quái yêu tộc (tài liệu); công thức / vật phẩm / chiêu tồn kho (`TON_KHO_NOI_DUNG_VKTT.md`) | D (G khi D bận) |
+| Test / chơi thử | kiểm chéo nội dung đợt 4; bot đi việc phụ / chuỗi mới; chơi thử AI | F / H |

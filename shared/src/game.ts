@@ -77,6 +77,20 @@ export interface MonsterKind {
    * dùng `element`, rồi tới màu trung tính (đỏ cam).
    */
   boltElement?: Element;
+  /**
+   * DÙNG LẠI HÌNH CÓ SẴN (mục 83 / 82: không vẽ hình mới, `docs/COT_TRUYEN.md` mục 11.5 A4): quái này mượn khung hình của quái `like` (một quái ĐÃ có tranh thật trong atlas),
+   * tuỳ chọn nhuộm thêm màu `tint` (0xRRGGBB, nhân màu như `Sprite.setTint`). Client dựng khung bí danh `mon-<id>-*` từ khung `mon-<like>-*` lúc khởi động
+   * (`client/src/textures.ts`), nên hoạt ảnh đi / đánh / bị đánh / gục chạy như quái có tranh riêng. `like` phải là quái KHÔNG tự mượn (không chuỗi): bộ kiểm `monsterArtViolations`.
+   */
+  art?: MonsterArt;
+}
+
+/** Hình mượn của quái (`MonsterKind.art`). */
+export interface MonsterArt {
+  /** id quái có tranh thật để mượn khung */
+  like: string;
+  /** Màu nhuộm thêm (0x000000..0xffffff), bỏ trống = giữ màu gốc */
+  tint?: number;
 }
 
 /** Đập đất của quái (`MonsterKind.slam`). Tâm vòng là chỗ quái đứng lúc bắt đầu gồng (quái đứng yên suốt lúc gồng). */

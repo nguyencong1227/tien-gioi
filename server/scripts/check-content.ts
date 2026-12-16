@@ -28,6 +28,7 @@ import {
   cosmeticViolations,
   itemSourceViolations,
   MAPS,
+  monsterArtViolations,
   portalLinkViolations,
   sectQuestViolations,
   sectShopViolations,
@@ -95,6 +96,12 @@ export const CHECKS: readonly Check[] = [
     name: "thành tựu (ACHIEVEMENTS)",
     file: "shared/src/social.ts",
     run: () => achievementViolations(),
+  },
+  {
+    func: "monsterArtViolations",
+    name: "quái dùng lại hình có sẵn (MonsterKind.art)",
+    file: "shared/src/monster-art.ts",
+    run: () => monsterArtViolations(),
   },
   {
     func: "cosmeticViolations",
