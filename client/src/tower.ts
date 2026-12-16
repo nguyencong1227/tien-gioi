@@ -165,13 +165,25 @@ export interface TowerHudView {
   runText: string;
   /** "Kỷ lục: tầng 12" (rỗng khi chưa thắng tầng nào) */
   bestText: string;
-  /** Dòng báo thưởng (chỉ pha `cleared`; rỗng ở pha khác) */
+  /**
+   * Dòng thưởng / lượt ngày (luôn có; dùng `rewardsLeft` của máy chủ): đang đánh hoặc thua = "Hôm nay còn N / 10 tầng có thưởng"; qua tầng = đã nhận thưởng (kèm số còn lại), hoặc LÝ DO không có:
+   * hôm nay đã đủ 10 tầng tính thưởng (`rewardsLeft = 0`), còn lượt mà vẫn không thưởng = chưa mở tới tầng này hoặc chưa ra đòn (máy chủ không ghi / không thưởng cho họ).
+   */
   rewardText: string;
   /** Nút "Lên tầng kế": chỉ đội trưởng, lúc `cleared`, máy chủ cho phép */
   showNext: boolean;
   /** Nút "Rời": mọi lúc trừ khi sắp bị đưa ra */
   showLeave: boolean;
   members: TowerMemberView[];
+}
+
+/** Dòng thưởng / lượt ngày theo pha và `rewardsLeft` của CHÍNH người nhận (xem `TowerHudView.rewardText`). */
+function rewardLine(msg: TowerStateMsg): string {
+  const left = `${msg.rewardsLeft} / ${TOWER_DAILY_FLOORS}`;
+  if (msg.phase !== "cleared") return `Hôm nay còn ${left} tầng có thưởng.`;
+  if (msg.rewarded) return `Đã nhận thưởng · hôm nay còn ${left}.`;
+  if (msg.rewardsLeft <= 0) return `Hôm nay đã đủ ${TOWER_DAILY_FLOORS} tầng tính thưởng.`;
+  return "Không có thưởng: chưa mở tới tầng này hoặc chưa ra đòn.";
 }
 
 /** Dựng mô hình hiển thị từ một `towerState` ĐÃ qua `readTowerState` (hoặc bản dựng tay đúng kiểu). */
@@ -193,11 +205,7 @@ export function towerHudView(msg: TowerStateMsg): TowerHudView {
     timerText: formatDungeonCountdown(msg.deadlineInMs),
     runText: `Lần mở này: ${msg.runFloors} / ${TOWER_FLOORS_PER_RUN} tầng`,
     bestText: msg.best > 0 ? `Kỷ lục: tầng ${msg.best}` : "",
-    rewardText: cleared
-      ? msg.rewarded
-        ? "Đã nhận thưởng tầng này."
-        : "Tầng này không tính thưởng (hết lượt hôm nay hoặc chưa ra đòn)."
-      : "",
+    rewardText: rewardLine(msg),
     showNext: cleared && msg.canNext,
     showLeave: msg.phase !== "failed",
     members: msg.members.map((m) => ({
