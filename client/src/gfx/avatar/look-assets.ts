@@ -1,0 +1,110 @@
+// Từ ngoại hình công khai của một người (`Look` đã qua `displayLook`) tới: TỆP lớp cần nạp, khoá nhận dạng chung hàng (`lookKey`), bảng nhuộm từng lớp (mục 81, L2 / #1999).
+// Thuần (không DOM): test bằng mẫu L0. Mã ngoại trang CHƯA có hình (D / E thêm tóc, mặt mới khi Dev I đã tắt, mục 82) VẼ NHƯ BỘ KHỞI ĐẦU CỦA Ô ĐÓ (mục đầu của danh sách có hình):
+// người vẫn hiện, không trống; hai người khác mã nhưng cùng hình dùng CHUNG hàng (khoá quy về mã CÓ HÌNH).
+import { ITEM_BY_ID, RARITY_COLORS, type Gender, type Look } from "@tien-gioi/shared";
+import type { LayerName } from "./anchors";
+import type { LayerPalettes } from "./compose";
+import { rampOf, type Rgb } from "./dye";
+import { dyePaletteOf } from "./palettes";
+
+/** Những gì gói hình CÓ (một bộ ảnh lớp ở một cỡ khung). Mỗi ô là danh sách mã có hình; mục ĐẦU là mặc định khi mã khác không có hình. */
+export interface AvatarArtManifest {
+  /** Thư mục cỡ khung (`48x64` / `40x52`), khớp `docs/art/ngoai-hinh/l0/<cỡ>/`. */
+  readonly size: string;
+  readonly hair: readonly number[];
+  readonly face: readonly number[];
+  readonly boots: readonly number[];
+  readonly weapon: readonly number[];
+  /** id y phục có hình (`outfit-<id>-<giới>.png`); mục đầu là mặc định. */
+  readonly outfits: readonly string[];
+}
+
+/** Mẫu L0 của Dev I (#1996/#2009): một kiểu tóc, một mặt, một hài, một kiếm, một y phục. Thay bằng bảng của gói thật khi có (cỡ khung chờ người dùng chốt). */
+export const AVATAR_ART_L0: AvatarArtManifest = {
+  size: "48x64",
+  hair: [1],
+  face: [1],
+  boots: [1],
+  weapon: [1],
+  outfits: ["dao_bao"],
+};
+
+/** Mọi thứ cần để dựng ngoại hình của MỘT người. */
+export interface AvatarLookSpec {
+  gender: Gender;
+  look: Look;
+  /** Màu gốc của vùng chính / phụ của y phục khi `dyeA` / `dyeB` = 0 (vd màu pháp bào đang mặc, màu độ hiếm). */
+  defaults: { main: Rgb; sub: Rgb };
+}
+
+const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
+
+/** Mã có hình thì giữ, không thì mục đầu của danh sách (mã lạ / số rác / danh sách rỗng đều không ném). */
+export function artCode(code: unknown, have: readonly number[]): number {
+  return typeof code === "number" && have.includes(code) ? code : (have[0] ?? 1);
+}
+
+function outfitArt(manifest: AvatarArtManifest): string {
+  return manifest.outfits[0] ?? "dao_bao";
+}
+
+/** Màu hài (không có ô nhuộm riêng): sẫm trung tính + viền xám nhạt, như bản tham chiếu của I. */
+export const BOOTS_MAIN: Rgb = 0x3a3f52;
+export const BOOTS_SUB: Rgb = 0xd8dce6;
+/** Màu mặc định khi không có pháp bào (áo khởi đầu của mẫu L0). */
+export const DEFAULT_MAIN: Rgb = 0xc9d6e6;
+export const DEFAULT_SUB: Rgb = 0x2f5fa8;
+
+/** Màu gốc mặc định của y phục theo pháp bào đang mặc: chính = `ItemDef.color`, phụ = màu độ hiếm (`RARITY_COLORS`). Không mặc / id lạ -> màu mặc định. */
+export function robeDefaults(robeId: unknown): { main: Rgb; sub: Rgb } {
+  if (typeof robeId !== "string" || robeId === "" || !hasOwn(ITEM_BY_ID, robeId))
+    return { main: DEFAULT_MAIN, sub: DEFAULT_SUB };
+  const def = ITEM_BY_ID[robeId]!;
+  const sub = RARITY_COLORS[def.rarity];
+  return {
+    main: Number.isInteger(def.color) ? def.color : DEFAULT_MAIN,
+    sub: typeof sub === "number" ? sub : DEFAULT_SUB,
+  };
+}
+
+/** Tên tệp PNG của từng lớp trong gói của `manifest.size` (đường dẫn tương đối trong thư mục cỡ). `weapon` / `hairBack` / `hairFront` / `face` dùng chung hai giới. */
+export function layerFilesOf(
+  spec: AvatarLookSpec,
+  m: AvatarArtManifest,
+): Record<LayerName, string> {
+  const g = spec.gender;
+  const hair = artCode(spec.look.hair, m.hair);
+  const face = artCode(spec.look.face, m.face);
+  const boots = artCode(0, m.boots); // ô `boots` của Look là ngoại trang hài; bộ hình hiện có một kiểu: luôn mục đầu
+  const weapon = artCode(0, m.weapon);
+  return {
+    body: `body-${g}.png`,
+    boots: `boots-${boots}-${g}.png`,
+    outfit: `outfit-${outfitArt(m)}-${g}.png`,
+    hairBack: `hair-${hair}-back.png`,
+    hairFront: `hair-${hair}-front.png`,
+    face: `face-${face}.png`,
+    weapon: `weapon-${weapon}.png`,
+  };
+}
+
+/**
+ * Khoá nhận dạng: người có cùng khoá dùng CHUNG hàng ghép. Gồm cỡ khung, giới, MÃ CÓ HÌNH của từng ô (mã chưa có hình đã quy về mặc định, nên hai người khác mã
+ * nhưng cùng hình trùng khoá) và mọi thứ ảnh hưởng MÀU (da, mắt, màu tóc, hai màu nhuộm, màu mặc định của y phục).
+ */
+export function avatarLookKey(spec: AvatarLookSpec, m: AvatarArtManifest): string {
+  const f = layerFilesOf(spec, m);
+  const l = spec.look;
+  const col = [l.skin, l.eyeColor, l.hairColor, l.dyeA, l.dyeB].join(".");
+  return `${m.size}|${spec.gender}|${f.hairBack}|${f.face}|${f.outfit}|${f.boots}|${f.weapon}|${col}|${spec.defaults.main.toString(16)}.${spec.defaults.sub.toString(16)}`;
+}
+
+/**
+ * Bảng nhuộm từng lớp: MỘT đối tượng bảng dùng chung cho mọi lớp (bộ ghép nhớ bảng tra màu theo định danh đối tượng, nên một bảng = một lần dựng), riêng `boots` có bảng
+ * riêng (màu hài cố định, không đi theo `dyeA`). Mỗi lớp chỉ chứa dải màu quy ước của nó nên đưa đủ bảng cho mọi lớp là vô hại.
+ */
+export function layerPalettesOf(spec: AvatarLookSpec): LayerPalettes {
+  const pal = dyePaletteOf(spec.look, spec.defaults);
+  const boots = { ...pal, main: rampOf(BOOTS_MAIN), sub: rampOf(BOOTS_SUB) };
+  return { body: pal, outfit: pal, hairBack: pal, hairFront: pal, face: pal, weapon: pal, boots };
+}
