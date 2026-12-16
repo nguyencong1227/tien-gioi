@@ -1,4 +1,5 @@
 // Quái MƯỢN HÌNH (`MonsterKind.art`, mục 83 / 82, A4, docs/COT_TRUYEN.md mục 11.5): bí danh khung ở `textures.ts`, kiểm cấu trúc ở `shared/src/monster-art.ts`.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MONSTERS, MONSTER_BY_ID, monsterArtViolations, type MonsterKind } from "@tien-gioi/shared";
 import atlas from "../public/assets/atlas.json";
@@ -108,5 +109,47 @@ describe("quái mượn hình trong bảng thật", () => {
       ).toBeDefined();
       expect(MONSTER_BY_ID[m.art.like]?.art, `${m.id}: like không được cũng mượn`).toBeUndefined();
     }
+  });
+});
+
+/**
+ * Canh DÂY `resetMonTint` ở `WorldScene.ts` (đọc nguồn, nit của B ở #2046): ai sửa vòng sinh quái / vòng gồng của trùm sau này mà làm mất màu nhuộm riêng
+ * của quái mượn hình (`art.tint`) thì ca này đỏ, không để mất lặng lẽ. Chrome thật đã kiểm hành vi (xem thân PR #2046); đây chỉ giữ dây nối khỏi bị gỡ.
+ */
+describe("dây resetMonTint ở WorldScene", () => {
+  const src = readFileSync(new URL("./scenes/WorldScene.ts", import.meta.url), "utf8");
+  /** Từ `marker` tới khai báo hàm kế tiếp (cùng cấp lề), để soi đúng thân hàm. */
+  const region = (marker: string): string => {
+    const at = src.indexOf(marker);
+    expect(at, `không thấy "${marker}"`).toBeGreaterThanOrEqual(0);
+    const next = src.indexOf("\n  private ", at + marker.length);
+    return src.slice(at, next < 0 ? undefined : next);
+  };
+
+  it("hàm resetMonTint có đúng một khai báo, đọc art.tint của MonsterKind và setTint / clearTint", () => {
+    expect(src.match(/private resetMonTint\(/g)).toHaveLength(1);
+    const body = region("private resetMonTint(");
+    expect(body).toContain("MONSTER_BY_ID[e.monKind]?.art?.tint");
+    expect(body).toContain("e.sprite.clearTint()");
+    expect(body).toContain("e.sprite.setTint(tint)");
+  });
+
+  it("gọi lúc sinh quái (ngay sau khi gán monKind)", () => {
+    expect(src).toMatch(/e\.monKind = m\.kind;\s*\n\s*this\.resetMonTint\(e\);/);
+  });
+
+  it("gọi khi trùm gục giữa lúc gồng (bossGlow về 0)", () => {
+    expect(src).toMatch(/e\.bossGlow = 0;\s*\n\s*this\.resetMonTint\(e\);/);
+  });
+
+  it("gọi khi hết ánh gồng ở bossPose, và bossPose không clearTint trần", () => {
+    const body = region("private bossPose(");
+    expect(body).toContain("if (step === 0) this.resetMonTint(e);");
+    expect(body).not.toContain("clearTint");
+  });
+
+  it("vòng đồng bộ quái không clearTint trần (chỉ đi qua resetMonTint)", () => {
+    const body = region("this.state.monsters.forEach((m: any, id: string) => {");
+    expect(body).not.toContain("clearTint()");
   });
 });

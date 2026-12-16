@@ -72,6 +72,7 @@
 - Cấm (NOT PERMITTED): resell / redistribute / sublicense / share / **repack** / torrent / upload as asset pack, store item, UI kit, clip-art (a); redistribute modified/unmodified **substantially substituting** this pack (b); include in collection whose primary value is the assets (c); claim authorship (d); **use to train / fine-tune / distil / build an ML model or dataset (e)**; register as trademark / design / copyright (f).
 - Team: Lite Edition chỉ cho **một cá nhân hoặc một studio** (không được chuyền tệp nguồn cho bên khác).
 - Mơ hồ: bản Lite là một PHẦN của bản đầy đủ → chỉ được dùng nội dung có trong bản Lite; bản đầy đủ (nhà cửa, VFX rồng...) chưa tải.
+- **Trạng thái dùng (14/12/2026, QUYET_DINH_M3 mục 81, issue #2016): KHÔNG còn NPC nào dùng gói này** (thân Hà lão / Mạc Thông / Phó Quang đã thay bằng bản tự làm đã duyệt ở atlas chính; `PRIVATE_NPC_IDS` rỗng). Giấy phép ở trên vẫn đúng nếu sau này dùng lại.
 
 ### G. HOANTDZ, "Free 100 Wuxia & Xianxia Pixel Art Battlebacks v1.0.0" (riêng — NỘI DUNG AI)
 - Link: https://hoantdz.itch.io/free-100-wuxia-xianxia-pixel-art-battlebacks

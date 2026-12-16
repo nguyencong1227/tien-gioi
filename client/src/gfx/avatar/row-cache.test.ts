@@ -1,0 +1,379 @@
+// Bộ nhớ đệm hàng + hàng đợi ghép (mục 81, L2 / #1999): `AvatarRowCache` nối `RowAtlas` với `composeRowInto`. Chạy trên PNG + `anchors.json` THẬT của mẫu L0,
+// trang giả là bộ đệm điểm ảnh trong bộ nhớ (cùng việc `putImageData` của lớp Phaser sẽ làm).
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import { beforeAll, describe, expect, it } from "vitest";
+import type { AvatarState } from "@tien-gioi/shared";
+import { parseAnchors, type BakedDir } from "./anchors";
+import type { LayerImages, LayerPalettes, RawImage } from "./compose";
+import { dyePaletteOf } from "./palettes";
+import { RowAtlas, type RowSlot } from "./row-atlas";
+import { AvatarRowCache, ROW_RETRY_MS, rowCacheKey, type LookAssets } from "./row-cache";
+import { composeRowInto } from "./row-compose";
+
+const repo = (rel: string) => fileURLToPath(new URL(`../../../../${rel}`, import.meta.url));
+let surf: { decodePNG: (b: Buffer) => RawImage };
+let base: LookAssets;
+beforeAll(async () => {
+  surf = (await import(repo("client/scripts/avatar/surface.mjs"))) as typeof surf;
+  const d = repo("docs/art/ngoai-hinh/l0/48x64");
+  const r = parseAnchors(JSON.parse(fs.readFileSync(`${d}/anchors.json`, "utf-8")));
+  if (!r.ok) throw new Error(r.error);
+  const png = (f: string) => surf.decodePNG(fs.readFileSync(`${d}/${f}`));
+  const images: LayerImages = {
+    body: png("body-nam.png"),
+    boots: png("boots-1-nam.png"),
+    outfit: png("outfit-dao_bao-nam.png"),
+    hairBack: png("hair-1-back.png"),
+    hairFront: png("hair-1-front.png"),
+    face: png("face-1.png"),
+    weapon: png("weapon-1.png"),
+  };
+  base = { anchors: r.anchors, images, palettes: palettesFor(2) };
+});
+
+function palettesFor(dye: number): LayerPalettes {
+  const pal = dyePaletteOf(
+    { skin: 1, eyeColor: 1, hairColor: dye, dyeA: dye, dyeB: 3 },
+    { main: 0xc9d6e6, sub: 0x2f5fa8 },
+  );
+  return Object.fromEntries(
+    Object.keys(
+      base?.images ?? {
+        body: 1,
+        boots: 1,
+        outfit: 1,
+        hairBack: 1,
+        hairFront: 1,
+        face: 1,
+        weapon: 1,
+      },
+    ).map((k) => [k, pal]),
+  );
+}
+
+const CELL = { w: 48, h: 64 };
+
+/** Trang giả + móc ghi / gỡ có ghi sổ; `ready` chọn ngoại hình nào đã "tải xong". */
+function harness(opts: { pageW?: number; pageH?: number; maxPages?: number } = {}) {
+  const atlas = new RowAtlas({
+    cellW: CELL.w,
+    cellH: CELL.h,
+    pageW: opts.pageW ?? 1024,
+    pageH: opts.pageH ?? 1024,
+    maxPages: opts.maxPages ?? 2,
+  });
+  const pages = new Map<number, RawImage>();
+  const writes: { key: string; slot: RowSlot; frames: number }[] = [];
+  const evicts: string[] = [];
+  const ready = new Set<string>(["A", "B", "C", "D"]);
+  const assetsOf = new Map<string, LookAssets>();
+  const cache = new AvatarRowCache(
+    atlas,
+    {
+      assets: (k) =>
+        ready.has(k)
+          ? (assetsOf.get(k) ?? { ...base, palettes: palettesFor(k.charCodeAt(0)) })
+          : null,
+      write: (key, slot, frames, px) => {
+        writes.push({ key, slot, frames });
+        let page = pages.get(slot.page);
+        if (!page) {
+          page = {
+            w: atlas.cols * CELL.w,
+            h: atlas.lines * CELL.h,
+            data: new Uint8ClampedArray(atlas.cols * CELL.w * atlas.lines * CELL.h * 4),
+          };
+          pages.set(slot.page, page);
+        }
+        for (let y = 0; y < px.h; y++)
+          page.data.set(
+            px.data.subarray(y * px.w * 4, (y + 1) * px.w * 4),
+            ((slot.y + y) * page.w + slot.x) * 4,
+          );
+      },
+      evict: (key) => void evicts.push(key),
+    },
+    CELL,
+  );
+  let t = 0;
+  const clock = { now: 0, step: 0, read: () => (t += clock.step) };
+  const tick = (now: number, budgetMs = 1000, maxRows = 100) =>
+    cache.tick(now, { budgetMs, maxRows, clock: clock.read });
+  return { atlas, cache, pages, writes, evicts, ready, assetsOf, tick, clock };
+}
+
+/** Điểm ảnh của hàng trong trang ghép (đọc từ trang giả). */
+function readRow(h: ReturnType<typeof harness>, slot: RowSlot): RawImage {
+  const page = h.pages.get(slot.page)!;
+  const out = { w: slot.w, h: slot.h, data: new Uint8ClampedArray(slot.w * slot.h * 4) };
+  for (let y = 0; y < slot.h; y++)
+    out.data.set(
+      page.data.subarray(
+        ((slot.y + y) * page.w + slot.x) * 4,
+        ((slot.y + y) * page.w + slot.x + slot.w) * 4,
+      ),
+      y * slot.w * 4,
+    );
+  return out;
+}
+const want = (look: string, state: AvatarState = "walk", dir: BakedDir | null = "right") => ({
+  lookKey: look,
+  state,
+  dir,
+});
+
+describe("AvatarRowCache: luồng cơ bản", () => {
+  it("want -> pending (chưa có chỗ) -> tick -> ready; điểm ảnh trong trang == ghép hàng trực tiếp", () => {
+    const h = harness();
+    expect(h.cache.want(want("A"), 0)).toBe("pending");
+    expect(h.cache.slotOf(rowCacheKey("A", "walk", "right"))).toBeUndefined();
+    const r = h.tick(0);
+    expect(r.composed).toEqual([rowCacheKey("A", "walk", "right")]);
+    expect(r.pending).toBe(0);
+    const key = rowCacheKey("A", "walk", "right");
+    expect(h.cache.status(key)).toBe("ready");
+    const slot = h.cache.slotOf(key)!;
+    expect(slot.cells).toBe(6);
+    const want6 = {
+      w: 6 * CELL.w,
+      h: CELL.h,
+      data: new Uint8ClampedArray(6 * CELL.w * CELL.h * 4),
+    };
+    composeRowInto(
+      want6,
+      0,
+      0,
+      base.anchors,
+      base.images,
+      palettesFor("A".charCodeAt(0)),
+      "right",
+      "walk",
+    );
+    expect(Buffer.from(readRow(h, slot).data).equals(Buffer.from(want6.data))).toBe(true);
+    expect(h.cache.want(want("A"), 1)).toBe("ready"); // người thứ hai: có sẵn
+  });
+
+  it("bộ đệm nháp được XOÁ giữa hai hàng cùng độ rộng: hàng `up` ghép sau hàng `right` KHÔNG dính điểm ảnh còn sót", () => {
+    const h = harness();
+    h.cache.want(want("A", "walk", "right"), 0);
+    h.tick(0);
+    h.cache.want(want("A", "walk", "up"), 1);
+    h.tick(1);
+    const slot = h.cache.slotOf(rowCacheKey("A", "walk", "up"))!;
+    const direct = {
+      w: 6 * CELL.w,
+      h: CELL.h,
+      data: new Uint8ClampedArray(6 * CELL.w * CELL.h * 4),
+    };
+    composeRowInto(
+      direct,
+      0,
+      0,
+      base.anchors,
+      base.images,
+      palettesFor("A".charCodeAt(0)),
+      "up",
+      "walk",
+    );
+    expect(Buffer.from(readRow(h, slot).data).equals(Buffer.from(direct.data))).toBe(true);
+  });
+
+  it("hai người cùng lookKey dùng CHUNG hàng: ghép đúng một lần; người cuối thả thì hàng nằm lại làm bộ đệm, want lại ra ready không ghép lại", () => {
+    const h = harness();
+    h.cache.want(want("A"), 0);
+    h.cache.want(want("A"), 0);
+    h.tick(0);
+    expect(h.writes).toHaveLength(1);
+    const key = rowCacheKey("A", "walk", "right");
+    expect(h.atlas.refsOf(key)).toBe(1);
+    h.cache.release(want("A"));
+    expect(h.atlas.refsOf(key)).toBe(1); // còn một người
+    h.cache.release(want("A"));
+    expect(h.atlas.refsOf(key)).toBe(0);
+    expect(h.cache.status(key)).toBe("ready"); // vẫn nằm trong bộ đệm
+    expect(h.cache.want(want("A"), 5)).toBe("ready");
+    expect(h.atlas.refsOf(key)).toBe(1);
+    h.tick(5);
+    expect(h.writes).toHaveLength(1);
+  });
+
+  it("thả thừa không làm tham chiếu âm; thả hàng chưa từng want không ném lỗi", () => {
+    const h = harness();
+    h.cache.release(want("A"));
+    h.cache.want(want("A"), 0);
+    h.tick(0);
+    h.cache.release(want("A"));
+    h.cache.release(want("A"));
+    h.cache.release(want("A"));
+    expect(h.atlas.refsOf(rowCacheKey("A", "walk", "right"))).toBe(0);
+  });
+
+  it("hàng đang chờ mà người cuối thả thì bị bỏ khỏi hàng đợi (không ghép phí)", () => {
+    const h = harness();
+    h.cache.want(want("A"), 0);
+    h.cache.release(want("A"));
+    expect(h.cache.pending).toBe(0);
+    expect(h.tick(0).composed).toEqual([]);
+    expect(h.writes).toHaveLength(0);
+  });
+
+  it("trạng thái không hướng (die / meditate) và khác hướng là hàng KHÁC nhau; khoá có đủ lookKey + trạng thái + hướng", () => {
+    expect(rowCacheKey("A", "walk", "right")).not.toBe(rowCacheKey("A", "walk", "down"));
+    expect(rowCacheKey("A", "walk", "right")).not.toBe(rowCacheKey("B", "walk", "right"));
+    expect(rowCacheKey("A", "die", null)).toBe("A|die");
+  });
+});
+
+describe("AvatarRowCache: thiếu hình / thiếu gói", () => {
+  it("lớp chưa tải xong: hàng ở lại pending, không ghi gì; có assets rồi lượt sau ghép", () => {
+    const h = harness();
+    h.ready.delete("A");
+    h.cache.want(want("A"), 0);
+    expect(h.tick(0).composed).toEqual([]);
+    expect(h.cache.pending).toBe(1);
+    expect(h.writes).toHaveLength(0);
+    h.ready.add("A");
+    expect(h.tick(1).composed).toHaveLength(1);
+    expect(h.cache.status(rowCacheKey("A", "walk", "right"))).toBe("ready");
+  });
+
+  it("trạng thái chưa có hình (run, cast_*, hurt, die: mẫu L0 chỉ có idle / walk / slash) và hướng lạ: none, không ghi, không chiếm chỗ", () => {
+    const h = harness();
+    for (const st of ["run", "cast_thrust", "hurt"] as const)
+      expect(h.cache.want({ lookKey: "A", state: st, dir: "right" }, 0)).toBe("pending");
+    expect(h.cache.want({ lookKey: "A", state: "die", dir: null }, 0)).toBe("pending");
+    expect(h.cache.want({ lookKey: "A", state: "walk", dir: "left" as never }, 0)).toBe("none"); // hướng trái là lật ở sprite
+    h.tick(0);
+    for (const st of ["run", "cast_thrust", "hurt"] as const)
+      expect(h.cache.status(rowCacheKey("A", st, "right")), st).toBe("none");
+    expect(h.cache.status(rowCacheKey("A", "die", null))).toBe("none");
+    expect(h.writes).toHaveLength(0);
+    expect(h.atlas.stats().rows).toBe(0);
+  });
+
+  it("`pending` chỉ đếm hàng ĐANG CHỜ (không đếm hàng `none` hay `ready`)", () => {
+    const h = harness();
+    h.cache.want(want("A"), 0);
+    h.cache.want({ lookKey: "A", state: "run", dir: "right" }, 0); // sẽ thành none
+    h.cache.want(want("B"), 0);
+    expect(h.cache.pending).toBe(3);
+    const r = h.tick(0);
+    expect(r.pending).toBe(0);
+    expect(h.cache.pending).toBe(0);
+    h.ready.delete("C");
+    h.cache.want(want("C"), 1);
+    expect(h.cache.pending).toBe(1);
+  });
+
+  it("invalidate: hàng `none` xếp hàng lại (vd gói lớp vừa về), các hàng khác không đổi", () => {
+    const h = harness();
+    h.cache.want({ lookKey: "A", state: "run", dir: "right" }, 0);
+    h.tick(0);
+    expect(h.cache.status(rowCacheKey("A", "run", "right"))).toBe("none");
+    h.cache.invalidate("B");
+    expect(h.cache.status(rowCacheKey("A", "run", "right"))).toBe("none");
+    h.cache.invalidate("A");
+    expect(h.cache.status(rowCacheKey("A", "run", "right"))).toBe("pending");
+  });
+});
+
+describe("AvatarRowCache: ưu tiên và ngân sách", () => {
+  it("ghép theo độ ưu tiên (lớn trước), cùng mức thì vào trước; ưu tiên chỉ tăng", () => {
+    const h = harness();
+    h.cache.want({ ...want("A"), priority: 0 }, 0);
+    h.cache.want({ ...want("B"), priority: 5 }, 0);
+    h.cache.want({ ...want("C"), priority: 5 }, 0);
+    h.cache.want({ ...want("D"), priority: 1 }, 0);
+    h.cache.want({ ...want("D"), priority: 0 }, 0); // không hạ
+    expect(h.tick(0).composed.map((k) => k[0])).toEqual(["B", "C", "D", "A"]);
+  });
+
+  it("ngân sách thời gian: dừng khi hết hạn nhưng LUÔN ghép ít nhất một hàng; maxRows chặn số hàng", () => {
+    const h = harness();
+    h.clock.step = 2; // mỗi lần đọc đồng hồ tiến 2 ms
+    for (const k of ["A", "B", "C", "D"]) h.cache.want(want(k), 0);
+    const r1 = h.tick(0, 3);
+    expect(r1.composed.length).toBeGreaterThanOrEqual(1);
+    expect(r1.composed.length).toBeLessThan(4);
+    expect(r1.pending).toBe(4 - r1.composed.length);
+    const h2 = harness();
+    h2.clock.step = 1000; // hạn 1 ms nhưng đồng hồ nhảy rất lớn: vẫn ghép được MỘT hàng mỗi lượt (không bị bỏ đói)
+    for (const k of ["A", "B", "C"]) h2.cache.want(want(k), 0);
+    expect(h2.tick(0, 1).composed).toHaveLength(1);
+    expect(h2.tick(1, 1).composed).toHaveLength(1);
+    expect(h2.tick(2, 1).composed).toHaveLength(1);
+    expect(h2.tick(3, 1).composed).toHaveLength(0);
+    const h3 = harness();
+    for (const k of ["A", "B", "C", "D"]) h3.cache.want(want(k), 0);
+    expect(h3.tick(0, 1e9, 2).composed).toHaveLength(2);
+    expect(h3.tick(1, 1e9, 2).composed).toHaveLength(2);
+  });
+});
+
+describe("AvatarRowCache: hết chỗ, đẩy hàng, thu hồi", () => {
+  /** Trang chỉ vừa 6 ô (một dòng) và một trang: một hàng walk lấp đầy trang. */
+  const tiny = () => harness({ pageW: 6 * CELL.w, pageH: CELL.h, maxPages: 1 });
+
+  it("hàng đang được dùng KHÔNG bị đẩy: hàng mới chờ (không none), thử lại sau ROW_RETRY_MS; hết ghim thì đẩy hàng cũ ra, gọi evict, hàng mới ghép", () => {
+    const h = tiny();
+    h.cache.want(want("A"), 0);
+    h.tick(0);
+    h.cache.want(want("B"), 1);
+    const r = h.tick(1);
+    expect(r.composed).toEqual([]);
+    expect(h.cache.status(rowCacheKey("B", "walk", "right"))).toBe("pending");
+    expect(h.evicts).toEqual([]);
+    h.cache.release(want("A")); // A không còn ai dùng
+    expect(h.tick(1 + ROW_RETRY_MS - 1).composed).toEqual([]); // chưa tới hạn thử lại
+    const r2 = h.tick(1 + ROW_RETRY_MS);
+    expect(r2.evicted).toEqual([rowCacheKey("A", "walk", "right")]);
+    expect(r2.composed).toEqual([rowCacheKey("B", "walk", "right")]);
+    expect(h.evicts).toEqual([rowCacheKey("A", "walk", "right")]);
+    expect(h.cache.status(rowCacheKey("A", "walk", "right"))).toBe("none"); // job đã bỏ
+    expect(h.cache.want(want("A"), 400)).toBe("pending"); // want lại thì xếp hàng ghép lại
+  });
+
+  it("touch làm hàng MỚI hơn trong LRU: hết chỗ thì đẩy hàng cũ hơn (B), giữ hàng vừa dùng (A)", () => {
+    const h = harness({ pageW: 12 * CELL.w, pageH: CELL.h, maxPages: 1 }); // vừa đúng hai hàng walk
+    h.cache.want(want("A"), 0);
+    h.cache.want(want("B"), 1);
+    h.tick(1);
+    h.cache.release(want("A"));
+    h.cache.release(want("B"));
+    h.cache.touch(want("A"), 50); // A vừa phát hoạt ảnh
+    h.cache.want(want("C"), 60);
+    const r = h.tick(60);
+    expect(r.evicted).toEqual([rowCacheKey("B", "walk", "right")]);
+    expect(r.composed).toEqual([rowCacheKey("C", "walk", "right")]);
+    expect(h.cache.status(rowCacheKey("A", "walk", "right"))).toBe("ready");
+  });
+
+  it("trim: hàng hết dùng quá hạn bị gỡ + báo evict + trả trang trống để huỷ; hàng đang dùng còn nguyên", () => {
+    const h = harness();
+    h.cache.want(want("A"), 0);
+    h.cache.want(want("B"), 0);
+    h.tick(0);
+    h.cache.release(want("A"));
+    const t = h.cache.trim(10_000, 5_000);
+    expect(t.evicted).toEqual([rowCacheKey("A", "walk", "right")]);
+    expect(h.evicts).toEqual([rowCacheKey("A", "walk", "right")]);
+    expect(h.cache.status(rowCacheKey("B", "walk", "right"))).toBe("ready");
+    h.cache.release(want("B"));
+    const t2 = h.cache.trim(30_000, 5_000);
+    expect(t2.droppedPages).toEqual([0]);
+  });
+
+  it("reset (mất ngữ cảnh GPU / đổi bản đồ): mọi hàng thành pending và được ghép lại; evict báo từng khoá", () => {
+    const h = harness();
+    h.cache.want(want("A"), 0);
+    h.cache.want(want("B"), 0);
+    h.tick(0);
+    expect(h.cache.reset().sort()).toEqual(
+      [rowCacheKey("A", "walk", "right"), rowCacheKey("B", "walk", "right")].sort(),
+    );
+    expect(h.cache.status(rowCacheKey("A", "walk", "right"))).toBe("pending");
+    expect(h.evicts).toHaveLength(2);
+    expect(h.tick(1).composed).toHaveLength(2);
+  });
+});

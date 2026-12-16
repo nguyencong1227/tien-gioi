@@ -64,6 +64,8 @@ Mỗi phần bắt đầu bằng MỘT mẫu nhỏ (một nhân vật, một qu�
 
 Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riêng. Cách đúng: khai báo `art: { like: "<id quái có tranh thật>", tint?: 0xRRGGBB }` ở `MonsterKind` (`shared/src/game.ts`). Client (`client/src/textures.ts` gọi `aliasMonsterFrames`, `client/src/gfx/monster-alias.ts`) dựng khung bí danh `mon-<id>*` trỏ CÙNG ô ảnh với `mon-<like>*` lúc khởi động (không tốn điểm ảnh, không ảnh mới), nên hoạt ảnh đi / đánh / bị đánh / gục chạy như quái có tranh; `tint` nhuộm thêm (nhân màu; `WorldScene.resetMonTint` trả về đúng màu nhuộm sau khi trùm hết ánh gồng). Luật (`monsterArtViolations`, nối `npm run check:content`): `like` phải có thật, không tự mượn, KHÔNG chuỗi mượn (chỉ mượn quái có tranh thật), `tint` là số nguyên 0..0xffffff. `client/src/atlas.test.ts` bỏ qua đòi khung riêng cho quái có `art`. Chọn `like` cùng LOÀI / dáng với quái mới (cáo mượn sói, rắn mượn mãng...) và nhuộm màu khác để người chơi phân biệt; trong PR ghi rõ "mượn `mon-<like>` nhuộm 0x...". Đã kiểm trong Chrome thật (quái thử tạm): 9 / 9 khung bí danh, đủ hoạt ảnh `move / attack / hurt / die`, 0 lỗi trang.
 
+**Kích cỡ khi mượn hình (nit của B ở #2046):** `radius` / `shadow` / `bodyExtra` của quái mượn lấy theo `MonsterKind` của CHÍNH nó, còn hình lấy theo `like`: D / E / G giữ `radius` gần `like` (cùng cỡ thân) kẻo bóng và vùng bấm lệch khỏi hình; mượn loài to cho quái nhỏ (hoặc ngược lại) thì chỉnh `radius` cho khớp hình, đừng chỉnh bằng `tint`.
+
 ## 6. Gợi ý cách vẽ bằng mã (I tự chọn, đây không phải bắt buộc)
 
 - Pixel art định nghĩa bằng **lưới ký tự + bảng màu** (một ký tự = một màu trong bảng) rồi script dựng thành PNG / khung atlas: dễ sửa, tất định, diff đọc được.
