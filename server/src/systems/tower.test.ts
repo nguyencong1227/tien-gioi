@@ -565,6 +565,19 @@ describe("thắng tầng", () => {
     expect(r.w.state.loot.size).toBe(loot0);
   });
 
+  it("quái chết SAU khi đã thắng tầng không đổi sổ sát thương (người ra đòn muộn không được tính thưởng tầng đã chốt)", () => {
+    const r = room();
+    killAll(r, "lau_la");
+    expect(r.st.phase).toBe("cleared");
+    const snapshot = new Map(r.st.damage);
+    towerKilled(r.w, {
+      tower: "lau_la",
+      damageBy: new Map([[MEMBER, 999]]),
+    } as never);
+    expect(r.st.damage).toEqual(snapshot);
+    expect(r.st.damage.has(MEMBER)).toBe(false);
+  });
+
   it("run đã kết thúc hoặc quái không phải của tháp: bỏ qua, không ném", () => {
     const r = room();
     finishTower(r.w, r.run, "lost", "timeout");
