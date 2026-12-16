@@ -108,7 +108,7 @@ function ensurePreview(): LookPreview {
     source: sharedLayerStore(), // kho ảnh DÙNG CHUNG với game và màn tạo nhân vật
     reducedMotion: isReducedMotion,
     onStatus: (s: PreviewStatus) => {
-      note.hidden = s !== "missing";
+      note.classList.toggle("is-off", s !== "missing"); // lớp, không phải `hidden`: máy tính giữ sẵn chỗ (xem `.wd-body .look-preview-note.is-off`)
       canvas.classList.toggle("is-missing", s === "missing");
     },
   });

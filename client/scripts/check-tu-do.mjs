@@ -14,6 +14,7 @@ import WebSocket from "ws";
 import { resolveDistUrl } from "./dist-url.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
+import { makeCentre, makeFrames, makeSettle } from "./chrome-frames.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const argOf = (name, dflt) => {
@@ -94,33 +95,14 @@ try {
     return r.result?.result?.value;
   };
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
-  /** Chờ `n` khung hình ĐÃ VẼ trong trang (không phải thời gian tường: khung chậm / `--slow-frame` vẫn đủ n khung). */
-  const frames = (n) =>
-    evalJs(
-      `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
-    );
+  const frames = makeFrames(evalJs); // chờ n khung ĐÃ VẼ (chrome-frames.mjs)
+  const centre = makeCentre({ J, evalJs, frames }); // tâm phần tử đứng yên + trúng điểm giữa (chrome-frames.mjs)
   /** Máy chủ giả đã đáp XONG mọi `lookSet` đang chờ (và giao diện đã kịp vẽ lại vài khung): chờ ĐIỀU KIỆN thay cho `sleep`. */
   const srvSettled = async () => {
     await waitUntilTrue(() => evalJs("window.__srvPending === 0"), 20000, 50);
     await frames(4);
   };
-  /** Tấm trượt `id` đã hiện và đứng yên: vị trí không đổi giữa hai lần đo cách nhau vài KHUNG (không phải vài ms: khung chậm / runner chậm vẫn đo được hai khung khác nhau). */
-  const settleModal = async (id) => {
-    const yOf = () =>
-      evalJs(
-        `(() => { const m = document.getElementById(${JSON.stringify(id)}); return !m.hidden && m.getBoundingClientRect().height > 0 ? m.getBoundingClientRect().y : -2; })()`,
-      );
-    await waitUntilTrue(
-      async () => {
-        const a = await yOf();
-        await frames(4);
-        const b = await yOf();
-        return a === b && b !== -2;
-      },
-      20000,
-      0,
-    );
-  };
+  const settleModal = makeSettle({ evalJs, frames }); // tấm trượt đã hiện và đứng yên qua vài KHUNG (chrome-frames.mjs)
   await send("Runtime.enable");
   await send("Page.enable");
   // Gói đã build có service worker (`sw.js`): nó phục vụ chunk lười từ kho của nó mà Fetch.* KHÔNG thấy (ca "chunk tải lỗi" sẽ thấy bảng vẫn mở). Bỏ qua service worker.
@@ -191,19 +173,7 @@ try {
       150,
     );
     if (!ok) throw new Error("bảng Ngoại trang không mở được");
-    let last = -1;
-    await waitUntilTrue(
-      async () => {
-        const y = await evalJs(
-          "document.getElementById('wardrobe-modal').getBoundingClientRect().y",
-        );
-        const still = y === last;
-        last = y;
-        return still;
-      },
-      5000,
-      150,
-    );
+    await settleModal("wardrobe-modal");
   };
   const probe = () =>
     J(`(() => {
@@ -231,27 +201,6 @@ try {
         sentOther: window.__sent.filter((s) => s[0] !== 'lookSet').length,
       };
     })()`);
-  /** Tâm của phần tử `selector` sau khi cuộn vào giữa màn và ĐỨNG YÊN (vị trí không đổi qua vài khung) và điểm giữa thật sự trúng phần tử đó (không bị tấm đang trượt / nút nổi che). */
-  const centre = async (selector) => {
-    const sel = JSON.stringify(selector);
-    const rectJs = `(() => { const b = document.querySelector(${sel}); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`;
-    let last = null;
-    await waitUntilTrue(
-      async () => {
-        const c = await J(rectJs);
-        await frames(3);
-        const same = c && last && c.x === last.x && c.y === last.y;
-        last = c;
-        if (!same) return false;
-        return evalJs(
-          `(() => { const b = document.querySelector(${sel}); const e = document.elementFromPoint(${c.x}, ${c.y}); return Boolean(e) && (e === b || b.contains(e)); })()`,
-        );
-      },
-      10000,
-      0,
-    );
-    return J(rectJs);
-  };
   const click = async (selector) => {
     const c = await centre(selector);
     await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: c.x, y: c.y });
@@ -381,6 +330,23 @@ try {
   );
   check(p.status.includes("Chưa nhận được tủ đồ"), `chưa có tin wardrobe: nói rõ (${p.status})`);
   await shot("tu-do-1-mo.png");
+
+  // Dòng "Chưa có hình lớp" hiện sau 4 giây kể từ lần đổi ngoại hình cuối (thiếu gói hình): nút xoay / đi bộ KHÔNG được nhảy xuống lúc đó (CI `e2e:tu-do` từng chập chờn ~1/8 vì chạm trượt)
+  const walkY = () => evalJs("document.getElementById('wd-walk').getBoundingClientRect().y");
+  const walkY0 = await walkY();
+  const noteShown = await waitUntilTrue(
+    () => evalJs("!document.getElementById('wd-preview-note').classList.contains('is-off')"),
+    15000,
+    100,
+  );
+  await frames(3);
+  const walkY1 = await walkY();
+  check(
+    walkY0 === walkY1,
+    noteShown
+      ? `dòng 'Chưa có hình lớp' hiện mà nút đi bộ KHÔNG dịch (y ${walkY0} -> ${walkY1})`
+      : `có gói hình (dòng 'Chưa có hình lớp' không hiện): nút đi bộ đứng yên (y ${walkY0} -> ${walkY1})`,
+  );
 
   // bấm mục KHOÁ: không gửi gì
   await click(item(2));
@@ -527,7 +493,7 @@ try {
   p = await probe();
   check(
     p.walk.pressed === "true" && p.walk.text === "Đứng yên" && p.sent.length === sentBeforeRot,
-    "xoay / đi bộ chỉ đổi bản xem trước, không gửi gì",
+    `xoay / đi bộ chỉ đổi bản xem trước, không gửi gì (đi bộ ${JSON.stringify(p.walk)}; gửi ${p.sent.length} so với ${sentBeforeRot}; tiêu điểm ${p.active})`,
   );
 
   // bàn phím: mũi tên phải đổi ô, Enter bấm mục
@@ -642,19 +608,7 @@ try {
       15000,
       150,
     );
-    let last = -1;
-    await waitUntilTrue(
-      async () => {
-        const y = await evalJs(
-          "document.getElementById('wardrobe-modal').getBoundingClientRect().y",
-        );
-        const still = y === last;
-        last = y;
-        return still;
-      },
-      5000,
-      150,
-    );
+    await settleModal("wardrobe-modal");
     p = await probe();
     check(p.open, "chạm nút Ngoại trang mở bảng");
     check(
