@@ -108,12 +108,9 @@ export interface CosmeticNpcDef {
  * NPC làm Thợ Tóc / bán ngoại trang. DỮ LIỆU của E (#2003, L6): người bán phục sức (`shop`) và Thợ Tóc (`salon`) đều đã có ở Lạc Hà Trấn.
  * (Khi có NPC thật thì `lookSalon` / `lookBuy` ở máy chủ mới có người dùng được.) Bộ kiểm (`cosmeticViolations`) canh id có thật và bảng có người bán khi có mục `shop`.
  */
-export const COSMETIC_NPCS: readonly CosmeticNpcDef[] = [
-  // Người bán phục sức ở Lạc Hà Trấn (#2003, L6): bán các mục `shop` của bảng COSMETICS qua `lookBuy`.
-  { npcId: "tong_cam_nhi", role: "shop" },
-  // Thợ Tóc / gương đồng (#2003, L6): đổi ô GỐC (mặt, mắt, tóc, màu tóc) qua `lookSalon`.
-  { npcId: "cam_tu_guong", role: "salon" },
-];
+export const COSMETIC_NPCS: readonly CosmeticNpcDef[] = [];
+// Ràng buộc mục 82 (14/12): chưa có hình lớp nên KHÔNG thêm NPC vào COSMETIC_NPCS (người chơi mua món mà hình không đổi là lỗi trải nghiệm).
+// 2 NPC (Tống Cẩm Nhi người bán phục sức / Cầm Tú Thợ Tóc) đã chuyển sang docs/NGOAI_TRANG_DE_XUAT.md, đưa lại khi lớp vẽ vào main.
 
 /** Số ngoại trang tối đa trong kho của một linh hồn (file sửa tay không phình được). */
 export const WARDROBE_MAX = 512;
@@ -252,25 +249,10 @@ export const COSMETICS: readonly CosmeticDef[] = [
     for: "chung",
     source: { kind: "achievement", id: "trum_han_5" },
   },
-  // --- Y phục (outfit): đè lên áo bào đang mặc, chỉ hình thức. (E, #2003 L6) ---
-  {
-    id: "outfit_thuong",
-    slot: "outfit",
-    code: 1,
-    name: "Y phục thường",
-    desc: "Áo vải gọn gàng của đệ tử mới nhập môn, đơn giản mà đứng dáng.",
-    for: "chung",
-    source: { kind: "shop", price: 1500 },
-  },
-  {
-    id: "outfit_giac_dao",
-    slot: "outfit",
-    code: 2,
-    name: "Y phục giác đạo",
-    desc: "Áo màu trầm, dành cho người ưa lặng lẽ tu hành một mình.",
-    for: "chung",
-    source: { kind: "shop", price: 2200 },
-  },
+  // --- Y phục / hài / áo choàng / vũ khí: NGUỒN THÀNH TỰU của ô E (#2003 L6). (E) ---
+  // Ràng buộc mục 82 (14/12): chưa có hình lớp nên KHÔNG bán mục shop, KHÔNG thêm NPC vào COSMETIC_NPCS.
+  // Mọi mục shop + mũ (hat, ô của D) + phụ kiện (accessory, ô của D) + 2 NPC đã CHUYỂN sang docs/NGOAI_TRANG_DE_XUAT.md,
+  // đưa lại vào COSMETICS / COSMETIC_NPCS / NPCS khi lớp vẽ tương ứng vào main. code giữ nguyên (không dùng lại; khoảng trống bình thường).
   {
     id: "outfit_hac_phong",
     slot: "outfit",
@@ -299,71 +281,6 @@ export const COSMETICS: readonly CosmeticDef[] = [
     source: { kind: "achievement", id: "den_han_van" },
   },
   {
-    id: "outfit_tuyet_dao",
-    slot: "outfit",
-    code: 6,
-    name: "Y phục Tuyết Đảo",
-    desc: "Áo trắng tinh viền băng, phong cách thanh thoát phương bắc.",
-    for: "chung",
-    source: { kind: "shop", price: 4000 },
-  },
-  // --- Mũ (hat): đội trên đầu, có thể che tóc. (E, #2003 L6) ---
-  {
-    id: "hat_phat_quan",
-    slot: "hat",
-    code: 1,
-    name: "Phát quan",
-    desc: "Mũ quan văn giản dị, cài trên búi tóc, dáng vẻ nho nhã.",
-    for: "chung",
-    source: { kind: "shop", price: 1200 },
-  },
-  {
-    id: "hat_toa_la",
-    slot: "hat",
-    code: 2,
-    name: "Mũ toả la",
-    desc: "Mũ rộng vành che nắng, tiện cho người đi đường dài.",
-    for: "chung",
-    source: { kind: "shop", price: 1800 },
-  },
-  {
-    id: "hat_ngoc_nghi",
-    slot: "hat",
-    code: 3,
-    name: "Mũ ngọc nghi",
-    desc: "Mũ đính ngọc nhỏ, dành cho những dịp lễ trọng của tông môn.",
-    for: "chung",
-    source: { kind: "shop", price: 3500 },
-  },
-  {
-    id: "hat_thien_phong",
-    slot: "hat",
-    code: 4,
-    name: "Mũ thiên phong",
-    desc: "Mũ cánh chim bay, tặng kèm khi vào nhóm đóng góp nhiều nhất của một trận trùm thế giới.",
-    for: "chung",
-    source: { kind: "achievement", id: "sk_top_1" },
-  },
-  // --- Hài (boots): giày dép dưới chân. (E, #2003 L6) ---
-  {
-    id: "boots_da_nhe",
-    slot: "boots",
-    code: 1,
-    name: "Hài da nhẹ",
-    desc: "Giày da mềm, đi đứng khẽ khàng, thích hợp cho việc lén lút.",
-    for: "chung",
-    source: { kind: "shop", price: 1000 },
-  },
-  {
-    id: "boots_phi_van",
-    slot: "boots",
-    code: 2,
-    name: "Hài phi vân",
-    desc: "Giày thêu vân mây, bước đi nhẹ như lướt trên mây.",
-    for: "chung",
-    source: { kind: "shop", price: 2500 },
-  },
-  {
     id: "boots_xich_mang",
     slot: "boots",
     code: 3,
@@ -371,25 +288,6 @@ export const COSMETICS: readonly CosmeticDef[] = [
     desc: "Giày bọc vảy xích mãng, vững chãi, dấu tích lần đầu hạ trùm Xích Mãng.",
     for: "chung",
     source: { kind: "achievement", id: "trum_mang_1" },
-  },
-  {
-    id: "boots_tuyet_li",
-    slot: "boots",
-    code: 4,
-    name: "Hài tuyết lí",
-    desc: "Giày lông tuyết li, ấm áp, dành cho người ở chốn băng hàn.",
-    for: "chung",
-    source: { kind: "shop", price: 3000 },
-  },
-  // --- Áo choàng (cloak): khoác ngoài, chỉ hình thức. (E, #2003 L6) ---
-  {
-    id: "cloak_bach_tuyet",
-    slot: "cloak",
-    code: 1,
-    name: "Áo choàng bạch tuyết",
-    desc: "Choàng trắng như tuyết, nhẹ tênh, dành cho người ở miền băng giá.",
-    for: "chung",
-    source: { kind: "shop", price: 3000 },
   },
   {
     id: "cloak_han_dia",
@@ -408,89 +306,6 @@ export const COSMETICS: readonly CosmeticDef[] = [
     desc: "Choàng viền đỏ thẫm, dấu tích săn Linh Hư Yêu Vương nơi Âm Sương.",
     for: "chung",
     source: { kind: "achievement", id: "trum_yeu_1" },
-  },
-  // --- Phụ kiện (accessory): mặt nạ, ngọc cài, dải lụa... (E, #2003 L6) ---
-  {
-    id: "acc_ngoc_boi",
-    slot: "accessory",
-    code: 1,
-    name: "Ngọc bội thanh tâm",
-    desc: "Ngọc đeo trước ngực, màu dịu, điểm nhấn nhẹ cho mọi bộ y phục.",
-    for: "chung",
-    source: { kind: "shop", price: 1200 },
-  },
-  {
-    id: "acc_dai_lua",
-    slot: "accessory",
-    code: 2,
-    name: "Dải lụa mờ ảo",
-    desc: "Dải lụa bay bay theo gió, thêm phần tiêu tiên nhàn hạ.",
-    for: "chung",
-    source: { kind: "shop", price: 1800 },
-  },
-  {
-    id: "acc_mat_nac",
-    slot: "accessory",
-    code: 3,
-    name: "Mặt nạ bán nguyệt",
-    desc: "Mặt nạ che nửa mặt, bí ẩn, dành cho kẻ ưa ẩn danh.",
-    for: "chung",
-    source: { kind: "shop", price: 2600 },
-  },
-  {
-    id: "acc_quan_uy",
-    slot: "accessory",
-    code: 4,
-    name: "Huy hiệu quan uy",
-    desc: "Huy hiệu vinh danh người thắng mười trận PK, sáng giữa đám đông.",
-    for: "chung",
-    source: { kind: "achievement", id: "pk_thang_10" },
-  },
-  {
-    id: "acc_giao_hoan",
-    slot: "accessory",
-    code: 5,
-    name: "Ngọc giao hoàn",
-    desc: "Ngọc chạm hình giao long, phần thưởng khi hạ Hắc Giao lần đầu.",
-    for: "chung",
-    source: { kind: "achievement", id: "trum_giao_1" },
-  },
-  {
-    id: "acc_chi_hong",
-    slot: "accessory",
-    code: 6,
-    name: "Chỉ hồng thập kiếp",
-    desc: "Sợi chỉ đỏ gắn với mười kiếp luân hồi, dấu tích người bất tử.",
-    for: "chung",
-    source: { kind: "achievement", id: "kiep_10" },
-  },
-  // --- Ngoại hình vũ khí (weaponSkin): đổi nét vẽ vũ khí, không đổi chỉ số. (E, #2003 L6) ---
-  {
-    id: "ws_thanh_van",
-    slot: "weaponSkin",
-    code: 1,
-    name: "Thanh vân kiếm ý",
-    desc: "Lưỡi kiếm nổi vân mây nhạt, thanh thoát như kiếm khách giang hồ.",
-    for: "chung",
-    source: { kind: "shop", price: 3500 },
-  },
-  {
-    id: "ws_le_hoa",
-    slot: "weaponSkin",
-    code: 2,
-    name: "Lệ hoa hỏa vũ",
-    desc: "Vũ khí loé hoa lửa mỗi khi vung, rực rỡ mà nóng bỏng.",
-    for: "chung",
-    source: { kind: "shop", price: 3500 },
-  },
-  {
-    id: "ws_bang_tinh",
-    slot: "weaponSkin",
-    code: 3,
-    name: "Băng tinh kiếm quang",
-    desc: "Vũ khí phủ lớp tinh băng lạnh giá, ánh sáng xanh mờ.",
-    for: "chung",
-    source: { kind: "shop", price: 4500 },
   },
   {
     id: "ws_giao_hon",

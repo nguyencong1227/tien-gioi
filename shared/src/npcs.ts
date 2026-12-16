@@ -98,36 +98,8 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0xc9a66b,
   },
-  {
-    id: "tong_cam_nhi",
-    name: "Tống Cẩm Nhi",
-    title: "Người bán phục sức",
-    x: TOWN_PX.x - 140,
-    y: TOWN_PX.y + 160,
-    dialog: [
-      "Phục sức ở đây đều do tay ta may, đạo hữu thích mẫu nào cứ nói.",
-      "Linh thạch đổi y phục đẹp, nhưng áo đẹp chỉ xứng với người dám vào sâu.",
-      "Áo viền đen kia là thưởng cho kẻ đặt chân lên đỉnh Hắc Phong, hiếm mà quý.",
-      "Mũ cánh chim chỉ dành cho người đứng đầu bảng trùm, đạo hữu có dám thi?",
-      "Gương đồng bên kia phố đổi kiểu tóc, đổi mặt, nhớ mang theo Linh thạch nhé.",
-    ],
-    color: 0xb07a4a,
-  },
-  {
-    id: "cam_tu_guong",
-    name: "Cầm Tú",
-    title: "Thợ tóc",
-    x: TOWN_PX.x + 140,
-    y: TOWN_PX.y + 160,
-    dialog: [
-      "Gương đồng này soi đủ mọi kiểu tóc, khuôn mặt. Đạo hữu muốn đổi dáng vẻ nào?",
-      "Lần đầu đổi hình là miễn phí, sau đó thu một chút Linh thạch.",
-      "Màu da và giới tính thì định sẵn từ khi nhập thế, không đổi được đâu nhé.",
-      "Muốn kiểu tóc lạ hơn thì ra tiệm của Tống Cẩm Nhi mua, rồi vào đây đội thử.",
-      "Trộm vía tay ta cắt tóc trăm người vẫn vững, đạo hữu yên tâm mà đổi.",
-    ],
-    color: 0x6b8e9c,
-  },
+  // Hai NPC ngoại trang (Tống Cẩm Nhi người bán phục sức / Cầm Tú Thợ tóc) CHƯA vào NPCS:
+  // ràng buộc mục 82 (#2003) — chưa có hình lớp nên KHÔNG thêm NPC vào main; lời thoại + dữ liệu ở docs/NGOAI_TRANG_DE_XUAT.md.
   {
     id: "lai_buon",
     mapId: HAC_PHONG_ID,

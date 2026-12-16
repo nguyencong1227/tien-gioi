@@ -70,8 +70,6 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "duoc_su",
       "tho_ren",
       "cao_thi",
-      "tong_cam_nhi", // Người bán phục sức (ngoại trang đợt 1, #2003 L6): Lạc Hà Trấn
-      "cam_tu_guong", // Thợ tóc (ngoại trang đợt 1, #2003 L6): Lạc Hà Trấn
       "thu_mon",
       "lao_dan", // Lò đan (nghề nhỏ lát 1, #763): NPC trạm alchemy ở Lạc Hà Trấn
       "lao_phu", // Bàn phù (nghề nhỏ lát 2, #817): NPC trạm talisman ở Lạc Hà Trấn

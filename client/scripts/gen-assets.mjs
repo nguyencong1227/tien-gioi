@@ -11958,27 +11958,8 @@ function drawNpcSprite(id) {
       shawlColor: 0x6a8ab0,
       apron: 0x3a4a5a,
     },
-    // Hai NPC ngoại trang đợt 1 (#2003 L6) ở Lạc Hà Trấn: tranh vẽ mã PHỤ (code-drawn fallback),
-    // người dùng duyệt hình thật (DUYET_DO_HOA) thì thay sau. Chỉ đủ để atlas.test qua + NPC hiện trong trấn.
-    // Tống Cẩm Nhi (người bán phục sức): áo lụa hồng thẫm viền vàng kim, búi tóc, tay cầm sổ mẫu
-    tong_cam_nhi: {
-      robe: 0x8a5a6a,
-      trim: 0xe0c878,
-      hair: 0x241c18,
-      beard: false,
-      prop: "ledger",
-      head: "bun",
-      skin: 0xd8b088,
-    },
-    // Cầm Tú (thợ tóc): áo xanh ngọc gọn gàng, tóc búi thấp, dáng thanh tú
-    cam_tu_guong: {
-      robe: 0x4a6a6a,
-      trim: 0xb8d8e8,
-      hair: 0x2a2420,
-      beard: false,
-      head: "scholar",
-      skin: 0xd8b088,
-    },
+    // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú CHƯA có sprite: ràng buộc mục 82 — chưa thêm NPC vào main;
+    // dữ liệu + lời thoại ở docs/NGOAI_TRANG_DE_XUAT.md, vẽ sprite khi đưa NPC vào NPCS.)
   }[id];
   if (!cfg) throw new Error(`Chưa có tranh NPC: ${id}`);
 
@@ -12765,9 +12746,7 @@ function buildAtlas() {
     "lao_dan",
     "tran_uy",
     "lao_phu",
-    // Hai NPC ngoại trang đợt 1 (#2003 L6): người bán phục sức + Thợ Tóc ở Lạc Hà Trấn
-    "tong_cam_nhi",
-    "cam_tu_guong",
+    // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú KHÔNG vẽ sprite: ràng buộc mục 82 — chưa thêm NPC vào main)
   ]) {
     // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ
     push(`npc-${npcId}`, NPC_TU_LAM[npcId] ? drawNpcSpriteTuLam(npcId) : drawNpcSprite(npcId));
