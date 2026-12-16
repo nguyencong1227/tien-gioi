@@ -2,6 +2,7 @@ import { installMockAmbush, isMockAmbushEnabled, mockAmbushOutcome } from "./amb
 import { applyGdVariant } from "./gd-variant";
 import { Client, type Room } from "colyseus.js";
 import {
+  DEFAULT_GENDER,
   DEFAULT_MAP_ID,
   LINH_HU_MAP_ID,
   TRAVEL_JOIN_TIMEOUT_MS,
@@ -59,6 +60,7 @@ import { captureEarlyMessages } from "./early-messages";
 import { dispatchMockMessage } from "./mock-dispatch";
 import { joinWithRedirect, isClientOutdatedError } from "./connection";
 import { clearPendingGender, readPendingGender } from "./gender-pick";
+import { clearPendingLook, readPendingLook } from "./look-pick";
 import { clearToken, getToken } from "./auth";
 import { initAuthUi, switchAuthView } from "./auth-ui";
 import { setupPwa, canReloadSafely, isNativeApp, type PwaGameState } from "./pwa";
@@ -377,6 +379,11 @@ if (isNativeApp()) {
     .catch((e) => console.error("Không nạp được @capacitor/app (Back / vòng đời native tắt):", e));
 }
 
+/** Ngoại hình khởi tạo đang chờ gửi (#2000), đã làm sạch theo giới đang chờ (mặc định nam, như máy chủ); `undefined` nếu người chơi chưa chọn gì. */
+function pendingLook(): string | undefined {
+  return readPendingLook(localStorage, readPendingGender(localStorage) ?? DEFAULT_GENDER);
+}
+
 initAuthUi({
   onTokenAuth: async (token, charName) => {
     const client = new Client(serverUrl());
@@ -388,8 +395,10 @@ initAuthUi({
         token,
         name: charName,
         gender: readPendingGender(localStorage),
+        look: pendingLook(),
       });
       clearPendingGender(localStorage); // vào phòng thành công: từ đây giới tính do hồ sơ trên máy chủ quyết định
+      clearPendingLook(localStorage); // ... và ngoại hình khởi tạo (#2000)
       if (charName) localStorage.setItem(NAME_KEY, charName);
       await start(room, mapId);
     } catch (e: any) {
@@ -416,8 +425,10 @@ initAuthUi({
         name,
         secret: secret(),
         gender: readPendingGender(localStorage),
+        look: pendingLook(),
       });
       clearPendingGender(localStorage);
+      clearPendingLook(localStorage);
       localStorage.setItem(NAME_KEY, name);
       await start(room, mapId);
     } catch (e: any) {

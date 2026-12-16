@@ -263,6 +263,23 @@ describe("nối dây (canh mã nguồn; hành vi thật cần Chrome: e2e sau kh
     }
   });
 
+  it("main.ts: ngoại hình khởi tạo (#2000) đi cùng gender ở hai lần vào đầu và bị xoá cùng lúc; lần qua cổng KHÔNG gửi", () => {
+    const calls = [...main.matchAll(/joinWithRedirect\(\{[\s\S]*?\}\);/g)].map((m) => m[0]);
+    const [tokenJoin, legacyJoin, travelJoin] = calls;
+    expect(tokenJoin).toContain("look: pendingLook()");
+    expect(legacyJoin).toContain("look: pendingLook()");
+    expect(travelJoin).not.toContain("look");
+    expect([...main.matchAll(/clearPendingLook\(localStorage\)/g)]).toHaveLength(2);
+    for (const join of [tokenJoin, legacyJoin]) {
+      const at = main.indexOf(join);
+      expect(main.indexOf("clearPendingLook(localStorage)", at)).toBeGreaterThan(at);
+    }
+    // làm sạch theo GIỚI đang chờ (không phải giới mặc định) để bản xem trước và thứ gửi đi cùng một luật
+    expect(main).toMatch(
+      /readPendingLook\(localStorage, readPendingGender\(localStorage\) \?\? DEFAULT_GENDER\)/,
+    );
+  });
+
   it("auth-ui.ts: ghi lựa chọn TRƯỚC khi tạo nhân vật / vào game chế độ cũ", () => {
     const create = authUi.indexOf("await authClient.createCharacter(");
     const commitChar = authUi.indexOf('commitPickedGender("auth-char-gender")');
