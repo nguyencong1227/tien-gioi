@@ -21,8 +21,6 @@ import {
 } from "@tien-gioi/shared";
 import { TOWER_ELEMENT_NAMES } from "./tower";
 
-const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
-
 const ESC: Readonly<Record<string, string>> = {
   "&": "&amp;",
   "<": "&lt;",
