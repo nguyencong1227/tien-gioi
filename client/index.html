@@ -573,14 +573,24 @@
           </div>
         </div>
 
+        <!-- Vô Nhai Uyên (T5, #2056): tháp dùng chung khung này; các dòng phụ và nút Lên tầng kế chỉ hiện khi `towerState` tới (ui.ts `onTowerState`) -->
+        <div id="dhud-extra" class="dhud-extra" hidden></div>
+
         <div id="dhud-members" class="dhud-members" aria-label="Thành viên bí cảnh"></div>
+
+        <div id="dhud-next-row" class="dhud-next-row" hidden>
+          <button type="button" id="dhud-btn-next" class="dhud-btn-next">Lên tầng kế</button>
+        </div>
 
         <div class="dhud-actions">
           <button type="button" id="dhud-btn-leave" class="dhud-btn-leave">
-            Rời Bí Cảnh <kbd class="btn-key" aria-hidden="true" data-key-action="exit.fight">R</kbd>
+            <span id="dhud-leave-label">Rời Bí Cảnh</span>
+            <kbd class="btn-key" aria-hidden="true" data-key-action="exit.fight">R</kbd>
           </button>
           <div id="dhud-leave-confirm" class="dhud-leave-confirm" hidden>
-            <span class="dhud-confirm-label">Xác nhận rời bí cảnh về Lạc Hà?</span>
+            <span id="dhud-confirm-label" class="dhud-confirm-label"
+              >Xác nhận rời bí cảnh về Lạc Hà?</span
+            >
             <div class="dhud-confirm-btns">
               <button type="button" id="dhud-btn-leave-yes" class="dhud-btn-confirm yes">
                 Rời ngay

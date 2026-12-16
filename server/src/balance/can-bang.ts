@@ -31,6 +31,7 @@ import { renderBotHuntSection } from "./bot-hunt";
 import { renderSectEconomy } from "./tong-mon";
 import { renderAmbushBalance } from "./chan-duong";
 import { renderQuestReward } from "./quest-reward";
+import { renderThapBalance } from "./thap";
 import { renderBossBalance } from "./trum";
 import { renderWorldBossBalance } from "./trum-the-gioi";
 import { renderSkillBalanceMarkdown } from "./skills-model";
@@ -404,6 +405,8 @@ if (process.argv.includes("--stdout")) {
       "\n\n" +
       dungeonSection +
       "\n\n" +
+      renderThapBalance() +
+      "\n\n" +
       pkSection,
   );
 } else {
@@ -464,6 +467,8 @@ ${economySection}
 ${reincarnationSection}
 
 ${dungeonSection}
+
+${renderThapBalance()}
 
 ${pkSection}
 

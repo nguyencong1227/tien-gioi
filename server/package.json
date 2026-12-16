@@ -19,6 +19,8 @@
     "kiem-save": "tsx scripts/audit-saves.ts",
     "kiem-nang-cap": "tsx scripts/kiem-nang-cap.ts",
     "e2e:all": "tsx scripts/e2e-all.ts",
+    "tao-nv:check": "node ../client/scripts/check-tao-nv.mjs",
+    "thap-hud:check": "node ../client/scripts/check-thap-hud.mjs",
     "e2e": "tsx scripts/e2e.ts",
     "e2e:tai-khoan": "tsx scripts/e2e-account.ts",
     "e2e:bi-canh": "tsx scripts/e2e-bi-canh.ts",

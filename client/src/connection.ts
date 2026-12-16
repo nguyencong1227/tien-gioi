@@ -84,6 +84,11 @@ export interface JoinWithRedirectOptions<R> {
    * máy chủ chỉ dùng khi TẠO hồ sơ mới. Không truyền ở lần qua cổng / nối lại (hồ sơ đã có).
    */
   gender?: Gender;
+  /**
+   * Ngoại hình khởi tạo (`look-pick.ts`, chuỗi `encodeLook` đã làm sạch; #2000 L2'). Cùng luật với `gender`: CHỈ truyền trước lần vào phòng thành công đầu tiên, máy chủ chỉ dùng khi TẠO hồ sơ mới
+   * (và chỉ với mục khởi đầu hợp giới). Không truyền thì không có trường `look` (máy chủ dùng bộ khởi đầu của giới).
+   */
+  look?: string;
   suggestedMapId?: string;
   /** Id phòng Colyseus cụ thể (dùng khi vào bí cảnh bằng joinById). */
   roomId?: string;
@@ -149,6 +154,7 @@ export async function joinWithRedirect<R>(
       if (name) joinOpts.name = name;
       if (secret) joinOpts.secret = secret;
       if (options.gender) joinOpts.gender = options.gender;
+      if (options.look) joinOpts.look = options.look;
 
       let room: R;
       if (targetRoomId) {

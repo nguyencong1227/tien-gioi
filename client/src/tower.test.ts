@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   TOWER_ELEMENTS,
+  TOWER_DAILY_FLOORS,
   TOWER_FLOORS,
   TOWER_FLOORS_PER_RUN,
   TOWER_FLOOR_NAMES,
@@ -12,10 +13,18 @@ import {
   type TowerStateMsg,
 } from "@tien-gioi/shared";
 import {
+  MOCK_TOWER_SAMPLES,
   TOWER_DEADLINE_MAX_MS,
   TOWER_ELEMENT_NAMES,
+  TOWER_LEAVE_CONFIRM_TEXT,
+  TOWER_LEAVE_LABEL,
   TOWER_MEMBER_NAME_MAX,
+  TOWER_NEXT_LABEL,
+  isMockTowerEnabled,
   readTowerState,
+  towerExtraLines,
+  towerFallenDeathText,
+  towerFallenToastText,
   towerHudView,
   towerPhaseInfo,
 } from "./tower";
@@ -335,5 +344,78 @@ describe("towerHudView", () => {
     expect(v.goalText).toBe("Hạ Tinh anh: còn 5 / 5");
     expect(v.timerText).toBe("00:00");
     expect(v.bestText).toBe(`Kỷ lục: tầng ${TOWER_FLOORS}`);
+  });
+});
+
+describe("towerExtraLines", () => {
+  it("giữa trận: lần mở + kỷ lục (không có dòng thưởng); bỏ dòng rỗng", () => {
+    expect(towerExtraLines(towerHudView(msg()))).toEqual([
+      `Lần mở này: 3 / ${TOWER_FLOORS_PER_RUN} tầng`,
+      "Kỷ lục: tầng 12",
+    ]);
+    expect(towerExtraLines(towerHudView(msg({ best: 0 })))).toEqual([
+      `Lần mở này: 3 / ${TOWER_FLOORS_PER_RUN} tầng`,
+    ]);
+  });
+
+  it("qua tầng: thêm dòng thưởng ở CUỐI", () => {
+    const lines = towerExtraLines(towerHudView(msg({ phase: "cleared", rewarded: true })));
+    expect(lines).toHaveLength(3);
+    expect(lines[2]).toMatch(/Đã nhận/);
+  });
+});
+
+describe("chữ riêng của tháp", () => {
+  it("nhãn nút và câu xác nhận nhắc Vô Nhai Uyên / Tháp, không nhắc bí cảnh", () => {
+    expect(TOWER_LEAVE_LABEL).toBe("Rời Tháp");
+    expect(TOWER_NEXT_LABEL).toBe("Lên tầng kế");
+    expect(TOWER_LEAVE_CONFIRM_TEXT).toMatch(/Vô Nhai Uyên/);
+    for (const t of [TOWER_LEAVE_LABEL, TOWER_LEAVE_CONFIRM_TEXT])
+      expect(t.toLowerCase()).not.toContain("bí cảnh");
+  });
+
+  it("gục trong tháp: đếm giây, trần thưởng NGÀY là TOWER_DAILY_FLOORS (không phải 3 lượt bí cảnh), không nhắc Hoàng Tuyền / mất lượt", () => {
+    expect(towerFallenDeathText(2.2, 7)).toBe(
+      `Ngươi đã gục! Bị đưa ra khỏi Vô Nhai Uyên sau 3s. Còn 7/${TOWER_DAILY_FLOORS} tầng có thưởng hôm nay.`,
+    );
+    expect(towerFallenDeathText(-4)).toBe("Ngươi đã gục! Bị đưa ra khỏi Vô Nhai Uyên sau 0s.");
+    expect(towerFallenDeathText(1, 99)).toContain(`${TOWER_DAILY_FLOORS}/${TOWER_DAILY_FLOORS}`);
+    expect(towerFallenDeathText(1, -5)).toContain(`0/${TOWER_DAILY_FLOORS}`);
+    expect(towerFallenToastText(4)).toBe(
+      `Ngươi đã bị đưa ra khỏi Vô Nhai Uyên. Hôm nay còn 4/${TOWER_DAILY_FLOORS} tầng có thưởng.`,
+    );
+    expect(towerFallenToastText()).toBe("Ngươi đã bị đưa ra khỏi Vô Nhai Uyên.");
+    for (const t of [towerFallenDeathText(3, 2), towerFallenToastText(2)]) {
+      expect(t).not.toMatch(/Hoàng Tuyền|mất một lượt/);
+    }
+  });
+});
+
+describe("?tower=mock", () => {
+  it("chỉ bật khi tower=mock VÀ (DEV hoặc ?debug)", () => {
+    expect(isMockTowerEnabled("?tower=mock", true)).toBe(true);
+    expect(isMockTowerEnabled("?tower=mock&debug=1", false)).toBe(true);
+    expect(isMockTowerEnabled("?tower=mock", false)).toBe(false);
+    expect(isMockTowerEnabled("?tower=fallen", true)).toBe(false);
+    expect(isMockTowerEnabled("", true)).toBe(false);
+    expect(isMockTowerEnabled("?dungeon=mock", true)).toBe(false);
+  });
+
+  it("tin mẫu đi qua bộ đọc nguyên vẹn (cùng kiểu máy chủ gửi) và mỗi mẫu một pha", () => {
+    for (const name of ["fighting", "cleared", "failed"] as const) {
+      const sample = MOCK_TOWER_SAMPLES[name]();
+      expect(readTowerState(sample)).toEqual(sample);
+    }
+    expect(MOCK_TOWER_SAMPLES.fighting().phase).toBe("fighting");
+    expect(MOCK_TOWER_SAMPLES.cleared()).toMatchObject({
+      phase: "cleared",
+      canNext: true,
+      goalLeft: 0,
+    });
+    expect(MOCK_TOWER_SAMPLES.failed().phase).toBe("failed");
+    // dựng mới mỗi lần: sửa bản này không dính bản kia
+    const a = MOCK_TOWER_SAMPLES.fighting();
+    a.members.push({ name: "X", alive: true });
+    expect(MOCK_TOWER_SAMPLES.fighting().members).toHaveLength(3);
   });
 });

@@ -32,6 +32,7 @@ import {
   type Soul,
 } from "./reincarnation";
 import { ITEM_BY_ID } from "./items";
+import { TOWER_FLOORS } from "./tower";
 import { ENGRAVE_COSTS, ENGRAVE_MAX } from "./skills";
 import { REALMS, stepOf, statsFor, expToNext } from "./realms";
 
@@ -394,6 +395,28 @@ describe("sanitizeSoul: không tin file lưu", () => {
     expect(s.unlocks.du_am).toBe(1);
     expect(s.origins).toEqual(["the_tu"]);
     expect(s.engraved).toEqual(["hoa_van_kiem"]);
+  });
+
+  it("soulView: `tower` (tầng cao nhất ở Vô Nhai Uyên) CHỈ có khi đã thắng tầng nào; chưa chơi tháp thì KHÔNG có khoá", () => {
+    const fresh = soulView(newSoul("a", "t"));
+    expect("tower" in fresh).toBe(false);
+    // `best: 0` (hồ sơ chỉ có bộ đếm ngày) cũng không thêm khoá
+    expect("tower" in soulView({ ...newSoul("a", "t"), tower: { best: 0 } })).toBe(false);
+    expect(soulView({ ...newSoul("a", "t"), tower: { best: 7 } }).tower).toBe(7);
+    // bộ đếm ngày KHÔNG lộ ra client (chỉ tầng cao nhất)
+    const v = soulView({
+      ...newSoul("a", "t"),
+      tower: { best: 3, daily: { day: "2026-12-16", floors: 2 } },
+    });
+    expect(v.tower).toBe(3);
+    expect(JSON.stringify(v)).not.toMatch(/daily|floors|2026-12-16/);
+  });
+
+  it("soulView: tầng cao nhất đi qua `sanitizeSoul` (file hỏng bị kẹp) nên không bao giờ vượt TOWER_FLOORS hay âm", () => {
+    const raw = { ...newSoul("a", "t"), tower: { best: 9999 } };
+    expect(soulView(sanitizeSoul(JSON.parse(JSON.stringify(raw)))!).tower).toBe(TOWER_FLOORS);
+    const bad = { ...newSoul("a", "t"), tower: { best: -4 } };
+    expect("tower" in soulView(sanitizeSoul(JSON.parse(JSON.stringify(bad)))!)).toBe(false);
   });
 });
 
