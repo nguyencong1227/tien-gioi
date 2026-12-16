@@ -105,8 +105,8 @@ export interface CosmeticNpcDef {
 }
 
 /**
- * NPC làm Thợ Tóc / bán ngoại trang. DỮ LIỆU của E (#2003, L6): người bán phục sức (`shop`) và Thợ Tóc (`salon`) đều đã có ở Lạc Hà Trấn.
- * (Khi có NPC thật thì `lookSalon` / `lookBuy` ở máy chủ mới có người dùng được.) Bộ kiểm (`cosmeticViolations`) canh id có thật và bảng có người bán khi có mục `shop`.
+ * NPC làm Thợ Tóc / bán ngoại trang. DỮ LIỆU của E (#2003, L6): **RỖNG tới khi E thêm NPC thật** (lúc đó `lookSalon` / `lookBuy` ở máy chủ mới có người dùng được);
+ * bộ kiểm (`cosmeticViolations`) canh id có thật và bảng có người bán khi có mục `shop`.
  */
 export const COSMETIC_NPCS: readonly CosmeticNpcDef[] = [];
 // Ràng buộc mục 82 (14/12): chưa có hình lớp nên KHÔNG thêm NPC vào COSMETIC_NPCS (người chơi mua món mà hình không đổi là lỗi trải nghiệm).
