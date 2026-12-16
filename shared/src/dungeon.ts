@@ -25,6 +25,7 @@
 // Phòng bí cảnh từ chối người không có tên trong danh sách thành viên của run: `ServerError(JOIN_NOT_IN_RUN)`.
 import { DEFAULT_MAP_ID, LINH_HU_MAP_ID } from "./map";
 import { dayKey } from "./quests";
+import { TOWER_RUN_DEF, TOWER_RUN_ID } from "./tower-run";
 
 // ---------- Hằng số (thời gian tính bằng ms) ----------
 
@@ -128,6 +129,14 @@ export function dungeonOf(id: unknown): DungeonDef | undefined {
   return typeof id === "string" && Object.prototype.hasOwnProperty.call(DUNGEON_BY_ID, id)
     ? DUNGEON_BY_ID[id]
     : undefined;
+}
+
+/**
+ * Định nghĩa phòng của một run: bí cảnh trong `DUNGEONS` HOẶC tháp Vô Nhai Uyên (`TOWER_RUN_ID`, `tower-run.ts`). Dùng cho phần PHÒNG TẠM của run (tạo phòng, mời, vào, về cổng vào);
+ * cái gì phải là "bí cảnh thật" (mở bằng Thủ môn, hộp thoại, thưởng trùm) vẫn dùng `dungeonOf`, vốn KHÔNG trả tháp.
+ */
+export function runDefOf(id: unknown): DungeonDef | undefined {
+  return id === TOWER_RUN_ID ? TOWER_RUN_DEF : dungeonOf(id);
 }
 
 /** Bí cảnh dùng bản đồ `mapId` (để phòng biết mình là bí cảnh nào); không có thì `undefined`. */
