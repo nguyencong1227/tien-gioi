@@ -116,6 +116,8 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:moi-nam-ngang": 26, // đo CI trung vị 08/12 (44 -> 26; trung vị CI 25.9 s (1 lượt))
   "e2e:sect-confirm-touch": 171, // trung vị CI (5 lượt cùng đầu 8fd4f01d): 151,5 / 169,9 / 170,9 / 175,9 / 199,4 s; 3 x lớn nhất = 598 s > 300 nên có sàn ở SCRIPT_TIMEOUT_SEC
   "e2e:dhud-thu-gon": 31, // đo CI trung vị 08/12 (51 -> 31; trung vị CI 30.6 s (1 lượt))
+  "e2e:thap-hud": 45, // ước (B, 17/12): ~20 s ở máy dev một lõi; thay bằng số đo CI (trung vị >= 3 lượt nightly)
+  "e2e:thu-mon-thap": 60, // ước (B, 17/12): ~25 s ở máy dev một lõi + ca chunk lười hỏng; thay bằng số đo CI
   "e2e:hide-ghost-click-a": 143, // trung vị CI 143,4 s (5 lượt only=hide-ghost-click-a,hide-ghost-click-b no_retry đầu 5d05d6ef, 07/12: 113,0 / 133,2 / 143,4 / 153,2 / 161,2 s; 3 x lớn nhất = 484 s > 300 nên có sàn 540 ở SCRIPT_TIMEOUT_SEC)
   "e2e:hide-ghost-click-b": 144, // trung vị CI 144,0 s (cùng 5 lượt: 119,4 / 132,5 / 144,0 / 156,5 / 164,6 s; 3 x lớn nhất = 494 s > 300 nên có sàn 540)
   "e2e:dau-thai-moi": 9,
