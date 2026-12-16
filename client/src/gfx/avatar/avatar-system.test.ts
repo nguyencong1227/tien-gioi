@@ -100,9 +100,34 @@ describe("AvatarSystem", () => {
       expect(t[i].budgetMs).toBeGreaterThanOrEqual(t[i - 1].budgetMs);
       expect(t[i].maxRows).toBeGreaterThanOrEqual(t[i - 1].maxRows);
     }
+    // giãn cách tải trang giảm dần theo bậc (máy yếu gộp nhiều hơn), bậc cao nhất không giãn
+    expect(t.map((x) => x.uploadGapMs)).toEqual([100, 67, 34, 0]);
     expect(AVATAR_PAGE_COLS * AVATAR_FRAME.w * AVATAR_PAGE_LINES * AVATAR_FRAME.h).toBeLessThan(
       1024 * 1024,
     );
+  });
+
+  it("giãn cách tải trang của bậc chất lượng ĐẾN được controller: bậc Thấp, hàng ghép thứ hai trong vòng 100 ms của lần tải trước phải chờ rồi mới hiện; bậc Cao nhất thì hiện ngay", async () => {
+    for (const [tier, gap] of [
+      ["low", 100],
+      ["ultra", 0],
+    ] as const) {
+      const { sys } = make(tier);
+      const k1 = sys.lookKeyFor(view("nam"));
+      const k2 = sys.lookKeyFor(view("nu"));
+      await flush();
+      const u1: AvatarUser = {};
+      const u2: AvatarUser = {};
+      sys.frame(u1, k1, "idle", "down", false, 0);
+      sys.tick(0); // ghép + tải trang NGAY (chưa tải gì từ trước)
+      expect(sys.frame(u1, k1, "idle", "down", false, 1).step, tier).toBe("use");
+      sys.frame(u2, k2, "idle", "down", false, 10);
+      sys.tick(10); // ghép hàng thứ hai
+      const early = sys.frame(u2, k2, "idle", "down", false, 20).step;
+      expect(early, tier).toBe(gap === 0 ? "use" : "fallback");
+      sys.tick(10 + gap + 1);
+      expect(sys.frame(u2, k2, "idle", "down", false, 10 + gap + 2).step, tier).toBe("use");
+    }
   });
 
   it("lookKeyFor: cùng ngoại hình + cùng áo -> CÙNG khoá (dùng chung hàng); khác giới / khác nhuộm -> khoá khác; bắt đầu nạp tệp lớp", async () => {
