@@ -8,15 +8,16 @@
 
 ## Bảng tên bản đồ yêu tộc (đầu vào A5 — `map:scan make`)
 
-> **Cho Dev A** (A5: đăng ký bản đồ yêu tộc + mở cổng, mục 83). Đây là **đề xuất tên** để A cân bằng chạy `map:scan make`; A chốt id / toạ độ / kích thước cổng thật. Tên đặt theo Từ điển Tiên Giới, tiếng Việt, **KHÔNG chữ Hán**. Hai bản đồ đợt 1 (Hồ, Xà) đã có dữ liệu; ba tộc còn lại (Hùng, Hổ, Viên) ghi tên khi viết xong mục đợt 2 / đợt 3.
+> **Cho Dev A** (A5: đăng ký bản đồ yêu tộc + mở cổng, mục 83). **Tên đã chốt trong game** (hai bản đồ đã merge `main` #2087 / #2089; townName + cổng vào do A đổi trong PR #2096 theo bốn tên G đề xuất ở đây). Tên tiếng Việt, **KHÔNG chữ Hán**. Ba tộc còn lại (Hùng, Hổ, Viên) ghi tên khi viết xong mục đợt 2 / đợt 3.
 
 | Map id | Tên bản đồ | townName (trạm an toàn) | wildName (vùng hoang) | Cổng vào (ở bản đồ cha) | Cổng về (ở bản đồ yêu tộc) | Địa hình |
 | --- | --- | --- | --- | --- | --- | --- |
-| `ho_lam_hai` | Hồ Lâm Hải | Mị Ảnh Trạm | Hồ Lâm Hải | Vọng Hồ Quan (ở Hắc Phong Cốc) | Hồi Cốc Quan | Rừng rậm xen sơn mạch và hang yêu vực; hồ tinh mị hoặc hóa hình sống lẫn người, càng vào sâu càng hiểm. |
-| `ma_xa_hoang` | Ma Xà Hoang | Hương Hỏa Trạm | Ma Xà Hoang | Vọng Xà Quan (ở Âm Sương Trạch) | Hồi Trạch Quan | Rừng ẩm ven hồ đầm lầy, miếu làng bỏ hoang; xà yêu sống nhờ hương hỏa, miếu bị đốt thì trả thù. |
+| `ho_lam_hai` | Hồ Lâm Hải | Mị Ảnh Trạm | Hồ Lâm Hải | Vọng Hồ Quan (ở Hắc Phong Cốc, rìa đông — `hac_phong_dong`) | Hồi Cốc Quan | Rừng rậm xen sơn mạch và hang yêu vực; hồ tinh mị hoặc hóa hình sống lẫn người, càng vào sâu càng hiểm. |
+| `ma_xa_hoang` | Ma Xà Hoang | Hương Hỏa Trạm | Ma Xà Hoang | Vọng Xà Quan (ở Âm Sương Trạch, rìa tây nam — `am_suong_tay`) | Hồi Hoang Quan | Rừng ẩm ven hồ đầm lầy, miếu làng bỏ hoang; xà yêu sống nhờ hương hỏa, miếu bị đốt thì trả thù. |
 
-- **Cặp cổng** đặt theo lối Vọng ↔ Hồi như cổng nhánh cũ (Vọng Trạch Quan ↔ Hồi Phong Quan...): cổng ở bản đồ cha mang tên **Vọng `<yêu tộc>` Quan** (ngắm vào lãnh địa yêu), cổng về ở bản đồ yêu tộc mang tên **Hồi `<bản đồ cha>` Quan** (trở về trấn cha — Cốc = Hắc Phong Cốc, Trạch = Âm Sương Trạch). A có thể đổi cho hợp bản đồ.
-- **Bản đồ cha:** Hồ Lâm Hải nối từ **Hắc Phong Cốc** (cổng phụ mới, hướng tây-bắc); Ma Xà Hoang nối từ **Âm Sương Trạch** (cổng phụ mới, hướng đông-nam). Cả hai là bản đồ nhánh phụ (Hồ: Trúc Cơ–Kim Đan; Xà: Kim Đan), mở nhưng trống (`monsterCap {}`) theo mục 11.3.
+- **Cặp cổng** theo lối Vọng ↔ Hồi như cổng nhánh cũ (`Vọng Trạch Quan` ↔ `Hồi Phong Quan`): cổng ở bản đồ cha mang tên **Vọng `<yêu tộc>` Quan** (ngắm vào lãnh địa yêu — `Vọng Hồ Quan` / `Vọng Xà Quan`); cổng về ở bản đồ yêu tộc mang tên **Hồi `<...>` Quan** (`Hồi Cốc Quan` về phía Hắc Phong Cốc; `Hồi Hoang Quan` — giữ nguyên, KHÔNG dùng `Hồi Trạch Quan` vì tên đó ĐÃ là cổng về của Thiên Môn Hạ, `shared/src/map.ts` `thien_mon_ha_nam`).
+- **Bản đồ cha + hướng (đã chốt trong game, KHÔNG theo toạ độ nguồn):** Hồ Lâm Hải nối từ **Hắc Phong Cốc** qua cổng phụ `hac_phong_dong` ở **rìa đông** Hắc Phong Cốc; Ma Xà Hoang nối từ **Âm Sương Trạch** qua cổng phụ `am_suong_tay` ở **rìa tây phía nam** Âm Sương Trạch. (Toạ độ nguồn `dia-danh.json` — Hồ `(615, 217)` tây-bắc, Xà `(1445, 837)` đông-nam — chỉ là tham khảo lore; game đặt cổng sát rìa theo trục bắc–nam, không theo toạ độ nguồn.)
+- **Trạng thái hai bản đồ:** đã **mở nhưng trống** (`monsterCap {}`, chưa quái, chưa NPC) — quái / trùm / NPC là việc của Dev D / Dev E theo sổ này. Cả hai là bản đồ nhánh phụ (Hồ: Trúc Cơ–Kim Đan; Xà: Kim Đan), ngoài mạch chính (mục 11.3).
 - **Chờ đợt 2 / đợt 3:** Hùng (U Hùng Lĩnh), Hổ (Liệt Hổ Hoang), Viên (Linh Viên Sơn) — thêm dòng vào bảng này khi viết xong mục tương ứng.
 
 ## Quy tắc nguồn
@@ -42,7 +43,7 @@
 
 - **Lãnh địa + địa hình:** **Hồ Lâm Hải** (`dia-danh.json` `yeu:1`, toạ độ nguồn `(x 615.2, y 217.5)`, `cap_nen` 4,7). Địa hình nguồn (`dia_hinh`): **rừng rậm (`rung_ram`), sơn mạch (`son_mach`), yêu vực (`yeu_vuc`)**. Hệ (tho): **tây**.
 - **Tính cách + quan hệ:** Cáo — **khôn, giỏi mị thuật và hóa hình, sống lẫn trong người** (`mo_ta`). Không nổi loạn mặt mở: ẩn mình trong thế gia nhân tộc (Hạ Hầu gia), sát Tây Minh về mặt chính trị. Trọng "mặt người" — trùm cuối còn đeo tấm mặt người vừa lột (`van_tuong_ho_dien`).
-- **Vị trí trong địa lý Tiên Giới:** phía **tây-bắc** (toạ độ nguồn gần Lang Hoang `(312, 256)` hơn là các trấn trung nguyên). Là **bản đồ nhánh phụ** bậc **Trúc Cơ – Kim Đan** (theo `COT_TRUYEN.md` mục 11.3), **đề xuất nối cổng phụ vào Hắc Phong Cốc hoặc Âm Sương Trạch** (A5 chốt id + toạ độ cổng). Nét chính từ nguồn: cáo, mị thuật, hoá hình sống lẫn người; trùm Cửu Vĩ Thiên Hồ (hệ mộc / hoả).
+- **Vị trí trong địa lý Tiên Giới:** phía **tây-bắc** (toạ độ nguồn gần Lang Hoang `(312, 256)` hơn là các trấn trung nguyên). Là **bản đồ nhánh phụ** bậc **Trúc Cơ – Kim Đan** (theo `COT_TRUYEN.md` mục 11.3), **đã nối cổng phụ vào Hắc Phong Cốc** (cổng `hac_phong_dong` ở rìa đông — ĐÃ chốt trong game, merge `main` #2087). Nét chính từ nguồn: cáo, mị thuật, hoá hình sống lẫn người; trùm Cửu Vĩ Thiên Hồ (hệ mộc / hoả).
 - **Bảng quái của tộc** (từ `/content/enemies/yeu_thu/*.yaml`, lọc `toc: "ho"`):
 
 | id nguồn | Tên | `canh_gioi` | `muc` | `he` | Chiêu | Rơi (vật phẩm — tỉ lệ nếu có) | Mô tả |
@@ -69,7 +70,7 @@
   5. *"Hóa hình đã ba trăm năm, từng làm chủ mẫu một thế gia rồi chôn cả nhà chồng. Trong tay áo còn cuốn kinh của đạo sĩ đến bắt nó."* — Ngọc Diện Hồ Cơ (`enemy.ngoc_dien_ho_co.mo_ta`). Lớp `da_su` (chuyển sang `chan_tuong` nếu E muốn lộ thân phận thế gia).
 - **Đề xuất đặt bản đồ (Hồ Lâm Hải):**
   - **Bậc cảnh giới:** Trúc Cơ – Kim Đan (theo `COT_TRUYEN.md` mục 11.3; quái trải `canh_gioi` 0–5, trùm boss ở 4–5).
-  - **Nối từ bản đồ có sẵn:** cổng phụ của **Hắc Phong Cốc** hoặc **Âm Sương Trạch** (đề xuất của mục 11.3; toạ độ nguồn `(615, 217)` ở phía tây-bắc, gần dải Lang Hoang). A5 chốt id bản đồ + kích thước + toạ độ cổng phụ khớp `PORTALS` bản đồ cha.
+  - **Nối từ bản đồ có sẵn:** cổng phụ của **Hắc Phong Cốc** (`hac_phong_dong`, rìa đông — ĐÃ chốt trong game, merge `main` #2087). (Toạ độ nguồn `(615, 217)` tây-bắc chỉ là tham khảo lore; game đặt cổng sát rìa theo trục bắc–nam, KHÔNG theo toạ độ nguồn.)
   - **3–4 địa điểm trong bản đồ:** (a) **Hồ Lâm Hải** — trung tâm lãnh địa (`yeu:1`); (b) **rừng mị** (`rung_ram`) — vùng Dã Hồ / Mị Hồ / Ngân Hồ cảnh giới 0–2; (c) **sơn mạch hồ** (`son_mach`) — vùng Hồng Diệp Hồ / Huyễn Hồ cảnh giới 3; (d) **yêu vực hang hồ** (`yeu_vuc`) — hang trùm Cửu Vĩ Thiên Hồ (4) và Vạn Tướng Hồ Vương (5).
 - **Bảng khoá nguồn:**
 
@@ -94,14 +95,14 @@
 
 - **Lãnh địa + địa hình:** **Ma Xà Hoang** (`dia-danh.json` `yeu:34`, toạ độ nguồn `(x 1445.5, y 837.4)`, `cap_nen` 3,6). Địa hình nguồn (`dia_hinh`): **rừng rậm (`rung_ram`), hồ nước (`ho_nuoc`), yêu vực (`yeu_vuc`)**. Hệ (tho): **đông**.
 - **Tính cách + quan hệ:** Rắn — **mềm, sống nhờ hương hỏa, làm "thần làng" ở Đông Viêm. Bị phái trừ tà truy diệt** (`mo_ta`). Quan hệ đối đầu trực diện với chính đạo (Kim Cương Tự / phái trừ tà): miếu làng bị đốt, xà yêu trả thù. Có chư hầu: Chu tộc (nhện) theo Xà (theo `COT_TRUYEN.md` mục 11.3). Trọng hương hỏa / lời đền đáp — "người nuôi ngươi mười hai năm".
-- **Vị trí trong địa lý Tiên Giới:** phía **đông-nam** (toạ độ nguồn `(1445, 837)` — đông nam xa, trong vùng Đông Viêm / Viêm Quốc). Là **bản đồ nhánh phụ** bậc **Kim Đan** (theo `COT_TRUYEN.md` mục 11.3), **đề xuất nối cổng phụ vào Âm Sương Trạch**. Nét chính từ nguồn: rắn "thần làng" sống nhờ hương hỏa, bị phái trừ tà truy diệt; Chu tộc (nhện) theo Xà.
+- **Vị trí trong địa lý Tiên Giới:** phía **đông-nam** (toạ độ nguồn `(1445, 837)` — đông nam xa, trong vùng Đông Viêm / Viêm Quốc). Là **bản đồ nhánh phụ** bậc **Kim Đan** (theo `COT_TRUYEN.md` mục 11.3), **đã nối cổng phụ vào Âm Sương Trạch** (cổng `am_suong_tay` ở rìa tây nam — ĐÃ chốt trong game, merge `main` #2089). Nét chính từ nguồn: rắn "thần làng" sống nhờ hương hỏa, bị phái trừ tà truy diệt; Chu tộc (nhện) theo Xà.
 - **Bảng quái của tộc** (từ `/content/enemies/yeu_thu/*.yaml`, lọc `toc: "xa"`):
 
 | id nguồn | Tên | `canh_gioi` | `muc` | `he` | Chiêu | Rơi (vật phẩm — tỉ lệ nếu có) | Mô tả |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `enemy.xa_con` | Hương Hỏa Xà | 0 | thường | mộc | Yêu Nha Phệ | Yêu Bì | Rắn nhỏ trườn ra từ sau bàn thờ, thân thơm mùi nhang cũ; dân làng cho ăn nên quen người. |
 | `enemy.bich_lan_au_mang` | Bích Lân Ấu Mãng | 1 | thường (tiến hóa) | mộc | Yêu Nha Phệ, Bàn Xà Triền | — | Trăn con xanh như dây leo non, quấn lên cột nhà, mấy hôm sau chân cột mọc rễ đỏ. Tiến hóa → Bích Lân Mãng. |
-| `enemy.thanh_lan_mang` | Thanh Lân Mãng | 1 | thường | thủy, mộc | Yêu Nha Phệ, Bàn Xà Triền | Yêu Bì | Rắn xanh cuộn trên xà ngang miếu bỏ hoang, đuôi còn quấn nén hương tàn; làng bỏ cúng ba năm, nó đi đòi. |
+| `enemy.thanh_lan_mang` | Thanh Lân Mãng | 1 | thường | thủy, mộc | Yêu Nha Phệ, Bàn Xà Triền | — | (nguồn không có mô tả) — bản ghi `dong_tho.yaml` chỉ có id / tên / loài / tộc / cảnh giới / tiểu cảnh giới / hệ / địa hình / chiêu / rơi, KHÔNG có `mo_ta`. |
 | `enemy.thanh_lan_xa` | Thanh Lân Xà | 2 | thường (tiến hóa) | thủy | Yêu Nha Phệ, Bàn Xà Triền | Khai Khiếu Châu, Xà Đảm | Rắn xanh dài hơn trượng, vảy cứng như ngọc mài, hai sừng nhú; nằm dưới đáy đầm, nước quanh đó lạnh buốt quanh năm. Tiến hóa → Thanh Lân Giao. |
 | `enemy.xa_tram` | Miếu Xà | 2 | thường | thủy, mộc | Yêu Nha Phệ, Bàn Xà Triền | Khai Khiếu Châu, Xà Đảm, Yêu Bì, Bích Lân Độc Châm | Rắn thần làng, thân to bằng cột đình, lớn lên nhờ khói hương; giết người một lần thì hương hỏa tắt, nên đánh thì dữ mà không đánh liều. |
 | `enemy.bich_lan_xa` | Bích Lân Xà | 3 | thường | mộc, thủy | Yêu Nha Phệ, Bàn Xà Triền, Độc Vụ Phún Tức | Xuyên Bích Giác, Xà Đảm, Ngọc Lộ Bình | Rắn xanh biếc cuộn trên xà ngang miếu bỏ hoang, đuôi còn quấn nén hương tàn; làng bỏ cúng ba năm, nó đi đòi. |
@@ -123,7 +124,7 @@
   5. *"Từng được chín huyện lập miếu thờ, miếu bị phái trừ tà đốt cả chín. Vảy đen còn bám tro hương, nó đi tìm kẻ châm lửa."* — Huyền Lân Xà Quân (`enemy.huyen_lan_xa_quan.mo_ta`). Lớp `da_su` (manh mối oán thù với chính đạo).
 - **Đề xuất đặt bản đồ (Ma Xà Hoang):**
   - **Bậc cảnh giới:** Kim Đan (theo `COT_TRUYEN.md` mục 11.3; quái trải `canh_gioi` 0–5, trùm boss ở 4–5 — D điều chỉnh dải sinh theo bậc bản đồ).
-  - **Nối từ bản đồ có sẵn:** cổng phụ của **Âm Sương Trạch** (đề xuất của mục 11.3; toạ độ nguồn `(1445, 837)` ở đông-nam, trong vùng Đông Viêm / Viêm Quốc — có thể cân nhắc nối từ bản đồ phía đông-nam nếu mạch cho hợp hơn). A5 chốt id bản đồ + kích thước + toạ độ cổng phụ khớp `PORTALS` bản đồ cha.
+  - **Nối từ bản đồ có sẵn:** cổng phụ của **Âm Sương Trạch** (`am_suong_tay`, rìa tây phía nam — ĐÃ chốt trong game, merge `main` #2089). (Toạ độ nguồn `(1445, 837)` đông-nam chỉ là tham khảo lore; game đặt cổng sát rìa theo trục bắc–nam, KHÔNG theo toạ độ nguồn.)
   - **3–4 địa điểm trong bản đồ:** (a) **Ma Xà Hoang** — trung tâm lãnh địa (`yeu:34`); (b) **miếu thần làng** (Đông Viêm, `ho_nuoc` / `rung_ram`) — vùng Hương Hỏa Xà / Miếu Xà / Thanh Lân Xà cảnh giới 0–2; (c) **đầm lầy Xà Quật** (`ho_nuoc`, biến cố `ev.hang_xa_quat`) — vùng Bích Lân Ấu Mãng / Thanh Lân Mãng cảnh giới 1; (d) **bãi hoang Ma Xà + đáy miếu cổ** (`yeu_vuc`) — Ma Xà Thủ (3), Mãng Xà Chân Thần (4) và Bách Miếu Xà Vương (5).
 - **Bảng khoá nguồn:**
 
