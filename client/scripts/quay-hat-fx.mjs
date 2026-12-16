@@ -27,6 +27,12 @@ const argOf = (name, dflt) => {
 };
 const OUT = argOf("--out", "");
 if (!OUT) throw new Error("Thiếu --out <thư mục>");
+/** Cỡ màn hình giả lập (`--size 360x640` = điện thoại, mặc định 1280x720); dưới 600 px rộng thì bật chế độ di động. */
+const SIZE = (() => {
+  const m = /^(\d{2,4})x(\d{2,4})$/.exec(argOf("--size", "1280x720"));
+  if (!m) throw new Error("--size phải có dạng 1280x720");
+  return { w: Number(m[1]), h: Number(m[2]) };
+})();
 if (!fs.existsSync(path.join(DIST, "index.html")))
   throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
 fs.mkdirSync(OUT, { recursive: true });
@@ -135,10 +141,10 @@ try {
 
   for (const dpr of [1, 2]) {
     await send("Emulation.setDeviceMetricsOverride", {
-      width: 1280,
-      height: 720,
+      width: SIZE.w,
+      height: SIZE.h,
       deviceScaleFactor: dpr,
-      mobile: false,
+      mobile: SIZE.w < 600,
     });
     for (const v of VARIANTS) {
       await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1${v.query}` });
