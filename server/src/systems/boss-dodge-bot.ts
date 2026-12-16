@@ -229,8 +229,10 @@ function runDodgeBotInner(
   mon.mc.def = { ...MONSTER_BY_ID[def.kind]!, speed: 0, attackRange: 0, aggro: 800 };
   mon.mc.boss = newBossCtrl(def, defSeed % 1000003);
   mon.mc.nextAttack = Number.MAX_SAFE_INTEGER; // chỉ đo chiêu của bộ thực thi: tắt đòn đánh thường (đứng sát chân trùm không phải cái đang kiểm)
+  // Đặt khí huyết NGAY DƯỚI mốc vào giai đoạn. Trừ `1e-6` trước `ceil`: khi `fromHp x maxHp` là số nguyên mà số thực lệch lên một chút (0,55 x 52000 = 28600,000000000004),
+  // `ceil - 1` đứng đúng mốc (28600 / 52000 = 0,55) nên trùm KHÔNG vào giai đoạn (bài kiểm chạy nhầm bộ chiêu giai đoạn trước, #2038 lát Hồ-A2).
   if (opts.phase)
-    mon.m.hp = Math.max(1, Math.ceil(def.phases[opts.phase]!.fromHp * mon.m.maxHp) - 1);
+    mon.m.hp = Math.max(1, Math.ceil(def.phases[opts.phase]!.fromHp * mon.m.maxHp - 1e-6) - 1);
   const { p } = addPlayer(w, "a", 4, 0);
   p.x = spot.x + 250;
   p.y = spot.y;

@@ -239,6 +239,16 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   thach_quy: { chance: 0.8, min: 50, max: 110 },
   doc_thiem: { chance: 0.9, min: 60, max: 130 },
   hac_giao: { chance: 1, min: 300, max: 490 }, // trùm: chia cho đội; thấp hơn trùm bí cảnh (400) vì exp thấp hơn (test giữ thứ tự theo exp)
+  // Hồ tộc ở Hồ Lâm Hải (#2038 lát Hồ-A): ba loài Trúc Cơ cùng cỡ Hắc Hổ, ba loài Kim Đan cùng cỡ Sương Hồ / Độc Thiềm; số khởi đầu, đo lại bằng `can-bang`
+  ngan_ho: { chance: 0.8, min: 8, max: 18 },
+  nhi_vi_linh_ho: { chance: 0.8, min: 10, max: 22 },
+  hong_diep_ho: { chance: 0.8, min: 14, max: 30 },
+  huyen_ho: { chance: 0.8, min: 25, max: 55 },
+  ngu_vi_yeu_ho: { chance: 0.9, min: 45, max: 95 },
+  cuu_vi_thien_ho: { chance: 0.9, min: 70, max: 140 },
+  // Hai trùm Hồ tộc (lát Hồ-A2): trùm chia cho đội, thấp hơn Hắc Giao (exp 6400 rơi 300-490) theo exp
+  ngoc_dien_ho_co: { chance: 1, min: 130, max: 220 },
+  van_tuong_ho_vuong: { chance: 1, min: 210, max: 350 },
   // Quái Nguyên Anh (M7.5b): cao hơn loài Kim Đan cùng vai nhưng PHẢI giữ thứ tự theo `exp` với mọi loài khác (`currency.test.ts`: Xích Mãng exp 900 rơi ~225,
   // Hắc Giao exp 3200 rơi ~395 nên Cốt Tượng / Độc Tước, exp ~1300, nằm giữa hai mức đó). Số khởi đầu, M7.9 hiệu chỉnh theo `docs/CAN_BANG.md`
   han_lang: { chance: 0.8, min: 75, max: 165 },

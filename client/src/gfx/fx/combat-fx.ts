@@ -123,6 +123,12 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   huyet_ma_ho_phap: 0xe04a5a, // đỏ máu thẫm (trùm chương 6)
   lang_vuong: 0xff9a5a, // cam lửa sáng (trùm nhỏ Lang Hoang, D1 lát B)
   thien_lang_vuong: 0xf0f6ff, // bạc trắng phát sáng (trùm Lang Hoang)
+  // Hồ tộc ở Hồ Lâm Hải (#2038 lát Hồ-A): tím hồng mị (Huyễn Hồ), hồng đỏ (Ngũ Vĩ), hồng đào (Cửu Vĩ; tránh vàng: đòn nặng / chí mạng luôn vàng)
+  huyen_ho: 0xe9b8f0,
+  ngu_vi_yeu_ho: 0xd07a8c,
+  cuu_vi_thien_ho: 0xff9ec4,
+  ngoc_dien_ho_co: 0xf0b0d8, // hồng phấn (trùm nhỏ Hồ)
+  van_tuong_ho_vuong: 0xffb060, // cam hổ phách (trùm chương Hồ; không vàng thuần: đòn nặng / chí mạng luôn vàng)
 };
 
 /** Quái `kind` trong sổ game; id lạ / độc ("constructor", "__proto__") là `undefined` (state do server gửi, không tin). */

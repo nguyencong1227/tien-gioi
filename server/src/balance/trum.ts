@@ -59,6 +59,9 @@ function openArena(): GameMap {
 export const BOSS_PLAYER_STEP: Readonly<Record<string, number>> = {
   mang: 12, // Trúc Cơ Hậu kỳ (bậc cuối của Trúc Cơ), cũng là `level` của loài
   hac_giao: 15, // Kim Đan Hậu kỳ
+  // Hai trùm Hồ tộc (lát Hồ-A2): đội tới đánh ở Kim Đan (trùm nhỏ Trung kỳ = bước 14, trùm chương Hậu kỳ = bước 15 như Hắc Giao)
+  ngoc_dien_ho_co: 14,
+  van_tuong_ho_vuong: 15,
   thien_han_vuong: 18, // Nguyên Anh Hậu kỳ
   // Bốn trùm Hóa Thần (cấp 22-24, Lang Hoang + Uy Vân Kinh): đội tới đánh ở Hóa Thần Hậu kỳ (bước 21 = `AMBUSH_FOE_LEVEL_CAP[5]`). Trước đây KHÔNG có mục nên đo ở bước = `level` (22 / 24 = Luyện Hư, một cảnh giới
   // quá cao: người mạnh hơn thật), lệch hẳn khi bộ VI vào game (#1663 lát 7-B1: người Luyện Hư mặc bộ VI)
