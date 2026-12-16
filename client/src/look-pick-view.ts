@@ -28,6 +28,9 @@ export interface LookPickView {
   look: Look;
 }
 
+/** Tên sự kiện `document` mà một bảng phát khi người chơi đổi lựa chọn, để bảng ở màn kia cập nhật theo (`detail`: `{ source: groupId, look }`). */
+export const LOOK_SYNC_EVENT = "tg-look-changed";
+
 export type LookPickAction =
   { type: "step"; key: LookKey; dir: number } | { type: "gender"; gender: Gender };
 
@@ -68,6 +71,19 @@ export function reduceLookView(
     gender: action.gender,
     look: normalizeCreateLook(view.look, action.gender, table),
   };
+}
+
+/**
+ * Nhận ngoại hình do bảng Ở MÀN KHÁC vừa chọn (cùng `tg.pendingLook`): giữ giới của bảng này, làm sạch lại theo giới đó (ô không hợp giới về bộ khởi đầu). KHÔNG ghi bộ nhớ (bảng nguồn đã ghi),
+ * nên người chơi thấy trên màn đang mở đúng cái sẽ gửi đi. Rác (không phải đối tượng ngoại hình) thì giữ nguyên.
+ */
+export function adoptLook(
+  view: LookPickView,
+  look: unknown,
+  table: readonly CosmeticDef[] = COSMETICS,
+): LookPickView {
+  if (look === null || typeof look !== "object" || Array.isArray(look)) return view;
+  return { gender: view.gender, look: normalizeCreateLook(look, view.gender, table) };
 }
 
 /**

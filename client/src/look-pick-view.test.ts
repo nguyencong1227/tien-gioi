@@ -9,6 +9,8 @@ import {
 } from "@tien-gioi/shared";
 import { PENDING_LOOK_KEY, type LookStorage } from "./look-pick";
 import {
+  LOOK_SYNC_EVENT,
+  adoptLook,
   esc,
   initialLookView,
   lookPickPanelHtml,
@@ -123,6 +125,39 @@ describe("persistLookView", () => {
   });
 });
 
+describe("adoptLook (bảng ở màn kia vừa chọn)", () => {
+  const nu = initialLookView(new MemStorage(), "nu", TABLE);
+  const nam = initialLookView(new MemStorage(), "nam", TABLE);
+
+  it("giữ GIỚI của bảng này, nhận ngoại hình (da, màu...) của bảng kia", () => {
+    const other = reduceLookView(nu, { type: "step", key: "skin", dir: 1 }, TABLE);
+    const adopted = adoptLook(nu, other.look, TABLE);
+    expect(adopted.gender).toBe("nu");
+    expect(adopted.look.skin).toBe(1);
+  });
+
+  it("làm sạch theo giới của bảng này: tóc nữ không lọt sang bảng nam, màu giữ", () => {
+    let other = reduceLookView(nu, { type: "step", key: "hair", dir: 1 }, TABLE); // tóc nữ 2
+    other = reduceLookView(other, { type: "step", key: "skin", dir: 1 }, TABLE);
+    const adopted = adoptLook(nam, other.look, TABLE);
+    expect(adopted.gender).toBe("nam");
+    expect(adopted.look.hair).toBe(defaultLook("nam", TABLE).hair);
+    expect(adopted.look.skin).toBe(1);
+  });
+
+  it("rác (null, chuỗi, mảng, số) -> giữ nguyên trạng thái, không ném; không sửa đầu vào", () => {
+    for (const bad of [null, undefined, "x", 7, [], true])
+      expect(adoptLook(nu, bad, TABLE)).toBe(nu);
+    const before = JSON.stringify(nu);
+    adoptLook(nu, { ...nu.look, skin: 5 }, TABLE);
+    expect(JSON.stringify(nu)).toBe(before);
+  });
+
+  it("KHÔNG ghi bộ nhớ (bảng nguồn đã ghi): hàm thuần, không nhận bộ nhớ", () => {
+    expect(adoptLook.length).toBeLessThanOrEqual(3);
+  });
+});
+
 describe("persistLookView theo giới", () => {
   it("nữ ở bộ khởi đầu của NỮ (khác của nam) vẫn là 'không chọn gì': xoá khoá, không ghi", () => {
     const st = new MemStorage();
@@ -221,9 +256,32 @@ describe("nối dây (canh mã nguồn)", () => {
     expect(ui).toContain("reducedMotion: isReducedMotion");
     expect(ui).toContain("el.name !== groupId");
     expect(ui).toContain("persistLookView(localStorage, view)");
-    expect(ui).toContain('baseUrl: "/assets/avatar/"');
+    expect(ui).toContain("sharedLayerStore()"); // kho ảnh dùng chung với game (gói hình giải mã một lần)
+    expect(ui).not.toContain("new AvatarLayerStore");
     // khoá ô lấy từ dữ liệu HTML phải nằm trong bảng nhãn (không tin thuộc tính DOM)
     expect(ui).toContain("hasOwnProperty.call(LOOK_KEY_LABELS, key)");
+  });
+
+  it("look-pick-ui.ts: bảng PHÁT sự kiện đồng bộ khi đổi và NHẬN sự kiện của bảng khác (bỏ qua của chính mình, không ghi bộ nhớ khi nhận)", () => {
+    expect(LOOK_SYNC_EVENT).toBe("tg-look-changed");
+    expect(ui).toMatch(
+      /new CustomEvent\(LOOK_SYNC_EVENT, \{ detail: \{ source: groupId, look: view\.look \} \}\)/,
+    );
+    const onSync = ui.slice(
+      ui.indexOf("const onSync = (e: Event) => {"),
+      ui.indexOf("document.addEventListener(LOOK_SYNC_EVENT, onSync)"),
+    );
+    expect(onSync).toContain("d.source === groupId");
+    expect(onSync).toContain("adoptLook(view, d.look)");
+    expect(onSync).not.toContain("persistLookView");
+    expect(ui).toContain("document.removeEventListener(LOOK_SYNC_EVENT, onSync)");
+  });
+
+  it("look-preview.ts: vòng vẽ chỉ chạy khi canvas HIỂN THỊ (IntersectionObserver) và hủy rAF khi ẩn", () => {
+    const pv = read("./look-preview.ts");
+    expect(pv).toContain("new IntersectionObserver(");
+    expect(pv).toMatch(/if \(!v\) \{\s*cancelAnimationFrame\(this\.raf\);/);
+    expect(pv).toMatch(/if \(!this\.running \|\| !this\.visible\) return;/);
   });
 
   it("CSS: nút trong bảng >= 40 px; khung xem trước dùng điểm ảnh nét (không làm mờ)", () => {
