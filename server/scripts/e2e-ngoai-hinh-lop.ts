@@ -223,14 +223,19 @@ async function main() {
     // Lấy mẫu MỖI KHUNG (trong trang, sau bước cập nhật của Phaser) từ trước đòn đánh ĐẦU TIÊN: hàng `slash` chưa ghép ở khung đó (bước `keep`), người chơi KHÔNG được nhảy về
     // bản dựng sẵn giữa đòn (thiết kế mục 7); đột biến `keep` -> `fallback` làm một khung có `me-slash-*` trong atlas.
     await ev(
-      `(() => { const sc = window.__scene; window.__shownLog = []; const tick = () => { const e = sc.players.get(sc.room.sessionId); window.__shownLog.push(!!e && e.avatarShown === true && e.sprite.texture.key.startsWith("avatar-page-")); window.__shownRaf = requestAnimationFrame(tick); }; tick(); return 1; })()`,
+      `(() => { const sc = window.__scene; window.__shownLog = []; const tick = () => { const e = sc.players.get(sc.room.sessionId); window.__shownLog.push({ ok: !!e && e.avatarShown === true && e.sprite.texture.key.startsWith("avatar-page-"), anim: e ? (e.sprite.anims.currentAnim?.key ?? "").split("|").pop() : "", tex: e ? e.sprite.texture.key : "", shown: e ? e.avatarShown : null, st: e ? e.playerAnimState : null }); window.__shownRaf = requestAnimationFrame(tick); }; tick(); return 1; })()`,
     );
-    await key("keyDown", "j", "KeyJ", 74);
-    try {
-      await whenEnt(`s.anim.includes("|slash-")`, "đánh phát hàng slash");
-    } finally {
+    // Bấm J như người chơi: nhấn nhẹ, nếu chưa thấy đòn thì bấm lại. Đòn chém chỉ kéo dài vài trăm ms nên dò trong CHÍNH bộ lấy mẫu từng khung (một lượt chạy trong trang),
+    // không bằng các lệnh CDP rời nhau (máy tải cao làm trang đứng hình giữa hai lệnh).
+    let slashed = false;
+    for (let i = 0; i < 12 && !slashed; i++) {
+      await key("keyDown", "j", "KeyJ", 74);
+      await sleep(120);
       await key("keyUp", "j", "KeyJ", 74);
+      await sleep(350);
+      slashed = (await ev(`window.__shownLog.some((x) => x.anim.startsWith("slash-"))`)) === true;
     }
+    must(slashed, "đánh phát hàng slash");
     ok("đánh: hàng `slash-*`");
     await whenEnt(
       `s.anim.includes("|idle-") && s.shown`,
@@ -240,11 +245,11 @@ async function main() {
     ok("hết đòn: về `idle`, vẫn hiện bằng hình ghép");
     const shownLog = (await ev(
       `(() => { cancelAnimationFrame(window.__shownRaf); return window.__shownLog; })()`,
-    )) as boolean[];
+    )) as { ok: boolean; anim: string; tex: string; shown: boolean | null; st: string | null }[];
     must(shownLog.length > 5, `đã lấy mẫu nhiều khung (${shownLog.length})`);
     must(
-      shownLog.every(Boolean),
-      `đánh lần đầu: KHÔNG khung nào nhảy về bản dựng sẵn (${shownLog.filter((x) => !x).length}/${shownLog.length} khung sai)`,
+      shownLog.every((x) => x.ok),
+      `đánh lần đầu: KHÔNG khung nào nhảy về bản dựng sẵn (${shownLog.filter((x) => !x.ok).length}/${shownLog.length} khung sai: ${JSON.stringify(shownLog.filter((x) => !x.ok).slice(0, 3))})`,
     );
     ok(`đòn đầu tiên (hàng chưa ghép): giữ hình ghép ở cả ${shownLog.length} khung lấy mẫu`);
 
