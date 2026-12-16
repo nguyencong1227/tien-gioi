@@ -4049,6 +4049,7 @@ export class WorldScene extends Phaser.Scene {
       if (!e) {
         e = this.makeEntity(`mon-${m.kind}`, m.x, m.y, false, monsterShadow(def.radius), m.kind);
         e.monKind = m.kind;
+        this.resetMonTint(e); // quái mượn hình (`MonsterKind.art.tint`): nhuộm màu riêng ngay từ lúc sinh
         const monPack = packOfKind(m.kind);
         if (monPack) this.wantMonsterPack(monPack); // quái thuộc gói xuất hiện ở bản đồ khác (vd trùm thế giới): xin gói
         e.monAnim = newMonAnimClock();
@@ -4118,7 +4119,7 @@ export class WorldScene extends Phaser.Scene {
       this.stepTween(e, false, false, true, -1, -1); // gục: trả sprite về tỉ lệ gốc (nhát chí mạng đang nén dở thì không kẹt tỉ lệ lệch)
       if (e.bossGlow) {
         e.bossGlow = 0;
-        e.sprite.clearTint(); // trùm gục giữa lúc vận chiêu: không giữ ánh đỏ cam lên hình đổ
+        this.resetMonTint(e); // trùm gục giữa lúc vận chiêu: không giữ ánh đỏ cam lên hình đổ (quái mượn hình thì về màu nhuộm riêng)
       }
       if (e.root.visible) {
         // Quái biến khỏi state khi đang hiện trong màn hình = gục: tan thành điểm sáng (ngoài camera thì root ẩn, không vào đây)
@@ -4341,13 +4342,20 @@ export class WorldScene extends Phaser.Scene {
   /**
    * Tư thế gồng / đáp của trùm `id` lúc này (`boss-cast-anim.ts`) và áp ánh đỏ cam lên sprite (chỉ gọi `setTint` khi đổi bậc). Không vận chiêu: trung tính, trả sprite về màu gốc đúng một lần.
    */
+  /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. */
+  private resetMonTint(e: Entity): void {
+    const tint = e.monKind ? MONSTER_BY_ID[e.monKind]?.art?.tint : undefined;
+    if (tint === undefined) e.sprite.clearTint();
+    else e.sprite.setTint(tint);
+  }
+
   private bossPose(e: Entity, id: string): Readonly<BossCastPose> {
     const tm = this.bossFx.castTiming(id, this.time.now, BOSS_STRIKE_MS);
     const pose = tm ? bossCastPose(tm.elapsedMs, tm.castMs, animReducedMotion()) : NEUTRAL_POSE;
     const step = bossGlowStep(pose.glow);
     if (step !== (e.bossGlow ?? 0)) {
       e.bossGlow = step;
-      if (step === 0) e.sprite.clearTint();
+      if (step === 0) this.resetMonTint(e);
       else e.sprite.setTint(bossGlowTint(step));
     }
     return pose;
