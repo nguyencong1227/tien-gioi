@@ -20,15 +20,24 @@ import {
 } from "@tien-gioi/shared";
 import { AVATAR_ART_L0 } from "./gfx/avatar/look-assets";
 import {
+  NO_ART_NOTE,
+  SENT_LOOK_HOLD_MS,
   WARDROBE_FEE_MAX,
   WARDROBE_SLOTS,
+  clickedCode,
   dyeChange,
   hasLayerArt,
+  itemBadge,
+  itemHint,
   lookSetPayload,
+  pickSlot,
   readWardrobe,
+  reconcileLook,
   sourceText,
   wardrobeView,
   wearChange,
+  type SentLook,
+  type WardrobeItem,
 } from "./wardrobe";
 
 const def = (
@@ -350,5 +359,112 @@ describe("lookSetPayload", () => {
     const p = lookSetPayload(look);
     expect(p.look).toBe(encodeLook(look));
     expect(decodeLook(p.look, "nam", T)).toEqual(look);
+  });
+});
+
+describe("giao diện Ngoại trang: nhãn, chú thích, mã bấm, ô chọn sẵn (lát 3b)", () => {
+  const item = (over: Partial<WardrobeItem>): WardrobeItem => ({
+    id: "x",
+    name: "X",
+    desc: "d",
+    code: 1,
+    status: "owned",
+    how: "Mua ở người bán phục sức: 900 Linh thạch.",
+    art: true,
+    ...over,
+  });
+
+  it("itemBadge: ba trạng thái ba nhãn khác nhau", () => {
+    expect(itemBadge("worn")).toBe("Đang đeo");
+    expect(itemBadge("owned")).toBe("Đeo");
+    expect(itemBadge("locked")).toBe("Chưa có");
+  });
+
+  it("itemHint: mục khoá nói cách mở (kể cả khi có hình); mục đeo được mà chưa có hình riêng thì nhắc NO_ART_NOTE; có hình thì rỗng", () => {
+    expect(itemHint(item({ status: "locked", art: true }))).toBe(
+      "Mua ở người bán phục sức: 900 Linh thạch.",
+    );
+    expect(itemHint(item({ status: "locked", art: false }))).toContain("Linh thạch");
+    expect(itemHint(item({ status: "owned", art: false }))).toBe(NO_ART_NOTE);
+    expect(itemHint(item({ status: "worn", art: false }))).toBe(NO_ART_NOTE);
+    expect(itemHint(item({ status: "owned", art: true }))).toBe("");
+    expect(itemHint(item({ status: "worn", art: true }))).toBe("");
+  });
+
+  const views = (look: Look, owned: ReadonlySet<string> = NONE) =>
+    wardrobeView(look, "nam", owned, T);
+  const outfit = (look: Look, owned: ReadonlySet<string> = NONE) =>
+    views(look, owned).find((v) => v.slot === "outfit")!;
+
+  it("clickedCode: bấm mục đeo được thì đeo, bấm mục ĐANG đeo thì gỡ (0), mục khoá / mã lạ thì không gửi gì", () => {
+    const owned = new Set(["o_shop"]);
+    const none = outfit(base(), owned); // chưa đeo gì (mã 0)
+    expect(clickedCode(none, 2)).toBe(2); // o_shop: sở hữu
+    expect(clickedCode(none, 1)).toBe(1); // o_start: mục khởi đầu
+    expect(clickedCode(none, 3)).toBeUndefined(); // o_ach: chưa có
+    expect(clickedCode(none, 99)).toBeUndefined(); // mã không có trong bảng
+    expect(clickedCode(none, 0)).toBeUndefined(); // đã không đeo: bấm "Không đeo" không đổi gì
+    const wearing = outfit({ ...base(), outfit: 2 }, owned);
+    expect(clickedCode(wearing, 2)).toBe(0); // bấm lại mục đang đeo = gỡ
+    expect(clickedCode(wearing, 0)).toBe(0); // "Không đeo" khi đang đeo = gỡ
+    expect(clickedCode(wearing, 1)).toBe(1);
+  });
+
+  it("clickedCode: mục đã gỡ mà ĐANG đeo vẫn gỡ được; mục đã gỡ không đang đeo thì không đeo vào được", () => {
+    const wearingOld = outfit({ ...base(), outfit: 5 }); // o_cu retired nhưng đang đeo: vẫn hiện
+    expect(clickedCode(wearingOld, 5)).toBe(0);
+    expect(wearingOld.items.some((i) => i.code === 5)).toBe(true);
+    expect(outfit(base()).items.some((i) => i.code === 5)).toBe(false); // không đeo thì ẩn hẳn
+    expect(clickedCode(outfit(base()), 5)).toBeUndefined();
+  });
+
+  it("clickedCode đi cùng wearChange: mọi mã nó trả (khác 0) đều đổi được ngoại hình, gỡ (0) cũng đổi khi đang đeo", () => {
+    const owned = new Set(["o_shop"]);
+    const look = { ...base(), outfit: 2 };
+    const sv = outfit(look, owned);
+    for (const it of sv.items) {
+      const to = clickedCode(sv, it.code);
+      if (to === undefined) {
+        expect(it.status).toBe("locked");
+        continue;
+      }
+      expect(wearChange(look, "nam", owned, "outfit", to, T)?.outfit).toBe(to);
+    }
+  });
+
+  it("pickSlot: giữ ô được hỏi nếu còn; ô lạ / không hỏi thì lấy ô đầu tiên có mục; không ô nào có mục thì ô đầu", () => {
+    const vs = views(base());
+    expect(pickSlot(vs, "hat")).toBe("hat");
+    expect(pickSlot(vs, "nonsense")).toBe("outfit");
+    expect(pickSlot(vs)).toBe("outfit");
+    const hatsOnly = vs.map((v) => (v.slot === "hat" ? v : { ...v, items: [] }));
+    expect(pickSlot(hatsOnly, "nonsense")).toBe("hat");
+    const empty = vs.map((v) => ({ ...v, items: [] }));
+    expect(pickSlot(empty)).toBe(WARDROBE_SLOTS[0]);
+  });
+});
+
+describe("reconcileLook (không nháy về bản cũ trong lúc chờ máy chủ)", () => {
+  const sent: SentLook = { prev: "A", next: "B", at: 1000 };
+
+  it("không có lệnh đang chờ: theo máy chủ", () => {
+    expect(reconcileLook("A", null, 5000)).toEqual({ look: "A", sent: null });
+  });
+
+  it("máy chủ đã khớp bản mới: xong, bỏ nhớ lệnh", () => {
+    expect(reconcileLook("B", sent, 1100)).toEqual({ look: "B", sent: null });
+  });
+
+  it("máy chủ còn là bản CŨ trong hạn: giữ bản vừa chọn và giữ nhớ lệnh", () => {
+    expect(reconcileLook("A", sent, 1000 + SENT_LOOK_HOLD_MS - 1)).toEqual({ look: "B", sent });
+  });
+
+  it("máy chủ còn là bản cũ mà QUÁ hạn (đúng bằng hạn tính là quá): máy chủ từ chối, hiện lại bản cũ", () => {
+    expect(reconcileLook("A", sent, 1000 + SENT_LOOK_HOLD_MS)).toEqual({ look: "A", sent: null });
+    expect(reconcileLook("A", sent, 99_999)).toEqual({ look: "A", sent: null });
+  });
+
+  it("máy chủ trả một bản KHÁC cả hai (đổi từ nơi khác / làm sạch lại): theo máy chủ ngay", () => {
+    expect(reconcileLook("C", sent, 1100)).toEqual({ look: "C", sent: null });
   });
 });
