@@ -38,6 +38,7 @@ const flush = async () => {
 function harness(retryMs = 1000) {
   const calls: string[] = [];
   const fail = new Set<string>();
+  const boom = new Set<string>(); // tệp mà bộ giải mã NÉM (lỗi mạng / ảnh hỏng), khác `fail` (trả null)
   const jsonFail = { on: false, bad: false };
   const time = { now: 0 };
   const store = new AvatarLayerStore({
@@ -54,11 +55,12 @@ function harness(retryMs = 1000) {
     decode: async (url) => {
       calls.push(url);
       const file = url.slice(url.lastIndexOf("/") + 1);
+      if (boom.has(file)) throw new Error("giải mã ném");
       if (fail.has(file)) return null;
       return decodePNG(fs.readFileSync(dir + file));
     },
   });
-  return { store, calls, fail, jsonFail, time };
+  return { store, calls, fail, boom, jsonFail, time };
 }
 
 describe("AvatarLayerStore", () => {
@@ -169,5 +171,25 @@ describe("AvatarLayerStore", () => {
     await flush();
     expect(store.assets(key)).toBeNull();
     expect(calls.length).toBeGreaterThan(0);
+  });
+  it("bộ giải mã NÉM (không chỉ trả null) cho một tệp: không treo ở trạng thái đang nạp, assets null, không ném ra ngoài; thử lại đúng sau retryMs", async () => {
+    const { store, calls, boom, time } = harness(1000);
+    const bad = layerFilesOf(spec(), AVATAR_ART_L0).hairFront;
+    boom.add(bad); // đặt TRƯỚC register: lần nạp đầu đã ném
+    const key = store.register(spec());
+    await flush();
+    expect(store.assets(key)).toBeNull();
+    const nBad = () => calls.filter((c) => c.endsWith(`/${bad}`)).length;
+    expect(nBad()).toBe(1);
+    time.now = 999; // chưa tới hạn thử lại
+    store.register(spec());
+    await flush();
+    expect(nBad()).toBe(1);
+    boom.delete(bad);
+    time.now = 1000; // tới hạn: thử lại và lần này thành công
+    store.register(spec());
+    await flush();
+    expect(nBad()).toBe(2);
+    expect(store.assets(key)).not.toBeNull();
   });
 });
