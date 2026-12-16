@@ -419,10 +419,10 @@ describe("AvatarController: giãn cách giữa hai lần tải trang (minUploadG
     const users = Array.from({ length: 8 }, () => U());
     const looks = ["A", "B", "C", "x|y|z", "A", "B", "C", "x|y|z"];
     const dirs = ["down", "up", "right", "down", "up", "right", "down", "up"] as const;
-    users.forEach((u, i) => ctl.bind(u, looks[i]!, "walk", dirs[i]!, 0));
-    // một hàng mới mỗi khung 16 ms: không có gap thì 8 lần tải
+    // một người mới xin hàng MỖI khung 16 ms (mỗi khung ghép đúng một hàng): không có gap thì 8 lần tải
     let t = 0;
     for (let i = 0; i < 8; i++) {
+      ctl.bind(users[i]!, looks[i]!, "walk", dirs[i]!, t);
       ctl.tick(t);
       t += 16;
     }
