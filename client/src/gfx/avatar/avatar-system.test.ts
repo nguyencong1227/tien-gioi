@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
-import { AVATAR_FRAME, type Gender } from "@tien-gioi/shared";
+import { AVATAR_FRAME, defaultLook, type Gender } from "@tien-gioi/shared";
 import type { RawImage } from "./compose";
 import type { AvatarControllerScene, AvatarUser } from "./avatar-controller";
 import {
@@ -12,6 +12,7 @@ import {
   AvatarSystem,
   type AvatarPlayerView,
 } from "./avatar-system";
+import { AvatarLayerStore } from "./layer-store";
 import { AVATAR_ART_L0 } from "./look-assets";
 import type { PageTexture } from "./row-surface";
 
@@ -93,6 +94,40 @@ const ticks = (sys: AvatarSystem, from: number, n = 4) => {
 };
 
 describe("AvatarSystem", () => {
+  it("kho ảnh TIÊM VÀO (dùng chung với màn tạo nhân vật) được dùng đúng: cùng đối tượng, không dựng kho riêng, không tải lại khi kho đã nạp", async () => {
+    const urls: string[] = [];
+    const shared = new AvatarLayerStore({
+      manifest: AVATAR_ART_L0,
+      baseUrl: "/assets/avatar/",
+      fetchJson: async (url) => {
+        urls.push(url);
+        return JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8"));
+      },
+      decode: async (url) => {
+        urls.push(url);
+        return decodePNG(fs.readFileSync(dir + url.slice(url.lastIndexOf("/") + 1)));
+      },
+    });
+    // màn tạo nhân vật nạp trước
+    const spec = {
+      gender: "nam" as Gender,
+      look: defaultLook("nam"),
+      defaults: { main: 0xc9d6e6, sub: 0x2f5fa8 },
+    };
+    const key = shared.register(spec);
+    await flush();
+    const loaded = urls.length;
+    expect(loaded).toBeGreaterThan(0);
+    expect(shared.assets(key)).not.toBeNull();
+    // vào game: hệ ngoại hình dùng ĐÚNG kho đó; hỏi cùng ngoại hình thì KHÔNG tải lại tệp nào
+    const f = fakeScene();
+    const sys = new AvatarSystem({ scene: f.scene, tier: "mid", store: shared });
+    expect(sys.store).toBe(shared);
+    expect(sys.lookKeyFor(view("nam"))).toBe(key);
+    await flush();
+    expect(urls).toHaveLength(loaded);
+  });
+
   it("bậc chất lượng: số trang 2 / 4 / 8 / 16 tăng dần, ngân sách ghép không giảm; trang nhỏ hơn 1 MB cỡ 1024x1024", () => {
     const t = (["low", "mid", "high", "ultra"] as const).map((k) => AVATAR_TIER_BUDGET[k]);
     expect(t.map((x) => x.maxPages)).toEqual([2, 4, 8, 16]);
