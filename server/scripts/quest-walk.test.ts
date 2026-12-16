@@ -31,7 +31,7 @@ import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
 import { defineRooms } from "../src/rooms/WorldRoom";
-import { freePort } from "../src/test-port";
+import { listenWithRetry } from "../src/test-port";
 import { assertNotProd } from "./assert-not-prod";
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
@@ -231,9 +231,13 @@ describe("quest-walk: kiểm tra tính khả thi tĩnh của nhiệm vụ (Issue
 
       const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
       defineRooms(server);
-      const port = await freePort();
-      assertNotProd(port, "quest-walk-test");
-      await server.listen(port);
+      // `listenWithRetry` (không `freePort` rồi `listen` rời: hai tệp song song có thể giành cùng cổng giữa hai bước -> EADDRINUSE, #376); luật cổng 2567 kiểm TRƯỚC mỗi lần nghe
+      const port = await listenWithRetry({
+        listen: (p) => {
+          assertNotProd(p, "quest-walk-test");
+          return server.listen(p);
+        },
+      });
 
       const client = new Client(`ws://127.0.0.1:${port}`);
 
@@ -264,9 +268,12 @@ describe("quest-walk: kiểm tra tính khả thi tĩnh của nhiệm vụ (Issue
 
       const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
       defineRooms(server);
-      const port = await freePort();
-      assertNotProd(port, "quest-walk-limbo-test");
-      await server.listen(port);
+      const port = await listenWithRetry({
+        listen: (p) => {
+          assertNotProd(p, "quest-walk-limbo-test");
+          return server.listen(p);
+        },
+      });
 
       const client = new Client(`ws://127.0.0.1:${port}`);
 
@@ -310,9 +317,12 @@ describe("quest-walk: kiểm tra tính khả thi tĩnh của nhiệm vụ (Issue
 
       const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
       defineRooms(server);
-      const port = await freePort();
-      assertNotProd(port, "quest-walk-travel-test");
-      await server.listen(port);
+      const port = await listenWithRetry({
+        listen: (p) => {
+          assertNotProd(p, "quest-walk-travel-test");
+          return server.listen(p);
+        },
+      });
 
       const client = new Client(`ws://127.0.0.1:${port}`);
 
