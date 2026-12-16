@@ -4,7 +4,8 @@
 //     Rời -> xác nhận -> gửi `towerLeave` (KHÔNG `dungeonLeave`); `cleared` + `canNext` -> nút "Lên tầng kế" -> gửi `towerNext`; `cleared` không `canNext` -> không có nút;
 //     `failed` -> không Rời / không Lên tầng kế; tin hỏng bị bỏ (HUD giữ nguyên); rời tháp (`hideDungeonHud`) trả khung về dạng bí cảnh (nhãn, câu xác nhận, dòng phụ, nút) và bí cảnh sau đó gửi `dungeonLeave`.
 //   Điện thoại (390x844 và 320x568, chạm thật qua CDP): thu gọn mà đang `cleared` + `canNext` thì nút Lên tầng kế VẪN hiện và chạm được, dòng phụ / đội / nút Rời ẩn, bảng nằm gọn trong màn.
-//   node client/scripts/check-thap-hud.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shots <thư mục ảnh>]
+//   npm run thap-hud:check -w server   (hoặc: node client/scripts/check-thap-hud.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shots <thư mục ảnh>])
+//   CHƯA nối nightly (`e2e:*`): chờ >= 5 lượt CI `only=<tên> no_retry` + dòng chi phí ở `shard-costs.ts` (docs/VAN_HANH.md mục 10.3); tạm chạy bằng lệnh `thap-hud:check`.
 import fs from "node:fs";
 import path from "node:path";
 import WebSocket from "ws";
@@ -220,11 +221,16 @@ try {
   check(Boolean(p.hud) && p.hud.y >= 0 && p.hud.y + p.hud.h <= p.vh, "bảng nằm gọn trong màn");
   await shot("thap-fighting.png");
 
-  // đồng hồ tự đếm giữa hai tin
+  // đồng hồ tự đếm giữa hai tin (chờ THEO ĐIỀU KIỆN, không ngủ cố định: máy tải nặng làm bộ hẹn giờ trễ)
   const t0 = p.timer;
-  await sleep(2300);
+  const ticked = await waitUntilTrue(
+    () =>
+      evalJs(`document.getElementById('dhud-timer').textContent.trim() !== ${JSON.stringify(t0)}`),
+    20000,
+    200,
+  );
   p = await probe();
-  check(p.timer !== t0, `đồng hồ tự đếm giữa hai tin (${t0} -> ${p.timer})`);
+  check(ticked && p.timer !== t0, `đồng hồ tự đếm giữa hai tin (${t0} -> ${p.timer})`);
 
   // Rời: xác nhận rồi gửi towerLeave
   await click("dhud-btn-leave");
