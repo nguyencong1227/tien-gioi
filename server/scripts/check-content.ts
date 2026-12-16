@@ -28,11 +28,13 @@ import {
   cosmeticViolations,
   itemSourceViolations,
   MAPS,
+  monsterArtViolations,
   portalLinkViolations,
   sectQuestViolations,
   sectShopViolations,
   skillViolations,
   titleViolations,
+  towerViolations,
   worldBossViolations,
 } from "@tien-gioi/shared";
 
@@ -97,6 +99,12 @@ export const CHECKS: readonly Check[] = [
     run: () => achievementViolations(),
   },
   {
+    func: "monsterArtViolations",
+    name: "quái dùng lại hình có sẵn (MonsterKind.art)",
+    file: "shared/src/monster-art.ts",
+    run: () => monsterArtViolations(),
+  },
+  {
     func: "cosmeticViolations",
     name: "ngoại trang (COSMETICS)",
     file: "shared/src/cosmetic-violations.ts",
@@ -107,6 +115,12 @@ export const CHECKS: readonly Check[] = [
     name: "danh hiệu (TITLES)",
     file: "shared/src/social.ts",
     run: () => titleViolations(),
+  },
+  {
+    func: "towerViolations",
+    name: "Vô Nhai Uyên (TOWER_FLOOR_NAMES / TOWER_PLAN / TOWER_POOLS / TOWER_REWARD)",
+    file: "shared/src/tower-rules.ts",
+    run: () => towerViolations(),
   },
   {
     // Phần 2 #1200: kiểm CHÉO — nguồn vật phẩm (mồ côi / nguyên liệu chết / tham chiếu trỏ thật).

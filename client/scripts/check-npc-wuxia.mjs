@@ -1,14 +1,15 @@
 /* global console */
 /**
- * Kiểm THÂN NPC từ GÓI RIÊNG Wuxia RTS Pixel Lite (NPC-02 Hà lão / NPC-05 Mạc Thông / NPC-08 Phó Quang; `client/src/gfx/private-npc.ts`) trong Chrome THẬT, chế độ mock (?duel=mock&debug=1&map=<id>) trên
- * dist tĩnh, qua ĐƯỜNG TẢI THẬT của gói riêng (`/assets-private/manifest.json` -> `private:wuxia_npc` -> URL có băm -> giải mã):
+ * Kiểm ba NPC từng đè THÂN GÓI RIÊNG Wuxia RTS Pixel Lite (NPC-02 Hà lão / NPC-05 Mạc Thông / NPC-08 Phó Quang; `client/src/gfx/private-npc.ts`) NAY ĐÃ GỠ (QUYET_DINH_M3 mục 81, issue #2016) trong Chrome THẬT,
+ * chế độ mock (?duel=mock&debug=1&map=<id>) trên dist tĩnh, với gói riêng ĐƯỢC PHỤC VỤ ĐẦY ĐỦ qua đường tải thật (`/assets-private/manifest.json` + `wuxia_npc/<id>.png`), như máy chạy thật có gói gắn vào:
  *
  *   npm run build -w client && node client/scripts/check-npc-wuxia.mjs [--dist <thư mục gói riêng>] [--shots <thư mục>]
  *
- * Gói riêng KHÔNG nằm trong repo: kịch bản đọc từ `--dist` (mặc định `/mnt/data/assets-private/dist`, rồi `.../work/b-npc-thu/dist-test`); KHÔNG có gói thì IN "bỏ qua" và thoát 0 (CI / máy khác).
- *   [1] có gói: ở mỗi bản đồ có NPC của gói, sprite NPC đổi sang texture `npc-private-<id>` đúng 36 x 42, cùng vị trí / tên; NPC KHÔNG thuộc gói vẫn chibi;
- *   [2] manifest riêng 404 / gói rỗng / tệp ảnh 404: NPC giữ chibi `npc-<id>`, không ngoại lệ;
- *   [3] ảnh SAI cỡ: bị loại, NPC giữ chibi.
+ * Gói riêng KHÔNG nằm trong repo: kịch bản đọc từ `--dist` (mặc định `/mnt/data/assets-private/dist`, rồi `.../work/b-npc-thu/dist-test`); KHÔNG có gói thì IN "bỏ qua" và thoát 0 (CI / máy khác: không có gì để chứng minh).
+ * Có gói, ở MỖI cỡ màn hình (1366x768 máy tính, 360x640 điện thoại) và mỗi bản đồ có NPC cũ của gói:
+ *   [1] sprite NPC là khung `npc-<id>` của ATLAS CHÍNH (bản tự làm đã duyệt), đúng 36 x 42, cùng vị trí / tên; KHÔNG có texture `npc-private-<id>`;
+ *   [2] máy khách KHÔNG xin một tệp nào dưới `wuxia_npc/` (không tải thân Wuxia dù gói sẵn có);
+ *   [3] NPC khác (thợ rèn) vẫn chibi; không ngoại lệ trong trang.
  * Ảnh chụp (`--shots`) chỉ lưu ở thư mục người chạy chỉ định, KHÔNG BAO GIỜ trong repo.
  */
 import http from "node:http";
@@ -40,7 +41,12 @@ const PRIV = CANDIDATES.find((d) => {
   }
 });
 const SHOTS = arg("--shots");
-/** NPC của gói -> bản đồ chứa NPC đó (`shared/src/npcs.ts`). */
+/** Hai cỡ màn hình cần chụp (issue #2016): máy tính 1366x768 và điện thoại 360x640. */
+const VIEWPORTS = [
+  { name: "1366x768", w: 1366, h: 768, dsf: 1, mobile: false },
+  { name: "360x640", w: 360, h: 640, dsf: 2, mobile: true },
+];
+/** NPC cũ của gói -> bản đồ chứa NPC đó (`shared/src/npcs.ts`). */
 const CASES = [
   { npc: "duoc_su", map: "lac_ha" },
   { npc: "lai_buon", map: "hac_phong" },
@@ -68,18 +74,11 @@ async function main() {
     ".png": "image/png",
     ".webp": "image/webp",
   };
-  /** chế độ: ok | khong-manifest | tep-404 | sai-co */
-  let mode = "ok";
   const sent = { manifest: 0, files: [] };
   const server = http.createServer((req, res) => {
     const urlPath = decodeURIComponent(req.url.split("?")[0]);
     if (urlPath === "/assets-private/manifest.json") {
       sent.manifest++;
-      if (mode === "khong-manifest") {
-        res.writeHead(404);
-        res.end();
-        return;
-      }
       res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
       res.end(fs.readFileSync(path.join(PRIV, "manifest.json")));
       return;
@@ -87,15 +86,13 @@ async function main() {
     if (urlPath.startsWith("/assets-private/")) {
       const rel = urlPath.slice("/assets-private/".length);
       sent.files.push(rel);
-      if (!listed.has(rel) || mode === "tep-404") {
+      if (!listed.has(rel)) {
         res.writeHead(404);
         res.end();
         return;
       }
-      let body = fs.readFileSync(path.join(PRIV, rel));
-      if (mode === "sai-co") body = fs.readFileSync(path.join(DIST, "icons/icon-192.png"));
       res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store" });
-      res.end(body);
+      res.end(fs.readFileSync(path.join(PRIV, rel)));
       return;
     }
     let f = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
@@ -208,68 +205,49 @@ async function main() {
       fs.writeFileSync(path.join(SHOTS, name), Buffer.from(r.result.data, "base64"));
     };
 
-    console.log(`Gói riêng: ${PRIV}`);
-    for (const c of CASES) {
-      console.log(`\n=== ${c.npc} @ ${c.map} (có gói) ===`);
-      mode = "ok";
-      if (!(await open(c.map))) {
-        check(false, "màn mock không dựng được");
-        continue;
+    console.log(`Gói riêng (được phục vụ đủ, nhưng KHÔNG được dùng): ${PRIV}`);
+    for (const vp of VIEWPORTS) {
+      await send("Emulation.setDeviceMetricsOverride", {
+        width: vp.w,
+        height: vp.h,
+        deviceScaleFactor: vp.dsf,
+        mobile: vp.mobile,
+      });
+      for (const c of CASES) {
+        console.log(`\n=== ${vp.name}: ${c.npc} @ ${c.map} (gói riêng CÓ mặt) ===`);
+        if (!(await open(c.map))) {
+          check(false, "màn mock không dựng được");
+          continue;
+        }
+        // chờ đủ lâu để nếu còn đường tải thân riêng thì nó đã kịp chạy (cảnh dựng xong + gói riêng có thể xin + ảnh giải mã)
+        await evalJs(
+          `new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 2500))))`,
+        );
+        const i = await npcInfo(c.npc);
+        check(i?.key === `npc-${c.npc}`, `${c.npc}: vẽ khung atlas chính npc-${c.npc} (${i?.key})`);
+        check(i?.w === 36 && i?.h === 42, `${c.npc}: khung 36 x 42 (${i?.w}x${i?.h})`);
+        check(
+          i?.y === -12 && i?.nameY === -42,
+          `${c.npc}: vị trí sprite / tên không dời (sprite ${i?.y}, tên ${i?.nameY}, ${i?.name})`,
+        );
+        check(
+          await evalJs(`!window.__scene.textures.exists("npc-private-${c.npc}")`),
+          `${c.npc}: không có texture thân riêng`,
+        );
+        const wuxia = sent.files.filter((f) => f.startsWith("wuxia_npc/"));
+        check(
+          wuxia.length === 0,
+          `${c.npc}: không xin tệp nào của gói wuxia_npc (${wuxia.join(", ") || "không"})`,
+        );
+        await shot(`${vp.name}-${c.npc}.png`, c.npc);
       }
-      const ok = await waitUntilTrue(
-        async () => (await npcInfo(c.npc))?.key === `npc-private-${c.npc}`,
-        20000,
-        100,
-      );
-      const i = await npcInfo(c.npc);
-      check(ok, `${c.npc}: đổi sang thân riêng (${i?.key})`);
-      check(i?.w === 36 && i?.h === 42, `${c.npc}: ảnh thân 36 x 42 (${i?.w}x${i?.h})`);
-      check(
-        i?.y === -12 && i?.nameY === -42,
-        `${c.npc}: vị trí sprite / tên không dời (sprite ${i?.y}, tên ${i?.nameY}, ${i?.name})`,
-      );
-      check(
-        sent.manifest >= 1 &&
-          sent.files.some((f) => f.startsWith("wuxia_npc/") && f.endsWith(`${c.npc}.png`)),
-        `${c.npc}: tải qua manifest riêng + tệp trong gói (${sent.files.join(", ")})`,
-      );
-      await shot(`${c.npc}.png`, c.npc);
     }
 
-    // NPC của bản đồ KHÔNG thuộc gói vẫn chibi: thợ rèn Lạc Hà (tho_ren) khi gói có mặt
-    console.log("\n=== NPC không thuộc gói (tho_ren @ lac_ha) ===");
-    mode = "ok";
+    // NPC thường (không từng thuộc gói) vẫn chibi
+    console.log("\n=== NPC khác (tho_ren @ lac_ha) ===");
     if (await open("lac_ha")) {
-      await waitUntilTrue(
-        async () => (await npcInfo("duoc_su"))?.key === "npc-private-duoc_su",
-        20000,
-        100,
-      );
       const t = await npcInfo("tho_ren");
       check(t?.key === "npc-tho_ren", `tho_ren vẫn chibi (${t?.key})`);
-    }
-
-    for (const [m, label] of [
-      ["khong-manifest", "manifest riêng 404"],
-      ["tep-404", "tệp ảnh 404"],
-      ["sai-co", "ảnh SAI cỡ"],
-    ]) {
-      console.log(`\n=== ${label}: NPC giữ chibi ===`);
-      mode = m;
-      if (!(await open("lac_ha"))) {
-        check(false, "màn mock không dựng được");
-        continue;
-      }
-      await waitUntilTrue(async () => m === "khong-manifest" || sent.files.length >= 1, 20000, 100);
-      await evalJs(
-        `new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 300))))`,
-      );
-      const i = await npcInfo("duoc_su");
-      check(i?.key === "npc-duoc_su", `${label}: duoc_su giữ chibi (${i?.key})`);
-      check(
-        await evalJs(`!window.__scene.textures.exists("npc-private-duoc_su")`),
-        `${label}: không có texture riêng (sai cỡ bị xoá)`,
-      );
     }
     check(pageErrors === 0, `không ngoại lệ trong trang (${pageErrors})`);
     ws.close();

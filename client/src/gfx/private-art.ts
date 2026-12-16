@@ -7,7 +7,7 @@
  * Hai nguồn của một khoá PHẢI cùng lưới ô (`frameWidth` x `frameHeight`) và cùng ngữ nghĩa (`HUONG_DO_HOA_MOI.md` mục 10: ô 16 px phóng x2 = `TILE` 32, autotile 47 ô, một ảnh tileset gộp, đùn mép 1 px),
  * nếu không thì thay giữa chừng làm vỡ bố cục: `privateArtViolations` kiểm bảng với lưới của hình thay thế.
  *
- * Hiện `PRIVATE_ART` chỉ có thân NPC Wuxia (ba NPC); `PRIVATE_MAP_PACKS` vẫn RỖNG (gói NPC không chặn màn chuyển cảnh: tải lười, NPC đổi thân khi gói về).
+ * Hiện `PRIVATE_ART` RỖNG: ba thân NPC Wuxia đã GỠ từ mục 81 (`PRIVATE_NPC_RETIRED`), `PRIVATE_MAP_PACKS` cũng RỖNG. Bộ máy (khoá, URL, bộ nạp ở `private-npc.ts`) giữ lại cho gói riêng sau này.
  */
 import { TILE } from "@tien-gioi/shared";
 import type { PackController } from "./packs";
@@ -29,7 +29,14 @@ export interface PrivateArtEntry {
  * TỪ CHỐI ghi trong kho mã). Khoá = `npc-<id>`; thiếu gói / tải lỗi / sai cỡ thì NPC giữ thân chibi hiện tại.
  */
 export const PRIVATE_NPC_PACK = "wuxia_npc";
-export const PRIVATE_NPC_IDS: readonly string[] = ["duoc_su", "lai_buon", "lai_buon_suong"];
+/**
+ * Ba NPC từng đè thân Wuxia: Hà lão (`duoc_su`, NPC-02), Mạc Thông (`lai_buon`, NPC-05), Phó Quang (`lai_buon_suong`, NPC-08). **GỠ từ QUYET_DINH_M3 mục 81 (issue #2016)**: người dùng duyệt bản TỰ LÀM của
+ * cả 15 NPC (`DUYET_DO_HOA.json` NPC-01..15 = T, đã vào atlas chính ở #2014) và mục 81 THAY các tick gói ngoài của NPC-01..08 bằng bản tự làm, nên ba NPC này luôn dùng `npc-<id>` của atlas chính, kể cả
+ * máy có gói riêng. Tệp gói riêng không đụng (vẫn chỉ ở `/mnt/data/assets-private/`). Danh sách này chỉ để test canh "không ai thêm lại"; muốn bật lại phải có quyết định mới của người dùng.
+ */
+export const PRIVATE_NPC_RETIRED: readonly string[] = ["duoc_su", "lai_buon", "lai_buon_suong"];
+/** NPC đang đè thân từ gói riêng. RỖNG từ mục 81 (xem `PRIVATE_NPC_RETIRED`); `WorldScene.refreshPrivateNpcs` không xin gói khi rỗng. */
+export const PRIVATE_NPC_IDS: readonly string[] = [];
 export const PRIVATE_NPC_FRAME: readonly [number, number] = [36, 42];
 
 /** Khoá texture -> tệp gói riêng. */

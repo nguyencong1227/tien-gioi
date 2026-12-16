@@ -2,7 +2,7 @@
 /**
  * Chụp HOA VĂN TRẬN của vùng / bẫy trong Chrome thật (#1829, mẫu M5): dựng vật thể bền bằng ĐÚNG `sc.persists.add(...)` của game (lớp `PersistLayer`), để chạy ~700 ms theo đồng
  * hồ của cảnh rồi tạm dừng cảnh cho đứng hình. Cột: vùng r 60 (thuỷ), vùng r 110 (hoả, của mình), bẫy r 40 đã kích hoạt (mộc), bẫy r 40 CHƯA kích hoạt (phải giữ mờ như cũ).
- * Hàng trên nền tối, hàng dưới nền đất thật. Mỗi lượt chụp hai bản: `goc` (không tham số) và `tulam` (`?fx=tulam`); DPR 1 / 2 + DPR 1 bậc Thấp (bậc Thấp không có hoa văn).
+ * Hàng trên nền tối, hàng dưới nền đất thật. Mỗi lượt chụp hai bản: `goc` (`?fx=goc`, bản cũ; mặc định từ mục 81 đã là tự làm) và `tulam` (`?fx=tulam`); DPR 1 / 2 + DPR 1 bậc Thấp (bậc Thấp không có hoa văn).
  * Sau khi chụp, đo trong MỘT lượt chạy trong trang: thời gian `sys.render` của cảnh khi có 24 vùng r 80 cùng trong khung nhìn so với 0 vùng.
  * Kịch bản tự kiểm: số vật thể đang giữ đúng, không lỗi JS.
  *
@@ -73,7 +73,7 @@ for (const sig of ["SIGINT", "SIGTERM"])
   });
 
 const VARIANTS = [
-  { name: "goc", query: "" },
+  { name: "goc", query: "&fx=goc" }, // MẶC ĐỊNH đã là `tulam` (mục 81, #2023): bản cũ phải tường minh
   { name: "tulam", query: "&fx=tulam" },
 ];
 let failed = 0;

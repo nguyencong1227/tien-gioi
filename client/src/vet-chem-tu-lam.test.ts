@@ -135,7 +135,7 @@ describe("vệt chém tự làm (ảnh thử M3)", () => {
     expect(r[0]![1] - r[0]![0]).toBeLessThan(8);
   });
 
-  it("`WorldScene.fxSlash` mặc định chưa đổi: hai cung trơn nay nằm ở `veVetChemGoc` (`gfx/fx/vet-chem.ts`), lưỡi trăng chỉ sau công tắc `fxTuLam()`", () => {
+  it("`WorldScene.fxSlash` chọn theo công tắc: hai cung trơn ở `veVetChemGoc` (`gfx/fx/vet-chem.ts`, cho `?fx=goc`), lưỡi trăng ở `veVetChemTuLam` khi `fxTuLam()` (mặc định BẬT từ mục 81, #2023)", () => {
     const VC = fs.readFileSync(
       fileURLToPath(new URL("./gfx/fx/vet-chem.ts", import.meta.url)),
       "utf-8",

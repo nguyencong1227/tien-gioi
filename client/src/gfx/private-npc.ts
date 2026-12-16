@@ -2,6 +2,8 @@
  * Thân NPC từ GÓI TÀI NGUYÊN RIÊNG (Wuxia RTS Pixel Lite, `gfx/private-art.ts` `PRIVATE_NPC_*`; NPC-02 / 05 / 08, QUYET_DINH_M3 mục 63): khoá texture riêng, URL, bộ nạp. Phần THUẦN (khoá, URL) test được không cần
  * Phaser và KHÔNG cần tệp thật; `loadPrivateNpcTexture` chỉ dùng `scene.load` / `scene.textures`.
  *
+ * **Từ mục 81 (issue #2016) KHÔNG NPC nào dùng bộ máy này** (`PRIVATE_NPC_IDS` rỗng): bản TỰ LÀM đã duyệt của cả 15 NPC thay thân Wuxia, nên ba NPC cũ luôn vẽ `npc-<id>` của atlas chính. Bộ máy giữ lại (đã test) cho gói riêng về sau.
+ *
  * Luật như `private-tileset.ts`: gói chưa có / chưa tải xong / tệp lỗi / sai cỡ thì NPC giữ thân chibi `npc-<id>` ở atlas chính (CI, máy dev và bản chạy thật không có gói không đổi gì). Mỗi ảnh PHẢI đúng
  * `PRIVATE_NPC_FRAME` (36 x 42) để tên, danh hiệu và dấu nhiệm vụ không phải dời.
  */
@@ -17,16 +19,20 @@ import {
 /** Khoá texture Phaser của thân riêng (khác khoá chibi `npc-<id>` để giữ nguyên hình thay thế). */
 export const privateNpcTextureKey = (npcId: string): string => `npc-private-${npcId}`;
 
-/** NPC có thân trong gói riêng? So khớp CHÍNH XÁC (id lạ như "constructor" không lọt). */
-export const hasPrivateNpcArt = (npcId: string): boolean => PRIVATE_NPC_IDS.includes(npcId);
+/** NPC có thân trong gói riêng? So khớp CHÍNH XÁC (id lạ như "constructor" không lọt). `ids` chỉ để test thay danh sách (mặc định `PRIVATE_NPC_IDS`, RỖNG từ mục 81). */
+export const hasPrivateNpcArt = (
+  npcId: string,
+  ids: readonly string[] = PRIVATE_NPC_IDS,
+): boolean => ids.includes(npcId);
 
 /** URL ảnh thân của NPC trong gói riêng, hoặc `null` (=> chibi) khi NPC không có, gói chưa `ready`, hoặc manifest không có tệp. */
 export function privateNpcUrl(
   packs: Pick<PackController, "state" | "fileUrl">,
   npcId: string,
   table: Readonly<Record<string, PrivateArtEntry>> = PRIVATE_ART,
+  ids: readonly string[] = PRIVATE_NPC_IDS,
 ): string | null {
-  if (!hasPrivateNpcArt(npcId)) return null;
+  if (!hasPrivateNpcArt(npcId, ids)) return null;
   return privateArtUrl(packs, `npc-${npcId}`, table);
 }
 

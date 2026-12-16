@@ -172,6 +172,7 @@ export function turnInQuest(w: World, sid: string, questId: unknown) {
   // Số tu vi THẬT đã cộng (sau hệ số tông môn / thử nghiệm, trừ phần bị cắt khi chạm đỉnh): `gainExp` trả về, KHÔNG nhân lại ở đây (mục 66)
   const gotExp = def.rewards.exp ? gainExp(w, sid, p, def.rewards.exp) : 0;
   w.events.toast(sid, { text: `Hoàn thành: ${def.title}`, tone: "good" });
+  w.onCosmeticDue?.(sid, "quest", def.id); // ngoại trang có nguồn nhiệm vụ này (mục 81; máy chủ cấp bất đồng bộ, idempotent)
   if (remove.length || add.length) {
     sendInv(
       w,
