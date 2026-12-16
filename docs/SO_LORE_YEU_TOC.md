@@ -6,6 +6,19 @@
 >
 > **Trạng thái PR:** đợt 1 (PR này) = **Hồ + Xà** (2 tộc, theo giới hạn ≤ 2 tộc / PR của issue). Đợt 2: Hùng + Hổ. Đợt 3: Viên. **Cả năm tộc sẽ ghi đủ khi ba đợt merge.**
 
+## Bảng tên bản đồ yêu tộc (đầu vào A5 — `map:scan make`)
+
+> **Cho Dev A** (A5: đăng ký bản đồ yêu tộc + mở cổng, mục 83). Đây là **đề xuất tên** để A cân bằng chạy `map:scan make`; A chốt id / toạ độ / kích thước cổng thật. Tên đặt theo Từ điển Tiên Giới, tiếng Việt, **KHÔNG chữ Hán**. Hai bản đồ đợt 1 (Hồ, Xà) đã có dữ liệu; ba tộc còn lại (Hùng, Hổ, Viên) ghi tên khi viết xong mục đợt 2 / đợt 3.
+
+| Map id | Tên bản đồ | townName (trạm an toàn) | wildName (vùng hoang) | Cổng vào (ở bản đồ cha) | Cổng về (ở bản đồ yêu tộc) | Địa hình |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ho_lam_hai` | Hồ Lâm Hải | Mị Ảnh Trạm | Hồ Lâm Hải | Vọng Hồ Quan (ở Hắc Phong Cốc) | Hồi Cốc Quan | Rừng rậm xen sơn mạch và hang yêu vực; hồ tinh mị hoặc hóa hình sống lẫn người, càng vào sâu càng hiểm. |
+| `ma_xa_hoang` | Ma Xà Hoang | Hương Hỏa Trạm | Ma Xà Hoang | Vọng Xà Quan (ở Âm Sương Trạch) | Hồi Trạch Quan | Rừng ẩm ven hồ đầm lầy, miếu làng bỏ hoang; xà yêu sống nhờ hương hỏa, miếu bị đốt thì trả thù. |
+
+- **Cặp cổng** đặt theo lối Vọng ↔ Hồi như cổng nhánh cũ (Vọng Trạch Quan ↔ Hồi Phong Quan...): cổng ở bản đồ cha mang tên **Vọng `<yêu tộc>` Quan** (ngắm vào lãnh địa yêu), cổng về ở bản đồ yêu tộc mang tên **Hồi `<bản đồ cha>` Quan** (trở về trấn cha — Cốc = Hắc Phong Cốc, Trạch = Âm Sương Trạch). A có thể đổi cho hợp bản đồ.
+- **Bản đồ cha:** Hồ Lâm Hải nối từ **Hắc Phong Cốc** (cổng phụ mới, hướng tây-bắc); Ma Xà Hoang nối từ **Âm Sương Trạch** (cổng phụ mới, hướng đông-nam). Cả hai là bản đồ nhánh phụ (Hồ: Trúc Cơ–Kim Đan; Xà: Kim Đan), mở nhưng trống (`monsterCap {}`) theo mục 11.3.
+- **Chờ đợt 2 / đợt 3:** Hùng (U Hùng Lĩnh), Hổ (Liệt Hổ Hoang), Viên (Linh Viên Sơn) — thêm dòng vào bảng này khi viết xong mục tương ứng.
+
 ## Quy tắc nguồn
 
 - Nguồn CHỈ lấy từ bản sao trên máy `~/TT/van-kiep-tu-tien-clone`, **chỉ phần bản Việt**: `site/assets/content-ClG6Ha-i.json` các khoá `/content/world/toc_yeu.yaml` (16 tộc), `/content/enemies/yeu_thu/*.yaml` (quái yêu tộc + trùm), `/content/enemies/yeu_thu/chieu.yaml` (tên chiêu), `/content/items/**` (tên vật phẩm rơi), `/content/encounters/**` (biến cố nhắc tộc — lọc `tags.toc_yeu`), `/content/npc/su_mon.yaml` + `/content/npc/thien_kieu.yaml` (NPC có liên quan); `site/data/dia-danh.json` (`loai: "lanh_dia_yeu"`, `toc`, `cap_nen`, toạ độ). **KHÔNG** dùng `content-zh-*.json`, **KHÔNG** chữ Hán / `ten_han`, **KHÔNG** tải thêm từ Internet.
