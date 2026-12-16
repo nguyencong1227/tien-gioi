@@ -22,6 +22,47 @@ export type LayerImages = Readonly<Partial<Record<LayerName, RawImage>>>;
 /** Bảng nhuộm của từng lớp (lớp vắng bảng = giữ màu quy ước). Hài cần bảng riêng (màu chính là màu hài), nên không dùng chung một bảng cho mọi lớp. */
 export type LayerPalettes = Readonly<Partial<Record<LayerName, DyePalette>>>;
 
+/** Bảy ô vị trí DÙNG LẠI mỗi khung (ghép chạy đồng bộ, không tái nhập nên an toàn): không cấp phát đối tượng mới trong vòng nóng. */
+const mkPlace = (): Placement => ({ sx: 0, sy: 0, w: 0, h: 0, dx: 0, dy: 0 });
+const PLACES: Record<LayerName, Placement> = {
+  body: mkPlace(),
+  boots: mkPlace(),
+  outfit: mkPlace(),
+  hairBack: mkPlace(),
+  hairFront: mkPlace(),
+  face: mkPlace(),
+  weapon: mkPlace(),
+};
+function setPlace(
+  p: Placement,
+  sx: number,
+  sy: number,
+  w: number,
+  h: number,
+  dx: number,
+  dy: number,
+) {
+  p.sx = sx;
+  p.sy = sy;
+  p.w = w;
+  p.h = h;
+  p.dx = dx;
+  p.dy = dy;
+}
+
+/** Bảng tra màu theo ĐỊNH DANH đối tượng bảng nhuộm: một hàng ghép nhiều khung x nhiều lớp dùng chung vài bảng nên chỉ dựng `Map` một lần (bảng nhuộm coi là BẤT BIẾN sau lần dùng đầu). */
+const lookupCache = new WeakMap<object, ReadonlyMap<number, number>>();
+const NO_LOOKUP: ReadonlyMap<number, number> = new Map();
+function lookupFor(pal: DyePalette | undefined): ReadonlyMap<number, number> {
+  if (!pal) return NO_LOOKUP;
+  let m = lookupCache.get(pal);
+  if (!m) {
+    m = dyeLookup(pal);
+    lookupCache.set(pal, m);
+  }
+  return m;
+}
+
 interface Placement {
   /** Góc trên-trái của vùng nguồn trong tờ lớp, và cỡ vùng. */
   sx: number;
@@ -118,23 +159,26 @@ export function composeFrameInto(
   const { w: fw, h: fh } = anchors.frame;
   const T = anchors.headTile;
   const Wp = anchors.weaponTile;
-  const headAt = { dx: anchor.head[0] - T.cx, dy: anchor.head[1] - T.cy };
-  const places: Record<LayerName, Placement> = {
-    body: { sx: (info.col + frame) * fw, sy: row * fh, w: fw, h: fh, dx: 0, dy: 0 },
-    boots: { sx: (info.col + frame) * fw, sy: row * fh, w: fw, h: fh, dx: 0, dy: 0 },
-    outfit: { sx: (info.col + frame) * fw, sy: row * fh, w: fw, h: fh, dx: 0, dy: 0 },
-    hairBack: { sx: anchor.hairPose * T.w, sy: row * T.h, w: T.w, h: T.h, ...headAt },
-    hairFront: { sx: 0, sy: row * T.h, w: T.w, h: T.h, ...headAt },
-    face: { sx: 0, sy: row * T.h, w: T.w, h: T.h, ...headAt },
-    weapon: {
-      sx: anchor.weapon.ang * Wp.side,
-      sy: 0,
-      w: Wp.side,
-      h: Wp.side,
-      dx: anchor.weapon.x - Wp.cx,
-      dy: anchor.weapon.y - Wp.cy,
-    },
-  };
+  const places = PLACES;
+  const colX = (info.col + frame) * fw;
+  const rowY = row * fh;
+  setPlace(places.body, colX, rowY, fw, fh, 0, 0);
+  setPlace(places.boots, colX, rowY, fw, fh, 0, 0);
+  setPlace(places.outfit, colX, rowY, fw, fh, 0, 0);
+  const hx = anchor.head[0] - T.cx;
+  const hy = anchor.head[1] - T.cy;
+  setPlace(places.hairBack, anchor.hairPose * T.w, row * T.h, T.w, T.h, hx, hy);
+  setPlace(places.hairFront, 0, row * T.h, T.w, T.h, hx, hy);
+  setPlace(places.face, 0, row * T.h, T.w, T.h, hx, hy);
+  setPlace(
+    places.weapon,
+    anchor.weapon.ang * Wp.side,
+    0,
+    Wp.side,
+    Wp.side,
+    anchor.weapon.x - Wp.cx,
+    anchor.weapon.y - Wp.cy,
+  );
 
   const layers: LayerName[] = [...order];
   if (anchor.weapon.z === "front") layers.push("weapon");
@@ -142,7 +186,7 @@ export function composeFrameInto(
   for (const name of layers) {
     const img = images[name];
     if (!img) continue;
-    blit(dst, ox, oy, fw, fh, flip, img, places[name], dyeLookup(palettes[name] ?? {}));
+    blit(dst, ox, oy, fw, fh, flip, img, places[name], lookupFor(palettes[name]));
   }
   return true;
 }
