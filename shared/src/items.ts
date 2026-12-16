@@ -1499,6 +1499,32 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     // Vô sắc Kim Đan (`reqRealm` 3), Huyền phẩm (CT17 lát 3, G; nguồn rơi chuyển từ Xích Mãng sang Độc Thiềm vì Xích Mãng là trùm TRÚC CƠ, `book-drop-realm.test.ts`): rơi hiếm
     { itemId: bookIdOf("huyet_trao_pha_mach"), chance: 0.006, min: 1, max: 1 },
   ],
+  // Hồ tộc ở Hồ Lâm Hải (#2038 lát Hồ-A): CHƯA sinh ngoài hoang. Nguyên liệu riêng của tộc (Da Cáo, Mật Cáo, Châu Mị Hồ...) thêm ở lát sau cùng icon; tạm chỉ đan hồi phục sẵn có.
+  ngan_ho: [
+    { itemId: "hoi_huyet_dan", chance: 0.15, min: 1, max: 1 },
+    { itemId: "hoi_linh_dan", chance: 0.1, min: 1, max: 1 },
+  ],
+  nhi_vi_linh_ho: [
+    { itemId: "hoi_huyet_dan", chance: 0.18, min: 1, max: 1 },
+    { itemId: "hoi_linh_dan", chance: 0.12, min: 1, max: 1 },
+  ],
+  hong_diep_ho: [
+    { itemId: "hoi_huyet_dan", chance: 0.2, min: 1, max: 2 },
+    { itemId: "hoi_linh_dan", chance: 0.15, min: 1, max: 2 },
+    { itemId: "dai_hoi_huyet_dan", chance: 0.02, min: 1, max: 1 },
+  ],
+  huyen_ho: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.05, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.04, min: 1, max: 1 },
+  ],
+  ngu_vi_yeu_ho: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  cuu_vi_thien_ho: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.12, min: 1, max: 2 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.1, min: 1, max: 2 },
+  ],
   // Trùm Kim Đan: bãi của đội 3-4 người; Giao Lân là nguyên liệu bộ III
   hac_giao: [
     { itemId: "giao_lan", chance: 1, min: 2, max: 4 },
