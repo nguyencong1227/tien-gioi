@@ -10,10 +10,13 @@ import { waitUntilTrue } from "./chrome-wait.mjs";
 
 /** @param {(expression: string) => Promise<unknown>} evalJs */
 export function makeFrames(evalJs) {
-  return (n) =>
-    evalJs(
-      `new Promise((r) => { let k = ${Number(n)}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+  return (n) => {
+    // `n` lạ (NaN, chuỗi, âm, 0): ít nhất MỘT khung. Với `k = NaN` thì `--k <= 0` luôn sai nên vòng không bao giờ kết thúc (treo tới hết hạn CDP): nit của A ở #2111
+    const k = Math.max(1, Math.trunc(Number(n)) || 1);
+    return evalJs(
+      `new Promise((r) => { let k = ${k}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
     );
+  };
 }
 
 /**
