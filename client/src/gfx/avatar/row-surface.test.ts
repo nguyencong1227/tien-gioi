@@ -191,7 +191,8 @@ describe("AvatarRowSurface", () => {
     expect(pages.has("av-1")).toBe(true);
     expect(s.pageOf("A")).toBeUndefined();
     expect(s.pageOf("B")).toBe(1);
-    expect(s.flush(9)).toEqual([1]); // trang 0 không còn nằm trong hàng chờ
+    expect(s.pendingPages).toBe(1); // trang 0 không còn nằm trong hàng chờ tải (chỉ còn trang 1)
+    expect(s.flush(9)).toEqual([1]);
     s.write("C", slotOf(0, 0, 0, 2), 2, rowPixels(2, 1));
     expect(log.filter((l) => l === "create av-0 24x9")).toHaveLength(2);
   });
@@ -220,6 +221,9 @@ describe("AvatarRowSurface", () => {
     const p = f.pages.get("av-0")!;
     expect([p.w, p.h]).toEqual([PAGE.w, PAGE.h]);
     expect([...p.frames.keys()]).toEqual(["A#0", "A#1"]);
+    const log = f.log;
+    expect(log.indexOf("remove av-0")).toBeGreaterThanOrEqual(0); // texture sót bị GỠ TRƯỚC khi dựng trang mới
+    expect(log.indexOf("remove av-0")).toBeLessThan(log.lastIndexOf("create av-0 24x9"));
   });
 });
 
