@@ -92,6 +92,25 @@ Hàm: `pickup`, `dropItem`, `tickLoot`, `releaseLootOwner`. Test: `server/src/sy
 
 > **Lỗ thật đã lấp (#5):** đột biến `>= expiresAt` → `>` ban đầu **SURVIVED** — test cũ tăng `w.now` VƯỢT xa `expiresAt` (dư `LOOT_OWNER_MS`) nên `>=` và `>` cho cùng kết quả. Thêm test ranh giới "hết hạn CHÍNH XÁC tại expiresAt" (kiểm `w.now == expiresAt - 1` còn tồn tại, `w.now == expiresAt` biến mất ngay) ⇒ giờ KILLED.
 
-## Kế các nhóm (đợt sau)
+## Kết quả — nhóm KHO TÔNG MÔN (`sect.ts`)
 
-Đã xong **ví** + **cửa hàng** + **túi đồ** + **rơi đồ** (33 đột biến). Còn: **kho tông môn (`systems/sect.ts`)** — nộp/rút kho, cống hiến qua `sectAwardDay`. Mỗi nhóm bổ sung đột biến vào `MUTATIONS` trong `mutate-money.mjs`, chạy, ghi bảng vào đây. Mục tiêu chung: ≥ 40 đột biến, ≥ 95% KILLED (còn lại là đột biến tương đương ghi lý do).
+Hàm: `sectVaultDeposit` (nộp kho đồ), `sectVaultWithdraw` (rút kho đồ). Test: `server/src/systems/sect-vault.test.ts` (dùng FileSectStore + SectService thật, bất biến bảo tồn `total()` = kho + túi + đồ đất không vượt quá ban đầu).
+
+| # | Hàm | Đột biến | Kết quả | Ghi chú |
+|---|-----|----------|---------|---------|
+| 1 | deposit | đảo `!saveNow` → `saveNow` (lưu lỗi vẫn góp vào kho) | KILLED | đảo điều kiện: lưu KHÔNG được lại tiếp tục góp ⇒ đồ đã trừ khỏi túi mà vào kho = nhân đôi |
+| 2 | deposit | đảo `!sectVaultAccepts` → `sectVaultAccepts` (món chặn vẫn góp) | KILLED | test món bị cấm nộp kho bị từ chối |
+| 3 | deposit | kiểm lại `msg.qty > s2.qty` → `<` (góp quá số đang có) | KILLED | test nộp nhiều hơn túi đang giữ bị từ chối |
+| 4 | withdraw | đảo `!bagHolds` → `bagHolds` (túi đầy vẫn rút) | KILLED | test rút khi túi đầy bị từ chối |
+| 5 | withdraw | `newLifeLockLeft > 0` → `< 0` (kiếp mới vẫn rút đồ được) | KILLED | test kiếp mới (new life) khoá rút kho đồ |
+| 6 | withdraw | `got > 0` → `< 0` (rút xong không lưu hồ sơ) | KILLED | test rút thành công ⇒ hồ sơ phải được lưu |
+| 7 | withdraw | `left > 0` → `< 0` (không trả phần thừa vào kho) | KILLED | test túi đầy giữa chừng ⇒ phần chưa nhận phải trả lại kho (bảo tồn `total()`) |
+| 8 | deposit | đảo `!cur` → `cur` (người ngoài tông môn vẫn góp) | KILLED | test người không thuộc tông môn nộp kho bị từ chối |
+
+**Tỉ lệ kho tông môn:** 8 đột biến · **8 KILLED** · 0 sống sót · 0 tương đương. Bộ test kho tông môn bắt 100% mọi đột biến — đặc biệt giữ vững bất biến **mất hơn nhân đôi** (mục 1, 7): mọi lỗi giữa chừng đều hoàn tác theo hướng MẤT, không bao giờ để đồ nhân đôi.
+
+> **Hai chuỗi trùng đã tách (lượt 70):** đột biến `saveNow` ban đầu SKIP vì chuỗi `if (!(await saveNow(w, sid))) {` xuất hiện 3 lần (sectCreate / sectWithdraw coin / sectVaultDeposit) → thêm dòng `returnToBag(...)` đứng trước để phân biệt; đột biến `newLifeLock` SKIP vì `if (newLifeLockLeft(w, sid) > 0) ...` có 2 lần (rút Linh thạch vs rút đồ kho) → thêm dòng `if (c.travelling || c.limbo) ...` đứng trước (kho rút có travelling/limbo TRƯỚC newLifeLock; rút coin có sau). Sau khi tách: 8/8 KILLED.
+
+## Kế các nhóm
+
+Đã xong **ví** + **cửa hàng** + **túi đồ** + **rơi đồ** + **kho tông môn** (**41 đột biến** · 40 KILLED · 1 lỗ thật đã lấp · 2 TƯƠNG ĐƯƠNG ghi lý do). Đạt mục tiêu ≥ 40 đột biến, ≥ 95% KILLED. Chưa có đột biến sống sót còn lại — mọi lỗ thật đều đã có test giết.
