@@ -605,19 +605,20 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     botKitStats.casts = 0;
     botFleeStats.entered = 0;
     botFleeStats.frames = 0;
+    botFleeStats.castsWhileFleeing = 0;
     let injected = false;
     let ended = false;
     let observeFrom = 0;
-    let startX = 0;
-    let startCasts = 0;
-    let endX = 0;
-    let endCasts = 0;
-    let eastMax = 0; // bot đi về phía ĐÔNG (phía sói) xa nhất so với lúc bắt đầu rút: rút lui đúng hướng thì ~0
-    // Cửa sổ quan sát theo ĐIỀU KIỆN, không theo mốc thời gian cố định (chập chờn #2031: máy tải thì bot chưa kịp nhích 20 px trong 600 ms): kết thúc khi bot đã chạy đủ xa
+    // Đo chỉ trong các khoảng 50 ms bot ĐANG rút (có thêm input rút): ngoài khoảng đó bot có thể vào / ra chế độ rút (khí huyết, đàn sói đổi chỗ) và đi săn, đo cả lúc đó thì đỏ oan
+    // dưới tải (đã gặp: bot đuổi con thỏ về phía đông 235 px giữa hai đợt rút). Hướng rút = tổng dịch chuyển trục x của các khoảng rút; "không bấm chiêu khi rút" đo thẳng bằng
+    // `botFleeStats.castsWhileFleeing` (bộ đếm trong chính mã bot), không phụ thuộc nhịp.
+    let lastX = 0;
+    let lastFrames = 0;
+    let fleeDx = 0;
+    // Cửa sổ quan sát theo ĐIỀU KIỆN, không theo mốc thời gian cố định (chập chờn #2031: máy tải thì bot chưa kịp nhích 20 px trong 600 ms): kết thúc khi bot đã rút đủ xa
     // về phía tây (bot Luyện Khí chỉ 176 khí huyết, sói vẫn đuổi và đánh: cửa sổ càng ngắn càng tốt) hoặc hết hạn rộng (lúc đó ca đỏ thật: bot không chạy)
     const FLEE_MOVED_PX = 40;
     const FLEE_OBSERVE_MAX_MS = 8000;
-    const FLEE_EAST_TOLERANCE_PX = 30;
     const timer = setInterval(() => {
       const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
       if (!room) return;
@@ -639,17 +640,19 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         p.hp = Math.floor(p.maxHp * 0.65);
         if (botFleeStats.frames > 0 && observeFrom === 0) {
           observeFrom = Date.now();
-          startX = p.x;
-          startCasts = botKitStats.casts;
+          lastX = p.x;
+          lastFrames = botFleeStats.frames;
         }
-        if (observeFrom > 0) eastMax = Math.max(eastMax, p.x - startX);
+        if (observeFrom > 0) {
+          if (botFleeStats.frames > lastFrames) fleeDx += p.x - lastX; // khoảng này bot ĐANG rút
+          lastX = p.x;
+          lastFrames = botFleeStats.frames;
+        }
         if (
           observeFrom > 0 &&
-          (startX - p.x >= FLEE_MOVED_PX || Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
+          (-fleeDx >= FLEE_MOVED_PX || Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
         ) {
           ended = true;
-          endX = p.x;
-          endCasts = botKitStats.casts;
           room.broadcast("limbo", {}); // kết thúc lượt chạy sau cửa sổ quan sát
         }
       }
@@ -671,15 +674,10 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(botFleeStats.entered).toBeGreaterThan(0);
     expect(botFleeStats.frames).toBeGreaterThan(0);
     expect(result.error).toContain("bot_died");
-    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot đi về phía tây): bắt đột biến đảo dấu hướng ở dòng gửi input
-    expect(startX - endX, `bot đi ${Math.round(startX - endX)} px về phía tây`).toBeGreaterThan(20);
-    // (a') KHÔNG lao về phía sói ở bất cứ lúc nào trong cửa sổ: cửa sổ kết thúc theo điều kiện "đã nhích 40 px về tây" nên một bot rút NGƯỢC hướng vẫn có thể vòng qua đàn sói
-    // rồi đi về tây; kiểm điểm cuối một mình không bắt được, kiểm cực đông thì bắt được
-    expect(eastMax, `bot lao về phía sói ${Math.round(eastMax)} px`).toBeLessThan(
-      FLEE_EAST_TOLERANCE_PX,
-    );
-    // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút
-    expect(endCasts).toBe(startCasts);
+    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot rút về phía tây): bắt đột biến đảo dấu hướng ở dòng gửi input; chỉ tính các khoảng bot đang rút
+    expect(-fleeDx, `bot rút ${Math.round(-fleeDx)} px về phía tây`).toBeGreaterThan(20);
+    // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút (đo thẳng trong mã bot, tất định)
+    expect(botFleeStats.castsWhileFleeing).toBe(0);
   }, 120_000);
   it("máy chủ thật: bot nhận đòn dồn 30 % trong tích tắc (một con sói, máu còn đầy) vẫn rút qua đường tốc độ mất máu", async () => {
     const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-flee2-"));
