@@ -11,7 +11,6 @@ import {
   TOWER_PARTY_MIN,
   TOWER_ROLE_NAMES,
   TOWER_SEGMENT_FLOORS,
-  isTowerFloorNo,
   parseTowerEnter,
   towerCanEnter,
   towerFloorOf,
@@ -52,7 +51,7 @@ export function readTowerBest(raw: unknown): number {
 
 /** Tầng cao nhất được vào lúc này (1..`TOWER_FLOORS`): `best + 1`, không quá tầng cuối. */
 export function gateOpenFloor(best: number): number {
-  return towerOpenFloor({ best: Math.max(0, Math.min(TOWER_FLOORS, Math.floor(best) || 0)) });
+  return towerOpenFloor({ best: Math.max(0, Math.floor(best) || 0) }); // `towerOpenFloor` tự kẹp ở tầng cuối
 }
 
 export interface GateFloor {
@@ -142,8 +141,7 @@ export function towerGateView(best: number, selected?: number): TowerGateView {
 
 /** Một dòng tả tầng đang chọn: tên, hệ, loại, hạn. `undefined` nếu số tầng sai. */
 export function gateFloorDetail(n: number): string | undefined {
-  if (!isTowerFloorNo(n)) return undefined;
-  const f = towerFloorOf(n);
+  const f = towerFloorOf(n); // số tầng sai -> undefined
   if (!f) return undefined;
   const minutes = Math.round(f.timeMs / 600) / 100; // phút, 2 chữ số
   return `Tầng ${n}: ${f.name} · Hệ ${TOWER_ELEMENT_NAMES[f.element]} · ${TOWER_ROLE_NAMES[f.kind]} · hạn ${minutes} phút.`;

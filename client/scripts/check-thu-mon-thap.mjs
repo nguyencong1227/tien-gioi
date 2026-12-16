@@ -233,6 +233,10 @@ try {
     p.req.includes("Nguyên Anh") && p.req.includes("chỉ đội trưởng"),
     "điều kiện vào nêu cảnh giới và đội trưởng",
   );
+  const focusInside = await evalJs(
+    "document.getElementById('tower-gate-modal').contains(document.activeElement)",
+  );
+  check(focusInside === true, "mở hộp: tiêu điểm bàn phím nằm TRONG hộp");
   check(p.greeting.length > 0, `lời chào của Thủ Môn (${p.greeting.slice(0, 30)}...)`);
   check(p.minChip >= 40, `mọi ô >= 40 px (nhỏ nhất ${Math.round(p.minChip)})`);
   check(
@@ -242,6 +246,12 @@ try {
   await key("Escape");
   p = await probe();
   check(!p.open && p.sent.length === 0, "Esc đóng hộp, KHÔNG gửi gì");
+
+  // nút ✕ đóng hộp, không gửi gì
+  await openGate(3);
+  await click("#tg-close");
+  p = await probe();
+  check(!p.open && p.sent.length === 0, "nút ✕ đóng hộp, KHÔNG gửi gì");
 
   await openGate(12);
   p = await probe();

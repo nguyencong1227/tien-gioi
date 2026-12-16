@@ -4,6 +4,8 @@ import {
   TOWER_DAILY_FLOORS,
   TOWER_FLOORS,
   TOWER_FLOOR_NAMES,
+  TOWER_FLOOR_TIME_MS,
+  TOWER_ROLE_NAMES,
   TOWER_PARTY_MAX,
   TOWER_PARTY_MIN,
   TOWER_SEGMENT_FLOORS,
@@ -21,6 +23,7 @@ import {
   towerGateGridHtml,
   towerGateView,
 } from "./tower-gate";
+import { TOWER_ELEMENT_NAMES } from "./tower";
 
 describe("readTowerBest (tin soul không tin)", () => {
   it("đọc tầng cao nhất, kẹp 0..TOWER_FLOORS và làm tròn xuống", () => {
@@ -29,6 +32,11 @@ describe("readTowerBest (tin soul không tin)", () => {
     expect(readTowerBest({ tower: 9999 })).toBe(TOWER_FLOORS);
     expect(readTowerBest({ tower: -3 })).toBe(0);
     expect(readTowerBest({ tower: TOWER_FLOORS })).toBe(TOWER_FLOORS);
+  });
+
+  it("mảng mang thuộc tính riêng `tower` cũng không phải tin soul hợp lệ -> 0", () => {
+    expect(readTowerBest(Object.assign([], { tower: 7 }))).toBe(0);
+    expect(readTowerBest({ tower: 7 })).toBe(7);
   });
 
   it("thiếu khoá / sai kiểu / không hữu hạn / không phải object / khoá thừa kế -> 0", () => {
@@ -150,6 +158,16 @@ describe("gateFloorDetail", () => {
     expect(d).toMatch(/hạn \d+(\.\d+)? phút\.$/);
   });
 
+  it("nêu đủ hệ (tên tiếng Việt), loại và hạn tính bằng phút đúng bảng hạn của từng loại tầng", () => {
+    for (const n of [1, 3, 5, 24, 40]) {
+      const f = towerFloorOf(n)!;
+      const d = gateFloorDetail(n)!;
+      expect(d, `tầng ${n}`).toContain(`Hệ ${TOWER_ELEMENT_NAMES[f.element]}`);
+      expect(d).toContain(TOWER_ROLE_NAMES[f.kind]);
+      expect(d).toContain(`hạn ${TOWER_FLOOR_TIME_MS[f.kind] / 60_000} phút.`);
+    }
+  });
+
   it("số tầng sai -> undefined", () => {
     for (const bad of [0, 41, 1.5, Number.NaN, -1]) expect(gateFloorDetail(bad)).toBeUndefined();
   });
@@ -168,6 +186,11 @@ describe("towerGateGridHtml", () => {
     expect(html).toContain('value="14" aria-label="Tầng 14');
     expect(/value="14"[^>]*disabled/.test(html)).toBe(true);
     expect(/value="13"[^>]*disabled/.test(html)).toBe(false);
+  });
+
+  it("ô được chọn là tầng `selected` của view, không phải tầng mở mới nhất", () => {
+    const g = towerGateGridHtml(towerGateView(12, 5));
+    expect([...g.matchAll(/value="(\d+)"[^>]*checked/g)].map((m) => Number(m[1]))).toEqual([5]);
   });
 
   it("nhãn đọc màn hình nêu tầng, tên, hệ, loại và trạng thái (đã thắng / chưa mở)", () => {
@@ -210,6 +233,16 @@ describe("towerEnterPayload", () => {
   it("tầng CHƯA mở theo best -> không gửi", () => {
     expect(towerEnterPayload("thu_mon_vo_nhai", 14, 12)).toBeUndefined();
     expect(towerEnterPayload("thu_mon_vo_nhai", 2, 0)).toBeUndefined();
+  });
+
+  it("best rác (NaN / âm) coi như chưa thắng tầng nào: chỉ tầng 1 được gửi", () => {
+    expect(towerEnterPayload("thu_mon_vo_nhai", 1, Number.NaN)).toEqual({
+      npcId: "thu_mon_vo_nhai",
+      floor: 1,
+    });
+    expect(towerEnterPayload("thu_mon_vo_nhai", 1, -7)).toBeDefined();
+    expect(towerEnterPayload("thu_mon_vo_nhai", 2, Number.NaN)).toBeUndefined();
+    expect(towerEnterPayload("thu_mon_vo_nhai", 41, 1e9)).toBeUndefined();
   });
 
   it("id NPC hoặc số tầng sai kiểu -> không gửi (không ném)", () => {
@@ -296,7 +329,9 @@ describe("nối dây (canh mã nguồn)", () => {
     const cell = /\.tg-cell \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(Number(/min-width:\s*(\d+)px/.exec(cell)?.[1])).toBeGreaterThanOrEqual(40);
     expect(Number(/min-height:\s*(\d+)px/.exec(cell)?.[1])).toBeGreaterThanOrEqual(40);
-    expect(css).toMatch(/\.tg-cell\.locked \{[^}]*opacity/);
+    const locked = Number(/\.tg-cell\.locked \{[^}]*opacity:\s*([\d.]+)/.exec(css)?.[1]);
+    expect(locked).toBeLessThan(0.7); // ô chưa mở phải MỜ rõ rệt so với ô mở
+    expect(locked).toBeGreaterThan(0);
     expect(css).toMatch(/\.tg-cell:has\(input:checked\)/);
     expect(css).toMatch(/\.tg-cell:has\(input:focus-visible\)/);
   });
