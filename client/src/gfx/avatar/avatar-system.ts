@@ -30,14 +30,17 @@ import { AVATAR_ART_L0, robeDefaults, type AvatarArtManifest } from "./look-asse
 export const AVATAR_PAGE_COLS = 21;
 export const AVATAR_PAGE_LINES = 8;
 
-/** Ngân sách theo bậc chất lượng (khởi điểm của thiết kế mục 7, chờ số đo `perf:mobile`): số trang, mili giây ghép và số hàng ghép tối đa mỗi khung. */
+/**
+ * Ngân sách theo bậc chất lượng (khởi điểm của thiết kế mục 7): số trang, mili giây ghép, số hàng ghép tối đa mỗi khung, và giãn cách tối thiểu giữa hai lần TẢI trang lên GPU
+ * (`uploadGapMs`; số đo `perf:mobile` / khởi động hàng loạt ở CPU 6x: mỗi khung đều tải một trang ~2 MB làm 12-16 khung vượt 33 ms trong ~1,3 s đầu, giãn ra thì gộp nhiều hàng vào một lần tải).
+ */
 export const AVATAR_TIER_BUDGET: Readonly<
-  Record<Tier, { maxPages: number; budgetMs: number; maxRows: number }>
+  Record<Tier, { maxPages: number; budgetMs: number; maxRows: number; uploadGapMs: number }>
 > = {
-  low: { maxPages: 2, budgetMs: 2, maxRows: 2 },
-  mid: { maxPages: 4, budgetMs: 3, maxRows: 3 },
-  high: { maxPages: 8, budgetMs: 4, maxRows: 4 },
-  ultra: { maxPages: 16, budgetMs: 4, maxRows: 6 },
+  low: { maxPages: 2, budgetMs: 2, maxRows: 2, uploadGapMs: 100 },
+  mid: { maxPages: 4, budgetMs: 3, maxRows: 3, uploadGapMs: 67 },
+  high: { maxPages: 8, budgetMs: 4, maxRows: 4, uploadGapMs: 34 },
+  ultra: { maxPages: 16, budgetMs: 4, maxRows: 6, uploadGapMs: 0 },
 };
 
 export interface AvatarSystemOptions {
@@ -92,6 +95,7 @@ export class AvatarSystem {
       maxPages: b.maxPages,
       budgetMs: b.budgetMs,
       maxRows: b.maxRows,
+      minUploadGapMs: b.uploadGapMs,
     });
   }
 
