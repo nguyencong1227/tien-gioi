@@ -265,6 +265,11 @@ try {
   await key("Escape");
   p = await probe();
   check(!p.open && p.sent.length === 0, "Esc đóng hộp, KHÔNG gửi gì");
+  // đóng xong không để lại mục mồ côi trong `modalStack` (nếu còn, Esc kế tiếp bị "đóng" một hộp không có thật và nuốt mất)
+  check(
+    (await evalJs("window.__ui.closeTopModal()")) === false,
+    "đóng hộp xong: modalStack sạch (Esc kế không bị nuốt)",
+  );
 
   // nút ✕ đóng hộp, không gửi gì
   await openGate(3);
