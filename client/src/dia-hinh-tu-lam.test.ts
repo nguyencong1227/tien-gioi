@@ -230,7 +230,7 @@ describe("trang duyệt: DH-01 (địa hình Lạc Hà)", () => {
     return () => fs.rmSync(dir, { recursive: true, force: true });
   }, 60000);
 
-  it("hien-tai.png và T.png là hai nửa (đang dùng | tự làm) của CÙNG cảnh thử 224 x 144; khai đủ đối tượng, chú thích <= 200 ký tự", () => {
+  it("hien-tai.png và T.png là hai nửa của CÙNG cảnh thử 224 x 144 và nay TRÙNG nhau (gói đã dùng bản tự làm); tờ vá đủ 189 ô; khai đủ đối tượng, chú thích <= 200 ký tự", () => {
     const e = made["DH-01"]!;
     expect(e.doi_tuong).toMatch(/Lạc Hà/);
     expect(e.hien_tai?.anh).toBe("DH-01/hien-tai.png");
@@ -256,9 +256,25 @@ describe("trang duyệt: DH-01 (địa hình Lạc Hà)", () => {
             hexAt(p, x, y),
           );
     }
-    expect(sha(decode(fs.readFileSync(path.join(dir, "DH-01", "T.png"))))).not.toBe(
+    // ĐÃ thay hình thật (người dùng duyệt DH-01, QUYET_DINH_M3 mục 81): cảnh thử GHÉP TỪ Ô CỦA GÓI bản đồ Lạc Hà (`hien-tai.png`: cắt ô theo đúng mặt nạ từ
+    // `packs/map-lac_ha/tileset_world.png`) trùng từng điểm với cảnh thử vẽ thẳng bằng bản tự làm (`T.png`): mọi ô cỏ / đất / cát / đá lát / nước trong gói đã là bản tự làm
+    expect(sha(decode(fs.readFileSync(path.join(dir, "DH-01", "T.png"))))).toBe(
       sha(decode(fs.readFileSync(path.join(dir, "DH-01", "hien-tai.png")))),
     );
+    // tờ vá `o-lac_ha.png` (script dựng tileset dán lên tờ gốc): 22 x 28 ô, đúng 189 ô có hình (cỏ + 4 loại x 47 ô ghép góc), ô nào có hình thì đặc hẳn
+    const va = decode(fs.readFileSync(path.join(dir, "DH-01", "o-lac_ha.png")));
+    expect([va.w, va.h]).toEqual([22 * 16, 28 * 16]);
+    let tiles = 0;
+    for (let r = 0; r < 28; r++)
+      for (let c = 0; c < 22; c++) {
+        let solid = 0;
+        for (let y = 0; y < 16; y++)
+          for (let x = 0; x < 16; x++)
+            if (va.data[((r * 16 + y) * va.w + c * 16 + x) * 4 + 3] === 255) solid++;
+        expect(solid === 0 || solid === 256, `ô (${c}, ${r}): ${solid}`).toBe(true);
+        if (solid) tiles++;
+      }
+    expect(tiles).toBe(189);
   });
 
   it("tệp TRONG REPO khớp bản sinh từng byte (sửa hình thì chạy lại `node client/scripts/gen-assets.mjs --tu-lam`)", () => {

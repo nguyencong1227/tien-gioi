@@ -56,7 +56,7 @@ import {
   type HitEvent,
 } from "./quest-walk";
 import { defineRooms } from "../src/rooms/WorldRoom";
-import { freePort } from "../src/test-port";
+import { listenWithRetry } from "../src/test-port";
 import { addMonster } from "../src/systems/test-helpers";
 import { assertNotProd } from "./assert-not-prod";
 
@@ -253,9 +253,13 @@ describe("quest-walk: dòng nối bộ chiêu vào vòng đánh (máy chủ th�
     process.env.DATA_DIR = path.join(tempDir, "players");
     const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
     defineRooms(server);
-    const port = await freePort();
-    assertNotProd(port, "quest-walk-kit-test");
-    await server.listen(port);
+    // `listenWithRetry` (không `freePort` rồi `listen` rời: hai tệp song song có thể giành cùng cổng giữa hai bước -> EADDRINUSE, #376); luật cổng 2567 kiểm TRƯỚC mỗi lần nghe
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-kit-test");
+        return server.listen(p);
+      },
+    });
     const client = new Client(`ws://127.0.0.1:${port}`);
     // Cùng nhiệm vụ thật `tru_tho` (máy chủ chỉ nhận id thật) nhưng bot nạp ở Luyện Khí để có ô chiêu mở (Phàm Nhân: mọi ô còn khoá)
     const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
@@ -370,9 +374,12 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     process.env.DATA_DIR = path.join(tempDir, "players");
     const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
     defineRooms(server);
-    const port = await freePort();
-    assertNotProd(port, "quest-walk-guc-test");
-    await server.listen(port);
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-guc-test");
+        return server.listen(p);
+      },
+    });
     const client = new Client(`ws://127.0.0.1:${port}`);
     const origJoin = client.joinOrCreate.bind(client);
     client.joinOrCreate = async (...args: any[]) => {
@@ -400,9 +407,12 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     process.env.DATA_DIR = path.join(tempDir, "players");
     const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
     defineRooms(server);
-    const port = await freePort();
-    assertNotProd(port, "quest-walk-guc2-test");
-    await server.listen(port);
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-guc2-test");
+        return server.listen(p);
+      },
+    });
     const client = new Client(`ws://127.0.0.1:${port}`);
     let roomId = "";
     const origJoin = client.joinOrCreate.bind(client);
@@ -558,9 +568,12 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     process.env.DATA_DIR = path.join(tempDir, "players");
     const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
     defineRooms(server);
-    const port = await freePort();
-    assertNotProd(port, "quest-walk-flee-test");
-    await server.listen(port);
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-flee-test");
+        return server.listen(p);
+      },
+    });
     const client = new Client(`ws://127.0.0.1:${port}`);
     let roomId = "";
     let sessionId = "";
@@ -641,9 +654,12 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     process.env.DATA_DIR = path.join(tempDir, "players");
     const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
     defineRooms(server);
-    const port = await freePort();
-    assertNotProd(port, "quest-walk-flee2-test");
-    await server.listen(port);
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-flee2-test");
+        return server.listen(p);
+      },
+    });
     const client = new Client(`ws://127.0.0.1:${port}`);
     let roomId = "";
     let sessionId = "";
@@ -787,9 +803,12 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
     process.env.DATA_DIR = path.join(tempDir, "players");
     const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
     defineRooms(server);
-    const port = await freePort();
-    assertNotProd(port, "quest-walk-widen-test");
-    await server.listen(port);
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-widen-test");
+        return server.listen(p);
+      },
+    });
     const client = new Client(`ws://127.0.0.1:${port}`);
     let roomId = "";
     const origJoin = client.joinOrCreate.bind(client);
@@ -845,9 +864,12 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
     process.env.DATA_DIR = path.join(tempDir, "players");
     const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
     defineRooms(server);
-    const port = await freePort();
-    assertNotProd(port, "quest-walk-widen2-test");
-    await server.listen(port);
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-widen2-test");
+        return server.listen(p);
+      },
+    });
     const client = new Client(`ws://127.0.0.1:${port}`);
     let roomId = "";
     let sessionId = "";
@@ -917,9 +939,12 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
     process.env.DATA_DIR = path.join(tempDir, "players");
     const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
     defineRooms(server);
-    const port = await freePort();
-    assertNotProd(port, "quest-walk-widen3-test");
-    await server.listen(port);
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-widen3-test");
+        return server.listen(p);
+      },
+    });
     const client = new Client(`ws://127.0.0.1:${port}`);
     let roomId = "";
     let sessionId = "";

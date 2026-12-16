@@ -623,7 +623,8 @@ describe("cây nguyên khối: đồng bộ với máy chủ, script dựng tile
       let opaque = 0;
       for (let j = 0; j < h; j++)
         for (let i = 0; i < w; i++) if (png.alpha(x + i, y + j) === 255) opaque++;
-      expect(opaque).toBeGreaterThan(600); // một cây trọn vẹn 32 x 31, không phải ô lẻ
+      // một cây trọn vẹn 32 x 31, không phải ô lẻ (ngưỡng 600 -> 500 từ khi dùng cây TỰ LÀM đã duyệt, mục 81: tùng ba tầng của Hàn Vân thon, 566 điểm)
+      expect(opaque).toBeGreaterThan(500);
       // quanh khung (1 px) trống: sprite không đè lên ô nào của lưới tileset
       for (let i = -1; i <= w; i++) {
         expect(png.alpha(x + i, y - 1)).toBe(0);

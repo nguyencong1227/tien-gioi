@@ -34,6 +34,9 @@ import {
   type AmbushStateMsg,
   type WorldBossMsg,
   type FinalChoiceStateMsg,
+  type WardrobeMsg,
+  defaultLook,
+  encodeLook,
   type SectMsg,
   type SectPresenceMsg,
   type DuelInvitedMsg,
@@ -86,6 +89,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const ambushStates: { sid: string; msg: AmbushStateMsg }[] = [];
   const worldBosses: { sid: string; msg: WorldBossMsg }[] = [];
   const finalChoiceStates: { sid: string; msg: FinalChoiceStateMsg }[] = [];
+  const wardrobes: { sid: string; msg: WardrobeMsg }[] = [];
   const dmgs: DmgMsg[] = [];
   /** Số sát thương gửi RIÊNG cho chủ (sát thương theo giây): tách khỏi `dmgs` (gửi gần). */
   const dmgsTo: { sid: string; msg: DmgMsg }[] = [];
@@ -130,6 +134,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       ambushState: (sid, msg) => ambushStates.push({ sid, msg }),
       worldBoss: (sid, msg) => worldBosses.push({ sid, msg }),
       finalChoiceState: (sid, msg) => finalChoiceStates.push({ sid, msg }),
+      wardrobe: (sid, msg) => wardrobes.push({ sid, msg }),
     },
     map,
     hub,
@@ -171,6 +176,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     ambushStates,
     worldBosses,
     finalChoiceStates,
+    wardrobes,
     dmgs,
     dmgsTo,
   };
@@ -179,6 +185,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
 export function addPlayer(w: World, sid: string, realm = 0, tier = 0) {
   const p = new Player();
   p.name = sid;
+  p.look = encodeLook(defaultLook("nam")); // như `onJoin`: người chơi thật luôn có ngoại hình (đo băng thông đúng)
   p.realm = realm;
   p.tier = tier;
   p.x = w.map.townPx.x + w.map.townPx.r + 400;

@@ -1,6 +1,6 @@
 # Nguồn nội dung, hình ảnh và âm thanh lấy từ bên ngoài
 
-> Tài liệu này ghi MỌI thứ trong repo mà không do dự án Tiên Giới tự làm ra (ngoài các tài sản CC0 / CC-BY đã ghi ở `CREDITS.md`). Quyết định gốc: `~/TT/orchestra/QUYET_DINH_M3.md` mục **19, 20** (14/11/2026). Kế hoạch dùng: `docs/PHAN_CONG_M7.md` mục 4.
+> Tài liệu này ghi MỌI thứ trong repo mà không do dự án Tiên Giới tự làm ra (ngoài các tài sản CC0 / CC-BY đã ghi ở `CREDITS.md`). Quyết định gốc: `~/TT/orchestra/QUYET_DINH_M3.md` mục **19, 20** (14/11/2026). Kế hoạch dùng: `docs/PHAN_CONG_M7.md` mục 4. Bản kiểm kê tồn kho nội dung VKTT còn lại (bao nhiêu đã/chưa chuyển, loại nào hợp, đề xuất lô kế): `docs/TON_KHO_NOI_DUNG_VKTT.md`.
 
 ## 1. Vạn Kiếp Tu Tiên
 

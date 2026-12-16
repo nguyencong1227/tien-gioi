@@ -1,6 +1,6 @@
 // Ca canh MẪU HIỆU ỨNG CHIÊU tự làm (#1829, 2D-5): khung KIẾM KHÍ `swordbeam` 48x16 vẽ lại ở `client/scripts/gen-assets.mjs` (`drawSwordBeamTuLam`).
 // Khung phải thay được thẳng vào atlas mà không sửa `fxSword` của `WorldScene` (cùng cỡ, cùng chiều bay, tông sáng để `setTint` nhuộm ra màu vũ khí, cộng sáng ADD).
-// Hình thật (khung `swordbeam` của atlas) CHƯA đổi: chỉ có ảnh xem thử + phương án T ở trang duyệt (mã mới KK-01).
+// Hình thật (khung `swordbeam` của atlas) ĐÃ đổi sang bản tự làm từ 14/12/2026 (người dùng duyệt KK-01, QUYET_DINH_M3 mục 81).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -73,12 +73,27 @@ function span(p: Img, x: number): [number, number] {
 }
 
 describe("kiếm khí tự làm (mẫu hiệu ứng chiêu, KK-01)", () => {
-  it("cùng khung 48x16 với hình đang dùng, khác hình; khung `swordbeam` THẬT của atlas vẫn vẽ bằng hàm cũ", () => {
+  it("cùng khung 48x16 với hình đang dùng, khác hình; khung `swordbeam` THẬT của atlas ĐÃ là bản tự làm (mục 81)", () => {
     expect([cu.w, cu.h]).toEqual([48, 16]);
     expect([moi.w, moi.h]).toEqual([48, 16]);
     expect(Buffer.from(moi.data).equals(Buffer.from(cu.data))).toBe(false);
-    expect(SCRIPT_TEXT).toContain('push("swordbeam", drawSwordBeam());');
-    expect(SCRIPT_TEXT).not.toContain('push("swordbeam", drawSwordBeamTuLam());');
+    expect(SCRIPT_TEXT).toContain('push("swordbeam", drawSwordBeamTuLam());');
+    expect(SCRIPT_TEXT).not.toContain('push("swordbeam", drawSwordBeam());');
+    // khung trong atlas.png trùng từng điểm ảnh với bản tự làm
+    const atlas = JSON.parse(
+      fs.readFileSync(path.join(path.dirname(SCRIPT), "../public/assets/atlas.json"), "utf-8"),
+    ) as { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }> };
+    const atlasPng = decode(
+      fs.readFileSync(path.join(path.dirname(SCRIPT), "../public/assets/atlas.png")),
+    );
+    const f = atlas.frames.swordbeam!.frame;
+    expect([f.w, f.h]).toEqual([moi.w, moi.h]);
+    for (let y = 0; y < f.h; y++)
+      for (let x = 0; x < f.w; x++)
+        for (let c = 0; c < 4; c++)
+          expect(atlasPng.data[((f.y + y) * atlasPng.w + f.x + x) * 4 + c], `(${x},${y})`).toBe(
+            moi.data[(y * moi.w + x) * 4 + c],
+          );
   });
 
   it("bảng màu ba tông SÁNG (trắng / lam nhạt / lam) để `setTint` nhuộm ra màu vũ khí; độ trong lượng tử hoá (không chuyển màu mịn)", () => {
