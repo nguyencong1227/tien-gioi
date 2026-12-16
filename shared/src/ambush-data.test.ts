@@ -359,6 +359,17 @@ describe("ambushViolations: bầy", () => {
 
 describe("ambushCoverageViolations", () => {
   const maps = MAPS.map((m) => m.id);
+  it("mặc định chỉ đòi phủ bản đồ ĐÃ có quái: bản đồ mở nhưng trống (`monsterCap {}`) được miễn, hết trống thì tự phải đủ", () => {
+    const empty = MAPS.filter((m) => m.monsterCap && Object.keys(m.monsterCap).length === 0).map(
+      (m) => m.id,
+    );
+    expect(empty).toContain("ho_lam_hai"); // bản đồ yêu tộc đầu tiên (mục 83) còn trống
+    // miễn: mặc định không nhắc tới nó; cho tên nó vào thì đòi đủ 3 mức x (cảnh + bầy) như mọi bản đồ khác
+    expect(ambushCoverageViolations().join("\n")).not.toMatch(/ho_lam_hai/);
+    expect(ambushCoverageViolations(AMBUSH_SCENES, AMBUSH_FOES, ["ho_lam_hai"]).length).toBe(
+      AMBUSH_TIERS.length * 2,
+    );
+  });
   it("dữ liệu rỗng thiếu mọi (bản đồ, mức): 2 lỗi (cảnh + bầy) mỗi ô", () => {
     expect(ambushCoverageViolations([], [], maps).length).toBe(
       maps.length * AMBUSH_TIERS.length * 2,

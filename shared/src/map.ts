@@ -516,6 +516,11 @@ export const KIEM_TRACH_ID = "kiem_trach";
 export const THIEN_MON_HA_ID = "thien_mon_ha";
 /** Bản đồ yêu tộc đầu tiên (mục 83 đợt 4, `docs/COT_TRUYEN.md` 11.3, A5): rừng của Hồ tộc cho Trúc Cơ - Kim Đan, NHÁNH PHỤ ngoài mạch chính, vào bằng cổng phụ `hac_phong_dong` của Hắc Phong Cốc (không có cổng bắc). MỞ NHƯNG TRỐNG (`monsterCap {}`, chưa NPC / quái) tới khi D / E đổ nội dung. */
 export const HO_LAM_HAI_ID = "ho_lam_hai";
+/**
+ * Bản đồ NHÁNH PHỤ ngoài mạch chính (mục 83 đợt 4: bản đồ yêu tộc): KHÔNG có dòng `CHAPTERS`, không có cổng `<id>_bac`, không nằm trên trục bắc-nam của mạch truyện; vào bằng cổng phụ ở một bản đồ của mạch chính.
+ * Các test "trục bắc-nam / một dòng chương mỗi bản đồ" lọc bản đồ này ra; thêm bản đồ yêu tộc mới thì thêm id vào đây.
+ */
+export const BRANCH_MAP_IDS: readonly string[] = [HO_LAM_HAI_ID];
 
 /**
  * ĐỊNH NGHĨA SINH THEO `seed` của bốn bản đồ thường: nguồn gốc cũ, nay là "đồng hồ chuẩn" của test và đầu vào của công cụ `npm run map:bake -w server`

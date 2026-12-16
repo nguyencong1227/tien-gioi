@@ -5,6 +5,7 @@ import { MONSTER_BY_ID, MONSTER_CAP, PLAYER_RADIUS } from "./game";
 import { portalLinkViolations } from "./map-checks";
 import { adoptTiledMapFiles } from "./map-files";
 import {
+  BRANCH_MAP_IDS,
   KIEM_TRACH_ID,
   MAPS,
   PROCEDURAL_MAPS,
@@ -31,7 +32,8 @@ describe("Kiếm Trạch và Thiên Môn Hạ: đăng ký bản đồ thứ chí
     const ids = MAPS.map((m) => m.id);
     expect(ids.indexOf(KIEM_TRACH_ID)).toBe(ids.indexOf(U_HON_DIEN_ID) + 1);
     expect(ids.indexOf(THIEN_MON_HA_ID)).toBe(ids.indexOf(KIEM_TRACH_ID) + 1);
-    expect(ids[ids.length - 1]).toBe(THIEN_MON_HA_ID);
+    // bản đồ cuối của MẠCH CHÍNH (nhánh phụ yêu tộc nằm sau, ngoài trục)
+    expect(ids.filter((id) => !BRANCH_MAP_IDS.includes(id)).at(-1)).toBe(THIEN_MON_HA_ID);
     for (const id of [KIEM_TRACH_ID, THIEN_MON_HA_ID])
       expect(PROCEDURAL_MAPS.some((m) => m.id === id)).toBe(true);
     expect(kt.def.tiles).toBeDefined();
