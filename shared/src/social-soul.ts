@@ -26,7 +26,8 @@ export type SocialCounterMode = "add" | "max";
 
 /**
  * Bộ đếm CỐ ĐỊNH (không `:`): `kiep` (số kiếp đã bắt đầu, max), `realm_step` (bậc cảnh giới cao nhất từng đạt, max), `sect_level` (cấp tông cao nhất từng ở, max),
- * `pk_won` / `pk_lost` (add), `world_boss_joined` (số sự kiện trùm thế giới đã qua ngưỡng đóng góp, add), `world_boss_top` (số lần vào top đóng góp, add).
+ * `pk_won` / `pk_lost` (add), `world_boss_joined` (số sự kiện trùm thế giới đã qua ngưỡng đóng góp, add), `world_boss_top` (số lần vào top đóng góp, add),
+ * `tower` (tầng cao nhất đã thắng ở Vô Nhai Uyên, max, 1..`TOWER_FLOORS`; máy chủ ghi ở lát T2.3 khi thắng tầng, để thành tựu / danh hiệu mốc tầng 10 / 20 / 30 / 40 gắn vào).
  */
 export const SOCIAL_FIXED_COUNTERS: Readonly<Record<string, SocialCounterMode>> = {
   kiep: "max",
@@ -36,6 +37,7 @@ export const SOCIAL_FIXED_COUNTERS: Readonly<Record<string, SocialCounterMode>> 
   pk_lost: "add",
   world_boss_joined: "add",
   world_boss_top: "add",
+  tower: "max",
 };
 
 /** HỌ bộ đếm có đuôi `<họ>:<id>`: `boss:<loài trùm>` (số lần hạ, add), `craft:<nghề>` (số lần chế, add), `map:<mã bản đồ>` (đã tới = 1, max), `choice:<lựa chọn cuối>` (đã từng chọn = 1, max; #1703 lát 10-E, `final-choice.ts`). */
