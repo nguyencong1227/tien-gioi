@@ -251,6 +251,20 @@ describe("AvatarRowCache: thiếu hình / thiếu gói", () => {
     expect(h.atlas.stats().rows).toBe(0);
   });
 
+  it("`pending` chỉ đếm hàng ĐANG CHỜ (không đếm hàng `none` hay `ready`)", () => {
+    const h = harness();
+    h.cache.want(want("A"), 0);
+    h.cache.want({ lookKey: "A", state: "run", dir: "right" }, 0); // sẽ thành none
+    h.cache.want(want("B"), 0);
+    expect(h.cache.pending).toBe(3);
+    const r = h.tick(0);
+    expect(r.pending).toBe(0);
+    expect(h.cache.pending).toBe(0);
+    h.ready.delete("C");
+    h.cache.want(want("C"), 1);
+    expect(h.cache.pending).toBe(1);
+  });
+
   it("invalidate: hàng `none` xếp hàng lại (vd gói lớp vừa về), các hàng khác không đổi", () => {
     const h = harness();
     h.cache.want({ lookKey: "A", state: "run", dir: "right" }, 0);
@@ -317,6 +331,21 @@ describe("AvatarRowCache: hết chỗ, đẩy hàng, thu hồi", () => {
     expect(h.evicts).toEqual([rowCacheKey("A", "walk", "right")]);
     expect(h.cache.status(rowCacheKey("A", "walk", "right"))).toBe("none"); // job đã bỏ
     expect(h.cache.want(want("A"), 400)).toBe("pending"); // want lại thì xếp hàng ghép lại
+  });
+
+  it("touch làm hàng MỚI hơn trong LRU: hết chỗ thì đẩy hàng cũ hơn (B), giữ hàng vừa dùng (A)", () => {
+    const h = harness({ pageW: 12 * CELL.w, pageH: CELL.h, maxPages: 1 }); // vừa đúng hai hàng walk
+    h.cache.want(want("A"), 0);
+    h.cache.want(want("B"), 1);
+    h.tick(1);
+    h.cache.release(want("A"));
+    h.cache.release(want("B"));
+    h.cache.touch(want("A"), 50); // A vừa phát hoạt ảnh
+    h.cache.want(want("C"), 60);
+    const r = h.tick(60);
+    expect(r.evicted).toEqual([rowCacheKey("B", "walk", "right")]);
+    expect(r.composed).toEqual([rowCacheKey("C", "walk", "right")]);
+    expect(h.cache.status(rowCacheKey("A", "walk", "right"))).toBe("ready");
   });
 
   it("trim: hàng hết dùng quá hạn bị gỡ + báo evict + trả trang trống để huỷ; hàng đang dùng còn nguyên", () => {
