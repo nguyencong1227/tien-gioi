@@ -96,6 +96,9 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   huyen_ho: 3,
   ngu_vi_yeu_ho: 3,
   cuu_vi_thien_ho: 3,
+  // Hai trùm Hồ tộc (lát Hồ-A2): Kim Đan (chưa rơi sách chiêu)
+  ngoc_dien_ho_co: 3,
+  van_tuong_ho_vuong: 3,
 };
 
 /** Bậc khai của quái `id` (id đến từ client / file lưu thì không tin `MONSTER_REALM["constructor"]`); `undefined` nếu chưa khai. */

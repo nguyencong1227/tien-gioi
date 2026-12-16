@@ -1525,6 +1525,17 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "dai_hoi_huyet_dan", chance: 0.12, min: 1, max: 2 },
     { itemId: "dai_hoi_linh_dan", chance: 0.1, min: 1, max: 2 },
   ],
+  // Hai trùm Hồ tộc (lát Hồ-A2): tạm đan Kim Đan chắc chắn; nguyên liệu riêng (Vân Tương Hồ Điệp...) + icon là lát Hồ-A3
+  ngoc_dien_ho_co: [
+    { itemId: "dai_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.6, min: 1, max: 1 },
+    { itemId: "tu_khi_dan", chance: 0.3, min: 1, max: 1 },
+  ],
+  van_tuong_ho_vuong: [
+    { itemId: "dai_hoi_huyet_dan", chance: 1, min: 2, max: 3 },
+    { itemId: "dai_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "tu_khi_dan", chance: 0.5, min: 1, max: 1 },
+  ],
   // Trùm Kim Đan: bãi của đội 3-4 người; Giao Lân là nguyên liệu bộ III
   hac_giao: [
     { itemId: "giao_lan", chance: 1, min: 2, max: 4 },
