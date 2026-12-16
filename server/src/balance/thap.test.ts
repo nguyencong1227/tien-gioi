@@ -1,6 +1,13 @@
 // Cân bằng Vô Nhai Uyên: mô phỏng đúng cơ chế (tất định, dùng mã thật), cổng của thiết kế mục 6 và công thức giá trị tầng.
 import { describe, expect, it } from "vitest";
-import { TOWER_FLOORS, TOWER_REWARD, towerFloorOf } from "@tien-gioi/shared";
+import {
+  MONSTERS,
+  TOWER_FLOORS,
+  TOWER_REWARD,
+  monsterRealmOf,
+  towerFloorOf,
+} from "@tien-gioi/shared";
+import { expectedBookValue, monsterEconomy } from "./simulate";
 import {
   ASSUME_THAP,
   THAP_SAMPLE_FLOORS,
@@ -31,6 +38,14 @@ describe("fightFloor / summarizeFloor (mô phỏng bằng mã server thật)", (
       expect(s.simSeconds!).toBeLessThan(f.timeMs / 1000);
       expect(s.realMinutes).toBeGreaterThan(0);
     }
+  });
+
+  it("đội QUÁ YẾU (Luyện Khí) ở tầng dải cao thua nhanh: quái đánh thật (có người chết), kết thúc sớm trước hạn tầng, không coi là thắng", () => {
+    const f = towerFloorOf(25)!;
+    const r = fightFloor(25, 1, { realm: 1, tier: 0 }, 1);
+    expect(r.cleared).toBe(false);
+    expect(r.deaths).toBe(1);
+    expect(r.seconds).toBeLessThan(f.timeMs / 1000); // thua vì hết người, không chạy tới giới hạn 1800 giây của vòng mô phỏng
   });
 
   it("một người ở dải cao yếu hơn đội đông: không thắng nhanh hơn đội 4 người", () => {
@@ -87,6 +102,28 @@ describe("floorValue / huntCoinPerMin (công thức)", () => {
     expect(v1.coinNet).toBeLessThan(v0.coinNet); // uống đan thì ròng thấp hơn
     // cùng thưởng, thời gian dài gấp đôi thì thu nhập / phút giảm một nửa
     expect(floorValue(fake(2, 4, 0))!.coinPerMin).toBeCloseTo(v0.coinPerMin / 2, 6);
+  });
+
+  it("săn tốt nhất = quái THƯỜNG đúng bậc, trừ sách chiêu (kiểm độc lập bằng cách tính lại từ đầu)", () => {
+    for (const [realm, tier] of [
+      [4, 4],
+      [5, 4],
+    ] as const) {
+      let best = 0;
+      let bestWithBooks = 0;
+      let anyBook = false;
+      for (const m of MONSTERS) {
+        if (m.boss || monsterRealmOf(m.id) !== realm) continue;
+        const e = monsterEconomy(m, realm, tier);
+        if (!e) continue;
+        const books = e.killsPerHour * expectedBookValue(m.id);
+        if (books > 0) anyBook = true;
+        best = Math.max(best, (e.totalCoinPerHour - books) / 60);
+        bestWithBooks = Math.max(bestWithBooks, e.totalCoinPerHour / 60);
+      }
+      expect(huntCoinPerMin(realm, tier)).toBeCloseTo(best, 9);
+      if (anyBook) expect(huntCoinPerMin(realm, tier)).toBeLessThan(bestWithBooks);
+    }
   });
 
   it("săn tốt nhất ở dải cao nhiều hơn dải thấp (Hóa Thần > Nguyên Anh)", () => {
