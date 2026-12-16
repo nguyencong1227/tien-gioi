@@ -25,6 +25,7 @@ import {
   type LayerStoreOptions,
 } from "./layer-store";
 import { AVATAR_ART_L0, robeDefaults, type AvatarArtManifest } from "./look-assets";
+import { AVATAR_PACK_BASE_URL } from "./shared-store";
 
 /** Trang atlas: 21 cột x 8 dòng ô 48x64 = 1008x512 px (~2 MB). Phaser 3.90 tải lại CẢ trang mỗi lần `refresh`, nên trang nhỏ rẻ hơn (thiết kế mục 7). */
 export const AVATAR_PAGE_COLS = 21;
@@ -50,6 +51,11 @@ export interface AvatarSystemOptions {
   /** Thư mục gốc của gói hình, có `/` cuối; tệp ở `<baseUrl><cỡ khung>/...` (mặc định `/assets/avatar/`). */
   baseUrl?: string;
   manifest?: AvatarArtManifest;
+  /**
+   * Kho ảnh lớp có sẵn để DÙNG CHUNG (`sharedLayerStore()`: màn tạo nhân vật đã nạp gói thì vào game khỏi nạp / giải mã lại). Không truyền thì tự dựng kho riêng từ `baseUrl` / `manifest` /
+   * bộ nạp bên dưới (test). Kho truyền vào phải cùng `manifest` với hệ này.
+   */
+  store?: AvatarLayerStore;
   /** Tiêm cho test: bộ nạp JSON / PNG, đồng hồ thử lại của kho ảnh. */
   fetchJson?: LayerStoreOptions["fetchJson"];
   decode?: LayerStoreOptions["decode"];
@@ -78,13 +84,15 @@ export class AvatarSystem {
   constructor(o: AvatarSystemOptions) {
     const manifest = o.manifest ?? AVATAR_ART_L0;
     this.states = new Set(manifest.states);
-    this.store = new AvatarLayerStore({
-      manifest,
-      baseUrl: o.baseUrl ?? "/assets/avatar/",
-      fetchJson: o.fetchJson ?? fetchJsonUrl,
-      decode: o.decode ?? decodePngUrl,
-      clock: o.clock,
-    });
+    this.store =
+      o.store ??
+      new AvatarLayerStore({
+        manifest,
+        baseUrl: o.baseUrl ?? AVATAR_PACK_BASE_URL,
+        fetchJson: o.fetchJson ?? fetchJsonUrl,
+        decode: o.decode ?? decodePngUrl,
+        clock: o.clock,
+      });
     const b = AVATAR_TIER_BUDGET[o.tier];
     this.controller = new AvatarController({
       scene: o.scene,

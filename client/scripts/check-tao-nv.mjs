@@ -93,7 +93,7 @@ try {
   await send("Fetch.enable", { patterns: [{ urlPattern: "*/assets/avatar/*" }] });
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source:
-      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.setItem('tg_reduced_motion','1');}catch(e){}",
+      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.setItem('tg_reduced_motion','1');}catch(e){} window.__puts = 0; try { const o = CanvasRenderingContext2D.prototype.putImageData; CanvasRenderingContext2D.prototype.putImageData = function () { window.__puts++; return o.apply(this, arguments); }; } catch (e) {}",
   });
   const load = async (query) => {
     await evalJs(
@@ -272,6 +272,71 @@ try {
   );
   check(consistent === true, "khoá lưu nhất quán sau khi đổi giới");
   await shot("tao-nv-2-nu.png");
+  check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
+
+  // ---------------- 2b. Vào game: vòng vẽ xem trước dừng; hai bảng đồng bộ ----------------
+  console.log("\n--- 2b. vào game (ẩn #login) + đồng bộ hai bảng ---");
+  await load("avatar=lop&debug=1");
+  check(await settled(), "xem trước có hình");
+  // bảng ở màn tạo đạo hiệu đổi trước, bảng ở màn chế độ cũ phải hiện ĐÚNG lựa chọn đó khi chuyển màn
+  await evalJs("window.__switchAuthView('character'); 0");
+  await sleep(300);
+  const charSkin0 = (await probe("auth-char-gender")).rows.find((r) => r.key === "skin").value;
+  await click(rowBtn("auth-char-gender", "skin", 1));
+  const charSkin1 = (await probe("auth-char-gender")).rows.find((r) => r.key === "skin").value;
+  check(charSkin1 !== charSkin0, `chọn ở màn tạo đạo hiệu (${charSkin0} -> ${charSkin1})`);
+  await evalJs("window.__switchAuthView('legacy'); 0");
+  await sleep(300);
+  p = await probe("login-gender");
+  check(
+    p.rows.find((r) => r.key === "skin").value === charSkin1,
+    `sang màn chế độ cũ: bảng hiện đúng lựa chọn đã chọn (${p.rows.find((r) => r.key === "skin").value})`,
+  );
+  check(
+    p.pending === (await probe("auth-char-gender")).pending && p.pending !== null,
+    `cả hai bảng cùng khoá đã lưu (${p.pending})`,
+  );
+  // ngược lại: chọn ở màn chế độ cũ rồi về màn tạo đạo hiệu
+  await click(rowBtn("login-gender", "dyeA", 1));
+  const legacyDye = (await probe("login-gender")).rows.find((r) => r.key === "dyeA").value;
+  const legacyHash = (await probe("login-gender")).hash;
+  await evalJs("window.__switchAuthView('character'); 0");
+  await sleep(300);
+  check(
+    (await probe("auth-char-gender")).rows.find((r) => r.key === "dyeA").value === legacyDye,
+    `chọn ở màn chế độ cũ cũng sang bảng kia (${legacyDye})`,
+  );
+  check(
+    await waitUntilTrue(
+      async () => (await probe("auth-char-gender")).hash === legacyHash,
+      8000,
+      200,
+    ),
+    "bảng ở màn kia vẽ ĐÚNG hình xem trước vừa chọn (cùng ngoại hình, cùng khung)",
+  );
+  await evalJs("window.__switchAuthView('legacy'); 0");
+  await sleep(300);
+  // vòng vẽ: bật đi bộ (8 khung / giây) và TẮT giảm chuyển động (các ca trên bật để khung ổn định) để nếu vòng còn chạy thì sẽ vẽ liên tục
+  await evalJs("localStorage.setItem('tg_reduced_motion', '0'); 0");
+  await click(`${pane("login-gender")} [data-look-act="walk"]`);
+  const puts = () => evalJs("window.__puts");
+  const w0 = await puts();
+  await sleep(700);
+  const w1 = await puts();
+  check(w1 > w0, `đang hiện: xem trước vẽ liên tục (${w0} -> ${w1} lần)`);
+  await evalJs("document.getElementById('login').hidden = true; 0"); // đúng việc `ui.ts` làm khi vào game
+  await sleep(900); // đủ cho IntersectionObserver báo ẩn
+  const g0 = await puts();
+  await sleep(1500);
+  const g1 = await puts();
+  check(
+    g1 === g0,
+    `đã vào game (#login ẩn): xem trước KHÔNG vẽ nữa (${g0} -> ${g1} lần trong 1,5 giây)`,
+  );
+  await evalJs("document.getElementById('login').hidden = false; 0");
+  await sleep(1000);
+  const g2 = await puts();
+  check(g2 > g1, `hiện lại thì vẽ tiếp (${g1} -> ${g2})`);
   check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
 
   // ---------------- 3. Thiếu gói ----------------
