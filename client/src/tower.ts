@@ -3,6 +3,7 @@
 // Hợp đồng ở `shared/src/tower-msg.ts` (`TowerStateMsg`, `TOWER_MSG`). Client KHÔNG tin tin máy chủ: `readTowerState` kẹp / kiểm từng trường (máy chủ cũ hoặc build lệch hợp đồng thiếu
 // trường, số lạ, chuỗi quá dài, khoá `constructor`...) và trả `undefined` cho tin hỏng để HUD giữ nguyên bản trước, không vẽ rác. Mọi chuỗi từ máy chủ chỉ được đưa vào DOM bằng `textContent`.
 import {
+  TOWER_DAILY_FLOORS,
   TOWER_ELEMENTS,
   TOWER_FLOORS,
   TOWER_FLOORS_PER_RUN,
@@ -49,7 +50,7 @@ const PHASES: readonly TowerPhase[] = ["fighting", "cleared", "failed"];
 
 /**
  * Bộ đọc KHÔNG TIN cho `towerState`. Trường định danh (`floor`, `element`, `kind`, `phase`, `goalRole`) sai thì bỏ cả tin (`undefined`); trường số bị kẹp về khoảng hợp lệ
- * (`goalLeft` <= `goalTotal` <= `TOWER_MAX_MONSTERS`, `deadlineInMs` 0..`TOWER_DEADLINE_MAX_MS`, `runFloors` 0..`TOWER_FLOORS_PER_RUN`, `best` 0..`TOWER_FLOORS`); cờ chỉ đúng khi
+ * (`goalLeft` <= `goalTotal` <= `TOWER_MAX_MONSTERS`, `deadlineInMs` 0..`TOWER_DEADLINE_MAX_MS`, `runFloors` 0..`TOWER_FLOORS_PER_RUN`, `best` 0..`TOWER_FLOORS`, `rewardsLeft` 0..`TOWER_DAILY_FLOORS`); cờ chỉ đúng khi
  * đúng là `true`; tên tầng thiếu / sai thì lấy từ bảng `TOWER_FLOOR_NAMES` của build này; danh sách đội cắt còn `TOWER_PARTY_MAX` người, bỏ mục hỏng.
  */
 export function readTowerState(raw: unknown): TowerStateMsg | undefined {
@@ -65,12 +66,14 @@ export function readTowerState(raw: unknown): TowerStateMsg | undefined {
   const deadlineInMs = clampInt(field(raw, "deadlineInMs"), 0, TOWER_DEADLINE_MAX_MS);
   const runFloors = clampInt(field(raw, "runFloors"), 0, TOWER_FLOORS_PER_RUN);
   const best = clampInt(field(raw, "best"), 0, TOWER_FLOORS);
+  const rewardsLeft = clampInt(field(raw, "rewardsLeft"), 0, TOWER_DAILY_FLOORS);
   if (
     goalTotal === undefined ||
     goalLeftRaw === undefined ||
     deadlineInMs === undefined ||
     runFloors === undefined ||
-    best === undefined
+    best === undefined ||
+    rewardsLeft === undefined
   )
     return undefined;
   const rawName = field(raw, "name");
@@ -104,6 +107,7 @@ export function readTowerState(raw: unknown): TowerStateMsg | undefined {
     runFloors,
     best,
     rewarded: field(raw, "rewarded") === true,
+    rewardsLeft,
     canNext: field(raw, "canNext") === true,
     members,
   };

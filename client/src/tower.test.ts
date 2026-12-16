@@ -7,6 +7,7 @@ import {
   TOWER_MAX_MONSTERS,
   TOWER_NAME_MAX,
   TOWER_PARTY_MAX,
+  TOWER_DAILY_FLOORS,
   TOWER_ROLES,
   type TowerStateMsg,
 } from "@tien-gioi/shared";
@@ -34,6 +35,7 @@ function msg(over: Partial<TowerStateMsg> = {}): TowerStateMsg {
     runFloors: 3,
     best: 12,
     rewarded: false,
+    rewardsLeft: 7,
     canNext: false,
     members: [
       { name: "Lâm", alive: true },
@@ -78,7 +80,14 @@ describe("readTowerState (bộ đọc không tin)", () => {
   });
 
   it("trường số thiếu / không hữu hạn / sai kiểu bỏ cả tin", () => {
-    for (const k of ["goalLeft", "goalTotal", "deadlineInMs", "runFloors", "best"] as const) {
+    for (const k of [
+      "goalLeft",
+      "goalTotal",
+      "deadlineInMs",
+      "runFloors",
+      "best",
+      "rewardsLeft",
+    ] as const) {
       for (const v of [undefined, null, "3", Number.NaN, Infinity, -Infinity, {}])
         expect(readTowerState({ ...msg(), [k]: v })).toBeUndefined();
     }
@@ -92,12 +101,14 @@ describe("readTowerState (bộ đọc không tin)", () => {
       deadlineInMs: 9e9,
       runFloors: 99,
       best: 99,
+      rewardsLeft: 99,
     });
     expect(r?.goalTotal).toBe(TOWER_MAX_MONSTERS);
     expect(r?.goalLeft).toBe(TOWER_MAX_MONSTERS);
     expect(r?.deadlineInMs).toBe(TOWER_DEADLINE_MAX_MS);
     expect(r?.runFloors).toBe(TOWER_FLOORS_PER_RUN);
     expect(r?.best).toBe(TOWER_FLOORS);
+    expect(r?.rewardsLeft).toBe(TOWER_DAILY_FLOORS);
     const low = readTowerState({
       ...msg(),
       goalLeft: -4,
@@ -105,6 +116,7 @@ describe("readTowerState (bộ đọc không tin)", () => {
       deadlineInMs: -50,
       runFloors: -2,
       best: -3,
+      rewardsLeft: -1,
     });
     expect(low).toMatchObject({
       goalLeft: 0,
@@ -112,6 +124,7 @@ describe("readTowerState (bộ đọc không tin)", () => {
       deadlineInMs: 0,
       runFloors: 0,
       best: 0,
+      rewardsLeft: 0,
     });
     const frac = readTowerState({ ...msg(), goalLeft: 2.9, goalTotal: 5.9, deadlineInMs: 1234.9 });
     expect(frac).toMatchObject({ goalLeft: 2, goalTotal: 5, deadlineInMs: 1234 });
