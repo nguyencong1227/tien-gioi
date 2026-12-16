@@ -16,6 +16,7 @@ import { safeSpot, syncPublicPos } from "./movement";
 import { dropLoot } from "./loot";
 import { bossArmorMult, bossDespawnAdds } from "./boss-state";
 import { bossKilled } from "./dungeon";
+import { towerKilled } from "./tower";
 import { onMonsterKilled } from "./quests";
 import { killShares } from "./party";
 import { dungeonFall } from "./dungeon";
@@ -145,6 +146,13 @@ export function killMonster(w: World, id: string, mc: MonsterCtrl) {
   }
   if (mc.wboss) return worldBossKilled(w, id, mc); // trùm thế giới (M9.4): KHÔNG tu vi / đồ / Linh thạch theo đường quái thường, thưởng chia theo đóng góp ở `world-boss.ts`
   if (mc.boss) bossDespawnAdds(w, mc.boss); // trùm chết: quái con biến mất theo, không để chúng đứng lại
+  if (mc.tower !== undefined) {
+    // Quái của một tầng Vô Nhai Uyên: KHÔNG tu vi / đồ / Linh thạch / nhiệm vụ (thưởng đi một đường riêng khi thắng tầng, có trần ngày, `tower.ts`); chỉ biến mất rồi đếm mục tiêu tầng
+    w.state.monsters.delete(id);
+    w.mctrl.delete(id);
+    towerKilled(w, mc);
+    return;
+  }
   if (mc.arena) {
     // Quái của đấu trường chặn đường (mục 52): KHÔNG tu vi / đồ / Linh thạch / nhiệm vụ (thưởng đi một đường riêng khi thắng, `arena.ts`); chỉ biến mất
     w.state.monsters.delete(id);

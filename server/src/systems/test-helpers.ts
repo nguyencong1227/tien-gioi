@@ -24,6 +24,7 @@ import {
   type DungeonInviteMsg,
   type DungeonEndMsg,
   type DungeonFallenMsg,
+  type TowerStateMsg,
   type DungeonStateMsg,
   type SectInvitedMsg,
   type SectHallMsg,
@@ -75,6 +76,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const dungeonEnds: { sid: string; msg: DungeonEndMsg }[] = [];
   const dungeonStates: { sid: string; msg: DungeonStateMsg }[] = [];
   const dungeonFallens: { sid: string; msg: DungeonFallenMsg }[] = [];
+  const towerStates: { sid: string; msg: TowerStateMsg }[] = [];
   const duelInvites: { sid: string; msg: DuelInvitedMsg }[] = [];
   const duelStates: { sid: string; msg: DuelStateMsg }[] = [];
   const duelEnds: { sid: string; msg: DuelEndMsg }[] = [];
@@ -120,6 +122,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       dungeonEnd: (sid, msg) => dungeonEnds.push({ sid, msg }),
       dungeonState: (sid, msg) => dungeonStates.push({ sid, msg }),
       dungeonFallen: (sid, msg) => dungeonFallens.push({ sid, msg }),
+      towerState: (sid, msg) => towerStates.push({ sid, msg }),
       duelInvited: (sid, msg) => duelInvites.push({ sid, msg }),
       duelState: (sid, msg) => duelStates.push({ sid, msg }),
       duelEnd: (sid, msg) => duelEnds.push({ sid, msg }),
@@ -162,6 +165,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     dungeonEnds,
     dungeonStates,
     dungeonFallens,
+    towerStates,
     duelInvites,
     duelStates,
     duelEnds,
