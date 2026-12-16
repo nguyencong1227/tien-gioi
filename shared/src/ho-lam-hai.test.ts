@@ -80,9 +80,22 @@ describe("Hồ Lâm Hải: đăng ký bản đồ yêu tộc đầu tiên (mục
     expect(hlh.inSafe(hlh.townPx.x, hlh.townPx.y)).toBe(true);
   });
 
-  it("MỞ NHƯNG TRỐNG: `monsterCap {}` ở sổ và tệp, KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà (mọi loài sinh 0)", () => {
-    expect(hlh.def.monsterCap).toEqual({});
-    for (const kind of Object.keys(MONSTER_CAP)) expect(hlh.monsterCapOf(kind), kind).toBe(0);
+  it("HỒ TỘC SINH (#2038 lát Hồ-B): `monsterCap` ở sổ và tệp khớp, KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà; sáu loài + hai trùm, tổng 64 (< 70), hai trùm; mọi loài khác sinh 0", () => {
+    const cap = {
+      ngan_ho: 16,
+      nhi_vi_linh_ho: 12,
+      hong_diep_ho: 10,
+      huyen_ho: 8,
+      ngu_vi_yeu_ho: 10,
+      cuu_vi_thien_ho: 6,
+      ngoc_dien_ho_co: 1,
+      van_tuong_ho_vuong: 1,
+    };
+    expect(hlh.def.monsterCap).toEqual(cap);
+    for (const kind of Object.keys(MONSTER_CAP))
+      expect(hlh.monsterCapOf(kind), kind).toBe((cap as Record<string, number>)[kind] ?? 0);
+    expect(Object.values(cap).reduce((a, b) => a + b, 0)).toBeLessThan(70);
+    expect(hlh.monsterCapOf("ngoc_dien_ho_co") + hlh.monsterCapOf("van_tuong_ho_vuong")).toBe(2);
   });
 
   it("cổng phụ KHÔNG đổi số quái của Hắc Phong Cốc (chỉ thêm khu an toàn quanh cổng)", () => {

@@ -109,6 +109,8 @@ export interface CosmeticNpcDef {
  * bộ kiểm (`cosmeticViolations`) canh id có thật và bảng có người bán khi có mục `shop`.
  */
 export const COSMETIC_NPCS: readonly CosmeticNpcDef[] = [];
+// Ràng buộc mục 82 (14/12): chưa có hình lớp nên KHÔNG thêm NPC vào COSMETIC_NPCS (người chơi mua món mà hình không đổi là lỗi trải nghiệm).
+// 2 NPC (Tống Cẩm Nhi người bán phục sức / Cầm Tú Thợ Tóc) đã chuyển sang docs/NGOAI_TRANG_DE_XUAT.md, đưa lại khi lớp vẽ vào main.
 
 /** Số ngoại trang tối đa trong kho của một linh hồn (file sửa tay không phình được). */
 export const WARDROBE_MAX = 512;
@@ -246,6 +248,73 @@ export const COSMETICS: readonly CosmeticDef[] = [
     desc: "Gương mặt điềm tĩnh in dấu nhiều trận sát phạt, phần thưởng của người lập công phá giặc.",
     for: "chung",
     source: { kind: "achievement", id: "trum_han_5" },
+  },
+  // --- Y phục / hài / áo choàng / vũ khí: NGUỒN THÀNH TỰU của ô E (#2003 L6). (E) ---
+  // Ràng buộc mục 82 (14/12): chưa có hình lớp nên KHÔNG bán mục shop, KHÔNG thêm NPC vào COSMETIC_NPCS.
+  // Mọi mục shop + mũ (hat, ô của D) + phụ kiện (accessory, ô của D) + 2 NPC đã CHUYỂN sang docs/NGOAI_TRANG_DE_XUAT.md,
+  // đưa lại vào COSMETICS / COSMETIC_NPCS / NPCS khi lớp vẽ tương ứng vào main. code giữ nguyên (không dùng lại; khoảng trống bình thường).
+  {
+    id: "outfit_hac_phong",
+    slot: "outfit",
+    code: 3,
+    name: "Y phục Hắc Phong",
+    desc: "Áo viền đen, tưởng niệm lần đầu đặt chân lên đỉnh Hắc Phong.",
+    for: "chung",
+    source: { kind: "achievement", id: "den_hac_phong" },
+  },
+  {
+    id: "outfit_am_suong",
+    slot: "outfit",
+    code: 4,
+    name: "Y phục Âm Sương",
+    desc: "Áo màu sương lạnh, ghi dấu hành trình xuyên qua vùng Âm Sương.",
+    for: "chung",
+    source: { kind: "achievement", id: "den_am_suong" },
+  },
+  {
+    id: "outfit_han_van",
+    slot: "outfit",
+    code: 5,
+    name: "Y phục Hàn Vân",
+    desc: "Áo vân giá lạnh, dành cho người đã đặt chân lên thành Hàn Vân.",
+    for: "chung",
+    source: { kind: "achievement", id: "den_han_van" },
+  },
+  {
+    id: "boots_xich_mang",
+    slot: "boots",
+    code: 3,
+    name: "Hài xích mãng",
+    desc: "Giày bọc vảy xích mãng, vững chãi, dấu tích lần đầu hạ trùm Xích Mãng.",
+    for: "chung",
+    source: { kind: "achievement", id: "trum_mang_1" },
+  },
+  {
+    id: "cloak_han_dia",
+    slot: "cloak",
+    code: 2,
+    name: "Áo choàng hàn địa",
+    desc: "Choàng màu đêm đông, tưởng niệm lần đầu hạ Thiên Hàn Vương.",
+    for: "chung",
+    source: { kind: "achievement", id: "trum_han_1" },
+  },
+  {
+    id: "cloak_yeu_huyet",
+    slot: "cloak",
+    code: 3,
+    name: "Áo choàng yêu huyết",
+    desc: "Choàng viền đỏ thẫm, dấu tích săn Linh Hư Yêu Vương nơi Âm Sương.",
+    for: "chung",
+    source: { kind: "achievement", id: "trum_yeu_1" },
+  },
+  {
+    id: "ws_giao_hon",
+    slot: "weaponSkin",
+    code: 4,
+    name: "Hắc giao hồn kiếm",
+    desc: "Vũ khí thấm hồn Hắc Giao, dành cho người năm lần hạ trùm giao long.",
+    for: "chung",
+    source: { kind: "achievement", id: "trum_giao_5" },
   },
 ];
 

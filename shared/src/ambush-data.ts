@@ -422,6 +422,28 @@ export const AMBUSH_SCENES: readonly AmbushScene[] = [
     tiers: ["leader"],
     source: "/content/encounters/hoang_da/ho_nuoc.yaml#ev.hd_ho_giao_nhan_bi_xich",
   },
+  // === HỒ LÂM HẢI (rừng rậm, sơn mạch, hang yêu vực; Hồ tộc): Trúc Cơ / Kim Đan (#2038 lát Hồ-B) ===
+  {
+    id: "ho_lam_hai_bong_ao_trang",
+    text: "Đi qua {dia_danh}, ngươi gặp một người đứng ngẩn trước lều cỏ, cười với một bóng áo trắng. Bóng ấy quay lại, sau lưng phe phẩy chiếc đuôi. Hơi người thơm của nó nhạt dần khi nó nhìn thấy ngươi.",
+    mapIds: ["ho_lam_hai"],
+    tiers: ["normal"],
+    source: "/content/encounters/treo_thuong/tong_mon.yaml#ev.tm_yeu_ho_toc",
+  },
+  {
+    id: "ho_lam_hai_tuan_son_ho_toc",
+    text: 'Đội tuần núi của Hồ tộc đi ngang chỗ ngươi dừng chân ở {dia_danh}. Con dẫn đầu, một {ke_dich}, dừng lại hít mạnh: "Có mùi người. Lôi ra đây."',
+    mapIds: ["ho_lam_hai"],
+    tiers: ["elite"],
+    source: "/content/encounters/bien_co/hoang_da.yaml#ev.bc_hd_tuan_son",
+  },
+  {
+    id: "ho_lam_hai_lanh_tho_co_chu",
+    text: "Quanh {dia_danh} không một tiếng chim, tiếng cáo kêu cũng tuyệt. Dấu vết của một con rất lớn in khắp nơi, mùi tanh còn mới: nơi này có chủ. Xương thú chất thành đống trước một cửa hang tối om, hơi thở nặng nề phả ra từ trong đó.",
+    mapIds: ["ho_lam_hai"],
+    tiers: ["leader"],
+    source: "/content/encounters/hoang_da/chu_o.yaml#ev.chu_o_lanh_tho",
+  },
 ];
 /**
  * Bảng kẻ chặn đường thật (CD5b #1065; A nhập vì D / E / G chưa kịp, chọn từ THỰC ĐƠN do `server/src/balance/chan-duong.ts` đo: người chơi đúng bậc `minStep` mặc đồ tốt nhất chỉ đánh thường, thắng
@@ -890,6 +912,54 @@ export const AMBUSH_FOES: readonly AmbushFoeGroup[] = [
     maxStep: 33,
     tier: "leader",
     foes: [{ kind: "giao_hoang", count: 1 }],
+  },
+  // === HỒ LÂM HẢI (nhánh phụ Hắc Phong, Hồ tộc; #2038 lát Hồ-B): Trúc Cơ / Kim Đan, bậc 10-15 ===
+  {
+    id: "ho_lam_hai_ngan_ho_doi",
+    name: "Đôi Ngân Hồ Dưới Trăng",
+    mapId: "ho_lam_hai",
+    minStep: 10,
+    maxStep: 12,
+    tier: "normal",
+    foes: [{ kind: "ngan_ho", count: 2 }],
+  },
+  {
+    id: "ho_lam_hai_huyen_ho_le",
+    name: "Huyễn Hồ Lẻ Bóng",
+    mapId: "ho_lam_hai",
+    minStep: 13,
+    maxStep: 15,
+    tier: "normal",
+    foes: [{ kind: "huyen_ho", count: 1 }],
+  },
+  {
+    id: "ho_lam_hai_nhi_vi_chan_loi",
+    name: "Nhị Vĩ Linh Hồ Chặn Lối",
+    mapId: "ho_lam_hai",
+    // chỉ Trúc Cơ hậu (bậc 12): ở bậc 11 thắng 100 % nhưng "biết bỏ chạy" bỏ chạy cả 8 / 8 trận (sát nút); tinh anh Trúc Cơ sơ bậc 10 chết 100 % ở mô hình CD6 như mọi bản đồ. Hồng Diệp Hồ (đòn nặng) KHÔNG làm tinh anh chặn đường Trúc Cơ: thắng 0 % ở bậc 11-12
+    minStep: 12,
+    maxStep: 12,
+    tier: "elite",
+    foes: [{ kind: "nhi_vi_linh_ho", count: 1 }],
+  },
+  {
+    id: "ho_lam_hai_ngan_ho_dan",
+    name: "Ngân Hồ Dẫn Đàn",
+    mapId: "ho_lam_hai",
+    minStep: 13,
+    maxStep: 15,
+    tier: "elite",
+    // tinh anh Kim Đan dùng loài CẤP THẤP (<= cấp 7, luật của `ambush-data.test.ts`): hai Ngân Hồ vây (ba con chỉ thắng 65 % ở bậc 13: vượt mục tiêu chết <= 5 %)
+    foes: [{ kind: "ngan_ho", count: 2 }],
+  },
+  {
+    id: "ho_lam_hai_yeu_vuong",
+    name: "Xích Mãng Rình Rừng Hồ",
+    mapId: "ho_lam_hai",
+    minStep: 12,
+    maxStep: 15,
+    tier: "leader",
+    foes: [{ kind: "mang", count: 1 }],
   },
 ];
 
