@@ -4,6 +4,7 @@
 // trường, số lạ, chuỗi quá dài, khoá `constructor`...) và trả `undefined` cho tin hỏng để HUD giữ nguyên bản trước, không vẽ rác. Mọi chuỗi từ máy chủ chỉ được đưa vào DOM bằng `textContent`.
 import {
   TOWER_ELEMENTS,
+  TOWER_DAILY_FLOORS,
   TOWER_FLOORS,
   TOWER_FLOORS_PER_RUN,
   TOWER_FLOOR_NAMES,
@@ -203,3 +204,91 @@ export function towerHudView(msg: TowerStateMsg): TowerHudView {
     })),
   };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Chữ riêng của tháp trên khung HUD bí cảnh (tháp dùng chung `#dungeon-hud`: không hình mới), thử nghiệm giả, chữ khi gục
+// ---------------------------------------------------------------------------------------------
+
+/** Nhãn nút Rời, nút Lên tầng kế và câu hộp xác nhận rời khi đang ở trong tháp. */
+export const TOWER_LEAVE_LABEL = "Rời Tháp";
+export const TOWER_NEXT_LABEL = "Lên tầng kế";
+export const TOWER_LEAVE_CONFIRM_TEXT = "Xác nhận rời Vô Nhai Uyên về chỗ vào?";
+
+/** Các dòng phụ dưới thanh mục tiêu (lần mở, kỷ lục, thưởng), bỏ dòng rỗng. */
+export function towerExtraLines(view: TowerHudView): string[] {
+  return [view.runText, view.bestText, view.rewardText].filter((t) => t !== "");
+}
+
+/** Chữ chính trên lớp phủ khi gục trong tháp (không nhắc Hoàng Tuyền; tháp có trần thưởng NGÀY riêng, `TOWER_DAILY_FLOORS` tầng). */
+export function towerFallenDeathText(remSec: number, rewardsLeft?: number): string {
+  const sec = Math.max(0, Math.ceil(remSec));
+  const countStr =
+    rewardsLeft !== undefined
+      ? ` Còn ${Math.max(0, Math.min(TOWER_DAILY_FLOORS, Math.floor(rewardsLeft)))}/${TOWER_DAILY_FLOORS} tầng có thưởng hôm nay.`
+      : "";
+  return `Ngươi đã gục! Bị đưa ra khỏi Vô Nhai Uyên sau ${sec}s.${countStr}`;
+}
+
+/** Toast khi đã bị đưa ra khỏi tháp (gục KHÔNG trừ lượt thưởng: khác bí cảnh). */
+export function towerFallenToastText(rewardsLeft?: number): string {
+  const countStr =
+    rewardsLeft !== undefined
+      ? ` Hôm nay còn ${Math.max(0, Math.min(TOWER_DAILY_FLOORS, Math.floor(rewardsLeft)))}/${TOWER_DAILY_FLOORS} tầng có thưởng.`
+      : "";
+  return `Ngươi đã bị đưa ra khỏi Vô Nhai Uyên.${countStr}`;
+}
+
+/**
+ * Chế độ máy chủ tháp giả (`?tower=mock`): HUD tháp hiện với tin mẫu mà không cần đội / NPC (`TOWER_NPCS` còn rỗng, E thêm ở T4). Chỉ bật khi DEV hoặc URL có `?debug`,
+ * như `isMockDungeonEnabled`.
+ */
+export function isMockTowerEnabled(
+  search: string = typeof location !== "undefined" ? location.search : "",
+  isDev: boolean = typeof import.meta !== "undefined" && Boolean(import.meta.env?.DEV),
+): boolean {
+  const params = new URLSearchParams(search);
+  if (params.get("tower") !== "mock") return false;
+  return isDev || params.has("debug");
+}
+
+/** Tin mẫu cho `?tower=mock` (thử bằng mắt, chụp ảnh, kiểm Chrome). Dựng mới mỗi lần gọi. */
+export const MOCK_TOWER_SAMPLES = {
+  /** Đang đánh tầng 7 (tinh anh hệ Kim): hạ 3 trên 5, đội có một người gục */
+  fighting(): TowerStateMsg {
+    return {
+      floor: 7,
+      name: TOWER_FLOOR_NAMES[6] ?? "Tầng 7",
+      element: "kim",
+      kind: "tinh_anh",
+      phase: "fighting",
+      goalRole: "tinh_anh",
+      goalLeft: 2,
+      goalTotal: 5,
+      deadlineInMs: 200_000,
+      runFloors: 3,
+      best: 12,
+      rewarded: false,
+      canNext: false,
+      members: [
+        { name: "Tô Vân Hạc", alive: true },
+        { name: "Hạ Thanh Linh", alive: true },
+        { name: "Mạc Khinh Trần", alive: false },
+      ],
+    };
+  },
+  /** Vừa qua tầng 7, đội trưởng được lên tầng kế */
+  cleared(): TowerStateMsg {
+    return {
+      ...MOCK_TOWER_SAMPLES.fighting(),
+      phase: "cleared",
+      goalLeft: 0,
+      deadlineInMs: 27_000,
+      rewarded: true,
+      canNext: true,
+    };
+  },
+  /** Thua tầng 7: sắp bị đưa ra */
+  failed(): TowerStateMsg {
+    return { ...MOCK_TOWER_SAMPLES.fighting(), phase: "failed", deadlineInMs: 3_000 };
+  },
+} as const;

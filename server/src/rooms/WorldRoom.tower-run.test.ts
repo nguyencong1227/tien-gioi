@@ -16,14 +16,19 @@ import {
   LINH_HU_MAP_ID,
   NPC_BY_ID,
   TOWER_MSG,
+  TOWER_DAILY_FLOORS,
   TOWER_NPCS,
+  TOWER_REWARD,
   TOWER_RUN_DEF,
   TOWER_RUN_ID,
+  dayKey,
   getMap,
   roomNameOf,
   towerFloorOf,
   type DungeonInviteMsg,
   type DungeonStateMsg,
+  type PartyInvitedMsg,
+  type PartyMsg,
   type TowerStateMsg,
   type TravelToMsg,
 } from "@tien-gioi/shared";
@@ -99,6 +104,8 @@ interface Hero {
   states: DungeonStateMsg[];
   towers: TowerStateMsg[];
   travels: TowerTravel[];
+  parties: PartyMsg[];
+  partyInvited: PartyInvitedMsg[];
 }
 type TowerTravel = TravelToMsg;
 
@@ -107,6 +114,8 @@ function listen(room: Room, h: Hero) {
   room.onMessage(DUNGEON_MSG.state, (m: DungeonStateMsg) => h.states.push(m));
   room.onMessage(TOWER_MSG.state, (m: TowerStateMsg) => h.towers.push(m));
   room.onMessage("travelTo", (m: TravelToMsg) => h.travels.push(m));
+  room.onMessage("party", (m: PartyMsg) => h.parties.push(m));
+  room.onMessage("partyInvited", (m: PartyInvitedMsg) => h.partyInvited.push(m));
   for (const t of ["inv", "wallet", "quests", "dialog", "chat", "fx", "dmg", "soul", "toast"])
     room.onMessage(t, () => {});
 }
@@ -118,7 +127,17 @@ async function spawn(): Promise<Hero> {
     name,
     secret,
   });
-  const h: Hero = { name, secret, room, invites: [], states: [], towers: [], travels: [] };
+  const h: Hero = {
+    name,
+    secret,
+    room,
+    invites: [],
+    states: [],
+    towers: [],
+    travels: [],
+    parties: [],
+    partyInvited: [],
+  };
   listen(room, h);
   rooms.push(room);
   await waitFor(() => (room.state as any)?.players?.get(room.sessionId));
@@ -344,6 +363,59 @@ describe("Vô Nhai Uyên qua tin nhắn thật (T2.2)", () => {
     expect(back.mapId).toBe(DEFAULT_MAP_ID);
   });
 
+  it("thắng tầng: GHI SỔ chân linh (tệp) rồi trao Linh thạch, cờ rewarded cho HUD, bộ đếm xã hội tower; hết lượt ngày thì vẫn ghi tiến độ nhưng KHÔNG thưởng", async () => {
+    const h = await atGate();
+    const { ra } = await intoTower(h);
+    const w = (serverRoom(ra) as any).world;
+    const sid = ra.sessionId;
+    const c = w.ctrl.get(sid);
+    const souls = (serverRoom(ra) as any).souls;
+    const soulKey: string = c.identity.soulKey;
+    const killAllFloor = () => {
+      for (const [id, mc] of [...w.mctrl]) {
+        mc.damageBy.set(sid, 20);
+        killMonster(w, id, mc);
+      }
+    };
+    const coin0 = c.coin;
+    killAllFloor();
+    // sổ ghi TRƯỚC, thưởng SAU (đợi cả hai)
+    await waitFor(() => c.soul.tower?.best === 1, 5000, "Soul.tower.best = 1");
+    await waitFor(
+      () => c.coin === coin0 + TOWER_REWARD.thap.lau_la.coin,
+      5000,
+      "Linh thạch thưởng",
+    );
+    const filed = await souls.get(soulKey);
+    expect(filed.tower).toMatchObject({ best: 1, daily: { day: dayKey(w.now), floors: 1 } });
+    const hud = await waitFor(
+      () => [...h.towers].reverse().find((m) => m.phase === "cleared" && m.rewarded),
+      4000,
+      "towerState rewarded",
+    );
+    expect(hud.best).toBe(1);
+    await waitFor(() => c.soul.social?.counters?.tower === 1, 5000, "bộ đếm xã hội tower");
+
+    // hết lượt ngày: đặt bộ đếm ngày đầy rồi thắng tầng 2
+    await souls.update(soulKey, (s: any) => ({
+      ...s,
+      tower: { best: 1, daily: { day: dayKey(w.now), floors: TOWER_DAILY_FLOORS } },
+    }));
+    c.soul = await souls.get(soulKey);
+    ra.send(TOWER_MSG.next, {});
+    await waitFor(() => w.mctrl.size > 0 && [...w.mctrl.values()][0].tower, 4000, "tầng 2 sinh");
+    const coin1 = c.coin;
+    killAllFloor();
+    await waitFor(() => c.soul.tower?.best === 2, 5000, "Soul.tower.best = 2 dù hết lượt thưởng");
+    await sleep(300);
+    expect(c.coin).toBe(coin1); // không thưởng
+    expect((await souls.get(soulKey)).tower).toMatchObject({
+      best: 2,
+      daily: { floors: TOWER_DAILY_FLOORS },
+    });
+    await waitFor(() => c.soul.social?.counters?.tower === 2, 5000, "bộ đếm xã hội tower = 2");
+  });
+
   it("tin rác và sai quyền: không lập run, không mất kết nối", async () => {
     const h = await atGate();
     for (const raw of [
@@ -378,5 +450,140 @@ describe("Vô Nhai Uyên qua tin nhắn thật (T2.2)", () => {
     h.room.send(TOWER_MSG.enter, { npcId: "truong_tran", floor: 2 });
     await sleep(400);
     expect(WorldRoomClass.hub.runs.size).toBe(0);
+  });
+});
+
+describe("Vô Nhai Uyên: đội hai người (T2.4)", () => {
+  const gate = NPC_BY_ID["truong_tran"]!;
+  let dungeonFall: typeof import("../systems/dungeon").dungeonFall;
+  beforeAll(async () => {
+    ({ dungeonFall } = await import("../systems/dungeon"));
+  });
+  beforeEach(() => {
+    (TOWER_NPCS as string[]).push("truong_tran");
+  });
+  afterEach(() => {
+    (TOWER_NPCS as string[]).length = 0;
+  });
+
+  async function atGate(): Promise<Hero> {
+    const h = await spawn();
+    const p = serverState(h.room).players.get(h.room.sessionId)!;
+    p.realm = 4;
+    p.tier = 0;
+    p.x = gate.x;
+    p.y = gate.y;
+    return h;
+  }
+
+  /** Hai người đủ điều kiện, đứng cạnh Thủ Môn, thành đội (a là đội trưởng). */
+  async function team() {
+    const a = await atGate();
+    const b = await atGate();
+    a.room.send("partyInvite", { name: b.name });
+    await waitFor(() => b.partyInvited.length > 0, 4000, "lời mời đội");
+    b.room.send("partyAccept", { from: a.name });
+    await waitFor(() => a.parties.at(-1)?.members.length === 2, 4000, "đội thành lập");
+    return { a, b };
+  }
+
+  /** a mở tháp, cả hai vào phòng tháp; trả hai phòng + run. */
+  async function bothInside(a: Hero, b: Hero) {
+    a.room.send(TOWER_MSG.enter, { npcId: "truong_tran", floor: 1 });
+    await waitFor(() => a.invites.length > 0 && b.invites.length > 0, 5000, "lời mời tháp cả đội");
+    const run = [...WorldRoomClass.hub.runs.all()][0];
+    a.room.send(DUNGEON_MSG.enter, { runId: run.id });
+    b.room.send(DUNGEON_MSG.enter, { runId: run.id });
+    const ta = await waitFor(() => a.travels[0], 5000, "travelTo của a");
+    const tb = await waitFor(() => b.travels[0], 5000, "travelTo của b");
+    const ra = await followTravel(a, ta);
+    const rb = await followTravel(b, tb);
+    return { run, ra, rb };
+  }
+
+  const worldOf = (r: Room) => (serverRoom(r) as any).world;
+
+  it("cả đội vào cùng phòng: tầng 1 sinh MỘT lần (không nhân đôi), HUD của cả hai thấy đủ hai thành viên", async () => {
+    const { a, b } = await team();
+    const { ra, rb } = await bothInside(a, b);
+    const f1 = towerFloorOf(1)!;
+    expect(rb.roomId).toBe(ra.roomId);
+    expect(serverState(ra).monsters.size).toBe(f1.total);
+    for (const h of [a, b]) {
+      const st = await waitFor(
+        () => [...h.towers].reverse().find((m) => m.members.length === 2),
+        4000,
+        `towerState đủ hai người của ${h.name}`,
+      );
+      expect(st).toMatchObject({
+        floor: 1,
+        phase: "fighting",
+        goalTotal: f1.goalCount,
+        runFloors: 1, // người vào sau KHÔNG sinh lại tầng
+      });
+    }
+  });
+
+  it("đội trưởng gục giữa tầng: đồng đội thắng tầng và là người được lên tầng kế; người gục không được thưởng hay ghi tiến độ", async () => {
+    const { a, b } = await team();
+    const { ra, rb } = await bothInside(a, b);
+    const w = worldOf(rb);
+    const sidA = ra.sessionId;
+    const sidB = rb.sessionId;
+    const ca = w.ctrl.get(sidA);
+    const cb = w.ctrl.get(sidB);
+    const keyA: string = ca.identity.soulKey;
+    const coinA0 = ca.coin;
+    const coinB0 = cb.coin;
+    dungeonFall(w, sidA, w.state.players.get(sidA), ca); // đội trưởng gục: không mất kiếp, bị đẩy ra
+    for (const [id, mc] of [...w.mctrl]) {
+      mc.damageBy.set(sidA, 5); // người gục có ra đòn trước đó nhưng đang gục
+      mc.damageBy.set(sidB, 20);
+      (await import("../systems/combat")).killMonster(w, id, mc);
+    }
+    const cleared = await waitFor(
+      () => [...b.towers].reverse().find((m) => m.phase === "cleared"),
+      4000,
+      "tầng thắng ở HUD của đồng đội",
+    );
+    expect(cleared.canNext).toBe(true); // quyền đội trưởng đã chuyển sang người còn đứng
+    await waitFor(() => cb.soul.tower?.best === 1, 5000, "tiến độ của đồng đội");
+    await waitFor(
+      () => cb.coin === coinB0 + TOWER_REWARD.thap.lau_la.coin,
+      5000,
+      "thưởng của đồng đội",
+    );
+    rb.send(TOWER_MSG.next, {});
+    await waitFor(
+      () => [...b.towers].reverse().find((m) => m.floor === 2 && m.phase === "fighting"),
+      4000,
+      "đồng đội lên tầng 2",
+    );
+    // người gục: không thưởng, không ghi tiến độ
+    await sleep(300);
+    expect(ca.coin).toBe(coinA0);
+    expect((await (serverRoom(ra) as any).souls.get(keyA)).tower).toBeUndefined();
+  });
+
+  it("một thành viên rớt kết nối giữa tầng: đội vẫn thắng, người còn lại nhận thưởng ĐÚNG MỘT lần", async () => {
+    const { a, b } = await team();
+    const { ra, rb } = await bothInside(a, b);
+    const w = worldOf(ra);
+    const sidA = ra.sessionId;
+    const ca = w.ctrl.get(sidA);
+    const coinA0 = ca.coin;
+    const sidB = rb.sessionId;
+    await rb.leave(true); // b thoát giữa tầng
+    await waitFor(() => !w.state.players.has(sidB), 4000, "b rời phòng");
+    for (const [id, mc] of [...w.mctrl]) {
+      mc.damageBy.set(sidA, 20);
+      mc.damageBy.set(sidB, 20); // b đã ra đòn nhưng không còn trong phòng
+      (await import("../systems/combat")).killMonster(w, id, mc);
+    }
+    await waitFor(() => ca.soul.tower?.best === 1, 5000, "tiến độ của a");
+    await waitFor(() => ca.coin === coinA0 + TOWER_REWARD.thap.lau_la.coin, 5000, "thưởng của a");
+    await sleep(500); // chờ thêm: không có lần trao thứ hai
+    expect(ca.coin).toBe(coinA0 + TOWER_REWARD.thap.lau_la.coin);
+    expect(ca.soul.tower?.daily?.floors).toBe(1);
   });
 });
