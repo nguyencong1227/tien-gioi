@@ -288,8 +288,8 @@ const MUTATIONS = [
   {
     grp: "sect",
     file: "server/src/systems/sect.ts",
-    find: "if (!(await saveNow(w, sid))) {",
-    replace: "if (await saveNow(w, sid)) {", // ngược: lưu KHÔNG được lại tiếp tục góp (nhân đôi)
+    find: "    if (!(await saveNow(w, sid))) {\n      returnToBag(w, sid, a.soulKey, itemId, msg.qty);",
+    replace: "    if (await saveNow(w, sid)) {\n      returnToBag(w, sid, a.soulKey, itemId, msg.qty);", // ngược: lưu KHÔNG được lại tiếp tục góp (nhân đôi)
     test: "server/src/systems/sect-vault.test.ts",
     note: "deposit: đảo `!saveNow` (lưu lỗi vẫn góp vào kho)",
   },
@@ -320,10 +320,10 @@ const MUTATIONS = [
   {
     grp: "sect",
     file: "server/src/systems/sect.ts",
-    find: "if (newLifeLockLeft(w, sid) > 0) return toastFail(w, sid, \"vault_locked\");",
-    replace: "if (newLifeLockLeft(w, sid) < 0) return toastFail(w, sid, \"vault_locked\");", // khoá kiếp mới không còn hiệu lực
+    find: "  if (c.travelling || c.limbo) return toastFail(w, sid, \"error\");\n  if (newLifeLockLeft(w, sid) > 0) return toastFail(w, sid, \"vault_locked\");",
+    replace: "  if (c.travelling || c.limbo) return toastFail(w, sid, \"error\");\n  if (newLifeLockLeft(w, sid) < 0) return toastFail(w, sid, \"vault_locked\");", // khoá kiếp mới không còn hiệu lực (chỉ nhánh rút đồ, KHÔNG rút Linh thạch)
     test: "server/src/systems/sect-vault.test.ts",
-    note: "withdraw: `newLifeLockLeft > 0` → `< 0` (kiếp mới vẫn rút được)",
+    note: "withdraw: `newLifeLockLeft > 0` → `< 0` (kiếp mới vẫn rút đồ được)",
   },
   {
     grp: "sect",
