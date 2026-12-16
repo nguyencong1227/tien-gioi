@@ -5,6 +5,7 @@ import {
   DEFAULT_MAP_ID,
   DUNGEON_INVITE_MS,
   DUNGEON_OPEN_COOLDOWN_MS,
+  dayKey,
   LINH_HU_MAP_ID,
   MAX_DUNGEON_RUNS,
   NPC_BY_ID,
@@ -778,6 +779,22 @@ describe("nhịp tick (tickTowerRun)", () => {
       { name: LEADER, alive: true },
       { name: MEMBER, alive: true },
     ]);
+  });
+
+  it("towerState báo số tầng còn tính thưởng hôm nay của CHÍNH người nhận (trần ngày TOWER_DAILY_FLOORS)", () => {
+    const r = room();
+    r.b.c.soul.tower = { best: 4, daily: { day: dayKey(r.w.now), floors: 7 } };
+    r.t.towerStates.length = 0;
+    r.w.tick = 20;
+    tickTowerRun(r.w);
+    const by = Object.fromEntries(r.t.towerStates.map((x) => [x.sid, x.msg]));
+    expect(by[LEADER].rewardsLeft).toBe(TOWER_DAILY_FLOORS);
+    expect(by[MEMBER].rewardsLeft).toBe(TOWER_DAILY_FLOORS - 7);
+    // ngày khác thì bộ đếm cũ không tính
+    r.b.c.soul.tower = { best: 4, daily: { day: "2020-01-01", floors: 10 } };
+    r.t.towerStates.length = 0;
+    tickTowerRun(r.w);
+    expect(r.t.towerStates.find((x) => x.sid === MEMBER)!.msg.rewardsLeft).toBe(TOWER_DAILY_FLOORS);
   });
 
   it("canNext chỉ bật cho đội trưởng khi đã thắng và còn tầng / lượt", () => {

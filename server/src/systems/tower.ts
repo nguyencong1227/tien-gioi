@@ -29,6 +29,7 @@ import {
   stepOf,
   towerCanEnter,
   towerFloorOf,
+  towerRewardsLeft,
   type DungeonMemberView,
   type MonsterKind,
   type TowerFloor,
@@ -529,6 +530,7 @@ function stateFor(w: World, run: Run, sid: string, key: string): TowerStateMsg |
     runFloors: st.runFloors,
     best: c.soul.tower?.best ?? 0,
     rewarded: st.awarded.has(sid),
+    rewardsLeft: towerRewardsLeft(c.soul.tower, w.now),
     canNext:
       key === towerLeaderKey(w, run) &&
       st.phase === "cleared" &&
