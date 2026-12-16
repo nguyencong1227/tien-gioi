@@ -89,6 +89,13 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   tan_bang_lao_to: 9,
   ho_hoang_tan_hon: 9,
   tan_hon_yeu_hoang: 9,
+  // Hồ tộc ở Hồ Lâm Hải (#2038 lát Hồ-A, `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 1): Ngân Hồ / Nhị Vĩ / Hồng Diệp ở Trúc Cơ, Huyễn Hồ trở lên Kim Đan (chưa loài nào rơi sách chiêu)
+  ngan_ho: 2,
+  nhi_vi_linh_ho: 2,
+  hong_diep_ho: 2,
+  huyen_ho: 3,
+  ngu_vi_yeu_ho: 3,
+  cuu_vi_thien_ho: 3,
 };
 
 /** Bậc khai của quái `id` (id đến từ client / file lưu thì không tin `MONSTER_REALM["constructor"]`); `undefined` nếu chưa khai. */
