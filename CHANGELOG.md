@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.6.0
 
 ### Máy chủ
+- **Vô Nhai Uyên: `towerState.rewardsLeft` (A, QUYET_DINH_M3 mục 83; `Refs #2053` `#2056`; chưa mở cho người chơi):** thêm trường `rewardsLeft` (số tầng còn tính thưởng hôm nay của CHÍNH người nhận, 0..`TOWER_DAILY_FLOORS`) vào `TowerStateMsg`, máy chủ điền từ `towerRewardsLeft(Soul.tower)`, bộ đọc client `readTowerState` kẹp và bỏ tin thiếu trường; HUD (B, T5 lát 2) dùng để nói rõ "hôm nay còn N / 10 tầng thưởng".
 - **Test: guard cấm `freePort()` rồi `.listen()` rời (F, mục 82 #2030; `Refs #2030`; CHỈ thêm test, KHÔNG đổi mã game):** `server/scripts/no-separate-freeport-listen.test.ts` quét mọi `*.test.ts` trong `server/` `client/` `shared/` và ĐỎ khi một tệp xin cổng `await freePort()` rồi nghe trực tiếp `.listen(<cổng đó>)` trong vài dòng (khoảng hở "tìm rồi nghe" -> hai tệp vitest song song giành cùng cổng -> `EADDRINUSE` đỏ CI không do mã, #376 / #570). Cách đúng là `listenWithRetry(server)` (`server/src/test-port.ts`, tự xin cổng mới + thử lại). Guard KHÔNG bắt chỗ đã đổi qua `listenWithRetry` (không còn gọi freePort trong tệp) hay cổng freePort đi qua hàm phụ rồi mới listen ở tầm xa (không có khoảng hở cùng khối); bảng trắng `EXCEPTIONS` để ngoại lệ hợp lệ CÓ chú thích (hiện rỗng). Đột biến: thêm lại một chỗ `freePort()` + `server.listen(port)` vào `quest-walk.test.ts` -> guard ĐỎ, bỏ ra -> xanh. Các tệp test server/client đã dùng `listenWithRetry` hoặc nghe qua hàm phụ nên guard sạch trên `main`.
 
 ### Client
