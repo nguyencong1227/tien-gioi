@@ -1014,7 +1014,10 @@ export function ambushViolations(
 export function ambushCoverageViolations(
   scenes: readonly AmbushScene[] = AMBUSH_SCENES,
   foes: readonly AmbushFoeGroup[] = AMBUSH_FOES,
-  mapIds: readonly string[] = MAPS.map((m) => m.id),
+  mapIds: readonly string[] = MAPS.filter(
+    // bản đồ MỞ NHƯNG TRỐNG (`monsterCap {}`, như Hồ Lâm Hải trước khi D đổ quái) chưa có ai để chặn đường: chưa đòi phủ; khi có quái thì tự phải đủ cảnh + bầy
+    (m) => m.monsterCap === undefined || Object.keys(m.monsterCap).length > 0,
+  ).map((m) => m.id),
 ): string[] {
   const bad: string[] = [];
   for (const m of mapIds)

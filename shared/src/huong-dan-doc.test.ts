@@ -117,6 +117,7 @@ import {
   MAX_STATUSES,
   MAIN_QUEST_START,
   MAPS,
+  BRANCH_MAP_IDS,
   DUNGEON_MAPS,
   MONSTERS,
   MONSTER_BY_ID,
@@ -183,7 +184,21 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md: số liệu khớp dữ liệu thật (#
       coHinh.length,
       "không tìm thấy gói map-<id>/visual.json nào: sai đường dẫn thư mục gói?",
     ).toBeGreaterThan(0);
-    const CHU = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín", "mười"];
+    const CHU = [
+      "không",
+      "một",
+      "hai",
+      "ba",
+      "bốn",
+      "năm",
+      "sáu",
+      "bảy",
+      "tám",
+      "chín",
+      "mười",
+      "mười một",
+      "mười hai",
+    ];
     co(
       `${CHU[coHinh.length] ?? String(coHinh.length)} bản đồ được vẽ lại bằng hình pixel art`,
       "số bản đồ có lớp hình Tiled",
@@ -203,7 +218,13 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md: số liệu khớp dữ liệu thật (#
     const canh = cuoi.minRealm ? REALMS[cuoi.minRealm.realm].name : "";
     expect(canh, `nhiệm vụ cuối ${cuoi.id} không có minRealm`).not.toBe("");
     co(`tới tận ${canh}`, "cảnh giới của nhiệm vụ cuối chuỗi chính");
-    co(MAPS.map((m) => m.name).join(" → "), "thứ tự các chương / bản đồ của chuỗi chính (MAPS)");
+    // bản đồ NHÁNH PHỤ (yêu tộc, mục 83) không nằm trên trục chương: chuỗi chính chỉ liệt kê mạch chính
+    co(
+      MAPS.filter((m) => !BRANCH_MAP_IDS.includes(m.id))
+        .map((m) => m.name)
+        .join(" → "),
+      "thứ tự các chương / bản đồ của chuỗi chính (MAPS, trừ nhánh phụ)",
+    );
   });
 
   it("thang cảnh giới: đúng thứ tự tên và số bậc nhỏ; nội dung chơi được tới đúng cảnh giới cao nhất của quái", () => {
@@ -431,7 +452,16 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md: số liệu khớp dữ liệu thật (#
           `cổng ${p.id} <-> ${p.toPortal} trong chuỗi cổng truyền tống`,
         );
       }
-    const xay = ["lang_hoang", "uy_van", "trieu_khu", "u_hon_dien", "kiem_trach", "thien_mon_ha"];
+    const xay = [
+      "lang_hoang",
+      "uy_van",
+      "trieu_khu",
+      "u_hon_dien",
+      "kiem_trach",
+      "thien_mon_ha",
+      "ho_lam_hai",
+      "ma_xa_hoang",
+    ];
     // Một bản đồ "có nội dung" khi có quái SINH ở đó hoặc có NPC GIAO VIỆC (thợ rèn / lái buôn một mình chưa phải nội dung chơi: D1 #1466 lát A2)
     const coNoiDung = (id: string) =>
       MONSTERS.some((q) => (getMap(id)?.monsterCapOf(q.id) ?? 0) > 0) ||

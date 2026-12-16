@@ -227,8 +227,8 @@ Nguồn: `/content/world/toc_yeu.yaml` (16 tộc), `dia-danh.json` (`loai: "lanh
 
 | Bản đồ (đề xuất id) | Tộc, lãnh địa nguồn | Bậc gợi ý | Nối vào | Nét chính (từ nguồn) |
 | --- | --- | --- | --- | --- |
-| Hồ Lâm Hải (`ho_lam_hai`) | Hồ tộc, "Hồ Lâm Hải" | Trúc Cơ - Kim Đan | cổng phụ của Hắc Phong Cốc hoặc Âm Sương Trạch | cáo, mị thuật, hoá hình sống lẫn người; Cửu Vĩ Thiên Hồ (trùm, hệ mộc / hoả) |
-| Ma Xà Hoang (`ma_xa_hoang`) | Xà tộc, "Ma Xà Hoang" | Kim Đan | cổng phụ của Âm Sương Trạch | rắn "thần làng" sống nhờ hương hoả, bị phái trừ tà truy diệt; Chu tộc (nhện) theo Xà |
+| Hồ Lâm Hải (`ho_lam_hai`) | Hồ tộc, "Hồ Lâm Hải" | Trúc Cơ - Kim Đan | cổng phụ `hac_phong_dong` ở rìa ĐÔNG Hắc Phong Cốc (A5 đã đăng ký, MỞ NHƯNG TRỐNG; seed 20267492) | cáo, mị thuật, hoá hình sống lẫn người; Cửu Vĩ Thiên Hồ (trùm, hệ mộc / hoả) |
+| Ma Xà Hoang (`ma_xa_hoang`) | Xà tộc, "Ma Xà Hoang" | Kim Đan | cổng phụ `am_suong_tay` ở rìa TÂY Âm Sương Trạch (A5-2 đã đăng ký, MỞ NHƯNG TRỐNG; seed 20271192) | rắn "thần làng" sống nhờ hương hoả, bị phái trừ tà truy diệt; Chu tộc (nhện) theo Xà |
 | U Hùng Lĩnh (`u_hung_linh`) | Hùng tộc, "U Hùng Lĩnh" | Nguyên Anh | cổng phụ của Hàn Vân Lĩnh | gấu chậm, lì, trọng lời thề; chư hầu Tuyết Bằng |
 | Liệt Hổ Hoang (`liet_ho_hoang`) | Hổ tộc, "Liệt Hổ Hoang" | Hóa Thần | cổng phụ của Lang Hoang | cọp hiếu chiến, tôn kẻ mạnh, tranh ngôi đầu yêu tộc với Tuyết Bằng |
 | Linh Viên Sơn (`linh_vien_son`) | Viên tộc, "Linh Viên Sơn" | Hóa Thần - Luyện Hư | cổng phụ của Uy Vân Kinh | vượn hiếu học, bắt chước người, nghe kinh dưới chùa Kim Cương |
