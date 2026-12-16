@@ -212,7 +212,7 @@ export function wearChange(
     { ...look, [slot]: code },
     { gender, owned, prev: look, mode: "wear", table },
   );
-  return next[slot] !== look[slot] && next[slot] === code ? next : undefined;
+  return next[slot] !== look[slot] ? next : undefined; // `sanitizeLook` chỉ trả đúng `code` hoặc giữ giá trị cũ
 }
 
 /** Đổi màu nhuộm `key` (`dyeA` / `dyeB`) một nấc, vòng tròn 0..`DYE_COLOR_COUNT` (0 = màu gốc); qua `sanitizeLook` như mọi thay đổi. Hướng 0 / lạ: không đổi. */
@@ -224,7 +224,7 @@ export function dyeChange(
   table: readonly CosmeticDef[] = COSMETICS,
 ): Look | undefined {
   const step = dir > 0 ? 1 : dir < 0 ? -1 : 0;
-  if (step === 0 || (key !== "dyeA" && key !== "dyeB")) return undefined;
+  if (key !== "dyeA" && key !== "dyeB") return undefined; // hướng 0 / NaN: `to` = giá trị cũ nên bên dưới trả `undefined`
   const n = DYE_COLOR_COUNT + 1;
   const to = (((look[key] + step) % n) + n) % n;
   const next = sanitizeLook(

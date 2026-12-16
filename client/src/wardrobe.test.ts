@@ -5,6 +5,8 @@ import {
   COSMETIC_SLOT_NAMES,
   DYE_COLOR_COUNT,
   LOOK_MODE_KEYS,
+  MONSTERS,
+  QUEST_BY_ID,
   WARDROBE_MAX,
   decodeLook,
   defaultLook,
@@ -119,6 +121,10 @@ describe("readWardrobe (tin wardrobe không tin)", () => {
       expect(fee(v), String(v)).toBe(0);
   });
 
+  it("mảng mang thuộc tính riêng `owned` cũng không phải tin hợp lệ", () => {
+    expect(readWardrobe(Object.assign([], { owned: ["o_shop"] }))).toBeUndefined();
+  });
+
   it("thuộc tính thừa kế không phải trường của tin", () => {
     const proto = { owned: ["o_shop"], salonFree: true };
     expect(readWardrobe(Object.create(proto))).toBeUndefined();
@@ -143,6 +149,13 @@ describe("sourceText", () => {
     );
     expect(sourceText({ kind: "achievement", id: "khong_co" })).toBe("Đạt một thành tựu.");
     expect(sourceText({ kind: "achievement", id: "constructor" })).toBe("Đạt một thành tựu.");
+    const q = Object.keys(QUEST_BY_ID)[0]!;
+    expect(sourceText({ kind: "quest", id: q })).toBe(
+      `Trả xong nhiệm vụ "${QUEST_BY_ID[q]!.title}".`,
+    );
+    const boss = MONSTERS.find((m) => m.boss)!;
+    expect(sourceText({ kind: "boss", id: boss.id })).toBe(`Lần đầu hạ trùm ${boss.name}.`);
+    expect(sourceText({ kind: "boss", id: "constructor" })).toBe("Lần đầu hạ một trùm.");
     expect(sourceText({ kind: "quest", id: "khong_co" })).toBe("Trả xong một nhiệm vụ.");
     expect(sourceText({ kind: "quest", id: "toString" })).toBe("Trả xong một nhiệm vụ.");
     expect(sourceText({ kind: "boss", id: "khong_co" })).toBe("Lần đầu hạ một trùm.");
@@ -203,6 +216,18 @@ describe("wardrobeView", () => {
   it("mục đã gỡ đã tháo ra thì không mặc lại được: ẩn hẳn", () => {
     const outfit = wardrobeView(base(), "nam", NONE, T).find((s) => s.slot === "outfit")!;
     expect(outfit.items.map((i) => i.id)).not.toContain("o_cu");
+  });
+
+  it("xếp theo MÃ tăng dần dù bảng nguồn sắp xếp thế nào", () => {
+    const shuffled: readonly CosmeticDef[] = [
+      def("o3", "outfit", 3, "C", "chung", { kind: "start" }),
+      def("o1", "outfit", 1, "A", "chung", { kind: "start" }),
+      def("o2", "outfit", 2, "B", "chung", { kind: "start" }),
+    ];
+    const outfit = wardrobeView(defaultLook("nam", shuffled), "nam", NONE, shuffled).find(
+      (s) => s.slot === "outfit",
+    )!;
+    expect(outfit.items.map((i) => i.code)).toEqual([1, 2, 3]);
   });
 
   it("xếp theo mã tăng dần; ô không có mục nào hợp giới vẫn có mặt với danh sách rỗng", () => {
@@ -294,6 +319,11 @@ describe("dyeChange", () => {
     expect(dyeChange(base(), "nam", "dyeB", -1, T)!.dyeB).toBe(DYE_COLOR_COUNT);
     expect(dyeChange({ ...base(), dyeA: DYE_COLOR_COUNT }, "nam", "dyeA", 1, T)!.dyeA).toBe(0);
     expect(dyeChange(base(), "nam", "dyeA", 99, T)!.dyeA).toBe(1);
+  });
+
+  it("khoá KHÔNG phải ô nhuộm (kể cả ô ngoại trang) không được nhích ở đây", () => {
+    for (const k of ["outfit", "hat", "boots", "face", "hair", "constructor"] as never[])
+      expect(dyeChange(base(), "nam", k, 1, T), String(k)).toBeUndefined();
   });
 
   it("hướng 0 / NaN / khoá lạ: không đổi", () => {
