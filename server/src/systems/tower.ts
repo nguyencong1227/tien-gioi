@@ -51,7 +51,6 @@ import {
 import { giveItem } from "./inventory";
 import { spawnLoot } from "./loot";
 import { nearNpc } from "./near-npc";
-import { refreshQuests } from "./quests";
 import { changeCoin } from "./wallet";
 import { placeMonster } from "./monster-place";
 import { warmNav } from "./nav";
@@ -554,7 +553,7 @@ export function sendTowerState(w: World, run: Run) {
 
 /**
  * Trao thưởng tầng `floor` cho MỘT người (gọi SAU khi `Soul.tower` đã ghi sổ xong, xem `WorldRoom.towerWin`: ghi sổ TRƯỚC, trao SAU, nên sập giữa chừng chỉ có thể MẤT thưởng, không bao giờ nhân đôi):
- * Linh thạch cố định + từng món theo xác suất (tung riêng cho người này) từ `TOWER_REWARD[dải][loại tầng]`. Túi không đủ chỗ thì phần thừa rơi dưới chân, chủ là người đó. Đánh dấu `Run.tower.awarded`
+ * Linh thạch cố định + từng món theo xác suất (tung riêng cho người này) từ `TOWER_REWARD[dải][loại tầng]`. Túi không đủ chỗ thì phần thừa rơi dưới chân, chủ là người đó. (`giveItem` đã tự làm mới tiến độ nhiệm vụ thu thập qua `sendInv`.) Đánh dấu `Run.tower.awarded`
  * (cờ `rewarded` của `towerState`) và báo toast + HUD. Trả phần đã trao, hoặc `undefined` nếu tầng không có định nghĩa / người không còn trong phòng.
  */
 export function payTowerFloorReward(
@@ -574,7 +573,6 @@ export function payTowerFloorReward(
     if (left > 0) spawnLoot(w, r.itemId, left, p.x, p.y, sid);
     items.push({ itemId: r.itemId, qty: r.qty });
   }
-  if (items.length > 0) refreshQuests(w, sid); // bước "thu thập" phụ thuộc túi đồ
   const run = runOfWorld(w);
   if (run?.tower && run.tower.floor === floor) run.tower.awarded.add(sid);
   w.audit?.("tower.reward", { name: p.name, floor, coin, items: items.length });
