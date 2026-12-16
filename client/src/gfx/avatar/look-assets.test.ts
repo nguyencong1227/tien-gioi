@@ -1,0 +1,140 @@
+// Từ ngoại hình tới tệp lớp / khoá chung hàng / bảng nhuộm (mục 81, L2): mã chưa có hình quy về bộ khởi đầu của ô; khoá gom người cùng hình + cùng màu.
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { defaultLook, ITEMS, RARITY_COLORS, type Look } from "@tien-gioi/shared";
+import { LAYER_NAMES } from "./anchors";
+import { rampOf } from "./dye";
+import {
+  artCode,
+  AVATAR_ART_L0,
+  avatarLookKey,
+  BOOTS_MAIN,
+  BOOTS_SUB,
+  DEFAULT_MAIN,
+  DEFAULT_SUB,
+  layerFilesOf,
+  layerPalettesOf,
+  robeDefaults,
+  type AvatarArtManifest,
+  type AvatarLookSpec,
+} from "./look-assets";
+import { dyePaletteOf } from "./palettes";
+
+const spec = (
+  over: Partial<Look> = {},
+  gender: "nam" | "nu" = "nam",
+  main = DEFAULT_MAIN,
+): AvatarLookSpec => ({
+  gender,
+  look: { ...defaultLook(gender), skin: 2, eyeColor: 1, hairColor: 3, dyeA: 0, dyeB: 0, ...over },
+  defaults: { main, sub: DEFAULT_SUB },
+});
+
+describe("artCode / layerFilesOf", () => {
+  it("mã có hình giữ nguyên; mã chưa có hình / rác / ngoài danh sách quy về MỤC ĐẦU; danh sách rỗng không ném", () => {
+    expect(artCode(3, [3, 5])).toBe(3);
+    for (const v of [0, 1, 99, -1, 1.5, NaN, "3", null, undefined, {}, []])
+      expect(artCode(v, [3, 5]), String(v)).toBe(3);
+    expect(artCode(7, [])).toBe(1);
+  });
+
+  it("mẫu L0: đủ bảy lớp, tên tệp đúng quy ước của I (thân / hài / y phục riêng giới; tóc, mặt, kiếm dùng chung); tóc 3..8 (D thêm) vẫn ra tóc 1", () => {
+    const m = AVATAR_ART_L0;
+    expect(layerFilesOf(spec({ hair: 5, face: 4 }, "nu"), m)).toEqual({
+      body: "body-nu.png",
+      boots: "boots-1-nu.png",
+      outfit: "outfit-dao_bao-nu.png",
+      hairBack: "hair-1-back.png",
+      hairFront: "hair-1-front.png",
+      face: "face-1.png",
+      weapon: "weapon-1.png",
+    });
+    expect(Object.keys(layerFilesOf(spec(), m)).sort()).toEqual([...LAYER_NAMES].sort());
+  });
+
+  it("MỌI tệp mà mẫu L0 trỏ tới CÓ THẬT trong `docs/art/ngoai-hinh/l0/<cỡ>/` (hai giới)", () => {
+    const d = fileURLToPath(
+      new URL(`../../../../docs/art/ngoai-hinh/l0/${AVATAR_ART_L0.size}/`, import.meta.url),
+    );
+    for (const g of ["nam", "nu"] as const)
+      for (const f of Object.values(layerFilesOf(spec({}, g), AVATAR_ART_L0)))
+        expect(fs.existsSync(d + f), `${g}: ${f}`).toBe(true);
+  });
+
+  it("bộ hình có nhiều kiểu: mã có trong danh sách được dùng, mã khác về mục đầu", () => {
+    const m: AvatarArtManifest = { ...AVATAR_ART_L0, hair: [2, 4], face: [3] };
+    const f = (hair: number, face: number) => layerFilesOf(spec({ hair, face }), m);
+    expect(f(4, 3).hairBack).toBe("hair-4-back.png");
+    expect(f(1, 9).hairBack).toBe("hair-2-back.png");
+    expect(f(1, 9).face).toBe("face-3.png");
+  });
+});
+
+describe("avatarLookKey", () => {
+  it("cùng hình + cùng màu -> CÙNG khoá, kể cả khi mã tóc / mặt khác nhau nhưng đều chưa có hình", () => {
+    expect(avatarLookKey(spec({ hair: 1, face: 1 }), AVATAR_ART_L0)).toBe(
+      avatarLookKey(spec({ hair: 7, face: 5 }), AVATAR_ART_L0),
+    );
+  });
+
+  it("khác giới / da / mắt / màu tóc / nhuộm A / nhuộm B / màu mặc định y phục / cỡ khung -> khoá KHÁC nhau", () => {
+    const base = avatarLookKey(spec(), AVATAR_ART_L0);
+    const others = [
+      avatarLookKey(spec({}, "nu"), AVATAR_ART_L0),
+      avatarLookKey(spec({ skin: 3 }), AVATAR_ART_L0),
+      avatarLookKey(spec({ eyeColor: 2 }), AVATAR_ART_L0),
+      avatarLookKey(spec({ hairColor: 4 }), AVATAR_ART_L0),
+      avatarLookKey(spec({ dyeA: 5 }), AVATAR_ART_L0),
+      avatarLookKey(spec({ dyeB: 5 }), AVATAR_ART_L0),
+      avatarLookKey(spec({}, "nam", 0x123456), AVATAR_ART_L0),
+      avatarLookKey(spec(), { ...AVATAR_ART_L0, size: "40x52" }),
+    ];
+    expect(new Set([base, ...others]).size).toBe(others.length + 1);
+  });
+
+  it("khoá tất định (cùng đầu vào, cùng khoá) và không chứa ký tự xuống dòng", () => {
+    const k = avatarLookKey(spec({ dyeA: 9 }), AVATAR_ART_L0);
+    expect(avatarLookKey(spec({ dyeA: 9 }), AVATAR_ART_L0)).toBe(k);
+    expect(k).not.toMatch(/\n/);
+  });
+});
+
+describe("layerPalettesOf / robeDefaults", () => {
+  it("một bảng nhuộm dùng chung cho mọi lớp (cùng định danh, để bộ ghép chỉ dựng bảng tra một lần), riêng hài có bảng RIÊNG màu cố định", () => {
+    const p = layerPalettesOf(spec({ dyeA: 4, dyeB: 6 }));
+    const same = [p.body, p.outfit, p.hairBack, p.hairFront, p.face, p.weapon];
+    expect(new Set(same).size).toBe(1);
+    expect(p.boots).not.toBe(p.body);
+    expect(p.boots!.main).toEqual(rampOf(BOOTS_MAIN));
+    expect(p.boots!.sub).toEqual(rampOf(BOOTS_SUB));
+    expect(p.boots!.skin).toEqual(p.body!.skin);
+    expect(p.body).toEqual(dyePaletteOf(spec({ dyeA: 4, dyeB: 6 }).look, spec().defaults));
+  });
+
+  it("hài KHÔNG đổi theo dyeA / dyeB", () => {
+    const a = layerPalettesOf(spec({ dyeA: 1, dyeB: 1 })).boots;
+    const b = layerPalettesOf(spec({ dyeA: 9, dyeB: 12 })).boots;
+    expect(a!.main).toEqual(b!.main);
+    expect(a!.sub).toEqual(b!.sub);
+  });
+
+  it("robeDefaults: pháp bào thật -> màu vật phẩm + màu độ hiếm; không mặc / id lạ / khoá prototype -> màu mặc định", () => {
+    const robe =
+      ITEMS.find((i) => i.equip && /bao|robe/i.test(i.id)) ?? ITEMS.find((i) => i.equip)!;
+    expect(robeDefaults(robe.id)).toEqual({ main: robe.color, sub: RARITY_COLORS[robe.rarity] });
+    for (const v of [
+      "",
+      undefined,
+      null,
+      5,
+      "khong_co",
+      "constructor",
+      "__proto__",
+      "toString",
+      {},
+      [],
+    ])
+      expect(robeDefaults(v), String(v)).toEqual({ main: DEFAULT_MAIN, sub: DEFAULT_SUB });
+  });
+});
