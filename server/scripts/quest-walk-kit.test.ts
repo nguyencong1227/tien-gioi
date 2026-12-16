@@ -667,7 +667,6 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(startX - endX, `bot đi ${Math.round(startX - endX)} px về phía tây`).toBeGreaterThan(20);
     // (a') KHÔNG lao về phía sói ở bất cứ lúc nào trong cửa sổ: cửa sổ kết thúc theo điều kiện "đã nhích 40 px về tây" nên một bot rút NGƯỢC hướng vẫn có thể vòng qua đàn sói
     // rồi đi về tây; kiểm điểm cuối một mình không bắt được, kiểm cực đông thì bắt được
-    console.log("DBG-east", eastMax);
     expect(eastMax, `bot lao về phía sói ${Math.round(eastMax)} px`).toBeLessThan(
       FLEE_EAST_TOLERANCE_PX,
     );
