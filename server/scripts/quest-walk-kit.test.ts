@@ -62,6 +62,14 @@ import { assertNotProd } from "./assert-not-prod";
 
 const SHAPES_OK = new Set(["cone", "line", "fan", "nova", "bolt", "chain"]);
 
+/**
+ * Mẫu điểm gục có ÍT NHẤT một mục `<n> tho (gần nhất <d> px)` trong danh sách quái quanh bot, ở bất kỳ vị trí nào.
+ * Danh sách sắp theo số lượng giảm dần rồi theo tên (`summarizeDeath`), quái khác quanh bot là ngẫu nhiên nên `tho` không chắc đứng đầu
+ * (CI 16/12: `2 lang` đứng trước `2 tho` làm regex neo vào đầu danh sách đỏ oan). Mỗi mục bắt đầu bằng `<n> ` rồi tên loài nên `da_tho` không bị tính là thỏ.
+ */
+const DEATH_HAS_THO =
+  /quanh bot \(<= \d+ px\): (?:\d+ \w+ \(gần nhất \d+ px\), )*\d+ tho \(gần nhất \d+ px\)/;
+
 describe("quest-walk: buildBotKit (bộ chiêu đúng bậc)", () => {
   it("cảnh giới thấp hơn Luyện Khí: chưa có ô nào mở nên bộ chiêu rỗng", () => {
     const k = buildBotKit(0);
@@ -346,6 +354,53 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     expect(text).toContain("đan hồi linh 3 lần");
   });
 
+  it("summarizeDeath: loài `tho` ở BẤT KỲ vị trí nào trong danh sách quái quanh bot thì mẫu vẫn khớp DEATH_HAS_THO (không phụ thuộc thứ tự theo số lượng: CI 16/12 đỏ vì `2 lang` đứng trước `2 tho`)", () => {
+    const lang2Tho2 = summarizeDeath(
+      [
+        sample(0, 100),
+        sample(1000, 50, [
+          { kind: "lang", dist: 90 },
+          { kind: "lang", dist: 95 },
+          { kind: "tho", dist: 40 },
+          { kind: "tho", dist: 60 },
+        ]),
+      ],
+      { hp: 0, mp: 0 },
+    );
+    // hai loài cùng số lượng: sắp theo tên nên `lang` đứng TRƯỚC `tho` (đúng ca đỏ trên CI)
+    expect(lang2Tho2).toContain("2 lang (gần nhất 90 px), 2 tho (gần nhất 40 px)");
+    expect(lang2Tho2).toMatch(DEATH_HAS_THO);
+    // thỏ đứng đầu, đứng giữa, đứng cuối đều khớp
+    const thoFirst = summarizeDeath(
+      [
+        sample(0, 100),
+        sample(1000, 50, [
+          { kind: "tho", dist: 40 },
+          { kind: "tho", dist: 60 },
+          { kind: "tho", dist: 70 },
+          { kind: "lang", dist: 90 },
+        ]),
+      ],
+      { hp: 0, mp: 0 },
+    );
+    expect(thoFirst).toMatch(DEATH_HAS_THO);
+    // không có thỏ trong bán kính thì KHÔNG khớp (kiểm có răng: regex không được lỏng thành "luôn khớp")
+    const noTho = summarizeDeath([sample(0, 100), sample(1000, 50, [{ kind: "lang", dist: 90 }])], {
+      hp: 0,
+      mp: 0,
+    });
+    expect(noTho).not.toMatch(DEATH_HAS_THO);
+    expect(summarizeDeath([sample(0, 100), sample(1000, 50, [])], { hp: 0, mp: 0 })).not.toMatch(
+      DEATH_HAS_THO,
+    );
+    // tên loài kết thúc bằng `tho` (vd `da_tho`) không được tính là thỏ
+    const daTho = summarizeDeath(
+      [sample(0, 100), sample(1000, 50, [{ kind: "da_tho", dist: 40 }])],
+      { hp: 0, mp: 0 },
+    );
+    expect(daTho).not.toMatch(DEATH_HAS_THO);
+  });
+
   it("summarizeDeath: mẫu cuối cũ hơn DEATH_WINDOW_MS so với `now` thì KHÔNG in như 10 s cuối (gục ngoài vòng săn); đúng mép cửa sổ vẫn in", () => {
     const smp = [sample(0, 7744), sample(2000, 5000)];
     expect(summarizeDeath(smp, { hp: 1, mp: 1 }, 2000 + DEATH_WINDOW_MS)).toContain(
@@ -462,8 +517,9 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     expect(result.error).toContain("| điểm gục: khí huyết");
     expect(result.error).toContain(`quanh bot (<= ${DEATH_FOE_RADIUS} px)`);
     expect(result.error).not.toContain("không có mẫu");
-    // bot đang bấm chiêu vào một con thỏ nên mẫu cuối phải thấy thỏ trong bán kính (bắt đột biến thu hẹp bán kính lấy mẫu)
-    expect(result.error).toMatch(/quanh bot \(<= \d+ px\): \d+ tho \(gần nhất \d+ px\)/);
+    // bot đang bấm chiêu vào một con thỏ nên mẫu cuối phải thấy thỏ trong bán kính (bắt đột biến thu hẹp bán kính lấy mẫu);
+    // KHÔNG đòi thỏ đứng đầu danh sách: danh sách sắp theo số lượng rồi theo tên, quái khác quanh bot (ngẫu nhiên) có thể đứng trước
+    expect(result.error).toMatch(DEATH_HAS_THO);
   }, 120_000);
 });
 
