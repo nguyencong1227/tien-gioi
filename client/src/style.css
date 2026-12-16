@@ -6118,6 +6118,9 @@ body.low-fx.in-limbo .stone-item {
 .wd-item {
   display: grid;
   grid-template-columns: 1fr auto;
+  /* Thẻ nằm trong cột flex `.wd-items` có `max-height`: không có dòng này, khi danh sách tràn thì flex NÉN thẻ về `min-height` (44 px) và mô tả / "cách có" chảy ra ngoài đáy thẻ, đè lên thẻ sau
+     (ảnh thật với bảng ngoại trang của E: thẻ cao 59 px, nội dung cần 72 px). Thẻ giữ cao theo nội dung, danh sách cuộn. */
+  flex: 0 0 auto;
   gap: 2px 8px;
   min-height: 44px;
   padding: 6px 10px;

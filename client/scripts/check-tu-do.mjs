@@ -1,5 +1,5 @@
 /* global console, process, Buffer */
-// Kiểm bảng Ngoại trang / tủ đồ (#2000 lát 3b) trong Chrome thật (phòng giả `?skills=mock&debug=1&avatar=lop`). Bảng ngoại trang thật còn thiếu y phục / mũ (E chưa nhập), nên script đặt bảng MẪU vào
+// Kiểm bảng Ngoại trang / tủ đồ (#2000 lát 3b) trong Chrome thật (phòng giả `?skills=mock&debug=1&avatar=lop`). Script đặt bảng MẪU (ngắn, ổn định) vào
 // panel qua `window.__mockWardrobe.useTable`; máy chủ giả là đoạn bọc `room.send`: nhận `lookSet` thì (chế độ nhận) 300 ms sau ghi `me.look` + gửi lại tin `wardrobe`, (chế độ từ chối) chỉ gửi lại `wardrobe`.
 //   Máy tính (chuột + bàn phím): cờ tắt -> nút Ngoại trang ẩn; cờ bật -> bấm nút: bảng nhân vật đóng, bảng Ngoại trang mở, tiêu điểm nằm trong; bảy thẻ ô; mục có sẵn "Đeo", mục chưa có "Chưa có" kèm cách
 //   mở và KHÔNG gửi gì khi bấm; tin `wardrobe` mở khoá mục đã mua; bấm mục gửi ĐÚNG một `lookSet` và mục hiện ĐANG ĐEO ngay (không nháy về cũ trong lúc chờ máy chủ), bấm lại thì gỡ; máy chủ từ chối thì
@@ -347,6 +347,52 @@ try {
       ? `dòng 'Chưa có hình lớp' hiện mà nút đi bộ KHÔNG dịch (y ${walkY0} -> ${walkY1})`
       : `có gói hình (dòng 'Chưa có hình lớp' không hiện): nút đi bộ đứng yên (y ${walkY0} -> ${walkY1})`,
   );
+
+  // Danh sách TRÀN (nhiều mục, mô tả dài, `.wd-items` có `max-height`): thẻ KHÔNG bị flex nén về `min-height` làm mô tả / "cách có" chảy ra ngoài đáy thẻ và đè lên thẻ sau (ảnh thật với bảng ngoại
+  // trang của E: thẻ cao 59 px, nội dung cần 72 px; bảng mẫu ngắn không bao giờ tràn nên không thấy). Mục khoá + mục thành tựu để dòng "cách có" (`.wd-how`) hiện đủ.
+  {
+    const LONG_DESC =
+      "Áo viền đen, tưởng niệm lần đầu đặt chân lên đỉnh núi; mô tả cố ý đủ dài để xuống ít nhất hai dòng trong bảng.";
+    const BIG = [
+      ...TABLE.filter((x) => x.slot === "face" || x.slot === "hair"),
+      ...Array.from({ length: 10 }, (_, i) => ({
+        ...d(`t_dai${i}`, "outfit", 20 + i, `Y phục dài ${i}`, {
+          kind: "achievement",
+          id: "trum_han_5",
+        }),
+        desc: LONG_DESC,
+      })),
+    ];
+    await evalJs(`window.__mockWardrobe.useTable(${JSON.stringify(BIG)})`);
+    await waitUntilTrue(
+      () => evalJs("document.querySelectorAll('#wd-items .wd-item').length >= 11"),
+      15000,
+      100,
+    );
+    await frames(3);
+    const fit = await J(`(() => {
+      const l = document.getElementById('wd-items');
+      const its = [...l.querySelectorAll('.wd-item')];
+      return { n: its.length, scrolls: l.scrollHeight > l.clientHeight + 1,
+        worst: Math.max(...its.map((b) => b.scrollHeight - b.clientHeight)) };
+    })()`);
+    check(
+      fit.n >= 11 && fit.scrolls,
+      `danh sách dài phải cuộn (${fit.n} mục, cuộn ${fit.scrolls})`,
+    );
+    check(
+      fit.worst <= 1,
+      `thẻ mục KHÔNG bị nén: nội dung vừa trong thẻ (lệch lớn nhất ${fit.worst} px)`,
+    );
+    await shot("tu-do-1b-dai.png");
+    await evalJs(`window.__mockWardrobe.useTable(${JSON.stringify(TABLE)})`);
+    await waitUntilTrue(
+      () => evalJs("document.querySelectorAll('#wd-items .wd-item').length === 4"),
+      15000,
+      100,
+    );
+    await frames(3);
+  }
 
   // bấm mục KHOÁ: không gửi gì
   await click(item(2));
