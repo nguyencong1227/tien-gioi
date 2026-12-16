@@ -266,6 +266,7 @@ import {
   type SkillsPanelModel,
 } from "./skills-panel";
 import type { MasteryView } from "./skill-mastery";
+import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { optionTag, skipHintText, skipTitleText, tapVerb } from "./dialog-opt";
@@ -399,6 +400,10 @@ export interface UiCallbacks {
   onTowerLeave?: () => void;
   /** Hộp chọn tầng ở Thủ Môn (T5 lát 3): gửi `towerEnter` (tin đã qua `parseTowerEnter`, tầng đã kiểm theo tầng cao nhất ở client; máy chủ kiểm lại theo hồ sơ thật) */
   onTowerEnter?: (msg: TowerEnterMsg) => void;
+  /** Bảng Ngoại trang (#2000 lát 3b, chỉ khi `?avatar=lop`): gửi `lookSet { look }` (nội dung đã qua `lookSetPayload`; máy chủ làm sạch lại theo luật `wear`) */
+  onLookSet?: (msg: { look: string }) => void;
+  /** Ngoại hình công khai của chính mình (`Player.look` / `Player.gender`), `undefined` khi chưa có người chơi */
+  getMyAppearance?: () => { look: unknown; gender: unknown } | undefined;
   onDuelChallenge?: (name: string) => void;
   onDuelAccept?: (from: string) => void;
   onDuelDecline?: (from: string) => void;
@@ -2827,6 +2832,9 @@ let shopModalOpen = false;
 let towerGateOpen = false;
 let towerGateNpc = "";
 let soulTowerBest = 0;
+// Bảng Ngoại trang (#2000 lát 3b, NẠP LƯỜI: phần vẽ ở `panels/wardrobe-modal.ts`): cờ ý định mở + tin `wardrobe` thô gần nhất (panel tự làm sạch bằng `readWardrobe`)
+let wardrobeOpen = false;
+let wardrobeRaw: unknown;
 
 let shopNpcId = "duoc_su";
 let shopTab: "buy" | "sell" = "buy";
@@ -4083,6 +4091,10 @@ export const ui = {
 
     panelBindTap = bindTap;
 
+    // Nút Ngoại trang ở bảng nhân vật: chỉ hiện khi bật ngoại hình theo lớp (`?avatar=lop`); cờ tắt thì bảng nhân vật giữ đúng như hôm nay
+    $("btn-wardrobe").hidden = !avatarLayersOn();
+    bindTap("btn-wardrobe", () => this.toggleWardrobe(true));
+
     // Túi đồ
     bindTap("btn-bag", () => this.toggleInventory());
     bindTap("inv-close", () => this.toggleInventory(false));
@@ -5212,6 +5224,55 @@ export const ui = {
     return towerGateOpen;
   },
 
+  /**
+   * Bảng Ngoại trang, NẠP LƯỜI (#1702 P2) như `toggleTowerGate`: cờ ý định `wardrobeOpen` đổi NGAY; chunk đã về thì mở / đóng ĐỒNG BỘ. Mở từ bảng nhân vật thì bảng đó tạm ĐÓNG
+   * (hai tờ chồng nhau khó nhìn) và mở lại khi đóng Ngoại trang (`backToChar`; `closeAllModals` truyền `false`). Tải chunk lỗi thì tắt cờ, mở lại bảng nhân vật và báo.
+   */
+  toggleWardrobe(force?: boolean, backToChar = true) {
+    const open = force ?? !wardrobeOpen;
+    if (open === wardrobeOpen) return;
+    wardrobeOpen = open;
+    const ready = peekUiPanels();
+    if (!open) {
+      ready?.wardrobe.hide();
+      if (backToChar && !charModalOpen) this.toggleCharModal(true);
+      return;
+    }
+    if (charModalOpen) this.toggleCharModal(false);
+    const showNow = (p: NonNullable<typeof ready>) => {
+      if (panelBindTap)
+        p.wardrobe.init({
+          bindTap: panelBindTap,
+          requestClose: () => this.toggleWardrobe(false),
+          getWardrobeRaw: () => wardrobeRaw,
+          getAppearance: () => callbacks?.getMyAppearance?.(),
+          onLookSet: (msg) => callbacks?.onLookSet?.(msg),
+        });
+      if (wardrobeOpen) p.wardrobe.show();
+    };
+    if (ready) return showNow(ready);
+    loadUiPanels().then(showNow, () => {
+      wardrobeOpen = false;
+      showToastLine({ text: "Chưa tải được bảng ngoại trang, hãy thử lại.", tone: "bad" }, 4000);
+      if (!charModalOpen) this.toggleCharModal(true);
+    });
+  },
+
+  isWardrobeOpen() {
+    return wardrobeOpen;
+  },
+
+  /** Tin `wardrobe` từ máy chủ (id ngoại trang đang sở hữu): nhớ bản thô, bảng đang mở thì vẽ lại. Làm sạch ở `readWardrobe` (panel). */
+  onWardrobe(raw: unknown) {
+    wardrobeRaw = raw;
+    if (wardrobeOpen) peekUiPanels()?.wardrobe.refresh();
+  },
+
+  /** Ngoại hình của chính mình đổi (cảnh báo khi `Player.look` / trang bị đổi): bảng Ngoại trang đang mở thì đọc lại. */
+  onMyLookChanged() {
+    if (wardrobeOpen) peekUiPanels()?.wardrobe.refresh();
+  },
+
   /** Id Thủ Môn mà hộp chọn tầng đang mở cho (rỗng nếu chưa mở lần nào). */
   getTowerGateNpc() {
     return towerGateNpc;
@@ -5339,6 +5400,10 @@ export const ui = {
       this.toggleShopModal(false);
       closedAny = true;
     }
+    if (wardrobeOpen) {
+      this.toggleWardrobe(false, false); // đóng hết thì KHÔNG mở lại bảng nhân vật
+      closedAny = true;
+    }
     if (towerGateOpen) {
       this.toggleTowerGate(false);
       closedAny = true;
@@ -5410,6 +5475,9 @@ export const ui = {
         return true;
       case "tower-gate-modal":
         this.toggleTowerGate(false);
+        return true;
+      case "wardrobe-modal":
+        this.toggleWardrobe(false); // Esc: về bảng nhân vật (đóng tiếp bằng Esc lần nữa)
         return true;
       case "quest-modal":
         this.toggleQuestModal(false);

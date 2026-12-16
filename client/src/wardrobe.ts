@@ -222,3 +222,61 @@ export function dyeChange(
 export function lookSetPayload(look: Look): { look: string } {
   return { look: encodeLook(look) };
 }
+
+// ---------------------------------------------------------------- phần chữ / chọn cho giao diện (bảng Ngoại trang, lát 3b)
+
+/** Lời nhắc cho mục đeo được nhưng chưa có hình lớp riêng (xem `hasLayerArt`): nói thẳng để không ai tưởng đã đổi hình. */
+export const NO_ART_NOTE = "Chưa có hình riêng: đeo vào vẫn vẽ như mặc định.";
+
+/** Nhãn trạng thái của một mục ở danh sách. */
+export function itemBadge(status: WardrobeItemStatus): string {
+  return status === "worn" ? "Đang đeo" : status === "owned" ? "Đeo" : "Chưa có";
+}
+
+/** Dòng chú thích dưới tên mục: mục khoá thì nói cách có được; mục đeo được mà chưa có hình riêng thì nhắc `NO_ART_NOTE`; còn lại rỗng. */
+export function itemHint(item: WardrobeItem): string {
+  if (item.status === "locked") return item.how;
+  return item.art ? "" : NO_ART_NOTE;
+}
+
+/**
+ * Mã gửi đi khi bấm mục `code` của ô: bấm mục ĐANG đeo thì gỡ (0), bấm mục khác thì đeo mục đó. Mục khoá / mã lạ: `undefined` (không gửi gì).
+ * (`wearChange` vẫn kiểm lại bằng luật `wear` của máy chủ; hàm này chỉ chọn ý định.)
+ */
+export function clickedCode(sv: WardrobeSlotView, code: number): number | undefined {
+  if (code === 0) return sv.worn === 0 ? undefined : 0;
+  const it = sv.items.find((i) => i.code === code);
+  if (!it || it.status === "locked") return undefined;
+  return it.status === "worn" ? 0 : it.code;
+}
+
+/** Ô được chọn sẵn: ô `want` nếu còn trong danh sách, không thì ô đầu tiên có mục nào đó, không thì ô đầu. */
+export function pickSlot(views: readonly WardrobeSlotView[], want?: string): CosmeticSlot {
+  const hit = views.find((v) => v.slot === want);
+  if (hit) return hit.slot;
+  return (views.find((v) => v.items.length > 0) ?? views[0]).slot;
+}
+
+/** Lệnh `lookSet` vừa gửi đi mà chưa thấy máy chủ trả lời: ngoại hình cũ / mới (chuỗi chuẩn hoá `encodeLook`) và giờ gửi. */
+export interface SentLook {
+  prev: string;
+  next: string;
+  at: number;
+}
+
+/** Chờ tối đa bấy lâu cho `Player.look` của máy chủ đuổi kịp lệnh vừa gửi (tin `wardrobe` có thể tới trước bản vá state); quá hạn thì tin máy chủ (kể cả khi nó TỪ CHỐI). */
+export const SENT_LOOK_HOLD_MS = 1500;
+
+/**
+ * Ngoại hình bảng nên hiện: ngay sau khi gửi `lookSet`, giữ bản vừa chọn trong lúc state máy chủ còn là bản CŨ (không nhấp nháy về cũ rồi mới nhảy sang mới); state đã khớp bản mới thì xong;
+ * state khác cả hai, hoặc quá `SENT_LOOK_HOLD_MS`, thì lấy theo máy chủ (máy chủ từ chối là hiện lại bản cũ). Thuần: `server` là chuỗi đã chuẩn hoá.
+ */
+export function reconcileLook(
+  server: string,
+  sent: SentLook | null,
+  now: number,
+): { look: string; sent: SentLook | null } {
+  if (!sent || server === sent.next) return { look: server, sent: null };
+  if (server === sent.prev && now - sent.at < SENT_LOOK_HOLD_MS) return { look: sent.next, sent };
+  return { look: server, sent: null };
+}

@@ -22,6 +22,7 @@
     "tao-nv:check": "node ../client/scripts/check-tao-nv.mjs",
     "e2e:thap-hud": "node ../client/scripts/check-thap-hud.mjs",
     "e2e:thu-mon-thap": "node ../client/scripts/check-thu-mon-thap.mjs",
+    "tu-do:check": "node ../client/scripts/check-tu-do.mjs",
     "e2e": "tsx scripts/e2e.ts",
     "e2e:tai-khoan": "tsx scripts/e2e-account.ts",
     "e2e:bi-canh": "tsx scripts/e2e-bi-canh.ts",
