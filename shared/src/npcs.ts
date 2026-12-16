@@ -102,8 +102,8 @@ export const NPCS: NpcDef[] = [
     id: "song_cam_nhi",
     name: "Tống Cẩm Nhi",
     title: "Người bán phục sức",
-    x: TOWN_PX.x - 130,
-    y: TOWN_PX.y + 190,
+    x: TOWN_PX.x - 140,
+    y: TOWN_PX.y + 160,
     dialog: [
       "Phục sức ở đây đều do tay ta may, đạo hữu thích mẫu nào cứ nói.",
       "Linh thạch đổi y phục đẹp, nhưng áo đẹp chỉ xứng với người dám vào sâu.",
@@ -117,8 +117,8 @@ export const NPCS: NpcDef[] = [
     id: "cam_tu_guong",
     name: "Cầm Tú",
     title: "Thợ tóc",
-    x: TOWN_PX.x + 210,
-    y: TOWN_PX.y + 190,
+    x: TOWN_PX.x + 140,
+    y: TOWN_PX.y + 160,
     dialog: [
       "Gương đồng này soi đủ mọi kiểu tóc, khuôn mặt. Đạo hữu muốn đổi dáng vẻ nào?",
       "Lần đầu đổi hình là miễn phí, sau đó thu chút Linh thạch công nhiên.",
