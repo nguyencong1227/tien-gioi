@@ -289,6 +289,14 @@ export const ALL_SCENARIOS = [
     tier: "high",
     cpuRate: 4,
   },
+  // Hồ Lâm Hải (mục 83 đợt 4, A5; bản đồ yêu tộc, kiểu `ho_lam_hai`, hạt đom đóm `firefly` cộng sáng): bậc Cao làm mốc như các bản đồ trước lúc đăng ký
+  {
+    id: "ho-lam-hai-high-4x",
+    name: "Hồ Lâm Hải (sương + thời tiết + nước)",
+    query: AMBIENT_QUERY("ho_lam_hai"),
+    tier: "high",
+    cpuRate: 4,
+  },
   // CÂY NGUYÊN KHỐI (mục 73, nit của A ở #1475): các kịch bản trên chạy `?debug=1` nên lớp hình Tiled TẮT mặc định và KHÔNG đo sprite cây (một sprite mỗi ô thân cây, tối đa 2167
   // ở Hàn Vân). `visual=1` bật lớp hình; `treeCluster` đặt camera lên cụm cây DÀY NHẤT của bản đồ (cùng cửa sổ 40 x 22 ô như snap-ban-do-cay.mjs) để khung hình thật sự có hàng trăm cây.
   // Bậc Thấp (trần chặt nhất) và Cao; Hàn Vân là bản đồ nhiều cây nhất.

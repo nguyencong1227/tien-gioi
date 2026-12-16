@@ -40,6 +40,7 @@ import {
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
   KIEM_TRACH_ID,
+  HO_LAM_HAI_ID,
   THIEN_MON_HA_ID,
   UY_VAN_ID,
   LINH_HU_MAP_ID,
@@ -276,6 +277,7 @@ describe("bản đồ và quái của bí cảnh", () => {
       U_HON_DIEN_ID,
       KIEM_TRACH_ID,
       THIEN_MON_HA_ID,
+      HO_LAM_HAI_ID,
     ]);
     expect(getMap(LINH_HU_MAP_ID)?.def.kind).toBe("dungeon");
     expect(isDungeonMap(LINH_HU_MAP_ID)).toBe(true);

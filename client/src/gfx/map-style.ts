@@ -30,7 +30,8 @@ export type WeatherKind =
   | "mist"
   | "sand"
   | "ashrain"
-  | "glow";
+  | "glow"
+  | "firefly";
 
 export interface MapStyle {
   /** Nhãn cho log / doc. */
@@ -313,6 +314,26 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
         pebble: [0xa9b3c4, 0x7f8aa0], // đá sắt lạnh
         mushroom: [0xd8d0e8, 0xb0a6cc], // nấm băng tím nhạt
         bush: [0x7d8aa6, 0x5b6784], // bụi phủ sương
+      },
+    },
+  },
+  // Hồ Lâm Hải (mục 83 đợt 4, A5; bản đồ yêu tộc đầu tiên, nhánh phụ của Hắc Phong Cốc): rừng của Hồ tộc, xanh rêu thẫm, sương mỏng, đom đóm hổ phách bay lên chậm (`firefly`, công thức riêng, cộng sáng).
+  // KIỂU TẠM do A đặt, B chỉnh theo ảnh thật: nền ấm hơn Hắc Phong, nấm và hoa cam đỏ (màu lông cáo) thay hoa tro.
+  ho_lam_hai: {
+    label: "Hồ Lâm Hải (rừng rêu, đom đóm hổ phách)",
+    ambient: { color: 0xa8c98a, alpha: 0.14 },
+    vignette: { color: 0x07140c, strength: 0.5 },
+    fog: { color: 0xc4dcc0, alpha: 0.16, speed: 6 },
+    weather: { kind: "firefly", rate: 8 },
+    water: { shimmer: 0xcdeed6, alpha: 0.3, speed: 6 },
+    decor: {
+      density: { tuft: 0.05, flower: 0.012, pebble: 0.03, mushroom: 0.02, bush: 0.04 },
+      palette: {
+        tuft: [0x4f7a3c, 0x3b5f2e], // cỏ rêu sẫm
+        flower: [0xe8873a, 0xf3c27a], // hoa cam đỏ như lông cáo + đốm hổ phách
+        pebble: [0x8f8a78, 0x6b6858], // đá phủ rêu
+        mushroom: [0xd9703a, 0xa84e2a], // nấm cam
+        bush: [0x2f4f2a, 0x223b1f], // bụi rừng thẫm
       },
     },
   },
