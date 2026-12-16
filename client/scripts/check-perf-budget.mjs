@@ -224,14 +224,17 @@ export const LAZY_UI_CHUNK_RE = /^ui-panels-[\w-]+\.js$/;
  * @param {number} limitKb
  * Tương tự cho chunk UI nạp lười (`LAZY_UI_CHUNK_RE`, `lazyUiLimitKb` = `static.lazyUiGzipKb`, #1702): tách khỏi tổng và kiểm riêng (`lazyUi`); không khai trần riêng hoặc không thấy chunk khớp
  * thì KHÔNG miễn trừ (mọi JS tính vào tổng), trường hợp thứ hai kèm `lazyUi.warning`.
+ * Mốc XEM LẠI (`warnKb` = `static.totalJsWarnKb`, tuỳ chọn, B đề xuất ở #2091): tổng MÃ còn <= trần nhưng đã > mốc thì xanh kèm `nearLimit` (một dòng cảnh báo nêu chỗ dư còn lại và hướng giảm),
+ * để việc "xem lại khi sát trần" không phụ thuộc trí nhớ của người; KHÔNG bao giờ làm đỏ.
  * @param {number} [mapFilesLimitKb]
  * @param {number} [lazyUiLimitKb]
+ * @param {number} [warnKb]
  * @returns {{ files: Array<{ file: string, gzipKb: number }>, gzipBytes: number, gzipKb: number, limitKb: number, ok: boolean,
  *   mapFiles: { files: Array<{ file: string, gzipKb: number }>, gzipBytes: number, gzipKb: number, limitKb: number, ok: boolean } | null,
  *   lazyUi: { files: Array<{ file: string, gzipKb: number }>, gzipBytes: number, gzipKb: number, limitKb: number, ok: boolean, warning: string | null } | null,
- *   warning: string | null }}
+ *   warning: string | null, nearLimit: string | null }}
  */
-export function checkTotalJsGzip(distDir, limitKb, mapFilesLimitKb, lazyUiLimitKb) {
+export function checkTotalJsGzip(distDir, limitKb, mapFilesLimitKb, lazyUiLimitKb, warnKb) {
   const assetsDir = path.join(distDir, "assets");
   if (!fs.existsSync(assetsDir)) {
     throw new Error(
@@ -291,6 +294,10 @@ export function checkTotalJsGzip(distDir, limitKb, mapFilesLimitKb, lazyUiLimitK
     mapFiles,
     lazyUi,
     warning,
+    nearLimit:
+      typeof warnKb === "number" && gzipKb <= limitKb && gzipKb > warnKb
+        ? `Tổng JS ${gzipKb} KB đã vượt mốc xem lại ${warnKb} KB (còn ${toKb((limitKb - gzipKb) * 1024)} KB tới trần ${limitKb} KB): cắt trường chỉ-máy-chủ khỏi gói client / terser passes 3 (docs/BAO_CAO_NGAN_SACH_GOI_TAI.md mục 6.2 và 7) TRƯỚC khi nâng trần; mã UI ít dùng phải nạp lười.`
+        : null,
   };
 }
 
@@ -906,6 +913,7 @@ export function checkPerfBudget(opts = {}) {
           budget.static.totalJsGzipKb,
           budget.static.mapFilesGzipKb,
           budget.static.lazyUiGzipKb,
+          budget.static.totalJsWarnKb,
         )
       : null;
   if (totalJs && !totalJs.ok) {
@@ -923,7 +931,7 @@ export function checkPerfBudget(opts = {}) {
       `Chunk UI nạp lười (${totalJs.lazyUi.files.map((f) => f.file).join(", ")}) nén gzip ${totalJs.lazyUi.gzipKb} KB vượt ngân sách riêng ${totalJs.lazyUi.limitKb} KB!`,
     );
   }
-  const warnings = [totalJs?.warning, totalJs?.lazyUi?.warning].filter(Boolean);
+  const warnings = [totalJs?.warning, totalJs?.lazyUi?.warning, totalJs?.nearLimit].filter(Boolean);
 
   // 2. Kiểm tra Atlas + Tileset
   const atlas = checkAtlasTileset(assetsDir, budget.static.atlasTilesetKb);
@@ -1021,6 +1029,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     for (const w of res.warnings) {
       console.log(`   ⚠ ${w}`);
+      // Trên CI: chú thích `::warning::` hiện vàng ở trang PR / tóm tắt lượt chạy (không làm đỏ), người review không phải đọc log
+      if (process.env.GITHUB_ACTIONS === "true") console.log(`::warning title=Ngân sách JS::${w}`);
     }
 
     console.log(`\n2. Atlas & Tileset:`);

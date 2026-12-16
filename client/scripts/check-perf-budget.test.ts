@@ -261,6 +261,15 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     expect(budget.static.bundleGzipKb).toBeUndefined();
   });
 
+  it("perf-budget.json thật: mốc XEM LẠI `totalJsWarnKb` = 568, sát dưới trần tổng (B, #2091; đổi trần thì phải đổi mốc có chủ ý)", () => {
+    const budget = JSON.parse(
+      fs.readFileSync(path.join(__dirname, "../perf-budget.json"), "utf-8"),
+    ) as { static: Record<string, number> };
+    expect(budget.static.totalJsWarnKb).toBe(568);
+    expect(budget.static.totalJsWarnKb).toBeLessThan(budget.static.totalJsGzipKb!);
+    expect(budget.static.totalJsGzipKb! - budget.static.totalJsWarnKb!).toBeLessThanOrEqual(8);
+  });
+
   it("perf-budget.json thật (#1283): trần RIÊNG cho dữ liệu bản đồ có mặt, > 0 và <= 48 KB (nâng thì phải sửa test này có chủ ý)", () => {
     const budget = JSON.parse(
       fs.readFileSync(path.join(__dirname, "../perf-budget.json"), "utf-8"),
@@ -1320,5 +1329,116 @@ describe("M7.12 #513: trần dung lượng ảnh do AI sinh (checkAiAssets, perf
     expect(res.aiAssets.limits).toEqual({ maxFileKb: 150, totalKb: 300 });
     expect(res.aiAssets.ok).toBe(false);
     expect(res.ok).toBe(false);
+  });
+});
+
+describe("#2091: mốc XEM LẠI `totalJsWarnKb`: tổng mã trên mốc mà còn <= trần thì XANH kèm cảnh báo `nearLimit`, KHÔNG bao giờ làm đỏ", () => {
+  const noise = (n: number, seed: number) => {
+    let x = seed;
+    return Buffer.from(
+      Array.from({ length: n }, () => {
+        x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+        return (x >>> 16) & 255;
+      }),
+    );
+  };
+  const withDist = <T>(files: Record<string, number>, fn: (distDir: string) => T): T => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-test-dist-warn-"));
+    const assetsDir = path.join(tmpDir, "assets");
+    fs.mkdirSync(assetsDir, { recursive: true });
+    try {
+      let seed = 11;
+      for (const [name, bytes] of Object.entries(files)) {
+        fs.writeFileSync(path.join(assetsDir, name), noise(bytes, (seed += 13)));
+      }
+      return fn(tmpDir);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  };
+  const KB = 1024;
+
+  it("checkTotalJsGzip: dưới mốc im; trên mốc nhưng <= trần: cảnh báo nêu số đo, chỗ dư và hướng giảm; > trần: đỏ (không cảnh báo thừa); không khai mốc: không cảnh báo", () => {
+    withDist({ "index-a.js": 20 * KB, "phaser-b.js": 40 * KB }, (d) => {
+      const kb = checkTotalJsGzip(d, 1000).gzipKb; // ~60 KB gzip
+      expect(kb).toBeGreaterThan(59);
+
+      // dưới mốc: im
+      expect(checkTotalJsGzip(d, kb + 10, undefined, undefined, kb + 5).nearLimit).toBeNull();
+      // đúng bằng mốc: chưa tính "vượt" (mốc là ngưỡng trên, giống trần)
+      expect(checkTotalJsGzip(d, kb + 10, undefined, undefined, kb).nearLimit).toBeNull();
+
+      // trên mốc, còn dưới trần: xanh + cảnh báo
+      const near = checkTotalJsGzip(d, kb + 4, undefined, undefined, kb - 1);
+      expect(near.ok).toBe(true);
+      expect(near.nearLimit).toMatch(/vượt mốc xem lại/);
+      expect(near.nearLimit).toContain(`${kb} KB`);
+      expect(near.nearLimit).toContain(`${kb - 1} KB`);
+      expect(near.nearLimit).toContain(`trần ${kb + 4} KB`);
+      expect(near.nearLimit).toMatch(/BAO_CAO_NGAN_SACH_GOI_TAI/);
+
+      // vượt trần: đỏ do lỗi riêng, không thêm cảnh báo "sát trần" chồng lên
+      const over = checkTotalJsGzip(d, kb - 1, undefined, undefined, kb - 3);
+      expect(over.ok).toBe(false);
+      expect(over.nearLimit).toBeNull();
+
+      // không khai báo mốc: không cảnh báo
+      expect(checkTotalJsGzip(d, kb + 4).nearLimit).toBeNull();
+      expect(checkTotalJsGzip(d, kb + 4, undefined, undefined, undefined).nearLimit).toBeNull();
+    });
+  });
+
+  it("checkPerfBudget: mốc đọc từ `static.totalJsWarnKb`; trên mốc thì `warnings` có đúng một dòng mà `ok` vẫn true", () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "tg-test-budget-warn-"));
+    const assetsDir = path.join(tmpRoot, "assets");
+    const packsDir = path.join(tmpRoot, "packs");
+    const budgetPath = path.join(tmpRoot, "perf-budget.json");
+    fs.mkdirSync(assetsDir, { recursive: true });
+    fs.writeFileSync(path.join(assetsDir, "atlas.png"), Buffer.alloc(5000));
+    const budgetOf = (staticPart: Record<string, unknown>) =>
+      JSON.stringify({
+        static: {
+          startupGzipKb: 1000,
+          atlasTilesetKb: 1024,
+          textureMemoryMb: { low: 48, mid: 80, high: 128 },
+          ...staticPart,
+        },
+        packs: { core: { maxKb: 2048 }, map: { maxKb: 2048 }, hdMaxFactor: 3 },
+      });
+    try {
+      withDist({ "index-a.js": 8 * KB }, (distDir) => {
+        const run = () =>
+          checkPerfBudget({
+            budgetPath,
+            distDir,
+            assetsDir,
+            packsDir,
+            manifestPath: path.join(packsDir, "manifest.json"),
+          });
+        // 1. Tổng ~8 KB, trần 12, mốc 6: trên mốc, dưới trần
+        fs.writeFileSync(budgetPath, budgetOf({ totalJsGzipKb: 12, totalJsWarnKb: 6 }));
+        const near = run();
+        expect(near.errors).toEqual([]);
+        expect(near.ok).toBe(true);
+        expect(near.warnings).toHaveLength(1);
+        expect(near.warnings[0]).toMatch(/vượt mốc xem lại 6 KB/);
+
+        // 2. Mốc cao hơn số đo: im
+        fs.writeFileSync(budgetPath, budgetOf({ totalJsGzipKb: 12, totalJsWarnKb: 10 }));
+        expect(run().warnings).toEqual([]);
+
+        // 3. Không khai mốc: im (khoá tuỳ chọn)
+        fs.writeFileSync(budgetPath, budgetOf({ totalJsGzipKb: 12 }));
+        expect(run().warnings).toEqual([]);
+
+        // 4. Vượt trần: đỏ, và KHÔNG có cảnh báo sát trần
+        fs.writeFileSync(budgetPath, budgetOf({ totalJsGzipKb: 4, totalJsWarnKb: 2 }));
+        const over = run();
+        expect(over.ok).toBe(false);
+        expect(over.warnings).toEqual([]);
+      });
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 });
