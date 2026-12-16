@@ -43,6 +43,13 @@ export const ASSUME = {
     suong_ho: 10,
     thach_quy: 12,
     doc_thiem: 14,
+    // Hồ tộc ở Hồ Lâm Hải (#2038 lát Hồ-A): lấy theo loài cùng vai (Hắc Hổ 12 s cho Trúc Cơ; Sương Hồ / Thạch Quy / Độc Thiềm cho Kim Đan); loài sâu thưa hơn nên tìm lâu hơn
+    ngan_ho: 10,
+    nhi_vi_linh_ho: 12,
+    hong_diep_ho: 12,
+    huyen_ho: 10,
+    ngu_vi_yeu_ho: 12,
+    cuu_vi_thien_ho: 14,
     hac_giao: 90,
     // Quái Nguyên Anh (M7.9): lấy theo loài Kim Đan cùng vai (Sương Hồ, Thạch Quy, Độc Thiềm, Hắc Giao). Hàn Vân thưa hơn Âm Sương
     // (20 / 16 / 12 / 12 con so với 24 / 18 / 18), nên đây là cận lạc quan; `search-check.ts` chưa đo Hàn Vân.
