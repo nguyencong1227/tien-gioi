@@ -581,17 +581,17 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toMap: AM_SUONG_ID,
         toPortal: "am_suong_nam",
       },
-      // Cổng phụ (mục 83 đợt 4, A5): lối vào Hồ Lâm Hải, nằm NỘI ĐỊA giữa bản đồ phía đông (ô 102, hàng 37; đĩa bán kính 5 ô quanh tâm đi lại được hết và liên thông với trạm, cách trạm ~61 ô, cách hai cổng kia
-      // >= 50 ô), không phải đầu mút đường đất như hai cổng chính. Chỗ xuất hiện cách tâm 4 ô về phía nam (về phía trạm). Seed của Hắc Phong KHÔNG đổi (ô giữ nguyên, tệp lưu vẫn hợp lệ); chỉ thêm khu an toàn
-      // bán kính 192 px quanh cổng nên quái sinh sau tránh vùng đó (vị trí sinh ngẫu nhiên khác trước). Cổng nối thêm vào CUỐI mảng: `portals[0]` vẫn là cổng nam.
+      // Cổng phụ (mục 83 đợt 4, A5): lối vào Hồ Lâm Hải, ở rìa ĐÔNG giữa bản đồ (ô 123, hàng 37; cách rìa 4,5 ô nên vẫn thoả luật "cổng sát rìa" của `map.test.ts`). KHÔNG phải đầu mút đường đất như hai cổng chính: bộ sinh
+      // để rìa đông là cây / nước, nên cổng nằm trong một khoảng trống bán kính 3 ô, liên thông với trạm (đi bộ ~75 ô). Chỗ xuất hiện cách tâm 80 px về phía tây (trong rìa trống đó). Seed của Hắc Phong KHÔNG đổi (ô giữ nguyên,
+      // tệp lưu vẫn hợp lệ); chỉ thêm khu an toàn bán kính 192 px quanh cổng nên quái sinh sau tránh vùng đó. Cổng nối thêm vào CUỐI mảng: `portals[0]` vẫn là cổng nam.
       {
         id: "hac_phong_dong",
         name: "Nhập Hải Quan",
-        x: 3280,
+        x: 3952,
         y: 1200,
         r: 64,
         safeR: 192,
-        spawn: { x: 3280, y: 1328 },
+        spawn: { x: 3872, y: 1200 },
         toMap: HO_LAM_HAI_ID,
         toPortal: "ho_lam_hai_nam",
       },

@@ -253,7 +253,7 @@
      "id": 12,
      "name": "hac_phong_dong",
      "class": "portal",
-     "x": 1640,
+     "x": 1976,
      "y": 600,
      "point": true,
      "properties": [
@@ -283,11 +283,11 @@
       },
       {
        "name": "spawnX",
-       "value": 1640
+       "value": 1936
       },
       {
        "name": "spawnY",
-       "value": 664
+       "value": 600
       }
      ]
     }
