@@ -127,6 +127,8 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   huyen_ho: 0xe9b8f0,
   ngu_vi_yeu_ho: 0xd07a8c,
   cuu_vi_thien_ho: 0xff9ec4,
+  ngoc_dien_ho_co: 0xf0b0d8, // hồng phấn (trùm nhỏ Hồ)
+  van_tuong_ho_vuong: 0xffb060, // cam hổ phách (trùm chương Hồ; không vàng thuần: đòn nặng / chí mạng luôn vàng)
 };
 
 /** Quái `kind` trong sổ game; id lạ / độc ("constructor", "__proto__") là `undefined` (state do server gửi, không tin). */

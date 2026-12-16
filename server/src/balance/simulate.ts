@@ -50,6 +50,9 @@ export const ASSUME = {
     huyen_ho: 10,
     ngu_vi_yeu_ho: 12,
     cuu_vi_thien_ho: 14,
+    // Hai trùm Hồ tộc (lát Hồ-A2): như Hắc Giao / Xích Mãng
+    ngoc_dien_ho_co: 90,
+    van_tuong_ho_vuong: 90,
     hac_giao: 90,
     // Quái Nguyên Anh (M7.9): lấy theo loài Kim Đan cùng vai (Sương Hồ, Thạch Quy, Độc Thiềm, Hắc Giao). Hàn Vân thưa hơn Âm Sương
     // (20 / 16 / 12 / 12 con so với 24 / 18 / 18), nên đây là cận lạc quan; `search-check.ts` chưa đo Hàn Vân.
