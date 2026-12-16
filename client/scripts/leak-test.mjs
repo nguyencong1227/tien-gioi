@@ -13,6 +13,7 @@
  *
  * Chạy:
  *   node client/scripts/leak-test.mjs [--iterations=20] [--quick]
+ *   TG_LEAK_EXTRA="crowd=30&looks=many&avatar=lop" node client/scripts/leak-test.mjs   (nối tham số URL: kiểm rò rỉ với cờ ngoại hình theo lớp bật)
  */
 
 import http from "node:http";
@@ -32,6 +33,10 @@ const __dirname = path.dirname(__filename);
 const REPO = path.resolve(__dirname, "../..");
 const DIST = path.join(REPO, "client/dist");
 const BUDGET_PATH = path.join(REPO, "client/perf-budget.json");
+// `TG_LEAK_EXTRA` (vd `crowd=30&looks=many&avatar=lop`): nối tham số URL vào kịch bản để kiểm rò rỉ với một tính năng đang bật (ngoại hình theo lớp: trang canvas, hoạt ảnh `av|...`)
+const LEAK_EXTRA = process.env.TG_LEAK_EXTRA
+  ? `&${process.env.TG_LEAK_EXTRA.replace(/^[?&]/, "")}`
+  : "";
 
 const MIMES = {
   ".html": "text/html; charset=utf-8",
@@ -244,7 +249,7 @@ async function runLeakTest() {
 
     await cdpSend("Page.navigate", {
       // Sương + thời tiết + nước BẬT (`?debug` mặc định tắt cả ba): cũng là thứ cần kiểm có rò rỉ khi chạy liên tục
-      url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1&perf=1&weather=1&fog=1&water=1`,
+      url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1&perf=1&weather=1&fog=1&water=1${LEAK_EXTRA}`,
     });
 
     // Chờ Scene sẵn sàng
