@@ -231,7 +231,7 @@ export function dyeChange(
     { ...look, [key]: to },
     { gender, owned: new Set<string>(), prev: look, mode: "wear", table },
   );
-  return next[key] === to && to !== look[key] ? next : undefined;
+  return next[key] !== look[key] ? next : undefined; // `sanitizeLook` chỉ trả đúng `to` hoặc giữ giá trị cũ
 }
 
 /** Nội dung tin `lookSet` cho một ngoại hình (chuỗi công khai; máy chủ làm sạch lại). */
