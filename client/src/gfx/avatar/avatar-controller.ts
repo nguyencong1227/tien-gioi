@@ -1,0 +1,215 @@
+// Bộ điều khiển ngoại hình theo lớp cho cảnh (mục 81, L2 / #1999): nối `AvatarRowCache` (ghép theo hàng đợi) + `AvatarRowSurface` (trang canvas dùng chung) với hoạt ảnh Phaser.
+// Cảnh chỉ làm ba việc: mỗi khung gọi `tick(now)`; mỗi người gọi `bind(user, ...)` để hỏi "khoá hoạt ảnh nào cho (ngoại hình, trạng thái, hướng) lúc này"; người rời thì `unbind`.
+// `bind` trả `null` khi hàng CHƯA sẵn sàng (đang chờ ghép / chưa tải lên GPU / không có hình cho trạng thái này) và cảnh GIỮ bản dựng sẵn (người vẫn hiện, không trống).
+//
+// Phần thuần của logic (chọn hàng, lật hướng trái, mốc "đã thấy được") test bằng cảnh giả; chỉ cần giao diện hẹp của `anims` / `textures` (không import Phaser).
+import { avatarAnimOf, isAvatarState, type AvatarDir, type AvatarState } from "@tien-gioi/shared";
+import type { BakedDir } from "./anchors";
+import { AvatarRowCache, rowCacheKey, type LookAssets, type RowWant } from "./row-cache";
+import { RowAtlas } from "./row-atlas";
+import { AvatarRowSurface, type SurfaceScene } from "./row-surface";
+
+export interface AnimsApi {
+  exists(key: string): boolean;
+  create(cfg: {
+    key: string;
+    frames: { key: string; frame: string }[];
+    frameRate: number;
+    repeat: number;
+  }): unknown;
+  remove(key: string): unknown;
+}
+
+export interface AvatarControllerScene extends SurfaceScene {
+  anims: AnimsApi;
+}
+
+export interface AvatarControllerOptions {
+  scene: AvatarControllerScene;
+  /** Tài nguyên ghép của ngoại hình `lookKey` (`null` = lớp chưa tải xong). */
+  assets: (lookKey: string) => LookAssets | null;
+  cell: { w: number; h: number };
+  pageW: number;
+  pageH: number;
+  /** Trần số trang theo bậc chất lượng (Thấp 2 / Vừa 4 / Cao 8 / Rất cao 16 là khởi điểm của thiết kế mục 7). */
+  maxPages: number;
+  /** Ngân sách ghép (ms) và số hàng tối đa mỗi khung. */
+  budgetMs: number;
+  maxRows: number;
+  /** Số trang tải lên GPU tối đa mỗi khung (mặc định 1). */
+  maxUploadsPerFrame?: number;
+  /** Tiền tố khoá texture trang và khoá hoạt ảnh (mặc định `avatar-page-` / `av|`). */
+  pagePrefix?: string;
+  animPrefix?: string;
+  /** Gỡ hàng không ai dùng sau chừng này ms (mặc định 30 000) và kiểm mỗi `trimEveryMs` (mặc định 10 000). */
+  idleMs?: number;
+  trimEveryMs?: number;
+  clock?: () => number;
+}
+
+/** Trạng thái gắn với MỘT người (cảnh giữ trên thực thể): hàng đang xin. */
+export interface AvatarUser {
+  want?: RowWant;
+}
+
+export interface AvatarAnim {
+  /** Khoá hoạt ảnh Phaser đã đăng ký (`scene.anims`). */
+  key: string;
+  /** Hướng trái = lật ngang hàng `right`. */
+  flip: boolean;
+}
+
+export class AvatarController {
+  readonly cache: AvatarRowCache;
+  readonly surface: AvatarRowSurface;
+  private readonly atlas: RowAtlas;
+  private readonly animPrefix: string;
+  /** Hàng đã ghép VÀ đã tải lên GPU: chỉ hàng trong tập này mới trả cho cảnh. */
+  private readonly visible = new Set<string>();
+  /** Hàng đã ghép nhưng trang của nó chưa tải lên. */
+  private readonly waiting = new Set<string>();
+  private lastTrim = 0;
+
+  constructor(private readonly o: AvatarControllerOptions) {
+    this.atlas = new RowAtlas({
+      cellW: o.cell.w,
+      cellH: o.cell.h,
+      pageW: o.pageW,
+      pageH: o.pageH,
+      maxPages: o.maxPages,
+    });
+    this.surface = new AvatarRowSurface(o.scene, {
+      keyPrefix: o.pagePrefix ?? "avatar-page-",
+      cell: o.cell,
+      pageW: o.pageW,
+      pageH: o.pageH,
+    });
+    this.animPrefix = o.animPrefix ?? "av|";
+    this.cache = new AvatarRowCache(
+      this.atlas,
+      {
+        assets: (k) => o.assets(k),
+        write: (key, slot, frames, px) => this.surface.write(key, slot, frames, px),
+        evict: (key) => this.dropRow(key),
+      },
+      o.cell,
+    );
+  }
+
+  /** Khoá hoạt ảnh Phaser của một khoá hàng. */
+  animKeyOf(rowKey: string): string {
+    return `${this.animPrefix}${rowKey}`;
+  }
+
+  /**
+   * Hỏi hoạt ảnh cho một người: `lookKey` (ngoại hình + đồ theo trang bị), trạng thái, hướng NHÌN (4 hướng; `left` = lật `right`). Đổi hàng so với lần trước thì tự thả hàng
+   * cũ và xin hàng mới. Trả `{ key, flip }` khi hàng đã SẴN SÀNG (ghép xong + đã tải lên GPU), còn lại `null`: cảnh vẽ bản dựng sẵn. `priority` lớn = ghép trước.
+   */
+  bind(
+    user: AvatarUser,
+    lookKey: string,
+    state: AvatarState,
+    dir: AvatarDir,
+    now: number,
+    priority = 0,
+  ): AvatarAnim | null {
+    // `isAvatarState` so khớp CHÍNH XÁC: `avatarAnimOf` tra đối tượng thường nên với khoá `"constructor"` trả hàm `Object` (truthy) chứ không `undefined`
+    const def = isAvatarState(state) ? avatarAnimOf(state) : undefined;
+    if (!def) {
+      this.unbind(user); // trạng thái lạ (không có trong bảng): bản dựng sẵn
+      return null;
+    }
+    const flip = dir === "left";
+    const baked: BakedDir | null = def.directional
+      ? dir === "left"
+        ? "right"
+        : (dir as BakedDir)
+      : null;
+    const prev = user.want;
+    if (!prev || prev.lookKey !== lookKey || prev.state !== state || prev.dir !== baked) {
+      if (prev) this.cache.release(prev);
+      user.want = { lookKey, state, dir: baked, priority };
+      this.cache.want(user.want, now);
+    }
+    const key = rowCacheKey(lookKey, state, baked);
+    if (this.cache.status(key) !== "ready" || !this.visible.has(key)) return null;
+    this.cache.touch({ lookKey, state, dir: baked }, now);
+    return { key: this.animKeyOf(key), flip: def.directional ? flip : false };
+  }
+
+  /** Người rời vùng nhìn / bị huỷ / tắt ngoại hình theo lớp: thả hàng đang giữ. */
+  unbind(user: AvatarUser): void {
+    if (user.want) this.cache.release(user.want);
+    user.want = undefined;
+  }
+
+  /** Gọi MỖI KHUNG: ghép các hàng chờ trong ngân sách, đăng ký hoạt ảnh của hàng mới, tải tối đa N trang lên GPU, định kỳ gỡ hàng cũ. */
+  tick(now: number): void {
+    const r = this.cache.tick(now, {
+      budgetMs: this.o.budgetMs,
+      maxRows: this.o.maxRows,
+      clock: this.o.clock,
+    });
+    for (const key of r.composed) {
+      this.makeAnim(key);
+      this.waiting.add(key);
+    }
+    for (const page of this.surface.flush(this.o.maxUploadsPerFrame ?? 1)) {
+      for (const key of [...this.waiting])
+        if (this.surface.pageOf(key) === page) {
+          this.waiting.delete(key);
+          this.visible.add(key);
+        }
+    }
+    const every = this.o.trimEveryMs ?? 10_000;
+    if (now - this.lastTrim >= every) {
+      this.lastTrim = now;
+      const t = this.cache.trim(now, this.o.idleMs ?? 30_000);
+      this.surface.dropPages(t.droppedPages);
+    }
+  }
+
+  /** Mất ngữ cảnh GPU / đổi bản đồ: ghép lại mọi hàng đang cần. */
+  reset(): void {
+    this.cache.reset();
+    this.surface.destroy();
+    this.visible.clear();
+    this.waiting.clear();
+  }
+
+  destroy(): void {
+    this.cache.reset();
+    this.surface.destroy();
+    this.visible.clear();
+    this.waiting.clear();
+  }
+
+  // ---------------------------------------------------------------- nội bộ
+
+  private makeAnim(rowKey: string): void {
+    const names = this.surface.frameNames(rowKey);
+    const page = this.surface.pageOf(rowKey);
+    if (names.length === 0 || page === undefined) return;
+    const animKey = this.animKeyOf(rowKey);
+    if (this.o.scene.anims.exists(animKey)) this.o.scene.anims.remove(animKey);
+    const state = rowKey
+      .slice(rowKey.lastIndexOf("|") + 1)
+      .replace(/-(down|up|right)$/, "") as AvatarState;
+    const def = avatarAnimOf(state);
+    this.o.scene.anims.create({
+      key: animKey,
+      frames: names.map((frame) => ({ key: this.surface.pageKey(page), frame })),
+      frameRate: def?.fps ?? 8,
+      repeat: def?.loop === false ? 0 : -1,
+    });
+  }
+
+  /** Hàng bị gỡ khỏi trang (hết chỗ / quá hạn / `reset`): gỡ khung + hoạt ảnh, không còn trả cho cảnh. */
+  private dropRow(rowKey: string): void {
+    this.visible.delete(rowKey);
+    this.waiting.delete(rowKey);
+    const animKey = this.animKeyOf(rowKey);
+    if (this.o.scene.anims.exists(animKey)) this.o.scene.anims.remove(animKey);
+    this.surface.evict(rowKey);
+  }
+}
