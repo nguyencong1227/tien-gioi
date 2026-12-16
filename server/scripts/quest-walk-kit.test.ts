@@ -604,10 +604,12 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     let startCasts = 0;
     let endX = 0;
     let endCasts = 0;
+    let eastMax = 0; // bot đi về phía ĐÔNG (phía sói) xa nhất so với lúc bắt đầu rút: rút lui đúng hướng thì ~0
     // Cửa sổ quan sát theo ĐIỀU KIỆN, không theo mốc thời gian cố định (chập chờn #2031: máy tải thì bot chưa kịp nhích 20 px trong 600 ms): kết thúc khi bot đã chạy đủ xa
     // về phía tây (bot Luyện Khí chỉ 176 khí huyết, sói vẫn đuổi và đánh: cửa sổ càng ngắn càng tốt) hoặc hết hạn rộng (lúc đó ca đỏ thật: bot không chạy)
     const FLEE_MOVED_PX = 40;
     const FLEE_OBSERVE_MAX_MS = 8000;
+    const FLEE_EAST_TOLERANCE_PX = 30;
     const timer = setInterval(() => {
       const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
       if (!room) return;
@@ -632,6 +634,7 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
           startX = p.x;
           startCasts = botKitStats.casts;
         }
+        if (observeFrom > 0) eastMax = Math.max(eastMax, p.x - startX);
         if (
           observeFrom > 0 &&
           (startX - p.x >= FLEE_MOVED_PX || Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
@@ -662,6 +665,12 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(result.error).toContain("bot_died");
     // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot đi về phía tây): bắt đột biến đảo dấu hướng ở dòng gửi input
     expect(startX - endX, `bot đi ${Math.round(startX - endX)} px về phía tây`).toBeGreaterThan(20);
+    // (a') KHÔNG lao về phía sói ở bất cứ lúc nào trong cửa sổ: cửa sổ kết thúc theo điều kiện "đã nhích 40 px về tây" nên một bot rút NGƯỢC hướng vẫn có thể vòng qua đàn sói
+    // rồi đi về tây; kiểm điểm cuối một mình không bắt được, kiểm cực đông thì bắt được
+    console.log("DBG-east", eastMax);
+    expect(eastMax, `bot lao về phía sói ${Math.round(eastMax)} px`).toBeLessThan(
+      FLEE_EAST_TOLERANCE_PX,
+    );
     // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút
     expect(endCasts).toBe(startCasts);
   }, 120_000);
