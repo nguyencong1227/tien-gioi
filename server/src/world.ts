@@ -21,6 +21,8 @@ import type {
   DungeonEndMsg,
   DungeonFallenMsg,
   DungeonStateMsg,
+  TowerRole,
+  TowerStateMsg,
   DuelInvitedMsg,
   DuelStateMsg,
   DuelEndMsg,
@@ -225,6 +227,11 @@ export interface MonsterCtrl {
   wboss?: true;
   /** Quái của ĐẤU TRƯỜNG chặn đường (`systems/arena.ts`): KHÔNG tu vi, KHÔNG rơi đồ / Linh thạch, KHÔNG tính nhiệm vụ (thưởng đi qua một đường riêng khi thắng); chỉ biến mất khi chết. */
   arena?: true;
+  /**
+   * Quái của một tầng VÔ NHAI UYÊN (`systems/tower.ts`): vai của nó trong tầng (`lau_la` / `tinh_anh` / `trum`). KHÔNG tu vi, KHÔNG rơi đồ / Linh thạch, KHÔNG tính nhiệm vụ (như đấu trường:
+   * thưởng đi qua MỘT đường riêng khi thắng tầng, có trần ngày, nếu không "tầng thứ 11 không thưởng" vô nghĩa vì cày quái); chết thì đếm mục tiêu của tầng.
+   */
+  tower?: TowerRole;
   /** Tìm đường / phát hiện kẹt / rút về của quái đang đuổi (mục 48, `systems/nav-chase.ts`); dựng lười ở lần đuổi đầu tiên, quái không đuổi thì không có. */
   nav?: NavCtrl;
 }
@@ -284,6 +291,8 @@ export interface WorldEvents {
   dungeonState(sessionId: string, msg: DungeonStateMsg): void;
   /** Vừa gục trong bí cảnh (không mất kiếp): chỉ người đó nhận. */
   dungeonFallen(sessionId: string, msg: DungeonFallenMsg): void;
+  /** Trạng thái Vô Nhai Uyên cho HUD (trong phòng tháp): mỗi `TOWER_STATE_MS` và khi đổi pha. Phần riêng của người nhận (`best`, `rewarded`, `canNext`) khác nhau giữa các thành viên. */
+  towerState(sessionId: string, msg: TowerStateMsg): void;
   /** Có người thách đấu (chỉ người được mời nhận). */
   duelInvited(sessionId: string, msg: DuelInvitedMsg): void;
   /** Trạng thái trận thách đấu cho HUD (hai người trong trận). */
@@ -451,6 +460,11 @@ export class World {
    * (trả xong nhiệm vụ `quest`); thành tựu KHÔNG đi đường này (cấp TRONG cùng lần ghi của `grantDue`).
    */
   onCosmeticDue: ((sid: string, kind: "quest" | "boss", id: string) => void) | null = null;
+  /**
+   * Móc thưởng tầng Vô Nhai Uyên (T2.3): `WorldRoom` đặt; `systems/tower.ts` gọi MỖI người đủ điều kiện khi tầng `floor` vừa thắng. Hook ghi sổ `Soul.tower` (`towerRecordWin`, TRƯỚC khi trao)
+   * rồi trao Linh thạch / đồ; null (test đơn vị, bench) = không thưởng, tiến độ không ghi.
+   */
+  onTowerWin: ((sid: string, floor: number) => void) | null = null;
   /** Đổi ví từ ngần này trở lên (cộng hoặc trừ) thì ghi `wallet.big`. Infinity = không ghi. */
   auditCoinMin = Infinity;
 

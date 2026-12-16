@@ -202,6 +202,10 @@ import { mapHint } from "../map-hint";
 import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
+import { avatarLayersOn } from "../gfx/avatar/avatar-flag";
+import { AvatarSystem } from "../gfx/avatar/avatar-system";
+import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
+import { PLAYER_LABEL_Y } from "../gfx/avatar/avatar-offsets";
 import {
   bodyOffsets,
   bodyPacksWanted,
@@ -382,6 +386,12 @@ interface Entity {
   talismanRing?: Phaser.GameObjects.Arc;
   weaponVisual?: Phaser.GameObjects.Graphics;
   animPrefix?: string;
+  /** Id người chơi trong state (khoá `state.players`): để làm mới ngoại hình ngay khi đổi giữa hình ghép / bản dựng sẵn (`setAvatarShown`). */
+  pid?: string;
+  /** Ngoại hình theo lớp (mục 81, L2; chỉ khi cờ `?avatar=lop` bật): hàng đang giữ, khoá ngoại hình, và có đang hiện bằng hình ghép không. */
+  avatarUser?: AvatarUser;
+  avatarLook?: string;
+  avatarShown?: boolean;
   lastEquipKey?: string;
   /** Phần cao thêm trên đầu khi người chơi dùng thân Xianxia cao hơn chibi (`gfx/body-pack.ts`): thanh máu dời lên chừng này. 0 / thiếu = chibi. */
   bodyExtraH?: number;
@@ -615,6 +625,8 @@ export class WorldScene extends Phaser.Scene {
   private activeSwords: SwordFxItem[] = [];
   /** Lõi hiệu ứng M5.2 (#325): chữ bay, hạt có ngân sách; B thêm công thức ở #329. */
   fx!: FxSystem;
+  /** Ngoại hình nhân vật theo lớp (L2): chỉ có khi cờ `?avatar=lop` bật; thiếu thì mọi đường đi cũ giữ nguyên. */
+  private avatar?: AvatarSystem;
   /** Báo trước đòn + đạn tầm xa của quái (M7.7, #508): Graphics từ pool, không tốn ngân sách hạt */
   telegraphs!: TelegraphLayer;
   /** Đạn bay của người chơi (`fx` `pbolt`, CT11b bước 2): vẽ theo từng đoạn máy chủ gửi, không mô phỏng */
@@ -757,6 +769,11 @@ export class WorldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offPrivateReady);
 
     // Lõi hiệu ứng (#325): ngân sách theo hồ sơ chất lượng; đóng cảnh thì giải phóng sạch
+    if (avatarLayersOn())
+      this.avatar = new AvatarSystem({
+        scene: this as unknown as AvatarControllerScene,
+        tier: getQuality().tier,
+      });
     this.fx = createFxSystem(this, { getProfile: getQuality, depth: () => this.map.worldH });
     this.telegraphs = new TelegraphLayer(this, {
       emitterBudget: () => getQuality().emitterBudget,
@@ -801,6 +818,8 @@ export class WorldScene extends Phaser.Scene {
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       offQuality();
+      this.avatar?.destroy();
+      this.avatar = undefined;
       this.fx.destroy();
       this.telegraphs.destroy();
       this.pbolts.destroy();
@@ -3754,6 +3773,26 @@ export class WorldScene extends Phaser.Scene {
       moving: isMoving,
     });
     e.playerAnimState = state;
+    // Ngoại hình theo lớp (cờ `?avatar=lop`): hàng ghép sẵn sàng thì phát nó; đang hiện bằng hình ghép mà hàng mới chưa xong thì giữ nguyên; còn lại rơi xuống đường cũ
+    if (this.avatar && e.avatarLook) {
+      const f = this.avatar.frame(
+        (e.avatarUser ??= {}),
+        e.avatarLook,
+        state,
+        dir,
+        e.avatarShown === true,
+        this.time.now,
+        -(e.distMe ?? 0),
+      );
+      if (f.step === "use" && f.anim) {
+        this.setAvatarShown(e, true);
+        if (e.sprite.anims.currentAnim?.key !== f.anim.key) e.sprite.play(f.anim.key, true);
+        e.sprite.setFlipX(f.anim.flip);
+        return;
+      }
+      if (f.step === "keep") return;
+      this.setAvatarShown(e, false);
+    }
     const prefix = e.animPrefix ?? who;
     const animKey = playerAnimKey(prefix, state, dir);
     // Giảm chuyển động: gục KHÔNG phát 4 khung đổ xuống, chỉ hiện thẳng khung xác nằm lại (nit của A ở #346)
@@ -3778,6 +3817,17 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  /** Đổi giữa hình ghép theo lớp và bản dựng sẵn: làm mới ngay độ lệch sprite / thanh máu / nhãn / màu nhuộm / thanh kiếm sau lưng (`applyPlayerEquip` đọc `avatarShown`). */
+  private setAvatarShown(e: Entity, on: boolean) {
+    if ((e.avatarShown === true) === on) return;
+    e.avatarShown = on;
+    const p = e.pid === undefined ? undefined : this.state.players.get(e.pid);
+    if (!p) return;
+    e.lastEquipKey = undefined;
+    this.applyPlayerEquip(e, p, e.pid === this.sid);
+    e.sprite.y = e.spriteBaseY ?? -12; // `stepTween` chỉ ghi lại `y` khi đang nhấp nhô / co giãn: đứng yên thì phải đặt chỗ mới ngay (chân khớp mặt đất)
+  }
+
   /**
    * Cập nhật ngoại hình nhân vật theo trang bị (weapon / robe / talisman).
    * Chỉ chạy khi khóa trang bị đổi để tránh vẽ lại mỗi frame.
@@ -3789,8 +3839,11 @@ export class WorldScene extends Phaser.Scene {
     const talisman = p.talisman ?? "";
     const gender = genderOfPlayer(p); // NV-02: state công khai `Player.gender` (0 nam, 1 nữ); máy chủ cũ không gửi = nam
     const equipKey = `${weapon}|${robe}|${talisman}|${gender}`;
-    if (e.lastEquipKey === equipKey) return;
-    e.lastEquipKey = equipKey;
+    const avatar = this.avatar;
+    const fullKey = avatar ? `${equipKey}|${p.look ?? ""}` : equipKey; // ngoại hình theo lớp đổi cả khi chỉ đổi `look`
+    if (e.lastEquipKey === fullKey) return;
+    e.lastEquipKey = fullKey;
+    if (avatar) e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe });
 
     // 1. Pháp bào + giới tính: ưu tiên bộ frame vẽ sẵn (robe-<id>[-nu]), không có thì thân: chibi `me` nhuộm màu pháp bào, còn thân Xianxia (`me-nu`) KHÔNG nhuộm (xoá tint bên dưới); thiếu ảnh nữ thì lùi về dáng nam
     // Áo có bản vẽ Xianxia (gói tải lười): xin khi thấy người NỮ (hoặc NAM khi cờ thân nam bật) mặc áo đó; về thì `applyBodyPack` làm mới ngoại hình
@@ -3799,9 +3852,12 @@ export class WorldScene extends Phaser.Scene {
     const look = playerLook(who, robe, gender, (k) => this.anims.exists(k), this.thanNamOn);
     e.animPrefix = look.prefix;
     // Thân Xianxia cao hơn chibi: dời sprite lên cho chân vẫn chạm bóng, thanh máu lên theo; KHÔNG nhuộm màu pháp bào (nhân màu lên thân vẽ sẵn làm tối / lệch màu; áo riêng theo NV-03 sau)
-    const body = bodyOffsets(look.prefix);
+    // Đang hiện bằng hình ghép theo lớp: độ lệch theo BẢNG NEO (cỡ khung chưa chốt), nhãn tên dời lên theo phần cao thêm; không thì như cũ
+    const layered = e.avatarShown ? (avatar?.offsets() ?? null) : null;
+    const body = layered ?? bodyOffsets(look.prefix);
     e.spriteBaseY = body ? body.baseY : -12;
     e.bodyExtraH = body ? body.extraH : 0;
+    if (avatar && e.label) e.label.y = layered ? layered.labelY : PLAYER_LABEL_Y;
     e.lastBarKey = undefined; // thanh máu vẽ lại ở vị trí mới
     if (look.bespokeRobe || body) {
       e.sprite.clearTint();
@@ -3862,6 +3918,7 @@ export class WorldScene extends Phaser.Scene {
       let e = this.players.get(id);
       if (!e) {
         e = this.makeEntity(who, posX, posY, true);
+        e.pid = id;
         if (isMe) this.cameras.main.startFollow(e.root, true, 0.2, 0.2);
         this.players.set(id, e);
       }
@@ -4043,9 +4100,11 @@ export class WorldScene extends Phaser.Scene {
     });
     for (const [id, e] of this.players)
       if (!seen.has(id)) {
+        if (e.avatarUser) this.avatar?.unbind(e.avatarUser);
         e.root.destroy();
         this.players.delete(id);
       }
+    this.avatar?.tick(this.time.now); // ghép các hàng đang chờ trong ngân sách + tải trang lên GPU (tối đa N trang mỗi khung)
   }
 
   private syncMonsters(k: number) {

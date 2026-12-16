@@ -83,6 +83,8 @@ export class AvatarRowCache {
   private readonly jobs = new Map<string, Job>();
   private readonly scratch = new Map<number, RawImage>();
   private seq = 0;
+  /** Số hàng ở trạng thái `pending`, giữ cùng mỗi lần đổi trạng thái (`setStatus` / `forget`): `tick` chạy MỖI KHUNG nên không đếm lại cả bảng khi không có hàng chờ. */
+  private pendingN = 0;
 
   constructor(
     private readonly atlas: RowAtlas,
@@ -112,6 +114,7 @@ export class AvatarRowCache {
         seq: this.seq++,
       };
       this.jobs.set(key, j);
+      this.pendingN++;
     }
     if (w.priority !== undefined && w.priority > j.priority) j.priority = w.priority;
     j.users++;
@@ -119,7 +122,7 @@ export class AvatarRowCache {
       // hàng nằm lại làm bộ đệm (không ai ghim): ghim lại; nếu đã bị đẩy ra giữa chừng thì ghép lại
       const slot = this.atlas.get(key);
       if (slot) this.atlas.acquire(key, slot.cells, now);
-      else j.status = "pending";
+      else this.setStatus(j, "pending");
     }
     return j.status;
   }
@@ -132,7 +135,7 @@ export class AvatarRowCache {
     j.users--;
     if (j.users > 0) return;
     if (j.status === "ready") this.atlas.release(key);
-    else this.jobs.delete(key); // đang chờ / không có: không ai cần thì bỏ
+    else this.forget(key); // đang chờ / không có: không ai cần thì bỏ
   }
 
   status(key: string): RowStatus {
@@ -151,11 +154,16 @@ export class AvatarRowCache {
   /** Gói hình / ngoại hình đổi (vd lớp vừa tải xong): mọi hàng trạng thái `none` của `lookKey` xếp hàng lại. */
   invalidate(lookKey: string): void {
     for (const j of this.jobs.values())
-      if (j.lookKey === lookKey && j.status === "none") j.status = "pending";
+      if (j.lookKey === lookKey && j.status === "none") this.setStatus(j, "pending");
   }
 
-  /** Số hàng đang chờ ghép. */
+  /** Số hàng đang chờ ghép (bộ đếm giữ cùng các lần đổi trạng thái; O(1)). */
   get pending(): number {
+    return this.pendingN;
+  }
+
+  /** Đếm lại từ bảng hàng (O(n)): chỉ để test / chẩn đoán đối chiếu với bộ đếm `pending`. */
+  recountPending(): number {
     let n = 0;
     for (const j of this.jobs.values()) if (j.status === "pending") n++;
     return n;
@@ -166,6 +174,7 @@ export class AvatarRowCache {
     const clock = opts.clock ?? (() => performance.now());
     const start = clock();
     const out: TickResult = { composed: [], evicted: [], pending: 0 };
+    if (this.pendingN === 0) return out; // MỖI KHUNG: không có hàng chờ thì không dựng mảng / sắp xếp gì
     const queue = [...this.jobs.values()]
       .filter((j) => j.status === "pending" && j.retryAt <= now)
       .sort((a, b) => b.priority - a.priority || a.seq - b.seq);
@@ -189,7 +198,7 @@ export class AvatarRowCache {
   reset(): string[] {
     const keys = this.atlas.clear();
     for (const k of keys) this.hooks.evict(k);
-    for (const j of this.jobs.values()) if (j.status === "ready") j.status = "pending";
+    for (const j of this.jobs.values()) if (j.status === "ready") this.setStatus(j, "pending");
     return keys;
   }
 
@@ -200,7 +209,7 @@ export class AvatarRowCache {
     if (!assets) return; // lớp chưa tải xong: để chờ, KHÔNG đặt `retryAt` (kiểm lại rẻ mỗi lượt)
     const frames = rowFrameCount(assets.anchors, j.dir ?? "down", j.state);
     if (frames < 1 || frames > this.atlas.cols) {
-      j.status = "none"; // trạng thái / hướng này chưa có hình: vẽ bản dựng sẵn
+      this.setStatus(j, "none"); // trạng thái / hướng này chưa có hình: vẽ bản dựng sẵn
       return;
     }
     const got = this.atlas.acquire(j.key, frames, now);
@@ -211,7 +220,7 @@ export class AvatarRowCache {
     for (const k of got.evicted) this.dropEvicted(k, out);
     if (!got.fresh) {
       // đã có sẵn (không xảy ra với job chờ, giữ cho chắc): dùng lại
-      j.status = "ready";
+      this.setStatus(j, "ready");
       return;
     }
     const px = this.pixels(frames);
@@ -227,7 +236,7 @@ export class AvatarRowCache {
       j.state,
     );
     this.hooks.write(j.key, got.slot, frames, px);
-    j.status = "ready";
+    this.setStatus(j, "ready");
     out.composed.push(j.key);
   }
 
@@ -235,6 +244,21 @@ export class AvatarRowCache {
     out?.evicted.push(key);
     this.hooks.evict(key);
     // `RowAtlas` chỉ gỡ hàng không ai ghim: bỏ job; ai `want` lại thì xếp hàng ghép lại từ đầu
+    this.forget(key);
+  }
+
+  /** Đổi trạng thái MỘT hàng và giữ bộ đếm `pendingN`. */
+  private setStatus(j: Job, s: RowStatus): void {
+    if (j.status === "pending") this.pendingN--;
+    if (s === "pending") this.pendingN++;
+    j.status = s;
+  }
+
+  /** Bỏ một hàng khỏi bảng (trừ bộ đếm nếu đang chờ). */
+  private forget(key: string): void {
+    const j = this.jobs.get(key);
+    if (!j) return;
+    if (j.status === "pending") this.pendingN--;
     this.jobs.delete(key);
   }
 

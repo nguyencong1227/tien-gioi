@@ -20,6 +20,7 @@ describe("socialCounterMode: văn phạm khoá", () => {
     expect(socialCounterMode("kiep")).toBe("max");
     expect(socialCounterMode("realm_step")).toBe("max");
     expect(socialCounterMode("pk_won")).toBe("add");
+    expect(socialCounterMode("tower")).toBe("max");
     expect(socialCounterMode("boss:mang")).toBe("add");
     expect(socialCounterMode("craft:luyen_dan")).toBe("add");
     expect(socialCounterMode("map:am_suong")).toBe("max");
@@ -210,5 +211,20 @@ describe("sanitizeSoul + Soul.social", () => {
       "t",
     )!;
     expect(dirty.social).toEqual({ ...newSocial(), counters: { kiep: 0 } });
+  });
+});
+
+describe("bộ đếm `tower` (Vô Nhai Uyên): kiểu max", () => {
+  it("lấy tầng cao nhất, không giảm khi thắng lại tầng thấp, kẹp theo SOCIAL_COUNTER_CAP", () => {
+    let s = socialTrack(undefined, "tower", 3).social;
+    expect(socialCounterOf(s, "tower")).toBe(3);
+    s = socialTrack(s, "tower", 2).social; // thắng lại tầng thấp: không đổi
+    expect(socialCounterOf(s, "tower")).toBe(3);
+    const same = socialTrack(s, "tower", 3);
+    expect(same.changed).toBe(false);
+    s = socialTrack(s, "tower", 7).social;
+    expect(socialCounterOf(s, "tower")).toBe(7);
+    expect(socialTrack(s, "tower", 0).changed).toBe(false); // 0 / âm / không hữu hạn không ghi
+    expect(socialTrack(s, "tower", NaN).changed).toBe(false);
   });
 });
