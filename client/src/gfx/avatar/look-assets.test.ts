@@ -88,6 +88,7 @@ describe("avatarLookKey", () => {
       avatarLookKey(spec({ dyeA: 5 }), AVATAR_ART_L0),
       avatarLookKey(spec({ dyeB: 5 }), AVATAR_ART_L0),
       avatarLookKey(spec({}, "nam", 0x123456), AVATAR_ART_L0),
+      avatarLookKey({ ...spec(), defaults: { main: DEFAULT_MAIN, sub: 0x654321 } }, AVATAR_ART_L0), // cùng màu chính, màu phụ (độ hiếm) khác
       avatarLookKey(spec(), { ...AVATAR_ART_L0, size: "40x52" }),
     ];
     expect(new Set([base, ...others]).size).toBe(others.length + 1);

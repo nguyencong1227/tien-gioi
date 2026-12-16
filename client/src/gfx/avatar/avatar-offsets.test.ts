@@ -69,6 +69,18 @@ describe("avatarOffsets", () => {
     else expect(avatarOffsets(a).baseY).toBe(BODY_FOOT_Y - 26);
   });
 
+  it("figureHeight lấy khung có đầu CAO NHẤT (đòn chém có thể nâng đầu): hạ đầu của MỘT khung lên 4 px thì chiều cao hình tăng đúng 4", () => {
+    const base = load("48x64");
+    let minHead = Infinity;
+    const lift = load("48x64", (raw) => {
+      for (const d of Object.values(raw.khung_hinh) as any[])
+        for (const list of Object.values(d) as any[][])
+          for (const f of list) minHead = Math.min(minHead, f.head[1]);
+      (raw.khung_hinh.right.slash as any[])[2].head[1] = minHead - 4;
+    });
+    expect(figureHeight(lift) - figureHeight(base)).toBe(4);
+  });
+
   it("figureHeight không âm và không ném với bảng neo mà đầu cao quá khung", () => {
     const a = load("48x64", (raw) => {
       for (const d of Object.values(raw.khung_hinh) as any[])
