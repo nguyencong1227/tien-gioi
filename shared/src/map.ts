@@ -514,6 +514,8 @@ export const U_HON_DIEN_ID = "u_hon_dien";
 export const KIEM_TRACH_ID = "kiem_trach";
 /** Bản đồ thứ mười (mục 75 đợt 3, #1703, chương 10): dưới chân cửa trời, băng trắng và dây xích phong ấn, cho Độ Kiếp, sau Kiếm Trạch (bản đồ cuối của mạch chính, KHÔNG có cổng bắc); trạm Bến Cuối. Tệp do B làm ở #1716. */
 export const THIEN_MON_HA_ID = "thien_mon_ha";
+/** Bản đồ yêu tộc đầu tiên (mục 83 đợt 4, `docs/COT_TRUYEN.md` 11.3, A5): rừng của Hồ tộc cho Trúc Cơ - Kim Đan, NHÁNH PHỤ ngoài mạch chính, vào bằng cổng phụ `hac_phong_dong` của Hắc Phong Cốc (không có cổng bắc). MỞ NHƯNG TRỐNG (`monsterCap {}`, chưa NPC / quái) tới khi D / E đổ nội dung. */
+export const HO_LAM_HAI_ID = "ho_lam_hai";
 
 /**
  * ĐỊNH NGHĨA SINH THEO `seed` của bốn bản đồ thường: nguồn gốc cũ, nay là "đồng hồ chuẩn" của test và đầu vào của công cụ `npm run map:bake -w server`
@@ -578,6 +580,20 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         spawn: { x: 2080, y: 240 },
         toMap: AM_SUONG_ID,
         toPortal: "am_suong_nam",
+      },
+      // Cổng phụ (mục 83 đợt 4, A5): lối vào Hồ Lâm Hải, nằm NỘI ĐỊA giữa bản đồ phía đông (ô 102, hàng 37; đĩa bán kính 5 ô quanh tâm đi lại được hết và liên thông với trạm, cách trạm ~61 ô, cách hai cổng kia
+      // >= 50 ô), không phải đầu mút đường đất như hai cổng chính. Chỗ xuất hiện cách tâm 4 ô về phía nam (về phía trạm). Seed của Hắc Phong KHÔNG đổi (ô giữ nguyên, tệp lưu vẫn hợp lệ); chỉ thêm khu an toàn
+      // bán kính 192 px quanh cổng nên quái sinh sau tránh vùng đó (vị trí sinh ngẫu nhiên khác trước). Cổng nối thêm vào CUỐI mảng: `portals[0]` vẫn là cổng nam.
+      {
+        id: "hac_phong_dong",
+        name: "Nhập Hải Quan",
+        x: 3280,
+        y: 1200,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 3280, y: 1328 },
+        toMap: HO_LAM_HAI_ID,
+        toPortal: "ho_lam_hai_nam",
       },
     ],
     // Tạm dùng các loại quái hiện có (không có Linh Thố); loại quái riêng của bản đồ thêm ở PR nội dung
@@ -962,6 +978,35 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
       ho_hoang_tan_hon: 1,
       tan_hon_yeu_hoang: 1,
     },
+  },
+  {
+    id: HO_LAM_HAI_ID,
+    name: "Hồ Lâm Hải",
+    // Bản đồ SỬA TAY ngay từ đầu (`handEdited`): `seed` là hạt giống A quét ra bố cục rừng (kiểu `kiem` của `map:scan`: 4000 seed 20267000-20270999, nước 2,5 %, cát 2,1 %, đá 6,6 %, cây 15,1 %, liên thông
+    // 95,8 % từ trạm); tệp Tiled là nguồn duy nhất, `map:bake` bỏ qua nó. Mục này là SỔ ĐĂNG KÝ và phải khớp từng byte với tệp (ca "sổ đăng ký khớp tệp" ở `tiled-maps.test.ts`).
+    seed: 20267492,
+    w: 128,
+    h: 112,
+    // Trạm an toàn ở phía nam, cách cổng ~10 ô: càng đi lên bắc càng nguy hiểm (như Âm Sương Trạch)
+    town: { cx: 64, cy: 98, r: 5 },
+    townName: "Hồ Lâm Trạm",
+    wildName: "Hồ Lâm Hải",
+    portals: [
+      {
+        id: "ho_lam_hai_nam",
+        name: "Hồi Cốc Quan",
+        // Đầu mút đường đất phía nam (hàng 108), tâm ở giữa hai ô đường; trỏ về cổng phụ `hac_phong_dong` của Hắc Phong Cốc
+        x: 2016,
+        y: 3472,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2016, y: 3344 },
+        toMap: HAC_PHONG_ID,
+        toPortal: "hac_phong_dong",
+      },
+    ],
+    // MỞ NHƯNG TRỐNG: chưa có quái / NPC (D dữ liệu quái, E nhiệm vụ). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/ho_lam_hai.json`: sửa cả hai chỗ.
+    monsterCap: {},
   },
 ];
 
