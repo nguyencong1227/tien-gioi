@@ -18,12 +18,11 @@ import {
   gateFloorDetail,
   TOWER_GATE_GREETING,
   gateOpenFloor,
-  readTowerBest,
   towerEnterPayload,
   towerGateGridHtml,
   towerGateView,
 } from "./tower-gate";
-import { TOWER_ELEMENT_NAMES } from "./tower";
+import { TOWER_ELEMENT_NAMES, readTowerBest } from "./tower";
 
 describe("readTowerBest (tin soul không tin)", () => {
   it("đọc tầng cao nhất, kẹp 0..TOWER_FLOORS và làm tròn xuống", () => {
@@ -256,6 +255,7 @@ describe("towerEnterPayload", () => {
 describe("nối dây (canh mã nguồn)", () => {
   const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
   const ui = read("./ui.ts");
+  const panel = read("./panels/tower-gate.ts");
   const scene = read("./scenes/WorldScene.ts");
   const html = read("../index.html");
   const css = read("./style.css");
@@ -279,36 +279,54 @@ describe("nối dây (canh mã nguồn)", () => {
     expect(box).toContain('aria-live="polite"');
   });
 
-  it("ui.ts: soul -> tầng cao nhất qua readTowerBest; mở / đóng đi qua modalStack, closeAllModals và Esc (closeTopModal)", () => {
+  it("ui.ts: soul -> tầng cao nhất qua readTowerBest; đóng đi qua closeAllModals và Esc (closeTopModal); mở / đóng chỉ là vỏ mỏng gọi chunk lười", () => {
     expect(ui).toContain("soulTowerBest = readTowerBest(soul)");
-    expect(ui).toContain('modalStack.push("tower-gate-modal")');
-    expect(ui).toContain('modalStack.remove("tower-gate-modal")');
     expect(ui).toMatch(/case "tower-gate-modal":\s*this\.toggleTowerGate\(false\);\s*return true;/);
     expect(ui).toMatch(
       /if \(towerGateOpen\) \{\s*this\.toggleTowerGate\(false\);\s*closedAny = true;/,
     );
+    expect(ui).toMatch(/ready\?\.towerGate\.hide\(\);/);
+    expect(ui).toMatch(/if \(towerGateOpen\) p\.towerGate\.show\(\);/);
+    expect(ui).toContain("peekUiPanels()?.towerGate.refresh()");
   });
 
-  it("ui.ts: nút vào chỉ gửi tin đã qua towerEnterPayload (tầng chưa mở / id lạ thì không gửi), rồi đóng hộp", () => {
-    expect(ui).toMatch(
-      /const msg = towerEnterPayload\(towerGateNpc, towerGateSelected, soulTowerBest\);\s*if \(!msg\) return;[\s\S]*?this\.toggleTowerGate\(false\);\s*callbacks\?\.onTowerEnter\?\.\(msg\);/,
+  it("NẠP LƯỜI: hộp chọn tầng nằm ở panels/tower-gate.ts (chunk ui-panels), ui.ts KHÔNG import tĩnh tower-gate / tower-gate-ui / panels", () => {
+    expect(read("./ui-panels.ts")).toContain('export * as towerGate from "./panels/tower-gate";');
+    for (const m of ["./tower-gate", "./tower-gate-ui", "./panels/tower-gate", "./ui-panels"])
+      expect(ui).not.toMatch(new RegExp(`from "${m}"`));
+    for (const code of [
+      "fillTowerGateGrid",
+      "towerGateView",
+      "towerEnterPayload",
+      "gateFloorDetail",
+    ])
+      expect(ui, code).not.toContain(code);
+  });
+
+  it("panels/tower-gate.ts: mở / đóng đi qua modalStack + focus; nút vào chỉ gửi tin đã qua towerEnterPayload (tầng chưa mở / id lạ thì không gửi) rồi đóng hộp", () => {
+    expect(panel).toContain("modalStack.push(MODAL_ID)");
+    expect(panel).toContain("modalStack.remove(MODAL_ID)");
+    expect(panel).toContain("focusModal($(MODAL_ID))");
+    expect(panel).toContain("returnFocus()");
+    expect(panel).toMatch(
+      /const msg = towerEnterPayload\(d\.getNpc\(\), selected, d\.getBest\(\)\);\s*if \(!msg\) return;[\s\S]*?d\.requestClose\(\);\s*d\.onEnter\(msg\);/,
     );
+    expect(panel).not.toMatch(/from "\.\.\/ui"/);
   });
 
-  it("ui.ts: lời chào là hằng của client (client cắt NpcDef.dialog khỏi bản dựng, không được đọc)", () => {
+  it("panels/tower-gate.ts: lời chào là hằng của client (client cắt lời thoại NPC khỏi bản dựng, không được đọc)", () => {
     expect(TOWER_GATE_GREETING.length).toBeGreaterThan(20);
     expect(TOWER_GATE_GREETING).not.toMatch(/[\u4e00-\u9fff]/);
-    expect(ui).toContain('$("tg-greeting").textContent = TOWER_GATE_GREETING');
-    expect(ui).not.toMatch(/\.dialog\[0\]/);
+    expect(panel).toContain('$("tg-greeting").textContent = TOWER_GATE_GREETING');
+    expect(panel).not.toMatch(/\.dialog\[0\]/);
   });
 
-  it("ui.ts: KHÔNG tự dùng innerHTML cho hộp (lưới dựng ở tower-gate-ui.ts)", () => {
-    const body = ui.slice(
-      ui.indexOf("function renderTowerGate()"),
-      ui.indexOf("function updateTowerGateDetail()"),
-    );
-    expect(body).not.toMatch(/innerHTML/);
-    expect(body).toContain("fillTowerGateGrid(");
+  it("KHÔNG tự dùng innerHTML ở ui.ts / panel (lưới dựng ở tower-gate-ui.ts)", () => {
+    expect(
+      ui.slice(ui.indexOf("toggleTowerGate(force"), ui.indexOf("isTowerGateOpen()")),
+    ).not.toMatch(/innerHTML/);
+    expect(panel).not.toMatch(/innerHTML/);
+    expect(panel).toContain("fillTowerGateGrid(");
   });
 
   it("WorldScene: Thủ Môn trong TOWER_NPCS mở hộp chọn tầng, gửi towerEnter, chặn bấm xuyên và tự đóng khi rời tầm", () => {

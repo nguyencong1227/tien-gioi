@@ -37,18 +37,6 @@ export const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => ESC[c]!);
 export const TOWER_GATE_GREETING =
   "Vô Nhai Uyên là tháp bốn mươi tầng, mỗi tầng một thử thách. Chọn tầng ngươi muốn bước vào; chỉ vào được tầng cao nhất đã thắng cộng một.";
 
-/**
- * Tầng cao nhất đã thắng đọc từ tin `soul` (`SoulView.tower`, KHÔNG TIN): số nguyên kẹp 0..`TOWER_FLOORS`; thiếu / sai kiểu / không hữu hạn / khoá thừa kế = 0 (chưa thắng tầng nào,
- * máy chủ bỏ trống khoá khi `best = 0`).
- */
-export function readTowerBest(raw: unknown): number {
-  if (raw === null || typeof raw !== "object" || Array.isArray(raw) || !hasOwn(raw, "tower"))
-    return 0;
-  const v = (raw as Record<string, unknown>).tower;
-  if (typeof v !== "number" || !Number.isFinite(v)) return 0;
-  return Math.max(0, Math.min(TOWER_FLOORS, Math.floor(v)));
-}
-
 /** Tầng cao nhất được vào lúc này (1..`TOWER_FLOORS`): `best + 1`, không quá tầng cuối. */
 export function gateOpenFloor(best: number): number {
   return towerOpenFloor({ best: Math.max(0, Math.floor(best) || 0) }); // `towerOpenFloor` tự kẹp ở tầng cuối

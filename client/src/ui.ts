@@ -139,17 +139,8 @@ import {
   worldBossView,
 } from "./world-boss-view";
 import {
-  TOWER_GATE_GREETING,
-  clampGateSelection,
-  gateFloorDetail,
-  gateOpenFloor,
-  readTowerBest,
-  towerEnterPayload,
-  towerGateView,
-} from "./tower-gate";
-import { fillTowerGateGrid } from "./tower-gate-ui";
-import {
   TOWER_LEAVE_CONFIRM_TEXT,
+  readTowerBest,
   TOWER_LEAVE_LABEL,
   readTowerState,
   towerExtraLines,
@@ -2832,27 +2823,11 @@ function renderForgeModalImpl() {
 // ---------- Giao diện Cửa hàng Lão Dược Sư (#100) ----------
 
 let shopModalOpen = false;
-// Hộp chọn tầng Vô Nhai Uyên (T5 lát 3): NPC đang mở, tầng đang chọn, tầng cao nhất đã thắng (từ tin `soul`)
+// Hộp chọn tầng Vô Nhai Uyên (T5 lát 3, NẠP LƯỜI: phần vẽ ở `panels/tower-gate.ts`): cờ ý định mở, NPC đang mở, tầng cao nhất đã thắng (từ tin `soul`)
 let towerGateOpen = false;
 let towerGateNpc = "";
-let towerGateSelected = 0;
 let soulTowerBest = 0;
 
-/** Vẽ lại hộp chọn tầng theo tầng cao nhất hiện có (giữ tầng đang chọn nếu còn mở được). */
-function renderTowerGate() {
-  const view = towerGateView(soulTowerBest, towerGateSelected > 0 ? towerGateSelected : undefined); // 0 = chưa chọn: tầng mới nhất mở được
-  towerGateSelected = view.selected;
-  $("tg-progress").textContent = view.progressText;
-  $("tg-req").textContent = view.requirementText;
-  fillTowerGateGrid($("tg-grid"), view);
-  updateTowerGateDetail();
-}
-
-/** Chữ tả tầng đang chọn + nhãn nút vào. */
-function updateTowerGateDetail() {
-  $("tg-detail").textContent = gateFloorDetail(towerGateSelected) ?? "";
-  $("tg-enter").textContent = `Vào tầng ${towerGateSelected}`;
-}
 let shopNpcId = "duoc_su";
 let shopTab: "buy" | "sell" = "buy";
 /** Chuỗi tìm ở tab Mua (rà giao diện 25/11: cửa hàng 22 món); trống = không lọc. Về trống mỗi lần mở cửa hàng. */
@@ -4591,26 +4566,6 @@ export const ui = {
     bindTap("char-close", () => this.toggleCharModal(false));
     bindTap("forge-close", () => this.toggleForgeModal(false));
     bindTap("shop-close", () => this.toggleShopModal(false));
-    // Hộp chọn tầng Vô Nhai Uyên (T5 lát 3): chọn bằng ô radio (mũi tên / chạm), Enter hoặc nút "Vào tầng" gửi `towerEnter`
-    bindTap("tg-close", () => this.toggleTowerGate(false));
-    $("tg-grid").addEventListener("change", (e) => {
-      const el = e.target as HTMLInputElement | null;
-      if (!el || el.type !== "radio") return;
-      towerGateSelected = clampGateSelection(Number(el.value), gateOpenFloor(soulTowerBest));
-      updateTowerGateDetail();
-    });
-    $("tg-grid").addEventListener("keydown", (e) => {
-      if ((e as KeyboardEvent).key === "Enter") {
-        e.preventDefault();
-        ($("tg-enter") as HTMLButtonElement).click();
-      }
-    });
-    bindTap("tg-enter", () => {
-      const msg = towerEnterPayload(towerGateNpc, towerGateSelected, soulTowerBest);
-      if (!msg) return; // tầng chưa mở / id NPC lạ: không gửi
-      this.toggleTowerGate(false);
-      callbacks?.onTowerEnter?.(msg);
-    });
     bindTap("tab-shop-buy", () => {
       shopTab = "buy";
       renderShopModal();
@@ -5219,22 +5174,38 @@ export const ui = {
   /** Mở hộp chọn tầng ở Thủ Môn `npcId` (Vô Nhai Uyên): danh sách tầng dựng từ tầng cao nhất đã thắng (`SoulView.tower`). */
   openTowerGate(npcId: string) {
     towerGateNpc = npcId;
-    towerGateSelected = 0; // 0 = chọn tầng mới nhất mở được
     this.toggleTowerGate(true);
   },
 
+  /**
+   * Hộp chọn tầng, NẠP LƯỜI (#1702 P2) như `toggleKeysModal`: cờ ý định `towerGateOpen` đổi NGAY; chunk đã về thì mở / đóng ĐỒNG BỘ, chưa về thì lần mở đầu chờ chunk (đóng trong lúc chờ chỉ tắt cờ);
+   * tải lỗi thì tắt cờ và báo, lần bấm sau thử tải lại.
+   */
   toggleTowerGate(force?: boolean) {
-    towerGateOpen = force ?? !towerGateOpen;
-    $("tower-gate-modal").hidden = !towerGateOpen;
-    if (towerGateOpen) {
-      $("tg-greeting").textContent = TOWER_GATE_GREETING; // chữ của client (lời thoại NPC chỉ máy chủ dùng, bản dựng client cắt bỏ)
-      modalStack.push("tower-gate-modal");
-      renderTowerGate();
-      focusModal($("tower-gate-modal"));
-    } else {
-      modalStack.remove("tower-gate-modal");
-      returnFocus();
+    const open = force ?? !towerGateOpen;
+    if (open === towerGateOpen) return;
+    towerGateOpen = open;
+    const ready = peekUiPanels();
+    if (!open) {
+      ready?.towerGate.hide();
+      return;
     }
+    const showNow = (p: NonNullable<typeof ready>) => {
+      if (panelBindTap)
+        p.towerGate.init({
+          bindTap: panelBindTap,
+          requestClose: () => this.toggleTowerGate(false),
+          getNpc: () => towerGateNpc,
+          getBest: () => soulTowerBest,
+          onEnter: (msg) => callbacks?.onTowerEnter?.(msg),
+        });
+      if (towerGateOpen) p.towerGate.show();
+    };
+    if (ready) return showNow(ready);
+    loadUiPanels().then(showNow, () => {
+      towerGateOpen = false;
+      showToastLine({ text: "Chưa tải được hộp chọn tầng, hãy thử lại.", tone: "bad" }, 4000);
+    });
   },
 
   isTowerGateOpen() {
@@ -6452,7 +6423,7 @@ export const ui = {
   updateSoul(soul: SoulView) {
     const bestBefore = soulTowerBest;
     soulTowerBest = readTowerBest(soul); // tầng cao nhất ở Vô Nhai Uyên (`SoulView.tower`, #2084); thiếu = 0
-    if (towerGateOpen && soulTowerBest !== bestBefore) renderTowerGate(); // vừa thắng thêm tầng lúc hộp còn mở: mở thêm tầng ngay
+    if (towerGateOpen && soulTowerBest !== bestBefore) peekUiPanels()?.towerGate.refresh(); // vừa thắng thêm tầng lúc hộp còn mở: mở thêm tầng ngay
     limboRunner.run((p) => p.limbo.update(soul));
   },
 

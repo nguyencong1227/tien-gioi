@@ -311,6 +311,11 @@ try {
   // nút Vào tầng
   await evalJs("window.__sent.length = 0; 0");
   await openGate(13);
+  p = await probe();
+  check(
+    p.checked === 14,
+    `mở lại hộp: chọn sẵn tầng mới nhất mở được (14), không giữ tầng 4 của lần trước (${p.checked})`,
+  );
   await click(chip(9));
   await click("#tg-enter");
   p = await probe();
