@@ -355,6 +355,10 @@ try {
     p.next === null && p.leave === null,
     "tin towerState kế tiếp KHÔNG làm nút hiện lại khi đang bị đưa ra",
   );
+  check(
+    JSON.stringify(p.members) === JSON.stringify(["✕ Đã gục, đang được đưa ra...|dead"]),
+    `tin towerState kế tiếp KHÔNG ghi đè dòng đội đang báo gục (${JSON.stringify(p.members)})`,
+  );
   await evalJs(`window.__ui.setCurrentMapId(${JSON.stringify(homeMap)}); 0`);
   await sleep(200);
   const toast = await evalJs(
@@ -371,7 +375,9 @@ try {
     "ra khỏi phòng: isTowerActive() = false",
   );
 
-  // Rời tháp: khung về dạng bí cảnh, bí cảnh sau đó gửi dungeonLeave
+  // Rời tháp: khung về dạng bí cảnh, bí cảnh sau đó gửi dungeonLeave (đang `cleared` + `canNext` để nút Lên tầng kế phải thật sự bị ẩn bởi `hideDungeonHud`)
+  await showTower("cleared");
+  check(Boolean((await probe()).next), "trước khi rời: nút Lên tầng kế đang hiện");
   await evalJs("window.__ui.hideDungeonHud(); 0");
   await evalJs(
     "window.__sent.length = 0; window.__ui.onDungeonState(" +
