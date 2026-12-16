@@ -2,8 +2,10 @@ import { installMockAmbush, isMockAmbushEnabled, mockAmbushOutcome } from "./amb
 import { applyGdVariant } from "./gd-variant";
 import { Client, type Room } from "colyseus.js";
 import {
+  DEFAULT_GENDER,
   DEFAULT_MAP_ID,
   LINH_HU_MAP_ID,
+  TOWER_MSG,
   TRAVEL_JOIN_TIMEOUT_MS,
   JOIN_BAD_TOKEN,
   JOIN_NEED_CHARACTER,
@@ -42,6 +44,7 @@ import {
   MOCK_DUNGEON_SAMPLES,
 } from "./dungeon";
 import { isMockDuelEnabled, MOCK_DUEL_SAMPLES } from "./duel";
+import { isMockTowerEnabled, MOCK_TOWER_SAMPLES } from "./tower";
 import { isMockSectEnabled, MOCK_SECT_SAMPLES } from "./sect";
 import {
   isMockSkillsEnabled,
@@ -59,6 +62,7 @@ import { captureEarlyMessages } from "./early-messages";
 import { dispatchMockMessage } from "./mock-dispatch";
 import { joinWithRedirect, isClientOutdatedError } from "./connection";
 import { clearPendingGender, readPendingGender } from "./gender-pick";
+import { clearPendingLook, readPendingLook } from "./look-pick";
 import { clearToken, getToken } from "./auth";
 import { initAuthUi, switchAuthView } from "./auth-ui";
 import { setupPwa, canReloadSafely, isNativeApp, type PwaGameState } from "./pwa";
@@ -377,6 +381,11 @@ if (isNativeApp()) {
     .catch((e) => console.error("Không nạp được @capacitor/app (Back / vòng đời native tắt):", e));
 }
 
+/** Ngoại hình khởi tạo đang chờ gửi (#2000), đã làm sạch theo giới đang chờ (mặc định nam, như máy chủ); `undefined` nếu người chơi chưa chọn gì. */
+function pendingLook(): string | undefined {
+  return readPendingLook(localStorage, readPendingGender(localStorage) ?? DEFAULT_GENDER);
+}
+
 initAuthUi({
   onTokenAuth: async (token, charName) => {
     const client = new Client(serverUrl());
@@ -388,8 +397,10 @@ initAuthUi({
         token,
         name: charName,
         gender: readPendingGender(localStorage),
+        look: pendingLook(),
       });
       clearPendingGender(localStorage); // vào phòng thành công: từ đây giới tính do hồ sơ trên máy chủ quyết định
+      clearPendingLook(localStorage); // ... và ngoại hình khởi tạo (#2000)
       if (charName) localStorage.setItem(NAME_KEY, charName);
       await start(room, mapId);
     } catch (e: any) {
@@ -416,8 +427,10 @@ initAuthUi({
         name,
         secret: secret(),
         gender: readPendingGender(localStorage),
+        look: pendingLook(),
       });
       clearPendingGender(localStorage);
+      clearPendingLook(localStorage);
       localStorage.setItem(NAME_KEY, name);
       await start(room, mapId);
     } catch (e: any) {
@@ -453,6 +466,7 @@ if (
   typeof window !== "undefined" &&
   (isMockDungeonEnabled() ||
     isMockDungeonFallen() ||
+    isMockTowerEnabled() ||
     isMockDuelEnabled() ||
     isMockSectEnabled() ||
     isMockSkillsEnabled() ||
@@ -888,6 +902,18 @@ async function start(room: Room, mapId: string) {
         ui.death(remSec, dungeonFallenDeathText(remSec, rewardsLeft), dungeonFallenSubText());
       },
     };
+    // Vô Nhai Uyên (T5, `?tower=mock`): bơm `towerState` mẫu đúng đường tin nhắn của cảnh (`room.emit` của phòng giả, như máy chủ thật gửi); `raw` cho script kiểm thử tin hỏng
+    const mockTowerEmit = (msg: unknown) => {
+      const r = room as unknown as { emit?: (type: string, m: unknown) => void };
+      if (typeof r.emit === "function") r.emit(TOWER_MSG.state, msg);
+      else ui.onTowerState(msg);
+    };
+    (window as any).__mockTower = {
+      show: (name: keyof typeof MOCK_TOWER_SAMPLES = "fighting") =>
+        mockTowerEmit(MOCK_TOWER_SAMPLES[name]()),
+      raw: mockTowerEmit,
+    };
+    if (isMockTowerEnabled()) (window as any).__mockTower.show("fighting");
     (window as any).__mockDuel = {
       showInvite: (from = "Ngô Tử Khiêm") => ui.onDuelInvited(MOCK_DUEL_SAMPLES.invited(from)),
       showCountdown: (opponent = "Ngô Tử Khiêm") =>

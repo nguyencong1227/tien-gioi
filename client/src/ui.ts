@@ -138,6 +138,14 @@ import {
   worldBossView,
 } from "./world-boss-view";
 import {
+  TOWER_LEAVE_CONFIRM_TEXT,
+  TOWER_LEAVE_LABEL,
+  readTowerState,
+  towerExtraLines,
+  towerFallenToastText,
+  towerHudView,
+} from "./tower";
+import {
   dungeonEndReasonText,
   dungeonFallenToastText,
   dungeonNoRewardText,
@@ -384,6 +392,9 @@ export interface UiCallbacks {
   onDungeonEnter?: (runId: string) => void;
   onDungeonDecline?: (runId: string) => void;
   onDungeonLeave?: () => void;
+  /** Vô Nhai Uyên (T5): đội trưởng chọn Lên tầng kế / rời tháp (nút trên khung HUD dùng chung với bí cảnh) */
+  onTowerNext?: () => void;
+  onTowerLeave?: () => void;
   onDuelChallenge?: (name: string) => void;
   onDuelAccept?: (from: string) => void;
   onDuelDecline?: (from: string) => void;
@@ -491,6 +502,8 @@ let isDungeonFallen = false;
 let dungeonInviteInterval: number | null = null;
 let dungeonHudInterval: number | null = null;
 let dungeonDeadlineAt = 0;
+/** Đang ở trong phòng THÁP (đã nhận `towerState`): khung `#dungeon-hud` hiện số liệu tháp, nút Rời gửi `towerLeave`. Tắt khi rời phòng (`hideDungeonHud`). */
+let towerMode = false;
 
 function stopDungeonInviteTimer() {
   if (dungeonInviteInterval !== null) {
@@ -4522,7 +4535,12 @@ export const ui = {
     bindTap("dhud-btn-leave-yes", () => {
       $("dhud-leave-confirm").hidden = true;
       $("dhud-btn-leave").hidden = false;
-      callbacks?.onDungeonLeave?.();
+      if (towerMode) callbacks?.onTowerLeave?.();
+      else callbacks?.onDungeonLeave?.();
+    });
+
+    bindTap("dhud-btn-next", () => {
+      if (towerMode) callbacks?.onTowerNext?.();
     });
 
     bindTap("dend-btn-close", () => {
@@ -5833,17 +5851,22 @@ export const ui = {
       const hudEl = $("dungeon-hud");
       if (hudEl) hudEl.hidden = false;
       const mapNameEl = $("dhud-map-name");
-      if (mapNameEl && mapDef) mapNameEl.textContent = mapDef.def.name;
+      if (mapNameEl && mapDef && !towerMode) mapNameEl.textContent = mapDef.def.name; // tháp đặt tiêu đề riêng ("Tầng n / 40")
       const confirmEl = $("dhud-leave-confirm");
       if (confirmEl) confirmEl.hidden = true;
       const leaveBtn = $("dhud-btn-leave");
       if (leaveBtn) leaveBtn.hidden = false;
     } else {
       document.body.classList.remove("in-dungeon");
+      const wasTower = towerMode;
       this.hideDungeonHud();
       if (this.takeDungeonFallenPending()) {
         this.death(null);
-        this.toast({ text: dungeonFallenToastText(this.getDungeonRewardsLeft()), tone: "bad" });
+        const left = this.getDungeonRewardsLeft();
+        this.toast({
+          text: wasTower ? towerFallenToastText(left) : dungeonFallenToastText(left),
+          tone: "bad",
+        });
       }
     }
     renderPartyPanel();
@@ -6546,9 +6569,91 @@ export const ui = {
     }, 250);
   },
 
+  /**
+   * Vô Nhai Uyên (T5, #2056): `towerState` (mỗi giây) vẽ lên CHÍNH khung `#dungeon-hud` của bí cảnh (không hình mới): tiêu đề "Tầng n / 40", pha, đồng hồ, mục tiêu còn / tổng,
+   * thanh tiến độ (thế chỗ thanh máu trùm), dòng phụ (lần mở / kỷ lục / thưởng), đội, nút Lên tầng kế (chỉ đội trưởng khi `canNext`) và Rời. Tin hỏng bị bỏ (giữ bản trước).
+   */
+  onTowerState(raw: unknown) {
+    const msg = readTowerState(raw);
+    if (!msg) return;
+    const v = towerHudView(msg);
+    towerMode = true;
+    document.body.classList.add("in-dungeon", "in-tower");
+    const hud = $("dungeon-hud");
+    if (hud) hud.hidden = false;
+
+    $("dhud-map-name").textContent = v.title;
+    const phaseEl = $("dhud-phase");
+    phaseEl.textContent = v.phase.label;
+    phaseEl.className = `dhud-phase ${v.phase.tone}`;
+    $("dhud-mobs").textContent = v.goalText;
+
+    const bossWrap = $("dhud-boss-wrap");
+    bossWrap.hidden = false;
+    $("dhud-boss-name").textContent = v.subtitle;
+    $("dhud-boss-text").textContent = `${v.goalPct}%`;
+    $("dhud-boss-fill").style.width = `${v.goalPct}%`;
+
+    const extra = $("dhud-extra");
+    extra.replaceChildren();
+    for (const line of towerExtraLines(v)) {
+      const row = document.createElement("div");
+      row.textContent = line;
+      extra.append(row);
+    }
+    extra.hidden = extra.childElementCount === 0;
+
+    const memContainer = $("dhud-members");
+    if (memContainer && !isDungeonFallen) {
+      memContainer.replaceChildren();
+      for (const m of v.members) {
+        const tag = document.createElement("span");
+        tag.className = `dhud-mem${m.alive ? "" : " dead"}`;
+        tag.textContent = m.text;
+        memContainer.append(tag);
+      }
+    }
+
+    $("dhud-leave-label").textContent = TOWER_LEAVE_LABEL;
+    $("dhud-confirm-label").textContent = TOWER_LEAVE_CONFIRM_TEXT;
+    const leaveBtn = $("dhud-btn-leave");
+    const confirmBox = $("dhud-leave-confirm");
+    if (isDungeonFallen || !v.showLeave) {
+      leaveBtn.hidden = true;
+      confirmBox.hidden = true;
+    } else if (confirmBox.hidden) {
+      leaveBtn.hidden = false;
+    }
+    $("dhud-next-row").hidden = isDungeonFallen || !v.showNext;
+
+    dungeonDeadlineAt = Date.now() + v.deadlineMs;
+    const timerEl = $("dhud-timer");
+    timerEl.textContent = v.timerText;
+    stopDungeonHudTimer();
+    dungeonHudInterval = window.setInterval(() => {
+      const rem = dungeonDeadlineAt - Date.now();
+      timerEl.textContent = formatDungeonCountdown(rem);
+      if (rem <= 0) stopDungeonHudTimer();
+    }, 250);
+  },
+
+  /** Đang ở trong phòng tháp (đã nhận `towerState`)? Cho lớp phủ gục chọn đúng câu chữ. */
+  isTowerActive(): boolean {
+    return towerMode;
+  },
+
   /** Ẩn HUD và màn kết quả Bí cảnh khi rời phòng bí cảnh */
   hideDungeonHud() {
     isDungeonFallen = false;
+    if (towerMode) {
+      // trả khung dùng chung về dạng bí cảnh: lần vào bí cảnh sau không thấy chữ / nút của tháp
+      towerMode = false;
+      document.body.classList.remove("in-tower");
+      $("dhud-extra").hidden = true;
+      $("dhud-next-row").hidden = true;
+      $("dhud-leave-label").textContent = "Rời Bí Cảnh";
+      $("dhud-confirm-label").textContent = "Xác nhận rời bí cảnh về Lạc Hà?";
+    }
     stopDungeonHudTimer();
     const hud = $("dungeon-hud");
     if (hud) hud.hidden = true;
@@ -6660,6 +6765,8 @@ export const ui = {
     const confirmBox = $("dhud-leave-confirm");
     if (leaveBtn) leaveBtn.hidden = true;
     if (confirmBox) confirmBox.hidden = true;
+    const nextRow = $("dhud-next-row"); // gục trong tháp: không còn quyền Lên tầng kế (đang bị đưa ra)
+    if (nextRow) nextRow.hidden = true;
   },
 
   getDungeonRewardsLeft(): number | undefined {

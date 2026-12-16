@@ -1467,12 +1467,15 @@ export class WorldRoom extends Room<WorldState> {
     if (!c) return;
     const soulKey = c.identity.soulKey;
     let win: TowerWin | undefined;
+    let bestBefore = 0;
     try {
       const soul = await this.souls.update(soulKey, (s) => {
-        win = towerRecordWin(s.tower, floor, this.world.now); // gán lại mỗi lần chạy
+        bestBefore = s.tower?.best ?? 0; // gán lại mỗi lần chạy (PostgreSQL có thể thử lại)
+        win = towerRecordWin(s.tower, floor, this.world.now);
         return win ? { ...s, tower: win.tower } : s;
       });
-      this.publishSoul(soulKey, soul, []);
+      // tầng cao nhất tăng thì gửi lại `soul` cho mọi người cùng chân linh: hộp thoại Thủ Môn mở thêm tầng ngay, không đợi vào lại phòng
+      this.publishSoul(soulKey, soul, [], [], (soul.tower?.best ?? 0) > bestBefore);
     } catch (e) {
       console.error("[tháp] ghi chân linh thất bại", e);
       return;
@@ -1495,12 +1498,14 @@ export class WorldRoom extends Room<WorldState> {
   /**
    * Sau MỘT lần ghi chân linh đã xong: đưa bản mới cho mọi người trực tuyến cùng chân linh (`PlayerCtrl.soul`) và báo thành tựu vừa cấp (`granted`: tin `achievementNew`, toast, sổ thành tựu, HUD Duyên,
    * nhật ký kiểm toán). Dùng chung cho `socialUpdate` và `finalChoice` (cùng đường cấp thành tựu / danh hiệu).
+   * `resendView`: gửi lại tin `soul` dù không có thành tựu mới (khi đã có thành tựu thì tin `soul` luôn được gửi, đúng MỘT lần).
    */
   private publishSoul(
     soulKey: string,
     soul: Soul,
     granted: readonly string[],
     cosmetics: readonly string[] = [],
+    resendView = false,
   ) {
     for (const [sid, c] of this.world.ctrl) {
       if (c.identity.soulKey !== soulKey) continue;
@@ -1514,7 +1519,11 @@ export class WorldRoom extends Room<WorldState> {
         }
         sendWardrobe(this.world, sid);
       }
-      if (granted.length === 0) continue;
+      if (granted.length === 0) {
+        // Phần HUD nhìn thấy đổi mà không kèm thành tựu (tầng cao nhất ở Vô Nhai Uyên): gửi lại bản chân linh cho chủ
+        if (resendView) this.world.events.soul(sid, soulView(soul));
+        continue;
+      }
       for (const id of granted) {
         this.sendTo(sid, SOCIAL_MSG.achievementNew, { id });
         const def = ACHIEVEMENT_BY_ID[id];
