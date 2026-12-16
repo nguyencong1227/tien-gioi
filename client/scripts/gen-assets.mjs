@@ -13344,7 +13344,7 @@ if (tuLam >= 0) {
       ],
     };
   }
-  // khung hạt tự làm (#1829, 2D-5, mẫu M2): mã MỚI `HAT-01`, dải BỐN khung đã nối vào game sau công tắc `?fx=tulam` (`dot`, `spark`, `ring`, `ember`;
+  // khung hạt tự làm (#1829, 2D-5, mẫu M2): mã MỚI `HAT-01`, dải BỐN khung đã nối vào game sau công tắc `?fx=goc` | `?fx=tulam` (MẶC ĐỊNH tulam từ mục 81, #2023; `dot`, `spark`, `ring`, `ember`;
   // KHỚP `HAT_TU_LAM_FRAMES` của `client/src/gfx/fx/hat-tu-lam.ts`); `smoke` + `petal` giữ bản mềm nên không vào thẻ
   {
     const ma = "HAT-01";
@@ -13372,7 +13372,7 @@ if (tuLam >= 0) {
           ten: "tự làm v1",
           anh: `${ma}/T.png`,
           chu_thich:
-            "bốn khung 32x32 nét cứng (lưới ô 2 px, ba nấc trong); khói + cánh hoa giữ bản mềm. Thử trong game: mở game với ?fx=tulam ở cuối địa chỉ (mặc định tắt)",
+            "bốn khung 32x32 nét cứng (lưới ô 2 px, ba nấc trong); khói + cánh hoa giữ bản mềm. Trong game: MẶC ĐỊNH từ mục 81; thêm ?fx=goc để xem bản cũ (?fx=tulam vẫn đúng)",
           co_goc: [moi.w, moi.h],
           so_khung: 1,
           ngay: "2026-12-06",

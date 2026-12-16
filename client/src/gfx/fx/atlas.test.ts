@@ -1,14 +1,15 @@
-// Atlas hạt sau công tắc `?fx=tulam` (#1829, M2; điều kiện (b) của A ở #1893): khi TẮT thì `ensureFxAtlas` phải phát ra ĐÚNG chuỗi lệnh canvas như trước khi có công tắc
+// Atlas hạt sau công tắc `?fx=goc` | `?fx=tulam` (#1829, M2; điều kiện (b) của A ở #1893; MẶC ĐỊNH `tulam` từ mục 81, issue #2023): khi TẮT (`?fx=goc` hoặc `tuLam = false`) thì `ensureFxAtlas` phải phát ra ĐÚNG chuỗi lệnh canvas như trước khi có công tắc
 // (băm chuỗi lệnh ghim ở `OFF_SHA`, đo trên `atlas.ts` của `main` trước PR này), không ghi điểm ảnh, không đổi bộ lọc texture. Khi BẬT: bốn khung ghi bằng điểm ảnh
 // (đúng dữ liệu của `hat-tu-lam.ts`), `smoke` + `petal` vẫn vẽ bằng đường cũ; bộ lọc texture KHÔNG đổi ở cả hai bản (A chốt ở #1894: không ép NEAREST).
 import crypto from "node:crypto";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("phaser", () => ({
   default: { Textures: { FilterMode: { LINEAR: 0, NEAREST: 1 } } },
 }));
 
 import { ensureFxAtlas, FX_ATLAS_KEY } from "./atlas";
+import { resetFxVariantForTest } from "./fx-variant";
 import { hatTuLamRgba, HAT_TU_LAM_FRAMES } from "./hat-tu-lam";
 import { FX_FRAMES } from "./recipes";
 
@@ -95,8 +96,15 @@ function fakeScene(exists = false) {
 }
 const sha = (log: string[]) => crypto.createHash("sha256").update(log.join("\n")).digest("hex");
 
-describe("ensureFxAtlas: công tắc TẮT = giống hệt trước khi có công tắc", () => {
-  it("mặc định (không tham số, ngoài trình duyệt) là TẮT: chuỗi lệnh canvas trùng băm đã ghim, không ghi điểm ảnh, không đổi bộ lọc", () => {
+afterEach(() => {
+  resetFxVariantForTest();
+  vi.unstubAllGlobals();
+});
+
+describe("ensureFxAtlas: công tắc TẮT (`?fx=goc`) = giống hệt trước khi có công tắc", () => {
+  it("`?fx=goc` (đọc từ URL, không truyền đối số): chuỗi lệnh canvas trùng băm đã ghim, không ghi điểm ảnh, không đổi bộ lọc", () => {
+    vi.stubGlobal("location", { search: "?fx=goc" });
+    resetFxVariantForTest();
     const { scene, rec } = fakeScene();
     ensureFxAtlas(scene);
     expect(rec.created).toEqual([[FX_ATLAS_KEY, 32 * FX_FRAMES.length, 32]]);
@@ -106,6 +114,21 @@ describe("ensureFxAtlas: công tắc TẮT = giống hệt trước khi có côn
     expect(rec.refresh).toBe(1);
     expect(rec.frames).toEqual(FX_FRAMES.map((n, i) => [n, i * 32, 0, 32, 32]));
     expect(sha(rec.log)).toBe(OFF_SHA);
+  });
+
+  it("MẶC ĐỊNH (không tham số URL, và cả ngoài trình duyệt) là BẬT: đúng chuỗi lệnh của `ensureFxAtlas(scene, true)`, KHÁC bản đã ghim", () => {
+    const on = fakeScene();
+    ensureFxAtlas(on.scene, true);
+    for (const search of [undefined, "", "?perf=1", "?fx=", "?fx=TULAM", "?fx=1"]) {
+      if (search === undefined) vi.unstubAllGlobals();
+      else vi.stubGlobal("location", { search });
+      resetFxVariantForTest();
+      const { scene, rec } = fakeScene();
+      ensureFxAtlas(scene);
+      expect(rec.puts, String(search)).toHaveLength(HAT_TU_LAM_FRAMES.length);
+      expect(sha(rec.log), String(search)).toBe(sha(on.rec.log));
+      expect(sha(rec.log), String(search)).not.toBe(OFF_SHA);
+    }
   });
 
   it("truyền `false` tường minh cũng ra đúng chuỗi lệnh đó", () => {
