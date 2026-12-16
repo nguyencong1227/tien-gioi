@@ -11,6 +11,7 @@ import {
   LOOK_MSG,
   LOOK_SALON_FEE,
   NPC_BY_ID,
+  NPC_RANGE,
   ROOM_NAME,
   decodeLook,
   defaultLook,
@@ -366,18 +367,45 @@ describe("Thợ Tóc và người bán phục sức ở phòng thật (bảng th
     const room = await join(newName());
     const world = (serverRoom(room) as unknown as { world: World }).world;
     world.cosmetics = TABLE;
-    world.cosmeticNpcs = [{ npcId: "duoc_su", role: "salon" }];
+    const npc = NPC_BY_ID["duoc_su"]!;
+    const p = serverPlayer(room);
     const c = world.ctrl.get(room.sessionId)!;
     c.coin = 2000;
     const before = publicLook(room);
-    room.send(LOOK_MSG.salon, {
-      npcId: "duoc_su",
-      look: encodeLook({ ...defaultLook("nam", TABLE), hairColor: 4 }),
-    }); // đứng xa
+    const hair4 = encodeLook({ ...defaultLook("nam", TABLE), hairColor: 4 });
+    const settle = async () => {
+      await sleep(200);
+      expect(publicLook(room)).toBe(before);
+      expect(c.coin).toBe(2000);
+    };
+
+    // (a) NPC có đủ hai vai nhưng người chơi đứng XA: PHẢI đặt vị trí rõ ràng (người mới sinh ngẫu nhiên quanh trấn, có khi ngay cạnh Hà lão: ca này từng đỏ ngẫu nhiên ở CI)
+    world.cosmeticNpcs = [
+      { npcId: "duoc_su", role: "salon" },
+      { npcId: "duoc_su", role: "shop" },
+    ];
+    p.x = npc.x + NPC_RANGE * 4;
+    p.y = npc.y;
+    room.send(LOOK_MSG.salon, { npcId: "duoc_su", look: hair4 });
     room.send(LOOK_MSG.buy, { npcId: "duoc_su", id: "outfit_shop" });
-    await sleep(200);
-    expect(publicLook(room)).toBe(before);
-    expect(c.coin).toBe(2000);
+    await settle();
+
+    // (b) đứng sát NPC nhưng NPC KHÔNG có vai nào
+    p.x = npc.x + 10;
+    p.y = npc.y;
+    world.cosmeticNpcs = [];
+    room.send(LOOK_MSG.salon, { npcId: "duoc_su", look: hair4 });
+    room.send(LOOK_MSG.buy, { npcId: "duoc_su", id: "outfit_shop" });
+    await settle();
+
+    // (c) đứng sát NPC chỉ có vai Thợ Tóc: mua phục sức (vai shop) bị bỏ
+    world.cosmeticNpcs = [{ npcId: "duoc_su", role: "salon" }];
+    room.send(LOOK_MSG.buy, { npcId: "duoc_su", id: "outfit_shop" });
+    await settle();
+
+    // đối chứng: cùng chỗ đứng, có vai Thợ Tóc thì đổi được (lần đầu miễn phí): các ca trên bỏ tin vì xa / thiếu vai, không phải vì lý do khác
+    room.send(LOOK_MSG.salon, { npcId: "duoc_su", look: hair4 });
+    await waitFor(() => decodeLook(publicLook(room)).hairColor === 4);
   });
 
   it("nguồn NHIỆM VỤ nối thật vào phòng: `World.onCosmeticDue` do WorldRoom đặt, gọi vào thì mục có nguồn nhiệm vụ đó vào chân linh (tệp) và báo kho cho chủ", async () => {
