@@ -165,7 +165,7 @@ export class LookPreviewCore {
     const frame = this.o.reducedMotion?.()
       ? 0
       : frameAt(now, this.since, n, PREVIEW_FPS[this.anim]);
-    const sig = `${this.key}|${this.dir}|${anim}|${frame}`;
+    const sig = `${anim}|${frame}`; // đổi ngoại hình / hướng / hoạt ảnh đã tự xoá `lastDrawn` ở các hàm set*
     this.setStatus("ready");
     if (sig === this.lastDrawn) return;
     const img = composeFrame(a.anchors, a.images, a.palettes, this.dir, anim, frame);

@@ -123,6 +123,17 @@ describe("persistLookView", () => {
   });
 });
 
+describe("persistLookView theo giới", () => {
+  it("nữ ở bộ khởi đầu của NỮ (khác của nam) vẫn là 'không chọn gì': xoá khoá, không ghi", () => {
+    const st = new MemStorage();
+    st.setItem(PENDING_LOOK_KEY, "stale");
+    const nu = initialLookView(new MemStorage(), "nu", TABLE);
+    expect(encodeLook(defaultLook("nu", TABLE))).not.toBe(encodeLook(defaultLook("nam", TABLE)));
+    expect(persistLookView(st, nu, TABLE)).toBeUndefined();
+    expect(st.getItem(PENDING_LOOK_KEY)).toBeNull();
+  });
+});
+
 describe("HTML của bảng", () => {
   it("esc thoát năm ký tự nguy hiểm", () => {
     expect(esc(`<a href="x" onclick='y'>&</a>`)).toBe(
@@ -146,6 +157,8 @@ describe("HTML của bảng", () => {
     expect(html).toContain('data-look-step="-1"');
     expect(html).toContain('data-look-step="1"');
     expect(html).toContain('aria-live="polite"');
+    expect(html).toContain('aria-label="Tông da: lựa chọn trước"');
+    expect(html).toContain('aria-label="Tông da: lựa chọn sau"');
     expect(html).toContain('role="group" aria-label="Tông da"');
     // nam: ô tóc (một kiểu) và y phục (không có mục khởi đầu) không hiện
     const male = lookPickRowsHtml(initialLookView(new MemStorage(), "nam", TABLE), TABLE);

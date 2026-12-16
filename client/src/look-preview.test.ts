@@ -133,11 +133,19 @@ function fakeAnchors(): AvatarAnchors {
   } as unknown as AvatarAnchors;
 }
 
+/** Ảnh lớp thân 64x64: cột 4 px thứ c có kênh R = 10c + 5 (G, B cố định), nên điểm ảnh đầu của khung ghép cho biết ĐANG LẤY cột nào của ảnh nguồn (= cột đầu của hoạt ảnh + chỉ số khung). */
 function solidBody(): RawImage {
-  // ảnh lớp thân: dải đủ lớn, mọi điểm đặc màu trắng đục (không thuộc dải màu quy ước nên giữ nguyên)
   const w = 64;
   const h = 64;
-  const data = new Uint8ClampedArray(w * h * 4).fill(255);
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      data[i] = Math.floor(x / 4) * 10 + 5;
+      data[i + 1] = 100;
+      data[i + 2] = 100;
+      data[i + 3] = 255;
+    }
   return { w, h, data };
 }
 
@@ -230,6 +238,35 @@ describe("LookPreviewCore", () => {
     h.advance(1000 / PREVIEW_FPS.idle); // quay lại khung 0 (2 khung)
     h.core.tick();
     expect(h.draws).toHaveLength(3);
+  });
+
+  /** Kênh R của điểm ảnh (1, 1) của khung vừa vẽ = 10 * (cột nguồn) + 5. Hướng "down": không lật. */
+  const srcCol = (img: RawImage | null) => (img ? (img.data[(1 * img.w + 1) * 4]! - 5) / 10 : -1);
+
+  it("khung nào được lấy: idle bắt đầu ở cột 0 rồi cột 1; walk bắt đầu ở cột 2 (khớp bảng neo)", () => {
+    const h = harness();
+    h.core.setLook("nam", LOOK);
+    h.src.ready = true;
+    h.core.tick();
+    expect(srcCol(h.draws.at(-1)!)).toBe(0);
+    h.advance(1000 / PREVIEW_FPS.idle + 1);
+    h.core.tick();
+    expect(srcCol(h.draws.at(-1)!)).toBe(1);
+  });
+
+  it("đổi sang đi bộ bắt đầu lại từ khung 0 của hoạt ảnh mới (không nhảy giữa chu kỳ), đi bộ nhanh hơn đứng", () => {
+    const h = harness();
+    h.core.setLook("nam", LOOK);
+    h.src.ready = true;
+    h.core.tick();
+    h.advance(260); // lúc này đứng yên đã ở khung 1
+    h.core.setAnim("walk");
+    h.core.tick();
+    expect(srcCol(h.draws.at(-1)!)).toBe(2); // cột đầu của walk + khung 0
+    h.advance(Math.ceil(1000 / PREVIEW_FPS.walk) + 1); // một khung đi bộ (8 / giây) = 126 ms: sang khung 1, trong khi 4 / giây chưa qua khung 0
+    h.core.tick();
+    expect(srcCol(h.draws.at(-1)!)).toBe(3);
+    expect(PREVIEW_FPS.walk).toBeGreaterThan(PREVIEW_FPS.idle);
   });
 
   it("giảm chuyển động: giữ khung 0, không chạy hoạt ảnh theo thời gian", () => {
