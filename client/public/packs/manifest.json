@@ -347,8 +347,8 @@
       "files": [
         {
           "path": "map-lac_ha/tileset_world.png",
-          "bytes": 19590,
-          "sha256": "872b1707e7ed85e31c195bf06f88eb200d86fd51457d91a3d32b4ed28eb3d183"
+          "bytes": 14087,
+          "sha256": "14a387c179097238fa8ae5f23a65bee48b43cfbaaa083edac66e038390eda0ae"
         },
         {
           "path": "map-lac_ha/visual.json",
@@ -356,7 +356,7 @@
           "sha256": "215e64a7c48bd21dc59513f1fe190cc54d033c188aee9d1cb2bafcfccc04adca"
         }
       ],
-      "bytes": 101996
+      "bytes": 96493
     },
     {
       "id": "map:lang_hoang",
