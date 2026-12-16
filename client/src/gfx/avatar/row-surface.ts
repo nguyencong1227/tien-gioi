@@ -1,0 +1,149 @@
+// Mặt vẽ của bộ ghép lớp trên Phaser (mục 81, L2 / #1999): các TRANG canvas dùng chung chứa mọi hàng đã ghép của người chơi (không texture riêng mỗi người: 50 texture
+// riêng phá ngân sách draw call bậc Thấp). Nhận hàng đã ghép từ `AvatarRowCache` (`write`), ghi vào trang tại chỗ `RowAtlas` cấp, đăng ký từng khung thành khung có tên
+// của texture, gỡ khung khi hàng bị đẩy ra (`evict`), và tải trang lên GPU bằng `flush` với TRẦN số trang mỗi khung (Phaser 3.90 tải lại CẢ trang bằng `texImage2D` mỗi
+// `refresh()`; KHÔNG dùng `CanvasTexture.update()` vì nó `getImageData` cả trang).
+//
+// Giao diện cảnh / texture ở đây HẸP (chỉ vài hàm của Phaser) để test bằng bản giả không cần Phaser; `WorldScene` truyền cảnh thật vào.
+import type { RawImage } from "./compose";
+import type { RowSlot } from "./row-atlas";
+
+/** Phần của `Phaser.Textures.CanvasTexture` mà bề mặt dùng. */
+export interface PageTexture {
+  getContext(): {
+    createImageData(w: number, h: number): { data: Uint8ClampedArray };
+    putImageData(img: { data: Uint8ClampedArray }, x: number, y: number): void;
+  };
+  add(name: string, sourceIndex: number, x: number, y: number, w: number, h: number): unknown;
+  remove(name: string): boolean;
+  refresh(): unknown;
+}
+
+/** Phần của `Phaser.Scene` mà bề mặt dùng. */
+export interface SurfaceScene {
+  textures: {
+    createCanvas(key: string, w: number, h: number): PageTexture | null;
+    get(key: string): PageTexture;
+    exists(key: string): boolean;
+    remove(key: string): unknown;
+  };
+}
+
+export interface RowSurfaceOptions {
+  /** Tiền tố khoá texture của trang (`<tiền tố><số trang>`), vd `avatar-page-`. */
+  keyPrefix: string;
+  /** Cỡ MỘT khung (px), trùng `RowAtlas`. */
+  cell: { w: number; h: number };
+  /** Cỡ một trang (px), trùng `RowAtlas`. */
+  pageW: number;
+  pageH: number;
+}
+
+/** Tên khung thứ `i` của hàng `key` trong texture trang. */
+export const rowFrameName = (key: string, i: number): string => `${key}#${i}`;
+
+export class AvatarRowSurface {
+  private readonly frames = new Map<string, { page: number; count: number }>();
+  private readonly dirty = new Set<number>();
+  private readonly live = new Set<number>();
+
+  constructor(
+    private readonly scene: SurfaceScene,
+    private readonly opts: RowSurfaceOptions,
+  ) {}
+
+  /** Khoá texture Phaser của trang `page`. */
+  pageKey(page: number): string {
+    return `${this.opts.keyPrefix}${page}`;
+  }
+
+  /** Khoá hàng này đang có khung trên trang nào (`undefined` = chưa ghi / đã gỡ). */
+  pageOf(key: string): number | undefined {
+    return this.frames.get(key)?.page;
+  }
+
+  /** Tên các khung của hàng (rỗng nếu chưa ghi). */
+  frameNames(key: string): string[] {
+    const f = this.frames.get(key);
+    return f ? Array.from({ length: f.count }, (_, i) => rowFrameName(key, i)) : [];
+  }
+
+  /** Số trang đang chờ tải lên GPU. */
+  get pendingPages(): number {
+    return this.dirty.size;
+  }
+
+  /** Móc `write` của `AvatarRowCache`: vẽ `pixels` vào trang tại `(slot.x, slot.y)` và đăng ký `frames` khung. */
+  write(key: string, slot: RowSlot, frames: number, pixels: RawImage): void {
+    if (this.frames.has(key)) this.evict(key); // ghi đè (ghép lại): gỡ khung cũ trước
+    const tex = this.ensurePage(slot.page);
+    const ctx = tex.getContext();
+    const im = ctx.createImageData(pixels.w, pixels.h);
+    im.data.set(pixels.data.subarray(0, pixels.w * pixels.h * 4));
+    ctx.putImageData(im, slot.x, slot.y);
+    for (let i = 0; i < frames; i++)
+      tex.add(
+        rowFrameName(key, i),
+        0,
+        slot.x + i * this.opts.cell.w,
+        slot.y,
+        this.opts.cell.w,
+        this.opts.cell.h,
+      );
+    this.frames.set(key, { page: slot.page, count: frames });
+    this.dirty.add(slot.page);
+  }
+
+  /** Móc `evict`: gỡ các khung của hàng (điểm ảnh cũ nằm lại trong trang tới khi hàng khác ghi đè; không ai trỏ tới nữa). */
+  evict(key: string): void {
+    const f = this.frames.get(key);
+    if (!f) return;
+    this.frames.delete(key);
+    if (!this.scene.textures.exists(this.pageKey(f.page))) return;
+    const tex = this.scene.textures.get(this.pageKey(f.page));
+    for (let i = 0; i < f.count; i++) tex.remove(rowFrameName(key, i));
+  }
+
+  /**
+   * Tải các trang đã đổi lên GPU, TỐI ĐA `maxPages` trang mỗi lần gọi (mặc định 1: mỗi khung một trang). Trả chỉ số trang đã `refresh`; trang còn lại chờ lần gọi sau.
+   * Trang không còn tồn tại (đã bỏ) thì bỏ qua.
+   */
+  flush(maxPages = 1): number[] {
+    const done: number[] = [];
+    for (const page of [...this.dirty].sort((a, b) => a - b)) {
+      if (done.length >= maxPages) break;
+      this.dirty.delete(page);
+      if (!this.scene.textures.exists(this.pageKey(page))) continue;
+      this.scene.textures.get(this.pageKey(page)).refresh();
+      done.push(page);
+    }
+    return done;
+  }
+
+  /** Bỏ các trang trống mà `AvatarRowCache.trim` báo (`droppedPages`): huỷ texture, quên mọi hàng còn đăng ký trên trang đó. */
+  dropPages(pages: readonly number[]): void {
+    for (const page of pages) {
+      for (const [key, f] of [...this.frames]) if (f.page === page) this.frames.delete(key);
+      this.dirty.delete(page);
+      this.live.delete(page);
+      if (this.scene.textures.exists(this.pageKey(page)))
+        this.scene.textures.remove(this.pageKey(page));
+    }
+  }
+
+  /** Huỷ mọi trang (đổi bản đồ / mất ngữ cảnh GPU / tắt cờ). */
+  destroy(): void {
+    this.dropPages([...this.live]);
+    this.frames.clear();
+    this.dirty.clear();
+  }
+
+  private ensurePage(page: number): PageTexture {
+    const key = this.pageKey(page);
+    if (this.live.has(page) && this.scene.textures.exists(key)) return this.scene.textures.get(key);
+    if (this.scene.textures.exists(key)) this.scene.textures.remove(key); // trang cũ sót lại (khởi động lại cảnh)
+    const tex = this.scene.textures.createCanvas(key, this.opts.pageW, this.opts.pageH);
+    if (!tex) throw new Error(`Không tạo được trang ngoại hình ${key}`);
+    this.live.add(page);
+    return tex;
+  }
+}
