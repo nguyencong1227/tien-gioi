@@ -204,6 +204,7 @@ import { playerLabelText } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
 import { avatarLayersOn } from "../gfx/avatar/avatar-flag";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
+import { sharedLayerStore } from "../gfx/avatar/shared-store";
 import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
 import { PLAYER_LABEL_Y } from "../gfx/avatar/avatar-offsets";
 import {
@@ -773,6 +774,7 @@ export class WorldScene extends Phaser.Scene {
       this.avatar = new AvatarSystem({
         scene: this as unknown as AvatarControllerScene,
         tier: getQuality().tier,
+        store: sharedLayerStore(), // dùng chung kho ảnh với màn tạo nhân vật: gói hình chỉ giải mã một lần cho cả phiên
       });
     this.fx = createFxSystem(this, { getProfile: getQuality, depth: () => this.map.worldH });
     this.telegraphs = new TelegraphLayer(this, {

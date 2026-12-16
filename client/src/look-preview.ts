@@ -193,6 +193,9 @@ export class LookPreview {
   readonly core: LookPreviewCore;
   private raf = 0;
   private running = false;
+  /** Canvas đang hiển thị (không nằm trong phần tử bị ẩn): chỉ khi đó mới chạy vòng `requestAnimationFrame` */
+  private visible = false;
+  private observer: IntersectionObserver | null = null;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -218,11 +221,34 @@ export class LookPreview {
     });
   }
 
+  /**
+   * Bắt đầu: vòng vẽ chỉ chạy khi canvas HIỂN THỊ (`IntersectionObserver`). Vào game thì `ui.ts` chỉ ẩn `#login` (không gỡ phần tử, `destroy` không ai gọi), nên nếu không dừng theo hiển thị thì
+   * mỗi khung hình vẫn có một callback rAF suốt phiên chơi (góp ý của A ở #2085). Ẩn = hủy rAF (0 callback); hiện lại = chạy tiếp.
+   */
   start(): void {
     if (this.running) return;
     this.running = true;
+    if (typeof IntersectionObserver === "undefined") {
+      this.setVisible(true); // trình duyệt quá cũ: giữ cách cũ (luôn chạy)
+      return;
+    }
+    this.observer = new IntersectionObserver((entries) => {
+      const last = entries[entries.length - 1];
+      if (last) this.setVisible(last.isIntersecting);
+    });
+    this.observer.observe(this.canvas);
+  }
+
+  private setVisible(v: boolean): void {
+    if (v === this.visible || !this.running) return;
+    this.visible = v;
+    if (!v) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      return;
+    }
     const loop = () => {
-      if (!this.running) return;
+      if (!this.running || !this.visible) return;
       this.core.tick();
       this.raf = requestAnimationFrame(loop);
     };
@@ -231,6 +257,10 @@ export class LookPreview {
 
   stop(): void {
     this.running = false;
+    this.visible = false;
+    this.observer?.disconnect();
+    this.observer = null;
     cancelAnimationFrame(this.raf);
+    this.raf = 0;
   }
 }

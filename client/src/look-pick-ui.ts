@@ -2,11 +2,12 @@
 // Phần thuần ở `look-pick-view.ts`; xem trước ghép bằng `look-preview.ts` (cùng bộ ghép lớp của game).
 import { DEFAULT_GENDER, sanitizeGender, type Gender, type LookKey } from "@tien-gioi/shared";
 import { isReducedMotion } from "./a11y";
-import { AvatarLayerStore, decodePngUrl, fetchJsonUrl } from "./gfx/avatar/layer-store";
-import { AVATAR_ART_L0 } from "./gfx/avatar/look-assets";
+import { sharedLayerStore } from "./gfx/avatar/shared-store";
 import { readPendingGender } from "./gender-pick";
 import { LookPreview, type PreviewStatus } from "./look-preview";
 import {
+  LOOK_SYNC_EVENT,
+  adoptLook,
   initialLookView,
   lookPickPanelHtml,
   lookPickRowsHtml,
@@ -15,19 +16,6 @@ import {
   type LookPickView,
 } from "./look-pick-view";
 import { LOOK_KEY_LABELS } from "./look-pick";
-
-let sharedStore: AvatarLayerStore | null = null;
-
-/** Kho ảnh lớp dùng chung giữa hai màn (đăng nhập tài khoản / chế độ cũ): tải một lần. */
-function store(): AvatarLayerStore {
-  sharedStore ??= new AvatarLayerStore({
-    manifest: AVATAR_ART_L0,
-    baseUrl: "/assets/avatar/",
-    fetchJson: fetchJsonUrl,
-    decode: decodePngUrl,
-  });
-  return sharedStore;
-}
 
 export interface MountedLookPick {
   /** Trạng thái hiện tại (cho kiểm thử / script) */
@@ -62,7 +50,7 @@ export function mountLookPick(anchor: HTMLElement, groupId: string): MountedLook
     canvas.classList.toggle("is-missing", s === "missing");
   };
   const preview = new LookPreview(canvas, {
-    source: store(),
+    source: sharedLayerStore(), // kho ảnh DÙNG CHUNG với game (gói hình giải mã một lần cho cả phiên)
     reducedMotion: isReducedMotion,
     onStatus,
   });
@@ -74,7 +62,20 @@ export function mountLookPick(anchor: HTMLElement, groupId: string): MountedLook
     rows.innerHTML = lookPickRowsHtml(view);
     preview.core.setLook(view.gender, view.look);
     persistLookView(localStorage, view);
+    // bảng ở MÀN KHÁC (tạo đạo hiệu <-> chế độ cũ) dùng chung `tg.pendingLook`: báo để nó hiện đúng thứ sẽ gửi đi
+    document.dispatchEvent(
+      new CustomEvent(LOOK_SYNC_EVENT, { detail: { source: groupId, look: view.look } }),
+    );
   };
+
+  const onSync = (e: Event) => {
+    const d = (e as CustomEvent<{ source?: unknown; look?: unknown }>).detail;
+    if (!d || d.source === groupId) return; // chính mình phát thì bỏ qua
+    view = adoptLook(view, d.look);
+    rows.innerHTML = lookPickRowsHtml(view);
+    preview.core.setLook(view.gender, view.look);
+  };
+  document.addEventListener(LOOK_SYNC_EVENT, onSync);
 
   const onClick = (e: Event) => {
     const t = (e.target as HTMLElement | null)?.closest<HTMLElement>("button");
@@ -113,6 +114,7 @@ export function mountLookPick(anchor: HTMLElement, groupId: string): MountedLook
       preview.stop();
       host.removeEventListener("click", onClick);
       document.removeEventListener("change", onGender);
+      document.removeEventListener(LOOK_SYNC_EVENT, onSync);
       host.remove();
     },
   };
