@@ -504,7 +504,7 @@ try {
   p = await probe();
   check(
     p.walk.pressed === "true" && p.walk.text === "Đứng yên" && p.sent.length === sentBeforeRot,
-    "xoay / đi bộ chỉ đổi bản xem trước, không gửi gì",
+    `xoay / đi bộ chỉ đổi bản xem trước, không gửi gì (đi bộ ${JSON.stringify(p.walk)}; gửi ${p.sent.length} so với ${sentBeforeRot}; tiêu điểm ${p.active})`,
   );
 
   // bàn phím: mũi tên phải đổi ô, Enter bấm mục
