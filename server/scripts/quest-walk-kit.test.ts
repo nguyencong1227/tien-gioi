@@ -425,10 +425,20 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     botKitStats.casts = 0;
     let sent = false;
     const timer = setInterval(() => {
-      if (!sent && roomId && botKitStats.casts > 0) {
-        sent = true;
-        matchMaker.getLocalRoomById(roomId)?.broadcast("limbo", {});
-      }
+      if (sent || !roomId || botKitStats.casts === 0) return;
+      const room: any = matchMaker.getLocalRoomById(roomId);
+      const w = room?.world;
+      const me = w ? [...w.state.players.values()][0] : undefined;
+      if (!me) return;
+      // Chờ ĐIỀU KIỆN của phòng thật, không chỉ mốc "đã bấm chiêu": máy tải thì tới lúc tin tới bot nó có thể đã hạ con thỏ mục tiêu, mẫu "quanh bot" hết thỏ và ca đỏ oan
+      // (chập chờn #2031). Chỉ phát khi CÒN một con thỏ sống trong bán kính lấy mẫu của điểm gục.
+      let tho = false;
+      w.state.monsters.forEach((m: any) => {
+        if (m.kind === "tho" && Math.hypot(m.x - me.x, m.y - me.y) <= DEATH_FOE_RADIUS) tho = true;
+      });
+      if (!tho) return;
+      sent = true;
+      room.broadcast("limbo", {});
     }, 100);
     const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
     let result;
@@ -594,7 +604,10 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     let startCasts = 0;
     let endX = 0;
     let endCasts = 0;
-    const FLEE_OBSERVE_MS = 600; // ngắn: bot Luyện Khí chỉ 176 khí huyết, sói vẫn đuổi và đánh
+    // Cửa sổ quan sát theo ĐIỀU KIỆN, không theo mốc thời gian cố định (chập chờn #2031: máy tải thì bot chưa kịp nhích 20 px trong 600 ms): kết thúc khi bot đã chạy đủ xa
+    // về phía tây (bot Luyện Khí chỉ 176 khí huyết, sói vẫn đuổi và đánh: cửa sổ càng ngắn càng tốt) hoặc hết hạn rộng (lúc đó ca đỏ thật: bot không chạy)
+    const FLEE_MOVED_PX = 40;
+    const FLEE_OBSERVE_MAX_MS = 8000;
     const timer = setInterval(() => {
       const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
       if (!room) return;
@@ -619,7 +632,10 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
           startX = p.x;
           startCasts = botKitStats.casts;
         }
-        if (observeFrom > 0 && Date.now() - observeFrom >= FLEE_OBSERVE_MS) {
+        if (
+          observeFrom > 0 &&
+          (startX - p.x >= FLEE_MOVED_PX || Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
+        ) {
           ended = true;
           endX = p.x;
           endCasts = botKitStats.casts;
