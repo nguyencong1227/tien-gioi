@@ -40,14 +40,36 @@ describe("makeFrames", () => {
     }
   });
 
-  it("n lạ (không phải số) không tiêm mã vào biểu thức: `Number(n)` -> NaN thì xong ở khung đầu, không ném", async () => {
+  it("n lạ (NaN, chuỗi có mã, âm, 0, phân số) KHÔNG tiêm mã và KHÔNG treo: chờ ít nhất một khung rồi xong", async () => {
+    const injected = "1); alert(1";
+    for (const bad of [Number.NaN, injected, -3, 0, 0.4, undefined, null]) {
+      const b = fakeBrowser();
+      const seen: string[] = [];
+      const frames = makeFrames(async (e) => {
+        seen.push(e);
+        return b.evalJs(e);
+      });
+      let done = false;
+      const p = frames(bad as unknown as number).then(() => (done = true));
+      await Promise.resolve();
+      expect(done, `không được xong trước khi có khung: ${String(bad)}`).toBe(false);
+      b.tick(); // MỘT khung là đủ cho n lạ
+      await p;
+      expect(done, `treo với n = ${String(bad)}`).toBe(true);
+      expect(seen[0]).toContain("let k = 1;");
+      expect(seen[0]).not.toContain("alert");
+    }
+  });
+
+  it("n hợp lệ không nguyên được cắt phần thập phân (2,9 -> 2 khung), số lớn giữ nguyên", async () => {
     const seen: string[] = [];
     const frames = makeFrames(async (e) => {
       seen.push(e);
     });
-    await frames("1); alert(1" as unknown as number);
-    expect(seen[0]).toContain("let k = NaN;");
-    expect(seen[0]).not.toContain("alert");
+    await frames(2.9);
+    await frames(60);
+    expect(seen[0]).toContain("let k = 2;");
+    expect(seen[1]).toContain("let k = 60;");
   });
 });
 
