@@ -2,14 +2,14 @@
 
 > Giai đoạn 1 của issue **#2038** [83-D] (mục 83, hướng 2): **chỉ tài liệu**, chưa có dòng dữ liệu `shared/` nào. Khớp khuôn của `docs/QUAI_HOA_THAN_DE_XUAT.md` (chương 5-6, #1466) và `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` (chương 7-8, #1663): đọc cả hai trước. Giai đoạn 2 (dữ liệu) làm theo lát ở mục 7, **một bản đồ mỗi PR**. Khung bản đồ: `docs/COT_TRUYEN.md` mục 11 (PR #2044 — mục này CHƯA có trên `main` khi viết bản 1, tham chiếu theo yêu cầu issue).
 > Nguồn: chỉ bản sao `~/TT/van-kiep-tu-tien-clone` (`site/assets/content-ClG6Ha-i.json`, bản tiếng Việt, KHÔNG `content-zh-*`, không `ten_han`): `/content/enemies/yeu_thu/*.yaml` (lọc `toc: "ho"` / `"xa"`), `/content/world/toc_yeu.yaml` (`toc.ho`, `toc.xa`). **CHƯA nhập dữ liệu** nên CHƯA thêm dòng `docs/NGUON_NOI_DUNG.md` mục 3 (làm lúc giai đoạn 2).
-> **Trạng thái: bản 1.** Mọi SỐ là điểm khởi đầu neo vào quái cùng bậc đã có (mục 2); id là DỰ KIẾN.
+> **Trạng thái: bản 2.** Mọi SỐ là điểm khởi đầu neo vào quái cùng bậc đã có (mục 2); id là DỰ KIẾN. **Bản 2 (17/12): cập nhật mục 6 / mục 1 / câu hỏi 1 theo #2046 đã merge** — quái mượn hình giờ dùng trường dữ liệu `MonsterKind.art = { like, tint? }` (first-class, `monster-art.ts` + `monsterArtViolations`), KHÔNG còn dựng khung tay trong `gen-assets.mjs`; D phụ trách phần này (là dữ liệu, không phải đồ hoạ).
 
 ## 1. Quy ước bậc (khác chương 5-8: hai bản đồ ở bậc THẤP hơn)
 
 - `MONSTER_REALM` (bậc từng quái, `monster-realm.ts`): **Hồ Lâm Hải = Trúc Cơ (2) → Kim Đan (3)** (lẻ tẻ theo độ sâu, như Lang Hoang); **Ma Xà Hoang = Kim Đan (3)** (cả bản đồ một bậc, như U Hồn Điện nhưng thấp hơn).
 - Quy ước giữ như các chương trước: **giữ TÊN, hệ, nét kể của từng loài nguồn; số liệu lấy theo VAI ở bậc của bản đồ** (mục 2), thứ tự "nhỏ ở rìa, già làng ở sâu" thể hiện bằng `minDanger` + hệ số vai. `canh_gioi` nguồn (0-5) chỉ dùng để CHỌN loài vào đúng bậc bản đồ, KHÔNG copy thẳng (nguồn gom cả bầy từ Phàm Nhân tới Hóa Thần trong một tộc).
 - Quái nguồn đánh dấu `dac_tinh: hu_anh` (tinh anh: Vạn Tướng Hồ Vương, Cửu Vĩ Thiên Hồ) KHÔNG nhân đôi với `systems/elite.ts`: chỉ chọn hệ số vai cao hơn (như Hàn Giao Hộ Vệ ở chương 7).
-- **Hình dùng lại (A4 đổi màu):** Hồ = mượn khung `lang` (Hôi Lang, quadruped cán — gần cáo nhất) hoặc `ho` (Hắc Hổ) đổi bảng màu; Xà = mượn khung `mang` (Xích Mãng) / `ran_con` đổi màu. Chi tiết mục 6. **Trùm yêu tộc CHƯA có kind `boss: true` riêng** → giai đoạn 2 cần thêm kind trùm (như `lang_vuong` / `thien_lang_vuong` đã thêm cho Lang Hoang), mượn khung có sẵn đổi màu; xem câu hỏi mở 1.
+- **Hình mượn (`art: { like, tint? }`, #2046 đã merge):** Hồ = mượn khung `lang` (Hôi Lang, quadruped cán — gần cáo nhất) hoặc `ho` (Hắc Hổ) + `tint` đổi màu; Xà = mượn khung `mang` (Xích Mãng) / `ran_con` + `tint`. `like` phải là quái CÓ tranh thật (KHÔNG mượn chuỗi); client tự dựng khung bí danh nên hoạt ảnh chạy như có hình riêng. **Giữ `radius` gần quái mượn** (A dặn). Chi tiết mục 6. **Trùm yêu tộc CHƯA có kind `boss: true` riêng** → giai đoạn 2 thêm kind trùm (như `lang_vuong` / `thien_lang_vuong` cho Lang Hoang), mượn khung có sẵn qua `art`; xem câu hỏi mở 1.
 
 ## 2. Số liệu theo vai (neo quái cùng bậc đã có, `shared/src/game.ts` + `docs/CAN_BANG.md`)
 
@@ -90,12 +90,14 @@ Tên Tiên Giới viết lại từ nguồn (không nhân đôi da/nanh cấp th
 
 `*_tg` là tên DỰ KIẾN (chữ "tg" = tạm ghi, đổi tên đẹp ở giai đoạn 2 theo Từ điển). Hai món "điệp/châu" phẩm 5 là vật phẩm chính của trùm, `sellPrice` thấp hoặc 0 nếu gắn nhiệm vụ. **Sách chiêu:** chưa đề xuất (câu hỏi mở 2) — nếu làm, lấy hệ `hoa`/`moc` (Hồ) và `thuy`/`moc` độc (Xà), rơi từ quái cùng bậc, theo luật `book-drop-realm`.
 
-## 6. Hình dùng lại (A4 đổi màu; D KHÔNG vẽ)
+## 6. Hình mượn qua `art: { like, tint? }` (#2046 đã merge; D ghi dữ liệu, KHÔNG vẽ)
 
-- **Hồ thường:** mượn khung `lang` (Hôi Lang, `mon-lang`) — cán quadruped gần cáo nhất — đổi bảng màu (bạc: Ngân Hồ; trắng-hồng: Nhị Vĩ; đỏ lá phong: Hồng Diệp; v.v.). Mấy con cuối (Ngũ Vĩ / Cửu Vĩ) mượn `ho` (Hắc Hổ) đổi màu vì to hơn. Giống khuôn "một hình sói cho tám loài Lang Hoang" (`gen-assets.mjs` `WOLF_PALETTES`).
-- **Hồ trùm:** mượn khung trùm quadruped có sẵn (`ho`/`lang` cỡ lớn) đổi màu + phụ kiện (chín đuôi vẽ thêm bằng mã), HOẶC A vẽ khung cáo-trùm mới — xem câu hỏi 1.
-- **Xà thường + trùm:** mượn khung `mang` (Xích Mãng) / `ran_con` đổi màu (xanh: Thanh Lân; đen: Ma Xà / Huyền Lân; vàng: Kim Lân). Bách Miếu Xà Vương thêm hiệu ứng "xác cũ" (màu xám tro).
-- Atlas: nếu khung chính chạm trần thì đi gói atlas riêng như Hóa Thần / Luyện Hư-Hợp Thể (mục 6 của hai tài liệu mẫu).
+Cơ chế (first-class, `shared/src/game.ts` `MonsterKind.art` + `shared/src/monster-art.ts` `monsterArtViolations`, nối `npm run check:content`): quái mượn khung của quái `like` (một quái ĐÃ có tranh thật trong atlas, KHÔNG tự mượn — KHÔNG chuỗi mượn), tuỳ chọn nhuộm màu `tint` (0xRRGGBB, nhân màu như `Sprite.setTint`). Client tự dựng khung bí danh `mon-<id>-*` từ khung `mon-<like>-*` lúc khởi động (`client/src/textures.ts`) → hoạt ảnh đi / đánh / bị đánh / gục chạy như quái có hình riêng, KHÔNG cần A vẽ hay đụng `gen-assets.mjs`. **D ghi `art` vào `MonsterKind` mỗi loài giai đoạn 2** (dữ liệu thuần); `radius` giữ gần quái mượn (A dặn, tránh va chạm / tầm đánh lệch).
+
+- **Hồ thường:** `art: { like: "lang", tint: 0x... }` (Hôi Lang — cán quadruped gần cáo nhất); tint bạc (Ngân Hồ), trắng-hồng (Nhị Vĩ), đỏ lá phong (Hồng Diệp), v.v. Mấy con cuối (Ngũ Vĩ / Cửu Vĩ) to hơn → mượn `ho` (Hắc Hổ) + tint.
+- **Hồ trùm:** kind trùm mới (`boss: true`) mượn khung trùm quadruped có sẵn (`ho` / `lang` cỡ lớn) qua `art` + tint; chín đuôi là nét kể (KHÔNG cần vẽ thêm nếu mượn khung `ho`). Cách khác: A vẽ khung cáo-trùm riêng — xem câu hỏi 1.
+- **Xà thường + trùm:** mượn `mang` (Xích Mãng) / `ran_con` + tint (xanh: Thanh Lân; đen: Ma Xà / Huyền Lân; vàng: Kim Lân). Bách Miếu Xà Vương tint xám tro cho nét "xác cũ".
+- Nếu khung `like` nào đó chạm trần atlas thì mới xét gói atlas riêng (hiện mượn khung có sẵn là đủ, KHÔNG đụng `gen-assets.mjs`).
 
 ## 7. Checklist giai đoạn 2 (một bản đồ mỗi PR; PR nhỏ)
 
@@ -107,7 +109,7 @@ Tên Tiên Giới viết lại từ nguồn (không nhân đôi da/nanh cấp th
 
 ## 8. Câu hỏi mở (không chặn; mặc định đã chọn)
 
-1. **Kind trùm yêu tộc:** Hồ/Xà CHƯA có quái `boss: true` cùng dáng. Mặc định: thêm kind trùm mới (như `lang_vuong`/`thien_lang_vuong`), mượn khung `ho`/`mang` đổi màu + vẽ phụ kiện bằng mã (A4). Cách khác: A vẽ khung cáo-trùm / rắn-trùm mới. **Cần A chốt trước lát A.**
+1. **Kind trùm yêu tộc:** Hồ/Xà CHƯA có quái `boss: true` cùng dáng. Mặc định: thêm kind trùm mới (như `lang_vuong`/`thien_lang_vuong`), mượn khung `ho`/`mang` qua `art: { like, tint? }` (#2046) — KHÔNG cần A vẽ, D ghi dữ liệu. Cách khác: A vẽ khung cáo-trùm / rắn-trùm riêng. **Cần A chốt trước lát A.**
 2. **Sách chiêu yêu tộc:** mặc định KHÔNG làm đợt 1 (giảm khối lượng `skill-kit`/`skills-dps`/icon). Nếu làm: 2-3 sách hệ `hoa`/`moc` (Hồ), `thuy`/`moc`-độc (Xà), rơi từ quái cùng bậc, đổi tên riêng trung tính.
 3. **Tên vật phẩm `*_tg`:** chỉ là placeholder; người dùng / A muốn tên khác thì sửa trước lát A.
 4. **Bậc Hồ Lâm Hải trải hai cảnh giới (Trúc Cơ→Kim Đan):** mặc định giữ (như Lang Hoang trải Phàm→Hóa Thần thu gọn); nếu A muốn gọn một bậc thì bỏ con Trúc Cơ sơ hoặc kéo Ma Xà Hoang xuống Trúc Cơ hậu.
