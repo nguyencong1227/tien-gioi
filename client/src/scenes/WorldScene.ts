@@ -171,6 +171,7 @@ import {
   type RebirthMsg,
   type RebirthChoice,
   DUNGEON_MSG,
+  TOWER_MSG,
   DUNGEON_FALL_EXIT_MS,
   LINH_HU_MAP_ID,
   type DungeonFallenMsg,
@@ -245,6 +246,7 @@ import {
   isMockDungeonEnabled,
   MOCK_DUNGEON_SAMPLES,
 } from "../dungeon";
+import { towerFallenDeathText } from "../tower";
 import { MOCK_SESSION_ID } from "../mock-map";
 import { respawnDeathText } from "../death-text";
 import { dropSourceIn, hopLabel, nextHop, questGoal, type NavHop } from "../quest-nav";
@@ -900,6 +902,9 @@ export class WorldScene extends Phaser.Scene {
           this.room.send(DUNGEON_MSG.leave, {});
         }
       },
+      // Vô Nhai Uyên (T5): chỉ đội trưởng thấy nút Lên tầng kế (máy chủ kiểm lại); rời tháp dùng `towerLeave` (cùng đường rời bí cảnh ở máy chủ)
+      onTowerNext: () => !this.isReconnecting && this.room.send(TOWER_MSG.next, {}),
+      onTowerLeave: () => !this.isReconnecting && this.room.send(TOWER_MSG.leave, {}),
       onDuelChallenge: (name) =>
         !this.isReconnecting && this.room.send(DUEL_MSG.challenge, { name }),
       onDuelAccept: (from) => !this.isReconnecting && this.room.send(DUEL_MSG.accept, { from }),
@@ -2901,6 +2906,8 @@ export class WorldScene extends Phaser.Scene {
     reg(DUNGEON_MSG.invite, (m: DungeonInviteMsg) => ui.onDungeonInvite(m));
     reg(DUNGEON_MSG.state, (m: DungeonStateMsg) => ui.onDungeonState(m));
     reg(DUNGEON_MSG.end, (m: DungeonEndMsg) => ui.onDungeonEnd(m));
+    // Vô Nhai Uyên (T5, #2056): `towerState` mỗi giây; `ui.onTowerState` tự làm sạch (tin sai kiểu bị bỏ, giữ bản trước)
+    reg(TOWER_MSG.state, (m: unknown) => ui.onTowerState(m));
     reg(DUNGEON_MSG.fallen, (m: DungeonFallenMsg) => {
       const exitMs = Math.max(
         1000,
@@ -3908,7 +3915,9 @@ export class WorldScene extends Phaser.Scene {
           const remSec = Math.max(1, Math.ceil((this.dungeonFallUntil - this.time.now) / 1000));
           ui.death(
             remSec,
-            dungeonFallenDeathText(remSec, ui.getDungeonRewardsLeft()),
+            ui.isTowerActive()
+              ? towerFallenDeathText(remSec, ui.getDungeonRewardsLeft())
+              : dungeonFallenDeathText(remSec, ui.getDungeonRewardsLeft()),
             dungeonFallenSubText(),
           );
         } else {
