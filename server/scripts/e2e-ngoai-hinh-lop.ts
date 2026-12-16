@@ -220,6 +220,11 @@ async function main() {
     }
     ok("đi phải: hàng `walk-right`, không lật");
     await whenEnt(`s.anim.includes("|idle-")`, "dừng thì về đứng yên", 8000);
+    // Lấy mẫu MỖI KHUNG (trong trang, sau bước cập nhật của Phaser) từ trước đòn đánh ĐẦU TIÊN: hàng `slash` chưa ghép ở khung đó (bước `keep`), người chơi KHÔNG được nhảy về
+    // bản dựng sẵn giữa đòn (thiết kế mục 7); đột biến `keep` -> `fallback` làm một khung có `me-slash-*` trong atlas.
+    await ev(
+      `(() => { const sc = window.__scene; window.__shownLog = []; const tick = () => { const e = sc.players.get(sc.room.sessionId); window.__shownLog.push(!!e && e.avatarShown === true && e.sprite.texture.key.startsWith("avatar-page-")); window.__shownRaf = requestAnimationFrame(tick); }; tick(); return 1; })()`,
+    );
     await key("keyDown", "j", "KeyJ", 74);
     try {
       await whenEnt(`s.anim.includes("|slash-")`, "đánh phát hàng slash");
@@ -233,6 +238,15 @@ async function main() {
       8000,
     );
     ok("hết đòn: về `idle`, vẫn hiện bằng hình ghép");
+    const shownLog = (await ev(
+      `(() => { cancelAnimationFrame(window.__shownRaf); return window.__shownLog; })()`,
+    )) as boolean[];
+    must(shownLog.length > 5, `đã lấy mẫu nhiều khung (${shownLog.length})`);
+    must(
+      shownLog.every(Boolean),
+      `đánh lần đầu: KHÔNG khung nào nhảy về bản dựng sẵn (${shownLog.filter((x) => !x).length}/${shownLog.length} khung sai)`,
+    );
+    ok(`đòn đầu tiên (hàng chưa ghép): giữ hình ghép ở cả ${shownLog.length} khung lấy mẫu`);
 
     // người thứ hai (qua colyseus.js) mặc pháp bào khác: khoá ngoại hình KHÁC, cùng hiện bằng hàng ghép
     const roomId = (await ev(`window.__scene.room.roomId`)) as string;
@@ -266,8 +280,24 @@ async function main() {
       );
       ok("người khác: cũng hàng ghép, khoá ngoại hình khác (pháp bào khác màu)");
       await screenshot("A-hai-nguoi");
-    } finally {
+      // người 2 rời: thực thể bị gỡ và các hàng họ giữ được THẢ (rút khỏi bộ nhớ đệm khi cắt tỉa; hàng còn người giữ thì không bị rút)
+      const look2 = ((await ev(ent(room2.sessionId))) as { look: string }).look;
       room2.leave();
+      await T.waitFor(
+        `!window.__scene.players.has(${JSON.stringify(room2.sessionId)})`,
+        "người 2 rời: thực thể bị gỡ",
+      );
+      const evicted = (await ev(
+        `(() => { const sc = window.__scene; return sc.avatar.controller.cache.trim(sc.time.now + 1e7, 1000).evicted.filter((k) => k.startsWith(${JSON.stringify(look2)})).length; })()`,
+      )) as number;
+      must(evicted > 0, "người 2 rời: hàng của họ được thả (cắt tỉa rút được)");
+      ok(`người rời: thả ${evicted} hàng đã giữ`);
+    } finally {
+      try {
+        room2.leave();
+      } catch {
+        /* đã rời */
+      }
     }
 
     // đổi ngoại hình (chỉ đổi `look`, trang bị giữ nguyên): khoá ngoại hình đổi theo, người chơi VẪN hiện bằng hàng ghép (không rơi về bản dựng sẵn)
