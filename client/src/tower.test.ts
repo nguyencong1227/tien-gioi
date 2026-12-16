@@ -174,6 +174,15 @@ describe("readTowerState (bộ đọc không tin)", () => {
       expect(readTowerState({ ...msg(), members })?.members).toEqual([]);
   });
 
+  it("mảng mang thuộc tính riêng cũng không phải tin hợp lệ (cả mục đội viên)", () => {
+    expect(readTowerState(Object.assign([], msg()))).toBeUndefined();
+    const r = readTowerState({
+      ...msg(),
+      members: [Object.assign([], { name: "Ẩn", alive: true }), { name: "A", alive: true }],
+    });
+    expect(r?.members).toEqual([{ name: "A", alive: true }]);
+  });
+
   it("thuộc tính thừa kế không được coi là trường của tin (object kế thừa)", () => {
     const proto = msg();
     const child = Object.create(proto) as Record<string, unknown>;
@@ -223,6 +232,16 @@ describe("towerHudView", () => {
     );
   });
 
+  it("tên hệ tiếng Việt đúng từng hệ", () => {
+    expect(TOWER_ELEMENT_NAMES).toEqual({
+      kim: "Kim",
+      moc: "Mộc",
+      thuy: "Thủy",
+      hoa: "Hỏa",
+      tho: "Thổ",
+    });
+  });
+
   it("tên hệ đủ cho mọi hệ", () => {
     for (const element of TOWER_ELEMENTS) {
       expect(TOWER_ELEMENT_NAMES[element]).toBeTruthy();
@@ -238,6 +257,15 @@ describe("towerHudView", () => {
     expect(towerHudView(msg({ goalLeft: 1, goalTotal: 3 })).goalPct).toBe(67);
     expect(towerHudView(msg({ goalLeft: 0, goalTotal: 0 })).goalPct).toBe(0);
     expect(towerHudView(msg({ goalLeft: 0, goalTotal: 0, phase: "cleared" })).goalPct).toBe(100);
+  });
+
+  it("pha cleared luôn đầy thanh, kể cả khi goalLeft còn lệch; tiến độ luôn trong 0..100", () => {
+    const v = towerHudView(msg({ phase: "cleared", goalLeft: 2, goalTotal: 5 }));
+    expect(v.goalPct).toBe(100);
+    expect(v.goalText).toBe("Đã hạ đủ mục tiêu");
+    // bản dựng tay lệch (goalLeft âm) vẫn không vượt 100 %; goalLeft > tổng không âm
+    expect(towerHudView(msg({ goalLeft: -3, goalTotal: 5 })).goalPct).toBe(100);
+    expect(towerHudView(msg({ goalLeft: 9, goalTotal: 5 })).goalPct).toBe(0);
   });
 
   it("qua tầng: báo đã hạ đủ, thanh đầy; nút Lên tầng kế chỉ khi máy chủ cho (canNext)", () => {
