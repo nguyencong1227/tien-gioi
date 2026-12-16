@@ -424,19 +424,27 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     // Khi bot đã săn đủ lâu để bấm chiêu (đang trong vòng săn, đã có mẫu) thì giả tin gục
     botKitStats.casts = 0;
     let sent = false;
+    // MỎ NEO: khi bot đã săn (đã bấm chiêu) thì đặt cạnh bot MỘT con thỏ BẤT TỬ (khí huyết cực lớn), đợi cho tin trạng thái tới bot, rồi mới phát `limbo`: máy tải thì giữa lúc phát và lúc
+    // tin tới bot, bot có thể đã hạ con thỏ mục tiêu thường, mẫu "quanh bot" hết thỏ và ca đỏ oan (chập chờn #2031; chỉ chờ "còn thỏ sống lúc phát" vẫn còn kẽ hở đó: đo 1 / 8 dưới tải CPU)
+    let anchorId = "";
+    let anchorAt = 0;
+    const ANCHOR_SETTLE_MS = 1200;
     const timer = setInterval(() => {
       if (sent || !roomId || botKitStats.casts === 0) return;
       const room: any = matchMaker.getLocalRoomById(roomId);
       const w = room?.world;
       const me = w ? [...w.state.players.values()][0] : undefined;
       if (!me) return;
-      // Chờ ĐIỀU KIỆN của phòng thật, không chỉ mốc "đã bấm chiêu": máy tải thì tới lúc tin tới bot nó có thể đã hạ con thỏ mục tiêu, mẫu "quanh bot" hết thỏ và ca đỏ oan
-      // (chập chờn #2031). Chỉ phát khi CÒN một con thỏ sống trong bán kính lấy mẫu của điểm gục.
-      let tho = false;
-      w.state.monsters.forEach((m: any) => {
-        if (m.kind === "tho" && Math.hypot(m.x - me.x, m.y - me.y) <= DEATH_FOE_RADIUS) tho = true;
-      });
-      if (!tho) return;
+      if (anchorAt === 0) {
+        const a = addMonster(w, "tho", me.x + 40, me.y);
+        a.m.hp = a.m.maxHp = 1e9;
+        anchorId = a.id;
+        anchorAt = Date.now();
+        return;
+      }
+      if (Date.now() - anchorAt < ANCHOR_SETTLE_MS) return;
+      const anchor = w.state.monsters.get(anchorId);
+      if (!anchor || Math.hypot(anchor.x - me.x, anchor.y - me.y) > DEATH_FOE_RADIUS) return;
       sent = true;
       room.broadcast("limbo", {});
     }, 100);
