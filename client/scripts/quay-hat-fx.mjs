@@ -1,7 +1,7 @@
 /* global console, setTimeout */
 /**
  * Chụp bảng so sánh KHUNG HẠT trong Chrome thật (#1829, mẫu M2; A yêu cầu ở #1894: kết luận lọc NEAREST bằng hình trong game ở DPR 1 và 2, hạt xoay + thu nhỏ).
- * Không cần server (`?duel=mock&debug=1`, phục vụ `client/dist` tĩnh). Mỗi DPR chụp HAI bản: `goc` (không tham số) và `tulam` (`?fx=tulam`: bốn khung `dot` / `spark` / `ring` /
+ * Không cần server (`?duel=mock&debug=1`, phục vụ `client/dist` tĩnh). Mỗi DPR chụp HAI bản: `goc` (`?fx=goc`, bản cũ; mặc định từ mục 81 đã là tự làm) và `tulam` (`?fx=tulam`: bốn khung `dot` / `spark` / `ring` /
  * `ember` nét cứng; `petal` + `smoke` giữ bản mềm). Không bản nào đổi bộ lọc texture (kịch bản kiểm điều đó): lần chụp đầu (06/12) có thêm bản ép NEAREST ở DPR 1, `ring` vỡ
  * nét đứt khi thu nhỏ nên A chốt bỏ (#1894).
  * Trong trang dựng một BẢNG ảnh của chính texture `fx-atlas`: mỗi hàng một khung, mỗi cột một nấc thu nhỏ từ 0,85 về 0,08 (các nấc mà hạt đi qua khi `scale.end = 0`),
@@ -27,6 +27,12 @@ const argOf = (name, dflt) => {
 };
 const OUT = argOf("--out", "");
 if (!OUT) throw new Error("Thiếu --out <thư mục>");
+/** Cỡ màn hình giả lập (`--size 360x640` = điện thoại, mặc định 1280x720); dưới 600 px rộng thì bật chế độ di động. */
+const SIZE = (() => {
+  const m = /^(\d{2,4})x(\d{2,4})$/.exec(argOf("--size", "1280x720"));
+  if (!m) throw new Error("--size phải có dạng 1280x720");
+  return { w: Number(m[1]), h: Number(m[2]) };
+})();
 if (!fs.existsSync(path.join(DIST, "index.html")))
   throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
 fs.mkdirSync(OUT, { recursive: true });
@@ -71,7 +77,7 @@ for (const sig of ["SIGINT", "SIGTERM"])
   });
 
 const VARIANTS = [
-  { name: "goc", query: "" },
+  { name: "goc", query: "&fx=goc" }, // MẶC ĐỊNH đã là `tulam` (mục 81, #2023): bản cũ phải tường minh
   { name: "tulam", query: "&fx=tulam" },
 ];
 let failed = 0;
@@ -135,10 +141,10 @@ try {
 
   for (const dpr of [1, 2]) {
     await send("Emulation.setDeviceMetricsOverride", {
-      width: 1280,
-      height: 720,
+      width: SIZE.w,
+      height: SIZE.h,
       deviceScaleFactor: dpr,
-      mobile: false,
+      mobile: SIZE.w < 600,
     });
     for (const v of VARIANTS) {
       await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1${v.query}` });

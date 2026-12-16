@@ -69,6 +69,7 @@ Hình thật chỉ đổi sau khi người dùng tick ở trang duyệt. Với m
 
 - đề nghị tham số URL `?fx=tulam` (đọc một lần lúc dựng cảnh, cùng kiểu với `?perf=1`); không lưu vào hồ sơ, không hiện trong cài đặt;
 - ảnh trước / sau chụp bằng Chrome thật với và không có tham số; khi người dùng tick thì một PR nhỏ đổi mặc định và gỡ nhánh cũ.
+- **Trạng thái (16/12/2026, QUYET_DINH_M3 mục 81, issue #2023): ĐÃ ĐỔI MẶC ĐỊNH sang `tulam` (BẬT)** vì người dùng duyệt toàn bộ đồ hoạ tự làm (HAT-01, KK-01 và các mẫu hiệu ứng đi sau công tắc); `?fx=goc` quay về hiệu ứng cũ (so sánh / lùi lại). Nhánh `goc` và `fx-variant.ts` CHƯA gỡ: chờ bản chạy thật chạy ổn vài ngày rồi một PR riêng gỡ. Kịch bản chụp `quay-*.mjs` nay chụp bản `goc` bằng `&fx=goc` tường minh. Đo hiệu năng A / B: `TG_PERF_EXTRA=fx=goc node client/scripts/measure-mobile-perf.mjs --only <id>` (số đo ở PR #2023).
 
 A muốn cách khác (bậc chất lượng mới, hay giữ ở nhánh tới khi tick) thì báo trước M2.
 

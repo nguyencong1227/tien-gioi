@@ -12,6 +12,7 @@
  * Chạy:
  *   npm run perf:mobile
  *   node client/scripts/measure-mobile-perf.mjs [--quick] [--tier low|mid|high] [--cpu 1|4|6] [--only id1,id2]
+ *   TG_PERF_EXTRA=fx=goc node client/scripts/measure-mobile-perf.mjs --only combat-low-4x   (nối tham số URL vào mọi kịch bản: đo A / B)
  */
 
 import http from "node:http";
@@ -410,7 +411,11 @@ try {
   if (!versionData) throw new Error("Chrome headless không khởi động kịp sau 30 giây.");
 
   for (const sc of scenariosToRun) {
-    const targetUrl = `http://127.0.0.1:${HTTP_PORT}/?${sc.query}`;
+    // `TG_PERF_EXTRA` (vd `fx=goc`): nối thêm tham số URL vào MỌI kịch bản để đo A / B cùng một bản dựng (issue #2023: hiệu ứng tự làm mặc định BẬT, đo lại với `fx=goc`)
+    const extraQuery = process.env.TG_PERF_EXTRA
+      ? `&${process.env.TG_PERF_EXTRA.replace(/^[?&]/, "")}`
+      : "";
+    const targetUrl = `http://127.0.0.1:${HTTP_PORT}/?${sc.query}${extraQuery}`;
     console.log(
       `\n>>> Đo kịch bản: ${sc.name} | Bậc: ${sc.tier.toUpperCase()} | CPU: ${sc.cpuRate}x...`,
     );

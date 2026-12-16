@@ -3,7 +3,7 @@
  * Chụp CÔNG THỨC HẠT đang phát trong Chrome thật (#1829, mẫu M4): `hit-spark`, `hit-crit`, `cast-slash-fire` phát bằng ĐÚNG `fx.play` của game, mỗi công thức bốn bản
  * lệch nhau theo đồng hồ của cảnh (`sc.time.delayedCall`) để một ảnh cho thấy hạt ở tuổi ~40 / 100 / 180 / 260 ms, rồi tạm dừng cảnh cho đứng hình. Khối trái trên nền
  * tối, khối phải trên nền đất thật. `Math.random` trong trang được gieo hạt cố định để hai lần chụp so được với nhau.
- * Mỗi lượt chụp hai bản: `goc` (không tham số) và `tulam` (`?fx=tulam`). Muốn so "khung nét cứng + công thức GỐC" với "khung nét cứng + công thức tự làm" thì build
+ * Mỗi lượt chụp hai bản: `goc` (`?fx=goc`, bản cũ; mặc định từ mục 81 đã là tự làm) và `tulam` (`?fx=tulam`). Muốn so "khung nét cứng + công thức GỐC" với "khung nét cứng + công thức tự làm" thì build
  * `main` vào một thư mục khác rồi chạy kịch bản hai lần với `--dist` / `--ten` khác nhau (kịch bản không thêm cờ nào vào game).
  *
  * Chạy: npm run build -w client && node client/scripts/quay-cong-thuc.mjs --out <thư mục> [--dist <client/dist khác>] [--ten <hậu tố tên tệp>]
@@ -75,7 +75,7 @@ for (const sig of ["SIGINT", "SIGTERM"])
   });
 
 const VARIANTS = [
-  { name: "goc", query: "" },
+  { name: "goc", query: "&fx=goc" }, // MẶC ĐỊNH đã là `tulam` (mục 81, #2023): bản cũ phải tường minh
   { name: "tulam", query: "&fx=tulam" },
 ];
 let failed = 0;
