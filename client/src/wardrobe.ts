@@ -4,15 +4,14 @@
 import {
   ACHIEVEMENT_BY_ID,
   COSMETICS,
-  COSMETIC_ID_RE,
   COSMETIC_SLOT_NAMES,
   DYE_COLOR_COUNT,
   MONSTER_BY_ID,
   QUEST_BY_ID,
-  WARDROBE_MAX,
   cosmeticAvailable,
   cosmeticFitsGender,
   encodeLook,
+  parseWardrobeMsg,
   sanitizeLook,
   type CosmeticDef,
   type CosmeticSlot,
@@ -47,32 +46,17 @@ export interface WardrobeState {
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
 
-function field(raw: unknown, key: string): unknown {
-  return raw !== null && typeof raw === "object" && !Array.isArray(raw) && hasOwn(raw, key)
-    ? (raw as Record<string, unknown>)[key]
-    : undefined;
-}
-
 /**
- * Đọc tin `wardrobe` (`WardrobeMsg`, KHÔNG TIN): `owned` phải là mảng (không phải thì bỏ cả tin), giữ id đúng văn phạm `COSMETIC_ID_RE`, bỏ trùng, cắt ở `WARDROBE_MAX`; `salonFree` chỉ đúng khi đúng
- * là `true`; `salonFee` số nguyên kẹp 0..`WARDROBE_FEE_MAX` (thiếu / rác = 0). Id không có trong bảng của client KHÔNG bị bỏ ở đây (máy chủ có thể mới hơn); chỉ lúc dựng danh sách mới bỏ qua.
+ * Đọc tin `wardrobe` (`WardrobeMsg`, KHÔNG TIN) bằng CHÍNH bộ đọc của `shared/` (`parseWardrobeMsg`: `owned` phải là mảng, id đúng `COSMETIC_ID_RE`, bỏ trùng, cắt `WARDROBE_MAX`, `salonFree` chỉ đúng khi
+ * `true`, `salonFee` thiếu / rác = `LOOK_SALON_FEE`) rồi bọc `owned` thành `Set` và kẹp phí tối đa `WARDROBE_FEE_MAX`. Id không có trong bảng của client KHÔNG bị bỏ ở đây (máy chủ có thể mới hơn).
  */
 export function readWardrobe(raw: unknown): WardrobeState | undefined {
-  const list = field(raw, "owned");
-  if (!Array.isArray(list)) return undefined;
-  const owned = new Set<string>();
-  for (const id of list) {
-    if (owned.size >= WARDROBE_MAX) break;
-    if (typeof id === "string" && COSMETIC_ID_RE.test(id)) owned.add(id);
-  }
-  const fee = field(raw, "salonFee");
+  const msg = parseWardrobeMsg(raw);
+  if (!msg) return undefined;
   return {
-    owned,
-    salonFree: field(raw, "salonFree") === true,
-    salonFee:
-      typeof fee === "number" && Number.isFinite(fee)
-        ? Math.max(0, Math.min(WARDROBE_FEE_MAX, Math.floor(fee)))
-        : 0,
+    owned: new Set(msg.owned),
+    salonFree: msg.salonFree,
+    salonFee: Math.min(msg.salonFee, WARDROBE_FEE_MAX),
   };
 }
 

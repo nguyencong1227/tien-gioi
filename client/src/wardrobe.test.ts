@@ -5,12 +5,14 @@ import {
   COSMETIC_SLOT_NAMES,
   DYE_COLOR_COUNT,
   LOOK_MODE_KEYS,
+  LOOK_SALON_FEE,
   MONSTERS,
   QUEST_BY_ID,
   WARDROBE_MAX,
   decodeLook,
   defaultLook,
   encodeLook,
+  parseWardrobeMsg,
   type CosmeticDef,
   type CosmeticSource,
   type Gender,
@@ -110,15 +112,24 @@ describe("readWardrobe (tin wardrobe không tin)", () => {
     expect(readWardrobe({ owned })!.owned.size).toBe(WARDROBE_MAX);
   });
 
-  it("salonFree chỉ đúng khi đúng là true; salonFee kẹp 0..WARDROBE_FEE_MAX, làm tròn xuống, rác = 0", () => {
+  it("salonFree chỉ đúng khi đúng là true; phí không hợp lệ (thiếu / rác / âm / số lẻ) = LOOK_SALON_FEE như bộ đọc của shared; phí hợp lệ giữ, kẹp trần WARDROBE_FEE_MAX", () => {
     for (const v of ["true", 1, "yes", {}, null, undefined, 0])
       expect(readWardrobe({ owned: [], salonFree: v })!.salonFree).toBe(false);
     const fee = (v: unknown) => readWardrobe({ owned: [], salonFee: v })!.salonFee;
-    expect(fee(250.9)).toBe(250);
-    expect(fee(-5)).toBe(0);
+    expect(fee(250)).toBe(250);
+    expect(fee(0)).toBe(0);
     expect(fee(1e12)).toBe(WARDROBE_FEE_MAX);
-    for (const v of [Number.NaN, Infinity, "200", null, undefined, {}])
-      expect(fee(v), String(v)).toBe(0);
+    for (const v of [250.9, -5, Number.NaN, Infinity, "200", null, undefined, {}])
+      expect(fee(v), String(v)).toBe(LOOK_SALON_FEE);
+  });
+
+  it("đi qua CHÍNH parseWardrobeMsg của shared: cùng kết quả cho cùng tin (owned, salonFree)", () => {
+    const raw = { owned: ["o_shop", "o_shop", "A", 5, "h_shop"], salonFree: true, salonFee: 150 };
+    const msg = parseWardrobeMsg(raw)!;
+    const w = readWardrobe(raw)!;
+    expect([...w.owned]).toEqual(msg.owned);
+    expect(w.salonFree).toBe(msg.salonFree);
+    expect(w.salonFee).toBe(msg.salonFee);
   });
 
   it("mảng mang thuộc tính riêng `owned` cũng không phải tin hợp lệ", () => {
