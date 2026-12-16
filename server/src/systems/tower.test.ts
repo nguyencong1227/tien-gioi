@@ -18,6 +18,7 @@ import {
   TOWER_RUN_ID,
   getMap,
   INVENTORY_SLOTS,
+  QUESTS,
   towerFloorOf,
   type TowerRole,
 } from "@tien-gioi/shared";
@@ -988,6 +989,18 @@ describe("thưởng tầng (payTowerFloorReward)", () => {
     payTowerFloorReward(q.w, LEADER, 1);
     expect(q.w.state.loot.size).toBe(loot0 + 1);
     expect([...q.w.state.loot.values()].some((l) => l.owner === LEADER)).toBe(true);
+  });
+
+  it("vật phẩm thưởng vào túi thì làm mới tiến độ nhiệm vụ thu thập (bước phụ thuộc túi đồ)", () => {
+    const q = QUESTS.find((x) => x.steps[0]?.kind === "collect")!;
+    const step = q.steps[0] as { kind: "collect"; itemId: string; count: number };
+    const r = room();
+    r.a.c.quests.active = [{ id: q.id, step: 0, count: 0 }];
+    reward.items = [{ itemId: step.itemId, qty: step.count, chance: 1 }];
+    const before = r.t.quests.length;
+    payTowerFloorReward(r.w, LEADER, 1);
+    expect(r.a.c.quests.active[0].step).toBe(1); // thu thập đủ -> sang bước kế
+    expect(r.t.quests.length).toBeGreaterThan(before);
   });
 
   it("người không còn trong phòng hoặc tầng lạ: không trao, không ném", () => {

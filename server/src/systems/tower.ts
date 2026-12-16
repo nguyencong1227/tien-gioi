@@ -564,7 +564,7 @@ export function payTowerFloorReward(
 ): { coin: number; items: { itemId: string; qty: number }[] } | undefined {
   const f = towerFloorOf(floor);
   const p = w.state.players.get(sid);
-  if (!f || !p || !w.ctrl.has(sid)) return undefined;
+  if (!f || !p) return undefined;
   const reward = TOWER_REWARD[f.band][f.kind];
   const coin = Math.max(0, changeCoin(w, sid, reward.coin));
   const items: { itemId: string; qty: number }[] = [];
