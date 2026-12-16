@@ -275,8 +275,8 @@
       "files": [
         {
           "path": "map-am_suong/tileset_world.png",
-          "bytes": 19597,
-          "sha256": "ba4f437130d7e77c5b65c1528e8d2441ddeea417e285610106e5d4fd4203aa56"
+          "bytes": 19572,
+          "sha256": "25ef7decc26d172c0e410643ae17d73d5f14fbd616d0b556afb74c0126b7433a"
         },
         {
           "path": "map-am_suong/visual.json",
@@ -284,7 +284,7 @@
           "sha256": "5ba1cb52022615b3fba01814c3076f8cb498256b27c7142711ba4d6af5032465"
         }
       ],
-      "bytes": 145493
+      "bytes": 145468
     },
     {
       "id": "map:hac_phong",
@@ -293,8 +293,8 @@
       "files": [
         {
           "path": "map-hac_phong/tileset_world.png",
-          "bytes": 19594,
-          "sha256": "402d57d3d6ae62c81130c0728c1dcb157d254f04c6c71de98812824c649a0a64"
+          "bytes": 19577,
+          "sha256": "4b99b34d4b79afdce72744271c65e82b47972c4ffae354e01b8ec58535ad3601"
         },
         {
           "path": "map-hac_phong/visual.json",
@@ -302,7 +302,7 @@
           "sha256": "215fdc7a6866a11e259a07da16654479c5bb0de195ce92d27b138ff961ecbb0a"
         }
       ],
-      "bytes": 129617
+      "bytes": 129600
     },
     {
       "id": "map:han_van",
@@ -311,8 +311,8 @@
       "files": [
         {
           "path": "map-han_van/tileset_world.png",
-          "bytes": 19237,
-          "sha256": "57d0265be89d267acc4f4d520ecc03299eb9a7a149aa417119f59b7e8672a9ed"
+          "bytes": 19057,
+          "sha256": "62483476a35a6646eed4a5c82041255fa942e7058ca6da115d38197b10ab198b"
         },
         {
           "path": "map-han_van/visual.json",
@@ -320,7 +320,7 @@
           "sha256": "d1975aec884f726b18b1ad6fd4e8f858eb612073bfb24e88f9539531908892dd"
         }
       ],
-      "bytes": 165291
+      "bytes": 165111
     },
     {
       "id": "map:kiem_trach",
@@ -329,8 +329,8 @@
       "files": [
         {
           "path": "map-kiem_trach/tileset_world.png",
-          "bytes": 19057,
-          "sha256": "fc23e39cb49d9c7aac9ff0c39dde9e29c44c99fde827d0510455a516269add3e"
+          "bytes": 19006,
+          "sha256": "5fbe6ccd5a1435a4efa2ca1efb2b61e72345f2bdafa2251cc8ccdc8fe51bdde8"
         },
         {
           "path": "map-kiem_trach/visual.json",
@@ -338,7 +338,7 @@
           "sha256": "62804ad774d35f897e3eded4901822e4a2ddfd5824387984b7bc2d1e54e10128"
         }
       ],
-      "bytes": 148645
+      "bytes": 148594
     },
     {
       "id": "map:lac_ha",
@@ -347,8 +347,8 @@
       "files": [
         {
           "path": "map-lac_ha/tileset_world.png",
-          "bytes": 19543,
-          "sha256": "3c2c272d7bfc1c8c498c2b028d5bc2cb6679994eb6677ea6f0b602c6d9178acf"
+          "bytes": 19590,
+          "sha256": "872b1707e7ed85e31c195bf06f88eb200d86fd51457d91a3d32b4ed28eb3d183"
         },
         {
           "path": "map-lac_ha/visual.json",
@@ -356,7 +356,7 @@
           "sha256": "215e64a7c48bd21dc59513f1fe190cc54d033c188aee9d1cb2bafcfccc04adca"
         }
       ],
-      "bytes": 101949
+      "bytes": 101996
     },
     {
       "id": "map:lang_hoang",
@@ -365,8 +365,8 @@
       "files": [
         {
           "path": "map-lang_hoang/tileset_world.png",
-          "bytes": 19473,
-          "sha256": "dc561eaba99b852498af2a5d590e83e3b20f14f26d0f0ca9bf78ed3fb098abea"
+          "bytes": 19489,
+          "sha256": "7ef40a103c933eea19fadbe5c14475603d7c068477efba8238789fd034c636f2"
         },
         {
           "path": "map-lang_hoang/visual.json",
@@ -374,7 +374,7 @@
           "sha256": "d74dcb175ede6cc8791da76aafc70ab788b04e04346d00bbdfee515dca92fd57"
         }
       ],
-      "bytes": 145736
+      "bytes": 145752
     },
     {
       "id": "map:thien_mon_ha",
@@ -383,8 +383,8 @@
       "files": [
         {
           "path": "map-thien_mon_ha/tileset_world.png",
-          "bytes": 19089,
-          "sha256": "ca1de7f685e760ba82823bcde0ecfa53aae5cec028437bc949e011ea11bb82a0"
+          "bytes": 18954,
+          "sha256": "e1680ac084f4cbe3e65018eb03ba30a5296db8fdf60745def4ad7159aba3176f"
         },
         {
           "path": "map-thien_mon_ha/visual.json",
@@ -392,7 +392,7 @@
           "sha256": "b1966996e8a3b8fd14c1851ddc69728e759a3702bae49b89efffa9c345d9ac20"
         }
       ],
-      "bytes": 144414
+      "bytes": 144279
     },
     {
       "id": "map:trieu_khu",
@@ -401,8 +401,8 @@
       "files": [
         {
           "path": "map-trieu_khu/tileset_world.png",
-          "bytes": 19502,
-          "sha256": "5505b521e701628d2e5b53cca3e580cc76960da5879671a7db324b67fea2f905"
+          "bytes": 19496,
+          "sha256": "2625546c256280acc4b195ece2b7d5e3c94eedb2594da31241a4f77e0d2ed590"
         },
         {
           "path": "map-trieu_khu/visual.json",
@@ -410,7 +410,7 @@
           "sha256": "3507825499d6ee14ac7ca4e0fbf8d0213971560818df7391b744ca04c427c10c"
         }
       ],
-      "bytes": 146243
+      "bytes": 146237
     },
     {
       "id": "map:u_hon_dien",
@@ -419,8 +419,8 @@
       "files": [
         {
           "path": "map-u_hon_dien/tileset_world.png",
-          "bytes": 19351,
-          "sha256": "3470a8efd6b578e434ea68e229c5d78e974c0742e9602b8260b6144724342d87"
+          "bytes": 19246,
+          "sha256": "073235571d20d455a6ad262173da8c3bafa94827315fdf502b8f1ebd64dda28b"
         },
         {
           "path": "map-u_hon_dien/visual.json",
@@ -428,7 +428,7 @@
           "sha256": "e0f596f5633e17889a80da2de715164b226ac12a4019362a24eb76f060ad2e4e"
         }
       ],
-      "bytes": 147381
+      "bytes": 147276
     },
     {
       "id": "map:uy_van",
@@ -437,8 +437,8 @@
       "files": [
         {
           "path": "map-uy_van/tileset_world.png",
-          "bytes": 19463,
-          "sha256": "54ed26936c073704e4db26aab213b0011c7459d0979513f053c6614031961185"
+          "bytes": 19458,
+          "sha256": "44d95fd925cbc07425dafdbc5a36690b23f8de6c17e5e715ba35ffb7f6b8e898"
         },
         {
           "path": "map-uy_van/visual.json",
@@ -446,7 +446,7 @@
           "sha256": "6d5b9e434855e6ee1c23eea0384638fe33c3023a5f2e1d9f40cd2430233c0eed"
         }
       ],
-      "bytes": 147771
+      "bytes": 147766
     }
   ]
 }
