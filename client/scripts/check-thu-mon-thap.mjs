@@ -38,9 +38,17 @@ try {
   let nextId = 1;
   const pending = new Map();
   let pageErrors = 0;
+  let blockPanels = false; // chặn tải chunk UI nạp lười (ui-panels) để thử đường LỖI TẢI
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.method === "Runtime.exceptionThrown") pageErrors++;
+    if (msg.method === "Fetch.requestPaused") {
+      const requestId = msg.params.requestId;
+      void (blockPanels
+        ? send("Fetch.failRequest", { requestId, errorReason: "Failed" })
+        : send("Fetch.continueRequest", { requestId }));
+      return;
+    }
     if (msg.id && pending.has(msg.id)) {
       pending.get(msg.id)(msg);
       pending.delete(msg.id);
@@ -64,6 +72,7 @@ try {
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
   await send("Runtime.enable");
   await send("Page.enable");
+  await send("Fetch.enable", { patterns: [{ urlPattern: "*ui-panels*" }] });
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source:
       "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');}catch(e){}",
@@ -323,6 +332,28 @@ try {
     !p.open && p.sent.length === 1 && p.sent[0].d.floor === 9,
     `nút "Vào tầng 9" gửi towerEnter tầng 9 rồi đóng (${JSON.stringify(p.sent)})`,
   );
+  check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
+
+  // ---------------- Chunk nạp lười tải LỖI ----------------
+  console.log("\n--- chunk ui-panels tải lỗi rồi thử lại ---");
+  blockPanels = true;
+  await load();
+  await evalJs("window.__mockTower.openGate(5); 0");
+  await sleep(2000);
+  p = await probe();
+  check(!p.open, "chunk không tải được: hộp KHÔNG mở");
+  check(
+    (await evalJs("window.__ui.isTowerGateOpen()")) === false,
+    "cờ ý định mở đã tắt (lần bấm sau thử lại được)",
+  );
+  const failToast = await evalJs(
+    "[...document.querySelectorAll('#toast p')].map((e) => e.textContent).join(' | ')",
+  );
+  check(failToast.includes("Chưa tải được hộp chọn tầng"), `báo cho người chơi (${failToast})`);
+  blockPanels = false;
+  await openGate(5);
+  p = await probe();
+  check(p.open && p.checked === 6, `hết lỗi mạng: bấm lại mở được, chọn sẵn tầng 6 (${p.checked})`);
   check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
 
   // ---------------- Điện thoại ----------------
