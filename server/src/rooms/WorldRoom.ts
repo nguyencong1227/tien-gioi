@@ -156,7 +156,7 @@ import { cast } from "../systems/cast";
 import { sendSkills, skillSlot } from "../systems/skills";
 import { sendStatus } from "../systems/status";
 import { sendWallet } from "../systems/wallet";
-import { loadLook, lookSet, sendWardrobe } from "../systems/look";
+import { loadLook, lookBuy, lookSalon, lookSet, sendWardrobe } from "../systems/look";
 import { buy, sell } from "../systems/shop";
 import { abandonQuest, acceptQuest, craft, talk, trade, turnInQuest } from "../systems/npc";
 import { equip, equipmentOf, sanitizeEquipment, setEquipment, unequip } from "../systems/equipment";
@@ -581,7 +581,9 @@ export class WorldRoom extends Room<WorldState> {
     this.on(SECT_MSG.hallGet, (sid, m) => void sectHallGet(w, sid, m));
     this.on(SOCIAL_MSG.achievementsGet, (sid) => this.sendAchievements(sid)); // sổ thành tựu (M9.5): chỉ chủ, từ bản chân linh đang giữ
     this.on(SOCIAL_MSG.titleSet, (sid, m) => void this.titleSet(sid, m));
-    this.on(LOOK_MSG.set, (sid, m) => lookSet(w, sid, m)); // đổi ngoại trang (mục 81): máy chủ làm sạch, ô sai giữ giá trị cũ
+    this.on(LOOK_MSG.set, (sid, m) => lookSet(w, sid, m));
+    this.on(LOOK_MSG.salon, (sid, m) => void lookSalon(w, sid, m)); // Thợ Tóc (mục 81): đổi ô gốc, lần đầu miễn phí, sau đó thu Linh thạch
+    this.on(LOOK_MSG.buy, (sid, m) => void lookBuy(w, this.souls, sid, m)); // mua ngoại trang: trừ ví -> lưu hồ sơ -> cấp vào kho // đổi ngoại trang (mục 81): máy chủ làm sạch, ô sai giữ giá trị cũ
     // Bảng xếp hạng (M9.3): tra bản chụp trong bộ nhớ (không I/O), chỉ cho người hỏi
     this.on(SOCIAL_MSG.boardsGet, (sid, m) => {
       const board = parseBoardsGet(m);
