@@ -2,6 +2,7 @@
 // Giữ cơ chế fallback vẽ tạm bằng code cho các quái/vật phẩm mới thêm trong shared/ mà chưa kịp đóng gói vào atlas.
 import Phaser from "phaser";
 import { TILE, T, MONSTERS, ITEMS, NPCS } from "@tien-gioi/shared";
+import { aliasMonsterFrames } from "./gfx/monster-alias";
 import { MON_ONE_SHOT, monAnimKey } from "./gfx/anim/mon-anim";
 import { PLAYER_DIE_FPS, PLAYER_DIE_FRAMES, PLAYER_HURT_FPS } from "./gfx/anim/player-anim";
 
@@ -28,6 +29,7 @@ export function preloadAssets(scene: Phaser.Scene) {
 function registerAnimations(scene: Phaser.Scene) {
   if (!scene.textures.exists(ATLAS_KEY)) return;
   const atlasTex = scene.textures.get(ATLAS_KEY);
+  aliasMonsterFrames(atlasTex); // quái mượn hình: dựng khung bí danh TRƯỚC mọi bước dưới (sao chép khung, đăng ký hoạt ảnh)
   const srcImg = atlasTex.getSourceImage() as HTMLImageElement | HTMLCanvasElement;
 
   // Sao chép các frame gốc từ atlas thành texture key độc lập ("me", "other", "mon-<id>", "swordbeam", "dot", "item-<id>")

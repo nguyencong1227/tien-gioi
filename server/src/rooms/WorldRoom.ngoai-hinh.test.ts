@@ -9,6 +9,8 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client, type Room } from "colyseus.js";
 import {
   LOOK_MSG,
+  LOOK_SALON_FEE,
+  NPC_BY_ID,
   ROOM_NAME,
   decodeLook,
   defaultLook,
@@ -297,5 +299,113 @@ describe("ngoại hình theo lớp ở phòng thật (bảng thật: mặt + tó
     c.soul = { ...c.soul, wardrobe: { owned: ["outfit_shop"] } };
     room.send(LOOK_MSG.set, { look: encodeLook({ ...defaultLook("nam", TABLE), outfit: 2 }) });
     await waitFor(() => decodeLook(publicLook(room)).outfit === 2);
+  });
+});
+
+describe("Thợ Tóc và người bán phục sức ở phòng thật (bảng thử + NPC có vai)", () => {
+  it("lookSalon: lần đầu miễn phí (người khác thấy, lưu hồ sơ), lần sau thu phí; lookBuy: trừ ví, lưu, cấp vào chân linh (tệp) và mặc được", async () => {
+    const name = newName();
+    const room = await join(name);
+    const world = (serverRoom(room) as unknown as { world: World }).world;
+    world.cosmetics = TABLE;
+    world.cosmeticNpcs = [
+      { npcId: "duoc_su", role: "salon" },
+      { npcId: "duoc_su", role: "shop" },
+    ];
+    const other = await join(newName());
+    const p = serverPlayer(room);
+    p.x = NPC_BY_ID["duoc_su"]!.x + 10;
+    p.y = NPC_BY_ID["duoc_su"]!.y;
+    const c = world.ctrl.get(room.sessionId)!;
+    c.coin = 2000;
+
+    // Thợ Tóc: lần đầu miễn phí
+    room.send(LOOK_MSG.salon, {
+      npcId: "duoc_su",
+      look: encodeLook({ ...defaultLook("nam", TABLE), hairColor: 6 }),
+    });
+    await waitFor(() => decodeLook(publicLook(room)).hairColor === 6);
+    await waitFor(
+      () =>
+        decodeLook((other.state as any).players.get(room.sessionId)?.look ?? "").hairColor === 6,
+    );
+    expect(c.coin).toBe(2000);
+    await sleep(100);
+    const saved = (await loadPlayer(name))!;
+    expect(decodeLook(saved.look).hairColor).toBe(6);
+    expect(saved.lookFreeUsed).toBe(true);
+
+    // lần sau thu phí
+    room.send(LOOK_MSG.salon, {
+      npcId: "duoc_su",
+      look: encodeLook({ ...defaultLook("nam", TABLE), hairColor: 8 }),
+    });
+    await waitFor(() => decodeLook(publicLook(room)).hairColor === 8);
+    expect(c.coin).toBe(2000 - LOOK_SALON_FEE);
+
+    // mua áo bán: trừ ví, cấp vào chân linh, báo kho
+    const n = wardrobes.get(room.sessionId)!.length;
+    room.send(LOOK_MSG.buy, { npcId: "duoc_su", id: "outfit_shop" });
+    await waitFor(() =>
+      wardrobes
+        .get(room.sessionId)!
+        .slice(n)
+        .some((m) => m.owned.includes("outfit_shop")),
+    );
+    expect(c.coin).toBe(2000 - LOOK_SALON_FEE - 900);
+    expect(c.soul.wardrobe?.owned).toContain("outfit_shop");
+    room.send(LOOK_MSG.set, {
+      look: encodeLook({ ...defaultLook("nam", TABLE), hairColor: 8, outfit: 2 }),
+    });
+    await waitFor(() => decodeLook(publicLook(room)).outfit === 2);
+    await sleep(100);
+    expect((await loadPlayer(name))?.coin).toBe(2000 - LOOK_SALON_FEE - 900); // ví đã xuống file TRƯỚC khi cấp
+  });
+
+  it("xa NPC hoặc NPC không có vai: tin bị bỏ, không mất tiền", async () => {
+    const room = await join(newName());
+    const world = (serverRoom(room) as unknown as { world: World }).world;
+    world.cosmetics = TABLE;
+    world.cosmeticNpcs = [{ npcId: "duoc_su", role: "salon" }];
+    const c = world.ctrl.get(room.sessionId)!;
+    c.coin = 2000;
+    const before = publicLook(room);
+    room.send(LOOK_MSG.salon, {
+      npcId: "duoc_su",
+      look: encodeLook({ ...defaultLook("nam", TABLE), hairColor: 4 }),
+    }); // đứng xa
+    room.send(LOOK_MSG.buy, { npcId: "duoc_su", id: "outfit_shop" });
+    await sleep(200);
+    expect(publicLook(room)).toBe(before);
+    expect(c.coin).toBe(2000);
+  });
+
+  it("nguồn NHIỆM VỤ nối thật vào phòng: `World.onCosmeticDue` do WorldRoom đặt, gọi vào thì mục có nguồn nhiệm vụ đó vào chân linh (tệp) và báo kho cho chủ", async () => {
+    const room = await join(newName());
+    const world = (serverRoom(room) as unknown as { world: World }).world;
+    expect(world.onCosmeticDue).not.toBeNull(); // nếu WorldRoom quên nối thì trả nhiệm vụ không bao giờ cấp ngoại trang
+    world.cosmetics = [
+      ...TABLE,
+      {
+        id: "hat_nhap_the",
+        slot: "hat",
+        code: 1,
+        name: "Mũ nhập thế",
+        desc: "Mũ thưởng nhiệm vụ nhập thế.",
+        for: "chung",
+        source: { kind: "quest", id: "nhap_the" },
+      },
+    ];
+    const n = wardrobes.get(room.sessionId)!.length;
+    world.onCosmeticDue?.(room.sessionId, "quest", "nhap_the");
+    world.onCosmeticDue?.(room.sessionId, "quest", "nhiem_vu_khac"); // nguồn khác: không cấp
+    await waitFor(() =>
+      wardrobes
+        .get(room.sessionId)!
+        .slice(n)
+        .some((m) => m.owned.includes("hat_nhap_the")),
+    );
+    const c = world.ctrl.get(room.sessionId)!;
+    expect(c.soul.wardrobe?.owned).toEqual(["hat_nhap_the"]);
   });
 });
