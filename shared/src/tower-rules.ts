@@ -23,6 +23,7 @@ import {
   towerCanEnter,
   towerFloorOf,
   type SoulTower,
+  type TowerPlanEntry,
   type TowerPools,
   type TowerReward,
 } from "./tower";
@@ -36,39 +37,41 @@ export const TOWER_NAME_MAX = 32;
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
 
-/**
- * Kiểm THÁP (lỗi, rỗng = hợp lệ; gọi với bảng thật ở `check:content`, tham số để test truyền bảng giả):
- *  - `TOWER_FLOOR_NAMES` đủ `TOWER_FLOORS` tên, không rỗng, <= `TOWER_NAME_MAX`, không chữ Hán, không trùng;
- *  - `TOWER_PLAN` đủ `TOWER_SEGMENT_FLOORS` tầng, mục đầu là loại tầng có số con >= 1, vai hợp lệ, tổng quái <= `TOWER_MAX_MONSTERS`, mục tiêu đạt được;
- *  - `pools`: đủ ô dải x hệ x vai (không ô lạ), mỗi ô có >= `TOWER_POOL_MIN` id không trùng, id là quái CÓ THẬT, KHÔNG chỉ-triệu-hồi, đúng bậc của dải
- *    (`monsterRealmOf` khai tường minh), vai `trum` là quái `boss` còn vai khác thì không;
- *  - mọi tầng 1..`TOWER_FLOORS` dựng được và tổng quái <= `TOWER_MAX_MONSTERS`;
- *  - `rewards`: Linh thạch nguyên 0..`TOWER_REWARD_COIN_MAX`, vật phẩm có thật, `qty` nguyên >= 1, `chance` trong (0, 1];
- *  - `TOWER_MILESTONES` là tầng hợp lệ, tăng dần, không trùng.
- */
-export function towerViolations(
-  pools: TowerPools = TOWER_POOLS,
-  rewards: Readonly<Record<string, Readonly<Record<string, TowerReward>>>> = TOWER_REWARD,
+/** Kiểm tên tầng: đủ `expected` tên, mỗi tên không rỗng / không thừa khoảng trắng / <= `TOWER_NAME_MAX` ký tự / không chữ Hán, không trùng. */
+export function towerNameProblems(
+  names: readonly unknown[] = TOWER_FLOOR_NAMES,
+  expected: number = TOWER_FLOORS,
 ): string[] {
   const bad: string[] = [];
-
-  if (TOWER_FLOOR_NAMES.length !== TOWER_FLOORS)
-    bad.push(`tên tầng: có ${TOWER_FLOOR_NAMES.length}, cần ${TOWER_FLOORS}`);
-  const names = new Set<string>();
-  TOWER_FLOOR_NAMES.forEach((name, i) => {
+  if (names.length !== expected) bad.push(`tên tầng: có ${names.length}, cần ${expected}`);
+  const seen = new Set<string>();
+  names.forEach((name, i) => {
     const at = `tên tầng ${i + 1}`;
-    if (typeof name !== "string" || name.trim() === "" || name !== name.trim())
-      bad.push(`${at}: rỗng hoặc thừa khoảng trắng`);
-    else if ([...name].length > TOWER_NAME_MAX) bad.push(`${at}: dài quá ${TOWER_NAME_MAX} ký tự`);
-    else if (CJK_RE.test(name)) bad.push(`${at}: có chữ Hán / CJK`);
-    if (typeof name === "string" && names.has(name)) bad.push(`${at}: tên trùng "${name}"`);
-    names.add(name);
+    if (typeof name !== "string" || name.trim() === "" || name !== name.trim()) {
+      bad.push(`${at}: rỗng, sai kiểu hoặc thừa khoảng trắng`);
+      return;
+    }
+    if ([...name].length > TOWER_NAME_MAX) bad.push(`${at}: dài quá ${TOWER_NAME_MAX} ký tự`);
+    if (CJK_RE.test(name)) bad.push(`${at}: có chữ Hán / CJK`);
+    if (seen.has(name)) bad.push(`${at}: tên trùng "${name}"`);
+    seen.add(name);
   });
+  return bad;
+}
 
-  if (TOWER_PLAN.length !== TOWER_SEGMENT_FLOORS)
-    bad.push(`TOWER_PLAN: có ${TOWER_PLAN.length} tầng, cần ${TOWER_SEGMENT_FLOORS}`);
-  TOWER_PLAN.forEach((plan, i) => {
+/**
+ * Kiểm kế hoạch tầng: đủ `TOWER_SEGMENT_FLOORS` tầng; mỗi tầng không rỗng, vai hợp lệ không lặp, số con nguyên >= 1, tổng quái <= `TOWER_MAX_MONSTERS`
+ * (tổng quái của một tầng chỉ phụ thuộc kế hoạch, không phụ thuộc bảng quái).
+ */
+export function towerPlanProblems(
+  plans: readonly (readonly TowerPlanEntry[])[] = TOWER_PLAN,
+): string[] {
+  const bad: string[] = [];
+  if (plans.length !== TOWER_SEGMENT_FLOORS)
+    bad.push(`TOWER_PLAN: có ${plans.length} tầng, cần ${TOWER_SEGMENT_FLOORS}`);
+  plans.forEach((plan, i) => {
     const at = `TOWER_PLAN tầng ${i + 1}`;
+    if (plan.length === 0) bad.push(`${at}: rỗng`);
     let total = 0;
     const seen = new Set<string>();
     for (const e of plan) {
@@ -77,13 +80,20 @@ export function towerViolations(
       if (seen.has(e.role)) bad.push(`${at}: vai "${e.role}" lặp`);
       seen.add(e.role);
       if (!Number.isInteger(e.count) || e.count < 1) bad.push(`${at}: số con phải nguyên >= 1`);
-      total += e.count;
+      else total += e.count;
     }
-    if (plan.length === 0) bad.push(`${at}: rỗng`);
     if (total > TOWER_MAX_MONSTERS)
       bad.push(`${at}: ${total} quái, vượt ${TOWER_MAX_MONSTERS} (ngân sách tick)`);
   });
+  return bad;
+}
 
+/**
+ * Kiểm bảng quái: đủ ô dải x hệ x vai (không khoá lạ); mỗi ô có >= `TOWER_POOL_MIN` id không trùng, id là quái CÓ THẬT, KHÔNG chỉ-triệu-hồi, đúng bậc
+ * của dải (`monsterRealmOf` khai tường minh), vai `trum` là quái `boss` còn vai khác thì không; mọi tầng 1..`TOWER_FLOORS` dựng được.
+ */
+export function towerPoolProblems(pools: TowerPools = TOWER_POOLS): string[] {
+  const bad: string[] = [];
   for (const band of Object.keys(pools)) {
     if (!(TOWER_BANDS as readonly string[]).includes(band)) bad.push(`pools: dải lạ "${band}"`);
   }
@@ -135,14 +145,17 @@ export function towerViolations(
       }
     }
   }
-
   for (let n = 1; n <= TOWER_FLOORS; n++) {
-    const f = towerFloorOf(n, pools);
-    if (!f) bad.push(`tầng ${n}: không dựng được (thiếu ô quái)`);
-    else if (f.total > TOWER_MAX_MONSTERS)
-      bad.push(`tầng ${n}: ${f.total} quái, vượt ${TOWER_MAX_MONSTERS}`);
+    if (!towerFloorOf(n, pools)) bad.push(`tầng ${n}: không dựng được (thiếu ô quái)`);
   }
+  return bad;
+}
 
+/** Kiểm bảng thưởng: đủ dải x loại (không dải lạ); Linh thạch nguyên 0..`TOWER_REWARD_COIN_MAX`; vật phẩm có thật, `qty` nguyên >= 1, `chance` trong (0, 1]. */
+export function towerRewardProblems(
+  rewards: Readonly<Record<string, Readonly<Record<string, TowerReward>>>> = TOWER_REWARD,
+): string[] {
+  const bad: string[] = [];
   for (const band of Object.keys(rewards)) {
     if (!(TOWER_BANDS as readonly string[]).includes(band)) bad.push(`thưởng: dải lạ "${band}"`);
   }
@@ -166,14 +179,39 @@ export function towerViolations(
       }
     }
   }
+  return bad;
+}
 
+/** Kiểm mốc danh hiệu: mỗi mốc là số tầng hợp lệ, tăng dần ngặt (không trùng). */
+export function towerMilestoneProblems(
+  milestones: readonly unknown[] = TOWER_MILESTONES,
+): string[] {
+  const bad: string[] = [];
   let prev = 0;
-  for (const m of TOWER_MILESTONES) {
+  for (const m of milestones) {
     if (!isTowerFloorNo(m) || m <= prev)
       bad.push(`TOWER_MILESTONES: mốc ${String(m)} sai / không tăng dần`);
     prev = isTowerFloorNo(m) ? m : prev;
   }
   return bad;
+}
+
+/**
+ * Kiểm THÁP (lỗi, rỗng = hợp lệ; gọi với bảng thật ở `check:content`, tham số để test truyền bảng giả): gộp `towerNameProblems`, `towerPlanProblems`,
+ * `towerPoolProblems(pools)`, `towerRewardProblems(rewards)`, `towerMilestoneProblems`. Tên / kế hoạch / mốc là hằng nên mỗi bộ con nhận dữ liệu làm
+ * tham số để test tiêm dữ liệu sai (đột biến chứng minh từng kiểm có răng).
+ */
+export function towerViolations(
+  pools: TowerPools = TOWER_POOLS,
+  rewards: Readonly<Record<string, Readonly<Record<string, TowerReward>>>> = TOWER_REWARD,
+): string[] {
+  return [
+    ...towerNameProblems(),
+    ...towerPlanProblems(),
+    ...towerPoolProblems(pools),
+    ...towerRewardProblems(rewards),
+    ...towerMilestoneProblems(),
+  ];
 }
 
 // ---------- Thưởng ngày và ghi tầng thắng ----------

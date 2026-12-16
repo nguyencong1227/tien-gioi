@@ -275,6 +275,11 @@ describe("sanitizeTower (không tin file)", () => {
       expect(d(day, 2)?.daily, String(day)).toBeUndefined();
     expect(sanitizeTower({ best: 3, daily: "x" })).toEqual({ best: 3 });
     expect(sanitizeTower({ best: 3, daily: [1] })).toEqual({ best: 3 });
+    // mảng mang thuộc tính (không đến từ JSON nhưng bộ đọc vẫn không nhận)
+    expect(sanitizeTower(Object.assign([], { best: 5 }))).toBeUndefined();
+    expect(
+      sanitizeTower({ best: 3, daily: Object.assign([], { day: "2026-12-16", floors: 2 }) }),
+    ).toEqual({ best: 3 });
   });
 
   it("không đáng giữ (best 0 và không daily) hoặc không phải object -> undefined", () => {

@@ -90,6 +90,10 @@ describe("parseTowerEnter", () => {
     expect(parseTowerEnter({ npcId: "a".repeat(40), floor: 1 })).toBeDefined();
   });
 
+  it("mảng mang thuộc tính npcId / floor không được nhận", () => {
+    expect(parseTowerEnter(Object.assign([], { npcId: "a", floor: 1 }))).toBeUndefined();
+  });
+
   it("không đọc trường kế thừa từ prototype", () => {
     const inherited = Object.create({ npcId: "a", floor: 1 });
     expect(parseTowerEnter(inherited)).toBeUndefined();

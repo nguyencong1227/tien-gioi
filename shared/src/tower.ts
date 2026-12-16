@@ -250,7 +250,8 @@ export function towerFloorOf(n: unknown, pools: TowerPools = TOWER_POOLS): Tower
   for (let k = 0; k < plan.length; k++) {
     // `?.`: bảng truyền vào thiếu dải / hệ thì `undefined` chứ không ném (`towerViolations` báo ô thiếu).
     const pool = (pools as LoosePools)?.[band]?.[element]?.[plan[k].role];
-    if (!Array.isArray(pool) || pool.length === 0) return undefined;
+    // Ô rỗng: `% 0` là NaN, `pool[NaN]` là undefined, bị kiểm `id` ngay dưới chặn.
+    if (!Array.isArray(pool)) return undefined;
     const id = pool[(n + k) % pool.length];
     if (typeof id !== "string" || id === "") return undefined;
     spawns.push({ id, role: plan[k].role, count: plan[k].count });

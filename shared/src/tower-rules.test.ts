@@ -3,16 +3,27 @@ import { describe, expect, it } from "vitest";
 import {
   TOWER_DAILY_FLOORS,
   TOWER_FLOORS,
+  TOWER_FLOOR_NAMES,
+  TOWER_MAX_MONSTERS,
+  TOWER_MILESTONES,
+  TOWER_NAME_MAX,
+  TOWER_PLAN,
   TOWER_POOLS,
   TOWER_POOL_MIN,
   TOWER_REWARD,
   TOWER_REWARD_COIN_MAX,
   dayKey,
+  towerMilestoneProblems,
+  towerNameProblems,
+  towerPlanProblems,
+  towerPoolProblems,
   towerRecordWin,
+  towerRewardProblems,
   towerRewardsLeft,
   towerViolations,
   SUMMON_ONLY_KINDS,
   type SoulTower,
+  type TowerPlanEntry,
   type TowerPools,
 } from "./index";
 
@@ -290,5 +301,147 @@ describe("towerRecordWin", () => {
       expect(towerRecordWin(undefined, floor, NOW), String(floor)).toBeUndefined();
     for (const now of [NaN, Infinity, undefined as unknown as number])
       expect(towerRecordWin(undefined, 1, now)).toBeUndefined();
+  });
+});
+
+describe("towerNameProblems", () => {
+  it("tên thật sạch", () => {
+    expect(towerNameProblems()).toEqual([]);
+    expect(towerNameProblems(TOWER_FLOOR_NAMES, TOWER_FLOORS)).toEqual([]);
+  });
+
+  it("thiếu / thừa tên so với số tầng", () => {
+    expect(hasMsg(towerNameProblems(TOWER_FLOOR_NAMES.slice(1)), "có 39, cần 40")).toBe(true);
+    expect(hasMsg(towerNameProblems([...TOWER_FLOOR_NAMES, "Thêm"]), "có 41, cần 40")).toBe(true);
+  });
+
+  it("tên rỗng, toàn khoảng trắng, thừa khoảng trắng, sai kiểu", () => {
+    for (const bad of ["", "   ", " Tầng", "Tầng ", 5, null, undefined, {}]) {
+      const names = [...TOWER_FLOOR_NAMES];
+      names[3] = bad as string;
+      expect(hasMsg(towerNameProblems(names), "tên tầng 4: rỗng, sai kiểu"), String(bad)).toBe(
+        true,
+      );
+    }
+  });
+
+  it("tên quá dài", () => {
+    const names = [...TOWER_FLOOR_NAMES];
+    names[0] = "A".repeat(TOWER_NAME_MAX + 1);
+    expect(hasMsg(towerNameProblems(names), `dài quá ${TOWER_NAME_MAX}`)).toBe(true);
+    names[0] = "A".repeat(TOWER_NAME_MAX); // đúng trần thì được
+    expect(hasMsg(towerNameProblems(names), "dài quá")).toBe(false);
+  });
+
+  it("chữ Hán, Nhật, Hàn", () => {
+    for (const bad of ["\u8352\u91CE", "\u3072\u3089\u304C\u306A", "\uD55C\uAD6D"]) {
+      const names = [...TOWER_FLOOR_NAMES];
+      names[7] = bad;
+      expect(hasMsg(towerNameProblems(names), "tên tầng 8: có chữ Hán"), bad).toBe(true);
+    }
+  });
+
+  it("tên trùng", () => {
+    const names = [...TOWER_FLOOR_NAMES];
+    names[9] = names[2];
+    expect(hasMsg(towerNameProblems(names), "tên tầng 10: tên trùng")).toBe(true);
+  });
+});
+
+describe("towerPlanProblems", () => {
+  const plan = (...rows: [string, number][][]) =>
+    rows.map((r) =>
+      r.map(([role, count]) => ({ role, count })),
+    ) as unknown as (readonly TowerPlanEntry[])[];
+  const good = () => TOWER_PLAN.map((p) => p.map((e) => ({ ...e })));
+
+  it("kế hoạch thật sạch", () => {
+    expect(towerPlanProblems()).toEqual([]);
+  });
+
+  it("sai số tầng của đoạn", () => {
+    expect(hasMsg(towerPlanProblems(good().slice(1)), "có 4 tầng, cần 5")).toBe(true);
+    expect(hasMsg(towerPlanProblems([...good(), good()[0]]), "có 6 tầng, cần 5")).toBe(true);
+  });
+
+  it("tầng rỗng, vai lạ, vai lặp, số con sai", () => {
+    const rows = good();
+    rows[0] = [];
+    expect(hasMsg(towerPlanProblems(rows), "tầng 1: rỗng")).toBe(true);
+    expect(
+      hasMsg(
+        towerPlanProblems(
+          plan(
+            [["thu_linh", 2]],
+            [["lau_la", 1]],
+            [["lau_la", 1]],
+            [["lau_la", 1]],
+            [["lau_la", 1]],
+          ),
+        ),
+        'vai lạ "thu_linh"',
+      ),
+    ).toBe(true);
+    expect(
+      hasMsg(
+        towerPlanProblems(
+          plan(
+            [
+              ["lau_la", 2],
+              ["lau_la", 3],
+            ],
+            [["lau_la", 1]],
+            [["lau_la", 1]],
+            [["lau_la", 1]],
+            [["lau_la", 1]],
+          ),
+        ),
+        'vai "lau_la" lặp',
+      ),
+    ).toBe(true);
+    for (const count of [0, -1, 1.5, NaN]) {
+      const r = good();
+      r[1][0] = { role: "lau_la", count };
+      expect(hasMsg(towerPlanProblems(r), "tầng 2: số con phải nguyên >= 1"), String(count)).toBe(
+        true,
+      );
+    }
+  });
+
+  it("tổng quái một tầng vượt ngân sách tick", () => {
+    const r = good();
+    r[2] = [
+      { role: "tinh_anh", count: TOWER_MAX_MONSTERS },
+      { role: "lau_la", count: 1 },
+    ];
+    expect(hasMsg(towerPlanProblems(r), `tầng 3: ${TOWER_MAX_MONSTERS + 1} quái, vượt`)).toBe(true);
+    r[2] = [{ role: "tinh_anh", count: TOWER_MAX_MONSTERS }]; // đúng trần thì được
+    expect(hasMsg(towerPlanProblems(r), "vượt")).toBe(false);
+  });
+});
+
+describe("towerMilestoneProblems", () => {
+  it("mốc thật sạch", () => {
+    expect(towerMilestoneProblems()).toEqual([]);
+    expect(towerMilestoneProblems(TOWER_MILESTONES)).toEqual([]);
+  });
+
+  it("mốc không tăng dần, trùng, ngoài khoảng, sai kiểu", () => {
+    for (const bad of [[10, 10], [20, 10], [0], [41], [1.5], ["10"], [10, NaN]])
+      expect(towerMilestoneProblems(bad).length, JSON.stringify(bad)).toBeGreaterThan(0);
+    expect(towerMilestoneProblems([1, 40])).toEqual([]);
+    expect(towerMilestoneProblems([])).toEqual([]);
+  });
+});
+
+describe("towerPoolProblems / towerRewardProblems (cùng bộ với towerViolations)", () => {
+  it("towerViolations = gộp năm bộ con trên bảng thật", () => {
+    expect([
+      ...towerNameProblems(),
+      ...towerPlanProblems(),
+      ...towerPoolProblems(),
+      ...towerRewardProblems(),
+      ...towerMilestoneProblems(),
+    ]).toEqual(towerViolations());
   });
 });
