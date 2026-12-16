@@ -701,6 +701,30 @@ describe("nhịp tick (tickTowerRun)", () => {
     expect(r.run.exitAt).toBe(r.w.now + TOWER_EXIT_DELAY_MS);
   });
 
+  it("người đã GỤC (status left) cũng vào hồi sau thua, không chỉ người còn trong phòng", () => {
+    const r = room();
+    dungeonFall(r.w, MEMBER, r.b.p, r.b.c);
+    expect(r.run.members.get(key(MEMBER))!.status).toBe("left");
+    r.w.now = r.run.deadline;
+    tickTowerRun(r.w);
+    expect(r.run.phase).toBe("lost");
+    expect(r.hub.runs.towerRetryLeft(key(MEMBER), r.w.now)).toBe(TOWER_RETRY_MS);
+    expect(r.hub.runs.towerRetryLeft(key(LEADER), r.w.now)).toBe(TOWER_RETRY_MS);
+  });
+
+  it("đã thắng tầng mà không còn ai trong phòng (mọi người rời): kết thúc êm NGAY, không chờ hết giờ nhặt đồ", () => {
+    const r = room();
+    killAll(r, "lau_la");
+    expect(r.st.phase).toBe("cleared");
+    for (const m of r.run.members.values()) m.status = "left";
+    r.w.state.players.delete(LEADER);
+    r.w.state.players.delete(MEMBER);
+    expect(r.w.now).toBeLessThan(r.run.deadline);
+    tickTowerRun(r.w);
+    expect(r.run.phase).toBe("won");
+    expect(r.run.exitAt).not.toBeNull();
+  });
+
   it("tới exitAt: đưa mọi người còn sống về chỗ vào và xoá run khỏi sổ", () => {
     const r = room();
     finishTower(r.w, r.run, "lost", "timeout");
@@ -799,6 +823,19 @@ describe("tầng không dựng được", () => {
     const r = room();
     expect(startFloor(r.w, r.run, 0)).toBe(false);
     expect(r.run.phase).toBe("lost");
+    expect(monstersOf(r.w)).toHaveLength(0);
+  });
+
+  it("không đặt nổi quái mục tiêu nào (mọi chỗ đều vướng): run thua, không để người chơi kẹt trong phòng trống", () => {
+    const r = room();
+    const spy = vi.spyOn(r.w.map, "circleBlocked").mockReturnValue(true);
+    try {
+      expect(startFloor(r.w, r.run, 2)).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(r.run.phase).toBe("lost");
+    expect(r.st.phase).toBe("failed");
     expect(monstersOf(r.w)).toHaveLength(0);
   });
 
