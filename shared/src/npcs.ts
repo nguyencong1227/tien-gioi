@@ -99,7 +99,7 @@ export const NPCS: NpcDef[] = [
     color: 0xc9a66b,
   },
   {
-    id: "song_cam_nhi",
+    id: "tong_cam_nhi",
     name: "Tống Cẩm Nhi",
     title: "Người bán phục sức",
     x: TOWN_PX.x - 140,
@@ -121,7 +121,7 @@ export const NPCS: NpcDef[] = [
     y: TOWN_PX.y + 160,
     dialog: [
       "Gương đồng này soi đủ mọi kiểu tóc, khuôn mặt. Đạo hữu muốn đổi dáng vẻ nào?",
-      "Lần đầu đổi hình là miễn phí, sau đó thu chút Linh thạch công nhiên.",
+      "Lần đầu đổi hình là miễn phí, sau đó thu một chút Linh thạch.",
       "Màu da và giới tính thì định sẵn từ khi nhập thế, không đổi được đâu nhé.",
       "Muốn kiểu tóc lạ hơn thì ra tiệm của Tống Cẩm Nhi mua, rồi vào đây đội thử.",
       "Trộm vía tay ta cắt tóc trăm người vẫn vững, đạo hữu yên tâm mà đổi.",

@@ -11961,7 +11961,7 @@ function drawNpcSprite(id) {
     // Hai NPC ngoại trang đợt 1 (#2003 L6) ở Lạc Hà Trấn: tranh vẽ mã PHỤ (code-drawn fallback),
     // người dùng duyệt hình thật (DUYET_DO_HOA) thì thay sau. Chỉ đủ để atlas.test qua + NPC hiện trong trấn.
     // Tống Cẩm Nhi (người bán phục sức): áo lụa hồng thẫm viền vàng kim, búi tóc, tay cầm sổ mẫu
-    song_cam_nhi: {
+    tong_cam_nhi: {
       robe: 0x8a5a6a,
       trim: 0xe0c878,
       hair: 0x241c18,
@@ -12766,7 +12766,7 @@ function buildAtlas() {
     "tran_uy",
     "lao_phu",
     // Hai NPC ngoại trang đợt 1 (#2003 L6): người bán phục sức + Thợ Tóc ở Lạc Hà Trấn
-    "song_cam_nhi",
+    "tong_cam_nhi",
     "cam_tu_guong",
   ]) {
     // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ

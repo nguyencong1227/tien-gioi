@@ -110,7 +110,7 @@ export interface CosmeticNpcDef {
  */
 export const COSMETIC_NPCS: readonly CosmeticNpcDef[] = [
   // Người bán phục sức ở Lạc Hà Trấn (#2003, L6): bán các mục `shop` của bảng COSMETICS qua `lookBuy`.
-  { npcId: "song_cam_nhi", role: "shop" },
+  { npcId: "tong_cam_nhi", role: "shop" },
   // Thợ Tóc / gương đồng (#2003, L6): đổi ô GỐC (mặt, mắt, tóc, màu tóc) qua `lookSalon`.
   { npcId: "cam_tu_guong", role: "salon" },
 ];
@@ -254,7 +254,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
   },
   // --- Y phục (outfit): đè lên áo bào đang mặc, chỉ hình thức. (E, #2003 L6) ---
   {
-    id: "outfit_bai_dao",
+    id: "outfit_thuong",
     slot: "outfit",
     code: 1,
     name: "Y phục thường",
@@ -340,7 +340,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     slot: "hat",
     code: 4,
     name: "Mũ thiên phong",
-    desc: "Mũ cánh chim bay, tặng kèm khi đứng đầu bảng trùm thế giới.",
+    desc: "Mũ cánh chim bay, tặng kèm khi vào nhóm đóng góp nhiều nhất của một trận trùm thế giới.",
     for: "chung",
     source: { kind: "achievement", id: "sk_top_1" },
   },
@@ -364,7 +364,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     source: { kind: "shop", price: 2500 },
   },
   {
-    id: "boots_xac_man",
+    id: "boots_xich_mang",
     slot: "boots",
     code: 3,
     name: "Hài xích mãng",
@@ -420,7 +420,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     source: { kind: "shop", price: 1200 },
   },
   {
-    id: "acc_mien_dao",
+    id: "acc_dai_lua",
     slot: "accessory",
     code: 2,
     name: "Dải lụa mờ ảo",
@@ -456,7 +456,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     source: { kind: "achievement", id: "trum_giao_1" },
   },
   {
-    id: "acc_kep_choi",
+    id: "acc_chi_hong",
     slot: "accessory",
     code: 6,
     name: "Chỉ hồng thập kiếp",
@@ -475,7 +475,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     source: { kind: "shop", price: 3500 },
   },
   {
-    id: "ws_li_hoa",
+    id: "ws_le_hoa",
     slot: "weaponSkin",
     code: 2,
     name: "Lệ hoa hỏa vũ",

@@ -119,7 +119,7 @@ const ORIG_INTROS: Record<string, string> = {
   lao_phu:
     "Bàn phù ta nhóm hương trầm cả ngày, vẽ phù trấn yêu cho kẻ qua lại. Mang nguyên liệu yêu thú tới, ta chế phù cho đạo hữu.",
   // Hai NPC ngoại trang đợt 1 (#2003 L6): người bán phục sức + Thợ Tóc ở Lạc Hà Trấn, chốt chặn giữ dòng giới thiệu
-  song_cam_nhi: "Phục sức ở đây đều do tay ta may, đạo hữu thích mẫu nào cứ nói.",
+  tong_cam_nhi: "Phục sức ở đây đều do tay ta may, đạo hữu thích mẫu nào cứ nói.",
   cam_tu_guong: "Gương đồng này soi đủ mọi kiểu tóc, khuôn mặt. Đạo hữu muốn đổi dáng vẻ nào?",
 };
 
