@@ -106,6 +106,16 @@ describe("lookOptions", () => {
     expect(lookOptions("cloak", "nu", TABLE)).toEqual([{ value: 0, label: "Theo trang bị" }]);
   });
 
+  it("xếp theo MÃ tăng dần dù bảng nguồn sắp xếp thế nào", () => {
+    const shuffled = [
+      def("face_z", "face", 9, "Mặt Z", "chung", { kind: "start" }),
+      def("face_x", "face", 3, "Mặt X", "chung", { kind: "start" }),
+      def("face_y", "face", 7, "Mặt Y", "chung", { kind: "start" }),
+      def("hair_a", "hair", 1, "Tóc A", "chung", { kind: "start" }),
+    ];
+    expect(lookOptions("face", "nam", shuffled).map((o) => o.value)).toEqual([3, 7, 9]);
+  });
+
   it("khoá lạ (kể cả khoá của Object.prototype) -> rỗng", () => {
     for (const k of ["constructor", "__proto__", "toString", "x", ""])
       expect(lookOptions(k as never, "nam", TABLE)).toEqual([]);
@@ -194,6 +204,12 @@ describe("stepLook", () => {
     expect(JSON.stringify(base)).toBe(before);
   });
 
+  it("hướng 0 không đổi gì, kể cả khi giá trị hiện tại không có trong danh sách (không nhảy về cuối)", () => {
+    const wrong = { ...base, hair: 1 }; // tóc nam, nhưng đang là nữ
+    expect(stepLook(wrong, "hair", 0, "nu", TABLE)).toEqual(wrong);
+    expect(stepLook({ ...base, skin: 5 }, "skin", 0, "nu", TABLE).skin).toBe(5);
+  });
+
   it("hướng lớn / nhỏ vẫn chỉ nhích một nấc", () => {
     expect(stepLook(base, "skin", 99, "nu", TABLE).skin).toBe(1);
     expect(stepLook(base, "skin", -99, "nu", TABLE).skin).toBe(SKIN_TONE_COUNT - 1);
@@ -273,6 +289,22 @@ describe("tg.pendingLook (bộ nhớ không tin)", () => {
     writePendingLook(st, { ...defaultLook("nu", TABLE), hair: 3 }, "nu", TABLE);
     const asMale = decodeLook(readPendingLook(st, "nam", TABLE), "nam", TABLE);
     expect(asMale.hair).toBe(1);
+  });
+
+  it("khoá lưu là tg.pendingLook (hợp đồng với màn tạo nhân vật và tài liệu)", () => {
+    expect(PENDING_LOOK_KEY).toBe("tg.pendingLook");
+  });
+
+  it("chuỗi đúng dạng nhưng DÀI quá LOOK_STR_MAX (nhiều ô thừa) -> undefined, ngay cả khi mọi ô đều hợp lệ", () => {
+    const st = new MemStorage();
+    const ok = "1.".repeat(47) + "1"; // 95 ký tự: dạng đúng, vừa trần
+    expect(ok.length).toBeLessThanOrEqual(LOOK_STR_MAX);
+    st.setItem(PENDING_LOOK_KEY, ok);
+    expect(readPendingLook(st, "nam", TABLE)).toBeDefined();
+    const tooLong = "1.".repeat(60) + "1"; // 121 ký tự, 61 ô
+    expect(tooLong.length).toBeGreaterThan(LOOK_STR_MAX);
+    st.setItem(PENDING_LOOK_KEY, tooLong);
+    expect(readPendingLook(st, "nam", TABLE)).toBeUndefined();
   });
 
   it("bộ nhớ chứa rác -> undefined, không ném: chữ hoa, dấu lạ, rỗng, quá dài, ô quá 3 ký tự, không phải chuỗi", () => {
