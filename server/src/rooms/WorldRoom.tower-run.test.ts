@@ -205,6 +205,20 @@ describe("phòng tạm của run tháp", () => {
     expect(saveOf(h.name)).toMatchObject({ mapId: HAC_PHONG_ID });
   });
 
+  it("run đã KẾT THÚC và bị xoá khỏi sổ rồi: người đứng dậy muộn / lưu lúc rớt mạng vẫn về đúng `entryMapId` (không rơi về Lạc Hà; góp ý của B ở #2063)", async () => {
+    const h = await spawn();
+    const run = await openTowerRun(h, HAC_PHONG_ID);
+    h.room.send(DUNGEON_MSG.enter, { runId: run.id });
+    const t = await waitFor(() => h.travels[0], 5000, "travelTo vào");
+    const ra = await followTravel(h, t);
+    WorldRoomClass.hub.runs._remove(run); // đồng đội thắng / hết giờ: `exitRun` đã xoá run khỏi sổ
+    expect(WorldRoomClass.hub.runs.get(run.id)).toBeUndefined();
+    (serverRoom(ra) as any).world.onDungeonExit(ra.sessionId);
+    const back = await waitFor(() => h.travels[0], 5000, "travelTo về");
+    expect(back.mapId).toBe(HAC_PHONG_ID);
+    expect(saveOf(h.name)).toMatchObject({ mapId: HAC_PHONG_ID });
+  });
+
   it("run có dungeonId lạ không tạo được phòng (không có định nghĩa phòng): run bị huỷ, không mời ai", async () => {
     const h = await spawn();
     const w = (serverRoom(h.room) as any).world;

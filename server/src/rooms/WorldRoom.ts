@@ -354,6 +354,11 @@ export class WorldRoom extends Room<WorldState> {
 
   /** Bản đồ của phòng này (mỗi bản đồ một phòng, docs/THIET_KE_NHIEU_BAN_DO.md); đặt ở onCreate */
   mapId = DEFAULT_MAP_ID;
+  /**
+   * Chỗ về / chỗ lưu của phòng tạm (bí cảnh, tháp), CHÉP một lần ở `claimRun` (B nêu ở #2063): không tra lại sổ `Hub.runs` mỗi lần, vì `tickFallen` / lưu lúc rớt mạng vẫn chạy SAU khi run
+   * đã kết thúc và bị xoá khỏi sổ (người gục đứng dậy muộn): lúc đó vẫn phải về đúng bản đồ của NPC đã mở run, không rơi về Lạc Hà. `null` ở phòng thường.
+   */
+  private runEntryMapId: string | null = null;
   private world!: World;
 
   /** Nối các system với kênh gửi tin của phòng. Gọi một lần ở onCreate, khi đã biết bản đồ. */
@@ -1176,6 +1181,7 @@ export class WorldRoom extends Room<WorldState> {
     )
       throw new Error("Phòng bí cảnh chỉ do server mở cho một run còn hiệu lực");
     run.roomId = this.roomId;
+    this.runEntryMapId = entryMapOf(run) ?? def.entryMapId;
     return run;
   }
 
@@ -1199,12 +1205,9 @@ export class WorldRoom extends Room<WorldState> {
     if (this.clients.length === 0) void this.disconnect();
   }
 
-  /** Bản đồ thường làm chỗ về / chỗ lưu của phòng tạm này: `entryMapId` của run (tháp) hoặc của bí cảnh theo bản đồ; mặc định Lạc Hà. */
+  /** Bản đồ thường làm chỗ về / chỗ lưu của phòng tạm này: đã chép ở `claimRun` (`runEntryMapId`); mặc định Lạc Hà. */
   private entryMapIdOfRoom(): string {
-    const run = runOfWorld(this.world);
-    return (
-      (run ? entryMapOf(run) : undefined) ?? dungeonOfMap(this.mapId)?.entryMapId ?? DEFAULT_MAP_ID
-    );
+    return this.runEntryMapId ?? dungeonOfMap(this.mapId)?.entryMapId ?? DEFAULT_MAP_ID;
   }
 
   /** Hook `World.onDungeonOpen`: tạo phòng bí cảnh cho run (chỉ server tạo), xong thì mời thành viên. */
