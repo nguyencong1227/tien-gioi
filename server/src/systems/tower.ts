@@ -12,6 +12,7 @@ import {
   MAX_DUNGEON_RUNS,
   MONSTER_BY_ID,
   TICK_MS,
+  TOWER_DAILY_FLOORS,
   TOWER_FLOORS,
   TOWER_FLOORS_PER_RUN,
   TOWER_LOOT_MS,
@@ -20,6 +21,7 @@ import {
   TOWER_PARTY_MAX,
   TOWER_PARTY_MIN,
   TOWER_POOLS,
+  TOWER_REWARD,
   TOWER_RUN_ID,
   TOWER_STATE_MS,
   parseTowerEnter,
@@ -46,7 +48,11 @@ import {
   runReady,
   type Run,
 } from "./dungeon";
+import { giveItem } from "./inventory";
+import { spawnLoot } from "./loot";
 import { nearNpc } from "./near-npc";
+import { refreshQuests } from "./quests";
+import { changeCoin } from "./wallet";
 import { placeMonster } from "./monster-place";
 import { warmNav } from "./nav";
 
@@ -390,9 +396,21 @@ function clearFloor(w: World, run: Run) {
     if (rewardEligible({ alive: !m.dead, present: true, damage: st.damage.get(m.sid) ?? 0 }))
       eligible.push(m.sid);
   }
+  clearFloorMonsters(w); // thắng = yên: quái ngoài mục tiêu còn sót biến mất, không đánh người đang nhặt đồ (góp ý của B ở #2070; sát thương đã cộng ở `towerKilled`)
   w.audit?.("tower.clear", { run: run.id, floor: st.floor, eligible: eligible.length });
   for (const sid of eligible) w.onTowerWin?.(sid, st.floor);
   sendTowerState(w, run);
+}
+
+/**
+ * Người có quyền `towerNext` lúc này: ĐỘI TRƯỞNG lúc mở (`run.leader`) nếu còn ở trong phòng và còn sống; đội trưởng gục / rời thì quyền chuyển cho thành viên còn trong phòng và còn sống
+ * vào đầu danh sách đội (thứ tự lúc mở; góp ý của B ở #2070: đội trưởng thường là người mời nên hay gục đầu tiên, cả đội không được mất quyền lên tầng). Không còn ai thì `undefined`.
+ */
+export function towerLeaderKey(w: World, run: Run): string | undefined {
+  const alive = aliveKeys(w);
+  const inside = new Set(insideMembers(w, run).map((m) => m.key));
+  for (const k of [run.leader, ...run.members.keys()]) if (inside.has(k) && alive.has(k)) return k;
+  return undefined;
 }
 
 /**
@@ -404,7 +422,7 @@ export function towerNext(w: World, sid: string) {
   const r = w.ready(sid);
   const st = run?.tower;
   if (!run || !st || !r) return;
-  if (keyOfName(r.p.name) !== run.leader)
+  if (keyOfName(r.p.name) !== towerLeaderKey(w, run))
     return void toast(w, sid, "Chỉ đội trưởng mới chọn lên tầng kế.");
   if (st.phase !== "cleared" || run.exitAt !== null || w.now >= run.deadline) return;
   if (st.floor >= TOWER_FLOORS)
@@ -513,7 +531,7 @@ function stateFor(w: World, run: Run, sid: string, key: string): TowerStateMsg |
     best: c.soul.tower?.best ?? 0,
     rewarded: st.awarded.has(sid),
     canNext:
-      key === run.leader &&
+      key === towerLeaderKey(w, run) &&
       st.phase === "cleared" &&
       run.exitAt === null &&
       st.runFloors < TOWER_FLOORS_PER_RUN &&
@@ -528,4 +546,54 @@ export function sendTowerState(w: World, run: Run) {
     const msg = stateFor(w, run, m.sid, m.key);
     if (msg) w.events.towerState(m.sid, msg);
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Thưởng tầng (T2.3)
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Trao thưởng tầng `floor` cho MỘT người (gọi SAU khi `Soul.tower` đã ghi sổ xong, xem `WorldRoom.towerWin`: ghi sổ TRƯỚC, trao SAU, nên sập giữa chừng chỉ có thể MẤT thưởng, không bao giờ nhân đôi):
+ * Linh thạch cố định + từng món theo xác suất (tung riêng cho người này) từ `TOWER_REWARD[dải][loại tầng]`. Túi không đủ chỗ thì phần thừa rơi dưới chân, chủ là người đó. Đánh dấu `Run.tower.awarded`
+ * (cờ `rewarded` của `towerState`) và báo toast + HUD. Trả phần đã trao, hoặc `undefined` nếu tầng không có định nghĩa / người không còn trong phòng.
+ */
+export function payTowerFloorReward(
+  w: World,
+  sid: string,
+  floor: number,
+): { coin: number; items: { itemId: string; qty: number }[] } | undefined {
+  const f = towerFloorOf(floor);
+  const p = w.state.players.get(sid);
+  if (!f || !p || !w.ctrl.has(sid)) return undefined;
+  const reward = TOWER_REWARD[f.band][f.kind];
+  const coin = Math.max(0, changeCoin(w, sid, reward.coin));
+  const items: { itemId: string; qty: number }[] = [];
+  for (const r of reward.items) {
+    if (!(r.chance >= 1) && !(Math.random() < r.chance)) continue;
+    const left = giveItem(w, sid, r.itemId, r.qty);
+    if (left > 0) spawnLoot(w, r.itemId, left, p.x, p.y, sid);
+    items.push({ itemId: r.itemId, qty: r.qty });
+  }
+  if (items.length > 0) refreshQuests(w, sid); // bước "thu thập" phụ thuộc túi đồ
+  const run = runOfWorld(w);
+  if (run?.tower && run.tower.floor === floor) run.tower.awarded.add(sid);
+  w.audit?.("tower.reward", { name: p.name, floor, coin, items: items.length });
+  toast(
+    w,
+    sid,
+    `Thưởng tầng ${floor}: +${coin} Linh thạch${items.length > 0 ? ` và ${items.length} vật phẩm` : ""}.`,
+    "good",
+  );
+  if (run) sendTowerState(w, run);
+  return { coin, items };
+}
+
+/** Thắng tầng nhưng KHÔNG được thưởng vì hết lượt ngày (`TOWER_DAILY_FLOORS`): báo rõ lý do (tiến độ vẫn ghi). */
+export function towerNoReward(w: World, sid: string, floor: number): void {
+  toast(
+    w,
+    sid,
+    `Tầng ${floor} đã thắng, nhưng hôm nay đã đủ ${TOWER_DAILY_FLOORS} tầng tính thưởng.`,
+    "info",
+  );
 }

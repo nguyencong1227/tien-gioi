@@ -14,8 +14,10 @@ import {
   TOWER_LOOT_MS,
   TOWER_NPCS,
   TOWER_RETRY_MS,
+  TOWER_REWARD,
   TOWER_RUN_ID,
   getMap,
+  INVENTORY_SLOTS,
   towerFloorOf,
   type TowerRole,
 } from "@tien-gioi/shared";
@@ -36,11 +38,14 @@ import {
   checkTowerOpen,
   finishTower,
   openTower,
+  payTowerFloorReward,
   startFloor,
   tickTowerRun,
   towerKilled,
+  towerLeaderKey,
   towerMemberJoined,
   towerNext,
+  towerNoReward,
   towerOpenFailMessage,
   towerSpots,
   type TowerMemberCheck,
@@ -877,5 +882,127 @@ describe("nối vào vòng tick và vòng bí cảnh", () => {
     expect(r.run.phase).toBe("lost");
     expect(r.run.endReason).toBe("timeout");
     expect(r.t.dungeonEnds).toHaveLength(0); // không gửi kết quả bí cảnh
+  });
+});
+
+describe("quyền lên tầng khi đội trưởng gục / rời (góp ý của B ở #2070)", () => {
+  it("đội trưởng còn trong phòng và còn sống thì vẫn là người có quyền", () => {
+    const r = room();
+    expect(towerLeaderKey(r.w, r.run)).toBe(key(LEADER));
+  });
+
+  it("đội trưởng gục: quyền chuyển cho thành viên còn đứng; không còn ai đứng thì không ai", () => {
+    const r = room();
+    r.a.p.dead = true;
+    expect(towerLeaderKey(r.w, r.run)).toBe(key(MEMBER));
+    r.b.p.dead = true;
+    expect(towerLeaderKey(r.w, r.run)).toBeUndefined();
+  });
+
+  it("đội trưởng đã rời (status left) hoặc không còn trong phòng: quyền chuyển đi", () => {
+    const r = room();
+    r.run.members.get(key(LEADER))!.status = "left";
+    expect(towerLeaderKey(r.w, r.run)).toBe(key(MEMBER));
+    const q = room();
+    q.w.state.players.delete(LEADER);
+    expect(towerLeaderKey(q.w, q.run)).toBe(key(MEMBER));
+  });
+
+  it("towerNext: người thay thế lên tầng được, người không có quyền thì không; canNext của HUD theo cùng quy tắc", () => {
+    const r = room();
+    killAll(r, "lau_la", MEMBER);
+    expect(r.st.phase).toBe("cleared");
+    dungeonFall(r.w, LEADER, r.a.p, r.a.c); // đội trưởng gục, bị đẩy ra
+    r.t.towerStates.length = 0;
+    r.w.tick = 20;
+    tickTowerRun(r.w);
+    const by = Object.fromEntries(r.t.towerStates.map((x) => [x.sid, x.msg]));
+    expect(by[MEMBER].canNext).toBe(true);
+    towerNext(r.w, MEMBER);
+    expect(r.st.floor).toBe(2);
+    expect(r.st.phase).toBe("fighting");
+    // đội trưởng gục không còn quyền
+    const q = room();
+    killAll(q, "lau_la");
+    q.a.p.dead = true;
+    towerNext(q.w, LEADER);
+    expect(q.st.floor).toBe(1);
+  });
+});
+
+describe("thắng tầng dọn quái còn sót (thắng = yên)", () => {
+  it("hạ đủ tinh anh mục tiêu: lâu la ngoài mục tiêu biến mất ngay, không đánh người nhặt đồ", () => {
+    const r = room(3);
+    expect(monstersOf(r.w, "lau_la").length).toBeGreaterThan(0);
+    killAll(r, "tinh_anh");
+    expect(r.st.phase).toBe("cleared");
+    expect(monstersOf(r.w)).toHaveLength(0);
+    expect(r.w.state.monsters.size).toBe(0);
+  });
+});
+
+describe("thưởng tầng (payTowerFloorReward)", () => {
+  const reward = TOWER_REWARD.thap.lau_la as { coin: number; items: unknown[] };
+  const origItems = reward.items;
+  afterEach(() => {
+    reward.items = origItems;
+  });
+
+  it("Linh thạch cố định theo dải x loại tầng, đánh dấu đã thưởng, báo toast, HUD cập nhật cờ rewarded", () => {
+    const r = room();
+    const coin0 = r.a.c.coin;
+    r.t.towerStates.length = 0;
+    const out = payTowerFloorReward(r.w, LEADER, 1)!;
+    expect(out).toEqual({ coin: reward.coin, items: [] });
+    expect(r.a.c.coin).toBe(coin0 + reward.coin);
+    expect(r.st.awarded.has(LEADER)).toBe(true);
+    expect(r.st.awarded.has(MEMBER)).toBe(false);
+    expect(r.t.toasts.at(-1)?.msg.text).toMatch(/Thưởng tầng 1/);
+    const hud = r.t.towerStates.find((x) => x.sid === LEADER)!.msg;
+    expect(hud.rewarded).toBe(true);
+    expect(r.t.towerStates.find((x) => x.sid === MEMBER)!.msg.rewarded).toBe(false);
+  });
+
+  it("đúng khung theo tầng: dải cao và trùm thưởng nhiều hơn dải thấp lâu la", () => {
+    const r = room();
+    const c0 = r.a.c.coin;
+    payTowerFloorReward(r.w, LEADER, 25); // dải cao, trùm đoạn
+    expect(r.a.c.coin - c0).toBe(TOWER_REWARD.cao.trum.coin);
+    expect(TOWER_REWARD.cao.trum.coin).toBeGreaterThan(TOWER_REWARD.thap.lau_la.coin);
+  });
+
+  it("vật phẩm theo xác suất: chance 1 luôn có, chance rất nhỏ gần như không; túi đầy thì rơi dưới chân, chủ là người đó", () => {
+    const r = room();
+    reward.items = [
+      { itemId: "tu_khi_dan", qty: 2, chance: 1 },
+      { itemId: "vay_mang", qty: 1, chance: 1e-12 },
+    ];
+    const out = payTowerFloorReward(r.w, LEADER, 1)!;
+    expect(out.items).toEqual([{ itemId: "tu_khi_dan", qty: 2 }]);
+    expect(r.a.c.inv.some((s) => s?.itemId === "tu_khi_dan" && s.qty === 2)).toBe(true);
+
+    const q = room();
+    for (let i = 0; i < INVENTORY_SLOTS; i++) q.a.c.inv[i] = { itemId: "da_ho", qty: 1 };
+    reward.items = [{ itemId: "tu_khi_dan", qty: 2, chance: 1 }];
+    const loot0 = q.w.state.loot.size;
+    payTowerFloorReward(q.w, LEADER, 1);
+    expect(q.w.state.loot.size).toBe(loot0 + 1);
+    expect([...q.w.state.loot.values()].some((l) => l.owner === LEADER)).toBe(true);
+  });
+
+  it("người không còn trong phòng hoặc tầng lạ: không trao, không ném", () => {
+    const r = room();
+    expect(payTowerFloorReward(r.w, "NguoiLa", 1)).toBeUndefined();
+    expect(payTowerFloorReward(r.w, LEADER, 0)).toBeUndefined();
+    expect(payTowerFloorReward(r.w, LEADER, 41)).toBeUndefined();
+    expect(r.a.c.coin).toBe(0);
+  });
+
+  it("hết lượt ngày: lời báo nói rõ trần và KHÔNG đánh dấu đã thưởng", () => {
+    const r = room();
+    towerNoReward(r.w, LEADER, 11);
+    expect(r.t.toasts.at(-1)?.msg.text).toContain(String(TOWER_DAILY_FLOORS));
+    expect(r.st.awarded.size).toBe(0);
+    expect(r.a.c.coin).toBe(0);
   });
 });

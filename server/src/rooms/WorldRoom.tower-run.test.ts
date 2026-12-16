@@ -16,9 +16,12 @@ import {
   LINH_HU_MAP_ID,
   NPC_BY_ID,
   TOWER_MSG,
+  TOWER_DAILY_FLOORS,
   TOWER_NPCS,
+  TOWER_REWARD,
   TOWER_RUN_DEF,
   TOWER_RUN_ID,
+  dayKey,
   getMap,
   roomNameOf,
   towerFloorOf,
@@ -342,6 +345,59 @@ describe("Vô Nhai Uyên qua tin nhắn thật (T2.2)", () => {
     ra.send(TOWER_MSG.leave, {});
     const back = await waitFor(() => h.travels[0], 5000, "travelTo về");
     expect(back.mapId).toBe(DEFAULT_MAP_ID);
+  });
+
+  it("thắng tầng: GHI SỔ chân linh (tệp) rồi trao Linh thạch, cờ rewarded cho HUD, bộ đếm xã hội tower; hết lượt ngày thì vẫn ghi tiến độ nhưng KHÔNG thưởng", async () => {
+    const h = await atGate();
+    const { ra } = await intoTower(h);
+    const w = (serverRoom(ra) as any).world;
+    const sid = ra.sessionId;
+    const c = w.ctrl.get(sid);
+    const souls = (serverRoom(ra) as any).souls;
+    const soulKey: string = c.identity.soulKey;
+    const killAllFloor = () => {
+      for (const [id, mc] of [...w.mctrl]) {
+        mc.damageBy.set(sid, 20);
+        killMonster(w, id, mc);
+      }
+    };
+    const coin0 = c.coin;
+    killAllFloor();
+    // sổ ghi TRƯỚC, thưởng SAU (đợi cả hai)
+    await waitFor(() => c.soul.tower?.best === 1, 5000, "Soul.tower.best = 1");
+    await waitFor(
+      () => c.coin === coin0 + TOWER_REWARD.thap.lau_la.coin,
+      5000,
+      "Linh thạch thưởng",
+    );
+    const filed = await souls.get(soulKey);
+    expect(filed.tower).toMatchObject({ best: 1, daily: { day: dayKey(w.now), floors: 1 } });
+    const hud = await waitFor(
+      () => [...h.towers].reverse().find((m) => m.phase === "cleared" && m.rewarded),
+      4000,
+      "towerState rewarded",
+    );
+    expect(hud.best).toBe(1);
+    await waitFor(() => c.soul.social?.counters?.tower === 1, 5000, "bộ đếm xã hội tower");
+
+    // hết lượt ngày: đặt bộ đếm ngày đầy rồi thắng tầng 2
+    await souls.update(soulKey, (s: any) => ({
+      ...s,
+      tower: { best: 1, daily: { day: dayKey(w.now), floors: TOWER_DAILY_FLOORS } },
+    }));
+    c.soul = await souls.get(soulKey);
+    ra.send(TOWER_MSG.next, {});
+    await waitFor(() => w.mctrl.size > 0 && [...w.mctrl.values()][0].tower, 4000, "tầng 2 sinh");
+    const coin1 = c.coin;
+    killAllFloor();
+    await waitFor(() => c.soul.tower?.best === 2, 5000, "Soul.tower.best = 2 dù hết lượt thưởng");
+    await sleep(300);
+    expect(c.coin).toBe(coin1); // không thưởng
+    expect((await souls.get(soulKey)).tower).toMatchObject({
+      best: 2,
+      daily: { floors: TOWER_DAILY_FLOORS },
+    });
+    await waitFor(() => c.soul.social?.counters?.tower === 2, 5000, "bộ đếm xã hội tower = 2");
   });
 
   it("tin rác và sai quyền: không lập run, không mất kết nối", async () => {
