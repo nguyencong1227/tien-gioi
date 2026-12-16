@@ -26,6 +26,7 @@ import {
   JOIN_BAD_TOKEN,
   JOIN_NEED_CHARACTER,
   DUNGEON_MSG,
+  TOWER_MSG,
   DUEL_MSG,
   HEARTBEAT_MSG,
   AMBUSH_MSG,
@@ -210,6 +211,7 @@ import {
   enterDungeon,
   leaveDungeon,
   entryMapOf,
+  isTowerRun,
   memberJoined,
   memberLeft,
   openDungeon,
@@ -218,6 +220,7 @@ import {
   runReady,
   type Run,
 } from "../systems/dungeon";
+import { openTower, towerMemberJoined, towerNext, warmTowerNav } from "../systems/tower";
 import { applyRebirth, creditSoul } from "../systems/reincarnation";
 import { lenientRebirth } from "../systems/rebirth-choice";
 import { headersAllowed, isProduction, type OriginPolicy } from "../origin-guard";
@@ -385,6 +388,7 @@ export class WorldRoom extends Room<WorldState> {
         dungeonEnd: (sid, msg) => this.sendTo(sid, DUNGEON_MSG.end, msg),
         dungeonState: (sid, msg) => this.sendTo(sid, DUNGEON_MSG.state, msg),
         dungeonFallen: (sid, msg) => this.sendTo(sid, DUNGEON_MSG.fallen, msg),
+        towerState: (sid, msg) => this.sendTo(sid, TOWER_MSG.state, msg),
         duelInvited: (sid, msg) => this.sendTo(sid, DUEL_MSG.invited, msg),
         duelState: (sid, msg) => this.sendTo(sid, DUEL_MSG.state, msg),
         duelEnd: (sid, msg) => this.sendTo(sid, DUEL_MSG.end, msg),
@@ -506,6 +510,7 @@ export class WorldRoom extends Room<WorldState> {
     if (run) {
       // Tháp Vô Nhai Uyên: KHÔNG sinh quái ban đầu của bản đồ Linh Hư, mỗi tầng do `systems/tower.ts` đặt
       if (run.dungeonId !== TOWER_RUN_ID) spawnDungeonMonsters(this.world);
+      else warmTowerNav(this.world); // lưới tìm đường cho mọi cỡ quái của tháp, dựng một lần ở đây thay vì trong tick
     } else if (!ticket) {
       spawnInitial(this.world); // đấu trường: kẻ địch do `createArena` đặt, không sinh tự nhiên
       // Phòng thường nhận người vào với toạ độ đã lưu (`safeSpot` kiểm "tới được từ trấn"): dựng sẵn mặt nạ đi bộ ở đây, cạnh việc làm ấm lưới quái, để lần vào ĐẦU TIÊN không trễ ~15-25 ms trong `onJoin`
@@ -569,6 +574,10 @@ export class WorldRoom extends Room<WorldState> {
     this.on(DUNGEON_MSG.enter, (sid, m) => void enterDungeon(w, sid, m));
     this.on(DUNGEON_MSG.decline, (sid, m) => declineDungeon(w, sid, m));
     this.on(DUNGEON_MSG.leave, (sid) => leaveDungeon(w, sid));
+    // Vô Nhai Uyên (T2.2, `systems/tower.ts`): vào tháp bằng NPC Thủ Môn, lên tầng kế (đội trưởng), rời (dùng chung đường rời của bí cảnh)
+    this.on(TOWER_MSG.enter, (sid, m) => void openTower(w, sid, m));
+    this.on(TOWER_MSG.next, (sid) => towerNext(w, sid));
+    this.on(TOWER_MSG.leave, (sid) => leaveDungeon(w, sid));
     // PK thách đấu (docs/THIET_KE_PK.md): hai người cùng phòng, hai bên đồng ý
     this.on(DUEL_MSG.challenge, (sid, m) => duelChallenge(w, sid, m));
     this.on(DUEL_MSG.accept, (sid, m) => duelAnswer(w, sid, m, true));
@@ -972,6 +981,7 @@ export class WorldRoom extends Room<WorldState> {
     if (inRun) {
       const run = runOfWorld(this.world);
       if (run) memberJoined(this.world, run, save.name.toLowerCase());
+      if (run && isTowerRun(run)) towerMemberJoined(this.world, run); // Vô Nhai Uyên: người đầu tiên vào thì sinh tầng đầu, người sau nhận trạng thái
       if (this.world.arena) arenaJoined(this.world, client.sessionId); // đồng hồ trận bắt đầu, chốt giá giữa trận
       this.autoDispose = true; // có người rồi: trống thì huỷ phòng ngay
     }

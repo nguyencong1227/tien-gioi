@@ -1,6 +1,6 @@
 // Phòng tạm của Vô Nhai Uyên (T2.1): server Colyseus thật. Run tháp dùng chung vòng đời phòng của bí cảnh (mời -> vào -> về chỗ vào) nhưng:
 // phòng KHÔNG sinh quái ban đầu của bản đồ Linh Hư, chỗ vào / chỗ lưu là `Run.entryMapId` (bản đồ của NPC Thủ Môn), không gửi HUD bí cảnh.
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -14,12 +14,17 @@ import {
   HAC_PHONG_ID,
   JOIN_NOT_IN_RUN,
   LINH_HU_MAP_ID,
+  NPC_BY_ID,
+  TOWER_MSG,
+  TOWER_NPCS,
   TOWER_RUN_DEF,
   TOWER_RUN_ID,
   getMap,
   roomNameOf,
+  towerFloorOf,
   type DungeonInviteMsg,
   type DungeonStateMsg,
+  type TowerStateMsg,
   type TravelToMsg,
 } from "@tien-gioi/shared";
 import type { WorldRoom } from "./WorldRoom";
@@ -31,10 +36,13 @@ const dataDir = mkdtempSync(path.join(tmpdir(), "tien-gioi-thap-"));
 let PORT = 0;
 let server: Server;
 let WorldRoomClass: typeof WorldRoom;
+// Nạp SAU khi đặt DATA_DIR (combat kéo theo store.ts đọc DATA_DIR lúc nạp module)
+let killMonster: typeof import("../systems/combat").killMonster;
 const rooms: Room[] = [];
 
 beforeAll(async () => {
   process.env.DATA_DIR = dataDir; // store.ts đọc biến này lúc nạp module
+  ({ killMonster } = await import("../systems/combat"));
   const { WorldRoom, defineRooms } = await import("./WorldRoom");
   WorldRoomClass = WorldRoom;
   server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
@@ -89,12 +97,15 @@ interface Hero {
   room: Room;
   invites: DungeonInviteMsg[];
   states: DungeonStateMsg[];
-  travels: TravelToMsg[];
+  towers: TowerStateMsg[];
+  travels: TowerTravel[];
 }
+type TowerTravel = TravelToMsg;
 
 function listen(room: Room, h: Hero) {
   room.onMessage(DUNGEON_MSG.invite, (m: DungeonInviteMsg) => h.invites.push(m));
   room.onMessage(DUNGEON_MSG.state, (m: DungeonStateMsg) => h.states.push(m));
+  room.onMessage(TOWER_MSG.state, (m: TowerStateMsg) => h.towers.push(m));
   room.onMessage("travelTo", (m: TravelToMsg) => h.travels.push(m));
   for (const t of ["inv", "wallet", "quests", "dialog", "chat", "fx", "dmg", "soul", "toast"])
     room.onMessage(t, () => {});
@@ -107,7 +118,7 @@ async function spawn(): Promise<Hero> {
     name,
     secret,
   });
-  const h: Hero = { name, secret, room, invites: [], states: [], travels: [] };
+  const h: Hero = { name, secret, room, invites: [], states: [], towers: [], travels: [] };
   listen(room, h);
   rooms.push(room);
   await waitFor(() => (room.state as any)?.players?.get(room.sessionId));
@@ -122,6 +133,7 @@ async function followTravel(h: Hero, t: TravelToMsg): Promise<Room> {
   h.room = room;
   h.travels = [];
   h.states = [];
+  h.towers = [];
   listen(room, h);
   rooms.push(room);
   await waitFor(() => (room.state as any)?.players?.get(room.sessionId), 4000, "vào phòng tạm");
@@ -227,5 +239,130 @@ describe("phòng tạm của run tháp", () => {
         secret: other.secret,
       }),
     ).rejects.toMatchObject({ code: JOIN_NOT_IN_RUN });
+  });
+});
+
+describe("Vô Nhai Uyên qua tin nhắn thật (T2.2)", () => {
+  const gate = NPC_BY_ID["truong_tran"]!;
+  beforeEach(() => {
+    (TOWER_NPCS as string[]).push("truong_tran");
+  });
+  afterEach(() => {
+    (TOWER_NPCS as string[]).length = 0;
+  });
+
+  /** Người chơi ở Lạc Hà, đủ Nguyên Anh, đứng cạnh Thủ Môn Vô Nhai. */
+  async function atGate(): Promise<Hero> {
+    const h = await spawn();
+    const p = serverState(h.room).players.get(h.room.sessionId)!;
+    p.realm = 4;
+    p.tier = 0;
+    p.x = gate.x;
+    p.y = gate.y;
+    return h;
+  }
+
+  /** `towerEnter` -> mời -> `dungeonEnter` -> `travelTo` -> vào phòng tháp; trả phòng tháp. */
+  async function intoTower(h: Hero, floor = 1) {
+    h.room.send(TOWER_MSG.enter, { npcId: "truong_tran", floor });
+    await waitFor(() => h.invites.length > 0, 5000, "lời mời tháp");
+    const run = [...WorldRoomClass.hub.runs.all()][0];
+    h.room.send(DUNGEON_MSG.enter, { runId: run.id });
+    const t = await waitFor(() => h.travels[0], 5000, "travelTo vào tháp");
+    const ra = await followTravel(h, t);
+    return { run, ra };
+  }
+
+  it("luồng đầy đủ: towerEnter -> mời -> vào -> tầng 1 sinh quái + towerState -> hạ mục tiêu -> cleared (canNext) -> towerNext sang tầng 2 -> towerLeave về chỗ vào", async () => {
+    const h = await atGate();
+    const { run, ra } = await intoTower(h);
+    expect(run.dungeonId).toBe(TOWER_RUN_ID);
+    expect(run.entryMapId).toBe(DEFAULT_MAP_ID);
+    const f1 = towerFloorOf(1)!;
+    // tầng 1 sinh khi người đầu tiên vào; HUD nhận trạng thái
+    const st1 = await waitFor(() => h.towers.at(-1), 4000, "towerState tầng 1");
+    expect(st1).toMatchObject({
+      floor: 1,
+      phase: "fighting",
+      kind: "lau_la",
+      goalRole: "lau_la",
+      goalTotal: f1.goalCount,
+      goalLeft: f1.goalCount,
+      runFloors: 1,
+      best: 0,
+      rewarded: false,
+      canNext: false,
+    });
+    expect(st1.name).toBe(f1.name);
+    expect(st1.members).toEqual([{ name: h.name, alive: true }]);
+    expect(serverState(ra).monsters.size).toBe(f1.total);
+    expect(h.states).toHaveLength(0); // không HUD bí cảnh
+
+    // hạ hết quái tầng (ghi sát thương cho người chơi): thắng, mở giờ nhặt đồ, đội trưởng được lên tầng kế
+    const w = (serverRoom(ra) as any).world;
+    const sid = ra.sessionId;
+    for (const [id, mc] of [...w.mctrl]) {
+      mc.damageBy.set(sid, 20);
+      killMonster(w, id, mc);
+    }
+    const cleared = await waitFor(
+      () => [...h.towers].reverse().find((m) => m.phase === "cleared"),
+      4000,
+      "towerState cleared",
+    );
+    expect(cleared.canNext).toBe(true);
+    expect(cleared.goalLeft).toBe(0);
+    expect(serverState(ra).monsters.size).toBe(0);
+
+    ra.send(TOWER_MSG.next, {});
+    const st2 = await waitFor(
+      () => [...h.towers].reverse().find((m) => m.floor === 2 && m.phase === "fighting"),
+      4000,
+      "towerState tầng 2",
+    );
+    expect(st2.runFloors).toBe(2);
+    expect(serverState(ra).monsters.size).toBe(towerFloorOf(2)!.total);
+
+    // rời: về chỗ vào (bản đồ của NPC), run không còn là chỗ ghi hồ sơ
+    h.travels = [];
+    ra.send(TOWER_MSG.leave, {});
+    const back = await waitFor(() => h.travels[0], 5000, "travelTo về");
+    expect(back.mapId).toBe(DEFAULT_MAP_ID);
+  });
+
+  it("tin rác và sai quyền: không lập run, không mất kết nối", async () => {
+    const h = await atGate();
+    for (const raw of [
+      undefined,
+      null,
+      5,
+      "x",
+      [],
+      {},
+      { npcId: "truong_tran" },
+      { npcId: "truong_tran", floor: "1" },
+      { npcId: "truong_tran", floor: 99 },
+      { npcId: "../x", floor: 1 },
+      { npcId: "duoc_su", floor: 1 },
+    ])
+      h.room.send(TOWER_MSG.enter, raw as never);
+    h.room.send(TOWER_MSG.next, {});
+    h.room.send(TOWER_MSG.leave, {});
+    await sleep(400);
+    expect(WorldRoomClass.hub.runs.size).toBe(0);
+    expect(h.invites).toHaveLength(0);
+    expect(h.room.connection.isOpen).toBe(true);
+  });
+
+  it("chưa đủ Nguyên Anh hoặc chưa mở tầng 2: không lập run", async () => {
+    const low = await spawn();
+    const lp = serverState(low.room).players.get(low.room.sessionId)!;
+    lp.x = gate.x;
+    lp.y = gate.y; // Luyện Khí
+    low.room.send(TOWER_MSG.enter, { npcId: "truong_tran", floor: 1 });
+    const h = await atGate();
+    h.room.send(TOWER_MSG.enter, { npcId: "truong_tran", floor: 2 });
+    await sleep(400);
+    expect(WorldRoomClass.hub.runs.size).toBe(0);
   });
 });

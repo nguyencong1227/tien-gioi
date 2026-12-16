@@ -2,7 +2,14 @@
 // Client bình thường không bao giờ chạm giới hạn; vượt thì tin nhắn bị bỏ qua.
 // Bỏ qua quá nhiều trong thời gian ngắn (spam có chủ đích) thì báo để phòng ngắt kết nối.
 
-import { AMBUSH_MSG, FINAL_CHOICE_MSG, LOOK_MSG, SKILL_MSG, SOCIAL_MSG } from "@tien-gioi/shared";
+import {
+  AMBUSH_MSG,
+  FINAL_CHOICE_MSG,
+  LOOK_MSG,
+  SKILL_MSG,
+  SOCIAL_MSG,
+  TOWER_MSG,
+} from "@tien-gioi/shared";
 
 export interface Limit {
   /** Số tin nhắn hồi lại mỗi giây */
@@ -43,6 +50,8 @@ export const MESSAGE_LIMITS: Record<string, Limit> = {
   // `lookSalon` đổi diện mạo có thể thu tiền + ghi hồ sơ, `lookBuy` ghi hồ sơ + chân linh: người thật làm vài lần mỗi phút
   [LOOK_MSG.salon]: { perSec: 1, burst: 3 },
   [LOOK_MSG.buy]: { perSec: 1, burst: 4 },
+  // Vô Nhai Uyên (T2.2): `towerEnter` lập run + tạo phòng tạm (đắt), người thật bấm một lần mỗi lần vào; `towerNext` / `towerLeave` dùng hạn mức mặc định
+  [TOWER_MSG.enter]: { perSec: 1, burst: 3 },
   chat: { perSec: 2, burst: 5 },
   // Nhịp tim: client gửi mỗi `NET_BEAT_MS` = 1 giây (mục 33; bản cũ 5 giây) + 1 lần lúc quay lại tiền cảnh; chặn vì mỗi ping tốn một tin trả lời
   ping: { perSec: 2, burst: 6 },

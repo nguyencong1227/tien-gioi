@@ -21,6 +21,8 @@ import {
   DUNGEON_STATE_MS,
   TICK_MS,
   TOWER_RUN_ID,
+  TOWER_RETRY_MS,
+  towerRewardsLeft,
   TRAVEL_COMBAT_LOCK_MS,
   canOpenDungeon,
   dayKey,
@@ -42,6 +44,8 @@ import {
   type DungeonMemberView,
   type DungeonPhase,
   type DungeonStateMsg,
+  type TowerPhase,
+  type TowerRole,
 } from "@tien-gioi/shared";
 import type { Player } from "../schema";
 import type { MonsterCtrl, PlayerCtrl, World } from "../world";
@@ -74,6 +78,25 @@ export interface RunMember {
   fell?: boolean;
 }
 
+/** Trạng thái tầng của một run THÁP (`systems/tower.ts`); run bí cảnh không có. */
+export interface TowerRunState {
+  /** Tầng đội chọn lúc mở (kiểm `towerCanEnter` cho từng người) */
+  startFloor: number;
+  /** Tầng đang chơi (chưa vào phòng: bằng `startFloor`) */
+  floor: number;
+  /** Số tầng đã BẮT ĐẦU trong lần mở này (tối đa `TOWER_FLOORS_PER_RUN`) */
+  runFloors: number;
+  /** `waiting`: chưa ai vào phòng nên tầng đầu chưa sinh; còn lại theo `TowerPhase` */
+  phase: "waiting" | TowerPhase;
+  goalRole: TowerRole;
+  goalTotal: number;
+  goalLeft: number;
+  /** Sát thương mỗi người (sessionId của phòng tháp) đã gây cho các quái ĐÃ CHẾT của tầng: điều kiện được tính thưởng tầng */
+  damage: Map<string, number>;
+  /** Những người đã được tính thưởng tầng hiện tại (T2.3): dùng cho cờ `rewarded` của `towerState` */
+  awarded: Set<string>;
+}
+
 export interface Run {
   /** 128 bit ngẫu nhiên, hex thường (`RUN_ID_RE`): đoán không được */
   readonly id: string;
@@ -101,6 +124,8 @@ export interface Run {
   exitAt: number | null;
   /** Lý do kết thúc (chỉ có sau khi `finishRun`) */
   endReason: DungeonEndReason | null;
+  /** Chỉ run THÁP (`isTowerRun`): trạng thái tầng. Run bí cảnh để trống. */
+  tower?: TowerRunState;
 }
 
 /** Sổ run của cả tiến trình (`Hub.runs`): chỉ mục theo run và theo khoá đạo hiệu. */
@@ -109,6 +134,8 @@ export class Runs {
   private readonly runOfKey = new Map<string, string>();
   /** Lần mở gần nhất của mỗi đội trưởng (hồi chiêu) */
   private readonly lastOpenAt = new Map<string, number>();
+  /** Vừa thua một tầng tháp: khoá (đạo hiệu) -> tới lúc nào (ms của `World.now`) mới được mở tháp lại (`TOWER_RETRY_MS`) */
+  private readonly towerRetryAt = new Map<string, number>();
   private nextCheckAt = 0;
 
   /** Số run đang mở (đếm theo `MAX_DUNGEON_RUNS`). */
@@ -138,13 +165,25 @@ export class Runs {
 
   /** Số đội trưởng còn đang trong hồi chiêu mở (số đo / test rò rỉ: về 0 sau khi hết hồi chiêu và qua một nhịp kiểm). */
   get cooldownSize() {
-    return this.lastOpenAt.size;
+    return this.lastOpenAt.size + this.towerRetryAt.size;
+  }
+
+  /** Ghi nhận `key` vừa thua một tầng tháp lúc `now`: chưa mở lại được trong `TOWER_RETRY_MS`. */
+  setTowerRetry(key: string, now: number) {
+    this.towerRetryAt.set(key, now + TOWER_RETRY_MS);
+  }
+
+  /** Còn bao nhiêu ms nữa `key` mới được mở tháp lại (0 = được). */
+  towerRetryLeft(key: string, now: number): number {
+    const until = this.towerRetryAt.get(key);
+    return until === undefined ? 0 : Math.max(0, until - now);
   }
 
   /** @internal Bỏ các mục hồi chiêu đã hết (không có thì mỗi đội trưởng từng mở để lại một mục suốt đời tiến trình). */
   _sweepCooldowns(now: number) {
     for (const [key, at] of this.lastOpenAt)
       if (now - at >= DUNGEON_OPEN_COOLDOWN_MS) this.lastOpenAt.delete(key);
+    for (const [key, until] of this.towerRetryAt) if (now >= until) this.towerRetryAt.delete(key);
   }
 
   /** @internal Đăng ký run mới và chiếm chỗ của từng thành viên. */
@@ -174,11 +213,12 @@ export class Runs {
     this.byId.clear();
     this.runOfKey.clear();
     this.lastOpenAt.clear();
+    this.towerRetryAt.clear();
     this.nextCheckAt = 0;
   }
 }
 
-const keyOfName = (name: string) => name.toLowerCase();
+export const keyOfName = (name: string) => name.toLowerCase();
 
 /** Run này là lần chạy tháp Vô Nhai Uyên (không phải bí cảnh trong `DUNGEONS`). */
 export const isTowerRun = (run: Pick<Run, "dungeonId">): boolean => run.dungeonId === TOWER_RUN_ID;
@@ -192,7 +232,7 @@ const toast = (w: World, sid: string, text: string, tone: "good" | "bad" | "info
   w.events.toast(sid, { text, tone });
 
 /** Gửi toast cho một người theo khoá, ở phòng nào cũng được (im lặng nếu không tìm thấy). */
-function toastKey(w: World, key: string, text: string, tone: "good" | "bad" | "info") {
+export function toastKey(w: World, key: string, text: string, tone: "good" | "bad" | "info") {
   const loc = w.hub.locate(key);
   if (loc) loc.w.events.toast(loc.sid, { text, tone });
 }
@@ -224,7 +264,7 @@ export function rewardsLeftOf(c: PlayerCtrl, now: number): number {
 }
 
 /** Người chơi ở bất cứ phòng nào, nhìn bằng con mắt của `canOpenDungeon`. */
-function memberCheck(w: World, key: string): DungeonMemberCheck {
+export function memberCheck(w: World, key: string): DungeonMemberCheck {
   const loc = w.hub.locate(key);
   const name = loc?.p.name ?? w.parties.names.get(key) ?? key;
   if (!loc) {
@@ -241,7 +281,7 @@ function memberCheck(w: World, key: string): DungeonMemberCheck {
 }
 
 /** Thành viên đội của người chơi `key` (không có đội thì chỉ chính họ) và họ có phải đội trưởng không. */
-function partyOf(w: World, key: string): { keys: readonly string[]; isLeader: boolean } {
+export function partyOf(w: World, key: string): { keys: readonly string[]; isLeader: boolean } {
   const id = w.parties.partyIdOf(key);
   const party = id === undefined ? undefined : w.parties._get(id);
   if (!party) return { keys: [key], isLeader: true };
@@ -447,7 +487,7 @@ export function runOfWorld(w: World): Run | undefined {
 }
 
 /** Đạo hiệu (viết thường) của những người ĐANG CÓ MẶT và còn sống trong phòng này. */
-function aliveKeys(w: World): Set<string> {
+export function aliveKeys(w: World): Set<string> {
   const alive = new Set<string>();
   w.state.players.forEach((p) => {
     if (!p.dead) alive.add(keyOfName(p.name));
@@ -488,7 +528,7 @@ export function leaveDungeon(w: World, sid: string) {
 }
 
 /** Thành viên đang ở trong phòng này (`inside`), kèm sessionId. */
-function insideMembers(w: World, run: Run): { sid: string; key: string; dead: boolean }[] {
+export function insideMembers(w: World, run: Run): { sid: string; key: string; dead: boolean }[] {
   const out: { sid: string; key: string; dead: boolean }[] = [];
   w.state.players.forEach((p, sid) => {
     const key = keyOfName(p.name);
@@ -637,7 +677,7 @@ export function bossKilled(w: World, mc: MonsterCtrl) {
  * Đưa mọi người còn sống trong phòng về Lạc Hà rồi xoá run khỏi sổ. Người đang ở Hoàng Tuyền (chết thật) KHÔNG bị đưa đi
  * ở đây: họ còn phải chọn đầu thai, và `rebirth` tự đưa về Lạc Hà (WorldRoom). Phòng tự đóng khi trống (`autoDispose`).
  */
-function exitRun(w: World, run: Run) {
+export function exitRun(w: World, run: Run) {
   for (const m of insideMembers(w, run)) if (!m.dead) w.onDungeonExit?.(m.sid);
   w.hub.runs._remove(run);
 }
@@ -664,11 +704,13 @@ export function dungeonFall(w: World, sid: string, p: Player, c: PlayerCtrl): bo
   c.reviveHpPct = DUNGEON_FALL_HP_PCT;
   c.fallExitAt = c.reviveAt;
   for (const m of w.mctrl.values()) if (m.target === sid) m.target = null;
-  let rewardsLeft = rewardsLeftOf(c, w.now);
+  // Tháp Vô Nhai Uyên: gục cũng KHÔNG mất kiếp và bị đưa ra, nhưng KHÔNG trừ lượt thưởng BÍ CẢNH (tháp có trần ngày riêng, `Soul.tower.daily`, chỉ tính khi thắng tầng)
+  const tower = run !== undefined && isTowerRun(run);
+  let rewardsLeft = tower ? towerRewardsLeft(c.soul.tower, w.now) : rewardsLeftOf(c, w.now);
   if (run && member?.status === "inside") {
     member.status = "left";
     member.fell = true;
-    if (run.exitAt === null && rewardsLeft > 0) {
+    if (!tower && run.exitAt === null && rewardsLeft > 0) {
       c.save = {
         ...c.save,
         dungeonDaily: { day: dayKey(w.now), rewards: DUNGEON_DAILY_REWARDS - rewardsLeft + 1 },
@@ -680,7 +722,9 @@ export function dungeonFall(w: World, sid: string, p: Player, c: PlayerCtrl): bo
   toast(
     w,
     sid,
-    "Ngươi đã gục! Không mất kiếp, nhưng bị đưa ra khỏi bí cảnh và mất một lượt hôm nay.",
+    tower
+      ? "Ngươi đã gục! Không mất kiếp, nhưng bị đưa ra khỏi Vô Nhai Uyên."
+      : "Ngươi đã gục! Không mất kiếp, nhưng bị đưa ra khỏi bí cảnh và mất một lượt hôm nay.",
     "bad",
   );
   if (run) sendDungeonState(w, run);
@@ -714,6 +758,7 @@ export function tickDungeonRun(w: World) {
   tickFallen(w); // trước khi xét run: người gục vẫn phải được đưa ra kể cả khi run đã kết thúc / bị xoá
   const run = runOfWorld(w);
   if (!run) return;
+  if (isTowerRun(run)) return; // run tháp có vòng riêng (`tickTowerRun`, `systems/tower.ts`: hạn theo từng tầng, thắng / thua theo mục tiêu tầng)
   if (run.exitAt !== null) {
     if (w.now >= run.exitAt) exitRun(w, run);
     else if (w.tick % STATE_EVERY_TICKS === 0) sendDungeonState(w, run);
