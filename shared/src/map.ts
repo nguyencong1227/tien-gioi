@@ -593,7 +593,7 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
       // tệp lưu vẫn hợp lệ); chỉ thêm khu an toàn bán kính 192 px quanh cổng nên quái sinh sau tránh vùng đó. Cổng nối thêm vào CUỐI mảng: `portals[0]` vẫn là cổng nam.
       {
         id: "hac_phong_dong",
-        name: "Nhập Hải Quan",
+        name: "Vọng Hồ Quan",
         x: 3952,
         y: 1200,
         r: 64,
@@ -648,7 +648,7 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
       // với trạm, cách ~60 ô). Chỗ xuất hiện cách tâm 80 px về phía đông. Seed của Âm Sương KHÔNG đổi (ô giữ nguyên); chỉ thêm khu an toàn bán kính 192 px quanh cổng nên quái sinh sau tránh vùng đó. Nối CUỐI mảng: `portals[0]` vẫn là cổng nam.
       {
         id: "am_suong_tay",
-        name: "Nhập Hoang Quan",
+        name: "Vọng Xà Quan",
         x: 144,
         y: 3312,
         r: 64,
@@ -1009,7 +1009,7 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
     h: 112,
     // Trạm an toàn ở phía nam, cách cổng ~10 ô: càng đi lên bắc càng nguy hiểm (như Âm Sương Trạch)
     town: { cx: 64, cy: 98, r: 5 },
-    townName: "Hồ Lâm Trạm",
+    townName: "Mị Ảnh Trạm",
     wildName: "Hồ Lâm Hải",
     portals: [
       {
@@ -1038,7 +1038,7 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
     h: 112,
     // Trạm an toàn ở phía nam, cách cổng ~10 ô
     town: { cx: 64, cy: 98, r: 5 },
-    townName: "Ma Xà Trạm",
+    townName: "Hương Hỏa Trạm",
     wildName: "Ma Xà Hoang",
     portals: [
       {
