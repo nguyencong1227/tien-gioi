@@ -43,12 +43,33 @@ describe("bảng hoạt ảnh", () => {
     ]);
   });
 
+  it("avatarAnimOf: trạng thái trong bảng trả đúng định nghĩa; khoá lạ, khoá prototype, sai kiểu trả undefined (không tụt xuống Object.prototype)", () => {
+    for (const s of AVATAR_STATES) expect(avatarAnimOf(s)?.state, s).toBe(s);
+    for (const bad of [
+      "constructor",
+      "__proto__",
+      "toString",
+      "hasOwnProperty",
+      "valueOf",
+      "walkk",
+      "",
+      "Walk",
+      5,
+      null,
+      undefined,
+      {},
+      [],
+      () => 1,
+    ])
+      expect(avatarAnimOf(bad), String(bad)).toBeUndefined();
+  });
+
   it("đủ năm trạng thái niệm chiêu, mỗi tư thế đúng một trạng thái có hướng", () => {
     expect(CAST_POSES).toHaveLength(5);
     for (const p of CAST_POSES) {
       const s = castStateOf(p);
       expect(isAvatarState(s)).toBe(true);
-      expect(avatarAnimOf(s).directional).toBe(true);
+      expect(avatarAnimOf(s)?.directional).toBe(true);
     }
     expect(AVATAR_STATES.filter((s) => s.startsWith("cast_"))).toHaveLength(CAST_POSES.length);
   });
