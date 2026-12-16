@@ -377,3 +377,52 @@ describe("AvatarRowCache: hết chỗ, đẩy hàng, thu hồi", () => {
     expect(h.tick(1).composed).toHaveLength(2);
   });
 });
+
+describe("AvatarRowCache: bộ đếm hàng chờ (tick chạy MỖI KHUNG, không đếm lại cả bảng)", () => {
+  it("không có hàng nào / toàn hàng đã ghép: tick trả rỗng, pending 0, không đụng gì", () => {
+    const h = harness();
+    expect(h.tick(0)).toEqual({ composed: [], evicted: [], pending: 0 });
+    h.cache.want(want("A"), 0);
+    h.tick(0);
+    expect(h.tick(1)).toEqual({ composed: [], evicted: [], pending: 0 });
+    expect(h.cache.pending).toBe(0);
+    expect(h.cache.recountPending()).toBe(0);
+  });
+
+  it("NGẪU NHIÊN (có hạt giống, trang bé để có đẩy hàng / thử lại): sau MỖI thao tác `pending` == đếm lại từ bảng hàng", () => {
+    const LOOKS = ["A", "B", "C", "D", "E", "F"];
+    const STATES: AvatarState[] = ["idle", "walk", "slash", "run", "hurt"];
+    const DIRS: (BakedDir | null)[] = ["down", "up", "right", null];
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      let x = seed * 2654435761;
+      const rnd = (n: number) => {
+        x = (Math.imul(x ^ (x >>> 15), 2246822519) + 0x9e3779b9) >>> 0;
+        return x % n;
+      };
+      const h = harness({ pageW: CELL.w * 8, pageH: CELL.h * 2, maxPages: 1 });
+      for (const k of ["E", "F"]) h.ready.add(k);
+      const held: ReturnType<typeof want>[] = [];
+      let now = 0;
+      for (let i = 0; i < 400; i++) {
+        now += 40;
+        const op = rnd(9);
+        if (op <= 2) {
+          const w = want(LOOKS[rnd(6)], STATES[rnd(5)], DIRS[rnd(4)]);
+          h.cache.want(w, now);
+          held.push(w);
+        } else if (op <= 4 && held.length) h.cache.release(held.splice(rnd(held.length), 1)[0]);
+        else if (op === 5) h.tick(now, 1000, 1 + rnd(3));
+        else if (op === 6) h.cache.invalidate(LOOKS[rnd(6)]);
+        else if (op === 7) {
+          const k = LOOKS[rnd(6)];
+          if (h.ready.has(k)) h.ready.delete(k);
+          else h.ready.add(k);
+        } else if (rnd(6) === 0) h.cache.reset();
+        else h.cache.trim(now, 100);
+        expect(h.cache.pending, `hạt ${seed} bước ${i} thao tác ${op}`).toBe(
+          h.cache.recountPending(),
+        );
+      }
+    }
+  });
+});

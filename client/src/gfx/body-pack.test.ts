@@ -463,7 +463,7 @@ describe("nối dây thân Xianxia ở WorldScene", () => {
   });
 
   it("ngoại hình thân Xianxia: dời sprite theo bodyOffsets, không nhuộm màu, không vẽ kiếm sau lưng, thanh máu lên theo", () => {
-    expect(scene).toContain("const body = bodyOffsets(look.prefix);");
+    expect(scene).toContain("const body = layered ?? bodyOffsets(look.prefix);"); // `layered` = độ lệch của hình ghép theo lớp (cờ ?avatar=lop), null thì như cũ
     expect(scene).toMatch(/e\.spriteBaseY = body \? body\.baseY : -12;/);
     expect(scene).toMatch(/if \(look\.bespokeRobe \|\| body\) \{\s*e\.sprite\.clearTint\(\);/);
     expect(scene).toMatch(/weapon && !body \? ITEM_BY_ID\[weapon\] : undefined/);
