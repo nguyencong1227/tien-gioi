@@ -1,0 +1,36 @@
+// Độ lệch sprite / thanh máu / nhãn tên khi người chơi dùng hàng ghép theo lớp (mục 81, L2): cùng quy ước với thân Xianxia (`gfx/body-pack.ts` `bodyOffsets`), tính từ BẢNG NEO
+// chứ không số cứng (cỡ khung chưa chốt: 48x64 hay 40x52). Thuần.
+//
+// Quy ước của cảnh: sprite người chơi đặt ở y = `baseY` TRONG root (gốc toạ độ giữa ô), đường chân (mặt đất, nơi bóng nằm) ở `BODY_FOOT_Y` = 8; chibi cao 40 nên đỉnh đầu ở
+// -32 (tức 40 px trên mặt đất). Thanh máu ở `-30 - extraH`, nhãn tên ở `-54 - extraH` (`PLAYER_LABEL_Y`).
+import { BODY_FOOT_Y } from "../body-pack";
+import type { AvatarAnchors } from "./anchors";
+
+/** Chiều cao đỉnh đầu chibi trên mặt đất (px): mốc để tính phần cao THÊM của thân mới. */
+export const CHIBI_TOP_ABOVE_GROUND = 40;
+/** Vị trí nhãn tên (đáy chữ) so với root của người chơi khi không có phần cao thêm. */
+export const PLAYER_LABEL_Y = -54;
+
+export interface AvatarOffsets {
+  /** y của sprite trong root (sprite gốc giữa ô): chân khớp mặt đất `BODY_FOOT_Y`. */
+  baseY: number;
+  /** Phần cao thêm trên đầu so với chibi (px, >= 0): thanh máu và nhãn tên dời lên chừng này. */
+  extraH: number;
+  /** y của nhãn tên (đáy chữ) = `PLAYER_LABEL_Y - extraH`. */
+  labelY: number;
+}
+
+/** Điểm cao nhất của hình trên mặt đất (px): từ đường chân `foot.y` lên tới đỉnh tóc thấp nhất (`head.y - tâm ô đầu`) của MỌI khung. */
+export function figureHeight(a: AvatarAnchors): number {
+  let top = Infinity;
+  for (const byAnim of a.frames.values())
+    for (const list of byAnim.values())
+      for (const f of list) top = Math.min(top, f.head[1] - a.headTile.cy);
+  return Number.isFinite(top) ? Math.max(0, a.foot[1] - Math.max(0, top)) : a.frame.h;
+}
+
+export function avatarOffsets(a: AvatarAnchors): AvatarOffsets {
+  const baseY = BODY_FOOT_Y - (a.foot[1] - a.frame.h / 2);
+  const extraH = Math.max(0, Math.round(figureHeight(a)) - CHIBI_TOP_ABOVE_GROUND);
+  return { baseY, extraH, labelY: PLAYER_LABEL_Y - extraH };
+}
