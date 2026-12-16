@@ -6,7 +6,7 @@
 ## 1. Tinh thần
 Tranh phong cảnh **vẽ tay mềm** (mực loang + bột màu), màu **dịu và trầm**, nhiều **sương** tạo chiều sâu, ánh sáng đổi theo bản đồ; không có người, không có chữ, không có khung viền. Ảnh phải ĂN MÀU với trò chơi: cùng bảng màu với nền bản đồ trong game (`MAP_STYLES`) và giao diện (`style.css`), để thẻ minh hoạ đặt cạnh bản đồ thật không lạc tông.
 
-## 2. Bảng màu (16 màu)
+## 2. Bảng màu (18 màu)
 Lấy THẲNG từ mã (test đối chiếu từng màu với `style.css` / `MAP_STYLES`). Dùng làm **neo màu trong prompt** (bằng lời, vì SDXL không nhận mã hex) và làm thước để B duyệt: ảnh chọn phải có màu chủ đạo gần màu của bản đồ nó minh hoạ, ít nhất một vùng gần `ink` làm bóng và một vùng gần `paper` làm sáng, `red` chỉ là điểm nhấn nhỏ.
 
 | id | màu | vai trò | nguồn |
@@ -27,6 +27,8 @@ Lấy THẲNG từ mã (test đối chiếu từng màu với `style.css` / `MAP
 | `u_hon_dien` | `#232a55` | U Hồn Điện: xanh đêm tím nhạt, sa mạc | `MAP_STYLES.u_hon_dien.ambient.color` |
 | `kiem_trach` | `#3a4452` | Kiếm Trạch: xám thép lạnh, mưa tro | `MAP_STYLES.kiem_trach.ambient.color` |
 | `thien_mon_ha` | `#a9b8dc` | Thiên Môn Hạ: trắng ngà băng, hào quang | `MAP_STYLES.thien_mon_ha.ambient.color` |
+| `ho_lam_hai` | `#a8c98a` | Hồ Lâm Hải: lục rêu sáng, rừng đom đóm | `MAP_STYLES.ho_lam_hai.ambient.color` |
+| `ma_xa_hoang` | `#c2c07a` | Ma Xà Hoang: vàng úa pha lục độc, chướng khí | `MAP_STYLES.ma_xa_hoang.ambient.color` |
 
 ## 3. Luật prompt (máy kiểm, `promptViolations`)
 **Bắt buộc trong prompt dương:** ít nhất MỘT neo phong cách tranh (`painterly`, `painting`, `ink wash`, `gouache`, `watercolor`, `watercolour`, `matte painting`) và đúng mệnh đề `no text` (mệnh đề = đoạn giữa hai dấu phẩy).

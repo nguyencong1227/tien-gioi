@@ -635,6 +635,48 @@
        "value": 120
       }
      ]
+    },
+    {
+     "id": 12,
+     "name": "am_suong_tay",
+     "class": "portal",
+     "x": 72,
+     "y": 1656,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "value": "am_suong_tay"
+      },
+      {
+       "name": "name",
+       "value": "Nhập Hoang Quan"
+      },
+      {
+       "name": "toMap",
+       "value": "ma_xa_hoang"
+      },
+      {
+       "name": "toPortal",
+       "value": "ma_xa_hoang_nam"
+      },
+      {
+       "name": "r",
+       "value": 32
+      },
+      {
+       "name": "safeR",
+       "value": 96
+      },
+      {
+       "name": "spawnX",
+       "value": 112
+      },
+      {
+       "name": "spawnY",
+       "value": 1656
+      }
+     ]
     }
    ]
   }

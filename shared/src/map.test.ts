@@ -32,6 +32,8 @@ import {
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
   KIEM_TRACH_ID,
+  HO_LAM_HAI_ID,
+  MA_XA_HOANG_ID,
   THIEN_MON_HA_ID,
   UY_VAN_ID,
   type MapDef,
@@ -421,7 +423,7 @@ function reachableFrom(m: GameMap, tx: number, ty: number): Set<number> {
 describe("nhiều bản đồ: danh sách, cổng, khu an toàn (M3 bước 1)", () => {
   const all = MAPS.map((d) => getMap(d.id)!);
 
-  it("MAPS có Lạc Hà, Hắc Phong Cốc, Âm Sương Trạch, Hàn Vân Lĩnh, Lang Hoang, Uy Vân Kinh, Triều Khư, U Hồn Điện, Kiếm Trạch và Thiên Môn Hạ; id duy nhất; getMap dựng được từng bản đồ", () => {
+  it("MAPS có Lạc Hà, Hắc Phong Cốc, Âm Sương Trạch, Hàn Vân Lĩnh, Lang Hoang, Uy Vân Kinh, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hồ Lâm Hải và Ma Xà Hoang; id duy nhất; getMap dựng được từng bản đồ", () => {
     expect(MAPS.map((m) => m.id)).toEqual([
       DEFAULT_MAP_ID,
       HAC_PHONG_ID,
@@ -433,6 +435,8 @@ describe("nhiều bản đồ: danh sách, cổng, khu an toàn (M3 bước 1)",
       U_HON_DIEN_ID,
       KIEM_TRACH_ID,
       THIEN_MON_HA_ID,
+      HO_LAM_HAI_ID,
+      MA_XA_HOANG_ID,
     ]);
     expect(new Set(MAPS.map((m) => m.id)).size).toBe(MAPS.length);
     for (const m of all) expect(m).toBeDefined();

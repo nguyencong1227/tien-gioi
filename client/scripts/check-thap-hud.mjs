@@ -208,8 +208,13 @@ try {
   check(/Hệ Kim$/.test(p.bossName ?? ""), `tên tầng + hệ (${p.bossName})`);
   check(/^0[23]:\d\d$/.test(p.timer ?? ""), `đồng hồ MM:SS quanh 03:20 (${p.timer})`);
   check(
-    JSON.stringify(p.extra) === JSON.stringify(["Lần mở này: 3 / 10 tầng", "Kỷ lục: tầng 12"]),
-    `dòng phụ lần mở + kỷ lục, chưa có dòng thưởng (${JSON.stringify(p.extra)})`,
+    JSON.stringify(p.extra) ===
+      JSON.stringify([
+        "Lần mở này: 3 / 10 tầng",
+        "Kỷ lục: tầng 12",
+        "Hôm nay còn 7 / 10 tầng có thưởng.",
+      ]),
+    `dòng phụ lần mở + kỷ lục + lượt thưởng còn lại của ngày (${JSON.stringify(p.extra)})`,
   );
   check(
     JSON.stringify(p.members) ===
@@ -268,8 +273,8 @@ try {
   );
   check(Boolean(p.next) && p.nextText === "Lên tầng kế", `có nút "Lên tầng kế" (${p.nextText})`);
   check(
-    (p.extra ?? []).at(-1) === "Đã nhận thưởng tầng này.",
-    `dòng thưởng ở cuối (${JSON.stringify(p.extra)})`,
+    (p.extra ?? []).at(-1) === "Đã nhận thưởng · hôm nay còn 6 / 10.",
+    `dòng thưởng ở cuối: đã nhận + số lượt còn lại (${JSON.stringify(p.extra)})`,
   );
   await shot("thap-cleared.png");
   await click("dhud-btn-next");
@@ -287,8 +292,18 @@ try {
   p = await probe();
   check(p.next === null, "qua tầng mà canNext = false -> KHÔNG có nút Lên tầng kế");
   check(
-    (p.extra ?? []).at(-1)?.includes("không tính thưởng") === true,
-    `không thưởng: câu chung (${JSON.stringify(p.extra)})`,
+    (p.extra ?? []).at(-1) === "Không có thưởng: chưa mở tới tầng này hoặc chưa ra đòn.",
+    `còn lượt ngày mà không thưởng: nói đúng lý do (${JSON.stringify(p.extra)})`,
+  );
+  // hết lượt ngày (rewardsLeft = 0): lý do khác hẳn
+  await evalJs(
+    "window.__mockTower.raw({ floor: 7, name: 'x', element: 'kim', kind: 'tinh_anh', phase: 'cleared', goalRole: 'tinh_anh', goalLeft: 0, goalTotal: 5, deadlineInMs: 20000, runFloors: 3, best: 12, rewarded: false, rewardsLeft: 0, canNext: false, members: [] }); 0",
+  );
+  await sleep(150);
+  p = await probe();
+  check(
+    (p.extra ?? []).at(-1) === "Hôm nay đã đủ 10 tầng tính thưởng.",
+    `hết lượt ngày: nói đúng lý do (${JSON.stringify(p.extra)})`,
   );
   check(Boolean(p.leave), "vẫn có nút Rời");
 
