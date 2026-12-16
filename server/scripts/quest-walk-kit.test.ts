@@ -424,11 +424,29 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     // Khi bot đã săn đủ lâu để bấm chiêu (đang trong vòng săn, đã có mẫu) thì giả tin gục
     botKitStats.casts = 0;
     let sent = false;
+    // MỎ NEO: khi bot đã săn (đã bấm chiêu) thì đặt cạnh bot MỘT con thỏ BẤT TỬ (khí huyết cực lớn), đợi cho tin trạng thái tới bot, rồi mới phát `limbo`: máy tải thì giữa lúc phát và lúc
+    // tin tới bot, bot có thể đã hạ con thỏ mục tiêu thường, mẫu "quanh bot" hết thỏ và ca đỏ oan (chập chờn #2031; chỉ chờ "còn thỏ sống lúc phát" vẫn còn kẽ hở đó: đo 1 / 8 dưới tải CPU)
+    let anchorId = "";
+    let anchorAt = 0;
+    const ANCHOR_SETTLE_MS = 1200;
     const timer = setInterval(() => {
-      if (!sent && roomId && botKitStats.casts > 0) {
-        sent = true;
-        matchMaker.getLocalRoomById(roomId)?.broadcast("limbo", {});
+      if (sent || !roomId || botKitStats.casts === 0) return;
+      const room: any = matchMaker.getLocalRoomById(roomId);
+      const w = room?.world;
+      const me = w ? [...w.state.players.values()][0] : undefined;
+      if (!me) return;
+      if (anchorAt === 0) {
+        const a = addMonster(w, "tho", me.x + 40, me.y);
+        a.m.hp = a.m.maxHp = 1e9;
+        anchorId = a.id;
+        anchorAt = Date.now();
+        return;
       }
+      if (Date.now() - anchorAt < ANCHOR_SETTLE_MS) return;
+      const anchor = w.state.monsters.get(anchorId);
+      if (!anchor || Math.hypot(anchor.x - me.x, anchor.y - me.y) > DEATH_FOE_RADIUS) return;
+      sent = true;
+      room.broadcast("limbo", {});
     }, 100);
     const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
     let result;
@@ -594,7 +612,12 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     let startCasts = 0;
     let endX = 0;
     let endCasts = 0;
-    const FLEE_OBSERVE_MS = 600; // ngắn: bot Luyện Khí chỉ 176 khí huyết, sói vẫn đuổi và đánh
+    let eastMax = 0; // bot đi về phía ĐÔNG (phía sói) xa nhất so với lúc bắt đầu rút: rút lui đúng hướng thì ~0
+    // Cửa sổ quan sát theo ĐIỀU KIỆN, không theo mốc thời gian cố định (chập chờn #2031: máy tải thì bot chưa kịp nhích 20 px trong 600 ms): kết thúc khi bot đã chạy đủ xa
+    // về phía tây (bot Luyện Khí chỉ 176 khí huyết, sói vẫn đuổi và đánh: cửa sổ càng ngắn càng tốt) hoặc hết hạn rộng (lúc đó ca đỏ thật: bot không chạy)
+    const FLEE_MOVED_PX = 40;
+    const FLEE_OBSERVE_MAX_MS = 8000;
+    const FLEE_EAST_TOLERANCE_PX = 30;
     const timer = setInterval(() => {
       const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
       if (!room) return;
@@ -619,7 +642,11 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
           startX = p.x;
           startCasts = botKitStats.casts;
         }
-        if (observeFrom > 0 && Date.now() - observeFrom >= FLEE_OBSERVE_MS) {
+        if (observeFrom > 0) eastMax = Math.max(eastMax, p.x - startX);
+        if (
+          observeFrom > 0 &&
+          (startX - p.x >= FLEE_MOVED_PX || Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
+        ) {
           ended = true;
           endX = p.x;
           endCasts = botKitStats.casts;
@@ -646,6 +673,11 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(result.error).toContain("bot_died");
     // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot đi về phía tây): bắt đột biến đảo dấu hướng ở dòng gửi input
     expect(startX - endX, `bot đi ${Math.round(startX - endX)} px về phía tây`).toBeGreaterThan(20);
+    // (a') KHÔNG lao về phía sói ở bất cứ lúc nào trong cửa sổ: cửa sổ kết thúc theo điều kiện "đã nhích 40 px về tây" nên một bot rút NGƯỢC hướng vẫn có thể vòng qua đàn sói
+    // rồi đi về tây; kiểm điểm cuối một mình không bắt được, kiểm cực đông thì bắt được
+    expect(eastMax, `bot lao về phía sói ${Math.round(eastMax)} px`).toBeLessThan(
+      FLEE_EAST_TOLERANCE_PX,
+    );
     // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút
     expect(endCasts).toBe(startCasts);
   }, 120_000);
