@@ -27,6 +27,8 @@ import {
   JOIN_NEED_CHARACTER,
   DUNGEON_MSG,
   TOWER_MSG,
+  towerRecordWin,
+  type TowerWin,
   DUEL_MSG,
   HEARTBEAT_MSG,
   AMBUSH_MSG,
@@ -220,7 +222,14 @@ import {
   runReady,
   type Run,
 } from "../systems/dungeon";
-import { openTower, towerMemberJoined, towerNext, warmTowerNav } from "../systems/tower";
+import {
+  openTower,
+  payTowerFloorReward,
+  towerMemberJoined,
+  towerNext,
+  towerNoReward,
+  warmTowerNav,
+} from "../systems/tower";
 import { applyRebirth, creditSoul } from "../systems/reincarnation";
 import { lenientRebirth } from "../systems/rebirth-choice";
 import { headersAllowed, isProduction, type OriginPolicy } from "../origin-guard";
@@ -434,6 +443,7 @@ export class WorldRoom extends Room<WorldState> {
     }
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
     w.onLimbo = (sid) => void this.enterLimbo(sid);
+    w.onTowerWin = (sid, floor) => void this.towerWin(sid, floor); // Vô Nhai Uyên (T2.3): ghi sổ chân linh TRƯỚC rồi trao thưởng tầng
     w.onSocial = (soulKey, fn) => void this.socialUpdate(soulKey, fn); // M9: thống kê PK / thành tựu theo linh hồn (`systems/social.ts`)
     // Tông môn (M3.6): dịch vụ dùng chung (`SECTS=off` gỡ gấp); lưu hồ sơ NGAY khi chuyển Linh thạch sang kho
     w.sectService = WorldRoom.sectService();
@@ -1443,6 +1453,34 @@ export class WorldRoom extends Room<WorldState> {
     } catch (e) {
       console.error("[xã hội] ghi chân linh thất bại", e);
     }
+  }
+
+  /**
+   * Thắng tầng `floor` ở Vô Nhai Uyên (T2.3, `World.onTowerWin`): GHI SỔ chân linh TRƯỚC (`towerRecordWin` trong `SoulStore.update`: tầng cao nhất, trần thưởng ngày; hàm đặt lại kết quả mỗi lần chạy vì
+   * PostgreSQL có thể thử lại), cập nhật `PlayerCtrl.soul`, RỒI mới trao thưởng nếu còn lượt ngày (`payTowerFloorReward`): sập máy giữa chừng chỉ mất thưởng, không bao giờ nhân đôi ("ưu tiên mất hơn nhân
+   * đôi", như `grantRewards` của trùm thế giới). Người đã rời phòng trong lúc chờ ghi thì không trao (thưởng mất, sổ đã ghi). Nhảy tầng bị `towerRecordWin` từ chối: không ghi, không thưởng. Cuối cùng ghi bộ
+   * đếm xã hội `tower` (tầng cao nhất) cho thành tựu / danh hiệu mốc.
+   */
+  private async towerWin(sid: string, floor: number) {
+    const c = this.world.ctrl.get(sid);
+    if (!c) return;
+    const soulKey = c.identity.soulKey;
+    let win: TowerWin | undefined;
+    try {
+      const soul = await this.souls.update(soulKey, (s) => {
+        win = towerRecordWin(s.tower, floor, this.world.now); // gán lại mỗi lần chạy
+        return win ? { ...s, tower: win.tower } : s;
+      });
+      this.publishSoul(soulKey, soul, []);
+    } catch (e) {
+      console.error("[tháp] ghi chân linh thất bại", e);
+      return;
+    }
+    const done = win as TowerWin | undefined; // TS không thấy phép gán trong hàm gọi lại
+    if (!done || this.world.ctrl.get(sid) !== c) return;
+    if (done.rewarded) payTowerFloorReward(this.world, sid, floor);
+    else towerNoReward(this.world, sid, floor);
+    trackSocial(this.world, sid, ["tower", done.tower.best]);
   }
 
   /**
