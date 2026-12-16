@@ -11,6 +11,7 @@ import { ENGRAVE_COSTS, sanitizeEngraved, skillOf } from "./skills";
 import { sanitizeSocial, type SoulSocial } from "./social-soul";
 import { sanitizeFinalChoice, type SoulFinalChoice } from "./final-choice";
 import { sanitizeWardrobe, type SoulWardrobe } from "./cosmetics";
+import { sanitizeTower, type SoulTower } from "./tower";
 
 // ---------------------------------------------------------------------------------------------------------------
 // Duyên (điểm luân hồi)
@@ -305,6 +306,11 @@ export interface Soul {
    * ghi bởi máy chủ qua MỘT cổng cấp (`wardrobeWith`), đọc qua `sanitizeWardrobe` (đã nằm trong `sanitizeSoul`).
    */
   wardrobe?: SoulWardrobe;
+  /**
+   * Tiến độ Vô Nhai Uyên (tháp 40 tầng, mục 83, `tower.ts`): tầng cao nhất đã thắng + bộ đếm thưởng ngày, theo LINH HỒN nên giữ qua mọi kiếp. TUỲ CHỌN (file cũ không có = chưa chơi);
+   * ghi bởi máy chủ trong `SoulStore.update` (nguyên tử) qua `towerRecordWin`, đọc qua `sanitizeTower` (đã nằm trong `sanitizeSoul`).
+   */
+  tower?: SoulTower;
   createdAt: string;
   updatedAt: string;
 }
@@ -376,6 +382,8 @@ export function sanitizeSoul(raw: unknown, now = ""): Soul | null {
   if (finalChoice) soul.finalChoice = finalChoice;
   const wardrobe = sanitizeWardrobe(r.wardrobe); // mục 81: tuỳ chọn, không tin file
   if (wardrobe) soul.wardrobe = wardrobe;
+  const tower = sanitizeTower(r.tower); // mục 83: tuỳ chọn, không tin file
+  if (tower) soul.tower = tower;
   soul.updatedAt = str(r.updatedAt, 40) || soul.createdAt;
   return soul;
 }

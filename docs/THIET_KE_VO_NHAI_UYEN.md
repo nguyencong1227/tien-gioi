@@ -37,20 +37,24 @@ Công thức dựng tầng là **hàm thuần** `towerFloorOf(n)` (đầu vào s
 - **Giới hạn nạp lại:** không vào lại tầng đã thua ngay (hồi `TOWER_RETRY_MS` = 60 giây).
 
 ## 6. Tiến độ, thưởng, cân bằng
-- **Tiến độ theo CHÂN LINH:** `Soul.tower?: { best: number; first: number[] }` (tầng cao nhất đã thắng + bitset tầng đã nhận thưởng lần đầu), như `Soul.social` (đọc bằng hàm làm sạch, không tin tệp). Chỉ được vào tầng `<= best + 1`; không nhảy tầng.
+- **Tiến độ theo CHÂN LINH:** `Soul.tower?: { best: number; daily?: { day: string; floors: number } }` (tầng cao nhất đã thắng + bộ đếm thưởng ngày), như `Soul.social` (đọc bằng `sanitizeTower`, không tin tệp). Chỉ được vào tầng `<= best + 1`; không nhảy tầng. **Không có bitset "tầng đã nhận thưởng lần đầu"** (bản đầu của tài liệu này có): vì không nhảy tầng nên thắng tầng `> best` luôn là lần đầu của đúng tầng đó, `best` đã đủ (T1 bỏ phần thừa).
 - **Thưởng lặp lại có trần ngày:** mỗi tầng thắng cho Linh thạch + tu vi theo công thức bí cảnh (`DungeonReward`, đã cân ở `server/src/balance/dungeon.ts`: một lượt ~ 17 phút săn tốt nhất cùng bậc), nhưng chỉ **`TOWER_DAILY_FLOORS` = 10 tầng thưởng mỗi ngày** (`dayKey` UTC+7, như `DUNGEON_DAILY_REWARDS`); tầng thứ 11 trở đi vẫn chơi được, không thưởng tiền / tu vi.
 - **Thưởng lần đầu mỗi tầng:** một khoản nhỏ Duyên (trong khung `ACHIEVEMENT_DUYEN_*`) và **danh hiệu mốc** ở tầng 10 / 20 / 30 / 40 (thêm vào `TITLES`, kiểm `titleViolations`). Nguồn ngoại trang `{kind:"tower"}` để đợt sau (`docs/THIET_KE_NGOAI_HINH.md` mục 6).
 - **Không có đồ trang bị / sách chiêu độc quyền** ở tháp (tránh phá bảng rơi đồ đã cân bằng, `book-drop-realm.test.ts`); đồ rơi theo bảng rơi của quái như thường. Kinh tế: `can-bang` thêm mục "Vô Nhai Uyên" đo thu nhập / giờ và so với săn thường (phải không vượt săn tốt nhất cùng bậc quá ~20%).
 
 ## 7. Kỹ thuật (tóm tắt, chi tiết ở lát T1)
-- `shared/src/tower.ts` (PR riêng, chỉ `shared/`): `TOWER_FLOORS` (40), `towerFloorOf(n)`, `TOWER_POOLS` (dữ liệu của D), hằng (`TOWER_DAILY_FLOORS`, `FLOOR_TIME_MS`...), `towerViolations()`; `Soul.tower` + làm sạch; tin nhắn `towerEnter { npcId }`, `towerNext`, `towerLeave`, `towerState` (server -> đội: tầng, mục tiêu còn lại, hạn) + bộ đọc không tin (mẫu `look-msg.ts`). **Không tăng `PROTOCOL_VERSION`** (chỉ thêm tin).
+- **Đã làm ở T1** (PR riêng, chỉ `shared/`; tách ba tệp để tránh vòng import, như `cosmetics.ts` / `cosmetic-violations.ts`: `realms` import `reincarnation`, mà `reincarnation` import tệp làm sạch `Soul.tower`):
+  - `shared/src/tower.ts` (thuần, không import `game` / `quests` / `items` / `realms`): `TOWER_FLOORS` (40), `TOWER_FLOOR_NAMES`, `TOWER_PLAN` (số quái mỗi tầng của đoạn), `towerFloorOf(n, pools?)` (hàm thuần, tất định; `n` sai hoặc ô quái rỗng thì `undefined`), `TOWER_POOLS` (bảng MẪU, dữ liệu của D), `TOWER_REWARD` (số MẪU), hằng (`TOWER_DAILY_FLOORS`, `TOWER_FLOOR_TIME_MS` theo loại tầng, `TOWER_FLOORS_PER_RUN`, `TOWER_LOOT_MS`, `TOWER_RETRY_MS`, `TOWER_MAX_MONSTERS`, `TOWER_MIN_REALM`, `TOWER_MILESTONES`...), `SoulTower` + `sanitizeTower`, `towerOpenFloor` / `towerCanEnter`.
+  - `shared/src/tower-rules.ts`: `towerViolations()` (nối `npm run check:content`), `towerRewardsLeft`, `towerRecordWin` (ghi tầng thắng THUẦN: trả tiến độ mới + `first` + `rewarded`, máy chủ chỉ việc ghi trong `SoulStore.update`).
+  - `shared/src/tower-msg.ts`: `TOWER_MSG`, `parseTowerEnter` (`{ npcId, floor }`), kiểu `TowerStateMsg` (HUD: tầng, tên, hệ, loại, pha, mục tiêu còn / tổng, hạn, `best` và `rewarded` của người nhận, `canNext`, thành viên). `towerNext` / `towerLeave` rỗng, máy chủ không đọc gì từ client. **Không tăng `PROTOCOL_VERSION`** (chỉ thêm tin).
+  - Chưa làm (lát sau): máy chủ (T2), bảng quái và số thưởng thật + hạ `TOWER_POOL_MIN` lên 3 (T3), NPC + `TITLES` mốc (T4), HUD (T5). Khi `TOWER_REWARD` có vật phẩm, D thêm nguồn đó vào `itemSourceViolations` (kiểm "vật phẩm mồ côi").
 - `server/src/systems/tower.ts`: `Run.tower?: { floor, goalLeft, deadline }` trong sổ `Hub.runs`; dựng tầng bằng cách sinh quái theo dữ liệu (hàm sinh quái theo yêu cầu, KHÔNG dựa `monsterCap` của bản đồ); thắng / thua / sang tầng; ghi `Soul.tower` trong `SoulStore.update` (nguyên tử), trần ngày theo mẫu `dungeonDaily`; kiểm toán `tower.clear`; mọi tin qua `this.on(...)` có giới hạn tần suất và được thêm vào `server/scripts/red-team.ts`.
 - Client (B): HUD "Tầng n / 40" + mục tiêu + hạn, hộp thoại Thủ Môn (danh sách tầng đã mở), nút Lên tầng / Rời; không hình mới (dùng khung HUD của bí cảnh).
 
 ## 8. Chia lát (issue sẽ mở khi A xong T1)
 | Lát | Việc | Ai | Ghi chú |
 | --- | --- | --- | --- |
-| T1 | `shared/src/tower.ts` khung + `towerFloorOf` + `towerViolations` + `Soul.tower` + tin nhắn | A | PR riêng, B / C review |
+| T1 | `shared/src/tower.ts` khung + `towerFloorOf` + `towerViolations` + `Soul.tower` + tin nhắn | A | **XONG** (PR riêng, B / C review; `Refs #2043`) |
 | T2 | Máy chủ: phòng tạm nhiều tầng, thắng / thua, thưởng, trần ngày, kiểm toán | A | sau T1 |
 | T3 | `TOWER_POOLS` (bảng quái có sẵn theo dải x hệ x loại) + số liệu thưởng + mục `can-bang` | D | sau T1; cần `monster-realm` + `check:content` |
 | T4 | NPC Thủ Môn Vô Nhai + lời thoại + danh hiệu mốc | E | sau T1 |
