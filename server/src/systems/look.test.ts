@@ -5,8 +5,10 @@ import {
   NPC_BY_ID,
   NPC_RANGE,
   defaultLook,
+  displayLook,
   encodeLook,
   newSoul,
+  sanitizeGender,
   type CosmeticDef,
   type Look,
   type Soul,
@@ -868,4 +870,88 @@ describe("nguồn nhiệm vụ: trả nhiệm vụ -> ngoại trang (qua World.o
     expect(t.c.soul.wardrobe).toEqual({ owned: ["hat_nhap_the"] });
     expect(t.souls.writes).toBeGreaterThanOrEqual(1);
   });
+
+  // -------------------------------------------------------------------------------------------------
+  // Fuzz hạt cố định cho `loadLook` (hồ sơ lưu -> ngoại hình đã LÀM SẠCH): mọi ô luôn VẼ ĐƯỢC SẠCH dù hồ sơ rác thế nào.
+  // Bổ sung cho `look.fuzz.test.ts` (shared, các hàm thuần): ở đây kiểm bước KẾT HỢP của máy chủ (decodeLook + sanitizeLook ×3 nối prev).
+  // Bất biến: `loadLook` trả Look L mà `displayLook(encodeLook(L))` KHÔNG đổi gì (điểm bất động) => palette trong max, mã lạ -> 0, mặt/tóc khởi đầu.
+  it("fuzz loadLook: hồ sơ RÁC bất kỳ -> đầu ra luôn VẼ ĐƯỢC SẠCH (displayLook là điểm bất động)", () => {
+    const seeds = [11, 22, 33, 44, 55, 66, 77, 88];
+    for (const seed of seeds) {
+      const rand = fuzzRng(seed);
+      for (let i = 0; i < 400; i++) {
+        const save = fuzzSave(rand);
+        const owned = fuzzOwned(rand);
+        let L!: Look;
+        expect(() => (L = loadLook(save, owned, TABLE)), `seed ${seed} it${i}`).not.toThrow();
+        const gender = sanitizeGender(save.gender);
+        // displayLook KHÔNG đổi gì => L đã sạch đủ để phát ra state công khai an toàn.
+        expect(
+          displayLook(encodeLook(L), gender, TABLE),
+          `seed ${seed} it${i}: loadLook không sạch`,
+        ).toEqual(L);
+      }
+    }
+  });
 });
+
+/** Hạt cố định (mulberry32): kịch bản lặp lại được, KHÔNG dùng Math.random. */
+function fuzzRng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** id ngoại trang có thể sở hữu (để fuzz nhánh owned). */
+const FUZZ_OWNED_IDS = ["outfit_shop", "outfit_nu", "hat_ach"];
+
+/** Sinh `save { gender, look }` RÁC / ĐỘC: giới và look đủ loại (undefined, số lạ, chuỗi rác, mảng, hàm, BigInt, Symbol, prototype pollution...). */
+function fuzzSave(rand: () => number): { gender?: unknown; look?: unknown } {
+  const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)]!;
+  const gstr = (): string =>
+    pick(["", ".", "...", "A.B", "-1.-1", "1..2", "é ź", "z".repeat(100), String(rand()), "npc_x"]);
+  return {
+    gender: pick([undefined, null, "nam", "nu", "NAM", "xxx", 1, -1, NaN, "nam ", " nu"]),
+    look: pick([
+      undefined,
+      null,
+      0,
+      1,
+      -1,
+      NaN,
+      Infinity,
+      1e21,
+      46655,
+      46656,
+      1_000_000,
+      "",
+      ".",
+      "abc",
+      "abc.é",
+      "z".repeat(200),
+      gstr(),
+      {},
+      [],
+      () => 1,
+      10n,
+      Symbol("x"),
+      "constructor",
+      "__proto__",
+      { skin: rand() * 100, face: rand() * 1e6, outfit: pick([0, 1, 2, 999999, rand() * 100]) },
+      Object.create({ outfit: 3 }),
+      JSON.parse('{"__proto__":{"face":9},"constructor":1}'),
+    ]),
+  };
+}
+
+/** `owned` ngẫu nhiên (tập con của pool). */
+function fuzzOwned(rand: () => number): Set<string> {
+  const s = new Set<string>();
+  for (const id of FUZZ_OWNED_IDS) if (rand() < 0.5) s.add(id);
+  return s;
+}
