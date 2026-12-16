@@ -438,6 +438,49 @@ describe("Vô Nhai Uyên qua tin nhắn thật (T2.2)", () => {
     await waitFor(() => c.soul.social?.counters?.tower === 2, 5000, "bộ đếm xã hội tower = 2");
   });
 
+  it("nhảy tầng (tầng chưa mở cho người này): KHÔNG ghi sổ, KHÔNG thưởng, nhưng có toast nói rõ lý do (góp ý của B ở #2075)", async () => {
+    const h = await atGate();
+    const { ra } = await intoTower(h);
+    const w = (serverRoom(ra) as any).world;
+    const sid = ra.sessionId;
+    const c = w.ctrl.get(sid);
+    const souls = (serverRoom(ra) as any).souls;
+    const coin0 = c.coin;
+    const toasts: string[] = [];
+    ra.onMessage("toast", (m: { text: string }) => toasts.push(m.text));
+    w.onTowerWin(sid, 5); // chưa từng thắng tầng nào mà báo thắng tầng 5
+    await waitFor(
+      () => toasts.some((t) => t.includes("Tầng 5") && t.includes("chưa mở")),
+      5000,
+      "toast tầng chưa mở",
+    );
+    await sleep(200);
+    expect(c.coin).toBe(coin0);
+    expect((await souls.get(c.identity.soulKey)).tower).toBeUndefined();
+    expect(c.soul.social?.counters?.tower).toBeUndefined();
+  });
+
+  it("người rời phòng LÚC CHỜ GHI: thưởng mất (sổ đã ghi) nhưng bộ đếm xã hội `tower` vẫn được tính theo linh hồn (góp ý của B ở #2075)", async () => {
+    const h = await atGate();
+    const { ra } = await intoTower(h);
+    const w = (serverRoom(ra) as any).world;
+    const sid = ra.sessionId;
+    const c = w.ctrl.get(sid);
+    const souls = (serverRoom(ra) as any).souls;
+    const soulKey: string = c.identity.soulKey;
+    const coin0 = c.coin;
+    w.onTowerWin(sid, 1);
+    w.ctrl.delete(sid); // rời phòng ngay sau khi gửi, trước khi lần ghi chân linh xong
+    await waitFor(
+      async () => (await souls.get(soulKey)).social?.counters?.tower === 1,
+      5000,
+      "bộ đếm xã hội tower = 1 dù người đã rời",
+    );
+    expect((await souls.get(soulKey)).tower).toMatchObject({ best: 1 });
+    expect(c.coin).toBe(coin0); // thưởng mất
+    w.ctrl.set(sid, c); // trả lại để phòng dọn bình thường
+  });
+
   it("tin rác và sai quyền: không lập run, không mất kết nối", async () => {
     const h = await atGate();
     for (const raw of [

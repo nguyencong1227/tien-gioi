@@ -228,6 +228,7 @@ import {
   towerMemberJoined,
   towerNext,
   towerNoReward,
+  towerNotOpen,
   warmTowerNav,
 } from "../systems/tower";
 import { applyRebirth, creditSoul } from "../systems/reincarnation";
@@ -268,7 +269,7 @@ import {
   sendFinalChoiceState,
   type FinalChoiceRefusal,
 } from "../systems/final-choice";
-import { trackSocial } from "../systems/social";
+import { trackSocial, trackSocialKey } from "../systems/social";
 import { worldBossStatus } from "../systems/world-boss";
 import { defaultHub, type Hub } from "../hub";
 
@@ -1458,7 +1459,7 @@ export class WorldRoom extends Room<WorldState> {
   /**
    * Thắng tầng `floor` ở Vô Nhai Uyên (T2.3, `World.onTowerWin`): GHI SỔ chân linh TRƯỚC (`towerRecordWin` trong `SoulStore.update`: tầng cao nhất, trần thưởng ngày; hàm đặt lại kết quả mỗi lần chạy vì
    * PostgreSQL có thể thử lại), cập nhật `PlayerCtrl.soul`, RỒI mới trao thưởng nếu còn lượt ngày (`payTowerFloorReward`): sập máy giữa chừng chỉ mất thưởng, không bao giờ nhân đôi ("ưu tiên mất hơn nhân
-   * đôi", như `grantRewards` của trùm thế giới). Người đã rời phòng trong lúc chờ ghi thì không trao (thưởng mất, sổ đã ghi). Nhảy tầng bị `towerRecordWin` từ chối: không ghi, không thưởng. Cuối cùng ghi bộ
+   * đôi", như `grantRewards` của trùm thế giới). Người đã rời phòng trong lúc chờ ghi thì không trao (thưởng mất, sổ đã ghi). Nhảy tầng bị `towerRecordWin` từ chối: không ghi, không thưởng, báo người đó bằng toast. Cuối cùng ghi bộ
    * đếm xã hội `tower` (tầng cao nhất) cho thành tựu / danh hiệu mốc.
    */
   private async towerWin(sid: string, floor: number) {
@@ -1480,10 +1481,18 @@ export class WorldRoom extends Room<WorldState> {
       return;
     }
     const done = win as TowerWin | undefined; // TS không thấy phép gán trong hàm gọi lại
-    if (!done || this.world.ctrl.get(sid) !== c) return;
-    if (done.rewarded) payTowerFloorReward(this.world, sid, floor);
-    else towerNoReward(this.world, sid, floor);
-    trackSocial(this.world, sid, ["tower", done.tower.best]);
+    const here = this.world.ctrl.get(sid) === c; // còn trong phòng sau khi chờ ghi?
+    if (!done) {
+      // nhảy tầng (người đi cùng chưa mở tới tầng này): không ghi, không thưởng, nhưng nói rõ lý do
+      if (here) towerNotOpen(this.world, sid, floor);
+      return;
+    }
+    if (here) {
+      if (done.rewarded) payTowerFloorReward(this.world, sid, floor);
+      else towerNoReward(this.world, sid, floor);
+    }
+    // bộ đếm xã hội theo LINH HỒN: người đã rời phòng lúc chờ ghi vẫn được tính (sổ tầng đã ghi rồi)
+    trackSocialKey(this.world, soulKey, ["tower", done.tower.best]);
   }
 
   /**

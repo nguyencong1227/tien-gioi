@@ -47,6 +47,7 @@ import {
   towerMemberJoined,
   towerNext,
   towerNoReward,
+  towerNotOpen,
   towerOpenFailMessage,
   towerSpots,
   type TowerMemberCheck,
@@ -1008,6 +1009,15 @@ describe("thưởng tầng (payTowerFloorReward)", () => {
     expect(payTowerFloorReward(r.w, "NguoiLa", 1)).toBeUndefined();
     expect(payTowerFloorReward(r.w, LEADER, 0)).toBeUndefined();
     expect(payTowerFloorReward(r.w, LEADER, 41)).toBeUndefined();
+    expect(r.a.c.coin).toBe(0);
+  });
+
+  it("tầng chưa mở cho người này (nhảy tầng): toast nói rõ tầng, không thưởng", () => {
+    const r = room();
+    towerNotOpen(r.w, LEADER, 7);
+    expect(r.t.toasts.at(-1)?.msg.text).toContain("Tầng 7");
+    expect(r.t.toasts.at(-1)?.msg.text).toContain("chưa mở");
+    expect(r.st.awarded.size).toBe(0);
     expect(r.a.c.coin).toBe(0);
   });
 
