@@ -33,7 +33,7 @@
   },
   {
    "name": "monsterCap",
-   "value": "{}"
+   "value": "{\"ngan_ho\":16,\"nhi_vi_linh_ho\":12,\"hong_diep_ho\":10,\"huyen_ho\":8,\"ngu_vi_yeu_ho\":10,\"cuu_vi_thien_ho\":6,\"ngoc_dien_ho_co\":1,\"van_tuong_ho_vuong\":1}"
   },
   {
    "name": "handEdited",
