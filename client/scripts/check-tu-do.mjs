@@ -412,6 +412,30 @@ try {
   p = await probe();
   check(p.dye[0].val === "Màu gốc", "lùi một nấc về màu gốc");
 
+  // Player.look đổi từ NGUỒN KHÁC (Thợ Tóc, lệnh khác...) mà KHÔNG có tin wardrobe: bảng đang mở phải đọc lại (cảnh báo qua `applyPlayerEquip` -> `ui.onMyLookChanged`)
+  const look0 = await evalJs("window.__scene.me().look");
+  for (let i = 0; i < 3; i++) {
+    await click('[data-dye-key="dyeA"] [data-dye-step="1"]');
+    await sleep(650);
+  }
+  const look3 = await evalJs("window.__scene.me().look");
+  for (let i = 0; i < 3; i++) {
+    await click('[data-dye-key="dyeA"] [data-dye-step="-1"]');
+    await sleep(650);
+  }
+  p = await probe();
+  check(p.dye[0].val === "Màu gốc", "nhuộm A về màu gốc trước khi thử đổi từ nguồn khác");
+  const sentBeforeExt = p.sent.length;
+  await evalJs(`window.__scene.me().look = ${JSON.stringify(look3)}; 0`);
+  await sleep(600);
+  p = await probe();
+  check(
+    p.dye[0].val === "Màu 3" && p.sent.length === sentBeforeExt,
+    `Player.look đổi từ nguồn khác: bảng đọc lại, hiện "Màu 3", không gửi gì (${p.dye[0].val})`,
+  );
+  await evalJs(`window.__scene.me().look = ${JSON.stringify(look0)}; 0`);
+  await sleep(400);
+
   // xoay / đi bộ không gửi gì
   const sentBeforeRot = (await probe()).sent.length;
   await click("#wd-rot-r");
