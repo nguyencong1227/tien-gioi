@@ -1,7 +1,7 @@
 /* global console, setTimeout */
 /**
  * Chụp bảng so sánh KHUNG HẠT trong Chrome thật (#1829, mẫu M2; A yêu cầu ở #1894: kết luận lọc NEAREST bằng hình trong game ở DPR 1 và 2, hạt xoay + thu nhỏ).
- * Không cần server (`?duel=mock&debug=1`, phục vụ `client/dist` tĩnh). Mỗi DPR chụp HAI bản: `goc` (không tham số) và `tulam` (`?fx=tulam`: bốn khung `dot` / `spark` / `ring` /
+ * Không cần server (`?duel=mock&debug=1`, phục vụ `client/dist` tĩnh). Mỗi DPR chụp HAI bản: `goc` (`?fx=goc`, bản cũ; mặc định từ mục 81 đã là tự làm) và `tulam` (`?fx=tulam`: bốn khung `dot` / `spark` / `ring` /
  * `ember` nét cứng; `petal` + `smoke` giữ bản mềm). Không bản nào đổi bộ lọc texture (kịch bản kiểm điều đó): lần chụp đầu (06/12) có thêm bản ép NEAREST ở DPR 1, `ring` vỡ
  * nét đứt khi thu nhỏ nên A chốt bỏ (#1894).
  * Trong trang dựng một BẢNG ảnh của chính texture `fx-atlas`: mỗi hàng một khung, mỗi cột một nấc thu nhỏ từ 0,85 về 0,08 (các nấc mà hạt đi qua khi `scale.end = 0`),
@@ -71,7 +71,7 @@ for (const sig of ["SIGINT", "SIGTERM"])
   });
 
 const VARIANTS = [
-  { name: "goc", query: "" },
+  { name: "goc", query: "&fx=goc" }, // MẶC ĐỊNH đã là `tulam` (mục 81, #2023): bản cũ phải tường minh
   { name: "tulam", query: "&fx=tulam" },
 ];
 let failed = 0;

@@ -1,7 +1,7 @@
 /* global console, setTimeout */
 /**
  * Chụp VỆT CHÉM của đòn đánh thường trong Chrome thật (#1829, mẫu M3; A yêu cầu ở #1897: ảnh `Graphics` THẬT ở DPR 1 và 2, không phải bản mô phỏng Node, kèm số lệnh vẽ
- * và thời gian `fxSlash` trước / sau). Không cần server (`?duel=mock&debug=1`, phục vụ `client/dist` tĩnh). Mỗi DPR chụp HAI bản: `goc` (không tham số: hai cung trơn)
+ * và thời gian `fxSlash` trước / sau). Không cần server (`?duel=mock&debug=1`, phục vụ `client/dist` tĩnh). Mỗi DPR chụp HAI bản: `goc` (`?fx=goc`, bản cũ; mặc định từ mục 81 đã là tự làm: hai cung trơn)
  * và `tulam` (`?fx=tulam`: lưỡi trăng khuyết của `gfx/fx/vet-chem.ts`); thêm một lượt DPR 1 ở bậc chất lượng Thấp (`-thap`).
  * Trong trang gọi ĐÚNG `sc.fxSlash(...)` của game (năm kiểu như tờ ảnh thử: chém phải trắng, chéo lên cam, xuống lục, chém trái lam, đòn quái đỏ 0,6 lần), rút chúng khỏi
  * `activeSlashes` để đứng yên ở khung đầu (không mờ, không phóng), hàng trên trên nền tối, hàng dưới trên nền đất thật của bản đồ. Rồi đo trong MỘT lượt chạy trong trang:
@@ -75,8 +75,10 @@ for (const sig of ["SIGINT", "SIGTERM"])
   });
 
 const VARIANTS = [
-  { name: "goc", query: "" },
+  { name: "goc", query: "&fx=goc" }, // MẶC ĐỊNH đã là `tulam` (mục 81, #2023): bản cũ phải tường minh
   { name: "tulam", query: "&fx=tulam" },
+  // KHÔNG tham số: MẶC ĐỊNH phải ra ĐÚNG bản tự làm (mục 81, #2023); kiểm hình dạng như `tulam`
+  { name: "mac-dinh", query: "" },
 ];
 let failed = 0;
 try {
