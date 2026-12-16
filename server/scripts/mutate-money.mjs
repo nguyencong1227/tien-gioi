@@ -5,13 +5,14 @@
 //   - "Bị giết" = test ĐỎ (bắt được lỗi). "Sống sót" = test VẪN XANH (test bỏ lọt) → phải viết test giết nó.
 // Chạy:  node server/scripts/mutate-money.mjs [tên-nhóm-tùy-chọn]   (không đối số = chạy MỌI nhóm)
 // Kết quả in ra STDOUT + ghi tệp `tmp/mutate-money/<stamps>.json` (tệp sinh ra, KHÔNG commit).
+/* global console */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import process from "node:process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const REL = (p) => p; // đường dẫn tương đối repo (script chạy từ gốc)
 
 /** Đột biến: thay chuỗi `find` (xuất hiện ĐÚNG một lần trong `file`) bằng `replace`, rồi chạy `test` (pattern vitest). */
 const MUTATIONS = [
@@ -263,16 +264,16 @@ const MUTATIONS = [
   {
     grp: "loot",
     file: "server/src/systems/loot.ts",
-    find: "if (l?.owner && w.now >= lc.ownerUntil) l.owner = \"\";",
-    replace: "if (l?.owner && w.now < lc.ownerUntil) l.owner = \"\";", // mở quyền nhặt trước khi hết hạn
+    find: 'if (l?.owner && w.now >= lc.ownerUntil) l.owner = "";',
+    replace: 'if (l?.owner && w.now < lc.ownerUntil) l.owner = "";', // mở quyền nhặt trước khi hết hạn
     test: "server/src/systems/items.test.ts",
     note: "tickLoot: `>= ownerUntil` → `<` (mở nhặt trước giờ)",
   },
   {
     grp: "loot",
     file: "server/src/systems/loot.ts",
-    find: "if (l.owner === sid) l.owner = \"\";",
-    replace: "if (l.owner !== sid) l.owner = \"\";", // mở đồ của NGƯỜI KHÁC, giữ đồ của chính họ
+    find: 'if (l.owner === sid) l.owner = "";',
+    replace: 'if (l.owner !== sid) l.owner = "";', // mở đồ của NGƯỜI KHÁC, giữ đồ của chính họ
     test: "server/src/systems/items.test.ts",
     note: "releaseLootOwner: `=== sid` → `!==` (mở đồ sai chủ)",
   },
@@ -289,39 +290,42 @@ const MUTATIONS = [
     grp: "sect",
     file: "server/src/systems/sect.ts",
     find: "    if (!(await saveNow(w, sid))) {\n      returnToBag(w, sid, a.soulKey, itemId, msg.qty);",
-    replace: "    if (await saveNow(w, sid)) {\n      returnToBag(w, sid, a.soulKey, itemId, msg.qty);", // ngược: lưu KHÔNG được lại tiếp tục góp (nhân đôi)
+    replace:
+      "    if (await saveNow(w, sid)) {\n      returnToBag(w, sid, a.soulKey, itemId, msg.qty);", // ngược: lưu KHÔNG được lại tiếp tục góp (nhân đôi)
     test: "server/src/systems/sect-vault.test.ts",
     note: "deposit: đảo `!saveNow` (lưu lỗi vẫn góp vào kho)",
   },
   {
     grp: "sect",
     file: "server/src/systems/sect.ts",
-    find: "if (!sectVaultAccepts(itemId)) return toastFail(w, sid, \"vault_denied\");",
-    replace: "if (sectVaultAccepts(itemId)) return toastFail(w, sid, \"vault_denied\");", // đảo: món bị chặn lại được góp
+    find: 'if (!sectVaultAccepts(itemId)) return toastFail(w, sid, "vault_denied");',
+    replace: 'if (sectVaultAccepts(itemId)) return toastFail(w, sid, "vault_denied");', // đảo: món bị chặn lại được góp
     test: "server/src/systems/sect-vault.test.ts",
     note: "deposit: đảo `!sectVaultAccepts` (món chặn vẫn góp)",
   },
   {
     grp: "sect",
     file: "server/src/systems/sect.ts",
-    find: "if (!s2 || s2.itemId !== itemId || msg.qty > s2.qty) return toastFail(w, sid, \"item_invalid\");",
-    replace: "if (!s2 || s2.itemId !== itemId || msg.qty < s2.qty) return toastFail(w, sid, \"item_invalid\");", // bỏ kiểm lại số lượng
+    find: 'if (!s2 || s2.itemId !== itemId || msg.qty > s2.qty) return toastFail(w, sid, "item_invalid");',
+    replace:
+      'if (!s2 || s2.itemId !== itemId || msg.qty < s2.qty) return toastFail(w, sid, "item_invalid");', // bỏ kiểm lại số lượng
     test: "server/src/systems/sect-vault.test.ts",
     note: "deposit: kiểm lại `msg.qty > s2.qty` → `<` (góp quá số đang có)",
   },
   {
     grp: "sect",
     file: "server/src/systems/sect.ts",
-    find: "if (!bagHolds(c.inv, msg.itemId, msg.qty)) return toastFail(w, sid, \"bag_full\");",
-    replace: "if (bagHolds(c.inv, msg.itemId, msg.qty)) return toastFail(w, sid, \"bag_full\");", // đảo: túi đầy vẫn rút
+    find: 'if (!bagHolds(c.inv, msg.itemId, msg.qty)) return toastFail(w, sid, "bag_full");',
+    replace: 'if (bagHolds(c.inv, msg.itemId, msg.qty)) return toastFail(w, sid, "bag_full");', // đảo: túi đầy vẫn rút
     test: "server/src/systems/sect-vault.test.ts",
     note: "withdraw: đảo `!bagHolds` (túi đầy vẫn rút)",
   },
   {
     grp: "sect",
     file: "server/src/systems/sect.ts",
-    find: "  if (c.travelling || c.limbo) return toastFail(w, sid, \"error\");\n  if (newLifeLockLeft(w, sid) > 0) return toastFail(w, sid, \"vault_locked\");",
-    replace: "  if (c.travelling || c.limbo) return toastFail(w, sid, \"error\");\n  if (newLifeLockLeft(w, sid) < 0) return toastFail(w, sid, \"vault_locked\");", // khoá kiếp mới không còn hiệu lực (chỉ nhánh rút đồ, KHÔNG rút Linh thạch)
+    find: '  if (c.travelling || c.limbo) return toastFail(w, sid, "error");\n  if (newLifeLockLeft(w, sid) > 0) return toastFail(w, sid, "vault_locked");',
+    replace:
+      '  if (c.travelling || c.limbo) return toastFail(w, sid, "error");\n  if (newLifeLockLeft(w, sid) < 0) return toastFail(w, sid, "vault_locked");', // khoá kiếp mới không còn hiệu lực (chỉ nhánh rút đồ, KHÔNG rút Linh thạch)
     test: "server/src/systems/sect-vault.test.ts",
     note: "withdraw: `newLifeLockLeft > 0` → `< 0` (kiếp mới vẫn rút đồ được)",
   },
@@ -344,8 +348,8 @@ const MUTATIONS = [
   {
     grp: "sect",
     file: "server/src/systems/sect.ts",
-    find: "if (!cur) return toastFail(w, sid, \"not_in_sect\"); // khỏi trừ rồi hoàn",
-    replace: "if (cur) return toastFail(w, sid, \"not_in_sect\"); // khỏi trừ rồi hoàn", // đảo: người ngoài tông môn vẫn góp
+    find: 'if (!cur) return toastFail(w, sid, "not_in_sect"); // khỏi trừ rồi hoàn',
+    replace: 'if (cur) return toastFail(w, sid, "not_in_sect"); // khỏi trừ rồi hoàn', // đảo: người ngoài tông môn vẫn góp
     test: "server/src/systems/sect-vault.test.ts",
     note: "deposit: đảo `!cur` (người ngoài tông môn vẫn góp)",
   },
