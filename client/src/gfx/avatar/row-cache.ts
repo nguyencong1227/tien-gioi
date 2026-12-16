@@ -1,0 +1,253 @@
+// Bộ nhớ đệm HÀNG hoạt ảnh + hàng đợi ghép theo ngân sách (mục 81, L2 / #1999, `docs/THIET_KE_NGOAI_HINH.md` mục 7). THUẦN (không Phaser / DOM): nối `RowAtlas` (chỗ đặt, tham chiếu,
+// LRU) với `composeRowInto` (ghép một hàng), còn việc vẽ lên trang canvas / `texture.add` / `anims.create` là của lớp Phaser qua `RowCacheHooks`.
+//
+// Luồng: cảnh gọi `want(...)` cho mỗi (người, hàng) đang cần; hàng đã có chỗ thì `ready` ngay, chưa thì vào hàng đợi (`pending`) và người vẫn hiện bằng bản dựng sẵn.
+// Mỗi khung cảnh gọi `tick(now, ...)`: ghép các hàng theo độ ưu tiên trong NGÂN SÁCH thời gian (`budgetMs`, ít nhất một hàng mỗi lượt để không bị bỏ đói) và số hàng tối đa,
+// xin chỗ ở `RowAtlas` (có thể đẩy hàng không ai dùng ra), ghép vào bộ đệm nháp đúng cỡ hàng rồi `hooks.write`. Hết dùng thì `release`: hàng nằm lại làm bộ đệm tới khi cần chỗ.
+//
+// Khoá hàng = `<lookKey>|<trạng thái>[-<hướng>]`: ai trùng `lookKey` (ngoại hình + đồ theo trang bị) dùng CHUNG hàng. Chỉ ba hướng thật (`down` / `up` / `right`); hướng trái là
+// lật ngang ở sprite (không có hàng riêng, đỡ một phần ba bộ nhớ).
+import { avatarRowKey, type AvatarState } from "@tien-gioi/shared";
+import type { AvatarAnchors, BakedDir } from "./anchors";
+import type { LayerImages, LayerPalettes, RawImage } from "./compose";
+import type { RowAtlas, RowSlot } from "./row-atlas";
+import { composeRowInto, rowFrameCount } from "./row-compose";
+
+/** Mọi thứ cần để ghép các hàng của MỘT ngoại hình: bảng neo, ảnh các lớp (đã giải mã), bảng nhuộm từng lớp. */
+export interface LookAssets {
+  anchors: AvatarAnchors;
+  images: LayerImages;
+  palettes: LayerPalettes;
+}
+
+export interface RowCacheHooks {
+  /** Tài nguyên của ngoại hình `lookKey`; `null` = chưa tải xong (hàng chờ, thử lại lượt sau). */
+  assets(lookKey: string): LookAssets | null;
+  /** Ghi hàng đã ghép (`pixels`: ảnh đúng cỡ `frames` x khung, hàng cao một khung) vào trang `slot.page` tại `(slot.x, slot.y)`; bên gọi lo `refresh` (<= một trang mỗi khung). */
+  write(key: string, slot: RowSlot, frames: number, pixels: RawImage): void;
+  /** Hàng bị gỡ khỏi trang (hết chỗ / quá hạn / `reset`): gỡ khung và hoạt ảnh tên theo `key`. Chỗ của nó đã được cấp lại hoặc để trống: KHÔNG vẽ gì thêm. */
+  evict(key: string): void;
+}
+
+export type RowStatus = "ready" | "pending" | "none";
+
+export interface RowWant {
+  lookKey: string;
+  state: AvatarState;
+  /** `null` cho trạng thái không hướng (`die`, `meditate`). */
+  dir: BakedDir | null;
+  /** Số lớn = ghép trước (vd người chơi của mình, người gần). Mặc định 0. */
+  priority?: number;
+}
+
+export interface TickOptions {
+  /** Ngân sách thời gian ghép (ms) mỗi lượt; luôn ghép được ít nhất một hàng nếu có. */
+  budgetMs: number;
+  /** Số hàng tối đa mỗi lượt. */
+  maxRows: number;
+  /** Đồng hồ đo ngân sách (mặc định `performance.now`); test đưa đồng hồ giả. */
+  clock?: () => number;
+}
+
+export interface TickResult {
+  /** Khoá các hàng vừa ghép xong. */
+  composed: string[];
+  /** Khoá các hàng bị đẩy ra để lấy chỗ. */
+  evicted: string[];
+  /** Số hàng còn chờ. */
+  pending: number;
+}
+
+interface Job {
+  key: string;
+  lookKey: string;
+  state: AvatarState;
+  dir: BakedDir | null;
+  priority: number;
+  users: number;
+  status: RowStatus;
+  /** Không xin chỗ lại trước thời điểm này (hết chỗ: đỡ tốn `planEviction` mỗi khung). */
+  retryAt: number;
+  seq: number;
+}
+
+const BAKED = new Set<string>(["down", "up", "right"]);
+/** Chờ bao lâu trước khi xin chỗ lại khi trang đầy toàn hàng đang dùng. */
+export const ROW_RETRY_MS = 250;
+
+export function rowCacheKey(lookKey: string, state: AvatarState, dir: BakedDir | null): string {
+  return `${lookKey}|${avatarRowKey(state, dir)}`;
+}
+
+export class AvatarRowCache {
+  private readonly jobs = new Map<string, Job>();
+  private readonly scratch = new Map<number, RawImage>();
+  private seq = 0;
+
+  constructor(
+    private readonly atlas: RowAtlas,
+    private readonly hooks: RowCacheHooks,
+    /** Cỡ MỘT khung (px), phải trùng cỡ ô của `atlas`. */
+    private readonly cell: { w: number; h: number },
+  ) {}
+
+  /**
+   * Cảnh cần hàng này (tăng số người dùng). Trả trạng thái: `ready` (đã có chỗ, đọc `slotOf`), `pending` (đang chờ ghép: vẽ bản dựng sẵn) hoặc `none` (không có hàng này:
+   * hướng / trạng thái không có hình, gói hỏng): vẽ bản dựng sẵn, không thử lại trừ khi gọi `invalidate`.
+   */
+  want(w: RowWant, now: number): RowStatus {
+    if (w.dir !== null && !BAKED.has(w.dir)) return "none";
+    const key = rowCacheKey(w.lookKey, w.state, w.dir);
+    let j = this.jobs.get(key);
+    if (!j) {
+      j = {
+        key,
+        lookKey: w.lookKey,
+        state: w.state,
+        dir: w.dir,
+        priority: w.priority ?? 0,
+        users: 0,
+        status: "pending",
+        retryAt: 0,
+        seq: this.seq++,
+      };
+      this.jobs.set(key, j);
+    }
+    if (w.priority !== undefined && w.priority > j.priority) j.priority = w.priority;
+    j.users++;
+    if (j.status === "ready" && j.users === 1) {
+      // hàng nằm lại làm bộ đệm (không ai ghim): ghim lại; nếu đã bị đẩy ra giữa chừng thì ghép lại
+      const slot = this.atlas.get(key);
+      if (slot) this.atlas.acquire(key, slot.cells, now);
+      else j.status = "pending";
+    }
+    return j.status;
+  }
+
+  /** Cảnh hết cần hàng này (người rời vùng nhìn / đổi đồ / đổi hướng). Người cuối cùng thả thì hàng nằm lại làm bộ đệm (LRU) hoặc bỏ khỏi hàng đợi. */
+  release(w: Pick<RowWant, "lookKey" | "state" | "dir">): void {
+    const key = rowCacheKey(w.lookKey, w.state, w.dir);
+    const j = this.jobs.get(key);
+    if (!j || j.users === 0) return;
+    j.users--;
+    if (j.users > 0) return;
+    if (j.status === "ready") this.atlas.release(key);
+    else this.jobs.delete(key); // đang chờ / không có: không ai cần thì bỏ
+  }
+
+  status(key: string): RowStatus {
+    return this.jobs.get(key)?.status ?? "none";
+  }
+
+  slotOf(key: string): RowSlot | undefined {
+    return this.jobs.get(key)?.status === "ready" ? this.atlas.get(key) : undefined;
+  }
+
+  /** Đánh dấu vừa dùng (hoạt ảnh đang phát) để LRU không gỡ nhầm. */
+  touch(w: Pick<RowWant, "lookKey" | "state" | "dir">, now: number): void {
+    this.atlas.touch(rowCacheKey(w.lookKey, w.state, w.dir), now);
+  }
+
+  /** Gói hình / ngoại hình đổi (vd lớp vừa tải xong): mọi hàng trạng thái `none` của `lookKey` xếp hàng lại. */
+  invalidate(lookKey: string): void {
+    for (const j of this.jobs.values())
+      if (j.lookKey === lookKey && j.status === "none") j.status = "pending";
+  }
+
+  /** Số hàng đang chờ ghép. */
+  get pending(): number {
+    let n = 0;
+    for (const j of this.jobs.values()) if (j.status === "pending") n++;
+    return n;
+  }
+
+  /** Ghép các hàng chờ theo độ ưu tiên (lớn trước, cùng mức thì vào trước) trong ngân sách. */
+  tick(now: number, opts: TickOptions): TickResult {
+    const clock = opts.clock ?? (() => performance.now());
+    const start = clock();
+    const out: TickResult = { composed: [], evicted: [], pending: 0 };
+    const queue = [...this.jobs.values()]
+      .filter((j) => j.status === "pending" && j.retryAt <= now)
+      .sort((a, b) => b.priority - a.priority || a.seq - b.seq);
+    for (const j of queue) {
+      if (out.composed.length >= opts.maxRows) break;
+      if (out.composed.length > 0 && clock() - start >= opts.budgetMs) break;
+      this.compose(j, now, out);
+    }
+    out.pending = this.pending;
+    return out;
+  }
+
+  /** Gỡ hàng không ai dùng và quá `idleMs`; trả khoá đã gỡ và chỉ số trang trống bị bỏ (bên gọi huỷ canvas). */
+  trim(now: number, idleMs: number): { evicted: string[]; droppedPages: number[] } {
+    const evicted = this.atlas.trim(now, idleMs);
+    for (const key of evicted) this.dropEvicted(key);
+    return { evicted, droppedPages: this.atlas.shrink() };
+  }
+
+  /** Gỡ hết (đổi bản đồ, mất ngữ cảnh GPU): mọi hàng thành chờ ghép lại; trả khoá đã gỡ. */
+  reset(): string[] {
+    const keys = this.atlas.clear();
+    for (const k of keys) this.hooks.evict(k);
+    for (const j of this.jobs.values()) if (j.status === "ready") j.status = "pending";
+    return keys;
+  }
+
+  // ---------------------------------------------------------------- nội bộ
+
+  private compose(j: Job, now: number, out: TickResult): void {
+    const assets = this.hooks.assets(j.lookKey);
+    if (!assets) return; // lớp chưa tải xong: để chờ, KHÔNG đặt `retryAt` (kiểm lại rẻ mỗi lượt)
+    const frames = rowFrameCount(assets.anchors, j.dir ?? "down", j.state);
+    if (frames < 1 || frames > this.atlas.cols) {
+      j.status = "none"; // trạng thái / hướng này chưa có hình: vẽ bản dựng sẵn
+      return;
+    }
+    const got = this.atlas.acquire(j.key, frames, now);
+    if (!got) {
+      j.retryAt = now + ROW_RETRY_MS; // hết chỗ (mọi hàng đang được dùng): thử lại sau
+      return;
+    }
+    for (const k of got.evicted) this.dropEvicted(k, out);
+    if (!got.fresh) {
+      // đã có sẵn (không xảy ra với job chờ, giữ cho chắc): dùng lại
+      j.status = "ready";
+      return;
+    }
+    const px = this.pixels(frames);
+    px.data.fill(0);
+    composeRowInto(
+      px,
+      0,
+      0,
+      assets.anchors,
+      assets.images,
+      assets.palettes,
+      j.dir ?? "down",
+      j.state,
+    );
+    this.hooks.write(j.key, got.slot, frames, px);
+    j.status = "ready";
+    out.composed.push(j.key);
+  }
+
+  private dropEvicted(key: string, out?: TickResult): void {
+    out?.evicted.push(key);
+    this.hooks.evict(key);
+    // `RowAtlas` chỉ gỡ hàng không ai ghim: bỏ job; ai `want` lại thì xếp hàng ghép lại từ đầu
+    this.jobs.delete(key);
+  }
+
+  private pixels(frames: number): RawImage {
+    let px = this.scratch.get(frames);
+    if (!px) {
+      px = {
+        w: frames * this.cell.w,
+        h: this.cell.h,
+        data: new Uint8ClampedArray(frames * this.cell.w * this.cell.h * 4),
+      };
+      this.scratch.set(frames, px);
+    }
+    return px;
+  }
+}
