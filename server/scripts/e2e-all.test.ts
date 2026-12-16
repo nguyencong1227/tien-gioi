@@ -140,6 +140,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         "dhud-thu-gon",
         "thap-hud",
         "thu-mon-thap",
+        "tao-nv",
       ];
       for (const n of batch) {
         expect(realPkg.scripts[`e2e:${n}`], `thiếu e2e:${n}`).toBe(
