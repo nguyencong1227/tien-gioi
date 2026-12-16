@@ -73,6 +73,25 @@ Hàm: `giveItem`, `sanitizeInventory`, `takeFromSlot`, `useItem` (healHp / hồi
 
 **Tỉ lệ túi đồ:** 8 đột biến · **8 KILLED** · 0 sống sót · 0 tương đương. Bộ test túi đồ bắt 100% mọi đột biến.
 
+## Kết quả — nhóm RƠI ĐỒ (`loot.ts`)
+
+Hàm: `pickup`, `dropItem`, `tickLoot`, `releaseLootOwner`. Test: `server/src/systems/items.test.ts`.
+
+| # | Hàm | Đột biến | Kết quả | Ghi chú |
+|---|-----|----------|---------|---------|
+| 1 | pickup | `> PICKUP_RANGE` → `<` (đứng xa vẫn nhặt) | KILLED | test "đứng xa quá 48 px thì không nhặt được" bắt |
+| 2 | pickup | `l.owner !== sid` → `===` (nhặt đồ người khác) | KILLED | test "đồ của người khác ... bị từ chối" bắt |
+| 3 | dropItem | vứt không qty → `n=0` (không vứt được) | KILLED | test "vứt một phần ra đất" bắt (ô không vơi) |
+| 4 | dropItem | `n > s.qty` → `n < s.qty` (vứt quá số có) | KILLED | test "vứt một phần ra đất" bắt (không trừ đồ) |
+| 5 | tickLoot | `>= expiresAt` → `>` (đồ biến mất muộn hơn) | KILLED | test "hết hạn CHÍNH XÁC tại expiresAt" bắt (ranh giới) |
+| 6 | tickLoot | `>= ownerUntil` → `<` (mở nhặt trước giờ) | KILLED | test "hết 30 giây thì ai cũng nhặt được" bắt |
+| 7 | releaseLootOwner | `=== sid` → `!==` (mở đồ sai chủ) | KILLED | test "người chơi rời đi ... mở cho mọi người" bắt |
+| 8 | pickup | `left > 0` → `< 0` (nhặt partial xoá đồ thừa) | KILLED | test "túi còn chỗ một phần thì nhặt phần đó" bắt |
+
+**Tỉ lệ rơi đồ:** 8 đột biến · **8 KILLED** · 0 sống sót · 0 tương đương. Bộ test rơi đồ bắt 100% mọi đột biến.
+
+> **Lỗ thật đã lấp (#5):** đột biến `>= expiresAt` → `>` ban đầu **SURVIVED** — test cũ tăng `w.now` VƯỢT xa `expiresAt` (dư `LOOT_OWNER_MS`) nên `>=` và `>` cho cùng kết quả. Thêm test ranh giới "hết hạn CHÍNH XÁC tại expiresAt" (kiểm `w.now == expiresAt - 1` còn tồn tại, `w.now == expiresAt` biến mất ngay) ⇒ giờ KILLED.
+
 ## Kế các nhóm (đợt sau)
 
-Đã xong **ví** + **cửa hàng** + **túi đồ** (25 đột biến). Còn: **kho tông môn (`systems/sect.ts`)** → **rơi đồ / nhặt / vứt (`systems/loot.ts`)**. Mỗi nhóm bổ sung đột biến vào `MUTATIONS` trong `mutate-money.mjs`, chạy, ghi bảng vào đây. Mục tiêu chung: ≥ 40 đột biến, ≥ 95% KILLED (còn lại là đột biến tương đương ghi lý do).
+Đã xong **ví** + **cửa hàng** + **túi đồ** + **rơi đồ** (33 đột biến). Còn: **kho tông môn (`systems/sect.ts`)** — nộp/rút kho, cống hiến qua `sectAwardDay`. Mỗi nhóm bổ sung đột biến vào `MUTATIONS` trong `mutate-money.mjs`, chạy, ghi bảng vào đây. Mục tiêu chung: ≥ 40 đột biến, ≥ 95% KILLED (còn lại là đột biến tương đương ghi lý do).
