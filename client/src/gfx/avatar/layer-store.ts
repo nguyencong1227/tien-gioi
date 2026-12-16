@@ -1,0 +1,162 @@
+// Kho ảnh lớp của ngoại hình theo lớp (mục 81, L2 / #1999): nạp LƯỜI bảng neo + từng PNG lớp (mỗi tệp một lần, dùng chung giữa mọi người), dựng `LookAssets` cho từng
+// `lookKey` (bảng neo + ảnh + bảng nhuộm). Thiếu tệp / sai bảng neo / lỗi mạng thì `assets` trả `null` (cảnh giữ bản dựng sẵn, người vẫn hiện) và thử lại sau `retryMs`;
+// KHÔNG ném lỗi. Việc tải / giải mã đi qua hàm TIÊM VÀO (`fetchJson`, `decode`) nên phần logic test được bằng Node; bản chạy trình duyệt là `fetchJsonUrl` / `decodePngUrl`.
+import { parseAnchors, type AvatarAnchors, type LayerName } from "./anchors";
+import type { LayerImages, RawImage } from "./compose";
+import {
+  avatarLookKey,
+  layerFilesOf,
+  layerPalettesOf,
+  type AvatarArtManifest,
+  type AvatarLookSpec,
+} from "./look-assets";
+import type { LookAssets } from "./row-cache";
+
+export interface LayerStoreOptions {
+  manifest: AvatarArtManifest;
+  /** Thư mục gốc của gói hình (có dấu `/` cuối), tệp ở `<baseUrl><cỡ>/<tên>`; vd `/assets/avatar/`. */
+  baseUrl: string;
+  fetchJson: (url: string) => Promise<unknown>;
+  decode: (url: string) => Promise<RawImage | null>;
+  /** Chờ bao lâu (ms) trước khi thử tải lại một tệp đã lỗi (mặc định 30 000). */
+  retryMs?: number;
+  /** Đồng hồ (ms) cho `retryMs` (mặc định `Date.now`). */
+  clock?: () => number;
+}
+
+type Slot<T> =
+  { state: "loading" } | { state: "ready"; value: T } | { state: "failed"; at: number };
+
+export class AvatarLayerStore {
+  private readonly specs = new Map<string, AvatarLookSpec>();
+  private readonly built = new Map<string, LookAssets>();
+  private readonly images = new Map<string, Slot<RawImage>>();
+  private anchors: Slot<AvatarAnchors> | null = null;
+  private readonly retryMs: number;
+  private readonly clock: () => number;
+
+  constructor(private readonly o: LayerStoreOptions) {
+    this.retryMs = o.retryMs ?? 30_000;
+    this.clock = o.clock ?? (() => Date.now());
+  }
+
+  /** Khoá nhận dạng chung hàng của ngoại hình này (đồng thời ghi nhớ để `assets(khoá)` dựng được) và bắt đầu nạp các tệp còn thiếu. */
+  register(spec: AvatarLookSpec): string {
+    const key = avatarLookKey(spec, this.o.manifest);
+    if (!this.specs.has(key)) this.specs.set(key, spec);
+    this.ensureLoading(key);
+    return key;
+  }
+
+  /** Móc `assets` của `AvatarRowCache`: `null` khi chưa nạp xong / có tệp lỗi / khoá lạ. Kết quả dựng một lần cho mỗi khoá (bảng nhuộm giữ ĐỊNH DANH ổn định). */
+  assets(lookKey: string): LookAssets | null {
+    const have = this.built.get(lookKey);
+    if (have) return have;
+    const spec = this.specs.get(lookKey);
+    if (!spec) return null;
+    this.ensureLoading(lookKey);
+    if (this.anchors?.state !== "ready") return null;
+    const files = layerFilesOf(spec, this.o.manifest);
+    const images: Partial<Record<LayerName, RawImage>> = {};
+    for (const [layer, file] of Object.entries(files) as [LayerName, string][]) {
+      const s = this.images.get(file);
+      if (s?.state !== "ready") return null;
+      images[layer] = s.value;
+    }
+    const out: LookAssets = {
+      anchors: this.anchors.value,
+      images: images as LayerImages,
+      palettes: layerPalettesOf(spec),
+    };
+    this.built.set(lookKey, out);
+    return out;
+  }
+
+  /** Bảng neo đã nạp (cho `avatarOffsets` và cỡ khung); `null` nếu chưa. */
+  loadedAnchors(): AvatarAnchors | null {
+    return this.anchors?.state === "ready" ? this.anchors.value : null;
+  }
+
+  // ---------------------------------------------------------------- nội bộ
+
+  private ensureLoading(lookKey: string): void {
+    const spec = this.specs.get(lookKey);
+    if (!spec) return;
+    const now = this.clock();
+    if (this.stale(this.anchors, now)) {
+      this.anchors = { state: "loading" };
+      const url = `${this.o.baseUrl}${this.o.manifest.size}/anchors.json`;
+      const slot = this.anchors;
+      void this.o
+        .fetchJson(url)
+        .then((raw) => {
+          const r = parseAnchors(raw);
+          if (this.anchors !== slot) return;
+          this.anchors = r.ok
+            ? { state: "ready", value: r.anchors }
+            : { state: "failed", at: this.clock() };
+        })
+        .catch(() => {
+          if (this.anchors === slot) this.anchors = { state: "failed", at: this.clock() };
+        });
+    }
+    for (const file of Object.values(layerFilesOf(spec, this.o.manifest))) {
+      if (!this.stale(this.images.get(file) ?? null, now)) continue;
+      const slot: Slot<RawImage> = { state: "loading" };
+      this.images.set(file, slot);
+      void this.o
+        .decode(`${this.o.baseUrl}${this.o.manifest.size}/${file}`)
+        .then((img) => {
+          if (this.images.get(file) !== slot) return;
+          this.images.set(
+            file,
+            img ? { state: "ready", value: img } : { state: "failed", at: this.clock() },
+          );
+        })
+        .catch(() => {
+          if (this.images.get(file) === slot)
+            this.images.set(file, { state: "failed", at: this.clock() });
+        });
+    }
+  }
+
+  /** Cần (bắt đầu) nạp: chưa có gì, hoặc đã lỗi và quá `retryMs`. */
+  private stale<T>(s: Slot<T> | null, now: number): boolean {
+    return s === null || (s.state === "failed" && now - s.at >= this.retryMs);
+  }
+}
+
+// ---------------------------------------------------------------- bản chạy trình duyệt (không test bằng Node; Chrome thật kiểm ở kịch bản E2E)
+
+/** `fetch` JSON; mã lỗi HTTP / mạng thì ném (kho coi là tệp lỗi). */
+export async function fetchJsonUrl(url: string): Promise<unknown> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+/**
+ * Giải mã một PNG thành điểm ảnh THÔ. Bộ ghép nhuộm bằng so khớp MÀU CHÍNH XÁC nên KHÔNG được để trình duyệt quản lý màu / nhân alpha:
+ * `colorSpaceConversion: "none"` + `premultiplyAlpha: "none"`; vẽ lên canvas nháp rồi `getImageData` (điểm đặc alpha 255 giữ nguyên từng kênh). Lỗi -> `null`.
+ */
+export async function decodePngUrl(url: string): Promise<RawImage | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const bmp = await createImageBitmap(await res.blob(), {
+      colorSpaceConversion: "none",
+      premultiplyAlpha: "none",
+    });
+    const cv = document.createElement("canvas");
+    cv.width = bmp.width;
+    cv.height = bmp.height;
+    const ctx = cv.getContext("2d", { willReadFrequently: true, colorSpace: "srgb" });
+    if (!ctx) return null;
+    ctx.drawImage(bmp, 0, 0);
+    bmp.close();
+    const im = ctx.getImageData(0, 0, cv.width, cv.height);
+    return { w: im.width, h: im.height, data: im.data };
+  } catch {
+    return null;
+  }
+}

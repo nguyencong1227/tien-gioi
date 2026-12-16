@@ -28,6 +28,7 @@ import {
   DUEL_MSG,
   DUNGEON_MSG,
   HEARTBEAT_MSG,
+  LOOK_MSG,
   NPCS,
   PROTOCOL_VERSION,
   SECT_MSG,
@@ -101,6 +102,9 @@ export const EXPECTED_MESSAGE_TYPES = [
   SOCIAL_MSG.boardsGet, // M9.3: xin bảng xếp hạng (chỉ đọc, tra bản chụp trong bộ nhớ)
   SOCIAL_MSG.achievementsGet, // M9.5: xin sổ thành tựu (chỉ đọc)
   SOCIAL_MSG.titleSet, // M9.5: đeo / gỡ danh hiệu (kiểm đã mở trong kho)
+  LOOK_MSG.salon, // mục 81: Thợ Tóc (đổi ô gốc; cần NPC vai salon trong tầm, trừ Linh thạch sau lần miễn phí đầu)
+  LOOK_MSG.buy, // mục 81: mua ngoại trang (cần NPC vai shop trong tầm; trừ ví -> lưu -> cấp, hoàn khi hỏng)
+  LOOK_MSG.set, // mục 81: đổi ngoại trang ở tủ đồ (máy chủ làm sạch bằng sanitizeLook với kho lấy từ chân linh; ô sai giữ giá trị cũ)
   SOCIAL_MSG.worldBossGet, // M9.4: xin trạng thái trùm thế giới (chỉ đọc, sổ trong bộ nhớ, không tải)
   SECT_MSG.questAccept, // M8.4: nhận nhiệm vụ tông môn
   SECT_MSG.questTurnIn, // M8.4: trả nhiệm vụ tông môn

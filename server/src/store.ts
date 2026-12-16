@@ -34,6 +34,13 @@ export interface SavedPlayer {
   y?: number;
   /** Giới tính nhân vật (docs/THIET_KE_GIOI_TINH_NHAN_VAT.md): chọn MỘT LẦN lúc tạo hồ sơ, không đổi sau đó; file cũ không có = nam. Đọc bằng `sanitizeGender`, không tin giá trị trong file. */
   gender?: Gender;
+  /**
+   * Ngoại hình theo lớp (mục 81, `shared/src/look.ts`, docs/THIET_KE_NGOAI_HINH.md mục 5.2): chuỗi `encodeLook`; hồ sơ cũ không có = `defaultLook(gender)` (không ai bị đổi hình bất ngờ).
+   * Thuộc về NHÂN VẬT (sống qua luân hồi: `applyRebirth` không đụng, `persist` giữ mọi trường của `c.save`). Nạp bằng `loadLook` (`systems/look.ts`), không tin giá trị trong file.
+   */
+  look?: string;
+  /** Đã dùng lần đổi ngoại hình gốc MIỄN PHÍ ở Thợ Tóc chưa (mục 8 của thiết kế; thiếu = chưa, nên nhân vật cũ cũng được một lần). */
+  lookFreeUsed?: boolean;
   /** Túi đồ; file cũ không có thì coi như túi trống */
   inventory?: Inventory;
   /** Sổ nhiệm vụ; file cũ không có thì coi như chưa làm gì */

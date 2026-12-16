@@ -1,7 +1,7 @@
 /* global console, setTimeout */
 /**
  * Chụp VỆT CHÉM của đòn đánh thường trong Chrome thật (#1829, mẫu M3; A yêu cầu ở #1897: ảnh `Graphics` THẬT ở DPR 1 và 2, không phải bản mô phỏng Node, kèm số lệnh vẽ
- * và thời gian `fxSlash` trước / sau). Không cần server (`?duel=mock&debug=1`, phục vụ `client/dist` tĩnh). Mỗi DPR chụp HAI bản: `goc` (không tham số: hai cung trơn)
+ * và thời gian `fxSlash` trước / sau). Không cần server (`?duel=mock&debug=1`, phục vụ `client/dist` tĩnh). Mỗi DPR chụp HAI bản: `goc` (`?fx=goc`, bản cũ; mặc định từ mục 81 đã là tự làm: hai cung trơn)
  * và `tulam` (`?fx=tulam`: lưỡi trăng khuyết của `gfx/fx/vet-chem.ts`); thêm một lượt DPR 1 ở bậc chất lượng Thấp (`-thap`).
  * Trong trang gọi ĐÚNG `sc.fxSlash(...)` của game (năm kiểu như tờ ảnh thử: chém phải trắng, chéo lên cam, xuống lục, chém trái lam, đòn quái đỏ 0,6 lần), rút chúng khỏi
  * `activeSlashes` để đứng yên ở khung đầu (không mờ, không phóng), hàng trên trên nền tối, hàng dưới trên nền đất thật của bản đồ. Rồi đo trong MỘT lượt chạy trong trang:
@@ -28,6 +28,12 @@ const argOf = (name, dflt) => {
 };
 const OUT = argOf("--out", "");
 if (!OUT) throw new Error("Thiếu --out <thư mục>");
+/** Cỡ màn hình giả lập (`--size 360x640` = điện thoại, mặc định 1280x720); dưới 600 px rộng thì bật chế độ di động. */
+const SIZE = (() => {
+  const m = /^(\d{2,4})x(\d{2,4})$/.exec(argOf("--size", "1280x720"));
+  if (!m) throw new Error("--size phải có dạng 1280x720");
+  return { w: Number(m[1]), h: Number(m[2]) };
+})();
 if (!fs.existsSync(path.join(DIST, "index.html")))
   throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
 fs.mkdirSync(OUT, { recursive: true });
@@ -75,8 +81,10 @@ for (const sig of ["SIGINT", "SIGTERM"])
   });
 
 const VARIANTS = [
-  { name: "goc", query: "" },
+  { name: "goc", query: "&fx=goc" }, // MẶC ĐỊNH đã là `tulam` (mục 81, #2023): bản cũ phải tường minh
   { name: "tulam", query: "&fx=tulam" },
+  // KHÔNG tham số: MẶC ĐỊNH phải ra ĐÚNG bản tự làm (mục 81, #2023); kiểm hình dạng như `tulam`
+  { name: "mac-dinh", query: "" },
 ];
 let failed = 0;
 try {
@@ -145,10 +153,10 @@ try {
     [1, "low"],
   ]) {
     await send("Emulation.setDeviceMetricsOverride", {
-      width: 1280,
-      height: 720,
+      width: SIZE.w,
+      height: SIZE.h,
       deviceScaleFactor: dpr,
-      mobile: false,
+      mobile: SIZE.w < 600,
     });
     for (const v of VARIANTS) {
       await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1&bac=${bac}${v.query}` });

@@ -161,10 +161,10 @@ describe.each(MAPS)("cây tự làm của $id", ({ id, leaf, wood }) => {
     expect(edge).toBeGreaterThan(50);
   });
 
-  it("CHƯA thay hình thật: khung cây trong ảnh tileset của gói bản đồ vẫn là cây đang dùng, khác cây tự làm", () => {
-    expect(sha(cu())).not.toBe(sha(moi()));
-    // cây đang dùng: một khối tán + rễ của gói, KHÔNG có màu gỗ / lá sáng mới của bản tự làm
-    expect(count(cu(), leaf[0])).toBe(0);
+  it("ĐÃ thay hình thật (người dùng duyệt, QUYET_DINH_M3 mục 81): khung cây trong ảnh tileset của gói bản đồ LÀ cây tự làm", () => {
+    // `cu()` cắt từ `client/public/packs/map-<id>/tileset_world.png` (khung `TREE_FRAME`): `dung-tileset-world.py` dán bản tự làm vào đó
+    expect(sha(cu())).toBe(sha(moi()));
+    expect(count(cu(), leaf[0])).toBeGreaterThan(0);
   });
 });
 
@@ -264,9 +264,9 @@ describe.each(SMALL)("đá + bụi cỏ tự làm của $id", ({ id, stone, cap,
     expect(count(p, OUT)).toBe(0);
   });
 
-  it("CHƯA thay hình thật: ô đá / bụi trong ảnh tileset của gói vẫn là bản đang dùng, khác bản tự làm", () => {
-    expect(sha(img[`da-cu-${id}`]!)).not.toBe(sha(da()));
-    expect(sha(img[`bui-cu-${id}`]!)).not.toBe(sha(bui()));
+  it("ĐÃ thay hình thật (người dùng duyệt, QUYET_DINH_M3 mục 81): ô đá / bụi trong ảnh tileset của gói LÀ bản tự làm", () => {
+    expect(sha(img[`da-cu-${id}`]!)).toBe(sha(da()));
+    expect(sha(img[`bui-cu-${id}`]!)).toBe(sha(bui()));
   });
 });
 

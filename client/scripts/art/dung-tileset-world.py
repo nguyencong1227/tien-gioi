@@ -313,6 +313,72 @@ def with_trees(extruded, src, pal):
     return out
 
 
+# Cảnh TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: CAY / DA / BUI-01..10 = T): số thứ tự mã theo bản đồ (KHỚP `CANH_TU_LAM` của gen-assets.mjs).
+# Hình lấy từ `docs/art/tu-lam/<mã>/T.png` (do `gen-assets.mjs --tu-lam` sinh, có test canh): cây 32 x 32 thay sprite ở `TREE_FRAME`, đá / bụi 16 x 16 thay ô `SLOT_ROCK` / `SLOT_BUSH`.
+TU_LAM_DIR = os.path.join(ROOT, "docs", "art", "tu-lam")
+TU_LAM_SO = {"lac_ha": 1, "hac_phong": 2, "am_suong": 3, "han_van": 4, "lang_hoang": 5, "uy_van": 6, "trieu_khu": 7, "u_hon_dien": 8, "kiem_trach": 9, "thien_mon_ha": 10}
+
+
+# Địa hình TỰ LÀM đã duyệt (mục 81: DH-01 = T): tờ vá cùng bố cục 22 x 28 ô CHƯA đùn mép do `gen-assets.mjs --tu-lam` sinh (`diaHinhTo`); ô nào của tờ vá có hình thì thay ô gốc.
+DIA_HINH_TU_LAM = {"lac_ha": os.path.join("DH-01", "o-lac_ha.png")}
+
+
+def with_dia_hinh(sheet, mid):
+    """Thay ô cỏ + các ô ghép góc (đất, cát, đá lát, nước) của bản đồ `mid` bằng bản tự làm đã duyệt, TRƯỚC khi đùn mép. Bản đồ không có tờ vá thì trả nguyên."""
+    rel = DIA_HINH_TU_LAM.get(mid)
+    if rel is None:
+        return sheet
+    patch = Image.open(os.path.join(TU_LAM_DIR, rel)).convert("RGBA")
+    assert patch.size == sheet.size == (COLS * TILE, ROWS * TILE), f"{mid}: tờ vá {patch.size}, tờ gốc {sheet.size}"
+    out = sheet.copy()
+    n = 0
+    for r in range(ROWS):
+        for c in range(COLS):
+            box = (c * TILE, r * TILE, (c + 1) * TILE, (r + 1) * TILE)
+            tile = patch.crop(box)
+            lo, hi = tile.getchannel("A").getextrema()
+            if hi == 0:
+                continue
+            assert lo == 255, f"{mid}: ô vá ({c}, {r}) không đặc hẳn"
+            assert sheet.crop(box).getbbox(), f"{mid}: ô vá ({c}, {r}) rơi vào chỗ tờ gốc để trống"
+            out.paste(tile, box[:2])
+            n += 1
+    assert n == 1 + 4 * 47, f"{mid}: tờ vá có {n} ô, cần 189 (cỏ + 4 x 47)"
+    return out
+
+
+def with_tu_lam(img, mid):
+    """Dán cây / đá / bụi TỰ LÀM đã duyệt của bản đồ `mid` lên ảnh tileset đã đùn mép + đã có cây của gói. Bản đồ không có mã thì trả nguyên ảnh."""
+    n = TU_LAM_SO.get(mid)
+    if n is None:
+        return img
+    out = img.copy()
+
+    def tu_lam(ma, size):
+        t = Image.open(os.path.join(TU_LAM_DIR, f"{ma}-{n:02d}", "T.png")).convert("RGBA")
+        assert t.size == size, f"{ma}-{n:02d}: cỡ {t.size}, cần {size}"
+        assert set(t.getchannel("A").getdata()) <= {0, 255}, f"{ma}-{n:02d}: có điểm bán trong suốt"
+        return t
+
+    x, y, w, h = TREE_FRAME
+    out.paste((0, 0, 0, 0), (x, y, x + w, y + h))
+    out.paste(tu_lam("CAY", (w, h)), (x, y))
+    for ma, (c, r) in (("DA", SLOT_ROCK), ("BUI", SLOT_BUSH)):
+        tile = tu_lam(ma, (TILE, TILE))
+        x = MARGIN + c * (TILE + SPACING)
+        y = MARGIN + r * (TILE + SPACING)
+        # xoá cả ô lẫn viền đùn mép cũ rồi đùn mép lại như `extrude`
+        out.paste((0, 0, 0, 0), (x - 1, y - 1, x + TILE + 1, y + TILE + 1))
+        out.paste(tile, (x, y))
+        out.paste(tile.crop((0, 0, TILE, 1)), (x, y - 1))
+        out.paste(tile.crop((0, TILE - 1, TILE, TILE)), (x, y + TILE))
+        out.paste(tile.crop((0, 0, 1, TILE)), (x - 1, y))
+        out.paste(tile.crop((TILE - 1, 0, TILE, TILE)), (x + TILE, y))
+        for cx, cy, sx, sy in ((x - 1, y - 1, 0, 0), (x + TILE, y - 1, TILE - 1, 0), (x - 1, y + TILE, 0, TILE - 1), (x + TILE, y + TILE, TILE - 1, TILE - 1)):
+            out.paste(tile.crop((sx, sy, sx + 1, sy + 1)), (cx, cy))
+    return out
+
+
 def canopy_tile(pal):
     """Tán cây (lớp over, phủ trên đầu nhân vật): một búp lá tròn 16 x 12 viền đen như cây của gói, góc trong suốt, sáng ở trên trái; 4 hàng đáy của ô để hở cho rễ ở ô thân.
     Vẽ bằng mã (tất định): gói chỉ có cây 2x2 / 4x3 ô, không có tán 1 ô."""
@@ -587,7 +653,7 @@ def main():
         os.makedirs(a.out, exist_ok=True)
         for mid, sh in sheets.items():
             p = os.path.join(a.out, f"tileset_world_{mid}.png")
-            with_trees(extrude(sh), src, PALETTES[mid]).save(p, optimize=True)
+            with_tu_lam(with_trees(extrude(with_dia_hinh(sh, mid)), src, PALETTES[mid]), mid).save(p, optimize=True)
             print(p, os.path.getsize(p), "byte")
     old4 = {mid: sheets[mid] for mid in PREVIEW_IDS}
     if a.preview:

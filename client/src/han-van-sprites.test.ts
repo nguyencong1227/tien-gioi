@@ -285,7 +285,8 @@ describe("NPC Hàn Vân / Vọng Sương có dáng RIÊNG (#1806 lô 3: thợ r�
       "thân mũ lông",
     ).toBeGreaterThanOrEqual(40);
     expect(
-      countColor("npc-tram_truong_han", 0xe6f0f8, [0, 12]),
+      // viền lông trắng của bản TỰ LÀM (mục 81) là 0xf2f6fa (bản cũ 0xe6f0f8)
+      countColor("npc-tram_truong_han", 0xf2f6fa, [0, 12]),
       "viền lông trắng",
     ).toBeGreaterThanOrEqual(25);
     // Thủ môn không đổi: không có khăn đen, dải xanh, mũ lông xanh thẫm

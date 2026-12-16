@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HEARTBEAT_INTERVAL_MS } from "@tien-gioi/shared";
+import { HEARTBEAT_INTERVAL_MS, LOOK_MSG } from "@tien-gioi/shared";
 import { ABUSE, DEFAULT_LIMIT, MAX_TRACKED_TYPES, MESSAGE_LIMITS, RateLimiter } from "./rate-limit";
 
 describe("giới hạn tần suất tin nhắn", () => {
@@ -14,6 +14,19 @@ describe("giới hạn tần suất tin nhắn", () => {
 
   it("danh hiệu / thành tựu (M9.5) + trùm thế giới (M9.4): titleSet, achievementsGet và worldBossGet chặt hơn mặc định (mỗi tin có thể là một lần ghi tệp), người thật bấm vài lần vẫn qua", () => {
     for (const type of ["titleSet", "achievementsGet", "worldBossGet"]) {
+      const l = MESSAGE_LIMITS[type];
+      expect(l, type).toBeDefined();
+      expect(l.perSec).toBeLessThan(DEFAULT_LIMIT.perSec);
+      expect(l.burst).toBeLessThan(DEFAULT_LIMIT.burst);
+      const lim = new RateLimiter(0);
+      for (let i = 0; i < l.burst; i++) expect(lim.check(type, 0)).toBe("ok");
+      expect(lim.check(type, 0)).toBe("drop");
+      expect(lim.check(type, 1000 / l.perSec)).toBe("ok"); // hồi lại
+    }
+  });
+
+  it("ngoại hình (mục 81): lookSet / lookSalon / lookBuy chặt hơn mặc định (mỗi tin đổi thật là một lần ghi hồ sơ, hai tin sau còn đụng ví), người thật bấm vài lần vẫn qua, spam bị bỏ", () => {
+    for (const type of [LOOK_MSG.set, LOOK_MSG.salon, LOOK_MSG.buy]) {
       const l = MESSAGE_LIMITS[type];
       expect(l, type).toBeDefined();
       expect(l.perSec).toBeLessThan(DEFAULT_LIMIT.perSec);

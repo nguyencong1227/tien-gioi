@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { NPC_BY_ID } from "@tien-gioi/shared";
+import { NPCS, NPC_BY_ID } from "@tien-gioi/shared";
 import {
   PRIVATE_ART,
   PRIVATE_ART_FALLBACK_GRID,
@@ -12,7 +12,9 @@ import {
   PRIVATE_NPC_FRAME,
   PRIVATE_NPC_IDS,
   PRIVATE_NPC_PACK,
+  PRIVATE_NPC_RETIRED,
   privateArtViolations,
+  type PrivateArtEntry,
 } from "./private-art";
 import {
   hasPrivateNpcArt,
@@ -25,29 +27,27 @@ import {
 
 const root = path.resolve(__dirname, "../../..");
 
-describe("bảng PRIVATE_ART: thân NPC Wuxia", () => {
-  it("đúng ba NPC của bảng duyệt (Hà lão, Mạc Thông, Phó Quang), mỗi id là NPC có thật", () => {
-    expect([...PRIVATE_NPC_IDS].sort()).toEqual(["duoc_su", "lai_buon", "lai_buon_suong"]);
+describe("bảng PRIVATE_ART: thân NPC Wuxia ĐÃ GỠ từ mục 81 (#2016)", () => {
+  it("ba NPC cũ (Hà lão, Mạc Thông, Phó Quang) là NPC có thật, nằm trong danh sách GỠ; không NPC nào còn đè thân riêng", () => {
+    expect([...PRIVATE_NPC_RETIRED].sort()).toEqual(["duoc_su", "lai_buon", "lai_buon_suong"]);
     expect(NPC_BY_ID.duoc_su.name).toBe("Hà lão");
     expect(NPC_BY_ID.lai_buon.name).toBe("Mạc Thông");
     expect(NPC_BY_ID.lai_buon_suong.name).toBe("Phó Quang");
-    expect(Object.keys(PRIVATE_ART).sort()).toEqual(PRIVATE_NPC_IDS.map((i) => `npc-${i}`).sort());
-    for (const e of Object.values(PRIVATE_ART)) {
-      expect(e.pack).toBe(PRIVATE_NPC_PACK);
-      expect([e.frameWidth, e.frameHeight]).toEqual([...PRIVATE_NPC_FRAME]);
-      expect(e.path).toMatch(/^[a-z_]+\.png$/);
-    }
+    expect(PRIVATE_NPC_IDS).toEqual([]);
+    expect(PRIVATE_ART).toEqual({});
+    expect(PRIVATE_NPC_RETIRED.filter((id) => PRIVATE_NPC_IDS.includes(id))).toEqual([]);
   });
 
-  it("mỗi khoá có hình thay thế CÙNG lưới ô; lưới đó đúng là khung chibi `npc-<id>` THẬT trong atlas chính (36 x 42)", () => {
+  it("bảng rỗng vẫn khớp lưới hình thay thế (bộ kiểm cấu trúc không đỏ); hình dùng thật của ba NPC là khung chibi `npc-<id>` 36 x 42 trong atlas chính", () => {
     expect(privateArtViolations(PRIVATE_ART, PRIVATE_ART_FALLBACK_GRID)).toEqual([]);
+    expect(Object.keys(PRIVATE_ART_FALLBACK_GRID).filter((k) => k.startsWith("npc-"))).toEqual([]);
     const atlas = JSON.parse(
       fs.readFileSync(path.join(root, "client/public/assets/atlas.json"), "utf8"),
     ) as { frames: Record<string, { frame: { w: number; h: number } }> };
-    for (const id of PRIVATE_NPC_IDS) {
+    for (const id of PRIVATE_NPC_RETIRED) {
       const f = atlas.frames[`npc-${id}`];
-      expect(f, `atlas thiếu khung chibi npc-${id} (hình thay thế)`).toBeDefined();
-      expect([f.frame.w, f.frame.h]).toEqual([...PRIVATE_NPC_FRAME]);
+      expect(f, `atlas thiếu khung npc-${id}`).toBeDefined();
+      expect([f!.frame.w, f!.frame.h]).toEqual([...PRIVATE_NPC_FRAME]);
     }
   });
 
@@ -57,35 +57,58 @@ describe("bảng PRIVATE_ART: thân NPC Wuxia", () => {
 });
 
 describe("hàm thuần", () => {
-  it("khoá texture riêng khác khoá chibi; id lạ không có ảnh riêng", () => {
-    expect(privateNpcTextureKey("duoc_su")).toBe("npc-private-duoc_su");
-    expect(hasPrivateNpcArt("duoc_su")).toBe(true);
-    for (const k of ["tho_ren", "truong_tran", "constructor", "__proto__", "", "npc-duoc_su"])
-      expect(hasPrivateNpcArt(k), k).toBe(false);
+  const ready = {
+    state: (id: string) => (id === `private:${PRIVATE_NPC_PACK}` ? "ready" : "idle"),
+    fileUrl: (_id: string, f: string) => `/assets-private/${PRIVATE_NPC_PACK}/${f}?v=abc`,
+  } as const;
+  const fakeTable: Record<string, PrivateArtEntry> = Object.fromEntries(
+    PRIVATE_NPC_RETIRED.map((id) => [
+      `npc-${id}`,
+      { pack: PRIVATE_NPC_PACK, path: `${id}.png`, frameWidth: 36, frameHeight: 42 },
+    ]),
+  );
+
+  it("MẶC ĐỊNH không NPC nào có ảnh riêng: ba NPC cũ cũng không, dù gói `ready` và có tệp (luôn dùng `npc-<id>` của atlas chính)", () => {
+    for (const id of [
+      ...PRIVATE_NPC_RETIRED,
+      "tho_ren",
+      "truong_tran",
+      "constructor",
+      "__proto__",
+      "",
+    ]) {
+      expect(hasPrivateNpcArt(id), id).toBe(false);
+      expect(privateNpcUrl(ready as never, id), id).toBeNull();
+      // cả khi bảng có tệp của họ (kho gói riêng còn nguyên trên máy): vẫn null
+      expect(privateNpcUrl(ready as never, id, fakeTable), id).toBeNull();
+    }
+    // không NPC nào của game bị đè (kể cả NPC thêm sau này)
+    expect(Object.values(NPCS).filter((n) => hasPrivateNpcArt(n.id))).toEqual([]);
   });
 
-  it("privateNpcUrl: chỉ khi gói `ready` VÀ NPC có ảnh; gói chưa sẵn sàng / NPC khác => null (giữ chibi)", () => {
-    const urls: string[] = [];
-    const ready = {
-      state: (id: string) => (id === `private:${PRIVATE_NPC_PACK}` ? "ready" : "idle"),
-      fileUrl: (id: string, f: string) => {
-        urls.push(`${id}|${f}`);
-        return `/assets-private/${PRIVATE_NPC_PACK}/${f}?v=abc`;
-      },
-    } as const;
-    expect(privateNpcUrl(ready as never, "duoc_su")).toBe(
+  it("khoá texture riêng khác khoá chibi (bộ máy còn nguyên cho gói riêng về sau)", () => {
+    expect(privateNpcTextureKey("duoc_su")).toBe("npc-private-duoc_su");
+    expect(hasPrivateNpcArt("duoc_su", ["duoc_su"])).toBe(true);
+    for (const k of ["tho_ren", "truong_tran", "constructor", "__proto__", "", "npc-duoc_su"])
+      expect(hasPrivateNpcArt(k, ["duoc_su"]), k).toBe(false);
+  });
+
+  it("privateNpcUrl (bộ máy, với danh sách thử): chỉ khi gói `ready` VÀ NPC có ảnh; gói chưa sẵn sàng / NPC khác => null", () => {
+    const ids = ["duoc_su", "lai_buon"];
+    expect(privateNpcUrl(ready as never, "duoc_su", fakeTable, ids)).toBe(
       `/assets-private/${PRIVATE_NPC_PACK}/duoc_su.png?v=abc`,
     );
-    expect(privateNpcUrl(ready as never, "tho_ren")).toBeNull();
-    expect(privateNpcUrl(ready as never, "constructor")).toBeNull();
+    expect(privateNpcUrl(ready as never, "tho_ren", fakeTable, ids)).toBeNull();
+    expect(privateNpcUrl(ready as never, "constructor", fakeTable, ids)).toBeNull();
+    expect(privateNpcUrl(ready as never, "lai_buon_suong", fakeTable, ids)).toBeNull(); // trong bảng nhưng không trong danh sách
     const idle = { state: () => "idle", fileUrl: () => "x" } as const;
-    expect(privateNpcUrl(idle as never, "duoc_su")).toBeNull();
+    expect(privateNpcUrl(idle as never, "duoc_su", fakeTable, ids)).toBeNull();
     const failed = { state: () => "failed", fileUrl: () => null } as const;
-    expect(privateNpcUrl(failed as never, "lai_buon")).toBeNull();
+    expect(privateNpcUrl(failed as never, "lai_buon", fakeTable, ids)).toBeNull();
   });
 
-  it("npcTextureKey: thân riêng nếu ĐÃ nạp, không thì chibi", () => {
-    expect(npcTextureKey("duoc_su", () => false)).toBe("npc-duoc_su");
+  it("npcTextureKey: thân riêng nếu ĐÃ nạp, không thì chibi; ba NPC cũ (chưa từng nạp thân riêng) ra chibi", () => {
+    for (const id of PRIVATE_NPC_RETIRED) expect(npcTextureKey(id, () => false)).toBe(`npc-${id}`);
     expect(npcTextureKey("duoc_su", (k) => k === "npc-private-duoc_su")).toBe(
       "npc-private-duoc_su",
     );
@@ -190,6 +213,15 @@ describe("nối dây ở WorldScene (canh mã nguồn; hành vi thật: client/s
     expect(body).toContain("privatePackDefId(PRIVATE_NPC_PACK)");
     expect(body).toContain("loadPrivateNpcTexture(this, npc.id, url");
   });
+
+  it("danh sách rỗng (mục 81): `refreshPrivateNpcs` thoát TRƯỚC khi xin gói riêng nên máy có gói cũng không tải thân Wuxia", () => {
+    const at = scene.indexOf("private refreshPrivateNpcs()");
+    const body = scene.slice(at, scene.indexOf("\n  }\n", at));
+    const guard = body.indexOf("if (mine.length === 0) return;");
+    expect(guard).toBeGreaterThan(-1);
+    expect(body.indexOf("p.ensure(")).toBeGreaterThan(guard);
+    expect(body.indexOf("loadPrivateNpcTexture(")).toBeGreaterThan(guard);
+  });
 });
 
 describe("CHỐT CHẶN: tệp của gói riêng KHÔNG nằm trong kho mã (mục 63)", () => {
@@ -205,7 +237,7 @@ describe("CHỐT CHẶN: tệp của gói riêng KHÔNG nằm trong kho mã (m�
     const bad = files.filter((f) => media.test(f) && traces.test(f));
     expect(bad, `tệp gói riêng nằm trong kho: ${bad.join(", ")}`).toEqual([]);
     // ảnh thân NPC (tên theo id NPC) cũng không được nằm dưới client/public
-    for (const id of PRIVATE_NPC_IDS) {
+    for (const id of [...PRIVATE_NPC_IDS, ...PRIVATE_NPC_RETIRED]) {
       expect(
         files.filter((f) => f.startsWith("client/public/") && f.endsWith(`/${id}.png`)),
         id,

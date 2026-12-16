@@ -143,42 +143,6 @@ export const COSMETICS: readonly CosmeticDef[] = [
     source: { kind: "start" },
   },
   {
-    id: "face_anh_tu",
-    slot: "face",
-    code: 3,
-    name: "Khuôn mặt anh tú",
-    desc: "Gương mặt tuấn tú, ai nhìn cũng nhớ.",
-    for: "chung",
-    source: { kind: "shop", price: 600 },
-  },
-  {
-    id: "face_trung_thuc",
-    slot: "face",
-    code: 4,
-    name: "Khuôn mặt trung thực",
-    desc: "Gương mặt phúc hậu, trông đáng tin cậy.",
-    for: "chung",
-    source: { kind: "shop", price: 600 },
-  },
-  {
-    id: "face_bach_ma",
-    slot: "face",
-    code: 5,
-    name: "Khuôn mặt bạch mã",
-    desc: "Gương mặt thanh tú, phong thái nam tước phương bắc.",
-    for: "chung",
-    source: { kind: "shop", price: 900 },
-  },
-  {
-    id: "face_phuong_hoa",
-    slot: "face",
-    code: 6,
-    name: "Khuôn mặt phương hoa",
-    desc: "Gương mặt sang trọng, dành cho những dịp lễ trọng.",
-    for: "chung",
-    source: { kind: "shop", price: 1200 },
-  },
-  {
     id: "hair_bui_cao",
     slot: "hair",
     code: 1,
@@ -196,61 +160,99 @@ export const COSMETICS: readonly CosmeticDef[] = [
     for: "chung",
     source: { kind: "start" },
   },
+  // Đợt 1, phần D (#2003 L6): các mục KHÔNG qua shop (nguồn start/achievement), gắn ngược tới danh hiệu có thật.
+  // Ô gốc hair/face dùng chung hai giới (`for: "chung"`); màu tóc/mắt là bảng màu client, KHÔNG ở đây.
   {
-    id: "hair_bui_ngoc",
+    id: "hair_mo_toc",
     slot: "hair",
     code: 3,
-    name: "Búi ngọc",
-    desc: "Búi tóc cài trâm ngọc, gọn gàng mà sang trọng.",
+    name: "Tóc mái thưa",
+    desc: "Mái tóc thưa nhẹ trước trán, phong cách trẻ trung của người mới nhập thế.",
     for: "chung",
-    source: { kind: "shop", price: 500 },
+    source: { kind: "start" },
   },
   {
-    id: "hair_tuong_dan",
+    id: "hair_bui_thap",
     slot: "hair",
     code: 4,
-    name: "Tóc tướng đan",
-    desc: "Tóc bện chắc chắn, tiện cho người thường chiến đấu.",
+    name: "Tóc búi thấp",
+    desc: "Búi tóc thấp gọn sau gáy, tiện lợi khi hành tẩu giang hồ.",
     for: "chung",
-    source: { kind: "shop", price: 600 },
+    source: { kind: "start" },
   },
   {
-    id: "hair_hoa_luong",
+    id: "hair_dao_sy",
     slot: "hair",
     code: 5,
-    name: "Tóc hoa lương",
-    desc: "Tóc tết điểm hoa, dịu dàng và nữ tính.",
+    name: "Tóc đạo sĩ",
+    desc: "Tóc búi cao buộc dải lụa, phong thái của đạo sĩ đã bước vào cảnh giới Trúc Cơ.",
     for: "chung",
-    source: { kind: "shop", price: 700 },
+    source: { kind: "achievement", id: "canh_truc_co" },
   },
   {
-    id: "hair_xoan_nhe",
+    id: "hair_van_kiep",
     slot: "hair",
     code: 6,
-    name: "Tóc xoăn nhẹ",
-    desc: "Mái tóc xoăn nhẹ tự nhiên, đáng yêu.",
+    name: "Tóc vạn kiếp",
+    desc: "Mái tóc điểm vài sợi bạc, in dấu mười lần luân hồi đằng đẵng.",
     for: "chung",
-    source: { kind: "shop", price: 600 },
+    source: { kind: "achievement", id: "kiep_10" },
   },
   {
-    id: "hair_than_long",
+    id: "hair_dan_su",
     slot: "hair",
     code: 7,
-    name: "Búi thần long",
-    desc: "Búi tóc cao vút như long ấn, oai phong lẫm liệt.",
+    name: "Tóc đan sư",
+    desc: "Tóc buộc gọn cài trâm đồng, phong cách của đan sư tất bật bên lò luyện.",
     for: "chung",
-    source: { kind: "shop", price: 1000 },
+    source: { kind: "achievement", id: "dan_50" },
   },
   {
-    id: "hair_nhap_the",
+    id: "hair_kiem_khach",
     slot: "hair",
     code: 8,
-    name: "Tóc nhập thế",
-    desc: "Kiểu tóc đơn giản, tặng người mới nhập thế Lạc Hà.",
+    name: "Tóc kiếm khách",
+    desc: "Tóc tết sát đầu buộc cao, gọn gàng của kiếm khách trải bao trận.",
     for: "chung",
-    source: { kind: "achievement", id: "den_lac_ha" },
+    source: { kind: "achievement", id: "pk_thang_50" },
   },
-  // --- Y phục (outfit): đè lên áo bào đang mặc, chỉ hình thức. ---
+  {
+    id: "face_phuc_hau",
+    slot: "face",
+    code: 3,
+    name: "Khuôn mặt phúc hậu",
+    desc: "Khuôn mặt tròn đầy phúc khí, một lựa chọn nhẹ nhàng khi tạo nhân vật.",
+    for: "chung",
+    source: { kind: "start" },
+  },
+  {
+    id: "face_thanh_tu",
+    slot: "face",
+    code: 4,
+    name: "Khuôn mặt thanh tú",
+    desc: "Khuôn mặt thanh tú tú lệ, hợp với đạo tu thanh tịnh.",
+    for: "chung",
+    source: { kind: "start" },
+  },
+  {
+    id: "face_kim_dan",
+    slot: "face",
+    code: 5,
+    name: "Khuôn mặt kim đan",
+    desc: "Vẻ mặt trầm ổn toát khí chất của cao thủ đã ngưng kim đan.",
+    for: "chung",
+    source: { kind: "achievement", id: "canh_kim_dan" },
+  },
+  {
+    id: "face_tung_tran",
+    slot: "face",
+    code: 6,
+    name: "Khuôn mặt từng trận",
+    desc: "Gương mặt điềm tĩnh in dấu nhiều trận sát phạt, phần thưởng của người lập công phá giặc.",
+    for: "chung",
+    source: { kind: "achievement", id: "trum_han_5" },
+  },
+  // --- Y phục (outfit): đè lên áo bào đang mặc, chỉ hình thức. (E, #2003 L6) ---
   {
     id: "outfit_bai_dao",
     slot: "outfit",
@@ -305,7 +307,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     for: "chung",
     source: { kind: "shop", price: 4000 },
   },
-  // --- Mũ (hat): đội trên đầu, có thể che tóc. ---
+  // --- Mũ (hat): đội trên đầu, có thể che tóc. (E, #2003 L6) ---
   {
     id: "hat_phat_quan",
     slot: "hat",
@@ -342,7 +344,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     for: "chung",
     source: { kind: "achievement", id: "sk_top_1" },
   },
-  // --- Hài (boots): giày dép dưới chân. ---
+  // --- Hài (boots): giày dép dưới chân. (E, #2003 L6) ---
   {
     id: "boots_da_nhe",
     slot: "boots",
@@ -379,7 +381,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     for: "chung",
     source: { kind: "shop", price: 3000 },
   },
-  // --- Áo choàng (cloak): khoác ngoài, chỉ hình thức. ---
+  // --- Áo choàng (cloak): khoác ngoài, chỉ hình thức. (E, #2003 L6) ---
   {
     id: "cloak_bach_tuyet",
     slot: "cloak",
@@ -407,7 +409,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     for: "chung",
     source: { kind: "achievement", id: "trum_yeu_1" },
   },
-  // --- Phụ kiện (accessory): mặt nạ, ngọc cài, dải lụa... ---
+  // --- Phụ kiện (accessory): mặt nạ, ngọc cài, dải lụa... (E, #2003 L6) ---
   {
     id: "acc_ngoc_boi",
     slot: "accessory",
@@ -462,7 +464,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     for: "chung",
     source: { kind: "achievement", id: "kiep_10" },
   },
-  // --- Ngoại hình vũ khí (weaponSkin): đổi nét vẽ vũ khí, không đổi chỉ số. ---
+  // --- Ngoại hình vũ khí (weaponSkin): đổi nét vẽ vũ khí, không đổi chỉ số. (E, #2003 L6) ---
   {
     id: "ws_thanh_van",
     slot: "weaponSkin",
