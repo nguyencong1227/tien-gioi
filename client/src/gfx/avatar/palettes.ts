@@ -71,11 +71,11 @@ const EYE_RAMPS = rampsOf(EYE_COLORS);
 const HAIR_RAMPS = rampsOf(HAIR_COLORS);
 const DYE_RAMPS = rampsOf(DYE_PALETTE);
 
-/** Chỉ số hợp lệ (số nguyên trong bảng) thì dùng, còn lại (client mới / cũ hơn máy chủ, `NaN`, số lẻ, âm) về `fallback`. */
-function pick<T>(table: readonly T[], index: unknown, fallback: T): T {
+/** Chỉ số hợp lệ (số nguyên trong bảng) thì trả mục đó, còn lại (client mới / cũ hơn máy chủ, `NaN`, số lẻ, âm) trả `undefined` để nơi gọi dùng giá trị mặc định. */
+function pick<T>(table: readonly T[], index: unknown): T | undefined {
   return typeof index === "number" && Number.isInteger(index) && index >= 0 && index < table.length
-    ? table[index]!
-    : fallback;
+    ? table[index]
+    : undefined;
 }
 
 /** Màu gốc mặc định của hai vùng nhuộm khi `dyeA` / `dyeB` = 0 (vd màu áo theo `ItemDef.color`, màu hài, màu viền). */
@@ -92,12 +92,13 @@ export function dyePaletteOf(
   look: Pick<Look, "skin" | "eyeColor" | "hairColor" | "dyeA" | "dyeB">,
   defaults: DyeDefaults,
 ): Required<DyePalette> {
+  // `rampOf` (cấp phát một mảng bốn số) chỉ chạy khi KHÔNG có màu nhuộm hợp lệ, không chạy thừa mỗi lần
   const dyed = (code: number, base: Rgb): Ramp =>
-    pick(DYE_RAMPS, typeof code === "number" ? code - 1 : NaN, rampOf(base));
+    pick(DYE_RAMPS, typeof code === "number" ? code - 1 : NaN) ?? rampOf(base);
   return {
-    skin: pick(SKIN_RAMPS, look.skin, SKIN_RAMPS[0]!),
-    eye: pick(EYE_RAMPS, look.eyeColor, EYE_RAMPS[0]!),
-    hair: pick(HAIR_RAMPS, look.hairColor, HAIR_RAMPS[0]!),
+    skin: pick(SKIN_RAMPS, look.skin) ?? SKIN_RAMPS[0]!,
+    eye: pick(EYE_RAMPS, look.eyeColor) ?? EYE_RAMPS[0]!,
+    hair: pick(HAIR_RAMPS, look.hairColor) ?? HAIR_RAMPS[0]!,
     main: dyed(look.dyeA, defaults.main),
     sub: dyed(look.dyeB, defaults.sub),
   };
