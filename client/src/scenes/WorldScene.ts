@@ -172,6 +172,7 @@ import {
   type RebirthChoice,
   DUNGEON_MSG,
   TOWER_MSG,
+  TOWER_NPCS,
   DUNGEON_FALL_EXIT_MS,
   LINH_HU_MAP_ID,
   type DungeonFallenMsg,
@@ -926,6 +927,8 @@ export class WorldScene extends Phaser.Scene {
       // Vô Nhai Uyên (T5): chỉ đội trưởng thấy nút Lên tầng kế (máy chủ kiểm lại); rời tháp dùng `towerLeave` (cùng đường rời bí cảnh ở máy chủ)
       onTowerNext: () => !this.isReconnecting && this.room.send(TOWER_MSG.next, {}),
       onTowerLeave: () => !this.isReconnecting && this.room.send(TOWER_MSG.leave, {}),
+      // Hộp chọn tầng ở Thủ Môn (T5 lát 3): tin đã qua `parseTowerEnter` ở `ui.ts`; máy chủ kiểm lại mọi điều kiện (đội trưởng, cỡ đội, cảnh giới, tầng mở của TỪNG người)
+      onTowerEnter: (msg) => !this.isReconnecting && this.room.send(TOWER_MSG.enter, msg),
       onDuelChallenge: (name) =>
         !this.isReconnecting && this.room.send(DUEL_MSG.challenge, { name }),
       onDuelAccept: (from) => !this.isReconnecting && this.room.send(DUEL_MSG.accept, { from }),
@@ -1766,6 +1769,7 @@ export class WorldScene extends Phaser.Scene {
         ui.isSettingsModalOpen() ||
         ui.isSkillsModalOpen() ||
         ui.isSocialModalOpen() ||
+        ui.isTowerGateOpen() ||
         ui.isDialogOpen()
       )
         return;
@@ -2463,6 +2467,11 @@ export class WorldScene extends Phaser.Scene {
     if (!me || me.dead || !this.closestNpcId) return;
     if (isMockDungeonEnabled() && this.closestNpcId === "thu_mon") {
       ui.onDialog(buildMockThuMonDialog({ canOpen: true }));
+      return;
+    }
+    // Thủ Môn Vô Nhai Uyên (`TOWER_NPCS`, dữ liệu của E): hộp chọn tầng riêng thay hộp thoại thường (T5 lát 3)
+    if (TOWER_NPCS.includes(this.closestNpcId)) {
+      ui.openTowerGate(this.closestNpcId);
       return;
     }
     this.room.send("talk", { npcId: this.closestNpcId });
@@ -3329,6 +3338,13 @@ export class WorldScene extends Phaser.Scene {
     }
 
     this.closestNpcId = bestNpc ? bestNpc.id : null;
+    // đi ra khỏi tầm Thủ Môn mà hộp chọn tầng đang mở cho (hoặc sang NPC khác) thì hộp tự đóng, như bảng rèn / cửa hàng; hộp mở cho NPC không thuộc `TOWER_NPCS` (thử `?tower=mock`) thì không tự đóng
+    if (
+      ui.isTowerGateOpen() &&
+      TOWER_NPCS.includes(ui.getTowerGateNpc()) &&
+      bestNpc?.id !== ui.getTowerGateNpc()
+    )
+      ui.toggleTowerGate(false);
     if (bestNpc) {
       const npcDef = NPC_BY_ID[bestNpc.id];
       ui.talkPrompt(npcDef?.name ?? "");

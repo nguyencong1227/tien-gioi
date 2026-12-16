@@ -912,6 +912,18 @@ async function start(room: Room, mapId: string) {
       show: (name: keyof typeof MOCK_TOWER_SAMPLES = "fighting") =>
         mockTowerEmit(MOCK_TOWER_SAMPLES[name]()),
       raw: mockTowerEmit,
+      // Hộp chọn tầng (T5 lát 3): gửi tin `soul` mang tầng cao nhất `best` qua đường tin của cảnh rồi mở hộp ở Thủ Môn giả
+      openGate: (best = 0) => {
+        const r = room as unknown as { emit?: (type: string, m: unknown) => void };
+        r.emit?.("soul", {
+          kiep: 1,
+          duyen: 0,
+          unlocks: {},
+          origins: [],
+          ...(best > 0 ? { tower: best } : {}),
+        });
+        ui.openTowerGate("thu_mon");
+      },
     };
     if (isMockTowerEnabled()) (window as any).__mockTower.show("fighting");
     (window as any).__mockDuel = {

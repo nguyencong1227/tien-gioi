@@ -1362,6 +1362,40 @@
         <div id="forge-list" class="forge-list"></div>
       </section>
 
+      <!-- Hộp chọn tầng ở Thủ Môn Vô Nhai Uyên (T5 lát 3, #2056): lưới tầng dựng ở `tower-gate-ui.ts` từ `SoulView.tower`; mở bằng `ui.openTowerGate(npcId)` -->
+      <section
+        id="tower-gate-modal"
+        class="panel modal-box sheet"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tg-title"
+        tabindex="-1"
+      >
+        <header class="inv-head">
+          <div>
+            <h2 id="tg-title">Thủ Môn Vô Nhai Uyên</h2>
+            <small id="tg-progress">Chưa thắng tầng nào.</small>
+          </div>
+          <button
+            type="button"
+            id="tg-close"
+            class="modal-close"
+            title="Đóng (Esc)"
+            aria-label="Đóng hộp chọn tầng (Phím Esc)"
+          >
+            ✕
+          </button>
+        </header>
+        <p id="tg-greeting" class="tg-greeting"></p>
+        <p id="tg-req" class="tg-req"></p>
+        <div id="tg-grid" class="tg-grid"></div>
+        <p id="tg-detail" class="tg-detail" aria-live="polite"></p>
+        <div class="tg-actions">
+          <button type="button" id="tg-enter" class="auth-btn-primary">Vào tầng</button>
+        </div>
+      </section>
+
       <section
         id="shop-modal"
         class="panel modal-box sheet"
