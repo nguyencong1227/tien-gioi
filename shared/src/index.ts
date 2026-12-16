@@ -40,6 +40,7 @@ export * from "./look-msg";
 export * from "./monster-art";
 export * from "./tower";
 export * from "./tower-rules";
+export * from "./tower-run";
 export * from "./tower-msg";
 export * from "./heartbeat";
 export * from "./glossary";

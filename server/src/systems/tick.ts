@@ -7,6 +7,7 @@ import { tickRecovery } from "./progression";
 import { tickLoot } from "./loot";
 import { tickParty } from "./party";
 import { tickDungeonRun, tickDungeons } from "./dungeon";
+import { tickTowerRun } from "./tower";
 import { tickDuels } from "./duel";
 import { tickSect } from "./sect";
 import { tickStatuses } from "./status";
@@ -49,6 +50,7 @@ export function tickWorld(w: World, dtMs: number) {
   tickParty(w);
   tickDungeons(w);
   tickDungeonRun(w);
+  tickTowerRun(w); // Vô Nhai Uyên (T2.2): hạn / thắng / thua theo từng tầng của run tháp; phòng thường và bí cảnh thoát ngay
   tickDuels(w);
   tickSect(w);
   tickArena(w, dtMs); // đấu trường chặn đường (mục 52): chỉ phòng đấu trường, phòng thường thoát ngay

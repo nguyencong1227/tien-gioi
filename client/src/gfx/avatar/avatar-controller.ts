@@ -38,6 +38,12 @@ export interface AvatarControllerOptions {
   maxRows: number;
   /** Số trang tải lên GPU tối đa mỗi khung (mặc định 1). */
   maxUploadsPerFrame?: number;
+  /**
+   * Giãn cách tối thiểu (ms, đồng hồ cảnh) giữa hai LẦN tải trang (mặc định 0 = khung nào có trang bẩn cũng tải). Phaser 3.90 tải lại CẢ trang mỗi lần (`texImage2D`, ~2 MB),
+   * nên lúc đông người vào cùng lúc, ghép hàng mỗi khung làm trang bẩn mỗi khung và khung nào cũng tốn một lần tải (đo ở CPU 6x: 37-44 lần tải trong ~150 khung). Giãn ra thì
+   * nhiều hàng mới gộp vào MỘT lần tải; hàng hiện chậm hơn chừng này, không bao giờ bị bỏ đói.
+   */
+  minUploadGapMs?: number;
   /** Tiền tố khoá texture trang và khoá hoạt ảnh (mặc định `avatar-page-` / `av|`). */
   pagePrefix?: string;
   animPrefix?: string;
@@ -69,6 +75,8 @@ export class AvatarController {
   /** Hàng đã ghép nhưng trang của nó chưa tải lên. */
   private readonly waiting = new Set<string>();
   private lastTrim = 0;
+  /** Lần tải trang gần nhất (đồng hồ cảnh); `-Infinity` = chưa tải lần nào. */
+  private lastUpload = Number.NEGATIVE_INFINITY;
 
   constructor(private readonly o: AvatarControllerOptions) {
     this.atlas = new RowAtlas({
@@ -154,12 +162,16 @@ export class AvatarController {
       this.makeAnim(key);
       this.waiting.add(key);
     }
-    for (const page of this.surface.flush(this.o.maxUploadsPerFrame ?? 1)) {
-      for (const key of [...this.waiting])
-        if (this.surface.pageOf(key) === page) {
-          this.waiting.delete(key);
-          this.visible.add(key);
-        }
+    if (now - this.lastUpload >= (this.o.minUploadGapMs ?? 0)) {
+      const uploaded = this.surface.flush(this.o.maxUploadsPerFrame ?? 1);
+      if (uploaded.length > 0) this.lastUpload = now; // chỉ tính lần có tải thật: khung không có trang bẩn không làm trễ lần sau
+      for (const page of uploaded) {
+        for (const key of [...this.waiting])
+          if (this.surface.pageOf(key) === page) {
+            this.waiting.delete(key);
+            this.visible.add(key);
+          }
+      }
     }
     const every = this.o.trimEveryMs ?? 10_000;
     if (now - this.lastTrim >= every) {
@@ -175,6 +187,7 @@ export class AvatarController {
     this.surface.destroy();
     this.visible.clear();
     this.waiting.clear();
+    this.lastUpload = Number.NEGATIVE_INFINITY;
   }
 
   destroy(): void {

@@ -1,0 +1,81 @@
+// Ngoại hình khác nhau cho người giả `?crowd=N&looks=many` (đo ngoại hình theo lớp).
+import { describe, expect, it } from "vitest";
+import {
+  GENDERS,
+  LOOK_PALETTE_MAX,
+  decodeLook,
+  displayLook,
+  encodeLook,
+  genderOfCode,
+} from "@tien-gioi/shared";
+import { avatarLookKey, robeDefaults, AVATAR_ART_L0 } from "./gfx/avatar/look-assets";
+import { MOCK_LOOK_COUNT, mockLookOf, mockLooksManyOn } from "./mock-looks";
+
+describe("mockLooksManyOn", () => {
+  it.each([
+    ["?crowd=50&looks=many", true],
+    ["?looks=1", true],
+    ["?looks=many&crowd=50", true],
+    ["?crowd=50", false],
+    ["?looks=", false],
+    ["?looks=0", false],
+    ["?looks=off", false],
+    ["", false],
+  ])("%s -> %s", (q, want) => expect(mockLooksManyOn(q)).toBe(want));
+});
+
+describe("mockLookOf", () => {
+  it("100 chỉ số đầu cho 100 ngoại hình KHÁC NHAU (chuỗi công khai và khoá ngoại hình theo lớp), mọi cái đều hợp lệ (displayLook không đổi nó)", () => {
+    const strings = new Set<string>();
+    const keys = new Set<string>();
+    for (let i = 0; i < 100; i++) {
+      const m = mockLookOf(i);
+      const gender = genderOfCode(m.gender);
+      const decoded = decodeLook(m.look, gender);
+      expect(encodeLook(displayLook(m.look, gender)), `i=${i}`).toBe(encodeLook(decoded));
+      strings.add(`${m.gender}:${m.look}`);
+      keys.add(
+        avatarLookKey(
+          { gender, look: displayLook(m.look, gender), defaults: robeDefaults("") },
+          AVATAR_ART_L0,
+        ),
+      );
+    }
+    expect(strings.size).toBe(100);
+    expect(keys.size).toBe(100);
+  });
+
+  it("TOÀN DẢI `MOCK_LOOK_COUNT` chỉ số cho ngần ấy ngoại hình khác nhau (không ô màu nào bị bỏ quên)", () => {
+    const all = new Set<string>();
+    for (let i = 0; i < MOCK_LOOK_COUNT; i++) {
+      const m = mockLookOf(i);
+      all.add(`${m.gender}:${m.look}`);
+    }
+    expect(all.size).toBe(MOCK_LOOK_COUNT);
+  });
+
+  it("giới tính xen kẽ nam / nữ theo chỉ số, mã giới nằm trong bảng giới tính", () => {
+    expect([0, 1, 2, 3].map((i) => mockLookOf(i).gender)).toEqual([0, 1, 0, 1]);
+    for (let i = 0; i < 20; i++) expect(GENDERS[mockLookOf(i).gender]).toBeDefined();
+  });
+
+  it("chỉ số âm / lẻ / vượt dải không ném lỗi: về chỉ số hợp lệ; cùng chỉ số cho cùng ngoại hình (tất định)", () => {
+    expect(mockLookOf(-5)).toEqual(mockLookOf(0));
+    expect(mockLookOf(2.9)).toEqual(mockLookOf(2));
+    expect(mockLookOf(MOCK_LOOK_COUNT + 7)).toEqual(mockLookOf(7));
+    expect(mockLookOf(41)).toEqual(mockLookOf(41));
+  });
+
+  it("dải đủ rộng cho 100 người (đa số bảng màu, không chỉ đổi một ô)", () => {
+    expect(MOCK_LOOK_COUNT).toBeGreaterThanOrEqual(100);
+    const hair = new Set<number>();
+    const dyeA = new Set<number>();
+    for (let i = 0; i < 100; i++) {
+      const l = decodeLook(mockLookOf(i).look, genderOfCode(mockLookOf(i).gender));
+      hair.add(l.hairColor);
+      dyeA.add(l.dyeA);
+    }
+    expect(hair.size).toBe(LOOK_PALETTE_MAX.hairColor + 1); // mọi màu tóc đều xuất hiện
+    expect(dyeA.size).toBeGreaterThanOrEqual(4); // và nhuộm A đổi qua nhiều giá trị chứ không đứng yên
+  });
+});

@@ -197,6 +197,19 @@ describe("rơi đồ", () => {
     expect(w.lctrl.has(id)).toBe(false);
   });
 
+  it("hết hạn CHÍNH XÁC tại expiresAt thì biến mất ngay (ranh giới >=, không trễ 1 tick)", () => {
+    const { w } = makeWorld();
+    const id = spawnLoot(w, "da_ho", 1, 0, 0, "a");
+    const expiresAt = w.now + LOOT_DESPAWN_MS; // spawnLoot đặt expiresAt tại đây
+    w.now = expiresAt - 1; // chưa tới hạn: còn tồn tại
+    tickLoot(w);
+    expect(w.state.loot.has(id)).toBe(true);
+    w.now = expiresAt; // ĐÚNG hạn: phải biến mất NGAY (test này giết đột biến `>=` → `>`)
+    tickLoot(w);
+    expect(w.state.loot.has(id)).toBe(false);
+    expect(w.lctrl.has(id)).toBe(false);
+  });
+
   it("người chơi rời đi thì đồ của họ mở cho mọi người", () => {
     const { w } = makeWorld();
     const id = spawnLoot(w, "da_ho", 1, 0, 0, "a");

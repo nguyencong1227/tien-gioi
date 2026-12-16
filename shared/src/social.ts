@@ -13,6 +13,7 @@ import { ITEM_BY_ID } from "./items";
 import { REALMS, stepOf } from "./realms";
 import { bossDefOf } from "./bosses";
 import { KIEP_CAP } from "./reincarnation";
+import { TOWER_FLOORS } from "./tower";
 import {
   SOCIAL_COUNTER_CAP,
   TITLE_ID_RE,
@@ -1175,6 +1176,8 @@ export function achievementViolations(
           bad.push(`${at}: kiếp ${c.atLeast} vượt KIEP_CAP`);
         if (c.counter === "realm_step" && c.atLeast > maxRealmStep())
           bad.push(`${at}: bậc cảnh giới ${c.atLeast} vượt bậc cao nhất`);
+        if (c.counter === "tower" && c.atLeast > TOWER_FLOORS)
+          bad.push(`${at}: tầng ${c.atLeast} vượt TOWER_FLOORS (${TOWER_FLOORS})`);
         const ck = `${c.counter}>=${c.atLeast}`;
         if (conds.has(ck)) bad.push(`${at}: trùng điều kiện (${ck}) với thành tựu khác`);
         conds.add(ck);

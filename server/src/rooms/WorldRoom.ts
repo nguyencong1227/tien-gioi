@@ -26,6 +26,7 @@ import {
   JOIN_BAD_TOKEN,
   JOIN_NEED_CHARACTER,
   DUNGEON_MSG,
+  TOWER_MSG,
   DUEL_MSG,
   HEARTBEAT_MSG,
   AMBUSH_MSG,
@@ -40,8 +41,9 @@ import {
   arenaMapIdOf,
   isArenaMap,
   JOIN_NOT_IN_RUN,
-  dungeonOf,
   dungeonOfMap,
+  runDefOf,
+  TOWER_RUN_ID,
   isDungeonMap,
   getMap,
   roomNameOf,
@@ -208,6 +210,8 @@ import {
   declineDungeon,
   enterDungeon,
   leaveDungeon,
+  entryMapOf,
+  isTowerRun,
   memberJoined,
   memberLeft,
   openDungeon,
@@ -216,6 +220,7 @@ import {
   runReady,
   type Run,
 } from "../systems/dungeon";
+import { openTower, towerMemberJoined, towerNext, warmTowerNav } from "../systems/tower";
 import { applyRebirth, creditSoul } from "../systems/reincarnation";
 import { lenientRebirth } from "../systems/rebirth-choice";
 import { headersAllowed, isProduction, type OriginPolicy } from "../origin-guard";
@@ -349,6 +354,11 @@ export class WorldRoom extends Room<WorldState> {
 
   /** Bản đồ của phòng này (mỗi bản đồ một phòng, docs/THIET_KE_NHIEU_BAN_DO.md); đặt ở onCreate */
   mapId = DEFAULT_MAP_ID;
+  /**
+   * Chỗ về / chỗ lưu của phòng tạm (bí cảnh, tháp), CHÉP một lần ở `claimRun` (B nêu ở #2063): không tra lại sổ `Hub.runs` mỗi lần, vì `tickFallen` / lưu lúc rớt mạng vẫn chạy SAU khi run
+   * đã kết thúc và bị xoá khỏi sổ (người gục đứng dậy muộn): lúc đó vẫn phải về đúng bản đồ của NPC đã mở run, không rơi về Lạc Hà. `null` ở phòng thường.
+   */
+  private runEntryMapId: string | null = null;
   private world!: World;
 
   /** Nối các system với kênh gửi tin của phòng. Gọi một lần ở onCreate, khi đã biết bản đồ. */
@@ -383,6 +393,7 @@ export class WorldRoom extends Room<WorldState> {
         dungeonEnd: (sid, msg) => this.sendTo(sid, DUNGEON_MSG.end, msg),
         dungeonState: (sid, msg) => this.sendTo(sid, DUNGEON_MSG.state, msg),
         dungeonFallen: (sid, msg) => this.sendTo(sid, DUNGEON_MSG.fallen, msg),
+        towerState: (sid, msg) => this.sendTo(sid, TOWER_MSG.state, msg),
         duelInvited: (sid, msg) => this.sendTo(sid, DUEL_MSG.invited, msg),
         duelState: (sid, msg) => this.sendTo(sid, DUEL_MSG.state, msg),
         duelEnd: (sid, msg) => this.sendTo(sid, DUEL_MSG.end, msg),
@@ -501,8 +512,11 @@ export class WorldRoom extends Room<WorldState> {
     this.removeChatSink = this.hub.addChatSink((msg) => this.broadcast("chat", msg));
     this.setPatchRate(TICK_MS);
     this.setSimulationInterval((dt) => this.update(dt), TICK_MS);
-    if (run) spawnDungeonMonsters(this.world);
-    else if (!ticket) {
+    if (run) {
+      // Tháp Vô Nhai Uyên: KHÔNG sinh quái ban đầu của bản đồ Linh Hư, mỗi tầng do `systems/tower.ts` đặt
+      if (run.dungeonId !== TOWER_RUN_ID) spawnDungeonMonsters(this.world);
+      else warmTowerNav(this.world); // lưới tìm đường cho mọi cỡ quái của tháp, dựng một lần ở đây thay vì trong tick
+    } else if (!ticket) {
       spawnInitial(this.world); // đấu trường: kẻ địch do `createArena` đặt, không sinh tự nhiên
       // Phòng thường nhận người vào với toạ độ đã lưu (`safeSpot` kiểm "tới được từ trấn"): dựng sẵn mặt nạ đi bộ ở đây, cạnh việc làm ấm lưới quái, để lần vào ĐẦU TIÊN không trễ ~15-25 ms trong `onJoin`
       warmWalkReach(this.world.map);
@@ -512,7 +526,7 @@ export class WorldRoom extends Room<WorldState> {
       // Quái nhỏ dọn một lần (không hồi sinh); phòng trống thì huỷ (`autoDispose` bật ở lần vào đầu tiên: bật ngay bây giờ
       // thì Colyseus huỷ phòng chưa có ai sau 1 giây, trước khi thành viên kịp bấm "Vào")
       this.world.runId = run.id;
-      this.maxClients = dungeonOf(run.dungeonId)?.partyMax ?? this.maxClients;
+      this.maxClients = runDefOf(run.dungeonId)?.partyMax ?? this.maxClients;
       this.clock.setInterval(() => this.watchRun(), 1000);
     } else if (ticket) {
       // Đấu trường: MỘT người, quái không sinh lại; phòng chưa ai vào mà vé hết hạn thì tự đóng (`autoDispose` bật ở lần vào đầu tiên, như bí cảnh)
@@ -565,6 +579,10 @@ export class WorldRoom extends Room<WorldState> {
     this.on(DUNGEON_MSG.enter, (sid, m) => void enterDungeon(w, sid, m));
     this.on(DUNGEON_MSG.decline, (sid, m) => declineDungeon(w, sid, m));
     this.on(DUNGEON_MSG.leave, (sid) => leaveDungeon(w, sid));
+    // Vô Nhai Uyên (T2.2, `systems/tower.ts`): vào tháp bằng NPC Thủ Môn, lên tầng kế (đội trưởng), rời (dùng chung đường rời của bí cảnh)
+    this.on(TOWER_MSG.enter, (sid, m) => void openTower(w, sid, m));
+    this.on(TOWER_MSG.next, (sid) => towerNext(w, sid));
+    this.on(TOWER_MSG.leave, (sid) => leaveDungeon(w, sid));
     // PK thách đấu (docs/THIET_KE_PK.md): hai người cùng phòng, hai bên đồng ý
     this.on(DUEL_MSG.challenge, (sid, m) => duelChallenge(w, sid, m));
     this.on(DUEL_MSG.accept, (sid, m) => duelAnswer(w, sid, m, true));
@@ -968,6 +986,7 @@ export class WorldRoom extends Room<WorldState> {
     if (inRun) {
       const run = runOfWorld(this.world);
       if (run) memberJoined(this.world, run, save.name.toLowerCase());
+      if (run && isTowerRun(run)) towerMemberJoined(this.world, run); // Vô Nhai Uyên: người đầu tiên vào thì sinh tầng đầu, người sau nhận trạng thái
       if (this.world.arena) arenaJoined(this.world, client.sessionId); // đồng hồ trận bắt đầu, chốt giá giữa trận
       this.autoDispose = true; // có người rồi: trống thì huỷ phòng ngay
     }
@@ -1151,16 +1170,18 @@ export class WorldRoom extends Room<WorldState> {
   /** `onCreate` của phòng bí cảnh: nhận run `runId` (còn `gathering`, chưa có phòng, đúng bí cảnh) hoặc ném lỗi. */
   private claimRun(runId: unknown): Run {
     const run = this.hub.runs.get(runId);
-    const def = dungeonOfMap(this.mapId);
+    // Định nghĩa phòng theo CHÍNH run (bí cảnh hoặc tháp): cùng bản đồ Linh Hư có thể phục vụ cả hai
+    const def = run ? runDefOf(run.dungeonId) : undefined;
     if (
       !run ||
       !def ||
-      run.dungeonId !== def.id ||
+      def.mapId !== this.mapId ||
       run.roomId !== null ||
       run.phase !== "gathering"
     )
       throw new Error("Phòng bí cảnh chỉ do server mở cho một run còn hiệu lực");
     run.roomId = this.roomId;
+    this.runEntryMapId = entryMapOf(run) ?? def.entryMapId;
     return run;
   }
 
@@ -1184,9 +1205,14 @@ export class WorldRoom extends Room<WorldState> {
     if (this.clients.length === 0) void this.disconnect();
   }
 
+  /** Bản đồ thường làm chỗ về / chỗ lưu của phòng tạm này: đã chép ở `claimRun` (`runEntryMapId`); mặc định Lạc Hà. */
+  private entryMapIdOfRoom(): string {
+    return this.runEntryMapId ?? dungeonOfMap(this.mapId)?.entryMapId ?? DEFAULT_MAP_ID;
+  }
+
   /** Hook `World.onDungeonOpen`: tạo phòng bí cảnh cho run (chỉ server tạo), xong thì mời thành viên. */
   private async openDungeonRoom(w: World, run: Run) {
-    const def = dungeonOf(run.dungeonId);
+    const def = runDefOf(run.dungeonId);
     if (!def) return runFailed(w, run);
     try {
       const listing = await matchMaker.createRoom(roomNameOf(def.mapId), { runId: run.id });
@@ -1203,10 +1229,10 @@ export class WorldRoom extends Room<WorldState> {
    * `travelTo { mapId bí cảnh, roomId }`: client vào bằng `joinById`.
    */
   private async enterDungeonRoom(sid: string, run: Run) {
-    const def = dungeonOf(run.dungeonId);
+    const def = runDefOf(run.dungeonId);
     const roomId = run.roomId;
     if (!def || !roomId) return;
-    const entry = getMap(def.entryMapId) ?? getMap(DEFAULT_MAP_ID)!;
+    const entry = getMap(entryMapOf(run) ?? def.entryMapId) ?? getMap(DEFAULT_MAP_ID)!;
     const spot = safeSpot(entry);
     await this.handOff(
       sid,
@@ -1224,8 +1250,7 @@ export class WorldRoom extends Room<WorldState> {
 
   /** Hook `World.onDungeonExit`: đưa một người từ phòng bí cảnh về cổng vào (Lạc Hà). */
   private async exitDungeonRoom(sid: string) {
-    const entryId = dungeonOfMap(this.mapId)?.entryMapId ?? DEFAULT_MAP_ID;
-    const entry = getMap(entryId) ?? getMap(DEFAULT_MAP_ID)!;
+    const entry = getMap(this.entryMapIdOfRoom()) ?? getMap(DEFAULT_MAP_ID)!;
     const spot = safeSpot(entry);
     await this.handOff(sid, { mapId: entry.def.id, x: spot.x, y: spot.y });
   }
@@ -1744,9 +1769,7 @@ export class WorldRoom extends Room<WorldState> {
       life: { ...c.life, playMs: Math.floor(c.life.playMs) },
       limbo: c.limbo,
       origin: c.origin,
-      mapId:
-        at?.mapId ??
-        (inRun ? (dungeonOfMap(this.mapId)?.entryMapId ?? DEFAULT_MAP_ID) : this.mapId),
+      mapId: at?.mapId ?? (inRun ? this.entryMapIdOfRoom() : this.mapId),
       ...(at ? { travelAt: this.world.now } : {}),
     };
     // Đo hàng đợi ghi (M4 3.3): lần ghi chưa xong tính là đang chờ, lỗi tính vào `failed`

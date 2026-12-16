@@ -27,6 +27,7 @@ import {
   DEFAULT_MAP_ID,
   DUEL_MSG,
   DUNGEON_MSG,
+  TOWER_MSG,
   HEARTBEAT_MSG,
   LOOK_MSG,
   NPCS,
@@ -77,6 +78,10 @@ export const EXPECTED_MESSAGE_TYPES = [
   DUNGEON_MSG.enter,
   DUNGEON_MSG.decline,
   DUNGEON_MSG.leave,
+  // Vô Nhai Uyên (T2.2)
+  TOWER_MSG.enter,
+  TOWER_MSG.next,
+  TOWER_MSG.leave,
   // PK thách đấu
   DUEL_MSG.challenge,
   DUEL_MSG.accept,

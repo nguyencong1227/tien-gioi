@@ -1,0 +1,152 @@
+// Hệ ngoại hình theo lớp cho cảnh (mục 81, L2 / #1999): gói `AvatarLayerStore` (nạp ảnh lớp) + `AvatarController` (ghép theo hàng, trang canvas dùng chung) thành MỘT đối tượng
+// mà `WorldScene` giữ khi cờ `?avatar=lop` bật. Cảnh chỉ gọi: `lookKeyFor` (khi đổi trang bị / ngoại hình), `frame` (mỗi lần cập nhật hoạt ảnh một người), `tick` (mỗi khung),
+// `unbind` (người rời), `offsets` (độ lệch sprite / nhãn khi đang hiện bằng hình ghép), `destroy` (đóng cảnh). Không import Phaser: cảnh truyền vào qua giao diện hẹp của controller.
+import {
+  AVATAR_FRAME,
+  displayLook,
+  type AvatarDir,
+  type AvatarState,
+  type Gender,
+} from "@tien-gioi/shared";
+import type { Tier } from "../quality";
+import type { PlayerAnimState } from "../anim/player-anim";
+import { avatarOffsets, type AvatarOffsets } from "./avatar-offsets";
+import { avatarStateFor, avatarStep, type AvatarStep } from "./avatar-state";
+import {
+  AvatarController,
+  type AvatarAnim,
+  type AvatarControllerScene,
+  type AvatarUser,
+} from "./avatar-controller";
+import {
+  AvatarLayerStore,
+  decodePngUrl,
+  fetchJsonUrl,
+  type LayerStoreOptions,
+} from "./layer-store";
+import { AVATAR_ART_L0, robeDefaults, type AvatarArtManifest } from "./look-assets";
+
+/** Trang atlas: 21 cột x 8 dòng ô 48x64 = 1008x512 px (~2 MB). Phaser 3.90 tải lại CẢ trang mỗi lần `refresh`, nên trang nhỏ rẻ hơn (thiết kế mục 7). */
+export const AVATAR_PAGE_COLS = 21;
+export const AVATAR_PAGE_LINES = 8;
+
+/**
+ * Ngân sách theo bậc chất lượng (khởi điểm của thiết kế mục 7): số trang, mili giây ghép, số hàng ghép tối đa mỗi khung, và giãn cách tối thiểu giữa hai lần TẢI trang lên GPU
+ * (`uploadGapMs`; số đo `perf:mobile` / khởi động hàng loạt ở CPU 6x: mỗi khung đều tải một trang ~2 MB làm 12-16 khung vượt 33 ms trong ~1,3 s đầu, giãn ra thì gộp nhiều hàng vào một lần tải).
+ */
+export const AVATAR_TIER_BUDGET: Readonly<
+  Record<Tier, { maxPages: number; budgetMs: number; maxRows: number; uploadGapMs: number }>
+> = {
+  low: { maxPages: 2, budgetMs: 2, maxRows: 2, uploadGapMs: 100 },
+  mid: { maxPages: 4, budgetMs: 3, maxRows: 3, uploadGapMs: 67 },
+  high: { maxPages: 8, budgetMs: 4, maxRows: 4, uploadGapMs: 34 },
+  ultra: { maxPages: 16, budgetMs: 4, maxRows: 6, uploadGapMs: 0 },
+};
+
+export interface AvatarSystemOptions {
+  scene: AvatarControllerScene;
+  /** Bậc chất lượng LÚC DỰNG (số trang cố định từ đó; đổi bậc giữa chừng không dựng lại). */
+  tier: Tier;
+  /** Thư mục gốc của gói hình, có `/` cuối; tệp ở `<baseUrl><cỡ khung>/...` (mặc định `/assets/avatar/`). */
+  baseUrl?: string;
+  manifest?: AvatarArtManifest;
+  /** Tiêm cho test: bộ nạp JSON / PNG, đồng hồ thử lại của kho ảnh. */
+  fetchJson?: LayerStoreOptions["fetchJson"];
+  decode?: LayerStoreOptions["decode"];
+  clock?: () => number;
+}
+
+/** Phần của trạng thái người chơi (schema) mà hệ này đọc. */
+export interface AvatarPlayerView {
+  look?: unknown;
+  gender: Gender;
+  robe?: unknown;
+}
+
+export interface AvatarFrame {
+  step: AvatarStep;
+  /** Có khi `step === "use"`. */
+  anim: AvatarAnim | null;
+}
+
+export class AvatarSystem {
+  readonly store: AvatarLayerStore;
+  readonly controller: AvatarController;
+  private readonly states: ReadonlySet<AvatarState>;
+  private cachedOffsets: AvatarOffsets | null = null;
+
+  constructor(o: AvatarSystemOptions) {
+    const manifest = o.manifest ?? AVATAR_ART_L0;
+    this.states = new Set(manifest.states);
+    this.store = new AvatarLayerStore({
+      manifest,
+      baseUrl: o.baseUrl ?? "/assets/avatar/",
+      fetchJson: o.fetchJson ?? fetchJsonUrl,
+      decode: o.decode ?? decodePngUrl,
+      clock: o.clock,
+    });
+    const b = AVATAR_TIER_BUDGET[o.tier];
+    this.controller = new AvatarController({
+      scene: o.scene,
+      assets: (k) => this.store.assets(k),
+      cell: { w: AVATAR_FRAME.w, h: AVATAR_FRAME.h },
+      pageW: AVATAR_FRAME.w * AVATAR_PAGE_COLS,
+      pageH: AVATAR_FRAME.h * AVATAR_PAGE_LINES,
+      maxPages: b.maxPages,
+      budgetMs: b.budgetMs,
+      maxRows: b.maxRows,
+      minUploadGapMs: b.uploadGapMs,
+    });
+  }
+
+  /** Khoá ngoại hình (cũng bắt đầu nạp các tệp lớp còn thiếu). Gọi khi trang bị / ngoại hình đổi, KHÔNG mỗi khung. */
+  lookKeyFor(p: AvatarPlayerView): string {
+    return this.store.register({
+      gender: p.gender,
+      look: displayLook(p.look, p.gender),
+      defaults: robeDefaults(p.robe),
+    });
+  }
+
+  /**
+   * Việc cảnh nên làm với một người ở khung này: `use` (phát `anim`), `keep` (giữ hoạt ảnh đang phát) hay `fallback` (bản dựng sẵn). `shown` = lần trước người này đang hiện
+   * bằng hình ghép. Trạng thái không có hình (vd `die` của gói L0) thả hàng đang giữ để nhường chỗ cho người khác.
+   */
+  frame(
+    user: AvatarUser,
+    lookKey: string,
+    state: PlayerAnimState,
+    dir: AvatarDir,
+    shown: boolean,
+    now: number,
+    priority = 0,
+  ): AvatarFrame {
+    const want = avatarStateFor(state, this.states);
+    if (want === null) {
+      this.controller.unbind(user);
+      return { step: avatarStep(shown, false, null), anim: null };
+    }
+    const anim = this.controller.bind(user, lookKey, want, dir, now, priority);
+    return { step: avatarStep(shown, true, anim), anim };
+  }
+
+  /** Độ lệch sprite / thanh máu / nhãn của hình ghép, tính từ bảng neo ĐÃ TẢI (null khi chưa tải xong). Tính một lần. */
+  offsets(): AvatarOffsets | null {
+    if (this.cachedOffsets) return this.cachedOffsets;
+    const a = this.store.loadedAnchors();
+    if (a) this.cachedOffsets = avatarOffsets(a);
+    return this.cachedOffsets;
+  }
+
+  tick(now: number): void {
+    this.controller.tick(now);
+  }
+
+  unbind(user: AvatarUser): void {
+    this.controller.unbind(user);
+  }
+
+  destroy(): void {
+    this.controller.destroy();
+  }
+}

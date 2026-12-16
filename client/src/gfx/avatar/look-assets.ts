@@ -1,7 +1,13 @@
 // Từ ngoại hình công khai của một người (`Look` đã qua `displayLook`) tới: TỆP lớp cần nạp, khoá nhận dạng chung hàng (`lookKey`), bảng nhuộm từng lớp (mục 81, L2 / #1999).
 // Thuần (không DOM): test bằng mẫu L0. Mã ngoại trang CHƯA có hình (D / E thêm tóc, mặt mới khi Dev I đã tắt, mục 82) VẼ NHƯ BỘ KHỞI ĐẦU CỦA Ô ĐÓ (mục đầu của danh sách có hình):
 // người vẫn hiện, không trống; hai người khác mã nhưng cùng hình dùng CHUNG hàng (khoá quy về mã CÓ HÌNH).
-import { ITEM_BY_ID, RARITY_COLORS, type Gender, type Look } from "@tien-gioi/shared";
+import {
+  ITEM_BY_ID,
+  RARITY_COLORS,
+  type AvatarState,
+  type Gender,
+  type Look,
+} from "@tien-gioi/shared";
 import type { LayerName } from "./anchors";
 import type { LayerPalettes } from "./compose";
 import { rampOf, type Rgb } from "./dye";
@@ -17,6 +23,8 @@ export interface AvatarArtManifest {
   readonly weapon: readonly number[];
   /** id y phục có hình (`outfit-<id>-<giới>.png`); mục đầu là mặc định. */
   readonly outfits: readonly string[];
+  /** Trạng thái hoạt ảnh CÓ hình (L0: `idle` / `walk` / `slash`; `hurt` / `die` / niệm chiêu chưa vẽ): trạng thái ngoài danh sách thì cảnh giữ bản dựng sẵn / hàng cũ. */
+  readonly states: readonly AvatarState[];
 }
 
 /** Mẫu L0 của Dev I (#1996/#2009): một kiểu tóc, một mặt, một hài, một kiếm, một y phục. Thay bằng bảng của gói thật khi có (cỡ khung chờ người dùng chốt). */
@@ -27,6 +35,7 @@ export const AVATAR_ART_L0: AvatarArtManifest = {
   boots: [1],
   weapon: [1],
   outfits: ["dao_bao"],
+  states: ["idle", "walk", "slash"],
 };
 
 /** Mọi thứ cần để dựng ngoại hình của MỘT người. */
