@@ -219,6 +219,71 @@ const MUTATIONS = [
     test: "server/src/systems/items.test.ts",
     note: "useItem: hồi chiêu đặt quá khứ (không chặn dùng lại)",
   },
+  // ── RƠI ĐỒ (loot.ts) — rơi / nhặt / vứt / hết hạn ──────────────────────────
+  {
+    grp: "loot",
+    file: "server/src/systems/loot.ts",
+    find: "if (Math.hypot(l.x - p.x, l.y - p.y) > PICKUP_RANGE) return;",
+    replace: "if (Math.hypot(l.x - p.x, l.y - p.y) < PICKUP_RANGE) return;", // đảo điều kiện tầm nhặt
+    test: "server/src/systems/items.test.ts",
+    note: "pickup: `> PICKUP_RANGE` → `<` (đứng xa vẫn nhặt được)",
+  },
+  {
+    grp: "loot",
+    file: "server/src/systems/loot.ts",
+    find: "if (l.owner && l.owner !== sid && !sameParty(w, l.owner, sid))",
+    replace: "if (l.owner && l.owner === sid && !sameParty(w, l.owner, sid))", // bỏ kiểm chủ đồ
+    test: "server/src/systems/items.test.ts",
+    note: "pickup: `l.owner !== sid` → `===` (nhặt đồ người khác trong thời gian giữ quyền)",
+  },
+  {
+    grp: "loot",
+    file: "server/src/systems/loot.ts",
+    find: "const n = qty === undefined ? s.qty :",
+    replace: "const n = qty === undefined ? 0 :", // vứt không rõ số lượng → vứt 0 (vô hiệu)
+    test: "server/src/systems/items.test.ts",
+    note: "dropItem: vứt không qty → n=0 (không vứt được)",
+  },
+  {
+    grp: "loot",
+    file: "server/src/systems/loot.ts",
+    find: "if (n < 1 || n > s.qty) return;",
+    replace: "if (n < 1 || n < s.qty) return;", // cho vứt nhiều hơn đang có
+    test: "server/src/systems/items.test.ts",
+    note: "dropItem: `n > s.qty` → `n < s.qty` (vứt quá số có)",
+  },
+  {
+    grp: "loot",
+    file: "server/src/systems/loot.ts",
+    find: "if (w.now >= lc.expiresAt) {",
+    replace: "if (w.now > lc.expiresAt) {", // đồ hết hạn muộn hơn 1 tick → tồn tại lâu hơn
+    test: "server/src/systems/items.test.ts",
+    note: "tickLoot: `>= expiresAt` → `>` (đồ biến mất muộn hơn)",
+  },
+  {
+    grp: "loot",
+    file: "server/src/systems/loot.ts",
+    find: "if (l?.owner && w.now >= lc.ownerUntil) l.owner = \"\";",
+    replace: "if (l?.owner && w.now < lc.ownerUntil) l.owner = \"\";", // mở quyền nhặt trước khi hết hạn
+    test: "server/src/systems/items.test.ts",
+    note: "tickLoot: `>= ownerUntil` → `<` (mở nhặt trước giờ)",
+  },
+  {
+    grp: "loot",
+    file: "server/src/systems/loot.ts",
+    find: "if (l.owner === sid) l.owner = \"\";",
+    replace: "if (l.owner !== sid) l.owner = \"\";", // mở đồ của NGƯỜI KHÁC, giữ đồ của chính họ
+    test: "server/src/systems/items.test.ts",
+    note: "releaseLootOwner: `=== sid` → `!==` (mở đồ sai chủ)",
+  },
+  {
+    grp: "loot",
+    file: "server/src/systems/loot.ts",
+    find: "if (left > 0) {\n    l.qty = left;",
+    replace: "if (left < 0) {\n    l.qty = left;", // nhặt partial: luôn xoá đồ thay vì giữ phần thừa
+    test: "server/src/systems/items.test.ts",
+    note: "pickup: `left > 0` → `< 0` (nhặt partial xoá đồ thừa)",
+  },
 ];
 
 // ── phần chạy ────────────────────────────────────────────────────────────────
