@@ -20,6 +20,7 @@
     "kiem-nang-cap": "tsx scripts/kiem-nang-cap.ts",
     "e2e:all": "tsx scripts/e2e-all.ts",
     "thap-hud:check": "node ../client/scripts/check-thap-hud.mjs",
+    "thu-mon-thap:check": "node ../client/scripts/check-thu-mon-thap.mjs",
     "e2e": "tsx scripts/e2e.ts",
     "e2e:tai-khoan": "tsx scripts/e2e-account.ts",
     "e2e:bi-canh": "tsx scripts/e2e-bi-canh.ts",
