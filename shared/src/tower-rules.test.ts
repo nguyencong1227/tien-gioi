@@ -7,6 +7,7 @@ import {
   TOWER_MAX_MONSTERS,
   TOWER_MILESTONES,
   TOWER_NAME_MAX,
+  TOWER_NPCS,
   TOWER_PLAN,
   TOWER_POOLS,
   TOWER_POOL_MIN,
@@ -15,6 +16,7 @@ import {
   dayKey,
   towerMilestoneProblems,
   towerNameProblems,
+  towerNpcProblems,
   towerPlanProblems,
   towerPoolProblems,
   towerRecordWin,
@@ -442,6 +444,27 @@ describe("towerPoolProblems / towerRewardProblems (cùng bộ với towerViolati
       ...towerPoolProblems(),
       ...towerRewardProblems(),
       ...towerMilestoneProblems(),
+      ...towerNpcProblems(),
     ]).toEqual(towerViolations());
+  });
+});
+
+describe("towerNpcProblems", () => {
+  it("bảng thật sạch (hiện rỗng: E thêm NPC Thủ Môn ở lát T4)", () => {
+    expect(TOWER_NPCS).toEqual([]);
+    expect(towerNpcProblems()).toEqual([]);
+    expect(towerNpcProblems([])).toEqual([]);
+  });
+
+  it("id có thật thì sạch; không có thật, khoá prototype, sai kiểu, trùng thì báo", () => {
+    expect(towerNpcProblems(["truong_tran"])).toEqual([]);
+    for (const id of ["khong_co_npc", "constructor", "__proto__", "toString", 5, null, undefined]) {
+      const bad = towerNpcProblems([id]);
+      expect(bad.length, String(id)).toBe(1);
+      expect(bad[0]).toContain("không có trong NPCS");
+    }
+    expect(
+      hasMsg(towerNpcProblems(["truong_tran", "truong_tran"]), 'NPC Thủ Môn "truong_tran": trùng'),
+    ).toBe(true);
   });
 });

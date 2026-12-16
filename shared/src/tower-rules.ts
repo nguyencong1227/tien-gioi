@@ -3,6 +3,7 @@
 import { MONSTER_BY_ID, SUMMON_ONLY_KINDS } from "./game";
 import { ITEM_BY_ID } from "./items";
 import { monsterRealmOf } from "./monster-realm";
+import { NPC_BY_ID } from "./npcs";
 import { dayKey } from "./quests";
 import {
   TOWER_BANDS,
@@ -13,6 +14,7 @@ import {
   TOWER_FLOOR_NAMES,
   TOWER_MAX_MONSTERS,
   TOWER_MILESTONES,
+  TOWER_NPCS,
   TOWER_PLAN,
   TOWER_POOLS,
   TOWER_POOL_MIN,
@@ -196,9 +198,24 @@ export function towerMilestoneProblems(
   return bad;
 }
 
+/** Kiểm NPC Thủ Môn: mỗi id là chuỗi có trong `NPCS` (không khoá tụt prototype), không trùng. Rỗng là hợp lệ (E chưa thêm). */
+export function towerNpcProblems(ids: readonly unknown[] = TOWER_NPCS): string[] {
+  const bad: string[] = [];
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (typeof id !== "string" || !hasOwn(NPC_BY_ID, id)) {
+      bad.push(`NPC Thủ Môn "${String(id)}": không có trong NPCS`);
+      continue;
+    }
+    if (seen.has(id)) bad.push(`NPC Thủ Môn "${id}": trùng`);
+    seen.add(id);
+  }
+  return bad;
+}
+
 /**
  * Kiểm THÁP (lỗi, rỗng = hợp lệ; gọi với bảng thật ở `check:content`, tham số để test truyền bảng giả): gộp `towerNameProblems`, `towerPlanProblems`,
- * `towerPoolProblems(pools)`, `towerRewardProblems(rewards)`, `towerMilestoneProblems`. Tên / kế hoạch / mốc là hằng nên mỗi bộ con nhận dữ liệu làm
+ * `towerPoolProblems(pools)`, `towerRewardProblems(rewards)`, `towerMilestoneProblems`, `towerNpcProblems`. Tên / kế hoạch / mốc là hằng nên mỗi bộ con nhận dữ liệu làm
  * tham số để test tiêm dữ liệu sai (đột biến chứng minh từng kiểm có răng).
  */
 export function towerViolations(
@@ -211,6 +228,7 @@ export function towerViolations(
     ...towerPoolProblems(pools),
     ...towerRewardProblems(rewards),
     ...towerMilestoneProblems(),
+    ...towerNpcProblems(),
   ];
 }
 
