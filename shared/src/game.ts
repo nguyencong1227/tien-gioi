@@ -1599,6 +1599,46 @@ export const MONSTERS: MonsterKind[] = [
     // Chín đuôi như chín cành đèn lụa: tinh anh của bản đồ (đòn nặng x1,15; nguồn `hu_anh`, KHÔNG nhân đôi với `systems/elite.ts`)
     art: { like: "ho", tint: 0xffd98a },
   },
+  // Hai trùm Hồ tộc (lát Hồ-A2, `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 3): kind trùm MỚI mượn khung `ho` qua `art` (KHÔNG vẽ; chín đuôi là nét kể trong bộ chiêu `bosses.ts`, không phải hình). CHƯA SINH.
+  // Số khởi đầu theo bảng mục 2 (trùm chương ~50k máu, trùm nhỏ x0,55 máu x0,95 công), đo bằng `server/src/balance/trum.ts`; `radius` giữ gần quái mượn (Hắc Hổ 16).
+  {
+    id: "ngoc_dien_ho_co",
+    name: "Ngọc Diện Hồ Cơ",
+    minDanger: 0.8,
+    hp: 28000,
+    atk: 165,
+    speed: 130,
+    radius: 21,
+    aggro: 300,
+    attackRange: 48,
+    attackCd: 1500,
+    exp: 2400,
+    level: 16,
+    color: 0xe8b8c8,
+    boss: true,
+    element: "hoa",
+    // Hóa hình ba trăm năm, từng làm chủ mẫu một thế gia: trùm NHỎ, một giai đoạn (Huyễn ảnh, Mị thuật, Hóa hình)
+    art: { like: "ho", tint: 0xf5c0d4 },
+  },
+  {
+    id: "van_tuong_ho_vuong",
+    name: "Vạn Tướng Hồ Vương",
+    minDanger: 0.9,
+    hp: 52000,
+    atk: 185,
+    speed: 125,
+    radius: 22,
+    aggro: 300,
+    attackRange: 50,
+    attackCd: 1600,
+    exp: 4300,
+    level: 17,
+    color: 0xf0c070,
+    boss: true,
+    element: "hoa",
+    // Không ai biết mặt thật: trùm CHƯƠNG, ba giai đoạn (Chân Thân từ 55 % gọi Ngân Hồ, Yêu huyết tái sinh từ 30 %)
+    art: { like: "ho", tint: 0xffe0a0 },
+  },
 ];
 
 /** Người chơi cao hơn quái quá số bậc này thì tu vi bắt đầu giảm */
@@ -1710,6 +1750,8 @@ export const MONSTER_CAP: Record<string, number> = {
   huyen_ho: 0,
   ngu_vi_yeu_ho: 0,
   cuu_vi_thien_ho: 0,
+  ngoc_dien_ho_co: 0,
+  van_tuong_ho_vuong: 0,
 };
 /**
  * Loài quái CHỈ do trùm triệu hồi (#887): không sinh ngoài hoang, `exp` 0, không bảng rơi đồ / Linh thạch (`DROP_TABLES` / `COIN_DROPS` KHÔNG có mục), không nhiệm vụ / kiếp

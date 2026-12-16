@@ -158,8 +158,8 @@ describe("bossViolations: chiêu hồi máu", () => {
   });
 });
 
-describe("bảng trùm thật dùng hồi máu đúng ở sáu trùm (hai Hóa Thần #1606 bước 4, một Luyện Hư #1663 lát 7-A2, ba Độ Kiếp #1703 lát 10-A2)", () => {
-  it("chỉ Thiên Lang Vương (Yêu huyết tái sinh), Huyết Hải Lão Ma (Huyết tế), Long Huyết Giao Vương (Yêu huyết tái sinh) và ba trùm Thiên Môn Hạ (Tàn Bằng Lão Tổ, Hổ Hoàng Tàn Hồn, Tàn hồn Yêu Hoàng) có chiêu heal; mỗi trùm một chiêu, qua bossViolations, nằm trong khung hằng số", () => {
+describe("bảng trùm thật dùng hồi máu đúng ở bảy trùm (hai Hóa Thần #1606 bước 4, một Luyện Hư #1663 lát 7-A2, ba Độ Kiếp #1703 lát 10-A2, một Kim Đan Hồ Lâm Hải #2038 lát Hồ-A2)", () => {
+  it("chỉ Thiên Lang Vương (Yêu huyết tái sinh), Huyết Hải Lão Ma (Huyết tế), Long Huyết Giao Vương (Yêu huyết tái sinh) ba trùm Thiên Môn Hạ (Tàn Bằng Lão Tổ, Hổ Hoàng Tàn Hồn, Tàn hồn Yêu Hoàng) và Vạn Tướng Hồ Vương (Yêu huyết tái sinh) có chiêu heal; mỗi trùm một chiêu, qua bossViolations, nằm trong khung hằng số", () => {
     const found: string[] = [];
     for (const d of BOSSES)
       for (const a of d.abilities)
@@ -179,6 +179,7 @@ describe("bảng trùm thật dùng hồi máu đúng ở sáu trùm (hai Hóa T
       "tan_bang_lao_to.yeu_huyet_tai_sinh",
       "tan_hon_yeu_hoang.yeu_hoang_tu_hon",
       "thien_lang_vuong.yeu_huyet_tai_sinh",
+      "van_tuong_ho_vuong.yeu_huyet",
     ]);
     expect(bossViolations()).toEqual([]);
   });
