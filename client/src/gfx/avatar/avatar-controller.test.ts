@@ -256,6 +256,72 @@ describe("AvatarController: tải lên GPU, đổi hàng, thu hồi", () => {
     expect(ctl.bind(a, "A", "walk", "down", 304)).toBeNull(); // A phải ghép lại
   });
 
+  it("MẶC ĐỊNH tải lên tối đa MỘT trang mỗi khung (không truyền maxUploadsPerFrame)", () => {
+    const { ctl } = split(undefined);
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0, 5);
+    ctl.bind(b, "B", "walk", "down", 0, 1);
+    ctl.tick(0);
+    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull();
+    expect(ctl.bind(b, "B", "walk", "down", 1)).toBeNull();
+  });
+
+  /** Chặn tải lên GPU (giả "trang kia đang chờ") để soi mốc "đã thấy được" của hàng ghép LẠI. */
+  const setUploads = (ctl: AvatarController, n: number) => {
+    (ctl as unknown as { o: { maxUploadsPerFrame: number } }).o.maxUploadsPerFrame = n;
+  };
+
+  it("hàng bị đẩy ra rồi ghép LẠI KHÔNG được coi là đã thấy được cho tới khi trang của nó tải lên (không trả hình cũ / trống)", () => {
+    const { ctl } = make({ pageCells: 6, lines: 1, maxPages: 1 });
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull();
+    ctl.unbind(a);
+    ctl.bind(b, "B", "walk", "down", 2);
+    ctl.tick(400); // đẩy A, ghép B, tải B
+    ctl.unbind(b);
+    setUploads(ctl, 0);
+    ctl.bind(a, "A", "walk", "down", 401);
+    ctl.tick(800); // đẩy B, ghép lại A ở CÙNG chỗ nhưng trang chưa được phép tải
+    expect(ctl.bind(a, "A", "walk", "down", 801)).toBeNull();
+    setUploads(ctl, 1);
+    ctl.tick(802);
+    expect(ctl.bind(a, "A", "walk", "down", 803)).not.toBeNull();
+  });
+
+  it("hàng đã ghép nhưng CHƯA kịp tải lên mà bị đẩy ra thì bị quên hẳn (không rò trong danh sách chờ tải)", () => {
+    const { ctl } = make({ pageCells: 6, lines: 1, maxPages: 1, uploads: 0 });
+    const waiting = () => (ctl as unknown as { waiting: Set<string> }).waiting;
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    expect([...waiting()]).toEqual(["A|walk-down"]);
+    ctl.unbind(a);
+    ctl.bind(b, "B", "walk", "down", 1);
+    ctl.tick(400); // đẩy A
+    expect([...waiting()]).toEqual(["B|walk-down"]);
+  });
+
+  it("sau reset() hàng ghép lại cũng phải chờ tải lên mới được trả", () => {
+    const { ctl } = make();
+    const u = U();
+    ctl.bind(u, "A", "walk", "down", 0);
+    ctl.tick(0);
+    expect(ctl.bind(u, "A", "walk", "down", 1)).not.toBeNull();
+    ctl.reset();
+    setUploads(ctl, 0);
+    ctl.bind(u, "A", "walk", "down", 2);
+    ctl.tick(2);
+    expect(ctl.bind(u, "A", "walk", "down", 3)).toBeNull();
+    setUploads(ctl, 1);
+    ctl.tick(4);
+    expect(ctl.bind(u, "A", "walk", "down", 5)).not.toBeNull();
+  });
+
   it("trim định kỳ: hàng hết dùng quá idleMs bị gỡ, trang trống bị huỷ; hàng đang dùng còn nguyên", () => {
     const f = fakeScene();
     const ctl = new AvatarController({
