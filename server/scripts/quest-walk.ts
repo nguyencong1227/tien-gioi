@@ -1745,10 +1745,10 @@ export async function walkSingleQuest(
               mapObj.circleBlocked(px, py, PLAYER_RADIUS),
             );
             if (ang !== null) {
-              room!.send("input", { seq: ++seq, dx: Math.cos(ang), dy: Math.sin(ang) });
+              const fdx = Math.cos(ang); // CÙNG giá trị cho input gửi đi và mẫu hướng của test (đảo dấu ở đây thì cả hai đảo)
+              room!.send("input", { seq: ++seq, dx: fdx, dy: Math.sin(ang) });
               botFleeStats.frames++;
-              if (botFleeStats.firstDx.length < FLEE_DIR_SAMPLE)
-                botFleeStats.firstDx.push(Math.cos(ang));
+              if (botFleeStats.firstDx.length < FLEE_DIR_SAMPLE) botFleeStats.firstDx.push(fdx);
               await new Promise((res) => setTimeout(res, 50));
               continue;
             }
