@@ -1,0 +1,224 @@
+// Hệ ngoại hình theo lớp (mục 81, L2 / #1999): kho ảnh + controller trên cảnh GIẢ, PNG + bảng neo THẬT của mẫu L0.
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import { beforeAll, describe, expect, it } from "vitest";
+import { AVATAR_FRAME, type Gender } from "@tien-gioi/shared";
+import type { RawImage } from "./compose";
+import type { AvatarControllerScene, AvatarUser } from "./avatar-controller";
+import {
+  AVATAR_PAGE_COLS,
+  AVATAR_PAGE_LINES,
+  AVATAR_TIER_BUDGET,
+  AvatarSystem,
+  type AvatarPlayerView,
+} from "./avatar-system";
+import { AVATAR_ART_L0 } from "./look-assets";
+import type { PageTexture } from "./row-surface";
+
+const dir = fileURLToPath(
+  new URL(`../../../../docs/art/ngoai-hinh/l0/${AVATAR_ART_L0.size}/`, import.meta.url),
+);
+let decodePNG: (b: Buffer) => RawImage;
+beforeAll(async () => {
+  const s = (await import(
+    fileURLToPath(new URL("../../../scripts/avatar/surface.mjs", import.meta.url))
+  )) as { decodePNG: typeof decodePNG };
+  decodePNG = s.decodePNG;
+});
+
+function fakeScene() {
+  const pages = new Map<string, number>(); // khoá trang -> số lần refresh
+  const anims = new Map<string, unknown>();
+  const texs = new Map<string, PageTexture>();
+  const scene: AvatarControllerScene = {
+    textures: {
+      createCanvas: (k) => {
+        pages.set(k, 0);
+        const t: PageTexture = {
+          getContext: () => ({
+            createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+            putImageData: () => undefined,
+          }),
+          add: () => undefined,
+          remove: () => true,
+          refresh: () => void pages.set(k, (pages.get(k) ?? 0) + 1),
+        };
+        texs.set(k, t);
+        return t;
+      },
+      get: (k) => texs.get(k)!,
+      exists: (k) => pages.has(k),
+      remove: (k) => void (pages.delete(k), texs.delete(k)),
+    },
+    anims: {
+      exists: (k) => anims.has(k),
+      create: (c) => void anims.set(c.key, c),
+      remove: (k) => void anims.delete(k),
+    },
+  };
+  return { scene, pages, anims };
+}
+
+const view = (gender: Gender = "nam", robe = ""): AvatarPlayerView => ({
+  look: "",
+  gender,
+  robe,
+});
+
+function make(tier: "low" | "mid" | "high" | "ultra" = "mid") {
+  const f = fakeScene();
+  const urls: string[] = [];
+  const sys = new AvatarSystem({
+    scene: f.scene,
+    tier,
+    baseUrl: "/assets/avatar/",
+    fetchJson: async (url) => {
+      urls.push(url);
+      return JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8"));
+    },
+    decode: async (url) => {
+      urls.push(url);
+      return decodePNG(fs.readFileSync(dir + url.slice(url.lastIndexOf("/") + 1)));
+    },
+  });
+  return { sys, urls, ...f };
+}
+const flush = async () => {
+  for (let i = 0; i < 6; i++) await Promise.resolve();
+  await new Promise((r) => setTimeout(r, 0));
+};
+/** Chạy `tick` vài khung (ghép + tải trang lên). */
+const ticks = (sys: AvatarSystem, from: number, n = 4) => {
+  for (let i = 0; i < n; i++) sys.tick(from + i * 50);
+};
+
+describe("AvatarSystem", () => {
+  it("bậc chất lượng: số trang 2 / 4 / 8 / 16 tăng dần, ngân sách ghép không giảm; trang nhỏ hơn 1 MB cỡ 1024x1024", () => {
+    const t = (["low", "mid", "high", "ultra"] as const).map((k) => AVATAR_TIER_BUDGET[k]);
+    expect(t.map((x) => x.maxPages)).toEqual([2, 4, 8, 16]);
+    for (let i = 1; i < t.length; i++) {
+      expect(t[i].budgetMs).toBeGreaterThanOrEqual(t[i - 1].budgetMs);
+      expect(t[i].maxRows).toBeGreaterThanOrEqual(t[i - 1].maxRows);
+    }
+    // giãn cách tải trang giảm dần theo bậc (máy yếu gộp nhiều hơn), bậc cao nhất không giãn
+    expect(t.map((x) => x.uploadGapMs)).toEqual([100, 67, 34, 0]);
+    expect(AVATAR_PAGE_COLS * AVATAR_FRAME.w * AVATAR_PAGE_LINES * AVATAR_FRAME.h).toBeLessThan(
+      1024 * 1024,
+    );
+  });
+
+  it("giãn cách tải trang của bậc chất lượng ĐẾN được controller: bậc Thấp, hàng ghép thứ hai trong vòng 100 ms của lần tải trước phải chờ rồi mới hiện; bậc Cao nhất thì hiện ngay", async () => {
+    for (const [tier, gap] of [
+      ["low", 100],
+      ["ultra", 0],
+    ] as const) {
+      const { sys } = make(tier);
+      const k1 = sys.lookKeyFor(view("nam"));
+      const k2 = sys.lookKeyFor(view("nu"));
+      await flush();
+      const u1: AvatarUser = {};
+      const u2: AvatarUser = {};
+      sys.frame(u1, k1, "idle", "down", false, 0);
+      sys.tick(0); // ghép + tải trang NGAY (chưa tải gì từ trước)
+      expect(sys.frame(u1, k1, "idle", "down", false, 1).step, tier).toBe("use");
+      sys.frame(u2, k2, "idle", "down", false, 10);
+      sys.tick(10); // ghép hàng thứ hai
+      const early = sys.frame(u2, k2, "idle", "down", false, 20).step;
+      expect(early, tier).toBe(gap === 0 ? "use" : "fallback");
+      sys.tick(10 + gap + 1);
+      expect(sys.frame(u2, k2, "idle", "down", false, 10 + gap + 2).step, tier).toBe("use");
+    }
+  });
+
+  it("lookKeyFor: cùng ngoại hình + cùng áo -> CÙNG khoá (dùng chung hàng); khác giới / khác nhuộm -> khoá khác; bắt đầu nạp tệp lớp", async () => {
+    const { sys, urls } = make();
+    const a = sys.lookKeyFor(view());
+    expect(sys.lookKeyFor(view())).toBe(a);
+    expect(sys.lookKeyFor(view("nu"))).not.toBe(a);
+    expect(sys.lookKeyFor({ ...view(), look: "!!rác!!" })).toBe(a); // chuỗi rác -> bộ khởi đầu của giới
+    await flush();
+    expect(urls.some((u) => u.endsWith("/anchors.json"))).toBe(true);
+    expect(urls.filter((u) => u.endsWith(".png")).length).toBeGreaterThanOrEqual(7);
+  });
+
+  it("chưa nạp xong: fallback (người vẫn hiện bằng bản dựng sẵn); nạp + ghép + tải trang xong: use, hoạt ảnh Phaser đã đăng ký, trang đã tải lên", async () => {
+    const { sys, anims, pages } = make();
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    expect(sys.frame(user, key, "idle", "down", false, 0).step).toBe("fallback");
+    await flush();
+    let r = sys.frame(user, key, "idle", "down", false, 0);
+    expect(r.step).toBe("fallback"); // ảnh đã về nhưng hàng chưa ghép
+    ticks(sys, 0);
+    r = sys.frame(user, key, "idle", "down", false, 200);
+    expect(r.step).toBe("use");
+    expect(r.anim && anims.has(r.anim.key)).toBe(true);
+    expect(r.anim?.flip).toBe(false);
+    expect([...pages.values()].some((n) => n > 0)).toBe(true);
+    // hướng trái = lật hàng `right`
+    sys.frame(user, key, "walk", "left", true, 250); // xin hàng: chưa ghép
+    ticks(sys, 300);
+    r = sys.frame(user, key, "walk", "left", true, 500);
+    expect(r.step).toBe("use");
+    expect(r.anim?.flip).toBe(true);
+  });
+
+  it("hurt dùng hàng idle (L0 chưa có hình bị đánh); die không có hình: fallback và THẢ hàng đang giữ", async () => {
+    const { sys } = make();
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    await flush();
+    sys.frame(user, key, "idle", "down", false, 0);
+    ticks(sys, 0);
+    const idle = sys.frame(user, key, "idle", "down", false, 200);
+    const hurt = sys.frame(user, key, "hurt", "down", true, 210);
+    expect(hurt.step).toBe("use");
+    expect(hurt.anim?.key).toBe(idle.anim?.key);
+    expect(user.want).toBeDefined();
+    const die = sys.frame(user, key, "die", "down", true, 220);
+    expect(die).toEqual({ step: "fallback", anim: null });
+    expect(user.want).toBeUndefined();
+  });
+
+  it("đang hiện bằng hình ghép mà hàng của trạng thái mới chưa ghép xong: keep (không nhảy về bản dựng sẵn giữa đòn); ghép xong thì use", async () => {
+    const { sys } = make();
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    await flush();
+    sys.frame(user, key, "idle", "down", false, 0);
+    ticks(sys, 0);
+    expect(sys.frame(user, key, "idle", "down", false, 200).step).toBe("use");
+    const first = sys.frame(user, key, "slash", "down", true, 210);
+    expect(first.step).toBe("keep");
+    ticks(sys, 300);
+    expect(sys.frame(user, key, "slash", "down", true, 500).step).toBe("use");
+  });
+
+  it("offsets: null tới khi bảng neo về, rồi trả độ lệch theo bảng neo (chân khớp mặt đất, nhãn dời lên theo phần cao thêm), cùng đối tượng ở lần sau", async () => {
+    const { sys } = make();
+    expect(sys.offsets()).toBeNull();
+    sys.lookKeyFor(view());
+    await flush();
+    const o = sys.offsets()!;
+    expect(o).not.toBeNull();
+    expect(o.baseY).toBe(-22);
+    expect(o.extraH).toBeGreaterThan(0);
+    expect(o.labelY).toBe(-54 - o.extraH);
+    expect(sys.offsets()).toBe(o);
+  });
+
+  it("unbind thả hàng; destroy gỡ trang và hoạt ảnh khỏi cảnh", async () => {
+    const { sys, pages } = make();
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    await flush();
+    sys.frame(user, key, "idle", "down", false, 0);
+    ticks(sys, 0);
+    expect(sys.frame(user, key, "idle", "down", false, 200).step).toBe("use");
+    sys.unbind(user);
+    expect(user.want).toBeUndefined();
+    expect(pages.size).toBeGreaterThan(0);
+    sys.destroy();
+    expect(pages.size).toBe(0);
+  });
+});

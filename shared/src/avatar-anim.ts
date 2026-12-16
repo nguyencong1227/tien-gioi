@@ -81,8 +81,12 @@ export function isAvatarState(v: unknown): v is AvatarState {
   return typeof v === "string" && hasOwn(ANIM_BY_STATE, v);
 }
 
-export function avatarAnimOf(state: AvatarState): AvatarAnimDef {
-  return ANIM_BY_STATE[state];
+/**
+ * Định nghĩa hoạt ảnh của `state`, hoặc `undefined` nếu không phải một trạng thái trong bảng. Nhận mọi kiểu (trạng thái có thể đến từ state công khai / file) và so khớp
+ * CHÍNH XÁC (`isAvatarState`): `"constructor"` / `"__proto__"` / `"toString"` không tụt xuống `Object.prototype` (B bắt được ở #2060: trước đây `avatarAnimOf("constructor")` trả hàm `Object`).
+ */
+export function avatarAnimOf(state: unknown): AvatarAnimDef | undefined {
+  return isAvatarState(state) ? ANIM_BY_STATE[state] : undefined;
 }
 
 /** Tên trạng thái niệm chiêu của một tư thế: `cast_<tư thế>`. */

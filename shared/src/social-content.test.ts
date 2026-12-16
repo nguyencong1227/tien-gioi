@@ -22,6 +22,7 @@ const FED_FIXED = new Set([
   "pk_lost",
   "world_boss_joined",
   "world_boss_top",
+  "tower", // máy chủ ghi ở lát T2.3 của Vô Nhai Uyên (hợp đồng khai TRƯỚC, như `choice:`)
 ]);
 const FED_CRAFT = new Set(["forge", "alchemy", "talisman"]);
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;

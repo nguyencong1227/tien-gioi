@@ -52,6 +52,7 @@ import {
   mockSkillsMsg,
 } from "./skill-bar";
 import { MOCK_SESSION_ID, mockSpawnOf, mockStartMapId, mockSyncsState } from "./mock-map";
+import { mockLookOf, mockLooksManyOn } from "./mock-looks";
 import { parseMockStatus } from "./status-badges";
 import { questKind } from "./quest-log";
 import { captureEarlyMessages } from "./early-messages";
@@ -193,6 +194,7 @@ function createMockDungeonRoom(
         if (typeof window !== "undefined" && new URLSearchParams(location.search).has("crowd")) {
           const rawCount = parseInt(new URLSearchParams(location.search).get("crowd") || "30", 10);
           const count = Math.max(1, Math.min(100, isNaN(rawCount) ? 30 : rawCount));
+          const looksMany = mockLooksManyOn(location.search); // `looks=many`: mỗi người một ngoại hình khác nhau (đo ngoại hình theo lớp, `perf:mobile`)
           for (let i = 1; i <= count; i++) {
             const angle = (i / count) * Math.PI * 2;
             const r = 30 + (i % 6) * 22;
@@ -220,6 +222,7 @@ function createMockDungeonRoom(
               talisman: i % 3 === 2 ? "long_tho" : undefined,
               dead: false,
               meditating: i % 5 === 0,
+              ...(looksMany ? mockLookOf(i - 1) : {}),
             });
           }
         }

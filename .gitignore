@@ -14,6 +14,7 @@ vitest.log
 .env.local
 e2e-logs*/
 tmp/ai-playtest/
+tmp/mutate-money/
 
 # Python: bộ công cụ đồ hoạ (client/scripts/art/*.py) không để lại bản biên dịch
 __pycache__/
