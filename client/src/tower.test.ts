@@ -8,7 +8,6 @@ import {
   TOWER_MAX_MONSTERS,
   TOWER_NAME_MAX,
   TOWER_PARTY_MAX,
-  TOWER_DAILY_FLOORS,
   TOWER_ROLES,
   type TowerStateMsg,
 } from "@tien-gioi/shared";

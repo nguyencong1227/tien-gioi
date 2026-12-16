@@ -5,7 +5,6 @@
 import {
   TOWER_DAILY_FLOORS,
   TOWER_ELEMENTS,
-  TOWER_DAILY_FLOORS,
   TOWER_FLOORS,
   TOWER_FLOORS_PER_RUN,
   TOWER_FLOOR_NAMES,
@@ -272,6 +271,7 @@ export const MOCK_TOWER_SAMPLES = {
       runFloors: 3,
       best: 12,
       rewarded: false,
+      rewardsLeft: 7, // hôm nay còn 7 / 10 tầng có thưởng
       canNext: false,
       members: [
         { name: "Tô Vân Hạc", alive: true },
@@ -288,6 +288,7 @@ export const MOCK_TOWER_SAMPLES = {
       goalLeft: 0,
       deadlineInMs: 27_000,
       rewarded: true,
+      rewardsLeft: 6, // vừa nhận thưởng tầng này: còn 6 / 10
       canNext: true,
     };
   },
