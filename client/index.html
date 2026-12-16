@@ -1322,6 +1322,16 @@
         </header>
         <div class="char-body">
           <div id="char-equip-slots" class="equip-slots-row"></div>
+          <!-- Ngoại trang (#2000 lát 3b): CHỈ hiện khi bật `?avatar=lop` (`ui.ts` bỏ `hidden`); bảng riêng `#wardrobe-modal`, nạp lười -->
+          <button
+            type="button"
+            id="btn-wardrobe"
+            class="char-wardrobe-btn"
+            hidden
+            aria-haspopup="dialog"
+          >
+            Ngoại trang
+          </button>
           <div id="char-stats" class="char-stats-box"></div>
           <div class="char-bag-section">
             <div class="char-bag-head">
@@ -1393,6 +1403,58 @@
         <p id="tg-detail" class="tg-detail" aria-live="polite"></p>
         <div class="tg-actions">
           <button type="button" id="tg-enter" class="auth-btn-primary">Vào tầng</button>
+        </div>
+      </section>
+
+      <!-- Bảng Ngoại trang (#2000 lát 3b): nạp lười (`panels/wardrobe-modal.ts`), danh sách dựng ở `wardrobe-ui.ts` bằng createElement (không innerHTML) -->
+      <section
+        id="wardrobe-modal"
+        class="panel modal-box sheet"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="wd-title"
+        tabindex="-1"
+      >
+        <header class="inv-head">
+          <div>
+            <h2 id="wd-title">Ngoại Trang</h2>
+            <small>Chọn ô rồi chạm một mục để đeo; chạm mục đang đeo để gỡ.</small>
+          </div>
+          <button
+            type="button"
+            id="wd-close"
+            class="modal-close"
+            title="Đóng (Esc)"
+            aria-label="Đóng bảng ngoại trang (Phím Esc)"
+          >
+            ✕
+          </button>
+        </header>
+        <p id="wd-status" class="wd-status" aria-live="polite"></p>
+        <div class="wd-body">
+          <div class="look-preview-wrap">
+            <canvas
+              id="wd-canvas"
+              class="look-preview"
+              width="144"
+              height="192"
+              aria-label="Xem trước ngoại hình"
+            ></canvas>
+            <p id="wd-preview-note" class="look-preview-note" hidden>
+              Chưa có hình lớp: hiện dáng mặc định.
+            </p>
+            <div class="look-preview-btns">
+              <button type="button" id="wd-rot-l" aria-label="Xoay sang trái">⟲</button>
+              <button type="button" id="wd-rot-r" aria-label="Xoay sang phải">⟳</button>
+              <button type="button" id="wd-walk" aria-pressed="false">Đi bộ</button>
+            </div>
+          </div>
+          <div class="wd-main">
+            <div id="wd-tabs" class="wd-tabs" role="tablist" aria-label="Ô ngoại trang"></div>
+            <div id="wd-items" class="wd-items" role="tabpanel"></div>
+            <div id="wd-dye" class="wd-dye"></div>
+          </div>
         </div>
       </section>
 

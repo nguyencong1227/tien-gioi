@@ -6040,6 +6040,204 @@ body.low-fx.in-limbo .stone-item {
   min-width: 120px;
 }
 
+/* Bảng Ngoại trang (#2000 lát 3b): xem trước bên trái, thẻ ô + danh sách mục + nhuộm bên phải; mọi nút >= 40 px để chạm; hẹp (điện thoại) thì xếp dọc */
+.char-wardrobe-btn {
+  min-height: 44px;
+  margin: 6px 12px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+  font-size: var(--fs-14);
+  cursor: pointer;
+}
+
+.wd-status {
+  margin: 6px 12px;
+  font-size: var(--fs-12);
+  opacity: 0.85;
+}
+
+.wd-status:empty {
+  display: none;
+}
+
+.wd-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 8px 12px 12px;
+  align-items: flex-start;
+}
+
+.wd-main {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wd-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wd-tab {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+  font-size: var(--fs-12);
+  cursor: pointer;
+}
+
+.wd-tab[aria-selected="true"] {
+  background: rgba(220, 38, 38, 0.85);
+  border-color: #fff;
+  font-weight: 700;
+}
+
+.wd-tab.has-worn:not([aria-selected="true"]) {
+  border-color: rgba(134, 239, 172, 0.55);
+}
+
+.wd-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 34vh;
+  overflow-y: auto;
+}
+
+.wd-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  text-align: left;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+  font-size: var(--fs-12);
+  cursor: pointer;
+}
+
+.wd-item.worn {
+  border-color: rgba(134, 239, 172, 0.7);
+  background: rgba(74, 222, 128, 0.16);
+}
+
+.wd-item.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wd-name {
+  font-weight: 600;
+}
+
+.wd-badge {
+  font-size: var(--fs-11);
+  opacity: 0.9;
+}
+
+.wd-desc,
+.wd-how,
+.wd-note {
+  grid-column: 1 / -1;
+  font-size: var(--fs-11);
+  opacity: 0.85;
+}
+
+.wd-note {
+  color: #fde68a;
+}
+
+.wd-item:focus-visible,
+.wd-tab:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+}
+
+.wd-empty {
+  margin: 4px 2px;
+  font-size: var(--fs-12);
+  opacity: 0.8;
+}
+
+.wd-dye {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wd-dye-row {
+  display: grid;
+  grid-template-columns: 1fr auto minmax(72px, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-12);
+}
+
+.wd-dye-row button {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+  font-size: var(--fs-14);
+  cursor: pointer;
+}
+
+.wd-dye-val {
+  text-align: center;
+}
+
+.sheet#wardrobe-modal {
+  --sheet-w: 560px;
+}
+
+@media (max-width: 600px) {
+  /* Điện thoại: xem trước thu nhỏ nằm ngang với nút xoay để danh sách mục lên cao; danh sách để ngăn kéo cuộn (không cuộn lồng nhau); chừa chỗ cho nút Đóng nổi */
+  .wd-body .look-preview-wrap {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .wd-body .look-preview {
+    width: 96px;
+    height: 128px;
+  }
+
+  .wd-body .look-preview-btns {
+    flex-direction: column;
+  }
+
+  .wd-body .look-preview-note {
+    max-width: 120px;
+  }
+
+  .wd-items {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .wd-body {
+    padding-bottom: 72px;
+  }
+}
+
 .dungeon-hud {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));

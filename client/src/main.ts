@@ -30,7 +30,7 @@ import {
 } from "@tien-gioi/shared";
 import type { WorldScene } from "./scenes/WorldScene";
 import { loadGameModules, prefetchGameModulesWhenIdle } from "./game-modules";
-import { prefetchUiPanelsWhenIdle } from "./panels-loader";
+import { loadUiPanels, prefetchUiPanelsWhenIdle } from "./panels-loader";
 import { ui } from "./ui";
 import { setBossCardOverride } from "./boss-card";
 import { setMapCardOverride } from "./map-card";
@@ -926,6 +926,10 @@ async function start(room: Room, mapId: string) {
       },
     };
     if (isMockTowerEnabled()) (window as any).__mockTower.show("fighting");
+    // Bảng Ngoại trang (#2000 lát 3b): bảng thật chưa có y phục / mũ / áo choàng, nên script kiểm đặt bảng mẫu vào panel (nạp lười) qua đây
+    (window as any).__mockWardrobe = {
+      useTable: (t: unknown) => loadUiPanels().then((p) => p.wardrobe.setTable(t as never)),
+    };
     (window as any).__mockDuel = {
       showInvite: (from = "Ngô Tử Khiêm") => ui.onDuelInvited(MOCK_DUEL_SAMPLES.invited(from)),
       showCountdown: (opponent = "Ngô Tử Khiêm") =>

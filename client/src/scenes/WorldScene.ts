@@ -173,6 +173,7 @@ import {
   DUNGEON_MSG,
   TOWER_MSG,
   TOWER_NPCS,
+  LOOK_MSG,
   DUNGEON_FALL_EXIT_MS,
   LINH_HU_MAP_ID,
   type DungeonFallenMsg,
@@ -929,6 +930,12 @@ export class WorldScene extends Phaser.Scene {
       onTowerLeave: () => !this.isReconnecting && this.room.send(TOWER_MSG.leave, {}),
       // Hộp chọn tầng ở Thủ Môn (T5 lát 3): tin đã qua `parseTowerEnter` ở `ui.ts`; máy chủ kiểm lại mọi điều kiện (đội trưởng, cỡ đội, cảnh giới, tầng mở của TỪNG người)
       onTowerEnter: (msg) => !this.isReconnecting && this.room.send(TOWER_MSG.enter, msg),
+      // Bảng Ngoại trang (#2000 lát 3b, `?avatar=lop`): máy chủ làm sạch `look` theo luật `wear` và gửi lại `wardrobe` (kể cả khi từ chối)
+      onLookSet: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.set, msg),
+      getMyAppearance: () => {
+        const me = this.me();
+        return me ? { look: me.look, gender: me.gender } : undefined;
+      },
       onDuelChallenge: (name) =>
         !this.isReconnecting && this.room.send(DUEL_MSG.challenge, { name }),
       onDuelAccept: (from) => !this.isReconnecting && this.room.send(DUEL_MSG.accept, { from }),
@@ -2938,6 +2945,8 @@ export class WorldScene extends Phaser.Scene {
     reg(DUNGEON_MSG.end, (m: DungeonEndMsg) => ui.onDungeonEnd(m));
     // Vô Nhai Uyên (T5, #2056): `towerState` mỗi giây; `ui.onTowerState` tự làm sạch (tin sai kiểu bị bỏ, giữ bản trước)
     reg(TOWER_MSG.state, (m: unknown) => ui.onTowerState(m));
+    // Tủ đồ ngoại trang (#2000 lát 3b): id đang sở hữu, gửi riêng cho chủ; `ui.onWardrobe` nhớ bản thô (làm sạch ở `readWardrobe`, panel nạp lười)
+    reg(LOOK_MSG.wardrobe, (m: unknown) => ui.onWardrobe(m));
     reg(DUNGEON_MSG.fallen, (m: DungeonFallenMsg) => {
       const exitMs = Math.max(
         1000,
@@ -3862,6 +3871,7 @@ export class WorldScene extends Phaser.Scene {
     if (e.lastEquipKey === fullKey) return;
     e.lastEquipKey = fullKey;
     if (avatar) e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe });
+    if (avatar && isMe) ui.onMyLookChanged(); // bảng Ngoại trang đang mở: đọc lại `Player.look` vừa đổi
 
     // 1. Pháp bào + giới tính: ưu tiên bộ frame vẽ sẵn (robe-<id>[-nu]), không có thì thân: chibi `me` nhuộm màu pháp bào, còn thân Xianxia (`me-nu`) KHÔNG nhuộm (xoá tint bên dưới); thiếu ảnh nữ thì lùi về dáng nam
     // Áo có bản vẽ Xianxia (gói tải lười): xin khi thấy người NỮ (hoặc NAM khi cờ thân nam bật) mặc áo đó; về thì `applyBodyPack` làm mới ngoại hình
