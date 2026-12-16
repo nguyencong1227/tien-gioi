@@ -104,20 +104,21 @@ try {
     await waitUntilTrue(() => evalJs("window.__srvPending === 0"), 20000, 50);
     await frames(4);
   };
-  /** Tấm trượt `id` đã hiện và đứng yên (vị trí không đổi giữa hai lần đo). */
+  /** Tấm trượt `id` đã hiện và đứng yên: vị trí không đổi giữa hai lần đo cách nhau vài KHUNG (không phải vài ms: khung chậm / runner chậm vẫn đo được hai khung khác nhau). */
   const settleModal = async (id) => {
-    let last = -1;
+    const yOf = () =>
+      evalJs(
+        `(() => { const m = document.getElementById(${JSON.stringify(id)}); return !m.hidden && m.getBoundingClientRect().height > 0 ? m.getBoundingClientRect().y : -2; })()`,
+      );
     await waitUntilTrue(
       async () => {
-        const y = await evalJs(
-          `(() => { const m = document.getElementById(${JSON.stringify(id)}); return !m.hidden && m.getBoundingClientRect().height > 0 ? m.getBoundingClientRect().y : -2; })()`,
-        );
-        const still = y === last && y !== -2;
-        last = y;
-        return still;
+        const a = await yOf();
+        await frames(4);
+        const b = await yOf();
+        return a === b && b !== -2;
       },
-      15000,
-      120,
+      20000,
+      0,
     );
   };
   await send("Runtime.enable");
@@ -230,10 +231,27 @@ try {
         sentOther: window.__sent.filter((s) => s[0] !== 'lookSet').length,
       };
     })()`);
-  const centre = (selector) =>
-    J(
-      `(() => { const b = document.querySelector(${JSON.stringify(selector)}); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`,
+  /** Tâm của phần tử `selector` sau khi cuộn vào giữa màn và ĐỨNG YÊN (vị trí không đổi qua vài khung) và điểm giữa thật sự trúng phần tử đó (không bị tấm đang trượt / nút nổi che). */
+  const centre = async (selector) => {
+    const sel = JSON.stringify(selector);
+    const rectJs = `(() => { const b = document.querySelector(${sel}); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`;
+    let last = null;
+    await waitUntilTrue(
+      async () => {
+        const c = await J(rectJs);
+        await frames(3);
+        const same = c && last && c.x === last.x && c.y === last.y;
+        last = c;
+        if (!same) return false;
+        return evalJs(
+          `(() => { const b = document.querySelector(${sel}); const e = document.elementFromPoint(${c.x}, ${c.y}); return Boolean(e) && (e === b || b.contains(e)); })()`,
+        );
+      },
+      10000,
+      0,
     );
+    return J(rectJs);
+  };
   const click = async (selector) => {
     const c = await centre(selector);
     await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: c.x, y: c.y });
