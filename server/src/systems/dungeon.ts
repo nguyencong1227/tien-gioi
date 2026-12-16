@@ -20,6 +20,7 @@ import {
   DUNGEON_OPEN_COOLDOWN_MS,
   DUNGEON_STATE_MS,
   TICK_MS,
+  TOWER_RUN_ID,
   TRAVEL_COMBAT_LOCK_MS,
   canOpenDungeon,
   dayKey,
@@ -30,6 +31,7 @@ import {
   parseDungeonEnter,
   parseDungeonOpen,
   rewardEligible,
+  runDefOf,
   stepOf,
   type DialogOption,
   type DungeonDaily,
@@ -78,6 +80,11 @@ export interface Run {
   readonly dungeonId: string;
   /** Id phòng Colyseus của run; `null` cho tới khi phòng được tạo (chưa mời, chưa vào được) */
   roomId: string | null;
+  /**
+   * Bản đồ thường là CHỖ VÀO của run (về đây khi hết run / gục / rời). Bí cảnh để trống: dùng `DungeonDef.entryMapId` của bí cảnh. Tháp Vô Nhai Uyên đặt bản đồ của NPC Thủ Môn
+   * đã mở run (`entryMapOf`), vì tháp không gắn một bản đồ vào cố định.
+   */
+  entryMapId?: string;
   /** Khoá đội trưởng */
   readonly leader: string;
   /** Thành viên CỐ ĐỊNH lúc mở (người rời đội giữa chừng vẫn ở trong run, người mới vào đội thì không) */
@@ -172,6 +179,14 @@ export class Runs {
 }
 
 const keyOfName = (name: string) => name.toLowerCase();
+
+/** Run này là lần chạy tháp Vô Nhai Uyên (không phải bí cảnh trong `DUNGEONS`). */
+export const isTowerRun = (run: Pick<Run, "dungeonId">): boolean => run.dungeonId === TOWER_RUN_ID;
+
+/** Bản đồ thường làm chỗ vào / chỗ về của run: `entryMapId` của run (tháp) hoặc của định nghĩa phòng (bí cảnh). `undefined` nếu run lạ. */
+export function entryMapOf(run: Pick<Run, "dungeonId" | "entryMapId">): string | undefined {
+  return run.entryMapId ?? runDefOf(run.dungeonId)?.entryMapId;
+}
 
 const toast = (w: World, sid: string, text: string, tone: "good" | "bad" | "info" = "bad") =>
   w.events.toast(sid, { text, tone });
@@ -293,7 +308,7 @@ function toastNull(w: World, sid: string, text: string): null {
 export function runReady(w: World, run: Run, roomId: string) {
   if (w.hub.runs.get(run.id) !== run) return; // huỷ trong lúc phòng đang được tạo
   run.roomId = roomId;
-  const def = dungeonOf(run.dungeonId);
+  const def = runDefOf(run.dungeonId);
   if (!def) return;
   const leaderName = run.members.get(run.leader)?.name ?? "";
   for (const m of run.members.values()) {
@@ -449,7 +464,7 @@ export function memberJoined(w: World, run: Run, key: string) {
   if (!m) return;
   m.status = "inside";
   if (run.phase === "gathering") {
-    const def = dungeonOf(run.dungeonId);
+    const def = runDefOf(run.dungeonId);
     run.phase = "running";
     run.startedAt = w.now;
     run.deadline = w.now + (def?.timeLimitMs ?? 0);
@@ -506,6 +521,7 @@ function stateOf(w: World, run: Run, def: DungeonDef): DungeonStateMsg {
 
 /** Gửi `dungeonState` cho mọi thành viên đang ở trong phòng (HUD). */
 export function sendDungeonState(w: World, run: Run) {
+  if (isTowerRun(run)) return; // tháp có tin trạng thái riêng (`towerState`, `systems/tower.ts`), không gửi HUD bí cảnh
   const def = dungeonOf(run.dungeonId);
   if (!def) return;
   const msg = stateOf(w, run, def);
