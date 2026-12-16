@@ -32,8 +32,20 @@ export function recordPkResult(w: World, winnerSid: string, loserSid: string): b
  */
 export function trackSocial(w: World, sid: string, ...entries: Array<[string, number]>): void {
   const c = w.ctrl.get(sid);
-  if (!c || !w.onSocial || entries.length === 0) return;
-  w.onSocial(c.identity.soulKey, (s) => {
+  if (!c) return;
+  trackSocialKey(w, c.identity.soulKey, ...entries);
+}
+
+/**
+ * Như `trackSocial` nhưng theo khoá LINH HỒN: dùng khi người chơi có thể đã rời phòng giữa lúc chờ ghi (bộ đếm vẫn thuộc chân linh, không cần phiên còn sống). Không có hook hoặc không có mục thì bỏ qua.
+ */
+export function trackSocialKey(
+  w: World,
+  soulKey: string,
+  ...entries: Array<[string, number]>
+): void {
+  if (!w.onSocial || entries.length === 0) return;
+  w.onSocial(soulKey, (s) => {
     let social = s;
     for (const [key, value] of entries) social = socialTrack(social, key, value).social;
     return social ?? newSocial(); // chưa có phần xã hội mà không có gì đổi: bản trống (người gọi so sánh tham chiếu để bỏ qua ghi thừa)
