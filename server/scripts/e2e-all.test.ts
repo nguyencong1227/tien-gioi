@@ -140,6 +140,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         "dhud-thu-gon",
         "thap-hud",
         "thu-mon-thap",
+        "tao-nv",
         "tu-do",
       ];
       for (const n of batch) {
