@@ -14,7 +14,7 @@ import WebSocket from "ws";
 import { resolveDistUrl } from "./dist-url.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
-import { makeCentre, makeFrames } from "./chrome-frames.mjs";
+import { makeCentre, makeFrames, makeSettle } from "./chrome-frames.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const argOf = (name, dflt) => {
@@ -102,23 +102,7 @@ try {
     await waitUntilTrue(() => evalJs("window.__srvPending === 0"), 20000, 50);
     await frames(4);
   };
-  /** Tấm trượt `id` đã hiện và đứng yên: vị trí không đổi giữa hai lần đo cách nhau vài KHUNG (không phải vài ms: khung chậm / runner chậm vẫn đo được hai khung khác nhau). */
-  const settleModal = async (id) => {
-    const yOf = () =>
-      evalJs(
-        `(() => { const m = document.getElementById(${JSON.stringify(id)}); return !m.hidden && m.getBoundingClientRect().height > 0 ? m.getBoundingClientRect().y : -2; })()`,
-      );
-    await waitUntilTrue(
-      async () => {
-        const a = await yOf();
-        await frames(4);
-        const b = await yOf();
-        return a === b && b !== -2;
-      },
-      20000,
-      0,
-    );
-  };
+  const settleModal = makeSettle({ evalJs, frames }); // tấm trượt đã hiện và đứng yên qua vài KHUNG (chrome-frames.mjs)
   await send("Runtime.enable");
   await send("Page.enable");
   // Gói đã build có service worker (`sw.js`): nó phục vụ chunk lười từ kho của nó mà Fetch.* KHÔNG thấy (ca "chunk tải lỗi" sẽ thấy bảng vẫn mở). Bỏ qua service worker.
@@ -189,19 +173,7 @@ try {
       150,
     );
     if (!ok) throw new Error("bảng Ngoại trang không mở được");
-    let last = -1;
-    await waitUntilTrue(
-      async () => {
-        const y = await evalJs(
-          "document.getElementById('wardrobe-modal').getBoundingClientRect().y",
-        );
-        const still = y === last;
-        last = y;
-        return still;
-      },
-      5000,
-      150,
-    );
+    await settleModal("wardrobe-modal");
   };
   const probe = () =>
     J(`(() => {
@@ -636,19 +608,7 @@ try {
       15000,
       150,
     );
-    let last = -1;
-    await waitUntilTrue(
-      async () => {
-        const y = await evalJs(
-          "document.getElementById('wardrobe-modal').getBoundingClientRect().y",
-        );
-        const still = y === last;
-        last = y;
-        return still;
-      },
-      5000,
-      150,
-    );
+    await settleModal("wardrobe-modal");
     p = await probe();
     check(p.open, "chạm nút Ngoại trang mở bảng");
     check(

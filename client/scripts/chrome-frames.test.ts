@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { makeCentre, makeFrames } from "./chrome-frames.mjs";
+import { makeCentre, makeFrames, makeSettle } from "./chrome-frames.mjs";
 
 type G = { requestAnimationFrame?: (cb: () => void) => number };
 const g = globalThis as unknown as G;
@@ -123,5 +123,46 @@ describe("makeCentre", () => {
     await c(`#a"]); alert(1); ([`);
     expect(seen[0]).toContain(JSON.stringify(`#a"]); alert(1); ([`));
     expect(seen[0]).not.toContain(`querySelector(#a"`);
+  });
+});
+
+describe("makeSettle", () => {
+  const frames = async () => 1;
+  /** `evalJs` giả trả dãy giá trị `y` (số) cho mỗi lần đo; -2 = chưa hiện. */
+  const ys = (seq: number[]) => {
+    let i = 0;
+    const calls: string[] = [];
+    return {
+      evalJs: async (js: string) => {
+        calls.push(js);
+        return seq[Math.min(i++, seq.length - 1)];
+      },
+      calls,
+    };
+  };
+
+  it("tấm đang TRƯỢT (y đổi giữa hai lần đo): chờ tới khi hai lần đo liên tiếp trùng nhau", async () => {
+    const e = ys([800, 500, 300, 120, 120]);
+    expect(await makeSettle({ evalJs: e.evalJs, frames })("m")).toBe(true);
+    // các cặp (800,500) (300,120) KHÁC nhau nên chưa xong; cặp (120,120) xong
+    expect(e.calls.length).toBe(6); // 5 lần đo ở trên + lần cuối lặp lại 120 để đủ cặp
+  });
+
+  it("chưa hiện (-2) thì không tính là đứng yên, dù hai lần đo bằng nhau", async () => {
+    const e = ys([-2, -2, -2, 40, 40]);
+    expect(await makeSettle({ evalJs: e.evalJs, frames })("m")).toBe(true);
+    expect(e.calls.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("hết hạn mà vẫn đang trượt: trả false (không ném), kịch bản tự quyết", async () => {
+    let n = 0;
+    const evalJs = async () => ++n;
+    expect(await makeSettle({ evalJs, frames, timeoutMs: 60 })("m")).toBe(false);
+  });
+
+  it("id có ký tự lạ được thoát (JSON.stringify), không phá biểu thức", async () => {
+    const e = ys([1, 1]);
+    await makeSettle({ evalJs: e.evalJs, frames })(`m"); alert(1); ("`);
+    expect(e.calls[0]).toContain(JSON.stringify(`m"); alert(1); ("`));
   });
 });
