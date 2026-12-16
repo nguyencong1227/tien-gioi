@@ -18,13 +18,12 @@ import {
   towerNameProblems,
   towerNpcProblems,
   towerPlanProblems,
-  towerPoolProblems,
   towerRecordWin,
-  towerRewardProblems,
   towerRewardsLeft,
   towerViolations,
   SUMMON_ONLY_KINDS,
   type SoulTower,
+  type TowerData,
   type TowerPlanEntry,
   type TowerPools,
 } from "./index";
@@ -33,7 +32,7 @@ type Mut = Record<string, Record<string, Record<string, string[]>>>;
 const clonePools = (): Mut => JSON.parse(JSON.stringify(TOWER_POOLS));
 const cloneRewards = (): Record<string, Record<string, Record<string, unknown>>> =>
   JSON.parse(JSON.stringify(TOWER_REWARD));
-const run = (p: Mut) => towerViolations(p as unknown as TowerPools);
+const run = (p: Mut) => towerViolations({ pools: p as unknown as TowerPools });
 const hasMsg = (bad: string[], needle: string) => bad.some((m) => m.includes(needle));
 
 describe("towerViolations: bảng thật", () => {
@@ -124,17 +123,19 @@ describe("towerViolations: bắt từng kiểu sai của bảng quái", () => {
     for (const cell of ["phong_nha", null, {}, 5]) {
       const p = clonePools() as unknown as Record<string, Record<string, Record<string, unknown>>>;
       p.thap.kim.lau_la = cell;
-      expect(() => towerViolations(p as unknown as TowerPools)).not.toThrow();
+      expect(() => towerViolations({ pools: p as unknown as TowerPools })).not.toThrow();
       expect(
-        hasMsg(towerViolations(p as unknown as TowerPools), "pools.thap.kim.lau_la: thiếu ô"),
+        hasMsg(
+          towerViolations({ pools: p as unknown as TowerPools }),
+          "pools.thap.kim.lau_la: thiếu ô",
+        ),
       ).toBe(true);
     }
   });
 });
 
 describe("towerViolations: bảng thưởng", () => {
-  const run2 = (r: unknown) =>
-    towerViolations(TOWER_POOLS, r as Parameters<typeof towerViolations>[1]);
+  const run2 = (r: unknown) => towerViolations({ rewards: r as TowerData["rewards"] });
 
   it("Linh thạch âm / không nguyên / quá trần / sai kiểu", () => {
     for (const coin of [-1, 1.5, TOWER_REWARD_COIN_MAX + 1, NaN, "100"]) {
@@ -436,19 +437,6 @@ describe("towerMilestoneProblems", () => {
   });
 });
 
-describe("towerPoolProblems / towerRewardProblems (cùng bộ với towerViolations)", () => {
-  it("towerViolations = gộp năm bộ con trên bảng thật", () => {
-    expect([
-      ...towerNameProblems(),
-      ...towerPlanProblems(),
-      ...towerPoolProblems(),
-      ...towerRewardProblems(),
-      ...towerMilestoneProblems(),
-      ...towerNpcProblems(),
-    ]).toEqual(towerViolations());
-  });
-});
-
 describe("towerNpcProblems", () => {
   it("bảng thật sạch (hiện rỗng: E thêm NPC Thủ Môn ở lát T4)", () => {
     expect(TOWER_NPCS).toEqual([]);
@@ -466,5 +454,31 @@ describe("towerNpcProblems", () => {
     expect(
       hasMsg(towerNpcProblems(["truong_tran", "truong_tran"]), 'NPC Thủ Môn "truong_tran": trùng'),
     ).toBe(true);
+  });
+});
+
+describe("towerViolations: tổng gộp đủ sáu bộ con (tiêm sai vào từng bộ)", () => {
+  it("không tham số = bảng thật, sạch", () => {
+    expect(towerViolations()).toEqual([]);
+    expect(towerViolations({})).toEqual([]);
+  });
+
+  it("mỗi trường của data được chuyển đúng tới bộ con của nó", () => {
+    const names = [...TOWER_FLOOR_NAMES];
+    names[0] = "";
+    expect(hasMsg(towerViolations({ names }), "tên tầng 1:")).toBe(true);
+    expect(hasMsg(towerViolations({ plans: [] }), "TOWER_PLAN: có 0 tầng")).toBe(true);
+    expect(hasMsg(towerViolations({ milestones: [10, 5] }), "TOWER_MILESTONES")).toBe(true);
+    expect(hasMsg(towerViolations({ npcs: ["khong_co_npc"] }), "NPC Thủ Môn")).toBe(true);
+    expect(hasMsg(towerViolations({ pools: {} as TowerPools }), "pools: thiếu dải")).toBe(true);
+    expect(hasMsg(towerViolations({ rewards: {} }), "thưởng thap.lau_la: thiếu")).toBe(true);
+  });
+
+  it("lỗi của các bộ con cộng dồn (không bộ nào che bộ nào)", () => {
+    const names = [...TOWER_FLOOR_NAMES];
+    names[0] = "";
+    const bad = towerViolations({ names, plans: [], milestones: [0], npcs: ["x_x"], rewards: {} });
+    for (const part of ["tên tầng 1", "TOWER_PLAN", "TOWER_MILESTONES", "NPC Thủ Môn", "thưởng"])
+      expect(hasMsg(bad, part), part).toBe(true);
   });
 });

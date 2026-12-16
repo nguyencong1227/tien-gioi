@@ -213,22 +213,29 @@ export function towerNpcProblems(ids: readonly unknown[] = TOWER_NPCS): string[]
   return bad;
 }
 
+/** Dữ liệu `towerViolations` kiểm; thiếu trường nào thì dùng bảng thật của trường đó. */
+export interface TowerData {
+  names: readonly unknown[];
+  plans: readonly (readonly TowerPlanEntry[])[];
+  pools: TowerPools;
+  rewards: Readonly<Record<string, Readonly<Record<string, TowerReward>>>>;
+  milestones: readonly unknown[];
+  npcs: readonly unknown[];
+}
+
 /**
- * Kiểm THÁP (lỗi, rỗng = hợp lệ; gọi với bảng thật ở `check:content`, tham số để test truyền bảng giả): gộp `towerNameProblems`, `towerPlanProblems`,
- * `towerPoolProblems(pools)`, `towerRewardProblems(rewards)`, `towerMilestoneProblems`, `towerNpcProblems`. Tên / kế hoạch / mốc là hằng nên mỗi bộ con nhận dữ liệu làm
- * tham số để test tiêm dữ liệu sai (đột biến chứng minh từng kiểm có răng).
+ * Kiểm THÁP (lỗi, rỗng = hợp lệ; gọi không tham số ở `check:content` = bảng thật): gộp `towerNameProblems`, `towerPlanProblems`, `towerPoolProblems`,
+ * `towerRewardProblems`, `towerMilestoneProblems`, `towerNpcProblems`. Tham số `data` để test tiêm dữ liệu sai vào TỪNG bộ con (tên / kế hoạch / mốc là hằng
+ * nên nếu không tiêm được thì đột biến bỏ một bộ con khỏi tổng không bị bắt).
  */
-export function towerViolations(
-  pools: TowerPools = TOWER_POOLS,
-  rewards: Readonly<Record<string, Readonly<Record<string, TowerReward>>>> = TOWER_REWARD,
-): string[] {
+export function towerViolations(data: Partial<TowerData> = {}): string[] {
   return [
-    ...towerNameProblems(),
-    ...towerPlanProblems(),
-    ...towerPoolProblems(pools),
-    ...towerRewardProblems(rewards),
-    ...towerMilestoneProblems(),
-    ...towerNpcProblems(),
+    ...towerNameProblems(data.names),
+    ...towerPlanProblems(data.plans),
+    ...towerPoolProblems(data.pools),
+    ...towerRewardProblems(data.rewards),
+    ...towerMilestoneProblems(data.milestones),
+    ...towerNpcProblems(data.npcs),
   ];
 }
 
