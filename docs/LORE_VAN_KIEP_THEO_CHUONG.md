@@ -59,7 +59,7 @@ Nguồn: `~/TT/van-kiep-tu-tien-clone/site/assets/content-ClG6Ha-i.json`, khoá 
 
 ## Phần B — Theo chương (địa danh / nhân vật / sự kiện / quái / chặn đường)
 
-> **Trạng thái:** Phần A (toàn bộ lore) ✓. **Chương 5 (Lang Hoang) ✓.** Còn chương 6, 7, 8 (để các lượt sau); chương 9–10 để cuối. Mỗi dòng ghi khoá nguồn tra lại được trong bản sao; khai thác `dia-danh.json`, `/content/enemies/*`, `/content/encounters/*`, `/content/npc/*`. Nhân vật cốt truyện (không có trong nguồn VKTT) ghi rõ, do E/D đặt theo `docs/TU_DIEN_TIEN_GIOI.md`.
+> **Trạng thái:** Phần A (toàn bộ lore) ✓. **Chương 5 (Lang Hoang) ✓. Chương 6 (Uy Vân Kinh) ✓.** Còn chương 7, 8 (để các lượt sau); chương 9–10 để cuối. Mỗi dòng ghi khoá nguồn tra lại được trong bản sao; khai thác `dia-danh.json`, `/content/enemies/*`, `/content/encounters/*`, `/content/npc/*`. Nhân vật cốt truyện (không có trong nguồn VKTT) ghi rõ, do E/D đặt theo `docs/TU_DIEN_TIEN_GIOI.md`.
 
 ### Chương 5 — Lang Hoang (Hóa Thần)
 
@@ -95,7 +95,37 @@ Nguồn COT_TRUYEN: `docs/COT_TRUYEN.md` mục 6.1. Trạm `townName` **Tuyết 
 
 Ghi chú chương 5: `cap_nen` trong `dia-danh.json` cho độ khó tăng dần (Tuyết Đao Quan 2 → Lang Hoang 3,8 → Lang Lĩnh 4,3 → Huyết Lang Động 4,7 → Lang Sào 5); `canh_gioi` trong `enemies` là thang cảnh giới riêng của VKTT, Dev D ánh xạ sang cảnh giới Tiên Giới theo khung cân bằng. **Liệt Dương Tông** (cổng đích cuối chương, dẫn sang chương 6) lấy theo COT_TRUYEN, chưa tìm thấy tên trong nguồn VKTT — E/D xác nhận lại.
 
-<!-- B-6 -->
+### Chương 6 — Uy Vân Kinh (Hóa Thần hậu kỳ)
+
+Nguồn COT_TRUYEN: `docs/COT_TRUYEN.md` mục 6.2. Trạm `townName` **Uy Vân Kinh**, vùng hoang `wildName` **Huyết Trận Uy Vân** (kinh đô Lương Quốc bị huyết trận bao quanh — điều mâu thuẫn của truyện: an toàn nhờ trận, trận dựng bằng máu). Dữ liệu game đã có trên main (D1 #1589/#1591, E2 #1588, PR #1599); bảng này tra lại khoá nguồn VKTT cho từng mục.
+
+| Loại | Tên | Khoá nguồn | Tóm tắt (viết lại) | Dùng cho |
+| --- | --- | --- | --- | --- |
+| địa danh (kinh đô) | Uy Vân Kinh | `site/data/dia-danh.json` + `azgaar:burg:3` | kinh đô Lương Quốc (`loai=kinh_do`, `the_luc=luong`, `cap_nen` 1,3). | `townName` trạm an toàn chương 6. |
+| địa danh (hoang) | Huyết Trận Uy Vân | COT_TRUYEN 6.2 (tên game, KHÔNG có trong nguồn VKTT) | vùng hoang máu đỏ, cờ huyết, nước đục, ban đêm — bao quanh kinh đô. | `wildName` bản đồ chương 6. |
+| quái | Ngạ Quỷ | `/content/enemies/ta_vat/chung.yaml` + `enemy.nga_quy` | bụng phình như trống, cổ nhỏ như kim, đói mãi không no, miệng phả lửa xanh (`canh_gioi` VKTT ?, dac_tinh `hut_huyet`). | quái thường lớp 1. |
+| quái | Luyện Huyết Đệ Tử | `/content/enemies/tu_si/ta_tong.yaml` + `enemy.luyen_huyet_de_tu` | đệ tử ngoại môn mỗi tháng nộp một bát máu tươi cho huyết trì, móng tay nhuộm đỏ tới gốc (`canh_gioi` 1). | quái thường. |
+| quái | Huyết Ảnh | `/content/enemies/ta_vat/chung.yaml` + `enemy.huyet_anh` | bóng đỏ lờ mờ trên đàn tế cũ, không mặt không thân; đi qua đâu vết thương cũ rỉ máu (`canh_gioi` 4, dac_tinh `hu_anh`/`hut_huyet`). | quái thường. |
+| quái | Cương Thi | `/content/enemies/ta_vat/chung.yaml` + `enemy.cuong_thi` | xác chết hút âm khí trăm năm mà đứng dậy, da cứng như sắt, móng tẩm thi độc (`canh_gioi` 2). | quái thường. |
+| quái | Huyết Mị | `/content/enemies/ta_vat/chung.yaml` + `enemy.huyet_mi` | bóng máu mới tụ còn mang dáng thiếu nữ, bám theo mùi máu tươi (`canh_gioi` 3, dac_tinh `hut_huyet`). | quái thường. |
+| quái | Huyết Sát Chân Truyền | `/content/enemies/tu_si/ta_tong.yaml` + `enemy.huyet_sat_chan_truyen` | kết Đan được tông chủ để mắt, giết đồng môn tranh chỗ không ai hỏi, liếm vết máu trước khi đánh (`canh_gioi` 3). | quái thường. |
+| trùm sinh sẵn | Huyết Hải Lão Ma | `/content/enemies/tu_si/canh_gioi_cao.yaml` + `enemy.huyet_hai_lao_ma` | ma tu luyện huyết công, tay áo phất ra mùi tanh như mổ trâu, đã đổi ba thân xác (`canh_gioi` 4). | trùm sinh sẵn. |
+| trùm chương | Huyết Ma Hộ Pháp | `/content/enemies/tu_si/ta_tong.yaml` + `enemy.huyet_ma_ho_phap` | ngồi sau tông chủ, chỉ ra tay khi tông có biến, mở miệng mùi máu tanh (`canh_gioi` 5, dac_tinh `hut_huyet`); game gắn thêm tàn hồn tông chủ Liệt Dương Tông (gắn Cố Tẫn). | trùm chương 6. |
+| chặn đường | Xác chết dậy giữa đám tang | `/content/encounters/bien_co/thanh_tran.yaml` + `ev.bc_xac_chet_day` | đi ngang đám tang, nửa đêm quan tài bật nắp, xác hôm qua đứng giữa sân móng tay dài ra. | cảnh chặn đường. |
+| chặn đường | Huyết tế trận đỏ | `/content/encounters/bien_co/duong.yaml` + `ev.dc_huyet_te_tran` | mây nhuộm đỏ, bốn phía dựng tường sáng như máu loãng, ma tu cười "ba năm chờ một vật tế có linh căn". | cảnh chặn đường (elite). |
+| chặn đường | Ma tu luyện huyết đan | `/content/encounters/chung.yaml` + `ev.ma_tu_ra_tay` | ma khí cuồn cuộn, ma tu luyện huyết đan quanh xác thú, cờ máu cắm cạnh lò thêu tên chủ nhân. | cảnh chặn đường (leader). |
+| NPC | Cố Tẫn | `/content/npc/thien_kieu.yaml` + `npc.co_tan` | lính mài đao bên đống lửa; **bí mật: Liệt Dương Chân Nhân chuyển thế**, đêm nào cũng mơ mặt trời cháy chưa biết là ký ức mình. Lời gặp nguyên văn thành dòng giới thiệu trong game. | NPC nhiệm vụ chính — thức tỉnh ký ức Liệt Dương. |
+| NPC | Đàm bà | game GỐC Tiên Giới (KHÔNG có trong nguồn VKTT) | bà bán đèn đỏ ở cổng, thắp nhớ ba nghìn người ngã xuống, "không đứa nào mặc áo Huyết Sát". | NPC trạm — dân kinh đô. |
+| NPC | Lỗ Trọng (Đô úy Uy Vân) | game GỐC Tiên Giới (KHÔNG có trong nguồn VKTT) | đô úy giữ cổng nam mười lăm năm, lệnh: ai mang sổ trận dẫn vào, ai hỏi sổ trận dẫn ra. | NPC trạm — lính giữ ải. |
+| NPC | Thanh Tố (Đạo cô dò tin) | game GỐC Tiên Giới (KIỂU lấy `ta_phai/dac_trung.yaml`, tên đặt theo TU_DIEN) | dò tin cho người trả giá cao nhất; ghép trăm mảnh sổ huyết trận biết ai ký. | NPC trạm — đạo cô. |
+| NPC | Tạ Hoài Chu (Phong chủ) | game GỐC Tiên Giới (KHÔNG có trong nguồn VKTT; gợi từ `lore.huyet_luong_tran_khac_truoc`) | người ghi sổ huyết trận, đóng dấu "Phong chủ"; "ta ghi sổ, không bảo ai tế", mực dấu đen như máu khô. | NPC phản diện chương 6. |
+| NPC | Mặc Lão Thiết (Thợ rèn) | game GỐC Tiên Giới (KHÔNG có trong nguồn VKTT) | thợ rèn Uy Vân nhận Huyết Ảnh Tinh + Tủy Phi Cương rèn hài / ngọc bội bộ V. | NPC thợ rèn (D1 #1466). |
+| lore | Huyết Lương chi biến | `/content/world/lore.yaml` + `lore.huyet_luong_chinh_su` | xem Phần A — thú triều tràn khỏi Lang Lĩnh, Liệt Dương Tông tử chiến, Huyết Sát Tông dựng huyết trận giữ Uy Vân Kinh. | nền chương 6. |
+| lore | Huyết trận khắc trước | `/content/world/lore.yaml` + `lore.huyet_luong_tran_khac_truoc` | xem Phần A — trận hoàn thành trước thú triều ba tháng, sổ ghi đủ máu tế cho ba nghìn người, không ai mặc áo Huyết Sát, đóng dấu "Phong chủ". | bí ẩn "Phong chủ", đọc sổ huyết trận. |
+
+Ghi chú chương 6: sáu quái thường + hai trùm đều tra được khoá nguồn VKTT (`ta_vat/chung.yaml` cho ma vật, `tu_si/ta_tong.yaml` cho ma tu, `tu_si/canh_gioi_cao.yaml` cho cấp cao); `canh_gioi` trong VKTT là thang riêng, Dev D ánh xạ sang cảnh giới Tiên Giới (Hóa Thần). Ba cảnh chặn đường thuộc nhóm `bien_co` / `chung` (sự cố), KHÔNG phải `treo_thuong` như chương 5. **Cố Tẫn** là nhân vật nguồn duy nhất (VKTT `npc.co_tan`), móc nối trực tiếp sang chương 5 (Liệt Dương Tông chuyển thế); bốn NPC còn lại + thợ rèn là gốc Tiên Giới do E/D đặt theo `docs/TU_DIEN_TIEN_GIOI.md`. Dữ liệu game (chuỗi `uy_van_*`, năm NPC, chặn đường) đã có trên main — PR của G chỉ bổ sung sổ tra nguồn, KHÔNG đổi số.
+
+<!-- B-6 DONE -->
 <!-- B-7 -->
 <!-- B-8 -->
 
