@@ -148,6 +148,20 @@ describe("makeSettle", () => {
     expect(e.calls.length).toBe(6); // 5 lần đo ở trên + lần cuối lặp lại 120 để đủ cặp
   });
 
+  it("giữa hai lần đo PHẢI chờ vài KHUNG (không đo liền nhau: hai lần đo liền nhau cùng rơi vào lúc tấm chưa bắt đầu trượt là 'đứng yên' oan, CI lượt 4 của thu-mon-thap)", async () => {
+    const log: string[] = [];
+    const evalJs = async () => {
+      log.push("y");
+      return 100;
+    };
+    const f = async (n: number) => {
+      log.push(`f${n}`);
+      return 1;
+    };
+    expect(await makeSettle({ evalJs, frames: f })("m")).toBe(true);
+    expect(log).toEqual(["y", "f4", "y"]);
+  });
+
   it("chưa hiện (-2) thì không tính là đứng yên, dù hai lần đo bằng nhau", async () => {
     const e = ys([-2, -2, -2, 40, 40]);
     expect(await makeSettle({ evalJs: e.evalJs, frames })("m")).toBe(true);
