@@ -59,7 +59,12 @@ describe("Hàn Vân Lĩnh: cổng với Âm Sương Trạch (M7.5)", () => {
   });
 
   it("cổng Âm Sương cũ không đổi (`am_suong_nam` vẫn ở đầu mảng) và vẫn qua được Hắc Phong", () => {
-    expect(AM_SUONG.portals.map((p) => p.id)).toEqual(["am_suong_nam", "am_suong_bac"]);
+    // cổng phụ `am_suong_tay` (A5-2, Ma Xà Hoang) nối CUỐI mảng: hai cổng cũ giữ đúng chỗ
+    expect(AM_SUONG.portals.map((p) => p.id)).toEqual([
+      "am_suong_nam",
+      "am_suong_bac",
+      "am_suong_tay",
+    ]);
     const nam = AM_SUONG.portals[0];
     const t = makeWorld(AM_SUONG);
     const { p } = addPlayer(t.w, "a", 3, 0);
@@ -95,6 +100,7 @@ describe("Hàn Vân Lĩnh: phòng riêng và quái Nguyên Anh (M7.5)", () => {
       "world_kiem_trach",
       "world_thien_mon_ha",
       "world_ho_lam_hai",
+      "world_ma_xa_hoang",
     ]);
   });
 

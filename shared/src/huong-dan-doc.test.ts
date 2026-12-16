@@ -197,6 +197,7 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md: số liệu khớp dữ liệu thật (#
       "chín",
       "mười",
       "mười một",
+      "mười hai",
     ];
     co(
       `${CHU[coHinh.length] ?? String(coHinh.length)} bản đồ được vẽ lại bằng hình pixel art`,
@@ -459,6 +460,7 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md: số liệu khớp dữ liệu thật (#
       "kiem_trach",
       "thien_mon_ha",
       "ho_lam_hai",
+      "ma_xa_hoang",
     ];
     // Một bản đồ "có nội dung" khi có quái SINH ở đó hoặc có NPC GIAO VIỆC (thợ rèn / lái buôn một mình chưa phải nội dung chơi: D1 #1466 lát A2)
     const coNoiDung = (id: string) =>

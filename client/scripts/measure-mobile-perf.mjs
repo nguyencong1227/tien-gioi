@@ -297,6 +297,14 @@ export const ALL_SCENARIOS = [
     tier: "high",
     cpuRate: 4,
   },
+  // Ma Xà Hoang (A5-2; kiểu `ma_xa_hoang`, hạt chướng khí `miasma`): bậc Cao làm mốc như Hồ Lâm Hải
+  {
+    id: "ma-xa-hoang-high-4x",
+    name: "Ma Xà Hoang (sương + thời tiết + nước)",
+    query: AMBIENT_QUERY("ma_xa_hoang"),
+    tier: "high",
+    cpuRate: 4,
+  },
   // CÂY NGUYÊN KHỐI (mục 73, nit của A ở #1475): các kịch bản trên chạy `?debug=1` nên lớp hình Tiled TẮT mặc định và KHÔNG đo sprite cây (một sprite mỗi ô thân cây, tối đa 2167
   // ở Hàn Vân). `visual=1` bật lớp hình; `treeCluster` đặt camera lên cụm cây DÀY NHẤT của bản đồ (cùng cửa sổ 40 x 22 ô như snap-ban-do-cay.mjs) để khung hình thật sự có hàng trăm cây.
   // Bậc Thấp (trần chặt nhất) và Cao; Hàn Vân là bản đồ nhiều cây nhất.
