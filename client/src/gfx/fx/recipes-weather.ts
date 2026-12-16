@@ -226,4 +226,22 @@ export const WEATHER_RECIPES: readonly FxRecipe[] = [
       zone: { w: 1200, h: 700 },
     },
   },
+  {
+    // Chướng khí vàng lục trôi NGANG chậm trên bãi hoang của Xà tộc (Ma Xà Hoang, mục 83 đợt 4 / A5-2: công thức TẠM do A đặt, B chỉnh khi có ảnh thật): đám khói lớn, mờ, không cộng sáng, trôi về phía tây
+    id: "weather-miasma",
+    priority: 0,
+    particles: {
+      frames: ["smoke", "dot"],
+      count: WEATHER_COUNT,
+      lifespan: { min: 2800, max: 4000 },
+      speed: { min: 14, max: 36 },
+      angle: { min: 160, max: 200 },
+      scale: { start: 0.5, end: 0.9 },
+      alpha: { start: 0.4, end: 0 },
+      tint: 0xb9c46a,
+      blend: "normal",
+      gravityY: -2,
+      zone: { w: 1200, h: 700 },
+    },
+  },
 ];

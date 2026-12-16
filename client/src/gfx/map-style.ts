@@ -31,7 +31,8 @@ export type WeatherKind =
   | "sand"
   | "ashrain"
   | "glow"
-  | "firefly";
+  | "firefly"
+  | "miasma";
 
 export interface MapStyle {
   /** Nhãn cho log / doc. */
@@ -334,6 +335,26 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
         pebble: [0x8f8a78, 0x6b6858], // đá phủ rêu
         mushroom: [0xd9703a, 0xa84e2a], // nấm cam
         bush: [0x2f4f2a, 0x223b1f], // bụi rừng thẫm
+      },
+    },
+  },
+  // Ma Xà Hoang (mục 83 đợt 4, A5-2; bản đồ yêu tộc thứ hai, nhánh phụ của Âm Sương Trạch): bãi hoang của Xà tộc, vàng úa pha lục độc, chướng khí vàng lục trôi ngang chậm (`miasma`, công thức riêng). KIỂU TẠM do A đặt,
+  // B chỉnh theo ảnh thật: nền khô hơn Âm Sương, nấm / hoa tím độc và cỏ vàng xỉn.
+  ma_xa_hoang: {
+    label: "Ma Xà Hoang (bãi hoang, chướng khí vàng lục)",
+    ambient: { color: 0xc2c07a, alpha: 0.15 },
+    vignette: { color: 0x14140a, strength: 0.52 },
+    fog: { color: 0xcfd09a, alpha: 0.18, speed: 9 },
+    weather: { kind: "miasma", rate: 9 },
+    water: { shimmer: 0xcfe0a0, alpha: 0.26, speed: 5 },
+    decor: {
+      density: { tuft: 0.045, flower: 0.008, pebble: 0.05, mushroom: 0.018, bush: 0.03 },
+      palette: {
+        tuft: [0x9a9a4e, 0x7c7c3c], // cỏ khô vàng xỉn
+        flower: [0x8a5fa8, 0xb98ad0], // hoa tím độc
+        pebble: [0x8d8a72, 0x6a6753], // đá xám vàng
+        mushroom: [0xa8c060, 0x6f8a3c], // nấm lục độc
+        bush: [0x555a2c, 0x3f4320], // bụi gai úa
       },
     },
   },

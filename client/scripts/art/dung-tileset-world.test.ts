@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(here, "dung-tileset-world.py");
 const SRC = process.env.NINJA_ADVENTURE_SRC ?? "/mnt/data/assets-src/ninja-adventure";
-// Bản đồ có bảng màu riêng (thêm bản đồ mới: thêm id ở đây VÀ khoá trong PALETTES / MAP_PREVIEW_BOX của dung-tileset-world.py; Lang Hoang và Uy Vân Kinh từ #1467, Triều Khư và U Hồn Điện từ #1662, Kiếm Trạch và Thiên Môn Hạ từ #1701, Hồ Lâm Hải từ mục 83 A5).
+// Bản đồ có bảng màu riêng (thêm bản đồ mới: thêm id ở đây VÀ khoá trong PALETTES / MAP_PREVIEW_BOX của dung-tileset-world.py; Lang Hoang và Uy Vân Kinh từ #1467, Triều Khư và U Hồn Điện từ #1662, Kiếm Trạch và Thiên Môn Hạ từ #1701, Hồ Lâm Hải và Ma Xà Hoang từ mục 83 A5).
 const MAP_IDS = [
   "lac_ha",
   "hac_phong",
@@ -23,6 +23,7 @@ const MAP_IDS = [
   "kiem_trach",
   "thien_mon_ha",
   "ho_lam_hai",
+  "ma_xa_hoang",
 ];
 const hasPillow =
   spawnSync("python3", ["-I", "-c", "import PIL"], { encoding: "utf8" }).status === 0;
@@ -54,7 +55,7 @@ describe("dung-tileset-world.py: cam kết bố cục (đọc mã, chạy đư�
     expect(builder).toMatch(/spacing: 2\b/);
   });
 
-  it("đủ mười một bản đồ có bảng màu riêng, mỗi bản đồ đủ nhóm màu (cỏ, đất, bụi, cát, nước)", () => {
+  it("đủ mười hai bản đồ có bảng màu riêng, mỗi bản đồ đủ nhóm màu (cỏ, đất, bụi, cát, nước)", () => {
     for (const id of MAP_IDS) {
       expect(code).toContain(`"${id}": {`);
     }
