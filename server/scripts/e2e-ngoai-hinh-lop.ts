@@ -1,0 +1,348 @@
+// E2E THẬT ngoại hình nhân vật THEO LỚP (mục 81, L2 / #1999): máy chủ Colyseus thật + Chrome headless + client đã build, điều khiển bằng PHÍM THẬT (mũi tên, J).
+// Gói hình L0 của Dev I (`docs/art/ngoai-hinh/l0/`) CHƯA nằm trong `client/public/` (chờ người dùng chốt cỡ khung 48x64 / 40x52), nên kịch bản phục vụ nó tạm qua một route
+// `/assets/avatar/` của CHÍNH máy chủ thử (không ghi gì vào repo). Kiểm:
+//   A. Cờ `?avatar=lop` BẬT: người chơi hiện bằng hàng ghép (texture `avatar-page-*`, hoạt ảnh `av|...`), chân khớp mặt đất theo bảng neo (sprite.y = baseY khi đứng yên,
+//      nhãn tên dời lên `labelY`); đi trái = LẬT hàng `right`; đi phải không lật; đánh phát `slash-*` rồi về `idle`; người thứ hai mặc pháp bào khác có khoá ngoại hình KHÁC;
+//      gục (chưa có hình `die`) lùi về bản dựng sẵn và trả nhãn / độ lệch về cũ.
+//   B. Cờ TẮT (mặc định): không dựng hệ, không trang `avatar-page-*`, hoạt ảnh vẫn là `me-*` trong atlas, và KHÔNG có yêu cầu mạng nào tới `/assets/avatar/`.
+// 0 lỗi console là điều kiện đạt. Ảnh: đặt `E2E_SHOTS=<thư mục>`. Thoát 0 khi đạt, 1 khi sai. Dữ liệu dùng thư mục tạm, không đụng `server/data/players` thật.
+//
+// Chạy: `npm run build -w client && npm run avatar:e2e -w server` (cần google-chrome). CHƯA nối `e2e:all` (nightly): chờ đủ lượt CI xanh theo `docs/VAN_HANH.md` mục 10.3.
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import express from "express";
+import { Server, matchMaker } from "colyseus";
+import { WebSocketTransport } from "@colyseus/ws-transport";
+import { Client } from "colyseus.js";
+import { DEFAULT_MAP_ID, PROTOCOL_VERSION, decodeLook, encodeLook } from "@tien-gioi/shared";
+import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import { launchChrome } from "./e2e-chrome";
+import { freePort } from "../src/test-port.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(here, "../..");
+const out = (m: string) => console.log(m);
+
+async function main() {
+  const CDP = await freePort();
+  let PORT = await freePort();
+  out("=== E2E THẬT ngoại hình theo lớp (?avatar=lop): server Colyseus thật + Chrome headless ===");
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-av-data-"));
+  const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-av-chrome-"));
+  process.env.DATA_DIR = dataDir; // `store.ts` đọc DATA_DIR lúc nạp module: nạp SAU khi đặt
+  const { defineRooms } = await import("../src/rooms/WorldRoom.js");
+  const { savePlayer, hashSecret } = await import("../src/store.js");
+  const { syncPublicPos } = await import("../src/systems/movement.js");
+  const { hurtPlayer } = await import("../src/systems/combat.js");
+
+  let avatarHits = 0; // số yêu cầu tới /assets/avatar/ (cờ tắt thì phải đứng yên)
+  const app = express();
+  app.get("/health", (_req, res) => res.json({ ok: true }));
+  app.use(
+    "/assets/avatar",
+    (_req, _res, next) => {
+      avatarHits++;
+      next();
+    },
+    express.static(path.resolve(repoRoot, "docs/art/ngoai-hinh/l0")),
+  );
+  app.use(express.static(path.resolve(repoRoot, "client/dist")));
+  app.get("*", (_req, res) => res.sendFile(path.resolve(repoRoot, "client/dist/index.html")));
+  const httpServer = http.createServer(app);
+  const gameServer = new Server({ transport: new WebSocketTransport({ server: httpServer }) });
+  defineRooms(gameServer);
+  try {
+    PORT = await listenWithRetry(httpServer, PORT, {
+      explicit: false,
+      pick: () => 40000 + Math.floor(Math.random() * 2000),
+    });
+  } catch (err) {
+    await removeTmpDirs(dataDir, chromeDir);
+    throw err;
+  }
+  out(`- Server E2E: http://127.0.0.1:${PORT} (dữ liệu tạm ${dataDir})`);
+
+  let chrome: ChildProcess | null = null;
+  let tab: Tab | null = null;
+  let failed: string | null = null;
+  const ok = (m: string) => out(`  ✓ ${m}`);
+  const must = (cond: boolean, msg: string) => {
+    if (!cond) throw new Error(msg);
+  };
+  const NAME_A = "Ngoai Hinh Lop A";
+  const NAME_B = "Ngoai Hinh Lop B";
+  const NAME_2 = "Ngoai Hinh Lop C";
+  const secretOf = (n: string) => `e2e_secret_${n.replace(/ /g, "_")}_1111111`;
+
+  try {
+    const now = new Date().toISOString();
+    for (const n of [NAME_A, NAME_B, NAME_2])
+      await savePlayer({
+        name: n,
+        secretHash: hashSecret(secretOf(n)),
+        realm: 1,
+        tier: 0,
+        exp: 0,
+        coin: 0,
+        mapId: DEFAULT_MAP_ID,
+        createdAt: now,
+        updatedAt: now,
+      } as never);
+
+    const launched = await launchChrome({ cdpPort: CDP, userDataDir: chromeDir, log: out });
+    chrome = launched.chrome;
+    tab = await Tab.open("T", launched.webSocketDebuggerUrl);
+    const T = tab;
+    const ev = (e: string) => T.ev(e);
+    await T.send("Emulation.setDeviceMetricsOverride", {
+      width: 960,
+      height: 600,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+
+    /** Vào game bằng form thật với `name`; `flag` là chuỗi truy vấn thêm (vd `avatar=lop`). */
+    let preload: string | undefined;
+    const login = async (name: string, flag: string) => {
+      if (preload)
+        await T.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: preload });
+      const r = await T.send("Page.addScriptToEvaluateOnNewDocument", {
+        source: `localStorage.setItem("tg_newbie_guide_dismissed","1"); localStorage.setItem("tg_quality","high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(name)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(secretOf(name))});`,
+      });
+      preload = r.result.identifier as string;
+      await T.send("Page.navigate", {
+        url: `http://127.0.0.1:${PORT}/?debug=1${flag ? "&" + flag : ""}`,
+      });
+      await T.waitFor(
+        `typeof window.__switchAuthView === 'function' && !!document.getElementById('login-form')`,
+        "form đăng nhập",
+      );
+      await ev(
+        `const inp = document.getElementById('login-name'); if (inp) inp.value = ${JSON.stringify(name)}; document.getElementById('login-form').requestSubmit(); 1`,
+      );
+      await T.waitFor(
+        `!document.getElementById('ui')?.hidden && !!window.__scene?.room && !!window.__scene.players.get(window.__scene.room.sessionId)`,
+        "vào game thành công",
+        20000,
+      );
+    };
+    /** Ảnh chụp thực thể của MÌNH hoặc của `sid`. */
+    const ent = (sid?: string) =>
+      `(() => { const sc = window.__scene; const e = sc.players.get(${sid ? JSON.stringify(sid) : "sc.room.sessionId"}); if (!e) return null;
+        return { shown: e.avatarShown === true, look: e.avatarLook ?? null, anim: e.sprite.anims.currentAnim?.key ?? "", tex: e.sprite.texture.key, flipX: e.sprite.flipX,
+          y: e.sprite.y, baseY: e.spriteBaseY, extraH: e.bodyExtraH ?? 0, labelY: e.label ? e.label.y : null, w: e.sprite.width, h: e.sprite.height }; })()`;
+    const whenEnt = (cond: string, label: string, ms = 15000, sid?: string) =>
+      T.waitFor(`(() => { const s = ${ent(sid)}; return !!s && (${cond}); })()`, label, ms);
+    const key = async (type: "keyDown" | "keyUp", k: string, code: string, vk: number) =>
+      T.send("Input.dispatchKeyEvent", {
+        type,
+        key: k,
+        code,
+        windowsVirtualKeyCode: vk,
+        nativeVirtualKeyCode: vk,
+      });
+    const screenshot = async (name: string) => {
+      await T.shot(name);
+    };
+
+    // ============ A. Cờ BẬT ============
+    out("A. Cờ ?avatar=lop BẬT");
+    await login(NAME_A, "avatar=lop");
+    await T.waitFor(`!!window.__scene.avatar`, "hệ ngoại hình được dựng khi cờ bật");
+    ok("cờ bật: cảnh dựng hệ ngoại hình");
+    await whenEnt(
+      `s.shown`,
+      "người chơi hiện bằng hàng ghép (bảng neo + ảnh lớp đã tải, hàng đã ghép và tải lên)",
+    );
+    let s = (await ev(ent())) as {
+      shown: boolean;
+      anim: string;
+      tex: string;
+      baseY: number;
+      extraH: number;
+      labelY: number;
+      y: number;
+      w: number;
+      h: number;
+      look: string;
+      flipX: boolean;
+    };
+    must(s.tex.startsWith("avatar-page-"), `texture là trang ghép (${s.tex})`);
+    must(
+      s.anim.startsWith("av|") && s.anim.endsWith("|idle-down"),
+      `hoạt ảnh đứng yên theo lớp (${s.anim})`,
+    );
+    must(s.w === 48 && s.h === 64, `khung 48x64 (${s.w}x${s.h})`);
+    ok(`hiện bằng hàng ghép: ${s.tex}, ${s.anim.split("|").pop()}`);
+    const off = (await ev(`window.__scene.avatar.offsets()`)) as {
+      baseY: number;
+      extraH: number;
+      labelY: number;
+    } | null;
+    must(!!off, "đã có độ lệch từ bảng neo");
+    must(
+      s.baseY === off!.baseY && s.extraH === off!.extraH,
+      "độ lệch sprite / thanh máu lấy từ bảng neo",
+    );
+    must(
+      Math.abs(s.y - off!.baseY) < 0.01,
+      `đứng yên: sprite.y = baseY (${s.y} vs ${off!.baseY}), chân chạm mặt đất`,
+    );
+    must(
+      s.labelY === off!.labelY && off!.labelY < -54,
+      `nhãn tên dời lên theo phần cao thêm (${s.labelY})`,
+    );
+    ok(`chân khớp mặt đất, nhãn dời lên ${s.labelY}`);
+    await screenshot("A-idle");
+
+    await key("keyDown", "ArrowLeft", "ArrowLeft", 37);
+    try {
+      await whenEnt(`s.anim.endsWith("|walk-right") && s.flipX`, "đi trái = LẬT hàng walk-right");
+    } finally {
+      await key("keyUp", "ArrowLeft", "ArrowLeft", 37);
+    }
+    ok("đi trái: hàng `walk-right` + lật ngang");
+    await screenshot("A-trai");
+    await whenEnt(
+      `s.anim.endsWith("|idle-right") || s.anim.endsWith("|idle-down")`,
+      "dừng thì về đứng yên",
+      8000,
+    );
+    await key("keyDown", "ArrowRight", "ArrowRight", 39);
+    try {
+      await whenEnt(`s.anim.endsWith("|walk-right") && !s.flipX`, "đi phải KHÔNG lật");
+    } finally {
+      await key("keyUp", "ArrowRight", "ArrowRight", 39);
+    }
+    ok("đi phải: hàng `walk-right`, không lật");
+    await whenEnt(`s.anim.includes("|idle-")`, "dừng thì về đứng yên", 8000);
+    await key("keyDown", "j", "KeyJ", 74);
+    try {
+      await whenEnt(`s.anim.includes("|slash-")`, "đánh phát hàng slash");
+    } finally {
+      await key("keyUp", "j", "KeyJ", 74);
+    }
+    ok("đánh: hàng `slash-*`");
+    await whenEnt(
+      `s.anim.includes("|idle-") && s.shown`,
+      "xong đòn về đứng yên (vẫn hình ghép)",
+      8000,
+    );
+    ok("hết đòn: về `idle`, vẫn hiện bằng hình ghép");
+
+    // người thứ hai (qua colyseus.js) mặc pháp bào khác: khoá ngoại hình KHÁC, cùng hiện bằng hàng ghép
+    const roomId = (await ev(`window.__scene.room.roomId`)) as string;
+    const world = (
+      matchMaker.getLocalRoomById(roomId) as unknown as { world: import("../src/world.js").World }
+    ).world;
+    const sid1 = (await ev(`window.__scene.room.sessionId`)) as string;
+    const me1 = world.state.players.get(sid1)!;
+    const client2 = new Client(`ws://127.0.0.1:${PORT}`);
+    const room2 = await client2.joinOrCreate("world", {
+      name: NAME_2,
+      secret: secretOf(NAME_2),
+      v: PROTOCOL_VERSION,
+    });
+    try {
+      let p2 = world.state.players.get(room2.sessionId);
+      for (let i = 0; i < 50 && !p2; i++) {
+        await sleep(100);
+        p2 = world.state.players.get(room2.sessionId);
+      }
+      must(!!p2, "người thứ hai đã vào phòng");
+      p2!.robe = "hac_ho_bao";
+      p2!.x = me1.x + 60;
+      p2!.y = me1.y + 10;
+      syncPublicPos(p2!);
+      await whenEnt(
+        `s.shown && s.look !== ${JSON.stringify(s.look)}`,
+        "người 2 hiện bằng hàng ghép với khoá ngoại hình KHÁC (áo khác)",
+        15000,
+        room2.sessionId,
+      );
+      ok("người khác: cũng hàng ghép, khoá ngoại hình khác (pháp bào khác màu)");
+      await screenshot("A-hai-nguoi");
+    } finally {
+      room2.leave();
+    }
+
+    // đổi ngoại hình (chỉ đổi `look`, trang bị giữ nguyên): khoá ngoại hình đổi theo, người chơi VẪN hiện bằng hàng ghép (không rơi về bản dựng sẵn)
+    const lookBefore = ((await ev(ent())) as { look: string }).look;
+    const l = decodeLook(me1.look, "nam");
+    me1.look = encodeLook({ ...l, dyeA: l.dyeA === 3 ? 4 : 3 });
+    await whenEnt(
+      `s.shown && s.look !== ${JSON.stringify(lookBefore)}`,
+      "đổi nhuộm: khoá ngoại hình đổi, vẫn hàng ghép",
+    );
+    ok("chỉ đổi `look` (nhuộm A) cũng dựng lại ngoại hình, vẫn hiện bằng hàng ghép");
+
+    // gục: gói L0 chưa có hình `die` -> lùi về bản dựng sẵn, nhãn / độ lệch trở lại như cũ
+    hurtPlayer(world, sid1, me1, 1_000_000, { kind: "tho" });
+    await whenEnt(
+      `!s.shown && s.anim.startsWith("me-die")`,
+      "gục: lùi về bản dựng sẵn (khung ngã của atlas)",
+    );
+    s = (await ev(ent())) as typeof s;
+    must(s.tex === "atlas", `texture trở về atlas (${s.tex})`);
+    must(
+      s.baseY === -12 && s.extraH === 0 && s.labelY === -54,
+      `độ lệch + nhãn như cũ (${s.baseY}, ${s.extraH}, ${s.labelY})`,
+    );
+    ok("gục: về bản dựng sẵn, nhãn -54, độ lệch cũ");
+    await screenshot("A-guc");
+    must(avatarHits > 0, "đã tải ảnh lớp từ /assets/avatar/");
+    must(T.errors.length === 0, `0 lỗi console ở phần A (${T.errors.join(" | ").slice(0, 300)})`);
+    ok(`0 lỗi console; ${avatarHits} yêu cầu tới /assets/avatar/`);
+
+    // ============ B. Cờ TẮT ============
+    out("B. Cờ TẮT (mặc định)");
+    const hitsBefore = avatarHits;
+    await login(NAME_B, "");
+    await sleep(1500);
+    s = (await ev(ent())) as typeof s;
+    must(
+      (await ev(`window.__scene.avatar === undefined`)) === true,
+      "cờ tắt: không dựng hệ ngoại hình",
+    );
+    must(
+      !s.shown && s.tex === "atlas" && s.anim.startsWith("me-"),
+      `vẫn hoạt ảnh cũ trong atlas (${s.tex}, ${s.anim})`,
+    );
+    must(s.baseY === -12 && s.labelY === -54, "độ lệch và nhãn như cũ");
+    must(
+      (await ev(
+        `window.__scene.textures.getTextureKeys().filter((k) => k.startsWith("avatar-page-")).length`,
+      )) === 0,
+      "không có trang ghép nào",
+    );
+    must(
+      avatarHits === hitsBefore,
+      `cờ tắt: không tải gì từ /assets/avatar/ (${avatarHits - hitsBefore} yêu cầu)`,
+    );
+    must(T.errors.length === 0, `0 lỗi console ở phần B (${T.errors.join(" | ").slice(0, 300)})`);
+    ok("cờ tắt: đường cũ nguyên vẹn, không tải ảnh lớp, 0 lỗi console");
+  } catch (e) {
+    failed = String((e as Error).stack ?? e);
+    out(`LỖI: ${failed}`);
+    if (tab) for (const l of tab.consoleTail.slice(-12)) out(`  | ${l}`);
+    await tab?.shot("failure", { onFailure: true });
+  } finally {
+    tab?.close();
+    killChrome(chrome);
+    try {
+      await gameServer.gracefullyShutdown(false);
+    } catch {
+      /* bỏ qua */
+    }
+    await new Promise<void>((r) => httpServer.close(() => r()));
+    await removeTmpDirs(dataDir, chromeDir);
+  }
+  if (failed) process.exit(1);
+  out("\n=== E2E NGOẠI HÌNH THEO LỚP ĐẠT ===");
+  process.exit(0);
+}
+main();
