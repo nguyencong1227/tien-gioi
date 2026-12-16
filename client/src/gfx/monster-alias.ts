@@ -23,7 +23,7 @@ export function aliasMonsterFrames(
   const names = tex.getFrameNames();
   for (const m of monsters) {
     const like = m.art?.like;
-    if (typeof like !== "string" || like === m.id) continue;
+    if (typeof like !== "string") continue; // tự mượn chính mình: khung bí danh trùng khung đã có nên `has` bên dưới bỏ qua
     const from = `mon-${like}`;
     for (const n of names) {
       if (n !== from && !n.startsWith(`${from}-`)) continue;

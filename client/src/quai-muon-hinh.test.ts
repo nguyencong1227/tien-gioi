@@ -85,13 +85,15 @@ describe("aliasMonsterFrames: khung bí danh cho quái mượn hình", () => {
 
   it("so khớp tên khung CHÍNH XÁC: mượn `lang` không kéo theo khung của `lang_vuong`", () => {
     const frames: Record<string, Cut> = {
-      "mon-lang": { cutX: 0, cutY: 0, cutWidth: 4, cutHeight: 4 },
-      "mon-lang-0": { cutX: 0, cutY: 0, cutWidth: 4, cutHeight: 4 },
+      "mon-lang": { cutX: 3, cutY: 5, cutWidth: 4, cutHeight: 6 },
+      "mon-lang-0": { cutX: 3, cutY: 5, cutWidth: 4, cutHeight: 6 }, // KHÔNG vuông: đổi chỗ rộng / cao là bắt được
       "mon-lang_vuong-0": { cutX: 9, cutY: 9, cutWidth: 8, cutHeight: 8 },
     };
     const tex = fakeAtlas(frames);
     aliasMonsterFrames(tex, [mk("cao", { like: "lang" })]);
     expect(Object.keys(tex.added).sort()).toEqual(["mon-cao", "mon-cao-0"]);
+    // ô ảnh đúng từng số (cả rộng lẫn cao), không chỉ đúng tên khung
+    expect(tex.added["mon-cao-0"]).toEqual({ cutX: 3, cutY: 5, cutWidth: 4, cutHeight: 6 });
   });
 });
 
