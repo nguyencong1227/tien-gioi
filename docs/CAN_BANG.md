@@ -1389,7 +1389,7 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 | Hổ Hoàng Tàn Hồn | 64 | 0 | 64 | 64 (100%) |
 | Tàn hồn Yêu Hoàng | 117 | 0 | 118 | 118 (100%) |
 | Ngọc Diện Hồ Cơ | 27 | 0 | 27 | 27 (100%) |
-| Vạn Tướng Hồ Vương | 77 | 0 | 77 | 77 (100%) |
+| Vạn Tướng Hồ Vương | 79 | 0 | 79 | 79 (100%) |
 
 ### 4. Hồi máu "cắt được" (chiêu `heal`, #1606)
 
