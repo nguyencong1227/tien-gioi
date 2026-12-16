@@ -93,6 +93,7 @@ function make(
     lines?: number;
     maxPages?: number;
     uploads?: number;
+    gapMs?: number;
     clock?: () => number;
     ready?: Set<string>;
   } = {},
@@ -109,6 +110,7 @@ function make(
     budgetMs: 1000,
     maxRows: 100,
     maxUploadsPerFrame: opts.uploads,
+    minUploadGapMs: opts.gapMs,
     clock: opts.clock,
   });
   return { ...f, ctl, ready };
@@ -367,5 +369,77 @@ describe("AvatarController: tải lên GPU, đổi hàng, thu hồi", () => {
     ctl.destroy();
     expect(anims.size).toBe(0);
     expect(pages.size).toBe(0);
+  });
+});
+
+describe("AvatarController: giãn cách giữa hai lần tải trang (minUploadGapMs)", () => {
+  /** Hai ngoại hình khác nhau cùng một trang: hàng A ghép ở khung 0, hàng B ở khung 10. */
+  const setup = (gapMs?: number) => {
+    const m = make({ gapMs });
+    const ua = U();
+    const ub = U();
+    expect(m.ctl.bind(ua, "A", "walk", "down", 0)).toBeNull();
+    m.ctl.tick(0);
+    expect(m.ctl.bind(ub, "B", "walk", "down", 5)).toBeNull();
+    return { ...m, ua, ub };
+  };
+
+  it("mặc định (0): khung nào có trang bẩn cũng tải ngay (hành vi cũ)", () => {
+    const { ctl, pages, ub } = setup();
+    ctl.tick(10);
+    expect(ctl.bind(ub, "B", "walk", "down", 11)).not.toBeNull();
+    expect([...pages.values()][0]!.refreshes).toBe(2);
+  });
+
+  it("gap 100 ms: lần tải đầu NGAY (chưa tải gì từ trước); hàng ghép sau đó phải chờ đủ 100 ms mới tải và mới được trả; tới hạn thì hiện, không bị bỏ đói", () => {
+    const { ctl, pages, ua, ub } = setup(100);
+    expect(ctl.bind(ua, "A", "walk", "down", 1)).not.toBeNull(); // tải ngay ở khung 0
+    ctl.tick(10); // ghép B, chưa tới hạn tải
+    expect(ctl.bind(ub, "B", "walk", "down", 11)).toBeNull();
+    ctl.tick(99);
+    expect(ctl.bind(ub, "B", "walk", "down", 99)).toBeNull();
+    expect([...pages.values()][0]!.refreshes).toBe(1);
+    ctl.tick(100);
+    expect(ctl.bind(ub, "B", "walk", "down", 101)).not.toBeNull();
+    expect([...pages.values()][0]!.refreshes).toBe(2);
+  });
+
+  it("khung KHÔNG có gì để tải không làm trễ lần tải sau (chỉ lần tải thật mới tính mốc)", () => {
+    const m = make({ gapMs: 100 });
+    m.ctl.tick(0); // không có hàng nào
+    m.ctl.tick(50);
+    const u = U();
+    m.ctl.bind(u, "A", "walk", "down", 60);
+    m.ctl.tick(60); // ghép + tải NGAY dù mới 60 ms từ khung đầu
+    expect(m.ctl.bind(u, "A", "walk", "down", 61)).not.toBeNull();
+  });
+
+  it("nhiều hàng ghép liên tiếp mỗi khung (đông người vào cùng lúc) gộp thành VÀI lần tải, và hàng cuối vẫn hiện sau tối đa một gap kể từ lần ghép cuối", () => {
+    const { ctl, pages } = make({ gapMs: 100, pageCells: 12, lines: 4, maxPages: 1 });
+    const users = Array.from({ length: 8 }, () => U());
+    const looks = ["A", "B", "C", "x|y|z", "A", "B", "C", "x|y|z"];
+    const dirs = ["down", "up", "right", "down", "up", "right", "down", "up"] as const;
+    users.forEach((u, i) => ctl.bind(u, looks[i]!, "walk", dirs[i]!, 0));
+    // một hàng mới mỗi khung 16 ms: không có gap thì 8 lần tải
+    let t = 0;
+    for (let i = 0; i < 8; i++) {
+      ctl.tick(t);
+      t += 16;
+    }
+    const uploadsDuringBurst = [...pages.values()][0]!.refreshes;
+    expect(uploadsDuringBurst).toBeLessThanOrEqual(2);
+    ctl.tick(t + 100); // sau một gap kể từ lần ghép cuối
+    users.forEach((u, i) =>
+      expect(ctl.bind(u, looks[i]!, "walk", dirs[i]!, t + 101), `người ${i}`).not.toBeNull(),
+    );
+  });
+
+  it("reset() xoá mốc tải: ghép lại xong được tải ngay, không chờ gap cũ", () => {
+    const { ctl, ua } = setup(1000);
+    ctl.tick(1);
+    ctl.reset();
+    expect(ctl.bind(ua, "A", "walk", "down", 2)).toBeNull();
+    ctl.tick(2);
+    expect(ctl.bind(ua, "A", "walk", "down", 3)).not.toBeNull();
   });
 });
