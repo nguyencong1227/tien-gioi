@@ -255,7 +255,15 @@ export const FLEE_CLEAR_RADIUS = 380;
 const FLEE_PROBE_PX = 56;
 
 /** Đếm bộ đếm của dòng nối rút lui vào vòng săn (như `botKitStats`): lần vào chế độ rút và số khung đã chạy. */
-export const botFleeStats = { entered: 0, frames: 0, castsWhileFleeing: 0 };
+export const botFleeStats = {
+  entered: 0,
+  frames: 0,
+  castsWhileFleeing: 0,
+  /** Thành phần x (cos góc) của MƯỜI khung rút đầu tiên: hướng bot CHỌN lúc đàn sói còn ở một phía (test canh hướng rút, không phụ thuộc nhịp / tải) */
+  firstDx: [] as number[],
+};
+/** Số khung rút đầu tiên ghi vào `botFleeStats.firstDx`. */
+export const FLEE_DIR_SAMPLE = 8;
 
 /** Quái có đáng để bỏ chạy không: chỉ loài biết gây hấn (`aggro > 0`); quái hiền (thỏ...) hoặc loài lạ thì không. */
 export function isFleeThreat(kind: string): boolean {
@@ -1739,6 +1747,8 @@ export async function walkSingleQuest(
             if (ang !== null) {
               room!.send("input", { seq: ++seq, dx: Math.cos(ang), dy: Math.sin(ang) });
               botFleeStats.frames++;
+              if (botFleeStats.firstDx.length < FLEE_DIR_SAMPLE)
+                botFleeStats.firstDx.push(Math.cos(ang));
               await new Promise((res) => setTimeout(res, 50));
               continue;
             }

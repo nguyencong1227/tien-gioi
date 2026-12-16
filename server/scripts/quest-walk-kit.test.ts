@@ -37,6 +37,7 @@ import {
   DEATH_SAMPLE_EVERY_MS,
   DEATH_WINDOW_MS,
   botFleeStats,
+  FLEE_DIR_SAMPLE,
   botKitStats,
   botPatrolStats,
   buildBotKit,
@@ -606,6 +607,7 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     botFleeStats.entered = 0;
     botFleeStats.frames = 0;
     botFleeStats.castsWhileFleeing = 0;
+    botFleeStats.firstDx.length = 0;
     let injected = false;
     let ended = false;
     let observeFrom = 0;
@@ -650,7 +652,8 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         }
         if (
           observeFrom > 0 &&
-          (-fleeDx >= FLEE_MOVED_PX || Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
+          ((-fleeDx >= FLEE_MOVED_PX && botFleeStats.firstDx.length >= FLEE_DIR_SAMPLE) ||
+            Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
         ) {
           ended = true;
           room.broadcast("limbo", {}); // kết thúc lượt chạy sau cửa sổ quan sát
@@ -674,8 +677,15 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(botFleeStats.entered).toBeGreaterThan(0);
     expect(botFleeStats.frames).toBeGreaterThan(0);
     expect(result.error).toContain("bot_died");
-    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot rút về phía tây): bắt đột biến đảo dấu hướng ở dòng gửi input; chỉ tính các khoảng bot đang rút
-    expect(-fleeDx, `bot rút ${Math.round(-fleeDx)} px về phía tây`).toBeGreaterThan(20);
+    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot chọn hướng tây): bắt đột biến đảo dấu hướng ở dòng gửi input. Đo HƯỚNG bot CHỌN ở tám khung rút đầu (`firstDx`: cos góc rút, lúc đàn sói
+    // còn ở một phía), không đo vị trí: bot đảo hướng chạy vào đàn sói rồi vòng qua nên vị trí về sau không còn phân biệt được. Vị trí chỉ để chắc máy chủ đã chạy các input rút.
+    expect(botFleeStats.firstDx.length).toBe(FLEE_DIR_SAMPLE);
+    const dirSum = botFleeStats.firstDx.reduce((a, b) => a + b, 0);
+    expect(
+      dirSum,
+      `tổng cos hướng rút ở ${FLEE_DIR_SAMPLE} khung đầu = ${dirSum.toFixed(2)}`,
+    ).toBeLessThan(-FLEE_DIR_SAMPLE / 2);
+    expect(-fleeDx, `bot rút ${Math.round(-fleeDx)} px về phía tây`).toBeGreaterThan(0);
     // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút (đo thẳng trong mã bot, tất định)
     expect(botFleeStats.castsWhileFleeing).toBe(0);
   }, 120_000);
