@@ -446,6 +446,11 @@ export class World {
   cosmetics: readonly CosmeticDef[] = COSMETICS;
   /** NPC Thợ Tóc / bán ngoại trang (mặc định `COSMETIC_NPCS`, dữ liệu của E). */
   cosmeticNpcs: readonly CosmeticNpcDef[] = COSMETIC_NPCS;
+  /**
+   * Móc nguồn ngoại trang (mục 81): `WorldRoom` đặt (cấp qua `grantFromSource`, ghi chân linh); null (test, bench) = không cấp. Gọi SAU khi sự kiện nguồn đã xong
+   * (trả xong nhiệm vụ `quest`); thành tựu KHÔNG đi đường này (cấp TRONG cùng lần ghi của `grantDue`).
+   */
+  onCosmeticDue: ((sid: string, kind: "quest" | "boss", id: string) => void) | null = null;
   /** Đổi ví từ ngần này trở lên (cộng hoặc trừ) thì ghi `wallet.big`. Infinity = không ghi. */
   auditCoinMin = Infinity;
 
