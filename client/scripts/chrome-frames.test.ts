@@ -1,0 +1,127 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { makeCentre, makeFrames } from "./chrome-frames.mjs";
+
+type G = { requestAnimationFrame?: (cb: () => void) => number };
+const g = globalThis as unknown as G;
+const saved = g.requestAnimationFrame;
+afterEach(() => {
+  g.requestAnimationFrame = saved;
+});
+
+/** `evalJs` giả: chạy biểu thức NGAY TRONG Node với `requestAnimationFrame` giả (mỗi lần gọi xếp vào hàng, `tick()` bắn hết hàng một lượt = một khung). */
+function fakeBrowser() {
+  const queue: Array<() => void> = [];
+  let ticks = 0;
+  g.requestAnimationFrame = (cb) => queue.push(cb);
+  const tick = () => {
+    ticks++;
+    for (const cb of queue.splice(0)) cb();
+  };
+  const evalJs = (expr: string) => Promise.resolve((0, eval)(expr));
+  return { evalJs, tick, ticks: () => ticks };
+}
+
+describe("makeFrames", () => {
+  it("chờ ĐÚNG n khung đã vẽ rồi mới xong (không sớm, không muộn)", async () => {
+    for (const n of [1, 3, 7]) {
+      const b = fakeBrowser();
+      const frames = makeFrames(b.evalJs);
+      let done = false;
+      const p = frames(n).then(() => (done = true));
+      for (let i = 1; i < n; i++) {
+        b.tick();
+        await Promise.resolve();
+        expect(done, `sớm sau ${i} / ${n} khung`).toBe(false);
+      }
+      b.tick();
+      await p;
+      expect(done).toBe(true);
+      expect(b.ticks()).toBe(n);
+    }
+  });
+
+  it("n lạ (không phải số) không tiêm mã vào biểu thức: `Number(n)` -> NaN thì xong ở khung đầu, không ném", async () => {
+    const seen: string[] = [];
+    const frames = makeFrames(async (e) => {
+      seen.push(e);
+    });
+    await frames("1); alert(1" as unknown as number);
+    expect(seen[0]).toContain("let k = NaN;");
+    expect(seen[0]).not.toContain("alert");
+  });
+});
+
+describe("makeCentre", () => {
+  /** Tâm giả: dãy các toạ độ lần lượt trả về cho mỗi lần đo; `hit` quyết định phần tử có trúng điểm giữa không. */
+  function scene(positions: Array<{ x: number; y: number } | null>, hits: boolean[]) {
+    let i = 0;
+    let h = 0;
+    const measured: Array<{ x: number; y: number } | null> = [];
+    const J = async (js: string) => {
+      expect(js).toContain("scrollIntoView");
+      const p = positions[Math.min(i++, positions.length - 1)];
+      measured.push(p);
+      return p;
+    };
+    const evalJs = async (js: string) => {
+      expect(js).toContain("elementFromPoint");
+      return hits[Math.min(h++, hits.length - 1)];
+    };
+    return { J, evalJs, measured, hitCalls: () => h };
+  }
+  const frames = async () => 1;
+
+  it("phần tử đang DỊCH (tâm đổi qua các lần đo): chờ tới khi hai lần đo liên tiếp trùng nhau rồi mới trả tâm cuối", async () => {
+    const s = scene(
+      [
+        { x: 10, y: 400 },
+        { x: 10, y: 300 },
+        { x: 10, y: 200 },
+        { x: 10, y: 200 },
+        { x: 10, y: 200 },
+      ],
+      [true],
+    );
+    const c = await makeCentre({ J: s.J, evalJs: s.evalJs, frames })("#x");
+    expect(c).toEqual({ x: 10, y: 200 });
+    // chỉ hỏi `elementFromPoint` khi ĐÃ đứng yên (không hỏi lúc còn dịch)
+    expect(s.hitCalls()).toBe(1);
+  });
+
+  it("đứng yên mà điểm giữa bị che (hit = false): chờ tới khi trúng đúng phần tử", async () => {
+    const s = scene([{ x: 5, y: 5 }], [false, false, true]);
+    const c = await makeCentre({ J: s.J, evalJs: s.evalJs, frames })("#x");
+    expect(c).toEqual({ x: 5, y: 5 });
+    expect(s.hitCalls()).toBe(3);
+  });
+
+  it("hết hạn mà vẫn bị che: KHÔNG ném lỗi, trả toạ độ đo cuối (ca kiểm báo đỏ ở chỗ nó kiểm)", async () => {
+    const s = scene([{ x: 7, y: 9 }], [false]);
+    const c = await makeCentre({ J: s.J, evalJs: s.evalJs, frames, timeoutMs: 80 })("#x");
+    expect(c).toEqual({ x: 7, y: 9 });
+  });
+
+  it("phần tử chưa có trong trang (đo ra null): chờ tới khi có, không trả sớm", async () => {
+    const s = scene([null, null, { x: 1, y: 2 }, { x: 1, y: 2 }], [true]);
+    const c = await makeCentre({ J: s.J, evalJs: s.evalJs, frames })("#x");
+    expect(c).toEqual({ x: 1, y: 2 });
+  });
+
+  it("chọn phần tử bằng chuỗi selector đã thoát (JSON.stringify): ký tự lạ không phá biểu thức", async () => {
+    const seen: string[] = [];
+    const c = makeCentre({
+      J: async (js) => {
+        seen.push(js);
+        return { x: 1, y: 1 };
+      },
+      evalJs: async (js) => {
+        seen.push(js);
+        return true;
+      },
+      frames,
+    });
+    await c(`#a"]); alert(1); ([`);
+    expect(seen[0]).toContain(JSON.stringify(`#a"]); alert(1); ([`));
+    expect(seen[0]).not.toContain(`querySelector(#a"`);
+  });
+});

@@ -14,6 +14,7 @@ import WebSocket from "ws";
 import { resolveDistUrl } from "./dist-url.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
+import { makeCentre, makeFrames } from "./chrome-frames.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const argOf = (name, dflt) => {
@@ -94,11 +95,8 @@ try {
     return r.result?.result?.value;
   };
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
-  /** Chờ `n` khung hình ĐÃ VẼ trong trang (không phải thời gian tường: khung chậm / `--slow-frame` vẫn đủ n khung). */
-  const frames = (n) =>
-    evalJs(
-      `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
-    );
+  const frames = makeFrames(evalJs); // chờ n khung ĐÃ VẼ (chrome-frames.mjs)
+  const centre = makeCentre({ J, evalJs, frames }); // tâm phần tử đứng yên + trúng điểm giữa (chrome-frames.mjs)
   /** Máy chủ giả đã đáp XONG mọi `lookSet` đang chờ (và giao diện đã kịp vẽ lại vài khung): chờ ĐIỀU KIỆN thay cho `sleep`. */
   const srvSettled = async () => {
     await waitUntilTrue(() => evalJs("window.__srvPending === 0"), 20000, 50);
@@ -231,27 +229,6 @@ try {
         sentOther: window.__sent.filter((s) => s[0] !== 'lookSet').length,
       };
     })()`);
-  /** Tâm của phần tử `selector` sau khi cuộn vào giữa màn và ĐỨNG YÊN (vị trí không đổi qua vài khung) và điểm giữa thật sự trúng phần tử đó (không bị tấm đang trượt / nút nổi che). */
-  const centre = async (selector) => {
-    const sel = JSON.stringify(selector);
-    const rectJs = `(() => { const b = document.querySelector(${sel}); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`;
-    let last = null;
-    await waitUntilTrue(
-      async () => {
-        const c = await J(rectJs);
-        await frames(3);
-        const same = c && last && c.x === last.x && c.y === last.y;
-        last = c;
-        if (!same) return false;
-        return evalJs(
-          `(() => { const b = document.querySelector(${sel}); const e = document.elementFromPoint(${c.x}, ${c.y}); return Boolean(e) && (e === b || b.contains(e)); })()`,
-        );
-      },
-      10000,
-      0,
-    );
-    return J(rectJs);
-  };
   const click = async (selector) => {
     const c = await centre(selector);
     await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: c.x, y: c.y });

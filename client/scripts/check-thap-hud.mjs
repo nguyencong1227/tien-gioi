@@ -12,6 +12,7 @@ import WebSocket from "ws";
 import { resolveDistUrl } from "./dist-url.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
+import { makeFrames } from "./chrome-frames.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const argOf = (name, dflt) => {
@@ -70,11 +71,7 @@ try {
     return r.result?.result?.value;
   };
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
-  /** Chờ `n` khung hình ĐÃ VẼ trong trang (không phải thời gian tường: runner khung chậm / `--slow-frame` vẫn đủ n khung). */
-  const frames = (n) =>
-    evalJs(
-      `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
-    );
+  const frames = makeFrames(evalJs); // chờ n khung ĐÃ VẼ (chrome-frames.mjs)
   await send("Runtime.enable");
   await send("Page.enable");
   // Gói đã build có service worker: bỏ qua để mọi lượt chạy đều nạp từ mạng như nhau (không phụ thuộc lúc nó kịp cài)
