@@ -1,0 +1,204 @@
+// Vô Nhai Uyên: phần CLIENT thuần (không DOM, không Phaser) cho HUD tầng và hộp thoại Thủ Môn (#2056, `docs/THIET_KE_VO_NHAI_UYEN.md` mục 7).
+//
+// Hợp đồng ở `shared/src/tower-msg.ts` (`TowerStateMsg`, `TOWER_MSG`). Client KHÔNG tin tin máy chủ: `readTowerState` kẹp / kiểm từng trường (máy chủ cũ hoặc build lệch hợp đồng thiếu
+// trường, số lạ, chuỗi quá dài, khoá `constructor`...) và trả `undefined` cho tin hỏng để HUD giữ nguyên bản trước, không vẽ rác. Mọi chuỗi từ máy chủ chỉ được đưa vào DOM bằng `textContent`.
+import {
+  TOWER_ELEMENTS,
+  TOWER_FLOORS,
+  TOWER_FLOORS_PER_RUN,
+  TOWER_FLOOR_NAMES,
+  TOWER_MAX_MONSTERS,
+  TOWER_NAME_MAX,
+  TOWER_PARTY_MAX,
+  TOWER_ROLES,
+  TOWER_ROLE_NAMES,
+  isTowerFloorNo,
+  type TowerElement,
+  type TowerPhase,
+  type TowerRole,
+  type TowerStateMsg,
+} from "@tien-gioi/shared";
+import { formatDungeonCountdown } from "./dungeon";
+
+/** Hạn tối đa chấp nhận cho `deadlineInMs` (ms): lớn hơn thì coi là rác và kẹp (hạn tầng dài nhất vài phút). */
+export const TOWER_DEADLINE_MAX_MS = 3_600_000;
+
+/** Độ dài tối đa tên đạo hữu hiện trên HUD đội (cắt, không bỏ cả tin). */
+export const TOWER_MEMBER_NAME_MAX = 24;
+
+const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
+
+/** Đọc trường của một object thường (chỉ thuộc tính RIÊNG: `constructor` / `__proto__` không lọt), `undefined` nếu không phải object. */
+function field(raw: unknown, key: string): unknown {
+  return raw !== null && typeof raw === "object" && !Array.isArray(raw) && hasOwn(raw, key)
+    ? (raw as Record<string, unknown>)[key]
+    : undefined;
+}
+
+/** Số nguyên kẹp trong [min, max]; không phải số hữu hạn thì `undefined`. */
+function clampInt(v: unknown, min: number, max: number): number | undefined {
+  if (typeof v !== "number" || !Number.isFinite(v)) return undefined;
+  return Math.max(min, Math.min(max, Math.floor(v)));
+}
+
+function oneOf<T extends string>(v: unknown, list: readonly T[]): T | undefined {
+  return typeof v === "string" ? list.find((x) => x === v) : undefined;
+}
+
+const PHASES: readonly TowerPhase[] = ["fighting", "cleared", "failed"];
+
+/**
+ * Bộ đọc KHÔNG TIN cho `towerState`. Trường định danh (`floor`, `element`, `kind`, `phase`, `goalRole`) sai thì bỏ cả tin (`undefined`); trường số bị kẹp về khoảng hợp lệ
+ * (`goalLeft` <= `goalTotal` <= `TOWER_MAX_MONSTERS`, `deadlineInMs` 0..`TOWER_DEADLINE_MAX_MS`, `runFloors` 0..`TOWER_FLOORS_PER_RUN`, `best` 0..`TOWER_FLOORS`); cờ chỉ đúng khi
+ * đúng là `true`; tên tầng thiếu / sai thì lấy từ bảng `TOWER_FLOOR_NAMES` của build này; danh sách đội cắt còn `TOWER_PARTY_MAX` người, bỏ mục hỏng.
+ */
+export function readTowerState(raw: unknown): TowerStateMsg | undefined {
+  const floor = field(raw, "floor");
+  if (!isTowerFloorNo(floor)) return undefined;
+  const element: TowerElement | undefined = oneOf(field(raw, "element"), TOWER_ELEMENTS);
+  const kind: TowerRole | undefined = oneOf(field(raw, "kind"), TOWER_ROLES);
+  const goalRole: TowerRole | undefined = oneOf(field(raw, "goalRole"), TOWER_ROLES);
+  const phase: TowerPhase | undefined = oneOf(field(raw, "phase"), PHASES);
+  if (!element || !kind || !goalRole || !phase) return undefined;
+  const goalTotal = clampInt(field(raw, "goalTotal"), 0, TOWER_MAX_MONSTERS);
+  const goalLeftRaw = clampInt(field(raw, "goalLeft"), 0, TOWER_MAX_MONSTERS);
+  const deadlineInMs = clampInt(field(raw, "deadlineInMs"), 0, TOWER_DEADLINE_MAX_MS);
+  const runFloors = clampInt(field(raw, "runFloors"), 0, TOWER_FLOORS_PER_RUN);
+  const best = clampInt(field(raw, "best"), 0, TOWER_FLOORS);
+  if (
+    goalTotal === undefined ||
+    goalLeftRaw === undefined ||
+    deadlineInMs === undefined ||
+    runFloors === undefined ||
+    best === undefined
+  )
+    return undefined;
+  const rawName = field(raw, "name");
+  const name =
+    typeof rawName === "string" && rawName.trim() !== ""
+      ? rawName.trim().slice(0, TOWER_NAME_MAX)
+      : (TOWER_FLOOR_NAMES[floor - 1] ?? `Tầng ${floor}`);
+  const members: TowerStateMsg["members"] = [];
+  const rawMembers = field(raw, "members");
+  if (Array.isArray(rawMembers)) {
+    for (const m of rawMembers) {
+      if (members.length >= TOWER_PARTY_MAX) break;
+      const n = field(m, "name");
+      if (typeof n !== "string" || n.trim() === "") continue;
+      members.push({
+        name: n.trim().slice(0, TOWER_MEMBER_NAME_MAX),
+        alive: field(m, "alive") === true,
+      });
+    }
+  }
+  return {
+    floor,
+    name,
+    element,
+    kind,
+    phase,
+    goalRole,
+    goalLeft: Math.min(goalLeftRaw, goalTotal),
+    goalTotal,
+    deadlineInMs,
+    runFloors,
+    best,
+    rewarded: field(raw, "rewarded") === true,
+    canNext: field(raw, "canNext") === true,
+    members,
+  };
+}
+
+/** Tên hệ bằng tiếng Việt (khoá kiểu `Record` nên thêm hệ mới ở `shared/` mà quên ở đây là lỗi biên dịch). */
+export const TOWER_ELEMENT_NAMES: Readonly<Record<TowerElement, string>> = {
+  kim: "Kim",
+  moc: "Mộc",
+  thuy: "Thủy",
+  hoa: "Hỏa",
+  tho: "Thổ",
+};
+
+export interface TowerPhaseView {
+  label: string;
+  tone: "info" | "warn" | "good" | "bad";
+}
+
+/** Nhãn và tông màu theo pha của tầng. */
+export function towerPhaseInfo(phase: TowerPhase): TowerPhaseView {
+  switch (phase) {
+    case "fighting":
+      return { label: "Đang chiến đấu", tone: "warn" };
+    case "cleared":
+      return { label: "Qua tầng · Nhặt chiến lợi phẩm", tone: "good" };
+    case "failed":
+      return { label: "Thất bại · Sắp bị đưa ra", tone: "bad" };
+  }
+}
+
+export interface TowerMemberView {
+  name: string;
+  alive: boolean;
+  /** Chữ hiện trên HUD: `● tên` còn đứng, `✕ tên (Đã gục)` đã gục */
+  text: string;
+}
+
+/** Mọi thứ HUD cần vẽ cho MỘT bản `towerState` (thuần, không DOM). Đồng hồ đếm mượt do UI tự chạy từ `deadlineMs`. */
+export interface TowerHudView {
+  /** "Tầng 7 / 40" */
+  title: string;
+  /** "Tên tầng · Hệ Kim" */
+  subtitle: string;
+  phase: TowerPhaseView;
+  /** "Hạ Tinh anh: còn 3 / 5" (pha `cleared`: "Đã hạ đủ mục tiêu") */
+  goalText: string;
+  /** Tiến độ mục tiêu 0..100 */
+  goalPct: number;
+  /** Hạn còn lại của pha (ms, đã kẹp), cho đồng hồ */
+  deadlineMs: number;
+  /** "03:20" lúc nhận tin */
+  timerText: string;
+  /** "Lần mở này: 3 / 10 tầng" */
+  runText: string;
+  /** "Kỷ lục: tầng 12" (rỗng khi chưa thắng tầng nào) */
+  bestText: string;
+  /** Dòng báo thưởng (chỉ pha `cleared`; rỗng ở pha khác) */
+  rewardText: string;
+  /** Nút "Lên tầng kế": chỉ đội trưởng, lúc `cleared`, máy chủ cho phép */
+  showNext: boolean;
+  /** Nút "Rời": mọi lúc trừ khi sắp bị đưa ra */
+  showLeave: boolean;
+  members: TowerMemberView[];
+}
+
+/** Dựng mô hình hiển thị từ một `towerState` ĐÃ qua `readTowerState` (hoặc bản dựng tay đúng kiểu). */
+export function towerHudView(msg: TowerStateMsg): TowerHudView {
+  const cleared = msg.phase === "cleared";
+  const done = Math.max(0, msg.goalTotal - msg.goalLeft);
+  const goalPct = msg.goalTotal > 0 ? Math.round((done / msg.goalTotal) * 100) : cleared ? 100 : 0;
+  const roleName = TOWER_ROLE_NAMES[msg.goalRole];
+  return {
+    title: `Tầng ${msg.floor} / ${TOWER_FLOORS}`,
+    subtitle: `${msg.name} · Hệ ${TOWER_ELEMENT_NAMES[msg.element]}`,
+    phase: towerPhaseInfo(msg.phase),
+    goalText: cleared
+      ? "Đã hạ đủ mục tiêu"
+      : `Hạ ${roleName}: còn ${msg.goalLeft} / ${msg.goalTotal}`,
+    goalPct: Math.max(0, Math.min(100, cleared ? 100 : goalPct)),
+    deadlineMs: msg.deadlineInMs,
+    timerText: formatDungeonCountdown(msg.deadlineInMs),
+    runText: `Lần mở này: ${msg.runFloors} / ${TOWER_FLOORS_PER_RUN} tầng`,
+    bestText: msg.best > 0 ? `Kỷ lục: tầng ${msg.best}` : "",
+    rewardText: cleared
+      ? msg.rewarded
+        ? "Đã nhận thưởng tầng này."
+        : "Tầng này không tính thưởng (hết lượt hôm nay hoặc chưa ra đòn)."
+      : "",
+    showNext: cleared && msg.canNext,
+    showLeave: msg.phase !== "failed",
+    members: msg.members.map((m) => ({
+      name: m.name,
+      alive: m.alive,
+      text: m.alive ? `● ${m.name}` : `✕ ${m.name} (Đã gục)`,
+    })),
+  };
+}
