@@ -249,7 +249,6 @@ export class AvatarRowCache {
 
   /** Đổi trạng thái MỘT hàng và giữ bộ đếm `pendingN`. */
   private setStatus(j: Job, s: RowStatus): void {
-    if (j.status === s) return;
     if (j.status === "pending") this.pendingN--;
     if (s === "pending") this.pendingN++;
     j.status = s;
