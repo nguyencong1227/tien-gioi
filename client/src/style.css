@@ -6013,6 +6013,37 @@ body.low-fx.in-limbo .stone-item {
   gap: 6px;
 }
 
+/* Vô Nhai Uyên (T5): dòng phụ dưới thanh mục tiêu và nút Lên tầng kế (khung dùng chung với bí cảnh, chỉ hiện khi ở trong tháp) */
+.dhud-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+  font-size: var(--fs-11);
+  color: #d8b4fe;
+}
+
+.dhud-next-row {
+  margin-bottom: 6px;
+}
+
+.dhud-btn-next {
+  min-height: 44px;
+  min-width: 44px;
+  width: 100%;
+  border-radius: 6px;
+  background: rgba(74, 222, 128, 0.16);
+  border: 1px solid rgba(134, 239, 172, 0.55);
+  color: #bbf7d0;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dhud-btn-next:hover {
+  background: rgba(74, 222, 128, 0.3);
+}
+
 .dhud-btn-leave {
   min-height: 44px;
   min-width: 44px;
@@ -6277,6 +6308,7 @@ body.low-fx.in-limbo .stone-item {
   }
 
   #dungeon-hud.collapsed .dhud-members,
+  #dungeon-hud.collapsed .dhud-extra,
   #dungeon-hud.collapsed .dhud-actions,
   #dungeon-hud.collapsed .dhud-boss-head {
     display: none;
@@ -6284,6 +6316,11 @@ body.low-fx.in-limbo .stone-item {
 
   #dungeon-hud.collapsed .dhud-boss-wrap {
     margin-bottom: 0;
+  }
+
+  /* Vô Nhai Uyên: nút Lên tầng kế ở lại khi thu gọn, cách thanh tiến độ một khe (thanh đã bỏ lề đáy) */
+  #dungeon-hud.collapsed .dhud-next-row {
+    margin-top: 6px;
   }
 
   #dungeon-hud.collapsed .dhud-actions:has(#dhud-leave-confirm:not([hidden])) {
