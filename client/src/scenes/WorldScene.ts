@@ -4339,9 +4339,6 @@ export class WorldScene extends Phaser.Scene {
       .setAlpha(Math.min(1, 0.35 + 0.65 * Math.min(1, a.frac * 3)) * (0.75 + 0.25 * pulse));
   }
 
-  /**
-   * Tư thế gồng / đáp của trùm `id` lúc này (`boss-cast-anim.ts`) và áp ánh đỏ cam lên sprite (chỉ gọi `setTint` khi đổi bậc). Không vận chiêu: trung tính, trả sprite về màu gốc đúng một lần.
-   */
   /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. */
   private resetMonTint(e: Entity): void {
     const tint = e.monKind ? MONSTER_BY_ID[e.monKind]?.art?.tint : undefined;
@@ -4349,6 +4346,9 @@ export class WorldScene extends Phaser.Scene {
     else e.sprite.setTint(tint);
   }
 
+  /**
+   * Tư thế gồng / đáp của trùm `id` lúc này (`boss-cast-anim.ts`) và áp ánh đỏ cam lên sprite (chỉ gọi `setTint` khi đổi bậc). Không vận chiêu: trung tính, trả sprite về màu gốc đúng một lần.
+   */
   private bossPose(e: Entity, id: string): Readonly<BossCastPose> {
     const tm = this.bossFx.castTiming(id, this.time.now, BOSS_STRIKE_MS);
     const pose = tm ? bossCastPose(tm.elapsedMs, tm.castMs, animReducedMotion()) : NEUTRAL_POSE;
