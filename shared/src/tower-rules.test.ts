@@ -36,12 +36,24 @@ const run = (p: Mut) => towerViolations({ pools: p as unknown as TowerPools });
 const hasMsg = (bad: string[], needle: string) => bad.some((m) => m.includes(needle));
 
 describe("towerViolations: bảng thật", () => {
-  it("bảng mẫu của T1 sạch", () => {
+  it("bảng quái + thưởng thật của T3 sạch", () => {
     expect(towerViolations()).toEqual([]);
   });
 
-  it("TOWER_POOL_MIN hiện là 1 (D nâng lên 3 ở lát T3 cùng bảng thật)", () => {
-    expect(TOWER_POOL_MIN).toBe(1);
+  it("TOWER_POOL_MIN = 3 (nâng từ 1 ở lát T3; áp cho ô không-trùm)", () => {
+    expect(TOWER_POOL_MIN).toBe(3);
+  });
+
+  it("ô trum MIỄN mức tối thiểu: lau_la < 3 bị bắt, trum < 3 không bị bắt (đúng 1 boss vẫn sạch)", () => {
+    // lau_la có 1 quái (< 3): bị bắt (mức áp cho vai không-trùm).
+    const p = clonePools();
+    p.cao.hoa.lau_la = ["huyet_anh"];
+    expect(hasMsg(run(p), "pools.cao.hoa.lau_la: có 1 quái, cần >= 3")).toBe(true);
+    // trum có 1 quái (< 3): KHÔNG bị bắt (miễn); bảng vẫn sạch vì thien_han_vuong là boss thật bậc 4.
+    const q = clonePools();
+    q.thap.kim.trum = ["thien_han_vuong"];
+    expect(hasMsg(run(q), "có 1 quái, cần >= 3")).toBe(false);
+    expect(towerViolations({ pools: q as unknown as TowerPools })).toEqual([]);
   });
 });
 

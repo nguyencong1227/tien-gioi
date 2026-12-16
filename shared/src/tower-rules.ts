@@ -101,8 +101,9 @@ export function towerPlanProblems(
 }
 
 /**
- * Kiểm bảng quái: đủ ô dải x hệ x vai (không khoá lạ); mỗi ô có >= `TOWER_POOL_MIN` id không trùng, id là quái CÓ THẬT, KHÔNG chỉ-triệu-hồi, đúng bậc
- * của dải (`monsterRealmOf` khai tường minh), vai `trum` là quái `boss` còn vai khác thì không; mọi tầng 1..`TOWER_FLOORS` dựng được.
+ * Kiểm bảng quái: đủ ô dải x hệ x vai (không khoá lạ); mỗi ô KHÔNG-trùm có >= `TOWER_POOL_MIN` id không trùng (ô `trum` miễn — chỉ dùng 1 tầng, xem
+ * `TOWER_POOL_MIN`), id là quái CÓ THẬT, KHÔNG chỉ-triệu-hồi, đúng bậc của dải (`monsterRealmOf` khai tường minh), vai `trum` là quái `boss` còn vai khác
+ * thì không; mọi tầng 1..`TOWER_FLOORS` dựng được.
  */
 export function towerPoolProblems(pools: TowerPools = TOWER_POOLS): string[] {
   const bad: string[] = [];
@@ -143,7 +144,9 @@ export function towerPoolProblems(pools: TowerPools = TOWER_POOLS): string[] {
           bad.push(`${at}: thiếu ô`);
           continue;
         }
-        if (cell.length < TOWER_POOL_MIN)
+        // Ô `trum` MIỄN mức tối thiểu: trùm đoạn chỉ xuất hiện ĐÚNG MỘT tầng nên 1 boss là đủ; bắt >= 3 sẽ buộc mỗi ô trùm có 3 boss cùng bậc, mà Nguyên
+        // Anh (dải `thap`) chỉ có 1 boss. Xem chú thích `TOWER_POOL_MIN` trong `tower.ts` + thân PR #2054.
+        if (role !== "trum" && cell.length < TOWER_POOL_MIN)
           bad.push(`${at}: có ${cell.length} quái, cần >= ${TOWER_POOL_MIN}`);
         const seen = new Set<string>();
         for (const id of cell) {

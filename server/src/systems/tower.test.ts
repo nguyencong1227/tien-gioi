@@ -970,6 +970,7 @@ describe("thưởng tầng (payTowerFloorReward)", () => {
   it("Linh thạch cố định theo dải x loại tầng, đánh dấu đã thưởng, báo toast, HUD cập nhật cờ rewarded", () => {
     const r = room();
     const coin0 = r.a.c.coin;
+    reward.items = []; // cô lập phần Linh thạch cố định; đồ rơi theo xác suất kiểm ở test riêng dưới
     r.t.towerStates.length = 0;
     const out = payTowerFloorReward(r.w, LEADER, 1)!;
     expect(out).toEqual({ coin: reward.coin, items: [] });
