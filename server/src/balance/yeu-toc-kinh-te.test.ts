@@ -39,10 +39,16 @@ describe("Hồ tộc: dữ liệu (hình mượn, bậc, chưa sinh)", () => {
     expect(monsterArtViolations()).toEqual([]);
   });
 
-  it("CHƯA SINH ở lát A: Lạc Hà không sinh loài nào, `monsterCap` của Hồ Lâm Hải còn rỗng (lát B bật cùng cảnh chặn đường)", () => {
+  it("SINH ở lát Hồ-B: Lạc Hà không sinh loài Hồ nào; Hồ Lâm Hải sinh ĐÚNG sáu loài + hai trùm (tổng 64), mọi loài khác 0", () => {
     const lacHa = getMap("lac_ha");
-    for (const id of HO_TOC) expect(lacHa?.monsterCapOf(id), id).toBe(0);
-    expect(getMap("ho_lam_hai")?.monsterCap).toEqual({});
+    const hlh = getMap("ho_lam_hai")!;
+    const muon = [...HO_TOC, ...TRUM_HO];
+    for (const id of muon) expect(lacHa?.monsterCapOf(id), `lac_ha ${id}`).toBe(0);
+    for (const id of muon) expect(hlh.monsterCapOf(id), `ho_lam_hai ${id}`).toBeGreaterThan(0);
+    for (const m of MONSTERS)
+      if (!muon.includes(m.id as (typeof muon)[number]))
+        expect(hlh.monsterCapOf(m.id), `ho_lam_hai ${m.id}`).toBe(0);
+    expect(muon.reduce((a, id) => a + hlh.monsterCapOf(id), 0)).toBe(64);
   });
 
   it("`radius` giữ gần quái mượn (A dặn: tránh va chạm / tầm đánh lệch hình): lệch <= 6 px", () => {
