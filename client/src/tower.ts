@@ -173,7 +173,7 @@ export interface TowerHudView {
 /** Dựng mô hình hiển thị từ một `towerState` ĐÃ qua `readTowerState` (hoặc bản dựng tay đúng kiểu). */
 export function towerHudView(msg: TowerStateMsg): TowerHudView {
   const cleared = msg.phase === "cleared";
-  const done = Math.max(0, msg.goalTotal - msg.goalLeft);
+  const done = msg.goalTotal - msg.goalLeft; // có thể âm với bản dựng tay lệch: kẹp ở `goalPct` bên dưới
   // Pha `cleared` luôn đầy thanh (kể cả khi `goalLeft` còn lệch); tổng 0 thì 0 %, không chia cho 0
   const pct = cleared ? 100 : msg.goalTotal > 0 ? Math.round((done / msg.goalTotal) * 100) : 0;
   const roleName = TOWER_ROLE_NAMES[msg.goalRole];
