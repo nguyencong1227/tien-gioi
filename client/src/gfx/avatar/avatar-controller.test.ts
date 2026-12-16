@@ -1,0 +1,305 @@
+// Bộ điều khiển ngoại hình theo lớp (mục 81, L2 / #1999): `bind` / `tick` / `unbind` trên cảnh GIẢ (textures + anims), PNG + bảng neo THẬT của mẫu L0.
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import { beforeAll, describe, expect, it } from "vitest";
+import type { AvatarState } from "@tien-gioi/shared";
+import { parseAnchors } from "./anchors";
+import {
+  AvatarController,
+  type AnimsApi,
+  type AvatarControllerScene,
+  type AvatarUser,
+} from "./avatar-controller";
+import type { LayerImages, RawImage } from "./compose";
+import { dyePaletteOf } from "./palettes";
+import type { LookAssets } from "./row-cache";
+import type { PageTexture } from "./row-surface";
+
+const repo = (rel: string) => fileURLToPath(new URL(`../../../../${rel}`, import.meta.url));
+let base: Omit<LookAssets, "palettes">;
+let cell: { w: number; h: number };
+beforeAll(async () => {
+  const surf = (await import(repo("client/scripts/avatar/surface.mjs"))) as {
+    decodePNG: (b: Buffer) => RawImage;
+  };
+  const d = repo("docs/art/ngoai-hinh/l0/48x64");
+  const r = parseAnchors(JSON.parse(fs.readFileSync(`${d}/anchors.json`, "utf-8")));
+  if (!r.ok) throw new Error(r.error);
+  const png = (f: string) => surf.decodePNG(fs.readFileSync(`${d}/${f}`));
+  const images: LayerImages = {
+    body: png("body-nam.png"),
+    boots: png("boots-1-nam.png"),
+    outfit: png("outfit-dao_bao-nam.png"),
+    hairBack: png("hair-1-back.png"),
+    hairFront: png("hair-1-front.png"),
+    face: png("face-1.png"),
+    weapon: png("weapon-1.png"),
+  };
+  base = { anchors: r.anchors, images };
+  cell = { w: r.anchors.frame.w, h: r.anchors.frame.h };
+});
+const assetsFor = (k: string): LookAssets => {
+  const pal = dyePaletteOf(
+    { skin: 1, eyeColor: 1, hairColor: k.length % 12, dyeA: (k.charCodeAt(0) % 16) + 1, dyeB: 2 },
+    { main: 1, sub: 2 },
+  );
+  return { ...base, palettes: Object.fromEntries(Object.keys(base.images).map((n) => [n, pal])) };
+};
+
+interface Anim {
+  key: string;
+  frames: { key: string; frame: string }[];
+  frameRate: number;
+  repeat: number;
+}
+function fakeScene() {
+  const pages = new Map<string, { frames: Set<string>; refreshes: number }>();
+  const anims = new Map<string, Anim>();
+  const mkTex = (p: { frames: Set<string>; refreshes: number }): PageTexture => ({
+    getContext: () => ({
+      createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+      putImageData: () => undefined,
+    }),
+    add: (n) => void p.frames.add(n),
+    remove: (n) => p.frames.delete(n),
+    refresh: () => void p.refreshes++,
+  });
+  const texs = new Map<string, PageTexture>();
+  const scene: AvatarControllerScene = {
+    textures: {
+      createCanvas: (k) => {
+        const p = { frames: new Set<string>(), refreshes: 0 };
+        pages.set(k, p);
+        const t = mkTex(p);
+        texs.set(k, t);
+        return t;
+      },
+      get: (k) => texs.get(k)!,
+      exists: (k) => pages.has(k),
+      remove: (k) => void (pages.delete(k), texs.delete(k)),
+    },
+    anims: {
+      exists: (k) => anims.has(k),
+      create: (c: Parameters<AnimsApi["create"]>[0]) => void anims.set(c.key, c),
+      remove: (k) => void anims.delete(k),
+    },
+  };
+  return { scene, pages, anims };
+}
+
+function make(
+  opts: {
+    pageCells?: number;
+    lines?: number;
+    maxPages?: number;
+    uploads?: number;
+    clock?: () => number;
+    ready?: Set<string>;
+  } = {},
+) {
+  const f = fakeScene();
+  const ready = opts.ready ?? new Set(["A", "B", "C", "x|y|z"]);
+  const ctl = new AvatarController({
+    scene: f.scene,
+    assets: (k) => (ready.has(k) ? assetsFor(k) : null),
+    cell,
+    pageW: cell.w * (opts.pageCells ?? 12),
+    pageH: cell.h * (opts.lines ?? 2),
+    maxPages: opts.maxPages ?? 2,
+    budgetMs: 1000,
+    maxRows: 100,
+    maxUploadsPerFrame: opts.uploads,
+    clock: opts.clock,
+  });
+  return { ...f, ctl, ready };
+}
+const U = (): AvatarUser => ({});
+
+describe("AvatarController: luồng bind -> tick -> sẵn sàng", () => {
+  it("chưa ghép: bind trả null (cảnh vẽ bản dựng sẵn); sau tick: hoạt ảnh được đăng ký đúng khung / tốc độ / lặp và bind trả khoá", () => {
+    const { ctl, anims, pages } = make();
+    const u = U();
+    expect(ctl.bind(u, "A", "walk", "down", 0)).toBeNull();
+    ctl.tick(0);
+    const got = ctl.bind(u, "A", "walk", "down", 1)!;
+    expect(got).toEqual({ key: ctl.animKeyOf("A|walk-down"), flip: false });
+    const a = anims.get(got.key)!;
+    expect(a.frames.map((x) => x.frame)).toEqual([0, 1, 2, 3, 4, 5].map((i) => `A|walk-down#${i}`));
+    expect(new Set(a.frames.map((x) => x.key)).size).toBe(1);
+    expect(pages.has(a.frames[0]!.key)).toBe(true);
+    expect([a.frameRate, a.repeat]).toEqual([10, -1]); // walk: 10 fps, lặp
+    expect(pages.get(a.frames[0]!.key)!.refreshes).toBe(1);
+  });
+
+  it("slash phát một lần (repeat 0, 20 fps); lookKey chứa dấu `|` vẫn tra đúng trạng thái", () => {
+    const { ctl, anims } = make();
+    const u = U();
+    ctl.bind(u, "x|y|z", "slash", "up", 0);
+    ctl.tick(0);
+    const got = ctl.bind(u, "x|y|z", "slash", "up", 1)!;
+    expect(got.key).toBe(ctl.animKeyOf("x|y|z|slash-up"));
+    const a = anims.get(got.key)!;
+    expect([a.frames.length, a.frameRate, a.repeat]).toEqual([5, 20, 0]);
+  });
+
+  it("hướng trái = hàng `right` + flip; trái và phải dùng CHUNG một hàng (ghép một lần)", () => {
+    const { ctl, anims } = make();
+    const r = U();
+    const l = U();
+    ctl.bind(r, "A", "walk", "right", 0);
+    ctl.bind(l, "A", "walk", "left", 0);
+    ctl.tick(0);
+    const gr = ctl.bind(r, "A", "walk", "right", 1)!;
+    const gl = ctl.bind(l, "A", "walk", "left", 1)!;
+    expect(gr.key).toBe(gl.key);
+    expect([gr.flip, gl.flip]).toEqual([false, true]);
+    expect(ctl.cache.status("A|walk-right")).toBe("ready");
+    expect(ctl.cache.status("A|walk-left")).toBe("none");
+    expect([...anims.keys()]).toEqual([gr.key]);
+  });
+
+  it("trạng thái chưa có hình (run / hurt / die / cast_*) và trạng thái lạ: luôn null, không tạo hoạt ảnh, không ném lỗi", () => {
+    const { ctl, anims } = make();
+    const u = U();
+    for (const st of ["run", "hurt", "die", "meditate", "cast_thrust"] as AvatarState[]) {
+      expect(ctl.bind(u, "A", st, "down", 0)).toBeNull();
+      ctl.tick(0);
+      expect(ctl.bind(u, "A", st, "down", 1), st).toBeNull();
+    }
+    expect(() => ctl.bind(u, "A", "constructor" as AvatarState, "down", 2)).not.toThrow();
+    expect(ctl.bind(u, "A", "constructor" as AvatarState, "down", 2)).toBeNull();
+    expect(u.want).toBeUndefined();
+    expect(anims.size).toBe(0);
+  });
+
+  it("lớp chưa tải xong: null; có assets rồi thì ghép ở lượt sau", () => {
+    const ready = new Set<string>();
+    const { ctl } = make({ ready });
+    const u = U();
+    ctl.bind(u, "A", "idle", "down", 0);
+    ctl.tick(0);
+    expect(ctl.bind(u, "A", "idle", "down", 1)).toBeNull();
+    ready.add("A");
+    ctl.tick(2);
+    expect(ctl.bind(u, "A", "idle", "down", 3)).not.toBeNull();
+  });
+});
+
+describe("AvatarController: tải lên GPU, đổi hàng, thu hồi", () => {
+  /** Mỗi trang chỉ vừa MỘT hàng walk (6 ô, một dòng): hai hàng nằm hai trang khác nhau. */
+  const split = (uploads?: number) => make({ pageCells: 6, lines: 1, maxPages: 2, uploads });
+
+  it("mỗi khung tải tối đa N trang: hàng ở trang chưa tải CHƯA được trả cho cảnh (không nháy hình cũ), khung sau mới tới", () => {
+    const { ctl, pages } = split(1);
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0, 5);
+    ctl.bind(b, "B", "walk", "down", 0, 1);
+    ctl.tick(0);
+    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull(); // ưu tiên cao: trang 0 tải trước
+    expect(ctl.bind(b, "B", "walk", "down", 1)).toBeNull(); // đã ghép nhưng trang 1 chưa tải
+    expect([...pages.values()].map((p) => p.refreshes)).toEqual([1, 0]);
+    ctl.tick(1);
+    expect(ctl.bind(b, "B", "walk", "down", 2)).not.toBeNull();
+    expect([...pages.values()].map((p) => p.refreshes)).toEqual([1, 1]);
+  });
+
+  it("uploads = 2: cả hai trang tải trong một khung", () => {
+    const { ctl } = split(2);
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.bind(b, "B", "walk", "down", 0);
+    ctl.tick(0);
+    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull();
+    expect(ctl.bind(b, "B", "walk", "down", 1)).not.toBeNull();
+  });
+
+  it("đổi trạng thái / hướng: thả hàng cũ, xin hàng mới; hai người cùng hàng chia sẻ tham chiếu; unbind thả hết", () => {
+    const { ctl } = make();
+    const u = U();
+    const v = U();
+    ctl.bind(u, "A", "walk", "down", 0);
+    ctl.bind(v, "A", "walk", "down", 0);
+    ctl.tick(0);
+    const refs = (k: string) =>
+      (ctl as unknown as { atlas: { refsOf(k: string): number } }).atlas.refsOf(k);
+    expect(refs("A|walk-down")).toBe(1); // hai người dùng chung MỘT hàng = một lần ghim
+    ctl.bind(u, "A", "idle", "down", 1); // u đổi trạng thái; v vẫn dùng hàng walk
+    expect(refs("A|walk-down")).toBe(1);
+    ctl.bind(u, "A", "idle", "right", 1); // đổi hướng
+    ctl.tick(1);
+    expect(ctl.bind(u, "A", "idle", "right", 2)!.key).toBe(ctl.animKeyOf("A|idle-right"));
+    ctl.unbind(u);
+    expect(refs("A|idle-right")).toBe(0);
+    expect(refs("A|walk-down")).toBe(1); // v còn giữ
+    ctl.unbind(v);
+    ctl.unbind(v); // thừa: không âm
+    expect(refs("A|walk-down")).toBe(0);
+    expect(refs("A|idle-right")).toBe(0);
+    expect(u.want).toBeUndefined();
+  });
+
+  it("hết chỗ: hàng không ai dùng bị đẩy ra thì hoạt ảnh + khung bị gỡ; ai xin lại phải ghép lại (null cho tới khi xong)", () => {
+    const { ctl, anims, pages } = make({ pageCells: 6, lines: 1, maxPages: 1 });
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull();
+    ctl.unbind(a);
+    ctl.bind(b, "B", "walk", "down", 2);
+    ctl.tick(2 + 300); // quá ROW_RETRY_MS: xin chỗ -> đẩy A
+    expect(anims.has(ctl.animKeyOf("A|walk-down"))).toBe(false);
+    expect([...pages.values()][0]!.frames.has("A|walk-down#0")).toBe(false);
+    expect(ctl.bind(b, "B", "walk", "down", 303)).not.toBeNull();
+    expect(ctl.bind(a, "A", "walk", "down", 304)).toBeNull(); // A phải ghép lại
+  });
+
+  it("trim định kỳ: hàng hết dùng quá idleMs bị gỡ, trang trống bị huỷ; hàng đang dùng còn nguyên", () => {
+    const f = fakeScene();
+    const ctl = new AvatarController({
+      scene: f.scene,
+      assets: (k) => assetsFor(k),
+      cell,
+      pageW: cell.w * 12,
+      pageH: cell.h * 2,
+      maxPages: 2,
+      budgetMs: 1000,
+      maxRows: 100,
+      idleMs: 1000,
+      trimEveryMs: 500,
+    });
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.bind(b, "B", "idle", "down", 0);
+    ctl.tick(0);
+    ctl.tick(0);
+    ctl.unbind(a);
+    ctl.tick(2000); // trim: A quá 1000 ms không ai dùng
+    expect(f.anims.has(ctl.animKeyOf("A|walk-down"))).toBe(false);
+    expect(f.anims.has(ctl.animKeyOf("B|idle-down"))).toBe(true);
+    ctl.unbind(b);
+    ctl.tick(4000);
+    expect(f.pages.size).toBe(0);
+    expect(f.anims.size).toBe(0);
+  });
+
+  it("reset (mất ngữ cảnh GPU): gỡ hết hoạt ảnh + trang, người đang bind xếp hàng ghép lại và có hình trở lại sau tick", () => {
+    const { ctl, anims, pages } = make();
+    const u = U();
+    ctl.bind(u, "A", "walk", "down", 0);
+    ctl.tick(0);
+    expect(ctl.bind(u, "A", "walk", "down", 1)).not.toBeNull();
+    ctl.reset();
+    expect(anims.size).toBe(0);
+    expect(pages.size).toBe(0);
+    expect(ctl.bind(u, "A", "walk", "down", 2)).toBeNull();
+    ctl.tick(2);
+    expect(ctl.bind(u, "A", "walk", "down", 3)).not.toBeNull();
+    ctl.destroy();
+    expect(anims.size).toBe(0);
+    expect(pages.size).toBe(0);
+  });
+});
