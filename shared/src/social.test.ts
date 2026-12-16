@@ -360,6 +360,8 @@ describe("danh hiệu + thành tựu: luật kiểm bắt dữ liệu sai", () =
     expect(bad({ cond: { counter: "kiep", atLeast: 1.5 } })).toContain("atLeast");
     expect(bad({ cond: { counter: "kiep", atLeast: 2_000_000 } })).toContain("KIEP_CAP");
     expect(bad({ cond: { counter: "realm_step", atLeast: 9999 } })).toContain("bậc cao nhất");
+    expect(bad({ cond: { counter: "tower", atLeast: 41 } })).toContain("TOWER_FLOORS");
+    expect(bad({ cond: { counter: "tower", atLeast: 40 } })).not.toContain("TOWER_FLOORS");
     expect(bad({ reward: { titleId: "khong" } })).toContain("danh hiệu thưởng");
     expect(bad({ reward: { duyen: ACHIEVEMENT_DUYEN_MAX + 1 } })).toContain("Duyên thưởng");
   });
