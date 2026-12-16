@@ -359,6 +359,23 @@ try {
   check(p.status.includes("Chưa nhận được tủ đồ"), `chưa có tin wardrobe: nói rõ (${p.status})`);
   await shot("tu-do-1-mo.png");
 
+  // Dòng "Chưa có hình lớp" hiện sau 4 giây kể từ lần đổi ngoại hình cuối (thiếu gói hình): nút xoay / đi bộ KHÔNG được nhảy xuống lúc đó (CI `e2e:tu-do` từng chập chờn ~1/8 vì chạm trượt)
+  const walkY = () => evalJs("document.getElementById('wd-walk').getBoundingClientRect().y");
+  const walkY0 = await walkY();
+  const noteShown = await waitUntilTrue(
+    () => evalJs("!document.getElementById('wd-preview-note').classList.contains('is-off')"),
+    15000,
+    100,
+  );
+  await frames(3);
+  const walkY1 = await walkY();
+  check(
+    walkY0 === walkY1,
+    noteShown
+      ? `dòng 'Chưa có hình lớp' hiện mà nút đi bộ KHÔNG dịch (y ${walkY0} -> ${walkY1})`
+      : `có gói hình (dòng 'Chưa có hình lớp' không hiện): nút đi bộ đứng yên (y ${walkY0} -> ${walkY1})`,
+  );
+
   // bấm mục KHOÁ: không gửi gì
   await click(item(2));
   p = await probe();
