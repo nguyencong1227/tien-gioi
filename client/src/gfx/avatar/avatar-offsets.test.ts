@@ -69,16 +69,13 @@ describe("avatarOffsets", () => {
     else expect(avatarOffsets(a).baseY).toBe(BODY_FOOT_Y - 26);
   });
 
-  it("figureHeight lấy khung có đầu CAO NHẤT (đòn chém có thể nâng đầu): hạ đầu của MỘT khung lên 4 px thì chiều cao hình tăng đúng 4", () => {
-    const base = load("48x64");
-    let minHead = Infinity;
-    const lift = load("48x64", (raw) => {
+  it("figureHeight lấy khung có đầu CAO NHẤT (đòn chém nâng đầu): mọi khung đầu thấp (y=25), một khung y=18 thì cao hình = chân - (18 - tâm ô đầu)", () => {
+    const a = load("48x64", (raw) => {
       for (const d of Object.values(raw.khung_hinh) as any[])
-        for (const list of Object.values(d) as any[][])
-          for (const f of list) minHead = Math.min(minHead, f.head[1]);
-      (raw.khung_hinh.right.slash as any[])[2].head[1] = minHead - 4;
+        for (const list of Object.values(d) as any[][]) for (const f of list) f.head[1] = 25;
+      raw.khung_hinh.right.slash[2].head[1] = 18;
     });
-    expect(figureHeight(lift) - figureHeight(base)).toBe(4);
+    expect(figureHeight(a)).toBe(a.foot[1] - (18 - a.headTile.cy));
   });
 
   it("figureHeight không âm và không ném với bảng neo mà đầu cao quá khung", () => {
