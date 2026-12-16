@@ -109,6 +109,14 @@
 | Lương Quốc | Luong Quoc, luong quoc | Nước phía tây, vùng biên ải (quốc gia, mục 75). |
 | Viêm Quốc | Viem Quoc, viem quoc | Nước đông nam (quốc gia, mục 75). |
 | Thịnh Quốc | Thinh Quoc, thinh quoc | Nước buôn phía đông (quốc gia, mục 75). |
+| Hồ Lâm Hải | Ho Lam Hai, ho lam hai | Bản đồ yêu tộc Hồ (Trúc Cơ - Kim Đan), nhánh phụ của Hắc Phong Cốc. |
+| Mị Ảnh Trạm | Mi Anh Tram, mi anh tram | Trạm của Hồ Lâm Hải. |
+| Vọng Hồ Quan | Vong Ho Quan, vong ho quan | Cổng phụ ở rìa đông Hắc Phong Cốc, lối vào Hồ Lâm Hải; KHÔNG lẫn 'Vọng Quan' (chương 8). |
+| Hồi Cốc Quan | Hoi Coc Quan, hoi coc quan | Cổng về Hắc Phong Cốc của Hồ Lâm Hải. |
+| Ma Xà Hoang | Ma Xa Hoang, ma xa hoang | Bản đồ yêu tộc Xà (Kim Đan), nhánh phụ của Âm Sương Trạch. |
+| Hương Hỏa Trạm | Huong Hoa Tram, huong hoa tram | Trạm của Ma Xà Hoang. |
+| Vọng Xà Quan | Vong Xa Quan, vong xa quan | Cổng phụ ở rìa tây Âm Sương Trạch, lối vào Ma Xà Hoang; KHÔNG lẫn 'Vọng Quan' (chương 8). |
+| Hồi Hoang Quan | Hoi Hoang Quan, hoi hoang quan | Cổng về Âm Sương Trạch của Ma Xà Hoang. |
 
 ---
 
@@ -181,6 +189,8 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | Hạ Tòng | Ha Tong | Đội trưởng tuần Tiểu Phong Quan (nhân vật gốc, chương 9); CHỈ biến thể 'Ha Tong' hoa chữ đầu. |
 | Liệt Dương Tông | Liet Duong Tong, liet duong tong | Tông phái tử chiến ở Huyết Lương chi biến (nguồn, chương 5-6): tên tông trong truyện, KHÔNG phải tông môn của người chơi. |
 | Huyết Sát Tông | Huyet Sat Tong, huyet sat tong | Tông phái dựng huyết trận giữ Uy Vân Kinh (nguồn, chương 6): tên tông trong truyện, KHÔNG phải tông môn của người chơi. |
+| Vạn Tướng Hồ Vương | Van Tuong Ho Vuong, van tuong ho vuong | Trùm chương của Hồ Lâm Hải, Kim Đan, đội 3-4 người (lát Hồ-A2, #2038). |
+| Ngọc Diện Hồ Cơ | Ngoc Dien Ho Co, ngoc dien ho co | Trùm nhỏ của Hồ Lâm Hải, Kim Đan (lát Hồ-A2, #2038). |
 
 ---
 
