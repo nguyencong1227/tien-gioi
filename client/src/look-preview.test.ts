@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { defaultLook, type Look } from "@tien-gioi/shared";
 import type { RawImage } from "./gfx/avatar/compose";
 import type { AvatarAnchors } from "./gfx/avatar/anchors";
@@ -9,6 +9,7 @@ import {
 } from "./gfx/avatar/look-assets";
 import type { LookAssets } from "./gfx/avatar/row-cache";
 import {
+  LookPreview,
   LookPreviewCore,
   PREVIEW_DIRS,
   PREVIEW_FPS,
@@ -352,5 +353,146 @@ describe("LookPreviewCore", () => {
     g.core.tick();
     expect(g.core.getStatus()).toBe("missing");
     expect(g.statuses).toEqual(["missing", "loading", "missing"]);
+  });
+});
+
+// ---- Vỏ LookPreview: vòng vẽ chỉ chạy khi canvas hiển thị (IntersectionObserver / rAF giả) ----
+
+describe("LookPreview (vỏ trình duyệt, IO / rAF giả)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function setup() {
+    let ioCb: ((e: { isIntersecting: boolean }[]) => void) | null = null;
+    const io = { observe: vi.fn(), disconnect: vi.fn() };
+    let nextId = 1;
+    const frames = new Map<number, () => void>();
+    const cancelled: number[] = [];
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(cb: (e: { isIntersecting: boolean }[]) => void) {
+          ioCb = cb;
+        }
+        observe = io.observe;
+        disconnect = io.disconnect;
+      },
+    );
+    vi.stubGlobal("requestAnimationFrame", (fn: () => void) => {
+      const id = nextId++;
+      frames.set(id, fn);
+      return id;
+    });
+    vi.stubGlobal("cancelAnimationFrame", (id: number) => {
+      cancelled.push(id);
+      frames.delete(id);
+    });
+    vi.stubGlobal("performance", { now: () => 1000 });
+    const src = new FakeSource();
+    let ticks = 0;
+    const canvas = {
+      width: 4,
+      height: 4,
+      getContext: () => ({ clearRect: () => undefined, putImageData: () => undefined }),
+    };
+    const p = new LookPreview(canvas as unknown as HTMLCanvasElement, { source: src });
+    // đếm tick qua nguồn ảnh: mỗi tick hỏi `assets` (khi đã có khoá ngoại hình)
+    p.core.setLook("nam", defaultLook("nam"));
+    const orig = src.assets.bind(src);
+    src.assets = (k: string) => (ticks++, orig(k));
+    /** chạy MỌI callback rAF đang chờ (một khung hình) */
+    const runFrame = () => {
+      const pend = [...frames.entries()];
+      frames.clear();
+      for (const [, fn] of pend) fn();
+    };
+    const show = (v: boolean) => ioCb!([{ isIntersecting: v }]);
+    return { p, io, frames, cancelled, runFrame, show, ticks: () => ticks };
+  }
+
+  it("chưa báo hiển thị: KHÔNG xin khung hình nào; hiển thị: mỗi khung đúng một tick và xin khung kế", () => {
+    const t = setup();
+    t.p.start();
+    expect(t.io.observe).toHaveBeenCalledTimes(1);
+    expect(t.frames.size).toBe(0); // IntersectionObserver chưa báo gì: chưa chạy
+    t.show(true);
+    expect(t.frames.size).toBe(1);
+    t.runFrame();
+    expect(t.ticks()).toBe(1);
+    expect(t.frames.size).toBe(1); // xin khung kế
+    t.runFrame();
+    t.runFrame();
+    expect(t.ticks()).toBe(3);
+  });
+
+  it("ẩn: HỦY khung đang chờ và không tick nữa; hiện lại thì chạy tiếp ĐÚNG một vòng", () => {
+    const t = setup();
+    t.p.start();
+    t.show(true);
+    t.runFrame();
+    const before = t.ticks();
+    t.show(false);
+    expect(t.cancelled.length).toBeGreaterThan(0); // hủy rAF đã xin
+    expect(t.frames.size).toBe(0);
+    t.runFrame();
+    expect(t.ticks()).toBe(before); // ẩn rồi thì không tick
+    t.show(true);
+    expect(t.frames.size).toBe(1);
+    t.runFrame();
+    expect(t.ticks()).toBe(before + 1);
+    expect(t.frames.size).toBe(1); // vẫn đúng MỘT vòng
+  });
+
+  it("ẩn rồi hiện lại NGAY trong cùng một khung: không nhân đôi vòng (khung cũ đã bị hủy)", () => {
+    const t = setup();
+    t.p.start();
+    t.show(true);
+    t.show(false);
+    t.show(true);
+    expect(t.frames.size).toBe(1);
+    t.runFrame();
+    t.runFrame();
+    expect(t.ticks()).toBe(2); // mỗi khung đúng một tick
+  });
+
+  it("báo hiển thị lặp lại (cùng trạng thái) không xin thêm khung", () => {
+    const t = setup();
+    t.p.start();
+    t.show(true);
+    t.show(true);
+    t.show(true);
+    expect(t.frames.size).toBe(1);
+  });
+
+  it("stop: ngắt IntersectionObserver, hủy khung, và báo hiển thị muộn không làm vòng chạy lại", () => {
+    const t = setup();
+    t.p.start();
+    t.show(true);
+    t.p.stop();
+    expect(t.io.disconnect).toHaveBeenCalledTimes(1);
+    expect(t.frames.size).toBe(0);
+    t.show(true);
+    expect(t.frames.size).toBe(0);
+  });
+
+  it("start gọi hai lần chỉ quan sát MỘT lần", () => {
+    const t = setup();
+    t.p.start();
+    t.p.start();
+    expect(t.io.observe).toHaveBeenCalledTimes(1);
+  });
+
+  it("trình duyệt không có IntersectionObserver: chạy như cũ (luôn chạy), không ném", () => {
+    const t = setup();
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const src = new FakeSource();
+    const canvas = {
+      width: 4,
+      height: 4,
+      getContext: () => ({ clearRect: () => undefined, putImageData: () => undefined }),
+    };
+    const p = new LookPreview(canvas as unknown as HTMLCanvasElement, { source: src });
+    p.start();
+    expect(t.frames.size).toBe(1);
+    p.stop();
   });
 });

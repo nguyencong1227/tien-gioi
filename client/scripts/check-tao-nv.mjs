@@ -299,11 +299,20 @@ try {
   // ngược lại: chọn ở màn chế độ cũ rồi về màn tạo đạo hiệu
   await click(rowBtn("login-gender", "dyeA", 1));
   const legacyDye = (await probe("login-gender")).rows.find((r) => r.key === "dyeA").value;
+  const legacyHash = (await probe("login-gender")).hash;
   await evalJs("window.__switchAuthView('character'); 0");
   await sleep(300);
   check(
     (await probe("auth-char-gender")).rows.find((r) => r.key === "dyeA").value === legacyDye,
     `chọn ở màn chế độ cũ cũng sang bảng kia (${legacyDye})`,
+  );
+  check(
+    await waitUntilTrue(
+      async () => (await probe("auth-char-gender")).hash === legacyHash,
+      8000,
+      200,
+    ),
+    "bảng ở màn kia vẽ ĐÚNG hình xem trước vừa chọn (cùng ngoại hình, cùng khung)",
   );
   await evalJs("window.__switchAuthView('legacy'); 0");
   await sleep(300);
