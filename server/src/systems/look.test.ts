@@ -12,10 +12,13 @@ import {
   type Soul,
 } from "@tien-gioi/shared";
 import { addPlayer, makeWorld } from "./test-helpers";
+import { acceptQuest, talk, turnInQuest } from "./npc";
 import {
   applyLook,
   currentLook,
+  cosmeticsBySource,
   grantCosmetic,
+  grantFromSource,
   loadLook,
   lookBuy,
   lookSalon,
@@ -23,6 +26,7 @@ import {
   ownedOf,
   sendWardrobe,
   wardrobeMsgOf,
+  withAchievementCosmetics,
 } from "./look";
 
 /** Bảng thử: mặt / tóc khởi đầu, áo khởi đầu, áo bán, váy riêng nữ, mũ thành tựu. */
@@ -687,5 +691,181 @@ describe("lookBuy (người bán phục sức)", () => {
     ]);
     expect(t.c.coin).toBe(5000 - 900 - 400);
     expect(t.c.soul.wardrobe?.owned.sort()).toEqual(["boots_x", "outfit_shop"]);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Nguồn thành tựu / nhiệm vụ
+// ---------------------------------------------------------------------------------------------------------------
+
+const SRC_TABLE: readonly CosmeticDef[] = [
+  ...TABLE,
+  {
+    id: "hat_nhap_the",
+    slot: "hat",
+    code: 2,
+    name: "Mũ nhập thế",
+    desc: "Mũ thưởng nhiệm vụ nhập thế.",
+    for: "chung",
+    source: { kind: "quest", id: "nhap_the" },
+  },
+  {
+    id: "cloak_kiep_2",
+    slot: "cloak",
+    code: 1,
+    name: "Áo choàng tái sinh",
+    desc: "Áo choàng của thành tựu kiếp hai.",
+    for: "chung",
+    source: { kind: "achievement", id: "kiep_2" },
+  },
+  {
+    id: "cloak_kiep_3",
+    slot: "cloak",
+    code: 2,
+    name: "Áo choàng ba kiếp",
+    desc: "Áo choàng của thành tựu kiếp ba.",
+    for: "chung",
+    source: { kind: "achievement", id: "kiep_3" },
+  },
+  {
+    id: "cloak_old",
+    slot: "cloak",
+    code: 3,
+    name: "Áo choàng cũ",
+    desc: "Áo choàng đã gỡ.",
+    for: "chung",
+    source: { kind: "achievement", id: "kiep_2" },
+    retired: true,
+  },
+];
+
+describe("cosmeticsBySource", () => {
+  it("khớp CHÍNH XÁC loại nguồn + id, bỏ mục đã gỡ", () => {
+    expect(cosmeticsBySource("achievement", "kiep_2", SRC_TABLE).map((d) => d.id)).toEqual([
+      "hat_ach",
+      "cloak_kiep_2",
+    ]);
+    expect(cosmeticsBySource("quest", "nhap_the", SRC_TABLE).map((d) => d.id)).toEqual([
+      "hat_nhap_the",
+    ]);
+    expect(cosmeticsBySource("quest", "kiep_2", SRC_TABLE)).toEqual([]); // đúng id nhưng sai loại nguồn
+    expect(cosmeticsBySource("achievement", "nhap_the", SRC_TABLE)).toEqual([]);
+  });
+  it("id lạ / sai kiểu / khoá prototype -> rỗng, không ném lỗi", () => {
+    for (const id of [
+      "khong_co",
+      "",
+      "constructor",
+      "__proto__",
+      5,
+      null,
+      undefined,
+      {},
+      ["kiep_2"],
+    ])
+      expect(cosmeticsBySource("achievement", id, SRC_TABLE)).toEqual([]);
+  });
+});
+
+describe("withAchievementCosmetics (cấp THUẦN trong cùng lần ghi thành tựu)", () => {
+  const soulWith = (ach: Record<string, string>, wardrobe?: { owned: string[] }): Soul => {
+    const s = newSoul("linh_hon_thu", "t");
+    return {
+      ...s,
+      social: { v: 1, pk: { won: 0, lost: 0 }, counters: {}, ach, title: null },
+      ...(wardrobe ? { wardrobe } : {}),
+    };
+  };
+
+  it("thành tựu ĐÃ đạt -> cấp mục tương ứng; chưa đạt thì không; không sửa chân linh gốc", () => {
+    const s = soulWith({ kiep_2: "2026-01-01" });
+    const r = withAchievementCosmetics(s, SRC_TABLE);
+    expect(r.added.map((d) => d.id)).toEqual(["hat_ach", "cloak_kiep_2"]);
+    expect(r.soul.wardrobe).toEqual({ owned: ["hat_ach", "cloak_kiep_2"] });
+    expect(s.wardrobe).toBeUndefined();
+  });
+
+  it("cấp BÙ: thành tựu đạt từ trước khi mục ra đời vẫn được cấp ở lần chạy kế", () => {
+    const r = withAchievementCosmetics(
+      soulWith({ kiep_2: "x", kiep_3: "y" }, { owned: ["hat_ach"] }),
+      SRC_TABLE,
+    );
+    expect(r.added.map((d) => d.id).sort()).toEqual(["cloak_kiep_2", "cloak_kiep_3"]);
+    expect(r.soul.wardrobe?.owned).toEqual(["hat_ach", "cloak_kiep_2", "cloak_kiep_3"]); // giữ thứ tự, thêm cuối
+  });
+
+  it("idempotent: đã có thì không thêm và trả đúng chân linh cũ (cùng tham chiếu, không ghi thừa)", () => {
+    const s = soulWith({ kiep_2: "x" }, { owned: ["hat_ach", "cloak_kiep_2"] });
+    const r = withAchievementCosmetics(s, SRC_TABLE);
+    expect(r.added).toEqual([]);
+    expect(r.soul).toBe(s);
+  });
+
+  it("không có phần xã hội / mục đã gỡ / khoá prototype: không cấp, không ném lỗi", () => {
+    const none = newSoul("x", "t");
+    expect(withAchievementCosmetics(none, SRC_TABLE)).toEqual({ soul: none, added: [] });
+    expect(withAchievementCosmetics(soulWith({ kiep_2: "x" }), [SRC_TABLE.at(-1)!]).added).toEqual(
+      [],
+    ); // chỉ còn mục đã gỡ
+    const weird = soulWith({ constructor: "x", __proto__: "y" } as never);
+    expect(() => withAchievementCosmetics(weird, SRC_TABLE)).not.toThrow();
+    expect(withAchievementCosmetics(weird, SRC_TABLE).added).toEqual([]);
+  });
+});
+
+describe("nguồn nhiệm vụ: trả nhiệm vụ -> ngoại trang (qua World.onCosmeticDue)", () => {
+  /** Đi hết "Nhập thế" tới bước trả nhiệm vụ (như `finishFirst` của quests.test.ts) */
+  function questWorld() {
+    const t = setup();
+    t.w.cosmetics = SRC_TABLE;
+    const souls = memorySouls(t.c);
+    t.w.onCosmeticDue = (sid, kind, id) => void grantFromSource(t.w, souls, sid, kind, id);
+    const at = (npc: string) => {
+      t.p.x = NPC_BY_ID[npc]!.x + 10;
+      t.p.y = NPC_BY_ID[npc]!.y;
+    };
+    at("truong_tran");
+    acceptQuest(t.w, "a", "nhap_the");
+    at("duoc_su");
+    talk(t.w, "a", "duoc_su");
+    at("truong_tran");
+    return { ...t, souls };
+  }
+
+  it("trả xong nhiệm vụ: nhận mục có nguồn nhiệm vụ đó, kiểm toán `quest:<id>`, báo kho; mục nguồn khác không đụng", async () => {
+    const t = questWorld();
+    const audits: unknown[] = [];
+    t.w.audit = (ev, fields) => void audits.push([ev, fields]);
+    turnInQuest(t.w, "a", "nhap_the");
+    await new Promise((r) => setTimeout(r, 20)); // cấp bất đồng bộ (SoulStore.update)
+    expect(t.c.soul.wardrobe).toEqual({ owned: ["hat_nhap_the"] });
+    expect(audits).toEqual([
+      ["cosmetic.grant", { name: "a", id: "hat_nhap_the", via: "quest:nhap_the" }],
+    ]);
+    expect(t.wardrobes.at(-1)?.msg.owned).toEqual(["hat_nhap_the"]);
+    expect(t.souls.writes).toBe(1);
+  });
+
+  it("chưa trả (túi đầy / chưa đủ bước) thì KHÔNG cấp; không có móc (test, bench) thì không cấp và không lỗi", async () => {
+    const t = questWorld();
+    t.w.onCosmeticDue = null;
+    turnInQuest(t.w, "a", "nhap_the"); // trả được nhưng không có móc
+    await new Promise((r) => setTimeout(r, 20));
+    expect(t.c.soul.wardrobe).toBeUndefined();
+    const u = questWorld();
+    u.p.x += 500; // đứng xa NPC trả
+    turnInQuest(u.w, "a", "nhap_the");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(u.c.soul.wardrobe).toBeUndefined();
+  });
+
+  it("trả hai lần: lần hai không còn gì để trả nên không cấp lại; cấp tay hai lần cũng chỉ một", async () => {
+    const t = questWorld();
+    turnInQuest(t.w, "a", "nhap_the");
+    turnInQuest(t.w, "a", "nhap_the");
+    await grantFromSource(t.w, t.souls, "a", "quest", "nhap_the");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(t.c.soul.wardrobe).toEqual({ owned: ["hat_nhap_the"] });
+    expect(t.souls.writes).toBeGreaterThanOrEqual(1);
   });
 });

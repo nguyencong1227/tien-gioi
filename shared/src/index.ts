@@ -37,6 +37,7 @@ export * from "./cosmetics";
 export * from "./cosmetic-violations";
 export * from "./look";
 export * from "./look-msg";
+export * from "./monster-art";
 export * from "./tower";
 export * from "./tower-rules";
 export * from "./tower-msg";
