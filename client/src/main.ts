@@ -5,6 +5,7 @@ import {
   DEFAULT_GENDER,
   DEFAULT_MAP_ID,
   LINH_HU_MAP_ID,
+  TOWER_MSG,
   TRAVEL_JOIN_TIMEOUT_MS,
   JOIN_BAD_TOKEN,
   JOIN_NEED_CHARACTER,
@@ -43,6 +44,7 @@ import {
   MOCK_DUNGEON_SAMPLES,
 } from "./dungeon";
 import { isMockDuelEnabled, MOCK_DUEL_SAMPLES } from "./duel";
+import { isMockTowerEnabled, MOCK_TOWER_SAMPLES } from "./tower";
 import { isMockSectEnabled, MOCK_SECT_SAMPLES } from "./sect";
 import {
   isMockSkillsEnabled,
@@ -464,6 +466,7 @@ if (
   typeof window !== "undefined" &&
   (isMockDungeonEnabled() ||
     isMockDungeonFallen() ||
+    isMockTowerEnabled() ||
     isMockDuelEnabled() ||
     isMockSectEnabled() ||
     isMockSkillsEnabled() ||
@@ -899,6 +902,18 @@ async function start(room: Room, mapId: string) {
         ui.death(remSec, dungeonFallenDeathText(remSec, rewardsLeft), dungeonFallenSubText());
       },
     };
+    // Vô Nhai Uyên (T5, `?tower=mock`): bơm `towerState` mẫu đúng đường tin nhắn của cảnh (`room.emit` của phòng giả, như máy chủ thật gửi); `raw` cho script kiểm thử tin hỏng
+    const mockTowerEmit = (msg: unknown) => {
+      const r = room as unknown as { emit?: (type: string, m: unknown) => void };
+      if (typeof r.emit === "function") r.emit(TOWER_MSG.state, msg);
+      else ui.onTowerState(msg);
+    };
+    (window as any).__mockTower = {
+      show: (name: keyof typeof MOCK_TOWER_SAMPLES = "fighting") =>
+        mockTowerEmit(MOCK_TOWER_SAMPLES[name]()),
+      raw: mockTowerEmit,
+    };
+    if (isMockTowerEnabled()) (window as any).__mockTower.show("fighting");
     (window as any).__mockDuel = {
       showInvite: (from = "Ngô Tử Khiêm") => ui.onDuelInvited(MOCK_DUEL_SAMPLES.invited(from)),
       showCountdown: (opponent = "Ngô Tử Khiêm") =>
