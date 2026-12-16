@@ -123,8 +123,7 @@ export class LookPreviewCore {
   setAnim(anim: PreviewAnim): void {
     if (anim !== this.anim) {
       this.anim = anim;
-      this.since = this.o.now();
-      this.lastDrawn = "";
+      this.since = this.o.now(); // `anim` nằm trong chữ ký vẽ nên đổi hoạt ảnh tự vẽ lại
     }
   }
 
@@ -165,7 +164,7 @@ export class LookPreviewCore {
     const frame = this.o.reducedMotion?.()
       ? 0
       : frameAt(now, this.since, n, PREVIEW_FPS[this.anim]);
-    const sig = `${anim}|${frame}`; // đổi ngoại hình / hướng / hoạt ảnh đã tự xoá `lastDrawn` ở các hàm set*
+    const sig = `${anim}|${frame}`; // đổi ngoại hình / hướng đã tự xoá `lastDrawn` ở `setLook` / `setDir`
     this.setStatus("ready");
     if (sig === this.lastDrawn) return;
     const img = composeFrame(a.anchors, a.images, a.palettes, this.dir, anim, frame);

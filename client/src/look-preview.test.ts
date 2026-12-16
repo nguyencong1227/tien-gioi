@@ -269,16 +269,17 @@ describe("LookPreviewCore", () => {
     expect(PREVIEW_FPS.walk).toBeGreaterThan(PREVIEW_FPS.idle);
   });
 
-  it("giảm chuyển động: giữ khung 0, không chạy hoạt ảnh theo thời gian", () => {
+  it("giảm chuyển động: giữ khung 0, không chạy hoạt ảnh theo thời gian (300 ms thường đã sang khung 1)", () => {
     const h = harness({ reduced: true });
     h.core.setLook("nam", LOOK);
     h.src.ready = true;
     h.core.tick();
-    h.advance(5000);
+    h.advance(300);
     h.core.tick();
-    h.advance(5000);
+    h.advance(700); // 1000 ms: 4 khung / giây = đúng hai vòng (khung 0 lại), nên cần mốc lẻ ở trên mới phân biệt được
     h.core.tick();
     expect(h.draws).toHaveLength(1);
+    expect(srcCol(h.draws.at(-1)!)).toBe(0);
   });
 
   it("xoay hướng / đổi hoạt ảnh vẽ lại ngay; đặt lại cùng giá trị thì không", () => {
