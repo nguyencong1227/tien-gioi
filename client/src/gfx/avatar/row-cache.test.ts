@@ -3,7 +3,8 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
-import { parseAnchors } from "./anchors";
+import type { AvatarState } from "@tien-gioi/shared";
+import { parseAnchors, type BakedDir } from "./anchors";
 import type { LayerImages, LayerPalettes, RawImage } from "./compose";
 import { dyePaletteOf } from "./palettes";
 import { RowAtlas, type RowSlot } from "./row-atlas";
@@ -116,7 +117,7 @@ function readRow(h: ReturnType<typeof harness>, slot: RowSlot): RawImage {
     );
   return out;
 }
-const want = (look: string, state = "walk" as const, dir = "right" as const) => ({
+const want = (look: string, state: AvatarState = "walk", dir: BakedDir | null = "right") => ({
   lookKey: look,
   state,
   dir,
