@@ -497,6 +497,11 @@
       "mapId": "uy_van",
       "files": [
         {
+          "path": "map-uy_van/scenery.json",
+          "bytes": 11718,
+          "sha256": "4fd0412acfd9bdf741ff6e65fb0278ada0ccbcbeed98a634544583933dc194e7"
+        },
+        {
           "path": "map-uy_van/tileset_world.png",
           "bytes": 19458,
           "sha256": "44d95fd925cbc07425dafdbc5a36690b23f8de6c17e5e715ba35ffb7f6b8e898"
@@ -507,7 +512,7 @@
           "sha256": "6d5b9e434855e6ee1c23eea0384638fe33c3023a5f2e1d9f40cd2430233c0eed"
         }
       ],
-      "bytes": 147766
+      "bytes": 159484
     }
   ]
 }
