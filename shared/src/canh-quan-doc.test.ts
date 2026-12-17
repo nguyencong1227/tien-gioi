@@ -282,6 +282,11 @@ function checkCommon(
       );
     if (parts.includes("trong_tran") && parts.includes("ngoai_tran"))
       errors.push(`${where}: Mọc ở không ghép trong_tran với ngoai_tran`);
+    // lòng trấn toàn T.Stone (shared/src/map.ts): `trong_tran` + loại ô (co / co_cao / dat / cat / nuoc) không bao giờ khớp ô nào; muốn mọi ô trong trấn thì `moi_noi, trong_tran`
+    if (parts.includes("trong_tran") && parts.some((p) => tileKinds.includes(p)))
+      errors.push(
+        `${where}: Mọc ở không ghép trong_tran với loại ô (lòng trấn toàn đá lát): dùng moi_noi, trong_tran`,
+      );
   }
   if (r["Chân"] !== undefined) oneOf(errors, where, "Chân", r["Chân"], CHAN);
   if (r["Chặn"] !== undefined) oneOf(errors, where, "Chặn", r["Chặn"], CHAN_BLOCK);
@@ -616,6 +621,12 @@ describe("khung danh mục cảnh quan: hàm kiểm", () => {
     expect(loi((s) => (s.cay[0][8] = "moi_noi, nuoc"))).toMatch(/không ghép moi_noi/);
     expect(loi((s) => (s.cay[0][8] = "trong_tran, ngoai_tran"))).toMatch(
       /không ghép trong_tran với ngoai_tran/,
+    );
+    expect(loi((s) => (s.cay[0][8] = "co, trong_tran"))).toMatch(
+      /không ghép trong_tran với loại ô/,
+    );
+    expect(loi((s) => (s.cay[0][8] = "trong_tran, nuoc"))).toMatch(
+      /không ghép trong_tran với loại ô/,
     );
     expect(loi((s) => (s.cay[0][8] = "moi_noi, trong_tran"))).not.toMatch(/không ghép/); // hợp lệ: mọi ô đi được trong lòng trấn
     expect(loi((s) => (s.cay[0][8] = "co, co_cao, ven_nuoc"))).not.toMatch(/không ghép/);
