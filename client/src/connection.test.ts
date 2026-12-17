@@ -465,6 +465,37 @@ describe("connection helper (joinWithRedirect)", () => {
     for (const call of joinOrCreate.mock.calls) expect(call[1].gender).toBe("nu");
   });
 
+  it("ngoại hình khởi tạo (#2000) đi trong JoinOptions.look, kể cả ở lần thử lại sau JOIN_WRONG_MAP; không khai thì KHÔNG có trường look", async () => {
+    const storage = new MemoryStorage();
+    const fakeRoom = { sessionId: "s11" };
+    const joinOrCreate = vi
+      .fn()
+      .mockRejectedValueOnce({ code: JOIN_WRONG_MAP, message: wrongMapMessage(HAC_PHONG_ID) })
+      .mockResolvedValueOnce(fakeRoom);
+    const client: JoinClient<typeof fakeRoom> = { joinOrCreate };
+
+    await joinWithRedirect({
+      client,
+      storage,
+      name: "NuHiep",
+      secret: "sec123",
+      gender: "nu",
+      look: "0.2.0.3.0.0.0.0.0.0.0.0.0.0",
+    });
+    expect(joinOrCreate).toHaveBeenCalledTimes(2);
+    for (const call of joinOrCreate.mock.calls)
+      expect(call[1].look).toBe("0.2.0.3.0.0.0.0.0.0.0.0.0.0");
+
+    const plain = vi.fn().mockResolvedValue({ sessionId: "s12" });
+    await joinWithRedirect({
+      client: { joinOrCreate: plain } as JoinClient<{ sessionId: string }>,
+      storage,
+      name: "TieuPham",
+      secret: "sec123",
+    });
+    expect("look" in plain.mock.calls[0][1]).toBe(false);
+  });
+
   it("không khai giới tính thì KHÔNG có trường gender trong JoinOptions (lần qua cổng / nối lại: hồ sơ đã có)", async () => {
     const storage = new MemoryStorage();
     const joinOrCreate = vi.fn().mockResolvedValue({ sessionId: "s10" });

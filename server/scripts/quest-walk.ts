@@ -255,7 +255,7 @@ export const FLEE_CLEAR_RADIUS = 380;
 const FLEE_PROBE_PX = 56;
 
 /** Đếm bộ đếm của dòng nối rút lui vào vòng săn (như `botKitStats`): lần vào chế độ rút và số khung đã chạy. */
-export const botFleeStats = { entered: 0, frames: 0 };
+export const botFleeStats = { entered: 0, frames: 0, castsWhileFleeing: 0 };
 
 /** Quái có đáng để bỏ chạy không: chỉ loài biết gây hấn (`aggro > 0`); quái hiền (thỏ...) hoặc loài lạ thì không. */
 export function isFleeThreat(kind: string): boolean {
@@ -1610,6 +1610,7 @@ export async function walkSingleQuest(
         if (!k) return;
         room!.send(SKILL_MSG.cast, { slot: k.slot, angle });
         botKitStats.casts++;
+        if (fleeing) botFleeStats.castsWhileFleeing++; // test canh `rút lui khi nguy`: đang rút thì KHÔNG được bấm chiêu
         botKitStats.sites[site]++;
         kitReadyAt.set(k.slot, t + k.cooldownMs + 100);
       };
@@ -1750,8 +1751,8 @@ export async function walkSingleQuest(
               mapObj.circleBlocked(px, py, PLAYER_RADIUS),
             );
             if (ang !== null) {
+              botFleeStats.frames++; // TĂNG TRƯỚC khi gửi: test bọc `room.send` thấy `frames` vừa tăng thì biết input này là input RÚT và ghi hướng thật sự gửi đi
               room!.send("input", { seq: ++seq, dx: Math.cos(ang), dy: Math.sin(ang) });
-              botFleeStats.frames++;
               await new Promise((res) => setTimeout(res, 50));
               continue;
             }

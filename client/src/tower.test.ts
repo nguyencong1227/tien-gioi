@@ -43,6 +43,7 @@ function msg(over: Partial<TowerStateMsg> = {}): TowerStateMsg {
     runFloors: 3,
     best: 12,
     rewarded: false,
+    rewardsLeft: 7,
     canNext: false,
     members: [
       { name: "Lâm", alive: true },
@@ -87,7 +88,14 @@ describe("readTowerState (bộ đọc không tin)", () => {
   });
 
   it("trường số thiếu / không hữu hạn / sai kiểu bỏ cả tin", () => {
-    for (const k of ["goalLeft", "goalTotal", "deadlineInMs", "runFloors", "best"] as const) {
+    for (const k of [
+      "goalLeft",
+      "goalTotal",
+      "deadlineInMs",
+      "runFloors",
+      "best",
+      "rewardsLeft",
+    ] as const) {
       for (const v of [undefined, null, "3", Number.NaN, Infinity, -Infinity, {}])
         expect(readTowerState({ ...msg(), [k]: v })).toBeUndefined();
     }
@@ -101,12 +109,14 @@ describe("readTowerState (bộ đọc không tin)", () => {
       deadlineInMs: 9e9,
       runFloors: 99,
       best: 99,
+      rewardsLeft: 99,
     });
     expect(r?.goalTotal).toBe(TOWER_MAX_MONSTERS);
     expect(r?.goalLeft).toBe(TOWER_MAX_MONSTERS);
     expect(r?.deadlineInMs).toBe(TOWER_DEADLINE_MAX_MS);
     expect(r?.runFloors).toBe(TOWER_FLOORS_PER_RUN);
     expect(r?.best).toBe(TOWER_FLOORS);
+    expect(r?.rewardsLeft).toBe(TOWER_DAILY_FLOORS);
     const low = readTowerState({
       ...msg(),
       goalLeft: -4,
@@ -114,6 +124,7 @@ describe("readTowerState (bộ đọc không tin)", () => {
       deadlineInMs: -50,
       runFloors: -2,
       best: -3,
+      rewardsLeft: -1,
     });
     expect(low).toMatchObject({
       goalLeft: 0,
@@ -121,6 +132,7 @@ describe("readTowerState (bộ đọc không tin)", () => {
       deadlineInMs: 0,
       runFloors: 0,
       best: 0,
+      rewardsLeft: 0,
     });
     const frac = readTowerState({ ...msg(), goalLeft: 2.9, goalTotal: 5.9, deadlineInMs: 1234.9 });
     expect(frac).toMatchObject({ goalLeft: 2, goalTotal: 5, deadlineInMs: 1234 });
@@ -228,7 +240,7 @@ describe("towerHudView", () => {
     expect(v.timerText).toBe("03:20");
     expect(v.runText).toBe(`Lần mở này: 3 / ${TOWER_FLOORS_PER_RUN} tầng`);
     expect(v.bestText).toBe("Kỷ lục: tầng 12");
-    expect(v.rewardText).toBe("");
+    expect(v.rewardText).toBe(`Hôm nay còn 7 / ${TOWER_DAILY_FLOORS} tầng có thưởng.`);
     expect(v.showNext).toBe(false);
     expect(v.showLeave).toBe(true);
     expect(v.phase.tone).toBe("warn");
@@ -299,13 +311,40 @@ describe("towerHudView", () => {
     expect(v.phase.tone).toBe("bad");
   });
 
-  it("dòng thưởng chỉ ở pha cleared: có thưởng / không thưởng", () => {
-    expect(towerHudView(msg({ phase: "cleared", rewarded: true })).rewardText).toMatch(/Đã nhận/);
-    expect(towerHudView(msg({ phase: "cleared", rewarded: false })).rewardText).toMatch(
-      /không tính thưởng/,
+  it("dòng thưởng theo pha: đang đánh / thua nêu số tầng còn tính thưởng hôm nay", () => {
+    for (const phase of ["fighting", "failed"] as const) {
+      expect(towerHudView(msg({ phase, rewardsLeft: 7 })).rewardText).toBe(
+        `Hôm nay còn 7 / ${TOWER_DAILY_FLOORS} tầng có thưởng.`,
+      );
+      expect(towerHudView(msg({ phase, rewardsLeft: 0 })).rewardText).toBe(
+        `Hôm nay còn 0 / ${TOWER_DAILY_FLOORS} tầng có thưởng.`,
+      );
+      // cờ rewarded ở pha khác `cleared` không đổi chữ
+      expect(towerHudView(msg({ phase, rewarded: true, rewardsLeft: 7 })).rewardText).toContain(
+        "còn 7",
+      );
+    }
+  });
+
+  it("qua tầng: đã nhận thưởng nêu số còn lại; không thưởng thì nói ĐÚNG lý do (hết lượt ngày khác chưa mở tầng / chưa ra đòn)", () => {
+    expect(towerHudView(msg({ phase: "cleared", rewarded: true, rewardsLeft: 6 })).rewardText).toBe(
+      `Đã nhận thưởng · hôm nay còn 6 / ${TOWER_DAILY_FLOORS}.`,
     );
-    expect(towerHudView(msg({ phase: "fighting", rewarded: true })).rewardText).toBe("");
-    expect(towerHudView(msg({ phase: "failed", rewarded: true })).rewardText).toBe("");
+    const noLeft = towerHudView(
+      msg({ phase: "cleared", rewarded: false, rewardsLeft: 0 }),
+    ).rewardText;
+    expect(noLeft).toBe(`Hôm nay đã đủ ${TOWER_DAILY_FLOORS} tầng tính thưởng.`);
+    const other = towerHudView(
+      msg({ phase: "cleared", rewarded: false, rewardsLeft: 4 }),
+    ).rewardText;
+    expect(other).toBe("Không có thưởng: chưa mở tới tầng này hoặc chưa ra đòn.");
+    expect(other).not.toContain("hôm nay"); // còn lượt ngày: KHÔNG đổ cho "hết lượt"
+    expect(noLeft).not.toContain("chưa ra đòn"); // hết lượt: KHÔNG đổ cho "chưa ra đòn"
+  });
+
+  it("mẫu ?tower=mock: lượt ngày khớp (đang đánh còn 7, vừa nhận thưởng còn 6)", () => {
+    expect(towerHudView(MOCK_TOWER_SAMPLES.fighting()).rewardText).toContain("còn 7");
+    expect(towerHudView(MOCK_TOWER_SAMPLES.cleared()).rewardText).toContain("còn 6");
   });
 
   it("chưa thắng tầng nào (best = 0) thì không hiện kỷ lục", () => {
@@ -335,13 +374,16 @@ describe("towerHudView", () => {
 });
 
 describe("towerExtraLines", () => {
-  it("giữa trận: lần mở + kỷ lục (không có dòng thưởng); bỏ dòng rỗng", () => {
+  it("giữa trận: lần mở + kỷ lục + lượt thưởng còn lại của ngày; bỏ dòng rỗng (chưa có kỷ lục)", () => {
+    const reward = `Hôm nay còn 7 / ${TOWER_DAILY_FLOORS} tầng có thưởng.`;
     expect(towerExtraLines(towerHudView(msg()))).toEqual([
       `Lần mở này: 3 / ${TOWER_FLOORS_PER_RUN} tầng`,
       "Kỷ lục: tầng 12",
+      reward,
     ]);
     expect(towerExtraLines(towerHudView(msg({ best: 0 })))).toEqual([
       `Lần mở này: 3 / ${TOWER_FLOORS_PER_RUN} tầng`,
+      reward,
     ]);
   });
 

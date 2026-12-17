@@ -3,8 +3,8 @@
 // Hợp đồng ở `shared/src/tower-msg.ts` (`TowerStateMsg`, `TOWER_MSG`). Client KHÔNG tin tin máy chủ: `readTowerState` kẹp / kiểm từng trường (máy chủ cũ hoặc build lệch hợp đồng thiếu
 // trường, số lạ, chuỗi quá dài, khoá `constructor`...) và trả `undefined` cho tin hỏng để HUD giữ nguyên bản trước, không vẽ rác. Mọi chuỗi từ máy chủ chỉ được đưa vào DOM bằng `textContent`.
 import {
-  TOWER_ELEMENTS,
   TOWER_DAILY_FLOORS,
+  TOWER_ELEMENTS,
   TOWER_FLOORS,
   TOWER_FLOORS_PER_RUN,
   TOWER_FLOOR_NAMES,
@@ -50,7 +50,7 @@ const PHASES: readonly TowerPhase[] = ["fighting", "cleared", "failed"];
 
 /**
  * Bộ đọc KHÔNG TIN cho `towerState`. Trường định danh (`floor`, `element`, `kind`, `phase`, `goalRole`) sai thì bỏ cả tin (`undefined`); trường số bị kẹp về khoảng hợp lệ
- * (`goalLeft` <= `goalTotal` <= `TOWER_MAX_MONSTERS`, `deadlineInMs` 0..`TOWER_DEADLINE_MAX_MS`, `runFloors` 0..`TOWER_FLOORS_PER_RUN`, `best` 0..`TOWER_FLOORS`); cờ chỉ đúng khi
+ * (`goalLeft` <= `goalTotal` <= `TOWER_MAX_MONSTERS`, `deadlineInMs` 0..`TOWER_DEADLINE_MAX_MS`, `runFloors` 0..`TOWER_FLOORS_PER_RUN`, `best` 0..`TOWER_FLOORS`, `rewardsLeft` 0..`TOWER_DAILY_FLOORS`); cờ chỉ đúng khi
  * đúng là `true`; tên tầng thiếu / sai thì lấy từ bảng `TOWER_FLOOR_NAMES` của build này; danh sách đội cắt còn `TOWER_PARTY_MAX` người, bỏ mục hỏng.
  */
 export function readTowerState(raw: unknown): TowerStateMsg | undefined {
@@ -66,12 +66,14 @@ export function readTowerState(raw: unknown): TowerStateMsg | undefined {
   const deadlineInMs = clampInt(field(raw, "deadlineInMs"), 0, TOWER_DEADLINE_MAX_MS);
   const runFloors = clampInt(field(raw, "runFloors"), 0, TOWER_FLOORS_PER_RUN);
   const best = clampInt(field(raw, "best"), 0, TOWER_FLOORS);
+  const rewardsLeft = clampInt(field(raw, "rewardsLeft"), 0, TOWER_DAILY_FLOORS);
   if (
     goalTotal === undefined ||
     goalLeftRaw === undefined ||
     deadlineInMs === undefined ||
     runFloors === undefined ||
-    best === undefined
+    best === undefined ||
+    rewardsLeft === undefined
   )
     return undefined;
   const rawName = field(raw, "name");
@@ -105,6 +107,7 @@ export function readTowerState(raw: unknown): TowerStateMsg | undefined {
     runFloors,
     best,
     rewarded: field(raw, "rewarded") === true,
+    rewardsLeft,
     canNext: field(raw, "canNext") === true,
     members,
   };
@@ -162,13 +165,25 @@ export interface TowerHudView {
   runText: string;
   /** "Kỷ lục: tầng 12" (rỗng khi chưa thắng tầng nào) */
   bestText: string;
-  /** Dòng báo thưởng (chỉ pha `cleared`; rỗng ở pha khác) */
+  /**
+   * Dòng thưởng / lượt ngày (luôn có; dùng `rewardsLeft` của máy chủ): đang đánh hoặc thua = "Hôm nay còn N / 10 tầng có thưởng"; qua tầng = đã nhận thưởng (kèm số còn lại), hoặc LÝ DO không có:
+   * hôm nay đã đủ 10 tầng tính thưởng (`rewardsLeft = 0`), còn lượt mà vẫn không thưởng = chưa mở tới tầng này hoặc chưa ra đòn (máy chủ không ghi / không thưởng cho họ).
+   */
   rewardText: string;
   /** Nút "Lên tầng kế": chỉ đội trưởng, lúc `cleared`, máy chủ cho phép */
   showNext: boolean;
   /** Nút "Rời": mọi lúc trừ khi sắp bị đưa ra */
   showLeave: boolean;
   members: TowerMemberView[];
+}
+
+/** Dòng thưởng / lượt ngày theo pha và `rewardsLeft` của CHÍNH người nhận (xem `TowerHudView.rewardText`). */
+function rewardLine(msg: TowerStateMsg): string {
+  const left = `${msg.rewardsLeft} / ${TOWER_DAILY_FLOORS}`;
+  if (msg.phase !== "cleared") return `Hôm nay còn ${left} tầng có thưởng.`;
+  if (msg.rewarded) return `Đã nhận thưởng · hôm nay còn ${left}.`;
+  if (msg.rewardsLeft <= 0) return `Hôm nay đã đủ ${TOWER_DAILY_FLOORS} tầng tính thưởng.`;
+  return "Không có thưởng: chưa mở tới tầng này hoặc chưa ra đòn.";
 }
 
 /** Dựng mô hình hiển thị từ một `towerState` ĐÃ qua `readTowerState` (hoặc bản dựng tay đúng kiểu). */
@@ -190,11 +205,7 @@ export function towerHudView(msg: TowerStateMsg): TowerHudView {
     timerText: formatDungeonCountdown(msg.deadlineInMs),
     runText: `Lần mở này: ${msg.runFloors} / ${TOWER_FLOORS_PER_RUN} tầng`,
     bestText: msg.best > 0 ? `Kỷ lục: tầng ${msg.best}` : "",
-    rewardText: cleared
-      ? msg.rewarded
-        ? "Đã nhận thưởng tầng này."
-        : "Tầng này không tính thưởng (hết lượt hôm nay hoặc chưa ra đòn)."
-      : "",
+    rewardText: rewardLine(msg),
     showNext: cleared && msg.canNext,
     showLeave: msg.phase !== "failed",
     members: msg.members.map((m) => ({
@@ -268,6 +279,7 @@ export const MOCK_TOWER_SAMPLES = {
       runFloors: 3,
       best: 12,
       rewarded: false,
+      rewardsLeft: 7, // hôm nay còn 7 / 10 tầng có thưởng
       canNext: false,
       members: [
         { name: "Tô Vân Hạc", alive: true },
@@ -284,6 +296,7 @@ export const MOCK_TOWER_SAMPLES = {
       goalLeft: 0,
       deadlineInMs: 27_000,
       rewarded: true,
+      rewardsLeft: 6, // vừa nhận thưởng tầng này: còn 6 / 10
       canNext: true,
     };
   },
@@ -292,3 +305,15 @@ export const MOCK_TOWER_SAMPLES = {
     return { ...MOCK_TOWER_SAMPLES.fighting(), phase: "failed", deadlineInMs: 3_000 };
   },
 } as const;
+
+/**
+ * Tầng cao nhất đã thắng đọc từ tin `soul` (`SoulView.tower`, KHÔNG TIN): số nguyên kẹp 0..`TOWER_FLOORS`; thiếu / sai kiểu / không hữu hạn / khoá thừa kế = 0 (chưa thắng tầng nào,
+ * máy chủ bỏ trống khoá khi `best = 0`).
+ */
+export function readTowerBest(raw: unknown): number {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw) || !hasOwn(raw, "tower"))
+    return 0;
+  const v = (raw as Record<string, unknown>).tower;
+  if (typeof v !== "number" || !Number.isFinite(v)) return 0;
+  return Math.max(0, Math.min(TOWER_FLOORS, Math.floor(v)));
+}

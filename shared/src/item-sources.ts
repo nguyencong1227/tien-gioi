@@ -17,6 +17,7 @@ import { SHOPS } from "./currency";
 import { SECT_QUESTS, SECT_SHOP } from "./sect-depth";
 import { OWNER_GEAR_ITEMS } from "./owner-gear";
 import { FINAL_CHOICE_DEFS } from "./final-choice";
+import { TOWER_REWARD } from "./tower";
 
 export type Source =
   | "drop"
@@ -25,6 +26,7 @@ export type Source =
   | "quest"
   | "trade"
   | "dungeon"
+  | "tower"
   | "sect_shop"
   | "sect_quest"
   | "final_choice";
@@ -47,6 +49,7 @@ export interface AuditTables {
     get: { itemId: string };
   }>;
   dungeons: ReadonlyArray<{ reward?: { items: ReadonlyArray<{ itemId: string }> } }>;
+  towerRewards: ReadonlyArray<{ items: ReadonlyArray<{ itemId: string }> }>;
   sectShop: ReadonlyArray<{ itemId: string }>;
   /** Vật phẩm KỶ NIỆM do máy chủ trao khi chọn lựa chọn cuối (`FinalChoiceDef.keepsakeId`, #1703 lát 10-E): có nguồn riêng, và không bị coi là "nguyên liệu chết" (chỉ để lưu niệm). */
   keepsakes: readonly string[];
@@ -68,6 +71,9 @@ const REAL_TABLES: AuditTables = {
   quests: QUESTS,
   trades: TRADES,
   dungeons: DUNGEONS,
+  towerRewards: Object.values(TOWER_REWARD).flatMap((band) =>
+    Object.values(band).map((r) => ({ items: r.items })),
+  ),
   sectShop: SECT_SHOP,
   sectQuests: SECT_QUESTS,
   keepsakes: Object.values(FINAL_CHOICE_DEFS).map((d) => d.keepsakeId),
@@ -97,6 +103,8 @@ export function sourcesOf(itemId: string, tables: Partial<AuditTables> = {}): So
   if (T.trades.some((t) => t.get.itemId === itemId)) out.push("trade");
   // 6. Phần thưởng bí cảnh (DUNGEONS[].reward.items)
   if (T.dungeons.some((d) => d.reward?.items.some((r) => r.itemId === itemId))) out.push("dungeon");
+  // thưởng tháp: xong tầng Vô Nhai Uyên (`TOWER_REWARD[band][role].items`)
+  if (T.towerRewards.some((r) => r.items.some((it) => it.itemId === itemId))) out.push("tower");
   // 7. Mua ở cửa hàng tông môn (SECT_SHOP): món chỉ có ở đây sẽ KHÔNG bị báo mồ côi khi D thay bảng thật (M8.7)
   if (T.sectShop.some((e) => e.itemId === itemId)) out.push("sect_shop");
   // 8. Thưởng nhiệm vụ tông (SECT_QUESTS[].byTier[*].rewards.items)
@@ -212,6 +220,7 @@ export function itemSourceViolations(input: ItemSourceInput = {}): string[] {
   }
   for (const d of T.dungeons)
     for (const r of d.reward?.items ?? []) ref("DUNGEON reward", r.itemId);
+  for (const r of T.towerRewards) for (const it of r.items) ref("TOWER reward", it.itemId);
   for (const e of T.sectShop) ref("SECT_SHOP", e.itemId);
   for (const id of T.keepsakes) ref("FINAL_CHOICE keepsake", id);
   for (const t of T.sectQuests)

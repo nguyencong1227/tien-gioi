@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
-import { AVATAR_FRAME, type Gender } from "@tien-gioi/shared";
+import { AVATAR_FRAME, defaultLook, type Gender } from "@tien-gioi/shared";
 import type { RawImage } from "./compose";
 import type { AvatarControllerScene, AvatarUser } from "./avatar-controller";
 import {
@@ -12,6 +12,8 @@ import {
   AvatarSystem,
   type AvatarPlayerView,
 } from "./avatar-system";
+import { readPerfExtras } from "../perf-overlay";
+import { AvatarLayerStore } from "./layer-store";
 import { AVATAR_ART_L0 } from "./look-assets";
 import type { PageTexture } from "./row-surface";
 
@@ -93,6 +95,40 @@ const ticks = (sys: AvatarSystem, from: number, n = 4) => {
 };
 
 describe("AvatarSystem", () => {
+  it("kho ảnh TIÊM VÀO (dùng chung với màn tạo nhân vật) được dùng đúng: cùng đối tượng, không dựng kho riêng, không tải lại khi kho đã nạp", async () => {
+    const urls: string[] = [];
+    const shared = new AvatarLayerStore({
+      manifest: AVATAR_ART_L0,
+      baseUrl: "/assets/avatar/",
+      fetchJson: async (url) => {
+        urls.push(url);
+        return JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8"));
+      },
+      decode: async (url) => {
+        urls.push(url);
+        return decodePNG(fs.readFileSync(dir + url.slice(url.lastIndexOf("/") + 1)));
+      },
+    });
+    // màn tạo nhân vật nạp trước
+    const spec = {
+      gender: "nam" as Gender,
+      look: defaultLook("nam"),
+      defaults: { main: 0xc9d6e6, sub: 0x2f5fa8 },
+    };
+    const key = shared.register(spec);
+    await flush();
+    const loaded = urls.length;
+    expect(loaded).toBeGreaterThan(0);
+    expect(shared.assets(key)).not.toBeNull();
+    // vào game: hệ ngoại hình dùng ĐÚNG kho đó; hỏi cùng ngoại hình thì KHÔNG tải lại tệp nào
+    const f = fakeScene();
+    const sys = new AvatarSystem({ scene: f.scene, tier: "mid", store: shared });
+    expect(sys.store).toBe(shared);
+    expect(sys.lookKeyFor(view("nam"))).toBe(key);
+    await flush();
+    expect(urls).toHaveLength(loaded);
+  });
+
   it("bậc chất lượng: số trang 2 / 4 / 8 / 16 tăng dần, ngân sách ghép không giảm; trang nhỏ hơn 1 MB cỡ 1024x1024", () => {
     const t = (["low", "mid", "high", "ultra"] as const).map((k) => AVATAR_TIER_BUDGET[k]);
     expect(t.map((x) => x.maxPages)).toEqual([2, 4, 8, 16]);
@@ -220,5 +256,43 @@ describe("AvatarSystem", () => {
     expect(pages.size).toBeGreaterThan(0);
     sys.destroy();
     expect(pages.size).toBe(0);
+  });
+
+  it("lớp phủ ?perf=1: dòng `av` đăng ký lúc dựng, đọc số đo của controller, gỡ khi destroy (dựng lại cảnh không để dòng cũ)", async () => {
+    const { sys } = make("low");
+    const line = () => readPerfExtras().find(([k]) => k === "av")?.[1];
+    expect(line()).toBe("hàng 0 chờ 0 trang 0/2 tải 0 ghép 0 (0 ms)");
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    await flush();
+    sys.frame(user, key, "idle", "down", false, 0);
+    expect(line()).toMatch(/^hàng 0 chờ 1 trang 0\/2 tải 0 ghép 0 /); // đã xin, chưa ghép
+    ticks(sys, 0);
+    expect(line()).toMatch(/^hàng 1 chờ 0 trang 1\/2 tải 1 ghép 1 \(/);
+    sys.destroy();
+    expect(line()).toBeUndefined();
+    // dựng hệ mới: dòng mới, số đếm mới; hệ cũ đã destroy KHÔNG gỡ nhầm dòng của hệ mới
+    const second = make("low");
+    expect(line()).toBe("hàng 0 chờ 0 trang 0/2 tải 0 ghép 0 (0 ms)");
+    sys.destroy();
+    expect(line()).toBeDefined();
+    second.sys.destroy();
+    expect(line()).toBeUndefined();
+  });
+
+  it("keep CHỈ khi controller còn giữ hàng đang hiện: người chưa từng được trả hoạt ảnh (hoặc đã bị thả) mà cảnh báo `shown` thì rơi về bản dựng sẵn, không giữ hoạt ảnh có thể đã bị gỡ (#2134)", async () => {
+    const { sys } = make();
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    await flush();
+    // cảnh tin là đang hiện (shown = true) nhưng controller không giữ hàng nào của người này: KHÔNG được `keep`
+    expect(sys.frame(user, key, "idle", "down", true, 0).step).toBe("fallback");
+    ticks(sys, 0);
+    expect(sys.frame(user, key, "idle", "down", false, 200).step).toBe("use"); // lấy hàng thật
+    expect(user.shown).toBeDefined();
+    // đổi sang hàng chưa ghép: giữ hàng cũ -> keep
+    expect(sys.frame(user, key, "walk", "right", true, 210).step).toBe("keep");
+    // chờ quá hạn: controller thả hàng cũ -> phải về bản dựng sẵn
+    expect(sys.frame(user, key, "walk", "right", true, 210 + 5000).step).toBe("fallback");
   });
 });

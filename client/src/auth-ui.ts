@@ -19,6 +19,8 @@ import {
   usernameReasonMessage,
 } from "./auth";
 import { genderPickHtml, readPendingGender, writePendingGender } from "./gender-pick";
+import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
+import { mountLookPick } from "./look-pick-ui";
 import { browserPreviewDeps, fillGenderPreviews } from "./gender-preview";
 import { xianxiaMaleEnabled } from "./gfx/body-pack";
 import { setGdIcon, setGdText, type GdTextTarget } from "./gd-icon";
@@ -253,6 +255,11 @@ function initGenderPicks(): void {
   document.querySelectorAll<HTMLElement>("[data-gender-pick]").forEach((el) => {
     el.insertAdjacentHTML("beforeend", genderPickHtml(el.dataset.genderPick ?? "gender", saved));
   });
+  // Ngoại hình theo lớp (#2000): CHỈ khi bật cờ `?avatar=lop` mới dựng bảng chọn + xem trước (cờ tắt: màn không đổi gì)
+  if (avatarLayersOn())
+    document
+      .querySelectorAll<HTMLElement>("[data-gender-pick]")
+      .forEach((el) => mountLookPick(el, el.dataset.genderPick ?? "gender"));
   // Ảnh xem trước (nit A ở #1786): tải nền, lỗi / thiếu gói thì ô giữ chữ Nam / Nữ (hàm không ném lỗi)
   void fillGenderPreviews(
     [...document.querySelectorAll<HTMLElement>(".gender-preview")],

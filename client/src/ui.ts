@@ -95,6 +95,7 @@ import {
   type AmbushFleeMsg,
   type AmbushSeenMsg,
   type FinalChoiceId,
+  type TowerEnterMsg,
 } from "@tien-gioi/shared";
 import {
   arenaHudView,
@@ -139,6 +140,7 @@ import {
 } from "./world-boss-view";
 import {
   TOWER_LEAVE_CONFIRM_TEXT,
+  readTowerBest,
   TOWER_LEAVE_LABEL,
   readTowerState,
   towerExtraLines,
@@ -264,6 +266,7 @@ import {
   type SkillsPanelModel,
 } from "./skills-panel";
 import type { MasteryView } from "./skill-mastery";
+import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { optionTag, skipHintText, skipTitleText, tapVerb } from "./dialog-opt";
@@ -395,6 +398,14 @@ export interface UiCallbacks {
   /** Vô Nhai Uyên (T5): đội trưởng chọn Lên tầng kế / rời tháp (nút trên khung HUD dùng chung với bí cảnh) */
   onTowerNext?: () => void;
   onTowerLeave?: () => void;
+  /** Hộp chọn tầng ở Thủ Môn (T5 lát 3): gửi `towerEnter` (tin đã qua `parseTowerEnter`, tầng đã kiểm theo tầng cao nhất ở client; máy chủ kiểm lại theo hồ sơ thật) */
+  onTowerEnter?: (msg: TowerEnterMsg) => void;
+  /** Bảng Ngoại trang (#2000 lát 3b, chỉ khi `?avatar=lop`): gửi `lookSet { look }` (nội dung đã qua `lookSetPayload`; máy chủ làm sạch lại theo luật `wear`) */
+  onLookSet?: (msg: { look: string }) => void;
+  /** Hộp thoại Thợ Tóc (#2000 L5 phần 3): gửi `lookSalon { npcId, look }` (nội dung đã qua `salonPayload`; máy chủ làm sạch lại theo luật `salon`, kiểm tầm NPC, thu phí) */
+  onLookSalon?: (msg: { npcId: string; look: string }) => void;
+  /** Ngoại hình công khai của chính mình (`Player.look` / `Player.gender`), `undefined` khi chưa có người chơi */
+  getMyAppearance?: () => { look: unknown; gender: unknown } | undefined;
   onDuelChallenge?: (name: string) => void;
   onDuelAccept?: (from: string) => void;
   onDuelDecline?: (from: string) => void;
@@ -2819,6 +2830,17 @@ function renderForgeModalImpl() {
 // ---------- Giao diện Cửa hàng Lão Dược Sư (#100) ----------
 
 let shopModalOpen = false;
+// Hộp chọn tầng Vô Nhai Uyên (T5 lát 3, NẠP LƯỜI: phần vẽ ở `panels/tower-gate.ts`): cờ ý định mở, NPC đang mở, tầng cao nhất đã thắng (từ tin `soul`)
+let towerGateOpen = false;
+let towerGateNpc = "";
+let soulTowerBest = 0;
+// Bảng Ngoại trang (#2000 lát 3b, NẠP LƯỜI: phần vẽ ở `panels/wardrobe-modal.ts`): cờ ý định mở + tin `wardrobe` thô gần nhất (panel tự làm sạch bằng `readWardrobe`)
+let wardrobeOpen = false;
+let wardrobeRaw: unknown;
+// Hộp thoại Thợ Tóc (#2000 L5 phần 3 lát 2, NẠP LƯỜI: phần vẽ ở `panels/salon-modal.ts`): cờ ý định mở + id Thợ Tóc đang mở (tin `wardrobe` thô dùng chung `wardrobeRaw` với bảng Ngoại trang)
+let salonOpen = false;
+let salonNpc = "";
+
 let shopNpcId = "duoc_su";
 let shopTab: "buy" | "sell" = "buy";
 /** Chuỗi tìm ở tab Mua (rà giao diện 25/11: cửa hàng 22 món); trống = không lọc. Về trống mỗi lần mở cửa hàng. */
@@ -4074,6 +4096,10 @@ export const ui = {
 
     panelBindTap = bindTap;
 
+    // Nút Ngoại trang ở bảng nhân vật: chỉ hiện khi bật ngoại hình theo lớp (`?avatar=lop`); cờ tắt thì bảng nhân vật giữ đúng như hôm nay
+    $("btn-wardrobe").hidden = !avatarLayersOn();
+    bindTap("btn-wardrobe", () => this.toggleWardrobe(true));
+
     // Túi đồ
     bindTap("btn-bag", () => this.toggleInventory());
     bindTap("inv-close", () => this.toggleInventory(false));
@@ -5162,6 +5188,156 @@ export const ui = {
     return shopModalOpen;
   },
 
+  /** Mở hộp chọn tầng ở Thủ Môn `npcId` (Vô Nhai Uyên): danh sách tầng dựng từ tầng cao nhất đã thắng (`SoulView.tower`). */
+  openTowerGate(npcId: string) {
+    towerGateNpc = npcId;
+    this.toggleTowerGate(true);
+  },
+
+  /**
+   * Hộp chọn tầng, NẠP LƯỜI (#1702 P2) như `toggleKeysModal`: cờ ý định `towerGateOpen` đổi NGAY; chunk đã về thì mở / đóng ĐỒNG BỘ, chưa về thì lần mở đầu chờ chunk (đóng trong lúc chờ chỉ tắt cờ);
+   * tải lỗi thì tắt cờ và báo, lần bấm sau thử tải lại.
+   */
+  toggleTowerGate(force?: boolean) {
+    const open = force ?? !towerGateOpen;
+    if (open === towerGateOpen) return;
+    towerGateOpen = open;
+    const ready = peekUiPanels();
+    if (!open) {
+      ready?.towerGate.hide();
+      return;
+    }
+    const showNow = (p: NonNullable<typeof ready>) => {
+      if (panelBindTap)
+        p.towerGate.init({
+          bindTap: panelBindTap,
+          requestClose: () => this.toggleTowerGate(false),
+          getNpc: () => towerGateNpc,
+          getBest: () => soulTowerBest,
+          onEnter: (msg) => callbacks?.onTowerEnter?.(msg),
+        });
+      if (towerGateOpen) p.towerGate.show();
+    };
+    if (ready) return showNow(ready);
+    loadUiPanels().then(showNow, () => {
+      towerGateOpen = false;
+      showToastLine({ text: "Chưa tải được hộp chọn tầng, hãy thử lại.", tone: "bad" }, 4000);
+    });
+  },
+
+  isTowerGateOpen() {
+    return towerGateOpen;
+  },
+
+  /**
+   * Bảng Ngoại trang, NẠP LƯỜI (#1702 P2) như `toggleTowerGate`: cờ ý định `wardrobeOpen` đổi NGAY; chunk đã về thì mở / đóng ĐỒNG BỘ. Mở từ bảng nhân vật thì bảng đó tạm ĐÓNG
+   * (hai tờ chồng nhau khó nhìn) và mở lại khi đóng Ngoại trang (`backToChar`; `closeAllModals` truyền `false`). Tải chunk lỗi thì tắt cờ, mở lại bảng nhân vật và báo.
+   */
+  toggleWardrobe(force?: boolean, backToChar = true) {
+    const open = force ?? !wardrobeOpen;
+    if (open === wardrobeOpen) return;
+    wardrobeOpen = open;
+    const ready = peekUiPanels();
+    if (!open) {
+      ready?.wardrobe.hide();
+      if (backToChar && !charModalOpen) this.toggleCharModal(true);
+      return;
+    }
+    if (charModalOpen) this.toggleCharModal(false);
+    const showNow = (p: NonNullable<typeof ready>) => {
+      if (panelBindTap)
+        p.wardrobe.init({
+          bindTap: panelBindTap,
+          requestClose: () => this.toggleWardrobe(false),
+          getWardrobeRaw: () => wardrobeRaw,
+          getAppearance: () => callbacks?.getMyAppearance?.(),
+          onLookSet: (msg) => callbacks?.onLookSet?.(msg),
+        });
+      if (wardrobeOpen) p.wardrobe.show();
+    };
+    if (ready) return showNow(ready);
+    loadUiPanels().then(showNow, () => {
+      wardrobeOpen = false;
+      showToastLine({ text: "Chưa tải được bảng ngoại trang, hãy thử lại.", tone: "bad" }, 4000);
+      if (!charModalOpen) this.toggleCharModal(true);
+    });
+  },
+
+  isWardrobeOpen() {
+    return wardrobeOpen;
+  },
+
+  /** Mở hộp thoại Thợ Tóc `npcId`: đổi mặt / màu mắt / tóc / màu tóc, hiện phí và "lần đầu miễn phí" (từ tin `wardrobe`). */
+  openSalon(npcId: string) {
+    salonNpc = npcId;
+    this.toggleSalon(true);
+  },
+
+  /**
+   * Hộp thoại Thợ Tóc, NẠP LƯỜI (#1702 P2) như `toggleTowerGate`: cờ ý định `salonOpen` đổi NGAY; chunk đã về thì mở / đóng ĐỒNG BỘ, chưa về thì lần mở đầu chờ chunk (đóng trong lúc chờ chỉ tắt cờ);
+   * tải lỗi thì tắt cờ và báo, lần bấm sau thử tải lại.
+   */
+  toggleSalon(force?: boolean) {
+    const open = force ?? !salonOpen;
+    if (open === salonOpen) return;
+    salonOpen = open;
+    const ready = peekUiPanels();
+    if (!open) {
+      ready?.salon.hide();
+      return;
+    }
+    const showNow = (p: NonNullable<typeof ready>) => {
+      if (panelBindTap)
+        p.salon.init({
+          bindTap: panelBindTap,
+          requestClose: () => this.toggleSalon(false),
+          getNpc: () => salonNpc,
+          getWardrobeRaw: () => wardrobeRaw,
+          getAppearance: () => callbacks?.getMyAppearance?.(),
+          getCoin: () => currentCoin,
+          onSalon: (msg) => callbacks?.onLookSalon?.(msg),
+        });
+      if (salonOpen) p.salon.show();
+    };
+    if (ready) return showNow(ready);
+    loadUiPanels().then(showNow, () => {
+      salonOpen = false;
+      showToastLine({ text: "Chưa tải được hộp thoại Thợ Tóc, hãy thử lại.", tone: "bad" }, 4000);
+    });
+  },
+
+  isSalonOpen() {
+    return salonOpen;
+  },
+
+  /** Id Thợ Tóc mà hộp thoại đang mở cho (rỗng nếu chưa mở lần nào). */
+  getSalonNpc() {
+    return salonNpc;
+  },
+
+  /** Tin `wardrobe` từ máy chủ (id ngoại trang đang sở hữu): nhớ bản thô, bảng đang mở thì vẽ lại. Làm sạch ở `readWardrobe` (panel). */
+  onWardrobe(raw: unknown) {
+    wardrobeRaw = raw;
+    if (wardrobeOpen) peekUiPanels()?.wardrobe.refresh();
+    if (salonOpen) peekUiPanels()?.salon.refresh(); // phí / lần miễn phí / kho đổi lúc hộp còn mở
+  },
+
+  /** Ngoại hình của chính mình đổi (cảnh báo khi `Player.look` / trang bị đổi): bảng Ngoại trang đang mở thì đọc lại. */
+  onMyLookChanged() {
+    if (wardrobeOpen) peekUiPanels()?.wardrobe.refresh();
+    if (salonOpen) peekUiPanels()?.salon.refresh();
+  },
+
+  /** Id Thủ Môn mà hộp chọn tầng đang mở cho (rỗng nếu chưa mở lần nào). */
+  getTowerGateNpc() {
+    return towerGateNpc;
+  },
+
+  /** Tầng cao nhất đã thắng ở Vô Nhai Uyên theo tin `soul` gần nhất (0 = chưa thắng tầng nào hoặc chưa nhận tin). */
+  getTowerBest() {
+    return soulTowerBest;
+  },
+
   toggleQuestModal(force?: boolean) {
     questModalOpen = force ?? !questModalOpen;
     $("quest-modal").hidden = !questModalOpen;
@@ -5279,6 +5455,18 @@ export const ui = {
       this.toggleShopModal(false);
       closedAny = true;
     }
+    if (wardrobeOpen) {
+      this.toggleWardrobe(false, false); // đóng hết thì KHÔNG mở lại bảng nhân vật
+      closedAny = true;
+    }
+    if (towerGateOpen) {
+      this.toggleTowerGate(false);
+      closedAny = true;
+    }
+    if (salonOpen) {
+      this.toggleSalon(false);
+      closedAny = true;
+    }
     if (questModalOpen) {
       this.toggleQuestModal(false);
       closedAny = true;
@@ -5343,6 +5531,15 @@ export const ui = {
         return true;
       case "shop-modal":
         this.toggleShopModal(false);
+        return true;
+      case "tower-gate-modal":
+        this.toggleTowerGate(false);
+        return true;
+      case "salon-modal":
+        this.toggleSalon(false);
+        return true;
+      case "wardrobe-modal":
+        this.toggleWardrobe(false); // Esc: về bảng nhân vật (đóng tiếp bằng Esc lần nữa)
         return true;
       case "quest-modal":
         this.toggleQuestModal(false);
@@ -5674,6 +5871,7 @@ export const ui = {
 
   onWallet(m: WalletMsg) {
     currentCoin = m.coin;
+    if (salonOpen) peekUiPanels()?.salon.refresh(); // báo giá / khoá nút theo ví mới
     depositStepper?.setMax(currentCoin); // ô góp quỹ kẹp theo ví
     const coinStr = m.coin.toLocaleString("vi-VN");
     const hudCoin = $("hud-coin");
@@ -6354,6 +6552,9 @@ export const ui = {
 
   /** Server cập nhật chân linh sau khi mua */
   updateSoul(soul: SoulView) {
+    const bestBefore = soulTowerBest;
+    soulTowerBest = readTowerBest(soul); // tầng cao nhất ở Vô Nhai Uyên (`SoulView.tower`, #2084); thiếu = 0
+    if (towerGateOpen && soulTowerBest !== bestBefore) peekUiPanels()?.towerGate.refresh(); // vừa thắng thêm tầng lúc hộp còn mở: mở thêm tầng ngay
     limboRunner.run((p) => p.limbo.update(soul));
   },
 

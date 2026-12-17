@@ -138,6 +138,11 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         "moi-nam-ngang",
         "sect-confirm-touch",
         "dhud-thu-gon",
+        "thap-hud",
+        "thu-mon-thap",
+        "tao-nv",
+        "tu-do",
+        "salon",
       ];
       for (const n of batch) {
         expect(realPkg.scripts[`e2e:${n}`], `thiếu e2e:${n}`).toBe(
@@ -156,6 +161,18 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         "node ../client/scripts/check-hide-ghost-click.mjs --part b",
       );
       expect(realPkg.scripts["e2e:hide-ghost-click"]).toBeUndefined();
+    });
+
+    it("server/package.json thật nối e2e:ngoai-hinh-lop (kịch bản tsx, đổi tên từ avatar:e2e; #2115)", () => {
+      const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
+      expect(realPkg.scripts["e2e:ngoai-hinh-lop"]).toBe("tsx scripts/e2e-ngoai-hinh-lop.ts");
+      expect(realPkg.scripts["avatar:e2e"]).toBeUndefined(); // tên cũ gỡ hẳn: không còn lệnh chạy tay lệch với bản nightly
+      expect(getE2eScripts(realPkg)).toContain("e2e:ngoai-hinh-lop");
+      const src = readFileSync(path.resolve(__dirname, "e2e-ngoai-hinh-lop.ts"), "utf-8");
+      // Bài học (#2115): mọi chờ là chờ ĐIỀU KIỆN / KHUNG; `sleep(` chỉ còn trong vòng thăm dò `until` (một chỗ). Kịch bản nhận `--slow-frame` qua mô-đun chung.
+      expect(src.match(/\bsleep\(/g)?.length ?? 0).toBe(1);
+      expect(src).toContain('from "./chrome-slow-frame"');
+      expect(src).toContain("slowFrameSource(SLOW_MS)");
     });
   });
 
@@ -187,6 +204,8 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(retryAllowed("e2e:skill-touch", 300)).toBe(true); // sàn 420 s <= 600 s
       expect(timeoutSecFor("e2e:shop-qty", 300)).toBe(540); // CI đo tới 162,6 s: 3 x = 488 s > 300 (#1530, #1532)
       expect(retryAllowed("e2e:shop-qty", 300)).toBe(true); // sàn 540 s <= 600 s
+      expect(timeoutSecFor("e2e:tu-do", 300)).toBe(600); // CI đo tới 182,2 s: 3 x = 547 s > 300 (B, 17/12)
+      expect(retryAllowed("e2e:tu-do", 300)).toBe(true); // sàn 600 s <= 600 s
       expect(timeoutSecFor("e2e:skills-panel", 300)).toBe(360); // CI đo tới 106,7 s: 3 x = 320 s > 300 (#1532)
       expect(retryAllowed("e2e:skills-panel", 300)).toBe(true); // sàn 360 s <= 600 s
       expect(timeoutSecFor("e2e:sell-confirm", 300)).toBe(420); // CI đo tới 125,7 s: 3 x = 377 s > 300 (#1541)

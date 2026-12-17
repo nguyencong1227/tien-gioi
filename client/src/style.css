@@ -195,6 +195,92 @@ body:has(#login:not([hidden])) {
 .auth-pass-toggle:hover {
   opacity: 1;
 }
+/* Bảng chọn ngoại hình ở màn tạo nhân vật (#2000, chỉ dựng khi `?avatar=lop`): khung xem trước + các hàng chọn; nút >= 40 px để chạm */
+.look-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 8px 0 12px;
+  align-items: flex-start;
+}
+
+.look-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.look-preview {
+  width: 144px;
+  height: 192px;
+  image-rendering: pixelated;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+}
+
+.look-preview.is-missing {
+  opacity: 0.4;
+}
+
+.look-preview-note {
+  margin: 0;
+  max-width: 144px;
+  font-size: var(--fs-11);
+  opacity: 0.85;
+  text-align: center;
+}
+
+.look-preview-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.look-preview-btns button,
+.look-row button {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+  font-size: var(--fs-14);
+  cursor: pointer;
+}
+
+.look-preview-btns button[aria-pressed="true"] {
+  background: rgba(74, 222, 128, 0.2);
+  border-color: rgba(134, 239, 172, 0.55);
+}
+
+.look-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.look-row {
+  display: grid;
+  grid-template-columns: 1fr auto minmax(72px, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-12);
+}
+
+.look-label {
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+
+.look-value {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 /* Chọn giới tính lúc tạo nhân vật (NV-02): hai ô to >= 44 px, ô đang chọn tô đỏ như nút chính */
 .gender-pick {
   display: flex;
@@ -1455,7 +1541,10 @@ html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-car
    Máy tính, cửa sổ THẤP (<= 820 px; trước là 680 với tám nút): TÁM nút bản đồ (mục 75 đợt 2) xếp CỘT dọc (mỗi nút một hàng lưới nội tuyến `gridRow` lẻ, nhãn cổng ở hàng chẵn) cao hơn phần nhìn thấy của bảng, bảng tự cuộn và nút cuối bị CẮT
    (nightly 30/11, `check-chuot-thap.mjs` đỏ ở 1366x625, 1280x577, 900x577, 1280x500: bảng cuộn thêm 29-103 px). Ở khung thấp: HAI cột nút xếp bằng flex (bỏ `gridRow` nội tuyến như sơ đồ gọn của điện thoại), bỏ nhãn cổng (có trên
    bản đồ và trong chú giải), cột trái rộng hơn. Từ 681 px trở lên giữ cột dọc có nhãn. */
-@media (pointer: fine) and (min-width: 900px) and (max-height: 820px) {
+/* (B, 17/12) MƯỜI HAI bản đồ (yêu tộc: Hồ Lâm Hải, Ma Xà Hoang) xếp thành lưới HAI CHIỀU (cột `gx` -1..1), nên cột dọc có nhãn cổng KHÔNG còn dùng được ở MỌI chiều cao, không chỉ ở khung thấp: ở 1920 x 1080 sơ đồ cao 1566 px trong bảng cao 1056 px (5 nút bị cắt,
+   nightly `schedule` 17/12 đỏ `e2e:chuot-thap`) và các cột phụ của lưới chỉ rộng 26-33 px (chữ bẻ từng chữ, nút 64-94 px cao). Bỏ ngưỡng chiều cao: máy tính có chuột + rộng >= 900 px LUÔN dùng sơ đồ gọn (hai cột nút xếp flex, bỏ nhãn cổng), co giãn theo
+   số bản đồ mà không phải nâng ngưỡng mỗi lần thêm bản đồ (đã nâng 680 -> 820 ở #1703 vì cùng lý do). */
+@media (pointer: fine) and (min-width: 900px) {
   .map-body {
     grid-template-columns: minmax(200px, 232px) minmax(0, 1fr);
   }
@@ -5858,6 +5947,322 @@ body.low-fx.in-limbo .stone-item {
 }
 
 /* HUD Bí cảnh (đang trong phòng bí cảnh) */
+/* Hộp chọn tầng Vô Nhai Uyên (T5 lát 3, #2056): lưới ô radio theo đoạn (5 tầng / hàng), ô chưa mở mờ đi, ô đang chọn nổi bật; mọi ô >= 40 px để chạm */
+.tg-greeting,
+.tg-req,
+.tg-detail {
+  margin: 6px 12px;
+  font-size: var(--fs-12);
+  line-height: 1.45;
+}
+
+.tg-req {
+  opacity: 0.8;
+}
+
+.tg-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 12px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.tg-seg {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.tg-seg legend {
+  padding: 0 0 4px;
+  font-size: var(--fs-11);
+  opacity: 0.85;
+}
+
+.tg-cells {
+  display: flex;
+  gap: 6px;
+}
+
+.tg-cell {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 40px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  font-size: var(--fs-13);
+}
+
+.tg-cell input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.tg-cell.won {
+  border-color: rgba(134, 239, 172, 0.55);
+}
+
+.tg-cell.locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tg-cell:has(input:checked) {
+  background: rgba(220, 38, 38, 0.85);
+  border-color: #fff;
+  font-weight: 700;
+}
+
+.tg-cell:has(input:focus-visible) {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+}
+
+.tg-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 8px 12px 12px;
+}
+
+.tg-actions button {
+  min-height: 44px;
+  min-width: 120px;
+}
+
+/* Bảng Ngoại trang (#2000 lát 3b): xem trước bên trái, thẻ ô + danh sách mục + nhuộm bên phải; mọi nút >= 40 px để chạm; hẹp (điện thoại) thì xếp dọc */
+.char-wardrobe-btn {
+  min-height: 44px;
+  margin: 6px 12px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+  font-size: var(--fs-14);
+  cursor: pointer;
+}
+
+.wd-status {
+  margin: 6px 12px;
+  font-size: var(--fs-12);
+  opacity: 0.85;
+}
+
+.wd-status:empty {
+  display: none;
+}
+
+.wd-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 8px 12px 12px;
+  align-items: flex-start;
+}
+
+.wd-main {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wd-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wd-tab {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+  font-size: var(--fs-12);
+  cursor: pointer;
+}
+
+.wd-tab[aria-selected="true"] {
+  background: rgba(220, 38, 38, 0.85);
+  border-color: #fff;
+  font-weight: 700;
+}
+
+.wd-tab.has-worn:not([aria-selected="true"]) {
+  border-color: rgba(134, 239, 172, 0.55);
+}
+
+.wd-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 34vh;
+  overflow-y: auto;
+}
+
+.wd-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  /* Thẻ nằm trong cột flex `.wd-items` có `max-height`: không có dòng này, khi danh sách tràn thì flex NÉN thẻ về `min-height` (44 px) và mô tả / "cách có" chảy ra ngoài đáy thẻ, đè lên thẻ sau
+     (ảnh thật với bảng ngoại trang của E: thẻ cao 59 px, nội dung cần 72 px). Thẻ giữ cao theo nội dung, danh sách cuộn. */
+  flex: 0 0 auto;
+  gap: 2px 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  text-align: left;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+  font-size: var(--fs-12);
+  cursor: pointer;
+}
+
+.wd-item.worn {
+  border-color: rgba(134, 239, 172, 0.7);
+  background: rgba(74, 222, 128, 0.16);
+}
+
+.wd-item.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wd-name {
+  font-weight: 600;
+}
+
+.wd-badge {
+  font-size: var(--fs-11);
+  opacity: 0.9;
+}
+
+.wd-desc,
+.wd-how,
+.wd-note {
+  grid-column: 1 / -1;
+  font-size: var(--fs-11);
+  opacity: 0.85;
+}
+
+.wd-note {
+  color: #fde68a;
+}
+
+.wd-item:focus-visible,
+.wd-tab:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+}
+
+.wd-empty {
+  margin: 4px 2px;
+  font-size: var(--fs-12);
+  opacity: 0.8;
+}
+
+.wd-dye {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wd-dye-row {
+  display: grid;
+  grid-template-columns: 1fr auto minmax(72px, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-12);
+}
+
+.wd-dye-row button {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+  font-size: var(--fs-14);
+  cursor: pointer;
+}
+
+.wd-dye-val {
+  text-align: center;
+}
+
+.sheet#wardrobe-modal,
+.sheet#salon-modal {
+  --sheet-w: 560px;
+}
+
+/* Dòng "Chưa có hình lớp" của bảng Ngoại trang: KHÔNG dùng thuộc tính `hidden` (quy tắc `[hidden] { display: none !important }` ở đầu tệp làm nó không chiếm chỗ) mà lớp `is-off`.
+   Điện thoại: ẩn hẳn. Máy tính: giữ SẴN chỗ (ẩn bằng visibility), vì dòng này hiện sau PREVIEW_MISSING_MS (4 giây) kể từ lần đổi ngoại hình cuối; không giữ chỗ thì các nút xoay / đi bộ nhảy
+   xuống ~30 px đúng lúc người chơi sắp bấm (CI `e2e:tu-do` chập chờn ~1/8 vì chạm trượt; người chơi thật cũng bấm hụt). */
+.wd-body .look-preview-note.is-off {
+  display: none;
+}
+
+@media (min-width: 601px) {
+  .wd-body .look-preview-note {
+    min-height: 3.6em;
+  }
+
+  .wd-body .look-preview-note.is-off {
+    display: block;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Điện thoại: xem trước thu nhỏ nằm ngang với nút xoay để danh sách mục lên cao; danh sách để ngăn kéo cuộn (không cuộn lồng nhau); chừa chỗ cho nút Đóng nổi */
+  .wd-body .look-preview-wrap {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .wd-body .look-preview {
+    width: 96px;
+    height: 128px;
+  }
+
+  .wd-body .look-preview-btns {
+    flex-direction: column;
+  }
+
+  .wd-body .look-preview-note {
+    max-width: 120px;
+  }
+
+  .wd-items {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .wd-body {
+    padding-bottom: 72px;
+  }
+}
+
 .dungeon-hud {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));

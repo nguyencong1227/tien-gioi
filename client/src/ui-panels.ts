@@ -6,3 +6,6 @@ export * as keysPanel from "./panels/keys-modal";
 export * as sectTabs from "./panels/sect-tabs";
 export * as limbo from "./panels/limbo";
 export * as finalChoice from "./panels/final-choice";
+export * as towerGate from "./panels/tower-gate";
+export * as wardrobe from "./panels/wardrobe-modal";
+export * as salon from "./panels/salon-modal";

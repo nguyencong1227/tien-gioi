@@ -49,6 +49,8 @@ describe("chỗ sinh trùm trên bản đồ thật", () => {
       [
         "am_suong:hac_giao",
         "hac_phong:mang",
+        "ho_lam_hai:ngoc_dien_ho_co",
+        "ho_lam_hai:van_tuong_ho_vuong",
         "han_van:thien_han_vuong",
         "lac_ha:mang",
         "kiem_trach:co_chien_khoi_tuong",

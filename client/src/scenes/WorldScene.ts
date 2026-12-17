@@ -172,6 +172,8 @@ import {
   type RebirthChoice,
   DUNGEON_MSG,
   TOWER_MSG,
+  TOWER_NPCS,
+  LOOK_MSG,
   DUNGEON_FALL_EXIT_MS,
   LINH_HU_MAP_ID,
   type DungeonFallenMsg,
@@ -203,7 +205,9 @@ import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
 import { avatarLayersOn } from "../gfx/avatar/avatar-flag";
+import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
+import { sharedLayerStore } from "../gfx/avatar/shared-store";
 import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
 import { PLAYER_LABEL_Y } from "../gfx/avatar/avatar-offsets";
 import {
@@ -773,6 +777,7 @@ export class WorldScene extends Phaser.Scene {
       this.avatar = new AvatarSystem({
         scene: this as unknown as AvatarControllerScene,
         tier: getQuality().tier,
+        store: sharedLayerStore(), // dùng chung kho ảnh với màn tạo nhân vật: gói hình chỉ giải mã một lần cho cả phiên
       });
     this.fx = createFxSystem(this, { getProfile: getQuality, depth: () => this.map.worldH });
     this.telegraphs = new TelegraphLayer(this, {
@@ -924,6 +929,16 @@ export class WorldScene extends Phaser.Scene {
       // Vô Nhai Uyên (T5): chỉ đội trưởng thấy nút Lên tầng kế (máy chủ kiểm lại); rời tháp dùng `towerLeave` (cùng đường rời bí cảnh ở máy chủ)
       onTowerNext: () => !this.isReconnecting && this.room.send(TOWER_MSG.next, {}),
       onTowerLeave: () => !this.isReconnecting && this.room.send(TOWER_MSG.leave, {}),
+      // Hộp chọn tầng ở Thủ Môn (T5 lát 3): tin đã qua `parseTowerEnter` ở `ui.ts`; máy chủ kiểm lại mọi điều kiện (đội trưởng, cỡ đội, cảnh giới, tầng mở của TỪNG người)
+      onTowerEnter: (msg) => !this.isReconnecting && this.room.send(TOWER_MSG.enter, msg),
+      // Bảng Ngoại trang (#2000 lát 3b, `?avatar=lop`): máy chủ làm sạch `look` theo luật `wear` và gửi lại `wardrobe` (kể cả khi từ chối)
+      onLookSet: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.set, msg),
+      // Hộp thoại Thợ Tóc (#2000 L5 phần 3): máy chủ kiểm tầm NPC + vai `salon` + phí, làm sạch `look` theo luật `salon`, rồi gửi lại `wardrobe` (kể cả khi từ chối)
+      onLookSalon: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.salon, msg),
+      getMyAppearance: () => {
+        const me = this.me();
+        return me ? { look: me.look, gender: me.gender } : undefined;
+      },
       onDuelChallenge: (name) =>
         !this.isReconnecting && this.room.send(DUEL_MSG.challenge, { name }),
       onDuelAccept: (from) => !this.isReconnecting && this.room.send(DUEL_MSG.accept, { from }),
@@ -1764,6 +1779,8 @@ export class WorldScene extends Phaser.Scene {
         ui.isSettingsModalOpen() ||
         ui.isSkillsModalOpen() ||
         ui.isSocialModalOpen() ||
+        ui.isTowerGateOpen() ||
+        ui.isSalonOpen() ||
         ui.isDialogOpen()
       )
         return;
@@ -2463,6 +2480,16 @@ export class WorldScene extends Phaser.Scene {
       ui.onDialog(buildMockThuMonDialog({ canOpen: true }));
       return;
     }
+    // Thủ Môn Vô Nhai Uyên (`TOWER_NPCS`, dữ liệu của E): hộp chọn tầng riêng thay hộp thoại thường (T5 lát 3)
+    if (TOWER_NPCS.includes(this.closestNpcId)) {
+      ui.openTowerGate(this.closestNpcId);
+      return;
+    }
+    // Thợ Tóc (`COSMETIC_NPCS` vai `salon`, dữ liệu của E): hộp đổi diện mạo thay hộp thoại thường (#2000 L5 phần 3 lát 3). CHỈ khi bật `?avatar=lop`: cờ tắt thì đổi mặt / tóc không thấy gì, nên NPC nói chuyện như thường.
+    if (avatarLayersOn() && isSalonNpc(this.closestNpcId)) {
+      ui.openSalon(this.closestNpcId);
+      return;
+    }
     this.room.send("talk", { npcId: this.closestNpcId });
   }
 
@@ -2927,6 +2954,8 @@ export class WorldScene extends Phaser.Scene {
     reg(DUNGEON_MSG.end, (m: DungeonEndMsg) => ui.onDungeonEnd(m));
     // Vô Nhai Uyên (T5, #2056): `towerState` mỗi giây; `ui.onTowerState` tự làm sạch (tin sai kiểu bị bỏ, giữ bản trước)
     reg(TOWER_MSG.state, (m: unknown) => ui.onTowerState(m));
+    // Tủ đồ ngoại trang (#2000 lát 3b): id đang sở hữu, gửi riêng cho chủ; `ui.onWardrobe` nhớ bản thô (làm sạch ở `readWardrobe`, panel nạp lười)
+    reg(LOOK_MSG.wardrobe, (m: unknown) => ui.onWardrobe(m));
     reg(DUNGEON_MSG.fallen, (m: DungeonFallenMsg) => {
       const exitMs = Math.max(
         1000,
@@ -3327,6 +3356,16 @@ export class WorldScene extends Phaser.Scene {
     }
 
     this.closestNpcId = bestNpc ? bestNpc.id : null;
+    // đi ra khỏi tầm Thủ Môn mà hộp chọn tầng đang mở cho (hoặc sang NPC khác) thì hộp tự đóng, như bảng rèn / cửa hàng; hộp mở cho NPC không thuộc `TOWER_NPCS` (thử `?tower=mock`) thì không tự đóng
+    if (
+      ui.isTowerGateOpen() &&
+      TOWER_NPCS.includes(ui.getTowerGateNpc()) &&
+      bestNpc?.id !== ui.getTowerGateNpc()
+    )
+      ui.toggleTowerGate(false);
+    // như Thủ Môn: rời tầm Thợ Tóc mà hộp đang mở cho (hoặc sang NPC khác) thì hộp tự đóng; hộp thử `window.__mockSalon` mở cho NPC không thuộc `COSMETIC_NPCS` không bị đóng ở khung kế
+    if (ui.isSalonOpen() && isSalonNpc(ui.getSalonNpc()) && bestNpc?.id !== ui.getSalonNpc())
+      ui.toggleSalon(false);
     if (bestNpc) {
       const npcDef = NPC_BY_ID[bestNpc.id];
       ui.talkPrompt(npcDef?.name ?? "");
@@ -3844,6 +3883,7 @@ export class WorldScene extends Phaser.Scene {
     if (e.lastEquipKey === fullKey) return;
     e.lastEquipKey = fullKey;
     if (avatar) e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe });
+    if (avatar && isMe) ui.onMyLookChanged(); // bảng Ngoại trang đang mở: đọc lại `Player.look` vừa đổi
 
     // 1. Pháp bào + giới tính: ưu tiên bộ frame vẽ sẵn (robe-<id>[-nu]), không có thì thân: chibi `me` nhuộm màu pháp bào, còn thân Xianxia (`me-nu`) KHÔNG nhuộm (xoá tint bên dưới); thiếu ảnh nữ thì lùi về dáng nam
     // Áo có bản vẽ Xianxia (gói tải lười): xin khi thấy người NỮ (hoặc NAM khi cờ thân nam bật) mặc áo đó; về thì `applyBodyPack` làm mới ngoại hình

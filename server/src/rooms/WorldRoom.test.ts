@@ -53,6 +53,8 @@ import {
   HAC_PHONG_ID,
   AM_SUONG_ID,
   HAN_VAN_ID,
+  HO_LAM_HAI_ID,
+  MA_XA_HOANG_ID,
   LANG_HOANG_ID,
   UY_VAN_ID,
   JOIN_WRONG_MAP,
@@ -2679,6 +2681,143 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
     expect(hanVan.inSafe(e.me().x, e.me().y)).toBe(true);
     expect(fileOf(name).mapId).toBe(HAN_VAN_ID);
     expect(e.me().exp).toBe(250);
+  }, 60000);
+
+  it("mục 83 A5 / #2038 Hồ-B: cổng phụ Hắc Phong -> Hồ Lâm Hải (bản đồ yêu tộc, Hồ tộc sinh quái): đúng chỗ xuất hiện, phòng sinh ĐÚNG số quái của `monsterCap`, giữ tu vi / đồ, quay về đúng cổng phụ", async () => {
+    const name = "Ho Lam Hai Khach";
+    const hacPhong = getMap(HAC_PHONG_ID)!;
+    const hoLamHai = getMap(HO_LAM_HAI_ID)!;
+    const hpDong = hacPhong.portal("hac_phong_dong")!; // -> ho_lam_hai_nam
+    const hlhNam = hoLamHai.portal("ho_lam_hai_nam")!; // -> hac_phong_dong
+
+    // nhân vật mới chỉ tạo ở Lạc Hà: tạo xong đặt thẳng vào Hắc Phong, cạnh cổng phụ
+    const a0 = await join(name);
+    await a0.room.leave(true);
+    rooms.splice(rooms.indexOf(a0.room), 1);
+    await sleep(200);
+    const saved = readdirSync(dataDir)
+      .filter((x) => x.endsWith(".json"))
+      .map((x) => path.join(dataDir, x))
+      .find((x) => JSON.parse(readFileSync(x, "utf8")).name === name)!;
+    writeFileSync(
+      saved,
+      JSON.stringify({
+        ...JSON.parse(readFileSync(saved, "utf8")),
+        mapId: HAC_PHONG_ID,
+        x: hpDong.spawn.x,
+        y: hpDong.spawn.y,
+        exp: 120,
+      }),
+    );
+    const a = await join(name, secretOf(name), HAC_PHONG_ID);
+    expect(serverRoom(a.room).mapId).toBe(HAC_PHONG_ID);
+    a.room.send("chat", { text: "/give han_lang_mao 3" });
+    await waitFor(() => a.invs.find((m) => m.gained));
+    const gotA = listenTravel(a.room);
+
+    // Hắc Phong -> Hồ Lâm Hải (cổng phụ phía đông)
+    standAt(a.room, hpDong);
+    a.room.send("travel", { portalId: hpDong.id });
+    await waitFor(() => gotA.length === 1);
+    expect(gotA[0]).toEqual({ mapId: HO_LAM_HAI_ID });
+    await waitFor(() => !a.room.connection.isOpen);
+
+    const b = await join(name, secretOf(name), HO_LAM_HAI_ID);
+    expect(serverRoom(b.room).mapId).toBe(HO_LAM_HAI_ID);
+    expect(Math.hypot(b.me().x - hlhNam.spawn.x, b.me().y - hlhNam.spawn.y)).toBeLessThan(2);
+    expect(hoLamHai.inSafe(b.me().x, b.me().y)).toBe(true);
+    expect(b.me().exp).toBe(120);
+    expect(
+      (await waitFor(() => b.invs[0])).slots.find((s) => s?.itemId === "han_lang_mao")?.qty,
+    ).toBe(3);
+    expect(fileOf(name).mapId).toBe(HO_LAM_HAI_ID);
+    // Hồ tộc (#2038 lát Hồ-B): sinh đúng tổng `monsterCap` của bản đồ (64), KHÔNG rơi về quái mặc định của Lạc Hà (mọi loài ngoài Hồ tộc = 0)
+    const capSum = Object.values(hoLamHai.def.monsterCap ?? {}).reduce((a, n) => a + n, 0);
+    expect(capSum).toBe(64);
+    expect(serverState(b.room).monsters.size).toBe(capSum);
+    const loai = new Set<string>();
+    serverState(b.room).monsters.forEach((m) => loai.add(m.kind));
+    expect([...loai].sort()).toEqual(Object.keys(hoLamHai.def.monsterCap ?? {}).sort());
+
+    // quay về: Hồ Lâm Hải -> Hắc Phong, đúng chỗ xuất hiện của cổng phụ
+    const gotB = listenTravel(b.room);
+    await sleep(TRAVEL_COOLDOWN_MS + 200);
+    standAt(b.room, hlhNam);
+    b.room.send("travel", { portalId: hlhNam.id });
+    await waitFor(() => gotB.length === 1);
+    expect(gotB[0]).toEqual({ mapId: HAC_PHONG_ID });
+    await waitFor(() => !b.room.connection.isOpen);
+    const c = await join(name, secretOf(name), HAC_PHONG_ID);
+    expect(Math.hypot(c.me().x - hpDong.spawn.x, c.me().y - hpDong.spawn.y)).toBeLessThan(2);
+    expect(hacPhong.inSafe(c.me().x, c.me().y)).toBe(true);
+    expect(fileOf(name).mapId).toBe(HAC_PHONG_ID);
+    expect(c.me().exp).toBe(120);
+  }, 60000);
+
+  it("mục 83 A5-2: cổng phụ Âm Sương -> Ma Xà Hoang (bản đồ yêu tộc MỞ NHƯNG TRỐNG): đúng chỗ xuất hiện, phòng KHÔNG sinh quái nào, giữ tu vi / đồ, quay về đúng cổng phụ", async () => {
+    const name = "Ma Xa Khach";
+    const amSuong = getMap(AM_SUONG_ID)!;
+    const maXaHoang = getMap(MA_XA_HOANG_ID)!;
+    const asTay = amSuong.portal("am_suong_tay")!; // -> ma_xa_hoang_nam
+    const mxhNam = maXaHoang.portal("ma_xa_hoang_nam")!; // -> am_suong_tay
+
+    // nhân vật mới chỉ tạo ở Lạc Hà: tạo xong đặt thẳng vào Âm Sương, cạnh cổng phụ
+    const a0 = await join(name);
+    await a0.room.leave(true);
+    rooms.splice(rooms.indexOf(a0.room), 1);
+    await sleep(200);
+    const saved = readdirSync(dataDir)
+      .filter((x) => x.endsWith(".json"))
+      .map((x) => path.join(dataDir, x))
+      .find((x) => JSON.parse(readFileSync(x, "utf8")).name === name)!;
+    writeFileSync(
+      saved,
+      JSON.stringify({
+        ...JSON.parse(readFileSync(saved, "utf8")),
+        mapId: AM_SUONG_ID,
+        x: asTay.spawn.x,
+        y: asTay.spawn.y,
+        exp: 120,
+      }),
+    );
+    const a = await join(name, secretOf(name), AM_SUONG_ID);
+    expect(serverRoom(a.room).mapId).toBe(AM_SUONG_ID);
+    a.room.send("chat", { text: "/give han_lang_mao 3" });
+    await waitFor(() => a.invs.find((m) => m.gained));
+    const gotA = listenTravel(a.room);
+
+    // Âm Sương -> Ma Xà Hoang (cổng phụ phía tây)
+    standAt(a.room, asTay);
+    a.room.send("travel", { portalId: asTay.id });
+    await waitFor(() => gotA.length === 1);
+    expect(gotA[0]).toEqual({ mapId: MA_XA_HOANG_ID });
+    await waitFor(() => !a.room.connection.isOpen);
+
+    const b = await join(name, secretOf(name), MA_XA_HOANG_ID);
+    expect(serverRoom(b.room).mapId).toBe(MA_XA_HOANG_ID);
+    expect(Math.hypot(b.me().x - mxhNam.spawn.x, b.me().y - mxhNam.spawn.y)).toBeLessThan(2);
+    expect(maXaHoang.inSafe(b.me().x, b.me().y)).toBe(true);
+    expect(b.me().exp).toBe(120);
+    expect(
+      (await waitFor(() => b.invs[0])).slots.find((s) => s?.itemId === "han_lang_mao")?.qty,
+    ).toBe(3);
+    expect(fileOf(name).mapId).toBe(MA_XA_HOANG_ID);
+    // MỞ NHƯNG TRỐNG: `monsterCap {}` nên không sinh con nào (không rơi về quái mặc định của Lạc Hà)
+    expect(serverState(b.room).monsters.size).toBe(0);
+
+    // quay về: Ma Xà Hoang -> Âm Sương, đúng chỗ xuất hiện của cổng phụ
+    const gotB = listenTravel(b.room);
+    await sleep(TRAVEL_COOLDOWN_MS + 200);
+    standAt(b.room, mxhNam);
+    b.room.send("travel", { portalId: mxhNam.id });
+    await waitFor(() => gotB.length === 1);
+    expect(gotB[0]).toEqual({ mapId: AM_SUONG_ID });
+    await waitFor(() => !b.room.connection.isOpen);
+    const c = await join(name, secretOf(name), AM_SUONG_ID);
+    expect(Math.hypot(c.me().x - asTay.spawn.x, c.me().y - asTay.spawn.y)).toBeLessThan(2);
+    expect(amSuong.inSafe(c.me().x, c.me().y)).toBe(true);
+    expect(fileOf(name).mapId).toBe(AM_SUONG_ID);
+    expect(c.me().exp).toBe(120);
   }, 60000);
 });
 

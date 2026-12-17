@@ -62,6 +62,14 @@ import { assertNotProd } from "./assert-not-prod";
 
 const SHAPES_OK = new Set(["cone", "line", "fan", "nova", "bolt", "chain"]);
 
+/**
+ * Mẫu điểm gục có ÍT NHẤT một mục `<n> tho (gần nhất <d> px)` trong danh sách quái quanh bot, ở bất kỳ vị trí nào.
+ * Danh sách sắp theo số lượng giảm dần rồi theo tên (`summarizeDeath`), quái khác quanh bot là ngẫu nhiên nên `tho` không chắc đứng đầu
+ * (CI 16/12: `2 lang` đứng trước `2 tho` làm regex neo vào đầu danh sách đỏ oan). Mỗi mục bắt đầu bằng `<n> ` rồi tên loài nên `da_tho` không bị tính là thỏ.
+ */
+const DEATH_HAS_THO =
+  /quanh bot \(<= \d+ px\): (?:\d+ \w+ \(gần nhất \d+ px\), )*\d+ tho \(gần nhất \d+ px\)/;
+
 describe("quest-walk: buildBotKit (bộ chiêu đúng bậc)", () => {
   it("cảnh giới thấp hơn Luyện Khí: chưa có ô nào mở nên bộ chiêu rỗng", () => {
     const k = buildBotKit(0);
@@ -346,6 +354,53 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     expect(text).toContain("đan hồi linh 3 lần");
   });
 
+  it("summarizeDeath: loài `tho` ở BẤT KỲ vị trí nào trong danh sách quái quanh bot thì mẫu vẫn khớp DEATH_HAS_THO (không phụ thuộc thứ tự theo số lượng: CI 16/12 đỏ vì `2 lang` đứng trước `2 tho`)", () => {
+    const lang2Tho2 = summarizeDeath(
+      [
+        sample(0, 100),
+        sample(1000, 50, [
+          { kind: "lang", dist: 90 },
+          { kind: "lang", dist: 95 },
+          { kind: "tho", dist: 40 },
+          { kind: "tho", dist: 60 },
+        ]),
+      ],
+      { hp: 0, mp: 0 },
+    );
+    // hai loài cùng số lượng: sắp theo tên nên `lang` đứng TRƯỚC `tho` (đúng ca đỏ trên CI)
+    expect(lang2Tho2).toContain("2 lang (gần nhất 90 px), 2 tho (gần nhất 40 px)");
+    expect(lang2Tho2).toMatch(DEATH_HAS_THO);
+    // thỏ đứng đầu, đứng giữa, đứng cuối đều khớp
+    const thoFirst = summarizeDeath(
+      [
+        sample(0, 100),
+        sample(1000, 50, [
+          { kind: "tho", dist: 40 },
+          { kind: "tho", dist: 60 },
+          { kind: "tho", dist: 70 },
+          { kind: "lang", dist: 90 },
+        ]),
+      ],
+      { hp: 0, mp: 0 },
+    );
+    expect(thoFirst).toMatch(DEATH_HAS_THO);
+    // không có thỏ trong bán kính thì KHÔNG khớp (kiểm có răng: regex không được lỏng thành "luôn khớp")
+    const noTho = summarizeDeath([sample(0, 100), sample(1000, 50, [{ kind: "lang", dist: 90 }])], {
+      hp: 0,
+      mp: 0,
+    });
+    expect(noTho).not.toMatch(DEATH_HAS_THO);
+    expect(summarizeDeath([sample(0, 100), sample(1000, 50, [])], { hp: 0, mp: 0 })).not.toMatch(
+      DEATH_HAS_THO,
+    );
+    // tên loài kết thúc bằng `tho` (vd `da_tho`) không được tính là thỏ
+    const daTho = summarizeDeath(
+      [sample(0, 100), sample(1000, 50, [{ kind: "da_tho", dist: 40 }])],
+      { hp: 0, mp: 0 },
+    );
+    expect(daTho).not.toMatch(DEATH_HAS_THO);
+  });
+
   it("summarizeDeath: mẫu cuối cũ hơn DEATH_WINDOW_MS so với `now` thì KHÔNG in như 10 s cuối (gục ngoài vòng săn); đúng mép cửa sổ vẫn in", () => {
     const smp = [sample(0, 7744), sample(2000, 5000)];
     expect(summarizeDeath(smp, { hp: 1, mp: 1 }, 2000 + DEATH_WINDOW_MS)).toContain(
@@ -462,8 +517,9 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     expect(result.error).toContain("| điểm gục: khí huyết");
     expect(result.error).toContain(`quanh bot (<= ${DEATH_FOE_RADIUS} px)`);
     expect(result.error).not.toContain("không có mẫu");
-    // bot đang bấm chiêu vào một con thỏ nên mẫu cuối phải thấy thỏ trong bán kính (bắt đột biến thu hẹp bán kính lấy mẫu)
-    expect(result.error).toMatch(/quanh bot \(<= \d+ px\): \d+ tho \(gần nhất \d+ px\)/);
+    // bot đang bấm chiêu vào một con thỏ nên mẫu cuối phải thấy thỏ trong bán kính (bắt đột biến thu hẹp bán kính lấy mẫu);
+    // KHÔNG đòi thỏ đứng đầu danh sách: danh sách sắp theo số lượng rồi theo tên, quái khác quanh bot (ngẫu nhiên) có thể đứng trước
+    expect(result.error).toMatch(DEATH_HAS_THO);
   }, 120_000);
 });
 
@@ -622,24 +678,38 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       const rm = await (origJoin as any)(...args);
       roomId = rm.roomId;
       sessionId = rm.sessionId;
+      // Ghi hướng (dx) của TÁM input RÚT đầu tiên NGAY Ở DÂY GỬI ĐI (bot tăng `botFleeStats.frames` trước khi gửi nên input nào làm `frames` tăng là input rút): bắt cả đột biến đảo dấu
+      // ở đúng dòng gửi input; đo hướng chứ không đo vị trí về sau vì bot đảo hướng chạy vào đàn sói rồi vòng qua, vị trí không còn phân biệt được
+      const origSend = rm.send.bind(rm);
+      rm.send = (type: string | number, message?: any, ...rest: any[]) => {
+        if (type === "input" && botFleeStats.frames > seenFleeFrames) {
+          seenFleeFrames = botFleeStats.frames;
+          if (sentFleeDx.length < FLEE_DIR_SAMPLE) sentFleeDx.push(message?.dx);
+        }
+        return (origSend as any)(type, message, ...rest);
+      };
       return rm;
     };
+    const FLEE_DIR_SAMPLE = 8;
+    const sentFleeDx: number[] = [];
+    let seenFleeFrames = 0;
     botKitStats.casts = 0;
     botFleeStats.entered = 0;
     botFleeStats.frames = 0;
+    botFleeStats.castsWhileFleeing = 0;
     let injected = false;
     let ended = false;
     let observeFrom = 0;
-    let startX = 0;
-    let startCasts = 0;
-    let endX = 0;
-    let endCasts = 0;
-    let eastMax = 0; // bot đi về phía ĐÔNG (phía sói) xa nhất so với lúc bắt đầu rút: rút lui đúng hướng thì ~0
-    // Cửa sổ quan sát theo ĐIỀU KIỆN, không theo mốc thời gian cố định (chập chờn #2031: máy tải thì bot chưa kịp nhích 20 px trong 600 ms): kết thúc khi bot đã chạy đủ xa
+    // Đo chỉ trong các khoảng 50 ms bot ĐANG rút (có thêm input rút): ngoài khoảng đó bot có thể vào / ra chế độ rút (khí huyết, đàn sói đổi chỗ) và đi săn, đo cả lúc đó thì đỏ oan
+    // dưới tải (đã gặp: bot đuổi con thỏ về phía đông 235 px giữa hai đợt rút). Hướng rút = tổng dịch chuyển trục x của các khoảng rút; "không bấm chiêu khi rút" đo thẳng bằng
+    // `botFleeStats.castsWhileFleeing` (bộ đếm trong chính mã bot), không phụ thuộc nhịp.
+    let lastX = 0;
+    let lastFrames = 0;
+    let fleeDx = 0;
+    // Cửa sổ quan sát theo ĐIỀU KIỆN, không theo mốc thời gian cố định (chập chờn #2031: máy tải thì bot chưa kịp nhích 20 px trong 600 ms): kết thúc khi bot đã rút đủ xa
     // về phía tây (bot Luyện Khí chỉ 176 khí huyết, sói vẫn đuổi và đánh: cửa sổ càng ngắn càng tốt) hoặc hết hạn rộng (lúc đó ca đỏ thật: bot không chạy)
     const FLEE_MOVED_PX = 40;
     const FLEE_OBSERVE_MAX_MS = 8000;
-    const FLEE_EAST_TOLERANCE_PX = 30;
     const timer = setInterval(() => {
       const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
       if (!room) return;
@@ -661,17 +731,20 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         p.hp = Math.floor(p.maxHp * 0.65);
         if (botFleeStats.frames > 0 && observeFrom === 0) {
           observeFrom = Date.now();
-          startX = p.x;
-          startCasts = botKitStats.casts;
+          lastX = p.x;
+          lastFrames = botFleeStats.frames;
         }
-        if (observeFrom > 0) eastMax = Math.max(eastMax, p.x - startX);
+        if (observeFrom > 0) {
+          if (botFleeStats.frames > lastFrames) fleeDx += p.x - lastX; // khoảng này bot ĐANG rút
+          lastX = p.x;
+          lastFrames = botFleeStats.frames;
+        }
         if (
           observeFrom > 0 &&
-          (startX - p.x >= FLEE_MOVED_PX || Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
+          ((-fleeDx >= FLEE_MOVED_PX && sentFleeDx.length >= FLEE_DIR_SAMPLE) ||
+            Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
         ) {
           ended = true;
-          endX = p.x;
-          endCasts = botKitStats.casts;
           room.broadcast("limbo", {}); // kết thúc lượt chạy sau cửa sổ quan sát
         }
       }
@@ -693,15 +766,16 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(botFleeStats.entered).toBeGreaterThan(0);
     expect(botFleeStats.frames).toBeGreaterThan(0);
     expect(result.error).toContain("bot_died");
-    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot đi về phía tây): bắt đột biến đảo dấu hướng ở dòng gửi input
-    expect(startX - endX, `bot đi ${Math.round(startX - endX)} px về phía tây`).toBeGreaterThan(20);
-    // (a') KHÔNG lao về phía sói ở bất cứ lúc nào trong cửa sổ: cửa sổ kết thúc theo điều kiện "đã nhích 40 px về tây" nên một bot rút NGƯỢC hướng vẫn có thể vòng qua đàn sói
-    // rồi đi về tây; kiểm điểm cuối một mình không bắt được, kiểm cực đông thì bắt được
-    expect(eastMax, `bot lao về phía sói ${Math.round(eastMax)} px`).toBeLessThan(
-      FLEE_EAST_TOLERANCE_PX,
-    );
-    // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút
-    expect(endCasts).toBe(startCasts);
+    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot gửi input hướng tây): bắt đột biến đảo dấu hướng ở dòng gửi input (đo hướng đã gửi ở tám input rút đầu, xem trên)
+    expect(sentFleeDx.length).toBe(FLEE_DIR_SAMPLE);
+    const dirSum = sentFleeDx.reduce((a, b) => a + b, 0);
+    expect(
+      dirSum,
+      `tổng dx của ${FLEE_DIR_SAMPLE} input rút đầu = ${dirSum.toFixed(2)}`,
+    ).toBeLessThan(-FLEE_DIR_SAMPLE / 2);
+    expect(-fleeDx, `bot rút ${Math.round(-fleeDx)} px về phía tây`).toBeGreaterThan(0);
+    // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút (đo thẳng trong mã bot, tất định)
+    expect(botFleeStats.castsWhileFleeing).toBe(0);
   }, 120_000);
   it("máy chủ thật: bot nhận đòn dồn 30 % trong tích tắc (một con sói, máu còn đầy) vẫn rút qua đường tốc độ mất máu", async () => {
     const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-flee2-"));

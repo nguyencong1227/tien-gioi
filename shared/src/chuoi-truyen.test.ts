@@ -10,6 +10,7 @@
 // còn thiếu: chuỗi nối liền / không mồ côi, bảng chương, hướng bắc-nam của cổng nối chương.
 import { describe, expect, it } from "vitest";
 import {
+  BRANCH_MAP_IDS,
   DEFAULT_MAP_ID,
   MAIN_QUEST_START,
   MAPS,
@@ -138,7 +139,10 @@ describe("bảng chương (#1468): mỗi bản đồ có chuỗi chính + trùm 
   const { chain } = walkMainChain(MAIN_QUEST_START, QUESTS);
 
   it("mọi bản đồ thường có đúng một dòng CHAPTERS, theo thứ tự đường đi (không thiếu, không thừa)", () => {
-    expect(CHAPTERS.map((c) => c.mapId)).toEqual(MAPS.map((m) => m.id));
+    // bản đồ NHÁNH PHỤ (yêu tộc, mục 83) không có chương: chỉ mạch chính theo thứ tự đường đi
+    expect(CHAPTERS.map((c) => c.mapId)).toEqual(
+      MAPS.filter((m) => !BRANCH_MAP_IDS.includes(m.id)).map((m) => m.id),
+    );
   });
 
   it("chương đã có truyện: >= 1 nhiệm vụ chính ở bản đồ đó và trùm chương sinh được ở đó", () => {

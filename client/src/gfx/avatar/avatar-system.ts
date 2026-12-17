@@ -9,6 +9,7 @@ import {
   type Gender,
 } from "@tien-gioi/shared";
 import type { Tier } from "../quality";
+import { registerPerfStat } from "../perf-overlay";
 import type { PlayerAnimState } from "../anim/player-anim";
 import { avatarOffsets, type AvatarOffsets } from "./avatar-offsets";
 import { avatarStateFor, avatarStep, type AvatarStep } from "./avatar-state";
@@ -25,6 +26,7 @@ import {
   type LayerStoreOptions,
 } from "./layer-store";
 import { AVATAR_ART_L0, robeDefaults, type AvatarArtManifest } from "./look-assets";
+import { AVATAR_PACK_BASE_URL } from "./shared-store";
 
 /** Trang atlas: 21 cột x 8 dòng ô 48x64 = 1008x512 px (~2 MB). Phaser 3.90 tải lại CẢ trang mỗi lần `refresh`, nên trang nhỏ rẻ hơn (thiết kế mục 7). */
 export const AVATAR_PAGE_COLS = 21;
@@ -50,6 +52,11 @@ export interface AvatarSystemOptions {
   /** Thư mục gốc của gói hình, có `/` cuối; tệp ở `<baseUrl><cỡ khung>/...` (mặc định `/assets/avatar/`). */
   baseUrl?: string;
   manifest?: AvatarArtManifest;
+  /**
+   * Kho ảnh lớp có sẵn để DÙNG CHUNG (`sharedLayerStore()`: màn tạo nhân vật đã nạp gói thì vào game khỏi nạp / giải mã lại). Không truyền thì tự dựng kho riêng từ `baseUrl` / `manifest` /
+   * bộ nạp bên dưới (test). Kho truyền vào phải cùng `manifest` với hệ này.
+   */
+  store?: AvatarLayerStore;
   /** Tiêm cho test: bộ nạp JSON / PNG, đồng hồ thử lại của kho ảnh. */
   fetchJson?: LayerStoreOptions["fetchJson"];
   decode?: LayerStoreOptions["decode"];
@@ -74,17 +81,20 @@ export class AvatarSystem {
   readonly controller: AvatarController;
   private readonly states: ReadonlySet<AvatarState>;
   private cachedOffsets: AvatarOffsets | null = null;
+  private unregisterPerf: (() => void) | null = null;
 
   constructor(o: AvatarSystemOptions) {
     const manifest = o.manifest ?? AVATAR_ART_L0;
     this.states = new Set(manifest.states);
-    this.store = new AvatarLayerStore({
-      manifest,
-      baseUrl: o.baseUrl ?? "/assets/avatar/",
-      fetchJson: o.fetchJson ?? fetchJsonUrl,
-      decode: o.decode ?? decodePngUrl,
-      clock: o.clock,
-    });
+    this.store =
+      o.store ??
+      new AvatarLayerStore({
+        manifest,
+        baseUrl: o.baseUrl ?? AVATAR_PACK_BASE_URL,
+        fetchJson: o.fetchJson ?? fetchJsonUrl,
+        decode: o.decode ?? decodePngUrl,
+        clock: o.clock,
+      });
     const b = AVATAR_TIER_BUDGET[o.tier];
     this.controller = new AvatarController({
       scene: o.scene,
@@ -96,6 +106,11 @@ export class AvatarSystem {
       budgetMs: b.budgetMs,
       maxRows: b.maxRows,
       minUploadGapMs: b.uploadGapMs,
+    });
+    // Lớp phủ `?perf=1` (và `perf:mobile` đọc `controller.stats()`): một dòng "av" cho cả hệ (#2004 L7). Đăng ký theo tên: dựng lại cảnh thì dòng mới đè dòng cũ, `destroy` gỡ.
+    this.unregisterPerf = registerPerfStat("av", () => {
+      const s = this.controller.stats();
+      return `hàng ${s.rowsReady} chờ ${s.rowsWaiting + s.rowsPending} trang ${s.pages}/${s.pageCap} tải ${s.uploads} ghép ${s.composed} (${Math.round(s.composeMs)} ms)`;
     });
   }
 
@@ -127,7 +142,8 @@ export class AvatarSystem {
       return { step: avatarStep(shown, false, null), anim: null };
     }
     const anim = this.controller.bind(user, lookKey, want, dir, now, priority);
-    return { step: avatarStep(shown, true, anim), anim };
+    // `keep` (cảnh giữ hoạt ảnh cũ) CHỈ khi controller còn giữ hàng đang hiện: đã thả (chờ quá hạn / đã unbind) thì hoạt ảnh cũ có thể đã bị gỡ khỏi trang, phải về bản dựng sẵn (#2134)
+    return { step: avatarStep(shown && user.shown !== undefined, true, anim), anim };
   }
 
   /** Độ lệch sprite / thanh máu / nhãn của hình ghép, tính từ bảng neo ĐÃ TẢI (null khi chưa tải xong). Tính một lần. */
@@ -147,6 +163,8 @@ export class AvatarSystem {
   }
 
   destroy(): void {
+    this.unregisterPerf?.();
+    this.unregisterPerf = null;
     this.controller.destroy();
   }
 }

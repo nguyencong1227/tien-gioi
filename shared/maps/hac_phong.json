@@ -571,6 +571,48 @@
        "value": 120
       }
      ]
+    },
+    {
+     "id": 12,
+     "name": "hac_phong_dong",
+     "class": "portal",
+     "x": 1976,
+     "y": 600,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "value": "hac_phong_dong"
+      },
+      {
+       "name": "name",
+       "value": "Vọng Hồ Quan"
+      },
+      {
+       "name": "toMap",
+       "value": "ho_lam_hai"
+      },
+      {
+       "name": "toPortal",
+       "value": "ho_lam_hai_nam"
+      },
+      {
+       "name": "r",
+       "value": 32
+      },
+      {
+       "name": "safeR",
+       "value": 96
+      },
+      {
+       "name": "spawnX",
+       "value": 1936
+      },
+      {
+       "name": "spawnY",
+       "value": 600
+      }
+     ]
     }
    ]
   }

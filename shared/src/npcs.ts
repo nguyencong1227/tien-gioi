@@ -98,6 +98,8 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0xc9a66b,
   },
+  // Hai NPC ngoại trang (Tống Cẩm Nhi người bán phục sức / Cầm Tú Thợ tóc) CHƯA vào NPCS:
+  // ràng buộc mục 82 (#2003) — chưa có hình lớp nên KHÔNG thêm NPC vào main; lời thoại + dữ liệu ở docs/NGOAI_TRANG_DE_XUAT.md.
   {
     id: "lai_buon",
     mapId: HAC_PHONG_ID,
@@ -732,6 +734,24 @@ export const NPCS: NpcDef[] = [
       "Muốn vào thì tìm đội đủ người, ta đây chỉ mở cổng, chứ không dắt ai vào sinh ra tử.",
     ],
     color: 0x3a6f8f,
+  },
+  {
+    // Cổng vào Vô Nhai Uyên — tháp 40 tầng (docs/THIET_KE_VO_NHAI_UYEN.md, QUYET_DINH_M3 mục 83): chỉ đội trưởng mở được,
+    // nút do server dựng theo điều kiện của đội (server/src/systems/tower.ts). Đứng gần thủ môn bí cảnh; toạ độ cách mọi NPC > 64px (data-integrity).
+    // HÌNH: mượn khung thủ môn bí cảnh `thu_mon` (gen-assets alias); hiển thị y hệt Thu Môn Bí Cảnh. Năm dòng thoại dưới KHÔNG hiển thị trong tháp — cửa tháp dùng TOWER_GATE_GREETING của client (tower-gate.ts); giữ vì khuôn NpcDef cần dialog >= 4 dòng.
+    id: "vo_nhai",
+    name: "Diêu Không",
+    title: "Thủ Môn Vô Nhai",
+    x: TOWN_PX.x + 88,
+    y: TOWN_PX.y - 176,
+    dialog: [
+      "Vô Nhai Uyên là ngọn tháp bốn mươi tầng dưới vực sâu, giam muôn nghìn tàn hồn và cựu chiến binh cổ xưa không chịu tan.",
+      "Tháp mở cho đội từ một đến bốn người, nhưng kẻ chưa tới Nguyên Anh bước vào chỉ là dâng mạng cho hồn ma.",
+      "Mỗi tầng là một trận: dọn sạch mục tiêu trong hạn giờ thì thắng, được lên tầng cao hơn hoặc rút về đây; hết giờ hay cả đội ngã thì dừng ở đó.",
+      "Tầng đã thắng ghi theo chân linh, sống qua bao kiếp vẫn còn; chưa thắng thì đừng tham lên cao, tháp chỉ cho bước tiếp kẻ đã chứng minh mình sống sót.",
+      "Ta chỉ đứng đây mở cổng, chứ không dắt ai vào sinh tử. Muốn vào thì tìm đội đồng tâm; vào rồi, tính mạng là của các ngươi.",
+    ],
+    color: 0x5a7a6a,
   },
   {
     // Lò đan (nghề nhỏ lát 1, #514/#763): trạm alchemy ở Lạc Hà Trấn. Đứng đối xứng thợ rèn qua tâm trấn

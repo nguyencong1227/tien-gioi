@@ -26,6 +26,9 @@ import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
 import { getChromeGpuFlags } from "./chrome-gpu.mjs";
+import { AVATAR_PACK_URL, avatarPackFile } from "./avatar-perf.mjs";
+import { AVATAR_DRIVER_SOURCE, parseAvatarDriverReport } from "./avatar-driver.mjs";
+import { parseAvatarStats } from "./avatar-perf.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __filename = fileURLToPath(import.meta.url);
@@ -65,6 +68,8 @@ export const LEAK_MAP_IDS = [
   "u_hon_dien",
   "kiem_trach",
   "thien_mon_ha",
+  "ho_lam_hai",
+  "ma_xa_hoang",
 ];
 
 /** Biểu thức chạy trong trang: đổi `scene.map` sang bản đồ `id` (qua `window.__getMap`) và dựng lại hình ảnh; ném lỗi nếu id không tra được. */
@@ -160,6 +165,20 @@ async function runLeakTest() {
   // Web server tĩnh
   const server = http.createServer((req, res) => {
     const urlPath = req.url.split("?")[0];
+    // Gói hình ngoại hình theo lớp L0 (chưa nằm trong `client/dist`): cần khi `TG_LEAK_EXTRA` có `avatar=lop`, nếu không không hàng nào ghép và phép đo vô nghĩa
+    if (urlPath.startsWith(AVATAR_PACK_URL)) {
+      const file = avatarPackFile(urlPath, path.join(REPO, "docs/art/ngoai-hinh/l0"));
+      if (!file) {
+        res.writeHead(404);
+        res.end();
+        return;
+      }
+      res.writeHead(200, {
+        "Content-Type": MIMES[path.extname(file)] || "application/octet-stream",
+      });
+      res.end(fs.readFileSync(file));
+      return;
+    }
     let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
     if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
     const ext = path.extname(filePath);
@@ -263,6 +282,25 @@ async function runLeakTest() {
     }
 
     await sleep(1000);
+
+    // Ngoại hình theo lớp bật (`TG_LEAK_EXTRA` có `avatar=lop`): phép đo rò rỉ chỉ có nghĩa khi hệ ngoại hình THẬT SỰ chạy và có người ra / vào / đổi hướng (ghép, gỡ hàng, tải trang), nên
+    // bắt buộc có hệ + bot, và cho bot đi lại / chém / ra vào trong cả khởi động lẫn các chu kỳ (`avatar-driver.mjs`). Thiếu thì ĐỎ rõ, không xanh giả.
+    const avatarMode = /(^|&)avatar=lop(&|$)/.test(LEAK_EXTRA);
+    const AVATAR_STATS_JS = `JSON.stringify(window.__scene && window.__scene.avatar ? window.__scene.avatar.controller.stats() : null)`;
+    if (avatarMode) {
+      const started = await cdpSend("Runtime.evaluate", {
+        expression: `${AVATAR_DRIVER_SOURCE}\n;JSON.stringify(window.__tgAvatarDriver.start())`,
+        returnByValue: true,
+      });
+      const st = JSON.parse(started?.result?.result?.value ?? "null");
+      if (!st?.ok)
+        throw new Error(
+          `Cờ ngoại hình bật mà không chạy được bộ điều khiển bot: ${st?.error ?? "không rõ"} (cần crowd=N trong TG_LEAK_EXTRA).`,
+        );
+      console.log(
+        `- Ngoại hình theo lớp: bật, ${st.bots} bot đi lại / chém / ra vào trong cả phép đo`,
+      );
+    }
 
     // Mọi bản đồ trong LEAK_MAP_IDS phải tra được ngay trong trang, nếu không cả phép lặp bản đồ là vô nghĩa (đỏ rõ, không xanh giả)
     for (const id of LEAK_MAP_IDS) {
@@ -441,6 +479,33 @@ async function runLeakTest() {
     for (let cycle = 1; cycle <= iterations; cycle++) {
       await cdpSend("Runtime.evaluate", { expression: cycleExpr(WARMUP_CYCLES + cycle) });
       await sleep(120);
+    }
+
+    // Ngoại hình theo lớp: dừng bộ điều khiển (trả mọi bot về chỗ), đọc số đo hệ ngoại hình. Đỏ nếu hệ không thật sự làm việc: một lượt "không rò" khi không hàng nào được ghép là xanh giả.
+    if (avatarMode) {
+      const stopped = await cdpSend("Runtime.evaluate", {
+        expression: `window.__tgAvatarDriver ? window.__tgAvatarDriver.stop() : null`, // stop() đã trả chuỗi JSON
+        returnByValue: true,
+      });
+      const report = parseAvatarDriverReport(stopped?.result?.result?.value);
+      const statsRes = await cdpSend("Runtime.evaluate", {
+        expression: AVATAR_STATS_JS,
+        returnByValue: true,
+      });
+      const av = parseAvatarStats(statsRes?.result?.result?.value);
+      if (!report || !av)
+        throw new Error(
+          `Không đọc được báo cáo bộ điều khiển bot hoặc số đo hệ ngoại hình (báo cáo: ${stopped?.result?.result?.value ?? "?"}; số đo: ${statsRes?.result?.result?.value ?? "?"}).`,
+        );
+      console.log(
+        `- Ngoại hình theo lớp: bot ${report.bots} (${report.ticks} nhịp, ${report.turns} lần đổi hướng, ${report.slashes} cú chém, ${report.left} lần ra / ${report.returned} lần vào) | ghép ${av.composed} hàng, tải trang ${av.uploads} lần, gỡ ${av.evicted} hàng, ${av.pages} trang, ${av.rowsReady} hàng sẵn`,
+      );
+      if (av.composed === 0 || av.rowsReady === 0)
+        throw new Error(
+          `Hệ ngoại hình không làm việc (ghép ${av.composed}, hàng sẵn ${av.rowsReady}): phép đo rò rỉ vô nghĩa.`,
+        );
+      if (report.ticks === 0 || report.turns === 0 || report.slashes === 0)
+        throw new Error("Bộ điều khiển bot không đi lại / chém: phép đo rò rỉ không có tải.");
     }
 
     // Đợi dọn dẹp các hiệu ứng hoàn tất và ép buộc dọn rác (GC)

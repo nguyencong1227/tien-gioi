@@ -65,6 +65,13 @@ jobs:
       - name: Build client (harness phục vụ client/dist)
         run: npm run build
 
+      - name: Ghi phiên bản Chrome và ảnh runner (chẩn đoán kịch bản đo điểm ảnh)
+        # `e2e:doc-duoc` đỏ ở đúng MỘT job ngày 17/12 (nightly c1726cc4): job đó chạy trên ảnh runner 20261214.36.1, sáu job còn lại và mọi lượt xanh khác trên 20261129.15.1; hai lượt thử
+        # trong cùng job cho số trùng tới 0,1 (nghi do môi trường; mới MỘT mẫu trên ảnh mới nên chưa kết luận). Log chỉ ghi ảnh runner, không ghi Chrome: ghi cả hai để đối chiếu.
+        run: |
+          echo "Ảnh runner: ${ImageOS:-?} ${ImageVersion:-?}"
+          google-chrome --version || echo "Không có google-chrome trong PATH"
+
       - name: Chạy kịch bản E2E Shard ${{ matrix.shard }}/7 (e2e:all)
         id: e2e
         # Ghi chú về GPU:

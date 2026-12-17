@@ -5,6 +5,7 @@ import {
   DEFAULT_MAP_ID,
   DUNGEON_INVITE_MS,
   DUNGEON_OPEN_COOLDOWN_MS,
+  dayKey,
   LINH_HU_MAP_ID,
   MAX_DUNGEON_RUNS,
   NPC_BY_ID,
@@ -47,6 +48,7 @@ import {
   towerMemberJoined,
   towerNext,
   towerNoReward,
+  towerNotOpen,
   towerOpenFailMessage,
   towerSpots,
   type TowerMemberCheck,
@@ -63,7 +65,7 @@ const MEMBER = "Bravo";
 const key = (n: string) => n.toLowerCase();
 const NGUYEN_ANH = 4;
 
-/** Bảng `TOWER_NPCS` thật RỖNG (E thêm NPC ở T4): các ca cần NPC thì thêm tạm rồi gỡ. */
+/** Các ca cần NPC đứng gần thì thêm tạm `truong_tran` (bảng thật có `vo_nhai`, E thêm ở T4 #2055) rồi gỡ sau mỗi ca. */
 beforeEach(() => {
   (TOWER_NPCS as string[]).push(NPC_ID);
 });
@@ -779,6 +781,22 @@ describe("nhịp tick (tickTowerRun)", () => {
     ]);
   });
 
+  it("towerState báo số tầng còn tính thưởng hôm nay của CHÍNH người nhận (trần ngày TOWER_DAILY_FLOORS)", () => {
+    const r = room();
+    r.b.c.soul.tower = { best: 4, daily: { day: dayKey(r.w.now), floors: 7 } };
+    r.t.towerStates.length = 0;
+    r.w.tick = 20;
+    tickTowerRun(r.w);
+    const by = Object.fromEntries(r.t.towerStates.map((x) => [x.sid, x.msg]));
+    expect(by[LEADER].rewardsLeft).toBe(TOWER_DAILY_FLOORS);
+    expect(by[MEMBER].rewardsLeft).toBe(TOWER_DAILY_FLOORS - 7);
+    // ngày khác thì bộ đếm cũ không tính
+    r.b.c.soul.tower = { best: 4, daily: { day: "2020-01-01", floors: 10 } };
+    r.t.towerStates.length = 0;
+    tickTowerRun(r.w);
+    expect(r.t.towerStates.find((x) => x.sid === MEMBER)!.msg.rewardsLeft).toBe(TOWER_DAILY_FLOORS);
+  });
+
   it("canNext chỉ bật cho đội trưởng khi đã thắng và còn tầng / lượt", () => {
     const r = room();
     killAll(r, "lau_la");
@@ -952,6 +970,7 @@ describe("thưởng tầng (payTowerFloorReward)", () => {
   it("Linh thạch cố định theo dải x loại tầng, đánh dấu đã thưởng, báo toast, HUD cập nhật cờ rewarded", () => {
     const r = room();
     const coin0 = r.a.c.coin;
+    reward.items = []; // cô lập phần Linh thạch cố định; đồ rơi theo xác suất kiểm ở test riêng dưới
     r.t.towerStates.length = 0;
     const out = payTowerFloorReward(r.w, LEADER, 1)!;
     expect(out).toEqual({ coin: reward.coin, items: [] });
@@ -1008,6 +1027,15 @@ describe("thưởng tầng (payTowerFloorReward)", () => {
     expect(payTowerFloorReward(r.w, "NguoiLa", 1)).toBeUndefined();
     expect(payTowerFloorReward(r.w, LEADER, 0)).toBeUndefined();
     expect(payTowerFloorReward(r.w, LEADER, 41)).toBeUndefined();
+    expect(r.a.c.coin).toBe(0);
+  });
+
+  it("tầng chưa mở cho người này (nhảy tầng): toast nói rõ tầng, không thưởng", () => {
+    const r = room();
+    towerNotOpen(r.w, LEADER, 7);
+    expect(r.t.toasts.at(-1)?.msg.text).toContain("Tầng 7");
+    expect(r.t.toasts.at(-1)?.msg.text).toContain("chưa mở");
+    expect(r.st.awarded.size).toBe(0);
     expect(r.a.c.coin).toBe(0);
   });
 

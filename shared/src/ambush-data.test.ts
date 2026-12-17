@@ -45,8 +45,8 @@ describe("dữ liệu chặn đường: khung", () => {
 });
 
 describe("dữ liệu chặn đường THẬT: bầy kẻ chặn đường (CD5b #1065)", () => {
-  it("49 bầy; độ phủ ĐỦ cả ba bậc của MỌI bản đồ có chặn đường (Lang Hoang và Uy Vân Kinh do A nhập thay D / E / G đang tắt, #1466; Triều Khư và U Hồn Điện do A nhập ở lát chặn đường #1663; Kiếm Trạch ở lát 9-E và Thiên Môn Hạ ở lát 10-F, #1703): KHÔNG còn chỗ thiếu nào", () => {
-    expect(AMBUSH_FOES.length).toBe(49);
+  it("54 bầy (49 + 5 của Hồ Lâm Hải, #2038 lát Hồ-B); độ phủ ĐỦ cả ba bậc của MỌI bản đồ có chặn đường (Lang Hoang và Uy Vân Kinh do A nhập thay D / E / G đang tắt, #1466; Triều Khư và U Hồn Điện do A nhập ở lát chặn đường #1663; Kiếm Trạch ở lát 9-E và Thiên Môn Hạ ở lát 10-F, #1703): KHÔNG còn chỗ thiếu nào", () => {
+    expect(AMBUSH_FOES.length).toBe(54);
     expect(ambushCoverageViolations()).toEqual([]);
   });
 
@@ -359,6 +359,20 @@ describe("ambushViolations: bầy", () => {
 
 describe("ambushCoverageViolations", () => {
   const maps = MAPS.map((m) => m.id);
+  it("mặc định chỉ đòi phủ bản đồ ĐÃ có quái: bản đồ mở nhưng trống (`monsterCap {}`) được miễn, hết trống thì tự phải đủ", () => {
+    const empty = MAPS.filter((m) => m.monsterCap && Object.keys(m.monsterCap).length === 0).map(
+      (m) => m.id,
+    );
+    expect(empty).toContain("ma_xa_hoang"); // bản đồ yêu tộc thứ hai (mục 83) còn trống; Hồ Lâm Hải đã cho sinh (#2038 lát Hồ-B) nên phải đủ cảnh + bầy
+    expect(empty).not.toContain("ho_lam_hai");
+    // miễn: mặc định không nhắc tới nó; cho tên nó vào thì đòi đủ 3 mức x (cảnh + bầy) như mọi bản đồ khác
+    expect(ambushCoverageViolations().join("\n")).not.toMatch(/ma_xa_hoang/);
+    expect(ambushCoverageViolations(AMBUSH_SCENES, AMBUSH_FOES, ["ma_xa_hoang"]).length).toBe(
+      AMBUSH_TIERS.length * 2,
+    );
+    // Hồ Lâm Hải: đã có quái nên mặc định ĐÒI phủ và đã phủ đủ (không lỗi nào nhắc tới nó)
+    expect(ambushCoverageViolations(AMBUSH_SCENES, AMBUSH_FOES, ["ho_lam_hai"])).toEqual([]);
+  });
   it("dữ liệu rỗng thiếu mọi (bản đồ, mức): 2 lỗi (cảnh + bầy) mỗi ô", () => {
     expect(ambushCoverageViolations([], [], maps).length).toBe(
       maps.length * AMBUSH_TIERS.length * 2,

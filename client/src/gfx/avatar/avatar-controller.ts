@@ -44,6 +44,8 @@ export interface AvatarControllerOptions {
    * nhiều hàng mới gộp vào MỘT lần tải; hàng hiện chậm hơn chừng này, không bao giờ bị bỏ đói.
    */
   minUploadGapMs?: number;
+  /** Hạn chờ hàng mới (ms) trước khi thả hàng cũ đang hiện (mặc định `AVATAR_HOLD_MS`). */
+  holdMs?: number;
   /** Tiền tố khoá texture trang và khoá hoạt ảnh (mặc định `avatar-page-` / `av|`). */
   pagePrefix?: string;
   animPrefix?: string;
@@ -53,16 +55,62 @@ export interface AvatarControllerOptions {
   clock?: () => number;
 }
 
-/** Trạng thái gắn với MỘT người (cảnh giữ trên thực thể): hàng đang xin. */
+/**
+ * Trạng thái gắn với MỘT người (cảnh giữ trên thực thể): hàng đang xin (`want`) và hàng ĐANG HIỆN (`shown`: hàng gần nhất mà `bind` đã trả hoạt ảnh cho cảnh).
+ * `shown` giữ tham chiếu riêng: khi người đổi trạng thái / hướng mà hàng mới chưa sẵn sàng thì cảnh VẪN phát hoạt ảnh của hàng cũ (bước `keep`), nên hàng cũ KHÔNG được bị đẩy ra
+ * (frame bị huỷ dưới chân sprite làm Phaser ném `glTexture` null, vòng lặp game chết: #2134). Thả khi hàng mới được trả, khi `unbind`, hoặc quá `holdMs` chờ.
+ */
 export interface AvatarUser {
   want?: RowWant;
+  shown?: RowWant;
+  /** Mốc (đồng hồ cảnh) lúc đổi `want` gần nhất: tính hạn chờ `holdMs`. */
+  waitSince?: number;
 }
+
+/** Số khung có ghép được nhớ để tính `composeP95Ms`. */
+const COMPOSE_SAMPLES = 256;
+
+/** Chờ hàng mới quá chừng này (ms) mà vẫn chưa có thì thả hàng cũ đang hiện (cảnh rơi về bản dựng sẵn): tránh kẹt khi trang đầy toàn hàng đang hiện. */
+export const AVATAR_HOLD_MS = 1500;
 
 export interface AvatarAnim {
   /** Khoá hoạt ảnh Phaser đã đăng ký (`scene.anims`). */
   key: string;
   /** Hướng trái = lật ngang hàng `right`. */
   flip: boolean;
+}
+
+/**
+ * Số đo để `perf:mobile` / lớp phủ `?perf=1` (#2004 L7). Các số có chữ "tổng" CỘNG DỒN từ lúc dựng bộ điều khiển (lấy hai lần rồi trừ để ra số trong một cửa sổ đo).
+ */
+export interface AvatarStats {
+  /** Hàng đã ghép VÀ đã tải lên GPU (trả được cho cảnh). */
+  rowsReady: number;
+  /** Hàng đã ghép nhưng trang chưa tải lên. */
+  rowsWaiting: number;
+  /** Hàng chờ ghép. */
+  rowsPending: number;
+  /** Số trang đang giữ / trần theo bậc chất lượng. */
+  pages: number;
+  pageCap: number;
+  /** TỔNG hàng đã ghép. */
+  composed: number;
+  /** TỔNG lần tải một trang lên GPU (`texture.refresh()`: Phaser 3.90 tải lại CẢ trang, ~2 MB). */
+  uploads: number;
+  /** TỔNG hàng bị gỡ khỏi trang (hết chỗ / quá hạn / reset). */
+  evicted: number;
+  /** TỔNG thời gian ghép ở CPU (ms, đồng hồ `clock`). */
+  composeMs: number;
+  /** Thời gian ghép LỚN NHẤT của MỘT khung (ms) từ lúc dựng: đối chiếu ngân sách "ghép <= 4 ms mỗi khung ở CPU 4x" (thiết kế mục 7). */
+  composeMaxMs: number;
+  /** Số trang tải lên GPU LỚN NHẤT trong MỘT khung từ lúc dựng: ngân sách "tối đa MỘT trang mỗi khung". */
+  uploadsMaxPerTick: number;
+  /** p95 thời gian ghép (ms) của MỘT khung, tính trên các khung CÓ ghép hàng (tối đa 256 khung gần nhất): ổn định hơn `composeMaxMs` (một khung ngoại lai: GC, máy chung, kéo cả MAX lên). */
+  composeP95Ms: number;
+  /** Số người ĐANG giữ một hàng cũ (`shown`) trong lúc hàng mới (`want`) chưa sẵn sàng (#2135): hàng giữ chiếm chỗ trong trang, nên con số này lớn nghĩa là trang bị ghim bởi hàng "đang hiện". */
+  rowsHeld: number;
+  /** TỔNG lần phải thả hàng giữ vì chờ quá `holdMs` (cảnh rơi về bản dựng sẵn): khác 0 nghĩa là trang đầy toàn hàng đang hiện. */
+  holdTimeouts: number;
 }
 
 export class AvatarController {
@@ -77,8 +125,24 @@ export class AvatarController {
   private lastTrim = 0;
   /** Lần tải trang gần nhất (đồng hồ cảnh); `-Infinity` = chưa tải lần nào. */
   private lastUpload = Number.NEGATIVE_INFINITY;
+  // Bộ đếm cộng dồn cho `stats()` (đo hiệu năng; không ảnh hưởng hành vi)
+  private composedTotal = 0;
+  private uploadsTotal = 0;
+  private evictedTotal = 0;
+  private composeMsTotal = 0;
+  private composeMaxMsSeen = 0;
+  private uploadsMaxPerTickSeen = 0;
+  private holdTimeoutsTotal = 0;
+  /** Vòng đệm thời gian ghép của các khung có ghép hàng (cho `composeP95Ms`); ghi một ô mỗi khung có ghép, không cấp phát. */
+  private readonly composeSamples = new Float64Array(COMPOSE_SAMPLES);
+  private composeSampleN = 0;
+  /** Người đang giữ hàng cũ (`shown !== want`, #2135); chỉ để đếm cho `stats()`. */
+  private readonly held = new Set<AvatarUser>();
+  /** Đồng hồ dựng MỘT lần (không cấp phát hàm mới mỗi khung trong `tick`). */
+  private readonly clock: () => number;
 
   constructor(private readonly o: AvatarControllerOptions) {
+    this.clock = o.clock ?? (() => performance.now());
     this.atlas = new RowAtlas({
       cellW: o.cell.w,
       cellH: o.cell.h,
@@ -135,29 +199,59 @@ export class AvatarController {
       : null;
     const prev = user.want;
     if (!prev || prev.lookKey !== lookKey || prev.state !== state || prev.dir !== baked) {
-      if (prev) this.cache.release(prev);
+      // Hàng cũ ĐANG HIỆN (cảnh còn phát hoạt ảnh của nó) thì GIỮ tham chiếu tới khi hàng mới được trả; chưa hiện bao giờ thì thả ngay
+      if (prev && prev !== user.shown) this.cache.release(prev);
       user.want = { lookKey, state, dir: baked, priority };
+      user.waitSince = now;
       this.cache.want(user.want, now);
+      if (user.shown) this.held.add(user); // hàng đang hiện nay khác hàng muốn: giữ
     }
     const key = rowCacheKey(lookKey, state, baked);
-    if (this.cache.status(key) !== "ready" || !this.visible.has(key)) return null;
+    if (this.cache.status(key) !== "ready" || !this.visible.has(key)) {
+      // Chờ quá lâu (trang đầy toàn hàng đang hiện): thả hàng cũ để nhường chỗ; `shown` rỗng báo cho `AvatarSystem.frame` biết cảnh phải về bản dựng sẵn
+      if (
+        user.shown &&
+        user.shown !== user.want &&
+        now - (user.waitSince ?? now) >= (this.o.holdMs ?? AVATAR_HOLD_MS)
+      ) {
+        this.cache.release(user.shown);
+        user.shown = undefined;
+        this.held.delete(user);
+        this.holdTimeoutsTotal++;
+      }
+      return null;
+    }
     this.cache.touch({ lookKey, state, dir: baked }, now);
+    // Hàng mới được trả: cảnh sẽ chuyển sang nó, thả hàng cũ đã giữ
+    if (user.shown && user.shown !== user.want) this.cache.release(user.shown);
+    user.shown = user.want;
+    this.held.delete(user);
     return { key: this.animKeyOf(key), flip: def.directional ? flip : false };
   }
 
   /** Người rời vùng nhìn / bị huỷ / tắt ngoại hình theo lớp: thả hàng đang giữ. */
   unbind(user: AvatarUser): void {
     if (user.want) this.cache.release(user.want);
+    if (user.shown && user.shown !== user.want) this.cache.release(user.shown);
     user.want = undefined;
+    user.shown = undefined;
+    user.waitSince = undefined;
+    this.held.delete(user);
   }
 
   /** Gọi MỖI KHUNG: ghép các hàng chờ trong ngân sách, đăng ký hoạt ảnh của hàng mới, tải tối đa N trang lên GPU, định kỳ gỡ hàng cũ. */
   tick(now: number): void {
+    const t0 = this.clock();
     const r = this.cache.tick(now, {
       budgetMs: this.o.budgetMs,
       maxRows: this.o.maxRows,
-      clock: this.o.clock,
+      clock: this.clock,
     });
+    const spent = this.clock() - t0;
+    this.composeMsTotal += spent;
+    if (spent > this.composeMaxMsSeen) this.composeMaxMsSeen = spent;
+    if (r.composed.length > 0) this.composeSamples[this.composeSampleN++ % COMPOSE_SAMPLES] = spent;
+    this.composedTotal += r.composed.length;
     for (const key of r.composed) {
       this.makeAnim(key);
       this.waiting.add(key);
@@ -165,6 +259,9 @@ export class AvatarController {
     if (now - this.lastUpload >= (this.o.minUploadGapMs ?? 0)) {
       const uploaded = this.surface.flush(this.o.maxUploadsPerFrame ?? 1);
       if (uploaded.length > 0) this.lastUpload = now; // chỉ tính lần có tải thật: khung không có trang bẩn không làm trễ lần sau
+      this.uploadsTotal += uploaded.length;
+      if (uploaded.length > this.uploadsMaxPerTickSeen)
+        this.uploadsMaxPerTickSeen = uploaded.length;
       for (const page of uploaded) {
         for (const key of [...this.waiting])
           if (this.surface.pageOf(key) === page) {
@@ -181,6 +278,34 @@ export class AvatarController {
     }
   }
 
+  /** Số đo hiện tại (xem `AvatarStats`): rẻ, không cấp phát gì ngoài một đối tượng nhỏ; gọi từ lớp phủ `?perf=1` và từ `perf:mobile`. */
+  stats(): AvatarStats {
+    return {
+      rowsReady: this.visible.size,
+      rowsWaiting: this.waiting.size,
+      rowsPending: this.cache.pending,
+      pages: this.atlas.pageCount,
+      pageCap: this.o.maxPages,
+      composed: this.composedTotal,
+      uploads: this.uploadsTotal,
+      evicted: this.evictedTotal,
+      composeMs: this.composeMsTotal,
+      composeMaxMs: this.composeMaxMsSeen,
+      composeP95Ms: this.composeP95(),
+      uploadsMaxPerTick: this.uploadsMaxPerTickSeen,
+      rowsHeld: this.held.size,
+      holdTimeouts: this.holdTimeoutsTotal,
+    };
+  }
+
+  /** p95 (hạng gần nhất) của các mẫu thời gian ghép; 0 khi chưa khung nào ghép. Chỉ gọi từ `stats()` (sắp xếp một bản sao <= 256 số). */
+  private composeP95(): number {
+    const n = Math.min(this.composeSampleN, COMPOSE_SAMPLES);
+    if (n === 0) return 0;
+    const sorted = this.composeSamples.slice(0, n).sort();
+    return sorted[Math.ceil(0.95 * n) - 1]!;
+  }
+
   /** Mất ngữ cảnh GPU / đổi bản đồ: ghép lại mọi hàng đang cần. */
   reset(): void {
     this.cache.reset();
@@ -195,6 +320,7 @@ export class AvatarController {
     this.surface.destroy();
     this.visible.clear();
     this.waiting.clear();
+    this.held.clear();
   }
 
   // ---------------------------------------------------------------- nội bộ
@@ -219,6 +345,7 @@ export class AvatarController {
 
   /** Hàng bị gỡ khỏi trang (hết chỗ / quá hạn / `reset`): gỡ khung + hoạt ảnh, không còn trả cho cảnh. */
   private dropRow(rowKey: string): void {
+    this.evictedTotal++;
     this.visible.delete(rowKey);
     this.waiting.delete(rowKey);
     const animKey = this.animKeyOf(rowKey);

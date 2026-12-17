@@ -1,0 +1,224 @@
+// Số đo hệ ngoại hình theo lớp cho `measure-mobile-perf.mjs` (#2004 L7): hàm THUẦN (không Chrome, không CDP), có test (`avatar-perf.test.ts`).
+import fs from "node:fs";
+import path from "node:path";
+
+/** Địa chỉ gói hình ngoại hình theo lớp mà client xin (`AVATAR_PACK_BASE_URL` ở `gfx/avatar/shared-store.ts`). */
+export const AVATAR_PACK_URL = "/assets/avatar/";
+
+/**
+ * Đường dẫn tệp thật của một yêu cầu `/assets/avatar/<...>` trong thư mục gói `packDir` (gói L0 ở `docs/art/ngoai-hinh/l0`, chưa nằm trong `client/dist`), hoặc `null` nếu địa chỉ không thuộc gói,
+ * thoát khỏi thư mục (`..`, kể cả `%2e%2e`), là thư mục, hoặc không có. Dùng chung cho `measure-mobile-perf.mjs` và `leak-test.mjs`; KHÔNG ghi gì.
+ */
+export function avatarPackFile(urlPath, packDir) {
+  if (typeof urlPath !== "string" || !urlPath.startsWith(AVATAR_PACK_URL)) return null;
+  let rel;
+  try {
+    rel = path.normalize(decodeURIComponent(urlPath.slice(AVATAR_PACK_URL.length)));
+  } catch {
+    return null; // %-mã hỏng
+  }
+  const file = path.join(packDir, rel);
+  if (!file.startsWith(packDir + path.sep)) return null;
+  try {
+    return fs.statSync(file).isFile() ? file : null;
+  } catch {
+    return null;
+  }
+}
+
+// Nguồn số liệu: `window.__scene.avatar.controller.stats()` (`client/src/gfx/avatar/avatar-controller.ts`, `AvatarStats`).
+
+/** Các trường của `AvatarStats` (`avatar-controller.ts`); thiếu một trường là bỏ cả số đo. */
+export const AVATAR_STAT_KEYS = [
+  "rowsReady",
+  "rowsWaiting",
+  "rowsPending",
+  "pages",
+  "pageCap",
+  "composed",
+  "uploads",
+  "evicted",
+  "composeMs",
+  "composeMaxMs",
+  "composeP95Ms",
+  "uploadsMaxPerTick",
+  "rowsHeld",
+  "holdTimeouts",
+];
+
+/** Đọc `JSON.stringify(controller.stats())` (không tin: rác / null thì `null`). */
+export function parseAvatarStats(raw) {
+  try {
+    const o = JSON.parse(String(raw ?? "null"));
+    if (!o || typeof o !== "object") return null;
+    const n = (k) => (Number.isFinite(o[k]) ? o[k] : null);
+    const out = {};
+    for (const k of AVATAR_STAT_KEYS) {
+      out[k] = n(k);
+      if (out[k] === null) return null;
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Số đo hệ ngoại hình trong MỘT cửa sổ lấy mẫu: các số CỘNG DỒN (`composed`, `uploads`, `evicted`, `composeMs`) lấy hiệu cuối - đầu, `uploadsPerSec` chia theo cửa sổ; trạng thái (`rowsReady`...,
+ * `pages`) lấy ở cuối; các số `total*` là CỘNG DỒN từ lúc dựng cảnh (lấy ở cuối); `textureMb` = số trang x bytes một trang RGBA. Thiếu số đầu hoặc cuối thì `null`.
+ */
+export function summarizeAvatarWindow(start, end, windowMs, pageBytes) {
+  if (!start || !end || !(windowMs > 0)) return null;
+  const diff = (k) => Math.max(0, end[k] - start[k]);
+  return {
+    rowsReady: end.rowsReady,
+    rowsWaiting: end.rowsWaiting,
+    rowsPending: end.rowsPending,
+    pages: end.pages,
+    pageCap: end.pageCap,
+    textureMb: Number(((end.pages * pageBytes) / (1024 * 1024)).toFixed(2)),
+    uploads: diff("uploads"),
+    uploadsPerSec: Number((diff("uploads") / (windowMs / 1000)).toFixed(2)),
+    composed: diff("composed"),
+    composeMs: Number(diff("composeMs").toFixed(1)),
+    evicted: diff("evicted"),
+    // TỔNG từ lúc dựng cảnh (đợt tải DỒN lúc đông người vào cùng lúc nằm ở đây, không ở cửa sổ lấy mẫu đã ổn định)
+    totalUploads: end.uploads,
+    totalComposed: end.composed,
+    totalComposeMs: Number(end.composeMs.toFixed(1)),
+    totalEvicted: end.evicted,
+    // ĐỈNH một khung (từ lúc dựng): đối chiếu "ghép <= 4 ms / khung" và "tối đa MỘT trang tải / khung"
+    composeMaxMs: Number(end.composeMaxMs.toFixed(2)),
+    // p95 các khung CÓ ghép (ổn định hơn MAX: một khung ngoại lai / máy chung kéo MAX lên, A đo 33 ms so với 14,6 ms của B cùng kịch bản)
+    composeP95Ms: Number(end.composeP95Ms.toFixed(2)),
+    uploadsMaxPerTick: end.uploadsMaxPerTick,
+    // Hàng CŨ đang được giữ lúc hàng mới chưa sẵn sàng (#2135): số người giữ ở cuối cửa sổ, lần quá hạn phải thả trong cửa sổ và TỔNG từ lúc dựng
+    rowsHeld: end.rowsHeld,
+    holdTimeouts: diff("holdTimeouts"),
+    totalHoldTimeouts: end.holdTimeouts,
+  };
+}
+
+/** Biểu thức đọc tên bộ dựng hình WebGL của trang (`WEBGL_debug_renderer_info`; không có thì `RENDERER`); `null` nếu cảnh chưa có WebGL. */
+export const RENDERER_JS = `(() => { const g = window.__scene && window.__scene.game && window.__scene.game.renderer && window.__scene.game.renderer.gl; if (!g) return null; const e = g.getExtension("WEBGL_debug_renderer_info"); return String(e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); })()`;
+
+/**
+ * Nhãn bộ dựng hình cho bảng (điều kiện của A: số đo ngoại hình phụ thuộc GPU, bảng phải ghi rõ): "phần mềm" nếu tên có SwiftShader / llvmpipe / software, còn lại là "GPU thật".
+ * Thiếu tên thì "không rõ". Đây là máy chủ đo, KHÔNG phải điện thoại: CPU giảm 4x / 6x chỉ mô phỏng phần JS.
+ */
+export function describeRenderer(raw) {
+  const s = typeof raw === "string" ? raw.replace(/\s+/g, " ").trim() : "";
+  if (!s) return "không rõ";
+  // Chuỗi ANGLE ("ANGLE (NVIDIA, Vulkan 1.4 (NVIDIA NVIDIA GeForce RTX 5060 (0x2F06)), NVIDIA)"): chỉ giữ tên thiết bị, gộp từ lặp liền nhau ("NVIDIA NVIDIA")
+  const m = s.match(/^ANGLE \(([^,]+), (?:Vulkan [\d.]+ \()?([^,()]+)/);
+  const name = m
+    ? m[2].trim().replace(/\b(\S+) \1\b/g, "$1")
+    : s.length > 80
+      ? `${s.slice(0, 77)}...`
+      : s;
+  return /swiftshader|llvmpipe|software|softpipe/i.test(s)
+    ? `phần mềm: ${name}`
+    : `GPU thật: ${name}`;
+}
+
+/**
+ * Ngân sách ƯỚC TÍNH ở `docs/THIET_KE_NGOAI_HINH.md` mục 7 (số trên giấy, CHƯA đo tới #2004): `textureMb` 50 người ~6-18 MB; ghép <= 4 ms mỗi khung ở CPU 4x;
+ * tối đa MỘT trang tải mỗi khung; draw call thêm <= số trang + 2.
+ */
+export const AVATAR_BUDGET = {
+  textureMbRange: [6, 18],
+  composeMsPerFrame: 4,
+  uploadsPerFrame: 1,
+  extraDrawCalls: (pages) => pages + 2,
+};
+
+/**
+ * Đối chiếu MỘT kết quả đo ngoại hình (`avatar` = `summarizeAvatarWindow`) với ngân sách mục 7, từng dòng `{ metric, measured, limit, verdict, note }`: `verdict` là "ĐẠT" / "LỆCH" / "?".
+ * `ref` = kết quả của kịch bản THAM CHIẾU cùng bậc / cùng CPU không bật cờ ngoại hình (để lấy draw call thêm); thiếu thì dòng draw call là "?". `cpu` là hệ số giảm CPU (4, 6): ngân sách ghép
+ * 4 ms chỉ định nghĩa ở 4x (ở 6x chỉ in để tham khảo, `verdict` "?").
+ */
+export function avatarBudgetLines({ avatar, drawCallsP95, ref, cpu, jsP95Ms, jsBudgetMs }) {
+  const lines = [];
+  const add = (metric, measured, limit, ok, note = "") =>
+    lines.push({ metric, measured, limit, verdict: ok === null ? "?" : ok ? "ĐẠT" : "LỆCH", note });
+  if (!avatar) return lines;
+  const [lo, hi] = AVATAR_BUDGET.textureMbRange;
+  add(
+    "Bộ nhớ trang ngoại hình (MB)",
+    avatar.textureMb,
+    `ước tính ${lo}-${hi}`,
+    avatar.textureMb <= hi,
+    avatar.textureMb < lo ? "dưới ước tính (ít trang hơn dự kiến)" : "",
+  );
+  add("Số trang", avatar.pages, `<= ${avatar.pageCap} (trần bậc)`, avatar.pages <= avatar.pageCap);
+  const refDraw = ref?.drawCallsP95;
+  if (Number.isFinite(drawCallsP95) && Number.isFinite(refDraw)) {
+    const extra = drawCallsP95 - refDraw;
+    add(
+      "Draw call thêm (p95, so kịch bản tham chiếu)",
+      extra,
+      `<= ${AVATAR_BUDGET.extraDrawCalls(avatar.pages)} (số trang + 2)`,
+      extra <= AVATAR_BUDGET.extraDrawCalls(avatar.pages),
+    );
+  } else
+    add("Draw call thêm (p95, so kịch bản tham chiếu)", "?", "số trang + 2", null, "thiếu số đo");
+  // Ngân sách ghép định nghĩa ở CPU giảm 4x: số đo ở hệ số khác CHUẨN HOÁ về 4x (nhân 4 / cpu, thời gian CPU tỉ lệ tuyến tính với hệ số giảm) rồi mới so, không để "đạt" oan ở 6x
+  const to4x = (ms) => (cpu > 0 ? Number(((ms * 4) / cpu).toFixed(2)) : ms);
+  const composeAt4x = to4x(avatar.composeMaxMs);
+  const composeP95At4x = to4x(avatar.composeP95Ms);
+  add(
+    "Ghép CPU, khung lâu nhất (ms, quy về CPU 4x)",
+    composeAt4x,
+    `<= ${AVATAR_BUDGET.composeMsPerFrame}`,
+    composeAt4x <= AVATAR_BUDGET.composeMsPerFrame,
+    cpu === 4 ? "" : `đo thô ${avatar.composeMaxMs} ms ở CPU ${cpu}x, quy về 4x`,
+  );
+  // Cùng ngân sách nhưng theo p95 các khung CÓ ghép: không dính khung ngoại lai (GC / máy chung); bản sửa #2136 so bằng số ổn định này
+  add(
+    "Ghép CPU, p95 các khung có ghép (ms, quy về CPU 4x)",
+    composeP95At4x,
+    `<= ${AVATAR_BUDGET.composeMsPerFrame}`,
+    composeP95At4x <= AVATAR_BUDGET.composeMsPerFrame,
+    cpu === 4 ? "" : `đo thô ${avatar.composeP95Ms} ms ở CPU ${cpu}x, quy về 4x`,
+  );
+  add(
+    "Trang tải lên GPU trong một khung (đỉnh)",
+    avatar.uploadsMaxPerTick,
+    `<= ${AVATAR_BUDGET.uploadsPerFrame}`,
+    avatar.uploadsMaxPerTick <= AVATAR_BUDGET.uploadsPerFrame,
+  );
+  if (Number.isFinite(jsP95Ms) && Number.isFinite(jsBudgetMs))
+    add("JS update p95 (ms)", jsP95Ms, `<= ${jsBudgetMs} (bậc)`, jsP95Ms <= jsBudgetMs);
+  return lines;
+}
+
+/**
+ * Kết luận một kịch bản: "không đạt" nếu có dòng LỆCH, "đạt" nếu có dòng ĐẠT và KHÔNG dòng nào LỆCH (dòng "?" không làm hỏng kết luận), "không đo được" nếu chẳng có dòng nào ĐẠT / LỆCH
+ * (không có số đo thì không được ghi "đạt"). Luôn là TÍN HIỆU SỚM (gói L0 là mẫu).
+ */
+export function avatarVerdict(lines) {
+  if (lines.some((l) => l.verdict === "LỆCH")) return "không đạt";
+  return lines.some((l) => l.verdict === "ĐẠT") ? "đạt" : "không đo được";
+}
+
+/** Bảng Markdown cho `docs/HIEU_NANG_DI_DONG.md`: mỗi kịch bản một hàng (`items`: `{ id, tier, cpu, renderer, avatar, drawCallsP95, jsP95Ms, lines }`; `renderer` là chuỗi thô của trang, nhãn qua `describeRenderer`). */
+export function avatarTableMd(items) {
+  const f = (v) => (v === null || v === undefined ? "?" : String(v));
+  // Cột "LỆCH ngân sách": từng dòng LỆCH ghi số đo và trần (điều kiện của A: báo lệch TỪNG dòng, không chỉ một chữ "không đạt")
+  const lech = (lines) => {
+    const bad = lines.filter((l) => l.verdict === "LỆCH");
+    return bad.length === 0
+      ? "-"
+      : bad.map((l) => `${l.metric}: ${l.measured} (${l.limit})`).join("; ");
+  };
+  const rows = items.map((r) => {
+    const a = r.avatar;
+    const draw = r.lines.find((l) => l.metric.startsWith("Draw call thêm"));
+    return `| \`${r.id}\` | ${r.tier} | ${r.cpu} | ${describeRenderer(r.renderer)} | ${f(a?.rowsReady)} (giữ ${f(a?.rowsHeld)}, quá hạn ${f(a?.totalHoldTimeouts)}) | ${f(a?.pages)}/${f(a?.pageCap)} (${f(a?.textureMb)} MB) | ${f(a?.totalUploads)} (đỉnh ${f(a?.uploadsMaxPerTick)}/khung) | ${f(a?.totalComposed)} hàng, ${f(a?.totalComposeMs)} ms (đỉnh ${f(a?.composeMaxMs)}, p95 ${f(a?.composeP95Ms)} ms/khung) | ${f(a?.totalEvicted)} | ${f(r.drawCallsP95)} (thêm ${f(draw?.measured)}) | ${f(r.jsP95Ms)} | ${avatarVerdict(r.lines)} | ${lech(r.lines)} |`;
+  });
+  return [
+    "| Kịch bản | Bậc | CPU | Bộ dựng hình | Hàng sẵn (giữ cũ, quá hạn) | Trang / trần (bộ nhớ) | Tải trang (tổng) | Ghép (tổng) | Hàng bị gỡ | Draw call p95 | JS p95 (ms) | Kết luận (tín hiệu sớm) | Dòng LỆCH ngân sách mục 7 |",
+    "|---|---|---|---|---|---|---|---|---:|---|---:|---|---|",
+    ...rows,
+  ].join("\n");
+}

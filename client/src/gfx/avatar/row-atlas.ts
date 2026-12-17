@@ -87,6 +87,11 @@ export class RowAtlas {
     this.maxPages = Number.isInteger(maxPages) && maxPages > 0 ? maxPages : 0;
   }
 
+  /** Số trang đang giữ (chỉ để đo: `AvatarController.stats`). */
+  get pageCount(): number {
+    return this.pages.length;
+  }
+
   /** Số ô mỗi trang. */
   get cellsPerPage(): number {
     return this.cols * this.lines;
