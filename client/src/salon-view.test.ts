@@ -112,7 +112,7 @@ describe("salon-view: báo giá và nhãn nút", () => {
 
   it("lời chào là hằng của client, không chữ Hán", () => {
     expect(SALON_GREETING.length).toBeGreaterThan(20);
-    expect(SALON_GREETING).not.toMatch(/[一-鿿]/);
+    expect(SALON_GREETING).not.toMatch(/[\u4e00-\u9fff]/);
   });
 });
 
