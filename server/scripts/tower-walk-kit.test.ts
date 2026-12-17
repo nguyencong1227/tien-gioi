@@ -225,4 +225,72 @@ describe("Vô Nhai Uyên — bot solo đi tháp (máy chủ thật, #2057 T6 ph�
     expect(last?.best, "HUD best = 1").toBe(1);
     expect(TOWER_DAILY_FLOORS - (last?.rewardsLeft ?? 0), "đã tính thưởng 1 tầng hôm nay").toBe(1);
   }, 30_000);
+
+  it("thăng HAI tầng liên tiếp (towerNext qua giao thức client thật): best=2, daily.floors=2, Linh thạch cộng dồn đúng hai phần thưởng", async () => {
+    const bot = await spawnBot(`ThapBot ${++seq}`);
+    await enterTower(bot, 1);
+
+    // Tầng 1: sinh quái, hạ hết, thắng — thưởng GHI đúng một lần (đã canh ở ca trên).
+    await waitFor(
+      () => (worldOf(bot.room) as any).state.monsters.size > 0,
+      5000,
+      "tầng 1 sinh quái",
+    );
+    const sid = bot.room.sessionId;
+    const coin0 = worldOf(bot.room).ctrl.get(sid)!.coin as number;
+    killAllTowerMonsters(bot.room, sid);
+    const f1 = towerFloorOf(1)!;
+    const saved1 = await waitFor(
+      () => {
+        const t = readSoulTower(bot.name);
+        return t && t.best === 1 && t.daily?.floors === 1 ? t : undefined;
+      },
+      5000,
+      "thắng tầng 1 (best=1, daily.floors=1)",
+    );
+    expect(saved1.best, "best tầng 1").toBe(1);
+    expect(saved1.daily!.floors, "daily.floors tầng 1").toBe(1);
+    const coin1 = worldOf(bot.room).ctrl.get(sid)!.coin as number;
+    expect(coin1 - coin0, "thưởng tầng 1 đúng MỘT lần").toBe(TOWER_REWARD[f1.band][f1.kind].coin);
+
+    // Đội trưởng chọn LÊN TẦNG KẾ qua tin `towerNext` thật (client -> máy chủ); máy chủ `towerNext` -> `startFloor(2)`.
+    bot.room.send(TOWER_MSG.next, {});
+    await waitFor(
+      () => (worldOf(bot.room) as any).state.monsters.size > 0,
+      5000,
+      "tầng 2 sinh quái sau towerNext",
+    );
+
+    // Tầng 2: hạ hết, thắng — best lên 2, daily.floors CỘNG DỒN đúng 2 (KHÔNG vượt trần, KHÔNG thiếu), thưởng cộng dồn.
+    const f2 = towerFloorOf(2)!;
+    killAllTowerMonsters(bot.room, sid);
+    const saved2 = await waitFor(
+      () => {
+        const t = readSoulTower(bot.name);
+        return t && t.best === 2 && t.daily?.floors === 2 ? t : undefined;
+      },
+      5000,
+      "thắng tầng 2 (best=2, daily.floors=2)",
+    );
+    expect(saved2.best, "best lên tầng 2").toBe(2);
+    expect(saved2.daily!.floors, "daily.floors cộng dồn đúng 2").toBe(2);
+    const coin2 = worldOf(bot.room).ctrl.get(sid)!.coin as number;
+    expect(coin2 - coin1, "thưởng tầng 2 đúng MỘT lần").toBe(TOWER_REWARD[f2.band][f2.kind].coin);
+    expect(coin2 - coin0, "Linh thạch hai tầng cộng dồn").toBe(
+      TOWER_REWARD[f1.band][f1.kind].coin + TOWER_REWARD[f2.band][f2.kind].coin,
+    );
+
+    // HUD cuối cùng của bot báo tầng 2, best 2, đã tính thưởng 2 tầng hôm nay (rewardsLeft = 10 - 2).
+    await waitFor(
+      () =>
+        bot.towerStates.some(
+          (s) => s.floor === 2 && s.best === 2 && TOWER_DAILY_FLOORS - (s.rewardsLeft ?? 0) === 2,
+        ),
+      5000,
+      "HUD tầng 2 đã tính thưởng 2 tầng",
+    );
+    const last = [...bot.towerStates].reverse().find((s) => s.floor === 2 && s.best === 2)!;
+    expect(last?.best, "HUD best = 2").toBe(2);
+    expect(TOWER_DAILY_FLOORS - (last?.rewardsLeft ?? 0), "đã tính thưởng 2 tầng hôm nay").toBe(2);
+  }, 30_000);
 });
