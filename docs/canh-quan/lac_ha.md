@@ -13,6 +13,7 @@
 | Hoa trắng ngà | #fff0d8 | đào trắng, hoa dại, sen trắng |
 | Đá xám ấm | #b3aca0 | đá tảng, miếu nhỏ, đèn đá |
 | Đá bóng | #96907f | mặt khuất của đá, nền bia, rêu khô |
+| Nấm ngà | #e2c299 | nấm nhạt, thân đào già khô, bãi cát ven sông |
 | Đất đường | #cf8a66 | nấm, gốc khô, đất đường, thân đào già |
 | Ánh phủ ấm | #ffe2b0 | ánh chiều phủ lên cảnh, sương sớm ấm |
 
