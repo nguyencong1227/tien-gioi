@@ -98,5 +98,5 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 
 | Dev | Bản đồ | Issue |
 |---|---|---|
-| B | `lac_ha` (bản mẫu thật, A chọn 18/12), `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van` (A chia lại 18/12: D chưa có md nào sau ~14 giờ; sáu bản đồ đầu của #2144 xong); mỗi bản đồ kèm `scenery.json` sinh ra | #2162, #2144 |
-| G | `trieu_khu`, `u_hon_dien`, `kiem_trach`, `thien_mon_ha`, `ho_lam_hai`, `ma_xa_hoang`, `bi_canh_linh_hu` | xem GitHub (nhãn dev-g, mục 84) |
+| B | `lac_ha` (bản mẫu thật, A chọn 18/12), `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van` (A chia lại 18/12: D chưa có md nào sau ~14 giờ; sáu bản đồ đầu của #2144 xong), `trieu_khu` (A chia lại lần 3, 18/12 ~04:25: G chưa có nhánh md nào); mỗi bản đồ kèm `scenery.json` sinh ra | #2162, #2144, #2145 |
+| G | `u_hon_dien`, `kiem_trach` (B nhận, xem #2195), `thien_mon_ha`, `ho_lam_hai`, `ma_xa_hoang`, `bi_canh_linh_hu` (nếu ~08:00 18/12 G chưa có nhánh thì B làm tiếp theo thứ tự này) | xem GitHub (nhãn dev-g, mục 84) |
