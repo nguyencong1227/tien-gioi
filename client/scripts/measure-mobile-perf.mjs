@@ -13,7 +13,7 @@
  *   npm run perf:mobile
  *   node client/scripts/measure-mobile-perf.mjs [--quick] [--tier low|mid|high] [--cpu 1|4|6] [--only id1,id2]
  *   node client/scripts/measure-mobile-perf.mjs --scenery-pairs [--repeat 3] [--tier low] [--only id,...] [--write]   (CẶP cảnh quan, #2156: nền `visual=1` / ứng viên `+ scenery=1` cho
- *     kiem_trach + lac_ha (thêm `--strict-js`: JS p95 vượt trần là vi phạm kể cả khi tải máy cao), đo XEN KẼ `--repeat` lượt, in hiệu trung vị so với trần mục 6.2 `THIET_KE_CANH_DA_DANG.md`; `--write` ghi docs/perf-scenery-results.json cho `perf-gate.mjs`)
+ *     kiem_trach + lac_ha (thêm `--strict-js`: JS p95 vượt trần là vi phạm kể cả khi tải máy cao), đo XEN KẼ `--repeat` lượt, in hiệu trung vị so với trần mục 6.2 `THIET_KE_CANH_DA_DANG.md`; `--write` ghi docs/perf-scenery-results.json cho `perf-gate.mjs`; chạy MỘT PHẦN thì GHÉP vào mốc cũ theo `id`, cả bộ thì ghi đè)
  *   TG_PERF_EXTRA=fx=goc node client/scripts/measure-mobile-perf.mjs --only combat-low-4x   (nối tham số URL vào mọi kịch bản: đo A / B)
  *   node client/scripts/measure-mobile-perf.mjs --avatar [--cpu 4|6] [--tier low|mid|high]   (ngoại hình theo lớp, #2004 L7: Trấn đông 50 người, 50 ngoại hình khác nhau; kịch bản `optIn` KHÔNG chạy mặc định;
  *     máy chủ tạm phục vụ gói hình L0 từ docs/art/ngoai-hinh/l0 ở /assets/avatar/; in số hàng / trang / lần tải trang lên GPU / thời gian ghép CPU; thoát mã 1 nếu hệ ngoại hình không dựng hoặc không hàng nào sẵn sàng)
@@ -50,6 +50,7 @@ import {
   formatSceneryDeltaSummary,
   parseRepeat,
   parseSceneryReady,
+  planSceneryWrite,
   sceneryPairScenarios,
   sceneryReadyJs,
 } from "./scenery-perf.mjs";
@@ -1049,8 +1050,21 @@ if (pairItems.length > 0) {
   if (!delta.ok) process.exitCode = 1;
   if (forceWrite) {
     const PAIR_JSON_PATH = path.join(REPO, "docs/perf-scenery-results.json");
-    fs.writeFileSync(PAIR_JSON_PATH, JSON.stringify(pairItems, null, 2) + "\n", "utf-8");
-    console.log(`- Đã lưu kết quả cặp cảnh quan (JSON): ${PAIR_JSON_PATH}`);
+    // Chạy MỘT PHẦN (`--only` / `--tier` / `--cpu` / `--quick`): GHÉP vào tệp mốc cũ theo `id` thay vì ghi đè chỉ còn phần vừa đo (đo lại cả bộ thì ghi đè như cũ)
+    const plan = planSceneryWrite({
+      partial: isQuick || Boolean(filterOnly) || Boolean(filterTier) || Boolean(filterCpu),
+      existingText: fs.existsSync(PAIR_JSON_PATH) ? fs.readFileSync(PAIR_JSON_PATH, "utf-8") : null,
+      fresh: pairItems,
+    });
+    if (plan.warn) console.warn(`[Cảnh báo] ${plan.warn}`);
+    if (plan.merged)
+      console.log(
+        `- Chạy một phần: GHÉP vào mốc cũ (giữ ${plan.kept} lượt cũ, thay / thêm ${pairItems.length} lượt vừa đo).`,
+      );
+    fs.writeFileSync(PAIR_JSON_PATH, JSON.stringify(plan.out, null, 2) + "\n", "utf-8");
+    console.log(
+      `- Đã lưu kết quả cặp cảnh quan (JSON, ${plan.out.length} lượt): ${PAIR_JSON_PATH}`,
+    );
   }
 }
 
