@@ -461,6 +461,11 @@
       "mapId": "trieu_khu",
       "files": [
         {
+          "path": "map-trieu_khu/scenery.json",
+          "bytes": 13404,
+          "sha256": "142faad8a0b4455009523094be13b2c5d9f8dc80761620f666c1f3cef3a24366"
+        },
+        {
           "path": "map-trieu_khu/tileset_world.png",
           "bytes": 19496,
           "sha256": "2625546c256280acc4b195ece2b7d5e3c94eedb2594da31241a4f77e0d2ed590"
@@ -471,7 +476,7 @@
           "sha256": "3507825499d6ee14ac7ca4e0fbf8d0213971560818df7391b744ca04c427c10c"
         }
       ],
-      "bytes": 146237
+      "bytes": 159641
     },
     {
       "id": "map:u_hon_dien",
