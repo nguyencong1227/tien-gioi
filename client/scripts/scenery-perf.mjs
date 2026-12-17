@@ -142,6 +142,45 @@ export function parseRepeat(raw) {
   return { ok: false, error: `--repeat phải là số nguyên 1-${MAX_REPEAT} (nhận "${raw}")` };
 }
 
+/**
+ * GHÉP kết quả đo MỘT PHẦN vào tệp mốc đã có (`--only` / `--tier` / `--cpu` / `--quick` cùng `--write`): bỏ khỏi tệp cũ MỌI lượt có `id` trùng một `id` vừa đo
+ * (đo lại một kịch bản thì thay trọn các lượt của nó, không để lẫn lượt cũ với lượt mới trong cùng một trung vị), giữ nguyên phần còn lại, rồi nối kết quả mới.
+ * Trước đây `--only ... --write` ghi đè tệp chỉ còn phần vừa đo (mất mốc của mọi bản đồ khác; A gặp ở #2193 / #2194 và phải ghép tay).
+ * Hàm thuần để test. `existing` không phải mảng (tệp hỏng / chưa có) thì coi như rỗng; phần tử không có `id` chuỗi trong tệp cũ được GIỮ (không đoán là trùng).
+ * @param {unknown} existing nội dung tệp mốc cũ (đã parse JSON)
+ * @param {any[]} fresh các lượt vừa đo
+ * @returns {any[]}
+ */
+export function mergeSceneryResults(existing, fresh) {
+  const ids = new Set(fresh.map((r) => r?.id).filter((id) => typeof id === "string"));
+  const kept = Array.isArray(existing)
+    ? existing.filter((r) => !(typeof r?.id === "string" && ids.has(r.id)))
+    : [];
+  return [...kept, ...fresh];
+}
+
+/**
+ * Quyết định nội dung tệp mốc khi có `--write`: đo MỘT PHẦN (`partial`) thì GHÉP vào tệp cũ (`mergeSceneryResults`), đo cả bộ thì ghi đè bằng kết quả mới.
+ * Tệp cũ chưa có (`existingText` null) -> ghi phần vừa đo; tệp cũ không phải JSON mảng -> cũng ghi phần vừa đo nhưng kèm `warn` (KHÔNG im lặng: tệp mốc cũ hỏng
+ * thì người chạy phải biết là mốc của các bản đồ khác đã mất, lấy lại bằng `git checkout`). Hàm thuần: `measure-mobile-perf.mjs` chỉ lo đọc / ghi tệp.
+ * @param {{ partial: boolean, existingText: string | null | undefined, fresh: any[] }} p
+ * @returns {{ out: any[], merged: boolean, kept: number, warn: string }}
+ */
+export function planSceneryWrite({ partial, existingText, fresh }) {
+  const overwrite = (warn = "") => ({ out: fresh, merged: false, kept: 0, warn });
+  if (!partial || existingText === null || existingText === undefined) return overwrite();
+  let prev;
+  try {
+    prev = JSON.parse(existingText);
+  } catch (e) {
+    return overwrite(`Tệp mốc cũ không đọc được (${e.message}): ghi đè bằng phần vừa đo.`);
+  }
+  if (!Array.isArray(prev))
+    return overwrite("Tệp mốc cũ không phải mảng JSON: ghi đè bằng phần vừa đo.");
+  const out = mergeSceneryResults(prev, fresh);
+  return { out, merged: true, kept: out.length - fresh.length, warn: "" };
+}
+
 /** Tải máy 1 phút (loadavg) trên mức này thì CẢNH BÁO: JS p95 nhiễu, đo lại khi máy rảnh (tài liệu mục 7: `uptime` < 2). */
 export const SCENERY_LOAD_WARN = 4;
 
