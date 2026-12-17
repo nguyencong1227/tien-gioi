@@ -68,10 +68,12 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 | Cụm | >= 3 dòng | >= 2 |
 | `Ưu tiên` 1 | mỗi bảng Cây / Thảm / Cảnh >= 2 dòng ưu tiên 1 | như thường |
 | Chữ ký vật chặn 1x1 ưu tiên 1 | Cây: tổng `Biến thể` của các dòng `Chặn=co`, `Chân=1x1`, ưu tiên 1 >= 3 (hai dòng x 2 biến thể là đủ). Cảnh: các dòng `Chặn=co`, `Chân=1x1`, ưu tiên 1 (bảng Cảnh không có cột Biến thể, mỗi dòng một chữ ký) phải KHÔNG CÓ dòng nào (bản đồ không có đá) hoặc >= 3 dòng | như thường |
+| Chữ ký 1x1 ưu tiên 1 phải MỌC ĐƯỢC giữa rừng (B gặp ở `han_van`, 18/12) | Cột `Mọc ở` của vật CHẶN có nhóm kề ô (`ven_nuoc` / `can_da` / `bo_duong`) chỉ cho mọc kề thứ đó, nên ô cây giữa rừng chỉ còn các loài KHÔNG kén ô kề. Bậc Thấp chỉ vẽ ưu tiên 1: cần >= 2 loài Cây (hoặc >= 3 loài đá) `Chặn=co`, `Chân=1x1`, ưu tiên 1 mà `Mọc ở` chỉ có `co` / `moi_noi` (không `bo_duong`...), tổng biến thể >= 3. Thiếu thì `client/scripts/dung-canh-quan.test.ts` đỏ V6 "vật giống hệt liền nhau" lúc sinh `scenery.json`. **Từ 18/12 test khung (`shared/src/canh-quan-doc.test.ts`) canh luật này cho bảng CÂY** (loài `Mọc ở` có `ven_nuoc` / `can_da` / `bo_duong` / `gan_cong` / `trong_tran` không tính vào >= 3 chữ ký); bảng Cảnh (đá) vẫn đỏ muộn lúc sinh. Loài kén ô kề để ưu tiên 2 trở lên |
 | Khuôn chặn có Ưu tiên 1 | MỖI khuôn chặn có trong tệp (Cây, hoặc Cảnh `Chặn=co`, theo `Chân`: `1x1`, `2x2`...) cần >= 1 dòng `Ưu tiên` 1. Bậc Thấp chỉ vẽ Ưu tiên 1 mà vị trí khuôn không đổi theo bậc: cổ thụ `2x2` chỉ Ưu tiên 2 thì ô chặn của nó bị bỏ trống ở bậc Thấp (tường tàng hình). `npm run canh-quan -w client` đỏ nếu thiếu | như thường |
 | Cây phải `Chặn=co`, `Cao` >= 2 | MỌI dòng bảng Cây: `Chặn=co` (cây là vật chặn; hình thuần ghi ở bảng Thảm thực vật) và `Cao` >= 2 tới khi có hình cho lớp ô (L4). Test khung đỏ ngay ở PR, không đợi tới lúc sinh `scenery.json` |
 | Cảnh `Chặn=khong` không `Cao` >= 3 | `sanitizeScenery` cấm vật không chặn cao >= 3 (người đi xuyên qua biến mất giữa tán): cho `Chặn=co` hoặc hạ `Cao` |
 | Tổng Cây + Thảm + Cảnh | <= 40 dòng (mỗi loại x biến thể là khung trong atlas; ngân sách do B chốt, có thể cắt thêm) | <= 30 |
+| Trần số loại theo bậc (luật V7, `TIER_MAX_KINDS` ở `client/src/gfx/scenery/scenery-types.ts`) | Đếm dòng Cây + Thảm + Cảnh theo `Ưu tiên`: ưu tiên 1 <= 16 dòng; ưu tiên <= 2 <= **28 dòng**; ưu tiên <= 3 <= 40 dòng. Vượt thì `client/scripts/dung-canh-quan.test.ts` đỏ "V7 N loại ở bậc mid > trần 28" (bộ dựng `npm run canh-quan` và test khung KHÔNG báo: chạy cả hai test trước khi mở PR) | như thường (chưa có số riêng cho bí cảnh) |
 
 ## 3. Luật nội dung (cùng luật mọi nội dung game)
 
@@ -97,6 +99,5 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 
 | Dev | Bản đồ | Issue |
 |---|---|---|
-| B | `lac_ha` (bản mẫu thật, A chọn 18/12; kèm `scenery.json` sinh ra) | #2162 |
-| D | `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van` | xem GitHub (nhãn dev-d, mục 84) |
-| G | `trieu_khu`, `u_hon_dien`, `kiem_trach`, `thien_mon_ha`, `ho_lam_hai`, `ma_xa_hoang` ✅, `bi_canh_linh_hu` | xem GitHub (nhãn dev-g, mục 84) |
+| B | `lac_ha` (bản mẫu thật, A chọn 18/12), `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van` (A chia lại 18/12: D chưa có md nào sau ~14 giờ; sáu bản đồ đầu của #2144 xong), `kiem_trach`, `trieu_khu` (A chia lại lần 3, 18/12 ~04:25: G chưa có nhánh md nào); mỗi bản đồ kèm `scenery.json` sinh ra | #2162, #2144, #2145 |
+| G | `u_hon_dien`, `thien_mon_ha`, `ho_lam_hai`, `ma_xa_hoang` ✅, `bi_canh_linh_hu` (nếu ~08:00 18/12 G chưa có nhánh thì B làm tiếp theo thứ tự này) | xem GitHub (nhãn dev-g, mục 84) |

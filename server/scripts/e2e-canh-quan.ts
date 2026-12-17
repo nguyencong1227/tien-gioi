@@ -45,12 +45,14 @@ async function main() {
   }
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-canh-quan-chrome-"));
   const app = express();
-  // L1b: gói `map:kiem_trach` giả có / không `scenery.json` (manifest sửa theo chế độ; tệp phục vụ từ bộ nhớ, KHÔNG ghi vào client/dist)
+  // L1b: gói `map:kiem_trach` giả có / không `scenery.json` (manifest sửa theo chế độ; tệp phục vụ từ bộ nhớ, KHÔNG ghi vào client/dist).
+  // `kiem_trach` CÓ gói thật từ #2145 (md của B): các chế độ GIẢ (`none` / `good` / `empty` / `badjson`) gỡ mục `scenery.json` THẬT khỏi manifest trước, rồi mới chèn mục giả
+  // (nếu không, manifest vẫn liệt kê tệp thật mà ca `none` trả 404 => cả gói hỏng, cây không dựng); chế độ `real` để nguyên manifest và tệp thật (ca 5 kiểm gói thật của `kiem_trach`).
   const mod = async (f: string) =>
     (await import(pathToFileURL(path.join(repoRoot, f)).href)) as any;
   const builder = await mod("client/scripts/canh-quan-md.mjs");
   const fixture = await mod("client/scripts/canh-quan-fixture.ts");
-  let sceneryMode: "none" | "good" | "empty" | "badjson" = "none";
+  let sceneryMode: "none" | "good" | "empty" | "badjson" | "real" = "none";
   let sceneryHits = 0;
   const sceneryBody = (): string | null =>
     sceneryMode === "good"
@@ -67,18 +69,22 @@ async function main() {
           : null;
   app.get("/packs/manifest.json", (_req, res) => {
     const manifest = JSON.parse(readFileSync(path.join(clientDist, "packs/manifest.json"), "utf8"));
-    const body = sceneryBody();
-    if (body !== null) {
+    if (sceneryMode !== "real") {
       const pk = manifest.packs.find((x: { id: string }) => x.id === "map:kiem_trach");
-      pk.files.push({
-        path: "map-kiem_trach/scenery.json",
-        bytes: Buffer.byteLength(body),
-        sha256: createHash("sha256").update(body).digest("hex"),
-      });
+      pk.files = pk.files.filter((f: { path: string }) => f.path !== "map-kiem_trach/scenery.json");
+      const body = sceneryBody();
+      if (body !== null) {
+        pk.files.push({
+          path: "map-kiem_trach/scenery.json",
+          bytes: Buffer.byteLength(body),
+          sha256: createHash("sha256").update(body).digest("hex"),
+        });
+      }
     }
     res.set("Cache-Control", "no-store").json(manifest);
   });
-  app.get("/packs/map-kiem_trach/scenery.json", (_req, res) => {
+  app.get("/packs/map-kiem_trach/scenery.json", (_req, res, next) => {
+    if (sceneryMode === "real") return void next(); // gói thật: để `express.static` phục vụ tệp trong client/dist
     sceneryHits++;
     const body = sceneryBody();
     if (body === null) return void res.status(404).end();
@@ -301,24 +307,20 @@ async function main() {
 
     // ---------------------------------------------------------------- 5. bản đồ khác: MỌI bản đồ có `scenery.json` THẬT trong gói
     // Danh sách lấy từ manifest gói đã build (md thật của B / D / G sinh ra ở `client/public/packs/map-<id>/`): thêm bản đồ mới thì tự vào, không phải sửa kịch bản.
-    // `kiem_trach` là bản đồ của ca 6 (gói GIẢ phục vụ từ bộ nhớ, đổi chế độ theo ca) nên không tính ở đây; chưa có bản đồ thật nào thì dùng `lac_ha` (catalog tạm).
+    // `kiem_trach` cũng có gói thật: ca này đặt chế độ `real` (manifest + tệp thật), ca 6 sau đó đổi sang gói GIẢ (đặt chế độ riêng mỗi lần).
     const distManifest = JSON.parse(
       readFileSync(path.join(clientDist, "packs/manifest.json"), "utf8"),
     ) as {
       packs: { mapId?: string; files: { path: string }[] }[];
     };
     const realPackMaps = distManifest.packs
-      .filter(
-        (p) =>
-          p.mapId &&
-          p.mapId !== "kiem_trach" &&
-          p.files.some((f) => f.path.endsWith("/scenery.json")),
-      )
+      .filter((p) => p.mapId && p.files.some((f) => f.path.endsWith("/scenery.json")))
       .map((p) => p.mapId!);
     must(
       realPackMaps.includes("lac_ha"),
       `manifest gói không có scenery.json của lac_ha (có: ${realPackMaps.join(", ")})`,
     );
+    sceneryMode = "real";
     for (const mapId of realPackMaps) {
       await T.send("Page.navigate", {
         url: `http://127.0.0.1:${PORT}/?map=${mapId}&crowd=3&debug=1&visual=1&scenery=1`,
