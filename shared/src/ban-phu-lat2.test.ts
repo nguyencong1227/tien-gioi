@@ -12,6 +12,7 @@ import {
   DROP_TABLES,
   elementOf,
   ITEM_BY_ID,
+  MONSTER_REALM,
   NPC_BY_ID,
   RECIPES,
   sellPrice,
@@ -150,6 +151,29 @@ describe("công thức Bàn phù (lao_phu)", () => {
       }
   });
 
+  it("nguyên liệu HỢP cảnh giới: có nguồn rơi từ quái bậc trong [rarity phù, rarity+1] (cùng bậc hoặc cao hơn đúng 1 bậc, như sách chiêu `book-drop-realm`)", () => {
+    // Luật (comment #2027 của A): nguyên liệu phù phải rơi từ quái CÓ KHAI BẬC (MONSTER_REALM) KHÔNG xa bậc phù — cho
+    // phép cùng bậc hoặc cao hơn đúng 1 bậc (dữ liệu thật: phù LK rarity1 có `da_ho` bậc2, phù TC rarity2 có `suong_mao`
+    // bậc3, phù KĐ rarity3 có `han_lang_mao` bậc4). Đột biến `vay_mang`(bậc2) -> `han_lang_mao`(bậc4) trong công thức TC
+    // (band 2-3) -> KHÔNG có nguồn trong band -> ĐỎ.
+    for (const r of recipes) {
+      const rarity = ITEM_BY_ID[r.output.itemId]!.rarity;
+      for (const inp of r.inputs) {
+        const near = Object.entries(DROP_TABLES).some(
+          ([m, table]) =>
+            table.some((e) => e.itemId === inp.itemId) &&
+            MONSTER_REALM[m] !== undefined &&
+            MONSTER_REALM[m]! >= rarity &&
+            MONSTER_REALM[m]! <= rarity + 1,
+        );
+        expect(
+          near,
+          `${r.id}:${inp.itemId} phải có nguồn rơi từ quái bậc ${rarity}-${rarity + 1}`,
+        ).toBe(true);
+      }
+    }
+  });
+
   it("phí `coin` số nguyên dương <= COIN_CAP", () => {
     for (const r of recipes) {
       expect(Number.isInteger(r.coin), r.id).toBe(true);
@@ -213,6 +237,28 @@ describe("luật khoá dữ liệu phù (#817)", () => {
       const el = elementOf(e.id.slice(4));
       expect(el, `${it.id}: hệ lạ`).toBeDefined();
       expect(it.desc.includes(el!.name), `${it.id}: desc phải nêu hệ ${el!.name}`).toBe(true);
+    }
+  });
+
+  it("(7) đột biến ĐỎ: nguyên liệu công thức phù lấy từ quái bậc CAO HƠN choán (vd vay_mang TC -> han_lang_mao NA) -> không có nguồn trong band bậc phù", () => {
+    // Luật (comment #2027 của A): nguyên liệu phù phải rơi từ quái bậc trong [rarity, rarity+1].
+    // Đột biến: đổi nguyên liệu TC (vay_mang bậc 2) sang đồ NA (han_lang_mao bậc 4) trong công thức TC (rarity 2, band 2-3)
+    // -> han_lang_mao chỉ rơi từ quái bậc 4, KHÔNG có nguồn trong band -> ĐỎ. Trước đây test chỉ kiểm "có rơi" nên KHÔNG bắt.
+    for (const r of RECIPES.filter((x) => x.npcId === "lao_phu")) {
+      const rarity = ITEM_BY_ID[r.output.itemId]!.rarity;
+      for (const inp of r.inputs) {
+        const near = Object.entries(DROP_TABLES).some(
+          ([m, table]) =>
+            table.some((e) => e.itemId === inp.itemId) &&
+            MONSTER_REALM[m] !== undefined &&
+            MONSTER_REALM[m]! >= rarity &&
+            MONSTER_REALM[m]! <= rarity + 1,
+        );
+        expect(
+          near,
+          `${r.id}:${inp.itemId} phải có nguồn rơi từ quái bậc ${rarity}-${rarity + 1}`,
+        ).toBe(true);
+      }
     }
   });
 });
