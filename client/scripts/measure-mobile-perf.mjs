@@ -805,7 +805,9 @@ console.table(
   })),
 );
 
-const isFiltered = isQuick || Boolean(filterTier) || Boolean(filterCpu) || Boolean(filterOnly);
+// `--avatar` cũng là chạy MỘT PHẦN (chỉ nhóm ngoại hình): không được ghi đè bảng docs bằng sáu dòng đó, trừ khi có `--write`
+const isFiltered =
+  isQuick || wantAvatar || Boolean(filterTier) || Boolean(filterCpu) || Boolean(filterOnly);
 const shouldWriteDocs = !isFiltered || forceWrite;
 
 if (shouldWriteDocs) {
