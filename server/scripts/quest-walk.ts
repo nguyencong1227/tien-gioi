@@ -1,9 +1,12 @@
 // Công cụ bot kiểm tra tính khả thi MỌI nhiệm vụ trên máy chủ Colyseus thật (Issue #757).
-// Chạy trên cổng ngẫu nhiên độc lập (freePort()), tuyệt đối KHÔNG đụng cổng 2567 (prod) hay các cổng dev.
+// Chạy trên cổng ngẫu nhiên độc lập (listenWithRetry), tuyệt đối KHÔNG đụng cổng 2567 (prod) hay các cổng dev.
 // Cách dùng:
 //   npm run quest-walk -w server
 //   npm run quest-walk -w server -- --quest=nhap_the
 //   npm run quest-walk -w server -- --map=lac_ha
+//   npm run quest-walk -w server -- --chain
+//   npm run quest-walk -w server -- --phu=lac_ha      // đi mọi việc phụ có giver ở bản đồ đó
+//   npm run quest-walk -w server -- --phu=all         // đi việc phụ của MỌI bản đồ
 //   npm run quest-walk -w server -- --give-all
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
@@ -33,6 +36,7 @@ import {
   PLAYER_RADIUS,
   NPC_BY_ID,
   PROTOCOL_VERSION,
+  MAIN_QUEST_START,
   QUESTS,
   QUEST_BY_ID,
   QUEST_PREV,
@@ -57,7 +61,7 @@ import {
   type SkillSlot,
 } from "@tien-gioi/shared";
 import { defineRooms } from "../src/rooms/WorldRoom";
-import { freePort } from "../src/test-port";
+import { listenWithRetry } from "../src/test-port";
 import { gridOf, planPath, type Grid } from "../src/balance/search-check";
 import { safeSpot } from "../src/systems/movement";
 import { hashSecret, savePlayer } from "../src/store";
@@ -726,10 +730,98 @@ export function planQuestSteps(q: QuestDef): PlannedQuest {
   };
 }
 
+/**
+ * Bản đồ của NPC giao một nhiệm vụ (Issue #2041): `NPC_BY_ID[q.giver]?.mapId`, quy về `DEFAULT_MAP_ID` khi NPC KHÔNG khai `mapId`
+ * (NPC ở bản đồ mặc định — 17/84 nhiệm vụ ở Lạc Hà). DÙNG CHUNG cho nhánh `--map` và `listSideQuestsForMap` để hai nhánh KHÔNG lệch:
+ * trước đây `listSideQuestsForMap` thiếu `?? DEFAULT_MAP_ID` nên bỏ sót TOÀN BỘ việc phụ của bản đồ mặc định (chạy `--phu=lac_ha` ra 0).
+ */
+export function questGiverMapId(q: QuestDef): string {
+  return NPC_BY_ID[q.giver]?.mapId ?? DEFAULT_MAP_ID;
+}
+
+/**
+ * Liệt kê VIỆC PHỤ của một bản đồ (Issue #2041): mọi `QuestDef` có NPC giao (`giver`) ở bản đồ `mapId` mà KHÔNG thuộc chuỗi chính
+ * (không tới được từ `MAIN_QUEST_START` theo `next`). Dùng cho cờ `--phu <mapId>`: bot chơi thử mọi việc phụ của một bản đồ ngay khi
+ * nội dung mới (E / D) đẩy PR, rồi báo việc nào XONG / KẸT.
+ *
+ * Xếp thứ tự: (1) cảnh giới rồi bậc tăng dần (`minRealm`), việc dễ trước; (2) tôn trọng `QUEST_PREV` — nhiệm vụ trước phải đứng trước
+ * nhiệm vụ phụ thuộc (sắp xếp topo Kahn, mỗi bước chọn trong số các nút đủ điều kiện nút có khoá nhỏ nhất nên vẫn ưu tiên việc dễ);
+ * (3) `id` để xác định. `src` cho phép tiêm dữ liệu giả vào để test thuần.
+ */
+export function listSideQuestsForMap(
+  mapId: string,
+  src: {
+    quests?: readonly QuestDef[];
+    start?: string;
+    questById?: Record<string, QuestDef>;
+    giverMapId?: (q: QuestDef) => string | undefined;
+    prevOf?: (id: string) => string | undefined;
+  } = {},
+): QuestDef[] {
+  const quests = src.quests ?? QUESTS;
+  const start = src.start ?? MAIN_QUEST_START;
+  const questById = src.questById ?? QUEST_BY_ID;
+  const giverMapId = src.giverMapId ?? questGiverMapId;
+  const prevOf = src.prevOf ?? ((id) => QUEST_PREV[id]);
+
+  // 1. Tập id của chuỗi chính: đi từ `start` theo `next` (giống logic `--chain`).
+  const mainChain = new Set<string>();
+  let cur: string | undefined = start;
+  while (cur && !mainChain.has(cur)) {
+    mainChain.add(cur);
+    cur = questById[cur]?.next;
+  }
+
+  // 2. Việc phụ = có giver ở bản đồ, KHÔNG thuộc chuỗi chính, KHÔNG phải chính mốc đầu.
+  const side = quests.filter(
+    (q) => q.id !== start && !mainChain.has(q.id) && giverMapId(q) === mapId,
+  );
+
+  // 3. Xếp topo theo QUEST_PREV (chỉ tính cạnh prev->quest khi prev cũng là việc phụ trong tập), ưu tiên khoá (cảnh giới, bậc, id).
+  // Khoá cảnh giới là số (realm*10+tier) để so sánh đúng kể cả cảnh giới ≥ 10 trong tương lai.
+  const realmKey = (q: QuestDef): number => (q.minRealm?.realm ?? 0) * 10 + (q.minRealm?.tier ?? 0);
+  const byKeyThenId = (a: QuestDef, b: QuestDef): number =>
+    realmKey(a) - realmKey(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const sideIds = new Set(side.map((q) => q.id));
+  const indeg = new Map<string, number>(side.map((q) => [q.id, 0]));
+  const adj = new Map<string, string[]>();
+  for (const q of side) {
+    const prev = prevOf(q.id);
+    if (prev && sideIds.has(prev)) {
+      indeg.set(q.id, (indeg.get(q.id) ?? 0) + 1);
+      const list = adj.get(prev) ?? [];
+      list.push(q.id);
+      adj.set(prev, list);
+    }
+  }
+  const result: QuestDef[] = [];
+  const placed = new Set<string>();
+  while (result.length < side.length) {
+    // Nút đủ điều kiện (indeg = 0, chưa đặt), chọn khoá nhỏ nhất.
+    const ready = [...side]
+      .filter((q) => !placed.has(q.id) && (indeg.get(q.id) ?? 0) === 0)
+      .sort(byKeyThenId);
+    if (ready.length === 0) {
+      // Chu trình (không nên xảy ra với dữ liệu thật): ghép phần còn lại theo khoá, không ném.
+      for (const q of [...side].filter((q) => !placed.has(q.id)).sort(byKeyThenId)) {
+        result.push(q);
+      }
+      break;
+    }
+    const chosen = ready[0]!;
+    result.push(chosen);
+    placed.add(chosen.id);
+    for (const cid of adj.get(chosen.id) ?? []) indeg.set(cid, (indeg.get(cid) ?? 1) - 1);
+  }
+  return result;
+}
+
 export interface QuestWalkOptions {
   questId?: string;
   mapId?: string;
   chain?: boolean;
+  /** Đi mọi VIỆC PHỤ (không thuộc chuỗi chính) của một bản đồ: `<mapId>` hoặc `all` (mọi bản đồ). Mục 83. */
+  phu?: string;
   giveAll?: boolean;
   timeoutSec?: number;
   silent?: boolean;
@@ -1518,11 +1610,22 @@ export async function walkSingleQuest(
             if (t?.mapId) nextMapReceived = t.mapId;
           });
 
-          room!.send("travel", { portalId: portal.id });
+          // `moveTo` đã đưa bot vào tầm cổng, nhưng dưới tải nặng server tick chậm có thể chưa hội tụ vị
+          // trí khi gửi travel -> bị từ chối "phải đứng gần cổng". Bot ĐÃ ở cổng nên đợi một lát rồi gửi
+          // lại (không lo hồi chiêu: planTravel chỉ ghi travelAt khi đi qua THÀNH CÔNG, từ chối thì không).
+          const sendTravel = () => {
+            lastToast = "";
+            room!.send("travel", { portalId: portal.id });
+          };
+          sendTravel();
 
           const travelWait = Date.now();
-          while (!nextMapReceived && Date.now() - travelWait < 5000) {
+          while (!nextMapReceived && Date.now() - travelWait < 8000) {
             checkAbort();
+            if (lastToast.includes("Phải đứng gần cổng") && Date.now() - travelWait > 250) {
+              await new Promise((res) => setTimeout(res, 200));
+              sendTravel();
+            }
             await new Promise((res) => setTimeout(res, 60));
           }
 
@@ -2279,6 +2382,47 @@ export async function walkSingleQuest(
   }
 }
 
+/**
+ * Chọn danh sách nhiệm vụ cần đi theo các cờ --quest/--map/--chain/--phu (thuần, KHÔNG cần máy chủ).
+ * Mặc định (không cờ) là toàn bộ QUESTS. --phu <mapId> đi việc phụ có giver ở bản đồ đó; --phu all là việc phụ của mọi bản đồ.
+ */
+export function questsForWalk(options: {
+  questId?: string;
+  mapId?: string;
+  chain?: boolean;
+  phu?: string;
+}): QuestDef[] {
+  if (options.questId) {
+    const found = QUEST_BY_ID[options.questId];
+    if (!found) throw new Error(`Không tìm thấy nhiệm vụ có ID '${options.questId}'.`);
+    return [found];
+  }
+  if (options.chain) {
+    // Chỉ chạy chuỗi chính từ MAIN_QUEST_START qua các mốc tiếp theo
+    const chainIds: string[] = [];
+    let cur = MAIN_QUEST_START;
+    chainIds.push(cur);
+    while (true) {
+      const next = QUESTS.find((q) => QUEST_PREV[q.id] === cur);
+      if (!next) break;
+      cur = next.id;
+      chainIds.push(cur);
+    }
+    return chainIds.map((id) => QUEST_BY_ID[id]!).filter(Boolean);
+  }
+  if (options.mapId) {
+    // Cùng luật với listSideQuestsForMap (qua questGiverMapId) để NPC ở bản đồ mặc định KHÔNG bị lệch.
+    return QUESTS.filter((q) => questGiverMapId(q) === options.mapId);
+  }
+  if (options.phu) {
+    // --phu <mapId>: chỉ việc phụ có giver ở bản đồ đó; --phu all: việc phụ của mọi bản đồ (xếp theo listSideQuestsForMap)
+    return options.phu === "all"
+      ? MAP_ORDER.flatMap((mId) => listSideQuestsForMap(mId))
+      : listSideQuestsForMap(options.phu);
+  }
+  return QUESTS;
+}
+
 /** Chạy bộ kiểm thử khả thi toàn bộ hoặc một phần QUESTS trên máy chủ Colyseus thật */
 export async function runQuestWalk(options: QuestWalkOptions = {}): Promise<{
   results: QuestWalkResult[];
@@ -2293,36 +2437,17 @@ export async function runQuestWalk(options: QuestWalkOptions = {}): Promise<{
 
   const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
   defineRooms(server);
-  const port = await freePort();
-  assertNotProd(port, "quest-walk");
-  await server.listen(port);
+  // `listenWithRetry` (không `freePort` rồi `listen` rời: hai tệp song song có thể giành cùng cổng giữa hai bước -> EADDRINUSE, #376); luật cổng 2567 kiểm TRƯỚC mỗi lần nghe
+  const port = await listenWithRetry({
+    listen: (p) => {
+      assertNotProd(p, "quest-walk");
+      return server.listen(p);
+    },
+  });
 
   const client = new Client(`ws://127.0.0.1:${port}`);
 
-  let questsToRun = QUESTS;
-  if (options.questId) {
-    const found = QUEST_BY_ID[options.questId];
-    if (!found) throw new Error(`Không tìm thấy nhiệm vụ có ID '${options.questId}'.`);
-    questsToRun = [found];
-  } else if (options.chain) {
-    // Chỉ chạy chuỗi chính 29 nhiệm vụ từ nhap_the qua các mốc tiếp theo
-    const chainIds: string[] = [];
-    let cur = "nhap_the";
-    chainIds.push(cur);
-    while (true) {
-      const next = QUESTS.find((q) => QUEST_PREV[q.id] === cur);
-      if (!next) break;
-      cur = next.id;
-      chainIds.push(cur);
-    }
-    questsToRun = chainIds.map((id) => QUEST_BY_ID[id]!).filter(Boolean);
-  } else if (options.mapId) {
-    questsToRun = QUESTS.filter((q) => {
-      const giver = NPC_BY_ID[q.giver];
-      const mId = giver?.mapId ?? DEFAULT_MAP_ID;
-      return mId === options.mapId;
-    });
-  }
+  const questsToRun = questsForWalk(options);
 
   console.log(`========================================================================`);
   console.log(`  TIÊN GIỚI - QUEST-WALK: BOT KIỂM TRA KHẢ THI NHIỆM VỤ (Issue #757)`);
@@ -2468,6 +2593,20 @@ if (isDirectCli) {
   const mapArg = args.find((a) => a.startsWith("--map="))?.split("=")[1];
   const chain = args.includes("--chain");
   const giveAll = args.includes("--give-all");
+  const phuArg = args.find((a) => a.startsWith("--phu="))?.split("=")[1];
+  if (phuArg !== undefined && phuArg !== "all" && !MAP_ORDER.includes(phuArg as any)) {
+    console.error(
+      `Lỗi: Tham số --phu phải là 'all' hoặc id bản đồ hợp lệ (nhận '${phuArg}'). Bản đồ hợp lệ: ${MAP_ORDER.join(", ")}.`,
+    );
+    process.exit(2);
+  }
+  // --map và --phu đều chọn tập nhiệm vụ theo bản đồ nhưng lệch luật (phu = việc PHỤ, map = TẤT CẢ); cùng lúc thì một bên bị bỏ im. Từ chối rõ.
+  if (mapArg !== undefined && phuArg !== undefined) {
+    console.error(
+      `Lỗi: --map và --phu không dùng chung (một bên sẽ bị bỏ qua). Chọn MỘT trong hai.`,
+    );
+    process.exit(2);
+  }
   const timeoutArg = args.find((a) => a.startsWith("--timeout="))?.split("=")[1];
   const timeoutSec = timeoutArg ? Number(timeoutArg) : 60;
   const repeatArg = args.find((a) => a.startsWith("--repeat="))?.split("=")[1];
@@ -2487,6 +2626,7 @@ if (isDirectCli) {
     questId: questArg,
     mapId: mapArg,
     chain,
+    phu: phuArg,
     giveAll,
     timeoutSec,
     repeat,
