@@ -28,6 +28,7 @@ const stats = (o: Record<string, number> = {}) => ({
   evicted: 5,
   composeMs: 40.5,
   composeMaxMs: 3.5,
+  composeP95Ms: 2.5,
   uploadsMaxPerTick: 1,
   rowsHeld: 2,
   holdTimeouts: 3,
@@ -121,8 +122,8 @@ describe("avatarBudgetLines: đối chiếu ngân sách ƯỚC TÍNH mục 7 t�
       note: string;
     };
 
-  it("AVATAR_STAT_KEYS khớp 13 trường stats()", () => {
-    expect(AVATAR_STAT_KEYS).toHaveLength(13);
+  it("AVATAR_STAT_KEYS khớp 14 trường stats()", () => {
+    expect(AVATAR_STAT_KEYS).toHaveLength(14);
     expect(Object.keys(stats()).sort()).toEqual([...AVATAR_STAT_KEYS].sort());
   });
 
@@ -136,6 +137,7 @@ describe("avatarBudgetLines: đối chiếu ngân sách ƯỚC TÍNH mục 7 t�
       jsBudgetMs: 9,
     });
     expect(lines.map((l: { verdict: string }) => l.verdict)).toEqual([
+      "ĐẠT",
       "ĐẠT",
       "ĐẠT",
       "ĐẠT",
@@ -175,6 +177,24 @@ describe("avatarBudgetLines: đối chiếu ngân sách ƯỚC TÍNH mục 7 t�
     expect(at(6.1, 6).verdict).toBe("LỆCH");
     expect(at(18.5, 6).measured).toBeCloseTo(12.33, 2);
     expect(at(18.5, 6).note).toMatch(/quy về 4x/);
+  });
+
+  it("ghép p95 (khung CÓ ghép): dòng riêng, cùng ngân sách 4 ms quy về 4x; một khung ngoại lai làm LỆCH dòng 'lâu nhất' nhưng KHÔNG làm LỆCH dòng p95", () => {
+    const lines = avatarBudgetLines({
+      avatar: win({ composeMaxMs: 33.3, composeP95Ms: 3.1 }),
+      cpu: 4,
+    });
+    expect(line(lines, "Ghép CPU, khung lâu nhất").verdict).toBe("LỆCH");
+    const p95 = line(lines, "Ghép CPU, p95");
+    expect(p95.verdict).toBe("ĐẠT");
+    expect(p95.measured).toBe(3.1);
+    const at6 = line(
+      avatarBudgetLines({ avatar: win({ composeP95Ms: 7.5 }), cpu: 6 }),
+      "Ghép CPU, p95",
+    );
+    expect(at6.measured).toBe(5); // 7,5 x 4 / 6
+    expect(at6.verdict).toBe("LỆCH");
+    expect(at6.note).toMatch(/quy về 4x/);
   });
 
   it("tải trang: hơn MỘT trang trong một khung là LỆCH; số trang vượt trần là LỆCH", () => {

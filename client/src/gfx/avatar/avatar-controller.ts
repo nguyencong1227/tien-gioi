@@ -67,6 +67,9 @@ export interface AvatarUser {
   waitSince?: number;
 }
 
+/** Số khung có ghép được nhớ để tính `composeP95Ms`. */
+const COMPOSE_SAMPLES = 256;
+
 /** Chờ hàng mới quá chừng này (ms) mà vẫn chưa có thì thả hàng cũ đang hiện (cảnh rơi về bản dựng sẵn): tránh kẹt khi trang đầy toàn hàng đang hiện. */
 export const AVATAR_HOLD_MS = 1500;
 
@@ -102,6 +105,8 @@ export interface AvatarStats {
   composeMaxMs: number;
   /** Số trang tải lên GPU LỚN NHẤT trong MỘT khung từ lúc dựng: ngân sách "tối đa MỘT trang mỗi khung". */
   uploadsMaxPerTick: number;
+  /** p95 thời gian ghép (ms) của MỘT khung, tính trên các khung CÓ ghép hàng (tối đa 256 khung gần nhất): ổn định hơn `composeMaxMs` (một khung ngoại lai: GC, máy chung, kéo cả MAX lên). */
+  composeP95Ms: number;
   /** Số người ĐANG giữ một hàng cũ (`shown`) trong lúc hàng mới (`want`) chưa sẵn sàng (#2135): hàng giữ chiếm chỗ trong trang, nên con số này lớn nghĩa là trang bị ghim bởi hàng "đang hiện". */
   rowsHeld: number;
   /** TỔNG lần phải thả hàng giữ vì chờ quá `holdMs` (cảnh rơi về bản dựng sẵn): khác 0 nghĩa là trang đầy toàn hàng đang hiện. */
@@ -128,6 +133,9 @@ export class AvatarController {
   private composeMaxMsSeen = 0;
   private uploadsMaxPerTickSeen = 0;
   private holdTimeoutsTotal = 0;
+  /** Vòng đệm thời gian ghép của các khung có ghép hàng (cho `composeP95Ms`); ghi một ô mỗi khung có ghép, không cấp phát. */
+  private readonly composeSamples = new Float64Array(COMPOSE_SAMPLES);
+  private composeSampleN = 0;
   /** Người đang giữ hàng cũ (`shown !== want`, #2135); chỉ để đếm cho `stats()`. */
   private readonly held = new Set<AvatarUser>();
   /** Đồng hồ dựng MỘT lần (không cấp phát hàm mới mỗi khung trong `tick`). */
@@ -242,6 +250,7 @@ export class AvatarController {
     const spent = this.clock() - t0;
     this.composeMsTotal += spent;
     if (spent > this.composeMaxMsSeen) this.composeMaxMsSeen = spent;
+    if (r.composed.length > 0) this.composeSamples[this.composeSampleN++ % COMPOSE_SAMPLES] = spent;
     this.composedTotal += r.composed.length;
     for (const key of r.composed) {
       this.makeAnim(key);
@@ -282,10 +291,19 @@ export class AvatarController {
       evicted: this.evictedTotal,
       composeMs: this.composeMsTotal,
       composeMaxMs: this.composeMaxMsSeen,
+      composeP95Ms: this.composeP95(),
       uploadsMaxPerTick: this.uploadsMaxPerTickSeen,
       rowsHeld: this.held.size,
       holdTimeouts: this.holdTimeoutsTotal,
     };
+  }
+
+  /** p95 (hạng gần nhất) của các mẫu thời gian ghép; 0 khi chưa khung nào ghép. Chỉ gọi từ `stats()` (sắp xếp một bản sao <= 256 số). */
+  private composeP95(): number {
+    const n = Math.min(this.composeSampleN, COMPOSE_SAMPLES);
+    if (n === 0) return 0;
+    const sorted = this.composeSamples.slice(0, n).sort();
+    return sorted[Math.ceil(0.95 * n) - 1]!;
   }
 
   /** Mất ngữ cảnh GPU / đổi bản đồ: ghép lại mọi hàng đang cần. */

@@ -40,6 +40,7 @@ export const AVATAR_STAT_KEYS = [
   "evicted",
   "composeMs",
   "composeMaxMs",
+  "composeP95Ms",
   "uploadsMaxPerTick",
   "rowsHeld",
   "holdTimeouts",
@@ -88,6 +89,8 @@ export function summarizeAvatarWindow(start, end, windowMs, pageBytes) {
     totalEvicted: end.evicted,
     // ĐỈNH một khung (từ lúc dựng): đối chiếu "ghép <= 4 ms / khung" và "tối đa MỘT trang tải / khung"
     composeMaxMs: Number(end.composeMaxMs.toFixed(2)),
+    // p95 các khung CÓ ghép (ổn định hơn MAX: một khung ngoại lai / máy chung kéo MAX lên, A đo 33 ms so với 14,6 ms của B cùng kịch bản)
+    composeP95Ms: Number(end.composeP95Ms.toFixed(2)),
     uploadsMaxPerTick: end.uploadsMaxPerTick,
     // Hàng CŨ đang được giữ lúc hàng mới chưa sẵn sàng (#2135): số người giữ ở cuối cửa sổ, lần quá hạn phải thả trong cửa sổ và TỔNG từ lúc dựng
     rowsHeld: end.rowsHeld,
@@ -160,14 +163,23 @@ export function avatarBudgetLines({ avatar, drawCallsP95, ref, cpu, jsP95Ms, jsB
   } else
     add("Draw call thêm (p95, so kịch bản tham chiếu)", "?", "số trang + 2", null, "thiếu số đo");
   // Ngân sách ghép định nghĩa ở CPU giảm 4x: số đo ở hệ số khác CHUẨN HOÁ về 4x (nhân 4 / cpu, thời gian CPU tỉ lệ tuyến tính với hệ số giảm) rồi mới so, không để "đạt" oan ở 6x
-  const composeAt4x =
-    cpu > 0 ? Number(((avatar.composeMaxMs * 4) / cpu).toFixed(2)) : avatar.composeMaxMs;
+  const to4x = (ms) => (cpu > 0 ? Number(((ms * 4) / cpu).toFixed(2)) : ms);
+  const composeAt4x = to4x(avatar.composeMaxMs);
+  const composeP95At4x = to4x(avatar.composeP95Ms);
   add(
     "Ghép CPU, khung lâu nhất (ms, quy về CPU 4x)",
     composeAt4x,
     `<= ${AVATAR_BUDGET.composeMsPerFrame}`,
     composeAt4x <= AVATAR_BUDGET.composeMsPerFrame,
     cpu === 4 ? "" : `đo thô ${avatar.composeMaxMs} ms ở CPU ${cpu}x, quy về 4x`,
+  );
+  // Cùng ngân sách nhưng theo p95 các khung CÓ ghép: không dính khung ngoại lai (GC / máy chung); bản sửa #2136 so bằng số ổn định này
+  add(
+    "Ghép CPU, p95 các khung có ghép (ms, quy về CPU 4x)",
+    composeP95At4x,
+    `<= ${AVATAR_BUDGET.composeMsPerFrame}`,
+    composeP95At4x <= AVATAR_BUDGET.composeMsPerFrame,
+    cpu === 4 ? "" : `đo thô ${avatar.composeP95Ms} ms ở CPU ${cpu}x, quy về 4x`,
   );
   add(
     "Trang tải lên GPU trong một khung (đỉnh)",
@@ -202,7 +214,7 @@ export function avatarTableMd(items) {
   const rows = items.map((r) => {
     const a = r.avatar;
     const draw = r.lines.find((l) => l.metric.startsWith("Draw call thêm"));
-    return `| \`${r.id}\` | ${r.tier} | ${r.cpu} | ${describeRenderer(r.renderer)} | ${f(a?.rowsReady)} (giữ ${f(a?.rowsHeld)}, quá hạn ${f(a?.totalHoldTimeouts)}) | ${f(a?.pages)}/${f(a?.pageCap)} (${f(a?.textureMb)} MB) | ${f(a?.totalUploads)} (đỉnh ${f(a?.uploadsMaxPerTick)}/khung) | ${f(a?.totalComposed)} hàng, ${f(a?.totalComposeMs)} ms (đỉnh ${f(a?.composeMaxMs)} ms/khung) | ${f(a?.totalEvicted)} | ${f(r.drawCallsP95)} (thêm ${f(draw?.measured)}) | ${f(r.jsP95Ms)} | ${avatarVerdict(r.lines)} | ${lech(r.lines)} |`;
+    return `| \`${r.id}\` | ${r.tier} | ${r.cpu} | ${describeRenderer(r.renderer)} | ${f(a?.rowsReady)} (giữ ${f(a?.rowsHeld)}, quá hạn ${f(a?.totalHoldTimeouts)}) | ${f(a?.pages)}/${f(a?.pageCap)} (${f(a?.textureMb)} MB) | ${f(a?.totalUploads)} (đỉnh ${f(a?.uploadsMaxPerTick)}/khung) | ${f(a?.totalComposed)} hàng, ${f(a?.totalComposeMs)} ms (đỉnh ${f(a?.composeMaxMs)}, p95 ${f(a?.composeP95Ms)} ms/khung) | ${f(a?.totalEvicted)} | ${f(r.drawCallsP95)} (thêm ${f(draw?.measured)}) | ${f(r.jsP95Ms)} | ${avatarVerdict(r.lines)} | ${lech(r.lines)} |`;
   });
   return [
     "| Kịch bản | Bậc | CPU | Bộ dựng hình | Hàng sẵn (giữ cũ, quá hạn) | Trang / trần (bộ nhớ) | Tải trang (tổng) | Ghép (tổng) | Hàng bị gỡ | Draw call p95 | JS p95 (ms) | Kết luận (tín hiệu sớm) | Dòng LỆCH ngân sách mục 7 |",

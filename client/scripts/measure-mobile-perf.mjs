@@ -725,14 +725,6 @@ try {
       for (const e of pageErrors.slice(0, 3)) console.error(`      ${e.slice(0, 400)}`);
       loadFailures++;
     }
-    console.log(
-      "  [DEBUG snap]",
-      rawSnap,
-      "| draw:",
-      drawRes?.result?.result?.value,
-      "| overlay:",
-      overlayRes?.result?.result?.value,
-    );
     const snap = rawSnap ? JSON.parse(rawSnap) : null;
     const heapBytes = memoryRes?.result?.result?.value || 0;
     const heapMb = Number((heapBytes / (1024 * 1024)).toFixed(1));

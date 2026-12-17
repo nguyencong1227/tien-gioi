@@ -96,6 +96,7 @@ function make(
     gapMs?: number;
     clock?: () => number;
     ready?: Set<string>;
+    maxRows?: number;
   } = {},
 ) {
   const f = fakeScene();
@@ -108,7 +109,7 @@ function make(
     pageH: cell.h * (opts.lines ?? 2),
     maxPages: opts.maxPages ?? 2,
     budgetMs: 1000,
-    maxRows: 100,
+    maxRows: opts.maxRows ?? 100,
     maxUploadsPerFrame: opts.uploads,
     minUploadGapMs: opts.gapMs,
     clock: opts.clock,
@@ -458,6 +459,7 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
       evicted: 0,
       composeMs: 0,
       composeMaxMs: 0,
+      composeP95Ms: 0,
       uploadsMaxPerTick: 0,
       rowsHeld: 0,
       holdTimeouts: 0,
@@ -533,22 +535,77 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
     expect(ctl.bind(u, "A", "walk", "down", 1)).not.toBeNull();
   });
 
-  it("`composeMaxMs` là khung ghép LÂU NHẤT (không phải tổng); `uploadsMaxPerTick` là số trang tải nhiều nhất trong MỘT khung (mặc định tối đa 1)", () => {
-    const steps = [0, 3, 1, 7, 2]; // mỗi lần đọc đồng hồ nhích thêm: khung 2 chậm nhất
-    let i = 0;
+  it("`composeMaxMs` là khung ghép LÂU NHẤT (KHÔNG phải khung cuối, không phải tổng) và `composeMs` là tổng; mỗi khung tốn đúng 2 x chi phí một lần đọc đồng hồ (đồng hồ giả nhích `cost` mỗi lần đọc)", () => {
     let t = 0;
-    const adv = () => {
-      t += steps[i++ % steps.length]!;
-      return t;
-    };
-    const { ctl } = make({ clock: adv });
+    let cost = 1;
+    const { ctl } = make({ clock: () => (t += cost) });
+    // khung không có hàng chờ: tick đọc đồng hồ đúng hai lần sau lần đầu -> tốn 2 x cost
+    for (const c of [1, 5, 2]) {
+      cost = c;
+      ctl.tick(0);
+    }
+    const s = ctl.stats();
+    expect(s.composeMaxMs).toBe(10); // khung giữa (cost 5), không phải khung cuối (4)
+    expect(s.composeMs).toBe(16); // 2 + 10 + 4
+  });
+
+  it("`uploadsMaxPerTick` là số trang tải nhiều nhất trong MỘT khung (mặc định tối đa 1, dù nhiều trang bẩn)", () => {
+    const { ctl } = make();
     const users = [U(), U(), U()];
     users.forEach((u, k) => ctl.bind(u, ["A", "B", "C"][k]!, "walk", "down", k));
     for (let f = 0; f < 6; f++) ctl.tick(f * 400);
+    expect(ctl.stats().uploadsMaxPerTick).toBe(1);
+  });
+
+  it("`composeP95Ms` là p95 các khung CÓ ghép hàng: một khung ngoại lai kéo `composeMaxMs` lên nhưng KHÔNG kéo p95 (nit của A: MAX nhạy với GC / máy chung); chưa khung nào ghép thì 0", () => {
+    let t = 0;
+    let cost = 1;
+    const keys = Array.from({ length: 20 }, (_, i) => `L${i}`);
+    const { ctl } = make({
+      clock: () => (t += cost),
+      ready: new Set(keys),
+      pageCells: 60,
+      lines: 2,
+      maxPages: 1,
+      maxRows: 1, // MỘT hàng mỗi khung: mỗi khung một mẫu
+    });
+    expect(ctl.stats().composeP95Ms).toBe(0);
+    ctl.tick(0); // khung KHÔNG ghép: không vào mẫu
+    expect(ctl.stats().composeP95Ms).toBe(0);
+    const users = keys.map(() => U());
+    users.forEach((u, k) => ctl.bind(u, keys[k]!, "walk", "down", k));
+    for (let f = 0; f < 20; f++) {
+      cost = f === 7 ? 50 : 1; // một khung ngoại lai (spent 100), 19 khung còn lại spent 2
+      ctl.tick(f * 400);
+    }
     const s = ctl.stats();
-    expect(s.composeMaxMs).toBeGreaterThan(0);
-    expect(s.composeMaxMs).toBeLessThanOrEqual(s.composeMs);
-    expect(s.uploadsMaxPerTick).toBe(1); // mặc định MỘT trang mỗi khung, dù nhiều trang bẩn
+    expect(s.composed).toBe(20);
+    expect(s.composeMaxMs).toBe(100);
+    expect(s.composeP95Ms).toBe(2); // hạng 19 / 20: ngoại lai (hạng 20) không vào p95
+  });
+
+  it("`composeP95Ms` chỉ nhớ 256 khung ghép gần nhất (vòng đệm): khung ngoại lai cũ rơi khỏi cửa sổ thì p95 hạ về mức thường", () => {
+    let t = 0;
+    let cost = 1;
+    const keys = Array.from({ length: 300 }, (_, i) => `L${i}`);
+    const { ctl } = make({
+      clock: () => (t += cost),
+      ready: new Set(keys),
+      pageCells: 300,
+      lines: 8,
+      maxPages: 1,
+      maxRows: 1,
+    });
+    const users = keys.map(() => U());
+    users.forEach((u, k) => ctl.bind(u, keys[k]!, "walk", "down", k));
+    for (let f = 0; f < 300; f++) {
+      cost = f < 20 ? 50 : 1; // 20 khung chậm đầu tiên (spent 100)
+      ctl.tick(f * 400);
+    }
+    expect(ctl.stats().composed).toBe(300);
+    // còn 256 khung gần nhất = khung 44..299, tất cả spent 2
+    expect(ctl.stats().composeP95Ms).toBe(2);
+    expect(ctl.stats().composeMaxMs).toBe(100); // MAX nhớ từ lúc dựng
   });
 });
 
