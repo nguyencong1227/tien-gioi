@@ -18,20 +18,26 @@ import {
   statusOf,
 } from "./index";
 
-/** Tám phù tăng sát thương hệ (`amp_<hệ>`), theo bậc tăng dần: LK / TC / KD / NA. */
+/** Mười ba phù tăng sát thương hệ (`amp_<hệ>`), theo bậc tăng dần: LK / TC / KD / NA. Đợt 2 (#2027) thêm năm hệ còn thiếu
+ * (thủy / băng / thổ / phong / âm) ở bậc LK -> TC. */
 const PHU_AMP_IDS = [
   "phu_hoa_dan",
   "phu_hoa_cuonghuyet",
   "phu_kim_phicham",
   "phu_kim_toagia",
   "phu_hoa_lieutiem",
+  "phu_thuy_thanhuyen",
+  "phu_bang_huyenbang",
   "phu_loi_loino",
   "phu_hoa_tammoi",
   "phu_moc_kimlan",
+  "phu_tho_nhambich",
+  "phu_phong_thanhphong",
+  "phu_am_uhon",
 ] as const;
 /** Phù giảm hồi chiêu (`cdr_phu`): nội dung GỐC (không có phù nguồn), giữa Trúc Cơ - Kim Đan. */
 const PHU_CDR_ID = "phu_tho_tocphong";
-/** Chín phù Bàn phù chế. */
+/** Mười bốn phù Bàn phù chế. */
 const PHU_IDS = [...PHU_AMP_IDS, PHU_CDR_ID];
 const phuItems = PHU_IDS.map((id) => ITEM_BY_ID[id]!);
 
@@ -58,7 +64,7 @@ describe("NPC Bàn phù (lao_phu)", () => {
   });
 });
 
-describe("chín phù (Bàn phù chế)", () => {
+describe("mười bốn phù (Bàn phù chế)", () => {
   it("mỗi phù: consumable, stack 9, effect kind `status`, ms 60 giây, KHÔNG có forRealm (phù không phân cảnh giới)", () => {
     for (const it of phuItems) {
       expect(it.type, it.id).toBe("consumable");
@@ -119,8 +125,8 @@ describe("công thức Bàn phù (lao_phu)", () => {
   for (const entries of Object.values(DROP_TABLES))
     for (const e of entries) droppable.add(e.itemId);
 
-  it("có đúng chín công thức, mỗi công thức đầu ra là MỘT trong chín phù", () => {
-    expect(recipes, `số công thức=${recipes.length}`).toHaveLength(9);
+  it("có đúng mười bốn công thức, mỗi công thức đầu ra là MỘT trong mười bốn phù", () => {
+    expect(recipes, `số công thức=${recipes.length}`).toHaveLength(14);
     for (const r of recipes) expect(PHU_IDS).toContain(r.output.itemId);
   });
 
