@@ -274,6 +274,14 @@ function checkCommon(
     const parts = r["Mọc ở"].split(",").map((s) => s.trim());
     for (const p of parts) oneOf(errors, where, "Mọc ở", p, MOC_O);
     if (new Set(parts).size !== parts.length) errors.push(`${where}: Mọc ở lặp giá trị`);
+    // Giá trị loại trừ nhau (cách hiểu ở README, A chốt 17/12): bộ rải đọc HOẶC trong nhóm, VÀ giữa các nhóm, nên các tổ hợp này không bao giờ khớp ô nào hoặc vô nghĩa
+    const tileKinds = ["co", "co_cao", "dat", "cat", "nuoc"];
+    if (parts.includes("moi_noi") && parts.some((p) => tileKinds.includes(p)))
+      errors.push(
+        `${where}: Mọc ở không ghép moi_noi với loại ô khác (moi_noi đã là mọi ô đi được)`,
+      );
+    if (parts.includes("trong_tran") && parts.includes("ngoai_tran"))
+      errors.push(`${where}: Mọc ở không ghép trong_tran với ngoai_tran`);
   }
   if (r["Chân"] !== undefined) oneOf(errors, where, "Chân", r["Chân"], CHAN);
   if (r["Chặn"] !== undefined) oneOf(errors, where, "Chặn", r["Chặn"], CHAN_BLOCK);
@@ -586,6 +594,13 @@ describe("khung danh mục cảnh quan: hàm kiểm", () => {
     expect(loi((s) => (s.cay[0][7] = "nhieu"))).toMatch(/Mật độ = "nhieu"/);
     expect(loi((s) => (s.cay[0][8] = "co, sao_hoa"))).toMatch(/Mọc ở = "sao_hoa"/);
     expect(loi((s) => (s.cay[0][9] = "4"))).toMatch(/Ưu tiên = "4"/);
+    expect(loi((s) => (s.cay[0][8] = "moi_noi, co"))).toMatch(/không ghép moi_noi/);
+    expect(loi((s) => (s.cay[0][8] = "moi_noi, nuoc"))).toMatch(/không ghép moi_noi/);
+    expect(loi((s) => (s.cay[0][8] = "trong_tran, ngoai_tran"))).toMatch(
+      /không ghép trong_tran với ngoai_tran/,
+    );
+    expect(loi((s) => (s.cay[0][8] = "moi_noi, trong_tran"))).not.toMatch(/không ghép/); // hợp lệ: mọi ô đi được trong lòng trấn
+    expect(loi((s) => (s.cay[0][8] = "co, co_cao, ven_nuoc"))).not.toMatch(/không ghép/);
     expect(loi((s) => (s.cay[0][6] = "9"))).toMatch(/Biến thể phải dạng/);
     expect(loi((s) => (s.cay[0][4] = "12"))).toMatch(/Cao phải số nguyên 1-8/);
     expect(
