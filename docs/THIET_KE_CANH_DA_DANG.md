@@ -392,5 +392,7 @@ Chỗ cụ thể hoá hoặc khác với văn bản ở mục 2-4:
 
 Chênh JS p95 <= 0,1 ms (trong dao động đo), draw call KHÔNG đổi (cùng MỘT texture), heap giữ thấp hơn một chút (2126 sprite thay 2325 vì cổ thụ gộp ô). Số đo ca RỪNG DÀY vẫn chờ C.
 
+**Ảnh chụp Chrome thật** (cùng khu rừng dày nhất của `kiem_trach`, 900x600, bậc Cao, hình TẠM): `docs/screenshots/canh-quan-l2-tat.webp` (cảnh quan TẮT: mọi cây cùng một hình, cùng cỡ) và `docs/screenshots/canh-quan-l2-bat.webp` (`?scenery=1`: nhiều loài nhuộm khác nhau, cổ thụ 2x2 / 3x3 lớn hơn nhận ra ngay, chân cây khớp ô; hình cây nền của `kiem_trach` vốn là hình "kiếm" xám ở cả hai ảnh).
+
 **Ngân sách MÃ (`check:budget`, CI đỏ nếu vượt):** tổng JS gzip `main` 566,23 KB; L2 làm tròn 572,95 (VƯỢT trần 572) khi `scenery-temp` còn đi qua `sanitizeScenery` (~2 KB gzip); nay catalog tạm dựng TRỰC TIẾP (test chứng minh nó qua `sanitizeScenery` như dữ liệu thật) nên còn **571,03 KB**: net **+4,8 KB** cho cảnh quan (`scenery-place` ~3,5, `scenery-grid` ~1,4, `scenery-job` + `scenery-temp` ~1,0 KB gzip đứng riêng), **còn 0,97 KB tới trần, trên mốc xem lại 568**. Hai việc kế SẼ cần chỗ: L1b (đọc `scenery.json` thật) kéo `sanitizeScenery` trở lại gói (+~2 KB) và L2 mở rộng. **Lazy-load không giúp** (tổng JS đếm mọi chunk, chỉ chunk UI nạp lười `ui-panels` được miễn). Hướng (A quyết): cắt trường chỉ-máy-chủ khỏi gói client (-2,5 đến -3,5 KB, `docs/BAO_CAO_NGAN_SACH_GOI_TAI.md` mục 6.2) HOẶC nâng trần tổng (572 -> ~580) có lý do ở `perf-budget.json` + `check-perf-budget.test.ts` (đổi trần thì đổi mốc xem lại có chủ ý).
 
