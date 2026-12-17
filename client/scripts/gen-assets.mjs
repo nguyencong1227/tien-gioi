@@ -9247,6 +9247,21 @@ function drawItemIcon(id) {
         s.set(x, y, 0xfff3b0);
       s.circle(15, 15, 1.2, 0xffffff, 200);
     }
+  } else if (id === "trang_dam_dan" || id === "bao_huyet_dan" || id === "loi_am_dan") {
+    // Đan bạo phát (#2026 lát 2): gắn empower — viên đan cam/vàng (năng lượng bùng nổ) với vành tám tia tỏa ra, khác
+    // đan hồi (tròn đỏ HP / xanh MP). TC (Lôi Âm) vàng đậm, LK (Tráng Đảm / Bạo Huyết) cam.
+    const main = id === "loi_am_dan" ? 0xd99a2a : 0xe08a3a;
+    const dark = id === "loi_am_dan" ? 0x8f6415 : 0x9a5218;
+    const glow = id === "loi_am_dan" ? 0xffe08a : 0xffc07a;
+    s.circle(12, 12, 8.5, dark);
+    s.circle(12, 12, 7.2, main);
+    // Vành tám tia bạo phát: đốm sáng tỏa đều — khác vòng tròn đan hồi, đọc ra "bùng nổ"
+    for (let a = 0; a < 8; a++) {
+      const ang = (a * Math.PI) / 4;
+      s.set(Math.round(12 + Math.cos(ang) * 9.8), Math.round(12 + Math.sin(ang) * 9.8), glow);
+    }
+    s.ring(12, 12, 5.5, 1.2, glow, 160);
+    s.circle(9, 9, 2.2, 0xffffff, 220);
   } else if (id === "dot_pha_dan" || id === "kinh_chi_dan" || id === "duong_anh_dan") {
     // Đan hộ đạo (nghề nhỏ lát 1, #763): viên đan có ngọn lửa luyện trên đỉnh; số mũi tên lên vàng = bậc cảnh giới (1 Luyện Khí, 2 Trúc Cơ, 3 Kim Đan).
     // Khác đan hồi (viên tròn lớn + vòng sáng + chấm trắng) cả về hình lẫn màu; bậc đọc được bằng số mũi tên, không chỉ bằng màu.
@@ -12882,6 +12897,10 @@ function buildAtlas() {
     "tai_tao_dan",
     "tu_linh_dan",
     "nap_linh_dan",
+    // Lò Đan đợt 2 (#2026 PR 2): ba đan bạo phát gắn empower (buff sát thương chiêu), LK -> TC
+    "trang_dam_dan",
+    "bao_huyet_dan",
+    "loi_am_dan",
     // Nghề nhỏ lát 1 (#763): ba đan hộ đạo theo bậc cảnh giới
     "dot_pha_dan",
     "kinh_chi_dan",

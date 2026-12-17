@@ -625,8 +625,8 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       fs.readFileSync(path.join(repo, "docs/perf-scenery-results.json"), "utf8"),
     ) as Row[];
 
-    it("đủ 144 lượt (48 kịch bản x 3 lượt: 7 bản đồ + camera rừng dày, x 3 bậc x 2 vai), mọi lượt sẵn sàng, đo lúc máy rảnh (tải <= 4)", () => {
-      expect(base).toHaveLength(144);
+    it("đủ 198 lượt (66 kịch bản x 3 lượt: 10 bản đồ + camera rừng dày, x 3 bậc x 2 vai), mọi lượt sẵn sàng, đo lúc máy rảnh (tải <= 4)", () => {
+      expect(base).toHaveLength(198);
       for (const r of base) {
         expect(r.ready, String(r.id)).toBe(true);
         expect(r.loadAvg1 as number, String(r.id)).toBeLessThanOrEqual(4);
@@ -647,7 +647,7 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       const ev = evaluateSceneryDelta(base, { strictJs: true });
       expect(ev.violations).toEqual([]);
       expect(ev.ok).toBe(true);
-      expect(ev.rows).toHaveLength(24); // 8 khoá cặp (7 bản đồ + camera rừng dày) x 3 bậc
+      expect(ev.rows).toHaveLength(33); // 11 khoá cặp (10 bản đồ + camera rừng dày) x 3 bậc
       for (const r of ev.rows) expect(r.deltas.drawCallsP95, r.pair).toBe(0);
       // mỗi khoá cặp đủ 3 lượt nền + 3 lượt ứng viên (mốc ghép tay từ nhiều đợt đo: một lượt đổi `role` làm trung vị lệch mà id / pair vẫn đủ; nit của B ở #2193)
       for (const r of ev.rows) expect(r.runs, `${r.pair} ${r.tier}`).toEqual({ base: 3, cand: 3 });
@@ -656,7 +656,7 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
 
   describe("bộ kịch bản cặp (sceneryPairScenarios)", () => {
     const all = sceneryPairScenarios();
-    it("bảy bản đồ + camera rừng dày x ba bậc x {nền, ứng viên} = 48 kịch bản, id duy nhất, CPU 4x, opt-in", () => {
+    it("mười bản đồ + camera rừng dày x ba bậc x {nền, ứng viên} = 66 kịch bản, id duy nhất, CPU 4x, opt-in", () => {
       expect(SCENERY_PAIR_MAPS).toEqual([
         "kiem_trach",
         "lac_ha",
@@ -665,11 +665,14 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
         "han_van",
         "lang_hoang",
         "uy_van",
+        "trieu_khu",
+        "u_hon_dien",
+        "thien_mon_ha",
       ]);
       expect(SCENERY_CLUSTER_MAPS).toEqual(["kiem_trach"]);
       expect(SCENERY_PAIR_TIERS).toEqual(["low", "mid", "high"]);
-      expect(all).toHaveLength(7 * 3 * 2 + 1 * 3 * 2);
-      expect(new Set(all.map((s: { id: string }) => s.id)).size).toBe(48);
+      expect(all).toHaveLength(10 * 3 * 2 + 1 * 3 * 2);
+      expect(new Set(all.map((s: { id: string }) => s.id)).size).toBe(66);
       for (const sc of all) {
         expect(sc.cpuRate).toBe(4);
         expect(sc.optIn, sc.id).toBe(true); // KHÔNG vào ma trận chính / nightly
