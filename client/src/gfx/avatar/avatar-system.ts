@@ -142,7 +142,8 @@ export class AvatarSystem {
       return { step: avatarStep(shown, false, null), anim: null };
     }
     const anim = this.controller.bind(user, lookKey, want, dir, now, priority);
-    return { step: avatarStep(shown, true, anim), anim };
+    // `keep` (cảnh giữ hoạt ảnh cũ) CHỈ khi controller còn giữ hàng đang hiện: đã thả (chờ quá hạn / đã unbind) thì hoạt ảnh cũ có thể đã bị gỡ khỏi trang, phải về bản dựng sẵn (#2134)
+    return { step: avatarStep(shown && user.shown !== undefined, true, anim), anim };
   }
 
   /** Độ lệch sprite / thanh máu / nhãn của hình ghép, tính từ bảng neo ĐÃ TẢI (null khi chưa tải xong). Tính một lần. */
