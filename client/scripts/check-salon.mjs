@@ -6,8 +6,8 @@
 //   mặt bán chưa có KHÔNG nằm trong vòng chọn, tin `wardrobe` mới (đã mua) thì hộp đang mở vẽ lại và mặt đó vào vòng; hết lần miễn phí + thiếu Linh thạch thì nút khoá kèm lý do và bấm (kể cả gỡ `disabled`) KHÔNG gửi gì,
 //   đủ ví thì nút ghi giá; bấm Đổi gửi ĐÚNG một `lookSalon { npcId, look }` (ô ngoài Thợ Tóc giữ nguyên, ô chọn đúng) rồi hộp đóng; Esc / ✕ đóng mà không gửi gì.
 //   Điện thoại (390x844, 320x568, chạm thật): hộp nằm gọn trong màn, mọi nút >= 40 px, chạm › đổi, chạm Đổi gửi tin.
-//   npm run salon:check -w server   (hoặc: node client/scripts/check-salon.mjs [--url <client đang chạy sẵn>] [--shots <thư mục ảnh>] [--slow-frame <ms>])
-//   Phục vụ `client/dist` bằng máy chủ tĩnh của chính script (`dist-url.mjs`): chạy `npm run build -w client` trước (hoặc truyền --url). CHƯA nối nightly (cần >= 5 lượt CI `no_retry`, VAN_HANH 10.3).
+//   npm run e2e:salon -w server   (hoặc: node client/scripts/check-salon.mjs [--url <client đang chạy sẵn>] [--shots <thư mục ảnh>] [--slow-frame <ms>])
+//   Phục vụ `client/dist` bằng máy chủ tĩnh của chính script (`dist-url.mjs`): chạy `npm run build -w client` trước (hoặc truyền --url). Đã nối nightly (`e2e:all`).
 import fs from "node:fs";
 import path from "node:path";
 import WebSocket from "ws";

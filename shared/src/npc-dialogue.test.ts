@@ -118,6 +118,9 @@ const ORIG_INTROS: Record<string, string> = {
   // Bàn phù (nghề nhỏ lát 2, #817): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
   lao_phu:
     "Bàn phù ta nhóm hương trầm cả ngày, vẽ phù trấn yêu cho kẻ qua lại. Mang nguyên liệu yêu thú tới, ta chế phù cho đạo hữu.",
+  // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC mở tháp Vô Nhai Uyên ở Lạc Hà Trấn, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  vo_nhai:
+    "Vô Nhai Uyên là ngọn tháp bốn mươi tầng dưới vực sâu, giam muôn nghìn tàn hồn và cựu chiến binh cổ xưa không chịu tan.",
 };
 
 /** Phạm vi chữ Hán (CJK) — lời thoại Tiên Giới tiếng Việt, KHÔNG được có. */
