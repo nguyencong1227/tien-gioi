@@ -42,6 +42,11 @@ export const ITEM_VALUE: Record<string, number> = {
   tai_tao_dan: 40,
   tu_linh_dan: 30,
   nap_linh_dan: 40,
+  // Đan bạo phát (đợt 2 Lò Đan, #2026 PR 2): giá trị neo cao hơn đan lấp khe (30/40) vì là buff chiến đấu hiếm hơn;
+  // sellPrice 25 / 30 / 50. Bán được nên phí luyện (`coin`) đặt >> sellPrice để luyện rồi bán KHÔNG lời.
+  trang_dam_dan: 50,
+  bao_huyet_dan: 60,
+  loi_am_dan: 100,
   suong_mao: 45,
   quy_giap: 60,
   doc_nang: 90,
