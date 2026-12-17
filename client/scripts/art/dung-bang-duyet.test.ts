@@ -1341,6 +1341,27 @@ describe("dung-bang-duyet.py: duyet.json cho trang web duyệt (mục 74), phầ
     }
   });
 
+  it("mỗi TRÙM của game có ĐÚNG MỘT thẻ T-nn (CI canh: ca dựng thật bên dưới cần Pillow + /mnt/data nên CI bỏ qua; #2099 thêm hai trùm Hồ tộc mà quên thẻ nên ca đó đỏ cục bộ cho cả nhóm)", () => {
+    const bosses = MONSTERS.filter((m) => m.boss).map((m) => m.name);
+    const cards = items.filter(({ g }) => g.kieu === "T").map(({ m }) => m);
+    const cardNames = cards.map((m) => m.doi_tuong);
+    const fix =
+      "PR thêm trùm phải dựng lại bảng duyệt: xem mẫu commit 38d22f83 và #2119 (dựng nhóm 10 + 13 vào thư mục tạm rồi ghép thẻ mới vào duyet.json, DUYET_TUNG_PHAN.md, 13-trum.png, catalog.test.ts)";
+    expect(
+      bosses.filter((n) => !cardNames.includes(n)),
+      `trùm CHƯA có thẻ T-nn. ${fix}`,
+    ).toEqual([]);
+    expect(
+      cardNames.filter((n) => !bosses.includes(n)),
+      "thẻ T-nn không còn trùm tương ứng (đổi tên / xoá trùm?)",
+    ).toEqual([]);
+    expect(new Set(cardNames).size, "thẻ T-nn trùng tên trùm").toBe(cardNames.length);
+    // số mã liên tục từ T-01 (không lỗ): mã cấp theo thứ tự trùm trong `MONSTERS`, hàng mới nối ở CUỐI
+    expect(cards.map((m) => m.ma)).toEqual(
+      cards.map((_, i) => `T-${String(i + 1).padStart(2, "0")}`),
+    );
+  });
+
   it("tập mã KHỚP đúng tập mã của DUYET_TUNG_PHAN.md (không thừa / thiếu) và cờ `moi` khớp dấu MỚI trong tài liệu", () => {
     const rows = new Map<string, boolean>();
     for (const line of md.split("\n")) {
