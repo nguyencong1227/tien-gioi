@@ -308,7 +308,7 @@ TG_PERF_EXTRA="map=kiem_trach&weather=1&fog=1&water=1&visual=<0|1>" \
 
 Lệnh: `taskset -c 4,6 node client/scripts/measure-mobile-perf.mjs --scenery-pairs --repeat 3 --write --strict-js` (CPU 4x, 50 bot, sương / thời tiết / nước; nền = `visual=1`, ứng viên = `visual=1&scenery=1`; hình TẠM của L2, cây thay 1:1), Chrome 159 + GPU thật. Mọi lượt `ready` (ứng viên `scenery.state = done`, cây cũ huỷ hết). Trung vị ba lượt, xen kẽ nền / ứng viên.
 
-**(a) Máy rảnh (tải 1 phút 2,0-3,4), `--strict-js`, 90 lượt: cả 15 khoá cặp (4 bản đồ + camera rừng dày) ĐẠT trần chênh lệch của bảng 6.2.**
+**(a) Máy rảnh (tải 1 phút 1,4-3,4), `--strict-js`, 90 lượt: cả 15 khoá cặp (4 bản đồ + camera rừng dày) ĐẠT trần chênh lệch của bảng 6.2.**
 
 | Bản đồ | Bậc | Draw call p95 nền -> ứng viên | Heap giữ sau GC (MB) nền -> ứng viên | JS p95 (ms), ba lượt nền và ba lượt ứng viên | Hiệu JS / draw / heap (trần) |
 |---|---|---|---|---|---|
@@ -339,6 +339,7 @@ Chưa đo: cửa sổ máy tính 46x26 ô (harness cố định viewport điện
 **Cách chạy bộ cặp (A, #2156 lát 2; số đo đầu tiên ở 7.2b):** `npm run build -w client`, rồi khi máy rảnh (`uptime` < 2; máy chung thì ghim làn lõi `taskset -c 4,6`) chạy `node client/scripts/measure-mobile-perf.mjs --scenery-pairs --repeat 3 --write` và `node client/scripts/perf-gate.mjs docs/perf-scenery-results.json`. Cặp = nền `visual=1` / ứng viên `+ scenery=1` đo xen kẽ, trung vị các lượt, trần chênh lệch là bảng 6.2 (`SCENERY_DELTA_CAPS` ở `client/scripts/scenery-perf.mjs`, test khoá khớp bảng). Ứng viên không thay được cây (`kept`) hoặc chưa rải xong thì lượt ĐỎ, không tính là "hiệu 0".
 
 - **Camera trong rừng dày** (ca xấu cho sprite hiển thị): ĐÃ ĐO cho viewport điện thoại (7.2b, khoá cặp `kiem_trach-rung-day`: camera đặt lên cửa sổ 40 x 22 ô nhiều cây nhất của `kiem_trach` = 305 ô cây; nền `visual=1` so ứng viên `+ scenery=1`, ba bậc, CPU 4x): draw call 2 -> 2, heap +0,1 .. +0,9 MB, JS 0 ms. CÒN: cửa sổ máy tính 46x26 ô có 367 cây ở ô (18, 23) (cần viewport desktop trong harness) và so `visual=0` với `visual=1` (ghi ở 7.1 cho cả bản đồ, chưa theo camera).
+- **Trước khi L4 thêm lớp ô thảm / cảnh (nit của B ở #2185):** hai chỉ số hiện có không thấy được số sprite hiển thị cùng lúc: draw call chỉ 2-3 ở camera rừng dày (sprite cây chung một atlas nên gộp lô) và JS p95 chỉ đo chi phí cập nhật, còn chi phí vẽ nằm ở GPU. "ĐẠT" hôm nay chỉ cho hình tạm 1:1; khi L4 thêm vài trăm sprite cùng atlas thì draw call sẽ KHÔNG bắt được, nên thêm vào cặp một chỉ số theo số hạng mục hiển thị của camera (đếm sprite `visible` trong cửa sổ camera) cùng với lát hình đầu tiên của L4. Ghi nhận thêm: `kiem_trach` (catalog tạm) heap nhích đều +0,9 .. +1,9 MB ở cả ba bậc trong khi ba bản đồ gói thật quanh 0 (xa trần, chỉ ghi để lần đo sau khỏi bất ngờ).
 - Bậc Rất cao; GPU yếu (`FORCE_SWIFTSHADER=1`); số đơn vị texture trên máy thật.
 - Ghi chú: thời gian tới lúc vào game của kịch bản ĐẦU mỗi lượt chạy là 9-26 s sau khi máy khởi động lại (khởi tạo GPU lạnh), không liên quan cảnh quan; không dùng TTG làm số đo.
 
