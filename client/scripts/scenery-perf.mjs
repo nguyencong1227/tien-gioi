@@ -38,7 +38,7 @@ const METRICS = [
 ];
 
 /**
- * Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): `kiem_trach` (2325 cây, ca nặng nhất, chưa có `scenery.json` nên rải bằng catalog tạm) và ba bản đồ có gói THẬT
+ * Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): `kiem_trach` (2325 cây, ca nặng nhất, chưa có `scenery.json` nên rải bằng catalog tạm) và sáu bản đồ có gói THẬT
  * (`lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`; thêm bản đồ có gói thật mới thì thêm vào đây, test mốc buộc đo lại).
  */
 export const SCENERY_PAIR_MAPS = [
