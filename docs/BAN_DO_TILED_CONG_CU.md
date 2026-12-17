@@ -151,6 +151,7 @@ Hai bản đồ cuối làm theo hai PR tệp của B rồi hai PR đăng ký c�
 ### 6.3. Kiểm (ngoài `npm test`)
 - `npm run map:check -w server`, `map:bake -- --check`, `map:build -- --check`, `check:content`, `check:credits`.
 - **Chrome thật: `node client/scripts/check-map-zoom.mjs`** (KHÔNG nằm trong CI / nightly): thêm bản đồ làm sơ đồ nối dài ra và từng đẩy bản đồ lớn xuống dưới màn hình điện thoại (#1489); chụp ảnh thật bằng `snap-ban-do-cay.mjs --maps <id>` rồi chỉnh ánh sáng / kiểu theo ảnh.
+- **Chrome thật: `npm run e2e:chuot-thap -w server`** (nightly, nhưng PR bản đồ không chạy nó): bản đồ mới làm sơ đồ nối dài thêm / thêm cột. Hai bản đồ nhánh (Hồ Lâm Hải, Ma Xà Hoang, 17/12) làm lưới cột dọc có nhãn thành NĂM cột trong cột trái 176 px: nút bị bóp, 5 nút bị cắt, `e2e:chuot-thap` đỏ ở 1920x1080 cho tới khi B bỏ hẳn cột dọc ở #2126 (mọi cửa sổ máy tính dùng HAI cột nút gọn). Thêm bản đồ thì chạy nó TRƯỚC khi mở PR (nhóm CI thường không có).
 - Đột biến cho mọi test mới (commit mã thật TRƯỚC): tệp bỏ `monsterCap`, sổ dán sai cổng, quên dòng `map-files.ts`, xoá màu bảng phong cách.
 
 ### 6.4. Bản đồ NHÁNH PHỤ (yêu tộc, mục 83 đợt 4): khác gì mục 6.1-6.3 (rút từ A5 / A5-2: Hồ Lâm Hải #2087, Ma Xà Hoang #2089)
