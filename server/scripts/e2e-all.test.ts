@@ -161,6 +161,18 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       );
       expect(realPkg.scripts["e2e:hide-ghost-click"]).toBeUndefined();
     });
+
+    it("server/package.json thật nối e2e:ngoai-hinh-lop (kịch bản tsx, đổi tên từ avatar:e2e; #2115)", () => {
+      const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
+      expect(realPkg.scripts["e2e:ngoai-hinh-lop"]).toBe("tsx scripts/e2e-ngoai-hinh-lop.ts");
+      expect(realPkg.scripts["avatar:e2e"]).toBeUndefined(); // tên cũ gỡ hẳn: không còn lệnh chạy tay lệch với bản nightly
+      expect(getE2eScripts(realPkg)).toContain("e2e:ngoai-hinh-lop");
+      const src = readFileSync(path.resolve(__dirname, "e2e-ngoai-hinh-lop.ts"), "utf-8");
+      // Bài học (#2115): mọi chờ là chờ ĐIỀU KIỆN / KHUNG; `sleep(` chỉ còn trong vòng thăm dò `until` (một chỗ). Kịch bản nhận `--slow-frame` qua mô-đun chung.
+      expect(src.match(/\bsleep\(/g)?.length ?? 0).toBe(1);
+      expect(src).toContain('from "./e2e-slow-frame"');
+      expect(src).toContain("slowFrameSource(SLOW_MS)");
+    });
   });
 
   describe("timeoutSecFor (hạn chờ riêng cho kịch bản chậm, #1458)", () => {
