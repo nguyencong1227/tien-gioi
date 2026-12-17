@@ -40,6 +40,16 @@ describe("SceneryJob: chạy theo ngân sách, cho đúng kết quả placeScene
     }
   });
 
+  it("lượt VẬT CHẶN (lượt tốn nhất) cũng chia theo hàng: catalog chỉ có cây (không thảm / cảnh / cụm) thì số lát = số hàng bản đồ + 1", () => {
+    for (const mid of ["kiem_trach", "lac_ha", "han_van"]) {
+      const m = getMap(mid)!;
+      const { catalog } = tempCatalog(mid);
+      const job = new SceneryJob(m, catalog, "mid", npcSpotsOf(mid), fakeClock(1).now);
+      while (!job.step(1e9));
+      expect(job.steps, mid).toBe(m.def.h + 1);
+    }
+  });
+
   it("ngân sách lớn hơn thì ít lần gọi hơn; ngân sách rất lớn xong trong MỘT lần gọi", () => {
     const run = (budget: number) => {
       const c = fakeClock(0.1);
