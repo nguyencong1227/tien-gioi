@@ -73,6 +73,7 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 | Cây phải `Chặn=co`, `Cao` >= 2 | MỌI dòng bảng Cây: `Chặn=co` (cây là vật chặn; hình thuần ghi ở bảng Thảm thực vật) và `Cao` >= 2 tới khi có hình cho lớp ô (L4). Test khung đỏ ngay ở PR, không đợi tới lúc sinh `scenery.json` |
 | Cảnh `Chặn=khong` không `Cao` >= 3 | `sanitizeScenery` cấm vật không chặn cao >= 3 (người đi xuyên qua biến mất giữa tán): cho `Chặn=co` hoặc hạ `Cao` |
 | Tổng Cây + Thảm + Cảnh | <= 40 dòng (mỗi loại x biến thể là khung trong atlas; ngân sách do B chốt, có thể cắt thêm) | <= 30 |
+| Trần số loại theo bậc (luật V7, `TIER_MAX_KINDS` ở `client/src/gfx/scenery/scenery-types.ts`) | Đếm dòng Cây + Thảm + Cảnh theo `Ưu tiên`: ưu tiên 1 <= 16 dòng; ưu tiên <= 2 <= **28 dòng**; ưu tiên <= 3 <= 40 dòng. Vượt thì `client/scripts/dung-canh-quan.test.ts` đỏ "V7 N loại ở bậc mid > trần 28" (bộ dựng `npm run canh-quan` và test khung KHÔNG báo: chạy cả hai test trước khi mở PR) | như thường (chưa có số riêng cho bí cảnh) |
 
 ## 3. Luật nội dung (cùng luật mọi nội dung game)
 
@@ -98,5 +99,5 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 
 | Dev | Bản đồ | Issue |
 |---|---|---|
-| B | `lac_ha` (bản mẫu thật, A chọn 18/12), `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van` (A chia lại 18/12: D chưa có md nào sau ~14 giờ; sáu bản đồ đầu của #2144 xong), `kiem_trach` (A chia lại lần 3, 18/12 ~04:25: G chưa có nhánh md nào; `trieu_khu` B làm kế); mỗi bản đồ kèm `scenery.json` sinh ra | #2162, #2144, #2145 |
+| B | `lac_ha` (bản mẫu thật, A chọn 18/12), `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van` (A chia lại 18/12: D chưa có md nào sau ~14 giờ; sáu bản đồ đầu của #2144 xong), `kiem_trach`, `trieu_khu` (A chia lại lần 3, 18/12 ~04:25: G chưa có nhánh md nào); mỗi bản đồ kèm `scenery.json` sinh ra | #2162, #2144, #2145 |
 | G | `u_hon_dien`, `thien_mon_ha`, `ho_lam_hai`, `ma_xa_hoang`, `bi_canh_linh_hu` (nếu ~08:00 18/12 G chưa có nhánh thì B làm tiếp theo thứ tự này) | xem GitHub (nhãn dev-g, mục 84) |
