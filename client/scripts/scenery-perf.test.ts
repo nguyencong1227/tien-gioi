@@ -412,6 +412,70 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
     });
   });
 
+  describe("JS p95 nhiễu theo tải máy (đo 18/12): vượt trần lúc tải cao chỉ cảnh báo", () => {
+    const loaded = (load: number | undefined, js: number, extra: Row = {}) => [
+      half("p", "base", "low", { loadAvg1: load }),
+      half("p", "cand", "low", { loadAvg1: load, updateP95Ms: 1 + js, ...extra }),
+    ];
+
+    it("JS vượt trần + tải > SCENERY_LOAD_WARN -> xanh, có cảnh báo 'NHIỄU', hàng đánh dấu noisy", () => {
+      const ev = evaluateSceneryDelta(loaded(SCENERY_LOAD_WARN + 0.1, 1.6));
+      expect(ev.ok).toBe(true);
+      expect(ev.violations).toEqual([]);
+      expect(ev.rows[0].noisy).toBe(true);
+      expect(ev.rows[0].bad).toEqual([]);
+      expect(
+        ev.warnings.some((w: string) => w.includes("coi là NHIỄU") && w.includes("thêm 1.6")),
+      ).toBe(true);
+    });
+
+    it("tải đúng bằng ngưỡng (không vượt) hoặc không biết tải -> vẫn VI PHẠM", () => {
+      expect(evaluateSceneryDelta(loaded(SCENERY_LOAD_WARN, 1.6)).ok).toBe(false);
+      expect(evaluateSceneryDelta(loaded(undefined, 1.6)).ok).toBe(false);
+    });
+
+    it("strictJs: tải cao vẫn VI PHẠM (runner rảnh, --strict-js)", () => {
+      const ev = evaluateSceneryDelta(loaded(20, 1.6), { strictJs: true });
+      expect(ev.ok).toBe(false);
+      expect(ev.violations[0].metric).toBe("JS update p95 thêm so với nền");
+    });
+
+    it("CHỈ JS được hạ: draw call và heap vượt trần lúc tải cao vẫn VI PHẠM CỨNG", () => {
+      const draw = evaluateSceneryDelta(loaded(20, 0, { drawCallsP95: 9 }));
+      expect(draw.ok).toBe(false);
+      expect(draw.violations.map((v: { metric: string }) => v.metric)).toEqual([
+        "Draw call p95 thêm so với nền",
+      ]);
+      const heap = evaluateSceneryDelta(loaded(20, 0, { heapGcMb: 50 }));
+      expect(heap.ok).toBe(false);
+      expect(heap.violations.map((v: { metric: string }) => v.metric)).toEqual([
+        "Heap giữ sau GC thêm so với nền",
+      ]);
+    });
+
+    it("JS vượt trần cùng lúc draw call vượt: JS chỉ cảnh báo, draw call vẫn đỏ", () => {
+      const ev = evaluateSceneryDelta(loaded(20, 1.6, { drawCallsP95: 9 }));
+      expect(ev.ok).toBe(false);
+      expect(ev.violations).toHaveLength(1);
+      expect(ev.rows[0].noisy).toBe(true);
+    });
+
+    it("bảng tóm tắt ghi '⚠️ JS nhiễu (tải cao)' thay vì ✅ sạch", () => {
+      const md = formatSceneryDeltaSummary(evaluateSceneryDelta(loaded(20, 1.6)));
+      expect(md).toContain("⚠️ JS nhiễu (tải cao)");
+      expect(md).toContain("✅ Mọi cặp nằm trong trần chênh lệch.");
+      expect(formatSceneryDeltaSummary(evaluateSceneryDelta(loaded(20, 0.1)))).not.toContain(
+        "JS nhiễu (tải cao)",
+      );
+    });
+
+    it("trong trần thì không đánh dấu noisy dù tải cao", () => {
+      const ev = evaluateSceneryDelta(loaded(20, 0.1));
+      expect(ev.ok).toBe(true);
+      expect(ev.rows[0].noisy).toBeUndefined();
+    });
+  });
+
   describe("bộ kịch bản cặp (sceneryPairScenarios)", () => {
     const all = sceneryPairScenarios();
     it("kiem_trach + lac_ha x ba bậc x {nền, ứng viên} = 12 kịch bản, id duy nhất, CPU 4x, opt-in", () => {
@@ -526,19 +590,25 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
   });
 
   describe("CLI perf-gate.mjs", () => {
-    const run = (results: unknown) => {
+    const runEnv = (
+      results: unknown,
+      extraEnv: Record<string, string> = {},
+      ...extra: string[]
+    ) => {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-scenery-gate-"));
       try {
         const file = path.join(dir, "r.json");
         fs.writeFileSync(file, JSON.stringify(results));
-        const env = { ...process.env };
+        const env = { ...process.env, ...extraEnv };
         delete env.GITHUB_STEP_SUMMARY;
         delete env.PERF_TIME_SLACK;
-        return spawnSync(process.execPath, [gateScript, file], { encoding: "utf8", env });
+        if (!("PERF_STRICT_JS" in extraEnv)) delete env.PERF_STRICT_JS;
+        return spawnSync(process.execPath, [gateScript, file, ...extra], { encoding: "utf8", env });
       } finally {
         fs.rmSync(dir, { recursive: true, force: true });
       }
     };
+    const run = (results: unknown, ...extra: string[]) => runEnv(results, {}, ...extra);
 
     it("kết quả cũ (không `pair`) -> cổng chênh lệch KHÔNG chạy, mã thoát không đổi", () => {
       const r = run([half("legacy", "base", "low", { pair: undefined, role: undefined })]);
@@ -558,6 +628,19 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       expect(r.stderr).toContain(
         "✗ kiem_trach-rung-day (low, 4x): Draw call p95 thêm so với nền = 3",
       );
+    });
+
+    it("JS vượt trần lúc tải cao: exit 0 + cảnh báo; --strict-js (hoặc PERF_STRICT_JS=1) -> exit 1", () => {
+      const rows = pairOf("low", { js: 1.6 }).map((r) => ({ ...r, loadAvg1: 12 }));
+      const soft = run(rows);
+      expect(soft.status).toBe(0);
+      expect(soft.stdout).toContain(
+        "::warning::kiem_trach-rung-day (low, 4x): JS update p95 thêm 1.6",
+      );
+      const hard = run(rows, "--strict-js");
+      expect(hard.status).toBe(1);
+      expect(hard.stderr).toContain("JS update p95 thêm so với nền = 1.6");
+      expect(runEnv(rows, { PERF_STRICT_JS: "1" }).status).toBe(1);
     });
 
     it("tải máy cao -> exit 0 nhưng in ::warning::", () => {

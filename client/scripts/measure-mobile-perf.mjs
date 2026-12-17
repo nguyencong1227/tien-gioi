@@ -13,7 +13,7 @@
  *   npm run perf:mobile
  *   node client/scripts/measure-mobile-perf.mjs [--quick] [--tier low|mid|high] [--cpu 1|4|6] [--only id1,id2]
  *   node client/scripts/measure-mobile-perf.mjs --scenery-pairs [--repeat 3] [--tier low] [--only id,...] [--write]   (CẶP cảnh quan, #2156: nền `visual=1` / ứng viên `+ scenery=1` cho
- *     kiem_trach + lac_ha, đo XEN KẼ `--repeat` lượt, in hiệu trung vị so với trần mục 6.2 `THIET_KE_CANH_DA_DANG.md`; `--write` ghi docs/perf-scenery-results.json cho `perf-gate.mjs`)
+ *     kiem_trach + lac_ha (thêm `--strict-js`: JS p95 vượt trần là vi phạm kể cả khi tải máy cao), đo XEN KẼ `--repeat` lượt, in hiệu trung vị so với trần mục 6.2 `THIET_KE_CANH_DA_DANG.md`; `--write` ghi docs/perf-scenery-results.json cho `perf-gate.mjs`)
  *   TG_PERF_EXTRA=fx=goc node client/scripts/measure-mobile-perf.mjs --only combat-low-4x   (nối tham số URL vào mọi kịch bản: đo A / B)
  *   node client/scripts/measure-mobile-perf.mjs --avatar [--cpu 4|6] [--tier low|mid|high]   (ngoại hình theo lớp, #2004 L7: Trấn đông 50 người, 50 ngoại hình khác nhau; kịch bản `optIn` KHÔNG chạy mặc định;
  *     máy chủ tạm phục vụ gói hình L0 từ docs/art/ngoai-hinh/l0 ở /assets/avatar/; in số hàng / trang / lần tải trang lên GPU / thời gian ghép CPU; thoát mã 1 nếu hệ ngoại hình không dựng hoặc không hàng nào sẵn sàng)
@@ -1038,7 +1038,10 @@ if (avatarItems.length > 0) {
 // Cặp cảnh quan (#2156): hiệu trung vị ứng viên - nền so với trần mục 6.2; `--write` ghi JSON riêng cho `perf-gate.mjs` (KHÔNG đụng ma trận chính)
 const pairItems = results.filter((r) => r.pair);
 if (pairItems.length > 0) {
-  const delta = evaluateSceneryDelta(pairItems, { requirePairs: false });
+  const delta = evaluateSceneryDelta(pairItems, {
+    requirePairs: false,
+    strictJs: args.includes("--strict-js"),
+  });
   console.log(
     "\n=== CẶP CẢNH QUAN (nền `visual=1` so với ứng viên `+ scenery=1`, trung vị các lượt) ===",
   );
