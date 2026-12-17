@@ -24,13 +24,16 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(body("startScenery")).toMatch(/return;/);
   });
 
-  it("`update` gọi `stepScenery` sau `stepOcclusion`; mỗi khung có ngân sách thời gian (`SceneryJob.step(SCENERY_BUDGET_MS)`)", () => {
+  it("`update` gọi `stepScenery` sau `stepOcclusion`; mỗi khung có ngân sách thời gian (`SceneryJob.tryStep(SCENERY_BUDGET_MS)`, không bao giờ ném lỗi)", () => {
     const upd = src.slice(src.indexOf("  update(_t: number, deltaMs: number) {"));
     const a = upd.indexOf("this.stepOcclusion(deltaMs);");
     const b = upd.indexOf("this.stepScenery();");
     expect(a).toBeGreaterThan(0);
     expect(b).toBeGreaterThan(a);
-    expect(body("stepScenery")).toMatch(/run\.job\.step\(SCENERY_BUDGET_MS\)/);
+    expect(body("stepScenery")).toMatch(/run\.job\.tryStep\(SCENERY_BUDGET_MS\)/);
+    expect(body("stepScenery"), "không gọi `step` trần (sẽ ném lỗi ra vòng cập nhật)").not.toMatch(
+      /run\.job\.step\(/,
+    );
     expect(src).toMatch(/const SCENERY_BUDGET_MS = 1\.5;/);
   });
 
@@ -54,6 +57,44 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(d).toMatch(/this\.sceneryRun = undefined/);
     expect(d).toMatch(/this\.scenery = undefined/);
     expect(d).toMatch(/this\.retiringTrees = \[\]/);
+  });
+
+  it("rải bị lỗi (`failed`) thì bỏ việc, GIỮ cây mặc định, ghi lý do (điều kiện của A, #2164)", () => {
+    const f = body("stepScenery");
+    expect(f).toMatch(/r === "failed"/);
+    expect(f).toMatch(
+      /r === "failed"\) \{\s*(?:\/\/[^\n]*\s*)?this\.sceneryRun = undefined;\s*st\.state = "kept";\s*st\.error = [^;]+;\s*return;\s*\}/,
+    );
+  });
+
+  it("`startScenery` đọc `scenery.json` của gói `map:<id>` (thiếu thì catalog tạm, hỏng / rỗng thì catalog tạm), bỏ lần tải dở khi đã dựng lại", () => {
+    const f = body("startScenery");
+    expect(f).toMatch(/packs\(\)\.fileUrl\(mapPackId\(id\), sceneryPackPath\(id\)\)/);
+    expect(f).toMatch(/if \(!url\) \{\s*this\.beginScenery\(id, tempCatalog\(id\), "temp"\);/);
+    expect(f).toMatch(/sceneryFromPackJson\(raw, id\)/);
+    expect(f).toMatch(/data\.catalog\.kinds\.length > 0\) this\.beginScenery\(id, data, "pack"\)/);
+    expect(f).toMatch(/else this\.beginScenery\(id, tempCatalog\(id\), "temp-fallback"\)/);
+    expect(f).toMatch(/seq !== this\.scenerySeq/);
+    expect(f, "KHÔNG kéo sanitizeScenery vào gói client (điều kiện của A)").not.toMatch(
+      /sanitizeScenery/,
+    );
+    expect(src, "WorldScene không import sanitizeScenery").not.toMatch(
+      /import[^;]*sanitizeScenery/,
+    );
+    // rời bản đồ cũng vô hiệu lần tải dở
+    expect(body("destroyTiledVisual")).toMatch(/this\.scenerySeq\+\+/);
+  });
+
+  it("`applyScenery` chỉ vẽ loại cây (thảm / cảnh chưa có hình) và dựng sprite trong try / catch: lỗi thì huỷ phần đã tạo, giữ cây mặc định", () => {
+    const f = body("applyScenery");
+    expect(f).toMatch(/p\.kind\.group !== "cay"\) continue/);
+    expect(f).toMatch(
+      /try \{\s*this\.createSceneryTrees\(set, looks, key, fresh\);\s*\} catch \(e\) \{/,
+    );
+    expect(f).toMatch(
+      /\} catch \(e\) \{\s*(?:\/\/[^\n]*\s*)?for \(const im of fresh\) im\.destroy\(\);\s*st\.state = "kept";\s*st\.error = [^;]+;\s*return;\s*\}/,
+    );
+    expect(body("createSceneryTrees")).toMatch(/p\.kind\.group !== "cay"\) continue/);
   });
 
   it("bỏ việc rải khi đã đổi bản đồ giữa chừng hoặc lớp hình đã gỡ", () => {

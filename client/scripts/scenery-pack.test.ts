@@ -1,12 +1,23 @@
 // Bộ chuyển đổi MỎNG `scenery.json` -> catalog (src/gfx/scenery/scenery-pack.ts, L1b; test nằm ở scripts/ vì dùng bộ dựng .mjs, ngoài phạm vi tsc của src/): client không chứa `sanitizeScenery`, nên ở đây (a) ĐỐI CHIẾU từng trường với
 // `sanitizeScenery` trên đầu ra THẬT của bộ dựng (hai đường phải ra cùng một catalog), (b) tệp hỏng không bao giờ làm ném lỗi.
 import { describe, expect, it } from "vitest";
+import { T, getMap } from "@tien-gioi/shared";
+import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
+import { visualPackPaths } from "../src/gfx/map-visual";
+import { sceneryViolations } from "../src/gfx/scenery/scenery-check";
+import { npcSpotsOf, placeScenery } from "../src/gfx/scenery/scenery-place";
 import { fixtureMd } from "./canh-quan-fixture";
 import { buildSceneryJson, parseCanhQuanMd } from "./canh-quan-md.mjs";
 import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
-import { sceneryFromPackJson } from "../src/gfx/scenery/scenery-pack";
+import {
+  DRAWABLE_GROUPS,
+  sceneryFromPackJson,
+  sceneryPackPath,
+} from "../src/gfx/scenery/scenery-pack";
 import { DEFAULT_SCENERY_LIMITS, type SceneryCatalog } from "../src/gfx/scenery/scenery-types";
 
+adoptTiledMapFiles();
+const ALL_GROUPS = ["cay", "tham", "canh"] as const;
 const json = (id: string, edit?: (s: string) => string) =>
   JSON.parse(JSON.stringify(buildSceneryJson(id, parseCanhQuanMd(fixtureMd(id, edit)))));
 
@@ -34,7 +45,7 @@ describe("đối chiếu với sanitizeScenery trên đầu ra thật của bộ
       const raw = json("lac_ha", edit);
       const want = sanitizeScenery(raw, "lac_ha", DEFAULT_SCENERY_LIMITS);
       expect(want.ok).toBe(true);
-      const got = sceneryFromPackJson(raw, "lac_ha");
+      const got = sceneryFromPackJson(raw, "lac_ha", ALL_GROUPS);
       expect(got).not.toBeNull();
       expect(plain(got!.catalog)).toEqual(plain((want as { catalog: SceneryCatalog }).catalog));
     });
@@ -53,7 +64,7 @@ describe("đối chiếu với sanitizeScenery trên đầu ra thật của bộ
     raw.kinds[0].evil = 1;
     raw.frames.tg_tree.evil = 1;
     raw.clusters[0].evil = 1;
-    const got = sceneryFromPackJson(raw, "lac_ha")!;
+    const got = sceneryFromPackJson(raw, "lac_ha", ALL_GROUPS)!;
     expect(Object.keys(got.catalog.kinds[0]!).sort()).toEqual(
       [
         "blocks",
@@ -96,6 +107,70 @@ describe("đối chiếu với sanitizeScenery trên đầu ra thật của bộ
   });
 });
 
+describe("chỉ nạp loại ĐÃ CÓ HÌNH (mặc định: cây)", () => {
+  it("đường dẫn cùng thư mục gói với visual.json; nhóm vẽ được mặc định là cây", () => {
+    expect(sceneryPackPath("lac_ha")).toBe("map-lac_ha/scenery.json");
+    expect(
+      visualPackPaths("lac_ha", "tileset_world.png")!.json.replace("visual.json", "scenery.json"),
+    ).toBe(sceneryPackPath("lac_ha"));
+    expect([...DRAWABLE_GROUPS]).toEqual(["cay"]);
+  });
+
+  it("mặc định chỉ còn loại cây (thảm / cảnh bỏ), looks chỉ của loại còn lại, khung giữ nguyên", () => {
+    const raw = json("lac_ha");
+    expect(raw.kinds.some((k: { id: string }) => k.id.includes(".tham."))).toBe(true);
+    expect(raw.kinds.some((k: { id: string }) => k.id.includes(".canh."))).toBe(true);
+    const got = sceneryFromPackJson(raw, "lac_ha")!;
+    expect(got.catalog.kinds).toHaveLength(5);
+    expect(got.catalog.kinds.every((k) => k.group === "cay")).toBe(true);
+    expect(got.catalog.kinds.every((k) => k.blocks)).toBe(true);
+    expect([...got.looks.keys()].every((id) => id.includes(".cay."))).toBe(true);
+    expect([...got.catalog.frames.keys()]).toEqual(["tg_tree"]);
+  });
+
+  it("truyền đủ nhóm thì giữ cả thảm / cảnh (mở rộng khi có hình)", () => {
+    const got = sceneryFromPackJson(json("lac_ha"), "lac_ha", ALL_GROUPS)!;
+    expect(got.catalog.kinds).toHaveLength(11);
+  });
+
+  it("cụm: bỏ thành viên không còn, cụm hết thành viên thì bỏ cả cụm", () => {
+    const mixed = json("lac_ha", (s) =>
+      s.replace("lac_ha.cay.tung; lac_ha.cay.dao", "lac_ha.cay.tung; lac_ha.tham.co"),
+    );
+    const g1 = sceneryFromPackJson(mixed, "lac_ha")!;
+    expect(g1.catalog.clusters).toHaveLength(1);
+    expect(g1.catalog.clusters[0]!.members).toEqual(["lac_ha.cay.tung"]);
+    const onlyTham = json("lac_ha", (s) =>
+      s.replace("lac_ha.cay.tung; lac_ha.cay.dao", "lac_ha.tham.co; lac_ha.tham.hoa"),
+    );
+    expect(sceneryFromPackJson(onlyTham, "lac_ha")!.catalog.clusters).toEqual([]);
+    // đủ nhóm thì cụm giữ nguyên thành viên
+    expect(
+      sceneryFromPackJson(onlyTham, "lac_ha", ALL_GROUPS)!.catalog.clusters[0]!.members,
+    ).toEqual(["lac_ha.tham.co", "lac_ha.tham.hoa"]);
+  });
+
+  for (const id of ["lac_ha", "kiem_trach"])
+    it(`${id}: catalog MẶC ĐỊNH (cây) rải 4 bậc sạch V1-V9 với groups ["cay"] và phủ ĐÚNG số ô T.Tree`, () => {
+      const cat = sceneryFromPackJson(json(id), id)!.catalog;
+      const map = getMap(id)!;
+      const npcs = npcSpotsOf(id);
+      let treeCells = 0;
+      for (const t of map.tiles) if (t === T.Tree) treeCells++;
+      for (const tier of ["low", "mid", "high", "ultra"] as const) {
+        const set = placeScenery(map, cat, tier, npcs);
+        expect(
+          sceneryViolations(map, set, cat, tier, npcs, { groups: ["cay"] }),
+          `${id}/${tier}`,
+        ).toEqual([]);
+        // đúng điều kiện `applyScenery`: các khuôn cây phủ ĐÚNG số ô cây (không thừa, không thiếu)
+        const covered = set.objects.reduce((n, p) => n + p.kind.w * p.kind.d, 0);
+        expect(covered, `${id}/${tier}`).toBe(treeCells);
+        expect(set.objects.every((p) => p.kind.group === "cay")).toBe(true);
+      }
+    });
+});
+
 describe("tệp hỏng: trả null hoặc dữ liệu, KHÔNG BAO GIỜ ném lỗi", () => {
   const bad: [string, unknown][] = [
     ["null", null],
@@ -122,7 +197,10 @@ describe("tệp hỏng: trả null hoặc dữ liệu, KHÔNG BAO GIỜ ném l�
     ["cụm có members là số", { ...json("lac_ha"), clusters: [{ id: "lac_ha.cum.a", members: 3 }] }],
     ["lớp xa là null", { ...json("lac_ha"), far: [null] }],
     ["hiệu ứng là null", { ...json("lac_ha"), fx: [null] }],
-    ["looks có tints là số", { ...json("lac_ha"), looks: { a: { scale: 1, tints: 5 } } }],
+    [
+      "looks của loại cây có tints là số",
+      { ...json("lac_ha"), looks: { "lac_ha.cay.tung": { scale: 1, tints: 5 } } },
+    ],
   ];
   it.each(bad)("%s -> null", (_n, raw) => {
     expect(sceneryFromPackJson(raw, "lac_ha")).toBeNull();

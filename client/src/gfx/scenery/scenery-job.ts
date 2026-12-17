@@ -12,6 +12,7 @@ export class SceneryJob {
   private out: ScenerySet | null = null;
   private stepCount = 0;
   private msTotal = 0;
+  private err: string | null = null;
 
   constructor(
     map: SceneryMap,
@@ -39,6 +40,25 @@ export class SceneryJob {
   }
   get ms(): number {
     return this.msTotal;
+  }
+
+  /** Lý do thất bại của `tryStep` (`null` nếu chưa lỗi). */
+  get error(): string | null {
+    return this.err;
+  }
+
+  /**
+   * Như `step` nhưng KHÔNG ném lỗi (dữ liệu `scenery.json` lạ có thể làm bộ rải ném lỗi giữa chừng): trả `"running"` / `"done"` / `"failed"`. `failed` là
+   * trạng thái cuối: bên gọi bỏ việc và GIỮ cây mặc định (điều kiện của A, #2164); gọi tiếp không làm gì.
+   */
+  tryStep(budgetMs: number): "running" | "done" | "failed" {
+    if (this.err !== null) return "failed";
+    try {
+      return this.step(budgetMs) ? "done" : "running";
+    } catch (e) {
+      this.err = e instanceof Error ? e.message : String(e);
+      return "failed";
+    }
   }
 
   /** Chạy tới hết `budgetMs` (>= 1 lát mỗi lần gọi); trả `true` khi đã xong. Gọi tiếp sau khi xong không làm gì. */

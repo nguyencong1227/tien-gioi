@@ -69,9 +69,10 @@ import {
   type Occluder,
 } from "../gfx/scenery/occlusion";
 import { SceneryJob } from "../gfx/scenery/scenery-job";
+import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
 import { sceneryEnabled, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
-import type { ScenerySet } from "../gfx/scenery/scenery-types";
+import type { SceneryCatalog, ScenerySet } from "../gfx/scenery/scenery-types";
 import { buildDecorGrid } from "../gfx/map-decor";
 import {
   VISUAL_TILE,
@@ -718,6 +719,8 @@ export class WorldScene extends Phaser.Scene {
   /** Sprite cây mặc định đã bị thay (ẩn), chờ huỷ dần mỗi khung. */
   private retiringTrees: Phaser.GameObjects.Image[] = [];
   /** Cảnh quan (L2 của #2146, sau cờ `?scenery=1` mặc định TẮT): việc rải đang chạy theo lát (mỗi khung <= `SCENERY_BUDGET_MS`) và hình tạm theo loại. */
+  /** Số thứ tự lần xin `scenery.json`: tăng khi dựng lại / rời bản đồ để lần tải dở về muộn bị bỏ. */
+  private scenerySeq = 0;
   private sceneryRun?: {
     job: SceneryJob;
     looks: ReadonlyMap<string, TempLook>;
@@ -727,6 +730,10 @@ export class WorldScene extends Phaser.Scene {
   /** Số liệu cảnh quan cho E2E / chẩn đoán (`window.__scene.scenery`); `undefined` khi cờ tắt. `state` `done` = đã thay cây, `kept` = phủ chưa đủ nên giữ cây mặc định. */
   scenery?: {
     state: "running" | "done" | "kept";
+    /** Catalog lấy từ đâu: `temp` (hình tạm của L2, gói chưa có `scenery.json`), `pack` (`scenery.json` của gói `map:<id>`), `temp-fallback` (gói có tệp nhưng hỏng / rỗng nên dùng catalog tạm). */
+    source: "temp" | "pack" | "temp-fallback";
+    /** Lý do bỏ việc khi rải / thay cây ném lỗi (cây mặc định được giữ). */
+    error?: string;
     steps: number;
     ms: number;
     applyMs: number;
@@ -1296,6 +1303,7 @@ export class WorldScene extends Phaser.Scene {
     for (const tr of this.retiringTrees) tr.destroy(); // cây mặc định đã thay mà chưa kịp huỷ
     this.retiringTrees = [];
     this.sceneryRun = undefined; // việc rải dở dang thuộc nền vừa gỡ
+    this.scenerySeq++; // lần tải `scenery.json` dở dang của bản đồ cũ về muộn thì bị bỏ
     this.scenery = undefined;
     this.visualLayers = [];
     this.visualTilemaps = [];
@@ -1427,19 +1435,12 @@ export class WorldScene extends Phaser.Scene {
   private startScenery() {
     this.sceneryRun = undefined;
     this.scenery = undefined;
+    const seq = ++this.scenerySeq;
     if (typeof window === "undefined" || !sceneryEnabled(window.location.search)) return;
     const id = this.map.def.id;
-    const tc = tempCatalog(id);
-    this.sceneryRun = {
-      job: new SceneryJob(this.map, tc.catalog, getQuality().tier, npcSpotsOf(id), () =>
-        performance.now(),
-      ),
-      looks: tc.looks,
-      mapId: id,
-      startedAt: this.time.now,
-    };
     this.scenery = {
       state: "running",
+      source: "temp",
       steps: 0,
       ms: 0,
       applyMs: 0,
@@ -1448,6 +1449,36 @@ export class WorldScene extends Phaser.Scene {
       covered: 0,
       treeCells: 0,
       fingerprint: "",
+    };
+    // L1b: gói `map:<id>` có `scenery.json` trong manifest thì rải bằng catalog của gói (qua bộ chuyển đổi mỏng, KHÔNG kiểm sâu: tệp đã kiểm ở test);
+    // thiếu / hỏng / rỗng thì dùng catalog tạm như L2. Mọi lỗi đều giữ cây mặc định.
+    const url = packs().fileUrl(mapPackId(id), sceneryPackPath(id));
+    if (!url) {
+      this.beginScenery(id, tempCatalog(id), "temp");
+      return;
+    }
+    void fetchVisualJson(url, fetch.bind(globalThis)).then((raw) => {
+      if (seq !== this.scenerySeq || !this.sys.isActive() || this.map.def.id !== id) return; // đã dựng lại / đổi bản đồ
+      const data = raw === null ? null : sceneryFromPackJson(raw, id);
+      if (data && data.catalog.kinds.length > 0) this.beginScenery(id, data, "pack");
+      else this.beginScenery(id, tempCatalog(id), "temp-fallback");
+    });
+  }
+
+  /** Bắt đầu việc rải (`SceneryJob`, chia lát) bằng `tc` (catalog + hình tạm theo loại). */
+  private beginScenery(
+    id: string,
+    tc: { catalog: SceneryCatalog; looks: ReadonlyMap<string, TempLook> },
+    source: "temp" | "pack" | "temp-fallback",
+  ) {
+    if (this.scenery) this.scenery.source = source;
+    this.sceneryRun = {
+      job: new SceneryJob(this.map, tc.catalog, getQuality().tier, npcSpotsOf(id), () =>
+        performance.now(),
+      ),
+      looks: tc.looks,
+      mapId: id,
+      startedAt: this.time.now,
     };
   }
 
@@ -1461,11 +1492,17 @@ export class WorldScene extends Phaser.Scene {
     const run = this.sceneryRun;
     if (!run) return;
     const st = this.scenery!;
-    if (!run.job.step(SCENERY_BUDGET_MS)) {
-      st.steps = run.job.steps;
-      st.ms = run.job.ms;
+    const r = run.job.tryStep(SCENERY_BUDGET_MS);
+    st.steps = run.job.steps;
+    st.ms = run.job.ms;
+    if (r === "failed") {
+      // dữ liệu lạ làm bộ rải ném lỗi: bỏ việc, GIỮ cây mặc định (không bao giờ để lỗi lọt ra vòng cập nhật)
+      this.sceneryRun = undefined;
+      st.state = "kept";
+      st.error = run.job.error ?? "lỗi không rõ";
       return;
     }
+    if (r === "running") return;
     if (this.time.now - run.startedAt < SCENERY_APPLY_DELAY_MS) return; // sau tween làm mờ chuyển bản đồ (đang chạy trên cây mặc định)
     this.sceneryRun = undefined;
     if (this.map.def.id !== run.mapId || !this.visualMap) return;
@@ -1487,11 +1524,14 @@ export class WorldScene extends Phaser.Scene {
     for (const t of this.map.tiles) if (t === T.Tree) treeCells++;
     let covered = 0;
     let big = 0;
+    let drawn = 0;
     for (const p of set.objects) {
+      if (p.kind.group !== "cay") continue; // chỉ cây có hình (thảm / cảnh chờ hình thật, L4)
       covered += p.kind.w * p.kind.d;
+      drawn++;
       if (p.kind.w > 1) big++;
     }
-    st.objects = set.objects.length;
+    st.objects = drawn;
     st.big = big;
     st.covered = covered;
     st.treeCells = treeCells;
@@ -1500,20 +1540,14 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     const fresh: Phaser.GameObjects.Image[] = [];
-    for (const p of set.objects) {
-      const look = looks.get(p.kind.id);
-      // gốc ở giữa đáy khuôn chân; độ sâu = y của gốc như mọi thực thể
-      const x = (p.x + p.kind.w / 2) * TILE;
-      const y = (p.y + p.kind.d) * TILE - VISUAL_TREE_BASE_INSET;
-      const im = this.add
-        .image(x, y, key, VISUAL_TREE_FRAME_NAME)
-        .setOrigin(0.5, 1)
-        .setScale((TILE / VISUAL_TILE) * (look?.scale ?? 1))
-        .setFlipX(p.flip)
-        .setDepth(y);
-      const tint = look?.tints[p.variant];
-      if (tint !== undefined && tint !== 0xffffff) im.setTint(tint);
-      fresh.push(im);
+    try {
+      this.createSceneryTrees(set, looks, key, fresh);
+    } catch (e) {
+      // dựng sprite ném lỗi giữa chừng: huỷ phần đã tạo, giữ cây mặc định (chưa ẩn cây nào)
+      for (const im of fresh) im.destroy();
+      st.state = "kept";
+      st.error = e instanceof Error ? e.message : String(e);
+      return;
     }
     const t1 = performance.now();
     // Cây mặc định: ẨN ngay, HUỶ dần theo lô mỗi khung (`stepRetire`): huỷ 2300 sprite một lúc mất ~23 ms ở CPU 4x (`DisplayList.remove` là O(n) mỗi cái)
@@ -1529,6 +1563,31 @@ export class WorldScene extends Phaser.Scene {
     st.applyMs = t3 - t0;
     st.createMs = t1 - t0;
     st.destroyMs = t2 - t1;
+  }
+
+  /** Tạo sprite cho các vật `cay` của `set` (hình tạm: khung `tg-tree` nhuộm + phóng theo `looks`), đẩy vào `out` NGAY khi tạo để bên gọi huỷ được nếu ném lỗi giữa chừng. */
+  private createSceneryTrees(
+    set: ScenerySet,
+    looks: ReadonlyMap<string, TempLook>,
+    key: string,
+    out: Phaser.GameObjects.Image[],
+  ) {
+    for (const p of set.objects) {
+      if (p.kind.group !== "cay") continue;
+      const look = looks.get(p.kind.id);
+      // gốc ở giữa đáy khuôn chân; độ sâu = y của gốc như mọi thực thể
+      const x = (p.x + p.kind.w / 2) * TILE;
+      const y = (p.y + p.kind.d) * TILE - VISUAL_TREE_BASE_INSET;
+      const im = this.add
+        .image(x, y, key, VISUAL_TREE_FRAME_NAME)
+        .setOrigin(0.5, 1)
+        .setScale((TILE / VISUAL_TILE) * (look?.scale ?? 1))
+        .setFlipX(p.flip)
+        .setDepth(y);
+      out.push(im);
+      const tint = look?.tints[p.variant];
+      if (tint !== undefined && tint !== 0xffffff) im.setTint(tint);
+    }
   }
 
   /**

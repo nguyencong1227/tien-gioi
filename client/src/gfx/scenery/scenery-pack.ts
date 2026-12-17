@@ -9,6 +9,15 @@
 import type { SceneryCatalog, SceneryFrame, SceneryGroup, SceneryKind } from "./scenery-types";
 import type { TempLook } from "./scenery-temp";
 
+/** Đường dẫn `scenery.json` trong gói `map:<id>` (tương đối trong `/packs/`; cùng dạng với `visualPackPaths`). */
+export const sceneryPackPath = (mapId: string): string => `map-${mapId}/scenery.json`;
+
+/**
+ * Nhóm loại ĐÃ CÓ HÌNH để vẽ (hình tạm: chỉ cây chặn; thảm / cảnh chờ Dev I ở L4). Bộ rải chỉ nhận catalog của nhóm này: loại khác bị bỏ ngay lúc
+ * chuyển đổi (không rải rồi vứt: tiết kiệm CPU và bảo đảm khuôn phủ khớp đúng số ô `T.Tree`, như catalog tạm của L2). Mở rộng khi có hình đá / thảm.
+ */
+export const DRAWABLE_GROUPS: readonly SceneryGroup[] = ["cay"];
+
 export interface SceneryPackData {
   catalog: SceneryCatalog;
   /** Hình TẠM theo id loại (chỉ `cay`): màu nhuộm + độ phóng. Bỏ khi có hình thật (L4). */
@@ -27,7 +36,11 @@ const groupOf = (id: string): SceneryGroup => id.split(".")[1] as SceneryGroup;
  * Đổi `raw` (đối tượng JSON đã `JSON.parse`) thành dữ liệu cho bộ rải. `null` khi sai dạng ở mức cấu trúc (không phải đối tượng, `version` / `mapId` không khớp,
  * `kinds` / `frames` không đúng kiểu) hoặc có bất kỳ lỗi nào khi đổi.
  */
-export function sceneryFromPackJson(raw: unknown, mapId: string): SceneryPackData | null {
+export function sceneryFromPackJson(
+  raw: unknown,
+  mapId: string,
+  groups: readonly SceneryGroup[] = DRAWABLE_GROUPS,
+): SceneryPackData | null {
   try {
     const o = obj(raw);
     if (!o || o.version !== 1 || o.mapId !== mapId) return null;
@@ -54,6 +67,7 @@ export function sceneryFromPackJson(raw: unknown, mapId: string): SceneryPackDat
     for (const kv of rawKinds) {
       const k = obj(kv);
       if (!k || typeof k.id !== "string") return null;
+      if (!groups.includes(groupOf(k.id))) continue; // loại chưa có hình để vẽ: bỏ
       kinds.push({
         id: k.id,
         group: groupOf(k.id),
@@ -68,16 +82,21 @@ export function sceneryFromPackJson(raw: unknown, mapId: string): SceneryPackDat
       });
     }
 
-    const clusters = (arr(o.clusters) ?? []).map((cv) => {
+    // cụm: chỉ giữ thành viên là loại đã giữ; cụm hết thành viên thì bỏ
+    const keptIds = new Set(kinds.map((k) => k.id));
+    const clusters: SceneryCatalog["clusters"][number][] = [];
+    for (const cv of arr(o.clusters) ?? []) {
       const c = obj(cv)!;
-      return {
+      const members = (c.members as string[]).filter((m) => keptIds.has(m));
+      if (members.length === 0) continue;
+      clusters.push({
         id: c.id as string,
-        members: [...(c.members as string[])],
+        members,
         where: c.where as SceneryCatalog["clusters"][number]["where"],
         minSize: c.minSize as number,
         maxSize: c.maxSize as number,
-      };
-    });
+      });
+    }
     const far = (arr(o.far) ?? []).map((fv) => {
       const f = obj(fv)!;
       return { id: f.id as string, frame: f.frame as string, priority: f.priority as 1 | 2 | 3 };
@@ -95,6 +114,7 @@ export function sceneryFromPackJson(raw: unknown, mapId: string): SceneryPackDat
     const rawLooks = obj(o.looks);
     if (rawLooks)
       for (const id of Object.keys(rawLooks)) {
+        if (!keptIds.has(id)) continue;
         const l = obj(rawLooks[id])!;
         looks.set(id, { scale: l.scale as number, tints: [...(l.tints as number[])] });
       }
