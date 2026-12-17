@@ -86,6 +86,10 @@ export interface AvatarStats {
   evicted: number;
   /** TỔNG thời gian ghép ở CPU (ms, đồng hồ `clock`). */
   composeMs: number;
+  /** Thời gian ghép LỚN NHẤT của MỘT khung (ms) từ lúc dựng: đối chiếu ngân sách "ghép <= 4 ms mỗi khung ở CPU 4x" (thiết kế mục 7). */
+  composeMaxMs: number;
+  /** Số trang tải lên GPU LỚN NHẤT trong MỘT khung từ lúc dựng: ngân sách "tối đa MỘT trang mỗi khung". */
+  uploadsMaxPerTick: number;
 }
 
 export class AvatarController {
@@ -105,6 +109,8 @@ export class AvatarController {
   private uploadsTotal = 0;
   private evictedTotal = 0;
   private composeMsTotal = 0;
+  private composeMaxMsSeen = 0;
+  private uploadsMaxPerTickSeen = 0;
 
   constructor(private readonly o: AvatarControllerOptions) {
     this.atlas = new RowAtlas({
@@ -188,7 +194,9 @@ export class AvatarController {
       maxRows: this.o.maxRows,
       clock: this.o.clock,
     });
-    this.composeMsTotal += clock() - t0;
+    const spent = clock() - t0;
+    this.composeMsTotal += spent;
+    if (spent > this.composeMaxMsSeen) this.composeMaxMsSeen = spent;
     this.composedTotal += r.composed.length;
     for (const key of r.composed) {
       this.makeAnim(key);
@@ -198,6 +206,8 @@ export class AvatarController {
       const uploaded = this.surface.flush(this.o.maxUploadsPerFrame ?? 1);
       if (uploaded.length > 0) this.lastUpload = now; // chỉ tính lần có tải thật: khung không có trang bẩn không làm trễ lần sau
       this.uploadsTotal += uploaded.length;
+      if (uploaded.length > this.uploadsMaxPerTickSeen)
+        this.uploadsMaxPerTickSeen = uploaded.length;
       for (const page of uploaded) {
         for (const key of [...this.waiting])
           if (this.surface.pageOf(key) === page) {
@@ -226,6 +236,8 @@ export class AvatarController {
       uploads: this.uploadsTotal,
       evicted: this.evictedTotal,
       composeMs: this.composeMsTotal,
+      composeMaxMs: this.composeMaxMsSeen,
+      uploadsMaxPerTick: this.uploadsMaxPerTickSeen,
     };
   }
 

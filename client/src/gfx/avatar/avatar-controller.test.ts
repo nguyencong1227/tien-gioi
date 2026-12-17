@@ -457,6 +457,8 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
       uploads: 0,
       evicted: 0,
       composeMs: 0,
+      composeMaxMs: 0,
+      uploadsMaxPerTick: 0,
     });
   });
 
@@ -527,5 +529,23 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
     ctl.tick(0);
     ctl.stats();
     expect(ctl.bind(u, "A", "walk", "down", 1)).not.toBeNull();
+  });
+
+  it("`composeMaxMs` là khung ghép LÂU NHẤT (không phải tổng); `uploadsMaxPerTick` là số trang tải nhiều nhất trong MỘT khung (mặc định tối đa 1)", () => {
+    const steps = [0, 3, 1, 7, 2]; // mỗi lần đọc đồng hồ nhích thêm: khung 2 chậm nhất
+    let i = 0;
+    let t = 0;
+    const adv = () => {
+      t += steps[i++ % steps.length]!;
+      return t;
+    };
+    const { ctl } = make({ clock: adv });
+    const users = [U(), U(), U()];
+    users.forEach((u, k) => ctl.bind(u, ["A", "B", "C"][k]!, "walk", "down", k));
+    for (let f = 0; f < 6; f++) ctl.tick(f * 400);
+    const s = ctl.stats();
+    expect(s.composeMaxMs).toBeGreaterThan(0);
+    expect(s.composeMaxMs).toBeLessThanOrEqual(s.composeMs);
+    expect(s.uploadsMaxPerTick).toBe(1); // mặc định MỘT trang mỗi khung, dù nhiều trang bẩn
   });
 });
