@@ -97,14 +97,16 @@ export function detectGpu() {
 }
 
 /**
- * Trả về danh sách cờ Chrome headless thích hợp cho GPU hoặc fallback phần mềm.
+ * Trả về danh sách cờ Chrome headless thích hợp cho GPU hoặc fallback phần mềm (SwiftShader WebGL).
+ * Từ Chrome 159 (ảnh runner `20261214.36.1`, #2130), chỉ `--disable-gpu` làm mất WebGL (`getContext("webgl") === null`),
+ * nên cần kèm `--enable-unsafe-swiftshader` để giữ WebGL phần mềm khớp hợp đồng `chrome-gpu.test.ts`.
  */
 export function getChromeGpuFlags() {
   const gpu = detectGpu();
   if (gpu.hasGpu) {
     return ["--enable-gpu", "--use-gl=angle", "--use-angle=vulkan"];
   }
-  return ["--disable-gpu"];
+  return ["--disable-gpu", "--enable-unsafe-swiftshader"];
 }
 
 /**

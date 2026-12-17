@@ -77,7 +77,7 @@ jobs:
         # Ghi chú về GPU:
         # Toàn bộ các kịch bản E2E của Tiên Giới đều dùng getChromeGpuFlags() (server/scripts/e2e-kit.ts).
         # Khi phát hiện biến môi trường CI=true (có sẵn trên GitHub Actions), hệ thống tự động
-        # thêm cờ --disable-gpu và lùi về phần mềm rasterization SwiftShader của Chrome.
+        # thêm cờ --disable-gpu --enable-unsafe-swiftshader để giữ phần mềm rasterization WebGL SwiftShader của Chrome (#2130: Chrome 159+ bỏ tự bật SwiftShader khi chỉ có --disable-gpu).
         # Do đó tất cả kịch bản đều chạy ổn định trên ubuntu-latest mà không cần GPU vật lý.
         # Nếu trong tương lai có kịch bản đòi hỏi GPU phần cứng chuyên dụng, hãy cấu hình --skip
         # kèm lý do kỹ thuật rõ ràng ngay tại đây.

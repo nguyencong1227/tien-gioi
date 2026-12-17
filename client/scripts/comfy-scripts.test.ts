@@ -305,7 +305,7 @@ exit 3
       const gpu = detectGpu();
       expect(gpu.hasGpu).toBe(false);
       expect(gpu.reason).toBe("comfy_running");
-      expect(getChromeGpuFlags()).toEqual(["--disable-gpu"]);
+      expect(getChromeGpuFlags()).toEqual(["--disable-gpu", "--enable-unsafe-swiftshader"]);
     } finally {
       process.env = origEnv;
       fs.rmSync(stubDir, { recursive: true, force: true });

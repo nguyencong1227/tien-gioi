@@ -93,7 +93,7 @@ exit 3
       const res = detectGpu();
       expect(res.hasGpu).toBe(false);
       expect(res.reason).toBe("comfy_running");
-      expect(getChromeGpuFlags()).toEqual(["--disable-gpu"]);
+      expect(getChromeGpuFlags()).toEqual(["--disable-gpu", "--enable-unsafe-swiftshader"]);
     } finally {
       process.env = origEnv;
       fs.rmSync(stubDir, { recursive: true, force: true });
@@ -131,10 +131,10 @@ exit 3
   it("getChromeGpuFlags: sinh cờ phù hợp cho GPU hoặc fallback phần mềm", () => {
     const origEnv = { ...process.env };
     try {
-      // Giả lập tắt GPU
+      // Giả lập tắt GPU (Chrome 159+ cần kèm --enable-unsafe-swiftshader để giữ SwiftShader WebGL, #2130)
       process.env.DISABLE_GPU = "1";
       const swFlags = getChromeGpuFlags();
-      expect(swFlags).toEqual(["--disable-gpu"]);
+      expect(swFlags).toEqual(["--disable-gpu", "--enable-unsafe-swiftshader"]);
 
       // Xoá biến môi trường
       delete process.env.DISABLE_GPU;
@@ -147,7 +147,7 @@ exit 3
         expect(flags).toContain("--use-angle=vulkan");
         expect(flags).not.toContain("--disable-gpu");
       } else {
-        expect(flags).toEqual(["--disable-gpu"]);
+        expect(flags).toEqual(["--disable-gpu", "--enable-unsafe-swiftshader"]);
       }
     } finally {
       process.env = origEnv;
