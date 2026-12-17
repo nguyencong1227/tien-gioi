@@ -13,6 +13,8 @@
  *   npm run perf:mobile
  *   node client/scripts/measure-mobile-perf.mjs [--quick] [--tier low|mid|high] [--cpu 1|4|6] [--only id1,id2]
  *   TG_PERF_EXTRA=fx=goc node client/scripts/measure-mobile-perf.mjs --only combat-low-4x   (nối tham số URL vào mọi kịch bản: đo A / B)
+ *   node client/scripts/measure-mobile-perf.mjs --avatar [--cpu 4|6] [--tier low|mid|high]   (ngoại hình theo lớp, #2004 L7: Trấn đông 50 người, 50 ngoại hình khác nhau; kịch bản `optIn` KHÔNG chạy mặc định;
+ *     máy chủ tạm phục vụ gói hình L0 từ docs/art/ngoai-hinh/l0 ở /assets/avatar/; in số hàng / trang / lần tải trang lên GPU / thời gian ghép CPU; thoát mã 1 nếu hệ ngoại hình không dựng hoặc không hàng nào sẵn sàng)
  */
 
 import http from "node:http";
