@@ -38,8 +38,8 @@ const METRICS = [
 ];
 
 /**
- * Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): `kiem_trach` (2325 cây, ca nặng nhất, chưa có `scenery.json` nên rải bằng catalog tạm) và sáu bản đồ có gói THẬT
- * (`lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`; thêm bản đồ có gói thật mới thì thêm vào đây, test mốc buộc đo lại).
+ * Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): BẢY bản đồ đều có `scenery.json` THẬT: `kiem_trach` (2325 cây, ca nặng nhất; gói thật từ #2195, trước đó rải bằng catalog tạm)
+ * cùng `lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`; thêm bản đồ có gói thật mới thì thêm vào đây, test mốc buộc đo lại (`--only` + `--write` GHÉP vào mốc cũ).
  */
 export const SCENERY_PAIR_MAPS = [
   "kiem_trach",
@@ -143,20 +143,53 @@ export function parseRepeat(raw) {
 }
 
 /**
- * GHÉP kết quả đo MỘT PHẦN vào tệp mốc đã có (`--only` / `--tier` / `--cpu` / `--quick` cùng `--write`): bỏ khỏi tệp cũ MỌI lượt có `id` trùng một `id` vừa đo
- * (đo lại một kịch bản thì thay trọn các lượt của nó, không để lẫn lượt cũ với lượt mới trong cùng một trung vị), giữ nguyên phần còn lại, rồi nối kết quả mới.
- * Trước đây `--only ... --write` ghi đè tệp chỉ còn phần vừa đo (mất mốc của mọi bản đồ khác; A gặp ở #2193 / #2194 và phải ghép tay).
- * Hàm thuần để test. `existing` không phải mảng (tệp hỏng / chưa có) thì coi như rỗng; phần tử không có `id` chuỗi trong tệp cũ được GIỮ (không đoán là trùng).
+ * GHÉP kết quả đo MỘT PHẦN vào tệp mốc đã có (`--only` / `--tier` / `--cpu` / `--quick` cùng `--write`): lượt cũ có `id` trùng một `id` vừa đo bị THAY bằng lượt mới
+ * (đo lại một kịch bản thì thay trọn các lượt của nó, không để lẫn lượt cũ với lượt mới trong cùng một trung vị), phần còn lại giữ nguyên.
+ * Thay TẠI CHỖ: lượt cũ thứ k của một `id` được thay bằng lượt mới thứ k của `id` đó (cùng vị trí trong mảng), nên đo lại một bản đồ cho diff JSON chỉ gồm đúng các
+ * dòng của bản đồ đó (nit của B ở #2196: trước đây lượt mới nối cuối mảng, diff xoá + thêm cả khối). Mới nhiều hơn cũ thì phần dư nối cuối; mới ít hơn cũ thì phần cũ dư bị bỏ;
+ * `id` chưa có trong tệp cũ cũng nối cuối. Trước #2196 `--only ... --write` ghi đè tệp chỉ còn phần vừa đo (A phải ghép tay ở #2193 / #2194).
+ * Hàm thuần để test. `existing` không phải mảng (tệp hỏng / chưa có) thì coi như rỗng; phần tử không có `id` chuỗi trong tệp cũ được GIỮ (không đoán là trùng);
+ * lượt mới không có `id` chuỗi được nối cuối.
  * @param {unknown} existing nội dung tệp mốc cũ (đã parse JSON)
  * @param {any[]} fresh các lượt vừa đo
  * @returns {any[]}
  */
 export function mergeSceneryResults(existing, fresh) {
-  const ids = new Set(fresh.map((r) => r?.id).filter((id) => typeof id === "string"));
-  const kept = Array.isArray(existing)
-    ? existing.filter((r) => !(typeof r?.id === "string" && ids.has(r.id)))
-    : [];
-  return [...kept, ...fresh];
+  /** @type {Map<string, any[]>} id -> các lượt mới của id đó, đúng thứ tự đo */
+  const queues = new Map();
+  for (const r of fresh) {
+    const id = r?.id;
+    if (typeof id !== "string") continue;
+    if (!queues.has(id)) queues.set(id, []);
+    queues.get(id).push(r);
+  }
+  /** @type {Map<string, number>} id -> số lượt mới đã đặt vào chỗ lượt cũ */
+  const used = new Map();
+  const out = [];
+  for (const r of Array.isArray(existing) ? existing : []) {
+    const id = typeof r?.id === "string" ? r.id : null;
+    const q = id === null ? undefined : queues.get(id);
+    if (!q) {
+      out.push(r);
+      continue;
+    }
+    const k = used.get(id) ?? 0;
+    used.set(id, k + 1);
+    if (k < q.length) out.push(q[k]); // thay đúng chỗ; k >= q.length: lượt cũ dư, bỏ
+  }
+  /** @type {Map<string, number>} id -> số lượt mới đã gặp khi duyệt `fresh` (để tìm phần dư chưa đặt) */
+  const seen = new Map();
+  for (const r of fresh) {
+    const id = r?.id;
+    if (typeof id !== "string") {
+      out.push(r);
+      continue;
+    }
+    const n = seen.get(id) ?? 0;
+    seen.set(id, n + 1);
+    if (n >= (used.get(id) ?? 0)) out.push(r);
+  }
+  return out;
 }
 
 /**
@@ -178,7 +211,29 @@ export function planSceneryWrite({ partial, existingText, fresh }) {
   if (!Array.isArray(prev))
     return overwrite("Tệp mốc cũ không phải mảng JSON: ghi đè bằng phần vừa đo.");
   const out = mergeSceneryResults(prev, fresh);
-  return { out, merged: true, kept: out.length - fresh.length, warn: "" };
+  return { out, merged: true, kept: out.length - fresh.length, warn: halfPairWarning(fresh) };
+}
+
+/**
+ * Cảnh báo khi kết quả MỚI chỉ có MỘT vai (`base` hoặc `cand`) của một cặp (khoá `pair` + `tier` + `cpu`): sau khi ghép, nửa kia là lượt CŨ của phiên đo khác
+ * (tải máy khác, có thể khác cả mã), nên hiệu `ứng viên - nền` mất ý nghĩa "đo CÙNG LƯỢT" của cổng (`docs/THIET_KE_CANH_DA_DANG.md` mục 6.2) mà không báo gì
+ * (test mốc chỉ kiểm `ready` + tải từng lượt). Nit của B ở #2196. Chuỗi rỗng khi mọi cặp đo đủ hai vai (hoặc kết quả không thuộc cặp nào).
+ * @param {any[]} fresh
+ * @returns {string}
+ */
+export function halfPairWarning(fresh) {
+  const roles = new Map();
+  for (const r of fresh) {
+    if (typeof r?.pair !== "string" || (r.role !== "base" && r.role !== "cand")) continue;
+    const key = `${r.pair} (${r.tier}, ${r.cpu})`;
+    if (!roles.has(key)) roles.set(key, new Set());
+    roles.get(key).add(r.role);
+  }
+  const half = [...roles]
+    .filter(([, set]) => set.size === 1)
+    .map(([key, set]) => `${key} chỉ ${[...set][0]}`);
+  if (half.length === 0) return "";
+  return `Đo MỘT NỬA cặp: ${half.join("; ")}. Nửa kia ở lại từ lần đo CŨ (khác phiên / tải / mã), hiệu ứng viên - nền không còn là "cùng lượt": đo cả hai vai (nền + ứng viên) của cặp.`;
 }
 
 /** Tải máy 1 phút (loadavg) trên mức này thì CẢNH BÁO: JS p95 nhiễu, đo lại khi máy rảnh (tài liệu mục 7: `uptime` < 2). */
