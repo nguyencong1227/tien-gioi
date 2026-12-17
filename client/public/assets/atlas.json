@@ -18480,6 +18480,26 @@
         "h": 42
       }
     },
+    "npc-vo_nhai": {
+      "frame": {
+        "x": 342,
+        "y": 986,
+        "w": 36,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 42
+      }
+    },
     "item-hoi_huyet_dan": {
       "frame": {
         "x": 990,

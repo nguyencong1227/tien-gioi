@@ -36,6 +36,31 @@ export interface RowSurfaceOptions {
   /** Cỡ một trang (px), trùng `RowAtlas`. */
   pageW: number;
   pageH: number;
+  /** Đồng hồ (ms) đo thời gian tạo trang; mặc định `performance.now`. */
+  clock?: () => number;
+}
+
+/** Số đo tạo trang canvas (một lần mỗi trang mới, ~8-12 ms ở CPU 4x: đo ở #2136). */
+export interface SurfaceStats {
+  /** TỔNG trang đã tạo từ lúc dựng (tạo lại sau khi `dropPages` cũng tính). */
+  pagesCreated: number;
+  /** TỔNG thời gian tạo trang (ms). */
+  pageCreateMs: number;
+  /** Lần tạo trang lâu nhất (ms). */
+  pageCreateMaxMs: number;
+}
+
+/**
+ * Các trường mà Phaser 3.90 `CanvasTexture` dựng ngay khi tạo để phục vụ `getPixel` / `setPixel` / `draw`: MỘT `ImageData` cả trang (`imageData`, cùng bộ nhớ với `data` / `buffer` / `pixels`).
+ * Trang ngoại hình chỉ `putImageData` rồi `refresh()` (tải canvas lên GPU), không bao giờ đọc ngược, nên bản sao ~2 MB mỗi trang này là heap JS bị GIỮ vô ích: đo ở #2137 (sau khi ép GC),
+ * heap giữ thêm +8,3 / +12,4 / +21,4 MB ở bậc Thấp / Vừa / Cao, tăng đúng ~2,2 MB mỗi trang (trang 1008x512x4 = 2,06 MB).
+ */
+const READBACK_FIELDS = ["imageData", "data", "buffer", "pixels"] as const;
+
+/** Bỏ bản sao đọc ngược của Phaser (xem `READBACK_FIELDS`). Texture không có các trường này (bản giả của test) thì không đụng gì. */
+function dropReadback(tex: PageTexture): void {
+  const t = tex as unknown as Record<string, unknown>;
+  for (const k of READBACK_FIELDS) if (k in t) t[k] = null;
 }
 
 /** Tên khung thứ `i` của hàng `key` trong texture trang. */
@@ -45,6 +70,14 @@ export class AvatarRowSurface {
   private readonly frames = new Map<string, { page: number; count: number }>();
   private readonly dirty = new Set<number>();
   private readonly live = new Set<number>();
+  /**
+   * ImageData dùng lại theo cỡ hàng (chỉ vài cỡ: 2 / 4 / 5 / 6 khung). Kiểu cũ `createImageData` mỗi lần ghi cấp ~73 KB (hàng 6 khung) x ~25 hàng / giây = ~1,9 MB / giây rác;
+   * đo ở #2137: heap thô bậc Thấp / Vừa / Cao cao hơn heap sau GC ~22 MB, đúng cỡ rác của ~257 lần ghi trong cửa sổ 10 s.
+   */
+  private readonly rowImages = new Map<number, { data: Uint8ClampedArray }>();
+  private created = 0;
+  private createMsTotal = 0;
+  private createMaxMs = 0;
 
   constructor(
     private readonly scene: SurfaceScene,
@@ -67,18 +100,45 @@ export class AvatarRowSurface {
     return f ? Array.from({ length: f.count }, (_, i) => rowFrameName(key, i)) : [];
   }
 
+  /** TỔNG thời gian tạo trang tới giờ (ms): `AvatarController.tick` trừ phần này ra khỏi thời gian ghép của khung. */
+  get pageCreateMsTotal(): number {
+    return this.createMsTotal;
+  }
+
+  /** Số đo tạo trang (xem `SurfaceStats`). */
+  get createStats(): SurfaceStats {
+    return {
+      pagesCreated: this.created,
+      pageCreateMs: this.createMsTotal,
+      pageCreateMaxMs: this.createMaxMs,
+    };
+  }
+
   /** Số trang đang chờ tải lên GPU. */
   get pendingPages(): number {
     return this.dirty.size;
   }
 
-  /** Móc `write` của `AvatarRowCache`: vẽ `pixels` vào trang tại `(slot.x, slot.y)` và đăng ký `frames` khung. */
-  write(key: string, slot: RowSlot, frames: number, pixels: RawImage): void {
+  /**
+   * Móc `write` của `AvatarRowCache`: vẽ `pixels` vào trang tại `(slot.x, slot.y)` và đăng ký `frames` khung. Trả `true` nếu lần ghi này PHẢI TẠO trang mới (việc đắt không chia nhỏ được):
+   * `RowCache.tick` thôi ghép thêm hàng trong khung đó để không cộng dồn với chi phí ghép.
+   */
+  write(key: string, slot: RowSlot, frames: number, pixels: RawImage): boolean {
+    // Chỉ đọc đồng hồ khi sắp TẠO trang (hiếm), không mỗi lần ghi
+    const clock = this.opts.clock ?? (() => performance.now());
+    const creating = !this.pageExists(slot.page);
+    const t0 = creating ? clock() : 0;
     if (this.frames.has(key)) this.evict(key); // ghi đè (ghép lại): gỡ khung cũ trước
     const tex = this.ensurePage(slot.page);
     const ctx = tex.getContext();
-    const im = ctx.createImageData(pixels.w, pixels.h);
-    im.data.set(pixels.data.subarray(0, pixels.w * pixels.h * 4));
+    const n = pixels.w * pixels.h * 4;
+    const imKey = pixels.w * 4096 + pixels.h;
+    let im = this.rowImages.get(imKey);
+    if (!im) {
+      im = ctx.createImageData(pixels.w, pixels.h);
+      this.rowImages.set(imKey, im);
+    }
+    im.data.set(pixels.data.length === n ? pixels.data : pixels.data.subarray(0, n));
     ctx.putImageData(im, slot.x, slot.y);
     for (let i = 0; i < frames; i++)
       tex.add(
@@ -91,6 +151,12 @@ export class AvatarRowSurface {
       );
     this.frames.set(key, { page: slot.page, count: frames });
     this.dirty.add(slot.page);
+    if (!creating) return false;
+    // Lần ghi này TẠO trang: tính cả `putImageData` đầu tiên (đo ở #2136: dựng bộ đệm điểm ảnh của canvas mới nằm ở lần vẽ đầu, không phải ở `createCanvas`)
+    const spent = clock() - t0;
+    this.createMsTotal += spent;
+    if (spent > this.createMaxMs) this.createMaxMs = spent;
+    return true;
   }
 
   /** Móc `evict`: gỡ các khung của hàng (điểm ảnh cũ nằm lại trong trang tới khi hàng khác ghi đè; không ai trỏ tới nữa). */
@@ -135,15 +201,23 @@ export class AvatarRowSurface {
     this.dropPages([...this.live]);
     this.frames.clear();
     this.dirty.clear();
+    this.rowImages.clear();
+  }
+
+  /** Trang đã có texture sống (ghi vào được ngay, không phải tạo). */
+  private pageExists(page: number): boolean {
+    return this.live.has(page) && this.scene.textures.exists(this.pageKey(page));
   }
 
   private ensurePage(page: number): PageTexture {
     const key = this.pageKey(page);
-    if (this.live.has(page) && this.scene.textures.exists(key)) return this.scene.textures.get(key);
+    if (this.pageExists(page)) return this.scene.textures.get(key);
     if (this.scene.textures.exists(key)) this.scene.textures.remove(key); // trang cũ sót lại (khởi động lại cảnh)
     const tex = this.scene.textures.createCanvas(key, this.opts.pageW, this.opts.pageH);
     if (!tex) throw new Error(`Không tạo được trang ngoại hình ${key}`);
+    dropReadback(tex);
     this.live.add(page);
+    this.created++;
     return tex;
   }
 }

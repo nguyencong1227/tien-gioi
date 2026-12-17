@@ -96,9 +96,19 @@ function make(
     gapMs?: number;
     clock?: () => number;
     ready?: Set<string>;
+    maxRows?: number;
+    /** Gọi mỗi lần cảnh TẠO một trang canvas (cho test đo thời gian tạo trang). */
+    onCreateCanvas?: () => void;
   } = {},
 ) {
   const f = fakeScene();
+  if (opts.onCreateCanvas) {
+    const create = f.scene.textures.createCanvas.bind(f.scene.textures);
+    f.scene.textures.createCanvas = (k, w, h) => {
+      opts.onCreateCanvas!();
+      return create(k, w, h);
+    };
+  }
   const ready = opts.ready ?? new Set(["A", "B", "C", "x|y|z"]);
   const ctl = new AvatarController({
     scene: f.scene,
@@ -108,7 +118,7 @@ function make(
     pageH: cell.h * (opts.lines ?? 2),
     maxPages: opts.maxPages ?? 2,
     budgetMs: 1000,
-    maxRows: 100,
+    maxRows: opts.maxRows ?? 100,
     maxUploadsPerFrame: opts.uploads,
     minUploadGapMs: opts.gapMs,
     clock: opts.clock,
@@ -188,33 +198,33 @@ describe("AvatarController: luồng bind -> tick -> sẵn sàng", () => {
 });
 
 describe("AvatarController: tải lên GPU, đổi hàng, thu hồi", () => {
-  /** Mỗi trang chỉ vừa MỘT hàng walk (6 ô, một dòng): hai hàng nằm hai trang khác nhau. */
-  const split = (uploads?: number) => make({ pageCells: 6, lines: 1, maxPages: 2, uploads });
+  /**
+   * Mỗi trang vừa HAI hàng walk (12 ô, một dòng). Khung 0: A tạo trang 0 (đắt nên khung dừng); khung 1: B vào trang 0 rồi C tạo trang 1: hai trang bẩn trong CÙNG một khung.
+   */
+  const split = (uploads?: number) => make({ pageCells: 12, lines: 1, maxPages: 2, uploads });
+  const three = () => ["A", "B", "C"].map((k) => ({ k, u: U() }));
 
   it("mỗi khung tải tối đa N trang: hàng ở trang chưa tải CHƯA được trả cho cảnh (không nháy hình cũ), khung sau mới tới", () => {
     const { ctl, pages } = split(1);
-    const a = U();
-    const b = U();
-    ctl.bind(a, "A", "walk", "down", 0, 5);
-    ctl.bind(b, "B", "walk", "down", 0, 1);
-    ctl.tick(0);
-    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull(); // ưu tiên cao: trang 0 tải trước
-    expect(ctl.bind(b, "B", "walk", "down", 1)).toBeNull(); // đã ghép nhưng trang 1 chưa tải
-    expect([...pages.values()].map((p) => p.refreshes)).toEqual([1, 0]);
-    ctl.tick(1);
-    expect(ctl.bind(b, "B", "walk", "down", 2)).not.toBeNull();
-    expect([...pages.values()].map((p) => p.refreshes)).toEqual([1, 1]);
+    const [a, b, c] = three();
+    for (const x of [a!, b!, c!]) ctl.bind(x.u, x.k, "walk", "down", 0);
+    ctl.tick(0); // A tạo trang 0 (khung dừng), trang 0 tải
+    expect(ctl.bind(a!.u, "A", "walk", "down", 1)).not.toBeNull();
+    ctl.tick(1); // B (trang 0) + C (tạo trang 1): hai trang bẩn, chỉ tải MỘT
+    const visible = [b!, c!].filter((x) => ctl.bind(x.u, x.k, "walk", "down", 2) !== null);
+    expect(visible).toHaveLength(1); // hàng ở trang chưa tải chưa được trả
+    expect([...pages.values()].reduce((n, p) => n + p.refreshes, 0)).toBe(2); // trang 0 (khung 0) + MỘT trang (khung 1)
+    ctl.tick(2);
+    for (const x of [b!, c!]) expect(ctl.bind(x.u, x.k, "walk", "down", 3), x.k).not.toBeNull();
   });
 
-  it("uploads = 2: cả hai trang tải trong một khung", () => {
+  it("uploads = 2: cả hai trang bẩn tải trong MỘT khung", () => {
     const { ctl } = split(2);
-    const a = U();
-    const b = U();
-    ctl.bind(a, "A", "walk", "down", 0);
-    ctl.bind(b, "B", "walk", "down", 0);
+    const [a, b, c] = three();
+    for (const x of [a!, b!, c!]) ctl.bind(x.u, x.k, "walk", "down", 0);
     ctl.tick(0);
-    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull();
-    expect(ctl.bind(b, "B", "walk", "down", 1)).not.toBeNull();
+    ctl.tick(1); // B (trang 0) + C (tạo trang 1): hai trang bẩn, tải cả hai
+    for (const x of [a!, b!, c!]) expect(ctl.bind(x.u, x.k, "walk", "down", 2), x.k).not.toBeNull();
   });
 
   it("đổi trạng thái / hướng: thả hàng cũ, xin hàng mới; hai người cùng hàng chia sẻ tham chiếu; unbind thả hết", () => {
@@ -441,5 +451,347 @@ describe("AvatarController: giãn cách giữa hai lần tải trang (minUploadG
     expect(ctl.bind(ua, "A", "walk", "down", 2)).toBeNull();
     ctl.tick(2);
     expect(ctl.bind(ua, "A", "walk", "down", 3)).not.toBeNull();
+  });
+});
+
+describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1 (#2004 L7)", () => {
+  it("ban đầu mọi số bằng 0, trần trang = maxPages truyền vào", () => {
+    const { ctl } = make({ maxPages: 3 });
+    expect(ctl.stats()).toEqual({
+      rowsReady: 0,
+      rowsWaiting: 0,
+      rowsPending: 0,
+      pages: 0,
+      pageCap: 3,
+      composed: 0,
+      uploads: 0,
+      evicted: 0,
+      composeMs: 0,
+      composeMaxMs: 0,
+      composeP95Ms: 0,
+      pagesCreated: 0,
+      pageCreateMaxMs: 0,
+      uploadsMaxPerTick: 0,
+      rowsHeld: 0,
+      holdTimeouts: 0,
+      seated: 0,
+      seatCap: 0, // không truyền maxSeats = không giới hạn
+      seatSwaps: 0,
+    });
+  });
+
+  it("bind xin hàng -> `rowsPending`; tick ghép + tải trang -> `composed`, `uploads`, `rowsReady`, `pages`; khung không có trang bẩn KHÔNG tăng `uploads`", () => {
+    const { ctl } = make();
+    const u = U();
+    ctl.bind(u, "A", "walk", "down", 0);
+    expect(ctl.stats()).toMatchObject({ rowsPending: 1, composed: 0, uploads: 0, rowsReady: 0 });
+    ctl.tick(0);
+    expect(ctl.stats()).toMatchObject({
+      rowsPending: 0,
+      rowsWaiting: 0,
+      rowsReady: 1,
+      pages: 1,
+      composed: 1,
+      uploads: 1,
+    });
+    ctl.tick(50);
+    ctl.tick(100);
+    expect(ctl.stats().uploads).toBe(1); // không có hàng mới: không trang nào bẩn
+    expect(ctl.stats().composed).toBe(1);
+  });
+
+  it("MỖI lần tải trang tính một: hai hàng ghép ở HAI khung cách nhau -> uploads = 2, composed = 2", () => {
+    const { ctl } = make();
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    ctl.bind(b, "B", "walk", "down", 10);
+    ctl.tick(10);
+    expect(ctl.stats()).toMatchObject({ composed: 2, uploads: 2, rowsReady: 2 });
+  });
+
+  it("hàng bị đẩy ra vì hết chỗ -> `evicted` tăng, `rowsReady` giảm", () => {
+    const { ctl } = make({ pageCells: 6, lines: 1, maxPages: 1 });
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    ctl.unbind(a);
+    ctl.bind(b, "B", "walk", "down", 2);
+    ctl.tick(2 + 300);
+    expect(ctl.stats().evicted).toBe(1);
+    expect(ctl.stats().rowsReady).toBe(1); // chỉ còn B
+  });
+
+  it("`composeMs` cộng thời gian ghép theo đồng hồ tiêm vào (đồng hồ đứng yên -> 0; mỗi lần đọc nhích -> > 0 và chỉ tăng)", () => {
+    const still = make({ clock: () => 5 });
+    still.ctl.bind(U(), "A", "walk", "down", 0);
+    still.ctl.tick(0);
+    expect(still.ctl.stats().composeMs).toBe(0);
+    let t = 0;
+    const moving = make({ clock: () => (t += 2) });
+    moving.ctl.bind(U(), "A", "walk", "down", 0);
+    moving.ctl.tick(0);
+    const first = moving.ctl.stats().composeMs;
+    expect(first).toBeGreaterThan(0);
+    moving.ctl.tick(50);
+    expect(moving.ctl.stats().composeMs).toBeGreaterThanOrEqual(first);
+  });
+
+  it("stats() không đổi hành vi: gọi nhiều lần giữa các khung vẫn cho cùng kết quả bind / tick", () => {
+    const { ctl } = make();
+    const u = U();
+    ctl.bind(u, "A", "walk", "down", 0);
+    ctl.stats();
+    ctl.tick(0);
+    ctl.stats();
+    expect(ctl.bind(u, "A", "walk", "down", 1)).not.toBeNull();
+  });
+
+  it("`composeMaxMs` là khung ghép LÂU NHẤT (KHÔNG phải khung cuối, không phải tổng) và `composeMs` là tổng; mỗi khung tốn đúng 2 x chi phí một lần đọc đồng hồ (đồng hồ giả nhích `cost` mỗi lần đọc)", () => {
+    let t = 0;
+    let cost = 1;
+    const { ctl } = make({ clock: () => (t += cost) });
+    // khung không có hàng chờ: tick đọc đồng hồ đúng hai lần sau lần đầu -> tốn 2 x cost
+    for (const c of [1, 5, 2]) {
+      cost = c;
+      ctl.tick(0);
+    }
+    const s = ctl.stats();
+    expect(s.composeMaxMs).toBe(10); // khung giữa (cost 5), không phải khung cuối (4)
+    expect(s.composeMs).toBe(16); // 2 + 10 + 4
+  });
+
+  it("`uploadsMaxPerTick` là số trang tải nhiều nhất trong MỘT khung (mặc định tối đa 1, dù nhiều trang bẩn)", () => {
+    const { ctl } = make();
+    const users = [U(), U(), U()];
+    users.forEach((u, k) => ctl.bind(u, ["A", "B", "C"][k]!, "walk", "down", k));
+    for (let f = 0; f < 6; f++) ctl.tick(f * 400);
+    expect(ctl.stats().uploadsMaxPerTick).toBe(1);
+  });
+
+  it("`composeP95Ms` là p95 các khung CÓ ghép hàng: một khung ngoại lai kéo `composeMaxMs` lên nhưng KHÔNG kéo p95 (nit của A: MAX nhạy với GC / máy chung); chưa khung nào ghép thì 0", () => {
+    let t = 0;
+    let cost = 1;
+    const keys = Array.from({ length: 20 }, (_, i) => `L${i}`);
+    const { ctl } = make({
+      clock: () => (t += cost),
+      ready: new Set(keys),
+      pageCells: 60,
+      lines: 2,
+      maxPages: 1,
+      maxRows: 1, // MỘT hàng mỗi khung: mỗi khung một mẫu
+    });
+    expect(ctl.stats().composeP95Ms).toBe(0);
+    ctl.tick(0); // khung KHÔNG ghép: không vào mẫu
+    expect(ctl.stats().composeP95Ms).toBe(0);
+    const users = keys.map(() => U());
+    users.forEach((u, k) => ctl.bind(u, keys[k]!, "walk", "down", k));
+    for (let f = 0; f < 20; f++) {
+      cost = f === 18 ? 50 : 1; // một khung ngoại lai (spent 150) ĐÚNG ở vị trí hạng-19 chưa sắp xếp, 19 khung còn lại spent 3
+      ctl.tick(f * 400);
+    }
+    const s = ctl.stats();
+    expect(s.composed).toBe(20);
+    expect(s.composeMaxMs).toBe(150);
+    // khung 0 tạo trang (5 lần đọc đồng hồ, trừ 1 bước tạo trang = 4), 18 khung thường 3: hạng 19 / 20 là 4; ngoại lai 150 (hạng 20) không vào p95
+    expect(s.composeP95Ms).toBe(4);
+    expect(s.pagesCreated).toBe(1);
+  });
+
+  it("tạo trang là việc đắt riêng: `composeP95Ms` KHÔNG kể thời gian tạo trang, `composeMaxMs` có kể, `pagesCreated` / `pageCreateMaxMs` ghi riêng (#2136)", () => {
+    let t = 0;
+    const { ctl } = make({
+      clock: () => (t += 1),
+      onCreateCanvas: () => void (t += 100), // tạo trang tốn thêm 100 ms
+      maxRows: 1,
+      pageCells: 12,
+      lines: 1,
+      maxPages: 3,
+    });
+    const users = ["A", "B", "C"].map(() => U());
+    users.forEach((u, k) => ctl.bind(u, ["A", "B", "C"][k]!, "walk", "down", k));
+    for (let f = 0; f < 3; f++) ctl.tick(f * 400); // A: tạo trang 0; B: trang 0 (không tạo); C: tạo trang 1
+    const s = ctl.stats();
+    expect(s.pagesCreated).toBe(2);
+    expect(s.pageCreateMaxMs).toBeGreaterThanOrEqual(100);
+    expect(s.composeMaxMs).toBeGreaterThanOrEqual(100); // MAX có kể tạo trang
+    expect(s.composeP95Ms).toBeLessThan(10); // p95 thì không: chỉ còn chi phí ghép thường (vài bước đồng hồ)
+  });
+
+  it("vòng đệm đúng 256 (không phải 128): 20 khung chậm ở chỉ số 100-119 của 300 nằm trong 256 gần nhất (7,8 % > 5 %) nhưng NGOÀI 128 gần nhất -> p95 phải thấy chúng (nit của A ở #2139)", () => {
+    let t = 0;
+    let cost = 1;
+    const keys = Array.from({ length: 300 }, (_, i) => `L${i}`);
+    const { ctl } = make({
+      clock: () => (t += cost),
+      ready: new Set(keys),
+      pageCells: 300,
+      lines: 8,
+      maxPages: 1,
+      maxRows: 1,
+    });
+    const users = keys.map(() => U());
+    users.forEach((u, k) => ctl.bind(u, keys[k]!, "walk", "down", k));
+    for (let f = 0; f < 300; f++) {
+      cost = f >= 100 && f < 120 ? 50 : 1; // 20 khung chậm (spent 150)
+      ctl.tick(f * 400);
+    }
+    expect(ctl.stats().composed).toBe(300);
+    expect(ctl.stats().composeP95Ms).toBe(150); // 128 gần nhất (khung 172..299) không có khung chậm nào: vòng đệm 128 cho 3
+  });
+
+  it("`composeP95Ms` chỉ nhớ 256 khung ghép gần nhất (vòng đệm): khung ngoại lai cũ rơi khỏi cửa sổ thì p95 hạ về mức thường", () => {
+    let t = 0;
+    let cost = 1;
+    const keys = Array.from({ length: 300 }, (_, i) => `L${i}`);
+    const { ctl } = make({
+      clock: () => (t += cost),
+      ready: new Set(keys),
+      pageCells: 300,
+      lines: 8,
+      maxPages: 1,
+      maxRows: 1,
+    });
+    const users = keys.map(() => U());
+    users.forEach((u, k) => ctl.bind(u, keys[k]!, "walk", "down", k));
+    for (let f = 0; f < 300; f++) {
+      cost = f < 20 ? 50 : 1; // 20 khung chậm đầu tiên (spent 150)
+      ctl.tick(f * 400);
+    }
+    expect(ctl.stats().composed).toBe(300);
+    // còn 256 khung gần nhất = khung 44..299, tất cả spent 3 (khung 0 tạo trang và khung chậm đầu đã rơi khỏi vòng đệm)
+    expect(ctl.stats().composeP95Ms).toBe(3);
+    expect(ctl.stats().composeMaxMs).toBe(250); // MAX nhớ từ lúc dựng: khung 0 (tạo trang) 5 lần đọc x 50 ms
+  });
+});
+
+describe("AvatarController: hàng ĐANG HIỆN không bị gỡ dưới chân cảnh (#2134)", () => {
+  /** Trang 12 ô chứa đúng HAI hàng walk (6 ô mỗi hàng). */
+  const tight = () => make({ pageCells: 12, lines: 1, maxPages: 1 });
+
+  it("người đổi hướng, hàng mới chưa ghép được vì trang đầy: hàng CŨ đang hiện KHÔNG bị gỡ (hoạt ảnh + khung còn nguyên), không phải hàng ai đó nhường chỗ", () => {
+    const { ctl, anims, pages } = tight();
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull(); // a ĐANG HIỆN hàng A|walk-down
+    ctl.bind(b, "B", "walk", "down", 2);
+    ctl.tick(2); // trang đầy: A|walk-down (a) + B|walk-down (b)
+    expect(ctl.bind(a, "A", "walk", "right", 3)).toBeNull(); // hàng mới chưa có chỗ / chưa ghép: cảnh GIỮ hoạt ảnh cũ
+    ctl.tick(3 + 300); // quá ROW_RETRY_MS: xin chỗ; mã cũ đẩy A|walk-down (không ai giữ nữa) ra
+    const old = ctl.animKeyOf("A|walk-down");
+    expect(anims.has(old), "hoạt ảnh của hàng đang hiện phải còn").toBe(true);
+    expect(
+      [...pages.values()][0]!.frames.has("A|walk-down#0"),
+      "khung của hàng đang hiện phải còn",
+    ).toBe(true);
+    expect(ctl.stats().evicted).toBe(0);
+  });
+
+  it("hàng mới sẵn sàng (có chỗ): bind trả hàng mới và thả hàng cũ; sau đó hàng cũ MỚI được phép bị đẩy ra", () => {
+    const { ctl, anims } = make({ pageCells: 18, lines: 1, maxPages: 1 }); // 3 hàng
+    const a = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull();
+    expect(ctl.bind(a, "A", "walk", "right", 2)).toBeNull();
+    ctl.tick(2);
+    const got = ctl.bind(a, "A", "walk", "right", 3);
+    expect(got).toEqual({ key: ctl.animKeyOf("A|walk-right"), flip: false });
+    expect(a.shown).toBe(a.want); // đã chuyển sang hàng mới
+    // ép hết chỗ: hai người khác xin hàng mới -> hàng walk-down của a (không ai giữ nữa) bị đẩy ra
+    const b = U();
+    const c = U();
+    ctl.bind(b, "B", "walk", "down", 4);
+    ctl.bind(c, "C", "walk", "down", 5);
+    ctl.tick(4 + 300);
+    ctl.tick(4 + 600);
+    expect(anims.has(ctl.animKeyOf("A|walk-down"))).toBe(false);
+    expect(anims.has(ctl.animKeyOf("A|walk-right"))).toBe(true); // hàng a đang hiện thì còn
+  });
+
+  it("chờ hàng mới quá `holdMs` mà vẫn chưa có: thả hàng cũ và báo (a.shown = undefined) để cảnh rơi về bản dựng sẵn; không kẹt mãi khi trang đầy toàn hàng đang hiện", () => {
+    const { ctl } = tight();
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    ctl.bind(a, "A", "walk", "down", 1);
+    ctl.bind(b, "B", "walk", "down", 2);
+    ctl.tick(2);
+    ctl.bind(b, "B", "walk", "down", 3);
+    expect(ctl.bind(a, "A", "walk", "right", 10)).toBeNull();
+    expect(a.shown).toBeDefined();
+    expect(ctl.bind(a, "A", "walk", "right", 10 + 1000)).toBeNull();
+    expect(a.shown).toBeDefined(); // chưa quá hạn
+    expect(ctl.bind(a, "A", "walk", "right", 10 + 2000)).toBeNull();
+    expect(a.shown).toBeUndefined(); // quá hạn: thả hàng cũ, cảnh phải về bản dựng sẵn
+  });
+
+  it("`rowsHeld` đếm người đang giữ hàng cũ (hàng mới chưa sẵn sàng) và về 0 khi hàng mới được trả / quá `holdMs` / unbind; `holdTimeouts` đếm lần quá hạn (#2135 nit của A: ghi số hàng giữ)", () => {
+    const { ctl } = tight();
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    ctl.bind(a, "A", "walk", "down", 1);
+    ctl.bind(b, "B", "walk", "down", 2);
+    ctl.tick(2);
+    ctl.bind(b, "B", "walk", "down", 3);
+    expect(ctl.stats().rowsHeld).toBe(0); // chưa ai đổi hàng
+    ctl.bind(a, "A", "walk", "right", 10); // trang đầy: a giữ hàng cũ
+    expect(ctl.stats().rowsHeld).toBe(1);
+    ctl.bind(a, "A", "walk", "up", 20); // đổi tiếp (waitSince đặt lại) vẫn MỘT người giữ, không đếm đôi
+    expect(ctl.stats().rowsHeld).toBe(1);
+    expect(ctl.stats().holdTimeouts).toBe(0);
+    ctl.bind(a, "A", "walk", "up", 20 + 2000); // quá hạn: thả hàng giữ
+    expect(ctl.stats()).toMatchObject({ rowsHeld: 0, holdTimeouts: 1 });
+    const c = U();
+    ctl.bind(c, "C", "walk", "down", 3000);
+    ctl.bind(c, "C", "walk", "right", 3001);
+    expect(ctl.stats().rowsHeld).toBe(0); // c chưa từng được hàng nào hiện: không có gì để giữ
+    ctl.unbind(a);
+    ctl.unbind(b);
+    expect(ctl.stats().rowsHeld).toBe(0);
+  });
+
+  it("`rowsHeld` về 0 khi hàng mới sẵn sàng và unbind giữa lúc đang giữ cũng gỡ khỏi bộ đếm", () => {
+    const { ctl } = make({ pageCells: 18, lines: 1, maxPages: 1 });
+    const a = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    ctl.bind(a, "A", "walk", "down", 1);
+    expect(ctl.bind(a, "A", "walk", "right", 2)).toBeNull();
+    expect(ctl.stats().rowsHeld).toBe(1);
+    ctl.tick(2);
+    expect(ctl.bind(a, "A", "walk", "right", 3)).not.toBeNull();
+    expect(ctl.stats().rowsHeld).toBe(0);
+    ctl.bind(a, "A", "walk", "up", 4); // lại giữ
+    expect(ctl.stats().rowsHeld).toBe(1);
+    ctl.unbind(a);
+    expect(ctl.stats().rowsHeld).toBe(0);
+  });
+
+  it("unbind thả CẢ hàng đang hiện lẫn hàng đang chờ (không rò tham chiếu): sau đó hai hàng đó bị đẩy ra được", () => {
+    const { ctl, anims } = tight();
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    ctl.bind(a, "A", "walk", "down", 1);
+    ctl.bind(b, "B", "walk", "down", 2);
+    ctl.tick(2);
+    ctl.bind(a, "A", "walk", "right", 3); // hàng cũ đang hiện + hàng mới đang chờ
+    ctl.unbind(a);
+    expect(a.want).toBeUndefined();
+    expect(a.shown).toBeUndefined();
+    const c = U();
+    ctl.bind(c, "C", "walk", "down", 4);
+    ctl.tick(4 + 300);
+    expect(anims.has(ctl.animKeyOf("A|walk-down"))).toBe(false); // không ai giữ: nhường chỗ cho C
+    expect(ctl.bind(c, "C", "walk", "down", 5 + 300)).not.toBeNull();
   });
 });

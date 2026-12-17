@@ -1541,7 +1541,10 @@ html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-car
    Máy tính, cửa sổ THẤP (<= 820 px; trước là 680 với tám nút): TÁM nút bản đồ (mục 75 đợt 2) xếp CỘT dọc (mỗi nút một hàng lưới nội tuyến `gridRow` lẻ, nhãn cổng ở hàng chẵn) cao hơn phần nhìn thấy của bảng, bảng tự cuộn và nút cuối bị CẮT
    (nightly 30/11, `check-chuot-thap.mjs` đỏ ở 1366x625, 1280x577, 900x577, 1280x500: bảng cuộn thêm 29-103 px). Ở khung thấp: HAI cột nút xếp bằng flex (bỏ `gridRow` nội tuyến như sơ đồ gọn của điện thoại), bỏ nhãn cổng (có trên
    bản đồ và trong chú giải), cột trái rộng hơn. Từ 681 px trở lên giữ cột dọc có nhãn. */
-@media (pointer: fine) and (min-width: 900px) and (max-height: 820px) {
+/* (B, 17/12) MƯỜI HAI bản đồ (yêu tộc: Hồ Lâm Hải, Ma Xà Hoang) xếp thành lưới HAI CHIỀU (cột `gx` -1..1), nên cột dọc có nhãn cổng KHÔNG còn dùng được ở MỌI chiều cao, không chỉ ở khung thấp: ở 1920 x 1080 sơ đồ cao 1566 px trong bảng cao 1056 px (5 nút bị cắt,
+   nightly `schedule` 17/12 đỏ `e2e:chuot-thap`) và các cột phụ của lưới chỉ rộng 26-33 px (chữ bẻ từng chữ, nút 64-94 px cao). Bỏ ngưỡng chiều cao: máy tính có chuột + rộng >= 900 px LUÔN dùng sơ đồ gọn (hai cột nút xếp flex, bỏ nhãn cổng), co giãn theo
+   số bản đồ mà không phải nâng ngưỡng mỗi lần thêm bản đồ (đã nâng 680 -> 820 ở #1703 vì cùng lý do). */
+@media (pointer: fine) and (min-width: 900px) {
   .map-body {
     grid-template-columns: minmax(200px, 232px) minmax(0, 1fr);
   }

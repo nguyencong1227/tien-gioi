@@ -293,6 +293,13 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     wrong: ["Hoi Hoang Quan", "hoi hoang quan"],
     note: "Cổng về Âm Sương Trạch của Ma Xà Hoang.",
   },
+  {
+    id: "dia-danh.vo-nhai-uyen",
+    group: "dia-danh",
+    canonical: "Vô Nhai Uyên",
+    wrong: ["Vo Nhai Uyen", "vo nhai uyen"],
+    note: "Ngọn tháp bốn mươi tầng dưới vực sâu (issue #2055); thủ môn Diêu Không ở Lạc Hà Trấn mở cổng.",
+  },
 
   // --- Hệ (skills.ts: ELEMENTS — 10 hệ) ---
   // matcher KHớp CHÍNH XÁC (không bóc dấu) => hết nhập nhằng do THĂNG SẮC: "Lối" (con đường) ≠ "Loi", "Móc" ≠ "Moc" — KHÔNG còn báo oan chữ đúng.
@@ -831,6 +838,13 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     canonical: "Ngọc Diện Hồ Cơ",
     wrong: ["Ngoc Dien Ho Co", "ngoc dien ho co"],
     note: "Trùm nhỏ của Hồ Lâm Hải, Kim Đan (lát Hồ-A2, #2038).",
+  },
+  {
+    id: "nhan-vat.dieu-khong",
+    group: "nhan-vat",
+    canonical: "Diêu Không",
+    wrong: ["Dieu Khong", "dieu khong"],
+    note: "Thủ môn Vô Nhai Uyên, NPC mở cổng tháp 40 tầng ở Lạc Hà Trấn (issue #2055).",
   },
 ];
 

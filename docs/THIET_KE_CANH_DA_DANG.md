@@ -1,0 +1,362 @@
+# Thiết kế cảnh quan đa dạng: quy tắc rải tất định + ngân sách hiệu năng
+
+> QUYET_DINH_M3 mục 84 (người dùng 17/12/2026: cây cối, phong cảnh quá đơn giản, "chỉ có 1 loại cây, 1 loại cỏ"). Issue #2146. Người viết: Dev B, 17/12/2026.
+> **Chỉ là thiết kế + số đo nền, CHƯA đổi mã game.** Phần VẼ chờ Dev I khi người dùng bật lại Fable (#2141). Đầu vào: danh mục chữ theo bản đồ ở `docs/canh-quan/<id>.md` (khung `docs/canh-quan/README.md`, D viết sáu bản đồ đầu #2144, G viết bảy bản đồ sau #2145); các cột dùng ở đây: `Chặn`, `Chân` / `Cao`, `Mật độ`, `Mọc ở`, `Ưu tiên`, `Cụm`.
+
+## 0. Tóm tắt và điều cần A xác nhận
+
+Đọc mã trước khi thiết kế cho thấy **bốn điều khác với giả định trong issue**; thiết kế bên dưới xây trên hiện trạng THẬT, không trên giả định:
+
+1. **Cây KHÔNG còn là ô tilemap trên đường vẽ chính.** Từ mục 73 mỗi ô `T.Tree` được vẽ bằng MỘT sprite `Image` nguyên khối (2325 sprite ở `kiem_trach`, `map-visual.ts` `visualTreeSpots`); chỉ đá (`GID_ROCK`) và cỏ cao là ô. `map-decor.ts` (5 loại x 2 biến thể) chỉ chạy ở đường vẽ CŨ (khi thiếu gói / `?debug` / người chơi tắt ô "Cảnh bản đồ kiểu mới"). Nên "bảng loại cảnh" phải nối vào đường kiểu mới (`WorldScene.buildTiledVisual`), còn `map-decor` giữ nguyên làm đường lùi (mục 2.5).
+2. **Không có cơ chế mờ khi cây che người.** Issue ghi "lớp `over` (tán trên đầu, mờ quanh người chơi) đã có": không đúng. `over` nay rỗng (mục 73 bỏ ô tán 621), và đã `grep` toàn `client/src`: không có mã làm mờ vật che người chơi. Cây hiện cao 2 ô (khung 32 px phóng x2 = 64 px, `setScale(TILE / VISUAL_TILE)`) nên chỉ che người đứng ngay sau nó ~1 ô; **cổ thụ cao 5-8 ô sẽ che kín người đứng sau nó 4-7 ô**. Mờ che người là điều kiện bắt buộc của kế hoạch (mục 5, lát L3).
+3. **Số đo nền của `perf:mobile` là đường vẽ CŨ.** Mọi kịch bản chạy `?debug=1`, mà `mapVisualEnabled` mặc định TẮT khi có `?debug` (`map-visual.ts:304-308`): số đo (kể cả bảng của C ở #2146) KHÔNG có 2325 sprite cây của đường mà người chơi thật dùng. Mục 7 đo lại bằng `visual=1` tường minh (A/B ba lượt).
+4. **Ngân sách mã khiến catalog PHẢI nằm trong gói bản đồ**, không trong bundle client: tổng JS khởi động 564,48 / 572 KB gzip (dư ~7,5 KB, cảnh báo ở 568); 13 bản đồ x ~30 dòng catalog ước ~6-8 KB gzip sẽ ăn hết. Nên catalog đi theo gói `map:<id>` (tải lười theo bản đồ, 0 byte vào bundle).
+
+**Kết luận chính (số đo ở mục 7):** thêm đường vẽ kiểu mới (2325 sprite cây + ba lớp ô) so với đường cũ ở `kiem_trach` **không đổi JS p95** (0,9-1,3 ms ở 4x cả hai đường, ba lượt), draw call +1 ở bậc Thấp (5 -> 6) và 0 ở Vừa / Cao, heap giữ sau GC +2,6 / +3,0 / +2,9 MB. Draw call KHÔNG tăng theo số sprite vì mọi vật cùng MỘT texture (Phaser gộp lô nhiều texture, `maxTextures` = `gl.MAX_TEXTURE_IMAGE_UNITS`); thứ tăng theo số đối tượng là heap (~1 KB mỗi sprite) và thời gian dựng. Đa dạng hoá KHÔNG cần thêm sprite: nó đổi KHUNG vẽ cho cùng số ô chặn (số sprite do bản đồ logic quyết định) và thêm thảm thực vật vào lớp ô `decor` có sẵn.
+
+**Cần A xác nhận (mục 9 chi tiết):** (D1) catalog đi theo gói bản đồ (`scenery.json`), sinh từ `docs/canh-quan/*.md`; (D2) rải ở client lúc dựng bản đồ (hàm thuần theo `(bản đồ, hạt giống, bậc)`), không nướng vào `visual.json`; (D3) thứ tự quét CỐ ĐỊNH là một phần đặc tả (thay "độc lập thứ tự tuyệt đối"); (D4) cơ chế mờ che người là việc hạ tầng riêng, bắt buộc trước khi có vật cao >= 3 ô; (D5) thêm cặp kịch bản `visual=1` vào `perf:mobile` để cổng đo không mù đường chính; (D6) đồ hoạ KHÔNG đổi va chạm, cổ thụ nhiều ô chỉ ở chỗ mọi ô chân đã là `T.Tree` (mục 4): số chỗ khả dĩ rất ít ở 3x3 (0-5 mỗi bản đồ).
+
+## 1. Hiện trạng đã đọc (mã trên `main` `2d9a0d41`)
+
+### 1.1 Hai đường vẽ nền
+
+| | Đường kiểu mới (mặc định) | Đường cũ (đường lùi) |
+|---|---|---|
+| Khi nào | gói `map:<id>` đã `ready` + có `tileset_world.png` + `visual.json` hợp lệ; tắt bằng `?visual=0`, ô trong Cài đặt, hoặc MẶC ĐỊNH TẮT khi có `?debug` | thiếu gói / gói hỏng / đang tải |
+| Nguồn dữ liệu | `visual.json` (`ground` / `decor` / `over`) sinh lúc dựng bởi `server/src/systems/map-builder.ts` từ ma trận ô logic, KHÔNG có đa dạng (cỏ nền MỘT GID 254; đất / nước / cát / đá lát autotile 47 ô) | `map-decor.ts` `buildDecorGrid` + `decor-tileset.ts` (vẽ bằng mã): 5 loại (`tuft`, `flower`, `pebble`, `mushroom`, `bush`) x 2 biến thể = 10 khung, đổi màu / mật độ theo `MAP_STYLES` |
+| Cây | MỘT sprite mỗi ô `T.Tree` (khung `tg-tree` 32x32 trong `tileset_world.png`, lật ngang theo băm), độ sâu = `y` của gốc | ô tilemap |
+| Đá, cỏ cao | ô trong lớp `decor` (GID 622 / 623), một dáng | ô tilemap / không có |
+| Texture | `tileset_world.png` 396x504 px (22 x 28 ô 16 px, đùn mép 1 / 2), **780 KB RGBA**, 14-19,6 KB PNG, MỖI bản đồ một tệp | `tileset.png` + `decor-tileset` (320x32) |
+| Chi phí dựng | ba `TilemapLayer` + `visualTrees` (một `Image` mỗi cây) | ba lớp ô |
+
+Va chạm không bao giờ đọc từ đồ hoạ: server và client cùng đọc ô logic `T` của `shared/src/map.ts` (`BLOCKING` = `Water`, `Tree`, `Rock`).
+
+### 1.2 Số liệu bản đồ (từ `visual.json`, lớp `decor`; đếm bằng script tạm, không commit)
+
+"Lẻ" = cụm cây <= 2 ô (8 hướng). "Khối 2x2 / 3x3" = số khối toàn ô cây xếp tham lam KHÔNG chồng (quét hàng trước).
+
+| Bản đồ | Cỡ | Cây | % | Đá | Cỏ cao | Cụm cây (TB / lớn nhất) | Lẻ | Khối 2x2 | Khối 3x3 | Khối đá 2x2 |
+|---|---|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| `am_suong` | 128x112 | 1737 | 12,1 | 773 | 712 | 7,7 / 164 | 161 | 123 | 12 | 62 |
+| `hac_phong` | 128x96 | 1722 | 14,0 | 946 | 688 | 8,5 / 262 | 152 | 111 | 6 | 100 |
+| `han_van` | 128x128 | 2167 | 13,2 | 1217 | 1054 | 6,4 / 148 | 260 | 140 | 6 | 148 |
+| `ho_lam_hai` | 128x112 | 2171 | 15,1 | 951 | 866 | 8,9 / 239 | 188 | 153 | 10 | 98 |
+| `kiem_trach` | 128x112 | **2325** | **16,2** | 857 | 983 | 9,3 / 318 | 189 | 166 | 10 | 75 |
+| `lac_ha` | 96x96 | 1205 | 13,1 | 572 | 537 | 8,5 / 329 | 115 | 92 | 8 | 39 |
+| `lang_hoang` | 128x112 | 1501 | 10,5 | 940 | 973 | 6,0 / 135 | 205 | 99 | 3 | 91 |
+| `ma_xa_hoang` | 128x112 | 1655 | 11,5 | 1102 | 867 | 6,3 / 156 | 219 | 104 | 3 | 123 |
+| `thien_mon_ha` | 128x112 | 1378 | 9,6 | 1019 | 804 | 5,8 / 106 | 181 | 76 | 3 | 111 |
+| `trieu_khu` | 128x112 | 1756 | 12,2 | 1082 | 748 | 8,1 / 212 | 166 | 124 | 6 | 128 |
+| `u_hon_dien` | 128x112 | 1639 | 11,4 | 1531 | 861 | 6,3 / 273 | 214 | 107 | 5 | 218 |
+| `uy_van` | 128x112 | 1741 | 12,1 | 1474 | 916 | 6,7 / 171 | 205 | 91 | 4 | 223 |
+
+Hệ quả cho thiết kế: (a) **cây mọc thành cụm mỏng** (trung bình 6-9 ô, nhiều cụm lẻ), nên đa dạng chủ yếu phải đến từ loài / biến thể của cây 1x1; vật nhiều ô chỉ là điểm nhấn; (b) khối 3x3 chỉ 3-12 chỗ khả dĩ mỗi bản đồ: **không thể có "cổ thụ 3x3" như một loại đại trà** (mục 4.4); (c) số sprite cây (1205-2325) do bản đồ logic quyết, không do bộ đồ hoạ.
+
+### 1.3 Ngân sách hiện có (`client/perf-budget.json`, `check:budget` trên `main`)
+
+- Draw call: 60 / 100 / 160 / 300 (Thấp / Vừa / Cao / Rất cao); hạt sống 60 / 220 / 520 / 1000; emitter 4 / 10 / 24 / 40; JS p95 9 / 11 / 13 / 14 ms.
+- Bộ nhớ texture ca xấu nhất (`check:budget`): **35,07 MB** (tĩnh 16,86 + gói 18,21) trên trần 48 / 80 / 256 / 512 MB: dư **12,9 MB ở bậc Thấp**. Mỗi bản đồ tải MỘT `tileset_world.png` (0,78 MB), gói cũ giải phóng khi qua cổng.
+- Gói `map:<id>`: tối đa 2048 KB; hiện 18-27 KB tải về (ảnh ~19 KB + `visual.json` 80-130 KB thô, nén còn ~6 KB).
+- Mã: tổng JS khởi động **564,48 / 572 KB gzip** (cảnh báo ở 568), chunk UI lười 22 KB.
+
+## 2. Mô hình dữ liệu
+
+### 2.1 Bảng loại cảnh theo bản đồ (`SceneryKind`), thay `DECOR_KINDS` cứng
+
+Một loại = một dòng của `docs/canh-quan/<id>.md` (bảng Cây / Thảm thực vật / Cảnh) + dữ liệu hình do Dev I thêm. Trường (tên TypeScript; không đụng `shared/`, không đổi giao thức):
+
+| Trường | Kiểu | Lấy từ | Ghi chú |
+|---|---|---|---|
+| `id` | `string` | cột `id` (`<map>.<nhóm>.<slug>`) | khoá duy nhất trong tệp |
+| `layer` | `"object" \| "floor" \| "far"` | suy ra (bảng dưới) | lớp vẽ |
+| `blocks` | `boolean` | `Chặn` | `Thảm` luôn `false` |
+| `footprint` | `{ w, h }` ô logic (32 px) | `Chân` (`1x1`..`3x3`) | chỉ phần gốc |
+| `height` | `1..8` ô | `Cao` | gồm tán |
+| `frames` | `string[]` | dữ liệu hình (Dev I) | tên khung trong `tileset_world.png`; `variants` phần tử |
+| `variants` | `1..4` (+ nhãn) | `Biến thể` | màu / dáng; mục 3.6 |
+| `density` | `hiem \| vua \| day` -> trọng số | `Mật độ` | mục 3.2 |
+| `grows` | tập điều kiện nền | `Mọc ở` | ánh xạ sang ô `T` (README) |
+| `priority` | `1 \| 2 \| 3` | `Ưu tiên` | 1 = có ở Thấp; 2 = từ Vừa; 3 = từ Cao |
+| `clusters` | danh sách | bảng `Cụm` | mục 3.5 |
+
+Lớp vẽ suy ra từ (`blocks`, `height`):
+
+| Loại | `layer` | Cách vẽ | Độ sâu |
+|---|---|---|---|
+| vật chặn, `height >= 2` (cây hiện nay = 2, cổ thụ, tượng, bia) | `object` | `Image` neo ở gốc (như `visualTrees` nay) | `y` của gốc (xếp theo `y` cùng thực thể) |
+| vật chặn, `height = 1` (đá thấp) | `floor` | ô trong lớp `decor` (như `GID_ROCK`) | -9 |
+| không chặn, `height <= 2` (cỏ, hoa, nấm, dương xỉ, sen, bia thấp) | `floor` | ô trong lớp `decor` (dập khuôn nhiều ô nếu `Chân` > 1x1) | -9, LUÔN DƯỚI thực thể |
+| không chặn, `height >= 3` | **cấm** | một vật cao mà đi xuyên qua được là lỗi nhìn (người biến mất giữa tán); cao >= 3 phải chặn | |
+| `xa` (núi mây, chân trời) | `far` | 1-3 `Image` sau lưng bản đồ | -20 |
+| `hieu_ung` | (không phải hình) | dùng `WeatherKind` / lớp sương có sẵn | mục 6.3 |
+| phần "mái" của công trình không chặn (đình, cầu có lan can) | `over` (hiếm) | ô trong lớp `over`, PHỦ cả thực thể, PHẢI mờ khi người chơi dưới nó | `worldH - 0.01` |
+
+**Vì sao thảm thực vật là ô chứ không sprite:** lớp `decor` đã có (GID 0 = trống) và mỗi ô logic (32 px) = 2x2 ô nhìn (16 px); ghi GID vào ô còn trống tốn 0 đối tượng trò chơi và 0 draw call thêm, còn "tối đa một vật mỗi ô" đúng với luật `map-decor.ts` hiện có. Thảm KHÔNG đặt lên ô đã là đá / cỏ cao / cây (đã có GID).
+
+### 2.2 Nơi chứa dữ liệu: gói bản đồ, không bundle (D1)
+
+Mỗi gói `map:<id>` thêm tệp **`scenery.json`**: danh sách khung (`id -> {x, y, w, h, ax, ay}` trong `tileset_world.png` đã nối dài) + các `SceneryKind` của bản đồ đó (đã lọc đúng cột trên). Lý do: (a) bundle còn dư ~7,5 KB gzip (mục 1.3); (b) chỉ bản đồ đang chơi tải catalog của nó (gói đã có cơ chế `ready` / giải phóng / `sha256` trong `manifest.json`); (c) thiếu `scenery.json` hoặc kiểm hỏng = vẽ như hiện nay (không hỏng cảnh).
+
+**Nguồn duy nhất là `docs/canh-quan/<id>.md`:** script `client/scripts/dung-canh-quan.mjs` (đọc cùng khung mà `shared/src/canh-quan-doc.test.ts` đã kiểm) + bảng khung hình của Dev I sinh `scenery.json`; một test đồng bộ (mẫu `client/src/assets-sync.test.ts`) đỏ khi tệp sinh lệch nguồn. Không viết catalog bằng tay hai nơi.
+
+`scenery.json` đến từ máy chủ web nên **KHÔNG TIN**: `sanitizeScenery(raw, { w, h, imageW, imageH })` kiểm kiểu, hữu hạn, khung nằm trong ảnh, `footprint` / `height` / số biến thể trong khoảng, tên không trùng, tối đa N loại / khung (trần mục 6.2); sai một điều là bỏ cả tệp (mẫu `sanitizeVisualMap`).
+
+### 2.3 Ảnh: nối dài `tileset_world.png`, KHÔNG thêm texture (D1)
+
+`visualImageFits` đã cho phép ảnh cao hơn tối thiểu (chỉ buộc ĐÚNG chiều rộng). Khung cảnh quan xếp thành "tờ cảnh quan" nối dưới các ô hiện có (như khung `tg-tree` đã thêm bằng `texture.add`). Một texture duy nhất cho nền + cây + đá + cảnh quan là điều kiện để draw call không tăng (mục 6.4). Chi phí đo từ ảnh thật: khung cây 32x32 = **~0,4 KB PNG, 4 KB texture**; trần đề xuất mục 6.2 (<= gấp đôi chiều cao ảnh: 396x1008, +0,78 MB texture, +~60 KB PNG).
+
+### 2.4 Việc của Dev I (vẽ) và của B (nối)
+
+I vẽ khung theo `Chân` / `Cao` / `Biến thể` trong catalog, ưu tiên 1 trước; biến thể "màu" có thể là `setTint` (0 KB, chỉ làm TỐI / đổi sắc, không làm sáng) hoặc khung riêng (+KB). I chọn theo từng loại và ghi vào bảng khung. B không vẽ (mục 78).
+
+### 2.5 Đường lùi ("thiếu gói thì vẽ cách cũ")
+
+Ba tầng: (1) không có gói / `visual.json` hỏng -> đường cũ y như nay (`map-decor.ts`, KHÔNG sửa); (2) có `visual.json` nhưng thiếu / hỏng `scenery.json` -> đường kiểu mới y như nay (cây `tg-tree` 1x1); (3) đủ cả -> cảnh quan đa dạng. Mỗi tầng có test riêng. Cờ dev `?scenery=0|1` (mặc định tắt tới khi A cho bật) để chụp so sánh.
+
+## 3. Quy tắc rải tất định
+
+Hàm thuần `placeScenery(map, catalog, tier, seed) -> ScenerySet` ở `client/src/gfx/scenery/` (không import Phaser, không `Math.random`, không đọc đồng hồ). Đầu vào CHỈ ĐỌC: `map.tiles`, `map.def.{w,h,seed,id}`, `map.portals`, `map.lairPx`, `map.townPx`, `NPCS` của `mapId`, `map.spawnZones`; hạt `s = (seed ^ hashId(id)) | 0` như `map-decor.ts` (dùng lại `hash01` / `hashId`, thêm muối băm riêng mỗi quyết định).
+
+**Quyết định D3 (thứ tự quét).** "Độc lập thứ tự" ở đây nghĩa: không trạng thái dùng chung, không phụ thuộc thứ tự GỌI, không `Math.random`; kết quả là hàm của (bản đồ, hạt, bậc). Quét là **hàng trước, cột sau, cố định** và là một phần đặc tả: một vài luật (chống lặp, giãn cách) đọc các ô ĐÃ quyết ở W / N / NW / NE và tập ô đã chiếm. Cùng đầu vào cho cùng kết quả ở mọi máy (cùng một hàm thuần, cùng thứ tự), nên không cần đồng bộ gì. Cái giá: không sinh được từng mảng độc lập; chấp nhận vì bản đồ <= 128x128 = 16.384 ô và dựng cả lưới một lần (`buildDecorGrid` hiện **4,1-6,9 ms ở 1x**, đo ở Node, 12 bản đồ). Nếu sau này cần sinh theo mảng thì thay bằng lưới đệm có pha băm (mục 3.7) mà không đổi giao diện.
+
+### 3.1 Bốn lượt, theo thứ tự
+
+1. **Vật chặn** (mục 4): duyệt ô `T.Tree` / `T.Rock` chưa bị chiếm; thử khuôn LỚN trước (3x3, 2x2) rồi 1x1; mọi ô chặn đều được phủ bởi đúng một khuôn.
+2. **Thảm thực vật** (`floor`): ô trống (GID 0 trong `decor`), mỗi ô tối đa một thảm.
+3. **Cảnh không chặn** (`floor` <= 2 ô, và công trình): trên ô trống hợp `Mọc ở`.
+4. **Cụm** (mục 3.5): điểm gieo thô, dập khuôn các thành viên vào ô hợp lệ còn trống.
+
+Mỗi lượt chỉ ghi vào `claimed[]` (`Uint8Array w*h`); lượt sau không đè lượt trước.
+
+### 3.2 Chọn loại: nhiễu mảng + mật độ
+
+Với mỗi ô hợp lệ và mỗi loại `k` hợp `Mọc ở`: trọng số `w_k = base(Mật độ_k) * patch_k(x, y)`, `base` = `hiem 0,06` / `vua 0,15` / `day 0,35` (tương đối GIỮA các loại cùng bảng, như README), `patch_k` = nhiễu giá trị mượt riêng của loại đó (`smoothNoise`, ô nhiễu 8-12 ô, muối băm theo loại) ánh xạ qua `smoothstep` về [0,15; 1,85] (như `meadow` hiện có: trung bình ~1 nên mật độ khai báo là mật độ trung bình). Mỗi loài thành **mảng** (rừng tùng, bãi lau, đám nấm) chứ không rắc đều. Chọn loài của ô = loài có `w_k` lớn nhất vượt ngưỡng `hash01(s, x, y, SALT_PICK) * Σw` (một lần gieo, tra ngưỡng cộng dồn theo thứ tự cố định như `decorAtTile`). `Σ` mật độ thảm mỗi ô <= 0,5 (như `MAX_DECOR_DENSITY`).
+
+### 3.3 Chống lặp ("không hai cây giống nhau liền nhau quá k lần")
+
+Với vật 1x1: ứng viên `c0` từ 3.2; nếu `c0` (loài + biến thể) trùng **ô W đã quyết** và **ô WW đã quyết** (hoặc N và NN) thì chọn ứng viên có `w_k` lớn thứ hai (tất định). Bảo đảm: **không quá 2 vật giống hệt nhau liền nhau theo mỗi trục** (k = 2). Bộ kiểm đếm chuỗi trên bản đồ thật và ĐỎ nếu > 2 (mục 4.5). Mảng cùng loài vẫn tạo được (khác BIẾN THỂ xen kẽ), điều cấm là "một dải copy y hệt".
+
+### 3.4 Giãn cách vật nổi bật
+
+Loại có `Mật độ = hiem` và `footprint >= 2x2` (cổ thụ, tượng): khoảng cách Chebyshev giữa hai khung chân >= **3 ô** (tập `big[]` các khuôn đã chọn; chỉ so với khuôn đã quyết trước, nên đối xứng). Mô phỏng tham lam tất định trên 12 bản đồ thật (xác suất chọn 3x3 = 0,5, 2x2 = 0,3, giãn cách 3): **24-44 cổ thụ 2x2 và 0-5 cổ thụ 3x3 mỗi bản đồ**, phủ 7-10 % số ô cây. Đủ làm điểm nhấn, không đủ để thay "một loại cây".
+
+### 3.5 Cụm (bảng `Cụm` của danh mục)
+
+Điểm gieo: lưới thô 8x8 ô, ô thô có cụm khi `hash01(s, bx, by, SALT_CLUSTER_k) < p_k` (`p_k` theo `Ở đâu`), vị trí trong ô thô lệch theo băm. Dập khuôn: thành viên `Gồm` đặt quanh điểm gieo trong bán kính `Cỡ cụm` (ô) theo thứ tự cố định, MỖI thành viên đi qua cùng bộ lọc vật thường (nền, vùng trống, không chặn đè ô chặn). Thành viên chặn chỉ đặt được nếu ô đó vốn là `T.Tree` / `T.Rock` (cụm không tạo vật cản mới). `Ở đâu`:
+
+| Giá trị | Điều kiện ô gieo |
+|---|---|
+| `quanh_tran` | cách mép khu an toàn 3-10 ô (`townPx.r`), ngoài trấn |
+| `doc_duong` | liền kề ô `T.Dirt` thuộc hành lang đường chính (3.8) |
+| `ven_nuoc` | liền kề `T.Water` |
+| `gan_cong` | cách cổng `PortalDef` 4-12 ô |
+| `gan_hang` | cách hang trùm `lairPx` 5-14 ô |
+| `bo_ven` | cách mép bản đồ <= 6 ô |
+| `rai_rac` | không điều kiện thêm |
+
+### 3.6 Biến thể màu theo vùng (và "mùa")
+
+`vùng = floor(smoothNoise(SALT_REGION, s, x, y, 14) * N)` với `N` = số biến thể; thêm lệch băm ±0,04 ở biên để mép vùng không thẳng. Cùng một mảng rừng có cùng sắc (không "vá màu"), hai mảng kề nhau khác sắc. Nhãn mùa (xuân / thu / rụng) chỉ là tên biến thể, game chưa có mùa. Vật 1x1 cùng loài nhưng khác biến thể xen kẽ ở biên vùng chính là chỗ chống lặp 3.3 có việc làm.
+
+### 3.7 Phương án thay thế khi cần sinh từng mảng
+
+Chia bản đồ thành ô thô 8x8, mỗi ô thô có pha băm quyết định lưới khuôn 2x2 / 3x3 (khuôn lớn ưu tiên khuôn nhỏ, kiểm chồng chỉ trong 3x3 ô thô lân cận): mỗi quyết định chỉ đọc đầu vào trong bán kính hằng số, hoàn toàn độc lập thứ tự. Chưa dùng vì chưa có nhu cầu; ghi lại để khỏi nghĩ lại.
+
+### 3.8 Vùng trống và đường chính
+
+Các ô sau KHÔNG nhận vật không chặn cao >= 2 và KHÔNG nhận cụm; thảm thực vật thấp được phép ở rìa:
+
+- quanh cổng (`PortalDef`): bán kính `r + CLEAR_MARGIN` như `map-decor.ts` hiện có; quanh hang (`lairPx`) và lòng trấn (`townPx.r`): như hiện có;
+- **ô đứng của NPC** (`NPCS` có `mapId` khớp): bán kính 1,5 ô;
+- **hành lang đường chính**: BFS trên ô đi được (không `BLOCKING`) từ tâm trấn tới từng cổng; ô trên đường đi ngắn nhất + 1 ô hai bên. Tính một lần, thuần, theo ô logic: vật không chặn KHÔNG đè lên "đường đi chính" dù ô đó là cỏ chứ không phải `T.Dirt` (một số cổng nối đường mòn trên cỏ);
+- ô `T.Dirt` / `T.Stone`: chỉ nhận loại có `dat` / `trong_tran` trong `Mọc ở`.
+
+## 4. Khớp va chạm (bất biến cứng)
+
+### 4.1 Luật
+
+**Đồ hoạ KHÔNG đổi va chạm.** `placeScenery` nhận bản đồ chỉ đọc (kiểm bằng `Object.freeze` ở test), không có hàm nào ghi `map.tiles`, mã mới không import `server/`. Kiểu ô `T` không thêm (việc đó thuộc A).
+
+### 4.2 Vật chặn chỉ đặt trên ô chặn có sẵn
+
+| Loại | Ô logic bắt buộc ở MỌI ô chân |
+|---|---|
+| cây / cổ thụ (`cay`, `Chặn = co`) | `T.Tree` |
+| cảnh chặn (đá tảng, bia, tượng; `canh`, `Chặn = co`) | `T.Rock` |
+| `T.Water` | không có vật chặn nào (nước vẽ bằng lớp nền / sóng nước) |
+
+Vật nhiều ô (cổ thụ 2x2, đá lớn) chỉ được chọn tại chỗ MỌI ô chân đều đúng loại và chưa bị chiếm; nếu không, ô đó rơi về khuôn nhỏ hơn rồi 1x1 (luôn có khuôn 1x1 mặc định cho mỗi loại ô chặn: bộ ưu tiên 1 PHẢI tự phủ được mọi ô `T.Tree` và `T.Rock`, test canh).
+
+### 4.3 Bao phủ đầy đủ: không "tường tàng hình", không "cây ma"
+
+Mỗi ô `T.Tree` / `T.Rock` thuộc ĐÚNG MỘT khuôn chặn (không bỏ sót: người chơi không va vào chỗ trống; không chồng: không hai cây chung một ô). Vật không chặn không bao giờ nằm trên ô `BLOCKING`, ô cổng / hang / chỗ đứng NPC, hành lang đường chính nếu `height >= 2`. Phần của vật `floor` cao hơn `Chân` (hàng ô nhìn phía trên) cũng phải rơi vào ô còn trống của lớp `decor` và được tính là đã chiếm (V4).
+
+### 4.4 Cổ thụ nhiều ô: chỗ khả dĩ rất ít (D6)
+
+Bảng 1.2: khối 2x2 toàn cây 76-166 chỗ mỗi bản đồ (sau giãn cách ~24-44 cổ thụ), khối 3x3 chỉ 3-12 (sau giãn cách 0-5). Hệ quả: **cổ thụ 2x2 là điểm nhấn thực tế; cổ thụ 3x3 chỉ làm nếu A / D / G chủ động nới cụm rừng trong tệp Tiled** (đổi ô logic = việc của A, không phải đồ hoạ). Đề nghị D / G, khi viết danh mục, đừng dựa vào 3x3 đại trà.
+
+### 4.5 Bộ kiểm thuần `sceneryViolations`
+
+`sceneryViolations(map, set, catalog, tier): string[]` (rỗng = đạt), chạy trên **12 bản đồ thường + `bi_canh_linh_hu`** (arena `arena_<id>` dùng lại bản gốc), ở cả bốn bậc:
+
+| Mã | Kiểm |
+|---|---|
+| V1 | mọi ô chân vật chặn đúng loại ô logic (bảng 4.2); khuôn trong bản đồ |
+| V2 | mọi ô `T.Tree` / `T.Rock` thuộc đúng một khuôn chặn |
+| V3 | vật không chặn: không trên `BLOCKING`, cổng, hang, NPC; `height >= 2` không trên hành lang đường chính; `height >= 3` không chặn bị cấm |
+| V4 | không chồng khuôn (trừ thảm và nền); mỗi ô `decor` một GID |
+| V5 | khung có trong `scenery.json`; bộ ưu tiên 1 phủ được mọi loại ô chặn; không loại nào chỉ có ở ưu tiên 3 mà là khuôn duy nhất |
+| V6 | chuỗi giống hệt liền nhau <= 2 theo mỗi trục |
+| V7 | số loại / khung / sprite sống <= trần mục 6.2 |
+| V8 | **vị trí khuôn chặn không đổi theo bậc**: ở bậc thấp chỉ đổi KHUNG hình (về loại ưu tiên 1 cùng khuôn), không đổi chỗ (cây không "nhảy" khi người chơi đổi chất lượng) |
+| V9 | tất định: hai lần dựng cho cùng băm; `map.tiles` không đổi sau khi gọi |
+
+Đột biến bắt buộc (commit mã thật TRƯỚC): bỏ kiểm loại ô ở khuôn nhiều ô (V1), đè một khuôn lên khuôn khác (V4), bỏ khuôn 1x1 mặc định (V2), đặt thảm lên ô cổng (V3), đổi thứ tự quét / hạt theo bậc (V8, V9), bỏ chống lặp (V6).
+
+## 5. Quy tắc nhìn thấy: mờ khi che người (D4)
+
+Vật chặn cao đứng trước người (độ sâu `y` lớn hơn) che người theo xếp lớp `y`. Với cây hiện nay (cao 2 ô, che ~1 ô phía sau) điều đó chấp nhận được; với `height >= 3` thì người, quái, mục tiêu đang đánh biến mất sau tán.
+
+- **Luật (D8 của A, #2155; ĐÃ LÀM ở L3, `client/src/gfx/scenery/occlusion.ts`):** sprite cao (>= `occluderMinTiles` ô, mặc định 3) hạ `alpha` về **0,45** (tween 150 ms; **sàn tuyệt đối 0,35**) khi một thực thể CẦN THẤY nằm SAU nó (độ sâu `y` nhỏ hơn gốc) và hình phủ của thực thể giao hình chữ nhật của sprite (thu hai bên 12 % cho tán tròn). Thực thể cần thấy = **người chơi của mình + mục tiêu đang khoá (người) + MỌI quái sống nằm sau tán**; KHÔNG làm mờ vì người chơi KHÁC (đông người sẽ nháy). Chống nháy: **giữ mờ >= 400 ms** sau lần cuối bị che rồi mới sáng lại (250 ms).
+- **Chi phí (đo thật):** lưới thô 4x4 ô (128 px) dựng một lần; mỗi khung chỉ truy vấn vài ô quanh từng thực thể và chỉ duyệt tập hoạt động (vật đang mờ). Đo ở Node 1x: **0,013-0,018 ms mỗi khung** cho 400-4000 vật che x 12-80 thực thể (~0,07 ms ở CPU 4x). Mặc định (cây cao 2 ô) KHÔNG có vật che nào nên không lập lưới, 0 chi phí. Đổi `alpha` không phá gộp lô.
+- **Giới hạn cứng nếu chưa có mờ:** `height <= Chân sâu + 1` (cây 1x1 cao tối đa 2 ô như hiện nay, tức không che thêm so với bây giờ); mọi vật cao hơn chỉ bật SAU lát L3.
+- Phần `over` (mái công trình không chặn) phủ cả thực thể nên **bắt buộc** mờ khi người chơi ở dưới (cùng cơ chế).
+- Người chơi bật "giảm chuyển động" (`getQuality().reducedMotion`): đổi `alpha` TỨC THÌ, không tween (E2E đo từng khung: chỉ hai giá trị 1 và 0,45). Kiểm thử bằng cây có sẵn: `?occ=2` hạ ngưỡng xuống 2 ô, `?occ=0` tắt hẳn.
+
+## 6. Ngân sách hiệu năng
+
+### 6.1 Số đo nền (tóm tắt; bảng đầy đủ mục 7)
+
+JS p95 4x ở `kiem_trach`, 50 bot: **0,9-1,3 ms ở cả đường cũ lẫn mới**, nên mọi chênh lệch nhỏ hơn dao động đo (0,1-0,2 ms); draw call 5 / 8 / 8 (cũ) và 6 / 8 / 8 (mới); heap giữ sau GC 33,0 / 33,8 / 33,9 MB (cũ) và 35,6 / 36,8 / 36,8 MB (mới). Số của C (4,4 / 5,0 / 4,4 ms, comment #2146) cao hơn vì đo lúc máy chung tải nặng; trần dưới tính từ số đo tải thấp (`uptime` < 2).
+
+### 6.2 Trần đề xuất (D5: tính theo CHÊNH LỆCH A/B cùng lượt, để triệt tiêu nhiễu máy chung)
+
+Trần tuyệt đối = số đo x 1,10 (issue) nhưng số đo ~1 ms quá nhỏ so với nhiễu, nên **cổng thật là chênh lệch so với cùng kịch bản đường kiểu mới hiện tại, đo cùng lượt**. Hai cột: trần tuyệt đối (đo cao nhất trong ba lượt x 1,10, làm tròn lên) và trần chênh lệch (cổng).
+
+| Chỉ số (CPU 4x, `kiem_trach`, 50 bot) | Thấp | Vừa | Cao | Rất cao |
+|---|---|---|---|---|
+| JS p95 tuyệt đối (đã đo: 0,9-1,0 / 1,0-1,3 / 1,1-1,2) | <= 1,1 | <= 1,5 | <= 1,4 | chưa đo |
+| **JS p95 thêm so với hiện tại (cổng)** | **<= +0,5 ms** | **<= +0,7 ms** | **<= +1,0 ms** | <= +1,0 ms |
+| Draw call tuyệt đối (đã đo 6 / 8 / 8) | <= 7 | <= 9 | <= 9 | chưa đo |
+| **Draw call thêm (cổng)** | **<= +1** | **<= +1** | **<= +1** | <= +1 |
+| Heap giữ sau GC tuyệt đối (35,6 / 36,8 / 36,8) | <= 39,2 | <= 40,5 | <= 40,5 | chưa đo |
+| **Heap giữ thêm (cổng)** | **<= +3 MB** | **<= +4 MB** | **<= +5 MB** | <= +6 MB |
+| Texture thêm mỗi bản đồ (`tileset_world.png`) | <= +0,78 MB (ảnh cao tối đa 1008 px) | như Thấp | như Thấp | như Thấp |
+| PNG thêm mỗi gói bản đồ | <= +60 KB (190 khung x ~0,3 KB trong ảnh chung; gói map tối đa 2048 KB) | | | |
+| Khung hình thêm vào ảnh (tương đương 32x32) | <= 190 | | | |
+| Loại khác nhau hiển thị cùng bản đồ (Cây + Thảm + Cảnh) | <= 16 | <= 28 | <= 40 | <= 40 |
+| Sprite sống tối đa (`object`) | 2600 | 3000 | 3500 | 4000 |
+| `far`: số ảnh | 1 | 2 | 3 | 3 |
+| Thời gian một lát dựng `placeScenery` | <= 2 ms / khung (4x) | | | |
+
+Ghi chú: (a) cột "tuyệt đối" CHỈ để tham chiếu; số trần chốt sau khi C đo ca camera trong rừng dày (đã nhờ ở #2146); (b) bộ nhớ texture ca xấu nhất hiện 35,07 / 48 MB ở Thấp: thêm 0,78 MB còn dư ~12 MB; avatar theo lớp bậc Thấp thêm 3,94 MB (trang động, không nằm trong phép tính tĩnh), vẫn trong trần.
+
+### 6.3 `xa` và `hieu_ung` vào ngân sách hạt / emitter
+
+- `xa`: 1-3 `Image` cùng texture tileset ở độ sâu -20 (không `scrollFactor` riêng ở lát đầu); +0 texture, +0-1 draw call nếu cần bật `scrollFactor` khác.
+- `hieu_ung`: dùng loại hạt `WeatherKind` có sẵn; **bản đồ nào cũng đã có MỘT bộ thời tiết** (`MAP_STYLES[id].weather`, `rate` <= `MAX_WEATHER_RATE` 40). Danh mục chỉ được thêm: Thấp 0 emitter (giữ đúng bộ có sẵn), Vừa +1 (<= 6 hạt/giây), Cao +2, Rất cao +2; mỗi emitter thêm tính vào `emitterBudget`, hạt vào `peakParticles` (`perf-gate` canh). `Hạt = moi` (cần loại hạt mới) phải đi PR riêng có test ngân sách hạt.
+
+### 6.4 Giữ draw call không tăng (câu (e) của issue, đã đo)
+
+- Phaser WebGL gộp nhiều texture vào MỘT lô tới `maxTextures` (= `gl.MAX_TEXTURE_IMAGE_UNITS`, `render.batchSize = 8192` ở `main.ts`); sprite xen kẽ thực thể không làm tăng draw call (đo: 2325 sprite cây + 50 thực thể = 6-8 draw call). **Điều kiện:** KHÔNG thêm texture mới; mọi cảnh quan chung `tileset_world.png` của bản đồ.
+- **Rủi ro cần canh (chưa đo):** WebGL chỉ BẢO ĐẢM 8 đơn vị texture; ở bậc Rất cao ngoại hình theo lớp có 16 trang + atlas + tileset + sương / nước / hạt, có thể vượt 16 và vỡ lô trên GPU yếu. Cảnh quan không làm nặng thêm vì không thêm texture, nhưng nên có ca đo `gl.getParameter(MAX_TEXTURE_IMAGE_UNITS)` vào báo cáo `perf:mobile`.
+- **Số đối tượng:** đa dạng hoá không thêm sprite cho vật chặn (số sprite do ô logic quyết); thảm thực vật là ô; chỉ vật không chặn cao 2 ô (rất ít) và công trình là sprite mới. Sprite ~1 KB heap mỗi cái (heap +2,6-3,0 MB cho 2325 cây + ba lớp ô) nên trần 2600-4000 sprite sống tương đương <= +4 MB.
+- **Dựng theo lát:** `placeScenery` mỗi bản đồ ước 2-4x `buildDecorGrid` (4-7 ms ở 1x, ~25 ms ở 4x, MỘT lần): chia theo hàng (<= 2 ms / khung ở 4x) trong màn chuyển cảnh hoặc `requestIdleCallback`; trong lúc chờ vẫn hiện cảnh cũ rồi làm mờ chuyển (đã có `VISUAL_FADE_MS`).
+- **Không tạo sprite theo mảng ở lát đầu** (chunk / pool): chỉ cần nếu số sprite sống vượt trần; khung nhìn điện thoại 17x36 ô chứa tối đa 148-262 cây (bảng dưới), máy tính 46x26 ô tối đa 227-412, nên cắt theo camera chỉ có lợi khi tổng sprite > ~3500.
+
+Cây trong khung nhìn (cửa sổ dày nhất): điện thoại 17x36 ô = 148 (`thien_mon_ha`) - 262 (`trieu_khu`), trung bình 59-99; máy tính 46x26 ô = 227 (`thien_mon_ha`) - 412 (`lac_ha`).
+
+### 6.5 Cột `Ưu tiên` ứng bậc (câu (c))
+
+| `Ưu tiên` | Có từ bậc | Cắt thế nào |
+|---|---|---|
+| 1 | Thấp | luôn có; tự phủ mọi ô chặn (V5) |
+| 2 | Vừa | ở Thấp thay bằng loại ưu tiên 1 CÙNG khuôn (V8) |
+| 3 | Cao | như trên |
+
+Hệ số mật độ vật KHÔNG chặn: Thấp 0,5 / Vừa 0,8 / Cao 1,0 / Rất cao 1,0 (chỉ đổi mật độ, không đổi vị trí của vật còn lại: dùng ngưỡng trên cùng giá trị băm, không gieo lại). Bộ nhớ ảnh KHÔNG đổi theo bậc (cùng một ảnh); ưu tiên chỉ cắt số vật VẼ.
+
+## 7. Số đo nền
+
+**Máy / cách đo:** Chrome 159 headless, GPU thật NVIDIA RTX 5060 (qua ANGLE / Vulkan), viewport 390x844 DPR 2, CPU 4x, tải máy `uptime` < 2 (sau khi máy khởi động lại), bản dựng `client/dist` từ `main` + #2153. Lệnh:
+
+```
+TG_PERF_EXTRA="map=kiem_trach&weather=1&fog=1&water=1&visual=<0|1>" \
+  node client/scripts/measure-mobile-perf.mjs --only crowd-low-4x,crowd-mid-4x,crowd-high-4x
+```
+
+(`crowd=50`, sương + thời tiết + nước bật; **`visual=1` BẮT BUỘC viết rõ**: thiếu thì `?debug=1` của kịch bản tắt đường kiểu mới.) Cột "sau GC" lấy từ `HeapProfiler.collectGarbage` (số thô dao động 10-30 MB theo lúc GC nên KHÔNG dùng so sánh).
+
+### 7.1 A/B đường cũ (`visual=0`) và kiểu mới (`visual=1`) ở `kiem_trach` (2325 cây), ba lượt
+
+| Bậc | Đường | JS p95 (ms), ba lượt | Draw call TB / p95 | Heap giữ sau GC (MB) |
+|---|---|---|---|---|
+| Thấp | cũ | 1,0 / 0,9 / 1,0 | 5 / 5 | 33,0 |
+| Thấp | **mới** | 0,9 / 1,0 / 0,9 | **6 / 6** | **35,6 (+2,6)** |
+| Vừa | cũ | 1,2 / 1,1 / 1,2 | 8 / 8 | 33,8 |
+| Vừa | **mới** | 1,3 / 1,1 / 1,0 | 8 / 8 | **36,8 (+3,0)** |
+| Cao | cũ | 1,2 / 1,2 / 1,1 | 8 / 8 | 33,9 |
+| Cao | **mới** | 1,2 / 1,1 / 1,1 | 8 / 8 | **36,8 (+2,9)** |
+
+Đọc: không đo được khác biệt JS p95 giữa 2325 sprite + ba lớp ô và đường cũ ở cảnh trấn (khung nhìn ít cây); draw call +1 ở Thấp; heap giữ +2,6-3,0 MB (rất ổn định giữa các lượt). Chi phí chính của đường mới là BỘ NHỚ, không phải CPU / draw call.
+
+### 7.2 Số của C (`main` `7d26b3d5`, comment #2146)
+
+Đường CŨ (`?debug=1`), `kiem_trach`, 50 bot: JS p95 4,4 / 5,0 / 4,4 ms, draw call 6 / 8 / 8 (Thấp / Vừa / Cao); `crowd=20`: `han_van` 3,5 / 4,3 / 3,9 ms, `kiem_trach` Cao 5,6, `ho_lam_hai` Cao 5,3. Cao hơn số B ở 7.1 vì đo lúc máy chung tải nặng; draw call trùng khớp. Đếm ô cây của C trùng bảng 1.2 (2325 / 2171 / 2167).
+
+### 7.3 Chưa đo (đã nhờ C)
+
+- **Camera trong rừng dày** (ca xấu cho sprite hiển thị): `kiem_trach`, cửa sổ điện thoại 17x36 ô có 230 cây ở góc ô (41, 9) = px (1312, 288); cửa sổ máy tính 46x26 ô có 367 cây ở ô (18, 23); `visual=0` so `visual=1`, ba bậc, CPU 4x. Cập nhật 7.1 và trần mục 6.2 khi có.
+- Bậc Rất cao; GPU yếu (`FORCE_SWIFTSHADER=1`); số đơn vị texture trên máy thật.
+- Ghi chú: thời gian tới lúc vào game của kịch bản ĐẦU mỗi lượt chạy là 9-26 s sau khi máy khởi động lại (khởi tạo GPU lạnh), không liên quan cảnh quan; không dùng TTG làm số đo.
+
+## 8. Kế hoạch lát cắt (sau khi A duyệt thiết kế)
+
+Mỗi lát một PR, sau cờ `?scenery=1` (mặc định tắt) tới L5, kèm số đo A/B ở mục 6.2 và đột biến.
+
+| Lát | Việc | Người | Xong khi |
+|---|---|---|---|
+| L0 | thêm cặp kịch bản `visual=1` vào `measure-mobile-perf.mjs` (optIn) và `perf-gate`; cột "sau GC" vào bảng; ca camera rừng dày | B / C | `npm run perf:mobile` đo được đường kiểu mới; cổng không mù |
+| L1 | `client/src/gfx/scenery/`: kiểu, `sanitizeScenery`, `placeScenery`, `sceneryViolations`; `dung-canh-quan.mjs` sinh `scenery.json` từ `docs/canh-quan/*.md` (+ test đồng bộ); **hình tạm**: tô lại màu khung `tg-tree` (`setTint`) thành vài "loài" ảo để thấy được cảnh; CHƯA nối cảnh | B | test V1-V9 xanh trên 13 bản đồ x 4 bậc; đột biến đỏ; 0 byte vào bundle (`check:budget`) |
+| L2 | nối `WorldScene.buildTiledVisual` sau `?scenery=1`: sprite vật chặn theo catalog, thảm vào lớp `decor`, đường lùi ba tầng | B | e2e chụp so sánh (`e2e:canh-quan`, mẫu `snap-ban-do-cay.mjs`); số đo A/B trong trần |
+| L3 | **mờ che người** (mục 5) + giảm chuyển động | B | ca đơn vị (lưới thô, alpha) + e2e Chrome thật (người chơi đứng sau cổ thụ giả); trước khi có vật `height >= 3` |
+| L4 | `scenery_frames` thật: mở rộng `client/scripts/art/dung-tileset-world.py` (ảnh cao tới 1008), I vẽ khung; `check:credits`, duyệt đồ hoạ theo mục 78 | I (B LGTM) | `visualImageFits` + trần ảnh mục 6.2 |
+| L5 | nối từng bản đồ (D: 6, G: 7), bật mặc định theo bản đồ khi đủ khung ưu tiên 1; số đo trước / sau mỗi bản đồ | B | mỗi bản đồ một PR nhỏ |
+| L6 | nightly: kịch bản camera rừng dày `visual=1` vào `e2e` / `perf-gate` (quy tắc nối e2e: nhiều lượt, dải khung) | B / C | >= 5 lượt CI liên tiếp xanh |
+
+## 9. Câu hỏi / quyết định cần A (và người dùng)
+
+| Mã | Quyết định | Đề xuất của B | Nếu khác |
+|---|---|---|---|
+| D1 | Catalog ở đâu | `scenery.json` trong gói `map:<id>`, sinh từ `docs/canh-quan/*.md` | trong bundle: ăn hết ~7,5 KB gzip dư, phải nâng `totalJsGzipKb` |
+| D2 | Rải ở đâu | client, lúc dựng bản đồ, hàm thuần theo bậc | nướng vào `visual.json` (`map:build`): bỏ chi phí chạy, nhưng đổi ảnh / catalog là phải dựng lại 13 gói, và không cắt theo bậc được |
+| D3 | Thứ tự quét | cố định, là một phần đặc tả (mục 3) | lưới pha băm (3.7): độc lập thứ tự tuyệt đối, phức tạp hơn |
+| D4 | Mờ che người | lát hạ tầng riêng L3, bắt buộc trước vật `height >= 3` | giới hạn `height <= Chân sâu + 2` vĩnh viễn |
+| D5 | Cổng đo | thêm kịch bản `visual=1`; cổng theo CHÊNH LỆCH A/B cùng lượt | giữ số tuyệt đối (dễ đỏ oan khi máy tải) |
+| D6 | Cổ thụ | 2x2 là điểm nhấn; 3x3 chỉ nếu nới cụm rừng ở tệp Tiled | bỏ cổ thụ nhiều ô |
+| D7 | `over` cho công trình không chặn | để sau L5, cùng cơ chế mờ | bỏ `over`, công trình không chặn chỉ thấp |
+| D8 | Mục tiêu mờ | chỉ người chơi của mình + mục tiêu đang khoá | mờ cả người khác (nháy khi đông) |
+
+**Ngoài phạm vi (đã chặn bằng thiết kế):** kiểu ô logic mới, đổi va chạm, thêm nội dung vẽ, sửa `shared/`, sửa `map-decor.ts` (giữ làm đường lùi), bật mặc định (A quyết sau L5).
+
+**Phụ thuộc:** danh mục chữ của D (#2144) / G (#2145) chỉ cần ĐÚNG khung để viết L1; số liệu từng bản đồ điền dần. Hình thật chờ Dev I (#2141, người dùng bật lại Fable).
+
+## 10. Hiện thực lát L1a (client/src/gfx/scenery/, CHƯA nối cảnh) và chỗ khác với thiết kế
+
+Mã: `scenery-types.ts` (kiểu + bảng bậc), `scenery-data.ts` (`sanitizeScenery`), `scenery-grid.ts` (vùng, hành lang đường chính, `growsOk`, nhiễu), `scenery-place.ts` (`placeScenery`), `scenery-check.ts` (`sceneryViolations`, `blockerFootprints`), `scenery-fixture.ts` (catalog MẪU chỉ cho test). Kiểm: 103 ca (13 bản đồ thật x 4 bậc sạch V1-V9, bản đồ tổng hợp ép từng luật, 53 ca từ chối tệp, ca âm cho từng mã vi phạm, khoá băm `lac_ha` / `kiem_trach` / `bi_canh_linh_hu`, canh nguồn không `Math.random` / lượng giác / `hypot` / `sqrt` / đồng hồ / hằng bản đồ toàn cục) và **16 đột biến đều đỏ**. Chưa có: sinh `scenery.json` từ `docs/canh-quan/*.md` (chờ D / G viết md thật, lát L1b), nối `WorldScene` (L2), mờ che người (L3).
+
+Chỗ cụ thể hoá hoặc khác với văn bản ở mục 2-4:
+
+| Chỗ | Thiết kế (mục) | Hiện thực | Lý do |
+|---|---|---|---|
+| Trường chân | `footprint {w, h}` | `w` (rộng) và `d` (sâu), `height` là chiều cao tổng | tránh lẫn `h` chiều sâu với chiều cao |
+| `Mọc ở` | ánh xạ sang ô `T` (README) | HOẶC trong cùng nhóm, VÀ giữa các nhóm: nhóm loại ô (`co` / `co_cao` / `dat` / `cat` / `nuoc`), nhóm kề ô 8 hướng (`ven_nuoc` / `can_da` / `bo_duong`), nhóm vị trí (`trong_tran` / `ngoai_tran` / `gan_cong`); nhóm không nêu thì không ràng buộc; không nêu loại ô thì nền mặc định = cỏ / cỏ cao / cát (KHÔNG đường đất / đá lát), **trừ `trong_tran` đứng một mình: nền mặc định là ĐÁ LÁT `T.Stone`** (mọi ô trong trấn là đá lát); `moi_noi` = mọi ô đi được trừ nước (có cả đường đất); ô chặn không bao giờ nhận (vật không chặn); lòng trấn chỉ loại có `trong_tran` | README chưa nói rõ HOẶC / VÀ; **cần D / G và A xác nhận cách hiểu này** |
+| `Mọc ở` của vật CHẶN (3.2; chốt của A ở #2158) | lượt vật chặn chỉ theo mật độ x nhiễu mảng | lượt 1 LỌC loài (và khuôn nhiều ô) theo `Mọc ở`: với vật chặn nhóm LOẠI Ô bị bỏ qua (ô đã là `T.Tree` / `T.Rock`), nhóm kề ô và nhóm vị trí áp như thường; khuôn nhiều ô đủ khi MỘT ô chân hợp; không loài 1x1 nào hợp thì dùng cả tập (mọi ô chặn luôn có hình, V5 giữ), khuôn lớn không hợp thì không đặt; lọc không phụ thuộc bậc nên vị trí khuôn vẫn bất biến (V8) | liễu ghi `ven_nuoc` không được mọc giữa rừng |
+| Vật chặn 1x1 ở bậc thấp (3.1, 6.5) | thay khung ưu tiên 1 sau khi rải | loài 1x1 chọn NGAY trong tập ưu tiên của bậc (chống lặp đúng ở mọi bậc); khuôn nhiều ô chọn bằng catalog đầy đủ rồi thay khung ưu tiên 1 cùng khuôn; **vị trí khuôn chặn bất biến theo bậc** (V8, đã kiểm 13 bản đồ) | thay khung SAU khi rải làm hỏng chống lặp |
+| V5 | mọi khuôn có loại ưu tiên 1 | chỉ khuôn CHẶN (vật không chặn chỉ bị bỏ ở bậc thấp, không cần khung thay); thêm: có cây 1x1 / cảnh chặn 1x1 ưu tiên 1 cho từng loại ô chặn có trong bản đồ | |
+| V6 chống lặp | <= 2 giống hệt liền nhau | tính RIÊNG từng nhóm (cây / đá), chỉ đòi khi nhóm có >= 3 chữ ký (loại x biến thể) ở bậc đó: với 2 chữ ký không thể tránh đồng thời chuỗi ngang và dọc | tìm thấy khi chạy trên `han_van` (đá chỉ 2 chữ ký) |
+| Cụm (3.5) | điểm gieo + dập khuôn | điểm gieo lưới 8x8 tính TRƯỚC lượt 1: thành viên CHẶN chỉ nhân trọng số loài x3 quanh điểm gieo (cụm không tạo vật cản mới); thành viên không chặn dập khuôn ở lượt 4 | giữ bất biến "đồ hoạ không đổi va chạm" |
+| Hàm toán | không lượng giác (D2 của A) | chỉ số nguyên, `+ - * /`, `Math.floor`, `Math.imul`; khoảng cách so bằng BÌNH PHƯƠNG (không `hypot`) | mọi trình duyệt cho cùng kết quả |
+| Khoá băm (D3 của A) | ca khoá 2-3 bản đồ | `fingerprint` (FNV-1a trên loại / ô / biến thể / lật) khoá cho `lac_ha` (cao), `kiem_trach` (cao), `bi_canh_linh_hu` (thấp) với catalog MẪU | đổi quy tắc hoặc bản đồ là đổi băm có chủ ý |
+
+**Chi phí đo (Node 22, 1x, catalog mẫu 17 loại, 13 bản đồ):** `placeScenery` 17-25 ms mỗi bản đồ (lần đầu ~40 ms do biên dịch JIT), tức ~70-100 ms ở CPU 4x: **phải dựng theo lát** ở L2 (mục 6.4), không dựng một khung. Số vật: `kiem_trach` 2182 sprite (< trần 2600 của bậc Thấp; ít hơn 2325 cây vì khuôn nhiều ô gộp ô), thảm 1541 (Thấp) -> 3044 (Cao).

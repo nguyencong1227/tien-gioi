@@ -9,6 +9,7 @@ import {
   type Gender,
 } from "@tien-gioi/shared";
 import type { Tier } from "../quality";
+import { registerPerfStat } from "../perf-overlay";
 import type { PlayerAnimState } from "../anim/player-anim";
 import { avatarOffsets, type AvatarOffsets } from "./avatar-offsets";
 import { avatarStateFor, avatarStep, type AvatarStep } from "./avatar-state";
@@ -36,13 +37,22 @@ export const AVATAR_PAGE_LINES = 8;
  * (`uploadGapMs`; số đo `perf:mobile` / khởi động hàng loạt ở CPU 6x: mỗi khung đều tải một trang ~2 MB làm 12-16 khung vượt 33 ms trong ~1,3 s đầu, giãn ra thì gộp nhiều hàng vào một lần tải).
  */
 export const AVATAR_TIER_BUDGET: Readonly<
-  Record<Tier, { maxPages: number; budgetMs: number; maxRows: number; uploadGapMs: number }>
+  Record<
+    Tier,
+    { maxPages: number; budgetMs: number; maxRows: number; uploadGapMs: number; seats: number }
+  >
 > = {
-  low: { maxPages: 2, budgetMs: 2, maxRows: 2, uploadGapMs: 100 },
-  mid: { maxPages: 4, budgetMs: 3, maxRows: 3, uploadGapMs: 67 },
-  high: { maxPages: 8, budgetMs: 4, maxRows: 4, uploadGapMs: 34 },
-  ultra: { maxPages: 16, budgetMs: 4, maxRows: 6, uploadGapMs: 0 },
+  low: { maxPages: 2, budgetMs: 2, maxRows: 2, uploadGapMs: 100, seats: 12 },
+  mid: { maxPages: 4, budgetMs: 3, maxRows: 3, uploadGapMs: 67, seats: 24 },
+  high: { maxPages: 8, budgetMs: 4, maxRows: 4, uploadGapMs: 34, seats: 48 },
+  ultra: { maxPages: 16, budgetMs: 4, maxRows: 6, uploadGapMs: 0, seats: 96 },
 };
+
+// `seats` = số người cùng dùng hình ghép một lúc = SÁU người mỗi trang (chỗ ngồi của `AvatarController`, #2137). Cơ sở: mô phỏng đám đông 50 người đi lại đổi hướng + chém (`avatar-seats.test.ts`)
+// cho thấy mỗi trang 1008x512 chịu được 7-8 người, từ 16 chỗ ở 2 trang (32 ở 4 trang) hàng bắt đầu bị gỡ liên tục; Chrome thật (CPU 4x, 50 bot): không có chỗ ngồi thì bậc Thấp gỡ ~200 hàng / 10 s.
+// Sáu (không phải bảy) chừa dư cho người đứng im (`idle`) và các trạng thái hàng thật sẽ thêm. Ai ngoài số chỗ vẽ bản dựng sẵn (người xa nhất), không phải hình ghép chập chờn.
+/** Người chưa có chỗ chỉ cướp được chỗ khi gần hơn người yếu nhất quá chừng này (px; `priority` của cảnh là -khoảng cách tới mình): 3 ô, chống đổi chỗ liên tục (45 -> 13 lần / phút ở mô phỏng). */
+export const AVATAR_SEAT_HYSTERESIS_PX = 96;
 
 export interface AvatarSystemOptions {
   scene: AvatarControllerScene;
@@ -80,6 +90,7 @@ export class AvatarSystem {
   readonly controller: AvatarController;
   private readonly states: ReadonlySet<AvatarState>;
   private cachedOffsets: AvatarOffsets | null = null;
+  private unregisterPerf: (() => void) | null = null;
 
   constructor(o: AvatarSystemOptions) {
     const manifest = o.manifest ?? AVATAR_ART_L0;
@@ -104,6 +115,13 @@ export class AvatarSystem {
       budgetMs: b.budgetMs,
       maxRows: b.maxRows,
       minUploadGapMs: b.uploadGapMs,
+      maxSeats: b.seats,
+      seatHysteresis: AVATAR_SEAT_HYSTERESIS_PX,
+    });
+    // Lớp phủ `?perf=1` (và `perf:mobile` đọc `controller.stats()`): một dòng "av" cho cả hệ (#2004 L7). Đăng ký theo tên: dựng lại cảnh thì dòng mới đè dòng cũ, `destroy` gỡ.
+    this.unregisterPerf = registerPerfStat("av", () => {
+      const s = this.controller.stats();
+      return `hàng ${s.rowsReady} chờ ${s.rowsWaiting + s.rowsPending} trang ${s.pages}/${s.pageCap} ngồi ${s.seated}/${s.seatCap} tải ${s.uploads} ghép ${s.composed} (${Math.round(s.composeMs)} ms)`;
     });
   }
 
@@ -135,7 +153,8 @@ export class AvatarSystem {
       return { step: avatarStep(shown, false, null), anim: null };
     }
     const anim = this.controller.bind(user, lookKey, want, dir, now, priority);
-    return { step: avatarStep(shown, true, anim), anim };
+    // `keep` (cảnh giữ hoạt ảnh cũ) CHỈ khi controller còn giữ hàng đang hiện: đã thả (chờ quá hạn / đã unbind) thì hoạt ảnh cũ có thể đã bị gỡ khỏi trang, phải về bản dựng sẵn (#2134)
+    return { step: avatarStep(shown && user.shown !== undefined, true, anim), anim };
   }
 
   /** Độ lệch sprite / thanh máu / nhãn của hình ghép, tính từ bảng neo ĐÃ TẢI (null khi chưa tải xong). Tính một lần. */
@@ -155,6 +174,8 @@ export class AvatarSystem {
   }
 
   destroy(): void {
+    this.unregisterPerf?.();
+    this.unregisterPerf = null;
     this.controller.destroy();
   }
 }

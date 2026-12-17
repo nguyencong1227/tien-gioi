@@ -13,6 +13,8 @@
  *   npm run perf:mobile
  *   node client/scripts/measure-mobile-perf.mjs [--quick] [--tier low|mid|high] [--cpu 1|4|6] [--only id1,id2]
  *   TG_PERF_EXTRA=fx=goc node client/scripts/measure-mobile-perf.mjs --only combat-low-4x   (nối tham số URL vào mọi kịch bản: đo A / B)
+ *   node client/scripts/measure-mobile-perf.mjs --avatar [--cpu 4|6] [--tier low|mid|high]   (ngoại hình theo lớp, #2004 L7: Trấn đông 50 người, 50 ngoại hình khác nhau; kịch bản `optIn` KHÔNG chạy mặc định;
+ *     máy chủ tạm phục vụ gói hình L0 từ docs/art/ngoai-hinh/l0 ở /assets/avatar/; in số hàng / trang / lần tải trang lên GPU / thời gian ghép CPU; thoát mã 1 nếu hệ ngoại hình không dựng hoặc không hàng nào sẵn sàng)
  */
 
 import http from "node:http";
@@ -24,6 +26,21 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { parseOverlayCounts } from "./perf-gate.mjs";
+import {
+  AVATAR_PACK_URL,
+  avatarBudgetLines,
+  avatarPackFile,
+  avatarTableMd,
+  avatarVerdict,
+  parseAvatarStats,
+  RENDERER_JS,
+  summarizeAvatarWindow,
+} from "./avatar-perf.mjs";
+import {
+  AVATAR_DRIVER_SOURCE,
+  MIN_DRIVER_BOTS,
+  parseAvatarDriverReport,
+} from "./avatar-driver.mjs";
 import { DRAW_COUNTER_SOURCE, parseDrawCounterSnapshot } from "./draw-counter.mjs";
 import { FX_DRIVER_SOURCE, parseFxDriverReport } from "./fx-driver.mjs";
 import { freePort } from "./free-port.mjs";
@@ -37,6 +54,11 @@ const DIST = path.join(REPO, "client/dist");
 const DOC_PATH = path.join(REPO, "docs/HIEU_NANG_DI_DONG.md");
 const BUDGET_PATH = path.join(REPO, "client/perf-budget.json");
 const RESULTS_JSON_PATH = path.join(REPO, "docs/perf-mobile-results.json");
+// Gói hình ngoại hình theo lớp L0 (mục 81) CHƯA nằm trong `client/dist` (chờ người dùng chốt cỡ khung): kịch bản `?avatar=lop` cần nó, nên phục vụ thẳng từ `docs/art` ở `/assets/avatar/`
+// (cùng cách `server/scripts/e2e-ngoai-hinh-lop.ts`; KHÔNG ghi gì vào kho)
+const AVATAR_PACK_DIR = path.join(REPO, "docs/art/ngoai-hinh/l0");
+// Trang atlas ngoại hình: 21 x 8 ô 48x64 = 1008 x 512 px RGBA (`AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` ở `gfx/avatar/avatar-system.ts`)
+const AVATAR_PAGE_BYTES = 1008 * 512 * 4;
 
 const MIMES = {
   ".html": "text/html; charset=utf-8",
@@ -81,6 +103,17 @@ if (fs.existsSync(BUDGET_PATH)) {
 // 1. Static web server phục vụ client/dist
 const server = http.createServer((req, res) => {
   const urlPath = req.url.split("?")[0];
+  if (urlPath.startsWith(AVATAR_PACK_URL)) {
+    const file = avatarPackFile(urlPath, AVATAR_PACK_DIR);
+    if (!file) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    res.writeHead(200, { "Content-Type": MIMES[path.extname(file)] || "application/octet-stream" });
+    res.end(fs.readFileSync(file));
+    return;
+  }
   let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
   if (!fs.existsSync(filePath)) {
     filePath = path.join(DIST, "index.html");
@@ -175,6 +208,33 @@ export const ALL_SCENARIOS = [
     tier: "low",
     cpuRate: 6,
   },
+  // Ngoại hình theo lớp (#2004 L7, `docs/THIET_KE_NGOAI_HINH.md` mục 7): trấn đông 50 người, MỖI người một ngoại hình khác nhau (`looks=many`, `client/src/mock-looks.ts`), bot ĐI LẠI / đổi hướng /
+  // chém / ra vào (`drive`: `avatar-driver.mjs`, vì bot giả đứng yên chỉ cần một hàng idle mỗi người). Hai nhóm cùng bậc / CPU: `crowd-ref-*` = THAM CHIẾU (cờ ngoại hình TẮT, bot cũng đi lại) để lấy
+  // draw call "thêm"; `crowd-walk-*` = cờ `?avatar=lop` BẬT (`avatar: true`: lấy thêm số đo hệ ngoại hình). `optIn`: KHÔNG chạy mặc định (cổng `perf-gate` / nightly chưa có ngân sách riêng cho
+  // chúng): chạy bằng `--avatar` (cả nhóm) hoặc `--only <id>`.
+  ...["ref", "walk"].flatMap((kind) =>
+    [
+      ["low", 4],
+      ["mid", 4],
+      ["high", 4],
+      ["low", 6],
+      ["mid", 6],
+      ["high", 6],
+    ].map(([tier, cpuRate]) => ({
+      id: `crowd-${kind}-${tier}-${cpuRate}x`,
+      name:
+        kind === "ref"
+          ? "Trấn đông (50 bot đi lại, 50 ngoại hình, cờ ngoại hình TẮT: tham chiếu)"
+          : "Trấn đông (50 bot đi lại, 50 ngoại hình khác nhau, ngoại hình theo lớp)",
+      query: `crowd=50&looks=many&${kind === "walk" ? "avatar=lop&" : ""}debug=1&perf=1`,
+      tier,
+      cpuRate,
+      optIn: true,
+      drive: true,
+      avatar: kind === "walk",
+      sampleMs: 10_000, // 10 s: phủ ít nhất hai nhịp ra / vào (4 s) và mười nhịp chém (1 s) của bộ điều khiển bot
+    })),
+  ),
   // Chế độ combat (chiến đấu có hiệu ứng fx)
   // `fx`: kế hoạch bắn hiệu ứng THẬT trong cửa sổ lấy mẫu (fx-driver.mjs, #400): mock không tự phát hạt / chữ bay đúng lúc lấy mẫu
   {
@@ -372,8 +432,13 @@ export const ALL_SCENARIOS = [
   },
 ];
 
-// Lọc kịch bản theo cờ
-let scenariosToRun = ALL_SCENARIOS;
+// Lọc kịch bản theo cờ. Kịch bản `optIn` (ngoại hình theo lớp) chỉ chạy khi gọi `--avatar` (CHỈ nhóm đó) hoặc `--only <id>`.
+const wantAvatar = args.includes("--avatar");
+let scenariosToRun = wantAvatar
+  ? ALL_SCENARIOS.filter((s) => s.optIn)
+  : filterOnly
+    ? ALL_SCENARIOS
+    : ALL_SCENARIOS.filter((s) => !s.optIn);
 if (isQuick) {
   // Chế độ nhanh: chỉ đo 3 ca tiêu biểu của Trấn đông 50 bot ở CPU 4x cho 3 bậc
   scenariosToRun = ALL_SCENARIOS.filter((s) =>
@@ -445,8 +510,23 @@ try {
 
     let cdpId = 1;
     const pending = new Map();
+    // Ngoại lệ / lỗi console của TRANG: một ngoại lệ ném trong bước cập nhật Phaser làm vòng lặp game DỪNG (khung ngừng vẽ) nên số đo sau đó vô nghĩa; phải thấy được nguyên nhân
+    const pageErrors = [];
     cdpWs.on("message", (data) => {
       const msg = JSON.parse(data);
+      if (msg.method === "Runtime.exceptionThrown") {
+        const d = msg.params?.exceptionDetails;
+        pageErrors.push(
+          `${d?.exception?.description ?? d?.text ?? "?"}`.split("\n").slice(0, 3).join(" | "),
+        );
+      } else if (msg.method === "Runtime.consoleAPICalled" && msg.params?.type === "error") {
+        pageErrors.push(
+          `console.error: ${(msg.params.args ?? []).map((a) => a.value ?? a.description ?? "").join(" ")}`.slice(
+            0,
+            300,
+          ),
+        );
+      }
       if (msg.id && pending.has(msg.id)) {
         pending.get(msg.id)(msg);
         pending.delete(msg.id);
@@ -541,6 +621,31 @@ try {
     await cdpSend("Runtime.evaluate", {
       expression: `window.__tgPerf.reset(); window.__tgDraw && window.__tgDraw.reset()`,
     });
+    // Số đo hệ ngoại hình (cộng dồn từ lúc dựng cảnh) ở ĐẦU cửa sổ lấy mẫu: lấy hiệu với số ở cuối ra số trong cửa sổ
+    const AVATAR_STATS_JS = `JSON.stringify(window.__scene && window.__scene.avatar ? window.__scene.avatar.controller.stats() : null)`;
+    const avatarStart = sc.avatar
+      ? parseAvatarStats(
+          (await cdpSend("Runtime.evaluate", { expression: AVATAR_STATS_JS, returnByValue: true }))
+            ?.result?.result?.value,
+        )
+      : null;
+    // Bot ĐI LẠI / chém / ra vào trong cả cửa sổ lấy mẫu (avatar-driver.mjs): bot giả đứng yên chỉ cần một hàng idle mỗi người
+    let driverStart = null;
+    if (sc.drive) {
+      const started = await cdpSend("Runtime.evaluate", {
+        expression: `${AVATAR_DRIVER_SOURCE}\n;JSON.stringify(window.__tgAvatarDriver.start())`,
+        returnByValue: true,
+      });
+      try {
+        driverStart = JSON.parse(started?.result?.result?.value ?? "null");
+      } catch {
+        driverStart = null;
+      }
+      if (!driverStart?.ok) {
+        console.error(`  ✗ Không chạy được bộ điều khiển bot: ${driverStart?.error ?? "không rõ"}`);
+        loadFailures++;
+      }
+    }
     // Bắn hiệu ứng THẬT trong cả cửa sổ lấy mẫu (fx-driver.mjs): mock không tự phát hạt / chữ bay đúng lúc lấy mẫu
     let fxStart = null;
     if (sc.fx) {
@@ -561,7 +666,7 @@ try {
     }
 
     // Thu thập mẫu trong 5 giây
-    const sampleDurationMs = isQuick ? 3000 : 5000;
+    const sampleDurationMs = isQuick ? 3000 : (sc.sampleMs ?? 5000);
     console.log(`  - Đang thu thập mẫu hiệu năng trong ${sampleDurationMs / 1000} giây...`);
     await sleep(sampleDurationMs);
 
@@ -582,8 +687,33 @@ try {
       expression: `JSON.stringify(window.__tgDraw ? window.__tgDraw.snapshot() : null)`,
       returnByValue: true,
     });
+    const driverRes = sc.drive
+      ? await cdpSend("Runtime.evaluate", {
+          expression: `window.__tgAvatarDriver ? window.__tgAvatarDriver.stop() : null`,
+          returnByValue: true,
+        })
+      : null;
+    const avatarEnd = sc.avatar
+      ? parseAvatarStats(
+          (await cdpSend("Runtime.evaluate", { expression: AVATAR_STATS_JS, returnByValue: true }))
+            ?.result?.result?.value,
+        )
+      : null;
+
+    // Tên bộ dựng hình WebGL THẬT của trang (điều kiện của A: bảng ghi rõ GPU thật hay phần mềm), chỉ đọc cho kịch bản ngoại hình
+    const renderer = sc.avatar
+      ? ((await cdpSend("Runtime.evaluate", { expression: RENDERER_JS, returnByValue: true }))
+          ?.result?.result?.value ?? null)
+      : null;
 
     const memoryRes = await cdpSend("Runtime.evaluate", {
+      expression: `performance?.memory ? performance.memory.usedJSHeapSize : 0`,
+      returnByValue: true,
+    });
+    // Heap SAU KHI ÉP thu gom rác (#2137): `usedJSHeapSize` thô gồm cả rác chưa thu (răng cưa của GC), nên chênh "cờ tắt / bật" thô lẫn rác tạm với bộ nhớ thật sự bị GIỮ (đo ở #2137:
+    // phần lớn "+25-35 MB" của ngoại hình theo lớp là rác tạm). Đọc SAU số thô để không đổi số cũ; `collectGarbage` lỗi thì 0 (không đo được, không phải "đạt").
+    await cdpSend("HeapProfiler.collectGarbage");
+    const memoryGcRes = await cdpSend("Runtime.evaluate", {
       expression: `performance?.memory ? performance.memory.usedJSHeapSize : 0`,
       returnByValue: true,
     });
@@ -595,9 +725,17 @@ try {
     });
 
     const rawSnap = snapRes?.result?.result?.value;
+    if (pageErrors.length > 0) {
+      console.error(
+        `  ✗ ${pageErrors.length} lỗi / ngoại lệ của trang trong kịch bản này (vòng lặp game có thể đã dừng); đầu tiên:`,
+      );
+      for (const e of pageErrors.slice(0, 3)) console.error(`      ${e.slice(0, 400)}`);
+      loadFailures++;
+    }
     const snap = rawSnap ? JSON.parse(rawSnap) : null;
     const heapBytes = memoryRes?.result?.result?.value || 0;
     const heapMb = Number((heapBytes / (1024 * 1024)).toFixed(1));
+    const heapGcMb = Number(((memoryGcRes?.result?.result?.value || 0) / (1024 * 1024)).toFixed(1));
     const overlayText = overlayRes?.result?.result?.value || "";
 
     if (snap) {
@@ -619,6 +757,27 @@ try {
         console.error(
           "  ✗ Không đếm được draw call (WebGL không vẽ khung nào / bộ đếm không bắt được): perf-gate sẽ ĐỎ 'thiếu số đo'.",
         );
+      }
+
+      // Ngoại hình theo lớp: số trong cửa sổ + trạng thái cuối. Hệ không dựng (cờ không bật) hoặc KHÔNG hàng nào sẵn sàng (gói hình không tải được) thì phép đo vô nghĩa: báo lỗi
+      // và đếm vào `loadFailures` để thoát mã 1 (không xanh giả).
+      const avatar = sc.avatar
+        ? summarizeAvatarWindow(avatarStart, avatarEnd, sampleDurationMs, AVATAR_PAGE_BYTES)
+        : null;
+      if (sc.avatar && (!avatar || avatar.rowsReady === 0)) {
+        console.error(
+          `  ✗ Hệ ngoại hình ${avatar ? "không có hàng nào sẵn sàng (gói hình /assets/avatar/ không tải được?)" : "không dựng (cờ ?avatar=lop không bật?)"}: số đo vô nghĩa.`,
+        );
+        loadFailures++;
+      }
+
+      // Báo cáo bộ điều khiển bot: phải có đủ bot và thật sự đi / chém / ra vào, không thì phép đo không thể hiện ca đông người đi lại
+      const driver = sc.drive ? parseAvatarDriverReport(driverRes?.result?.result?.value) : null;
+      if (sc.drive && (!driver || driver.bots < MIN_DRIVER_BOTS || driver.turns === 0)) {
+        console.error(
+          `  ✗ Bộ điều khiển bot không chạy đủ (${JSON.stringify(driver)}): số đo không phản ánh ca đi lại.`,
+        );
+        loadFailures++;
       }
 
       const fxReport = sc.fx ? parseFxDriverReport(fxRes?.result?.result?.value) : null;
@@ -660,6 +819,12 @@ try {
         emitters,
         emitterLimit,
         heapMb,
+        heapGcMb,
+        // Ngoại hình theo lớp (null nếu kịch bản không đo): xem `summarizeAvatarWindow`
+        avatar,
+        renderer,
+        // Bot đi lại (null nếu kịch bản không điều khiển bot): xem `avatar-driver.mjs`
+        driver,
         frames: snap.frames,
         overlayExcerpt: overlayText.split("\n").slice(0, 3).join(" | "),
       };
@@ -672,9 +837,35 @@ try {
         );
       }
 
+      if (driver) {
+        console.log(
+          `  - Bot: ${driver.bots} người, đổi hướng ${driver.turns}, chém ${driver.slashes}, rời ${driver.left} / về ${driver.returned} (${driver.ticks} nhịp)`,
+        );
+      }
+      if (avatar) {
+        console.log(
+          `  - Ngoại hình: hàng sẵn ${avatar.rowsReady}, chờ ${avatar.rowsWaiting + avatar.rowsPending}, trang ${avatar.pages}/${avatar.pageCap} (~${avatar.textureMb} MB) | trong cửa sổ: tải trang ${avatar.uploads} (${avatar.uploadsPerSec}/s), ghép ${avatar.composed} hàng (${avatar.composeMs} ms CPU), gỡ ${avatar.evicted} | TỔNG từ lúc dựng: tải ${avatar.totalUploads}, ghép ${avatar.totalComposed} (${avatar.totalComposeMs} ms CPU), gỡ ${avatar.totalEvicted}`,
+        );
+        // Đối chiếu ngân sách ƯỚC TÍNH ở `docs/THIET_KE_NGOAI_HINH.md` mục 7, từng dòng; tham chiếu = kịch bản cùng bậc / CPU không bật cờ ngoại hình
+        const refItem = results.find((r) => r.id === sc.id.replace("-walk-", "-ref-"));
+        resItem.avatarLines = avatarBudgetLines({
+          avatar,
+          drawCallsP95,
+          ref: refItem,
+          cpu: sc.cpuRate,
+          jsP95Ms: updateP95Ms,
+          jsBudgetMs: maxJsAllowed,
+        });
+        for (const l of resItem.avatarLines)
+          console.log(
+            `    ${l.verdict === "ĐẠT" ? "✓" : l.verdict === "LỆCH" ? "⚠ LỆCH" : "?"} ${l.metric}: ${l.measured} (ngân sách ${l.limit})${l.note ? ` - ${l.note}` : ""}`,
+          );
+        console.log(`  => ${avatarVerdict(resItem.avatarLines)} (TÍN HIỆU SỚM: gói L0 là mẫu)`);
+      }
+
       const statusTag = budgetMet ? "✓ ĐẠT" : "⚠ VƯỢT";
       console.log(
-        `  ${statusTag} JS Update p95: ${resItem.updateP95Ms} ms (Ngân sách: <= ${maxJsAllowed} ms) | Draw call TB / p95: ${resItem.drawCallsAvg ?? "?"} / ${resItem.drawCallsP95 ?? "?"} (${resItem.drawCallFrames} khung) | FPS: ${resItem.fpsAvg} (rAF p95: ${resItem.frameP95Ms} ms) | Heap: ${resItem.heapMb} MB`,
+        `  ${statusTag} JS Update p95: ${resItem.updateP95Ms} ms (Ngân sách: <= ${maxJsAllowed} ms) | Draw call TB / p95: ${resItem.drawCallsAvg ?? "?"} / ${resItem.drawCallsP95 ?? "?"} (${resItem.drawCallFrames} khung) | FPS: ${resItem.fpsAvg} (rAF p95: ${resItem.frameP95Ms} ms) | Heap: ${resItem.heapMb} MB (sau GC: ${resItem.heapGcMb} MB)`,
       );
     }
 
@@ -722,12 +913,65 @@ console.table(
   })),
 );
 
-const isFiltered = isQuick || Boolean(filterTier) || Boolean(filterCpu) || Boolean(filterOnly);
-const shouldWriteDocs = !isFiltered || forceWrite;
+// `--avatar` cũng là chạy MỘT PHẦN (chỉ nhóm ngoại hình): không được ghi đè bảng docs bằng sáu dòng đó, trừ khi có `--write`
+const isFiltered =
+  isQuick || wantAvatar || Boolean(filterTier) || Boolean(filterCpu) || Boolean(filterOnly);
+// Kịch bản `optIn` (ngoại hình theo lớp) KHÔNG vào bảng ma trận chính / JSON chính: chúng có bảng và JSON riêng (xem khối "NGOẠI HÌNH THEO LỚP" bên dưới). Chạy chỉ gồm chúng thì không ghi bảng chính.
+const optInIds = new Set(ALL_SCENARIOS.filter((s) => s.optIn).map((s) => s.id));
+const mainResults = results.filter((r) => !optInIds.has(r.id));
+const shouldWriteDocs = (!isFiltered || forceWrite) && mainResults.length > 0;
+
+// Ngoại hình theo lớp (#2004 L7): bảng đối chiếu ngân sách mục 7; `--write` ghi JSON riêng + khối `PERF-AVATAR` trong docs (KHÔNG đụng ma trận chính)
+const avatarItems = results.filter((r) => r.avatar && r.avatarLines);
+if (avatarItems.length > 0) {
+  const avatarMd = avatarTableMd(
+    avatarItems.map((r) => ({
+      id: r.id,
+      tier: r.tier.toUpperCase(),
+      cpu: r.cpu,
+      renderer: r.renderer,
+      avatar: r.avatar,
+      drawCallsP95: r.drawCallsP95,
+      jsP95Ms: r.updateP95Ms,
+      lines: r.avatarLines,
+    })),
+  );
+  console.log(
+    "\n=== NGOẠI HÌNH THEO LỚP (đối chiếu ngân sách mục 7; TÍN HIỆU SỚM, gói L0 là mẫu) ===",
+  );
+  console.log(avatarMd);
+  if (forceWrite) {
+    const AVATAR_JSON_PATH = path.join(REPO, "docs/perf-mobile-avatar-results.json");
+    fs.writeFileSync(
+      AVATAR_JSON_PATH,
+      // newline final: tệp qua `prettier --check .` (JSON.stringify không tự thêm)
+      JSON.stringify(
+        results.filter((r) => optInIds.has(r.id)),
+        null,
+        2,
+      ) + "\n",
+      "utf-8",
+    );
+    console.log(`- Đã lưu kết quả ngoại hình (JSON): ${AVATAR_JSON_PATH}`);
+    const A0 = "<!-- PERF-AVATAR:START -->";
+    const A1 = "<!-- PERF-AVATAR:END -->";
+    if (fs.existsSync(DOC_PATH)) {
+      const doc = fs.readFileSync(DOC_PATH, "utf-8");
+      if (doc.includes(A0) && doc.includes(A1)) {
+        fs.writeFileSync(
+          DOC_PATH,
+          doc.split(A0)[0] + A0 + "\n" + avatarMd + "\n" + A1 + doc.split(A1)[1],
+          "utf-8",
+        );
+        console.log(`- Đã cập nhật bảng ngoại hình vào: ${DOC_PATH}`);
+      } else console.log("- Chưa có khối PERF-AVATAR trong docs: dán bảng trên vào tay.");
+    }
+  }
+}
 
 if (shouldWriteDocs) {
   // Lưu JSON
-  fs.writeFileSync(RESULTS_JSON_PATH, JSON.stringify(results, null, 2), "utf-8");
+  fs.writeFileSync(RESULTS_JSON_PATH, JSON.stringify(mainResults, null, 2), "utf-8");
   console.log(`\n- Đã lưu kết quả chi tiết dạng JSON vào: ${RESULTS_JSON_PATH}`);
 
   // Cập nhật khối ma trận trong docs/HIEU_NANG_DI_DONG.md (giữa 2 marker)
@@ -740,7 +984,7 @@ if (shouldWriteDocs) {
     tableMd += `| Kịch bản | Bậc đồ hoạ | CPU Throttling | FPS | JS Update p95 | Ngân sách JS | Draw call TB / p95 / Trần | Hạt / Trần | Emitters | Chữ bay đỉnh / Trần | JS Heap | Trạng thái |\n`;
     tableMd += `|---|---|---|---|---|---|---|---|---|---|---|---|\n`;
 
-    for (const r of results) {
+    for (const r of mainResults) {
       const statusStr = r.budgetMet ? "✓ ĐẠT" : "⚠ VƯỢT";
       // Kịch bản bắn hiệu ứng thật: ĐỈNH trong cả cửa sổ (đánh dấu "đỉnh"); không bắn: số SỐNG lúc lớp phủ vẽ lần cuối
       const particleStr = r.fxPlan
