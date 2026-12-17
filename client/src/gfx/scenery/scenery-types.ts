@@ -11,7 +11,7 @@ export type SceneryGroup = (typeof SCENERY_GROUPS)[number];
 export const DENSITIES = ["hiem", "vua", "day"] as const;
 export type Density = (typeof DENSITIES)[number];
 
-/** Giá trị cột `Mọc ở` của README (ánh xạ sang ô logic `T` ở `scenery-grow.ts`). */
+/** Giá trị cột `Mọc ở` của README (ánh xạ sang ô logic `T` ở `scenery-grid.ts` (`growsOk`)). */
 export const GROWS = [
   "co",
   "co_cao",

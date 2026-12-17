@@ -150,7 +150,11 @@ const NEAR_PORTAL_TILES = 8;
 /**
  * Ô (x, y) có hợp cột `Mọc ở` của một loại KHÔNG chặn không. Quy ước: HOẶC trong cùng nhóm, VÀ giữa các nhóm: nhóm loại ô (`co` / `co_cao` / `dat` / `cat` / `nuoc`), nhóm kề ô
  * (`ven_nuoc` / `can_da` / `bo_duong`, ô lân cận 8 hướng), nhóm vị trí (`trong_tran` / `ngoai_tran` / `gan_cong`); nhóm nào không được nêu thì không ràng buộc. `moi_noi` = không kén loại ô (mọi
- * ô đi được). Ô chặn (`Tree` / `Rock`) KHÔNG BAO GIỜ nhận; `Water` chỉ khi có `nuoc`. Lòng trấn chỉ nhận loại có `trong_tran`.
+ * ô đi được, kể cả đường đất; chỉ trừ nước). Ô chặn (`Tree` / `Rock`) KHÔNG BAO GIỜ nhận; `Water` chỉ khi có `nuoc`. Lòng trấn chỉ nhận loại có `trong_tran`; không nêu loại ô mà có `trong_tran` thì nền mặc
+ * định là ĐÁ LÁT (`T.Stone`: mọi ô trong trấn là đá lát, `shared/src/map.ts`), còn lại nền mặc định là cỏ / cỏ cao / cát (KHÔNG đường đất / đá lát).
+ *
+ * `blocker = true` (vật CHẶN, lượt 1 của `placeScenery`): ô đã là `T.Tree` / `T.Rock` nên nhóm LOẠI Ô và các luật loại ô chặn / lòng trấn bị bỏ qua; nhóm KỀ Ô và nhóm VỊ TRÍ áp như bình thường
+ * (cùng luật HOẶC / VÀ). Chốt của A ở #2158: cột `Mọc ở` của bảng Cây / đá chặn phải có tác dụng (liễu `ven_nuoc` không mọc giữa rừng).
  */
 export function growsOk(
   map: SceneryMap,
@@ -158,20 +162,25 @@ export function growsOk(
   x: number,
   y: number,
   grows: readonly Grow[],
+  blocker = false,
 ): boolean {
   const { w } = map.def;
   const t = map.tiles[y * w + x]!;
-  if (t === T.Tree || t === T.Rock) return false;
+  if (!blocker && (t === T.Tree || t === T.Rock)) return false;
   const inTownCell = (zones[y * w + x]! & ZONE_TOWN) !== 0;
-  if (inTownCell && !grows.includes("trong_tran")) return false;
-  // nhóm loại ô
-  if (grows.includes("moi_noi")) {
-    if (t === T.Water) return false;
-  } else {
-    const tg = grows.filter((g) => TILE_GROWS.includes(g));
-    if (tg.length > 0) {
-      if (!tg.some((g) => TILE_OF_GROW[g] === t)) return false;
-    } else if (!BASE_TILES.has(t)) return false;
+  if (!blocker && inTownCell && !grows.includes("trong_tran")) return false;
+  // nhóm loại ô (vật chặn: bỏ qua, ô đã là T.Tree / T.Rock)
+  if (!blocker) {
+    if (grows.includes("moi_noi")) {
+      if (t === T.Water) return false;
+    } else {
+      const tg = grows.filter((g) => TILE_GROWS.includes(g));
+      if (tg.length > 0) {
+        if (!tg.some((g) => TILE_OF_GROW[g] === t)) return false;
+      } else if (grows.includes("trong_tran")) {
+        if (t !== T.Stone) return false; // `trong_tran` đứng một mình: trong trấn chỉ có đá lát
+      } else if (!BASE_TILES.has(t)) return false;
+    }
   }
   // nhóm kề ô
   const ng = grows.filter((g) => NEAR_GROWS.includes(g));

@@ -96,9 +96,9 @@ describe("13 bản đồ THẬT x 4 bậc: sceneryViolations rỗng", () => {
   it("khoá kết quả (đổi quy tắc / bản đồ là đổi băm CÓ CHỦ Ý, không trôi im lặng; D3 của A, #2155)", () => {
     const fp = (id: string, tier: Tier) =>
       placeScenery(getMap(id)!, sampleCatalog(id), tier, npcSpotsOf(id)).fingerprint;
-    expect(fp("lac_ha", "high")).toBe("35ea5866");
-    expect(fp("kiem_trach", "high")).toBe("1690881f");
-    expect(fp("bi_canh_linh_hu", "low")).toBe("ab762d1a");
+    expect(fp("lac_ha", "high")).toBe("c36f9bf8");
+    expect(fp("kiem_trach", "high")).toBe("8bcc27dc");
+    expect(fp("bi_canh_linh_hu", "low")).toBe("3c1a183f");
   });
 
   it("hai bậc khác nhau cho băm khác nhau (bậc thấp có vật không chặn thưa hơn), nhưng cùng số vật chặn", () => {
@@ -386,9 +386,137 @@ describe("`growsOk`: ánh xạ cột `Mọc ở` sang ô logic", () => {
     expect(ok(6, ["co", "can_da"])).toBe(false);
     expect(ok(6, ["co", "bo_duong"])).toBe(false);
     expect(ok(1, ["co_cao", "bo_duong"])).toBe(true); // cỏ cao (1) kề đất (2)
-    expect(ok(5, ["trong_tran"])).toBe(false); // ô 5 là cỏ lát? (đá lát ở cột 5): trong trấn nhưng nền không hợp
+    // `trong_tran` đứng MỘT MÌNH: nền mặc định là đá lát (mọi ô trong trấn là T.Stone; chốt của A ở #2158)
+    expect(ok(5, ["trong_tran"])).toBe(true); // ô 5 là đá lát trong trấn
+    expect(ok(0, ["trong_tran"])).toBe(false); // ngoài trấn
+    expect(ok(2, ["trong_tran"])).toBe(false);
     expect(growsOk(m, z, 5, 0, ["moi_noi", "trong_tran"])).toBe(true);
+    expect(growsOk(m, z, 5, 0, ["co", "trong_tran"])).toBe(false); // nêu loại ô thì loại ô thắng: đá lát không phải cỏ
     expect(ok(5, ["moi_noi"])).toBe(false); // trong trấn mà không có `trong_tran`
+  });
+  it("chế độ vật CHẶN (`blocker`): nhóm loại ô bị bỏ qua (ô đã là cây / đá), nhóm kề ô và vị trí áp như thường", () => {
+    // hàng 1: ".T~..R.." ; cây ở cột 1 kề nước (cột 2); đá ở cột 5 xa nước
+    const mm = mkMap([".T~..R..", "........"]);
+    const zz = buildZones(mm, []);
+    const b = (x: number, grows: Grow[]) => growsOk(mm, zz, x, 0, grows, true);
+    expect(growsOk(mm, zz, 1, 0, ["moi_noi"])).toBe(false); // không phải chế độ chặn: ô cây không nhận
+    expect(b(1, ["co", "ven_nuoc"])).toBe(true); // loại ô `co` bị bỏ qua; kề nước hợp
+    expect(b(5, ["co", "ven_nuoc"])).toBe(false); // không kề nước
+    expect(b(5, ["moi_noi"])).toBe(true);
+    expect(b(5, ["can_da"])).toBe(false); // đá (5) không kề đá khác
+    expect(b(5, ["ngoai_tran"])).toBe(true);
+    expect(b(1, ["trong_tran"])).toBe(false); // không trong trấn
+  });
+});
+
+describe("lượt vật chặn tôn trọng `Mọc ở` (nhóm kề ô / vị trí), chốt của A ở #2158", () => {
+  const withKinds = (
+    mapId: string,
+    edit: (kinds: Record<string, unknown>[]) => Record<string, unknown>[],
+  ): SceneryCatalog => {
+    const raw = sampleRaw(mapId) as { kinds: Record<string, unknown>[]; clusters: unknown[] };
+    raw.kinds = edit(raw.kinds);
+    raw.clusters = []; // cụm tham chiếu loại đã bỏ
+    const r = sanitizeScenery(raw, mapId, DEFAULT_SCENERY_LIMITS);
+    if (!r.ok) throw new Error(r.error);
+    return r.catalog;
+  };
+  // rừng 36x36 đặc, ao nước 6x6 ở giữa => cây kề nước tạo vành quanh ao
+  const forest = (): SceneryMap => {
+    const rows = Array.from({ length: 36 }, (_, y) =>
+      Array.from({ length: 36 }, (_, x) =>
+        x >= 15 && x < 21 && y >= 15 && y < 21 ? "~" : "T",
+      ).join(""),
+    );
+    return mkMap(rows, { seed: 4 });
+  };
+  const nearWater = (m: SceneryMap, x: number, y: number): boolean => {
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++)
+        if ((dx || dy) && m.tiles[(y + dy) * 36 + x + dx] === T.Water) return true;
+    return false;
+  };
+
+  it("loài `ven_nuoc` CHỈ xuất hiện ở ô cây kề nước (có loài khác để chọn), và có xuất hiện", () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const m = forest();
+      const m2 = { ...m, def: { ...m.def, seed } } as SceneryMap;
+      const set = place(m2);
+      const willows = [...set.objects, ...set.floor].filter(
+        (p) => p.kind.id === "synthetic.cay.lieu_nuoc",
+      );
+      expect(willows.length, `seed ${seed}`).toBeGreaterThan(0);
+      for (const p of willows)
+        expect(nearWater(m2, p.x, p.y), `seed ${seed}: liễu ở (${p.x},${p.y}) không kề nước`).toBe(
+          true,
+        );
+      expect(sceneryViolations(m2, set, syn, "ultra", [])).toEqual([]);
+    }
+  });
+
+  it("KHÔNG loài nào hợp ô thì dùng cả tập: rừng xa nước chỉ có loài `ven_nuoc` vẫn mọi ô cây đều có hình", () => {
+    const only = withKinds("synthetic", (ks) =>
+      ks.filter(
+        (k) =>
+          !String(k.id).includes(".cay.") ||
+          String(k.id).endsWith("lieu_nuoc") ||
+          (k.w as number) > 1,
+      ),
+    );
+    const m = mkMap(
+      Array.from({ length: 20 }, () => "T".repeat(20)),
+      { seed: 6 },
+    );
+    const set = place(m, "ultra", only);
+    expect(sceneryViolations(m, set, only, "ultra", [])).toEqual([]); // V2: không "tường tàng hình"
+    const smalls = [...set.objects, ...set.floor].filter((p) => p.kind.blocks && p.kind.w === 1);
+    expect(smalls.length).toBeGreaterThan(50);
+    expect(smalls.every((p) => p.kind.id === "synthetic.cay.lieu_nuoc")).toBe(true);
+  });
+
+  it("khuôn nhiều ô cũng theo `Mọc ở`: cổ thụ `ven_nuoc` chỉ đặt khi một ô chân kề nước", () => {
+    const cat = withKinds("synthetic", (ks) => [
+      ...ks.filter((k) => !String(k.id).includes("co_thu") && !String(k.id).includes("dai_thu")),
+      {
+        id: "synthetic.cay.co_thu_nuoc",
+        blocks: true,
+        w: 2,
+        d: 2,
+        height: 5,
+        frames: ["f9"],
+        density: "vua",
+        grows: ["ven_nuoc"],
+        priority: 1,
+      },
+    ]);
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const m = forest();
+      const m2 = { ...m, def: { ...m.def, seed } } as SceneryMap;
+      const set = place(m2, "ultra", cat);
+      const bigs = [...set.objects, ...set.floor].filter(
+        (p) => p.kind.w === 2 && p.kind.id.endsWith("co_thu_nuoc"),
+      );
+      for (const p of bigs)
+        expect(
+          cellsOf(p).some(([x, y]) => nearWater(m2, x, y)),
+          `seed ${seed}: cổ thụ ở (${p.x},${p.y}) không kề nước`,
+        ).toBe(true);
+      expect(sceneryViolations(m2, set, cat, "ultra", [])).toEqual([]);
+    }
+    // đối chứng: có ít nhất một cổ thụ kề ao ở một hạt giống nào đó
+    const any = [1, 2, 3, 4, 5, 6, 7, 8].some((seed) => {
+      const m = forest();
+      return [...place({ ...m, def: { ...m.def, seed } } as SceneryMap, "ultra", cat).objects].some(
+        (p) => p.kind.id.endsWith("co_thu_nuoc"),
+      );
+    });
+    expect(any).toBe(true);
+  });
+
+  it("lọc theo `Mọc ở` không đổi vị trí khuôn chặn giữa các bậc (V8)", () => {
+    const m = forest();
+    const base = blockerFootprints(place(m, "low"));
+    for (const tier of TIERS) expect(blockerFootprints(place(m, tier)), tier).toEqual(base);
   });
 });
 

@@ -16,7 +16,7 @@ describe("sanitizeScenery: tệp hợp lệ", () => {
   it("catalog mẫu qua được; kiểu / số lượng đúng; frames là Map", () => {
     const c = sampleCatalog(M);
     expect(c.mapId).toBe(M);
-    expect(c.kinds).toHaveLength(17);
+    expect(c.kinds).toHaveLength(18);
     expect(c.frames).toBeInstanceOf(Map);
     expect(c.clusters).toHaveLength(4);
     expect(c.far).toHaveLength(2);

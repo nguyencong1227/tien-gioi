@@ -267,6 +267,14 @@ function placeAll(
     return true;
   };
 
+  /** Vật CHẶN `k` neo góc trên-trái (x, y) có hợp `Mọc ở` không: nhóm kề ô và nhóm vị trí (nhóm loại ô bỏ qua), HOẶC trên các ô chân (một ô hợp là đủ: "liền kề nước" của khuôn 2x2 chỉ cần một ô kề nước). */
+  const blockerFits = (k: SceneryKind, x: number, y: number): boolean => {
+    for (let j = 0; j < k.d; j++)
+      for (let i = 0; i < k.w; i++)
+        if (growsOk(map, zones, x + i, y + j, k.grows, true)) return true;
+    return false;
+  };
+
   const boost = (k: SceneryKind, x: number, y: number): number => {
     for (const sd of seeds)
       if (
@@ -301,6 +309,7 @@ function placeAll(
       let done = false;
       for (const k of bigs[group]) {
         if (x + k.w > w || y + k.d > h) continue;
+        if (!blockerFits(k, x, y)) continue; // `Mọc ở` (nhóm kề ô / vị trí) của khuôn nhiều ô: không hợp thì KHÔNG đặt (khuôn lớn là phần thêm, ô vẫn có khuôn 1x1)
         let fits = true;
         for (let j = 0; j < k.d && fits; j++)
           for (let i = 0; i < k.w; i++) {
@@ -323,7 +332,10 @@ function placeAll(
       if (done) continue;
       // loài 1x1 chọn trong tập ưu tiên CỦA BẬC (chống lặp đúng ở mọi bậc); VỊ TRÍ khuôn chặn không phụ thuộc bậc
       const inTier = smalls[group].filter((k) => k.priority <= maxPri);
-      const cands = inTier.length > 0 ? inTier : smalls[group];
+      const pool0 = inTier.length > 0 ? inTier : smalls[group];
+      // lọc theo `Mọc ở` (chốt của A ở #2158; không phụ thuộc bậc ngoài tập ưu tiên): không loài nào hợp ô này thì dùng cả tập (mọi ô chặn luôn có hình)
+      const fit = pool0.filter((k) => blockerFits(k, x, y));
+      const cands = fit.length > 0 ? fit : pool0;
       if (cands.length === 0) continue; // không có khuôn 1x1 mặc định: ô giữ hình mặc định cũ (V5 báo)
       // trọng số = mật độ x nhiễu mảng riêng của loài x tăng trọng số thành viên cụm
       const ws = cands.map(

@@ -64,6 +64,14 @@ export function sampleRaw(mapId: string): Record<string, unknown> {
       grows: ["moi_noi"],
       priority: 3,
     }),
+    k("cay", "lieu_nuoc", {
+      blocks: true,
+      height: 2,
+      frames: ["f29", "f30"],
+      density: "day",
+      grows: ["ven_nuoc"],
+      priority: 1,
+    }),
     k("cay", "co_thu", {
       blocks: true,
       w: 2,
