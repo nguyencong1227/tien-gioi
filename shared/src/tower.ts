@@ -33,10 +33,10 @@ export const TOWER_MILESTONES: readonly number[] = [10, 20, 30, 40];
 export const TOWER_POOL_MIN = 1;
 
 /**
- * NPC Thủ Môn Vô Nhai: id trong `NPCS` mà người chơi đứng gần (`NPC_RANGE`) mới được `towerEnter` (như Thủ Môn Bí Cảnh). DỮ LIỆU của E (lát T4):
- * **RỖNG tới khi E thêm NPC thật** (lúc đó máy chủ mới cho vào tháp); bộ kiểm `towerNpcProblems` canh id có thật và không trùng.
+ * NPC Thủ Môn Vô Nhai: id trong `NPCS` mà người chơi đứng gần (`NPC_RANGE`) mới được `towerEnter` (như Thủ Môn Bí Cảnh). DỮ LIỆU của E (lát T4, #2055):
+ * NPC `vo_nhai` (Diêu Không) ở Lạc Hà Trấn, giới thiệu tháp 40 tầng; bộ kiểm `towerNpcProblems` canh id có thật và không trùng.
  */
-export const TOWER_NPCS: readonly string[] = [];
+export const TOWER_NPCS: readonly string[] = ["vo_nhai"];
 
 /** Hệ của đoạn, theo thứ tự vòng. */
 export const TOWER_ELEMENTS = ["kim", "moc", "thuy", "hoa", "tho"] as const;

@@ -65,7 +65,7 @@ const MEMBER = "Bravo";
 const key = (n: string) => n.toLowerCase();
 const NGUYEN_ANH = 4;
 
-/** Bảng `TOWER_NPCS` thật RỖNG (E thêm NPC ở T4): các ca cần NPC thì thêm tạm rồi gỡ. */
+/** Các ca cần NPC đứng gần thì thêm tạm `truong_tran` (bảng thật có `vo_nhai`, E thêm ở T4 #2055) rồi gỡ sau mỗi ca. */
 beforeEach(() => {
   (TOWER_NPCS as string[]).push(NPC_ID);
 });

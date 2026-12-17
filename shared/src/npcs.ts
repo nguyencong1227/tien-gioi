@@ -736,6 +736,23 @@ export const NPCS: NpcDef[] = [
     color: 0x3a6f8f,
   },
   {
+    // Cổng vào Vô Nhai Uyên — tháp 40 tầng (docs/THIET_KE_VO_NHAI_UYEN.md, QUYET_DINH_M3 mục 83): chỉ đội trưởng mở được,
+    // nút do server dựng theo điều kiện của đội (server/src/systems/tower.ts). Đứng gần thủ môn bí cảnh; toạ độ cách mọi NPC > 64px (data-integrity).
+    id: "vo_nhai",
+    name: "Diêu Không",
+    title: "Thủ Môn Vô Nhai",
+    x: TOWN_PX.x + 88,
+    y: TOWN_PX.y - 176,
+    dialog: [
+      "Vô Nhai Uyên là ngọn tháp bốn mươi tầng dưới vực sâu, giam muôn nghìn tàn hồn và cựu chiến binh cổ xưa không chịu tan.",
+      "Tháp mở cho đội từ một đến bốn người, nhưng kẻ chưa tới Nguyên Anh bước vào chỉ là dâng mạng cho hồn ma.",
+      "Mỗi tầng là một trận: dọn sạch mục tiêu trong hạn giờ thì thắng, được lên tầng cao hơn hoặc rút về đây; hết giờ hay cả đội ngã thì dừng ở đó.",
+      "Tầng đã thắng ghi theo chân linh, sống qua bao kiếp vẫn còn; chưa thắng thì đừng tham lên cao, tháp chỉ cho bước tiếp kẻ đã chứng minh mình sống sót.",
+      "Ta chỉ đứng đây mở cổng, chứ không dắt ai vào sinh tử. Muốn vào thì tìm đội đồng tâm; vào rồi, tính mạng là của các ngươi.",
+    ],
+    color: 0x5a7a6a,
+  },
+  {
     // Lò đan (nghề nhỏ lát 1, #514/#763): trạm alchemy ở Lạc Hà Trấn. Đứng đối xứng thợ rèn qua tâm trấn
     // (toạ độ đã kiểm: ô không chặn, trong trấn, cách NPC gần nhất 130 px > 64). Đan hộ đạo giúp tăng xác suất đột phá.
     id: "lao_dan",
