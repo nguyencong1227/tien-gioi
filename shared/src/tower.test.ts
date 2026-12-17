@@ -12,12 +12,16 @@ import {
   TOWER_MAX_MONSTERS,
   TOWER_PLAN,
   TOWER_POOLS,
+  TOWER_POOL_MIN,
   TOWER_ROLES,
   TOWER_SEGMENT_FLOORS,
   isTowerFloorNo,
+  monsterRealmOf,
   newSoul,
   sanitizeSoul,
   sanitizeTower,
+  sourcesOf,
+  TOWER_REWARD,
   towerCanEnter,
   towerFloorOf,
   towerOpenFloor,
@@ -211,6 +215,42 @@ describe("towerFloorOf (bảng mẫu thật)", () => {
   });
 });
 
+describe("bảng quái + thưởng THẬT (lát T3, #2054)", () => {
+  it("mọi tầng 1..40 dựng được và quái sinh đúng bậc của dải (Nguyên Anh bậc 4 / Hóa Thần bậc 5)", () => {
+    for (let n = 1; n <= TOWER_FLOORS; n++) {
+      const f = towerFloorOf(n);
+      expect(f, `tầng ${n}`).toBeDefined();
+      for (const s of f!.spawns) {
+        expect(
+          monsterRealmOf(s.id),
+          `tầng ${n} quái ${s.id} sai bậc (dải ${f!.band} cần bậc ${TOWER_BAND_REALM[f!.band]})`,
+        ).toBe(TOWER_BAND_REALM[f!.band]);
+      }
+    }
+  });
+
+  it("mỗi ô KHÔNG-trùm đủ >= TOWER_POOL_MIN; mọi thưởng là vật phẩm có thật VÀ có nguồn hợp lệ", () => {
+    for (const band of TOWER_BANDS)
+      for (const el of TOWER_ELEMENTS)
+        for (const role of TOWER_ROLES) {
+          const cell = TOWER_POOLS[band][el][role];
+          if (role !== "trum")
+            expect(
+              cell.length,
+              `${band}.${el}.${role} cần >= ${TOWER_POOL_MIN}`,
+            ).toBeGreaterThanOrEqual(TOWER_POOL_MIN);
+        }
+    const items = new Set<string>();
+    for (const band of Object.values(TOWER_REWARD))
+      for (const r of Object.values(band)) for (const it of r.items) items.add(it.itemId);
+    for (const id of items)
+      expect(
+        sourcesOf(id).length > 0,
+        `thưởng tháp ${id} KHÔNG có nguồn rơi / shop / công thức / thưởng / đổi nào (mồ côi)`,
+      ).toBe(true);
+  });
+});
+
 describe("isTowerFloorNo / towerOpenFloor / towerCanEnter", () => {
   it("isTowerFloorNo chỉ nhận số nguyên 1..40", () => {
     expect(isTowerFloorNo(1)).toBe(true);
@@ -233,6 +273,18 @@ describe("isTowerFloorNo / towerOpenFloor / towerCanEnter", () => {
 
   it("số tầng sai kiểu -> không vào được", () => {
     for (const bad of HOSTILE) expect(towerCanEnter({ best: 39 }, bad), String(bad)).toBe(false);
+  });
+});
+
+describe("trùm dải cao (Hóa Thần, tầng 25 / 30 / 35 / 40)", () => {
+  it("bốn tầng trùm ra BỐN trùm khác nhau (đủ bốn trùm Hóa Thần, xoay theo n % 4), không lặp lại trong một lượt leo", () => {
+    const bosses = [25, 30, 35, 40].map((n) => {
+      const f = towerFloorOf(n);
+      const spawn = f?.spawns.find((sp) => sp.role === "trum");
+      expect(spawn, `tầng ${n} có trùm`).toBeTruthy();
+      return spawn!.id;
+    });
+    expect(new Set(bosses).size, bosses.join(", ")).toBe(4);
   });
 });
 

@@ -197,6 +197,7 @@ describe("itemSourceViolations: bắt đủ 4 lớp lỗi (dữ liệu giả)", 
     quests: [],
     trades: [],
     dungeons: [],
+    towerRewards: [] as { items: { itemId: string }[] }[],
     sectShop: [],
     sectQuests: [],
     keepsakes: [] as string[],
@@ -241,5 +242,16 @@ describe("itemSourceViolations: bắt đủ 4 lớp lỗi (dữ liệu giả)", 
       tables: { ...clean.tables, drops: { q: [{ itemId: "mat" }, { itemId: "rac" }] } },
     });
     expect(v.some((m) => m.includes("DROP_TABLES[q]") && m.includes("rac"))).toBe(true);
+  });
+
+  it("(4b) thưởng tháp trỏ vật phẩm lạ bị báo (TOWER_REWARD)", () => {
+    const v = itemSourceViolations({
+      ...clean,
+      tables: {
+        ...clean.tables,
+        towerRewards: [{ items: [{ itemId: "rac" }] }],
+      },
+    });
+    expect(v.some((m) => m.includes("TOWER reward") && m.includes("rac"))).toBe(true);
   });
 });
