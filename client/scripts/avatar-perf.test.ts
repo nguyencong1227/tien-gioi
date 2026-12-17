@@ -1,6 +1,19 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error module .mjs thuần, không kèm .d.ts
-import { parseAvatarStats, summarizeAvatarWindow } from "./avatar-perf.mjs";
+import {
+  AVATAR_BUDGET,
+  AVATAR_PACK_URL,
+  AVATAR_STAT_KEYS,
+  avatarPackFile,
+  avatarBudgetLines,
+  avatarTableMd,
+  avatarVerdict,
+  parseAvatarStats,
+  summarizeAvatarWindow,
+} from "./avatar-perf.mjs";
 
 const stats = (o: Record<string, number> = {}) => ({
   rowsReady: 10,
@@ -12,11 +25,13 @@ const stats = (o: Record<string, number> = {}) => ({
   uploads: 30,
   evicted: 5,
   composeMs: 40.5,
+  composeMaxMs: 3.5,
+  uploadsMaxPerTick: 1,
   ...o,
 });
 
 describe("parseAvatarStats (đọc stats() của controller, KHÔNG tin)", () => {
-  it("đủ chín trường số hữu hạn thì trả đúng; thiếu một trường / không phải số / không phải JSON / null thì null", () => {
+  it("đủ mọi trường số hữu hạn thì trả đúng; thiếu một trường / không phải số / không phải JSON / null thì null", () => {
     expect(parseAvatarStats(JSON.stringify(stats()))).toEqual(stats());
     for (const k of Object.keys(stats())) {
       const o: Record<string, unknown> = stats();
@@ -73,5 +88,224 @@ describe("summarizeAvatarWindow (số trong MỘT cửa sổ lấy mẫu)", () =
     expect(summarizeAvatarWindow(stats(), stats(), 0, PAGE)).toBeNull();
     expect(summarizeAvatarWindow(stats(), stats(), -1, PAGE)).toBeNull();
     expect(summarizeAvatarWindow(stats(), stats(), Number.NaN, PAGE)).toBeNull();
+  });
+});
+
+describe("avatarBudgetLines: đối chiếu ngân sách ƯỚC TÍNH mục 7 từng dòng (ĐẠT / LỆCH / ?)", () => {
+  const PAGE = 1008 * 512 * 4;
+  const win = (o: Record<string, number> = {}) =>
+    summarizeAvatarWindow(
+      stats(),
+      stats({ pages: 2, pageCap: 2, composeMaxMs: 3, ...o }),
+      5000,
+      PAGE,
+    );
+  const line = (lines: { metric: string }[], start: string) =>
+    lines.find((l) => l.metric.startsWith(start)) as {
+      measured: unknown;
+      verdict: string;
+      note: string;
+    };
+
+  it("AVATAR_STAT_KEYS khớp 11 trường stats()", () => {
+    expect(AVATAR_STAT_KEYS).toHaveLength(11);
+    expect(Object.keys(stats()).sort()).toEqual([...AVATAR_STAT_KEYS].sort());
+  });
+
+  it("mọi chỉ tiêu trong ngân sách -> mọi dòng ĐẠT, kết luận 'đạt'", () => {
+    const lines = avatarBudgetLines({
+      avatar: win(),
+      drawCallsP95: 5,
+      ref: { drawCallsP95: 3 },
+      cpu: 4,
+      jsP95Ms: 6,
+      jsBudgetMs: 9,
+    });
+    expect(lines.map((l: { verdict: string }) => l.verdict)).toEqual([
+      "ĐẠT",
+      "ĐẠT",
+      "ĐẠT",
+      "ĐẠT",
+      "ĐẠT",
+      "ĐẠT",
+    ]);
+    expect(avatarVerdict(lines)).toBe("đạt");
+    expect(line(lines, "Draw call thêm").measured).toBe(2);
+  });
+
+  it("bộ nhớ: trên 18 MB là LỆCH; dưới 6 MB vẫn ĐẠT nhưng ghi chú 'dưới ước tính'", () => {
+    const over = avatarBudgetLines({
+      avatar: win({ pages: 12 }),
+      drawCallsP95: 3,
+      ref: { drawCallsP95: 3 },
+      cpu: 4,
+    });
+    expect(line(over, "Bộ nhớ").verdict).toBe("LỆCH");
+    const under = avatarBudgetLines({
+      avatar: win({ pages: 1 }),
+      drawCallsP95: 3,
+      ref: { drawCallsP95: 3 },
+      cpu: 4,
+    });
+    expect(line(under, "Bộ nhớ").verdict).toBe("ĐẠT");
+    expect(line(under, "Bộ nhớ").note).toMatch(/dưới ước tính/);
+  });
+
+  it("ghép: khung lâu nhất > 4 ms (quy về CPU 4x) là LỆCH; ở CPU 6x CHUẨN HOÁ x 4/6 rồi mới so (không ĐẠT oan); đúng 4 ms vẫn ĐẠT", () => {
+    const at = (composeMaxMs: number, cpu: number) =>
+      line(avatarBudgetLines({ avatar: win({ composeMaxMs }), cpu }), "Ghép CPU");
+    expect(at(14.9, 4).verdict).toBe("LỆCH");
+    expect(at(AVATAR_BUDGET.composeMsPerFrame, 4).verdict).toBe("ĐẠT");
+    // 6x: 5,9 ms thô -> 3,93 ms ở 4x: ĐẠT; 6,1 ms thô -> 4,07 ms: LỆCH (số thô LỚN HƠN 4 ở cả hai, nên không thể so thẳng)
+    expect(at(5.9, 6).verdict).toBe("ĐẠT");
+    expect(at(6.1, 6).verdict).toBe("LỆCH");
+    expect(at(18.5, 6).measured).toBeCloseTo(12.33, 2);
+    expect(at(18.5, 6).note).toMatch(/quy về 4x/);
+  });
+
+  it("tải trang: hơn MỘT trang trong một khung là LỆCH; số trang vượt trần là LỆCH", () => {
+    expect(
+      line(avatarBudgetLines({ avatar: win({ uploadsMaxPerTick: 2 }), cpu: 4 }), "Trang tải")
+        .verdict,
+    ).toBe("LỆCH");
+    expect(
+      line(avatarBudgetLines({ avatar: win({ pages: 3, pageCap: 2 }), cpu: 4 }), "Số trang")
+        .verdict,
+    ).toBe("LỆCH");
+  });
+
+  it("draw call thêm: vượt số trang + 2 là LỆCH; thiếu kịch bản tham chiếu -> '?' (không ĐẠT oan)", () => {
+    expect(
+      line(
+        avatarBudgetLines({ avatar: win(), drawCallsP95: 9, ref: { drawCallsP95: 3 }, cpu: 4 }),
+        "Draw call thêm",
+      ).verdict,
+    ).toBe("LỆCH"); // thêm 6 > 2 + 2
+    expect(
+      line(
+        avatarBudgetLines({ avatar: win(), drawCallsP95: 4, ref: { drawCallsP95: 3 }, cpu: 4 }),
+        "Draw call thêm",
+      ).verdict,
+    ).toBe("ĐẠT");
+    const missing = line(
+      avatarBudgetLines({ avatar: win(), drawCallsP95: 4, cpu: 4 }),
+      "Draw call thêm",
+    );
+    expect(missing.verdict).toBe("?");
+    expect(missing.note).toMatch(/thiếu/);
+    expect(AVATAR_BUDGET.extraDrawCalls(3)).toBe(5);
+  });
+
+  it("JS p95 vượt ngân sách bậc là LỆCH; không có `avatar` thì không có dòng nào", () => {
+    expect(
+      line(avatarBudgetLines({ avatar: win(), cpu: 4, jsP95Ms: 12, jsBudgetMs: 9 }), "JS update")
+        .verdict,
+    ).toBe("LỆCH");
+    expect(avatarBudgetLines({ avatar: null, cpu: 4 })).toEqual([]);
+  });
+
+  it("avatarVerdict: một dòng LỆCH là 'không đạt'; dòng '?' không làm hỏng kết luận", () => {
+    expect(avatarVerdict([{ verdict: "ĐẠT" }, { verdict: "?" }])).toBe("đạt");
+    expect(avatarVerdict([{ verdict: "ĐẠT" }, { verdict: "LỆCH" }])).toBe("không đạt");
+    // không có số đo nào thì KHÔNG được ghi "đạt"
+    expect(avatarVerdict([])).toBe("không đo được");
+    expect(avatarVerdict([{ verdict: "?" }, { verdict: "?" }])).toBe("không đo được");
+  });
+});
+
+describe("avatarTableMd", () => {
+  it("một hàng mỗi kịch bản, có tiêu đề + dòng kẻ, ghi kết luận và draw call thêm; số thiếu thì '?'", () => {
+    const PAGE = 1008 * 512 * 4;
+    const avatar = summarizeAvatarWindow(
+      stats(),
+      stats({ pages: 2, pageCap: 2, uploads: 40 }),
+      10000,
+      PAGE,
+    );
+    const lines = avatarBudgetLines({
+      avatar,
+      drawCallsP95: 5,
+      ref: { drawCallsP95: 3 },
+      cpu: 4,
+      jsP95Ms: 6,
+      jsBudgetMs: 9,
+    });
+    const md = avatarTableMd([
+      {
+        id: "crowd-walk-low-4x",
+        tier: "LOW",
+        cpu: "4x",
+        avatar,
+        drawCallsP95: 5,
+        jsP95Ms: 6,
+        lines,
+      },
+      {
+        id: "crowd-walk-mid-4x",
+        tier: "MID",
+        cpu: "4x",
+        avatar: null,
+        drawCallsP95: null,
+        jsP95Ms: null,
+        lines: [],
+      },
+    ]).split("\n");
+    expect(md).toHaveLength(4);
+    expect(md[0]).toMatch(/^\| Kịch bản \|/);
+    expect(md[1]).toMatch(/^\|---/);
+    expect(md[2]).toContain("`crowd-walk-low-4x`");
+    expect(md[2]).toContain("(thêm 2)");
+    expect(md[2]).toContain("| đạt | - |");
+    expect(md[3]).toContain("?/?");
+    expect(md[3]).toContain("| không đo được | - |");
+  });
+
+  it("dòng LỆCH ghi RÕ từng dòng (số đo + trần) ở cột cuối, kết luận 'không đạt'", () => {
+    const lines = [
+      {
+        metric: "Ghép CPU, khung lâu nhất",
+        measured: 15.1,
+        limit: "<= 4",
+        verdict: "LỆCH",
+        note: "",
+      },
+      { metric: "Số trang", measured: 2, limit: "<= 2", verdict: "ĐẠT", note: "" },
+    ];
+    const md = avatarTableMd([
+      { id: "x", tier: "LOW", cpu: "4x", avatar: null, drawCallsP95: null, jsP95Ms: null, lines },
+    ]).split("\n");
+    expect(md[0]).toMatch(/Dòng LỆCH ngân sách mục 7 \|$/);
+    expect(md[2]).toMatch(/\| không đạt \| Ghép CPU, khung lâu nhất: 15\.1 \(<= 4\) \|$/);
+    expect(md[2]).not.toContain("Số trang:");
+  });
+});
+
+describe("avatarPackFile (máy chủ tạm phục vụ gói L0 cho perf:mobile / leak:test)", () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "tg-avpack-"));
+  const dir = path.join(base, "pack");
+  fs.mkdirSync(path.join(dir, "48x64"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "48x64", "anchors.json"), "{}");
+  fs.writeFileSync(path.join(base, "SECRET.txt"), "không được lộ"); // ngoài thư mục gói
+
+  it("địa chỉ trong gói và có thật -> đường dẫn tệp", () => {
+    expect(avatarPackFile(`${AVATAR_PACK_URL}48x64/anchors.json`, dir)).toBe(
+      path.join(dir, "48x64", "anchors.json"),
+    );
+  });
+
+  it("không thuộc gói / thư mục / không có / thoát bằng '..' (cả mã hoá %2e%2e và %2F) / %-mã hỏng / kiểu lạ -> null", () => {
+    for (const u of [
+      "/assets/atlas.png",
+      AVATAR_PACK_URL,
+      `${AVATAR_PACK_URL}48x64`,
+      `${AVATAR_PACK_URL}48x64/khong-co.png`,
+      `${AVATAR_PACK_URL}../SECRET.txt`,
+      `${AVATAR_PACK_URL}48x64/../../SECRET.txt`,
+      `${AVATAR_PACK_URL}%2e%2e/SECRET.txt`,
+      `${AVATAR_PACK_URL}..%2FSECRET.txt`,
+      `${AVATAR_PACK_URL}%E0%A4%A`,
+    ])
+      expect(avatarPackFile(u, dir), u).toBeNull();
+    for (const u of [undefined, null, 5, {}]) expect(avatarPackFile(u as never, dir)).toBeNull();
   });
 });
