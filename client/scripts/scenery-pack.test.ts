@@ -110,16 +110,32 @@ describe("tệp hỏng: trả null hoặc dữ liệu, KHÔNG BAO GIỜ ném l�
     ["một loại là null", { ...json("lac_ha"), kinds: [null] }],
     ["loại thiếu id", { ...json("lac_ha"), kinds: [{}] }],
     ["một khung là số", { ...json("lac_ha"), frames: { a: 3 } }],
+    [
+      "loại có frames là số (trải mảng sẽ ném lỗi)",
+      { ...json("lac_ha"), kinds: [{ id: "lac_ha.cay.a", frames: 7, grows: [] }] },
+    ],
+    [
+      "loại có grows là null",
+      { ...json("lac_ha"), kinds: [{ id: "lac_ha.cay.a", frames: [], grows: null }] },
+    ],
+    ["cụm là null", { ...json("lac_ha"), clusters: [null] }],
+    ["cụm có members là số", { ...json("lac_ha"), clusters: [{ id: "lac_ha.cum.a", members: 3 }] }],
+    ["lớp xa là null", { ...json("lac_ha"), far: [null] }],
+    ["hiệu ứng là null", { ...json("lac_ha"), fx: [null] }],
+    ["looks có tints là số", { ...json("lac_ha"), looks: { a: { scale: 1, tints: 5 } } }],
   ];
   it.each(bad)("%s -> null", (_n, raw) => {
     expect(sceneryFromPackJson(raw, "lac_ha")).toBeNull();
   });
 
   it("làm hỏng NGẪU NHIÊN (tất định) 400 lần: không ném lỗi, kết quả là null hoặc đối tượng", () => {
-    let seed = 12345;
+    // mulberry32: bit thấp cũng ngẫu nhiên (LCG `seed % n` với n nhỏ lặp chu kỳ ngắn: bản đầu không bao giờ chạm ca ném lỗi)
+    let a = 0x9e3779b9;
     const rnd = (n: number) => {
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      return seed % n;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return (((t ^ (t >>> 14)) >>> 0) % n) | 0;
     };
     const base = json("lac_ha");
     const junk: unknown[] = [null, 7, "x", [], {}, true, -1, 1e9];
