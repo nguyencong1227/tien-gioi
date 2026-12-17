@@ -459,6 +459,8 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
       composeMs: 0,
       composeMaxMs: 0,
       uploadsMaxPerTick: 0,
+      rowsHeld: 0,
+      holdTimeouts: 0,
     });
   });
 
@@ -612,6 +614,50 @@ describe("AvatarController: hàng ĐANG HIỆN không bị gỡ dưới chân c�
     expect(a.shown).toBeDefined(); // chưa quá hạn
     expect(ctl.bind(a, "A", "walk", "right", 10 + 2000)).toBeNull();
     expect(a.shown).toBeUndefined(); // quá hạn: thả hàng cũ, cảnh phải về bản dựng sẵn
+  });
+
+  it("`rowsHeld` đếm người đang giữ hàng cũ (hàng mới chưa sẵn sàng) và về 0 khi hàng mới được trả / quá `holdMs` / unbind; `holdTimeouts` đếm lần quá hạn (#2135 nit của A: ghi số hàng giữ)", () => {
+    const { ctl } = tight();
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    ctl.bind(a, "A", "walk", "down", 1);
+    ctl.bind(b, "B", "walk", "down", 2);
+    ctl.tick(2);
+    ctl.bind(b, "B", "walk", "down", 3);
+    expect(ctl.stats().rowsHeld).toBe(0); // chưa ai đổi hàng
+    ctl.bind(a, "A", "walk", "right", 10); // trang đầy: a giữ hàng cũ
+    expect(ctl.stats().rowsHeld).toBe(1);
+    ctl.bind(a, "A", "walk", "up", 20); // đổi tiếp (waitSince đặt lại) vẫn MỘT người giữ, không đếm đôi
+    expect(ctl.stats().rowsHeld).toBe(1);
+    expect(ctl.stats().holdTimeouts).toBe(0);
+    ctl.bind(a, "A", "walk", "up", 20 + 2000); // quá hạn: thả hàng giữ
+    expect(ctl.stats()).toMatchObject({ rowsHeld: 0, holdTimeouts: 1 });
+    const c = U();
+    ctl.bind(c, "C", "walk", "down", 3000);
+    ctl.bind(c, "C", "walk", "right", 3001);
+    expect(ctl.stats().rowsHeld).toBe(0); // c chưa từng được hàng nào hiện: không có gì để giữ
+    ctl.unbind(a);
+    ctl.unbind(b);
+    expect(ctl.stats().rowsHeld).toBe(0);
+  });
+
+  it("`rowsHeld` về 0 khi hàng mới sẵn sàng và unbind giữa lúc đang giữ cũng gỡ khỏi bộ đếm", () => {
+    const { ctl } = make({ pageCells: 18, lines: 1, maxPages: 1 });
+    const a = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    ctl.bind(a, "A", "walk", "down", 1);
+    expect(ctl.bind(a, "A", "walk", "right", 2)).toBeNull();
+    expect(ctl.stats().rowsHeld).toBe(1);
+    ctl.tick(2);
+    expect(ctl.bind(a, "A", "walk", "right", 3)).not.toBeNull();
+    expect(ctl.stats().rowsHeld).toBe(0);
+    ctl.bind(a, "A", "walk", "up", 4); // lại giữ
+    expect(ctl.stats().rowsHeld).toBe(1);
+    ctl.unbind(a);
+    expect(ctl.stats().rowsHeld).toBe(0);
   });
 
   it("unbind thả CẢ hàng đang hiện lẫn hàng đang chờ (không rò tham chiếu): sau đó hai hàng đó bị đẩy ra được", () => {

@@ -33,6 +33,7 @@ import {
   avatarTableMd,
   avatarVerdict,
   parseAvatarStats,
+  RENDERER_JS,
   summarizeAvatarWindow,
 } from "./avatar-perf.mjs";
 import {
@@ -699,6 +700,12 @@ try {
         )
       : null;
 
+    // Tên bộ dựng hình WebGL THẬT của trang (điều kiện của A: bảng ghi rõ GPU thật hay phần mềm), chỉ đọc cho kịch bản ngoại hình
+    const renderer = sc.avatar
+      ? ((await cdpSend("Runtime.evaluate", { expression: RENDERER_JS, returnByValue: true }))
+          ?.result?.result?.value ?? null)
+      : null;
+
     const memoryRes = await cdpSend("Runtime.evaluate", {
       expression: `performance?.memory ? performance.memory.usedJSHeapSize : 0`,
       returnByValue: true,
@@ -814,6 +821,7 @@ try {
         heapMb,
         // Ngoại hình theo lớp (null nếu kịch bản không đo): xem `summarizeAvatarWindow`
         avatar,
+        renderer,
         // Bot đi lại (null nếu kịch bản không điều khiển bot): xem `avatar-driver.mjs`
         driver,
         frames: snap.frames,
@@ -920,6 +928,7 @@ if (avatarItems.length > 0) {
       id: r.id,
       tier: r.tier.toUpperCase(),
       cpu: r.cpu,
+      renderer: r.renderer,
       avatar: r.avatar,
       drawCallsP95: r.drawCallsP95,
       jsP95Ms: r.updateP95Ms,

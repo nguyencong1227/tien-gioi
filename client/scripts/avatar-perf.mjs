@@ -41,6 +41,8 @@ export const AVATAR_STAT_KEYS = [
   "composeMs",
   "composeMaxMs",
   "uploadsMaxPerTick",
+  "rowsHeld",
+  "holdTimeouts",
 ];
 
 /** Đọc `JSON.stringify(controller.stats())` (không tin: rác / null thì `null`). */
@@ -87,7 +89,28 @@ export function summarizeAvatarWindow(start, end, windowMs, pageBytes) {
     // ĐỈNH một khung (từ lúc dựng): đối chiếu "ghép <= 4 ms / khung" và "tối đa MỘT trang tải / khung"
     composeMaxMs: Number(end.composeMaxMs.toFixed(2)),
     uploadsMaxPerTick: end.uploadsMaxPerTick,
+    // Hàng CŨ đang được giữ lúc hàng mới chưa sẵn sàng (#2135): số người giữ ở cuối cửa sổ, lần quá hạn phải thả trong cửa sổ và TỔNG từ lúc dựng
+    rowsHeld: end.rowsHeld,
+    holdTimeouts: diff("holdTimeouts"),
+    totalHoldTimeouts: end.holdTimeouts,
   };
+}
+
+/** Biểu thức đọc tên bộ dựng hình WebGL của trang (`WEBGL_debug_renderer_info`; không có thì `RENDERER`); `null` nếu cảnh chưa có WebGL. */
+export const RENDERER_JS = `(() => { const g = window.__scene && window.__scene.game && window.__scene.game.renderer && window.__scene.game.renderer.gl; if (!g) return null; const e = g.getExtension("WEBGL_debug_renderer_info"); return String(e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); })()`;
+
+/**
+ * Nhãn bộ dựng hình cho bảng (điều kiện của A: số đo ngoại hình phụ thuộc GPU, bảng phải ghi rõ): "phần mềm" nếu tên có SwiftShader / llvmpipe / software, còn lại là "GPU thật".
+ * Thiếu tên thì "không rõ". Đây là máy chủ đo, KHÔNG phải điện thoại: CPU giảm 4x / 6x chỉ mô phỏng phần JS.
+ */
+export function describeRenderer(raw) {
+  const s = typeof raw === "string" ? raw.replace(/\s+/g, " ").trim() : "";
+  if (!s) return "không rõ";
+  // chỉ giữ phần tên thiết bị trong chuỗi ANGLE ("ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 ..., OpenGL ...)")
+  const short = s.length > 80 ? `${s.slice(0, 77)}...` : s;
+  return /swiftshader|llvmpipe|software|softpipe/i.test(s)
+    ? `phần mềm: ${short}`
+    : `GPU thật: ${short}`;
 }
 
 /**
@@ -161,7 +184,7 @@ export function avatarVerdict(lines) {
   return lines.some((l) => l.verdict === "ĐẠT") ? "đạt" : "không đo được";
 }
 
-/** Bảng Markdown cho `docs/HIEU_NANG_DI_DONG.md`: mỗi kịch bản một hàng (`items`: `{ id, tier, cpu, avatar, drawCallsP95, jsP95Ms, lines }`). */
+/** Bảng Markdown cho `docs/HIEU_NANG_DI_DONG.md`: mỗi kịch bản một hàng (`items`: `{ id, tier, cpu, renderer, avatar, drawCallsP95, jsP95Ms, lines }`; `renderer` là chuỗi thô của trang, nhãn qua `describeRenderer`). */
 export function avatarTableMd(items) {
   const f = (v) => (v === null || v === undefined ? "?" : String(v));
   // Cột "LỆCH ngân sách": từng dòng LỆCH ghi số đo và trần (điều kiện của A: báo lệch TỪNG dòng, không chỉ một chữ "không đạt")
@@ -174,11 +197,11 @@ export function avatarTableMd(items) {
   const rows = items.map((r) => {
     const a = r.avatar;
     const draw = r.lines.find((l) => l.metric.startsWith("Draw call thêm"));
-    return `| \`${r.id}\` | ${r.tier} | ${r.cpu} | ${f(a?.rowsReady)} | ${f(a?.pages)}/${f(a?.pageCap)} (${f(a?.textureMb)} MB) | ${f(a?.totalUploads)} (đỉnh ${f(a?.uploadsMaxPerTick)}/khung) | ${f(a?.totalComposed)} hàng, ${f(a?.totalComposeMs)} ms (đỉnh ${f(a?.composeMaxMs)} ms/khung) | ${f(a?.totalEvicted)} | ${f(r.drawCallsP95)} (thêm ${f(draw?.measured)}) | ${f(r.jsP95Ms)} | ${avatarVerdict(r.lines)} | ${lech(r.lines)} |`;
+    return `| \`${r.id}\` | ${r.tier} | ${r.cpu} | ${describeRenderer(r.renderer)} | ${f(a?.rowsReady)} (giữ ${f(a?.rowsHeld)}, quá hạn ${f(a?.totalHoldTimeouts)}) | ${f(a?.pages)}/${f(a?.pageCap)} (${f(a?.textureMb)} MB) | ${f(a?.totalUploads)} (đỉnh ${f(a?.uploadsMaxPerTick)}/khung) | ${f(a?.totalComposed)} hàng, ${f(a?.totalComposeMs)} ms (đỉnh ${f(a?.composeMaxMs)} ms/khung) | ${f(a?.totalEvicted)} | ${f(r.drawCallsP95)} (thêm ${f(draw?.measured)}) | ${f(r.jsP95Ms)} | ${avatarVerdict(r.lines)} | ${lech(r.lines)} |`;
   });
   return [
-    "| Kịch bản | Bậc | CPU | Hàng sẵn | Trang / trần (bộ nhớ) | Tải trang (tổng) | Ghép (tổng) | Hàng bị gỡ | Draw call p95 | JS p95 (ms) | Kết luận (tín hiệu sớm) | Dòng LỆCH ngân sách mục 7 |",
-    "|---|---|---|---:|---|---|---|---:|---|---:|---|---|",
+    "| Kịch bản | Bậc | CPU | Bộ dựng hình | Hàng sẵn (giữ cũ, quá hạn) | Trang / trần (bộ nhớ) | Tải trang (tổng) | Ghép (tổng) | Hàng bị gỡ | Draw call p95 | JS p95 (ms) | Kết luận (tín hiệu sớm) | Dòng LỆCH ngân sách mục 7 |",
+    "|---|---|---|---|---|---|---|---|---:|---|---:|---|---|",
     ...rows,
   ].join("\n");
 }
