@@ -575,13 +575,13 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
     const users = keys.map(() => U());
     users.forEach((u, k) => ctl.bind(u, keys[k]!, "walk", "down", k));
     for (let f = 0; f < 20; f++) {
-      cost = f === 18 ? 50 : 1; // một khung ngoại lai (spent 100) ĐÚNG ở vị trí hạng-19 chưa sắp xếp, 19 khung còn lại spent 2
+      cost = f === 18 ? 50 : 1; // một khung ngoại lai (spent 150) ĐÚNG ở vị trí hạng-19 chưa sắp xếp, 19 khung còn lại spent 3
       ctl.tick(f * 400);
     }
     const s = ctl.stats();
     expect(s.composed).toBe(20);
-    expect(s.composeMaxMs).toBe(100);
-    expect(s.composeP95Ms).toBe(2); // hạng 19 / 20: ngoại lai (hạng 20) không vào p95
+    expect(s.composeMaxMs).toBe(150);
+    expect(s.composeP95Ms).toBe(3); // hạng 19 / 20: ngoại lai (hạng 20) không vào p95
   });
 
   it("`composeP95Ms` chỉ nhớ 256 khung ghép gần nhất (vòng đệm): khung ngoại lai cũ rơi khỏi cửa sổ thì p95 hạ về mức thường", () => {
@@ -599,13 +599,13 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
     const users = keys.map(() => U());
     users.forEach((u, k) => ctl.bind(u, keys[k]!, "walk", "down", k));
     for (let f = 0; f < 300; f++) {
-      cost = f < 20 ? 50 : 1; // 20 khung chậm đầu tiên (spent 100)
+      cost = f < 20 ? 50 : 1; // 20 khung chậm đầu tiên (spent 150)
       ctl.tick(f * 400);
     }
     expect(ctl.stats().composed).toBe(300);
-    // còn 256 khung gần nhất = khung 44..299, tất cả spent 2
-    expect(ctl.stats().composeP95Ms).toBe(2);
-    expect(ctl.stats().composeMaxMs).toBe(100); // MAX nhớ từ lúc dựng
+    // còn 256 khung gần nhất = khung 44..299, tất cả spent 3
+    expect(ctl.stats().composeP95Ms).toBe(3);
+    expect(ctl.stats().composeMaxMs).toBe(150); // MAX nhớ từ lúc dựng
   });
 });
 

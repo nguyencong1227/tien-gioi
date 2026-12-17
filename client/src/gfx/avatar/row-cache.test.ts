@@ -311,6 +311,57 @@ describe("AvatarRowCache: ưu tiên và ngân sách", () => {
   });
 });
 
+describe("AvatarRowCache: ngân sách DỰ ĐOÁN chi phí hàng kế (#2136)", () => {
+  /** Đồng hồ giả: mỗi lần đọc tiến `step` ms; mỗi hàng ghép tốn đúng MỘT lần đọc (bước 1) nên chi phí một hàng = step. */
+  const frames = (h: ReturnType<typeof harness>, budgetMs: number, n: number, maxRows = 100) => {
+    const out: number[] = [];
+    for (let f = 0; f < n; f++) out.push(h.tick(f * 1000, budgetMs, maxRows).composed.length);
+    return out;
+  };
+
+  it("hàng kế chỉ được ghép nếu còn LỌT ngân sách: chi phí một hàng 1 ms, ngân sách 3 ms -> 2 hàng mỗi khung (kiểu cũ 'hết hạn mới dừng' ghép 3 và vượt)", () => {
+    const h = harness();
+    h.clock.step = 1;
+    for (const k of ["A", "B", "C", "D"]) h.cache.want(want(k), 0);
+    const first = h.tick(0, 3);
+    expect(first.composed).toHaveLength(2);
+    expect(h.cache.rowCost).toBeCloseTo(1, 5);
+    expect(h.tick(1000, 3).composed).toHaveLength(2);
+  });
+
+  it("chưa có mẫu thì hành xử như cũ (ghép được ít nhất MỘT hàng, không bỏ đói); hàng đắt hơn cả ngân sách vẫn ghép mỗi khung đúng một hàng", () => {
+    const h = harness();
+    h.clock.step = 50; // một hàng tốn 50 ms, ngân sách 4 ms
+    for (const k of ["A", "B", "C"]) h.cache.want(want(k), 0);
+    expect(frames(h, 4, 3)).toEqual([1, 1, 1]);
+  });
+
+  it("mẫu ngoại lai bị KẸP ở ngân sách: một hàng 100 ms (tạo trang mới) không làm ước lượng vọt lên 100 và kéo nhiều khung sau xuống một hàng mỗi khung", () => {
+    const keys = Array.from({ length: 40 }, (_, i) => `K${i}`);
+    const h = harness({ pageW: 40 * CELL.w, pageH: 6 * CELL.h, maxPages: 2 });
+    for (const k of keys) {
+      h.ready.add(k);
+      h.cache.want(want(k), 0);
+    }
+    h.clock.step = 100; // hàng đầu: ngoại lai
+    h.tick(0, 4, 1);
+    expect(h.cache.rowCost).toBeLessThanOrEqual(4); // kẹp (không phải 100)
+    h.clock.step = 0.1; // hàng thường rẻ
+    const per = frames(h, 4, 12);
+    // ước lượng phân rã nhanh nên chẳng mấy chốc lại ghép nhiều hàng mỗi khung (ước lượng 100 không kẹp thì phải ~20 khung)
+    expect(Math.max(...per)).toBeGreaterThanOrEqual(3);
+    expect(per.findIndex((n) => n >= 3)).toBeLessThan(10);
+  });
+
+  it("hàng ghép không thành (lớp chưa tải) KHÔNG tính vào ước lượng chi phí", () => {
+    const h = harness();
+    h.clock.step = 1;
+    h.cache.want(want("ZZ"), 0); // không có trong `ready`: assets() trả null
+    h.tick(0, 4);
+    expect(h.cache.rowCost).toBe(0);
+  });
+});
+
 describe("AvatarRowCache: hết chỗ, đẩy hàng, thu hồi", () => {
   /** Trang chỉ vừa 6 ô (một dòng) và một trang: một hàng walk lấp đầy trang. */
   const tiny = () => harness({ pageW: 6 * CELL.w, pageH: CELL.h, maxPages: 1 });
