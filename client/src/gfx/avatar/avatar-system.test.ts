@@ -12,6 +12,7 @@ import {
   AvatarSystem,
   type AvatarPlayerView,
 } from "./avatar-system";
+import { readPerfExtras } from "../perf-overlay";
 import { AvatarLayerStore } from "./layer-store";
 import { AVATAR_ART_L0 } from "./look-assets";
 import type { PageTexture } from "./row-surface";
@@ -255,5 +256,27 @@ describe("AvatarSystem", () => {
     expect(pages.size).toBeGreaterThan(0);
     sys.destroy();
     expect(pages.size).toBe(0);
+  });
+
+  it("lớp phủ ?perf=1: dòng `av` đăng ký lúc dựng, đọc số đo của controller, gỡ khi destroy (dựng lại cảnh không để dòng cũ)", async () => {
+    const { sys } = make("low");
+    const line = () => readPerfExtras().find(([k]) => k === "av")?.[1];
+    expect(line()).toBe("hàng 0 chờ 0 trang 0/2 tải 0 ghép 0 (0 ms)");
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    await flush();
+    sys.frame(user, key, "idle", "down", false, 0);
+    expect(line()).toMatch(/^hàng 0 chờ 1 trang 0\/2 tải 0 ghép 0 /); // đã xin, chưa ghép
+    ticks(sys, 0);
+    expect(line()).toMatch(/^hàng 1 chờ 0 trang 1\/2 tải 1 ghép 1 \(/);
+    sys.destroy();
+    expect(line()).toBeUndefined();
+    // dựng hệ mới: dòng mới, số đếm mới; hệ cũ đã destroy KHÔNG gỡ nhầm dòng của hệ mới
+    const second = make("low");
+    expect(line()).toBe("hàng 0 chờ 0 trang 0/2 tải 0 ghép 0 (0 ms)");
+    sys.destroy();
+    expect(line()).toBeDefined();
+    second.sys.destroy();
+    expect(line()).toBeUndefined();
   });
 });

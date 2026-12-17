@@ -9,6 +9,7 @@ import {
   type Gender,
 } from "@tien-gioi/shared";
 import type { Tier } from "../quality";
+import { registerPerfStat } from "../perf-overlay";
 import type { PlayerAnimState } from "../anim/player-anim";
 import { avatarOffsets, type AvatarOffsets } from "./avatar-offsets";
 import { avatarStateFor, avatarStep, type AvatarStep } from "./avatar-state";
@@ -80,6 +81,7 @@ export class AvatarSystem {
   readonly controller: AvatarController;
   private readonly states: ReadonlySet<AvatarState>;
   private cachedOffsets: AvatarOffsets | null = null;
+  private unregisterPerf: (() => void) | null = null;
 
   constructor(o: AvatarSystemOptions) {
     const manifest = o.manifest ?? AVATAR_ART_L0;
@@ -104,6 +106,11 @@ export class AvatarSystem {
       budgetMs: b.budgetMs,
       maxRows: b.maxRows,
       minUploadGapMs: b.uploadGapMs,
+    });
+    // Lớp phủ `?perf=1` (và `perf:mobile` đọc `controller.stats()`): một dòng "av" cho cả hệ (#2004 L7). Đăng ký theo tên: dựng lại cảnh thì dòng mới đè dòng cũ, `destroy` gỡ.
+    this.unregisterPerf = registerPerfStat("av", () => {
+      const s = this.controller.stats();
+      return `hàng ${s.rowsReady} chờ ${s.rowsWaiting + s.rowsPending} trang ${s.pages}/${s.pageCap} tải ${s.uploads} ghép ${s.composed} (${Math.round(s.composeMs)} ms)`;
     });
   }
 
@@ -155,6 +162,8 @@ export class AvatarSystem {
   }
 
   destroy(): void {
+    this.unregisterPerf?.();
+    this.unregisterPerf = null;
     this.controller.destroy();
   }
 }

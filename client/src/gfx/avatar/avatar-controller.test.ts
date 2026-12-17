@@ -443,3 +443,89 @@ describe("AvatarController: giãn cách giữa hai lần tải trang (minUploadG
     expect(ctl.bind(ua, "A", "walk", "down", 3)).not.toBeNull();
   });
 });
+
+describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1 (#2004 L7)", () => {
+  it("ban đầu mọi số bằng 0, trần trang = maxPages truyền vào", () => {
+    const { ctl } = make({ maxPages: 3 });
+    expect(ctl.stats()).toEqual({
+      rowsReady: 0,
+      rowsWaiting: 0,
+      rowsPending: 0,
+      pages: 0,
+      pageCap: 3,
+      composed: 0,
+      uploads: 0,
+      evicted: 0,
+      composeMs: 0,
+    });
+  });
+
+  it("bind xin hàng -> `rowsPending`; tick ghép + tải trang -> `composed`, `uploads`, `rowsReady`, `pages`; khung không có trang bẩn KHÔNG tăng `uploads`", () => {
+    const { ctl } = make();
+    const u = U();
+    ctl.bind(u, "A", "walk", "down", 0);
+    expect(ctl.stats()).toMatchObject({ rowsPending: 1, composed: 0, uploads: 0, rowsReady: 0 });
+    ctl.tick(0);
+    expect(ctl.stats()).toMatchObject({
+      rowsPending: 0,
+      rowsWaiting: 0,
+      rowsReady: 1,
+      pages: 1,
+      composed: 1,
+      uploads: 1,
+    });
+    ctl.tick(50);
+    ctl.tick(100);
+    expect(ctl.stats().uploads).toBe(1); // không có hàng mới: không trang nào bẩn
+    expect(ctl.stats().composed).toBe(1);
+  });
+
+  it("MỖI lần tải trang tính một: hai hàng ghép ở HAI khung cách nhau -> uploads = 2, composed = 2", () => {
+    const { ctl } = make();
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    ctl.bind(b, "B", "walk", "down", 10);
+    ctl.tick(10);
+    expect(ctl.stats()).toMatchObject({ composed: 2, uploads: 2, rowsReady: 2 });
+  });
+
+  it("hàng bị đẩy ra vì hết chỗ -> `evicted` tăng, `rowsReady` giảm", () => {
+    const { ctl } = make({ pageCells: 6, lines: 1, maxPages: 1 });
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    ctl.unbind(a);
+    ctl.bind(b, "B", "walk", "down", 2);
+    ctl.tick(2 + 300);
+    expect(ctl.stats().evicted).toBe(1);
+    expect(ctl.stats().rowsReady).toBe(1); // chỉ còn B
+  });
+
+  it("`composeMs` cộng thời gian ghép theo đồng hồ tiêm vào (đồng hồ đứng yên -> 0; mỗi lần đọc nhích -> > 0 và chỉ tăng)", () => {
+    const still = make({ clock: () => 5 });
+    still.ctl.bind(U(), "A", "walk", "down", 0);
+    still.ctl.tick(0);
+    expect(still.ctl.stats().composeMs).toBe(0);
+    let t = 0;
+    const moving = make({ clock: () => (t += 2) });
+    moving.ctl.bind(U(), "A", "walk", "down", 0);
+    moving.ctl.tick(0);
+    const first = moving.ctl.stats().composeMs;
+    expect(first).toBeGreaterThan(0);
+    moving.ctl.tick(50);
+    expect(moving.ctl.stats().composeMs).toBeGreaterThanOrEqual(first);
+  });
+
+  it("stats() không đổi hành vi: gọi nhiều lần giữa các khung vẫn cho cùng kết quả bind / tick", () => {
+    const { ctl } = make();
+    const u = U();
+    ctl.bind(u, "A", "walk", "down", 0);
+    ctl.stats();
+    ctl.tick(0);
+    ctl.stats();
+    expect(ctl.bind(u, "A", "walk", "down", 1)).not.toBeNull();
+  });
+});
