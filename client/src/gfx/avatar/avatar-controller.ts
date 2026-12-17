@@ -65,6 +65,29 @@ export interface AvatarAnim {
   flip: boolean;
 }
 
+/**
+ * Số đo để `perf:mobile` / lớp phủ `?perf=1` (#2004 L7). Các số có chữ "tổng" CỘNG DỒN từ lúc dựng bộ điều khiển (lấy hai lần rồi trừ để ra số trong một cửa sổ đo).
+ */
+export interface AvatarStats {
+  /** Hàng đã ghép VÀ đã tải lên GPU (trả được cho cảnh). */
+  rowsReady: number;
+  /** Hàng đã ghép nhưng trang chưa tải lên. */
+  rowsWaiting: number;
+  /** Hàng chờ ghép. */
+  rowsPending: number;
+  /** Số trang đang giữ / trần theo bậc chất lượng. */
+  pages: number;
+  pageCap: number;
+  /** TỔNG hàng đã ghép. */
+  composed: number;
+  /** TỔNG lần tải một trang lên GPU (`texture.refresh()`: Phaser 3.90 tải lại CẢ trang, ~2 MB). */
+  uploads: number;
+  /** TỔNG hàng bị gỡ khỏi trang (hết chỗ / quá hạn / reset). */
+  evicted: number;
+  /** TỔNG thời gian ghép ở CPU (ms, đồng hồ `clock`). */
+  composeMs: number;
+}
+
 export class AvatarController {
   readonly cache: AvatarRowCache;
   readonly surface: AvatarRowSurface;
@@ -77,6 +100,11 @@ export class AvatarController {
   private lastTrim = 0;
   /** Lần tải trang gần nhất (đồng hồ cảnh); `-Infinity` = chưa tải lần nào. */
   private lastUpload = Number.NEGATIVE_INFINITY;
+  // Bộ đếm cộng dồn cho `stats()` (đo hiệu năng; không ảnh hưởng hành vi)
+  private composedTotal = 0;
+  private uploadsTotal = 0;
+  private evictedTotal = 0;
+  private composeMsTotal = 0;
 
   constructor(private readonly o: AvatarControllerOptions) {
     this.atlas = new RowAtlas({
@@ -153,11 +181,15 @@ export class AvatarController {
 
   /** Gọi MỖI KHUNG: ghép các hàng chờ trong ngân sách, đăng ký hoạt ảnh của hàng mới, tải tối đa N trang lên GPU, định kỳ gỡ hàng cũ. */
   tick(now: number): void {
+    const clock = this.o.clock ?? (() => performance.now());
+    const t0 = clock();
     const r = this.cache.tick(now, {
       budgetMs: this.o.budgetMs,
       maxRows: this.o.maxRows,
       clock: this.o.clock,
     });
+    this.composeMsTotal += clock() - t0;
+    this.composedTotal += r.composed.length;
     for (const key of r.composed) {
       this.makeAnim(key);
       this.waiting.add(key);
@@ -165,6 +197,7 @@ export class AvatarController {
     if (now - this.lastUpload >= (this.o.minUploadGapMs ?? 0)) {
       const uploaded = this.surface.flush(this.o.maxUploadsPerFrame ?? 1);
       if (uploaded.length > 0) this.lastUpload = now; // chỉ tính lần có tải thật: khung không có trang bẩn không làm trễ lần sau
+      this.uploadsTotal += uploaded.length;
       for (const page of uploaded) {
         for (const key of [...this.waiting])
           if (this.surface.pageOf(key) === page) {
@@ -179,6 +212,21 @@ export class AvatarController {
       const t = this.cache.trim(now, this.o.idleMs ?? 30_000);
       this.surface.dropPages(t.droppedPages);
     }
+  }
+
+  /** Số đo hiện tại (xem `AvatarStats`): rẻ, không cấp phát gì ngoài một đối tượng nhỏ; gọi từ lớp phủ `?perf=1` và từ `perf:mobile`. */
+  stats(): AvatarStats {
+    return {
+      rowsReady: this.visible.size,
+      rowsWaiting: this.waiting.size,
+      rowsPending: this.cache.pending,
+      pages: this.atlas.pageCount,
+      pageCap: this.o.maxPages,
+      composed: this.composedTotal,
+      uploads: this.uploadsTotal,
+      evicted: this.evictedTotal,
+      composeMs: this.composeMsTotal,
+    };
   }
 
   /** Mất ngữ cảnh GPU / đổi bản đồ: ghép lại mọi hàng đang cần. */
@@ -219,6 +267,7 @@ export class AvatarController {
 
   /** Hàng bị gỡ khỏi trang (hết chỗ / quá hạn / `reset`): gỡ khung + hoạt ảnh, không còn trả cho cảnh. */
   private dropRow(rowKey: string): void {
+    this.evictedTotal++;
     this.visible.delete(rowKey);
     this.waiting.delete(rowKey);
     const animKey = this.animKeyOf(rowKey);

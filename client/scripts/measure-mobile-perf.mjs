@@ -13,6 +13,8 @@
  *   npm run perf:mobile
  *   node client/scripts/measure-mobile-perf.mjs [--quick] [--tier low|mid|high] [--cpu 1|4|6] [--only id1,id2]
  *   TG_PERF_EXTRA=fx=goc node client/scripts/measure-mobile-perf.mjs --only combat-low-4x   (nối tham số URL vào mọi kịch bản: đo A / B)
+ *   node client/scripts/measure-mobile-perf.mjs --avatar [--cpu 4|6] [--tier low|mid|high]   (ngoại hình theo lớp, #2004 L7: Trấn đông 50 người, 50 ngoại hình khác nhau; kịch bản `optIn` KHÔNG chạy mặc định;
+ *     máy chủ tạm phục vụ gói hình L0 từ docs/art/ngoai-hinh/l0 ở /assets/avatar/; in số hàng / trang / lần tải trang lên GPU / thời gian ghép CPU; thoát mã 1 nếu hệ ngoại hình không dựng hoặc không hàng nào sẵn sàng)
  */
 
 import http from "node:http";
@@ -24,6 +26,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { parseOverlayCounts } from "./perf-gate.mjs";
+import { parseAvatarStats, summarizeAvatarWindow } from "./avatar-perf.mjs";
 import { DRAW_COUNTER_SOURCE, parseDrawCounterSnapshot } from "./draw-counter.mjs";
 import { FX_DRIVER_SOURCE, parseFxDriverReport } from "./fx-driver.mjs";
 import { freePort } from "./free-port.mjs";
@@ -37,6 +40,12 @@ const DIST = path.join(REPO, "client/dist");
 const DOC_PATH = path.join(REPO, "docs/HIEU_NANG_DI_DONG.md");
 const BUDGET_PATH = path.join(REPO, "client/perf-budget.json");
 const RESULTS_JSON_PATH = path.join(REPO, "docs/perf-mobile-results.json");
+// Gói hình ngoại hình theo lớp L0 (mục 81) CHƯA nằm trong `client/dist` (chờ người dùng chốt cỡ khung): kịch bản `?avatar=lop` cần nó, nên phục vụ thẳng từ `docs/art` ở `/assets/avatar/`
+// (cùng cách `server/scripts/e2e-ngoai-hinh-lop.ts`; KHÔNG ghi gì vào kho)
+const AVATAR_PACK_URL = "/assets/avatar/";
+const AVATAR_PACK_DIR = path.join(REPO, "docs/art/ngoai-hinh/l0");
+// Trang atlas ngoại hình: 21 x 8 ô 48x64 = 1008 x 512 px RGBA (`AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` ở `gfx/avatar/avatar-system.ts`)
+const AVATAR_PAGE_BYTES = 1008 * 512 * 4;
 
 const MIMES = {
   ".html": "text/html; charset=utf-8",
@@ -81,6 +90,23 @@ if (fs.existsSync(BUDGET_PATH)) {
 // 1. Static web server phục vụ client/dist
 const server = http.createServer((req, res) => {
   const urlPath = req.url.split("?")[0];
+  if (urlPath.startsWith(AVATAR_PACK_URL)) {
+    const rel = path.normalize(decodeURIComponent(urlPath.slice(AVATAR_PACK_URL.length)));
+    const file = path.join(AVATAR_PACK_DIR, rel);
+    // chặn thoát khỏi thư mục gói (`..`) và thư mục / tệp không có
+    if (
+      !file.startsWith(AVATAR_PACK_DIR + path.sep) ||
+      !fs.existsSync(file) ||
+      fs.statSync(file).isDirectory()
+    ) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    res.writeHead(200, { "Content-Type": MIMES[path.extname(file)] || "application/octet-stream" });
+    res.end(fs.readFileSync(file));
+    return;
+  }
   let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
   if (!fs.existsSync(filePath)) {
     filePath = path.join(DIST, "index.html");
@@ -175,6 +201,24 @@ export const ALL_SCENARIOS = [
     tier: "low",
     cpuRate: 6,
   },
+  // Ngoại hình theo lớp (#2004 L7, `docs/THIET_KE_NGOAI_HINH.md` mục 7): trấn đông 50 người, MỖI người một ngoại hình khác nhau (`looks=many`, `client/src/mock-looks.ts`) với cờ `?avatar=lop` BẬT.
+  // `optIn`: KHÔNG chạy mặc định (cổng `perf-gate` / nightly chưa có ngân sách riêng cho chúng): chạy bằng `--avatar` hoặc `--only <id>`. `avatar: true`: lấy thêm số đo hệ ngoại hình.
+  ...[
+    ["low", 4],
+    ["mid", 4],
+    ["high", 4],
+    ["low", 6],
+    ["mid", 6],
+    ["high", 6],
+  ].map(([tier, cpuRate]) => ({
+    id: `crowd-looks-${tier}-${cpuRate}x`,
+    name: "Trấn đông (50 bot, 50 ngoại hình khác nhau)",
+    query: "crowd=50&looks=many&avatar=lop&debug=1&perf=1",
+    tier,
+    cpuRate,
+    optIn: true,
+    avatar: true,
+  })),
   // Chế độ combat (chiến đấu có hiệu ứng fx)
   // `fx`: kế hoạch bắn hiệu ứng THẬT trong cửa sổ lấy mẫu (fx-driver.mjs, #400): mock không tự phát hạt / chữ bay đúng lúc lấy mẫu
   {
@@ -372,8 +416,13 @@ export const ALL_SCENARIOS = [
   },
 ];
 
-// Lọc kịch bản theo cờ
-let scenariosToRun = ALL_SCENARIOS;
+// Lọc kịch bản theo cờ. Kịch bản `optIn` (ngoại hình theo lớp) chỉ chạy khi gọi `--avatar` (CHỈ nhóm đó) hoặc `--only <id>`.
+const wantAvatar = args.includes("--avatar");
+let scenariosToRun = wantAvatar
+  ? ALL_SCENARIOS.filter((s) => s.optIn)
+  : filterOnly
+    ? ALL_SCENARIOS
+    : ALL_SCENARIOS.filter((s) => !s.optIn);
 if (isQuick) {
   // Chế độ nhanh: chỉ đo 3 ca tiêu biểu của Trấn đông 50 bot ở CPU 4x cho 3 bậc
   scenariosToRun = ALL_SCENARIOS.filter((s) =>
@@ -541,6 +590,14 @@ try {
     await cdpSend("Runtime.evaluate", {
       expression: `window.__tgPerf.reset(); window.__tgDraw && window.__tgDraw.reset()`,
     });
+    // Số đo hệ ngoại hình (cộng dồn từ lúc dựng cảnh) ở ĐẦU cửa sổ lấy mẫu: lấy hiệu với số ở cuối ra số trong cửa sổ
+    const AVATAR_STATS_JS = `JSON.stringify(window.__scene && window.__scene.avatar ? window.__scene.avatar.controller.stats() : null)`;
+    const avatarStart = sc.avatar
+      ? parseAvatarStats(
+          (await cdpSend("Runtime.evaluate", { expression: AVATAR_STATS_JS, returnByValue: true }))
+            ?.result?.result?.value,
+        )
+      : null;
     // Bắn hiệu ứng THẬT trong cả cửa sổ lấy mẫu (fx-driver.mjs): mock không tự phát hạt / chữ bay đúng lúc lấy mẫu
     let fxStart = null;
     if (sc.fx) {
@@ -582,6 +639,12 @@ try {
       expression: `JSON.stringify(window.__tgDraw ? window.__tgDraw.snapshot() : null)`,
       returnByValue: true,
     });
+    const avatarEnd = sc.avatar
+      ? parseAvatarStats(
+          (await cdpSend("Runtime.evaluate", { expression: AVATAR_STATS_JS, returnByValue: true }))
+            ?.result?.result?.value,
+        )
+      : null;
 
     const memoryRes = await cdpSend("Runtime.evaluate", {
       expression: `performance?.memory ? performance.memory.usedJSHeapSize : 0`,
@@ -619,6 +682,18 @@ try {
         console.error(
           "  ✗ Không đếm được draw call (WebGL không vẽ khung nào / bộ đếm không bắt được): perf-gate sẽ ĐỎ 'thiếu số đo'.",
         );
+      }
+
+      // Ngoại hình theo lớp: số trong cửa sổ + trạng thái cuối. Hệ không dựng (cờ không bật) hoặc KHÔNG hàng nào sẵn sàng (gói hình không tải được) thì phép đo vô nghĩa: báo lỗi
+      // và đếm vào `loadFailures` để thoát mã 1 (không xanh giả).
+      const avatar = sc.avatar
+        ? summarizeAvatarWindow(avatarStart, avatarEnd, sampleDurationMs, AVATAR_PAGE_BYTES)
+        : null;
+      if (sc.avatar && (!avatar || avatar.rowsReady === 0)) {
+        console.error(
+          `  ✗ Hệ ngoại hình ${avatar ? "không có hàng nào sẵn sàng (gói hình /assets/avatar/ không tải được?)" : "không dựng (cờ ?avatar=lop không bật?)"}: số đo vô nghĩa.`,
+        );
+        loadFailures++;
       }
 
       const fxReport = sc.fx ? parseFxDriverReport(fxRes?.result?.result?.value) : null;
@@ -660,6 +735,8 @@ try {
         emitters,
         emitterLimit,
         heapMb,
+        // Ngoại hình theo lớp (null nếu kịch bản không đo): xem `summarizeAvatarWindow`
+        avatar,
         frames: snap.frames,
         overlayExcerpt: overlayText.split("\n").slice(0, 3).join(" | "),
       };
@@ -669,6 +746,12 @@ try {
         const t = budget?.runtime?.tiers?.[sc.tier];
         console.log(
           `  - Hiệu ứng bắn thật ("${sc.fx}"): phát ${resItem.fxPlayed ?? "?"} (ngân sách bỏ ${resItem.fxDropped ?? "?"}), ĐỈNH hạt ${resItem.particlesPeak ?? "?"} (trần ${t?.peakParticles ?? "?"}) | emitter ${resItem.emittersPeak ?? "?"} (trần ${t?.emitterBudget ?? "?"}) | chữ bay ${resItem.floatsPeak ?? "?"} (trần ${t?.damageNumbers ?? "?"})`,
+        );
+      }
+
+      if (avatar) {
+        console.log(
+          `  - Ngoại hình: hàng sẵn ${avatar.rowsReady}, chờ ${avatar.rowsWaiting + avatar.rowsPending}, trang ${avatar.pages}/${avatar.pageCap} (~${avatar.textureMb} MB) | trong cửa sổ: tải trang ${avatar.uploads} (${avatar.uploadsPerSec}/s), ghép ${avatar.composed} hàng (${avatar.composeMs} ms CPU), gỡ ${avatar.evicted} | TỔNG từ lúc dựng: tải ${avatar.totalUploads}, ghép ${avatar.totalComposed} (${avatar.totalComposeMs} ms CPU), gỡ ${avatar.totalEvicted}`,
         );
       }
 
@@ -722,7 +805,9 @@ console.table(
   })),
 );
 
-const isFiltered = isQuick || Boolean(filterTier) || Boolean(filterCpu) || Boolean(filterOnly);
+// `--avatar` cũng là chạy MỘT PHẦN (chỉ nhóm ngoại hình): không được ghi đè bảng docs bằng sáu dòng đó, trừ khi có `--write`
+const isFiltered =
+  isQuick || wantAvatar || Boolean(filterTier) || Boolean(filterCpu) || Boolean(filterOnly);
 const shouldWriteDocs = !isFiltered || forceWrite;
 
 if (shouldWriteDocs) {
