@@ -304,7 +304,30 @@ TG_PERF_EXTRA="map=kiem_trach&weather=1&fog=1&water=1&visual=<0|1>" \
 
 Đường CŨ (`?debug=1`), `kiem_trach`, 50 bot: JS p95 4,4 / 5,0 / 4,4 ms, draw call 6 / 8 / 8 (Thấp / Vừa / Cao); `crowd=20`: `han_van` 3,5 / 4,3 / 3,9 ms, `kiem_trach` Cao 5,6, `ho_lam_hai` Cao 5,3. Cao hơn số B ở 7.1 vì đo lúc máy chung tải nặng; draw call trùng khớp. Đếm ô cây của C trùng bảng 1.2 (2325 / 2171 / 2167).
 
+### 7.2b Cặp nền / ứng viên bằng harness (A, #2156, 18/12/2026)
+
+Lệnh: `taskset -c 4,6 node client/scripts/measure-mobile-perf.mjs --scenery-pairs --repeat 3 --write --strict-js` (CPU 4x, 50 bot, sương / thời tiết / nước; nền = `visual=1`, ứng viên = `visual=1&scenery=1`; hình TẠM của L2, cây thay 1:1), Chrome 159 + GPU thật. Mọi lượt `ready` (ứng viên `scenery.state = done`, cây cũ huỷ hết). Trung vị ba lượt, xen kẽ nền / ứng viên.
+
+**(a) Máy rảnh (tải 1 phút 2,5-3,5), `--strict-js`: cả sáu cặp ĐẠT trần chênh lệch của bảng 6.2.**
+
+| Bản đồ | Bậc | Draw call p95 nền -> ứng viên | Heap giữ sau GC (MB) nền -> ứng viên | JS p95 (ms), ba lượt nền và ba lượt ứng viên | Hiệu JS / draw / heap (trần) |
+|---|---|---|---|---|---|
+| `kiem_trach` (catalog tạm) | Thấp | 6 -> 6 | 35,9 -> 36,3 | 1,5 / 1,0 / 0,8 và 1,4 / 1,0 / 1,0 | 0 ms / 0 / +0,4 MB (+0,5 / +1 / +3) |
+| `kiem_trach` | Vừa | 8 -> 8 | 37,2 -> 37,4 | 1,7 / 1,8 / 1,1 và 1,5 / 1,1 / 1,1 | -0,6 ms / 0 / +0,2 MB (+0,7 / +1 / +4) |
+| `kiem_trach` | Cao | 8 -> 8 | 35,5 -> 37,5 | 1,4 / 1,3 / 1,3 và 1,0 / 1,2 / 1,2 | -0,1 ms / 0 / **+2,0 MB** (+1,0 / +1 / +5) |
+| `lac_ha` (gói thật) | Thấp | 6 -> 6 | 32,6 -> 32,7 | 1,5 / 1,3 / 1,5 và 1,4 / 1,4 / 1,2 | -0,1 ms / 0 / +0,1 MB (+0,5 / +1 / +3) |
+| `lac_ha` | Vừa | 9 -> 9 | 33,8 -> 34,0 | 1,6 / 1,6 / 1,6 và 1,6 / 1,6 / 1,5 | 0 ms / 0 / +0,2 MB (+0,7 / +1 / +4) |
+| `lac_ha` | Cao | 9 -> 9 | 34,1 -> 33,7 | 1,5 / 1,5 / 1,5 và 1,6 / 1,6 / 1,5 | +0,1 ms / 0 / -0,4 MB (+1,0 / +1 / +5) |
+
+Đọc: hình tạm thay cây 1:1 nên **không thêm draw call, không thêm sprite**; chi phí đo được chỉ là heap giữ +0,1 .. +0,4 MB (một ca +2,0 MB ở `kiem_trach` Cao, đáy nền thấp bất thường 35,5, vẫn xa trần +5) và JS p95 trong dải nhiễu (±0,6 ms). Đây là mốc "hình tạm"; chi phí thật chỉ xuất hiện khi L4 thêm lớp ô thảm / cảnh nên cần đo lại bằng đúng lệnh trên sau mỗi lát hình.
+
+**(b) Máy bận (tải 10-17, nhiều dev chạy test song song): JS p95 KHÔNG dùng được.** Cùng một cấu hình dao động 1,0-5,8 ms giữa các lượt; hiệu trung vị -1,0 .. +1,6 ms theo CẢ HAI chiều (ứng viên "nhanh hơn" nền ở bốn cặp), lớn hơn trần +0,5 / +0,7 / +1,0; trong khi draw call vẫn +0 và heap -0,6 .. +0,5 MB (tất định). Vì vậy cổng chênh lệch (`scenery-perf.mjs`) chặn CỨNG draw call và heap ở mọi tải; JS vượt trần lúc tải máy > 4 là CẢNH BÁO "nhiễu" (bảng ghi "JS nhiễu (tải cao)"); `--strict-js` (hoặc `PERF_STRICT_JS=1`) chặn cứng cả JS: dùng trên máy rảnh như (a) và trên runner CI sau khi có >= 5 lượt `no_retry` cho thấy hiệu JS ổn định quanh 0. Ghim làn lõi `taskset -c 4,6` giúp ở tải ~4 nhưng không cứu được tải 10+.
+
+Chưa đo ở lát này: camera rừng dày (mục 7.3), bậc Rất cao, GPU yếu (`FORCE_SWIFTSHADER=1`).
+
 ### 7.3 Chưa đo (đã nhờ C)
+
+**Cách chạy bộ cặp (A, #2156 lát 2; số đo đầu tiên ở 7.2b):** `npm run build -w client`, rồi khi máy rảnh (`uptime` < 2; máy chung thì ghim làn lõi `taskset -c 4,6`) chạy `node client/scripts/measure-mobile-perf.mjs --scenery-pairs --repeat 3 --write` và `node client/scripts/perf-gate.mjs docs/perf-scenery-results.json`. Cặp = nền `visual=1` / ứng viên `+ scenery=1` đo xen kẽ, trung vị các lượt, trần chênh lệch là bảng 6.2 (`SCENERY_DELTA_CAPS` ở `client/scripts/scenery-perf.mjs`, test khoá khớp bảng). Ứng viên không thay được cây (`kept`) hoặc chưa rải xong thì lượt ĐỎ, không tính là "hiệu 0".
 
 - **Camera trong rừng dày** (ca xấu cho sprite hiển thị): `kiem_trach`, cửa sổ điện thoại 17x36 ô có 230 cây ở góc ô (41, 9) = px (1312, 288); cửa sổ máy tính 46x26 ô có 367 cây ở ô (18, 23); `visual=0` so `visual=1`, ba bậc, CPU 4x. Cập nhật 7.1 và trần mục 6.2 khi có.
 - Bậc Rất cao; GPU yếu (`FORCE_SWIFTSHADER=1`); số đơn vị texture trên máy thật.

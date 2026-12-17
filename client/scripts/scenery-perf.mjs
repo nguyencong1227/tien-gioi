@@ -9,6 +9,9 @@
  *  - `pair`: khoá cặp (chuỗi không rỗng, vd "kiem_trach-rung-day");
  *  - `role`: "base" (nền) hoặc "cand" (ứng viên);
  *  - `tier`, `cpu` (cặp chỉ so khi CÙNG bậc, CÙNG hệ số giảm CPU), `updateP95Ms`, `drawCallsP95`, `heapGcMb` (heap giữ SAU `HeapProfiler.collectGarbage`).
+ *  - `ready` (tuỳ chọn): `false` = lượt đo CHƯA ở đúng đường vẽ cần đo (nền: lớp hình Tiled chưa dựng; ứng viên: cảnh quan chưa rải xong / rơi về cây mặc định `kept`);
+ *    lượt đó là VI PHẠM và không vào trung vị (ứng viên rơi về cây mặc định cho hiệu ~ 0 là xanh giả); `readyNote` ghi lý do;
+ *  - `loadAvg1` (tuỳ chọn): tải máy 1 phút lúc đo (`os.loadavg()[0]`), vào báo cáo; cao quá thì CẢNH BÁO (JS p95 nhiễu), không phải vi phạm.
  * Một nửa cặp có thể đo NHIỀU LƯỢT (xen kẽ để tải máy chia đều): lấy TRUNG VỊ từng chỉ số rồi mới trừ, một lượt ngoại lai không làm đỏ / xanh cổng.
  * Kết quả không có `pair` là kịch bản thường (cổng tuyệt đối `perf-gate.mjs` lo), module này bỏ qua.
  *
@@ -33,6 +36,82 @@ const METRICS = [
   { key: "drawCallsP95", label: "Draw call p95", unit: "draw call", cap: "drawCalls", digits: 2 },
   { key: "heapGcMb", label: "Heap giữ sau GC", unit: "MB", cap: "heapGcMb", digits: 1 },
 ];
+
+/** Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): `kiem_trach` (2325 cây, ca nặng nhất, chưa có `scenery.json` nên rải bằng catalog tạm) và `lac_ha` (gói thật đầu tiên). */
+export const SCENERY_PAIR_MAPS = ["kiem_trach", "lac_ha"];
+export const SCENERY_PAIR_TIERS = ["low", "mid", "high"];
+
+/**
+ * Bộ kịch bản cặp cho `measure-mobile-perf.mjs --scenery-pairs`: mỗi (bản đồ, bậc) hai kịch bản liền nhau, nền rồi ứng viên (đo xen kẽ để tải máy chia đều).
+ * Nền = đường vẽ kiểu mới HIỆN TẠI: `visual=1` viết RÕ vì `?debug=1` của kịch bản tắt nó (`docs/THIET_KE_CANH_DA_DANG.md` mục 7); ứng viên = nền + `scenery=1`.
+ * Cùng đám đông 50 bot + sương / thời tiết / nước bật như phép đo tay của B (mục 7.1). `optIn`: không nằm trong ma trận chính / nightly.
+ * @param {{ maps?: string[], tiers?: string[], cpuRate?: number }} [opts]
+ */
+export function sceneryPairScenarios({
+  maps = SCENERY_PAIR_MAPS,
+  tiers = SCENERY_PAIR_TIERS,
+  cpuRate = 4,
+} = {}) {
+  const out = [];
+  for (const map of maps) {
+    for (const tier of tiers) {
+      for (const role of ["base", "cand"]) {
+        out.push({
+          id: `canh-quan-${map}-${role}-${tier}-${cpuRate}x`,
+          name: `Cảnh quan ${map} (${role === "base" ? "nền: đường kiểu mới" : "ứng viên: + ?scenery=1"})`,
+          query: `map=${map}&crowd=50&debug=1&perf=1&weather=1&fog=1&water=1&visual=1${role === "cand" ? "&scenery=1" : ""}`,
+          tier,
+          cpuRate,
+          optIn: true,
+          pair: map,
+          role,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Biểu thức chạy TRONG TRANG, trả JSON `{ ready, final, note }`: nửa cặp đã ở đúng đường vẽ cần đo chưa. `final: true` = không đợi thêm được nữa (ứng viên `kept`:
+ * phủ chưa đủ nên giữ cây mặc định, hoặc rải ném lỗi).
+ * @param {"base" | "cand"} role
+ */
+export function sceneryReadyJs(role) {
+  if (role === "base") {
+    return `(() => { const s = window.__scene; if (!s) return JSON.stringify({ ready: false, final: false, note: "chưa có cảnh" }); const ok = Boolean(s.visualMap && s.visualTrees && s.visualTrees.length > 0); return JSON.stringify({ ready: ok, final: false, note: ok ? "" : "lớp hình Tiled chưa dựng (visualMap / visualTrees)" }); })()`;
+  }
+  return `(() => { const s = window.__scene; const st = s && s.scenery; if (!st) return JSON.stringify({ ready: false, final: false, note: "chưa có window.__scene.scenery (cờ scenery=1 chưa nhận / chưa dựng bản đồ)" }); if (st.state === "kept") return JSON.stringify({ ready: false, final: true, note: "cảnh quan KHÔNG thay cây (kept): " + (st.error || "phủ chưa đủ ô cây, giữ cây mặc định") }); const drained = !s.retiringTrees || s.retiringTrees.length === 0; const ok = st.state === "done" && drained; return JSON.stringify({ ready: ok, final: false, note: ok ? "" : "đang rải (" + st.state + (drained ? "" : ", còn huỷ cây cũ") + ")" }); })()`;
+}
+
+/** Đọc đầu ra của `sceneryReadyJs`; rác thì chưa sẵn sàng (KHÔNG mặc định sẵn sàng). */
+export function parseSceneryReady(raw) {
+  try {
+    const v = JSON.parse(String(raw));
+    return { ready: v?.ready === true, final: v?.final === true, note: String(v?.note ?? "") };
+  } catch {
+    return { ready: false, final: false, note: "không đọc được trạng thái sẵn sàng" };
+  }
+}
+
+/** Số lượt lặp tối đa của `--repeat` (mỗi lượt cả danh sách; 12 kịch bản x ~15 s x 9 lượt đã ~30 phút). */
+export const MAX_REPEAT = 9;
+
+/**
+ * Đọc giá trị `--repeat` (chuỗi từ dòng lệnh, hoặc `null` khi không có cờ): số nguyên 1-`MAX_REPEAT`, viết toàn chữ số. Hàm thuần để test, KHÔNG test bằng cách chạy harness
+ * (đột biến làm lọt giá trị xấu sẽ khởi động Chrome thật).
+ * @param {string | null | undefined} raw
+ * @returns {{ ok: true, value: number } | { ok: false, error: string }}
+ */
+export function parseRepeat(raw) {
+  if (raw === null || raw === undefined) return { ok: true, value: 1 };
+  const n = /^\d+$/.test(String(raw)) ? Number(raw) : Number.NaN;
+  if (Number.isInteger(n) && n >= 1 && n <= MAX_REPEAT) return { ok: true, value: n };
+  return { ok: false, error: `--repeat phải là số nguyên 1-${MAX_REPEAT} (nhận "${raw}")` };
+}
+
+/** Tải máy 1 phút (loadavg) trên mức này thì CẢNH BÁO: JS p95 nhiễu, đo lại khi máy rảnh (tài liệu mục 7: `uptime` < 2). */
+export const SCENERY_LOAD_WARN = 4;
 
 const isFiniteNum = (v) => typeof v === "number" && Number.isFinite(v);
 
@@ -90,17 +169,20 @@ export function groupSceneryPairs(results) {
 /**
  * Đánh giá mọi cặp: hiệu trung vị `ứng viên - nền` của từng chỉ số so với trần của bậc.
  * @param {any[]} results
- * @param {{ caps?: typeof SCENERY_DELTA_CAPS, requirePairs?: boolean }} [opts] `requirePairs` (mặc định true): không có cặp nào là VI PHẠM
- * (cổng được bật mà harness không còn sinh cặp thì không được xanh)
+ * @param {{ caps?: typeof SCENERY_DELTA_CAPS, requirePairs?: boolean, strictJs?: boolean }} [opts] `requirePairs` (mặc định true): không có cặp nào là VI PHẠM
+ * (cổng được bật mà harness không còn sinh cặp thì không được xanh); `strictJs` (mặc định false): true thì JS p95 vượt trần là vi phạm KỂ CẢ khi tải máy cao
+ * (runner rảnh, `--strict-js`), false thì vượt trần lúc tải > `SCENERY_LOAD_WARN` chỉ là CẢNH BÁO (JS p95 là số duy nhất nhiễu theo tải máy)
  * @returns {{ ok: boolean, violations: { id: string, metric: string, actual: number | string, limit: number | string }[],
- *   rows: { pair: string, tier: string, cpu: string, runs: { base: number, cand: number }, deltas: Record<string, number | null>, caps: any, bad: string[] }[] }}
+ *   rows: { pair: string, tier: string, cpu: string, runs: { base: number, cand: number }, load: number | null, deltas: Record<string, number | null>, caps: any, bad: string[] }[],
+ *   warnings: string[] }}
  */
 export function evaluateSceneryDelta(
   results,
-  { caps = SCENERY_DELTA_CAPS, requirePairs = true } = {},
+  { caps = SCENERY_DELTA_CAPS, requirePairs = true, strictJs = false } = {},
 ) {
   const violations = [];
   const rows = [];
+  const warnings = [];
   const { groups, malformed } = groupSceneryPairs(results);
   for (const m of malformed) {
     violations.push({
@@ -121,16 +203,39 @@ export function evaluateSceneryDelta(
   for (const g of groups) {
     const id = `${g.pair} (${g.tier}, ${g.cpu})`;
     const cap = caps?.[g.tier];
+    // Tải máy cao nhất trong các lượt của cặp (báo cáo + cảnh báo; không phải vi phạm)
+    const loads = [...g.base, ...g.cand].map((r) => r.loadAvg1).filter(isFiniteNum);
+    const load = loads.length > 0 ? Math.max(...loads) : null;
+    // Lượt CHƯA sẵn sàng (`ready === false`): vi phạm, không vào trung vị (ứng viên rơi về cây mặc định cho hiệu ~ 0 là xanh giả)
+    let notReady = 0;
+    for (const role of /** @type {const} */ (["base", "cand"])) {
+      for (const r of g[role].filter((x) => x.ready === false)) {
+        notReady++;
+        violations.push({
+          id: String(r.id ?? id),
+          metric: `lượt đo ${role === "base" ? "nền" : "ứng viên"} chưa sẵn sàng`,
+          actual: String(r.readyNote || "ready = false"),
+          limit: "ready",
+        });
+      }
+      g[role] = g[role].filter((x) => x.ready !== false);
+    }
     const row = {
       pair: g.pair,
       tier: g.tier,
       cpu: g.cpu,
       runs: { base: g.base.length, cand: g.cand.length },
+      load,
       deltas: {},
       caps: cap ?? null,
-      bad: [],
+      bad: notReady > 0 ? ["lượt chưa sẵn sàng"] : [],
     };
     rows.push(row);
+    if (load !== null && load > SCENERY_LOAD_WARN) {
+      warnings.push(
+        `${id}: tải máy ${load} > ${SCENERY_LOAD_WARN} lúc đo, JS p95 có thể nhiễu; đo lại khi máy rảnh (uptime < 2)`,
+      );
+    }
     if (!cap) {
       violations.push({
         id,
@@ -165,12 +270,16 @@ export function evaluateSceneryDelta(
         row.bad.push(`trần ${metric.label}`);
         continue;
       }
-      const base = median(
-        g.base.map((r) => usable(metric, r[metric.key])).filter((v) => v !== null),
-      );
-      const cand = median(
-        g.cand.map((r) => usable(metric, r[metric.key])).filter((v) => v !== null),
-      );
+      const baseVals = g.base.map((r) => usable(metric, r[metric.key])).filter((v) => v !== null);
+      const candVals = g.cand.map((r) => usable(metric, r[metric.key])).filter((v) => v !== null);
+      // Lượt có số đo hỏng bị bỏ khỏi trung vị: nói rõ còn dùng được bao nhiêu / tổng (nit của B ở #2175), để thấy khi trung vị chỉ còn từ một lượt
+      if (baseVals.length < g.base.length || candVals.length < g.cand.length) {
+        warnings.push(
+          `${id}: ${metric.label}: dùng được ${baseVals.length}/${g.base.length} lượt nền, ${candVals.length}/${g.cand.length} lượt ứng viên (lượt đo hỏng bị bỏ khỏi trung vị)`,
+        );
+      }
+      const base = median(baseVals);
+      const cand = median(candVals);
       if (base === null || cand === null) {
         row.deltas[metric.key] = null;
         violations.push({
@@ -185,17 +294,31 @@ export function evaluateSceneryDelta(
       const delta = Number((cand - base).toFixed(metric.digits));
       row.deltas[metric.key] = delta;
       if (delta > limit) {
-        violations.push({
-          id,
-          metric: `${metric.label} thêm so với nền`,
-          actual: delta,
-          limit: `+${limit} ${metric.unit}`,
-        });
-        row.bad.push(metric.label);
+        // JS p95 là số duy nhất NHIỄU theo tải máy (đo 18/12: hiệu -1,0 .. +1,6 ms theo cả hai chiều ở tải 10-17, trong khi draw call +0 và heap trong +-0,6 MB tất định).
+        // Tải máy biết được và cao quá thì vượt trần chỉ CẢNH BÁO (nhiễu, không phải chi phí thật); `strictJs` (runner rảnh) hoặc tải không biết thì vẫn là vi phạm.
+        if (
+          metric.key === "updateP95Ms" &&
+          !strictJs &&
+          load !== null &&
+          load > SCENERY_LOAD_WARN
+        ) {
+          warnings.push(
+            `${id}: ${metric.label} thêm ${delta} ${metric.unit} vượt trần +${limit} nhưng tải máy ${load} > ${SCENERY_LOAD_WARN}: coi là NHIỄU, không tính vi phạm (đo lại khi máy rảnh hoặc dùng --strict-js)`,
+          );
+          row.noisy = true;
+        } else {
+          violations.push({
+            id,
+            metric: `${metric.label} thêm so với nền`,
+            actual: delta,
+            limit: `+${limit} ${metric.unit}`,
+          });
+          row.bad.push(metric.label);
+        }
       }
     }
   }
-  return { ok: violations.length === 0, violations, rows };
+  return { ok: violations.length === 0, violations, rows, warnings };
 }
 
 /** Bản tóm tắt Markdown của cổng chênh lệch (nối vào job summary của GitHub Actions cạnh bảng của `perf-gate.mjs`). */
@@ -209,15 +332,16 @@ export function formatSceneryDeltaSummary(evaluation) {
       ? "✅ Mọi cặp nằm trong trần chênh lệch."
       : `❌ ${evaluation.violations.length} vi phạm.`,
     "",
-    "| Cặp | Bậc | CPU | Lượt (nền / ứng viên) | JS p95 thêm (ms) | Draw call thêm | Heap giữ thêm (MB) | |",
-    "|---|---|---|---|---|---|---|---|",
+    "| Cặp | Bậc | CPU | Lượt (nền / ứng viên) | Tải máy | JS p95 thêm (ms) | Draw call thêm | Heap giữ thêm (MB) | |",
+    "|---|---|---|---|---|---|---|---|---|",
   ];
   for (const r of evaluation.rows) {
     const c = r.caps ?? {};
     lines.push(
-      `| \`${r.pair}\` | ${r.tier} | ${r.cpu} | ${r.runs.base} / ${r.runs.cand} | ${sign(r.deltas.updateP95Ms)} / +${f(c.jsP95Ms)} | ${sign(r.deltas.drawCallsP95)} / +${f(c.drawCalls)} | ${sign(r.deltas.heapGcMb)} / +${f(c.heapGcMb)} | ${r.bad.length ? "❌ " + r.bad.join(", ") : "✅"} |`,
+      `| \`${r.pair}\` | ${r.tier} | ${r.cpu} | ${r.runs.base} / ${r.runs.cand} | ${f(r.load)} | ${sign(r.deltas.updateP95Ms)} / +${f(c.jsP95Ms)} | ${sign(r.deltas.drawCallsP95)} / +${f(c.drawCalls)} | ${sign(r.deltas.heapGcMb)} / +${f(c.heapGcMb)} | ${r.bad.length ? "❌ " + r.bad.join(", ") : r.noisy ? "⚠️ JS nhiễu (tải cao)" : "✅"} |`,
     );
   }
+  for (const w of evaluation.warnings ?? []) lines.push("", `⚠️ ${w}`);
   if (!evaluation.ok) {
     lines.push("", "**Vi phạm:**");
     for (const v of evaluation.violations) {
