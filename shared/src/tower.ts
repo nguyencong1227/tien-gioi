@@ -208,27 +208,27 @@ export const TOWER_POOLS: TowerPools = {
     kim: {
       lau_la: ["huyet_anh", "huyet_mi", "nga_quy"], // mượn hoa (huyết tộc)
       tinh_anh: ["huyet_nguyet_lang", "xich_diem_lang", "luyen_huyet_de_tu"], // mượn hoa
-      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong"], // mượn hoa/phong (Hóa Thần chỉ 4 boss)
+      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong", "huyet_hai_lao_ma"], // đủ 4 trùm Hóa Thần: tầng trùm 25 / 30 / 35 / 40 (n % 4 = 1 / 2 / 3 / 0) ra bốn trùm KHÁC NHAU
     },
     moc: {
       lau_la: ["luyen_huyet_de_tu", "huyet_anh", "huyet_sat_chan_truyen"], // mượn hoa
       tinh_anh: ["nga_quy", "huyet_mi", "xich_diem_lang"], // mượn hoa
-      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong"], // mượn hoa/phong
+      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong", "huyet_hai_lao_ma"], // đủ 4 trùm Hóa Thần: tầng trùm 25 / 30 / 35 / 40 (n % 4 = 1 / 2 / 3 / 0) ra bốn trùm KHÁC NHAU
     },
     thuy: {
       lau_la: ["huyet_sat_chan_truyen", "nga_quy", "huyet_mi"], // mượn hoa
       tinh_anh: ["huyet_anh", "luyen_huyet_de_tu", "huyet_nguyet_lang"], // mượn hoa
-      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong"], // mượn hoa/phong
+      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong", "huyet_hai_lao_ma"], // đủ 4 trùm Hóa Thần: tầng trùm 25 / 30 / 35 / 40 (n % 4 = 1 / 2 / 3 / 0) ra bốn trùm KHÁC NHAU
     },
     hoa: {
       lau_la: ["huyet_anh", "huyet_mi", "huyet_nguyet_lang", "huyet_sat_chan_truyen"], // thật (hoa)
       tinh_anh: ["luyen_huyet_de_tu", "nga_quy", "xich_diem_lang"], // thật (hoa)
-      trum: ["lang_vuong", "huyet_ma_ho_phap", "huyet_hai_lao_ma"], // thật (hoa) + mượn am
+      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong", "huyet_hai_lao_ma"], // đủ 4 trùm Hóa Thần: tầng trùm 25 / 30 / 35 / 40 (n % 4 = 1 / 2 / 3 / 0) ra bốn trùm KHÁC NHAU
     },
     tho: {
       lau_la: ["cuong_thi", "huyet_anh", "huyet_mi"], // mượn hoa (cuong_thi thật-tho)
       tinh_anh: ["cuong_thi", "nga_quy", "xich_diem_lang"], // mượn hoa
-      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong"], // mượn hoa/phong
+      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong", "huyet_hai_lao_ma"], // đủ 4 trùm Hóa Thần: tầng trùm 25 / 30 / 35 / 40 (n % 4 = 1 / 2 / 3 / 0) ra bốn trùm KHÁC NHAU
     },
   },
 };
@@ -236,8 +236,8 @@ export const TOWER_POOLS: TowerPools = {
 /**
  * Phần thưởng hoàn thành một tầng (cùng dạng `DungeonReward`): Linh thạch cố định + đồ rơi (từng thành viên tung riêng). **Số KHỞI ĐIỂM của T3** (chưa cân
  * thật — `npm run can-bang -w server` mục Vô Nhai Uyên là việc T2 máy chủ, sau): neo khung bí cảnh (Linh Hư cho 700 Linh thạch / lượt ~ 12-17 phút, 3 lượt
- * ngày), một tầng ~ 5 phút nên mỗi tầng ~ 1/4-1/3 giá trị đó; 10 tầng thưởng / ngày → tổng ~ ngang một ngày bí cảnh. Đồ = đan dược có thật, có nguồn hợp lệ
- * (`sourcesOf`, `itemSourceViolations`): Tụ Khí Đan (tu vi), Đột Phá Đan (đột phá), Hồi/Hồi Linh Đan (hồi máu/linh lực) — đủ tầm thường → quý theo vai + dải.
+ * ngày), một tầng ~ 5 phút nên mỗi tầng ~ 1/4-1/3 giá trị đó; 10 tầng thưởng / ngày → tổng ~ ngang một ngày bí cảnh. Đồ = đan hồi máu / linh lực DÙNG ĐƯỢC ở bậc người vào tháp (Nguyên Anh trở lên, `TOWER_MIN_REALM`) và bán được: Đại Hồi (dải `thap`), Thượng Hồi (dải `cao`). KHÔNG dùng
+ * đan hộ đạo (`forRealm` 1-3, chỉ đột phá bậc thấp, không bán) hay Tụ Khí Đan (`maxExp` 300, vô nghĩa với thanh tu vi Nguyên Anh): `towerRewardProblems` kiểm lỗi này.
  */
 export interface TowerReward {
   readonly coin: number;
@@ -250,19 +250,19 @@ export interface TowerReward {
 
 export const TOWER_REWARD: Readonly<Record<TowerBand, Readonly<Record<TowerKind, TowerReward>>>> = {
   thap: {
-    lau_la: { coin: 150, items: [{ itemId: "tu_khi_dan", qty: 1, chance: 0.5 }] },
+    lau_la: { coin: 150, items: [{ itemId: "dai_hoi_huyet_dan", qty: 1, chance: 0.5 }] },
     tinh_anh: {
       coin: 220,
       items: [
-        { itemId: "tu_khi_dan", qty: 1, chance: 0.5 },
-        { itemId: "dot_pha_dan", qty: 1, chance: 0.15 },
+        { itemId: "dai_hoi_huyet_dan", qty: 1, chance: 0.5 },
+        { itemId: "dai_hoi_linh_dan", qty: 1, chance: 0.3 },
       ],
     },
     trum: {
       coin: 380,
       items: [
-        { itemId: "tu_khi_dan", qty: 2, chance: 0.6 },
-        { itemId: "dot_pha_dan", qty: 1, chance: 0.3 },
+        { itemId: "dai_hoi_huyet_dan", qty: 2, chance: 0.6 },
+        { itemId: "dai_hoi_linh_dan", qty: 1, chance: 0.5 },
       ],
     },
   },
@@ -271,15 +271,15 @@ export const TOWER_REWARD: Readonly<Record<TowerBand, Readonly<Record<TowerKind,
     tinh_anh: {
       coin: 400,
       items: [
-        { itemId: "tu_khi_dan", qty: 1, chance: 0.5 },
-        { itemId: "dot_pha_dan", qty: 1, chance: 0.25 },
+        { itemId: "dai_hoi_linh_dan", qty: 1, chance: 0.5 },
+        { itemId: "thuong_hoi_linh_dan", qty: 1, chance: 0.25 },
       ],
     },
     trum: {
       coin: 680,
       items: [
         { itemId: "dai_hoi_linh_dan", qty: 2, chance: 0.7 },
-        { itemId: "dot_pha_dan", qty: 1, chance: 0.4 },
+        { itemId: "thuong_hoi_huyet_dan", qty: 1, chance: 0.4 },
       ],
     },
   },

@@ -11,6 +11,8 @@ import {
   TOWER_PLAN,
   TOWER_POOLS,
   TOWER_POOL_MIN,
+  ITEMS,
+  TOWER_MIN_REALM,
   TOWER_REWARD,
   TOWER_REWARD_COIN_MAX,
   dayKey,
@@ -177,6 +179,36 @@ describe("towerViolations: bảng thưởng", () => {
     const r = cloneRewards();
     r.cao.trum.items = [{ itemId: "tu_khi_dan", qty: 2, chance: 0.5 }];
     expect(run2(r)).toEqual([]);
+  });
+
+  it("đồ thưởng phải DÙNG ĐƯỢC ở bậc người vào tháp: đan hộ đạo của bậc thấp hơn TOWER_MIN_REALM bị báo (người ở tháp luôn từ Nguyên Anh)", () => {
+    const r = cloneRewards();
+    // Đột Phá Đan: `forRealm` 1 (đỉnh Luyện Khí), không bán được => rác với người Nguyên Anh+
+    r.thap.tinh_anh.items = [{ itemId: "dot_pha_dan", qty: 1, chance: 0.15 }];
+    const bad = run2(r);
+    expect(hasMsg(bad, 'thưởng thap.tinh_anh: "dot_pha_dan" là đan hộ đạo bậc 1')).toBe(true);
+    // đồ KHÔNG phải đan hộ đạo (status không `forRealm`, đan hồi, đan tu vi) thì qua
+    const buff = ITEMS.find((i) => i.effect?.kind === "status" && i.effect.forRealm === undefined);
+    r.thap.tinh_anh.items = [
+      ...(buff ? [{ itemId: buff.id, qty: 1, chance: 0.1 }] : []),
+      { itemId: "dai_hoi_huyet_dan", qty: 1, chance: 0.5 },
+    ];
+    expect(run2(r)).toEqual([]);
+  });
+
+  it("bảng thưởng THẬT: không đan hộ đạo bậc thấp (mọi đan hộ đạo hiện có đều forRealm < TOWER_MIN_REALM nên không đưa đan hộ đạo nào vào tháp)", () => {
+    const guards = ITEMS.filter(
+      (i) => i.effect?.kind === "status" && i.effect.forRealm !== undefined,
+    );
+    expect(guards.length).toBeGreaterThan(0);
+    for (const g of guards)
+      if (g.effect?.kind === "status" && (g.effect.forRealm ?? 0) < TOWER_MIN_REALM)
+        for (const band of Object.values(TOWER_REWARD))
+          for (const reward of Object.values(band))
+            expect(
+              reward.items.some((it) => it.itemId === g.id),
+              g.id,
+            ).toBe(false);
   });
 
   it("thiếu ô thưởng và dải lạ", () => {

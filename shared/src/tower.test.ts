@@ -276,6 +276,18 @@ describe("isTowerFloorNo / towerOpenFloor / towerCanEnter", () => {
   });
 });
 
+describe("trùm dải cao (Hóa Thần, tầng 25 / 30 / 35 / 40)", () => {
+  it("bốn tầng trùm ra BỐN trùm khác nhau (đủ bốn trùm Hóa Thần, xoay theo n % 4), không lặp lại trong một lượt leo", () => {
+    const bosses = [25, 30, 35, 40].map((n) => {
+      const f = towerFloorOf(n);
+      const spawn = f?.spawns.find((sp) => sp.role === "trum");
+      expect(spawn, `tầng ${n} có trùm`).toBeTruthy();
+      return spawn!.id;
+    });
+    expect(new Set(bosses).size, bosses.join(", ")).toBe(4);
+  });
+});
+
 describe("sanitizeTower (không tin file)", () => {
   it("giữ dữ liệu hợp lệ", () => {
     expect(sanitizeTower({ best: 12, daily: { day: "2026-12-16", floors: 4 } })).toEqual({

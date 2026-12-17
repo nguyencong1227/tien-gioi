@@ -14,6 +14,7 @@ import {
   TOWER_FLOOR_NAMES,
   TOWER_MAX_MONSTERS,
   TOWER_MILESTONES,
+  TOWER_MIN_REALM,
   TOWER_NPCS,
   TOWER_PLAN,
   TOWER_POOLS,
@@ -175,7 +176,7 @@ export function towerPoolProblems(pools: TowerPools = TOWER_POOLS): string[] {
   return bad;
 }
 
-/** Kiểm bảng thưởng: đủ dải x loại (không dải lạ); Linh thạch nguyên 0..`TOWER_REWARD_COIN_MAX`; vật phẩm có thật, `qty` nguyên >= 1, `chance` trong (0, 1]. */
+/** Kiểm bảng thưởng: đủ dải x loại (không dải lạ); Linh thạch nguyên 0..`TOWER_REWARD_COIN_MAX`; vật phẩm có thật VÀ dùng được ở bậc người vào tháp (không phải đan hộ đạo `forRealm` < `TOWER_MIN_REALM`), `qty` nguyên >= 1, `chance` trong (0, 1]. */
 export function towerRewardProblems(
   rewards: Readonly<Record<string, Readonly<Record<string, TowerReward>>>> = TOWER_REWARD,
 ): string[] {
@@ -208,6 +209,18 @@ export function towerRewardProblems(
         }
         if (typeof it.itemId !== "string" || !hasOwn(ITEM_BY_ID, it.itemId))
           bad.push(`${at}: vật phẩm "${String(it.itemId)}" không có thật`);
+        else {
+          // Người ở tháp luôn từ `TOWER_MIN_REALM` (Nguyên Anh) trở lên: đan hộ đạo (`forRealm`) của bậc thấp hơn chỉ dùng được ở đỉnh bậc đó (và không bán được) nên là RÁC trong túi.
+          const eff = ITEM_BY_ID[it.itemId].effect;
+          if (
+            eff?.kind === "status" &&
+            eff.forRealm !== undefined &&
+            eff.forRealm < TOWER_MIN_REALM
+          )
+            bad.push(
+              `${at}: "${it.itemId}" là đan hộ đạo bậc ${eff.forRealm} (< ${TOWER_MIN_REALM}), người ở tháp không dùng được`,
+            );
+        }
         if (!Number.isInteger(it.qty) || it.qty < 1) bad.push(`${at}: qty phải nguyên >= 1`);
         if (!(typeof it.chance === "number" && it.chance > 0 && it.chance <= 1))
           bad.push(`${at}: chance phải trong (0, 1]`);
