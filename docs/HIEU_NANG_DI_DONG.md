@@ -169,3 +169,33 @@ Job `client-perf` trong `.github/workflows/bench.yml` (lịch 04:00 giờ Việt
 - **18 chiêu liên tục (M7, #515, đề xuất của B sau #722):** `burst-*` / `boss-*` chỉ bắn Kiếm khí, đòn, gục (`fx-driver`), KHÔNG bắn hiệu ứng DÙNG CHIÊU của 18 chiêu M7 nên `perf-gate` chưa kiểm chúng. Hai kế hoạch mới `burst-cast` / `boss-cast` (`FX_PLANS` có `castMs: 300`) cứ 300 ms phát một lần dùng chiêu, xoay vòng cả 18 chiêu (`FX_CAST_SKILLS`, test đòi trùng đúng `SKILLS` của `shared/`: thêm chiêu mà quên là đỏ), hai trong ba lần là chiêu của MÌNH (ưu tiên 2: ca nặng), một lần của đồng đội; chiêu đi bằng ĐÚNG đường thật `window.__scene.room.emit("fx", {kind: "cast"})` -> `WorldScene.onFx` -> `planCastFx` -> `playFxPoints` -> `FxSystem.play` (có bộ chặn ngân sách emitter của bậc), chuỗi tất định (hạt giống cố định). Ba kịch bản: `burst-cast-low-4x`, `boss-cast-low-4x` (ca xấu nhất bậc Thấp: đỉnh ~94-101 / 120 hạt, 8 / 8 emitter) và `boss-cast-high-4x` (~293-315 / 1040 hạt, 29-31 / 48 emitter). Trần gate KHÔNG nới (cùng `perf-budget.json`: Thấp 120 hạt / 8 emitter, Cao 1040 / 48). Gate đòi thêm BẰNG CHỨNG cast chạy tới hạt (tin cast đã gửi >= 10, game gọi `FxSystem.play` cho `cast-*` >= 10 lần, được ngân sách nhận >= 3; bậc Thấp thật nhận 6-9 trong 17 lần gọi vì trần 8 emitter): đường onFx hỏng thì ĐỎ chứ không xanh giả nhờ đỉnh của Kiếm khí. Giới hạn: `FxBudget` nhận hiệu ứng theo chi phí KHAI BÁO của công thức (`recipeCost`), nên tăng `count` của công thức cast chỉ làm ngân sách bỏ nhiều hơn (đỉnh Thấp không đổi, đỉnh Cao tăng trong trần) chứ KHÔNG làm gate đỏ; gate bắt được việc vượt / bỏ qua bộ chặn ngân sách (bỏ chặn emitter -> đỏ ở cả hai hàng bậc Thấp: 14 và 12 > 8).
 - **Không chặn trên FPS** (bộ dựng hình của máy đo, phần mềm hoặc GPU máy chủ, không phản ánh GPU điện thoại, mục 5).
 - Chạy tay: `npm run build && npm run perf:mobile && node client/scripts/perf-gate.mjs` (thêm `--time-slack 1.5` nếu máy chậm).
+
+## 8. Canvas2D (trình duyệt không có WebGL) và `setTint` (#2149, từ #2130)
+
+**Hiện tượng (Dev C tái hiện từng kênh RGB ở #2130, Chrome 159):** khi trình duyệt KHÔNG có WebGL (tắt tăng tốc phần cứng, WebView / máy rất cũ, Chrome từ bản 159 tắt SwiftShader tự động), `Phaser.AUTO` (`main.ts`) rơi IM LẶNG sang Canvas2D. Đọc mã Phaser 3.90: các bộ vẽ Canvas của `Image`, `Sprite`, `BitmapText`, hạt (`ParticleEmitter`) và `CanvasRenderer` KHÔNG có dòng `tint` nào, nên mọi `setTint` bị bỏ qua. Ba lớp phủ nền TRẮNG nhuộm bằng `setTint` vẽ ra màu TRẮNG TINH: ở bản đồ tối / sương dày bậc Vừa trở lên cả màn hình bị cộng sáng.
+
+**Đo (E2E thật `npm run e2e:canvas2d -w server`, Chrome 159 `--disable-gpu --disable-3d-apis`, 390x844, bậc Cao, sương + thời tiết + nước BẬT):**
+
+| Bản đồ | Bản CÓ lỗi: chói TB / bốn góc | Bản sửa: chói TB / bốn góc | Lớp phủ dựng (lỗi -> sửa) |
+|---|---|---|---|
+| `hac_phong` | 189,4 / 212,2 | 147,8 / 140,3 | ánh sáng + vignette + 8 mảng sương -> không |
+| `am_suong` | 196,3 / 214,2 | 157,5 / 150,2 | như trên |
+
+(Thang 0-255. Ngưỡng của E2E ở giữa hai cụm: bốn góc <= 180, trung bình <= 176. Tỉ lệ điểm gần trắng quá nhỏ ở cả hai bản, 0,02-0,13 %, nên không dùng làm ngưỡng.)
+
+**Cách chữa (`gfx/renderer-kind.ts`, nối ở `WorldScene.detectRenderer` + `applyLight` / `applyFog`):** cảnh đọc `game.renderer.type` NGAY đầu `create()`; Canvas2D thì `overlayFlags` tắt ba lớp phủ (ánh sáng chung, vignette, sương), báo MỘT lần ra console và hiện dòng `renderer` ở lớp phủ `?perf=1`. Chọn cách (a) "không dựng" thay vì (b) "texture nhuộm sẵn" vì: ba ảnh phủ TOÀN MÀN HÌNH trộn alpha mỗi khung là việc đắt trên Canvas2D (CPU vẽ từng điểm ảnh) mà máy rơi vào ca này vốn yếu; texture nhuộm sẵn cần một `CanvasTexture` mỗi bản đồ x lớp x bậc (đổi khi sang bản đồ khác) chỉ để giữ phần không khí; và mất không khí đã là mức bậc Thấp (`quality.ts`: ambient / vignette / sương đều tắt). Giá phải trả: bản đồ tối nhìn sáng hơn ý đồ trên Canvas2D.
+
+**Các `setTint` còn lại (đã kiểm từng chỗ; Canvas2D bỏ qua tất cả):**
+
+| Chỗ | Việc | Mất gì trên Canvas2D | Quyết định |
+|---|---|---|---|
+| `WorldScene` `lightAmbient` / `lightVignette` / `fogImages` | ba lớp phủ nền | TRẮNG XOÁ cả màn hình | **TẮT** (`overlayFlags`) |
+| `WorldScene` chấm NPC (`dot` + `setTint(npc.color)`) | dự phòng khi chưa nạp thân riêng của NPC | chấm trắng (còn tên + danh xưng) | để: chỉ trong lúc thiếu hình |
+| `WorldScene` áo (`e.sprite.setTint(robeDef.color)`) | màu áo của dáng chibi cũ | mất màu áo (còn tên) | để: trang trí; thân Xianxia / ngoại hình theo lớp tự có màu |
+| `WorldScene` icon vật rơi dùng `dot` + `setTint` | vật chưa có icon riêng | chấm trắng; vòng độ hiếm (`circle` tô màu, không phải tint) vẫn đúng | để |
+| `WorldScene.resetMonTint` (`art.tint`, **8 loài mượn hình**: Hồ tộc, sói) | tách loài mượn hình khỏi loài gốc | **loài mượn hình giống hệt loài gốc** (còn tên + thanh máu) | để, GHI RỦI RO: nếu số người dùng Canvas2D đáng kể thì làm bản sao nhuộm sẵn theo (khung, màu) |
+| `WorldScene.bossPose` (`bossGlowTint`) | ánh đỏ cam khi trùm vận chiêu | mất ánh đỏ; tư thế gồng (`scale` / `dy`) và vòng cảnh báo mặt đất (vẽ bằng `Graphics`, không dùng tint) VẪN có | để |
+| `WorldScene` tia kiếm (`swordbeam` + `setTint`) | màu tia kiếm | tia trắng | để: trang trí |
+| `gfx/fx/fx.ts` chữ bay (`BitmapText.setTint`) và hạt (`setParticleTint`) | màu số sát thương / hạt hiệu ứng | số và hạt màu trắng (vẫn đọc được, mất phân biệt màu theo loại) | để; chưa đo hiển thị thật |
+
+**Chưa làm / ghi cho sau:** (1) ca E2E chưa nối `e2e:all` (không đo thời gian nên nối được; chờ A); (2) nếu có số liệu người chơi Canvas2D (hiện chưa có), cân nhắc bản sao nhuộm sẵn cho 8 loài mượn hình và chữ bay; (3) cảnh báo cho người chơi ("trình duyệt không có WebGL, chơi sẽ chậm / kém đẹp") chưa có: hiện chỉ một dòng `console.warn`.
