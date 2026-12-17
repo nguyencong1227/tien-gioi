@@ -353,6 +353,15 @@ describe("AvatarRowCache: ngân sách DỰ ĐOÁN chi phí hàng kế (#2136)", 
     expect(per.findIndex((n) => n >= 3)).toBeLessThan(10);
   });
 
+  it("ước lượng là TRUNG BÌNH TRƯỢT (0,7 cũ + 0,3 mới), không phải mẫu cuối: hàng 1 ms rồi hàng 3 ms -> 1,6 ms", () => {
+    const h = harness();
+    for (const k of ["A", "B"]) h.cache.want(want(k), 0);
+    const seq = [0, 1, 4]; // start, sau hàng 1 (tốn 1 ms), sau hàng 2 (tốn 3 ms)
+    let i = 0;
+    h.cache.tick(0, { budgetMs: 1000, maxRows: 2, clock: () => seq[i++] ?? 4 });
+    expect(h.cache.rowCost).toBeCloseTo(1.6, 5);
+  });
+
   it("hàng ghép không thành (lớp chưa tải) KHÔNG tính vào ước lượng chi phí", () => {
     const h = harness();
     h.clock.step = 1;
