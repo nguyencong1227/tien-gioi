@@ -205,6 +205,7 @@ import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
 import { avatarLayersOn } from "../gfx/avatar/avatar-flag";
+import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
 import { sharedLayerStore } from "../gfx/avatar/shared-store";
 import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
@@ -1779,6 +1780,7 @@ export class WorldScene extends Phaser.Scene {
         ui.isSkillsModalOpen() ||
         ui.isSocialModalOpen() ||
         ui.isTowerGateOpen() ||
+        ui.isSalonOpen() ||
         ui.isDialogOpen()
       )
         return;
@@ -2481,6 +2483,11 @@ export class WorldScene extends Phaser.Scene {
     // Thủ Môn Vô Nhai Uyên (`TOWER_NPCS`, dữ liệu của E): hộp chọn tầng riêng thay hộp thoại thường (T5 lát 3)
     if (TOWER_NPCS.includes(this.closestNpcId)) {
       ui.openTowerGate(this.closestNpcId);
+      return;
+    }
+    // Thợ Tóc (`COSMETIC_NPCS` vai `salon`, dữ liệu của E): hộp đổi diện mạo thay hộp thoại thường (#2000 L5 phần 3 lát 3). CHỈ khi bật `?avatar=lop`: cờ tắt thì đổi mặt / tóc không thấy gì, nên NPC nói chuyện như thường.
+    if (avatarLayersOn() && isSalonNpc(this.closestNpcId)) {
+      ui.openSalon(this.closestNpcId);
       return;
     }
     this.room.send("talk", { npcId: this.closestNpcId });
@@ -3356,6 +3363,9 @@ export class WorldScene extends Phaser.Scene {
       bestNpc?.id !== ui.getTowerGateNpc()
     )
       ui.toggleTowerGate(false);
+    // như Thủ Môn: rời tầm Thợ Tóc mà hộp đang mở cho (hoặc sang NPC khác) thì hộp tự đóng; hộp thử `window.__mockSalon` mở cho NPC không thuộc `COSMETIC_NPCS` không bị đóng ở khung kế
+    if (ui.isSalonOpen() && isSalonNpc(ui.getSalonNpc()) && bestNpc?.id !== ui.getSalonNpc())
+      ui.toggleSalon(false);
     if (bestNpc) {
       const npcDef = NPC_BY_ID[bestNpc.id];
       ui.talkPrompt(npcDef?.name ?? "");

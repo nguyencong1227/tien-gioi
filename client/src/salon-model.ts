@@ -39,10 +39,13 @@ export function salonOptions(
   if (!isSalonKey(key)) return [];
   // Ô bảng màu: `lookOptions` đã trả đủ bảng, không phụ thuộc kho
   if (key === "eyeColor" || key === "hairColor") return lookOptions(key, gender, table);
-  return table
-    .filter((d) => d.slot === (key as CosmeticSlot) && cosmeticAvailable(d, gender, owned))
-    .sort((a, b) => a.code - b.code)
-    .map((d) => ({ value: d.code, label: d.name }));
+  return (
+    table
+      // `key` đã qua `isSalonKey` ở trên nên chỉ có thể là `face` / `hair` (cả hai là `CosmeticSlot`): ép kiểu an toàn
+      .filter((d) => d.slot === (key as CosmeticSlot) && cosmeticAvailable(d, gender, owned))
+      .sort((a, b) => a.code - b.code)
+      .map((d) => ({ value: d.code, label: d.name }))
+  );
 }
 
 /** Các ô có TỪ 2 lựa chọn trở lên (ô chỉ một lựa chọn thì không có gì để chọn, không hiện), theo thứ tự `SALON_KEYS`. */
