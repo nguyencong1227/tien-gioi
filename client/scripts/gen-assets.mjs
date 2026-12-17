@@ -9194,6 +9194,9 @@ const OUTLINED_ICONS = new Set([
 function drawItemIcon(id) {
   const s = new Surface(24, 24);
   s.ellipse(12, 21, 7, 2, 0x000000, 65);
+  // Lò Đan đợt 1 (#2026 lát 1): bốn đan hồi lấp khe Trúc Cơ, giữa đan cấp 1 và cấp 2
+  const midPill =
+    id === "hoan_hon_dan" || id === "tai_tao_dan" || id === "tu_linh_dan" || id === "nap_linh_dan";
   if (
     id === "hoi_huyet_dan" ||
     id === "hoi_linh_dan" ||
@@ -9201,10 +9204,12 @@ function drawItemIcon(id) {
     id === "dai_hoi_huyet_dan" ||
     id === "dai_hoi_linh_dan" ||
     id === "thuong_hoi_huyet_dan" ||
-    id === "thuong_hoi_linh_dan"
+    id === "thuong_hoi_linh_dan" ||
+    midPill
   ) {
-    const red = id.endsWith("hoi_huyet_dan");
-    const blue = id.endsWith("hoi_linh_dan");
+    // hoan_hon/tai_tao = đan hồi HP (đỏ); tu_linh/nap_linh = đan hồi MP (xanh), giống huyet/linh đan thường
+    const red = id.endsWith("hoi_huyet_dan") || id === "hoan_hon_dan" || id === "tai_tao_dan";
+    const blue = id.endsWith("hoi_linh_dan") || id === "tu_linh_dan" || id === "nap_linh_dan";
     const main = red ? 0xd9433b : blue ? 0x3b7bd9 : 0xe8c547;
     const dark = red ? 0x8f221d : blue ? 0x1f4b8f : 0xa68319;
     const glow = red ? 0xffb3ad : blue ? 0xb3d9ff : 0xfff3b0;
@@ -9213,6 +9218,10 @@ function drawItemIcon(id) {
     s.circle(12, 12, 7.2, main);
     s.ring(12, 12, 5.5, 1.2, glow, 160);
     s.circle(9, 9, 2.2, 0xffffff, 220);
+    // Đan giữa (Trúc Cơ, #2026 lát 1): vành mảnh vàng đồng để người chơi phân biệt với đan cấp 1 cùng màu
+    if (midPill) {
+      s.ring(12, 12, 9.4, 1, 0xc9a46a);
+    }
     // Đan cấp 2 (M6): viền vàng kim và hai tia sáng, to hơn đan thường một chút
     if (id.startsWith("dai_")) {
       s.ring(12, 12, 9.4, 1.4, 0xe8c25a);
@@ -12866,6 +12875,11 @@ function buildAtlas() {
     "phu_hon_thien_lang",
     "thuong_hoi_huyet_dan",
     "thuong_hoi_linh_dan",
+    // Lò Đan đợt 1 (#2026 lát 1): bốn đan hồi lấp khe Trúc Cơ, giữa đan cấp 1 và cấp 2
+    "hoan_hon_dan",
+    "tai_tao_dan",
+    "tu_linh_dan",
+    "nap_linh_dan",
     // Nghề nhỏ lát 1 (#763): ba đan hộ đạo theo bậc cảnh giới
     "dot_pha_dan",
     "kinh_chi_dan",
