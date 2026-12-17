@@ -361,6 +361,11 @@
       "mapId": "kiem_trach",
       "files": [
         {
+          "path": "map-kiem_trach/scenery.json",
+          "bytes": 13166,
+          "sha256": "b880389e59f1cb724dfc84b0b579c5a81f22ffdfd1a9e57b967cf241a02d3b2d"
+        },
+        {
           "path": "map-kiem_trach/tileset_world.png",
           "bytes": 19006,
           "sha256": "5fbe6ccd5a1435a4efa2ca1efb2b61e72345f2bdafa2251cc8ccdc8fe51bdde8"
@@ -371,7 +376,7 @@
           "sha256": "62804ad774d35f897e3eded4901822e4a2ddfd5824387984b7bc2d1e54e10128"
         }
       ],
-      "bytes": 148594
+      "bytes": 161760
     },
     {
       "id": "map:lac_ha",
