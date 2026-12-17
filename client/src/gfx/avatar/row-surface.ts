@@ -50,6 +50,19 @@ export interface SurfaceStats {
   pageCreateMaxMs: number;
 }
 
+/**
+ * Các trường mà Phaser 3.90 `CanvasTexture` dựng ngay khi tạo để phục vụ `getPixel` / `setPixel` / `draw`: MỘT `ImageData` cả trang (`imageData`, cùng bộ nhớ với `data` / `buffer` / `pixels`).
+ * Trang ngoại hình chỉ `putImageData` rồi `refresh()` (tải canvas lên GPU), không bao giờ đọc ngược, nên bản sao ~2 MB mỗi trang này là heap JS bị GIỮ vô ích: đo ở #2137 (sau khi ép GC),
+ * heap giữ thêm +8,3 / +12,4 / +21,4 MB ở bậc Thấp / Vừa / Cao, tăng đúng ~2,2 MB mỗi trang (trang 1008x512x4 = 2,06 MB).
+ */
+const READBACK_FIELDS = ["imageData", "data", "buffer", "pixels"] as const;
+
+/** Bỏ bản sao đọc ngược của Phaser (xem `READBACK_FIELDS`). Texture không có các trường này (bản giả của test) thì không đụng gì. */
+function dropReadback(tex: PageTexture): void {
+  const t = tex as unknown as Record<string, unknown>;
+  for (const k of READBACK_FIELDS) if (k in t) t[k] = null;
+}
+
 /** Tên khung thứ `i` của hàng `key` trong texture trang. */
 export const rowFrameName = (key: string, i: number): string => `${key}#${i}`;
 
@@ -57,6 +70,11 @@ export class AvatarRowSurface {
   private readonly frames = new Map<string, { page: number; count: number }>();
   private readonly dirty = new Set<number>();
   private readonly live = new Set<number>();
+  /**
+   * ImageData dùng lại theo cỡ hàng (chỉ vài cỡ: 2 / 4 / 5 / 6 khung). Kiểu cũ `createImageData` mỗi lần ghi cấp ~73 KB (hàng 6 khung) x ~25 hàng / giây = ~1,9 MB / giây rác;
+   * đo ở #2137: heap thô bậc Thấp / Vừa / Cao cao hơn heap sau GC ~22 MB, đúng cỡ rác của ~257 lần ghi trong cửa sổ 10 s.
+   */
+  private readonly rowImages = new Map<number, { data: Uint8ClampedArray }>();
   private created = 0;
   private createMsTotal = 0;
   private createMaxMs = 0;
@@ -113,8 +131,14 @@ export class AvatarRowSurface {
     if (this.frames.has(key)) this.evict(key); // ghi đè (ghép lại): gỡ khung cũ trước
     const tex = this.ensurePage(slot.page);
     const ctx = tex.getContext();
-    const im = ctx.createImageData(pixels.w, pixels.h);
-    im.data.set(pixels.data.subarray(0, pixels.w * pixels.h * 4));
+    const n = pixels.w * pixels.h * 4;
+    const imKey = pixels.w * 4096 + pixels.h;
+    let im = this.rowImages.get(imKey);
+    if (!im) {
+      im = ctx.createImageData(pixels.w, pixels.h);
+      this.rowImages.set(imKey, im);
+    }
+    im.data.set(pixels.data.length === n ? pixels.data : pixels.data.subarray(0, n));
     ctx.putImageData(im, slot.x, slot.y);
     for (let i = 0; i < frames; i++)
       tex.add(
@@ -177,6 +201,7 @@ export class AvatarRowSurface {
     this.dropPages([...this.live]);
     this.frames.clear();
     this.dirty.clear();
+    this.rowImages.clear();
   }
 
   /** Trang đã có texture sống (ghi vào được ngay, không phải tạo). */
@@ -190,6 +215,7 @@ export class AvatarRowSurface {
     if (this.scene.textures.exists(key)) this.scene.textures.remove(key); // trang cũ sót lại (khởi động lại cảnh)
     const tex = this.scene.textures.createCanvas(key, this.opts.pageW, this.opts.pageH);
     if (!tex) throw new Error(`Không tạo được trang ngoại hình ${key}`);
+    dropReadback(tex);
     this.live.add(page);
     this.created++;
     return tex;

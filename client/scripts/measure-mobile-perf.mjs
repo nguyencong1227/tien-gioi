@@ -710,6 +710,13 @@ try {
       expression: `performance?.memory ? performance.memory.usedJSHeapSize : 0`,
       returnByValue: true,
     });
+    // Heap SAU KHI ÉP thu gom rác (#2137): `usedJSHeapSize` thô gồm cả rác chưa thu (răng cưa của GC), nên chênh "cờ tắt / bật" thô lẫn rác tạm với bộ nhớ thật sự bị GIỮ (đo ở #2137:
+    // phần lớn "+25-35 MB" của ngoại hình theo lớp là rác tạm). Đọc SAU số thô để không đổi số cũ; `collectGarbage` lỗi thì 0 (không đo được, không phải "đạt").
+    await cdpSend("HeapProfiler.collectGarbage");
+    const memoryGcRes = await cdpSend("Runtime.evaluate", {
+      expression: `performance?.memory ? performance.memory.usedJSHeapSize : 0`,
+      returnByValue: true,
+    });
 
     // Đọc thêm chỉ số từ ?perf=1 overlay nếu có
     const overlayRes = await cdpSend("Runtime.evaluate", {
@@ -728,6 +735,7 @@ try {
     const snap = rawSnap ? JSON.parse(rawSnap) : null;
     const heapBytes = memoryRes?.result?.result?.value || 0;
     const heapMb = Number((heapBytes / (1024 * 1024)).toFixed(1));
+    const heapGcMb = Number(((memoryGcRes?.result?.result?.value || 0) / (1024 * 1024)).toFixed(1));
     const overlayText = overlayRes?.result?.result?.value || "";
 
     if (snap) {
@@ -811,6 +819,7 @@ try {
         emitters,
         emitterLimit,
         heapMb,
+        heapGcMb,
         // Ngoại hình theo lớp (null nếu kịch bản không đo): xem `summarizeAvatarWindow`
         avatar,
         renderer,
@@ -856,7 +865,7 @@ try {
 
       const statusTag = budgetMet ? "✓ ĐẠT" : "⚠ VƯỢT";
       console.log(
-        `  ${statusTag} JS Update p95: ${resItem.updateP95Ms} ms (Ngân sách: <= ${maxJsAllowed} ms) | Draw call TB / p95: ${resItem.drawCallsAvg ?? "?"} / ${resItem.drawCallsP95 ?? "?"} (${resItem.drawCallFrames} khung) | FPS: ${resItem.fpsAvg} (rAF p95: ${resItem.frameP95Ms} ms) | Heap: ${resItem.heapMb} MB`,
+        `  ${statusTag} JS Update p95: ${resItem.updateP95Ms} ms (Ngân sách: <= ${maxJsAllowed} ms) | Draw call TB / p95: ${resItem.drawCallsAvg ?? "?"} / ${resItem.drawCallsP95 ?? "?"} (${resItem.drawCallFrames} khung) | FPS: ${resItem.fpsAvg} (rAF p95: ${resItem.frameP95Ms} ms) | Heap: ${resItem.heapMb} MB (sau GC: ${resItem.heapGcMb} MB)`,
       );
     }
 
