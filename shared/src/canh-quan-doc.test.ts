@@ -450,6 +450,30 @@ export function canhQuanViolations(
     errors.push(
       `Cảnh: đá / vật chặn 1x1 Ưu tiên 1 phải không có dòng nào hoặc >= 3 dòng, đang ${chuKyCanh}`,
     );
+  // Bốn luật mà bộ dựng `scenery.json` (`client/scripts/canh-quan-md.mjs`, B) canh khi sinh: đưa vào ĐÂY để md của D / G đỏ ngay ở PR của họ thay vì đỏ muộn lúc
+  // sinh gói (B báo ở #2173: md THẬT đầu tiên qua test khung mà vẫn dính cả ba lỗi đầu).
+  for (const r of tables["Cây"].rows) {
+    // cây là vật chặn: vật trang trí thuần hình ghi ở bảng Thảm thực vật
+    if (r["Chặn"] !== "co")
+      errors.push(`Cây "${r.id}": cây phải Chặn=co (hình thuần ghi ở bảng Thảm thực vật)`);
+    // vật chặn Cao 1 vào lớp ô (chưa có hình tới L4): cả bản đồ giữ cây mặc định (E2E `e2e:canh-quan` bắt ở lac_ha)
+    if (Number(r["Cao"]) < 2)
+      errors.push(`Cây "${r.id}": cây (vật chặn) phải Cao >= 2 tới khi có hình lớp ô (L4)`);
+  }
+  for (const r of tables["Cảnh"].rows)
+    // `sanitizeScenery` cấm vật KHÔNG chặn cao >= 3 (người đi xuyên qua biến mất giữa tán)
+    if (r["Chặn"] === "khong" && Number(r["Cao"]) >= 3)
+      errors.push(`Cảnh "${r.id}": vật Chặn=khong không được Cao >= 3 (cho Chặn=co hoặc hạ Cao)`);
+  // Khuôn chặn (Cây, hoặc Cảnh Chặn=co, theo Chân) cần >= 1 dòng Ưu tiên 1: bậc Thấp chỉ vẽ Ưu tiên 1 mà vị trí khuôn không đổi theo bậc, thiếu thì ô chặn của khuôn đó bỏ trống
+  const khuonChan = new Map<string, boolean>();
+  for (const name of ["Cây", "Cảnh"] as const)
+    for (const r of tables[name].rows) {
+      if (r["Chặn"] !== "co") continue;
+      const key = `${name} Chân ${r["Chân"]}`;
+      khuonChan.set(key, (khuonChan.get(key) ?? false) || r["Ưu tiên"] === "1");
+    }
+  for (const [key, co] of khuonChan)
+    if (!co) errors.push(`${key}: khuôn chặn này chưa có dòng Ưu tiên 1 nào`);
   const tong =
     tables["Cây"].rows.length + tables["Thảm thực vật"].rows.length + tables["Cảnh"].rows.length;
   const tran = dungeon ? TONG_TOI_DA_BI_CANH : TONG_TOI_DA_THUONG;
@@ -669,6 +693,38 @@ describe("khung danh mục cảnh quan: hàm kiểm", () => {
         s.canh[0][8] = "2";
       }),
     ).not.toMatch(/Cảnh: đá/);
+  });
+
+  it("luật của bộ dựng scenery.json: cây Chặn=co, Cây Cao >= 2, Cảnh Chặn=khong Cao < 3, mỗi khuôn chặn có Ưu tiên 1", () => {
+    const loi = (tweak: (s: Record<string, string[][]>) => void) =>
+      sach(sampleDoc("zz", false, tweak)).join("\n");
+    expect(loi(() => {})).toBe(""); // mẫu: Cây Cao 3 Chặn=co, mọi khuôn chặn có dòng Ưu tiên 1
+    // cây không chặn
+    expect(loi((s) => (s.cay[2][5] = "khong"))).toMatch(/Cây "zz\.cay\.c2": cây phải Chặn=co/);
+    // cây Cao 1 (chỉ dòng Ưu tiên 2: không đụng luật khác)
+    expect(loi((s) => (s.cay[2][4] = "1"))).toMatch(
+      /Cây "zz\.cay\.c2": cây \(vật chặn\) phải Cao >= 2/,
+    );
+    expect(loi((s) => (s.cay[2][4] = "2"))).toBe("");
+    // vật KHÔNG chặn cao >= 3 ở bảng Cảnh
+    expect(loi((s) => ((s.canh[4][5] = "khong"), (s.canh[4][4] = "3")))).toMatch(
+      /Cảnh "zz\.canh\.k4": vật Chặn=khong không được Cao >= 3/,
+    );
+    expect(loi((s) => ((s.canh[4][5] = "khong"), (s.canh[4][4] = "2")))).toBe("");
+    // khuôn chặn thiếu Ưu tiên 1: cổ thụ 2x2 chỉ Ưu tiên 2 (hai cây 1x1 Ưu tiên 1 vẫn đủ chữ ký, nên chỉ luật khuôn đỏ)
+    expect(loi((s) => (s.cay[5][3] = "2x2"))).toMatch(
+      /Cây Chân 2x2: khuôn chặn này chưa có dòng Ưu tiên 1/,
+    );
+    expect(
+      loi((s) => {
+        s.cay[5][3] = "2x2";
+        s.cay[5][9] = "1";
+      }),
+    ).toBe("");
+    // Cảnh Chặn=co theo Chân cũng là một khuôn: đá 2x2 chỉ Ưu tiên 3
+    expect(loi((s) => (s.canh[5][3] = "2x2"))).toMatch(
+      /Cảnh Chân 2x2: khuôn chặn này chưa có dòng Ưu tiên 1/,
+    );
   });
 
   it("bắt hai dòng Cây cùng Tên (không đếm hai lần thành hai tên riêng)", () => {
