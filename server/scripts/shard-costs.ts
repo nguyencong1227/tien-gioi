@@ -117,7 +117,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:sect-confirm-touch": 171, // trung vị CI (5 lượt cùng đầu 8fd4f01d): 151,5 / 169,9 / 170,9 / 175,9 / 199,4 s; 3 x lớn nhất = 598 s > 300 nên có sàn ở SCRIPT_TIMEOUT_SEC
   "e2e:dhud-thu-gon": 31, // đo CI trung vị 08/12 (51 -> 31; trung vị CI 30.6 s (1 lượt))
   "e2e:thap-hud": 58, // đo CI trung vị 17/12 (ước 45 -> 58; trung vị CI 57,6 s (5 lượt `no_retry` XANH: 14,7 / 53,1 / 57,6 / 62,4 / 67,9 s))
-  "e2e:thu-mon-thap": 33, // đo CI trung vị 17/12 (ước 60 -> 33; trung vị CI 33,2 s (5 lượt `no_retry` XANH: 20,9 / 28,2 / 33,2 / 40,6 / 48,9 s))
+  "e2e:thu-mon-thap": 45, // đo CI trung vị 17/12 (33 -> 45 sau khi thêm mục Thủ Môn THẬT; 3 lượt `no_retry` XANH: 25,2 / 45,4 / 49,1 s; trước đó 5 lượt: 20,9 / 28,2 / 33,2 / 40,6 / 48,9 s)
   "e2e:tao-nv": 22, // đo CI trung vị 17/12 (ước 90 -> 22; trung vị CI 21,7 s (5 lượt `no_retry` XANH: 14,5 / 20,1 / 21,7 / 26,9 / 30,0 s))
   "e2e:ngoai-hinh-lop": 26, // đo CI trung vị 17/12 (ước 25 -> 26; trung vị CI 25,7 s (5 lượt `no_retry` XANH trên đầu 3b274844: 7,4 / 25,3 / 25,7 / 31,6 / 42,6 s; 5 lượt trước trên đầu b07d1c71, trước khi đổi tên mô-đun: 15,8 / 17,7 / 25,2 / 40,4 / 50,6 s); 3 x lớn nhất = 152 s < 300 nên không cần hạn riêng))
   "e2e:salon": 44, // đo CI trung vị 17/12 (ước 15 -> 44; trung vị CI 44,4 s (5 lượt `no_retry` XANH: 17,2 / 43,9 / 44,4 / 45,3 / 49,1 s; 3 x lớn nhất = 147 s < 300 nên không cần hạn riêng))
