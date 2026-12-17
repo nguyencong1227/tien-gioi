@@ -354,6 +354,32 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       expect(ev.rows[0].runs).toEqual({ base: 1, cand: 2 });
     });
 
+    it("lượt đo hỏng bị bỏ khỏi trung vị thì CẢNH BÁO số lượt dùng được / tổng (nit của B ở #2175); đủ lượt thì im", () => {
+      const results = [
+        half("p", "base", "low", {}, "b1"),
+        half("p", "base", "low", { heapGcMb: 0 }, "b2"), // collectGarbage lỗi
+        half("p", "base", "low", { heapGcMb: 0 }, "b3"),
+        half("p", "cand", "low", { heapGcMb: 36 }, "c1"),
+      ];
+      const ev = evaluateSceneryDelta(results);
+      expect(ev.ok).toBe(true); // vẫn đo được từ một lượt tốt, chỉ cảnh báo
+      expect(ev.warnings).toEqual([
+        "p (low, 4x): Heap giữ sau GC: dùng được 1/3 lượt nền, 1/1 lượt ứng viên (lượt đo hỏng bị bỏ khỏi trung vị)",
+      ]);
+      expect(evaluateSceneryDelta(pairOf("low")).warnings).toEqual([]);
+      expect(formatSceneryDeltaSummary(ev)).toContain("dùng được 1/3 lượt nền");
+      // lượt hỏng ở phía ứng viên cũng phải được báo (không chỉ phía nền)
+      const candBad = evaluateSceneryDelta([
+        half("p", "base", "low", {}, "b1"),
+        half("p", "cand", "low", {}, "c1"),
+        half("p", "cand", "low", { updateP95Ms: Number.NaN }, "c2"),
+      ]);
+      expect(candBad.ok).toBe(true);
+      expect(candBad.warnings).toEqual([
+        "p (low, 4x): JS update p95: dùng được 1/1 lượt nền, 1/2 lượt ứng viên (lượt đo hỏng bị bỏ khỏi trung vị)",
+      ]);
+    });
+
     it("tải máy: hàng ghi tải CAO NHẤT các lượt; > SCENERY_LOAD_WARN thì CẢNH BÁO (không phải vi phạm)", () => {
       const calm = evaluateSceneryDelta([
         half("p", "base", "low", { loadAvg1: 1.2 }),

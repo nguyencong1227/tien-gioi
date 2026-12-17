@@ -269,12 +269,16 @@ export function evaluateSceneryDelta(
         row.bad.push(`trần ${metric.label}`);
         continue;
       }
-      const base = median(
-        g.base.map((r) => usable(metric, r[metric.key])).filter((v) => v !== null),
-      );
-      const cand = median(
-        g.cand.map((r) => usable(metric, r[metric.key])).filter((v) => v !== null),
-      );
+      const baseVals = g.base.map((r) => usable(metric, r[metric.key])).filter((v) => v !== null);
+      const candVals = g.cand.map((r) => usable(metric, r[metric.key])).filter((v) => v !== null);
+      // Lượt có số đo hỏng bị bỏ khỏi trung vị: nói rõ còn dùng được bao nhiêu / tổng (nit của B ở #2175), để thấy khi trung vị chỉ còn từ một lượt
+      if (baseVals.length < g.base.length || candVals.length < g.cand.length) {
+        warnings.push(
+          `${id}: ${metric.label}: dùng được ${baseVals.length}/${g.base.length} lượt nền, ${candVals.length}/${g.cand.length} lượt ứng viên (lượt đo hỏng bị bỏ khỏi trung vị)`,
+        );
+      }
+      const base = median(baseVals);
+      const cand = median(candVals);
       if (base === null || cand === null) {
         row.deltas[metric.key] = null;
         violations.push({
