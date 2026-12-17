@@ -339,6 +339,15 @@ export function canhQuanViolations(
       errors.push(`Cây "${r["id"]}": cổ thụ phải Chặn=co`);
   }
   sub("Cây", q.cay, "cây");
+  const tenCay = new Set<string>();
+  for (const r of tables["Cây"].rows) {
+    const ten = r["Tên"].toLowerCase();
+    if (tenCay.has(ten))
+      errors.push(
+        `Cây "${r["id"]}": Tên "${r["Tên"]}" trùng một dòng Cây khác (biến thể màu ghi ở cột Biến thể)`,
+      );
+    tenCay.add(ten);
+  }
   const dang = new Set(tables["Cây"].rows.map((r) => r["Dáng"]));
   if (dang.size < q.cayDang)
     errors.push(`Cây: cần >= ${q.cayDang} Dáng khác nhau, đang ${dang.size}`);
@@ -421,7 +430,8 @@ export function canhQuanViolations(
 export function treeNamesUnique(mapId: string, all: Map<string, CanhQuanDoc>): string[] {
   const others = new Set<string>();
   for (const [id, d] of all) if (id !== mapId) for (const n of d.treeNames) others.add(n);
-  return (all.get(mapId)?.treeNames ?? []).filter((n) => !others.has(n));
+  // khử trùng: hai dòng cùng Tên chỉ đếm là MỘT tên riêng (nit của C ở #2143)
+  return [...new Set(all.get(mapId)?.treeNames ?? [])].filter((n) => !others.has(n));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -586,6 +596,13 @@ describe("khung danh mục cảnh quan: hàm kiểm", () => {
     ).toMatch(/cổ thụ phải Chặn=co/);
   });
 
+  it("bắt hai dòng Cây cùng Tên (không đếm hai lần thành hai tên riêng)", () => {
+    const loi = sach(sampleDoc("zz", false, (s) => (s.cay[1][1] = s.cay[0][1]))).join("\n");
+    expect(loi).toMatch(/trùng một dòng Cây khác/);
+    const doc = { treeNames: ["a", "a", "b"] };
+    expect(treeNamesUnique("x", new Map([["x", doc]]))).toEqual(["a", "b"]);
+  });
+
   it("bắt thiếu số lượng tối thiểu (cây, dáng, thảm, cảnh, xa, hiệu ứng, cụm)", () => {
     const loi = (tweak: (s: Record<string, string[][]>) => void) =>
       sach(sampleDoc("zz", false, tweak)).join("\n");
@@ -678,7 +695,7 @@ describe("khung danh mục cảnh quan: hàm kiểm", () => {
       ["aa", a],
       ["bb", b],
     ]);
-    // mẫu dùng cùng "Cây số i" ở hai bản đồ: chỉ "Tên của B" là riêng của bb; aa không có tên riêng nào
+    // mẫu dùng cùng "Cây số i" ở hai bản đồ: "Tên của B" là riêng của bb; ở aa chỉ "Cây số 0" riêng (bb đã đổi tên dòng đó)
     expect(treeNamesUnique("bb", all)).toEqual(["tên của b"]);
     expect(treeNamesUnique("aa", all)).toEqual(["cây số 0"]);
   });
@@ -692,7 +709,6 @@ describe("docs/canh-quan: các tệp thật", () => {
   const files = existsSync(DIR)
     ? readdirSync(DIR).filter((f) => f.endsWith(".md") && f !== "README.md")
     : [];
-  const docs = new Map<string, CanhQuanDoc>();
 
   it("mỗi tệp trùng đúng một id bản đồ thật", () => {
     for (const f of files)
@@ -705,13 +721,8 @@ describe("docs/canh-quan: các tệp thật", () => {
     const id = f.replace(/\.md$/, "");
     it(`${f}: đúng khung`, () => {
       const dungeon = id === LINH_HU_MAP_ID;
-      const { errors, doc } = canhQuanViolations(
-        id,
-        readFileSync(resolve(DIR, f), "utf8"),
-        dungeon,
-      );
+      const { errors } = canhQuanViolations(id, readFileSync(resolve(DIR, f), "utf8"), dungeon);
       expect(errors, `docs/canh-quan/${f}:\n- ${errors.join("\n- ")}`).toEqual([]);
-      docs.set(id, doc);
     });
   }
 
