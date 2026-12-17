@@ -364,6 +364,11 @@
       "mapId": "lac_ha",
       "files": [
         {
+          "path": "map-lac_ha/scenery.json",
+          "bytes": 11344,
+          "sha256": "605fc69bbafc6944216740958cfdae077d15df4eb37d4a45edb0bcb2c2614253"
+        },
+        {
           "path": "map-lac_ha/tileset_world.png",
           "bytes": 14087,
           "sha256": "14a387c179097238fa8ae5f23a65bee48b43cfbaaa083edac66e038390eda0ae"
@@ -374,7 +379,7 @@
           "sha256": "215e64a7c48bd21dc59513f1fe190cc54d033c188aee9d1cb2bafcfccc04adca"
         }
       ],
-      "bytes": 96493
+      "bytes": 107837
     },
     {
       "id": "map:lang_hoang",

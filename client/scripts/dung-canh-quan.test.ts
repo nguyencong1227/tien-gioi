@@ -120,6 +120,23 @@ describe("parseCanhQuanMd + buildSceneryJson: lược đồ", () => {
     expect(stringifySceneryJson(build("lac_ha"))).toBe(stringifySceneryJson(build("lac_ha")));
   });
 
+  it("id bọc dấu huyền (đúng cách README viết, `lac_ha.cay.x`) cho CÙNG kết quả với id trần; dấu huyền giữa ô không được bỏ", () => {
+    // md thật của lac_ha viết id trong dấu huyền: test khung (`canh-quan-doc.test.ts`) bỏ chúng, bộ dựng này phải bỏ giống hệt, nếu không `sanitizeScenery` từ chối cả tệp
+    const plain = fixtureMd("lac_ha");
+    const ticked = plain.replace(/^\| (lac_ha\.[a-z]+\.[a-z0-9_]+) \|/gm, "| `$1` |");
+    expect(ticked).not.toBe(plain);
+    expect(ticked).toMatch(/^\| `lac_ha\.cay\.tung` \|/m);
+    expect(build("lac_ha", ticked)).toEqual(build("lac_ha", plain));
+    expect(stringifySceneryJson(build("lac_ha", ticked))).toBe(
+      stringifySceneryJson(build("lac_ha", plain)),
+    );
+    // dấu huyền ở GIỮA ô (không bao cả ô) vẫn là chữ thường của ô: id hỏng này không được lẳng lặng thành id đúng
+    const mid = plain.replace(/^\| (lac_ha\.cay\.tung) \|/m, "| a`$1`b |");
+    expect(build("lac_ha", mid).kinds.map((k: { id: string }) => k.id)).toContain(
+      "a`lac_ha.cay.tung`b",
+    );
+  });
+
   it("md KHÔNG đúng khung thì báo (không đoán): đầu cột sai, thiếu mục, số ô sai", () => {
     const bad1 = fixtureMd("lac_ha", (s) => s.replace("| Dáng |", "| Kiểu |"));
     expect(() => build("lac_ha", bad1)).toThrow(/Cây: đầu cột phải đúng/);
@@ -148,6 +165,27 @@ describe("parseCanhQuanMd + buildSceneryJson: lược đồ", () => {
     expect(() => build("lac_ha", badSize)).toThrow(/Cỡ cụm phải dạng a-b/);
     const badKind = fixtureMd("lac_ha", (s) => s.replace("| xa | - |", "| mây | - |"));
     expect(() => build("lac_ha", badKind)).toThrow(/Loại phải xa hoặc hieu_ung/);
+    // catalog đóng: khuôn chặn mà mọi dòng đều Ưu tiên > 1 (cổ thụ 2x2 chỉ ở bậc Vừa trở lên) -> bậc Thấp bỏ trống ô chặn (V2): báo bằng lời của md
+    const noPri1Tree = fixtureMd("lac_ha", (s) =>
+      s.replace(
+        "| co_thu | 2x2 | 3 | co | 2 | hiem | moi_noi | 1 |",
+        "| co_thu | 2x2 | 3 | co | 2 | hiem | moi_noi | 2 |",
+      ),
+    );
+    expect(() => build("lac_ha", noPri1Tree)).toThrow(
+      /Cây Chân 2x2: khuôn chặn này chưa có dòng Ưu tiên 1/,
+    );
+    // vật Cảnh chặn nhiều ô cũng vậy; vật KHÔNG chặn (bia) và khuôn đã có một dòng ưu tiên 1 thì không bị báo
+    const noPri1Rock = fixtureMd("lac_ha", (s) =>
+      s.replace(
+        "| lac_ha.canh.da_c |",
+        "| lac_ha.canh.da_lon | Đá lớn | da_tang | 2x2 | 2 | co | hiem | moi_noi | 3 | Ghi chú đủ dài cho dòng |\n| lac_ha.canh.da_c |",
+      ),
+    );
+    expect(() => build("lac_ha", noPri1Rock)).toThrow(
+      /Cảnh Chân 2x2: khuôn chặn này chưa có dòng Ưu tiên 1/,
+    );
+    expect(() => build("lac_ha")).not.toThrow();
     // gom ĐỦ lỗi một lượt (không dừng ở lỗi đầu)
     const two = fixtureMd("lac_ha", (s) =>
       s.replace("| 2 | co | 2: hồng", "| 2 | khong | 2: hồng").replace("| 3-6 |", "| x |"),
