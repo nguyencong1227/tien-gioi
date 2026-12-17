@@ -12753,6 +12753,8 @@ function buildAtlas() {
   }
   // Lão Đò đứng ở hai bản đồ (id khác nhau, cùng một người): dùng lại khung `lao_do`, không tốn điểm ảnh
   pushAlias("npc-lao_do_ben_cuoi", "npc-lao_do");
+  // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC thủ môn tháp, KHÔNG vẽ mới (issue: dùng hình sẵn) — mượn khung thủ môn bí cảnh `thu_mon` (cùng vai mở cổng); NPC này hiển thị y hệt Thu Môn Bí Cảnh (màu `0x5a7a6a` chỉ dùng cho khung "dot" dự phòng khi chưa có khung, WorldScene.ts)
+  pushAlias("npc-vo_nhai", "npc-thu_mon");
 
   const itemIds = [
     "hoi_huyet_dan",

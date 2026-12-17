@@ -482,8 +482,8 @@ describe("towerMilestoneProblems", () => {
 });
 
 describe("towerNpcProblems", () => {
-  it("bảng thật sạch (hiện rỗng: E thêm NPC Thủ Môn ở lát T4)", () => {
-    expect(TOWER_NPCS).toEqual([]);
+  it("bảng thật sạch (E thêm NPC Thủ Môn `vo_nhai` ở lát T4, #2055)", () => {
+    expect(TOWER_NPCS).toEqual(["vo_nhai"]);
     expect(towerNpcProblems()).toEqual([]);
     expect(towerNpcProblems([])).toEqual([]);
   });
