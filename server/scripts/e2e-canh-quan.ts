@@ -5,15 +5,18 @@
 //   2. các khuôn phủ ĐÚNG số ô `T.Tree` (không thiếu: ô chặn không trống hình; không thừa), có nhiều loài (>= 4 màu nhuộm), có cổ thụ (cây cao >= 3 ô);
 //   3. VA CHẠM KHÔNG ĐỔI: `map.tiles` y hệt trước và sau (đồ hoạ không đổi ô logic);
 //   4. cổ thụ vào bộ mờ che người (L3): người chơi của mình đứng sau cổ thụ thì cổ thụ mờ;
-//   5. bản đồ khác (`lac_ha`) cũng chạy.
+//   5. bản đồ khác (`lac_ha`) cũng chạy;
+//   6. L1b: gói `map:<id>` CÓ `scenery.json` (dựng từ md mẫu bằng bộ dựng thật) thì rải bằng catalog của gói (`source` `pack`, màu nhuộm riêng của gói, phủ đúng ô cây,
+//      va chạm không đổi); tệp rỗng / không phải JSON thì dùng catalog tạm (`temp-fallback`) và vẫn thay cây; gói không có tệp thì KHÔNG tải gì (`temp`).
 // Đột biến: bỏ `stepScenery` khỏi `update` thì ca 1 đỏ; thay cây không kiểm phủ thì ca 2 đỏ khi catalog thiếu.
 // Chạy: `npm run build -w client && npm run e2e:canh-quan -w server` (cần google-chrome).
 import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import express from "express";
 import { Tab, killChrome, listenWithRetry, removeTmpDirs, sleep } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
@@ -35,6 +38,45 @@ async function main() {
   }
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-canh-quan-chrome-"));
   const app = express();
+  // L1b: gói `map:kiem_trach` giả có / không `scenery.json` (manifest sửa theo chế độ; tệp phục vụ từ bộ nhớ, KHÔNG ghi vào client/dist)
+  const mod = async (f: string) =>
+    (await import(pathToFileURL(path.join(repoRoot, f)).href)) as any;
+  const builder = await mod("client/scripts/canh-quan-md.mjs");
+  const fixture = await mod("client/scripts/canh-quan-fixture.ts");
+  let sceneryMode: "none" | "good" | "empty" | "badjson" = "none";
+  let sceneryHits = 0;
+  const sceneryBody = (): string | null =>
+    sceneryMode === "good"
+      ? builder.stringifySceneryJson(
+          builder.buildSceneryJson(
+            "kiem_trach",
+            builder.parseCanhQuanMd(fixture.fixtureMd("kiem_trach")),
+          ),
+        )
+      : sceneryMode === "empty"
+        ? '{"version":1,"mapId":"kiem_trach","frames":{},"kinds":[]}'
+        : sceneryMode === "badjson"
+          ? "not json {"
+          : null;
+  app.get("/packs/manifest.json", (_req, res) => {
+    const manifest = JSON.parse(readFileSync(path.join(clientDist, "packs/manifest.json"), "utf8"));
+    const body = sceneryBody();
+    if (body !== null) {
+      const pk = manifest.packs.find((x: { id: string }) => x.id === "map:kiem_trach");
+      pk.files.push({
+        path: "map-kiem_trach/scenery.json",
+        bytes: Buffer.byteLength(body),
+        sha256: createHash("sha256").update(body).digest("hex"),
+      });
+    }
+    res.set("Cache-Control", "no-store").json(manifest);
+  });
+  app.get("/packs/map-kiem_trach/scenery.json", (_req, res) => {
+    sceneryHits++;
+    const body = sceneryBody();
+    if (body === null) return void res.status(404).end();
+    res.set("Cache-Control", "no-store").type("application/json").send(body);
+  });
   app.use(express.static(clientDist));
   const httpServer = http.createServer(app);
   try {
@@ -126,6 +168,10 @@ async function main() {
     must(
       st.state === "done",
       `cảnh quan phải thay cây (state ${st.state}; phủ ${st.covered} / ${st.treeCells})`,
+    );
+    must(
+      st.source === "temp" && sceneryHits === 0,
+      `gói không có scenery.json thì dùng catalog tạm và KHÔNG tải tệp (source ${st.source}, ${sceneryHits} lần xin)`,
     );
     must(st.steps >= 100, `việc rải phải chia NHIỀU lát (>= 100), thấy ${st.steps}`);
     // tiến độ TRẢI QUA nhiều khung (ngân sách mỗi khung), không xong trong một khung: đếm số giá trị `steps` khác nhau thấy ở các khung liên tiếp
@@ -239,6 +285,86 @@ async function main() {
     const st2 = JSON.parse(String(await ev(`JSON.stringify(window.__scene.scenery)`)));
     must(st2.state === "done" && st2.covered === st2.treeCells, `lac_ha: ${JSON.stringify(st2)}`);
     ok(`lac_ha cũng chạy: ${st2.objects} vật, phủ ${st2.treeCells} ô cây`);
+
+    // ---------------------------------------------------------------- 6. L1b: gói có `scenery.json`
+    const runPack = async (mode: typeof sceneryMode) => {
+      sceneryMode = mode;
+      sceneryHits = 0;
+      await T.send("Page.navigate", { url: "about:blank" });
+      await T.send("Page.navigate", {
+        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=1`,
+      });
+      await T.waitFor(
+        `!!window.__scene && !!window.__scene.state?.players`,
+        "cảnh dựng xong",
+        60000,
+      );
+      await T.waitFor(
+        `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+        `cảnh quan rải xong (${mode})`,
+        60000,
+      );
+      const hashB = Number(await ev(tilesHash));
+      const s6 = JSON.parse(String(await ev(`JSON.stringify(window.__scene.scenery)`)));
+      const tints: number[] = JSON.parse(
+        String(
+          await ev(
+            `JSON.stringify([...new Set(window.__scene.visualTrees.map((t) => t.tintTopLeft))])`,
+          ),
+        ),
+      );
+      const hashA = Number(await ev(tilesHash));
+      return { s: s6, tints, hashSame: hashA === hashB, hits: sceneryHits };
+    };
+    // 6a. gói CÓ scenery.json (md mẫu: tùng, ĐÀO hồng, cây khô, cổ thụ 2x2, đại thụ 3x3; thảm + đá bị bỏ vì chưa có hình)
+    const good = await runPack("good");
+    out(
+      `  gói có scenery.json: ${JSON.stringify(good.s)} tints=${good.tints.length} xin=${good.hits}`,
+    );
+    must(good.hits >= 1, "gói có scenery.json mà client không xin tệp");
+    must(
+      good.s.source === "pack",
+      `phải rải bằng catalog của gói (source ${good.s.source}, lỗi ${good.s.error})`,
+    );
+    must(
+      good.s.state === "done" && good.s.covered === good.s.treeCells,
+      `gói: ${JSON.stringify(good.s)}`,
+    );
+    must(
+      good.tints.includes(0xffc0d0),
+      "thiếu màu hồng của cây đào (chỉ có trong gói), catalog của gói chưa được dùng",
+    );
+    must(
+      !good.tints.includes(0xffb890),
+      "còn màu của catalog tạm (phong): phải dùng catalog của gói thay hẳn",
+    );
+    must(good.hashSame, "map.tiles đổi: đồ hoạ KHÔNG được đổi va chạm");
+    ok(
+      `gói có scenery.json: rải bằng catalog của gói (${good.tints.length} màu, có hồng đào), phủ đúng ${good.s.treeCells} ô cây, va chạm không đổi`,
+    );
+    // 6b. tệp rỗng (kinds []) và 6c. không phải JSON: catalog tạm, vẫn thay cây
+    for (const mode of ["empty", "badjson"] as const) {
+      const r = await runPack(mode);
+      must(r.hits >= 1, `${mode}: client không xin tệp`);
+      must(
+        r.s.source === "temp-fallback" && r.s.state === "done" && r.s.covered === r.s.treeCells,
+        `${mode}: phải dùng catalog tạm và vẫn thay cây: ${JSON.stringify(r.s)}`,
+      );
+      must(
+        r.tints.includes(0xffb890) && !r.tints.includes(0xffc0d0),
+        `${mode}: màu phải là của catalog tạm`,
+      );
+      ok(
+        `gói có scenery.json ${mode === "empty" ? "RỖNG" : "KHÔNG phải JSON"}: dùng catalog tạm, vẫn thay cây, không lỗi`,
+      );
+    }
+    // 6d. gỡ tệp khỏi gói: lại như cũ (không xin tệp)
+    const gone = await runPack("none");
+    must(
+      gone.hits === 0 && gone.s.source === "temp",
+      `gói không có tệp: ${JSON.stringify(gone.s)} xin=${gone.hits}`,
+    );
+    ok("gói không có scenery.json: catalog tạm và KHÔNG tải tệp");
 
     must(T.errors.length === 0, `lỗi trang: ${T.errors.slice(0, 3).join(" | ")}`);
     ok("không có lỗi / ngoại lệ của trang");

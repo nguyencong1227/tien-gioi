@@ -106,6 +106,54 @@ describe("SceneryJob: chạy theo ngân sách, cho đúng kết quả placeScene
   });
 });
 
+describe("SceneryJob.tryStep: không bao giờ ném lỗi (dữ liệu lạ làm bộ rải hỏng giữa chừng)", () => {
+  const id = "lac_ha";
+  const map = getMap(id)!;
+  const npcs = npcSpotsOf(id);
+
+  it("việc bình thường: running rồi done, kết quả y hệt step", () => {
+    const job = new SceneryJob(map, sampleCatalog(id), "high", npcs, fakeClock(1).now);
+    let r = job.tryStep(2);
+    let calls = 0;
+    while (r === "running" && calls++ < 100000) r = job.tryStep(2);
+    expect(r).toBe("done");
+    expect(job.error).toBeNull();
+    expect(job.result!.fingerprint).toBe(
+      placeScenery(map, sampleCatalog(id), "high", npcs).fingerprint,
+    );
+    expect(job.tryStep(2)).toBe("done"); // gọi tiếp sau khi xong: vẫn done
+  });
+
+  it("bộ rải ném lỗi giữa chừng: trả failed (không ném), error có lý do, gọi tiếp vẫn failed, không có kết quả", () => {
+    // bản đồ giả mà đọc `tiles` ném lỗi: bộ rải ném ngay ở lát đầu
+    const broken = {
+      def: map.def,
+      get tiles(): never {
+        throw new Error("ô hỏng");
+      },
+    } as unknown as typeof map;
+    const job = new SceneryJob(broken, sampleCatalog(id), "high", npcs, fakeClock(1).now);
+    let r: string = "";
+    expect(() => (r = job.tryStep(2))).not.toThrow();
+    expect(r).toBe("failed");
+    expect(job.error).toMatch(/ô hỏng/);
+    expect(job.result).toBeNull();
+    expect(job.tryStep(2)).toBe("failed");
+    expect(job.done).toBe(false);
+  });
+
+  it("`step` thường vẫn ném lỗi như cũ (chỉ `tryStep` nuốt): bên gọi cũ không đổi hành vi", () => {
+    const broken = {
+      def: map.def,
+      get tiles(): never {
+        throw new Error("ô hỏng");
+      },
+    } as unknown as typeof map;
+    const job = new SceneryJob(broken, sampleCatalog(id), "high", npcs, fakeClock(1).now);
+    expect(() => job.step(2)).toThrow(/ô hỏng/);
+  });
+});
+
 describe("catalog + hình tạm", () => {
   it("tempCatalog đi qua sanitizeScenery; chỉ có cây chặn; có khuôn 1x1 / 2x2 / 3x3 ưu tiên 1; hình tạm khớp id", () => {
     const { catalog, looks } = tempCatalog("kiem_trach");
