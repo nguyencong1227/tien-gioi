@@ -4,8 +4,7 @@
  * Khi `scenery.json` thật của gói bản đồ có (L1b + L4) thì thay mô-đun này; chỉ chạy sau cờ `?scenery=1` (mặc định TẮT).
  */
 import { VISUAL_TREE_FRAME } from "../map-visual";
-import { sanitizeScenery } from "./scenery-data";
-import { DEFAULT_SCENERY_LIMITS, type SceneryCatalog } from "./scenery-types";
+import type { SceneryCatalog, SceneryKind } from "./scenery-types";
 
 /** Cờ `?scenery=1` (mặc định TẮT cho tới khi A cho bật sau L5). */
 export function sceneryEnabled(search: string): boolean {
@@ -121,7 +120,10 @@ const TEMP_KINDS: readonly TempKind[] = [
 
 const cache = new Map<string, { catalog: SceneryCatalog; looks: ReadonlyMap<string, TempLook> }>();
 
-/** Catalog tạm của bản đồ `mapId` (đã qua `sanitizeScenery` như dữ liệu thật) và bảng hình tạm theo id loại. Nhớ theo bản đồ. */
+/**
+ * Catalog tạm của bản đồ `mapId` và bảng hình tạm theo id loại. Nhớ theo bản đồ. Dựng TRỰC TIẾP (không qua `sanitizeScenery`: dữ liệu của chính mã này, và bộ kiểm tệp ~2 KB gzip chưa cần có trong gói
+ * cho tới khi có `scenery.json` thật, L1b); test (`scenery-job.test.ts`) tuần tự hoá catalog này rồi cho qua `sanitizeScenery` để CHỨNG MINH nó hợp lệ như dữ liệu thật.
+ */
 export function tempCatalog(mapId: string): {
   catalog: SceneryCatalog;
   looks: ReadonlyMap<string, TempLook>;
@@ -129,28 +131,32 @@ export function tempCatalog(mapId: string): {
   const have = cache.get(mapId);
   if (have) return have;
   const f = VISUAL_TREE_FRAME;
-  const raw = {
-    version: 1,
-    mapId,
-    frames: { [FRAME]: { x: f.x, y: f.y, w: f.w, h: f.h } },
-    kinds: TEMP_KINDS.map((k) => ({
-      id: `${mapId}.cay.${k.slug}`,
-      blocks: true,
-      w: k.w,
-      d: k.d,
-      height: k.height,
-      frames: k.tints.map(() => FRAME),
-      density: k.density,
-      grows: ["moi_noi"],
-      priority: k.priority,
-    })),
-  };
-  const r = sanitizeScenery(raw, mapId, DEFAULT_SCENERY_LIMITS);
-  if (!r.ok) throw new Error(`catalog tạm hỏng: ${r.error}`);
+  const kinds: SceneryKind[] = TEMP_KINDS.map((k) => ({
+    id: `${mapId}.cay.${k.slug}`,
+    group: "cay",
+    blocks: true,
+    w: k.w,
+    d: k.d,
+    height: k.height,
+    frames: k.tints.map(() => FRAME),
+    density: k.density,
+    grows: ["moi_noi"],
+    priority: k.priority,
+  }));
   const looks = new Map<string, TempLook>(
     TEMP_KINDS.map((k) => [`${mapId}.cay.${k.slug}`, { scale: k.scale, tints: k.tints }]),
   );
-  const out = { catalog: r.catalog, looks };
+  const out = {
+    catalog: {
+      mapId,
+      frames: new Map([[FRAME, { x: f.x, y: f.y, w: f.w, h: f.h }]]),
+      kinds,
+      clusters: [],
+      far: [],
+      fx: [],
+    },
+    looks,
+  };
   cache.set(mapId, out);
   return out;
 }

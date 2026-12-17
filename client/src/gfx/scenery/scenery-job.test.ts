@@ -5,7 +5,9 @@ import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { SceneryJob } from "./scenery-job";
 import { npcSpotsOf, placeScenery } from "./scenery-place";
 import { sceneryViolations } from "./scenery-check";
+import { sanitizeScenery } from "./scenery-data";
 import { sampleCatalog } from "./scenery-fixture";
+import { DEFAULT_SCENERY_LIMITS } from "./scenery-types";
 import { sceneryEnabled, tempCatalog } from "./scenery-temp";
 import type { Tier } from "../quality";
 
@@ -152,6 +154,25 @@ describe("catalog + hình tạm", () => {
         groups: ["cay"],
       }).join("\n"),
     ).toMatch(/V2 ô chặn|V5 catalog: thiếu cây 1x1/);
+  });
+
+  it("catalog tạm (dựng trực tiếp, không qua sanitize trong gói) HỢP LỆ như dữ liệu thật: tuần tự hoá rồi `sanitizeScenery` cho ra đúng catalog đó", () => {
+    for (const mid of ["kiem_trach", "lac_ha", "bi_canh_linh_hu"]) {
+      const { catalog } = tempCatalog(mid);
+      const raw = {
+        version: 1,
+        mapId: mid,
+        frames: Object.fromEntries(catalog.frames),
+        // `group` suy ra từ id khi đọc tệp
+        kinds: catalog.kinds.map(({ group: _g, ...rest }) => rest),
+        clusters: [],
+        far: [],
+        fx: [],
+      };
+      const r = sanitizeScenery(raw, mid, DEFAULT_SCENERY_LIMITS);
+      expect(r.ok, mid).toBe(true);
+      if (r.ok) expect(r.catalog).toEqual(catalog);
+    }
   });
 
   it("nhớ theo bản đồ (cùng đối tượng), khác bản đồ thì khác id", () => {
