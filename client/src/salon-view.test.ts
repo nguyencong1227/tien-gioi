@@ -138,10 +138,21 @@ describe("salon: canh nối dây (mã nguồn)", () => {
     expect(panel).toMatch(
       /const msg = q\.canApply\s*\?\s*salonPayload\(d\.getNpc\(\), current, draft, gender, owned, table\)\s*:\s*undefined;\s*if \(!msg\) return;[\s\S]*?d\.requestClose\(\);\s*d\.onSalon\(msg\);/,
     );
-    expect(panel).toContain("modalStack.push(MODAL_ID)");
-    expect(panel).toContain("modalStack.remove(MODAL_ID)");
-    expect(panel).toContain("focusModal($(MODAL_ID))");
-    expect(panel).toContain("returnFocus()");
+    // Chỉ tính DÒNG MÃ, bỏ dòng chú thích: đột biến "chú thích dòng gọi" (review của A ở #2122) không được lọt qua `toContain`
+    const code = panel
+      .split("\n")
+      .filter((l) => !l.trim().startsWith("//"))
+      .join("\n");
+    expect(code).toMatch(/^\s*modalStack\.push\(MODAL_ID\);/m);
+    expect(code).toMatch(/^\s*modalStack\.remove\(MODAL_ID\);/m);
+    expect(code).toMatch(/^\s*focusModal\(\$\(MODAL_ID\)\);/m);
+    // `hide()` trả focus: dòng gọi phải nằm TRONG hàm `hide` (không chỉ đâu đó trong tệp). Lưu ý: ở Chrome thật `returnFocus()` không có người mở (`triggerEl`) chỉ focus canvas khi canvas có tabindex,
+    // mà canvas game không có, nên `document.activeElement` sau khi đóng là BODY dù có gọi hay không (B đo ở #2124): không canh được bằng Chrome, chỉ canh được dòng gọi.
+    const hide = code.slice(
+      code.indexOf("export function hide"),
+      code.indexOf("export function refresh"),
+    );
+    expect(hide).toMatch(/^\s*returnFocus\(\);/m);
   });
 
   it("ui.ts: Esc và đóng hết đóng hộp; tin wardrobe / ngoại hình / ví đổi thì hộp đang mở vẽ lại", () => {

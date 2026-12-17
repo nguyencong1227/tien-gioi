@@ -29,8 +29,14 @@ export const TOWER_PARTY_MAX = 4;
 export const TOWER_MIN_REALM = 4;
 /** Tầng có danh hiệu mốc (E thêm vào `TITLES` ở lát T4). */
 export const TOWER_MILESTONES: readonly number[] = [10, 20, 30, 40];
-/** Số mục tối thiểu mỗi ô của `TOWER_POOLS` (`towerViolations`). Bảng MẪU của A (T1) chỉ cần 1; D (lát T3) điền đủ rồi nâng lên 3 (thiết kế mục 4). */
-export const TOWER_POOL_MIN = 1;
+/**
+ * Số mục tối thiểu mỗi ô **KHÔNG-phải-trùm** của `TOWER_POOLS` (`towerViolations`, áp cho `lau_la` / `tinh_anh`): đủ để vòng xoay `(n + k) % độ dài ô`
+ * cho các tầng cùng vai trong một đoạn không lặp y hệt. Ô `trum` KHÔNG bị áp (miễn): trùm đoạn chỉ xuất hiện ĐÚNG MỘT tầng (tầng 5, 10, ..., 40; xoay
+ * `(n + 0) % độ dài` luôn ra cùng một con) nên MỘT trùm là đủ — bắt `trum` >= 3 sẽ buộc mỗi ô trùm có 3 boss cùng bậc, mà Nguyên Anh (dải `thap`) HIỆN CHỈ
+ * CÓ 1 boss (`thien_han_vuong`), KHÔNG thể (xem thân PR #2054 + `docs/QUAI_YEU_TOC_DE_XUAT.md`: A thêm quái Nguyên Anh — đặc biệt hệ hoả và trùm — đợt sau).
+ * Bảng MẪU của A (T1) chỉ cần 1; D (lát T3) điền >= 3 cho ô không-trùm rồi nâng từ 1 lên 3.
+ */
+export const TOWER_POOL_MIN = 3;
 
 /**
  * NPC Thủ Môn Vô Nhai: id trong `NPCS` mà người chơi đứng gần (`NPC_RANGE`) mới được `towerEnter` (như Thủ Môn Bí Cảnh). DỮ LIỆU của E (lát T4):
@@ -158,35 +164,80 @@ type LoosePools = Partial<
 >;
 
 /**
- * Bảng MẪU nhỏ của A (lát T1) để khung chạy được; **D thay bằng bảng thật ở lát T3** (>= 3 quái mỗi ô khi nâng `TOWER_POOL_MIN`).
- * Quy tắc: đúng bậc của dải (`TOWER_BAND_REALM`, `MONSTER_REALM`), `trum` là quái `boss`, không dùng quái chỉ-triệu-hồi (`SUMMON_ONLY_KINDS`);
- * ưu tiên cùng hệ với đoạn. **Hệ còn THIẾU quái ở bậc đó thì mượn hệ gần nhất** (ô ghi `// mượn`): Nguyên Anh chưa có quái hệ hoả,
- * Hóa Thần chưa có quái hệ kim / mộc / thuỷ; D quyết (hoặc báo A thêm quái, mục 4 của thiết kế).
+ * Bảng quái THẬT (lát T3, #2054). Quy tắc: đúng bậc của dải (`TOWER_BAND_REALM`, `MONSTER_REALM`), `trum` là quái `boss`, không dùng quái chỉ-triệu-hồi
+ * (`SUMMON_ONLY_KINDS`); ưu tiên cùng hệ với đoạn (quái thật của hệ đứng đầu ô để vòng xoay `(n + k)` ra nó trước). **Hệ THIẾU quái ở bậc đó thì mượn hệ
+ * gần nhất** (ô ghi `// mượn`); mọi ô KHÔNG-trùm đủ >= `TOWER_POOL_MIN` (3). Mỗi ô `trum` chỉ được dùng ĐÚNG MỘT tầng (trùm đoạn ở tầng 5, 10, ..., 40; xoay
+ * `(n + 0) % độ dài` luôn ra cùng một con) nên ô trum KHÔNG bị bắt >= 3 (xem chú thích `TOWER_POOL_MIN`).
  *
- * Hai NHÓM ô chưa tầng nào dùng ở bản 40 tầng (nhắc của B ở #2052): `thap.tho` (đoạn 1-4 là kim / mộc / thuỷ / hoả) và `cao.hoa` (đoạn 5-8 là thổ / kim / mộc / thuỷ).
- * Vẫn PHẢI đủ (`towerPoolProblems` đòi đủ 30 ô) để thêm tầng 41+ chỉ là thêm bảng, nhưng D không cần đầu tư công sức vào hai nhóm này lúc T3 (điền tối thiểu).
- * Mỗi ô `trum` chỉ được dùng ĐÚNG MỘT tầng (trùm đoạn ở tầng 5, 10, ..., 40; xoay `(n + 0) % độ dài` luôn ra cùng một con): một con là đủ, thêm con thì thừa ở bản này.
+ * THIẾU HỤT (báo A thêm quái đợt sau, `docs/QUAI_YEU_TOC_DE_XUAT.md`):
+ * - **Nguyên Anh (dải `thap`) chỉ có 5 quái**: phong_nha(kim) · doc_tuoc(moc) · cot_tuong(tho) · han_lang(thuy) + 1 trùm thien_han_vuong(thuy). KHÔNG có hệ hoả;
+ *   chỉ 1 trùm → mọi ô lâu-la/tinh-anh mượn cả 4, ô trum chỉ có thien_han_vuong (1 boss — miễn `TOWER_POOL_MIN`).
+ * - **Hóa Thần (dải `cao`) thiếu hệ kim / mộc / thuỷ** (chỉ có hoa = huyết tộc 7, phong 3, tho = cuong_thi 1) → mượn hệ hoa (huyết tộc, hợp không khí tháp).
  */
 export const TOWER_POOLS: TowerPools = {
+  // --- Dải `thap` (tầng 1-20): quái Nguyên Anh (bậc 4). Chỉ 4 quái không-trùm + 1 trùm → mọi ô mượn. ---
   thap: {
-    kim: { lau_la: ["phong_nha"], tinh_anh: ["cot_tuong"], trum: ["thien_han_vuong"] },
-    moc: { lau_la: ["doc_tuoc"], tinh_anh: ["cot_tuong"], trum: ["thien_han_vuong"] },
-    thuy: { lau_la: ["han_lang"], tinh_anh: ["cot_tuong"], trum: ["thien_han_vuong"] },
-    hoa: { lau_la: ["doc_tuoc"], tinh_anh: ["cot_tuong"], trum: ["thien_han_vuong"] }, // mượn mộc (mộc sinh hoả)
-    tho: { lau_la: ["han_lang"], tinh_anh: ["cot_tuong"], trum: ["thien_han_vuong"] },
+    kim: {
+      lau_la: ["phong_nha", "doc_tuoc", "cot_tuong", "han_lang"], // mượn moc/tho/thuy
+      tinh_anh: ["phong_nha", "doc_tuoc", "cot_tuong", "han_lang"], // mượn moc/tho/thuy
+      trum: ["thien_han_vuong"], // mượn thuy (Nguyên Anh chỉ 1 trùm)
+    },
+    moc: {
+      lau_la: ["doc_tuoc", "cot_tuong", "han_lang", "phong_nha"], // mượn tho/thuy/kim
+      tinh_anh: ["doc_tuoc", "cot_tuong", "han_lang", "phong_nha"], // mượn tho/thuy/kim
+      trum: ["thien_han_vuong"], // mượn thuy
+    },
+    thuy: {
+      lau_la: ["han_lang", "phong_nha", "doc_tuoc", "cot_tuong"], // mượn kim/moc/tho
+      tinh_anh: ["han_lang", "phong_nha", "doc_tuoc", "cot_tuong"], // mượn kim/moc/tho
+      trum: ["thien_han_vuong"], // thật (thuy)
+    },
+    hoa: {
+      lau_la: ["doc_tuoc", "han_lang", "cot_tuong", "phong_nha"], // mượn hết (không có quái hoả; mượn mộc trước — mộc sinh hoả)
+      tinh_anh: ["doc_tuoc", "han_lang", "cot_tuong", "phong_nha"], // mượn hết
+      trum: ["thien_han_vuong"], // mượn thuy
+    },
+    tho: {
+      lau_la: ["cot_tuong", "han_lang", "phong_nha", "doc_tuoc"], // mượn thuy/kim/moc
+      tinh_anh: ["cot_tuong", "han_lang", "phong_nha", "doc_tuoc"], // mượn thuy/kim/moc
+      trum: ["thien_han_vuong"], // mượn thuy
+    },
   },
+  // --- Dải `cao` (tầng 21-40): quái Hóa Thần (bậc 5). Dư quái hoa/phong/tho; thiếu kim/moc/thuy → mượn hoa. ---
   cao: {
-    kim: { lau_la: ["hac_phong_lang"], tinh_anh: ["thuong_nguyet_lang"], trum: ["lang_vuong"] }, // mượn phong
-    moc: { lau_la: ["hac_phong_lang"], tinh_anh: ["thuong_nguyet_lang"], trum: ["lang_vuong"] }, // mượn phong
-    thuy: { lau_la: ["nga_quy"], tinh_anh: ["xich_diem_lang"], trum: ["huyet_ma_ho_phap"] }, // mượn hoả
-    hoa: { lau_la: ["huyet_nguyet_lang"], tinh_anh: ["xich_diem_lang"], trum: ["lang_vuong"] },
-    tho: { lau_la: ["nga_quy"], tinh_anh: ["cuong_thi"], trum: ["thien_lang_vuong"] },
+    kim: {
+      lau_la: ["huyet_anh", "huyet_mi", "nga_quy"], // mượn hoa (huyết tộc)
+      tinh_anh: ["huyet_nguyet_lang", "xich_diem_lang", "luyen_huyet_de_tu"], // mượn hoa
+      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong", "huyet_hai_lao_ma"], // đủ 4 trùm Hóa Thần: tầng trùm 25 / 30 / 35 / 40 (n % 4 = 1 / 2 / 3 / 0) ra bốn trùm KHÁC NHAU
+    },
+    moc: {
+      lau_la: ["luyen_huyet_de_tu", "huyet_anh", "huyet_sat_chan_truyen"], // mượn hoa
+      tinh_anh: ["nga_quy", "huyet_mi", "xich_diem_lang"], // mượn hoa
+      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong", "huyet_hai_lao_ma"], // đủ 4 trùm Hóa Thần: tầng trùm 25 / 30 / 35 / 40 (n % 4 = 1 / 2 / 3 / 0) ra bốn trùm KHÁC NHAU
+    },
+    thuy: {
+      lau_la: ["huyet_sat_chan_truyen", "nga_quy", "huyet_mi"], // mượn hoa
+      tinh_anh: ["huyet_anh", "luyen_huyet_de_tu", "huyet_nguyet_lang"], // mượn hoa
+      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong", "huyet_hai_lao_ma"], // đủ 4 trùm Hóa Thần: tầng trùm 25 / 30 / 35 / 40 (n % 4 = 1 / 2 / 3 / 0) ra bốn trùm KHÁC NHAU
+    },
+    hoa: {
+      lau_la: ["huyet_anh", "huyet_mi", "huyet_nguyet_lang", "huyet_sat_chan_truyen"], // thật (hoa)
+      tinh_anh: ["luyen_huyet_de_tu", "nga_quy", "xich_diem_lang"], // thật (hoa)
+      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong", "huyet_hai_lao_ma"], // đủ 4 trùm Hóa Thần: tầng trùm 25 / 30 / 35 / 40 (n % 4 = 1 / 2 / 3 / 0) ra bốn trùm KHÁC NHAU
+    },
+    tho: {
+      lau_la: ["cuong_thi", "huyet_anh", "huyet_mi"], // mượn hoa (cuong_thi thật-tho)
+      tinh_anh: ["cuong_thi", "nga_quy", "xich_diem_lang"], // mượn hoa
+      trum: ["lang_vuong", "huyet_ma_ho_phap", "thien_lang_vuong", "huyet_hai_lao_ma"], // đủ 4 trùm Hóa Thần: tầng trùm 25 / 30 / 35 / 40 (n % 4 = 1 / 2 / 3 / 0) ra bốn trùm KHÁC NHAU
+    },
   },
 };
 
 /**
- * Phần thưởng hoàn thành một tầng (cùng dạng `DungeonReward`): bảng SỐ MẪU, D cân bằng ở lát T3 (`npm run can-bang -w server`). Số mẫu cố ý THẤP (một tầng ~ 5 phút, Linh Hư Bí Cảnh
- * cho 700 một lượt ~ 17 phút; 10 tầng thưởng / ngày): chỉ để khung chạy được, KHÔNG phải số đã cân.
+ * Phần thưởng hoàn thành một tầng (cùng dạng `DungeonReward`): Linh thạch cố định + đồ rơi (từng thành viên tung riêng). **Số KHỞI ĐIỂM của T3** (chưa cân
+ * thật — `npm run can-bang -w server` mục Vô Nhai Uyên là việc T2 máy chủ, sau): neo khung bí cảnh (Linh Hư cho 700 Linh thạch / lượt ~ 12-17 phút, 3 lượt
+ * ngày), một tầng ~ 5 phút nên mỗi tầng ~ 1/4-1/3 giá trị đó; 10 tầng thưởng / ngày → tổng ~ ngang một ngày bí cảnh. Đồ = đan hồi máu / linh lực DÙNG ĐƯỢC ở bậc người vào tháp (Nguyên Anh trở lên, `TOWER_MIN_REALM`) và bán được: Đại Hồi (dải `thap`), Thượng Hồi (dải `cao`). KHÔNG dùng
+ * đan hộ đạo (`forRealm` 1-3, chỉ đột phá bậc thấp, không bán) hay Tụ Khí Đan (`maxExp` 300, vô nghĩa với thanh tu vi Nguyên Anh): `towerRewardProblems` kiểm lỗi này.
  */
 export interface TowerReward {
   readonly coin: number;
@@ -199,14 +250,38 @@ export interface TowerReward {
 
 export const TOWER_REWARD: Readonly<Record<TowerBand, Readonly<Record<TowerKind, TowerReward>>>> = {
   thap: {
-    lau_la: { coin: 120, items: [] },
-    tinh_anh: { coin: 180, items: [] },
-    trum: { coin: 300, items: [] },
+    lau_la: { coin: 150, items: [{ itemId: "dai_hoi_huyet_dan", qty: 1, chance: 0.5 }] },
+    tinh_anh: {
+      coin: 220,
+      items: [
+        { itemId: "dai_hoi_huyet_dan", qty: 1, chance: 0.5 },
+        { itemId: "dai_hoi_linh_dan", qty: 1, chance: 0.3 },
+      ],
+    },
+    trum: {
+      coin: 380,
+      items: [
+        { itemId: "dai_hoi_huyet_dan", qty: 2, chance: 0.6 },
+        { itemId: "dai_hoi_linh_dan", qty: 1, chance: 0.5 },
+      ],
+    },
   },
   cao: {
-    lau_la: { coin: 200, items: [] },
-    tinh_anh: { coin: 300, items: [] },
-    trum: { coin: 500, items: [] },
+    lau_la: { coin: 260, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 1, chance: 0.5 }] },
+    tinh_anh: {
+      coin: 400,
+      items: [
+        { itemId: "dai_hoi_linh_dan", qty: 1, chance: 0.5 },
+        { itemId: "thuong_hoi_linh_dan", qty: 1, chance: 0.25 },
+      ],
+    },
+    trum: {
+      coin: 680,
+      items: [
+        { itemId: "dai_hoi_linh_dan", qty: 2, chance: 0.7 },
+        { itemId: "thuong_hoi_huyet_dan", qty: 1, chance: 0.4 },
+      ],
+    },
   },
 };
 

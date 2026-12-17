@@ -5,6 +5,7 @@ import {
   TOWER_FLOORS,
   TOWER_REWARD,
   monsterRealmOf,
+  sellPrice,
   towerFloorOf,
 } from "@tien-gioi/shared";
 import { expectedBookValue, monsterEconomy } from "./simulate";
@@ -91,12 +92,14 @@ describe("floorValue / huntCoinPerMin (công thức)", () => {
     expect(floorValue({ ...fake(2, 1, 0), simSeconds: null, realMinutes: null })).toBeNull();
   });
 
-  it("Linh thạch ròng = thưởng tầng - đan đã uống; tỉ số = (ròng / phút) / (săn / phút)", () => {
+  it("Linh thạch ròng = thưởng + giá bán đồ thưởng kỳ vọng − đan đã uống; tỉ số = (ròng / phút) / (săn / phút)", () => {
     const f = towerFloorOf(2)!;
     const reward = TOWER_REWARD[f.band][f.kind];
+    // Bảng thật (T3) có đồ thưởng; giá trị tiền của chúng = tổng (chance × qty × giá bán) — xem `floorValue`.
+    const itemsEv = reward.items.reduce((a, i) => a + i.chance * i.qty * sellPrice(i.itemId), 0);
     const v0 = floorValue(fake(2, 2, 0))!;
-    expect(v0.coinNet).toBe(reward.coin); // bảng mẫu chưa có đồ thưởng
-    expect(v0.coinPerMin).toBeCloseTo(reward.coin / 2, 6);
+    expect(v0.coinNet).toBe(reward.coin + itemsEv);
+    expect(v0.coinPerMin).toBeCloseTo((reward.coin + itemsEv) / 2, 6);
     expect(v0.ratio).toBeCloseTo(v0.coinPerMin / v0.huntPerMin, 9);
     const v1 = floorValue(fake(2, 2, 4))!;
     expect(v1.coinNet).toBeLessThan(v0.coinNet); // uống đan thì ròng thấp hơn

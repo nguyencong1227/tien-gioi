@@ -11,6 +11,8 @@ import {
   TOWER_PLAN,
   TOWER_POOLS,
   TOWER_POOL_MIN,
+  ITEMS,
+  TOWER_MIN_REALM,
   TOWER_REWARD,
   TOWER_REWARD_COIN_MAX,
   dayKey,
@@ -36,12 +38,24 @@ const run = (p: Mut) => towerViolations({ pools: p as unknown as TowerPools });
 const hasMsg = (bad: string[], needle: string) => bad.some((m) => m.includes(needle));
 
 describe("towerViolations: bảng thật", () => {
-  it("bảng mẫu của T1 sạch", () => {
+  it("bảng quái + thưởng thật của T3 sạch", () => {
     expect(towerViolations()).toEqual([]);
   });
 
-  it("TOWER_POOL_MIN hiện là 1 (D nâng lên 3 ở lát T3 cùng bảng thật)", () => {
-    expect(TOWER_POOL_MIN).toBe(1);
+  it("TOWER_POOL_MIN = 3 (nâng từ 1 ở lát T3; áp cho ô không-trùm)", () => {
+    expect(TOWER_POOL_MIN).toBe(3);
+  });
+
+  it("ô trum MIỄN mức tối thiểu: lau_la < 3 bị bắt, trum < 3 không bị bắt (đúng 1 boss vẫn sạch)", () => {
+    // lau_la có 1 quái (< 3): bị bắt (mức áp cho vai không-trùm).
+    const p = clonePools();
+    p.cao.hoa.lau_la = ["huyet_anh"];
+    expect(hasMsg(run(p), "pools.cao.hoa.lau_la: có 1 quái, cần >= 3")).toBe(true);
+    // trum có 1 quái (< 3): KHÔNG bị bắt (miễn); bảng vẫn sạch vì thien_han_vuong là boss thật bậc 4.
+    const q = clonePools();
+    q.thap.kim.trum = ["thien_han_vuong"];
+    expect(hasMsg(run(q), "có 1 quái, cần >= 3")).toBe(false);
+    expect(towerViolations({ pools: q as unknown as TowerPools })).toEqual([]);
   });
 });
 
@@ -165,6 +179,36 @@ describe("towerViolations: bảng thưởng", () => {
     const r = cloneRewards();
     r.cao.trum.items = [{ itemId: "tu_khi_dan", qty: 2, chance: 0.5 }];
     expect(run2(r)).toEqual([]);
+  });
+
+  it("đồ thưởng phải DÙNG ĐƯỢC ở bậc người vào tháp: đan hộ đạo của bậc thấp hơn TOWER_MIN_REALM bị báo (người ở tháp luôn từ Nguyên Anh)", () => {
+    const r = cloneRewards();
+    // Đột Phá Đan: `forRealm` 1 (đỉnh Luyện Khí), không bán được => rác với người Nguyên Anh+
+    r.thap.tinh_anh.items = [{ itemId: "dot_pha_dan", qty: 1, chance: 0.15 }];
+    const bad = run2(r);
+    expect(hasMsg(bad, 'thưởng thap.tinh_anh: "dot_pha_dan" là đan hộ đạo bậc 1')).toBe(true);
+    // đồ KHÔNG phải đan hộ đạo (status không `forRealm`, đan hồi, đan tu vi) thì qua
+    const buff = ITEMS.find((i) => i.effect?.kind === "status" && i.effect.forRealm === undefined);
+    r.thap.tinh_anh.items = [
+      ...(buff ? [{ itemId: buff.id, qty: 1, chance: 0.1 }] : []),
+      { itemId: "dai_hoi_huyet_dan", qty: 1, chance: 0.5 },
+    ];
+    expect(run2(r)).toEqual([]);
+  });
+
+  it("bảng thưởng THẬT: không đan hộ đạo bậc thấp (mọi đan hộ đạo hiện có đều forRealm < TOWER_MIN_REALM nên không đưa đan hộ đạo nào vào tháp)", () => {
+    const guards = ITEMS.filter(
+      (i) => i.effect?.kind === "status" && i.effect.forRealm !== undefined,
+    );
+    expect(guards.length).toBeGreaterThan(0);
+    for (const g of guards)
+      if (g.effect?.kind === "status" && (g.effect.forRealm ?? 0) < TOWER_MIN_REALM)
+        for (const band of Object.values(TOWER_REWARD))
+          for (const reward of Object.values(band))
+            expect(
+              reward.items.some((it) => it.itemId === g.id),
+              g.id,
+            ).toBe(false);
   });
 
   it("thiếu ô thưởng và dải lạ", () => {
