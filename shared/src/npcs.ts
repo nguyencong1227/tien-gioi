@@ -738,6 +738,7 @@ export const NPCS: NpcDef[] = [
   {
     // Cổng vào Vô Nhai Uyên — tháp 40 tầng (docs/THIET_KE_VO_NHAI_UYEN.md, QUYET_DINH_M3 mục 83): chỉ đội trưởng mở được,
     // nút do server dựng theo điều kiện của đội (server/src/systems/tower.ts). Đứng gần thủ môn bí cảnh; toạ độ cách mọi NPC > 64px (data-integrity).
+    // HÌNH: mượn khung thủ môn bí cảnh `thu_mon` (gen-assets alias); hiển thị y hệt Thu Môn Bí Cảnh. Năm dòng thoại dưới KHÔNG hiển thị trong tháp — cửa tháp dùng TOWER_GATE_GREETING của client (tower-gate.ts); giữ vì khuôn NpcDef cần dialog >= 4 dòng.
     id: "vo_nhai",
     name: "Diêu Không",
     title: "Thủ Môn Vô Nhai",
