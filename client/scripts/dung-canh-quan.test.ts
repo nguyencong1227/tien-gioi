@@ -10,6 +10,7 @@ import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
 import { sceneryViolations } from "../src/gfx/scenery/scenery-check";
 import { npcSpotsOf, placeScenery } from "../src/gfx/scenery/scenery-place";
 import { VISUAL_TREE_FRAME } from "../src/gfx/map-visual";
+import { MAP_STYLES, hasOwnStyle, type MapStyle } from "../src/gfx/map-style";
 import { DEFAULT_SCENERY_LIMITS, type SceneryCatalog } from "../src/gfx/scenery/scenery-types";
 import type { Tier } from "../src/gfx/quality";
 import {
@@ -25,6 +26,20 @@ import { DEFAULT_PACKS_DIR } from "./build-packs.mjs";
 import { fixtureMd } from "./canh-quan-fixture";
 
 adoptTiledMapFiles();
+
+/** Mọi màu của một kiểu bản đồ (chữ thường, không `#`): ánh phủ, phủ nền (nếu có), vignette, sương, nước, hai màu của năm loại trang trí. Bảng màu của md PHẢI đủ chừng ấy màu (A bắt thiếu vignette ở ma_xa_hoang, 18/12). */
+function styleColorsOf(st: MapStyle): Set<string> {
+  const hex = (n: number) => n.toString(16).padStart(6, "0");
+  const nums = [
+    st.ambient.color,
+    st.vignette.color,
+    st.fog.color,
+    st.water.shimmer,
+    ...(st.tileTint ? [st.tileTint.color] : []),
+    ...Object.values(st.decor.palette).flat(),
+  ];
+  return new Set(nums.map(hex));
+}
 const TIERS: Tier[] = ["low", "mid", "high", "ultra"];
 const build = (id: string, md = fixtureMd(id)) => buildSceneryJson(id, parseCanhQuanMd(md));
 const catalogOf = (id: string, json: unknown): SceneryCatalog => {
@@ -320,6 +335,26 @@ describe("MD THẬT của D / G -> tệp THẬT trong gói bản đồ (canh b�
       .filter((id) => !ids.includes(id));
     expect(orphans).toEqual([]);
   });
+
+  it.each(ids.filter(hasOwnStyle))(
+    "%s: bảng màu của md KHỚP đúng các màu của MAP_STYLES (hai chiều: không thừa, không thiếu)",
+    (id) => {
+      const md = fs.readFileSync(path.join(DEFAULT_DOCS_DIR, `${id}.md`), "utf8");
+      const section = md.slice(md.indexOf("## Bảng màu"), md.indexOf("\n## Cây"));
+      const inMd = new Set(
+        [...section.matchAll(/#([0-9a-fA-F]{6})\b/g)].map((m) => m[1].toLowerCase()),
+      );
+      const inStyle = styleColorsOf(MAP_STYLES[id]);
+      const missing = [...inStyle].filter((c) => !inMd.has(c)).sort();
+      const extra = [...inMd].filter((c) => !inStyle.has(c)).sort();
+      expect(extra, `${id}: màu trong md KHÔNG có ở MAP_STYLES`).toEqual([]);
+      // Luật TUYỆT ĐỐI, không ngoại lệ (ba md đầu `lac_ha` / `hac_phong` / `am_suong` đã được thêm dòng còn thiếu cùng PR này).
+      expect(
+        missing,
+        `${id}: màu của MAP_STYLES (vignette = "Viền tối", sương, nước, ánh phủ...) chưa có dòng trong bảng màu md`,
+      ).toEqual([]);
+    },
+  );
 
   it.each(ids)(
     "%s: md dựng được; nếu đã có tệp thì qua sanitizeScenery + bộ rải 4 bậc sạch V1-V9",
