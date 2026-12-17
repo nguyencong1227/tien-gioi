@@ -476,6 +476,30 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
     });
   });
 
+  describe("mốc đo máy rảnh đã commit (docs/perf-scenery-results.json, 18/12/2026)", () => {
+    const base = JSON.parse(
+      fs.readFileSync(path.join(repo, "docs/perf-scenery-results.json"), "utf8"),
+    ) as Row[];
+
+    it("đủ 36 lượt (2 bản đồ x 3 bậc x 2 vai x 3 lượt), mọi lượt sẵn sàng, đo lúc máy rảnh (tải <= 4)", () => {
+      expect(base).toHaveLength(36);
+      for (const r of base) {
+        expect(r.ready, String(r.id)).toBe(true);
+        expect(r.loadAvg1 as number, String(r.id)).toBeLessThanOrEqual(4);
+      }
+      expect(new Set(base.map((r) => r.pair))).toEqual(new Set(SCENERY_PAIR_MAPS));
+      expect(new Set(base.map((r) => r.id)).size).toBe(12); // 12 kịch bản, mỗi cái 3 lượt
+    });
+
+    it("mốc nằm trong trần chênh lệch kể cả --strict-js (đổi trần / mã cổng phải đo lại mốc)", () => {
+      const ev = evaluateSceneryDelta(base, { strictJs: true });
+      expect(ev.violations).toEqual([]);
+      expect(ev.ok).toBe(true);
+      expect(ev.rows).toHaveLength(6);
+      for (const r of ev.rows) expect(r.deltas.drawCallsP95, r.pair).toBe(0);
+    });
+  });
+
   describe("bộ kịch bản cặp (sceneryPairScenarios)", () => {
     const all = sceneryPairScenarios();
     it("kiem_trach + lac_ha x ba bậc x {nền, ứng viên} = 12 kịch bản, id duy nhất, CPU 4x, opt-in", () => {

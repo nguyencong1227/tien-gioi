@@ -306,18 +306,24 @@ TG_PERF_EXTRA="map=kiem_trach&weather=1&fog=1&water=1&visual=<0|1>" \
 
 ### 7.2b Cặp nền / ứng viên bằng harness (A, #2156, 18/12/2026)
 
-Chạy `measure-mobile-perf.mjs --scenery-pairs --repeat 3` (CPU 4x, 50 bot, sương / thời tiết / nước; nền = `visual=1`, ứng viên = `visual=1&scenery=1`; hình TẠM của L2, cây thay 1:1), Chrome 159 + GPU thật, **tải máy 10-17** (nhiều dev chạy test song song, KHÔNG phải máy rảnh), ghim `taskset -c 4,6`. Mọi lượt `ready` (ứng viên `scenery.state = done`, cây cũ huỷ hết). Trung vị ba lượt:
+Lệnh: `taskset -c 4,6 node client/scripts/measure-mobile-perf.mjs --scenery-pairs --repeat 3 --write --strict-js` (CPU 4x, 50 bot, sương / thời tiết / nước; nền = `visual=1`, ứng viên = `visual=1&scenery=1`; hình TẠM của L2, cây thay 1:1), Chrome 159 + GPU thật. Mọi lượt `ready` (ứng viên `scenery.state = done`, cây cũ huỷ hết). Trung vị ba lượt, xen kẽ nền / ứng viên.
 
-| Bản đồ | Bậc | Draw call p95 nền -> ứng viên | Heap giữ sau GC (MB) nền -> ứng viên | JS p95 (ms), các lượt nền / ứng viên |
-|---|---|---|---|---|
-| `kiem_trach` (catalog tạm) | Thấp | 6 -> 6 | 35,7 -> 35,7 | 1,1 / 2,9 / 1,8 và 0,8 / 2,5 / 1,2 |
-| `kiem_trach` | Vừa | 8 -> 8 | 36,6 -> 36,6 | 1,3 / 4,4 / 3,4 và 1,1 / 4,3 / 2,4 |
-| `kiem_trach` | Cao | 8 -> 8 | 37,0 -> 37,2 | 1,0 / 4,5 / 1,4 và 1,1 / 3,6 / 1,9 |
-| `lac_ha` (gói thật) | Thấp | 6 -> 6 | 32,2 -> 32,7 | 1,5 / 5,8 / 1,7 và 1,4 / 3,5 / 2,1 |
-| `lac_ha` | Vừa | 9 -> 9 | 34,0 -> 33,6 | 1,6 / 4,4 / 2,5 và 1,8 / 3,8 / 1,9 |
-| `lac_ha` | Cao | 9 -> 9 | 33,6 -> 33,0 | 1,7 / 3,4 / 1,9 và 4,1 / 1,8 / 3,5 |
+**(a) Máy rảnh (tải 1 phút 2,5-3,5), `--strict-js`: cả sáu cặp ĐẠT trần chênh lệch của bảng 6.2.**
 
-Đọc: (1) **draw call giống hệt** nền và ứng viên ở cả sáu cặp (trần +1 còn nguyên), **heap giữ lệch -0,6 .. +0,5 MB** (trần +3 / +4 / +5 còn rất xa): hai số tất định, tin được ở mọi tải máy. Hợp lý vì hình tạm thay cây 1:1 (không thêm sprite); chi phí thật chỉ xuất hiện khi L4 thêm lớp ô thảm / cảnh. (2) **JS p95 KHÔNG dùng được ở tải này**: cùng một cấu hình dao động 1,0-5,8 ms giữa các lượt, hiệu trung vị -1,0 .. +1,6 ms theo CẢ HAI chiều (ứng viên "nhanh hơn" nền ở bốn cặp), lớn hơn trần +0,5 / +0,7 / +1,0. Vì vậy cổng chênh lệch (`scenery-perf.mjs`) chỉ chặn CỨNG draw call và heap; JS vượt trần lúc tải máy > 4 là CẢNH BÁO "nhiễu" (bảng ghi "JS nhiễu (tải cao)"), còn `--strict-js` (hoặc `PERF_STRICT_JS=1`) chặn cứng cả JS: dùng trên runner rảnh, sau khi có >= 5 lượt CI `no_retry` cho thấy hiệu JS ổn định quanh 0. Một lần chạy riêng ở tải ~4 (ghim lõi, `kiem_trach` Thấp, 5 lượt xen kẽ) cho JS p95 0,8-1,2 ms ở cả hai nửa, hiệu -0,3 ms: đúng dải B đo ở 7.1 lúc máy rảnh. (3) Chưa đo ở lát này: camera rừng dày (mục 7.3), bậc Rất cao, GPU yếu.
+| Bản đồ | Bậc | Draw call p95 nền -> ứng viên | Heap giữ sau GC (MB) nền -> ứng viên | JS p95 (ms), ba lượt nền và ba lượt ứng viên | Hiệu JS / draw / heap (trần) |
+|---|---|---|---|---|---|
+| `kiem_trach` (catalog tạm) | Thấp | 6 -> 6 | 35,9 -> 36,3 | 1,5 / 1,0 / 0,8 và 1,4 / 1,0 / 1,0 | 0 ms / 0 / +0,4 MB (+0,5 / +1 / +3) |
+| `kiem_trach` | Vừa | 8 -> 8 | 37,2 -> 37,4 | 1,7 / 1,8 / 1,1 và 1,5 / 1,1 / 1,1 | -0,6 ms / 0 / +0,2 MB (+0,7 / +1 / +4) |
+| `kiem_trach` | Cao | 8 -> 8 | 35,5 -> 37,5 | 1,4 / 1,3 / 1,3 và 1,0 / 1,2 / 1,2 | -0,1 ms / 0 / **+2,0 MB** (+1,0 / +1 / +5) |
+| `lac_ha` (gói thật) | Thấp | 6 -> 6 | 32,6 -> 32,7 | 1,5 / 1,3 / 1,5 và 1,4 / 1,4 / 1,2 | -0,1 ms / 0 / +0,1 MB (+0,5 / +1 / +3) |
+| `lac_ha` | Vừa | 9 -> 9 | 33,8 -> 34,0 | 1,6 / 1,6 / 1,6 và 1,6 / 1,6 / 1,5 | 0 ms / 0 / +0,2 MB (+0,7 / +1 / +4) |
+| `lac_ha` | Cao | 9 -> 9 | 34,1 -> 33,7 | 1,5 / 1,5 / 1,5 và 1,6 / 1,6 / 1,5 | +0,1 ms / 0 / -0,4 MB (+1,0 / +1 / +5) |
+
+Đọc: hình tạm thay cây 1:1 nên **không thêm draw call, không thêm sprite**; chi phí đo được chỉ là heap giữ +0,1 .. +0,4 MB (một ca +2,0 MB ở `kiem_trach` Cao, đáy nền thấp bất thường 35,5, vẫn xa trần +5) và JS p95 trong dải nhiễu (±0,6 ms). Đây là mốc "hình tạm"; chi phí thật chỉ xuất hiện khi L4 thêm lớp ô thảm / cảnh nên cần đo lại bằng đúng lệnh trên sau mỗi lát hình.
+
+**(b) Máy bận (tải 10-17, nhiều dev chạy test song song): JS p95 KHÔNG dùng được.** Cùng một cấu hình dao động 1,0-5,8 ms giữa các lượt; hiệu trung vị -1,0 .. +1,6 ms theo CẢ HAI chiều (ứng viên "nhanh hơn" nền ở bốn cặp), lớn hơn trần +0,5 / +0,7 / +1,0; trong khi draw call vẫn +0 và heap -0,6 .. +0,5 MB (tất định). Vì vậy cổng chênh lệch (`scenery-perf.mjs`) chặn CỨNG draw call và heap ở mọi tải; JS vượt trần lúc tải máy > 4 là CẢNH BÁO "nhiễu" (bảng ghi "JS nhiễu (tải cao)"); `--strict-js` (hoặc `PERF_STRICT_JS=1`) chặn cứng cả JS: dùng trên máy rảnh như (a) và trên runner CI sau khi có >= 5 lượt `no_retry` cho thấy hiệu JS ổn định quanh 0. Ghim làn lõi `taskset -c 4,6` giúp ở tải ~4 nhưng không cứu được tải 10+.
+
+Chưa đo ở lát này: camera rừng dày (mục 7.3), bậc Rất cao, GPU yếu (`FORCE_SWIFTSHADER=1`).
 
 ### 7.3 Chưa đo (đã nhờ C)
 
