@@ -274,6 +274,19 @@ function checkCommon(
     const parts = r["Mọc ở"].split(",").map((s) => s.trim());
     for (const p of parts) oneOf(errors, where, "Mọc ở", p, MOC_O);
     if (new Set(parts).size !== parts.length) errors.push(`${where}: Mọc ở lặp giá trị`);
+    // Giá trị loại trừ nhau (cách hiểu ở README, A chốt 17/12): bộ rải đọc HOẶC trong nhóm, VÀ giữa các nhóm, nên các tổ hợp này không bao giờ khớp ô nào hoặc vô nghĩa
+    const tileKinds = ["co", "co_cao", "dat", "cat", "nuoc"];
+    if (parts.includes("moi_noi") && parts.some((p) => tileKinds.includes(p)))
+      errors.push(
+        `${where}: Mọc ở không ghép moi_noi với loại ô khác (moi_noi đã là mọi ô đi được)`,
+      );
+    if (parts.includes("trong_tran") && parts.includes("ngoai_tran"))
+      errors.push(`${where}: Mọc ở không ghép trong_tran với ngoai_tran`);
+    // lòng trấn toàn T.Stone (shared/src/map.ts): `trong_tran` + loại ô (co / co_cao / dat / cat / nuoc) không bao giờ khớp ô nào; muốn mọi ô trong trấn thì `moi_noi, trong_tran`
+    if (parts.includes("trong_tran") && parts.some((p) => tileKinds.includes(p)))
+      errors.push(
+        `${where}: Mọc ở không ghép trong_tran với loại ô (lòng trấn toàn đá lát): dùng moi_noi, trong_tran`,
+      );
   }
   if (r["Chân"] !== undefined) oneOf(errors, where, "Chân", r["Chân"], CHAN);
   if (r["Chặn"] !== undefined) oneOf(errors, where, "Chặn", r["Chặn"], CHAN_BLOCK);
@@ -419,6 +432,24 @@ export function canhQuanViolations(
     const p1 = tables[name].rows.filter((r) => r["Ưu tiên"] === "1").length;
     if (p1 < 2) errors.push(`${name}: cần >= 2 dòng Ưu tiên 1, đang ${p1}`);
   }
+  // Chữ ký (loài x biến thể) của vật CHẶN 1x1 ưu tiên 1: ở bậc Thấp chỉ có chúng, và bộ rải chống lặp (không quá 2 giống hệt liền nhau, V6 của #2158) cần >= 3 chữ ký mỗi nhóm.
+  const chanMotUuTien = (name: string) =>
+    tables[name].rows.filter(
+      (r) => r["Chặn"] === "co" && r["Chân"] === "1x1" && r["Ưu tiên"] === "1",
+    );
+  const chuKyCay = chanMotUuTien("Cây").reduce(
+    (n, r) => n + Number(/^[1-4]/.exec(r["Biến thể"])?.[0] ?? 1),
+    0,
+  );
+  if (chuKyCay < 3)
+    errors.push(
+      `Cây: cần >= 3 chữ ký (loài x biến thể) Chặn=co, Chân=1x1, Ưu tiên 1, đang ${chuKyCay}`,
+    );
+  const chuKyCanh = chanMotUuTien("Cảnh").length; // bảng Cảnh không có cột Biến thể: mỗi dòng một chữ ký
+  if (chuKyCanh > 0 && chuKyCanh < 3)
+    errors.push(
+      `Cảnh: đá / vật chặn 1x1 Ưu tiên 1 phải không có dòng nào hoặc >= 3 dòng, đang ${chuKyCanh}`,
+    );
   const tong =
     tables["Cây"].rows.length + tables["Thảm thực vật"].rows.length + tables["Cảnh"].rows.length;
   const tran = dungeon ? TONG_TOI_DA_BI_CANH : TONG_TOI_DA_THUONG;
@@ -490,7 +521,7 @@ export function sampleDoc(
     "co",
     "hiem",
     "can_da",
-    i < 2 ? "1" : "3",
+    i < 3 ? "1" : "3",
     GHI,
   ]);
   const xaFx = [
@@ -586,6 +617,19 @@ describe("khung danh mục cảnh quan: hàm kiểm", () => {
     expect(loi((s) => (s.cay[0][7] = "nhieu"))).toMatch(/Mật độ = "nhieu"/);
     expect(loi((s) => (s.cay[0][8] = "co, sao_hoa"))).toMatch(/Mọc ở = "sao_hoa"/);
     expect(loi((s) => (s.cay[0][9] = "4"))).toMatch(/Ưu tiên = "4"/);
+    expect(loi((s) => (s.cay[0][8] = "moi_noi, co"))).toMatch(/không ghép moi_noi/);
+    expect(loi((s) => (s.cay[0][8] = "moi_noi, nuoc"))).toMatch(/không ghép moi_noi/);
+    expect(loi((s) => (s.cay[0][8] = "trong_tran, ngoai_tran"))).toMatch(
+      /không ghép trong_tran với ngoai_tran/,
+    );
+    expect(loi((s) => (s.cay[0][8] = "co, trong_tran"))).toMatch(
+      /không ghép trong_tran với loại ô/,
+    );
+    expect(loi((s) => (s.cay[0][8] = "trong_tran, nuoc"))).toMatch(
+      /không ghép trong_tran với loại ô/,
+    );
+    expect(loi((s) => (s.cay[0][8] = "moi_noi, trong_tran"))).not.toMatch(/không ghép/); // hợp lệ: mọi ô đi được trong lòng trấn
+    expect(loi((s) => (s.cay[0][8] = "co, co_cao, ven_nuoc"))).not.toMatch(/không ghép/);
     expect(loi((s) => (s.cay[0][6] = "9"))).toMatch(/Biến thể phải dạng/);
     expect(loi((s) => (s.cay[0][4] = "12"))).toMatch(/Cao phải số nguyên 1-8/);
     expect(
@@ -594,6 +638,37 @@ describe("khung danh mục cảnh quan: hàm kiểm", () => {
         s.cay[0][5] = "khong";
       }),
     ).toMatch(/cổ thụ phải Chặn=co/);
+  });
+
+  it("chữ ký vật chặn 1x1 ưu tiên 1: Cây >= 3 (loài x biến thể); Cảnh không có dòng nào hoặc >= 3 dòng", () => {
+    const loi = (tweak: (s: Record<string, string[][]>) => void) =>
+      sach(sampleDoc("zz", false, tweak)).join("\n");
+    expect(loi(() => {})).toBe(""); // mẫu: 2 dòng cây x 2 biến thể = 4 chữ ký, 3 cảnh chặn 1x1 ưu tiên 1
+    // Cây: hai dòng ưu tiên 1 một biến thể = 2 chữ ký < 3
+    expect(
+      loi((s) => {
+        s.cay[0][6] = "1";
+        s.cay[1][6] = "1";
+      }),
+    ).toMatch(/Cây: cần >= 3 chữ ký/);
+    // một dòng 3 biến thể + một dòng 1 biến thể = 4: đủ
+    expect(
+      loi((s) => {
+        s.cay[0][6] = "3: a, b, c";
+        s.cay[1][6] = "1";
+      }),
+    ).toBe("");
+    // vật chặn 1x1 ưu tiên 1 chỉ tính Chặn=co, Chân=1x1: đổi Chân hoặc Chặn thì không còn được tính
+    expect(loi((s) => (s.cay[0][3] = "2x2"))).toMatch(/Cây: cần >= 3 chữ ký/);
+    expect(loi((s) => (s.cay[0][5] = "khong"))).toMatch(/Cây: cần >= 3 chữ ký/);
+    // Cảnh: 2 dòng thì sai, 0 dòng thì được (bản đồ không có đá), 3 dòng được
+    expect(loi((s) => (s.canh[2][8] = "3"))).toMatch(/Cảnh: đá \/ vật chặn 1x1 Ưu tiên 1/);
+    expect(
+      loi((s) => {
+        for (const r of s.canh) r[8] = "3";
+        s.canh[0][8] = "2";
+      }),
+    ).not.toMatch(/Cảnh: đá/);
   });
 
   it("bắt hai dòng Cây cùng Tên (không đếm hai lần thành hai tên riêng)", () => {
