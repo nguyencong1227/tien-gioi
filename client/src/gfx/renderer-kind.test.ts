@@ -113,5 +113,7 @@ describe("nối dây ở WorldScene (đột biến bỏ nhánh Canvas phải đ�
     expect(body.indexOf("this.detectRenderer()")).toBeGreaterThan(0);
     expect(body.indexOf("this.detectRenderer()")).toBeLessThan(body.indexOf("makeTextures(this)"));
     expect(src).toMatch(/rendererKindOf\(this\.sys\.game\.renderer\?\.type,/);
+    // và GHI kết quả vào kho (đột biến "đọc xong rồi bỏ" sống nếu chỉ kiểm dòng đọc)
+    expect(src).toMatch(/setRendererKind\(kind\)/);
   });
 });
