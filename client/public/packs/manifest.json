@@ -402,6 +402,11 @@
       "mapId": "lang_hoang",
       "files": [
         {
+          "path": "map-lang_hoang/scenery.json",
+          "bytes": 11706,
+          "sha256": "710bf45e4f2a1205c6d14147fe63a32ccf163b33247a7fc3df4ed55abf098eb2"
+        },
+        {
           "path": "map-lang_hoang/tileset_world.png",
           "bytes": 19489,
           "sha256": "7ef40a103c933eea19fadbe5c14475603d7c068477efba8238789fd034c636f2"
@@ -412,7 +417,7 @@
           "sha256": "d74dcb175ede6cc8791da76aafc70ab788b04e04346d00bbdfee515dca92fd57"
         }
       ],
-      "bytes": 145752
+      "bytes": 157458
     },
     {
       "id": "map:ma_xa_hoang",

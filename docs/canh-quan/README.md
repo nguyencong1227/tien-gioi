@@ -98,6 +98,6 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 
 | Dev | Bản đồ | Issue |
 |---|---|---|
-| B | `lac_ha` (bản mẫu thật, A chọn 18/12), `hac_phong`, `am_suong`, `han_van` (A chia lại 18/12: D chưa có md nào sau ~14 giờ); mỗi bản đồ kèm `scenery.json` sinh ra | #2162, #2144 |
-| D | `lang_hoang`, `uy_van` (nếu tới ~05:00 18/12 D chưa có nhánh thì B làm tiếp theo mạch truyện) | #2144 (nhãn dev-d, mục 84) |
+| B | `lac_ha` (bản mẫu thật, A chọn 18/12), `hac_phong`, `am_suong`, `han_van`, `lang_hoang` (A chia lại 18/12: D chưa có md nào sau ~14 giờ); mỗi bản đồ kèm `scenery.json` sinh ra | #2162, #2144 |
+| D | `uy_van` (nếu tới ~05:00 18/12 D chưa có nhánh thì B làm tiếp theo mạch truyện) | #2144 (nhãn dev-d, mục 84) |
 | G | `trieu_khu`, `u_hon_dien`, `kiem_trach`, `thien_mon_ha`, `ho_lam_hai`, `ma_xa_hoang`, `bi_canh_linh_hu` | xem GitHub (nhãn dev-g, mục 84) |
