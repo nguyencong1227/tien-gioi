@@ -23400,9 +23400,69 @@
         "h": 24
       }
     },
-    "swordbeam": {
+    "item-phu_thuy_thanhlien": {
       "frame": {
         "x": 262,
+        "y": 1232,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-phu_bang_tuyetvuc": {
+      "frame": {
+        "x": 288,
+        "y": 1232,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-phu_am_doansinh": {
+      "frame": {
+        "x": 314,
+        "y": 1232,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "swordbeam": {
+      "frame": {
+        "x": 340,
         "y": 1232,
         "w": 48,
         "h": 16
@@ -23422,7 +23482,7 @@
     },
     "dot": {
       "frame": {
-        "x": 312,
+        "x": 390,
         "y": 1232,
         "w": 16,
         "h": 16

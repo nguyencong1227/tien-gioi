@@ -993,6 +993,43 @@ export const ITEMS: ItemDef[] = [
     cooldown: 5_000,
     color: 0x7a5aa0,
   },
+  // Phù đợt 3 (#2027): ba phù hệ thủy / băng / âm ở bậc Kim Đan -> Nguyên Anh (rarity 3), lấp ba hệ chưa có phù bậc cao.
+  // Nguồn tên từ Vạn Kiếp Tu Tiên (`docs/NGUON_NOI_DUNG.md` mục 3), viết lại thành tên Tiên Giới; hiệu ứng `amp_<hệ>` có sẵn.
+  // ratio theo bậc trong khung AMP_MAX_RATIO (KĐ 0,20 / NA 0,25-0,28), ms 60000; KHÔNG vào ITEM_VALUE (sellPrice 0). Nguyên liệu
+  // đồ quái rơi ĐÃ CÓ theo band bậc phù [3,4] (KĐ: quái Âm Sương; NA: quái Hàn Vân); phí Linh thạch là chỗ xả tiền, theo bậc.
+  {
+    id: "phu_thuy_thanhlien",
+    name: "Thanh Liên Phù",
+    type: "consumable",
+    stack: 9,
+    rarity: 3,
+    desc: "Tăng 20% sát thương chiêu hệ Thủy trong 60 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "amp_thuy", ratio: 0.2, ms: 60_000 },
+    cooldown: 5_000,
+    color: 0x3a7ab0,
+  },
+  {
+    id: "phu_bang_tuyetvuc",
+    name: "Tuyết Vực Phù",
+    type: "consumable",
+    stack: 9,
+    rarity: 3,
+    desc: "Tăng 26% sát thương chiêu hệ Băng trong 60 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "amp_bang", ratio: 0.26, ms: 60_000 },
+    cooldown: 5_000,
+    color: 0x8ad0e8,
+  },
+  {
+    id: "phu_am_doansinh",
+    name: "Đoạn Sinh Phù",
+    type: "consumable",
+    stack: 9,
+    rarity: 3,
+    desc: "Tăng 27% sát thương chiêu hệ Âm trong 60 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "amp_am", ratio: 0.27, ms: 60_000 },
+    cooldown: 5_000,
+    color: 0x7a5aa0,
+  },
   // ---------- Trang bị (rèn ở Thợ rèn, xem recipes.ts) ----------
   {
     id: "lang_nha_kiem",

@@ -42,6 +42,10 @@ describe("giá trị vật phẩm", () => {
       "phu_tho_nhambich",
       "phu_phong_thanhphong",
       "phu_am_uhon",
+      // Phù đợt 3 (#2027): ba hệ thủy / băng / âm bậc Kim Đan -> Nguyên Anh
+      "phu_thuy_thanhlien",
+      "phu_bang_tuyetvuc",
+      "phu_am_doansinh",
     ]);
     for (const i of ITEMS) {
       if (khong_gia.has(i.id)) continue;
