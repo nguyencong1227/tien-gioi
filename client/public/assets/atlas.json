@@ -23360,9 +23360,109 @@
         "h": 24
       }
     },
-    "swordbeam": {
+    "item-phu_thuy_thanhuyen": {
       "frame": {
         "x": 210,
+        "y": 1232,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-phu_bang_huyenbang": {
+      "frame": {
+        "x": 236,
+        "y": 1232,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-phu_tho_nhambich": {
+      "frame": {
+        "x": 262,
+        "y": 1232,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-phu_phong_thanhphong": {
+      "frame": {
+        "x": 288,
+        "y": 1232,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-phu_am_uhon": {
+      "frame": {
+        "x": 314,
+        "y": 1232,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "swordbeam": {
+      "frame": {
+        "x": 340,
         "y": 1232,
         "w": 48,
         "h": 16
@@ -23382,7 +23482,7 @@
     },
     "dot": {
       "frame": {
-        "x": 260,
+        "x": 390,
         "y": 1232,
         "w": 16,
         "h": 16

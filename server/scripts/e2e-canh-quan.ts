@@ -5,7 +5,7 @@
 //   2. các khuôn phủ ĐÚNG số ô `T.Tree` (không thiếu: ô chặn không trống hình; không thừa), có nhiều loài (>= 4 màu nhuộm), có cổ thụ (cây cao >= 3 ô);
 //   3. VA CHẠM KHÔNG ĐỔI: `map.tiles` y hệt trước và sau (đồ hoạ không đổi ô logic);
 //   4. cổ thụ vào bộ mờ che người (L3): người chơi của mình đứng sau cổ thụ thì cổ thụ mờ;
-//   5. bản đồ khác (`lac_ha`) cũng chạy;
+//   5. mọi bản đồ có `scenery.json` THẬT trong gói (md của B / D / G; hiện `lac_ha`, `hac_phong`) rải bằng GÓI (`source` `pack`), phủ đúng ô cây;
 //   6. L1b: gói `map:<id>` CÓ `scenery.json` (dựng từ md mẫu bằng bộ dựng thật) thì rải bằng catalog của gói (`source` `pack`, màu nhuộm riêng của gói, phủ đúng ô cây,
 //      va chạm không đổi); tệp rỗng / không phải JSON thì dùng catalog tạm (`temp-fallback`) và vẫn thay cây; gói không có tệp thì KHÔNG tải gì (`temp`).
 // Đột biến: bỏ `stepScenery` khỏi `update` thì ca 1 đỏ; thay cây không kiểm phủ thì ca 2 đỏ khi catalog thiếu.
@@ -299,19 +299,50 @@ async function main() {
     must(a <= 0.5 && a >= 0.35, `cổ thụ phải mờ khi người chơi đứng sau (alpha ${a})`);
     ok(`cổ thụ mờ về ${a.toFixed(2)} khi người chơi đứng sau (L3 chạy với cổ thụ thật)`);
 
-    // ---------------------------------------------------------------- 5. bản đồ khác
-    await T.send("Page.navigate", {
-      url: `http://127.0.0.1:${PORT}/?map=lac_ha&crowd=3&debug=1&visual=1&scenery=1`,
-    });
-    await T.waitFor(`!!window.__scene && !!window.__scene.state?.players`, "cảnh dựng xong", 60000);
-    await T.waitFor(
-      `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
-      "cảnh quan rải xong",
-      45000,
+    // ---------------------------------------------------------------- 5. bản đồ khác: MỌI bản đồ có `scenery.json` THẬT trong gói
+    // Danh sách lấy từ manifest gói đã build (md thật của B / D / G sinh ra ở `client/public/packs/map-<id>/`): thêm bản đồ mới thì tự vào, không phải sửa kịch bản.
+    // `kiem_trach` là bản đồ của ca 6 (gói GIẢ phục vụ từ bộ nhớ, đổi chế độ theo ca) nên không tính ở đây; chưa có bản đồ thật nào thì dùng `lac_ha` (catalog tạm).
+    const distManifest = JSON.parse(
+      readFileSync(path.join(clientDist, "packs/manifest.json"), "utf8"),
+    ) as {
+      packs: { mapId?: string; files: { path: string }[] }[];
+    };
+    const realPackMaps = distManifest.packs
+      .filter(
+        (p) =>
+          p.mapId &&
+          p.mapId !== "kiem_trach" &&
+          p.files.some((f) => f.path.endsWith("/scenery.json")),
+      )
+      .map((p) => p.mapId!);
+    must(
+      realPackMaps.includes("lac_ha"),
+      `manifest gói không có scenery.json của lac_ha (có: ${realPackMaps.join(", ")})`,
     );
-    const st2 = JSON.parse(String(await ev(`JSON.stringify(window.__scene.scenery)`)));
-    must(st2.state === "done" && st2.covered === st2.treeCells, `lac_ha: ${JSON.stringify(st2)}`);
-    ok(`lac_ha cũng chạy: ${st2.objects} vật, phủ ${st2.treeCells} ô cây`);
+    for (const mapId of realPackMaps) {
+      await T.send("Page.navigate", {
+        url: `http://127.0.0.1:${PORT}/?map=${mapId}&crowd=3&debug=1&visual=1&scenery=1`,
+      });
+      await T.waitFor(
+        `!!window.__scene && !!window.__scene.state?.players`,
+        "cảnh dựng xong",
+        60000,
+      );
+      await T.waitFor(
+        `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+        "cảnh quan rải xong",
+        45000,
+      );
+      const st2 = JSON.parse(String(await ev(`JSON.stringify(window.__scene.scenery)`)));
+      must(
+        st2.state === "done" && st2.covered === st2.treeCells,
+        `${mapId}: ${JSON.stringify(st2)}`,
+      );
+      // Bản đồ CÓ `scenery.json` thật (sinh từ docs/canh-quan/<id>.md): phải rải bằng catalog của GÓI, không lùi về catalog tạm; md hỏng kiểu nào làm cả bản đồ
+      // giữ cây mặc định ("kept": vd cây Cao 1 làm số ô phủ lệch số ô cây) thì đỏ ở dòng trên, gói không tải được thì đỏ ở dòng này
+      must(st2.source === "pack", `${mapId} phải rải bằng gói thật, đang source "${st2.source}"`);
+      ok(`${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây`);
+    }
 
     // ---------------------------------------------------------------- 6. L1b: gói có `scenery.json`
     const runPack = async (mode: typeof sceneryMode) => {

@@ -458,6 +458,28 @@ export const PHU_RECIPES: RecipeDef[] = [
     ["phong_nha_vu", 6],
     ["doc_tuoc_nang", 4],
   ]),
+  // Phù đợt 2 (#2027): năm hệ còn thiếu (thủy / băng / thổ / phong / âm) ở bậc Luyện Khí -> Trúc Cơ. Nguyên liệu đồ quái rơi
+  // ĐÃ CÓ theo vùng săn (LK: quái Lạc Hà; TC: quái Lạc Hà / Hắc Phong); phí Linh thạch là chỗ xả tiền, theo bậc như đợt 1.
+  lp("che_thanhuyen", "phu_thuy_thanhuyen", 350, [
+    ["long_tho", 6],
+    ["nanh_soi", 6],
+  ]),
+  lp("che_huyenbang", "phu_bang_huyenbang", 450, [
+    ["nanh_soi", 8],
+    ["da_ho", 4],
+  ]),
+  lp("che_nhambich", "phu_tho_nhambich", 1600, [
+    ["vay_mang", 4],
+    ["da_ho", 6],
+  ]),
+  lp("che_thanhphong", "phu_phong_thanhphong", 1900, [
+    ["vay_mang", 5],
+    ["suong_mao", 4],
+  ]),
+  lp("che_uhon", "phu_am_uhon", 2200, [
+    ["vay_mang", 6],
+    ["da_ho", 6],
+  ]),
 ];
 
 export const RECIPES: RecipeDef[] = [

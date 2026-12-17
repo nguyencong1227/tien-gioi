@@ -38,7 +38,15 @@ describe("đối chiếu với sanitizeScenery trên đầu ra thật của bộ
       "3 biến thể + Mọc ở nhiều giá trị",
       (s) => s.replace("| 2: xanh, sẫm |", "| 3: xanh, sẫm, vàng |"),
     ],
-    ["đá chặn 2x2", (s) => s.replace("| bia | 1x1 | 2 | khong |", "| bia | 2x2 | 3 | co |")],
+    // Ưu tiên 1 (cột cuối trước Ghi chú): khuôn chặn 2x2 mà không có dòng Ưu tiên 1 bị bộ dựng từ chối (catalog đóng)
+    [
+      "đá chặn 2x2",
+      (s) =>
+        s.replace(
+          "| bia | 1x1 | 2 | khong | hiem | trong_tran | 2 |",
+          "| bia | 2x2 | 3 | co | hiem | trong_tran | 1 |",
+        ),
+    ],
   ];
   for (const [name, edit] of variants)
     it(`${name}: cùng catalog với sanitizeScenery (từng trường, kể cả thứ tự)`, () => {

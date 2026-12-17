@@ -53,13 +53,15 @@ export const DANG_TINTS = {
 const FOOT_SCALE = { "1x1": 1, "2x1": 1.25, "1x2": 1.25, "2x2": 1.5, "3x3": 2 };
 const FOOTS = Object.keys(FOOT_SCALE);
 
+// Bỏ cặp dấu huyền bao CẢ ô (README viết id dạng `lac_ha.cay.dao_hoa`): khớp `cells` của shared/src/canh-quan-doc.test.ts; thiếu bước này thì md qua test khung
+// nhưng id vẫn còn dấu huyền và `sanitizeScenery` từ chối cả tệp. Dấu huyền ở GIỮA ô (vd cột Gồm) KHÔNG được bỏ: test khung cũng coi đó là lỗi.
 const cells = (line) =>
   line
     .trim()
     .replace(/^\|/, "")
     .replace(/\|$/, "")
     .split("|")
-    .map((c) => c.trim());
+    .map((c) => c.trim().replace(/^`(.*)`$/, "$1"));
 
 /** Tách thân tệp thành {tên mục: các dòng}. Chỉ nhận mục `## <tên>` (cấp 2); mục lạ giữ nguyên để kiểm đầu mục nơi khác. */
 function sectionsOf(md) {
@@ -145,6 +147,14 @@ export function buildSceneryJson(mapId, parsed) {
     if (r["Chặn"] !== "co") {
       errors.push(
         `${where("Cây", r)}: cây phải Chặn=co (cây là vật chặn; hình thuần thì ghi ở bảng Thảm thực vật)`,
+      );
+      continue;
+    }
+    // Vật chặn Cao 1 vào lớp ô `decor` chứ không phải sprite (`isObjectLayer`, scenery-place.ts), mà `applyScenery` chỉ vẽ + đếm phủ sprite: một cây Cao 1 làm số ô phủ lệch
+    // số ô `T.Tree` và CẢ bản đồ giữ cây mặc định (state "kept"; E2E `e2e:canh-quan` bắt ở `lac_ha`). Tới khi L4 (Dev I) có hình cho lớp ô thì cây phải Cao >= 2.
+    if (Number(r["Cao"]) < 2) {
+      errors.push(
+        `${where("Cây", r)}: cây Cao ${r["Cao"]} chưa vẽ được (vật chặn Cao 1 ở lớp ô, chưa có hình tới L4): ghi Cao >= 2`,
       );
       continue;
     }
@@ -238,6 +248,21 @@ export function buildSceneryJson(mapId, parsed) {
       maxSize: Number(m[2]),
     });
   }
+
+  // Catalog đóng (V5 của `sceneryViolations`, nói bằng lời của md): bậc Thấp chỉ vẽ loại Ưu tiên 1 mà VỊ TRÍ khuôn chặn không đổi theo bậc, nên mỗi khuôn chặn có trong
+  // md (Cây hoặc Cảnh Chặn=co, theo Chân) cần ít nhất MỘT dòng Ưu tiên 1; thiếu thì ô chặn của khuôn đó bị bỏ trống ở bậc Thấp (tường tàng hình, V2). Báo ở đây để md sai
+  // đỏ ngay lúc dựng (md thật qua `canh-quan-doc.test.ts` mà vẫn dính lỗi này, bài học khi viết lac_ha.md).
+  const shapes = new Map();
+  for (const k of kinds) {
+    if (!k.blocks) continue;
+    const key = `${k.id.split(".")[1] === "cay" ? "Cây" : "Cảnh"} Chân ${k.w}x${k.d}`;
+    shapes.set(key, (shapes.get(key) ?? false) || k.priority === 1);
+  }
+  for (const [key, has] of shapes)
+    if (!has)
+      errors.push(
+        `${key}: khuôn chặn này chưa có dòng Ưu tiên 1 nào (bậc Thấp chỉ vẽ Ưu tiên 1, vị trí khuôn không đổi theo bậc: ô chặn của khuôn này sẽ bị bỏ trống)`,
+      );
 
   if (errors.length > 0) throw new Error(`canh-quan ${mapId}:\n  - ${errors.join("\n  - ")}`);
 

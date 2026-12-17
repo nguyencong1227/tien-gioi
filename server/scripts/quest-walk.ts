@@ -254,8 +254,8 @@ export const FLEE_CLEAR_RADIUS = 380;
 /** Dò vật cản trước mặt (px) khi chọn hướng chạy. */
 const FLEE_PROBE_PX = 56;
 
-/** Đếm bộ đếm của dòng nối rút lui vào vòng săn (như `botKitStats`): lần vào chế độ rút và số khung đã chạy. */
-export const botFleeStats = { entered: 0, frames: 0, castsWhileFleeing: 0 };
+/** Đếm bộ đếm của dòng nối rút lui vào vòng săn (như `botKitStats`): lần vào chế độ rút, số khung chạy flee, số lần bấm chiêu khi đang rút/hồi phục (phải luôn 0), và số khung đứng hồi phục (#2032 việc 1). */
+export const botFleeStats = { entered: 0, frames: 0, castsWhileFleeing: 0, recoverFrames: 0 };
 
 /** Quái có đáng để bỏ chạy không: chỉ loài biết gây hấn (`aggro > 0`); quái hiền (thỏ...) hoặc loài lạ thì không. */
 export function isFleeThreat(kind: string): boolean {
@@ -300,27 +300,37 @@ export function recentDamageRatio(
   return sum / maxHp;
 }
 
+/** Trạng thái của vòng rút lui (#2032 việc 1): chạy khỏi bầy (`flee`), đứng uống đan hồi máu (`recover`), hay trở lại săn (`hunt`). */
+export type FleeState = "flee" | "recover" | "hunt";
+
 /**
- * Có nên đang rút lui không. Có độ trễ (`prev`): đã rút thì chỉ dừng khi máu về `FLEE_HP_EXIT` VÀ cửa sổ sát thương đã nguội (`lossRatio` < `FLEE_LOSS_ENTER`), hoặc quái xa quá `FLEE_CLEAR_RADIUS`,
- * để bot không nhấp nháy giữa đánh và chạy ở mốc máu. `nearestDist` = quái gần nhất (Infinity nếu không có), `swarmCount` = số quái trong
- * `FLEE_SWARM_RADIUS`, `lossRatio` = `recentDamageRatio` (mặc định 0: chưa dùng). THUẦN.
+ * Quyết định rút lui / hồi phục / săn (#2032 việc 1): thay `decideFlee` boolean để bot KHÔNG quay lại săn khi quái đã xa mà máu vẫn thấp (nit 4 của B ở #1992).
+ * - `flee`: quái còn gần (`<= FLEE_CLEAR_RADIUS`) mà máu chưa về (`< FLEE_HP_EXIT`) hoặc cửa sổ sát thương còn nóng: tiếp tục chạy khỏi bầy.
+ * - `recover`: quái đã xa (`> FLEE_CLEAR_RADIUS`) mà máu vẫn dưới `FLEE_HP_EXIT`: đứng yên uống đan, KHÔNG săn — đây là chỗ `decideFlee` cũ sai (thoát rút về săn với máu thấp).
+ * - `hunt`: máu đã về (`>= FLEE_HP_EXIT`) và không còn mối đe doạ gần: trở lại đánh.
+ * Có độ trễ qua `prevState`: mốc VÀO dùng `FLEE_HP_ENTER` (0,5) / bầy (0,7), mốc RA dùng `FLEE_HP_EXIT` (0,8) nên không nhấp nháy ở một mốc máu.
+ * `nearestDist` = quái gần nhất (Infinity nếu không có), `swarmCount` = số quái trong `FLEE_SWARM_RADIUS`, `lossRatio` = `recentDamageRatio` (mặc định 0). THUẦN.
  */
-export function decideFlee(
-  prev: boolean,
+export function decideFleeState(
+  prevState: FleeState,
   hpRatio: number,
   nearestDist: number,
   swarmCount: number,
   lossRatio = 0,
-): boolean {
-  // Đã rút: giữ rút tới khi máu về FLEE_HP_EXIT HOẶC cửa sổ sát thương nguội (< FLEE_LOSS_ENTER); nếu chỉ xét máu thì vào bằng đường tốc độ mất máu ở
-  // máu cao (>= 80 %) sẽ thoát ngay tick sau rồi vào lại: nhấp nháy một khung chạy / một khung đánh (B đo: 107 / 117 lần "rút" là như vậy)
-  if (prev)
-    return (
-      (hpRatio < FLEE_HP_EXIT || lossRatio >= FLEE_LOSS_ENTER) && nearestDist <= FLEE_CLEAR_RADIUS
-    );
-  if (hpRatio < FLEE_HP_ENTER && nearestDist <= FLEE_TRIGGER_RADIUS) return true;
-  if (lossRatio >= FLEE_LOSS_ENTER && nearestDist <= FLEE_TRIGGER_RADIUS) return true;
-  return swarmCount >= FLEE_SWARM && hpRatio < FLEE_HP_SWARM;
+): FleeState {
+  const threatNear = nearestDist <= FLEE_TRIGGER_RADIUS;
+  const monsterNear = nearestDist <= FLEE_CLEAR_RADIUS;
+  const hpNotRecovered = hpRatio < FLEE_HP_EXIT || lossRatio >= FLEE_LOSS_ENTER;
+  if (prevState === "hunt") {
+    // Chưa rút: vào rút theo mốc VÀO (máu thấp + quái gần, hoặc đòn dồn nhanh, hoặc bị vây nhiều khi máu dưới mốc bầy).
+    if (hpRatio < FLEE_HP_ENTER && threatNear) return "flee";
+    if (lossRatio >= FLEE_LOSS_ENTER && threatNear) return "flee";
+    return swarmCount >= FLEE_SWARM && hpRatio < FLEE_HP_SWARM ? "flee" : "hunt";
+  }
+  // Đang rút HOẶC đang hồi phục: dùng mốc RA (FLEE_HP_EXIT) để khỏi nhấp nháy ở một mốc máu (B đo: 107 / 117 lần "rút" nhấp nháy cũ).
+  if (monsterNear && hpNotRecovered) return "flee"; // quái vẫn gần + máu chưa về: tiếp tục chạy
+  // Quái đã xa: máu vẫn thấp thì đứng hồi phục (uống đan), đã về thì trở lại săn.
+  return hpRatio < FLEE_HP_EXIT ? "recover" : "hunt";
 }
 
 /**
@@ -1586,7 +1596,7 @@ export async function walkSingleQuest(
       let nextManaAt = 0;
       let nextAttackAt = 0;
       let nextSwordAt = 0;
-      let fleeing = false;
+      let fleeState: FleeState = "hunt";
       // Bấm một chiêu của bộ chiêu đúng bậc (xem `buildBotKit`): ô nào hết hồi chiêu, quái trong tầm, đủ linh lực
       const castKit = (
         site: keyof typeof botKitStats.sites,
@@ -1600,7 +1610,8 @@ export async function walkSingleQuest(
         if (!k) return;
         room!.send(SKILL_MSG.cast, { slot: k.slot, angle });
         botKitStats.casts++;
-        if (fleeing) botFleeStats.castsWhileFleeing++; // test canh `rút lui khi nguy`: đang rút thì KHÔNG được bấm chiêu
+        // test canh `rút lui khi nguy` + `hồi phục` (#2032 việc 1): đang RÚT (flee) HOẶC ĐỨNG HỒI PHỤC (recover) thì KHÔNG được bấm chiêu — chỉ `hunt` mới cho đánh
+        if (fleeState !== "hunt") botFleeStats.castsWhileFleeing++;
         botKitStats.sites[site]++;
         kitReadyAt.set(k.slot, t + k.cooldownMs + 100);
       };
@@ -1724,15 +1735,20 @@ export async function walkSingleQuest(
             if (f.dist <= FLEE_SWARM_RADIUS) swarm++;
           }
           const loss = recentDamageRatio(hitLog, Date.now(), me.maxHp);
-          const now = decideFlee(fleeing, me.hp / me.maxHp, nearest, swarm, loss);
-          if (now && !fleeing) {
+          const next = decideFleeState(fleeState, me.hp / me.maxHp, nearest, swarm, loss);
+          if (next === "flee" && fleeState !== "flee") {
             botFleeStats.entered++;
             log(
               `[FLEE] Rút lui: khí huyết ${Math.round(me.hp)}/${Math.round(me.maxHp)}, ${swarm} quái trong ${FLEE_SWARM_RADIUS} px, gần nhất ${Math.round(nearest)} px, nhận ${Math.round(loss * 100)} % khí huyết sát thương trong ${FLEE_LOSS_WINDOW_MS / 1000} s`,
             );
+          } else if (next === "recover" && fleeState !== "recover") {
+            log(
+              `[FLEE] Hồi phục: quái đã xa (${Math.round(nearest)} px) mà khí huyết vẫn ${Math.round((me.hp / me.maxHp) * 100)}% < ${Math.round(FLEE_HP_EXIT * 100)}%, đứng uống đan`,
+            );
           }
-          fleeing = now;
-          if (fleeing) {
+          const enteredRecover = next === "recover" && fleeState !== "recover";
+          fleeState = next;
+          if (next === "flee") {
             const ang = fleeAngle(me.x, me.y, threats, (px, py) =>
               mapObj.circleBlocked(px, py, PLAYER_RADIUS),
             );
@@ -1742,6 +1758,15 @@ export async function walkSingleQuest(
               await new Promise((res) => setTimeout(res, 50));
               continue;
             }
+          } else if (next === "recover") {
+            // Quái đã xa mà máu vẫn thấp: đứng yên uống đan hồi máu (khối đan ở trên vẫn chạy mỗi khung), KHÔNG săn, chờ máu về FLEE_HP_EXIT rồi quay lại — tránh quay lại bầy với máu thấp (nit 4 của B ở #1992).
+            if (enteredRecover) {
+              // Gửi input dừng ngay khi vào recover để máy chủ cắt hàng đợi input chạy cũ (movement.ts STOP_KEEP_INPUTS), tránh bot trôi thêm vài tick sau khi vừa chạy khỏi bầy — nhất quán với các chỗ dừng khác trong file.
+              room!.send("input", { seq: ++seq, dx: 0, dy: 0 });
+            }
+            botFleeStats.recoverFrames++;
+            await new Promise((res) => setTimeout(res, 50));
+            continue;
           }
         }
 
