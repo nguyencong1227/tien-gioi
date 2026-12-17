@@ -17,6 +17,8 @@
 | Nấm sẫm | #8fa84a | nấm tối, rêu vàng, bèo bờ nước |
 | Ánh phủ lục | #7c9a76 | ánh lục ẩm phủ lên cảnh |
 | Sương xanh | #b4c9b6 | sương dày mặt đầm, mây thấp |
+| Viền tối | #0a150e | bóng viền màn hình, bóng dưới tán đước, đáy đầm |
+| Mặt đầm | #a9c58f | ánh nước đầm lục đục, bèo mặt nước |
 
 ## Cây
 | id | Tên | Dáng | Chân | Cao | Chặn | Biến thể | Mật độ | Mọc ở | Ưu tiên | Ghi chú |

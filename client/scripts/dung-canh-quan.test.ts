@@ -40,13 +40,6 @@ function styleColorsOf(st: MapStyle): Set<string> {
   ];
   return new Set(nums.map(hex));
 }
-
-/** Màu của MAP_STYLES mà md ĐẦU TIÊN của D chưa có dòng (có sẵn trước ca kiểm này; md mới KHÔNG được thêm vào đây). Sửa md thì xoá dòng tương ứng. */
-const MD_PALETTE_GAPS: Readonly<Record<string, readonly string[]>> = {
-  lac_ha: ["2a1c14", "fff1e0", "fff4de"],
-  hac_phong: ["0b0c10", "cfd6e4"],
-  am_suong: ["0a150e", "a9c58f"],
-};
 const TIERS: Tier[] = ["low", "mid", "high", "ultra"];
 const build = (id: string, md = fixtureMd(id)) => buildSceneryJson(id, parseCanhQuanMd(md));
 const catalogOf = (id: string, json: unknown): SceneryCatalog => {
@@ -355,11 +348,11 @@ describe("MD THẬT của D / G -> tệp THẬT trong gói bản đồ (canh b�
       const missing = [...inStyle].filter((c) => !inMd.has(c)).sort();
       const extra = [...inMd].filter((c) => !inStyle.has(c)).sort();
       expect(extra, `${id}: màu trong md KHÔNG có ở MAP_STYLES`).toEqual([]);
-      // Thiếu = ngoại lệ CÓ SẴN của ba md đầu (D): đúng danh sách đó, không hơn. Sửa md xong thì xoá dòng ở MD_PALETTE_GAPS (ngoại lệ thừa cũng đỏ).
+      // Luật TUYỆT ĐỐI, không ngoại lệ (ba md đầu `lac_ha` / `hac_phong` / `am_suong` đã được thêm dòng còn thiếu cùng PR này).
       expect(
         missing,
         `${id}: màu của MAP_STYLES (vignette = "Viền tối", sương, nước, ánh phủ...) chưa có dòng trong bảng màu md`,
-      ).toEqual(MD_PALETTE_GAPS[id] ?? []);
+      ).toEqual([]);
     },
   );
 
