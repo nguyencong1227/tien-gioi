@@ -41,6 +41,8 @@ export const AVATAR_STAT_KEYS = [
   "composeMs",
   "composeMaxMs",
   "composeP95Ms",
+  "pagesCreated",
+  "pageCreateMaxMs",
   "uploadsMaxPerTick",
   "rowsHeld",
   "holdTimeouts",
@@ -91,6 +93,9 @@ export function summarizeAvatarWindow(start, end, windowMs, pageBytes) {
     composeMaxMs: Number(end.composeMaxMs.toFixed(2)),
     // p95 các khung CÓ ghép (ổn định hơn MAX: một khung ngoại lai / máy chung kéo MAX lên, A đo 33 ms so với 14,6 ms của B cùng kịch bản)
     composeP95Ms: Number(end.composeP95Ms.toFixed(2)),
+    // Tạo trang canvas (việc đắt không chia nhỏ được, đo riêng; KHÔNG nằm trong p95): số lần từ lúc dựng và lần lâu nhất
+    pagesCreated: end.pagesCreated,
+    pageCreateMaxMs: Number(end.pageCreateMaxMs.toFixed(2)),
     uploadsMaxPerTick: end.uploadsMaxPerTick,
     // Hàng CŨ đang được giữ lúc hàng mới chưa sẵn sàng (#2135): số người giữ ở cuối cửa sổ, lần quá hạn phải thả trong cửa sổ và TỔNG từ lúc dựng
     rowsHeld: end.rowsHeld,
@@ -181,6 +186,14 @@ export function avatarBudgetLines({ avatar, drawCallsP95, ref, cpu, jsP95Ms, jsB
     composeP95At4x <= AVATAR_BUDGET.composeMsPerFrame,
     cpu === 4 ? "" : `đo thô ${avatar.composeP95Ms} ms ở CPU ${cpu}x, quy về 4x`,
   );
+  // Thông tin (mục 7 không có ngân sách riêng, nên "?" và không tính vào kết luận): tạo trang canvas chỉ xảy ra khi trang mới được dùng lần đầu, tối đa số trang mỗi lượt lấp đầy
+  add(
+    "Tạo trang canvas, lần lâu nhất (ms, quy về CPU 4x; thông tin)",
+    to4x(avatar.pageCreateMaxMs),
+    `không có ngân sách; ${avatar.pagesCreated} lần`,
+    null,
+    cpu === 4 ? "" : `đo thô ${avatar.pageCreateMaxMs} ms ở CPU ${cpu}x, quy về 4x`,
+  );
   add(
     "Trang tải lên GPU trong một khung (đỉnh)",
     avatar.uploadsMaxPerTick,
@@ -214,7 +227,7 @@ export function avatarTableMd(items) {
   const rows = items.map((r) => {
     const a = r.avatar;
     const draw = r.lines.find((l) => l.metric.startsWith("Draw call thêm"));
-    return `| \`${r.id}\` | ${r.tier} | ${r.cpu} | ${describeRenderer(r.renderer)} | ${f(a?.rowsReady)} (giữ ${f(a?.rowsHeld)}, quá hạn ${f(a?.totalHoldTimeouts)}) | ${f(a?.pages)}/${f(a?.pageCap)} (${f(a?.textureMb)} MB) | ${f(a?.totalUploads)} (đỉnh ${f(a?.uploadsMaxPerTick)}/khung) | ${f(a?.totalComposed)} hàng, ${f(a?.totalComposeMs)} ms (đỉnh ${f(a?.composeMaxMs)}, p95 ${f(a?.composeP95Ms)} ms/khung) | ${f(a?.totalEvicted)} | ${f(r.drawCallsP95)} (thêm ${f(draw?.measured)}) | ${f(r.jsP95Ms)} | ${avatarVerdict(r.lines)} | ${lech(r.lines)} |`;
+    return `| \`${r.id}\` | ${r.tier} | ${r.cpu} | ${describeRenderer(r.renderer)} | ${f(a?.rowsReady)} (giữ ${f(a?.rowsHeld)}, quá hạn ${f(a?.totalHoldTimeouts)}) | ${f(a?.pages)}/${f(a?.pageCap)} (${f(a?.textureMb)} MB, tạo ${f(a?.pagesCreated)} lần, lâu nhất ${f(a?.pageCreateMaxMs)} ms) | ${f(a?.totalUploads)} (đỉnh ${f(a?.uploadsMaxPerTick)}/khung) | ${f(a?.totalComposed)} hàng, ${f(a?.totalComposeMs)} ms (đỉnh ${f(a?.composeMaxMs)}, p95 ${f(a?.composeP95Ms)} ms/khung) | ${f(a?.totalEvicted)} | ${f(r.drawCallsP95)} (thêm ${f(draw?.measured)}) | ${f(r.jsP95Ms)} | ${avatarVerdict(r.lines)} | ${lech(r.lines)} |`;
   });
   return [
     "| Kịch bản | Bậc | CPU | Bộ dựng hình | Hàng sẵn (giữ cũ, quá hạn) | Trang / trần (bộ nhớ) | Tải trang (tổng) | Ghép (tổng) | Hàng bị gỡ | Draw call p95 | JS p95 (ms) | Kết luận (tín hiệu sớm) | Dòng LỆCH ngân sách mục 7 |",

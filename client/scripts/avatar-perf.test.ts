@@ -29,6 +29,8 @@ const stats = (o: Record<string, number> = {}) => ({
   composeMs: 40.5,
   composeMaxMs: 3.5,
   composeP95Ms: 2.5,
+  pagesCreated: 2,
+  pageCreateMaxMs: 9.5,
   uploadsMaxPerTick: 1,
   rowsHeld: 2,
   holdTimeouts: 3,
@@ -122,8 +124,8 @@ describe("avatarBudgetLines: đối chiếu ngân sách ƯỚC TÍNH mục 7 t�
       note: string;
     };
 
-  it("AVATAR_STAT_KEYS khớp 14 trường stats()", () => {
-    expect(AVATAR_STAT_KEYS).toHaveLength(14);
+  it("AVATAR_STAT_KEYS khớp 16 trường stats()", () => {
+    expect(AVATAR_STAT_KEYS).toHaveLength(16);
     expect(Object.keys(stats()).sort()).toEqual([...AVATAR_STAT_KEYS].sort());
   });
 
@@ -142,6 +144,7 @@ describe("avatarBudgetLines: đối chiếu ngân sách ƯỚC TÍNH mục 7 t�
       "ĐẠT",
       "ĐẠT",
       "ĐẠT",
+      "?", // tạo trang canvas: thông tin, không có ngân sách
       "ĐẠT",
       "ĐẠT",
     ]);
@@ -195,6 +198,25 @@ describe("avatarBudgetLines: đối chiếu ngân sách ƯỚC TÍNH mục 7 t�
     expect(at6.measured).toBe(5); // 7,5 x 4 / 6
     expect(at6.verdict).toBe("LỆCH");
     expect(at6.note).toMatch(/quy về 4x/);
+  });
+
+  it("tạo trang canvas: dòng THÔNG TIN (verdict '?', không tính vào kết luận dù rất lớn), quy về 4x ở CPU 6x, ghi số lần", () => {
+    const l4 = line(
+      avatarBudgetLines({ avatar: win({ pageCreateMaxMs: 500 }), cpu: 4 }),
+      "Tạo trang",
+    );
+    expect(l4.verdict).toBe("?");
+    expect(l4.measured).toBe(500);
+    expect(l4.limit).toContain("2 lần");
+    const l6 = line(
+      avatarBudgetLines({ avatar: win({ pageCreateMaxMs: 12 }), cpu: 6 }),
+      "Tạo trang",
+    );
+    expect(l6.measured).toBe(8); // 12 x 4 / 6
+    expect(l6.note).toMatch(/quy về 4x/);
+    expect(
+      avatarVerdict(avatarBudgetLines({ avatar: win({ pageCreateMaxMs: 500 }), cpu: 4 })),
+    ).not.toBe("không đạt");
   });
 
   it("tải trang: hơn MỘT trang trong một khung là LỆCH; số trang vượt trần là LỆCH", () => {

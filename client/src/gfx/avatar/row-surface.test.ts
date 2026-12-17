@@ -197,6 +197,28 @@ describe("AvatarRowSurface", () => {
     expect(log.filter((l) => l === "create av-0 24x9")).toHaveLength(2);
   });
 
+  it("write trả TRUE đúng lần TẠO trang mới (việc đắt), false khi trang đã có; createStats đếm số trang tạo và thời gian (đồng hồ tiêm vào), tạo lại sau dropPages cũng tính (#2136)", () => {
+    const f = fake();
+    let t = 0;
+    const s = new AvatarRowSurface(f.scene, {
+      keyPrefix: "av-",
+      cell: CELL,
+      pageW: PAGE.w,
+      pageH: PAGE.h,
+      clock: () => (t += 5), // mỗi lần đọc +5 ms: một lần tạo trang = 5 ms (đọc đầu và cuối)
+    });
+    expect(s.createStats).toEqual({ pagesCreated: 0, pageCreateMs: 0, pageCreateMaxMs: 0 });
+    expect(s.write("A", slotOf(0, 0, 0, 2), 2, rowPixels(2, 1))).toBe(true); // tạo trang 0
+    expect(s.write("B", slotOf(0, 0, 2, 2), 2, rowPixels(2, 1))).toBe(false); // cùng trang
+    expect(s.write("C", slotOf(1, 0, 0, 2), 2, rowPixels(2, 1))).toBe(true); // tạo trang 1
+    expect(s.createStats).toEqual({ pagesCreated: 2, pageCreateMs: 10, pageCreateMaxMs: 5 });
+    expect(s.pageCreateMsTotal).toBe(10);
+    s.dropPages([0]);
+    expect(s.write("D", slotOf(0, 0, 0, 2), 2, rowPixels(2, 1))).toBe(true); // tạo lại
+    expect(s.createStats.pagesCreated).toBe(3);
+    expect(s.write("D", slotOf(0, 0, 0, 2), 2, rowPixels(2, 1))).toBe(false); // ghi đè cùng khoá
+  });
+
   it("destroy huỷ mọi trang; evict sau khi trang đã mất không ném", () => {
     const { s, pages } = mk();
     s.write("A", slotOf(0, 0, 0, 2), 2, rowPixels(2, 1));

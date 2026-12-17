@@ -105,8 +105,15 @@ export interface AvatarStats {
   composeMaxMs: number;
   /** Số trang tải lên GPU LỚN NHẤT trong MỘT khung từ lúc dựng: ngân sách "tối đa MỘT trang mỗi khung". */
   uploadsMaxPerTick: number;
-  /** p95 thời gian ghép (ms) của MỘT khung, tính trên các khung CÓ ghép hàng (tối đa 256 khung gần nhất): ổn định hơn `composeMaxMs` (một khung ngoại lai: GC, máy chung, kéo cả MAX lên). */
+  /**
+   * p95 thời gian ghép (ms) của MỘT khung, tính trên các khung CÓ ghép hàng (tối đa 256 khung gần nhất) và KHÔNG kể thời gian tạo trang mới (đo riêng ở `pagesCreated` / `pageCreateMaxMs`):
+   * ổn định hơn `composeMaxMs` (một khung ngoại lai: tạo trang, GC, máy chung, kéo cả MAX lên).
+   */
   composeP95Ms: number;
+  /** TỔNG trang canvas đã tạo từ lúc dựng (một lần mỗi trang mới; tạo lại sau khi trang rỗng bị thu hồi cũng tính). */
+  pagesCreated: number;
+  /** Lần tạo trang lâu nhất (ms): việc đắt không chia nhỏ được (~8-12 ms ở CPU 4x, #2136), xảy ra tối đa `pageCap` lần mỗi lượt lấp đầy. */
+  pageCreateMaxMs: number;
   /** Số người ĐANG giữ một hàng cũ (`shown`) trong lúc hàng mới (`want`) chưa sẵn sàng (#2135): hàng giữ chiếm chỗ trong trang, nên con số này lớn nghĩa là trang bị ghim bởi hàng "đang hiện". */
   rowsHeld: number;
   /** TỔNG lần phải thả hàng giữ vì chờ quá `holdMs` (cảnh rơi về bản dựng sẵn): khác 0 nghĩa là trang đầy toàn hàng đang hiện. */
@@ -155,6 +162,7 @@ export class AvatarController {
       cell: o.cell,
       pageW: o.pageW,
       pageH: o.pageH,
+      clock: this.clock,
     });
     this.animPrefix = o.animPrefix ?? "av|";
     this.cache = new AvatarRowCache(
@@ -242,6 +250,7 @@ export class AvatarController {
   /** Gọi MỖI KHUNG: ghép các hàng chờ trong ngân sách, đăng ký hoạt ảnh của hàng mới, tải tối đa N trang lên GPU, định kỳ gỡ hàng cũ. */
   tick(now: number): void {
     const t0 = this.clock();
+    const create0 = this.surface.pageCreateMsTotal;
     const r = this.cache.tick(now, {
       budgetMs: this.o.budgetMs,
       maxRows: this.o.maxRows,
@@ -250,7 +259,11 @@ export class AvatarController {
     const spent = this.clock() - t0;
     this.composeMsTotal += spent;
     if (spent > this.composeMaxMsSeen) this.composeMaxMsSeen = spent;
-    if (r.composed.length > 0) this.composeSamples[this.composeSampleN++ % COMPOSE_SAMPLES] = spent;
+    if (r.composed.length > 0)
+      this.composeSamples[this.composeSampleN++ % COMPOSE_SAMPLES] = Math.max(
+        0,
+        spent - (this.surface.pageCreateMsTotal - create0),
+      );
     this.composedTotal += r.composed.length;
     for (const key of r.composed) {
       this.makeAnim(key);
@@ -292,6 +305,8 @@ export class AvatarController {
       composeMs: this.composeMsTotal,
       composeMaxMs: this.composeMaxMsSeen,
       composeP95Ms: this.composeP95(),
+      pagesCreated: this.surface.createStats.pagesCreated,
+      pageCreateMaxMs: this.surface.createStats.pageCreateMaxMs,
       uploadsMaxPerTick: this.uploadsMaxPerTickSeen,
       rowsHeld: this.held.size,
       holdTimeouts: this.holdTimeoutsTotal,
