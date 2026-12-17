@@ -489,6 +489,11 @@
       "mapId": "u_hon_dien",
       "files": [
         {
+          "path": "map-u_hon_dien/scenery.json",
+          "bytes": 12239,
+          "sha256": "ce791b04ddea5fe761d1bc852a2c72cf07f069c86386aa96cb305c3a67a68be9"
+        },
+        {
           "path": "map-u_hon_dien/tileset_world.png",
           "bytes": 19246,
           "sha256": "073235571d20d455a6ad262173da8c3bafa94827315fdf502b8f1ebd64dda28b"
@@ -499,7 +504,7 @@
           "sha256": "e0f596f5633e17889a80da2de715164b226ac12a4019362a24eb76f060ad2e4e"
         }
       ],
-      "bytes": 147276
+      "bytes": 159515
     },
     {
       "id": "map:uy_van",
