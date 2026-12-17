@@ -575,7 +575,7 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
     const users = keys.map(() => U());
     users.forEach((u, k) => ctl.bind(u, keys[k]!, "walk", "down", k));
     for (let f = 0; f < 20; f++) {
-      cost = f === 7 ? 50 : 1; // một khung ngoại lai (spent 100), 19 khung còn lại spent 2
+      cost = f === 18 ? 50 : 1; // một khung ngoại lai (spent 100) ĐÚNG ở vị trí hạng-19 chưa sắp xếp, 19 khung còn lại spent 2
       ctl.tick(f * 400);
     }
     const s = ctl.stats();
