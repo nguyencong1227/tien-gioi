@@ -437,13 +437,21 @@ export function canhQuanViolations(
     tables[name].rows.filter(
       (r) => r["Chặn"] === "co" && r["Chân"] === "1x1" && r["Ưu tiên"] === "1",
     );
-  const chuKyCay = chanMotUuTien("Cây").reduce(
-    (n, r) => n + Number(/^[1-4]/.exec(r["Biến thể"])?.[0] ?? 1),
-    0,
-  );
+  // Chỉ loài MỌC ĐƯỢC GIỮA RỪNG mới tính (B gặp ở `han_van`, 18/12): cột `Mọc ở` của vật CHẶN có nhóm kề ô (`ven_nuoc` / `can_da` / `bo_duong`) hoặc nhóm vị trí hẹp
+  // (`gan_cong` / `trong_tran`) chỉ cho mọc ở chỗ đó (`growsOk`, `client/src/gfx/scenery/scenery-grid.ts`), nên ô cây giữa rừng chỉ còn loài KHÔNG kén; thiếu thì
+  // `dung-canh-quan.test.ts` đỏ V6 "vật giống hệt liền nhau" MUỘN, lúc sinh `scenery.json`. Bảng Cảnh giữ luật cũ (mọi dòng chặn 1x1 ưu tiên 1).
+  const KEN_O = ["ven_nuoc", "can_da", "bo_duong", "gan_cong", "trong_tran"];
+  const mocGiuaRung = (r: Record<string, string>) =>
+    !(r["Mọc ở"] ?? "")
+      .split(",")
+      .map((x) => x.trim())
+      .some((x) => KEN_O.includes(x));
+  const chuKyCay = chanMotUuTien("Cây")
+    .filter(mocGiuaRung)
+    .reduce((n, r) => n + Number(/^[1-4]/.exec(r["Biến thể"])?.[0] ?? 1), 0);
   if (chuKyCay < 3)
     errors.push(
-      `Cây: cần >= 3 chữ ký (loài x biến thể) Chặn=co, Chân=1x1, Ưu tiên 1, đang ${chuKyCay}`,
+      `Cây: cần >= 3 chữ ký (loài x biến thể) Chặn=co, Chân=1x1, Ưu tiên 1 MỌC ĐƯỢC GIỮA RỪNG (Mọc ở không có ${KEN_O.join(" / ")}), đang ${chuKyCay}`,
     );
   const chuKyCanh = chanMotUuTien("Cảnh").length; // bảng Cảnh không có cột Biến thể: mỗi dòng một chữ ký
   if (chuKyCanh > 0 && chuKyCanh < 3)
@@ -682,6 +690,27 @@ describe("khung danh mục cảnh quan: hàm kiểm", () => {
         s.cay[1][6] = "1";
       }),
     ).toBe("");
+    // loài kén ô kề / vị trí hẹp KHÔNG tính (không mọc được giữa rừng; B gặp ở han_van): mẫu có 2 dòng cây ưu tiên 1 x 2 biến thể
+    for (const ken of ["ven_nuoc", "can_da", "bo_duong", "gan_cong", "trong_tran"]) {
+      expect(
+        loi((s) => (s.cay[0][8] = ken)),
+        `Mọc ở = ${ken}`,
+      ).toMatch(/Cây: cần >= 3 chữ ký .* MỌC ĐƯỢC GIỮA RỪNG .*đang 2/);
+      // nhóm loại ô đi cùng nhóm kề ô vẫn kén (VÀ giữa các nhóm: chỉ ô cỏ kề thứ đó)
+      expect(
+        loi((s) => (s.cay[0][8] = `co, ${ken}`)),
+        `Mọc ở = co, ${ken}`,
+      ).toMatch(/Cây: cần >= 3 chữ ký/);
+    }
+    // không kén (nhóm loại ô, `ngoai_tran`, `moi_noi`): vẫn đủ; dòng kén bị loại nhưng còn dòng không kén 2 biến thể + một dòng 1 biến thể = 3
+    expect(loi((s) => (s.cay[0][8] = "co, ngoai_tran"))).toBe("");
+    expect(loi((s) => (s.cay[0][8] = "moi_noi"))).toBe("");
+    expect(
+      loi((s) => {
+        s.cay[0][8] = "bo_duong"; // kén: 0 chữ ký
+        s.cay[2][9] = "1"; // thêm một dòng ưu tiên 1 không kén 2 biến thể ...
+      }),
+    ).toBe(""); // ... = 2 (cay[1]) + 2 (cay[2]) = 4
     // vật chặn 1x1 ưu tiên 1 chỉ tính Chặn=co, Chân=1x1: đổi Chân hoặc Chặn thì không còn được tính
     expect(loi((s) => (s.cay[0][3] = "2x2"))).toMatch(/Cây: cần >= 3 chữ ký/);
     expect(loi((s) => (s.cay[0][5] = "khong"))).toMatch(/Cây: cần >= 3 chữ ký/);
