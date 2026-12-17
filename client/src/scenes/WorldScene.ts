@@ -53,6 +53,13 @@ import {
   type MyAttack,
 } from "../gfx/fx/combat-fx";
 import { getQuality, onQualityChange } from "../gfx/quality";
+import {
+  getRendererKind,
+  overlayFlags,
+  rendererKindOf,
+  setRendererKind,
+} from "../gfx/renderer-kind";
+import { registerPerfStat } from "../gfx/perf-overlay";
 import { buildDecorGrid } from "../gfx/map-decor";
 import {
   VISUAL_TILE,
@@ -748,6 +755,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   create() {
+    this.detectRenderer(); // TRƯỚC mọi lớp phủ: Canvas2D không có `setTint` (#2149)
     makeTextures(this);
 
     this.buildMapVisuals();
@@ -823,6 +831,8 @@ export class WorldScene extends Phaser.Scene {
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       offQuality();
+      this.unregisterRendererStat?.();
+      this.unregisterRendererStat = undefined;
       this.avatar?.destroy();
       this.avatar = undefined;
       this.fx.destroy();
@@ -1022,6 +1032,29 @@ export class WorldScene extends Phaser.Scene {
     return this.styleMemo.id;
   }
 
+  /** Gỡ dòng "renderer" của lớp phủ `?perf=1` (đăng ký ở `detectRenderer`). */
+  private unregisterRendererStat?: () => void;
+
+  /**
+   * Đọc loại bộ dựng THẬT (#2149): `game.renderer.type`. Canvas2D (không WebGL) KHÔNG hỗ trợ `Image.setTint()` nên ba lớp phủ nhuộm bằng `setTint` (ánh sáng chung, vignette, sương) vẽ trắng xoá:
+   * `overlayFlags` tắt chúng cho loại này (`gfx/renderer-kind.ts`). Báo MỘT lần ra console và hiện ở lớp phủ `?perf=1` để người đo biết số liệu là của Canvas2D.
+   */
+  private detectRenderer() {
+    const kind = rendererKindOf(this.sys.game.renderer?.type, {
+      canvas: Phaser.CANVAS,
+      webgl: Phaser.WEBGL,
+    });
+    setRendererKind(kind);
+    if (kind === "canvas")
+      console.warn(
+        "Tiên Giới: trình duyệt không có WebGL, đang vẽ bằng Canvas2D; tắt ánh sáng / vignette / sương (Canvas2D không có setTint).",
+      );
+    this.unregisterRendererStat?.();
+    this.unregisterRendererStat = registerPerfStat("renderer", () =>
+      kind === "canvas" ? "Canvas2D (không WebGL)" : kind === "webgl" ? "WebGL" : "?",
+    );
+  }
+
   /** Dựng / cập nhật hai ảnh phủ ánh sáng theo kiểu bản đồ hiện tại và hồ sơ chất lượng (gọi lại khi đổi bản đồ / chất lượng). */
   private applyLight() {
     ensureLightTextures(this);
@@ -1040,7 +1073,7 @@ export class WorldScene extends Phaser.Scene {
         .setVisible(false);
     this.lightAmbient.setDepth(depth);
     this.lightVignette.setDepth(depth + 1);
-    const plan = planLight(styleOf(this.styleId()), getQuality());
+    const plan = planLight(styleOf(this.styleId()), overlayFlags(getQuality(), getRendererKind()));
     if (plan.ambient)
       this.lightAmbient.setTint(plan.ambient.color).setAlpha(plan.ambient.alpha).setVisible(true);
     else this.lightAmbient.setVisible(false);
@@ -1058,7 +1091,10 @@ export class WorldScene extends Phaser.Scene {
     for (const im of this.fogImages) im.destroy();
     this.fogImages = [];
     this.fogPatches = [];
-    const plan = planFog(styleOf(this.styleId()).fog, getQuality());
+    const plan = planFog(
+      styleOf(this.styleId()).fog,
+      overlayFlags(getQuality(), getRendererKind()),
+    );
     if (!plan) return;
     ensureFogTexture(this);
     this.fogPatches = fogPatchLayout(plan.count, this.map.def.seed);
