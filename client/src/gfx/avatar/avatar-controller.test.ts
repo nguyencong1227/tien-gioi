@@ -617,6 +617,28 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
     expect(s.composeP95Ms).toBeLessThan(10); // p95 thì không: chỉ còn chi phí ghép thường (vài bước đồng hồ)
   });
 
+  it("vòng đệm đúng 256 (không phải 128): 20 khung chậm ở chỉ số 100-119 của 300 nằm trong 256 gần nhất (7,8 % > 5 %) nhưng NGOÀI 128 gần nhất -> p95 phải thấy chúng (nit của A ở #2139)", () => {
+    let t = 0;
+    let cost = 1;
+    const keys = Array.from({ length: 300 }, (_, i) => `L${i}`);
+    const { ctl } = make({
+      clock: () => (t += cost),
+      ready: new Set(keys),
+      pageCells: 300,
+      lines: 8,
+      maxPages: 1,
+      maxRows: 1,
+    });
+    const users = keys.map(() => U());
+    users.forEach((u, k) => ctl.bind(u, keys[k]!, "walk", "down", k));
+    for (let f = 0; f < 300; f++) {
+      cost = f >= 100 && f < 120 ? 50 : 1; // 20 khung chậm (spent 150)
+      ctl.tick(f * 400);
+    }
+    expect(ctl.stats().composed).toBe(300);
+    expect(ctl.stats().composeP95Ms).toBe(150); // 128 gần nhất (khung 172..299) không có khung chậm nào: vòng đệm 128 cho 3
+  });
+
   it("`composeP95Ms` chỉ nhớ 256 khung ghép gần nhất (vòng đệm): khung ngoại lai cũ rơi khỏi cửa sổ thì p95 hạ về mức thường", () => {
     let t = 0;
     let cost = 1;
