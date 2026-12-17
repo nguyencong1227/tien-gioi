@@ -250,7 +250,7 @@ describe("e2e-kit: getChromeGpuFlags", () => {
       process.env.DISABLE_GPU = "1";
       delete process.env.CI;
       delete process.env.FORCE_GPU;
-      expect(getChromeGpuFlags()).toEqual(["--disable-gpu"]);
+      expect(getChromeGpuFlags()).toEqual(["--disable-gpu", "--enable-unsafe-swiftshader"]);
 
       delete process.env.DISABLE_GPU;
       process.env.FORCE_SWIFTSHADER = "1";
@@ -262,7 +262,7 @@ describe("e2e-kit: getChromeGpuFlags", () => {
       delete process.env.FORCE_SWIFTSHADER;
 
       process.env.CI = "true";
-      expect(getChromeGpuFlags()).toEqual(["--disable-gpu"]);
+      expect(getChromeGpuFlags()).toEqual(["--disable-gpu", "--enable-unsafe-swiftshader"]);
 
       process.env.FORCE_GPU = "1";
       const flags = getChromeGpuFlags();
