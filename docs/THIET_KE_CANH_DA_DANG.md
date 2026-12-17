@@ -360,3 +360,27 @@ Chỗ cụ thể hoá hoặc khác với văn bản ở mục 2-4:
 | Khoá băm (D3 của A) | ca khoá 2-3 bản đồ | `fingerprint` (FNV-1a trên loại / ô / biến thể / lật) khoá cho `lac_ha` (cao), `kiem_trach` (cao), `bi_canh_linh_hu` (thấp) với catalog MẪU | đổi quy tắc hoặc bản đồ là đổi băm có chủ ý |
 
 **Chi phí đo (Node 22, 1x, catalog mẫu 17 loại, 13 bản đồ):** `placeScenery` 17-25 ms mỗi bản đồ (lần đầu ~40 ms do biên dịch JIT), tức ~70-100 ms ở CPU 4x: **phải dựng theo lát** ở L2 (mục 6.4), không dựng một khung. Số vật: `kiem_trach` 2182 sprite (< trần 2600 của bậc Thấp; ít hơn 2325 cây vì khuôn nhiều ô gộp ô), thảm 1541 (Thấp) -> 3044 (Cao).
+
+## 11. Hiện thực lát L2 (nối `WorldScene` sau `?scenery=1`, hình TẠM; issue khung #2162)
+
+**Cờ `?scenery=1`, mặc định TẮT** (A cho bật sau L5 và khi Dev I vẽ xong khung ưu tiên 1). Thêm: `scenery-job.ts` (`SceneryJob`: chạy generator theo ngân sách thời gian, đồng hồ do cảnh đưa vào), `scenery-temp.ts` (`sceneryEnabled`, `tempCatalog`: catalog + hình TẠM), `placeSceneryGen` (generator: `yield` sau mỗi hàng của mỗi lượt và mỗi điểm gieo cụm; `placeScenery` chạy hết generator nên băm khoá KHÔNG đổi), và ở `WorldScene`: `startScenery` / `stepScenery` / `applyScenery`.
+
+- **Hình tạm (mục 82 / 83):** chỉ CÂY CHẶN, mọi loại dùng MỘT khung `tg-tree` có sẵn, khác nhau bằng màu nhuộm (`setTint`) và độ phóng: 5 loài 1x1 (cao 2 ô như cây hiện nay), cổ thụ 2x2 (x1,5, cao 3 ô, 96 px), cổ thụ 3x3 (x2, cao 4 ô, 128 px). Cổ thụ >= 3 ô nên **vào bộ mờ che người (L3)** ngay. Đá / thảm / cảnh chưa có hình tạm nên KHÔNG đụng (đá vẫn là ô trong lớp `decor`). Catalog đi qua `sanitizeScenery` như dữ liệu thật. Khi `scenery.json` thật có (L1b + L4) thì thay `scenery-temp.ts`. Canvas2D (#2149): `setTint` bị bỏ qua nên các loài trông như nhau: chấp nhận (A), KHÔNG có logic đoán renderer.
+- **Chia lát:** `SceneryJob.step(SCENERY_BUDGET_MS = 1,5 ms)` mỗi khung (luôn >= 1 lát); cây mặc định vẫn hiện trong lúc chờ. Xong và đã qua tween làm mờ chuyển bản đồ (600 ms) thì `applyScenery` thay MỘT lần.
+- **Chỉ thay khi phủ ĐÚNG:** số ô của các khuôn phải bằng số ô `T.Tree` của `map.tiles` (không thiếu: ô chặn không được trống hình; không thừa); ngược lại giữ cây mặc định (`scenery.state = "kept"`). Va chạm không đổi (chỉ đọc `map.tiles`; E2E băm toàn bộ ô trước / sau).
+- **Huỷ cây cũ theo lô:** ẩn 2325 sprite cũ ngay rồi huỷ 120 cái mỗi khung (`SCENERY_RETIRE_PER_FRAME`); huỷ một lúc mất ~23 ms ở CPU 4x (`DisplayList.remove` là O(n) mỗi cái), khung dài nhất trong cửa sổ rải + thay cây từ 33 ms xuống 17 ms.
+- **Số liệu cho E2E:** `window.__scene.scenery` (`state`, `steps`, `ms`, `applyMs`, `createMs`, `objects`, `big`, `covered`, `treeCells`, `fingerprint`).
+
+**Đo thật (Chrome 159, CPU 4x, cảnh giả `?map=kiem_trach&visual=1&scenery=1&crowd=3`; E2E `npm run e2e:canh-quan -w server`):**
+
+| Số đo | Giá trị |
+|---|---|
+| Số lát của việc rải | 113 (= 112 hàng + 1), trải qua >= 28 khung, ~4 lát / khung |
+| Tổng CPU việc rải | **36-39 ms** (ước ở mục 10 là 70-100 ms: Node 1x 17-25 ms cao hơn thật vì lần đầu biên dịch JIT) |
+| Thay cây (một khung) | **16-17 ms** (tạo sprite 13 ms, ẩn cây cũ 1 ms) |
+| Khung dài nhất trong lúc rải + thay cây | **17 ms** (33 ms khi huỷ cây cũ một lúc) |
+| Kết quả `kiem_trach` | 2126 sprite cho 2325 ô cây (63 cổ thụ: 61 2x2 + 2 3x3; 11 màu nhuộm); phủ ĐÚNG 2325 ô |
+| Kết quả `lac_ha` | 1110 sprite cho 1205 ô cây |
+
+(Bảng A/B hiệu năng chạy khung hình đầy đủ ở mục dưới khi có.)
+
