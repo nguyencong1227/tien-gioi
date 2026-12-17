@@ -48,6 +48,15 @@
 | Bí cảnh | MID | 4x | 60 | 1.6 ms | <= 11 ms | 4 / 4 / 100 | 76 đỉnh / 220 | 10 đỉnh / 10 | 9 đỉnh / 16 | 30.9 MB | ✓ ĐẠT |
 <!-- PERF-MATRIX:END -->
 
+### 2.1b Ngoại hình nhân vật theo lớp (`?avatar=lop`, #2004 L7, mục 81): Trấn đông 50 người, 50 ngoại hình khác nhau
+
+**TÍN HIỆU SỚM, KHÔNG phải kết luận cuối** (điều kiện của A, 17/12): gói hình đang đo là MẪU L0 của Dev I (cỡ khung 48x64 chưa chốt, lớp thật của I chưa có), nên số liệu và "đạt / không đạt" ở dưới phải đo lại khi L3 xong. Cờ `?avatar=lop` vẫn TẮT mặc định; bảng chỉ báo đạt / không đạt, không bật gì.
+
+Cách đo: `node client/scripts/measure-mobile-perf.mjs --avatar --write` (nhóm kịch bản `optIn`, KHÔNG chạy trong `npm run perf:mobile` mặc định và không vào cổng `perf-gate` / nightly): 50 bot giả với 50 ngoại hình khác nhau (`?crowd=50&looks=many`), **ĐI LẠI / đổi hướng / chém / ra vào** (bộ điều khiển `client/scripts/avatar-driver.mjs`; bot giả của `?crowd=N` đứng yên chỉ cần một hàng `idle` mỗi người nên không phản ánh ca xấu), cửa sổ lấy mẫu 10 s. Mỗi cặp bậc x CPU chạy hai kịch bản: `crowd-ref-*` (THAM CHIẾU: cờ ngoại hình TẮT, bot cũng đi lại) và `crowd-walk-*` (cờ BẬT), để lấy draw call "thêm". Dữ liệu thô: `docs/perf-mobile-avatar-results.json`.
+
+<!-- PERF-AVATAR:START -->
+<!-- PERF-AVATAR:END -->
+
 ### 2.2 Thời gian vào thế giới trên mạng 4G giả lập (`timeToWorld4gMs`)
 
 > Thực nghiệm đo bằng `node client/scripts/measure-4g.mjs` theo thiết kế M7.15 (Issue #516, `THIET_KE_GIAO_DIEN_DO_HOA.md` mục 10.4).
