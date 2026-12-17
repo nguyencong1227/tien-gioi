@@ -36,27 +36,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { DEFAULT_MAP_ID, roomNameOf, statsFor } from "@tien-gioi/shared";
 import { Tab, sleep, listenWithRetry } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
-
-// Giả lập KHUNG CHẬM (copy từ client/scripts/slow-frame.mjs — module JS thuần không kèm .d.ts nên KHÔNG import được trong TS;
-// giữ nguyên bản chất: mỗi requestAnimationFrame bận luồng chính `ms` ms). `--slow-frame <ms>` / `TG_SLOW_FRAME_MS` bật, 0 = tắt.
-function slowFrameMs(): number {
-  const idx = process.argv.indexOf("--slow-frame");
-  const raw = idx >= 0 ? process.argv[idx + 1] : process.env.TG_SLOW_FRAME_MS;
-  const n = Number(raw);
-  return Number.isFinite(n) && n > 0 && n <= 2000 ? Math.floor(n) : 0;
-}
-function slowFrameSource(ms: number): string {
-  if (!ms) return "";
-  return `(() => {
-    const real = performance.now.bind(performance);
-    const spin = () => {
-      const t = real();
-      while (real() - t < ${ms}) { /* bận luồng chính */ }
-      requestAnimationFrame(spin);
-    };
-    requestAnimationFrame(spin);
-  })();`;
-}
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame"; // giả lập khung chậm (bản TS của client/scripts/slow-frame.mjs)
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");

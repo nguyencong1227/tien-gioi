@@ -1441,7 +1441,7 @@
               height="192"
               aria-label="Xem trước ngoại hình"
             ></canvas>
-            <p id="wd-preview-note" class="look-preview-note" hidden>
+            <p id="wd-preview-note" class="look-preview-note is-off">
               Chưa có hình lớp: hiện dáng mặc định.
             </p>
             <div class="look-preview-btns">
@@ -1454,6 +1454,57 @@
             <div id="wd-tabs" class="wd-tabs" role="tablist" aria-label="Ô ngoại trang"></div>
             <div id="wd-items" class="wd-items" role="tabpanel"></div>
             <div id="wd-dye" class="wd-dye"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hộp thoại Thợ Tóc (#2000 L5 phần 3 lát 2): nạp lười (`panels/salon-modal.ts`), hàng chọn dựng ở `salon-ui.ts` (HTML đã thoát chuỗi); dùng lại lớp CSS `.wd-body` / `.look-*` của bảng Ngoại trang -->
+      <section
+        id="salon-modal"
+        class="panel modal-box sheet"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sl-title"
+        tabindex="-1"
+      >
+        <header class="inv-head">
+          <div>
+            <h2 id="sl-title">Thợ Tóc</h2>
+            <small id="sl-greeting"></small>
+          </div>
+          <button
+            type="button"
+            id="sl-close"
+            class="modal-close"
+            title="Đóng (Esc)"
+            aria-label="Đóng hộp thoại Thợ Tóc (Phím Esc)"
+          >
+            ✕
+          </button>
+        </header>
+        <p id="sl-status" class="wd-status" aria-live="polite"></p>
+        <div class="wd-body">
+          <div class="look-preview-wrap">
+            <canvas
+              id="sl-canvas"
+              class="look-preview"
+              width="144"
+              height="192"
+              aria-label="Xem trước ngoại hình"
+            ></canvas>
+            <p id="sl-preview-note" class="look-preview-note is-off">
+              Chưa có hình lớp: hiện dáng mặc định.
+            </p>
+            <div class="look-preview-btns">
+              <button type="button" id="sl-rot-l" aria-label="Xoay sang trái">⟲</button>
+              <button type="button" id="sl-rot-r" aria-label="Xoay sang phải">⟳</button>
+            </div>
+          </div>
+          <div class="wd-main">
+            <div id="sl-rows" class="look-rows"></div>
+            <p id="sl-price" class="wd-status" aria-live="polite"></p>
+            <button type="button" id="sl-apply" class="auth-btn-primary">Đổi diện mạo</button>
           </div>
         </div>
       </section>

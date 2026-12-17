@@ -96,6 +96,7 @@ export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
   "e2e:hud": 360,
   "e2e:skill-touch": 420,
   "e2e:shop-qty": 540,
+  "e2e:tu-do": 600, // CI đo tới 182,2 s (5 lượt, B 17/12): 3 x = 547 s > 300; sàn 600 s <= 600 s (còn thử lại được)
   "e2e:skills-panel": 360,
   "e2e:sell-confirm": 420,
   "e2e:sheet-swipe": 900,

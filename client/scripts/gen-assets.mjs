@@ -11958,6 +11958,8 @@ function drawNpcSprite(id) {
       shawlColor: 0x6a8ab0,
       apron: 0x3a4a5a,
     },
+    // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú CHƯA có sprite: ràng buộc mục 82 — chưa thêm NPC vào main;
+    // dữ liệu + lời thoại ở docs/NGOAI_TRANG_DE_XUAT.md, vẽ sprite khi đưa NPC vào NPCS.)
   }[id];
   if (!cfg) throw new Error(`Chưa có tranh NPC: ${id}`);
 
@@ -12744,12 +12746,15 @@ function buildAtlas() {
     "lao_dan",
     "tran_uy",
     "lao_phu",
+    // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú KHÔNG vẽ sprite: ràng buộc mục 82 — chưa thêm NPC vào main)
   ]) {
     // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ
     push(`npc-${npcId}`, NPC_TU_LAM[npcId] ? drawNpcSpriteTuLam(npcId) : drawNpcSprite(npcId));
   }
   // Lão Đò đứng ở hai bản đồ (id khác nhau, cùng một người): dùng lại khung `lao_do`, không tốn điểm ảnh
   pushAlias("npc-lao_do_ben_cuoi", "npc-lao_do");
+  // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC thủ môn tháp, KHÔNG vẽ mới (issue: dùng hình sẵn) — mượn khung thủ môn bí cảnh `thu_mon` (cùng vai mở cổng); NPC này hiển thị y hệt Thu Môn Bí Cảnh (màu `0x5a7a6a` chỉ dùng cho khung "dot" dự phòng khi chưa có khung, WorldScene.ts)
+  pushAlias("npc-vo_nhai", "npc-thu_mon");
 
   const itemIds = [
     "hoi_huyet_dan",

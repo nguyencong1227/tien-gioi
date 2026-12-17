@@ -1,25 +1,27 @@
-/* global console, process, setTimeout, Buffer */
-// Kiểm bảng Ngoại trang / tủ đồ (#2000 lát 3b) trong Chrome thật (phòng giả `?skills=mock&debug=1&avatar=lop`). Bảng ngoại trang thật còn thiếu y phục / mũ (E chưa nhập), nên script đặt bảng MẪU vào
+/* global console, process, Buffer */
+// Kiểm bảng Ngoại trang / tủ đồ (#2000 lát 3b) trong Chrome thật (phòng giả `?skills=mock&debug=1&avatar=lop`). Script đặt bảng MẪU (ngắn, ổn định) vào
 // panel qua `window.__mockWardrobe.useTable`; máy chủ giả là đoạn bọc `room.send`: nhận `lookSet` thì (chế độ nhận) 300 ms sau ghi `me.look` + gửi lại tin `wardrobe`, (chế độ từ chối) chỉ gửi lại `wardrobe`.
 //   Máy tính (chuột + bàn phím): cờ tắt -> nút Ngoại trang ẩn; cờ bật -> bấm nút: bảng nhân vật đóng, bảng Ngoại trang mở, tiêu điểm nằm trong; bảy thẻ ô; mục có sẵn "Đeo", mục chưa có "Chưa có" kèm cách
 //   mở và KHÔNG gửi gì khi bấm; tin `wardrobe` mở khoá mục đã mua; bấm mục gửi ĐÚNG một `lookSet` và mục hiện ĐANG ĐEO ngay (không nháy về cũ trong lúc chờ máy chủ), bấm lại thì gỡ; máy chủ từ chối thì
 //   hết hạn chờ là hiện lại bản cũ; nhuộm màu đổi chữ và giữ tiêu điểm đúng nút; mũi tên trái / phải đổi ô; Enter bấm mục; Esc về bảng nhân vật rồi Esc nữa đóng hẳn; closeAllModals đóng hết, KHÔNG mở lại bảng
 //   nhân vật; chunk nạp lười hỏng -> báo lỗi, bảng nhân vật mở lại, bấm lại sau khi hết lỗi thì mở được.
 //   Điện thoại (390x844, 320x568, chạm thật): bảng nằm gọn trong màn, mọi nút >= 40 px, chạm mục gửi đúng tin.
-//   npm run tu-do:check -w server   (hoặc: node client/scripts/check-tu-do.mjs [--url <client đang chạy sẵn>] [--shots <thư mục ảnh>])
+//   npm run e2e:tu-do -w server   (hoặc: node client/scripts/check-tu-do.mjs [--url <client đang chạy sẵn>] [--shots <thư mục ảnh>] [--slow-frame <ms>])
+//   Phục vụ `client/dist` bằng máy chủ tĩnh của chính script (`dist-url.mjs`): chạy `npm run build -w client` trước (hoặc truyền --url).
 import fs from "node:fs";
 import path from "node:path";
 import WebSocket from "ws";
-import { resolveClientUrl } from "./client-url.mjs";
+import { resolveDistUrl } from "./dist-url.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
+import { makeCentre, makeFrames, makeSettle } from "./chrome-frames.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argOf = (name, dflt) => {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
 };
-const BASE_URL = await resolveClientUrl(argOf("--url", ""));
+const BASE_URL = await resolveDistUrl(argOf("--url", ""));
 const SHOTS = argOf("--shots", "");
 const MOUSE_FLAGS = [
   "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
@@ -93,12 +95,24 @@ try {
     return r.result?.result?.value;
   };
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
+  const frames = makeFrames(evalJs); // chờ n khung ĐÃ VẼ (chrome-frames.mjs)
+  const centre = makeCentre({ J, evalJs, frames }); // tâm phần tử đứng yên + trúng điểm giữa (chrome-frames.mjs)
+  /** Máy chủ giả đã đáp XONG mọi `lookSet` đang chờ (và giao diện đã kịp vẽ lại vài khung): chờ ĐIỀU KIỆN thay cho `sleep`. */
+  const srvSettled = async () => {
+    await waitUntilTrue(() => evalJs("window.__srvPending === 0"), 20000, 50);
+    await frames(4);
+  };
+  const settleModal = makeSettle({ evalJs, frames }); // tấm trượt đã hiện và đứng yên qua vài KHUNG (chrome-frames.mjs)
   await send("Runtime.enable");
   await send("Page.enable");
+  // Gói đã build có service worker (`sw.js`): nó phục vụ chunk lười từ kho của nó mà Fetch.* KHÔNG thấy (ca "chunk tải lỗi" sẽ thấy bảng vẫn mở). Bỏ qua service worker.
+  await send("Network.enable");
+  await send("Network.setBypassServiceWorker", { bypass: true });
   await send("Fetch.enable", { patterns: [{ urlPattern: "*ui-panels*" }] });
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source:
-      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.setItem('tg_reduced_motion','0');}catch(e){}",
+      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.setItem('tg_reduced_motion','0');}catch(e){}" +
+      slowFrameSource(slowFrameMs()),
   });
   const load = async (avatar = true) => {
     await evalJs("window.__isOldPage = true; 0");
@@ -125,14 +139,15 @@ try {
     if (!settled) throw new Error("phông chưa tải xong sau 30 s");
     // Máy chủ giả: bọc `room.send` (ghi lại mọi tin; `lookSet` thì 300 ms sau đáp theo chế độ)
     await evalJs(
-      `window.__sent = []; window.__serverMode = 'accept'; window.__owned = [];
+      `window.__sent = []; window.__serverMode = 'accept'; window.__owned = []; window.__srvPending = 0;
        { const r = window.__scene.room; const orig = r.send;
          r.send = (t, m) => {
            window.__sent.push([t, m]);
-           if (t === 'lookSet') setTimeout(() => {
+           if (t === 'lookSet') { window.__srvPending++; setTimeout(() => {
              if (window.__serverMode === 'accept') window.__scene.me().look = m.look;
              r.emit('wardrobe', { owned: window.__owned, salonFree: true, salonFee: 200 });
-           }, 300);
+             window.__srvPending--;
+           }, 300); }
            return orig && orig.call(r, t, m);
          }; }
        0`,
@@ -147,7 +162,7 @@ try {
     await evalJs(
       `(async () => { await window.__mockWardrobe.useTable(${JSON.stringify(TABLE)}); window.__ui.toggleCharModal(true); })()`,
     );
-    await sleep(400);
+    await settleModal("char-modal");
     await click("#btn-wardrobe");
     const ok = await waitUntilTrue(
       () =>
@@ -158,19 +173,7 @@ try {
       150,
     );
     if (!ok) throw new Error("bảng Ngoại trang không mở được");
-    let last = -1;
-    await waitUntilTrue(
-      async () => {
-        const y = await evalJs(
-          "document.getElementById('wardrobe-modal').getBoundingClientRect().y",
-        );
-        const still = y === last;
-        last = y;
-        return still;
-      },
-      5000,
-      150,
-    );
+    await settleModal("wardrobe-modal");
   };
   const probe = () =>
     J(`(() => {
@@ -198,10 +201,6 @@ try {
         sentOther: window.__sent.filter((s) => s[0] !== 'lookSet').length,
       };
     })()`);
-  const centre = (selector) =>
-    J(
-      `(() => { const b = document.querySelector(${JSON.stringify(selector)}); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`,
-    );
   const click = async (selector) => {
     const c = await centre(selector);
     await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: c.x, y: c.y });
@@ -219,7 +218,7 @@ try {
       button: "left",
       clickCount: 1,
     });
-    await sleep(120);
+    await frames(3);
   };
   const tap = async (selector) => {
     const c = await centre(selector);
@@ -228,7 +227,7 @@ try {
       touchPoints: [{ x: c.x, y: c.y }],
     });
     await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await sleep(250);
+    await frames(4);
   };
   const KEYS = { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowRight: 39, Tab: 9 };
   const key = async (k) => {
@@ -245,7 +244,7 @@ try {
       code: k,
       windowsVirtualKeyCode: KEYS[k] ?? 0,
     });
-    await sleep(200);
+    await frames(3);
   };
   const shot = async (name) => {
     if (!SHOTS) return;
@@ -269,12 +268,20 @@ try {
   await send("Emulation.setTouchEmulationEnabled", { enabled: false });
 
   await load(false);
+  // `__scene.me()` có sớm hơn lúc `ui.init` chạy (phòng giả): chờ vài chục khung để chắc `ui.init` đã quyết ẩn / hiện nút (ca này chỉ có thể xanh oan, không đỏ oan)
+  await frames(40);
   check(
     (await evalJs("document.getElementById('btn-wardrobe').hidden")) === true,
     "cờ `avatar=lop` TẮT: nút Ngoại trang ẩn (bảng nhân vật giữ như hôm nay)",
   );
 
   await load(true);
+  // chờ ĐIỀU KIỆN: `ui.init` bỏ `hidden` của nút (có thể muộn hơn lúc `__scene.me()` sẵn sàng, nhất là khi khung chậm)
+  await waitUntilTrue(
+    () => evalJs("document.getElementById('btn-wardrobe').hidden === false"),
+    20000,
+    100,
+  );
   check(
     (await evalJs("document.getElementById('btn-wardrobe').hidden")) === false,
     "cờ bật: nút Ngoại trang hiện ở bảng nhân vật",
@@ -324,6 +331,69 @@ try {
   check(p.status.includes("Chưa nhận được tủ đồ"), `chưa có tin wardrobe: nói rõ (${p.status})`);
   await shot("tu-do-1-mo.png");
 
+  // Dòng "Chưa có hình lớp" hiện sau 4 giây kể từ lần đổi ngoại hình cuối (thiếu gói hình): nút xoay / đi bộ KHÔNG được nhảy xuống lúc đó (CI `e2e:tu-do` từng chập chờn ~1/8 vì chạm trượt)
+  const walkY = () => evalJs("document.getElementById('wd-walk').getBoundingClientRect().y");
+  const walkY0 = await walkY();
+  const noteShown = await waitUntilTrue(
+    () => evalJs("!document.getElementById('wd-preview-note').classList.contains('is-off')"),
+    15000,
+    100,
+  );
+  await frames(3);
+  const walkY1 = await walkY();
+  check(
+    walkY0 === walkY1,
+    noteShown
+      ? `dòng 'Chưa có hình lớp' hiện mà nút đi bộ KHÔNG dịch (y ${walkY0} -> ${walkY1})`
+      : `có gói hình (dòng 'Chưa có hình lớp' không hiện): nút đi bộ đứng yên (y ${walkY0} -> ${walkY1})`,
+  );
+
+  // Danh sách TRÀN (nhiều mục, mô tả dài, `.wd-items` có `max-height`): thẻ KHÔNG bị flex nén về `min-height` làm mô tả / "cách có" chảy ra ngoài đáy thẻ và đè lên thẻ sau (ảnh thật với bảng ngoại
+  // trang của E: thẻ cao 59 px, nội dung cần 72 px; bảng mẫu ngắn không bao giờ tràn nên không thấy). Mục khoá + mục thành tựu để dòng "cách có" (`.wd-how`) hiện đủ.
+  {
+    const LONG_DESC =
+      "Áo viền đen, tưởng niệm lần đầu đặt chân lên đỉnh núi; mô tả cố ý đủ dài để xuống ít nhất hai dòng trong bảng.";
+    const BIG = [
+      ...TABLE.filter((x) => x.slot === "face" || x.slot === "hair"),
+      ...Array.from({ length: 10 }, (_, i) => ({
+        ...d(`t_dai${i}`, "outfit", 20 + i, `Y phục dài ${i}`, {
+          kind: "achievement",
+          id: "trum_han_5",
+        }),
+        desc: LONG_DESC,
+      })),
+    ];
+    await evalJs(`window.__mockWardrobe.useTable(${JSON.stringify(BIG)})`);
+    await waitUntilTrue(
+      () => evalJs("document.querySelectorAll('#wd-items .wd-item').length >= 11"),
+      15000,
+      100,
+    );
+    await frames(3);
+    const fit = await J(`(() => {
+      const l = document.getElementById('wd-items');
+      const its = [...l.querySelectorAll('.wd-item')];
+      return { n: its.length, scrolls: l.scrollHeight > l.clientHeight + 1,
+        worst: Math.max(...its.map((b) => b.scrollHeight - b.clientHeight)) };
+    })()`);
+    check(
+      fit.n >= 11 && fit.scrolls,
+      `danh sách dài phải cuộn (${fit.n} mục, cuộn ${fit.scrolls})`,
+    );
+    check(
+      fit.worst <= 1,
+      `thẻ mục KHÔNG bị nén: nội dung vừa trong thẻ (lệch lớn nhất ${fit.worst} px)`,
+    );
+    await shot("tu-do-1b-dai.png");
+    await evalJs(`window.__mockWardrobe.useTable(${JSON.stringify(TABLE)})`);
+    await waitUntilTrue(
+      () => evalJs("document.querySelectorAll('#wd-items .wd-item').length === 4"),
+      15000,
+      100,
+    );
+    await frames(3);
+  }
+
   // bấm mục KHOÁ: không gửi gì
   await click(item(2));
   p = await probe();
@@ -331,7 +401,7 @@ try {
 
   // tin wardrobe mở khoá mục đã mua
   await setOwned(["t_o_shop"]);
-  await sleep(200);
+  await frames(3);
   p = await probe();
   o = itemOf(p, 2);
   check(
@@ -342,22 +412,31 @@ try {
 
   // mặc mục: gửi ĐÚNG một lookSet và hiện ĐANG ĐEO ngay, không nháy về cũ khi chờ máy chủ
   await click(item(2));
+  // Lấy mẫu MỖI khung cho tới khi máy chủ giả đáp xong (300 ms) rồi thêm vài khung: mục phải ĐANG ĐEO ở MỌI mẫu (không nháy về bản cũ trong lúc chờ)
   const samples = [];
-  for (let i = 0; i < 18; i++) {
-    const s = await J(
-      "(() => { const b = document.querySelector('#wd-items [data-code=\"2\"]'); return b ? b.getAttribute('aria-pressed') : null; })()",
+  for (let k = 0; k < 600; k++) {
+    samples.push(
+      await J(
+        "(() => { const b = document.querySelector('#wd-items [data-code=\"2\"]'); return b ? b.getAttribute('aria-pressed') : null; })()",
+      ),
     );
-    samples.push(s);
-    await sleep(60);
+    if ((await evalJs("window.__srvPending === 0")) === true && samples.length >= 2) break;
+    await frames(1);
   }
+  await frames(4);
+  samples.push(
+    await J(
+      "(() => { const b = document.querySelector('#wd-items [data-code=\"2\"]'); return b ? b.getAttribute('aria-pressed') : null; })()",
+    ),
+  );
   p = await probe();
   check(
     p.sent.length === 1 && p.sentOther === 0,
     `bấm mục gửi ĐÚNG một lookSet (${p.sent.length})`,
   );
   check(
-    samples.every((s) => s === "true"),
-    `mục ĐANG ĐEO ngay và giữ nguyên qua lúc máy chủ chưa cập nhật + lúc cập nhật xong (${samples.join("")})`,
+    samples.length >= 3 && samples.every((s) => s === "true"),
+    `mục ĐANG ĐEO ngay và giữ nguyên qua lúc máy chủ chưa cập nhật + lúc cập nhật xong (${samples.length} mẫu: ${samples.join("")})`,
   );
   o = itemOf(p, 2);
   check(
@@ -369,7 +448,7 @@ try {
 
   // bấm lại mục đang đeo -> gỡ
   await click(item(2));
-  await sleep(700);
+  await srvSettled();
   p = await probe();
   check(
     p.sent.length === 2 && p.sent[1] !== p.sent[0],
@@ -387,7 +466,16 @@ try {
   await click(item(1));
   let pp = await probe();
   check(itemOf(pp, 1).pressed === "true", "vừa bấm: hiện đang đeo ngay (lạc quan)");
-  await sleep(2200); // hạn chờ 1,5 s + 300 ms máy chủ giả đáp
+  // máy chủ từ chối: sau hạn chờ (1,5 s) bảng phải tự hiện lại bản cũ; chờ ĐIỀU KIỆN (mục bỏ đeo), không chờ thời gian cố định
+  await waitUntilTrue(
+    () =>
+      evalJs(
+        "document.querySelector('#wd-items [data-code=\"1\"]')?.getAttribute('aria-pressed') === 'false'",
+      ),
+    20000,
+    100,
+  );
+  await srvSettled();
   pp = await probe();
   check(
     pp.sent.length === before + 1 &&
@@ -400,7 +488,7 @@ try {
   // nhuộm màu
   const sentBeforeDye = (await probe()).sent.length;
   await click('[data-dye-key="dyeA"] [data-dye-step="1"]');
-  await sleep(700);
+  await srvSettled();
   p = await probe();
   check(
     p.sent.length === sentBeforeDye + 1 && p.dye[0].val === "Màu 1" && p.dye[1].val === "Màu gốc",
@@ -408,7 +496,7 @@ try {
   );
   check(p.active === "dye:dyeA:1", `tiêu điểm giữ đúng nút nhuộm sau khi vẽ lại (${p.active})`);
   await click('[data-dye-key="dyeA"] [data-dye-step="-1"]');
-  await sleep(700);
+  await srvSettled();
   p = await probe();
   check(p.dye[0].val === "Màu gốc", "lùi một nấc về màu gốc");
 
@@ -416,25 +504,33 @@ try {
   const look0 = await evalJs("window.__scene.me().look");
   for (let i = 0; i < 3; i++) {
     await click('[data-dye-key="dyeA"] [data-dye-step="1"]');
-    await sleep(650);
+    await srvSettled();
   }
   const look3 = await evalJs("window.__scene.me().look");
   for (let i = 0; i < 3; i++) {
     await click('[data-dye-key="dyeA"] [data-dye-step="-1"]');
-    await sleep(650);
+    await srvSettled();
   }
   p = await probe();
   check(p.dye[0].val === "Màu gốc", "nhuộm A về màu gốc trước khi thử đổi từ nguồn khác");
   const sentBeforeExt = p.sent.length;
   await evalJs(`window.__scene.me().look = ${JSON.stringify(look3)}; 0`);
-  await sleep(600);
+  // chờ ĐIỀU KIỆN (bảng đọc lại và hiện "Màu 3"); không đạt thì ca kiểm bên dưới báo đỏ
+  await waitUntilTrue(
+    () =>
+      evalJs(
+        "document.querySelector('[data-dye-key=\"dyeA\"] .wd-dye-val')?.textContent === 'Màu 3'",
+      ),
+    10000,
+    100,
+  );
   p = await probe();
   check(
     p.dye[0].val === "Màu 3" && p.sent.length === sentBeforeExt,
     `Player.look đổi từ nguồn khác: bảng đọc lại, hiện "Màu 3", không gửi gì (${p.dye[0].val})`,
   );
   await evalJs(`window.__scene.me().look = ${JSON.stringify(look0)}; 0`);
-  await sleep(400);
+  await frames(5);
 
   // xoay / đi bộ không gửi gì
   const sentBeforeRot = (await probe()).sent.length;
@@ -443,7 +539,7 @@ try {
   p = await probe();
   check(
     p.walk.pressed === "true" && p.walk.text === "Đứng yên" && p.sent.length === sentBeforeRot,
-    "xoay / đi bộ chỉ đổi bản xem trước, không gửi gì",
+    `xoay / đi bộ chỉ đổi bản xem trước, không gửi gì (đi bộ ${JSON.stringify(p.walk)}; gửi ${p.sent.length} so với ${sentBeforeRot}; tiêu điểm ${p.active})`,
   );
 
   // bàn phím: mũi tên phải đổi ô, Enter bấm mục
@@ -466,7 +562,7 @@ try {
   await focusSel(item(1));
   const sentBeforeEnter = (await probe()).sent.length;
   await key("Enter");
-  await sleep(500);
+  await srvSettled();
   p = await probe();
   check(
     p.sent.length === sentBeforeEnter + 1 && itemOf(p, 1).pressed === "true",
@@ -504,9 +600,17 @@ try {
   blockPanels = true;
   await load(true);
   await evalJs("window.__ui.toggleCharModal(true); 0");
-  await sleep(300);
+  await settleModal("char-modal");
   await click("#btn-wardrobe");
-  await sleep(2000);
+  // chờ ĐIỀU KIỆN (báo lỗi tải đã hiện) rồi mới kiểm bảng không mở
+  await waitUntilTrue(
+    () =>
+      evalJs(
+        "[...document.querySelectorAll('#toast p')].some((e) => e.textContent.includes('Chưa tải được bảng ngoại trang'))",
+      ),
+    20000,
+    100,
+  );
   p = await probe();
   check(!p.open && !p.uiOpen, "chunk không tải được: bảng KHÔNG mở, cờ ý định tắt");
   check(p.charOpen, "bảng nhân vật mở lại (người chơi không bị mất màn hình)");
@@ -516,7 +620,11 @@ try {
   check(failToast.includes("Chưa tải được bảng ngoại trang"), `báo cho người chơi (${failToast})`);
   blockPanels = false;
   await click("#btn-wardrobe");
-  await sleep(1500);
+  await waitUntilTrue(
+    () => evalJs("!document.getElementById('wardrobe-modal').hidden"),
+    20000,
+    100,
+  );
   p = await probe();
   check(p.open && p.uiOpen, "hết lỗi mạng: bấm lại mở được");
   check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
@@ -539,26 +647,14 @@ try {
     await evalJs(
       `(async () => { await window.__mockWardrobe.useTable(${JSON.stringify(TABLE)}); window.__ui.toggleCharModal(true); })()`,
     );
-    await sleep(500);
+    await settleModal("char-modal");
     await tap("#btn-wardrobe");
     await waitUntilTrue(
       () => evalJs("!document.getElementById('wardrobe-modal').hidden"),
       15000,
       150,
     );
-    let last = -1;
-    await waitUntilTrue(
-      async () => {
-        const y = await evalJs(
-          "document.getElementById('wardrobe-modal').getBoundingClientRect().y",
-        );
-        const still = y === last;
-        last = y;
-        return still;
-      },
-      5000,
-      150,
-    );
+    await settleModal("wardrobe-modal");
     p = await probe();
     check(p.open, "chạm nút Ngoại trang mở bảng");
     check(
@@ -572,14 +668,14 @@ try {
     check(p.minBtn >= 40, `mọi nút >= 40 px (nhỏ nhất ${Math.round(p.minBtn)})`);
     await shot(`tu-do-2-${w}x${h}.png`);
     await tap(item(2));
-    await sleep(500);
+    await srvSettled();
     p = await probe();
     check(
       p.sent.length === 1 && itemOf(p, 2).pressed === "true",
       `chạm thật vào mục: gửi một lookSet và mục đang đeo (${p.sent.length})`,
     );
     await tap('[data-dye-key="dyeB"] [data-dye-step="1"]');
-    await sleep(600);
+    await srvSettled();
     p = await probe();
     check(p.dye[1].val === "Màu 1", `chạm nút nhuộm B: "Màu 1" (${p.dye[1].val})`);
     await tap("#wd-close");

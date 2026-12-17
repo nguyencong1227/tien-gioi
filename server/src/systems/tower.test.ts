@@ -65,7 +65,7 @@ const MEMBER = "Bravo";
 const key = (n: string) => n.toLowerCase();
 const NGUYEN_ANH = 4;
 
-/** Bảng `TOWER_NPCS` thật RỖNG (E thêm NPC ở T4): các ca cần NPC thì thêm tạm rồi gỡ. */
+/** Các ca cần NPC đứng gần thì thêm tạm `truong_tran` (bảng thật có `vo_nhai`, E thêm ở T4 #2055) rồi gỡ sau mỗi ca. */
 beforeEach(() => {
   (TOWER_NPCS as string[]).push(NPC_ID);
 });
@@ -970,6 +970,7 @@ describe("thưởng tầng (payTowerFloorReward)", () => {
   it("Linh thạch cố định theo dải x loại tầng, đánh dấu đã thưởng, báo toast, HUD cập nhật cờ rewarded", () => {
     const r = room();
     const coin0 = r.a.c.coin;
+    reward.items = []; // cô lập phần Linh thạch cố định; đồ rơi theo xác suất kiểm ở test riêng dưới
     r.t.towerStates.length = 0;
     const out = payTowerFloorReward(r.w, LEADER, 1)!;
     expect(out).toEqual({ coin: reward.coin, items: [] });

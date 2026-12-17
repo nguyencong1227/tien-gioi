@@ -12,6 +12,7 @@ import WebSocket from "ws";
 import { resolveDistUrl } from "./dist-url.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
+import { makeFrames, makeSettle } from "./chrome-frames.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const argOf = (name, dflt) => {
@@ -71,11 +72,8 @@ try {
     return r.result?.result?.value;
   };
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
-  /** Chờ `n` khung hình ĐÃ VẼ trong trang (không phải thời gian tường: runner khung chậm / `--slow-frame` vẫn đủ n khung). */
-  const frames = (n) =>
-    evalJs(
-      `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
-    );
+  const frames = makeFrames(evalJs); // chờ n khung ĐÃ VẼ (chrome-frames.mjs)
+  const settleModal = makeSettle({ evalJs, frames }); // tấm trượt đã hiện và đứng yên qua vài KHUNG (chrome-frames.mjs)
   await send("Runtime.enable");
   await send("Page.enable");
   // Gói đã build có service worker (`sw.js`): nó phục vụ chunk lười từ kho của nó mà Fetch.* KHÔNG thấy, làm ca "chunk tải lỗi" thấy hộp vẫn mở. Bỏ qua service worker (như check-npc-wuxia).
@@ -128,20 +126,8 @@ try {
       300,
     );
     if (!ok) throw new Error(`hộp chọn tầng không mở được (best ${best})`);
-    // tấm trượt lên có hiệu ứng: đợi nó đứng yên (vị trí không đổi giữa hai lần đo) rồi mới đo hình học
-    let last = -1;
-    await waitUntilTrue(
-      async () => {
-        const y = await evalJs(
-          "document.getElementById('tower-gate-modal').getBoundingClientRect().y",
-        );
-        const still = y === last;
-        last = y;
-        return still;
-      },
-      5000,
-      150,
-    );
+    // tấm trượt lên có hiệu ứng: đợi nó đứng yên qua vài KHUNG (không phải vài ms: hai lần đo cách nhau bằng đồng hồ tường có thể cùng rơi vào lúc tấm CHƯA bắt đầu trượt, CI lượt 4 / 5) rồi mới đo hình học
+    await settleModal("tower-gate-modal");
   };
   const probe = () =>
     J(`(() => {

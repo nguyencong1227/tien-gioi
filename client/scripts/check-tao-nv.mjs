@@ -1,4 +1,4 @@
-/* global console, process, setTimeout, Buffer, URL */
+/* global console, process, Buffer, URL */
 // Kiểm bảng chọn NGOẠI HÌNH ở màn tạo nhân vật (#2000 L2' lát 2) trong Chrome thật: xem trước ghép bằng bộ ghép lớp của game, các hàng chọn, đổi giới, lưu `tg.pendingLook`.
 // Gói hình L0 (`docs/art/ngoai-hinh/l0/48x64`, KHÔNG nằm trong `client/public`) được phục vụ qua CDP `Fetch` cho các đường dẫn `/assets/avatar/...`; không có gói thì chạy ca "thiếu gói".
 //   1. Cờ TẮT (không `?avatar=lop`): màn KHÔNG đổi gì (không có bảng, không tải gói hình).
@@ -6,23 +6,25 @@
 //      mặc định thì xoá khoá; xoay bốn hướng đổi hình và vòng lại đúng hình cũ; Đi bộ / Đứng yên; đổi sang Nữ vẽ lại các hàng + hình và khoá nhất quán; 0 lỗi trang.
 //   3. Cờ BẬT + THIẾU gói: chữ "Chưa có hình xem trước" hiện sau vài giây, các nút chọn VẪN dùng được và vẫn lưu.
 //   4. Điện thoại (390x844 và 320x568, chạm thật): bảng nằm gọn ngang, nút >= 40 px, chạm đổi được lựa chọn.
-//   npm run tao-nv:check -w server   (hoặc: node client/scripts/check-tao-nv.mjs [--url <client đang chạy sẵn>] [--shots <thư mục ảnh>])
+//   npm run e2e:tao-nv -w server   (hoặc: node client/scripts/check-tao-nv.mjs [--url <client đang chạy sẵn>] [--shots <thư mục ảnh>] [--slow-frame <ms>])
+//   Phục vụ `client/dist` bằng máy chủ tĩnh của chính script (`dist-url.mjs`): chạy `npm run build -w client` trước (hoặc truyền --url).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
-import { resolveClientUrl } from "./client-url.mjs";
+import { resolveDistUrl } from "./dist-url.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
+import { makeCentre, makeFrames } from "./chrome-frames.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ART_DIR = path.resolve(here, "../../docs/art/ngoai-hinh/l0/48x64");
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argOf = (name, dflt) => {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
 };
-const BASE_URL = await resolveClientUrl(argOf("--url", ""));
+const BASE_URL = await resolveDistUrl(argOf("--url", ""));
 const SHOTS = argOf("--shots", "");
 const MOUSE_FLAGS = [
   "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
@@ -88,12 +90,18 @@ try {
     return r.result?.result?.value;
   };
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
+  const frames = makeFrames(evalJs); // chờ n khung ĐÃ VẼ (chrome-frames.mjs)
+  const centre = makeCentre({ J, evalJs, frames }); // tâm phần tử đứng yên + trúng điểm giữa (chrome-frames.mjs)
   await send("Runtime.enable");
   await send("Page.enable");
+  // Gói đã build có service worker (`sw.js`): bỏ qua để mọi yêu cầu đi qua mạng (Fetch.* thấy được) như nhau ở mọi lượt chạy
+  await send("Network.enable");
+  await send("Network.setBypassServiceWorker", { bypass: true });
   await send("Fetch.enable", { patterns: [{ urlPattern: "*/assets/avatar/*" }] });
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source:
-      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.setItem('tg_reduced_motion','1');}catch(e){} window.__puts = 0; try { const o = CanvasRenderingContext2D.prototype.putImageData; CanvasRenderingContext2D.prototype.putImageData = function () { window.__puts++; return o.apply(this, arguments); }; } catch (e) {}",
+      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.setItem('tg_reduced_motion','1');}catch(e){} window.__puts = 0; try { const o = CanvasRenderingContext2D.prototype.putImageData; CanvasRenderingContext2D.prototype.putImageData = function () { window.__puts++; return o.apply(this, arguments); }; } catch (e) {}" +
+      slowFrameSource(slowFrameMs()),
   });
   const load = async (query) => {
     await evalJs(
@@ -111,7 +119,7 @@ try {
     );
     if (!ready) throw new Error("trang chưa sẵn sàng sau 60 s");
     await evalJs("window.__switchAuthView('legacy'); 0");
-    await sleep(300);
+    await frames(5);
   };
   const pane = (gid) => `.look-pick[data-look-pick="${gid}"]`;
   const probe = (gid = "login-gender") =>
@@ -138,9 +146,7 @@ try {
       };
     })()`);
   const click = async (selector) => {
-    const c = await J(
-      `(() => { const b = document.querySelector(${JSON.stringify(selector)}); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`,
-    );
+    const c = await centre(selector);
     await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: c.x, y: c.y });
     await send("Input.dispatchMouseEvent", {
       type: "mousePressed",
@@ -156,18 +162,16 @@ try {
       button: "left",
       clickCount: 1,
     });
-    await sleep(250);
+    await frames(3);
   };
   const tap = async (selector) => {
-    const c = await J(
-      `(() => { const b = document.querySelector(${JSON.stringify(selector)}); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`,
-    );
+    const c = await centre(selector);
     await send("Input.dispatchTouchEvent", {
       type: "touchStart",
       touchPoints: [{ x: c.x, y: c.y }],
     });
     await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await sleep(300);
+    await frames(4);
   };
   const shot = async (name) => {
     if (!SHOTS) return;
@@ -193,7 +197,8 @@ try {
   const off = await J(
     "({ panels: document.querySelectorAll('.look-pick').length, radios: document.querySelectorAll('#login-gender input[type=radio]').length })",
   );
-  await sleep(800);
+  // ca ÂM TÍNH (không có gì được tải): cửa sổ đo bằng KHUNG đã vẽ, không bằng thời gian tường
+  await frames(40);
   check(off.panels === 0, `không có bảng nào (${off.panels})`);
   check(off.radios === 2, `ô chọn Nam / Nữ vẫn như cũ (${off.radios} ô)`);
   check(packRequests === 0, `không tải gói hình (${packRequests} yêu cầu)`);
@@ -262,7 +267,7 @@ try {
   await click(rowBtn("login-gender", "skin", 1));
   const maleLook = await probe();
   await evalJs("document.querySelector('#login-gender input[value=\"nu\"]').click(); 0");
-  await sleep(500);
+  await frames(5);
   p = await probe();
   check(await settled(), "đổi sang Nữ: xem trước vẫn có hình");
   check(p.hash !== maleLook.hash, "đổi giới đổi hình (thân nữ)");
@@ -280,13 +285,13 @@ try {
   check(await settled(), "xem trước có hình");
   // bảng ở màn tạo đạo hiệu đổi trước, bảng ở màn chế độ cũ phải hiện ĐÚNG lựa chọn đó khi chuyển màn
   await evalJs("window.__switchAuthView('character'); 0");
-  await sleep(300);
+  await frames(5);
   const charSkin0 = (await probe("auth-char-gender")).rows.find((r) => r.key === "skin").value;
   await click(rowBtn("auth-char-gender", "skin", 1));
   const charSkin1 = (await probe("auth-char-gender")).rows.find((r) => r.key === "skin").value;
   check(charSkin1 !== charSkin0, `chọn ở màn tạo đạo hiệu (${charSkin0} -> ${charSkin1})`);
   await evalJs("window.__switchAuthView('legacy'); 0");
-  await sleep(300);
+  await frames(5);
   p = await probe("login-gender");
   check(
     p.rows.find((r) => r.key === "skin").value === charSkin1,
@@ -301,7 +306,7 @@ try {
   const legacyDye = (await probe("login-gender")).rows.find((r) => r.key === "dyeA").value;
   const legacyHash = (await probe("login-gender")).hash;
   await evalJs("window.__switchAuthView('character'); 0");
-  await sleep(300);
+  await frames(5);
   check(
     (await probe("auth-char-gender")).rows.find((r) => r.key === "dyeA").value === legacyDye,
     `chọn ở màn chế độ cũ cũng sang bảng kia (${legacyDye})`,
@@ -315,28 +320,38 @@ try {
     "bảng ở màn kia vẽ ĐÚNG hình xem trước vừa chọn (cùng ngoại hình, cùng khung)",
   );
   await evalJs("window.__switchAuthView('legacy'); 0");
-  await sleep(300);
+  await frames(5);
   // vòng vẽ: bật đi bộ (8 khung / giây) và TẮT giảm chuyển động (các ca trên bật để khung ổn định) để nếu vòng còn chạy thì sẽ vẽ liên tục
   await evalJs("localStorage.setItem('tg_reduced_motion', '0'); 0");
   await click(`${pane("login-gender")} [data-look-act="walk"]`);
   const puts = () => evalJs("window.__puts");
   const w0 = await puts();
-  await sleep(700);
+  // chờ ĐIỀU KIỆN (số lần vẽ tăng), không chờ thời gian cố định: khung chậm thì lâu hơn nhưng vẫn tới
+  const drawing = await waitUntilTrue(async () => (await puts()) > w0, 20000, 0);
   const w1 = await puts();
-  check(w1 > w0, `đang hiện: xem trước vẽ liên tục (${w0} -> ${w1} lần)`);
+  check(drawing === true && w1 > w0, `đang hiện: xem trước vẽ liên tục (${w0} -> ${w1} lần)`);
   await evalJs("document.getElementById('login').hidden = true; 0"); // đúng việc `ui.ts` làm khi vào game
-  await sleep(900); // đủ cho IntersectionObserver báo ẩn
+  // `IntersectionObserver` báo ẩn ở khung kế tiếp: chờ ĐIỀU KIỆN "số lần vẽ không đổi qua 15 khung liên tiếp" (vòng còn sống thì đi bộ 8 khung / giây luôn làm số này đổi => hết giờ => ĐỎ)
+  const quiet = await waitUntilTrue(
+    async () => {
+      const a = await puts();
+      await frames(15);
+      return (await puts()) === a;
+    },
+    20000,
+    0,
+  );
   const g0 = await puts();
-  await sleep(1500);
+  await frames(60); // cửa sổ ÂM TÍNH đo bằng KHUNG đã vẽ: vòng còn chạy thì 60 khung (>= 0,5 giây ở 60 Hz) chắc chắn có nhiều lần vẽ
   const g1 = await puts();
   check(
-    g1 === g0,
-    `đã vào game (#login ẩn): xem trước KHÔNG vẽ nữa (${g0} -> ${g1} lần trong 1,5 giây)`,
+    quiet === true && g1 === g0,
+    `đã vào game (#login ẩn): xem trước KHÔNG vẽ nữa (${g0} -> ${g1} lần trong 60 khung)`,
   );
   await evalJs("document.getElementById('login').hidden = false; 0");
-  await sleep(1000);
+  const resumed = await waitUntilTrue(async () => (await puts()) > g1, 20000, 0);
   const g2 = await puts();
-  check(g2 > g1, `hiện lại thì vẽ tiếp (${g1} -> ${g2})`);
+  check(resumed === true && g2 > g1, `hiện lại thì vẽ tiếp (${g1} -> ${g2})`);
   check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
 
   // ---------------- 3. Thiếu gói ----------------

@@ -5,6 +5,7 @@ import {
   DEFAULT_GENDER,
   DEFAULT_MAP_ID,
   LINH_HU_MAP_ID,
+  LOOK_MSG,
   TOWER_MSG,
   TRAVEL_JOIN_TIMEOUT_MS,
   JOIN_BAD_TOKEN,
@@ -929,6 +930,21 @@ async function start(room: Room, mapId: string) {
     // Bảng Ngoại trang (#2000 lát 3b): bảng thật chưa có y phục / mũ / áo choàng, nên script kiểm đặt bảng mẫu vào panel (nạp lười) qua đây
     (window as any).__mockWardrobe = {
       useTable: (t: unknown) => loadUiPanels().then((p) => p.wardrobe.setTable(t as never)),
+    };
+    // Hộp thoại Thợ Tóc (#2000 L5 phần 3 lát 2): `COSMETIC_NPCS` rỗng tới khi E thêm NPC thật, nên phòng giả mở hộp qua đây. `open` gửi tin `wardrobe` mẫu (kho + bảng giá) và ví đúng đường tin
+    // của cảnh (`room.emit`, như máy chủ thật gửi) rồi mở hộp ở Thợ Tóc giả `tho_toc`; `useTable` đặt bảng ngoại trang mẫu (bảng thật chưa có đủ kiểu mặt / tóc để thử mọi nhánh).
+    (window as any).__mockSalon = {
+      open: (o: { owned?: string[]; free?: boolean; fee?: number; coin?: number } = {}) => {
+        const r = room as unknown as { emit?: (type: string, m: unknown) => void };
+        r.emit?.(LOOK_MSG.wardrobe, {
+          owned: o.owned ?? [],
+          salonFree: o.free ?? true,
+          salonFee: o.fee ?? 200,
+        });
+        if (o.coin !== undefined) ui.onWallet({ coin: o.coin });
+        ui.openSalon("tho_toc");
+      },
+      useTable: (t: unknown) => loadUiPanels().then((p) => p.salon.setTable(t as never)),
     };
     (window as any).__mockDuel = {
       showInvite: (from = "Ngô Tử Khiêm") => ui.onDuelInvited(MOCK_DUEL_SAMPLES.invited(from)),

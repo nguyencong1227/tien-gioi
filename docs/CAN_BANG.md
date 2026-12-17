@@ -250,61 +250,61 @@ Mô phỏng ở `server/src/balance/thap.ts` bằng CHÍNH mã server (`startFlo
 
 | Tầng | Tên | Loại | Hệ | Thắng | Phút thật | Đan / trận | Thưởng (ròng) | Tỉ số so với săn |
 |---:|---|---|---|---:|---:|---:|---:|---:|
-| 1 | Trung Châu Di Hồn | lau_la | kim | 100% | 0.4 | 0.0 | 120 | 0.29 |
-| 2 | Phế Đô Thủ Tướng | lau_la | kim | 100% | 0.7 | 0.0 | 120 | 0.18 |
-| 3 | Trầm Hải Cô Hồn | tinh_anh | kim | 100% | 0.4 | 0.0 | 180 | 0.41 |
-| 4 | Thiên Cung Thủ Môn | tinh_anh | kim | 100% | 0.6 | 0.0 | 180 | 0.32 |
-| 5 | Cửu Tiêu Bại Tướng | trum | kim | 100% | 0.8 | 4.7 | 188 | 0.23 |
-| 6 | Vạn Cổ Tù Hồn | lau_la | moc | 100% | 0.5 | 0.0 | 120 | 0.22 |
-| 7 | Lạc Khư Cựu Chủ | lau_la | moc | 100% | 0.8 | 0.0 | 120 | 0.15 |
-| 8 | Đoạn Kiếp Tàn Hồn | tinh_anh | moc | 100% | 0.5 | 0.0 | 180 | 0.36 |
-| 9 | Chấp Niệm Bất Diệt | tinh_anh | moc | 100% | 0.6 | 0.0 | 180 | 0.32 |
-| 10 | Tử Hải Vương Giả | trum | moc | 100% | 0.8 | 4.7 | 188 | 0.23 |
-| 11 | U Uyên Thủ Lộ | lau_la | thuy | 100% | 0.4 | 1.0 | 96 | 0.27 |
-| 12 | Vô Chủ Trấn Linh | lau_la | thuy | 100% | 0.6 | 3.0 | 48 | 0.09 |
-| 13 | Cố Quốc Hộ Linh | tinh_anh | thuy | 100% | 0.5 | 2.7 | 116 | 0.26 |
-| 14 | Lôi Kiếp Dư Hồn | tinh_anh | thuy | 100% | 0.6 | 3.0 | 108 | 0.20 |
-| 15 | Huyết Chiến Tàn Phách | trum | thuy | 100% | 0.8 | 4.7 | 188 | 0.23 |
-| 16 | Thiên Trụ Thủ Vệ | lau_la | hoa | 100% | 0.5 | 0.0 | 120 | 0.22 |
-| 17 | Thất Ức Cổ Hồn | lau_la | hoa | 100% | 0.8 | 0.0 | 120 | 0.15 |
-| 18 | Thiên Niên Oán Niệm | tinh_anh | hoa | 100% | 0.5 | 0.0 | 180 | 0.36 |
-| 19 | Đại Uyên Thủ Mộ | tinh_anh | hoa | 100% | 0.6 | 0.0 | 180 | 0.32 |
-| 20 | Hắc Triều Cự Phách | trum | hoa | 100% | 0.8 | 4.7 | 188 | 0.23 |
-| 21 | Tiên Khư Di Thần | lau_la | tho | 100% | 0.4 | 0.0 | 200 | 0.22 |
-| 22 | Cửu U Tù Giả | lau_la | tho | 100% | 0.5 | 3.0 | 128 | 0.10 |
-| 23 | Bích Hải Trầm Vương | tinh_anh | tho | 100% | 0.4 | 0.7 | 284 | 0.24 |
-| 24 | Cổ Chiến Tàn Hồn | tinh_anh | tho | 100% | 0.6 | 1.0 | 276 | 0.18 |
-| 25 | Vô Danh Cường Giả | trum | tho | 100% | 0.9 | 2.7 | 436 | 0.19 |
-| 26 | Thất Hồn Lạc Phách | lau_la | kim | 100% | 0.4 | 0.0 | 200 | 0.18 |
-| 27 | Trấn Uyên Thủ Tướng | lau_la | kim | 100% | 0.6 | 0.0 | 200 | 0.12 |
-| 28 | Tứ Hải Bá Chủ | tinh_anh | kim | 100% | 0.4 | 0.0 | 300 | 0.27 |
-| 29 | Diệt Môn Dư Hận | tinh_anh | kim | 100% | 0.6 | 0.0 | 300 | 0.20 |
-| 30 | Nghịch Thiên Bại Giả | trum | kim | 100% | 0.4 | 1.0 | 476 | 0.44 |
-| 31 | Thượng Cổ Cuồng Hồn | lau_la | moc | 100% | 0.4 | 0.0 | 200 | 0.18 |
-| 32 | Băng Phong Cổ Hồn | lau_la | moc | 100% | 0.6 | 0.0 | 200 | 0.12 |
-| 33 | Thọ Tận Cô Hồn | tinh_anh | moc | 100% | 0.4 | 0.0 | 300 | 0.27 |
-| 34 | Phi Thăng Bại Hồn | tinh_anh | moc | 100% | 0.6 | 0.0 | 300 | 0.20 |
-| 35 | Đọa Tiên Tàn Niệm | trum | moc | 100% | 0.4 | 1.0 | 476 | 0.44 |
-| 36 | Thiên Phạt Dư Hồn | lau_la | thuy | 100% | 0.4 | 0.0 | 200 | 0.22 |
-| 37 | Hoàng Tuyền Quá Khách | lau_la | thuy | 100% | 0.5 | 3.0 | 128 | 0.10 |
-| 38 | Thần Triều Cựu Thần | tinh_anh | thuy | 100% | 0.2 | 1.7 | 260 | 0.45 |
-| 39 | Vong Quốc Hộ Pháp | tinh_anh | thuy | 100% | 0.3 | 2.3 | 244 | 0.36 |
-| 40 | Thâm Uyên Lãnh Chủ | trum | thuy | 100% | 0.9 | 3.7 | 412 | 0.17 |
+| 1 | Trung Châu Di Hồn | lau_la | kim | 100% | 0.5 | 0.0 | 165 | 0.31 |
+| 2 | Phế Đô Thủ Tướng | lau_la | kim | 100% | 1.3 | 4.7 | 53 | 0.04 |
+| 3 | Trầm Hải Cô Hồn | tinh_anh | kim | 100% | 0.3 | 1.3 | 212 | 0.74 |
+| 4 | Thiên Cung Thủ Môn | tinh_anh | kim | 100% | 0.4 | 0.0 | 244 | 0.58 |
+| 5 | Cửu Tiêu Bại Tướng | trum | kim | 100% | 0.8 | 4.7 | 319 | 0.39 |
+| 6 | Vạn Cổ Tù Hồn | lau_la | moc | 100% | 0.4 | 1.0 | 141 | 0.40 |
+| 7 | Lạc Khư Cựu Chủ | lau_la | moc | 100% | 0.7 | 0.0 | 165 | 0.25 |
+| 8 | Đoạn Kiếp Tàn Hồn | tinh_anh | moc | 100% | 0.7 | 1.0 | 220 | 0.31 |
+| 9 | Chấp Niệm Bất Diệt | tinh_anh | moc | 100% | 0.6 | 3.0 | 172 | 0.31 |
+| 10 | Tử Hải Vương Giả | trum | moc | 100% | 0.8 | 2.0 | 383 | 0.47 |
+| 11 | U Uyên Thủ Lộ | lau_la | thuy | 100% | 0.9 | 2.0 | 117 | 0.13 |
+| 12 | Vô Chủ Trấn Linh | lau_la | thuy | 100% | 0.6 | 3.0 | 93 | 0.17 |
+| 13 | Cố Quốc Hộ Linh | tinh_anh | thuy | 100% | 0.4 | 0.0 | 244 | 0.65 |
+| 14 | Lôi Kiếp Dư Hồn | tinh_anh | thuy | 100% | 0.9 | 0.3 | 236 | 0.28 |
+| 15 | Huyết Chiến Tàn Phách | trum | thuy | 100% | 0.9 | 4.7 | 319 | 0.37 |
+| 16 | Thiên Trụ Thủ Vệ | lau_la | hoa | 100% | 0.5 | 0.0 | 165 | 0.31 |
+| 17 | Thất Ức Cổ Hồn | lau_la | hoa | 100% | 0.6 | 3.0 | 93 | 0.17 |
+| 18 | Thiên Niên Oán Niệm | tinh_anh | hoa | 100% | 0.4 | 0.0 | 244 | 0.56 |
+| 19 | Đại Uyên Thủ Mộ | tinh_anh | hoa | 100% | 0.4 | 0.0 | 244 | 0.58 |
+| 20 | Hắc Triều Cự Phách | trum | hoa | 100% | 0.9 | 4.7 | 319 | 0.37 |
+| 21 | Tiên Khư Di Thần | lau_la | tho | 100% | 0.8 | 0.3 | 297 | 0.14 |
+| 22 | Cửu U Tù Giả | lau_la | tho | 100% | 0.6 | 0.0 | 305 | 0.19 |
+| 23 | Bích Hải Trầm Vương | tinh_anh | tho | 100% | 0.2 | 0.0 | 438 | 1.00 |
+| 24 | Cổ Chiến Tàn Hồn | tinh_anh | tho | 100% | 0.5 | 0.0 | 438 | 0.33 |
+| 25 | Vô Danh Cường Giả | trum | tho | 100% | 0.9 | 3.7 | 670 | 0.28 |
+| 26 | Thất Hồn Lạc Phách | lau_la | kim | 100% | 0.4 | 0.0 | 305 | 0.33 |
+| 27 | Trấn Uyên Thủ Tướng | lau_la | kim | 100% | 0.6 | 0.0 | 305 | 0.19 |
+| 28 | Tứ Hải Bá Chủ | tinh_anh | kim | 100% | 0.2 | 1.7 | 398 | 0.69 |
+| 29 | Diệt Môn Dư Hận | tinh_anh | kim | 100% | 0.3 | 0.0 | 438 | 0.53 |
+| 30 | Nghịch Thiên Bại Giả | trum | kim | 100% | 0.9 | 4.0 | 662 | 0.29 |
+| 31 | Thượng Cổ Cuồng Hồn | lau_la | moc | 100% | 0.5 | 0.0 | 305 | 0.26 |
+| 32 | Băng Phong Cổ Hồn | lau_la | moc | 100% | 0.8 | 0.0 | 305 | 0.14 |
+| 33 | Thọ Tận Cô Hồn | tinh_anh | moc | 100% | 0.3 | 0.3 | 430 | 0.59 |
+| 34 | Phi Thăng Bại Hồn | tinh_anh | moc | 100% | 0.5 | 0.0 | 438 | 0.37 |
+| 35 | Đọa Tiên Tàn Niệm | trum | moc | 100% | 0.4 | 0.0 | 758 | 0.69 |
+| 36 | Thiên Phạt Dư Hồn | lau_la | thuy | 100% | 0.6 | 0.0 | 305 | 0.20 |
+| 37 | Hoàng Tuyền Quá Khách | lau_la | thuy | 100% | 0.5 | 3.0 | 233 | 0.18 |
+| 38 | Thần Triều Cựu Thần | tinh_anh | thuy | 100% | 0.2 | 0.7 | 422 | 0.69 |
+| 39 | Vong Quốc Hộ Pháp | tinh_anh | thuy | 100% | 0.3 | 0.0 | 438 | 0.51 |
+| 40 | Thâm Uyên Lãnh Chủ | trum | thuy | 100% | 0.4 | 2.0 | 710 | 0.65 |
 
 ### 2. Cỡ đội (thắng / phút thật / tỉ số so với săn), tầng đại diện
 
 | Tầng | 1 người | 2 người | 3 người | 4 người |
 |---|---:|---:|---:|---:|
-| 2 (lau_la, kim) | 100% / 1.1 ph / 0.11 | 100% / 0.7 ph / 0.17 | 100% / 0.7 ph / 0.18 | 100% / 0.6 ph / 0.21 |
-| 4 (tinh_anh, kim) | 100% / 1.2 ph / 0.10 | 100% / 0.7 ph / 0.24 | 100% / 0.6 ph / 0.32 | 100% / 0.4 ph / 0.44 |
-| 5 (trum, kim) | 67% / 2.5 ph / 0.04 | 100% / 1.3 ph / 0.13 | 100% / 0.8 ph / 0.23 | 100% / 0.7 ph / 0.36 |
-| 22 (lau_la, tho) | 0% / – ph / – | 100% / 0.5 ph / 0.12 | 100% / 0.5 ph / 0.10 | 100% / 0.5 ph / 0.10 |
-| 24 (tinh_anh, tho) | 33% / 1.4 ph / 0.07 | 100% / 0.8 ph / 0.11 | 100% / 0.6 ph / 0.18 | 100% / 0.4 ph / 0.25 |
-| 25 (trum, tho) | 100% / 2.5 ph / 0.05 | 100% / 1.3 ph / 0.11 | 100% / 0.9 ph / 0.19 | 100% / 0.7 ph / 0.24 |
+| 2 (lau_la, kim) | 67% / 2.5 ph / -0.00 | 100% / 1.7 ph / 0.03 | 100% / 1.3 ph / 0.04 | 100% / 1.1 ph / 0.05 |
+| 4 (tinh_anh, kim) | 100% / 1.0 ph / 0.26 | 100% / 0.6 ph / 0.42 | 100% / 0.4 ph / 0.58 | 100% / 0.4 ph / 0.70 |
+| 5 (trum, kim) | 67% / 2.5 ph / 0.10 | 100% / 1.3 ph / 0.23 | 100% / 0.8 ph / 0.39 | 100% / 0.7 ph / 0.55 |
+| 22 (lau_la, tho) | 100% / 1.1 ph / 0.10 | 100% / 0.7 ph / 0.16 | 100% / 0.6 ph / 0.19 | 100% / 0.6 ph / 0.19 |
+| 24 (tinh_anh, tho) | 100% / 1.1 ph / 0.14 | 100% / 0.6 ph / 0.28 | 100% / 0.5 ph / 0.33 | 100% / 0.4 ph / 0.37 |
+| 25 (trum, tho) | 0% / – ph / – | 100% / 1.3 ph / 0.17 | 100% / 0.9 ph / 0.28 | 100% / 0.7 ph / 0.37 |
 
 ### 3. Đội 4 người (cổng của test)
 
-Đội 4 người thua hoặc có người chết ở **0 / 40** tầng. Tỉ số thu nhập / săn của đội 4 người: nhỏ nhất **0.09**, lớn nhất **0.58** (trần 1.2).
+Đội 4 người thua hoặc có người chết ở **0 / 40** tầng. Tỉ số thu nhập / săn của đội 4 người: nhỏ nhất **0.05**, lớn nhất **1.07** (trần 1.2).
 
 
 ## PK thách đấu (M3.5, 5c, #217)
