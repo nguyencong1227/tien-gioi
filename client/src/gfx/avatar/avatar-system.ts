@@ -48,11 +48,9 @@ export const AVATAR_TIER_BUDGET: Readonly<
   ultra: { maxPages: 16, budgetMs: 4, maxRows: 6, uploadGapMs: 0, seats: 96 },
 };
 
-/**
- * `seats` = số người cùng dùng hình ghép một lúc = SÁU người mỗi trang (chỗ ngồi của `AvatarController`, #2137). Cơ sở: mô phỏng đám đông 50 người đi lại đổi hướng + chém (`avatar-seats.test.ts`)
- * cho thấy mỗi trang 1008x512 chịu được 7-8 người, từ 16 chỗ ở 2 trang (32 ở 4 trang) hàng bắt đầu bị gỡ liên tục; Chrome thật (CPU 4x, 50 bot): không có chỗ ngồi thì bậc Thấp gỡ ~200 hàng / 10 s.
- * Sáu (không phải bảy) chừa dư cho người đứng im (`idle`) và các trạng thái hàng thật sẽ thêm. Ai ngoài số chỗ vẽ bản dựng sẵn (người xa nhất), không phải hình ghép chập chờn.
- */
+// `seats` = số người cùng dùng hình ghép một lúc = SÁU người mỗi trang (chỗ ngồi của `AvatarController`, #2137). Cơ sở: mô phỏng đám đông 50 người đi lại đổi hướng + chém (`avatar-seats.test.ts`)
+// cho thấy mỗi trang 1008x512 chịu được 7-8 người, từ 16 chỗ ở 2 trang (32 ở 4 trang) hàng bắt đầu bị gỡ liên tục; Chrome thật (CPU 4x, 50 bot): không có chỗ ngồi thì bậc Thấp gỡ ~200 hàng / 10 s.
+// Sáu (không phải bảy) chừa dư cho người đứng im (`idle`) và các trạng thái hàng thật sẽ thêm. Ai ngoài số chỗ vẽ bản dựng sẵn (người xa nhất), không phải hình ghép chập chờn.
 /** Người chưa có chỗ chỉ cướp được chỗ khi gần hơn người yếu nhất quá chừng này (px; `priority` của cảnh là -khoảng cách tới mình): 3 ô, chống đổi chỗ liên tục (45 -> 13 lần / phút ở mô phỏng). */
 export const AVATAR_SEAT_HYSTERESIS_PX = 96;
 
