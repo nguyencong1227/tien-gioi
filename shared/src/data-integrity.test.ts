@@ -430,6 +430,12 @@ describe("nhất quán dữ liệu game (Issue #112 - data-integrity)", () => {
         "phu_hoa_tammoi",
         "phu_moc_kimlan",
         "phu_tho_tocphong",
+        // Phù đợt 2 (#2027): năm hệ còn thiếu (thủy / băng / thổ / phong / âm) bậc LK -> TC
+        "phu_thuy_thanhuyen",
+        "phu_bang_huyenbang",
+        "phu_tho_nhambich",
+        "phu_phong_thanhphong",
+        "phu_am_uhon",
       ]);
       for (const item of ITEMS) {
         if (khong_gia.has(item.id)) continue;

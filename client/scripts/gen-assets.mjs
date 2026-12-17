@@ -12896,6 +12896,12 @@ function buildAtlas() {
     "phu_hoa_tammoi",
     "phu_moc_kimlan",
     "phu_tho_tocphong",
+    // Phù đợt 2 (#2027): năm hệ còn thiếu (thủy / băng / thổ / phong / âm) bậc LK -> TC; CHƯA có bản tự làm -> dùng nét nền `drawItemIcon`
+    "phu_thuy_thanhuyen",
+    "phu_bang_huyenbang",
+    "phu_tho_nhambich",
+    "phu_phong_thanhphong",
+    "phu_am_uhon",
   ];
   // Người dùng đã DUYỆT toàn bộ icon tự làm (QUYET_DINH_M3 mục 81, 14/12/2026; `DUYET_DO_HOA.json` VP-001..236 = T): atlas + `items/` dùng bản tự làm.
   // `drawItemIconTuLam` trả bản cũ cho id chưa có trong `VAT_PHAM_TU_LAM`, nên icon mới thêm sau này vẫn hiện (bằng nét cũ) tới khi có bản tự làm.
