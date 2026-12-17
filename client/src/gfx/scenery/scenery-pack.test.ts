@@ -1,0 +1,145 @@
+// Bộ chuyển đổi MỎNG `scenery.json` -> catalog (scenery-pack.ts, L1b): client không chứa `sanitizeScenery`, nên ở đây (a) ĐỐI CHIẾU từng trường với
+// `sanitizeScenery` trên đầu ra THẬT của bộ dựng (hai đường phải ra cùng một catalog), (b) tệp hỏng không bao giờ làm ném lỗi.
+import { describe, expect, it } from "vitest";
+import { fixtureMd } from "../../../scripts/canh-quan-fixture";
+import { buildSceneryJson, parseCanhQuanMd } from "../../../scripts/canh-quan-md.mjs";
+import { sanitizeScenery } from "./scenery-data";
+import { sceneryFromPackJson } from "./scenery-pack";
+import { DEFAULT_SCENERY_LIMITS, type SceneryCatalog } from "./scenery-types";
+
+const json = (id: string, edit?: (s: string) => string) =>
+  JSON.parse(JSON.stringify(buildSceneryJson(id, parseCanhQuanMd(fixtureMd(id, edit)))));
+
+/** Hình thức so sánh được (Map -> mảng) của catalog. */
+const plain = (c: SceneryCatalog) => ({
+  mapId: c.mapId,
+  frames: [...c.frames.entries()],
+  kinds: c.kinds,
+  clusters: c.clusters,
+  far: c.far,
+  fx: c.fx,
+});
+
+describe("đối chiếu với sanitizeScenery trên đầu ra thật của bộ dựng", () => {
+  const variants: [string, (s: string) => string][] = [
+    ["md mẫu", (s) => s],
+    [
+      "3 biến thể + Mọc ở nhiều giá trị",
+      (s) => s.replace("| 2: xanh, sẫm |", "| 3: xanh, sẫm, vàng |"),
+    ],
+    ["đá chặn 2x2", (s) => s.replace("| bia | 1x1 | 2 | khong |", "| bia | 2x2 | 3 | co |")],
+  ];
+  for (const [name, edit] of variants)
+    it(`${name}: cùng catalog với sanitizeScenery (từng trường, kể cả thứ tự)`, () => {
+      const raw = json("lac_ha", edit);
+      const want = sanitizeScenery(raw, "lac_ha", DEFAULT_SCENERY_LIMITS);
+      expect(want.ok).toBe(true);
+      const got = sceneryFromPackJson(raw, "lac_ha");
+      expect(got).not.toBeNull();
+      expect(plain(got!.catalog)).toEqual(plain((want as { catalog: SceneryCatalog }).catalog));
+    });
+
+  it("`looks` đi theo id loại cây (màu + phóng); thảm / cảnh không có", () => {
+    const got = sceneryFromPackJson(json("lac_ha"), "lac_ha")!;
+    expect([...got.looks.keys()].sort()).toEqual(
+      ["dai_thu", "dao", "co_thu", "kho", "tung"].map((s) => `lac_ha.cay.${s}`).sort(),
+    );
+    expect(got.looks.get("lac_ha.cay.co_thu")).toEqual({ scale: 1.5, tints: [0xffffff, 0xd0e8c0] });
+    expect(got.looks.get("lac_ha.cay.dai_thu")!.scale).toBe(2);
+  });
+
+  it("khoá lạ KHÔNG lọt vào catalog (loại, khung, cụm); `group` lấy từ id", () => {
+    const raw = json("lac_ha");
+    raw.kinds[0].evil = 1;
+    raw.frames.tg_tree.evil = 1;
+    raw.clusters[0].evil = 1;
+    const got = sceneryFromPackJson(raw, "lac_ha")!;
+    expect(Object.keys(got.catalog.kinds[0]!).sort()).toEqual(
+      [
+        "blocks",
+        "d",
+        "density",
+        "frames",
+        "grows",
+        "group",
+        "height",
+        "id",
+        "priority",
+        "w",
+      ].sort(),
+    );
+    expect(Object.keys(got.catalog.frames.get("tg_tree")!).sort()).toEqual([
+      "ax",
+      "ay",
+      "h",
+      "w",
+      "x",
+      "y",
+    ]);
+    expect(Object.keys(got.catalog.clusters[0]!)).not.toContain("evil");
+    expect(got.catalog.kinds.map((k) => k.group)).toEqual(
+      raw.kinds.map((k: { id: string }) => k.id.split(".")[1]),
+    );
+  });
+
+  it("tên khung `__proto__` / `constructor` là khoá thường của Map, không đụng nguyên mẫu", () => {
+    const raw = json("lac_ha");
+    Object.defineProperty(raw.frames, "__proto__", {
+      value: { x: 0, y: 0, w: 1, h: 1 },
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
+    const got = sceneryFromPackJson(raw, "lac_ha");
+    expect(got === null || got.catalog.frames instanceof Map).toBe(true);
+    expect(({} as Record<string, unknown>).x).toBeUndefined();
+  });
+});
+
+describe("tệp hỏng: trả null hoặc dữ liệu, KHÔNG BAO GIỜ ném lỗi", () => {
+  const bad: [string, unknown][] = [
+    ["null", null],
+    ["số", 5],
+    ["chuỗi", "x"],
+    ["mảng", []],
+    ["rỗng", {}],
+    ["version sai", { ...json("lac_ha"), version: 2 }],
+    ["mapId khác bản đồ", { ...json("lac_ha"), mapId: "han_van" }],
+    ["frames không phải đối tượng", { ...json("lac_ha"), frames: [] }],
+    ["kinds không phải mảng", { ...json("lac_ha"), kinds: {} }],
+    ["một loại là null", { ...json("lac_ha"), kinds: [null] }],
+    ["loại thiếu id", { ...json("lac_ha"), kinds: [{}] }],
+    ["một khung là số", { ...json("lac_ha"), frames: { a: 3 } }],
+  ];
+  it.each(bad)("%s -> null", (_n, raw) => {
+    expect(sceneryFromPackJson(raw, "lac_ha")).toBeNull();
+  });
+
+  it("làm hỏng NGẪU NHIÊN (tất định) 400 lần: không ném lỗi, kết quả là null hoặc đối tượng", () => {
+    let seed = 12345;
+    const rnd = (n: number) => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed % n;
+    };
+    const base = json("lac_ha");
+    const junk: unknown[] = [null, 7, "x", [], {}, true, -1, 1e9];
+    for (let i = 0; i < 400; i++) {
+      const raw = JSON.parse(JSON.stringify(base));
+      // đi xuống ngẫu nhiên 1..3 bậc rồi thay một giá trị bằng rác hoặc xoá khoá
+      let node: Record<string, unknown> | unknown[] = raw;
+      const depth = 1 + rnd(3);
+      for (let d = 0; d < depth; d++) {
+        const keys = Object.keys(node);
+        const key = keys[rnd(keys.length)]!;
+        const next = (node as Record<string, unknown>)[key];
+        if (d === depth - 1 || typeof next !== "object" || next === null) {
+          if (rnd(2) === 0) delete (node as Record<string, unknown>)[key];
+          else (node as Record<string, unknown>)[key] = junk[rnd(junk.length)];
+          break;
+        }
+        node = next as Record<string, unknown>;
+      }
+      expect(() => sceneryFromPackJson(raw, "lac_ha"), `lượt ${i}`).not.toThrow();
+    }
+  });
+});
