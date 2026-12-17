@@ -217,11 +217,11 @@ Bảng 1.2: khối 2x2 toàn cây 76-166 chỗ mỗi bản đồ (sau giãn các
 
 Vật chặn cao đứng trước người (độ sâu `y` lớn hơn) che người theo xếp lớp `y`. Với cây hiện nay (cao 2 ô, che ~1 ô phía sau) điều đó chấp nhận được; với `height >= 3` thì người, quái, mục tiêu đang đánh biến mất sau tán.
 
-- **Luật:** sprite `height >= 3` hạ `alpha` về 0,45 (tween ~150 ms) khi **người chơi của mình** (và mục tiêu đang khoá nếu có) nằm trong hình chữ nhật của sprite VÀ có `y` nhỏ hơn gốc sprite (đứng sau); trả lại 1,0 khi ra. Không làm mờ vì người KHÁC (đông người sẽ nháy), trừ khi A muốn mở rộng.
-- **Chi phí:** chỉ mục lưới thô (4x4 ô) của vật cao dựng cùng `placeScenery`; mỗi khung chỉ truy vấn 3x3 ô quanh người chơi (vài ứng viên), không quét cả bản đồ. Đổi `alpha` không phá gộp lô.
+- **Luật (D8 của A, #2155; ĐÃ LÀM ở L3, `client/src/gfx/scenery/occlusion.ts`):** sprite cao (>= `occluderMinTiles` ô, mặc định 3) hạ `alpha` về **0,45** (tween 150 ms; **sàn tuyệt đối 0,35**) khi một thực thể CẦN THẤY nằm SAU nó (độ sâu `y` nhỏ hơn gốc) và hình phủ của thực thể giao hình chữ nhật của sprite (thu hai bên 12 % cho tán tròn). Thực thể cần thấy = **người chơi của mình + mục tiêu đang khoá (người) + MỌI quái sống nằm sau tán**; KHÔNG làm mờ vì người chơi KHÁC (đông người sẽ nháy). Chống nháy: **giữ mờ >= 400 ms** sau lần cuối bị che rồi mới sáng lại (250 ms).
+- **Chi phí (đo thật):** lưới thô 4x4 ô (128 px) dựng một lần; mỗi khung chỉ truy vấn vài ô quanh từng thực thể và chỉ duyệt tập hoạt động (vật đang mờ). Đo ở Node 1x: **0,013-0,018 ms mỗi khung** cho 400-4000 vật che x 12-80 thực thể (~0,07 ms ở CPU 4x). Mặc định (cây cao 2 ô) KHÔNG có vật che nào nên không lập lưới, 0 chi phí. Đổi `alpha` không phá gộp lô.
 - **Giới hạn cứng nếu chưa có mờ:** `height <= Chân sâu + 1` (cây 1x1 cao tối đa 2 ô như hiện nay, tức không che thêm so với bây giờ); mọi vật cao hơn chỉ bật SAU lát L3.
 - Phần `over` (mái công trình không chặn) phủ cả thực thể nên **bắt buộc** mờ khi người chơi ở dưới (cùng cơ chế).
-- Người chơi bật "giảm chuyển động" (`a11y.ts`): đổi `alpha` tức thì, không tween.
+- Người chơi bật "giảm chuyển động" (`getQuality().reducedMotion`): đổi `alpha` TỨC THÌ, không tween (E2E đo từng khung: chỉ hai giá trị 1 và 0,45). Kiểm thử bằng cây có sẵn: `?occ=2` hạ ngưỡng xuống 2 ô, `?occ=0` tắt hẳn.
 
 ## 6. Ngân sách hiệu năng
 
@@ -340,3 +340,23 @@ Mỗi lát một PR, sau cờ `?scenery=1` (mặc định tắt) tới L5, kèm 
 **Ngoài phạm vi (đã chặn bằng thiết kế):** kiểu ô logic mới, đổi va chạm, thêm nội dung vẽ, sửa `shared/`, sửa `map-decor.ts` (giữ làm đường lùi), bật mặc định (A quyết sau L5).
 
 **Phụ thuộc:** danh mục chữ của D (#2144) / G (#2145) chỉ cần ĐÚNG khung để viết L1; số liệu từng bản đồ điền dần. Hình thật chờ Dev I (#2141, người dùng bật lại Fable).
+
+## 10. Hiện thực lát L1a (client/src/gfx/scenery/, CHƯA nối cảnh) và chỗ khác với thiết kế
+
+Mã: `scenery-types.ts` (kiểu + bảng bậc), `scenery-data.ts` (`sanitizeScenery`), `scenery-grid.ts` (vùng, hành lang đường chính, `growsOk`, nhiễu), `scenery-place.ts` (`placeScenery`), `scenery-check.ts` (`sceneryViolations`, `blockerFootprints`), `scenery-fixture.ts` (catalog MẪU chỉ cho test). Kiểm: 103 ca (13 bản đồ thật x 4 bậc sạch V1-V9, bản đồ tổng hợp ép từng luật, 53 ca từ chối tệp, ca âm cho từng mã vi phạm, khoá băm `lac_ha` / `kiem_trach` / `bi_canh_linh_hu`, canh nguồn không `Math.random` / lượng giác / `hypot` / `sqrt` / đồng hồ / hằng bản đồ toàn cục) và **16 đột biến đều đỏ**. Chưa có: sinh `scenery.json` từ `docs/canh-quan/*.md` (chờ D / G viết md thật, lát L1b), nối `WorldScene` (L2), mờ che người (L3).
+
+Chỗ cụ thể hoá hoặc khác với văn bản ở mục 2-4:
+
+| Chỗ | Thiết kế (mục) | Hiện thực | Lý do |
+|---|---|---|---|
+| Trường chân | `footprint {w, h}` | `w` (rộng) và `d` (sâu), `height` là chiều cao tổng | tránh lẫn `h` chiều sâu với chiều cao |
+| `Mọc ở` | ánh xạ sang ô `T` (README) | HOẶC trong cùng nhóm, VÀ giữa các nhóm: nhóm loại ô (`co` / `co_cao` / `dat` / `cat` / `nuoc`), nhóm kề ô 8 hướng (`ven_nuoc` / `can_da` / `bo_duong`), nhóm vị trí (`trong_tran` / `ngoai_tran` / `gan_cong`); nhóm không nêu thì không ràng buộc; không nêu loại ô thì nền mặc định = cỏ / cỏ cao / cát (KHÔNG đường đất / đá lát), **trừ `trong_tran` đứng một mình: nền mặc định là ĐÁ LÁT `T.Stone`** (mọi ô trong trấn là đá lát); `moi_noi` = mọi ô đi được trừ nước (có cả đường đất); ô chặn không bao giờ nhận (vật không chặn); lòng trấn chỉ loại có `trong_tran` | README chưa nói rõ HOẶC / VÀ; **cần D / G và A xác nhận cách hiểu này** |
+| `Mọc ở` của vật CHẶN (3.2; chốt của A ở #2158) | lượt vật chặn chỉ theo mật độ x nhiễu mảng | lượt 1 LỌC loài (và khuôn nhiều ô) theo `Mọc ở`: với vật chặn nhóm LOẠI Ô bị bỏ qua (ô đã là `T.Tree` / `T.Rock`), nhóm kề ô và nhóm vị trí áp như thường; khuôn nhiều ô đủ khi MỘT ô chân hợp; không loài 1x1 nào hợp thì dùng cả tập (mọi ô chặn luôn có hình, V5 giữ), khuôn lớn không hợp thì không đặt; lọc không phụ thuộc bậc nên vị trí khuôn vẫn bất biến (V8) | liễu ghi `ven_nuoc` không được mọc giữa rừng |
+| Vật chặn 1x1 ở bậc thấp (3.1, 6.5) | thay khung ưu tiên 1 sau khi rải | loài 1x1 chọn NGAY trong tập ưu tiên của bậc (chống lặp đúng ở mọi bậc); khuôn nhiều ô chọn bằng catalog đầy đủ rồi thay khung ưu tiên 1 cùng khuôn; **vị trí khuôn chặn bất biến theo bậc** (V8, đã kiểm 13 bản đồ) | thay khung SAU khi rải làm hỏng chống lặp |
+| V5 | mọi khuôn có loại ưu tiên 1 | chỉ khuôn CHẶN (vật không chặn chỉ bị bỏ ở bậc thấp, không cần khung thay); thêm: có cây 1x1 / cảnh chặn 1x1 ưu tiên 1 cho từng loại ô chặn có trong bản đồ | |
+| V6 chống lặp | <= 2 giống hệt liền nhau | tính RIÊNG từng nhóm (cây / đá), chỉ đòi khi nhóm có >= 3 chữ ký (loại x biến thể) ở bậc đó: với 2 chữ ký không thể tránh đồng thời chuỗi ngang và dọc | tìm thấy khi chạy trên `han_van` (đá chỉ 2 chữ ký) |
+| Cụm (3.5) | điểm gieo + dập khuôn | điểm gieo lưới 8x8 tính TRƯỚC lượt 1: thành viên CHẶN chỉ nhân trọng số loài x3 quanh điểm gieo (cụm không tạo vật cản mới); thành viên không chặn dập khuôn ở lượt 4 | giữ bất biến "đồ hoạ không đổi va chạm" |
+| Hàm toán | không lượng giác (D2 của A) | chỉ số nguyên, `+ - * /`, `Math.floor`, `Math.imul`; khoảng cách so bằng BÌNH PHƯƠNG (không `hypot`) | mọi trình duyệt cho cùng kết quả |
+| Khoá băm (D3 của A) | ca khoá 2-3 bản đồ | `fingerprint` (FNV-1a trên loại / ô / biến thể / lật) khoá cho `lac_ha` (cao), `kiem_trach` (cao), `bi_canh_linh_hu` (thấp) với catalog MẪU | đổi quy tắc hoặc bản đồ là đổi băm có chủ ý |
+
+**Chi phí đo (Node 22, 1x, catalog mẫu 17 loại, 13 bản đồ):** `placeScenery` 17-25 ms mỗi bản đồ (lần đầu ~40 ms do biên dịch JIT), tức ~70-100 ms ở CPU 4x: **phải dựng theo lát** ở L2 (mục 6.4), không dựng một khung. Số vật: `kiem_trach` 2182 sprite (< trần 2600 của bậc Thấp; ít hơn 2325 cây vì khuôn nhiều ô gộp ô), thảm 1541 (Thấp) -> 3044 (Cao).
