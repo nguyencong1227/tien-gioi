@@ -254,8 +254,8 @@ export const FLEE_CLEAR_RADIUS = 380;
 /** Dò vật cản trước mặt (px) khi chọn hướng chạy. */
 const FLEE_PROBE_PX = 56;
 
-/** Đếm bộ đếm của dòng nối rút lui vào vòng săn (như `botKitStats`): lần vào chế độ rút và số khung đã chạy. */
-export const botFleeStats = { entered: 0, frames: 0, castsWhileFleeing: 0 };
+/** Đếm bộ đếm của dòng nối rút lui vào vòng săn (như `botKitStats`): lần vào chế độ rút, số khung chạy flee, số lần bấm chiêu khi đang rút/hồi phục (phải luôn 0), và số khung đứng hồi phục (#2032 việc 1). */
+export const botFleeStats = { entered: 0, frames: 0, castsWhileFleeing: 0, recoverFrames: 0 };
 
 /** Quái có đáng để bỏ chạy không: chỉ loài biết gây hấn (`aggro > 0`); quái hiền (thỏ...) hoặc loài lạ thì không. */
 export function isFleeThreat(kind: string): boolean {
@@ -1610,7 +1610,8 @@ export async function walkSingleQuest(
         if (!k) return;
         room!.send(SKILL_MSG.cast, { slot: k.slot, angle });
         botKitStats.casts++;
-        if (fleeing) botFleeStats.castsWhileFleeing++; // test canh `rút lui khi nguy`: đang rút thì KHÔNG được bấm chiêu
+        // test canh `rút lui khi nguy` + `hồi phục` (#2032 việc 1): đang RÚT (flee) HOẶC ĐỨNG HỒI PHỤC (recover) thì KHÔNG được bấm chiêu — chỉ `hunt` mới cho đánh
+        if (fleeState !== "hunt") botFleeStats.castsWhileFleeing++;
         botKitStats.sites[site]++;
         kitReadyAt.set(k.slot, t + k.cooldownMs + 100);
       };
@@ -1745,6 +1746,7 @@ export async function walkSingleQuest(
               `[FLEE] Hồi phục: quái đã xa (${Math.round(nearest)} px) mà khí huyết vẫn ${Math.round((me.hp / me.maxHp) * 100)}% < ${Math.round(FLEE_HP_EXIT * 100)}%, đứng uống đan`,
             );
           }
+          const enteredRecover = next === "recover" && fleeState !== "recover";
           fleeState = next;
           if (next === "flee") {
             const ang = fleeAngle(me.x, me.y, threats, (px, py) =>
@@ -1758,6 +1760,11 @@ export async function walkSingleQuest(
             }
           } else if (next === "recover") {
             // Quái đã xa mà máu vẫn thấp: đứng yên uống đan hồi máu (khối đan ở trên vẫn chạy mỗi khung), KHÔNG săn, chờ máu về FLEE_HP_EXIT rồi quay lại — tránh quay lại bầy với máu thấp (nit 4 của B ở #1992).
+            if (enteredRecover) {
+              // Gửi input dừng ngay khi vào recover để máy chủ cắt hàng đợi input chạy cũ (movement.ts STOP_KEEP_INPUTS), tránh bot trôi thêm vài tick sau khi vừa chạy khỏi bầy — nhất quán với các chỗ dừng khác trong file.
+              room!.send("input", { seq: ++seq, dx: 0, dy: 0 });
+            }
+            botFleeStats.recoverFrames++;
             await new Promise((res) => setTimeout(res, 50));
             continue;
           }

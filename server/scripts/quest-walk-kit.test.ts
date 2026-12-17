@@ -777,6 +777,105 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút (đo thẳng trong mã bot, tất định)
     expect(botFleeStats.castsWhileFleeing).toBe(0);
   }, 120_000);
+  it("máy chủ thật: bot vào HỒI PHỤC khi quái đã xa mà máu thấp — đứng yên uống đan, KHÔNG bắn con mồi, giữ trạng thái cho tới khi máu về (#2032 việc 1; răng dòng nối recover trong walkSingleQuest)", async () => {
+    // Răng cho dòng nối `else if (next === "recover")` + `fleeState = next` (KHÔNG phải hàm thuần decideFleeState):
+    // bot đang RÚT (flee), rồi sói ra xa hơn FLEE_CLEAR_RADIUS mà máu vẫn thấp => PHẢI đứng yên HỒI PHỤC (uống đan, KHÔNG săn), chứ KHÔNG về hunt rồi bắn thỏ.
+    // Bắt cả hai đột biến A/C: (W1) bỏ nhánh recover => bot quay lại săn; (W2) `fleeState = next` -> `fleeState = "hunt"` => máy trạng thái quên prevState, một khung sau lại về hunt rồi bắn.
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-recover-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-recover-test");
+        return server.listen(p);
+      },
+    });
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    let roomId = "";
+    let sessionId = "";
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      roomId = rm.roomId;
+      sessionId = rm.sessionId;
+      return rm;
+    };
+    botKitStats.casts = 0;
+    botFleeStats.entered = 0;
+    botFleeStats.frames = 0;
+    botFleeStats.castsWhileFleeing = 0;
+    botFleeStats.recoverFrames = 0;
+    let injected = false; // đã thả sói => bot vào flee
+    let wolvesFar = false; // đã dời sói ra xa => bot phải quyết định: recover (đúng) hay về hunt rồi bắn (W1/W2)
+    let recoverStarted = false;
+    let ended = false;
+    let castsAtRecoverStart = 0; // số chiêu ngay khi vào recover — đo bot KHÔNG bắn thỏ trong recover
+    const RECOVER_MIN_FRAMES = 5; // >= 5 khung đứng recover (~250 ms): W2 chỉ cho ~1-2 khung rồi về hunt => tách rõ
+    const timer = setInterval(() => {
+      const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
+      if (!room) return;
+      const w = room.world;
+      const p = w.state.players.get(sessionId);
+      if (!p) return;
+      if (!injected && botKitStats.casts > 0) {
+        // Bot đang săn: thả bốn sói gây hấn dồn phía ĐÔNG (100-160 px) => đường "bị vây >= 4 khi < 70 %" vào flee
+        injected = true;
+        for (let i = 0; i < 4; i++) addMonster(w, "lang", p.x + 100 + i * 20, p.y + (i - 1.5) * 25);
+      }
+      if (injected && !ended) {
+        // GIỮ máu thấp MỌI khung: đan hồi của bot sẽ kéo máu về nếu để hở vài khung — một khi máu vượt mốc vào/ở flee, bot không bao giờ vào flee mà đi săn, hoàn thành nhiệm vụ rồi dứt ca (đã gặp: tru_tho xong trong 9 s, recoverFrames = 0).
+        p.hp = Math.floor(p.maxHp * 0.65);
+        if (!wolvesFar && botFleeStats.frames > 0) {
+          // Bot đã chạy flee vài khung: DỜI BẢY sói ra xa hơn FLEE_CLEAR_RADIUS (600 px phía đông — vượt cả DEATH_FOE_RADIUS 400 nên bot coi là "đã xa"),
+          // thả một con thỏ sát bot (mồi săn). Bot ở trạng thái flee mà quái đã xa + máu thấp => PHẢI vào recover (đúng), chứ KHÔNG về hunt rồi bắn (W1/W2).
+          wolvesFar = true;
+          for (const m of w.state.monsters.values())
+            if (m && m.kind === "lang") {
+              m.x = p.x + 600;
+              m.y = p.y;
+            }
+          addMonster(w, "tho", p.x + 40, p.y);
+        }
+        if (wolvesFar) {
+          // Giữ sói xa (theo bot đang chạy) + máu thấp suốt cửa sổ: bot ở recover liên tục cho tới RECOVER_MIN_FRAMES
+          for (const m of w.state.monsters.values())
+            if (m && m.kind === "lang") {
+              m.x = p.x + 600;
+              m.y = p.y;
+            }
+          if (!recoverStarted && botFleeStats.recoverFrames > 0) {
+            recoverStarted = true;
+            castsAtRecoverStart = botKitStats.casts;
+          }
+          if (recoverStarted && botFleeStats.recoverFrames >= RECOVER_MIN_FRAMES) {
+            ended = true;
+            room.broadcast("limbo", {}); // kết thúc lượt chạy sau khi đã quan sát đủ recover
+          }
+        }
+      }
+    }, 50);
+    const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
+    let result;
+    try {
+      result = await walkSingleQuest(client, q, { silent: true, timeoutSec: 90 });
+    } finally {
+      clearInterval(timer);
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(injected).toBe(true);
+    expect(
+      ended,
+      `kết quả: ${JSON.stringify(result)} recoverFrames=${botFleeStats.recoverFrames} frames=${botFleeStats.frames} entered=${botFleeStats.entered}`,
+    ).toBe(true);
+    // (i) bot THẬT SỰ vào recover và ở đó đủ lâu (>= 5 khung): W1 (bỏ nhánh) => recoverFrames = 0; W2 (quên prevState) => ~1-2 khung rồi về hunt
+    expect(botFleeStats.recoverFrames).toBeGreaterThanOrEqual(RECOVER_MIN_FRAMES);
+    // (ii) trong recover KHÔNG bắn con thỏ: casts KHÔNG tăng so với lúc vào recover (đo thẳng trong mã bot, tất định) — W1/W2 bắn thỏ => casts tăng => ĐỎ
+    expect(botKitStats.casts).toBe(castsAtRecoverStart);
+    // (iii) KHÔNG bấm chiêu nào khi đang rút/hồi phục (bộ đếm trong mã bot)
+    expect(botFleeStats.castsWhileFleeing).toBe(0);
+  }, 120_000);
   it("máy chủ thật: bot nhận đòn dồn 30 % trong tích tắc (một con sói, máu còn đầy) vẫn rút qua đường tốc độ mất máu", async () => {
     const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-flee2-"));
     process.env.DATA_DIR = path.join(tempDir, "players");
