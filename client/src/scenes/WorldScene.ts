@@ -53,6 +53,21 @@ import {
   type MyAttack,
 } from "../gfx/fx/combat-fx";
 import { getQuality, onQualityChange } from "../gfx/quality";
+import {
+  getRendererKind,
+  overlayFlags,
+  rendererKindOf,
+  setRendererKind,
+} from "../gfx/renderer-kind";
+import { registerPerfStat } from "../gfx/perf-overlay";
+import {
+  OCCLUDER_CELL_PX,
+  OccluderGrid,
+  OcclusionFader,
+  occluderMinTiles,
+  type OccSubject,
+  type Occluder,
+} from "../gfx/scenery/occlusion";
 import { buildDecorGrid } from "../gfx/map-decor";
 import {
   VISUAL_TILE,
@@ -685,6 +700,9 @@ export class WorldScene extends Phaser.Scene {
   private visualTilemaps: Phaser.Tilemaps.Tilemap[] = [];
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
   private visualTrees: Phaser.GameObjects.Image[] = [];
+  /** Mờ khi che người (L3 của #2146, `gfx/scenery/occlusion.ts`): chỉ có khi có sprite cao >= ngưỡng (mặc định 3 ô; hiện chưa có vật nào, nên không tốn gì). */
+  private occ?: { fader: OcclusionFader };
+  private readonly occSubjects: OccSubject[] = [];
   private visualSeq = 0;
   /** Atlas quái (các gói `atlas:hoa_than`, `atlas:luyen_hu`..., `gfx/atlas-overlay.ts`): gói đang xin / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần MỖI gói). */
   private monPackAsking = new Set<string>();
@@ -748,6 +766,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   create() {
+    this.detectRenderer(); // TRƯỚC mọi lớp phủ: Canvas2D không có `setTint` (#2149)
     makeTextures(this);
 
     this.buildMapVisuals();
@@ -823,6 +842,8 @@ export class WorldScene extends Phaser.Scene {
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       offQuality();
+      this.unregisterRendererStat?.();
+      this.unregisterRendererStat = undefined;
       this.avatar?.destroy();
       this.avatar = undefined;
       this.fx.destroy();
@@ -1022,6 +1043,29 @@ export class WorldScene extends Phaser.Scene {
     return this.styleMemo.id;
   }
 
+  /** Gỡ dòng "renderer" của lớp phủ `?perf=1` (đăng ký ở `detectRenderer`). */
+  private unregisterRendererStat?: () => void;
+
+  /**
+   * Đọc loại bộ dựng THẬT (#2149): `game.renderer.type`. Canvas2D (không WebGL) KHÔNG hỗ trợ `Image.setTint()` nên ba lớp phủ nhuộm bằng `setTint` (ánh sáng chung, vignette, sương) vẽ trắng xoá:
+   * `overlayFlags` tắt chúng cho loại này (`gfx/renderer-kind.ts`). Báo MỘT lần ra console và hiện ở lớp phủ `?perf=1` để người đo biết số liệu là của Canvas2D.
+   */
+  private detectRenderer() {
+    const kind = rendererKindOf(this.sys.game.renderer?.type, {
+      canvas: Phaser.CANVAS,
+      webgl: Phaser.WEBGL,
+    });
+    setRendererKind(kind);
+    if (kind === "canvas")
+      console.warn(
+        "Tiên Giới: trình duyệt không có WebGL, đang vẽ bằng Canvas2D; tắt ánh sáng / vignette / sương (Canvas2D không có setTint).",
+      );
+    this.unregisterRendererStat?.();
+    this.unregisterRendererStat = registerPerfStat("renderer", () =>
+      kind === "canvas" ? "Canvas2D (không WebGL)" : kind === "webgl" ? "WebGL" : "?",
+    );
+  }
+
   /** Dựng / cập nhật hai ảnh phủ ánh sáng theo kiểu bản đồ hiện tại và hồ sơ chất lượng (gọi lại khi đổi bản đồ / chất lượng). */
   private applyLight() {
     ensureLightTextures(this);
@@ -1040,7 +1084,7 @@ export class WorldScene extends Phaser.Scene {
         .setVisible(false);
     this.lightAmbient.setDepth(depth);
     this.lightVignette.setDepth(depth + 1);
-    const plan = planLight(styleOf(this.styleId()), getQuality());
+    const plan = planLight(styleOf(this.styleId()), overlayFlags(getQuality(), getRendererKind()));
     if (plan.ambient)
       this.lightAmbient.setTint(plan.ambient.color).setAlpha(plan.ambient.alpha).setVisible(true);
     else this.lightAmbient.setVisible(false);
@@ -1058,7 +1102,10 @@ export class WorldScene extends Phaser.Scene {
     for (const im of this.fogImages) im.destroy();
     this.fogImages = [];
     this.fogPatches = [];
-    const plan = planFog(styleOf(this.styleId()).fog, getQuality());
+    const plan = planFog(
+      styleOf(this.styleId()).fog,
+      overlayFlags(getQuality(), getRendererKind()),
+    );
     if (!plan) return;
     ensureFogTexture(this);
     this.fogPatches = fogPatchLayout(plan.count, this.map.def.seed);
@@ -1209,6 +1256,7 @@ export class WorldScene extends Phaser.Scene {
     for (const l of this.visualLayers) l.destroy();
     for (const t of this.visualTilemaps) t.destroy();
     for (const tr of this.visualTrees) tr.destroy();
+    this.occ = undefined; // sprite vật che đã bị huỷ cùng `visualTrees`
     this.visualLayers = [];
     this.visualTilemaps = [];
     this.visualTrees = [];
@@ -1327,7 +1375,56 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
+    this.buildOccluders();
     return true;
+  }
+
+  /**
+   * Vật che cho mờ khi che người (L3 của #2146): các sprite `visualTrees` đủ cao (>= `occluderMinTiles` ô; mặc định 3, `?occ=N` hạ ngưỡng để kiểm thử, `?occ=0` tắt). Hiện cây cao 2 ô nên mặc định
+   * KHÔNG có vật che nào (không lập lưới, không tốn mỗi khung); vật cao >= 3 ô (cổ thụ, lát L2) tự vào đây.
+   */
+  private buildOccluders() {
+    this.occ = undefined;
+    const minTiles = occluderMinTiles(typeof window === "undefined" ? "" : window.location.search);
+    if (minTiles === null) return;
+    const images: Phaser.GameObjects.Image[] = [];
+    const occluders: Occluder[] = [];
+    for (const im of this.visualTrees) {
+      if (im.displayHeight < minTiles * TILE) continue;
+      images.push(im);
+      // `setOrigin(0.5, 1)`: (x, y) là giữa đáy = gốc; độ sâu = y
+      occluders.push({ x: im.x, baseY: im.y, w: im.displayWidth, h: im.displayHeight });
+    }
+    if (images.length === 0) return;
+    const grid = new OccluderGrid(occluders, OCCLUDER_CELL_PX, this.map.worldW);
+    this.occ = { fader: new OcclusionFader(occluders, grid, (i, a) => images[i]?.setAlpha(a)) };
+  }
+
+  /**
+   * Mỗi khung: các thực thể CẦN THẤY (người chơi của mình, mục tiêu khoá là người, MỌI quái; KHÔNG người chơi khác: đông người sẽ nháy, D8 của A ở #2155) đứng sau một vật che cao thì vật đó mờ.
+   * Mảng subject dùng lại (không cấp phát mỗi khung).
+   */
+  private stepOcclusion(deltaMs: number) {
+    const occ = this.occ;
+    if (!occ) return;
+    const subs = this.occSubjects;
+    let n = 0;
+    const add = (e: Entity | undefined) => {
+      if (!e || !e.root.visible) return;
+      const s = (subs[n] ??= { x: 0, y: 0, w: 0, h: 0 });
+      // hình của thực thể phủ phía trên chân: sprite đặt ở y = -12 so với gốc, nên cao hiệu dụng = 12 + nửa chiều cao sprite
+      s.x = e.root.x;
+      s.y = e.root.y;
+      s.w = e.sprite.displayWidth;
+      s.h = 12 + e.sprite.displayHeight / 2;
+      n++;
+    };
+    add(this.players.get(this.sid));
+    const lockId = this.lockedTargetId;
+    if (lockId !== null && lockId.startsWith(WorldScene.PLAYER_TARGET))
+      add(this.targetEntity(lockId)); // người bị khoá; quái đã nằm trong vòng dưới
+    for (const m of this.monsters.values()) add(m);
+    occ.fader.update(this.time.now, deltaMs, subs, n, getQuality().reducedMotion);
   }
 
   /** Tháo mọi đối tượng của cách vẽ nền CŨ (lớp ô, trang trí, nước, màu phủ) ra khỏi trạng thái cảnh và trả về để gỡ ngay hoặc gỡ sau khi làm mờ. */
@@ -1372,6 +1469,7 @@ export class WorldScene extends Phaser.Scene {
         alpha: 1,
         duration: plan.ms,
         onComplete: () => {
+          this.occ?.fader.reapply(); // tween vừa đặt alpha 1 lên mọi cây: trả lại alpha của vật đang mờ
           for (const o of legacy) {
             try {
               o.destroy();
@@ -3142,6 +3240,7 @@ export class WorldScene extends Phaser.Scene {
     const k = 1 - Math.exp(-LERP_RATE * (deltaMs / 1000));
     this.syncPlayers(k, deltaMs);
     this.syncMonsters(k);
+    this.stepOcclusion(deltaMs);
     this.syncBossBar(this.time.now);
     this.tickAutoTarget();
     this.syncShield();

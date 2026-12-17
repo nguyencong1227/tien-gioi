@@ -217,11 +217,11 @@ Bảng 1.2: khối 2x2 toàn cây 76-166 chỗ mỗi bản đồ (sau giãn các
 
 Vật chặn cao đứng trước người (độ sâu `y` lớn hơn) che người theo xếp lớp `y`. Với cây hiện nay (cao 2 ô, che ~1 ô phía sau) điều đó chấp nhận được; với `height >= 3` thì người, quái, mục tiêu đang đánh biến mất sau tán.
 
-- **Luật:** sprite `height >= 3` hạ `alpha` về 0,45 (tween ~150 ms) khi **người chơi của mình** (và mục tiêu đang khoá nếu có) nằm trong hình chữ nhật của sprite VÀ có `y` nhỏ hơn gốc sprite (đứng sau); trả lại 1,0 khi ra. Không làm mờ vì người KHÁC (đông người sẽ nháy), trừ khi A muốn mở rộng.
-- **Chi phí:** chỉ mục lưới thô (4x4 ô) của vật cao dựng cùng `placeScenery`; mỗi khung chỉ truy vấn 3x3 ô quanh người chơi (vài ứng viên), không quét cả bản đồ. Đổi `alpha` không phá gộp lô.
+- **Luật (D8 của A, #2155; ĐÃ LÀM ở L3, `client/src/gfx/scenery/occlusion.ts`):** sprite cao (>= `occluderMinTiles` ô, mặc định 3) hạ `alpha` về **0,45** (tween 150 ms; **sàn tuyệt đối 0,35**) khi một thực thể CẦN THẤY nằm SAU nó (độ sâu `y` nhỏ hơn gốc) và hình phủ của thực thể giao hình chữ nhật của sprite (thu hai bên 12 % cho tán tròn). Thực thể cần thấy = **người chơi của mình + mục tiêu đang khoá (người) + MỌI quái sống nằm sau tán**; KHÔNG làm mờ vì người chơi KHÁC (đông người sẽ nháy). Chống nháy: **giữ mờ >= 400 ms** sau lần cuối bị che rồi mới sáng lại (250 ms).
+- **Chi phí (đo thật):** lưới thô 4x4 ô (128 px) dựng một lần; mỗi khung chỉ truy vấn vài ô quanh từng thực thể và chỉ duyệt tập hoạt động (vật đang mờ). Đo ở Node 1x: **0,013-0,018 ms mỗi khung** cho 400-4000 vật che x 12-80 thực thể (~0,07 ms ở CPU 4x). Mặc định (cây cao 2 ô) KHÔNG có vật che nào nên không lập lưới, 0 chi phí. Đổi `alpha` không phá gộp lô.
 - **Giới hạn cứng nếu chưa có mờ:** `height <= Chân sâu + 1` (cây 1x1 cao tối đa 2 ô như hiện nay, tức không che thêm so với bây giờ); mọi vật cao hơn chỉ bật SAU lát L3.
 - Phần `over` (mái công trình không chặn) phủ cả thực thể nên **bắt buộc** mờ khi người chơi ở dưới (cùng cơ chế).
-- Người chơi bật "giảm chuyển động" (`a11y.ts`): đổi `alpha` tức thì, không tween.
+- Người chơi bật "giảm chuyển động" (`getQuality().reducedMotion`): đổi `alpha` TỨC THÌ, không tween (E2E đo từng khung: chỉ hai giá trị 1 và 0,45). Kiểm thử bằng cây có sẵn: `?occ=2` hạ ngưỡng xuống 2 ô, `?occ=0` tắt hẳn.
 
 ## 6. Ngân sách hiệu năng
 
