@@ -292,6 +292,11 @@
       "mapId": "hac_phong",
       "files": [
         {
+          "path": "map-hac_phong/scenery.json",
+          "bytes": 11474,
+          "sha256": "23a431615edf2ca87e9fd2e2c1035aa0df65bba0ba60d97b1388ae400793db8f"
+        },
+        {
           "path": "map-hac_phong/tileset_world.png",
           "bytes": 19577,
           "sha256": "4b99b34d4b79afdce72744271c65e82b47972c4ffae354e01b8ec58535ad3601"
@@ -302,7 +307,7 @@
           "sha256": "215fdc7a6866a11e259a07da16654479c5bb0de195ce92d27b138ff961ecbb0a"
         }
       ],
-      "bytes": 129600
+      "bytes": 141074
     },
     {
       "id": "map:han_van",

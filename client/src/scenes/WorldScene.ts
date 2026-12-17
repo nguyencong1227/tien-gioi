@@ -718,9 +718,9 @@ export class WorldScene extends Phaser.Scene {
   private readonly occSubjects: OccSubject[] = [];
   /** Sprite cây mặc định đã bị thay (ẩn), chờ huỷ dần mỗi khung. */
   private retiringTrees: Phaser.GameObjects.Image[] = [];
-  /** Cảnh quan (L2 của #2146, sau cờ `?scenery=1` mặc định TẮT): việc rải đang chạy theo lát (mỗi khung <= `SCENERY_BUDGET_MS`) và hình tạm theo loại. */
   /** Số thứ tự lần xin `scenery.json`: tăng khi dựng lại / rời bản đồ để lần tải dở về muộn bị bỏ. */
   private scenerySeq = 0;
+  /** Cảnh quan (L2 của #2146, sau cờ `?scenery=1` mặc định TẮT): việc rải đang chạy theo lát (mỗi khung <= `SCENERY_BUDGET_MS`) và hình tạm theo loại. */
   private sceneryRun?: {
     job: SceneryJob;
     looks: ReadonlyMap<string, TempLook>;
