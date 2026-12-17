@@ -127,18 +127,25 @@ describe("dựng vùng chia lát (buildZonesGen): lát đầu của SceneryJob k
 
   it("lát nặng nhất của cả việc rải (đồng hồ thật, Node) nhỏ hơn nhiều tổng: không còn lát đầu ~9 ms dồn một cục ở kiem_trach", () => {
     const id = "kiem_trach";
-    const g = placeSceneryGen(getMap(id)!, tempCatalog(id).catalog, "mid", npcSpotsOf(id));
-    const times: number[] = [];
-    for (;;) {
-      const t0 = performance.now();
-      const r = g.next();
-      times.push(performance.now() - t0);
-      if (r.done) break;
+    // Tỉ lệ (lát nặng nhất / tổng) của MỘT lượt chạy. Máy tải (cả bộ `npm test` chạy song song, GC) chỉ làm tỉ lệ XẤU đi (một lát bị đứng giữa chừng), không bao giờ
+    // tốt đi: lấy lượt TỐT NHẤT trong 5 lượt thì nhiễu mất, còn lỗi thật (dựng một mạch = một lát chiếm gần hết, hoặc lát đầu ~40 %) thì lượt nào cũng xấu.
+    const ratios: number[] = [];
+    let slices = 0;
+    for (let rep = 0; rep < 5; rep++) {
+      const g = placeSceneryGen(getMap(id)!, tempCatalog(id).catalog, "mid", npcSpotsOf(id));
+      const times: number[] = [];
+      for (;;) {
+        const t0 = performance.now();
+        const r = g.next();
+        times.push(performance.now() - t0);
+        if (r.done) break;
+      }
+      ratios.push(Math.max(...times) / times.reduce((a, b) => a + b, 0));
+      slices = times.length;
     }
-    const total = times.reduce((a, b) => a + b, 0);
-    // chừa chỗ cho máy tải (đồng hồ thật): lát nặng nhất không quá nửa tổng (trước khi chia lát: lát đầu ~9 / ~22 ms = 40 % và là lát duy nhất > 5 ms)
-    expect(Math.max(...times)).toBeLessThan(total * 0.5);
-    expect(times.length).toBeGreaterThan(getMap(id)!.def.h);
+    // đo được 12-26 % khi chạy yên; trước khi chia lát lát đầu ~9 / ~22 ms = 40 % và là lát duy nhất > 5 ms
+    expect(Math.min(...ratios)).toBeLessThan(0.35);
+    expect(slices).toBeGreaterThan(getMap(id)!.def.h);
   });
 });
 
