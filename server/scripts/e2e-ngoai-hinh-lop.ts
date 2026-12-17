@@ -7,7 +7,8 @@
 //   B. Cờ TẮT (mặc định): không dựng hệ, không trang `avatar-page-*`, hoạt ảnh vẫn là `me-*` trong atlas, và KHÔNG có yêu cầu mạng nào tới `/assets/avatar/`.
 // 0 lỗi console là điều kiện đạt. Ảnh: đặt `E2E_SHOTS=<thư mục>`. Thoát 0 khi đạt, 1 khi sai. Dữ liệu dùng thư mục tạm, không đụng `server/data/players` thật.
 //
-// Chạy: `npm run build -w client && npm run avatar:e2e -w server` (cần google-chrome). CHƯA nối `e2e:all` (nightly): chờ đủ lượt CI xanh theo `docs/VAN_HANH.md` mục 10.3.
+// Chạy: `npm run build -w client && npm run e2e:ngoai-hinh-lop -w server [-- --slow-frame <ms>]` (cần google-chrome). Đã nối `e2e:all` (nightly, #2115). Mọi chờ là chờ ĐIỀU KIỆN / KHUNG,
+// không `sleep` cố định; `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả lập khung chậm của runner WebGL phần mềm (`chrome-slow-frame.ts`).
 import { type ChildProcess } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import http from "node:http";
@@ -21,6 +22,7 @@ import { Client } from "colyseus.js";
 import { DEFAULT_MAP_ID, PROTOCOL_VERSION, decodeLook, encodeLook } from "@tien-gioi/shared";
 import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -104,6 +106,11 @@ async function main() {
       deviceScaleFactor: 1,
       mobile: false,
     });
+    // Bản dựng có service worker (`sw.js`): nó có thể phục vụ ảnh từ kho của nó mà máy chủ thử KHÔNG thấy, làm ca "cờ tắt không tải gì từ /assets/avatar/" mù. Bỏ qua service worker.
+    await T.send("Network.enable");
+    await T.send("Network.setBypassServiceWorker", { bypass: true });
+    const SLOW_MS = slowFrameMs();
+    if (SLOW_MS) out(`- Giả lập khung chậm: ${SLOW_MS} ms mỗi khung`);
 
     /** Vào game bằng form thật với `name`; `flag` là chuỗi truy vấn thêm (vd `avatar=lop`). */
     let preload: string | undefined;
@@ -111,7 +118,7 @@ async function main() {
       if (preload)
         await T.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: preload });
       const r = await T.send("Page.addScriptToEvaluateOnNewDocument", {
-        source: `localStorage.setItem("tg_newbie_guide_dismissed","1"); localStorage.setItem("tg_quality","high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(name)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(secretOf(name))});`,
+        source: `localStorage.setItem("tg_newbie_guide_dismissed","1"); localStorage.setItem("tg_quality","high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(name)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(secretOf(name))}); ${slowFrameSource(SLOW_MS)}`,
       });
       preload = r.result.identifier as string;
       await T.send("Page.navigate", {
@@ -147,6 +154,18 @@ async function main() {
       });
     const screenshot = async (name: string) => {
       await T.shot(name);
+    };
+    /** Chờ `n` KHUNG ĐÃ VẼ trong trang (một lượt chạy trong trang): cửa sổ "không có gì xảy ra" đo theo khung, không theo giờ tường (khung chậm thì cửa sổ dài ra theo). */
+    const frames = (n: number) =>
+      ev(
+        `new Promise((res) => { let k = 0; const f = () => (++k >= ${n} ? res(k) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+      );
+    /** Chờ điều kiện PHÍA MÁY CHỦ thử (không phải trang): thăm dò mỗi 50 ms tới hạn `ms`, hết hạn thì ném lỗi có nhãn. */
+    const until = async (cond: () => boolean, label: string, ms = 5000) => {
+      for (const t0 = Date.now(); !cond();) {
+        if (Date.now() - t0 > ms) throw new Error(`Hết thời gian chờ (${ms}ms): ${label}`);
+        await sleep(50);
+      }
     };
 
     // ============ A. Cờ BẬT ============
@@ -225,15 +244,23 @@ async function main() {
     await ev(
       `(() => { const sc = window.__scene; window.__shownLog = []; const tick = () => { const e = sc.players.get(sc.room.sessionId); window.__shownLog.push({ ok: !!e && e.avatarShown === true && e.sprite.texture.key.startsWith("avatar-page-"), anim: e ? (e.sprite.anims.currentAnim?.key ?? "").split("|").pop() : "", tex: e ? e.sprite.texture.key : "", shown: e ? e.avatarShown : null, st: e ? e.playerAnimState : null }); window.__shownRaf = requestAnimationFrame(tick); }; tick(); return 1; })()`,
     );
-    // Bấm J như người chơi: nhấn nhẹ, nếu chưa thấy đòn thì bấm lại. Đòn chém chỉ kéo dài vài trăm ms nên dò trong CHÍNH bộ lấy mẫu từng khung (một lượt chạy trong trang),
-    // không bằng các lệnh CDP rời nhau (máy tải cao làm trang đứng hình giữa hai lệnh).
+    // Bấm J như người chơi (phím CDP thật) và GIỮ tới khi bộ lấy mẫu từng khung TRONG TRANG (cộng dồn, nên thấy đòn dù lệnh CDP đến muộn khi máy tải cao) thấy hàng `slash-*`, rồi thả;
+    // hết hạn (2,5 s) mà chưa thấy thì thả và bấm lại, tối đa 10 lần. Không `sleep` cố định: khung chậm thì chờ lâu hơn chứ không bấm hụt / thả sớm (#2115, AGENTS.md bài học (1)-(2)).
     let slashed = false;
-    for (let i = 0; i < 12 && !slashed; i++) {
+    for (let i = 0; i < 10 && !slashed; i++) {
       await key("keyDown", "j", "KeyJ", 74);
-      await sleep(120);
-      await key("keyUp", "j", "KeyJ", 74);
-      await sleep(350);
-      slashed = (await ev(`window.__shownLog.some((x) => x.anim.startsWith("slash-"))`)) === true;
+      try {
+        await T.waitFor(
+          `window.__shownLog.some((x) => x.anim.startsWith("slash-"))`,
+          "thấy hàng slash",
+          2500,
+        );
+        slashed = true;
+      } catch {
+        /* chưa thấy đòn: thả phím rồi bấm lại */
+      } finally {
+        await key("keyUp", "j", "KeyJ", 74);
+      }
     }
     must(slashed, "đánh phát hàng slash");
     ok("đánh: hàng `slash-*`");
@@ -267,11 +294,8 @@ async function main() {
       v: PROTOCOL_VERSION,
     });
     try {
-      let p2 = world.state.players.get(room2.sessionId);
-      for (let i = 0; i < 50 && !p2; i++) {
-        await sleep(100);
-        p2 = world.state.players.get(room2.sessionId);
-      }
+      await until(() => !!world.state.players.get(room2.sessionId), "người thứ hai vào phòng");
+      const p2 = world.state.players.get(room2.sessionId);
       must(!!p2, "người thứ hai đã vào phòng");
       p2!.robe = "hac_ho_bao";
       p2!.x = me1.x + 60;
@@ -337,7 +361,8 @@ async function main() {
     out("B. Cờ TẮT (mặc định)");
     const hitsBefore = avatarHits;
     await login(NAME_B, "");
-    await sleep(1500);
+    // Cửa sổ "không có gì xảy ra" đo theo KHUNG (90 khung, ~1,5 s ở 60 fps; khung chậm thì dài ra): hệ ngoại hình mà dựng muộn / tải muộn vẫn bị bắt trước khi khẳng định
+    await frames(90);
     s = (await ev(ent())) as typeof s;
     must(
       (await ev(`window.__scene.avatar === undefined`)) === true,

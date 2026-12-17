@@ -1501,7 +1501,7 @@ export const MONSTERS: MonsterKind[] = [
     // Cáo lông bạc dưới trăng: gồng ngắn rồi lao (gồng lao x0,9 của `ho`)
     behavior: "charger",
     windupMs: 800,
-    art: { like: "lang", tint: 0xe6edf5 },
+    art: { like: "lang", tint: 0xffe9c4 },
   },
   {
     id: "nhi_vi_linh_ho",
@@ -1521,7 +1521,7 @@ export const MONSTERS: MonsterKind[] = [
     // Hồ trắng hai đuôi, nhìn người rồi đổi dáng: aggro thấp (khó chọc), nhanh, gồng lao hơi lâu hơn
     behavior: "charger",
     windupMs: 850,
-    art: { like: "lang", tint: 0xffd9d9 },
+    art: { like: "lang", tint: 0xff9fa8 },
   },
   {
     id: "hong_diep_ho",

@@ -391,6 +391,17 @@ describe("ngân sách băng thông và CPU (benchmark có seed, kết quả cố
     expect(r.avgMs).toBeLessThan(10);
   });
 
+  it("ngoại hình (mục 81 L7): 100 người có ngoại hình KHÁC NHAU thì byte/tick ở trạng thái ổn định không tăng (Player.look chỉ gửi MỘT lần khi vào vùng nhìn)", () => {
+    // Đo lúc viết (A, 17/12, seed 1, 20 s, 100 người): hunt 184,93 -> 185,03 byte/tick (+0,06 %), crowd 484,51 -> 484,51 (đúng bằng nhau):
+    // trong ca đông, mọi người thấy nhau ngay từ đầu nên chuỗi ~27-30 ký tự đã vào bản chụp đầu và không còn patch nào; ở ca săn, thỉnh thoảng có người
+    // đi vào vùng nhìn của người khác (+~30 byte một lần). Ngưỡng +2 % bắt đúng lỗi gán lại `look` KHÁC GIÁ TRỊ mỗi tick (+~30 byte x số người thấy nhau mỗi tick).
+    for (const mode of ["hunt", "crowd"] as const) {
+      const base = runBench(100, 10, 1, mode);
+      const withLook = runBench(100, 10, 1, mode, undefined, true);
+      expect(withLook.patchBytes).toBeLessThanOrEqual(base.patchBytes * 1.02);
+    }
+  });
+
   it("fx / dmg chỉ gửi cho người trong vùng nhìn: ít hơn một nửa so với broadcast cả phòng", () => {
     const r = runBench(100, 10);
     // Đo lúc viết: ~7.7 KB/s mỗi client nếu broadcast, ~2.3 KB/s khi cắt theo vùng nhìn (ước lượng bằng JSON).
