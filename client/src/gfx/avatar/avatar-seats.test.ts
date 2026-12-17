@@ -215,6 +215,20 @@ describe("chỗ ngồi: người gần cướp chỗ người xa, có đệm ch�
     expect(ctl.stats().seatSwaps).toBe(1);
   });
 
+  it("van tiết lưu: hết chỗ mà bị từ chối thì xin lại sau 250 ms (không quét danh sách người ngồi mỗi khung); trong khoảng đó dù ưu tiên đã vượt đệm vẫn CHƯA được chỗ", () => {
+    const ctl = makeCtl({ maxSeats: 1, seatHysteresis: 10, seatMinHoldMs: 0 });
+    const [a] = sit(ctl, 1, () => -100);
+    const c: AvatarUser = {};
+    ctl.bind(c, "C", "walk", "down", 5000, -300); // kém hơn a: bị từ chối, mốc xin lại = 5250
+    expect(c.seatedAt).toBeUndefined();
+    ctl.bind(c, "C", "walk", "down", 5100, 0); // đã vượt đệm nhưng còn trong 250 ms: van chặn
+    expect(c.seatedAt).toBeUndefined();
+    expect(a!.seatLost).toBeUndefined();
+    ctl.bind(c, "C", "walk", "down", 5260, 0); // qua mốc: được xét lại và cướp chỗ
+    expect(c.seatedAt).toBe(5260);
+    expect(a!.seatLost).toBe(true);
+  });
+
   it("còn chỗ trống (người khác rời) thì người đang chờ được chỗ không cần cướp", () => {
     const ctl = makeCtl({ maxSeats: 2, seatMinHoldMs: 10_000 });
     const [a] = sit(ctl, 2, (i) => -10 * (i + 1));
