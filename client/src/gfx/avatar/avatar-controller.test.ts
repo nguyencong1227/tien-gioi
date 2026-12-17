@@ -474,6 +474,9 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
       uploadsMaxPerTick: 0,
       rowsHeld: 0,
       holdTimeouts: 0,
+      seated: 0,
+      seatCap: 0, // không truyền maxSeats = không giới hạn
+      seatSwaps: 0,
     });
   });
 

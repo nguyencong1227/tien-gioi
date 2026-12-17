@@ -34,6 +34,9 @@ const stats = (o: Record<string, number> = {}) => ({
   uploadsMaxPerTick: 1,
   rowsHeld: 2,
   holdTimeouts: 3,
+  seated: 12,
+  seatCap: 24,
+  seatSwaps: 6,
   ...o,
 });
 
@@ -93,6 +96,16 @@ describe("summarizeAvatarWindow (số trong MỘT cửa sổ lấy mẫu)", () =
     expect(r).toMatchObject({ rowsHeld: 5, holdTimeouts: 5, totalHoldTimeouts: 9 });
   });
 
+  it("chỗ ngồi (#2137): `seated` / `seatCap` lấy ở cuối, `seatSwaps` lấy HIỆU trong cửa sổ, `totalSeatSwaps` là tổng từ lúc dựng", () => {
+    const r = summarizeAvatarWindow(
+      stats({ seated: 10, seatCap: 12, seatSwaps: 3 }),
+      stats({ seated: 12, seatCap: 12, seatSwaps: 8 }),
+      5000,
+      PAGE,
+    );
+    expect(r).toMatchObject({ seated: 12, seatCap: 12, seatSwaps: 5, totalSeatSwaps: 8 });
+  });
+
   it("bộ đếm lùi (dựng lại cảnh giữa chừng) không ra số ÂM: kẹp về 0", () => {
     const r = summarizeAvatarWindow(stats({ uploads: 50 }), stats({ uploads: 10 }), 5000, PAGE);
     expect(r.uploads).toBe(0);
@@ -124,8 +137,8 @@ describe("avatarBudgetLines: đối chiếu ngân sách ƯỚC TÍNH mục 7 t�
       note: string;
     };
 
-  it("AVATAR_STAT_KEYS khớp 16 trường stats()", () => {
-    expect(AVATAR_STAT_KEYS).toHaveLength(16);
+  it("AVATAR_STAT_KEYS khớp 19 trường stats()", () => {
+    expect(AVATAR_STAT_KEYS).toHaveLength(19);
     expect(Object.keys(stats()).sort()).toEqual([...AVATAR_STAT_KEYS].sort());
   });
 
@@ -315,7 +328,7 @@ describe("avatarTableMd", () => {
     expect(md[2]).toContain("| đạt | - |");
     expect(md[0]).toContain("| Bộ dựng hình |");
     expect(md[2]).toContain("| GPU thật: NVIDIA GeForce RTX 5060 |");
-    expect(md[2]).toContain("(giữ 2, quá hạn 3)");
+    expect(md[2]).toContain("(giữ 2, quá hạn 3, ngồi 12/24, đổi chỗ 6)");
     expect(md[3]).toContain("| không rõ |");
     expect(md[3]).toContain("?/?");
     expect(md[3]).toContain("| không đo được | - |");

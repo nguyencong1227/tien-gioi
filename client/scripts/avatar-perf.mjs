@@ -46,6 +46,9 @@ export const AVATAR_STAT_KEYS = [
   "uploadsMaxPerTick",
   "rowsHeld",
   "holdTimeouts",
+  "seated",
+  "seatCap",
+  "seatSwaps",
 ];
 
 /** Đọc `JSON.stringify(controller.stats())` (không tin: rác / null thì `null`). */
@@ -101,6 +104,11 @@ export function summarizeAvatarWindow(start, end, windowMs, pageBytes) {
     rowsHeld: end.rowsHeld,
     holdTimeouts: diff("holdTimeouts"),
     totalHoldTimeouts: end.holdTimeouts,
+    // Chỗ ngồi (#2137): số người đang dùng hình ghép / số chỗ tối đa của bậc (0 = không giới hạn), lần cướp chỗ trong cửa sổ và TỔNG từ lúc dựng
+    seated: end.seated,
+    seatCap: end.seatCap,
+    seatSwaps: diff("seatSwaps"),
+    totalSeatSwaps: end.seatSwaps,
   };
 }
 
@@ -227,10 +235,10 @@ export function avatarTableMd(items) {
   const rows = items.map((r) => {
     const a = r.avatar;
     const draw = r.lines.find((l) => l.metric.startsWith("Draw call thêm"));
-    return `| \`${r.id}\` | ${r.tier} | ${r.cpu} | ${describeRenderer(r.renderer)} | ${f(a?.rowsReady)} (giữ ${f(a?.rowsHeld)}, quá hạn ${f(a?.totalHoldTimeouts)}) | ${f(a?.pages)}/${f(a?.pageCap)} (${f(a?.textureMb)} MB, tạo ${f(a?.pagesCreated)} lần, lâu nhất ${f(a?.pageCreateMaxMs)} ms) | ${f(a?.totalUploads)} (đỉnh ${f(a?.uploadsMaxPerTick)}/khung) | ${f(a?.totalComposed)} hàng, ${f(a?.totalComposeMs)} ms (đỉnh ${f(a?.composeMaxMs)}, p95 ${f(a?.composeP95Ms)} ms/khung) | ${f(a?.totalEvicted)} | ${f(r.drawCallsP95)} (thêm ${f(draw?.measured)}) | ${f(r.jsP95Ms)} | ${avatarVerdict(r.lines)} | ${lech(r.lines)} |`;
+    return `| \`${r.id}\` | ${r.tier} | ${r.cpu} | ${describeRenderer(r.renderer)} | ${f(a?.rowsReady)} (giữ ${f(a?.rowsHeld)}, quá hạn ${f(a?.totalHoldTimeouts)}, ngồi ${f(a?.seated)}/${f(a?.seatCap)}, đổi chỗ ${f(a?.totalSeatSwaps)}) | ${f(a?.pages)}/${f(a?.pageCap)} (${f(a?.textureMb)} MB, tạo ${f(a?.pagesCreated)} lần, lâu nhất ${f(a?.pageCreateMaxMs)} ms) | ${f(a?.totalUploads)} (đỉnh ${f(a?.uploadsMaxPerTick)}/khung) | ${f(a?.totalComposed)} hàng, ${f(a?.totalComposeMs)} ms (đỉnh ${f(a?.composeMaxMs)}, p95 ${f(a?.composeP95Ms)} ms/khung) | ${f(a?.totalEvicted)} | ${f(r.drawCallsP95)} (thêm ${f(draw?.measured)}) | ${f(r.jsP95Ms)} | ${avatarVerdict(r.lines)} | ${lech(r.lines)} |`;
   });
   return [
-    "| Kịch bản | Bậc | CPU | Bộ dựng hình | Hàng sẵn (giữ cũ, quá hạn) | Trang / trần (bộ nhớ) | Tải trang (tổng) | Ghép (tổng) | Hàng bị gỡ | Draw call p95 | JS p95 (ms) | Kết luận (tín hiệu sớm) | Dòng LỆCH ngân sách mục 7 |",
+    "| Kịch bản | Bậc | CPU | Bộ dựng hình | Hàng sẵn (giữ cũ, quá hạn, ngồi / chỗ, đổi chỗ) | Trang / trần (bộ nhớ) | Tải trang (tổng) | Ghép (tổng) | Hàng bị gỡ | Draw call p95 | JS p95 (ms) | Kết luận (tín hiệu sớm) | Dòng LỆCH ngân sách mục 7 |",
     "|---|---|---|---|---|---|---|---|---:|---|---:|---|---|",
     ...rows,
   ].join("\n");

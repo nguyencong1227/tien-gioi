@@ -46,6 +46,17 @@ export interface AvatarControllerOptions {
   minUploadGapMs?: number;
   /** Hạn chờ hàng mới (ms) trước khi thả hàng cũ đang hiện (mặc định `AVATAR_HOLD_MS`). */
   holdMs?: number;
+  /**
+   * Số CHỖ NGỒI: tối đa chừng này người cùng dùng hình ghép một lúc; người ưu tiên thấp nhất (xa nhất) ngoài số đó vẽ bằng bản dựng sẵn (`bind` trả `null`, KHÔNG xin hàng).
+   * Thiếu chỗ ngồi thì hàng của mọi người chen nhau trong vài trang: ở bậc Thấp 50 người cần ~225 hàng mà hai trang chứa ~51, hàng của người đang hiện bị ghim hết nên ai đổi hướng
+   * cũng thiếu chỗ, hàng mới chờ rồi bị gỡ liên tục (#2137: ~200 hàng gỡ + ~86 lần tải trang mỗi 10 s, kẹt `holdMs` rồi rơi về bản dựng sẵn ngẫu nhiên). Chỗ ngồi làm việc đó CÓ CHỦ ĐÍCH:
+   * người gần hiện hình ghép ổn định, người xa hiện bản dựng sẵn. Mặc định vô hạn (kiểu cũ).
+   */
+  maxSeats?: number;
+  /** Người chưa có chỗ chỉ cướp được chỗ của người yếu nhất khi ưu tiên hơn họ QUÁ chừng này (đơn vị của `priority`): chống đổi chỗ liên tục ở ranh giới. Mặc định 0. */
+  seatHysteresis?: number;
+  /** Mới ngồi thì ít nhất chừng này ms (đồng hồ cảnh) mới bị cướp chỗ. Mặc định `AVATAR_SEAT_HOLD_MS`. */
+  seatMinHoldMs?: number;
   /** Tiền tố khoá texture trang và khoá hoạt ảnh (mặc định `avatar-page-` / `av|`). */
   pagePrefix?: string;
   animPrefix?: string;
@@ -65,10 +76,26 @@ export interface AvatarUser {
   shown?: RowWant;
   /** Mốc (đồng hồ cảnh) lúc đổi `want` gần nhất: tính hạn chờ `holdMs`. */
   waitSince?: number;
+  /** Độ ưu tiên ở lần `bind` gần nhất (so với người khác khi tranh chỗ ngồi). */
+  prio?: number;
+  /** Mốc (đồng hồ cảnh) lúc được chỗ ngồi; `undefined` = đang không có chỗ (vẽ bản dựng sẵn). */
+  seatedAt?: number;
+  /** Chưa xin lại chỗ trước mốc này (đỡ quét danh sách người ngồi mỗi khung). */
+  seatRetryAt?: number;
+  /**
+   * Bị cướp chỗ ngồi nhưng CHƯA thả hàng: cảnh còn đang phát hoạt ảnh của hàng đang hiện, nên hàng chỉ được thả ở lần `bind` kế của CHÍNH người này (cùng lần cảnh chuyển sang bản dựng sẵn).
+   * Thả ngay lúc bị cướp thì `tick` có thể gỡ hàng dưới chân sprite trước khi cảnh kịp đổi (người ở xa chỉ `bind` theo `farAnimHz`): đúng lỗi #2134.
+   */
+  seatLost?: boolean;
 }
 
 /** Số khung có ghép được nhớ để tính `composeP95Ms`. */
 const COMPOSE_SAMPLES = 256;
+
+/** Giữ chỗ ngồi tối thiểu (ms) trước khi bị người ưu tiên hơn cướp: người vừa được chỗ không bị đá ra ngay vì người kia vừa nhích gần hơn. */
+export const AVATAR_SEAT_HOLD_MS = 2000;
+/** Người chưa có chỗ chỉ xin lại sau chừng này (ms) khi hết chỗ. */
+const SEAT_RETRY_MS = 250;
 
 /** Chờ hàng mới quá chừng này (ms) mà vẫn chưa có thì thả hàng cũ đang hiện (cảnh rơi về bản dựng sẵn): tránh kẹt khi trang đầy toàn hàng đang hiện. */
 export const AVATAR_HOLD_MS = 1500;
@@ -118,6 +145,11 @@ export interface AvatarStats {
   rowsHeld: number;
   /** TỔNG lần phải thả hàng giữ vì chờ quá `holdMs` (cảnh rơi về bản dựng sẵn): khác 0 nghĩa là trang đầy toàn hàng đang hiện. */
   holdTimeouts: number;
+  /** Số người đang có chỗ ngồi (dùng hình ghép) / số chỗ ngồi tối đa (0 = không giới hạn, kiểu cũ). */
+  seated: number;
+  seatCap: number;
+  /** TỔNG lần một người bị cướp chỗ vì người ưu tiên hơn (đổi chỗ): lớn nghĩa là đám đông đi lại nhiều ở ranh giới chỗ ngồi. */
+  seatSwaps: number;
 }
 
 export class AvatarController {
@@ -140,6 +172,9 @@ export class AvatarController {
   private composeMaxMsSeen = 0;
   private uploadsMaxPerTickSeen = 0;
   private holdTimeoutsTotal = 0;
+  /** Người đang có chỗ ngồi (dùng hình ghép). */
+  private readonly seated = new Set<AvatarUser>();
+  private seatSwapsTotal = 0;
   /** Vòng đệm thời gian ghép của các khung có ghép hàng (cho `composeP95Ms`); ghi một ô mỗi khung có ghép, không cấp phát. */
   private readonly composeSamples = new Float64Array(COMPOSE_SAMPLES);
   private composeSampleN = 0;
@@ -199,6 +234,13 @@ export class AvatarController {
       this.unbind(user); // trạng thái lạ (không có trong bảng): bản dựng sẵn
       return null;
     }
+    user.prio = priority;
+    if (user.seatLost) {
+      // bị cướp chỗ từ lần trước: thả hàng NGAY BÂY GIỜ (cảnh đổi sang bản dựng sẵn trong chính lần gọi này), rồi chờ `SEAT_RETRY_MS` mới xin lại
+      this.unbind(user);
+      user.seatRetryAt = now + SEAT_RETRY_MS;
+    }
+    if (user.seatedAt === undefined && !this.takeSeat(user, now)) return null; // hết chỗ ngồi: bản dựng sẵn, không xin hàng
     const flip = dir === "left";
     const baked: BakedDir | null = def.directional
       ? dir === "left"
@@ -245,6 +287,11 @@ export class AvatarController {
     user.shown = undefined;
     user.waitSince = undefined;
     this.held.delete(user);
+    if (user.seatedAt !== undefined) {
+      this.seated.delete(user);
+      user.seatedAt = undefined;
+    }
+    user.seatLost = undefined;
   }
 
   /** Gọi MỖI KHUNG: ghép các hàng chờ trong ngân sách, đăng ký hoạt ảnh của hàng mới, tải tối đa N trang lên GPU, định kỳ gỡ hàng cũ. */
@@ -310,6 +357,9 @@ export class AvatarController {
       uploadsMaxPerTick: this.uploadsMaxPerTickSeen,
       rowsHeld: this.held.size,
       holdTimeouts: this.holdTimeoutsTotal,
+      seated: this.seated.size,
+      seatCap: Number.isFinite(this.o.maxSeats ?? Infinity) ? (this.o.maxSeats ?? 0) : 0,
+      seatSwaps: this.seatSwapsTotal,
     };
   }
 
@@ -336,9 +386,43 @@ export class AvatarController {
     this.visible.clear();
     this.waiting.clear();
     this.held.clear();
+    this.seated.clear();
   }
 
   // ---------------------------------------------------------------- nội bộ
+
+  /**
+   * Xin chỗ ngồi cho `user` (đang chưa có). Còn chỗ thì ngồi luôn. Hết chỗ thì chỉ cướp được chỗ của người YẾU NHẤT trong số người đã ngồi đủ `seatMinHoldMs`, và chỉ khi ưu tiên hơn họ
+   * quá `seatHysteresis`; người bị cướp được đánh dấu `seatLost` và trả hàng ở lần `bind` kế của chính họ (cảnh rơi về bản dựng sẵn ngay lúc đó). Hết chỗ mà chưa đủ điều kiện thì xin lại sau `SEAT_RETRY_MS`.
+   */
+  private takeSeat(user: AvatarUser, now: number): boolean {
+    const cap = this.o.maxSeats ?? Number.POSITIVE_INFINITY;
+    if (!(this.seated.size < cap)) {
+      if (now < (user.seatRetryAt ?? Number.NEGATIVE_INFINITY)) return false;
+      user.seatRetryAt = now + SEAT_RETRY_MS;
+      const minHold = this.o.seatMinHoldMs ?? AVATAR_SEAT_HOLD_MS;
+      let weak: AvatarUser | undefined;
+      let weakPrio = Number.POSITIVE_INFINITY;
+      for (const u of this.seated) {
+        if (now - (u.seatedAt ?? now) < minHold) continue;
+        const p = u.prio ?? 0;
+        if (p < weakPrio) {
+          weak = u;
+          weakPrio = p;
+        }
+      }
+      if (!weak || (user.prio ?? 0) <= weakPrio + (this.o.seatHysteresis ?? 0)) return false;
+      // Nhường chỗ ngay (đếm lại số ngồi) nhưng hàng của người bị cướp còn ghim tới lần `bind` kế của họ (xem `AvatarUser.seatLost`)
+      this.seated.delete(weak);
+      weak.seatedAt = undefined;
+      weak.seatLost = true;
+      this.seatSwapsTotal++;
+    }
+    user.seatedAt = now;
+    user.seatRetryAt = undefined;
+    this.seated.add(user);
+    return true;
+  }
 
   private makeAnim(rowKey: string): void {
     const names = this.surface.frameNames(rowKey);
