@@ -1,24 +1,25 @@
-/* global console, process, setTimeout, Buffer */
+/* global console, process, Buffer */
 // Kiểm HUD Vô Nhai Uyên (T5 lát 2, #2056) trong Chrome thật: tháp dùng CHUNG khung `#dungeon-hud` của bí cảnh, `towerState` đi ĐÚNG đường tin nhắn của cảnh (`room.emit` của phòng giả).
 //   Máy tính (chuột 1280x720): tiêu đề "Tầng 7 / 40", mục tiêu còn / tổng, thanh tiến độ, hệ + tên tầng, dòng phụ, đội, nhãn "Rời Tháp";
 //     Rời -> xác nhận -> gửi `towerLeave` (KHÔNG `dungeonLeave`); `cleared` + `canNext` -> nút "Lên tầng kế" -> gửi `towerNext`; `cleared` không `canNext` -> không có nút;
 //     `failed` -> không Rời / không Lên tầng kế; tin hỏng bị bỏ (HUD giữ nguyên); rời tháp (`hideDungeonHud`) trả khung về dạng bí cảnh (nhãn, câu xác nhận, dòng phụ, nút) và bí cảnh sau đó gửi `dungeonLeave`.
 //   Điện thoại (390x844 và 320x568, chạm thật qua CDP): thu gọn mà đang `cleared` + `canNext` thì nút Lên tầng kế VẪN hiện và chạm được, dòng phụ / đội / nút Rời ẩn, bảng nằm gọn trong màn.
-//   npm run thap-hud:check -w server   (hoặc: node client/scripts/check-thap-hud.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shots <thư mục ảnh>])
-//   CHƯA nối nightly (`e2e:*`): chờ >= 5 lượt CI `only=<tên> no_retry` + dòng chi phí ở `shard-costs.ts` (docs/VAN_HANH.md mục 10.3); tạm chạy bằng lệnh `thap-hud:check`.
+//   npm run e2e:thap-hud -w server   (hoặc: node client/scripts/check-thap-hud.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shots <thư mục ảnh>] [--slow-frame <ms>])
+//   Phục vụ `client/dist` bằng máy chủ tĩnh của chính script (`dist-url.mjs`): chạy `npm run build -w client` trước (hoặc truyền --url).
 import fs from "node:fs";
 import path from "node:path";
 import WebSocket from "ws";
-import { resolveClientUrl } from "./client-url.mjs";
+import { resolveDistUrl } from "./dist-url.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
+import { makeFrames } from "./chrome-frames.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argOf = (name, dflt) => {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
 };
-const BASE_URL = await resolveClientUrl(argOf("--url", ""));
+const BASE_URL = await resolveDistUrl(argOf("--url", ""));
 const SHOTS = argOf("--shots", "");
 const MOUSE_FLAGS = [
   "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
@@ -70,11 +71,16 @@ try {
     return r.result?.result?.value;
   };
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
+  const frames = makeFrames(evalJs); // chờ n khung ĐÃ VẼ (chrome-frames.mjs)
   await send("Runtime.enable");
   await send("Page.enable");
+  // Gói đã build có service worker: bỏ qua để mọi lượt chạy đều nạp từ mạng như nhau (không phụ thuộc lúc nó kịp cài)
+  await send("Network.enable");
+  await send("Network.setBypassServiceWorker", { bypass: true });
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source:
-      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');if(!sessionStorage.getItem('thud_init')){localStorage.removeItem('tg_dhud_open');sessionStorage.setItem('thud_init','1')}}catch(e){}",
+      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');if(!sessionStorage.getItem('thud_init')){localStorage.removeItem('tg_dhud_open');sessionStorage.setItem('thud_init','1')}}catch(e){}" +
+      slowFrameSource(slowFrameMs()),
   });
   const load = async (resetPref) => {
     await evalJs(
@@ -120,7 +126,7 @@ try {
       300,
     );
     if (!ok) throw new Error(`HUD tháp không hiện sau 30 s (${name})`);
-    await sleep(150);
+    await frames(3);
   };
   const probe = () =>
     J(`(() => {
@@ -162,7 +168,7 @@ try {
       button: "left",
       clickCount: 1,
     });
-    await sleep(250);
+    await frames(3);
   };
   const tap = async (id) => {
     const c = await J(
@@ -173,7 +179,7 @@ try {
       touchPoints: [{ x: c.x, y: c.y }],
     });
     await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await sleep(350);
+    await frames(5);
   };
   const shot = async (name) => {
     if (!SHOTS) return;
@@ -288,7 +294,7 @@ try {
   await evalJs(
     "window.__mockTower.raw({ ...JSON.parse(JSON.stringify({ floor: 7, name: 'x', element: 'kim', kind: 'tinh_anh', phase: 'cleared', goalRole: 'tinh_anh', goalLeft: 0, goalTotal: 5, deadlineInMs: 20000, runFloors: 3, best: 12, rewarded: false, rewardsLeft: 7, canNext: false, members: [] })) }); 0",
   );
-  await sleep(150);
+  await frames(3);
   p = await probe();
   check(p.next === null, "qua tầng mà canNext = false -> KHÔNG có nút Lên tầng kế");
   check(
@@ -299,7 +305,7 @@ try {
   await evalJs(
     "window.__mockTower.raw({ floor: 7, name: 'x', element: 'kim', kind: 'tinh_anh', phase: 'cleared', goalRole: 'tinh_anh', goalLeft: 0, goalTotal: 5, deadlineInMs: 20000, runFloors: 3, best: 12, rewarded: false, rewardsLeft: 0, canNext: false, members: [] }); 0",
   );
-  await sleep(150);
+  await frames(3);
   p = await probe();
   check(
     (p.extra ?? []).at(-1) === "Hôm nay đã đủ 10 tầng tính thưởng.",
@@ -327,7 +333,7 @@ try {
     "{ ...{ floor: 7 }, element: 'lua' }",
   ])
     await evalJs(`window.__mockTower.raw(${bad}); 0`);
-  await sleep(150);
+  await frames(3);
   p = await probe();
   check(
     p.title === before.title &&
@@ -353,7 +359,15 @@ try {
   p = await probe();
   check(p.title === "Tầng 7 / 40", `vào bản đồ bí cảnh KHÔNG ghi đè tiêu đề tháp (${p.title})`);
   await evalJs(`window.__scene.room.emit("dungeonFallen", { exitInMs: 3000, rewardsLeft: 7 }); 0`);
-  await sleep(800);
+  // chờ ĐIỀU KIỆN (lớp phủ gục đã mang chữ của tháp), không chờ thời gian cố định
+  await waitUntilTrue(
+    () =>
+      evalJs(
+        "(() => { const d = document.getElementById('death'); return !d.hidden && document.getElementById('death-t').textContent.includes('Vô Nhai Uyên'); })()",
+      ),
+    15000,
+    100,
+  );
   p = await probe();
   const death = await J(
     "({ hidden: document.getElementById('death').hidden, text: document.getElementById('death-t').textContent })",
@@ -381,7 +395,7 @@ try {
     `tin towerState kế tiếp KHÔNG ghi đè dòng đội đang báo gục (${JSON.stringify(p.members)})`,
   );
   await evalJs(`window.__ui.setCurrentMapId(${JSON.stringify(homeMap)}); 0`);
-  await sleep(200);
+  await frames(3);
   const toast = await evalJs(
     "[...document.querySelectorAll('#toast p')].map((e) => e.textContent).join(' | ')",
   );
@@ -405,7 +419,7 @@ try {
       JSON.stringify(DUNGEON_STATE) +
       "); 0",
   );
-  await sleep(150);
+  await frames(3);
   p = await probe();
   check(!p.inTower, "rời tháp: bỏ lớp in-tower");
   check(p.leaveLabel === "Rời Bí Cảnh", `nhãn trở lại "Rời Bí Cảnh" (${p.leaveLabel})`);

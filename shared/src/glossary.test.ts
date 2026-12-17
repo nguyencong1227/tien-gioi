@@ -206,6 +206,31 @@ describe("glossaryViolations — ca chứng minh (dữ liệu giả)", () => {
     expect(glossaryViolations("Dưới chân Thiên Môn, tại Thiên Môn Hạ.")).toEqual([]);
   });
 
+  it("mục 83 (#2038): tên hai bản đồ yêu tộc (trạm, cổng) và hai trùm Hồ — dạng thiếu dấu (hoa và thường) bị bắt, dạng chuẩn KHÔNG báo oan", () => {
+    // Tên khớp `MAPS` (`townName`, `portals[].name`) và `BOSSES`; đột biến: xoá một term khỏi GLOSSARY thì dòng tương ứng đỏ.
+    for (const [bad, good] of [
+      ["Ho Lam Hai", "Hồ Lâm Hải"],
+      ["ho lam hai", "Hồ Lâm Hải"],
+      ["Mi Anh Tram", "Mị Ảnh Trạm"],
+      ["Vong Ho Quan", "Vọng Hồ Quan"],
+      ["Hoi Coc Quan", "Hồi Cốc Quan"],
+      ["Ma Xa Hoang", "Ma Xà Hoang"],
+      ["Huong Hoa Tram", "Hương Hỏa Trạm"],
+      ["Vong Xa Quan", "Vọng Xà Quan"],
+      ["Hoi Hoang Quan", "Hồi Hoang Quan"],
+      ["Van Tuong Ho Vuong", "Vạn Tướng Hồ Vương"],
+      ["van tuong ho vuong", "Vạn Tướng Hồ Vương"],
+      ["Ngoc Dien Ho Co", "Ngọc Diện Hồ Cơ"],
+    ] as const) {
+      expect(glossaryViolations(`Ta đến ${bad} hôm qua.`), bad).toContain(
+        `thấy '${bad}' -> dùng '${good}'`,
+      );
+      expect(glossaryViolations(`Ta đến ${good} hôm qua.`), good).toEqual([]);
+    }
+    // 'Vọng Hồ Quan' chứa 'Vọng' và 'Quan' nhưng KHÔNG phải 'Vọng Quan' (trạm chương 8): hai term không đè nhau
+    expect(glossaryViolations("Từ Vọng Quan đi Vọng Hồ Quan rồi Vọng Xà Quan.")).toEqual([]);
+  });
+
   it("chữ thường thiếu dấu CÓ THỂ là chữ hợp lệ ('ngu to', 'lao do') KHÔNG bị báo (chỉ bắt dạng hoa chữ đầu)", () => {
     // 'ngu' / 'to' / 'lao' / 'do' đều là âm tiết hợp lệ không dấu: chữ thường dễ báo oan nên KHÔNG liệt kê (xem note term).
     expect(glossaryViolations("Kẻ ngu to xác cũng biết lao do việc.")).toEqual([]);

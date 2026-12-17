@@ -1,23 +1,25 @@
-/* global console, process, setTimeout, Buffer */
+/* global console, process, Buffer */
 // Kiểm hộp chọn tầng ở Thủ Môn Vô Nhai Uyên (T5 lát 3, #2056) trong Chrome thật (phòng giả `?skills=mock&debug=1`; `window.__mockTower.openGate(best)` gửi tin `soul` mang tầng cao nhất
 // qua `room.emit` rồi mở hộp ở Thủ Môn giả, vì `TOWER_NPCS` còn rỗng ở bản thật):
 //   Máy tính (chuột + bàn phím): chưa thắng gì -> chỉ tầng 1 mở và được chọn sẵn; thắng tới 12 -> mở 1..13, chọn sẵn 13; chọn tầng khác (chuột / mũi tên) đổi chữ tả tầng + nhãn nút; tầng chưa mở
 //   không chọn được; Enter và nút "Vào tầng N" gửi ĐÚNG một tin `towerEnter { npcId, floor }` rồi đóng hộp; Esc đóng không gửi gì; tin `soul` mới lúc hộp mở mở thêm tầng, giữ tầng đang chọn.
 //   Điện thoại (390x844, 320x568, chạm thật): hộp nằm gọn trong màn, mọi ô >= 40 px, chạm chọn tầng rồi chạm "Vào tầng" gửi đúng tin.
-//   npm run thu-mon-thap:check -w server   (hoặc: node client/scripts/check-thu-mon-thap.mjs [--url <client đang chạy sẵn>] [--shots <thư mục ảnh>])
+//   npm run e2e:thu-mon-thap -w server   (hoặc: node client/scripts/check-thu-mon-thap.mjs [--url <client đang chạy sẵn>] [--shots <thư mục ảnh>] [--slow-frame <ms>])
+//   Phục vụ `client/dist` bằng máy chủ tĩnh của chính script (`dist-url.mjs`): chạy `npm run build -w client` trước (hoặc truyền --url).
 import fs from "node:fs";
 import path from "node:path";
 import WebSocket from "ws";
-import { resolveClientUrl } from "./client-url.mjs";
+import { resolveDistUrl } from "./dist-url.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
+import { makeFrames, makeSettle } from "./chrome-frames.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argOf = (name, dflt) => {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
 };
-const BASE_URL = await resolveClientUrl(argOf("--url", ""));
+const BASE_URL = await resolveDistUrl(argOf("--url", ""));
 const SHOTS = argOf("--shots", "");
 const MOUSE_FLAGS = [
   "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
@@ -70,12 +72,18 @@ try {
     return r.result?.result?.value;
   };
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
+  const frames = makeFrames(evalJs); // chờ n khung ĐÃ VẼ (chrome-frames.mjs)
+  const settleModal = makeSettle({ evalJs, frames }); // tấm trượt đã hiện và đứng yên qua vài KHUNG (chrome-frames.mjs)
   await send("Runtime.enable");
   await send("Page.enable");
+  // Gói đã build có service worker (`sw.js`): nó phục vụ chunk lười từ kho của nó mà Fetch.* KHÔNG thấy, làm ca "chunk tải lỗi" thấy hộp vẫn mở. Bỏ qua service worker (như check-npc-wuxia).
+  await send("Network.enable");
+  await send("Network.setBypassServiceWorker", { bypass: true });
   await send("Fetch.enable", { patterns: [{ urlPattern: "*ui-panels*" }] });
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source:
-      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');}catch(e){}",
+      "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');}catch(e){}" +
+      slowFrameSource(slowFrameMs()),
   });
   const load = async () => {
     await evalJs("window.__isOldPage = true; 0");
@@ -118,20 +126,8 @@ try {
       300,
     );
     if (!ok) throw new Error(`hộp chọn tầng không mở được (best ${best})`);
-    // tấm trượt lên có hiệu ứng: đợi nó đứng yên (vị trí không đổi giữa hai lần đo) rồi mới đo hình học
-    let last = -1;
-    await waitUntilTrue(
-      async () => {
-        const y = await evalJs(
-          "document.getElementById('tower-gate-modal').getBoundingClientRect().y",
-        );
-        const still = y === last;
-        last = y;
-        return still;
-      },
-      5000,
-      150,
-    );
+    // tấm trượt lên có hiệu ứng: đợi nó đứng yên qua vài KHUNG (không phải vài ms: hai lần đo cách nhau bằng đồng hồ tường có thể cùng rơi vào lúc tấm CHƯA bắt đầu trượt, CI lượt 4 / 5) rồi mới đo hình học
+    await settleModal("tower-gate-modal");
   };
   const probe = () =>
     J(`(() => {
@@ -178,7 +174,7 @@ try {
       button: "left",
       clickCount: 1,
     });
-    await sleep(250);
+    await frames(3);
   };
   const tap = async (selector) => {
     const c = await centre(selector);
@@ -187,7 +183,7 @@ try {
       touchPoints: [{ x: c.x, y: c.y }],
     });
     await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await sleep(300);
+    await frames(5);
   };
   const key = async (k, code) => {
     await send("Input.dispatchKeyEvent", {
@@ -202,7 +198,7 @@ try {
       code: code ?? k,
       windowsVirtualKeyCode: { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowRight: 39 }[k] ?? 0,
     });
-    await sleep(250);
+    await frames(3);
   };
   const shot = async (name) => {
     if (!SHOTS) return;
@@ -255,6 +251,11 @@ try {
   await key("Escape");
   p = await probe();
   check(!p.open && p.sent.length === 0, "Esc đóng hộp, KHÔNG gửi gì");
+  // đóng xong không để lại mục mồ côi trong `modalStack` (nếu còn, Esc kế tiếp bị "đóng" một hộp không có thật và nuốt mất)
+  check(
+    (await evalJs("window.__ui.closeTopModal()")) === false,
+    "đóng hộp xong: modalStack sạch (Esc kế không bị nuốt)",
+  );
 
   // nút ✕ đóng hộp, không gửi gì
   await openGate(3);
@@ -298,7 +299,7 @@ try {
   await evalJs(
     "window.__scene.room.emit('soul', { kiep: 1, duyen: 0, unlocks: {}, origins: [], tower: 13 }); 0",
   );
-  await sleep(250);
+  await frames(3);
   p = await probe();
   check(
     p.enabled === 14 && p.maxEnabled === 14 && p.checked === 4,
@@ -339,7 +340,15 @@ try {
   blockPanels = true;
   await load();
   await evalJs("window.__mockTower.openGate(5); 0");
-  await sleep(2000);
+  // chờ ĐIỀU KIỆN (báo lỗi tải đã hiện) rồi mới kiểm hộp không mở, không chờ thời gian cố định
+  await waitUntilTrue(
+    () =>
+      evalJs(
+        "[...document.querySelectorAll('#toast p')].some((e) => e.textContent.includes('Chưa tải được hộp chọn tầng'))",
+      ),
+    15000,
+    100,
+  );
   p = await probe();
   check(!p.open, "chunk không tải được: hộp KHÔNG mở");
   check(

@@ -6118,6 +6118,9 @@ body.low-fx.in-limbo .stone-item {
 .wd-item {
   display: grid;
   grid-template-columns: 1fr auto;
+  /* Thẻ nằm trong cột flex `.wd-items` có `max-height`: không có dòng này, khi danh sách tràn thì flex NÉN thẻ về `min-height` (44 px) và mô tả / "cách có" chảy ra ngoài đáy thẻ, đè lên thẻ sau
+     (ảnh thật với bảng ngoại trang của E: thẻ cao 59 px, nội dung cần 72 px). Thẻ giữ cao theo nội dung, danh sách cuộn. */
+  flex: 0 0 auto;
   gap: 2px 8px;
   min-height: 44px;
   padding: 6px 10px;
@@ -6204,6 +6207,24 @@ body.low-fx.in-limbo .stone-item {
 
 .sheet#wardrobe-modal {
   --sheet-w: 560px;
+}
+
+/* Dòng "Chưa có hình lớp" của bảng Ngoại trang: KHÔNG dùng thuộc tính `hidden` (quy tắc `[hidden] { display: none !important }` ở đầu tệp làm nó không chiếm chỗ) mà lớp `is-off`.
+   Điện thoại: ẩn hẳn. Máy tính: giữ SẴN chỗ (ẩn bằng visibility), vì dòng này hiện sau PREVIEW_MISSING_MS (4 giây) kể từ lần đổi ngoại hình cuối; không giữ chỗ thì các nút xoay / đi bộ nhảy
+   xuống ~30 px đúng lúc người chơi sắp bấm (CI `e2e:tu-do` chập chờn ~1/8 vì chạm trượt; người chơi thật cũng bấm hụt). */
+.wd-body .look-preview-note.is-off {
+  display: none;
+}
+
+@media (min-width: 601px) {
+  .wd-body .look-preview-note {
+    min-height: 3.6em;
+  }
+
+  .wd-body .look-preview-note.is-off {
+    display: block;
+    visibility: hidden;
+  }
 }
 
 @media (max-width: 600px) {

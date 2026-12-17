@@ -236,6 +236,64 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     note: "Nước buôn phía đông (quốc gia, mục 75).",
   },
 
+  // --- Bản đồ yêu tộc (mục 83 đợt 4, #2035 / #2038; tên theo `docs/SO_LORE_YEU_TOC.md` và `MAPS`): Hồ Lâm Hải (Hồ), Ma Xà Hoang (Xà) ---
+  {
+    id: "dia-danh.ho-lam-hai",
+    group: "dia-danh",
+    canonical: "Hồ Lâm Hải",
+    wrong: ["Ho Lam Hai", "ho lam hai"],
+    note: "Bản đồ yêu tộc Hồ (Trúc Cơ - Kim Đan), nhánh phụ của Hắc Phong Cốc.",
+  },
+  {
+    id: "dia-danh.mi-anh-tram",
+    group: "dia-danh",
+    canonical: "Mị Ảnh Trạm",
+    wrong: ["Mi Anh Tram", "mi anh tram"],
+    note: "Trạm của Hồ Lâm Hải.",
+  },
+  {
+    id: "dia-danh.vong-ho-quan",
+    group: "dia-danh",
+    canonical: "Vọng Hồ Quan",
+    wrong: ["Vong Ho Quan", "vong ho quan"],
+    note: "Cổng phụ ở rìa đông Hắc Phong Cốc, lối vào Hồ Lâm Hải; KHÔNG lẫn 'Vọng Quan' (chương 8).",
+  },
+  {
+    id: "dia-danh.hoi-coc-quan",
+    group: "dia-danh",
+    canonical: "Hồi Cốc Quan",
+    wrong: ["Hoi Coc Quan", "hoi coc quan"],
+    note: "Cổng về Hắc Phong Cốc của Hồ Lâm Hải.",
+  },
+  {
+    id: "dia-danh.ma-xa-hoang",
+    group: "dia-danh",
+    canonical: "Ma Xà Hoang",
+    wrong: ["Ma Xa Hoang", "ma xa hoang"],
+    note: "Bản đồ yêu tộc Xà (Kim Đan), nhánh phụ của Âm Sương Trạch.",
+  },
+  {
+    id: "dia-danh.huong-hoa-tram",
+    group: "dia-danh",
+    canonical: "Hương Hỏa Trạm",
+    wrong: ["Huong Hoa Tram", "huong hoa tram"],
+    note: "Trạm của Ma Xà Hoang.",
+  },
+  {
+    id: "dia-danh.vong-xa-quan",
+    group: "dia-danh",
+    canonical: "Vọng Xà Quan",
+    wrong: ["Vong Xa Quan", "vong xa quan"],
+    note: "Cổng phụ ở rìa tây Âm Sương Trạch, lối vào Ma Xà Hoang; KHÔNG lẫn 'Vọng Quan' (chương 8).",
+  },
+  {
+    id: "dia-danh.hoi-hoang-quan",
+    group: "dia-danh",
+    canonical: "Hồi Hoang Quan",
+    wrong: ["Hoi Hoang Quan", "hoi hoang quan"],
+    note: "Cổng về Âm Sương Trạch của Ma Xà Hoang.",
+  },
+
   // --- Hệ (skills.ts: ELEMENTS — 10 hệ) ---
   // matcher KHớp CHÍNH XÁC (không bóc dấu) => hết nhập nhằng do THĂNG SẮC: "Lối" (con đường) ≠ "Loi", "Móc" ≠ "Moc" — KHÔNG còn báo oan chữ đúng.
   // NHƯNG biến thể thiếu dấu của hệ vẫn là CHUỖI TRẦN, nên nếu thêm sẽ Bám chữ trần hợp lệ đang có trong chữ hiển thị (vd wrong "Hoa" của Hỏa bám "Hoa"
@@ -759,6 +817,20 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     canonical: "Huyết Sát Tông",
     wrong: ["Huyet Sat Tong", "huyet sat tong"],
     note: "Tông phái dựng huyết trận giữ Uy Vân Kinh (nguồn, chương 6): tên tông trong truyện, KHÔNG phải tông môn của người chơi.",
+  },
+  {
+    id: "nhan-vat.van-tuong-ho-vuong",
+    group: "nhan-vat",
+    canonical: "Vạn Tướng Hồ Vương",
+    wrong: ["Van Tuong Ho Vuong", "van tuong ho vuong"],
+    note: "Trùm chương của Hồ Lâm Hải, Kim Đan, đội 3-4 người (lát Hồ-A2, #2038).",
+  },
+  {
+    id: "nhan-vat.ngoc-dien-ho-co",
+    group: "nhan-vat",
+    canonical: "Ngọc Diện Hồ Cơ",
+    wrong: ["Ngoc Dien Ho Co", "ngoc dien ho co"],
+    note: "Trùm nhỏ của Hồ Lâm Hải, Kim Đan (lát Hồ-A2, #2038).",
   },
 ];
 

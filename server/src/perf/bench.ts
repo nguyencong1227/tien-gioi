@@ -15,7 +15,10 @@ import {
   DEFAULT_MAP_ID,
   MAPS,
   getMap,
+  encodeLook,
+  LOOK_KEYS,
   type GameMap,
+  type Look,
 } from "@tien-gioi/shared";
 import { WorldState } from "../schema";
 import { World } from "../world";
@@ -116,12 +119,25 @@ export type BenchMode = "hunt" | "crowd";
 /** Tỉ lệ thời gian một người trong ca "crowd" đứng yên */
 const CROWD_IDLE = 0.3;
 
+/**
+ * Ngoại hình KHÁC NHAU, tất định theo chỉ số người (`--look`, mục 81 L7): mọi ô có giá trị >= 1 để chuỗi công khai dài cỡ thật (~30 ký tự),
+ * KHÔNG gọi `Math.random` (giữ nguyên quỹ đạo có seed của bench: bật `--look` chỉ đổi byte do chuỗi `Player.look`, không đổi gì khác).
+ */
+export function benchLook(i: number): Look {
+  const l = {} as Look;
+  LOOK_KEYS.forEach((k, j) => {
+    l[k] = 1 + ((i * 7 + j * 13) % 40);
+  });
+  return l;
+}
+
 export function runBench(
   players: number,
   seconds: number,
   seed = 1,
   mode: BenchMode = "hunt",
   map: GameMap = getMap(DEFAULT_MAP_ID)!,
+  withLook = false,
 ): BenchResult {
   const realRandom = Math.random;
   Math.random = seeded(seed);
@@ -208,6 +224,7 @@ export function runBench(
       const realm = Math.random() < 0.8 ? 1 : 2;
       const tier = Math.floor(Math.random() * REALMS[realm].tiers.length);
       const { p } = addPlayer(w, sid, realm, tier);
+      if (withLook) p.look = encodeLook(benchLook(i));
       if (mode === "crowd") {
         // Rải đều trong hình tròn của trấn (căn bậc hai để đều theo diện tích)
         const a = Math.random() * Math.PI * 2;
@@ -763,7 +780,7 @@ if (process.argv[1]?.endsWith("bench.ts")) {
     console.log("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
     const results: BenchResult[] = [];
     for (const n of counts) {
-      const r = runBench(n, seconds, 1, mode, targetMap);
+      const r = runBench(n, seconds, 1, mode, targetMap, process.argv.includes("--look"));
       results.push(r);
       console.log(
         `| ${n} | ${r.monsters} | ${r.avgMs.toFixed(3)} | ${r.p95Ms.toFixed(3)} | ${r.maxMs.toFixed(2)} | ${Math.round(r.patchBytes)} | ${r.kbPerSecPerClient.toFixed(1)} | ${r.eventKbBroadcast.toFixed(1)} | ${r.eventKbNear.toFixed(1)} | ${r.partyKbPerClient.toFixed(2)} | ${r.walletKbPerClient.toFixed(2)} |`,
