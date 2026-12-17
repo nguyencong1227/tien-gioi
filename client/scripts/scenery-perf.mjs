@@ -41,10 +41,44 @@ const METRICS = [
 export const SCENERY_PAIR_MAPS = ["kiem_trach", "lac_ha"];
 export const SCENERY_PAIR_TIERS = ["low", "mid", "high"];
 
+/** Khoá cặp của bộ rừng dày có hậu tố này (`isDensePair`). */
+export const SCENERY_DENSE_SUFFIX = "-rung-day";
+/** Bản đồ của bộ rừng dày: `kiem_trach` (2325 cây, ca nặng nhất) và `lac_ha` (gói thật, cửa sổ máy tính dày nhất 412 cây, mục 4). */
+export const SCENERY_DENSE_MAPS = ["kiem_trach", "lac_ha"];
+
 /**
- * Bộ kịch bản cặp cho `measure-mobile-perf.mjs --scenery-pairs`: mỗi (bản đồ, bậc) hai kịch bản liền nhau, nền rồi ứng viên (đo xen kẽ để tải máy chia đều).
+ * Dựng cặp kịch bản (nền rồi ứng viên liền nhau, đo xen kẽ để tải máy chia đều) cho MỘT bộ: dùng chung cho bộ cặp thường và bộ "rừng dày".
  * Nền = đường vẽ kiểu mới HIỆN TẠI: `visual=1` viết RÕ vì `?debug=1` của kịch bản tắt nó (`docs/THIET_KE_CANH_DA_DANG.md` mục 7); ứng viên = nền + `scenery=1`.
  * Cùng đám đông 50 bot + sương / thời tiết / nước bật như phép đo tay của B (mục 7.1). `optIn`: không nằm trong ma trận chính / nightly.
+ * @param {{ maps: string[], tiers: string[], cpuRate: number, dense: boolean }} o
+ */
+function buildPairScenarios({ maps, tiers, cpuRate, dense }) {
+  const out = [];
+  for (const map of maps) {
+    for (const tier of tiers) {
+      for (const role of ["base", "cand"]) {
+        out.push({
+          id: dense
+            ? `canh-quan-${map}${SCENERY_DENSE_SUFFIX}-${role}-${tier}-${cpuRate}x`
+            : `canh-quan-${map}-${role}-${tier}-${cpuRate}x`,
+          name: `Cảnh quan ${map}${dense ? ", camera ở cụm cây DÀY NHẤT" : ""} (${role === "base" ? "nền: đường kiểu mới" : "ứng viên: + ?scenery=1"})`,
+          query: `map=${map}&crowd=50&debug=1&perf=1&weather=1&fog=1&water=1&visual=1${role === "cand" ? "&scenery=1" : ""}`,
+          tier,
+          cpuRate,
+          optIn: true,
+          pair: dense ? `${map}${SCENERY_DENSE_SUFFIX}` : map,
+          role,
+          // Camera đặt lên cụm cây dày nhất (cửa sổ 40 x 22 ô, cùng cách `han-van-cay-*` và `snap-ban-do-cay.mjs`): ca xấu cho số sprite hiển thị cùng lúc
+          ...(dense ? { treeCluster: true } : {}),
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Bộ kịch bản cặp cho `measure-mobile-perf.mjs --scenery-pairs`: mỗi (bản đồ, bậc) hai kịch bản liền nhau, nền rồi ứng viên; camera ở chỗ xuất hiện mặc định của bot.
  * @param {{ maps?: string[], tiers?: string[], cpuRate?: number }} [opts]
  */
 export function sceneryPairScenarios({
@@ -52,24 +86,50 @@ export function sceneryPairScenarios({
   tiers = SCENERY_PAIR_TIERS,
   cpuRate = 4,
 } = {}) {
-  const out = [];
-  for (const map of maps) {
-    for (const tier of tiers) {
-      for (const role of ["base", "cand"]) {
-        out.push({
-          id: `canh-quan-${map}-${role}-${tier}-${cpuRate}x`,
-          name: `Cảnh quan ${map} (${role === "base" ? "nền: đường kiểu mới" : "ứng viên: + ?scenery=1"})`,
-          query: `map=${map}&crowd=50&debug=1&perf=1&weather=1&fog=1&water=1&visual=1${role === "cand" ? "&scenery=1" : ""}`,
-          tier,
-          cpuRate,
-          optIn: true,
-          pair: map,
-          role,
-        });
-      }
-    }
+  return buildPairScenarios({ maps, tiers, cpuRate, dense: false });
+}
+
+/**
+ * Bộ "RỪNG DÀY" cho `measure-mobile-perf.mjs --scenery-dense` (mục 7.3, lát 4 của #2156): cùng cặp nền / ứng viên nhưng camera đứng giữa cụm cây dày nhất của bản đồ
+ * (`treeCluster`), vì ca thường (camera ở trấn) chỉ có vài chục cây trong khung và không đo được chi phí sprite hiển thị + mờ che người của cảnh quan.
+ * Khoá cặp `<bản đồ>-rung-day` tách khỏi bộ thường để hai bộ không trộn trung vị và ghi ra tệp riêng (`SCENERY_RESULT_FILES`).
+ * @param {{ maps?: string[], tiers?: string[], cpuRate?: number }} [opts]
+ */
+export function sceneryDenseScenarios({
+  maps = SCENERY_DENSE_MAPS,
+  tiers = SCENERY_PAIR_TIERS,
+  cpuRate = 4,
+} = {}) {
+  return buildPairScenarios({ maps, tiers, cpuRate, dense: true });
+}
+
+/** Khoá cặp này thuộc bộ rừng dày? */
+export function isDensePair(pair) {
+  return typeof pair === "string" && pair.endsWith(SCENERY_DENSE_SUFFIX);
+}
+
+/**
+ * Tệp `--write` của từng bộ (tương đối từ gốc repo). Hai bộ PHẢI ra hai tệp: mốc máy rảnh của bộ thường (`perf-scenery-results.json`) có test khoá đúng 36 lượt,
+ * ghi đè bằng kết quả rừng dày là làm hỏng mốc.
+ */
+export const SCENERY_RESULT_FILES = {
+  pairs: "docs/perf-scenery-results.json",
+  dense: "docs/perf-scenery-rung-results.json",
+};
+
+/**
+ * Tách kết quả đo thành hai bộ theo khoá cặp; dòng không có `pair` (kịch bản thường) bị bỏ.
+ * @param {Array<{ pair?: unknown }>} results
+ * @returns {{ pairs: object[], dense: object[] }}
+ */
+export function splitSceneryResults(results) {
+  const pairs = [];
+  const dense = [];
+  for (const r of Array.isArray(results) ? results : []) {
+    if (!r || typeof r.pair !== "string" || r.pair === "") continue;
+    (isDensePair(r.pair) ? dense : pairs).push(r);
   }
-  return out;
+  return { pairs, dense };
 }
 
 /**

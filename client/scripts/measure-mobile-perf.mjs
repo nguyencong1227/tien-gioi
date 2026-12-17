@@ -14,6 +14,8 @@
  *   node client/scripts/measure-mobile-perf.mjs [--quick] [--tier low|mid|high] [--cpu 1|4|6] [--only id1,id2]
  *   node client/scripts/measure-mobile-perf.mjs --scenery-pairs [--repeat 3] [--tier low] [--only id,...] [--write]   (CẶP cảnh quan, #2156: nền `visual=1` / ứng viên `+ scenery=1` cho
  *     kiem_trach + lac_ha (thêm `--strict-js`: JS p95 vượt trần là vi phạm kể cả khi tải máy cao), đo XEN KẼ `--repeat` lượt, in hiệu trung vị so với trần mục 6.2 `THIET_KE_CANH_DA_DANG.md`; `--write` ghi docs/perf-scenery-results.json cho `perf-gate.mjs`)
+ *   node client/scripts/measure-mobile-perf.mjs --scenery-dense [--repeat 3] [--tier low] [--only id,...] [--strict-js] [--write]   (cùng cặp nhưng camera ở cụm cây DÀY NHẤT, mục 7.3 / #2156 lát 4;
+ *     `--write` ghi docs/perf-scenery-rung-results.json, KHÔNG đụng docs/perf-scenery-results.json)
  *   TG_PERF_EXTRA=fx=goc node client/scripts/measure-mobile-perf.mjs --only combat-low-4x   (nối tham số URL vào mọi kịch bản: đo A / B)
  *   node client/scripts/measure-mobile-perf.mjs --avatar [--cpu 4|6] [--tier low|mid|high]   (ngoại hình theo lớp, #2004 L7: Trấn đông 50 người, 50 ngoại hình khác nhau; kịch bản `optIn` KHÔNG chạy mặc định;
  *     máy chủ tạm phục vụ gói hình L0 từ docs/art/ngoai-hinh/l0 ở /assets/avatar/; in số hàng / trang / lần tải trang lên GPU / thời gian ghép CPU; thoát mã 1 nếu hệ ngoại hình không dựng hoặc không hàng nào sẵn sàng)
@@ -48,10 +50,14 @@ import { FX_DRIVER_SOURCE, parseFxDriverReport } from "./fx-driver.mjs";
 import {
   evaluateSceneryDelta,
   formatSceneryDeltaSummary,
+  isDensePair,
   parseRepeat,
   parseSceneryReady,
+  SCENERY_RESULT_FILES,
+  sceneryDenseScenarios,
   sceneryPairScenarios,
   sceneryReadyJs,
+  splitSceneryResults,
 } from "./scenery-perf.mjs";
 import { freePort } from "./free-port.mjs";
 import { detectGpu, getChromeGpuFlags } from "./chrome-gpu.mjs";
@@ -101,6 +107,8 @@ const filterOnly = getArg("only");
 const forceWrite = args.includes("--write");
 // `--scenery-pairs`: CHỈ nhóm cặp cảnh quan (#2156); `--repeat N`: lặp cả danh sách N lượt (xen kẽ nền / ứng viên) để lấy trung vị
 const wantSceneryPairs = args.includes("--scenery-pairs");
+// `--scenery-dense`: CHỈ bộ cặp "rừng dày" (mục 7.3, lát 4 của #2156): cùng cặp nền / ứng viên nhưng camera ở cụm cây dày nhất; kết quả `--write` ra tệp RIÊNG
+const wantSceneryDense = args.includes("--scenery-dense");
 const repeatParsed = parseRepeat(getArg("repeat"));
 if (!repeatParsed.ok) {
   console.error(repeatParsed.error);
@@ -450,14 +458,18 @@ export const ALL_SCENARIOS = [
   },
   // CẶP cảnh quan (#2156): nền `visual=1` / ứng viên `+ scenery=1`, `optIn` (chỉ chạy khi `--scenery-pairs` hoặc `--only`); cổng chênh lệch ở `scenery-perf.mjs`
   ...sceneryPairScenarios(),
+  // Bộ RỪNG DÀY (mục 7.3): camera ở cụm cây dày nhất (`treeCluster`); `--scenery-dense`
+  ...sceneryDenseScenarios(),
 ];
 
 // Lọc kịch bản theo cờ. Kịch bản `optIn` (ngoại hình theo lớp) chỉ chạy khi gọi `--avatar` (CHỈ nhóm đó) hoặc `--only <id>`.
 const wantAvatar = args.includes("--avatar");
 let scenariosToRun = wantAvatar
   ? ALL_SCENARIOS.filter((s) => s.optIn && !s.pair)
-  : wantSceneryPairs
-    ? ALL_SCENARIOS.filter((s) => s.pair)
+  : wantSceneryPairs || wantSceneryDense
+    ? ALL_SCENARIOS.filter(
+        (s) => s.pair && (isDensePair(s.pair) ? wantSceneryDense : wantSceneryPairs),
+      )
     : filterOnly
       ? ALL_SCENARIOS
       : ALL_SCENARIOS.filter((s) => !s.optIn);
@@ -979,6 +991,7 @@ const isFiltered =
   isQuick ||
   wantAvatar ||
   wantSceneryPairs ||
+  wantSceneryDense ||
   Boolean(filterTier) ||
   Boolean(filterCpu) ||
   Boolean(filterOnly);
@@ -1048,9 +1061,14 @@ if (pairItems.length > 0) {
   console.log(formatSceneryDeltaSummary(delta));
   if (!delta.ok) process.exitCode = 1;
   if (forceWrite) {
-    const PAIR_JSON_PATH = path.join(REPO, "docs/perf-scenery-results.json");
-    fs.writeFileSync(PAIR_JSON_PATH, JSON.stringify(pairItems, null, 2) + "\n", "utf-8");
-    console.log(`- Đã lưu kết quả cặp cảnh quan (JSON): ${PAIR_JSON_PATH}`);
+    // Mỗi bộ một tệp: kết quả rừng dày KHÔNG được ghi đè mốc máy rảnh của bộ thường (và ngược lại)
+    const split = splitSceneryResults(pairItems);
+    for (const [kind, items] of Object.entries(split)) {
+      if (items.length === 0) continue;
+      const pairJsonPath = path.join(REPO, SCENERY_RESULT_FILES[kind]);
+      fs.writeFileSync(pairJsonPath, JSON.stringify(items, null, 2) + "\n", "utf-8");
+      console.log(`- Đã lưu kết quả cặp cảnh quan (JSON): ${pairJsonPath}`);
+    }
   }
 }
 

@@ -6,18 +6,24 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error module .mjs thuần, không kèm .d.ts
 import {
   SCENERY_DELTA_CAPS,
+  SCENERY_DENSE_MAPS,
+  SCENERY_DENSE_SUFFIX,
   SCENERY_LOAD_WARN,
   SCENERY_PAIR_MAPS,
   SCENERY_PAIR_TIERS,
+  SCENERY_RESULT_FILES,
   evaluateSceneryDelta,
   formatSceneryDeltaSummary,
   groupSceneryPairs,
+  isDensePair,
   MAX_REPEAT,
   median,
   parseRepeat,
   parseSceneryReady,
+  sceneryDenseScenarios,
   sceneryPairScenarios,
   sceneryReadyJs,
+  splitSceneryResults,
 } from "./scenery-perf.mjs";
 
 const repo = path.resolve(__dirname, "../..");
@@ -544,6 +550,101 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
     });
   });
 
+  describe("bộ RỪNG DÀY (sceneryDenseScenarios, mục 7.3, lát 4 của #2156)", () => {
+    const dense = sceneryDenseScenarios();
+    const normal = sceneryPairScenarios();
+
+    it("kiem_trach + lac_ha x ba bậc x {nền, ứng viên} = 12 kịch bản, id duy nhất, CPU 4x, opt-in, camera ở cụm cây dày nhất", () => {
+      expect(SCENERY_DENSE_MAPS).toEqual(["kiem_trach", "lac_ha"]);
+      expect(dense).toHaveLength(12);
+      expect(new Set(dense.map((s: { id: string }) => s.id)).size).toBe(12);
+      for (const sc of dense) {
+        expect(sc.cpuRate).toBe(4);
+        expect(sc.optIn, sc.id).toBe(true);
+        expect(sc.treeCluster, sc.id).toBe(true); // KHÔNG có cờ này thì camera ở trấn và ca không còn là "rừng dày"
+        expect(isDensePair(sc.pair), sc.id).toBe(true);
+        expect(sc.pair, sc.id).toBe(`${sc.id.split("-")[2]}${SCENERY_DENSE_SUFFIX}`);
+      }
+    });
+
+    it("tách HẲN bộ thường: id không trùng, khoá cặp không trùng, bộ thường KHÔNG có `treeCluster`", () => {
+      const ids = new Set(normal.map((s: { id: string }) => s.id));
+      for (const sc of dense) expect(ids.has(sc.id), sc.id).toBe(false);
+      const pairs = new Set(normal.map((s: { pair: string }) => s.pair));
+      for (const sc of dense) expect(pairs.has(sc.pair), sc.id).toBe(false);
+      for (const sc of normal) {
+        expect(sc.treeCluster, sc.id).toBeUndefined();
+        expect(isDensePair(sc.pair), sc.id).toBe(false);
+      }
+    });
+
+    it("chỉ khác bộ thường ở camera: cùng địa chỉ, cùng bậc, nền rồi ứng viên liền nhau", () => {
+      for (let i = 0; i < dense.length; i += 2) {
+        expect(dense[i].role).toBe("base");
+        expect(dense[i + 1].role).toBe("cand");
+        expect(dense[i].pair).toBe(dense[i + 1].pair);
+        expect(dense[i + 1].query).toBe(`${dense[i].query}&scenery=1`);
+        expect(dense[i].query).toContain("visual=1");
+      }
+      const query = (
+        list: { id: string; query: string }[],
+        map: string,
+        role: string,
+        tier: string,
+      ) => list.find((s) => s.id.includes(`-${map}`) && s.id.includes(`-${role}-${tier}-`))?.query;
+      for (const map of SCENERY_DENSE_MAPS)
+        for (const tier of SCENERY_PAIR_TIERS)
+          for (const role of ["base", "cand"])
+            expect(query(dense, map, role, tier), `${map} ${role} ${tier}`).toBe(
+              query(normal, map, role, tier),
+            );
+    });
+
+    it("tham số tuỳ chọn: một bản đồ, một bậc, CPU 6x", () => {
+      const one = sceneryDenseScenarios({ maps: ["lac_ha"], tiers: ["low"], cpuRate: 6 });
+      expect(one.map((s: { id: string }) => s.id)).toEqual([
+        "canh-quan-lac_ha-rung-day-base-low-6x",
+        "canh-quan-lac_ha-rung-day-cand-low-6x",
+      ]);
+    });
+
+    it("isDensePair chỉ nhận khoá chuỗi có đúng hậu tố", () => {
+      expect(isDensePair("kiem_trach-rung-day")).toBe(true);
+      expect(isDensePair("kiem_trach")).toBe(false);
+      expect(isDensePair("rung-day-kiem_trach")).toBe(false);
+      expect(isDensePair(undefined)).toBe(false);
+      expect(isDensePair(42)).toBe(false);
+    });
+
+    it("kết quả tách đúng hai bộ; dòng không có khoá cặp (kịch bản thường) và rác bị bỏ", () => {
+      const a = half("kiem_trach", "base", "low");
+      const b = half("kiem_trach-rung-day", "cand", "high");
+      const normalRow = { id: "crowd-low-4x" }; // kịch bản thường, không `pair`
+      const split = splitSceneryResults([a, b, normalRow, null, { pair: "" }, { pair: 7 }]);
+      expect(split.pairs).toEqual([a]);
+      expect(split.dense).toEqual([b]);
+      expect(splitSceneryResults(undefined)).toEqual({ pairs: [], dense: [] });
+    });
+
+    it("hai bộ ghi ra HAI tệp khác nhau; tệp của bộ thường là tệp có mốc đã commit", () => {
+      expect(SCENERY_RESULT_FILES.pairs).toBe("docs/perf-scenery-results.json");
+      expect(SCENERY_RESULT_FILES.dense).toBe("docs/perf-scenery-rung-results.json");
+      expect(SCENERY_RESULT_FILES.dense).not.toBe(SCENERY_RESULT_FILES.pairs);
+    });
+
+    it("cổng so từng khoá cặp riêng: rừng dày vượt trần không bị bộ thường 'pha loãng'", () => {
+      const mixed = [
+        ...pairOf("low", {}, "kiem_trach"),
+        ...pairOf("low", { heap: 3.5 }, "kiem_trach-rung-day"),
+      ];
+      const ev = evaluateSceneryDelta(mixed);
+      expect(ev.ok).toBe(false);
+      expect(ev.violations.map((v: { id: string }) => v.id)).toEqual([
+        "kiem_trach-rung-day (low, 4x)",
+      ]);
+    });
+  });
+
   describe("sceneryReadyJs / parseSceneryReady (chạy biểu thức với `window` giả)", () => {
     const run = (role: "base" | "cand", scene: unknown) =>
       parseSceneryReady(
@@ -599,6 +700,22 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       expect(src).toContain("loadAvg1: Number(os.loadavg()[0].toFixed(2))");
       // lượt chưa sẵn sàng phải làm kịch bản KHÔNG được coi là đo được (mã thoát 1)
       expect(src).toMatch(/if \(!pairReady\?\.ready\) \{[\s\S]{0,700}?loadFailures\+\+/);
+    });
+
+    it("`--scenery-dense`: nối bộ rừng dày, lọc theo khoá cặp, ghi mỗi bộ một tệp (không ghi đè mốc bộ thường)", () => {
+      expect(src).toContain("...sceneryDenseScenarios(),");
+      expect(src).toContain('args.includes("--scenery-dense")');
+      expect(src).toContain(
+        "(s) => s.pair && (isDensePair(s.pair) ? wantSceneryDense : wantSceneryPairs)",
+      );
+      // chạy MỘT PHẦN: không được ghi đè bảng ma trận chính bằng kết quả rừng dày
+      expect(src).toMatch(/wantSceneryPairs \|\|\s+wantSceneryDense \|\|/);
+      expect(src).toContain("splitSceneryResults(pairItems)");
+      expect(src).toContain("path.join(REPO, SCENERY_RESULT_FILES[kind])");
+      // không còn đường ghi cứng vào tệp mốc của bộ thường
+      expect(src).not.toContain('path.join(REPO, "docs/perf-scenery-results.json")');
+      // camera lên cụm cây dày nhất là nhánh `treeCluster` có sẵn của harness: bộ rừng dày phải dựa đúng vào nó
+      expect(src).toContain("if (sc.treeCluster) {");
     });
 
     it("`--avatar` KHÔNG kéo theo nhóm cặp (hai nhóm opt-in tách nhau); nhóm cặp không ghi đè ma trận chính", () => {
