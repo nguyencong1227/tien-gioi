@@ -97,9 +97,18 @@ function make(
     clock?: () => number;
     ready?: Set<string>;
     maxRows?: number;
+    /** Gọi mỗi lần cảnh TẠO một trang canvas (cho test đo thời gian tạo trang). */
+    onCreateCanvas?: () => void;
   } = {},
 ) {
   const f = fakeScene();
+  if (opts.onCreateCanvas) {
+    const create = f.scene.textures.createCanvas.bind(f.scene.textures);
+    f.scene.textures.createCanvas = (k, w, h) => {
+      opts.onCreateCanvas!();
+      return create(k, w, h);
+    };
+  }
   const ready = opts.ready ?? new Set(["A", "B", "C", "x|y|z"]);
   const ctl = new AvatarController({
     scene: f.scene,
@@ -189,33 +198,33 @@ describe("AvatarController: luồng bind -> tick -> sẵn sàng", () => {
 });
 
 describe("AvatarController: tải lên GPU, đổi hàng, thu hồi", () => {
-  /** Mỗi trang chỉ vừa MỘT hàng walk (6 ô, một dòng): hai hàng nằm hai trang khác nhau. */
-  const split = (uploads?: number) => make({ pageCells: 6, lines: 1, maxPages: 2, uploads });
+  /**
+   * Mỗi trang vừa HAI hàng walk (12 ô, một dòng). Khung 0: A tạo trang 0 (đắt nên khung dừng); khung 1: B vào trang 0 rồi C tạo trang 1: hai trang bẩn trong CÙNG một khung.
+   */
+  const split = (uploads?: number) => make({ pageCells: 12, lines: 1, maxPages: 2, uploads });
+  const three = () => ["A", "B", "C"].map((k) => ({ k, u: U() }));
 
   it("mỗi khung tải tối đa N trang: hàng ở trang chưa tải CHƯA được trả cho cảnh (không nháy hình cũ), khung sau mới tới", () => {
     const { ctl, pages } = split(1);
-    const a = U();
-    const b = U();
-    ctl.bind(a, "A", "walk", "down", 0, 5);
-    ctl.bind(b, "B", "walk", "down", 0, 1);
-    ctl.tick(0);
-    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull(); // ưu tiên cao: trang 0 tải trước
-    expect(ctl.bind(b, "B", "walk", "down", 1)).toBeNull(); // đã ghép nhưng trang 1 chưa tải
-    expect([...pages.values()].map((p) => p.refreshes)).toEqual([1, 0]);
-    ctl.tick(1);
-    expect(ctl.bind(b, "B", "walk", "down", 2)).not.toBeNull();
-    expect([...pages.values()].map((p) => p.refreshes)).toEqual([1, 1]);
+    const [a, b, c] = three();
+    for (const x of [a!, b!, c!]) ctl.bind(x.u, x.k, "walk", "down", 0);
+    ctl.tick(0); // A tạo trang 0 (khung dừng), trang 0 tải
+    expect(ctl.bind(a!.u, "A", "walk", "down", 1)).not.toBeNull();
+    ctl.tick(1); // B (trang 0) + C (tạo trang 1): hai trang bẩn, chỉ tải MỘT
+    const visible = [b!, c!].filter((x) => ctl.bind(x.u, x.k, "walk", "down", 2) !== null);
+    expect(visible).toHaveLength(1); // hàng ở trang chưa tải chưa được trả
+    expect([...pages.values()].reduce((n, p) => n + p.refreshes, 0)).toBe(2); // trang 0 (khung 0) + MỘT trang (khung 1)
+    ctl.tick(2);
+    for (const x of [b!, c!]) expect(ctl.bind(x.u, x.k, "walk", "down", 3), x.k).not.toBeNull();
   });
 
-  it("uploads = 2: cả hai trang tải trong một khung", () => {
+  it("uploads = 2: cả hai trang bẩn tải trong MỘT khung", () => {
     const { ctl } = split(2);
-    const a = U();
-    const b = U();
-    ctl.bind(a, "A", "walk", "down", 0);
-    ctl.bind(b, "B", "walk", "down", 0);
+    const [a, b, c] = three();
+    for (const x of [a!, b!, c!]) ctl.bind(x.u, x.k, "walk", "down", 0);
     ctl.tick(0);
-    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull();
-    expect(ctl.bind(b, "B", "walk", "down", 1)).not.toBeNull();
+    ctl.tick(1); // B (trang 0) + C (tạo trang 1): hai trang bẩn, tải cả hai
+    for (const x of [a!, b!, c!]) expect(ctl.bind(x.u, x.k, "walk", "down", 2), x.k).not.toBeNull();
   });
 
   it("đổi trạng thái / hướng: thả hàng cũ, xin hàng mới; hai người cùng hàng chia sẻ tham chiếu; unbind thả hết", () => {
@@ -460,6 +469,8 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
       composeMs: 0,
       composeMaxMs: 0,
       composeP95Ms: 0,
+      pagesCreated: 0,
+      pageCreateMaxMs: 0,
       uploadsMaxPerTick: 0,
       rowsHeld: 0,
       holdTimeouts: 0,
@@ -581,7 +592,29 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
     const s = ctl.stats();
     expect(s.composed).toBe(20);
     expect(s.composeMaxMs).toBe(150);
-    expect(s.composeP95Ms).toBe(3); // hạng 19 / 20: ngoại lai (hạng 20) không vào p95
+    // khung 0 tạo trang (5 lần đọc đồng hồ, trừ 1 bước tạo trang = 4), 18 khung thường 3: hạng 19 / 20 là 4; ngoại lai 150 (hạng 20) không vào p95
+    expect(s.composeP95Ms).toBe(4);
+    expect(s.pagesCreated).toBe(1);
+  });
+
+  it("tạo trang là việc đắt riêng: `composeP95Ms` KHÔNG kể thời gian tạo trang, `composeMaxMs` có kể, `pagesCreated` / `pageCreateMaxMs` ghi riêng (#2136)", () => {
+    let t = 0;
+    const { ctl } = make({
+      clock: () => (t += 1),
+      onCreateCanvas: () => void (t += 100), // tạo trang tốn thêm 100 ms
+      maxRows: 1,
+      pageCells: 12,
+      lines: 1,
+      maxPages: 3,
+    });
+    const users = ["A", "B", "C"].map(() => U());
+    users.forEach((u, k) => ctl.bind(u, ["A", "B", "C"][k]!, "walk", "down", k));
+    for (let f = 0; f < 3; f++) ctl.tick(f * 400); // A: tạo trang 0; B: trang 0 (không tạo); C: tạo trang 1
+    const s = ctl.stats();
+    expect(s.pagesCreated).toBe(2);
+    expect(s.pageCreateMaxMs).toBeGreaterThanOrEqual(100);
+    expect(s.composeMaxMs).toBeGreaterThanOrEqual(100); // MAX có kể tạo trang
+    expect(s.composeP95Ms).toBeLessThan(10); // p95 thì không: chỉ còn chi phí ghép thường (vài bước đồng hồ)
   });
 
   it("`composeP95Ms` chỉ nhớ 256 khung ghép gần nhất (vòng đệm): khung ngoại lai cũ rơi khỏi cửa sổ thì p95 hạ về mức thường", () => {
@@ -603,9 +636,9 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
       ctl.tick(f * 400);
     }
     expect(ctl.stats().composed).toBe(300);
-    // còn 256 khung gần nhất = khung 44..299, tất cả spent 3
+    // còn 256 khung gần nhất = khung 44..299, tất cả spent 3 (khung 0 tạo trang và khung chậm đầu đã rơi khỏi vòng đệm)
     expect(ctl.stats().composeP95Ms).toBe(3);
-    expect(ctl.stats().composeMaxMs).toBe(150); // MAX nhớ từ lúc dựng
+    expect(ctl.stats().composeMaxMs).toBe(250); // MAX nhớ từ lúc dựng: khung 0 (tạo trang) 5 lần đọc x 50 ms
   });
 });
 

@@ -362,6 +362,25 @@ describe("AvatarRowCache: ngân sách DỰ ĐOÁN chi phí hàng kế (#2136)", 
     expect(h.cache.rowCost).toBeCloseTo(1.6, 5);
   });
 
+  it("hook write báo TRUE (vừa tạo trang mới, đắt): khung dừng ghép thêm hàng và hàng đó KHÔNG làm mẫu chi phí; hàng ghép tiếp ở khung sau", () => {
+    const h = harness();
+    const creates = new Set(["A"]); // ghi hàng A "tạo trang"
+    const orig = (h.cache as unknown as { hooks: { write: (...a: never[]) => unknown } }).hooks;
+    const real = orig.write;
+    orig.write = ((key: string, ...rest: never[]) => {
+      (real as (...a: unknown[]) => unknown)(key, ...rest);
+      return creates.has(key[0]!);
+    }) as never;
+    h.clock.step = 1;
+    for (const k of ["A", "B", "C"]) h.cache.want(want(k), 0);
+    const first = h.tick(0, 1000); // ngân sách rộng: kiểu cũ ghép cả ba
+    expect(first.composed.map((k) => k[0])).toEqual(["A"]); // dừng ngay sau hàng "tạo trang"
+    expect(h.cache.rowCost).toBe(0); // hàng đó không làm mẫu
+    const second = h.tick(1000, 1000);
+    expect(second.composed.map((k) => k[0])).toEqual(["B", "C"]);
+    expect(h.cache.rowCost).toBeGreaterThan(0);
+  });
+
   it("hàng ghép không thành (lớp chưa tải) KHÔNG tính vào ước lượng chi phí", () => {
     const h = harness();
     h.clock.step = 1;

@@ -36,6 +36,18 @@ export interface RowSurfaceOptions {
   /** Cỡ một trang (px), trùng `RowAtlas`. */
   pageW: number;
   pageH: number;
+  /** Đồng hồ (ms) đo thời gian tạo trang; mặc định `performance.now`. */
+  clock?: () => number;
+}
+
+/** Số đo tạo trang canvas (một lần mỗi trang mới, ~8-12 ms ở CPU 4x: đo ở #2136). */
+export interface SurfaceStats {
+  /** TỔNG trang đã tạo từ lúc dựng (tạo lại sau khi `dropPages` cũng tính). */
+  pagesCreated: number;
+  /** TỔNG thời gian tạo trang (ms). */
+  pageCreateMs: number;
+  /** Lần tạo trang lâu nhất (ms). */
+  pageCreateMaxMs: number;
 }
 
 /** Tên khung thứ `i` của hàng `key` trong texture trang. */
@@ -45,6 +57,9 @@ export class AvatarRowSurface {
   private readonly frames = new Map<string, { page: number; count: number }>();
   private readonly dirty = new Set<number>();
   private readonly live = new Set<number>();
+  private created = 0;
+  private createMsTotal = 0;
+  private createMaxMs = 0;
 
   constructor(
     private readonly scene: SurfaceScene,
@@ -67,14 +82,32 @@ export class AvatarRowSurface {
     return f ? Array.from({ length: f.count }, (_, i) => rowFrameName(key, i)) : [];
   }
 
+  /** TỔNG thời gian tạo trang tới giờ (ms): `AvatarController.tick` trừ phần này ra khỏi thời gian ghép của khung. */
+  get pageCreateMsTotal(): number {
+    return this.createMsTotal;
+  }
+
+  /** Số đo tạo trang (xem `SurfaceStats`). */
+  get createStats(): SurfaceStats {
+    return {
+      pagesCreated: this.created,
+      pageCreateMs: this.createMsTotal,
+      pageCreateMaxMs: this.createMaxMs,
+    };
+  }
+
   /** Số trang đang chờ tải lên GPU. */
   get pendingPages(): number {
     return this.dirty.size;
   }
 
-  /** Móc `write` của `AvatarRowCache`: vẽ `pixels` vào trang tại `(slot.x, slot.y)` và đăng ký `frames` khung. */
-  write(key: string, slot: RowSlot, frames: number, pixels: RawImage): void {
+  /**
+   * Móc `write` của `AvatarRowCache`: vẽ `pixels` vào trang tại `(slot.x, slot.y)` và đăng ký `frames` khung. Trả `true` nếu lần ghi này PHẢI TẠO trang mới (việc đắt không chia nhỏ được):
+   * `RowCache.tick` thôi ghép thêm hàng trong khung đó để không cộng dồn với chi phí ghép.
+   */
+  write(key: string, slot: RowSlot, frames: number, pixels: RawImage): boolean {
     if (this.frames.has(key)) this.evict(key); // ghi đè (ghép lại): gỡ khung cũ trước
+    const made = this.created;
     const tex = this.ensurePage(slot.page);
     const ctx = tex.getContext();
     const im = ctx.createImageData(pixels.w, pixels.h);
@@ -91,6 +124,7 @@ export class AvatarRowSurface {
       );
     this.frames.set(key, { page: slot.page, count: frames });
     this.dirty.add(slot.page);
+    return this.created > made;
   }
 
   /** Móc `evict`: gỡ các khung của hàng (điểm ảnh cũ nằm lại trong trang tới khi hàng khác ghi đè; không ai trỏ tới nữa). */
@@ -140,10 +174,16 @@ export class AvatarRowSurface {
   private ensurePage(page: number): PageTexture {
     const key = this.pageKey(page);
     if (this.live.has(page) && this.scene.textures.exists(key)) return this.scene.textures.get(key);
+    const clock = this.opts.clock ?? (() => performance.now());
+    const t0 = clock();
     if (this.scene.textures.exists(key)) this.scene.textures.remove(key); // trang cũ sót lại (khởi động lại cảnh)
     const tex = this.scene.textures.createCanvas(key, this.opts.pageW, this.opts.pageH);
     if (!tex) throw new Error(`Không tạo được trang ngoại hình ${key}`);
     this.live.add(page);
+    const spent = clock() - t0;
+    this.created++;
+    this.createMsTotal += spent;
+    if (spent > this.createMaxMs) this.createMaxMs = spent;
     return tex;
   }
 }
