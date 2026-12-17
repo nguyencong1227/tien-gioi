@@ -2787,3 +2787,23 @@ Bộ chiêu từ Nguyên Anh đổi từ bốn quạt (`bang_hoa_loan`, `tich_da
 
 Đọc: số dòng `[FLEE]` giảm 3-10 lần (40 dòng ba lượt; 23 / 40 vào ở máu >= 80 % bằng đường tốc độ mất máu nhưng nay là rút thật kéo ~3 s), và ba nhiệm vụ đều hoàn thành, thời gian cùng cỡ các lượt trước (143-565 s). Mẫu một lượt mỗi ô: chưa đủ để nói giữ-rút làm bot sống chắc hơn, chỉ cho thấy nó KHÔNG làm chậm bot một cách rõ rệt.
 
+### 48.11. Hồi phục khi quái xa mà máu thấp (nit 4 của B ở #1992; #2032 việc 1)
+
+**Lỗi:** `decideFlee` RA khi máu >= 0,8 HOẶC quái > 380 px → bot xông về săn trong khi máu vẫn thấp (vừa rút khỏi bầy rồi lại lao vào). Sửa: `decideFlee` thành `decideFleeState(prevState, hpRatio, nearestDist, swarmCount, lossRatio)` trả `"flee" | "recover" | "hunt"`; quái xa (> `FLEE_CLEAR_RADIUS` = 380 px) mà máu vẫn < `FLEE_HP_EXIT` (0,8) → `recover`: bot đứng yên uống đan, KHÔNG xông về săn. Hysteresis qua `prevState` (vào flee ở máu 0,5 / vây 0,7, ra ở 0,8). Bot KHÔNG bấm chiêu khi `flee` / `recover` (chỉ `hunt` mới bắn — `if (fleeState !== "hunt") botFleeStats.castsWhileFleeing++`). PR #2140.
+
+**Đo** (máy chủ thật cổng ngẫu nhiên, `tmp/measure-2032.sh`, `--repeat=2`, `--timeout=300` / Chuông thu hồn 600; AFTER = nhánh `b1056586` có recover, BEFORE = `quest-walk.ts` của `origin/main` KHÔNG có recover; một buổi đo máy chia sẻ bận → số giây chỉ so cỡ):
+
+| Nhiệm vụ | AFTER (recover) | BEFORE (decideFlee cũ) |
+|---|---|---|
+| `lh_phi_qua_ai` | 2/2 ĐẠT, TB 198,1 s (131,8 ✓ / 264,4 ✓) | 2/2 ĐẠT, TB 96,2 s (98,6 ✓ / 93,8 ✓) |
+| `uv_dan_huyet_te` | 2/2 ĐẠT, TB 289,6 s (267,6 ✓ / 311,6 ✓) | 2/2 ĐẠT, TB 190,2 s (157,5 ✓ / 222,8 ✓) |
+| `uv_chuong_thu_hon` | 1/2 CHẬP CHỜN, TB 489 s (425,1 ✓ / 552,8 ✗) | 0/2 ĐỎ, TB 559,4 s (435 ✗ / 683,8 ✗) |
+
+Dòng `[FLEE]` (cả 3 nhiệm vụ cộng): AFTER **193** (150 Rút lui + **43 Hồi phục**), BEFORE **117** (117 Rút lui + 0 Hồi phục).
+
+Đọc:
+1. **Tỉ lệ hoàn thành KHÔNG giảm** (tiêu chí #2032): `lh_phi_qua_ai` / `uv_dan_huyet_te` đều 2/2 ĐẠT ở cả hai bản; `uv_chuong_thu_hon` AFTER 1/2 ≥ BEFORE 0/2. Việc recover KHÔNG làm bot chết hay trượt nhiệm vụ.
+2. **Recover chạy đúng:** AFTER có **43** dòng Hồi phục, BEFORE **0** — mã cũ KHÔNG có đường này (mọi dòng `[FLEE]` cũ đều là Rút lui). Con số 43 ≈ số lần bot vừa rút khỏi bầy rồi đứng uống đan thay vì lao ngược về.
+3. **Giá thời gian (đúng ý nit 4):** AFTER chậm hơn `lh_phi_qua_ai` (~198 s so ~96 s, ~2x) và `uv_dan_huyet_te` (~290 s so ~190 s, ~1,5x) vì bot đứng hồi phục thay vì xông về săn ngay khi quái > 380 px — đó chính là hành vi an toàn nit 4 muốn đổi (hy sinh thời gian để không lao vào bầy khi máu thấp). Số giây chỉ so cỡ: máy chia sẻ bận buổi đo, phương sai lớn (các lượt ✓ dao động 131-312 s).
+4. **Điểm gục `uv_chuong_thu_hon` (cả hai bản) ở Săn 10 Cương Thi:** HP từ > 80 % tụt gần 0 trong ~10 s, bị vây `luyen_huyet_de_tu` / `huyet_anh` + MP cạn — là điểm chặn DPS/MP đã biết, việc còn lại #1757, KHÔNG liên quan recover.
+
