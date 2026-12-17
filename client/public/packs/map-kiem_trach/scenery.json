@@ -1,0 +1,712 @@
+{
+  "version": 1,
+  "mapId": "kiem_trach",
+  "frames": {
+    "tg_tree": {
+      "x": 217,
+      "y": 1,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    }
+  },
+  "kinds": [
+    {
+      "id": "kiem_trach.cay.cay_chay_xam_tro",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "tg_tree",
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.cay.tung_tro_thep",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.cay.bui_kiem_cam_nghieng",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree",
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.cay.co_thu_xuyen_kiem",
+      "blocks": true,
+      "w": 2,
+      "d": 2,
+      "height": 4,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.cay.cay_non_song_sot",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "bo_duong"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.cay.lieu_tro_ben_ho",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "ven_nuoc"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.cay.truc_than_gi",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ven_nuoc",
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.cay.mai_tro_le_loi",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.cay.linh_moc_kiem_khi",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "kiem_trach.tham.co_kho_phu_tro",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.tham.hoa_trang_bai_kiem",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co",
+        "co_cao"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.tham.bui_tro_thep_sam",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.tham.nam_tro_xam",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co_cao",
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.tham.reu_gi_bam_da",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.tham.say_thep_bo_ho",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "ven_nuoc"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.tham.manh_kiem_vun",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co",
+        "dat"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.tham.mang_dat_chay_xam",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "dat"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.tham.xi_phu_tro",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co_cao"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "kiem_trach.tham.linh_thao_anh_thep",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran",
+        "can_da"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "kiem_trach.canh.da_xam_thep",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.canh.da_nut_vet_kiem",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.canh.cuoi_xam_tro",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.canh.da_tang_chem_doi",
+      "blocks": true,
+      "w": 2,
+      "d": 2,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.canh.vach_da_xam",
+      "blocks": true,
+      "w": 2,
+      "d": 2,
+      "height": 3,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.canh.kiem_cam_le_loi",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co",
+        "dat"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.canh.bia_kiem_vo",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.canh.tuong_ai_sup",
+      "blocks": false,
+      "w": 2,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.canh.cong_ai_kiem_gay",
+      "blocks": false,
+      "w": 2,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "gan_cong"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.canh.lan_canh_ai",
+      "blocks": false,
+      "w": 2,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "trong_tran"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.canh.den_da_tieu_phong",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "trong_tran",
+        "bo_duong"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.canh.tuong_khoi_binh_cut",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "kiem_trach.canh.cau_go_muc",
+      "blocks": false,
+      "w": 2,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ven_nuoc"
+      ],
+      "priority": 3
+    }
+  ],
+  "clusters": [
+    {
+      "id": "kiem_trach.cum.rung_kiem_cam",
+      "members": [
+        "kiem_trach.cay.bui_kiem_cam_nghieng",
+        "kiem_trach.cay.tung_tro_thep",
+        "kiem_trach.canh.kiem_cam_le_loi",
+        "kiem_trach.tham.manh_kiem_vun"
+      ],
+      "where": "rai_rac",
+      "minSize": 6,
+      "maxSize": 14
+    },
+    {
+      "id": "kiem_trach.cum.bai_da_chem_doi",
+      "members": [
+        "kiem_trach.canh.da_tang_chem_doi",
+        "kiem_trach.canh.da_nut_vet_kiem",
+        "kiem_trach.tham.reu_gi_bam_da",
+        "kiem_trach.tham.nam_tro_xam"
+      ],
+      "where": "rai_rac",
+      "minSize": 3,
+      "maxSize": 6
+    },
+    {
+      "id": "kiem_trach.cum.ho_xam_lieu_tro",
+      "members": [
+        "kiem_trach.cay.lieu_tro_ben_ho",
+        "kiem_trach.tham.say_thep_bo_ho",
+        "kiem_trach.canh.cau_go_muc",
+        "kiem_trach.cay.truc_than_gi"
+      ],
+      "where": "ven_nuoc",
+      "minSize": 5,
+      "maxSize": 10
+    },
+    {
+      "id": "kiem_trach.cum.bia_kiem_co_thu",
+      "members": [
+        "kiem_trach.canh.bia_kiem_vo",
+        "kiem_trach.canh.tuong_khoi_binh_cut",
+        "kiem_trach.cay.co_thu_xuyen_kiem",
+        "kiem_trach.cay.cay_chay_xam_tro"
+      ],
+      "where": "bo_ven",
+      "minSize": 4,
+      "maxSize": 8
+    },
+    {
+      "id": "kiem_trach.cum.cong_ai_kiem",
+      "members": [
+        "kiem_trach.canh.cong_ai_kiem_gay",
+        "kiem_trach.cay.tung_tro_thep",
+        "kiem_trach.tham.hoa_trang_bai_kiem"
+      ],
+      "where": "gan_cong",
+      "minSize": 4,
+      "maxSize": 8
+    },
+    {
+      "id": "kiem_trach.cum.quanh_tieu_phong_quan",
+      "members": [
+        "kiem_trach.canh.lan_canh_ai",
+        "kiem_trach.canh.den_da_tieu_phong",
+        "kiem_trach.cay.cay_non_song_sot",
+        "kiem_trach.tham.mang_dat_chay_xam"
+      ],
+      "where": "quanh_tran",
+      "minSize": 4,
+      "maxSize": 8
+    },
+    {
+      "id": "kiem_trach.cum.mai_tro_hon_kiem",
+      "members": [
+        "kiem_trach.cay.mai_tro_le_loi",
+        "kiem_trach.cay.linh_moc_kiem_khi",
+        "kiem_trach.tham.linh_thao_anh_thep",
+        "kiem_trach.canh.tuong_ai_sup"
+      ],
+      "where": "bo_ven",
+      "minSize": 5,
+      "maxSize": 10
+    }
+  ],
+  "far": [
+    {
+      "id": "kiem_trach.xa.cot_kiem_khong_lo_xa",
+      "frame": "tg_tree",
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.xa.vet_nut_chan_troi",
+      "frame": "tg_tree",
+      "priority": 3
+    }
+  ],
+  "fx": [
+    {
+      "id": "kiem_trach.fx.mua_tro",
+      "particle": "ashrain",
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.fx.suong_xam_thep",
+      "particle": "mist",
+      "priority": 1
+    },
+    {
+      "id": "kiem_trach.fx.bui_gi_cuon_gio",
+      "particle": "dust",
+      "priority": 2
+    },
+    {
+      "id": "kiem_trach.fx.hon_kiem_lo_lung",
+      "particle": "spirit",
+      "priority": 3
+    }
+  ],
+  "looks": {
+    "kiem_trach.cay.cay_chay_xam_tro": {
+      "scale": 1,
+      "tints": [
+        11573376,
+        10520688,
+        11573376
+      ]
+    },
+    "kiem_trach.cay.tung_tro_thep": {
+      "scale": 1,
+      "tints": [
+        11061408,
+        9484432
+      ]
+    },
+    "kiem_trach.cay.bui_kiem_cam_nghieng": {
+      "scale": 1,
+      "tints": [
+        14737632,
+        14737632,
+        14737632
+      ]
+    },
+    "kiem_trach.cay.co_thu_xuyen_kiem": {
+      "scale": 1.5,
+      "tints": [
+        16777215,
+        13691072
+      ]
+    },
+    "kiem_trach.cay.cay_non_song_sot": {
+      "scale": 1,
+      "tints": [
+        13168800,
+        14480824
+      ]
+    },
+    "kiem_trach.cay.lieu_tro_ben_ho": {
+      "scale": 1,
+      "tints": [
+        14282928,
+        13166752
+      ]
+    },
+    "kiem_trach.cay.truc_than_gi": {
+      "scale": 1,
+      "tints": [
+        12118184,
+        10541200
+      ]
+    },
+    "kiem_trach.cay.mai_tro_le_loi": {
+      "scale": 1,
+      "tints": [
+        16761040,
+        16767136
+      ]
+    },
+    "kiem_trach.cay.linh_moc_kiem_khi": {
+      "scale": 1,
+      "tints": [
+        12624127,
+        10535167
+      ]
+    }
+  }
+}
