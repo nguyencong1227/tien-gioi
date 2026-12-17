@@ -17,6 +17,7 @@
 | Nấm sẫm | #6f8a3c | nấm tối, rêu vàng, bèo bờ |
 | Ánh phủ vàng | #c2c07a | ánh vàng úa phủ lên cảnh |
 | Chướng khí | #cfd09a | sương mù độc vàng lục trôi ngang |
+| Viền tối | #14140a | bóng viền màn hình, khe đá, bóng dưới tán |
 | Nước đầm | #cfe0a0 | mặt nước đầm lầy đục vàng lục |
 
 ## Cây
