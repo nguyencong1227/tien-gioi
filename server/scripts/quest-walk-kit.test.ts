@@ -15,7 +15,10 @@ import {
   SKILL_BY_ID,
   skillMpCost,
   slotOpen,
+  MAIN_QUEST_START,
+  NPC_BY_ID,
   QUEST_BY_ID,
+  QUESTS,
   type QuestDef,
   type SkillDef,
   type SkillSlot,
@@ -44,7 +47,11 @@ import {
   fleeAngle,
   getPatrolPoints,
   isFleeThreat,
+  listSideQuestsForMap,
+  questGiverMapId,
+  MAP_ORDER,
   pickKitCast,
+  questsForWalk,
   pushDeathSample,
   pushHit,
   stallLevel,
@@ -1238,4 +1245,276 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
     expect(ended, `kết quả: ${JSON.stringify(result)}`).toBe(true);
     expect(botPatrolStats.widened).toBe(0);
   }, 120_000);
+});
+
+// ---------- Việc phụ theo bản đồ (#2041) ----------
+
+/** Tập id của chuỗi chính (đi từ MAIN_QUEST_START theo `next`), giống logic `--chain` / `listSideQuestsForMap`. */
+function mainChainIdSet(quests = QUESTS): Set<string> {
+  const set = new Set<string>();
+  let cur: string | undefined = MAIN_QUEST_START;
+  const byId = Object.fromEntries(quests.map((q) => [q.id, q]));
+  while (cur && !set.has(cur)) {
+    set.add(cur);
+    cur = byId[cur]?.next;
+  }
+  return set;
+}
+
+/** Khoá cảnh giới số cho việc dễ so sánh thứ tự (realm*10 + tier). */
+function realmKey(q: QuestDef): number {
+  return (q.minRealm?.realm ?? 0) * 10 + (q.minRealm?.tier ?? 0);
+}
+
+/** Dựng QuestDef tối giản cho test tổng hợp; `map` gắn vào `__map` để `giverMapId` đọc (NPC_BY_ID giả). */
+function mkSideQuest(
+  id: string,
+  opts: { map: string; realm?: number; tier?: number; next?: string },
+): QuestDef {
+  const q: Record<string, unknown> = {
+    id,
+    title: id,
+    giver: `npc_${id}`,
+    desc: "",
+    steps: [{ kind: "kill", monster: "tho", count: 1 }],
+    rewards: { exp: 1 },
+    talk: { offer: [], progress: [], complete: [] },
+    __map: opts.map,
+  };
+  if (opts.realm !== undefined) q.minRealm = { realm: opts.realm, tier: opts.tier ?? 0 };
+  if (opts.next) q.next = opts.next;
+  return q as unknown as QuestDef;
+}
+
+describe("quest-walk: listSideQuestsForMap (việc phụ theo bản đồ, #2041)", () => {
+  it("dữ liệu thật: mọi việc phụ trả về đều có giver ở bản đồ đích (hiệu lực) và KHÔNG thuộc chuỗi chính (nhiều bản đồ)", () => {
+    const chain = mainChainIdSet();
+    for (const mapId of ["lac_ha", "hac_phong", "am_suong", "lang_hoang", "uy_van"]) {
+      const out = listSideQuestsForMap(mapId);
+      for (const q of out) {
+        // Dùng questGiverMapId (có ?? DEFAULT_MAP_ID): NPC ở bản đồ mặc định KHÔNG khai mapId nên phải quy về DEFAULT_MAP_ID.
+        expect(questGiverMapId(q), `${mapId}: ${q.id}`).toBe(mapId);
+        expect(chain.has(q.id), `${mapId}: ${q.id} lọt chuỗi chính`).toBe(false);
+      }
+    }
+  });
+
+  it("dữ liệu thật: --phu=lac_ha KHÔNG bỏ sót — bản đồ mặc định trả việc phụ (NPC không khai mapId, trước đây ra 0)", () => {
+    const lacHa = listSideQuestsForMap("lac_ha");
+    expect(lacHa.length, "lac_ha phải có việc phụ (NPC mặc định không khai mapId)").toBeGreaterThan(
+      0,
+    );
+    expect(
+      lacHa.some((q) => q.id === "lac_ha_tru_ho"),
+      "phải chứa lac_ha_tru_ho",
+    ).toBe(true);
+  });
+
+  it("dữ liệu thật: mọi bản đồ — chuỗi chính ∪ việc phụ = đúng tập nhiệm vụ có giver, mỗi nhiệm vụ MỘT lần (KHÔNG bỏ sót/trùng)", () => {
+    // Bất biến phủ: với mọi bản đồ trong MAP_ORDER, hợp của việc phụ phải khít với mọi nhiệm vụ KHÔNG thuộc chuỗi chính.
+    // Đây là ca bắt được loại lỗi "bản đồ mặc định không khai mapId" cho MỌI bản đồ sau này (không chỉ lac_ha hôm nay).
+    const main = mainChainIdSet();
+    const sideUnion = new Set<string>();
+    let sideTotal = 0;
+    for (const mId of MAP_ORDER) {
+      const side = listSideQuestsForMap(mId);
+      sideTotal += side.length;
+      for (const q of side) sideUnion.add(q.id);
+    }
+    // Không trùng giữa các bản đồ: tổng độ dài = kích thước hợp.
+    expect(sideTotal, "việc phụ phải KHÔNG trùng giữa các bản đồ").toBe(sideUnion.size);
+    // Không bỏ sót / không trùng lặp chính-phụ: mỗi nhiệm vụ thuộc CHÍNH HOẶC PHỤ đúng một lần (XOR).
+    for (const q of QUESTS) {
+      expect(
+        main.has(q.id) !== sideUnion.has(q.id),
+        `${q.id}: phải thuộc CHÍNH hoặc PHỤ đúng một lần (không thiếu, không trùng)`,
+      ).toBe(true);
+    }
+  });
+
+  it("dữ liệu thật: việc phụ Hắc Phong gồm đủ 3 việc phụ đã biết, KHÔNG lọt việc chính, xếp cảnh giới tăng dần", () => {
+    const out = listSideQuestsForMap("hac_phong");
+    const ids = out.map((q) => q.id);
+    for (const id of ["hac_phong_nanh_soi", "hac_phong_da_ho_ao", "hac_phong_don_duong"]) {
+      expect(ids, `thiếu việc phụ ${id}`).toContain(id);
+    }
+    for (let i = 1; i < ids.length; i++) {
+      expect(
+        realmKey(out[i - 1]!) <= realmKey(out[i]!),
+        `hac_phong chưa xếp tăng dần tại ${ids[i]}`,
+      ).toBe(true);
+    }
+  });
+
+  it("dữ liệu thật: gọi hai lần cho cùng một thứ tự (xác định)", () => {
+    const a = listSideQuestsForMap("am_suong").map((q) => q.id);
+    const b = listSideQuestsForMap("am_suong").map((q) => q.id);
+    expect(b).toEqual(a);
+  });
+
+  it("tổng hợp: việc có giver ở bản đồ khác KHÔNG lọt", () => {
+    const quests = [
+      mkSideQuest("p1", { map: "m" }),
+      mkSideQuest("p2", { map: "other" }),
+      mkSideQuest("p3", { map: "m" }),
+    ];
+    const out = listSideQuestsForMap("m", {
+      quests,
+      start: "start",
+      questById: {},
+      giverMapId: (q) => (q as unknown as { __map: string }).__map,
+    });
+    expect(out.map((q) => q.id)).toEqual(["p1", "p3"]);
+  });
+
+  it("tổng hợp: việc thuộc chuỗi chính (từ start theo next) KHÔNG lọt dù giver ở bản đồ", () => {
+    // start -> mid -> end là chuỗi chính; p_side là việc phụ cùng bản đồ.
+    const quests = [
+      mkSideQuest("start", { map: "m", next: "mid" }),
+      mkSideQuest("mid", { map: "m", next: "end" }),
+      mkSideQuest("end", { map: "m" }),
+      mkSideQuest("p_side", { map: "m" }),
+    ];
+    const questById = Object.fromEntries(quests.map((q) => [q.id, q]));
+    const out = listSideQuestsForMap("m", {
+      quests,
+      start: "start",
+      questById,
+      giverMapId: (q) => (q as unknown as { __map: string }).__map,
+    });
+    expect(out.map((q) => q.id)).toEqual(["p_side"]);
+  });
+
+  it("tổng hợp: tôn trọng QUEST_PREV — nhiệm vụ phụ thuộc đứng SAU nhiệm vụ trước dù cảnh giới thấp hơn", () => {
+    // B phụ thuộc A (A là prev của B); B có cảnh giới THẤP hơn A nên nếu chỉ xếp cảnh giới sẽ đứng trước — sai.
+    const quests = [
+      mkSideQuest("A", { map: "m", realm: 5, tier: 0 }),
+      mkSideQuest("B", { map: "m", realm: 1, tier: 0 }),
+    ];
+    const out = listSideQuestsForMap("m", {
+      quests,
+      start: "start",
+      questById: {},
+      giverMapId: (q) => (q as unknown as { __map: string }).__map,
+      prevOf: (id) => (id === "B" ? "A" : undefined),
+    });
+    expect(out.map((q) => q.id)).toEqual(["A", "B"]);
+  });
+
+  it("tổng hợp: việc dễ trước việc khó khi KHÔNG có phụ thuộc (xếp cảnh giới + bậc + id)", () => {
+    const quests = [
+      mkSideQuest("z_kho", { map: "m", realm: 2, tier: 0 }),
+      mkSideQuest("a_doi", { map: "m", realm: 1, tier: 0 }),
+      mkSideQuest("b_doi", { map: "m", realm: 1, tier: 0 }),
+    ];
+    const out = listSideQuestsForMap("m", {
+      quests,
+      start: "start",
+      questById: {},
+      giverMapId: (q) => (q as unknown as { __map: string }).__map,
+    });
+    expect(out.map((q) => q.id)).toEqual(["a_doi", "b_doi", "z_kho"]);
+  });
+});
+
+describe("quest-walk: questsForWalk — chọn nhiệm vụ theo cờ --quest/--map/--chain/--phu (#2041)", () => {
+  it("không cờ: trả toàn bộ QUESTS (mặc định)", () => {
+    expect(questsForWalk({})).toBe(QUESTS);
+    expect(questsForWalk({}).length).toBe(QUESTS.length);
+  });
+
+  it("--quest <id>: trả đúng một nhiệm vụ; id lạ ném lỗi", () => {
+    expect(questsForWalk({ questId: "nhap_the" }).map((q) => q.id)).toEqual(["nhap_the"]);
+    expect(() => questsForWalk({ questId: "khong_co" })).toThrow(/Không tìm thấy nhiệm vụ/);
+  });
+
+  it("--chain: đúng chuỗi chính, bắt đầu từ MAIN_QUEST_START, không trùng, đủ hết", () => {
+    const chain = questsForWalk({ chain: true });
+    const main = mainChainIdSet();
+    expect(chain[0]?.id).toBe(MAIN_QUEST_START);
+    expect(chain.length).toBe(main.size);
+    expect(new Set(chain.map((q) => q.id))).toEqual(main);
+  });
+
+  it("--map <id>: chỉ nhiệm vụ có giver ở bản đồ đó (thật: hac_phong, phân biệt với lac_ha)", () => {
+    const onHacPhong = questsForWalk({ mapId: "hac_phong" });
+    expect(onHacPhong.length).toBeGreaterThan(0);
+    // mọi quest trong kết quả: giver có mapId rõ là hac_phong
+    for (const q of onHacPhong) {
+      expect(NPC_BY_ID[q.giver]?.mapId).toBe("hac_phong");
+    }
+    // loại trừ nhiệm vụ ở bản đồ khác: `nhap_the` nhận ở lac_ha (giver truong_tran mặc định lac_ha)
+    expect(onHacPhong.some((q) => q.id === "nhap_the")).toBe(false);
+  });
+
+  it("--phu <mapId>: đúng tập việc phụ có giver ở bản đồ đó (thật: uy_van có 2)", () => {
+    const phu = questsForWalk({ phu: "uy_van" });
+    expect(phu.map((q) => q.id).sort()).toEqual(["uv_chuong_thu_hon", "uv_dan_huyet_te"]);
+    // việc phụ KHÔNG thuộc chuỗi chính
+    const main = mainChainIdSet();
+    for (const q of phu) expect(main.has(q.id)).toBe(false);
+    // khớp với listSideQuestsForMap (nguồn dữ liệu chung)
+    expect(phu.map((q) => q.id).sort()).toEqual(
+      listSideQuestsForMap("uy_van")
+        .map((q) => q.id)
+        .sort(),
+    );
+  });
+
+  it("--phu all: hợp của việc phụ mọi bản đồ, KHÔNG lặp, KHÔNG có nhiệm vụ chính", () => {
+    const phu = questsForWalk({ phu: "all" });
+    const expected = new Set<string>();
+    for (const mId of MAP_ORDER) for (const q of listSideQuestsForMap(mId)) expected.add(q.id);
+    const got = phu.map((q) => q.id);
+    expect(new Set(got).size).toBe(got.length); // không trùng
+    expect(new Set(got)).toEqual(expected);
+    const main = mainChainIdSet();
+    for (const id of got) expect(main.has(id)).toBe(false); // không có việc chính
+  });
+
+  it("dữ liệu thật: --phu all dài bằng tổng việc phụ (tính từ dữ liệu, KHÔNG viết cứng — bắt được bỏ sót bản đồ mặc định)", () => {
+    const phu = questsForWalk({ phu: "all" });
+    const got = phu.map((q) => q.id);
+    expect(new Set(got).size, "--phu all KHÔNG trùng").toBe(got.length);
+    // ĐỘC LẬP với listSideQuestsForMap: việc phụ = MỌI nhiệm vụ KHÔNG thuộc chuỗi chính.
+    // Dưới lỗi (thiếu ?? DEFAULT_MAP_ID) phu all = 36, tập độc lập = 43 -> ĐỎ.
+    const main = mainChainIdSet();
+    const sideIds = new Set(QUESTS.filter((q) => !main.has(q.id)).map((q) => q.id));
+    expect(new Set(got), "--phu all phải khít mọi nhiệm vụ không thuộc chuỗi chính").toEqual(
+      sideIds,
+    );
+    expect(got.length).toBe(sideIds.size);
+  });
+});
+
+describe("quest-walk: bot đi VIỆC PHỤ trên máy chủ thật (#2041, mục 83)", () => {
+  it("bot Trúc Cơ hoàn thành việc phụ 'Hắc Hổ gây họa' (hac_phong) bằng máy chủ thật", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-phu-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    // `listenWithRetry` (không `freePort` rồi `listen` rời: hai tệp song song giành cùng cổng -> EADDRINUSE, #376)
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-phu-test");
+        return server.listen(p);
+      },
+    });
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    // Việc phụ thật `hp_ho_sach` (giver ở hac_phong, yêu cầu Trúc Cơ): hạ 6 Hắc Hổ rồi trả.
+    // Nhanh nhất trong các việc phụ (ít sát thương nhất); phần lớn thời gian là dịch chuyển lac_ha → hac_phong + trả NPC.
+    let result;
+    try {
+      result = await walkSingleQuest(client, QUEST_BY_ID.hp_ho_sach, {
+        silent: true,
+        timeoutSec: 120,
+      });
+    } finally {
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(result.error).toBeUndefined();
+    expect(result.success).toBe(true);
+    expect(result.mapId).toBe("hac_phong");
+  }, 180_000);
 });
