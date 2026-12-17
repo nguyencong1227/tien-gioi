@@ -242,6 +242,56 @@ export const ITEMS: ItemDef[] = [
     cooldown: 10_000,
     color: 0x4f8fe6,
   },
+  // Đan lấp khe Trúc Cơ (đợt 1 Lò Đan, #2026): hồi máu / linh lực ở mức GIỮA đan cấp 1 (40/50%) và cấp 2 (70%),
+  // để người Trúc Cơ có bước trung gian trước khi mở khóa đan cấp 2. Nguyên liệu là đồ quái rơi ĐÃ CÓ (vay_mang / da_ho,
+  // vùng Trúc Cơ); công thức ở Lò đan (`DAO_HO_RECIPES` mở rộng). Giá bán neo giữa đan cấp 1 (sellPrice 6) và cấp 2 (30).
+  // Nguồn: nhóm đan hồi `hoan_hon` / `tai_tao` / `tu_linh` / `ngung_nguyen` của Vạn Kiếp Tu Tiên, đổi số cho cân bằng
+  // (docs/NGUON_NOI_DUNG.md mục 3). Đan hồi linh nguồn `ngung_nguyen_dan` (Ngưng Nguyên) đổi tên hiển thị thành
+  // "Nạp Linh Đan" vì nhãn ô nhanh `quickLabel` ("Ngưng Nguyên" = 12 ký) tràn ô 48 px (giới hạn 9); "Tụ Linh" (7) giữ.
+  {
+    id: "hoan_hon_dan",
+    name: "Hoàn Hồn Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 1,
+    desc: "Hồi 55% khí huyết.",
+    effect: { kind: "healHp", pct: 0.55 },
+    cooldown: 9_000,
+    color: 0xdb6050,
+  },
+  {
+    id: "tai_tao_dan",
+    name: "Tái Tạo Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 1,
+    desc: "Hồi 60% khí huyết.",
+    effect: { kind: "healHp", pct: 0.6 },
+    cooldown: 9_000,
+    color: 0xdf5848,
+  },
+  {
+    id: "tu_linh_dan",
+    name: "Tụ Linh Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 1,
+    desc: "Hồi 57% linh lực.",
+    effect: { kind: "healMp", pct: 0.57 },
+    cooldown: 9_000,
+    color: 0x4f82dc,
+  },
+  {
+    id: "nap_linh_dan",
+    name: "Nạp Linh Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 1,
+    desc: "Hồi 63% linh lực.",
+    effect: { kind: "healMp", pct: 0.63 },
+    cooldown: 9_000,
+    color: 0x5590e0,
+  },
   // ---------- Nguyên liệu ----------
   {
     id: "long_tho",

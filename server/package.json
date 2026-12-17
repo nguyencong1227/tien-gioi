@@ -68,6 +68,7 @@
     "e2e:doc-duoc": "tsx scripts/e2e-doc-duoc.ts",
     "e2e:canvas2d": "tsx scripts/e2e-canvas2d.ts",
     "e2e:mo-che-nguoi": "tsx scripts/e2e-mo-che-nguoi.ts",
+    "e2e:canh-quan": "tsx scripts/e2e-canh-quan.ts",
     "e2e:inv-select": "node ../client/scripts/check-inv-select.mjs",
     "e2e:move-keys": "node ../client/scripts/check-move-keys.mjs",
     "e2e:skills-panel": "node ../client/scripts/check-skills-panel.mjs",

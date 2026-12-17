@@ -1,7 +1,7 @@
 # Thiết kế cảnh quan đa dạng: quy tắc rải tất định + ngân sách hiệu năng
 
 > QUYET_DINH_M3 mục 84 (người dùng 17/12/2026: cây cối, phong cảnh quá đơn giản, "chỉ có 1 loại cây, 1 loại cỏ"). Issue #2146. Người viết: Dev B, 17/12/2026.
-> **Chỉ là thiết kế + số đo nền, CHƯA đổi mã game.** Phần VẼ chờ Dev I khi người dùng bật lại Fable (#2141). Đầu vào: danh mục chữ theo bản đồ ở `docs/canh-quan/<id>.md` (khung `docs/canh-quan/README.md`, D viết sáu bản đồ đầu #2144, G viết bảy bản đồ sau #2145); các cột dùng ở đây: `Chặn`, `Chân` / `Cao`, `Mật độ`, `Mọc ở`, `Ưu tiên`, `Cụm`.
+> **Trạng thái 17/12: thiết kế + mã đã nối (L1a bộ rải #2158, L3 mờ che người #2161, L2 nối cảnh sau cờ `?scenery=1` #2163 đều đã vào `main`; mặc định TẮT, người chơi chưa thấy gì).** Phần VẼ chờ Dev I khi người dùng bật lại Fable (#2141). Đầu vào: danh mục chữ theo bản đồ ở `docs/canh-quan/<id>.md` (khung `docs/canh-quan/README.md`, D viết sáu bản đồ đầu #2144, G viết bảy bản đồ sau #2145); các cột dùng ở đây: `Chặn`, `Chân` / `Cao`, `Mật độ`, `Mọc ở`, `Ưu tiên`, `Cụm`.
 
 ## 0. Tóm tắt và điều cần A xác nhận
 
@@ -343,7 +343,7 @@ Mỗi lát một PR, sau cờ `?scenery=1` (mặc định tắt) tới L5, kèm 
 
 ## 10. Hiện thực lát L1a (client/src/gfx/scenery/, CHƯA nối cảnh) và chỗ khác với thiết kế
 
-Mã: `scenery-types.ts` (kiểu + bảng bậc), `scenery-data.ts` (`sanitizeScenery`), `scenery-grid.ts` (vùng, hành lang đường chính, `growsOk`, nhiễu), `scenery-place.ts` (`placeScenery`), `scenery-check.ts` (`sceneryViolations`, `blockerFootprints`), `scenery-fixture.ts` (catalog MẪU chỉ cho test). Kiểm: 103 ca (13 bản đồ thật x 4 bậc sạch V1-V9, bản đồ tổng hợp ép từng luật, 53 ca từ chối tệp, ca âm cho từng mã vi phạm, khoá băm `lac_ha` / `kiem_trach` / `bi_canh_linh_hu`, canh nguồn không `Math.random` / lượng giác / `hypot` / `sqrt` / đồng hồ / hằng bản đồ toàn cục) và **16 đột biến đều đỏ**. Chưa có: sinh `scenery.json` từ `docs/canh-quan/*.md` (chờ D / G viết md thật, lát L1b), nối `WorldScene` (L2), mờ che người (L3).
+Mã: `scenery-types.ts` (kiểu + bảng bậc), `scenery-data.ts` (`sanitizeScenery`), `scenery-grid.ts` (vùng, hành lang đường chính, `growsOk`, nhiễu), `scenery-place.ts` (`placeScenery`), `scenery-check.ts` (`sceneryViolations`, `blockerFootprints`), `scenery-fixture.ts` (catalog MẪU chỉ cho test). Kiểm: 103 ca (13 bản đồ thật x 4 bậc sạch V1-V9, bản đồ tổng hợp ép từng luật, 53 ca từ chối tệp, ca âm cho từng mã vi phạm, khoá băm `lac_ha` / `kiem_trach` / `bi_canh_linh_hu`, canh nguồn không `Math.random` / lượng giác / `hypot` / `sqrt` / đồng hồ / hằng bản đồ toàn cục) và **16 đột biến đều đỏ**. (Lúc viết mục này chưa có: sinh `scenery.json` từ `docs/canh-quan/*.md` (chờ D / G viết md thật, lát L1b); nối `WorldScene` (L2) và mờ che người (L3) nay đã xong, xem mục 5 và 11.)
 
 Chỗ cụ thể hoá hoặc khác với văn bản ở mục 2-4:
 
@@ -360,3 +360,50 @@ Chỗ cụ thể hoá hoặc khác với văn bản ở mục 2-4:
 | Khoá băm (D3 của A) | ca khoá 2-3 bản đồ | `fingerprint` (FNV-1a trên loại / ô / biến thể / lật) khoá cho `lac_ha` (cao), `kiem_trach` (cao), `bi_canh_linh_hu` (thấp) với catalog MẪU | đổi quy tắc hoặc bản đồ là đổi băm có chủ ý |
 
 **Chi phí đo (Node 22, 1x, catalog mẫu 17 loại, 13 bản đồ):** `placeScenery` 17-25 ms mỗi bản đồ (lần đầu ~40 ms do biên dịch JIT), tức ~70-100 ms ở CPU 4x: **phải dựng theo lát** ở L2 (mục 6.4), không dựng một khung. Số vật: `kiem_trach` 2182 sprite (< trần 2600 của bậc Thấp; ít hơn 2325 cây vì khuôn nhiều ô gộp ô), thảm 1541 (Thấp) -> 3044 (Cao).
+
+## 11. Hiện thực lát L2 (nối `WorldScene` sau `?scenery=1`, hình TẠM; issue khung #2162)
+
+**Cờ `?scenery=1`, mặc định TẮT** (A cho bật sau L5 và khi Dev I vẽ xong khung ưu tiên 1). Thêm: `scenery-job.ts` (`SceneryJob`: chạy generator theo ngân sách thời gian, đồng hồ do cảnh đưa vào), `scenery-temp.ts` (`sceneryEnabled`, `tempCatalog`: catalog + hình TẠM), `placeSceneryGen` (generator: `yield` sau mỗi hàng của mỗi lượt và mỗi điểm gieo cụm; `placeScenery` chạy hết generator nên băm khoá KHÔNG đổi), và ở `WorldScene`: `startScenery` / `stepScenery` / `applyScenery`.
+
+- **Hình tạm (mục 82 / 83):** chỉ CÂY CHẶN, mọi loại dùng MỘT khung `tg-tree` có sẵn, khác nhau bằng màu nhuộm (`setTint`) và độ phóng: 5 loài 1x1 (cao 2 ô như cây hiện nay), cổ thụ 2x2 (x1,5, cao 3 ô, 96 px), cổ thụ 3x3 (x2, cao 4 ô, 128 px). Cổ thụ >= 3 ô nên **vào bộ mờ che người (L3)** ngay. Đá / thảm / cảnh chưa có hình tạm nên KHÔNG đụng (đá vẫn là ô trong lớp `decor`). Catalog đi qua `sanitizeScenery` như dữ liệu thật. Khi `scenery.json` thật có (L1b + L4) thì thay `scenery-temp.ts`. Canvas2D (#2149): `setTint` bị bỏ qua nên các loài trông như nhau: chấp nhận (A), KHÔNG có logic đoán renderer.
+- **Chia lát:** `SceneryJob.step(SCENERY_BUDGET_MS = 1,5 ms)` mỗi khung (luôn >= 1 lát); cây mặc định vẫn hiện trong lúc chờ. Xong và đã qua tween làm mờ chuyển bản đồ (600 ms) thì `applyScenery` thay MỘT lần.
+- **Chỉ thay khi phủ ĐÚNG:** số ô của các khuôn phải bằng số ô `T.Tree` của `map.tiles` (không thiếu: ô chặn không được trống hình; không thừa); ngược lại giữ cây mặc định (`scenery.state = "kept"`). Va chạm không đổi (chỉ đọc `map.tiles`; E2E băm toàn bộ ô trước / sau).
+- **Huỷ cây cũ theo lô:** ẩn 2325 sprite cũ ngay rồi huỷ 120 cái mỗi khung (`SCENERY_RETIRE_PER_FRAME`); huỷ một lúc mất ~23 ms ở CPU 4x (`DisplayList.remove` là O(n) mỗi cái), khung dài nhất trong cửa sổ rải + thay cây từ 33 ms xuống 17 ms.
+- **Số liệu cho E2E:** `window.__scene.scenery` (`state`, `steps`, `ms`, `applyMs`, `createMs`, `objects`, `big`, `covered`, `treeCells`, `fingerprint`).
+
+**Đo thật (Chrome 159, CPU 4x, cảnh giả `?map=kiem_trach&visual=1&scenery=1&crowd=3`; E2E `npm run e2e:canh-quan -w server`):**
+
+| Số đo | Giá trị |
+|---|---|
+| Số lát của việc rải | 113 (= 112 hàng + 1), trải qua >= 28 khung, ~4 lát / khung |
+| Tổng CPU việc rải | **36-39 ms** (ước ở mục 10 là 70-100 ms: Node 1x 17-25 ms cao hơn thật vì lần đầu biên dịch JIT) |
+| Thay cây (một khung) | **16-17 ms** (tạo sprite 13 ms, ẩn cây cũ 1 ms) |
+| Khung dài nhất trong lúc rải + thay cây | **17 ms** (33 ms khi huỷ cây cũ một lúc) |
+| Kết quả `kiem_trach` | 2126 sprite cho 2325 ô cây (63 cổ thụ: 61 2x2 + 2 3x3; 11 màu nhuộm); phủ ĐÚNG 2325 ô |
+| Kết quả `lac_ha` | 1110 sprite cho 1205 ô cây |
+
+**A/B hiệu năng chạy khung hình (CPU 4x, `kiem_trach`, 50 bot, sương + thời tiết + nước, `visual=1`; `scenery=0` so `scenery=1`; hai lượt; cảnh trấn: ít cây trong khung nhìn, camera trong rừng dày do C đo ở #2156):**
+
+| Bậc | JS p95 (ms) tắt -> bật | Draw call p95 | Heap giữ sau GC (MB) tắt -> bật | Trần (mục 6.2) |
+|---|---|---|---|---|
+| Thấp | 1,0 / 0,9 -> 1,0 / 1,0 | 6 -> 6 | 35,6 / 35,7 -> 35,7 / 35,7 | +0,5 ms, +1 draw, +3 MB: ĐẠT |
+| Vừa | 1,0 / 1,1 -> 1,2 / 1,1 | 8 -> 8 | 36,9 / 36,9 -> 36,6 / 36,7 | +0,7 ms, +1, +4 MB: ĐẠT |
+| Cao | 1,1 / 1,1 -> 1,2 / 1,2 | 8 -> 8 | 36,8 / 36,8 -> 36,7 / 36,6 | +1,0 ms, +1, +5 MB: ĐẠT |
+
+Chênh JS p95 <= 0,1 ms (trong dao động đo), draw call KHÔNG đổi (cùng MỘT texture), heap giữ thấp hơn một chút (2126 sprite thay 2325 vì cổ thụ gộp ô). Số đo ca RỪNG DÀY vẫn chờ C.
+
+**Ảnh chụp Chrome thật** (cùng khu rừng dày nhất của `kiem_trach`, 900x600, bậc Cao, hình TẠM): `docs/screenshots/canh-quan-l2-tat.webp` (cảnh quan TẮT: mọi cây cùng một hình, cùng cỡ) và `docs/screenshots/canh-quan-l2-bat.webp` (`?scenery=1`: nhiều loài nhuộm khác nhau, cổ thụ 2x2 / 3x3 lớn hơn nhận ra ngay, chân cây khớp ô; hình cây nền của `kiem_trach` vốn là hình "kiếm" xám ở cả hai ảnh).
+
+**Ngân sách MÃ (`check:budget`, CI đỏ nếu vượt):** tổng JS gzip `main` 566,23 KB; L2 làm tròn 572,95 (VƯỢT trần 572) khi `scenery-temp` còn đi qua `sanitizeScenery` (~2 KB gzip); nay catalog tạm dựng TRỰC TIẾP (test chứng minh nó qua `sanitizeScenery` như dữ liệu thật) nên còn **571,03 KB**: net **+4,8 KB** cho cảnh quan (`scenery-place` ~3,5, `scenery-grid` ~1,4, `scenery-job` + `scenery-temp` ~1,0 KB gzip đứng riêng), **còn 0,97 KB tới trần, trên mốc xem lại 568**. **A quyết 17/12 (#2164): nâng trần tổng 572 -> 584, mốc xem lại 568 -> 576** (hướng cắt trường chỉ-máy-chủ đã dùng hết, còn ~0,7 KB), kèm ĐIỀU KIỆN cho L1b (mục 12): KHÔNG kéo `sanitizeScenery` (~2 KB) vào gói client. **Lazy-load không giúp** (tổng JS đếm mọi chunk, chỉ chunk UI nạp lười `ui-panels` được miễn). Lý do và số liệu của đợt nâng: `docs/BAO_CAO_NGAN_SACH_GOI_TAI.md` mục 8 (lúc đề xuất ghi hai hướng: cắt trường chỉ-máy-chủ khỏi gói client, nay chỉ còn ~0,7 KB, hoặc nâng trần).
+
+## 12. Lát L1b: `scenery.json` thật từ `docs/canh-quan/*.md` (bộ dựng ĐÃ có, chờ md thật; điều kiện của A 17/12, #2163 / #2164)
+
+Chờ D (#2144, sáu bản đồ) và G (#2145, bảy bản đồ) viết md thật (đến 17/12 chỉ có `README.md`). Ràng buộc đã chốt, theo đúng thứ tự dựng:
+
+1. **Client KHÔNG chứa `sanitizeScenery`** (~2 KiB gzip; đo ở L2: đưa catalog tạm qua `sanitizeScenery` làm tổng 571,03 -> 572,95, vượt trần cũ 572). Dữ liệu là tệp của repo, nên kiểm bằng TEST + `npm run check:content` trên MỌI `scenery.json` thật (cùng bộ kiểm 53 ca từ chối của `scenery-data.test.ts`); gói bản đồ thiếu / hỏng thì chỉ tới bước 3.
+2. **Client chỉ có bộ chuyển đổi mỏng** JSON -> `SceneryCatalog` (đổi mảng thành `Map` khung, không kiểm hợp lệ sâu), BỌC `try / catch`; lỗi bất kỳ thì GIỮ CÂY MẶC ĐỊNH (đường lùi mục 2.5), không báo lỗi lên người chơi.
+3. **Chốt chặn đầu ra đã có sẵn:** `applyScenery` chỉ thay cây khi số ô được phủ đúng bằng số ô `T.Tree` (`covered === treeCells`), lệch thì `state: "kept"`. Catalog hợp lệ về kiểu nhưng rải thiếu / thừa ô cũng không làm "tường tàng hình" hay "cây ma".
+4. **Bộ dựng** `client/scripts/dung-canh-quan.mjs` (md -> `scenery.json` ở `client/public/packs/map-<id>/`, chạy ở bước build, không chạy ở trình duyệt) + test đồng bộ (tệp sinh = tệp trong repo, như `assets-sync`). Đọc đúng khung bảng của `docs/canh-quan/README.md` (cùng cột / giá trị mà `shared/src/canh-quan-doc.test.ts` đang đọc máy). Lưu ý: bộ đọc bảng (`parseTable`, `canhQuanViolations`) hiện nằm TRONG tệp test của `shared/` (không phải module dùng chung): bộ dựng sẽ tự đọc bảng (ngắn, chỉ cần cột / hàng) và test đồng bộ đối chiếu với đúng các md mà test của A đã đọc, KHÔNG sửa tệp của A (đổi `shared/` là PR riêng).
+5. **Khung hình** (`frames`) của loại từ md chưa có tới khi Dev I vẽ (L4): giai đoạn này loại có `blocks` ánh xạ sang hình TẠM `tg-tree` nhuộm theo băm id như `scenery-temp.ts`; thảm / cảnh chưa vẽ thì bộ rải vẫn tính vị trí nhưng KHÔNG dựng sprite (đúng như L2 hiện nay chưa đụng đá / thảm).
+
+**Hiện thực bộ dựng (18/12, mục 4 và 5 ở trên đã làm):** `client/scripts/canh-quan-md.mjs` (THUẦN: `parseCanhQuanMd` đọc năm bảng theo đúng đầu cột của README, `buildSceneryJson` ra lược đồ của `sanitizeScenery`, gom ĐỦ lỗi md một lượt: cây `Chặn=khong`, vật không chặn cao >= 3, `Chân` / `Cỡ cụm` / `Loại` sai) và `client/scripts/dung-canh-quan.mjs` (CLI: `npm run canh-quan -w client`; `--check` không ghi, `--only <id>`; ghi `client/public/packs/map-<id>/scenery.json` rồi cập nhật manifest gói; md chưa có thư mục gói như bí cảnh thì BỎ QUA có báo). Hình tạm: mọi loại dùng khung `tg_tree` (`VISUAL_TREE_FRAME`) và khoá thêm `looks` (màu nhuộm theo `Dáng`, độ phóng theo `Chân`; `sanitizeScenery` bỏ qua khoá lạ, bỏ `looks` khi có hình thật ở L4). Test `client/scripts/dung-canh-quan.test.ts` (15 ca, thêm 1 ca cho MỖI md thật): lược đồ, md sai khung bị từ chối, đầu ra qua ĐÚNG `sanitizeScenery` + bộ rải 4 bậc + `sceneryViolations` trên bản đồ thật, CLI (ghi / giữ nguyên / lệch / bỏ qua / thiếu), và với MỌI md thật: tệp đã sinh phải KHỚP từng byte bản sinh, không có `scenery.json` mồ côi, tệp qua bộ kiểm + bộ rải. Có md mà CHƯA sinh tệp thì KHÔNG đỏ (`missing`; PR của D / G chỉ có md, B sinh sau); md ĐỔI sau khi đã sinh mà chưa chạy lại thì đỏ (`drift`). **Bộ chuyển đổi mỏng ĐÃ có, chưa nối cảnh:** `client/src/gfx/scenery/scenery-pack.ts` (`sceneryFromPackJson(raw, mapId)`: đổi JSON -> catalog + `looks`, chép từng trường được biết, khoá lạ không lọt vào, bọc `try / catch`, lỗi thì `null` để giữ cây mặc định; KHÔNG kiểm hợp lệ sâu, không kéo `sanitizeScenery` vào gói) với test `client/scripts/scenery-pack.test.ts` (26 ca: đối chiếu TỪNG TRƯỜNG với `sanitizeScenery` trên đầu ra thật của bộ dựng, khoá lạ, 19 dạng tệp hỏng -> `null`, 400 lượt làm hỏng ngẫu nhiên tất định không ném lỗi; test nằm ở `scripts/` vì dùng bộ dựng `.mjs` ngoài phạm vi `tsc` của `src/`). **Đã nối cảnh (18/12, lát nối L1b):** `startScenery` hỏi `packs().fileUrl(mapPackId(id), sceneryPackPath(id))`: gói KHÔNG có `scenery.json` trong manifest thì dùng `tempCatalog` như L2 (`scenery.source = "temp"`, không tải gì); có thì tải qua `fetchVisualJson`, đổi bằng `sceneryFromPackJson` (`source = "pack"`), tệp hỏng / không phải JSON / `kinds` rỗng thì `source = "temp-fallback"` (catalog tạm, vẫn thay cây). `scenerySeq` bỏ lần tải dở khi dựng lại hoặc rời bản đồ. Bộ chuyển đổi mặc định CHỈ nạp loại có hình (`DRAWABLE_GROUPS = ["cay"]`: thảm / cảnh bị bỏ cùng thành viên cụm tương ứng; mở rộng khi Dev I vẽ đá / thảm), nên kiểm phủ ở test dùng `groups: ["cay"]` đúng như L2 và `applyScenery` cũng tự lọc `p.kind.group === "cay"` (hai lớp độc lập). Bước rải chạy bằng `SceneryJob.tryStep` (không bao giờ ném lỗi: `failed` thì bỏ việc, `state = "kept"`, `error` có lý do, GIỮ cây mặc định); dựng sprite trong `try / catch` (lỗi thì huỷ phần đã tạo). Ngân sách mã: tổng JS 571,03 -> 572,13 KiB (+1,1) / 584, khởi động 213,92 -> 214,17 / 220. E2E `e2e:canh-quan` có thêm mục 6 (gói giả có tệp dựng từ md mẫu bằng bộ dựng thật: `pack`, màu hồng đào chỉ có trong gói, phủ đúng ô cây, va chạm không đổi; tệp rỗng / không phải JSON -> `temp-fallback`; gỡ tệp -> `temp`, không xin tệp).
