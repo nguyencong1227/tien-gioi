@@ -932,6 +932,8 @@ export class WorldScene extends Phaser.Scene {
       onTowerEnter: (msg) => !this.isReconnecting && this.room.send(TOWER_MSG.enter, msg),
       // Bảng Ngoại trang (#2000 lát 3b, `?avatar=lop`): máy chủ làm sạch `look` theo luật `wear` và gửi lại `wardrobe` (kể cả khi từ chối)
       onLookSet: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.set, msg),
+      // Hộp thoại Thợ Tóc (#2000 L5 phần 3): máy chủ kiểm tầm NPC + vai `salon` + phí, làm sạch `look` theo luật `salon`, rồi gửi lại `wardrobe` (kể cả khi từ chối)
+      onLookSalon: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.salon, msg),
       getMyAppearance: () => {
         const me = this.me();
         return me ? { look: me.look, gender: me.gender } : undefined;
