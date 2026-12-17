@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { slowFrameMs, slowFrameSource } from "./e2e-slow-frame";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 
-describe("e2e-slow-frame (bản TS của client/scripts/slow-frame.mjs, #2115)", () => {
+describe("chrome-slow-frame (bản TS của client/scripts/slow-frame.mjs, #2115)", () => {
   it("slowFrameMs đọc --slow-frame <ms> rồi tới TG_SLOW_FRAME_MS; thiếu / sai / âm / quá lớn thì 0 (tắt)", () => {
     expect(slowFrameMs(["node", "x", "--slow-frame", "36"], {})).toBe(36);
     expect(slowFrameMs(["node", "x"], { TG_SLOW_FRAME_MS: "25" })).toBe(25);

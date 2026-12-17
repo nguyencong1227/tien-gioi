@@ -36,7 +36,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { DEFAULT_MAP_ID, roomNameOf, statsFor } from "@tien-gioi/shared";
 import { Tab, sleep, listenWithRetry } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
-import { slowFrameMs, slowFrameSource } from "./e2e-slow-frame"; // giả lập khung chậm (bản TS của client/scripts/slow-frame.mjs)
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame"; // giả lập khung chậm (bản TS của client/scripts/slow-frame.mjs)
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");

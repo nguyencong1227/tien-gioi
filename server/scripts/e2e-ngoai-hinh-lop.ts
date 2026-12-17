@@ -8,7 +8,7 @@
 // 0 lỗi console là điều kiện đạt. Ảnh: đặt `E2E_SHOTS=<thư mục>`. Thoát 0 khi đạt, 1 khi sai. Dữ liệu dùng thư mục tạm, không đụng `server/data/players` thật.
 //
 // Chạy: `npm run build -w client && npm run e2e:ngoai-hinh-lop -w server [-- --slow-frame <ms>]` (cần google-chrome). Đã nối `e2e:all` (nightly, #2115). Mọi chờ là chờ ĐIỀU KIỆN / KHUNG,
-// không `sleep` cố định; `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả lập khung chậm của runner WebGL phần mềm (`e2e-slow-frame.ts`).
+// không `sleep` cố định; `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả lập khung chậm của runner WebGL phần mềm (`chrome-slow-frame.ts`).
 import { type ChildProcess } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import http from "node:http";
@@ -22,7 +22,7 @@ import { Client } from "colyseus.js";
 import { DEFAULT_MAP_ID, PROTOCOL_VERSION, decodeLook, encodeLook } from "@tien-gioi/shared";
 import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
-import { slowFrameMs, slowFrameSource } from "./e2e-slow-frame";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -245,15 +245,15 @@ async function main() {
       `(() => { const sc = window.__scene; window.__shownLog = []; const tick = () => { const e = sc.players.get(sc.room.sessionId); window.__shownLog.push({ ok: !!e && e.avatarShown === true && e.sprite.texture.key.startsWith("avatar-page-"), anim: e ? (e.sprite.anims.currentAnim?.key ?? "").split("|").pop() : "", tex: e ? e.sprite.texture.key : "", shown: e ? e.avatarShown : null, st: e ? e.playerAnimState : null }); window.__shownRaf = requestAnimationFrame(tick); }; tick(); return 1; })()`,
     );
     // Bấm J như người chơi (phím CDP thật) và GIỮ tới khi bộ lấy mẫu từng khung TRONG TRANG (cộng dồn, nên thấy đòn dù lệnh CDP đến muộn khi máy tải cao) thấy hàng `slash-*`, rồi thả;
-    // hết hạn mà chưa thấy thì thả và bấm lại. Không `sleep` cố định: khung chậm thì chờ lâu hơn chứ không bấm hụt / thả sớm (#2115, AGENTS.md bài học (1)-(2)).
+    // hết hạn (2,5 s) mà chưa thấy thì thả và bấm lại, tối đa 10 lần. Không `sleep` cố định: khung chậm thì chờ lâu hơn chứ không bấm hụt / thả sớm (#2115, AGENTS.md bài học (1)-(2)).
     let slashed = false;
-    for (let i = 0; i < 6 && !slashed; i++) {
+    for (let i = 0; i < 10 && !slashed; i++) {
       await key("keyDown", "j", "KeyJ", 74);
       try {
         await T.waitFor(
           `window.__shownLog.some((x) => x.anim.startsWith("slash-"))`,
           "thấy hàng slash",
-          4000,
+          2500,
         );
         slashed = true;
       } catch {

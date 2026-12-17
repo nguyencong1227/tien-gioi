@@ -170,7 +170,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       const src = readFileSync(path.resolve(__dirname, "e2e-ngoai-hinh-lop.ts"), "utf-8");
       // Bài học (#2115): mọi chờ là chờ ĐIỀU KIỆN / KHUNG; `sleep(` chỉ còn trong vòng thăm dò `until` (một chỗ). Kịch bản nhận `--slow-frame` qua mô-đun chung.
       expect(src.match(/\bsleep\(/g)?.length ?? 0).toBe(1);
-      expect(src).toContain('from "./e2e-slow-frame"');
+      expect(src).toContain('from "./chrome-slow-frame"');
       expect(src).toContain("slowFrameSource(SLOW_MS)");
     });
   });
