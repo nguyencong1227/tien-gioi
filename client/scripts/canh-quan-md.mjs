@@ -1,0 +1,257 @@
+/**
+ * Bộ dựng `scenery.json` từ danh mục chữ `docs/canh-quan/<id>.md` (L1b của #2146 / #2162, `docs/THIET_KE_CANH_DA_DANG.md` mục 12).
+ * THUẦN (không đọc / ghi đĩa; CLI ở `dung-canh-quan.mjs`): `parseCanhQuanMd` đọc các bảng Cây / Thảm thực vật / Cảnh / Lớp xa và hiệu ứng / Cụm theo
+ * khung của `docs/canh-quan/README.md`, `buildSceneryJson` ra đúng lược đồ mà `sanitizeScenery` (client/src/gfx/scenery/scenery-data.ts) đọc.
+ *
+ * Client KHÔNG chứa `sanitizeScenery` (điều kiện của A, #2164): tệp sinh được kiểm ở `dung-canh-quan.test.ts` (đúng bộ kiểm + bộ rải thật), nên ở đây
+ * CHỈ chuyển đổi, không kiểm hợp lệ sâu; chỗ nào md làm lược đồ không thể đúng (cây không chặn, vật không chặn cao >= 3...) thì báo lỗi rõ ràng.
+ *
+ * HÌNH TẠM (mục 82 / 83, chờ Dev I vẽ ở L4): mọi loại dùng MỘT khung có sẵn (`tg_tree`) và `looks` (màu nhuộm theo cột `Dáng`, độ phóng theo `Chân`) là
+ * phần thêm CHỈ của giai đoạn tạm; `sanitizeScenery` bỏ qua khoá lạ nên `looks` không làm lược đồ vỡ. Khi có hình thật thì bỏ `looks` và đổi `frames`.
+ */
+
+/** Cột bắt buộc của từng bảng (khớp `HEADERS` ở `shared/src/canh-quan-doc.test.ts`). */
+export const HEADERS = {
+  Cây: [
+    "id",
+    "Tên",
+    "Dáng",
+    "Chân",
+    "Cao",
+    "Chặn",
+    "Biến thể",
+    "Mật độ",
+    "Mọc ở",
+    "Ưu tiên",
+    "Ghi chú",
+  ],
+  "Thảm thực vật": ["id", "Tên", "Loại", "Biến thể", "Mật độ", "Mọc ở", "Ưu tiên", "Ghi chú"],
+  Cảnh: ["id", "Tên", "Loại", "Chân", "Cao", "Chặn", "Mật độ", "Mọc ở", "Ưu tiên", "Ghi chú"],
+  "Lớp xa và hiệu ứng": ["id", "Tên", "Loại", "Hạt", "Ưu tiên", "Ghi chú"],
+  Cụm: ["id", "Tên", "Gồm", "Ở đâu", "Cỡ cụm", "Ghi chú"],
+};
+
+/** Tên khung tạm trong `frames` của tệp sinh = khung cây `VISUAL_TREE_FRAME` (client/src/gfx/map-visual.ts) trong ảnh tileset đã đùn mép. */
+export const TEMP_FRAME_NAME = "tg_tree";
+export const TEMP_FRAME = { x: 217, y: 1, w: 32, h: 32, ax: 16, ay: 32 };
+
+/** Màu nhuộm tạm theo `Dáng` (vòng theo số biến thể). Khớp tinh thần `scenery-temp.ts`: dáng nào ra màu nấy, cổ thụ để trắng ngà. */
+export const DANG_TINTS = {
+  co_thu: [0xffffff, 0xd0e8c0],
+  vua: [0xd9f0b0, 0xb8d890, 0xe8e0a0],
+  non: [0xc8f0a0, 0xdcf5b8],
+  tung_bach: [0xa8c8a0, 0x90b890],
+  truc: [0xb8e8a8, 0xa0d890],
+  lieu: [0xd9f0b0, 0xc8e8a0],
+  hoa_no: [0xffc0d0, 0xffd8a0],
+  kho: [0xb09880, 0xa08870],
+  linh_moc: [0xc0a0ff, 0xa0c0ff],
+  khac: [0xe0e0e0],
+};
+
+/** Độ phóng tạm theo chân (nhân với `TILE / VISUAL_TILE`): khớp bảng tạm cũ (2x2 = 1,5; 3x3 = 2). */
+const FOOT_SCALE = { "1x1": 1, "2x1": 1.25, "1x2": 1.25, "2x2": 1.5, "3x3": 2 };
+const FOOTS = Object.keys(FOOT_SCALE);
+
+const cells = (line) =>
+  line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((c) => c.trim());
+
+/** Tách thân tệp thành {tên mục: các dòng}. Chỉ nhận mục `## <tên>` (cấp 2); mục lạ giữ nguyên để kiểm đầu mục nơi khác. */
+function sectionsOf(md) {
+  const out = new Map();
+  let cur = null;
+  for (const line of md.split("\n")) {
+    const m = /^##\s+(.+?)\s*$/.exec(line);
+    if (m) {
+      cur = m[1];
+      out.set(cur, []);
+    } else if (cur !== null) out.get(cur).push(line);
+  }
+  return out;
+}
+
+/** Đọc một bảng: trả danh sách hàng (đối tượng cột -> chữ) + lỗi. Đầu cột sai / số ô sai là lỗi (không đoán). */
+function readTable(name, lines, errors) {
+  const rows = [];
+  const tbl = lines.filter((l) => l.trim().startsWith("|"));
+  const want = HEADERS[name];
+  if (tbl.length < 2) {
+    errors.push(`${name}: thiếu bảng`);
+    return rows;
+  }
+  if (cells(tbl[0]).join("|") !== want.join("|")) {
+    errors.push(`${name}: đầu cột phải đúng "${want.join(" | ")}"`);
+    return rows;
+  }
+  for (const l of tbl.slice(2)) {
+    const c = cells(l);
+    if (c.length !== want.length) {
+      errors.push(`${name}: dòng "${c[0] ?? ""}" có ${c.length} ô, cần ${want.length}`);
+      continue;
+    }
+    rows.push(Object.fromEntries(want.map((h, i) => [h, c[i]])));
+  }
+  return rows;
+}
+
+const variantsOf = (v) => {
+  const m = /^([1-4])(: .+)?$/.exec(v);
+  return m ? Number(m[1]) : null;
+};
+
+/**
+ * Đọc md của MỘT bản đồ. Trả `{ rows, errors }`: `rows` giữ nguyên chữ từng bảng (để test / công cụ khác dùng lại), `errors` là lỗi khung
+ * (đầu cột, số ô). KHÔNG kiểm giá trị từng ô: việc đó là của `canh-quan-doc.test.ts` (md) và `sanitizeScenery` (tệp sinh).
+ */
+export function parseCanhQuanMd(md) {
+  const errors = [];
+  const secs = sectionsOf(md);
+  const rows = {};
+  for (const name of Object.keys(HEADERS)) {
+    const lines = secs.get(name);
+    if (lines === undefined) {
+      errors.push(`thiếu mục "## ${name}"`);
+      rows[name] = [];
+    } else rows[name] = readTable(name, lines, errors);
+  }
+  return { rows, errors };
+}
+
+/** `"2x2"` -> `[2, 2]`; sai thì `null`. */
+const footOf = (s) => (FOOTS.includes(s) ? s.split("x").map(Number) : null);
+
+/**
+ * Ra `scenery.json` (đối tượng) cho bản đồ `mapId` từ kết quả `parseCanhQuanMd`. Ném `Error` gom đủ lỗi (không im lặng bỏ hàng): một hàng md mà lược đồ
+ * không nhận được là LỖI của md (D / G sửa), không phải thứ để bộ dựng tự chữa.
+ */
+export function buildSceneryJson(mapId, parsed) {
+  const errors = [...parsed.errors];
+  const kinds = [];
+  const looks = {};
+  const where = (name, r) => `${name} "${r.id}"`;
+
+  for (const r of parsed.rows["Cây"]) {
+    const foot = footOf(r["Chân"]);
+    const n = variantsOf(r["Biến thể"]);
+    if (!foot || !n) {
+      errors.push(`${where("Cây", r)}: Chân / Biến thể không đọc được`);
+      continue;
+    }
+    if (r["Chặn"] !== "co") {
+      errors.push(
+        `${where("Cây", r)}: cây phải Chặn=co (cây là vật chặn; hình thuần thì ghi ở bảng Thảm thực vật)`,
+      );
+      continue;
+    }
+    kinds.push({
+      id: r.id,
+      blocks: true,
+      w: foot[0],
+      d: foot[1],
+      height: Number(r["Cao"]),
+      frames: Array(n).fill(TEMP_FRAME_NAME),
+      density: r["Mật độ"],
+      grows: r["Mọc ở"].split(",").map((s) => s.trim()),
+      priority: Number(r["Ưu tiên"]),
+    });
+    const pal = DANG_TINTS[r["Dáng"]] ?? DANG_TINTS.khac;
+    looks[r.id] = {
+      scale: FOOT_SCALE[r["Chân"]],
+      tints: Array.from({ length: n }, (_, i) => pal[i % pal.length]),
+    };
+  }
+
+  for (const r of parsed.rows["Thảm thực vật"]) {
+    const n = variantsOf(r["Biến thể"]);
+    if (!n) {
+      errors.push(`${where("Thảm thực vật", r)}: Biến thể không đọc được`);
+      continue;
+    }
+    kinds.push({
+      id: r.id,
+      blocks: false,
+      w: 1,
+      d: 1,
+      height: 1,
+      frames: Array(n).fill(TEMP_FRAME_NAME),
+      density: r["Mật độ"],
+      grows: r["Mọc ở"].split(",").map((s) => s.trim()),
+      priority: Number(r["Ưu tiên"]),
+    });
+  }
+
+  for (const r of parsed.rows["Cảnh"]) {
+    const foot = footOf(r["Chân"]);
+    if (!foot) {
+      errors.push(`${where("Cảnh", r)}: Chân không đọc được`);
+      continue;
+    }
+    const blocks = r["Chặn"] === "co";
+    const height = Number(r["Cao"]);
+    // `sanitizeScenery` cấm vật KHÔNG chặn cao >= 3 (người đi xuyên qua biến mất giữa tán): báo ở md thay vì để tệp sinh bị bỏ cả
+    if (!blocks && height >= 3) {
+      errors.push(
+        `${where("Cảnh", r)}: vật Chặn=khong cao ${height} >= 3 bị cấm (cho Chặn=co hoặc hạ Cao)`,
+      );
+      continue;
+    }
+    kinds.push({
+      id: r.id,
+      blocks,
+      w: foot[0],
+      d: foot[1],
+      height,
+      frames: [TEMP_FRAME_NAME],
+      density: r["Mật độ"],
+      grows: r["Mọc ở"].split(",").map((s) => s.trim()),
+      priority: Number(r["Ưu tiên"]),
+    });
+  }
+
+  const far = [];
+  const fx = [];
+  for (const r of parsed.rows["Lớp xa và hiệu ứng"]) {
+    if (r["Loại"] === "xa")
+      far.push({ id: r.id, frame: TEMP_FRAME_NAME, priority: Number(r["Ưu tiên"]) });
+    else if (r["Loại"] === "hieu_ung")
+      fx.push({ id: r.id, particle: r["Hạt"], priority: Number(r["Ưu tiên"]) });
+    else errors.push(`${where("Lớp xa và hiệu ứng", r)}: Loại phải xa hoặc hieu_ung`);
+  }
+
+  const clusters = [];
+  for (const r of parsed.rows["Cụm"]) {
+    const m = /^(\d+)-(\d+)$/.exec(r["Cỡ cụm"]);
+    if (!m) {
+      errors.push(`${where("Cụm", r)}: Cỡ cụm phải dạng a-b`);
+      continue;
+    }
+    clusters.push({
+      id: r.id,
+      members: r["Gồm"].split(";").map((s) => s.trim()),
+      where: r["Ở đâu"],
+      minSize: Number(m[1]),
+      maxSize: Number(m[2]),
+    });
+  }
+
+  if (errors.length > 0) throw new Error(`canh-quan ${mapId}:\n  - ${errors.join("\n  - ")}`);
+
+  return {
+    version: 1,
+    mapId,
+    frames: { [TEMP_FRAME_NAME]: TEMP_FRAME },
+    kinds,
+    clusters,
+    far,
+    fx,
+    looks,
+  };
+}
+
+/** Chuỗi tệp sinh (2 khoảng trắng, xuống dòng cuối): MỘT dạng duy nhất để test đồng bộ so từng byte. */
+export const stringifySceneryJson = (obj) => `${JSON.stringify(obj, null, 2)}\n`;
