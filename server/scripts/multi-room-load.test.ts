@@ -48,5 +48,9 @@ describe("multi-room-load (Refs #1470)", () => {
     } finally {
       (WorldRoom.prototype as any).update = origUpdate;
     }
-  }, 60_000);
+  }, 120_000); // Nâng từ 60s: ca chạy `runMultiRoomLoadTest(2)` HAI lần (thường + chèn busy-wait kiểm răng), mỗi lần
+  // dựng đầy đủ đa phòng Colyseus thật + bots + 2s tick — dưới contention full-suite npm test (CPU+RAM+I/O, load 22-28)
+  // tường trình timeout >60s (A, #2031; tái hiện trong npm test đầy, riêng lẻ ~31s). Chỉ nới giới hạn wall-clock — các
+  // assertion (kể cả mutation tickP95>=4.5) KHÔNG đổi, nên răng test giữ nguyên; timeout cao hơn KHÔNG che regression
+  // perf (tick-time được kiểm bởi mutation busy-wait). Đo: baseline 31.67s, dưới tải CPU ~20 = 38s, full-suite tải 22-28 >60s.
 });
