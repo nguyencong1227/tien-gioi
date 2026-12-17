@@ -186,6 +186,11 @@ describe("parseCanhQuanMd + buildSceneryJson: lược đồ", () => {
       /Cảnh Chân 2x2: khuôn chặn này chưa có dòng Ưu tiên 1/,
     );
     expect(() => build("lac_ha")).not.toThrow();
+    // cây Chặn=co Cao 1 vào lớp ô (không phải sprite): applyScenery đếm phủ lệch và cả bản đồ giữ cây mặc định -> báo ở md
+    const shortTree = fixtureMd("lac_ha", (s) =>
+      s.replace("| tung_bach | 1x1 | 2 | co |", "| tung_bach | 1x1 | 1 | co |"),
+    );
+    expect(() => build("lac_ha", shortTree)).toThrow(/cây Cao 1 chưa vẽ được/);
     // gom ĐỦ lỗi một lượt (không dừng ở lỗi đầu)
     const two = fixtureMd("lac_ha", (s) =>
       s.replace("| 2 | co | 2: hồng", "| 2 | khong | 2: hồng").replace("| 3-6 |", "| x |"),

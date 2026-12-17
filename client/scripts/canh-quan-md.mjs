@@ -150,6 +150,14 @@ export function buildSceneryJson(mapId, parsed) {
       );
       continue;
     }
+    // Vật chặn Cao 1 vào lớp ô `decor` chứ không phải sprite (`isObjectLayer`, scenery-place.ts), mà `applyScenery` chỉ vẽ + đếm phủ sprite: một cây Cao 1 làm số ô phủ lệch
+    // số ô `T.Tree` và CẢ bản đồ giữ cây mặc định (state "kept"; E2E `e2e:canh-quan` bắt ở `lac_ha`). Tới khi L4 (Dev I) có hình cho lớp ô thì cây phải Cao >= 2.
+    if (Number(r["Cao"]) < 2) {
+      errors.push(
+        `${where("Cây", r)}: cây Cao ${r["Cao"]} chưa vẽ được (vật chặn Cao 1 ở lớp ô, chưa có hình tới L4): ghi Cao >= 2`,
+      );
+      continue;
+    }
     kinds.push({
       id: r.id,
       blocks: true,

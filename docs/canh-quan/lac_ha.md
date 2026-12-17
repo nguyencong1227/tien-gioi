@@ -25,7 +25,7 @@
 | `lac_ha.cay.tung_van_mong` | Tùng Vân Mộng | tung_bach | 1x1 | 3 | co | 2: xanh thẫm, xanh xám | hiem | ngoai_tran | 2 | Dáng nhọn như tháp, tán xanh thẫm: mọc ở rừng ngoài trấn phía sườn Vân Mộng Sơn, báo hiệu vùng cao hơn. |
 | `lac_ha.cay.truc_ven_song` | Trúc ven sông | truc | 1x1 | 2 | co | 2: xanh tươi, vàng nhạt | vua | ven_nuoc | 2 | Bụi trúc thân mảnh, lá rủ nhẹ: chỉ ở ô chặn kề nước, hợp với bờ sông và sương sớm. |
 | `lac_ha.cay.lieu_ha_thuy` | Liễu Hà Thủy | lieu | 1x1 | 3 | co | 2: xanh nhạt, vàng non | hiem | ven_nuoc | 2 | Cành rủ dài chạm mặt nước, màu xanh nhạt hơn hòe: dấu hiệu của bến sông, ít nhưng dễ thấy. |
-| `lac_ha.cay.dao_non` | Đào non ven đường | non | 1x1 | 1 | co | 2: hồng nhạt, xanh non | vua | bo_duong | 2 | Cây thấp mới trổ vài chùm hoa, tán nhỏ chưa che khuất người đi: nằm sát đường đất như hàng cây mới trồng. |
+| `lac_ha.cay.dao_non` | Đào non ven đường | non | 1x1 | 2 | co | 2: hồng nhạt, xanh non | vua | bo_duong | 2 | Cây mới trồng, thấp hơn hòe và mới trổ vài chùm hoa, tán nhỏ chưa che khuất người đi: nằm sát đường đất như hàng cây mới trồng. |
 | `lac_ha.cay.kho_ben_da` | Gốc khô bên đá | kho | 1x1 | 2 | co | 2: nâu xám, nâu đỏ | hiem | can_da | 3 | Thân khô trụi lá, cành gãy nhọn: chỉ cạnh đá, tạo vài điểm tối hiếm trong khu rừng ấm. |
 | `lac_ha.cay.linh_moc_van_mong` | Linh mộc Vân Mộng | linh_moc | 1x1 | 3 | co | 2: tím nhạt, lam nhạt | hiem | ngoai_tran, can_da | 3 | Thân sẫm, tán lốm đốm điểm sáng tím lam nhạt như hơi thở của linh khí: chỉ vài cây sâu trong rừng ngoài trấn. |
 

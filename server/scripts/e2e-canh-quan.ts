@@ -311,7 +311,10 @@ async function main() {
     );
     const st2 = JSON.parse(String(await ev(`JSON.stringify(window.__scene.scenery)`)));
     must(st2.state === "done" && st2.covered === st2.treeCells, `lac_ha: ${JSON.stringify(st2)}`);
-    ok(`lac_ha cũng chạy: ${st2.objects} vật, phủ ${st2.treeCells} ô cây`);
+    // Lạc Hà CÓ `scenery.json` thật (sinh từ docs/canh-quan/lac_ha.md): phải rải bằng catalog của GÓI, không lùi về catalog tạm; md hỏng kiểu nào làm cả bản đồ
+    // giữ cây mặc định ("kept": vd cây Cao 1 làm số ô phủ lệch số ô cây) thì đỏ ở dòng trên, gói không tải được thì đỏ ở dòng này
+    must(st2.source === "pack", `lac_ha phải rải bằng gói thật, đang source "${st2.source}"`);
+    ok(`lac_ha cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây`);
 
     // ---------------------------------------------------------------- 6. L1b: gói có `scenery.json`
     const runPack = async (mode: typeof sceneryMode) => {
