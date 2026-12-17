@@ -279,4 +279,20 @@ describe("AvatarSystem", () => {
     second.sys.destroy();
     expect(line()).toBeUndefined();
   });
+
+  it("keep CHỈ khi controller còn giữ hàng đang hiện: người chưa từng được trả hoạt ảnh (hoặc đã bị thả) mà cảnh báo `shown` thì rơi về bản dựng sẵn, không giữ hoạt ảnh có thể đã bị gỡ (#2134)", async () => {
+    const { sys } = make();
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    await flush();
+    // cảnh tin là đang hiện (shown = true) nhưng controller không giữ hàng nào của người này: KHÔNG được `keep`
+    expect(sys.frame(user, key, "idle", "down", true, 0).step).toBe("fallback");
+    ticks(sys, 0);
+    expect(sys.frame(user, key, "idle", "down", false, 200).step).toBe("use"); // lấy hàng thật
+    expect(user.shown).toBeDefined();
+    // đổi sang hàng chưa ghép: giữ hàng cũ -> keep
+    expect(sys.frame(user, key, "walk", "right", true, 210).step).toBe("keep");
+    // chờ quá hạn: controller thả hàng cũ -> phải về bản dựng sẵn
+    expect(sys.frame(user, key, "walk", "right", true, 210 + 5000).step).toBe("fallback");
+  });
 });

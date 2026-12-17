@@ -549,3 +549,88 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
     expect(s.uploadsMaxPerTick).toBe(1); // mặc định MỘT trang mỗi khung, dù nhiều trang bẩn
   });
 });
+
+describe("AvatarController: hàng ĐANG HIỆN không bị gỡ dưới chân cảnh (#2134)", () => {
+  /** Trang 12 ô chứa đúng HAI hàng walk (6 ô mỗi hàng). */
+  const tight = () => make({ pageCells: 12, lines: 1, maxPages: 1 });
+
+  it("người đổi hướng, hàng mới chưa ghép được vì trang đầy: hàng CŨ đang hiện KHÔNG bị gỡ (hoạt ảnh + khung còn nguyên), không phải hàng ai đó nhường chỗ", () => {
+    const { ctl, anims, pages } = tight();
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull(); // a ĐANG HIỆN hàng A|walk-down
+    ctl.bind(b, "B", "walk", "down", 2);
+    ctl.tick(2); // trang đầy: A|walk-down (a) + B|walk-down (b)
+    expect(ctl.bind(a, "A", "walk", "right", 3)).toBeNull(); // hàng mới chưa có chỗ / chưa ghép: cảnh GIỮ hoạt ảnh cũ
+    ctl.tick(3 + 300); // quá ROW_RETRY_MS: xin chỗ; mã cũ đẩy A|walk-down (không ai giữ nữa) ra
+    const old = ctl.animKeyOf("A|walk-down");
+    expect(anims.has(old), "hoạt ảnh của hàng đang hiện phải còn").toBe(true);
+    expect(
+      [...pages.values()][0]!.frames.has("A|walk-down#0"),
+      "khung của hàng đang hiện phải còn",
+    ).toBe(true);
+    expect(ctl.stats().evicted).toBe(0);
+  });
+
+  it("hàng mới sẵn sàng (có chỗ): bind trả hàng mới và thả hàng cũ; sau đó hàng cũ MỚI được phép bị đẩy ra", () => {
+    const { ctl, anims } = make({ pageCells: 18, lines: 1, maxPages: 1 }); // 3 hàng
+    const a = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    expect(ctl.bind(a, "A", "walk", "down", 1)).not.toBeNull();
+    expect(ctl.bind(a, "A", "walk", "right", 2)).toBeNull();
+    ctl.tick(2);
+    const got = ctl.bind(a, "A", "walk", "right", 3);
+    expect(got).toEqual({ key: ctl.animKeyOf("A|walk-right"), flip: false });
+    expect(a.shown).toBe(a.want); // đã chuyển sang hàng mới
+    // ép hết chỗ: hai người khác xin hàng mới -> hàng walk-down của a (không ai giữ nữa) bị đẩy ra
+    const b = U();
+    const c = U();
+    ctl.bind(b, "B", "walk", "down", 4);
+    ctl.bind(c, "C", "walk", "down", 5);
+    ctl.tick(4 + 300);
+    ctl.tick(4 + 600);
+    expect(anims.has(ctl.animKeyOf("A|walk-down"))).toBe(false);
+    expect(anims.has(ctl.animKeyOf("A|walk-right"))).toBe(true); // hàng a đang hiện thì còn
+  });
+
+  it("chờ hàng mới quá `holdMs` mà vẫn chưa có: thả hàng cũ và báo (a.shown = undefined) để cảnh rơi về bản dựng sẵn; không kẹt mãi khi trang đầy toàn hàng đang hiện", () => {
+    const { ctl } = tight();
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    ctl.bind(a, "A", "walk", "down", 1);
+    ctl.bind(b, "B", "walk", "down", 2);
+    ctl.tick(2);
+    ctl.bind(b, "B", "walk", "down", 3);
+    expect(ctl.bind(a, "A", "walk", "right", 10)).toBeNull();
+    expect(a.shown).toBeDefined();
+    expect(ctl.bind(a, "A", "walk", "right", 10 + 1000)).toBeNull();
+    expect(a.shown).toBeDefined(); // chưa quá hạn
+    expect(ctl.bind(a, "A", "walk", "right", 10 + 2000)).toBeNull();
+    expect(a.shown).toBeUndefined(); // quá hạn: thả hàng cũ, cảnh phải về bản dựng sẵn
+  });
+
+  it("unbind thả CẢ hàng đang hiện lẫn hàng đang chờ (không rò tham chiếu): sau đó hai hàng đó bị đẩy ra được", () => {
+    const { ctl, anims } = tight();
+    const a = U();
+    const b = U();
+    ctl.bind(a, "A", "walk", "down", 0);
+    ctl.tick(0);
+    ctl.bind(a, "A", "walk", "down", 1);
+    ctl.bind(b, "B", "walk", "down", 2);
+    ctl.tick(2);
+    ctl.bind(a, "A", "walk", "right", 3); // hàng cũ đang hiện + hàng mới đang chờ
+    ctl.unbind(a);
+    expect(a.want).toBeUndefined();
+    expect(a.shown).toBeUndefined();
+    const c = U();
+    ctl.bind(c, "C", "walk", "down", 4);
+    ctl.tick(4 + 300);
+    expect(anims.has(ctl.animKeyOf("A|walk-down"))).toBe(false); // không ai giữ: nhường chỗ cho C
+    expect(ctl.bind(c, "C", "walk", "down", 5 + 300)).not.toBeNull();
+  });
+});
