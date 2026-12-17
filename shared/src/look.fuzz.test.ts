@@ -10,6 +10,7 @@
 // Bất biến kiểm (đủ răng để đột biến mã thật đỏ — đã xác minh bằng cách phá từng hàm):
 //  - decodeLook / displayLook / sanitizeLook / encodeLook KHÔNG BAO GIỜ ném lỗi với đầu vào bất kỳ.
 //  - decodeLook: đầu ra là Look (mọi ô LOOK_KEYS số nguyên >= 0) — KHÔNG đòi sạch tuyệt đối (hợp đồng "KHÔNG kiểm khoảng"; rác -> khởi đầu).
+//  - decodeLook: mặt/tóc ĐỌC ĐÚNG mã hệ 36 trong chuỗi (không lặng lẽ về khởi đầu): răng cho parseLook parseInt (đột biến fast-path bỏ parseInt -> ĐỎ, đã xác minh).
 //  - displayLook: đầu ra "vẽ được" — mọi ô số nguyên >= 0; ô bảng màu trong LOOK_PALETTE_MAX; mã lạ -> 0 (face/hair -> khởi đầu); mặt / tóc không bao giờ 0.
 //  - sanitizeLook: ô NGOÀI mode luôn giữ nguyên `prev`; KHÔNG sửa `prev` (kể cả prev đóng băng); mặt / tóc >= 1; đầu ra là điểm bất động (sanitize lại với prev = đầu ra → giống hệt).
 //  - sanitizeLook: prev mặt/tóc = 0 -> đầu ra LUÔN >= 1 (ba mode): răng cho sàn mặt/tóc (chỉ sàn REQUIRED_CODE_KEYS kéo về khởi đầu mới cứu được).
@@ -515,6 +516,37 @@ describe("fuzzNgoaiHinh", () => {
       check(lookEquals(decodeLook(s, g, TABLE), l), () => `hạt ${seed} it${i}: khứ hồi`);
       check(encodeLook(decodeLook(s, g, TABLE)) === s, () => `hạt ${seed} it${i}: ổn định`);
       tick("roundtrip");
+    }
+  });
+
+  // -------------------------------------------------------------------------------------------------
+  // decodeLook: mặt / tóc ĐỌC ĐÚNG mã hệ 36 trong chuỗi công khai (KHÔNG lặng lẽ trả về khởi đầu). RĂNG
+  // cho parseLook: đột biến "fast-path" thay `parseInt(p,36)` bằng `fallback[k]` khiến decodeLook trả bộ
+  // khởi đầu cho MỌI ô -> mã mặt/tóc khác khởi đầu sẽ KHÔNG về đúng giá trị -> ca này ĐỎ (đã xác minh:
+  // đột biến đó làm khối này + khối khứ hồi cùng đỏ). Khối khứ hồi cũng có răng cho cùng đột biến; khối
+  // này ghim riêng cho hai ô REQUIRED_CODE_KEYS (face/hair).
+  it.each(SEEDS)("decodeLook: mặt/tóc đọc đúng mã hệ 36: %i", (seed) => {
+    const rand = rng(seed);
+    for (let i = 0; i < PER; i++) {
+      const g = pick(rand, GENDERS);
+      const def = defaultLook(g, TABLE);
+      // mã mặt/tóc LUÔN khác khởi đầu (def + >= 1) nên dưới đột biến fallback (trả def) sẽ không khớp.
+      const faceCode = def.face + 1 + randInt(rand, 0, 4);
+      const hairCode = def.hair + 1 + randInt(rand, 0, 4);
+      const parts = LOOK_KEYS.map(() => "0");
+      parts[LOOK_KEYS.indexOf("face")] = faceCode.toString(36);
+      parts[LOOK_KEYS.indexOf("hair")] = hairCode.toString(36);
+      const s = parts.join(".");
+      const out = decodeLook(s, g, TABLE);
+      check(
+        out.face === faceCode,
+        () => `hạt ${seed} it${i}: decodeLook mặt = ${out.face}, kỳ đọc ${faceCode}`,
+      );
+      check(
+        out.hair === hairCode,
+        () => `hạt ${seed} it${i}: decodeLook tóc = ${out.hair}, kỳ đọc ${hairCode}`,
+      );
+      tick("decodeReadsFaceHair");
     }
   });
 
