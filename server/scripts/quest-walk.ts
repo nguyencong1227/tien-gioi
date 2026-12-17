@@ -731,6 +731,15 @@ export function planQuestSteps(q: QuestDef): PlannedQuest {
 }
 
 /**
+ * Bản đồ của NPC giao một nhiệm vụ (Issue #2041): `NPC_BY_ID[q.giver]?.mapId`, quy về `DEFAULT_MAP_ID` khi NPC KHÔNG khai `mapId`
+ * (NPC ở bản đồ mặc định — 17/84 nhiệm vụ ở Lạc Hà). DÙNG CHUNG cho nhánh `--map` và `listSideQuestsForMap` để hai nhánh KHÔNG lệch:
+ * trước đây `listSideQuestsForMap` thiếu `?? DEFAULT_MAP_ID` nên bỏ sót TOÀN BỘ việc phụ của bản đồ mặc định (chạy `--phu=lac_ha` ra 0).
+ */
+export function questGiverMapId(q: QuestDef): string {
+  return NPC_BY_ID[q.giver]?.mapId ?? DEFAULT_MAP_ID;
+}
+
+/**
  * Liệt kê VIỆC PHỤ của một bản đồ (Issue #2041): mọi `QuestDef` có NPC giao (`giver`) ở bản đồ `mapId` mà KHÔNG thuộc chuỗi chính
  * (không tới được từ `MAIN_QUEST_START` theo `next`). Dùng cho cờ `--phu <mapId>`: bot chơi thử mọi việc phụ của một bản đồ ngay khi
  * nội dung mới (E / D) đẩy PR, rồi báo việc nào XONG / KẸT.
@@ -752,7 +761,7 @@ export function listSideQuestsForMap(
   const quests = src.quests ?? QUESTS;
   const start = src.start ?? MAIN_QUEST_START;
   const questById = src.questById ?? QUEST_BY_ID;
-  const giverMapId = src.giverMapId ?? ((q) => NPC_BY_ID[q.giver]?.mapId);
+  const giverMapId = src.giverMapId ?? questGiverMapId;
   const prevOf = src.prevOf ?? ((id) => QUEST_PREV[id]);
 
   // 1. Tập id của chuỗi chính: đi từ `start` theo `next` (giống logic `--chain`).
@@ -2402,11 +2411,8 @@ export function questsForWalk(options: {
     return chainIds.map((id) => QUEST_BY_ID[id]!).filter(Boolean);
   }
   if (options.mapId) {
-    return QUESTS.filter((q) => {
-      const giver = NPC_BY_ID[q.giver];
-      const mId = giver?.mapId ?? DEFAULT_MAP_ID;
-      return mId === options.mapId;
-    });
+    // Cùng luật với listSideQuestsForMap (qua questGiverMapId) để NPC ở bản đồ mặc định KHÔNG bị lệch.
+    return QUESTS.filter((q) => questGiverMapId(q) === options.mapId);
   }
   if (options.phu) {
     // --phu <mapId>: chỉ việc phụ có giver ở bản đồ đó; --phu all: việc phụ của mọi bản đồ (xếp theo listSideQuestsForMap)
@@ -2591,6 +2597,13 @@ if (isDirectCli) {
   if (phuArg !== undefined && phuArg !== "all" && !MAP_ORDER.includes(phuArg as any)) {
     console.error(
       `Lỗi: Tham số --phu phải là 'all' hoặc id bản đồ hợp lệ (nhận '${phuArg}'). Bản đồ hợp lệ: ${MAP_ORDER.join(", ")}.`,
+    );
+    process.exit(2);
+  }
+  // --map và --phu đều chọn tập nhiệm vụ theo bản đồ nhưng lệch luật (phu = việc PHỤ, map = TẤT CẢ); cùng lúc thì một bên bị bỏ im. Từ chối rõ.
+  if (mapArg !== undefined && phuArg !== undefined) {
+    console.error(
+      `Lỗi: --map và --phu không dùng chung (một bên sẽ bị bỏ qua). Chọn MỘT trong hai.`,
     );
     process.exit(2);
   }

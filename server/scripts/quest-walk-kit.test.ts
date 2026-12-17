@@ -48,6 +48,7 @@ import {
   getPatrolPoints,
   isFleeThreat,
   listSideQuestsForMap,
+  questGiverMapId,
   MAP_ORDER,
   pickKitCast,
   questsForWalk,
@@ -1286,14 +1287,48 @@ function mkSideQuest(
 }
 
 describe("quest-walk: listSideQuestsForMap (việc phụ theo bản đồ, #2041)", () => {
-  it("dữ liệu thật: mọi việc phụ trả về đều có giver ở bản đồ đích và KHÔNG thuộc chuỗi chính (nhiều bản đồ)", () => {
+  it("dữ liệu thật: mọi việc phụ trả về đều có giver ở bản đồ đích (hiệu lực) và KHÔNG thuộc chuỗi chính (nhiều bản đồ)", () => {
     const chain = mainChainIdSet();
     for (const mapId of ["lac_ha", "hac_phong", "am_suong", "lang_hoang", "uy_van"]) {
       const out = listSideQuestsForMap(mapId);
       for (const q of out) {
-        expect(NPC_BY_ID[q.giver]?.mapId, `${mapId}: ${q.id}`).toBe(mapId);
+        // Dùng questGiverMapId (có ?? DEFAULT_MAP_ID): NPC ở bản đồ mặc định KHÔNG khai mapId nên phải quy về DEFAULT_MAP_ID.
+        expect(questGiverMapId(q), `${mapId}: ${q.id}`).toBe(mapId);
         expect(chain.has(q.id), `${mapId}: ${q.id} lọt chuỗi chính`).toBe(false);
       }
+    }
+  });
+
+  it("dữ liệu thật: --phu=lac_ha KHÔNG bỏ sót — bản đồ mặc định trả việc phụ (NPC không khai mapId, trước đây ra 0)", () => {
+    const lacHa = listSideQuestsForMap("lac_ha");
+    expect(lacHa.length, "lac_ha phải có việc phụ (NPC mặc định không khai mapId)").toBeGreaterThan(
+      0,
+    );
+    expect(
+      lacHa.some((q) => q.id === "lac_ha_tru_ho"),
+      "phải chứa lac_ha_tru_ho",
+    ).toBe(true);
+  });
+
+  it("dữ liệu thật: mọi bản đồ — chuỗi chính ∪ việc phụ = đúng tập nhiệm vụ có giver, mỗi nhiệm vụ MỘT lần (KHÔNG bỏ sót/trùng)", () => {
+    // Bất biến phủ: với mọi bản đồ trong MAP_ORDER, hợp của việc phụ phải khít với mọi nhiệm vụ KHÔNG thuộc chuỗi chính.
+    // Đây là ca bắt được loại lỗi "bản đồ mặc định không khai mapId" cho MỌI bản đồ sau này (không chỉ lac_ha hôm nay).
+    const main = mainChainIdSet();
+    const sideUnion = new Set<string>();
+    let sideTotal = 0;
+    for (const mId of MAP_ORDER) {
+      const side = listSideQuestsForMap(mId);
+      sideTotal += side.length;
+      for (const q of side) sideUnion.add(q.id);
+    }
+    // Không trùng giữa các bản đồ: tổng độ dài = kích thước hợp.
+    expect(sideTotal, "việc phụ phải KHÔNG trùng giữa các bản đồ").toBe(sideUnion.size);
+    // Không bỏ sót / không trùng lặp chính-phụ: mỗi nhiệm vụ thuộc CHÍNH HOẶC PHỤ đúng một lần (XOR).
+    for (const q of QUESTS) {
+      expect(
+        main.has(q.id) !== sideUnion.has(q.id),
+        `${q.id}: phải thuộc CHÍNH hoặc PHỤ đúng một lần (không thiếu, không trùng)`,
+      ).toBe(true);
     }
   });
 
@@ -1435,6 +1470,20 @@ describe("quest-walk: questsForWalk — chọn nhiệm vụ theo cờ --quest/--
     expect(new Set(got)).toEqual(expected);
     const main = mainChainIdSet();
     for (const id of got) expect(main.has(id)).toBe(false); // không có việc chính
+  });
+
+  it("dữ liệu thật: --phu all dài bằng tổng việc phụ (tính từ dữ liệu, KHÔNG viết cứng — bắt được bỏ sót bản đồ mặc định)", () => {
+    const phu = questsForWalk({ phu: "all" });
+    const got = phu.map((q) => q.id);
+    expect(new Set(got).size, "--phu all KHÔNG trùng").toBe(got.length);
+    // ĐỘC LẬP với listSideQuestsForMap: việc phụ = MỌI nhiệm vụ KHÔNG thuộc chuỗi chính.
+    // Dưới lỗi (thiếu ?? DEFAULT_MAP_ID) phu all = 36, tập độc lập = 43 -> ĐỎ.
+    const main = mainChainIdSet();
+    const sideIds = new Set(QUESTS.filter((q) => !main.has(q.id)).map((q) => q.id));
+    expect(new Set(got), "--phu all phải khít mọi nhiệm vụ không thuộc chuỗi chính").toEqual(
+      sideIds,
+    );
+    expect(got.length).toBe(sideIds.size);
   });
 });
 
