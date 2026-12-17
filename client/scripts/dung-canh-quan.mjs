@@ -36,7 +36,7 @@ export function sceneryJsonFor(id, docsDir = DEFAULT_DOCS_DIR) {
 }
 
 /**
- * Chạy một lượt. Trả `{ written, same, skipped, drift }` (mảng id). `check` = không ghi, `drift` = id lệch hoặc thiếu tệp.
+ * Chạy một lượt. Trả `{ written, same, skipped, missing, drift }` (mảng id). `check` = không ghi: `drift` = tệp có mà LỆCH md (đỏ); `missing` = có md mà chưa sinh tệp (KHÔNG đỏ: PR của D / G chỉ có md, B sinh sau).
  */
 export function run({
   docsDir = DEFAULT_DOCS_DIR,
@@ -44,7 +44,7 @@ export function run({
   check = false,
   only,
 } = {}) {
-  const out = { written: [], same: [], skipped: [], drift: [] };
+  const out = { written: [], same: [], skipped: [], missing: [], drift: [] };
   for (const id of listCanhQuanIds(docsDir)) {
     if (only && id !== only) continue;
     const dir = path.join(packsDir, `map-${id}`);
@@ -56,6 +56,7 @@ export function run({
     const file = path.join(dir, "scenery.json");
     const have = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
     if (have === want) out.same.push(id);
+    else if (check && have === null) out.missing.push(id);
     else if (check) out.drift.push(id);
     else {
       fs.writeFileSync(file, want);
@@ -75,7 +76,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     const r = run({ check, only });
     console.log(
-      `canh-quan: ghi ${r.written.length}, giữ nguyên ${r.same.length}, bỏ qua (chưa có gói) ${r.skipped.length}${
+      `canh-quan: ghi ${r.written.length}, giữ nguyên ${r.same.length}, bỏ qua (chưa có gói) ${r.skipped.length}, chưa sinh ${r.missing.length}${
         r.drift.length ? `, LỆCH ${r.drift.join(", ")}` : ""
       }`,
     );

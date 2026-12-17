@@ -244,7 +244,7 @@ describe("CLI `run`: ghi / giữ nguyên / lệch / bỏ qua", () => {
   it("ghi tệp + manifest, chạy lại thì giữ nguyên; --check đỏ khi md đổi mà tệp chưa sinh lại", () => {
     const d = dirs(["lac_ha"], ["lac_ha"]);
     const r1 = run(d);
-    expect(r1).toEqual({ written: ["lac_ha"], same: [], skipped: [], drift: [] });
+    expect(r1).toEqual({ written: ["lac_ha"], same: [], skipped: [], missing: [], drift: [] });
     const file = path.join(d.packsDir, "map-lac_ha", "scenery.json");
     expect(fs.readFileSync(file, "utf8")).toBe(sceneryJsonFor("lac_ha", d.docsDir));
     const man = JSON.parse(fs.readFileSync(path.join(d.packsDir, "manifest.json"), "utf8"));
@@ -252,7 +252,7 @@ describe("CLI `run`: ghi / giữ nguyên / lệch / bỏ qua", () => {
       .find((p: { id: string }) => p.id === "map:lac_ha")
       .files.map((f: { path: string }) => f.path);
     expect(files).toContain("map-lac_ha/scenery.json");
-    expect(run(d)).toEqual({ written: [], same: ["lac_ha"], skipped: [], drift: [] });
+    expect(run(d)).toEqual({ written: [], same: ["lac_ha"], skipped: [], missing: [], drift: [] });
     expect(run({ ...d, check: true }).drift).toEqual([]);
     // md đổi (thêm một biến thể) mà chưa sinh lại: --check báo lệch và KHÔNG ghi
     fs.writeFileSync(
@@ -268,9 +268,22 @@ describe("CLI `run`: ghi / giữ nguyên / lệch / bỏ qua", () => {
     expect(run({ ...d, check: true }).drift).toEqual(["lac_ha"]);
   });
 
+  it("--check: có md mà CHƯA sinh tệp thì báo `missing`, KHÔNG phải `drift` (PR của D / G chỉ có md không được đỏ)", () => {
+    const d = dirs(["lac_ha"], ["lac_ha"]);
+    const r = run({ ...d, check: true });
+    expect(r).toEqual({ written: [], same: [], skipped: [], missing: ["lac_ha"], drift: [] });
+    expect(fs.existsSync(path.join(d.packsDir, "map-lac_ha", "scenery.json"))).toBe(false);
+  });
+
   it("md chưa có thư mục gói (vd bí cảnh) thì BỎ QUA có báo; --only chỉ làm một bản đồ", () => {
     const d = dirs(["lac_ha", "han_van"], ["lac_ha"]);
-    expect(run(d)).toEqual({ written: ["lac_ha"], same: [], skipped: ["han_van"], drift: [] });
+    expect(run(d)).toEqual({
+      written: ["lac_ha"],
+      same: [],
+      skipped: ["han_van"],
+      missing: [],
+      drift: [],
+    });
     const d2 = dirs(["lac_ha", "han_van"], ["lac_ha", "han_van"]);
     expect(run({ ...d2, only: "han_van" }).written).toEqual(["han_van"]);
     expect(fs.existsSync(path.join(d2.packsDir, "map-lac_ha", "scenery.json"))).toBe(false);
