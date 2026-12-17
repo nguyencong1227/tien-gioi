@@ -124,7 +124,9 @@ describe("avatar-driver: bot đi lại / chém / ra vào (đo ngoại hình theo
       expect(p.ents.get(id)!.slashUntil).toBe(p.now() + AVATAR_DRIVER_PLAN.slashMs);
     }
     expect(slashed.length).toBeLessThan(10);
-    p.driver.stop();
+    // báo cáo đếm đúng các cú chém đã đặt (leak:test / perf:mobile đỏ nếu bộ điều khiển không tạo tải)
+    const report = JSON.parse(p.driver.stop() as string);
+    expect(report.slashes).toBeGreaterThanOrEqual(slashed.length);
   });
 
   it("RA / VÀO: bot rời danh sách `churnAwayMs` rồi quay lại cùng đối tượng cũ; `stop` trả hết bot còn ở ngoài về danh sách", () => {
