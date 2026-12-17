@@ -360,6 +360,31 @@ export const DAO_HO_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Đan lấp khe Trúc Cơ (đợt 1 Lò Đan, #2026): bốn đan hồi máu / linh lực ở mức GIỮA đan cấp 1 (40/50%) và cấp 2 (70%),
+// luyện ở Lò đan (`lao_dan`). Nguyên liệu là đồ quái rơi ĐÃ CÓ ở vùng Trúc Cơ (vay_mang / da_ho); phí `coin` là chỗ xả
+// Linh thạch, luôn cao hơn NỬA giá bán thành phẩm (`sellPrice`/2) để luyện rồi bán KHÔNG lời (chống sinh tiền).
+// Nguồn: nhóm đan hồi của Vạn Kiếp Tu Tiên, đổi số cho cân bằng (docs/NGUON_NOI_DUNG.md mục 3).
+export const TRUC_CO_HEAL_RECIPES: RecipeDef[] = [
+  ld("luyen_hoan_hon_dan", "hoan_hon_dan", 150, [
+    ["vay_mang", 2],
+    ["da_ho", 4],
+  ]),
+  ld("luyen_tai_tao_dan", "tai_tao_dan", 200, [
+    ["vay_mang", 3],
+    ["da_ho", 5],
+  ]),
+  ld("luyen_tu_linh_dan", "tu_linh_dan", 150, [
+    ["vay_mang", 2],
+    ["da_ho", 3],
+  ]),
+  // Đầu ra `nap_linh_dan` (Nạp Linh Đan): nguồn Vạn Kiếp `ngung_nguyen_dan` (Ngưng Nguyên) đổi tên hiển thị để nhãn ô
+  // nhanh `quickLabel` vừa ô 48 px (xem ghi chú trong items.ts).
+  ld("luyen_nap_linh_dan", "nap_linh_dan", 200, [
+    ["vay_mang", 3],
+    ["da_ho", 4],
+  ]),
+];
+
 // Phù (nghề nhỏ lát 2, #514/#817): chế ở Bàn phù (`lao_phu`, trạm talisman) ở Lạc Hà. Phù tăng sát thương chiêu cùng hệ
 // (`amp_<hệ>`) hoặc giảm hồi chiêu (`cdr_phu`) trong 60 giây. Nguyên liệu là đồ quái rơi ĐÃ CÓ theo bậc phù (LK -> quái Lạc Hà,
 // TC -> quái Lạc Hà / Hắc Phong, KD -> Âm Sương, NA -> Hàn Vân); phí Linh thạch là chỗ xả tiền. Tên phù theo nguồn (Vạn Kiếp Tu
@@ -449,6 +474,7 @@ export const RECIPES: RecipeDef[] = [
     ["da_ho", 4],
   ]),
   ...DAO_HO_RECIPES,
+  ...TRUC_CO_HEAL_RECIPES,
   ...KIM_DAN_RECIPES,
   ...OWNER_GEAR_RECIPES,
   ...NGUYEN_ANH_RECIPES,
