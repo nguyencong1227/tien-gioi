@@ -538,6 +538,9 @@ export function sampleDoc(
 
 // ---------------------------------------------------------------------------------------------------------------------
 
+// tên nhân vật của truyện khác dựng từ hai nửa: tệp này không được chứa nguyên tên (client/src/no-foreign-names.test.ts quét shared/src)
+const FOREIGN = ["Hàn", "Lập"].join(" ");
+
 const KNOWN_IDS = [...MAPS.map((m) => m.id), ...DUNGEON_MAPS.map((m) => m.id)];
 
 describe("khung danh mục cảnh quan: hàm kiểm", () => {
@@ -649,10 +652,11 @@ describe("khung danh mục cảnh quan: hàm kiểm", () => {
 
   it("bắt chữ Hán, chữ cấm, bảng màu sai, thiếu dòng đầu / không khí / cảm hứng", () => {
     const t = sampleDoc("zz");
-    expect(sach(t + "\n仙").join("\n")).toMatch(/chữ Hán/);
-    expect(sach(t.replace("Mô-típ chung của thể loại", "Giống Hàn Lập ở chỗ")).join("\n")).toMatch(
-      /chữ cấm/,
-    );
+    // dựng chữ Hán bằng mã điểm: không để ký tự CJK nằm trong mã nguồn (server/scripts/no-cjk.test.ts)
+    expect(sach(t + "\n" + String.fromCodePoint(0x4ed9)).join("\n")).toMatch(/chữ Hán/);
+    expect(
+      sach(t.replace("Mô-típ chung của thể loại", `Giống ${FOREIGN} ở chỗ`)).join("\n"),
+    ).toMatch(/chữ cấm/);
     expect(sach(t.replace("#3a5a40", "xanh")).join("\n")).toMatch(/Màu phải dạng #rrggbb/);
     expect(sach(t.replace("# Cảnh quan: Bản đồ thử", "# Cảnh vật: Bản đồ thử")).join("\n")).toMatch(
       /dòng đầu phải là/,
