@@ -125,8 +125,22 @@ export function placeScenery(
   tier: Tier,
   npcs: readonly SceneryNpc[],
 ): ScenerySet {
+  const g = placeSceneryGen(map, catalog, tier, npcs);
+  for (;;) {
+    const r = g.next();
+    if (r.done) return r.value;
+  }
+}
+
+/** `placeScenery` dạng generator (mỗi `yield` là một lát việc): `SceneryJob` (`scenery-job.ts`) chạy nó theo ngân sách thời gian mỗi khung. */
+export function* placeSceneryGen(
+  map: SceneryMap,
+  catalog: SceneryCatalog,
+  tier: Tier,
+  npcs: readonly SceneryNpc[],
+): Generator<void, ScenerySet, void> {
   const maxPri = TIER_MAX_PRIORITY[tier];
-  const all = placeAll(map, catalog, npcs, maxPri);
+  const all = yield* placeAllGen(map, catalog, npcs, maxPri);
   const factor = TIER_NONBLOCK_FACTOR[tier];
   const s = (map.def.seed ^ hashId(map.def.id)) | 0;
   // loại ưu tiên 1 của mỗi (nhóm, chặn, w, d): khung thay thế ở bậc thấp
@@ -180,13 +194,16 @@ interface Raw {
   flip: boolean;
 }
 
-/** Rải bằng CATALOG ĐẦY ĐỦ (chưa theo bậc). */
-function placeAll(
+/**
+ * Rải bằng CATALOG ĐẦY ĐỦ (chưa theo bậc), dạng GENERATOR: `yield` sau mỗi hàng của mỗi lượt (và mỗi điểm gieo cụm) để `SceneryJob` chia việc theo LÁT (~17-25 ms ở 1x, ~70-100 ms ở 4x: không dựng trong một khung).
+ * Kết quả KHÔNG phụ thuộc chỗ ngắt (cùng mã, cùng thứ tự): `placeScenery` chỉ chạy hết generator.
+ */
+function* placeAllGen(
   map: SceneryMap,
   catalog: SceneryCatalog,
   npcs: readonly SceneryNpc[],
   maxPri: Priority,
-): Raw[] {
+): Generator<void, Raw[], void> {
   const { w, h } = map.def;
   const tiles = map.tiles;
   const s = (map.def.seed ^ hashId(map.def.id)) | 0;
@@ -299,7 +316,8 @@ function placeAll(
   };
 
   // ------------------------------------------------------------------ 1. vật chặn
-  for (let y = 0; y < h; y++)
+  for (let y = 0; y < h; y++) {
+    yield;
     for (let x = 0; x < w; x++) {
       const idx = y * w + x;
       if (claimed[idx]) continue;
@@ -391,10 +409,12 @@ function placeAll(
       }
       emit(cands[chosen]!, x, y, chosenVariant);
     }
+  }
 
   // ------------------------------------------------------------------ 2. thảm thực vật
   if (thamKinds.length > 0)
-    for (let y = 0; y < h; y++)
+    for (let y = 0; y < h; y++) {
+      yield;
       for (let x = 0; x < w; x++) {
         const idx = y * w + x;
         if (claimed[idx] || zones[idx]! & ZONE_CLEAR) continue;
@@ -427,10 +447,12 @@ function placeAll(
           }
         }
       }
+    }
 
   // ------------------------------------------------------------------ 3. cảnh không chặn
   if (sceneKinds.length > 0)
-    for (let y = 0; y < h; y++)
+    for (let y = 0; y < h; y++) {
+      yield;
       for (let x = 0; x < w; x++)
         for (const k of sceneKinds) {
           if (claimed[y * w + x]) break;
@@ -439,9 +461,11 @@ function placeAll(
           emit(k, x, y, variantOf(k, x, y));
           break;
         }
+    }
 
   // ------------------------------------------------------------------ 4. cụm
   for (const sd of seeds) {
+    yield;
     if (sd.floorMembers.length === 0) continue;
     for (let dy = -sd.r; dy <= sd.r; dy++)
       for (let dx = -sd.r; dx <= sd.r; dx++) {

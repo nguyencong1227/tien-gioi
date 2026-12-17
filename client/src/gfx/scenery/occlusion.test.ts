@@ -283,7 +283,7 @@ describe("nối dây ở WorldScene (D8: người chơi của mình + mục tiê
       src.indexOf("  private buildTiledVisual(): boolean {"),
       src.indexOf("  private buildOccluders()"),
     );
-    expect(tiled).toMatch(/this\.buildOccluders\(\);\s*return true;/);
+    expect(tiled).toMatch(/this\.buildOccluders\(\);\s*(this\.startScenery\(\);\s*)?return true;/);
     expect(body("destroyTiledVisual")).toMatch(/this\.occ = undefined/);
     expect(src).toMatch(/this\.occ\?\.fader\.reapply\(\)/);
   });

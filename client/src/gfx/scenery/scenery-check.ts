@@ -38,7 +38,16 @@ export function sceneryViolations(
   catalog: SceneryCatalog,
   tier: Tier,
   npcs: readonly SceneryNpc[],
+  /**
+   * `groups` = nhóm vật chặn mà catalog này CÓ PHẠM VI phủ (mặc định cả `cay` và `canh`). Catalog tạm của L2 chỉ có cây (chưa có hình đá): đưa `["cay"]` thì ô `T.Rock` không bị đòi khuôn / khuôn mặc định
+   * (đá giữ hình mặc định cũ); ô `T.Tree` vẫn phải phủ đúng một lần.
+   */
+  opts: { groups?: readonly ("cay" | "canh")[] } = {},
 ): string[] {
+  const covers = {
+    cay: (opts.groups ?? ["cay", "canh"]).includes("cay"),
+    canh: (opts.groups ?? ["cay", "canh"]).includes("canh"),
+  };
   const bad: string[] = [];
   const push = (m: string): void => {
     if (bad.length < MAX_REPORTS) bad.push(m);
@@ -52,6 +61,27 @@ export function sceneryViolations(
   const sigGrid = new Int32Array(w * h); // chữ ký của vật chặn 1x1 (để đếm chuỗi lặp)
   const all: PlacedScenery[] = [...set.objects, ...set.floor];
   const maxPri = TIER_MAX_PRIORITY[tier];
+
+  // V5: catalog đóng (mỗi khuôn có loại ưu tiên 1; có khuôn 1x1 mặc định cho từng loại ô chặn có trong bản đồ)
+  const shapes = new Map<string, boolean>();
+  for (const k of catalog.kinds) {
+    if (!k.blocks) continue; // vật không chặn chỉ bị BỎ ở bậc thấp, không cần khung thay
+    const key = `${k.group}|${k.blocks ? 1 : 0}|${k.w}x${k.d}`;
+    shapes.set(key, (shapes.get(key) ?? false) || k.priority === 1);
+  }
+  for (const [key, has] of shapes)
+    if (!has)
+      push(`V5 catalog: khuôn ${key} không có loại ưu tiên 1 (bậc Thấp không có khung thay)`);
+  const hasTree = tiles.includes(T.Tree);
+  const hasRock = tiles.includes(T.Rock);
+  const default1x1 = (g: string): boolean =>
+    catalog.kinds.some(
+      (k) => k.group === g && k.blocks && k.w === 1 && k.d === 1 && k.priority === 1,
+    );
+  if (hasTree && covers.cay && !default1x1("cay"))
+    push("V5 catalog: thiếu cây 1x1 ưu tiên 1 cho ô T.Tree");
+  if (hasRock && covers.canh && !default1x1("canh"))
+    push("V5 catalog: thiếu cảnh chặn 1x1 ưu tiên 1 cho ô T.Rock");
 
   for (const p of all) {
     const k = p.kind;
@@ -107,7 +137,7 @@ export function sceneryViolations(
     const t = tiles[i]!;
     const x = i % w;
     const y = (i - x) / w;
-    if ((t === T.Tree || t === T.Rock) && blockCover[i] !== 1)
+    if (((t === T.Tree && covers.cay) || (t === T.Rock && covers.canh)) && blockCover[i] !== 1)
       push(
         blockCover[i] === 0
           ? `V2 ô chặn (${x},${y}) không có khuôn nào phủ (tường tàng hình)`
@@ -115,26 +145,6 @@ export function sceneryViolations(
       );
     if (cover[i]! > 1) push(`V4 ô (${x},${y}) bị ${cover[i]} khuôn chồng lên nhau`);
   }
-
-  // V5: catalog đóng (mỗi khuôn có loại ưu tiên 1; có khuôn 1x1 mặc định cho từng loại ô chặn có trong bản đồ)
-  const shapes = new Map<string, boolean>();
-  for (const k of catalog.kinds) {
-    if (!k.blocks) continue; // vật không chặn chỉ bị BỎ ở bậc thấp, không cần khung thay
-    const key = `${k.group}|${k.blocks ? 1 : 0}|${k.w}x${k.d}`;
-    shapes.set(key, (shapes.get(key) ?? false) || k.priority === 1);
-  }
-  for (const [key, has] of shapes)
-    if (!has)
-      push(`V5 catalog: khuôn ${key} không có loại ưu tiên 1 (bậc Thấp không có khung thay)`);
-  const hasTree = tiles.includes(T.Tree);
-  const hasRock = tiles.includes(T.Rock);
-  const default1x1 = (g: string): boolean =>
-    catalog.kinds.some(
-      (k) => k.group === g && k.blocks && k.w === 1 && k.d === 1 && k.priority === 1,
-    );
-  if (hasTree && !default1x1("cay")) push("V5 catalog: thiếu cây 1x1 ưu tiên 1 cho ô T.Tree");
-  if (hasRock && !default1x1("canh"))
-    push("V5 catalog: thiếu cảnh chặn 1x1 ưu tiên 1 cho ô T.Rock");
 
   // V6: chuỗi vật chặn 1x1 giống hệt liền nhau <= MAX_RUN theo mỗi trục (chỉ đòi khi bậc này có >= 3 chữ ký khác nhau để chọn)
   // Độ đa dạng TÍNH RIÊNG từng nhóm (cây / đá): với chỉ hai chữ ký không thể tránh đồng thời chuỗi ngang và chuỗi dọc, nên nhóm có < 3 chữ ký không bị đòi.
