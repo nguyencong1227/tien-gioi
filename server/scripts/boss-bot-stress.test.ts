@@ -605,24 +605,36 @@ describe("Kịch bản thử tải Bot né vùng cảnh báo trùm (M42 T7, Issu
     );
 
     const warnZone = botEvade.warns[0];
-    const expiresAt = warnZone.expiresAt;
+    const expiresAt = warnZone.expiresAt; // ≈ thời điểm đòn đáp (hitAt) trên server
     const t0 = warnZone.warnAt ?? expiresAt - 1000;
 
-    // Trong 1000 ms báo trước: bot né gửi input di chuyển thật lên server Colyseus
-    // Bot chờ phản xạ reflexMs = 400ms rồi di chuyển thoát hiểm sang hai bên cạnh nón
-    let inputSeq = 1;
-    for (let tick = 0; tick < 22; tick++) {
-      const curT = t0 + tick * 50;
-      updateBotWarns(botEvade, curT, true);
-      const vec = computeEvadeVector(botEvade.predX, botEvade.predY, botEvade.warns, curT);
-      if (vec) {
-        inputSeq++;
-        r1.send("input", { seq: inputSeq, dx: vec.dx, dy: vec.dy });
-        botEvade.predX += vec.dx * 150 * 0.05;
-        botEvade.predY += vec.dy * 150 * 0.05;
-      }
-      await sleep(50);
-    }
+    // Né theo THỜI GIAN THẬT + xác nhận bằng VỊ TRÍ SERVER (F, #2031 ca9 — hardening flake CI).
+    // Trước đây vòng né chạy theo fake-time (t0 + tick*50) + số tick cố định, dùng VỊ TRÍ DỰ ĐOÁN
+    // (botEvade.predX/predY) để tính hướng né: dưới tải, (a) wall-clock bị kéo khiến bot "phản xạ"
+    // muộn theo thời gian thật (lãng phí cửa sổ báo trước), (b) dự đoán lệch vị trí THẬT trên server
+    // (nơi đòn đáp kiểm tra) vì input né đến server trễ hơn tick đòn đáp → server vẫn thấy bot ở
+    // vị trí cũ, dính đòn ("expected 720 to be 1000"). Giờ né theo performance.now(), gửi input
+    // dày đặc dựa trên vị trí THẬT của server (pEvade.x/y) và dừng khi server xác nhận bot đã ra
+    // khỏi nón, trước hitAt một biên an toàn để input cuối kịp server xử lý.
+    const EVADE_SAFETY_MS = 150; // dừng né trước hitAt để input cuối kịp xử lý
+    let evadeSeq = 1;
+    await waitFor(
+      () => {
+        const nowReal = performance.now();
+        if (nowReal >= expiresAt - EVADE_SAFETY_MS) return true; // hết cửa sổ an toàn
+        updateBotWarns(botEvade, nowReal, true);
+        // Né dựa trên VỊ TRÍ SERVER thật (nơi đòn đáp kiểm tra), không phải vị trí dự đoán
+        const vec = computeEvadeVector(pEvade.x, pEvade.y, botEvade.warns, nowReal);
+        if (vec) {
+          evadeSeq++;
+          r1.send("input", { seq: evadeSeq, dx: vec.dx, dy: vec.dy });
+        }
+        // Đã ra khỏi nón trên server chưa? (đủ để dừng — đòn đáp sẽ không trúng)
+        return !isPointInWarnZone(pEvade.x, pEvade.y, warnZone, 0);
+      },
+      Math.max(500, expiresAt - t0 - EVADE_SAFETY_MS),
+      "bot né ra khỏi nón trên server trước đòn đáp",
+    );
 
     // Đợi đòn đáp xuống và server Colyseus thật giải quyết sát thương
     await waitFor(
@@ -634,7 +646,10 @@ describe("Kịch bản thử tải Bot né vùng cảnh báo trùm (M42 T7, Issu
     // Bot đứng yên: mất HP thật trên máy chủ Colyseus (pStand.hp < initialHpStand)
     expect(pStand.hp).toBeLessThan(initialHpStand);
 
-    // Bot né: đã gửi input và máy chủ Colyseus đã cập nhật vị trí thoát khỏi vùng trúng -> HP giữ nguyên 100%!
+    // Bot né: né dựa trên VỊ TRÍ SERVER thật (pEvade.x/y — nơi đòn đáp kiểm tra sát thương), đã được xác nhận ra khỏi nón
+    // TRƯỚC đòn đáp (với biên EVADE_SAFETY_MS) -> vị trí server ngoài nón lúc đòn đáp -> HP giữ nguyên 100%.
+    // (Cứng hơn bản cũ: bản cũ né theo vị trí DỰ ĐOÁN predX/predY, dưới tải input né đến server trễ hơn tick đòn đáp
+    // -> server vẫn thấy bot ở vị trí cũ, dính đòn "expected 720 to be 1000" — #2031 ca9.)
     expect(pEvade.hp).toBe(initialHpEvade);
   });
 
