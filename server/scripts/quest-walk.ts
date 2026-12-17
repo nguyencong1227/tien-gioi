@@ -1601,11 +1601,22 @@ export async function walkSingleQuest(
             if (t?.mapId) nextMapReceived = t.mapId;
           });
 
-          room!.send("travel", { portalId: portal.id });
+          // `moveTo` đã đưa bot vào tầm cổng, nhưng dưới tải nặng server tick chậm có thể chưa hội tụ vị
+          // trí khi gửi travel -> bị từ chối "phải đứng gần cổng". Bot ĐÃ ở cổng nên đợi một lát rồi gửi
+          // lại (không lo hồi chiêu: planTravel chỉ ghi travelAt khi đi qua THÀNH CÔNG, từ chối thì không).
+          const sendTravel = () => {
+            lastToast = "";
+            room!.send("travel", { portalId: portal.id });
+          };
+          sendTravel();
 
           const travelWait = Date.now();
-          while (!nextMapReceived && Date.now() - travelWait < 5000) {
+          while (!nextMapReceived && Date.now() - travelWait < 8000) {
             checkAbort();
+            if (lastToast.includes("Phải đứng gần cổng") && Date.now() - travelWait > 250) {
+              await new Promise((res) => setTimeout(res, 200));
+              sendTravel();
+            }
             await new Promise((res) => setTimeout(res, 60));
           }
 
