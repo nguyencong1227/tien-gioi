@@ -210,6 +210,15 @@ describe("salon-model: làm sạch bản nháp = luật của shared", () => {
     }
   });
 
+  it("hiện có chứa RÁC ở ô ngoài Thợ Tóc (hồ sơ hỏng): vẫn không tính là 'đã đổi' ô đó (chỉ xét ô Thợ Tóc)", () => {
+    const dirty = { ...base(), outfit: 1.5, dyeA: -3, hat: 1e9 } as Look; // sanitizeLook làm sạch cả `prev`, nên bản sạch khác bản rác ở các ô này
+    expect(salonChangedKeys(dirty, dirty, "nam", NONE, TABLE)).toEqual([]);
+    expect(salonQuote(dirty, dirty, { free: true, fee: 200 }, 0, "nam", NONE, TABLE).block).toBe(
+      "unchanged",
+    );
+    expect(salonChangedKeys(dirty, { ...dirty, hair: 2 }, "nam", NONE, TABLE)).toEqual(["hair"]);
+  });
+
   it("salonChangedKeys: chỉ ô Thợ Tóc khác hiện có SAU khi làm sạch", () => {
     const cur = base();
     expect(salonChangedKeys(cur, cur, "nam", NONE, TABLE)).toEqual([]);
