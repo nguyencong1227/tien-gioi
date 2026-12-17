@@ -39,9 +39,16 @@ const METRICS = [
 
 /**
  * Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): `kiem_trach` (2325 cây, ca nặng nhất, chưa có `scenery.json` nên rải bằng catalog tạm) và ba bản đồ có gói THẬT
- * (`lac_ha`, `hac_phong`, `am_suong`; thêm bản đồ có gói thật mới thì thêm vào đây, test mốc buộc đo lại).
+ * (`lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`; thêm bản đồ có gói thật mới thì thêm vào đây, test mốc buộc đo lại).
  */
-export const SCENERY_PAIR_MAPS = ["kiem_trach", "lac_ha", "hac_phong", "am_suong"];
+export const SCENERY_PAIR_MAPS = [
+  "kiem_trach",
+  "lac_ha",
+  "hac_phong",
+  "am_suong",
+  "han_van",
+  "lang_hoang",
+];
 export const SCENERY_PAIR_TIERS = ["low", "mid", "high"];
 /** Bản đồ có thêm ca CAMERA RỪNG DÀY (`treeCluster`: camera đặt lên cửa sổ 40 x 22 ô nhiều cây nhất, ca xấu của sprite hiển thị, `docs/THIET_KE_CANH_DA_DANG.md` mục 7.3). */
 export const SCENERY_CLUSTER_MAPS = ["kiem_trach"];
