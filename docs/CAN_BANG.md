@@ -32,7 +32,7 @@ Bảng trên dừng ở hết Trúc Cơ (quái và đồ gốc: Linh Thố, Hôi
 - Mỗi bậc, người chơi chọn nguồn tu vi nhanh nhất mà an toàn: săn một loại quái, hoặc chỉ đả tọa.
 - Săn quái: chỉ dùng Kiếm chém (có tính bạo kích trung bình ×1.08), quái đánh trúng 80% số đòn,
   bỏ qua loại quái mà mỗi trận mất quá 50% khí huyết. Sau mỗi trận đả tọa hồi khí huyết (vẫn được tu vi đả tọa).
-- Thời gian tìm quái kế tiếp: tho 6s, lang 8s, ho 12s, mang 90s, suong_ho 10s, thach_quy 12s, doc_thiem 14s, ngan_ho 10s, nhi_vi_linh_ho 12s, hong_diep_ho 12s, huyen_ho 10s, ngu_vi_yeu_ho 12s, cuu_vi_thien_ho 14s, ngoc_dien_ho_co 90s, van_tuong_ho_vuong 90s, hac_giao 90s, han_lang 10s, phong_nha 10s, cot_tuong 12s, doc_tuoc 14s, thien_han_vuong 90s, da_lang 10s, hac_phong_lang 10s, huyet_nguyet_lang 12s, xich_diem_lang 12s, thuong_nguyet_lang 14s, ngan_nguyet_lang 14s, luyen_huyet_de_tu 10s, nga_quy 10s, cuong_thi 12s, huyet_mi 12s, huyet_anh 14s, huyet_sat_chan_truyen 14s, huyet_hai_lao_ma 90s, huyet_ma_ho_phap 90s, lang_vuong 90s, thien_lang_vuong 90s.
+- Thời gian tìm quái kế tiếp: tho 6s, lang 8s, ho 12s, mang 90s, suong_ho 10s, thach_quy 12s, doc_thiem 14s, ngan_ho 10s, nhi_vi_linh_ho 12s, hong_diep_ho 12s, huyen_ho 10s, ngu_vi_yeu_ho 12s, cuu_vi_thien_ho 14s, thanh_lan_mang 10s, thanh_lan_xa 12s, xa_tram 12s, bich_lan_xa 13s, xa_ma_mang 14s, kim_lan_mang 14s, ngoc_dien_ho_co 90s, van_tuong_ho_vuong 90s, hac_giao 90s, han_lang 10s, phong_nha 10s, cot_tuong 12s, doc_tuoc 14s, thien_han_vuong 90s, da_lang 10s, hac_phong_lang 10s, huyet_nguyet_lang 12s, xich_diem_lang 12s, thuong_nguyet_lang 14s, ngan_nguyet_lang 14s, luyen_huyet_de_tu 10s, nga_quy 10s, cuong_thi 12s, huyet_mi 12s, huyet_anh 14s, huyet_sat_chan_truyen 14s, huyet_hai_lao_ma 90s, huyet_ma_ho_phap 90s, lang_vuong 90s, thien_lang_vuong 90s.
 - Thưởng tu vi của chuỗi nhiệm vụ chính chia đều cho các bậc của cảnh giới tương ứng; đi lại + nói chuyện cả chuỗi: 8 phút.
 - Đột phá thất bại mất 30% thanh tu vi, tính theo số lần thất bại kỳ vọng.
 - Trang bị: mặc món tốt nhất đủ cảnh giới ở mỗi ô (giả định đã rèn kịp; nguyên liệu rơi trong lúc săn, không tính thời gian đi rèn). Không mặc gì thì chậm hơn khoảng 10%.
@@ -1330,8 +1330,8 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Tàn hồn Yêu Hoàng | bậc 33 (khí huyết 66.786) | không hạ nổi | 2,2 phút, 17 chiêu (100% thắng, 0 chết) | 1,5 phút, 10,6 chiêu (100% thắng, 0 chết) | 1,1 phút, 8,5 chiêu (100% thắng, 0 chết) |
 | Ngọc Diện Hồ Cơ | bậc 14 (khí huyết 1.896) | không hạ nổi | không hạ nổi | 0,6 phút, 5 chiêu (100% thắng, 0 chết) | 0,5 phút, 4 chiêu (100% thắng, 0 chết) |
 | Vạn Tướng Hồ Vương | bậc 15 (khí huyết 2.236) | không hạ nổi | không hạ nổi | 1 phút, 9 chiêu (100% thắng, 0,1 chết) | 0,9 phút, 8,8 chiêu (100% thắng, 0,5 chết) |
-| Huyền Lân Xà Quân | bậc 16 (khí huyết 2.911) | không hạ nổi | không hạ nổi | 0,6 phút, 3 chiêu (100% thắng, 1 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
-| Bách Miếu Xà Vương | bậc 17 (khí huyết 3.318) | không hạ nổi | không hạ nổi | 0,9 phút, 6,4 chiêu (100% thắng, 0 chết) | 0,8 phút, 5,8 chiêu (100% thắng, 0,5 chết) |
+| Huyền Lân Xà Quân | bậc 14 (khí huyết 1.896) | không hạ nổi | không hạ nổi | 0,6 phút, 3 chiêu (100% thắng, 1 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
+| Bách Miếu Xà Vương | bậc 15 (khí huyết 2.236) | không hạ nổi | không hạ nổi | 0,9 phút, 6,1 chiêu (100% thắng, 0,1 chết) | 0,7 phút, 5,3 chiêu (100% thắng, 0,4 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1362,8 +1362,8 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Tàn hồn Yêu Hoàng | 5 chiêu / 3 giai đoạn | 4 | hon_ho_hoang 38% (25.452) | 7 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Ngọc Diện Hồ Cơ | 3 chiêu / 1 giai đoạn | 3 | hoa_hinh 43% (817) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Vạn Tướng Hồ Vương | 5 chiêu / 3 giai đoạn | 3 | hoa_hinh 52% (1.165) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Huyền Lân Xà Quân | 3 chiêu / 1 giai đoạn | 2 | cuon_siet 43% (1.260) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Bách Miếu Xà Vương | 4 chiêu / 3 giai đoạn | 2 | cuon_siet 51% (1.706) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Huyền Lân Xà Quân | 3 chiêu / 1 giai đoạn | 2 | cuon_siet 44% (828) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Bách Miếu Xà Vương | 4 chiêu / 3 giai đoạn | 2 | cuon_siet 51% (1.146) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
 

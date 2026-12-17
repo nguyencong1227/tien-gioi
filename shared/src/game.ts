@@ -1600,7 +1600,7 @@ export const MONSTERS: MonsterKind[] = [
     art: { like: "ho", tint: 0xffd98a },
   },
   // ---- Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): CHƯA SINH (`monsterCap` của bản đồ còn rỗng, bật ở lát Xà-B cùng cảnh chặn đường). ----
-  // Hình MƯỢN (`art`, #2046): khung `ran_con` (Rắn Con — rắn nhỏ có tranh thật) + `tint`; KHÔNG vẽ mới. Hệ chỉ để tính khắc / bị khắc của chiêu người chơi.
+  // Hình MƯỢN (`art`, #2046): khung `han_giao_au` (Hàn Giao Ấu — giao/rắn con non, thân dài, có tranh thật) + `tint`; KHÔNG vẽ mới. Hệ chỉ để tính khắc / bị khắc của chiêu người chơi. (`ran_con` KHÔNG dùng được: là quái triệu hồi, không có khung atlas.)
   // Tất cả Kim Đan (bậc 3, cả bản đồ một bậc như U Hồn Điện); BỎ bậc nguồn `canh_gioi` (1-4), số neo `suong_ho` / `doc_thiem` (Kim Đan) và vai mục 4, đo lại bằng `huntRate`.
   {
     id: "thanh_lan_mang",
@@ -1620,7 +1620,7 @@ export const MONSTERS: MonsterKind[] = [
     // Rắn xanh dài, vảy cứng như ngọc: gồng ngắn rồi lao (Gồng lao x0,9; nguồn `can_xe`)
     behavior: "charger",
     windupMs: 800,
-    art: { like: "ran_con", tint: 0x5ab89a },
+    art: { like: "han_giao_au", tint: 0x5ab89a },
   },
   {
     id: "xa_tram",
@@ -1638,7 +1638,7 @@ export const MONSTERS: MonsterKind[] = [
     color: 0x7a8a5a,
     element: "thuy",
     // Rắn thần làng thân to bằng cột đình, lớn nhờ khói hương: đòn nặng (Đòn nặng x1,0)
-    art: { like: "ran_con", tint: 0x7a8a5a },
+    art: { like: "han_giao_au", tint: 0x7a8a5a },
   },
   {
     id: "thanh_lan_xa",
@@ -1660,7 +1660,7 @@ export const MONSTERS: MonsterKind[] = [
     boltSpeed: 260,
     boltRange: 280,
     boltElement: "thuy", // chỉ tô màu đạn (thủy); `element` của quái vẫn thủy nên `elementMult` không đổi
-    art: { like: "ran_con", tint: 0x8ac8b8 },
+    art: { like: "han_giao_au", tint: 0x8ac8b8 },
   },
   {
     id: "bich_lan_xa",
@@ -1678,7 +1678,7 @@ export const MONSTERS: MonsterKind[] = [
     color: 0x3aaa7a,
     element: "moc",
     // Xanh biếc cuộn trên xà miếu bỏ hoang, đuôi quấn nén hương tàn: đòn nặng + độc (x0,95)
-    art: { like: "ran_con", tint: 0x3aaa7a },
+    art: { like: "han_giao_au", tint: 0x3aaa7a },
   },
   {
     id: "xa_ma_mang",
@@ -1696,7 +1696,7 @@ export const MONSTERS: MonsterKind[] = [
     color: 0x3a3a44,
     element: "thuy",
     // Canh bãi Ma Xà Hoang, vảy đen bóng như sơn; nhớ từng miếu bị trừ tà đốt: đòn nặng (x1,1; nguồn `tinh_anh`, KHÔNG elite)
-    art: { like: "ran_con", tint: 0x3a3a44 },
+    art: { like: "han_giao_au", tint: 0x3a3a44 },
   },
   {
     id: "kim_lan_mang",
@@ -1714,17 +1714,17 @@ export const MONSTERS: MonsterKind[] = [
     color: 0xd4a84a,
     element: "thuy",
     // Mãng xà vảy vàng được ba làng thờ làm thần sông: tinh anh của bản đồ, đòn nặng + độc (x1,15; nguồn `ho_the`, KHÔNG elite)
-    art: { like: "ran_con", tint: 0xd4a84a },
+    art: { like: "han_giao_au", tint: 0xd4a84a },
   },
   // ---- Hai trùm Xà tộc (lát Xà-A, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): kind trùm MỚI mượn khung `mang` (Xích Mãng — rắn lớn có tranh thật) qua `art`, KHÔNG vẽ. CHƯA SINH (`monsterCap` của `ma_xa_hoang` còn rỗng, bật ở lát Xà-B). Bộ chiêu ở `bosses.ts` (BOSSES). ----
-  // Số đã đo `server/src/balance/trum.ts` (#2104): cả hai là TEAM-3 FIGHT (đội 1-2 KHÔNG hạ, đội 3-4 hạ ~0,5-1 phút, vp=0), đòn <=55%.
-  // Cân bằng chủ yếu qua `atk` (melee) — chiêu báo trước (charge minDist / pool) bị mô phỏng né nên KHÔNG đóng DPS; `hp` kéo dài trận. Nhỏ: hp 40000 / atk 350 (đòn 43%); chương: hp 60000 / atk 350 (đòn 51%). `radius` gần quái mượn `mang` (24) <= 6 px.
+  // Số đã đo `server/src/balance/trum.ts` (#2104) ở KIM ĐAN (bản đồ Ma Xà Hoang một bậc; `BOSS_PLAYER_STEP` = bước 14/15, KHÔNG phải `level` 16/17 = Nguyên Anh — thiếu mục đó thì `bossStep` fallback về level, đo ở cảnh giới quá cao): cả hai TEAM-3 FIGHT (đội 1-2 KHÔNG hạ, đội 3-4 hạ ~0,5-1 phút, vp=0), đòn <=55%.
+  // Cân bằng chủ yếu qua `atk` (melee) — chiêu báo trước (charge minDist / pool) bị mô phỏng né nên KHÔNG đóng DPS; `hp` kéo dài trận. Nhỏ: hp 26000 / atk 230 (đòn 43,7% ≈ Hồ nhỏ 43,3%); chương: hp 38000 / atk 235 (đòn 51,3% ≈ Hồ chương 51,4%). `radius` gần quái mượn `mang` (24) <= 6 px.
   {
     id: "huyen_lan_xa_quan",
     name: "Huyền Lân Xà Quân",
     minDanger: 0.75,
-    hp: 40000,
-    atk: 350,
+    hp: 26000,
+    atk: 230,
     speed: 128,
     radius: 22,
     aggro: 300,
@@ -1742,8 +1742,8 @@ export const MONSTERS: MonsterKind[] = [
     id: "bach_mieu_xa_vuong",
     name: "Bách Miếu Xà Vương",
     minDanger: 0.9,
-    hp: 60000,
-    atk: 350,
+    hp: 38000,
+    atk: 235,
     speed: 125,
     radius: 23,
     aggro: 300,
