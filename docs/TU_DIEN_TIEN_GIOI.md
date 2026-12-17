@@ -117,6 +117,7 @@
 | Hương Hỏa Trạm | Huong Hoa Tram, huong hoa tram | Trạm của Ma Xà Hoang. |
 | Vọng Xà Quan | Vong Xa Quan, vong xa quan | Cổng phụ ở rìa tây Âm Sương Trạch, lối vào Ma Xà Hoang; KHÔNG lẫn 'Vọng Quan' (chương 8). |
 | Hồi Hoang Quan | Hoi Hoang Quan, hoi hoang quan | Cổng về Âm Sương Trạch của Ma Xà Hoang. |
+| Vô Nhai Uyên | Vo Nhai Uyen, vo nhai uyen | Ngọn tháp bốn mươi tầng dưới vực sâu (issue #2055); thủ môn Diêu Không ở Lạc Hà Trấn mở cổng. |
 
 ---
 
@@ -191,6 +192,7 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | Huyết Sát Tông | Huyet Sat Tong, huyet sat tong | Tông phái dựng huyết trận giữ Uy Vân Kinh (nguồn, chương 6): tên tông trong truyện, KHÔNG phải tông môn của người chơi. |
 | Vạn Tướng Hồ Vương | Van Tuong Ho Vuong, van tuong ho vuong | Trùm chương của Hồ Lâm Hải, Kim Đan, đội 3-4 người (lát Hồ-A2, #2038). |
 | Ngọc Diện Hồ Cơ | Ngoc Dien Ho Co, ngoc dien ho co | Trùm nhỏ của Hồ Lâm Hải, Kim Đan (lát Hồ-A2, #2038). |
+| Diêu Không | Dieu Khong, dieu khong | Thủ môn Vô Nhai Uyên, NPC mở cổng tháp 40 tầng ở Lạc Hà Trấn (issue #2055). |
 
 ---
 

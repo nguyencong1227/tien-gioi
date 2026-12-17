@@ -19,16 +19,24 @@ export const FAILURE_SHOTS = process.env.E2E_SHOTS
     : undefined;
 export const TIMEOUT = 15000;
 
-/** Trả về cờ tăng tốc GPU NVIDIA RTX hoặc lùi về phần mềm nếu không có GPU / trên CI */
+/**
+ * Cờ fallback WebGL phần mềm (SwiftShader) khi không có GPU / trên CI (#2130).
+ * Từ Chrome 159 (ảnh runner `ubuntu26 20261214.36.1`), chỉ `--disable-gpu` làm `canvas.getContext("webgl")` trả `null`
+ * nên Phaser rơi sang Canvas2D (bỏ qua `Image.setTint()`, khiến sương / ambient / vignette vẽ trắng tinh).
+ * Thêm `--enable-unsafe-swiftshader` khôi phục WebGL phần mềm SwiftShader như thiết kế gốc.
+ */
+const SWIFTSHADER_FALLBACK_FLAGS = ["--disable-gpu", "--enable-unsafe-swiftshader"];
+
+/** Trả về cờ tăng tốc GPU NVIDIA RTX hoặc lùi về phần mềm (SwiftShader WebGL) nếu không có GPU / trên CI */
 export function getChromeGpuFlags(): string[] {
   if (process.env.FORCE_SWIFTSHADER === "1") {
     return ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
   }
   if (process.env.DISABLE_GPU === "1") {
-    return ["--disable-gpu"];
+    return [...SWIFTSHADER_FALLBACK_FLAGS];
   }
   if (process.env.CI && !process.env.FORCE_GPU) {
-    return ["--disable-gpu"];
+    return [...SWIFTSHADER_FALLBACK_FLAGS];
   }
   try {
     const hasNvidiaDevice = fs.existsSync("/dev/nvidia0");
@@ -41,7 +49,7 @@ export function getChromeGpuFlags(): string[] {
   } catch {
     /* bỏ qua */
   }
-  return ["--disable-gpu"];
+  return [...SWIFTSHADER_FALLBACK_FLAGS];
 }
 
 /**
