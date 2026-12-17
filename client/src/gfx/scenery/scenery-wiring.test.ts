@@ -62,7 +62,9 @@ describe("nối cảnh quan ở WorldScene", () => {
   it("rải bị lỗi (`failed`) thì bỏ việc, GIỮ cây mặc định, ghi lý do (điều kiện của A, #2164)", () => {
     const f = body("stepScenery");
     expect(f).toMatch(/r === "failed"/);
-    expect(f).toMatch(/this\.sceneryRun = undefined;\s*st\.state = "kept";\s*st\.error = /);
+    expect(f).toMatch(
+      /r === "failed"\) \{\s*(?:\/\/[^\n]*\s*)?this\.sceneryRun = undefined;\s*st\.state = "kept";\s*st\.error = [^;]+;\s*return;\s*\}/,
+    );
   });
 
   it("`startScenery` đọc `scenery.json` của gói `map:<id>` (thiếu thì catalog tạm, hỏng / rỗng thì catalog tạm), bỏ lần tải dở khi đã dựng lại", () => {
@@ -89,7 +91,9 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(f).toMatch(
       /try \{\s*this\.createSceneryTrees\(set, looks, key, fresh\);\s*\} catch \(e\) \{/,
     );
-    expect(f).toMatch(/for \(const im of fresh\) im\.destroy\(\);\s*st\.state = "kept";/);
+    expect(f).toMatch(
+      /\} catch \(e\) \{\s*(?:\/\/[^\n]*\s*)?for \(const im of fresh\) im\.destroy\(\);\s*st\.state = "kept";\s*st\.error = [^;]+;\s*return;\s*\}/,
+    );
     expect(body("createSceneryTrees")).toMatch(/p\.kind\.group !== "cay"\) continue/);
   });
 
