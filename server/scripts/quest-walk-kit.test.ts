@@ -48,7 +48,9 @@ import {
   getPatrolPoints,
   isFleeThreat,
   listSideQuestsForMap,
+  MAP_ORDER,
   pickKitCast,
+  questsForWalk,
   pushDeathSample,
   pushHit,
   stallLevel,
@@ -1378,4 +1380,92 @@ describe("quest-walk: listSideQuestsForMap (việc phụ theo bản đồ, #2041
     });
     expect(out.map((q) => q.id)).toEqual(["a_doi", "b_doi", "z_kho"]);
   });
+});
+
+describe("quest-walk: questsForWalk — chọn nhiệm vụ theo cờ --quest/--map/--chain/--phu (#2041)", () => {
+  it("không cờ: trả toàn bộ QUESTS (mặc định)", () => {
+    expect(questsForWalk({})).toBe(QUESTS);
+    expect(questsForWalk({}).length).toBe(QUESTS.length);
+  });
+
+  it("--quest <id>: trả đúng một nhiệm vụ; id lạ ném lỗi", () => {
+    expect(questsForWalk({ questId: "nhap_the" }).map((q) => q.id)).toEqual(["nhap_the"]);
+    expect(() => questsForWalk({ questId: "khong_co" })).toThrow(/Không tìm thấy nhiệm vụ/);
+  });
+
+  it("--chain: đúng chuỗi chính, bắt đầu từ MAIN_QUEST_START, không trùng, đủ hết", () => {
+    const chain = questsForWalk({ chain: true });
+    const main = mainChainIdSet();
+    expect(chain[0]?.id).toBe(MAIN_QUEST_START);
+    expect(chain.length).toBe(main.size);
+    expect(new Set(chain.map((q) => q.id))).toEqual(main);
+  });
+
+  it("--map <id>: chỉ nhiệm vụ có giver ở bản đồ đó (thật: hac_phong, phân biệt với lac_ha)", () => {
+    const onHacPhong = questsForWalk({ mapId: "hac_phong" });
+    expect(onHacPhong.length).toBeGreaterThan(0);
+    // mọi quest trong kết quả: giver có mapId rõ là hac_phong
+    for (const q of onHacPhong) {
+      expect(NPC_BY_ID[q.giver]?.mapId).toBe("hac_phong");
+    }
+    // loại trừ nhiệm vụ ở bản đồ khác: `nhap_the` nhận ở lac_ha (giver truong_tran mặc định lac_ha)
+    expect(onHacPhong.some((q) => q.id === "nhap_the")).toBe(false);
+  });
+
+  it("--phu <mapId>: đúng tập việc phụ có giver ở bản đồ đó (thật: uy_van có 2)", () => {
+    const phu = questsForWalk({ phu: "uy_van" });
+    expect(phu.map((q) => q.id).sort()).toEqual(["uv_chuong_thu_hon", "uv_dan_huyet_te"]);
+    // việc phụ KHÔNG thuộc chuỗi chính
+    const main = mainChainIdSet();
+    for (const q of phu) expect(main.has(q.id)).toBe(false);
+    // khớp với listSideQuestsForMap (nguồn dữ liệu chung)
+    expect(phu.map((q) => q.id).sort()).toEqual(
+      listSideQuestsForMap("uy_van")
+        .map((q) => q.id)
+        .sort(),
+    );
+  });
+
+  it("--phu all: hợp của việc phụ mọi bản đồ, KHÔNG lặp, KHÔNG có nhiệm vụ chính", () => {
+    const phu = questsForWalk({ phu: "all" });
+    const expected = new Set<string>();
+    for (const mId of MAP_ORDER) for (const q of listSideQuestsForMap(mId)) expected.add(q.id);
+    const got = phu.map((q) => q.id);
+    expect(new Set(got).size).toBe(got.length); // không trùng
+    expect(new Set(got)).toEqual(expected);
+    const main = mainChainIdSet();
+    for (const id of got) expect(main.has(id)).toBe(false); // không có việc chính
+  });
+});
+
+describe("quest-walk: bot đi VIỆC PHỤ trên máy chủ thật (#2041, mục 83)", () => {
+  it("bot Trúc Cơ hoàn thành việc phụ 'Hắc Hổ gây họa' (hac_phong) bằng máy chủ thật", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-phu-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    // `listenWithRetry` (không `freePort` rồi `listen` rời: hai tệp song song giành cùng cổng -> EADDRINUSE, #376)
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-phu-test");
+        return server.listen(p);
+      },
+    });
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    // Việc phụ thật `hp_ho_sach` (giver ở hac_phong, yêu cầu Trúc Cơ): hạ 6 Hắc Hổ rồi trả.
+    // Nhanh nhất trong các việc phụ (ít sát thương nhất); phần lớn thời gian là dịch chuyển lac_ha → hac_phong + trả NPC.
+    let result;
+    try {
+      result = await walkSingleQuest(client, QUEST_BY_ID.hp_ho_sach, {
+        silent: true,
+        timeoutSec: 120,
+      });
+    } finally {
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(result.error).toBeUndefined();
+    expect(result.success).toBe(true);
+    expect(result.mapId).toBe("hac_phong");
+  }, 180_000);
 });
