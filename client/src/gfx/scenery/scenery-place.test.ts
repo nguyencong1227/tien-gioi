@@ -291,6 +291,43 @@ describe("vùng trống, trấn, hành lang đường chính", () => {
     expect(set.floor.length).toBeGreaterThan(0); // thảm thấp vẫn được phép trên đường
   });
 
+  it("vật cao 2 KHÔNG có hàng ô phía trên (chân 1x2) cũng không được trên hành lang; ngoài đường thì có (đối chứng)", () => {
+    // thêm MỘT loại chân 1x2 cao 2 (chỉ chân quyết định, không có hàng phía trên để kiểm gián tiếp): đột biến bỏ kiểm ZONE_ROAD ở chân phải đỏ ở đây
+    const raw = sampleRaw("synthetic") as { kinds: Record<string, unknown>[] };
+    raw.kinds.push({
+      id: "synthetic.canh.tru",
+      blocks: false,
+      w: 1,
+      d: 2,
+      height: 2,
+      frames: ["f16"],
+      density: "day",
+      grows: ["co"],
+      priority: 1,
+    });
+    const r = sanitizeScenery(raw, "synthetic", DEFAULT_SCENERY_LIMITS);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const tru = (set: ScenerySet) =>
+      [...set.objects, ...set.floor].filter((p) => p.kind.id === "synthetic.canh.tru");
+    // dải 3 hàng toàn cỏ, đường chính ở hàng giữa => cả ba hàng đều là hành lang
+    const strip = mkMap(
+      Array.from({ length: 3 }, () => ".".repeat(300)),
+      {
+        town: { x: 2 * TILE, y: 1.5 * TILE, r: TILE },
+        portals: [{ x: 298 * TILE, y: 1.5 * TILE, r: 10 }],
+        seed: 9,
+      },
+    );
+    expect(tru(place(strip, "ultra", r.catalog))).toHaveLength(0);
+    // đối chứng: cánh đồng cỏ không có trấn / cổng => không có hành lang, `tru` xuất hiện
+    const field = mkMap(
+      fill(300, 3, ".").length ? Array.from({ length: 3 }, () => ".".repeat(300)) : [],
+      { seed: 9 },
+    );
+    expect(tru(place(field, "ultra", r.catalog)).length).toBeGreaterThan(5);
+  });
+
   it("quanh NPC / cổng / hang: không vật không chặn nào; thảm không nằm trong lòng trấn", () => {
     const rows = Array.from({ length: 40 }, () => ".".repeat(60));
     const m = mkMap(rows, {
