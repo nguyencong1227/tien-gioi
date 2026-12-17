@@ -6205,7 +6205,8 @@ body.low-fx.in-limbo .stone-item {
   text-align: center;
 }
 
-.sheet#wardrobe-modal {
+.sheet#wardrobe-modal,
+.sheet#salon-modal {
   --sheet-w: 560px;
 }
 

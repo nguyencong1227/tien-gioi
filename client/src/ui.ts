@@ -402,6 +402,8 @@ export interface UiCallbacks {
   onTowerEnter?: (msg: TowerEnterMsg) => void;
   /** Bảng Ngoại trang (#2000 lát 3b, chỉ khi `?avatar=lop`): gửi `lookSet { look }` (nội dung đã qua `lookSetPayload`; máy chủ làm sạch lại theo luật `wear`) */
   onLookSet?: (msg: { look: string }) => void;
+  /** Hộp thoại Thợ Tóc (#2000 L5 phần 3): gửi `lookSalon { npcId, look }` (nội dung đã qua `salonPayload`; máy chủ làm sạch lại theo luật `salon`, kiểm tầm NPC, thu phí) */
+  onLookSalon?: (msg: { npcId: string; look: string }) => void;
   /** Ngoại hình công khai của chính mình (`Player.look` / `Player.gender`), `undefined` khi chưa có người chơi */
   getMyAppearance?: () => { look: unknown; gender: unknown } | undefined;
   onDuelChallenge?: (name: string) => void;
@@ -2835,6 +2837,9 @@ let soulTowerBest = 0;
 // Bảng Ngoại trang (#2000 lát 3b, NẠP LƯỜI: phần vẽ ở `panels/wardrobe-modal.ts`): cờ ý định mở + tin `wardrobe` thô gần nhất (panel tự làm sạch bằng `readWardrobe`)
 let wardrobeOpen = false;
 let wardrobeRaw: unknown;
+// Hộp thoại Thợ Tóc (#2000 L5 phần 3 lát 2, NẠP LƯỜI: phần vẽ ở `panels/salon-modal.ts`): cờ ý định mở + id Thợ Tóc đang mở (tin `wardrobe` thô dùng chung `wardrobeRaw` với bảng Ngoại trang)
+let salonOpen = false;
+let salonNpc = "";
 
 let shopNpcId = "duoc_su";
 let shopTab: "buy" | "sell" = "buy";
@@ -5262,15 +5267,65 @@ export const ui = {
     return wardrobeOpen;
   },
 
+  /** Mở hộp thoại Thợ Tóc `npcId`: đổi mặt / màu mắt / tóc / màu tóc, hiện phí và "lần đầu miễn phí" (từ tin `wardrobe`). */
+  openSalon(npcId: string) {
+    salonNpc = npcId;
+    this.toggleSalon(true);
+  },
+
+  /**
+   * Hộp thoại Thợ Tóc, NẠP LƯỜI (#1702 P2) như `toggleTowerGate`: cờ ý định `salonOpen` đổi NGAY; chunk đã về thì mở / đóng ĐỒNG BỘ, chưa về thì lần mở đầu chờ chunk (đóng trong lúc chờ chỉ tắt cờ);
+   * tải lỗi thì tắt cờ và báo, lần bấm sau thử tải lại.
+   */
+  toggleSalon(force?: boolean) {
+    const open = force ?? !salonOpen;
+    if (open === salonOpen) return;
+    salonOpen = open;
+    const ready = peekUiPanels();
+    if (!open) {
+      ready?.salon.hide();
+      return;
+    }
+    const showNow = (p: NonNullable<typeof ready>) => {
+      if (panelBindTap)
+        p.salon.init({
+          bindTap: panelBindTap,
+          requestClose: () => this.toggleSalon(false),
+          getNpc: () => salonNpc,
+          getWardrobeRaw: () => wardrobeRaw,
+          getAppearance: () => callbacks?.getMyAppearance?.(),
+          getCoin: () => currentCoin,
+          onSalon: (msg) => callbacks?.onLookSalon?.(msg),
+        });
+      if (salonOpen) p.salon.show();
+    };
+    if (ready) return showNow(ready);
+    loadUiPanels().then(showNow, () => {
+      salonOpen = false;
+      showToastLine({ text: "Chưa tải được hộp thoại Thợ Tóc, hãy thử lại.", tone: "bad" }, 4000);
+    });
+  },
+
+  isSalonOpen() {
+    return salonOpen;
+  },
+
+  /** Id Thợ Tóc mà hộp thoại đang mở cho (rỗng nếu chưa mở lần nào). */
+  getSalonNpc() {
+    return salonNpc;
+  },
+
   /** Tin `wardrobe` từ máy chủ (id ngoại trang đang sở hữu): nhớ bản thô, bảng đang mở thì vẽ lại. Làm sạch ở `readWardrobe` (panel). */
   onWardrobe(raw: unknown) {
     wardrobeRaw = raw;
     if (wardrobeOpen) peekUiPanels()?.wardrobe.refresh();
+    if (salonOpen) peekUiPanels()?.salon.refresh(); // phí / lần miễn phí / kho đổi lúc hộp còn mở
   },
 
   /** Ngoại hình của chính mình đổi (cảnh báo khi `Player.look` / trang bị đổi): bảng Ngoại trang đang mở thì đọc lại. */
   onMyLookChanged() {
     if (wardrobeOpen) peekUiPanels()?.wardrobe.refresh();
+    if (salonOpen) peekUiPanels()?.salon.refresh();
   },
 
   /** Id Thủ Môn mà hộp chọn tầng đang mở cho (rỗng nếu chưa mở lần nào). */
@@ -5408,6 +5463,10 @@ export const ui = {
       this.toggleTowerGate(false);
       closedAny = true;
     }
+    if (salonOpen) {
+      this.toggleSalon(false);
+      closedAny = true;
+    }
     if (questModalOpen) {
       this.toggleQuestModal(false);
       closedAny = true;
@@ -5475,6 +5534,9 @@ export const ui = {
         return true;
       case "tower-gate-modal":
         this.toggleTowerGate(false);
+        return true;
+      case "salon-modal":
+        this.toggleSalon(false);
         return true;
       case "wardrobe-modal":
         this.toggleWardrobe(false); // Esc: về bảng nhân vật (đóng tiếp bằng Esc lần nữa)
@@ -5809,6 +5871,7 @@ export const ui = {
 
   onWallet(m: WalletMsg) {
     currentCoin = m.coin;
+    if (salonOpen) peekUiPanels()?.salon.refresh(); // báo giá / khoá nút theo ví mới
     depositStepper?.setMax(currentCoin); // ô góp quỹ kẹp theo ví
     const coinStr = m.coin.toLocaleString("vi-VN");
     const hudCoin = $("hud-coin");
