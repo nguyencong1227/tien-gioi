@@ -6,14 +6,23 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error module .mjs thuần, không kèm .d.ts
 import {
   SCENERY_DELTA_CAPS,
+  SCENERY_LOAD_WARN,
+  SCENERY_PAIR_MAPS,
+  SCENERY_PAIR_TIERS,
   evaluateSceneryDelta,
   formatSceneryDeltaSummary,
   groupSceneryPairs,
+  MAX_REPEAT,
   median,
+  parseRepeat,
+  parseSceneryReady,
+  sceneryPairScenarios,
+  sceneryReadyJs,
 } from "./scenery-perf.mjs";
 
 const repo = path.resolve(__dirname, "../..");
 const gateScript = path.join(repo, "client/scripts/perf-gate.mjs");
+const measureScript = path.join(repo, "client/scripts/measure-mobile-perf.mjs");
 
 type Tier = "low" | "mid" | "high" | "ultra";
 type Row = Record<string, unknown>;
@@ -90,6 +99,26 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
         expect(t.low[k]).toBeLessThanOrEqual(t.mid[k]);
         expect(t.mid[k]).toBeLessThanOrEqual(t.high[k]);
         expect(t.high[k]).toBeLessThanOrEqual(t.ultra[k]);
+      }
+    });
+  });
+
+  describe("parseRepeat", () => {
+    it("không có cờ -> 1; số nguyên 1..MAX_REPEAT hợp lệ", () => {
+      expect(parseRepeat(null)).toEqual({ ok: true, value: 1 });
+      expect(parseRepeat(undefined)).toEqual({ ok: true, value: 1 });
+      expect(parseRepeat("1")).toEqual({ ok: true, value: 1 });
+      expect(parseRepeat("3")).toEqual({ ok: true, value: 3 });
+      expect(parseRepeat(String(MAX_REPEAT))).toEqual({ ok: true, value: MAX_REPEAT });
+      expect(MAX_REPEAT).toBe(9);
+    });
+
+    it("0, vượt trần, số lẻ, âm, chữ, rỗng, ký hiệu khoa học / thập lục -> lỗi nêu giá trị nhận được", () => {
+      for (const bad of ["0", "10", "99", "1.5", "-2", "abc", "", " ", "1e1", "0x2", "3 "]) {
+        const r = parseRepeat(bad);
+        expect(r.ok, JSON.stringify(bad)).toBe(false);
+        expect(r.error, JSON.stringify(bad)).toContain(`nhận "${bad}"`);
+        expect(r.error).toContain("--repeat");
       }
     });
   });
@@ -280,6 +309,196 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
     });
   });
 
+  describe("lượt đo chưa sẵn sàng / tải máy (lát 2)", () => {
+    it("ứng viên `ready: false` (cảnh quan rơi về cây mặc định) -> ĐỎ, KHÔNG xanh giả dù hiệu = 0", () => {
+      const results = [
+        half("p", "base", "low"),
+        half("p", "cand", "low", { ready: false, readyNote: "cảnh quan KHÔNG thay cây (kept)" }),
+      ];
+      const ev = evaluateSceneryDelta(results);
+      expect(ev.ok).toBe(false);
+      expect(ev.violations[0]).toMatchObject({
+        metric: "lượt đo ứng viên chưa sẵn sàng",
+        actual: "cảnh quan KHÔNG thay cây (kept)",
+      });
+      // lượt hỏng bị loại khỏi trung vị nên cặp thiếu nửa ứng viên
+      expect(ev.violations.some((v: { metric: string }) => v.metric === "nửa cặp")).toBe(true);
+      expect(ev.rows[0].runs).toEqual({ base: 1, cand: 0 });
+    });
+
+    it("nền `ready: false` cũng ĐỎ; `ready: true` / không có trường thì bình thường", () => {
+      const bad = evaluateSceneryDelta([
+        half("p", "base", "low", { ready: false, readyNote: "lớp hình Tiled chưa dựng" }),
+        half("p", "cand", "low"),
+      ]);
+      expect(bad.violations[0].metric).toBe("lượt đo nền chưa sẵn sàng");
+      const ok = evaluateSceneryDelta([
+        half("p", "base", "low", { ready: true }),
+        half("p", "cand", "low", { ready: true }),
+      ]);
+      expect(ok.ok).toBe(true);
+    });
+
+    it("một lượt chưa sẵn sàng giữa các lượt tốt: vẫn ĐỎ (ghi nhận), nhưng trung vị chỉ lấy lượt tốt", () => {
+      const results = [
+        half("p", "base", "low", { updateP95Ms: 1 }, "b1"),
+        half("p", "cand", "low", { updateP95Ms: 1.2, ready: true }, "c1"),
+        half("p", "cand", "low", { updateP95Ms: 50, ready: false, readyNote: "đang rải" }, "c2"),
+        half("p", "cand", "low", { updateP95Ms: 1.2, ready: true }, "c3"),
+      ];
+      const ev = evaluateSceneryDelta(results);
+      expect(ev.ok).toBe(false);
+      expect(ev.violations).toHaveLength(1);
+      expect(ev.violations[0].id).toBe("c2");
+      expect(ev.rows[0].deltas.updateP95Ms).toBe(0.2); // lượt 50 ms bị loại, không kéo trung vị
+      expect(ev.rows[0].runs).toEqual({ base: 1, cand: 2 });
+    });
+
+    it("tải máy: hàng ghi tải CAO NHẤT các lượt; > SCENERY_LOAD_WARN thì CẢNH BÁO (không phải vi phạm)", () => {
+      const calm = evaluateSceneryDelta([
+        half("p", "base", "low", { loadAvg1: 1.2 }),
+        half("p", "cand", "low", { loadAvg1: SCENERY_LOAD_WARN }),
+      ]);
+      expect(calm.ok).toBe(true);
+      expect(calm.warnings).toEqual([]);
+      expect(calm.rows[0].load).toBe(SCENERY_LOAD_WARN);
+      const busy = evaluateSceneryDelta([
+        half("p", "base", "low", { loadAvg1: 9.5 }),
+        half("p", "cand", "low", { loadAvg1: 2 }),
+      ]);
+      expect(busy.ok).toBe(true); // cảnh báo KHÔNG đổi kết luận
+      expect(busy.rows[0].load).toBe(9.5);
+      expect(busy.warnings[0]).toContain("tải máy 9.5");
+      const none = evaluateSceneryDelta(pairOf("low"));
+      expect(none.rows[0].load).toBeNull();
+      expect(none.warnings).toEqual([]);
+    });
+
+    it("bản tóm tắt có cột tải máy và dòng cảnh báo", () => {
+      const md = formatSceneryDeltaSummary(
+        evaluateSceneryDelta([
+          half("p", "base", "low", { loadAvg1: 7 }),
+          half("p", "cand", "low", { loadAvg1: 7 }),
+        ]),
+      );
+      expect(md).toContain("| Tải máy |");
+      expect(md).toContain("⚠️ p (low, 4x): tải máy 7");
+    });
+  });
+
+  describe("bộ kịch bản cặp (sceneryPairScenarios)", () => {
+    const all = sceneryPairScenarios();
+    it("kiem_trach + lac_ha x ba bậc x {nền, ứng viên} = 12 kịch bản, id duy nhất, CPU 4x, opt-in", () => {
+      expect(SCENERY_PAIR_MAPS).toEqual(["kiem_trach", "lac_ha"]);
+      expect(SCENERY_PAIR_TIERS).toEqual(["low", "mid", "high"]);
+      expect(all).toHaveLength(12);
+      expect(new Set(all.map((s: { id: string }) => s.id)).size).toBe(12);
+      for (const sc of all) {
+        expect(sc.cpuRate).toBe(4);
+        expect(sc.optIn, sc.id).toBe(true); // KHÔNG vào ma trận chính / nightly
+        expect(sc.pair, sc.id).toBe(sc.id.split("-")[2] === "kiem_trach" ? "kiem_trach" : "lac_ha");
+      }
+    });
+
+    it("nền rồi ứng viên LIỀN NHAU (đo xen kẽ), cùng bản đồ + bậc", () => {
+      for (let i = 0; i < all.length; i += 2) {
+        expect(all[i].role).toBe("base");
+        expect(all[i + 1].role).toBe("cand");
+        expect(all[i].pair).toBe(all[i + 1].pair);
+        expect(all[i].tier).toBe(all[i + 1].tier);
+      }
+    });
+
+    it("`visual=1` viết RÕ ở cả hai nửa (`?debug=1` tắt đường kiểu mới); ứng viên = nền + đúng `&scenery=1`", () => {
+      for (let i = 0; i < all.length; i += 2) {
+        const [base, cand] = [all[i], all[i + 1]];
+        expect(base.query).toContain("debug=1");
+        expect(base.query).toContain("visual=1");
+        expect(base.query).not.toContain("scenery");
+        expect(base.query).not.toContain("visual=0");
+        expect(cand.query).toBe(`${base.query}&scenery=1`);
+        expect(base.query).toContain("crowd=50"); // cùng phép đo tay mục 7.1 của tài liệu
+      }
+    });
+
+    it("tham số tuỳ chọn: một bản đồ, một bậc, CPU 6x", () => {
+      const one = sceneryPairScenarios({ maps: ["lac_ha"], tiers: ["high"], cpuRate: 6 });
+      expect(one.map((s: { id: string }) => s.id)).toEqual([
+        "canh-quan-lac_ha-base-high-6x",
+        "canh-quan-lac_ha-cand-high-6x",
+      ]);
+    });
+  });
+
+  describe("sceneryReadyJs / parseSceneryReady (chạy biểu thức với `window` giả)", () => {
+    const run = (role: "base" | "cand", scene: unknown) =>
+      parseSceneryReady(
+        new Function("window", `return ${sceneryReadyJs(role)}`)({ __scene: scene }),
+      );
+
+    it("nền: sẵn sàng khi lớp hình Tiled đã dựng cây; chưa có cảnh / chưa có cây thì chưa", () => {
+      expect(run("base", undefined).ready).toBe(false);
+      expect(run("base", { visualMap: {}, visualTrees: [] }).ready).toBe(false);
+      expect(run("base", { visualTrees: [{}] }).ready).toBe(false);
+      expect(run("base", { visualMap: {}, visualTrees: [{}] })).toEqual({
+        ready: true,
+        final: false,
+        note: "",
+      });
+    });
+
+    it("ứng viên: chỉ `done` + đã huỷ hết cây cũ mới sẵn sàng", () => {
+      expect(run("cand", {}).ready).toBe(false); // chưa có `scenery` (cờ chưa nhận)
+      expect(run("cand", { scenery: { state: "running" }, retiringTrees: [] }).ready).toBe(false);
+      const draining = run("cand", { scenery: { state: "done" }, retiringTrees: [{}] });
+      expect(draining.ready).toBe(false);
+      expect(draining.note).toContain("còn huỷ cây cũ");
+      expect(run("cand", { scenery: { state: "done" }, retiringTrees: [] }).ready).toBe(true);
+      expect(run("cand", { scenery: { state: "done" } }).ready).toBe(true); // không có mảng huỷ = đã xong
+    });
+
+    it("ứng viên `kept`: KHÔNG đợi thêm (final), kèm lý do; `kept` + lỗi thì ghi lỗi", () => {
+      const kept = run("cand", { scenery: { state: "kept" }, retiringTrees: [] });
+      expect(kept).toMatchObject({ ready: false, final: true });
+      expect(kept.note).toContain("giữ cây mặc định");
+      expect(run("cand", { scenery: { state: "kept", error: "boom" } }).note).toContain("boom");
+    });
+
+    it("parseSceneryReady: rác / thiếu trường -> CHƯA sẵn sàng (không mặc định sẵn sàng)", () => {
+      for (const raw of [undefined, null, "", "không phải JSON", "{}", '{"ready":"true"}', "[]"]) {
+        expect(parseSceneryReady(raw).ready, String(raw)).toBe(false);
+      }
+      expect(parseSceneryReady('{"ready":true,"final":false,"note":"x"}').ready).toBe(true);
+    });
+  });
+
+  describe("harness measure-mobile-perf.mjs (lát 2)", () => {
+    const src = fs.readFileSync(measureScript, "utf8");
+
+    it("nối bộ cặp, cờ --scenery-pairs / --repeat, chờ sẵn sàng và ghi trường cặp vào kết quả", () => {
+      expect(src).toContain("...sceneryPairScenarios(),");
+      expect(src).toContain('args.includes("--scenery-pairs")');
+      expect(src).toContain("sceneryReadyJs(sc.role)");
+      expect(src).toContain("pair: sc.pair,");
+      expect(src).toContain("role: sc.role,");
+      expect(src).toContain("ready: Boolean(pairReady?.ready)");
+      expect(src).toContain("loadAvg1: Number(os.loadavg()[0].toFixed(2))");
+      // lượt chưa sẵn sàng phải làm kịch bản KHÔNG được coi là đo được (mã thoát 1)
+      expect(src).toMatch(/if \(!pairReady\?\.ready\) \{[\s\S]{0,700}?loadFailures\+\+/);
+    });
+
+    it("`--avatar` KHÔNG kéo theo nhóm cặp (hai nhóm opt-in tách nhau); nhóm cặp không ghi đè ma trận chính", () => {
+      expect(src).toContain("ALL_SCENARIOS.filter((s) => s.optIn && !s.pair)");
+      expect(src).toMatch(/isQuick \|\|\s+wantAvatar \|\|\s+wantSceneryPairs \|\|/);
+    });
+
+    it("--repeat đọc bằng parseRepeat (hàm thuần, đã test riêng), giá trị xấu -> mã thoát 2 trước khi mở Chrome", () => {
+      expect(src).toContain('parseRepeat(getArg("repeat"))');
+      expect(src).toMatch(/if \(!repeatParsed\.ok\) \{[\s\S]{0,120}?process\.exit\(2\)/);
+      expect(src).toContain("const repeatRuns = repeatParsed.value;");
+    });
+  });
+
   describe("CLI perf-gate.mjs", () => {
     const run = (results: unknown) => {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-scenery-gate-"));
@@ -313,6 +532,22 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       expect(r.stderr).toContain(
         "✗ kiem_trach-rung-day (low, 4x): Draw call p95 thêm so với nền = 3",
       );
+    });
+
+    it("tải máy cao -> exit 0 nhưng in ::warning::", () => {
+      const rows = pairOf("low", { js: 0.1 }).map((r) => ({ ...r, loadAvg1: 12 }));
+      const r = run(rows);
+      expect(r.status).toBe(0);
+      expect(r.stdout).toContain("::warning::kiem_trach-rung-day (low, 4x): tải máy 12");
+    });
+
+    it("lượt ứng viên chưa sẵn sàng (kept) -> exit 1", () => {
+      const rows = pairOf("low").map((r) =>
+        r.role === "cand" ? { ...r, ready: false, readyNote: "kept" } : r,
+      );
+      const r = run(rows);
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain("lượt đo ứng viên chưa sẵn sàng = kept");
     });
 
     it("thiếu một nửa cặp -> exit 1 (cổng bật mà thiếu số đo không được xanh)", () => {

@@ -306,6 +306,8 @@ TG_PERF_EXTRA="map=kiem_trach&weather=1&fog=1&water=1&visual=<0|1>" \
 
 ### 7.3 Chưa đo (đã nhờ C)
 
+**Cách chạy bộ cặp (A, #2156 lát 2; số đo chính thức ở lát 3):** `npm run build -w client`, rồi khi máy rảnh (`uptime` < 2) chạy `node client/scripts/measure-mobile-perf.mjs --scenery-pairs --repeat 3 --write` và `node client/scripts/perf-gate.mjs docs/perf-scenery-results.json`. Cặp = nền `visual=1` / ứng viên `+ scenery=1` đo xen kẽ, trung vị các lượt, trần chênh lệch là bảng 6.2 (`SCENERY_DELTA_CAPS` ở `client/scripts/scenery-perf.mjs`, test khoá khớp bảng). Ứng viên không thay được cây (`kept`) hoặc chưa rải xong thì lượt ĐỎ, không tính là "hiệu 0".
+
 - **Camera trong rừng dày** (ca xấu cho sprite hiển thị): `kiem_trach`, cửa sổ điện thoại 17x36 ô có 230 cây ở góc ô (41, 9) = px (1312, 288); cửa sổ máy tính 46x26 ô có 367 cây ở ô (18, 23); `visual=0` so `visual=1`, ba bậc, CPU 4x. Cập nhật 7.1 và trần mục 6.2 khi có.
 - Bậc Rất cao; GPU yếu (`FORCE_SWIFTSHADER=1`); số đơn vị texture trên máy thật.
 - Ghi chú: thời gian tới lúc vào game của kịch bản ĐẦU mỗi lượt chạy là 9-26 s sau khi máy khởi động lại (khởi tạo GPU lạnh), không liên quan cảnh quan; không dùng TTG làm số đo.

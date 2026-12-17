@@ -315,6 +315,7 @@ if (process.argv[1] === __filename) {
       const delta = evaluateSceneryDelta(results);
       const deltaMd = formatSceneryDeltaSummary(delta);
       console.log(deltaMd);
+      for (const w of delta.warnings) console.log(`::warning::${w}`);
       if (summaryPath) fs.appendFileSync(summaryPath, deltaMd, "utf8");
       if (!delta.ok) {
         for (const v of delta.violations) {
