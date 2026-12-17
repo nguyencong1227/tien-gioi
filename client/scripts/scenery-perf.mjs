@@ -37,20 +37,27 @@ const METRICS = [
   { key: "heapGcMb", label: "Heap giữ sau GC", unit: "MB", cap: "heapGcMb", digits: 1 },
 ];
 
-/** Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): `kiem_trach` (2325 cây, ca nặng nhất, chưa có `scenery.json` nên rải bằng catalog tạm) và `lac_ha` (gói thật đầu tiên). */
-export const SCENERY_PAIR_MAPS = ["kiem_trach", "lac_ha"];
+/**
+ * Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): `kiem_trach` (2325 cây, ca nặng nhất, chưa có `scenery.json` nên rải bằng catalog tạm) và ba bản đồ có gói THẬT
+ * (`lac_ha`, `hac_phong`, `am_suong`; thêm bản đồ có gói thật mới thì thêm vào đây, test mốc buộc đo lại).
+ */
+export const SCENERY_PAIR_MAPS = ["kiem_trach", "lac_ha", "hac_phong", "am_suong"];
 export const SCENERY_PAIR_TIERS = ["low", "mid", "high"];
+/** Bản đồ có thêm ca CAMERA RỪNG DÀY (`treeCluster`: camera đặt lên cửa sổ 40 x 22 ô nhiều cây nhất, ca xấu của sprite hiển thị, `docs/THIET_KE_CANH_DA_DANG.md` mục 7.3). */
+export const SCENERY_CLUSTER_MAPS = ["kiem_trach"];
 
 /**
  * Bộ kịch bản cặp cho `measure-mobile-perf.mjs --scenery-pairs`: mỗi (bản đồ, bậc) hai kịch bản liền nhau, nền rồi ứng viên (đo xen kẽ để tải máy chia đều).
  * Nền = đường vẽ kiểu mới HIỆN TẠI: `visual=1` viết RÕ vì `?debug=1` của kịch bản tắt nó (`docs/THIET_KE_CANH_DA_DANG.md` mục 7); ứng viên = nền + `scenery=1`.
  * Cùng đám đông 50 bot + sương / thời tiết / nước bật như phép đo tay của B (mục 7.1). `optIn`: không nằm trong ma trận chính / nightly.
- * @param {{ maps?: string[], tiers?: string[], cpuRate?: number }} [opts]
+ * Ca CAMERA RỪNG DÀY (`clusterMaps`, khoá cặp `<bản đồ>-rung-day`, `treeCluster: true`): cùng cặp nền / ứng viên nhưng camera đặt lên cụm cây dày nhất (harness chờ cảnh sẵn sàng rồi mới đặt camera).
+ * @param {{ maps?: string[], tiers?: string[], cpuRate?: number, clusterMaps?: string[] }} [opts]
  */
 export function sceneryPairScenarios({
   maps = SCENERY_PAIR_MAPS,
   tiers = SCENERY_PAIR_TIERS,
   cpuRate = 4,
+  clusterMaps = SCENERY_CLUSTER_MAPS,
 } = {}) {
   const out = [];
   for (const map of maps) {
@@ -65,6 +72,23 @@ export function sceneryPairScenarios({
           optIn: true,
           pair: map,
           role,
+        });
+      }
+    }
+  }
+  for (const map of clusterMaps) {
+    for (const tier of tiers) {
+      for (const role of ["base", "cand"]) {
+        out.push({
+          id: `canh-quan-${map}-rung-${role}-${tier}-${cpuRate}x`,
+          name: `Cảnh quan ${map}, camera rừng dày (${role === "base" ? "nền: đường kiểu mới" : "ứng viên: + ?scenery=1"})`,
+          query: `map=${map}&crowd=50&debug=1&perf=1&weather=1&fog=1&water=1&visual=1${role === "cand" ? "&scenery=1" : ""}`,
+          tier,
+          cpuRate,
+          optIn: true,
+          pair: `${map}-rung-day`,
+          role,
+          treeCluster: true,
         });
       }
     }

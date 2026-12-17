@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   SCENERY_DELTA_CAPS,
   SCENERY_LOAD_WARN,
+  SCENERY_CLUSTER_MAPS,
   SCENERY_PAIR_MAPS,
   SCENERY_PAIR_TIERS,
   evaluateSceneryDelta,
@@ -481,37 +482,65 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       fs.readFileSync(path.join(repo, "docs/perf-scenery-results.json"), "utf8"),
     ) as Row[];
 
-    it("đủ 36 lượt (2 bản đồ x 3 bậc x 2 vai x 3 lượt), mọi lượt sẵn sàng, đo lúc máy rảnh (tải <= 4)", () => {
-      expect(base).toHaveLength(36);
+    it("đủ 90 lượt (30 kịch bản x 3 lượt: 4 bản đồ + camera rừng dày, x 3 bậc x 2 vai), mọi lượt sẵn sàng, đo lúc máy rảnh (tải <= 4)", () => {
+      expect(base).toHaveLength(90);
       for (const r of base) {
         expect(r.ready, String(r.id)).toBe(true);
         expect(r.loadAvg1 as number, String(r.id)).toBeLessThanOrEqual(4);
       }
-      expect(new Set(base.map((r) => r.pair))).toEqual(new Set(SCENERY_PAIR_MAPS));
-      expect(new Set(base.map((r) => r.id)).size).toBe(12); // 12 kịch bản, mỗi cái 3 lượt
+      // mốc phủ ĐÚNG bộ kịch bản hiện tại (thêm bản đồ / ca vào `scenery-perf.mjs` mà không đo lại mốc thì ca này ĐỎ)
+      expect(new Set(base.map((r) => r.pair))).toEqual(
+        new Set([
+          ...SCENERY_PAIR_MAPS,
+          ...SCENERY_CLUSTER_MAPS.map((m: string) => `${m}-rung-day`),
+        ]),
+      );
+      expect(new Set(base.map((r) => r.id))).toEqual(
+        new Set(sceneryPairScenarios().map((s: { id: string }) => s.id)),
+      );
     });
 
     it("mốc nằm trong trần chênh lệch kể cả --strict-js (đổi trần / mã cổng phải đo lại mốc)", () => {
       const ev = evaluateSceneryDelta(base, { strictJs: true });
       expect(ev.violations).toEqual([]);
       expect(ev.ok).toBe(true);
-      expect(ev.rows).toHaveLength(6);
+      expect(ev.rows).toHaveLength(15); // 5 khoá cặp x 3 bậc
       for (const r of ev.rows) expect(r.deltas.drawCallsP95, r.pair).toBe(0);
     });
   });
 
   describe("bộ kịch bản cặp (sceneryPairScenarios)", () => {
     const all = sceneryPairScenarios();
-    it("kiem_trach + lac_ha x ba bậc x {nền, ứng viên} = 12 kịch bản, id duy nhất, CPU 4x, opt-in", () => {
-      expect(SCENERY_PAIR_MAPS).toEqual(["kiem_trach", "lac_ha"]);
+    it("bốn bản đồ + camera rừng dày x ba bậc x {nền, ứng viên} = 30 kịch bản, id duy nhất, CPU 4x, opt-in", () => {
+      expect(SCENERY_PAIR_MAPS).toEqual(["kiem_trach", "lac_ha", "hac_phong", "am_suong"]);
+      expect(SCENERY_CLUSTER_MAPS).toEqual(["kiem_trach"]);
       expect(SCENERY_PAIR_TIERS).toEqual(["low", "mid", "high"]);
-      expect(all).toHaveLength(12);
-      expect(new Set(all.map((s: { id: string }) => s.id)).size).toBe(12);
+      expect(all).toHaveLength(4 * 3 * 2 + 1 * 3 * 2);
+      expect(new Set(all.map((s: { id: string }) => s.id)).size).toBe(30);
       for (const sc of all) {
         expect(sc.cpuRate).toBe(4);
         expect(sc.optIn, sc.id).toBe(true); // KHÔNG vào ma trận chính / nightly
-        expect(sc.pair, sc.id).toBe(sc.id.split("-")[2] === "kiem_trach" ? "kiem_trach" : "lac_ha");
+        const rung = sc.id.includes("-rung-");
+        const map = sc.id.split("-")[2]; // canh-quan-<bản đồ>[-rung]-<vai>-<bậc>-<cpu>x (tên bản đồ có gạch dưới, không gạch nối)
+        expect(sc.pair, sc.id).toBe(rung ? `${map}-rung-day` : map);
+        expect(Boolean(sc.treeCluster), sc.id).toBe(rung);
       }
+    });
+
+    it("camera rừng dày: chỉ bản đồ trong SCENERY_CLUSTER_MAPS, cùng truy vấn với ca thường (khác nhau CHỈ ở treeCluster)", () => {
+      const rung = all.filter((s: { treeCluster?: boolean }) => s.treeCluster);
+      expect(rung).toHaveLength(6);
+      for (const sc of rung) {
+        const normal = all.find((x: { id: string }) => x.id === sc.id.replace("-rung-", "-"));
+        expect(normal, sc.id).toBeTruthy();
+        expect(sc.query, sc.id).toBe(normal.query);
+        expect(sc.tier).toBe(normal.tier);
+      }
+      expect(
+        sceneryPairScenarios({ clusterMaps: [] }).some(
+          (s: { treeCluster?: boolean }) => s.treeCluster,
+        ),
+      ).toBe(false);
     });
 
     it("nền rồi ứng viên LIỀN NHAU (đo xen kẽ), cùng bản đồ + bậc", () => {
@@ -536,7 +565,12 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
     });
 
     it("tham số tuỳ chọn: một bản đồ, một bậc, CPU 6x", () => {
-      const one = sceneryPairScenarios({ maps: ["lac_ha"], tiers: ["high"], cpuRate: 6 });
+      const one = sceneryPairScenarios({
+        maps: ["lac_ha"],
+        tiers: ["high"],
+        cpuRate: 6,
+        clusterMaps: [],
+      });
       expect(one.map((s: { id: string }) => s.id)).toEqual([
         "canh-quan-lac_ha-base-high-6x",
         "canh-quan-lac_ha-cand-high-6x",
