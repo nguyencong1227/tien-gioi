@@ -9,10 +9,12 @@ import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
 import { sceneryViolations } from "../src/gfx/scenery/scenery-check";
 import { npcSpotsOf, placeScenery } from "../src/gfx/scenery/scenery-place";
+import { VISUAL_TREE_FRAME } from "../src/gfx/map-visual";
 import { DEFAULT_SCENERY_LIMITS, type SceneryCatalog } from "../src/gfx/scenery/scenery-types";
 import type { Tier } from "../src/gfx/quality";
 import {
   DANG_TINTS,
+  TEMP_FRAME,
   TEMP_FRAME_NAME,
   buildSceneryJson,
   parseCanhQuanMd,
@@ -101,6 +103,17 @@ describe("parseCanhQuanMd + buildSceneryJson: lược đồ", () => {
     expect(j.looks["lac_ha.cay.kho"].tints).toHaveLength(1);
     for (const k of j.kinds.filter((x: { id: string }) => x.id.includes(".cay.")))
       expect(j.looks[k.id].tints).toHaveLength(k.frames.length);
+  });
+
+  it("khung hình tạm CHÉP từ `VISUAL_TREE_FRAME` (map-visual.ts): x, y, rộng, cao khớp, điểm neo ở GỐC = giữa đáy khung (A, nit lượt 3633)", () => {
+    // `TEMP_FRAME` là bản chép tay (bộ dựng .mjs không import được `.ts`): ca này buộc hai bên, đổi một bên mà quên bên kia là đỏ
+    expect({ x: TEMP_FRAME.x, y: TEMP_FRAME.y, w: TEMP_FRAME.w, h: TEMP_FRAME.h }).toEqual({
+      ...VISUAL_TREE_FRAME,
+    });
+    expect(TEMP_FRAME.ax).toBe(VISUAL_TREE_FRAME.w / 2);
+    expect(TEMP_FRAME.ay).toBe(VISUAL_TREE_FRAME.h);
+    // và tệp sinh mang đúng khung đó (không chỉ hằng số xuất ra)
+    expect(build("lac_ha").frames[TEMP_FRAME_NAME]).toEqual(TEMP_FRAME);
   });
 
   it("tất định: dựng hai lần cho cùng một chuỗi byte", () => {
