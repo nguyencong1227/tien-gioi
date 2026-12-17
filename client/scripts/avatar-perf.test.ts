@@ -10,6 +10,8 @@ import {
   avatarPackFile,
   avatarBudgetLines,
   avatarTableMd,
+  describeRenderer,
+  RENDERER_JS,
   avatarVerdict,
   parseAvatarStats,
   summarizeAvatarWindow,
@@ -26,7 +28,10 @@ const stats = (o: Record<string, number> = {}) => ({
   evicted: 5,
   composeMs: 40.5,
   composeMaxMs: 3.5,
+  composeP95Ms: 2.5,
   uploadsMaxPerTick: 1,
+  rowsHeld: 2,
+  holdTimeouts: 3,
   ...o,
 });
 
@@ -76,6 +81,16 @@ describe("summarizeAvatarWindow (số trong MỘT cửa sổ lấy mẫu)", () =
     expect(r.textureMb).toBeCloseTo((3 * PAGE) / 1048576, 2);
   });
 
+  it("hàng giữ: `rowsHeld` lấy ở cuối, `holdTimeouts` lấy HIỆU trong cửa sổ, `totalHoldTimeouts` là tổng từ lúc dựng", () => {
+    const r = summarizeAvatarWindow(
+      stats({ rowsHeld: 7, holdTimeouts: 4 }),
+      stats({ rowsHeld: 5, holdTimeouts: 9 }),
+      5000,
+      PAGE,
+    );
+    expect(r).toMatchObject({ rowsHeld: 5, holdTimeouts: 5, totalHoldTimeouts: 9 });
+  });
+
   it("bộ đếm lùi (dựng lại cảnh giữa chừng) không ra số ÂM: kẹp về 0", () => {
     const r = summarizeAvatarWindow(stats({ uploads: 50 }), stats({ uploads: 10 }), 5000, PAGE);
     expect(r.uploads).toBe(0);
@@ -107,8 +122,8 @@ describe("avatarBudgetLines: đối chiếu ngân sách ƯỚC TÍNH mục 7 t�
       note: string;
     };
 
-  it("AVATAR_STAT_KEYS khớp 11 trường stats()", () => {
-    expect(AVATAR_STAT_KEYS).toHaveLength(11);
+  it("AVATAR_STAT_KEYS khớp 14 trường stats()", () => {
+    expect(AVATAR_STAT_KEYS).toHaveLength(14);
     expect(Object.keys(stats()).sort()).toEqual([...AVATAR_STAT_KEYS].sort());
   });
 
@@ -122,6 +137,7 @@ describe("avatarBudgetLines: đối chiếu ngân sách ƯỚC TÍNH mục 7 t�
       jsBudgetMs: 9,
     });
     expect(lines.map((l: { verdict: string }) => l.verdict)).toEqual([
+      "ĐẠT",
       "ĐẠT",
       "ĐẠT",
       "ĐẠT",
@@ -161,6 +177,24 @@ describe("avatarBudgetLines: đối chiếu ngân sách ƯỚC TÍNH mục 7 t�
     expect(at(6.1, 6).verdict).toBe("LỆCH");
     expect(at(18.5, 6).measured).toBeCloseTo(12.33, 2);
     expect(at(18.5, 6).note).toMatch(/quy về 4x/);
+  });
+
+  it("ghép p95 (khung CÓ ghép): dòng riêng, cùng ngân sách 4 ms quy về 4x; một khung ngoại lai làm LỆCH dòng 'lâu nhất' nhưng KHÔNG làm LỆCH dòng p95", () => {
+    const lines = avatarBudgetLines({
+      avatar: win({ composeMaxMs: 33.3, composeP95Ms: 3.1 }),
+      cpu: 4,
+    });
+    expect(line(lines, "Ghép CPU, khung lâu nhất").verdict).toBe("LỆCH");
+    const p95 = line(lines, "Ghép CPU, p95");
+    expect(p95.verdict).toBe("ĐẠT");
+    expect(p95.measured).toBe(3.1);
+    const at6 = line(
+      avatarBudgetLines({ avatar: win({ composeP95Ms: 7.5 }), cpu: 6 }),
+      "Ghép CPU, p95",
+    );
+    expect(at6.measured).toBe(5); // 7,5 x 4 / 6
+    expect(at6.verdict).toBe("LỆCH");
+    expect(at6.note).toMatch(/quy về 4x/);
   });
 
   it("tải trang: hơn MỘT trang trong một khung là LỆCH; số trang vượt trần là LỆCH", () => {
@@ -235,6 +269,7 @@ describe("avatarTableMd", () => {
         id: "crowd-walk-low-4x",
         tier: "LOW",
         cpu: "4x",
+        renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060, OpenGL)",
         avatar,
         drawCallsP95: 5,
         jsP95Ms: 6,
@@ -256,6 +291,10 @@ describe("avatarTableMd", () => {
     expect(md[2]).toContain("`crowd-walk-low-4x`");
     expect(md[2]).toContain("(thêm 2)");
     expect(md[2]).toContain("| đạt | - |");
+    expect(md[0]).toContain("| Bộ dựng hình |");
+    expect(md[2]).toContain("| GPU thật: NVIDIA GeForce RTX 5060 |");
+    expect(md[2]).toContain("(giữ 2, quá hạn 3)");
+    expect(md[3]).toContain("| không rõ |");
     expect(md[3]).toContain("?/?");
     expect(md[3]).toContain("| không đo được | - |");
   });
@@ -277,6 +316,42 @@ describe("avatarTableMd", () => {
     expect(md[0]).toMatch(/Dòng LỆCH ngân sách mục 7 \|$/);
     expect(md[2]).toMatch(/\| không đạt \| Ghép CPU, khung lâu nhất: 15\.1 \(<= 4\) \|$/);
     expect(md[2]).not.toContain("Số trang:");
+  });
+});
+
+describe("describeRenderer (bảng ghi rõ GPU thật hay phần mềm, điều kiện của A)", () => {
+  it("tên có SwiftShader / llvmpipe / software là PHẦN MỀM, tên khác là GPU thật, rỗng / không phải chuỗi là 'không rõ'", () => {
+    expect(describeRenderer("ANGLE (NVIDIA, NVIDIA GeForce RTX 5060, OpenGL 4.5)")).toBe(
+      "GPU thật: NVIDIA GeForce RTX 5060",
+    );
+    // chuỗi THẬT của máy đo (Vulkan): tên thiết bị, bỏ mã 0x..., gộp "NVIDIA NVIDIA"
+    expect(
+      describeRenderer(
+        "ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5060 (0x00002F06)), NVIDIA)",
+      ),
+    ).toBe("GPU thật: NVIDIA GeForce RTX 5060");
+    expect(
+      describeRenderer(
+        "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)",
+      ),
+    ).toBe("phần mềm: SwiftShader Device");
+    expect(describeRenderer("Google SwiftShader")).toBe("phần mềm: Google SwiftShader");
+    expect(describeRenderer("llvmpipe (LLVM 15)")).toMatch(/^phần mềm: /);
+    for (const bad of ["", "   ", null, undefined, 5, {}])
+      expect(describeRenderer(bad)).toBe("không rõ");
+  });
+
+  it("chuỗi dài bị cắt (bảng không phình), khoảng trắng thừa được gọn", () => {
+    const long = describeRenderer("Mali " + "x".repeat(200));
+    expect(long.length).toBeLessThan(110);
+    expect(long).toContain("...");
+    expect(long).not.toContain("  ");
+  });
+
+  it("RENDERER_JS đọc WEBGL_debug_renderer_info của gl của cảnh và trả null khi chưa có WebGL", () => {
+    expect(RENDERER_JS).toContain("WEBGL_debug_renderer_info");
+    expect(RENDERER_JS).toContain("UNMASKED_RENDERER_WEBGL");
+    expect(RENDERER_JS).toContain("game.renderer.gl");
   });
 });
 
