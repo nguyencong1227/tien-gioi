@@ -170,12 +170,20 @@ async function main() {
     await waitAlpha(pick.i, (a) => a <= 0.46, "đứng sau cây phải mờ hẳn");
     const leave = await record(pick.x, pick.y + 60, 1600);
     const early = leave.filter((r) => r.t < 350);
-    must(early.length > 5, `quá ít khung lấy mẫu (${early.length})`);
+    // số khung phụ thuộc tốc độ máy (CI chậm: 5 khung trong 350 ms, đỏ oan ở nightly thử 17/12): chỉ cần ĐỦ KHUNG ĐỂ CHỨNG MINH độ trễ giữ, tức có khung ở cuối cửa sổ
+    // (>= 200 ms sau khi rời tán, mọi khung tới đó vẫn mờ <= 0,5) thay vì đòi một số khung cố định
+    const lastEarly = early.length > 0 ? Math.max(...early.map((r) => r.t)) : -1;
+    must(
+      early.length >= 2 && lastEarly >= 200,
+      `quá ít khung lấy mẫu để chứng minh độ trễ giữ (${early.length} khung, khung cuối ở ${lastEarly} ms; cần >= 2 khung và khung cuối >= 200 ms)`,
+    );
     must(
       early.every((r) => r.a <= 0.5),
       `trong 350 ms đầu sau khi ra khỏi tán cây phải VẪN mờ (độ trễ giữ >= 400 ms); thấy alpha tối đa ${Math.max(...early.map((r) => r.a))}`,
     );
-    ok(`ra khỏi sau tán: ${early.length} khung đầu (<350 ms) cây vẫn mờ <= 0,5 (độ trễ giữ)`);
+    ok(
+      `ra khỏi sau tán: ${early.length} khung đầu (<350 ms, khung cuối ở ${lastEarly} ms) cây vẫn mờ <= 0,5 (độ trễ giữ)`,
+    );
     const lit = leave.find((r) => r.a === 1);
     must(lit !== undefined, "cây phải sáng lại về 1 sau độ trễ giữ");
     must(lit!.t >= 380, `cây sáng lại sau ${lit!.t} ms < 380 ms`);
