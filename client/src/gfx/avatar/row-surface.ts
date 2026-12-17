@@ -106,8 +106,11 @@ export class AvatarRowSurface {
    * `RowCache.tick` thôi ghép thêm hàng trong khung đó để không cộng dồn với chi phí ghép.
    */
   write(key: string, slot: RowSlot, frames: number, pixels: RawImage): boolean {
+    // Chỉ đọc đồng hồ khi sắp TẠO trang (hiếm), không mỗi lần ghi
+    const clock = this.opts.clock ?? (() => performance.now());
+    const creating = !this.pageExists(slot.page);
+    const t0 = creating ? clock() : 0;
     if (this.frames.has(key)) this.evict(key); // ghi đè (ghép lại): gỡ khung cũ trước
-    const made = this.created;
     const tex = this.ensurePage(slot.page);
     const ctx = tex.getContext();
     const im = ctx.createImageData(pixels.w, pixels.h);
@@ -124,7 +127,12 @@ export class AvatarRowSurface {
       );
     this.frames.set(key, { page: slot.page, count: frames });
     this.dirty.add(slot.page);
-    return this.created > made;
+    if (!creating) return false;
+    // Lần ghi này TẠO trang: tính cả `putImageData` đầu tiên (đo ở #2136: dựng bộ đệm điểm ảnh của canvas mới nằm ở lần vẽ đầu, không phải ở `createCanvas`)
+    const spent = clock() - t0;
+    this.createMsTotal += spent;
+    if (spent > this.createMaxMs) this.createMaxMs = spent;
+    return true;
   }
 
   /** Móc `evict`: gỡ các khung của hàng (điểm ảnh cũ nằm lại trong trang tới khi hàng khác ghi đè; không ai trỏ tới nữa). */
@@ -171,19 +179,19 @@ export class AvatarRowSurface {
     this.dirty.clear();
   }
 
+  /** Trang đã có texture sống (ghi vào được ngay, không phải tạo). */
+  private pageExists(page: number): boolean {
+    return this.live.has(page) && this.scene.textures.exists(this.pageKey(page));
+  }
+
   private ensurePage(page: number): PageTexture {
     const key = this.pageKey(page);
-    if (this.live.has(page) && this.scene.textures.exists(key)) return this.scene.textures.get(key);
-    const clock = this.opts.clock ?? (() => performance.now());
-    const t0 = clock();
+    if (this.pageExists(page)) return this.scene.textures.get(key);
     if (this.scene.textures.exists(key)) this.scene.textures.remove(key); // trang cũ sót lại (khởi động lại cảnh)
     const tex = this.scene.textures.createCanvas(key, this.opts.pageW, this.opts.pageH);
     if (!tex) throw new Error(`Không tạo được trang ngoại hình ${key}`);
     this.live.add(page);
-    const spent = clock() - t0;
     this.created++;
-    this.createMsTotal += spent;
-    if (spent > this.createMaxMs) this.createMaxMs = spent;
     return tex;
   }
 }
