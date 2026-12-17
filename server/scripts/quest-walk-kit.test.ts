@@ -40,7 +40,7 @@ import {
   botKitStats,
   botPatrolStats,
   buildBotKit,
-  decideFlee,
+  decideFleeState,
   fleeAngle,
   getPatrolPoints,
   isFleeThreat,
@@ -470,42 +470,64 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
 describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
   const free = () => false;
 
-  it("decideFlee: máu thấp + quái trong tầm thì bắt đầu rút; máu thấp nhưng quái xa thì không", () => {
-    expect(decideFlee(false, FLEE_HP_ENTER - 0.01, FLEE_TRIGGER_RADIUS, 0)).toBe(true);
-    expect(decideFlee(false, FLEE_HP_ENTER - 0.01, FLEE_TRIGGER_RADIUS + 1, 0)).toBe(false);
-    expect(decideFlee(false, FLEE_HP_ENTER, FLEE_TRIGGER_RADIUS, 0)).toBe(false); // đúng mốc: chưa rút
+  it("decideFleeState: hunt — máu thấp + quái trong tầm thì RÚT; máu thấp nhưng quái xa thì vẫn săn", () => {
+    expect(decideFleeState("hunt", FLEE_HP_ENTER - 0.01, FLEE_TRIGGER_RADIUS, 0)).toBe("flee");
+    expect(decideFleeState("hunt", FLEE_HP_ENTER - 0.01, FLEE_TRIGGER_RADIUS + 1, 0)).toBe("hunt");
+    expect(decideFleeState("hunt", FLEE_HP_ENTER, FLEE_TRIGGER_RADIUS, 0)).toBe("hunt"); // đúng mốc: chưa rút
   });
 
-  it("decideFlee: bị vây >= FLEE_SWARM con khi máu dưới FLEE_HP_SWARM thì rút dù máu còn trên mốc thường", () => {
-    expect(decideFlee(false, FLEE_HP_SWARM - 0.01, 100, FLEE_SWARM)).toBe(true);
-    expect(decideFlee(false, FLEE_HP_SWARM - 0.01, 100, FLEE_SWARM - 1)).toBe(false);
-    expect(decideFlee(false, FLEE_HP_SWARM, 100, FLEE_SWARM)).toBe(false);
+  it("decideFleeState: hunt — bị vây >= FLEE_SWARM con khi máu dưới FLEE_HP_SWARM thì RÚT dù máu còn trên mốc thường", () => {
+    expect(decideFleeState("hunt", FLEE_HP_SWARM - 0.01, 100, FLEE_SWARM)).toBe("flee");
+    expect(decideFleeState("hunt", FLEE_HP_SWARM - 0.01, 100, FLEE_SWARM - 1)).toBe("hunt");
+    expect(decideFleeState("hunt", FLEE_HP_SWARM, 100, FLEE_SWARM)).toBe("hunt");
     expect(FLEE_SWARM_RADIUS).toBeLessThan(FLEE_TRIGGER_RADIUS);
   });
 
-  it("decideFlee: có độ trễ (đã rút thì rút tới FLEE_HP_EXIT hoặc quái ra khỏi FLEE_CLEAR_RADIUS)", () => {
-    // máu 0,6 đã trên mốc vào (0,5) nhưng chưa tới mốc ra: đang rút thì vẫn rút, chưa rút thì không
-    expect(decideFlee(true, 0.6, 100, 0)).toBe(true);
-    expect(decideFlee(false, 0.6, 100, 0)).toBe(false);
-    expect(decideFlee(true, FLEE_HP_EXIT, 100, 0)).toBe(false);
-    expect(decideFlee(true, 0.3, FLEE_CLEAR_RADIUS, 0)).toBe(true);
-    expect(decideFlee(true, 0.3, FLEE_CLEAR_RADIUS + 1, 0)).toBe(false);
+  it("decideFleeState: độ trễ — đang rút thì giữ RÚT tới FLEE_HP_EXIT hoặc quái ra FLEE_CLEAR_RADIUS; quái xa + máu thấp thì HỒI PHỤC (không săn)", () => {
+    // máu 0,6 đã trên mốc vào (0,5) nhưng chưa tới mốc ra: đang rút thì vẫn rút, chưa rút (hunt) thì săn
+    expect(decideFleeState("flee", 0.6, 100, 0)).toBe("flee");
+    expect(decideFleeState("hunt", 0.6, 100, 0)).toBe("hunt");
+    expect(decideFleeState("flee", FLEE_HP_EXIT, 100, 0)).toBe("hunt"); // máu đã về: săn
+    expect(decideFleeState("flee", 0.3, FLEE_CLEAR_RADIUS, 0)).toBe("flee"); // quái còn trong CLEAR: vẫn chạy
+    // quái đã xa (> FLEE_CLEAR_RADIUS) mà máu vẫn thấp: HỒI PHỤC, KHÔNG săn — nit 4 của B ở #1992, chỗ decideFlee cũ trả hunt
+    expect(decideFleeState("flee", 0.3, FLEE_CLEAR_RADIUS + 1, 0)).toBe("recover");
+    expect(decideFleeState("flee", 0.6, FLEE_CLEAR_RADIUS + 1, 0)).toBe("recover");
     expect(FLEE_HP_ENTER).toBeLessThan(FLEE_HP_EXIT);
     expect(FLEE_TRIGGER_RADIUS).toBeLessThan(FLEE_CLEAR_RADIUS);
   });
 
-  it("decideFlee: đã rút bằng đường tốc độ mất máu ở máu CAO thì GIỮ rút khi cửa sổ sát thương còn nóng, thoát khi nguội (không nhấp nháy)", () => {
-    expect(decideFlee(true, 0.9, 100, 1, FLEE_LOSS_ENTER)).toBe(true); // máu >= mốc ra nhưng đòn còn dồn: giữ rút
-    expect(decideFlee(true, 0.9, 100, 1, FLEE_LOSS_ENTER - 0.01)).toBe(false); // đòn nguội: thoát
-    expect(decideFlee(true, 0.9, 100, 1, 0)).toBe(false);
-    expect(decideFlee(true, 0.9, FLEE_CLEAR_RADIUS + 1, 1, 0.9)).toBe(false); // quái đã xa: thoát dù cửa sổ nóng
+  it("decideFleeState: đã rút bằng đường tốc độ mất máu ở máu CAO thì GIỮ RÚT khi cửa sổ sát thương còn nóng, thoát khi nguội (không nhấp nháy)", () => {
+    expect(decideFleeState("flee", 0.9, 100, 1, FLEE_LOSS_ENTER)).toBe("flee"); // máu >= mốc ra nhưng đòn còn dồn: giữ rút
+    expect(decideFleeState("flee", 0.9, 100, 1, FLEE_LOSS_ENTER - 0.01)).toBe("hunt"); // đòn nguội: thoát
+    expect(decideFleeState("flee", 0.9, 100, 1, 0)).toBe("hunt");
+    expect(decideFleeState("flee", 0.9, FLEE_CLEAR_RADIUS + 1, 1, 0.9)).toBe("hunt"); // quái đã xa + máu về: thoát dù cửa sổ nóng
   });
 
-  it("decideFlee: mất máu NHANH (>= FLEE_LOSS_ENTER trong cửa sổ) thì rút sớm dù máu còn cao, nhưng chỉ khi có quái trong tầm", () => {
-    expect(decideFlee(false, 0.8, 100, 1, FLEE_LOSS_ENTER)).toBe(true);
-    expect(decideFlee(false, 0.8, 100, 1, FLEE_LOSS_ENTER - 0.01)).toBe(false);
-    expect(decideFlee(false, 0.8, FLEE_TRIGGER_RADIUS + 1, 0, 0.9)).toBe(false); // không có mối đe doạ gần: không rút
-    expect(decideFlee(false, 0.8, 100, 1)).toBe(false); // mặc định không tính tốc độ mất máu
+  it("decideFleeState: mất máu NHANH (>= FLEE_LOSS_ENTER trong cửa sổ) thì RÚT sớm dù máu còn cao, nhưng chỉ khi có quái trong tầm", () => {
+    expect(decideFleeState("hunt", 0.8, 100, 1, FLEE_LOSS_ENTER)).toBe("flee");
+    expect(decideFleeState("hunt", 0.8, 100, 1, FLEE_LOSS_ENTER - 0.01)).toBe("hunt");
+    expect(decideFleeState("hunt", 0.8, FLEE_TRIGGER_RADIUS + 1, 0, 0.9)).toBe("hunt"); // không có mối đe doạ gần: không rút
+    expect(decideFleeState("hunt", 0.8, 100, 1)).toBe("hunt"); // mặc định không tính tốc độ mất máu
+  });
+
+  it("decideFleeState: HỒI PHỤC — quái đã xa mà máu vẫn dưới FLEE_HP_EXIT thì đứng uống đan (không săn), cho tới khi máu về mốc ra mới săn", () => {
+    // đang hồi phục, máu vẫn thấp, quái xa: tiếp tục hồi (không săn, không chạy)
+    expect(decideFleeState("recover", 0.3, FLEE_CLEAR_RADIUS + 1, 0)).toBe("recover");
+    expect(decideFleeState("recover", FLEE_HP_EXIT - 0.01, 500, 0)).toBe("recover");
+    // máu đã về mốc ra: trở lại săn
+    expect(decideFleeState("recover", FLEE_HP_EXIT, 500, 0)).toBe("hunt");
+    expect(decideFleeState("recover", 1, 500, 0)).toBe("hunt");
+  });
+
+  it("decideFleeState: HỒI PHỤC — quái quay lại gần mà máu vẫn thấp thì lại RÚT (không đứng yên chịu đòn); quái gần + máu về thì săn", () => {
+    expect(decideFleeState("recover", 0.4, FLEE_TRIGGER_RADIUS, 1)).toBe("flee");
+    expect(decideFleeState("recover", 0.4, 100, 1, FLEE_LOSS_ENTER)).toBe("flee");
+    expect(decideFleeState("recover", FLEE_HP_EXIT, 100, 1)).toBe("hunt"); // quái gần nhưng máu đã về: săn, không chạy thừa
+  });
+
+  it("decideFleeState: hunt — máu thấp nhưng quái ở khe giữa (FLEE_TRIGGER_RADIUS..FLEE_CLEAR_RADIUS) thì vẫn săn, không nhảy vọt", () => {
+    expect(decideFleeState("hunt", 0.6, FLEE_TRIGGER_RADIUS + 1, 0)).toBe("hunt");
+    expect(decideFleeState("hunt", FLEE_HP_ENTER - 0.01, FLEE_CLEAR_RADIUS, 0)).toBe("hunt"); // quái ngoài TRIGGER: chưa rút
   });
 
   it("pushHit: gom đòn, bỏ đòn cũ hơn cửa sổ, bỏ số không hợp lệ", () => {
