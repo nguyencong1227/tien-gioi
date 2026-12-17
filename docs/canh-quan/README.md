@@ -68,6 +68,7 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 | Cụm | >= 3 dòng | >= 2 |
 | `Ưu tiên` 1 | mỗi bảng Cây / Thảm / Cảnh >= 2 dòng ưu tiên 1 | như thường |
 | Chữ ký vật chặn 1x1 ưu tiên 1 | Cây: tổng `Biến thể` của các dòng `Chặn=co`, `Chân=1x1`, ưu tiên 1 >= 3 (hai dòng x 2 biến thể là đủ). Cảnh: các dòng `Chặn=co`, `Chân=1x1`, ưu tiên 1 (bảng Cảnh không có cột Biến thể, mỗi dòng một chữ ký) phải KHÔNG CÓ dòng nào (bản đồ không có đá) hoặc >= 3 dòng | như thường |
+| Chữ ký 1x1 ưu tiên 1 phải MỌC ĐƯỢC giữa rừng (B gặp ở `han_van`, 18/12) | Cột `Mọc ở` của vật CHẶN có nhóm kề ô (`ven_nuoc` / `can_da` / `bo_duong`) chỉ cho mọc kề thứ đó, nên ô cây giữa rừng chỉ còn các loài KHÔNG kén ô kề. Bậc Thấp chỉ vẽ ưu tiên 1: cần >= 2 loài Cây (hoặc >= 3 loài đá) `Chặn=co`, `Chân=1x1`, ưu tiên 1 mà `Mọc ở` chỉ có `co` / `moi_noi` (không `bo_duong`...), tổng biến thể >= 3. Thiếu thì `client/scripts/dung-canh-quan.test.ts` đỏ V6 "vật giống hệt liền nhau" lúc sinh `scenery.json` (md qua test khung rồi mới đỏ muộn). Loài kén ô kề để ưu tiên 2 trở lên |
 | Khuôn chặn có Ưu tiên 1 | MỖI khuôn chặn có trong tệp (Cây, hoặc Cảnh `Chặn=co`, theo `Chân`: `1x1`, `2x2`...) cần >= 1 dòng `Ưu tiên` 1. Bậc Thấp chỉ vẽ Ưu tiên 1 mà vị trí khuôn không đổi theo bậc: cổ thụ `2x2` chỉ Ưu tiên 2 thì ô chặn của nó bị bỏ trống ở bậc Thấp (tường tàng hình). `npm run canh-quan -w client` đỏ nếu thiếu | như thường |
 | Cây phải `Chặn=co`, `Cao` >= 2 | MỌI dòng bảng Cây: `Chặn=co` (cây là vật chặn; hình thuần ghi ở bảng Thảm thực vật) và `Cao` >= 2 tới khi có hình cho lớp ô (L4). Test khung đỏ ngay ở PR, không đợi tới lúc sinh `scenery.json` |
 | Cảnh `Chặn=khong` không `Cao` >= 3 | `sanitizeScenery` cấm vật không chặn cao >= 3 (người đi xuyên qua biến mất giữa tán): cho `Chặn=co` hoặc hạ `Cao` |
@@ -97,6 +98,6 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 
 | Dev | Bản đồ | Issue |
 |---|---|---|
-| B | `lac_ha` (bản mẫu thật, A chọn 18/12; kèm `scenery.json` sinh ra) | #2162 |
-| D | `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van` | xem GitHub (nhãn dev-d, mục 84) |
+| B | `lac_ha` (bản mẫu thật, A chọn 18/12), `hac_phong`, `am_suong`, `han_van` (A chia lại 18/12: D chưa có md nào sau ~14 giờ); mỗi bản đồ kèm `scenery.json` sinh ra | #2162, #2144 |
+| D | `lang_hoang`, `uy_van` (nếu tới ~05:00 18/12 D chưa có nhánh thì B làm tiếp theo mạch truyện) | #2144 (nhãn dev-d, mục 84) |
 | G | `trieu_khu`, `u_hon_dien`, `kiem_trach`, `thien_mon_ha`, `ho_lam_hai`, `ma_xa_hoang`, `bi_canh_linh_hu` | xem GitHub (nhãn dev-g, mục 84) |
