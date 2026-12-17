@@ -382,5 +382,13 @@ Chỗ cụ thể hoá hoặc khác với văn bản ở mục 2-4:
 | Kết quả `kiem_trach` | 2126 sprite cho 2325 ô cây (63 cổ thụ: 61 2x2 + 2 3x3; 11 màu nhuộm); phủ ĐÚNG 2325 ô |
 | Kết quả `lac_ha` | 1110 sprite cho 1205 ô cây |
 
-(Bảng A/B hiệu năng chạy khung hình đầy đủ ở mục dưới khi có.)
+**A/B hiệu năng chạy khung hình (CPU 4x, `kiem_trach`, 50 bot, sương + thời tiết + nước, `visual=1`; `scenery=0` so `scenery=1`; hai lượt; cảnh trấn: ít cây trong khung nhìn, camera trong rừng dày do C đo ở #2156):**
+
+| Bậc | JS p95 (ms) tắt -> bật | Draw call p95 | Heap giữ sau GC (MB) tắt -> bật | Trần (mục 6.2) |
+|---|---|---|---|---|
+| Thấp | 1,0 / 0,9 -> 1,0 / 1,0 | 6 -> 6 | 35,6 / 35,7 -> 35,7 / 35,7 | +0,5 ms, +1 draw, +3 MB: ĐẠT |
+| Vừa | 1,0 / 1,1 -> 1,2 / 1,1 | 8 -> 8 | 36,9 / 36,9 -> 36,6 / 36,7 | +0,7 ms, +1, +4 MB: ĐẠT |
+| Cao | 1,1 / 1,1 -> 1,2 / 1,2 | 8 -> 8 | 36,8 / 36,8 -> 36,7 / 36,6 | +1,0 ms, +1, +5 MB: ĐẠT |
+
+Chênh JS p95 <= 0,1 ms (trong dao động đo), draw call KHÔNG đổi (cùng MỘT texture), heap giữ thấp hơn một chút (2126 sprite thay 2325 vì cổ thụ gộp ô). Số đo ca RỪNG DÀY vẫn chờ C.
 
