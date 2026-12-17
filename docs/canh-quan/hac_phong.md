@@ -14,6 +14,7 @@
 | Đá đen | #7c7a78 | đá nứt, đá tảng, trụ đá chỉ đường |
 | Đá bóng | #5f5d5c | mặt khuất của đá, nền bia, thân cây chết |
 | Nấm đỏ sẫm | #a05a4a | nấm, huyết mộc, vết gỉ trên kiếm gãy |
+| Nấm tối | #6e3a34 | mũ nấm sẫm, vết gỉ cũ trên kiếm gãy, thân huyết mộc |
 | Ánh phủ lạnh | #8c93a6 | ánh xám lạnh phủ lên cảnh, sương gió |
 | Sương bạc | #b9bcc6 | sương mặt hồ, mây thấp, tro bay |
 
