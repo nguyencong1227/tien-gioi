@@ -59,6 +59,12 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(d).toMatch(/this\.retiringTrees = \[\]/);
   });
 
+  it("số đo `maxStepMs` (lần gọi bộ rải lâu nhất trong một khung) được chép từ job cả lúc đang rải lẫn lúc thay cây, cho E2E", () => {
+    expect(body("stepScenery")).toMatch(/st\.maxStepMs = run\.job\.maxMs;/);
+    expect(body("applyScenery")).toMatch(/st\.maxStepMs = job\.maxMs;/);
+    expect(body("startScenery")).toMatch(/maxStepMs: 0,/);
+  });
+
   it("rải bị lỗi (`failed`) thì bỏ việc, GIỮ cây mặc định, ghi lý do (điều kiện của A, #2164)", () => {
     const f = body("stepScenery");
     expect(f).toMatch(/r === "failed"/);

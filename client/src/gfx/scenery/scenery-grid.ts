@@ -57,12 +57,15 @@ export function cellDist2(x: number, y: number, px: number, py: number): number 
  * Lưới vùng của bản đồ (`w * h` byte, các bit `ZONE_*`). Hành lang đường chính = đường đi ngắn nhất (BFS 4 hướng trên ô đi được) từ tâm trấn tới từng cổng, cộng một ô hai bên
  * (4 hướng): dựng một lần, theo ô logic, tính cả khi ô đó là cỏ chứ không phải `T.Dirt` (một số cổng nối đường mòn trên cỏ).
  */
-export function buildZones(map: SceneryMap, npcs: readonly SceneryNpc[]): Uint8Array {
+export function* buildZonesGen(
+  map: SceneryMap,
+  npcs: readonly SceneryNpc[],
+): Generator<void, Uint8Array, void> {
   const { w, h } = map.def;
   const z = new Uint8Array(w * h);
   const town = map.townPx;
   const lair = map.lairPx;
-  for (let y = 0; y < h; y++)
+  for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       let bits = 0;
       for (const p of map.portals) {
@@ -78,8 +81,24 @@ export function buildZones(map: SceneryMap, npcs: readonly SceneryNpc[]): Uint8A
       if (town.r > 0 && cellDist2(x, y, town.x, town.y) <= town.r * town.r) bits |= ZONE_TOWN;
       z[y * w + x] = bits;
     }
+    // chia lát theo hàng: dựng cả lưới một lúc là ~9 ms ở bản đồ lớn (x4 ở CPU 4x), lát đầu của `SceneryJob` thành lát nặng nhất
+    if ((y & ZONE_ROWS_PER_SLICE_MASK) === ZONE_ROWS_PER_SLICE_MASK) yield;
+  }
+  yield; // trước phần tìm đường (BFS toàn bản đồ)
   if (town.r > 0 && map.portals.length > 0) markRoads(map, z);
   return z;
+}
+
+/** Số hàng mỗi lát khi dựng vùng = `ZONE_ROWS_PER_SLICE_MASK + 1` (luỹ thừa của 2). */
+const ZONE_ROWS_PER_SLICE_MASK = 15;
+
+/** Như `buildZonesGen` chạy một mạch (cho bộ kiểm, test): cùng kết quả. */
+export function buildZones(map: SceneryMap, npcs: readonly SceneryNpc[]): Uint8Array {
+  const g = buildZonesGen(map, npcs);
+  for (;;) {
+    const r = g.next();
+    if (r.done) return r.value;
+  }
 }
 
 function markRoads(map: SceneryMap, z: Uint8Array): void {

@@ -12,6 +12,7 @@ export class SceneryJob {
   private out: ScenerySet | null = null;
   private stepCount = 0;
   private msTotal = 0;
+  private msMax = 0;
   private err: string | null = null;
 
   constructor(
@@ -40,6 +41,10 @@ export class SceneryJob {
   }
   get ms(): number {
     return this.msTotal;
+  }
+  /** Thời gian LÂU NHẤT của MỘT lần gọi `step` / `tryStep` (ms): phần việc của bộ rải trong một khung. E2E đo cái này thay cho độ dài khung (khung dài do cả trang, không riêng cảnh quan). */
+  get maxMs(): number {
+    return this.msMax;
   }
 
   /** Lý do thất bại của `tryStep` (`null` nếu chưa lỗi). */
@@ -74,7 +79,9 @@ export class SceneryJob {
       }
       if (!(this.clock() - t0 < budgetMs)) break; // `!(a < b)` cũng dừng khi đồng hồ trả NaN
     }
-    this.msTotal += Math.max(0, this.clock() - t0);
+    const dt = Math.max(0, this.clock() - t0);
+    this.msTotal += dt;
+    if (dt > this.msMax) this.msMax = dt;
     return this.out !== null;
   }
 }
