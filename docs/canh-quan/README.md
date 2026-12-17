@@ -99,4 +99,4 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 |---|---|---|
 | B | `lac_ha` (bản mẫu thật, A chọn 18/12; kèm `scenery.json` sinh ra) | #2162 |
 | D | `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van` | xem GitHub (nhãn dev-d, mục 84) |
-| G | `trieu_khu`, `u_hon_dien`, `kiem_trach`, `thien_mon_ha`, `ho_lam_hai`, `ma_xa_hoang`, `bi_canh_linh_hu` | xem GitHub (nhãn dev-g, mục 84) |
+| G | `trieu_khu`, `u_hon_dien`, `kiem_trach`, `thien_mon_ha`, `ho_lam_hai`, `ma_xa_hoang` ✅, `bi_canh_linh_hu` | xem GitHub (nhãn dev-g, mục 84) |
