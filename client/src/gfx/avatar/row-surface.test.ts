@@ -24,16 +24,17 @@ interface FakePage {
   puts: { x: number; y: number; w: number; h: number }[];
 }
 
-function fake() {
+function fake(opts: { readback?: boolean } = {}) {
   const pages = new Map<string, FakePage>();
   const log: string[] = [];
+  /** Số lần `createImageData` được gọi (cấp ImageData mới): mỗi lần ghi hàng mà cấp mới là rác (#2137). */
+  const images = { created: 0 };
   const mkTex = (p: FakePage): PageTexture => ({
     getContext: () => ({
-      createImageData: (w: number, h: number) => ({
-        data: new Uint8ClampedArray(w * h * 4),
-        width: w,
-        height: h,
-      }),
+      createImageData: (w: number, h: number) => {
+        images.created++;
+        return { data: new Uint8ClampedArray(w * h * 4), width: w, height: h };
+      },
       putImageData: (
         img: { data: Uint8ClampedArray; width?: number; height?: number },
         x: number,
@@ -64,15 +65,24 @@ function fake() {
           puts: [],
         };
         pages.set(key, p);
-        (p as FakePage & { tex?: PageTexture }).tex = mkTex(p);
-        return (p as FakePage & { tex: PageTexture }).tex;
+        const tex = mkTex(p);
+        // Phaser 3.90 `CanvasTexture` dựng sẵn bản `ImageData` cả trang (để `getPixel` / `setPixel`): giả đúng bốn trường đó
+        if (opts.readback)
+          Object.assign(tex, {
+            imageData: { width: w, height: h },
+            data: new Uint8ClampedArray(4),
+            buffer: new ArrayBuffer(4),
+            pixels: new Uint32Array(1),
+          });
+        (p as FakePage & { tex?: PageTexture }).tex = tex;
+        return tex;
       },
       get: (key) => (pages.get(key) as FakePage & { tex: PageTexture }).tex,
       exists: (key) => pages.has(key),
       remove: (key) => void (pages.delete(key), log.push(`remove ${key}`)),
     },
   };
-  return { scene, pages, log };
+  return { scene, pages, log, images };
 }
 
 const slotOf = (page: number, line: number, col: number, cells: number): RowSlot => ({
@@ -217,6 +227,47 @@ describe("AvatarRowSurface", () => {
     expect(s.write("D", slotOf(0, 0, 0, 2), 2, rowPixels(2, 1))).toBe(true); // tạo lại
     expect(s.createStats.pagesCreated).toBe(3);
     expect(s.write("D", slotOf(0, 0, 0, 2), 2, rowPixels(2, 1))).toBe(false); // ghi đè cùng khoá
+  });
+
+  it("dùng lại MỘT ImageData cho mỗi cỡ hàng (không cấp mới mỗi lần ghi: ~1,9 MB / giây rác ở #2137) mà điểm ảnh các hàng vẫn không lẫn vào nhau", () => {
+    const { s, pages, images } = mk();
+    // sáu hàng cùng cỡ (2 khung), giá trị khác nhau, đặt ở ba cột x hai dòng
+    for (let i = 0; i < 6; i++)
+      s.write(`R${i}`, slotOf(0, Math.floor(i / 3), (i % 3) * 2, 2), 2, rowPixels(2, 10 + i));
+    expect(images.created).toBe(1);
+    s.write("W", slotOf(0, 2, 0, 3), 3, rowPixels(3, 99)); // cỡ khác (3 khung): một ImageData nữa
+    expect(images.created).toBe(2);
+    s.write("R0", slotOf(0, 0, 0, 2), 2, rowPixels(2, 77)); // ghép lại hàng cũ: vẫn dùng lại
+    expect(images.created).toBe(2);
+    const p = pages.get("av-0")!;
+    const at = (x: number, y: number) => p.pixels[(y * p.w + x) * 4];
+    expect(at(0, 0)).toBe(77); // R0 ghi đè
+    expect(at(8, 0)).toBe(11); // R1 còn nguyên dù bộ đệm đã bị hàng sau ghi đè
+    expect(at(16, 0)).toBe(12);
+    expect(at(0, 3)).toBe(13);
+    expect(at(8, 3)).toBe(14);
+    expect(at(16, 3)).toBe(15);
+    expect(at(0, 6)).toBe(99);
+    s.destroy();
+    s.write("X", slotOf(0, 0, 0, 2), 2, rowPixels(2, 1));
+    expect(images.created).toBe(3); // sau destroy kho được dọn: cấp lại
+  });
+
+  it("trang mới bỏ bản sao đọc ngược cả trang của Phaser (imageData / data / buffer / pixels = null: ~2 MB heap mỗi trang, #2137); texture không có các trường đó không bị thêm gì", () => {
+    const withRb = mk(fake({ readback: true }));
+    withRb.s.write("A", slotOf(0, 0, 0, 2), 2, rowPixels(2, 1));
+    withRb.s.write("B", slotOf(1, 0, 0, 2), 2, rowPixels(2, 1));
+    for (const k of ["av-0", "av-1"]) {
+      const tex = withRb.scene.textures.get(k) as unknown as Record<string, unknown>;
+      for (const f of ["imageData", "data", "buffer", "pixels"])
+        expect(tex[f], `${k}.${f}`).toBeNull();
+    }
+    // vẫn ghi / tải được bình thường sau khi bỏ
+    expect(withRb.s.flush(2)).toEqual([0, 1]);
+    const plain = mk();
+    plain.s.write("A", slotOf(0, 0, 0, 2), 2, rowPixels(2, 1));
+    const tex = plain.scene.textures.get("av-0") as unknown as Record<string, unknown>;
+    for (const f of ["imageData", "data", "buffer", "pixels"]) expect(f in tex).toBe(false);
   });
 
   it("destroy huỷ mọi trang; evict sau khi trang đã mất không ném", () => {

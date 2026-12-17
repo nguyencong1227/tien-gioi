@@ -143,6 +143,24 @@ describe("AvatarSystem", () => {
     );
   });
 
+  it("chỗ ngồi của bậc chất lượng ĐẾN được controller (#2137): bậc Thấp 12 chỗ; người thứ 13 chỉ cướp được chỗ khi gần hơn người yếu nhất QUÁ đệm 96 px", () => {
+    const { sys } = make("low");
+    const key = sys.lookKeyFor(view());
+    const walk = (u: AvatarUser, now: number, prio: number) =>
+      sys.frame(u, key, "walk", "down", false, now, prio);
+    const seated = Array.from({ length: 12 }, () => ({}) as AvatarUser);
+    for (const u of seated) walk(u, 0, -200); // 12 người cùng cách 200 px: đầy chỗ
+    expect(sys.controller.stats()).toMatchObject({ seated: 12, seatCap: 12 });
+    const near: AvatarUser = {};
+    walk(near, 5000, -150); // hơn người yếu nhất 50 px < đệm 96: không cướp
+    expect(near.seatedAt).toBeUndefined();
+    walk(near, 5300, -120); // hơn 80 px < 96: vẫn không
+    expect(near.seatedAt).toBeUndefined();
+    walk(near, 5600, -100); // hơn 100 px > 96: cướp
+    expect(near.seatedAt).toBe(5600);
+    expect(sys.controller.stats()).toMatchObject({ seated: 12, seatSwaps: 1 });
+  });
+
   it("giãn cách tải trang của bậc chất lượng ĐẾN được controller: bậc Thấp, hàng ghép thứ hai trong vòng 100 ms của lần tải trước phải chờ rồi mới hiện; bậc Cao nhất thì hiện ngay", async () => {
     for (const [tier, gap] of [
       ["low", 100],
@@ -261,19 +279,19 @@ describe("AvatarSystem", () => {
   it("lớp phủ ?perf=1: dòng `av` đăng ký lúc dựng, đọc số đo của controller, gỡ khi destroy (dựng lại cảnh không để dòng cũ)", async () => {
     const { sys } = make("low");
     const line = () => readPerfExtras().find(([k]) => k === "av")?.[1];
-    expect(line()).toBe("hàng 0 chờ 0 trang 0/2 tải 0 ghép 0 (0 ms)");
+    expect(line()).toBe("hàng 0 chờ 0 trang 0/2 ngồi 0/12 tải 0 ghép 0 (0 ms)");
     const key = sys.lookKeyFor(view());
     const user: AvatarUser = {};
     await flush();
     sys.frame(user, key, "idle", "down", false, 0);
-    expect(line()).toMatch(/^hàng 0 chờ 1 trang 0\/2 tải 0 ghép 0 /); // đã xin, chưa ghép
+    expect(line()).toMatch(/^hàng 0 chờ 1 trang 0\/2 ngồi 1\/12 tải 0 ghép 0 /); // đã xin, chưa ghép
     ticks(sys, 0);
-    expect(line()).toMatch(/^hàng 1 chờ 0 trang 1\/2 tải 1 ghép 1 \(/);
+    expect(line()).toMatch(/^hàng 1 chờ 0 trang 1\/2 ngồi 1\/12 tải 1 ghép 1 \(/);
     sys.destroy();
     expect(line()).toBeUndefined();
     // dựng hệ mới: dòng mới, số đếm mới; hệ cũ đã destroy KHÔNG gỡ nhầm dòng của hệ mới
     const second = make("low");
-    expect(line()).toBe("hàng 0 chờ 0 trang 0/2 tải 0 ghép 0 (0 ms)");
+    expect(line()).toBe("hàng 0 chờ 0 trang 0/2 ngồi 0/12 tải 0 ghép 0 (0 ms)");
     sys.destroy();
     expect(line()).toBeDefined();
     second.sys.destroy();
