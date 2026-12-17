@@ -15,8 +15,10 @@ import {
   groupSceneryPairs,
   MAX_REPEAT,
   median,
+  mergeSceneryResults,
   parseRepeat,
   parseSceneryReady,
+  planSceneryWrite,
   sceneryPairScenarios,
   sceneryReadyJs,
 } from "./scenery-perf.mjs";
@@ -477,6 +479,90 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
     });
   });
 
+  describe("ghép kết quả đo MỘT PHẦN vào tệp mốc (mergeSceneryResults / planSceneryWrite)", () => {
+    const row = (id: string, v: number) => ({ id, updateP95Ms: v });
+    const old = [row("a", 1), row("a", 2), row("a", 3), row("b", 4), row("b", 5), row("b", 6)];
+
+    it("đo lại `a`: thay TRỌN các lượt cũ của `a` (không lẫn cũ / mới), giữ nguyên `b`, lượt mới nối sau", () => {
+      const out = mergeSceneryResults(old, [row("a", 10), row("a", 20), row("a", 30)]);
+      expect(out.map((r: { id: string }) => r.id)).toEqual(["b", "b", "b", "a", "a", "a"]);
+      expect(
+        out
+          .filter((r: { id: string }) => r.id === "a")
+          .map((r: { updateP95Ms: number }) => r.updateP95Ms),
+      ).toEqual([10, 20, 30]);
+      expect(out.filter((r: { id: string }) => r.id === "b")).toEqual(old.slice(3));
+    });
+
+    it("id mới thì nối thêm, không mất lượt cũ nào; không sửa mảng đầu vào", () => {
+      const snapshot = JSON.stringify(old);
+      const fresh = [row("c", 7)];
+      const out = mergeSceneryResults(old, fresh);
+      expect(out).toHaveLength(7);
+      expect(out.slice(0, 6)).toEqual(old);
+      expect(JSON.stringify(old)).toBe(snapshot);
+      expect(fresh).toHaveLength(1);
+    });
+
+    it("tệp cũ không phải mảng -> chỉ phần vừa đo; phần tử cũ không có id chuỗi được GIỮ (không đoán là trùng)", () => {
+      expect(mergeSceneryResults(null, [row("a", 1)])).toEqual([row("a", 1)]);
+      expect(mergeSceneryResults({ a: 1 }, [row("a", 1)])).toEqual([row("a", 1)]);
+      const odd = [{ x: 1 }, { id: 5 }, null, row("a", 9)];
+      expect(mergeSceneryResults(odd, [row("a", 1)])).toEqual([
+        { x: 1 },
+        { id: 5 },
+        null,
+        row("a", 1),
+      ]);
+    });
+
+    it("planSceneryWrite: đo cả bộ (partial = false) -> GHI ĐÈ bằng kết quả mới, không đọc tệp cũ", () => {
+      const p = planSceneryWrite({
+        partial: false,
+        existingText: JSON.stringify(old),
+        fresh: [row("c", 7)],
+      });
+      expect(p).toEqual({ out: [row("c", 7)], merged: false, kept: 0, warn: "" });
+    });
+
+    it("planSceneryWrite: đo MỘT PHẦN -> GHÉP, báo số lượt cũ giữ lại", () => {
+      const p = planSceneryWrite({
+        partial: true,
+        existingText: JSON.stringify(old),
+        fresh: [row("a", 10)],
+      });
+      expect(p.merged).toBe(true);
+      expect(p.kept).toBe(3); // ba lượt `b`
+      expect(p.out).toHaveLength(4);
+      expect(p.warn).toBe("");
+    });
+
+    it("planSceneryWrite: chưa có tệp cũ -> ghi phần vừa đo, không cảnh báo", () => {
+      expect(planSceneryWrite({ partial: true, existingText: null, fresh: [row("a", 1)] })).toEqual(
+        {
+          out: [row("a", 1)],
+          merged: false,
+          kept: 0,
+          warn: "",
+        },
+      );
+    });
+
+    it("planSceneryWrite: tệp cũ HỎNG (không phải JSON / không phải mảng) -> ghi phần vừa đo KÈM cảnh báo (không im lặng mất mốc)", () => {
+      const bad = planSceneryWrite({ partial: true, existingText: "{hong", fresh: [row("a", 1)] });
+      expect(bad.merged).toBe(false);
+      expect(bad.out).toEqual([row("a", 1)]);
+      expect(bad.warn).toContain("không đọc được");
+      const notArr = planSceneryWrite({
+        partial: true,
+        existingText: '{"a":1}',
+        fresh: [row("a", 1)],
+      });
+      expect(notArr.merged).toBe(false);
+      expect(notArr.warn).toContain("không phải mảng");
+    });
+  });
+
   describe("mốc đo máy rảnh đã commit (docs/perf-scenery-results.json, 18/12/2026)", () => {
     const base = JSON.parse(
       fs.readFileSync(path.join(repo, "docs/perf-scenery-results.json"), "utf8"),
@@ -648,6 +734,15 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
     it("`--avatar` KHÔNG kéo theo nhóm cặp (hai nhóm opt-in tách nhau); nhóm cặp không ghi đè ma trận chính", () => {
       expect(src).toContain("ALL_SCENARIOS.filter((s) => s.optIn && !s.pair)");
       expect(src).toMatch(/isQuick \|\|\s+wantAvatar \|\|\s+wantSceneryPairs \|\|/);
+    });
+
+    it("--write ghi mốc cặp qua planSceneryWrite; chạy MỘT PHẦN (--only / --tier / --cpu / --quick) thì partial = true (ghép, không ghi đè)", () => {
+      expect(src).toContain("planSceneryWrite({");
+      expect(src).toMatch(
+        /partial:\s*isQuick \|\| Boolean\(filterOnly\) \|\| Boolean\(filterTier\) \|\| Boolean\(filterCpu\)/,
+      );
+      expect(src).toContain("fresh: pairItems,");
+      expect(src).toContain("JSON.stringify(plan.out, null, 2)");
     });
 
     it("--repeat đọc bằng parseRepeat (hàm thuần, đã test riêng), giá trị xấu -> mã thoát 2 trước khi mở Chrome", () => {
