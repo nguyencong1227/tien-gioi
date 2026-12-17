@@ -1,11 +1,11 @@
-// Bộ chuyển đổi MỎNG `scenery.json` -> catalog (scenery-pack.ts, L1b): client không chứa `sanitizeScenery`, nên ở đây (a) ĐỐI CHIẾU từng trường với
+// Bộ chuyển đổi MỎNG `scenery.json` -> catalog (src/gfx/scenery/scenery-pack.ts, L1b; test nằm ở scripts/ vì dùng bộ dựng .mjs, ngoài phạm vi tsc của src/): client không chứa `sanitizeScenery`, nên ở đây (a) ĐỐI CHIẾU từng trường với
 // `sanitizeScenery` trên đầu ra THẬT của bộ dựng (hai đường phải ra cùng một catalog), (b) tệp hỏng không bao giờ làm ném lỗi.
 import { describe, expect, it } from "vitest";
-import { fixtureMd } from "../../../scripts/canh-quan-fixture";
-import { buildSceneryJson, parseCanhQuanMd } from "../../../scripts/canh-quan-md.mjs";
-import { sanitizeScenery } from "./scenery-data";
-import { sceneryFromPackJson } from "./scenery-pack";
-import { DEFAULT_SCENERY_LIMITS, type SceneryCatalog } from "./scenery-types";
+import { fixtureMd } from "./canh-quan-fixture";
+import { buildSceneryJson, parseCanhQuanMd } from "./canh-quan-md.mjs";
+import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
+import { sceneryFromPackJson } from "../src/gfx/scenery/scenery-pack";
+import { DEFAULT_SCENERY_LIMITS, type SceneryCatalog } from "../src/gfx/scenery/scenery-types";
 
 const json = (id: string, edit?: (s: string) => string) =>
   JSON.parse(JSON.stringify(buildSceneryJson(id, parseCanhQuanMd(fixtureMd(id, edit)))));
