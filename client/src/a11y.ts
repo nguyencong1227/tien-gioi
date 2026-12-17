@@ -181,7 +181,9 @@ export function focusModal(modalEl: HTMLElement | null): void {
 }
 
 /**
- * Trả focus về trigger element đã mở modal, hoặc canvas của game
+ * Trả focus về trigger element đã mở modal (chỉ khi nó đánh dấu `data-a11y-restore="1"` và còn trong trang); không có thì thử focus canvas của game: canvas CHỈ nhận focus nếu focus
+ * được (có `tabindex`), mà canvas game không có (A quyết 17/12: không thêm, vì đổi hành vi focus / outline / vòng Tab của cả game; phím game bắt ở `window` nên BODY là trạng thái "đang chơi"
+ * đúng). Nên hộp mở từ NPC (Thủ Môn, Thợ Tóc) không có `triggerEl` thì sau khi đóng focus về BODY: điều kiện chắc chắn duy nhất là focus KHÔNG còn nằm trong hộp đã ẩn.
  */
 export function returnFocus(triggerEl?: HTMLElement | null): void {
   if (
