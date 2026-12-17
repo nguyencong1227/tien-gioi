@@ -16,7 +16,7 @@ import {
   ZONE_CLEAR,
   ZONE_ROAD,
   ZONE_TOWN,
-  buildZones,
+  buildZonesGen,
   cellDist2,
   growsOk,
   nearAny8,
@@ -207,7 +207,7 @@ function* placeAllGen(
   const { w, h } = map.def;
   const tiles = map.tiles;
   const s = (map.def.seed ^ hashId(map.def.id)) | 0;
-  const zones = buildZones(map, npcs);
+  const zones = yield* buildZonesGen(map, npcs); // dựng vùng là phần nặng nhất của lát đầu (~9 ms ở kiem_trach, x4 ở CPU 4x): chia lát theo hàng
   const claimed = new Uint8Array(w * h); // 0 trống, 1 vật chặn, 2 vật không chặn
   const sig = new Int32Array(w * h); // chữ ký (loại, biến thể) đã quyết của ô, để chống lặp; 0 = chưa
   const out: Raw[] = [];

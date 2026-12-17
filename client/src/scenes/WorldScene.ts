@@ -736,6 +736,8 @@ export class WorldScene extends Phaser.Scene {
     error?: string;
     steps: number;
     ms: number;
+    /** Lần gọi bộ rải LÂU NHẤT trong một khung (ms): phần việc riêng của cảnh quan, không lẫn nhịp khung của cả trang. */
+    maxStepMs: number;
     applyMs: number;
     objects: number;
     big: number;
@@ -1443,6 +1445,7 @@ export class WorldScene extends Phaser.Scene {
       source: "temp",
       steps: 0,
       ms: 0,
+      maxStepMs: 0,
       applyMs: 0,
       objects: 0,
       big: 0,
@@ -1495,6 +1498,7 @@ export class WorldScene extends Phaser.Scene {
     const r = run.job.tryStep(SCENERY_BUDGET_MS);
     st.steps = run.job.steps;
     st.ms = run.job.ms;
+    st.maxStepMs = run.job.maxMs;
     if (r === "failed") {
       // dữ liệu lạ làm bộ rải ném lỗi: bỏ việc, GIỮ cây mặc định (không bao giờ để lỗi lọt ra vòng cập nhật)
       this.sceneryRun = undefined;
@@ -1519,6 +1523,7 @@ export class WorldScene extends Phaser.Scene {
     const st = this.scenery!;
     st.steps = job.steps;
     st.ms = job.ms;
+    st.maxStepMs = job.maxMs;
     st.fingerprint = set.fingerprint;
     let treeCells = 0;
     for (const t of this.map.tiles) if (t === T.Tree) treeCells++;

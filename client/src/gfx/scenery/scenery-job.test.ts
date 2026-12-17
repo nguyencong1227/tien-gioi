@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { getMap } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { SceneryJob } from "./scenery-job";
-import { npcSpotsOf, placeScenery } from "./scenery-place";
+import { buildZones, buildZonesGen } from "./scenery-grid";
+import { npcSpotsOf, placeScenery, placeSceneryGen } from "./scenery-place";
 import { sceneryViolations } from "./scenery-check";
 import { sanitizeScenery } from "./scenery-data";
 import { sampleCatalog } from "./scenery-fixture";
@@ -42,13 +43,14 @@ describe("SceneryJob: chạy theo ngân sách, cho đúng kết quả placeScene
     }
   });
 
-  it("lượt VẬT CHẶN (lượt tốn nhất) cũng chia theo hàng: catalog chỉ có cây (không thảm / cảnh / cụm) thì số lát = số hàng bản đồ + 1", () => {
+  it("lượt VẬT CHẶN (lượt tốn nhất) cũng chia theo hàng: catalog chỉ có cây (không thảm / cảnh / cụm) thì số lát = số hàng bản đồ + 1 + lát dựng vùng", () => {
     for (const mid of ["kiem_trach", "lac_ha", "han_van"]) {
       const m = getMap(mid)!;
       const { catalog } = tempCatalog(mid);
       const job = new SceneryJob(m, catalog, "mid", npcSpotsOf(mid), fakeClock(1).now);
       while (!job.step(1e9));
-      expect(job.steps, mid).toBe(m.def.h + 1);
+      // số hàng + 1 (lát cuối) + các lát dựng vùng (mỗi 16 hàng một lát + một lát trước phần tìm đường)
+      expect(job.steps, mid).toBe(m.def.h + 1 + Math.floor(m.def.h / 16) + 1);
     }
   });
 
@@ -103,6 +105,69 @@ describe("SceneryJob: chạy theo ngân sách, cho đúng kết quả placeScene
     job.step(0);
     expect(job.result).toBeNull();
     expect(job.done).toBe(false);
+  });
+});
+
+describe("dựng vùng chia lát (buildZonesGen): lát đầu của SceneryJob không còn nặng", () => {
+  it("chia theo hàng (mỗi 16 hàng một lát) rồi một lát trước phần tìm đường; kết quả y hệt chạy một mạch (buildZones)", () => {
+    for (const id of ["kiem_trach", "lac_ha", "hac_phong"]) {
+      const map = getMap(id)!;
+      const npcs = npcSpotsOf(id);
+      const g = buildZonesGen(map, npcs);
+      let yields = 0;
+      let r = g.next();
+      while (!r.done) {
+        yields++;
+        r = g.next();
+      }
+      expect(yields, id).toBe(Math.floor(map.def.h / 16) + 1);
+      expect(Array.from(r.value), id).toEqual(Array.from(buildZones(map, npcs)));
+    }
+  });
+
+  it("lát nặng nhất của cả việc rải (đồng hồ thật, Node) nhỏ hơn nhiều tổng: không còn lát đầu ~9 ms dồn một cục ở kiem_trach", () => {
+    const id = "kiem_trach";
+    const g = placeSceneryGen(getMap(id)!, tempCatalog(id).catalog, "mid", npcSpotsOf(id));
+    const times: number[] = [];
+    for (;;) {
+      const t0 = performance.now();
+      const r = g.next();
+      times.push(performance.now() - t0);
+      if (r.done) break;
+    }
+    const total = times.reduce((a, b) => a + b, 0);
+    // chừa chỗ cho máy tải (đồng hồ thật): lát nặng nhất không quá nửa tổng (trước khi chia lát: lát đầu ~9 / ~22 ms = 40 % và là lát duy nhất > 5 ms)
+    expect(Math.max(...times)).toBeLessThan(total * 0.5);
+    expect(times.length).toBeGreaterThan(getMap(id)!.def.h);
+  });
+});
+
+describe("SceneryJob.maxMs: lần gọi lâu nhất trong một khung", () => {
+  const id = "lac_ha";
+  const map = getMap(id)!;
+  const cat = sampleCatalog(id);
+  const npcs = npcSpotsOf(id);
+
+  it("bằng lần gọi lâu nhất (không phải tổng): ngân sách nhỏ chia nhiều lần gọi, mỗi lần ngắn; ngân sách lớn xong trong MỘT lần gọi dài", () => {
+    const small = new SceneryJob(map, cat, "high", npcs, fakeClock(1).now);
+    while (!small.step(3)) {
+      /* chạy hết */
+    }
+    const big = new SceneryJob(map, cat, "high", npcs, fakeClock(1).now);
+    expect(big.step(1e9)).toBe(true);
+    expect(small.maxMs).toBeGreaterThan(0);
+    expect(small.maxMs).toBeLessThan(small.ms); // nhiều lần gọi: lần lâu nhất < tổng
+    expect(big.maxMs).toBe(big.ms); // một lần gọi: lần lâu nhất = tổng
+    expect(small.maxMs).toBeLessThan(big.maxMs / 5); // chia lát thật sự làm khung ngắn đi
+  });
+
+  it("mới tạo thì 0; không âm khi đồng hồ chạy lùi", () => {
+    const job = new SceneryJob(map, cat, "high", npcs, fakeClock(1).now);
+    expect(job.maxMs).toBe(0);
+    let t = 100;
+    const back = new SceneryJob(map, cat, "high", npcs, () => (t -= 5));
+    back.step(1);
+    expect(back.maxMs).toBe(0);
   });
 });
 
