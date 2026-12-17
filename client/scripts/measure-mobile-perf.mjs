@@ -27,7 +27,9 @@ import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { parseOverlayCounts } from "./perf-gate.mjs";
 import {
+  AVATAR_PACK_URL,
   avatarBudgetLines,
+  avatarPackFile,
   avatarTableMd,
   avatarVerdict,
   parseAvatarStats,
@@ -53,7 +55,6 @@ const BUDGET_PATH = path.join(REPO, "client/perf-budget.json");
 const RESULTS_JSON_PATH = path.join(REPO, "docs/perf-mobile-results.json");
 // Gói hình ngoại hình theo lớp L0 (mục 81) CHƯA nằm trong `client/dist` (chờ người dùng chốt cỡ khung): kịch bản `?avatar=lop` cần nó, nên phục vụ thẳng từ `docs/art` ở `/assets/avatar/`
 // (cùng cách `server/scripts/e2e-ngoai-hinh-lop.ts`; KHÔNG ghi gì vào kho)
-const AVATAR_PACK_URL = "/assets/avatar/";
 const AVATAR_PACK_DIR = path.join(REPO, "docs/art/ngoai-hinh/l0");
 // Trang atlas ngoại hình: 21 x 8 ô 48x64 = 1008 x 512 px RGBA (`AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` ở `gfx/avatar/avatar-system.ts`)
 const AVATAR_PAGE_BYTES = 1008 * 512 * 4;
@@ -102,14 +103,8 @@ if (fs.existsSync(BUDGET_PATH)) {
 const server = http.createServer((req, res) => {
   const urlPath = req.url.split("?")[0];
   if (urlPath.startsWith(AVATAR_PACK_URL)) {
-    const rel = path.normalize(decodeURIComponent(urlPath.slice(AVATAR_PACK_URL.length)));
-    const file = path.join(AVATAR_PACK_DIR, rel);
-    // chặn thoát khỏi thư mục gói (`..`) và thư mục / tệp không có
-    if (
-      !file.startsWith(AVATAR_PACK_DIR + path.sep) ||
-      !fs.existsSync(file) ||
-      fs.statSync(file).isDirectory()
-    ) {
+    const file = avatarPackFile(urlPath, AVATAR_PACK_DIR);
+    if (!file) {
       res.writeHead(404);
       res.end();
       return;
@@ -723,15 +718,14 @@ try {
       for (const e of pageErrors.slice(0, 3)) console.error(`      ${e.slice(0, 400)}`);
       loadFailures++;
     }
-    if (process.env.TG_PERF_DEBUG)
-      console.log(
-        "  [DEBUG snap]",
-        rawSnap,
-        "| draw:",
-        drawRes?.result?.result?.value,
-        "| overlay:",
-        overlayRes?.result?.result?.value,
-      );
+    console.log(
+      "  [DEBUG snap]",
+      rawSnap,
+      "| draw:",
+      drawRes?.result?.result?.value,
+      "| overlay:",
+      overlayRes?.result?.result?.value,
+    );
     const snap = rawSnap ? JSON.parse(rawSnap) : null;
     const heapBytes = memoryRes?.result?.result?.value || 0;
     const heapMb = Number((heapBytes / (1024 * 1024)).toFixed(1));
@@ -940,11 +934,12 @@ if (avatarItems.length > 0) {
     const AVATAR_JSON_PATH = path.join(REPO, "docs/perf-mobile-avatar-results.json");
     fs.writeFileSync(
       AVATAR_JSON_PATH,
+      // newline final: tệp qua `prettier --check .` (JSON.stringify không tự thêm)
       JSON.stringify(
         results.filter((r) => optInIds.has(r.id)),
         null,
         2,
-      ),
+      ) + "\n",
       "utf-8",
     );
     console.log(`- Đã lưu kết quả ngoại hình (JSON): ${AVATAR_JSON_PATH}`);
