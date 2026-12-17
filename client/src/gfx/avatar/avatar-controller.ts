@@ -44,6 +44,8 @@ export interface AvatarControllerOptions {
    * nhiều hàng mới gộp vào MỘT lần tải; hàng hiện chậm hơn chừng này, không bao giờ bị bỏ đói.
    */
   minUploadGapMs?: number;
+  /** Hạn chờ hàng mới (ms) trước khi thả hàng cũ đang hiện (mặc định `AVATAR_HOLD_MS`). */
+  holdMs?: number;
   /** Tiền tố khoá texture trang và khoá hoạt ảnh (mặc định `avatar-page-` / `av|`). */
   pagePrefix?: string;
   animPrefix?: string;
@@ -53,10 +55,20 @@ export interface AvatarControllerOptions {
   clock?: () => number;
 }
 
-/** Trạng thái gắn với MỘT người (cảnh giữ trên thực thể): hàng đang xin. */
+/**
+ * Trạng thái gắn với MỘT người (cảnh giữ trên thực thể): hàng đang xin (`want`) và hàng ĐANG HIỆN (`shown`: hàng gần nhất mà `bind` đã trả hoạt ảnh cho cảnh).
+ * `shown` giữ tham chiếu riêng: khi người đổi trạng thái / hướng mà hàng mới chưa sẵn sàng thì cảnh VẪN phát hoạt ảnh của hàng cũ (bước `keep`), nên hàng cũ KHÔNG được bị đẩy ra
+ * (frame bị huỷ dưới chân sprite làm Phaser ném `glTexture` null, vòng lặp game chết: #2134). Thả khi hàng mới được trả, khi `unbind`, hoặc quá `holdMs` chờ.
+ */
 export interface AvatarUser {
   want?: RowWant;
+  shown?: RowWant;
+  /** Mốc (đồng hồ cảnh) lúc đổi `want` gần nhất: tính hạn chờ `holdMs`. */
+  waitSince?: number;
 }
+
+/** Chờ hàng mới quá chừng này (ms) mà vẫn chưa có thì thả hàng cũ đang hiện (cảnh rơi về bản dựng sẵn): tránh kẹt khi trang đầy toàn hàng đang hiện. */
+export const AVATAR_HOLD_MS = 1500;
 
 export interface AvatarAnim {
   /** Khoá hoạt ảnh Phaser đã đăng ký (`scene.anims`). */
@@ -163,20 +175,39 @@ export class AvatarController {
       : null;
     const prev = user.want;
     if (!prev || prev.lookKey !== lookKey || prev.state !== state || prev.dir !== baked) {
-      if (prev) this.cache.release(prev);
+      // Hàng cũ ĐANG HIỆN (cảnh còn phát hoạt ảnh của nó) thì GIỮ tham chiếu tới khi hàng mới được trả; chưa hiện bao giờ thì thả ngay
+      if (prev && prev !== user.shown) this.cache.release(prev);
       user.want = { lookKey, state, dir: baked, priority };
+      user.waitSince = now;
       this.cache.want(user.want, now);
     }
     const key = rowCacheKey(lookKey, state, baked);
-    if (this.cache.status(key) !== "ready" || !this.visible.has(key)) return null;
+    if (this.cache.status(key) !== "ready" || !this.visible.has(key)) {
+      // Chờ quá lâu (trang đầy toàn hàng đang hiện): thả hàng cũ để nhường chỗ; `shown` rỗng báo cho `AvatarSystem.frame` biết cảnh phải về bản dựng sẵn
+      if (
+        user.shown &&
+        user.shown !== user.want &&
+        now - (user.waitSince ?? now) >= (this.o.holdMs ?? AVATAR_HOLD_MS)
+      ) {
+        this.cache.release(user.shown);
+        user.shown = undefined;
+      }
+      return null;
+    }
     this.cache.touch({ lookKey, state, dir: baked }, now);
+    // Hàng mới được trả: cảnh sẽ chuyển sang nó, thả hàng cũ đã giữ
+    if (user.shown && user.shown !== user.want) this.cache.release(user.shown);
+    user.shown = user.want;
     return { key: this.animKeyOf(key), flip: def.directional ? flip : false };
   }
 
   /** Người rời vùng nhìn / bị huỷ / tắt ngoại hình theo lớp: thả hàng đang giữ. */
   unbind(user: AvatarUser): void {
     if (user.want) this.cache.release(user.want);
+    if (user.shown && user.shown !== user.want) this.cache.release(user.shown);
     user.want = undefined;
+    user.shown = undefined;
+    user.waitSince = undefined;
   }
 
   /** Gọi MỖI KHUNG: ghép các hàng chờ trong ngân sách, đăng ký hoạt ảnh của hàng mới, tải tối đa N trang lên GPU, định kỳ gỡ hàng cũ. */
