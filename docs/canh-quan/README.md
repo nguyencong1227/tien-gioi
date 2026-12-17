@@ -67,6 +67,7 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 | Lớp xa và hiệu ứng | >= 4 dòng, >= 1 `xa`, >= 2 `hieu_ung` | >= 3, >= 1, >= 1 |
 | Cụm | >= 3 dòng | >= 2 |
 | `Ưu tiên` 1 | mỗi bảng Cây / Thảm / Cảnh >= 2 dòng ưu tiên 1 | như thường |
+| Chữ ký vật chặn 1x1 ưu tiên 1 | Cây: tổng `Biến thể` của các dòng `Chặn=co`, `Chân=1x1`, ưu tiên 1 >= 3 (hai dòng x 2 biến thể là đủ). Cảnh: các dòng `Chặn=co`, `Chân=1x1`, ưu tiên 1 (bảng Cảnh không có cột Biến thể, mỗi dòng một chữ ký) phải KHÔNG CÓ dòng nào (bản đồ không có đá) hoặc >= 3 dòng | như thường |
 | Tổng Cây + Thảm + Cảnh | <= 40 dòng (mỗi loại x biến thể là khung trong atlas; ngân sách do B chốt, có thể cắt thêm) | <= 30 |
 
 ## 3. Luật nội dung (cùng luật mọi nội dung game)
