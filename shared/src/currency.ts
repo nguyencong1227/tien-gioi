@@ -246,9 +246,19 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   huyen_ho: { chance: 0.8, min: 25, max: 55 },
   ngu_vi_yeu_ho: { chance: 0.9, min: 45, max: 95 },
   cuu_vi_thien_ho: { chance: 0.9, min: 70, max: 140 },
+  // Xà tộc ở Ma Xà Hoang (#2104 lát Xà-A): sáu loài Kim Đan cùng cỡ Sương Hồ / Độc Thiềm; số khởi đầu, đo lại bằng `can-bang`
+  thanh_lan_mang: { chance: 0.8, min: 22, max: 48 },
+  xa_tram: { chance: 0.8, min: 26, max: 56 },
+  thanh_lan_xa: { chance: 0.8, min: 24, max: 52 },
+  bich_lan_xa: { chance: 0.85, min: 32, max: 66 },
+  xa_ma_mang: { chance: 0.9, min: 42, max: 90 },
+  kim_lan_mang: { chance: 0.9, min: 60, max: 120 },
   // Hai trùm Hồ tộc (lát Hồ-A2): trùm chia cho đội, thấp hơn Hắc Giao (exp 6400 rơi 300-490) theo exp
   ngoc_dien_ho_co: { chance: 1, min: 130, max: 220 },
   van_tuong_ho_vuong: { chance: 1, min: 210, max: 350 },
+  // Hai trùm Xà tộc (lát Xà-A, #2104): trùm chia cho đội, NEU theo Hồ bosses (exp 2350 / 4250) thấp hơn Hắc Giao; số khởi đầu, đo lại `can-bang`
+  huyen_lan_xa_quan: { chance: 1, min: 120, max: 200 },
+  bach_mieu_xa_vuong: { chance: 1, min: 200, max: 330 },
   // Quái Nguyên Anh (M7.5b): cao hơn loài Kim Đan cùng vai nhưng PHẢI giữ thứ tự theo `exp` với mọi loài khác (`currency.test.ts`: Xích Mãng exp 900 rơi ~225,
   // Hắc Giao exp 3200 rơi ~395 nên Cốt Tượng / Độc Tước, exp ~1300, nằm giữa hai mức đó). Số khởi đầu, M7.9 hiệu chỉnh theo `docs/CAN_BANG.md`
   han_lang: { chance: 0.8, min: 75, max: 165 },
