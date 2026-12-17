@@ -106,11 +106,16 @@ export const RENDERER_JS = `(() => { const g = window.__scene && window.__scene.
 export function describeRenderer(raw) {
   const s = typeof raw === "string" ? raw.replace(/\s+/g, " ").trim() : "";
   if (!s) return "không rõ";
-  // chỉ giữ phần tên thiết bị trong chuỗi ANGLE ("ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 ..., OpenGL ...)")
-  const short = s.length > 80 ? `${s.slice(0, 77)}...` : s;
+  // Chuỗi ANGLE ("ANGLE (NVIDIA, Vulkan 1.4 (NVIDIA NVIDIA GeForce RTX 5060 (0x2F06)), NVIDIA)"): chỉ giữ tên thiết bị, gộp từ lặp liền nhau ("NVIDIA NVIDIA")
+  const m = s.match(/^ANGLE \(([^,]+), (?:Vulkan [\d.]+ \()?([^,()]+)/);
+  const name = m
+    ? m[2].trim().replace(/\b(\S+) \1\b/g, "$1")
+    : s.length > 80
+      ? `${s.slice(0, 77)}...`
+      : s;
   return /swiftshader|llvmpipe|software|softpipe/i.test(s)
-    ? `phần mềm: ${short}`
-    : `GPU thật: ${short}`;
+    ? `phần mềm: ${name}`
+    : `GPU thật: ${name}`;
 }
 
 /**

@@ -55,35 +55,40 @@
 Cách đo: `node client/scripts/measure-mobile-perf.mjs --avatar --write` (nhóm kịch bản `optIn`, KHÔNG chạy trong `npm run perf:mobile` mặc định và không vào cổng `perf-gate` / nightly): 50 bot giả với 50 ngoại hình khác nhau (`?crowd=50&looks=many`), **ĐI LẠI / đổi hướng / chém / ra vào** (bộ điều khiển `client/scripts/avatar-driver.mjs`; bot giả của `?crowd=N` đứng yên chỉ cần một hàng `idle` mỗi người nên không phản ánh ca xấu), cửa sổ lấy mẫu 10 s. Mỗi cặp bậc x CPU chạy hai kịch bản: `crowd-ref-*` (THAM CHIẾU: cờ ngoại hình TẮT, bot cũng đi lại) và `crowd-walk-*` (cờ BẬT), để lấy draw call "thêm". Dữ liệu thô: `docs/perf-mobile-avatar-results.json`.
 
 <!-- PERF-AVATAR:START -->
-| Kịch bản | Bậc | CPU | Hàng sẵn | Trang / trần (bộ nhớ) | Tải trang (tổng) | Ghép (tổng) | Hàng bị gỡ | Draw call p95 | JS p95 (ms) | Kết luận (tín hiệu sớm) | Dòng LỆCH ngân sách mục 7 |
-|---|---|---|---:|---|---|---|---:|---|---:|---|---|
-| `crowd-walk-low-4x` | LOW | 4x | 51 | 2/2 (3.94 MB) | 92 (đỉnh 1/khung) | 258 hàng, 439 ms (đỉnh 14.6 ms/khung) | 201 | 3 (thêm 0) | 7.1 | không đạt | Ghép CPU, khung lâu nhất (ms, quy về CPU 4x): 14.6 (<= 4) |
-| `crowd-walk-mid-4x` | MID | 4x | 106 | 4/4 (7.88 MB) | 85 (đỉnh 1/khung) | 293 hàng, 491.3 ms (đỉnh 12.8 ms/khung) | 176 | 5 (thêm 0) | 4.7 | không đạt | Ghép CPU, khung lâu nhất (ms, quy về CPU 4x): 12.8 (<= 4) |
-| `crowd-walk-high-4x` | HIGH | 4x | 227 | 8/8 (15.75 MB) | 64 (đỉnh 1/khung) | 227 hàng, 398.1 ms (đỉnh 13.6 ms/khung) | 0 | 5 (thêm 0) | 5.4 | không đạt | Ghép CPU, khung lâu nhất (ms, quy về CPU 4x): 13.6 (<= 4) |
-| `crowd-walk-low-6x` | LOW | 6x | 54 | 2/2 (3.94 MB) | 94 (đỉnh 1/khung) | 267 hàng, 697.8 ms (đỉnh 24.1 ms/khung) | 209 | 3 (thêm 0) | 10.2 | không đạt | Ghép CPU, khung lâu nhất (ms, quy về CPU 4x): 16.07 (<= 4); JS update p95 (ms): 10.2 (<= 9 (bậc)) |
-| `crowd-walk-mid-6x` | MID | 6x | 100 | 4/4 (7.88 MB) | 85 (đỉnh 1/khung) | 280 hàng, 722.5 ms (đỉnh 18.9 ms/khung) | 169 | 5 (thêm 0) | 6.2 | không đạt | Ghép CPU, khung lâu nhất (ms, quy về CPU 4x): 12.6 (<= 4) |
-| `crowd-walk-high-6x` | HIGH | 6x | 223 | 8/8 (15.75 MB) | 70 (đỉnh 1/khung) | 223 hàng, 595.4 ms (đỉnh 23.7 ms/khung) | 0 | 5 (thêm 0) | 6.3 | không đạt | Ghép CPU, khung lâu nhất (ms, quy về CPU 4x): 15.8 (<= 4) |
+| Kịch bản | Bậc | CPU | Bộ dựng hình | Hàng sẵn (giữ cũ, quá hạn) | Trang / trần (bộ nhớ) | Tải trang (tổng) | Ghép (tổng) | Hàng bị gỡ | Draw call p95 | JS p95 (ms) | Kết luận (tín hiệu sớm) | Dòng LỆCH ngân sách mục 7 |
+|---|---|---|---|---|---|---|---|---:|---|---:|---|---|
+| `crowd-walk-low-4x` | LOW | 4x | GPU thật: NVIDIA GeForce RTX 5060 | 51 (giữ 10, quá hạn 4) | 2/2 (3.94 MB) | 96 (đỉnh 1/khung) | 291 hàng, 476.9 ms (đỉnh 15.2 ms/khung) | 233 | 3 (thêm 0) | 6.4 | không đạt | Ghép CPU, khung lâu nhất (ms, quy về CPU 4x): 15.2 (<= 4) |
+| `crowd-walk-mid-4x` | MID | 4x | GPU thật: NVIDIA GeForce RTX 5060 | 105 (giữ 3, quá hạn 0) | 4/4 (7.88 MB) | 88 (đỉnh 1/khung) | 290 hàng, 466.3 ms (đỉnh 12.2 ms/khung) | 178 | 5 (thêm 0) | 4.7 | không đạt | Ghép CPU, khung lâu nhất (ms, quy về CPU 4x): 12.2 (<= 4) |
+| `crowd-walk-high-4x` | HIGH | 4x | GPU thật: NVIDIA GeForce RTX 5060 | 221 (giữ 0, quá hạn 0) | 8/8 (15.75 MB) | 59 (đỉnh 1/khung) | 221 hàng, 369.3 ms (đỉnh 12.6 ms/khung) | 0 | 5 (thêm 0) | 5.6 | không đạt | Ghép CPU, khung lâu nhất (ms, quy về CPU 4x): 12.6 (<= 4) |
+| `crowd-walk-low-6x` | LOW | 6x | GPU thật: NVIDIA GeForce RTX 5060 | 58 (giữ 19, quá hạn 6) | 2/2 (3.94 MB) | 101 (đỉnh 1/khung) | 264 hàng, 674.2 ms (đỉnh 22.4 ms/khung) | 206 | 3 (thêm 0) | 9.5 | không đạt | Ghép CPU, khung lâu nhất (ms, quy về CPU 4x): 14.93 (<= 4); JS update p95 (ms): 9.5 (<= 9 (bậc)) |
+| `crowd-walk-mid-6x` | MID | 6x | GPU thật: NVIDIA GeForce RTX 5060 | 103 (giữ 6, quá hạn 0) | 4/4 (7.88 MB) | 84 (đỉnh 1/khung) | 279 hàng, 690.6 ms (đỉnh 19.2 ms/khung) | 166 | 5 (thêm 0) | 6.1 | không đạt | Ghép CPU, khung lâu nhất (ms, quy về CPU 4x): 12.8 (<= 4) |
+| `crowd-walk-high-6x` | HIGH | 6x | GPU thật: NVIDIA GeForce RTX 5060 | 228 (giữ 0, quá hạn 0) | 8/8 (15.75 MB) | 74 (đỉnh 1/khung) | 228 hàng, 598.7 ms (đỉnh 20.6 ms/khung) | 0 | 5 (thêm 0) | 6.3 | không đạt | Ghép CPU, khung lâu nhất (ms, quy về CPU 4x): 13.73 (<= 4) |
 <!-- PERF-AVATAR:END -->
 
-**Đối chiếu từng dòng với ngân sách ƯỚC TÍNH ở `docs/THIET_KE_NGOAI_HINH.md` mục 7** (số đo ở CPU 4x, lần đo 17/12 trên máy chung tải 7-15, nên dao động cỡ ±1 ms; **tín hiệu sớm**, gói L0 là mẫu):
+**Bộ dựng hình của số đo (điều kiện của A, cột "Bộ dựng hình" ở bảng):** Chrome headless trên **GPU thật NVIDIA GeForce RTX 5060** (qua ANGLE / Vulkan), KHÔNG phải SwiftShader và KHÔNG phải điện thoại: `perf:mobile` chỉ giảm CPU 4x / 6x cho phần JS, còn tải trang, vẽ và canvas 2D chạy trên GPU máy chủ, nhanh hơn Mali / Adreno. Tên lấy THẬT từ `WEBGL_debug_renderer_info` của trang (không còn là dòng chữ cố định), nên máy không có GPU sẽ tự ghi "phần mềm: ..." và số đo không bị gán nhầm.
+
+**Đối chiếu từng dòng với ngân sách ƯỚC TÍNH ở `docs/THIET_KE_NGOAI_HINH.md` mục 7** (CPU 4x; hai lần đo ngày 17/12 cho số gần nhau, bảng ở trên là lần thứ hai; máy chung nên dao động cỡ ±1,5 ms; **tín hiệu sớm**, gói L0 là mẫu):
 
 | Dòng ngân sách (mục 7) | Ước tính | Đo (Thấp / Vừa / Cao, CPU 4x) | Kết luận |
 |---|---|---|---|
 | Bộ nhớ trang ngoại hình, 50 người | ~6-18 MB | 3,94 / 7,88 / 15,75 MB (2 / 4 / 8 trang, ĐÚNG trần bậc) | ĐẠT (Thấp dưới dải vì chỉ 2 trang, xem dòng LRU) |
 | Số trang <= trần bậc | 2 / 4 / 8 | 2 / 4 / 8 (chạm trần cả ba bậc) | ĐẠT |
 | Draw call thêm so với cờ tắt | <= số trang + 2 | thêm 0 ở cả sáu ô (p95 3 / 5 / 5, bằng kịch bản tham chiếu) | ĐẠT |
-| Ghép CPU, khung lâu nhất | <= 4 ms ở CPU 4x | **14,6 / 12,8 / 13,6 ms** (6x quy về 4x: 16,1 / 12,6 / 15,8) | **LỆCH ~3-4 lần, ở CẢ sáu ô** |
+| Ghép CPU, khung lâu nhất | <= 4 ms ở CPU 4x | **15,2 / 12,2 / 12,6 ms** (6x quy về 4x: 14,9 / 12,8 / 13,7) | **LỆCH ~3-4 lần, ở CẢ sáu ô** |
 | Tải trang lên GPU trong một khung | <= 1 | đỉnh 1 / 1 / 1 | ĐẠT (nhưng 6-9 lần tải / giây ở mọi bậc, mỗi lần cả trang 1008x512) |
-| JS update p95 | <= 9 / 11 / 13 ms theo bậc | 7,1 / 4,7 / 5,4 ms (6x: **10,2** / 6,2 / 6,3) | ĐẠT năm ô; **LỆCH một ô: Thấp 6x 10,2 > 9** |
+| JS update p95 | <= 9 / 11 / 13 ms theo bậc | 6,4 / 4,7 / 5,6 ms (6x: **9,5** / 6,1 / 6,3) | ĐẠT năm ô; **LỆCH một ô: Thấp 6x 9,5 > 9** (lần đo trước 10,2) |
 
 Ngoài các dòng của mục 7 (số đo chưa có ngân sách, ghi lại để quyết):
-- **LRU thrash ở bậc Thấp và Vừa:** 50 người cần ~225 hàng (~4,5 hàng mỗi người), Thấp chỉ chứa ~50, Vừa ~105, nên trong 10 s gỡ 170-210 hàng và ghép lại 260-290 hàng; bậc Cao chứa đủ (227 hàng, gỡ 0). Ghép lại liên tục là nguồn của cả đỉnh ghép lẫn tần suất tải trang ở trên. Mục 7 dự kiến "vượt trần thì người xa dùng bản rút gọn": số đo cho thấy bản rút gọn CHƯA đủ cứu (hoặc chưa kích hoạt) ở đám đông 50 người đi lại.
-- **Heap JS tăng ~25-35 MB** so với kịch bản tham chiếu cùng bậc (cờ tắt 36-45 MB, cờ bật 61-75 MB); chưa rõ nguồn (lớp hình đã giải mã, bề mặt hàng, hay cấu trúc LRU). Chưa có ngân sách riêng cho dòng này.
-- **JS update p95 tăng 3,5-6 ms ở 4x** (cờ tắt 1,2-1,4 ms, cờ bật 4,7-7,1 ms), gần hết là ghép; trung bình chi phí ghép chỉ 4-5 % thời gian (tổng 398-491 ms / 10 s) nên khung hình vẫn 60 FPS (p95 khung 16,67 ms ở cả sáu ô), vấn đề nằm ở ĐỈNH một khung chứ không ở mức trung bình.
+- **LRU thrash ở bậc Thấp và Vừa:** 50 người cần ~225 hàng (~4,5 hàng mỗi người), Thấp chỉ chứa ~50, Vừa ~105, nên trong 10 s gỡ 166-233 hàng và ghép lại 264-291 hàng; bậc Cao chứa đủ (221-228 hàng, gỡ 0). Ghép lại liên tục là nguồn của cả đỉnh ghép lẫn tần suất tải trang ở trên. Mục 7 dự kiến "vượt trần thì người xa dùng bản rút gọn": số đo cho thấy bản rút gọn CHƯA đủ cứu (hoặc chưa kích hoạt) ở đám đông 50 người đi lại.
+- **Hàng "giữ cũ" (nit của A ở #2135; cột "Hàng sẵn (giữ cũ, quá hạn)"):** người đổi hướng mà hàng mới chưa sẵn sàng thì giữ hàng cũ cho cảnh phát tiếp (bản sửa #2134). Ở bậc Thấp lúc kết thúc cửa sổ có **10 / 50 người (4x) và 19 / 50 người (6x) đang giữ hàng cũ**, và 4 / 6 lần đã quá `holdMs` (1,5 s) phải thả hàng cũ cho cảnh rơi về bản dựng sẵn; Vừa giữ 3 / 6 người, 0 lần quá hạn; Cao 0. Nghĩa là ở Thấp, hàng "đang hiện" chiếm tới ~1/5-2/5 chỗ của trang 2 trang (51-58 hàng). `waitSince` đặt lại mỗi lần đổi hướng nên người đổi hướng dồn dập có thể giữ hàng cũ lâu hơn 1,5 s (không rò: `unbind` vẫn thả).
+- **Heap JS tăng ~30-38 MB** so với kịch bản tham chiếu cùng bậc (cờ tắt 38,5-39 MB, cờ bật 68,6-76,7 MB ở 4x); chưa rõ nguồn (lớp hình đã giải mã, bề mặt hàng, hay cấu trúc LRU). Chưa có ngân sách riêng cho dòng này.
+- **JS update p95 tăng 3,4-5,3 ms ở 4x** (cờ tắt 1,1-1,4 ms, cờ bật 4,7-6,4 ms), gần hết là ghép; chi phí ghép trung bình chỉ 4-5 % thời gian (tổng 369-477 ms / 10 s) nên khung hình vẫn 60 FPS (p95 khung 16,67 ms ở cả sáu ô), vấn đề nằm ở ĐỈNH một khung chứ không ở mức trung bình.
 
-**Vì sao đỉnh ghép ~13-15 ms dù `budgetMs` chỉ 2-4 ms:** `RowCache.tick` kiểm ngân sách GIỮA các hàng và luôn ghép ÍT NHẤT MỘT hàng mỗi lượt (không bỏ đói, `row-cache.ts`), nên đỉnh khung >= chi phí MỘT hàng ghép trọn (~13-15 ms ở CPU 4x, ~3,5 ms ở 1x). Hướng chữa (việc của lát sau, KHÔNG làm ở PR này): chia ghép một hàng ra nhiều khung (theo khung hình hoặc theo lớp), hoặc giảm chi phí một hàng (đo xem nhuộm màu hay `drawImage` chiếm phần lớn), cộng thêm bản rút gọn thật sự cho người ở xa để Thấp / Vừa bớt thrash.
+**Vì sao đỉnh ghép ~12-15 ms dù `budgetMs` chỉ 2-4 ms:** `RowCache.tick` kiểm ngân sách GIỮA các hàng và luôn ghép ÍT NHẤT MỘT hàng mỗi lượt (không bỏ đói, `row-cache.ts`), nên đỉnh khung >= chi phí MỘT hàng ghép trọn (~12-15 ms ở CPU 4x, ~3-4 ms ở 1x). Hướng chữa (việc của lát sau, KHÔNG làm ở PR này; issue #2136 / #2137): chia ghép một hàng ra nhiều khung (theo khung hình hoặc theo lớp), hoặc giảm chi phí một hàng (đo xem nhuộm màu hay `drawImage` chiếm phần lớn), cộng thêm bản rút gọn thật sự cho người ở xa để Thấp / Vừa bớt thrash.
 
-**Giới hạn của phép đo này:** Chrome headless với SwiftShader (canvas 2D và WebGL đều chạy bằng CPU máy chủ, có thể làm ghép đắt hơn điện thoại thật); gói L0 chỉ có thân + một kiểu tóc / y phục / vũ khí nên số hàng mỗi người ít hơn bộ đủ; 50 bot giả đi theo quy luật cố định (không phải người thật). Cờ `?avatar=lop` vẫn TẮT mặc định; bảng này CHỈ báo đạt / không đạt, không bật gì.
+**Phép đo bắt được lỗi cũ (đột biến trên Chrome thật, nit của A ở #2135):** hoàn tác bản sửa #2134 (`bind` thả `prev` vô điều kiện) rồi `node client/scripts/measure-mobile-perf.mjs --only crowd-walk-low-4x` THOÁT MÃ 1 với đúng `TypeError: Cannot read properties of null (reading 'glTexture')` ở `batchSprite` (vòng lặp game chết); mã đã sửa thì không có ngoại lệ nào ở cả sáu ô. Kịch bản này là ca "ép trang đầy" (bậc Thấp, 2 trang, 50 bot đổi hướng liên tục) mà `e2e:ngoai-hinh-lop` (vài người) không bắt được.
+
+**Giới hạn của phép đo này:** máy chủ đo (GPU thật RTX 5060, không phải điện thoại; GPU di động và canvas 2D trên điện thoại có thể chậm hơn nhiều, số "ghép CPU" có thể còn lệch nhiều hơn); gói L0 chỉ có thân + một kiểu tóc / y phục / vũ khí nên số hàng mỗi người ít hơn bộ đủ; 50 bot giả đi theo quy luật cố định (không phải người thật). Cờ `?avatar=lop` vẫn TẮT mặc định; bảng này CHỈ báo đạt / không đạt, không bật gì.
 
 ### 2.2 Thời gian vào thế giới trên mạng 4G giả lập (`timeToWorld4gMs`)
 

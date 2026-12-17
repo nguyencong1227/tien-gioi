@@ -272,7 +272,7 @@ describe("avatarTableMd", () => {
     expect(md[2]).toContain("(thêm 2)");
     expect(md[2]).toContain("| đạt | - |");
     expect(md[0]).toContain("| Bộ dựng hình |");
-    expect(md[2]).toContain("| GPU thật: ANGLE (NVIDIA");
+    expect(md[2]).toContain("| GPU thật: NVIDIA GeForce RTX 5060 |");
     expect(md[2]).toContain("(giữ 2, quá hạn 3)");
     expect(md[3]).toContain("| không rõ |");
     expect(md[3]).toContain("?/?");
@@ -301,9 +301,20 @@ describe("avatarTableMd", () => {
 
 describe("describeRenderer (bảng ghi rõ GPU thật hay phần mềm, điều kiện của A)", () => {
   it("tên có SwiftShader / llvmpipe / software là PHẦN MỀM, tên khác là GPU thật, rỗng / không phải chuỗi là 'không rõ'", () => {
-    expect(describeRenderer("ANGLE (NVIDIA, NVIDIA GeForce RTX 5060, OpenGL 4.5)")).toMatch(
-      /^GPU thật: ANGLE \(NVIDIA/,
+    expect(describeRenderer("ANGLE (NVIDIA, NVIDIA GeForce RTX 5060, OpenGL 4.5)")).toBe(
+      "GPU thật: NVIDIA GeForce RTX 5060",
     );
+    // chuỗi THẬT của máy đo (Vulkan): tên thiết bị, bỏ mã 0x..., gộp "NVIDIA NVIDIA"
+    expect(
+      describeRenderer(
+        "ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5060 (0x00002F06)), NVIDIA)",
+      ),
+    ).toBe("GPU thật: NVIDIA GeForce RTX 5060");
+    expect(
+      describeRenderer(
+        "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)",
+      ),
+    ).toBe("phần mềm: SwiftShader Device");
     expect(describeRenderer("Google SwiftShader")).toBe("phần mềm: Google SwiftShader");
     expect(describeRenderer("llvmpipe (LLVM 15)")).toMatch(/^phần mềm: /);
     for (const bad of ["", "   ", null, undefined, 5, {}])
@@ -311,7 +322,7 @@ describe("describeRenderer (bảng ghi rõ GPU thật hay phần mềm, điều 
   });
 
   it("chuỗi dài bị cắt (bảng không phình), khoảng trắng thừa được gọn", () => {
-    const long = describeRenderer("ANGLE   " + "x".repeat(200));
+    const long = describeRenderer("Mali " + "x".repeat(200));
     expect(long.length).toBeLessThan(110);
     expect(long).toContain("...");
     expect(long).not.toContain("  ");
