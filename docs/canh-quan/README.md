@@ -69,6 +69,8 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 | `Ưu tiên` 1 | mỗi bảng Cây / Thảm / Cảnh >= 2 dòng ưu tiên 1 | như thường |
 | Chữ ký vật chặn 1x1 ưu tiên 1 | Cây: tổng `Biến thể` của các dòng `Chặn=co`, `Chân=1x1`, ưu tiên 1 >= 3 (hai dòng x 2 biến thể là đủ). Cảnh: các dòng `Chặn=co`, `Chân=1x1`, ưu tiên 1 (bảng Cảnh không có cột Biến thể, mỗi dòng một chữ ký) phải KHÔNG CÓ dòng nào (bản đồ không có đá) hoặc >= 3 dòng | như thường |
 | Khuôn chặn có Ưu tiên 1 | MỖI khuôn chặn có trong tệp (Cây, hoặc Cảnh `Chặn=co`, theo `Chân`: `1x1`, `2x2`...) cần >= 1 dòng `Ưu tiên` 1. Bậc Thấp chỉ vẽ Ưu tiên 1 mà vị trí khuôn không đổi theo bậc: cổ thụ `2x2` chỉ Ưu tiên 2 thì ô chặn của nó bị bỏ trống ở bậc Thấp (tường tàng hình). `npm run canh-quan -w client` đỏ nếu thiếu | như thường |
+| Cây phải `Chặn=co`, `Cao` >= 2 | MỌI dòng bảng Cây: `Chặn=co` (cây là vật chặn; hình thuần ghi ở bảng Thảm thực vật) và `Cao` >= 2 tới khi có hình cho lớp ô (L4). Test khung đỏ ngay ở PR, không đợi tới lúc sinh `scenery.json` |
+| Cảnh `Chặn=khong` không `Cao` >= 3 | `sanitizeScenery` cấm vật không chặn cao >= 3 (người đi xuyên qua biến mất giữa tán): cho `Chặn=co` hoặc hạ `Cao` |
 | Tổng Cây + Thảm + Cảnh | <= 40 dòng (mỗi loại x biến thể là khung trong atlas; ngân sách do B chốt, có thể cắt thêm) | <= 30 |
 
 ## 3. Luật nội dung (cùng luật mọi nội dung game)
