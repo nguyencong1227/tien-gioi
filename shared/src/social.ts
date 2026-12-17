@@ -608,6 +608,11 @@ export const TITLES: readonly TitleDef[] = [
   { id: "kp1", text: "Lữ Khách", group: "kham_pha" },
   { id: "kp2", text: "Phong Trần", group: "kham_pha" },
   { id: "kp3", text: "Tuyết Lữ", group: "kham_pha" },
+  // Mốc tầng Vô Nhai Uyên (issue #2055 lát T4.2): tháp 40 tầng, bộ đếm `tower` = tầng cao nhất đã thắng; bốn mốc 10/20/30/40.
+  { id: "vn10", text: "Đăng Tháp", group: "kham_pha" },
+  { id: "vn20", text: "Xuyên Uyên", group: "kham_pha" },
+  { id: "vn30", text: "Diệt Hồn", group: "kham_pha" },
+  { id: "vn40", text: "Siêu Thoát", group: "kham_pha" },
   // Ba lựa chọn cuối của truyện (chương 10, #1703 lát 10-E, `final-choice.ts`): mở khi chọn lần đầu, giữ mãi
   { id: "fcp", text: "Phong Thiên", group: "luan_hoi" },
   { id: "fcm", text: "Khai Thiên", group: "luan_hoi" },
@@ -1056,6 +1061,39 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     group: "kham_pha",
     cond: { counter: "map:han_van", atLeast: 1 },
     reward: { titleId: "kp3", duyen: 2 },
+  },
+  // Mốc tầng Vô Nhai Uyên (issue #2055 lát T4.2): bộ đếm `tower` = tầng cao nhất đã thắng (max, máy chủ ghi khi thắng tầng, `WorldRoom.ts`); bốn mốc 10/20/30/40, mỗi mốc thưởng một danh hiệu `vn*`.
+  {
+    id: "thap_10",
+    name: "Mười Tầng Đầu",
+    desc: "Đạt tầng mười Vô Nhai Uyên: bước đầu chinh phục ngọn tháp giam tàn hồn dưới vực sâu.",
+    group: "kham_pha",
+    cond: { counter: "tower", atLeast: 10 },
+    reward: { titleId: "vn10", duyen: 2 },
+  },
+  {
+    id: "thap_20",
+    name: "Nửa Tháp Dưới",
+    desc: "Đạt tầng hai mươi Vô Nhai Uyên: hoàn tất nửa tháp dưới đầy cựu chiến binh cổ xưa.",
+    group: "kham_pha",
+    cond: { counter: "tower", atLeast: 20 },
+    reward: { titleId: "vn20", duyen: 3 },
+  },
+  {
+    id: "thap_30",
+    name: "Ba Mươi Tầng",
+    desc: "Đạt tầng ba mươi Vô Nhai Uyên: tiến vào nửa tháp trên, nơi quái Hóa Thần canh giữ.",
+    group: "kham_pha",
+    cond: { counter: "tower", atLeast: 30 },
+    reward: { titleId: "vn30", duyen: 4 },
+  },
+  {
+    id: "thap_40",
+    name: "Tột Đỉnh Tháp",
+    desc: "Đạt tầng bốn mươi Vô Nhai Uyên: chinh phục trọn ngọn tháp, siêu thoát muôn nghìn tàn hồn.",
+    group: "kham_pha",
+    cond: { counter: "tower", atLeast: 40 },
+    reward: { titleId: "vn40", duyen: 5 },
   },
   // Ba lựa chọn cuối của truyện (chương 10, #1703 lát 10-E): bộ đếm `choice:<id>` đặt = 1 bởi máy chủ khi chọn (`final-choice.ts`); chỉ danh hiệu, KHÔNG Duyên (thưởng truyện đi qua `grantRewards`).
   {
