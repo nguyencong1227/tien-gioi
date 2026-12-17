@@ -24,7 +24,9 @@ import {
   TOWER_DAILY_FLOORS,
   TOWER_MIN_REALM,
   TOWER_MSG,
+  TOWER_REWARD,
   roomNameOf,
+  towerFloorOf,
   type SoulTower,
   type ToastMsg,
   type TravelToMsg,
@@ -209,9 +211,13 @@ describe("Vô Nhai Uyên — bot solo đi tháp (máy chủ thật, #2057 T6 ph�
     expect(saved.best, "best lên tầng 1").toBe(1);
     expect(saved.daily!.floors, "daily.floors tăng đúng 1 — thưởng KHÔNG nhân đôi").toBe(1);
 
-    // Linh thạch đã trao (tầng 1 lâu la dải thap: 150), đúng một lần.
+    // Linh thạch đã trao ĐÚNG MỘT lần = đúng phần thưởng của tầng 1 (so bằng tuyệt đối, KHÔNG chỉ `> coinBefore`:
+    // bắt được cả "trao thừa" — trao hai / ba lần vẫn `> coinBefore`). Quái tháp KHÔNG rơi Linh thạch nên so bằng an toàn.
+    const f1 = towerFloorOf(1)!;
     const coinAfter = worldOf(bot.room).ctrl.get(sid)!.coin as number;
-    expect(coinAfter, "nhận Linh thạch thưởng tầng").toBeGreaterThan(coinBefore);
+    expect(coinAfter - coinBefore, "Linh thạch thưởng tầng 1 đúng MỘT lần").toBe(
+      TOWER_REWARD[f1.band][f1.kind].coin,
+    );
 
     // HUD `towerState` cuối báo tầng đã thắng, đã nhận thưởng.
     const last = bot.towerStates.at(-1);
