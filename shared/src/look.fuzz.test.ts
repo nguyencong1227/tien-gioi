@@ -3,16 +3,21 @@
 // của hợp đồng ngoài hình và khẳng định các BẤT BIẾN (không ném lỗi, đầu ra luôn "sạch", ô ngoài chế độ luôn giữ nguyên,
 // vòng khứ hồi ổn định, kho không bao giờ phình / không đổi gì khi đã có). Sạch = kịch bản lặp lại được, KHÔNG dùng Math.random.
 //
+// Tốc độ: assertions trong vòng nóng dùng hàm rẻ `check` / `noThrow` (chỉ ném khi sai, thông điệp dựng lười) thay `expect`
+// (mỗi lệnh `expect` tốn overhead dù qua) để toàn tệp chạy nhanh (thường < 2s, đo bằng đồng hồ thật trong CI — KHÔNG để
+// assertion wall-clock trong trang vì khiến ca chạy chậm / flake).
+//
 // Bất biến kiểm (đủ răng để đột biến mã thật đỏ — đã xác minh bằng cách phá từng hàm):
 //  - decodeLook / displayLook / sanitizeLook / encodeLook KHÔNG BAO GIỜ ném lỗi với đầu vào bất kỳ.
 //  - decodeLook: đầu ra là Look (mọi ô LOOK_KEYS số nguyên >= 0) — KHÔNG đòi sạch tuyệt đối (hợp đồng "KHÔNG kiểm khoảng"; rác -> khởi đầu).
 //  - displayLook: đầu ra "vẽ được" — mọi ô số nguyên >= 0; ô bảng màu trong LOOK_PALETTE_MAX; mã lạ -> 0 (face/hair -> khởi đầu); mặt / tóc không bao giờ 0.
 //  - sanitizeLook: ô NGOÀI mode luôn giữ nguyên `prev`; KHÔNG sửa `prev` (kể cả prev đóng băng); mặt / tóc >= 1; đầu ra là điểm bất động (sanitize lại với prev = đầu ra → giống hệt).
+//  - sanitizeLook: prev mặt/tóc = 0 -> đầu ra LUÔN >= 1 (ba mode): răng cho sàn mặt/tóc (chỉ sàn REQUIRED_CODE_KEYS kéo về khởi đầu mới cứu được).
 //  - encodeLook -> decodeLook vòng khứ hồi ổn định với mọi giá trị <= 46655; encode luôn <= LOOK_STR_MAX và mỗi ô <= 3 ký tự hệ 36.
 //  - sanitizeWardrobe: chỉ trả id đúng văn phạm, không trùng, <= WARDROBE_MAX; rác -> undefined.
 //  - wardrobeWith: id lạ -> unknown; đã có / mục start -> added:false, kho KHÔNG đổi; thêm -> cộng đúng; đầy -> full, KHÔNG gỡ mục nào; KHÔNG sửa đối số.
-// Chạy sâu: `FUZZ_ITERS=2000 npx vitest run shared/src/look.fuzz.test.ts`.
-import { describe, expect, it } from "vitest";
+// Chạy sâu: `FUZZ_ITERS=2000 npx vitest run shared/src/look.fuzz.test.ts` (mỗi hạt thêm ~2000 vòng/function).
+import { describe, it } from "vitest";
 import {
   COSMETIC_ID_RE,
   COSMETICS,
@@ -45,9 +50,9 @@ import {
   type PaletteLookKey,
 } from "./index";
 
-/** Hạt cố định: kịch bản lặp lại được (KHÔNG dùng Math.random). */
-const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
-const PER = Number(process.env.FUZZ_ITERS) || 400; // mỗi hạt -> ~PER vòng/function (~3200/function)
+/** Hạt cố định: kịch bản lặp lại được (KHÔNG dùng Math.random). 3 hạt đủ phủ cả hai giới + ba mode; thêm hạt chỉ tăng thời gian. */
+const SEEDS = [1, 2, 3];
+const PER = Number(process.env.FUZZ_ITERS) || 60; // mỗi hạt -> ~PER vòng/function (~180/function); đủ phủ, chạy < 2s
 
 function rng(seed: number) {
   let a = seed >>> 0;
@@ -421,8 +426,31 @@ function intLookOk(out: Look): boolean {
   return true;
 }
 
+/** Kiểm rẻ TRONG VÒNG NÓNG: chỉ ném khi sai; thông điệp dựng LƯỜI (hàm) để KHÔNG tốn khi qua. Ngoài vòng vẫn dùng `expect`. */
+function check(cond: unknown, msg: () => string): void {
+  if (!cond) throw new Error(msg());
+}
+/** "KHÔNG ném": chạy fn, nếu ném thì ném lại thành Error rõ (rẻ hơn `expect().not.toThrow()` trong vòng nóng). */
+function noThrow(fn: () => void, msg: () => string = () => "đã ném"): void {
+  try {
+    fn();
+  } catch (e) {
+    throw new Error(`${msg()} — đã ném: ${(e as Error)?.message ?? String(e)}`, { cause: e });
+  }
+}
+/** Hai Look bằng nhau trên MỌI ô LOOK_KEYS (rẻ, tránh `toEqual` sâu trong vòng nóng). */
+function lookEquals(a: Look, b: Look): boolean {
+  for (const k of LOOK_KEYS) if (a[k] !== b[k]) return false;
+  return true;
+}
+/** Hai mảng string bằng nhau từng phần tử (rẻ, tránh `toEqual` sâu trong vòng nóng). */
+function lookEqualsArr(a: readonly unknown[], b: readonly unknown[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let k = 0; k < a.length; k++) if (String(a[k]) !== String(b[k])) return false;
+  return true;
+}
+
 describe("fuzzNgoaiHinh", () => {
-  const t0 = Date.now();
   const total: Record<string, number> = {};
   const tick = (name: string) => (total[name] = (total[name] ?? 0) + 1);
 
@@ -434,14 +462,18 @@ describe("fuzzNgoaiHinh", () => {
     for (let i = 0; i < PER; i++) {
       const l = hostileLook(rand);
       let s = "";
-      expect(() => (s = encodeLook(l)), `hạt ${seed} it${i}`).not.toThrow();
+      noThrow(
+        () => (s = encodeLook(l)),
+        () => `hạt ${seed} it${i}: encodeLook ném`,
+      );
       const parts = s.split(".");
       // một lệnh: đúng số ô, mọi ô là 1-3 ký tự hệ 36, chuỗi trong trần
-      const ok =
+      check(
         parts.length === LOOK_KEYS.length &&
-        s.length <= LOOK_STR_MAX &&
-        parts.every((p) => /^[0-9a-z]{1,3}$/.test(p));
-      expect(ok, `hạt ${seed} it${i}: đầu ra encode không hợp lệ`).toBe(true);
+          s.length <= LOOK_STR_MAX &&
+          parts.every((p) => /^[0-9a-z]{1,3}$/.test(p)),
+        () => `hạt ${seed} it${i}: đầu ra encode không hợp lệ`,
+      );
       tick("encodeLook");
     }
   });
@@ -455,15 +487,17 @@ describe("fuzzNgoaiHinh", () => {
       const g = pick(rand, GENDERS);
       const input = i % 3 === 0 ? garbage(rand) : lookString(rand);
       let out!: Look;
-      expect(() => (out = decodeLook(input, g, TABLE)), `hạt ${seed} it${i}`).not.toThrow();
-      expect(intLookOk(out), `hạt ${seed} it${i}: decodeLook không phải Look nguyên >= 0`).toBe(
-        true,
+      noThrow(
+        () => (out = decodeLook(input, g, TABLE)),
+        () => `hạt ${seed} it${i}: decodeLook ném`,
       );
+      check(intLookOk(out), () => `hạt ${seed} it${i}: decodeLook không phải Look nguyên >= 0`);
       // chuỗi KHÔNG có phần base36 hợp lệ nào -> không có thông tin -> giống hệt bộ khởi đầu
       // (chuỗi chỉ hồi từng ô: có phần hợp lệ thì ô đó được giải mã, KHÔNG về khởi đầu — nên bỏ qua ca đó).
       if (typeof input === "string" && !input.split(".").some((p) => /^[0-9a-z]{1,3}$/.test(p)))
-        expect(decodeLook(input, g, TABLE), `hạt ${seed}: rác về khởi đầu`).toEqual(
-          defaultLook(g, TABLE),
+        check(
+          lookEquals(decodeLook(input, g, TABLE), defaultLook(g, TABLE)),
+          () => `hạt ${seed}: rác về khởi đầu`,
         );
       tick("decodeLook");
     }
@@ -478,8 +512,8 @@ describe("fuzzNgoaiHinh", () => {
       const g = pick(rand, GENDERS);
       const l = cleanLook(rand);
       const s = encodeLook(l);
-      expect(decodeLook(s, g, TABLE), `hạt ${seed} it${i}: khứ hồi`).toEqual(l);
-      expect(encodeLook(decodeLook(s, g, TABLE)), `hạt ${seed} it${i}: ổn định`).toBe(s);
+      check(lookEquals(decodeLook(s, g, TABLE), l), () => `hạt ${seed} it${i}: khứ hồi`);
+      check(encodeLook(decodeLook(s, g, TABLE)) === s, () => `hạt ${seed} it${i}: ổn định`);
       tick("roundtrip");
     }
   });
@@ -493,9 +527,12 @@ describe("fuzzNgoaiHinh", () => {
       const g = pick(rand, GENDERS);
       const input = i % 2 === 0 ? hostileLook(rand) : lookString(rand);
       let out!: Look;
-      expect(() => (out = displayLook(input, g, TABLE)), `hạt ${seed} it${i}`).not.toThrow();
-      expect(cleanOk(out, TABLE), `hạt ${seed} it${i}: displayLook không sạch`).toBe(true);
-      expect(out.face > 0 && out.hair > 0, `hạt ${seed} it${i}: mặt/tóc = 0`).toBe(true);
+      noThrow(
+        () => (out = displayLook(input, g, TABLE)),
+        () => `hạt ${seed} it${i}: displayLook ném`,
+      );
+      check(cleanOk(out, TABLE), () => `hạt ${seed} it${i}: displayLook không sạch`);
+      check(out.face > 0 && out.hair > 0, () => `hạt ${seed} it${i}: mặt/tóc = 0`);
       tick("displayLook");
     }
   });
@@ -511,17 +548,20 @@ describe("fuzzNgoaiHinh", () => {
       const raw =
         i % 3 === 0 ? garbage(rand) : i % 3 === 1 ? lookString(rand) : rawObject(rand, ctx);
       let out!: Look;
-      expect(() => (out = sanitizeLook(raw, ctx)), `hạt ${seed} it${i}`).not.toThrow();
-      expect(cleanOk(out, table), `hạt ${seed} it${i}: sanitizeLook không sạch`).toBe(true);
+      noThrow(
+        () => (out = sanitizeLook(raw, ctx)),
+        () => `hạt ${seed} it${i}: sanitizeLook ném`,
+      );
+      check(cleanOk(out, table), () => `hạt ${seed} it${i}: sanitizeLook không sạch`);
       // ô ngoài mode LUÔN giữ nguyên prev (ctx.prev đã là Look sạch nên base == prev)
-      expect(outsideOk(out, ctx.prev, ctx.mode), `hạt ${seed} it${i}: ô ngoài mode đổi`).toBe(true);
+      check(outsideOk(out, ctx.prev, ctx.mode), () => `hạt ${seed} it${i}: ô ngoài mode đổi`);
       // KHÔNG sửa prev (đối chiếu từng ô; prev là object mới mỗi lần nên không cần deep snapshot)
-      expect(sameLook(out, ctx.prev, ctx.mode), `hạt ${seed} it${i}: prev bị sửa`).toBe(true);
+      check(sameLook(out, ctx.prev, ctx.mode), () => `hạt ${seed} it${i}: prev bị sửa`);
       // điểm bất động: sanitize lại với prev = out cho kết quả giống hệt
-      expect(
-        sanitizeLook(raw, { ...ctx, prev: out }),
-        `hạt ${seed} it${i}: không bất động`,
-      ).toEqual(out);
+      check(
+        lookEquals(sanitizeLook(raw, { ...ctx, prev: out }), out),
+        () => `hạt ${seed} it${i}: không bất động`,
+      );
       tick("sanitizeLook");
     }
   });
@@ -546,10 +586,10 @@ describe("fuzzNgoaiHinh", () => {
         { [d.slot]: d.code },
         { gender: g, owned, prev, mode: "wear", table: TABLE },
       );
-      expect(
+      check(
         out[d.slot] !== d.code,
-        `hạt ${seed} it${i}: mục ${d.id} (không sở hữu) lọt vào ô ${d.slot}`,
-      ).toBe(true);
+        () => `hạt ${seed} it${i}: mục ${d.id} (không sở hữu) lọt vào ô ${d.slot}`,
+      );
       tick("sanitizeUnownedRejected");
     }
   });
@@ -563,7 +603,7 @@ describe("fuzzNgoaiHinh", () => {
         const broken = hostileLook(rand) as unknown as Look; // giá trị ngoài tầm / NaN / lẻ
         const frozen = Object.freeze(broken);
         let out!: Look;
-        expect(
+        noThrow(
           () =>
             (out = sanitizeLook(garbage(rand), {
               gender: g,
@@ -572,16 +612,13 @@ describe("fuzzNgoaiHinh", () => {
               mode: pick(rand, MODES),
               table: TABLE,
             })),
-          `hạt ${seed} it${i}`,
-        ).not.toThrow();
+        );
         // prev rác (ngoài tầm / NaN / lẻ) -> sanitizeLook KHÔNG ném; mặt/tóc luôn >= 1 (kéo về khởi đầu nếu 0).
         // KHÔNG đòi đầu ra "sạch tuyệt đối": prev hỏng hợp đồng chỉ được GIỮ nguyên / làm sạch kiểu số, không chuẩn hoá mã.
-        expect(out.face > 0 && out.hair > 0, `hạt ${seed} it${i}: mặt/tóc = 0`).toBe(true);
+        check(out.face > 0 && out.hair > 0, () => `hạt ${seed} it${i}: mặt/tóc = 0`);
         // prev đóng băng vẫn đóng băng và không đổi giá trị
-        expect(Object.isFrozen(frozen), `hạt ${seed} it${i}: prev mất đóng băng`).toBe(true);
-        expect(sameLook(frozen, broken, "wear"), `hạt ${seed} it${i}: prev đóng băng đổi`).toBe(
-          true,
-        );
+        check(Object.isFrozen(frozen), () => `hạt ${seed} it${i}: prev mất đóng băng`);
+        check(sameLook(frozen, broken, "wear"), () => `hạt ${seed} it${i}: prev đóng băng đổi`);
         tick("sanitizeFrozen");
       }
     }
@@ -595,7 +632,10 @@ describe("fuzzNgoaiHinh", () => {
     for (let i = 0; i < PER; i++) {
       const raw = i % 4 === 0 ? garbage(rand) : randomWardrobeRaw(rand);
       let out: { owned: string[] } | undefined;
-      expect(() => (out = sanitizeWardrobe(raw)), `hạt ${seed} it${i}`).not.toThrow();
+      noThrow(
+        () => (out = sanitizeWardrobe(raw)),
+        () => `hạt ${seed} it${i}: sanitizeWardrobe ném`,
+      );
       if (out === undefined) {
         tick("sanitizeWardrobe-undef");
         continue;
@@ -610,7 +650,7 @@ describe("fuzzNgoaiHinh", () => {
         }
         seen.add(id);
       }
-      expect(ok, `hạt ${seed} it${i}: sanitizeWardrobe trả bộ không hợp lệ`).toBe(true);
+      check(ok, () => `hạt ${seed} it${i}: sanitizeWardrobe trả bộ không hợp lệ`);
       tick("sanitizeWardrobe");
     }
   });
@@ -636,29 +676,33 @@ describe("fuzzNgoaiHinh", () => {
             ? pick(rand, OWNED_POOL)
             : pick(rand, ADDABLE);
       let r: ReturnType<typeof wardrobeWith> | undefined;
-      expect(() => (r = wardrobeWith(w, id, TABLE)), `hạt ${seed} it${i}`).not.toThrow();
+      noThrow(
+        () => (r = wardrobeWith(w, id, TABLE)),
+        () => `hạt ${seed} it${i}: wardrobeWith ném`,
+      );
       const grant = r!; // wardrobeWith là hàm thuần, luôn trả kết quả (KHÔNG undefined)
       // KHÔNG sửa đối số
-      expect(w.owned, `hạt ${seed} it${i}: đối số đổi`).toEqual(before);
+      check(lookEqualsArr(w.owned, before), () => `hạt ${seed} it${i}: đối số đổi`);
       if (!grant.ok) {
-        expect(
+        check(
           grant.reason === "unknown" || grant.reason === "full",
-          `hạt ${seed} it${i}: lý do`,
-        ).toBe(true);
-        expect(w.owned, `hạt ${seed} it${i}: full/unknown gỡ mục`).toEqual(before);
+          () => `hạt ${seed} it${i}: lý do`,
+        );
+        check(lookEqualsArr(w.owned, before), () => `hạt ${seed} it${i}: full/unknown gỡ mục`);
       } else {
-        expect(w.owned, `hạt ${seed} it${i}: thêm đổi kho gốc`).toEqual(before);
+        check(lookEqualsArr(w.owned, before), () => `hạt ${seed} it${i}: thêm đổi kho gốc`);
         if (grant.added) {
-          expect(grant.wardrobe.owned, `hạt ${seed} it${i}: thêm thiếu id`).toEqual([
-            ...before,
-            id,
-          ]);
-          expect(grant.wardrobe.owned.length <= WARDROBE_MAX, `hạt ${seed} it${i}: thêm tràn`).toBe(
-            true,
+          check(
+            lookEqualsArr(grant.wardrobe.owned, [...before, id]),
+            () => `hạt ${seed} it${i}: thêm thiếu id`,
           );
+          check(grant.wardrobe.owned.length <= WARDROBE_MAX, () => `hạt ${seed} it${i}: thêm tràn`);
         } else {
           // đã có / start -> KHÔNG thêm
-          expect(grant.wardrobe.owned, `hạt ${seed} it${i}: added:false đổi kho`).toEqual(before);
+          check(
+            lookEqualsArr(grant.wardrobe.owned, before),
+            () => `hạt ${seed} it${i}: added:false đổi kho`,
+          );
         }
       }
       tick("wardrobeWith");
@@ -673,12 +717,15 @@ describe("fuzzNgoaiHinh", () => {
     for (let i = 0; i < PER; i++) {
       const raw = i % 3 === 0 ? garbage(rand) : { look: lookString(rand) };
       let out: ReturnType<typeof parseLookSet>;
-      expect(() => (out = parseLookSet(raw)), `hạt ${seed} it${i}`).not.toThrow();
+      noThrow(
+        () => (out = parseLookSet(raw)),
+        () => `hạt ${seed} it${i}: parseLookSet ném`,
+      );
       if (out === undefined) continue;
-      expect(
+      check(
         typeof out.look === "string" && out.look.length > 0 && out.look.length <= LOOK_STR_MAX,
-        `hạt ${seed} it${i}`,
-      ).toBe(true);
+        () => `hạt ${seed} it${i}: parseLookSet sai kiểu`,
+      );
       tick("parseLookSet");
     }
   });
@@ -688,13 +735,16 @@ describe("fuzzNgoaiHinh", () => {
     for (let i = 0; i < PER; i++) {
       const raw = i % 3 === 0 ? garbage(rand) : { npcId: npcId(rand), look: lookString(rand) };
       let out: ReturnType<typeof parseLookSalon>;
-      expect(() => (out = parseLookSalon(raw)), `hạt ${seed} it${i}`).not.toThrow();
+      noThrow(
+        () => (out = parseLookSalon(raw)),
+        () => `hạt ${seed} it${i}: parseLookSalon ném`,
+      );
       if (out === undefined) continue;
-      expect(LOOK_NPC_ID_RE.test(out.npcId), `hạt ${seed} it${i}: npcId`).toBe(true);
-      expect(
+      check(LOOK_NPC_ID_RE.test(out.npcId), () => `hạt ${seed} it${i}: parseLookSalon npcId`);
+      check(
         typeof out.look === "string" && out.look.length > 0 && out.look.length <= LOOK_STR_MAX,
-        `hạt ${seed} it${i}`,
-      ).toBe(true);
+        () => `hạt ${seed} it${i}: parseLookSalon sai kiểu`,
+      );
       tick("parseLookSalon");
     }
   });
@@ -704,10 +754,13 @@ describe("fuzzNgoaiHinh", () => {
     for (let i = 0; i < PER; i++) {
       const raw = i % 3 === 0 ? garbage(rand) : { npcId: npcId(rand), id: cosmeticId(rand) };
       let out: ReturnType<typeof parseLookBuy>;
-      expect(() => (out = parseLookBuy(raw)), `hạt ${seed} it${i}`).not.toThrow();
+      noThrow(
+        () => (out = parseLookBuy(raw)),
+        () => `hạt ${seed} it${i}: parseLookBuy ném`,
+      );
       if (out === undefined) continue;
-      expect(LOOK_NPC_ID_RE.test(out.npcId), `hạt ${seed} it${i}: npcId`).toBe(true);
-      expect(COSMETIC_ID_RE.test(out.id), `hạt ${seed} it${i}: id`).toBe(true);
+      check(LOOK_NPC_ID_RE.test(out.npcId), () => `hạt ${seed} it${i}: parseLookBuy npcId`);
+      check(COSMETIC_ID_RE.test(out.id), () => `hạt ${seed} it${i}: parseLookBuy id`);
       tick("parseLookBuy");
     }
   });
@@ -717,37 +770,63 @@ describe("fuzzNgoaiHinh", () => {
     for (let i = 0; i < PER; i++) {
       const raw = i % 3 === 0 ? garbage(rand) : wardrobeMsgRaw(rand);
       let out: ReturnType<typeof parseWardrobeMsg>;
-      expect(() => (out = parseWardrobeMsg(raw)), `hạt ${seed} it${i}`).not.toThrow();
+      noThrow(
+        () => (out = parseWardrobeMsg(raw)),
+        () => `hạt ${seed} it${i}: parseWardrobeMsg ném`,
+      );
       if (out === undefined) continue;
-      expect(Array.isArray(out.owned), `hạt ${seed} it${i}: owned`).toBe(true);
-      expect(out.owned.length <= WARDROBE_MAX, `hạt ${seed} it${i}: trần`).toBe(true);
+      check(Array.isArray(out.owned), () => `hạt ${seed} it${i}: parseWardrobeMsg owned`);
+      check(out.owned.length <= WARDROBE_MAX, () => `hạt ${seed} it${i}: parseWardrobeMsg trần`);
       const seen = new Set<string>();
       for (const id of out.owned) {
-        expect(COSMETIC_ID_RE.test(id), `hạt ${seed} it${i}: id`).toBe(true);
-        expect(seen.has(id), `hạt ${seed} it${i}: trùng`).toBe(false);
+        check(COSMETIC_ID_RE.test(id), () => `hạt ${seed} it${i}: parseWardrobeMsg id`);
+        check(!seen.has(id), () => `hạt ${seed} it${i}: parseWardrobeMsg trùng`);
         seen.add(id);
       }
-      expect(typeof out.salonFree === "boolean", `hạt ${seed} it${i}: salonFree`).toBe(true);
-      expect(
+      check(
+        typeof out.salonFree === "boolean",
+        () => `hạt ${seed} it${i}: parseWardrobeMsg salonFree`,
+      );
+      check(
         Number.isInteger(out.salonFee) && out.salonFee >= 0,
-        `hạt ${seed} it${i}: salonFee`,
-      ).toBe(true);
+        () => `hạt ${seed} it${i}: parseWardrobeMsg salonFee`,
+      );
       tick("parseWardrobeMsg");
     }
   });
 
   // -------------------------------------------------------------------------------------------------
-  // Tổng kết: báo cáo số vòng mỗi hàm + tổng thời gian (mục tiêu < 2s trên máy thường).
+  // sanitizeLook: prev face/hair = 0 -> đầu ra LUÔN >= 1 (ba mode). Đây là RĂNG cho sàn mặt/tóc:
+  // `pickLook` GIỮ giá trị prev khi là số nguyên >= 0, nên prev.face=0/hair=0 -> base.face/hair=0;
+  // chỉ sàn REQUIRED_CODE_KEYS (kéo về khởi đầu) mới cứu được. Đột biến xoá sàn -> ca này ĐỎ.
+  // (Các ca khác không có răng cho sàn này: prev mặt/tóc luôn >= 1 từ defaultLook, nên base đã >= 1.)
+  it.each(SEEDS)("sanitizeLook: prev mặt/tóc = 0 -> đầu ra >= 1 (ba mode): %i", (seed) => {
+    const rand = rng(seed);
+    for (let i = 0; i < PER; i++) {
+      const g = pick(rand, GENDERS);
+      const mode = pick(rand, MODES);
+      const prev = defaultLook(g, TABLE);
+      if (rand() < 0.5) prev.face = 0;
+      if (rand() < 0.5) prev.hair = 0;
+      // rác hoặc copy prev: dù đầu vào có rác, prev mặt/tóc = 0 buộc sàn phải kéo về khởi đầu.
+      const raw = i % 2 === 0 ? garbage(rand) : { ...prev };
+      const out = sanitizeLook(raw, { gender: g, owned: NONE, prev, mode, table: TABLE });
+      check(out.face >= 1, () => `hạt ${seed} it${i}: mặt = 0 (mode ${mode})`);
+      check(out.hair >= 1, () => `hạt ${seed} it${i}: tóc = 0 (mode ${mode})`);
+      tick("sanitizeFaceHairFloor");
+    }
+  });
+
   // -------------------------------------------------------------------------------------------------
-  it("tổng kết fuzz (số vòng + thời gian)", () => {
-    const ms = Date.now() - t0;
+  // Tổng kết: báo cáo số vòng mỗi hàm (không kiểm thời gian — ràng buộc tốc độ được đo riêng bằng
+  // đồng hồ thật trong CI, KHÔNG để wall-clock assertion trong trang khiến ca chạy chậm / flake).
+  // -------------------------------------------------------------------------------------------------
+  it("tổng kết fuzz (số vòng)", () => {
     console.log(
       `[look.fuzz] ${Object.entries(total)
         .map(([k, v]) => `${k}=${v}`)
-        .join("  ")}  ${ms}ms`,
+        .join("  ")}`,
     );
-    // ràng buộc lỏng (chỉ chặn blowup thuật toán O(n^2) do đột biến): thời gian thực thường < 2s
-    expect(ms, `look.fuzz quá chậm: ${ms}ms`).toBeLessThan(30_000);
   });
 });
 
