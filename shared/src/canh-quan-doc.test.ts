@@ -711,6 +711,9 @@ describe("khung danh mục cảnh quan: hàm kiểm", () => {
       /Cảnh "zz\.canh\.k4": vật Chặn=khong không được Cao >= 3/,
     );
     expect(loi((s) => ((s.canh[4][5] = "khong"), (s.canh[4][4] = "2")))).toBe("");
+    // CA DƯƠNG (nit của B ở #2174): vật CHẶN cao >= 3 (vách đá, tượng) là nội dung hợp lệ; `sanitizeScenery` chỉ cấm vật KHÔNG chặn cao >= 3.
+    // k4 là dòng Ưu tiên 3 nên không đụng luật chữ ký 1x1. Khoá điều kiện `Chặn=khong` của luật: bỏ điều kiện thì ca này ĐỎ
+    expect(loi((s) => ((s.canh[4][5] = "co"), (s.canh[4][4] = "4")))).toBe("");
     // khuôn chặn thiếu Ưu tiên 1: cổ thụ 2x2 chỉ Ưu tiên 2 (hai cây 1x1 Ưu tiên 1 vẫn đủ chữ ký, nên chỉ luật khuôn đỏ)
     expect(loi((s) => (s.cay[5][3] = "2x2"))).toMatch(
       /Cây Chân 2x2: khuôn chặn này chưa có dòng Ưu tiên 1/,
