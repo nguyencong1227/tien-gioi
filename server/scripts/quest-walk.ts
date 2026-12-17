@@ -33,6 +33,7 @@ import {
   PLAYER_RADIUS,
   NPC_BY_ID,
   PROTOCOL_VERSION,
+  MAIN_QUEST_START,
   QUESTS,
   QUEST_BY_ID,
   QUEST_PREV,
@@ -724,6 +725,83 @@ export function planQuestSteps(q: QuestDef): PlannedQuest {
       items: q.rewards.items ? [...q.rewards.items] : [],
     },
   };
+}
+
+/**
+ * Liệt kê VIỆC PHỤ của một bản đồ (Issue #2041): mọi `QuestDef` có NPC giao (`giver`) ở bản đồ `mapId` mà KHÔNG thuộc chuỗi chính
+ * (không tới được từ `MAIN_QUEST_START` theo `next`). Dùng cho cờ `--phu <mapId>`: bot chơi thử mọi việc phụ của một bản đồ ngay khi
+ * nội dung mới (E / D) đẩy PR, rồi báo việc nào XONG / KẸT.
+ *
+ * Xếp thứ tự: (1) cảnh giới rồi bậc tăng dần (`minRealm`), việc dễ trước; (2) tôn trọng `QUEST_PREV` — nhiệm vụ trước phải đứng trước
+ * nhiệm vụ phụ thuộc (sắp xếp topo Kahn, mỗi bước chọn trong số các nút đủ điều kiện nút có khoá nhỏ nhất nên vẫn ưu tiên việc dễ);
+ * (3) `id` để xác định. `src` cho phép tiêm dữ liệu giả vào để test thuần.
+ */
+export function listSideQuestsForMap(
+  mapId: string,
+  src: {
+    quests?: readonly QuestDef[];
+    start?: string;
+    questById?: Record<string, QuestDef>;
+    giverMapId?: (q: QuestDef) => string | undefined;
+    prevOf?: (id: string) => string | undefined;
+  } = {},
+): QuestDef[] {
+  const quests = src.quests ?? QUESTS;
+  const start = src.start ?? MAIN_QUEST_START;
+  const questById = src.questById ?? QUEST_BY_ID;
+  const giverMapId = src.giverMapId ?? ((q) => NPC_BY_ID[q.giver]?.mapId);
+  const prevOf = src.prevOf ?? ((id) => QUEST_PREV[id]);
+
+  // 1. Tập id của chuỗi chính: đi từ `start` theo `next` (giống logic `--chain`).
+  const mainChain = new Set<string>();
+  let cur: string | undefined = start;
+  while (cur && !mainChain.has(cur)) {
+    mainChain.add(cur);
+    cur = questById[cur]?.next;
+  }
+
+  // 2. Việc phụ = có giver ở bản đồ, KHÔNG thuộc chuỗi chính, KHÔNG phải chính mốc đầu.
+  const side = quests.filter(
+    (q) => q.id !== start && !mainChain.has(q.id) && giverMapId(q) === mapId,
+  );
+
+  // 3. Xếp topo theo QUEST_PREV (chỉ tính cạnh prev->quest khi prev cũng là việc phụ trong tập), ưu tiên khoá (cảnh giới, bậc, id).
+  // Khoá cảnh giới là số (realm*10+tier) để so sánh đúng kể cả cảnh giới ≥ 10 trong tương lai.
+  const realmKey = (q: QuestDef): number => (q.minRealm?.realm ?? 0) * 10 + (q.minRealm?.tier ?? 0);
+  const byKeyThenId = (a: QuestDef, b: QuestDef): number =>
+    realmKey(a) - realmKey(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const sideIds = new Set(side.map((q) => q.id));
+  const indeg = new Map<string, number>(side.map((q) => [q.id, 0]));
+  const adj = new Map<string, string[]>();
+  for (const q of side) {
+    const prev = prevOf(q.id);
+    if (prev && sideIds.has(prev)) {
+      indeg.set(q.id, (indeg.get(q.id) ?? 0) + 1);
+      const list = adj.get(prev) ?? [];
+      list.push(q.id);
+      adj.set(prev, list);
+    }
+  }
+  const result: QuestDef[] = [];
+  const placed = new Set<string>();
+  while (result.length < side.length) {
+    // Nút đủ điều kiện (indeg = 0, chưa đặt), chọn khoá nhỏ nhất.
+    const ready = [...side]
+      .filter((q) => !placed.has(q.id) && (indeg.get(q.id) ?? 0) === 0)
+      .sort(byKeyThenId);
+    if (ready.length === 0) {
+      // Chu trình (không nên xảy ra với dữ liệu thật): ghép phần còn lại theo khoá, không ném.
+      for (const q of [...side].filter((q) => !placed.has(q.id)).sort(byKeyThenId)) {
+        result.push(q);
+      }
+      break;
+    }
+    const chosen = ready[0]!;
+    result.push(chosen);
+    placed.add(chosen.id);
+    for (const cid of adj.get(chosen.id) ?? []) indeg.set(cid, (indeg.get(cid) ?? 1) - 1);
+  }
+  return result;
 }
 
 export interface QuestWalkOptions {

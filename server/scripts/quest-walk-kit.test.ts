@@ -15,7 +15,10 @@ import {
   SKILL_BY_ID,
   skillMpCost,
   slotOpen,
+  MAIN_QUEST_START,
+  NPC_BY_ID,
   QUEST_BY_ID,
+  QUESTS,
   type QuestDef,
   type SkillDef,
   type SkillSlot,
@@ -44,6 +47,7 @@ import {
   fleeAngle,
   getPatrolPoints,
   isFleeThreat,
+  listSideQuestsForMap,
   pickKitCast,
   pushDeathSample,
   pushHit,
@@ -1238,4 +1242,140 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
     expect(ended, `kết quả: ${JSON.stringify(result)}`).toBe(true);
     expect(botPatrolStats.widened).toBe(0);
   }, 120_000);
+});
+
+// ---------- Việc phụ theo bản đồ (#2041) ----------
+
+/** Tập id của chuỗi chính (đi từ MAIN_QUEST_START theo `next`), giống logic `--chain` / `listSideQuestsForMap`. */
+function mainChainIdSet(quests = QUESTS): Set<string> {
+  const set = new Set<string>();
+  let cur: string | undefined = MAIN_QUEST_START;
+  const byId = Object.fromEntries(quests.map((q) => [q.id, q]));
+  while (cur && !set.has(cur)) {
+    set.add(cur);
+    cur = byId[cur]?.next;
+  }
+  return set;
+}
+
+/** Khoá cảnh giới số cho việc dễ so sánh thứ tự (realm*10 + tier). */
+function realmKey(q: QuestDef): number {
+  return (q.minRealm?.realm ?? 0) * 10 + (q.minRealm?.tier ?? 0);
+}
+
+/** Dựng QuestDef tối giản cho test tổng hợp; `map` gắn vào `__map` để `giverMapId` đọc (NPC_BY_ID giả). */
+function mkSideQuest(
+  id: string,
+  opts: { map: string; realm?: number; tier?: number; next?: string },
+): QuestDef {
+  const q: Record<string, unknown> = {
+    id,
+    title: id,
+    giver: `npc_${id}`,
+    desc: "",
+    steps: [{ kind: "kill", monster: "tho", count: 1 }],
+    rewards: { exp: 1 },
+    talk: { offer: [], progress: [], complete: [] },
+    __map: opts.map,
+  };
+  if (opts.realm !== undefined) q.minRealm = { realm: opts.realm, tier: opts.tier ?? 0 };
+  if (opts.next) q.next = opts.next;
+  return q as unknown as QuestDef;
+}
+
+describe("quest-walk: listSideQuestsForMap (việc phụ theo bản đồ, #2041)", () => {
+  it("dữ liệu thật: mọi việc phụ trả về đều có giver ở bản đồ đích và KHÔNG thuộc chuỗi chính (nhiều bản đồ)", () => {
+    const chain = mainChainIdSet();
+    for (const mapId of ["lac_ha", "hac_phong", "am_suong", "lang_hoang", "uy_van"]) {
+      const out = listSideQuestsForMap(mapId);
+      for (const q of out) {
+        expect(NPC_BY_ID[q.giver]?.mapId, `${mapId}: ${q.id}`).toBe(mapId);
+        expect(chain.has(q.id), `${mapId}: ${q.id} lọt chuỗi chính`).toBe(false);
+      }
+    }
+  });
+
+  it("dữ liệu thật: việc phụ Hắc Phong gồm đủ 3 việc phụ đã biết, KHÔNG lọt việc chính, xếp cảnh giới tăng dần", () => {
+    const out = listSideQuestsForMap("hac_phong");
+    const ids = out.map((q) => q.id);
+    for (const id of ["hac_phong_nanh_soi", "hac_phong_da_ho_ao", "hac_phong_don_duong"]) {
+      expect(ids, `thiếu việc phụ ${id}`).toContain(id);
+    }
+    for (let i = 1; i < ids.length; i++) {
+      expect(
+        realmKey(out[i - 1]!) <= realmKey(out[i]!),
+        `hac_phong chưa xếp tăng dần tại ${ids[i]}`,
+      ).toBe(true);
+    }
+  });
+
+  it("dữ liệu thật: gọi hai lần cho cùng một thứ tự (xác định)", () => {
+    const a = listSideQuestsForMap("am_suong").map((q) => q.id);
+    const b = listSideQuestsForMap("am_suong").map((q) => q.id);
+    expect(b).toEqual(a);
+  });
+
+  it("tổng hợp: việc có giver ở bản đồ khác KHÔNG lọt", () => {
+    const quests = [
+      mkSideQuest("p1", { map: "m" }),
+      mkSideQuest("p2", { map: "other" }),
+      mkSideQuest("p3", { map: "m" }),
+    ];
+    const out = listSideQuestsForMap("m", {
+      quests,
+      start: "start",
+      questById: {},
+      giverMapId: (q) => (q as unknown as { __map: string }).__map,
+    });
+    expect(out.map((q) => q.id)).toEqual(["p1", "p3"]);
+  });
+
+  it("tổng hợp: việc thuộc chuỗi chính (từ start theo next) KHÔNG lọt dù giver ở bản đồ", () => {
+    // start -> mid -> end là chuỗi chính; p_side là việc phụ cùng bản đồ.
+    const quests = [
+      mkSideQuest("start", { map: "m", next: "mid" }),
+      mkSideQuest("mid", { map: "m", next: "end" }),
+      mkSideQuest("end", { map: "m" }),
+      mkSideQuest("p_side", { map: "m" }),
+    ];
+    const questById = Object.fromEntries(quests.map((q) => [q.id, q]));
+    const out = listSideQuestsForMap("m", {
+      quests,
+      start: "start",
+      questById,
+      giverMapId: (q) => (q as unknown as { __map: string }).__map,
+    });
+    expect(out.map((q) => q.id)).toEqual(["p_side"]);
+  });
+
+  it("tổng hợp: tôn trọng QUEST_PREV — nhiệm vụ phụ thuộc đứng SAU nhiệm vụ trước dù cảnh giới thấp hơn", () => {
+    // B phụ thuộc A (A là prev của B); B có cảnh giới THẤP hơn A nên nếu chỉ xếp cảnh giới sẽ đứng trước — sai.
+    const quests = [
+      mkSideQuest("A", { map: "m", realm: 5, tier: 0 }),
+      mkSideQuest("B", { map: "m", realm: 1, tier: 0 }),
+    ];
+    const out = listSideQuestsForMap("m", {
+      quests,
+      start: "start",
+      questById: {},
+      giverMapId: (q) => (q as unknown as { __map: string }).__map,
+      prevOf: (id) => (id === "B" ? "A" : undefined),
+    });
+    expect(out.map((q) => q.id)).toEqual(["A", "B"]);
+  });
+
+  it("tổng hợp: việc dễ trước việc khó khi KHÔNG có phụ thuộc (xếp cảnh giới + bậc + id)", () => {
+    const quests = [
+      mkSideQuest("z_kho", { map: "m", realm: 2, tier: 0 }),
+      mkSideQuest("a_doi", { map: "m", realm: 1, tier: 0 }),
+      mkSideQuest("b_doi", { map: "m", realm: 1, tier: 0 }),
+    ];
+    const out = listSideQuestsForMap("m", {
+      quests,
+      start: "start",
+      questById: {},
+      giverMapId: (q) => (q as unknown as { __map: string }).__map,
+    });
+    expect(out.map((q) => q.id)).toEqual(["a_doi", "b_doi", "z_kho"]);
+  });
 });
