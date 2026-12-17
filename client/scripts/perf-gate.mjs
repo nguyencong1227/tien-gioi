@@ -12,6 +12,8 @@
  * KHÔNG chặn trên FPS (headless SwiftShader không phản ánh GPU thật).
  * `--time-slack` (hoặc biến PERF_TIME_SLACK) nhân hệ số vào ngân sách thời gian để bù runner CI chậm hơn máy dev;
  * số hạt / emitter / draw call là đếm tất định nên KHÔNG nới.
+ * Kết quả mang `pair` + `role` (cặp nền / ứng viên đo cùng lượt, `scenery-perf.mjs`, #2156) còn qua cổng CHÊNH LỆCH; không có cặp nào thì cổng đó không chạy
+ * (kết quả cũ không đổi), có cặp thì vi phạm cũng làm mã thoát = 1.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -23,6 +25,7 @@ import {
   MIN_CAST_PLAYED,
   MIN_FX_PLAYED,
 } from "./fx-driver.mjs";
+import { evaluateSceneryDelta, formatSceneryDeltaSummary } from "./scenery-perf.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(__filename), "../..");
@@ -303,6 +306,22 @@ if (process.argv[1] === __filename) {
         console.error(`✗ ${v.id}: ${v.metric} = ${v.actual} (giới hạn ${v.limit})`);
       }
       process.exitCode = 1;
+    }
+    // Cổng CHÊNH LỆCH (cảnh quan, #2156): chỉ khi harness sinh kết quả có `pair`; số đo tuyệt đối ở trên không đổi
+    if (
+      Array.isArray(results) &&
+      results.some((r) => r && r.pair !== undefined && r.pair !== null)
+    ) {
+      const delta = evaluateSceneryDelta(results);
+      const deltaMd = formatSceneryDeltaSummary(delta);
+      console.log(deltaMd);
+      if (summaryPath) fs.appendFileSync(summaryPath, deltaMd, "utf8");
+      if (!delta.ok) {
+        for (const v of delta.violations) {
+          console.error(`✗ ${v.id}: ${v.metric} = ${v.actual} (giới hạn ${v.limit})`);
+        }
+        process.exitCode = 1;
+      }
     }
   } catch (err) {
     console.error("[perf-gate] Lỗi:", err instanceof Error ? err.message : err);

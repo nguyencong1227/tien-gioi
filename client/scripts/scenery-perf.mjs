@@ -1,0 +1,232 @@
+/**
+ * Cổng CHÊNH LỆCH của cảnh quan cho `perf:mobile` (mục 84, #2156 việc 2 + 4; `docs/THIET_KE_CANH_DA_DANG.md` mục 6.2, quyết định D5 của A).
+ *
+ * Vì sao theo CHÊNH LỆCH: số tuyệt đối của JS p95 (~1 ms ở máy rảnh, 4-5 ms khi máy chung tải nặng, #2146) dao động nhiều hơn chi phí cần canh,
+ * nên mỗi cặp kịch bản được đo CÙNG LƯỢT trên cùng máy: "nền" (đường vẽ hiện tại) và "ứng viên" (cùng kịch bản, bật thêm thứ cần canh), rồi
+ * so hiệu `ứng viên - nền`. Nhiễu tải máy ảnh hưởng cả hai nửa như nhau và triệt tiêu.
+ *
+ * Hợp đồng với `measure-mobile-perf.mjs` (lát sau của #2156 nối kịch bản; module này không phụ thuộc cách đo): mỗi kết quả thuộc một cặp mang
+ *  - `pair`: khoá cặp (chuỗi không rỗng, vd "kiem_trach-rung-day");
+ *  - `role`: "base" (nền) hoặc "cand" (ứng viên);
+ *  - `tier`, `cpu` (cặp chỉ so khi CÙNG bậc, CÙNG hệ số giảm CPU), `updateP95Ms`, `drawCallsP95`, `heapGcMb` (heap giữ SAU `HeapProfiler.collectGarbage`).
+ * Một nửa cặp có thể đo NHIỀU LƯỢT (xen kẽ để tải máy chia đều): lấy TRUNG VỊ từng chỉ số rồi mới trừ, một lượt ngoại lai không làm đỏ / xanh cổng.
+ * Kết quả không có `pair` là kịch bản thường (cổng tuyệt đối `perf-gate.mjs` lo), module này bỏ qua.
+ *
+ * Nguyên tắc "không xanh giả" (như `perf-gate.mjs`): thiếu nửa cặp, thiếu / không hữu hạn số đo, `heapGcMb` = 0 (`collectGarbage` lỗi, không phải "đạt")
+ * đều là VI PHẠM, không phải bỏ qua. Cổng chỉ chặn bằng các số tin được của harness; không chặn trên FPS (SwiftShader không phản ánh GPU thật).
+ */
+
+/**
+ * Trần CHÊNH LỆCH (ứng viên - nền) theo bậc đồ hoạ, nguyên văn bảng "cổng" ở `docs/THIET_KE_CANH_DA_DANG.md` mục 6.2:
+ * JS p95 (ms), draw call p95 (cái), heap giữ sau GC (MB). Chỉnh theo SỐ ĐO THẬT thì sửa ở đây VÀ ở bảng 6.2, ghi lý do (đừng nới cho xanh).
+ */
+export const SCENERY_DELTA_CAPS = {
+  low: { jsP95Ms: 0.5, drawCalls: 1, heapGcMb: 3 },
+  mid: { jsP95Ms: 0.7, drawCalls: 1, heapGcMb: 4 },
+  high: { jsP95Ms: 1.0, drawCalls: 1, heapGcMb: 5 },
+  ultra: { jsP95Ms: 1.0, drawCalls: 1, heapGcMb: 6 },
+};
+
+/** Ba chỉ số của cổng: khoá trong kết quả đo, nhãn, đơn vị, khoá trần, số chữ số thập phân làm tròn hiệu (chống 0,5000000001 > 0,5 của số thực). */
+const METRICS = [
+  { key: "updateP95Ms", label: "JS update p95", unit: "ms", cap: "jsP95Ms", digits: 2 },
+  { key: "drawCallsP95", label: "Draw call p95", unit: "draw call", cap: "drawCalls", digits: 2 },
+  { key: "heapGcMb", label: "Heap giữ sau GC", unit: "MB", cap: "heapGcMb", digits: 1 },
+];
+
+const isFiniteNum = (v) => typeof v === "number" && Number.isFinite(v);
+
+/** Trung vị của mảng số hữu hạn (rỗng thì `null`); chẵn phần tử lấy trung bình hai số giữa. */
+export function median(values) {
+  const v = values.filter(isFiniteNum).sort((a, b) => a - b);
+  if (v.length === 0) return null;
+  const mid = v.length >> 1;
+  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+}
+
+/**
+ * Giá trị dùng được của một chỉ số trong một kết quả đo: số hữu hạn; riêng `heapGcMb` phải > 0 (0 = `collectGarbage` lỗi / không đọc được `performance.memory`).
+ * @returns {number | null}
+ */
+function usable(metric, value) {
+  if (!isFiniteNum(value)) return null;
+  if (metric.key === "heapGcMb" && value <= 0) return null;
+  return value;
+}
+
+/**
+ * Gom kết quả theo cặp (`pair`, `tier`, `cpu`): mỗi nửa gồm các lượt đo.
+ * @param {any[]} results mảng kết quả của measure-mobile-perf.mjs
+ * @returns {{ groups: { pair: string, tier: string, cpu: string, base: any[], cand: any[] }[], malformed: { id: string, why: string }[] }}
+ */
+export function groupSceneryPairs(results) {
+  const map = new Map();
+  const malformed = [];
+  for (const r of Array.isArray(results) ? results : []) {
+    if (!r || r.pair === undefined || r.pair === null) continue;
+    const id = String(r.id ?? "?");
+    if (typeof r.pair !== "string" || r.pair === "") {
+      malformed.push({ id, why: `khoá cặp không hợp lệ (${JSON.stringify(r.pair)})` });
+      continue;
+    }
+    if (r.role !== "base" && r.role !== "cand") {
+      malformed.push({
+        id,
+        why: `vai trò của cặp "${r.pair}" phải là base | cand (nhận ${JSON.stringify(r.role)})`,
+      });
+      continue;
+    }
+    const key = `${r.pair}\u0000${r.tier}\u0000${r.cpu}`;
+    let g = map.get(key);
+    if (!g) {
+      g = { pair: r.pair, tier: String(r.tier), cpu: String(r.cpu), base: [], cand: [] };
+      map.set(key, g);
+    }
+    g[r.role].push(r);
+  }
+  return { groups: [...map.values()], malformed };
+}
+
+/**
+ * Đánh giá mọi cặp: hiệu trung vị `ứng viên - nền` của từng chỉ số so với trần của bậc.
+ * @param {any[]} results
+ * @param {{ caps?: typeof SCENERY_DELTA_CAPS, requirePairs?: boolean }} [opts] `requirePairs` (mặc định true): không có cặp nào là VI PHẠM
+ * (cổng được bật mà harness không còn sinh cặp thì không được xanh)
+ * @returns {{ ok: boolean, violations: { id: string, metric: string, actual: number | string, limit: number | string }[],
+ *   rows: { pair: string, tier: string, cpu: string, runs: { base: number, cand: number }, deltas: Record<string, number | null>, caps: any, bad: string[] }[] }}
+ */
+export function evaluateSceneryDelta(
+  results,
+  { caps = SCENERY_DELTA_CAPS, requirePairs = true } = {},
+) {
+  const violations = [];
+  const rows = [];
+  const { groups, malformed } = groupSceneryPairs(results);
+  for (const m of malformed) {
+    violations.push({
+      id: m.id,
+      metric: "cặp kịch bản",
+      actual: m.why,
+      limit: "pair + role hợp lệ",
+    });
+  }
+  if (groups.length === 0 && requirePairs) {
+    violations.push({
+      id: "(tất cả)",
+      metric: "cặp kịch bản",
+      actual: "không có cặp nào",
+      limit: ">= 1 cặp nền / ứng viên",
+    });
+  }
+  for (const g of groups) {
+    const id = `${g.pair} (${g.tier}, ${g.cpu})`;
+    const cap = caps?.[g.tier];
+    const row = {
+      pair: g.pair,
+      tier: g.tier,
+      cpu: g.cpu,
+      runs: { base: g.base.length, cand: g.cand.length },
+      deltas: {},
+      caps: cap ?? null,
+      bad: [],
+    };
+    rows.push(row);
+    if (!cap) {
+      violations.push({
+        id,
+        metric: "bậc đồ hoạ",
+        actual: g.tier,
+        limit: Object.keys(caps ?? {}).join(" | "),
+      });
+      row.bad.push("bậc");
+      continue;
+    }
+    if (g.base.length === 0 || g.cand.length === 0) {
+      const thieu = g.base.length === 0 ? "nền (base)" : "ứng viên (cand)";
+      violations.push({
+        id,
+        metric: "nửa cặp",
+        actual: `thiếu ${thieu}`,
+        limit: "cả nền và ứng viên",
+      });
+      row.bad.push("thiếu nửa cặp");
+      continue;
+    }
+    for (const metric of METRICS) {
+      const limit = cap[metric.cap];
+      if (!isFiniteNum(limit) || limit < 0) {
+        // Trần thiếu khoá / sai kiểu: so `delta > undefined` luôn false => xanh giả
+        violations.push({
+          id,
+          metric: `trần của ${metric.label}`,
+          actual: String(limit),
+          limit: "số >= 0",
+        });
+        row.bad.push(`trần ${metric.label}`);
+        continue;
+      }
+      const base = median(
+        g.base.map((r) => usable(metric, r[metric.key])).filter((v) => v !== null),
+      );
+      const cand = median(
+        g.cand.map((r) => usable(metric, r[metric.key])).filter((v) => v !== null),
+      );
+      if (base === null || cand === null) {
+        row.deltas[metric.key] = null;
+        violations.push({
+          id,
+          metric: `${metric.label} (thiếu số đo ${base === null ? "nền" : "ứng viên"})`,
+          actual: "không đọc được",
+          limit: `chênh lệch <= +${limit} ${metric.unit}`,
+        });
+        row.bad.push(`thiếu số đo ${metric.label}`);
+        continue;
+      }
+      const delta = Number((cand - base).toFixed(metric.digits));
+      row.deltas[metric.key] = delta;
+      if (delta > limit) {
+        violations.push({
+          id,
+          metric: `${metric.label} thêm so với nền`,
+          actual: delta,
+          limit: `+${limit} ${metric.unit}`,
+        });
+        row.bad.push(metric.label);
+      }
+    }
+  }
+  return { ok: violations.length === 0, violations, rows };
+}
+
+/** Bản tóm tắt Markdown của cổng chênh lệch (nối vào job summary của GitHub Actions cạnh bảng của `perf-gate.mjs`). */
+export function formatSceneryDeltaSummary(evaluation) {
+  const f = (v, d = "?") => (v === undefined || v === null ? d : String(v));
+  const sign = (v) => (v === undefined || v === null ? "?" : v > 0 ? `+${v}` : String(v));
+  const lines = [
+    "### Cảnh quan: chênh lệch ứng viên so với nền, đo CÙNG LƯỢT (`docs/THIET_KE_CANH_DA_DANG.md` mục 6.2)",
+    "",
+    evaluation.ok
+      ? "✅ Mọi cặp nằm trong trần chênh lệch."
+      : `❌ ${evaluation.violations.length} vi phạm.`,
+    "",
+    "| Cặp | Bậc | CPU | Lượt (nền / ứng viên) | JS p95 thêm (ms) | Draw call thêm | Heap giữ thêm (MB) | |",
+    "|---|---|---|---|---|---|---|---|",
+  ];
+  for (const r of evaluation.rows) {
+    const c = r.caps ?? {};
+    lines.push(
+      `| \`${r.pair}\` | ${r.tier} | ${r.cpu} | ${r.runs.base} / ${r.runs.cand} | ${sign(r.deltas.updateP95Ms)} / +${f(c.jsP95Ms)} | ${sign(r.deltas.drawCallsP95)} / +${f(c.drawCalls)} | ${sign(r.deltas.heapGcMb)} / +${f(c.heapGcMb)} | ${r.bad.length ? "❌ " + r.bad.join(", ") : "✅"} |`,
+    );
+  }
+  if (!evaluation.ok) {
+    lines.push("", "**Vi phạm:**");
+    for (const v of evaluation.violations) {
+      lines.push(`- \`${v.id}\`: ${v.metric} = ${v.actual} (giới hạn ${v.limit})`);
+    }
+  }
+  lines.push(
+    "",
+    "Mỗi nửa cặp lấy TRUNG VỊ các lượt đo rồi trừ. Cổng chỉ so chênh lệch; trần tuyệt đối của JS p95 / draw call vẫn do bảng kịch bản thường ở trên canh. Báo cáo kèm `uptime` / tải máy lúc đo.",
+  );
+  return lines.join("\n") + "\n";
+}
