@@ -241,7 +241,7 @@ async function main() {
     const f0 = Number(await ev(`window.__frames.length`)); // chỉ tính khung TỪ LÚC cây mặc định đã dựng (loại khung tải trang)
     const t0 = Date.now();
     await T.waitFor(
-      `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+      `!!window.__scene.scenery && window.__scene.scenery.state !== "running" && !window.__scene.scenery.thamPending`,
       "cảnh quan rải xong",
       45000,
     );
@@ -402,7 +402,7 @@ async function main() {
       );
       await mustBeOnMap(mapId);
       await T.waitFor(
-        `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+        `!!window.__scene.scenery && window.__scene.scenery.state !== "running" && !window.__scene.scenery.thamPending`,
         "cảnh quan rải xong",
         45000,
       );
@@ -573,7 +573,7 @@ async function main() {
       );
       await mustBeOnMap("kiem_trach");
       await T.waitFor(
-        `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+        `!!window.__scene.scenery && window.__scene.scenery.state !== "running" && !window.__scene.scenery.thamPending`,
         `cảnh quan rải xong (${mode})`,
         60000,
       );

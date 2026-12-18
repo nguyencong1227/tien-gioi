@@ -493,6 +493,8 @@ const SCENERY_BUDGET_MS = 1.5;
 const SCENERY_APPLY_DELAY_MS = 600;
 /** Số sprite cây mặc định huỷ mỗi khung sau khi cảnh quan thay cây (~1,5 ms ở CPU 4x). */
 const SCENERY_RETIRE_PER_FRAME = 120;
+/** Số ô thảm ghi vào lớp `decor` mỗi khung (~2 us mỗi ô ở CPU 4x => ~2 ms): thảm nhiều nghìn ô (Hàn Vân 2881) ghi một lúc mất ~7 ms; thảm hiện dần qua vài khung thì mắt không thấy. Đá KHÔNG chia lô (phải đổi cùng khung với sprite đá tảng). */
+const SCENERY_TILES_PER_FRAME = 800;
 
 interface SlashFxItem {
   g: Phaser.GameObjects.Graphics;
@@ -738,6 +740,8 @@ export class WorldScene extends Phaser.Scene {
   private readonly occSubjects: OccSubject[] = [];
   /** Sprite cây mặc định đã bị thay (ẩn), chờ huỷ dần mỗi khung. */
   private retiringTrees: Phaser.GameObjects.Image[] = [];
+  /** Thảm chờ ghi vào lớp `decor` (lát 3b-2): `stepScenery` ghi `SCENERY_TILES_PER_FRAME` ô mỗi khung. Bỏ khi dựng lại / đổi bản đồ (lớp ô cũ đã huỷ). */
+  private pendingGridTiles: GridTile[] = [];
   /** Số thứ tự lần xin `scenery.json`: tăng khi dựng lại / rời bản đồ để lần tải dở về muộn bị bỏ. */
   private scenerySeq = 0;
   /** Cảnh quan (L2 của #2146, sau cờ `?scenery=1` mặc định TẮT): việc rải đang chạy theo lát (mỗi khung <= `SCENERY_BUDGET_MS`) và hình tạm theo loại. */
@@ -782,6 +786,8 @@ export class WorldScene extends Phaser.Scene {
     putMs?: number;
     /** Thảm (lát 3b-2): số thảm vẽ bằng Ô của lớp `decor`; số bỏ vì ô nguồn đã có gì (cỏ cao / đá / thân cây / thảm khác); số bỏ vì không vẽ được bằng ô (khung ngoài lưới, chân khác 1x1). */
     thamTiles?: number;
+    /** Thảm còn chờ ghi vào lớp `decor` (giảm dần mỗi khung; 0 = đã ghi hết). */
+    thamPending?: number;
     thamOccupied?: number;
     thamUndrawable?: number;
   };
@@ -1341,6 +1347,7 @@ export class WorldScene extends Phaser.Scene {
     this.occ = undefined; // sprite vật che đã bị huỷ cùng `visualTrees`
     for (const tr of this.retiringTrees) tr.destroy(); // cây mặc định đã thay mà chưa kịp huỷ
     this.retiringTrees = [];
+    this.pendingGridTiles = []; // thảm chờ ghi thuộc lớp ô vừa huỷ
     this.sceneryRun = undefined; // việc rải dở dang thuộc nền vừa gỡ
     this.scenerySeq++; // lần tải `scenery.json` dở dang của bản đồ cũ về muộn thì bị bỏ
     this.scenery = undefined;
@@ -1473,6 +1480,7 @@ export class WorldScene extends Phaser.Scene {
    */
   private startScenery() {
     this.sceneryRun = undefined;
+    this.pendingGridTiles = [];
     this.scenery = undefined;
     const seq = ++this.scenerySeq;
     if (typeof window === "undefined" || !sceneryEnabled(window.location.search)) return;
@@ -1529,6 +1537,17 @@ export class WorldScene extends Phaser.Scene {
       // huỷ dần cây mặc định đã thay (lô cố định mỗi khung, không đột biến thời gian khung)
       const n = Math.min(SCENERY_RETIRE_PER_FRAME, this.retiringTrees.length);
       for (const tr of this.retiringTrees.splice(this.retiringTrees.length - n, n)) tr.destroy();
+    }
+    if (this.pendingGridTiles.length > 0) {
+      // thảm ghi dần vào lớp `decor` (lô cố định mỗi khung, không đột biến thời gian khung)
+      const t = performance.now();
+      const n = Math.min(SCENERY_TILES_PER_FRAME, this.pendingGridTiles.length);
+      this.putGridTiles(this.pendingGridTiles.splice(this.pendingGridTiles.length - n, n));
+      const sc = this.scenery;
+      if (sc) {
+        sc.putMs = (sc.putMs ?? 0) + (performance.now() - t);
+        sc.thamPending = this.pendingGridTiles.length;
+      }
     }
     const run = this.sceneryRun;
     if (!run) return;
@@ -1596,6 +1615,7 @@ export class WorldScene extends Phaser.Scene {
     st.rocks = 0;
     st.rockTiles = 0;
     st.thamTiles = 0;
+    st.thamPending = 0;
     st.thamOccupied = 0;
     st.thamUndrawable = 0;
     const rocksOk = rocks.length > 0 && rockCovered === rockCells;
@@ -1630,6 +1650,7 @@ export class WorldScene extends Phaser.Scene {
       st.rocks = 0;
       st.rockTiles = 0;
       st.thamTiles = 0;
+      st.thamPending = 0;
       st.thamOccupied = 0;
       st.thamUndrawable = 0;
       st.error = e instanceof Error ? e.message : String(e);
@@ -1647,8 +1668,9 @@ export class WorldScene extends Phaser.Scene {
       this.removeRockTiles(plan.images);
       this.putGridTiles(plan.tiles);
     }
-    this.putGridTiles(tham.tiles);
-    st.putMs = performance.now() - tp; // riêng thời gian ghi ô (A hỏi ở #2261: không để `putTileAt` từng ô ăn thời gian khung đầu)
+    st.putMs = performance.now() - tp; // riêng thời gian ghi ô ĐÁ (A hỏi ở #2261: không để `putTileAt` từng ô ăn thời gian khung đầu); thảm ghi dần ở `stepScenery`
+    this.pendingGridTiles = tham.tiles.slice();
+    st.thamPending = tham.tiles.length;
     st.thamTiles = tham.tiles.length;
     st.thamOccupied = tham.occupied;
     st.thamUndrawable = tham.undrawable;

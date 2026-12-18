@@ -134,7 +134,7 @@ describe("nối cảnh quan ở WorldScene", () => {
       f.indexOf("this.createSceneryTrees("),
     );
     expect(f).toMatch(
-      /const tp = performance\.now\(\);\s*if \(rocksOk\) \{\s*this\.removeRockTiles\(plan\.images\);\s*this\.putGridTiles\(plan\.tiles\);\s*\}\s*this\.putGridTiles\(tham\.tiles\);[^\n]*\s*st\.putMs = performance\.now\(\) - tp;/,
+      /const tp = performance\.now\(\);\s*if \(rocksOk\) \{\s*this\.removeRockTiles\(plan\.images\);\s*this\.putGridTiles\(plan\.tiles\);\s*\}\s*st\.putMs = performance\.now\(\) - tp;/,
     );
     const put = body("putGridTiles");
     expect(put).toMatch(/this\.visualLayers\[1\]/); // lớp `decor`
@@ -159,18 +159,38 @@ describe("nối cảnh quan ở WorldScene", () => {
     );
     // nguồn trống đọc từ dữ liệu `visual.json` (KHÔNG từ lớp đang vẽ: ô đá đã đổi gid không được tính là trống)
     expect(f).toMatch(/const vm = this\.visualMap!;/);
-    expect(f.indexOf("this.putGridTiles(tham.tiles);")).toBeGreaterThan(
+    // thảm KHÔNG ghi một lúc: xếp hàng chờ, `stepScenery` ghi dần mỗi khung (sau khối try dựng sprite, nên lỗi sprite thì chưa có ô nào bị xếp hàng)
+    expect(f.indexOf("this.pendingGridTiles = tham.tiles.slice();")).toBeGreaterThan(
       f.indexOf("this.createSceneryTrees("),
+    );
+    expect(f, "thảm không được ghi thẳng một lúc ở applyScenery").not.toMatch(
+      /putGridTiles\(tham\.tiles\)/,
     );
     // số liệu thảm cho E2E; lỗi dựng sprite thì về 0 (chưa ghi ô nào)
     expect(f).toMatch(
-      /st\.thamTiles = tham\.tiles\.length;\s*st\.thamOccupied = tham\.occupied;\s*st\.thamUndrawable = tham\.undrawable;/,
+      /st\.thamPending = tham\.tiles\.length;\s*st\.thamTiles = tham\.tiles\.length;\s*st\.thamOccupied = tham\.occupied;\s*st\.thamUndrawable = tham\.undrawable;/,
     );
     expect(f).toMatch(
-      /st\.thamTiles = 0;\s*st\.thamOccupied = 0;\s*st\.thamUndrawable = 0;\s*const rocksOk/,
+      /st\.thamTiles = 0;\s*st\.thamPending = 0;\s*st\.thamOccupied = 0;\s*st\.thamUndrawable = 0;\s*const rocksOk/,
     );
     expect(f.match(/st\.thamTiles = 0;/g)!.length, "đặt 0 ở cả đường lỗi dựng sprite").toBe(2);
     expect(f, "đồ hoạ KHÔNG đổi va chạm").not.toMatch(/map\.tiles\s*(\[[^\]]*\])?\s*=[^=]/);
+  });
+
+  it("thảm ghi DẦN vào lớp `decor`: `stepScenery` lấy tối đa `SCENERY_TILES_PER_FRAME` ô mỗi khung (không đột biến thời gian khung), cộng dồn `putMs`, cập nhật `thamPending`; đổi bản đồ / dựng lại thì bỏ hàng chờ (lớp ô cũ đã huỷ)", () => {
+    expect(src).toMatch(/const SCENERY_TILES_PER_FRAME = 800;/);
+    const f = body("stepScenery");
+    expect(f).toMatch(
+      /if \(this\.pendingGridTiles\.length > 0\) \{[\s\S]*?const n = Math\.min\(SCENERY_TILES_PER_FRAME, this\.pendingGridTiles\.length\);\s*this\.putGridTiles\(this\.pendingGridTiles\.splice\(this\.pendingGridTiles\.length - n, n\)\);/,
+    );
+    expect(f).toMatch(/sc\.putMs = \(sc\.putMs \?\? 0\) \+ \(performance\.now\(\) - t\);/);
+    expect(f).toMatch(/sc\.thamPending = this\.pendingGridTiles\.length;/);
+    // việc ghi thảm chạy TRƯỚC `if (!run) return` (sau khi rải xong `sceneryRun` đã trống nhưng thảm vẫn còn chờ)
+    expect(f.indexOf("this.pendingGridTiles.length > 0")).toBeLessThan(
+      f.indexOf("if (!run) return;"),
+    );
+    expect(body("destroyTiledVisual")).toMatch(/this\.pendingGridTiles = \[\];/);
+    expect(body("startScenery")).toMatch(/this\.pendingGridTiles = \[\];/);
   });
 
   it("khung THẬT của tờ cảnh quan (L4): hình lấy từ `treeSpriteOf` (qua bộ nhớ theo loại), khung thật phải nằm TRỌN trong ảnh mới đăng ký (không thì ném lỗi -> giữ cây mặc định), neo theo `ax` / `ay`, không nhuộm", () => {
