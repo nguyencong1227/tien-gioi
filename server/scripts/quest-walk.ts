@@ -2305,9 +2305,31 @@ export async function walkSingleQuest(
     }
 
     // 5. Xác thực phần thưởng
-    const meAfter = room.state.players?.get(room.sessionId);
-    const expGained = (meAfter?.exp ?? 0) - lastExp;
     const expectedExp = q.rewards.exp ?? 0;
+    // Thưởng exp đi đường BẤT ĐỒNG BỘ: nhiệm vụ được đánh dấu done trong sync state (quest state) TRƯỚC khi exp
+    // thực sự được credit vào player.exp. Dưới full-suite tải khe này rộng ra → đọc đồng bộ ngay sau checkDone()
+    // gặp exp cũ (expGained=0) → flake "kỳ vọng 25, thực tế nhận 0" (A báo, #2031). Chờ exp THAY ĐỔI (hoặc chạm
+    // trần expMax của đột phá) TRƯỚC khi đọc, rồi mới so bằng tuyệt đối — răng KHÔNG đổi: game KHÔNG credit exp
+    // thì waitFor hết giờ ĐỎ.
+    let meAfter: any;
+    if (expectedExp > 0) {
+      const expDeadline = Date.now() + 5000;
+      for (;;) {
+        const p = room.state.players?.get(room.sessionId);
+        if (p && (p.exp !== lastExp || (p.exp === p.expMax && lastExp + expectedExp >= p.expMax))) {
+          meAfter = p;
+          break;
+        }
+        checkAbort();
+        if (Date.now() > expDeadline) {
+          throw new Error(`Hết thời gian chờ exp thưởng nhiệm vụ '${q.id}' được credit`);
+        }
+        await new Promise((res) => setTimeout(res, 60));
+      }
+    } else {
+      meAfter = room.state.players?.get(room.sessionId);
+    }
+    const expGained = (meAfter?.exp ?? 0) - lastExp;
 
     // Nếu nhân vật chạm trần expMax chờ đột phá (isLastTier), exp sẽ bị kẹp ở expMax
     const isCappedAtMax =
