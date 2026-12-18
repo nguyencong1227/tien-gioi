@@ -280,8 +280,8 @@
         },
         {
           "path": "map-am_suong/tileset_world.png",
-          "bytes": 36103,
-          "sha256": "0f6d8d6044af0c55341213611c90bb941cfc6756332090ebf897ec4ca7ec1eda"
+          "bytes": 36472,
+          "sha256": "c26668b1b3a29313d9ef4d7ffd9aaa49c8e4d234944209298166c430951523c8"
         },
         {
           "path": "map-am_suong/visual.json",
@@ -289,7 +289,7 @@
           "sha256": "5ba1cb52022615b3fba01814c3076f8cb498256b27c7142711ba4d6af5032465"
         }
       ],
-      "bytes": 180597
+      "bytes": 180966
     },
     {
       "id": "map:hac_phong",
@@ -303,8 +303,8 @@
         },
         {
           "path": "map-hac_phong/tileset_world.png",
-          "bytes": 36603,
-          "sha256": "ff52bb87b5b7b0b02ca747c9d918148ad733f977436b3c5ad960e69565e63583"
+          "bytes": 37001,
+          "sha256": "ac61cc7e5fc129097db199d4a866d7a84049f1228a0fff6422e181d288f8508a"
         },
         {
           "path": "map-hac_phong/visual.json",
@@ -312,7 +312,7 @@
           "sha256": "215fdc7a6866a11e259a07da16654479c5bb0de195ce92d27b138ff961ecbb0a"
         }
       ],
-      "bytes": 164745
+      "bytes": 165143
     },
     {
       "id": "map:han_van",
@@ -326,8 +326,8 @@
         },
         {
           "path": "map-han_van/tileset_world.png",
-          "bytes": 35086,
-          "sha256": "71d0640bcf2835ef37878aba77a2a488867146e1b98c2eca7eaf856ff1b0ee1c"
+          "bytes": 35448,
+          "sha256": "53d595046530b05563c7c7da11f3684990716e2130a7a3054867d8cdac9e0780"
         },
         {
           "path": "map-han_van/visual.json",
@@ -335,7 +335,7 @@
           "sha256": "d1975aec884f726b18b1ad6fd4e8f858eb612073bfb24e88f9539531908892dd"
         }
       ],
-      "bytes": 198635
+      "bytes": 198997
     },
     {
       "id": "map:ho_lam_hai",
@@ -395,8 +395,8 @@
         },
         {
           "path": "map-lac_ha/tileset_world.png",
-          "bytes": 31159,
-          "sha256": "4ce42816d39777cc2a5c5c9ab61cc0cea05193c59fc916825376e22c1fc313cf"
+          "bytes": 31699,
+          "sha256": "171aaa8e4fbd41469fbb3ce85b9f0f96f182c549f3b66f57720d607c08ccb407"
         },
         {
           "path": "map-lac_ha/visual.json",
@@ -404,7 +404,7 @@
           "sha256": "215e64a7c48bd21dc59513f1fe190cc54d033c188aee9d1cb2bafcfccc04adca"
         }
       ],
-      "bytes": 131307
+      "bytes": 131847
     },
     {
       "id": "map:lang_hoang",
