@@ -1599,7 +1599,47 @@ export const MONSTERS: MonsterKind[] = [
     // Chín đuôi như chín cành đèn lụa: tinh anh của bản đồ (đòn nặng x1,15; nguồn `hu_anh`, KHÔNG nhân đôi với `systems/elite.ts`)
     art: { like: "ho", tint: 0xffd98a },
   },
-  // ---- Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): CHƯA SINH (`monsterCap` của bản đồ còn rỗng, bật ở lát Xà-B cùng cảnh chặn đường). ----
+  // Hai trùm Hồ tộc (lát Hồ-A2, `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 3): kind trùm MỚI mượn khung `ho` qua `art` (KHÔNG vẽ; chín đuôi là nét kể trong bộ chiêu `bosses.ts`, không phải hình). CHƯA SINH.
+  // Số khởi đầu theo bảng mục 2 (trùm chương ~50k máu, trùm nhỏ x0,55 máu x0,95 công), đo bằng `server/src/balance/trum.ts`; `radius` giữ gần quái mượn (Hắc Hổ 16).
+  {
+    id: "ngoc_dien_ho_co",
+    name: "Ngọc Diện Hồ Cơ",
+    minDanger: 0.8,
+    hp: 28000,
+    atk: 165,
+    speed: 130,
+    radius: 21,
+    aggro: 300,
+    attackRange: 48,
+    attackCd: 1500,
+    exp: 2400,
+    level: 16,
+    color: 0xe8b8c8,
+    boss: true,
+    element: "hoa",
+    // Hóa hình ba trăm năm, từng làm chủ mẫu một thế gia: trùm NHỎ, một giai đoạn (Huyễn ảnh, Mị thuật, Hóa hình)
+    art: { like: "ho", tint: 0xf5c0d4 },
+  },
+  {
+    id: "van_tuong_ho_vuong",
+    name: "Vạn Tướng Hồ Vương",
+    minDanger: 0.9,
+    hp: 52000,
+    atk: 185,
+    speed: 125,
+    radius: 22,
+    aggro: 300,
+    attackRange: 50,
+    attackCd: 1600,
+    exp: 4300,
+    level: 17,
+    color: 0xf0c070,
+    boss: true,
+    element: "hoa",
+    // Không ai biết mặt thật: trùm CHƯƠNG, ba giai đoạn (Chân Thân từ 55 % gọi Ngân Hồ, Yêu huyết tái sinh từ 30 %)
+    art: { like: "ho", tint: 0xffe0a0 },
+  },
+  // ---- Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): CHƯA SINH (`monsterCap` của bản đồ còn rỗng, bật ở lát Xà-B cùng cảnh chặn đường). ĐẶT Ở CUỐI MONSTERS để KHÔNG đẩy thứ tự T-nn của bosses Hồ (dung-bang-duyet.test.ts: script gán T-nn theo thứ tự MONSTERS). ----
   // Hình MƯỢN (`art`, #2046): khung `han_giao_au` (Hàn Giao Ấu — giao/rắn con non, thân dài, có tranh thật) + `tint`; KHÔNG vẽ mới. Hệ chỉ để tính khắc / bị khắc của chiêu người chơi. (`ran_con` KHÔNG dùng được: là quái triệu hồi, không có khung atlas.)
   // Tất cả Kim Đan (bậc 3, cả bản đồ một bậc như U Hồn Điện); BỎ bậc nguồn `canh_gioi` (1-4), số neo `suong_ho` / `doc_thiem` (Kim Đan) và vai mục 4, đo lại bằng `huntRate`.
   {
@@ -1716,7 +1756,7 @@ export const MONSTERS: MonsterKind[] = [
     // Mãng xà vảy vàng được ba làng thờ làm thần sông: tinh anh của bản đồ, đòn nặng + độc (x1,15; nguồn `ho_the`, KHÔNG elite)
     art: { like: "han_giao_au", tint: 0xd4a84a },
   },
-  // ---- Hai trùm Xà tộc (lát Xà-A, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): kind trùm MỚI mượn khung `mang` (Xích Mãng — rắn lớn có tranh thật) qua `art`, KHÔNG vẽ. CHƯA SINH (`monsterCap` của `ma_xa_hoang` còn rỗng, bật ở lát Xà-B). Bộ chiêu ở `bosses.ts` (BOSSES). ----
+  // ---- Hai trùm Xà tộc (lát Xà-A, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): kind trùm MỚI mượn khung `mang` (Xích Mãng — rắn lớn có tranh thật) qua `art`, KHÔNG vẽ. CHƯA SINH (`monsterCap` của `ma_xa_hoang` còn rỗng, bật ở lát Xà-B). Bộ chiêu ở `bosses.ts` (BOSSES). ĐẶT Ở CUỐI để KHÔNG đẩy T-nn bosses Hồ. ----
   // Số đã đo `server/src/balance/trum.ts` (#2104) ở KIM ĐAN (bản đồ Ma Xà Hoang một bậc; `BOSS_PLAYER_STEP` = bước 14/15, KHÔNG phải `level` 16/17 = Nguyên Anh — thiếu mục đó thì `bossStep` fallback về level, đo ở cảnh giới quá cao): cả hai TEAM-3 FIGHT (đội 1-2 KHÔNG hạ, đội 3-4 hạ ~0,5-1 phút, vp=0), đòn <=55%.
   // Cân bằng chủ yếu qua `atk` (melee) — chiêu báo trước (charge minDist / pool) bị mô phỏng né nên KHÔNG đóng DPS; `hp` kéo dài trận. Nhỏ: hp 26000 / atk 230 (đòn 43,7% ≈ Hồ nhỏ 43,3%); chương: hp 38000 / atk 235 (đòn 51,3% ≈ Hồ chương 51,4%). `radius` gần quái mượn `mang` (24) <= 6 px.
   {
@@ -1756,46 +1796,6 @@ export const MONSTERS: MonsterKind[] = [
     element: "thuy",
     // Chúa tể Ma Xà Hoang, vạn miếu hương hỏa dưỡng thân: trùm CHƯƠNG, ba giai đoạn (từ 55 % Lột xác gọi Thanh Lân Mãng, từ 25 % Cuồng nộ), mượn sức hương hỏa
     art: { like: "mang", tint: 0x3ab870 },
-  },
-  // Hai trùm Hồ tộc (lát Hồ-A2, `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 3): kind trùm MỚI mượn khung `ho` qua `art` (KHÔNG vẽ; chín đuôi là nét kể trong bộ chiêu `bosses.ts`, không phải hình). CHƯA SINH.
-  // Số khởi đầu theo bảng mục 2 (trùm chương ~50k máu, trùm nhỏ x0,55 máu x0,95 công), đo bằng `server/src/balance/trum.ts`; `radius` giữ gần quái mượn (Hắc Hổ 16).
-  {
-    id: "ngoc_dien_ho_co",
-    name: "Ngọc Diện Hồ Cơ",
-    minDanger: 0.8,
-    hp: 28000,
-    atk: 165,
-    speed: 130,
-    radius: 21,
-    aggro: 300,
-    attackRange: 48,
-    attackCd: 1500,
-    exp: 2400,
-    level: 16,
-    color: 0xe8b8c8,
-    boss: true,
-    element: "hoa",
-    // Hóa hình ba trăm năm, từng làm chủ mẫu một thế gia: trùm NHỎ, một giai đoạn (Huyễn ảnh, Mị thuật, Hóa hình)
-    art: { like: "ho", tint: 0xf5c0d4 },
-  },
-  {
-    id: "van_tuong_ho_vuong",
-    name: "Vạn Tướng Hồ Vương",
-    minDanger: 0.9,
-    hp: 52000,
-    atk: 185,
-    speed: 125,
-    radius: 22,
-    aggro: 300,
-    attackRange: 50,
-    attackCd: 1600,
-    exp: 4300,
-    level: 17,
-    color: 0xf0c070,
-    boss: true,
-    element: "hoa",
-    // Không ai biết mặt thật: trùm CHƯƠNG, ba giai đoạn (Chân Thân từ 55 % gọi Ngân Hồ, Yêu huyết tái sinh từ 30 %)
-    art: { like: "ho", tint: 0xffe0a0 },
   },
 ];
 
