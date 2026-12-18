@@ -326,8 +326,8 @@
         },
         {
           "path": "map-han_van/tileset_world.png",
-          "bytes": 35460,
-          "sha256": "d8f99fe42ac3e72135d1b2f62415f0748466b0ff2981964161c86b3505bf6101"
+          "bytes": 35086,
+          "sha256": "71d0640bcf2835ef37878aba77a2a488867146e1b98c2eca7eaf856ff1b0ee1c"
         },
         {
           "path": "map-han_van/visual.json",
@@ -335,7 +335,7 @@
           "sha256": "d1975aec884f726b18b1ad6fd4e8f858eb612073bfb24e88f9539531908892dd"
         }
       ],
-      "bytes": 199009
+      "bytes": 198635
     },
     {
       "id": "map:ho_lam_hai",
