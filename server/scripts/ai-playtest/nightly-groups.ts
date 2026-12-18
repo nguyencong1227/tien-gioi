@@ -5,5 +5,5 @@
 /** Tên script `e2e:*` -> các nhóm `scenario` nó chạy (`--scenario a,b`). */
 export const NIGHTLY_SCENARIOS: Readonly<Record<string, readonly string[]>> = {
   "e2e:ai-playtest-chuong": ["travel", "dialogs"],
-  "e2e:ai-playtest-khung": ["enter", "move", "panels", "quests"],
+  "e2e:ai-playtest-khung": ["enter", "move", "panels", "social", "quests"],
 };
