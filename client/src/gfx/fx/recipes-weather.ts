@@ -244,4 +244,22 @@ export const WEATHER_RECIPES: readonly FxRecipe[] = [
       zone: { w: 1200, h: 700 },
     },
   },
+  {
+    // Gió tuyết xéo trên sơn mạch của Hùng tộc (U Hùng Lĩnh, mục 83 đợt 4 / A5-3: công thức TẠM do A đặt, B chỉnh khi có ảnh thật): hạt nhỏ, nhanh, chếch xuống phía đông; không cộng sáng; cùng chi phí với các loại khác (<= 4 s)
+    id: "weather-blizzard",
+    priority: 0,
+    particles: {
+      frames: ["dot"],
+      count: WEATHER_COUNT,
+      lifespan: { min: 1600, max: 2800 },
+      speed: { min: 50, max: 110 },
+      angle: { min: 20, max: 50 },
+      scale: { start: 0.35, end: 0.2 },
+      alpha: { start: 0.85, end: 0 },
+      tint: 0xeaf2f8,
+      blend: "normal",
+      gravityY: 8,
+      zone: { w: 1200, h: 700 },
+    },
+  },
 ];

@@ -522,6 +522,24 @@
       "bytes": 159515
     },
     {
+      "id": "map:u_hung_linh",
+      "kind": "map",
+      "mapId": "u_hung_linh",
+      "files": [
+        {
+          "path": "map-u_hung_linh/tileset_world.png",
+          "bytes": 19391,
+          "sha256": "5298bf535e1c5d08e39b85c737ae57c7d593d79510e5521a936f665984c8cdf0"
+        },
+        {
+          "path": "map-u_hung_linh/visual.json",
+          "bytes": 126149,
+          "sha256": "71b541a8602cc171af5fbfca4218197278869f8fdc14d77442770277f00c3487"
+        }
+      ],
+      "bytes": 145540
+    },
+    {
       "id": "map:uy_van",
       "kind": "map",
       "mapId": "uy_van",
