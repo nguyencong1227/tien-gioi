@@ -17,11 +17,13 @@ import {
   MAX_REPEAT,
   median,
   mergeSceneryResults,
+  parseOverlayTier,
   parseRepeat,
   parseSceneryReady,
   planSceneryWrite,
   sceneryPairScenarios,
   sceneryReadyJs,
+  tierMismatchNote,
 } from "./scenery-perf.mjs";
 
 const repo = path.resolve(__dirname, "../..");
@@ -625,8 +627,8 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       fs.readFileSync(path.join(repo, "docs/perf-scenery-results.json"), "utf8"),
     ) as Row[];
 
-    it("đủ 198 lượt (66 kịch bản x 3 lượt: 10 bản đồ + camera rừng dày, x 3 bậc x 2 vai), mọi lượt sẵn sàng, đo lúc máy rảnh (tải <= 4)", () => {
-      expect(base).toHaveLength(198);
+    it("đủ 264 lượt (88 kịch bản x 3 lượt: 10 bản đồ + camera rừng dày, x 4 bậc gồm Rất cao x 2 vai), mọi lượt sẵn sàng, đo lúc máy rảnh (tải <= 4)", () => {
+      expect(base).toHaveLength(264);
       for (const r of base) {
         expect(r.ready, String(r.id)).toBe(true);
         expect(r.loadAvg1 as number, String(r.id)).toBeLessThanOrEqual(4);
@@ -647,16 +649,56 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       const ev = evaluateSceneryDelta(base, { strictJs: true });
       expect(ev.violations).toEqual([]);
       expect(ev.ok).toBe(true);
-      expect(ev.rows).toHaveLength(33); // 11 khoá cặp (10 bản đồ + camera rừng dày) x 3 bậc
-      for (const r of ev.rows) expect(r.deltas.drawCallsP95, r.pair).toBe(0);
+      expect(ev.rows).toHaveLength(44); // 11 khoá cặp (10 bản đồ + camera rừng dày) x 4 bậc (kể cả Rất cao)
+      // ứng viên KHÔNG THÊM draw call nào (hình tạm thay cây 1:1); có thể ÍT hơn nền (`kiem_trach` Rất cao 9 -> 8)
+      for (const r of ev.rows)
+        expect(r.deltas.drawCallsP95, `${r.pair} ${r.tier}`).toBeLessThanOrEqual(0);
       // mỗi khoá cặp đủ 3 lượt nền + 3 lượt ứng viên (mốc ghép tay từ nhiều đợt đo: một lượt đổi `role` làm trung vị lệch mà id / pair vẫn đủ; nit của B ở #2193)
       for (const r of ev.rows) expect(r.runs, `${r.pair} ${r.tier}`).toEqual({ base: 3, cand: 3 });
     });
   });
 
+  describe('bậc THẬT của trang (parseOverlayTier / tierMismatchNote): chặn số đo "Rất cao" thực ra là bậc khác', () => {
+    it("parseOverlayTier đọc bậc từ dòng lớp phủ ?perf=1, không phân biệt hoa thường; rác / rỗng -> null", () => {
+      expect(parseOverlayTier("FPS 60  p95 16.7 ms | chất lượng high (high)  hạ 0  xấu 0")).toBe(
+        "high",
+      );
+      expect(parseOverlayTier("x | chất lượng ULTRA (ultra) | y")).toBe("ultra");
+      expect(parseOverlayTier("chất lượng mid (mid)")).toBe("mid");
+      expect(parseOverlayTier("chất lượng low (low)")).toBe("low");
+      for (const bad of [
+        "",
+        "FPS 60",
+        "chất lượng cao (high)",
+        "chất lượng xyz (xyz)",
+        null,
+        undefined,
+      ]) {
+        expect(parseOverlayTier(bad as string), String(bad)).toBeNull();
+      }
+    });
+
+    it("tierMismatchNote: đúng bậc -> rỗng; bậc khác hoặc không đọc được -> LÝ DO (không đoán là đúng)", () => {
+      expect(tierMismatchNote("ultra", "ultra")).toBe("");
+      expect(tierMismatchNote("low", "low")).toBe("");
+      expect(tierMismatchNote("ultra", "mid")).toContain("THẬT là mid");
+      expect(tierMismatchNote("ultra", "mid")).toContain("yêu cầu ultra");
+      expect(tierMismatchNote("high", null)).toContain("không đọc được");
+    });
+
+    it("lượt rơi về bậc khác làm cổng ĐỎ (ready = false + readyNote): không xanh giả", () => {
+      const note = tierMismatchNote("ultra", "mid");
+      const row = (role: "base" | "cand") =>
+        half("p", role, "ultra", { ready: false, readyNote: note });
+      const ev = evaluateSceneryDelta([row("base"), row("cand")]);
+      expect(ev.ok).toBe(false);
+      expect(ev.violations.length).toBeGreaterThan(0);
+    });
+  });
+
   describe("bộ kịch bản cặp (sceneryPairScenarios)", () => {
     const all = sceneryPairScenarios();
-    it("mười bản đồ + camera rừng dày x ba bậc x {nền, ứng viên} = 66 kịch bản, id duy nhất, CPU 4x, opt-in", () => {
+    it("mười bản đồ + camera rừng dày x bốn bậc (kể cả Rất cao) x {nền, ứng viên} = 88 kịch bản, id duy nhất, CPU 4x, opt-in", () => {
       expect(SCENERY_PAIR_MAPS).toEqual([
         "kiem_trach",
         "lac_ha",
@@ -670,9 +712,9 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
         "thien_mon_ha",
       ]);
       expect(SCENERY_CLUSTER_MAPS).toEqual(["kiem_trach"]);
-      expect(SCENERY_PAIR_TIERS).toEqual(["low", "mid", "high"]);
-      expect(all).toHaveLength(10 * 3 * 2 + 1 * 3 * 2);
-      expect(new Set(all.map((s: { id: string }) => s.id)).size).toBe(66);
+      expect(SCENERY_PAIR_TIERS).toEqual(["low", "mid", "high", "ultra"]);
+      expect(all).toHaveLength(10 * 4 * 2 + 1 * 4 * 2);
+      expect(new Set(all.map((s: { id: string }) => s.id)).size).toBe(88);
       for (const sc of all) {
         expect(sc.cpuRate).toBe(4);
         expect(sc.optIn, sc.id).toBe(true); // KHÔNG vào ma trận chính / nightly
@@ -683,9 +725,16 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       }
     });
 
+    it("`desktop: true` CHỈ ở bậc ultra (Rất cao chỉ có ở máy tính), kể cả ca camera rừng dày; low / mid / high giữ viewport điện thoại", () => {
+      for (const sc of all) {
+        expect(Boolean(sc.desktop), sc.id).toBe(sc.tier === "ultra");
+      }
+      expect(all.filter((x: { desktop?: boolean }) => x.desktop)).toHaveLength(22); // (10 bản đồ + 1 camera rừng dày) x 2 vai
+    });
+
     it("camera rừng dày: chỉ bản đồ trong SCENERY_CLUSTER_MAPS, cùng truy vấn với ca thường (khác nhau CHỈ ở treeCluster)", () => {
       const rung = all.filter((s: { treeCluster?: boolean }) => s.treeCluster);
-      expect(rung).toHaveLength(6);
+      expect(rung).toHaveLength(8);
       for (const sc of rung) {
         const normal = all.find((x: { id: string }) => x.id === sc.id.replace("-rung-", "-"));
         expect(normal, sc.id).toBeTruthy();
@@ -794,6 +843,17 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
     it("`--avatar` KHÔNG kéo theo nhóm cặp (hai nhóm opt-in tách nhau); nhóm cặp không ghi đè ma trận chính", () => {
       expect(src).toContain("ALL_SCENARIOS.filter((s) => s.optIn && !s.pair)");
       expect(src).toMatch(/isQuick \|\|\s+wantAvatar \|\|\s+wantSceneryPairs \|\|/);
+    });
+
+    it("kịch bản `desktop` đặt viewport máy tính 1472x832 + giả 8 lõi, cửa sổ camera rừng dày 46x26; lượt cặp qua cổng bậc thật", () => {
+      expect(src).toContain("width: 1472, height: 832, deviceScaleFactor: 1, mobile: false");
+      expect(src).toContain("width: 390, height: 844, deviceScaleFactor: 2, mobile: true");
+      expect(src).toContain(
+        '"Emulation.setHardwareConcurrencyOverride", { hardwareConcurrency: 8 }',
+      );
+      expect(src).toContain("sc.desktop ? [46, 26] : [40, 22]");
+      expect(src).toContain("tierMismatchNote(sc.tier, tierActual)");
+      expect(src).toContain("ready: Boolean(pairReady?.ready) && !tierNote");
     });
 
     it("--write ghi mốc cặp qua planSceneryWrite; chạy MỘT PHẦN (--only / --tier / --cpu / --quick) thì partial = true (ghép, không ghi đè)", () => {

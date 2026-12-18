@@ -53,7 +53,7 @@ export const SCENERY_PAIR_MAPS = [
   "u_hon_dien",
   "thien_mon_ha",
 ];
-export const SCENERY_PAIR_TIERS = ["low", "mid", "high"];
+export const SCENERY_PAIR_TIERS = ["low", "mid", "high", "ultra"];
 /** Bản đồ có thêm ca CAMERA RỪNG DÀY (`treeCluster`: camera đặt lên cửa sổ 40 x 22 ô nhiều cây nhất, ca xấu của sprite hiển thị, `docs/THIET_KE_CANH_DA_DANG.md` mục 7.3). */
 export const SCENERY_CLUSTER_MAPS = ["kiem_trach"];
 
@@ -62,6 +62,9 @@ export const SCENERY_CLUSTER_MAPS = ["kiem_trach"];
  * Nền = đường vẽ kiểu mới HIỆN TẠI: `visual=1` viết RÕ vì `?debug=1` của kịch bản tắt nó (`docs/THIET_KE_CANH_DA_DANG.md` mục 7); ứng viên = nền + `scenery=1`.
  * Cùng đám đông 50 bot + sương / thời tiết / nước bật như phép đo tay của B (mục 7.1). `optIn`: không nằm trong ma trận chính / nightly.
  * Ca CAMERA RỪNG DÀY (`clusterMaps`, khoá cặp `<bản đồ>-rung-day`, `treeCluster: true`): cùng cặp nền / ứng viên nhưng camera đặt lên cụm cây dày nhất (harness chờ cảnh sẵn sàng rồi mới đặt camera).
+ * Bậc `ultra` (Rất cao) CHỈ có ở MÁY TÍNH (`isUltraCapable` ở `client/src/gfx/quality.ts`: không di động, GPU rời, >= 8 lõi): kịch bản bậc đó mang `desktop: true` để harness đặt
+ * viewport 1472 x 832 (46 x 26 ô, DPR 1, không phải di động) thay vì điện thoại 390 x 844; viewport điện thoại làm client âm thầm hạ về bậc tự động (đã đo 18/12: 60 hạt, 6 draw call = bậc Thấp),
+ * nên mọi lượt còn phải qua `tierMismatchNote` (bậc THẬT == bậc yêu cầu), không để số đo "Rất cao" thực ra là bậc khác.
  * @param {{ maps?: string[], tiers?: string[], cpuRate?: number, clusterMaps?: string[] }} [opts]
  */
 export function sceneryPairScenarios({
@@ -83,6 +86,7 @@ export function sceneryPairScenarios({
           optIn: true,
           pair: map,
           role,
+          desktop: tier === "ultra",
         });
       }
     }
@@ -100,6 +104,7 @@ export function sceneryPairScenarios({
           pair: `${map}-rung-day`,
           role,
           treeCluster: true,
+          desktop: tier === "ultra",
         });
       }
     }
@@ -237,6 +242,25 @@ export function halfPairWarning(fresh) {
     .map(([key, set]) => `${key} chỉ ${[...set][0]}`);
   if (half.length === 0) return "";
   return `Đo MỘT NỬA cặp: ${half.join("; ")}. Nửa kia ở lại từ lần đo CŨ (khác phiên / tải / mã), hiệu ứng viên - nền không còn là "cùng lượt": đo cả hai vai (nền + ứng viên) của cặp.`;
+}
+
+/** Bậc chất lượng THẬT của trang, đọc từ dòng lớp phủ `?perf=1` ("... | chất lượng high (high) ..."); `null` khi không đọc được. */
+export function parseOverlayTier(text) {
+  const m = /chất lượng\s+(low|mid|high|ultra)\b/i.exec(String(text ?? ""));
+  return m ? m[1].toLowerCase() : null;
+}
+
+/**
+ * Lý do lượt đo KHÔNG hợp lệ vì bậc thật khác bậc yêu cầu (chuỗi rỗng = hợp lệ). Không đọc được bậc thật cũng là KHÔNG hợp lệ (không đoán là đúng): kịch bản
+ * "Rất cao" chạy ở viewport điện thoại từng rơi về bậc Thấp mà không báo gì, số đo ra "đạt" giả.
+ * @param {string} requested bậc kịch bản yêu cầu
+ * @param {string | null} actual bậc thật (`parseOverlayTier`)
+ */
+export function tierMismatchNote(requested, actual) {
+  if (actual === requested) return "";
+  if (actual === null)
+    return `không đọc được bậc chất lượng thật từ lớp phủ (yêu cầu ${requested})`;
+  return `bậc chất lượng THẬT là ${actual}, kịch bản yêu cầu ${requested} (máy / viewport chưa đủ điều kiện, client tự hạ bậc)`;
 }
 
 /** Tải máy 1 phút (loadavg) trên mức này thì CẢNH BÁO: JS p95 nhiễu, đo lại khi máy rảnh (tài liệu mục 7: `uptime` < 2). */
