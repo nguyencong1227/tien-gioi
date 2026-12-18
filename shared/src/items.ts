@@ -292,6 +292,47 @@ export const ITEMS: ItemDef[] = [
     cooldown: 9_000,
     color: 0x5590e0,
   },
+  // Đan bạo phát (đợt 2 Lò Đan, #2026 PR 2): uống giữa trận để GẮN `empower` — nhân sát thương GÂY RA của MỌI chiêu
+  // (không áp đòn thường) trong 8 giây. Cơ chế empower là của game (mục 51, `statusEmpowerMult`, trần +50%); đan chỉ là
+  // cách tiêu tốn cung cấp nó. Nguồn: nhóm đan `bao_phat` (bạo phát) của Vạn Kiếp Tu Tiên — `tran.bao_phat` N lượt đòn
+  // nặng gấp rưỡi — ánh xạ sang `empower` theo thời gian; mô hình single-effect của game KHÔNG giữ được hiệu ứng phụ
+  // (hồi máu / linh lực / tự hại) nên chỉ giữ phần bùng nổ sát thương. Nguyên liệu là đồ quái rơi ĐÃ CÓ đúng bậc (LK:
+  // quái Lạc Hà; TC: quái Lạc Hà / Hắc Phong); phí `coin` là chỗ xả Linh thạch, luôn > NỬA giá bán thành phẩm.
+  // `cooldown` 9000 nằm GIỮA đan cấp 1 (8000) và cấp 2 (10000) — test giữ (luyen-dan-pr2.test.ts). Bán được (khác đan hộ
+  // đạo / phù sellPrice 0), nên `coin` phải >> sellPrice để luyện rồi bán KHÔNG lời.
+  {
+    id: "trang_dam_dan",
+    name: "Tráng Đảm Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 1,
+    desc: "Cường lực: tăng 20% sát thương chiêu trong 8 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "empower", ratio: 0.2, ms: 8_000 },
+    cooldown: 9_000,
+    color: 0xe08a3a,
+  },
+  {
+    id: "bao_huyet_dan",
+    name: "Bạo Huyết Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 1,
+    desc: "Cường lực: tăng 25% sát thương chiêu trong 8 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "empower", ratio: 0.25, ms: 8_000 },
+    cooldown: 9_000,
+    color: 0xc9531f,
+  },
+  {
+    id: "loi_am_dan",
+    name: "Lôi Âm Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 2,
+    desc: "Cường lực: tăng 30% sát thương chiêu trong 8 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "empower", ratio: 0.3, ms: 8_000 },
+    cooldown: 9_000,
+    color: 0xd99a2a,
+  },
   // ---------- Nguyên liệu ----------
   {
     id: "long_tho",

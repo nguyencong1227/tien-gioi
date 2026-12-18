@@ -385,6 +385,27 @@ export const TRUC_CO_HEAL_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Đan bạo phát (đợt 2 Lò Đan, #2026 PR 2): ba đan gắn `empower` (tăng sát thương chiêu) luyện ở Lò đan (`lao_dan`),
+// theo bậc LK -> TC. Nguyên liệu là đồ quái rơi ĐÃ CÓ đúng bậc (LK: quái Lạc Hà; TC: quái Lạc Hà / Hắc Phong); phí
+// `coin` là chỗ xả Linh thạch, luôn >> NỬA giá bán thành phẩm để luyện rồi bán KHÔNG lời. Nguồn: nhóm đan bạo phát
+// (`tran.bao_phat`) của Vạn Kiếp Tu Tiên, remap nguyên liệu sang đồ quái rơi đúng bậc, đổi tên hiển thị (docs/NGUON_NOI_DUNG.md).
+export const BAOPHAT_RECIPES: RecipeDef[] = [
+  // Luyện Khí (rarity 1): quái Lạc Hà
+  ld("luyen_trang_dam_dan", "trang_dam_dan", 300, [
+    ["long_tho", 8],
+    ["nanh_soi", 6],
+  ]),
+  ld("luyen_bao_huyet_dan", "bao_huyet_dan", 400, [
+    ["nanh_soi", 8],
+    ["da_ho", 4],
+  ]),
+  // Trúc Cơ (rarity 2): quái Lạc Hà / Hắc Phong
+  ld("luyen_loi_am_dan", "loi_am_dan", 1500, [
+    ["vay_mang", 5],
+    ["da_ho", 6],
+  ]),
+];
+
 // Phù (nghề nhỏ lát 2, #514/#817): chế ở Bàn phù (`lao_phu`, trạm talisman) ở Lạc Hà. Phù tăng sát thương chiêu cùng hệ
 // (`amp_<hệ>`) hoặc giảm hồi chiêu (`cdr_phu`) trong 60 giây. Nguyên liệu là đồ quái rơi ĐÃ CÓ theo bậc phù (LK -> quái Lạc Hà,
 // TC -> quái Lạc Hà / Hắc Phong, KD -> Âm Sương, NA -> Hàn Vân); phí Linh thạch là chỗ xả tiền. Tên phù theo nguồn (Vạn Kiếp Tu
@@ -511,6 +532,7 @@ export const RECIPES: RecipeDef[] = [
   ]),
   ...DAO_HO_RECIPES,
   ...TRUC_CO_HEAL_RECIPES,
+  ...BAOPHAT_RECIPES,
   ...KIM_DAN_RECIPES,
   ...OWNER_GEAR_RECIPES,
   ...NGUYEN_ANH_RECIPES,

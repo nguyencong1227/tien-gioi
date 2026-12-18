@@ -1,0 +1,621 @@
+{
+  "version": 1,
+  "mapId": "han_van",
+  "frames": {
+    "tg_tree": {
+      "x": 217,
+      "y": 1,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    }
+  },
+  "kinds": [
+    {
+      "id": "han_van.cay.tung_tuyet_phu",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "han_van.cay.thong_con_vui_tuyet",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "han_van.cay.bach_bang_gia",
+      "blocks": true,
+      "w": 2,
+      "d": 2,
+      "height": 4,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "han_van.cay.lieu_suong_gia",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "ven_nuoc"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "han_van.cay.cay_chet_dong_cung",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "han_van.cay.truc_bang_lanh",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ven_nuoc",
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "han_van.cay.mai_tuyet_no_som",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "han_van.cay.linh_moc_ngan_han",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "han_van.tham.co_kho_suong_gia",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "han_van.tham.hoa_tuyet_trang",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co",
+        "co_cao"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "han_van.tham.bui_tung_lun",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "han_van.tham.nam_bang_lam",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co_cao",
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "han_van.tham.reu_bang_xam",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "han_van.tham.lau_kho_ven_ho",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "ven_nuoc"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "han_van.tham.xi_dong_gia",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co_cao"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "han_van.tham.thao_bang_tam",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran",
+        "can_da"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "han_van.tham.mang_tuyet_von",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co",
+        "dat"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "han_van.canh.da_xam_lanh",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "han_van.canh.da_phu_bang",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "han_van.canh.da_cuoi_vui_tuyet",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "han_van.canh.da_tang_bang_lon",
+      "blocks": true,
+      "w": 2,
+      "d": 2,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "han_van.canh.vach_bang_nui",
+      "blocks": true,
+      "w": 2,
+      "d": 2,
+      "height": 3,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "han_van.canh.bia_da_phu_tuyet",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran",
+        "bo_duong"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "han_van.canh.cong_ai_da_tuyet",
+      "blocks": false,
+      "w": 2,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "gan_cong"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "han_van.canh.tuong_bang_gia",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "han_van.canh.cau_bang_ngan",
+      "blocks": false,
+      "w": 2,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ven_nuoc"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "han_van.canh.den_da_phu_tuyet",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "trong_tran",
+        "bo_duong"
+      ],
+      "priority": 2
+    }
+  ],
+  "clusters": [
+    {
+      "id": "han_van.cum.rung_tung_tuyet",
+      "members": [
+        "han_van.cay.tung_tuyet_phu",
+        "han_van.cay.thong_con_vui_tuyet",
+        "han_van.tham.bui_tung_lun",
+        "han_van.tham.co_kho_suong_gia"
+      ],
+      "where": "rai_rac",
+      "minSize": 6,
+      "maxSize": 14
+    },
+    {
+      "id": "han_van.cum.ho_bang_lieu",
+      "members": [
+        "han_van.cay.lieu_suong_gia",
+        "han_van.tham.lau_kho_ven_ho",
+        "han_van.canh.cau_bang_ngan",
+        "han_van.cay.truc_bang_lanh"
+      ],
+      "where": "ven_nuoc",
+      "minSize": 5,
+      "maxSize": 10
+    },
+    {
+      "id": "han_van.cum.bang_gia_cho",
+      "members": [
+        "han_van.canh.tuong_bang_gia",
+        "han_van.cay.bach_bang_gia",
+        "han_van.cay.cay_chet_dong_cung",
+        "han_van.canh.bia_da_phu_tuyet"
+      ],
+      "where": "bo_ven",
+      "minSize": 4,
+      "maxSize": 8
+    },
+    {
+      "id": "han_van.cum.cong_ai_tuyet",
+      "members": [
+        "han_van.canh.cong_ai_da_tuyet",
+        "han_van.cay.tung_tuyet_phu",
+        "han_van.tham.hoa_tuyet_trang"
+      ],
+      "where": "gan_cong",
+      "minSize": 4,
+      "maxSize": 8
+    },
+    {
+      "id": "han_van.cum.da_bang_reu",
+      "members": [
+        "han_van.canh.da_phu_bang",
+        "han_van.canh.da_xam_lanh",
+        "han_van.tham.reu_bang_xam",
+        "han_van.tham.nam_bang_lam"
+      ],
+      "where": "rai_rac",
+      "minSize": 3,
+      "maxSize": 6
+    },
+    {
+      "id": "han_van.cum.tram_den_tuyet",
+      "members": [
+        "han_van.canh.den_da_phu_tuyet",
+        "han_van.cay.thong_con_vui_tuyet",
+        "han_van.tham.mang_tuyet_von"
+      ],
+      "where": "quanh_tran",
+      "minSize": 4,
+      "maxSize": 8
+    },
+    {
+      "id": "han_van.cum.linh_moc_sang",
+      "members": [
+        "han_van.cay.linh_moc_ngan_han",
+        "han_van.tham.thao_bang_tam",
+        "han_van.cay.mai_tuyet_no_som"
+      ],
+      "where": "bo_ven",
+      "minSize": 5,
+      "maxSize": 10
+    }
+  ],
+  "far": [
+    {
+      "id": "han_van.xa.nui_tuyet_may",
+      "frame": "tg_tree",
+      "priority": 2
+    },
+    {
+      "id": "han_van.xa.dai_bang_nguyen",
+      "frame": "tg_tree",
+      "priority": 3
+    }
+  ],
+  "fx": [
+    {
+      "id": "han_van.fx.tuyet_roi_thua",
+      "particle": "snow",
+      "priority": 1
+    },
+    {
+      "id": "han_van.fx.suong_gia_sat_dat",
+      "particle": "mist",
+      "priority": 1
+    },
+    {
+      "id": "han_van.fx.bang_tinh_lap_lanh",
+      "particle": "glow",
+      "priority": 3
+    },
+    {
+      "id": "han_van.fx.linh_khi_lanh",
+      "particle": "spirit",
+      "priority": 3
+    }
+  ],
+  "looks": {
+    "han_van.cay.tung_tuyet_phu": {
+      "scale": 1,
+      "tints": [
+        11061408,
+        9484432
+      ]
+    },
+    "han_van.cay.thong_con_vui_tuyet": {
+      "scale": 1,
+      "tints": [
+        13168800,
+        14480824
+      ]
+    },
+    "han_van.cay.bach_bang_gia": {
+      "scale": 1.5,
+      "tints": [
+        16777215,
+        13691072
+      ]
+    },
+    "han_van.cay.lieu_suong_gia": {
+      "scale": 1,
+      "tints": [
+        14282928,
+        13166752
+      ]
+    },
+    "han_van.cay.cay_chet_dong_cung": {
+      "scale": 1,
+      "tints": [
+        11573376,
+        10520688
+      ]
+    },
+    "han_van.cay.truc_bang_lanh": {
+      "scale": 1,
+      "tints": [
+        12118184,
+        10541200
+      ]
+    },
+    "han_van.cay.mai_tuyet_no_som": {
+      "scale": 1,
+      "tints": [
+        16761040,
+        16767136
+      ]
+    },
+    "han_van.cay.linh_moc_ngan_han": {
+      "scale": 1,
+      "tints": [
+        12624127,
+        10535167
+      ]
+    }
+  }
+}

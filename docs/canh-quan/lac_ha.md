@@ -16,6 +16,9 @@
 | Nấm ngà | #e2c299 | nấm nhạt, thân đào già khô, bãi cát ven sông |
 | Đất đường | #cf8a66 | nấm, gốc khô, đất đường, thân đào già |
 | Ánh phủ ấm | #ffe2b0 | ánh chiều phủ lên cảnh, sương sớm ấm |
+| Viền tối | #2a1c14 | bóng viền màn hình, bóng dưới tán, khe đá |
+| Sương ấm | #fff1e0 | sương mỏng sát đất buổi sớm, mây thấp ấm |
+| Mặt nước sáng | #fff4de | ánh nước sông, mặt hồ sen buổi chiều |
 
 ## Cây
 | id | Tên | Dáng | Chân | Cao | Chặn | Biến thể | Mật độ | Mọc ở | Ưu tiên | Ghi chú |

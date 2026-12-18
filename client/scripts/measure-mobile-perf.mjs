@@ -12,6 +12,8 @@
  * Chạy:
  *   npm run perf:mobile
  *   node client/scripts/measure-mobile-perf.mjs [--quick] [--tier low|mid|high] [--cpu 1|4|6] [--only id1,id2]
+ *   node client/scripts/measure-mobile-perf.mjs --scenery-pairs [--repeat 3] [--tier low] [--only id,...] [--write]   (CẶP cảnh quan, #2156: nền `visual=1` / ứng viên `+ scenery=1` cho
+ *     kiem_trach + lac_ha (thêm `--strict-js`: JS p95 vượt trần là vi phạm kể cả khi tải máy cao), đo XEN KẼ `--repeat` lượt, in hiệu trung vị so với trần mục 6.2 `THIET_KE_CANH_DA_DANG.md`; `--write` ghi docs/perf-scenery-results.json cho `perf-gate.mjs`; chạy MỘT PHẦN thì GHÉP vào mốc cũ theo `id`, cả bộ thì ghi đè)
  *   TG_PERF_EXTRA=fx=goc node client/scripts/measure-mobile-perf.mjs --only combat-low-4x   (nối tham số URL vào mọi kịch bản: đo A / B)
  *   node client/scripts/measure-mobile-perf.mjs --avatar [--cpu 4|6] [--tier low|mid|high]   (ngoại hình theo lớp, #2004 L7: Trấn đông 50 người, 50 ngoại hình khác nhau; kịch bản `optIn` KHÔNG chạy mặc định;
  *     máy chủ tạm phục vụ gói hình L0 từ docs/art/ngoai-hinh/l0 ở /assets/avatar/; in số hàng / trang / lần tải trang lên GPU / thời gian ghép CPU; thoát mã 1 nếu hệ ngoại hình không dựng hoặc không hàng nào sẵn sàng)
@@ -43,6 +45,15 @@ import {
 } from "./avatar-driver.mjs";
 import { DRAW_COUNTER_SOURCE, parseDrawCounterSnapshot } from "./draw-counter.mjs";
 import { FX_DRIVER_SOURCE, parseFxDriverReport } from "./fx-driver.mjs";
+import {
+  evaluateSceneryDelta,
+  formatSceneryDeltaSummary,
+  parseRepeat,
+  parseSceneryReady,
+  planSceneryWrite,
+  sceneryPairScenarios,
+  sceneryReadyJs,
+} from "./scenery-perf.mjs";
 import { freePort } from "./free-port.mjs";
 import { detectGpu, getChromeGpuFlags } from "./chrome-gpu.mjs";
 
@@ -89,6 +100,14 @@ const filterCpu = getArg("cpu");
 // `--only a,b`: chỉ đo các kịch bản có id này (đo nhanh một nhóm; không ghi đè docs trừ khi có --write)
 const filterOnly = getArg("only");
 const forceWrite = args.includes("--write");
+// `--scenery-pairs`: CHỈ nhóm cặp cảnh quan (#2156); `--repeat N`: lặp cả danh sách N lượt (xen kẽ nền / ứng viên) để lấy trung vị
+const wantSceneryPairs = args.includes("--scenery-pairs");
+const repeatParsed = parseRepeat(getArg("repeat"));
+if (!repeatParsed.ok) {
+  console.error(repeatParsed.error);
+  process.exit(2);
+}
+const repeatRuns = repeatParsed.value;
 
 // Đọc ngân sách nếu có
 let budget = null;
@@ -430,15 +449,19 @@ export const ALL_SCENARIOS = [
     cpuRate: 4,
     fx: "combat",
   },
+  // CẶP cảnh quan (#2156): nền `visual=1` / ứng viên `+ scenery=1`, `optIn` (chỉ chạy khi `--scenery-pairs` hoặc `--only`); cổng chênh lệch ở `scenery-perf.mjs`
+  ...sceneryPairScenarios(),
 ];
 
 // Lọc kịch bản theo cờ. Kịch bản `optIn` (ngoại hình theo lớp) chỉ chạy khi gọi `--avatar` (CHỈ nhóm đó) hoặc `--only <id>`.
 const wantAvatar = args.includes("--avatar");
 let scenariosToRun = wantAvatar
-  ? ALL_SCENARIOS.filter((s) => s.optIn)
-  : filterOnly
-    ? ALL_SCENARIOS
-    : ALL_SCENARIOS.filter((s) => !s.optIn);
+  ? ALL_SCENARIOS.filter((s) => s.optIn && !s.pair)
+  : wantSceneryPairs
+    ? ALL_SCENARIOS.filter((s) => s.pair)
+    : filterOnly
+      ? ALL_SCENARIOS
+      : ALL_SCENARIOS.filter((s) => !s.optIn);
 if (isQuick) {
   // Chế độ nhanh: chỉ đo 3 ca tiêu biểu của Trấn đông 50 bot ở CPU 4x cho 3 bậc
   scenariosToRun = ALL_SCENARIOS.filter((s) =>
@@ -467,6 +490,12 @@ if (filterOnly) {
     process.exit(2);
   }
   scenariosToRun = scenariosToRun.filter((s) => wanted.has(s.id));
+}
+
+// `--repeat N`: lặp CẢ danh sách N lượt (nền / ứng viên xen kẽ trong mỗi lượt, tải máy chia đều); cổng chênh lệch lấy trung vị các lượt
+if (repeatRuns > 1) {
+  const once = scenariosToRun;
+  scenariosToRun = Array.from({ length: repeatRuns }, () => once).flat();
 }
 
 const results = [];
@@ -592,6 +621,29 @@ try {
 
     const ttgMs = Date.now() - t0;
     console.log(`  - Thời gian tới lúc vào game (TTG): ${(ttgMs / 1000).toFixed(2)}s`);
+
+    // Kịch bản CẶP cảnh quan (#2156): chỉ có nghĩa khi đường vẽ cần đo THẬT SỰ đang chạy (nền: lớp hình Tiled đã dựng; ứng viên: cảnh quan đã thay cây, không `kept`)
+    let pairReady = null;
+    if (sc.pair) {
+      for (let i = 0; i < 150; i++) {
+        pairReady = parseSceneryReady(
+          (
+            await cdpSend("Runtime.evaluate", {
+              expression: sceneryReadyJs(sc.role),
+              returnByValue: true,
+            })
+          )?.result?.result?.value,
+        );
+        if (pairReady.ready || pairReady.final) break;
+        await sleep(200);
+      }
+      if (!pairReady?.ready) {
+        console.error(
+          `  ✗ Cặp cảnh quan "${sc.pair}" (${sc.role}) chưa ở đúng đường vẽ sau 30 s: ${pairReady?.note ?? "?"}. Lượt này KHÔNG được coi là đo được.`,
+        );
+        loadFailures++;
+      }
+    }
 
     // Kịch bản cây: chờ lớp hình Tiled dựng xong (gói + ảnh tải về MUỘN sau cảnh) rồi đặt camera lên cụm cây dày nhất (như snap-ban-do-cay.mjs)
     if (sc.treeCluster) {
@@ -820,6 +872,16 @@ try {
         emitterLimit,
         heapMb,
         heapGcMb,
+        // Cặp cảnh quan (#2156; chỉ kịch bản `pair`): khoá cặp, vai trò, đã ở đúng đường vẽ chưa, tải máy lúc đo (`scenery-perf.mjs`)
+        ...(sc.pair
+          ? {
+              pair: sc.pair,
+              role: sc.role,
+              ready: Boolean(pairReady?.ready),
+              readyNote: pairReady?.note ?? "",
+              loadAvg1: Number(os.loadavg()[0].toFixed(2)),
+            }
+          : {}),
         // Ngoại hình theo lớp (null nếu kịch bản không đo): xem `summarizeAvatarWindow`
         avatar,
         renderer,
@@ -915,7 +977,12 @@ console.table(
 
 // `--avatar` cũng là chạy MỘT PHẦN (chỉ nhóm ngoại hình): không được ghi đè bảng docs bằng sáu dòng đó, trừ khi có `--write`
 const isFiltered =
-  isQuick || wantAvatar || Boolean(filterTier) || Boolean(filterCpu) || Boolean(filterOnly);
+  isQuick ||
+  wantAvatar ||
+  wantSceneryPairs ||
+  Boolean(filterTier) ||
+  Boolean(filterCpu) ||
+  Boolean(filterOnly);
 // Kịch bản `optIn` (ngoại hình theo lớp) KHÔNG vào bảng ma trận chính / JSON chính: chúng có bảng và JSON riêng (xem khối "NGOẠI HÌNH THEO LỚP" bên dưới). Chạy chỉ gồm chúng thì không ghi bảng chính.
 const optInIds = new Set(ALL_SCENARIOS.filter((s) => s.optIn).map((s) => s.id));
 const mainResults = results.filter((r) => !optInIds.has(r.id));
@@ -966,6 +1033,38 @@ if (avatarItems.length > 0) {
         console.log(`- Đã cập nhật bảng ngoại hình vào: ${DOC_PATH}`);
       } else console.log("- Chưa có khối PERF-AVATAR trong docs: dán bảng trên vào tay.");
     }
+  }
+}
+
+// Cặp cảnh quan (#2156): hiệu trung vị ứng viên - nền so với trần mục 6.2; `--write` ghi JSON riêng cho `perf-gate.mjs` (KHÔNG đụng ma trận chính)
+const pairItems = results.filter((r) => r.pair);
+if (pairItems.length > 0) {
+  const delta = evaluateSceneryDelta(pairItems, {
+    requirePairs: false,
+    strictJs: args.includes("--strict-js"),
+  });
+  console.log(
+    "\n=== CẶP CẢNH QUAN (nền `visual=1` so với ứng viên `+ scenery=1`, trung vị các lượt) ===",
+  );
+  console.log(formatSceneryDeltaSummary(delta));
+  if (!delta.ok) process.exitCode = 1;
+  if (forceWrite) {
+    const PAIR_JSON_PATH = path.join(REPO, "docs/perf-scenery-results.json");
+    // Chạy MỘT PHẦN (`--only` / `--tier` / `--cpu` / `--quick`): GHÉP vào tệp mốc cũ theo `id` thay vì ghi đè chỉ còn phần vừa đo (đo lại cả bộ thì ghi đè như cũ)
+    const plan = planSceneryWrite({
+      partial: isQuick || Boolean(filterOnly) || Boolean(filterTier) || Boolean(filterCpu),
+      existingText: fs.existsSync(PAIR_JSON_PATH) ? fs.readFileSync(PAIR_JSON_PATH, "utf-8") : null,
+      fresh: pairItems,
+    });
+    if (plan.warn) console.warn(`[Cảnh báo] ${plan.warn}`);
+    if (plan.merged)
+      console.log(
+        `- Chạy một phần: GHÉP vào mốc cũ (giữ ${plan.kept} lượt cũ, thay / thêm ${pairItems.length} lượt vừa đo).`,
+      );
+    fs.writeFileSync(PAIR_JSON_PATH, JSON.stringify(plan.out, null, 2) + "\n", "utf-8");
+    console.log(
+      `- Đã lưu kết quả cặp cảnh quan (JSON, ${plan.out.length} lượt): ${PAIR_JSON_PATH}`,
+    );
   }
 }
 

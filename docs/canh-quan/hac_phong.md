@@ -17,6 +17,8 @@
 | Nấm tối | #6e3a34 | mũ nấm sẫm, vết gỉ cũ trên kiếm gãy, thân huyết mộc |
 | Ánh phủ lạnh | #8c93a6 | ánh xám lạnh phủ lên cảnh, sương gió |
 | Sương bạc | #b9bcc6 | sương mặt hồ, mây thấp, tro bay |
+| Viền tối | #0b0c10 | bóng viền màn hình, khe đá, vực tối |
+| Mặt hồ lạnh | #cfd6e4 | ánh nước hồ xám lạnh, mặt nước đọng |
 
 ## Cây
 | id | Tên | Dáng | Chân | Cao | Chặn | Biến thể | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
