@@ -4,7 +4,6 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { freePort } from "../../server/src/test-port";
 // @ts-expect-error mô-đun .mjs không có kiểu
 import { buildCatalog, catalogForClient } from "./catalog.mjs";
 // @ts-expect-error mô-đun .mjs không có kiểu
@@ -169,7 +168,7 @@ describe("mergeTuLam + createCatalogSource + máy chủ", () => {
   let manifestFile: string;
   let outFile: string;
   let port: number;
-  let app: { listen(): Promise<void>; close(): Promise<void> };
+  let app: { listen(): Promise<number>; close(): Promise<void> };
   let mails: string[];
   const base = fixtureCatalog();
   let images: ReturnType<typeof createImageResolver>;
@@ -242,7 +241,6 @@ describe("mergeTuLam + createCatalogSource + máy chủ", () => {
       log: (m: string) => logs.push(m),
     });
     mails = [];
-    port = await freePort("127.0.0.1");
     app = createDuyetServer({
       catalog: base,
       getCatalog: () => source.get(),
@@ -256,10 +254,10 @@ describe("mergeTuLam + createCatalogSource + máy chủ", () => {
         },
       },
       host: "127.0.0.1",
-      port,
+      port: 0,
       allowLoopback: true,
     });
-    await app.listen();
+    port = await app.listen();
   });
   afterAll(async () => {
     await app.close();

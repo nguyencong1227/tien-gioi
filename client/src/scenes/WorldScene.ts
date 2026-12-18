@@ -72,7 +72,8 @@ import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
 import { sceneryEnabled, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
-import type { SceneryCatalog, ScenerySet } from "../gfx/scenery/scenery-types";
+import { TreeSpriteCache, frameInsideImage, occluderOfImage } from "../gfx/scenery/scenery-sprite";
+import type { SceneryCatalog, SceneryFrame, ScenerySet } from "../gfx/scenery/scenery-types";
 import { buildDecorGrid } from "../gfx/map-decor";
 import {
   VISUAL_TILE,
@@ -354,6 +355,7 @@ import { StopBurst } from "../move-stop";
 import { absorbJump, decayCorr } from "../move-smooth";
 import { IME_HINT_TEXT, ImeSniffer } from "../ime-hint";
 import { isTypingElement, isReducedMotion } from "../a11y";
+import { perfFrameMs } from "../perf-frame";
 import {
   markMonAttack,
   markMonHurt,
@@ -681,6 +683,8 @@ export class WorldScene extends Phaser.Scene {
 
   // Bảng đo hiệu năng (?perf=1, #71)
   private perfEnabled = false;
+  /** Mốc `time` thô của lần `update` trước (chỉ khi ?perf=1): khoảng giữa hai lần `update` là thời gian khung THẬT, không bị Phaser kẹp 16,67 ms trong 120 khung đầu (`perf-frame.ts`). */
+  private perfLastT: number | undefined;
   private perfRing = new Float64Array(360);
   private perfRingIdx = 0;
   private perfRingCount = 0;
@@ -724,6 +728,8 @@ export class WorldScene extends Phaser.Scene {
   private sceneryRun?: {
     job: SceneryJob;
     looks: ReadonlyMap<string, TempLook>;
+    /** Khung của catalog (khung thật của tờ cảnh quan nếu gói có, L4). */
+    frames: ReadonlyMap<string, SceneryFrame>;
     mapId: string;
     startedAt: number;
   };
@@ -743,6 +749,8 @@ export class WorldScene extends Phaser.Scene {
     big: number;
     covered: number;
     treeCells: number;
+    /** Số sprite cây vẽ bằng khung THẬT của tờ cảnh quan (L4); phần còn lại là hình tạm. 0 khi gói chưa có tờ. */
+    realFrames?: number;
     fingerprint: string;
     /** Chia nhỏ thời gian thay cây (ms): tạo sprite mới / huỷ cây mặc định. */
     createMs?: number;
@@ -1480,6 +1488,7 @@ export class WorldScene extends Phaser.Scene {
         performance.now(),
       ),
       looks: tc.looks,
+      frames: tc.catalog.frames,
       mapId: id,
       startedAt: this.time.now,
     };
@@ -1510,14 +1519,19 @@ export class WorldScene extends Phaser.Scene {
     if (this.time.now - run.startedAt < SCENERY_APPLY_DELAY_MS) return; // sau tween làm mờ chuyển bản đồ (đang chạy trên cây mặc định)
     this.sceneryRun = undefined;
     if (this.map.def.id !== run.mapId || !this.visualMap) return;
-    this.applyScenery(run.job.result!, run.looks, run.job);
+    this.applyScenery(run.job.result!, run.looks, run.frames, run.job);
   }
 
   /**
    * Thay các sprite cây MẶC ĐỊNH bằng vật chặn do bộ rải chọn (hình tạm). CHỈ thay khi các khuôn phủ ĐÚNG số ô `T.Tree` của bản đồ (không thiếu: ô chặn không được trống hình; không thừa); ngược lại
    * giữ cây mặc định (`state: "kept"`). Đá, thảm, cảnh chưa có hình tạm nên không đụng. Va chạm không đổi (chỉ đọc `map.tiles`).
    */
-  private applyScenery(set: ScenerySet, looks: ReadonlyMap<string, TempLook>, job: SceneryJob) {
+  private applyScenery(
+    set: ScenerySet,
+    looks: ReadonlyMap<string, TempLook>,
+    frames: ReadonlyMap<string, SceneryFrame>,
+    job: SceneryJob,
+  ) {
     const t0 = performance.now();
     const key = visualTextureKey(this.map.def.id);
     const st = this.scenery!;
@@ -1546,7 +1560,7 @@ export class WorldScene extends Phaser.Scene {
     }
     const fresh: Phaser.GameObjects.Image[] = [];
     try {
-      this.createSceneryTrees(set, looks, key, fresh);
+      st.realFrames = this.createSceneryTrees(set, looks, frames, key, fresh);
     } catch (e) {
       // dựng sprite ném lỗi giữa chừng: huỷ phần đã tạo, giữ cây mặc định (chưa ẩn cây nào)
       for (const im of fresh) im.destroy();
@@ -1570,29 +1584,48 @@ export class WorldScene extends Phaser.Scene {
     st.destroyMs = t2 - t1;
   }
 
-  /** Tạo sprite cho các vật `cay` của `set` (hình tạm: khung `tg-tree` nhuộm + phóng theo `looks`), đẩy vào `out` NGAY khi tạo để bên gọi huỷ được nếu ném lỗi giữa chừng. */
+  /**
+   * Tạo sprite cho các vật `cay` của `set`, đẩy vào `out` NGAY khi tạo để bên gọi huỷ được nếu ném lỗi giữa chừng. Khung THẬT của tờ cảnh quan (L4, `scenery-sprite.ts`): đăng ký vào texture
+   * khi gặp lần đầu (phải nằm TRỌN trong ảnh, không thì ném lỗi -> giữ cây mặc định), neo theo `ax` / `ay`, không nhuộm; hình tạm: khung `tg-tree` nhuộm + phóng theo `looks`. Trả số sprite dùng khung thật.
+   */
   private createSceneryTrees(
     set: ScenerySet,
     looks: ReadonlyMap<string, TempLook>,
+    frames: ReadonlyMap<string, SceneryFrame>,
     key: string,
     out: Phaser.GameObjects.Image[],
-  ) {
+  ): number {
+    const tex = this.textures.get(key);
+    const src = tex.source[0];
+    const specs = new TreeSpriteCache(frames, looks);
+    let real = 0;
     for (const p of set.objects) {
       if (p.kind.group !== "cay") continue;
-      const look = looks.get(p.kind.id);
+      const sp = specs.get(p);
+      let frame = VISUAL_TREE_FRAME_NAME;
+      if (sp.real) {
+        frame = sp.real.key;
+        if (!tex.has(frame)) {
+          const r = sp.real.rect;
+          if (!src || !frameInsideImage(r, src.width, src.height))
+            throw new Error(`khung ${frame} nằm ngoài ảnh ${src?.width}x${src?.height}`);
+          tex.add(frame, 0, r.x, r.y, r.w, r.h);
+        }
+        real++;
+      }
       // gốc ở giữa đáy khuôn chân; độ sâu = y của gốc như mọi thực thể
       const x = (p.x + p.kind.w / 2) * TILE;
       const y = (p.y + p.kind.d) * TILE - VISUAL_TREE_BASE_INSET;
       const im = this.add
-        .image(x, y, key, VISUAL_TREE_FRAME_NAME)
-        .setOrigin(0.5, 1)
-        .setScale((TILE / VISUAL_TILE) * (look?.scale ?? 1))
+        .image(x, y, key, frame)
+        .setOrigin(sp.originX, sp.originY)
+        .setScale((TILE / VISUAL_TILE) * sp.scale)
         .setFlipX(p.flip)
         .setDepth(y);
       out.push(im);
-      const tint = look?.tints[p.variant];
-      if (tint !== undefined && tint !== 0xffffff) im.setTint(tint);
+      if (sp.tint !== undefined) im.setTint(sp.tint);
     }
+    return real;
   }
 
   /**
@@ -1608,8 +1641,8 @@ export class WorldScene extends Phaser.Scene {
     for (const im of this.visualTrees) {
       if (im.displayHeight < minTiles * TILE) continue;
       images.push(im);
-      // `setOrigin(0.5, 1)`: (x, y) là giữa đáy = gốc; độ sâu = y
-      occluders.push({ x: im.x, baseY: im.y, w: im.displayWidth, h: im.displayHeight });
+      // (x, y) là điểm neo = gốc thân (hình tạm: giữa đáy; khung thật có thể neo lệch giữa); độ sâu = y
+      occluders.push(occluderOfImage(im));
     }
     if (images.length === 0) return;
     const grid = new OccluderGrid(occluders, OCCLUDER_CELL_PX, this.map.worldW);
@@ -3501,7 +3534,8 @@ export class WorldScene extends Phaser.Scene {
     }
 
     if (this.perfEnabled) {
-      this.recordPerf(deltaMs, performance.now() - t0);
+      this.recordPerf(perfFrameMs(_t, this.perfLastT, deltaMs), performance.now() - t0);
+      this.perfLastT = _t;
     }
   }
 

@@ -52,3 +52,78 @@ Mô-típ chung.
 `;
   return edit ? edit(md) : md;
 }
+
+/** Một khung trong bảng khung tờ (định dạng của Dev I, `docs/art/tu-lam/canh-quan/to-<id>.json`). */
+export interface FixtureSheetFrame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  ax: number;
+  ay: number;
+}
+export interface FixtureSheet {
+  mapId: string;
+  w: number;
+  h: number;
+  offsetY: number;
+  frames: Record<string, FixtureSheetFrame>;
+  kinds: Record<string, string[]>;
+}
+
+/** Số biến thể đọc từ ô "Biến thể" (`2: xanh, sẫm` -> 2, `1` -> 1). */
+const variantsIn = (cell: string): number => Number(/^(\d)/.exec(cell)![1]);
+
+/**
+ * Bảng khung tờ MẪU cho md `md` (cùng cách đặt tên khung `<id loại>#<biến thể>` như tờ thật): mỗi loại cây / thảm / cảnh có đủ số khung md cần (cảnh luôn 1),
+ * xếp thành hàng trong tờ rộng 396, `offsetY` = 504 (cao ảnh tileset gốc). `only` giới hạn ở các loại cho trước (mô phỏng "I mới vẽ một phần").
+ */
+export function fixtureSheet(id: string, md: string, only?: readonly string[]): FixtureSheet {
+  const rows = (name: string): string[][] => {
+    const sec = md.split(/^## /m).find((s) => s.startsWith(`${name}\n`));
+    return (sec ?? "")
+      .split("\n")
+      .filter((l) => l.startsWith("|"))
+      .slice(2)
+      .map((l) =>
+        l
+          .replace(/^\||\|$/g, "")
+          .split("|")
+          .map((c) => c.trim()),
+      );
+  };
+  // [id loại, số khung, rộng, cao]: cây cao hơn ô một chút để có tán; thảm nhỏ; cảnh theo chân
+  const want: [string, number, number, number][] = [];
+  for (const r of rows("Cây")) {
+    const [fw] = r[3]!.split("x").map(Number);
+    want.push([r[0]!, variantsIn(r[6]!), 32 * fw!, 32 * Number(r[4]!)]);
+  }
+  for (const r of rows("Thảm thực vật")) want.push([r[0]!, variantsIn(r[3]!), 32, 32]);
+  for (const r of rows("Cảnh")) {
+    const [fw, fd] = r[3]!.split("x").map(Number);
+    want.push([r[0]!, 1, 32 * fw!, 32 * fd!]);
+  }
+  const W = 396;
+  const frames: Record<string, FixtureSheetFrame> = {};
+  const kinds: Record<string, string[]> = {};
+  let x = 2;
+  let y = 2;
+  let rowH = 0;
+  for (const [kid, n, w, h] of want) {
+    if (only && !only.includes(kid)) continue;
+    kinds[kid] = [];
+    for (let i = 0; i < n; i++) {
+      if (x + w + 2 > W) {
+        x = 2;
+        y += rowH + 2;
+        rowH = 0;
+      }
+      const name = `${kid}#${i}`;
+      frames[name] = { x, y, w, h, ax: w / 2, ay: h };
+      kinds[kid]!.push(name);
+      x += w + 2;
+      rowH = Math.max(rowH, h);
+    }
+  }
+  return { mapId: id, w: W, h: y + rowH + 2, offsetY: 504, frames, kinds };
+}

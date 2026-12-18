@@ -25,6 +25,7 @@ import {
   MIN_CAST_PLAYED,
   MIN_FX_PLAYED,
 } from "./fx-driver.mjs";
+import { formatVisibleDeltaSummary, summarizeVisibleDelta } from "./camera-visible.mjs";
 import { evaluateSceneryDelta, formatSceneryDeltaSummary } from "./scenery-perf.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -319,6 +320,11 @@ if (process.argv[1] === __filename) {
       console.log(deltaMd);
       for (const w of delta.warnings) console.log(`::warning::${w}`);
       if (summaryPath) fs.appendFileSync(summaryPath, deltaMd, "utf8");
+      const visibleMd = formatVisibleDeltaSummary(summarizeVisibleDelta(results));
+      if (visibleMd) {
+        console.log(visibleMd);
+        if (summaryPath) fs.appendFileSync(summaryPath, visibleMd, "utf8");
+      }
       if (!delta.ok) {
         for (const v of delta.violations) {
           console.error(`✗ ${v.id}: ${v.metric} = ${v.actual} (giới hạn ${v.limit})`);

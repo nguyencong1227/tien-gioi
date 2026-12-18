@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import http from "node:http";
+import net from "node:net";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { freePort } from "../../server/src/test-port";
 // @ts-expect-error mô-đun .mjs không có kiểu
 import { createDecisionStore } from "./decisions.mjs";
 // @ts-expect-error mô-đun .mjs không có kiểu
@@ -61,7 +61,7 @@ function call(
 const catalog = fixtureCatalog();
 let t: Awaited<ReturnType<typeof tmpDir>>;
 let port: number;
-let app: { server: http.Server; listen(): Promise<void>; close(): Promise<void> };
+let app: { server: http.Server; listen(): Promise<number>; close(): Promise<void> };
 let outFile: string;
 let mails: string[];
 let mailMode: "ok" | "loi" | "ném";
@@ -77,7 +77,6 @@ beforeAll(async () => {
   await fs.mkdir(repoDir);
   await fs.writeFile(path.join(repoDir, "to.png"), FAKE_PNG);
   outFile = path.join(t.dir, "DUYET_DO_HOA.json");
-  port = await freePort("127.0.0.1");
   mails = [];
   mailMode = "ok";
   const mailer = {
@@ -97,10 +96,10 @@ beforeAll(async () => {
     ]),
     mailer,
     host: "127.0.0.1",
-    port,
+    port: 0,
     allowLoopback: true,
   });
-  await app.listen();
+  port = await app.listen();
 });
 afterAll(async () => {
   await app.close();
@@ -128,6 +127,70 @@ describe("nghe và lớp bảo vệ", () => {
     const a = app.server.address() as { address: string; port: number };
     expect(a.address).toBe("127.0.0.1");
     expect(a.port).toBe(port);
+  });
+
+  it("cổng 0 (#2150): hai máy chủ nghe đồng thời khi có cổng đang bị chiếm không EADDRINUSE, cập nhật Host theo cổng thật", async () => {
+    const blocker = net.createServer();
+    const busyPort = await new Promise<number>((resolve, reject) => {
+      blocker.once("error", reject);
+      blocker.listen(0, "127.0.0.1", () => {
+        resolve((blocker.address() as net.AddressInfo).port);
+      });
+    });
+    const makeTemp = () =>
+      createDuyetServer({
+        catalog,
+        store: createDecisionStore({ file: outFile, log: () => undefined }),
+        images: createImageResolver([]),
+        mailer: { to: [], notify: async () => ({ gui: 0, loi: 0 }) },
+        host: "127.0.0.1",
+        port: 0,
+        allowLoopback: true,
+      });
+    const a = makeTemp();
+    const b = makeTemp();
+    try {
+      const [pA, pB] = await Promise.all([a.listen(), b.listen()]);
+      expect(typeof pA).toBe("number");
+      expect(typeof pB).toBe("number");
+      expect(pA).toBeGreaterThan(0);
+      expect(pB).toBeGreaterThan(0);
+      expect(pA).not.toBe(pB);
+      expect(pA).not.toBe(busyPort);
+      expect(pB).not.toBe(busyPort);
+
+      // Host phải khớp cổng thật đã bind, từ chối cổng 0 hoặc cổng khác
+      expect((await call(pA, { path: "/api/duyet" })).status).toBe(200);
+      expect((await call(pB, { path: "/api/duyet" })).status).toBe(200);
+      expect((await call(pA, { path: "/api/duyet", host: "127.0.0.1:0" })).status).toBe(403);
+      expect((await call(pA, { path: "/api/duyet", host: `127.0.0.1:${pB}` })).status).toBe(403);
+    } finally {
+      await Promise.all([a.close(), b.close(), new Promise<void>((r) => blocker.close(() => r()))]);
+    }
+  });
+
+  it("cổng cố định đang bị chiếm vẫn báo EADDRINUSE (giữ nguyên hành vi công cụ thật, không âm thầm đổi cổng)", async () => {
+    const blocker = net.createServer();
+    const busyPort = await new Promise<number>((resolve, reject) => {
+      blocker.once("error", reject);
+      blocker.listen(0, "127.0.0.1", () => {
+        resolve((blocker.address() as net.AddressInfo).port);
+      });
+    });
+    const fixed = createDuyetServer({
+      catalog,
+      store: createDecisionStore({ file: outFile, log: () => undefined }),
+      images: createImageResolver([]),
+      mailer: { to: [], notify: async () => ({ gui: 0, loi: 0 }) },
+      host: "127.0.0.1",
+      port: busyPort,
+      allowLoopback: true,
+    });
+    try {
+      await expect(fixed.listen()).rejects.toMatchObject({ code: "EADDRINUSE" });
+    } finally {
+      await new Promise<void>((r) => blocker.close(() => r()));
+    }
   });
 
   it("dựng máy chủ ở 0.0.0.0 / :: / địa chỉ công cộng thì ném lỗi, kể cả khi allowLoopback", () => {
