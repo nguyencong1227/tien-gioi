@@ -4,10 +4,12 @@ import { describe, expect, it } from "vitest";
 import {
   INVENTORY_SLOTS,
   MONSTER_BY_ID,
+  WORLD_BOSS_MIN_SHARE_PCT,
   WORLD_BOSS_SCHEDULE,
   WORLD_BOSS_TZ_OFFSET_MS,
   getMap,
   sampleWorldBossSchedule,
+  worldBossPoints,
   worldBossViolations,
   type SoulSocial,
   type WorldBossSlot,
@@ -161,6 +163,33 @@ describe("world-boss: báo trước + sinh trùm", () => {
     expect(hub.worldBoss.ranking(hub.worldBoss.current!).length).toBe(0);
     hit(han.w, "A", Math.round(HAN.hp * 20 * 0.015)); // đủ 1,5% máu thật
     expect(hub.worldBoss.ranking(hub.worldBoss.current!).length).toBe(1);
+  });
+
+  it("ranh giới NGƯỠNG 1,5% máu tối đa: điểm CHẠM ĐÚNG ngưỡng thì đủ, thiếu một sát thương thì KHÔNG (không ai 'ké' phần thưởng); chọn máu là bội 200 để ngưỡng = 1,5% máu LÀ SỐ NGUYÊN, điểm chạm đúng (đột biến: đổi `>=` thành `>` trong worldBossEligible -> ca này đỏ)", () => {
+    const base = sampleWorldBossSchedule()[0]!;
+    // Ngưỡng = 1,5% x maxHp = maxHp x 3/200; muốn LÀ SỐ NGUYÊN (để điểm nguyên chạm ĐÚNG, không dư sai số dấu phẩy động) thì maxHp phải là bội của 200.
+    // hpMult KHÔNG bắt nguyên (chỉ 1-500): suy ra hpMult = maxHp / máu loài để ra đúng maxHp mong muốn.
+    const maxHp = Math.ceil((HAN.hp * 2) / 200) * 200; // >= gấp đôi máu loài, là bội 200
+    const hpMult = maxHp / HAN.hp;
+    const { han, lac, hub } = setup([{ ...base, hpMult }]);
+    addPlayer(han.w, "A");
+    run([han.w, lac.w], at(11, 59), at(12, 0, 5), 500);
+    expect(hub.worldBoss.current!.maxHp).toBe(maxHp); // máu thật = maxHp (bội 200)
+    const threshold = (maxHp * WORLD_BOSS_MIN_SHARE_PCT) / 100;
+    expect(Number.isInteger(threshold)).toBe(true); // bảo đảm điểm nguyên chạm đúng ngưỡng
+    // Dưới ngưỡng đúng một sát thương: (threshold-1) điểm < ngưỡng -> KHÔNG vào bảng (không được thưởng).
+    hit(han.w, "A", threshold - 1);
+    expect(hub.worldBoss.ranking(hub.worldBoss.current!).length).toBe(0);
+    // Chạm đúng ngưỡng: thêm đúng `threshold` -> tổng >= ngưỡng -> vào bảng.
+    hit(han.w, "A", threshold);
+    expect(hub.worldBoss.ranking(hub.worldBoss.current!).length).toBe(1);
+    // Ca CHẠM ĐÚNG riêng rẽ: một nhát = ngưỡng -> đúng ngưỡng điểm, `>=` cho qua, `>` (đột biến) sẽ gạt.
+    const fresh = setup([{ ...base, hpMult }]);
+    addPlayer(fresh.han.w, "B");
+    run([fresh.han.w, fresh.lac.w], at(11, 59), at(12, 0, 5), 500);
+    hit(fresh.han.w, "B", threshold); // sát thương = ngưỡng -> điểm = ngưỡng vừa chạm
+    expect(worldBossPoints(threshold, 0)).toBe(threshold); // điểm = sát thương khi không hỗ trợ
+    expect(fresh.hub.worldBoss.ranking(fresh.hub.worldBoss.current!).length).toBe(1);
   });
 
   it("khung giờ 00:00-00:09: báo trước 10 / 5 / 1 phút rơi vào cuối NGÀY HÔM TRƯỚC (23:55...) vẫn phát đủ, mỗi mốc MỘT lần, qua nửa đêm không phát đôi, trùm sinh đúng 00:05", () => {
