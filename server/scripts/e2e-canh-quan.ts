@@ -140,9 +140,19 @@ async function main() {
       );
     };
     const tilesHash = `(() => { const t = window.__scene.map.tiles; let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t[i]; h = Math.imul(h, 16777619); } return h >>> 0; })()`;
+    // Bản đồ đang CHẠY thật phải đúng bản đồ xin bằng `?map=`: `mockStartMapId` âm thầm lùi về `lac_ha` với id bí cảnh / id lạ, nên mọi số "gói thật"
+    // in ra sẽ là của `lac_ha` (xanh GIẢ, #2162). Gọi sau MỖI lần mở `?map=<id>`, trước khi đọc bất kỳ số đo nào.
+    const mustBeOnMap = async (mapId: string) => {
+      const actual = await ev(`window.__scene.map.def.id`);
+      must(
+        actual === mapId,
+        `xin ?map=${mapId} nhưng cảnh đang chạy bản đồ ${JSON.stringify(actual)} (mockStartMapId lùi về lac_ha? bản đồ bí cảnh phải vào bằng ?dungeon=fallen): mọi số đo sau đó là của bản đồ khác`,
+      );
+    };
 
     // ---------------------------------------------------------------- 0. mặc định: không đổi gì
     await open("map=kiem_trach&crowd=3&debug=1&visual=1");
+    await mustBeOnMap("kiem_trach");
     await sleep(2500);
     const d0 = JSON.parse(
       String(
@@ -162,6 +172,7 @@ async function main() {
       url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=1`,
     });
     await T.waitFor(`!!window.__scene && !!window.__scene.state?.players`, "cảnh dựng xong", 60000);
+    await mustBeOnMap("kiem_trach");
     await T.waitFor(
       `(window.__scene.visualTrees || []).length > 100`,
       "cây sprite dựng xong",
@@ -330,6 +341,7 @@ async function main() {
         "cảnh dựng xong",
         60000,
       );
+      await mustBeOnMap(mapId);
       await T.waitFor(
         `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
         "cảnh quan rải xong",
@@ -359,6 +371,7 @@ async function main() {
         "cảnh dựng xong",
         60000,
       );
+      await mustBeOnMap("kiem_trach");
       await T.waitFor(
         `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
         `cảnh quan rải xong (${mode})`,
