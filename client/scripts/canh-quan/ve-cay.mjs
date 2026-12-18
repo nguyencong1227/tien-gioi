@@ -212,25 +212,38 @@ const DANG = {
     leafTexture(c, R, P.leaf, 110);
     if (P.accent >= 0) dots(c, R, P.leaf, P.accent, 14);
   },
-  /** Tùng / bách: tháp nhiều tầng lá. */
+  /** Tùng / bách: tháp nhiều tầng lá, mỗi tầng là một vòng cành rủ (mép dưới lượn sóng, ngọn cành nhọn). */
   tung_bach(c, R, P) {
     const cx = c.w / 2;
     c.limb(cx, c.h * 0.7, cx, c.h - 1, 1.4, 1.8, P.trunk);
     const tiers = Math.max(3, Math.round(c.h / 12));
     const y0 = 3;
     const y1 = c.h - 7;
+    const buoc = (y1 - y0) / tiers;
     for (let i = tiers - 1; i >= 0; i--) {
-      const ty = y0 + ((y1 - y0) * i) / tiers;
-      const th = ((y1 - y0) / tiers) * 1.55;
+      const ty = Math.round(y0 + buoc * i);
+      const th = Math.round(buoc * 1.55);
       const half = c.w * (0.16 + 0.26 * ((i + 1) / tiers));
-      for (let y = 0; y < th; y++) {
-        const hw = (half * (y + 1)) / th;
-        for (let x = -Math.ceil(hw); x <= Math.ceil(hw); x++) {
-          if (Math.abs(x) > hw) continue;
-          // mép dưới răng cưa
-          if (y > th - 2 && (Math.round(cx + x) + i) % 3 === 0) continue;
-          c.put(cx + x, ty + y, P.leaf, x < -hw * 0.25 ? 0 : x > hw * 0.35 || y > th - 3 ? 2 : 1);
+      const pha = Math.floor(R() * 6);
+      for (let x = -Math.ceil(half); x <= Math.ceil(half); x++) {
+        const ax = Math.abs(x);
+        if (ax > half) continue;
+        // sườn tầng: dốc từ ngọn xuống mép; mép dưới: sóng tam giác chu kỳ 6 px, biên độ 2 px (không có khe 1 px)
+        const tren = Math.floor((th - 3) * (ax / half));
+        const song = Math.abs(((Math.round(cx + x) + pha) % 6) - 3);
+        const duoi = th - 1 - (song === 0 ? 0 : song === 3 ? 2 : 1) - (ax > half - 1.5 ? 1 : 0);
+        for (let y = tren; y <= duoi; y++) {
+          const k = (y - tren) / Math.max(1, duoi - tren);
+          const t = y >= duoi - 1 ? 2 : x < -half * 0.2 && k < 0.6 ? 0 : x > half * 0.4 ? 2 : 1;
+          c.put(cx + x, ty + y, P.leaf, t);
         }
+      }
+      // bóng đổ của tầng trên xuống tầng này: một hàng tối ngay dưới mép tầng trên, chỉ ở chỗ tầng này đã có lá
+      if (i > 0) {
+        const ys = Math.round(y0 + buoc * (i - 1)) + th;
+        const hTren = Math.floor(c.w * (0.16 + 0.26 * (i / tiers)));
+        for (let x = -hTren; x <= hTren; x++)
+          if (c.has(Math.round(cx + x), ys)) c.put(cx + x, ys, P.leaf, 2);
       }
     }
     if (P.accent >= 0) dots(c, R, P.leaf, P.accent, 9);
