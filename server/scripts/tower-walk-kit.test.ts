@@ -213,11 +213,20 @@ describe("Vô Nhai Uyên — bot solo đi tháp (máy chủ thật, #2057 T6 ph�
 
     // Linh thạch đã trao ĐÚNG MỘT lần = đúng phần thưởng của tầng 1 (so bằng tuyệt đối, KHÔNG chỉ `> coinBefore`:
     // bắt được cả "trao thừa" — trao hai / ba lần vẫn `> coinBefore`). Quái tháp KHÔNG rơi Linh thạch nên so bằng an toàn.
+    // Chờ THEO ĐIỀU KIỆN số dư đã credit (KHÔNG đọc `ctrl.coin` đồng bộ ngay sau waitFor souls-file): `towerWin` ghi sổ
+    // chân linh TRƯỚC (`souls.update` ghi file — điều kiện waitFor trên trả về ngay ở đây), trao Linh thạch SAU
+    // (`payTowerFloorReward`). Dưới tải full-suite khe này rộng ra -> đọc đồng bộ bắt số dư TRƯỚC khi credit -> delta 0
+    // flake (A nit #2031, họ hàng #2210). Chờ `=== phần thưởng` nên răng KHÔNG đổi: credit sai số (thừa/thiếu) thì KHÔNG
+    // bao giờ khớp -> hết giờ ĐỎ.
     const f1 = towerFloorOf(1)!;
-    const coinAfter = worldOf(bot.room).ctrl.get(sid)!.coin as number;
-    expect(coinAfter - coinBefore, "Linh thạch thưởng tầng 1 đúng MỘT lần").toBe(
-      TOWER_REWARD[f1.band][f1.kind].coin,
+    const reward1 = TOWER_REWARD[f1.band][f1.kind].coin;
+    await waitFor(
+      () => (worldOf(bot.room).ctrl.get(sid)!.coin as number) - coinBefore === reward1,
+      5000,
+      "Linh thạch thưởng tầng 1 đã credit",
     );
+    const coinAfter = worldOf(bot.room).ctrl.get(sid)!.coin as number;
+    expect(coinAfter - coinBefore, "Linh thạch thưởng tầng 1 đúng MỘT lần").toBe(reward1);
 
     // HUD `towerState` báo tầng đã thắng, đã nhận thưởng. Chờ THEO ĐIỀU KIỆN (KHÔNG đọc `at(-1)` đồng bộ —
     // ca 2 đã làm đúng cách này). Thưởng ghi sổ qua `towerWin` BẤT ĐỒNG BỘ: `souls.update` ghi file chân linh
@@ -262,8 +271,15 @@ describe("Vô Nhai Uyên — bot solo đi tháp (máy chủ thật, #2057 T6 ph�
     );
     expect(saved1.best, "best tầng 1").toBe(1);
     expect(saved1.daily!.floors, "daily.floors tầng 1").toBe(1);
+    // Chờ số dư credit tầng 1 (KHÔNG đọc `ctrl.coin` đồng bộ sau waitFor souls-file — flake delta 0 dưới tải, A nit #2031).
+    const reward1 = TOWER_REWARD[f1.band][f1.kind].coin;
+    await waitFor(
+      () => (worldOf(bot.room).ctrl.get(sid)!.coin as number) - coin0 === reward1,
+      5000,
+      "Linh thạch thưởng tầng 1 đã credit",
+    );
     const coin1 = worldOf(bot.room).ctrl.get(sid)!.coin as number;
-    expect(coin1 - coin0, "thưởng tầng 1 đúng MỘT lần").toBe(TOWER_REWARD[f1.band][f1.kind].coin);
+    expect(coin1 - coin0, "thưởng tầng 1 đúng MỘT lần").toBe(reward1);
 
     // Đội trưởng chọn LÊN TẦNG KẾ qua tin `towerNext` thật (client -> máy chủ); máy chủ `towerNext` -> `startFloor(2)`.
     bot.room.send(TOWER_MSG.next, {});
@@ -286,11 +302,16 @@ describe("Vô Nhai Uyên — bot solo đi tháp (máy chủ thật, #2057 T6 ph�
     );
     expect(saved2.best, "best lên tầng 2").toBe(2);
     expect(saved2.daily!.floors, "daily.floors cộng dồn đúng 2").toBe(2);
-    const coin2 = worldOf(bot.room).ctrl.get(sid)!.coin as number;
-    expect(coin2 - coin1, "thưởng tầng 2 đúng MỘT lần").toBe(TOWER_REWARD[f2.band][f2.kind].coin);
-    expect(coin2 - coin0, "Linh thạch hai tầng cộng dồn").toBe(
-      TOWER_REWARD[f1.band][f1.kind].coin + TOWER_REWARD[f2.band][f2.kind].coin,
+    // Chờ số dư credit tầng 2 (KHÔNG đọc `ctrl.coin` đồng bộ sau waitFor souls-file — flake delta 0 dưới tải, A nit #2031).
+    const reward2 = TOWER_REWARD[f2.band][f2.kind].coin;
+    await waitFor(
+      () => (worldOf(bot.room).ctrl.get(sid)!.coin as number) - coin1 === reward2,
+      5000,
+      "Linh thạch thưởng tầng 2 đã credit",
     );
+    const coin2 = worldOf(bot.room).ctrl.get(sid)!.coin as number;
+    expect(coin2 - coin1, "thưởng tầng 2 đúng MỘT lần").toBe(reward2);
+    expect(coin2 - coin0, "Linh thạch hai tầng cộng dồn").toBe(reward1 + reward2);
 
     // HUD cuối cùng của bot báo tầng 2, best 2, đã tính thưởng 2 tầng hôm nay (rewardsLeft = 10 - 2).
     await waitFor(
