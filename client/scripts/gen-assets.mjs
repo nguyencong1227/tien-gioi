@@ -9248,11 +9248,12 @@ function drawItemIcon(id) {
       s.circle(15, 15, 1.2, 0xffffff, 200);
     }
   } else if (id === "trang_dam_dan" || id === "bao_huyet_dan" || id === "loi_am_dan") {
-    // Đan bạo phát (#2026 lát 2): gắn empower — viên đan cam/vàng (năng lượng bùng nổ) với vành tám tia tỏa ra, khác
-    // đan hồi (tròn đỏ HP / xanh MP). TC (Lôi Âm) vàng đậm, LK (Tráng Đảm / Bạo Huyết) cam.
-    const main = id === "loi_am_dan" ? 0xd99a2a : 0xe08a3a;
-    const dark = id === "loi_am_dan" ? 0x8f6415 : 0x9a5218;
-    const glow = id === "loi_am_dan" ? 0xffe08a : 0xffc07a;
+    // Đan bạo phát (#2026 lát 2): gắn empower — viên đan cam/đỏ-cam/vàng (năng lượng bùng nổ) với vành tám tia tỏa ra,
+    // khác đan hồi (tròn đỏ HP / xanh MP). TC (Lôi Âm) vàng đậm, LK Tráng Đảm cam, Bạo Huyết đỏ-cam (đỏ hơn một nấc để
+    // phân với Tráng Đảm — nit A ở PR #2191; khớp `color` 0xc9531f trong items.ts).
+    const main = id === "loi_am_dan" ? 0xd99a2a : id === "bao_huyet_dan" ? 0xd95a2a : 0xe08a3a;
+    const dark = id === "loi_am_dan" ? 0x8f6415 : id === "bao_huyet_dan" ? 0x8f3a18 : 0x9a5218;
+    const glow = id === "loi_am_dan" ? 0xffe08a : id === "bao_huyet_dan" ? 0xff8a5a : 0xffc07a;
     s.circle(12, 12, 8.5, dark);
     s.circle(12, 12, 7.2, main);
     // Vành tám tia bạo phát: đốm sáng tỏa đều — khác vòng tròn đan hồi, đọc ra "bùng nổ"
