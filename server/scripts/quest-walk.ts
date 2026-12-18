@@ -65,6 +65,7 @@ import { defineRooms } from "../src/rooms/WorldRoom";
 import { listenWithRetry } from "../src/test-port";
 import { gridOf, planPath, type Grid } from "../src/balance/search-check";
 import { safeSpot } from "../src/systems/movement";
+import { PORTAL_SLACK } from "../src/systems/travel";
 import { hashSecret, savePlayer } from "../src/store";
 import { assertNotProd } from "./assert-not-prod";
 
@@ -279,6 +280,16 @@ export function travelRetryDelayMs(toast: string): number {
   if (toast.includes("giao chiến")) return TRAVEL_COMBAT_LOCK_MS + 500;
   if (toast.includes("Phải đứng gần cổng")) return 200;
   return 0;
+}
+
+/**
+ * Có nên gọi lại `moveTo` kéo bot vào tầm cổng TRƯỚC khi gửi lại `travel`? Chỉ khi server từ chối vì "phải đứng
+ * gần cổng" VÀ bot THẬT sự còn xa cổng (vượt đúng ngưỡng server dùng: `portal.r + PORTAL_SLACK`, xem
+ * `planTravel` systems/travel.ts). Đã vào tầm rồi mà vẫn bị từ chối thì chỉ là tick chậm -> gửi lại là đủ, đừng
+ * gọi moveTo vô ích. Pure (không cần mock phòng) để test răng (#2031, job 155026123215).
+ */
+export function needReapproachPortal(toast: string, dist: number, portalR: number): boolean {
+  return toast.includes("Phải đứng gần cổng") && dist > portalR + PORTAL_SLACK;
 }
 
 /**
@@ -865,7 +876,7 @@ export interface QuestWalkResult {
 export function findPortalTo(
   currentMapId: string,
   destMapId: string,
-): { id: string; x: number; y: number } | null {
+): { id: string; x: number; y: number; r: number } | null {
   const curIdx = MAP_ORDER.indexOf(currentMapId as any);
   const dstIdx = MAP_ORDER.indexOf(destMapId as any);
   if (curIdx < 0 || dstIdx < 0 || curIdx === dstIdx) return null;
@@ -877,7 +888,7 @@ export function findPortalTo(
   if (!map) return null;
 
   const portal = map.portals.find((p) => p.toMap === nextMapId);
-  return portal ? { id: portal.id, x: portal.x, y: portal.y } : null;
+  return portal ? { id: portal.id, x: portal.x, y: portal.y, r: portal.r } : null;
 }
 
 /** Tìm các ô đi được lân cận điểm px, py để tránh kẹt khi điểm đích rơi vào mép vật cản */
@@ -1616,7 +1627,34 @@ export async function walkSingleQuest(
         }
         currentStepDesc = `Chuyển bản đồ từ '${currentMapId}' sang '${targetMap}' qua portal '${portal.id}'`;
         log(`Di chuyển tới portal '${portal.id}' (${portal.x}, ${portal.y})...`);
-        await moveTo(room!, portal.x, portal.y, 48, currentMapId, undefined, undefined, checkAbort);
+
+        // moveTo TRẢ VỀ boolean: false khi hết timeout (dưới tải CI, planSafePath đi vòng né quái hoặc tick
+        // chậm khiến bot chưa tới, ~22 s từ trấn Lạc Hà lên lac_ha_bac 1424 px). Ca cũ BỎ QUA giá trị trả về
+        // -> gửi travel ngay dù bot còn xa cổng và đã ngừng di chuyển -> "Phải đứng gần cổng" rồi retry đứng
+        // yên vô ích rồi throw (flake #2031 job 155026123215). LẶP moveTo miễn bot CHƯA vào tầm cổng và còn
+        // ngân sách (checkAbort ném khi abort / rớt mạng). moveTo dừng ở dist<=48 < portal.r+PORTAL_SLACK
+        // (portal.r=64, PORTAL_SLACK=24 -> server chấp nhận dist<=88) nên đạt là đảm bảo server nhận.
+        const atPortalDist = 48;
+        let atPortal = false;
+        const approachDeadline = Date.now() + 90000; // ngân sách tổng tới cổng (mỗi moveTo ~22 s)
+        while (!atPortal && Date.now() < approachDeadline) {
+          checkAbort();
+          atPortal = await moveTo(
+            room!,
+            portal.x,
+            portal.y,
+            atPortalDist,
+            currentMapId,
+            undefined,
+            undefined,
+            checkAbort,
+          );
+        }
+        if (!atPortal) {
+          throw new Error(
+            `Không tới được portal '${portal.id}' trong ngân sách. Toast: ${lastToast}`,
+          );
+        }
 
         let nextMapReceived: string | null = null;
         isPlannedTravel = true;
@@ -1625,12 +1663,12 @@ export async function walkSingleQuest(
             if (t?.mapId) nextMapReceived = t.mapId;
           });
 
-          // `moveTo` đã đưa bot vào tầm cổng, nhưng dưới tải nặng server tick chậm có thể chưa hội tụ vị
-          // trí khi gửi travel -> bị từ chối "phải đứng gần cổng". HOẶC bot vừa bị đánh (giao chiến) -> server
-          // khóa qua cổng TRAVEL_COMBAT_LOCK_MS kể từ lần bị đánh cuối (systems/travel.ts). Bot ĐÃ ở cổng nên
-          // CHỜ ĐÚNG thời gian cần thiết (travelRetryDelayMs) rồi gửi lại, KHÔNG ngồi tới deadline — ca cũ chỉ
-          // xử lý "phải đứng gần cổng", bỏ qua "đang giao chiến" -> hết 8 s throw (flake #2031, dòng 1522).
-          // planTravel chỉ ghi travelAt khi đi qua THÀNH CÔNG, từ chối thì không -> không lo hồi chiêu.
+          // Bot ĐÃ ở cổng (moveTo đạt), nhưng dưới tải nặng server tick chậm có thể chưa hội tụ vị trí khi
+          // gửi travel -> bị từ chối "phải đứng gần cổng". HOẶC bot vừa bị đánh (giao chiến) -> server khóa
+          // qua cổng TRAVEL_COMBAT_LOCK_MS kể từ lần bị đánh cuối (systems/travel.ts). CHỜ ĐÚNG thời gian cần
+          // thiết (travelRetryDelayMs) rồi gửi lại, KHÔNG ngồi tới deadline — ca cũ chỉ xử lý "phải đứng gần
+          // cổng", bỏ qua "đang giao chiến" -> hết 8 s throw (flake #2031, dòng 1522). planTravel chỉ ghi
+          // travelAt khi đi qua THÀNH CÔNG, từ chối thì không -> không lo hồi chiêu.
           const sendTravel = () => {
             lastToast = "";
             room!.send("travel", { portalId: portal.id });
@@ -1642,6 +1680,24 @@ export async function walkSingleQuest(
             checkAbort();
             const retryMs = travelRetryDelayMs(lastToast);
             if (retryMs > 0 && Date.now() - travelWait > 250) {
+              // Nếu bị từ chối "phải đứng gần cổng" mà bot THẬT sự còn xa cổng (bot vừa chết hồi sinh về
+              // trấn, hoặc bị quái đẩy ra), gọi moveTo kéo vào tầm TRƯỚC khi gửi lại — chỉ sleep rồi gửi lại
+              // vô ích (job 155026123215). needReapproachPortal so dist với cùng ngưỡng server dùng.
+              const me = room!.state.players?.get(room!.sessionId);
+              const distToPortal = me ? Math.hypot(me.x - portal.x, me.y - portal.y) : Infinity;
+              if (needReapproachPortal(lastToast, distToPortal, portal.r)) {
+                await moveTo(
+                  room!,
+                  portal.x,
+                  portal.y,
+                  atPortalDist,
+                  currentMapId,
+                  undefined,
+                  undefined,
+                  checkAbort,
+                );
+                lastToast = "";
+              }
               await new Promise((res) => setTimeout(res, retryMs));
               sendTravel();
             }

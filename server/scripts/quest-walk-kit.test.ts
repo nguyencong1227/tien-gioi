@@ -59,6 +59,7 @@ import {
   recentDamageRatio,
   summarizeDeath,
   travelRetryDelayMs,
+  needReapproachPortal,
   walkSingleQuest,
   type BotKitSlot,
   type DeathSample,
@@ -67,6 +68,7 @@ import {
 import { defineRooms } from "../src/rooms/WorldRoom";
 import { listenWithRetry } from "../src/test-port";
 import { addMonster } from "../src/systems/test-helpers";
+import { PORTAL_SLACK } from "../src/systems/travel";
 import { assertNotProd } from "./assert-not-prod";
 
 const SHAPES_OK = new Set(["cone", "line", "fan", "nova", "bolt", "chain"]);
@@ -646,6 +648,21 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     // Lý do khác / không có toast: 0 -> KHÔNG retry (đừng vòng lặp vô ích).
     expect(travelRetryDelayMs("Cổng vừa mở, chờ một lát.")).toBe(0);
     expect(travelRetryDelayMs("")).toBe(0);
+  });
+
+  it("needReapproachPortal: chỉ kéo lại khi 'phải đứng gần cổng' VÀ bot THẬT sự còn xa cổng (vượt portal.r + PORTAL_SLACK)", () => {
+    // "Phải đứng gần cổng" + bot xa cổng (vượt ngưỡng server: portal.r=64 + PORTAL_SLACK=24 = 88): CẦN kéo lại
+    // bằng moveTo trước khi gửi travel — ca cũ đứng yên retry vô ích (flake #2031 job 155026123215).
+    expect(needReapproachPortal("Phải đứng gần cổng mới đi qua được.", 200, 64)).toBe(true);
+    // Ngay tại biên: dist == portal.r + PORTAL_SLACK thì server ĐÃ chấp nhận (dùng `>` nên KHÔNG cần kéo).
+    expect(needReapproachPortal("Phải đứng gần cổng mới đi qua được.", 64 + PORTAL_SLACK, 64)).toBe(
+      false,
+    );
+    // Bot đã vào tầm (dist < ngưỡng): chỉ tick chậm -> gửi lại là đủ, KHÔNG gọi moveTo vô ích.
+    expect(needReapproachPortal("Phải đứng gần cổng mới đi qua được.", 48, 64)).toBe(false);
+    // Lý do khác ("Đang giao chiến"): KHÔNG phải kéo vị trí (chờ hết khóa), dù có xa cổng.
+    expect(needReapproachPortal("Đang giao chiến, chưa qua cổng được.", 200, 64)).toBe(false);
+    expect(needReapproachPortal("", 200, 64)).toBe(false);
   });
 
   it("fleeAngle: không có quái thì null; một con phía đông thì chạy về phía tây", () => {
