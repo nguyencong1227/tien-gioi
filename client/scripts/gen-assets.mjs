@@ -12780,6 +12780,8 @@ function buildAtlas() {
   pushAlias("npc-lao_do_ben_cuoi", "npc-lao_do");
   // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC thủ môn tháp, KHÔNG vẽ mới (issue: dùng hình sẵn) — mượn khung thủ môn bí cảnh `thu_mon` (cùng vai mở cổng); NPC này hiển thị y hệt Thu Môn Bí Cảnh (màu `0x5a7a6a` chỉ dùng cho khung "dot" dự phòng khi chưa có khung, WorldScene.ts)
   pushAlias("npc-vo_nhai", "npc-thu_mon");
+  // Sứ giả Huyền Vũ Úy Trì Hàn (#2036 điểm đến tông môn nguồn): trưởng lão tuần biên, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung quan uy `quan_uy_vong_quan` (quan quân, hợp vai "trưởng lão tuần biên"; khác khung thu_mon của vo_nhai để trực quan phân biệt)
+  pushAlias("npc-uy_tri_han", "npc-quan_uy_vong_quan");
 
   const itemIds = [
     "hoi_huyet_dan",

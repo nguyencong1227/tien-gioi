@@ -25,11 +25,6 @@ const CJK = /[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/;
 const IDS = ["huyen_vu_tu_luyen_lap_uy", "huyen_vu_ve_tram_bang_nguyen"] as const;
 /** NPC giao: sứ giả Huyền Vũ, đứng ở Hàn Vân. */
 const GIVER = "uy_tri_han";
-/** Tầng cảnh giới nhận: hai việc ở Nguyên Anh tier 0 / tier 1. */
-const TIER: Record<(typeof IDS)[number], number> = {
-  huyen_vu_tu_luyen_lap_uy: 0,
-  huyen_vu_ve_tram_bang_nguyen: 1,
-};
 
 const NGUON_DOC = readFileSync(
   resolve(dirname(fileURLToPath(import.meta.url)), "../../docs/NGUON_NOI_DUNG.md"),
@@ -64,7 +59,10 @@ describe("việc phụ sứ giả Huyền Vũ Môn (#2036 điểm đến tông m
       for (const st of q.steps) {
         if (st.kind === "kill") {
           expect(MONSTER_BY_ID[st.monster], `${q.id}: ${st.monster}`).toBeDefined();
-          expect(hv.monsterCapOf(st.monster), `${q.id}: ${st.monster} sinh ở Hàn Vân`).toBeGreaterThan(0);
+          expect(
+            hv.monsterCapOf(st.monster),
+            `${q.id}: ${st.monster} sinh ở Hàn Vân`,
+          ).toBeGreaterThan(0);
           expect(st.count > 0, `${q.id}: count dương`).toBe(true);
         }
         if (st.kind === "collect")
@@ -110,8 +108,9 @@ describe("việc phụ sứ giả Huyền Vũ Môn (#2036 điểm đến tông m
   });
 
   it("nguồn: dòng ghi `npc.uy_tri_han` trong docs/NGUON_NOI_DUNG.md mục 3", () => {
-    expect(NGUON_DOC.includes("uy_tri_han"), "NGUON_NOI_DUNG.md phải ghi nguồn npc.uy_tri_han").toBe(
-      true,
-    );
+    expect(
+      NGUON_DOC.includes("uy_tri_han"),
+      "NGUON_NOI_DUNG.md phải ghi nguồn npc.uy_tri_han",
+    ).toBe(true);
   });
 });
