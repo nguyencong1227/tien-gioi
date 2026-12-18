@@ -146,7 +146,7 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(g).toMatch(/this\.visualMap\?\.tileset/);
     expect(g).toMatch(/firstgid: ts\.firstgid/);
     expect(g).toMatch(/imageW: src\.width,\s*imageH: src\.height/);
-    expect(g).toMatch(/return null/);
+    expect(g).toMatch(/if \(!ts \|\| !src\) return null;/);
     // số liệu cho e2e
     expect(f).toMatch(/st\.rockTiles = 0;/);
   });
