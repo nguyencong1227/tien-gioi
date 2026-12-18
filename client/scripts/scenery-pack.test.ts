@@ -289,6 +289,13 @@ describe("thảm 1x1 có khung thật (lát 3b-2): nạp thành loại vẽ đư
     expect(got.catalog.kinds.filter((k) => k.group === "tham").map((k) => k.id)).toEqual([
       "lac_ha.tham.co",
     ]);
+    // tệp hỏng đánh dấu thảm là vật CHẶN (dữ liệu hợp lệ thì thảm luôn không chặn): bỏ, không vẽ vật chặn bằng đường của thảm
+    const blocking = withRealTham("lac_ha");
+    (blocking.kinds as RawKind[]).find((k) => k.id === "lac_ha.tham.co")!.blocks = true;
+    const got3 = sceneryFromPackJson(blocking, "lac_ha")!;
+    expect(got3.catalog.kinds.filter((k) => k.group === "tham").map((k) => k.id)).toEqual([
+      "lac_ha.tham.hoa",
+    ]);
     const miss = withRealTham("lac_ha");
     delete miss.frames["lac_ha_tham_co_1"];
     const got2 = sceneryFromPackJson(miss, "lac_ha")!;
