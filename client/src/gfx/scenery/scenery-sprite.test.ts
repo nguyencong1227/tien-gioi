@@ -2,13 +2,16 @@
 import { describe, expect, it } from "vitest";
 import {
   TreeSpriteCache,
+  blockingScenes,
   frameInsideImage,
+  isBlockingScene,
   occluderOfImage,
   sceneryFrameKey,
+  spriteOriginX,
   treeSpriteOf,
 } from "./scenery-sprite";
 import { TEMP_FRAME_ID, type TempLook } from "./scenery-temp";
-import type { PlacedScenery, SceneryFrame, SceneryKind } from "./scenery-types";
+import type { PlacedScenery, SceneryFrame, SceneryKind, ScenerySet } from "./scenery-types";
 
 const kind = (id: string, frames: string[]): SceneryKind => ({
   id,
@@ -65,6 +68,7 @@ describe("treeSpriteOf: hình TẠM", () => {
       real: null,
       originX: 0.5,
       originY: 1,
+      baseInset: 3,
       scale: 1.5,
       tint: 0xd0e8c0,
     });
@@ -74,6 +78,7 @@ describe("treeSpriteOf: hình TẠM", () => {
       real: null,
       originX: 0.5,
       originY: 1,
+      baseInset: 3,
       scale: 1,
     });
   });
@@ -146,5 +151,67 @@ describe("TreeSpriteCache", () => {
     const t = kind("lac_ha.cay.tung", [TEMP_FRAME_ID]);
     const c = new TreeSpriteCache(FRAMES, new Map([["lac_ha.cay.tung", LOOK]]));
     expect(c.get({ kind: t, x: 0, y: 0, variant: 0, flip: false }).scale).toBe(1.5);
+  });
+});
+
+describe("cảnh chặn (lát 3a): neo đáy ô, không lùi 3 px như cây", () => {
+  const rock = (id: string, frames: string[], w = 1, d = 1, height = 1): SceneryKind => ({
+    ...kind(id, frames),
+    group: "canh",
+    w,
+    d,
+    height,
+  });
+  it("cây lùi gốc 3 px (`VISUAL_TREE_BASE_INSET`), cảnh 0 (khung vẽ 16 px mỗi ô chân, đáy khớp đáy ô); khung thật và hình tạm cùng luật theo nhóm", () => {
+    const fr = new Map<string, SceneryFrame>([
+      ["lac_ha_canh_da_0", { x: 160, y: 606, w: 16, h: 16, ax: 8, ay: 16 }],
+    ]);
+    const r = treeSpriteOf(rock("lac_ha.canh.da", ["lac_ha_canh_da_0"]), 0, fr, undefined);
+    expect(r.real!.key).toBe("sc:lac_ha_canh_da_0");
+    expect(r.baseInset).toBe(0);
+    expect([r.originX, r.originY]).toEqual([0.5, 1]); // (8, 16) trên 16 x 16
+    expect(
+      treeSpriteOf(kind("lac_ha.cay.dao", ["lac_ha_cay_dao_0"]), 0, FRAMES, undefined).baseInset,
+    ).toBe(3);
+  });
+
+  it("`isBlockingScene` / `blockingScenes`: chỉ cảnh CHẶN (cả `objects` lẫn `floor`), cây và cảnh không chặn thì không; objects trước, floor sau", () => {
+    const mk = (kd: SceneryKind, x: number): PlacedScenery => ({
+      kind: kd,
+      x,
+      y: 0,
+      variant: 0,
+      flip: false,
+    });
+    const big = mk(rock("m.canh.da_lon", ["a"], 2, 2, 2), 1);
+    const small = mk(rock("m.canh.da", ["a"]), 5);
+    const bia = mk({ ...rock("m.canh.bia", ["a"], 1, 1, 2), blocks: false }, 7);
+    const tree = mk(kind("m.cay.t", ["a"]), 9);
+    const set = {
+      mapId: "m",
+      tier: "mid",
+      objects: [tree, big],
+      floor: [bia, small],
+      far: [],
+      fx: [],
+      fingerprint: "x",
+    } as ScenerySet;
+    expect([big, small, bia, tree].map(isBlockingScene)).toEqual([true, true, false, false]);
+    expect(blockingScenes(set)).toEqual([big, small]);
+  });
+});
+
+describe("spriteOriginX: bù điểm neo khi lật ngang (nit của A ở #2245)", () => {
+  it("không lật giữ nguyên; lật thì 1 - originX (neo giữa 0.5 không đổi, neo lệch phải nhảy sang bên kia)", () => {
+    expect(spriteOriginX(0.25, false)).toBe(0.25);
+    expect(spriteOriginX(0.25, true)).toBe(0.75);
+    expect(spriteOriginX(0.5, true)).toBe(0.5);
+  });
+  it("gốc thân sau khi lật vẫn đứng đúng ô chân: vị trí pixel của điểm neo trong hộp lật = (1 - originX') x rộng = originX x rộng", () => {
+    // sprite rộng 64, neo ở 16 px kể từ mép trái; lật ngang thì điểm neo trong hộp nằm ở 64 - 16 = 48 px; origin bù = 1 - 0.25 = 0.75 => 0.75 x 64 = 48: trùng điểm neo đã lật
+    const w = 64;
+    const ox = 16 / w;
+    const flippedAnchorInBox = w - ox * w;
+    expect(spriteOriginX(ox, true) * w).toBe(flippedAnchorInBox);
   });
 });

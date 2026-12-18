@@ -72,12 +72,22 @@ import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
 import { sceneryEnabled, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
-import { TreeSpriteCache, frameInsideImage, occluderOfImage } from "../gfx/scenery/scenery-sprite";
-import type { SceneryCatalog, SceneryFrame, ScenerySet } from "../gfx/scenery/scenery-types";
+import {
+  TreeSpriteCache,
+  blockingScenes,
+  frameInsideImage,
+  occluderOfImage,
+  spriteOriginX,
+} from "../gfx/scenery/scenery-sprite";
+import type {
+  PlacedScenery,
+  SceneryCatalog,
+  SceneryFrame,
+  ScenerySet,
+} from "../gfx/scenery/scenery-types";
 import { buildDecorGrid } from "../gfx/map-decor";
 import {
   VISUAL_TILE,
-  VISUAL_TREE_BASE_INSET,
   fetchVisualJson,
   loadVisualTexture,
   mapVisualEnabled,
@@ -749,7 +759,12 @@ export class WorldScene extends Phaser.Scene {
     big: number;
     covered: number;
     treeCells: number;
-    /** Số sprite cây vẽ bằng khung THẬT của tờ cảnh quan (L4); phần còn lại là hình tạm. 0 khi gói chưa có tờ. */
+    /** Cảnh chặn (đá, lát 3a của L4): số ô `T.Rock` của bản đồ, số ô các khuôn cảnh chặn phủ, số sprite đã vẽ (0 khi gói chưa có khung thật cho đá), trạng thái (`none` = gói không có cảnh chặn vẽ được; `kept` = phủ chưa đủ nên giữ ô đá mặc định). */
+    rockCells?: number;
+    rockCovered?: number;
+    rocks?: number;
+    rockState?: "none" | "done" | "kept";
+    /** Số sprite cây VÀ cảnh vẽ bằng khung THẬT của tờ cảnh quan (L4); phần còn lại là hình tạm. 0 khi gói chưa có tờ. */
     realFrames?: number;
     fingerprint: string;
     /** Chia nhỏ thời gian thay cây (ms): tạo sprite mới / huỷ cây mặc định. */
@@ -1540,7 +1555,11 @@ export class WorldScene extends Phaser.Scene {
     st.maxStepMs = job.maxMs;
     st.fingerprint = set.fingerprint;
     let treeCells = 0;
-    for (const t of this.map.tiles) if (t === T.Tree) treeCells++;
+    let rockCells = 0;
+    for (const t of this.map.tiles) {
+      if (t === T.Tree) treeCells++;
+      else if (t === T.Rock) rockCells++;
+    }
     let covered = 0;
     let big = 0;
     let drawn = 0;
@@ -1554,17 +1573,31 @@ export class WorldScene extends Phaser.Scene {
     st.big = big;
     st.covered = covered;
     st.treeCells = treeCells;
+    // Cảnh chặn (lát 3a): thay ô đá CHỈ khi các khuôn phủ ĐÚNG số ô `T.Rock` (như cây); lệch thì giữ ô đá mặc định, cây vẫn thay. Cây lệch thì giữ CẢ HAI (catalog không đáng tin).
+    const rocks = blockingScenes(set);
+    let rockCovered = 0;
+    for (const p of rocks) rockCovered += p.kind.w * p.kind.d;
+    st.rockCells = rockCells;
+    st.rockCovered = rockCovered;
+    st.rocks = 0;
+    const rocksOk = rocks.length > 0 && rockCovered === rockCells;
+    st.rockState = rocks.length === 0 ? "none" : rocksOk ? "done" : "kept";
     if (covered !== treeCells || !this.textures.exists(key)) {
       st.state = "kept";
+      st.rockState = rocks.length === 0 ? "none" : "kept";
       return;
     }
     const fresh: Phaser.GameObjects.Image[] = [];
     try {
-      st.realFrames = this.createSceneryTrees(set, looks, frames, key, fresh);
+      const made = this.createSceneryTrees(set, looks, frames, key, fresh, rocksOk ? rocks : []);
+      st.realFrames = made.real;
+      st.rocks = made.rocks;
     } catch (e) {
       // dựng sprite ném lỗi giữa chừng: huỷ phần đã tạo, giữ cây mặc định (chưa ẩn cây nào)
       for (const im of fresh) im.destroy();
       st.state = "kept";
+      st.rockState = rocks.length === 0 ? "none" : "kept";
+      st.rocks = 0;
       st.error = e instanceof Error ? e.message : String(e);
       return;
     }
@@ -1574,8 +1607,10 @@ export class WorldScene extends Phaser.Scene {
       tr.setVisible(false);
       this.retiringTrees.push(tr);
     }
+    // Ô đá mặc định (GID 622 ở lớp `decor`, đúng một ô nhìn mỗi ô `T.Rock`): gỡ SAU KHI sprite cảnh đã dựng xong (lỗi ở bước trên thì chưa gỡ gì)
+    if (rocksOk) this.removeRockTiles(rocks);
     const t2 = performance.now();
-    this.visualTrees = fresh;
+    this.visualTrees = fresh; // gồm cả sprite cảnh chặn (cùng độ sâu theo `y`, không vào bộ mờ vì thấp hơn 3 ô)
     this.buildOccluders(); // cổ thụ cao >= 3 ô vào bộ mờ che người (L3)
     st.state = "done";
     const t3 = performance.now();
@@ -1584,9 +1619,19 @@ export class WorldScene extends Phaser.Scene {
     st.destroyMs = t2 - t1;
   }
 
+  /** Gỡ ô đá mặc định ở mọi ô các khuôn cảnh chặn phủ (lưới nhìn 1:1 với lưới logic: ô logic (x, y) = ô nhìn (x, y) của lớp `decor`, `visualLayers[1]`). Không đổi `map.tiles` (va chạm). */
+  private removeRockTiles(rocks: readonly PlacedScenery[]) {
+    const decor = this.visualLayers[1];
+    if (!decor) return;
+    for (const p of rocks)
+      for (let j = 0; j < p.kind.d; j++)
+        for (let i = 0; i < p.kind.w; i++) decor.removeTileAt(p.x + i, p.y + j, true, false);
+  }
+
   /**
-   * Tạo sprite cho các vật `cay` của `set`, đẩy vào `out` NGAY khi tạo để bên gọi huỷ được nếu ném lỗi giữa chừng. Khung THẬT của tờ cảnh quan (L4, `scenery-sprite.ts`): đăng ký vào texture
-   * khi gặp lần đầu (phải nằm TRỌN trong ảnh, không thì ném lỗi -> giữ cây mặc định), neo theo `ax` / `ay`, không nhuộm; hình tạm: khung `tg-tree` nhuộm + phóng theo `looks`. Trả số sprite dùng khung thật.
+   * Tạo sprite cho các vật `cay` của `set` (và cảnh chặn `rocks`, lát 3a), đẩy vào `out` NGAY khi tạo để bên gọi huỷ được nếu ném lỗi giữa chừng. Khung THẬT của tờ cảnh quan (L4,
+   * `scenery-sprite.ts`): đăng ký vào texture khi gặp lần đầu (phải nằm TRỌN trong ảnh, không thì ném lỗi -> giữ hình mặc định), neo theo `ax` / `ay` (bù khi lật), không nhuộm; hình tạm
+   * (chỉ cây): khung `tg-tree` nhuộm + phóng theo `looks`. Cây lùi gốc 3 px, cảnh neo đúng đáy ô. Trả số sprite dùng khung thật và số sprite cảnh chặn.
    */
   private createSceneryTrees(
     set: ScenerySet,
@@ -1594,13 +1639,13 @@ export class WorldScene extends Phaser.Scene {
     frames: ReadonlyMap<string, SceneryFrame>,
     key: string,
     out: Phaser.GameObjects.Image[],
-  ): number {
+    rocks: readonly PlacedScenery[],
+  ): { real: number; rocks: number } {
     const tex = this.textures.get(key);
     const src = tex.source[0];
     const specs = new TreeSpriteCache(frames, looks);
     let real = 0;
-    for (const p of set.objects) {
-      if (p.kind.group !== "cay") continue;
+    const make = (p: PlacedScenery) => {
       const sp = specs.get(p);
       let frame = VISUAL_TREE_FRAME_NAME;
       if (sp.real) {
@@ -1615,17 +1660,19 @@ export class WorldScene extends Phaser.Scene {
       }
       // gốc ở giữa đáy khuôn chân; độ sâu = y của gốc như mọi thực thể
       const x = (p.x + p.kind.w / 2) * TILE;
-      const y = (p.y + p.kind.d) * TILE - VISUAL_TREE_BASE_INSET;
+      const y = (p.y + p.kind.d) * TILE - sp.baseInset;
       const im = this.add
         .image(x, y, key, frame)
-        .setOrigin(sp.originX, sp.originY)
+        .setOrigin(spriteOriginX(sp.originX, p.flip), sp.originY)
         .setScale((TILE / VISUAL_TILE) * sp.scale)
         .setFlipX(p.flip)
         .setDepth(y);
       out.push(im);
       if (sp.tint !== undefined) im.setTint(sp.tint);
-    }
-    return real;
+    };
+    for (const p of set.objects) if (p.kind.group === "cay") make(p);
+    for (const p of rocks) make(p);
+    return { real, rocks: rocks.length };
   }
 
   /**

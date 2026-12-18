@@ -466,6 +466,73 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       expect(ev.rows[0].noisy).toBe(true);
     });
 
+    it("jsReportOnly: JS vượt trần kể cả lúc tải <= 4 chỉ CẢNH BÁO, KHÔNG vi phạm; bảng đánh dấu cột JS là chỉ báo (runner CI 4 vCPU SwiftShader)", () => {
+      const ev = evaluateSceneryDelta(loaded(3.95, 0.8), { jsReportOnly: true });
+      expect(ev.ok).toBe(true);
+      expect(ev.jsReportOnly).toBe(true);
+      expect(ev.violations).toEqual([]);
+      expect(ev.rows[0].jsReported).toBe(true);
+      expect(ev.rows[0].bad).toEqual([]);
+      expect(
+        ev.warnings.some((w: string) => w.includes("chế độ chỉ báo JS p95") && w.includes("0.8")),
+      ).toBe(true);
+      const md = formatSceneryDeltaSummary(ev);
+      expect(md).toContain("JS p95 thêm (ms, chỉ báo)");
+      expect(md).toContain("⚠️ JS chỉ báo");
+      // Kể cả khi KHÔNG vượt trần JS, bảng vẫn đánh dấu cột JS là chỉ báo; mặc định thì không
+      const clean = evaluateSceneryDelta(loaded(3.95, 0.1), { jsReportOnly: true });
+      expect(clean.ok).toBe(true);
+      expect(clean.jsReportOnly).toBe(true);
+      expect(formatSceneryDeltaSummary(clean)).toContain("JS p95 thêm (ms, chỉ báo)");
+      const normal = evaluateSceneryDelta(loaded(3.95, 0.1));
+      expect(normal.jsReportOnly).toBe(false);
+      expect(formatSceneryDeltaSummary(normal)).not.toContain("chỉ báo");
+    });
+
+    it("jsReportOnly: draw call, heap, ready=false, tierActual sai, THIẾU số đo JS VẪN VI PHẠM CỨNG và strictJs thắng jsReportOnly", () => {
+      const draw = evaluateSceneryDelta(loaded(3.95, 0.8, { drawCallsP95: 9 }), {
+        jsReportOnly: true,
+      });
+      expect(draw.ok).toBe(false);
+      expect(draw.violations.map((v: { metric: string }) => v.metric)).toEqual([
+        "Draw call p95 thêm so với nền",
+      ]);
+      const heap = evaluateSceneryDelta(loaded(3.95, 0.8, { heapGcMb: 50 }), {
+        jsReportOnly: true,
+      });
+      expect(heap.ok).toBe(false);
+      expect(heap.violations.map((v: { metric: string }) => v.metric)).toEqual([
+        "Heap giữ sau GC thêm so với nền",
+      ]);
+      const notReady = evaluateSceneryDelta(loaded(3.95, 0, { ready: false, readyNote: "kept" }), {
+        jsReportOnly: true,
+      });
+      expect(notReady.ok).toBe(false);
+      const wrongTier = evaluateSceneryDelta(loaded(3.95, 0, { tierActual: "mid" }), {
+        jsReportOnly: true,
+      });
+      expect(wrongTier.ok).toBe(false);
+      expect(
+        wrongTier.violations.some((v: { metric: string }) => v.metric.includes("bậc thật")),
+      ).toBe(true);
+      const missingJs = evaluateSceneryDelta(loaded(3.95, 0, { updateP95Ms: null }), {
+        jsReportOnly: true,
+      });
+      expect(missingJs.ok).toBe(false);
+      expect(
+        missingJs.violations.some((v: { metric: string }) => v.metric.includes("thiếu số đo")),
+      ).toBe(true);
+      // strictJs luôn thắng jsReportOnly nếu truyền cả hai
+      const both = evaluateSceneryDelta(loaded(3.95, 0.8), {
+        strictJs: true,
+        jsReportOnly: true,
+      });
+      expect(both.ok).toBe(false);
+      expect(both.jsReportOnly).toBe(false);
+      expect(both.violations[0].metric).toBe("JS update p95 thêm so với nền");
+      expect(formatSceneryDeltaSummary(both)).not.toContain("JS p95 thêm (ms, chỉ báo)");
+    });
+
     it("bảng tóm tắt ghi '⚠️ JS nhiễu (tải cao)' thay vì ✅ sạch", () => {
       const md = formatSceneryDeltaSummary(evaluateSceneryDelta(loaded(20, 1.6)));
       expect(md).toContain("⚠️ JS nhiễu (tải cao)");
@@ -893,6 +960,7 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
         delete env.GITHUB_STEP_SUMMARY;
         delete env.PERF_TIME_SLACK;
         if (!("PERF_STRICT_JS" in extraEnv)) delete env.PERF_STRICT_JS;
+        if (!("PERF_JS_REPORT_ONLY" in extraEnv)) delete env.PERF_JS_REPORT_ONLY;
         return spawnSync(process.execPath, [gateScript, file, ...extra], { encoding: "utf8", env });
       } finally {
         fs.rmSync(dir, { recursive: true, force: true });
@@ -931,6 +999,20 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       expect(hard.status).toBe(1);
       expect(hard.stderr).toContain("JS update p95 thêm so với nền = 1.6");
       expect(runEnv(rows, { PERF_STRICT_JS: "1" }).status).toBe(1);
+    });
+
+    it("JS vượt trần lúc tải <= 4: mặc định exit 1; --js-report-only (hoặc PERF_JS_REPORT_ONLY=1) -> exit 0 + cảnh báo, nhưng draw call / --strict-js vẫn exit 1", () => {
+      const rows = pairOf("low", { js: 0.8 }).map((r) => ({ ...r, loadAvg1: 3.95 }));
+      expect(run(rows).status).toBe(1);
+      const rep = run(rows, "--js-report-only");
+      expect(rep.status).toBe(0);
+      expect(rep.stdout).toContain("::warning::kiem_trach-rung-day (low, 4x): JS update p95");
+      expect(runEnv(rows, { PERF_JS_REPORT_ONLY: "1" }).status).toBe(0);
+      // Cổng cứng draw call vẫn đỏ dù js-report-only
+      const badDraw = pairOf("low", { js: 0.8, draw: 3 }).map((r) => ({ ...r, loadAvg1: 3.95 }));
+      expect(run(badDraw, "--js-report-only").status).toBe(1);
+      // --strict-js thắng --js-report-only
+      expect(run(rows, "--strict-js", "--js-report-only").status).toBe(1);
     });
 
     it("tải máy cao -> exit 0 nhưng in ::warning::", () => {

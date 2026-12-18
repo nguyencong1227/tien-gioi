@@ -84,7 +84,7 @@ describe(".github/workflows/perf-scenery.yml (#2156: workflow_dispatch đo cặp
     }
   });
 
-  it("strict_js mặc định false trên runner CI SwiftShader (cổng cứng CI là draw call + heap + ready; vẫn cho bật tay)", () => {
+  it("strict_js mặc định false trên runner CI SwiftShader và nối --js-report-only / PERF_JS_REPORT_ONLY (cổng cứng CI là draw call + heap + ready; vẫn cho bật tay strict_js)", () => {
     const yml = workflowCode();
     // Khối input strict_js (đến input kế tiếp hoặc kết thúc inputs:)
     const strictBlock = /^ {6}strict_js:\n((?: {8,}.*\n)+)/m.exec(yml);
@@ -92,6 +92,9 @@ describe(".github/workflows/perf-scenery.yml (#2156: workflow_dispatch đo cặp
     expect(strictBlock![1]).toMatch(/^\s+type:\s*boolean\s*$/m);
     expect(strictBlock![1]).toMatch(/^\s+default:\s*false\s*$/m);
     expect(strictBlock![1]).not.toMatch(/^\s+default:\s*true\s*$/m);
+    // Khi strict_js=false phải truyền --js-report-only & PERF_JS_REPORT_ONLY (tránh đỏ oan khi loadAvg1 <= 4 trên runner 4 vCPU)
+    expect(yml).toContain("--js-report-only");
+    expect(yml).toContain("PERF_JS_REPORT_ONLY");
     // Vẫn giữ nhánh truyền --strict-js & PERF_STRICT_JS khi bật thủ công
     expect(yml).toContain("--strict-js");
     expect(yml).toContain("PERF_STRICT_JS");
@@ -119,16 +122,16 @@ describe(".github/workflows/perf-scenery.yml (#2156: workflow_dispatch đo cặp
     expect(yml).toContain('"-high-"');
   });
 
-  it("số lượt kịch bản mỗi bậc với repeat=3 vừa trong ngân sách timeout-minutes: 30 trên CI", () => {
+  it("ngân sách timeout-minutes >= 40 cho job high trên CI SwiftShader (từng chạm 27m48s ở repeat=3)", () => {
     const yml = workflowCode();
     const timeoutMin = Number(/timeout-minutes:\s*(\d+)/.exec(yml)?.[1]);
-    expect(timeoutMin).toBeGreaterThanOrEqual(25);
+    expect(timeoutMin).toBeGreaterThanOrEqual(40);
     const all = sceneryPairScenarios();
     for (const tier of ["low", "mid", "high"]) {
       const perTier = all.filter((s) => s.tier === tier);
       expect(perTier.length, `bậc ${tier} phải có kịch bản`).toBeGreaterThanOrEqual(4);
-      // 3 lượt lặp x ~15 s tối đa + 240 s dựng vẫn nằm trong timeout-minutes
-      const estSec = perTier.length * 3 * 15 + 240;
+      // 3 lượt lặp x ~22 s tối đa (high trên VM chậm) + 240 s dựng vẫn nằm trong timeout-minutes
+      const estSec = perTier.length * 3 * 22 + 240;
       expect(
         estSec,
         `ước tính bậc ${tier} (${perTier.length} kịch bản x 3 lượt) = ${estSec} s vượt ${timeoutMin * 60} s`,
