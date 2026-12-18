@@ -17,6 +17,8 @@ const LOG = [
   "2026-11-29T11:06:30.0000000Z [3/3] e2e:anim ... ❌ ĐỎ (300.0s)",
   "2026-11-29T11:07:00.0000000Z [1/1] e2e:anim ... ⚠ FLAKY (20.5s)",
   "2026-11-29T11:08:00.0000000Z [1/1] e2e:moi-hoan-toan ... ✓ XANH (15s)",
+  "2026-12-17T23:28:25.8507049Z [2/19] e2e ... ✓ XANH (8.9s)",
+  "2026-12-17T23:28:30.0000000Z [3/19] foo-e2e ... ✓ XANH (10.0s)",
   "dòng khác: không phải kết quả e2e:lod ... không có số đo",
 ].join("\n");
 
@@ -30,6 +32,7 @@ describe("parseRows", () => {
       "e2e:anim:300:❌ ĐỎ",
       "e2e:anim:20.5:⚠ FLAKY",
       "e2e:moi-hoan-toan:15:✓ XANH",
+      "e2e:8.9:✓ XANH",
     ]);
   });
   it("văn bản rỗng / không có dòng nào thì mảng rỗng", () => {
@@ -44,6 +47,7 @@ describe("measuredMedians", () => {
     expect(m.get("e2e:lod")).toEqual({ sec: 52.2, n: 3 });
     expect(m.get("e2e:anim")).toEqual({ sec: 20.5, n: 1 }); // 300 s ĐỎ bị bỏ
     expect(m.get("e2e:moi-hoan-toan")).toEqual({ sec: 15, n: 1 });
+    expect(m.get("e2e")).toEqual({ sec: 8.9, n: 1 });
   });
   it("số lượt chẵn lấy trung bình hai số giữa", () => {
     const m = measuredMedians([
