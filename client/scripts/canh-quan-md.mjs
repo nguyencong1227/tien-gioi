@@ -8,6 +8,10 @@
  *
  * HÌNH TẠM (mục 82 / 83, chờ Dev I vẽ ở L4): mọi loại dùng MỘT khung có sẵn (`tg_tree`) và `looks` (màu nhuộm theo cột `Dáng`, độ phóng theo `Chân`) là
  * phần thêm CHỈ của giai đoạn tạm; `sanitizeScenery` bỏ qua khoá lạ nên `looks` không làm lược đồ vỡ. Khi có hình thật thì bỏ `looks` và đổi `frames`.
+ *
+ * HÌNH THẬT (L4 của #2141, Dev I vẽ): bản đồ nào có BẢNG KHUNG của tờ cảnh quan (`docs/art/tu-lam/canh-quan/to-<id>.json`, xem `readSheet`) thì `buildSceneryJson(id, parsed,
+ * sheet)` dùng khung thật cho từng loại có trong bảng (`frames`: tên khung thật, y đã cộng `offsetY` của tờ nối dưới tileset) và BỎ `looks` của loại đó; loại md có mà bảng
+ * chưa có thì GIỮ hình tạm + `looks` (I vẽ dần từng bản đồ / từng loại, bản đồ chưa có bảng sinh ra đúng như trước).
  */
 
 /** Cột bắt buộc của từng bảng (khớp `HEADERS` ở `shared/src/canh-quan-doc.test.ts`). */
@@ -127,15 +131,118 @@ export function parseCanhQuanMd(md) {
 /** `"2x2"` -> `[2, 2]`; sai thì `null`. */
 const footOf = (s) => (FOOTS.includes(s) ? s.split("x").map(Number) : null);
 
+const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+const isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/**
+ * Tên khung của bảng (`<id loại>#<biến thể>`, vd `lac_ha.cay.dao_hoa#1`) -> tên khung trong `scenery.json`. `sanitizeScenery` chỉ nhận `[a-z0-9_]+` (SLUG), nên `.` và `#`
+ * thành `_`: `lac_ha_cay_dao_hoa_1`. Tên có chữ ngoài `[a-z0-9_.#]` bị từ chối ở `readSheet` (đổi lossy sẽ trộn hai tên khác nhau thành một).
+ */
+export const frameSlug = (name) => name.replace(/[.#]/g, "_");
+
+/**
+ * Đọc BẢNG KHUNG của tờ cảnh quan một bản đồ (định dạng của Dev I, `docs/art/tu-lam/canh-quan/to-<id>.json`):
+ * `{ mapId, w, h, offsetY, frames: { <tên>: { x, y, w, h, ax, ay } }, kinds: { <id loại>: [<tên khung>, ...] } }`,
+ * `x, y` là toạ độ TRONG TỜ; tờ nối dưới ảnh tileset gốc cao `offsetY` px nên ảnh gộp có `y + offsetY`. Trả `{ frames: Map<tên khung scenery.json, khung>, kinds: Map<id loại,
+ * [tên khung scenery.json]> }`; mọi sai dạng đẩy vào `errors` (không đoán) và trả `null`.
+ */
+export function readSheet(mapId, sheet, errors) {
+  const err = [];
+  const e = (m) => err.push(`bảng khung tờ: ${m}`);
+  if (!isObj(sheet)) {
+    errors.push("bảng khung tờ: không phải đối tượng");
+    return null;
+  }
+  if (sheet.mapId !== mapId) e(`mapId ${String(sheet.mapId)} khác bản đồ ${mapId}`);
+  if (!isInt(sheet.w, 1, 4096) || !isInt(sheet.h, 1, 4096)) e("w / h phải nguyên dương");
+  if (!isInt(sheet.offsetY, 0, 4096)) e("offsetY phải nguyên >= 0 (cao ảnh tileset gốc)");
+  if (!isObj(sheet.frames) || !isObj(sheet.kinds)) {
+    e("thiếu frames / kinds");
+    errors.push(...err);
+    return null;
+  }
+  const frames = new Map();
+  const slugOf = new Map(); // tên bảng -> tên scenery.json
+  for (const [name, f] of Object.entries(sheet.frames)) {
+    if (!/^[a-z0-9_.#]+$/.test(name)) {
+      e(`tên khung "${name}" có ký tự ngoài [a-z0-9_.#]`);
+      continue;
+    }
+    const slug = frameSlug(name);
+    if (frames.has(slug)) {
+      e(`tên khung "${name}" trùng "${slug}" sau khi đổi dấu`);
+      continue;
+    }
+    if (
+      !isObj(f) ||
+      !isInt(f.w, 1, 256) ||
+      !isInt(f.h, 1, 256) ||
+      !isInt(f.x, 0, 4096) ||
+      !isInt(f.y, 0, 4096)
+    ) {
+      e(`khung "${name}": x / y / w / h phải nguyên (w, h trong 1..256)`);
+      continue;
+    }
+    if (f.x + f.w > sheet.w || f.y + f.h > sheet.h) {
+      e(`khung "${name}" tràn ra ngoài tờ ${sheet.w}x${sheet.h}`);
+      continue;
+    }
+    if (
+      (f.ax !== undefined && !isInt(f.ax, 0, f.w)) ||
+      (f.ay !== undefined && !isInt(f.ay, 0, f.h))
+    ) {
+      e(`khung "${name}": ax / ay ngoài khung`);
+      continue;
+    }
+    const fr = { x: f.x, y: f.y + sheet.offsetY, w: f.w, h: f.h };
+    if (f.ax !== undefined) fr.ax = f.ax;
+    if (f.ay !== undefined) fr.ay = f.ay;
+    frames.set(slug, fr);
+    slugOf.set(name, slug);
+  }
+  const kinds = new Map();
+  for (const [id, names] of Object.entries(sheet.kinds)) {
+    if (!Array.isArray(names) || names.length < 1 || names.length > 4) {
+      e(`loại "${id}": danh sách khung phải là mảng 1..4 tên`);
+      continue;
+    }
+    const slugs = names.map((n) => slugOf.get(n));
+    const miss = names.filter((_, i) => slugs[i] === undefined);
+    if (miss.length > 0) {
+      e(`loại "${id}": khung "${miss.join('", "')}" không có (hoặc sai) trong frames`);
+      continue;
+    }
+    kinds.set(id, slugs);
+  }
+  errors.push(...err);
+  return err.length > 0 ? null : { frames, kinds };
+}
+
 /**
  * Ra `scenery.json` (đối tượng) cho bản đồ `mapId` từ kết quả `parseCanhQuanMd`. Ném `Error` gom đủ lỗi (không im lặng bỏ hàng): một hàng md mà lược đồ
  * không nhận được là LỖI của md (D / G sửa), không phải thứ để bộ dựng tự chữa.
  */
-export function buildSceneryJson(mapId, parsed) {
+export function buildSceneryJson(mapId, parsed, sheet = null) {
   const errors = [...parsed.errors];
   const kinds = [];
   const looks = {};
   const where = (name, r) => `${name} "${r.id}"`;
+  const real = sheet === null ? null : readSheet(mapId, sheet, errors);
+  const usedReal = new Map(); // khung thật đã dùng, theo thứ tự tham chiếu (tất định)
+  /**
+   * Khung của loại `id` cần `n` biến thể: khung thật nếu bảng có loại này (số khung phải ĐÚNG `n`: md và bảng lệch nhau là lỗi, không đoán), nếu không thì `null` (hình tạm).
+   * Ghi nhận khung thật đã dùng để `frames` của tệp sinh chỉ mang khung có người tham chiếu.
+   */
+  const realFrames = (id, n) => {
+    const names = real?.kinds.get(id);
+    if (!names) return null;
+    if (names.length !== n) {
+      errors.push(`${id}: md cần ${n} biến thể nhưng bảng khung tờ có ${names.length} khung`);
+      return null;
+    }
+    for (const nm of names) usedReal.set(nm, real.frames.get(nm));
+    return names;
+  };
 
   for (const r of parsed.rows["Cây"]) {
     const foot = footOf(r["Chân"]);
@@ -158,22 +265,27 @@ export function buildSceneryJson(mapId, parsed) {
       );
       continue;
     }
+    const realOf = realFrames(r.id, n);
+    const frames = realOf ?? Array(n).fill(TEMP_FRAME_NAME);
     kinds.push({
       id: r.id,
       blocks: true,
       w: foot[0],
       d: foot[1],
       height: Number(r["Cao"]),
-      frames: Array(n).fill(TEMP_FRAME_NAME),
+      frames,
       density: r["Mật độ"],
       grows: r["Mọc ở"].split(",").map((s) => s.trim()),
       priority: Number(r["Ưu tiên"]),
     });
-    const pal = DANG_TINTS[r["Dáng"]] ?? DANG_TINTS.khac;
-    looks[r.id] = {
-      scale: FOOT_SCALE[r["Chân"]],
-      tints: Array.from({ length: n }, (_, i) => pal[i % pal.length]),
-    };
+    // `looks` là của HÌNH TẠM: loại đã có khung thật thì không mang
+    if (!realOf) {
+      const pal = DANG_TINTS[r["Dáng"]] ?? DANG_TINTS.khac;
+      looks[r.id] = {
+        scale: FOOT_SCALE[r["Chân"]],
+        tints: Array.from({ length: n }, (_, i) => pal[i % pal.length]),
+      };
+    }
   }
 
   for (const r of parsed.rows["Thảm thực vật"]) {
@@ -188,7 +300,7 @@ export function buildSceneryJson(mapId, parsed) {
       w: 1,
       d: 1,
       height: 1,
-      frames: Array(n).fill(TEMP_FRAME_NAME),
+      frames: realFrames(r.id, n) ?? Array(n).fill(TEMP_FRAME_NAME),
       density: r["Mật độ"],
       grows: r["Mọc ở"].split(",").map((s) => s.trim()),
       priority: Number(r["Ưu tiên"]),
@@ -216,7 +328,7 @@ export function buildSceneryJson(mapId, parsed) {
       w: foot[0],
       d: foot[1],
       height,
-      frames: [TEMP_FRAME_NAME],
+      frames: realFrames(r.id, 1) ?? [TEMP_FRAME_NAME],
       density: r["Mật độ"],
       grows: r["Mọc ở"].split(",").map((s) => s.trim()),
       priority: Number(r["Ưu tiên"]),
@@ -264,12 +376,21 @@ export function buildSceneryJson(mapId, parsed) {
         `${key}: khuôn chặn này chưa có dòng Ưu tiên 1 nào (bậc Thấp chỉ vẽ Ưu tiên 1, vị trí khuôn không đổi theo bậc: ô chặn của khuôn này sẽ bị bỏ trống)`,
       );
 
+  // Bảng khung nhắc tới loại md không có = bảng cũ (md đã đổi tên / bỏ loại): báo, đừng im lặng bỏ hình đã vẽ
+  if (real) {
+    const mdIds = new Set(
+      ["Cây", "Thảm thực vật", "Cảnh"].flatMap((name) => parsed.rows[name].map((r) => r.id)),
+    );
+    for (const id of real.kinds.keys())
+      if (!mdIds.has(id)) errors.push(`bảng khung tờ: loại "${id}" không có trong md của ${mapId}`);
+  }
+
   if (errors.length > 0) throw new Error(`canh-quan ${mapId}:\n  - ${errors.join("\n  - ")}`);
 
   return {
     version: 1,
     mapId,
-    frames: { [TEMP_FRAME_NAME]: TEMP_FRAME },
+    frames: { [TEMP_FRAME_NAME]: TEMP_FRAME, ...Object.fromEntries(usedReal) },
     kinds,
     clusters,
     far,
