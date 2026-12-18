@@ -117,6 +117,10 @@
 | Hương Hỏa Trạm | Huong Hoa Tram, huong hoa tram | Trạm của Ma Xà Hoang. |
 | Vọng Xà Quan | Vong Xa Quan, vong xa quan | Cổng phụ ở rìa tây Âm Sương Trạch, lối vào Ma Xà Hoang; KHÔNG lẫn 'Vọng Quan' (chương 8). |
 | Hồi Hoang Quan | Hoi Hoang Quan, hoi hoang quan | Cổng về Âm Sương Trạch của Ma Xà Hoang. |
+| U Hùng Lĩnh | U Hung Linh, u hung linh | Bản đồ yêu tộc Hùng (Nguyên Anh), nhánh phụ của Hàn Vân Lĩnh. |
+| Thệ Ấn Trạm | The An Tram, the an tram | Trạm của U Hùng Lĩnh. |
+| Vọng Hùng Quan | Vong Hung Quan, vong hung quan | Cổng phụ ở rìa tây Hàn Vân Lĩnh, lối vào U Hùng Lĩnh; KHÔNG lẫn 'Vọng Quan' (chương 8). |
+| Hồi Lĩnh Quan | Hoi Linh Quan, hoi linh quan | Cổng về Hàn Vân Lĩnh của U Hùng Lĩnh. |
 | Vô Nhai Uyên | Vo Nhai Uyen, vo nhai uyen | Ngọn tháp bốn mươi tầng dưới vực sâu (issue #2055); thủ môn Diêu Không ở Lạc Hà Trấn mở cổng. |
 
 ---
