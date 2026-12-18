@@ -458,25 +458,50 @@ export const KHAC_CAY = {
     }
     c.blob(cx, y1, 12, 2.6, dat);
   },
-  /** Táo gai dại: bụi thấp rậm, cành gai chìa ra, quả khô đỏ sẫm. */
+  /** Táo gai dại: bụi thấp ba vồng (giữa cao, hai bên thấp), gốc chẻ lộ dưới tán, cành gai toả hình quạt, quả khô đỏ sẫm từng chùm. */
   tao_gai_dai(c, R, P) {
     const cx = c.w / 2;
     const canh = c.use(0x4e4034);
     const qua = c.use(0x8e2f2c);
-    for (const dx of [-11, -6, 0, 6, 11]) {
-      const x1 = cx + dx * 1.15;
-      const y1 = c.h * (0.36 + Math.abs(dx) * 0.016) - R() * 2;
-      c.limb(cx + dx * 0.3, c.h - 2, x1, y1, 0.8, 0.4, canh, 2);
-      c.limb(x1, y1, x1 + Math.sign(dx || 1) * 2, y1 - 3, 0.3, 0.2, canh, 2);
+    const d = R() < 0.5 ? -1 : 1;
+    // gốc chẻ đôi lộ ra dưới tán (bụi không ngồi bệt thành hộp)
+    for (const dx of [-4, 3])
+      c.limb(cx + dx * 0.5, c.h - 1, cx + dx, c.h * 0.78, 0.6, 0.5, canh, 2 + (dx > 0));
+    // cành gai toả quạt từ tâm bụi, chìa khỏi tán 4-6 px, mỗi cành một gai ngạnh
+    for (const g of [-70, -38, -8, 24, 52, 78]) {
+      const a = ((g + R() * 10 - 5 - 90) * Math.PI) / 180;
+      const len = c.h * (0.4 + R() * 0.08);
+      const x1 = cx + Math.cos(a) * len * 1.15;
+      const y1 = c.h * 0.7 + Math.sin(a) * len;
+      c.limb(cx, c.h * 0.7, x1, y1, 0.7, 0.3, canh, 2);
+      const k = 0.78;
+      const mx = cx + (x1 - cx) * k;
+      const my = c.h * 0.7 + (y1 - c.h * 0.7) * k;
+      c.limb(mx, my, mx + Math.sign(g || 1) * 2, my - 2, 0.3, 0.2, canh, 2);
     }
-    c.blob(cx, c.h * 0.7, c.w * 0.42, c.h * 0.22, P.leaf);
-    c.blob(cx - 8, c.h * 0.84, c.w * 0.2, c.h * 0.14, P.leaf);
-    c.blob(cx + 8, c.h * 0.84, c.w * 0.2, c.h * 0.14, P.leaf);
-    c.blob(cx, c.h * 0.86, c.w * 0.26, c.h * 0.13, P.leaf);
-    c.blob(cx - 7, c.h * 0.58, c.w * 0.2, c.h * 0.15, P.leaf);
-    c.blob(cx + 6, c.h * 0.54, c.w * 0.22, c.h * 0.16, P.leaf);
-    leafTexture(c, R, P.leaf, 24);
-    dots(c, R, P.leaf, qua, 8, 1);
+    // ba vồng lá: giữa cao, hai bên thấp và nhỏ hơn, mép dưới so le
+    c.blob(cx - d, c.h * 0.6, c.w * 0.25, c.h * 0.2, P.leaf);
+    c.blob(cx - c.w * 0.25, c.h * 0.73, c.w * 0.19, c.h * 0.14, P.leaf);
+    c.blob(cx + c.w * 0.26, c.h * 0.71, c.w * 0.18, c.h * 0.15, P.leaf);
+    c.blob(cx + d * c.w * 0.1, c.h * 0.48, c.w * 0.13, c.h * 0.1, P.leaf);
+    c.blob(cx + d * 2, c.h * 0.82, c.w * 0.2, c.h * 0.1, P.leaf);
+    leafTexture(c, R, P.leaf, 18);
+    // quả khô: ba chùm 2-3 quả thay vì rắc đều
+    for (const [ux, uy] of [
+      [-0.24, 0.72],
+      [0.05, 0.56],
+      [0.25, 0.74],
+    ]) {
+      const qx = Math.round(cx + ux * c.w + R() * 2 - 1);
+      const qy = Math.round(c.h * uy + R() * 2 - 1);
+      for (const [ox, oy, t] of [
+        [0, 0, 1],
+        [1, 1, 2],
+        [-1, 1, 1],
+      ])
+        if (c.has(qx + ox, qy + oy) && (ox === 0 || R() < 0.8)) c.put(qx + ox, qy + oy, qua, t, 1);
+      if (c.has(qx, qy - 1)) c.put(qx, qy, qua, 0, 1);
+    }
   },
   /** Cây khô khom: thân nghiêng gập, cành gãy nhọn như tay xương. */
   cay_kho_khom(c, R, P) {
