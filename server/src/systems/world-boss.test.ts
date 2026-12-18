@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   INVENTORY_SLOTS,
   MONSTER_BY_ID,
+  WORLD_BOSS_MIN_SHARE_PCT,
   WORLD_BOSS_SCHEDULE,
   WORLD_BOSS_TZ_OFFSET_MS,
   getMap,
@@ -160,6 +161,21 @@ describe("world-boss: báo trước + sinh trùm", () => {
     hit(han.w, "A", dmg);
     expect(hub.worldBoss.ranking(hub.worldBoss.current!).length).toBe(0);
     hit(han.w, "A", Math.round(HAN.hp * 20 * 0.015)); // đủ 1,5% máu thật
+    expect(hub.worldBoss.ranking(hub.worldBoss.current!).length).toBe(1);
+  });
+
+  it("ranh giới NGƯỠNG 1,5% máu tối đa: thiếu một sát thương là KHÔNG đủ (không ai 'ké' phần thưởng), đúng/ngược một chút là đủ (đột biến: đổi `>=` thành `>` trong worldBossEligible -> ca này đỏ)", () => {
+    const base = sampleWorldBossSchedule()[0]!;
+    const { han, lac, hub } = setup([base]); // không hpMult: máu thật = máu loài HAN.hp
+    addPlayer(han.w, "A");
+    run([han.w, lac.w], at(11, 59), at(12, 0, 5), 500);
+    const maxHp = hub.worldBoss.current!.maxHp; // = HAN.hp
+    const threshold = (maxHp * WORLD_BOSS_MIN_SHARE_PCT) / 100; // số thực, không làm tròn
+    // Dưới ngưỡng đúng một sát thương: điểm < threshold -> KHÔNG vào bảng đóng góp (không được thưởng).
+    hit(han.w, "A", Math.ceil(threshold) - 1);
+    expect(hub.worldBoss.ranking(hub.worldBoss.current!).length).toBe(0);
+    // Thêm đủ để chạm ngưỡng (>=): vào bảng -> đủ điều kiện nhận thưởng.
+    hit(han.w, "A", Math.ceil(threshold));
     expect(hub.worldBoss.ranking(hub.worldBoss.current!).length).toBe(1);
   });
 
