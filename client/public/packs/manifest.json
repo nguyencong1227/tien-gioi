@@ -275,13 +275,13 @@
       "files": [
         {
           "path": "map-am_suong/scenery.json",
-          "bytes": 11862,
-          "sha256": "c3b6637d75e44156192cb4a213a6abc307d7b8fcb50cf2b6320444b08f4b6241"
+          "bytes": 18600,
+          "sha256": "b46ee3d2a7abbf1a311f31eb281f6f4cb39614abbadc87edc2223414a798299e"
         },
         {
           "path": "map-am_suong/tileset_world.png",
-          "bytes": 19572,
-          "sha256": "25ef7decc26d172c0e410643ae17d73d5f14fbd616d0b556afb74c0126b7433a"
+          "bytes": 34379,
+          "sha256": "0cebc567e50f85526f80b4b41209230aa276c2a666737feea1ca02366f2d8289"
         },
         {
           "path": "map-am_suong/visual.json",
@@ -289,7 +289,7 @@
           "sha256": "5ba1cb52022615b3fba01814c3076f8cb498256b27c7142711ba4d6af5032465"
         }
       ],
-      "bytes": 157330
+      "bytes": 178875
     },
     {
       "id": "map:hac_phong",
@@ -428,6 +428,42 @@
         }
       ],
       "bytes": 157458
+    },
+    {
+      "id": "map:liet_ho_hoang",
+      "kind": "map",
+      "mapId": "liet_ho_hoang",
+      "files": [
+        {
+          "path": "map-liet_ho_hoang/tileset_world.png",
+          "bytes": 19712,
+          "sha256": "a3abc26f13f16e823f18a79500f738fc515d429f915e13275aa376f16cbd5ba7"
+        },
+        {
+          "path": "map-liet_ho_hoang/visual.json",
+          "bytes": 129276,
+          "sha256": "db77c3185c69ec04f6c8970d6a6eae3b7bc0d3c2a93ff27a9d4e57d4340cd95d"
+        }
+      ],
+      "bytes": 148988
+    },
+    {
+      "id": "map:linh_vien_son",
+      "kind": "map",
+      "mapId": "linh_vien_son",
+      "files": [
+        {
+          "path": "map-linh_vien_son/tileset_world.png",
+          "bytes": 19456,
+          "sha256": "676690b593b70a577bde8819ba0f4ad39e6850e9e67a9de76cb1727e986db1ba"
+        },
+        {
+          "path": "map-linh_vien_son/visual.json",
+          "bytes": 130021,
+          "sha256": "a134ae481cfad3445adda9d5cfa0586e4a7c44b2e18162f7b109a24bfde1a6cf"
+        }
+      ],
+      "bytes": 149477
     },
     {
       "id": "map:ma_xa_hoang",

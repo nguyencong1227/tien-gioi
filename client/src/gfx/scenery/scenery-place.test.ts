@@ -36,10 +36,10 @@ const rectsOf = (set: ScenerySet): { x0: number; y0: number; x1: number; y1: num
     .filter((p) => p.kind.blocks && p.kind.w * p.kind.d >= 4 && p.kind.density === "hiem")
     .map((p) => ({ x0: p.x, y0: p.y, x1: p.x + p.kind.w, y1: p.y + p.kind.d }));
 
-describe("14 bản đồ THẬT x 4 bậc: sceneryViolations rỗng", () => {
+describe("16 bản đồ THẬT x 4 bậc: sceneryViolations rỗng", () => {
   const ids = [...MAPS.map((m) => m.id), ...DUNGEON_MAPS.map((m) => m.id)];
-  it("có đủ 13 bản đồ thường + bí cảnh", () => {
-    expect(ids).toHaveLength(14);
+  it("có đủ 15 bản đồ thường + bí cảnh", () => {
+    expect(ids).toHaveLength(16);
   });
   it.each(ids)("%s", (id) => {
     const map = getMap(id)!;
