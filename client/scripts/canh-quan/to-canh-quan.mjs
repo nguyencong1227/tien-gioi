@@ -39,7 +39,8 @@ const tenBienThe = (v) =>
         .split(",")
         .map((s) => s.trim())
     : [""];
-const slug = (id, i) => `${id.split(".").slice(1).join("_")}_${i}`;
+/** Tên khung = `<id loại>#<biến thể>` (id loại là `<bản đồ>.<nhóm>.<slug>` của md): hợp đồng với bộ dựng `scenery.json` của B (#2231), ánh xạ tất định, không phụ thuộc thứ tự vẽ. */
+export const tenKhung = (id, i) => `${id}#${i}`;
 
 /** Vẽ mọi khung của bản đồ `mapId`. Trả `[{ name, kind, variant, surf, ax, ay }]` theo thứ tự của md. */
 export function veBanDo(mapId, docsDir = DOCS) {
@@ -52,7 +53,7 @@ export function veBanDo(mapId, docsDir = DOCS) {
   const out = [];
   const la_ = [];
   const them = (kind, variant, surf) =>
-    out.push({ name: slug(kind, variant), kind, variant, surf, ax: surf.w / 2, ay: surf.h });
+    out.push({ name: tenKhung(kind, variant), kind, variant, surf, ax: surf.w / 2, ay: surf.h });
   for (const r of rows["Cây"]) {
     const [w, d] = r["Chân"].split("x").map(Number);
     tenBienThe(r["Biến thể"]).forEach((ten, i) => {

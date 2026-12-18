@@ -44,7 +44,11 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
     for (const r of rows["Cảnh"]!) want.push(`${r.id}#0`);
     expect(es.map((e) => `${e.kind}#${e.variant}`)).toEqual(want);
     expect(new Set(es.map((e) => e.name)).size).toBe(es.length);
-    for (const e of es) expect(e.name).toMatch(/^[a-z0-9_]+_\d+$/);
+    // hợp đồng với bộ dựng `scenery.json` (B, #2231): tên khung = `<id loại>#<biến thể>`
+    for (const e of es) {
+      expect(e.name).toBe(`${e.kind}#${e.variant}`);
+      expect(e.kind).toMatch(new RegExp(`^${id}\\.(cay|tham|canh)\\.[a-z0-9_]+$`));
+    }
   });
 
   it.each(IDS)("%s: cỡ khung theo Chân x Cao của md, neo ở giữa đáy, hình chạm đáy khung", (id) => {
