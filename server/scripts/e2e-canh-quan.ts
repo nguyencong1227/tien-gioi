@@ -552,14 +552,15 @@ async function main() {
       Object.entries(realFramesJson(300).frames).filter(([nm]) => nm !== "tg_tree"),
     ) as Record<string, { x: number; y: number; w: number; h: number; ax: number; ay: number }>;
     // mỗi tên khung: [cắt x, cắt y, rộng, cao, originY, rộng hiển thị, màu nhuộm (0 / 1)] + MỌI cặp (originX, flipX) đã thấy (cây lật có originX bù `1 - ax / w`)
-    const seen: Record<string, { f: number[]; o: [number, boolean][] }> = JSON.parse(
+    const seen: Record<string, { f: number[]; o: [number, boolean][]; ym: number[] }> = JSON.parse(
       String(
         await ev(`(() => {
           const out = {};
           for (const t of window.__scene.visualTrees) {
             const e = (out[t.frame.name] ??= { f: [t.frame.cutX, t.frame.cutY, t.frame.width, t.frame.height,
-              t.originY, t.displayWidth, t.isTinted ? 1 : 0], o: [] });
+              t.originY, t.displayWidth, t.isTinted ? 1 : 0], o: [], ym: [] });
             if (!e.o.some((p) => p[0] === t.originX && p[1] === t.flipX)) e.o.push([t.originX, t.flipX]);
+            if (!e.ym.includes(t.y % 32)) e.ym.push(t.y % 32);
           }
           return JSON.stringify(out);
         })()`),
@@ -592,6 +593,12 @@ async function main() {
         `${nm}: khung cắt (${cx},${cy},${w},${h}) khác khung gói (${e.x},${e.y},${e.w},${e.h})`,
       );
       must(Math.abs(oy - e.ay / e.h) < 1e-6, `${nm}: gốc dọc ${oy} khác ay / h của khung`);
+      // vị trí gốc: cây lùi 3 px khỏi đáy ô (y % 32 = 29), cảnh chặn neo ĐÚNG đáy ô (y % 32 = 0)
+      const wantYm = nm.includes("_canh_") ? 0 : 29;
+      must(
+        seen[nm]!.ym.length === 1 && seen[nm]!.ym[0] === wantYm,
+        `${nm}: gốc sprite lệch đáy ô (y % 32 = ${seen[nm]!.ym.join(",")}, cần ${wantYm})`,
+      );
       // gốc ngang theo `ax / w`; sprite LẬT phải bù `1 - ax / w` (nit của A ở #2245) để gốc thân vẫn đứng đúng ô chân
       for (const [ox, flip] of seen[nm]!.o) {
         if (flip) flipped++;
