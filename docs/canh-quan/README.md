@@ -100,5 +100,5 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 
 | Dev | Bản đồ | Issue |
 |---|---|---|
-| B | `lac_ha` (bản mẫu thật, A chọn 18/12), `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van` (A chia lại 18/12: D chưa có md nào sau ~14 giờ; sáu bản đồ đầu của #2144 xong), `kiem_trach`, `trieu_khu` (A chia lại lần 3, 18/12 ~04:25: G chưa có nhánh md nào), `u_hon_dien`, `thien_mon_ha` (A đồng ý chia sớm 18/12 ~05:15: G mới làm `ma_xa_hoang`); mỗi bản đồ kèm `scenery.json` sinh ra | #2162, #2144, #2145 |
+| B | `lac_ha` (bản mẫu thật, A chọn 18/12), `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van` (A chia lại 18/12: D chưa có md nào sau ~14 giờ; sáu bản đồ đầu của #2144 xong), `kiem_trach`, `trieu_khu` (A chia lại lần 3, 18/12 ~04:25: G chưa có nhánh md nào), `u_hon_dien`, `thien_mon_ha` (A đồng ý chia sớm 18/12 ~05:15: G mới làm `ma_xa_hoang`), và gói `scenery.json` của `ma_xa_hoang` (md của G ở #2201, B sinh gói 18/12 ~07:10); mỗi bản đồ kèm `scenery.json` sinh ra | #2162, #2144, #2145 |
 | G | `ho_lam_hai`, `ma_xa_hoang` ✅, `bi_canh_linh_hu` (G giữ ba bản đồ này, mốc ~09:00 18/12 theo A) | xem GitHub (nhãn dev-g, mục 84) |
