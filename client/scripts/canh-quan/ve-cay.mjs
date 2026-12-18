@@ -1,0 +1,352 @@
+// Bộ VẼ CÂY theo DÁNG cho cảnh quan đa dạng (QUYET_DINH_M3 mục 84, #2141; lát L4 của `docs/THIET_KE_CANH_DA_DANG.md`).
+// Mỗi loại cây của `docs/canh-quan/<id>.md` (cột `Dáng`, `Chân`, `Cao`, `Biến thể`) ra MỘT khung cho mỗi biến thể: vẽ bằng mã, tất định theo hạt giống (id + biến thể).
+// Cỡ khung theo ô NHÌN 16 px của `tileset_world.png` (trong game phóng x2): rộng 32 px cho chân 1x1, 64 px cho 2x2; cao 16 px mỗi đơn vị `Cao`. Neo ở GỐC = giữa đáy khung.
+// Cùng nét với cây tự làm đã duyệt (CAY-01..10): sáng từ trên-trái, ba tông + mực viền, viền tối 1 px quanh hình, không bán trong suốt.
+import { Surface } from "../avatar/surface.mjs";
+
+const ch = (h, i) => (h >> (16 - 8 * i)) & 255;
+const mixHex = (a, b, k) =>
+  [0, 1, 2].reduce((acc, i) => (acc << 8) | Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * k), 0);
+/** Dải [sáng, gốc, tối, mực] từ một màu gốc (bóng ngả lam lạnh, sáng ngả vàng ấm: cùng công thức với nhân vật theo lớp). */
+export const ramp = (hex) => [
+  mixHex(hex, 0xfff6dc, 0.36),
+  hex,
+  mixHex(hex, 0x1c1a34, 0.34),
+  mixHex(hex, 0x0e0c1e, 0.7),
+];
+
+/** Số giả ngẫu nhiên tất định (mulberry32) từ một chuỗi hạt giống. */
+export function rng(seed) {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Lưới vẽ: mỗi điểm giữ (dải, sắc độ 0..2); `finish` thêm mực viền rồi tô ra Surface. */
+class Canvas {
+  constructor(w, h) {
+    this.w = w;
+    this.h = h;
+    this.r = new Int8Array(w * h).fill(-1);
+    this.t = new Uint8Array(w * h);
+    // nét MẢNH (tơ liễu, cành khô, lá trúc): giữ màu của nó thay vì thành mực viền (nét 1 px mà thành mực thì mất hết màu)
+    this.thin = new Uint8Array(w * h);
+    this.ramps = [];
+  }
+  use(hex) {
+    this.ramps.push(ramp(hex));
+    return this.ramps.length - 1;
+  }
+  put(x, y, r, t, thin = 0) {
+    x = Math.round(x);
+    y = Math.round(y);
+    if (x < 1 || y < 1 || x >= this.w - 1 || y >= this.h) return;
+    this.r[y * this.w + x] = r;
+    this.t[y * this.w + x] = t;
+    this.thin[y * this.w + x] = thin;
+  }
+  has(x, y) {
+    return x >= 0 && y >= 0 && x < this.w && y < this.h && this.r[y * this.w + x] >= 0;
+  }
+  /** Khối tròn có khối: sáng ở trên-trái, tối ở dưới-phải. */
+  blob(cx, cy, rx, ry, r) {
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++)
+      for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+        const u = (x + 0.5 - cx) / rx;
+        const v = (y + 0.5 - cy) / ry;
+        if (u * u + v * v > 1) continue;
+        const l = u * -0.6 + v * -0.8;
+        this.put(x, y, r, l > 0.3 ? 0 : l < -0.34 ? 2 : 1);
+      }
+  }
+  /** Đoạn dày (thân, cành): nửa trái sáng, nửa phải tối. */
+  limb(x0, y0, x1, y1, r0, r1, r, thin = 0) {
+    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1;
+    for (let i = 0; i <= n; i++) {
+      const k = i / n;
+      const cx = x0 + (x1 - x0) * k;
+      const cy = y0 + (y1 - y0) * k;
+      const rad = r0 + (r1 - r0) * k;
+      for (let dx = -Math.ceil(rad); dx <= Math.ceil(rad); dx++) {
+        if (Math.abs(dx) > rad + 0.01) continue;
+        this.put(
+          cx + dx,
+          cy,
+          r,
+          thin ? thin - 1 : dx < -rad * 0.3 ? 0 : dx > rad * 0.3 ? 2 : 1,
+          thin ? 1 : 0,
+        );
+      }
+    }
+  }
+  finish() {
+    const s = new Surface(this.w, this.h);
+    for (let y = 0; y < this.h; y++)
+      for (let x = 0; x < this.w; x++) {
+        const i = y * this.w + x;
+        if (this.r[i] < 0) continue;
+        const edge =
+          !this.has(x - 1, y) ||
+          !this.has(x + 1, y) ||
+          !this.has(x, y - 1) ||
+          (y < this.h - 1 && !this.has(x, y + 1));
+        s.set(x, y, this.ramps[this.r[i]][edge && !this.thin[i] ? 3 : this.t[i]]);
+      }
+    return s;
+  }
+}
+
+/** Thân + rễ xoè chạm đáy khung (điểm neo ở gốc). */
+function trunk(c, R, cx, top, base, r) {
+  const y1 = c.h - 1;
+  c.limb(cx, top, cx, y1, r * 0.8, r, base);
+  c.limb(cx - r - 1, y1, cx - r * 0.4, y1 - 3, 0.6, 0.9, base);
+  c.limb(cx + r + 1, y1, cx + r * 0.4, y1 - 3, 0.6, 0.9, base);
+  // vân vỏ
+  for (let y = top + 2; y < y1 - 1; y += 3)
+    if (R() < 0.7) c.put(cx + (R() < 0.5 ? -1 : 0), y, base, 2);
+}
+/** Cụm lá sáng / tối rải trên tán để tán không phẳng. */
+function leafTexture(c, R, r, n) {
+  for (let i = 0; i < n; i++) {
+    const x = 2 + Math.floor(R() * (c.w - 4));
+    const y = 2 + Math.floor(R() * (c.h - 4));
+    if (c.r[y * c.w + x] !== r) continue;
+    const t = R() < 0.55 ? 0 : 2;
+    c.put(x, y, r, t);
+    if (R() < 0.6) c.put(x + 1, y, r, t);
+    if (R() < 0.35) c.put(x, y + 1, r, t);
+  }
+}
+/** Chấm hoa / đốm sáng trên tán (`accent`): mỗi bông 1-2 điểm. */
+function dots(c, R, leaf, acc, n, tone = 0) {
+  let k = 0;
+  for (let i = 0; i < n * 6 && k < n; i++) {
+    const x = 2 + Math.floor(R() * (c.w - 4));
+    const y = 2 + Math.floor(R() * (c.h - 4));
+    if (c.r[y * c.w + x] !== leaf || !c.has(x - 1, y) || !c.has(x + 1, y) || !c.has(x, y - 1))
+      continue;
+    c.put(x, y, acc, tone);
+    c.put(x + 1, y, acc, tone === 0 ? 1 : 0);
+    if (R() < 0.6) c.put(x, y - 1, acc, 0);
+    if (R() < 0.35) c.put(x + 1, y + 1, acc, 2);
+    k++;
+  }
+}
+
+/** Các dáng cây. `o`: `{ dang, w, h (ô), leaf, trunk, accent?, seed }`. */
+const DANG = {
+  /** Tán tròn nhiều thuỳ (cây nền). */
+  vua(c, R, P) {
+    const cx = c.w / 2;
+    const top = Math.round(c.h * 0.5);
+    trunk(c, R, cx, top, P.trunk, 2);
+    const cy = c.h * 0.36;
+    const rx = c.w * 0.4;
+    c.blob(cx, cy + 2, rx, c.h * 0.3, P.leaf);
+    for (const [dx, dy, k] of [
+      [-0.55, 0.1, 0.55],
+      [0.55, 0.05, 0.55],
+      [-0.2, -0.45, 0.6],
+      [0.3, -0.35, 0.55],
+    ])
+      c.blob(
+        cx + dx * rx + (R() - 0.5) * 2,
+        cy + dy * c.h * 0.3 + (R() - 0.5) * 2,
+        rx * k,
+        c.h * 0.2 * (0.9 + R() * 0.3),
+        P.leaf,
+      );
+    leafTexture(c, R, P.leaf, 26);
+  },
+  /** Như `vua` nhưng phủ hoa. */
+  hoa_no(c, R, P) {
+    DANG.vua(c, R, P);
+    dots(c, R, P.leaf, P.accent, 34);
+  },
+  /** Cây non: thân mảnh, tán nhỏ. */
+  non(c, R, P) {
+    const cx = c.w / 2;
+    c.limb(cx, c.h * 0.5, cx, c.h - 1, 0.9, 1.2, P.trunk);
+    c.blob(cx, c.h * 0.42, c.w * 0.24, c.h * 0.2, P.leaf);
+    c.blob(cx - 4, c.h * 0.5, c.w * 0.14, c.h * 0.12, P.leaf);
+    c.blob(cx + 4, c.h * 0.47, c.w * 0.15, c.h * 0.13, P.leaf);
+    leafTexture(c, R, P.leaf, 8);
+    if (P.accent >= 0) dots(c, R, P.leaf, P.accent, 5);
+  },
+  /** Cổ thụ: thân to có bọng, rễ nổi, tán rộng nhiều tầng. */
+  co_thu(c, R, P) {
+    const cx = c.w / 2;
+    const top = Math.round(c.h * 0.42);
+    const tr = c.w * 0.1;
+    trunk(c, R, cx, top, P.trunk, tr);
+    for (const sx of [-1, 1])
+      for (let i = 0; i < 5; i++)
+        for (let j = 0; j <= 4 - i; j++)
+          c.put(cx + sx * (tr + i), c.h - 1 - j, P.trunk, sx < 0 ? 0 : 2);
+    c.limb(cx - 1, top + 6, cx - c.w * 0.24, top - 4, 1.6, 1, P.trunk);
+    c.limb(cx + 1, top + 5, cx + c.w * 0.26, top - 3, 1.6, 1, P.trunk);
+    // bọng cây
+    c.blob(cx + 1, c.h * 0.72, 2, 3, P.trunk);
+    for (let y = -2; y <= 2; y++) c.put(cx + 1, c.h * 0.72 + y, P.trunk, 2);
+    const cy = c.h * 0.3;
+    c.blob(cx, cy + 3, c.w * 0.44, c.h * 0.24, P.leaf);
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + R();
+      c.blob(
+        cx + Math.cos(a) * c.w * 0.3,
+        cy + Math.sin(a) * c.h * 0.14,
+        c.w * (0.15 + R() * 0.06),
+        c.h * (0.11 + R() * 0.04),
+        P.leaf,
+      );
+    }
+    c.blob(cx - c.w * 0.1, cy - c.h * 0.12, c.w * 0.2, c.h * 0.12, P.leaf);
+    leafTexture(c, R, P.leaf, 110);
+    if (P.accent >= 0) dots(c, R, P.leaf, P.accent, 14);
+  },
+  /** Tùng / bách: tháp nhiều tầng lá. */
+  tung_bach(c, R, P) {
+    const cx = c.w / 2;
+    c.limb(cx, c.h * 0.7, cx, c.h - 1, 1.4, 1.8, P.trunk);
+    const tiers = Math.max(3, Math.round(c.h / 12));
+    const y0 = 3;
+    const y1 = c.h - 7;
+    for (let i = tiers - 1; i >= 0; i--) {
+      const ty = y0 + ((y1 - y0) * i) / tiers;
+      const th = ((y1 - y0) / tiers) * 1.55;
+      const half = c.w * (0.16 + 0.26 * ((i + 1) / tiers));
+      for (let y = 0; y < th; y++) {
+        const hw = (half * (y + 1)) / th;
+        for (let x = -Math.ceil(hw); x <= Math.ceil(hw); x++) {
+          if (Math.abs(x) > hw) continue;
+          // mép dưới răng cưa
+          if (y > th - 2 && (Math.round(cx + x) + i) % 3 === 0) continue;
+          c.put(cx + x, ty + y, P.leaf, x < -hw * 0.25 ? 0 : x > hw * 0.35 || y > th - 3 ? 2 : 1);
+        }
+      }
+    }
+    if (P.accent >= 0) dots(c, R, P.leaf, P.accent, 9);
+  },
+  /** Bụi trúc: ba thân có đốt (2 px), ngọn ngả, chùm lá nhọn xoè hai bên. */
+  truc(c, R, P) {
+    const xs = [c.w * 0.3, c.w * 0.5, c.w * 0.68];
+    xs.forEach((x, i) => {
+      const top = 3 + Math.floor(R() * 4) + (i === 1 ? 0 : 3);
+      const lean = (i - 1) * 2.4;
+      const at = (y) => x + lean * ((c.h - 1 - y) / (c.h - top)) ** 2;
+      // chùm lá: mỗi chùm ba lá nhọn toả từ một mắt
+      for (let j = 0; j < 4; j++) {
+        const ly = top + 1 + j * 5 + Math.floor(R() * 2);
+        if (ly > c.h - 9) break;
+        const dir = (j + i) % 2 ? 1 : -1;
+        for (const [ang, len] of [
+          [-0.5, 6],
+          [0.1, 7],
+          [0.7, 5],
+        ])
+          for (let d = 1; d <= len; d++) {
+            const px = at(ly) + dir * d * Math.cos(ang);
+            const py = ly + d * Math.sin(ang);
+            c.put(px, py, P.leaf, d < len * 0.5 ? 1 : 2, 1);
+            if (d > 1 && d < len - 1) c.put(px, py + 1, P.leaf, 2, 1);
+          }
+      }
+      for (let y = top; y < c.h; y++) {
+        const knot = (y - top) % 6 === 5;
+        c.put(at(y), y, P.trunk, knot ? 2 : 1, 1);
+        c.put(at(y) + 1, y, P.trunk, 2, 1);
+      }
+    });
+  },
+  /** Liễu: vòm lá + tơ liễu rủ dài. */
+  lieu(c, R, P) {
+    const cx = c.w / 2;
+    trunk(c, R, cx - 1, Math.round(c.h * 0.36), P.trunk, 1.8);
+    c.blob(cx, c.h * 0.26, c.w * 0.4, c.h * 0.2, P.leaf);
+    c.blob(cx - 5, c.h * 0.3, c.w * 0.22, c.h * 0.14, P.leaf);
+    c.blob(cx + 6, c.h * 0.3, c.w * 0.22, c.h * 0.14, P.leaf);
+    for (let x = 3; x < c.w - 3; x += 2) {
+      const d = Math.abs(x - cx) / (c.w / 2);
+      if (d < 0.18) continue;
+      const len = c.h * (0.3 + 0.28 * d) + R() * 4;
+      const y0 = c.h * 0.3;
+      for (let y = 0; y < len; y++) {
+        if (y > 6 && (y + x) % 7 === 0) continue;
+        c.put(
+          x + Math.round(Math.sin(y / 5 + x) * 0.6),
+          y0 + y,
+          P.leaf,
+          x < cx ? (y % 3 ? 1 : 2) : 2,
+          1,
+        );
+      }
+    }
+    leafTexture(c, R, P.leaf, 14);
+  },
+  /** Cây khô: thân trụi, cành gãy. */
+  kho(c, R, P) {
+    const cx = c.w / 2;
+    trunk(c, R, cx, 8, P.trunk, 1.8);
+    const br = [
+      [0.3, -0.3, 0.5],
+      [0.45, 0.34, 0.42],
+      [0.6, -0.2, 0.3],
+      [0.22, 0.22, 0.3],
+    ];
+    for (const [fy, dx, len] of br) {
+      const y = c.h * fy;
+      const x1 = cx + dx * c.w;
+      const y1 = y - c.h * len * 0.5;
+      c.limb(cx, y + 4, x1, y1, 1.3, 0.8, P.trunk);
+      c.limb(x1, y1, x1 + Math.sign(dx) * 3, y1 - 4, 0.4, 0.2, P.trunk, 2);
+      c.limb(
+        (cx + x1) / 2,
+        (y + 4 + y1) / 2,
+        (cx + x1) / 2 - Math.sign(dx) * 2,
+        y1 - 1,
+        0.4,
+        0.2,
+        P.trunk,
+        3,
+      );
+    }
+    if (P.accent >= 0) dots(c, R, P.trunk, P.accent, 3);
+  },
+  /** Linh mộc: thân sẫm, tán điểm đốm sáng. */
+  linh_moc(c, R, P) {
+    const cx = c.w / 2;
+    trunk(c, R, cx, Math.round(c.h * 0.4), P.trunk, 2);
+    c.limb(cx, c.h * 0.5, cx - 7, c.h * 0.32, 1.2, 0.7, P.trunk);
+    c.limb(cx, c.h * 0.46, cx + 7, c.h * 0.3, 1.2, 0.7, P.trunk);
+    c.blob(cx, c.h * 0.26, c.w * 0.38, c.h * 0.2, P.leaf);
+    c.blob(cx - 7, c.h * 0.3, c.w * 0.2, c.h * 0.12, P.leaf);
+    c.blob(cx + 7, c.h * 0.28, c.w * 0.2, c.h * 0.12, P.leaf);
+    c.blob(cx, c.h * 0.14, c.w * 0.22, c.h * 0.1, P.leaf);
+    leafTexture(c, R, P.leaf, 16);
+    dots(c, R, P.leaf, P.accent, 13);
+  },
+};
+DANG.khac = DANG.vua;
+
+/** Vẽ một cây. `leaf` / `trunk` / `accent` là màu gốc (hex); `accent` có thể bỏ. */
+export function veCay({ dang, w = 1, h = 2, leaf, trunk: tr = 0x6b4a34, accent, seed }) {
+  const fn = DANG[dang];
+  if (!fn) throw new Error(`veCay: chưa có dáng '${dang}'`);
+  const c = new Canvas(32 * w, 16 * h);
+  const P = {
+    leaf: c.use(leaf),
+    trunk: c.use(tr),
+    accent: accent === undefined ? -1 : c.use(accent),
+  };
+  fn(c, rng(seed), P);
+  return c.finish();
+}
+export const DANG_CAY = Object.keys(DANG);
