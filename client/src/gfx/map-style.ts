@@ -33,7 +33,8 @@ export type WeatherKind =
   | "glow"
   | "firefly"
   | "miasma"
-  | "blizzard";
+  | "blizzard"
+  | "razor";
 
 export interface MapStyle {
   /** Nhãn cho log / doc. */
@@ -376,6 +377,26 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
         pebble: [0x8c949c, 0x6b727a], // đá xám lạnh
         mushroom: [0xa9b9a0, 0x7f9078], // nấm xám xanh
         bush: [0x2f4a44, 0x233a35], // tùng sẫm
+      },
+    },
+  },
+  // Liệt Hổ Hoang (mục 83 đợt 4, A5-4; bản đồ yêu tộc thứ tư, nhánh phụ của Lang Hoang): rừng cỏ sắc của Hổ tộc, nền vàng cam khô, lá cỏ sắc như lưỡi dao bay ngang nhanh (`razor`, công thức riêng). KIỂU TẠM do A đặt,
+  // B chỉnh theo ảnh thật: ấm và khô hơn Ma Xà Hoang (vàng lục độc), không sương dày, nhiều bụi gai và cỏ cao.
+  liet_ho_hoang: {
+    label: "Liệt Hổ Hoang (rừng cỏ sắc, gió lưỡi dao)",
+    ambient: { color: 0xe2c27c, alpha: 0.15 },
+    vignette: { color: 0x1a1008, strength: 0.5 },
+    fog: { color: 0xeed9a8, alpha: 0.14, speed: 12 },
+    weather: { kind: "razor", rate: 10 },
+    water: { shimmer: 0xf0dca0, alpha: 0.26, speed: 5 },
+    decor: {
+      density: { tuft: 0.06, flower: 0.006, pebble: 0.035, mushroom: 0.006, bush: 0.05 },
+      palette: {
+        tuft: [0xb8934a, 0x93732f], // cỏ khô vàng cam
+        flower: [0xd9642b, 0xf0a04a], // hoa cam như vằn cọp
+        pebble: [0x8f7e62, 0x6c5d47], // đá nâu vàng
+        mushroom: [0xb5763a, 0x7f4f26], // nấm nâu cam
+        bush: [0x4a4a22, 0x363618], // bụi gai úa
       },
     },
   },

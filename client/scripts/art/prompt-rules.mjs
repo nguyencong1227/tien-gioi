@@ -9,7 +9,7 @@
  */
 
 /**
- * Bảng màu 19 màu của phong cách minh hoạ: 5 màu của giao diện (`client/src/style.css`) + 14 màu môi trường của mười bốn bản đồ
+ * Bảng màu 20 màu của phong cách minh hoạ: 5 màu của giao diện (`client/src/style.css`) + 15 màu môi trường của mười lăm bản đồ
  * (`MAP_STYLES[mapId].ambient.color`). `from` nói màu lấy ở đâu để test đối chiếu với nguồn thật (tránh bảng màu trôi khỏi mã).
  * @type {ReadonlyArray<{ id: string, hex: string, role: string, from: { css: string } | { map: string } }>}
  */
@@ -77,6 +77,12 @@ export const STYLE_PALETTE = [
     hex: "#bccbd6",
     role: "U Hùng Lĩnh: sơn mạch tuyết, gió tuyết xanh xám",
     from: { map: "u_hung_linh" },
+  },
+  {
+    id: "liet_ho_hoang",
+    hex: "#e2c27c",
+    role: "Liệt Hổ Hoang: vàng cam khô, rừng cỏ sắc",
+    from: { map: "liet_ho_hoang" },
   },
 ];
 

@@ -121,6 +121,10 @@
 | Thệ Ấn Trạm | The An Tram, the an tram | Trạm của U Hùng Lĩnh. |
 | Vọng Hùng Quan | Vong Hung Quan, vong hung quan | Cổng phụ ở rìa tây Hàn Vân Lĩnh, lối vào U Hùng Lĩnh; KHÔNG lẫn 'Vọng Quan' (chương 8). |
 | Hồi Lĩnh Quan | Hoi Linh Quan, hoi linh quan | Cổng về Hàn Vân Lĩnh của U Hùng Lĩnh. |
+| Liệt Hổ Hoang | Liet Ho Hoang, liet ho hoang | Bản đồ yêu tộc Hổ (Hóa Thần), nhánh phụ của Lang Hoang. |
+| Tranh Cường Trạm | Tranh Cuong Tram, tranh cuong tram | Trạm của Liệt Hổ Hoang. |
+| Vọng Liệt Quan | Vong Liet Quan, vong liet quan | Cổng phụ ở rìa đông Lang Hoang, lối vào Liệt Hổ Hoang; KHÔNG lẫn 'Vọng Hồ Quan' (Hồ Lâm Hải: khác dấu, nên cổng Hổ đặt tên 'Liệt') hay 'Vọng Quan' (chương 8). |
+| Hồi Đao Quan | Hoi Dao Quan, hoi dao quan | Cổng về Lang Hoang của Liệt Hổ Hoang. |
 | Vô Nhai Uyên | Vo Nhai Uyen, vo nhai uyen | Ngọn tháp bốn mươi tầng dưới vực sâu (issue #2055); thủ môn Diêu Không ở Lạc Hà Trấn mở cổng. |
 
 ---

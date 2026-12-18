@@ -400,6 +400,14 @@ export const ALL_SCENARIOS = [
     tier: "high",
     cpuRate: 4,
   },
+  // Liệt Hổ Hoang (A5-4; kiểu `liet_ho_hoang`, hạt lá cỏ sắc `razor`): bậc Cao làm mốc như U Hùng Lĩnh
+  {
+    id: "liet-ho-hoang-high-4x",
+    name: "Liệt Hổ Hoang (sương + thời tiết + nước)",
+    query: AMBIENT_QUERY("liet_ho_hoang"),
+    tier: "high",
+    cpuRate: 4,
+  },
   // CÂY NGUYÊN KHỐI (mục 73, nit của A ở #1475): các kịch bản trên chạy `?debug=1` nên lớp hình Tiled TẮT mặc định và KHÔNG đo sprite cây (một sprite mỗi ô thân cây, tối đa 2167
   // ở Hàn Vân). `visual=1` bật lớp hình; `treeCluster` đặt camera lên cụm cây DÀY NHẤT của bản đồ (cùng cửa sổ 40 x 22 ô như snap-ban-do-cay.mjs) để khung hình thật sự có hàng trăm cây.
   // Bậc Thấp (trần chặt nhất) và Cao; Hàn Vân là bản đồ nhiều cây nhất.
