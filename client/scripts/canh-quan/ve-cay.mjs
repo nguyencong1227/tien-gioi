@@ -336,15 +336,32 @@ const DANG = {
   /** Linh mộc: thân sẫm, tán điểm đốm sáng. */
   linh_moc(c, R, P) {
     const cx = c.w / 2;
-    trunk(c, R, cx, Math.round(c.h * 0.4), P.trunk, 2);
-    c.limb(cx, c.h * 0.5, cx - 7, c.h * 0.32, 1.2, 0.7, P.trunk);
-    c.limb(cx, c.h * 0.46, cx + 7, c.h * 0.3, 1.2, 0.7, P.trunk);
-    c.blob(cx, c.h * 0.26, c.w * 0.38, c.h * 0.2, P.leaf);
-    c.blob(cx - 7, c.h * 0.3, c.w * 0.2, c.h * 0.12, P.leaf);
-    c.blob(cx + 7, c.h * 0.28, c.w * 0.2, c.h * 0.12, P.leaf);
-    c.blob(cx, c.h * 0.14, c.w * 0.22, c.h * 0.1, P.leaf);
-    leafTexture(c, R, P.leaf, 16);
+    const y1 = c.h - 1;
+    const fork = c.h * 0.62;
+    // thân thuôn hơi uốn, gốc xoè rễ; ba cành chẻ lộ ra dưới tán
+    c.limb(cx + 1, y1, cx - 0.5, fork, 2.7, 1.9, P.trunk);
+    c.limb(cx - 5, y1, cx - 1.5, y1 - 4, 0.7, 1.2, P.trunk);
+    c.limb(cx + 6, y1, cx + 2.5, y1 - 4, 0.7, 1.2, P.trunk);
+    for (let y = fork + 3; y < y1 - 2; y += 3)
+      if (R() < 0.7) c.put(cx + (R() < 0.5 ? -1 : 1), y, P.trunk, 2);
+    c.limb(cx - 1, fork + 1, cx - 9, c.h * 0.4, 1.5, 0.9, P.trunk);
+    c.limb(cx, fork + 1, cx + 9, c.h * 0.38, 1.5, 0.9, P.trunk);
+    c.limb(cx - 0.5, fork, cx + 0.5, c.h * 0.34, 1.4, 0.9, P.trunk);
+    // tán ba thuỳ như mây: hai thuỳ thấp hai bên, một thuỳ cao ở giữa
+    c.blob(cx, c.h * 0.3, c.w * 0.26, c.h * 0.13, P.leaf);
+    c.blob(cx - 8.5, c.h * 0.35, c.w * 0.21, c.h * 0.115, P.leaf);
+    c.blob(cx + 8.5, c.h * 0.33, c.w * 0.21, c.h * 0.115, P.leaf);
+    c.blob(cx - 1, c.h * 0.17, c.w * 0.27, c.h * 0.125, P.leaf);
+    c.blob(cx + 5, c.h * 0.2, c.w * 0.17, c.h * 0.09, P.leaf);
+    leafTexture(c, R, P.leaf, 18);
     dots(c, R, P.leaf, P.accent, 13);
+    // vài đốm linh quang lơ lửng quanh thân (nét mảnh: giữ màu, không thành mực)
+    for (const [dx, k] of [
+      [-7, 0.56],
+      [8, 0.6],
+      [-5, 0.74],
+    ])
+      c.put(cx + dx + Math.round(R() * 2), c.h * k + Math.round(R() * 2), P.accent, 0, 1);
   },
 };
 DANG.khac = DANG.vua;
