@@ -61,6 +61,7 @@ export function veBanDo(mapId, docsDir = DOCS) {
       la_.push(...m.la);
       const o = {
         dang: r["Dáng"],
+        id: r.id,
         w,
         h: Number(r["Cao"]),
         seed: `${r.id}#${i}`,

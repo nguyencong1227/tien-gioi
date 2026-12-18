@@ -10,6 +10,7 @@ import { DEFAULT_DOCS_DIR, listCanhQuanIds } from "../dung-canh-quan.mjs";
 import { DEFAULT_PACKS_DIR } from "../build-packs.mjs";
 import { ANH_CAO_TOI_DA, TILESET_CAO, TO_BAN_DO, TO_DIR, run, toCua } from "./dung-to.mjs";
 import { TO_RONG, veBanDo, xepTo } from "./to-canh-quan.mjs";
+import { KHAC_CAY } from "./ve-cay.mjs";
 
 interface Frame {
   x: number;
@@ -125,6 +126,19 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
       }
     },
   );
+
+  it("mọi cây dáng `khac` (loài riêng của vùng) có HÌNH RIÊNG, không rơi về dáng cây thường; không hình riêng nào mồ côi", () => {
+    const can: string[] = [];
+    for (const id of IDS)
+      for (const r of rowsOf(id)["Cây"]!)
+        if (r["Dáng"] === "khac") can.push(r.id!.split(".").pop()!);
+    expect(can.length).toBeGreaterThanOrEqual(7);
+    const co = Object.keys(KHAC_CAY as Record<string, unknown>);
+    for (const slug of can)
+      expect(co, `cây khac "${slug}" chưa có hình riêng ở KHAC_CAY`).toContain(slug);
+    for (const slug of co)
+      expect(can, `KHAC_CAY.${slug} không còn dòng md nào dùng`).toContain(slug);
+  });
 
   it("tất định: vẽ hai lần ra cùng từng byte; biến thể của một loài cây KHÁC hình nhau", () => {
     const a = toCua("lac_ha");

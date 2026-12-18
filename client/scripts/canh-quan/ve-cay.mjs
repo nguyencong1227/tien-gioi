@@ -336,9 +336,202 @@ const DANG = {
 };
 DANG.khac = DANG.vua;
 
+/** Nhánh chẻ đôi dần (san hô, cành gai): đoạn dày ở gốc, nét mảnh giữ màu ở ngọn. */
+function nhanh(c, R, x, y, ang, len, rad, r, depth) {
+  const x1 = x + Math.cos(ang) * len;
+  const y1 = y - Math.sin(ang) * len;
+  c.limb(x, y, x1, y1, rad, rad * 0.75, r, rad < 1.5 ? 1 + (depth % 2) : 0);
+  if (depth <= 0) return;
+  const s = 0.42 + R() * 0.3;
+  nhanh(c, R, x1, y1, ang + s, len * 0.74, rad * 0.72, r, depth - 1);
+  nhanh(c, R, x1, y1, ang - s * (0.8 + R() * 0.4), len * 0.7, rad * 0.72, r, depth - 1);
+}
+
+/**
+ * Loài RIÊNG của từng vùng (cột `Dáng` = `khac`): nhận theo slug cuối của id trong md. `P.leaf` = màu biến thể; màu phụ tự khai bằng `c.use`.
+ * Loài `khac` chưa có ở đây thì rơi về dáng `vua` (test `to-canh-quan.test.ts` canh: mọi cây `khac` của 13 md phải có hình riêng).
+ */
+export const KHAC_CAY = {
+  /** Đước đầm lầy: rễ chống cong như chân nhện đỡ tán tròn thấp. */
+  duoc_dam_lay(c, R, P) {
+    const cx = c.w / 2;
+    const re = c.use(0x4a3a30);
+    const y1 = c.h - 1;
+    for (const dx of [-12, -8, -4, 0, 4, 8, 12]) {
+      const xm = cx + dx * 0.75;
+      const ym = c.h * 0.62 + Math.abs(dx) * 0.25;
+      c.limb(cx + dx * 0.2, c.h * 0.5, xm, ym, 0.9, 0.7, re, 2);
+      c.limb(xm, ym, cx + dx + (R() - 0.5), y1, 0.7, 0.5, re, dx < 0 ? 1 : 3);
+    }
+    c.limb(cx, c.h * 0.4, cx, c.h * 0.62, 1.6, 1.3, re);
+    c.blob(cx, c.h * 0.3, c.w * 0.4, c.h * 0.24, P.leaf);
+    c.blob(cx - 8, c.h * 0.36, c.w * 0.2, c.h * 0.14, P.leaf);
+    c.blob(cx + 8, c.h * 0.34, c.w * 0.2, c.h * 0.14, P.leaf);
+    leafTexture(c, R, P.leaf, 22);
+  },
+  /** Cây gai sẫm: thân gần như đen, tán rối, gai nhọn chĩa ra. */
+  gai_sam(c, R, P) {
+    const cx = c.w / 2;
+    const than = c.use(0x2a2630);
+    trunk(c, R, cx, Math.round(c.h * 0.55), than, 1.6);
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + R() * 0.4;
+      const ox = cx + Math.cos(a) * 7;
+      const oy = c.h * 0.36 - Math.sin(a) * 5;
+      c.limb(ox, oy, ox + Math.cos(a) * 7, oy - Math.sin(a) * 6, 0.5, 0.2, than, 2);
+    }
+    c.blob(cx, c.h * 0.38, c.w * 0.3, c.h * 0.2, P.leaf);
+    c.blob(cx - 6, c.h * 0.3, c.w * 0.17, c.h * 0.12, P.leaf);
+    c.blob(cx + 6, c.h * 0.42, c.w * 0.18, c.h * 0.12, P.leaf);
+    c.blob(cx + 3, c.h * 0.24, c.w * 0.15, c.h * 0.1, P.leaf);
+    leafTexture(c, R, P.leaf, 26);
+    // gai lộ trong tán
+    for (let i = 0; i < 7; i++) {
+      const x = cx + (R() - 0.5) * 16;
+      const y = c.h * (0.26 + R() * 0.22);
+      c.limb(x, y, x + (R() < 0.5 ? -2 : 2), y - 2, 0.3, 0.2, than, 2);
+    }
+  },
+  /** Bụi kiếm cắm nghiêng: ba bốn thanh kiếm cắm xuống đất, chuôi mục chĩa lên, nghiêng về một phía. */
+  bui_kiem_cam_nghieng(c, R, P) {
+    const cx = c.w / 2;
+    const chuoi = c.use(0x5a4636);
+    const dat = c.use(0x5d6067);
+    const y1 = c.h - 2;
+    const nghieng = R() < 0.5 ? -1 : 1;
+    const ks = [
+      [-7, 0.5, 21],
+      [-1, 0.22, 26],
+      [5, 0.42, 19],
+      [9, 0.7, 14],
+    ];
+    for (const [dx, lean, len] of ks) {
+      const bx = cx + dx;
+      const tx = bx + nghieng * lean * len * 0.5;
+      const ty = y1 - len;
+      // lưỡi: 3 px = sáng | gốc | tối, giữ màu kim loại (không thành mực), mũi cắm trong đất
+      for (let i = 0; i <= len * 2; i++) {
+        const k = i / (len * 2);
+        const x = Math.round(bx + (tx - bx) * k);
+        const y = Math.round(y1 + (ty - y1) * k);
+        c.put(x - 1, y, P.leaf, 0, 1);
+        c.put(x, y, P.leaf, 1, 1);
+        c.put(x + 1, y, P.leaf, 2, 1);
+      }
+      const ux = (tx - bx) / len;
+      const uy = (ty - y1) / len;
+      c.limb(tx - 3, ty - nghieng * lean * 1.2, tx + 3, ty + nghieng * lean * 1.2, 0.8, 0.8, chuoi); // chắn tay
+      c.limb(tx, ty, tx + ux * 4, ty + uy * 4, 0.8, 0.8, chuoi); // chuôi
+      // vết mẻ / gỉ trên lưỡi
+      for (let k = 0.25; k < 0.9; k += 0.2 + R() * 0.15)
+        c.put(bx + (tx - bx) * k, y1 + (ty - y1) * k, P.leaf, 2, 1);
+    }
+    c.blob(cx, y1, 12, 2.6, dat);
+  },
+  /** Táo gai dại: bụi thấp rậm, cành gai chìa ra, quả khô đỏ sẫm. */
+  tao_gai_dai(c, R, P) {
+    const cx = c.w / 2;
+    const canh = c.use(0x4e4034);
+    const qua = c.use(0x8e2f2c);
+    for (const dx of [-11, -6, 0, 6, 11]) {
+      const x1 = cx + dx * 1.15;
+      const y1 = c.h * (0.36 + Math.abs(dx) * 0.016) - R() * 2;
+      c.limb(cx + dx * 0.3, c.h - 2, x1, y1, 0.8, 0.4, canh, 2);
+      c.limb(x1, y1, x1 + Math.sign(dx || 1) * 2, y1 - 3, 0.3, 0.2, canh, 2);
+    }
+    c.blob(cx, c.h * 0.7, c.w * 0.42, c.h * 0.22, P.leaf);
+    c.blob(cx - 8, c.h * 0.84, c.w * 0.2, c.h * 0.14, P.leaf);
+    c.blob(cx + 8, c.h * 0.84, c.w * 0.2, c.h * 0.14, P.leaf);
+    c.blob(cx, c.h * 0.86, c.w * 0.26, c.h * 0.13, P.leaf);
+    c.blob(cx - 7, c.h * 0.58, c.w * 0.2, c.h * 0.15, P.leaf);
+    c.blob(cx + 6, c.h * 0.54, c.w * 0.22, c.h * 0.16, P.leaf);
+    leafTexture(c, R, P.leaf, 24);
+    dots(c, R, P.leaf, qua, 8, 1);
+  },
+  /** Cây khô khom: thân nghiêng gập, cành gãy nhọn như tay xương. */
+  cay_kho_khom(c, R, P) {
+    const cx = c.w / 2;
+    const y1 = c.h - 1;
+    const d = R() < 0.5 ? -1 : 1;
+    const gx = cx + d * 1;
+    const gy = c.h * 0.46;
+    const dx = cx + d * 9;
+    const dy = c.h * 0.16;
+    c.limb(cx - d * 6, y1, gx, gy, 2.4, 1.9, P.leaf);
+    c.limb(gx, gy, dx, dy, 1.9, 1.2, P.leaf);
+    c.limb(cx - d * 9, y1, cx - d * 6, y1 - 3, 0.8, 1, P.leaf);
+    c.limb(cx - d * 3, y1, cx - d * 5, y1 - 3, 0.8, 1, P.leaf);
+    // cành gãy nhọn: ngọn chúc xuống như tay xương
+    c.limb(dx, dy, dx + d * 4, dy + 7, 0.9, 0.3, P.leaf, 2);
+    c.limb(dx, dy, dx - d * 2, dy - 5, 0.8, 0.3, P.leaf, 3);
+    c.limb(gx + d * 3, gy - 6, gx - d * 6, gy - 13, 1, 0.3, P.leaf, 2);
+    c.limb(gx - d * 3, gy - 10, gx - d * 7, gy - 8, 0.5, 0.3, P.leaf, 3);
+    c.limb(gx + d * 5, gy - 9, gx + d * 11, gy - 4, 0.9, 0.3, P.leaf, 3);
+    for (let y = y1 - 4; y > gy; y -= 3)
+      c.put(cx - d * 6 + ((y1 - y) / (y1 - gy)) * d * 7, y, P.leaf, 2);
+  },
+  /** Rặng san hô khô: cụm san hô chết phân nhánh như gạc hươu. */
+  rang_san_ho_kho(c, R, P) {
+    const cx = c.w / 2;
+    const y1 = c.h - 1;
+    const de = c.use(0x7f9080);
+    nhanh(c, R, cx - 6, y1, Math.PI / 2 + 0.35, 9, 2.5, P.leaf, 3);
+    nhanh(c, R, cx + 1, y1, Math.PI / 2 - 0.05, 11, 2.7, P.leaf, 3);
+    nhanh(c, R, cx + 8, y1, Math.PI / 2 - 0.4, 8, 2.4, P.leaf, 2);
+    c.blob(cx, y1 - 1, 13, 2.8, de);
+  },
+  /** Chà là cụt ngọn: thân cọ cao có đốt, ngọn bị vặt, còn vài tàu lá rũ. */
+  cha_la_cut_ngon(c, R, P) {
+    const cx = c.w / 2;
+    const than = c.use(0x8a6a44);
+    const y1 = c.h - 1;
+    const top = Math.round(c.h * 0.24);
+    const cong = R() < 0.5 ? -1 : 1;
+    for (let y = y1; y >= top; y--) {
+      const k = (y1 - y) / (y1 - top);
+      const x = cx + cong * Math.sin(k * 1.6) * 3;
+      const rad = 2.6 - k * 0.9;
+      for (let dx = -Math.ceil(rad); dx <= Math.ceil(rad); dx++) {
+        if (Math.abs(dx) > rad) continue;
+        const dot = (y1 - y) % 4 === 0;
+        c.put(x + dx, y, than, dot ? 2 : dx < -rad * 0.3 ? 0 : dx > rad * 0.3 ? 2 : 1);
+      }
+    }
+    c.limb(cx - 4, y1, cx - 2, y1 - 3, 0.8, 1, than);
+    c.limb(cx + 4, y1, cx + 2, y1 - 3, 0.8, 1, than);
+    const tx = cx + cong * Math.sin(1.6) * 3;
+    // tàu lá rũ: cung ra ngoài rồi rủ xuống, lá chét buông
+    for (const [dx, drop] of [
+      [-12, 13],
+      [-7, 6],
+      [8, 5],
+      [12, 14],
+      [3, -3],
+    ]) {
+      let px = tx;
+      let py = top;
+      const n = 12;
+      for (let i = 1; i <= n; i++) {
+        const k = i / n;
+        const x = tx + dx * k;
+        const y = top - Math.sin(k * Math.PI) * 5 + drop * k * k;
+        c.limb(px, py, x, y, 0.5, 0.4, P.leaf, 2);
+        if (i % 2 === 0 && i > 2) {
+          c.put(x, y + 1, P.leaf, 2, 1);
+          c.put(x, y + 2, P.leaf, 1, 1);
+          if (i > 6) c.put(x, y + 3, P.leaf, 2, 1);
+        }
+        px = x;
+        py = y;
+      }
+    }
+    c.blob(tx, top + 1, 3, 2.4, than);
+  },
+};
+
 /** Vẽ một cây. `leaf` / `trunk` / `accent` là màu gốc (hex); `accent` có thể bỏ. */
-export function veCay({ dang, w = 1, h = 2, leaf, trunk: tr = 0x6b4a34, accent, seed }) {
-  const fn = DANG[dang];
+export function veCay({ dang, id, w = 1, h = 2, leaf, trunk: tr = 0x6b4a34, accent, seed }) {
+  const fn = (dang === "khac" && id ? KHAC_CAY[id.split(".").pop()] : undefined) ?? DANG[dang];
   if (!fn) throw new Error(`veCay: chưa có dáng '${dang}'`);
   const c = new Canvas(32 * w, 16 * h);
   const P = {
