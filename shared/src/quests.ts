@@ -1825,6 +1825,61 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+  // Việc phụ sứ giả Huyền Vũ Môn (Úy Trì Hàn, mục 83 #2036): điểm đến tông môn nguồn ở Hàn Vân Trạm. Sứ giả dạy đồ đệ "tự luyện, sống sót thì về",
+  // nên việc phụ là săn quái biên cương + mang nguyên liệu về trạm — thưởng exp + đan có sẵn, KHÔNG thưởng kinh quyển / trang bị mới (khác việc phụ Hàn Vân gắn sách).
+  // Monster sinh ở Hàn Vân (monsterCap), vật phẩm có thật; exp trên sàn 2 %, dưới trần 4 % tổng thanh Nguyên Anh (kim-dan-world.test.ts).
+  {
+    id: "huyen_vu_tu_luyen_lap_uy",
+    title: "Tự luyện lập uy",
+    giver: "uy_tri_han",
+    desc: "Việc phụ (không bắt buộc): sứ giả Huyền Vũ sai hạ chim nanh thép nơi biên ải, gom lông mang về trạm để chứng năng lực.",
+    steps: [
+      { kind: "kill", monster: "phong_nha", count: 10 },
+      { kind: "collect", itemId: "phong_nha_vu", count: 6 },
+    ],
+    rewards: {
+      exp: 5760,
+      items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }],
+    },
+    minRealm: { realm: 4, tier: 0 },
+    talk: {
+      offer: [
+        "Huyền Vũ Môn dạy đồ đệ tự luyện: ra biên ải, sống sót thì về kể. Muốn ta nhìn năng lực thật? Bắt đầu từ chim nanh thép — phong nha, lông nó sắc như dao.",
+        "Hạ mười con, gom sáu chiếc lông mang về trạm. Ta thưởng đan phòng thân, không nghe lời nói suông.",
+      ],
+      progress: ["Phong Nha nhả đạn nhanh. Di chuyển lờn vờn, đừng đứng một chỗ hứng cả loạt."],
+      complete: [
+        "Lông sắc, đúng tay tu sĩ sống sót. Ngươi qua được bước đầu của biên ải.",
+        "Cầm ba viên Thượng Hồi Huyết Đan, phòng thân lúc lâm trận. Lập uy thêm, ta sẽ cho việc khó hơn.",
+      ],
+    },
+  },
+  {
+    id: "huyen_vu_ve_tram_bang_nguyen",
+    title: "Vệ trạm băng nguyên",
+    giver: "uy_tri_han",
+    desc: "Việc phụ (không bắt buộc): sứ giả Huyền Vũ nhờ dọn Độc Tước vùng sâu bảo vệ trạm, mang nang về làm thuốc.",
+    steps: [
+      { kind: "kill", monster: "doc_tuoc", count: 10 },
+      { kind: "collect", itemId: "doc_tuoc_nang", count: 6 },
+    ],
+    rewards: {
+      exp: 6624,
+      items: [{ itemId: "thuong_hoi_linh_dan", qty: 3 }],
+    },
+    minRealm: { realm: 4, tier: 1 },
+    talk: {
+      offer: [
+        "Độc Tước vùng sâu bắn đạn độc, chỉ kẻ đạt Nguyên Anh trung kỳ mới dọn nổi. Vệ trạm một lượt, ta ghi công.",
+        "Hạ mười con, gom sáu túi nang mang về. Ta thưởng đan hồi linh khí, phòng thân khi lên cao hơn.",
+      ],
+      progress: ["Đạn độc làm máu tụt mãi. Uống đan trước, né ngang khi nó vừa nhả."],
+      complete: [
+        "Nang nguyên vẹn, trạm yên. Đồ đệ Huyền Vũ vừa vào cửa đã xứng danh.",
+        "Ba viên Thượng Hồi Linh Đan, hồi linh khí nhanh hơn. Cầm lấy, biên ải ngoài kia không nể ai.",
+      ],
+    },
+  },
 
   // ---------- Việc phụ Lạc Hà (Luyện Khí, D6 #754): mỗi NPC một việc, một tầng, KHÔNG thuộc chuỗi chính ----------
   // Việc phụ KHÔNG bắt buộc: thưởng cho công sức săn quái thêm. exp nhỏ (đã trên sàn 2 %; trần việc phụ 4 % tổng thanh Luyện Khí, xem kim-dan-world.test.ts),

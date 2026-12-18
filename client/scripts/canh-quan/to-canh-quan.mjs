@@ -105,14 +105,40 @@ export function veBanDo(mapId, docsDir = DOCS) {
   return out;
 }
 
-/** Xếp khung thành tờ rộng `TO_RONG` (xếp kệ: cao trước, khe `KHE` px quanh mỗi khung để lọc / phóng không lem). */
+/** Lưới ô của `tileset_world.png` (đùn mép: margin 1, spacing 2 -> bước 18 px, 22 cột): khung 16 x 16 của tờ nằm ĐÚNG trên lưới này để dùng được làm Ô của lớp `decor` (có GID). */
+export const O_LUOI = 16;
+export const BUOC_LUOI = 18;
+export const COT_LUOI = 22;
+const laO = (e) => e.surf.w === O_LUOI && e.surf.h === O_LUOI;
+
+/**
+ * Xếp khung thành tờ rộng `TO_RONG`. PHẦN LƯỚI ở trên: mọi khung 16 x 16 (thảm, đá thấp) theo thứ tự của md ở `x = 1 + 18 * col`, `y = 1 + 18 * row`, đùn mép 1 px
+ * (bảng khung có thêm `col`, `row`; tờ nối dưới ảnh cao 504 = 28 x 18 nên hàng ô trong ảnh đã nối = 28 + `row`). PHẦN TỰ DO ở dưới: khung lớn hơn xếp kệ
+ * (cao trước, khe `KHE` px quanh mỗi khung để lọc / phóng không lem).
+ */
 export function xepTo(entries) {
-  const order = [...entries].sort(
-    (a, b) => b.surf.h - a.surf.h || b.surf.w - a.surf.w || (a.name < b.name ? -1 : 1),
-  );
   const frames = {};
+  const o = entries.filter(laO);
+  o.forEach((e, i) => {
+    const col = i % COT_LUOI;
+    const row = Math.floor(i / COT_LUOI);
+    frames[e.name] = {
+      x: 1 + BUOC_LUOI * col,
+      y: 1 + BUOC_LUOI * row,
+      w: O_LUOI,
+      h: O_LUOI,
+      ax: e.ax,
+      ay: e.ay,
+      col,
+      row,
+    };
+  });
+  const caoLuoi = Math.ceil(o.length / COT_LUOI) * BUOC_LUOI;
+  const order = entries
+    .filter((e) => !laO(e))
+    .sort((a, b) => b.surf.h - a.surf.h || b.surf.w - a.surf.w || (a.name < b.name ? -1 : 1));
   let x = KHE;
-  let y = KHE;
+  let y = caoLuoi + KHE;
   let rowH = 0;
   for (const e of order) {
     if (x + e.surf.w + KHE > TO_RONG) {
@@ -126,6 +152,18 @@ export function xepTo(entries) {
   }
   const sheet = new Surface(TO_RONG, y + rowH + KHE);
   for (const e of entries) sheet.blit(e.surf, frames[e.name].x, frames[e.name].y);
+  // đùn mép 1 px cho các ô trên lưới (như `extrude` của dung-tileset-world.py): chép hàng / cột biên ra ngoài, kể cả bốn góc
+  for (const e of o) {
+    const f = frames[e.name];
+    for (let dy = -1; dy <= O_LUOI; dy++)
+      for (let dx = -1; dx <= O_LUOI; dx++) {
+        if (dx >= 0 && dx < O_LUOI && dy >= 0 && dy < O_LUOI) continue;
+        const sx = Math.min(O_LUOI - 1, Math.max(0, dx));
+        const sy = Math.min(O_LUOI - 1, Math.max(0, dy));
+        if (e.surf.alpha(sx, sy))
+          sheet.set(f.x + dx, f.y + dy, e.surf.rgb(sx, sy), e.surf.alpha(sx, sy));
+      }
+  }
   // tên khung của từng loại theo thứ tự biến thể
   const kinds = {};
   for (const e of entries) (kinds[e.kind] ??= [])[e.variant] = e.name;
