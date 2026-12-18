@@ -19,6 +19,7 @@ import {
   NPC_BY_ID,
   QUEST_BY_ID,
   QUESTS,
+  TRAVEL_COMBAT_LOCK_MS,
   type QuestDef,
   type SkillDef,
   type SkillSlot,
@@ -57,6 +58,7 @@ import {
   stallLevel,
   recentDamageRatio,
   summarizeDeath,
+  travelRetryDelayMs,
   walkSingleQuest,
   type BotKitSlot,
   type DeathSample,
@@ -631,6 +633,19 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(isFleeThreat("tho")).toBe(false);
     expect(isFleeThreat("khong_co_loai_nay")).toBe(false);
     expect(isFleeThreat("constructor")).toBe(false); // khoá thừa kế từ Object không phải loài quái
+  });
+
+  it("travelRetryDelayMs: chờ hết khóa giao chiến khi 'Đang giao chiến'; chờ ngắn khi 'Phải đứng gần cổng'; KHÔNG retry lý do khác", () => {
+    // "Đang giao chiến": server khóa qua cổng TRAVEL_COMBAT_LOCK_MS kể từ lần bị đánh cuối (systems/travel.ts)
+    // -> bot phải chờ hết khóa (+ margin) rồi mới gửi lại, KHÔNG retry ngay (flake #2031 dòng 1522).
+    expect(travelRetryDelayMs("Đang giao chiến, chưa qua cổng được.")).toBe(
+      TRAVEL_COMBAT_LOCK_MS + 500,
+    );
+    // "Phải đứng gần cổng": chỉ cần chờ ngắn để vị trí hội tụ rồi gửi lại.
+    expect(travelRetryDelayMs("Phải đứng gần cổng mới đi qua được.")).toBe(200);
+    // Lý do khác / không có toast: 0 -> KHÔNG retry (đừng vòng lặp vô ích).
+    expect(travelRetryDelayMs("Cổng vừa mở, chờ một lát.")).toBe(0);
+    expect(travelRetryDelayMs("")).toBe(0);
   });
 
   it("fleeAngle: không có quái thì null; một con phía đông thì chạy về phía tây", () => {

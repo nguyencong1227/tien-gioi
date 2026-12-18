@@ -42,6 +42,7 @@ import {
   QUEST_PREV,
   REALMS,
   SKILL_MSG,
+  TRAVEL_COMBAT_LOCK_MS,
   emptyEquipment,
   getMap,
   roomNameOf,
@@ -264,6 +265,20 @@ export const botFleeStats = { entered: 0, frames: 0, castsWhileFleeing: 0, recov
 /** Quái có đáng để bỏ chạy không: chỉ loài biết gây hấn (`aggro > 0`); quái hiền (thỏ...) hoặc loài lạ thì không. */
 export function isFleeThreat(kind: string): boolean {
   return (MONSTER_BY_ID[kind]?.aggro ?? 0) > 0;
+}
+
+/**
+ * Bao lâu (ms) chờ trước khi gửi lại `travel` sau khi bị server từ chối (toast), tùy lý do — để bot KHÔNG bỏ cuộc
+ * sau 8 s mà chờ ĐÚNG thời gian cần thiết (#2031, flake dòng 1522):
+ * - "Đang giao chiến": server khóa qua cổng `TRAVEL_COMBAT_LOCK_MS` kể từ lần bị đánh cuối (`planTravel`, systems/travel.ts);
+ *   chờ hết khóa (+ margin trừ trễ tick dưới tải) rồi gửi lại.
+ * - "Phải đứng gần cổng": server tick chậm dưới tải có thể chưa hội tụ vị trí khi gửi → chờ ngắn rồi gửi lại.
+ * - Lý do khác / không có toast: 0 (KHÔNG retry — đừng vòng lặp vô ích).
+ */
+export function travelRetryDelayMs(toast: string): number {
+  if (toast.includes("giao chiến")) return TRAVEL_COMBAT_LOCK_MS + 500;
+  if (toast.includes("Phải đứng gần cổng")) return 200;
+  return 0;
 }
 
 /**
@@ -1611,8 +1626,11 @@ export async function walkSingleQuest(
           });
 
           // `moveTo` đã đưa bot vào tầm cổng, nhưng dưới tải nặng server tick chậm có thể chưa hội tụ vị
-          // trí khi gửi travel -> bị từ chối "phải đứng gần cổng". Bot ĐÃ ở cổng nên đợi một lát rồi gửi
-          // lại (không lo hồi chiêu: planTravel chỉ ghi travelAt khi đi qua THÀNH CÔNG, từ chối thì không).
+          // trí khi gửi travel -> bị từ chối "phải đứng gần cổng". HOẶC bot vừa bị đánh (giao chiến) -> server
+          // khóa qua cổng TRAVEL_COMBAT_LOCK_MS kể từ lần bị đánh cuối (systems/travel.ts). Bot ĐÃ ở cổng nên
+          // CHỜ ĐÚNG thời gian cần thiết (travelRetryDelayMs) rồi gửi lại, KHÔNG ngồi tới deadline — ca cũ chỉ
+          // xử lý "phải đứng gần cổng", bỏ qua "đang giao chiến" -> hết 8 s throw (flake #2031, dòng 1522).
+          // planTravel chỉ ghi travelAt khi đi qua THÀNH CÔNG, từ chối thì không -> không lo hồi chiêu.
           const sendTravel = () => {
             lastToast = "";
             room!.send("travel", { portalId: portal.id });
@@ -1620,10 +1638,11 @@ export async function walkSingleQuest(
           sendTravel();
 
           const travelWait = Date.now();
-          while (!nextMapReceived && Date.now() - travelWait < 8000) {
+          while (!nextMapReceived && Date.now() - travelWait < 12000) {
             checkAbort();
-            if (lastToast.includes("Phải đứng gần cổng") && Date.now() - travelWait > 250) {
-              await new Promise((res) => setTimeout(res, 200));
+            const retryMs = travelRetryDelayMs(lastToast);
+            if (retryMs > 0 && Date.now() - travelWait > 250) {
+              await new Promise((res) => setTimeout(res, retryMs));
               sendTravel();
             }
             await new Promise((res) => setTimeout(res, 60));
