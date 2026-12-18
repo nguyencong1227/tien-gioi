@@ -2,7 +2,7 @@
 
 > Giai đoạn 1 của issue **#2038** [83-D] (mục 83, hướng 2): **chỉ tài liệu**, chưa có dòng dữ liệu `shared/` nào. Khớp khuôn của `docs/QUAI_HOA_THAN_DE_XUAT.md` (chương 5-6, #1466) và `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` (chương 7-8, #1663): đọc cả hai trước. Giai đoạn 2 (dữ liệu) làm theo lát ở mục 7, **một bản đồ mỗi PR**. Khung bản đồ: `docs/COT_TRUYEN.md` mục 11 (PR #2044 — mục này CHƯA có trên `main` khi viết bản 1, tham chiếu theo yêu cầu issue).
 > Nguồn: chỉ bản sao `~/TT/van-kiep-tu-tien-clone` (`site/assets/content-ClG6Ha-i.json`, bản tiếng Việt, KHÔNG `content-zh-*`, không `ten_han`): `/content/enemies/yeu_thu/*.yaml` (lọc `toc: "ho"` / `"xa"`), `/content/world/toc_yeu.yaml` (`toc.ho`, `toc.xa`). **CHƯA nhập dữ liệu** nên CHƯA thêm dòng `docs/NGUON_NOI_DUNG.md` mục 3 (làm lúc giai đoạn 2).
-> **Trạng thái: bản 3.** Mọi SỐ là điểm khởi đầu neo vào quái cùng bậc đã có (mục 2 / mục 9.1); id là DỰ KIẾN. **Bản 2 (17/12): cập nhật mục 6 / mục 1 / câu hỏi 1 theo #2046 đã merge** — quái mượn hình giờ dùng trường dữ liệu `MonsterKind.art = { like, tint? }` (first-class, `monster-art.ts` + `monsterArtViolations`), KHÔNG còn dựng khung tay trong `gen-assets.mjs`; D phụ trách phần này (là dữ liệu, không phải đồ hoạ). **Bản 3 (19/12): thêm mục 9 U Hùng Lĩnh** (Hùng tộc, **Nguyên Anh** — bản đồ yêu tộc thứ ba #2247 đã merge nhưng trống; A giao D làm tài liệu) — SỐ neo năm vai quái Nguyên Anh thật (`han_lang`/`phong_nha`/`cot_tuong`/`doc_tuoc`/`thien_han_vuong` ở `game.ts`), KHÔNG neo Hắc Hổ / Xích Mãng như mục 3-4; nguồn 9 loài từ `docs/SO_LORE_YEU_TOC.md` mục 3.
+> **Trạng thái: bản 3.** Mọi SỐ là điểm khởi đầu neo vào quái cùng bậc đã có (mục 2 / mục 9.1); id là DỰ KIẾN. **Bản 2 (17/12): cập nhật mục 6 / mục 1 / câu hỏi 1 theo #2046 đã merge** — quái mượn hình giờ dùng trường dữ liệu `MonsterKind.art = { like, tint? }` (first-class, `monster-art.ts` + `monsterArtViolations`), KHÔNG còn dựng khung tay trong `gen-assets.mjs`; D phụ trách phần này (là dữ liệu, không phải đồ hoạ). **Bản 3 (19/12): thêm mục 9 U Hùng Lĩnh** (Hùng tộc, **Nguyên Anh** — bản đồ yêu tộc thứ ba #2247 đã merge nhưng trống; A giao D làm tài liệu) — SỐ neo năm vai quái Nguyên Anh thật (`han_lang`/`phong_nha`/`cot_tuong`/`doc_tuoc`/`thien_han_vuong` ở `game.ts`), KHÔNG neo Hắc Hổ / Xích Mãng như mục 3-4; nguồn 8 loài từ `docs/SO_LORE_YEU_TOC.md` mục 3 (6 thường + 1 tinh anh + 1 trùm).
 
 ## 1. Quy ước bậc (khác chương 5-8: hai bản đồ ở bậc THẤP hơn)
 
@@ -116,7 +116,7 @@ Cơ chế (first-class, `shared/src/game.ts` `MonsterKind.art` + `shared/src/mon
 
 ## 9. U Hùng Lĩnh (bản đồ `u_hung_linh`; yêu tộc Gấu/Hùng; Nguyên Anh; quái thường + tinh anh + trùm sinh sẵn < ~70, <= 1 trùm)
 
-Bản đồ yêu tộc thứ ba (issue **#2247**, PR đã merge nhưng **TRỐNG** — A5-3). KHÁC mục 3-4 (bậc thấp Trúc Cơ/Kim Đan): **U Hùng Lĩnh nguyên bản bậc Nguyên Anh (r=4)** theo `COT_TRUYEN.md` mục 11.3, nên SỐ neo vào năm vai quái Nguyên Anh ĐÃ CÓ (`game.ts`: Hàn Lang / Phong Nha / Cốt Tượng / Độc Tước / Thiên Hàn Vương), KHÔNG neo Hắc Hổ / Xích Mãng. Nguồn: `/content/enemies/yeu_thu/*.yaml` lọc `toc: "hung"` + `/content/world/toc_yeu.yaml` `toc.hung` (sổ lore G `docs/SO_LORE_YEU_TOC.md` mục 3 — 9 loài đã ghi đủ). Hệ nguồn (tho): đông; đặt `MonsterKind.element` = `tho` (đất, chủ) hoặc `bang` (băng, vài loài) để chiêu người chơi khắc / bị khắc, nhớ đo lại `huntFight`. **CHƯA nhập dữ liệu** nên CHƯA thêm dòng `NGUON_NOI_DUNG.md` mục 3 (làm giai đoạn 2).
+Bản đồ yêu tộc thứ ba (issue **#2247**, PR đã merge nhưng **TRỐNG** — A5-3). KHÁC mục 3-4 (bậc thấp Trúc Cơ/Kim Đan): **U Hùng Lĩnh nguyên bản bậc Nguyên Anh (r=4)** theo `COT_TRUYEN.md` mục 11.3, nên SỐ neo vào năm vai quái Nguyên Anh ĐÃ CÓ (`game.ts`: Hàn Lang / Phong Nha / Cốt Tượng / Độc Tước / Thiên Hàn Vương), KHÔNG neo Hắc Hổ / Xích Mãng. Nguồn: `/content/enemies/yeu_thu/*.yaml` lọc `toc: "hung"` + `/content/world/toc_yeu.yaml` `toc.hung` (sổ lore G `docs/SO_LORE_YEU_TOC.md` mục 3 — 8 loài đã ghi đủ: 6 thường + 1 tinh anh `hung_u_lanh` + 1 trùm `u_hung_vuong`). Hệ nguồn (tho): đông; đặt `MonsterKind.element` = `tho` (đất, chủ) hoặc `bang` (băng, vài loài) để chiêu người chơi khắc / bị khắc, nhớ đo lại `huntFight`. **CHƯA nhập dữ liệu** nên CHƯA thêm dòng `NGUON_NOI_DUNG.md` mục 3 (làm giai đoạn 2).
 
 ### 9.1. Neo số — năm vai mẫu Nguyên Anh thật (`shared/src/game.ts`)
 
@@ -160,7 +160,7 @@ Khóa nguồn `/content/world/toc_yeu.yaml` `toc.hung.roi` (rơi cấp tộc) + 
 
 | id dự kiến | Tên | Nguồn | Rơi từ (đề xuất) | Dùng ở |
 | --- | --- | --- | --- | --- |
-| `hung_bi_tg` | Da Gấu Lâm Hải | `item.hung_bi` (phẩm 0-2) | Hùng Ấu, Hắc Hùng (cao) | bào / nhiệm vụ |
+| `hung_bi_tg` | Tuyết Hùng Bì | `item.hung_bi` (phẩm 0-2) | Hùng Ấu, Hắc Hùng (cao) | bào / nhiệm vụ |
 | `hung_dam_tg` | Hùng Đảm | `item.hung_dam` (phẩm 2-3) | Thiết Bì Hùng, Bàn Sơn Hùng | bào, phù |
 | `hung_chuong_tg` | Hùng Chưởng | `item.hung_chuong` (phẩm 3-4) | Kim Bối Hùng, Thái Nhạc Hùng | phù |
 | `thai_nhac_dam_tg` | Thái Nhạc Hùng Đởm | `item.thai_nhac_hung_dam` (phẩm 4-5) | Thái Nhạc Hùng | phù cao |
