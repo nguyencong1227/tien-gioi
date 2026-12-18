@@ -430,6 +430,24 @@
       "bytes": 157458
     },
     {
+      "id": "map:liet_ho_hoang",
+      "kind": "map",
+      "mapId": "liet_ho_hoang",
+      "files": [
+        {
+          "path": "map-liet_ho_hoang/tileset_world.png",
+          "bytes": 19712,
+          "sha256": "a3abc26f13f16e823f18a79500f738fc515d429f915e13275aa376f16cbd5ba7"
+        },
+        {
+          "path": "map-liet_ho_hoang/visual.json",
+          "bytes": 129276,
+          "sha256": "db77c3185c69ec04f6c8970d6a6eae3b7bc0d3c2a93ff27a9d4e57d4340cd95d"
+        }
+      ],
+      "bytes": 148988
+    },
+    {
       "id": "map:ma_xa_hoang",
       "kind": "map",
       "mapId": "ma_xa_hoang",

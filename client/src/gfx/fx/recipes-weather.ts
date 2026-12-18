@@ -262,4 +262,22 @@ export const WEATHER_RECIPES: readonly FxRecipe[] = [
       zone: { w: 1200, h: 700 },
     },
   },
+  {
+    // Lá cỏ sắc bay ngang nhanh trên rừng cỏ của Hổ tộc (Liệt Hổ Hoang, mục 83 đợt 4 / A5-4: công thức TẠM do A đặt, B chỉnh khi có ảnh thật): mảnh lá nhỏ vàng cam, nhanh, chếch lên phía tây; không cộng sáng; cùng chi phí với các loại khác (<= 3,2 s)
+    id: "weather-razor",
+    priority: 0,
+    particles: {
+      frames: ["dot"],
+      count: WEATHER_COUNT,
+      lifespan: { min: 1800, max: 3200 },
+      speed: { min: 40, max: 90 },
+      angle: { min: 170, max: 200 },
+      scale: { start: 0.3, end: 0.18 },
+      alpha: { start: 0.8, end: 0 },
+      tint: 0xd9b060,
+      blend: "normal",
+      gravityY: 4,
+      zone: { w: 1200, h: 700 },
+    },
+  },
 ];

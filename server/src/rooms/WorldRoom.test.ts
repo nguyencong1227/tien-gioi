@@ -56,6 +56,7 @@ import {
   HO_LAM_HAI_ID,
   MA_XA_HOANG_ID,
   U_HUNG_LINH_ID,
+  LIET_HO_HOANG_ID,
   LANG_HOANG_ID,
   UY_VAN_ID,
   JOIN_WRONG_MAP,
@@ -2884,6 +2885,72 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
     expect(Math.hypot(c.me().x - hvTay.spawn.x, c.me().y - hvTay.spawn.y)).toBeLessThan(2);
     expect(hanVan.inSafe(c.me().x, c.me().y)).toBe(true);
     expect(fileOf(name).mapId).toBe(HAN_VAN_ID);
+    expect(c.me().exp).toBe(120);
+  }, 60000);
+
+  it("mục 83 A5-4: cổng phụ Lang Hoang -> Liệt Hổ Hoang (bản đồ yêu tộc MỞ NHƯNG TRỐNG): đúng chỗ xuất hiện, phòng KHÔNG sinh quái nào, giữ tu vi / đồ, quay về đúng cổng phụ", async () => {
+    const name = "Ho Hoang Khach";
+    const langHoang = getMap(LANG_HOANG_ID)!;
+    const lietHo = getMap(LIET_HO_HOANG_ID)!;
+    const lhDong = langHoang.portal("lang_hoang_dong")!; // -> liet_ho_hoang_nam
+    const lhNam = lietHo.portal("liet_ho_hoang_nam")!; // -> lang_hoang_dong
+
+    // nhân vật mới chỉ tạo ở Lạc Hà: tạo xong đặt thẳng vào Lang Hoang, cạnh cổng phụ
+    const a0 = await join(name);
+    await a0.room.leave(true);
+    rooms.splice(rooms.indexOf(a0.room), 1);
+    await sleep(200);
+    const saved = readdirSync(dataDir)
+      .filter((x) => x.endsWith(".json"))
+      .map((x) => path.join(dataDir, x))
+      .find((x) => JSON.parse(readFileSync(x, "utf8")).name === name)!;
+    writeFileSync(
+      saved,
+      JSON.stringify({
+        ...JSON.parse(readFileSync(saved, "utf8")),
+        mapId: LANG_HOANG_ID,
+        x: lhDong.spawn.x,
+        y: lhDong.spawn.y,
+        exp: 120,
+      }),
+    );
+    const a = await join(name, secretOf(name), LANG_HOANG_ID);
+    expect(serverRoom(a.room).mapId).toBe(LANG_HOANG_ID);
+    a.room.send("chat", { text: "/give han_lang_mao 3" });
+    await waitFor(() => a.invs.find((m) => m.gained));
+    const gotA = listenTravel(a.room);
+
+    // Lang Hoang -> Liệt Hổ Hoang (cổng phụ phía đông)
+    standAt(a.room, lhDong);
+    a.room.send("travel", { portalId: lhDong.id });
+    await waitFor(() => gotA.length === 1);
+    expect(gotA[0]).toEqual({ mapId: LIET_HO_HOANG_ID });
+    await waitFor(() => !a.room.connection.isOpen);
+
+    const b = await join(name, secretOf(name), LIET_HO_HOANG_ID);
+    expect(serverRoom(b.room).mapId).toBe(LIET_HO_HOANG_ID);
+    expect(Math.hypot(b.me().x - lhNam.spawn.x, b.me().y - lhNam.spawn.y)).toBeLessThan(2);
+    expect(lietHo.inSafe(b.me().x, b.me().y)).toBe(true);
+    expect(b.me().exp).toBe(120);
+    expect(
+      (await waitFor(() => b.invs[0])).slots.find((s) => s?.itemId === "han_lang_mao")?.qty,
+    ).toBe(3);
+    expect(fileOf(name).mapId).toBe(LIET_HO_HOANG_ID);
+    // MỞ NHƯNG TRỐNG: `monsterCap {}` nên không sinh con nào (không rơi về quái mặc định của Lạc Hà)
+    expect(serverState(b.room).monsters.size).toBe(0);
+
+    // quay về: Liệt Hổ Hoang -> Lang Hoang, đúng chỗ xuất hiện của cổng phụ
+    const gotB = listenTravel(b.room);
+    await sleep(TRAVEL_COOLDOWN_MS + 200);
+    standAt(b.room, lhNam);
+    b.room.send("travel", { portalId: lhNam.id });
+    await waitFor(() => gotB.length === 1);
+    expect(gotB[0]).toEqual({ mapId: LANG_HOANG_ID });
+    await waitFor(() => !b.room.connection.isOpen);
+    const c = await join(name, secretOf(name), LANG_HOANG_ID);
+    expect(Math.hypot(c.me().x - lhDong.spawn.x, c.me().y - lhDong.spawn.y)).toBeLessThan(2);
+    expect(langHoang.inSafe(c.me().x, c.me().y)).toBe(true);
+    expect(fileOf(name).mapId).toBe(LANG_HOANG_ID);
     expect(c.me().exp).toBe(120);
   }, 60000);
 });

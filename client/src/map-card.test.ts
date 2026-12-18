@@ -96,6 +96,8 @@ describe("MAP_CARDS phủ MỌI bản đồ có kiểu riêng (bản đồ mới
       "bản đồ yêu tộc thứ hai (mục 83 đợt 4, A5-2): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
     u_hung_linh:
       "bản đồ yêu tộc thứ ba (mục 83 đợt 4, A5-3): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+    liet_ho_hoang:
+      "bản đồ yêu tộc thứ tư (mục 83 đợt 4, A5-4): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
   };
 
   it("mỗi mapId trong MAP_STYLES có dòng ở MAP_CARDS (trừ danh sách miễn)", () => {
