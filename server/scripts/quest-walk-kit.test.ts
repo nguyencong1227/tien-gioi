@@ -280,6 +280,25 @@ describe("quest-walk: dòng nối bộ chiêu vào vòng đánh (máy chủ th�
       },
     });
     const client = new Client(`ws://127.0.0.1:${port}`);
+    // GHIM KHÍ HUYẾT: bot Luyện Khí (HP thấp) săn thỏ giữa Lạc Hà THẬT, quái ngẫu nhiên gây hấn (lang/da_lang) đánh bot;
+    // máy tải bot rút/hồi chậm → bot CHẾT THẬT (bot_died) giữa lúc săn, trước khi bấm chiêu xong → ca đỏ `error.toBeUndefined()`
+    // oan (flake #2031, A 16/12; chạy riêng xanh, đỏ dưới full-suite tải). Ghim HP bot ĐẦY mỗi nhịp (cùng mẫu ca swarm/quan sát)
+    // để quái ngẫu nhiên KHÔNG hạ bot chết; bot vẫn săn thỏ + bấm chiêu (casts>0) + hoàn thành nhiệm vụ — răng test KHÔNG đổi.
+    let roomId = "";
+    let sessionId = "";
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      roomId = rm.roomId;
+      sessionId = rm.sessionId;
+      return rm;
+    };
+    const hpTimer = setInterval(() => {
+      if (!sessionId) return;
+      const room: any = matchMaker.getLocalRoomById(roomId);
+      const p = room?.world?.state?.players.get(sessionId);
+      if (p) p.hp = p.maxHp; // ghim HP đầy: quái ngẫu nhiên quanh trấn KHÔNG được hạ bot chết giữa lúc săn
+    }, 50);
     // Cùng nhiệm vụ thật `tru_tho` (máy chủ chỉ nhận id thật) nhưng bot nạp ở Luyện Khí để có ô chiêu mở (Phàm Nhân: mọi ô còn khoá)
     const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
     botKitStats.casts = 0;
@@ -290,6 +309,7 @@ describe("quest-walk: dòng nối bộ chiêu vào vòng đánh (máy chủ th�
     try {
       result = await walkSingleQuest(client, q, { silent: true, timeoutSec: 90 });
     } finally {
+      clearInterval(hpTimer);
       await server.gracefullyShutdown(false);
       rmSync(tempDir, { recursive: true, force: true });
     }
