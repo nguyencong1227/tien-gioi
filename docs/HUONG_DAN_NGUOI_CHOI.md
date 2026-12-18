@@ -91,7 +91,7 @@ Bạn điều khiển nhân vật bằng bàn phím. Mặc định:
 
 Khi nói chuyện với NPC, bấm **1 – 9** để chọn dòng trả lời. Mọi phím đều đổi được ở màn **Cài đặt và phím tắt (E)**; chỉ có **Esc** là cố định.
 
-**Cảnh bản đồ kiểu mới:** mười ba bản đồ được vẽ lại bằng hình pixel art (đất, cỏ, cây, nước, đường). Hình mới bật sẵn; nếu máy yếu hoặc thấy giật, tắt ô **"Cảnh bản đồ kiểu mới"** ở Cài đặt (E), cảnh đổi về kiểu cũ ngay, không cần tải lại. Chỉ là hình ảnh: đường đi, va chạm, vùng quái và cổng không đổi.
+**Cảnh bản đồ kiểu mới:** mười lăm bản đồ được vẽ lại bằng hình pixel art (đất, cỏ, cây, nước, đường). Hình mới bật sẵn; nếu máy yếu hoặc thấy giật, tắt ô **"Cảnh bản đồ kiểu mới"** ở Cài đặt (E), cảnh đổi về kiểu cũ ngay, không cần tải lại. Chỉ là hình ảnh: đường đi, va chạm, vùng quái và cổng không đổi.
 
 > **Mẹo:** Tay trái giữ **WASD** di chuyển, tay phải dùng cụm **J K L U I O** để đánh và ra chiêu — đừng bỏ tay khỏi vị trí này khi giao chiến.
 
@@ -605,6 +605,8 @@ Chi tiết thiết kế: [docs/THIET_KE_LUA_CHON_CUOI.md](THIET_KE_LUA_CHON_CUOI
 | Hồ Lâm Hải | 128 × 112 | Mị Ảnh Trạm (nam), rừng của Hồ tộc, nhánh phụ phía đông Hắc Phong Cốc, quái và hai trùm Hồ tộc (Trúc Cơ → Kim Đan), chưa có NPC |
 | Ma Xà Hoang | 128 × 112 | Hương Hỏa Trạm (nam), bãi hoang của Xà tộc, nhánh phụ phía tây Âm Sương Trạch. Đang xây dựng |
 | U Hùng Lĩnh | 128 × 112 | Thệ Ấn Trạm (nam), sơn mạch tuyết của Hùng tộc, nhánh phụ phía tây Hàn Vân Lĩnh. Đang xây dựng |
+| Liệt Hổ Hoang | 128 × 112 | Tranh Cường Trạm (nam), rừng cỏ sắc của Hổ tộc, nhánh phụ phía đông Lang Hoang. Đang xây dựng |
+| Linh Viên Sơn | 128 × 112 | Thính Kinh Trạm (nam), sơn mạch chùa của Viên tộc, nhánh phụ phía đông Uy Vân Kinh. Đang xây dựng |
 | Linh Hư Bí Cảnh | 64 × 64 | Bí cảnh (vào qua Thủ môn) |
 
 Khu an toàn là trong trấn hoặc trong bán kính quanh cổng. Càng ra xa trấn, yêu thú càng mạnh và càng nguy hiểm.
@@ -624,6 +626,8 @@ Các bản đồ ngoài hoang được kết nối liên tục thành một chu�
 10. **Hắc Phong Cốc** (Vọng Hồ Quan) ↔ **Hồ Lâm Hải** (Hồi Cốc Quan): nhánh phụ ở rìa đông Hắc Phong Cốc, ngoài mạch chính
 11. **Âm Sương Trạch** (Vọng Xà Quan) ↔ **Ma Xà Hoang** (Hồi Hoang Quan): nhánh phụ ở rìa tây Âm Sương Trạch, ngoài mạch chính
 12. **Hàn Vân Lĩnh** (Vọng Hùng Quan) ↔ **U Hùng Lĩnh** (Hồi Lĩnh Quan): nhánh phụ ở rìa tây Hàn Vân Lĩnh, ngoài mạch chính
+13. **Lang Hoang** (Vọng Liệt Quan) ↔ **Liệt Hổ Hoang** (Hồi Đao Quan): nhánh phụ ở rìa đông Lang Hoang, ngoài mạch chính
+14. **Uy Vân Kinh** (Vọng Viên Quan) ↔ **Linh Viên Sơn** (Hồi Vân Quan): nhánh phụ ở rìa đông Uy Vân Kinh, ngoài mạch chính
 
 > **Lưu ý:** **Lang Hoang** đã có quái Hóa Thần (sáu loài sói và hai trùm), thợ rèn và NPC nhiệm vụ ở Tuyết Đao Quan. **Uy Vân Kinh** đã có sáu loài quái Hóa Thần, hai trùm, năm NPC ở trạm, thợ rèn Mặc Lão Thiết (rèn hài Huyết Ảnh Ngoa và ngọc bội Huyết Tinh Bội từ Huyết Ảnh Tinh của Huyết Ảnh / Huyết Mị và Tủy Phi Cương của Cương Thi / Huyết Sát Chân Truyền) và chuỗi nhiệm vụ chính chương 6 (đi tiếp từ Tuyết Đao Quan). Lang Hoang và Uy Vân Kinh nguy hiểm cho người dưới Hóa Thần: loài ở đây mạnh hơn mọi loài Hàn Vân, đừng vào sâu khi chưa đủ cảnh giới và đồ. **Triều Khư** (chương 7, Luyện Hư) có sáu loài quái Giao tộc / hồn nước, ba trùm Giao (Trầm Uyên Lão Giao, Long Huyết Giao Vương, Giao Hoàng), thợ rèn Hải Lão Thiết ở Bến Vong Xuyên và bốn chiêu Luyện Hư rơi từ quái; **U Hồn Điện** (chương 8, Hợp Thể) có sáu loài quái Hạt tộc, hai trùm Hạt (Tử Sa Hạt Vương, Hạt Hoàng Thủ Lăng), thợ rèn Sa Lão Thiết ở Vọng Quan và ba chiêu Hợp Thể rơi từ quái. Chuỗi nhiệm vụ chính của hai chương này nối tiếp chương 6 (Lão Đò chở người từ Bến Vong Xuyên sang Vọng Quan); cả hai bản đồ rất nguy hiểm cho người dưới Luyện Hư / Hợp Thể, đừng vào sâu khi chưa đủ cảnh giới và đồ. **Kiếm Trạch** (chương 9, Đại Thừa) có sáu loài quái (khôi lỗi, âm binh, kiếm linh), bốn trùm (Cổ Chiến Khôi Tướng, Đoạn Thiên Chiến Hồn, Vạn Kiếm Oán Hồn, Ngũ Tổ Tàn Trận) thợ rèn Đoạn Lão Thiết cùng bốn NPC nhiệm vụ ở Tiểu Phong Quan (quan thủ Chu Kiếm, kiếm nô Mạc Quy, sa di Vô Ngôn, đội trưởng Hạ Tòng), chuỗi nhiệm vụ chính chương 9 (nhận từ Quan úy Phương Hộ ở Vọng Quan khi đạt Đại Thừa) và ba việc phụ; rất nguy hiểm cho người dưới Đại Thừa, đừng vào sâu khi chưa đủ cảnh giới và đồ. **Thiên Môn Hạ** (chương 10, Độ Kiếp) có sáu loài quái (tàn ảnh Âm Binh / Giao / Lang / Hạt, Hào Quang Linh, Xích Ảnh Thủ), ba trùm (Tàn Bằng Lão Tổ, Hổ Hoàng Tàn Hồn, Tàn hồn Yêu Hoàng) và thợ rèn Băng Lão Thiết ở Bến Cuối (rèn bộ đồ Độ Kiếp từ vật rơi của tàn ảnh, xích phong ấn, hào quang và hai trùm cũ); cùng bốn NPC nhiệm vụ ở Bến Cuối (Lão Đò, nữ tu Ninh Tam Sinh, Phong chủ của Tầm Thiên Hội, Người đếm năm), chuỗi nhiệm vụ chính chương 10 (nhận từ Quan thủ Chu Kiếm ở Tiểu Phong Quan khi đạt Độ Kiếp) và ba việc phụ. Rất nguy hiểm cho người dưới Độ Kiếp, đừng vào sâu khi chưa đủ cảnh giới và đồ. **Hồ Lâm Hải** (bản đồ của Hồ tộc, nhánh phụ ở rìa đông Hắc Phong Cốc) đã có sáu loài quái Trúc Cơ / Kim Đan và hai trùm Hồ (Ngọc Diện Hồ Cơ, Vạn Tướng Hồ Vương) nhưng CHƯA có NPC nhiệm vụ; đi vào sâu thì nguy hiểm cho người dưới Kim Đan. **Ma Xà Hoang** (bản đồ của Xà tộc, nhánh phụ ở rìa tây Âm Sương Trạch) đã mở cổng nhưng chưa có quái vật và NPC nhiệm vụ: đang xây dựng.
 

@@ -14,6 +14,10 @@ import { KHAC_CANH } from "./ve-canh.mjs";
 import { KHAC_CAY } from "./ve-cay.mjs";
 import { KHAC_THAM } from "./ve-tham.mjs";
 
+interface Cell {
+  col: number;
+  row: number;
+}
 interface Frame {
   x: number;
   y: number;
@@ -165,7 +169,11 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
   it.each(IDS)(
     "%s: MỌI khung 16 x 16 nằm trên lưới ô tileset (x = 1 + 18 col, y = 1 + 18 row, 22 cột, không trùng ô), đùn mép 1 px đúng; khung lớn hơn không có col / row",
     (id) => {
-      const es = veBanDo(id) as { name: string; surf: { w: number; h: number } }[];
+      const es = veBanDo(id) as {
+        name: string;
+        canh: boolean;
+        surf: { w: number; h: number };
+      }[];
       const { sheet, frames } = xepTo(es) as {
         sheet: {
           w: number;
@@ -173,7 +181,7 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
           alpha(x: number, y: number): number;
           rgb(x: number, y: number): number;
         };
-        frames: Record<string, Frame & { col?: number; row?: number }>;
+        frames: Record<string, Frame & { col?: number; row?: number; cells?: Cell[] }>;
       };
       // 504 (ảnh gốc) là bội của bước lưới: hàng ô trong ảnh đã nối = 28 + row
       expect(TILESET_CAO % BUOC_LUOI).toBe(0);
@@ -208,6 +216,45 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
           }
       }
       expect(n).toBeGreaterThanOrEqual(10);
+      // BẢN CẮT theo ô (yêu cầu của B ở #2253): CẢNH lớn hơn một ô mà vừa khít số nguyên ô (đá tảng 2x2 = 32 x 32...) có `cells`, mỗi ô một chỗ RIÊNG trên lưới,
+      // điểm ảnh của ô thứ i == phần (i % nx, floor(i / nx)) của khung liền, đùn mép riêng từng ô; khung khác KHÔNG có `cells`.
+      let nCat = 0;
+      for (const e of es) {
+        const f = frames[e.name]!;
+        const nhieuO =
+          e.canh &&
+          !(e.surf.w === O_LUOI && e.surf.h === O_LUOI) &&
+          e.surf.w % O_LUOI === 0 &&
+          e.surf.h % O_LUOI === 0;
+        if (!nhieuO) {
+          expect(f.cells, `${e.name}: không phải cảnh nhiều ô`).toBeUndefined();
+          continue;
+        }
+        nCat++;
+        const nx = f.w / O_LUOI;
+        expect(f.cells, `${e.name}: thiếu cells`).toHaveLength(nx * (f.h / O_LUOI));
+        f.cells!.forEach((c, i) => {
+          expect(Number.isInteger(c.col) && Number.isInteger(c.row) && c.col < COT_LUOI).toBe(true);
+          expect(seen.has(`${c.col},${c.row}`), `${e.name} ô ${i}: trùng ô lưới`).toBe(false);
+          seen.add(`${c.col},${c.row}`);
+          const gx = 1 + BUOC_LUOI * c.col;
+          const gy = 1 + BUOC_LUOI * c.row;
+          const ox = f.x + (i % nx) * O_LUOI;
+          const oy = f.y + Math.floor(i / nx) * O_LUOI;
+          for (let dy = -1; dy <= O_LUOI; dy++)
+            for (let dx = -1; dx <= O_LUOI; dx++) {
+              const sx = ox + Math.min(O_LUOI - 1, Math.max(0, dx));
+              const sy = oy + Math.min(O_LUOI - 1, Math.max(0, dy));
+              expect(sheet.alpha(gx + dx, gy + dy), `${e.name} ô ${i} (${dx}, ${dy})`).toBe(
+                sheet.alpha(sx, sy),
+              );
+              if (sheet.alpha(sx, sy)) expect(sheet.rgb(gx + dx, gy + dy)).toBe(sheet.rgb(sx, sy));
+            }
+        });
+      }
+      // bản đồ có đá tảng / cổng 2x2 cao 2 (32 x 32) thì phải có ít nhất một bản cắt
+      if (es.some((e) => e.canh && e.surf.w === 32 && e.surf.h === 32))
+        expect(nCat).toBeGreaterThanOrEqual(1);
     },
   );
 
@@ -300,6 +347,33 @@ describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
           );
       }
       expect(luoi).toBeGreaterThanOrEqual(10);
+      // `cells` (bản cắt theo ô của cảnh nhiều ô): `row` cũng tính trong ảnh ĐÃ NỐI, và trong ẢNH CỦA GÓI ô đó chứa đúng phần tương ứng của khung liền
+      let oCat = 0;
+      for (const [name, f0] of Object.entries(j.frames)) {
+        const f = f0 as Frame & { cells?: Cell[] };
+        if (!f.cells) continue;
+        const nx = f.w / O_LUOI;
+        expect(f.cells, name).toHaveLength(nx * (f.h / O_LUOI));
+        f.cells.forEach((c, i) => {
+          oCat++;
+          expect(c.row, `${name} ô ${i}`).toBeGreaterThanOrEqual(TILESET_CAO / BUOC_LUOI);
+          expect(1 + BUOC_LUOI * c.row + O_LUOI).toBeLessThanOrEqual(pack.h);
+          let lechO = 0;
+          for (let dy = 0; dy < O_LUOI; dy++)
+            for (let dx = 0; dx < O_LUOI; dx++) {
+              const a = ((1 + BUOC_LUOI * c.row + dy) * pack.w + 1 + BUOC_LUOI * c.col + dx) * 4;
+              const b =
+                ((f.y + j.offsetY + Math.floor(i / nx) * O_LUOI + dy) * pack.w +
+                  f.x +
+                  (i % nx) * O_LUOI +
+                  dx) *
+                4;
+              for (let k = 0; k < 4; k++) if (pack.data[a + k] !== pack.data[b + k]) lechO++;
+            }
+          expect(lechO, `${id} ${name} ô ${i}: ô trên lưới lệch khung liền`).toBe(0);
+        });
+      }
+      expect(oCat, `${id}: tờ đã nối phải có bản cắt theo ô`).toBeGreaterThanOrEqual(4);
       // mọi khung có hình (không khung nào trỏ vào vùng trống của tờ)
       for (const [name, f] of Object.entries(j.frames)) {
         let n = 0;

@@ -84,7 +84,12 @@ describe("Lang Hoang: đăng ký bản đồ thứ năm (mục 75 / A2)", () => 
     expect(d).toBeLessThan(14);
     expect(lh.inSafe(lh.townPx.x, lh.townPx.y)).toBe(true);
     // cổng bắc tới Uy Vân Kinh có từ A2 lát 2 (cặp cổng kiểm ở `uy-van.test.ts`)
-    expect(lh.portals.map((p) => p.id)).toEqual(["lang_hoang_nam", "lang_hoang_bac"]);
+    // cổng phụ `lang_hoang_dong` (A5-4, Liệt Hổ Hoang) nối CUỐI mảng: hai cổng cũ giữ đúng chỗ
+    expect(lh.portals.map((p) => p.id)).toEqual([
+      "lang_hoang_nam",
+      "lang_hoang_bac",
+      "lang_hoang_dong",
+    ]);
   });
 
   it("quái tự nhiên CHỈ là sáu loài sói Hóa Thần (62) + hai trùm (D1 #1466 lát A3 / B): `monsterCap` tổng 64, không rơi về MONSTER_CAP mặc định của Lạc Hà", () => {

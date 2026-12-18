@@ -46,7 +46,7 @@ const tenBienThe = (v) =>
 /** Tên khung = `<id loại>#<biến thể>` (id loại là `<bản đồ>.<nhóm>.<slug>` của md): hợp đồng với bộ dựng `scenery.json` của B (#2231), ánh xạ tất định, không phụ thuộc thứ tự vẽ. */
 export const tenKhung = (id, i) => `${id}#${i}`;
 
-/** Vẽ mọi khung của bản đồ `mapId`. Trả `[{ name, kind, variant, surf, ax, ay }]` theo thứ tự của md. */
+/** Vẽ mọi khung của bản đồ `mapId`. Trả `[{ name, kind, variant, surf, ax, ay, canh }]` theo thứ tự của md (`canh`: khung của bảng Cảnh). */
 export function veBanDo(mapId, docsDir = DOCS) {
   const md = fs.readFileSync(path.join(docsDir, `${mapId}.md`), "utf-8");
   const { rows, errors } = parseCanhQuanMd(md);
@@ -56,8 +56,16 @@ export function veBanDo(mapId, docsDir = DOCS) {
   const da = B.tim(/^Đá/, 0xb3aca0);
   const out = [];
   const la_ = [];
-  const them = (kind, variant, surf) =>
-    out.push({ name: tenKhung(kind, variant), kind, variant, surf, ax: surf.w / 2, ay: surf.h });
+  const them = (kind, variant, surf, canh = false) =>
+    out.push({
+      name: tenKhung(kind, variant),
+      kind,
+      variant,
+      surf,
+      ax: surf.w / 2,
+      ay: surf.h,
+      canh,
+    });
   for (const r of rows["Cây"]) {
     const [w, d] = r["Chân"].split("x").map(Number);
     tenBienThe(r["Biến thể"]).forEach((ten, i) => {
@@ -100,6 +108,7 @@ export function veBanDo(mapId, docsDir = DOCS) {
       r.id,
       0,
       veCanh({ loai: r["Loại"], id: r.id, w, h: Number(r["Cao"]), da, reu: la, seed: r.id }),
+      true,
     );
   }
   if (la_.length)
@@ -114,11 +123,15 @@ export const O_LUOI = 16;
 export const BUOC_LUOI = 18;
 export const COT_LUOI = 22;
 const laO = (e) => e.surf.w === O_LUOI && e.surf.h === O_LUOI;
+/** CẢNH lớn hơn một ô mà vừa khít số nguyên ô (đá tảng 2x2 = 32 x 32, bến gỗ 32 x 16...): ngoài khung liền ở phần tự do còn được CẮT thành từng ô 16 x 16 trên lưới (`cells`). */
+const laNhieuO = (e) => e.canh && !laO(e) && e.surf.w % O_LUOI === 0 && e.surf.h % O_LUOI === 0;
 
 /**
  * Xếp khung thành tờ rộng `TO_RONG`. PHẦN LƯỚI ở trên: mọi khung 16 x 16 (thảm, đá thấp) theo thứ tự của md ở `x = 1 + 18 * col`, `y = 1 + 18 * row`, đùn mép 1 px
- * (bảng khung có thêm `col`, `row`; tờ nối dưới ảnh cao 504 = 28 x 18 nên hàng ô trong ảnh đã nối = 28 + `row`). PHẦN TỰ DO ở dưới: khung lớn hơn xếp kệ
- * (cao trước, khe `KHE` px quanh mỗi khung để lọc / phóng không lem).
+ * (bảng khung có thêm `col`, `row`; tờ nối dưới ảnh cao 504 = 28 x 18 nên hàng ô trong ảnh đã nối = 28 + `row`). Ngay sau đó, vẫn trên lưới: BẢN CẮT theo ô của
+ * cảnh nhiều ô (`laNhieuO`), khung của nó có thêm `cells: [{ col, row }]` theo thứ tự hàng trước (ô thứ `i` là phần `(i % (w / 16), floor(i / (w / 16)))` của hình),
+ * mỗi ô đùn mép riêng. PHẦN TỰ DO ở dưới: khung lớn hơn xếp kệ (cao trước, khe `KHE` px quanh mỗi khung để lọc / phóng không lem); `x, y, w, h` của cảnh nhiều ô
+ * vẫn là khung LIỀN ở phần này (vẽ bằng Image như cũ).
  */
 export function xepTo(entries) {
   const frames = {};
@@ -137,7 +150,15 @@ export function xepTo(entries) {
       row,
     };
   });
-  const caoLuoi = Math.ceil(o.length / COT_LUOI) * BUOC_LUOI;
+  // bản cắt theo ô của cảnh nhiều ô: nối tiếp sau các khung 16 x 16 trên lưới
+  let soO = o.length;
+  const cat = entries.filter(laNhieuO).map((e) => {
+    const cells = [];
+    for (let i = 0; i < (e.surf.w / O_LUOI) * (e.surf.h / O_LUOI); i++, soO++)
+      cells.push({ col: soO % COT_LUOI, row: Math.floor(soO / COT_LUOI) });
+    return { e, cells };
+  });
+  const caoLuoi = Math.ceil(soO / COT_LUOI) * BUOC_LUOI;
   const order = entries
     .filter((e) => !laO(e))
     .sort((a, b) => b.surf.h - a.surf.h || b.surf.w - a.surf.w || (a.name < b.name ? -1 : 1));
@@ -156,17 +177,28 @@ export function xepTo(entries) {
   }
   const sheet = new Surface(TO_RONG, y + rowH + KHE);
   for (const e of entries) sheet.blit(e.surf, frames[e.name].x, frames[e.name].y);
-  // đùn mép 1 px cho các ô trên lưới (như `extrude` của dung-tileset-world.py): chép hàng / cột biên ra ngoài, kể cả bốn góc
-  for (const e of o) {
-    const f = frames[e.name];
+  // Một ô trên lưới = phần 16 x 16 của `surf` từ (ox, oy), ĐÙN MÉP 1 px (như `extrude` của dung-tileset-world.py): chép hàng / cột biên ra ngoài, kể cả bốn góc.
+  const veO = (surf, ox, oy, col, row) => {
     for (let dy = -1; dy <= O_LUOI; dy++)
       for (let dx = -1; dx <= O_LUOI; dx++) {
-        if (dx >= 0 && dx < O_LUOI && dy >= 0 && dy < O_LUOI) continue;
-        const sx = Math.min(O_LUOI - 1, Math.max(0, dx));
-        const sy = Math.min(O_LUOI - 1, Math.max(0, dy));
-        if (e.surf.alpha(sx, sy))
-          sheet.set(f.x + dx, f.y + dy, e.surf.rgb(sx, sy), e.surf.alpha(sx, sy));
+        const sx = ox + Math.min(O_LUOI - 1, Math.max(0, dx));
+        const sy = oy + Math.min(O_LUOI - 1, Math.max(0, dy));
+        if (surf.alpha(sx, sy))
+          sheet.set(
+            1 + BUOC_LUOI * col + dx,
+            1 + BUOC_LUOI * row + dy,
+            surf.rgb(sx, sy),
+            surf.alpha(sx, sy),
+          );
       }
+  };
+  for (const e of o) veO(e.surf, 0, 0, frames[e.name].col, frames[e.name].row);
+  for (const { e, cells } of cat) {
+    frames[e.name].cells = cells;
+    const nx = e.surf.w / O_LUOI;
+    cells.forEach((c, i) =>
+      veO(e.surf, (i % nx) * O_LUOI, Math.floor(i / nx) * O_LUOI, c.col, c.row),
+    );
   }
   // tên khung của từng loại theo thứ tự biến thể
   const kinds = {};
