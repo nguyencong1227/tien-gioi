@@ -95,12 +95,36 @@ describe("nối cảnh quan ở WorldScene", () => {
     const f = body("applyScenery");
     expect(f).toMatch(/p\.kind\.group !== "cay"\) continue/);
     expect(f).toMatch(
-      /try \{\s*this\.createSceneryTrees\(set, looks, key, fresh\);\s*\} catch \(e\) \{/,
+      /try \{\s*st\.realFrames = this\.createSceneryTrees\(set, looks, frames, key, fresh\);\s*\} catch \(e\) \{/,
     );
     expect(f).toMatch(
       /\} catch \(e\) \{\s*(?:\/\/[^\n]*\s*)?for \(const im of fresh\) im\.destroy\(\);\s*st\.state = "kept";\s*st\.error = [^;]+;\s*return;\s*\}/,
     );
     expect(body("createSceneryTrees")).toMatch(/p\.kind\.group !== "cay"\) continue/);
+  });
+
+  it("khung THẬT của tờ cảnh quan (L4): hình lấy từ `treeSpriteOf` (qua bộ nhớ theo loại), khung thật phải nằm TRỌN trong ảnh mới đăng ký (không thì ném lỗi -> giữ cây mặc định), neo theo `ax` / `ay`, không nhuộm", () => {
+    const f = body("createSceneryTrees");
+    expect(f).toMatch(/new TreeSpriteCache\(frames, looks\)/);
+    expect(f).toMatch(/specs\.get\(p\)/);
+    expect(f).toMatch(
+      /if \(!tex\.has\(frame\)\) \{[\s\S]*?if \(!src \|\| !frameInsideImage\(r, src\.width, src\.height\)\)\s*throw new Error\([^;]*\);\s*tex\.add\(frame, 0, r\.x, r\.y, r\.w, r\.h\);/,
+    );
+    expect(f).toMatch(/\.setOrigin\(sp\.originX, sp\.originY\)/);
+    expect(f).toMatch(/if \(sp\.tint !== undefined\) im\.setTint\(sp\.tint\)/);
+    // số sprite dùng khung thật đi vào số liệu cho E2E / chẩn đoán
+    expect(f).toMatch(/real\+\+;/);
+    expect(f).toMatch(/return real;/);
+    expect(src).toMatch(/realFrames\?: number;/);
+    // catalog đưa khung xuống tới `applyScenery`: `beginScenery` giữ `tc.catalog.frames`, `stepScenery` chuyển tiếp
+    expect(body("beginScenery")).toMatch(/frames: tc\.catalog\.frames,/);
+    expect(body("stepScenery")).toMatch(
+      /this\.applyScenery\(run\.job\.result!, run\.looks, run\.frames, run\.job\)/,
+    );
+  });
+
+  it("bộ mờ che người lấy hộp theo ĐIỂM NEO của sprite (`occluderOfImage`), không giả định neo giữa đáy", () => {
+    expect(body("buildOccluders")).toMatch(/occluders\.push\(occluderOfImage\(im\)\)/);
   });
 
   it("bỏ việc rải khi đã đổi bản đồ giữa chừng hoặc lớp hình đã gỡ", () => {
