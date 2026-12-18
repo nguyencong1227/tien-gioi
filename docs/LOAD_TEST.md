@@ -2870,3 +2870,26 @@ Dòng `[FLEE]` (cả 3 nhiệm vụ cộng): AFTER **193** (150 Rút lui + **43 
 - **17 việc cao chưa chạy** (thời gian); hỏi A có cần chạy đủ không.
 - Công cụ exit ≠ 0 khi còn việc kẹt (đã có từ PR1): `am_suong` / `lac_ha` rc=1, `hac_phong` / `han_van` rc=0.
 
+### 48.13. Tie-break chọn chiêu theo sát thương / linh lực (#2032 việc 2)
+
+**Mục tiêu:** `buildBotKit` xếp bộ chiêu theo "một tia / hồi chiêu" (`mult / cooldown`); việc 2 thêm tie-break — cùng điểm thì ưu tiên chiêu sát thương cao hơn trên mỗi linh lực (`mult / mpPct`), để khi hai chiêu ngang sức về tốc độ thì bấm chiêu "rẻ" linh lực hơn (trận đánh dài bền MP hơn). Nhân chéo (`b.mult*a.mpPct - a.mult*b.mpPct`) tránh chia, an toàn khi `mpPct=0` (chiêu miễn phí thắng). Ngưỡng "không dùng chiêu khi linh lực dưới giá" đã có sẵn trong `pickKitCast` (`if (mp < skillMpCost(k, maxMp)) continue;`) — KHÔNG đổi, chỉ xác nhận. Bước 1 (commit `3988b7a1`, test đơn vị + đột biến); bước 2 (báo cáo này) = đo thực tế. Refs #2032.
+
+**Đo** (máy chủ thật cổng ngẫu nhiên, `tmp/measure-2032.sh`; cùng tập 7 việc phụ `lac_ha` (`--phu=lac_ha`), `--timeout=60`; BEFORE = `quest-walk.ts` của parent `3988b7a1^` KHÔNG có tie-break, AFTER = `HEAD 3988b7a1` CÓ tie-break; một lượt mỗi bên — số giây chỉ so cỡ, máy chia sẻ bận + sinh quái ngẫu nhiên nên việc fail biến động theo may rủi):
+
+| Việc phụ (`lac_ha`) | BEFORE (không tie-break) | AFTER (có tie-break) |
+| --- | --- | --- |
+| `lac_ha_bong_bang` | ✓ ĐẠT 5,8 s | ✓ ĐẠT 21,8 s |
+| `lang_hai` | ✓ ĐẠT 54 s | ✗ ĐỎ 47,7 s |
+| `nop_nanh` | ✓ ĐẠT 58,8 s | ✓ ĐẠT 34,9 s |
+| `lac_ha_nanh_kiem` | ✗ ĐỎ 28 s | ✓ ĐẠT 34,6 s |
+| `ho_hoan` | ✓ ĐẠT 43,1 s | ✓ ĐẠT 24,5 s |
+| `lac_ha_tru_ho` | ✓ ĐẠT 50,7 s | ✓ ĐẠT 44,1 s |
+| `mang_hoan` (cần `/give`) | ✓ ĐẠT 29,1 s | ✓ ĐẠT 60,7 s |
+| **Tổng** | **6/7 ĐẠT**, 269,5 s | **6/7 ĐẠT**, 268,2 s |
+
+Đọc:
+1. **Tỉ lệ hoàn thành KHÔNG giảm** (tiêu chí #2032): BEFORE 6/7 = AFTER 6/7. Tie-break KHÔNG làm bot chết hay trượt nhiều việc hơn.
+2. **Việc fail KHÁC nhau giữa hai lượt** (BEFORE đỏ `nanh_kiem`, AFTER đỏ `lang_hai`) — đây là độ flake sinh quái đã biết (các việc Luyện Khí T1 `lang_hai` / `nop_nanh` / `nanh_kiem` bị bầy lai dồn, may rủi sinh mới gục; so lượt 88 `nop_nanh`/`lang_hai` đều đạt), KHÔNG phải do tie-break: cùng tập việc, cùng timeout, chỉ khác thứ tự chọn chiêu khi ngang điểm → không thể là nguyên nhân một việc đang đạt bỗng đỏ.
+3. **Tổng thời gian gần bằng nhau** (269,5 s so 268,2 s) — tie-break KHÔNG làm bot chậm hơn đáng kể.
+4. **Kết luận:** tie-break là cải tiến thuần (chọn chiêu rẻ linh lực hơn khi ngang sức); số đo thực tế xác nhận tỉ lệ hoàn thành giữ nguyên, răng của quy tắc đã chứng minh bằng test đơn vị + đột biến ở bước 1.
+

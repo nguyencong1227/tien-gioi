@@ -32,7 +32,8 @@ export type WeatherKind =
   | "ashrain"
   | "glow"
   | "firefly"
-  | "miasma";
+  | "miasma"
+  | "blizzard";
 
 export interface MapStyle {
   /** Nhãn cho log / doc. */
@@ -355,6 +356,26 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
         pebble: [0x8d8a72, 0x6a6753], // đá xám vàng
         mushroom: [0xa8c060, 0x6f8a3c], // nấm lục độc
         bush: [0x555a2c, 0x3f4320], // bụi gai úa
+      },
+    },
+  },
+  // U Hùng Lĩnh (mục 83 đợt 4, A5-3; bản đồ yêu tộc thứ ba, nhánh phụ của Hàn Vân Lĩnh): sơn mạch tuyết của Hùng tộc, nền đá xám lạnh xen cỏ phủ giá, gió tuyết xéo (`blizzard`, công thức riêng: hạt nhỏ, nhanh, chếch về phía đông). KIỂU TẠM do A đặt,
+  // B chỉnh theo ảnh thật: khác Hàn Vân (tuyết rơi chậm, trắng xanh sáng) bằng nền tối hơn, xám xanh, nhiều đá và tùng.
+  u_hung_linh: {
+    label: "U Hùng Lĩnh (sơn mạch tuyết, gió tuyết)",
+    ambient: { color: 0xbccbd6, alpha: 0.16 },
+    vignette: { color: 0x0c1118, strength: 0.5 },
+    fog: { color: 0xd8e2ea, alpha: 0.2, speed: 11 },
+    weather: { kind: "blizzard", rate: 10 },
+    water: { shimmer: 0xdcecf6, alpha: 0.34, speed: 4 },
+    decor: {
+      density: { tuft: 0.03, flower: 0.006, pebble: 0.06, mushroom: 0.01, bush: 0.045 },
+      palette: {
+        tuft: [0x9aa89a, 0x7e8e82], // cỏ phủ giá xám xanh
+        flower: [0xe8f0f6, 0xb9cddb], // hoa tuyết nhạt
+        pebble: [0x8c949c, 0x6b727a], // đá xám lạnh
+        mushroom: [0xa9b9a0, 0x7f9078], // nấm xám xanh
+        bush: [0x2f4a44, 0x233a35], // tùng sẫm
       },
     },
   },

@@ -68,7 +68,8 @@ describe("Lang Hoang: đăng ký bản đồ thứ năm (mục 75 / A2)", () => 
     expect(hv.def.seed).toBe(20262122);
     expect([hv.def.w, hv.def.h]).toEqual([128, 128]);
     expect(hv.portal("han_van_nam")!.toMap).toBe("am_suong");
-    expect(hv.portals.map((p) => p.id)).toEqual(["han_van_nam", "han_van_bac"]);
+    // cổng phụ `han_van_tay` (A5-3, U Hùng Lĩnh) nối CUỐI mảng: hai cổng cũ giữ đúng chỗ
+    expect(hv.portals.map((p) => p.id)).toEqual(["han_van_nam", "han_van_bac", "han_van_tay"]);
   });
 
   it("Lang Hoang: 128 x 112, trạm Tuyết Đao Quan sát cổng nam (cách ~10 ô), vùng hoang Lang Hoang, không hang trùm", () => {
