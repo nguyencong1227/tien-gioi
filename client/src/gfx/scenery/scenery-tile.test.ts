@@ -1,0 +1,237 @@
+// Đá 1x1 vẽ bằng Ô lớp `decor` (lát 3b của L4, #2141): `gridGidOfFrame` / `planRocks` (`scenery-tile.ts`) + đối chiếu với gói THẬT và bảng khung của Dev I.
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { gridGidOfFrame, planRocks, type TileGrid } from "./scenery-tile";
+import { sceneryFromPackJson } from "./scenery-pack";
+import { blockingScenes } from "./scenery-sprite";
+import type { PlacedScenery, SceneryFrame, SceneryKind } from "./scenery-types";
+
+/** Tileset thật của gói: firstgid 10, 22 cột, lề 1, khe 2, ảnh đã nối 396 x 676. */
+const GRID: TileGrid = {
+  firstgid: 10,
+  columns: 22,
+  margin: 1,
+  spacing: 2,
+  imageW: 396,
+  imageH: 676,
+};
+const cell = (col: number, row: number, extra: Partial<SceneryFrame> = {}): SceneryFrame => ({
+  x: 1 + 18 * col,
+  y: 1 + 18 * row,
+  w: 16,
+  h: 16,
+  ax: 8,
+  ay: 16,
+  ...extra,
+});
+
+describe("gridGidOfFrame: gid của ô lưới mà khung trùng khít", () => {
+  it("công thức gid = firstgid + hàng * cột + col (hàng của ẢNH ĐÃ NỐI: 28 + row của tờ)", () => {
+    expect(gridGidOfFrame(cell(0, 28), GRID)).toBe(10 + 28 * 22);
+    expect(gridGidOfFrame(cell(1, 29), GRID)).toBe(10 + 29 * 22 + 1);
+    expect(gridGidOfFrame(cell(21, 28), GRID)).toBe(10 + 28 * 22 + 21);
+    // ô mặc định GID_ROCK = 622 nằm ở hàng 27, cột 18: cùng công thức
+    expect(gridGidOfFrame(cell(18, 27), GRID)).toBe(622);
+  });
+
+  it("neo mặc định (không `ax` / `ay`) tính là giữa đáy; khung không neo vẫn là ô", () => {
+    const { ax: _ax, ay: _ay, ...bare } = cell(2, 28);
+    expect(gridGidOfFrame(bare as SceneryFrame, GRID)).toBe(10 + 28 * 22 + 2);
+  });
+
+  it("lệch lưới 1 px (x hoặc y) -> null", () => {
+    expect(gridGidOfFrame(cell(1, 28, { x: 1 + 18 + 1 }), GRID)).toBeNull();
+    expect(gridGidOfFrame(cell(1, 28, { x: 1 + 18 - 1 }), GRID)).toBeNull();
+    expect(gridGidOfFrame(cell(1, 28, { y: 1 + 18 * 28 + 1 }), GRID)).toBeNull();
+    expect(gridGidOfFrame(cell(1, 28, { y: 1 + 18 * 28 - 1 }), GRID)).toBeNull();
+    expect(gridGidOfFrame(cell(1, 28, { x: 0 }), GRID)).toBeNull(); // ngoài lề
+    expect(gridGidOfFrame(cell(1, 28, { x: 1.5 }), GRID)).toBeNull();
+    expect(gridGidOfFrame(cell(1, 28, { y: Number.NaN }), GRID)).toBeNull();
+    expect(gridGidOfFrame(cell(1, 28, { x: -17 }), GRID)).toBeNull();
+  });
+
+  it("khung khác 16 x 16 -> null (khung 32 x 32 của đá tảng, khung 16 x 32)", () => {
+    expect(gridGidOfFrame(cell(1, 28, { w: 32, h: 32 }), GRID)).toBeNull();
+    expect(gridGidOfFrame(cell(1, 28, { w: 16, h: 32 }), GRID)).toBeNull();
+    expect(gridGidOfFrame(cell(1, 28, { w: 32, h: 16 }), GRID)).toBeNull();
+  });
+
+  it("neo không phải giữa đáy -> null (ô tilemap không đứng lệch được)", () => {
+    expect(gridGidOfFrame(cell(1, 28, { ax: 4 }), GRID)).toBeNull();
+    expect(gridGidOfFrame(cell(1, 28, { ay: 8 }), GRID)).toBeNull();
+    expect(gridGidOfFrame(cell(1, 28, { ax: 8, ay: 15 }), GRID)).toBeNull();
+  });
+
+  it("ngoài dải cột / ngoài ảnh / ngoài số hàng Phaser tính từ cỡ ảnh -> null", () => {
+    const wide: TileGrid = { ...GRID, imageW: 1000 };
+    expect(gridGidOfFrame(cell(22, 28), wide)).toBeNull(); // cột 22 (chỉ có 0..21)
+    expect(gridGidOfFrame(cell(21, 28), wide)).not.toBeNull();
+    expect(gridGidOfFrame(cell(21, 28), { ...GRID, imageW: 396 })).not.toBeNull();
+    expect(gridGidOfFrame(cell(21, 28), { ...GRID, imageW: 394 })).toBeNull(); // cột 21 kết thúc ở 395 > 394: tràn phải
+    expect(gridGidOfFrame(cell(0, 29), { ...GRID, imageH: 534 })).toBeNull(); // hàng 29 kết thúc ở 539 > 534
+    expect(gridGidOfFrame(cell(0, 28), { ...GRID, imageH: 520 })).toBeNull(); // hàng 28 kết thúc ở 521 > 520: tràn dưới
+    expect(gridGidOfFrame(cell(0, 28), { ...GRID, imageH: 521 })).toBeNull(); // vừa trong ảnh nhưng Phaser chỉ tính floor(521 / 18) = 28 hàng (0..27)
+    expect(gridGidOfFrame(cell(0, 28), { ...GRID, imageH: 522 })).toBe(10 + 28 * 22);
+    // ảnh cao 665 = 18 x 36 + 17: hàng 36 nằm trọn trong ảnh (649..665) nhưng Phaser chỉ tính floor(665 / 18) = 36 hàng (0..35)
+    expect(gridGidOfFrame(cell(0, 36), { ...GRID, imageH: 665 })).toBeNull();
+    expect(gridGidOfFrame(cell(0, 35), { ...GRID, imageH: 665 })).toBe(10 + 35 * 22);
+    // ảnh thật 676: hàng 36 (cuối) còn trong 37 hàng
+    expect(gridGidOfFrame(cell(0, 36), GRID)).toBe(10 + 36 * 22);
+    expect(gridGidOfFrame(cell(0, 37), GRID)).toBeNull();
+  });
+});
+
+const kind = (id: string, w: number, d: number, frames: string[]): SceneryKind => ({
+  id,
+  group: "canh",
+  blocks: true,
+  w,
+  d,
+  height: w === 1 ? 1 : 2,
+  frames,
+  density: "vua",
+  grows: ["can_da"],
+  priority: 1,
+});
+const place = (k: SceneryKind, x: number, y: number, variant = 0, flip = false): PlacedScenery => ({
+  kind: k,
+  x,
+  y,
+  variant,
+  flip,
+});
+
+describe("planRocks: chia cảnh chặn thành ô và Image", () => {
+  const FR = new Map<string, SceneryFrame>([
+    ["da_a_0", cell(0, 29)],
+    ["da_a_1", cell(1, 29)],
+    ["da_ngoai_luoi_0", { x: 2, y: 600, w: 16, h: 16, ax: 8, ay: 16 }],
+    ["da_lech_neo_0", cell(2, 29, { ax: 3 })],
+    ["da_tang_0", { x: 2, y: 104, w: 32, h: 32, ax: 16, ay: 32 }],
+  ]);
+  const a = kind("m.canh.da_a", 1, 1, ["da_a_0", "da_a_1"]);
+  const ngoai = kind("m.canh.da_ngoai_luoi", 1, 1, ["da_ngoai_luoi_0"]);
+  const lech = kind("m.canh.da_lech_neo", 1, 1, ["da_lech_neo_0"]);
+  const tang = kind("m.canh.da_tang", 2, 2, ["da_tang_0"]);
+  const thieu = kind("m.canh.da_thieu", 1, 1, ["khong_co_trong_bang"]);
+
+  it("đá 1x1 trên lưới -> ô (gid, vị trí, lật); mọi thứ khác -> Image; thứ tự giữ nguyên", () => {
+    const rocks = [
+      place(a, 3, 4, 0, false),
+      place(tang, 10, 10),
+      place(ngoai, 5, 5),
+      place(a, 6, 7, 1, true),
+      place(lech, 8, 8),
+      place(thieu, 9, 9),
+    ];
+    const plan = planRocks(rocks, FR, GRID);
+    expect(plan.tiles).toEqual([
+      { x: 3, y: 4, gid: 10 + 29 * 22, flip: false },
+      { x: 6, y: 7, gid: 10 + 29 * 22 + 1, flip: true },
+    ]);
+    expect(plan.images).toEqual([rocks[1], rocks[2], rocks[4], rocks[5]]);
+  });
+
+  it("hợp hai nhóm đúng bằng đầu vào (không mất, không nhân đôi): phủ ô không đổi", () => {
+    const rocks = [place(a, 1, 1), place(tang, 4, 4), place(ngoai, 2, 2), place(a, 3, 3, 1)];
+    const plan = planRocks(rocks, FR, GRID);
+    const area = (p: PlacedScenery) => p.kind.w * p.kind.d;
+    expect(plan.tiles.length + plan.images.length).toBe(rocks.length);
+    // mỗi ô đá phủ đúng 1 ô logic; Image phủ w x d
+    expect(plan.tiles.length + plan.images.reduce((n, p) => n + area(p), 0)).toBe(
+      rocks.reduce((n, p) => n + area(p), 0),
+    );
+  });
+
+  it("biến thể quá dải rơi về khung 0 như `treeSpriteOf` (cùng quy tắc chọn khung)", () => {
+    const plan = planRocks([place(a, 1, 1, 7)], FR, GRID);
+    expect(plan.tiles).toEqual([{ x: 1, y: 1, gid: 10 + 29 * 22, flip: false }]);
+  });
+
+  it("không có lưới (thiếu bản đồ hình / texture) -> mọi đá là Image", () => {
+    const rocks = [place(a, 1, 1), place(tang, 4, 4)];
+    const plan = planRocks(rocks, FR, null);
+    expect(plan.tiles).toEqual([]);
+    expect(plan.images).toEqual(rocks);
+  });
+
+  it("đá nhiều ô KHÔNG thành ô dù khung 16 x 16 trùng lưới (cần `cells`, PR sau)", () => {
+    const big = kind("m.canh.da_lon", 2, 1, ["da_a_0"]); // chân 2x1 nhưng khung chỉ 16 x 16
+    const plan = planRocks([place(big, 1, 1)], FR, GRID);
+    expect(plan.tiles).toEqual([]);
+    expect(plan.images).toHaveLength(1);
+  });
+});
+
+// ---- đối chiếu với gói THẬT (visual.json + scenery.json + ảnh đã nối) và bảng khung của Dev I -----------------
+const repo = (rel: string) => fileURLToPath(new URL(`../../../../${rel}`, import.meta.url));
+const readJson = (rel: string) => JSON.parse(fs.readFileSync(repo(rel), "utf-8"));
+const pngSize = (rel: string): { w: number; h: number } => {
+  const b = fs.readFileSync(repo(rel));
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+};
+
+const REAL_MAPS = ["lac_ha", "hac_phong", "am_suong"];
+describe.each(REAL_MAPS)("gói thật `%s`", (mapId) => {
+  const pack = `client/public/packs/map-${mapId}`;
+  const visual = readJson(`${pack}/visual.json`);
+  const ts = visual.tilesets[0];
+  const png = pngSize(`${pack}/tileset_world.png`);
+  const grid: TileGrid = {
+    firstgid: ts.firstgid,
+    columns: ts.columns,
+    margin: ts.margin,
+    spacing: ts.spacing,
+    imageW: png.w,
+    imageH: png.h,
+  };
+  const raw = readJson(`${pack}/scenery.json`);
+  const sheet = readJson(`docs/art/tu-lam/canh-quan/to-${mapId}.json`) as {
+    frames: Record<string, { col?: number; row?: number; w: number; h: number }>;
+  };
+  // tên khung của bảng (`<map>.<nhóm>.<slug>#<n>`) -> tên trong scenery.json (`<map>_<nhóm>_<slug>_<n>`)
+  const gridCells = Object.entries(sheet.frames).filter(([, f]) => f.col !== undefined);
+
+  it("gid theo ô lưới khớp công thức của tờ: firstgid + row * columns + col, cho MỌI khung 16 x 16 của bảng", () => {
+    expect(gridCells.length).toBeGreaterThan(20);
+    for (const [name, f] of gridCells) {
+      const key = name.replace(/[.#]/g, "_");
+      const rect = raw.frames[key] as SceneryFrame | undefined;
+      expect(rect, `${key} thiếu trong scenery.json`).toBeDefined();
+      expect(gridGidOfFrame(rect!, grid), key).toBe(grid.firstgid + f.row! * grid.columns + f.col!);
+    }
+  });
+
+  it("mọi khung 16 x 16 của scenery.json là ô lưới (không khung 16 x 16 nào bị bỏ lại thành Image vì lệch)", () => {
+    for (const [key, rect] of Object.entries(raw.frames as Record<string, SceneryFrame>))
+      if (rect.w === 16 && rect.h === 16) expect(gridGidOfFrame(rect, grid), key).not.toBeNull();
+  });
+
+  it("gid nằm trong tileset Phaser dựng từ ảnh: cao hơn gid đá cũ (622), thấp hơn firstgid + tổng ô", () => {
+    const rows = Math.floor((png.h - 2 * ts.margin + ts.spacing) / (16 + ts.spacing));
+    const total = rows * ts.columns;
+    for (const [name] of gridCells) {
+      const rect = raw.frames[name.replace(/[.#]/g, "_")] as SceneryFrame;
+      const gid = gridGidOfFrame(rect, grid)!;
+      expect(gid).toBeGreaterThanOrEqual(grid.firstgid + 28 * ts.columns); // hàng của tờ cảnh quan (nối dưới 28 hàng gốc)
+      expect(gid).toBeLessThan(grid.firstgid + total);
+    }
+  });
+
+  it("đá nền 1x1 của gói thành Ô, đá tảng giữ Image", () => {
+    const data = sceneryFromPackJson(raw, mapId)!;
+    const rocksKinds = data.catalog.kinds.filter((k) => k.group === "canh" && k.blocks);
+    expect(rocksKinds.length).toBeGreaterThanOrEqual(4);
+    const placed = rocksKinds.flatMap((k) => k.frames.map((_, v) => place(k, 1, 1, v)));
+    const plan = planRocks(placed, data.catalog.frames, grid);
+    const small = placed.filter((p) => p.kind.w === 1 && p.kind.d === 1);
+    const big = placed.filter((p) => p.kind.w > 1 || p.kind.d > 1);
+    expect(small.length).toBeGreaterThanOrEqual(3);
+    expect(big.length).toBeGreaterThanOrEqual(1);
+    expect(plan.tiles).toHaveLength(small.length);
+    expect(plan.images).toEqual(big);
+    // `blockingScenes` nhận cả hai dạng; kiểm một lần tên hàm còn đúng nghĩa
+    expect(blockingScenes({ objects: big, floor: small } as never)).toHaveLength(placed.length);
+  });
+});
