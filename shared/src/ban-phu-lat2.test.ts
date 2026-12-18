@@ -20,8 +20,8 @@ import {
   statusOf,
 } from "./index";
 
-/** Mười ba phù tăng sát thương hệ (`amp_<hệ>`), theo bậc tăng dần: LK / TC / KD / NA. Đợt 2 (#2027) thêm năm hệ còn thiếu
- * (thủy / băng / thổ / phong / âm) ở bậc LK -> TC. */
+/** Mười sáu phù tăng sát thương hệ (`amp_<hệ>`), theo bậc tăng dần: LK / TC / KD / NA. Đợt 2 (#2027) thêm năm hệ còn thiếu
+ * (thủy / băng / thổ / phong / âm) ở bậc LK -> TC; đợt 3 (#2027) thêm thủy / băng / âm ở bậc KD -> NA. */
 const PHU_AMP_IDS = [
   "phu_hoa_dan",
   "phu_hoa_cuonghuyet",
@@ -36,10 +36,13 @@ const PHU_AMP_IDS = [
   "phu_tho_nhambich",
   "phu_phong_thanhphong",
   "phu_am_uhon",
+  "phu_thuy_thanhlien",
+  "phu_bang_tuyetvuc",
+  "phu_am_doansinh",
 ] as const;
 /** Phù giảm hồi chiêu (`cdr_phu`): nội dung GỐC (không có phù nguồn), giữa Trúc Cơ - Kim Đan. */
 const PHU_CDR_ID = "phu_tho_tocphong";
-/** Mười bốn phù Bàn phù chế. */
+/** Mười bảy phù Bàn phù chế. */
 const PHU_IDS = [...PHU_AMP_IDS, PHU_CDR_ID];
 const phuItems = PHU_IDS.map((id) => ITEM_BY_ID[id]!);
 
@@ -66,7 +69,7 @@ describe("NPC Bàn phù (lao_phu)", () => {
   });
 });
 
-describe("mười bốn phù (Bàn phù chế)", () => {
+describe("mười bảy phù (Bàn phù chế)", () => {
   it("mỗi phù: consumable, stack 9, effect kind `status`, ms 60 giây, KHÔNG có forRealm (phù không phân cảnh giới)", () => {
     for (const it of phuItems) {
       expect(it.type, it.id).toBe("consumable");
@@ -134,8 +137,8 @@ describe("công thức Bàn phù (lao_phu)", () => {
   for (const entries of Object.values(DROP_TABLES))
     for (const e of entries) droppable.add(e.itemId);
 
-  it("có đúng mười bốn công thức, mỗi công thức đầu ra là MỘT trong mười bốn phù", () => {
-    expect(recipes, `số công thức=${recipes.length}`).toHaveLength(14);
+  it("có đúng mười bảy công thức, mỗi công thức đầu ra là MỘT trong mười bảy phù", () => {
+    expect(recipes, `số công thức=${recipes.length}`).toHaveLength(17);
     for (const r of recipes) expect(PHU_IDS).toContain(r.output.itemId);
   });
 
@@ -183,9 +186,10 @@ describe("công thức Bàn phù (lao_phu)", () => {
   });
 });
 
-// ĐỘT BIẾN ĐỎ (issue #817 "Test cần có": >= 5): năm luật dưới đây KHÓA dữ liệu thật — Dã tự chạy đột biến
+// ĐỘT BIẾN ĐỎ (issue #817 "Test cần có": >= 6): sáu luật dưới đây KHÓA dữ liệu thật — Dã tự chạy đột biến
 // (mutate dữ liệu -> test ĐỎ -> `git checkout --` phục hồi) trước khi commit, kết quả dán PR. Mỗi luật tương
-// ứng một đột biến trong mục "Test cần có"; nếu ai sửa dữ liệu sai luật, test này sẽ đỏ.
+// ứng một đột biến trong mục "Test cần có"; nếu ai sửa dữ liệu sai luật, test này sẽ đỏ. Luật nguyên liệu band
+// bậc phù (#2027) KHÔNG lặp ở đây mà ở trên (khối "công thức Bàn phù" — "nguyên liệu HỢP cảnh giới"), nên gộp bỏ ca (7) cũ.
 describe("luật khoá dữ liệu phù (#817)", () => {
   it("(1) đột biến ĐỎ: thêm phù vào ITEM_VALUE (mở chốt chặn sinh Linh thạch) -> sellPrice > 0", () => {
     // Luật: phù (đồ tự chế) KHÔNG có giá, không bán được NPC.
@@ -237,28 +241,6 @@ describe("luật khoá dữ liệu phù (#817)", () => {
       const el = elementOf(e.id.slice(4));
       expect(el, `${it.id}: hệ lạ`).toBeDefined();
       expect(it.desc.includes(el!.name), `${it.id}: desc phải nêu hệ ${el!.name}`).toBe(true);
-    }
-  });
-
-  it("(7) đột biến ĐỎ: nguyên liệu công thức phù lấy từ quái bậc CAO HƠN choán (vd vay_mang TC -> han_lang_mao NA) -> không có nguồn trong band bậc phù", () => {
-    // Luật (comment #2027 của A): nguyên liệu phù phải rơi từ quái bậc trong [rarity, rarity+1].
-    // Đột biến: đổi nguyên liệu TC (vay_mang bậc 2) sang đồ NA (han_lang_mao bậc 4) trong công thức TC (rarity 2, band 2-3)
-    // -> han_lang_mao chỉ rơi từ quái bậc 4, KHÔNG có nguồn trong band -> ĐỎ. Trước đây test chỉ kiểm "có rơi" nên KHÔNG bắt.
-    for (const r of RECIPES.filter((x) => x.npcId === "lao_phu")) {
-      const rarity = ITEM_BY_ID[r.output.itemId]!.rarity;
-      for (const inp of r.inputs) {
-        const near = Object.entries(DROP_TABLES).some(
-          ([m, table]) =>
-            table.some((e) => e.itemId === inp.itemId) &&
-            MONSTER_REALM[m] !== undefined &&
-            MONSTER_REALM[m]! >= rarity &&
-            MONSTER_REALM[m]! <= rarity + 1,
-        );
-        expect(
-          near,
-          `${r.id}:${inp.itemId} phải có nguồn rơi từ quái bậc ${rarity}-${rarity + 1}`,
-        ).toBe(true);
-      }
     }
   });
 });

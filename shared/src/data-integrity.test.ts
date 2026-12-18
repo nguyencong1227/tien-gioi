@@ -436,6 +436,10 @@ describe("nhất quán dữ liệu game (Issue #112 - data-integrity)", () => {
         "phu_tho_nhambich",
         "phu_phong_thanhphong",
         "phu_am_uhon",
+        // Phù đợt 3 (#2027): ba hệ thủy / băng / âm bậc Kim Đan -> Nguyên Anh
+        "phu_thuy_thanhlien",
+        "phu_bang_tuyetvuc",
+        "phu_am_doansinh",
       ]);
       for (const item of ITEMS) {
         if (khong_gia.has(item.id)) continue;
