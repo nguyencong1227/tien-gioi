@@ -354,6 +354,7 @@ import { StopBurst } from "../move-stop";
 import { absorbJump, decayCorr } from "../move-smooth";
 import { IME_HINT_TEXT, ImeSniffer } from "../ime-hint";
 import { isTypingElement, isReducedMotion } from "../a11y";
+import { perfFrameMs } from "../perf-frame";
 import {
   markMonAttack,
   markMonHurt,
@@ -681,6 +682,8 @@ export class WorldScene extends Phaser.Scene {
 
   // Bảng đo hiệu năng (?perf=1, #71)
   private perfEnabled = false;
+  /** Mốc `time` thô của lần `update` trước (chỉ khi ?perf=1): khoảng giữa hai lần `update` là thời gian khung THẬT, không bị Phaser kẹp 16,67 ms trong 120 khung đầu (`perf-frame.ts`). */
+  private perfLastT: number | undefined;
   private perfRing = new Float64Array(360);
   private perfRingIdx = 0;
   private perfRingCount = 0;
@@ -3501,7 +3504,8 @@ export class WorldScene extends Phaser.Scene {
     }
 
     if (this.perfEnabled) {
-      this.recordPerf(deltaMs, performance.now() - t0);
+      this.recordPerf(perfFrameMs(_t, this.perfLastT, deltaMs), performance.now() - t0);
+      this.perfLastT = _t;
     }
   }
 

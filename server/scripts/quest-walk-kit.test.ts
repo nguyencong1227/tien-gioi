@@ -19,6 +19,7 @@ import {
   NPC_BY_ID,
   QUEST_BY_ID,
   QUESTS,
+  TRAVEL_COMBAT_LOCK_MS,
   type QuestDef,
   type SkillDef,
   type SkillSlot,
@@ -57,6 +58,8 @@ import {
   stallLevel,
   recentDamageRatio,
   summarizeDeath,
+  travelRetryDelayMs,
+  needReapproachPortal,
   walkSingleQuest,
   type BotKitSlot,
   type DeathSample,
@@ -65,6 +68,7 @@ import {
 import { defineRooms } from "../src/rooms/WorldRoom";
 import { listenWithRetry } from "../src/test-port";
 import { addMonster } from "../src/systems/test-helpers";
+import { PORTAL_SLACK } from "../src/systems/travel";
 import { assertNotProd } from "./assert-not-prod";
 
 const SHAPES_OK = new Set(["cone", "line", "fan", "nova", "bolt", "chain"]);
@@ -631,6 +635,34 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(isFleeThreat("tho")).toBe(false);
     expect(isFleeThreat("khong_co_loai_nay")).toBe(false);
     expect(isFleeThreat("constructor")).toBe(false); // khoá thừa kế từ Object không phải loài quái
+  });
+
+  it("travelRetryDelayMs: chờ hết khóa giao chiến khi 'Đang giao chiến'; chờ ngắn khi 'Phải đứng gần cổng'; KHÔNG retry lý do khác", () => {
+    // "Đang giao chiến": server khóa qua cổng TRAVEL_COMBAT_LOCK_MS kể từ lần bị đánh cuối (systems/travel.ts)
+    // -> bot phải chờ hết khóa (+ margin) rồi mới gửi lại, KHÔNG retry ngay (flake #2031 dòng 1522).
+    expect(travelRetryDelayMs("Đang giao chiến, chưa qua cổng được.")).toBe(
+      TRAVEL_COMBAT_LOCK_MS + 500,
+    );
+    // "Phải đứng gần cổng": chỉ cần chờ ngắn để vị trí hội tụ rồi gửi lại.
+    expect(travelRetryDelayMs("Phải đứng gần cổng mới đi qua được.")).toBe(200);
+    // Lý do khác / không có toast: 0 -> KHÔNG retry (đừng vòng lặp vô ích).
+    expect(travelRetryDelayMs("Cổng vừa mở, chờ một lát.")).toBe(0);
+    expect(travelRetryDelayMs("")).toBe(0);
+  });
+
+  it("needReapproachPortal: chỉ kéo lại khi 'phải đứng gần cổng' VÀ bot THẬT sự còn xa cổng (vượt portal.r + PORTAL_SLACK)", () => {
+    // "Phải đứng gần cổng" + bot xa cổng (vượt ngưỡng server: portal.r=64 + PORTAL_SLACK=24 = 88): CẦN kéo lại
+    // bằng moveTo trước khi gửi travel — ca cũ đứng yên retry vô ích (flake #2031 job 155026123215).
+    expect(needReapproachPortal("Phải đứng gần cổng mới đi qua được.", 200, 64)).toBe(true);
+    // Ngay tại biên: dist == portal.r + PORTAL_SLACK thì server ĐÃ chấp nhận (dùng `>` nên KHÔNG cần kéo).
+    expect(needReapproachPortal("Phải đứng gần cổng mới đi qua được.", 64 + PORTAL_SLACK, 64)).toBe(
+      false,
+    );
+    // Bot đã vào tầm (dist < ngưỡng): chỉ tick chậm -> gửi lại là đủ, KHÔNG gọi moveTo vô ích.
+    expect(needReapproachPortal("Phải đứng gần cổng mới đi qua được.", 48, 64)).toBe(false);
+    // Lý do khác ("Đang giao chiến"): KHÔNG phải kéo vị trí (chờ hết khóa), dù có xa cổng.
+    expect(needReapproachPortal("Đang giao chiến, chưa qua cổng được.", 200, 64)).toBe(false);
+    expect(needReapproachPortal("", 200, 64)).toBe(false);
   });
 
   it("fleeAngle: không có quái thì null; một con phía đông thì chạy về phía tây", () => {

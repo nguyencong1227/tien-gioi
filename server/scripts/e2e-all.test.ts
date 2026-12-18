@@ -830,19 +830,15 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(costSecFor("e2e:social-shell")).toBe(SCRIPT_COST_SEC["e2e:social-shell"]);
     });
 
-    it("mọi e2e:* trỏ tới client/scripts/check-*.mjs có DÒNG chi phí ở SCRIPT_COST_SEC (trừ danh sách ngoại lệ đóng băng): thêm kịch bản mới mà quên dòng chi phí thì shard lệch (A nhận xét ở #1972)", () => {
+    it("mọi kịch bản E2E trong server/package.json (cả check-*.mjs, e2e-*.ts lẫn e2e) đều có DÒNG chi phí ở SCRIPT_COST_SEC (trừ danh sách ngoại lệ đóng băng): thêm kịch bản mới mà quên dòng chi phí thì shard lệch (A nhận xét ở #1972; mở rộng khỏi chỉ check-*.mjs 18/12)", () => {
       // Ngoại lệ ĐÃ CÓ khi ca này ra đời (07/12) là `e2e:lua-chon-cuoi` (dùng giá trị mặc định 60 s); đã có dòng đo CI ở 08/12 nên danh sách nay RỖNG.
       // KHÔNG thêm tên mới vào đây: đo CI rồi ghi dòng ở shard-costs.ts.
       const COST_EXEMPT = new Set<string>();
-      const checkScripts = Object.entries(realPkg.scripts as Record<string, string>)
-        .filter(
-          ([k, v]) =>
-            k.startsWith("e2e:") &&
-            /^node \.\.\/client\/scripts\/check-[a-z0-9-]+\.mjs( --[a-z]+ [a-z0-9]+)?$/.test(v),
-        )
-        .map(([k]) => k);
-      expect(checkScripts.length, "phải thấy các e2e:* kiểu check-*.mjs").toBeGreaterThan(60);
-      const missing = checkScripts.filter(
+      expect(
+        real.length,
+        "phải thấy toàn bộ kịch bản e2e trong server/package.json",
+      ).toBeGreaterThan(100);
+      const missing = real.filter(
         (k) => !COST_EXEMPT.has(k) && !Object.prototype.hasOwnProperty.call(SCRIPT_COST_SEC, k),
       );
       expect(
@@ -850,7 +846,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         `thiếu dòng chi phí ở server/scripts/shard-costs.ts (đo trung vị CI của >= 5 lượt only=<tên>): ${missing.join(", ")}`,
       ).toEqual([]);
       for (const k of COST_EXEMPT) {
-        expect(checkScripts, `ngoại lệ lạ (đã xoá khỏi package.json?): ${k}`).toContain(k);
+        expect(real, `ngoại lệ lạ (đã xoá khỏi package.json?): ${k}`).toContain(k);
         expect(
           Object.prototype.hasOwnProperty.call(SCRIPT_COST_SEC, k),
           `${k} nay đã có dòng chi phí: bỏ khỏi COST_EXEMPT`,

@@ -72,3 +72,22 @@ test giữ `forRealm` tăng dần theo `coin`), đúng với giá trị đan tă
   1,9 giờ) nên đan ĐẮT nhất (Dưỡng Anh, 8.000 LS) phải MẠNH nhất; ba số này cho p mới 85/79/73% và cắt đều ~41% số
   lần thất bại (EV ở mục 2). Đổi `ratio` thì cập nhật `desc` (test `statusDescMatches` + mutation #2 giữ chặt) và
   tính lại EV ở mục 2 theo số mới.
+
+## 5. Độ phủ empower của đan bạo phát (#2026 PR 2)
+
+Ba đan bạo phát (Tráng Đảm / Bạo Huyết / Lôi Âm, `docs/CAN_BANG.md` + `shared/src/items.ts`) gắn `empower` — nhân
+sát thương ** chiêu** `1 + ratio` (ratio 0,20 / 0,25 / 0,30, trần +50% của `EMPOWER_MAX_RATIO`, KHÔNG áp đòn thường)
+trong **`ms` = 8000** (trần `empower.maxMs`), hồi chiêu **9000** (nằm GIỮA đan cấp 1 8000 và cấp 2 10000, test giữ ở
+`luyen-dan-pr2.test.ts`). Từ hai số này suy ra **độ phủ buffs** (tỉ thời gian có empower đang chạy):
+
+- **Một loại đan:** mỗi chu kỳ 9000 ms có 8000 ms empower hoạt động, chừa **1000 ms trống** trước khi hồi chiêu xong →
+  độ phủ = 8000 / 9000 ≈ **89 %**. Muốn luôn đủ mạnh phải uống đúng lúc sắp hết, nhưng luôn còn khe 1 giây.
+- **Luân phiên hai loại đan** (hai hồi chiêu độc lập, uống xen khi cái kia vừa hết): khoảng trống 1000 ms của loại này
+  được loại kia lấp → độ phủ → **~100 %** (chuỗi buffs liền mạch). Đây là lý do cho phép 3 đan cùng cơ chế với ratio
+  khác nhau: không chỉ để chọn mạnh hơn, mà để **luân phiên giữ empower gần như liên tục** mà KHÔNG vượt trần +50 %.
+
+**Lưu ý cân bằng:** (1) đây là trần trên — chơi thật thấp hơn (phản ứng, chọn mục tiêu, qua cổng / thoát làm mất buff);
+(2) empower chỉ nhân sát thương chiêu, KHÔNG phải đòn thường, và kẹp trần +50% nên xếp chồng nhiều đan KHÔNG cộng dồn
+quá trần; (3) `coin` + nguyên liệu (đồ quái rơi đúng bậc) là chỗ xả Linh thạch, luôn > nửa giá bán (test #2 giữ), nên
+việc "nuôi empower gần như liên tục" tốn kém, không phải buff miễn phí. Đổi `ms` / `cooldown` thì cập nhật số độ phủ
+này và test hồi chiêu ở `luyen-dan-pr2.test.ts`.
