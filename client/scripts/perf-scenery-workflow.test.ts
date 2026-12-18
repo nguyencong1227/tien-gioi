@@ -26,13 +26,62 @@ describe(".github/workflows/perf-scenery.yml (#2156: workflow_dispatch đo cặp
 
   it("ma trận bậc CHỈ gồm low / mid / high — KHÔNG chạy ultra trên runner CI không có GPU rời", () => {
     const yml = workflowCode();
-    const m = /tier:\s*\[([^\]]+)\]/.exec(yml);
-    expect(m, "phải khai báo strategy.matrix.tier").not.toBeNull();
-    const tiers = m![1].split(",").map((s) => s.trim());
-    expect(tiers).toEqual(["low", "mid", "high"]);
+    const dyn = /^\s*tier:\s*\$\{\{\s*fromJSON\((.+)\)\s*\}\}\s*$/m.exec(yml);
+    const stat = /^\s*tier:\s*\[([^\]]+)\]\s*$/m.exec(yml);
+    let tiers: string[] = [];
+    if (dyn) {
+      const expr = dyn[1];
+      const literals = [...expr.matchAll(/'(\[[^\]]+\])'/g)].map((m) => m[1]);
+      const fullList = literals.find((s) => !s.includes("{0}"));
+      expect(fullList, "biểu thức fromJSON phải chứa mảng JSON đầy đủ các bậc").toBeDefined();
+      tiers = JSON.parse(fullList!) as string[];
+      expect(expr).toContain("inputs.tier");
+      expect(expr).not.toContain("ultra");
+    } else if (stat) {
+      tiers = stat[1].split(",").map((s) => s.trim());
+    }
+    expect(tiers, "phải khai báo strategy.matrix.tier chỉ gồm low / mid / high").toEqual([
+      "low",
+      "mid",
+      "high",
+    ]);
     expect(tiers).not.toContain("ultra");
-    // Input choice `tier` cũng không cho chọn `ultra`
-    expect(yml).not.toMatch(/^\s*-\s*ultra\s*$/m);
+    // Input choice `tier` cũng chỉ gồm all / low / mid / high (không cho chọn `ultra`)
+    const optsBlock = /tier:[\s\S]*?options:\n((?:\s+-\s+\S+\n)+)/.exec(yml);
+    expect(optsBlock, "input tier phải có danh sách options").not.toBeNull();
+    const opts = optsBlock![1]
+      .trim()
+      .split("\n")
+      .map((l) => l.replace(/^\s*-\s*/, "").trim());
+    expect(opts).toEqual(["all", "low", "mid", "high"]);
+  });
+
+  it("KHÔNG dùng context matrix trong if: mức job (jobs.<id>.if chỉ có github/needs/vars/inputs)", () => {
+    const lines = workflowCode().split("\n");
+    const jobsIdx = lines.findIndex((l) => /^jobs:\s*$/.test(l));
+    expect(jobsIdx, "workflow phải có mục jobs:").toBeGreaterThan(-1);
+    const jobLevelIfs: string[] = [];
+    for (let i = jobsIdx + 1; i < lines.length; i++) {
+      const line = lines[i];
+      // Thuộc tính trực tiếp của một job nằm ở thụt lề 4 dấu cách (job ở 2 dấu cách, step ở >= 6)
+      if (/^ {4}if:\s*/.test(line)) {
+        let block = line;
+        while (
+          i + 1 < lines.length &&
+          (/^ {5,}/.test(lines[i + 1]) || lines[i + 1].trim() === "")
+        ) {
+          i++;
+          block += "\n" + lines[i];
+        }
+        jobLevelIfs.push(block);
+      }
+    }
+    for (const cond of jobLevelIfs) {
+      expect(
+        cond,
+        `jobs.<id>.if KHÔNG được tham chiếu matrix (GitHub Actions báo Unrecognized named-value): ${cond}`,
+      ).not.toMatch(/\bmatrix(?:\.|\[)/);
+    }
   });
 
   it("xoá docs/perf-scenery-results.json trước khi đo và chạy perf-gate trên kết quả mới (không trộn mốc GPU cũ)", () => {

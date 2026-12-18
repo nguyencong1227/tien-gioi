@@ -55,8 +55,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tier: [low, mid, high]
-    if: ${{ inputs.tier == 'all' || inputs.tier == '' || inputs.tier == matrix.tier }}
+        # Dùng ma trận động bằng `fromJSON` thay vì `if:` mức job vì `jobs.<id>.if` chỉ có
+        # github / needs / vars / inputs (KHÔNG có context `matrix`).
+        tier: ${{ fromJSON((!inputs.tier || inputs.tier == 'all') && '["low","mid","high"]' || format('["{0}"]', inputs.tier)) }}
 
     steps:
       - name: Checkout mã nguồn
