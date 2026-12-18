@@ -9098,6 +9098,10 @@ const BOOKS = {
   kinh_xich_viem: [0xb4552e, 0xffc15a], // ấn đồng khắc văn chu sa, quả cầu lửa: đồng đỏ gạch, viền vàng lửa (bỏng)
   kinh_chu_canh_dao_hong: [0xc0243a, 0xffd878], // cặp nến hỷ chạm rồng phượng: đỏ son tươi, viền vàng nến (choáng)
   kinh_hoa_duoc_no: [0x3a3230, 0xff9a3a], // ống tre nhồi diêm tiêu: đen thuốc súng, tia lửa cam
+  // Băng Trúc Cơ (tồn kho đợt 4, #2039, D): ba công pháp Băng cg1, bìa hệ Băng mỗi quyển một sắc riêng để không trùng Hàn Băng (0x6fb8e8) / Giao Can Cung (0x3f7f98) / Hàn Sương Tỏa (0x7a9cb8); dấu ấn sinh tự động từ id (#1303)
+  kinh_bang_co_ngoc_cot: [0x8ec8e6, 0xe2f4ff], // Băng Cơ Hộ Thể: băng mỏng phủ da, lam nhạt trong suốt
+  kinh_han_phach_chu: [0x5c88a8, 0xd0e6f6], // Hàn Phách Tỏa Âm: sương âm ma niệm, lam xám buốt
+  kinh_cau_hon_toa: [0x6a94b8, 0xe6f2ff], // Hàn Tỏa Câu Hồn: xích băng quấn hồn, lam trung ánh trắng
 };
 
 /**

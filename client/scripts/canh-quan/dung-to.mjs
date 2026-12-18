@@ -32,12 +32,16 @@ export function toCua(mapId, docsDir) {
     throw new Error(
       `${mapId}: tờ cao ${sheet.h}, ảnh sau khi nối ${TILESET_CAO + sheet.h} > ${ANH_CAO_TOI_DA}`,
     );
-  // Bảng khung ĐÃ GHI: `row` của khung trên lưới tính trong ảnh ĐÃ NỐI (hợp đồng với B, #2162): `y + offsetY === 1 + 18 * row`, `gid = firstgid + row * 22 + col`.
+  // Bảng khung ĐÃ GHI: `row` của khung trên lưới (và của từng ô trong `cells`) tính trong ảnh ĐÃ NỐI (hợp đồng với B, #2162): `y + offsetY === 1 + 18 * row`, `gid = firstgid + row * 22 + col`.
   const hangGoc = TILESET_CAO / BUOC_LUOI;
   const ghi = Object.fromEntries(
     Object.entries(frames).map(([ten, f]) => [
       ten,
-      "row" in f ? { ...f, row: f.row + hangGoc } : f,
+      "row" in f
+        ? { ...f, row: f.row + hangGoc }
+        : f.cells
+          ? { ...f, cells: f.cells.map((c) => ({ col: c.col, row: c.row + hangGoc })) }
+          : f,
     ]),
   );
   const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, offsetY: TILESET_CAO, frames: ghi, kinds }, null, 2)}\n`;
