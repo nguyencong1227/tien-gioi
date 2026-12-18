@@ -259,6 +259,14 @@ class PlayTab {
 
   /** Phím nhấn rồi nhả (chờ `keyup` thật sự chạy xong trên luồng chính trang, như e2e-ban-phim). */
   async press(k: KeySpec) {
+    await this.pressMod(k, 0);
+  }
+
+  /**
+   * Phím nhấn rồi nhả VỚI bộ sửa đổi (modifiers theo CDP: Shift=8, Ctrl=2, Meta=4, Alt=1) — cho phím tổ hợp
+   * như Shift+G mở bảng Xã hội (`panel.social` đọc `event.shiftKey`). Chờ keyup như `press` (như e2e-ban-phim Shift+Tab).
+   */
+  async pressMod(k: KeySpec, modifiers: number) {
     const prev = Number(
       await this.ev(
         `(() => { if (!window.__ptKeyHooked) { window.__ptKeyHooked = true; window.__ptKeySeq = 0; window.addEventListener('keyup', () => { window.__ptKeySeq++; }); } return window.__ptKeySeq; })()`,
@@ -269,6 +277,7 @@ class PlayTab {
       code: k.code,
       windowsVirtualKeyCode: k.vk,
       nativeVirtualKeyCode: k.vk,
+      modifiers,
     };
     await this.send("Input.dispatchKeyEvent", { ...base, type: "rawKeyDown" });
     await this.send("Input.dispatchKeyEvent", { ...base, type: "keyUp" });
@@ -474,6 +483,39 @@ const PANEL_STEPS: StepDef[] = PANELS.map((p) => ({
   action: (tab) => openPanel(tab, p),
   after: (tab) => closePanel(tab, p),
 }));
+
+/**
+ * Nhóm 6 (mục 60.1, PART 2 #1195): bảng Xã hội (`social-modal`, KHÔNG phải `salon-modal` = Thợ Tóc) —
+ * mở bằng phím TỔ HỢP Shift+G (`panel.social`, `runAction` -> `toggleSocialModal`; mặc định BẬT, `?debug`
+ * KHÔNG tắt nên chơi thử thấy), chụp khi đang mở, đóng bằng Shift+G (toggle — bấm G thường sẽ mở bảng Tông môn),
+ * kiểm đóng thật. Dùng `pressMod` cho phím có bộ sửa đổi (CDP `modifiers: 8` = Shift, như e2e-ban-phim Shift+Tab).
+ */
+const SOCIAL_STEPS: StepDef[] = [
+  {
+    id: "panel-social",
+    scenario: "social",
+    title:
+      "Bảng Xã hội: mở (Shift+G), chụp, Shift+G đóng, kiểm đóng thật (xanh cả khung điện thoại)",
+    input: "keyboard",
+    modalId: "social-modal",
+    viewports: ["360x640", "915x412", "1366x768"],
+    action: async (tab) => {
+      await tab.pressMod(KEY.g, 8); // Shift+G mở bảng Xã hội (`panel.social` -> `toggleSocialModal`)
+      await tab.waitFor(modalShown("social-modal"), "bảng Xã hội mở", 4000);
+      await tab.waitFrames(2);
+      return [];
+    },
+    after: async (tab) => {
+      const findings: Finding[] = [];
+      await tab.pressMod(KEY.g, 8); // Shift+G đóng (toggle — bấm G thường sẽ mở bảng Tông môn)
+      await sleep(300);
+      const stillOpen = Boolean(await tab.ev(modalShown("social-modal")));
+      const f = closedFailFinding(stillOpen);
+      if (f) findings.push(f);
+      return findings;
+    },
+  },
+];
 
 // ---------------------------------------------------------------------------
 // Đi bộ tới NPC bằng PHÍM THẬT (WASD): bộ chơi thử KHÔNG có quyền máy chủ nên
@@ -882,6 +924,7 @@ export const STEPS: StepDef[] = [
     },
   },
   ...PANEL_STEPS,
+  ...SOCIAL_STEPS,
   ...QUEST_STEPS,
   ...CHAPTER_STEPS,
   ...FINAL_CHOICE_STEPS,
