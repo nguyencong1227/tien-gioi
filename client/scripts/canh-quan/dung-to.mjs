@@ -17,7 +17,7 @@ import { fileURLToPath, URL } from "node:url";
 import { TO_RONG, veBanDo, xepTo } from "./to-canh-quan.mjs";
 
 /** Bản đồ đã có tờ cảnh quan nối vào gói (thêm dần từng bản đồ; KHỚP `CANH_QUAN_TU_LAM` của dung-tileset-world.py). */
-export const TO_BAN_DO = ["lac_ha"];
+export const TO_BAN_DO = ["lac_ha", "hac_phong"];
 /** Chiều cao `tileset_world.png` trước khi nối tờ (28 hàng ô 16 px đùn mép: 28 x 18) và trần ảnh sau khi nối (THIET_KE_CANH_DA_DANG mục 6.2). */
 export const TILESET_CAO = 504;
 export const ANH_CAO_TOI_DA = 1008;

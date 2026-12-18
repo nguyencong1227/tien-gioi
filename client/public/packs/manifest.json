@@ -298,13 +298,13 @@
       "files": [
         {
           "path": "map-hac_phong/scenery.json",
-          "bytes": 11474,
-          "sha256": "23a431615edf2ca87e9fd2e2c1035aa0df65bba0ba60d97b1388ae400793db8f"
+          "bytes": 18122,
+          "sha256": "292c637670abdac1f77d48bc3e3e675065379fa180ba7a333f5f60800042409a"
         },
         {
           "path": "map-hac_phong/tileset_world.png",
-          "bytes": 19577,
-          "sha256": "4b99b34d4b79afdce72744271c65e82b47972c4ffae354e01b8ec58535ad3601"
+          "bytes": 34816,
+          "sha256": "dfdd8032ae8ccf13bcc5cdef24703bbbf2c16ee01f0cc9aaeed56ecfb01b42d6"
         },
         {
           "path": "map-hac_phong/visual.json",
@@ -312,7 +312,7 @@
           "sha256": "215fdc7a6866a11e259a07da16654479c5bb0de195ce92d27b138ff961ecbb0a"
         }
       ],
-      "bytes": 141074
+      "bytes": 162961
     },
     {
       "id": "map:han_van",
