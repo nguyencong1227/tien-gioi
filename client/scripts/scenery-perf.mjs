@@ -38,8 +38,8 @@ const METRICS = [
 ];
 
 /**
- * Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): MƯỜI MỘT bản đồ đều có `scenery.json` THẬT: `kiem_trach` (2325 cây, ca nặng nhất; gói thật từ #2195, trước đó rải bằng catalog tạm)
- * cùng `lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`, `trieu_khu`, `u_hon_dien`, `thien_mon_ha`, `ma_xa_hoang`; thêm bản đồ có gói thật mới thì thêm vào đây, test mốc buộc đo lại (`--only` + `--write` GHÉP vào mốc cũ).
+ * Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): MƯỜI HAI bản đồ đều có `scenery.json` THẬT: `kiem_trach` (2325 cây, ca nặng nhất; gói thật từ #2195, trước đó rải bằng catalog tạm)
+ * cùng `lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`, `trieu_khu`, `u_hon_dien`, `thien_mon_ha`, `ma_xa_hoang`, `ho_lam_hai`; thêm bản đồ có gói thật mới thì thêm vào đây, test mốc buộc đo lại (`--only` + `--write` GHÉP vào mốc cũ).
  */
 export const SCENERY_PAIR_MAPS = [
   "kiem_trach",
@@ -53,6 +53,7 @@ export const SCENERY_PAIR_MAPS = [
   "u_hon_dien",
   "thien_mon_ha",
   "ma_xa_hoang",
+  "ho_lam_hai",
 ];
 export const SCENERY_PAIR_TIERS = ["low", "mid", "high", "ultra"];
 /** Bản đồ có thêm ca CAMERA RỪNG DÀY (`treeCluster`: camera đặt lên cửa sổ 40 x 22 ô nhiều cây nhất, ca xấu của sprite hiển thị, `docs/THIET_KE_CANH_DA_DANG.md` mục 7.3). */
