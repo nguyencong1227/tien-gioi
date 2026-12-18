@@ -11,6 +11,7 @@ import type { PlacedScenery, SceneryFrame, SceneryKind } from "./scenery-types";
 const GRID: TileGrid = {
   firstgid: 10,
   columns: 22,
+  baseRows: 28, // 616 ô gốc / 22 cột
   margin: 1,
   spacing: 2,
   imageW: 396,
@@ -31,8 +32,10 @@ describe("gridGidOfFrame: gid của ô lưới mà khung trùng khít", () => {
     expect(gridGidOfFrame(cell(0, 28), GRID)).toBe(10 + 28 * 22);
     expect(gridGidOfFrame(cell(1, 29), GRID)).toBe(10 + 29 * 22 + 1);
     expect(gridGidOfFrame(cell(21, 28), GRID)).toBe(10 + 28 * 22 + 21);
-    // ô mặc định GID_ROCK = 622 nằm ở hàng 27, cột 18: cùng công thức
-    expect(gridGidOfFrame(cell(18, 27), GRID)).toBe(622);
+    // hàng của tileset GỐC (0..27, vd ô đá mặc định GID_ROCK = 622 ở hàng 27 cột 18) KHÔNG phải của tờ cảnh quan: không bao giờ là khung của tờ
+    expect(gridGidOfFrame(cell(18, 27), GRID)).toBeNull();
+    expect(gridGidOfFrame(cell(0, 0), GRID)).toBeNull();
+    expect(gridGidOfFrame(cell(0, 27), GRID)).toBeNull();
   });
 
   it("neo mặc định (không `ax` / `ay`) tính là giữa đáy; khung không neo vẫn là ô", () => {
@@ -181,6 +184,7 @@ describe.each(REAL_MAPS)("gói thật `%s`", (mapId) => {
   const grid: TileGrid = {
     firstgid: ts.firstgid,
     columns: ts.columns,
+    baseRows: Math.ceil(ts.tilecount / ts.columns),
     margin: ts.margin,
     spacing: ts.spacing,
     imageW: png.w,
@@ -214,7 +218,8 @@ describe.each(REAL_MAPS)("gói thật `%s`", (mapId) => {
     for (const [name] of gridCells) {
       const rect = raw.frames[name.replace(/[.#]/g, "_")] as SceneryFrame;
       const gid = gridGidOfFrame(rect, grid)!;
-      expect(gid).toBeGreaterThanOrEqual(grid.firstgid + 28 * ts.columns); // hàng của tờ cảnh quan (nối dưới 28 hàng gốc)
+      expect(grid.baseRows).toBe(28); // 616 / 22: tileset gốc 28 hàng
+      expect(gid).toBeGreaterThanOrEqual(grid.firstgid + grid.baseRows * ts.columns); // hàng của tờ cảnh quan (nối dưới 28 hàng gốc)
       expect(gid).toBeLessThan(grid.firstgid + total);
     }
   });

@@ -773,6 +773,8 @@ export class WorldScene extends Phaser.Scene {
     /** Chia nhỏ thời gian thay cây (ms): tạo sprite mới / huỷ cây mặc định. */
     createMs?: number;
     destroyMs?: number;
+    /** Riêng thời gian `putRockTiles` (ms): ghi gid đá 1x1 vào lớp `decor` (đã nằm trong `destroyMs`). */
+    putMs?: number;
   };
   private visualSeq = 0;
   /** Atlas quái (các gói `atlas:hoa_than`, `atlas:luyen_hu`..., `gfx/atlas-overlay.ts`): gói đang xin / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần MỖI gói). */
@@ -1618,7 +1620,9 @@ export class WorldScene extends Phaser.Scene {
     // Ô đá mặc định (GID 622 ở lớp `decor`, đúng một ô nhìn mỗi ô `T.Rock`): gỡ SAU KHI sprite cảnh đã dựng xong (lỗi ở bước trên thì chưa gỡ gì); đá vẽ bằng ô thì ĐỔI gid tại chỗ
     if (rocksOk) {
       this.removeRockTiles(plan.images);
+      const tp = performance.now();
       this.putRockTiles(plan.tiles);
+      st.putMs = performance.now() - tp; // riêng thời gian ghi ô (A hỏi ở #2261: không để `putTileAt` từng ô ăn thời gian khung đầu)
     }
     const t2 = performance.now();
     this.visualTrees = fresh; // gồm cả sprite cảnh chặn (cùng độ sâu theo `y`, không vào bộ mờ vì thấp hơn 3 ô)
@@ -1638,6 +1642,7 @@ export class WorldScene extends Phaser.Scene {
     return {
       firstgid: ts.firstgid,
       columns: ts.columns,
+      baseRows: Math.ceil(ts.tilecount / ts.columns),
       margin: ts.margin,
       spacing: ts.spacing,
       imageW: src.width,

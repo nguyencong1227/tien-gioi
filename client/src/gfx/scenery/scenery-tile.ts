@@ -16,6 +16,8 @@ const CELL = 16;
 export interface TileGrid {
   firstgid: number;
   columns: number;
+  /** Số hàng của tileset GỐC (`tilecount / columns` của `visual.json` = 28): hàng của tờ cảnh quan nối DƯỚI nó nên khung lưới phải ở hàng >= `baseRows` (A, #2261: dùng số hàng THẬT, đừng suy từ cỡ ảnh). */
+  baseRows: number;
   margin: number;
   spacing: number;
   imageW: number;
@@ -38,7 +40,7 @@ export interface RockPlan {
 }
 
 /**
- * gid của ô lưới mà khung `rect` trùng khít, hoặc `null` (ngoài lưới / cỡ khác 16 x 16 / neo không phải giữa đáy / ngoài ảnh / ngoài dải `columns`).
+ * gid của ô lưới mà khung `rect` trùng khít, hoặc `null` (ngoài lưới / cỡ khác 16 x 16 / neo không phải giữa đáy / ngoài ảnh / ngoài dải `columns` / thuộc hàng của tileset GỐC, không phải của tờ cảnh quan).
  * Neo mặc định (giữa đáy: `ax` = 8, `ay` = 16) là điều kiện: khung neo lệch phải đứng lệch ô, ô tilemap thì không lệch được.
  */
 export function gridGidOfFrame(rect: SceneryFrame, g: TileGrid): number | null {
@@ -55,7 +57,7 @@ export function gridGidOfFrame(rect: SceneryFrame, g: TileGrid): number | null {
   // ô phải nằm TRỌN trong ảnh và trong số hàng Phaser tính từ cỡ ảnh (`floor((cao - 2 * lề + khe) / (16 + khe))`)
   if (rect.x + CELL > g.imageW || rect.y + CELL > g.imageH) return null;
   const rows = Math.floor((g.imageH - 2 * g.margin + g.spacing) / step);
-  if (row >= rows) return null;
+  if (row < g.baseRows || row >= rows) return null;
   return g.firstgid + row * g.columns + col;
 }
 

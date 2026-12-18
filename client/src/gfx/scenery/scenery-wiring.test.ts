@@ -134,7 +134,7 @@ describe("nối cảnh quan ở WorldScene", () => {
       f.indexOf("this.createSceneryTrees("),
     );
     expect(f).toMatch(
-      /if \(rocksOk\) \{\s*this\.removeRockTiles\(plan\.images\);\s*this\.putRockTiles\(plan\.tiles\);\s*\}/,
+      /if \(rocksOk\) \{\s*this\.removeRockTiles\(plan\.images\);\s*const tp = performance\.now\(\);\s*this\.putRockTiles\(plan\.tiles\);\s*st\.putMs = performance\.now\(\) - tp;[^\n]*\s*\}/,
     );
     const put = body("putRockTiles");
     expect(put).toMatch(/this\.visualLayers\[1\]/); // lớp `decor`
@@ -145,6 +145,7 @@ describe("nối cảnh quan ở WorldScene", () => {
     const g = body("rockTileGrid");
     expect(g).toMatch(/this\.visualMap\?\.tileset/);
     expect(g).toMatch(/firstgid: ts\.firstgid/);
+    expect(g).toMatch(/baseRows: Math\.ceil\(ts\.tilecount \/ ts\.columns\)/); // số hàng THẬT của tileset gốc, không suy từ cỡ ảnh
     expect(g).toMatch(/imageW: src\.width,\s*imageH: src\.height/);
     expect(g).toMatch(/if \(!ts \|\| !src\) return null;/);
     // số liệu cho e2e
