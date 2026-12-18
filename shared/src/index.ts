@@ -46,4 +46,5 @@ export * from "./heartbeat";
 export * from "./glossary";
 export * from "./tiled-bake";
 export * from "./map-checks";
+export * from "./noi-dung-cheo";
 export * from "./private-pack";

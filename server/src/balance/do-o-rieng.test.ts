@@ -74,10 +74,11 @@ describe("độ nhạy: có / không đồ ô riêng", () => {
     expect(off.docTuocDanger - on.docTuocDanger).toBeLessThan(10);
   });
 
-  it("cấu hình hiện hành (tắt) vẫn trong mục tiêu: nhịp Kim Đan 3,8-7 giờ (#1333: sàn thưởng nhiệm vụ rút còn ~3,9), Nguyên Anh 4-9 giờ (mục 30: tu vi x2 + máu x1,5, trước đó 5-7 và 6-9), Trúc Cơ ~3 giờ", () => {
+  it("cấu hình hiện hành (tắt) vẫn trong mục tiêu: nhịp Kim Đan 3,8-7 giờ (#1333: sàn thưởng nhiệm vụ rút còn ~3,9), Nguyên Anh 3,9-9 giờ (A chốt 18/12 #2036: nới sàn 4 -> 3,9 h cho 2 việc phụ Huyền Vũ; trước đó 4-9, mục 30 tu vi x2 + máu x1,5), Trúc Cơ ~3 giờ", () => {
     expect(off.kimDanHours).toBeGreaterThanOrEqual(3.8);
     expect(off.kimDanHours).toBeLessThanOrEqual(7);
-    expect(off.nguyenAnhHours).toBeGreaterThanOrEqual(4);
+    // A chốt 18/12 (#2036): sàn nhịp Nguyên Anh nới 4 -> 3,9 h cho 2 việc phụ sứ giả Huyền Vũ Môn (đo thật 3,964 h); Nguyên Anh HẾT ngân sách việc phụ, KHÔNG thêm việc phụ Nguyên Anh nào nữa nếu chưa hỏi A.
+    expect(off.nguyenAnhHours).toBeGreaterThanOrEqual(3.9);
     expect(off.nguyenAnhHours).toBeLessThanOrEqual(9);
     expect(off.truncoMinutes).toBeGreaterThan(150);
     expect(off.truncoMinutes).toBeLessThan(210);
