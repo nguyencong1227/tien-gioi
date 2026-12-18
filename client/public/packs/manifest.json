@@ -343,6 +343,11 @@
       "mapId": "ho_lam_hai",
       "files": [
         {
+          "path": "map-ho_lam_hai/scenery.json",
+          "bytes": 11599,
+          "sha256": "e7660e4eafc20492d9515404d13d284fc8c005349cfc2086fa0b280c89fcb903"
+        },
+        {
           "path": "map-ho_lam_hai/tileset_world.png",
           "bytes": 19644,
           "sha256": "3de0bba1d2d844dee662734fa1783cf496122517959c5bf7d8980d4a7cdc77f8"
@@ -353,7 +358,7 @@
           "sha256": "83170da391222fd0d8ae73d18ed8956e24a4836fbd72368cdcf447c9adf51123"
         }
       ],
-      "bytes": 148543
+      "bytes": 160142
     },
     {
       "id": "map:kiem_trach",
