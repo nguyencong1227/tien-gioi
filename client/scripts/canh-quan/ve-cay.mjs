@@ -458,15 +458,14 @@ export const KHAC_CAY = {
     }
     c.blob(cx, y1, 12, 2.6, dat);
   },
-  /** Táo gai dại: bụi thấp ba vồng (giữa cao, hai bên thấp), gốc chẻ lộ dưới tán, cành gai toả hình quạt, quả khô đỏ sẫm từng chùm. */
+  /** Táo gai dại: bụi thấp ba vồng (giữa cao, hai bên thấp), gốc ngắn lộ dưới tán, cành gai toả hình quạt, quả khô đỏ sẫm từng chùm. */
   tao_gai_dai(c, R, P) {
     const cx = c.w / 2;
     const canh = c.use(0x4e4034);
     const qua = c.use(0x8e2f2c);
     const d = R() < 0.5 ? -1 : 1;
-    // gốc chẻ đôi lộ ra dưới tán (bụi không ngồi bệt thành hộp)
-    for (const dx of [-4, 3])
-      c.limb(cx + dx * 0.5, c.h - 1, cx + dx, c.h * 0.78, 0.6, 0.5, canh, 2 + (dx > 0));
+    // gốc ngắn lộ ra dưới tán (bụi không ngồi bệt thành hộp, cũng không thành hai chân)
+    c.limb(cx, c.h - 1, cx, c.h * 0.8, 1.6, 1.2, canh);
     // cành gai toả quạt từ tâm bụi, chìa khỏi tán 4-6 px, mỗi cành một gai ngạnh
     for (const g of [-70, -38, -8, 24, 52, 78]) {
       const a = ((g + R() * 10 - 5 - 90) * Math.PI) / 180;
@@ -484,7 +483,7 @@ export const KHAC_CAY = {
     c.blob(cx - c.w * 0.25, c.h * 0.73, c.w * 0.19, c.h * 0.14, P.leaf);
     c.blob(cx + c.w * 0.26, c.h * 0.71, c.w * 0.18, c.h * 0.15, P.leaf);
     c.blob(cx + d * c.w * 0.1, c.h * 0.48, c.w * 0.13, c.h * 0.1, P.leaf);
-    c.blob(cx + d * 2, c.h * 0.82, c.w * 0.2, c.h * 0.1, P.leaf);
+    c.blob(cx + d * 2, c.h * 0.84, c.w * 0.22, c.h * 0.1, P.leaf);
     leafTexture(c, R, P.leaf, 18);
     // quả khô: ba chùm 2-3 quả thay vì rắc đều
     for (const [ux, uy] of [
