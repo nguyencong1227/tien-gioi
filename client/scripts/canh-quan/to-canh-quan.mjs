@@ -1,0 +1,131 @@
+// Dựng "TỜ CẢNH QUAN" của một bản đồ (mục 84, #2141; `docs/THIET_KE_CANH_DA_DANG.md` mục 2.3): đọc `docs/canh-quan/<id>.md`, vẽ MỌI (loại, biến thể) của bảng
+// Cây / Thảm thực vật / Cảnh rồi xếp vào một tờ rộng đúng bằng `tileset_world.png` (396 px) để nối DƯỚI ảnh đó (cùng một texture). Trả tờ + bảng khung
+// `{ tên: { x, y, w, h, ax, ay } }` (toạ độ trong tờ; người nối cộng thêm chiều cao ảnh gốc vào `y`) + tên khung của từng loại theo thứ tự biến thể.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, URL } from "node:url";
+import { Surface } from "../avatar/surface.mjs";
+import { parseCanhQuanMd } from "../canh-quan-md.mjs";
+import { mauTuTen } from "./mau.mjs";
+import { veCanh } from "./ve-canh.mjs";
+import { veCay } from "./ve-cay.mjs";
+import { veTham } from "./ve-tham.mjs";
+
+export const TO_RONG = 396;
+const KHE = 2;
+const DOCS = fileURLToPath(new URL("../../../docs/canh-quan/", import.meta.url));
+const ch = (h, i) => (h >> (16 - 8 * i)) & 255;
+const mix = (a, b, k) =>
+  [0, 1, 2].reduce((acc, i) => (acc << 8) | Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * k), 0);
+/** Màu "thuộc lá" (lục trội): biến thể kiểu này là màu TÁN; còn lại (hồng, trắng, tím...) là màu HOA / đốm sáng. */
+const laMauLa = (h) => ch(h, 1) >= ch(h, 0) - 6 && ch(h, 1) > ch(h, 2) + 10;
+
+/** Bảng màu của md: `[{ vai, hex }]` theo thứ tự; `tim(/^Đá/)` lấy màu đầu tiên có vai khớp. */
+export function bangMau(md) {
+  const out = [];
+  const i = md.indexOf("## Bảng màu");
+  if (i >= 0)
+    for (const l of md.slice(i).split("\n").slice(1)) {
+      if (l.startsWith("## ")) break;
+      const m = /^\|\s*([^|]+?)\s*\|\s*#([0-9a-fA-F]{6})\s*\|/.exec(l);
+      if (m) out.push({ vai: m[1], hex: parseInt(m[2], 16) });
+    }
+  return { ds: out, tim: (re, def) => out.find((x) => re.test(x.vai))?.hex ?? def };
+}
+const tenBienThe = (v) =>
+  v.includes(":")
+    ? v
+        .split(":", 2)[1]
+        .split(",")
+        .map((s) => s.trim())
+    : [""];
+const slug = (id, i) => `${id.split(".").slice(1).join("_")}_${i}`;
+
+/** Vẽ mọi khung của bản đồ `mapId`. Trả `[{ name, kind, variant, surf, ax, ay }]` theo thứ tự của md. */
+export function veBanDo(mapId, docsDir = DOCS) {
+  const md = fs.readFileSync(path.join(docsDir, `${mapId}.md`), "utf-8");
+  const { rows, errors } = parseCanhQuanMd(md);
+  if (errors.length) throw new Error(`${mapId}.md: ${errors.join("; ")}`);
+  const B = bangMau(md);
+  const la = B.tim(/^Tán/, 0x628048);
+  const da = B.tim(/^Đá/, 0xb3aca0);
+  const out = [];
+  const la_ = [];
+  const them = (kind, variant, surf) =>
+    out.push({ name: slug(kind, variant), kind, variant, surf, ax: surf.w / 2, ay: surf.h });
+  for (const r of rows["Cây"]) {
+    const [w, d] = r["Chân"].split("x").map(Number);
+    tenBienThe(r["Biến thể"]).forEach((ten, i) => {
+      const m = mauTuTen(ten);
+      la_.push(...m.la);
+      const o = {
+        dang: r["Dáng"],
+        w,
+        h: Number(r["Cao"]),
+        seed: `${r.id}#${i}`,
+        leaf: m.hex,
+        trunk: 0x6b4a34,
+      };
+      if (o.dang === "kho") o.trunk = m.hex;
+      else if (o.dang === "linh_moc")
+        Object.assign(o, {
+          leaf: mix(m.hex, 0x1c1830, 0.5),
+          accent: mix(m.hex, 0xffffff, 0.45),
+          trunk: 0x34303c,
+        });
+      else if (o.dang === "truc") o.trunk = mix(m.hex, 0xe8e8a0, 0.3);
+      // chỉ cây HOA / cây non mới coi biến thể không-phải-màu-lá là màu hoa; dáng khác (cổ thụ "vàng thu", liễu "vàng non"...) thì biến thể là màu TÁN
+      else if ((o.dang === "hoa_no" || o.dang === "non") && !laMauLa(m.hex))
+        Object.assign(o, { leaf: la, accent: m.hex });
+      else if (o.dang === "hoa_no") o.accent = 0xfff0d8;
+      if (w !== d) throw new Error(`${r.id}: chân cây ${r["Chân"]} không vuông`);
+      them(r.id, i, veCay(o));
+    });
+  }
+  for (const r of rows["Thảm thực vật"])
+    tenBienThe(r["Biến thể"]).forEach((ten, i) => {
+      const m = mauTuTen(ten);
+      la_.push(...m.la);
+      them(r.id, i, veTham({ loai: r["Loại"], mau: m.hex, la, seed: `${r.id}#${i}` }));
+    });
+  for (const r of rows["Cảnh"]) {
+    const [w] = r["Chân"].split("x").map(Number);
+    them(
+      r.id,
+      0,
+      veCanh({ loai: r["Loại"], id: r.id, w, h: Number(r["Cao"]), da, reu: la, seed: r.id }),
+    );
+  }
+  if (la_.length)
+    throw new Error(
+      `${mapId}.md: tên màu có từ lạ (thêm vào mau.mjs): ${[...new Set(la_)].join(", ")}`,
+    );
+  return out;
+}
+
+/** Xếp khung thành tờ rộng `TO_RONG` (xếp kệ: cao trước, khe `KHE` px quanh mỗi khung để lọc / phóng không lem). */
+export function xepTo(entries) {
+  const order = [...entries].sort(
+    (a, b) => b.surf.h - a.surf.h || b.surf.w - a.surf.w || (a.name < b.name ? -1 : 1),
+  );
+  const frames = {};
+  let x = KHE;
+  let y = KHE;
+  let rowH = 0;
+  for (const e of order) {
+    if (x + e.surf.w + KHE > TO_RONG) {
+      x = KHE;
+      y += rowH + KHE;
+      rowH = 0;
+    }
+    frames[e.name] = { x, y, w: e.surf.w, h: e.surf.h, ax: e.ax, ay: e.ay };
+    x += e.surf.w + KHE;
+    rowH = Math.max(rowH, e.surf.h);
+  }
+  const sheet = new Surface(TO_RONG, y + rowH + KHE);
+  for (const e of entries) sheet.blit(e.surf, frames[e.name].x, frames[e.name].y);
+  // tên khung của từng loại theo thứ tự biến thể
+  const kinds = {};
+  for (const e of entries) (kinds[e.kind] ??= [])[e.variant] = e.name;
+  return { sheet, frames, kinds };
+}
