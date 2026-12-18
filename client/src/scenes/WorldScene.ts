@@ -71,6 +71,7 @@ import {
 import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
+import { planRocks, type RockTile, type TileGrid } from "../gfx/scenery/scenery-tile";
 import { sceneryEnabled, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
 import {
   TreeSpriteCache,
@@ -763,6 +764,8 @@ export class WorldScene extends Phaser.Scene {
     rockCells?: number;
     rockCovered?: number;
     rocks?: number;
+    /** Trong `rocks`: số đá 1x1 vẽ bằng Ô của lớp `decor` (lát 3b, không thêm draw call); phần còn lại (`rocks - rockTiles`) là sprite `Image`. */
+    rockTiles?: number;
     rockState?: "none" | "done" | "kept";
     /** Số sprite cây VÀ cảnh vẽ bằng khung THẬT của tờ cảnh quan (L4); phần còn lại là hình tạm. 0 khi gói chưa có tờ. */
     realFrames?: number;
@@ -770,6 +773,8 @@ export class WorldScene extends Phaser.Scene {
     /** Chia nhỏ thời gian thay cây (ms): tạo sprite mới / huỷ cây mặc định. */
     createMs?: number;
     destroyMs?: number;
+    /** Riêng thời gian `putRockTiles` (ms): ghi gid đá 1x1 vào lớp `decor` (đã nằm trong `destroyMs`). */
+    putMs?: number;
   };
   private visualSeq = 0;
   /** Atlas quái (các gói `atlas:hoa_than`, `atlas:luyen_hu`..., `gfx/atlas-overlay.ts`): gói đang xin / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần MỖI gói). */
@@ -1580,6 +1585,7 @@ export class WorldScene extends Phaser.Scene {
     st.rockCells = rockCells;
     st.rockCovered = rockCovered;
     st.rocks = 0;
+    st.rockTiles = 0;
     const rocksOk = rocks.length > 0 && rockCovered === rockCells;
     st.rockState = rocks.length === 0 ? "none" : rocksOk ? "done" : "kept";
     if (covered !== treeCells || !this.textures.exists(key)) {
@@ -1588,16 +1594,20 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     const fresh: Phaser.GameObjects.Image[] = [];
+    // Đá 1x1 có khung trên lưới tileset vẽ bằng Ô của lớp `decor` (cùng một lô với nền, không vỡ lô như sprite xen theo `y`); đá tảng và khung ngoài lưới vẫn là `Image`
+    const plan = planRocks(rocksOk ? rocks : [], frames, this.rockTileGrid(key));
     try {
-      const made = this.createSceneryTrees(set, looks, frames, key, fresh, rocksOk ? rocks : []);
+      const made = this.createSceneryTrees(set, looks, frames, key, fresh, plan.images);
       st.realFrames = made.real;
-      st.rocks = made.rocks;
+      st.rocks = made.rocks + plan.tiles.length;
+      st.rockTiles = plan.tiles.length;
     } catch (e) {
       // dựng sprite ném lỗi giữa chừng: huỷ phần đã tạo, giữ cây mặc định (chưa ẩn cây nào)
       for (const im of fresh) im.destroy();
       st.state = "kept";
       st.rockState = rocks.length === 0 ? "none" : "kept";
       st.rocks = 0;
+      st.rockTiles = 0;
       st.error = e instanceof Error ? e.message : String(e);
       return;
     }
@@ -1607,8 +1617,13 @@ export class WorldScene extends Phaser.Scene {
       tr.setVisible(false);
       this.retiringTrees.push(tr);
     }
-    // Ô đá mặc định (GID 622 ở lớp `decor`, đúng một ô nhìn mỗi ô `T.Rock`): gỡ SAU KHI sprite cảnh đã dựng xong (lỗi ở bước trên thì chưa gỡ gì)
-    if (rocksOk) this.removeRockTiles(rocks);
+    // Ô đá mặc định (GID 622 ở lớp `decor`, đúng một ô nhìn mỗi ô `T.Rock`): gỡ SAU KHI sprite cảnh đã dựng xong (lỗi ở bước trên thì chưa gỡ gì); đá vẽ bằng ô thì ĐỔI gid tại chỗ
+    if (rocksOk) {
+      this.removeRockTiles(plan.images);
+      const tp = performance.now();
+      this.putRockTiles(plan.tiles);
+      st.putMs = performance.now() - tp; // riêng thời gian ghi ô (A hỏi ở #2261: không để `putTileAt` từng ô ăn thời gian khung đầu)
+    }
     const t2 = performance.now();
     this.visualTrees = fresh; // gồm cả sprite cảnh chặn (cùng độ sâu theo `y`, không vào bộ mờ vì thấp hơn 3 ô)
     this.buildOccluders(); // cổ thụ cao >= 3 ô vào bộ mờ che người (L3)
@@ -1617,6 +1632,32 @@ export class WorldScene extends Phaser.Scene {
     st.applyMs = t3 - t0;
     st.createMs = t1 - t0;
     st.destroyMs = t2 - t1;
+  }
+
+  /** Tileset của lớp `decor` + cỡ ảnh texture thật cho `planRocks`; `null` (mọi đá vẽ bằng `Image`) khi thiếu bản đồ hình hoặc texture. */
+  private rockTileGrid(key: string): TileGrid | null {
+    const ts = this.visualMap?.tileset;
+    const src = this.textures.exists(key) ? this.textures.get(key).source[0] : undefined;
+    if (!ts || !src) return null;
+    return {
+      firstgid: ts.firstgid,
+      columns: ts.columns,
+      baseRows: Math.ceil(ts.tilecount / ts.columns),
+      margin: ts.margin,
+      spacing: ts.spacing,
+      imageW: src.width,
+      imageH: src.height,
+    };
+  }
+
+  /** Ghi gid đá vào lớp `decor` (thay GID 622 tại chỗ, lật ngang nếu khuôn lật). Không đổi `map.tiles` (va chạm). */
+  private putRockTiles(tiles: readonly RockTile[]) {
+    const decor = this.visualLayers[1];
+    if (!decor) return;
+    for (const t of tiles) {
+      const tile = decor.putTileAt(t.gid, t.x, t.y, false);
+      if (tile && t.flip) tile.setFlip(true, false);
+    }
   }
 
   /** Gỡ ô đá mặc định ở mọi ô các khuôn cảnh chặn phủ (lưới nhìn 1:1 với lưới logic: ô logic (x, y) = ô nhìn (x, y) của lớp `decor`, `visualLayers[1]`). Không đổi `map.tiles` (va chạm). */
