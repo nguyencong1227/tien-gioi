@@ -250,6 +250,22 @@ describe("quest-walk: buildBotKit với bảng chiêu giả (lọc hình / tầm
     expect(plan.map((k) => k.id)).toEqual(["don", "quat"]);
   });
 
+  it("cùng điểm một tia/hồi chiêu thì ưu tiên sát thương trên mỗi linh lực (mult/mpPct) cao hơn (#2032 việc 2); nhân chéo KHÔNG chia (mpPct=0 vẫn đúng)", () => {
+    // Hai chiêu CÙNG mult + CÙNG cooldown → CÙNG điểm score; khác mpPct → khác mult/mpPct.
+    // Đặt id alphabetically NGƯỢC với dpom (chiêu dpom cao có id "later") để bỏ tie-break (rơi về khoá id) sẽ reorder → đột biến ĐỎ.
+    const { plan } = buildBotKit(4, 8, [
+      mk("aaa_loati", { mult: 2, cooldown: 2000, mpPct: 0.2 }), // dpom = 10
+      mk("zzz_kinhi", { mult: 2, cooldown: 2000, mpPct: 0.1 }), // dpom = 20 (cao hơn → đứng trước)
+    ]);
+    expect(plan.map((k) => k.id)).toEqual(["zzz_kinhi", "aaa_loati"]);
+    // mpPct=0 (chiêu miễn phí) thắng tie-break mà KHÔNG chia (không NaN):
+    const free = buildBotKit(4, 8, [
+      mk("aaa_co_tien", { mult: 2, cooldown: 2000, mpPct: 0.1 }), // dpom = 20
+      mk("zzz_mienphi", { mult: 2, cooldown: 2000, mpPct: 0 }), // dpom = vô cùng (miễn phí) → đứng trước
+    ]);
+    expect(free.plan.map((k) => k.id)).toEqual(["zzz_mienphi", "aaa_co_tien"]);
+  });
+
   it("tầng thấp không học được chiêu có reqTier cao hơn dù đủ cảnh giới (theo skillReqMet của máy chủ); tầng đủ thì được", () => {
     const sk = [
       mk("cao_tang", { reqRealm: 2, reqTier: 5, mult: 99 }),
