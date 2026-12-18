@@ -466,9 +466,10 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       expect(ev.rows[0].noisy).toBe(true);
     });
 
-    it("jsReportOnly: JS vượt trần kể cả lúc tải <= 4 chỉ CẢNH BÁO, KHÔNG vi phạm (runner CI 4 vCPU SwiftShader)", () => {
+    it("jsReportOnly: JS vượt trần kể cả lúc tải <= 4 chỉ CẢNH BÁO, KHÔNG vi phạm; bảng đánh dấu cột JS là chỉ báo (runner CI 4 vCPU SwiftShader)", () => {
       const ev = evaluateSceneryDelta(loaded(3.95, 0.8), { jsReportOnly: true });
       expect(ev.ok).toBe(true);
+      expect(ev.jsReportOnly).toBe(true);
       expect(ev.violations).toEqual([]);
       expect(ev.rows[0].jsReported).toBe(true);
       expect(ev.rows[0].bad).toEqual([]);
@@ -476,10 +477,19 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
         ev.warnings.some((w: string) => w.includes("chế độ chỉ báo JS p95") && w.includes("0.8")),
       ).toBe(true);
       const md = formatSceneryDeltaSummary(ev);
+      expect(md).toContain("JS p95 thêm (ms, chỉ báo)");
       expect(md).toContain("⚠️ JS chỉ báo");
+      // Kể cả khi KHÔNG vượt trần JS, bảng vẫn đánh dấu cột JS là chỉ báo; mặc định thì không
+      const clean = evaluateSceneryDelta(loaded(3.95, 0.1), { jsReportOnly: true });
+      expect(clean.ok).toBe(true);
+      expect(clean.jsReportOnly).toBe(true);
+      expect(formatSceneryDeltaSummary(clean)).toContain("JS p95 thêm (ms, chỉ báo)");
+      const normal = evaluateSceneryDelta(loaded(3.95, 0.1));
+      expect(normal.jsReportOnly).toBe(false);
+      expect(formatSceneryDeltaSummary(normal)).not.toContain("chỉ báo");
     });
 
-    it("jsReportOnly: draw call, heap, ready=false VẪN VI PHẠM CỨNG và strictJs thắng jsReportOnly", () => {
+    it("jsReportOnly: draw call, heap, ready=false, tierActual sai, THIẾU số đo JS VẪN VI PHẠM CỨNG và strictJs thắng jsReportOnly", () => {
       const draw = evaluateSceneryDelta(loaded(3.95, 0.8, { drawCallsP95: 9 }), {
         jsReportOnly: true,
       });
@@ -498,13 +508,29 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
         jsReportOnly: true,
       });
       expect(notReady.ok).toBe(false);
+      const wrongTier = evaluateSceneryDelta(loaded(3.95, 0, { tierActual: "mid" }), {
+        jsReportOnly: true,
+      });
+      expect(wrongTier.ok).toBe(false);
+      expect(
+        wrongTier.violations.some((v: { metric: string }) => v.metric.includes("bậc thật")),
+      ).toBe(true);
+      const missingJs = evaluateSceneryDelta(loaded(3.95, 0, { updateP95Ms: null }), {
+        jsReportOnly: true,
+      });
+      expect(missingJs.ok).toBe(false);
+      expect(
+        missingJs.violations.some((v: { metric: string }) => v.metric.includes("thiếu số đo")),
+      ).toBe(true);
       // strictJs luôn thắng jsReportOnly nếu truyền cả hai
       const both = evaluateSceneryDelta(loaded(3.95, 0.8), {
         strictJs: true,
         jsReportOnly: true,
       });
       expect(both.ok).toBe(false);
+      expect(both.jsReportOnly).toBe(false);
       expect(both.violations[0].metric).toBe("JS update p95 thêm so với nền");
+      expect(formatSceneryDeltaSummary(both)).not.toContain("JS p95 thêm (ms, chỉ báo)");
     });
 
     it("bảng tóm tắt ghi '⚠️ JS nhiễu (tải cao)' thay vì ✅ sạch", () => {

@@ -39,7 +39,7 @@ on:
         required: false
         default: ""
       strict_js:
-        description: "Chặn cứng JS p95 vượt trần chênh lệch (mặc định false trên CI SwiftShader vì Chrome phần mềm kéo loadAvg1 4,4-5,9 gây nhiễu JS p95; cổng cứng CI là draw call + heap + ready, bật true chỉ khi thử trên runner rảnh khác)"
+        description: "Chặn cứng JS p95 vượt trần chênh lệch (mặc định false trên CI SwiftShader: truyền --js-report-only / PERF_JS_REPORT_ONLY=1 để JS p95 luôn chỉ báo do tải 3,7-5,9 gây nhiễu; cổng cứng là draw call + heap + ready + tierActual; bật true chỉ khi thử trên runner rảnh)"
         type: boolean
         required: false
         default: false
