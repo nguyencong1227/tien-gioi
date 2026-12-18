@@ -289,6 +289,8 @@ describe("bảng khung tờ SAI thì báo rõ (không đoán, không ghi nửa c
     ).toMatch(bad);
     // khung không chia hết 16, khung 16x16, và col / row ở cấp khung cùng `cells`
     expect(msg(withCells(good, { w: 30 })), "w không chia hết 16").toMatch(bad);
+    // w = 24 (1,5 ô): (24 / 16) x (32 / 16) = 3 ô: SỐ ô khớp công thức nhưng khung không chia hết 16
+    expect(msg(withCells(good.slice(0, 3), { w: 24 })), "w = 24 (3 ô khớp công thức)").toMatch(bad);
     expect(
       msg(withCells([{ col: 3, row: 29 }], { w: 16, h: 16, ax: 8, ay: 16 })),
       "khung 16x16 không dùng cells",

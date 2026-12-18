@@ -219,12 +219,10 @@ export function readSheet(mapId, sheet, errors) {
       }
     }
     // Cảnh NHIỀU Ô (#2259 của I): khung liền (w, h chia hết 16, không phải 16x16) có thêm `cells: [{ col, row }]` dài (w/16) x (h/16), HÀNG TRƯỚC, mỗi ô là bản cắt trên lưới như khung
-    // 16x16 (ô trong ảnh ĐÃ nối, trong tờ). Khung đó KHÔNG có `col` / `row` ở cấp khung. Mọi ô lưới (khung 16x16 lẫn `cells`) chỉ thuộc MỘT khung (hai khung chung ô là vẽ chồng hình).
+    // 16x16 (ô trong ảnh ĐÃ nối, trong tờ). Khung đó KHÔNG có `col` / `row` ở cấp khung (khối `col` / `row` ở trên đã bác: khung không phải 16x16 mà có `col` / `row` là lỗi, và khung 16x16 thì không được có `cells`). Mọi ô lưới (khung 16x16 lẫn `cells`) chỉ thuộc MỘT khung (hai khung chung ô là vẽ chồng hình).
     if (f.cells !== undefined) {
       const cells = f.cells;
       const ok =
-        f.col === undefined &&
-        f.row === undefined &&
         f.w % GRID_TILE === 0 &&
         f.h % GRID_TILE === 0 &&
         !(f.w === GRID_TILE && f.h === GRID_TILE) &&
@@ -240,7 +238,7 @@ export function readSheet(mapId, sheet, errors) {
         );
       if (!ok) {
         e(
-          `khung "${name}": cells phải dài (rộng / ${GRID_TILE}) x (cao / ${GRID_TILE}), mỗi ô { col 0..${GRID_COLS - 1}, row } nằm trong tờ, khung chia hết ${GRID_TILE} (không phải ${GRID_TILE}x${GRID_TILE}) và không có col / row ở cấp khung`,
+          `khung "${name}": cells phải dài (rộng / ${GRID_TILE}) x (cao / ${GRID_TILE}), mỗi ô { col 0..${GRID_COLS - 1}, row } nằm trong tờ, khung chia hết ${GRID_TILE} (không phải ${GRID_TILE}x${GRID_TILE})`,
         );
         continue;
       }
