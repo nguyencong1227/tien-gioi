@@ -6,6 +6,7 @@
  *   node client/scripts/dung-canh-quan.mjs --check    # không ghi: đỏ (mã 1) nếu tệp trên đĩa lệch bản sinh
  *   node client/scripts/dung-canh-quan.mjs --only lac_ha
  *
+ * Có `docs/art/tu-lam/canh-quan/to-<id>.json` (bảng khung tờ của Dev I) thì dùng khung thật cho loại có trong bảng (xem `canh-quan-md.mjs`); không có thì hình tạm như trước.
  * Chưa có md thật (README là khung): không làm gì, mã thoát 0. md có mà chưa có thư mục gói `map-<id>` (vd bí cảnh) thì BỎ QUA có báo (cảnh vẽ như hiện nay).
  * md sai khung / sai lược đồ thì ném lỗi gom đủ dòng (sửa md, đừng sửa tệp sinh bằng tay).
  */
@@ -29,10 +30,31 @@ export function listCanhQuanIds(docsDir = DEFAULT_DOCS_DIR) {
     .sort();
 }
 
-/** Chuỗi `scenery.json` sinh cho `id` (đọc md thật trong `docsDir`). */
+/**
+ * Thư mục bảng khung tờ cảnh quan của Dev I (`to-<id>.json`) theo `docsDir`: cùng gốc `docs/` (`docs/canh-quan` -> `docs/art/tu-lam/canh-quan`), nên thư mục md TẠM của test
+ * không bao giờ vô tình đọc bảng THẬT của repo.
+ */
+export const sheetDirOf = (docsDir = DEFAULT_DOCS_DIR) =>
+  path.join(docsDir, "..", "art", "tu-lam", "canh-quan");
+
+/** Bảng khung của `id` (đối tượng JSON) nếu có, không thì `null` (bản đồ chưa có tờ: dựng hình tạm như trước). Tệp có mà hỏng JSON thì ném lỗi, không im lặng bỏ. */
+export function sheetFor(id, docsDir = DEFAULT_DOCS_DIR) {
+  const file = path.join(sheetDirOf(docsDir), `to-${id}.json`);
+  if (!fs.existsSync(file)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (e) {
+    throw new Error(
+      `canh-quan ${id}: ${path.basename(file)} không phải JSON (${e instanceof Error ? e.message : String(e)})`,
+      { cause: e },
+    );
+  }
+}
+
+/** Chuỗi `scenery.json` sinh cho `id` (đọc md thật trong `docsDir`, kèm bảng khung tờ nếu có). */
 export function sceneryJsonFor(id, docsDir = DEFAULT_DOCS_DIR) {
   const md = fs.readFileSync(path.join(docsDir, `${id}.md`), "utf8");
-  return stringifySceneryJson(buildSceneryJson(id, parseCanhQuanMd(md)));
+  return stringifySceneryJson(buildSceneryJson(id, parseCanhQuanMd(md), sheetFor(id, docsDir)));
 }
 
 /**
