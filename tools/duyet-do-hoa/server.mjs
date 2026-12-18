@@ -59,7 +59,7 @@ function readBody(req, max) {
 
 /**
  * Dựng máy chủ (CHƯA nghe). `options`: `catalog` (tĩnh) HOẶC `getCatalog()` (async, trả `{ catalog, loi, ma_so }`, ưu tiên hơn), `store` (createDecisionStore), `images` (createImageResolver),
- * `mailer` (createMailer), `host`, `port` (để kiểm `Host`), `allowLoopback` (chỉ test / chạy thử). Trả `{ server, listen(), close() }`; `listen()` kiểm địa chỉ rồi nghe đúng `host:port`.
+ * `mailer` (createMailer), `host`, `port` (để kiểm `Host`; trong test có thể truyền `0` để hệ điều hành cấp cổng rảnh ngay lúc nghe), `allowLoopback` (chỉ test / chạy thử). Trả `{ server, listen(), close() }`; `listen()` kiểm địa chỉ, nghe ở `host:port`, cập nhật `Host` theo cổng thật và trả về số cổng đó.
  */
 export function createDuyetServer({
   catalog,
@@ -84,7 +84,8 @@ export function createDuyetServer({
       { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
       JSON.stringify(obj),
     );
-  const expectedHost = `${host}:${port}`;
+  let boundPort = port;
+  let expectedHost = `${host}:${boundPort}`;
 
   async function handle(req, res) {
     // Chống DNS rebinding / truy cập bằng tên lạ: Host phải đúng địa chỉ đang nghe.
@@ -202,7 +203,12 @@ export function createDuyetServer({
         server.once("error", reject);
         server.listen(port, host, () => {
           server.off("error", reject);
-          resolve(undefined);
+          const addr = server.address();
+          if (addr && typeof addr === "object") {
+            boundPort = addr.port;
+            expectedHost = `${host}:${boundPort}`;
+          }
+          resolve(boundPort);
         });
       }),
     close: () => new Promise((resolve) => server.close(() => resolve(undefined))),
