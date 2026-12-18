@@ -219,11 +219,23 @@ describe("Vô Nhai Uyên — bot solo đi tháp (máy chủ thật, #2057 T6 ph�
       TOWER_REWARD[f1.band][f1.kind].coin,
     );
 
-    // HUD `towerState` cuối báo tầng đã thắng, đã nhận thưởng.
-    const last = bot.towerStates.at(-1);
-    expect(last?.floor, "towerState tầng 1").toBe(1);
-    expect(last?.best, "HUD best = 1").toBe(1);
-    expect(TOWER_DAILY_FLOORS - (last?.rewardsLeft ?? 0), "đã tính thưởng 1 tầng hôm nay").toBe(1);
+    // HUD `towerState` báo tầng đã thắng, đã nhận thưởng. Chờ THEO ĐIỀU KIỆN (KHÔNG đọc `at(-1)` đồng bộ —
+    // ca 2 đã làm đúng cách này). Thưởng ghi sổ qua `towerWin` BẤT ĐỒNG BỘ: `souls.update` ghi file chân linh
+    // best=1 (điều kiện `waitFor` trên trả về ngay ở đây) TRƯỚC khi tin `towerState` best=1 được gửi tới client
+    // (`towerWin`: souls.update → publishSoul cập nhật in-memory → payTowerFloorReward → sendTowerState). Dưới
+    // tải full-suite khe này rộng ra → `at(-1)` bắt tin "fighting" cũ best=0 (flake A+B báo "HUD best = 1").
+    // Chờ ĐÚNG trạng thái cần kiểm nên răng KHÔNG đổi: game KHÔNG gửi towerState best=1 thì `waitFor` hết giờ ĐỎ.
+    const last = await waitFor(
+      () =>
+        bot.towerStates.find(
+          (s) => s.floor === 1 && s.best === 1 && TOWER_DAILY_FLOORS - (s.rewardsLeft ?? 0) === 1,
+        ),
+      5000,
+      "HUD towerState tầng 1 (best=1, thưởng 1 tầng)",
+    );
+    expect(last.floor, "towerState tầng 1").toBe(1);
+    expect(last.best, "HUD best = 1").toBe(1);
+    expect(TOWER_DAILY_FLOORS - (last.rewardsLeft ?? 0), "đã tính thưởng 1 tầng hôm nay").toBe(1);
   }, 30_000);
 
   it("thăng HAI tầng liên tiếp (towerNext qua giao thức client thật): best=2, daily.floors=2, Linh thạch cộng dồn đúng hai phần thưởng", async () => {
