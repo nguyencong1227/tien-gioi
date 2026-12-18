@@ -1,0 +1,201 @@
+// Bộ VẼ CẢNH theo cột `Loại` của bảng Cảnh trong `docs/canh-quan/<id>.md` (mục 84, #2141): đá tảng, vách, bia, đèn đá, tượng, cổng, cầu, đình lầu, tàn tích.
+// Cỡ khung = `Chân` (rộng) x `Cao`, 16 px mỗi ô; neo ở giữa đáy. Bảng Cảnh không có cột biến thể: màu lấy từ "Bảng màu" của bản đồ (`da` = đá, `go` = gỗ,
+// `mai` = mái / điểm nhấn, `reu` = rêu / lá), hình dáng đổi theo hạt giống + từ khoá trong id (`reu`, `nut`, `tron`, `gay`...).
+import { Canvas, rng } from "./ve-cay.mjs";
+
+/** Khối hộp có mặt trên sáng, mặt phải tối. */
+function box(c, r, x0, y0, x1, y1, topLight = true) {
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++)
+      c.put(x, y, r, topLight && y === y0 ? 0 : x >= x1 - 1 ? 2 : x === x0 ? 0 : 1);
+}
+/** Tảng đá: khối tròn dẹt nhiều mặt; `kieu`: tron | reu | nut | nhon. */
+function rock(c, R, P, cx, base, rx, ry, kieu) {
+  c.blob(cx, base - ry, rx, ry, P.da);
+  c.blob(cx - rx * 0.35, base - ry * 1.25, rx * 0.6, ry * 0.7, P.da);
+  if (kieu === "nhon") c.blob(cx + rx * 0.25, base - ry * 1.7, rx * 0.42, ry * 0.7, P.da);
+  // mặt cắt: vệt tối chéo
+  for (let i = 0; i < rx; i++) {
+    const x = Math.round(cx + rx * 0.15 + i * 0.5);
+    const y = Math.round(base - ry * 1.3 + i);
+    if (c.has(x, y) && c.has(x + 1, y) && c.has(x, y + 1)) c.put(x, y, P.da, 2);
+  }
+  if (kieu === "reu")
+    // rêu phủ đỉnh: hai điểm trên cùng của mỗi cột ở nửa trên tảng đá
+    for (let x = Math.floor(cx - rx); x <= cx + rx; x++)
+      for (let y = 0; y < base - ry * 0.9; y++)
+        if (c.has(x, y)) {
+          c.put(x, y, P.reu, 1);
+          if (c.has(x, y + 1)) c.put(x, y + 1, P.reu, R() < 0.5 ? 0 : 1);
+          if (c.has(x, y + 2) && R() < 0.4) c.put(x, y + 2, P.reu, 2);
+          break;
+        }
+  if (kieu === "nut") {
+    let x = cx - rx * 0.2;
+    for (let y = Math.round(base - ry * 1.8); y < base - 1; y++) {
+      if (c.has(Math.round(x), y) && c.has(Math.round(x) - 1, y) && c.has(Math.round(x) + 1, y))
+        c.put(x, y, P.trang, 0);
+      x += R() < 0.5 ? 0.7 : -0.4;
+    }
+  }
+}
+const kieuDa = (id, R) =>
+  /reu/.test(id)
+    ? "reu"
+    : /nut|van/.test(id)
+      ? "nut"
+      : /tron|cuoi/.test(id)
+        ? "tron"
+        : R() < 0.5
+          ? "nhon"
+          : "tron";
+
+const LOAI = {
+  da_tang(c, R, P, o) {
+    if (o.w === 1) rock(c, R, P, 8, 15.5, 6, 4.6, kieuDa(o.id, R));
+    else {
+      rock(c, R, P, 15, 31.5, 12.5, 9, kieuDa(o.id, R));
+      rock(c, R, P, 24, 31.5, 5.5, 4.4, "tron");
+    }
+  },
+  /** Vách đá 2x2 cao 3: ba tầng đá xếp, đỉnh lởm chởm, có rêu. */
+  vach(c, R, P) {
+    for (const [cx, base, rx, ry] of [
+      [16, 47.5, 14, 9],
+      [11, 36, 9, 8],
+      [21, 34, 8.5, 9],
+      [15, 22, 8, 8],
+      [20, 13, 4.5, 6],
+    ])
+      c.blob(cx, base - ry, rx, ry, P.da);
+    for (let i = 0; i < 16; i++) {
+      const x = 4 + Math.floor(R() * 24);
+      const y = 6 + Math.floor(R() * 38);
+      if (!c.has(x, y) || !c.has(x - 1, y) || !c.has(x + 1, y)) continue;
+      for (let j = 0; j < 3 + Math.floor(R() * 4); j++)
+        if (c.has(x, y + j + 1)) c.put(x + (j % 2), y + j, P.da, 2);
+    }
+    for (let x = 4; x < 28; x++)
+      for (let y = 4; y < 30; y++)
+        if (c.has(x, y) && !c.has(x, y - 1) && R() < 0.55) c.put(x, y, P.reu, R() < 0.5 ? 0 : 1);
+  },
+  /** Bia đá: phiến đứng đầu bo trên bệ, không chữ (chỉ hai vạch khắc trừu tượng). */
+  bia(c, R, P) {
+    box(c, P.da, 3, 27, 12, 31);
+    box(c, P.da, 5, 9, 10, 27);
+    c.blob(8, 9.5, 3, 3, P.da);
+    for (const y of [14, 18, 22]) for (let x = 6; x <= 8; x++) if (R() < 0.8) c.put(x, y, P.da, 2);
+    if (R() < 0.6) for (let x = 3; x <= 6; x++) c.put(x, 26, P.reu, 1);
+  },
+  /** Đèn đá: bệ, trụ, lồng đèn có lửa, mái chóp. */
+  den_da(c, R, P) {
+    box(c, P.da, 4, 28, 11, 31);
+    box(c, P.da, 6, 19, 9, 28);
+    box(c, P.da, 4, 13, 11, 19);
+    for (let y = 14; y <= 17; y++) for (let x = 6; x <= 9; x++) c.put(x, y, P.lua, y < 16 ? 0 : 1);
+    for (let i = 0; i < 5; i++)
+      for (let x = 3 + i; x <= 12 - i; x++) c.put(x, 12 - i, P.da, i === 0 ? 2 : x < 8 ? 0 : 1);
+    c.put(7, 7, P.da, 0);
+    c.put(8, 7, P.da, 1);
+  },
+  /** Tượng đá: bệ + hình người ngồi cách điệu (đầu, vai, thân), không mặt. */
+  tuong(c, R, P) {
+    box(c, P.da, 3, 26, 12, 31);
+    c.blob(8, 21, 4.6, 5.5, P.da);
+    c.blob(8, 16, 3.4, 2.4, P.da);
+    c.blob(8, 11, 2.6, 2.8, P.da);
+    for (let x = 6; x <= 9; x++) c.put(x, 23, P.da, 2);
+    if (R() < 0.7) for (let x = 4; x <= 7; x++) c.put(x, 25, P.reu, 1);
+  },
+  /** Cổng gỗ 2x1: hai cột + xà ngang + mái nhỏ. */
+  cong(c, R, P) {
+    box(c, P.go, 4, 10, 7, 31);
+    box(c, P.go, 24, 10, 27, 31);
+    box(c, P.go, 2, 11, 29, 14);
+    box(c, P.go, 5, 17, 26, 18);
+    for (let i = 0; i < 5; i++)
+      for (let x = 1 + i * 2; x <= 30 - i * 2; x++)
+        c.put(x, 9 - i, P.mai, i === 4 ? 0 : x < 16 ? 1 : 2);
+    c.put(1, 9, P.mai, 0);
+    c.put(30, 9, P.mai, 2);
+  },
+  /** Cầu / bến gỗ 2x1 cao 1: ván ngang + cọc. */
+  cau(c, R, P) {
+    box(c, P.go, 1, 5, 30, 11);
+    for (let x = 4; x < 30; x += 5) for (let y = 6; y <= 10; y++) c.put(x, y, P.go, 2);
+    for (const x of [3, 14, 26]) box(c, P.go, x, 11, x + 2, 15, false);
+    for (const x of [2, 27]) box(c, P.go, x, 1, x + 2, 5);
+  },
+  /** Đình / miếu nhỏ: nền đá, thân gỗ có cửa tối, mái cong. */
+  dinh_lau(c, R, P, o) {
+    const W = o.w * 16;
+    const m = W / 2;
+    box(c, P.da, 2, 28, W - 3, 31);
+    box(c, P.go, 4, 17, W - 5, 28);
+    for (let y = 20; y <= 27; y++) for (let x = m - 2; x <= m + 1; x++) c.put(x, y, P.toi, 1);
+    for (let i = 0; i < 7; i++) {
+      const hw = m - 1 - i * (m / 8);
+      for (let x = Math.round(m - hw); x <= Math.round(m + hw - 1); x++)
+        c.put(x, 16 - i, P.mai, i === 6 ? 0 : x < m ? 1 : 2);
+    }
+    // đầu đao cong lên
+    c.put(1, 15, P.mai, 0);
+    c.put(W - 2, 15, P.mai, 2);
+    c.put(m - 1, 8, P.lua, 0);
+    c.put(m, 8, P.lua, 1);
+  },
+  /** Tàn tích: cột gãy + mảng tường đổ, phủ rêu. */
+  tan_tich(c, R, P, o) {
+    const W = o.w * 16;
+    const H = o.h * 16;
+    box(c, P.da, 2, H - 4, W - 3, H - 1);
+    const colH = H > 16 ? 16 + Math.floor(R() * 6) : 8;
+    box(c, P.da, 4, H - 4 - colH, 8, H - 4);
+    // đầu cột gãy chéo
+    for (let i = 0; i < 4; i++)
+      for (let x = 4; x <= 4 + i; x++) c.put(x, H - 5 - colH - (3 - i) + 3, P.da, 0);
+    if (o.w > 1) {
+      box(c, P.da, 14, H - 14, 27, H - 4);
+      for (let x = 14; x <= 27; x += 4)
+        for (let y = H - 13; y < H - 4; y += 3) c.put(x + ((y / 3) % 2 ? 2 : 0), y, P.da, 2);
+      for (let x = 20; x <= 27; x++)
+        for (let y = H - 14; y < H - 14 + (x - 20) * 0.8; y++) c.put(x, y, P.da, 2);
+    }
+    for (let x = 2; x < W - 2; x++) if (R() < 0.35) c.put(x, H - 5, P.reu, R() < 0.5 ? 0 : 1);
+  },
+};
+/** Loại riêng chưa có hình: trụ đá thấp có đỉnh sáng. */
+LOAI.khac = (c, R, P) => {
+  box(c, P.da, 4, 27, 11, 31);
+  box(c, P.da, 6, 12, 9, 27);
+  c.blob(8, 10, 2.6, 2.6, P.mai);
+};
+
+/** Vẽ một cảnh. `w` / `h` = `Chân` rộng / `Cao` (ô); màu gốc `da`, `go`, `mai`, `reu`. */
+export function veCanh({
+  loai,
+  id,
+  w = 1,
+  h = 2,
+  da = 0xb3aca0,
+  go = 0x8a6444,
+  mai = 0x6a4a3a,
+  reu = 0x628048,
+  seed,
+}) {
+  const fn = LOAI[loai];
+  if (!fn) throw new Error(`veCanh: chưa có loại '${loai}'`);
+  const c = new Canvas(16 * w, 16 * h);
+  const P = {
+    da: c.use(da),
+    go: c.use(go),
+    mai: c.use(mai),
+    reu: c.use(reu),
+    lua: c.use(0xffd98a),
+    trang: c.use(0xf4f0e6),
+    toi: c.use(0x3a2c26),
+  };
+  fn(c, rng(seed), P, { id: id ?? seed, w, h });
+  return c.finish();
+}
+export const LOAI_CANH = Object.keys(LOAI);
