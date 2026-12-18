@@ -167,6 +167,7 @@ export function readSheet(mapId, sheet, errors) {
     return null;
   }
   const frames = new Map();
+  const gridUsed = new Map(); // "col,row" -> tên khung đã chiếm ô lưới đó (khung 16x16 và `cells` của cảnh nhiều ô không được chung ô)
   const slugOf = new Map(); // tên bảng -> tên scenery.json
   for (const [name, f] of Object.entries(sheet.frames)) {
     if (!/^[a-z0-9_.#]+$/.test(name)) {
@@ -217,6 +218,47 @@ export function readSheet(mapId, sheet, errors) {
         continue;
       }
     }
+    // Cảnh NHIỀU Ô (#2259 của I): khung liền (w, h chia hết 16, không phải 16x16) có thêm `cells: [{ col, row }]` dài (w/16) x (h/16), HÀNG TRƯỚC, mỗi ô là bản cắt trên lưới như khung
+    // 16x16 (ô trong ảnh ĐÃ nối, trong tờ). Khung đó KHÔNG có `col` / `row` ở cấp khung. Mọi ô lưới (khung 16x16 lẫn `cells`) chỉ thuộc MỘT khung (hai khung chung ô là vẽ chồng hình).
+    if (f.cells !== undefined) {
+      const cells = f.cells;
+      const ok =
+        f.col === undefined &&
+        f.row === undefined &&
+        f.w % GRID_TILE === 0 &&
+        f.h % GRID_TILE === 0 &&
+        !(f.w === GRID_TILE && f.h === GRID_TILE) &&
+        Array.isArray(cells) &&
+        cells.length === (f.w / GRID_TILE) * (f.h / GRID_TILE) &&
+        cells.every(
+          (c) =>
+            isObj(c) &&
+            isInt(c.col, 0, GRID_COLS - 1) &&
+            isInt(c.row, 0, 4096) &&
+            1 + GRID_STEP * c.row >= sheet.offsetY &&
+            1 + GRID_STEP * c.row - sheet.offsetY + GRID_TILE <= sheet.h,
+        );
+      if (!ok) {
+        e(
+          `khung "${name}": cells phải dài (rộng / ${GRID_TILE}) x (cao / ${GRID_TILE}), mỗi ô { col 0..${GRID_COLS - 1}, row } nằm trong tờ, khung chia hết ${GRID_TILE} (không phải ${GRID_TILE}x${GRID_TILE}) và không có col / row ở cấp khung`,
+        );
+        continue;
+      }
+    }
+    const taken =
+      f.cells !== undefined ? f.cells : f.col !== undefined ? [{ col: f.col, row: f.row }] : [];
+    let clash = false;
+    for (const c of taken) {
+      const key = `${c.col},${c.row}`;
+      const other = gridUsed.get(key);
+      if (other !== undefined) {
+        e(`khung "${name}": ô lưới (${c.col}, ${c.row}) đã thuộc khung "${other}"`);
+        clash = true;
+        break;
+      }
+    }
+    if (clash) continue;
+    for (const c of taken) gridUsed.set(`${c.col},${c.row}`, name);
     const fr = { x: f.x, y: f.y + sheet.offsetY, w: f.w, h: f.h };
     if (f.ax !== undefined) fr.ax = f.ax;
     if (f.ay !== undefined) fr.ay = f.ay;

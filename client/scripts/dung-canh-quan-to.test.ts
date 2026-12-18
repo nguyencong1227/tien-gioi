@@ -245,6 +245,77 @@ describe("bảng khung tờ SAI thì báo rõ (không đoán, không ghi nửa c
     expect(msg(fresh())).toBe("");
   });
 
+  it("cảnh NHIỀU Ô `cells` (#2259): đúng số ô hàng trước trên lưới, trong tờ, không col / row ở cấp khung, không chung ô lưới với khung khác; sai bất kỳ điều nào là lỗi", () => {
+    const NAME = "lac_ha.canh.da_a#0"; // khung 32x32 của md mẫu (chân 1x1): 4 ô
+    const withCells = (cells?: unknown, extra: Record<string, unknown> = {}) => {
+      const s = fresh();
+      Object.assign(s.frames[NAME] as unknown as Record<string, unknown>, { cells, ...extra });
+      return s;
+    };
+    const bad = /cells phải dài/;
+    // đúng: 4 ô (2 x 2), hàng trước
+    const good = [
+      { col: 3, row: 29 },
+      { col: 4, row: 29 },
+      { col: 3, row: 30 },
+      { col: 4, row: 30 },
+    ];
+    expect(msg(withCells(good))).toBe("");
+    // khung liền không đổi toạ độ ra scenery.json (client (S) vẽ bằng khung liền như cũ)
+    const j = buildWith(withCells(good)) as { frames: Record<string, Record<string, number>> };
+    expect(j.frames["lac_ha_canh_da_a_0"]).toMatchObject({ w: 32, h: 32 });
+    expect(j.frames["lac_ha_canh_da_a_0"]).not.toHaveProperty("cells");
+    // sai số ô, ô sai kiểu / ngoài dải / ngoài tờ
+    expect(msg(withCells(good.slice(0, 3))), "thiếu ô").toMatch(bad);
+    expect(msg(withCells([...good, { col: 5, row: 29 }])), "thừa ô").toMatch(bad);
+    expect(msg(withCells("x")), "không phải mảng").toMatch(bad);
+    expect(msg(withCells(good.map((c, i) => (i === 1 ? { ...c, col: 22 } : c)))), "col 22").toMatch(
+      bad,
+    );
+    expect(
+      msg(withCells(good.map((c, i) => (i === 1 ? { ...c, col: 4.5 } : c)))),
+      "col lẻ",
+    ).toMatch(bad);
+    expect(msg(withCells(good.map((c, i) => (i === 1 ? { col: 4 } : c)))), "thiếu row").toMatch(
+      bad,
+    );
+    expect(
+      msg(withCells(good.map((c, i) => (i === 1 ? { ...c, row: 27 } : c)))),
+      "row nằm trong ảnh tileset gốc",
+    ).toMatch(bad);
+    expect(
+      msg(withCells(good.map((c, i) => (i === 3 ? { ...c, row: 99 } : c)))),
+      "row ngoài tờ",
+    ).toMatch(bad);
+    // khung không chia hết 16, khung 16x16, và col / row ở cấp khung cùng `cells`
+    expect(msg(withCells(good, { w: 30 })), "w không chia hết 16").toMatch(bad);
+    expect(
+      msg(withCells([{ col: 3, row: 29 }], { w: 16, h: 16, ax: 8, ay: 16 })),
+      "khung 16x16 không dùng cells",
+    ).toMatch(bad);
+    expect(msg(withCells(good, { col: 3, row: 29 })), "col / row cấp khung cùng cells").toMatch(
+      /col \/ row phải đi cặp/,
+    );
+    // chung ô lưới: giữa hai khung `cells`, và giữa `cells` với khung 16x16 `col` / `row`
+    const s2 = withCells(good);
+    Object.assign(s2.frames["lac_ha.canh.da_b#0"] as unknown as Record<string, unknown>, {
+      cells: good,
+    });
+    expect(msg(s2), "hai khung cells chung ô").toMatch(/ô lưới \(3, 29\) đã thuộc khung/);
+    const s3 = withCells(good);
+    Object.assign(s3.frames["lac_ha.tham.hoa#0"] as unknown as Record<string, unknown>, {
+      x: 1 + 18 * 4,
+      y: 1 + 18 * 30 - s3.offsetY,
+      w: 16,
+      h: 16,
+      ax: 8,
+      ay: 16,
+      col: 4,
+      row: 30,
+    });
+    expect(msg(s3), "cells chung ô với khung 16x16").toMatch(/ô lưới \(4, 30\) đã thuộc khung/);
+  });
+
   it("loại trỏ tới khung không có trong frames; tên khung ký tự lạ", () => {
     let s = fresh();
     s.kinds["lac_ha.cay.tung"] = ["lac_ha.cay.tung#0", "ma_khong_co#9"];
