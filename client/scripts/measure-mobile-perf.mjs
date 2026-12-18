@@ -48,11 +48,13 @@ import { FX_DRIVER_SOURCE, parseFxDriverReport } from "./fx-driver.mjs";
 import {
   evaluateSceneryDelta,
   formatSceneryDeltaSummary,
+  parseOverlayTier,
   parseRepeat,
   parseSceneryReady,
   planSceneryWrite,
   sceneryPairScenarios,
   sceneryReadyJs,
+  tierMismatchNote,
 } from "./scenery-perf.mjs";
 import { freePort } from "./free-port.mjs";
 import { detectGpu, getChromeGpuFlags } from "./chrome-gpu.mjs";
@@ -572,13 +574,17 @@ try {
     await cdpSend("Page.enable");
     await cdpSend("Runtime.enable");
 
-    // Đặt viewport chuẩn di động 390x844
-    await cdpSend("Emulation.setDeviceMetricsOverride", {
-      width: 390,
-      height: 844,
-      deviceScaleFactor: 2,
-      mobile: true,
-    });
+    // Đặt viewport chuẩn di động 390x844; kịch bản `desktop` (bậc Rất cao chỉ có ở máy tính, `scenery-perf.mjs`): 1472x832 = 46 x 26 ô, DPR 1, không phải di động
+    await cdpSend(
+      "Emulation.setDeviceMetricsOverride",
+      sc.desktop
+        ? { width: 1472, height: 832, deviceScaleFactor: 1, mobile: false }
+        : { width: 390, height: 844, deviceScaleFactor: 2, mobile: true },
+    );
+    // Máy tính "đủ điều kiện Rất cao" cần >= 8 lõi (`isUltraCapable`): `taskset -c 4,6` ghim Chrome vào 2 lõi nên `navigator.hardwareConcurrency` = 2 và client chọn bậc Vừa;
+    // GIẢ số lõi báo cáo (chỉ đổi giá trị `navigator` đọc được, KHÔNG đổi số lõi thật nên phép đo CPU không đổi).
+    if (sc.desktop)
+      await cdpSend("Emulation.setHardwareConcurrencyOverride", { hardwareConcurrency: 8 });
     await cdpSend("Emulation.setCPUThrottlingRate", { rate: sc.cpuRate });
 
     // ĐẶT CHẤT LƯỢNG TƯỜNG MINH TRƯỚC KHI TRANG TẢI (chống fallback SwiftShader)
@@ -660,8 +666,10 @@ try {
         console.error("  ✗ Lớp hình Tiled / cây không dựng xong sau 20s (gói chưa tải?).");
         loadFailures++;
       } else {
+        // Cửa sổ đếm cây = đúng số ô nhìn thấy: điện thoại 40 x 22, máy tính 46 x 26 (1472 x 832 / 32 px)
+        const [winW, winH] = sc.desktop ? [46, 26] : [40, 22];
         const placed = await cdpSend("Runtime.evaluate", {
-          expression: `(() => { const sc = window.__scene, vm = sc.visualMap, W = vm.width, H = vm.height; let best = { n: -1, x: 0, y: 0 }; for (let y0 = 0; y0 + 22 <= H; y0 += 4) for (let x0 = 0; x0 + 40 <= W; x0 += 4) { let c = 0; for (let y = y0; y < y0 + 22; y++) for (let x = x0; x < x0 + 40; x++) if (vm.decor[y * W + x] === 620) c++; if (c > best.n) best = { n: c, x: x0, y: y0 }; } sc.room.send = () => {}; sc.predX = (best.x + 20) * 32; sc.predY = (best.y + 11) * 32; sc.cameras.main.centerOn(sc.predX, sc.predY); return JSON.stringify({ cayDay: best.n, cayTong: sc.visualTrees.length }); })()`,
+          expression: `(() => { const sc = window.__scene, vm = sc.visualMap, W = vm.width, H = vm.height, WW = ${winW}, WH = ${winH}; let best = { n: -1, x: 0, y: 0 }; for (let y0 = 0; y0 + WH <= H; y0 += 4) for (let x0 = 0; x0 + WW <= W; x0 += 4) { let c = 0; for (let y = y0; y < y0 + WH; y++) for (let x = x0; x < x0 + WW; x++) if (vm.decor[y * W + x] === 620) c++; if (c > best.n) best = { n: c, x: x0, y: y0 }; } sc.room.send = () => {}; sc.predX = (best.x + WW / 2) * 32; sc.predY = (best.y + WH / 2) * 32; sc.cameras.main.centerOn(sc.predX, sc.predY); return JSON.stringify({ cayDay: best.n, cayTong: sc.visualTrees.length, cuaSo: WW + "x" + WH }); })()`,
           returnByValue: true,
         });
         console.log(`  - Camera ở cụm cây dày nhất: ${placed?.result?.result?.value}`);
@@ -789,6 +797,10 @@ try {
     const heapMb = Number((heapBytes / (1024 * 1024)).toFixed(1));
     const heapGcMb = Number(((memoryGcRes?.result?.result?.value || 0) / (1024 * 1024)).toFixed(1));
     const overlayText = overlayRes?.result?.result?.value || "";
+    // Bậc THẬT của trang (lớp phủ `?perf=1`) phải bằng bậc kịch bản yêu cầu: client tự hạ bậc khi máy / viewport chưa đủ điều kiện (Rất cao chỉ ở máy tính), khi đó số đo là của bậc KHÁC
+    const tierActual = sc.pair ? parseOverlayTier(overlayText) : null;
+    const tierNote = sc.pair ? tierMismatchNote(sc.tier, tierActual) : "";
+    if (tierNote) console.error(`  ✗ ${tierNote}`);
 
     if (snap) {
       const updateP95Ms = Number((snap.updateP95Ms ?? snap.updateAvgMs ?? 0).toFixed(2));
@@ -877,8 +889,9 @@ try {
           ? {
               pair: sc.pair,
               role: sc.role,
-              ready: Boolean(pairReady?.ready),
-              readyNote: pairReady?.note ?? "",
+              ready: Boolean(pairReady?.ready) && !tierNote,
+              readyNote: tierNote || (pairReady?.note ?? ""),
+              tierActual,
               loadAvg1: Number(os.loadavg()[0].toFixed(2)),
             }
           : {}),
