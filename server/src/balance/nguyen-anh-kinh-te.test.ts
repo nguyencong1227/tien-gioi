@@ -61,8 +61,10 @@ describe("giả định và phạm vi của mô hình Nguyên Anh", () => {
 describe("nhịp cả cảnh giới Nguyên Anh", () => {
   const pace = withNguyenAnh(() => nguyenAnhPacing());
 
-  it("~4-9 giờ solo (mục tiêu PHAN_CONG_M7 mục 10 là 6-9 giờ; mục 30: tu vi x2 + máu x1,5 rút còn ~4,2 giờ, người dùng chủ ý thưởng nhiều tu vi hơn)", () => {
-    expect(pace.hours).toBeGreaterThanOrEqual(4);
+  it("~3,9-9 giờ solo (mục tiêu PHAN_CONG_M7 mục 10 là 6-9 giờ; mục 30: tu vi x2 + máu x1,5 rút còn ~4,2 giờ, người dùng chủ ý thưởng nhiều tu vi hơn; A chốt 18/12 #2036: nới sàn 4 -> 3,9 h cho 2 việc phụ Huyền Vũ Môn)", () => {
+    // A chốt 18/12 (#2036): sàn nhịp Nguyên Anh nới 4 -> 3,9 h cho 2 việc phụ sứ giả Huyền Vũ Môn ở exp sàn (đo thật 3,964 h, dư ~0,06 h).
+    // Nguyên Anh HẾT ngân sách việc phụ: KHÔNG thêm việc phụ Nguyên Anh nào nữa nếu chưa hỏi A (cần đề xuất cắt chỗ khác, vd chuỗi chính #1362).
+    expect(pace.hours).toBeGreaterThanOrEqual(3.9);
     expect(pace.hours).toBeLessThanOrEqual(9);
   });
 

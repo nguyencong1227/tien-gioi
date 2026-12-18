@@ -29,6 +29,7 @@ import {
   itemSourceViolations,
   MAPS,
   monsterArtViolations,
+  noiDungCheoViolations,
   portalLinkViolations,
   sectQuestViolations,
   sectShopViolations,
@@ -128,6 +129,13 @@ export const CHECKS: readonly Check[] = [
     name: "nguồn vật phẩm (ITEMS / DROP_TABLES / SHOPS / RECIPES / QUESTS / TRADES / DUNGEONS / SECT_*)",
     file: "shared/src/item-sources.ts",
     run: () => itemSourceViolations(),
+  },
+  {
+    // Phần 2 #1200 (issue #2040): kiểm CHÉO NPC ↔ nhiệm vụ — giver / bước talk trỏ NPC thật, NPC có hội thoại.
+    func: "noiDungCheoViolations",
+    name: "chéo NPC ↔ nhiệm vụ (NPCS ↔ QUESTS — giver / bước talk / dialog)",
+    file: "shared/src/noi-dung-cheo.ts",
+    run: () => noiDungCheoViolations(),
   },
 ];
 

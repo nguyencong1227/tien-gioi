@@ -38,8 +38,8 @@ const METRICS = [
 ];
 
 /**
- * Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): MƯỜI MỘT bản đồ đều có `scenery.json` THẬT: `kiem_trach` (2325 cây, ca nặng nhất; gói thật từ #2195, trước đó rải bằng catalog tạm)
- * cùng `lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`, `trieu_khu`, `u_hon_dien`, `thien_mon_ha`, `ma_xa_hoang`; thêm bản đồ có gói thật mới thì thêm vào đây, test mốc buộc đo lại (`--only` + `--write` GHÉP vào mốc cũ).
+ * Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): MƯỜI HAI bản đồ đều có `scenery.json` THẬT: `kiem_trach` (2325 cây, ca nặng nhất; gói thật từ #2195, trước đó rải bằng catalog tạm)
+ * cùng `lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`, `trieu_khu`, `u_hon_dien`, `thien_mon_ha`, `ma_xa_hoang`, `ho_lam_hai`; thêm bản đồ có gói thật mới thì thêm vào đây, test mốc buộc đo lại (`--only` + `--write` GHÉP vào mốc cũ).
  */
 export const SCENERY_PAIR_MAPS = [
   "kiem_trach",
@@ -53,6 +53,7 @@ export const SCENERY_PAIR_MAPS = [
   "u_hon_dien",
   "thien_mon_ha",
   "ma_xa_hoang",
+  "ho_lam_hai",
 ];
 export const SCENERY_PAIR_TIERS = ["low", "mid", "high", "ultra"];
 /** Bản đồ có thêm ca CAMERA RỪNG DÀY (`treeCluster`: camera đặt lên cửa sổ 40 x 22 ô nhiều cây nhất, ca xấu của sprite hiển thị, `docs/THIET_KE_CANH_DA_DANG.md` mục 7.3). */
@@ -323,17 +324,19 @@ export function groupSceneryPairs(results) {
 /**
  * Đánh giá mọi cặp: hiệu trung vị `ứng viên - nền` của từng chỉ số so với trần của bậc.
  * @param {any[]} results
- * @param {{ caps?: typeof SCENERY_DELTA_CAPS, requirePairs?: boolean, strictJs?: boolean }} [opts] `requirePairs` (mặc định true): không có cặp nào là VI PHẠM
+ * @param {{ caps?: typeof SCENERY_DELTA_CAPS, requirePairs?: boolean, strictJs?: boolean, jsReportOnly?: boolean }} [opts] `requirePairs` (mặc định true): không có cặp nào là VI PHẠM
  * (cổng được bật mà harness không còn sinh cặp thì không được xanh); `strictJs` (mặc định false): true thì JS p95 vượt trần là vi phạm KỂ CẢ khi tải máy cao
- * (runner rảnh, `--strict-js`), false thì vượt trần lúc tải > `SCENERY_LOAD_WARN` chỉ là CẢNH BÁO (JS p95 là số duy nhất nhiễu theo tải máy)
- * @returns {{ ok: boolean, violations: { id: string, metric: string, actual: number | string, limit: number | string }[],
- *   rows: { pair: string, tier: string, cpu: string, runs: { base: number, cand: number }, load: number | null, deltas: Record<string, number | null>, caps: any, bad: string[] }[],
+ * (runner rảnh, `--strict-js`, luôn thắng `jsReportOnly`); `jsReportOnly` (mặc định false): true thì JS p95 vượt trần LUÔN chỉ cảnh báo kể cả khi tải `<= SCENERY_LOAD_WARN`
+ * (dùng trên runner CI 4 vCPU chạy SwiftShader nơi `loadAvg1` 3,7-4,0 vẫn bão hòa CPU; cổng cứng giữ nguyên draw call + heap + ready); mặc định cả hai false thì chỉ hạ cảnh báo khi tải > `SCENERY_LOAD_WARN`
+ * @returns {{ ok: boolean, jsReportOnly: boolean, violations: { id: string, metric: string, actual: number | string, limit: number | string }[],
+ *   rows: { pair: string, tier: string, cpu: string, runs: { base: number, cand: number }, load: number | null, deltas: Record<string, number | null>, caps: any, bad: string[], noisy?: boolean, jsReported?: boolean }[],
  *   warnings: string[] }}
  */
 export function evaluateSceneryDelta(
   results,
-  { caps = SCENERY_DELTA_CAPS, requirePairs = true, strictJs = false } = {},
+  { caps = SCENERY_DELTA_CAPS, requirePairs = true, strictJs = false, jsReportOnly = false } = {},
 ) {
+  const jsReportActive = Boolean(jsReportOnly && !strictJs);
   const violations = [];
   const rows = [];
   const warnings = [];
@@ -360,19 +363,29 @@ export function evaluateSceneryDelta(
     // Tải máy cao nhất trong các lượt của cặp (báo cáo + cảnh báo; không phải vi phạm)
     const loads = [...g.base, ...g.cand].map((r) => r.loadAvg1).filter(isFiniteNum);
     const load = loads.length > 0 ? Math.max(...loads) : null;
-    // Lượt CHƯA sẵn sàng (`ready === false`): vi phạm, không vào trung vị (ứng viên rơi về cây mặc định cho hiệu ~ 0 là xanh giả)
+    // Lượt CHƯA sẵn sàng (`ready === false`) hoặc bậc THẬT (`tierActual`) lệch bậc yêu cầu: vi phạm, không vào trung vị
+    // (ứng viên rơi về cây mặc định hoặc âm thầm hạ bậc cho hiệu ~ 0 là xanh giả)
     let notReady = 0;
     for (const role of /** @type {const} */ (["base", "cand"])) {
-      for (const r of g[role].filter((x) => x.ready === false)) {
-        notReady++;
-        violations.push({
-          id: String(r.id ?? id),
-          metric: `lượt đo ${role === "base" ? "nền" : "ứng viên"} chưa sẵn sàng`,
-          actual: String(r.readyNote || "ready = false"),
-          limit: "ready",
-        });
+      const keep = [];
+      for (const r of g[role]) {
+        const tierNote = r.tierActual !== undefined ? tierMismatchNote(g.tier, r.tierActual) : "";
+        if (r.ready === false || tierNote) {
+          notReady++;
+          violations.push({
+            id: String(r.id ?? id),
+            metric:
+              r.ready === false
+                ? `lượt đo ${role === "base" ? "nền" : "ứng viên"} chưa sẵn sàng`
+                : `bậc thật lượt đo ${role === "base" ? "nền" : "ứng viên"} lệch yêu cầu`,
+            actual: String(r.ready === false ? r.readyNote || "ready = false" : tierNote),
+            limit: r.ready === false ? "ready" : g.tier,
+          });
+        } else {
+          keep.push(r);
+        }
       }
-      g[role] = g[role].filter((x) => x.ready !== false);
+      g[role] = keep;
     }
     const row = {
       pair: g.pair,
@@ -449,8 +462,14 @@ export function evaluateSceneryDelta(
       row.deltas[metric.key] = delta;
       if (delta > limit) {
         // JS p95 là số duy nhất NHIỄU theo tải máy (đo 18/12: hiệu -1,0 .. +1,6 ms theo cả hai chiều ở tải 10-17, trong khi draw call +0 và heap trong +-0,6 MB tất định).
-        // Tải máy biết được và cao quá thì vượt trần chỉ CẢNH BÁO (nhiễu, không phải chi phí thật); `strictJs` (runner rảnh) hoặc tải không biết thì vẫn là vi phạm.
-        if (
+        // `jsReportOnly` (CI SwiftShader 4 vCPU nơi tải 3,7-4,0 đã bão hòa CPU) luôn hạ vượt trần JS sang cảnh báo (trừ khi `strictJs` bật).
+        // Mặc định (`!jsReportOnly && !strictJs`): chỉ hạ cảnh báo khi tải máy biết được và > SCENERY_LOAD_WARN; tải thấp / không biết vẫn là vi phạm.
+        if (metric.key === "updateP95Ms" && jsReportActive) {
+          warnings.push(
+            `${id}: ${metric.label} thêm ${delta} ${metric.unit} vượt trần +${limit} (chế độ chỉ báo JS p95 trên CI SwiftShader, không tính vi phạm; tải máy ${load ?? "?"})`,
+          );
+          row.jsReported = true;
+        } else if (
           metric.key === "updateP95Ms" &&
           !strictJs &&
           load !== null &&
@@ -472,27 +491,30 @@ export function evaluateSceneryDelta(
       }
     }
   }
-  return { ok: violations.length === 0, violations, rows, warnings };
+  return { ok: violations.length === 0, jsReportOnly: jsReportActive, violations, rows, warnings };
 }
 
 /** Bản tóm tắt Markdown của cổng chênh lệch (nối vào job summary của GitHub Actions cạnh bảng của `perf-gate.mjs`). */
 export function formatSceneryDeltaSummary(evaluation) {
   const f = (v, d = "?") => (v === undefined || v === null ? d : String(v));
   const sign = (v) => (v === undefined || v === null ? "?" : v > 0 ? `+${v}` : String(v));
+  const jsCol = evaluation.jsReportOnly ? "JS p95 thêm (ms, chỉ báo)" : "JS p95 thêm (ms)";
   const lines = [
     "### Cảnh quan: chênh lệch ứng viên so với nền, đo CÙNG LƯỢT (`docs/THIET_KE_CANH_DA_DANG.md` mục 6.2)",
     "",
     evaluation.ok
-      ? "✅ Mọi cặp nằm trong trần chênh lệch."
+      ? evaluation.jsReportOnly
+        ? "✅ Mọi cặp nằm trong trần chênh lệch (JS p95 ở chế độ chỉ báo — cổng cứng: draw call, heap, ready, tierActual)."
+        : "✅ Mọi cặp nằm trong trần chênh lệch."
       : `❌ ${evaluation.violations.length} vi phạm.`,
     "",
-    "| Cặp | Bậc | CPU | Lượt (nền / ứng viên) | Tải máy | JS p95 thêm (ms) | Draw call thêm | Heap giữ thêm (MB) | |",
+    `| Cặp | Bậc | CPU | Lượt (nền / ứng viên) | Tải máy | ${jsCol} | Draw call thêm | Heap giữ thêm (MB) | |`,
     "|---|---|---|---|---|---|---|---|---|",
   ];
   for (const r of evaluation.rows) {
     const c = r.caps ?? {};
     lines.push(
-      `| \`${r.pair}\` | ${r.tier} | ${r.cpu} | ${r.runs.base} / ${r.runs.cand} | ${f(r.load)} | ${sign(r.deltas.updateP95Ms)} / +${f(c.jsP95Ms)} | ${sign(r.deltas.drawCallsP95)} / +${f(c.drawCalls)} | ${sign(r.deltas.heapGcMb)} / +${f(c.heapGcMb)} | ${r.bad.length ? "❌ " + r.bad.join(", ") : r.noisy ? "⚠️ JS nhiễu (tải cao)" : "✅"} |`,
+      `| \`${r.pair}\` | ${r.tier} | ${r.cpu} | ${r.runs.base} / ${r.runs.cand} | ${f(r.load)} | ${sign(r.deltas.updateP95Ms)} / +${f(c.jsP95Ms)} | ${sign(r.deltas.drawCallsP95)} / +${f(c.drawCalls)} | ${sign(r.deltas.heapGcMb)} / +${f(c.heapGcMb)} | ${r.bad.length ? "❌ " + r.bad.join(", ") : r.jsReported ? "⚠️ JS chỉ báo" : r.noisy ? "⚠️ JS nhiễu (tải cao)" : "✅"} |`,
     );
   }
   for (const w of evaluation.warnings ?? []) lines.push("", `⚠️ ${w}`);

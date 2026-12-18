@@ -70,6 +70,9 @@ export const LEAK_MAP_IDS = [
   "thien_mon_ha",
   "ho_lam_hai",
   "ma_xa_hoang",
+  "u_hung_linh",
+  "liet_ho_hoang",
+  "linh_vien_son",
 ];
 
 /** Biểu thức chạy trong trang: đổi `scene.map` sang bản đồ `id` (qua `window.__getMap`) và dựng lại hình ảnh; ném lỗi nếu id không tra được. */

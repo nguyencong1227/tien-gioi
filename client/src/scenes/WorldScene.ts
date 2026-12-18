@@ -72,11 +72,22 @@ import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
 import { sceneryEnabled, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
-import type { SceneryCatalog, ScenerySet } from "../gfx/scenery/scenery-types";
+import {
+  TreeSpriteCache,
+  blockingScenes,
+  frameInsideImage,
+  occluderOfImage,
+  spriteOriginX,
+} from "../gfx/scenery/scenery-sprite";
+import type {
+  PlacedScenery,
+  SceneryCatalog,
+  SceneryFrame,
+  ScenerySet,
+} from "../gfx/scenery/scenery-types";
 import { buildDecorGrid } from "../gfx/map-decor";
 import {
   VISUAL_TILE,
-  VISUAL_TREE_BASE_INSET,
   fetchVisualJson,
   loadVisualTexture,
   mapVisualEnabled,
@@ -354,6 +365,7 @@ import { StopBurst } from "../move-stop";
 import { absorbJump, decayCorr } from "../move-smooth";
 import { IME_HINT_TEXT, ImeSniffer } from "../ime-hint";
 import { isTypingElement, isReducedMotion } from "../a11y";
+import { perfFrameMs } from "../perf-frame";
 import {
   markMonAttack,
   markMonHurt,
@@ -681,6 +693,8 @@ export class WorldScene extends Phaser.Scene {
 
   // Bảng đo hiệu năng (?perf=1, #71)
   private perfEnabled = false;
+  /** Mốc `time` thô của lần `update` trước (chỉ khi ?perf=1): khoảng giữa hai lần `update` là thời gian khung THẬT, không bị Phaser kẹp 16,67 ms trong 120 khung đầu (`perf-frame.ts`). */
+  private perfLastT: number | undefined;
   private perfRing = new Float64Array(360);
   private perfRingIdx = 0;
   private perfRingCount = 0;
@@ -724,6 +738,8 @@ export class WorldScene extends Phaser.Scene {
   private sceneryRun?: {
     job: SceneryJob;
     looks: ReadonlyMap<string, TempLook>;
+    /** Khung của catalog (khung thật của tờ cảnh quan nếu gói có, L4). */
+    frames: ReadonlyMap<string, SceneryFrame>;
     mapId: string;
     startedAt: number;
   };
@@ -743,6 +759,13 @@ export class WorldScene extends Phaser.Scene {
     big: number;
     covered: number;
     treeCells: number;
+    /** Cảnh chặn (đá, lát 3a của L4): số ô `T.Rock` của bản đồ, số ô các khuôn cảnh chặn phủ, số sprite đã vẽ (0 khi gói chưa có khung thật cho đá), trạng thái (`none` = gói không có cảnh chặn vẽ được; `kept` = phủ chưa đủ nên giữ ô đá mặc định). */
+    rockCells?: number;
+    rockCovered?: number;
+    rocks?: number;
+    rockState?: "none" | "done" | "kept";
+    /** Số sprite cây VÀ cảnh vẽ bằng khung THẬT của tờ cảnh quan (L4); phần còn lại là hình tạm. 0 khi gói chưa có tờ. */
+    realFrames?: number;
     fingerprint: string;
     /** Chia nhỏ thời gian thay cây (ms): tạo sprite mới / huỷ cây mặc định. */
     createMs?: number;
@@ -1480,6 +1503,7 @@ export class WorldScene extends Phaser.Scene {
         performance.now(),
       ),
       looks: tc.looks,
+      frames: tc.catalog.frames,
       mapId: id,
       startedAt: this.time.now,
     };
@@ -1510,14 +1534,19 @@ export class WorldScene extends Phaser.Scene {
     if (this.time.now - run.startedAt < SCENERY_APPLY_DELAY_MS) return; // sau tween làm mờ chuyển bản đồ (đang chạy trên cây mặc định)
     this.sceneryRun = undefined;
     if (this.map.def.id !== run.mapId || !this.visualMap) return;
-    this.applyScenery(run.job.result!, run.looks, run.job);
+    this.applyScenery(run.job.result!, run.looks, run.frames, run.job);
   }
 
   /**
    * Thay các sprite cây MẶC ĐỊNH bằng vật chặn do bộ rải chọn (hình tạm). CHỈ thay khi các khuôn phủ ĐÚNG số ô `T.Tree` của bản đồ (không thiếu: ô chặn không được trống hình; không thừa); ngược lại
    * giữ cây mặc định (`state: "kept"`). Đá, thảm, cảnh chưa có hình tạm nên không đụng. Va chạm không đổi (chỉ đọc `map.tiles`).
    */
-  private applyScenery(set: ScenerySet, looks: ReadonlyMap<string, TempLook>, job: SceneryJob) {
+  private applyScenery(
+    set: ScenerySet,
+    looks: ReadonlyMap<string, TempLook>,
+    frames: ReadonlyMap<string, SceneryFrame>,
+    job: SceneryJob,
+  ) {
     const t0 = performance.now();
     const key = visualTextureKey(this.map.def.id);
     const st = this.scenery!;
@@ -1526,7 +1555,11 @@ export class WorldScene extends Phaser.Scene {
     st.maxStepMs = job.maxMs;
     st.fingerprint = set.fingerprint;
     let treeCells = 0;
-    for (const t of this.map.tiles) if (t === T.Tree) treeCells++;
+    let rockCells = 0;
+    for (const t of this.map.tiles) {
+      if (t === T.Tree) treeCells++;
+      else if (t === T.Rock) rockCells++;
+    }
     let covered = 0;
     let big = 0;
     let drawn = 0;
@@ -1540,17 +1573,31 @@ export class WorldScene extends Phaser.Scene {
     st.big = big;
     st.covered = covered;
     st.treeCells = treeCells;
+    // Cảnh chặn (lát 3a): thay ô đá CHỈ khi các khuôn phủ ĐÚNG số ô `T.Rock` (như cây); lệch thì giữ ô đá mặc định, cây vẫn thay. Cây lệch thì giữ CẢ HAI (catalog không đáng tin).
+    const rocks = blockingScenes(set);
+    let rockCovered = 0;
+    for (const p of rocks) rockCovered += p.kind.w * p.kind.d;
+    st.rockCells = rockCells;
+    st.rockCovered = rockCovered;
+    st.rocks = 0;
+    const rocksOk = rocks.length > 0 && rockCovered === rockCells;
+    st.rockState = rocks.length === 0 ? "none" : rocksOk ? "done" : "kept";
     if (covered !== treeCells || !this.textures.exists(key)) {
       st.state = "kept";
+      st.rockState = rocks.length === 0 ? "none" : "kept";
       return;
     }
     const fresh: Phaser.GameObjects.Image[] = [];
     try {
-      this.createSceneryTrees(set, looks, key, fresh);
+      const made = this.createSceneryTrees(set, looks, frames, key, fresh, rocksOk ? rocks : []);
+      st.realFrames = made.real;
+      st.rocks = made.rocks;
     } catch (e) {
       // dựng sprite ném lỗi giữa chừng: huỷ phần đã tạo, giữ cây mặc định (chưa ẩn cây nào)
       for (const im of fresh) im.destroy();
       st.state = "kept";
+      st.rockState = rocks.length === 0 ? "none" : "kept";
+      st.rocks = 0;
       st.error = e instanceof Error ? e.message : String(e);
       return;
     }
@@ -1560,8 +1607,10 @@ export class WorldScene extends Phaser.Scene {
       tr.setVisible(false);
       this.retiringTrees.push(tr);
     }
+    // Ô đá mặc định (GID 622 ở lớp `decor`, đúng một ô nhìn mỗi ô `T.Rock`): gỡ SAU KHI sprite cảnh đã dựng xong (lỗi ở bước trên thì chưa gỡ gì)
+    if (rocksOk) this.removeRockTiles(rocks);
     const t2 = performance.now();
-    this.visualTrees = fresh;
+    this.visualTrees = fresh; // gồm cả sprite cảnh chặn (cùng độ sâu theo `y`, không vào bộ mờ vì thấp hơn 3 ô)
     this.buildOccluders(); // cổ thụ cao >= 3 ô vào bộ mờ che người (L3)
     st.state = "done";
     const t3 = performance.now();
@@ -1570,29 +1619,60 @@ export class WorldScene extends Phaser.Scene {
     st.destroyMs = t2 - t1;
   }
 
-  /** Tạo sprite cho các vật `cay` của `set` (hình tạm: khung `tg-tree` nhuộm + phóng theo `looks`), đẩy vào `out` NGAY khi tạo để bên gọi huỷ được nếu ném lỗi giữa chừng. */
+  /** Gỡ ô đá mặc định ở mọi ô các khuôn cảnh chặn phủ (lưới nhìn 1:1 với lưới logic: ô logic (x, y) = ô nhìn (x, y) của lớp `decor`, `visualLayers[1]`). Không đổi `map.tiles` (va chạm). */
+  private removeRockTiles(rocks: readonly PlacedScenery[]) {
+    const decor = this.visualLayers[1];
+    if (!decor) return;
+    for (const p of rocks)
+      for (let j = 0; j < p.kind.d; j++)
+        for (let i = 0; i < p.kind.w; i++) decor.removeTileAt(p.x + i, p.y + j, true, false);
+  }
+
+  /**
+   * Tạo sprite cho các vật `cay` của `set` (và cảnh chặn `rocks`, lát 3a), đẩy vào `out` NGAY khi tạo để bên gọi huỷ được nếu ném lỗi giữa chừng. Khung THẬT của tờ cảnh quan (L4,
+   * `scenery-sprite.ts`): đăng ký vào texture khi gặp lần đầu (phải nằm TRỌN trong ảnh, không thì ném lỗi -> giữ hình mặc định), neo theo `ax` / `ay` (bù khi lật), không nhuộm; hình tạm
+   * (chỉ cây): khung `tg-tree` nhuộm + phóng theo `looks`. Cây lùi gốc 3 px, cảnh neo đúng đáy ô. Trả số sprite dùng khung thật và số sprite cảnh chặn.
+   */
   private createSceneryTrees(
     set: ScenerySet,
     looks: ReadonlyMap<string, TempLook>,
+    frames: ReadonlyMap<string, SceneryFrame>,
     key: string,
     out: Phaser.GameObjects.Image[],
-  ) {
-    for (const p of set.objects) {
-      if (p.kind.group !== "cay") continue;
-      const look = looks.get(p.kind.id);
+    rocks: readonly PlacedScenery[],
+  ): { real: number; rocks: number } {
+    const tex = this.textures.get(key);
+    const src = tex.source[0];
+    const specs = new TreeSpriteCache(frames, looks);
+    let real = 0;
+    const make = (p: PlacedScenery) => {
+      const sp = specs.get(p);
+      let frame = VISUAL_TREE_FRAME_NAME;
+      if (sp.real) {
+        frame = sp.real.key;
+        if (!tex.has(frame)) {
+          const r = sp.real.rect;
+          if (!src || !frameInsideImage(r, src.width, src.height))
+            throw new Error(`khung ${frame} nằm ngoài ảnh ${src?.width}x${src?.height}`);
+          tex.add(frame, 0, r.x, r.y, r.w, r.h);
+        }
+        real++;
+      }
       // gốc ở giữa đáy khuôn chân; độ sâu = y của gốc như mọi thực thể
       const x = (p.x + p.kind.w / 2) * TILE;
-      const y = (p.y + p.kind.d) * TILE - VISUAL_TREE_BASE_INSET;
+      const y = (p.y + p.kind.d) * TILE - sp.baseInset;
       const im = this.add
-        .image(x, y, key, VISUAL_TREE_FRAME_NAME)
-        .setOrigin(0.5, 1)
-        .setScale((TILE / VISUAL_TILE) * (look?.scale ?? 1))
+        .image(x, y, key, frame)
+        .setOrigin(spriteOriginX(sp.originX, p.flip), sp.originY)
+        .setScale((TILE / VISUAL_TILE) * sp.scale)
         .setFlipX(p.flip)
         .setDepth(y);
       out.push(im);
-      const tint = look?.tints[p.variant];
-      if (tint !== undefined && tint !== 0xffffff) im.setTint(tint);
-    }
+      if (sp.tint !== undefined) im.setTint(sp.tint);
+    };
+    for (const p of set.objects) if (p.kind.group === "cay") make(p);
+    for (const p of rocks) make(p);
+    return { real, rocks: rocks.length };
   }
 
   /**
@@ -1608,8 +1688,8 @@ export class WorldScene extends Phaser.Scene {
     for (const im of this.visualTrees) {
       if (im.displayHeight < minTiles * TILE) continue;
       images.push(im);
-      // `setOrigin(0.5, 1)`: (x, y) là giữa đáy = gốc; độ sâu = y
-      occluders.push({ x: im.x, baseY: im.y, w: im.displayWidth, h: im.displayHeight });
+      // (x, y) là điểm neo = gốc thân (hình tạm: giữa đáy; khung thật có thể neo lệch giữa); độ sâu = y
+      occluders.push(occluderOfImage(im));
     }
     if (images.length === 0) return;
     const grid = new OccluderGrid(occluders, OCCLUDER_CELL_PX, this.map.worldW);
@@ -3501,7 +3581,8 @@ export class WorldScene extends Phaser.Scene {
     }
 
     if (this.perfEnabled) {
-      this.recordPerf(deltaMs, performance.now() - t0);
+      this.recordPerf(perfFrameMs(_t, this.perfLastT, deltaMs), performance.now() - t0);
+      this.perfLastT = _t;
     }
   }
 

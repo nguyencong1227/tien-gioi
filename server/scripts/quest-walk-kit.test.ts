@@ -19,6 +19,7 @@ import {
   NPC_BY_ID,
   QUEST_BY_ID,
   QUESTS,
+  TRAVEL_COMBAT_LOCK_MS,
   type QuestDef,
   type SkillDef,
   type SkillSlot,
@@ -57,6 +58,8 @@ import {
   stallLevel,
   recentDamageRatio,
   summarizeDeath,
+  travelRetryDelayMs,
+  needReapproachPortal,
   walkSingleQuest,
   type BotKitSlot,
   type DeathSample,
@@ -65,6 +68,7 @@ import {
 import { defineRooms } from "../src/rooms/WorldRoom";
 import { listenWithRetry } from "../src/test-port";
 import { addMonster } from "../src/systems/test-helpers";
+import { PORTAL_SLACK } from "../src/systems/travel";
 import { assertNotProd } from "./assert-not-prod";
 
 const SHAPES_OK = new Set(["cone", "line", "fan", "nova", "bolt", "chain"]);
@@ -250,6 +254,22 @@ describe("quest-walk: buildBotKit với bảng chiêu giả (lọc hình / tầm
     expect(plan.map((k) => k.id)).toEqual(["don", "quat"]);
   });
 
+  it("cùng điểm một tia/hồi chiêu thì ưu tiên sát thương trên mỗi linh lực (mult/mpPct) cao hơn (#2032 việc 2); nhân chéo KHÔNG chia (mpPct=0 vẫn đúng)", () => {
+    // Hai chiêu CÙNG mult + CÙNG cooldown → CÙNG điểm score; khác mpPct → khác mult/mpPct.
+    // Đặt id alphabetically NGƯỢC với dpom (chiêu dpom cao có id "later") để bỏ tie-break (rơi về khoá id) sẽ reorder → đột biến ĐỎ.
+    const { plan } = buildBotKit(4, 8, [
+      mk("aaa_loati", { mult: 2, cooldown: 2000, mpPct: 0.2 }), // dpom = 10
+      mk("zzz_kinhi", { mult: 2, cooldown: 2000, mpPct: 0.1 }), // dpom = 20 (cao hơn → đứng trước)
+    ]);
+    expect(plan.map((k) => k.id)).toEqual(["zzz_kinhi", "aaa_loati"]);
+    // mpPct=0 (chiêu miễn phí) thắng tie-break mà KHÔNG chia (không NaN):
+    const free = buildBotKit(4, 8, [
+      mk("aaa_co_tien", { mult: 2, cooldown: 2000, mpPct: 0.1 }), // dpom = 20
+      mk("zzz_mienphi", { mult: 2, cooldown: 2000, mpPct: 0 }), // dpom = vô cùng (miễn phí) → đứng trước
+    ]);
+    expect(free.plan.map((k) => k.id)).toEqual(["zzz_mienphi", "aaa_co_tien"]);
+  });
+
   it("tầng thấp không học được chiêu có reqTier cao hơn dù đủ cảnh giới (theo skillReqMet của máy chủ); tầng đủ thì được", () => {
     const sk = [
       mk("cao_tang", { reqRealm: 2, reqTier: 5, mult: 99 }),
@@ -276,6 +296,25 @@ describe("quest-walk: dòng nối bộ chiêu vào vòng đánh (máy chủ th�
       },
     });
     const client = new Client(`ws://127.0.0.1:${port}`);
+    // GHIM KHÍ HUYẾT: bot Luyện Khí (HP thấp) săn thỏ giữa Lạc Hà THẬT, quái ngẫu nhiên gây hấn (lang/da_lang) đánh bot;
+    // máy tải bot rút/hồi chậm → bot CHẾT THẬT (bot_died) giữa lúc săn, trước khi bấm chiêu xong → ca đỏ `error.toBeUndefined()`
+    // oan (flake #2031, A 16/12; chạy riêng xanh, đỏ dưới full-suite tải). Ghim HP bot ĐẦY mỗi nhịp (cùng mẫu ca swarm/quan sát)
+    // để quái ngẫu nhiên KHÔNG hạ bot chết; bot vẫn săn thỏ + bấm chiêu (casts>0) + hoàn thành nhiệm vụ — răng test KHÔNG đổi.
+    let roomId = "";
+    let sessionId = "";
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      roomId = rm.roomId;
+      sessionId = rm.sessionId;
+      return rm;
+    };
+    const hpTimer = setInterval(() => {
+      if (!sessionId) return;
+      const room: any = matchMaker.getLocalRoomById(roomId);
+      const p = room?.world?.state?.players.get(sessionId);
+      if (p) p.hp = p.maxHp; // ghim HP đầy: quái ngẫu nhiên quanh trấn KHÔNG được hạ bot chết giữa lúc săn
+    }, 50);
     // Cùng nhiệm vụ thật `tru_tho` (máy chủ chỉ nhận id thật) nhưng bot nạp ở Luyện Khí để có ô chiêu mở (Phàm Nhân: mọi ô còn khoá)
     const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
     botKitStats.casts = 0;
@@ -286,6 +325,7 @@ describe("quest-walk: dòng nối bộ chiêu vào vòng đánh (máy chủ th�
     try {
       result = await walkSingleQuest(client, q, { silent: true, timeoutSec: 90 });
     } finally {
+      clearInterval(hpTimer);
       await server.gracefullyShutdown(false);
       rmSync(tempDir, { recursive: true, force: true });
     }
@@ -631,6 +671,34 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(isFleeThreat("tho")).toBe(false);
     expect(isFleeThreat("khong_co_loai_nay")).toBe(false);
     expect(isFleeThreat("constructor")).toBe(false); // khoá thừa kế từ Object không phải loài quái
+  });
+
+  it("travelRetryDelayMs: chờ hết khóa giao chiến khi 'Đang giao chiến'; chờ ngắn khi 'Phải đứng gần cổng'; KHÔNG retry lý do khác", () => {
+    // "Đang giao chiến": server khóa qua cổng TRAVEL_COMBAT_LOCK_MS kể từ lần bị đánh cuối (systems/travel.ts)
+    // -> bot phải chờ hết khóa (+ margin) rồi mới gửi lại, KHÔNG retry ngay (flake #2031 dòng 1522).
+    expect(travelRetryDelayMs("Đang giao chiến, chưa qua cổng được.")).toBe(
+      TRAVEL_COMBAT_LOCK_MS + 500,
+    );
+    // "Phải đứng gần cổng": chỉ cần chờ ngắn để vị trí hội tụ rồi gửi lại.
+    expect(travelRetryDelayMs("Phải đứng gần cổng mới đi qua được.")).toBe(200);
+    // Lý do khác / không có toast: 0 -> KHÔNG retry (đừng vòng lặp vô ích).
+    expect(travelRetryDelayMs("Cổng vừa mở, chờ một lát.")).toBe(0);
+    expect(travelRetryDelayMs("")).toBe(0);
+  });
+
+  it("needReapproachPortal: chỉ kéo lại khi 'phải đứng gần cổng' VÀ bot THẬT sự còn xa cổng (vượt portal.r + PORTAL_SLACK)", () => {
+    // "Phải đứng gần cổng" + bot xa cổng (vượt ngưỡng server: portal.r=64 + PORTAL_SLACK=24 = 88): CẦN kéo lại
+    // bằng moveTo trước khi gửi travel — ca cũ đứng yên retry vô ích (flake #2031 job 155026123215).
+    expect(needReapproachPortal("Phải đứng gần cổng mới đi qua được.", 200, 64)).toBe(true);
+    // Ngay tại biên: dist == portal.r + PORTAL_SLACK thì server ĐÃ chấp nhận (dùng `>` nên KHÔNG cần kéo).
+    expect(needReapproachPortal("Phải đứng gần cổng mới đi qua được.", 64 + PORTAL_SLACK, 64)).toBe(
+      false,
+    );
+    // Bot đã vào tầm (dist < ngưỡng): chỉ tick chậm -> gửi lại là đủ, KHÔNG gọi moveTo vô ích.
+    expect(needReapproachPortal("Phải đứng gần cổng mới đi qua được.", 48, 64)).toBe(false);
+    // Lý do khác ("Đang giao chiến"): KHÔNG phải kéo vị trí (chờ hết khóa), dù có xa cổng.
+    expect(needReapproachPortal("Đang giao chiến, chưa qua cổng được.", 200, 64)).toBe(false);
+    expect(needReapproachPortal("", 200, 64)).toBe(false);
   });
 
   it("fleeAngle: không có quái thì null; một con phía đông thì chạy về phía tây", () => {

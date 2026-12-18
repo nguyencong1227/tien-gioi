@@ -13,7 +13,7 @@
  *   npm run perf:mobile
  *   node client/scripts/measure-mobile-perf.mjs [--quick] [--tier low|mid|high] [--cpu 1|4|6] [--only id1,id2]
  *   node client/scripts/measure-mobile-perf.mjs --scenery-pairs [--repeat 3] [--tier low] [--only id,...] [--write]   (CẶP cảnh quan, #2156: nền `visual=1` / ứng viên `+ scenery=1` cho
- *     kiem_trach + lac_ha (thêm `--strict-js`: JS p95 vượt trần là vi phạm kể cả khi tải máy cao), đo XEN KẼ `--repeat` lượt, in hiệu trung vị so với trần mục 6.2 `THIET_KE_CANH_DA_DANG.md`; `--write` ghi docs/perf-scenery-results.json cho `perf-gate.mjs`; chạy MỘT PHẦN thì GHÉP vào mốc cũ theo `id`, cả bộ thì ghi đè)
+ *     kiem_trach + lac_ha (thêm `--strict-js`: JS p95 vượt trần là vi phạm kể cả khi tải máy cao; `--js-report-only`: JS p95 vượt trần luôn chỉ báo kể cả khi tải <= 4, dùng trên runner CI SwiftShader 4 vCPU), đo XEN KẼ `--repeat` lượt, in hiệu trung vị so với trần mục 6.2 `THIET_KE_CANH_DA_DANG.md`; `--write` ghi docs/perf-scenery-results.json cho `perf-gate.mjs`; chạy MỘT PHẦN thì GHÉP vào mốc cũ theo `id`, cả bộ thì ghi đè)
  *   TG_PERF_EXTRA=fx=goc node client/scripts/measure-mobile-perf.mjs --only combat-low-4x   (nối tham số URL vào mọi kịch bản: đo A / B)
  *   node client/scripts/measure-mobile-perf.mjs --avatar [--cpu 4|6] [--tier low|mid|high]   (ngoại hình theo lớp, #2004 L7: Trấn đông 50 người, 50 ngoại hình khác nhau; kịch bản `optIn` KHÔNG chạy mặc định;
  *     máy chủ tạm phục vụ gói hình L0 từ docs/art/ngoai-hinh/l0 ở /assets/avatar/; in số hàng / trang / lần tải trang lên GPU / thời gian ghép CPU; thoát mã 1 nếu hệ ngoại hình không dựng hoặc không hàng nào sẵn sàng)
@@ -44,6 +44,12 @@ import {
   parseAvatarDriverReport,
 } from "./avatar-driver.mjs";
 import { DRAW_COUNTER_SOURCE, parseDrawCounterSnapshot } from "./draw-counter.mjs";
+import {
+  CAMERA_VISIBLE_JS,
+  formatVisibleDeltaSummary,
+  parseCameraVisible,
+  summarizeVisibleDelta,
+} from "./camera-visible.mjs";
 import { FX_DRIVER_SOURCE, parseFxDriverReport } from "./fx-driver.mjs";
 import {
   evaluateSceneryDelta,
@@ -386,6 +392,30 @@ export const ALL_SCENARIOS = [
     tier: "high",
     cpuRate: 4,
   },
+  // U Hùng Lĩnh (A5-3; kiểu `u_hung_linh`, hạt gió tuyết `blizzard`): bậc Cao làm mốc như Ma Xà Hoang
+  {
+    id: "u-hung-linh-high-4x",
+    name: "U Hùng Lĩnh (sương + thời tiết + nước)",
+    query: AMBIENT_QUERY("u_hung_linh"),
+    tier: "high",
+    cpuRate: 4,
+  },
+  // Liệt Hổ Hoang (A5-4; kiểu `liet_ho_hoang`, hạt lá cỏ sắc `razor`): bậc Cao làm mốc như U Hùng Lĩnh
+  {
+    id: "liet-ho-hoang-high-4x",
+    name: "Liệt Hổ Hoang (sương + thời tiết + nước)",
+    query: AMBIENT_QUERY("liet_ho_hoang"),
+    tier: "high",
+    cpuRate: 4,
+  },
+  // Linh Viên Sơn (A5-5; kiểu `linh_vien_son`, hạt khói hương `incense`): bậc Cao làm mốc như Liệt Hổ Hoang
+  {
+    id: "linh-vien-son-high-4x",
+    name: "Linh Viên Sơn (sương + thời tiết + nước)",
+    query: AMBIENT_QUERY("linh_vien_son"),
+    tier: "high",
+    cpuRate: 4,
+  },
   // CÂY NGUYÊN KHỐI (mục 73, nit của A ở #1475): các kịch bản trên chạy `?debug=1` nên lớp hình Tiled TẮT mặc định và KHÔNG đo sprite cây (một sprite mỗi ô thân cây, tối đa 2167
   // ở Hàn Vân). `visual=1` bật lớp hình; `treeCluster` đặt camera lên cụm cây DÀY NHẤT của bản đồ (cùng cửa sổ 40 x 22 ô như snap-ban-do-cay.mjs) để khung hình thật sự có hàng trăm cây.
   // Bậc Thấp (trần chặt nhất) và Cao; Hàn Vân là bản đồ nhiều cây nhất.
@@ -681,6 +711,21 @@ try {
     await cdpSend("Runtime.evaluate", {
       expression: `window.__tgPerf.reset(); window.__tgDraw && window.__tgDraw.reset()`,
     });
+    // Tuổi trang lúc bắt đầu cửa sổ lấy mẫu (nit của B ở #2217: tự kiểm chênh tuổi trang giữa nền và ứng viên)
+    const rawSampleStartMs = sc.pair
+      ? (
+          await cdpSend("Runtime.evaluate", {
+            expression: `Math.round(performance.now())`,
+            returnByValue: true,
+          })
+        )?.result?.result?.value
+      : null;
+    const sampleStartMs =
+      typeof rawSampleStartMs === "number" &&
+      Number.isFinite(rawSampleStartMs) &&
+      rawSampleStartMs >= 0
+        ? rawSampleStartMs
+        : null;
     // Số đo hệ ngoại hình (cộng dồn từ lúc dựng cảnh) ở ĐẦU cửa sổ lấy mẫu: lấy hiệu với số ở cuối ra số trong cửa sổ
     const AVATAR_STATS_JS = `JSON.stringify(window.__scene && window.__scene.avatar ? window.__scene.avatar.controller.stats() : null)`;
     const avatarStart = sc.avatar
@@ -747,6 +792,17 @@ try {
       expression: `JSON.stringify(window.__tgDraw ? window.__tgDraw.snapshot() : null)`,
       returnByValue: true,
     });
+    // Đếm sprite / đối tượng hiển thị trong cửa sổ camera (nit L4 ở #2185 / #2156: draw call không thấy khi thêm nhiều sprite cùng atlas)
+    const cameraVisible = sc.pair
+      ? parseCameraVisible(
+          (
+            await cdpSend("Runtime.evaluate", {
+              expression: CAMERA_VISIBLE_JS,
+              returnByValue: true,
+            })
+          )?.result?.result?.value,
+        )
+      : null;
     const driverRes = sc.drive
       ? await cdpSend("Runtime.evaluate", {
           expression: `window.__tgAvatarDriver ? window.__tgAvatarDriver.stop() : null`,
@@ -884,7 +940,8 @@ try {
         emitterLimit,
         heapMb,
         heapGcMb,
-        // Cặp cảnh quan (#2156; chỉ kịch bản `pair`): khoá cặp, vai trò, đã ở đúng đường vẽ chưa, tải máy lúc đo (`scenery-perf.mjs`)
+        // Cặp cảnh quan (#2156; chỉ kịch bản `pair`): khoá cặp, vai trò, đã ở đúng đường vẽ chưa, tải máy lúc đo (`scenery-perf.mjs`),
+        // kèm số sprite hiển thị trong cửa sổ camera (`camera-visible.mjs`) và tuổi trang lúc bắt đầu lấy mẫu (nit B #2217)
         ...(sc.pair
           ? {
               pair: sc.pair,
@@ -893,6 +950,10 @@ try {
               readyNote: tierNote || (pairReady?.note ?? ""),
               tierActual,
               loadAvg1: Number(os.loadavg()[0].toFixed(2)),
+              visibleSprites: cameraVisible?.sprites ?? null,
+              visibleScenery: cameraVisible?.scenery ?? null,
+              visibleTotal: cameraVisible?.total ?? null,
+              sampleStartMs,
             }
           : {}),
         // Ngoại hình theo lớp (null nếu kịch bản không đo): xem `summarizeAvatarWindow`
@@ -942,6 +1003,11 @@ try {
       console.log(
         `  ${statusTag} JS Update p95: ${resItem.updateP95Ms} ms (Ngân sách: <= ${maxJsAllowed} ms) | Draw call TB / p95: ${resItem.drawCallsAvg ?? "?"} / ${resItem.drawCallsP95 ?? "?"} (${resItem.drawCallFrames} khung) | FPS: ${resItem.fpsAvg} (rAF p95: ${resItem.frameP95Ms} ms) | Heap: ${resItem.heapMb} MB (sau GC: ${resItem.heapGcMb} MB)`,
       );
+      if (sc.pair) {
+        console.log(
+          `  - Camera: sprite hiển thị ${cameraVisible ? `${cameraVisible.sprites} (cảnh quan ${cameraVisible.scenery}/${cameraVisible.sceneryTotal}, tổng ${cameraVisible.total}, cửa sổ ${cameraVisible.cameraW}x${cameraVisible.cameraH})` : "?"} | tuổi trang lấy mẫu: ${sampleStartMs ?? "?"} ms`,
+        );
+      }
     }
 
     if (!snap) {
@@ -1055,11 +1121,14 @@ if (pairItems.length > 0) {
   const delta = evaluateSceneryDelta(pairItems, {
     requirePairs: false,
     strictJs: args.includes("--strict-js"),
+    jsReportOnly: args.includes("--js-report-only"),
   });
   console.log(
     "\n=== CẶP CẢNH QUAN (nền `visual=1` so với ứng viên `+ scenery=1`, trung vị các lượt) ===",
   );
   console.log(formatSceneryDeltaSummary(delta));
+  const visibleMd = formatVisibleDeltaSummary(summarizeVisibleDelta(pairItems));
+  if (visibleMd) console.log(visibleMd);
   if (!delta.ok) process.exitCode = 1;
   if (forceWrite) {
     const PAIR_JSON_PATH = path.join(REPO, "docs/perf-scenery-results.json");

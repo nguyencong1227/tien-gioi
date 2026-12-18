@@ -9252,11 +9252,12 @@ function drawItemIcon(id) {
       s.circle(15, 15, 1.2, 0xffffff, 200);
     }
   } else if (id === "trang_dam_dan" || id === "bao_huyet_dan" || id === "loi_am_dan") {
-    // Đan bạo phát (#2026 lát 2): gắn empower — viên đan cam/vàng (năng lượng bùng nổ) với vành tám tia tỏa ra, khác
-    // đan hồi (tròn đỏ HP / xanh MP). TC (Lôi Âm) vàng đậm, LK (Tráng Đảm / Bạo Huyết) cam.
-    const main = id === "loi_am_dan" ? 0xd99a2a : 0xe08a3a;
-    const dark = id === "loi_am_dan" ? 0x8f6415 : 0x9a5218;
-    const glow = id === "loi_am_dan" ? 0xffe08a : 0xffc07a;
+    // Đan bạo phát (#2026 lát 2): gắn empower — viên đan cam/đỏ-cam/vàng (năng lượng bùng nổ) với vành tám tia tỏa ra,
+    // khác đan hồi (tròn đỏ HP / xanh MP). TC (Lôi Âm) vàng đậm, LK Tráng Đảm cam, Bạo Huyết đỏ-cam (đỏ hơn một nấc để
+    // phân với Tráng Đảm — nit A ở PR #2191; khớp `color` 0xc9531f trong items.ts).
+    const main = id === "loi_am_dan" ? 0xd99a2a : id === "bao_huyet_dan" ? 0xd95a2a : 0xe08a3a;
+    const dark = id === "loi_am_dan" ? 0x8f6415 : id === "bao_huyet_dan" ? 0x8f3a18 : 0x9a5218;
+    const glow = id === "loi_am_dan" ? 0xffe08a : id === "bao_huyet_dan" ? 0xff8a5a : 0xffc07a;
     s.circle(12, 12, 8.5, dark);
     s.circle(12, 12, 7.2, main);
     // Vành tám tia bạo phát: đốm sáng tỏa đều — khác vòng tròn đan hồi, đọc ra "bùng nổ"
@@ -12783,6 +12784,8 @@ function buildAtlas() {
   pushAlias("npc-lao_do_ben_cuoi", "npc-lao_do");
   // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC thủ môn tháp, KHÔNG vẽ mới (issue: dùng hình sẵn) — mượn khung thủ môn bí cảnh `thu_mon` (cùng vai mở cổng); NPC này hiển thị y hệt Thu Môn Bí Cảnh (màu `0x5a7a6a` chỉ dùng cho khung "dot" dự phòng khi chưa có khung, WorldScene.ts)
   pushAlias("npc-vo_nhai", "npc-thu_mon");
+  // Sứ giả Huyền Vũ Úy Trì Hàn (#2036 điểm đến tông môn nguồn): trưởng lão tuần biên, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung quan uy `quan_uy_vong_quan` (quan quân, hợp vai "trưởng lão tuần biên"; khác khung thu_mon của vo_nhai để trực quan phân biệt)
+  pushAlias("npc-uy_tri_han", "npc-quan_uy_vong_quan");
 
   const itemIds = [
     "hoi_huyet_dan",

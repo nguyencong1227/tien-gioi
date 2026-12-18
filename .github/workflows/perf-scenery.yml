@@ -1,0 +1,171 @@
+name: Đo cặp cảnh quan (perf-scenery)
+
+# Issue #2156 (Mục 84 L0): chỉ kích hoạt THỦ CÔNG (`workflow_dispatch`) để đo >= 5 lượt CI `no_retry`
+# trên runner SwiftShader, kiểm tra độ ổn định trước khi quyết định nối vào `schedule` / nightly
+# (quy tắc 6 mục 10.3 `docs/VAN_HANH.md`).
+#
+# Quyết định cổng CI SwiftShader (A chốt 18/12 sau các lượt đo thật #50307556720, #50311721716, #50321366770):
+# - Trên runner CI 4 vCPU chạy SwiftShader, bản thân Chrome phần mềm kéo `loadAvg1` lên 3,7-5,9
+#   (bão hòa CPU 95-100%), khiến JS p95 nhiễu đối xứng đảo ngẫu nhiên cặp đỏ kể cả khi một cặp
+#   rơi ngay dưới ngưỡng 4 (lượt #50321366770: `trieu_khu` `loadAvg1 = 3,95` dJs +0,8 ms trong khi
+#   `u_hon_dien` `loadAvg1 = 3,78` ngay cạnh dJs -0,8 ms). Ngược lại, `draw call` (dDraw = 0 mọi
+#   cặp) và `heap` (-0,8..+1,3 MB) ổn định tuyệt đối 156/156 cặp qua cả 4 lượt CI.
+# - Vì vậy CỔNG CỨNG CI = draw call + heap (+ ready / tierActual), `strict_js` mặc định `false`
+#   và truyền `--js-report-only` / `PERF_JS_REPORT_ONLY=1` để JS p95 LUÔN chỉ báo + cảnh báo
+#   không phụ thuộc ngưỡng `load > 4`. Giữ tuỳ chọn `strict_js: true` để thử lại trên runner rảnh.
+# - Ngân sách thời gian: `timeout-minutes: 40` (nâng từ 30 sau khi job `high` chạm `26m57s` và
+#   `27m48s` — 2/4 lượt > 25 phút trên VM chậm).
+# - KHÔNG thêm `schedule:` cho tới khi có >= 5 lượt CI `strict_js=false` `no_retry` liên tiếp xanh
+#   và A chốt.
+on:
+  workflow_dispatch:
+    inputs:
+      repeat:
+        description: "Số lượt lặp xen kẽ nền / ứng viên cho mỗi cặp (1..10, mặc định 3)"
+        required: false
+        default: "3"
+      tier:
+        description: "Bậc đồ hoạ cần chạy (CHỈ low/mid/high; ultra cần GPU rời + >= 8 lõi nên không chạy trên CI)"
+        type: choice
+        required: false
+        default: "all"
+        options:
+          - all
+          - low
+          - mid
+          - high
+      only:
+        description: "Danh sách id kịch bản cần đo (ngăn cách dấu phẩy; để trống = toàn bộ bộ cặp của bậc đó)"
+        required: false
+        default: ""
+      strict_js:
+        description: "Chặn cứng JS p95 vượt trần chênh lệch (mặc định false trên CI SwiftShader: truyền --js-report-only / PERF_JS_REPORT_ONLY=1 để JS p95 luôn chỉ báo do tải 3,7-5,9 gây nhiễu; cổng cứng là draw call + heap + ready + tierActual; bật true chỉ khi thử trên runner rảnh)"
+        type: boolean
+        required: false
+        default: false
+      time_slack:
+        description: "Hệ số nới ngân sách JS TUYỆT ĐỐI của perf-gate (>= 1; KHÔNG nới trần chênh lệch cảnh quan)"
+        required: false
+        default: "1.5"
+
+concurrency:
+  group: perf-scenery-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  scenery-perf:
+    # CHỈ chạy 3 bậc low / mid / high: bậc ultra (Rất cao) đòi hỏi máy tính có GPU rời + >= 8 lõi
+    # (`isUltraCapable` ở `client/src/gfx/quality.ts`), trên runner CI không có GPU sẽ âm thầm hạ bậc
+    # và bị `tierMismatchNote` đánh hỏng. Chia ma trận theo bậc (3 job song song) để mỗi job đo đủ
+    # 12 bản đồ + ca camera rừng dày (`kiem_trach-rung-day`) x 3 lượt = 78 lần Chrome trong ~14-28 phút
+    # (đặt `timeout-minutes: 40` để `high` trên VM chậm — từng 26m57s & 27m48s — không chạm trần), KHÔNG thử lại (`no_retry`).
+    name: Cảnh quan perf (${{ matrix.tier }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # Dùng ma trận động bằng `fromJSON` thay vì `if:` mức job vì `jobs.<id>.if` chỉ có
+        # github / needs / vars / inputs (KHÔNG có context `matrix`).
+        tier: ${{ fromJSON((!inputs.tier || inputs.tier == 'all') && '["low","mid","high"]' || format('["{0}"]', inputs.tier)) }}
+
+    steps:
+      - name: Checkout mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Cài đặt dependencies
+        run: npm ci
+
+      - name: Build client (harness phục vụ client/dist)
+        run: npm run build
+
+      - name: Ghi thông tin runner và Chrome (chẩn đoán biến thiên giữa các lượt CI)
+        run: |
+          echo "Ảnh runner: ${ImageOS:-?} ${ImageVersion:-?}"
+          google-chrome --version || echo "Không có google-chrome trong PATH"
+          echo "CPU lõi: $(nproc) | uptime: $(uptime)"
+
+      - name: Đo bộ cặp cảnh quan (${{ matrix.tier }}, --scenery-pairs, không thử lại)
+        id: measure
+        env:
+          IN_REPEAT: ${{ inputs.repeat || '3' }}
+          IN_ONLY: ${{ inputs.only }}
+          IN_STRICT_JS: ${{ inputs.strict_js }}
+          IN_TIME_SLACK: ${{ inputs.time_slack || '1.5' }}
+          TIER: ${{ matrix.tier }}
+        run: |
+          if [[ ! "$IN_REPEAT" =~ ^[1-9][0-9]*$ ]] || [ "$IN_REPEAT" -gt 10 ]; then
+            echo "Lỗi: input 'repeat' phải là số nguyên 1..10: $IN_REPEAT" >&2
+            exit 1
+          fi
+          if [[ ! "$IN_TIME_SLACK" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "Lỗi: input 'time_slack' không hợp lệ: $IN_TIME_SLACK" >&2
+            exit 1
+          fi
+          if [ -n "$IN_ONLY" ]; then
+            if [[ ! "$IN_ONLY" =~ ^[a-z0-9,_-]*$ ]]; then
+              echo "Lỗi: input 'only' chứa ký tự không hợp lệ: $IN_ONLY" >&2
+              exit 1
+            fi
+            # Chặn id sai chính tả hoặc cố truyền bậc ultra (chỉ chạy low/mid/high trên CI), tránh cả 3 job bỏ qua im lặng -> xanh giả
+            matched=""
+            IFS=',' read -ra ids <<< "$IN_ONLY"
+            for id in "${ids[@]}"; do
+              [ -z "$id" ] && continue
+              if [[ "$id" != *"-low-"* && "$id" != *"-mid-"* && "$id" != *"-high-"* ]]; then
+                echo "Lỗi: id trong 'only' phải thuộc bậc low / mid / high (CI không chạy ultra): $id" >&2
+                exit 1
+              fi
+              if [[ "$id" == *"-${TIER}-"* ]]; then
+                matched="${matched:+$matched,}$id"
+              fi
+            done
+            if [ -z "$matched" ]; then
+              echo "Không có kịch bản nào thuộc bậc ${TIER} trong --only (${IN_ONLY}): bỏ qua job này."
+              echo "ran=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            IN_ONLY="$matched"
+          fi
+
+          # Xoá tệp mốc GPU thật đã commit trong repo để KHÔNG bao giờ trộn số cũ với số CI SwiftShader mới đo
+          rm -f docs/perf-scenery-results.json
+          echo "ran=true" >> "$GITHUB_OUTPUT"
+
+          args=(--scenery-pairs --tier "$TIER" --repeat "$IN_REPEAT" --write)
+          if [ -n "$IN_ONLY" ]; then
+            args+=(--only "$IN_ONLY")
+          fi
+          if [ "$IN_STRICT_JS" = "true" ]; then
+            args+=(--strict-js)
+          else
+            args+=(--js-report-only)
+          fi
+
+          node client/scripts/measure-mobile-perf.mjs "${args[@]}"
+
+      - name: Chạy cổng perf-gate (tuyệt đối + chênh lệch cảnh quan) và ghi Job Summary
+        if: ${{ (success() || failure()) && steps.measure.outputs.ran == 'true' }}
+        env:
+          PERF_TIME_SLACK: ${{ inputs.time_slack || '1.5' }}
+          PERF_STRICT_JS: ${{ inputs.strict_js == true && '1' || '0' }}
+          PERF_JS_REPORT_ONLY: ${{ inputs.strict_js == true && '0' || '1' }}
+        run: node client/scripts/perf-gate.mjs docs/perf-scenery-results.json
+
+      - name: Lưu artifact kết quả cặp cảnh quan (${{ matrix.tier }})
+        if: ${{ always() && steps.measure.outputs.ran == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-scenery-${{ matrix.tier }}-${{ github.run_id }}-${{ github.sha }}
+          path: docs/perf-scenery-results.json
+          if-no-files-found: warn
+          retention-days: 30

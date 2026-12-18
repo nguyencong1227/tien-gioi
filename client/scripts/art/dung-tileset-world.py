@@ -181,6 +181,33 @@ PALETTES = {
         "water": ["#6f9a7a", "#c3dccb"],
         "stone": {"mortar": "#6e6c55", "stone": "#8e8c72", "deep": "#54523f", "hi": "#aaa88e"},
     },
+    # U Hùng Lĩnh (bản đồ yêu tộc thứ ba, A5-3): bảng màu bằng mã, sơn mạch tuyết xám xanh lạnh, đá nhiều; bộ cây / đá / bụi dùng lại của Hàn Vân (`TU_LAM_SO` = 4).
+    "u_hung_linh": {
+        "grass": ["#9aa89a", "#869789", "#6c7d71", "#4f6056"],
+        "dirt": ["#8a8176", "#756c62", "#a09689", "#5a5249"],
+        "tuft": ["#aebcab", "#8b9d8c"],
+        "sand": ["#cfd2cf", "#b9bdbb", "#e1e3e0", "#9a9f9e"],
+        "water": ["#9cc3d6", "#e4f0f6"],
+        "stone": {"mortar": "#7a828b", "stone": "#9aa3ad", "deep": "#5d656f", "hi": "#b9c2cb"},
+    },
+    # Liệt Hổ Hoang (bản đồ yêu tộc thứ tư, A5-4): bảng màu bằng mã, rừng cỏ sắc vàng cam khô; bộ cây / đá / bụi dùng lại của Lang Hoang (`TU_LAM_SO` = 5).
+    "liet_ho_hoang": {
+        "grass": ["#b9964f", "#a2823f", "#836a32", "#5f4d25"],
+        "dirt": ["#8d6c45", "#775a39", "#a68560", "#5a4429"],
+        "tuft": ["#caa95a", "#a78a44"],
+        "sand": ["#d3bc8a", "#bda676", "#e4d2a8", "#9a8559"],
+        "water": ["#8fae9a", "#d6e6d6"],
+        "stone": {"mortar": "#6f6048", "stone": "#917f62", "deep": "#54472f", "hi": "#ad9c7e"},
+    },
+    # Linh Viên Sơn (bản đồ yêu tộc thứ năm, A5-5): bảng màu bằng mã, sơn mạch chùa xanh ngọc rêu; bộ cây / đá / bụi dùng lại của Uy Vân Kinh (`TU_LAM_SO` = 6).
+    "linh_vien_son": {
+        "grass": ["#6fae8f", "#5c9a7c", "#47805f", "#33634a"],
+        "dirt": ["#8b8068", "#766c56", "#a29683", "#5a5242"],
+        "tuft": ["#85c2a3", "#63a083"],
+        "sand": ["#cbd2c0", "#b5bda8", "#dde3d2", "#939c88"],
+        "water": ["#8fcfc0", "#dff5ee"],
+        "stone": {"mortar": "#6f7d73", "stone": "#93a398", "deep": "#52605a", "hi": "#b1c0b5"},
+    },
 }
 
 
@@ -336,7 +363,7 @@ def with_trees(extruded, src, pal):
 # Cảnh TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: CAY / DA / BUI-01..10 = T): số thứ tự mã theo bản đồ (KHỚP `CANH_TU_LAM` của gen-assets.mjs).
 # Hình lấy từ `docs/art/tu-lam/<mã>/T.png` (do `gen-assets.mjs --tu-lam` sinh, có test canh): cây 32 x 32 thay sprite ở `TREE_FRAME`, đá / bụi 16 x 16 thay ô `SLOT_ROCK` / `SLOT_BUSH`.
 TU_LAM_DIR = os.path.join(ROOT, "docs", "art", "tu-lam")
-TU_LAM_SO = {"lac_ha": 1, "hac_phong": 2, "am_suong": 3, "han_van": 4, "lang_hoang": 5, "uy_van": 6, "trieu_khu": 7, "u_hon_dien": 8, "kiem_trach": 9, "thien_mon_ha": 10, "ho_lam_hai": 2, "ma_xa_hoang": 3}  # ho_lam_hai (bản đồ yêu tộc, nhánh phụ của Hắc Phong, mục 83 A5) dùng lại bộ cây / đá / bụi tự làm của bản đồ cha (hac_phong = 2)
+TU_LAM_SO = {"lac_ha": 1, "hac_phong": 2, "am_suong": 3, "han_van": 4, "lang_hoang": 5, "uy_van": 6, "trieu_khu": 7, "u_hon_dien": 8, "kiem_trach": 9, "thien_mon_ha": 10, "ho_lam_hai": 2, "ma_xa_hoang": 3, "u_hung_linh": 4, "liet_ho_hoang": 5, "linh_vien_son": 6}  # ho_lam_hai (bản đồ yêu tộc, nhánh phụ của Hắc Phong, mục 83 A5) dùng lại bộ cây / đá / bụi tự làm của bản đồ cha (hac_phong = 2)
 
 
 # Địa hình TỰ LÀM đã duyệt (mục 81: DH-01 = T): tờ vá cùng bố cục 22 x 28 ô CHƯA đùn mép do `gen-assets.mjs --tu-lam` sinh (`diaHinhTo`); ô nào của tờ vá có hình thì thay ô gốc.
@@ -364,6 +391,27 @@ def with_dia_hinh(sheet, mid):
             out.paste(tile, box[:2])
             n += 1
     assert n == 1 + 4 * 47, f"{mid}: tờ vá có {n} ô, cần 189 (cỏ + 4 x 47)"
+    return out
+
+
+# Tờ CẢNH QUAN tự làm (mục 84, #2141; `docs/THIET_KE_CANH_DA_DANG.md` mục 2.3): khung cây / thảm / cảnh của `docs/canh-quan/<id>.md` do `client/scripts/canh-quan/dung-to.mjs` vẽ
+# (KHỚP `TO_BAN_DO` ở đó), nối DƯỚI ảnh đã đùn mép để nền + cây + cảnh quan chung MỘT texture. Client chỉ buộc ĐÚNG chiều rộng (`visualImageFits`); trần ảnh 396 x 1008.
+CANH_QUAN_TU_LAM = {"lac_ha": os.path.join("canh-quan", "to-lac_ha.png"), "hac_phong": os.path.join("canh-quan", "to-hac_phong.png"), "am_suong": os.path.join("canh-quan", "to-am_suong.png")}
+ANH_CAO_TOI_DA = 1008
+
+
+def with_canh_quan(img, mid):
+    """Nối tờ cảnh quan của bản đồ `mid` xuống dưới ảnh tileset ĐÃ đùn mép. Bản đồ chưa có tờ thì trả nguyên ảnh."""
+    rel = CANH_QUAN_TU_LAM.get(mid)
+    if rel is None:
+        return img
+    to = Image.open(os.path.join(TU_LAM_DIR, rel)).convert("RGBA")
+    assert to.size[0] == img.size[0], f"{mid}: tờ cảnh quan rộng {to.size[0]}, ảnh tileset rộng {img.size[0]}"
+    assert img.size[1] + to.size[1] <= ANH_CAO_TOI_DA, f"{mid}: ảnh sau khi nối cao {img.size[1] + to.size[1]} > {ANH_CAO_TOI_DA}"
+    assert set(to.getchannel("A").getdata()) <= {0, 255}, f"{mid}: tờ cảnh quan có điểm bán trong suốt"
+    out = Image.new("RGBA", (img.size[0], img.size[1] + to.size[1]), (0, 0, 0, 0))
+    out.paste(img, (0, 0))
+    out.paste(to, (0, img.size[1]))
     return out
 
 
@@ -613,6 +661,9 @@ MAP_PREVIEW_BOX = {
     "thien_mon_ha": (52, 84, 76, 100),
     "ho_lam_hai": (52, 84, 76, 100),
     "ma_xa_hoang": (52, 84, 76, 100),
+    "u_hung_linh": (52, 84, 76, 100),
+    "liet_ho_hoang": (52, 84, 76, 100),
+    "linh_vien_son": (52, 84, 76, 100),
 }
 # Bốn bản đồ ĐẦU của ảnh xem trước 05 / 06 (docs/art/huong-moi; test so từng byte): bản đồ thêm sau KHÔNG làm đổi hai ảnh đó, xem bằng `--map-view <id> <ảnh.png>`.
 PREVIEW_IDS = ("lac_ha", "hac_phong", "am_suong", "han_van")
@@ -675,7 +726,7 @@ def main():
         os.makedirs(a.out, exist_ok=True)
         for mid, sh in sheets.items():
             p = os.path.join(a.out, f"tileset_world_{mid}.png")
-            with_tu_lam(with_trees(extrude(with_dia_hinh(sh, mid)), src, PALETTES[mid]), mid).save(p, optimize=True)
+            with_canh_quan(with_tu_lam(with_trees(extrude(with_dia_hinh(sh, mid)), src, PALETTES[mid]), mid), mid).save(p, optimize=True)
             print(p, os.path.getsize(p), "byte")
     old4 = {mid: sheets[mid] for mid in PREVIEW_IDS}
     if a.preview:

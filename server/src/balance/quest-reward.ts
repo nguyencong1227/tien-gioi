@@ -112,7 +112,8 @@ ${table}
     bar3(3),
   )} / ${pct(BEFORE_EXP[4]!.main + BEFORE_EXP[4]!.side, bar3(4))}% (Trúc Cơ / Kim Đan / Nguyên Anh).
 
-> Lưu ý cân bằng: thưởng 1-lần sau #1362 đạt **${(maxRealm.r * 100).toFixed(2)}%** tổng thanh ở ${maxRealm.name} — sát ngưỡng ~12 % A đặt (comment #1333: trên ~12 %
-> thì báo trước khi chốt). Đây là hệ quả của dữ liệu #1362 đã merge, KHÔNG đổi ở đây; \`daily\` giữ nguyên nên không thành đường tắt cày tu vi lặp.
+> Lưu ý cân bằng: thưởng 1-lần sau #1362 đạt **${(maxRealm.r * 100).toFixed(2)}%** tổng thanh ở ${maxRealm.name} — vượt ngưỡng báo A ~12 % (comment #1333: trên ~12 %
+> thì báo trước khi chốt). A đã chốt (18/12 #2036) nới trần tổng thưởng 1-lần thành **13 %** cho hai việc phụ sứ giả Huyền Vũ Môn ở exp sàn (Nguyên Anh hết ngân sách việc phụ,
+> KHÔNG thêm việc phụ Nguyên Anh nào nữa nếu chưa hỏi A); đây là hệ quả của dữ liệu #1362 + #2036 đã merge, KHÔNG đổi ở đây; \`daily\` giữ nguyên nên không thành đường tắt cày tu vi lặp.
 `;
 }
