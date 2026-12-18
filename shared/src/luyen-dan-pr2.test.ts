@@ -128,23 +128,25 @@ describe("ba công thức luyện đan bạo phát (lao_dan)", () => {
   });
 });
 
-// ĐỘT BIẾN ĐỎ: mỗi luật dưới đây KHÓA một số liệu thật — mutate dữ liệu -> test ĐỎ -> `git checkout --` phục hồi.
-describe("luật khoá dữ liệu đan bạo phát (#2026 PR 2)", () => {
-  it("(1) đột biến ĐỎ: sửa ratio trong effect mà KHÔNG sửa desc -> desc nêu số cũ, lệch", () => {
-    // Luật: desc phải nêu đúng % khớp effect. Đột biến: đổi ratio (vd 0.2 -> 0.4) mà desc vẫn "20%" -> ĐỎ.
+// KHOÁ DỮ LIỆU: mỗi ca dưới đây KHÓA một số liệu thật (assert trên dữ liệu, KHÔNG tự mutate). Muốn chứng minh ca có
+// răng: mutate tay số liệu tương ứng (vd đổi ratio) -> ca ĐỎ -> `git checkout --` phục hồi (A dặn đổi tên: tên cũ
+// "đột biến ĐỎ" dễ hiểu nhầm là ca tự chạy đột biến, thực ra chỉ khoá luật).
+describe("khoá dữ liệu đan bạo phát (#2026 PR 2)", () => {
+  it("(1) khoá desc: % trong desc phải khớp ratio effect (mutate ratio mà KHÔNG đổi desc -> lệch, ĐỎ)", () => {
+    // Luật: desc phải nêu đúng % khớp effect. Mutate: đổi ratio (vd 0.2 -> 0.4) mà desc vẫn "20%" -> ĐỎ.
     for (const spec of PILL_SPEC) {
       const ratio = (ITEM_BY_ID[spec.id]!.effect as { ratio: number }).ratio;
       expect(ITEM_BY_ID[spec.id]!.desc).toContain(`${Math.round(ratio * 100)}%`);
     }
   });
 
-  it("(2) đột biến ĐỎ: hạ phí coin xuống <= nửa giá bán -> sinh tiền, ĐỎ", () => {
-    // Luật: coin > sellPrice/2. Đột biến: đặt coin = 0 -> coin <= sellPrice/2 -> ĐỎ.
+  it("(2) khoá phí: coin phải > nửa giá bán (mutate coin = 0 -> <= nửa giá, sinh tiền, ĐỎ)", () => {
+    // Luật: coin > sellPrice/2. Mutate: đặt coin = 0 -> coin <= sellPrice/2 -> ĐỎ.
     for (const r of recipes) expect(r.coin, r.id).toBeGreaterThan(sellPrice(r.output.itemId) / 2);
   });
 
-  it("(3) đột biến ĐỎ: hồi chiêu đan bạo phát thoát dải (cấp 1, cấp 2) -> ĐỎ", () => {
-    // Luật: hồi chiêu đan bạo phát trong dải (8000, 10000). Đột biến: đặt cooldown = 12000 (> cấp 2) -> ĐỎ.
+  it("(3) khoá hồi chiêu: đan bạo phát trong dải (cấp 1 8000, cấp 2 10000) (mutate cd = 12000 -> thoát dải, ĐỎ)", () => {
+    // Luật: hồi chiêu đan bạo phát trong dải (8000, 10000). Mutate: đặt cooldown = 12000 (> cấp 2) -> ĐỎ.
     for (const id of PILL_IDS) {
       const cd = ITEM_BY_ID[id]!.cooldown!;
       expect(cd, id).toBeGreaterThan(LVL1_CD);
@@ -152,15 +154,15 @@ describe("luật khoá dữ liệu đan bạo phát (#2026 PR 2)", () => {
     }
   });
 
-  it("(4) đột biến ĐỎ: công thức dùng nguyên liệu không rơi từ quái -> ĐỎ", () => {
-    // Luật: mọi nguyên liệu phải có nguồn rơi. Đột biến: đổi ingredient thành id không rơi -> ĐỎ.
+  it("(4) khoá nguyên liệu: mọi input công thức phải có nguồn rơi (mutate input -> id không rơi, ĐỎ)", () => {
+    // Luật: mọi nguyên liệu phải có nguồn rơi. Mutate: đổi ingredient thành id không rơi -> ĐỎ.
     for (const r of recipes)
       for (const inp of r.inputs)
         expect(droppable.has(inp.itemId), `${r.id}:${inp.itemId} phải có nguồn rơi`).toBe(true);
   });
 
-  it("(5) đột biến ĐỎ: ratio empower vượt trần +50% (phá cân bằng buff sát thương) -> ĐỎ", () => {
-    // Luật: ratio <= EMPOWER_MAX_RATIO. Đột biến: đặt ratio = 0.6 -> > trần -> ĐỎ.
+  it("(5) khoá trần empower: ratio <= +50% (mutate ratio = 0.6 -> vượt trần, phá cân bằng buff sát thương, ĐỎ)", () => {
+    // Luật: ratio <= EMPOWER_MAX_RATIO. Mutate: đặt ratio = 0.6 -> > trần -> ĐỎ.
     for (const id of PILL_IDS) {
       const ratio = (ITEM_BY_ID[id]!.effect as { ratio: number }).ratio;
       expect(ratio, id).toBeLessThanOrEqual(empowerStatus.maxRatio);
