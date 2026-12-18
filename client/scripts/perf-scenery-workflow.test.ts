@@ -84,6 +84,19 @@ describe(".github/workflows/perf-scenery.yml (#2156: workflow_dispatch đo cặp
     }
   });
 
+  it("strict_js mặc định false trên runner CI SwiftShader (cổng cứng CI là draw call + heap + ready; vẫn cho bật tay)", () => {
+    const yml = workflowCode();
+    // Khối input strict_js (đến input kế tiếp hoặc kết thúc inputs:)
+    const strictBlock = /^ {6}strict_js:\n((?: {8,}.*\n)+)/m.exec(yml);
+    expect(strictBlock, "workflow phải khai báo input strict_js").not.toBeNull();
+    expect(strictBlock![1]).toMatch(/^\s+type:\s*boolean\s*$/m);
+    expect(strictBlock![1]).toMatch(/^\s+default:\s*false\s*$/m);
+    expect(strictBlock![1]).not.toMatch(/^\s+default:\s*true\s*$/m);
+    // Vẫn giữ nhánh truyền --strict-js & PERF_STRICT_JS khi bật thủ công
+    expect(yml).toContain("--strict-js");
+    expect(yml).toContain("PERF_STRICT_JS");
+  });
+
   it("xoá docs/perf-scenery-results.json trước khi đo và chạy perf-gate trên kết quả mới (không trộn mốc GPU cũ)", () => {
     const yml = workflowCode();
     const rmIdx = yml.indexOf("rm -f docs/perf-scenery-results.json");
