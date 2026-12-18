@@ -1,9 +1,19 @@
 name: Đo cặp cảnh quan (perf-scenery)
 
 # Issue #2156 (Mục 84 L0): chỉ kích hoạt THỦ CÔNG (`workflow_dispatch`) để đo >= 5 lượt CI `no_retry`
-# trên runner SwiftShader, kiểm tra độ ổn định JS p95 / draw call / heap trước khi quyết định nối vào
-# `schedule` / nightly (quy tắc 6 mục 10.3 `docs/VAN_HANH.md`).
-# KHÔNG thêm `schedule:` cho tới khi có >= 5 lượt CI liên tiếp xanh và A chốt.
+# trên runner SwiftShader, kiểm tra độ ổn định trước khi quyết định nối vào `schedule` / nightly
+# (quy tắc 6 mục 10.3 `docs/VAN_HANH.md`).
+#
+# Quyết định cổng CI SwiftShader (A chốt 18/12 sau 2 lượt `strict_js=true` #50307556720 & #50311721716):
+# - Trên runner CI 4 vCPU chạy SwiftShader, bản thân Chrome phần mềm kéo `loadAvg1` lên 4,4-5,9 ở
+#   mọi cặp (78/78 cặp > ngưỡng cảnh báo 4), khiến JS p95 nhiễu đối xứng đảo ngẫu nhiên cặp đỏ
+#   (lượt 1: low 3/13 cặp đỏ, mid xanh; lượt 2: low xanh, mid 1/13 cặp đỏ; trong khi trung vị ứng
+#   viên <= nền). Ngược lại, `draw call` (dDraw = 0 mọi cặp) và `heap` (-0,6..+1,3 MB) ổn định 78/78.
+# - Vì vậy CỔNG CỨNG CI = draw call + heap (+ ready / tierActual), `strict_js` mặc định `false`
+#   (JS p95 chỉ BÁO + cảnh báo nhiễu khi tải > 4). Giữ tuỳ chọn `strict_js: true` để thử lại trên
+#   runner rảnh / cấu hình khác sau này.
+# - KHÔNG thêm `schedule:` cho tới khi có >= 5 lượt CI `strict_js=false` `no_retry` liên tiếp xanh
+#   và A chốt.
 on:
   workflow_dispatch:
     inputs:
@@ -26,10 +36,10 @@ on:
         required: false
         default: ""
       strict_js:
-        description: "Chặn cứng JS p95 vượt trần chênh lệch (bật để kiểm độ ổn định trên runner CI)"
+        description: "Chặn cứng JS p95 vượt trần chênh lệch (mặc định false trên CI SwiftShader vì Chrome phần mềm kéo loadAvg1 4,4-5,9 gây nhiễu JS p95; cổng cứng CI là draw call + heap + ready, bật true chỉ khi thử trên runner rảnh khác)"
         type: boolean
         required: false
-        default: true
+        default: false
       time_slack:
         description: "Hệ số nới ngân sách JS TUYỆT ĐỐI của perf-gate (>= 1; KHÔNG nới trần chênh lệch cảnh quan)"
         required: false
