@@ -14,6 +14,7 @@
 - **Đại lượng đo lường**:
   - **JS Update p95 (ms)**: Thời gian thực thi JS trong vòng lặp game của Phaser (`window.__tgPerf.snapshot().updateP95Ms`), đối chiếu với ngân sách CPU (9 ms Thấp / 11 ms Vừa / 13 ms Cao).
   - **FPS & rAF p95**: Tốc độ khung hình và chu kỳ requestAnimationFrame của trình duyệt (tham khảo độ mượt màn hình).
+    **Lưu ý (18/12, #2233 / #2217):** trước #2233, `window.__tgPerf` (nguồn của cột FPS và rAF p95) đo bằng `delta` Phaser ĐÃ làm mượt, mà 120 khung đầu Phaser kẹp `delta` về 16,67 ms: ở máy chậm (GPU phần mềm SwiftShader, điện thoại thật yếu) số FPS cũ là "60" GIẢ ở vài giây đầu. Số FPS / rAF p95 đo TRƯỚC 18/12 ở máy chậm KHÔNG dùng được; số "60" ở máy mạnh (GPU thật, khung < 16,7 ms) vẫn thật vì kẹp không làm đổi khung ngắn. Cổng của `perf:mobile` canh JS p95 / draw call / heap nên không bị ảnh hưởng. Sau #2233 `?perf=1` đo khoảng giữa hai lần `update` (`client/src/perf-frame.ts`), xem `docs/THIET_KE_CANH_DA_DANG.md` mục 7.3.
   - **Tài nguyên**: Draw calls, số hạt sống, số emitter, bộ nhớ JS Heap.
 
 ## 2. Bảng số liệu thực nghiệm

@@ -158,10 +158,10 @@ describe("luật được GHIM bằng chữ (xoá nhầm một từ khỏi danh 
 });
 
 describe("bảng màu khớp nguồn thật (style.css + MAP_STYLES)", () => {
-  it("18 màu, không trùng id / màu; mỗi màu bằng ĐÚNG giá trị ở nguồn của nó", () => {
-    expect(STYLE_PALETTE).toHaveLength(18);
-    expect(new Set(STYLE_PALETTE.map((c) => c.id)).size).toBe(18);
-    expect(new Set(STYLE_PALETTE.map((c) => c.hex)).size).toBe(18);
+  it("21 màu, không trùng id / màu; mỗi màu bằng ĐÚNG giá trị ở nguồn của nó", () => {
+    expect(STYLE_PALETTE).toHaveLength(21);
+    expect(new Set(STYLE_PALETTE.map((c) => c.id)).size).toBe(21);
+    expect(new Set(STYLE_PALETTE.map((c) => c.hex)).size).toBe(21);
     for (const c of STYLE_PALETTE) {
       expect(c.hex, c.id).toMatch(/^#[0-9a-f]{6}$/);
       if ("css" in c.from) {

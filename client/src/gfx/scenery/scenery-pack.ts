@@ -7,16 +7,33 @@
  * Chốt chặn đầu ra không nằm ở đây mà ở `applyScenery` (chỉ thay cây khi phủ ĐÚNG số ô `T.Tree`). Không bao giờ ném lỗi.
  */
 import type { SceneryCatalog, SceneryFrame, SceneryGroup, SceneryKind } from "./scenery-types";
-import type { TempLook } from "./scenery-temp";
+import { TEMP_FRAME_ID, type TempLook } from "./scenery-temp";
 
 /** Đường dẫn `scenery.json` trong gói `map:<id>` (tương đối trong `/packs/`; cùng dạng với `visualPackPaths`). */
 export const sceneryPackPath = (mapId: string): string => `map-${mapId}/scenery.json`;
 
 /**
- * Nhóm loại ĐÃ CÓ HÌNH để vẽ (hình tạm: chỉ cây chặn; thảm / cảnh chờ Dev I ở L4). Bộ rải chỉ nhận catalog của nhóm này: loại khác bị bỏ ngay lúc
- * chuyển đổi (không rải rồi vứt: tiết kiệm CPU và bảo đảm khuôn phủ khớp đúng số ô `T.Tree`, như catalog tạm của L2). Mở rộng khi có hình đá / thảm.
+ * Nhóm loại ĐÃ CÓ HÌNH để vẽ: `cay` (hình tạm hoặc khung thật) và `canh` CHẶN có khung THẬT (lát 3a của L4: đá nền Cao 1 + đá tảng, thay đúng số ô `T.Rock`); thảm và cảnh KHÔNG chặn
+ * chờ lát 3b. Bộ rải chỉ nhận catalog của nhóm này: loại khác bị bỏ ngay lúc chuyển đổi (không rải rồi vứt: tiết kiệm CPU và bảo đảm khuôn phủ khớp đúng số ô `T.Tree` / `T.Rock`).
+ * Cảnh chặn dùng khung TẠM (`tg_tree`, gói chưa có tờ cảnh quan của I) cũng bị bỏ: vẽ một cái cây thay cho tảng đá là sai, đá giữ ô mặc định.
  */
-export const DRAWABLE_GROUPS: readonly SceneryGroup[] = ["cay"];
+export const DRAWABLE_GROUPS: readonly SceneryGroup[] = ["cay", "canh"];
+
+/** Loại `k` (đã biết `group`) có vẽ được không khi KHÔNG truyền `groups` (chế độ mặc định của client): cây luôn; cảnh chỉ khi chặn và mọi khung là khung thật có trong `frames`. */
+function drawableKind(
+  group: SceneryGroup,
+  k: Obj,
+  frames: ReadonlyMap<string, SceneryFrame>,
+): boolean {
+  if (group === "cay") return true;
+  if (group !== "canh" || k.blocks !== true) return false;
+  const names = k.frames;
+  return (
+    Array.isArray(names) &&
+    names.length > 0 &&
+    names.every((n) => typeof n === "string" && n !== TEMP_FRAME_ID && frames.has(n))
+  );
+}
 
 export interface SceneryPackData {
   catalog: SceneryCatalog;
@@ -39,7 +56,7 @@ const groupOf = (id: string): SceneryGroup => id.split(".")[1] as SceneryGroup;
 export function sceneryFromPackJson(
   raw: unknown,
   mapId: string,
-  groups: readonly SceneryGroup[] = DRAWABLE_GROUPS,
+  groups?: readonly SceneryGroup[],
 ): SceneryPackData | null {
   try {
     const o = obj(raw);
@@ -67,7 +84,9 @@ export function sceneryFromPackJson(
     for (const kv of rawKinds) {
       const k = obj(kv);
       if (!k || typeof k.id !== "string") return null;
-      if (!groups.includes(groupOf(k.id))) continue; // loại chưa có hình để vẽ: bỏ
+      // loại chưa có hình để vẽ: bỏ. Có `groups` (test / công cụ) thì lọc đúng theo nhóm; không có thì dùng luật vẽ được của client (`drawableKind`)
+      const group = groupOf(k.id);
+      if (groups ? !groups.includes(group) : !drawableKind(group, k, frames)) continue;
       kinds.push({
         id: k.id,
         group: groupOf(k.id),

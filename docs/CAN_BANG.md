@@ -80,7 +80,7 @@ Mô hình kinh tế dựa trên hợp đồng `shared/src/currency.ts`: tiền r
 | Linh Thố (`tho`) | 0 | 40 | 1.20 | 1.23 | **2.43** | Lông thỏ (1 LT), Hồi huyết đan (6 LT) |
 | Hôi Lang (`lang`) | 1 | 140 | 2.80 | 2.55 | **5.35** | Nanh sói (2 LT), Hồi huyết đan (6 LT), Hồi linh đan (6 LT) |
 | Hắc Hổ (`ho`) | 7 | 600 | 11.20 | 11.37 | **22.57** | Da hổ (9 LT), Đan hồi phục (6 LT), Tụ khí đan (45 LT) |
-| Xích Mãng (`mang`) | 12 | 4000 | 225.00 | 250.47 | **475.47** | Vảy mãng (60 LT), Tụ khí đan (45 LT), Hồi huyết đan (6 LT) |
+| Xích Mãng (`mang`) | 12 | 4000 | 225.00 | 251.82 | **476.82** | Vảy mãng (60 LT), Tụ khí đan (45 LT), Hồi huyết đan (6 LT) |
 
 ### 2. Thu nhập Linh thạch mỗi giờ khi săn một loại quái
 
@@ -133,7 +133,7 @@ Giả định người chơi đánh đơn lẻ (solo), dùng Kiếm chém, đả
   - **Đánh giá:** Đường đổi nguyên liệu (6.7 con thỏ) **rẻ hơn đáng kể** (~1.5× – 1.8×) so với mua thẳng bằng tiền (10–12 con thỏ). Đây là thiết kế cố ý: đổi đồ là đường rẻ nhất cho người mới bắt đầu và người chịu khó gom nguyên liệu; cửa hàng tiền tệ đóng vai trò tiện lợi, xả tiền tích lũy khi không muốn gom nguyên liệu.
 - **Quái cấp cao & Thiếu hụt chỗ tiêu tiền (Linh thạch sink):**
   - Hắc Hổ (cấp 2, an toàn từ Luyện Khí Tầng 6): thu nhập tăng mạnh từ ~2,570 LT/h lên ~4,650 LT/h ở Trúc Cơ.
-  - Xích Mãng (trùm cấp 3): cho kỳ vọng tới 475.5 LT/con nhưng không an toàn khi solo trước Kim Đan; thích hợp đi săn theo tổ đội (xem mục "Đi theo đội" ở trên).
+  - Xích Mãng (trùm cấp 3): cho kỳ vọng tới 476.8 LT/con nhưng không an toàn khi solo trước Kim Đan; thích hợp đi săn theo tổ đội (xem mục "Đi theo đội" ở trên).
   - **Lưu ý cân bằng:** Hiện tại cửa hàng Lão dược sư chỉ bán 2 loại đan hồi phục cơ bản (24 LT/viên), trang bị chỉ rèn qua nguyên liệu rơi mà không tốn tiền. Người chơi từ Luyện Khí hậu kỳ đến Trúc Cơ sẽ nhanh chóng tích lũy hàng ngàn đến hàng vạn Linh thạch mà **gần như không có chỗ tiêu** từ giữa game. Cần bổ sung các chỗ xả tiền lớn (mua bí kíp, phí nâng cấp/rèn trang bị cao cấp, phí dịch chuyển, vào bí cảnh hoặc đấu giá) trong các sprint tiếp theo của M3.
 
 
@@ -355,14 +355,15 @@ nâng lên sàn 5 % thanh bậc nhận, việc phụ 2 %; trần nới 10 % (chu
 |---|---:|---:|---:|---:|---:|---:|
 | Trúc Cơ | 15,279 | 1.31% (200) | 2.23% (340) | 1.96% (300) | 3.99% (609) | **6.21%** |
 | Kim Đan | 166,680 | 3.48% (5,800) | 8.40% (14,000) | 2.40% (4,000) | 3.60% (6,000) | **12.00%** |
-| Nguyên Anh | 1,000,080 | 4.92% (49,200) | 9.47% (94,700) | 1.95% (19,500) | 2.07% (20,700) | **11.54%** |
+| Nguyên Anh | 1,000,080 | 4.92% (49,200) | 9.47% (94,700) | 1.95% (19,500) | 3.31% (33,084) | **12.78%** |
 
-**Hoàn thành MỌI nhiệm vụ một lần** (chuỗi chính + việc phụ) thưởng thêm **Trúc Cơ 6.21% / Kim Đan 12.00% / Nguyên Anh 11.54%** tổng thanh — tức phần tu vi bonus rút ngắn cảnh giới đó chừng ấy %
+**Hoàn thành MỌI nhiệm vụ một lần** (chuỗi chính + việc phụ) thưởng thêm **Trúc Cơ 6.21% / Kim Đan 12.00% / Nguyên Anh 12.78%** tổng thanh — tức phần tu vi bonus rút ngắn cảnh giới đó chừng ấy %
 (nghĩa đen về phía tu vi; thời gian thật rút ngắn ÍT HƠN vì còn thời gian đi lại, nói chuyện và chính việc săn quái trong nhiệm vụ — A đo Kim Đan ~4,2 → 3,9 giờ,
 ~7 %). Trước #1362 các cảnh giới chỉ thưởng 1-lần 3.27 / 5.88 / 6.87% (Trúc Cơ / Kim Đan / Nguyên Anh).
 
-> Lưu ý cân bằng: thưởng 1-lần sau #1362 đạt **12.00%** tổng thanh ở Kim Đan — sát ngưỡng ~12 % A đặt (comment #1333: trên ~12 %
-> thì báo trước khi chốt). Đây là hệ quả của dữ liệu #1362 đã merge, KHÔNG đổi ở đây; `daily` giữ nguyên nên không thành đường tắt cày tu vi lặp.
+> Lưu ý cân bằng: thưởng 1-lần sau #1362 đạt **12.78%** tổng thanh ở Nguyên Anh — vượt ngưỡng báo A ~12 % (comment #1333: trên ~12 %
+> thì báo trước khi chốt). A đã chốt (18/12 #2036) nới trần tổng thưởng 1-lần thành **13 %** cho hai việc phụ sứ giả Huyền Vũ Môn ở exp sàn (Nguyên Anh hết ngân sách việc phụ,
+> KHÔNG thêm việc phụ Nguyên Anh nào nữa nếu chưa hỏi A); đây là hệ quả của dữ liệu #1362 + #2036 đã merge, KHÔNG đổi ở đây; `daily` giữ nguyên nên không thành đường tắt cày tu vi lặp.
 
 
 ## Kim Đan trước M6 (#402)
@@ -454,15 +455,15 @@ Mục tiêu: không bãi nào cho tu vi / giờ vượt ~1,5x bãi mới tốt n
 
 | Bậc | Loài | Tu vi / giờ | Linh thạch / giờ | Con / giờ | Khí huyết mất |
 |---|---|---:|---:|---:|---:|
-| Kim Đan Sơ kỳ | Xích Mãng | 33,407 | 15,885 | 33 | 45% |
+| Kim Đan Sơ kỳ | Xích Mãng | 33,407 | 15,930 | 33 | 45% |
 | Kim Đan Sơ kỳ | Sương Hồ | 34,746 | 8,592 | 151 | 46% |
 | Kim Đan Sơ kỳ | Thạch Quy | 35,131 | 7,617 | 80 | 49% |
 | Kim Đan Sơ kỳ | Độc Thiềm | không an toàn solo (97% khí huyết / trận) | – | – | – |
-| Kim Đan Trung kỳ | Xích Mãng | 34,502 | 16,433 | 35 | 32% |
+| Kim Đan Trung kỳ | Xích Mãng | 34,502 | 16,480 | 35 | 32% |
 | Kim Đan Trung kỳ | Sương Hồ | 39,534 | 9,851 | 173 | 33% |
 | Kim Đan Trung kỳ | Thạch Quy | 40,301 | 8,774 | 92 | 35% |
 | Kim Đan Trung kỳ | Độc Thiềm | không an toàn solo (70% khí huyết / trận) | – | – | – |
-| Kim Đan Hậu kỳ | Xích Mãng | 35,378 | 16,873 | 35 | 24% |
+| Kim Đan Hậu kỳ | Xích Mãng | 35,378 | 16,921 | 35 | 24% |
 | Kim Đan Hậu kỳ | Sương Hồ | 44,081 | 11,051 | 194 | 24% |
 | Kim Đan Hậu kỳ | Thạch Quy | 45,544 | 9,949 | 104 | 26% |
 | Kim Đan Hậu kỳ | Độc Thiềm | không an toàn solo (51% khí huyết / trận) | – | – | – |
@@ -719,52 +720,52 @@ Bốn mức hiểu biết của thợ săn (đo càng thật thì càng chậm):
 | Lạc Hà Trấn | Linh Thố | 40 | 6 | 0.8 (0.5) | 0.8 (0.6) | 0.8 (0.6) | 0.9 (0.4) |
 | Lạc Hà Trấn | Hôi Lang | 30 | 8 | 2.6 (2.1) | 2.7 (2.0) | 2.3 (1.6) | 2.9 (2.5) |
 | Lạc Hà Trấn | Hắc Hổ | 16 | 12 | 2.4 (1.5) | 3.2 (1.9) | 3.5 (1.9) | 4.1 (1.7) |
-| Lạc Hà Trấn | Xích Mãng | 2 | 90 | 10.5 (11.5) | 23.1 (17.8) | 23.5 (16.9) | 23.4 (16.4) |
+| Lạc Hà Trấn | Xích Mãng | 2 | 90 | 10.1 (11.3) | 19.3 (13.5) | 20.3 (14.0) | 23.5 (21.8) |
 | Hắc Phong Cốc | Hôi Lang | 20 | 8 | 3.8 (3.7) | 3.7 (2.8) | 5.5 (3.9) | 5.4 (4.1) |
 | Hắc Phong Cốc | Hắc Hổ | 36 | 12 | 1.9 (1.7) | 2.4 (1.6) | 2.8 (2.2) | 3.3 (1.9) |
-| Hắc Phong Cốc | Xích Mãng | 6 | 90 | 3.4 (2.4) | 5.0 (3.1) | 4.7 (2.9) | 6.2 (2.8) |
+| Hắc Phong Cốc | Xích Mãng | 6 | 90 | 2.9 (2.2) | 4.6 (2.7) | 4.7 (3.5) | 7.5 (3.4) |
 | Âm Sương Trạch | Sương Hồ | 24 | 10 | 3.4 (3.0) | 4.2 (2.8) | 3.4 (2.3) | 5.7 (3.7) |
 | Âm Sương Trạch | Thạch Quy | 18 | 12 | 3.6 (2.3) | 10.6 (4.1) | 30.3 (3.2) | 5.6 (3.2) |
 | Âm Sương Trạch | Độc Thiềm | 18 | 14 | 3.9 (2.7) | 5.3 (3.2) | 6.3 (2.9) | 6.8 (3.3) |
 | Âm Sương Trạch | Hắc Giao | 6 | 90 | 3.9 (3.7) | 6.3 (5.1) | 6.4 (5.4) | 6.7 (4.9) |
-| Hàn Vân Lĩnh | Hàn Lang | 20 | 10 | 3.6 (3.6) | 4.3 (3.2) | 5.9 (4.9) | 5.3 (3.8) |
-| Hàn Vân Lĩnh | Phong Nha | 16 | 10 | 4.6 (4.3) | 4.7 (4.8) | 5.4 (5.1) | 6.2 (4.0) |
-| Hàn Vân Lĩnh | Cốt Tượng | 12 | 12 | 3.5 (3.3) | 4.9 (4.0) | 5.5 (2.9) | 6.4 (3.2) |
-| Hàn Vân Lĩnh | Độc Tước | 12 | 14 | 3.3 (3.1) | 4.1 (2.7) | 5.6 (3.8) | 5.4 (2.9) |
-| Hàn Vân Lĩnh | Thiên Hàn Vương | 2 | 90 | 9.6 (9.1) | 26.1 (20.9) | 27.1 (22.1) | 32.2 (26.3) |
+| Hàn Vân Lĩnh | Hàn Lang | 20 | 10 | 3.7 (3.2) | 5.1 (3.8) | 4.4 (4.7) | 5.2 (4.7) |
+| Hàn Vân Lĩnh | Phong Nha | 16 | 10 | 4.1 (3.3) | 4.5 (3.4) | 5.5 (5.2) | 6.9 (4.9) |
+| Hàn Vân Lĩnh | Cốt Tượng | 12 | 12 | 3.3 (2.7) | 6.1 (4.4) | 5.9 (3.8) | 5.8 (3.2) |
+| Hàn Vân Lĩnh | Độc Tước | 12 | 14 | 4.2 (3.5) | 4.6 (3.3) | 6.0 (3.7) | 5.5 (4.7) |
+| Hàn Vân Lĩnh | Thiên Hàn Vương | 2 | 90 | 9.2 (8.9) | 26.4 (18.9) | 26.8 (22.1) | 28.7 (22.9) |
 
 - **Mô hình KHÔNG lạc quan:** thợ săn biết hết bản đồ (cận dưới) đo tối đa **0.48x** giả định (ngưỡng #406: mô hình lạc quan nếu > 1.25x). `search-check.test.ts` giữ điều này: ai hạ `ASSUME.searchSec` xuống dưới cận dưới thì test đỏ.
-- **Loài thường: giả định nằm trên cận dưới và quanh các mức nhìn thật.** Đo / giả định: 0.14x - 0.88x ở máy tính 1280x720; 0.14x - 2.52x ở điện thoại ngang 844x390; 0.15x - 0.67x ở điện thoại dọc 390x844 (quét theo vùng sinh: người thật có thể khéo hơn nhờ nhớ chỗ quái hay đứng, hoặc vụng hơn vì do dự). Không sửa số nào.
-- **Xích Mãng (giả định 90 giây) và Hắc Giao (90 giây) là chỗ nhạy:** Xích Mãng đo 5 - 23 giây ở máy tính 1280x720; 5 - 24 giây ở điện thoại ngang 844x390; 6 - 23 giây ở điện thoại dọc 390x844 (quái thưa: 2 con ở Lạc Hà Trấn, 6 con ở Hắc Phong Cốc); Hắc Giao (6 con) 6 giây ở máy tính 1280x720; 6 giây ở điện thoại ngang 844x390; 7 giây ở điện thoại dọc 390x844.
+- **Loài thường: giả định nằm trên cận dưới và quanh các mức nhìn thật.** Đo / giả định: 0.14x - 0.88x ở máy tính 1280x720; 0.14x - 2.52x ở điện thoại ngang 844x390; 0.15x - 0.69x ở điện thoại dọc 390x844 (quét theo vùng sinh: người thật có thể khéo hơn nhờ nhớ chỗ quái hay đứng, hoặc vụng hơn vì do dự). Không sửa số nào.
+- **Xích Mãng (giả định 90 giây) và Hắc Giao (90 giây) là chỗ nhạy:** Xích Mãng đo 5 - 19 giây ở máy tính 1280x720; 5 - 20 giây ở điện thoại ngang 844x390; 8 - 23 giây ở điện thoại dọc 390x844 (quái thưa: 2 con ở Lạc Hà Trấn, 6 con ở Hắc Phong Cốc); Hắc Giao (6 con) 6 giây ở máy tính 1280x720; 6 giây ở điện thoại ngang 844x390; 7 giây ở điện thoại dọc 390x844.
 
 **Nhịp tu luyện nhạy với giả định này.** Cùng `simulate(3)` như mục "Kim Đan sau nội dung" (một người, quái an toàn nhanh nhất mỗi bậc; "tối ưu" kể cả Xích Mãng, "bãi mới" không đụng Xích Mãng), thay `ASSUME.searchSec` bằng số đo từng mức nhìn (loài ở nhiều bản đồ: lấy bản đồ chậm hơn). Phút cộng dồn tới hết Luyện Khí và Trúc Cơ, rồi phút RIÊNG cảnh giới Kim Đan (mục tiêu: 5-7 giờ):
 
 | Giả định tìm quái | Hết Luyện Khí (cộng dồn) | Hết Trúc Cơ (cộng dồn) | Riêng Kim Đan (tối ưu) | Riêng Kim Đan (bãi mới) | Nguồn nhanh nhất ở Kim Đan (tối ưu) | Xích Mãng / bãi mới tốt nhất (Sơ / Trung / Hậu) |
 |---|---:|---:|---:|---:|---|---:|
 | Mô hình (giả định hiện tại) | 51 | 167 | 234 (3.9 giờ) | 234 (3.9 giờ) | Thạch Quy | 0.95 / 0.86 / 0.78 |
-| Biết hết bản đồ | 27 | 71 | 71 (1.2 giờ) | 162 (2.7 giờ) | Xích Mãng | 2.65 / 2.51 / 2.38 |
-| Máy tính 1280x720 (nhìn 1138x640 px) | 28 | 78 | 108 (1.8 giờ) | 171 (2.9 giờ) | Xích Mãng | 1.92 / 1.76 / 1.62 |
-| Điện thoại ngang 844x390 (nhìn 1125x520 px) | 28 | 80 | 109 (1.8 giờ) | 162 (2.7 giờ) | Xích Mãng | 1.82 / 1.65 / 1.50 |
-| Điện thoại dọc 390x844 (nhìn 508x1100 px) | 29 | 85 | 109 (1.8 giờ) | 189 (3.1 giờ) | Xích Mãng | 2.06 / 1.92 / 1.79 |
+| Biết hết bản đồ | 27 | 71 | 70 (1.2 giờ) | 162 (2.7 giờ) | Xích Mãng | 2.68 / 2.55 / 2.42 |
+| Máy tính 1280x720 (nhìn 1138x640 px) | 28 | 78 | 97 (1.6 giờ) | 171 (2.9 giờ) | Xích Mãng | 2.11 / 1.96 / 1.82 |
+| Điện thoại ngang 844x390 (nhìn 1125x520 px) | 28 | 80 | 100 (1.7 giờ) | 162 (2.7 giờ) | Xích Mãng | 1.97 / 1.80 / 1.65 |
+| Điện thoại dọc 390x844 (nhìn 508x1100 px) | 29 | 85 | 109 (1.8 giờ) | 189 (3.1 giờ) | Xích Mãng | 2.06 / 1.91 / 1.79 |
 
-Tiêu chí #406 mục 1 ("không nguồn nào vượt ~1,5x bãi mới tốt nhất cùng bậc", cột cuối): mô hình ĐẠT (tối đa 0.95x); biết hết bản đồ KHÔNG ĐẠT (tối đa 2.65x); máy tính 1280x720 KHÔNG ĐẠT (tối đa 1.92x); điện thoại ngang 844x390 KHÔNG ĐẠT (tối đa 1.82x); điện thoại dọc 390x844 KHÔNG ĐẠT (tối đa 2.06x).
+Tiêu chí #406 mục 1 ("không nguồn nào vượt ~1,5x bãi mới tốt nhất cùng bậc", cột cuối): mô hình ĐẠT (tối đa 0.95x); biết hết bản đồ KHÔNG ĐẠT (tối đa 2.68x); máy tính 1280x720 KHÔNG ĐẠT (tối đa 2.11x); điện thoại ngang 844x390 KHÔNG ĐẠT (tối đa 1.97x); điện thoại dọc 390x844 KHÔNG ĐẠT (tối đa 2.06x).
 
-**So công bằng: hiệu chỉnh theo độ vụng của loài thường.** Thợ săn là thuật toán (biết loài sống ở vùng nào, đường đi hoàn hảo, không bao giờ dừng), nên mọi số đo ở trên đều nhanh hơn giả định của mô hình; mô hình đã chừa cho người chơi thật một khoảng thời gian tìm quái lớn hơn thợ săn (do dự, đả tọa, nhặt đồ, tranh quái). So Xích Mãng / Hắc Giao với số đo THÔ là so không công bằng (mô hình cho chúng 90 giây, không chừa khoảng ấy). Bảng dưới giữ giả định mô hình cho loài thường và đặt Xích Mãng / Hắc Giao = số đo (bản đồ chậm hơn) cộng độ vụng. Độ vụng chỉ ước lượng được từ các loài thường (trung vị trên 36 dòng: 8 loài x 3 cỡ màn hình, 3 hạt giống) và **dạng của nó là giả thuyết chưa kiểm chứng**, nên cho hai dạng: NHÂN (người chậm gấp k lần thợ săn ở mọi nơi) và CỘNG (người mất thêm b giây cố định mỗi lần tìm). Một hệ số CHUNG cho cả ba cỡ màn hình, vì số đo thô của trùm gần y hệt giữa ba cỡ (Xích Mãng Lạc Hà 23.1 / 23.5 / 23.4 giây) nên hệ số riêng từng cỡ chỉ thêm nhiễu của loài thường. Thật nằm đâu đó giữa hai dạng; **số đo của bot / người (#410) mới phân xử được**.
+**So công bằng: hiệu chỉnh theo độ vụng của loài thường.** Thợ săn là thuật toán (biết loài sống ở vùng nào, đường đi hoàn hảo, không bao giờ dừng), nên mọi số đo ở trên đều nhanh hơn giả định của mô hình; mô hình đã chừa cho người chơi thật một khoảng thời gian tìm quái lớn hơn thợ săn (do dự, đả tọa, nhặt đồ, tranh quái). So Xích Mãng / Hắc Giao với số đo THÔ là so không công bằng (mô hình cho chúng 90 giây, không chừa khoảng ấy). Bảng dưới giữ giả định mô hình cho loài thường và đặt Xích Mãng / Hắc Giao = số đo (bản đồ chậm hơn) cộng độ vụng. Độ vụng chỉ ước lượng được từ các loài thường (trung vị trên 36 dòng: 8 loài x 3 cỡ màn hình, 3 hạt giống) và **dạng của nó là giả thuyết chưa kiểm chứng**, nên cho hai dạng: NHÂN (người chậm gấp k lần thợ săn ở mọi nơi) và CỘNG (người mất thêm b giây cố định mỗi lần tìm). Một hệ số CHUNG cho cả ba cỡ màn hình, vì số đo thô của trùm gần y hệt giữa ba cỡ (Xích Mãng Lạc Hà 19.3 / 20.3 / 23.5 giây) nên hệ số riêng từng cỡ chỉ thêm nhiễu của loài thường. Thật nằm đâu đó giữa hai dạng; **số đo của bot / người (#410) mới phân xử được**.
 
 | Giả thuyết độ vụng | Mức nhìn | Xích Mãng (s, giả định 90) | Hắc Giao (s, giả định 90) | Riêng Kim Đan (tối ưu) | Riêng Kim Đan (bãi mới) | Xích Mãng / bãi mới tốt nhất (Sơ / Trung / Hậu) |
 |---|---|---:|---:|---:|---:|---:|
-| Nhân (người chậm gấp 2.5x) | Máy tính 1280x720 (nhìn 1138x640 px) | 57 | 15 | 206 (3.4 giờ) | 234 (3.9 giờ) | 1.37 / 1.26 / 1.16 |
-| Nhân (người chậm gấp 2.5x) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 58 | 16 | 209 (3.5 giờ) | 234 (3.9 giờ) | 1.35 / 1.24 / 1.14 |
-| Nhân (người chậm gấp 2.5x) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 58 | 16 | 209 (3.5 giờ) | 234 (3.9 giờ) | 1.36 / 1.24 / 1.14 |
-| Cộng (người mất thêm 6 giây) | Máy tính 1280x720 (nhìn 1138x640 px) | 29 | 12 | 125 (2.1 giờ) | 234 (3.9 giờ) | 2.20 / 2.08 / 1.96 |
-| Cộng (người mất thêm 6 giây) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 29 | 12 | 126 (2.1 giờ) | 234 (3.9 giờ) | 2.18 / 2.05 / 1.94 |
-| Cộng (người mất thêm 6 giây) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 29 | 12 | 126 (2.1 giờ) | 234 (3.9 giờ) | 2.18 / 2.06 / 1.94 |
+| Nhân (người chậm gấp 2.3x) | Máy tính 1280x720 (nhìn 1138x640 px) | 45 | 15 | 173 (2.9 giờ) | 234 (3.9 giờ) | 1.63 / 1.50 / 1.39 |
+| Nhân (người chậm gấp 2.3x) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 48 | 15 | 180 (3.0 giờ) | 234 (3.9 giờ) | 1.57 / 1.44 / 1.33 |
+| Nhân (người chậm gấp 2.3x) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 55 | 16 | 201 (3.4 giờ) | 234 (3.9 giờ) | 1.41 / 1.29 / 1.18 |
+| Cộng (người mất thêm 6 giây) | Máy tính 1280x720 (nhìn 1138x640 px) | 25 | 12 | 114 (1.9 giờ) | 234 (3.9 giờ) | 2.39 / 2.27 / 2.15 |
+| Cộng (người mất thêm 6 giây) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 26 | 12 | 117 (1.9 giờ) | 234 (3.9 giờ) | 2.33 / 2.21 / 2.10 |
+| Cộng (người mất thêm 6 giây) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 29 | 13 | 126 (2.1 giờ) | 234 (3.9 giờ) | 2.18 / 2.05 / 1.93 |
 
-Tiêu chí #406 mục 1 sau hiệu chỉnh (tối đa của ba bậc; ĐẠT khi <= 1,5x), nhân: máy tính 1280x720 1.37x ĐẠT; điện thoại ngang 844x390 1.35x ĐẠT; điện thoại dọc 390x844 1.36x ĐẠT. Cộng: máy tính 1280x720 2.20x KHÔNG ĐẠT; điện thoại ngang 844x390 2.18x KHÔNG ĐẠT; điện thoại dọc 390x844 2.18x KHÔNG ĐẠT. Xích Mãng tìm mỗi 57-58 giây (nhân) hoặc 29 giây (cộng) chứ không phải 90; nhịp Kim Đan "tối ưu" ra 3.4-3.5 giờ (nhân) hoặc 2.1 giờ (cộng), mục tiêu 5-7. Có dòng ĐẠT, có dòng KHÔNG ĐẠT: xem từng dòng ở cột cuối. Lấy bản đồ CHẬM hơn của Xích Mãng (Lạc Hà Trấn, 2 con) là cách nghiêng về phía mô hình: người chơi chọn Hắc Phong Cốc (6 con) sẽ tìm nhanh hơn (số đo thô 4.7-6.2 giây so với 23.1-23.5 giây).
+Tiêu chí #406 mục 1 sau hiệu chỉnh (tối đa của ba bậc; ĐẠT khi <= 1,5x), nhân: máy tính 1280x720 1.63x KHÔNG ĐẠT; điện thoại ngang 844x390 1.57x KHÔNG ĐẠT; điện thoại dọc 390x844 1.41x ĐẠT. Cộng: máy tính 1280x720 2.39x KHÔNG ĐẠT; điện thoại ngang 844x390 2.33x KHÔNG ĐẠT; điện thoại dọc 390x844 2.18x KHÔNG ĐẠT. Xích Mãng tìm mỗi 45-55 giây (nhân) hoặc 25-29 giây (cộng) chứ không phải 90; nhịp Kim Đan "tối ưu" ra 2.9-3.4 giờ (nhân) hoặc 1.9-2.1 giờ (cộng), mục tiêu 5-7. Có dòng ĐẠT, có dòng KHÔNG ĐẠT: xem từng dòng ở cột cuối. Lấy bản đồ CHẬM hơn của Xích Mãng (Lạc Hà Trấn, 2 con) là cách nghiêng về phía mô hình: người chơi chọn Hắc Phong Cốc (6 con) sẽ tìm nhanh hơn (số đo thô 4.6-7.5 giây so với 19.3-23.5 giây).
 
-**Ngưỡng hoà vốn cho #410.** Chạy `simulate` với `ASSUME.searchSec.mang` = T (thời gian TÌM: từ lúc hạ con trước tới lúc chạm con kế, KHÔNG gồm trận và đả tọa hồi sức), tiêu chí #406 mục 1 đạt khi T >= **51 giây** (mô hình hiện tại: 90 giây, tối đa 0.95x). Trận + đả tọa hồi sức của Xích Mãng theo mô hình thêm 17.8 / 14.2 / 11.4 giây mỗi con (Sơ / Trung / Hậu kỳ), nên nếu bot đo từ lúc hạ tới lúc hạ con kế (kill-to-kill) thì phải trừ khoảng đó trước khi so với ngưỡng (khoảng 68 / 65 / 62 giây kill-to-kill ở ba bậc). Bot (#410) là thuật toán như thợ săn ở đây, nên so số đo THỜI GIAN TÌM của bot với ngưỡng đó phải trừ độ vụng: bot đo NGẮN hơn ~21 giây (giả thuyết nhân) hoặc ~45 giây (giả thuyết cộng) thì Xích Mãng nhanh quá mức tiêu chí; dài hơn thì đạt.
+**Ngưỡng hoà vốn cho #410.** Chạy `simulate` với `ASSUME.searchSec.mang` = T (thời gian TÌM: từ lúc hạ con trước tới lúc chạm con kế, KHÔNG gồm trận và đả tọa hồi sức), tiêu chí #406 mục 1 đạt khi T >= **51 giây** (mô hình hiện tại: 90 giây, tối đa 0.95x). Trận + đả tọa hồi sức của Xích Mãng theo mô hình thêm 17.8 / 14.2 / 11.4 giây mỗi con (Sơ / Trung / Hậu kỳ), nên nếu bot đo từ lúc hạ tới lúc hạ con kế (kill-to-kill) thì phải trừ khoảng đó trước khi so với ngưỡng (khoảng 68 / 65 / 62 giây kill-to-kill ở ba bậc). Bot (#410) là thuật toán như thợ săn ở đây, nên so số đo THỜI GIAN TÌM của bot với ngưỡng đó phải trừ độ vụng: bot đo NGẮN hơn ~22 giây (giả thuyết nhân) hoặc ~45 giây (giả thuyết cộng) thì Xích Mãng nhanh quá mức tiêu chí; dài hơn thì đạt.
 
-Đọc bảng: nhịp Kim Đan là hàm của giả định tìm quái. Mô hình ra 3.9 giờ (tối ưu) / 3.9 giờ (bãi mới); thợ săn máy tính 1280x720 1.8 / 2.9 giờ, điện thoại ngang 844x390 1.8 / 2.7 giờ, điện thoại dọc 390x844 1.8 / 3.1 giờ; biết hết bản đồ 1.2 / 2.7 giờ. Phần lớn chênh lệch tới từ Xích Mãng (nguồn nhanh nhất của cả ba bậc ở kịch bản tối ưu: Thạch Quy): giả định 90 giây cho nó là một con số đoán và là cái quyết định nhịp "tối ưu". **Kết luận (chốt trước phát hành 0.2.0, #406 mục 7): GIỮ NGUYÊN `ASSUME.searchSec`, mật độ và EXP Xích Mãng; chấp nhận đường tắt Xích Mãng và theo dõi bằng số liệu thật.** Lý do: (1) số đo là thợ săn thuật toán, không phải người, nên chỉ là cận dưới (mô hình không lạc quan); người chơi chậm hơn bao nhiêu thì không ai biết: hai giả thuyết hiệu chỉnh ở trên cho thời gian TÌM Xích Mãng 57-58 giây (nhân) và 29 giây (cộng), cả hai dưới ngưỡng hoà vốn, tức tiêu chí 1,5x CHƯA đạt ở bãi Xích Mãng và nhịp Kim Đan "tối ưu" ngắn hơn mục tiêu (cột "Riêng Kim Đan (tối ưu)" ở bảng hiệu chỉnh); nhưng nhịp "bãi mới" (người không cày Xích Mãng) vẫn 3.9 giờ, trong mục tiêu 5-7 giờ. (2) Chỉnh mật độ hay EXP Xích Mãng bây giờ là căn theo MỘT trong hai giả thuyết trái nhau, kéo theo chạy lại mô phỏng luân hồi, nhiệm vụ và trang bị ngay trước phát hành: rủi ro cao hơn lợi ích. Bot (`bots.ts`) cũng không phân xử được vì cũng là thuật toán, nên phần "bot săn Kim Đan" của #410 được thay bằng chính phép đo này (thợ săn trong `World` thật, vùng nhìn chữ nhật như client) cùng `hunt-check` (mục 9). (3) Đường tắt đã biết và đã chặn bớt (Tụ Khí Đan trần 300 tu vi mỗi viên, Xích Mãng rơi ít hơn, #403 / #425; ca "tìm nhanh" 30 giây có trong `kim-dan.ts`). **Sau phát hành:** tệp lưu ghi `life.playMs` cùng cảnh giới / bậc; nếu trung vị người chơi hết Kim Đan trong dưới ~4 giờ thì chỉnh ở bản 0.2.x theo thứ tự (a) giảm mật độ / kéo dài hồi sinh Xích Mãng (`shared/`, PR riêng, B review), (b) chỉnh EXP; KHÔNG sửa `ASSUME.searchSec` cho tới khi có số đo người thật. Số hạt giống nhiều hơn (12 cho trùm) và thợ săn khoá mục tiêu / quét vòng đã loại các lần kẹt hàng nghìn giây mô phỏng của bản đầu (#459).
+Đọc bảng: nhịp Kim Đan là hàm của giả định tìm quái. Mô hình ra 3.9 giờ (tối ưu) / 3.9 giờ (bãi mới); thợ săn máy tính 1280x720 1.6 / 2.9 giờ, điện thoại ngang 844x390 1.7 / 2.7 giờ, điện thoại dọc 390x844 1.8 / 3.1 giờ; biết hết bản đồ 1.2 / 2.7 giờ. Phần lớn chênh lệch tới từ Xích Mãng (nguồn nhanh nhất của cả ba bậc ở kịch bản tối ưu: Thạch Quy): giả định 90 giây cho nó là một con số đoán và là cái quyết định nhịp "tối ưu". **Kết luận (chốt trước phát hành 0.2.0, #406 mục 7): GIỮ NGUYÊN `ASSUME.searchSec`, mật độ và EXP Xích Mãng; chấp nhận đường tắt Xích Mãng và theo dõi bằng số liệu thật.** Lý do: (1) số đo là thợ săn thuật toán, không phải người, nên chỉ là cận dưới (mô hình không lạc quan); người chơi chậm hơn bao nhiêu thì không ai biết: hai giả thuyết hiệu chỉnh ở trên cho thời gian TÌM Xích Mãng 45-55 giây (nhân) và 25-29 giây (cộng), cả hai dưới ngưỡng hoà vốn, tức tiêu chí 1,5x CHƯA đạt ở bãi Xích Mãng và nhịp Kim Đan "tối ưu" ngắn hơn mục tiêu (cột "Riêng Kim Đan (tối ưu)" ở bảng hiệu chỉnh); nhưng nhịp "bãi mới" (người không cày Xích Mãng) vẫn 3.9 giờ, trong mục tiêu 5-7 giờ. (2) Chỉnh mật độ hay EXP Xích Mãng bây giờ là căn theo MỘT trong hai giả thuyết trái nhau, kéo theo chạy lại mô phỏng luân hồi, nhiệm vụ và trang bị ngay trước phát hành: rủi ro cao hơn lợi ích. Bot (`bots.ts`) cũng không phân xử được vì cũng là thuật toán, nên phần "bot săn Kim Đan" của #410 được thay bằng chính phép đo này (thợ săn trong `World` thật, vùng nhìn chữ nhật như client) cùng `hunt-check` (mục 9). (3) Đường tắt đã biết và đã chặn bớt (Tụ Khí Đan trần 300 tu vi mỗi viên, Xích Mãng rơi ít hơn, #403 / #425; ca "tìm nhanh" 30 giây có trong `kim-dan.ts`). **Sau phát hành:** tệp lưu ghi `life.playMs` cùng cảnh giới / bậc; nếu trung vị người chơi hết Kim Đan trong dưới ~4 giờ thì chỉnh ở bản 0.2.x theo thứ tự (a) giảm mật độ / kéo dài hồi sinh Xích Mãng (`shared/`, PR riêng, B review), (b) chỉnh EXP; KHÔNG sửa `ASSUME.searchSec` cho tới khi có số đo người thật. Số hạt giống nhiều hơn (12 cho trùm) và thợ săn khoá mục tiêu / quét vòng đã loại các lần kẹt hàng nghìn giây mô phỏng của bản đầu (#459).
 
 ## Nguyên Anh sau nội dung (M7.5 / M7.9)
 
@@ -801,9 +802,9 @@ Tổng: **4.0 giờ** solo; mục tiêu 6-9 giờ (`docs/PHAN_CONG_M7.md` mục 
 
 | Bậc | Thanh | Nguồn tốt nhất | Phút |
 |---|---:|---|---:|
-| Nguyên Anh Sơ kỳ | 288,000 | Cốt Tượng | 73.9 |
-| Nguyên Anh Trung kỳ | 331,200 | Phong Nha | 70.6 |
-| Nguyên Anh Hậu kỳ | 380,880 | Phong Nha | 96.5 |
+| Nguyên Anh Sơ kỳ | 288,000 | Cốt Tượng | 72.7 |
+| Nguyên Anh Trung kỳ | 331,200 | Phong Nha | 69.6 |
+| Nguyên Anh Hậu kỳ | 380,880 | Phong Nha | 95.6 |
 
 ### 4. Kinh tế Nguyên Anh: thu nhập so với phí rèn bộ IV
 
@@ -811,17 +812,17 @@ Thu nhập theo nhịp mục 3 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Nguyên Anh Sơ kỳ | Cốt Tượng | 74 | 19,765 | 23,036 | 23,036 | 43,500 | -20,464 |
-| Nguyên Anh Trung kỳ | Phong Nha | 71 | 21,076 | 24,806 | 47,842 | 43,500 | +4,342 |
-| Nguyên Anh Hậu kỳ | Phong Nha | 96 | 23,403 | 37,632 | 85,474 | 43,500 | +41,974 |
+| Nguyên Anh Sơ kỳ | Cốt Tượng | 73 | 19,765 | 22,633 | 22,633 | 43,500 | -20,867 |
+| Nguyên Anh Trung kỳ | Phong Nha | 70 | 21,076 | 24,457 | 47,090 | 43,500 | +3,590 |
+| Nguyên Anh Hậu kỳ | Phong Nha | 96 | 23,403 | 37,282 | 84,372 | 43,500 | +40,872 |
 
 | Bộ | Món | Phí rèn | Nguyên liệu | Phút cày solo | Phút săn trùm theo đội | So với thời gian ở bậc |
 |---|---:|---:|---|---:|---:|---:|
-| Bộ IV (từ Sơ kỳ) | 5 | 43,500 | 38 Hàn Lang mao, 2 Thiên Hàn châu, 22 Tượng cốt, 18 Phong Nha vũ, 6 Độc tước nang | 54.7 | 6.3 | 83% |
+| Bộ IV (từ Sơ kỳ) | 5 | 43,500 | 38 Hàn Lang mao, 2 Thiên Hàn châu, 22 Tượng cốt, 18 Phong Nha vũ, 6 Độc tước nang | 54.7 | 6.3 | 84% |
 
-Tổng phí rèn bộ IV **43,500** Linh thạch = **2.2 giờ** thu nhập Sơ kỳ (so với Kim Đan: bộ III một mình 47,000 Linh thạch ~ 6.2 giờ thu nhập Hậu kỳ, ba bộ 78,500 ~ 10.3 giờ). Có được 85,474 tới hết Nguyên Anh: dư 41,974. Đan cấp 3 (`thuong_hoi_huyet_dan`, 360 Linh thạch / viên) là chỗ xả TUỲ CHỌN: 55 viên / giờ thu nhập Sơ kỳ.
+Tổng phí rèn bộ IV **43,500** Linh thạch = **2.2 giờ** thu nhập Sơ kỳ (so với Kim Đan: bộ III một mình 47,000 Linh thạch ~ 6.2 giờ thu nhập Hậu kỳ, ba bộ 78,500 ~ 10.3 giờ). Có được 84,372 tới hết Nguyên Anh: dư 40,872. Đan cấp 3 (`thuong_hoi_huyet_dan`, 360 Linh thạch / viên) là chỗ xả TUỲ CHỌN: 55 viên / giờ thu nhập Sơ kỳ.
 
-**Đọc bảng.** Bộ IV trả đủ từ Nguyên Anh Trung kỳ (dư 4,342 cuối bậc; cuối Sơ kỳ còn thiếu 20,464); cày nguyên liệu chiếm tối đa 83% thời gian bậc nên nguyên liệu không phải nút cổ chai, tiền mới là. **CHƯA CHỐT (câu hỏi ở `questions.md`):** vì cả năm món cùng mặc được từ Sơ kỳ (khác Kim Đan: ba bộ rải ba bậc), sau khi rèn xong Linh thạch còn dư **41,974** (1.0x phí bộ IV) tới hết cảnh giới mà chỉ có đan cấp 3 (117 viên) và kho tông môn làm chỗ tiêu: đúng cảnh báo "dư hàng vạn Linh thạch không có chỗ tiêu" của mục "Kinh tế Linh thạch" (Kim Đan thì thiếu 44,571 cuối cảnh giới). Hướng đề xuất: tách bộ IV thành ba bậc (Sơ / Trung / Hậu kỳ, phí tăng dần như Kim Đan) hoặc nâng phí; chưa đổi vì đụng `shared/` (công thức, món đồ, `reqTier`) và phải chờ số đo bot thật của C.
+**Đọc bảng.** Bộ IV trả đủ từ Nguyên Anh Trung kỳ (dư 3,590 cuối bậc; cuối Sơ kỳ còn thiếu 20,867); cày nguyên liệu chiếm tối đa 84% thời gian bậc nên nguyên liệu không phải nút cổ chai, tiền mới là. **CHƯA CHỐT (câu hỏi ở `questions.md`):** vì cả năm món cùng mặc được từ Sơ kỳ (khác Kim Đan: ba bộ rải ba bậc), sau khi rèn xong Linh thạch còn dư **40,872** (0.9x phí bộ IV) tới hết cảnh giới mà chỉ có đan cấp 3 (114 viên) và kho tông môn làm chỗ tiêu: đúng cảnh báo "dư hàng vạn Linh thạch không có chỗ tiêu" của mục "Kinh tế Linh thạch" (Kim Đan thì thiếu 44,571 cuối cảnh giới). Hướng đề xuất: tách bộ IV thành ba bậc (Sơ / Trung / Hậu kỳ, phí tăng dần như Kim Đan) hoặc nâng phí; chưa đổi vì đụng `shared/` (công thức, món đồ, `reqTier`) và phải chờ số đo bot thật của C.
 
 ### 5. Độ nhạy với đồ ba ô riêng (`ASSUME.useOwnerGear`)
 
@@ -879,13 +880,13 @@ Tổng: **3.7 giờ** solo; mục tiêu ~4,6 giờ theo mô hình khung (`docs/K
 
 ### 3. Kinh tế Hóa Thần: thu nhập so với phí rèn bộ V
 
-Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ V (người chơi giữ lại để rèn). Ví mang vào Hóa Thần = phần dư cuối Nguyên Anh (**41,974** Linh thạch). Cả ba món bộ V mặc được từ Sơ kỳ nên toàn bộ phí đáo hạn ở bậc đầu.
+Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ V (người chơi giữ lại để rèn). Ví mang vào Hóa Thần = phần dư cuối Nguyên Anh (**40,872** Linh thạch). Cả ba món bộ V mặc được từ Sơ kỳ nên toàn bộ phí đáo hạn ở bậc đầu.
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Hóa Thần Sơ kỳ | Hắc Phong Lang | 67 | 52,353 | 58,570 | 100,544 | 79,800 | +20,744 |
-| Hóa Thần Trung kỳ | Hắc Phong Lang | 71 | 58,355 | 68,941 | 169,485 | 79,800 | +89,685 |
-| Hóa Thần Hậu kỳ | Xích Diễm Lang | 87 | 66,980 | 96,988 | 266,473 | 79,800 | +186,673 |
+| Hóa Thần Sơ kỳ | Hắc Phong Lang | 67 | 52,353 | 58,570 | 99,442 | 79,800 | +19,642 |
+| Hóa Thần Trung kỳ | Hắc Phong Lang | 71 | 58,355 | 68,941 | 168,383 | 79,800 | +88,583 |
+| Hóa Thần Hậu kỳ | Xích Diễm Lang | 87 | 66,980 | 96,988 | 265,371 | 79,800 | +185,571 |
 
 | Nguyên liệu bộ V | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -896,7 +897,7 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ V **79,800** Linh thạch = **1.5 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu mất **53.4 phút** solo (**80%** thời gian Sơ kỳ).
 
-**Đọc bảng.** Bộ V trả đủ từ Hóa Thần Sơ kỳ (dư 20,744 cuối bậc). Số khởi đầu: lát B (trùm) và đo lại bằng bot / người chơi thật sẽ chỉnh tiếp.
+**Đọc bảng.** Bộ V trả đủ từ Hóa Thần Sơ kỳ (dư 19,642 cuối bậc). Số khởi đầu: lát B (trùm) và đo lại bằng bot / người chơi thật sẽ chỉnh tiếp.
 
 ## Luyện Hư sau nội dung (#1663 lát 7-A3)
 
@@ -939,13 +940,13 @@ Tổng: **4.6 giờ** solo.
 
 ### 3. Kinh tế Luyện Hư: thu nhập so với phí rèn bộ VI
 
-Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VI (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (186,673). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
+Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VI (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (185,571). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Luyện Hư Sơ kỳ | Thủy Thi | 78 | 117,614 | 152,101 | 338,774 | 223,440 | +115,334 |
-| Luyện Hư Trung kỳ | Hải U Linh | 76 | 181,276 | 228,716 | 567,490 | 223,440 | +344,050 |
-| Luyện Hư Hậu kỳ | Hải U Linh | 122 | 201,500 | 410,334 | 977,825 | 223,440 | +754,385 |
+| Luyện Hư Sơ kỳ | Thủy Thi | 78 | 117,614 | 152,101 | 337,672 | 223,440 | +114,232 |
+| Luyện Hư Trung kỳ | Hải U Linh | 76 | 181,276 | 228,716 | 566,388 | 223,440 | +342,948 |
+| Luyện Hư Hậu kỳ | Hải U Linh | 122 | 201,500 | 410,334 | 976,722 | 223,440 | +753,282 |
 
 | Nguyên liệu bộ VI | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -957,7 +958,7 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ VI **223,440** Linh thạch = **1.9 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **33.1 phút** solo (nguyên liệu chỉ từ trùm không tính).
 
-**Đọc bảng.** Bộ VI trả đủ từ Luyện Hư Sơ kỳ (dư 115,334 cuối bậc). Sơ kỳ kiếm 152,101 trong 78 phút.
+**Đọc bảng.** Bộ VI trả đủ từ Luyện Hư Sơ kỳ (dư 114,232 cuối bậc). Sơ kỳ kiếm 152,101 trong 78 phút.
 
 ## Hợp Thể sau nội dung (#1663 lát 8-A3)
 
@@ -1000,13 +1001,13 @@ Tổng: **4.5 giờ** solo.
 
 ### 3. Kinh tế Hợp Thể: thu nhập so với phí rèn bộ VII
 
-Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VII (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (754,385). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
+Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VII (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (753,282). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Hợp Thể Sơ kỳ | Mê Hạt Vệ | 77 | 357,130 | 459,599 | 1,213,984 | 625,632 | +588,352 |
-| Hợp Thể Trung kỳ | Mê Hạt Vệ | 80 | 398,642 | 534,327 | 1,748,311 | 625,632 | +1,122,679 |
-| Hợp Thể Hậu kỳ | Huyết Vĩ Hạt | 109 | 417,016 | 760,658 | 2,508,969 | 625,632 | +1,883,337 |
+| Hợp Thể Sơ kỳ | Mê Hạt Vệ | 77 | 357,130 | 459,599 | 1,212,881 | 625,632 | +587,249 |
+| Hợp Thể Trung kỳ | Mê Hạt Vệ | 80 | 398,642 | 534,327 | 1,747,209 | 625,632 | +1,121,577 |
+| Hợp Thể Hậu kỳ | Huyết Vĩ Hạt | 109 | 417,016 | 760,658 | 2,507,866 | 625,632 | +1,882,234 |
 
 | Nguyên liệu bộ VII | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -1018,7 +1019,7 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ VII **625,632** Linh thạch = **1.8 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **31.2 phút** solo (nguyên liệu chỉ từ trùm không tính).
 
-**Đọc bảng.** Bộ VII trả đủ từ Hợp Thể Sơ kỳ (dư 588,352 cuối bậc). Sơ kỳ kiếm 459,599 trong 77 phút.
+**Đọc bảng.** Bộ VII trả đủ từ Hợp Thể Sơ kỳ (dư 587,249 cuối bậc). Sơ kỳ kiếm 459,599 trong 77 phút.
 
 ## Đại Thừa sau nội dung (#1703, kinh tế chương 9)
 
@@ -1061,13 +1062,13 @@ Tổng: **5.6 giờ** solo.
 
 ### 3. Kinh tế Đại Thừa: thu nhập so với phí rèn bộ VIII
 
-Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VIII (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (1,883,337). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
+Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VIII (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (1,882,234). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Đại Thừa Sơ kỳ | Thiết Giáp Âm Binh | 80 | 535,152 | 714,813 | 2,598,150 | 1,751,769 | +846,381 |
-| Đại Thừa Trung kỳ | Kiếm Linh | 77 | 978,434 | 1,252,215 | 3,850,364 | 1,751,769 | +2,098,595 |
-| Đại Thừa Hậu kỳ | Kiếm Linh | 177 | 1,087,660 | 3,202,948 | 7,053,313 | 1,751,769 | +5,301,544 |
+| Đại Thừa Sơ kỳ | Thiết Giáp Âm Binh | 80 | 535,152 | 714,813 | 2,597,047 | 1,751,769 | +845,278 |
+| Đại Thừa Trung kỳ | Kiếm Linh | 77 | 978,434 | 1,252,215 | 3,849,262 | 1,751,769 | +2,097,493 |
+| Đại Thừa Hậu kỳ | Kiếm Linh | 177 | 1,087,660 | 3,202,948 | 7,052,210 | 1,751,769 | +5,300,441 |
 
 | Nguyên liệu bộ VIII | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -1079,7 +1080,7 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ VIII **1,751,769** Linh thạch = **3.3 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **54.0 phút** solo (nguyên liệu chỉ từ trùm không tính).
 
-**Đọc bảng.** Bộ VIII trả đủ từ Đại Thừa Sơ kỳ (dư 846,381 cuối bậc). Sơ kỳ kiếm 714,813 trong 80 phút.
+**Đọc bảng.** Bộ VIII trả đủ từ Đại Thừa Sơ kỳ (dư 845,278 cuối bậc). Sơ kỳ kiếm 714,813 trong 80 phút.
 
 ## Độ Kiếp sau nội dung (#1703, kinh tế chương 10)
 
@@ -1122,13 +1123,13 @@ Tổng: **3.9 giờ** solo.
 
 ### 3. Kinh tế Độ Kiếp: thu nhập so với phí rèn bộ IX
 
-Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ IX (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (5,301,544). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
+Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ IX (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (5,300,441). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Độ Kiếp Sơ kỳ | Tàn Ảnh Giao | 81 | 1,970,678 | 2,658,714 | 7,960,258 | 4,904,954 | +3,055,304 |
-| Độ Kiếp Trung kỳ | Hào Quang Linh | 74 | 2,259,930 | 2,796,181 | 10,756,439 | 4,904,954 | +5,851,485 |
-| Độ Kiếp Hậu kỳ | Hào Quang Linh | 77 | 2,524,048 | 3,247,415 | 14,003,855 | 4,904,954 | +9,098,901 |
+| Độ Kiếp Sơ kỳ | Tàn Ảnh Giao | 81 | 1,970,678 | 2,658,714 | 7,959,155 | 4,904,954 | +3,054,201 |
+| Độ Kiếp Trung kỳ | Hào Quang Linh | 74 | 2,259,930 | 2,796,181 | 10,755,337 | 4,904,954 | +5,850,383 |
+| Độ Kiếp Hậu kỳ | Hào Quang Linh | 77 | 2,524,048 | 3,247,415 | 14,002,752 | 4,904,954 | +9,097,798 |
 
 | Nguyên liệu bộ IX | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -1140,7 +1141,7 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ IX **4,904,954** Linh thạch = **2.5 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **27.0 phút** solo (nguyên liệu chỉ từ trùm không tính).
 
-**Đọc bảng.** Bộ IX trả đủ từ Độ Kiếp Sơ kỳ (dư 3,055,304 cuối bậc). Sơ kỳ kiếm 2,658,714 trong 81 phút.
+**Đọc bảng.** Bộ IX trả đủ từ Độ Kiếp Sơ kỳ (dư 3,054,201 cuối bậc). Sơ kỳ kiếm 2,658,714 trong 81 phút.
 
 ## Tinh anh (M7.3, `systems/elite.ts`)
 
@@ -1251,7 +1252,7 @@ Lên cấp là chuyện của TUẦN, không phải GIỜ: tông 3 người tíc
 
 Cận trên giá trị (Linh thạch theo GIÁ MUA NPC) một người mua trong một ngày với 140 cống hiến (knapsack phân số theo sức mua mỗi cống hiến, tới hạn mức `limitDay` của từng món). Cột còn lại: sức mua đó bằng bao nhiêu GIỜ săn solo của cảnh giới (loại quái tốt nhất ở bậc đầu, `monsterEconomy`).
 
-| Cấp tông | món đã mở | sức mua tối đa / ngày (LT) | giờ săn Phàm Nhân (1.075 LT/h) | giờ săn Luyện Khí (1.377 LT/h) | giờ săn Trúc Cơ (5.036 LT/h) | giờ săn Kim Đan (15.885 LT/h) |
+| Cấp tông | món đã mở | sức mua tối đa / ngày (LT) | giờ săn Phàm Nhân (1.075 LT/h) | giờ săn Luyện Khí (1.377 LT/h) | giờ săn Trúc Cơ (5.036 LT/h) | giờ săn Kim Đan (15.930 LT/h) |
 |:-:|--:|--:|--:|--:|--:|--:|
 | 1 (Sơ Lập) | 5 | 660 | 0,61 | 0,48 | 0,13 | 0,04 |
 | 2 (Tiểu Thành) | 13 | 687 | 0,64 | 0,50 | 0,14 | 0,04 |
@@ -1414,7 +1415,7 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 
 | Khung | Trùm (máu thật) | Bản đồ | Giờ / thời lượng | DPS mỗi người | **Người tối thiểu** | Thưởng một người (đội 10): quỹ -> phút săn (tu vi / Linh thạch) | Né hoàn hảo: 5 / 20 / 50 người | Không né: 5 / 20 / 50 người (thắng, thời gian thật, chết) |
 |---|---|---|---|--:|--:|---|---|---|
-| han_van_trua | Thiên Hàn Vương x38 (4.674.000 máu) | han_van | 12:00 / 30 ph | 456 | **6** | 69.000 + 51.000 -> 17,4 / 17,2 ph | 34,2 ph / 8,5 ph / 3,4 ph | 0%, 5 chết / 0%, 20 chết / 75% 3,9 ph, 36,5 chết |
+| han_van_trua | Thiên Hàn Vương x38 (4.674.000 máu) | han_van | 12:00 / 30 ph | 456 | **6** | 69.000 + 51.000 -> 17,4 / 17,1 ph | 34,2 ph / 8,5 ph / 3,4 ph | 0%, 5 chết / 0%, 20 chết / 75% 3,9 ph, 36,5 chết |
 | am_suong_toi | Hắc Giao x40 (3.000.000 máu) | am_suong | 21:00 / 30 ph | 290 | **6** | 94.000 + 49.000 -> 17,5 / 17,4 ph | 34,4 ph / 8,6 ph / 3,4 ph | 0%, 5 chết / 0%, 20 chết / 0%, 50 chết |
 
 **Không vi phạm mục tiêu nào.**
@@ -1477,43 +1478,43 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 | hac_phong_ho_ba | hac_phong | 11 | thường | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 556 + 348 | 417 + 261 | 3,9 ph |
 | hac_phong_quy_chan | hac_phong | 13 | thường | Thạch Quy x1 | 100% / 0% / 0% | 100% / 0% / 0% | 32 s | 2.028 + 1.060 | 1.521 + 795 | 3,5 ph |
 | hac_phong_ho_tinh_anh | hac_phong | 11 | tinh anh | Hắc Hổ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 20 s | 834 + 522 | 417 + 261 | 5,7 ph |
-| hac_phong_ho_tinh_anh_doi | hac_phong | 14 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 28 s | 3.138 + 1.644 | 1.569 + 822 | 5,5 ph |
+| hac_phong_ho_tinh_anh_doi | hac_phong | 14 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 28 s | 3.138 + 1.650 | 1.569 + 825 | 5,5 ph |
 | hac_phong_yeu_vuong | hac_phong | 11 | kẻ cầm đầu | Xích Mãng x1 | 100% / 0% / 0% | 0% / 100% / 0% | 28 s | 1.390 + 870 | 417 + 261 | -3,5 ph |
 | am_suong_ho_suong | am_suong | 13 | thường | Sương Hồ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 12 s | 2.028 + 1.060 | 1.521 + 795 | 3,8 ph |
 | am_suong_quy_le | am_suong | 13 | thường | Thạch Quy x1 | 100% / 0% / 0% | 100% / 0% / 0% | 32 s | 2.028 + 1.060 | 1.521 + 795 | 3,5 ph |
-| am_suong_thiem_doc | am_suong | 15 | thường | Độc Thiềm x1 | 100% / 0% / 0% | 100% / 0% / 0% | 15 s | 2.144 + 1.124 | 1.608 + 843 | 3,8 ph |
-| am_suong_ho_tinh_anh | am_suong | 14 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 23 s | 3.138 + 1.644 | 1.569 + 822 | 5,6 ph |
+| am_suong_thiem_doc | am_suong | 15 | thường | Độc Thiềm x1 | 100% / 0% / 0% | 100% / 0% / 0% | 15 s | 2.144 + 1.128 | 1.608 + 846 | 3,8 ph |
+| am_suong_ho_tinh_anh | am_suong | 14 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 23 s | 3.138 + 1.650 | 1.569 + 825 | 5,6 ph |
 | am_suong_yeu_vuong | am_suong | 13 | kẻ cầm đầu | Xích Mãng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 18 s | 5.070 + 2.650 | 1.521 + 795 | 9,7 ph |
 | han_van_lang_le | han_van | 16 | thường | Hàn Lang x1 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 2.208 + 1.164 | 1.656 + 873 | 3,9 ph |
-| han_van_lang_doi | han_van | 18 | thường | Hàn Lang x2 | 100% / 0% / 0% | 100% / 0% / 0% | 14 s | 1.584 + 1.188 | 1.188 + 891 | 3,8 ph |
-| han_van_tuong_xuong | han_van | 17 | thường | Cốt Tượng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 29 s | 1.900 + 1.176 | 1.425 + 882 | 3,5 ph |
+| han_van_lang_doi | han_van | 18 | thường | Hàn Lang x2 | 100% / 0% / 0% | 100% / 0% / 0% | 14 s | 1.584 + 1.192 | 1.188 + 894 | 3,8 ph |
+| han_van_tuong_xuong | han_van | 17 | thường | Cốt Tượng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 29 s | 1.900 + 1.180 | 1.425 + 885 | 3,5 ph |
 | han_van_nha_gio | han_van | 16 | thường | Phong Nha x1 | 100% / 0% / 0% | 100% / 0% / 0% | 12 s | 2.208 + 1.164 | 1.656 + 873 | 3,8 ph |
 | han_van_soi_tuyet | han_van | 16 | tinh anh | Hôi Lang x3 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 3.312 + 1.746 | 1.656 + 873 | 5,9 ph |
 | han_van_yeu_vuong | han_van | 16 | kẻ cầm đầu | Xích Mãng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 5.520 + 2.910 | 1.656 + 873 | 9,8 ph |
-| lang_hoang_huyet_nguyet_le | lang_hoang | 19 | thường | Huyết Nguyệt Lang x1 | 100% / 0% / 0% | 100% / 0% / 0% | 9 s | 1.264 + 1.212 | 948 + 909 | 3,8 ph |
-| lang_hoang_da_lang_doi | lang_hoang | 19 | thường | Dã Lang x2 | 100% / 0% / 0% | 100% / 0% / 0% | 15 s | 1.264 + 1.212 | 948 + 909 | 3,7 ph |
-| lang_hoang_soi_vay | lang_hoang | 19 | tinh anh | Hôi Lang x3 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 1.896 + 1.818 | 948 + 909 | 5,9 ph |
-| lang_hoang_yeu_vuong | lang_hoang | 19 | kẻ cầm đầu | Hắc Giao x1 | 100% / 0% / 0% | 100% / 0% / 0% | 103 s | 3.160 + 3.030 | 948 + 909 | 8,3 ph |
-| uy_van_cuong_thi_le | uy_van | 19 | thường | Cương Thi x1 | 100% / 0% / 0% | 100% / 0% / 0% | 32 s | 1.264 + 1.212 | 948 + 909 | 3,5 ph |
-| uy_van_de_tu_doi | uy_van | 19 | thường | Luyện Huyết Đệ Tử x2 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 1.264 + 1.212 | 948 + 909 | 3,8 ph |
-| uy_van_ho_te_mau | uy_van | 19 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 1.896 + 1.818 | 948 + 909 | 5,9 ph |
-| uy_van_yeu_vuong | uy_van | 19 | kẻ cầm đầu | Hắc Giao x1 | 100% / 0% / 0% | 100% / 0% / 0% | 103 s | 3.160 + 3.030 | 948 + 909 | 8,3 ph |
+| lang_hoang_huyet_nguyet_le | lang_hoang | 19 | thường | Huyết Nguyệt Lang x1 | 100% / 0% / 0% | 100% / 0% / 0% | 9 s | 1.264 + 1.216 | 948 + 912 | 3,8 ph |
+| lang_hoang_da_lang_doi | lang_hoang | 19 | thường | Dã Lang x2 | 100% / 0% / 0% | 100% / 0% / 0% | 15 s | 1.264 + 1.216 | 948 + 912 | 3,7 ph |
+| lang_hoang_soi_vay | lang_hoang | 19 | tinh anh | Hôi Lang x3 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 1.896 + 1.824 | 948 + 912 | 5,9 ph |
+| lang_hoang_yeu_vuong | lang_hoang | 19 | kẻ cầm đầu | Hắc Giao x1 | 100% / 0% / 0% | 100% / 0% / 0% | 103 s | 3.160 + 3.040 | 948 + 912 | 8,3 ph |
+| uy_van_cuong_thi_le | uy_van | 19 | thường | Cương Thi x1 | 100% / 0% / 0% | 100% / 0% / 0% | 32 s | 1.264 + 1.216 | 948 + 912 | 3,5 ph |
+| uy_van_de_tu_doi | uy_van | 19 | thường | Luyện Huyết Đệ Tử x2 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 1.264 + 1.216 | 948 + 912 | 3,8 ph |
+| uy_van_ho_te_mau | uy_van | 19 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 1.896 + 1.824 | 948 + 912 | 5,9 ph |
+| uy_van_yeu_vuong | uy_van | 19 | kẻ cầm đầu | Hắc Giao x1 | 100% / 0% / 0% | 100% / 0% / 0% | 103 s | 3.160 + 3.040 | 948 + 912 | 8,3 ph |
 | trieu_khu_nich_hon_len_thuyen | trieu_khu | 22 | thường | Nịch Hồn x1 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 588 + 1.240 | 441 + 930 | 3,9 ph |
 | trieu_khu_hai_u_linh_don_khach | trieu_khu | 22 | thường | Hải U Linh x1 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 588 + 1.240 | 441 + 930 | 3,8 ph |
 | trieu_khu_soi_canh_nguoi_troi | trieu_khu | 22 | tinh anh | Hôi Lang x3 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 882 + 1.860 | 441 + 930 | 5,9 ph |
 | trieu_khu_giao_chan_ben | trieu_khu | 22 | kẻ cầm đầu | Hắc Giao x1 | 100% / 0% / 0% | 100% / 0% / 0% | 60 s | 1.470 + 3.100 | 441 + 930 | 9 ph |
-| u_hon_dien_sa_hat_doi | u_hon_dien | 25 | thường | Sa Hạt x2 | 100% / 0% / 0% | 100% / 0% / 0% | 17 s | 592 + 1.252 | 444 + 939 | 3,7 ph |
-| u_hon_dien_thiet_giap_gac_mo | u_hon_dien | 25 | thường | Thiết Giáp Hạt x1 | 100% / 0% / 0% | 100% / 0% / 0% | 34 s | 592 + 1.252 | 444 + 939 | 3,4 ph |
-| u_hon_dien_ho_bam_phan_do | u_hon_dien | 25 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 5 s | 888 + 1.878 | 444 + 939 | 5,9 ph |
-| u_hon_dien_lao_ma_cho_chet | u_hon_dien | 25 | kẻ cầm đầu | Huyết Hải Lão Ma x1 | 100% / 0% / 0% | 100% / 0% / 0% | 47 s | 1.480 + 3.130 | 444 + 939 | 9,2 ph |
-| kiem_trach_am_binh_tuan_dem | kiem_trach | 28 | thường | Âm Binh x2 | 100% / 0% / 0% | 100% / 0% / 0% | 17 s | 596 + 1.260 | 447 + 945 | 3,7 ph |
-| kiem_trach_thiet_giap_gac_cot | kiem_trach | 28 | thường | Thiết Giáp Âm Binh x1 | 100% / 0% / 0% | 100% / 0% / 0% | 35 s | 596 + 1.260 | 447 + 945 | 3,4 ph |
-| kiem_trach_ho_lac_kiem_mo | kiem_trach | 28 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 3 s | 894 + 1.890 | 447 + 945 | 6 ph |
-| kiem_trach_ho_phap_duoi_khe | kiem_trach | 28 | kẻ cầm đầu | Huyết Ma Hộ Pháp x1 | 100% / 0% / 0% | 100% / 0% / 0% | 59 s | 1.490 + 3.150 | 447 + 945 | 9 ph |
-| thien_mon_ha_tan_anh_tuan_dem | thien_mon_ha | 31 | thường | Tàn Ảnh Âm Binh x2 | 100% / 0% / 0% | 100% / 0% / 0% | 11 s | 596 + 1.264 | 447 + 948 | 3,8 ph |
-| thien_mon_ha_xich_gac_bac | thien_mon_ha | 31 | thường | Xích Ảnh Thủ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 37 s | 596 + 1.264 | 447 + 948 | 3,4 ph |
-| thien_mon_ha_ho_lac_bang | thien_mon_ha | 31 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 2 s | 894 + 1.896 | 447 + 948 | 6 ph |
-| thien_mon_ha_giao_hoang_duoi_cua | thien_mon_ha | 31 | kẻ cầm đầu | Giao Hoàng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 62 s | 1.490 + 3.160 | 447 + 948 | 8,9 ph |
+| u_hon_dien_sa_hat_doi | u_hon_dien | 25 | thường | Sa Hạt x2 | 100% / 0% / 0% | 100% / 0% / 0% | 17 s | 592 + 1.256 | 444 + 942 | 3,7 ph |
+| u_hon_dien_thiet_giap_gac_mo | u_hon_dien | 25 | thường | Thiết Giáp Hạt x1 | 100% / 0% / 0% | 100% / 0% / 0% | 34 s | 592 + 1.256 | 444 + 942 | 3,4 ph |
+| u_hon_dien_ho_bam_phan_do | u_hon_dien | 25 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 5 s | 888 + 1.884 | 444 + 942 | 5,9 ph |
+| u_hon_dien_lao_ma_cho_chet | u_hon_dien | 25 | kẻ cầm đầu | Huyết Hải Lão Ma x1 | 100% / 0% / 0% | 100% / 0% / 0% | 47 s | 1.480 + 3.140 | 444 + 942 | 9,2 ph |
+| kiem_trach_am_binh_tuan_dem | kiem_trach | 28 | thường | Âm Binh x2 | 100% / 0% / 0% | 100% / 0% / 0% | 17 s | 596 + 1.264 | 447 + 948 | 3,7 ph |
+| kiem_trach_thiet_giap_gac_cot | kiem_trach | 28 | thường | Thiết Giáp Âm Binh x1 | 100% / 0% / 0% | 100% / 0% / 0% | 35 s | 596 + 1.264 | 447 + 948 | 3,4 ph |
+| kiem_trach_ho_lac_kiem_mo | kiem_trach | 28 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 3 s | 894 + 1.896 | 447 + 948 | 6 ph |
+| kiem_trach_ho_phap_duoi_khe | kiem_trach | 28 | kẻ cầm đầu | Huyết Ma Hộ Pháp x1 | 100% / 0% / 0% | 100% / 0% / 0% | 59 s | 1.490 + 3.160 | 447 + 948 | 9 ph |
+| thien_mon_ha_tan_anh_tuan_dem | thien_mon_ha | 31 | thường | Tàn Ảnh Âm Binh x2 | 100% / 0% / 0% | 100% / 0% / 0% | 11 s | 596 + 1.268 | 447 + 951 | 3,8 ph |
+| thien_mon_ha_xich_gac_bac | thien_mon_ha | 31 | thường | Xích Ảnh Thủ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 37 s | 596 + 1.268 | 447 + 951 | 3,4 ph |
+| thien_mon_ha_ho_lac_bang | thien_mon_ha | 31 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 2 s | 894 + 1.902 | 447 + 951 | 6 ph |
+| thien_mon_ha_giao_hoang_duoi_cua | thien_mon_ha | 31 | kẻ cầm đầu | Giao Hoàng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 62 s | 1.490 + 3.170 | 447 + 951 | 8,9 ph |
 | ho_lam_hai_ngan_ho_doi | ho_lam_hai | 10 | thường | Ngân Hồ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 9 s | 536 + 336 | 402 + 252 | 3,9 ph |
 | ho_lam_hai_huyen_ho_le | ho_lam_hai | 13 | thường | Huyễn Hồ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 2.028 + 1.060 | 1.521 + 795 | 3,8 ph |
 | ho_lam_hai_nhi_vi_chan_loi | ho_lam_hai | 12 | tinh anh | Nhị Vĩ Linh Hồ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 20 s | 744 + 546 | 372 + 273 | 5,7 ph |
@@ -1678,7 +1679,7 @@ Cảnh báo (không chặn):
 
 Chiêu gây sát thương: trung vị **1.22×**, cao nhất **1.25×** (1 mục tiêu).
 
-### Trúc Cơ (22 chiêu)
+### Trúc Cơ (25 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
 | **Thanh Tùng Phi Châm** | moc | line | sát thương | 3.0s | 0.033 | 1.26× | 1.24× |
@@ -1703,6 +1704,9 @@ Chiêu gây sát thương: trung vị **1.22×**, cao nhất **1.25×** (1 mục
 | **Hàn Giao Tiễn** | bang | bolt | khống chế | 3.0s | 0.020 | 1.19× | 1.21× |
 | **Lôi Âm** | loi | ground | sát thương | 5.0s | 0.012 | 1.13× | 1.14× |
 | **Độc Đằng Phục** | moc | trap | sát thương | 8.0s | 0.013 | 1.19× | 1.22× |
+| **Băng Cơ Hộ Thể** | bang | self | thủ | 7.0s | 0.023 | 0.95× | 1.04× |
+| **Hàn Phách Tỏa Âm** | bang | cone | khống chế | 3.0s | 0.033 | 1.19× | 1.21× |
+| **Hàn Tỏa Câu Hồn** | bang | cone | khống chế | 4.5s | 0.024 | 1.15× | 1.19× |
 
 Chiêu gây sát thương: trung vị **1.21×**, cao nhất **1.31×** (1 mục tiêu).
 

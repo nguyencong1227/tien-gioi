@@ -9102,6 +9102,10 @@ const BOOKS = {
   kinh_am_han_quyet: [0x9fd0ea, 0xe6f6ff], // âm hàn: lam băng nhạt, viền trắng buốt (Băng, hộ thể)
   kinh_ngu_phong_quyet: [0x9ad0b8, 0xe6fff4], // ngự phong: xanh bạc hà, viền trắng gió (Phong, tăng tốc)
   kinh_phong_nguyet_quyet: [0x88c4a0, 0xd4f2e4], // phong nguyệt: xanh lá nhạt hơn, viền mint (Phong, hồi + tăng tốc)
+  // Băng Trúc Cơ (tồn kho đợt 4, #2039, D): ba công pháp Băng cg1, bìa hệ Băng mỗi quyển một sắc riêng để không trùng Hàn Băng (0x6fb8e8) / Giao Can Cung (0x3f7f98) / Hàn Sương Tỏa (0x7a9cb8); dấu ấn sinh tự động từ id (#1303)
+  kinh_bang_co_ngoc_cot: [0x8ec8e6, 0xe2f4ff], // Băng Cơ Hộ Thể: băng mỏng phủ da, lam nhạt trong suốt
+  kinh_han_phach_chu: [0x5c88a8, 0xd0e6f6], // Hàn Phách Tỏa Âm: sương âm ma niệm, lam xám buốt
+  kinh_cau_hon_toa: [0x6a94b8, 0xe6f2ff], // Hàn Tỏa Câu Hồn: xích băng quấn hồn, lam trung ánh trắng
 };
 
 /**
@@ -9252,11 +9256,12 @@ function drawItemIcon(id) {
       s.circle(15, 15, 1.2, 0xffffff, 200);
     }
   } else if (id === "trang_dam_dan" || id === "bao_huyet_dan" || id === "loi_am_dan") {
-    // Đan bạo phát (#2026 lát 2): gắn empower — viên đan cam/vàng (năng lượng bùng nổ) với vành tám tia tỏa ra, khác
-    // đan hồi (tròn đỏ HP / xanh MP). TC (Lôi Âm) vàng đậm, LK (Tráng Đảm / Bạo Huyết) cam.
-    const main = id === "loi_am_dan" ? 0xd99a2a : 0xe08a3a;
-    const dark = id === "loi_am_dan" ? 0x8f6415 : 0x9a5218;
-    const glow = id === "loi_am_dan" ? 0xffe08a : 0xffc07a;
+    // Đan bạo phát (#2026 lát 2): gắn empower — viên đan cam/đỏ-cam/vàng (năng lượng bùng nổ) với vành tám tia tỏa ra,
+    // khác đan hồi (tròn đỏ HP / xanh MP). TC (Lôi Âm) vàng đậm, LK Tráng Đảm cam, Bạo Huyết đỏ-cam (đỏ hơn một nấc để
+    // phân với Tráng Đảm — nit A ở PR #2191; khớp `color` 0xc9531f trong items.ts).
+    const main = id === "loi_am_dan" ? 0xd99a2a : id === "bao_huyet_dan" ? 0xd95a2a : 0xe08a3a;
+    const dark = id === "loi_am_dan" ? 0x8f6415 : id === "bao_huyet_dan" ? 0x8f3a18 : 0x9a5218;
+    const glow = id === "loi_am_dan" ? 0xffe08a : id === "bao_huyet_dan" ? 0xff8a5a : 0xffc07a;
     s.circle(12, 12, 8.5, dark);
     s.circle(12, 12, 7.2, main);
     // Vành tám tia bạo phát: đốm sáng tỏa đều — khác vòng tròn đan hồi, đọc ra "bùng nổ"
@@ -12783,6 +12788,8 @@ function buildAtlas() {
   pushAlias("npc-lao_do_ben_cuoi", "npc-lao_do");
   // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC thủ môn tháp, KHÔNG vẽ mới (issue: dùng hình sẵn) — mượn khung thủ môn bí cảnh `thu_mon` (cùng vai mở cổng); NPC này hiển thị y hệt Thu Môn Bí Cảnh (màu `0x5a7a6a` chỉ dùng cho khung "dot" dự phòng khi chưa có khung, WorldScene.ts)
   pushAlias("npc-vo_nhai", "npc-thu_mon");
+  // Sứ giả Huyền Vũ Úy Trì Hàn (#2036 điểm đến tông môn nguồn): trưởng lão tuần biên, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung quan uy `quan_uy_vong_quan` (quan quân, hợp vai "trưởng lão tuần biên"; khác khung thu_mon của vo_nhai để trực quan phân biệt)
+  pushAlias("npc-uy_tri_han", "npc-quan_uy_vong_quan");
 
   const itemIds = [
     "hoi_huyet_dan",

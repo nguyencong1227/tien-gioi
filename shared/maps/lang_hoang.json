@@ -640,6 +640,48 @@
        "value": 120
       }
      ]
+    },
+    {
+     "id": 12,
+     "name": "lang_hoang_dong",
+     "class": "portal",
+     "x": 1976,
+     "y": 696,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "value": "lang_hoang_dong"
+      },
+      {
+       "name": "name",
+       "value": "Vọng Liệt Quan"
+      },
+      {
+       "name": "toMap",
+       "value": "liet_ho_hoang"
+      },
+      {
+       "name": "toPortal",
+       "value": "liet_ho_hoang_nam"
+      },
+      {
+       "name": "r",
+       "value": 32
+      },
+      {
+       "name": "safeR",
+       "value": 96
+      },
+      {
+       "name": "spawnX",
+       "value": 1936
+      },
+      {
+       "name": "spawnY",
+       "value": 696
+      }
+     ]
     }
    ]
   }

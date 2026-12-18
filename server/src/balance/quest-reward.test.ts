@@ -7,8 +7,9 @@ import { questRewardSummary, renderQuestReward } from "./quest-reward";
 // Trần đã chốt ở shared/src/kim-dan-world.test.ts (bước 2 #1333): chuỗi chính <= 10 %, việc phụ <= 4 % tổng thanh mỗi cảnh giới.
 const CAP_MAIN = 0.1;
 const CAP_SIDE = 0.04;
-// Ngưỡng A đặt (comment #1333): tổng thưởng 1-lần > ~12 % tổng thanh một cảnh giới thì báo A trước khi chốt.
-const SHORTEN_REPORT = 0.12;
+// Trần cứng tổng thưởng 1-lần (A chốt 18/12 #2036): nới 12,5 -> 13 % cho 2 việc phụ sứ giả Huyền Vũ Môn ở exp sàn (đo thật 12,78 %, dư 0,22 điểm %).
+// Trước đó 12,5 % (= ~12 % ngưỡng báo A comment #1333 + đệm làm tròn 0,005). Nguyên Anh HẾT ngân sách việc phụ: KHÔNG thêm việc phụ Nguyên Anh nào nữa nếu chưa hỏi A.
+const SHORTEN_CEIL = 0.13;
 
 describe("quest-reward summary (mục CAN_BANG.md)", () => {
   const rows = questRewardSummary();
@@ -32,10 +33,10 @@ describe("quest-reward summary (mục CAN_BANG.md)", () => {
     }
   });
 
-  it("tổng thưởng 1-lần (sau) KHÔNG vượt ngưỡng báo A ~12 % (nếu vượt: báo A trước khi chốt, comment #1333)", () => {
+  it("tổng thưởng 1-lần (sau) KHÔNG vượt trần 13 % (A chốt 18/12 #2036 cho 2 việc phụ Huyền Vũ; trước đó 12,5 %; trên ~12 % báo A — comment #1333)", () => {
     for (const r of rows) {
       const shorten = (r.after.main + r.after.side) / r.bar;
-      expect(shorten, `${r.name} rút ngắn 1-lần`).toBeLessThanOrEqual(SHORTEN_REPORT + 0.005);
+      expect(shorten, `${r.name} rút ngắn 1-lần`).toBeLessThanOrEqual(SHORTEN_CEIL);
     }
   });
 

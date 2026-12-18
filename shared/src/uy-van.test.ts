@@ -64,7 +64,8 @@ describe("Uy Vân Kinh: đăng ký bản đồ thứ sáu (mục 75 / A2 lát 2)
     expect(d).toBeGreaterThan(8);
     expect(d).toBeLessThan(14);
     expect(uv.inSafe(uv.townPx.x, uv.townPx.y)).toBe(true);
-    expect(uv.portals.map((p) => p.id)).toEqual(["uy_van_nam", "uy_van_bac"]);
+    // cổng phụ `uy_van_dong` (A5-5, Linh Viên Sơn) nối CUỐI mảng: hai cổng cũ giữ đúng chỗ
+    expect(uv.portals.map((p) => p.id)).toEqual(["uy_van_nam", "uy_van_bac", "uy_van_dong"]);
   });
 
   it("quái tự nhiên CHỈ là sáu loài Hóa Thần (D1 #1466 lát A3 chương 6) + hai trùm (lát E): `monsterCap` tổng 64, không rơi về MONSTER_CAP mặc định của Lạc Hà", () => {

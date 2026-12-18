@@ -21,7 +21,9 @@ export interface TempLook {
   tints: readonly number[];
 }
 
-const FRAME = "tg_tree";
+/** Tên khung TẠM trong catalog (`tg-tree` ở `map-visual.ts`; bộ dựng `canh-quan-md.mjs` dùng cùng tên): khung nào KHÁC tên này là khung THẬT của tờ cảnh quan (L4). */
+export const TEMP_FRAME_ID = "tg_tree";
+const FRAME = TEMP_FRAME_ID;
 
 interface TempKind {
   slug: string;
