@@ -376,6 +376,27 @@ def with_dia_hinh(sheet, mid):
     return out
 
 
+# Tờ CẢNH QUAN tự làm (mục 84, #2141; `docs/THIET_KE_CANH_DA_DANG.md` mục 2.3): khung cây / thảm / cảnh của `docs/canh-quan/<id>.md` do `client/scripts/canh-quan/dung-to.mjs` vẽ
+# (KHỚP `TO_BAN_DO` ở đó), nối DƯỚI ảnh đã đùn mép để nền + cây + cảnh quan chung MỘT texture. Client chỉ buộc ĐÚNG chiều rộng (`visualImageFits`); trần ảnh 396 x 1008.
+CANH_QUAN_TU_LAM = {"lac_ha": os.path.join("canh-quan", "to-lac_ha.png")}
+ANH_CAO_TOI_DA = 1008
+
+
+def with_canh_quan(img, mid):
+    """Nối tờ cảnh quan của bản đồ `mid` xuống dưới ảnh tileset ĐÃ đùn mép. Bản đồ chưa có tờ thì trả nguyên ảnh."""
+    rel = CANH_QUAN_TU_LAM.get(mid)
+    if rel is None:
+        return img
+    to = Image.open(os.path.join(TU_LAM_DIR, rel)).convert("RGBA")
+    assert to.size[0] == img.size[0], f"{mid}: tờ cảnh quan rộng {to.size[0]}, ảnh tileset rộng {img.size[0]}"
+    assert img.size[1] + to.size[1] <= ANH_CAO_TOI_DA, f"{mid}: ảnh sau khi nối cao {img.size[1] + to.size[1]} > {ANH_CAO_TOI_DA}"
+    assert set(to.getchannel("A").getdata()) <= {0, 255}, f"{mid}: tờ cảnh quan có điểm bán trong suốt"
+    out = Image.new("RGBA", (img.size[0], img.size[1] + to.size[1]), (0, 0, 0, 0))
+    out.paste(img, (0, 0))
+    out.paste(to, (0, img.size[1]))
+    return out
+
+
 def with_tu_lam(img, mid):
     """Dán cây / đá / bụi TỰ LÀM đã duyệt của bản đồ `mid` lên ảnh tileset đã đùn mép + đã có cây của gói. Bản đồ không có mã thì trả nguyên ảnh."""
     n = TU_LAM_SO.get(mid)
@@ -685,7 +706,7 @@ def main():
         os.makedirs(a.out, exist_ok=True)
         for mid, sh in sheets.items():
             p = os.path.join(a.out, f"tileset_world_{mid}.png")
-            with_tu_lam(with_trees(extrude(with_dia_hinh(sh, mid)), src, PALETTES[mid]), mid).save(p, optimize=True)
+            with_canh_quan(with_tu_lam(with_trees(extrude(with_dia_hinh(sh, mid)), src, PALETTES[mid]), mid), mid).save(p, optimize=True)
             print(p, os.path.getsize(p), "byte")
     old4 = {mid: sheets[mid] for mid in PREVIEW_IDS}
     if a.preview:

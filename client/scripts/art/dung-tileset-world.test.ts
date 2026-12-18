@@ -112,7 +112,7 @@ describe.skipIf(!can)("dung-tileset-world.py: dựng thật + tự kiểm", () =
   const run = (out: string) =>
     spawnSync("python3", ["-I", SCRIPT, "--src", SRC, "--out", out], { encoding: "utf8" });
 
-  it("dựng đủ 8 ảnh, mỗi ảnh nhỏ (< 30 KB) và đúng cỡ đùn mép 396 x 504", () => {
+  it("dựng đủ 8 ảnh, mỗi ảnh nhỏ (< 30 KB, + tối đa 60 KB khi có tờ cảnh quan) và đúng cỡ đùn mép 396 x 504 (+ chiều cao tờ cảnh quan nối dưới, trần 1008)", () => {
     const r = run(dir);
     expect(r.status, r.stderr).toBe(0);
     for (const id of MAP_IDS) {
@@ -120,8 +120,14 @@ describe.skipIf(!can)("dung-tileset-world.py: dựng thật + tự kiểm", () =
       const b = fs.readFileSync(f);
       expect(b.subarray(1, 4).toString()).toBe("PNG");
       expect(b.readUInt32BE(16), `${id} rộng`).toBe(396); // 2 + 22*16 + 21*2
-      expect(b.readUInt32BE(20), `${id} cao`).toBe(504); // 2 + 28*16 + 27*2
-      expect(b.length, id).toBeLessThan(30_000);
+      // tờ cảnh quan tự làm (mục 84, #2141; `with_canh_quan`): bản đồ có `docs/art/tu-lam/canh-quan/to-<id>.json` thì ảnh cao thêm ĐÚNG chiều cao tờ (THIET_KE_CANH_DA_DANG mục 6.2: <= 1008, +~60 KB PNG)
+      const to = path.join(here, `../../../docs/art/tu-lam/canh-quan/to-${id}.json`);
+      const toH = fs.existsSync(to)
+        ? (JSON.parse(fs.readFileSync(to, "utf8")) as { h: number }).h
+        : 0;
+      expect(b.readUInt32BE(20), `${id} cao`).toBe(504 + toH); // 2 + 28*16 + 27*2
+      expect(504 + toH, `${id} trần ảnh`).toBeLessThanOrEqual(1008);
+      expect(b.length, id).toBeLessThan(toH > 0 ? 90_000 : 30_000);
     }
   });
 
