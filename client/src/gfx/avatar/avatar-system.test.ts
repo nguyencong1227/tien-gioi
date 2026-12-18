@@ -12,6 +12,7 @@ import {
   AvatarSystem,
   type AvatarPlayerView,
 } from "./avatar-system";
+import { readPerfExtras } from "../perf-overlay";
 import { AvatarLayerStore } from "./layer-store";
 import { AVATAR_ART_L0 } from "./look-assets";
 import type { PageTexture } from "./row-surface";
@@ -142,6 +143,24 @@ describe("AvatarSystem", () => {
     );
   });
 
+  it("chỗ ngồi của bậc chất lượng ĐẾN được controller (#2137): bậc Thấp 12 chỗ; người thứ 13 chỉ cướp được chỗ khi gần hơn người yếu nhất QUÁ đệm 96 px", () => {
+    const { sys } = make("low");
+    const key = sys.lookKeyFor(view());
+    const walk = (u: AvatarUser, now: number, prio: number) =>
+      sys.frame(u, key, "walk", "down", false, now, prio);
+    const seated = Array.from({ length: 12 }, () => ({}) as AvatarUser);
+    for (const u of seated) walk(u, 0, -200); // 12 người cùng cách 200 px: đầy chỗ
+    expect(sys.controller.stats()).toMatchObject({ seated: 12, seatCap: 12 });
+    const near: AvatarUser = {};
+    walk(near, 5000, -150); // hơn người yếu nhất 50 px < đệm 96: không cướp
+    expect(near.seatedAt).toBeUndefined();
+    walk(near, 5300, -120); // hơn 80 px < 96: vẫn không
+    expect(near.seatedAt).toBeUndefined();
+    walk(near, 5600, -100); // hơn 100 px > 96: cướp
+    expect(near.seatedAt).toBe(5600);
+    expect(sys.controller.stats()).toMatchObject({ seated: 12, seatSwaps: 1 });
+  });
+
   it("giãn cách tải trang của bậc chất lượng ĐẾN được controller: bậc Thấp, hàng ghép thứ hai trong vòng 100 ms của lần tải trước phải chờ rồi mới hiện; bậc Cao nhất thì hiện ngay", async () => {
     for (const [tier, gap] of [
       ["low", 100],
@@ -255,5 +274,43 @@ describe("AvatarSystem", () => {
     expect(pages.size).toBeGreaterThan(0);
     sys.destroy();
     expect(pages.size).toBe(0);
+  });
+
+  it("lớp phủ ?perf=1: dòng `av` đăng ký lúc dựng, đọc số đo của controller, gỡ khi destroy (dựng lại cảnh không để dòng cũ)", async () => {
+    const { sys } = make("low");
+    const line = () => readPerfExtras().find(([k]) => k === "av")?.[1];
+    expect(line()).toBe("hàng 0 chờ 0 trang 0/2 ngồi 0/12 tải 0 ghép 0 (0 ms)");
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    await flush();
+    sys.frame(user, key, "idle", "down", false, 0);
+    expect(line()).toMatch(/^hàng 0 chờ 1 trang 0\/2 ngồi 1\/12 tải 0 ghép 0 /); // đã xin, chưa ghép
+    ticks(sys, 0);
+    expect(line()).toMatch(/^hàng 1 chờ 0 trang 1\/2 ngồi 1\/12 tải 1 ghép 1 \(/);
+    sys.destroy();
+    expect(line()).toBeUndefined();
+    // dựng hệ mới: dòng mới, số đếm mới; hệ cũ đã destroy KHÔNG gỡ nhầm dòng của hệ mới
+    const second = make("low");
+    expect(line()).toBe("hàng 0 chờ 0 trang 0/2 ngồi 0/12 tải 0 ghép 0 (0 ms)");
+    sys.destroy();
+    expect(line()).toBeDefined();
+    second.sys.destroy();
+    expect(line()).toBeUndefined();
+  });
+
+  it("keep CHỈ khi controller còn giữ hàng đang hiện: người chưa từng được trả hoạt ảnh (hoặc đã bị thả) mà cảnh báo `shown` thì rơi về bản dựng sẵn, không giữ hoạt ảnh có thể đã bị gỡ (#2134)", async () => {
+    const { sys } = make();
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    await flush();
+    // cảnh tin là đang hiện (shown = true) nhưng controller không giữ hàng nào của người này: KHÔNG được `keep`
+    expect(sys.frame(user, key, "idle", "down", true, 0).step).toBe("fallback");
+    ticks(sys, 0);
+    expect(sys.frame(user, key, "idle", "down", false, 200).step).toBe("use"); // lấy hàng thật
+    expect(user.shown).toBeDefined();
+    // đổi sang hàng chưa ghép: giữ hàng cũ -> keep
+    expect(sys.frame(user, key, "walk", "right", true, 210).step).toBe("keep");
+    // chờ quá hạn: controller thả hàng cũ -> phải về bản dựng sẵn
+    expect(sys.frame(user, key, "walk", "right", true, 210 + 5000).step).toBe("fallback");
   });
 });

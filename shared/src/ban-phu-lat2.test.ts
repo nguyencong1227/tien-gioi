@@ -10,7 +10,9 @@ import {
   DEFAULT_MAP,
   DEFAULT_MAP_ID,
   DROP_TABLES,
+  elementOf,
   ITEM_BY_ID,
+  MONSTER_REALM,
   NPC_BY_ID,
   RECIPES,
   sellPrice,
@@ -18,20 +20,29 @@ import {
   statusOf,
 } from "./index";
 
-/** Tám phù tăng sát thương hệ (`amp_<hệ>`), theo bậc tăng dần: LK / TC / KD / NA. */
+/** Mười sáu phù tăng sát thương hệ (`amp_<hệ>`), theo bậc tăng dần: LK / TC / KD / NA. Đợt 2 (#2027) thêm năm hệ còn thiếu
+ * (thủy / băng / thổ / phong / âm) ở bậc LK -> TC; đợt 3 (#2027) thêm thủy / băng / âm ở bậc KD -> NA. */
 const PHU_AMP_IDS = [
   "phu_hoa_dan",
   "phu_hoa_cuonghuyet",
   "phu_kim_phicham",
   "phu_kim_toagia",
   "phu_hoa_lieutiem",
+  "phu_thuy_thanhuyen",
+  "phu_bang_huyenbang",
   "phu_loi_loino",
   "phu_hoa_tammoi",
   "phu_moc_kimlan",
+  "phu_tho_nhambich",
+  "phu_phong_thanhphong",
+  "phu_am_uhon",
+  "phu_thuy_thanhlien",
+  "phu_bang_tuyetvuc",
+  "phu_am_doansinh",
 ] as const;
 /** Phù giảm hồi chiêu (`cdr_phu`): nội dung GỐC (không có phù nguồn), giữa Trúc Cơ - Kim Đan. */
 const PHU_CDR_ID = "phu_tho_tocphong";
-/** Chín phù Bàn phù chế. */
+/** Mười bảy phù Bàn phù chế. */
 const PHU_IDS = [...PHU_AMP_IDS, PHU_CDR_ID];
 const phuItems = PHU_IDS.map((id) => ITEM_BY_ID[id]!);
 
@@ -58,7 +69,7 @@ describe("NPC Bàn phù (lao_phu)", () => {
   });
 });
 
-describe("chín phù (Bàn phù chế)", () => {
+describe("mười bảy phù (Bàn phù chế)", () => {
   it("mỗi phù: consumable, stack 9, effect kind `status`, ms 60 giây, KHÔNG có forRealm (phù không phân cảnh giới)", () => {
     for (const it of phuItems) {
       expect(it.type, it.id).toBe("consumable");
@@ -88,6 +99,13 @@ describe("chín phù (Bàn phù chế)", () => {
         expect((AMP_ELEMENTS as readonly string[]).includes(e.id.slice(4)), `${it.id}: hệ lạ`).toBe(
           true,
         );
+        // desc phải NÊU ĐÚNG tên hệ khớp `amp_<hệ>`: đổi effect.id sang hệ hợp lệ KHÁC mà KHÔNG sửa desc -> lệch (đột biến b1).
+        const el = elementOf(e.id.slice(4));
+        expect(el, `${it.id}: hệ "${e.id.slice(4)}" lạ`).toBeDefined();
+        expect(
+          it.desc.includes(el!.name),
+          `${it.id}: desc "${it.desc}" phải nêu hệ ${el!.name}`,
+        ).toBe(true);
       }
       if (isCdr) expect(def!.kind, it.id).toBe("cdr");
     }
@@ -119,8 +137,8 @@ describe("công thức Bàn phù (lao_phu)", () => {
   for (const entries of Object.values(DROP_TABLES))
     for (const e of entries) droppable.add(e.itemId);
 
-  it("có đúng chín công thức, mỗi công thức đầu ra là MỘT trong chín phù", () => {
-    expect(recipes, `số công thức=${recipes.length}`).toHaveLength(9);
+  it("có đúng mười bảy công thức, mỗi công thức đầu ra là MỘT trong mười bảy phù", () => {
+    expect(recipes, `số công thức=${recipes.length}`).toHaveLength(17);
     for (const r of recipes) expect(PHU_IDS).toContain(r.output.itemId);
   });
 
@@ -136,6 +154,29 @@ describe("công thức Bàn phù (lao_phu)", () => {
       }
   });
 
+  it("nguyên liệu HỢP cảnh giới: có nguồn rơi từ quái bậc trong [rarity phù, rarity+1] (cùng bậc hoặc cao hơn đúng 1 bậc, như sách chiêu `book-drop-realm`)", () => {
+    // Luật (comment #2027 của A): nguyên liệu phù phải rơi từ quái CÓ KHAI BẬC (MONSTER_REALM) KHÔNG xa bậc phù — cho
+    // phép cùng bậc hoặc cao hơn đúng 1 bậc (dữ liệu thật: phù LK rarity1 có `da_ho` bậc2, phù TC rarity2 có `suong_mao`
+    // bậc3, phù KĐ rarity3 có `han_lang_mao` bậc4). Đột biến `vay_mang`(bậc2) -> `han_lang_mao`(bậc4) trong công thức TC
+    // (band 2-3) -> KHÔNG có nguồn trong band -> ĐỎ.
+    for (const r of recipes) {
+      const rarity = ITEM_BY_ID[r.output.itemId]!.rarity;
+      for (const inp of r.inputs) {
+        const near = Object.entries(DROP_TABLES).some(
+          ([m, table]) =>
+            table.some((e) => e.itemId === inp.itemId) &&
+            MONSTER_REALM[m] !== undefined &&
+            MONSTER_REALM[m]! >= rarity &&
+            MONSTER_REALM[m]! <= rarity + 1,
+        );
+        expect(
+          near,
+          `${r.id}:${inp.itemId} phải có nguồn rơi từ quái bậc ${rarity}-${rarity + 1}`,
+        ).toBe(true);
+      }
+    }
+  });
+
   it("phí `coin` số nguyên dương <= COIN_CAP", () => {
     for (const r of recipes) {
       expect(Number.isInteger(r.coin), r.id).toBe(true);
@@ -145,9 +186,10 @@ describe("công thức Bàn phù (lao_phu)", () => {
   });
 });
 
-// ĐỘT BIẾN ĐỎ (issue #817 "Test cần có": >= 5): năm luật dưới đây KHÓA dữ liệu thật — Dã tự chạy đột biến
+// ĐỘT BIẾN ĐỎ (issue #817 "Test cần có": >= 6): sáu luật dưới đây KHÓA dữ liệu thật — Dã tự chạy đột biến
 // (mutate dữ liệu -> test ĐỎ -> `git checkout --` phục hồi) trước khi commit, kết quả dán PR. Mỗi luật tương
-// ứng một đột biến trong mục "Test cần có"; nếu ai sửa dữ liệu sai luật, test này sẽ đỏ.
+// ứng một đột biến trong mục "Test cần có"; nếu ai sửa dữ liệu sai luật, test này sẽ đỏ. Luật nguyên liệu band
+// bậc phù (#2027) KHÔNG lặp ở đây mà ở trên (khối "công thức Bàn phù" — "nguyên liệu HỢP cảnh giới"), nên gộp bỏ ca (7) cũ.
 describe("luật khoá dữ liệu phù (#817)", () => {
   it("(1) đột biến ĐỎ: thêm phù vào ITEM_VALUE (mở chốt chặn sinh Linh thạch) -> sellPrice > 0", () => {
     // Luật: phù (đồ tự chế) KHÔNG có giá, không bán được NPC.
@@ -188,5 +230,17 @@ describe("luật khoá dữ liệu phù (#817)", () => {
     // Luật: phù là vật phẩm dùng một lần (consumable), KHÔNG phải trang bị.
     // Đột biến: đổi type phù thành "equip" -> ĐỎ.
     for (const id of PHU_IDS) expect(ITEM_BY_ID[id]!.type, id).toBe("consumable");
+  });
+
+  it("(6) đột biến ĐỎ: đổi effect.id phù sang hệ hợp lệ KHÁC mà KHÔNG sửa desc -> tên hệ trong desc lệch", () => {
+    // Luật: phù amp_<hệ> phải buff ĐÚNG hệ mà mô tả nêu (desc "hệ Thủy" <=> effect amp_thuy). Đóng khoảng trống:
+    // đổi amp_thuy -> amp_phong (cả hai hợp lệ) mà KHÔNG sửa desc trước đây KHÔNG bị bắt (ĐỘT BIẾN b1), nay RED.
+    for (const it of phuItems) {
+      const e = it.effect as { id: string };
+      if (!e.id.startsWith("amp_")) continue;
+      const el = elementOf(e.id.slice(4));
+      expect(el, `${it.id}: hệ lạ`).toBeDefined();
+      expect(it.desc.includes(el!.name), `${it.id}: desc phải nêu hệ ${el!.name}`).toBe(true);
+    }
   });
 });

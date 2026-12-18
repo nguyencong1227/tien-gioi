@@ -1,6 +1,6 @@
 /* global console, process, Buffer */
 // Kiểm hộp chọn tầng ở Thủ Môn Vô Nhai Uyên (T5 lát 3, #2056) trong Chrome thật (phòng giả `?skills=mock&debug=1`; `window.__mockTower.openGate(best)` gửi tin `soul` mang tầng cao nhất
-// qua `room.emit` rồi mở hộp ở Thủ Môn giả, vì `TOWER_NPCS` còn rỗng ở bản thật):
+// qua `room.emit` rồi mở hộp ở Thủ Môn giả; từ #2125 `TOWER_NPCS` = ["vo_nhai"] nên có thêm một mục đường THẬT: đứng gần Diêu Không bấm F mở hộp, đi xa tự đóng, Thủ Môn bí cảnh vẫn hộp thoại thường):
 //   Máy tính (chuột + bàn phím): chưa thắng gì -> chỉ tầng 1 mở và được chọn sẵn; thắng tới 12 -> mở 1..13, chọn sẵn 13; chọn tầng khác (chuột / mũi tên) đổi chữ tả tầng + nhãn nút; tầng chưa mở
 //   không chọn được; Enter và nút "Vào tầng N" gửi ĐÚNG một tin `towerEnter { npcId, floor }` rồi đóng hộp; Esc đóng không gửi gì; tin `soul` mới lúc hộp mở mở thêm tầng, giữ tầng đang chọn.
 //   Điện thoại (390x844, 320x568, chạm thật): hộp nằm gọn trong màn, mọi ô >= 40 px, chạm chọn tầng rồi chạm "Vào tầng" gửi đúng tin.
@@ -185,18 +185,19 @@ try {
     await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await frames(5);
   };
+  const VK = { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowRight: 39, f: 70 };
   const key = async (k, code) => {
     await send("Input.dispatchKeyEvent", {
       type: "keyDown",
       key: k,
       code: code ?? k,
-      windowsVirtualKeyCode: { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowRight: 39 }[k] ?? 0,
+      windowsVirtualKeyCode: VK[k] ?? 0,
     });
     await send("Input.dispatchKeyEvent", {
       type: "keyUp",
       key: k,
       code: code ?? k,
-      windowsVirtualKeyCode: { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowRight: 39 }[k] ?? 0,
+      windowsVirtualKeyCode: VK[k] ?? 0,
     });
     await frames(3);
   };
@@ -332,6 +333,60 @@ try {
   check(
     !p.open && p.sent.length === 1 && p.sent[0].d.floor === 9,
     `nút "Vào tầng 9" gửi towerEnter tầng 9 rồi đóng (${JSON.stringify(p.sent)})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
+
+  // ---------------- Thủ Môn THẬT (`TOWER_NPCS` = ["vo_nhai"], #2055 / #2125) ----------------
+  console.log("\n--- Thủ Môn thật `vo_nhai` ở Lạc Hà Trấn (đứng gần, bấm F) ---");
+  await load();
+  /** Đặt người chơi giả ở (x, y) (cả vị trí thật lẫn vị trí dự đoán mà cảnh dùng) rồi chờ `closestNpcId` đúng ý (null = không NPC nào trong tầm). */
+  const standAt = async (x, y, npcId) => {
+    await evalJs(
+      `(() => { const s = window.__scene; const me = s.me(); me.x = ${x}; me.y = ${y}; s.predX = ${x}; s.predY = ${y}; return 1; })()`,
+    );
+    return waitUntilTrue(
+      () => evalJs(`window.__scene.closestNpcId === ${JSON.stringify(npcId)}`),
+      15000,
+      100,
+    );
+  };
+  // Diêu Không đứng ở (1624, 1360); đứng cách 40 px phía dưới thì xa Thủ Môn bí cảnh `thu_mon` (1686, 1436) tới ~72 px
+  check(await standAt(1624, 1400, "vo_nhai"), "đứng gần Diêu Không: NPC gần nhất là vo_nhai");
+  await evalJs("window.__sent.length = 0; 0");
+  await key("f", "KeyF");
+  check(
+    await waitUntilTrue(() => evalJs("window.__ui.isTowerGateOpen()"), 15000, 100),
+    "bấm F: mở hộp chọn tầng (không phải hộp thoại thường)",
+  );
+  await settleModal("tower-gate-modal");
+  p = await probe();
+  check(
+    (await evalJs("window.__ui.getTowerGateNpc()")) === "vo_nhai" &&
+      p.sent.every((x) => x.t !== "talk"),
+    `hộp mở cho vo_nhai và KHÔNG gửi tin talk (${JSON.stringify(p.sent.map((x) => x.t))})`,
+  );
+  const greet = await evalJs("document.getElementById('tg-greeting').textContent");
+  check(
+    greet.startsWith("Vô Nhai Uyên là tháp bốn mươi tầng"),
+    `hộp hiện lời chào của client (không phải lời thoại NPC: bản dựng cắt bỏ) (${greet.slice(0, 40)}...)`,
+  );
+  await shot("thu-mon-3-that.png");
+  // đi xa khỏi tầm: hộp mở cho Thủ Môn THẬT thì tự đóng
+  check(await standAt(2100, 1400, null), "đi xa khỏi mọi NPC: closestNpcId = null");
+  check(
+    await waitUntilTrue(() => evalJs("!window.__ui.isTowerGateOpen()"), 15000, 100),
+    "rời tầm Diêu Không: hộp chọn tầng tự đóng",
+  );
+  // Thủ Môn bí cảnh (không thuộc TOWER_NPCS): bấm F vẫn là hộp thoại thường (gửi talk), KHÔNG mở hộp chọn tầng
+  check(await standAt(1686, 1480, "thu_mon"), "đứng gần Thủ Môn bí cảnh: NPC gần nhất là thu_mon");
+  await evalJs("window.__sent.length = 0; 0");
+  await key("f", "KeyF");
+  await waitUntilTrue(() => evalJs("window.__sent.some((x) => x[0] === 'talk')"), 15000, 100);
+  p = await probe();
+  check(
+    !(await evalJs("window.__ui.isTowerGateOpen()")) &&
+      p.sent.some((x) => x.t === "talk" && x.d.npcId === "thu_mon"),
+    `Thủ Môn bí cảnh: gửi talk thu_mon, KHÔNG mở hộp chọn tầng (${JSON.stringify(p.sent)})`,
   );
   check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
 

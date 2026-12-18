@@ -29,6 +29,9 @@ const ORIG_INTROS: Record<string, string> = {
     "Thu được gì trên băng cứ bán cho ta, đỡ phải gánh ngược xuống Âm Sương. Thượng hồi đan ta có sẵn.",
   tho_ren_han:
     "Lông Hàn Lang, xương voi, vũ Phong Nha, châu Thiên Hàn: băng nguyên này cho nguyên liệu rèn ra đồ ra hồn nhất. Mang tới đây, thêm chút Linh thạch tiền than.",
+  // Sứ giả Huyền Vũ Môn (mục 83 #2036): NPC mới điểm đến tông môn nguồn, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  uy_tri_han:
+    "Ta Úy Trì Hàn, trưởng lão tuần biên Huyền Vũ Môn. Bắc Minh sai ta đóng ở Hàn Vân dạy đồ đệ tự luyện: sống sót thì về kể, đừng mong ta dạy.",
   thu_mon: "Linh Hư Bí Cảnh mở cho đội tu sĩ đồng tâm. Một mình vào đó chỉ là nạp mạng.",
   // Lò đan (nghề nhỏ lát 1, #763): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
   lao_dan:

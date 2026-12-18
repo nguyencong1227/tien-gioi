@@ -173,6 +173,7 @@ async function main() {
     ];
     const QUALITIES = ["low", "mid", "high"];
     const table: Record<string, Record<string, Record<string, number>>> = {};
+    let rendererChecked = false;
 
     for (const mp of MAPS_TO_CHECK) {
       const map = getMap(mp.id)!;
@@ -198,6 +199,28 @@ async function main() {
         `vào đúng phòng ${mp.id}`,
         30000,
       );
+      if (!rendererChecked) {
+        // Kiểm rõ Phaser đang chạy WebGL (type === 2), KHÔNG rơi sang Canvas2D (#2130: Chrome 159 thiếu --enable-unsafe-swiftshader
+        // khiến WebGL mất, Phaser.AUTO rơi sang Canvas2D làm setTint() trên sương/ambient bị bỏ qua và vẽ trắng tinh).
+        const rInfo = (await ev(`(() => {
+          const r = window.__scene?.game?.renderer;
+          const gl = r?.gl;
+          let unmasked = null;
+          if (gl) {
+            const ext = gl.getExtension("WEBGL_debug_renderer_info");
+            if (ext) unmasked = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+          }
+          return { type: r?.type ?? 0, isWebGL: r?.type === 2, unmasked };
+        })()`)) as { type: number; isWebGL: boolean; unmasked: string | null };
+        out(
+          `  Renderer: ${rInfo.isWebGL ? "WebGL" : `Canvas2D (type=${rInfo.type})`}${rInfo.unmasked ? ` — ${rInfo.unmasked}` : ""}`,
+        );
+        must(
+          rInfo.isWebGL,
+          `Phaser phải chạy WebGL (nhận type=${rInfo.type}, Canvas2D không hỗ trợ setTint trên sương / ánh sáng)`,
+        );
+        rendererChecked = true;
+      }
       const probes = findProbes(mp.id, spawn);
       must(
         probes.length >= 2,

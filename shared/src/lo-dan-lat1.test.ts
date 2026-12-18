@@ -81,8 +81,11 @@ describe("ba đan hộ đạo (dot_pha_dan / kinh_chi_dan / duong_anh_dan)", () 
   });
 });
 
-describe("công thức Lò đan (lao_dan)", () => {
-  const recipes = RECIPES.filter((r) => r.npcId === "lao_dan");
+describe("công thức Lò đan — ba đan hộ đạo (lao_dan)", () => {
+  // Chỉ xét ba đan hộ đạo (theo đầu ra), KHÔNG gộp các công thức luyện đan lấp khe Trúc Cơ (#2026) cũng ở NPC lao_dan.
+  const recipes = RECIPES.filter((r) =>
+    (DAO_HO_IDS as readonly string[]).includes(r.output.itemId),
+  );
 
   it("có đúng ba công thức, mỗi công thức đầu ra là MỘT trong ba đan hộ đạo", () => {
     expect(recipes, `số công thức=${recipes.length}`).toHaveLength(3);
@@ -156,7 +159,9 @@ describe("luật khoá dữ liệu đan hộ đạo (#763)", () => {
     const droppable = new Set<string>();
     for (const entries of Object.values(DROP_TABLES))
       for (const e of entries) droppable.add(e.itemId);
-    for (const r of RECIPES.filter((x) => x.npcId === "lao_dan"))
+    for (const r of RECIPES.filter((x) =>
+      (DAO_HO_IDS as readonly string[]).includes(x.output.itemId),
+    ))
       for (const inp of r.inputs) {
         expect(ITEM_BY_ID[inp.itemId], `${r.id}:${inp.itemId}`).toBeDefined();
         expect(droppable.has(inp.itemId), `${r.id}:${inp.itemId} phải có nguồn rơi`).toBe(true);

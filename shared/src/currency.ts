@@ -36,6 +36,17 @@ export const ITEM_VALUE: Record<string, number> = {
   // Đan cấp 2 và nguyên liệu Kim Đan (M6, #403)
   dai_hoi_huyet_dan: 60,
   dai_hoi_linh_dan: 60,
+  // Đan lấp khe Trúc Cơ (đợt 1 Lò Đan, #2026): giá trị neo giữa đan cấp 1 (12) và cấp 2 (60); sellPrice 15 / 20 nằm giữa
+  // đan cấp 1 (6) và cấp 2 (30). Bán được (khác đan hộ đạo sellPrice 0) nên phí luyện (`coin`) phải > nửa giá bán (chống sinh tiền).
+  hoan_hon_dan: 30,
+  tai_tao_dan: 40,
+  tu_linh_dan: 30,
+  nap_linh_dan: 40,
+  // Đan bạo phát (đợt 2 Lò Đan, #2026 PR 2): giá trị neo cao hơn đan lấp khe (30/40) vì là buff chiến đấu hiếm hơn;
+  // sellPrice 25 / 30 / 50. Bán được nên phí luyện (`coin`) đặt >> sellPrice để luyện rồi bán KHÔNG lời.
+  trang_dam_dan: 50,
+  bao_huyet_dan: 60,
+  loi_am_dan: 100,
   suong_mao: 45,
   quy_giap: 60,
   doc_nang: 90,

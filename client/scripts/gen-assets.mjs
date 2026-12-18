@@ -9098,6 +9098,10 @@ const BOOKS = {
   kinh_xich_viem: [0xb4552e, 0xffc15a], // ấn đồng khắc văn chu sa, quả cầu lửa: đồng đỏ gạch, viền vàng lửa (bỏng)
   kinh_chu_canh_dao_hong: [0xc0243a, 0xffd878], // cặp nến hỷ chạm rồng phượng: đỏ son tươi, viền vàng nến (choáng)
   kinh_hoa_duoc_no: [0x3a3230, 0xff9a3a], // ống tre nhồi diêm tiêu: đen thuốc súng, tia lửa cam
+  // Băng Trúc Cơ (tồn kho đợt 4, #2039, D): ba công pháp Băng cg1, bìa hệ Băng mỗi quyển một sắc riêng để không trùng Hàn Băng (0x6fb8e8) / Giao Can Cung (0x3f7f98) / Hàn Sương Tỏa (0x7a9cb8); dấu ấn sinh tự động từ id (#1303)
+  kinh_bang_co_ngoc_cot: [0x8ec8e6, 0xe2f4ff], // Băng Cơ Hộ Thể: băng mỏng phủ da, lam nhạt trong suốt
+  kinh_han_phach_chu: [0x5c88a8, 0xd0e6f6], // Hàn Phách Tỏa Âm: sương âm ma niệm, lam xám buốt
+  kinh_cau_hon_toa: [0x6a94b8, 0xe6f2ff], // Hàn Tỏa Câu Hồn: xích băng quấn hồn, lam trung ánh trắng
 };
 
 /**
@@ -9194,6 +9198,9 @@ const OUTLINED_ICONS = new Set([
 function drawItemIcon(id) {
   const s = new Surface(24, 24);
   s.ellipse(12, 21, 7, 2, 0x000000, 65);
+  // Lò Đan đợt 1 (#2026 lát 1): bốn đan hồi lấp khe Trúc Cơ, giữa đan cấp 1 và cấp 2
+  const midPill =
+    id === "hoan_hon_dan" || id === "tai_tao_dan" || id === "tu_linh_dan" || id === "nap_linh_dan";
   if (
     id === "hoi_huyet_dan" ||
     id === "hoi_linh_dan" ||
@@ -9201,10 +9208,12 @@ function drawItemIcon(id) {
     id === "dai_hoi_huyet_dan" ||
     id === "dai_hoi_linh_dan" ||
     id === "thuong_hoi_huyet_dan" ||
-    id === "thuong_hoi_linh_dan"
+    id === "thuong_hoi_linh_dan" ||
+    midPill
   ) {
-    const red = id.endsWith("hoi_huyet_dan");
-    const blue = id.endsWith("hoi_linh_dan");
+    // hoan_hon/tai_tao = đan hồi HP (đỏ); tu_linh/nap_linh = đan hồi MP (xanh), giống huyet/linh đan thường
+    const red = id.endsWith("hoi_huyet_dan") || id === "hoan_hon_dan" || id === "tai_tao_dan";
+    const blue = id.endsWith("hoi_linh_dan") || id === "tu_linh_dan" || id === "nap_linh_dan";
     const main = red ? 0xd9433b : blue ? 0x3b7bd9 : 0xe8c547;
     const dark = red ? 0x8f221d : blue ? 0x1f4b8f : 0xa68319;
     const glow = red ? 0xffb3ad : blue ? 0xb3d9ff : 0xfff3b0;
@@ -9213,6 +9222,10 @@ function drawItemIcon(id) {
     s.circle(12, 12, 7.2, main);
     s.ring(12, 12, 5.5, 1.2, glow, 160);
     s.circle(9, 9, 2.2, 0xffffff, 220);
+    // Đan giữa (Trúc Cơ, #2026 lát 1): vành mảnh vàng đồng để người chơi phân biệt với đan cấp 1 cùng màu
+    if (midPill) {
+      s.ring(12, 12, 9.4, 1, 0xc9a46a);
+    }
     // Đan cấp 2 (M6): viền vàng kim và hai tia sáng, to hơn đan thường một chút
     if (id.startsWith("dai_")) {
       s.ring(12, 12, 9.4, 1.4, 0xe8c25a);
@@ -9238,6 +9251,22 @@ function drawItemIcon(id) {
         s.set(x, y, 0xfff3b0);
       s.circle(15, 15, 1.2, 0xffffff, 200);
     }
+  } else if (id === "trang_dam_dan" || id === "bao_huyet_dan" || id === "loi_am_dan") {
+    // Đan bạo phát (#2026 lát 2): gắn empower — viên đan cam/đỏ-cam/vàng (năng lượng bùng nổ) với vành tám tia tỏa ra,
+    // khác đan hồi (tròn đỏ HP / xanh MP). TC (Lôi Âm) vàng đậm, LK Tráng Đảm cam, Bạo Huyết đỏ-cam (đỏ hơn một nấc để
+    // phân với Tráng Đảm — nit A ở PR #2191; khớp `color` 0xc9531f trong items.ts).
+    const main = id === "loi_am_dan" ? 0xd99a2a : id === "bao_huyet_dan" ? 0xd95a2a : 0xe08a3a;
+    const dark = id === "loi_am_dan" ? 0x8f6415 : id === "bao_huyet_dan" ? 0x8f3a18 : 0x9a5218;
+    const glow = id === "loi_am_dan" ? 0xffe08a : id === "bao_huyet_dan" ? 0xff8a5a : 0xffc07a;
+    s.circle(12, 12, 8.5, dark);
+    s.circle(12, 12, 7.2, main);
+    // Vành tám tia bạo phát: đốm sáng tỏa đều — khác vòng tròn đan hồi, đọc ra "bùng nổ"
+    for (let a = 0; a < 8; a++) {
+      const ang = (a * Math.PI) / 4;
+      s.set(Math.round(12 + Math.cos(ang) * 9.8), Math.round(12 + Math.sin(ang) * 9.8), glow);
+    }
+    s.ring(12, 12, 5.5, 1.2, glow, 160);
+    s.circle(9, 9, 2.2, 0xffffff, 220);
   } else if (id === "dot_pha_dan" || id === "kinh_chi_dan" || id === "duong_anh_dan") {
     // Đan hộ đạo (nghề nhỏ lát 1, #763): viên đan có ngọn lửa luyện trên đỉnh; số mũi tên lên vàng = bậc cảnh giới (1 Luyện Khí, 2 Trúc Cơ, 3 Kim Đan).
     // Khác đan hồi (viên tròn lớn + vòng sáng + chấm trắng) cả về hình lẫn màu; bậc đọc được bằng số mũi tên, không chỉ bằng màu.
@@ -12755,6 +12784,8 @@ function buildAtlas() {
   pushAlias("npc-lao_do_ben_cuoi", "npc-lao_do");
   // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC thủ môn tháp, KHÔNG vẽ mới (issue: dùng hình sẵn) — mượn khung thủ môn bí cảnh `thu_mon` (cùng vai mở cổng); NPC này hiển thị y hệt Thu Môn Bí Cảnh (màu `0x5a7a6a` chỉ dùng cho khung "dot" dự phòng khi chưa có khung, WorldScene.ts)
   pushAlias("npc-vo_nhai", "npc-thu_mon");
+  // Sứ giả Huyền Vũ Úy Trì Hàn (#2036 điểm đến tông môn nguồn): trưởng lão tuần biên, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung quan uy `quan_uy_vong_quan` (quan quân, hợp vai "trưởng lão tuần biên"; khác khung thu_mon của vo_nhai để trực quan phân biệt)
+  pushAlias("npc-uy_tri_han", "npc-quan_uy_vong_quan");
 
   const itemIds = [
     "hoi_huyet_dan",
@@ -12868,6 +12899,15 @@ function buildAtlas() {
     "phu_hon_thien_lang",
     "thuong_hoi_huyet_dan",
     "thuong_hoi_linh_dan",
+    // Lò Đan đợt 1 (#2026 lát 1): bốn đan hồi lấp khe Trúc Cơ, giữa đan cấp 1 và cấp 2
+    "hoan_hon_dan",
+    "tai_tao_dan",
+    "tu_linh_dan",
+    "nap_linh_dan",
+    // Lò Đan đợt 2 (#2026 PR 2): ba đan bạo phát gắn empower (buff sát thương chiêu), LK -> TC
+    "trang_dam_dan",
+    "bao_huyet_dan",
+    "loi_am_dan",
     // Nghề nhỏ lát 1 (#763): ba đan hộ đạo theo bậc cảnh giới
     "dot_pha_dan",
     "kinh_chi_dan",
@@ -12882,6 +12922,16 @@ function buildAtlas() {
     "phu_hoa_tammoi",
     "phu_moc_kimlan",
     "phu_tho_tocphong",
+    // Phù đợt 2 (#2027): năm hệ còn thiếu (thủy / băng / thổ / phong / âm) bậc LK -> TC; CHƯA có bản tự làm -> dùng nét nền `drawItemIcon`
+    "phu_thuy_thanhuyen",
+    "phu_bang_huyenbang",
+    "phu_tho_nhambich",
+    "phu_phong_thanhphong",
+    "phu_am_uhon",
+    // Phù đợt 3 (#2027): ba hệ thủy / băng / âm bậc Kim Đan -> Nguyên Anh; CHƯA có bản tự làm -> dùng nét nền `drawItemIcon`
+    "phu_thuy_thanhlien",
+    "phu_bang_tuyetvuc",
+    "phu_am_doansinh",
   ];
   // Người dùng đã DUYỆT toàn bộ icon tự làm (QUYET_DINH_M3 mục 81, 14/12/2026; `DUYET_DO_HOA.json` VP-001..236 = T): atlas + `items/` dùng bản tự làm.
   // `drawItemIconTuLam` trả bản cũ cho id chưa có trong `VAT_PHAM_TU_LAM`, nên icon mới thêm sau này vẫn hiện (bằng nét cũ) tới khi có bản tự làm.

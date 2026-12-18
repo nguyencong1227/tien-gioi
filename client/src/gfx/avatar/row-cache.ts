@@ -23,8 +23,11 @@ export interface LookAssets {
 export interface RowCacheHooks {
   /** Tài nguyên của ngoại hình `lookKey`; `null` = chưa tải xong (hàng chờ, thử lại lượt sau). */
   assets(lookKey: string): LookAssets | null;
-  /** Ghi hàng đã ghép (`pixels`: ảnh đúng cỡ `frames` x khung, hàng cao một khung) vào trang `slot.page` tại `(slot.x, slot.y)`; bên gọi lo `refresh` (<= một trang mỗi khung). */
-  write(key: string, slot: RowSlot, frames: number, pixels: RawImage): void;
+  /**
+   * Ghi hàng đã ghép (`pixels`: ảnh đúng cỡ `frames` x khung, hàng cao một khung) vào trang `slot.page` tại `(slot.x, slot.y)`; bên gọi lo `refresh` (<= một trang mỗi khung). Trả `true` nếu lần ghi
+   * này vừa TẠO TRANG mới (đắt, #2136): `tick` dừng ghép thêm hàng trong khung đó và không lấy chi phí hàng này làm mẫu ước lượng.
+   */
+  write(key: string, slot: RowSlot, frames: number, pixels: RawImage): boolean | void;
   /** Hàng bị gỡ khỏi trang (hết chỗ / quá hạn / `reset`): gỡ khung và hoạt ảnh tên theo `key`. Chỗ của nó đã được cấp lại hoặc để trống: KHÔNG vẽ gì thêm. */
   evict(key: string): void;
 }
@@ -157,6 +160,17 @@ export class AvatarRowCache {
       if (j.lookKey === lookKey && j.status === "none") this.setStatus(j, "pending");
   }
 
+  /** Ước lượng chi phí ghép MỘT hàng (ms, trung bình trượt; 0 = chưa có mẫu), để `tick` chừa chỗ cho hàng kế thay vì vượt ngân sách rồi mới dừng. */
+  private rowCostMs = 0;
+
+  /** Lần ghi hàng vừa rồi có tạo trang mới không (do `hooks.write` báo); chỉ dùng trong một lượt `tick`. */
+  private heavyWrite = false;
+
+  /** Ước lượng hiện tại (ms) chi phí ghép một hàng, 0 nếu chưa ghép hàng nào: cho `stats()` / chẩn đoán. */
+  get rowCost(): number {
+    return this.rowCostMs;
+  }
+
   /** Số hàng đang chờ ghép (bộ đếm giữ cùng các lần đổi trạng thái; O(1)). */
   get pending(): number {
     return this.pendingN;
@@ -178,10 +192,21 @@ export class AvatarRowCache {
     const queue = [...this.jobs.values()]
       .filter((j) => j.status === "pending" && j.retryAt <= now)
       .sort((a, b) => b.priority - a.priority || a.seq - b.seq);
+    // `last` = giờ ngay sau hàng vừa ghép (một lần đọc đồng hồ mỗi hàng, vừa để đo chi phí hàng vừa để kiểm ngân sách)
+    let last = start;
     for (const j of queue) {
       if (out.composed.length >= opts.maxRows) break;
-      if (out.composed.length > 0 && clock() - start >= opts.budgetMs) break;
+      // DỰ ĐOÁN: chỉ ghép hàng kế nếu nó (chi phí ước `rowCostMs`) còn lọt ngân sách. Kiểu cũ "đã hết hạn mới dừng" làm hàng cuối LUÔN vượt thêm cỡ một hàng (#2136: p95 bậc Cao 9,2 ms so với 4 ms)
+      if (out.composed.length > 0 && last - start + this.rowCostMs >= opts.budgetMs) break;
+      const before = out.composed.length;
+      this.heavyWrite = false;
       this.compose(j, now, out);
+      if (out.composed.length > before) {
+        const t = clock();
+        if (this.heavyWrite) break; // vừa tạo trang mới: khung này đã gánh việc đắt, không ghép thêm và không lấy hàng này làm mẫu chi phí
+        this.noteRowCost(t - last, opts.budgetMs);
+        last = t;
+      }
     }
     out.pending = this.pending;
     return out;
@@ -235,7 +260,7 @@ export class AvatarRowCache {
       j.dir ?? "down",
       j.state,
     );
-    this.hooks.write(j.key, got.slot, frames, px);
+    this.heavyWrite = this.hooks.write(j.key, got.slot, frames, px) === true;
     this.setStatus(j, "ready");
     out.composed.push(j.key);
   }
@@ -245,6 +270,15 @@ export class AvatarRowCache {
     this.hooks.evict(key);
     // `RowAtlas` chỉ gỡ hàng không ai ghim: bỏ job; ai `want` lại thì xếp hàng ghép lại từ đầu
     this.forget(key);
+  }
+
+  /**
+   * Ghi chi phí MỘT hàng vừa ghép vào ước lượng (trung bình trượt). Mẫu bị KẸP ở `capMs` (= ngân sách khung): hàng đầu tiên của mỗi trang mới còn gánh việc tạo canvas 1008x512 (~8-12 ms ở CPU 4x,
+   * đo ở #2136), mẫu ngoại lai đó không được làm ước lượng vọt lên rồi kéo cả chục khung sau xuống một hàng mỗi khung.
+   */
+  private noteRowCost(costMs: number, capMs: number): void {
+    const c = Math.min(Math.max(costMs, 0), capMs);
+    this.rowCostMs = this.rowCostMs === 0 ? c : this.rowCostMs * 0.7 + c * 0.3;
   }
 
   /** Đổi trạng thái MỘT hàng và giữ bộ đếm `pendingN`. */

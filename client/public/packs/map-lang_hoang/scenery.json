@@ -1,0 +1,637 @@
+{
+  "version": 1,
+  "mapId": "lang_hoang",
+  "frames": {
+    "tg_tree": {
+      "x": 217,
+      "y": 1,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    }
+  },
+  "kinds": [
+    {
+      "id": "lang_hoang.cay.ho_duong_gia",
+      "blocks": true,
+      "w": 2,
+      "d": 2,
+      "height": 4,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "lang_hoang.cay.tung_lun_gio",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "lang_hoang.cay.tao_gai_dai",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "lang_hoang.cay.bach_duong_tro",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.cay.lieu_suoi_can",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ven_nuoc"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.cay.man_dai_muon",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.cay.cay_non_ven_duong",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "bo_duong"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.cay.moc_huyet_lang",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "lang_hoang.tham.co_lang_kho",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "lang_hoang.tham.hoa_kho_trang_nga",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co",
+        "co_cao"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "lang_hoang.tham.bui_lang_kho",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "lang_hoang.tham.nam_nau_dat",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co_cao",
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.tham.dia_y_vang_da",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.tham.lau_kho_suoi_can",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "ven_nuoc"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.tham.co_gai_tua_tua",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co",
+        "dat"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.tham.manh_tuyet_thua",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co",
+        "dat"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.tham.thao_mau_lang",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree",
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran",
+        "can_da"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "lang_hoang.canh.da_xam_dat",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "lang_hoang.canh.da_ran_nut",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "lang_hoang.canh.da_cuoi_phu_co",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "lang_hoang.canh.da_tang_gio_lon",
+      "blocks": true,
+      "w": 2,
+      "d": 2,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "lang_hoang.canh.vach_da_tro",
+      "blocks": true,
+      "w": 2,
+      "d": 2,
+      "height": 3,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.canh.xuong_thu_trang",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.canh.cot_da_dau_lang",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran",
+        "bo_duong"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "lang_hoang.canh.tuong_lang_da",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "lang_hoang.canh.cong_ai_da_go",
+      "blocks": false,
+      "w": 2,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "gan_cong"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "lang_hoang.canh.leu_da_thu",
+      "blocks": false,
+      "w": 2,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "trong_tran"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.canh.gia_duoc_ai",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "tg_tree"
+      ],
+      "density": "day",
+      "grows": [
+        "trong_tran",
+        "bo_duong"
+      ],
+      "priority": 2
+    }
+  ],
+  "clusters": [
+    {
+      "id": "lang_hoang.cum.bai_ho_duong",
+      "members": [
+        "lang_hoang.cay.ho_duong_gia",
+        "lang_hoang.cay.tao_gai_dai",
+        "lang_hoang.tham.co_lang_kho",
+        "lang_hoang.canh.da_xam_dat"
+      ],
+      "where": "rai_rac",
+      "minSize": 6,
+      "maxSize": 14
+    },
+    {
+      "id": "lang_hoang.cum.suoi_can_lieu",
+      "members": [
+        "lang_hoang.cay.lieu_suoi_can",
+        "lang_hoang.tham.lau_kho_suoi_can",
+        "lang_hoang.cay.bach_duong_tro",
+        "lang_hoang.tham.manh_tuyet_thua"
+      ],
+      "where": "ven_nuoc",
+      "minSize": 5,
+      "maxSize": 10
+    },
+    {
+      "id": "lang_hoang.cum.xuong_soi_cot",
+      "members": [
+        "lang_hoang.canh.xuong_thu_trang",
+        "lang_hoang.canh.cot_da_dau_lang",
+        "lang_hoang.canh.tuong_lang_da",
+        "lang_hoang.tham.co_gai_tua_tua"
+      ],
+      "where": "bo_ven",
+      "minSize": 4,
+      "maxSize": 8
+    },
+    {
+      "id": "lang_hoang.cum.cong_ai_gio",
+      "members": [
+        "lang_hoang.canh.cong_ai_da_go",
+        "lang_hoang.cay.tung_lun_gio",
+        "lang_hoang.tham.hoa_kho_trang_nga"
+      ],
+      "where": "gan_cong",
+      "minSize": 4,
+      "maxSize": 8
+    },
+    {
+      "id": "lang_hoang.cum.da_gio_dia_y",
+      "members": [
+        "lang_hoang.canh.da_ran_nut",
+        "lang_hoang.canh.da_cuoi_phu_co",
+        "lang_hoang.tham.dia_y_vang_da",
+        "lang_hoang.tham.nam_nau_dat"
+      ],
+      "where": "rai_rac",
+      "minSize": 3,
+      "maxSize": 6
+    },
+    {
+      "id": "lang_hoang.cum.quanh_tuyet_dao",
+      "members": [
+        "lang_hoang.canh.leu_da_thu",
+        "lang_hoang.canh.gia_duoc_ai",
+        "lang_hoang.cay.cay_non_ven_duong",
+        "lang_hoang.tham.manh_tuyet_thua"
+      ],
+      "where": "quanh_tran",
+      "minSize": 4,
+      "maxSize": 8
+    },
+    {
+      "id": "lang_hoang.cum.moc_huyet_thao",
+      "members": [
+        "lang_hoang.cay.moc_huyet_lang",
+        "lang_hoang.tham.thao_mau_lang",
+        "lang_hoang.cay.man_dai_muon"
+      ],
+      "where": "bo_ven",
+      "minSize": 5,
+      "maxSize": 10
+    }
+  ],
+  "far": [
+    {
+      "id": "lang_hoang.xa.nui_tuyet_xa",
+      "frame": "tg_tree",
+      "priority": 2
+    },
+    {
+      "id": "lang_hoang.xa.chan_troi_co_vang",
+      "frame": "tg_tree",
+      "priority": 3
+    }
+  ],
+  "fx": [
+    {
+      "id": "lang_hoang.fx.bui_co_bay_ngang",
+      "particle": "dust",
+      "priority": 1
+    },
+    {
+      "id": "lang_hoang.fx.suong_lanh_sat_dat",
+      "particle": "mist",
+      "priority": 1
+    },
+    {
+      "id": "lang_hoang.fx.tuyet_thua_bay",
+      "particle": "snow",
+      "priority": 3
+    },
+    {
+      "id": "lang_hoang.fx.tan_do_gan_hang",
+      "particle": "ember",
+      "priority": 3
+    }
+  ],
+  "looks": {
+    "lang_hoang.cay.ho_duong_gia": {
+      "scale": 1.5,
+      "tints": [
+        16777215,
+        13691072
+      ]
+    },
+    "lang_hoang.cay.tung_lun_gio": {
+      "scale": 1,
+      "tints": [
+        11061408,
+        9484432
+      ]
+    },
+    "lang_hoang.cay.tao_gai_dai": {
+      "scale": 1,
+      "tints": [
+        14737632,
+        14737632
+      ]
+    },
+    "lang_hoang.cay.bach_duong_tro": {
+      "scale": 1,
+      "tints": [
+        11573376,
+        10520688
+      ]
+    },
+    "lang_hoang.cay.lieu_suoi_can": {
+      "scale": 1,
+      "tints": [
+        14282928,
+        13166752
+      ]
+    },
+    "lang_hoang.cay.man_dai_muon": {
+      "scale": 1,
+      "tints": [
+        16761040,
+        16767136
+      ]
+    },
+    "lang_hoang.cay.cay_non_ven_duong": {
+      "scale": 1,
+      "tints": [
+        13168800,
+        14480824
+      ]
+    },
+    "lang_hoang.cay.moc_huyet_lang": {
+      "scale": 1,
+      "tints": [
+        12624127,
+        10535167
+      ]
+    }
+  }
+}

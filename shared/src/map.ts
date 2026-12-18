@@ -518,11 +518,23 @@ export const THIEN_MON_HA_ID = "thien_mon_ha";
 export const HO_LAM_HAI_ID = "ho_lam_hai";
 /** Bản đồ yêu tộc thứ hai (mục 83 đợt 4, A5-2): bãi hoang của Xà tộc cho Kim Đan, NHÁNH PHỤ của Âm Sương Trạch qua cổng phụ `am_suong_tay` ở rìa TÂY (không có cổng bắc). MỞ NHƯNG TRỐNG như Hồ Lâm Hải. */
 export const MA_XA_HOANG_ID = "ma_xa_hoang";
+/** Bản đồ yêu tộc thứ ba (mục 83 đợt 4, A5-3): sơn mạch tuyết của Hùng tộc (gấu trọng lời thề, chư hầu Tuyết Bằng) cho Nguyên Anh, NHÁNH PHỤ của Hàn Vân Lĩnh qua cổng phụ `han_van_tay` ở rìa TÂY (không có cổng bắc). MỞ NHƯNG TRỐNG như hai bản đồ trước. */
+export const U_HUNG_LINH_ID = "u_hung_linh";
+/** Bản đồ yêu tộc thứ tư (mục 83 đợt 4, A5-4): rừng cỏ sắc của Hổ tộc (cọp hiếu chiến, tranh ngôi đầu yêu tộc với Tuyết Bằng) cho Hóa Thần, NHÁNH PHỤ của Lang Hoang qua cổng phụ `lang_hoang_dong` ở rìa ĐÔNG (không có cổng bắc). MỞ NHƯNG TRỐNG như các bản đồ trước. */
+export const LIET_HO_HOANG_ID = "liet_ho_hoang";
+/** Bản đồ yêu tộc thứ năm (mục 83 đợt 4, A5-5): sơn mạch chùa của Viên tộc (vượn hiếu học, bắt chước người, nghe kinh dưới chùa Kim Cương) cho Hóa Thần - Luyện Hư, NHÁNH PHỤ của Uy Vân Kinh qua cổng phụ `uy_van_dong` ở rìa ĐÔNG (không có cổng bắc). MỞ NHƯNG TRỐNG như các bản đồ trước. */
+export const LINH_VIEN_SON_ID = "linh_vien_son";
 /**
  * Bản đồ NHÁNH PHỤ ngoài mạch chính (mục 83 đợt 4: bản đồ yêu tộc): KHÔNG có dòng `CHAPTERS`, không có cổng `<id>_bac`, không nằm trên trục bắc-nam của mạch truyện; vào bằng cổng phụ ở một bản đồ của mạch chính.
  * Các test "trục bắc-nam / một dòng chương mỗi bản đồ" lọc bản đồ này ra; thêm bản đồ yêu tộc mới thì thêm id vào đây.
  */
-export const BRANCH_MAP_IDS: readonly string[] = [HO_LAM_HAI_ID, MA_XA_HOANG_ID];
+export const BRANCH_MAP_IDS: readonly string[] = [
+  HO_LAM_HAI_ID,
+  MA_XA_HOANG_ID,
+  U_HUNG_LINH_ID,
+  LIET_HO_HOANG_ID,
+  LINH_VIEN_SON_ID,
+];
 
 /**
  * ĐỊNH NGHĨA SINH THEO `seed` của bốn bản đồ thường: nguồn gốc cũ, nay là "đồng hồ chuẩn" của test và đầu vào của công cụ `npm run map:bake -w server`
@@ -699,6 +711,19 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toMap: LANG_HOANG_ID,
         toPortal: "lang_hoang_nam",
       },
+      // Cổng phụ (mục 83 đợt 4, A5-3): lối vào U Hùng Lĩnh, ở rìa TÂY (ô 5, hàng 43; cách rìa 5 ô nên thoả luật "cổng sát rìa" của `map.test.ts`; đĩa bán kính 3 ô quanh cổng đi được hết,
+      // liên thông với trạm, cách trạm ~92 ô, cách hai cổng kia > 60 ô). Chỗ xuất hiện cách tâm 80 px về phía đông. Seed của Hàn Vân KHÔNG đổi (ô giữ nguyên); chỉ thêm khu an toàn bán kính 192 px quanh cổng.
+      {
+        id: "han_van_tay",
+        name: "Vọng Hùng Quan",
+        x: 176,
+        y: 1392,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 256, y: 1392 },
+        toMap: U_HUNG_LINH_ID,
+        toPortal: "u_hung_linh_nam",
+      },
     ],
     // Bốn loài Nguyên Anh + trùm Thiên Hàn Vương (M7.5b, #506). Tổng 62 (như Hắc Phong Cốc / Âm Sương Trạch; trần ~70 để tick < 10 ms): số liệu quái ở
     // game.ts, vùng sinh theo `minDanger` của từng loài (0,2 / 0,4 / 0,55 / 0,7 / 0,85)
@@ -740,6 +765,19 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         spawn: { x: 2096, y: 240 },
         toMap: UY_VAN_ID,
         toPortal: "uy_van_nam",
+      },
+      // Cổng phụ (mục 83 đợt 4, A5-4): lối vào Liệt Hổ Hoang, ở rìa ĐÔNG (ô 123, hàng 43; cách rìa 4 ô nên thoả luật "cổng sát rìa" của `map.test.ts`; đĩa bán kính 3 ô quanh cổng đi được hết,
+      // liên thông với trạm, cách trạm ~80 ô, cách hai cổng kia > 60 ô). Chỗ xuất hiện cách tâm 80 px về phía tây. Seed của Lang Hoang KHÔNG đổi (ô giữ nguyên); chỉ thêm khu an toàn bán kính 192 px quanh cổng.
+      {
+        id: "lang_hoang_dong",
+        name: "Vọng Liệt Quan",
+        x: 3952,
+        y: 1392,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 3872, y: 1392 },
+        toMap: LIET_HO_HOANG_ID,
+        toPortal: "liet_ho_hoang_nam",
       },
     ],
     // Sáu loài sói Hóa Thần (D1 #1466 lát A3; `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 3 / 6): tổng 62 quái thường + 2 trùm (Lang Vương `minDanger` 0,78, Thiên Lang Vương 0,90; lát B) = 64, vùng sinh tăng dần theo `minDanger` (0,15 / 0,30 / 0,45 / 0,60 / 0,72 / 0,85, tăng cùng `exp`).
@@ -791,6 +829,19 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         spawn: { x: 2464, y: 208 },
         toMap: TRIEU_KHU_ID,
         toPortal: "trieu_khu_nam",
+      },
+      // Cổng phụ (mục 83 đợt 4, A5-5): lối vào Linh Viên Sơn, ở rìa ĐÔNG (ô 123, hàng 63; cách rìa 4 ô nên thoả luật "cổng sát rìa" của `map.test.ts`; đĩa bán kính 3 ô quanh cổng đi được hết,
+      // liên thông với trạm, cách trạm ~69 ô, cách hai cổng kia > 70 ô). Chỗ xuất hiện cách tâm 80 px về phía tây. Seed của Uy Vân Kinh KHÔNG đổi (ô giữ nguyên); chỉ thêm khu an toàn bán kính 192 px quanh cổng.
+      {
+        id: "uy_van_dong",
+        name: "Vọng Viên Quan",
+        x: 3952,
+        y: 2032,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 3872, y: 2032 },
+        toMap: LINH_VIEN_SON_ID,
+        toPortal: "linh_vien_son_nam",
       },
     ],
     // Sáu loài quái Hóa Thần (D1 #1466 lát A3 chương 6; `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 4 / 6): tổng 62, vùng sinh tăng dần theo `minDanger` (0,15 / 0,30 / 0,45 / 0,60 / 0,70 / 0,82, tăng cùng `exp`).
@@ -1064,6 +1115,93 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
       },
     ],
     // MỞ NHƯNG TRỐNG: chưa có quái / NPC (D dữ liệu quái, E nhiệm vụ). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/ma_xa_hoang.json`: sửa cả hai chỗ.
+    monsterCap: {},
+  },
+  {
+    id: U_HUNG_LINH_ID,
+    name: "U Hùng Lĩnh",
+    // Bản đồ SỬA TAY ngay từ đầu (`handEdited`): `seed` là hạt giống A quét ra bố cục (kiểu `bang` của `map:scan`: 4000 seed 20310000-20313999, nước 9,3 %, cát 3,8 %, đá 10,2 %, cây 9,5 %, liên thông 97,4 % từ trạm); tệp Tiled là nguồn duy nhất.
+    // Sổ đăng ký phải khớp từng byte với tệp (ca "sổ đăng ký khớp tệp" ở `tiled-maps.test.ts`).
+    seed: 20311627,
+    w: 128,
+    h: 112,
+    // Trạm an toàn ở phía nam, cách cổng ~10 ô
+    town: { cx: 64, cy: 98, r: 5 },
+    townName: "Thệ Ấn Trạm",
+    wildName: "U Hùng Lĩnh",
+    portals: [
+      {
+        id: "u_hung_linh_nam",
+        name: "Hồi Lĩnh Quan",
+        // Đầu mút đường đất phía nam (hàng 108), tâm ở giữa hai ô đường; trỏ về cổng phụ `han_van_tay` của Hàn Vân Lĩnh
+        x: 2016,
+        y: 3472,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2016, y: 3344 },
+        toMap: HAN_VAN_ID,
+        toPortal: "han_van_tay",
+      },
+    ],
+    // MỞ NHƯNG TRỐNG: chưa có quái / NPC (D dữ liệu quái, E nhiệm vụ). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/u_hung_linh.json`: sửa cả hai chỗ.
+    monsterCap: {},
+  },
+  {
+    id: LIET_HO_HOANG_ID,
+    name: "Liệt Hổ Hoang",
+    // Bản đồ SỬA TAY ngay từ đầu (`handEdited`): `seed` là hạt giống A quét ra bố cục (kiểu `kiem` của `map:scan`: 4000 seed 20320000-20323999, nước 3,3 %, cát 2,6 %, đá 6,6 %, cây 15,8 %, liên thông 95,5 % từ trạm: rừng rậm); tệp Tiled là nguồn duy nhất.
+    // Sổ đăng ký phải khớp từng byte với tệp (ca "sổ đăng ký khớp tệp" ở `tiled-maps.test.ts`).
+    seed: 20323765,
+    w: 128,
+    h: 112,
+    // Trạm an toàn ở phía nam, cách cổng ~10 ô
+    town: { cx: 64, cy: 98, r: 5 },
+    townName: "Tranh Cường Trạm",
+    wildName: "Liệt Hổ Hoang",
+    portals: [
+      {
+        id: "liet_ho_hoang_nam",
+        name: "Hồi Đao Quan",
+        // Đầu mút đường đất phía nam (hàng 108), tâm ở giữa hai ô đường; trỏ về cổng phụ `lang_hoang_dong` của Lang Hoang
+        x: 2144,
+        y: 3472,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2144, y: 3344 },
+        toMap: LANG_HOANG_ID,
+        toPortal: "lang_hoang_dong",
+      },
+    ],
+    // MỞ NHƯNG TRỐNG: chưa có quái / NPC (D dữ liệu quái, E nhiệm vụ). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/liet_ho_hoang.json`: sửa cả hai chỗ.
+    monsterCap: {},
+  },
+  {
+    id: LINH_VIEN_SON_ID,
+    name: "Linh Viên Sơn",
+    // Bản đồ SỬA TAY ngay từ đầu (`handEdited`): `seed` là hạt giống A quét ra bố cục (kiểu `kiem` của `map:scan`: 4000 seed 20330000-20333999, nước 3,1 %, cát 1,7 %, đá 8,4 %, cây 15,9 %, liên thông 96,2 % từ trạm: sơn mạch rừng rậm); tệp Tiled là nguồn duy nhất.
+    // Sổ đăng ký phải khớp từng byte với tệp (ca "sổ đăng ký khớp tệp" ở `tiled-maps.test.ts`).
+    seed: 20332492,
+    w: 128,
+    h: 112,
+    // Trạm an toàn ở phía nam, cách cổng ~10 ô
+    town: { cx: 64, cy: 98, r: 5 },
+    townName: "Thính Kinh Trạm",
+    wildName: "Linh Viên Sơn",
+    portals: [
+      {
+        id: "linh_vien_son_nam",
+        name: "Hồi Vân Quan",
+        // Đầu mút đường đất phía nam (hàng 108), tâm ở giữa hai ô đường; trỏ về cổng phụ `uy_van_dong` của Uy Vân Kinh
+        x: 2016,
+        y: 3472,
+        r: 64,
+        safeR: 192,
+        spawn: { x: 2016, y: 3344 },
+        toMap: UY_VAN_ID,
+        toPortal: "uy_van_dong",
+      },
+    ],
+    // MỞ NHƯNG TRỐNG: chưa có quái / NPC (D dữ liệu quái, E nhiệm vụ). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/linh_vien_son.json`: sửa cả hai chỗ.
     monsterCap: {},
   },
 ];

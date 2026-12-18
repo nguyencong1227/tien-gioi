@@ -242,6 +242,97 @@ export const ITEMS: ItemDef[] = [
     cooldown: 10_000,
     color: 0x4f8fe6,
   },
+  // Đan lấp khe Trúc Cơ (đợt 1 Lò Đan, #2026): hồi máu / linh lực ở mức GIỮA đan cấp 1 (40/50%) và cấp 2 (70%),
+  // để người Trúc Cơ có bước trung gian trước khi mở khóa đan cấp 2. Nguyên liệu là đồ quái rơi ĐÃ CÓ (vay_mang / da_ho,
+  // vùng Trúc Cơ); công thức ở Lò đan (`DAO_HO_RECIPES` mở rộng). Giá bán neo giữa đan cấp 1 (sellPrice 6) và cấp 2 (30).
+  // Nguồn: nhóm đan hồi `hoan_hon` / `tai_tao` / `tu_linh` / `ngung_nguyen` của Vạn Kiếp Tu Tiên, đổi số cho cân bằng
+  // (docs/NGUON_NOI_DUNG.md mục 3). Đan hồi linh nguồn `ngung_nguyen_dan` (Ngưng Nguyên) đổi tên hiển thị thành
+  // "Nạp Linh Đan" vì nhãn ô nhanh `quickLabel` ("Ngưng Nguyên" = 12 ký) tràn ô 48 px (giới hạn 9); "Tụ Linh" (7) giữ.
+  {
+    id: "hoan_hon_dan",
+    name: "Hoàn Hồn Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 1,
+    desc: "Hồi 55% khí huyết.",
+    effect: { kind: "healHp", pct: 0.55 },
+    cooldown: 9_000,
+    color: 0xdb6050,
+  },
+  {
+    id: "tai_tao_dan",
+    name: "Tái Tạo Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 1,
+    desc: "Hồi 60% khí huyết.",
+    effect: { kind: "healHp", pct: 0.6 },
+    cooldown: 9_000,
+    color: 0xdf5848,
+  },
+  {
+    id: "tu_linh_dan",
+    name: "Tụ Linh Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 1,
+    desc: "Hồi 57% linh lực.",
+    effect: { kind: "healMp", pct: 0.57 },
+    cooldown: 9_000,
+    color: 0x4f82dc,
+  },
+  {
+    id: "nap_linh_dan",
+    name: "Nạp Linh Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 1,
+    desc: "Hồi 63% linh lực.",
+    effect: { kind: "healMp", pct: 0.63 },
+    cooldown: 9_000,
+    color: 0x5590e0,
+  },
+  // Đan bạo phát (đợt 2 Lò Đan, #2026 PR 2): uống giữa trận để GẮN `empower` — nhân sát thương GÂY RA của MỌI chiêu
+  // (không áp đòn thường) trong 8 giây. Cơ chế empower là của game (mục 51, `statusEmpowerMult`, trần +50%); đan chỉ là
+  // cách tiêu tốn cung cấp nó. Nguồn: nhóm đan `bao_phat` (bạo phát) của Vạn Kiếp Tu Tiên — `tran.bao_phat` N lượt đòn
+  // nặng gấp rưỡi — ánh xạ sang `empower` theo thời gian; mô hình single-effect của game KHÔNG giữ được hiệu ứng phụ
+  // (hồi máu / linh lực / tự hại) nên chỉ giữ phần bùng nổ sát thương. Nguyên liệu là đồ quái rơi ĐÃ CÓ đúng bậc (LK:
+  // quái Lạc Hà; TC: quái Lạc Hà / Hắc Phong); phí `coin` là chỗ xả Linh thạch, luôn > NỬA giá bán thành phẩm.
+  // `cooldown` 9000 nằm GIỮA đan cấp 1 (8000) và cấp 2 (10000) — test giữ (luyen-dan-pr2.test.ts). Bán được (khác đan hộ
+  // đạo / phù sellPrice 0), nên `coin` phải >> sellPrice để luyện rồi bán KHÔNG lời.
+  {
+    id: "trang_dam_dan",
+    name: "Tráng Đảm Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 1,
+    desc: "Cường lực: tăng 20% sát thương chiêu trong 8 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "empower", ratio: 0.2, ms: 8_000 },
+    cooldown: 9_000,
+    color: 0xe08a3a,
+  },
+  {
+    id: "bao_huyet_dan",
+    name: "Bạo Huyết Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 1,
+    desc: "Cường lực: tăng 25% sát thương chiêu trong 8 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "empower", ratio: 0.25, ms: 8_000 },
+    cooldown: 9_000,
+    color: 0xc9531f,
+  },
+  {
+    id: "loi_am_dan",
+    name: "Lôi Âm Đan",
+    type: "consumable",
+    stack: 20,
+    rarity: 2,
+    desc: "Cường lực: tăng 30% sát thương chiêu trong 8 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "empower", ratio: 0.3, ms: 8_000 },
+    cooldown: 9_000,
+    color: 0xd99a2a,
+  },
   // ---------- Nguyên liệu ----------
   {
     id: "long_tho",
@@ -884,6 +975,102 @@ export const ITEMS: ItemDef[] = [
     cooldown: 5_000,
     color: 0x5a8ab0,
   },
+  // Phù đợt 2 (#2027): lấp năm hệ CHƯA có phù tăng sát thương ở bậc Luyện Khí -> Trúc Cơ (thủy / băng / thổ / phong / âm),
+  // nguồn tên từ Vạn Kiếp Tu Tiên (`docs/NGUON_NOI_DUNG.md` mục 3, `dp.*_phu`), viết lại thành tên Tiên Giới. Hiệu ứng `amp_<hệ>`
+  // có sẵn (STATUSES tự sinh từ AMP_ELEMENTS); icon dùng nét nền `drawItemIcon` (chưa có bản tự làm). Bậc + ratio theo khung:
+  // LK 0,08-0,10 / TC 0,12-0,15. Nguyên liệu là đồ quái rơi ĐÃ CÓ theo vùng săn (LK: quái Lạc Hà; TC: quái Lạc Hà / Hắc Phong).
+  {
+    id: "phu_thuy_thanhuyen",
+    name: "Thanh Tuyền Phù",
+    type: "consumable",
+    stack: 9,
+    rarity: 1,
+    desc: "Tăng 9% sát thương chiêu hệ Thủy trong 60 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "amp_thuy", ratio: 0.09, ms: 60_000 },
+    cooldown: 5_000,
+    color: 0x3a7ab0,
+  },
+  {
+    id: "phu_bang_huyenbang",
+    name: "Huyền Băng Phù",
+    type: "consumable",
+    stack: 9,
+    rarity: 1,
+    desc: "Tăng 10% sát thương chiêu hệ Băng trong 60 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "amp_bang", ratio: 0.1, ms: 60_000 },
+    cooldown: 5_000,
+    color: 0x8ad0e8,
+  },
+  {
+    id: "phu_tho_nhambich",
+    name: "Nham Bích Phù",
+    type: "consumable",
+    stack: 9,
+    rarity: 2,
+    desc: "Tăng 12% sát thương chiêu hệ Thổ trong 60 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "amp_tho", ratio: 0.12, ms: 60_000 },
+    cooldown: 5_000,
+    color: 0xa08848,
+  },
+  {
+    id: "phu_phong_thanhphong",
+    name: "Thanh Phong Phù",
+    type: "consumable",
+    stack: 9,
+    rarity: 2,
+    desc: "Tăng 13% sát thương chiêu hệ Phong trong 60 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "amp_phong", ratio: 0.13, ms: 60_000 },
+    cooldown: 5_000,
+    color: 0x7ab05a,
+  },
+  {
+    id: "phu_am_uhon",
+    name: "U Hồn Phù",
+    type: "consumable",
+    stack: 9,
+    rarity: 2,
+    desc: "Tăng 15% sát thương chiêu hệ Âm trong 60 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "amp_am", ratio: 0.15, ms: 60_000 },
+    cooldown: 5_000,
+    color: 0x7a5aa0,
+  },
+  // Phù đợt 3 (#2027): ba phù hệ thủy / băng / âm ở bậc Kim Đan -> Nguyên Anh (rarity 3), lấp ba hệ chưa có phù bậc cao.
+  // Nguồn tên từ Vạn Kiếp Tu Tiên (`docs/NGUON_NOI_DUNG.md` mục 3), viết lại thành tên Tiên Giới; hiệu ứng `amp_<hệ>` có sẵn.
+  // ratio theo bậc trong khung AMP_MAX_RATIO (KĐ 0,20 / NA 0,25-0,28), ms 60000; KHÔNG vào ITEM_VALUE (sellPrice 0). Nguyên liệu
+  // đồ quái rơi ĐÃ CÓ theo band bậc phù [3,4] (KĐ: quái Âm Sương; NA: quái Hàn Vân); phí Linh thạch là chỗ xả tiền, theo bậc.
+  {
+    id: "phu_thuy_thanhlien",
+    name: "Thanh Liên Phù",
+    type: "consumable",
+    stack: 9,
+    rarity: 3,
+    desc: "Tăng 20% sát thương chiêu hệ Thủy trong 60 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "amp_thuy", ratio: 0.2, ms: 60_000 },
+    cooldown: 5_000,
+    color: 0x3a7ab0,
+  },
+  {
+    id: "phu_bang_tuyetvuc",
+    name: "Tuyết Vực Phù",
+    type: "consumable",
+    stack: 9,
+    rarity: 3,
+    desc: "Tăng 26% sát thương chiêu hệ Băng trong 60 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "amp_bang", ratio: 0.26, ms: 60_000 },
+    cooldown: 5_000,
+    color: 0x8ad0e8,
+  },
+  {
+    id: "phu_am_doansinh",
+    name: "Đoạn Sinh Phù",
+    type: "consumable",
+    stack: 9,
+    rarity: 3,
+    desc: "Tăng 27% sát thương chiêu hệ Âm trong 60 giây; không tác dụng khi thách đấu; mất khi thoát hay qua cổng.",
+    effect: { kind: "status", id: "amp_am", ratio: 0.27, ms: 60_000 },
+    cooldown: 5_000,
+    color: 0x7a5aa0,
+  },
   // ---------- Trang bị (rèn ở Thợ rèn, xem recipes.ts) ----------
   {
     id: "lang_nha_kiem",
@@ -1450,6 +1637,10 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: bookIdOf("thiem_to_cong"), chance: 0.006, min: 1, max: 1 },
     // Hỏa Trúc Cơ, Huyền phẩm (lô 2 Hỏa #1186, E; A #1424: dời từ Yêu Vương — trùm bí cảnh 3-4 người, 0,5 % ≈ 200 lượt mới ra, thực tế không ai kiếm được — sang Xích Mãng trùm Trúc Cơ 0,6 % như các rr2 Trúc Cơ khác): rơi hiếm từ Xích Mãng (trùm Trúc Cơ, hợp chủ đề ma trảo máu), KHÔNG từ Hắc Hổ (giữ balance/dungeon.test.ts)
     { itemId: bookIdOf("ma_trao_phe_huyet"), chance: 0.006, min: 1, max: 1 },
+    // Băng Trúc Cơ, Huyền phẩm (lát 4 tồn kho #2039, D): ba công pháp Băng cg1 (Băng Cơ Ngọc Cốt / Hàn Phách Chú / Câu Hồn Tỏa) rơi từ TRÙM Trúc Cơ (Xích Mãng), KHÔNG từ Hắc Hổ (giữ balance/dungeon.test.ts). Hộ thể + cone tê cóng
+    { itemId: bookIdOf("bang_co_ngoc_cot"), chance: 0.006, min: 1, max: 1 },
+    { itemId: bookIdOf("han_phach_chu"), chance: 0.006, min: 1, max: 1 },
+    { itemId: bookIdOf("cau_hon_toa"), chance: 0.006, min: 1, max: 1 },
   ],
   // Thanh Xà: trùm CẦM ĐƯỜNG Lạc Hà bậc Luyện Khí (CD5 #1065). Ambush-only, thưởng chính là payRewards của cảnh chặn đường; rơi phụ đan thường khi hạ
   thanh_xa: [

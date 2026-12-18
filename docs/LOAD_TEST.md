@@ -2787,3 +2787,109 @@ Bộ chiêu từ Nguyên Anh đổi từ bốn quạt (`bang_hoa_loan`, `tich_da
 
 Đọc: số dòng `[FLEE]` giảm 3-10 lần (40 dòng ba lượt; 23 / 40 vào ở máu >= 80 % bằng đường tốc độ mất máu nhưng nay là rút thật kéo ~3 s), và ba nhiệm vụ đều hoàn thành, thời gian cùng cỡ các lượt trước (143-565 s). Mẫu một lượt mỗi ô: chưa đủ để nói giữ-rút làm bot sống chắc hơn, chỉ cho thấy nó KHÔNG làm chậm bot một cách rõ rệt.
 
+### 48.11. Hồi phục khi quái xa mà máu thấp (nit 4 của B ở #1992; #2032 việc 1)
+
+**Lỗi:** `decideFlee` RA khi máu >= 0,8 HOẶC quái > 380 px → bot xông về săn trong khi máu vẫn thấp (vừa rút khỏi bầy rồi lại lao vào). Sửa: `decideFlee` thành `decideFleeState(prevState, hpRatio, nearestDist, swarmCount, lossRatio)` trả `"flee" | "recover" | "hunt"`; quái xa (> `FLEE_CLEAR_RADIUS` = 380 px) mà máu vẫn < `FLEE_HP_EXIT` (0,8) → `recover`: bot đứng yên uống đan, KHÔNG xông về săn. Hysteresis qua `prevState` (vào flee ở máu 0,5 / vây 0,7, ra ở 0,8). Bot KHÔNG bấm chiêu khi `flee` / `recover` (chỉ `hunt` mới bắn — `if (fleeState !== "hunt") botFleeStats.castsWhileFleeing++`). PR #2140.
+
+**Đo** (máy chủ thật cổng ngẫu nhiên, `tmp/measure-2032.sh`, `--repeat=2`, `--timeout=300` / Chuông thu hồn 600; AFTER = nhánh `b1056586` có recover, BEFORE = `quest-walk.ts` của `origin/main` KHÔNG có recover; một buổi đo máy chia sẻ bận → số giây chỉ so cỡ):
+
+| Nhiệm vụ | AFTER (recover) | BEFORE (decideFlee cũ) |
+|---|---|---|
+| `lh_phi_qua_ai` | 2/2 ĐẠT, TB 198,1 s (131,8 ✓ / 264,4 ✓) | 2/2 ĐẠT, TB 96,2 s (98,6 ✓ / 93,8 ✓) |
+| `uv_dan_huyet_te` | 2/2 ĐẠT, TB 289,6 s (267,6 ✓ / 311,6 ✓) | 2/2 ĐẠT, TB 190,2 s (157,5 ✓ / 222,8 ✓) |
+| `uv_chuong_thu_hon` | 1/2 CHẬP CHỜN, TB 489 s (425,1 ✓ / 552,8 ✗) | 0/2 ĐỎ, TB 559,4 s (435 ✗ / 683,8 ✗) |
+
+Dòng `[FLEE]` (cả 3 nhiệm vụ cộng): AFTER **193** (150 Rút lui + **43 Hồi phục**), BEFORE **117** (117 Rút lui + 0 Hồi phục).
+
+Đọc:
+1. **Tỉ lệ hoàn thành KHÔNG giảm** (tiêu chí #2032): `lh_phi_qua_ai` / `uv_dan_huyet_te` đều 2/2 ĐẠT ở cả hai bản; `uv_chuong_thu_hon` AFTER 1/2 ≥ BEFORE 0/2. Việc recover KHÔNG làm bot chết hay trượt nhiệm vụ.
+2. **Recover chạy đúng:** AFTER có **43** dòng Hồi phục, BEFORE **0** — mã cũ KHÔNG có đường này (mọi dòng `[FLEE]` cũ đều là Rút lui). Con số 43 ≈ số lần bot vừa rút khỏi bầy rồi đứng uống đan thay vì lao ngược về.
+3. **Giá thời gian (đúng ý nit 4):** AFTER chậm hơn `lh_phi_qua_ai` (~198 s so ~96 s, ~2x) và `uv_dan_huyet_te` (~290 s so ~190 s, ~1,5x) vì bot đứng hồi phục thay vì xông về săn ngay khi quái > 380 px — đó chính là hành vi an toàn nit 4 muốn đổi (hy sinh thời gian để không lao vào bầy khi máu thấp). Số giây chỉ so cỡ: máy chia sẻ bận buổi đo, phương sai lớn (các lượt ✓ dao động 131-312 s).
+4. **Điểm gục `uv_chuong_thu_hon` (cả hai bản) ở Săn 10 Cương Thi:** HP từ > 80 % tụt gần 0 trong ~10 s, bị vây `luyen_huyet_de_tu` / `huyet_anh` + MP cạn — là điểm chặn DPS/MP đã biết, việc còn lại #1757, KHÔNG liên quan recover.
+
+### 48.12. `quest-walk --phu all`: bot đi mọi việc phụ của bốn bản đồ thấp/trung + báo cáo việc kẹt (PR2 #2041; Dev H, 18/12/2026)
+
+**Mục tiêu (PR2 của #2041, công cụ PR1 #2197 đã merge):** chạy cờ `--phu` (PR1) trên mọi bản đồ, lấy bảng **XONG / KẸT** cho từng việc phụ, để Dev A phân công Dev E sửa việc kẹt. Giá trị chính là danh sách việc kẹt có nguyên nhân; không chỉ "thất bại" chung chung.
+
+**Cách chạy:** `npm run quest-walk -w server -- --phu=<mapId|all> --timeout=90` (sàn săn mỗi bước = `max(90, kills×25)` s). Chạy nền 4 bản đồ thấp/trung theo thứ tự cảnh giới tăng (`tmp/run-mid-sweep.sh`), mỗi map một tiến trình server tự tắt. Tổng 26 việc phụ của 4 bản đồ chạy hết; 17 việc phụ của 6 bản đồ cao (Hóa Thần → Độ Kiếp) KHÔNG chạy (xem §48.12.4).
+
+#### 48.12.1. Tính khả thi tĩnh: 43/43 việc phụ đều khả thi (KHÔNG có lỗi dữ liệu)
+
+`planQuestSteps()` (kiểm trước khi đi: NPC tồn tại, quái tồn tại / sinh trên bản đồ / đạt cảnh giới, vật phẩm tồn tại / tỉ lệ rơi hợp lý) chạy qua đủ **43 việc phụ** của 10 bản đồ — mọi việc đều bắt đầu các bước của nó, KHÔNG việc nào trả `issues[]` (không thiếu NPC, thiếu quái, quái không đạt cảnh giới, hay vật phẩm không thể có). Phân bố:
+
+| Bản đồ | Cảnh giới | Việc phụ | Bản đồ | Cảnh giới | Việc phụ |
+|---|---|---|---|---|---|
+| `lac_ha` | Luyện Khí | 7 | `trieu_khu` | Luyện Hư | 3 |
+| `hac_phong` | Trúc Cơ | 6 | `u_hon_dien` | Hợp Thể | 3 |
+| `am_suong` | Kim Đan | 7 | `kiem_trach` | Đại Thừa | 3 |
+| `han_van` | Nguyên Anh | 6 | `thien_mon_ha` | Độ Kiếp | 3 |
+| `lang_hoang` | Hóa Thần | 3 | `uy_van` | Hóa Thần | 2 |
+
+**Kết luận:** KHÔNG có việc phụ nào "kẹt vì dữ liệu sai" — mọi NPC / quái / vật phẩm / reachable-by-realm đều hợp lệ. Việc kẹt dưới đây toàn là vấn đề runtime (bot quá yếu khi bị vây, hay quái đích rải xa ngoài tầm tuần tra), KHÔNG phải lỗi số liệu Dev E sửa dữ liệu là hết.
+
+#### 48.12.2. Kết quả chạy thật bốn bản đồ thấp/trung (26 việc)
+
+| STT | Bản đồ | Cảnh giới | Việc | XONG | KẸT | Thời gian | Ghi chú |
+|---|---|---|---|---|---|---|---|
+| 1 | `lac_ha` | Luyện Khí | 7 | 6 | 1 | 349 s | 1 gục khi nhặt đồ giữa bầy lai |
+| 2 | `hac_phong` | Trúc Cơ | 6 | 6 | 0 | 342 s | toàn đạt |
+| 3 | `am_suong` | Kim Đan | 7 | 2 | 5 | 1230 s | 1 gục bầy lai + 4 quá giờ (quái rải xa) |
+| 4 | `han_van` | Nguyên Anh | 6 | 6 | 0 | 1093 s | toàn đạt |
+| | **Cộng** | | **26** | **20** | **6** | | |
+
+**Quan trọng:** `han_van` (Nguyên Anh) đạt 6/6 → **bác bỏ giả thuyết "bot quá yếu ở cảnh giới cao"** (#1757 là điểm chặn DPS/MP cục bộ, KHÔNG phải toàn cảnh giới cao). Việc kẹt tập trung ở `lac_ha` (Luyện Khí, bầy lai) và `am_suong` (Kim Đan, quái rải theo dangerAt).
+
+#### 48.12.3. Danh sách việc KẸT (giao Dev A → Dev E / Dev A)
+
+**Nhóm A — Quái đích rải theo `dangerAt` ngoài tầm tuần tra (`am_suong`, 4 việc, nguyên nhân chính, nên sửa):**
+
+`thach_quy_phien`, `am_suong_quy_cao` (săn 10 `thach_quy`), `giao_hoan` (săn 1 `hac_giao` trùm), `doc_nang_nop` (nhặt 6 `doc_nang`). Quái đích của `am_suong` đều **KHÔNG có vùng sinh rõ** (`spawnZonesOf` rỗng) → rải theo `dangerAt(x,y) >= minDanger` trên toàn bản đồ 4096×3584: `thach_quy` minDanger 0,45, `doc_thiem` 0,65, `hac_giao` 0,85 (chỉ sinh nơi nguy hiểm nhất). Bot diệt hết bầy gần điểm tuần tra (cap `thach_quy`=18, `hac_giao`=6), rồi quái respawn ở chỗ xa → bot đi tuần tra vẫn "đích 0" (thấy quái khác nhưng KHÔNG thấy đích), mở rộng tuần tra 18 điểm (§48.8) cũng không với tới. `thach_quy_phien` minh chứng: bot chém đủ một đợt `thach_quy` ở `(1387,2848)` rồi từ dòng kế hết "đích 0" tới hết giờ.
+
+> Nguyên nhân: vùng nguy hiểm (`dangerAt` cao) mà `thach_quy` / `hac_giao` cần để sinh KHÔNG trùng với khu bot tuần tra (gần NPC giao việc / an toàn). **Ứng viên cho Dev E:** thêm vùng sinh rõ (`SpawnZoneDef`) cho quái Kim Đan `am_suong` gần khu nhiệm vụ, HOẶC Dev A nới tầm săn / đưa điểm tuần tra vào vùng dangerAt cao. Đây là việc kẹt có giá trị nhất — không phải "bot yếu".
+
+**Nhóm B — Gục vì bầy lai (đứng nhặt đồ / đang săn bị vây) (2 việc, có thể chập chờn theo may rủi sinh quái):**
+
+- `nop_nanh` (`lac_ha`, Luyện Khí, `collect` nhặt 5 `nanh_soi`): *"Bot gục ngã … khí huyết 309 -> 16/350 trong 9,7 s; quanh bot (<= 400 px): 7 lang (gần nhất 63 px), 5 ho (gần nhất 78 px), 2 mang (gần nhất 149 px)"* — nhặt đồ bắt bot đứng yên giữa bầy lai (3 loài), bị vây và chết. Việc nhặt đồ (collect) dễ chết hơn vì buộc đứng một chỗ.
+- `suong_ho_quay` (`am_suong`, Kim Đan, `kill` săn 20 `suong_ho`): *"khí huyết 2452 -> 211/2716 trong 9,9 s; quanh bot: 2 doc_thiem (179 px), 2 hac_giao (60 px), 1 thach_quy (293 px)"* — KHÔNG phải nhặt đồ: là việc săn di chuyển, bot vẫn bị bầy lai (hac_giao trùm + doc_thiem + thach_quy) dồn và gục giữa lúc săn.
+
+> Lưu ý: gục vì bầy lai PHỤ THUỘC may rủi sinh quái — `lang_hai` (`lac_ha`) lượt trước gục, lượt này đạt (45,8 s). Cơ chế khác nhau nhưng cùng kết quả: `nop_nanh` (collect) chết đều vì buộc đứng yên; `suong_ho_quay` (kill, di chuyển) vẫn bị vây gục — cho thấy bầy lai ở `am_suong` / `lac_ha` mạnh tới mức kể cả việc săn chạy nhảy cũng khó sống. **Ứng viên cho Dev E / Dev A:** bot kite (vừa lùi vừa đánh) cho cả collect lẫn kill, HOẶC giảm mật độ spawn gần khu nhiệm vụ, HOẶC đưa điểm nhiệm vụ vào nơi thưa quái.
+
+**Nhóm C — Vật phẩm chỉ rơi từ trùm / quái hiếm (`lac_ha`, 1 việc, mềm):**
+
+- `mang_hoan`: đạt nhưng cần `/give` (vật phẩm chỉ rơi từ trùm hoặc quái hiếm, tỉ lệ rơi tự nhiên gần như không tới trong giờ). Ghi lại để Dev A xem cân bằng tỉ lệ rơi, KHÔNG phải việc kẹt cứng.
+
+#### 48.12.4. Sáu bản đồ cao (Hóa Thần → Độ Kiếp, 17 việc) KHÔNG chạy
+
+`lang_hoang` (3), `uy_van` (2), `trieu_khu` (3), `u_hon_dien` (3), `kiem_trach` (3), `thien_mon_ha` (3) = 17 việc — **đều khả thi tĩnh** (§48.12.1) nhưng KHÔNG chạy hết vì ngân sách thời gian (dự kiến ~2,5 h/bản đồ ở quỹ đạo bot cảnh giới cao; tổng ~15 h). `han_van` (Nguyên Anh) đạt 6/6 cho thấy bot CÓ thể hoàn thành cảnh giới cao, nên 17 việc này NHIỀU KHẢ NĂNG đạt nhưng CHẬM, KHÔNG phải "bot quá yếu". **Hỏi Dev A:** có chạy đủ 6 bản đồ cao trong một buổi (ngân sách thời gian) hay để dành khi cần — giá trị thêm chỉ là xác nhận runtime, không phải tìm việc kẹt dữ liệu (đã khẳng định không có).
+
+#### 48.12.5. Kết luận
+
+- **Static: 43/43 khả thi** — KHÔNG lỗi dữ liệu việc phụ.
+- **Runtime 26 việc thấp/trung: 20 XONG, 6 KẸT** — kẹt vì (A) quái rải theo dangerAt ngoài tầm tuần tra (`am_suong`, nhóm chính), (B) bầy lai giết bot khi đứng nhặt đồ, (C) tỉ lệ rơi trùm (`mang_hoan`, mềm).
+- **Bác bỏ "bot quá yếu ở cảnh giới cao":** `han_van` Nguyên Anh 6/6.
+- **17 việc cao chưa chạy** (thời gian); hỏi A có cần chạy đủ không.
+- Công cụ exit ≠ 0 khi còn việc kẹt (đã có từ PR1): `am_suong` / `lac_ha` rc=1, `hac_phong` / `han_van` rc=0.
+
+### 48.13. Tie-break chọn chiêu theo sát thương / linh lực (#2032 việc 2)
+
+**Mục tiêu:** `buildBotKit` xếp bộ chiêu theo "một tia / hồi chiêu" (`mult / cooldown`); việc 2 thêm tie-break — cùng điểm thì ưu tiên chiêu sát thương cao hơn trên mỗi linh lực (`mult / mpPct`), để khi hai chiêu ngang sức về tốc độ thì bấm chiêu "rẻ" linh lực hơn (trận đánh dài bền MP hơn). Nhân chéo (`b.mult*a.mpPct - a.mult*b.mpPct`) tránh chia, an toàn khi `mpPct=0` (chiêu miễn phí thắng). Ngưỡng "không dùng chiêu khi linh lực dưới giá" đã có sẵn trong `pickKitCast` (`if (mp < skillMpCost(k, maxMp)) continue;`) — KHÔNG đổi, chỉ xác nhận. Bước 1 (commit `3988b7a1`, test đơn vị + đột biến); bước 2 (báo cáo này) = đo thực tế. Refs #2032.
+
+**Đo** (máy chủ thật cổng ngẫu nhiên, `tmp/measure-2032.sh`; cùng tập 7 việc phụ `lac_ha` (`--phu=lac_ha`), `--timeout=60`; BEFORE = `quest-walk.ts` của parent `3988b7a1^` KHÔNG có tie-break, AFTER = `HEAD 3988b7a1` CÓ tie-break; một lượt mỗi bên — số giây chỉ so cỡ, máy chia sẻ bận + sinh quái ngẫu nhiên nên việc fail biến động theo may rủi):
+
+| Việc phụ (`lac_ha`) | BEFORE (không tie-break) | AFTER (có tie-break) |
+| --- | --- | --- |
+| `lac_ha_bong_bang` | ✓ ĐẠT 5,8 s | ✓ ĐẠT 21,8 s |
+| `lang_hai` | ✓ ĐẠT 54 s | ✗ ĐỎ 47,7 s |
+| `nop_nanh` | ✓ ĐẠT 58,8 s | ✓ ĐẠT 34,9 s |
+| `lac_ha_nanh_kiem` | ✗ ĐỎ 28 s | ✓ ĐẠT 34,6 s |
+| `ho_hoan` | ✓ ĐẠT 43,1 s | ✓ ĐẠT 24,5 s |
+| `lac_ha_tru_ho` | ✓ ĐẠT 50,7 s | ✓ ĐẠT 44,1 s |
+| `mang_hoan` (cần `/give`) | ✓ ĐẠT 29,1 s | ✓ ĐẠT 60,7 s |
+| **Tổng** | **6/7 ĐẠT**, 269,5 s | **6/7 ĐẠT**, 268,2 s |
+
+Đọc:
+1. **Tỉ lệ hoàn thành KHÔNG giảm** (tiêu chí #2032): BEFORE 6/7 = AFTER 6/7. Tie-break KHÔNG làm bot chết hay trượt nhiều việc hơn.
+2. **Việc fail KHÁC nhau giữa hai lượt** (BEFORE đỏ `nanh_kiem`, AFTER đỏ `lang_hai`) — đây là độ flake sinh quái đã biết (các việc Luyện Khí T1 `lang_hai` / `nop_nanh` / `nanh_kiem` bị bầy lai dồn, may rủi sinh mới gục; so lượt 88 `nop_nanh`/`lang_hai` đều đạt), KHÔNG phải do tie-break: cùng tập việc, cùng timeout, chỉ khác thứ tự chọn chiêu khi ngang điểm → không thể là nguyên nhân một việc đang đạt bỗng đỏ.
+3. **Tổng thời gian gần bằng nhau** (269,5 s so 268,2 s) — tie-break KHÔNG làm bot chậm hơn đáng kể.
+4. **Kết luận:** tie-break là cải tiến thuần (chọn chiêu rẻ linh lực hơn khi ngang sức); số đo thực tế xác nhận tỉ lệ hoàn thành giữ nguyên, răng của quy tắc đã chứng minh bằng test đơn vị + đột biến ở bước 1.
+

@@ -117,6 +117,19 @@
 | Hương Hỏa Trạm | Huong Hoa Tram, huong hoa tram | Trạm của Ma Xà Hoang. |
 | Vọng Xà Quan | Vong Xa Quan, vong xa quan | Cổng phụ ở rìa tây Âm Sương Trạch, lối vào Ma Xà Hoang; KHÔNG lẫn 'Vọng Quan' (chương 8). |
 | Hồi Hoang Quan | Hoi Hoang Quan, hoi hoang quan | Cổng về Âm Sương Trạch của Ma Xà Hoang. |
+| U Hùng Lĩnh | U Hung Linh, u hung linh | Bản đồ yêu tộc Hùng (Nguyên Anh), nhánh phụ của Hàn Vân Lĩnh. |
+| Thệ Ấn Trạm | The An Tram, the an tram | Trạm của U Hùng Lĩnh. |
+| Vọng Hùng Quan | Vong Hung Quan, vong hung quan | Cổng phụ ở rìa tây Hàn Vân Lĩnh, lối vào U Hùng Lĩnh; KHÔNG lẫn 'Vọng Quan' (chương 8). |
+| Hồi Lĩnh Quan | Hoi Linh Quan, hoi linh quan | Cổng về Hàn Vân Lĩnh của U Hùng Lĩnh. |
+| Liệt Hổ Hoang | Liet Ho Hoang, liet ho hoang | Bản đồ yêu tộc Hổ (Hóa Thần), nhánh phụ của Lang Hoang. |
+| Tranh Cường Trạm | Tranh Cuong Tram, tranh cuong tram | Trạm của Liệt Hổ Hoang. |
+| Vọng Liệt Quan | Vong Liet Quan, vong liet quan | Cổng phụ ở rìa đông Lang Hoang, lối vào Liệt Hổ Hoang; KHÔNG lẫn 'Vọng Hồ Quan' (Hồ Lâm Hải: khác dấu, nên cổng Hổ đặt tên 'Liệt') hay 'Vọng Quan' (chương 8). |
+| Hồi Đao Quan | Hoi Dao Quan, hoi dao quan | Cổng về Lang Hoang của Liệt Hổ Hoang. |
+| Linh Viên Sơn | Linh Vien Son, linh vien son | Bản đồ yêu tộc Viên (Hóa Thần - Luyện Hư), nhánh phụ của Uy Vân Kinh. |
+| Thính Kinh Trạm | Thinh Kinh Tram, thinh kinh tram | Trạm của Linh Viên Sơn. |
+| Vọng Viên Quan | Vong Vien Quan, vong vien quan | Cổng phụ ở rìa đông Uy Vân Kinh, lối vào Linh Viên Sơn; KHÔNG lẫn 'Vọng Quan' (chương 8). |
+| Hồi Vân Quan | Hoi Van Quan, hoi van quan | Cổng về Uy Vân Kinh của Linh Viên Sơn. |
+| Vô Nhai Uyên | Vo Nhai Uyen, vo nhai uyen | Ngọn tháp bốn mươi tầng dưới vực sâu (issue #2055); thủ môn Diêu Không ở Lạc Hà Trấn mở cổng. |
 
 ---
 
@@ -191,6 +204,7 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | Huyết Sát Tông | Huyet Sat Tong, huyet sat tong | Tông phái dựng huyết trận giữ Uy Vân Kinh (nguồn, chương 6): tên tông trong truyện, KHÔNG phải tông môn của người chơi. |
 | Vạn Tướng Hồ Vương | Van Tuong Ho Vuong, van tuong ho vuong | Trùm chương của Hồ Lâm Hải, Kim Đan, đội 3-4 người (lát Hồ-A2, #2038). |
 | Ngọc Diện Hồ Cơ | Ngoc Dien Ho Co, ngoc dien ho co | Trùm nhỏ của Hồ Lâm Hải, Kim Đan (lát Hồ-A2, #2038). |
+| Diêu Không | Dieu Khong, dieu khong | Thủ môn Vô Nhai Uyên, NPC mở cổng tháp 40 tầng ở Lạc Hà Trấn (issue #2055). |
 
 ---
 

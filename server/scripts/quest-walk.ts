@@ -1,9 +1,12 @@
 // Công cụ bot kiểm tra tính khả thi MỌI nhiệm vụ trên máy chủ Colyseus thật (Issue #757).
-// Chạy trên cổng ngẫu nhiên độc lập (freePort()), tuyệt đối KHÔNG đụng cổng 2567 (prod) hay các cổng dev.
+// Chạy trên cổng ngẫu nhiên độc lập (listenWithRetry), tuyệt đối KHÔNG đụng cổng 2567 (prod) hay các cổng dev.
 // Cách dùng:
 //   npm run quest-walk -w server
 //   npm run quest-walk -w server -- --quest=nhap_the
 //   npm run quest-walk -w server -- --map=lac_ha
+//   npm run quest-walk -w server -- --chain
+//   npm run quest-walk -w server -- --phu=lac_ha      // đi mọi việc phụ có giver ở bản đồ đó
+//   npm run quest-walk -w server -- --phu=all         // đi việc phụ của MỌI bản đồ
 //   npm run quest-walk -w server -- --give-all
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
@@ -33,11 +36,13 @@ import {
   PLAYER_RADIUS,
   NPC_BY_ID,
   PROTOCOL_VERSION,
+  MAIN_QUEST_START,
   QUESTS,
   QUEST_BY_ID,
   QUEST_PREV,
   REALMS,
   SKILL_MSG,
+  TRAVEL_COMBAT_LOCK_MS,
   emptyEquipment,
   getMap,
   roomNameOf,
@@ -57,9 +62,10 @@ import {
   type SkillSlot,
 } from "@tien-gioi/shared";
 import { defineRooms } from "../src/rooms/WorldRoom";
-import { freePort } from "../src/test-port";
+import { listenWithRetry } from "../src/test-port";
 import { gridOf, planPath, type Grid } from "../src/balance/search-check";
 import { safeSpot } from "../src/systems/movement";
+import { PORTAL_SLACK } from "../src/systems/travel";
 import { hashSecret, savePlayer } from "../src/store";
 import { assertNotProd } from "./assert-not-prod";
 
@@ -124,7 +130,14 @@ export function buildBotKit(
     )
     // Điểm = hệ số công MỘT tia / hồi chiêu: ở tầm bot bấm (>= 100 px) quạt nhiều tia chỉ trúng 1 tia lên một quái (B đo `shapeHits`, #1991)
     .map((d) => ({ d, score: d.mult / Math.max(1, skillCooldownMs(d, BOT_SKILL_LEVEL)) }))
-    .sort((a, b) => b.score - a.score || (a.d.id < b.d.id ? -1 : 1));
+    // Tie-break (#2032 việc 2): cùng điểm thì ưu tiên sát thương trên mỗi linh lực (mult/mpPct). Nhân chéo (b.mult*a.mpPct - a.mult*b.mpPct)
+    // tránh chia, an toàn khi mpPct=0, giữ đúng thứ tự giảm dần của mult/mpPct. Cuối cùng mới tới khoá id để xác định.
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.d.mult * a.d.mpPct - a.d.mult * b.d.mpPct ||
+        (a.d.id < b.d.id ? -1 : 1),
+    );
   const learned: Record<string, number> = {};
   const slots: string[] = ["", "", "", ""];
   const plan: BotKitSlot[] = [];
@@ -254,12 +267,36 @@ export const FLEE_CLEAR_RADIUS = 380;
 /** Dò vật cản trước mặt (px) khi chọn hướng chạy. */
 const FLEE_PROBE_PX = 56;
 
-/** Đếm bộ đếm của dòng nối rút lui vào vòng săn (như `botKitStats`): lần vào chế độ rút và số khung đã chạy. */
-export const botFleeStats = { entered: 0, frames: 0, castsWhileFleeing: 0 };
+/** Đếm bộ đếm của dòng nối rút lui vào vòng săn (như `botKitStats`): lần vào chế độ rút, số khung chạy flee, số lần bấm chiêu khi đang rút/hồi phục (phải luôn 0), và số khung đứng hồi phục (#2032 việc 1). */
+export const botFleeStats = { entered: 0, frames: 0, castsWhileFleeing: 0, recoverFrames: 0 };
 
 /** Quái có đáng để bỏ chạy không: chỉ loài biết gây hấn (`aggro > 0`); quái hiền (thỏ...) hoặc loài lạ thì không. */
 export function isFleeThreat(kind: string): boolean {
   return (MONSTER_BY_ID[kind]?.aggro ?? 0) > 0;
+}
+
+/**
+ * Bao lâu (ms) chờ trước khi gửi lại `travel` sau khi bị server từ chối (toast), tùy lý do — để bot KHÔNG bỏ cuộc
+ * sau 8 s mà chờ ĐÚNG thời gian cần thiết (#2031, flake dòng 1522):
+ * - "Đang giao chiến": server khóa qua cổng `TRAVEL_COMBAT_LOCK_MS` kể từ lần bị đánh cuối (`planTravel`, systems/travel.ts);
+ *   chờ hết khóa (+ margin trừ trễ tick dưới tải) rồi gửi lại.
+ * - "Phải đứng gần cổng": server tick chậm dưới tải có thể chưa hội tụ vị trí khi gửi → chờ ngắn rồi gửi lại.
+ * - Lý do khác / không có toast: 0 (KHÔNG retry — đừng vòng lặp vô ích).
+ */
+export function travelRetryDelayMs(toast: string): number {
+  if (toast.includes("giao chiến")) return TRAVEL_COMBAT_LOCK_MS + 500;
+  if (toast.includes("Phải đứng gần cổng")) return 200;
+  return 0;
+}
+
+/**
+ * Có nên gọi lại `moveTo` kéo bot vào tầm cổng TRƯỚC khi gửi lại `travel`? Chỉ khi server từ chối vì "phải đứng
+ * gần cổng" VÀ bot THẬT sự còn xa cổng (vượt đúng ngưỡng server dùng: `portal.r + PORTAL_SLACK`, xem
+ * `planTravel` systems/travel.ts). Đã vào tầm rồi mà vẫn bị từ chối thì chỉ là tick chậm -> gửi lại là đủ, đừng
+ * gọi moveTo vô ích. Pure (không cần mock phòng) để test răng (#2031, job 155026123215).
+ */
+export function needReapproachPortal(toast: string, dist: number, portalR: number): boolean {
+  return toast.includes("Phải đứng gần cổng") && dist > portalR + PORTAL_SLACK;
 }
 
 /**
@@ -300,27 +337,37 @@ export function recentDamageRatio(
   return sum / maxHp;
 }
 
+/** Trạng thái của vòng rút lui (#2032 việc 1): chạy khỏi bầy (`flee`), đứng uống đan hồi máu (`recover`), hay trở lại săn (`hunt`). */
+export type FleeState = "flee" | "recover" | "hunt";
+
 /**
- * Có nên đang rút lui không. Có độ trễ (`prev`): đã rút thì chỉ dừng khi máu về `FLEE_HP_EXIT` VÀ cửa sổ sát thương đã nguội (`lossRatio` < `FLEE_LOSS_ENTER`), hoặc quái xa quá `FLEE_CLEAR_RADIUS`,
- * để bot không nhấp nháy giữa đánh và chạy ở mốc máu. `nearestDist` = quái gần nhất (Infinity nếu không có), `swarmCount` = số quái trong
- * `FLEE_SWARM_RADIUS`, `lossRatio` = `recentDamageRatio` (mặc định 0: chưa dùng). THUẦN.
+ * Quyết định rút lui / hồi phục / săn (#2032 việc 1): thay `decideFlee` boolean để bot KHÔNG quay lại săn khi quái đã xa mà máu vẫn thấp (nit 4 của B ở #1992).
+ * - `flee`: quái còn gần (`<= FLEE_CLEAR_RADIUS`) mà máu chưa về (`< FLEE_HP_EXIT`) hoặc cửa sổ sát thương còn nóng: tiếp tục chạy khỏi bầy.
+ * - `recover`: quái đã xa (`> FLEE_CLEAR_RADIUS`) mà máu vẫn dưới `FLEE_HP_EXIT`: đứng yên uống đan, KHÔNG săn — đây là chỗ `decideFlee` cũ sai (thoát rút về săn với máu thấp).
+ * - `hunt`: máu đã về (`>= FLEE_HP_EXIT`) và không còn mối đe doạ gần: trở lại đánh.
+ * Có độ trễ qua `prevState`: mốc VÀO dùng `FLEE_HP_ENTER` (0,5) / bầy (0,7), mốc RA dùng `FLEE_HP_EXIT` (0,8) nên không nhấp nháy ở một mốc máu.
+ * `nearestDist` = quái gần nhất (Infinity nếu không có), `swarmCount` = số quái trong `FLEE_SWARM_RADIUS`, `lossRatio` = `recentDamageRatio` (mặc định 0). THUẦN.
  */
-export function decideFlee(
-  prev: boolean,
+export function decideFleeState(
+  prevState: FleeState,
   hpRatio: number,
   nearestDist: number,
   swarmCount: number,
   lossRatio = 0,
-): boolean {
-  // Đã rút: giữ rút tới khi máu về FLEE_HP_EXIT HOẶC cửa sổ sát thương nguội (< FLEE_LOSS_ENTER); nếu chỉ xét máu thì vào bằng đường tốc độ mất máu ở
-  // máu cao (>= 80 %) sẽ thoát ngay tick sau rồi vào lại: nhấp nháy một khung chạy / một khung đánh (B đo: 107 / 117 lần "rút" là như vậy)
-  if (prev)
-    return (
-      (hpRatio < FLEE_HP_EXIT || lossRatio >= FLEE_LOSS_ENTER) && nearestDist <= FLEE_CLEAR_RADIUS
-    );
-  if (hpRatio < FLEE_HP_ENTER && nearestDist <= FLEE_TRIGGER_RADIUS) return true;
-  if (lossRatio >= FLEE_LOSS_ENTER && nearestDist <= FLEE_TRIGGER_RADIUS) return true;
-  return swarmCount >= FLEE_SWARM && hpRatio < FLEE_HP_SWARM;
+): FleeState {
+  const threatNear = nearestDist <= FLEE_TRIGGER_RADIUS;
+  const monsterNear = nearestDist <= FLEE_CLEAR_RADIUS;
+  const hpNotRecovered = hpRatio < FLEE_HP_EXIT || lossRatio >= FLEE_LOSS_ENTER;
+  if (prevState === "hunt") {
+    // Chưa rút: vào rút theo mốc VÀO (máu thấp + quái gần, hoặc đòn dồn nhanh, hoặc bị vây nhiều khi máu dưới mốc bầy).
+    if (hpRatio < FLEE_HP_ENTER && threatNear) return "flee";
+    if (lossRatio >= FLEE_LOSS_ENTER && threatNear) return "flee";
+    return swarmCount >= FLEE_SWARM && hpRatio < FLEE_HP_SWARM ? "flee" : "hunt";
+  }
+  // Đang rút HOẶC đang hồi phục: dùng mốc RA (FLEE_HP_EXIT) để khỏi nhấp nháy ở một mốc máu (B đo: 107 / 117 lần "rút" nhấp nháy cũ).
+  if (monsterNear && hpNotRecovered) return "flee"; // quái vẫn gần + máu chưa về: tiếp tục chạy
+  // Quái đã xa: máu vẫn thấp thì đứng hồi phục (uống đan), đã về thì trở lại săn.
+  return hpRatio < FLEE_HP_EXIT ? "recover" : "hunt";
 }
 
 /**
@@ -716,10 +763,98 @@ export function planQuestSteps(q: QuestDef): PlannedQuest {
   };
 }
 
+/**
+ * Bản đồ của NPC giao một nhiệm vụ (Issue #2041): `NPC_BY_ID[q.giver]?.mapId`, quy về `DEFAULT_MAP_ID` khi NPC KHÔNG khai `mapId`
+ * (NPC ở bản đồ mặc định — 17/84 nhiệm vụ ở Lạc Hà). DÙNG CHUNG cho nhánh `--map` và `listSideQuestsForMap` để hai nhánh KHÔNG lệch:
+ * trước đây `listSideQuestsForMap` thiếu `?? DEFAULT_MAP_ID` nên bỏ sót TOÀN BỘ việc phụ của bản đồ mặc định (chạy `--phu=lac_ha` ra 0).
+ */
+export function questGiverMapId(q: QuestDef): string {
+  return NPC_BY_ID[q.giver]?.mapId ?? DEFAULT_MAP_ID;
+}
+
+/**
+ * Liệt kê VIỆC PHỤ của một bản đồ (Issue #2041): mọi `QuestDef` có NPC giao (`giver`) ở bản đồ `mapId` mà KHÔNG thuộc chuỗi chính
+ * (không tới được từ `MAIN_QUEST_START` theo `next`). Dùng cho cờ `--phu <mapId>`: bot chơi thử mọi việc phụ của một bản đồ ngay khi
+ * nội dung mới (E / D) đẩy PR, rồi báo việc nào XONG / KẸT.
+ *
+ * Xếp thứ tự: (1) cảnh giới rồi bậc tăng dần (`minRealm`), việc dễ trước; (2) tôn trọng `QUEST_PREV` — nhiệm vụ trước phải đứng trước
+ * nhiệm vụ phụ thuộc (sắp xếp topo Kahn, mỗi bước chọn trong số các nút đủ điều kiện nút có khoá nhỏ nhất nên vẫn ưu tiên việc dễ);
+ * (3) `id` để xác định. `src` cho phép tiêm dữ liệu giả vào để test thuần.
+ */
+export function listSideQuestsForMap(
+  mapId: string,
+  src: {
+    quests?: readonly QuestDef[];
+    start?: string;
+    questById?: Record<string, QuestDef>;
+    giverMapId?: (q: QuestDef) => string | undefined;
+    prevOf?: (id: string) => string | undefined;
+  } = {},
+): QuestDef[] {
+  const quests = src.quests ?? QUESTS;
+  const start = src.start ?? MAIN_QUEST_START;
+  const questById = src.questById ?? QUEST_BY_ID;
+  const giverMapId = src.giverMapId ?? questGiverMapId;
+  const prevOf = src.prevOf ?? ((id) => QUEST_PREV[id]);
+
+  // 1. Tập id của chuỗi chính: đi từ `start` theo `next` (giống logic `--chain`).
+  const mainChain = new Set<string>();
+  let cur: string | undefined = start;
+  while (cur && !mainChain.has(cur)) {
+    mainChain.add(cur);
+    cur = questById[cur]?.next;
+  }
+
+  // 2. Việc phụ = có giver ở bản đồ, KHÔNG thuộc chuỗi chính, KHÔNG phải chính mốc đầu.
+  const side = quests.filter(
+    (q) => q.id !== start && !mainChain.has(q.id) && giverMapId(q) === mapId,
+  );
+
+  // 3. Xếp topo theo QUEST_PREV (chỉ tính cạnh prev->quest khi prev cũng là việc phụ trong tập), ưu tiên khoá (cảnh giới, bậc, id).
+  // Khoá cảnh giới là số (realm*10+tier) để so sánh đúng kể cả cảnh giới ≥ 10 trong tương lai.
+  const realmKey = (q: QuestDef): number => (q.minRealm?.realm ?? 0) * 10 + (q.minRealm?.tier ?? 0);
+  const byKeyThenId = (a: QuestDef, b: QuestDef): number =>
+    realmKey(a) - realmKey(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const sideIds = new Set(side.map((q) => q.id));
+  const indeg = new Map<string, number>(side.map((q) => [q.id, 0]));
+  const adj = new Map<string, string[]>();
+  for (const q of side) {
+    const prev = prevOf(q.id);
+    if (prev && sideIds.has(prev)) {
+      indeg.set(q.id, (indeg.get(q.id) ?? 0) + 1);
+      const list = adj.get(prev) ?? [];
+      list.push(q.id);
+      adj.set(prev, list);
+    }
+  }
+  const result: QuestDef[] = [];
+  const placed = new Set<string>();
+  while (result.length < side.length) {
+    // Nút đủ điều kiện (indeg = 0, chưa đặt), chọn khoá nhỏ nhất.
+    const ready = [...side]
+      .filter((q) => !placed.has(q.id) && (indeg.get(q.id) ?? 0) === 0)
+      .sort(byKeyThenId);
+    if (ready.length === 0) {
+      // Chu trình (không nên xảy ra với dữ liệu thật): ghép phần còn lại theo khoá, không ném.
+      for (const q of [...side].filter((q) => !placed.has(q.id)).sort(byKeyThenId)) {
+        result.push(q);
+      }
+      break;
+    }
+    const chosen = ready[0]!;
+    result.push(chosen);
+    placed.add(chosen.id);
+    for (const cid of adj.get(chosen.id) ?? []) indeg.set(cid, (indeg.get(cid) ?? 1) - 1);
+  }
+  return result;
+}
+
 export interface QuestWalkOptions {
   questId?: string;
   mapId?: string;
   chain?: boolean;
+  /** Đi mọi VIỆC PHỤ (không thuộc chuỗi chính) của một bản đồ: `<mapId>` hoặc `all` (mọi bản đồ). Mục 83. */
+  phu?: string;
   giveAll?: boolean;
   timeoutSec?: number;
   silent?: boolean;
@@ -748,7 +883,7 @@ export interface QuestWalkResult {
 export function findPortalTo(
   currentMapId: string,
   destMapId: string,
-): { id: string; x: number; y: number } | null {
+): { id: string; x: number; y: number; r: number } | null {
   const curIdx = MAP_ORDER.indexOf(currentMapId as any);
   const dstIdx = MAP_ORDER.indexOf(destMapId as any);
   if (curIdx < 0 || dstIdx < 0 || curIdx === dstIdx) return null;
@@ -760,7 +895,7 @@ export function findPortalTo(
   if (!map) return null;
 
   const portal = map.portals.find((p) => p.toMap === nextMapId);
-  return portal ? { id: portal.id, x: portal.x, y: portal.y } : null;
+  return portal ? { id: portal.id, x: portal.x, y: portal.y, r: portal.r } : null;
 }
 
 /** Tìm các ô đi được lân cận điểm px, py để tránh kẹt khi điểm đích rơi vào mép vật cản */
@@ -1499,7 +1634,34 @@ export async function walkSingleQuest(
         }
         currentStepDesc = `Chuyển bản đồ từ '${currentMapId}' sang '${targetMap}' qua portal '${portal.id}'`;
         log(`Di chuyển tới portal '${portal.id}' (${portal.x}, ${portal.y})...`);
-        await moveTo(room!, portal.x, portal.y, 48, currentMapId, undefined, undefined, checkAbort);
+
+        // moveTo TRẢ VỀ boolean: false khi hết timeout (dưới tải CI, planSafePath đi vòng né quái hoặc tick
+        // chậm khiến bot chưa tới, ~22 s từ trấn Lạc Hà lên lac_ha_bac 1424 px). Ca cũ BỎ QUA giá trị trả về
+        // -> gửi travel ngay dù bot còn xa cổng và đã ngừng di chuyển -> "Phải đứng gần cổng" rồi retry đứng
+        // yên vô ích rồi throw (flake #2031 job 155026123215). LẶP moveTo miễn bot CHƯA vào tầm cổng và còn
+        // ngân sách (checkAbort ném khi abort / rớt mạng). moveTo dừng ở dist<=48 < portal.r+PORTAL_SLACK
+        // (portal.r=64, PORTAL_SLACK=24 -> server chấp nhận dist<=88) nên đạt là đảm bảo server nhận.
+        const atPortalDist = 48;
+        let atPortal = false;
+        const approachDeadline = Date.now() + 90000; // ngân sách tổng tới cổng (mỗi moveTo ~22 s)
+        while (!atPortal && Date.now() < approachDeadline) {
+          checkAbort();
+          atPortal = await moveTo(
+            room!,
+            portal.x,
+            portal.y,
+            atPortalDist,
+            currentMapId,
+            undefined,
+            undefined,
+            checkAbort,
+          );
+        }
+        if (!atPortal) {
+          throw new Error(
+            `Không tới được portal '${portal.id}' trong ngân sách. Toast: ${lastToast}`,
+          );
+        }
 
         let nextMapReceived: string | null = null;
         isPlannedTravel = true;
@@ -1508,11 +1670,44 @@ export async function walkSingleQuest(
             if (t?.mapId) nextMapReceived = t.mapId;
           });
 
-          room!.send("travel", { portalId: portal.id });
+          // Bot ĐÃ ở cổng (moveTo đạt), nhưng dưới tải nặng server tick chậm có thể chưa hội tụ vị trí khi
+          // gửi travel -> bị từ chối "phải đứng gần cổng". HOẶC bot vừa bị đánh (giao chiến) -> server khóa
+          // qua cổng TRAVEL_COMBAT_LOCK_MS kể từ lần bị đánh cuối (systems/travel.ts). CHỜ ĐÚNG thời gian cần
+          // thiết (travelRetryDelayMs) rồi gửi lại, KHÔNG ngồi tới deadline — ca cũ chỉ xử lý "phải đứng gần
+          // cổng", bỏ qua "đang giao chiến" -> hết 8 s throw (flake #2031, dòng 1522). planTravel chỉ ghi
+          // travelAt khi đi qua THÀNH CÔNG, từ chối thì không -> không lo hồi chiêu.
+          const sendTravel = () => {
+            lastToast = "";
+            room!.send("travel", { portalId: portal.id });
+          };
+          sendTravel();
 
           const travelWait = Date.now();
-          while (!nextMapReceived && Date.now() - travelWait < 5000) {
+          while (!nextMapReceived && Date.now() - travelWait < 12000) {
             checkAbort();
+            const retryMs = travelRetryDelayMs(lastToast);
+            if (retryMs > 0 && Date.now() - travelWait > 250) {
+              // Nếu bị từ chối "phải đứng gần cổng" mà bot THẬT sự còn xa cổng (bot vừa chết hồi sinh về
+              // trấn, hoặc bị quái đẩy ra), gọi moveTo kéo vào tầm TRƯỚC khi gửi lại — chỉ sleep rồi gửi lại
+              // vô ích (job 155026123215). needReapproachPortal so dist với cùng ngưỡng server dùng.
+              const me = room!.state.players?.get(room!.sessionId);
+              const distToPortal = me ? Math.hypot(me.x - portal.x, me.y - portal.y) : Infinity;
+              if (needReapproachPortal(lastToast, distToPortal, portal.r)) {
+                await moveTo(
+                  room!,
+                  portal.x,
+                  portal.y,
+                  atPortalDist,
+                  currentMapId,
+                  undefined,
+                  undefined,
+                  checkAbort,
+                );
+                lastToast = "";
+              }
+              await new Promise((res) => setTimeout(res, retryMs));
+              sendTravel();
+            }
             await new Promise((res) => setTimeout(res, 60));
           }
 
@@ -1586,7 +1781,7 @@ export async function walkSingleQuest(
       let nextManaAt = 0;
       let nextAttackAt = 0;
       let nextSwordAt = 0;
-      let fleeing = false;
+      let fleeState: FleeState = "hunt";
       // Bấm một chiêu của bộ chiêu đúng bậc (xem `buildBotKit`): ô nào hết hồi chiêu, quái trong tầm, đủ linh lực
       const castKit = (
         site: keyof typeof botKitStats.sites,
@@ -1600,7 +1795,8 @@ export async function walkSingleQuest(
         if (!k) return;
         room!.send(SKILL_MSG.cast, { slot: k.slot, angle });
         botKitStats.casts++;
-        if (fleeing) botFleeStats.castsWhileFleeing++; // test canh `rút lui khi nguy`: đang rút thì KHÔNG được bấm chiêu
+        // test canh `rút lui khi nguy` + `hồi phục` (#2032 việc 1): đang RÚT (flee) HOẶC ĐỨNG HỒI PHỤC (recover) thì KHÔNG được bấm chiêu — chỉ `hunt` mới cho đánh
+        if (fleeState !== "hunt") botFleeStats.castsWhileFleeing++;
         botKitStats.sites[site]++;
         kitReadyAt.set(k.slot, t + k.cooldownMs + 100);
       };
@@ -1724,15 +1920,20 @@ export async function walkSingleQuest(
             if (f.dist <= FLEE_SWARM_RADIUS) swarm++;
           }
           const loss = recentDamageRatio(hitLog, Date.now(), me.maxHp);
-          const now = decideFlee(fleeing, me.hp / me.maxHp, nearest, swarm, loss);
-          if (now && !fleeing) {
+          const next = decideFleeState(fleeState, me.hp / me.maxHp, nearest, swarm, loss);
+          if (next === "flee" && fleeState !== "flee") {
             botFleeStats.entered++;
             log(
               `[FLEE] Rút lui: khí huyết ${Math.round(me.hp)}/${Math.round(me.maxHp)}, ${swarm} quái trong ${FLEE_SWARM_RADIUS} px, gần nhất ${Math.round(nearest)} px, nhận ${Math.round(loss * 100)} % khí huyết sát thương trong ${FLEE_LOSS_WINDOW_MS / 1000} s`,
             );
+          } else if (next === "recover" && fleeState !== "recover") {
+            log(
+              `[FLEE] Hồi phục: quái đã xa (${Math.round(nearest)} px) mà khí huyết vẫn ${Math.round((me.hp / me.maxHp) * 100)}% < ${Math.round(FLEE_HP_EXIT * 100)}%, đứng uống đan`,
+            );
           }
-          fleeing = now;
-          if (fleeing) {
+          const enteredRecover = next === "recover" && fleeState !== "recover";
+          fleeState = next;
+          if (next === "flee") {
             const ang = fleeAngle(me.x, me.y, threats, (px, py) =>
               mapObj.circleBlocked(px, py, PLAYER_RADIUS),
             );
@@ -1742,6 +1943,15 @@ export async function walkSingleQuest(
               await new Promise((res) => setTimeout(res, 50));
               continue;
             }
+          } else if (next === "recover") {
+            // Quái đã xa mà máu vẫn thấp: đứng yên uống đan hồi máu (khối đan ở trên vẫn chạy mỗi khung), KHÔNG săn, chờ máu về FLEE_HP_EXIT rồi quay lại — tránh quay lại bầy với máu thấp (nit 4 của B ở #1992).
+            if (enteredRecover) {
+              // Gửi input dừng ngay khi vào recover để máy chủ cắt hàng đợi input chạy cũ (movement.ts STOP_KEEP_INPUTS), tránh bot trôi thêm vài tick sau khi vừa chạy khỏi bầy — nhất quán với các chỗ dừng khác trong file.
+              room!.send("input", { seq: ++seq, dx: 0, dy: 0 });
+            }
+            botFleeStats.recoverFrames++;
+            await new Promise((res) => setTimeout(res, 50));
+            continue;
           }
         }
 
@@ -2143,6 +2353,12 @@ export async function walkSingleQuest(
 
     const meBefore = room.state.players?.get(room.sessionId);
     const lastExp = meBefore?.exp ?? 0;
+    // Chụp giá trị NGUYÊN THỦY (primitive copy) TRƯỚC khi trả nhiệm vụ: meBefore là tham chiếu Schema player,
+    // sẽ bị mutate tại chỗ khi exp/realm/tier thay đổi → so meAfter.x === meBefore.x SAU đó luôn đúng (cùng
+    // instance), làm mất tác dụng kiểm "đột phá cảnh giới reset exp". Ghi lại realm/tier gốc để (a) thoát
+    // vòng chờ exp khi đột phá làm p.exp quay về đúng lastExp, (b) so đúng với giá trị gốc.
+    const beforeRealm = meBefore?.realm;
+    const beforeTier = meBefore?.tier;
 
     room.send("talk", { npcId: q.giver });
     await new Promise((res) => setTimeout(res, 80));
@@ -2177,9 +2393,39 @@ export async function walkSingleQuest(
     }
 
     // 5. Xác thực phần thưởng
-    const meAfter = room.state.players?.get(room.sessionId);
-    const expGained = (meAfter?.exp ?? 0) - lastExp;
     const expectedExp = q.rewards.exp ?? 0;
+    // Thưởng exp đi đường BẤT ĐỒNG BỘ: nhiệm vụ được đánh dấu done trong sync state (quest state) TRƯỚC khi exp
+    // thực sự được credit vào player.exp. Dưới full-suite tải khe này rộng ra → đọc đồng bộ ngay sau checkDone()
+    // gặp exp cũ (expGained=0) → flake "kỳ vọng 25, thực tế nhận 0" (A báo, #2031). Chờ exp THAY ĐỔI (hoặc chạm
+    // trần expMax của đột phá) TRƯỚC khi đọc, rồi mới so bằng tuyệt đối — răng KHÔNG đổi: game KHÔNG credit exp
+    // thì waitFor hết giờ ĐỎ.
+    let meAfter: any;
+    if (expectedExp > 0) {
+      const expDeadline = Date.now() + 5000;
+      for (;;) {
+        const p = room.state.players?.get(room.sessionId);
+        if (
+          p &&
+          (p.exp !== lastExp ||
+            // Đột phá cảnh giới/tầng: exp có thể đã được credit rồi bị reset về đúng lastExp → đừng chờ
+            // exp-delta mà thoát ngay khi thấy realm/tier đổi (tránh kẹt vòng chờ tới deadline).
+            p.realm !== beforeRealm ||
+            p.tier !== beforeTier ||
+            (p.exp === p.expMax && lastExp + expectedExp >= p.expMax))
+        ) {
+          meAfter = p;
+          break;
+        }
+        checkAbort();
+        if (Date.now() > expDeadline) {
+          throw new Error(`Hết thời gian chờ exp thưởng nhiệm vụ '${q.id}' được credit`);
+        }
+        await new Promise((res) => setTimeout(res, 60));
+      }
+    } else {
+      meAfter = room.state.players?.get(room.sessionId);
+    }
+    const expGained = (meAfter?.exp ?? 0) - lastExp;
 
     // Nếu nhân vật chạm trần expMax chờ đột phá (isLastTier), exp sẽ bị kẹp ở expMax
     const isCappedAtMax =
@@ -2188,8 +2434,9 @@ export async function walkSingleQuest(
       lastExp + expectedExp >= meAfter.expMax;
 
     if (expectedExp > 0 && expGained !== expectedExp && expGained >= 0 && !isCappedAtMax) {
-      // Trường hợp đột phá cảnh giới làm reset exp thì bỏ qua kiểm tra chênh lệch đơn giản
-      if (meAfter?.realm === meBefore?.realm && meAfter?.tier === meBefore?.tier) {
+      // Trường hợp đột phá cảnh giới làm reset exp thì bỏ qua kiểm tra chênh lệch đơn giản. Dùng beforeRealm/
+      // beforeTier (giá trị gốc chụp trước khi credit) chứ KHÔNG phải meBefore (Schema instance bị mutate tại chỗ).
+      if (meAfter?.realm === beforeRealm && meAfter?.tier === beforeTier) {
         throw new Error(
           `Phần thưởng exp không khớp: kỳ vọng ${expectedExp}, thực tế nhận ${expGained}`,
         );
@@ -2254,6 +2501,47 @@ export async function walkSingleQuest(
   }
 }
 
+/**
+ * Chọn danh sách nhiệm vụ cần đi theo các cờ --quest/--map/--chain/--phu (thuần, KHÔNG cần máy chủ).
+ * Mặc định (không cờ) là toàn bộ QUESTS. --phu <mapId> đi việc phụ có giver ở bản đồ đó; --phu all là việc phụ của mọi bản đồ.
+ */
+export function questsForWalk(options: {
+  questId?: string;
+  mapId?: string;
+  chain?: boolean;
+  phu?: string;
+}): QuestDef[] {
+  if (options.questId) {
+    const found = QUEST_BY_ID[options.questId];
+    if (!found) throw new Error(`Không tìm thấy nhiệm vụ có ID '${options.questId}'.`);
+    return [found];
+  }
+  if (options.chain) {
+    // Chỉ chạy chuỗi chính từ MAIN_QUEST_START qua các mốc tiếp theo
+    const chainIds: string[] = [];
+    let cur = MAIN_QUEST_START;
+    chainIds.push(cur);
+    while (true) {
+      const next = QUESTS.find((q) => QUEST_PREV[q.id] === cur);
+      if (!next) break;
+      cur = next.id;
+      chainIds.push(cur);
+    }
+    return chainIds.map((id) => QUEST_BY_ID[id]!).filter(Boolean);
+  }
+  if (options.mapId) {
+    // Cùng luật với listSideQuestsForMap (qua questGiverMapId) để NPC ở bản đồ mặc định KHÔNG bị lệch.
+    return QUESTS.filter((q) => questGiverMapId(q) === options.mapId);
+  }
+  if (options.phu) {
+    // --phu <mapId>: chỉ việc phụ có giver ở bản đồ đó; --phu all: việc phụ của mọi bản đồ (xếp theo listSideQuestsForMap)
+    return options.phu === "all"
+      ? MAP_ORDER.flatMap((mId) => listSideQuestsForMap(mId))
+      : listSideQuestsForMap(options.phu);
+  }
+  return QUESTS;
+}
+
 /** Chạy bộ kiểm thử khả thi toàn bộ hoặc một phần QUESTS trên máy chủ Colyseus thật */
 export async function runQuestWalk(options: QuestWalkOptions = {}): Promise<{
   results: QuestWalkResult[];
@@ -2268,36 +2556,17 @@ export async function runQuestWalk(options: QuestWalkOptions = {}): Promise<{
 
   const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
   defineRooms(server);
-  const port = await freePort();
-  assertNotProd(port, "quest-walk");
-  await server.listen(port);
+  // `listenWithRetry` (không `freePort` rồi `listen` rời: hai tệp song song có thể giành cùng cổng giữa hai bước -> EADDRINUSE, #376); luật cổng 2567 kiểm TRƯỚC mỗi lần nghe
+  const port = await listenWithRetry({
+    listen: (p) => {
+      assertNotProd(p, "quest-walk");
+      return server.listen(p);
+    },
+  });
 
   const client = new Client(`ws://127.0.0.1:${port}`);
 
-  let questsToRun = QUESTS;
-  if (options.questId) {
-    const found = QUEST_BY_ID[options.questId];
-    if (!found) throw new Error(`Không tìm thấy nhiệm vụ có ID '${options.questId}'.`);
-    questsToRun = [found];
-  } else if (options.chain) {
-    // Chỉ chạy chuỗi chính 29 nhiệm vụ từ nhap_the qua các mốc tiếp theo
-    const chainIds: string[] = [];
-    let cur = "nhap_the";
-    chainIds.push(cur);
-    while (true) {
-      const next = QUESTS.find((q) => QUEST_PREV[q.id] === cur);
-      if (!next) break;
-      cur = next.id;
-      chainIds.push(cur);
-    }
-    questsToRun = chainIds.map((id) => QUEST_BY_ID[id]!).filter(Boolean);
-  } else if (options.mapId) {
-    questsToRun = QUESTS.filter((q) => {
-      const giver = NPC_BY_ID[q.giver];
-      const mId = giver?.mapId ?? DEFAULT_MAP_ID;
-      return mId === options.mapId;
-    });
-  }
+  const questsToRun = questsForWalk(options);
 
   console.log(`========================================================================`);
   console.log(`  TIÊN GIỚI - QUEST-WALK: BOT KIỂM TRA KHẢ THI NHIỆM VỤ (Issue #757)`);
@@ -2443,6 +2712,20 @@ if (isDirectCli) {
   const mapArg = args.find((a) => a.startsWith("--map="))?.split("=")[1];
   const chain = args.includes("--chain");
   const giveAll = args.includes("--give-all");
+  const phuArg = args.find((a) => a.startsWith("--phu="))?.split("=")[1];
+  if (phuArg !== undefined && phuArg !== "all" && !MAP_ORDER.includes(phuArg as any)) {
+    console.error(
+      `Lỗi: Tham số --phu phải là 'all' hoặc id bản đồ hợp lệ (nhận '${phuArg}'). Bản đồ hợp lệ: ${MAP_ORDER.join(", ")}.`,
+    );
+    process.exit(2);
+  }
+  // --map và --phu đều chọn tập nhiệm vụ theo bản đồ nhưng lệch luật (phu = việc PHỤ, map = TẤT CẢ); cùng lúc thì một bên bị bỏ im. Từ chối rõ.
+  if (mapArg !== undefined && phuArg !== undefined) {
+    console.error(
+      `Lỗi: --map và --phu không dùng chung (một bên sẽ bị bỏ qua). Chọn MỘT trong hai.`,
+    );
+    process.exit(2);
+  }
   const timeoutArg = args.find((a) => a.startsWith("--timeout="))?.split("=")[1];
   const timeoutSec = timeoutArg ? Number(timeoutArg) : 60;
   const repeatArg = args.find((a) => a.startsWith("--repeat="))?.split("=")[1];
@@ -2462,6 +2745,7 @@ if (isDirectCli) {
     questId: questArg,
     mapId: mapArg,
     chain,
+    phu: phuArg,
     giveAll,
     timeoutSec,
     repeat,

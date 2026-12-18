@@ -22,9 +22,9 @@ export const REL_TOL = 0.15;
 export const ABS_TOL_SEC = 10;
 
 const LINE =
-  /(e2e:[a-z0-9-]+) \.\.\. (✓ XANH|⚠ FLAKY|❌ ĐỎ|⏭ BỎ QUA|[^(\n]*?)\s*\((\d+(?:\.\d+)?)s\)/;
+  /(?:^|[\s\]])(e2e(?::[a-z0-9-]+)?) \.\.\. (✓ XANH|⚠ FLAKY|❌ ĐỎ|⏭ BỎ QUA|[^(\n]*?)\s*\((\d+(?:\.\d+)?)s\)/;
 
-/** Mọi dòng `e2e:<tên> ... <trạng thái> (<giây>s)` của văn bản log (bỏ phần đầu dòng của log CI: giờ, tên job). */
+/** Mọi dòng `e2e` hoặc `e2e:<tên> ... <trạng thái> (<giây>s)` của văn bản log (bỏ phần đầu dòng của log CI: giờ, tên job). */
 export function parseRows(text: string): Row[] {
   const rows: Row[] = [];
   for (const line of text.split("\n")) {

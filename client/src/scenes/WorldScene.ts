@@ -53,6 +53,39 @@ import {
   type MyAttack,
 } from "../gfx/fx/combat-fx";
 import { getQuality, onQualityChange } from "../gfx/quality";
+import {
+  getRendererKind,
+  overlayFlags,
+  rendererKindOf,
+  setRendererKind,
+} from "../gfx/renderer-kind";
+import { registerPerfStat } from "../gfx/perf-overlay";
+import {
+  OCCLUDER_CELL_PX,
+  OccluderGrid,
+  OcclusionFader,
+  occluderMinTiles,
+  type OccSubject,
+  type Occluder,
+} from "../gfx/scenery/occlusion";
+import { SceneryJob } from "../gfx/scenery/scenery-job";
+import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
+import { npcSpotsOf } from "../gfx/scenery/scenery-place";
+import { planRocks, type RockTile, type TileGrid } from "../gfx/scenery/scenery-tile";
+import { sceneryEnabled, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
+import {
+  TreeSpriteCache,
+  blockingScenes,
+  frameInsideImage,
+  occluderOfImage,
+  spriteOriginX,
+} from "../gfx/scenery/scenery-sprite";
+import type {
+  PlacedScenery,
+  SceneryCatalog,
+  SceneryFrame,
+  ScenerySet,
+} from "../gfx/scenery/scenery-types";
 import { buildDecorGrid } from "../gfx/map-decor";
 import {
   VISUAL_TILE,
@@ -198,6 +231,7 @@ import {
   type SectHallMsg,
   type SectPresenceMsg,
   type SectInvitedMsg,
+  T,
 } from "@tien-gioi/shared";
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
@@ -332,6 +366,7 @@ import { StopBurst } from "../move-stop";
 import { absorbJump, decayCorr } from "../move-smooth";
 import { IME_HINT_TEXT, ImeSniffer } from "../ime-hint";
 import { isTypingElement, isReducedMotion } from "../a11y";
+import { perfFrameMs } from "../perf-frame";
 import {
   markMonAttack,
   markMonHurt,
@@ -447,6 +482,12 @@ interface Entity {
 
 /** Thời lượng đòn đánh của người chơi (ms): `slashUntil = now + SLASH_MS` (hoạt ảnh Chém và tween co giãn dùng chung). */
 const SLASH_MS = 220;
+
+/** Ngân sách mỗi khung cho việc rải cảnh quan (ms; chia lát, `docs/THIET_KE_CANH_DA_DANG.md` mục 6.4) và độ trễ tối thiểu tới lúc thay cây (qua tween làm mờ chuyển bản đồ). */
+const SCENERY_BUDGET_MS = 1.5;
+const SCENERY_APPLY_DELAY_MS = 600;
+/** Số sprite cây mặc định huỷ mỗi khung sau khi cảnh quan thay cây (~1,5 ms ở CPU 4x). */
+const SCENERY_RETIRE_PER_FRAME = 120;
 
 interface SlashFxItem {
   g: Phaser.GameObjects.Graphics;
@@ -653,6 +694,8 @@ export class WorldScene extends Phaser.Scene {
 
   // Bảng đo hiệu năng (?perf=1, #71)
   private perfEnabled = false;
+  /** Mốc `time` thô của lần `update` trước (chỉ khi ?perf=1): khoảng giữa hai lần `update` là thời gian khung THẬT, không bị Phaser kẹp 16,67 ms trong 120 khung đầu (`perf-frame.ts`). */
+  private perfLastT: number | undefined;
   private perfRing = new Float64Array(360);
   private perfRingIdx = 0;
   private perfRingCount = 0;
@@ -685,6 +728,54 @@ export class WorldScene extends Phaser.Scene {
   private visualTilemaps: Phaser.Tilemaps.Tilemap[] = [];
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
   private visualTrees: Phaser.GameObjects.Image[] = [];
+  /** Mờ khi che người (L3 của #2146, `gfx/scenery/occlusion.ts`): chỉ có khi có sprite cao >= ngưỡng (mặc định 3 ô; hiện chưa có vật nào, nên không tốn gì). */
+  private occ?: { fader: OcclusionFader };
+  private readonly occSubjects: OccSubject[] = [];
+  /** Sprite cây mặc định đã bị thay (ẩn), chờ huỷ dần mỗi khung. */
+  private retiringTrees: Phaser.GameObjects.Image[] = [];
+  /** Số thứ tự lần xin `scenery.json`: tăng khi dựng lại / rời bản đồ để lần tải dở về muộn bị bỏ. */
+  private scenerySeq = 0;
+  /** Cảnh quan (L2 của #2146, sau cờ `?scenery=1` mặc định TẮT): việc rải đang chạy theo lát (mỗi khung <= `SCENERY_BUDGET_MS`) và hình tạm theo loại. */
+  private sceneryRun?: {
+    job: SceneryJob;
+    looks: ReadonlyMap<string, TempLook>;
+    /** Khung của catalog (khung thật của tờ cảnh quan nếu gói có, L4). */
+    frames: ReadonlyMap<string, SceneryFrame>;
+    mapId: string;
+    startedAt: number;
+  };
+  /** Số liệu cảnh quan cho E2E / chẩn đoán (`window.__scene.scenery`); `undefined` khi cờ tắt. `state` `done` = đã thay cây, `kept` = phủ chưa đủ nên giữ cây mặc định. */
+  scenery?: {
+    state: "running" | "done" | "kept";
+    /** Catalog lấy từ đâu: `temp` (hình tạm của L2, gói chưa có `scenery.json`), `pack` (`scenery.json` của gói `map:<id>`), `temp-fallback` (gói có tệp nhưng hỏng / rỗng nên dùng catalog tạm). */
+    source: "temp" | "pack" | "temp-fallback";
+    /** Lý do bỏ việc khi rải / thay cây ném lỗi (cây mặc định được giữ). */
+    error?: string;
+    steps: number;
+    ms: number;
+    /** Lần gọi bộ rải LÂU NHẤT trong một khung (ms): phần việc riêng của cảnh quan, không lẫn nhịp khung của cả trang. */
+    maxStepMs: number;
+    applyMs: number;
+    objects: number;
+    big: number;
+    covered: number;
+    treeCells: number;
+    /** Cảnh chặn (đá, lát 3a của L4): số ô `T.Rock` của bản đồ, số ô các khuôn cảnh chặn phủ, số sprite đã vẽ (0 khi gói chưa có khung thật cho đá), trạng thái (`none` = gói không có cảnh chặn vẽ được; `kept` = phủ chưa đủ nên giữ ô đá mặc định). */
+    rockCells?: number;
+    rockCovered?: number;
+    rocks?: number;
+    /** Trong `rocks`: số đá 1x1 vẽ bằng Ô của lớp `decor` (lát 3b, không thêm draw call); phần còn lại (`rocks - rockTiles`) là sprite `Image`. */
+    rockTiles?: number;
+    rockState?: "none" | "done" | "kept";
+    /** Số sprite cây VÀ cảnh vẽ bằng khung THẬT của tờ cảnh quan (L4); phần còn lại là hình tạm. 0 khi gói chưa có tờ. */
+    realFrames?: number;
+    fingerprint: string;
+    /** Chia nhỏ thời gian thay cây (ms): tạo sprite mới / huỷ cây mặc định. */
+    createMs?: number;
+    destroyMs?: number;
+    /** Riêng thời gian `putRockTiles` (ms): ghi gid đá 1x1 vào lớp `decor` (đã nằm trong `destroyMs`). */
+    putMs?: number;
+  };
   private visualSeq = 0;
   /** Atlas quái (các gói `atlas:hoa_than`, `atlas:luyen_hu`..., `gfx/atlas-overlay.ts`): gói đang xin / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần MỖI gói). */
   private monPackAsking = new Set<string>();
@@ -748,6 +839,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   create() {
+    this.detectRenderer(); // TRƯỚC mọi lớp phủ: Canvas2D không có `setTint` (#2149)
     makeTextures(this);
 
     this.buildMapVisuals();
@@ -823,6 +915,8 @@ export class WorldScene extends Phaser.Scene {
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       offQuality();
+      this.unregisterRendererStat?.();
+      this.unregisterRendererStat = undefined;
       this.avatar?.destroy();
       this.avatar = undefined;
       this.fx.destroy();
@@ -1022,6 +1116,29 @@ export class WorldScene extends Phaser.Scene {
     return this.styleMemo.id;
   }
 
+  /** Gỡ dòng "renderer" của lớp phủ `?perf=1` (đăng ký ở `detectRenderer`). */
+  private unregisterRendererStat?: () => void;
+
+  /**
+   * Đọc loại bộ dựng THẬT (#2149): `game.renderer.type`. Canvas2D (không WebGL) KHÔNG hỗ trợ `Image.setTint()` nên ba lớp phủ nhuộm bằng `setTint` (ánh sáng chung, vignette, sương) vẽ trắng xoá:
+   * `overlayFlags` tắt chúng cho loại này (`gfx/renderer-kind.ts`). Báo MỘT lần ra console và hiện ở lớp phủ `?perf=1` để người đo biết số liệu là của Canvas2D.
+   */
+  private detectRenderer() {
+    const kind = rendererKindOf(this.sys.game.renderer?.type, {
+      canvas: Phaser.CANVAS,
+      webgl: Phaser.WEBGL,
+    });
+    setRendererKind(kind);
+    if (kind === "canvas")
+      console.warn(
+        "Tiên Giới: trình duyệt không có WebGL, đang vẽ bằng Canvas2D; tắt ánh sáng / vignette / sương (Canvas2D không có setTint).",
+      );
+    this.unregisterRendererStat?.();
+    this.unregisterRendererStat = registerPerfStat("renderer", () =>
+      kind === "canvas" ? "Canvas2D (không WebGL)" : kind === "webgl" ? "WebGL" : "?",
+    );
+  }
+
   /** Dựng / cập nhật hai ảnh phủ ánh sáng theo kiểu bản đồ hiện tại và hồ sơ chất lượng (gọi lại khi đổi bản đồ / chất lượng). */
   private applyLight() {
     ensureLightTextures(this);
@@ -1040,7 +1157,7 @@ export class WorldScene extends Phaser.Scene {
         .setVisible(false);
     this.lightAmbient.setDepth(depth);
     this.lightVignette.setDepth(depth + 1);
-    const plan = planLight(styleOf(this.styleId()), getQuality());
+    const plan = planLight(styleOf(this.styleId()), overlayFlags(getQuality(), getRendererKind()));
     if (plan.ambient)
       this.lightAmbient.setTint(plan.ambient.color).setAlpha(plan.ambient.alpha).setVisible(true);
     else this.lightAmbient.setVisible(false);
@@ -1058,7 +1175,10 @@ export class WorldScene extends Phaser.Scene {
     for (const im of this.fogImages) im.destroy();
     this.fogImages = [];
     this.fogPatches = [];
-    const plan = planFog(styleOf(this.styleId()).fog, getQuality());
+    const plan = planFog(
+      styleOf(this.styleId()).fog,
+      overlayFlags(getQuality(), getRendererKind()),
+    );
     if (!plan) return;
     ensureFogTexture(this);
     this.fogPatches = fogPatchLayout(plan.count, this.map.def.seed);
@@ -1209,6 +1329,12 @@ export class WorldScene extends Phaser.Scene {
     for (const l of this.visualLayers) l.destroy();
     for (const t of this.visualTilemaps) t.destroy();
     for (const tr of this.visualTrees) tr.destroy();
+    this.occ = undefined; // sprite vật che đã bị huỷ cùng `visualTrees`
+    for (const tr of this.retiringTrees) tr.destroy(); // cây mặc định đã thay mà chưa kịp huỷ
+    this.retiringTrees = [];
+    this.sceneryRun = undefined; // việc rải dở dang thuộc nền vừa gỡ
+    this.scenerySeq++; // lần tải `scenery.json` dở dang của bản đồ cũ về muộn thì bị bỏ
+    this.scenery = undefined;
     this.visualLayers = [];
     this.visualTilemaps = [];
     this.visualTrees = [];
@@ -1327,7 +1453,315 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
+    this.buildOccluders();
+    this.startScenery();
     return true;
+  }
+
+  /**
+   * Cảnh quan đa dạng (L2 của #2146, `docs/THIET_KE_CANH_DA_DANG.md`), CHỈ khi `?scenery=1`: bắt đầu việc rải (`SceneryJob`, chia lát) bằng catalog + hình TẠM (`scenery-temp.ts`: khung `tg-tree` đổi màu / cỡ). Cây mặc định
+   * vẫn hiện trong lúc chờ; xong thì `applyScenery` thay MỘT lần.
+   */
+  private startScenery() {
+    this.sceneryRun = undefined;
+    this.scenery = undefined;
+    const seq = ++this.scenerySeq;
+    if (typeof window === "undefined" || !sceneryEnabled(window.location.search)) return;
+    const id = this.map.def.id;
+    this.scenery = {
+      state: "running",
+      source: "temp",
+      steps: 0,
+      ms: 0,
+      maxStepMs: 0,
+      applyMs: 0,
+      objects: 0,
+      big: 0,
+      covered: 0,
+      treeCells: 0,
+      fingerprint: "",
+    };
+    // L1b: gói `map:<id>` có `scenery.json` trong manifest thì rải bằng catalog của gói (qua bộ chuyển đổi mỏng, KHÔNG kiểm sâu: tệp đã kiểm ở test);
+    // thiếu / hỏng / rỗng thì dùng catalog tạm như L2. Mọi lỗi đều giữ cây mặc định.
+    const url = packs().fileUrl(mapPackId(id), sceneryPackPath(id));
+    if (!url) {
+      this.beginScenery(id, tempCatalog(id), "temp");
+      return;
+    }
+    void fetchVisualJson(url, fetch.bind(globalThis)).then((raw) => {
+      if (seq !== this.scenerySeq || !this.sys.isActive() || this.map.def.id !== id) return; // đã dựng lại / đổi bản đồ
+      const data = raw === null ? null : sceneryFromPackJson(raw, id);
+      if (data && data.catalog.kinds.length > 0) this.beginScenery(id, data, "pack");
+      else this.beginScenery(id, tempCatalog(id), "temp-fallback");
+    });
+  }
+
+  /** Bắt đầu việc rải (`SceneryJob`, chia lát) bằng `tc` (catalog + hình tạm theo loại). */
+  private beginScenery(
+    id: string,
+    tc: { catalog: SceneryCatalog; looks: ReadonlyMap<string, TempLook> },
+    source: "temp" | "pack" | "temp-fallback",
+  ) {
+    if (this.scenery) this.scenery.source = source;
+    this.sceneryRun = {
+      job: new SceneryJob(this.map, tc.catalog, getQuality().tier, npcSpotsOf(id), () =>
+        performance.now(),
+      ),
+      looks: tc.looks,
+      frames: tc.catalog.frames,
+      mapId: id,
+      startedAt: this.time.now,
+    };
+  }
+
+  /** Mỗi khung: chạy việc rải tối đa `SCENERY_BUDGET_MS`; xong (và qua tween làm mờ chuyển bản đồ) thì thay cây. Không có việc: không tốn gì. */
+  private stepScenery() {
+    if (this.retiringTrees.length > 0) {
+      // huỷ dần cây mặc định đã thay (lô cố định mỗi khung, không đột biến thời gian khung)
+      const n = Math.min(SCENERY_RETIRE_PER_FRAME, this.retiringTrees.length);
+      for (const tr of this.retiringTrees.splice(this.retiringTrees.length - n, n)) tr.destroy();
+    }
+    const run = this.sceneryRun;
+    if (!run) return;
+    const st = this.scenery!;
+    const r = run.job.tryStep(SCENERY_BUDGET_MS);
+    st.steps = run.job.steps;
+    st.ms = run.job.ms;
+    st.maxStepMs = run.job.maxMs;
+    if (r === "failed") {
+      // dữ liệu lạ làm bộ rải ném lỗi: bỏ việc, GIỮ cây mặc định (không bao giờ để lỗi lọt ra vòng cập nhật)
+      this.sceneryRun = undefined;
+      st.state = "kept";
+      st.error = run.job.error ?? "lỗi không rõ";
+      return;
+    }
+    if (r === "running") return;
+    if (this.time.now - run.startedAt < SCENERY_APPLY_DELAY_MS) return; // sau tween làm mờ chuyển bản đồ (đang chạy trên cây mặc định)
+    this.sceneryRun = undefined;
+    if (this.map.def.id !== run.mapId || !this.visualMap) return;
+    this.applyScenery(run.job.result!, run.looks, run.frames, run.job);
+  }
+
+  /**
+   * Thay các sprite cây MẶC ĐỊNH bằng vật chặn do bộ rải chọn (hình tạm). CHỈ thay khi các khuôn phủ ĐÚNG số ô `T.Tree` của bản đồ (không thiếu: ô chặn không được trống hình; không thừa); ngược lại
+   * giữ cây mặc định (`state: "kept"`). Đá, thảm, cảnh chưa có hình tạm nên không đụng. Va chạm không đổi (chỉ đọc `map.tiles`).
+   */
+  private applyScenery(
+    set: ScenerySet,
+    looks: ReadonlyMap<string, TempLook>,
+    frames: ReadonlyMap<string, SceneryFrame>,
+    job: SceneryJob,
+  ) {
+    const t0 = performance.now();
+    const key = visualTextureKey(this.map.def.id);
+    const st = this.scenery!;
+    st.steps = job.steps;
+    st.ms = job.ms;
+    st.maxStepMs = job.maxMs;
+    st.fingerprint = set.fingerprint;
+    let treeCells = 0;
+    let rockCells = 0;
+    for (const t of this.map.tiles) {
+      if (t === T.Tree) treeCells++;
+      else if (t === T.Rock) rockCells++;
+    }
+    let covered = 0;
+    let big = 0;
+    let drawn = 0;
+    for (const p of set.objects) {
+      if (p.kind.group !== "cay") continue; // chỉ cây có hình (thảm / cảnh chờ hình thật, L4)
+      covered += p.kind.w * p.kind.d;
+      drawn++;
+      if (p.kind.w > 1) big++;
+    }
+    st.objects = drawn;
+    st.big = big;
+    st.covered = covered;
+    st.treeCells = treeCells;
+    // Cảnh chặn (lát 3a): thay ô đá CHỈ khi các khuôn phủ ĐÚNG số ô `T.Rock` (như cây); lệch thì giữ ô đá mặc định, cây vẫn thay. Cây lệch thì giữ CẢ HAI (catalog không đáng tin).
+    const rocks = blockingScenes(set);
+    let rockCovered = 0;
+    for (const p of rocks) rockCovered += p.kind.w * p.kind.d;
+    st.rockCells = rockCells;
+    st.rockCovered = rockCovered;
+    st.rocks = 0;
+    st.rockTiles = 0;
+    const rocksOk = rocks.length > 0 && rockCovered === rockCells;
+    st.rockState = rocks.length === 0 ? "none" : rocksOk ? "done" : "kept";
+    if (covered !== treeCells || !this.textures.exists(key)) {
+      st.state = "kept";
+      st.rockState = rocks.length === 0 ? "none" : "kept";
+      return;
+    }
+    const fresh: Phaser.GameObjects.Image[] = [];
+    // Đá 1x1 có khung trên lưới tileset vẽ bằng Ô của lớp `decor` (cùng một lô với nền, không vỡ lô như sprite xen theo `y`); đá tảng và khung ngoài lưới vẫn là `Image`
+    const plan = planRocks(rocksOk ? rocks : [], frames, this.rockTileGrid(key));
+    try {
+      const made = this.createSceneryTrees(set, looks, frames, key, fresh, plan.images);
+      st.realFrames = made.real;
+      st.rocks = made.rocks + plan.tiles.length;
+      st.rockTiles = plan.tiles.length;
+    } catch (e) {
+      // dựng sprite ném lỗi giữa chừng: huỷ phần đã tạo, giữ cây mặc định (chưa ẩn cây nào)
+      for (const im of fresh) im.destroy();
+      st.state = "kept";
+      st.rockState = rocks.length === 0 ? "none" : "kept";
+      st.rocks = 0;
+      st.rockTiles = 0;
+      st.error = e instanceof Error ? e.message : String(e);
+      return;
+    }
+    const t1 = performance.now();
+    // Cây mặc định: ẨN ngay, HUỶ dần theo lô mỗi khung (`stepRetire`): huỷ 2300 sprite một lúc mất ~23 ms ở CPU 4x (`DisplayList.remove` là O(n) mỗi cái)
+    for (const tr of this.visualTrees) {
+      tr.setVisible(false);
+      this.retiringTrees.push(tr);
+    }
+    // Ô đá mặc định (GID 622 ở lớp `decor`, đúng một ô nhìn mỗi ô `T.Rock`): gỡ SAU KHI sprite cảnh đã dựng xong (lỗi ở bước trên thì chưa gỡ gì); đá vẽ bằng ô thì ĐỔI gid tại chỗ
+    if (rocksOk) {
+      this.removeRockTiles(plan.images);
+      const tp = performance.now();
+      this.putRockTiles(plan.tiles);
+      st.putMs = performance.now() - tp; // riêng thời gian ghi ô (A hỏi ở #2261: không để `putTileAt` từng ô ăn thời gian khung đầu)
+    }
+    const t2 = performance.now();
+    this.visualTrees = fresh; // gồm cả sprite cảnh chặn (cùng độ sâu theo `y`, không vào bộ mờ vì thấp hơn 3 ô)
+    this.buildOccluders(); // cổ thụ cao >= 3 ô vào bộ mờ che người (L3)
+    st.state = "done";
+    const t3 = performance.now();
+    st.applyMs = t3 - t0;
+    st.createMs = t1 - t0;
+    st.destroyMs = t2 - t1;
+  }
+
+  /** Tileset của lớp `decor` + cỡ ảnh texture thật cho `planRocks`; `null` (mọi đá vẽ bằng `Image`) khi thiếu bản đồ hình hoặc texture. */
+  private rockTileGrid(key: string): TileGrid | null {
+    const ts = this.visualMap?.tileset;
+    const src = this.textures.exists(key) ? this.textures.get(key).source[0] : undefined;
+    if (!ts || !src) return null;
+    return {
+      firstgid: ts.firstgid,
+      columns: ts.columns,
+      baseRows: Math.ceil(ts.tilecount / ts.columns),
+      margin: ts.margin,
+      spacing: ts.spacing,
+      imageW: src.width,
+      imageH: src.height,
+    };
+  }
+
+  /** Ghi gid đá vào lớp `decor` (thay GID 622 tại chỗ, lật ngang nếu khuôn lật). Không đổi `map.tiles` (va chạm). */
+  private putRockTiles(tiles: readonly RockTile[]) {
+    const decor = this.visualLayers[1];
+    if (!decor) return;
+    for (const t of tiles) {
+      const tile = decor.putTileAt(t.gid, t.x, t.y, false);
+      if (tile && t.flip) tile.setFlip(true, false);
+    }
+  }
+
+  /** Gỡ ô đá mặc định ở mọi ô các khuôn cảnh chặn phủ (lưới nhìn 1:1 với lưới logic: ô logic (x, y) = ô nhìn (x, y) của lớp `decor`, `visualLayers[1]`). Không đổi `map.tiles` (va chạm). */
+  private removeRockTiles(rocks: readonly PlacedScenery[]) {
+    const decor = this.visualLayers[1];
+    if (!decor) return;
+    for (const p of rocks)
+      for (let j = 0; j < p.kind.d; j++)
+        for (let i = 0; i < p.kind.w; i++) decor.removeTileAt(p.x + i, p.y + j, true, false);
+  }
+
+  /**
+   * Tạo sprite cho các vật `cay` của `set` (và cảnh chặn `rocks`, lát 3a), đẩy vào `out` NGAY khi tạo để bên gọi huỷ được nếu ném lỗi giữa chừng. Khung THẬT của tờ cảnh quan (L4,
+   * `scenery-sprite.ts`): đăng ký vào texture khi gặp lần đầu (phải nằm TRỌN trong ảnh, không thì ném lỗi -> giữ hình mặc định), neo theo `ax` / `ay` (bù khi lật), không nhuộm; hình tạm
+   * (chỉ cây): khung `tg-tree` nhuộm + phóng theo `looks`. Cây lùi gốc 3 px, cảnh neo đúng đáy ô. Trả số sprite dùng khung thật và số sprite cảnh chặn.
+   */
+  private createSceneryTrees(
+    set: ScenerySet,
+    looks: ReadonlyMap<string, TempLook>,
+    frames: ReadonlyMap<string, SceneryFrame>,
+    key: string,
+    out: Phaser.GameObjects.Image[],
+    rocks: readonly PlacedScenery[],
+  ): { real: number; rocks: number } {
+    const tex = this.textures.get(key);
+    const src = tex.source[0];
+    const specs = new TreeSpriteCache(frames, looks);
+    let real = 0;
+    const make = (p: PlacedScenery) => {
+      const sp = specs.get(p);
+      let frame = VISUAL_TREE_FRAME_NAME;
+      if (sp.real) {
+        frame = sp.real.key;
+        if (!tex.has(frame)) {
+          const r = sp.real.rect;
+          if (!src || !frameInsideImage(r, src.width, src.height))
+            throw new Error(`khung ${frame} nằm ngoài ảnh ${src?.width}x${src?.height}`);
+          tex.add(frame, 0, r.x, r.y, r.w, r.h);
+        }
+        real++;
+      }
+      // gốc ở giữa đáy khuôn chân; độ sâu = y của gốc như mọi thực thể
+      const x = (p.x + p.kind.w / 2) * TILE;
+      const y = (p.y + p.kind.d) * TILE - sp.baseInset;
+      const im = this.add
+        .image(x, y, key, frame)
+        .setOrigin(spriteOriginX(sp.originX, p.flip), sp.originY)
+        .setScale((TILE / VISUAL_TILE) * sp.scale)
+        .setFlipX(p.flip)
+        .setDepth(y);
+      out.push(im);
+      if (sp.tint !== undefined) im.setTint(sp.tint);
+    };
+    for (const p of set.objects) if (p.kind.group === "cay") make(p);
+    for (const p of rocks) make(p);
+    return { real, rocks: rocks.length };
+  }
+
+  /**
+   * Vật che cho mờ khi che người (L3 của #2146): các sprite `visualTrees` đủ cao (>= `occluderMinTiles` ô; mặc định 3, `?occ=N` hạ ngưỡng để kiểm thử, `?occ=0` tắt). Hiện cây cao 2 ô nên mặc định
+   * KHÔNG có vật che nào (không lập lưới, không tốn mỗi khung); vật cao >= 3 ô (cổ thụ, lát L2) tự vào đây.
+   */
+  private buildOccluders() {
+    this.occ = undefined;
+    const minTiles = occluderMinTiles(typeof window === "undefined" ? "" : window.location.search);
+    if (minTiles === null) return;
+    const images: Phaser.GameObjects.Image[] = [];
+    const occluders: Occluder[] = [];
+    for (const im of this.visualTrees) {
+      if (im.displayHeight < minTiles * TILE) continue;
+      images.push(im);
+      // (x, y) là điểm neo = gốc thân (hình tạm: giữa đáy; khung thật có thể neo lệch giữa); độ sâu = y
+      occluders.push(occluderOfImage(im));
+    }
+    if (images.length === 0) return;
+    const grid = new OccluderGrid(occluders, OCCLUDER_CELL_PX, this.map.worldW);
+    this.occ = { fader: new OcclusionFader(occluders, grid, (i, a) => images[i]?.setAlpha(a)) };
+  }
+
+  /**
+   * Mỗi khung: các thực thể CẦN THẤY (người chơi của mình, mục tiêu khoá là người, MỌI quái; KHÔNG người chơi khác: đông người sẽ nháy, D8 của A ở #2155) đứng sau một vật che cao thì vật đó mờ.
+   * Mảng subject dùng lại (không cấp phát mỗi khung).
+   */
+  private stepOcclusion(deltaMs: number) {
+    const occ = this.occ;
+    if (!occ) return;
+    const subs = this.occSubjects;
+    let n = 0;
+    const add = (e: Entity | undefined) => {
+      if (!e || !e.root.visible) return;
+      const s = (subs[n] ??= { x: 0, y: 0, w: 0, h: 0 });
+      // hình của thực thể phủ phía trên chân: sprite đặt ở y = -12 so với gốc, nên cao hiệu dụng = 12 + nửa chiều cao sprite
+      s.x = e.root.x;
+      s.y = e.root.y;
+      s.w = e.sprite.displayWidth;
+      s.h = 12 + e.sprite.displayHeight / 2;
+      n++;
+    };
+    add(this.players.get(this.sid));
+    const lockId = this.lockedTargetId;
+    if (lockId !== null && lockId.startsWith(WorldScene.PLAYER_TARGET))
+      add(this.targetEntity(lockId)); // người bị khoá; quái đã nằm trong vòng dưới
+    for (const m of this.monsters.values()) add(m);
+    occ.fader.update(this.time.now, deltaMs, subs, n, getQuality().reducedMotion);
   }
 
   /** Tháo mọi đối tượng của cách vẽ nền CŨ (lớp ô, trang trí, nước, màu phủ) ra khỏi trạng thái cảnh và trả về để gỡ ngay hoặc gỡ sau khi làm mờ. */
@@ -1372,6 +1806,7 @@ export class WorldScene extends Phaser.Scene {
         alpha: 1,
         duration: plan.ms,
         onComplete: () => {
+          this.occ?.fader.reapply(); // tween vừa đặt alpha 1 lên mọi cây: trả lại alpha của vật đang mờ
           for (const o of legacy) {
             try {
               o.destroy();
@@ -3142,6 +3577,8 @@ export class WorldScene extends Phaser.Scene {
     const k = 1 - Math.exp(-LERP_RATE * (deltaMs / 1000));
     this.syncPlayers(k, deltaMs);
     this.syncMonsters(k);
+    this.stepOcclusion(deltaMs);
+    this.stepScenery();
     this.syncBossBar(this.time.now);
     this.tickAutoTarget();
     this.syncShield();
@@ -3185,7 +3622,8 @@ export class WorldScene extends Phaser.Scene {
     }
 
     if (this.perfEnabled) {
-      this.recordPerf(deltaMs, performance.now() - t0);
+      this.recordPerf(perfFrameMs(_t, this.perfLastT, deltaMs), performance.now() - t0);
+      this.perfLastT = _t;
     }
   }
 

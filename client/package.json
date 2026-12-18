@@ -18,6 +18,7 @@
     "perf:4g": "node scripts/measure-4g.mjs",
     "preview": "vite preview --host",
     "assets": "node scripts/gen-assets.mjs",
+    "canh-quan": "node scripts/dung-canh-quan.mjs",
     "assets:sync": "node scripts/sync-asset-docs.mjs",
     "assets:merge-fix": "node scripts/merge-fix.mjs"
   },
