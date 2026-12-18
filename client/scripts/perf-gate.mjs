@@ -3,7 +3,7 @@
  * Cổng đỏ / xanh cho kết quả `perf:mobile` (M5.1, #330 tiêu chí 4): so từng kịch bản với client/perf-budget.json.
  * Chạy hằng đêm trong .github/workflows/bench.yml sau `npm run perf:mobile`; chạy tay:
  *   node client/scripts/perf-gate.mjs [docs/perf-mobile-results.json] [--budget client/perf-budget.json]
- *                                     [--time-slack 1.5] [--summary tệp.md] [--strict-js]
+ *                                     [--time-slack 1.5] [--summary tệp.md] [--strict-js] [--js-report-only]
  *
  * Chỉ chặn trên số đo TIN ĐƯỢC của harness: thời gian `update` p95 của cảnh (JS), số hạt sống, số emitter, và số draw call mỗi khung
  * (p95 trong cửa sổ lấy mẫu; ĐO THẬT bằng bộ đếm tiêm vào WebGL, `draw-counter.mjs`, #397; trước đó là số gán cứng nên không chặn).
@@ -291,8 +291,10 @@ if (process.argv[1] === __filename) {
   const slackRaw = argOf(args, "time-slack") ?? process.env.PERF_TIME_SLACK ?? "1";
   const timeSlack = Number(slackRaw);
   const summaryPath = argOf(args, "summary") ?? process.env.GITHUB_STEP_SUMMARY ?? null;
-  // `--strict-js` (hoặc PERF_STRICT_JS=1): cổng chênh lệch cảnh quan chặn cứng cả JS p95 dù tải máy cao (chỉ dùng trên runner rảnh); mặc định JS vượt trần lúc tải cao chỉ cảnh báo
+  // `--strict-js` (hoặc PERF_STRICT_JS=1): cổng chênh lệch cảnh quan chặn cứng cả JS p95 dù tải máy cao (chỉ dùng trên runner rảnh);
+  // `--js-report-only` (hoặc PERF_JS_REPORT_ONLY=1): JS p95 vượt trần luôn chỉ cảnh báo kể cả tải <= 4 (runner CI 4 vCPU SwiftShader); mặc định JS vượt trần lúc tải cao chỉ cảnh báo
   const strictJs = args.includes("--strict-js") || process.env.PERF_STRICT_JS === "1";
+  const jsReportOnly = args.includes("--js-report-only") || process.env.PERF_JS_REPORT_ONLY === "1";
   try {
     if (!Number.isFinite(timeSlack) || timeSlack < 1) {
       throw new Error(`time-slack không hợp lệ: "${slackRaw}" (cần số >= 1)`);
@@ -315,7 +317,7 @@ if (process.argv[1] === __filename) {
       Array.isArray(results) &&
       results.some((r) => r && r.pair !== undefined && r.pair !== null)
     ) {
-      const delta = evaluateSceneryDelta(results, { strictJs });
+      const delta = evaluateSceneryDelta(results, { strictJs, jsReportOnly });
       const deltaMd = formatSceneryDeltaSummary(delta);
       console.log(deltaMd);
       for (const w of delta.warnings) console.log(`::warning::${w}`);
