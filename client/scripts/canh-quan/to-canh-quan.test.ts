@@ -282,6 +282,24 @@ describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
       // hợp đồng với B (#2231): `offsetY` = chiều cao ảnh tileset TRƯỚC khi nối tờ, nên `offsetY + h` = chiều cao ảnh trong gói
       expect(j.offsetY).toBe(TILESET_CAO);
       expect(j.offsetY + j.h).toBe(pack.h);
+      // hợp đồng lưới với B (#2162): khung có `col` / `row` thì 16 x 16, `x = 1 + 18 col`, và `row` tính trong ảnh ĐÃ NỐI (`y + offsetY = 1 + 18 row`, nên row >= 28); khung khác KHÔNG có col / row
+      let luoi = 0;
+      for (const [name, f0] of Object.entries(j.frames)) {
+        const f = f0 as Frame & { col?: number; row?: number };
+        if (f.w === O_LUOI && f.h === O_LUOI) {
+          luoi++;
+          expect([f.x, f.y + j.offsetY], name).toEqual([
+            1 + BUOC_LUOI * f.col!,
+            1 + BUOC_LUOI * f.row!,
+          ]);
+          expect(f.row!).toBeGreaterThanOrEqual(TILESET_CAO / BUOC_LUOI);
+          expect(f.col!).toBeLessThan(COT_LUOI);
+        } else
+          expect("col" in f || "row" in f, `${name}: khung tự do không được có col / row`).toBe(
+            false,
+          );
+      }
+      expect(luoi).toBeGreaterThanOrEqual(10);
       // mọi khung có hình (không khung nào trỏ vào vùng trống của tờ)
       for (const [name, f] of Object.entries(j.frames)) {
         let n = 0;

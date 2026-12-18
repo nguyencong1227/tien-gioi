@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
-import { TO_RONG, veBanDo, xepTo } from "./to-canh-quan.mjs";
+import { BUOC_LUOI, TO_RONG, veBanDo, xepTo } from "./to-canh-quan.mjs";
 
 /** Bản đồ đã có tờ cảnh quan nối vào gói (thêm dần từng bản đồ; KHỚP `CANH_QUAN_TU_LAM` của dung-tileset-world.py). */
 export const TO_BAN_DO = ["lac_ha", "hac_phong", "am_suong"];
@@ -32,7 +32,15 @@ export function toCua(mapId, docsDir) {
     throw new Error(
       `${mapId}: tờ cao ${sheet.h}, ảnh sau khi nối ${TILESET_CAO + sheet.h} > ${ANH_CAO_TOI_DA}`,
     );
-  const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, offsetY: TILESET_CAO, frames, kinds }, null, 2)}\n`;
+  // Bảng khung ĐÃ GHI: `row` của khung trên lưới tính trong ảnh ĐÃ NỐI (hợp đồng với B, #2162): `y + offsetY === 1 + 18 * row`, `gid = firstgid + row * 22 + col`.
+  const hangGoc = TILESET_CAO / BUOC_LUOI;
+  const ghi = Object.fromEntries(
+    Object.entries(frames).map(([ten, f]) => [
+      ten,
+      "row" in f ? { ...f, row: f.row + hangGoc } : f,
+    ]),
+  );
+  const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, offsetY: TILESET_CAO, frames: ghi, kinds }, null, 2)}\n`;
   return { png: sheet.toPNG(), json, sheet, frames, kinds };
 }
 
