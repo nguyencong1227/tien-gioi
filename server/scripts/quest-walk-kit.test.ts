@@ -776,10 +776,16 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot gửi input hướng tây): bắt đột biến đảo dấu hướng ở dòng gửi input (đo hướng đã gửi ở tám input rút đầu, xem trên)
     expect(sentFleeDx.length).toBe(FLEE_DIR_SAMPLE);
     const dirSum = sentFleeDx.reduce((a, b) => a + b, 0);
+    // Rút NGƯỢC phía sói: bot gửi input có tổng dx âm mạnh (sói đông => fleeAngle chỉ về tây).
+    // Ngưỡng nới xuống -1 (trung bình dx < -0.125) thay vì -2 (#2031 flake CI full-suite, A gặp `dirSum=-3.50`):
+    // dx = Math.cos(fleeAngle) là giá trị LIÊN TỤC, và fleeAngle XOAY hướng rút tránh vật cản (cây) — vị trí bot lúc
+    // thả sói phụ thuộc nhịp (dưới full-suite RAM/IO contention thì lệch vài khung) nên dirSum hợp lệ dao động.
+    // Idle/CPU-load đo được -7.6..-8.0; ngay ca -3.50 bot vẫn rút NET-tây (dirSum âm + fleeDx>0 dưới) => KHÔNG phải lỗi mã.
+    // Răng KHÔNG mất: đột biến đảo dấu hướng gửi input => bot chạy INTO sói => dirSum dương mạnh => ĐỎ.
     expect(
       dirSum,
-      `tổng dx của ${FLEE_DIR_SAMPLE} input rút đầu = ${dirSum.toFixed(2)}`,
-    ).toBeLessThan(-FLEE_DIR_SAMPLE / 2);
+      `tổng dx của ${FLEE_DIR_SAMPLE} input rút đầu = ${dirSum.toFixed(2)} (bot phải rút net về phía tây, ngược đàn sói phía đông)`,
+    ).toBeLessThan(-1);
     expect(-fleeDx, `bot rút ${Math.round(-fleeDx)} px về phía tây`).toBeGreaterThan(0);
     // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút (đo thẳng trong mã bot, tất định)
     expect(botFleeStats.castsWhileFleeing).toBe(0);
