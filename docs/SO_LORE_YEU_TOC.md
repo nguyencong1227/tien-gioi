@@ -4,11 +4,11 @@
 >
 > **Đọc trước:** `docs/COT_TRUYEN.md` (mục 11.3 — bảng đề xuất năm bản đồ + quy trình mỗi bản đồ) và `docs/TU_DIEN_TIEN_GIOI.md`. Sổ lore tông môn là `docs/SO_LORE_DOT_4.md`; tồn kho tổng thể VKTT là #1422.
 >
-> **Trạng thái PR:** đợt 1 (đã merge) = Hồ + Xà; **đợt 2 (PR này) = Hùng + Hổ** (2 tộc, theo giới hạn ≤ 2 tộc / PR của issue). Đợt 3: Viên. **Cả năm tộc sẽ ghi đủ khi ba đợt merge.**
+> **Trạng thái PR:** đợt 1 (đã merge) = Hồ + Xà; đợt 2 (đã merge) = Hùng + Hổ; **đợt 3 (PR này) = Viên** (1 tộc, docs-only). **Cả năm tộc đã ghi đủ khi ba đợt merge.**
 
 ## Bảng tên bản đồ yêu tộc (đầu vào A5 — `map:scan make`)
 
-> **Cho Dev A** (A5: đăng ký bản đồ yêu tộc + mở cổng, mục 83). **Tên đã chốt trong game** (hai bản đồ đã merge `main` #2087 / #2089; townName + cổng vào do A đổi trong PR #2096 theo bốn tên G đề xuất ở đây). Tên tiếng Việt, **KHÔNG chữ Hán**. **Hùng (U Hùng Lĩnh) + Hổ (Liệt Hổ Hoang) đã thêm ở đợt 2 (PR này)** — id bản đồ + địa hình đã chốt theo `COT_TRUYEN.md` mục 11.3; **tên trạm / cổng phụ chờ A5 chốt** (id cổng phải khớp `PORTALS` bản đồ cha). Viên (Linh Viên Sơn) ghi khi viết xong đợt 3.
+> **Cho Dev A** (A5: đăng ký bản đồ yêu tộc + mở cổng, mục 83). **Tên đã chốt trong game** (hai bản đồ đã merge `main` #2087 / #2089; townName + cổng vào do A đổi trong PR #2096 theo bốn tên G đề xuất ở đây). Tên tiếng Việt, **KHÔNG chữ Hán**. **Hùng (U Hùng Lĩnh) + Hổ (Liệt Hổ Hoang) đã thêm ở đợt 2** — id bản đồ + địa hình đã chốt theo `COT_TRUYEN.md` mục 11.3; **tên trạm / cổng phụ chờ A5 chốt** (id cổng phải khớp `PORTALS` bản đồ cha). **Viên (Linh Viên Sơn) đã thêm ở đợt 3 (PR này)** — id bản đồ + địa hình chốt theo `COT_TRUYEN.md` mục 11.3; tên trạm / cổng phụ chờ A5 chốt.
 
 | Map id | Tên bản đồ | townName (trạm an toàn) | wildName (vùng hoang) | Cổng vào (ở bản đồ cha) | Cổng về (ở bản đồ yêu tộc) | Địa hình |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -16,6 +16,7 @@
 | `ma_xa_hoang` | Ma Xà Hoang | Hương Hỏa Trạm | Ma Xà Hoang | Vọng Xà Quan (ở Âm Sương Trạch, rìa tây nam — `am_suong_tay`) | Hồi Hoang Quan | Rừng ẩm ven hồ đầm lầy, miếu làng bỏ hoang; xà yêu sống nhờ hương hỏa, miếu bị đốt thì trả thù. |
 | `u_hung_linh` | U Hùng Lĩnh | *(chờ A5)* | U Hùng Lĩnh | Cổng phụ Hàn Vân Lĩnh *(chờ A5 chốt id + toạ độ)* | *(chờ A5 — đề xuất theo lối Vọng/Hồi)* | Sơn mạch tuyết xen rừng rậm và hoang nguyên; càng vào sâu là yêu vực hang gấu, trùm U Hùng Vương ngủ giữa mắt linh mạch. |
 | `liet_ho_hoang` | Liệt Hổ Hoang | *(chờ A5)* | Liệt Hổ Hoang | Cổng phụ Lang Hoang *(chờ A5 chốt id + toạ độ)* | *(chờ A5 — đề xuất theo lối Vọng/Hồi)* | Rừng rậm và sơn mạch hoang; cọp hiếu chiến canh từng lối, trùm Bạch Sát Hổ Vương nằm giữa rừng cỏ mọc sắc như lưỡi dao. |
+| `linh_vien_son` | Linh Viên Sơn | *(chờ A5)* | Linh Viên Sơn | Cổng phụ *(chờ A5 chốt id + toạ độ bản đồ cha)* | *(chờ A5 — đề xuất theo lối Vọng/Hồi)* | Sơn mạch xen rừng rậm và hang yêu vực; vượn hiếu học bắt chước người, tương truyền nghe kinh dưới chùa Kim Cương, càng vào sâu càng hiểm. |
 
 - **Cặp cổng** theo lối Vọng ↔ Hồi như cổng nhánh cũ (`Vọng Trạch Quan` ↔ `Hồi Phong Quan`): cổng ở bản đồ cha mang tên **Vọng `<yêu tộc>` Quan** (ngắm vào lãnh địa yêu — `Vọng Hồ Quan` / `Vọng Xà Quan`); cổng về ở bản đồ yêu tộc mang tên **Hồi `<...>` Quan** (`Hồi Cốc Quan` về phía Hắc Phong Cốc; `Hồi Hoang Quan` — giữ nguyên, KHÔNG dùng `Hồi Trạch Quan` vì tên đó ĐÃ là cổng về của Thiên Môn Hạ, `shared/src/map.ts` `thien_mon_ha_nam`).
 - **Bản đồ cha + hướng (đã chốt trong game, KHÔNG theo toạ độ nguồn):** Hồ Lâm Hải nối từ **Hắc Phong Cốc** qua cổng phụ `hac_phong_dong` ở **rìa đông** Hắc Phong Cốc; Ma Xà Hoang nối từ **Âm Sương Trạch** qua cổng phụ `am_suong_tay` ở **rìa tây phía nam** Âm Sương Trạch. (Toạ độ nguồn `dia-danh.json` — Hồ `(615, 217)` tây-bắc, Xà `(1445, 837)` đông-nam — chỉ là tham khảo lore; game đặt cổng sát rìa theo trục bắc–nam, không theo toạ độ nguồn.)
@@ -37,7 +38,7 @@
 | 2 | Xà tộc (Rắn) | Ma Xà Hoang | `yeu:34` | 3,6 | ✓ PR đợt 1 |
 | 3 | Hùng tộc (Gấu) | U Hùng Lĩnh | `yeu:7` | 3,7 | ✓ PR đợt 2 |
 | 4 | Hổ tộc (Cọp) | Liệt Hổ Hoang | `yeu:20` | 3,7 | ✓ PR đợt 2 |
-| 5 | Viên tộc (Vượn) | Linh Viên Sơn | `yeu:?` | — | chờ đợt 3 |
+| 5 | Viên tộc (Vượn) | Linh Viên Sơn | `yeu:29` | 3 | ✓ PR đợt 3 |
 
 ---
 
@@ -266,9 +267,63 @@
 
 ---
 
+## 5. Viên tộc (Vượn — Linh Viên Sơn)
+
+- **Lãnh địa + địa hình:** **Linh Viên Sơn** (`dia-danh.json` `yeu:29`, toạ độ nguồn `(x 1132.8, y 685.6)`, `cap_nen` 3). Hai địa danh con (`loai: "sao_huyet"`, cùng `toc: "vien"`): **Huyết Huyệt** (`yeu:29:sao:9503`, `cap_nen` 2,5) và **U Tinh Quật** (`yeu:29:sao:13916`, `cap_nen` 2,3). Địa hình nguồn (`dia_hinh`): **sơn mạch (`son_mach`), rừng rậm (`rung_ram`), yêu vực (`yeu_vuc`)**. Hệ (tho): **đông**.
+- **Tính cách + quan hệ:** Vượn — **hiếu học, bắt chước người; tương truyền nghe kinh dưới chùa Kim Cương sơn** (`mo_ta`). Nét đặc trưng nhất: giỏi nhại và học nhanh — học chiêu / học kinh chỉ qua một lần thấy, trùm Thính Pháp Viên Vương *"nhìn một lần rồi đánh trả đúng chiêu ấy"*, Thông Tý Viên *"ngươi ra chiêu nào, nó đánh lại đúng chiêu ấy"*. Không có quan hệ chư hầu rõ trong nguồn (khác Hùng — chư hầu Tuyết Bằng; Xà — chư hầu Chu tộc); đối lập với chính đạo ở chỗ là yêu tộc "nghe kinh" sống gần chùa.
+- **Vị trí trong địa lý Tiên Giới:** toạ độ nguồn `(1133, 686)` — phía đông, vùng sơn mạch (gần sông Kim Viên Khê `azgaar:river:108`). Là **bản đồ nhánh phụ** bậc **Hóa Thần – Luyện Hư** (theo `COT_TRUYEN.md` mục 11.3), **đề xuất nối cổng phụ từ Uy Vân Kinh**. Nét chính từ nguồn: vượn hiếu học bắt chước người, nghe kinh dưới chùa Kim Cương; trùm Thính Pháp Viên Vương học được cả thế quyền của võ tăng.
+- **Bảng quái của tộc** (từ `/content/enemies/yeu_thu/*.yaml`, lọc `toc: "vien"`):
+
+| id nguồn | Tên | `canh_gioi` | `muc` | `he` | Chiêu | Rơi (vật phẩm — tỉ lệ nếu có) | Mô tả |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `enemy.da_vien` | Dã Viên | 0 | thường | thổ | Yêu Nha Phệ, Phi Thạch Kích | Viên Mao | Vượn hoang chưa khai linh trí, mới biết ném đá và giật đồ. Giật được túi của ai, nó trèo lên cây lục từng món. |
+| `enemy.vien_con` | Bạch Viên | 1 | thường | mộc, thổ | Yêu Nha Phệ, Phi Thạch Kích, Tâm Viên Ý Mã | Yêu Bì | Vượn trắng ngồi xếp bằng trên đá, tay lần chuỗi hạt bằng quả rừng. Nó nhại tiếng tụng kinh, chưa chắc đã hiểu. |
+| `enemy.vien_linh` | Linh Viên | 2 | thường | mộc, thổ | Yêu Nha Phệ, Phi Thạch Kích, Tâm Viên Ý Mã | Khai Khiếu Châu (0,12), Viên Tâm Huyết | Nghe kinh dưới chùa Kim Cương đã ba mươi năm, đã biết nhìn người bằng ánh mắt thương hại. Nó học chiêu của ngươi nhanh hơn ngươi học chiêu của nó. |
+| `enemy.thong_ty_vien` | Thông Tý Viên | 3 | thường | kim, thổ | Yêu Nha Phệ, Phi Thạch Kích, Tâm Viên Ý Mã | Xuyên Bích Giác (0,12), Viên Tâm Huyết, Thông Tý Viên Cốt | Vượn tay dài chạm đất, cổ đeo cái ấn đồng trộm từ chùa. Ngươi ra chiêu nào, nó đánh lại đúng chiêu ấy. |
+| `enemy.vien_tinh_anh` | Kim Cương Viên | 3 | tinh anh | kim, thổ | Phi Thạch Kích, Tâm Viên Ý Mã, Mãnh Phác | Xuyên Bích Giác (0,25), Viên Tâm Huyết, Thu Thủy Kiếm Quyết | Thân đồng da sắt, lưng còn sẹo hương đốt, dấu một lần nghe trộm kinh bị tăng nhân đuổi. Nó ném đá trúng như người ném. |
+| `enemy.vien_lao_to` | Đại Thánh Viên | 4 | **boss** | mộc, kim | Phi Thạch Kích, Tâm Viên Ý Mã, Mãnh Phác, Yêu Hống | Huyền Quan Tủy (0,4), Viên Tâm Huyết ×3, Yêu Vương Nội Đan, Thái Thanh Tiên Kinh, Đại Thánh Kim Cốt, Bồ Đề Phù Bút | Cụ vượn trên đỉnh Linh Viên Sơn, ngồi thiền đến khi rêu bám lên vai. Truyền rằng chữ nào nó nghe, chữ ấy thành đạo. |
+| `enemy.thinh_kinh_bach_vien` | Thính Kinh Bạch Viên | 4 | thường | kim, thổ | Yêu Nha Phệ, Phi Thạch Kích, Tâm Viên Ý Mã, Mãnh Phác | Huyền Quan Tủy (0,12), Viên Tâm Huyết ×2, Bồ Đề Niệm Châu, Đại Thánh Kim Cốt, Bồ Đề Phù Bút | Vượn lông trắng ngồi trên mái chùa nghe tụng kinh suốt trăm năm, thuộc lòng từng chữ. Ai đi ngang, nó bắt đọc tiếp đoạn kinh dang dở. |
+| `enemy.bach_mi_vien_ton` | Bạch Mi Viên Tôn | 5 | thường | kim, mộc | Yêu Nha Phệ, Phi Thạch Kích, Tâm Viên Ý Mã, Kim Cương Phục Ma | Hư Linh Phách (0,12), Viên Tâm Huyết ×3, Đại Thánh Kim Cốt, Linh Viên Xá Lợi | Lông mày bạc dài chấm vai, ngồi trên đỉnh núi lấy móng chép kinh lên vách đá. Ai đọc trộm vách đá ấy, nó đuổi ba ngày không thôi. |
+| `enemy.thinh_phap_vien_vuong` | Thính Pháp Viên Vương | 5 | **boss** | kim, thổ | Kim Cương Phục Ma, Tâm Viên Ý Mã, Phi Thạch Kích, Yêu Huyết Tái Sinh | Hư Linh Phách (0,4), Viên Tâm Huyết ×4, Yêu Vương Nội Đan, Đại Thánh Kim Cốt, Thính Pháp Viên Tâm | Ba trăm năm ngồi dưới hiên chùa nghe tụng kinh, học được cả thế quyền của võ tăng. Ngươi ra chiêu nào, nó nhìn một lần rồi đánh trả đúng chiêu ấy. (Tính chất `phan_chan`; vào trận gọi thêm 1 Thính Kinh Bạch Viên.) |
+
+- **Rơi cấp tộc** (`toc_yeu.vien.roi`, tỉ lệ rơi sách / hạch từ mọi quái Viên): Viên Mao (0,4), Viên Tâm Huyết (0,15), Linh Viên Xá Lợi (0,07), Đại Thánh Kim Cốt (0,05), Thông Tý Viên Cốt (0,05), Thính Pháp Viên Tâm (0,03).
+- **NPC liên quan:** KHÔNG có NPC ẩn trong nhân tộc gắn tộc Viên (như Hồ — Hạ Hầu Nhu; Xà — Minh Độ). Hai NPC trùng tự "Viên" trong nguồn đều KHÔNG thuộc Viên yêu tộc: `npc.vien_giac` (Viên Giác — tăng nhân Kim Cương Tự, `/content/npc/su_mon.yaml`) và `npc.kieu_vien_son` (Kiều Viễn Sơn — Thanh Vân Kiếm Tông, "Viễn Sơn" chứ không phải "Viên").
+- **5 mẩu lore (kèm lớp sự thật):**
+  1. *"Vượn. Hiếu học, bắt chước người; tương truyền nghe kinh dưới chùa Kim Cương sơn."* — đặc tính tộc (`toc_yeu.vien.mo_ta`). Lớp `da_su` (truyền miệng về giống loài).
+  2. *"Nó học chiêu của ngươi nhanh hơn ngươi học chiêu của nó."* — Linh Viên (`enemy.vien_linh.mo_ta`). Lớp `da_su` (manh mối bắt chước — nét đặc trưng tộc).
+  3. *"Vượn tay dài chạm đất, cổ đeo cái ấn đồng trộm từ chùa. Ngươi ra chiêu nào, nó đánh lại đúng chiêu ấy."* — Thông Tý Viên (`enemy.thong_ty_vien.mo_ta`). Lớp `da_su`.
+  4. *"Ba trăm năm ngồi dưới hiên chùa nghe tụng kinh, học được cả thế quyền của võ tăng. Ngươi ra chiêu nào, nó nhìn một lần rồi đánh trả đúng chiêu ấy."* — Thính Pháp Viên Vương (`enemy.thinh_phap_vien_vuong.mo_ta`). Lớp `da_su` (chuyển `chan_tuong` nếu E muốn lộ "yêu tộc học được thế quyền võ tăng chính đạo").
+  5. *"Cụ vượn trên đỉnh Linh Viên Sơn, ngồi thiền đến khi rêu bám lên vai. Truyền rằng chữ nào nó nghe, chữ ấy thành đạo."* — Đại Thánh Viên (`enemy.vien_lao_to.mo_ta`). Lớp `da_su`.
+- **Đề xuất đặt bản đồ (Linh Viên Sơn):**
+  - **Bậc cảnh giới:** Hóa Thần – Luyện Hư (theo `COT_TRUYEN.md` mục 11.3; quái trải `canh_gioi` 0–5, trùm boss ở 4–5 — D điều chỉnh dải sinh theo bậc bản đồ).
+  - **Nối từ bản đồ có sẵn:** cổng phụ của **Uy Vân Kinh** (theo `COT_TRUYEN.md` mục 11.3 — toạ độ nguồn `(1133, 686)` chỉ là tham khảo lore; A chốt id + toạ độ cổng phụ khớp `PORTALS` Uy Vân Kinh).
+  - **3–4 địa điểm trong bản đồ:** (a) **Linh Viên Sơn** — trung tâm lãnh địa (`yeu:29`); (b) **sơn mạch + rừng rậm** (`son_mach` / `rung_ram`) — vùng Dã Viên / Bạch Viên / Linh Viên cảnh giới 0–2; (c) **hang yêu vực** (`yeu_vuc`, Huyết Huyệt `yeu:29:sao:9503` / U Tinh Quật `yeu:29:sao:13916`) — Thông Tý Viên (3), Kim Cương Viên (3), Đại Thánh Viên (4); (d) **đỉnh núi + mái chùa** (`yeu_vuc`) — Thính Kinh Bạch Viên (4), Bạch Mi Viên Tôn (5), Thính Pháp Viên Vương (5).
+- **Bảng khoá nguồn:**
+
+| Mục | Khoá nguồn | id |
+| --- | --- | --- |
+| Lãnh địa tộc | `site/data/dia-danh.json` | `yeu:29` |
+| Lãnh địa con (sao_huyet) | `site/data/dia-danh.json` | `yeu:29:sao:9503` (Huyết Huyệt), `yeu:29:sao:13916` (U Tinh Quật) |
+| Định nghĩa tộc (địa hình, hệ, mô tả, rơi) | `/content/world/toc_yeu.yaml` | `toc.vien` |
+| Quái thường bậc 0 | `/content/enemies/yeu_thu/dong_tho.yaml` | `enemy.da_vien` |
+| Quái thường bậc 1 | `/content/enemies/yeu_thu/dong_tho.yaml` | `enemy.vien_con` |
+| Quái thường bậc 2 | `/content/enemies/yeu_thu/dong_tho.yaml` | `enemy.vien_linh` |
+| Tinh anh bậc 3 | `/content/enemies/yeu_thu/dong_tho.yaml` | `enemy.vien_tinh_anh` |
+| Trùm boss bậc 4 | `/content/enemies/yeu_thu/dong_tho.yaml` | `enemy.vien_lao_to` |
+| Quái thường bậc 3 | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.thong_ty_vien` |
+| Quái thường bậc 4 | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.thinh_kinh_bach_vien` |
+| Quái thường bậc 5 | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.bach_mi_vien_ton` |
+| Trùm boss bậc 5 | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.thinh_phap_vien_vuong` |
+| Chiêu Phi Thạch Kích | `/content/enemies/yeu_thu/chieu.yaml` | `chieu.vien_nem_da` |
+| Chiêu Tâm Viên Ý Mã | `/content/enemies/yeu_thu/chieu.yaml` | `chieu.vien_bat_chuoc` |
+| Thiết bị tộc Viên Tâm Mộc Ngư | `/content/items/phap_khi/toc_yeu.yaml` | `item.vien_tam_moc_ngu` |
+| Biến cố gắn riêng tộc Viên | — | KHÔNG có (`tags.toc_yeu` trong `encounters/**` chỉ có bang / giao / hat / ho / hung / lang / xa, KHÔNG có `vien`) |
+
+---
+
 ## Ghi chú chung cho D / E / A
 
-- **Thứ tự PR:** đợt 1 (đã merge) = mục 1–2 (Hồ, Xà); **đợt 2 (PR này) = mục 3–4 (Hùng, Hổ)**; đợt 3 = Viên (mục 5). **≤ 2 tộc / PR** theo issue.
+- **Thứ tự PR:** đợt 1 (đã merge) = mục 1–2 (Hồ, Xà); đợt 2 (đã merge) = mục 3–4 (Hùng, Hổ); **đợt 3 (PR này) = mục 5 (Viên)**. **≤ 2 tộc / PR** theo issue. **Năm tộc đã ghi đủ — hết #2035 phần sổ lore yêu tộc.**
 - **Đây là tài liệu tham khảo, KHÔNG đổi game** — KHÔNG đụng `shared/` / `server/` / `client/`, KHÔNG đổi số / logic. Quái yêu tộc vào game dùng **hình có sẵn / đổi màu** (khung bí danh `mon-<kind>`, `docs/COT_TRUYEN.md` mục 11.5); mỗi bản đồ ≤ 6 trùm sinh sẵn, tổng quái < ~70 (mục 11.3).
 - **Dùng cho Dev D:** sổ này là đầu vào để D **đề xuất quái + trùm** thành tài liệu (mẫu `docs/QUAI_HOA_THAN_DE_XUAT.md`); bảng quái trên đã liệt kê đủ id nguồn / `canh_gioi` / `muc` / `he` / chiêu / rơi để D cân bằng (`can-bang`).
 - **Dùng cho Dev E:** NPC + 5 mẩu lore / tộc + biến cố (`ev.*`) là nguyên liệu viết chuỗi việc phụ + kỳ ngộ (mục 11.4).
