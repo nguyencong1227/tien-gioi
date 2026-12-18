@@ -699,6 +699,48 @@
        "value": 120
       }
      ]
+    },
+    {
+     "id": 12,
+     "name": "han_van_tay",
+     "class": "portal",
+     "x": 88,
+     "y": 696,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "value": "han_van_tay"
+      },
+      {
+       "name": "name",
+       "value": "Vọng Hùng Quan"
+      },
+      {
+       "name": "toMap",
+       "value": "u_hung_linh"
+      },
+      {
+       "name": "toPortal",
+       "value": "u_hung_linh_nam"
+      },
+      {
+       "name": "r",
+       "value": 32
+      },
+      {
+       "name": "safeR",
+       "value": 96
+      },
+      {
+       "name": "spawnX",
+       "value": 128
+      },
+      {
+       "name": "spawnY",
+       "value": 696
+      }
+     ]
     }
    ]
   }
