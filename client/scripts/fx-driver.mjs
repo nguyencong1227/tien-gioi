@@ -159,6 +159,10 @@ export const FX_CAST_SKILLS = [
   "xich_phong_an_toa",
   "hao_quang_chieu_the",
   "loi_kiep_giang_the",
+  // Luyện Khí phong / băng tồn kho đợt 5 (#2039, D): ba chiêu tự buff (hộ thể / tăng tốc / hồi) hệ Phong + Băng
+  "am_han_quyet",
+  "ngu_phong_quyet",
+  "phong_nguyet_quyet",
 ];
 
 /** Màu chữ (trùng `FX_COLOR` trong `recipes-combat.ts`; test đối chiếu). */
