@@ -2271,6 +2271,12 @@ export async function walkSingleQuest(
 
     const meBefore = room.state.players?.get(room.sessionId);
     const lastExp = meBefore?.exp ?? 0;
+    // Chụp giá trị NGUYÊN THỦY (primitive copy) TRƯỚC khi trả nhiệm vụ: meBefore là tham chiếu Schema player,
+    // sẽ bị mutate tại chỗ khi exp/realm/tier thay đổi → so meAfter.x === meBefore.x SAU đó luôn đúng (cùng
+    // instance), làm mất tác dụng kiểm "đột phá cảnh giới reset exp". Ghi lại realm/tier gốc để (a) thoát
+    // vòng chờ exp khi đột phá làm p.exp quay về đúng lastExp, (b) so đúng với giá trị gốc.
+    const beforeRealm = meBefore?.realm;
+    const beforeTier = meBefore?.tier;
 
     room.send("talk", { npcId: q.giver });
     await new Promise((res) => setTimeout(res, 80));
@@ -2316,7 +2322,15 @@ export async function walkSingleQuest(
       const expDeadline = Date.now() + 5000;
       for (;;) {
         const p = room.state.players?.get(room.sessionId);
-        if (p && (p.exp !== lastExp || (p.exp === p.expMax && lastExp + expectedExp >= p.expMax))) {
+        if (
+          p &&
+          (p.exp !== lastExp ||
+            // Đột phá cảnh giới/tầng: exp có thể đã được credit rồi bị reset về đúng lastExp → đừng chờ
+            // exp-delta mà thoát ngay khi thấy realm/tier đổi (tránh kẹt vòng chờ tới deadline).
+            p.realm !== beforeRealm ||
+            p.tier !== beforeTier ||
+            (p.exp === p.expMax && lastExp + expectedExp >= p.expMax))
+        ) {
           meAfter = p;
           break;
         }
@@ -2338,8 +2352,9 @@ export async function walkSingleQuest(
       lastExp + expectedExp >= meAfter.expMax;
 
     if (expectedExp > 0 && expGained !== expectedExp && expGained >= 0 && !isCappedAtMax) {
-      // Trường hợp đột phá cảnh giới làm reset exp thì bỏ qua kiểm tra chênh lệch đơn giản
-      if (meAfter?.realm === meBefore?.realm && meAfter?.tier === meBefore?.tier) {
+      // Trường hợp đột phá cảnh giới làm reset exp thì bỏ qua kiểm tra chênh lệch đơn giản. Dùng beforeRealm/
+      // beforeTier (giá trị gốc chụp trước khi credit) chứ KHÔNG phải meBefore (Schema instance bị mutate tại chỗ).
+      if (meAfter?.realm === beforeRealm && meAfter?.tier === beforeTier) {
         throw new Error(
           `Phần thưởng exp không khớp: kỳ vọng ${expectedExp}, thực tế nhận ${expGained}`,
         );
