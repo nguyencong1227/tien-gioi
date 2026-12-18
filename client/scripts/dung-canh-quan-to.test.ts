@@ -194,6 +194,56 @@ describe("bảng khung tờ SAI thì báo rõ (không đoán, không ghi nửa c
     }
   });
 
+  it("LƯỚI tileset (#2248, cách (T) của lát 3): `col` / `row` đi CẶP, 16x16, đúng `x = 1 + 18*col`, `y + offsetY = 1 + 18*row`, col 0..21; khung đúng lưới được nhận, lệch bất kỳ điều nào là lỗi", () => {
+    const NAME = "lac_ha.tham.hoa#0"; // khung thảm (md mẫu): sửa thành 16x16 trên lưới ô (col 3, hàng 29 của ảnh đã nối)
+    const onGrid = () => {
+      const s = fresh();
+      const f = s.frames[NAME] as unknown as Record<string, number | undefined>;
+      Object.assign(f, {
+        x: 1 + 18 * 3,
+        y: 1 + 18 * 29 - s.offsetY,
+        w: 16,
+        h: 16,
+        ax: 8,
+        ay: 16,
+        col: 3,
+        row: 29,
+      });
+      return { s, f };
+    };
+    const bad = /col \/ row phải đi cặp/;
+    // đúng lưới: nhận, và toạ độ ra `scenery.json` vẫn là (x, y + offsetY) như mọi khung (client (S) không đổi)
+    const ok = onGrid();
+    expect(msg(ok.s)).toBe("");
+    const j = buildWith(ok.s) as { frames: Record<string, Record<string, number>> };
+    expect(j.frames["lac_ha_tham_hoa_0"]).toMatchObject({ x: 55, y: 523, w: 16, h: 16 });
+    // lệch từng điều một
+    const cases: [string, (f: Record<string, number | undefined>) => void][] = [
+      ["chỉ có col", (f) => delete f.row],
+      ["chỉ có row", (f) => delete f.col],
+      ["col lẻ", (f) => (f.col = 3.5)],
+      ["col âm", (f) => (f.col = -1)],
+      ["rộng 32 (không phải ô 16)", (f) => (f.w = 32)],
+      ["cao 32 (không phải ô 16)", (f) => (f.h = 32)],
+      ["x lệch lưới 1 px", (f) => (f.x = (f.x ?? 0) + 1)],
+      ["y lệch lưới 1 px", (f) => (f.y = (f.y ?? 0) + 1)],
+      ["col không khớp x", (f) => (f.col = 4)],
+      ["row không khớp y", (f) => (f.row = 30)],
+    ];
+    for (const [label, edit] of cases) {
+      const t = onGrid();
+      edit(t.f as unknown as Record<string, number | undefined>);
+      expect(msg(t.s), label).toMatch(bad);
+    }
+    // khung đúng lưới nhưng NGOÀI 22 cột của tileset (tờ rộng hơn 396 để x không tràn trước): col 22 bị bác
+    const wide = onGrid();
+    wide.s.w = 500;
+    Object.assign(wide.f, { col: 22, x: 1 + 18 * 22 });
+    expect(msg(wide.s), "col ngoài 22 cột").toMatch(bad);
+    // khung TỰ DO (không col / row) vẫn hợp lệ dù nằm lệch lưới: chỉ khung khai col / row mới bị kiểm lưới
+    expect(msg(fresh())).toBe("");
+  });
+
   it("loại trỏ tới khung không có trong frames; tên khung ký tự lạ", () => {
     let s = fresh();
     s.kinds["lac_ha.cay.tung"] = ["lac_ha.cay.tung#0", "ma_khong_co#9"];

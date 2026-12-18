@@ -132,6 +132,11 @@ export function parseCanhQuanMd(md) {
 const footOf = (s) => (FOOTS.includes(s) ? s.split("x").map(Number) : null);
 
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+
+/** Lưới của `tileset_world.png` (mẫu `margin 1, spacing 2` của gói bản đồ): ô 16 px, bước 18 px, 22 cột. KHỚP `client/scripts/canh-quan/to-canh-quan.mjs` (`BUOC_LUOI`, `COT_LUOI`) của Dev I. */
+const GRID_TILE = 16;
+const GRID_STEP = 18;
+const GRID_COLS = 22;
 const isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /**
@@ -193,6 +198,24 @@ export function readSheet(mapId, sheet, errors) {
     ) {
       e(`khung "${name}": ax / ay ngoài khung`);
       continue;
+    }
+    // LƯỚI tileset (#2248 của I, cách (T) của lát 3: khung thảm / đá thấp 16x16 làm ô trong lớp `decor`): `col` / `row` đi CẶP, chỉ ở khung 16x16 nằm đúng lưới (đùn mép 1 px, bước 18:
+    // `x = 1 + 18 * col`, y trong ảnh ĐÃ nối `y + offsetY = 1 + 18 * row`; `y >= 0` nên hàng luôn dưới ảnh tileset gốc), `col` trong 22 cột. Lệch một điều nào là LỖI (client sẽ ghi
+    // gid = firstgid + row * 22 + col: khung lệch lưới cho ô hình rác, không báo lỗi gì).
+    if (f.col !== undefined || f.row !== undefined) {
+      const onGrid =
+        isInt(f.col, 0, GRID_COLS - 1) &&
+        isInt(f.row, 0, 4096) &&
+        f.w === GRID_TILE &&
+        f.h === GRID_TILE &&
+        f.x === 1 + GRID_STEP * f.col &&
+        f.y + sheet.offsetY === 1 + GRID_STEP * f.row;
+      if (!onGrid) {
+        e(
+          `khung "${name}": col / row phải đi cặp, ${GRID_TILE}x${GRID_TILE}, đúng lưới tileset (x = 1 + ${GRID_STEP} * col, y + offsetY = 1 + ${GRID_STEP} * row, col 0..${GRID_COLS - 1})`,
+        );
+        continue;
+      }
     }
     const fr = { x: f.x, y: f.y + sheet.offsetY, w: f.w, h: f.h };
     if (f.ax !== undefined) fr.ax = f.ax;
