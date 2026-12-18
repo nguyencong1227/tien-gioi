@@ -2271,6 +2271,12 @@ export async function walkSingleQuest(
 
     const meBefore = room.state.players?.get(room.sessionId);
     const lastExp = meBefore?.exp ?? 0;
+    // Chụp giá trị NGUYÊN THỦY (primitive copy) TRƯỚC khi trả nhiệm vụ: meBefore là tham chiếu Schema player,
+    // sẽ bị mutate tại chỗ khi exp/realm/tier thay đổi → so meAfter.x === meBefore.x SAU đó luôn đúng (cùng
+    // instance), làm mất tác dụng kiểm "đột phá cảnh giới reset exp". Ghi lại realm/tier gốc để (a) thoát
+    // vòng chờ exp khi đột phá làm p.exp quay về đúng lastExp, (b) so đúng với giá trị gốc.
+    const beforeRealm = meBefore?.realm;
+    const beforeTier = meBefore?.tier;
 
     room.send("talk", { npcId: q.giver });
     await new Promise((res) => setTimeout(res, 80));
@@ -2305,9 +2311,39 @@ export async function walkSingleQuest(
     }
 
     // 5. Xác thực phần thưởng
-    const meAfter = room.state.players?.get(room.sessionId);
-    const expGained = (meAfter?.exp ?? 0) - lastExp;
     const expectedExp = q.rewards.exp ?? 0;
+    // Thưởng exp đi đường BẤT ĐỒNG BỘ: nhiệm vụ được đánh dấu done trong sync state (quest state) TRƯỚC khi exp
+    // thực sự được credit vào player.exp. Dưới full-suite tải khe này rộng ra → đọc đồng bộ ngay sau checkDone()
+    // gặp exp cũ (expGained=0) → flake "kỳ vọng 25, thực tế nhận 0" (A báo, #2031). Chờ exp THAY ĐỔI (hoặc chạm
+    // trần expMax của đột phá) TRƯỚC khi đọc, rồi mới so bằng tuyệt đối — răng KHÔNG đổi: game KHÔNG credit exp
+    // thì waitFor hết giờ ĐỎ.
+    let meAfter: any;
+    if (expectedExp > 0) {
+      const expDeadline = Date.now() + 5000;
+      for (;;) {
+        const p = room.state.players?.get(room.sessionId);
+        if (
+          p &&
+          (p.exp !== lastExp ||
+            // Đột phá cảnh giới/tầng: exp có thể đã được credit rồi bị reset về đúng lastExp → đừng chờ
+            // exp-delta mà thoát ngay khi thấy realm/tier đổi (tránh kẹt vòng chờ tới deadline).
+            p.realm !== beforeRealm ||
+            p.tier !== beforeTier ||
+            (p.exp === p.expMax && lastExp + expectedExp >= p.expMax))
+        ) {
+          meAfter = p;
+          break;
+        }
+        checkAbort();
+        if (Date.now() > expDeadline) {
+          throw new Error(`Hết thời gian chờ exp thưởng nhiệm vụ '${q.id}' được credit`);
+        }
+        await new Promise((res) => setTimeout(res, 60));
+      }
+    } else {
+      meAfter = room.state.players?.get(room.sessionId);
+    }
+    const expGained = (meAfter?.exp ?? 0) - lastExp;
 
     // Nếu nhân vật chạm trần expMax chờ đột phá (isLastTier), exp sẽ bị kẹp ở expMax
     const isCappedAtMax =
@@ -2316,8 +2352,9 @@ export async function walkSingleQuest(
       lastExp + expectedExp >= meAfter.expMax;
 
     if (expectedExp > 0 && expGained !== expectedExp && expGained >= 0 && !isCappedAtMax) {
-      // Trường hợp đột phá cảnh giới làm reset exp thì bỏ qua kiểm tra chênh lệch đơn giản
-      if (meAfter?.realm === meBefore?.realm && meAfter?.tier === meBefore?.tier) {
+      // Trường hợp đột phá cảnh giới làm reset exp thì bỏ qua kiểm tra chênh lệch đơn giản. Dùng beforeRealm/
+      // beforeTier (giá trị gốc chụp trước khi credit) chứ KHÔNG phải meBefore (Schema instance bị mutate tại chỗ).
+      if (meAfter?.realm === beforeRealm && meAfter?.tier === beforeTier) {
         throw new Error(
           `Phần thưởng exp không khớp: kỳ vọng ${expectedExp}, thực tế nhận ${expGained}`,
         );
