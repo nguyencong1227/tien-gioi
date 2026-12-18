@@ -223,6 +223,7 @@ describe("bảng khung tờ SAI thì báo rõ (không đoán, không ghi nửa c
       ["chỉ có row", (f) => delete f.col],
       ["col lẻ", (f) => (f.col = 3.5)],
       ["col âm", (f) => (f.col = -1)],
+      ["row lẻ (y vẫn nguyên và khớp công thức)", (f) => ((f.row = 29.5), (f.y = 28))],
       ["rộng 32 (không phải ô 16)", (f) => (f.w = 32)],
       ["cao 32 (không phải ô 16)", (f) => (f.h = 32)],
       ["x lệch lưới 1 px", (f) => (f.x = (f.x ?? 0) + 1)],
