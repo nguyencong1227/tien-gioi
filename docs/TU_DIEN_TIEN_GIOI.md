@@ -125,6 +125,10 @@
 | Tranh Cường Trạm | Tranh Cuong Tram, tranh cuong tram | Trạm của Liệt Hổ Hoang. |
 | Vọng Liệt Quan | Vong Liet Quan, vong liet quan | Cổng phụ ở rìa đông Lang Hoang, lối vào Liệt Hổ Hoang; KHÔNG lẫn 'Vọng Hồ Quan' (Hồ Lâm Hải: khác dấu, nên cổng Hổ đặt tên 'Liệt') hay 'Vọng Quan' (chương 8). |
 | Hồi Đao Quan | Hoi Dao Quan, hoi dao quan | Cổng về Lang Hoang của Liệt Hổ Hoang. |
+| Linh Viên Sơn | Linh Vien Son, linh vien son | Bản đồ yêu tộc Viên (Hóa Thần - Luyện Hư), nhánh phụ của Uy Vân Kinh. |
+| Thính Kinh Trạm | Thinh Kinh Tram, thinh kinh tram | Trạm của Linh Viên Sơn. |
+| Vọng Viên Quan | Vong Vien Quan, vong vien quan | Cổng phụ ở rìa đông Uy Vân Kinh, lối vào Linh Viên Sơn; KHÔNG lẫn 'Vọng Quan' (chương 8). |
+| Hồi Vân Quan | Hoi Van Quan, hoi van quan | Cổng về Uy Vân Kinh của Linh Viên Sơn. |
 | Vô Nhai Uyên | Vo Nhai Uyen, vo nhai uyen | Ngọn tháp bốn mươi tầng dưới vực sâu (issue #2055); thủ môn Diêu Không ở Lạc Hà Trấn mở cổng. |
 
 ---

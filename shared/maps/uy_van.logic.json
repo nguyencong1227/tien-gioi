@@ -269,6 +269,48 @@
        "value": 104
       }
      ]
+    },
+    {
+     "id": 12,
+     "name": "uy_van_dong",
+     "class": "portal",
+     "x": 1976,
+     "y": 1016,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "value": "uy_van_dong"
+      },
+      {
+       "name": "name",
+       "value": "Vọng Viên Quan"
+      },
+      {
+       "name": "toMap",
+       "value": "linh_vien_son"
+      },
+      {
+       "name": "toPortal",
+       "value": "linh_vien_son_nam"
+      },
+      {
+       "name": "r",
+       "value": 32
+      },
+      {
+       "name": "safeR",
+       "value": 96
+      },
+      {
+       "name": "spawnX",
+       "value": 1936
+      },
+      {
+       "name": "spawnY",
+       "value": 1016
+      }
+     ]
     }
    ]
   }

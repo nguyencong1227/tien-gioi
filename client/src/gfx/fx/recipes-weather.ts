@@ -280,4 +280,22 @@ export const WEATHER_RECIPES: readonly FxRecipe[] = [
       zone: { w: 1200, h: 700 },
     },
   },
+  {
+    // Khói hương mảnh bay lên chậm trên sơn mạch chùa của Viên tộc (Linh Viên Sơn, mục 83 đợt 4 / A5-5: công thức TẠM do A đặt, B chỉnh khi có ảnh thật): đám khói nhỏ, mờ, xám xanh nhạt, không cộng sáng, trôi lên và lệch nhẹ; cùng chi phí với các loại khác (<= 4 s)
+    id: "weather-incense",
+    priority: 0,
+    particles: {
+      frames: ["smoke", "dot"],
+      count: WEATHER_COUNT,
+      lifespan: { min: 2600, max: 4000 },
+      speed: { min: 10, max: 26 },
+      angle: { min: 255, max: 285 },
+      scale: { start: 0.25, end: 0.6 },
+      alpha: { start: 0.35, end: 0 },
+      tint: 0xdfe8e0,
+      blend: "normal",
+      gravityY: -6,
+      zone: { w: 1200, h: 700 },
+    },
+  },
 ];

@@ -199,6 +199,15 @@ PALETTES = {
         "water": ["#8fae9a", "#d6e6d6"],
         "stone": {"mortar": "#6f6048", "stone": "#917f62", "deep": "#54472f", "hi": "#ad9c7e"},
     },
+    # Linh Viên Sơn (bản đồ yêu tộc thứ năm, A5-5): bảng màu bằng mã, sơn mạch chùa xanh ngọc rêu; bộ cây / đá / bụi dùng lại của Uy Vân Kinh (`TU_LAM_SO` = 6).
+    "linh_vien_son": {
+        "grass": ["#6fae8f", "#5c9a7c", "#47805f", "#33634a"],
+        "dirt": ["#8b8068", "#766c56", "#a29683", "#5a5242"],
+        "tuft": ["#85c2a3", "#63a083"],
+        "sand": ["#cbd2c0", "#b5bda8", "#dde3d2", "#939c88"],
+        "water": ["#8fcfc0", "#dff5ee"],
+        "stone": {"mortar": "#6f7d73", "stone": "#93a398", "deep": "#52605a", "hi": "#b1c0b5"},
+    },
 }
 
 
@@ -354,7 +363,7 @@ def with_trees(extruded, src, pal):
 # Cảnh TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: CAY / DA / BUI-01..10 = T): số thứ tự mã theo bản đồ (KHỚP `CANH_TU_LAM` của gen-assets.mjs).
 # Hình lấy từ `docs/art/tu-lam/<mã>/T.png` (do `gen-assets.mjs --tu-lam` sinh, có test canh): cây 32 x 32 thay sprite ở `TREE_FRAME`, đá / bụi 16 x 16 thay ô `SLOT_ROCK` / `SLOT_BUSH`.
 TU_LAM_DIR = os.path.join(ROOT, "docs", "art", "tu-lam")
-TU_LAM_SO = {"lac_ha": 1, "hac_phong": 2, "am_suong": 3, "han_van": 4, "lang_hoang": 5, "uy_van": 6, "trieu_khu": 7, "u_hon_dien": 8, "kiem_trach": 9, "thien_mon_ha": 10, "ho_lam_hai": 2, "ma_xa_hoang": 3, "u_hung_linh": 4, "liet_ho_hoang": 5}  # ho_lam_hai (bản đồ yêu tộc, nhánh phụ của Hắc Phong, mục 83 A5) dùng lại bộ cây / đá / bụi tự làm của bản đồ cha (hac_phong = 2)
+TU_LAM_SO = {"lac_ha": 1, "hac_phong": 2, "am_suong": 3, "han_van": 4, "lang_hoang": 5, "uy_van": 6, "trieu_khu": 7, "u_hon_dien": 8, "kiem_trach": 9, "thien_mon_ha": 10, "ho_lam_hai": 2, "ma_xa_hoang": 3, "u_hung_linh": 4, "liet_ho_hoang": 5, "linh_vien_son": 6}  # ho_lam_hai (bản đồ yêu tộc, nhánh phụ của Hắc Phong, mục 83 A5) dùng lại bộ cây / đá / bụi tự làm của bản đồ cha (hac_phong = 2)
 
 
 # Địa hình TỰ LÀM đã duyệt (mục 81: DH-01 = T): tờ vá cùng bố cục 22 x 28 ô CHƯA đùn mép do `gen-assets.mjs --tu-lam` sinh (`diaHinhTo`); ô nào của tờ vá có hình thì thay ô gốc.
@@ -654,6 +663,7 @@ MAP_PREVIEW_BOX = {
     "ma_xa_hoang": (52, 84, 76, 100),
     "u_hung_linh": (52, 84, 76, 100),
     "liet_ho_hoang": (52, 84, 76, 100),
+    "linh_vien_son": (52, 84, 76, 100),
 }
 # Bốn bản đồ ĐẦU của ảnh xem trước 05 / 06 (docs/art/huong-moi; test so từng byte): bản đồ thêm sau KHÔNG làm đổi hai ảnh đó, xem bằng `--map-view <id> <ảnh.png>`.
 PREVIEW_IDS = ("lac_ha", "hac_phong", "am_suong", "han_van")

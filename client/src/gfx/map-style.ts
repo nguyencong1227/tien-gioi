@@ -34,7 +34,8 @@ export type WeatherKind =
   | "firefly"
   | "miasma"
   | "blizzard"
-  | "razor";
+  | "razor"
+  | "incense";
 
 export interface MapStyle {
   /** Nhãn cho log / doc. */
@@ -397,6 +398,26 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
         pebble: [0x8f7e62, 0x6c5d47], // đá nâu vàng
         mushroom: [0xb5763a, 0x7f4f26], // nấm nâu cam
         bush: [0x4a4a22, 0x363618], // bụi gai úa
+      },
+    },
+  },
+  // Linh Viên Sơn (mục 83 đợt 4, A5-5; bản đồ yêu tộc thứ năm, nhánh phụ của Uy Vân Kinh): sơn mạch chùa của Viên tộc, xanh ngọc rêu, khói hương mảnh bay lên chậm (`incense`, công thức riêng). KIỂU TẠM do A đặt,
+  // B chỉnh theo ảnh thật: mát và sáng hơn Uy Vân Kinh (đỏ sẫm), sương nhạt, hoa hồng nhạt và nấm lục như rêu đá chùa.
+  linh_vien_son: {
+    label: "Linh Viên Sơn (sơn mạch chùa, khói hương)",
+    ambient: { color: 0xb8d8c4, alpha: 0.15 },
+    vignette: { color: 0x0c1810, strength: 0.48 },
+    fog: { color: 0xdcecdf, alpha: 0.2, speed: 8 },
+    weather: { kind: "incense", rate: 8 },
+    water: { shimmer: 0xd4f0e0, alpha: 0.3, speed: 4 },
+    decor: {
+      density: { tuft: 0.04, flower: 0.012, pebble: 0.045, mushroom: 0.02, bush: 0.04 },
+      palette: {
+        tuft: [0x7fb59a, 0x5e9a7e], // cỏ ngọc rêu
+        flower: [0xf0b7c4, 0xe58aa0], // hoa hồng nhạt trước chùa
+        pebble: [0x8fa59b, 0x6b8077], // đá phủ rêu
+        mushroom: [0xb8d49a, 0x85a86a], // nấm lục rêu
+        bush: [0x2f5a45, 0x234535], // bụi trà sẫm
       },
     },
   },
