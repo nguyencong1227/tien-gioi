@@ -4,14 +4,17 @@ name: Đo cặp cảnh quan (perf-scenery)
 # trên runner SwiftShader, kiểm tra độ ổn định trước khi quyết định nối vào `schedule` / nightly
 # (quy tắc 6 mục 10.3 `docs/VAN_HANH.md`).
 #
-# Quyết định cổng CI SwiftShader (A chốt 18/12 sau 2 lượt `strict_js=true` #50307556720 & #50311721716):
-# - Trên runner CI 4 vCPU chạy SwiftShader, bản thân Chrome phần mềm kéo `loadAvg1` lên 4,4-5,9 ở
-#   mọi cặp (78/78 cặp > ngưỡng cảnh báo 4), khiến JS p95 nhiễu đối xứng đảo ngẫu nhiên cặp đỏ
-#   (lượt 1: low 3/13 cặp đỏ, mid xanh; lượt 2: low xanh, mid 1/13 cặp đỏ; trong khi trung vị ứng
-#   viên <= nền). Ngược lại, `draw call` (dDraw = 0 mọi cặp) và `heap` (-0,6..+1,3 MB) ổn định 78/78.
+# Quyết định cổng CI SwiftShader (A chốt 18/12 sau các lượt đo thật #50307556720, #50311721716, #50321366770):
+# - Trên runner CI 4 vCPU chạy SwiftShader, bản thân Chrome phần mềm kéo `loadAvg1` lên 3,7-5,9
+#   (bão hòa CPU 95-100%), khiến JS p95 nhiễu đối xứng đảo ngẫu nhiên cặp đỏ kể cả khi một cặp
+#   rơi ngay dưới ngưỡng 4 (lượt #50321366770: `trieu_khu` `loadAvg1 = 3,95` dJs +0,8 ms trong khi
+#   `u_hon_dien` `loadAvg1 = 3,78` ngay cạnh dJs -0,8 ms). Ngược lại, `draw call` (dDraw = 0 mọi
+#   cặp) và `heap` (-0,8..+1,3 MB) ổn định tuyệt đối 156/156 cặp qua cả 4 lượt CI.
 # - Vì vậy CỔNG CỨNG CI = draw call + heap (+ ready / tierActual), `strict_js` mặc định `false`
-#   (JS p95 chỉ BÁO + cảnh báo nhiễu khi tải > 4). Giữ tuỳ chọn `strict_js: true` để thử lại trên
-#   runner rảnh / cấu hình khác sau này.
+#   và truyền `--js-report-only` / `PERF_JS_REPORT_ONLY=1` để JS p95 LUÔN chỉ báo + cảnh báo
+#   không phụ thuộc ngưỡng `load > 4`. Giữ tuỳ chọn `strict_js: true` để thử lại trên runner rảnh.
+# - Ngân sách thời gian: `timeout-minutes: 40` (nâng từ 30 sau khi job `high` chạm `26m57s` và
+#   `27m48s` — 2/4 lượt > 25 phút trên VM chậm).
 # - KHÔNG thêm `schedule:` cho tới khi có >= 5 lượt CI `strict_js=false` `no_retry` liên tiếp xanh
 #   và A chốt.
 on:
@@ -36,7 +39,7 @@ on:
         required: false
         default: ""
       strict_js:
-        description: "Chặn cứng JS p95 vượt trần chênh lệch (mặc định false trên CI SwiftShader vì Chrome phần mềm kéo loadAvg1 4,4-5,9 gây nhiễu JS p95; cổng cứng CI là draw call + heap + ready, bật true chỉ khi thử trên runner rảnh khác)"
+        description: "Chặn cứng JS p95 vượt trần chênh lệch (mặc định false trên CI SwiftShader: truyền --js-report-only / PERF_JS_REPORT_ONLY=1 để JS p95 luôn chỉ báo do tải 3,7-5,9 gây nhiễu; cổng cứng là draw call + heap + ready + tierActual; bật true chỉ khi thử trên runner rảnh)"
         type: boolean
         required: false
         default: false
@@ -57,11 +60,11 @@ jobs:
     # CHỈ chạy 3 bậc low / mid / high: bậc ultra (Rất cao) đòi hỏi máy tính có GPU rời + >= 8 lõi
     # (`isUltraCapable` ở `client/src/gfx/quality.ts`), trên runner CI không có GPU sẽ âm thầm hạ bậc
     # và bị `tierMismatchNote` đánh hỏng. Chia ma trận theo bậc (3 job song song) để mỗi job đo đủ
-    # 12 bản đồ + ca camera rừng dày (`kiem_trach-rung-day`) x 3 lượt = 78 lần Chrome trong ~15-18 phút
-    # (an toàn dưới `timeout-minutes: 30`), KHÔNG thử lại (`no_retry`).
+    # 12 bản đồ + ca camera rừng dày (`kiem_trach-rung-day`) x 3 lượt = 78 lần Chrome trong ~14-28 phút
+    # (đặt `timeout-minutes: 40` để `high` trên VM chậm — từng 26m57s & 27m48s — không chạm trần), KHÔNG thử lại (`no_retry`).
     name: Cảnh quan perf (${{ matrix.tier }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -144,6 +147,8 @@ jobs:
           fi
           if [ "$IN_STRICT_JS" = "true" ]; then
             args+=(--strict-js)
+          else
+            args+=(--js-report-only)
           fi
 
           node client/scripts/measure-mobile-perf.mjs "${args[@]}"
@@ -153,6 +158,7 @@ jobs:
         env:
           PERF_TIME_SLACK: ${{ inputs.time_slack || '1.5' }}
           PERF_STRICT_JS: ${{ inputs.strict_js == true && '1' || '0' }}
+          PERF_JS_REPORT_ONLY: ${{ inputs.strict_js == true && '0' || '1' }}
         run: node client/scripts/perf-gate.mjs docs/perf-scenery-results.json
 
       - name: Lưu artifact kết quả cặp cảnh quan (${{ matrix.tier }})
