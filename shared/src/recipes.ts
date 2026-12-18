@@ -480,6 +480,20 @@ export const PHU_RECIPES: RecipeDef[] = [
     ["vay_mang", 6],
     ["da_ho", 6],
   ]),
+  // Phù đợt 3 (#2027): ba phù bậc Kim Đan -> Nguyên Anh (rarity 3), nguyên liệu theo band bậc phù [3,4] (test ban-phu-lat2
+  // "nguyên liệu HỢP cảnh giới" khoá: quái bậc 3 = Âm Sương Trạch, bậc 4 = Hàn Vân Lĩnh). Phí Linh thạch theo bậc, chỗ xả tiền.
+  lp("che_thanhlien", "phu_thuy_thanhlien", 7000, [
+    ["suong_mao", 6],
+    ["doc_nang", 3],
+  ]),
+  lp("che_tuyetvuc", "phu_bang_tuyetvuc", 16000, [
+    ["han_lang_mao", 6],
+    ["tuong_cot", 4],
+  ]),
+  lp("che_doansinh", "phu_am_doansinh", 19000, [
+    ["phong_nha_vu", 6],
+    ["doc_tuoc_nang", 4],
+  ]),
 ];
 
 export const RECIPES: RecipeDef[] = [
