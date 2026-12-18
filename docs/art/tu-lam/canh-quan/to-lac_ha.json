@@ -2,6 +2,7 @@
   "mapId": "lac_ha",
   "w": 396,
   "h": 154,
+  "offsetY": 504,
   "frames": {
     "lac_ha.cay.hoe_co_thu#0": {
       "x": 2,

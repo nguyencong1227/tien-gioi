@@ -2,7 +2,7 @@
 /**
  * Ghi "TỜ CẢNH QUAN" TỰ LÀM của từng bản đồ (mục 84, #2141) vào `docs/art/tu-lam/canh-quan/`:
  *   to-<id>.png   tờ rộng 396 px (mọi loại x biến thể của `docs/canh-quan/<id>.md`)
- *   to-<id>.json  bảng khung `{ frames: { tên: { x, y, w, h, ax, ay } }, kinds: { id loại: [tên khung theo biến thể] } }`, toạ độ TRONG TỜ
+ *   to-<id>.json  bảng khung `{ offsetY (chiều cao ảnh tileset gốc trước khi nối tờ: cộng vào `y` khi ghi `scenery.json`), frames: { tên: { x, y, w, h, ax, ay } }, kinds: { id loại: [tên khung theo biến thể] } }`, toạ độ TRONG TỜ
  * `client/scripts/art/dung-tileset-world.py` (`with_canh_quan`) nối tờ này DƯỚI `tileset_world.png` của gói bản đồ (cùng một texture); người ghi `scenery.json`
  * cộng thêm chiều cao ảnh gốc (`TILESET_CAO`) vào `y`.
  *
@@ -32,7 +32,7 @@ export function toCua(mapId, docsDir) {
     throw new Error(
       `${mapId}: tờ cao ${sheet.h}, ảnh sau khi nối ${TILESET_CAO + sheet.h} > ${ANH_CAO_TOI_DA}`,
     );
-  const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, frames, kinds }, null, 2)}\n`;
+  const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, offsetY: TILESET_CAO, frames, kinds }, null, 2)}\n`;
   return { png: sheet.toPNG(), json, sheet, frames, kinds };
 }
 

@@ -190,9 +190,13 @@ describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
       const j = JSON.parse(fs.readFileSync(path.join(TO_DIR, `to-${id}.json`), "utf8")) as {
         w: number;
         h: number;
+        offsetY: number;
         frames: Record<string, Frame>;
       };
       expect([j.w, j.h]).toEqual([to.w, to.h]);
+      // hợp đồng với B (#2231): `offsetY` = chiều cao ảnh tileset TRƯỚC khi nối tờ, nên `offsetY + h` = chiều cao ảnh trong gói
+      expect(j.offsetY).toBe(TILESET_CAO);
+      expect(j.offsetY + j.h).toBe(pack.h);
       // mọi khung có hình (không khung nào trỏ vào vùng trống của tờ)
       for (const [name, f] of Object.entries(j.frames)) {
         let n = 0;
