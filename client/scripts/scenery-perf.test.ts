@@ -874,14 +874,44 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       });
     });
 
-    it("ứng viên: chỉ `done` + đã huỷ hết cây cũ mới sẵn sàng", () => {
+    it("ứng viên: chỉ `done` + đã huỷ hết cây cũ + đã ghi xong thảm chờ mới sẵn sàng", () => {
       expect(run("cand", {}).ready).toBe(false); // chưa có `scenery` (cờ chưa nhận)
       expect(run("cand", { scenery: { state: "running" }, retiringTrees: [] }).ready).toBe(false);
       const draining = run("cand", { scenery: { state: "done" }, retiringTrees: [{}] });
       expect(draining.ready).toBe(false);
       expect(draining.note).toContain("còn huỷ cây cũ");
+      // lát 3b-2 (#2264): thảm ghi dần theo lô -> còn `thamPending` hoặc `pendingGridTiles` thì chưa sẵn sàng
+      const putting = run("cand", {
+        scenery: { state: "done", thamPending: 800 },
+        retiringTrees: [],
+        pendingGridTiles: [],
+      });
+      expect(putting).toMatchObject({ ready: false, final: false });
+      expect(putting.note).toContain("còn ghi thảm");
+      expect(putting.note).not.toContain("còn huỷ cây cũ");
+      const queued = run("cand", {
+        scenery: { state: "done", thamPending: 0 },
+        retiringTrees: [],
+        pendingGridTiles: [{}],
+      });
+      expect(queued).toMatchObject({ ready: false, final: false });
+      expect(queued.note).toContain("còn ghi thảm");
+      const both = run("cand", {
+        scenery: { state: "done", thamPending: 400 },
+        retiringTrees: [{}],
+      });
+      expect(both.ready).toBe(false);
+      expect(both.note).toContain("còn huỷ cây cũ");
+      expect(both.note).toContain("còn ghi thảm");
+      expect(
+        run("cand", {
+          scenery: { state: "done", thamPending: 0 },
+          retiringTrees: [],
+          pendingGridTiles: [],
+        }).ready,
+      ).toBe(true);
       expect(run("cand", { scenery: { state: "done" }, retiringTrees: [] }).ready).toBe(true);
-      expect(run("cand", { scenery: { state: "done" } }).ready).toBe(true); // không có mảng huỷ = đã xong
+      expect(run("cand", { scenery: { state: "done" } }).ready).toBe(true); // tương thích ngược khi chưa có mảng huỷ / thảm chờ
     });
 
     it("ứng viên `kept`: KHÔNG đợi thêm (final), kèm lý do; `kept` + lỗi thì ghi lỗi", () => {
