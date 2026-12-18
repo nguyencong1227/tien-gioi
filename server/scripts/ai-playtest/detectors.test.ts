@@ -16,6 +16,15 @@ function s(t: number, x: number, y: number): PlayerSample {
   return { t, x, y };
 }
 
+/** Chuỗi mẫu ĐỨNG YÊN lấy mẫu dày (mặc định 16ms ≈ 60 FPS) từ 0 tới tEndMs — mô phỏng idle lành mạnh.
+ * Mẫu cuối ĐẢM BẢO đúng tEndMs để cửa số thời gian chính xác (= tEndMs). */
+function denseStationary(tEndMs: number, stepMs = 16, x = 100, y = 100): PlayerSample[] {
+  const out: PlayerSample[] = [];
+  for (let t = 0; t < tEndMs; t += stepMs) out.push(s(t, x, y));
+  out.push(s(tEndMs, x, y)); // đảm bảo mẫu cuối đúng tEndMs → cửa sổ = tEndMs
+  return out;
+}
+
 describe("filterConsoleNoise — bỏ nhiễu console quen thuộc", () => {
   it("bỏ dòng `seat reservation expired` (rớt ghế nối lại, KHÔNG phải lỗi game)", () => {
     expect(filterConsoleNoise(["seat reservation expired."])).toEqual([]);
@@ -49,11 +58,22 @@ describe("filterConsoleNoise — bỏ nhiễu console quen thuộc", () => {
     ]);
     expect(out).toEqual(["TypeError: boom"]);
   });
+
+  // C review #2230: nhiễu rỗng `""` khiến `includes("")` luôn đúng → nuốt sạch MỌI lỗi thật.
+  it("nhiễu chứa chuỗi rỗng KHÔNG được nuốt lỗi thật (lọc bỏ nhiễu rỗng)", () => {
+    const out = filterConsoleNoise(["TypeError: boom"], ["", "  "]);
+    expect(out).toEqual(["TypeError: boom"]);
+  });
 });
 
 describe("filterConsoleNoise — gọn mỗi lỗi thành một dòng", () => {
   it("cắt stack trace đa dòng: chỉ giữ dòng đầu", () => {
     const out = filterConsoleNoise(["Error: boom\n    at foo (x.ts:1:2)\n    at bar (y.ts:3:4)"]);
+    expect(out).toEqual(["Error: boom"]);
+  });
+
+  it("cắt đa dòng kể cả xuống dòng Windows (\\r\\n): chỉ giữ dòng đầu", () => {
+    const out = filterConsoleNoise(["Error: boom\r\n    at foo (x.ts:1:2)"]);
     expect(out).toEqual(["Error: boom"]);
   });
 
@@ -94,6 +114,12 @@ describe("stallWhileHolding — giữ phím mà pred KHÔNG đổi (dung sai ng�
     expect(out).toBeNull();
   });
 
+  // C review #2230: so 2 điểm đầu–cuối sẽ báo OAN khi nhân vật chạy đi rồi VÒNG VỀ gần điểm cũ.
+  it("chạy đi 100px rồi vòng về gần điểm đầu → KHÔNG báo (đã di chuyển, KHÔNG phải stall)", () => {
+    const out = stallWhileHolding([s(0, 100, 100), s(1000, 200, 100), s(2000, 100.4, 100.4)]);
+    expect(out).toBeNull();
+  });
+
   it("cửa sổ quá ngắn (< minHoldMs) → KHÔNG báo (chưa đủ dữ liệu)", () => {
     const out = stallWhileHolding([s(0, 100, 100), s(300, 100, 100)]);
     expect(out).toBeNull();
@@ -130,45 +156,76 @@ describe("driftAfterRelease — nhả phím rồi pred vẫn nhích (dung sai gr
     expect(out).toBeNull();
   });
 
-  // Răng đột biến: nếu bỏ grace (dùng mẫu đầu làm reference), quán tính đầu sẽ báo drift oan → đỏ.
-  it("graceMs chặn báo drift cho quán tính trong 150ms đầu (răng cho grace)", () => {
-    // Quán tính: nhích mạnh trong 100ms đầu rồi dừng hẳn. Nếu bỏ grace → báo oan.
-    const out = driftAfterRelease([s(0, 100, 100), s(100, 150, 100), s(300, 150, 100)]);
-    expect(out).toBeNull(); // qua grace, vị trí đã dừng → KHÔNG báo
+  // C review #2230: thời gian TƯƠNG ĐỐI theo samples[0].t — lát cắt sau khi nhả phím ở t>0.
+  it("lát bắt đầu ở t=1000: quán tính trong 100ms đầu rồi dừng → KHÔNG báo (grace tương đối)", () => {
+    // Nếu so TUYỆT ĐỐI `s.t >= 150` sẽ chọn ngay samples[0] (t=1000) và bỏ qua dung sai → báo oan.
+    const out = driftAfterRelease([s(1000, 100, 100), s(1100, 150, 100), s(1300, 150, 100)]);
+    expect(out).toBeNull();
+  });
+
+  it("lát bắt đầu ở t=1000: sau grace vẫn trôi → báo drift", () => {
+    const out = driftAfterRelease([s(1000, 100, 100), s(1200, 100, 100), s(1400, 140, 100)]);
+    expect(out?.kind).toBe("drift");
+  });
+
+  it("trôi ra xa rồi server giật ngược về chỗ cũ ở mẫu cuối → vẫn báo drift (đo max từ ref)", () => {
+    const out = driftAfterRelease([
+      s(0, 100, 100),
+      s(200, 100, 100),
+      s(300, 160, 100),
+      s(400, 100, 100),
+    ]);
+    expect(out?.kind).toBe("drift");
   });
 });
 
-describe("stuckWhenIdle — KHÔNG đầu vào mà kẹt (chuỗi mẫu + FPS)", () => {
-  it("không đầu vào, pred KHÔNG đổi gì trong cả bước → báo stuck", () => {
-    const out = stuckWhenIdle([s(0, 100, 100), s(1000, 100, 100), s(2000, 100.4, 100.4)], 60);
-    expect(out?.kind).toBe("stuck");
-  });
-
-  it("không đầu vào nhưng pred đổi → KHÔNG báo (nhân vật phản hồi)", () => {
-    const out = stuckWhenIdle([s(0, 100, 100), s(1000, 100, 100), s(2000, 200, 100)], 60);
+describe("stuckWhenIdle — MÀN HÌNH ĐƠ (FPS thấp / không có mẫu mới), KHÔNG phải đứng yên idle", () => {
+  // C review #2230: đứng yên ở FPS bình thường là BÌNH THƯỜNG — KHÔNG được báo stuck (dương tính giả).
+  it("idle đứng yên ở 60 FPS, mẫu dày → KHÔNG báo (trạng thái bình thường, KHÔNG phải kẹt)", () => {
+    const out = stuckWhenIdle(denseStationary(1000), 60);
     expect(out).toBeNull();
   });
 
-  it("bước quá ngắn (< minIdleMs) → KHÔNG báo", () => {
-    const out = stuckWhenIdle([s(0, 100, 100), s(300, 100, 100)], 60);
-    expect(out).toBeNull();
-  });
-
-  it("FPS dưới fpsFloor → báo stuck (màn hình đơ) dù pred có đổi", () => {
-    const out = stuckWhenIdle([s(0, 100, 100), s(1000, 100, 100), s(2000, 200, 100)], 5);
+  it("idle đứng yên ở 60 FPS nhưng có FPS-min thấp → báo stuck (khung hình đơ)", () => {
+    const out = stuckWhenIdle(denseStationary(1000), 5);
     expect(out?.kind).toBe("stuck");
     expect(out?.detail).toContain("FPS thấp");
   });
 
-  it("FPS đủ cao và pred đổi → KHÔNG báo", () => {
-    const out = stuckWhenIdle([s(0, 100, 100), s(1000, 100, 100), s(2000, 200, 100)], 60);
+  it("FPS đủ cao nhưng KHÔNG có mẫu mới trong khoảng quá lâu → báo stuck (màn hình kẹt)", () => {
+    // Gap 800ms giữa mẫu 0 và 1 (>= maxGapMs 500) dù FPS-min cao → vòng render ngừng sinh mẫu.
+    const out = stuckWhenIdle(
+      [s(0, 100, 100), s(800, 100, 100), s(1200, 100, 100)],
+      60,
+      1000,
+      10,
+      500,
+    );
+    expect(out?.kind).toBe("stuck");
+    expect(out?.detail).toContain("không nhận mẫu mới");
+  });
+
+  it("FPS cao, mẫu đều đặn (gap < maxGapMs) → KHÔNG báo dù đứng yên", () => {
+    const out = stuckWhenIdle(denseStationary(1000), 60, 1000, 10, 500);
     expect(out).toBeNull();
   });
 
-  // Răng đột biến: siết fpsFloor xuống 0 (hoặc bỏ so FPS) → ca "FPS thấp" không còn báo → đỏ.
+  it("bước quá ngắn (< minIdleMs) → KHÔNG báo", () => {
+    const out = stuckWhenIdle([s(0, 100, 100), s(300, 100, 100)], 5);
+    expect(out).toBeNull();
+  });
+
+  // Răng đột biến: bỏ so FPS (fpsFloor) → ca "FPS thấp" không còn báo → đỏ.
   it("fpsFloor thực sự kích hoạt tín hiệu FPS (răng cho fpsFloor)", () => {
-    const moving = [s(0, 100, 100), s(1000, 100, 100), s(2000, 200, 100)];
-    expect(stuckWhenIdle(moving, 5, 1000, 1.5, 10)).not.toBeNull(); // FPS thấp → báo
-    expect(stuckWhenIdle(moving, 60, 1000, 1.5, 10)).toBeNull(); // FPS cao + đổi → im
+    const idle = denseStationary(1000);
+    expect(stuckWhenIdle(idle, 5, 1000, 10, 500)).not.toBeNull(); // FPS thấp → báo
+    expect(stuckWhenIdle(idle, 60, 1000, 10, 500)).toBeNull(); // FPS cao + đều đặn → im
+  });
+
+  // Răng đột biến: bỏ/maxGapMs vô hạn → ca "không có mẫu mới" không còn báo → đỏ.
+  it("maxGapMs thực sự kích hoạt tín hiệu thiếu mẫu (răng cho maxGapMs)", () => {
+    const gappy = [s(0, 100, 100), s(800, 100, 100), s(1200, 100, 100)];
+    expect(stuckWhenIdle(gappy, 60, 1000, 10, 500)).not.toBeNull(); // gap lớn → báo
+    expect(stuckWhenIdle(gappy, 60, 1000, 10, 100000)).toBeNull(); // maxGapMs lớn → im
   });
 });
