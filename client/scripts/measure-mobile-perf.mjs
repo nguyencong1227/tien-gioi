@@ -44,6 +44,12 @@ import {
   parseAvatarDriverReport,
 } from "./avatar-driver.mjs";
 import { DRAW_COUNTER_SOURCE, parseDrawCounterSnapshot } from "./draw-counter.mjs";
+import {
+  CAMERA_VISIBLE_JS,
+  formatVisibleDeltaSummary,
+  parseCameraVisible,
+  summarizeVisibleDelta,
+} from "./camera-visible.mjs";
 import { FX_DRIVER_SOURCE, parseFxDriverReport } from "./fx-driver.mjs";
 import {
   evaluateSceneryDelta,
@@ -681,6 +687,21 @@ try {
     await cdpSend("Runtime.evaluate", {
       expression: `window.__tgPerf.reset(); window.__tgDraw && window.__tgDraw.reset()`,
     });
+    // Tuổi trang lúc bắt đầu cửa sổ lấy mẫu (nit của B ở #2217: tự kiểm chênh tuổi trang giữa nền và ứng viên)
+    const rawSampleStartMs = sc.pair
+      ? (
+          await cdpSend("Runtime.evaluate", {
+            expression: `Math.round(performance.now())`,
+            returnByValue: true,
+          })
+        )?.result?.result?.value
+      : null;
+    const sampleStartMs =
+      typeof rawSampleStartMs === "number" &&
+      Number.isFinite(rawSampleStartMs) &&
+      rawSampleStartMs >= 0
+        ? rawSampleStartMs
+        : null;
     // Số đo hệ ngoại hình (cộng dồn từ lúc dựng cảnh) ở ĐẦU cửa sổ lấy mẫu: lấy hiệu với số ở cuối ra số trong cửa sổ
     const AVATAR_STATS_JS = `JSON.stringify(window.__scene && window.__scene.avatar ? window.__scene.avatar.controller.stats() : null)`;
     const avatarStart = sc.avatar
@@ -747,6 +768,17 @@ try {
       expression: `JSON.stringify(window.__tgDraw ? window.__tgDraw.snapshot() : null)`,
       returnByValue: true,
     });
+    // Đếm sprite / đối tượng hiển thị trong cửa sổ camera (nit L4 ở #2185 / #2156: draw call không thấy khi thêm nhiều sprite cùng atlas)
+    const cameraVisible = sc.pair
+      ? parseCameraVisible(
+          (
+            await cdpSend("Runtime.evaluate", {
+              expression: CAMERA_VISIBLE_JS,
+              returnByValue: true,
+            })
+          )?.result?.result?.value,
+        )
+      : null;
     const driverRes = sc.drive
       ? await cdpSend("Runtime.evaluate", {
           expression: `window.__tgAvatarDriver ? window.__tgAvatarDriver.stop() : null`,
@@ -884,7 +916,8 @@ try {
         emitterLimit,
         heapMb,
         heapGcMb,
-        // Cặp cảnh quan (#2156; chỉ kịch bản `pair`): khoá cặp, vai trò, đã ở đúng đường vẽ chưa, tải máy lúc đo (`scenery-perf.mjs`)
+        // Cặp cảnh quan (#2156; chỉ kịch bản `pair`): khoá cặp, vai trò, đã ở đúng đường vẽ chưa, tải máy lúc đo (`scenery-perf.mjs`),
+        // kèm số sprite hiển thị trong cửa sổ camera (`camera-visible.mjs`) và tuổi trang lúc bắt đầu lấy mẫu (nit B #2217)
         ...(sc.pair
           ? {
               pair: sc.pair,
@@ -893,6 +926,10 @@ try {
               readyNote: tierNote || (pairReady?.note ?? ""),
               tierActual,
               loadAvg1: Number(os.loadavg()[0].toFixed(2)),
+              visibleSprites: cameraVisible?.sprites ?? null,
+              visibleScenery: cameraVisible?.scenery ?? null,
+              visibleTotal: cameraVisible?.total ?? null,
+              sampleStartMs,
             }
           : {}),
         // Ngoại hình theo lớp (null nếu kịch bản không đo): xem `summarizeAvatarWindow`
@@ -942,6 +979,11 @@ try {
       console.log(
         `  ${statusTag} JS Update p95: ${resItem.updateP95Ms} ms (Ngân sách: <= ${maxJsAllowed} ms) | Draw call TB / p95: ${resItem.drawCallsAvg ?? "?"} / ${resItem.drawCallsP95 ?? "?"} (${resItem.drawCallFrames} khung) | FPS: ${resItem.fpsAvg} (rAF p95: ${resItem.frameP95Ms} ms) | Heap: ${resItem.heapMb} MB (sau GC: ${resItem.heapGcMb} MB)`,
       );
+      if (sc.pair) {
+        console.log(
+          `  - Camera: sprite hiển thị ${cameraVisible ? `${cameraVisible.sprites} (cảnh quan ${cameraVisible.scenery}/${cameraVisible.sceneryTotal}, tổng ${cameraVisible.total}, cửa sổ ${cameraVisible.cameraW}x${cameraVisible.cameraH})` : "?"} | tuổi trang lấy mẫu: ${sampleStartMs ?? "?"} ms`,
+        );
+      }
     }
 
     if (!snap) {
@@ -1060,6 +1102,8 @@ if (pairItems.length > 0) {
     "\n=== CẶP CẢNH QUAN (nền `visual=1` so với ứng viên `+ scenery=1`, trung vị các lượt) ===",
   );
   console.log(formatSceneryDeltaSummary(delta));
+  const visibleMd = formatVisibleDeltaSummary(summarizeVisibleDelta(pairItems));
+  if (visibleMd) console.log(visibleMd);
   if (!delta.ok) process.exitCode = 1;
   if (forceWrite) {
     const PAIR_JSON_PATH = path.join(REPO, "docs/perf-scenery-results.json");

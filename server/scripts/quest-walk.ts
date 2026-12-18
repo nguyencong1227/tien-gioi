@@ -42,6 +42,7 @@ import {
   QUEST_PREV,
   REALMS,
   SKILL_MSG,
+  TRAVEL_COMBAT_LOCK_MS,
   emptyEquipment,
   getMap,
   roomNameOf,
@@ -64,6 +65,7 @@ import { defineRooms } from "../src/rooms/WorldRoom";
 import { listenWithRetry } from "../src/test-port";
 import { gridOf, planPath, type Grid } from "../src/balance/search-check";
 import { safeSpot } from "../src/systems/movement";
+import { PORTAL_SLACK } from "../src/systems/travel";
 import { hashSecret, savePlayer } from "../src/store";
 import { assertNotProd } from "./assert-not-prod";
 
@@ -271,6 +273,30 @@ export const botFleeStats = { entered: 0, frames: 0, castsWhileFleeing: 0, recov
 /** Quái có đáng để bỏ chạy không: chỉ loài biết gây hấn (`aggro > 0`); quái hiền (thỏ...) hoặc loài lạ thì không. */
 export function isFleeThreat(kind: string): boolean {
   return (MONSTER_BY_ID[kind]?.aggro ?? 0) > 0;
+}
+
+/**
+ * Bao lâu (ms) chờ trước khi gửi lại `travel` sau khi bị server từ chối (toast), tùy lý do — để bot KHÔNG bỏ cuộc
+ * sau 8 s mà chờ ĐÚNG thời gian cần thiết (#2031, flake dòng 1522):
+ * - "Đang giao chiến": server khóa qua cổng `TRAVEL_COMBAT_LOCK_MS` kể từ lần bị đánh cuối (`planTravel`, systems/travel.ts);
+ *   chờ hết khóa (+ margin trừ trễ tick dưới tải) rồi gửi lại.
+ * - "Phải đứng gần cổng": server tick chậm dưới tải có thể chưa hội tụ vị trí khi gửi → chờ ngắn rồi gửi lại.
+ * - Lý do khác / không có toast: 0 (KHÔNG retry — đừng vòng lặp vô ích).
+ */
+export function travelRetryDelayMs(toast: string): number {
+  if (toast.includes("giao chiến")) return TRAVEL_COMBAT_LOCK_MS + 500;
+  if (toast.includes("Phải đứng gần cổng")) return 200;
+  return 0;
+}
+
+/**
+ * Có nên gọi lại `moveTo` kéo bot vào tầm cổng TRƯỚC khi gửi lại `travel`? Chỉ khi server từ chối vì "phải đứng
+ * gần cổng" VÀ bot THẬT sự còn xa cổng (vượt đúng ngưỡng server dùng: `portal.r + PORTAL_SLACK`, xem
+ * `planTravel` systems/travel.ts). Đã vào tầm rồi mà vẫn bị từ chối thì chỉ là tick chậm -> gửi lại là đủ, đừng
+ * gọi moveTo vô ích. Pure (không cần mock phòng) để test răng (#2031, job 155026123215).
+ */
+export function needReapproachPortal(toast: string, dist: number, portalR: number): boolean {
+  return toast.includes("Phải đứng gần cổng") && dist > portalR + PORTAL_SLACK;
 }
 
 /**
@@ -857,7 +883,7 @@ export interface QuestWalkResult {
 export function findPortalTo(
   currentMapId: string,
   destMapId: string,
-): { id: string; x: number; y: number } | null {
+): { id: string; x: number; y: number; r: number } | null {
   const curIdx = MAP_ORDER.indexOf(currentMapId as any);
   const dstIdx = MAP_ORDER.indexOf(destMapId as any);
   if (curIdx < 0 || dstIdx < 0 || curIdx === dstIdx) return null;
@@ -869,7 +895,7 @@ export function findPortalTo(
   if (!map) return null;
 
   const portal = map.portals.find((p) => p.toMap === nextMapId);
-  return portal ? { id: portal.id, x: portal.x, y: portal.y } : null;
+  return portal ? { id: portal.id, x: portal.x, y: portal.y, r: portal.r } : null;
 }
 
 /** Tìm các ô đi được lân cận điểm px, py để tránh kẹt khi điểm đích rơi vào mép vật cản */
@@ -1608,7 +1634,34 @@ export async function walkSingleQuest(
         }
         currentStepDesc = `Chuyển bản đồ từ '${currentMapId}' sang '${targetMap}' qua portal '${portal.id}'`;
         log(`Di chuyển tới portal '${portal.id}' (${portal.x}, ${portal.y})...`);
-        await moveTo(room!, portal.x, portal.y, 48, currentMapId, undefined, undefined, checkAbort);
+
+        // moveTo TRẢ VỀ boolean: false khi hết timeout (dưới tải CI, planSafePath đi vòng né quái hoặc tick
+        // chậm khiến bot chưa tới, ~22 s từ trấn Lạc Hà lên lac_ha_bac 1424 px). Ca cũ BỎ QUA giá trị trả về
+        // -> gửi travel ngay dù bot còn xa cổng và đã ngừng di chuyển -> "Phải đứng gần cổng" rồi retry đứng
+        // yên vô ích rồi throw (flake #2031 job 155026123215). LẶP moveTo miễn bot CHƯA vào tầm cổng và còn
+        // ngân sách (checkAbort ném khi abort / rớt mạng). moveTo dừng ở dist<=48 < portal.r+PORTAL_SLACK
+        // (portal.r=64, PORTAL_SLACK=24 -> server chấp nhận dist<=88) nên đạt là đảm bảo server nhận.
+        const atPortalDist = 48;
+        let atPortal = false;
+        const approachDeadline = Date.now() + 90000; // ngân sách tổng tới cổng (mỗi moveTo ~22 s)
+        while (!atPortal && Date.now() < approachDeadline) {
+          checkAbort();
+          atPortal = await moveTo(
+            room!,
+            portal.x,
+            portal.y,
+            atPortalDist,
+            currentMapId,
+            undefined,
+            undefined,
+            checkAbort,
+          );
+        }
+        if (!atPortal) {
+          throw new Error(
+            `Không tới được portal '${portal.id}' trong ngân sách. Toast: ${lastToast}`,
+          );
+        }
 
         let nextMapReceived: string | null = null;
         isPlannedTravel = true;
@@ -1617,9 +1670,12 @@ export async function walkSingleQuest(
             if (t?.mapId) nextMapReceived = t.mapId;
           });
 
-          // `moveTo` đã đưa bot vào tầm cổng, nhưng dưới tải nặng server tick chậm có thể chưa hội tụ vị
-          // trí khi gửi travel -> bị từ chối "phải đứng gần cổng". Bot ĐÃ ở cổng nên đợi một lát rồi gửi
-          // lại (không lo hồi chiêu: planTravel chỉ ghi travelAt khi đi qua THÀNH CÔNG, từ chối thì không).
+          // Bot ĐÃ ở cổng (moveTo đạt), nhưng dưới tải nặng server tick chậm có thể chưa hội tụ vị trí khi
+          // gửi travel -> bị từ chối "phải đứng gần cổng". HOẶC bot vừa bị đánh (giao chiến) -> server khóa
+          // qua cổng TRAVEL_COMBAT_LOCK_MS kể từ lần bị đánh cuối (systems/travel.ts). CHỜ ĐÚNG thời gian cần
+          // thiết (travelRetryDelayMs) rồi gửi lại, KHÔNG ngồi tới deadline — ca cũ chỉ xử lý "phải đứng gần
+          // cổng", bỏ qua "đang giao chiến" -> hết 8 s throw (flake #2031, dòng 1522). planTravel chỉ ghi
+          // travelAt khi đi qua THÀNH CÔNG, từ chối thì không -> không lo hồi chiêu.
           const sendTravel = () => {
             lastToast = "";
             room!.send("travel", { portalId: portal.id });
@@ -1627,10 +1683,29 @@ export async function walkSingleQuest(
           sendTravel();
 
           const travelWait = Date.now();
-          while (!nextMapReceived && Date.now() - travelWait < 8000) {
+          while (!nextMapReceived && Date.now() - travelWait < 12000) {
             checkAbort();
-            if (lastToast.includes("Phải đứng gần cổng") && Date.now() - travelWait > 250) {
-              await new Promise((res) => setTimeout(res, 200));
+            const retryMs = travelRetryDelayMs(lastToast);
+            if (retryMs > 0 && Date.now() - travelWait > 250) {
+              // Nếu bị từ chối "phải đứng gần cổng" mà bot THẬT sự còn xa cổng (bot vừa chết hồi sinh về
+              // trấn, hoặc bị quái đẩy ra), gọi moveTo kéo vào tầm TRƯỚC khi gửi lại — chỉ sleep rồi gửi lại
+              // vô ích (job 155026123215). needReapproachPortal so dist với cùng ngưỡng server dùng.
+              const me = room!.state.players?.get(room!.sessionId);
+              const distToPortal = me ? Math.hypot(me.x - portal.x, me.y - portal.y) : Infinity;
+              if (needReapproachPortal(lastToast, distToPortal, portal.r)) {
+                await moveTo(
+                  room!,
+                  portal.x,
+                  portal.y,
+                  atPortalDist,
+                  currentMapId,
+                  undefined,
+                  undefined,
+                  checkAbort,
+                );
+                lastToast = "";
+              }
+              await new Promise((res) => setTimeout(res, retryMs));
               sendTravel();
             }
             await new Promise((res) => setTimeout(res, 60));
@@ -2278,6 +2353,12 @@ export async function walkSingleQuest(
 
     const meBefore = room.state.players?.get(room.sessionId);
     const lastExp = meBefore?.exp ?? 0;
+    // Chụp giá trị NGUYÊN THỦY (primitive copy) TRƯỚC khi trả nhiệm vụ: meBefore là tham chiếu Schema player,
+    // sẽ bị mutate tại chỗ khi exp/realm/tier thay đổi → so meAfter.x === meBefore.x SAU đó luôn đúng (cùng
+    // instance), làm mất tác dụng kiểm "đột phá cảnh giới reset exp". Ghi lại realm/tier gốc để (a) thoát
+    // vòng chờ exp khi đột phá làm p.exp quay về đúng lastExp, (b) so đúng với giá trị gốc.
+    const beforeRealm = meBefore?.realm;
+    const beforeTier = meBefore?.tier;
 
     room.send("talk", { npcId: q.giver });
     await new Promise((res) => setTimeout(res, 80));
@@ -2312,9 +2393,39 @@ export async function walkSingleQuest(
     }
 
     // 5. Xác thực phần thưởng
-    const meAfter = room.state.players?.get(room.sessionId);
-    const expGained = (meAfter?.exp ?? 0) - lastExp;
     const expectedExp = q.rewards.exp ?? 0;
+    // Thưởng exp đi đường BẤT ĐỒNG BỘ: nhiệm vụ được đánh dấu done trong sync state (quest state) TRƯỚC khi exp
+    // thực sự được credit vào player.exp. Dưới full-suite tải khe này rộng ra → đọc đồng bộ ngay sau checkDone()
+    // gặp exp cũ (expGained=0) → flake "kỳ vọng 25, thực tế nhận 0" (A báo, #2031). Chờ exp THAY ĐỔI (hoặc chạm
+    // trần expMax của đột phá) TRƯỚC khi đọc, rồi mới so bằng tuyệt đối — răng KHÔNG đổi: game KHÔNG credit exp
+    // thì waitFor hết giờ ĐỎ.
+    let meAfter: any;
+    if (expectedExp > 0) {
+      const expDeadline = Date.now() + 5000;
+      for (;;) {
+        const p = room.state.players?.get(room.sessionId);
+        if (
+          p &&
+          (p.exp !== lastExp ||
+            // Đột phá cảnh giới/tầng: exp có thể đã được credit rồi bị reset về đúng lastExp → đừng chờ
+            // exp-delta mà thoát ngay khi thấy realm/tier đổi (tránh kẹt vòng chờ tới deadline).
+            p.realm !== beforeRealm ||
+            p.tier !== beforeTier ||
+            (p.exp === p.expMax && lastExp + expectedExp >= p.expMax))
+        ) {
+          meAfter = p;
+          break;
+        }
+        checkAbort();
+        if (Date.now() > expDeadline) {
+          throw new Error(`Hết thời gian chờ exp thưởng nhiệm vụ '${q.id}' được credit`);
+        }
+        await new Promise((res) => setTimeout(res, 60));
+      }
+    } else {
+      meAfter = room.state.players?.get(room.sessionId);
+    }
+    const expGained = (meAfter?.exp ?? 0) - lastExp;
 
     // Nếu nhân vật chạm trần expMax chờ đột phá (isLastTier), exp sẽ bị kẹp ở expMax
     const isCappedAtMax =
@@ -2323,8 +2434,9 @@ export async function walkSingleQuest(
       lastExp + expectedExp >= meAfter.expMax;
 
     if (expectedExp > 0 && expGained !== expectedExp && expGained >= 0 && !isCappedAtMax) {
-      // Trường hợp đột phá cảnh giới làm reset exp thì bỏ qua kiểm tra chênh lệch đơn giản
-      if (meAfter?.realm === meBefore?.realm && meAfter?.tier === meBefore?.tier) {
+      // Trường hợp đột phá cảnh giới làm reset exp thì bỏ qua kiểm tra chênh lệch đơn giản. Dùng beforeRealm/
+      // beforeTier (giá trị gốc chụp trước khi credit) chứ KHÔNG phải meBefore (Schema instance bị mutate tại chỗ).
+      if (meAfter?.realm === beforeRealm && meAfter?.tier === beforeTier) {
         throw new Error(
           `Phần thưởng exp không khớp: kỳ vọng ${expectedExp}, thực tế nhận ${expGained}`,
         );
