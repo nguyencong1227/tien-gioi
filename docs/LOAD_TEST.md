@@ -2847,12 +2847,12 @@ Dòng `[FLEE]` (cả 3 nhiệm vụ cộng): AFTER **193** (150 Rút lui + **43 
 
 > Nguyên nhân: vùng nguy hiểm (`dangerAt` cao) mà `thach_quy` / `hac_giao` cần để sinh KHÔNG trùng với khu bot tuần tra (gần NPC giao việc / an toàn). **Ứng viên cho Dev E:** thêm vùng sinh rõ (`SpawnZoneDef`) cho quái Kim Đan `am_suong` gần khu nhiệm vụ, HOẶC Dev A nới tầm săn / đưa điểm tuần tra vào vùng dangerAt cao. Đây là việc kẹt có giá trị nhất — không phải "bot yếu".
 
-**Nhóm B — Gục vì bầy lai khi đứng nhặt đồ (2 việc, có thể chập chờn theo may rủi sinh quái):**
+**Nhóm B — Gục vì bầy lai (đứng nhặt đồ / đang săn bị vây) (2 việc, có thể chập chờn theo may rủi sinh quái):**
 
-- `nop_nanh` (`lac_ha`, Luyện Khí): *"Bot gục ngã … khí huyết 309 -> 16/350 trong 9,7 s; quanh bot (<= 400 px): 7 lang (gần nhất 63 px), 5 ho (gần nhất 78 px), 2 mang (gần nhất 149 px)"* — nhặt 5 `nanh_soi` bắt bot đứng yên giữa bầy lai (3 loài), bị vây và chết. Việc nhặt đồ (collect) dễ chết hơn việc săn (phải đứng một chỗ).
-- `suong_ho_quay` (`am_suong`, Kim Đan): *"khí huyết 2452 -> 211/2716 trong 9,9 s; quanh bot: 2 doc_thiem (179 px), 2 hac_giao (60 px), 1 thach_quy (293 px)"* — cùng cơ chế bầy lai.
+- `nop_nanh` (`lac_ha`, Luyện Khí, `collect` nhặt 5 `nanh_soi`): *"Bot gục ngã … khí huyết 309 -> 16/350 trong 9,7 s; quanh bot (<= 400 px): 7 lang (gần nhất 63 px), 5 ho (gần nhất 78 px), 2 mang (gần nhất 149 px)"* — nhặt đồ bắt bot đứng yên giữa bầy lai (3 loài), bị vây và chết. Việc nhặt đồ (collect) dễ chết hơn vì buộc đứng một chỗ.
+- `suong_ho_quay` (`am_suong`, Kim Đan, `kill` săn 20 `suong_ho`): *"khí huyết 2452 -> 211/2716 trong 9,9 s; quanh bot: 2 doc_thiem (179 px), 2 hac_giao (60 px), 1 thach_quy (293 px)"* — KHÔNG phải nhặt đồ: là việc săn di chuyển, bot vẫn bị bầy lai (hac_giao trùm + doc_thiem + thach_quy) dồn và gục giữa lúc săn.
 
-> Lưu ý: gục vì bầy lai PHỤ THUỘC may rủi sinh quái — `lang_hai` (`lac_ha`) lượt trước gục, lượt này đạt (45,8 s). `nop_nanh` chết đều (nhặt đồ buộc đứng yên). **Ứng viên cho Dev E / Dev A:** bot vừa lùi vừa nhặt (kite khi collect), HOẶC giảm mật độ spawn gần nguồn rơi, HOẶC đưa điểm nhặt vào nơi thưa quái.
+> Lưu ý: gục vì bầy lai PHỤ THUỘC may rủi sinh quái — `lang_hai` (`lac_ha`) lượt trước gục, lượt này đạt (45,8 s). Cơ chế khác nhau nhưng cùng kết quả: `nop_nanh` (collect) chết đều vì buộc đứng yên; `suong_ho_quay` (kill, di chuyển) vẫn bị vây gục — cho thấy bầy lai ở `am_suong` / `lac_ha` mạnh tới mức kể cả việc săn chạy nhảy cũng khó sống. **Ứng viên cho Dev E / Dev A:** bot kite (vừa lùi vừa đánh) cho cả collect lẫn kill, HOẶC giảm mật độ spawn gần khu nhiệm vụ, HOẶC đưa điểm nhiệm vụ vào nơi thưa quái.
 
 **Nhóm C — Vật phẩm chỉ rơi từ trùm / quái hiếm (`lac_ha`, 1 việc, mềm):**
 
