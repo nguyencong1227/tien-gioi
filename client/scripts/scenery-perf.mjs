@@ -324,16 +324,17 @@ export function groupSceneryPairs(results) {
 /**
  * Đánh giá mọi cặp: hiệu trung vị `ứng viên - nền` của từng chỉ số so với trần của bậc.
  * @param {any[]} results
- * @param {{ caps?: typeof SCENERY_DELTA_CAPS, requirePairs?: boolean, strictJs?: boolean }} [opts] `requirePairs` (mặc định true): không có cặp nào là VI PHẠM
+ * @param {{ caps?: typeof SCENERY_DELTA_CAPS, requirePairs?: boolean, strictJs?: boolean, jsReportOnly?: boolean }} [opts] `requirePairs` (mặc định true): không có cặp nào là VI PHẠM
  * (cổng được bật mà harness không còn sinh cặp thì không được xanh); `strictJs` (mặc định false): true thì JS p95 vượt trần là vi phạm KỂ CẢ khi tải máy cao
- * (runner rảnh, `--strict-js`), false thì vượt trần lúc tải > `SCENERY_LOAD_WARN` chỉ là CẢNH BÁO (JS p95 là số duy nhất nhiễu theo tải máy)
+ * (runner rảnh, `--strict-js`, luôn thắng `jsReportOnly`); `jsReportOnly` (mặc định false): true thì JS p95 vượt trần LUÔN chỉ cảnh báo kể cả khi tải `<= SCENERY_LOAD_WARN`
+ * (dùng trên runner CI 4 vCPU chạy SwiftShader nơi `loadAvg1` 3,7-4,0 vẫn bão hòa CPU; cổng cứng giữ nguyên draw call + heap + ready); mặc định cả hai false thì chỉ hạ cảnh báo khi tải > `SCENERY_LOAD_WARN`
  * @returns {{ ok: boolean, violations: { id: string, metric: string, actual: number | string, limit: number | string }[],
- *   rows: { pair: string, tier: string, cpu: string, runs: { base: number, cand: number }, load: number | null, deltas: Record<string, number | null>, caps: any, bad: string[] }[],
+ *   rows: { pair: string, tier: string, cpu: string, runs: { base: number, cand: number }, load: number | null, deltas: Record<string, number | null>, caps: any, bad: string[], noisy?: boolean, jsReported?: boolean }[],
  *   warnings: string[] }}
  */
 export function evaluateSceneryDelta(
   results,
-  { caps = SCENERY_DELTA_CAPS, requirePairs = true, strictJs = false } = {},
+  { caps = SCENERY_DELTA_CAPS, requirePairs = true, strictJs = false, jsReportOnly = false } = {},
 ) {
   const violations = [];
   const rows = [];
@@ -450,8 +451,14 @@ export function evaluateSceneryDelta(
       row.deltas[metric.key] = delta;
       if (delta > limit) {
         // JS p95 là số duy nhất NHIỄU theo tải máy (đo 18/12: hiệu -1,0 .. +1,6 ms theo cả hai chiều ở tải 10-17, trong khi draw call +0 và heap trong +-0,6 MB tất định).
-        // Tải máy biết được và cao quá thì vượt trần chỉ CẢNH BÁO (nhiễu, không phải chi phí thật); `strictJs` (runner rảnh) hoặc tải không biết thì vẫn là vi phạm.
-        if (
+        // `jsReportOnly` (CI SwiftShader 4 vCPU nơi tải 3,7-4,0 đã bão hòa CPU) luôn hạ vượt trần JS sang cảnh báo (trừ khi `strictJs` bật).
+        // Mặc định (`!jsReportOnly && !strictJs`): chỉ hạ cảnh báo khi tải máy biết được và > SCENERY_LOAD_WARN; tải thấp / không biết vẫn là vi phạm.
+        if (metric.key === "updateP95Ms" && !strictJs && jsReportOnly) {
+          warnings.push(
+            `${id}: ${metric.label} thêm ${delta} ${metric.unit} vượt trần +${limit} (chế độ chỉ báo JS p95 trên CI SwiftShader, không tính vi phạm; tải máy ${load ?? "?"})`,
+          );
+          row.jsReported = true;
+        } else if (
           metric.key === "updateP95Ms" &&
           !strictJs &&
           load !== null &&
@@ -493,7 +500,7 @@ export function formatSceneryDeltaSummary(evaluation) {
   for (const r of evaluation.rows) {
     const c = r.caps ?? {};
     lines.push(
-      `| \`${r.pair}\` | ${r.tier} | ${r.cpu} | ${r.runs.base} / ${r.runs.cand} | ${f(r.load)} | ${sign(r.deltas.updateP95Ms)} / +${f(c.jsP95Ms)} | ${sign(r.deltas.drawCallsP95)} / +${f(c.drawCalls)} | ${sign(r.deltas.heapGcMb)} / +${f(c.heapGcMb)} | ${r.bad.length ? "❌ " + r.bad.join(", ") : r.noisy ? "⚠️ JS nhiễu (tải cao)" : "✅"} |`,
+      `| \`${r.pair}\` | ${r.tier} | ${r.cpu} | ${r.runs.base} / ${r.runs.cand} | ${f(r.load)} | ${sign(r.deltas.updateP95Ms)} / +${f(c.jsP95Ms)} | ${sign(r.deltas.drawCallsP95)} / +${f(c.drawCalls)} | ${sign(r.deltas.heapGcMb)} / +${f(c.heapGcMb)} | ${r.bad.length ? "❌ " + r.bad.join(", ") : r.jsReported ? "⚠️ JS chỉ báo" : r.noisy ? "⚠️ JS nhiễu (tải cao)" : "✅"} |`,
     );
   }
   for (const w of evaluation.warnings ?? []) lines.push("", `⚠️ ${w}`);
