@@ -122,7 +122,7 @@ describe("chỉ nạp loại ĐÃ CÓ HÌNH (mặc định: cây)", () => {
     expect(
       visualPackPaths("lac_ha", "tileset_world.png")!.json.replace("visual.json", "scenery.json"),
     ).toBe(sceneryPackPath("lac_ha"));
-    expect([...DRAWABLE_GROUPS]).toEqual(["cay", "canh"]);
+    expect([...DRAWABLE_GROUPS]).toEqual(["cay", "canh", "tham"]);
   });
 
   it("mặc định chỉ còn loại cây (thảm / cảnh bỏ), looks chỉ của loại còn lại, khung giữ nguyên", () => {
@@ -249,6 +249,77 @@ describe("gói CÓ khung thật của tờ cảnh quan (L4): bộ chuyển đổ
       const sp = treeSpriteOf(p.kind, p.variant, got.catalog.frames, got.looks.get(p.kind.id));
       expect(sp.real).toBeNull();
       expect([sp.originX, sp.originY]).toEqual([0.5, 1]);
+    }
+  });
+});
+
+describe("thảm 1x1 có khung thật (lát 3b-2): nạp thành loại vẽ được, vẽ bằng Ô lớp decor", () => {
+  type RawKind = { id: string; blocks: boolean; w: number; d: number; frames: string[] };
+  /** Gói mô phỏng đầu ra bộ dựng có bảng khung CHO THẢM: mỗi biến thể một khung 16 x 16 trên lưới (neo (8, 16), hàng 28 của ảnh đã nối). `only` giới hạn ở vài loại. */
+  const withRealTham = (id: string, only?: readonly string[]) => {
+    const raw = json(id);
+    let n = 0;
+    for (const k of raw.kinds as RawKind[]) {
+      if (!k.id.includes(".tham.") || (only && !only.includes(k.id))) continue;
+      k.frames = k.frames.map((_, v) => {
+        const name = `${k.id.replace(/\./g, "_")}_${v}`;
+        raw.frames[name] = { x: 1 + 18 * n, y: 505, w: 16, h: 16, ax: 8, ay: 16 };
+        n++;
+        return name;
+      });
+    }
+    return raw;
+  };
+
+  it("mặc định nạp thảm 1x1 có khung THẬT (cả hai loại thảm của md mẫu); gói chưa có khung thật thì thảm bị bỏ như trước", () => {
+    const got = sceneryFromPackJson(withRealTham("lac_ha"), "lac_ha")!;
+    expect(got.catalog.kinds.filter((k) => k.group === "tham").map((k) => k.id)).toEqual([
+      "lac_ha.tham.co",
+      "lac_ha.tham.hoa",
+    ]);
+    expect(got.catalog.kinds.every((k) => k.group !== "tham" || !k.blocks)).toBe(true);
+    const none = sceneryFromPackJson(json("lac_ha"), "lac_ha")!;
+    expect(none.catalog.kinds.some((k) => k.group === "tham")).toBe(false);
+  });
+
+  it("thảm có chân khác 1x1, hoặc một khung trỏ tới tên không có trong bảng, bị bỏ cả loại (không có đường Image cho thảm)", () => {
+    const wide = withRealTham("lac_ha");
+    (wide.kinds as RawKind[]).find((k) => k.id === "lac_ha.tham.hoa")!.w = 2;
+    const got = sceneryFromPackJson(wide, "lac_ha")!;
+    expect(got.catalog.kinds.filter((k) => k.group === "tham").map((k) => k.id)).toEqual([
+      "lac_ha.tham.co",
+    ]);
+    const miss = withRealTham("lac_ha");
+    delete miss.frames["lac_ha_tham_co_1"];
+    const got2 = sceneryFromPackJson(miss, "lac_ha")!;
+    expect(got2.catalog.kinds.filter((k) => k.group === "tham").map((k) => k.id)).toEqual([
+      "lac_ha.tham.hoa",
+    ]);
+  });
+
+  it("rải 4 bậc cùng thảm: V1-V9 sạch (cây + thảm), mọi thảm là vật KHÔNG chặn nằm ở `floor`, bố cục CÂY và ĐÁ không đổi khi nạp thêm thảm", () => {
+    const id = "lac_ha";
+    const map = getMap(id)!;
+    const npcs = npcSpotsOf(id);
+    const withTham = sceneryFromPackJson(withRealTham(id), id)!.catalog;
+    const without = sceneryFromPackJson(json(id), id)!.catalog;
+    for (const tier of ["low", "mid", "high", "ultra"] as const) {
+      const a = placeScenery(map, withTham, tier, npcs);
+      const b = placeScenery(map, without, tier, npcs);
+      expect(
+        sceneryViolations(map, a, withTham, tier, npcs, { groups: ["cay", "tham"] }),
+        `${id}/${tier}`,
+      ).toEqual([]);
+      const key = (p: { kind: { id: string }; x: number; y: number; variant: number }) =>
+        `${p.kind.id}@${p.x},${p.y}:${p.variant}`;
+      expect(a.objects.map(key), `${id}/${tier}: cây (objects)`).toEqual(b.objects.map(key));
+      expect(
+        a.floor.filter((p) => p.kind.group !== "tham").map(key),
+        `${id}/${tier}: vật chặn thấp`,
+      ).toEqual(b.floor.map(key));
+      const tham = a.floor.filter((p) => p.kind.group === "tham");
+      expect(tham.length, `${id}/${tier}`).toBeGreaterThan(0);
+      for (const p of tham) expect(p.kind.blocks).toBe(false);
     }
   });
 });

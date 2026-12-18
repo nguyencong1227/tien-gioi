@@ -127,22 +127,22 @@ describe("nối cảnh quan ở WorldScene", () => {
     const f = body("applyScenery");
     // chỉ chia khi `rocksOk` (đá lệch phủ thì không đụng gì); sprite `Image` chỉ nhận phần còn lại
     expect(f).toMatch(
-      /const plan = planRocks\(rocksOk \? rocks : \[\], frames, this\.rockTileGrid\(key\)\);/,
+      /const grid = this\.tileGrid\(key\);\s*const plan = planRocks\(rocksOk \? rocks : \[\], frames, grid\);/,
     );
     // ghi ô đá SAU khối try dựng sprite (lỗi ở sprite thì chưa đổi ô nào), cùng điều kiện `rocksOk` với việc gỡ ô mặc định
-    expect(f.indexOf("this.putRockTiles(plan.tiles);")).toBeGreaterThan(
+    expect(f.indexOf("this.putGridTiles(plan.tiles);")).toBeGreaterThan(
       f.indexOf("this.createSceneryTrees("),
     );
     expect(f).toMatch(
-      /if \(rocksOk\) \{\s*this\.removeRockTiles\(plan\.images\);\s*const tp = performance\.now\(\);\s*this\.putRockTiles\(plan\.tiles\);\s*st\.putMs = performance\.now\(\) - tp;[^\n]*\s*\}/,
+      /const tp = performance\.now\(\);\s*if \(rocksOk\) \{\s*this\.removeRockTiles\(plan\.images\);\s*this\.putGridTiles\(plan\.tiles\);\s*\}\s*this\.putGridTiles\(tham\.tiles\);[^\n]*\s*st\.putMs = performance\.now\(\) - tp;/,
     );
-    const put = body("putRockTiles");
+    const put = body("putGridTiles");
     expect(put).toMatch(/this\.visualLayers\[1\]/); // lớp `decor`
     expect(put).toMatch(/decor\.putTileAt\(t\.gid, t\.x, t\.y, false\)/);
     expect(put).toMatch(/if \(tile && t\.flip\) tile\.setFlip\(true, false\)/);
     expect(put, "đồ hoạ KHÔNG đổi va chạm").not.toMatch(/map\.tiles/);
     // lưới lấy từ tileset của `visual.json` đã kiểm + cỡ ảnh texture THẬT (không suy từ `tilecount`)
-    const g = body("rockTileGrid");
+    const g = body("tileGrid");
     expect(g).toMatch(/this\.visualMap\?\.tileset/);
     expect(g).toMatch(/firstgid: ts\.firstgid/);
     expect(g).toMatch(/baseRows: Math\.ceil\(ts\.tilecount \/ ts\.columns\)/); // số hàng THẬT của tileset gốc, không suy từ cỡ ảnh
@@ -150,6 +150,27 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(g).toMatch(/if \(!ts \|\| !src\) return null;/);
     // số liệu cho e2e
     expect(f).toMatch(/st\.rockTiles = 0;/);
+  });
+
+  it("thảm 16x16 là Ô của lớp `decor` (lát 3b-2): chỉ thảm của `set.floor`, chỉ vào ô nguồn TRỐNG của `visual.json` (GID 0, không đè cỏ cao / đá / thân cây), ghi SAU khối try dựng sprite, cùng lưới với đá; không ghi `map.tiles`", () => {
+    const f = body("applyScenery");
+    expect(f).toMatch(
+      /const tham = planFloorTiles\(\s*set\.floor\.filter\(\(p\) => p\.kind\.group === "tham"\),\s*frames,\s*grid,\s*\(x, y\) => vm\.decor\[y \* vm\.width \+ x\] === 0,\s*\);/,
+    );
+    // nguồn trống đọc từ dữ liệu `visual.json` (KHÔNG từ lớp đang vẽ: ô đá đã đổi gid không được tính là trống)
+    expect(f).toMatch(/const vm = this\.visualMap!;/);
+    expect(f.indexOf("this.putGridTiles(tham.tiles);")).toBeGreaterThan(
+      f.indexOf("this.createSceneryTrees("),
+    );
+    // số liệu thảm cho E2E; lỗi dựng sprite thì về 0 (chưa ghi ô nào)
+    expect(f).toMatch(
+      /st\.thamTiles = tham\.tiles\.length;\s*st\.thamOccupied = tham\.occupied;\s*st\.thamUndrawable = tham\.undrawable;/,
+    );
+    expect(f).toMatch(
+      /st\.thamTiles = 0;\s*st\.thamOccupied = 0;\s*st\.thamUndrawable = 0;\s*const rocksOk/,
+    );
+    expect(f.match(/st\.thamTiles = 0;/g)!.length, "đặt 0 ở cả đường lỗi dựng sprite").toBe(2);
+    expect(f, "đồ hoạ KHÔNG đổi va chạm").not.toMatch(/map\.tiles\s*(\[[^\]]*\])?\s*=[^=]/);
   });
 
   it("khung THẬT của tờ cảnh quan (L4): hình lấy từ `treeSpriteOf` (qua bộ nhớ theo loại), khung thật phải nằm TRỌN trong ảnh mới đăng ký (không thì ném lỗi -> giữ cây mặc định), neo theo `ax` / `ay`, không nhuộm", () => {
