@@ -394,7 +394,41 @@ async function main() {
       // Bản đồ CÓ `scenery.json` thật (sinh từ docs/canh-quan/<id>.md): phải rải bằng catalog của GÓI, không lùi về catalog tạm; md hỏng kiểu nào làm cả bản đồ
       // giữ cây mặc định ("kept": vd cây Cao 1 làm số ô phủ lệch số ô cây) thì đỏ ở dòng trên, gói không tải được thì đỏ ở dòng này
       must(st2.source === "pack", `${mapId} phải rải bằng gói thật, đang source "${st2.source}"`);
-      ok(`${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây`);
+      // L4 (#2141): gói có KHUNG THẬT của tờ cảnh quan (khung khác `tg_tree`) thì cây của loại đó phải vẽ bằng khung thật (`realFrames`, và đúng từng ấy sprite `sc:` trong cảnh); gói chưa có tờ thì
+      // không cây nào dùng khung thật. Đọc tệp gói trong client/dist để kịch bản tự theo khi I thêm tờ cho bản đồ khác (không phải sửa danh sách ở đây).
+      const packJson = JSON.parse(
+        readFileSync(path.join(clientDist, "packs", `map-${mapId}`, "scenery.json"), "utf8"),
+      ) as { kinds: { id: string; frames: string[] }[] };
+      const treeKinds = packJson.kinds.filter((k) => k.id.includes(".cay."));
+      const realKinds = treeKinds.filter((k) => k.frames.every((f) => f !== "tg_tree")).length;
+      const scSprites = Number(
+        await ev(
+          `window.__scene.visualTrees.filter((t) => String(t.frame.name).startsWith("sc:")).length`,
+        ),
+      );
+      must(
+        scSprites === st2.realFrames,
+        `${mapId}: ${scSprites} sprite khung thật trong cảnh != realFrames ${st2.realFrames}`,
+      );
+      if (realKinds === 0) {
+        must(
+          st2.realFrames === 0,
+          `${mapId}: gói chưa có tờ mà ${st2.realFrames} cây dùng khung thật`,
+        );
+      } else {
+        must(
+          st2.realFrames > 0,
+          `${mapId}: gói có khung thật cho ${realKinds}/${treeKinds.length} loài cây mà không cây nào vẽ bằng khung thật (${JSON.stringify(st2)})`,
+        );
+        if (realKinds === treeKinds.length)
+          must(
+            st2.realFrames === st2.objects,
+            `${mapId}: mọi loài cây có khung thật mà chỉ ${st2.realFrames}/${st2.objects} cây vẽ bằng khung thật`,
+          );
+      }
+      ok(
+        `${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây${st2.realFrames > 0 ? `, ${st2.realFrames} cây vẽ bằng KHUNG THẬT (${realKinds}/${treeKinds.length} loài)` : ""}`,
+      );
     }
 
     // ---------------------------------------------------------------- 6. L1b: gói có `scenery.json`
