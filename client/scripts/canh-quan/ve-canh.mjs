@@ -171,6 +171,76 @@ LOAI.khac = (c, R, P) => {
   c.blob(8, 10, 2.6, 2.6, P.mai);
 };
 
+/** Cảnh RIÊNG của từng vùng (cột `Loại` = `khac`): nhận theo slug cuối của id trong md; khung 16 x 32 (Chân 1x1, Cao 2, không chặn). */
+export const KHAC_CANH = {
+  /** Kiếm cắm lẻ loi: một thanh kiếm dài cắm thẳng, chuôi quấn vải mục, lưỡi sáng yếu. */
+  kiem_cam_le_loi(c, R, P) {
+    const thep = c.use(0xa9b0b8);
+    const vai = c.use(0x7a5a48);
+    for (let y = 12; y <= 29; y++) {
+      c.put(7, y, thep, 0, 1);
+      c.put(8, y, thep, y % 7 === 3 ? 2 : 1, 1);
+      c.put(9, y, thep, 2, 1);
+    }
+    c.put(8, 16, P.trang, 0, 1); // ánh loé trên lưỡi
+    c.put(7, 15, P.trang, 0, 1);
+    box(c, P.toi, 4, 10, 12, 11);
+    for (let y = 4; y <= 9; y++) {
+      c.put(7, y, vai, y % 2 ? 0 : 2, 1);
+      c.put(8, y, vai, y % 2 ? 1 : 2, 1);
+      c.put(9, y, vai, 2, 1);
+    }
+    c.blob(8.5, 3, 1.8, 1.6, P.toi);
+    // dải vải mục buông
+    for (let i = 0; i < 5; i++) c.put(10 + (i > 2 ? 1 : 0), 6 + i, vai, i % 2 ? 1 : 0, 1);
+    c.blob(8.5, 30, 5, 1.8, P.da);
+    void R;
+  },
+  /** Cọc neo xích gỉ: cọc gỗ đen quấn vòng xích gỉ, một đoạn xích buông xuống bùn. */
+  coc_neo_xich_gi(c, R, P) {
+    const gi = c.use(0x9a5a34);
+    box(c, P.toi, 6, 8, 10, 31);
+    for (let y = 11; y < 30; y += 4) c.put(7 + ((y >> 2) % 2), y, P.toi, 0);
+    // đầu cọc vát
+    c.put(6, 8, P.toi, 0);
+    for (const y of [14, 16, 18])
+      for (let x = 5; x <= 11; x++) c.put(x, y, gi, x < 8 ? 0 : x > 9 ? 2 : 1, 1);
+    // xích buông: mắt xích so le xuống đất
+    for (let i = 0; i < 6; i++) {
+      const x = 12 + (i > 3 ? 1 : 0);
+      const y = 19 + i * 2;
+      c.put(x, y, gi, 0, 1);
+      c.put(x + (i % 2 ? 0 : 1), y + 1, gi, 2, 1);
+    }
+    c.put(12, 31, gi, 1, 1);
+    c.put(11, 31, gi, 2, 1);
+    void R;
+  },
+  /** Cọc cờ huyết: cọc gỗ đen căng lá cờ đỏ thẫm rách tua, bay lệch. */
+  coc_co_huyet(c, R, P) {
+    const co = c.use(0x8a1f24);
+    for (let y = 2; y <= 31; y++) {
+      c.put(3, y, P.toi, 0, 1);
+      c.put(4, y, P.toi, 2, 1);
+    }
+    c.blob(4, 2, 1.6, 1.4, P.toi);
+    for (let x = 5; x <= 13; x++) {
+      const k = x - 5;
+      const top = 4 + Math.round(Math.sin(k / 2.2) * 1.2);
+      const rach = 13 - Math.floor(k * 0.5) + (k % 3 === 1 ? 3 : k % 3 === 2 ? -1 : 1);
+      for (let y = top; y <= rach; y++) {
+        const nep = Math.sin(k / 1.6 + y / 5);
+        c.put(x, y, co, nep > 0.45 ? 0 : nep < -0.35 ? 2 : 1, 1);
+      }
+    }
+    // tua rách bay
+    c.put(13, 15, co, 2, 1);
+    c.put(11, 17, co, 1, 1);
+    c.blob(4, 31, 2.6, 1.2, P.da);
+    void R;
+  },
+};
+
 /** Vẽ một cảnh. `w` / `h` = `Chân` rộng / `Cao` (ô); màu gốc `da`, `go`, `mai`, `reu`. */
 export function veCanh({
   loai,
@@ -183,7 +253,7 @@ export function veCanh({
   reu = 0x628048,
   seed,
 }) {
-  const fn = LOAI[loai];
+  const fn = (loai === "khac" && id ? KHAC_CANH[id.split(".").pop()] : undefined) ?? LOAI[loai];
   if (!fn) throw new Error(`veCanh: chưa có loại '${loai}'`);
   const c = new Canvas(16 * w, 16 * h);
   const P = {

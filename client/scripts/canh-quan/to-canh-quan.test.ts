@@ -10,7 +10,9 @@ import { DEFAULT_DOCS_DIR, listCanhQuanIds } from "../dung-canh-quan.mjs";
 import { DEFAULT_PACKS_DIR } from "../build-packs.mjs";
 import { ANH_CAO_TOI_DA, TILESET_CAO, TO_BAN_DO, TO_DIR, run, toCua } from "./dung-to.mjs";
 import { TO_RONG, veBanDo, xepTo } from "./to-canh-quan.mjs";
+import { KHAC_CANH } from "./ve-canh.mjs";
 import { KHAC_CAY } from "./ve-cay.mjs";
+import { KHAC_THAM } from "./ve-tham.mjs";
 
 interface Frame {
   x: number;
@@ -139,6 +141,24 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
     for (const slug of co)
       expect(can, `KHAC_CAY.${slug} không còn dòng md nào dùng`).toContain(slug);
   });
+
+  it.each([
+    ["Thảm thực vật", "Loại", KHAC_THAM as Record<string, unknown>, 17],
+    ["Cảnh", "Loại", KHAC_CANH as Record<string, unknown>, 3],
+  ] as const)(
+    "mọi dòng %s loại `khac` có HÌNH RIÊNG theo slug, không hình riêng nào mồ côi",
+    (bang, cot, table, min) => {
+      const can: string[] = [];
+      for (const id of IDS)
+        for (const r of rowsOf(id)[bang]!) if (r[cot] === "khac") can.push(r.id!.split(".").pop()!);
+      expect(can.length).toBeGreaterThanOrEqual(min);
+      const co = Object.keys(table);
+      for (const slug of can)
+        expect(co, `${bang} khac "${slug}" chưa có hình riêng`).toContain(slug);
+      for (const slug of co)
+        expect(can, `hình riêng "${slug}" không còn dòng md nào dùng`).toContain(slug);
+    },
+  );
 
   it("tất định: vẽ hai lần ra cùng từng byte; biến thể của một loài cây KHÁC hình nhau", () => {
     const a = toCua("lac_ha");

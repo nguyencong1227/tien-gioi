@@ -88,7 +88,7 @@ export function veBanDo(mapId, docsDir = DOCS) {
     tenBienThe(r["Biến thể"]).forEach((ten, i) => {
       const m = mauTuTen(ten);
       la_.push(...m.la);
-      them(r.id, i, veTham({ loai: r["Loại"], mau: m.hex, la, seed: `${r.id}#${i}` }));
+      them(r.id, i, veTham({ loai: r["Loại"], id: r.id, mau: m.hex, la, seed: `${r.id}#${i}` }));
     });
   for (const r of rows["Cảnh"]) {
     const [w] = r["Chân"].split("x").map(Number);

@@ -181,9 +181,250 @@ const LOAI = {
   },
 };
 
+/** Một điểm giữ màu (không thành mực viền): hình sát đất nhỏ 1-3 px. */
+const pt = (c, r, x, y, t = 1) => c.put(x, y, r, t, 1);
+/** Mảng sát đất mép nham nhở (tuyết, muối, tro, đất cháy): vài khối dẹt chồng nhau, mép trên-trái sáng, `lo` = tỉ lệ lỗ thủng, `dom` = tỉ lệ đốm tối. */
+function mang(c, R, r, { lo = 0, dom = 0.08, day = 1 } = {}) {
+  const ks = [
+    [8, 9, 5.5 * day, 3.4 * day],
+    [5 + R() * 2, 11, 3.6 * day, 2.4],
+    [11 - R() * 2, 7 + R(), 3.4 * day, 2.2],
+  ];
+  const trong = (x, y) =>
+    ks.some(([cx, cy, rx, ry]) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1);
+  for (let y = 1; y < N; y++)
+    for (let x = 1; x < N - 1; x++) {
+      if (!trong(x, y) || R() < lo) continue;
+      const mep = !trong(x - 1, y) || !trong(x, y - 1);
+      const duoi = !trong(x + 1, y) || !trong(x, y + 1);
+      pt(c, r, x, y, mep ? 0 : duoi || R() < dom ? 2 : 1);
+    }
+}
+/** Đoạn thẳng 1 px giữ màu. */
+function net(c, r, x0, y0, x1, y1, t = 1) {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+  for (let i = 0; i <= n; i++) pt(c, r, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, t);
+}
+/** Mảng bèo tấm: nhiều cánh bèo 1-2 px chen nhau. */
+function beo(c, R, P) {
+  for (let i = 0; i < 34; i++) {
+    const a = R() * Math.PI * 2;
+    const d = Math.sqrt(R());
+    const x = Math.round(8 + Math.cos(a) * d * 6);
+    const y = Math.round(9 + Math.sin(a) * d * 4.5);
+    const t = R() < 0.4 ? 0 : R() < 0.7 ? 1 : 2;
+    pt(c, P.mau, x, y, t);
+    if (R() < 0.6) pt(c, P.mau, x + 1, y, t === 0 ? 1 : t);
+  }
+}
+/** Khúc xương: thân 1 px, hai đầu có mấu. */
+function xuong(c, r, x0, y0, x1, y1) {
+  net(c, r, x0, y0, x1, y1, 0);
+  for (const [x, y] of [
+    [x0, y0],
+    [x1, y1],
+  ]) {
+    pt(c, r, x, y - 1, 0);
+    pt(c, r, x, y + 1, 1);
+  }
+}
+
+/** Thảm RIÊNG của từng vùng (cột `Loại` = `khac`): nhận theo slug cuối của id trong md. `P.mau` = màu biến thể. */
+export const KHAC_THAM = {
+  beo_xanh_bo_nuoc: beo,
+  beo_vang_bo_nuoc: beo,
+  /** Vài mảnh xương thú: hai khúc xương + cung sườn. */
+  xuong_thu_cu(c, R, P) {
+    xuong(c, P.mau, 3, 11, 9, 13);
+    xuong(c, P.mau, 9, 6, 13, 9);
+    for (let i = 0; i < 3; i++) {
+      const x = 4 + i * 2;
+      net(c, P.mau, x, 8, x + 1, 5, i % 2 ? 1 : 0);
+      pt(c, P.mau, x + 2, 4, 2);
+    }
+  },
+  /** Xương cá + vỏ sò: sống lưng có xương dăm, một vỏ sò hình quạt. */
+  xuong_va_vo_so(c, R, P) {
+    net(c, P.mau, 2, 6, 9, 4, 0);
+    for (let i = 0; i < 4; i++) {
+      pt(c, P.mau, 3 + i * 2, 4 - (i > 1 ? 1 : 0), 1);
+      pt(c, P.mau, 3 + i * 2, 7 - (i > 1 ? 1 : 0), 1);
+    }
+    pt(c, P.mau, 10, 3, 0);
+    pt(c, P.mau, 10, 5, 0);
+    // vỏ sò: quạt 5 x 4 có gân
+    for (let y = 0; y < 4; y++)
+      for (let x = -y - 1; x <= y + 1; x++)
+        if (Math.abs(x) <= 2 + (y > 1 ? 1 : 0))
+          pt(c, P.mau, 10 + x, 10 + y, x % 2 ? 2 : y < 2 ? 0 : 1);
+    pt(c, P.mau, 10, 14, 2);
+    pt(c, P.mau, 4, 12, 0);
+    pt(c, P.mau, 5, 13, 2);
+  },
+  mang_tuyet_von: (c, R, P) => mang(c, R, P.mau, { dom: 0.05 }),
+  manh_tuyet_thua: (c, R, P) => mang(c, R, P.mau, { lo: 0.3, dom: 0.05, day: 0.9 }),
+  bai_muoi_trang(c, R, P) {
+    mang(c, R, P.mau, { lo: 0.12, dom: 0.2, day: 1.1 });
+    for (let i = 0; i < 5; i++)
+      pt(c, P.trang, 3 + Math.floor(R() * 10), 6 + Math.floor(R() * 7), 0);
+  },
+  manh_tro_nguoi: (c, R, P) => mang(c, R, P.mau, { lo: 0.1, dom: 0.3 }),
+  mang_dat_chay_xam(c, R, P) {
+    mang(c, R, P.mau, { lo: 0.06, dom: 0.4, day: 1.1 });
+    const than = c.use(0x2a2628);
+    for (let i = 0; i < 6; i++) pt(c, than, 4 + Math.floor(R() * 8), 7 + Math.floor(R() * 5), 1);
+  },
+  /** Lá phong rụng: sáu bảy chiếc lá năm thuỳ nhỏ xếp đè. */
+  la_phong_rung_tham(c, R, P) {
+    for (const [x, y] of [
+      [4, 5],
+      [10, 4],
+      [7, 8],
+      [12, 9],
+      [3, 11],
+      [8, 13],
+      [12, 13],
+    ]) {
+      const t = R() < 0.5 ? 0 : 1;
+      const ox = x + Math.round(R() - 0.5);
+      pt(c, P.mau, ox, y, t);
+      pt(c, P.mau, ox - 1, y, t + 1);
+      pt(c, P.mau, ox + 1, y, t);
+      pt(c, P.mau, ox, y - 1, 0);
+      pt(c, P.mau, ox + (R() < 0.5 ? -1 : 1), y + 1, 2);
+      if (R() < 0.6) pt(c, P.mau, ox - 1, y - 1, t);
+      if (R() < 0.6) pt(c, P.mau, ox + 1, y - 1, 1);
+    }
+  },
+  /** Dấu chân cáo: ba dấu so le, mỗi dấu một đệm + bốn ngón. */
+  dau_chan_cao_tren_dat(c, R, P) {
+    const dat = c.use(0x4a3c30);
+    for (const [x, y, t] of [
+      [4, 12, 1],
+      [9, 8, 1],
+      [5, 4, 2],
+    ]) {
+      const tone = t === 2 ? 0 : 2;
+      pt(c, dat, x, y, tone);
+      pt(c, dat, x + 1, y, tone);
+      pt(c, dat, x, y + 1, tone);
+      pt(c, dat, x + 1, y + 1, tone);
+      pt(c, dat, x - 1, y - 1, tone);
+      pt(c, dat, x, y - 2, tone);
+      pt(c, dat, x + 1, y - 2, tone);
+      pt(c, dat, x + 2, y - 1, tone);
+    }
+    void P;
+  },
+  /** Mảnh kiếm vụn: lưỡi gãy, mũi giáo, vảy giáp; mép loé sáng. */
+  manh_kiem_vun(c, R, P) {
+    net(c, P.mau, 2, 12, 7, 9, 1);
+    net(c, P.mau, 3, 12, 7, 10, 2);
+    pt(c, P.mau, 8, 8, 0);
+    net(c, P.mau, 10, 5, 13, 7, 1);
+    pt(c, P.mau, 9, 4, 0);
+    pt(c, P.mau, 13, 8, 2);
+    // mũi giáo tam giác
+    for (let i = 0; i < 3; i++)
+      for (let x = -i; x <= i; x++) pt(c, P.mau, 11 + x, 11 + i, x < 0 ? 0 : 2);
+    pt(c, P.mau, 11, 14, 2);
+    for (let i = 0; i < 4; i++)
+      pt(c, P.mau, 3 + Math.floor(R() * 10), 3 + Math.floor(R() * 4), R() < 0.5 ? 0 : 1);
+  },
+  /** Cỏ gai: ngọn cứng chĩa như chổi từ hai gốc. */
+  co_gai_tua_tua(c, R, P) {
+    for (const [x, y] of [
+      [5, 13],
+      [11, 14],
+    ])
+      for (let i = -3; i <= 3; i++) {
+        const h = 6 - Math.abs(i) + Math.floor(R() * 2);
+        net(c, P.mau, x, y, x + i * 1.4, y - h, Math.abs(i) % 2 ? 1 : 2);
+        pt(c, P.mau, x + i * 1.4, y - h, 0);
+      }
+  },
+  /** Mảnh xích đứt: một đoạn bốn mắt xích + mắt lẻ. */
+  manh_xich_dut(c, R, P) {
+    const mat = (x, y, ngang) => {
+      const [w, h] = ngang ? [4, 3] : [3, 4];
+      for (let j = 0; j < h; j++)
+        for (let i = 0; i < w; i++) {
+          const vien = i === 0 || j === 0 || i === w - 1 || j === h - 1;
+          const goc = (i === 0 || i === w - 1) && (j === 0 || j === h - 1);
+          if (vien && !goc) pt(c, P.mau, x + i, y + j, i === 0 || j === 0 ? 0 : 2);
+        }
+    };
+    mat(2, 10, true);
+    mat(5, 8, false);
+    mat(7, 7, true);
+    mat(10, 5, false);
+    mat(11, 11, true);
+    void R;
+  },
+  /** Băng mỏng nứt: mảng thưa nhìn xuyên xuống nền + vết nứt toả hình mạng nhện. */
+  vet_bang_mong_nut(c, R, P) {
+    mang(c, R, P.mau, { lo: 0.5, dom: 0, day: 1.15 });
+    for (const [dx, dy] of [
+      [5, -2],
+      [-4, -3],
+      [-5, 2],
+      [3, 4],
+      [0, -4],
+    ])
+      net(c, P.trang, 8, 9, 8 + dx, 9 + dy, 0);
+    net(c, P.trang, 10, 8, 11, 11, 0);
+    net(c, P.trang, 5, 7, 6, 10, 0);
+  },
+  /** Vỏ hạt khô (vỏ lột của Hạt tộc): một càng, chuỗi đốt đuôi có ngòi, mảnh giáp. */
+  vo_hat_kho(c, R, P) {
+    // càng: hình chữ C hở
+    for (const [x, y, t] of [
+      [3, 5, 0],
+      [4, 4, 0],
+      [5, 4, 1],
+      [6, 5, 2],
+      [3, 6, 1],
+      [4, 7, 2],
+      [5, 7, 2],
+      [7, 4, 0],
+      [7, 7, 1],
+    ])
+      pt(c, P.mau, x, y, t);
+    // đuôi: năm đốt cong lên + ngòi
+    for (let i = 0; i < 5; i++) {
+      const x = 5 + i * 2;
+      const y = 13 - Math.round((i * i) / 4.5);
+      pt(c, P.mau, x, y, 0);
+      pt(c, P.mau, x + 1, y, 1);
+      pt(c, P.mau, x, y + 1, 2);
+    }
+    pt(c, P.mau, 14, 8, 0);
+    pt(c, P.mau, 13, 7, 2);
+    // mảnh giáp
+    pt(c, P.mau, 11, 4, 1);
+    pt(c, P.mau, 12, 4, 0);
+    pt(c, P.mau, 12, 5, 2);
+    void R;
+  },
+  /** Vệt cát gió xoáy: bốn gợn sóng, lưng sáng, chân đổ bóng tím chàm. */
+  vet_cat_gio_xoay(c, R, P) {
+    const bong = c.use(0x5a4a6a);
+    for (let k = 0; k < 4; k++) {
+      const y0 = 4 + k * 3;
+      const x0 = 2 + (k % 2) * 2;
+      const len = 9 + Math.floor(R() * 3);
+      for (let i = 0; i < len; i++) {
+        const y = y0 + Math.round(Math.sin((i + k * 2) / 2.2) * 1.1);
+        pt(c, P.mau, x0 + i, y, i % 5 === 0 ? 1 : 0);
+        if (i > 1 && i < len - 1 && i % 3) pt(c, bong, x0 + i, y + 1, 1);
+      }
+    }
+  },
+};
+
 /** Vẽ một ô thảm. `mau` = màu biến thể (hex), `la` = màu lá nền của bản đồ. */
-export function veTham({ loai, mau, la = 0x628048, seed }) {
-  const fn = LOAI[loai];
+export function veTham({ loai, id, mau, la = 0x628048, seed }) {
+  const fn = (loai === "khac" && id ? KHAC_THAM[id.split(".").pop()] : undefined) ?? LOAI[loai];
   if (!fn) throw new Error(`veTham: chưa có loại '${loai}'`);
   const c = new Canvas(N, N);
   const P = { mau: c.use(mau), la: c.use(la), nga: c.use(0xe8dcc0), trang: c.use(0xffffff) };
