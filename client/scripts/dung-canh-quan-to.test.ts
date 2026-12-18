@@ -1,0 +1,289 @@
+// Bảng khung tờ cảnh quan của Dev I (L4 của #2141) -> `scenery.json` mang KHUNG THẬT (`buildSceneryJson(id, parsed, sheet)`, `readSheet`, `sceneryJsonFor` / `run` đọc
+// `docs/art/tu-lam/canh-quan/to-<id>.json`). Sheet mẫu dựng từ md mẫu (`fixtureSheet`); bảng THẬT (khi có trong repo) qua ĐÚNG `sanitizeScenery` + bộ rải thật.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { getMap } from "@tien-gioi/shared";
+import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
+import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
+import { sceneryViolations } from "../src/gfx/scenery/scenery-check";
+import { npcSpotsOf, placeScenery } from "../src/gfx/scenery/scenery-place";
+import { DEFAULT_SCENERY_LIMITS, type SceneryCatalog } from "../src/gfx/scenery/scenery-types";
+import type { Tier } from "../src/gfx/quality";
+import {
+  TEMP_FRAME,
+  TEMP_FRAME_NAME,
+  buildSceneryJson,
+  frameSlug,
+  parseCanhQuanMd,
+  stringifySceneryJson,
+} from "./canh-quan-md.mjs";
+import {
+  DEFAULT_DOCS_DIR,
+  listCanhQuanIds,
+  run,
+  sceneryJsonFor,
+  sheetDirOf,
+  sheetFor,
+} from "./dung-canh-quan.mjs";
+import { fixtureMd, fixtureSheet, type FixtureSheet } from "./canh-quan-fixture";
+
+adoptTiledMapFiles();
+
+const TIERS: Tier[] = ["low", "mid", "high", "ultra"];
+const MD = fixtureMd("lac_ha");
+const parsed = () => parseCanhQuanMd(MD);
+const buildWith = (sheet: unknown, id = "lac_ha") =>
+  buildSceneryJson(id, parseCanhQuanMd(MD), sheet);
+const catalogOf = (id: string, json: unknown): SceneryCatalog => {
+  const r = sanitizeScenery(json, id, DEFAULT_SCENERY_LIMITS);
+  if (!r.ok) throw new Error(`sanitizeScenery từ chối: ${r.error}`);
+  return r.catalog;
+};
+type Built = {
+  frames: Record<string, { x: number; y: number; w: number; h: number; ax?: number; ay?: number }>;
+  kinds: { id: string; frames: string[] }[];
+  looks: Record<string, unknown>;
+};
+const byId = (j: Built, id: string) => j.kinds.find((k) => k.id === id)!;
+
+describe("buildSceneryJson + bảng khung tờ: khung thật", () => {
+  it("không có bảng = đúng như trước (khung tạm + looks); có bảng đủ thì mọi loại mang khung thật, y cộng offsetY, không còn looks", () => {
+    const sheet = fixtureSheet("lac_ha", MD);
+    const plain = buildSceneryJson("lac_ha", parsed()) as Built;
+    expect(buildSceneryJson("lac_ha", parsed(), null)).toEqual(plain);
+    expect(Object.keys(plain.looks)).toHaveLength(5);
+
+    const j = buildWith(sheet) as Built;
+    expect(j.looks).toEqual({});
+    // tên khung: `<id loại>#<biến thể>` -> slug `[a-z0-9_]+` mà sanitizeScenery nhận
+    expect(byId(j, "lac_ha.cay.tung").frames).toEqual([
+      frameSlug("lac_ha.cay.tung#0"),
+      frameSlug("lac_ha.cay.tung#1"),
+    ]);
+    expect(frameSlug("lac_ha.cay.tung#1")).toBe("lac_ha_cay_tung_1");
+    for (const k of j.kinds) {
+      for (const f of k.frames) {
+        expect(f, k.id).not.toBe(TEMP_FRAME_NAME);
+        expect(j.frames[f], `${k.id}/${f}`).toBeDefined();
+      }
+    }
+    // y trong tờ -> y trong ảnh gộp (cộng offsetY), x / w / h / ax / ay giữ nguyên
+    const src = sheet.frames["lac_ha.cay.tung#1"]!;
+    expect(j.frames["lac_ha_cay_tung_1"]).toEqual({ ...src, y: src.y + 504 });
+    // khung tạm vẫn có (lớp xa còn dùng) và mọi khung thật đều có người tham chiếu
+    expect(j.frames[TEMP_FRAME_NAME]).toEqual(TEMP_FRAME);
+    const used = new Set([...j.kinds.flatMap((k) => k.frames), TEMP_FRAME_NAME]);
+    expect(Object.keys(j.frames).sort()).toEqual([...used].sort());
+  });
+
+  it("tờ MỚI VẼ MỘT PHẦN: loại có trong bảng mang khung thật + bỏ looks, loại chưa có giữ hình tạm + looks (không loại nào mất hình)", () => {
+    const j = buildWith(
+      fixtureSheet("lac_ha", MD, ["lac_ha.cay.tung", "lac_ha.tham.hoa"]),
+    ) as Built;
+    expect(byId(j, "lac_ha.cay.tung").frames[0]).toBe("lac_ha_cay_tung_0");
+    expect(byId(j, "lac_ha.tham.hoa").frames).toHaveLength(3);
+    expect(byId(j, "lac_ha.cay.dao").frames).toEqual([TEMP_FRAME_NAME, TEMP_FRAME_NAME]);
+    expect(byId(j, "lac_ha.canh.da_a").frames).toEqual([TEMP_FRAME_NAME]);
+    expect(Object.keys(j.looks).sort()).toEqual(
+      ["lac_ha.cay.co_thu", "lac_ha.cay.dai_thu", "lac_ha.cay.dao", "lac_ha.cay.kho"].sort(),
+    );
+  });
+
+  it("tất định và KHÔNG phụ thuộc thứ tự khoá của bảng (khung dùng xếp theo thứ tự tham chiếu của md)", () => {
+    const sheet = fixtureSheet("lac_ha", MD);
+    const shuffled: FixtureSheet = {
+      ...sheet,
+      frames: Object.fromEntries(Object.entries(sheet.frames).reverse()),
+      kinds: Object.fromEntries(Object.entries(sheet.kinds).reverse()),
+    };
+    expect(stringifySceneryJson(buildWith(shuffled))).toBe(stringifySceneryJson(buildWith(sheet)));
+  });
+
+  it("khung thừa trong bảng (không loại nào tham chiếu) không lọt vào tệp sinh", () => {
+    const sheet = fixtureSheet("lac_ha", MD);
+    sheet.frames["lac_ha.khac.du#0"] = { x: 2, y: sheet.h - 34, w: 32, h: 32, ax: 16, ay: 32 };
+    expect(Object.keys((buildWith(sheet) as Built).frames)).not.toContain("lac_ha_khac_du_0");
+  });
+
+  it("qua ĐÚNG sanitizeScenery + bộ rải 4 bậc sạch V1-V9 (bảng đủ VÀ bảng một phần)", () => {
+    for (const sheet of [
+      fixtureSheet("lac_ha", MD),
+      fixtureSheet("lac_ha", MD, ["lac_ha.cay.dao", "lac_ha.canh.da_a"]),
+    ]) {
+      const cat = catalogOf("lac_ha", JSON.parse(stringifySceneryJson(buildWith(sheet))));
+      const map = getMap("lac_ha")!;
+      const npcs = npcSpotsOf("lac_ha");
+      for (const tier of TIERS) {
+        const set = placeScenery(map, cat, tier, npcs);
+        expect(sceneryViolations(map, set, cat, tier, npcs), tier).toEqual([]);
+        expect(set.objects.length + set.floor.length).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe("bảng khung tờ SAI thì báo rõ (không đoán, không ghi nửa chừng)", () => {
+  const msg = (sheet: unknown): string => {
+    try {
+      buildWith(sheet);
+    } catch (e) {
+      return (e as Error).message;
+    }
+    return "";
+  };
+  const fresh = () => fixtureSheet("lac_ha", MD);
+
+  it("md cần N biến thể mà bảng có số khung khác", () => {
+    const s = fresh();
+    s.kinds["lac_ha.cay.tung"] = ["lac_ha.cay.tung#0"];
+    expect(msg(s)).toMatch(/lac_ha\.cay\.tung: md cần 2 biến thể nhưng bảng khung tờ có 1 khung/);
+  });
+
+  it("bảng nhắc loại md không có (bảng cũ)", () => {
+    const s = fresh();
+    s.kinds["lac_ha.cay.khong_co"] = ["lac_ha.cay.tung#0"];
+    expect(msg(s)).toMatch(/loại "lac_ha\.cay\.khong_co" không có trong md/);
+  });
+
+  it("khung tràn ra ngoài tờ, ax / ay ngoài khung, w quá 256", () => {
+    let s = fresh();
+    s.frames["lac_ha.cay.tung#0"]!.x = 390;
+    expect(msg(s)).toMatch(/"lac_ha\.cay\.tung#0" tràn ra ngoài tờ/);
+    s = fresh();
+    s.frames["lac_ha.cay.tung#0"]!.ay = 999;
+    expect(msg(s)).toMatch(/ax \/ ay ngoài khung/);
+    s = fresh();
+    s.frames["lac_ha.cay.tung#0"]!.w = 300;
+    expect(msg(s)).toMatch(/x \/ y \/ w \/ h phải nguyên/);
+  });
+
+  it("loại trỏ tới khung không có trong frames; tên khung ký tự lạ", () => {
+    let s = fresh();
+    s.kinds["lac_ha.cay.tung"] = ["lac_ha.cay.tung#0", "ma_khong_co#9"];
+    expect(msg(s)).toMatch(/khung "ma_khong_co#9" không có/);
+    s = fresh();
+    s.frames["Lac Ha#0"] = s.frames["lac_ha.cay.tung#0"]!;
+    expect(msg(s)).toMatch(/ký tự ngoài \[a-z0-9_\.#\]/);
+  });
+
+  it("hai tên khung trùng nhau sau khi đổi dấu", () => {
+    const s = fresh();
+    s.frames["lac_ha_cay_tung_0"] = s.frames["lac_ha.cay.tung#0"]!;
+    expect(msg(s)).toMatch(/trùng "lac_ha_cay_tung_0" sau khi đổi dấu/);
+  });
+
+  it("mapId lệch, thiếu offsetY, không phải đối tượng, thiếu frames / kinds", () => {
+    expect(msg({ ...fresh(), mapId: "kiem_trach" })).toMatch(/mapId kiem_trach khác bản đồ lac_ha/);
+    const noOff: Partial<FixtureSheet> = fresh();
+    delete noOff.offsetY;
+    expect(msg(noOff)).toMatch(/offsetY phải nguyên >= 0/);
+    expect(msg([1, 2])).toMatch(/không phải đối tượng/);
+    expect(msg({ mapId: "lac_ha", w: 396, h: 100, offsetY: 504 })).toMatch(/thiếu frames \/ kinds/);
+  });
+
+  it("lỗi bảng KHÔNG che lỗi md (gom cả hai) và không trả tệp nửa vời", () => {
+    const bad = parseCanhQuanMd(MD.replace("| 1x1 | 2 | khong | hiem", "| 9x9 | 2 | khong | hiem"));
+    const s = fresh();
+    s.frames["lac_ha.cay.tung#0"]!.x = 390;
+    let m = "";
+    try {
+      buildSceneryJson("lac_ha", bad, s);
+    } catch (e) {
+      m = (e as Error).message;
+    }
+    expect(m).toMatch(/Chân không đọc được/);
+    expect(m).toMatch(/tràn ra ngoài tờ/);
+  });
+});
+
+describe("CLI: đọc `docs/art/tu-lam/canh-quan/to-<id>.json` cạnh docs", () => {
+  const tmp: string[] = [];
+  afterEach(() => {
+    for (const d of tmp.splice(0)) fs.rmSync(d, { recursive: true, force: true });
+  });
+  /** root/docs/canh-quan/<id>.md + root/docs/art/tu-lam/canh-quan/to-<id>.json (nếu `sheets`) + root/packs/map-<id>/ */
+  function setup(sheets: Record<string, unknown>) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "canh-quan-to-"));
+    tmp.push(root);
+    const docsDir = path.join(root, "docs", "canh-quan");
+    const packsDir = path.join(root, "packs");
+    fs.mkdirSync(docsDir, { recursive: true });
+    fs.mkdirSync(path.join(packsDir, "map-lac_ha"), { recursive: true });
+    fs.writeFileSync(path.join(docsDir, "lac_ha.md"), MD);
+    const sd = sheetDirOf(docsDir);
+    fs.mkdirSync(sd, { recursive: true });
+    for (const [id, v] of Object.entries(sheets))
+      fs.writeFileSync(
+        path.join(sd, `to-${id}.json`),
+        typeof v === "string" ? v : JSON.stringify(v),
+      );
+    return { docsDir, packsDir };
+  }
+
+  it("thư mục bảng cùng gốc `docs/` với thư mục md (md tạm của test không đọc nhầm bảng THẬT của repo)", () => {
+    expect(sheetDirOf(DEFAULT_DOCS_DIR)).toBe(
+      path.resolve(DEFAULT_DOCS_DIR, "../art/tu-lam/canh-quan"),
+    );
+    const d = setup({});
+    expect(sheetDirOf(d.docsDir).startsWith(path.dirname(path.dirname(d.docsDir)))).toBe(true);
+    expect(sheetFor("lac_ha", d.docsDir)).toBeNull();
+  });
+
+  it("có bảng thì tệp ghi ra mang khung thật; chạy lại giữ nguyên; bảng đổi thì --check báo LỆCH", () => {
+    const d = setup({ lac_ha: fixtureSheet("lac_ha", MD) });
+    const r1 = run(d);
+    expect(r1.written).toEqual(["lac_ha"]);
+    const file = path.join(d.packsDir, "map-lac_ha", "scenery.json");
+    const j = JSON.parse(fs.readFileSync(file, "utf8")) as Built;
+    expect(j.frames["lac_ha_cay_tung_0"]).toBeDefined();
+    expect(j.looks).toEqual({});
+    expect(run(d).same).toEqual(["lac_ha"]);
+    // I vẽ lại tờ (khung dời chỗ) mà chưa sinh lại -> lệch
+    const sheet = fixtureSheet("lac_ha", MD);
+    sheet.frames["lac_ha.cay.tung#0"]!.x += 1;
+    fs.writeFileSync(path.join(sheetDirOf(d.docsDir), "to-lac_ha.json"), JSON.stringify(sheet));
+    expect(run({ ...d, check: true }).drift).toEqual(["lac_ha"]);
+  });
+
+  it("không có bảng thì tệp sinh y như bản dựng không bảng", () => {
+    const d = setup({});
+    expect(sceneryJsonFor("lac_ha", d.docsDir)).toBe(
+      stringifySceneryJson(buildSceneryJson("lac_ha", parsed())),
+    );
+  });
+
+  it("tệp bảng hỏng JSON hoặc sai dạng thì ném lỗi rõ ràng (không im lặng rơi về hình tạm)", () => {
+    expect(() => sceneryJsonFor("lac_ha", setup({ lac_ha: "{ hỏng" }).docsDir)).toThrow(
+      /to-lac_ha\.json không phải JSON/,
+    );
+    expect(() =>
+      sceneryJsonFor(
+        "lac_ha",
+        setup({ lac_ha: { ...fixtureSheet("lac_ha", MD), mapId: "x" } }).docsDir,
+      ),
+    ).toThrow(/mapId x khác bản đồ lac_ha/);
+  });
+});
+
+describe("BẢNG THẬT của Dev I trong repo (nếu có) qua đúng bộ kiểm + bộ rải", () => {
+  const sheetIds = listCanhQuanIds(DEFAULT_DOCS_DIR).filter((id) => sheetFor(id) !== null);
+  it("mọi bản đồ có bảng: dựng được, sanitizeScenery nhận, rải 4 bậc sạch, loại trong bảng không còn khung tạm", () => {
+    for (const id of sheetIds) {
+      const j = JSON.parse(sceneryJsonFor(id)) as Built;
+      const cat = catalogOf(id, j);
+      const sheet = sheetFor(id) as FixtureSheet;
+      for (const kid of Object.keys(sheet.kinds)) {
+        expect(j.kinds.find((k) => k.id === kid)!.frames, kid).not.toContain(TEMP_FRAME_NAME);
+        expect(j.looks[kid], kid).toBeUndefined();
+      }
+      const map = getMap(id)!;
+      const npcs = npcSpotsOf(id);
+      for (const tier of TIERS) {
+        const set = placeScenery(map, cat, tier, npcs);
+        expect(sceneryViolations(map, set, cat, tier, npcs), `${id}/${tier}`).toEqual([]);
+      }
+    }
+  });
+});
