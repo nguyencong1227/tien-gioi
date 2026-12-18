@@ -102,6 +102,7 @@ export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
   "e2e:sheet-swipe": 900,
   "e2e:ai-playtest-chuong": 420,
   "e2e:ai-playtest-khung": 420,
+  "e2e:ai-playtest-touch": 240, // sàn >= cost(90)*2=180; đủ rộng cho 1 bước × 2 khung cảm ứng + khởi động Chrome/server
   "e2e:forced-colors": 420,
   "e2e:sect-confirm-touch": 600,
   "e2e:hide-ghost-click-a": 540,

@@ -312,6 +312,19 @@ class PlayTab {
     );
   }
 
+  /**
+   * Chạm thật (CẢM ỨNG) qua CDP `Input.dispatchTouchEvent` — mô phỏng ngón chạm trên khung điện thoại.
+   * Chrome tổng hợp pointer event (pointerType "touch") từ lần chạm, nên D-pad (`#dpad`, nghe pointerdown/move/up)
+   * nhận được như ngón thật. `id` (touchPointId) giữ nguyên qua start/move/end để pointer capture của D-pad khớp.
+   */
+  async dispatchTouch(type: "touchStart" | "touchMove" | "touchEnd", x: number, y: number, id = 0) {
+    await this.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: [{ x, y, touchPointId: id, radiusX: 2, radiusY: 2, angle: 0, pressure: 1 }],
+      modifiers: 0,
+    });
+  }
+
   close() {
     try {
       this.ws.close();
@@ -866,6 +879,111 @@ function finalChoiceStep(): StepDef {
 
 const FINAL_CHOICE_STEPS: StepDef[] = [finalChoiceStep()];
 
+// ---------------------------------------------------------------------------
+// Cảm ứng (mục 60.1, PART 2 #1195): mô phỏng ngón chạm thật (CDP `Input.dispatchTouchEvent`) trên khung
+// điện thoại, kiểm D-pad (#327) điều khiển được di chuyển. D-pad chỉ hiện khi `html[data-input="touch"]
+// [data-touch-scheme="dpad"]`; `setViewport` đã đặt data-input="touch" cho khung cảm ứng, bước đặt
+// data-touch-scheme="dpad" rồi chạm vào cánh phải / trên. `window.__joystick` (bật khi `?debug`) phản ánh
+// vector D-pad; `predX/predY` là vị trí dự đoán của client — chạm phải thì predX tăng, chạm trên thì predY giảm,
+// nhả chạm thì joystick về 0. Ảnh chụp: D-pad tắt / sáng cánh phải / tắt. KHÔNG có `seed`: nhân vật mới ở Lạc Hà
+// (khu sinh an toàn, không tường ngay cạnh → đi được khi chạm).
+// ---------------------------------------------------------------------------
+
+/** D-pad có đang hiện thật không (display != none, checkVisibility, có kích thước) — cần data-input="touch" + data-touch-scheme="dpad". */
+const dpadShown = () =>
+  `(() => { const e = document.getElementById('dpad'); if (!e || e.hidden || !e.checkVisibility({ checkVisibilityCSS: true })) return false; const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 40; })()`;
+
+/** Vector D-pad hiện tại (đọc từ `window.__joystick` — được expose khi `?debug`). */
+const readJoystick = () =>
+  `(() => { const j = window.__joystick; if (!j) return null; return { x: j.x, y: j.y, active: j.active }; })()`;
+
+/** Toạ độ chạm trên cánh D-pad (`side`: "phải" / "trên"), tính từ khung thật của `#dpad` (fixed bottom-left). */
+async function dpadPoint(tab: PlayTab, side: "phải" | "trên"): Promise<{ x: number; y: number }> {
+  return (await tab.ev(
+    side === "phải"
+      ? `(() => { const r = document.getElementById('dpad').getBoundingClientRect(); return { x: r.left + r.width - 20, y: r.top + r.height / 2 }; })()`
+      : `(() => { const r = document.getElementById('dpad').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 20 }; })()`,
+  )) as { x: number; y: number };
+}
+
+/** Chạm giữ cánh D-pad `side` trong `holdMs` rồi trả vector joystick đang giữ (chưa nhả). */
+async function holdDpad(
+  tab: PlayTab,
+  side: "phải" | "trên",
+  holdMs = 700,
+): Promise<{ x: number; y: number; active: boolean } | null> {
+  const pt = await dpadPoint(tab, side);
+  await tab.dispatchTouch("touchStart", pt.x, pt.y);
+  await tab.dispatchTouch("touchMove", pt.x, pt.y);
+  await Promise.all([sleep(holdMs), tab.waitFrames(4)]);
+  return (await tab.ev(readJoystick())) as { x: number; y: number; active: boolean } | null;
+}
+
+/** Nhả ngón đang chạm cánh D-pad `side` (touchEnd ở đúng toạ độ đã chạm). */
+async function releaseDpad(tab: PlayTab, side: "phải" | "trên"): Promise<void> {
+  const pt = await dpadPoint(tab, side);
+  await tab.dispatchTouch("touchEnd", pt.x, pt.y);
+  await Promise.all([sleep(250), tab.waitFrames(2)]);
+}
+
+/** Bước cảm ứng: bật D-pad, chạm phải (đi phải) rồi nhả (về 0), chạm trên (đi lên) rồi nhả; mỗi lần kiểm joystick + nhân vật dịch, chụp D-pad tắt/sáng/tắt. Chỉ khung cảm ứng. */
+const TOUCH_STEPS: StepDef[] = [
+  {
+    id: "touch-dpad",
+    scenario: "touch",
+    title:
+      "Cảm ứng: chạm D-pad (phải rồi trên) trên khung điện thoại, kiểm joystick + nhân vật dịch, nhả về 0, chụp D-pad tắt/sáng/tắt",
+    input: "touch",
+    viewports: ["360x640", "412x915"],
+    action: async (tab) => {
+      // 1. Bật D-pad (scheme = dpad); data-input="touch" đã có từ setViewport (khung cảm ứng)
+      await tab.ev(`document.documentElement.dataset.touchScheme = 'dpad'; 1`);
+      await tab.waitFrames(2);
+      await tab.waitFor(dpadShown(), "D-pad hiện sau khi bật scheme dpad", 4000);
+      await tab.snap("1-dpad-tat");
+      // 2. Chạm cánh phải: joystick đi phải (x>0, active), nhân vật dịch phải (predX tăng)
+      const before = await samplePred(tab);
+      const jRight = await holdDpad(tab, "phải");
+      if (!jRight || !(jRight.x > 0.3) || !jRight.active)
+        throw new Error(
+          `chạm cánh phải D-pad mà joystick không báo đi phải (x=${jRight?.x ?? "null"}, active=${jRight?.active ?? "null"}) — cảm ứng không điều khiển được di chuyển`,
+        );
+      const afterR = await samplePred(tab);
+      if (afterR.x - before.x < 1.2)
+        throw new Error(
+          `chạm D-pad phải: joystick sáng nhưng nhân vật không dịch phải (predX ${before.x} -> ${afterR.x})`,
+        );
+      await tab.snap("2-dpad-phai");
+      // 3. Nhả chạm: joystick về 0, không active
+      await releaseDpad(tab, "phải");
+      const released = (await tab.ev(readJoystick())) as {
+        x: number;
+        y: number;
+        active: boolean;
+      } | null;
+      if (!released || released.x !== 0 || released.active)
+        throw new Error(
+          `nhả chạm D-pad mà joystick không về 0 (x=${released?.x ?? "null"}, active=${released?.active ?? "null"})`,
+        );
+      await tab.snap("3-dpad-tat-2");
+      // 4. Chạm cánh trên: joystick đi lên (y<0, active), nhân vật dịch lên (predY giảm)
+      const before2 = await samplePred(tab);
+      const jUp = await holdDpad(tab, "trên");
+      if (!jUp || !(jUp.y < -0.3) || !jUp.active)
+        throw new Error(
+          `chạm cánh trên D-pad mà joystick không báo đi lên (y=${jUp?.y ?? "null"}, active=${jUp?.active ?? "null"})`,
+        );
+      const afterU = await samplePred(tab);
+      if (before2.y - afterU.y < 1.2)
+        throw new Error(
+          `chạm D-pad trên: joystick sáng nhưng nhân vật không dịch lên (predY ${before2.y} -> ${afterU.y})`,
+        );
+      await releaseDpad(tab, "trên");
+      return [];
+    },
+  },
+];
+
 export const STEPS: StepDef[] = [
   {
     id: "enter-game",
@@ -928,6 +1046,7 @@ export const STEPS: StepDef[] = [
   ...QUEST_STEPS,
   ...CHAPTER_STEPS,
   ...FINAL_CHOICE_STEPS,
+  ...TOUCH_STEPS,
 ];
 
 // ---------------------------------------------------------------------------

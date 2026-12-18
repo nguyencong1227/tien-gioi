@@ -60,6 +60,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:sheet-swipe": 307, // đo CI trung vị 08/12 (300 -> 363; trung vị CI 362.4 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 363 -> 307
   "e2e:ai-playtest-khung": 160, // TB 5 lượt CI no_retry trên nhánh (runs 46562559432 ... 46564297539): 137-171 s
   "e2e:ai-playtest-chuong": 150, // TB 5 lượt: 137-166 s
+  "e2e:ai-playtest-touch": 90, // ước (chưa có số đo CI): 1 bước × 2 khung cảm ứng (360x640, 412x915) + khởi động Chrome/server; đo lại khi có số đo CI đầu tiên
   "e2e:skill-fx": 27, // 18/12 trung vị 5 lượt nightly: 38 -> 27 (26,5 s)
   "e2e:pbolt-fx": 34, // đo CI trung vị 08/12 (44 -> 63; trung vị CI 62.4 s (3 lượt)); 09/12 trung vị 5 lượt: 63 -> 47; 11/12 trung vị 3 lượt 7 shard: 47 -> 34
   "e2e:forge-shop": 39,
