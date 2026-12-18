@@ -256,9 +256,6 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   // Hai trùm Hồ tộc (lát Hồ-A2): trùm chia cho đội, thấp hơn Hắc Giao (exp 6400 rơi 300-490) theo exp
   ngoc_dien_ho_co: { chance: 1, min: 130, max: 220 },
   van_tuong_ho_vuong: { chance: 1, min: 210, max: 350 },
-  // Hai trùm Xà tộc (lát Xà-A, #2104): trùm chia cho đội, NEU theo Hồ bosses (exp 2350 / 4250) thấp hơn Hắc Giao; số khởi đầu, đo lại `can-bang`
-  huyen_lan_xa_quan: { chance: 1, min: 120, max: 200 },
-  bach_mieu_xa_vuong: { chance: 1, min: 200, max: 330 },
   // Quái Nguyên Anh (M7.5b): cao hơn loài Kim Đan cùng vai nhưng PHẢI giữ thứ tự theo `exp` với mọi loài khác (`currency.test.ts`: Xích Mãng exp 900 rơi ~225,
   // Hắc Giao exp 3200 rơi ~395 nên Cốt Tượng / Độc Tước, exp ~1300, nằm giữa hai mức đó). Số khởi đầu, M7.9 hiệu chỉnh theo `docs/CAN_BANG.md`
   han_lang: { chance: 0.8, min: 75, max: 165 },

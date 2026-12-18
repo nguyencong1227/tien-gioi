@@ -1756,47 +1756,6 @@ export const MONSTERS: MonsterKind[] = [
     // Mãng xà vảy vàng được ba làng thờ làm thần sông: tinh anh của bản đồ, đòn nặng + độc (x1,15; nguồn `ho_the`, KHÔNG elite)
     art: { like: "han_giao_au", tint: 0xd4a84a },
   },
-  // ---- Hai trùm Xà tộc (lát Xà-A, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): kind trùm MỚI mượn khung `mang` (Xích Mãng — rắn lớn có tranh thật) qua `art`, KHÔNG vẽ. CHƯA SINH (`monsterCap` của `ma_xa_hoang` còn rỗng, bật ở lát Xà-B). Bộ chiêu ở `bosses.ts` (BOSSES). ĐẶT Ở CUỐI để KHÔNG đẩy T-nn bosses Hồ. ----
-  // Số đã đo `server/src/balance/trum.ts` (#2104) ở KIM ĐAN (bản đồ Ma Xà Hoang một bậc; `BOSS_PLAYER_STEP` = bước 14/15, KHÔNG phải `level` 16/17 = Nguyên Anh — thiếu mục đó thì `bossStep` fallback về level, đo ở cảnh giới quá cao): cả hai TEAM-3 FIGHT (đội 1-2 KHÔNG hạ, đội 3-4 hạ ~0,5-1 phút, vp=0), đòn <=55%.
-  // Cân bằng chủ yếu qua `atk` (melee) — chiêu báo trước (charge minDist / pool) bị mô phỏng né nên KHÔNG đóng DPS; `hp` kéo dài trận. Nhỏ: hp 26000 / atk 230 (đòn 43,7% ≈ Hồ nhỏ 43,3%); chương: hp 38000 / atk 235 (đòn 51,3% ≈ Hồ chương 51,4%). `radius` gần quái mượn `mang` (24) <= 6 px.
-  {
-    id: "huyen_lan_xa_quan",
-    name: "Huyền Lân Xà Quân",
-    minDanger: 0.75,
-    hp: 26000,
-    atk: 230,
-    speed: 128,
-    radius: 22,
-    aggro: 300,
-    attackRange: 48,
-    attackCd: 1500,
-    exp: 2350,
-    level: 16,
-    color: 0x4a7a8a,
-    boss: true,
-    element: "thuy",
-    // Quân tiên phong của Xà Vương, hóa thân từ con mãng thọ: trùm NHỎ, một giai đoạn (Cuốn siết, Phun độc bủa vũng, Hương hỏa kim thân), KHÔNG triệu hồi
-    art: { like: "mang", tint: 0x5aa0b8 },
-  },
-  {
-    id: "bach_mieu_xa_vuong",
-    name: "Bách Miếu Xà Vương",
-    minDanger: 0.9,
-    hp: 38000,
-    atk: 235,
-    speed: 125,
-    radius: 23,
-    aggro: 300,
-    attackRange: 50,
-    attackCd: 1600,
-    exp: 4250,
-    level: 17,
-    color: 0x2a5a4a,
-    boss: true,
-    element: "thuy",
-    // Chúa tể Ma Xà Hoang, vạn miếu hương hỏa dưỡng thân: trùm CHƯƠNG, ba giai đoạn (từ 55 % Lột xác gọi Thanh Lân Mãng, từ 25 % Cuồng nộ), mượn sức hương hỏa
-    art: { like: "mang", tint: 0x3ab870 },
-  },
 ];
 
 /** Người chơi cao hơn quái quá số bậc này thì tu vi bắt đầu giảm */
@@ -1917,9 +1876,6 @@ export const MONSTER_CAP: Record<string, number> = {
   bich_lan_xa: 0,
   xa_ma_mang: 0,
   kim_lan_mang: 0,
-  // Hai trùm Xà tộc (lát Xà-A, #2104): CHƯA sinh ở đâu (lát Xà-B); chỉ do `summonAdds` dựng khi trùm gọi
-  huyen_lan_xa_quan: 0,
-  bach_mieu_xa_vuong: 0,
 };
 /**
  * Loài quái CHỈ do trùm triệu hồi (#887): không sinh ngoài hoang, `exp` 0, không bảng rơi đồ / Linh thạch (`DROP_TABLES` / `COIN_DROPS` KHÔNG có mục), không nhiệm vụ / kiếp

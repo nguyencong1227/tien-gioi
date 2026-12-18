@@ -1330,8 +1330,6 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Tàn hồn Yêu Hoàng | bậc 33 (khí huyết 66.786) | không hạ nổi | 2,2 phút, 17 chiêu (100% thắng, 0 chết) | 1,5 phút, 10,6 chiêu (100% thắng, 0 chết) | 1,1 phút, 8,5 chiêu (100% thắng, 0 chết) |
 | Ngọc Diện Hồ Cơ | bậc 14 (khí huyết 1.896) | không hạ nổi | không hạ nổi | 0,6 phút, 5 chiêu (100% thắng, 0 chết) | 0,5 phút, 4 chiêu (100% thắng, 0 chết) |
 | Vạn Tướng Hồ Vương | bậc 15 (khí huyết 2.236) | không hạ nổi | không hạ nổi | 1 phút, 9 chiêu (100% thắng, 0,1 chết) | 0,9 phút, 8,8 chiêu (100% thắng, 0,5 chết) |
-| Huyền Lân Xà Quân | bậc 14 (khí huyết 1.896) | không hạ nổi | không hạ nổi | 0,6 phút, 3 chiêu (100% thắng, 1 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
-| Bách Miếu Xà Vương | bậc 15 (khí huyết 2.236) | không hạ nổi | không hạ nổi | 0,9 phút, 6,1 chiêu (100% thắng, 0,1 chết) | 0,7 phút, 5,3 chiêu (100% thắng, 0,4 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1362,8 +1360,6 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Tàn hồn Yêu Hoàng | 5 chiêu / 3 giai đoạn | 4 | hon_ho_hoang 38% (25.452) | 7 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Ngọc Diện Hồ Cơ | 3 chiêu / 1 giai đoạn | 3 | hoa_hinh 43% (817) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Vạn Tướng Hồ Vương | 5 chiêu / 3 giai đoạn | 3 | hoa_hinh 52% (1.165) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Huyền Lân Xà Quân | 3 chiêu / 1 giai đoạn | 2 | cuon_siet 44% (828) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Bách Miếu Xà Vương | 4 chiêu / 3 giai đoạn | 2 | cuon_siet 51% (1.146) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
 
@@ -1394,8 +1390,6 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 | Tàn hồn Yêu Hoàng | 117 | 0 | 118 | 118 (100%) |
 | Ngọc Diện Hồ Cơ | 27 | 0 | 27 | 27 (100%) |
 | Vạn Tướng Hồ Vương | 79 | 0 | 79 | 79 (100%) |
-| Huyền Lân Xà Quân | 18 | 0 | 18 | 18 (100%) |
-| Bách Miếu Xà Vương | 65 | 0 | 65 | 65 (100%) |
 
 ### 4. Hồi máu "cắt được" (chiêu `heal`, #1606)
 
