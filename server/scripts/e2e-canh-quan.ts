@@ -8,7 +8,9 @@
 //   5. mọi bản đồ có `scenery.json` THẬT trong gói (md của B / D / G; hiện `lac_ha`, `hac_phong`) rải bằng GÓI (`source` `pack`), phủ đúng ô cây;
 //   6. L1b: gói `map:<id>` CÓ `scenery.json` (dựng từ md mẫu bằng bộ dựng thật) thì rải bằng catalog của gói (`source` `pack`, màu nhuộm riêng của gói, phủ đúng ô cây,
 //      va chạm không đổi); tệp rỗng / không phải JSON thì dùng catalog tạm (`temp-fallback`) và vẫn thay cây; gói không có tệp thì KHÔNG tải gì (`temp`).
-// Đột biến: bỏ `stepScenery` khỏi `update` thì ca 1 đỏ; thay cây không kiểm phủ thì ca 2 đỏ khi catalog thiếu.
+//   7. L4 (#2141 lát 2): gói có KHUNG THẬT của tờ cảnh quan (bảng khung của Dev I -> `scenery.json`): mọi cây vẽ bằng đúng khung của biến thể (toạ độ cắt, cỡ, điểm neo `ax` / `ay`,
+//      không nhuộm); khung tràn ra ngoài ảnh thì GIỮ cây mặc định kèm lý do, không lỗi trang.
+// Đột biến: bỏ `stepScenery` khỏi `update` thì ca 1 đỏ; thay cây không kiểm phủ thì ca 2 đỏ khi catalog thiếu; bỏ kiểm khung trong ảnh (`frameInsideImage`) thì ca 7b đỏ; `treeSpriteOf` luôn trả hình tạm thì ca 7a đỏ.
 // Chạy: `npm run build -w client && npm run e2e:canh-quan -w server` (cần google-chrome).
 import { execSync, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -52,21 +54,58 @@ async function main() {
     (await import(pathToFileURL(path.join(repoRoot, f)).href)) as any;
   const builder = await mod("client/scripts/canh-quan-md.mjs");
   const fixture = await mod("client/scripts/canh-quan-fixture.ts");
-  let sceneryMode: "none" | "good" | "empty" | "badjson" | "real" = "none";
+  let sceneryMode: "none" | "good" | "empty" | "badjson" | "real" | "frames" | "badframes" = "none";
   let sceneryHits = 0;
+  /**
+   * Gói GIẢ mô phỏng đầu ra của bộ dựng khi có bảng khung tờ của Dev I (L4, #2141): md mẫu, mỗi biến thể của mỗi CÂY một khung thật (kích thước khác nhau theo thứ tự, neo ở gốc thân),
+   * bỏ `looks` của cây. `frameY` = hàng của khung trong ảnh tileset: 300 nằm TRỌN trong ảnh (396 x 504 hiện nay), 4000 thì không bao giờ nằm trong (khung tràn ra ngoài ảnh).
+   */
+  const REAL_FRAME_W = 32;
+  const realFramesJson = (frameY: number) => {
+    const j = JSON.parse(
+      builder.stringifySceneryJson(
+        builder.buildSceneryJson(
+          "kiem_trach",
+          builder.parseCanhQuanMd(fixture.fixtureMd("kiem_trach")),
+        ),
+      ),
+    );
+    let n = 0;
+    for (const k of j.kinds as { id: string; frames: string[] }[]) {
+      if (!k.id.includes(".cay.")) continue;
+      k.frames = k.frames.map((_, v) => {
+        const name = `${k.id.replace(/\./g, "_")}_${v}`;
+        const h = 32 + 8 * (n % 3);
+        j.frames[name] = {
+          x: 2 + 34 * n,
+          y: frameY,
+          w: REAL_FRAME_W,
+          h,
+          ax: 16 + 4 * ((n % 3) - 1),
+          ay: h - 4 * (n % 2),
+        };
+        n++;
+        return name;
+      });
+      delete j.looks[k.id];
+    }
+    return j;
+  };
   const sceneryBody = (): string | null =>
-    sceneryMode === "good"
-      ? builder.stringifySceneryJson(
-          builder.buildSceneryJson(
-            "kiem_trach",
-            builder.parseCanhQuanMd(fixture.fixtureMd("kiem_trach")),
-          ),
-        )
-      : sceneryMode === "empty"
-        ? '{"version":1,"mapId":"kiem_trach","frames":{},"kinds":[]}'
-        : sceneryMode === "badjson"
-          ? "not json {"
-          : null;
+    sceneryMode === "frames" || sceneryMode === "badframes"
+      ? builder.stringifySceneryJson(realFramesJson(sceneryMode === "frames" ? 300 : 4000))
+      : sceneryMode === "good"
+        ? builder.stringifySceneryJson(
+            builder.buildSceneryJson(
+              "kiem_trach",
+              builder.parseCanhQuanMd(fixture.fixtureMd("kiem_trach")),
+            ),
+          )
+        : sceneryMode === "empty"
+          ? '{"version":1,"mapId":"kiem_trach","frames":{},"kinds":[]}'
+          : sceneryMode === "badjson"
+            ? "not json {"
+            : null;
   app.get("/packs/manifest.json", (_req, res) => {
     const manifest = JSON.parse(readFileSync(path.join(clientDist, "packs/manifest.json"), "utf8"));
     if (sceneryMode !== "real") {
@@ -355,7 +394,41 @@ async function main() {
       // Bản đồ CÓ `scenery.json` thật (sinh từ docs/canh-quan/<id>.md): phải rải bằng catalog của GÓI, không lùi về catalog tạm; md hỏng kiểu nào làm cả bản đồ
       // giữ cây mặc định ("kept": vd cây Cao 1 làm số ô phủ lệch số ô cây) thì đỏ ở dòng trên, gói không tải được thì đỏ ở dòng này
       must(st2.source === "pack", `${mapId} phải rải bằng gói thật, đang source "${st2.source}"`);
-      ok(`${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây`);
+      // L4 (#2141): gói có KHUNG THẬT của tờ cảnh quan (khung khác `tg_tree`) thì cây của loại đó phải vẽ bằng khung thật (`realFrames`, và đúng từng ấy sprite `sc:` trong cảnh); gói chưa có tờ thì
+      // không cây nào dùng khung thật. Đọc tệp gói trong client/dist để kịch bản tự theo khi I thêm tờ cho bản đồ khác (không phải sửa danh sách ở đây).
+      const packJson = JSON.parse(
+        readFileSync(path.join(clientDist, "packs", `map-${mapId}`, "scenery.json"), "utf8"),
+      ) as { kinds: { id: string; frames: string[] }[] };
+      const treeKinds = packJson.kinds.filter((k) => k.id.includes(".cay."));
+      const realKinds = treeKinds.filter((k) => k.frames.every((f) => f !== "tg_tree")).length;
+      const scSprites = Number(
+        await ev(
+          `window.__scene.visualTrees.filter((t) => String(t.frame.name).startsWith("sc:")).length`,
+        ),
+      );
+      must(
+        scSprites === st2.realFrames,
+        `${mapId}: ${scSprites} sprite khung thật trong cảnh != realFrames ${st2.realFrames}`,
+      );
+      if (realKinds === 0) {
+        must(
+          st2.realFrames === 0,
+          `${mapId}: gói chưa có tờ mà ${st2.realFrames} cây dùng khung thật`,
+        );
+      } else {
+        must(
+          st2.realFrames > 0,
+          `${mapId}: gói có khung thật cho ${realKinds}/${treeKinds.length} loài cây mà không cây nào vẽ bằng khung thật (${JSON.stringify(st2)})`,
+        );
+        if (realKinds === treeKinds.length)
+          must(
+            st2.realFrames === st2.objects,
+            `${mapId}: mọi loài cây có khung thật mà chỉ ${st2.realFrames}/${st2.objects} cây vẽ bằng khung thật`,
+          );
+      }
+      ok(
+        `${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây${st2.realFrames > 0 ? `, ${st2.realFrames} cây vẽ bằng KHUNG THẬT (${realKinds}/${treeKinds.length} loài)` : ""}`,
+      );
     }
 
     // ---------------------------------------------------------------- 6. L1b: gói có `scenery.json`
@@ -438,6 +511,87 @@ async function main() {
       `gói không có tệp: ${JSON.stringify(gone.s)} xin=${gone.hits}`,
     );
     ok("gói không có scenery.json: catalog tạm và KHÔNG tải tệp");
+
+    // ---------------------------------------------------------------- 7. L4 (#2141): gói có KHUNG THẬT của tờ cảnh quan
+    // 7a. khung nằm trong ảnh: mọi cây vẽ bằng ĐÚNG khung của biến thể (toạ độ cắt, cỡ, điểm neo theo `ax` / `ay`), không nhuộm, không phóng thêm; vẫn phủ đúng ô cây, va chạm không đổi
+    const rf = await runPack("frames");
+    out(`  gói có khung thật: ${JSON.stringify(rf.s)}`);
+    // khung tạm `tg_tree` vẫn nằm trong `frames` của gói (lớp xa còn dùng) nhưng không cây nào vẽ bằng nó
+    const expectFrames = Object.fromEntries(
+      Object.entries(realFramesJson(300).frames).filter(([nm]) => nm !== "tg_tree"),
+    ) as Record<string, { x: number; y: number; w: number; h: number; ax: number; ay: number }>;
+    const seen: Record<string, number[]> = JSON.parse(
+      String(
+        await ev(`(() => {
+          const out = {};
+          for (const t of window.__scene.visualTrees)
+            out[t.frame.name] = [t.frame.cutX, t.frame.cutY, t.frame.width, t.frame.height,
+              t.originX, t.originY, t.displayWidth, t.tintTopLeft === 0xffffff ? 0 : 1, t.isTinted ? 1 : 0];
+          return JSON.stringify(out);
+        })()`),
+      ),
+    );
+    must(
+      rf.s.source === "pack" && rf.s.state === "done" && rf.s.covered === rf.s.treeCells,
+      `khung thật: phải rải bằng gói và thay cây (${JSON.stringify(rf.s)})`,
+    );
+    must(
+      rf.s.realFrames === rf.s.objects && rf.s.objects > 0,
+      `mọi cây phải dùng khung thật (realFrames ${rf.s.realFrames} / objects ${rf.s.objects})`,
+    );
+    must(
+      !Object.keys(seen).includes("tg-tree"),
+      `còn cây vẽ bằng khung tạm: ${Object.keys(seen).join(", ")}`,
+    );
+    const names = Object.keys(seen).sort();
+    must(
+      names.length === Object.keys(expectFrames).length &&
+        names.every((nm) => nm.startsWith("sc:") && expectFrames[nm.slice(3)] !== undefined),
+      `khung đã đăng ký ${names.join(", ")} khác khung của gói ${Object.keys(expectFrames).join(", ")}`,
+    );
+    for (const nm of names) {
+      const e = expectFrames[nm.slice(3)]!;
+      const [cx, cy, w, h, ox, oy, dw, , tinted] = seen[nm]!;
+      must(
+        cx === e.x && cy === e.y && w === e.w && h === e.h,
+        `${nm}: khung cắt (${cx},${cy},${w},${h}) khác khung gói (${e.x},${e.y},${e.w},${e.h})`,
+      );
+      must(
+        Math.abs(ox - e.ax / e.w) < 1e-6 && Math.abs(oy - e.ay / e.h) < 1e-6,
+        `${nm}: điểm neo (${ox},${oy}) khác ax / ay của khung`,
+      );
+      must(
+        dw === e.w * 2 && !tinted,
+        `${nm}: phải vẽ cỡ gốc x2 (TILE / VISUAL_TILE), không nhuộm (rộng ${dw}, nhuộm ${tinted})`,
+      );
+    }
+    must(rf.hashSame, "khung thật: map.tiles đổi (đồ hoạ KHÔNG được đổi va chạm)");
+    ok(
+      `gói có KHUNG THẬT: ${rf.s.objects} cây vẽ bằng ${names.length} khung đúng toạ độ / neo, không nhuộm, phủ đúng ${rf.s.treeCells} ô cây, va chạm không đổi`,
+    );
+    // 7b. khung TRÀN ra ngoài ảnh (tệp mới mà ảnh tileset cũ trong bộ nhớ đệm): không vẽ ô trống, GIỮ cây mặc định, ghi lý do, không lỗi trang
+    const bf = await runPack("badframes");
+    out(`  gói có khung ngoài ảnh: ${JSON.stringify(bf.s)}`);
+    must(
+      bf.s.state === "kept" && typeof bf.s.error === "string" && /ngoài ảnh/.test(bf.s.error),
+      `khung ngoài ảnh phải giữ cây mặc định kèm lý do: ${JSON.stringify(bf.s)}`,
+    );
+    const scLeft = Number(
+      await ev(
+        `window.__scene.visualTrees.filter((t) => String(t.frame.name).startsWith("sc:")).length`,
+      ),
+    );
+    const defaults = Number(
+      await ev(
+        `window.__scene.visualTrees.filter((t) => t.frame.name === "tg-tree" && t.visible).length`,
+      ),
+    );
+    must(scLeft === 0, `còn ${scLeft} sprite khung thật dù tệp bị từ chối`);
+    must(defaults > 0, "cây mặc định bị mất khi khung thật bị từ chối");
+    must(bf.hashSame, "khung ngoài ảnh: map.tiles đổi");
+    ok(
+      `gói có khung ngoài ảnh: giữ ${defaults} cây mặc định, lý do "${bf.s.error}", va chạm không đổi`,
+    );
 
     must(T.errors.length === 0, `lỗi trang: ${T.errors.slice(0, 3).join(" | ")}`);
     ok("không có lỗi / ngoại lệ của trang");

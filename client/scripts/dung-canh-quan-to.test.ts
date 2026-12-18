@@ -159,6 +159,41 @@ describe("bảng khung tờ SAI thì báo rõ (không đoán, không ghi nửa c
     expect(msg(s)).toMatch(/x \/ y \/ w \/ h phải nguyên/);
   });
 
+  it("ax / ay: CẢ HAI nhánh kiểm và đúng biên (ax = w, ay = h hợp lệ; w + 1 / h + 1, âm, lẻ, quá xa bị bác); thiếu ax / ay thì hợp lệ (A, nit ở #2242)", () => {
+    const NAME = "lac_ha.cay.tung#0";
+    const w = fresh().frames[NAME]!.w;
+    const h = fresh().frames[NAME]!.h;
+    const bad = /ax \/ ay ngoài khung/;
+    for (const [key, size] of [
+      ["ax", w],
+      ["ay", h],
+    ] as const) {
+      const set = (v: number | undefined) => {
+        const s = fresh();
+        const f = s.frames[NAME] as unknown as Record<string, number | undefined>;
+        if (v === undefined) delete f[key];
+        else f[key] = v;
+        return s;
+      };
+      // biên trong: 0 và cỡ khung đều hợp lệ, giá trị giữ nguyên trong tệp sinh
+      for (const v of [0, size]) {
+        expect(msg(set(v)), `${key} = ${v}`).toBe("");
+        const j = buildWith(set(v)) as { frames: Record<string, Record<string, number>> };
+        expect(j.frames["lac_ha_cay_tung_0"]![key]).toBe(v);
+      }
+      // thiếu thì hợp lệ (bộ vẽ lấy giữa đáy), tệp sinh không có khoá đó
+      expect(msg(set(undefined)), `${key} thiếu`).toBe("");
+      expect(
+        key in
+          (buildWith(set(undefined)) as { frames: Record<string, object> }).frames[
+            "lac_ha_cay_tung_0"
+          ]!,
+      ).toBe(false);
+      // ngoài biên: cỡ + 1, âm, lẻ, quá xa
+      for (const v of [size + 1, -1, 1.5, 999]) expect(msg(set(v)), `${key} = ${v}`).toMatch(bad);
+    }
+  });
+
   it("loại trỏ tới khung không có trong frames; tên khung ký tự lạ", () => {
     let s = fresh();
     s.kinds["lac_ha.cay.tung"] = ["lac_ha.cay.tung#0", "ma_khong_co#9"];

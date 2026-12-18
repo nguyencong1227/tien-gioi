@@ -15,6 +15,7 @@ import {
   sceneryPackPath,
 } from "../src/gfx/scenery/scenery-pack";
 import { DEFAULT_SCENERY_LIMITS, type SceneryCatalog } from "../src/gfx/scenery/scenery-types";
+import { frameInsideImage, treeSpriteOf } from "../src/gfx/scenery/scenery-sprite";
 
 adoptTiledMapFiles();
 const ALL_GROUPS = ["cay", "tham", "canh"] as const;
@@ -177,6 +178,79 @@ describe("chỉ nạp loại ĐÃ CÓ HÌNH (mặc định: cây)", () => {
         expect(set.objects.every((p) => p.kind.group === "cay")).toBe(true);
       }
     });
+});
+
+describe("gói CÓ khung thật của tờ cảnh quan (L4): bộ chuyển đổi -> bộ rải -> hình của từng cây", () => {
+  /** Mô phỏng đầu ra của bộ dựng khi có bảng khung tờ: mỗi biến thể của mỗi cây một khung thật (y >= 504 = tờ nối dưới tileset gốc), bỏ `looks` của cây. */
+  const withRealFrames = (id: string) => {
+    const raw = json(id);
+    let n = 0;
+    for (const k of raw.kinds as { id: string; frames: string[] }[]) {
+      if (!k.id.includes(".cay.")) continue;
+      k.frames = k.frames.map((_, v) => {
+        const name = `${k.id.replace(/\./g, "_")}_${v}`;
+        raw.frames[name] = {
+          x: 2 + (n % 11) * 34,
+          y: 504 + 2 + Math.floor(n / 11) * 66,
+          w: 32,
+          h: 48,
+          ax: 16,
+          ay: 48,
+        };
+        n++;
+        return name;
+      });
+      delete raw.looks[k.id];
+    }
+    return raw;
+  };
+
+  it("sanitizeScenery và bộ chuyển đổi mỏng ra CÙNG catalog; khung thật giữ nguyên toạ độ và neo; `looks` rỗng", () => {
+    const raw = withRealFrames("lac_ha");
+    const want = sanitizeScenery(raw, "lac_ha", DEFAULT_SCENERY_LIMITS);
+    expect(want.ok, want.ok ? "" : want.error).toBe(true);
+    const got = sceneryFromPackJson(raw, "lac_ha", ALL_GROUPS)!;
+    expect(plain(got.catalog)).toEqual(plain((want as { catalog: SceneryCatalog }).catalog));
+    expect(got.catalog.frames.get("lac_ha_cay_tung_1")).toEqual(raw.frames["lac_ha_cay_tung_1"]);
+    expect(got.looks.size).toBe(0);
+  });
+
+  for (const id of ["lac_ha", "kiem_trach"])
+    it(`${id}: rải 4 bậc, MỌI cây vẽ bằng khung thật (đúng khung của biến thể, trong ảnh tileset đã nối tờ), vẫn phủ đúng số ô T.Tree`, () => {
+      const raw = withRealFrames(id);
+      const cat = sceneryFromPackJson(raw, id)!.catalog;
+      const map = getMap(id)!;
+      const npcs = npcSpotsOf(id);
+      let treeCells = 0;
+      for (const t of map.tiles) if (t === T.Tree) treeCells++;
+      for (const tier of ["low", "mid", "high", "ultra"] as const) {
+        const set = placeScenery(map, cat, tier, npcs);
+        expect(
+          set.objects.reduce((n, p) => n + p.kind.w * p.kind.d, 0),
+          `${id}/${tier}`,
+        ).toBe(treeCells);
+        for (const p of set.objects) {
+          const sp = treeSpriteOf(p.kind, p.variant, cat.frames, undefined);
+          const want = p.kind.frames[p.variant]!;
+          expect(sp.real?.key, `${id}/${tier} ${p.kind.id}#${p.variant}`).toBe(`sc:${want}`);
+          expect(sp.real!.rect).toEqual(cat.frames.get(want));
+          // ảnh gộp: tileset gốc 396 x 504 + tờ; một ảnh còn là bản CŨ (chưa nối tờ) thì khung thật tràn ra ngoài và bị từ chối
+          expect(frameInsideImage(sp.real!.rect, 396, 1008)).toBe(true);
+          expect(frameInsideImage(sp.real!.rect, 396, 504)).toBe(false);
+        }
+      }
+    });
+
+  it("gói CHƯA có tờ (khung tạm + looks): mọi cây vẫn vẽ như L2 (không khung thật)", () => {
+    const raw = json("lac_ha");
+    const got = sceneryFromPackJson(raw, "lac_ha")!;
+    const set = placeScenery(getMap("lac_ha")!, got.catalog, "mid", npcSpotsOf("lac_ha"));
+    for (const p of set.objects) {
+      const sp = treeSpriteOf(p.kind, p.variant, got.catalog.frames, got.looks.get(p.kind.id));
+      expect(sp.real).toBeNull();
+      expect([sp.originX, sp.originY]).toEqual([0.5, 1]);
+    }
+  });
 });
 
 describe("tệp hỏng: trả null hoặc dữ liệu, KHÔNG BAO GIỜ ném lỗi", () => {
