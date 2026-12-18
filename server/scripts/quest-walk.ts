@@ -130,7 +130,14 @@ export function buildBotKit(
     )
     // Điểm = hệ số công MỘT tia / hồi chiêu: ở tầm bot bấm (>= 100 px) quạt nhiều tia chỉ trúng 1 tia lên một quái (B đo `shapeHits`, #1991)
     .map((d) => ({ d, score: d.mult / Math.max(1, skillCooldownMs(d, BOT_SKILL_LEVEL)) }))
-    .sort((a, b) => b.score - a.score || (a.d.id < b.d.id ? -1 : 1));
+    // Tie-break (#2032 việc 2): cùng điểm thì ưu tiên sát thương trên mỗi linh lực (mult/mpPct). Nhân chéo (b.mult*a.mpPct - a.mult*b.mpPct)
+    // tránh chia, an toàn khi mpPct=0, giữ đúng thứ tự giảm dần của mult/mpPct. Cuối cùng mới tới khoá id để xác định.
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.d.mult * a.d.mpPct - a.d.mult * b.d.mpPct ||
+        (a.d.id < b.d.id ? -1 : 1),
+    );
   const learned: Record<string, number> = {};
   const slots: string[] = ["", "", "", ""];
   const plan: BotKitSlot[] = [];
