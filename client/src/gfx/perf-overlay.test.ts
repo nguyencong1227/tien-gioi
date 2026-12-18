@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   formatPerfLines,
+  perfFrameMs,
   readPerfExtras,
   registerPerfStat,
   type PerfSnapshot,
@@ -69,5 +71,24 @@ describe("gfx/perf-overlay: đăng ký chỉ số", () => {
     expect(readPerfExtras()).toEqual([["x", "2"]]);
     off2();
     expect(readPerfExtras()).toEqual([]);
+  });
+});
+
+describe("gfx/perf-overlay: thời gian khung THẬT cho số đo (perfFrameMs, #2156 / #2217)", () => {
+  it("lấy khoảng rAF thô khi hữu hạn và > 0 (kể cả khi `smoothed` đã bị Phaser kẹp về 16,67)", () => {
+    expect(perfFrameMs(58.3, 16.67)).toBe(58.3);
+    expect(perfFrameMs(101.7, 16.67)).toBe(101.7);
+    expect(perfFrameMs(16.4, 16.67)).toBe(16.4);
+  });
+
+  it("thô không dùng được (undefined / NaN / Infinity / 0 / âm) thì rơi về `smoothed`", () => {
+    for (const bad of [undefined, Number.NaN, Number.POSITIVE_INFINITY, 0, -5])
+      expect(perfFrameMs(bad, 16.67), String(bad)).toBe(16.67);
+  });
+
+  it("WorldScene ghi số đo bằng thời gian khung thô, không bằng `delta` đã làm mượt (dây nối)", () => {
+    const src = readFileSync(new URL("../scenes/WorldScene.ts", import.meta.url), "utf8");
+    expect(src).toContain("this.recordPerf(perfFrameMs(this.game.loop.rawDelta, deltaMs)");
+    expect(src).not.toMatch(/this\.recordPerf\(deltaMs/);
   });
 });

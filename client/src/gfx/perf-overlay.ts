@@ -6,6 +6,17 @@
 import { getDisplay } from "./display";
 import { getQuality, qualityStats } from "./quality";
 
+/**
+ * Thời gian khung THẬT (ms) để ghi vào số đo `?perf=1` / `window.__tgPerf` (`fpsAvg`, `frameP95Ms` của `perf:mobile`).
+ * `Scene.update(time, delta)` của Phaser nhận `delta` ĐÃ QUA `TimeStep.smoothDelta`: suốt `panicMax` (= 120) khung đầu nó bị kẹp cứng
+ * về `_target` (16,67 ms), nên máy chậm (SwiftShader, điện thoại yếu) báo "60 FPS" giả ở vài giây đầu (C đo 18/12, #2156 / #2217: giả 60 FPS
+ * trong khi rAF thật 10-17 FPS). `game.loop.rawDelta` là khoảng cách rAF thô, cùng nguồn với `qualityFrame` ở `main.ts`; không hữu hạn / <= 0
+ * (khung đầu, mock trong test) thì rơi về `smoothed`.
+ */
+export function perfFrameMs(raw: number | undefined, smoothed: number): number {
+  return typeof raw === "number" && Number.isFinite(raw) && raw > 0 ? raw : smoothed;
+}
+
 type StatFn = () => string;
 const extras = new Map<string, StatFn>();
 

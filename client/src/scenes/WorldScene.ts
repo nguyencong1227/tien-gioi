@@ -59,7 +59,7 @@ import {
   rendererKindOf,
   setRendererKind,
 } from "../gfx/renderer-kind";
-import { registerPerfStat } from "../gfx/perf-overlay";
+import { perfFrameMs, registerPerfStat } from "../gfx/perf-overlay";
 import {
   OCCLUDER_CELL_PX,
   OccluderGrid,
@@ -3501,7 +3501,8 @@ export class WorldScene extends Phaser.Scene {
     }
 
     if (this.perfEnabled) {
-      this.recordPerf(deltaMs, performance.now() - t0);
+      // thô (rAF), KHÔNG dùng `deltaMs` đã làm mượt: 120 khung đầu Phaser kẹp về 16,67 ms nên máy chậm báo 60 FPS giả (`perfFrameMs`)
+      this.recordPerf(perfFrameMs(this.game.loop.rawDelta, deltaMs), performance.now() - t0);
     }
   }
 
