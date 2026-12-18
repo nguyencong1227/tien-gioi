@@ -30,7 +30,7 @@
  */
 
 /**
- * Mọi chiêu học được (12 đợt 1 + 6 Nguyên Anh đợt 2 #722 + 6 Kim / Thổ CT6 lát 1 + 6 dạng mới CT9 lát 1 + 7 hệ Mộc / Thủy CT7 #1052 + 6 Hỏa / Băng / Âm / Lôi / Phong CT8 lát 1 + 5 Nguyên Anh CT8 lát 2 + 5 vô sắc CT8 lát 3 + 4 Kim / Thổ CT17 lát 1 = 57) của kế hoạch `*-cast`. Test `fx-driver.test.ts` đòi danh sách này TRÙNG đúng các chiêu trong `SKILLS` của `shared/`
+ * Mọi chiêu học được (12 đợt 1 + 6 Nguyên Anh đợt 2 #722 + 6 Kim / Thổ CT6 lát 1 + 6 dạng mới CT9 lát 1 + 7 hệ Mộc / Thủy CT7 #1052 + 6 Hỏa / Băng / Âm / Lôi / Phong CT8 lát 1 + 5 Nguyên Anh CT8 lát 2 + 5 vô sắc CT8 lát 3 + 4 Kim / Thổ CT17 lát 1 + 3 Băng Trúc Cơ tồn kho đợt 4 #2039 = 60) của kế hoạch `*-cast`. Test `fx-driver.test.ts` đòi danh sách này TRÙNG đúng các chiêu trong `SKILLS` của `shared/`
  * (thêm chiêu mà quên ở đây là test đỏ), nên hiệu năng của chiêu mới luôn được đo.
  */
 export const FX_CAST_SKILLS = [
@@ -159,6 +159,10 @@ export const FX_CAST_SKILLS = [
   "xich_phong_an_toa",
   "hao_quang_chieu_the",
   "loi_kiep_giang_the",
+  // Băng Trúc Cơ (tồn kho đợt 4, #2039, D): hộ thể băng (self aura_water) + 2 cone tê cóng (fan_ice)
+  "bang_co_ngoc_cot",
+  "han_phach_chu",
+  "cau_hon_toa",
 ];
 
 /** Màu chữ (trùng `FX_COLOR` trong `recipes-combat.ts`; test đối chiếu). */

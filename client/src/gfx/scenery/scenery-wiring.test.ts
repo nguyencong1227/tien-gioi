@@ -41,7 +41,9 @@ describe("nối cảnh quan ở WorldScene", () => {
     const f = body("applyScenery");
     expect(f).toMatch(/covered !== treeCells/);
     expect(f).toMatch(/st\.state = "kept"/);
-    expect(f).toMatch(/for \(const t of this\.map\.tiles\) if \(t === T\.Tree\)/);
+    expect(f).toMatch(
+      /if \(t === T\.Tree\) treeCells\+\+;\s*else if \(t === T\.Rock\) rockCells\+\+;/,
+    );
     expect(f, "đồ hoạ KHÔNG đổi va chạm: không ghi vào map.tiles").not.toMatch(
       /map\.tiles\s*(\[[^\]]*\])?\s*=[^=]/,
     );
@@ -91,16 +93,63 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(body("destroyTiledVisual")).toMatch(/this\.scenerySeq\+\+/);
   });
 
-  it("`applyScenery` chỉ vẽ loại cây (thảm / cảnh chưa có hình) và dựng sprite trong try / catch: lỗi thì huỷ phần đã tạo, giữ cây mặc định", () => {
+  it("`applyScenery` chỉ vẽ cây và cảnh CHẶN (thảm / cảnh không chặn chưa có đường vẽ) và dựng sprite trong try / catch: lỗi thì huỷ phần đã tạo, giữ hình mặc định", () => {
     const f = body("applyScenery");
     expect(f).toMatch(/p\.kind\.group !== "cay"\) continue/);
     expect(f).toMatch(
-      /try \{\s*st\.realFrames = this\.createSceneryTrees\(set, looks, frames, key, fresh\);\s*\} catch \(e\) \{/,
+      /try \{\s*const made = this\.createSceneryTrees\(set, looks, frames, key, fresh, plan\.images\);\s*st\.realFrames = made\.real;\s*st\.rocks = made\.rocks \+ plan\.tiles\.length;\s*st\.rockTiles = plan\.tiles\.length;\s*\} catch \(e\) \{/,
     );
     expect(f).toMatch(
-      /\} catch \(e\) \{\s*(?:\/\/[^\n]*\s*)?for \(const im of fresh\) im\.destroy\(\);\s*st\.state = "kept";\s*st\.error = [^;]+;\s*return;\s*\}/,
+      /\} catch \(e\) \{\s*(?:\/\/[^\n]*\s*)?for \(const im of fresh\) im\.destroy\(\);\s*st\.state = "kept";[\s\S]*?st\.error = [^;]+;\s*return;\s*\}/,
     );
-    expect(body("createSceneryTrees")).toMatch(/p\.kind\.group !== "cay"\) continue/);
+    const c = body("createSceneryTrees");
+    expect(c).toMatch(/for \(const p of set\.objects\) if \(p\.kind\.group === "cay"\) make\(p\)/);
+    expect(c).toMatch(/for \(const p of rocks\) make\(p\)/);
+  });
+
+  it("cảnh chặn (lát 3a): thay ô đá CHỈ khi các khuôn phủ ĐÚNG số ô `T.Rock` (độc lập với cây: đá lệch thì giữ ô đá, cây vẫn thay); gỡ GID 622 SAU khi sprite dựng xong, qua `removeTileAt` ở lớp `decor`, không ghi vào `map.tiles`", () => {
+    const f = body("applyScenery");
+    expect(f).toMatch(/const rocksOk = rocks\.length > 0 && rockCovered === rockCells;/);
+    expect(f).toMatch(/st\.rockState = rocks\.length === 0 \? "none" : rocksOk \? "done" : "kept"/);
+    // gỡ ô đá nằm SAU khối try (dựng sprite) và chỉ khi đá phủ đủ
+    const iTry = f.indexOf("this.createSceneryTrees(");
+    const iRemove = f.indexOf("this.removeRockTiles(plan.images);");
+    expect(iTry).toBeGreaterThan(0);
+    expect(iRemove).toBeGreaterThan(iTry);
+    expect(f).toMatch(/if \(rocksOk\) \{\s*this\.removeRockTiles\(plan\.images\);/);
+    const r = body("removeRockTiles");
+    expect(r).toMatch(/this\.visualLayers\[1\]/);
+    expect(r).toMatch(/decor\.removeTileAt\(p\.x \+ i, p\.y \+ j, true, false\)/);
+    expect(r, "đồ hoạ KHÔNG đổi va chạm").not.toMatch(/map\.tiles/);
+  });
+
+  it("đá 1x1 trên lưới tileset vẽ bằng Ô của lớp `decor` (lát 3b): chia bằng `planRocks` (chỉ khi đá phủ đủ), ghi gid SAU khi sprite dựng xong, `putTileAt` đúng ô + lật, không đổi `map.tiles`", () => {
+    const f = body("applyScenery");
+    // chỉ chia khi `rocksOk` (đá lệch phủ thì không đụng gì); sprite `Image` chỉ nhận phần còn lại
+    expect(f).toMatch(
+      /const plan = planRocks\(rocksOk \? rocks : \[\], frames, this\.rockTileGrid\(key\)\);/,
+    );
+    // ghi ô đá SAU khối try dựng sprite (lỗi ở sprite thì chưa đổi ô nào), cùng điều kiện `rocksOk` với việc gỡ ô mặc định
+    expect(f.indexOf("this.putRockTiles(plan.tiles);")).toBeGreaterThan(
+      f.indexOf("this.createSceneryTrees("),
+    );
+    expect(f).toMatch(
+      /if \(rocksOk\) \{\s*this\.removeRockTiles\(plan\.images\);\s*const tp = performance\.now\(\);\s*this\.putRockTiles\(plan\.tiles\);\s*st\.putMs = performance\.now\(\) - tp;[^\n]*\s*\}/,
+    );
+    const put = body("putRockTiles");
+    expect(put).toMatch(/this\.visualLayers\[1\]/); // lớp `decor`
+    expect(put).toMatch(/decor\.putTileAt\(t\.gid, t\.x, t\.y, false\)/);
+    expect(put).toMatch(/if \(tile && t\.flip\) tile\.setFlip\(true, false\)/);
+    expect(put, "đồ hoạ KHÔNG đổi va chạm").not.toMatch(/map\.tiles/);
+    // lưới lấy từ tileset của `visual.json` đã kiểm + cỡ ảnh texture THẬT (không suy từ `tilecount`)
+    const g = body("rockTileGrid");
+    expect(g).toMatch(/this\.visualMap\?\.tileset/);
+    expect(g).toMatch(/firstgid: ts\.firstgid/);
+    expect(g).toMatch(/baseRows: Math\.ceil\(ts\.tilecount \/ ts\.columns\)/); // số hàng THẬT của tileset gốc, không suy từ cỡ ảnh
+    expect(g).toMatch(/imageW: src\.width,\s*imageH: src\.height/);
+    expect(g).toMatch(/if \(!ts \|\| !src\) return null;/);
+    // số liệu cho e2e
+    expect(f).toMatch(/st\.rockTiles = 0;/);
   });
 
   it("khung THẬT của tờ cảnh quan (L4): hình lấy từ `treeSpriteOf` (qua bộ nhớ theo loại), khung thật phải nằm TRỌN trong ảnh mới đăng ký (không thì ném lỗi -> giữ cây mặc định), neo theo `ax` / `ay`, không nhuộm", () => {
@@ -110,11 +159,13 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(f).toMatch(
       /if \(!tex\.has\(frame\)\) \{[\s\S]*?if \(!src \|\| !frameInsideImage\(r, src\.width, src\.height\)\)\s*throw new Error\([^;]*\);\s*tex\.add\(frame, 0, r\.x, r\.y, r\.w, r\.h\);/,
     );
-    expect(f).toMatch(/\.setOrigin\(sp\.originX, sp\.originY\)/);
+    // gốc: bù khi lật (nit của A ở #2245), lùi gốc theo nhóm (cây 3 px, cảnh 0)
+    expect(f).toMatch(/\.setOrigin\(spriteOriginX\(sp\.originX, p\.flip\), sp\.originY\)/);
+    expect(f).toMatch(/const y = \(p\.y \+ p\.kind\.d\) \* TILE - sp\.baseInset;/);
     expect(f).toMatch(/if \(sp\.tint !== undefined\) im\.setTint\(sp\.tint\)/);
     // số sprite dùng khung thật đi vào số liệu cho E2E / chẩn đoán
     expect(f).toMatch(/real\+\+;/);
-    expect(f).toMatch(/return real;/);
+    expect(f).toMatch(/return \{ real, rocks: rocks\.length \};/);
     expect(src).toMatch(/realFrames\?: number;/);
     // catalog đưa khung xuống tới `applyScenery`: `beginScenery` giữ `tc.catalog.frames`, `stepScenery` chuyển tiếp
     expect(body("beginScenery")).toMatch(/frames: tc\.catalog\.frames,/);
