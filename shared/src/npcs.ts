@@ -244,6 +244,24 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0x5a3a6a,
   },
+  // Sứ giả Huyền Vũ Môn (Bắc Minh, điểm đến phía bắc, mục 83 #2036): trưởng lão tuần biên Úy Trì Hàn đóng ở Hàn Vân Trạm — băng nguyên là rìa bắc Bắc Minh, hợp địa lý + cảnh giới Nguyên Anh.
+  // Nguồn: `content-ClG6Ha-i.json` `content/npc/su_mon.yaml` `npc.uy_tri_han` (loi_gap: "Ta không có thời gian dạy. Tự đi, tự học, sống sót thì về kể ta nghe."); tên + giọng viết lại Tiên Giới, KHÔNG chữ Hán.
+  // Đứng phía nam tâm trạm (2048, 3648), cách tram_truong_han 147 px, lai_buon_han / tho_ren_han ~102 px (> 64), trong trấn r 160, ô đi lại được (`data-integrity.test.ts` / `quests.test.ts` giữ).
+  {
+    id: "uy_tri_han",
+    mapId: HAN_VAN_ID,
+    name: "Úy Trì Hàn",
+    title: "Sứ giả Huyền Vũ",
+    x: 2048,
+    y: 3710,
+    dialog: [
+      "Ta Úy Trì Hàn, trưởng lão tuần biên Huyền Vũ Môn. Bắc Minh sai ta đóng ở Hàn Vân dạy đồ đệ tự luyện: sống sót thì về kể, đừng mong ta dạy.",
+      "Huyền Vũ Môn là đại tông đứng đầu Bắc Minh, trấn thủ phía bắc trên đất đọng trên mai rùa. Ngươi muốn làm đồ đệ ta? Được, nhưng đi đâu nói gì, ta phải biết.",
+      "Biên cương ngoài kia không nể ai. Hạ yêu thú, mang nguyên liệu về trạm, ta nhìn được năng lực thật. Làm tròn thì ta có phần thưởng cho ngươi.",
+      "Tông ta hệ đất và thủy, trấn thủ biên ải bao đời. Đá xếp trước miếu là lời nhắc còn có người nhớ. Ngươi lập uy ở đây, ta dẫn ngươi gặp bậc cao hơn tông.",
+    ],
+    color: 0x3a6a7a,
+  },
   // Tuyết Đao Quan (Lang Hoang, D1 #1466 lát A2): thợ rèn bộ V. Tâm trạm (2048, 3136), r 160 px; đứng bên phải tâm (+130, +30) như thợ rèn Lạc Hà (ô đi lại được, trong trạm: `data-integrity.test.ts` giữ).
   // Nhân vật GỐC Tiên Giới (`docs/KICH_BAN_CHUONG_5_6.md` mục 3.1); đã có tranh RIÊNG (mũ lông trắng, búa nhỏ + kìm kẹp sắt nung; #1465, rà soát #1806).
   {
