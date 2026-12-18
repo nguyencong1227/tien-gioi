@@ -9,7 +9,7 @@ import { parseCanhQuanMd } from "../canh-quan-md.mjs";
 import { DEFAULT_DOCS_DIR, listCanhQuanIds } from "../dung-canh-quan.mjs";
 import { DEFAULT_PACKS_DIR } from "../build-packs.mjs";
 import { ANH_CAO_TOI_DA, TILESET_CAO, TO_BAN_DO, TO_DIR, run, toCua } from "./dung-to.mjs";
-import { TO_RONG, veBanDo, xepTo } from "./to-canh-quan.mjs";
+import { BUOC_LUOI, COT_LUOI, O_LUOI, TO_RONG, veBanDo, xepTo } from "./to-canh-quan.mjs";
 import { KHAC_CANH } from "./ve-canh.mjs";
 import { KHAC_CAY } from "./ve-cay.mjs";
 import { KHAC_THAM } from "./ve-tham.mjs";
@@ -105,10 +105,12 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
       expect(TILESET_CAO + sheet.h).toBeLessThanOrEqual(ANH_CAO_TOI_DA);
       const fs_ = Object.values(frames);
       for (const f of fs_) {
-        expect(f.x).toBeGreaterThanOrEqual(2);
-        expect(f.y).toBeGreaterThanOrEqual(2);
-        expect(f.x + f.w).toBeLessThanOrEqual(sheet.w - 2);
-        expect(f.y + f.h).toBeLessThanOrEqual(sheet.h - 2);
+        // khung trên lưới ô (16 x 16) sát mép 1 px (đùn mép); khung tự do cách mép >= 2 px
+        const m = "col" in f ? 1 : 2;
+        expect(f.x).toBeGreaterThanOrEqual(m);
+        expect(f.y).toBeGreaterThanOrEqual(m);
+        expect(f.x + f.w).toBeLessThanOrEqual(sheet.w - m);
+        expect(f.y + f.h).toBeLessThanOrEqual(sheet.h - m);
       }
       for (let i = 0; i < fs_.length; i++)
         for (let j = i + 1; j < fs_.length; j++) {
@@ -157,6 +159,55 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
         expect(co, `${bang} khac "${slug}" chưa có hình riêng`).toContain(slug);
       for (const slug of co)
         expect(can, `hình riêng "${slug}" không còn dòng md nào dùng`).toContain(slug);
+    },
+  );
+
+  it.each(IDS)(
+    "%s: MỌI khung 16 x 16 nằm trên lưới ô tileset (x = 1 + 18 col, y = 1 + 18 row, 22 cột, không trùng ô), đùn mép 1 px đúng; khung lớn hơn không có col / row",
+    (id) => {
+      const es = veBanDo(id) as { name: string; surf: { w: number; h: number } }[];
+      const { sheet, frames } = xepTo(es) as {
+        sheet: {
+          w: number;
+          h: number;
+          alpha(x: number, y: number): number;
+          rgb(x: number, y: number): number;
+        };
+        frames: Record<string, Frame & { col?: number; row?: number }>;
+      };
+      // 504 (ảnh gốc) là bội của bước lưới: hàng ô trong ảnh đã nối = 28 + row
+      expect(TILESET_CAO % BUOC_LUOI).toBe(0);
+      const seen = new Set<string>();
+      let n = 0;
+      for (const e of es) {
+        const f = frames[e.name]!;
+        if (e.surf.w !== O_LUOI || e.surf.h !== O_LUOI) {
+          expect(f.col, `${e.name}: khung lớn không thuộc lưới`).toBeUndefined();
+          expect(f.row).toBeUndefined();
+          continue;
+        }
+        n++;
+        expect(
+          Number.isInteger(f.col) && Number.isInteger(f.row),
+          `${e.name}: thiếu col / row`,
+        ).toBe(true);
+        expect(f.col!).toBeLessThan(COT_LUOI);
+        expect([f.x, f.y]).toEqual([1 + BUOC_LUOI * f.col!, 1 + BUOC_LUOI * f.row!]);
+        expect(seen.has(`${f.col},${f.row}`), `${e.name}: trùng ô lưới`).toBe(false);
+        seen.add(`${f.col},${f.row}`);
+        // viền đùn mép = điểm biên gần nhất của ô (cả bốn góc)
+        for (let dy = -1; dy <= O_LUOI; dy++)
+          for (let dx = -1; dx <= O_LUOI; dx++) {
+            if (dx >= 0 && dx < O_LUOI && dy >= 0 && dy < O_LUOI) continue;
+            const sx = f.x + Math.min(O_LUOI - 1, Math.max(0, dx));
+            const sy = f.y + Math.min(O_LUOI - 1, Math.max(0, dy));
+            expect(sheet.alpha(f.x + dx, f.y + dy), `${e.name} viền (${dx}, ${dy})`).toBe(
+              sheet.alpha(sx, sy),
+            );
+            if (sheet.alpha(sx, sy)) expect(sheet.rgb(f.x + dx, f.y + dy)).toBe(sheet.rgb(sx, sy));
+          }
+      }
+      expect(n).toBeGreaterThanOrEqual(10);
     },
   );
 
