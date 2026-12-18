@@ -18,7 +18,11 @@ const ch = (h, i) => (h >> (16 - 8 * i)) & 255;
 const mix = (a, b, k) =>
   [0, 1, 2].reduce((acc, i) => (acc << 8) | Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * k), 0);
 /** Màu "thuộc lá" (lục trội): biến thể kiểu này là màu TÁN; còn lại (hồng, trắng, tím...) là màu HOA / đốm sáng. */
-const laMauLa = (h) => ch(h, 1) >= ch(h, 0) - 6 && ch(h, 1) > ch(h, 2) + 10;
+// gần trắng (trắng ngà, trắng ngọc...) KHÔNG phải màu lá dù lục nhỉnh hơn lam: nếu coi là lá thì cả tán thành một khối trắng phẳng
+const laMauLa = (h) =>
+  ch(h, 1) >= ch(h, 0) - 6 &&
+  ch(h, 1) > ch(h, 2) + 10 &&
+  (ch(h, 0) < 215 || ch(h, 1) > ch(h, 0) + 12);
 
 /** Bảng màu của md: `[{ vai, hex }]` theo thứ tự; `tim(/^Đá/)` lấy màu đầu tiên có vai khớp. */
 export function bangMau(md) {
