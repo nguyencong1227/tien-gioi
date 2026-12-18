@@ -24,6 +24,7 @@ const OUTDOOR_MAPS = [
   "ma_xa_hoang",
   "u_hung_linh",
   "liet_ho_hoang",
+  "linh_vien_son",
 ];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const i = process.argv.indexOf("--url");
