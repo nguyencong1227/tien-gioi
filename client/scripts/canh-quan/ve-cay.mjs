@@ -30,7 +30,7 @@ export function rng(seed) {
 }
 
 /** Lưới vẽ: mỗi điểm giữ (dải, sắc độ 0..2); `finish` thêm mực viền rồi tô ra Surface. */
-class Canvas {
+export class Canvas {
   constructor(w, h) {
     this.w = w;
     this.h = h;
