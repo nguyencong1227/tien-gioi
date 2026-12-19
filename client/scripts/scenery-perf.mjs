@@ -82,7 +82,7 @@ export function sceneryPairScenarios({
         out.push({
           id: `canh-quan-${map}-${role}-${tier}-${cpuRate}x`,
           name: `Cảnh quan ${map} (${role === "base" ? "nền: đường kiểu mới" : "ứng viên: + ?scenery=1"})`,
-          query: `map=${map}&crowd=50&debug=1&perf=1&weather=1&fog=1&water=1&visual=1${role === "cand" ? "&scenery=1" : ""}`,
+          query: `map=${map}&crowd=50&debug=1&perf=1&weather=1&fog=1&water=1&visual=1${role === "cand" ? "&scenery=1" : "&scenery=0"}`,
           tier,
           cpuRate,
           optIn: true,
@@ -99,7 +99,7 @@ export function sceneryPairScenarios({
         out.push({
           id: `canh-quan-${map}-rung-${role}-${tier}-${cpuRate}x`,
           name: `Cảnh quan ${map}, camera rừng dày (${role === "base" ? "nền: đường kiểu mới" : "ứng viên: + ?scenery=1"})`,
-          query: `map=${map}&crowd=50&debug=1&perf=1&weather=1&fog=1&water=1&visual=1${role === "cand" ? "&scenery=1" : ""}`,
+          query: `map=${map}&crowd=50&debug=1&perf=1&weather=1&fog=1&water=1&visual=1${role === "cand" ? "&scenery=1" : "&scenery=0"}`,
           tier,
           cpuRate,
           optIn: true,
@@ -129,13 +129,13 @@ export const SCENERY_READY_TIMEOUT_MS = 60_000;
 export const SCENERY_READY_MAX_POLLS = Math.ceil(SCENERY_READY_TIMEOUT_MS / SCENERY_READY_POLL_MS);
 
 /**
- * Biểu thức chạy TRONG TRANG, trả JSON `{ ready, final, note }`: nửa cặp đã ở đúng đường vẽ cần đo chưa. `final: true` = không đợi thêm được nữa (ứng viên `kept`:
+ * Biểu thức chạy TRONG TRANG, trả JSON `{ ready, final, note }`: nửa cặp đã ở đúng đường vẽ cần đo chưa. `final: true` = không đợi thêm được nữa (nền mà bật cảnh quan thì xanh giả nên đỏ ngay; ứng viên `kept`:
  * phủ chưa đủ nên giữ cây mặc định, hoặc rải ném lỗi). Ứng viên chỉ sẵn sàng khi `st.state === "done"`, đã huỷ hết `retiringTrees`, và đã ghi xong thảm chờ (`thamPending` / `pendingGridTiles` của lát 3b-2 #2264, tương thích ngược khi trường chưa tồn tại).
  * @param {"base" | "cand"} role
  */
 export function sceneryReadyJs(role) {
   if (role === "base") {
-    return `(() => { const s = window.__scene; if (!s) return JSON.stringify({ ready: false, final: false, note: "chưa có cảnh" }); const ok = Boolean(s.visualMap && s.visualTrees && s.visualTrees.length > 0); return JSON.stringify({ ready: ok, final: false, note: ok ? "" : "lớp hình Tiled chưa dựng (visualMap / visualTrees)" }); })()`;
+    return `(() => { const s = window.__scene; if (!s) return JSON.stringify({ ready: false, final: false, note: "chưa có cảnh" }); if (s.scenery) return JSON.stringify({ ready: false, final: true, note: "nửa nền lại bật cảnh quan (" + (s.scenery.state ?? "?") + ")" }); const ok = Boolean(s.visualMap && s.visualTrees && s.visualTrees.length > 0); return JSON.stringify({ ready: ok, final: false, note: ok ? "" : "lớp hình Tiled chưa dựng (visualMap / visualTrees)" }); })()`;
   }
   return `(() => { const s = window.__scene; const st = s && s.scenery; if (!st) return JSON.stringify({ ready: false, final: false, note: "chưa có window.__scene.scenery (cờ scenery=1 chưa nhận / chưa dựng bản đồ)" }); if (st.state === "kept") return JSON.stringify({ ready: false, final: true, note: "cảnh quan KHÔNG thay cây (kept): " + (st.error || "phủ chưa đủ ô cây, giữ cây mặc định") }); const drained = !s.retiringTrees || s.retiringTrees.length === 0; const thamDone = !(st.thamPending > 0) && (!s.pendingGridTiles || s.pendingGridTiles.length === 0); const ok = st.state === "done" && drained && thamDone; return JSON.stringify({ ready: ok, final: false, note: ok ? "" : "đang rải (" + st.state + (drained ? "" : ", còn huỷ cây cũ") + (thamDone ? "" : ", còn ghi thảm") + ")" }); })()`;
 }
