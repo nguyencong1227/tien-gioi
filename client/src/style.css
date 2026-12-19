@@ -97,7 +97,6 @@ body:has(#login:not([hidden])) {
 #login .sub {
   margin: 0 0 18px;
   opacity: 0.75;
-  font-style: italic;
 }
 #login .login-legal {
   margin: 14px 0 0;
