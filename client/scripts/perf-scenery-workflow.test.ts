@@ -9,19 +9,45 @@ const REPO = path.resolve(__dirname, "../..");
 const WORKFLOW_PATH = path.join(REPO, ".github/workflows/perf-scenery.yml");
 
 /** Đọc YAML bỏ dòng chú thích (khớp khuôn `e2eYmlCode` ở `server/scripts/e2e-all.test.ts`). */
-function workflowCode(): string {
-  return readFileSync(WORKFLOW_PATH, "utf8")
+function workflowCode(file = WORKFLOW_PATH): string {
+  return readFileSync(file, "utf8")
     .split("\n")
     .filter((l) => !/^\s*#/.test(l))
     .join("\n");
 }
 
-describe(".github/workflows/perf-scenery.yml (#2156: workflow_dispatch đo cặp cảnh quan trên CI SwiftShader)", () => {
-  it("CHỈ kích hoạt bằng workflow_dispatch, KHÔNG có schedule (VAN_HANH 10.3 quy tắc 6: chờ >= 5 lượt CI no_retry xanh)", () => {
+/** Rút danh sách biểu thức cron từ một tệp workflow đã bỏ chú thích. */
+function cronExpressions(yml: string): string[] {
+  return [...yml.matchAll(/^\s*-\s*cron:\s*["']([^"']+)["']\s*$/gm)].map((m) => m[1].trim());
+}
+
+describe(".github/workflows/perf-scenery.yml (#2156: chạy hằng đêm + workflow_dispatch đo cặp cảnh quan trên CI SwiftShader)", () => {
+  it("chạy hằng đêm bằng schedule (không đụng giờ e2e.yml / bench.yml) VÀ giữ workflow_dispatch", () => {
     const yml = workflowCode();
     expect(yml).toMatch(/^\s*workflow_dispatch:\s*$/m);
-    expect(yml).not.toMatch(/^\s*schedule:\s*$/m);
-    expect(yml).not.toMatch(/^\s*-\s*cron:/m);
+    expect(yml).toMatch(/^\s*schedule:\s*$/m);
+    const crons = cronExpressions(yml);
+    expect(crons.length, "schedule phải khai báo đúng 1 cron hằng đêm").toBe(1);
+    const [cron] = crons;
+    // Khung 5 trường hằng đêm: phút giờ * * *
+    expect(cron).toMatch(/^\d+\s+\d+\s+\*\s+\*\s+\*$/);
+    // Không trùng lịch với e2e.yml (20:00 UTC) và bench.yml (21:00 UTC) để tránh chen runner
+    for (const other of ["e2e.yml", "bench.yml"]) {
+      const otherCrons = cronExpressions(workflowCode(path.join(REPO, ".github/workflows", other)));
+      expect(
+        otherCrons,
+        `cron "${cron}" của perf-scenery.yml không được trùng ${other} (${otherCrons.join(", ")})`,
+      ).not.toContain(cron);
+    }
+  });
+
+  it("an toàn khi chạy theo schedule (inputs rỗng vẫn rơi về mặc định low/mid/high, repeat=3, time_slack=1.5, --js-report-only)", () => {
+    const yml = workflowCode();
+    expect(yml).toContain("!inputs.tier || inputs.tier == 'all'");
+    expect(yml).toContain("inputs.repeat || '3'");
+    expect(yml).toContain("inputs.time_slack || '1.5'");
+    expect(yml).toContain("inputs.strict_js == true && '1' || '0'");
+    expect(yml).toContain("inputs.strict_js == true && '0' || '1'");
   });
 
   it("ma trận bậc CHỈ gồm low / mid / high — KHÔNG chạy ultra trên runner CI không có GPU rời", () => {
