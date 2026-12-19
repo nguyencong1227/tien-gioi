@@ -197,12 +197,13 @@ export function fxInfo(S) {
     khung_than: [S.W, S.H],
     khung: [S.W + 2 * fxLe(S), S.H + 2 * fxLeY(S)],
     le: [fxLe(S), fxLeY(S)],
-    luoi: "cột = khung 0..so_khung-1 của hoạt ảnh, hàng theo huong_ve (left = lật gương cả ô của right); ô vệt đặt lệch (-le[0], -le[1]) so với khung thân, mọi hướng một cỡ ô",
+    luoi_chu_thich:
+      "cột = khung 0..so_khung-1 của hoạt ảnh, hàng theo huong_ve (left = lật gương cả ô của right); ô vệt đặt lệch (-le[0], -le[1]) so với khung thân, mọi hướng một cỡ ô",
     sac: FX_SAC.map((c) => `#${c.toString(16).padStart(6, "0")}`),
     cung: FX_CUNG,
     cung_chu_thich:
       "mui_kiem = vệt bám quỹ đạo mũi kiếm đã vẽ; uoc_le = cung trăng khuyết ước lệ phía hướng nhìn (xuống: phía dưới, lên: phía trên đầu)",
-    thu_tu: "vệt luôn vẽ TRÊN thân ở mọi hướng, mọi khung",
+    thu_tu_chu_thich: "vệt luôn vẽ TRÊN thân ở mọi hướng, mọi khung",
     slash: frames,
   };
 }
