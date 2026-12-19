@@ -6,9 +6,11 @@ import {
   MONSTER_BY_ID,
   WORLD_BOSS_MIN_SHARE_PCT,
   WORLD_BOSS_SCHEDULE,
+  WORLD_BOSS_SUPPORT_CAP_PCT,
   WORLD_BOSS_TZ_OFFSET_MS,
   getMap,
   sampleWorldBossSchedule,
+  worldBossEligible,
   worldBossPoints,
   worldBossViolations,
   type SoulSocial,
@@ -580,6 +582,72 @@ describe("world-boss: kết cục", () => {
             (HAN.hp - f.parts.reduce((a, [, d]) => a + d, 0))),
       ),
     );
+  });
+});
+
+describe("world-boss: fuzz điểm đóng góp (#1031 lát 2 — bất biến lõi chống ké)", () => {
+  /** Seed LCG xác định (không dùng Math.random toàn cục): lặp lại được, không phụ thuộc thứ tự test / dev machine. */
+  function rng(seed: number) {
+    let s = seed >>> 0;
+    return (): number => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 2 ** 32;
+    };
+  }
+
+  it("TRẦN HỖ TRỢ 30%: qua 5000 cặp (sát thương, hỗ trợ) NGUYÊN ngẫu nhiên với hỗ trợ > sát thương (hỗ trợ RÕ vượt trần vì cap = 30/70·sát thương < sát thương), phần hỗ trợ QUY RA chặt NHỎ HƠN hỗ trợ thô VÀ ≤ 30% TỔNG ĐIỂM (không 'cày hỗ trợ' vô hạn mà không đánh; đột biến bỏ `Math.min(s, cap)` HOẶC nới công thức trần -> pts − sát thương vượt -> ca này đỏ)", () => {
+    const next = rng(0x5eed1234);
+    let checked = 0;
+    for (let i = 0; i < 5000; i++) {
+      const damage = Math.floor(next() * 1e6); // SỐ NGUYÊN: tránh flake dấu phẩy động
+      const support = Math.floor(next() * 1e6);
+      // Chỉ xét ca hỗ trợ RÕ vượt trần: support > damage >= cap (cap = 30/70·damage < damage),
+      // nên support bị trần chặt — điểm − sát thương = cap < support (lề > 0,57·damage, không nhầm flake).
+      // support <= damage thì có thể support <= cap (điểm − sát thương = support, bằng) -> KHÔNG xét ở đây.
+      if (support <= damage) continue;
+      checked++;
+      const pts = worldBossPoints(damage, support);
+      // (1) worldBossPoints = damage + min(support, cap); hỗ trợ > cap => min = cap < support.
+      // Bỏ `Math.min` (ghi đủ support): pts − damage = support -> KHÔNG < support -> ca này bắt được.
+      expect(pts - damage, `lần ${i}`).toBeLessThan(support);
+      // (2) Bất biến NGỮ NGHĨA: phần hỗ trợ ≤ WORLD_BOSS_SUPPORT_CAP_PCT % TỔNG ĐIỂM.
+      // Real (bị trần): pts − damage = cap = 30/70·damage = 30%·pts (chặt, sai số DP ~1e-10 << EPS).
+      // Nới công thức trần (vd 30% -> 45%): pts − damage VƯỢT 30%·pts -> ca này bắt được (EPS hấp thụ nhiễu DP, KHÔNG bắt đột biến nhỏ hơn 1e-6).
+      expect(pts - damage, `lần ${i} vượt trần 30% tổng điểm`).toBeLessThanOrEqual(
+        (WORLD_BOSS_SUPPORT_CAP_PCT / 100) * pts + 1e-6,
+      );
+    }
+    expect(checked, "phải xét được ít nhất một ca hỗ trợ vượt trần").toBeGreaterThan(0);
+  });
+
+  it("loại bỏ đầu vào vô hạn / âm: NaN / Infinity / âm coi là 0 điểm (không ai ghi điểm từ giá trị hỏng); đột biến bỏ `Number.isFinite` / đổi `> 0` -> ca này đỏ", () => {
+    expect(worldBossPoints(Number.NaN, 0)).toBe(0);
+    expect(worldBossPoints(Number.POSITIVE_INFINITY, 0)).toBe(0);
+    expect(worldBossPoints(-100, 0)).toBe(0);
+    expect(worldBossPoints(0, Number.NaN)).toBe(0);
+    expect(worldBossPoints(0, -50)).toBe(0);
+    expect(worldBossPoints(100, Number.POSITIVE_INFINITY)).toBe(100); // hỗ trợ hỏng bỏ, giữ sát thương
+  });
+
+  it("ngưỡng 1,5%: `worldBossEligible` khớp định nghĩa — điểm CHẠM ĐÚNG ngưỡng thì ĐỦ (>=), và qua 2000 điểm ngẫu nhiên khớp công thức; đột biến `>=` -> `>` ở điểm chạm đúng, hoặc sai hệ số / mẫu số -> ca này đỏ", () => {
+    // Ranh giới CHÍNH XÁC: máu là bội 200 => ngưỡng 1,5% = (200k·1,5)/100 = 3k — SỐ NGUYÊN;
+    // điểm CHẠM đúng ngưỡng phải ĐỦ (>=); đột biến `>=` -> `>` sẽ red ở đây (fuzz liên tục không bao giờ chạm đúng ngưỡng).
+    for (const k of [1, 7, 99, 1000]) {
+      const maxHp = 200 * k;
+      const threshold = (maxHp * WORLD_BOSS_MIN_SHARE_PCT) / 100;
+      expect(threshold, `k=${k}`).toBe(3 * k); // đảm bảo ngưỡng là SỐ NGUYÊN (không flake)
+      expect(worldBossEligible(3 * k, maxHp), `k=${k} chạm đúng`).toBe(true); // >= ngưỡng => đủ
+      expect(worldBossEligible(3 * k - 1, maxHp), `k=${k} thiếu 1`).toBe(false);
+    }
+    // Fuzz: khớp CÔNG THỨC trên 2000 điểm ngẫu nhiên (bắt đột biến sai hệ số / mẫu số).
+    const next = rng(0xabc0ffee);
+    for (let i = 0; i < 2000; i++) {
+      const maxHp = 1000 + next() * 1e6;
+      const pts = next() * maxHp; // 0 -> ~100% máu: trải đều quanh ngưỡng 1,5%
+      expect(worldBossEligible(pts, maxHp), `lần ${i}`).toBe(
+        pts >= (maxHp * WORLD_BOSS_MIN_SHARE_PCT) / 100,
+      );
+    }
   });
 });
 
