@@ -171,14 +171,48 @@ const DANG = {
     DANG.vua(c, R, P);
     dots(c, R, P.leaf, P.accent, 34);
   },
-  /** Cây non: thân mảnh, tán nhỏ. */
+  /** Cây non: thân mảnh, tán nhỏ. Ba kiểu theo hạt giống (ngả một bên / chẻ hai nhánh / cao gầy nhiều chùm) để hàng cây ven đường không thành một dãy "kẹo mút" giống hệt nhau. */
   non(c, R, P) {
     const cx = c.w / 2;
-    c.limb(cx, c.h * 0.5, cx, c.h - 1, 0.9, 1.2, P.trunk);
-    c.blob(cx, c.h * 0.42, c.w * 0.24, c.h * 0.2, P.leaf);
-    c.blob(cx - 4, c.h * 0.5, c.w * 0.14, c.h * 0.12, P.leaf);
-    c.blob(cx + 4, c.h * 0.47, c.w * 0.15, c.h * 0.13, P.leaf);
-    leafTexture(c, R, P.leaf, 8);
+    const y1 = c.h - 1;
+    const kieu = Math.floor(R() * 3);
+    const nga = R() < 0.5 ? -1 : 1;
+    // chùm lá: một khối chính + 1-2 thuỳ lệch để mép tán không tròn đều
+    const chum = (x, y, rx, ry) => {
+      c.blob(x, y, rx, ry, P.leaf);
+      c.blob(x - nga * rx * 0.7, y + ry * 0.35, rx * 0.6, ry * 0.6, P.leaf);
+      if (R() < 0.7) c.blob(x + nga * rx * 0.6, y - ry * 0.4, rx * 0.55, ry * 0.55, P.leaf);
+    };
+    if (kieu === 0) {
+      // ngả một bên: thân cong, tán lệch theo hướng ngả
+      const tx = cx + nga * (2 + R() * 2);
+      const ty = c.h * (0.44 + R() * 0.06);
+      c.limb(cx, y1, cx + nga, c.h * 0.7, 1.2, 1, P.trunk);
+      c.limb(cx + nga, c.h * 0.7, tx, ty, 1, 0.8, P.trunk);
+      chum(tx + nga, ty - 3, 6 + R() * 1.5, 5 + R());
+      c.blob(tx - nga * 5, ty + 1, 3, 2.4, P.leaf);
+    } else if (kieu === 1) {
+      // chẻ hai nhánh: hai chùm cao thấp khác nhau, hở thân ở giữa
+      const fy = c.h * (0.62 + R() * 0.06);
+      c.limb(cx, y1, cx, fy, 1.2, 1, P.trunk);
+      const ax = cx - nga * (5 + R() * 1.5);
+      const ay = c.h * 0.4;
+      const bx = cx + nga * (4 + R() * 1.5);
+      const by = c.h * 0.52;
+      c.limb(cx, fy, ax, ay + 2, 0.8, 0.6, P.trunk);
+      c.limb(cx, fy, bx, by + 2, 0.8, 0.6, P.trunk);
+      chum(ax, ay - 1, 5 + R(), 4.4 + R() * 0.8);
+      chum(bx, by - 1, 4 + R(), 3.4 + R() * 0.6);
+    } else {
+      // cao gầy: thân thẳng, ba chùm nhỏ so le nhỏ dần lên ngọn
+      const top = c.h * (0.3 + R() * 0.05);
+      c.limb(cx, y1, cx, top + 3, 1.1, 0.7, P.trunk);
+      c.blob(cx - nga * 3, c.h * 0.58, 4.4, 3, P.leaf);
+      c.blob(cx + nga * 3, c.h * 0.47, 4, 2.8, P.leaf);
+      c.blob(cx - nga, top + 2, 3.6 + R(), 3.4, P.leaf);
+      c.blob(cx, top - 1, 2, 2, P.leaf);
+    }
+    leafTexture(c, R, P.leaf, 10);
     if (P.accent >= 0) dots(c, R, P.leaf, P.accent, 5);
   },
   /** Cổ thụ: thân to có bọng, rễ nổi, tán rộng nhiều tầng. */
