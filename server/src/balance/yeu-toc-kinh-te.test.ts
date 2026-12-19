@@ -18,6 +18,14 @@ const TRUC_CO = ["ngan_ho", "nhi_vi_linh_ho", "hong_diep_ho"] as const;
 const KIM_DAN = ["huyen_ho", "ngu_vi_yeu_ho", "cuu_vi_thien_ho"] as const;
 const HO_TOC = [...TRUC_CO, ...KIM_DAN] as const;
 const TRUM_HO = ["ngoc_dien_ho_co", "van_tuong_ho_vuong"] as const;
+const XA_TOC = [
+  "thanh_lan_mang",
+  "xa_tram",
+  "thanh_lan_xa",
+  "bich_lan_xa",
+  "xa_ma_mang",
+  "kim_lan_mang",
+] as const;
 const bossDef = (id: string) => BOSSES.find((d) => d.kind === id)!;
 const rate = (id: string, realm: number, tier: number) =>
   huntRate(MONSTER_BY_ID[id], realm, tier)?.rate ?? null;
@@ -196,6 +204,81 @@ describe("Hồ tộc: hai trùm (lát Hồ-A2): kind `boss: true` mượn khung 
       const four = summarizeBossFights(bossDef(id), 4, 3);
       expect(four.winRate, `${id} đội 4`).toBe(1);
       expect(four.realMinutes!, `${id} đội 4`).toBeLessThanOrEqual(3);
+    }
+  });
+});
+
+// ---- Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A, #2104): sáu loài thường, CHƯA SINH. ----
+// Đo bằng CHÍNH mô hình cân bằng của `simulate.ts`. Luật: cả bản đồ một bậc Kim Đan (3);
+// loài Kim Đan cùng nhịp Sương Hồ / Thạch Quy (0,8-1,2x) và KHÔNG an toàn cho người Trúc Cơ (không cày sớm);
+// hình MƯỢN khung `han_giao_au` (loài — giao/rắn con non có khung atlas); không đường tắt (Linh thạch <= 2x bãi cùng bậc).
+describe("Xà tộc: dữ liệu (hình mượn han_giao_au, bậc Kim Đan, chưa sinh)", () => {
+  it("đủ sáu loài, bậc Kim Đan (3), `art` mượn khung `han_giao_au` có tranh thật (khung atlas) và qua `monsterArtViolations`, `radius` gần quái mượn (<= 6 px)", () => {
+    for (const id of XA_TOC) expect(MONSTER_BY_ID[id], id).toBeDefined();
+    for (const id of XA_TOC) expect(MONSTER_REALM[id], id).toBe(3);
+    for (const id of XA_TOC) {
+      const like = MONSTER_BY_ID[id].art?.like;
+      expect(like, `${id}.art.like`).toBe("han_giao_au");
+      expect(
+        MONSTER_BY_ID[like as string].art,
+        `${like} phải là quái có tranh thật`,
+      ).toBeUndefined();
+    }
+    expect(monsterArtViolations()).toEqual([]);
+    for (const id of XA_TOC) {
+      const d = Math.abs(MONSTER_BY_ID[id].radius - MONSTER_BY_ID.han_giao_au.radius);
+      expect(d, `${id} radius so với han_giao_au`).toBeLessThanOrEqual(6);
+    }
+  });
+
+  it("CHƯA SINH (lát Xà-B): Ma Xà Hoang (bản đồ một bậc) và Lạc Hà / Hồ Lâm Hải đều 0 mọi loài, tổng 0", () => {
+    const maxHoang = getMap("ma_xa_hoang")!;
+    const lacHa = getMap("lac_ha");
+    const hlh = getMap("ho_lam_hai");
+    for (const id of XA_TOC) expect(maxHoang.monsterCapOf(id), `ma_xa_hoang ${id}`).toBe(0);
+    for (const id of XA_TOC) {
+      expect(lacHa?.monsterCapOf(id), `lac_ha ${id}`).toBe(0);
+      expect(hlh?.monsterCapOf(id), `ho_lam_hai ${id}`).toBe(0);
+    }
+    let total = 0;
+    for (const map of [lacHa, hlh, maxHoang])
+      if (map) for (const id of XA_TOC) total += map.monsterCapOf(id);
+    expect(total).toBe(0);
+  });
+
+  it("không loài thường nào `boss: true` và `exp` > 0; đúng sáu loài thường", () => {
+    for (const id of XA_TOC) {
+      expect(MONSTER_BY_ID[id].boss, id).not.toBe(true);
+      expect(MONSTER_BY_ID[id].exp, id).toBeGreaterThan(0);
+    }
+    expect(MONSTERS.filter((m) => XA_TOC.includes(m.id as (typeof XA_TOC)[number])).length).toBe(6);
+  });
+});
+
+describe("Xà tộc: Kim Đan, cùng nhịp Sương Hồ / Thạch Quy (không cày sớm, không đường tắt)", () => {
+  it("KHÔNG an toàn solo cho người Trúc Cơ mọi bậc (loài Kim Đan không phá nhịp Trúc Cơ)", () => {
+    for (const id of XA_TOC)
+      for (let t = 0; t < 3; t++) expect(rate(id, 2, t), `${id} t${t}`).toBeNull();
+  });
+
+  it("an toàn solo ở mọi bậc Kim Đan, tu vi / giờ trong 0,8-1,2x Sương Hồ / Thạch Quy cùng bậc", () => {
+    for (let t = 0; t < 3; t++) {
+      const best = Math.max(perHour(rate("suong_ho", 3, t)), perHour(rate("thach_quy", 3, t)));
+      expect(best, `t${t}`).toBeGreaterThan(0);
+      for (const id of XA_TOC) {
+        const r = perHour(rate(id, 3, t));
+        expect(r, `${id} t${t} săn được`).toBeGreaterThan(0);
+        expect(r / best, `${id} t${t} so với tham chiếu`).toBeGreaterThanOrEqual(0.8);
+        expect(r / best, `${id} t${t} so với tham chiếu`).toBeLessThanOrEqual(1.2);
+      }
+    }
+  });
+
+  it("Linh thạch / giờ (Kim Đan) <= 2x Sương Hồ / Thạch Quy cùng bậc (không đường tắt thu nhập)", () => {
+    for (let t = 0; t < 3; t++) {
+      const coin = (id: string) => monsterEconomy(MONSTER_BY_ID[id], 3, t)?.totalCoinPerHour ?? 0;
+      const best = Math.max(coin("suong_ho"), coin("thach_quy"));
+      for (const id of XA_TOC) expect(coin(id) / best, `${id} t${t}`).toBeLessThanOrEqual(2);
     }
   });
 });
