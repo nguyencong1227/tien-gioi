@@ -61,6 +61,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:ai-playtest-khung": 183, // 19/12 sau #2281 thêm `sect`: trung vị 5 lượt CI `only=ai-playtest-khung no_retry=true` trên `ff0486cc` (runs 50451883956 / 50452616125 / 50454500476 / 50455607637 / 50457019238): 160 -> 183 (183,4 s; dải 169,6-222,1 s, TB 189,8 s)
   "e2e:ai-playtest-chuong": 150, // TB 5 lượt: 137-166 s
   "e2e:ai-playtest-touch": 17, // 19/12 trung vị 5 lượt nightly `only=ai-playtest-touch` trên nhánh (runs 50419645163 / 50425904614 / 50426197778 / 50426411285 / 50426416959): 90 -> 17 (16,9 s); 5 lượt: 16,0 / 16,0 / 16,9 / 21,6 / 27,2 s (lượt đầu 27,2 s là khởi động lạnh)
+  "e2e:ai-playtest-ambush": 40, // ƯỚC (chưa đo CI): 1 bước × 1 khung + action chặn đường (chờ hộp thoại + ARM 700ms + bỏ chạy + đóng); đo local ~30 s, cập nhật theo 5 lượt nightly
   "e2e:skill-fx": 27, // 18/12 trung vị 5 lượt nightly: 38 -> 27 (26,5 s)
   "e2e:pbolt-fx": 34, // đo CI trung vị 08/12 (44 -> 63; trung vị CI 62.4 s (3 lượt)); 09/12 trung vị 5 lượt: 63 -> 47; 11/12 trung vị 3 lượt 7 shard: 47 -> 34
   "e2e:forge-shop": 39,

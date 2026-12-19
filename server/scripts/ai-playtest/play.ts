@@ -488,6 +488,11 @@ interface StepDef {
    * nên bước dùng trường này PHẢI để trống `seed` (hồ sơ gieo sẵn thì máy chủ bỏ qua lựa chọn; test `play-gender.test.ts` canh).
    */
   gender?: "nu";
+  /**
+   * Buộc gặp chặn đường ngay sau khi vào phòng (kịch bản chặn đường, mục 52): gọi `server.forceAmbush(name)` — ném xúc xắc luôn trúng + bỏ hồi — TRƯỚC khi chạy `action`.
+   * BƯỚC NÀY PHẢI chạy với cờ `--ambush` (server bật `AMBUSH=on`) và gieo nhân vật ở VÙNG HOANG (ngoài khu an toàn). Guard test canh: có `forceAmbush` thì phải có `--ambush`.
+   */
+  forceAmbush?: boolean;
 }
 
 /** Nhóm 3 (mục 60.1): một bước cho MỖI bảng core — mở bằng phím, chụp khi đang mở, Esc đóng, kiểm đóng thật. */
@@ -1098,6 +1103,55 @@ const SECT_FUND_STEPS: StepDef[] = [
   },
 ];
 
+/**
+ * Nhóm 4 (mục 52): CHẶN ĐƯỜNG. Gieo nhân vật ở VÙNG HOANG Lạc Hà (ngoài khu an toàn), BUỘC gặp chặn đường bằng `forceAmbush`
+ * (ném xúc xắc luôn trúng + bỏ hồi — CHỈ khi server chạy với cờ `--ambush`, `AMBUSH=on`), kiểm hộp thoại Chiến / Bỏ chạy hiện THẬT
+ * rồi bỏ chạy trả Linh thạch để đóng hộp thoại sạch (không để hết giờ → chuyển đấu trường). Mỗi bước MỘT khung; chạy riêng `e2e:ai-playtest-ambush`.
+ */
+const AMBUSH_STEPS: StepDef[] = [
+  {
+    id: "ambush-wild",
+    scenario: "ambush",
+    title:
+      "Chặn đường: gieo nhân vật vùng hoang -> buộc gặp chặn đường -> hộp thoại Chiến/Bỏ chạy hiện -> bỏ chạy trả Linh thạch đóng hộp thoại",
+    input: "keyboard",
+    viewports: ["412x915"],
+    forceAmbush: true, //BUỘC chạy với cờ --ambush (server AMBUSH=on); guard test play-ambush canh
+    seed: (() => {
+      // Toạ độ hoang Lạc Hà ngay rìa trấn (kiểm bằng script: dangerAt ~0,17 > 0, KHÔNG inSafe, KHÔNG chặn đường): vừa đủ danger để
+      // lần tung cưỡng bức trúng (random=0 < ambushRollP(danger>0)), vừa ít trùm gần — dù sao `forceAmbush` cũng đẩy trùm trong tầm
+      // 900px ra (vị trí trùm sinh ngẫu nhiên mỗi phòng, KHÔNG phải điều kiện thử). coin gieo ví đủ cho nút Bỏ chạy trả Linh thạch.
+      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: 1986, y: 1536, coin: 20000 };
+    })(),
+    action: async (tab) => {
+      // 1. Chờ hộp thoại chặn đường hiện (forceAmbush đã ném trúng + bỏ hồi vào phòng).
+      await tab.waitFor(modalShown("ambush-modal"), "hộp thoại chặn đường hiện", 8000);
+      await tab.waitFrames(2);
+      await tab.snap("1-hoi-thao");
+      // 2. Kiểm chữ kẻ chặn đường có present (hộp thoại thật, KHÔNG phải màn trống): ném lỗi nếu #ambush-foe rỗng.
+      const foe = await tab.ev(`document.getElementById('ambush-foe')?.textContent ?? ''`);
+      if (!foe.trim())
+        throw new Error(
+          `hộp thoại chặn đường thiếu chữ kẻ chặn (#ambush-foe trống), thực tế "${foe}"`,
+        );
+      // 3. Chờ nút bỏ chạy hết khoá (vượt AMBUSH_ARM_MS chống click ma) rồi bấm — trả Linh thạch (gieo ví 20.000) để đóng hộp thoại.
+      await tab.waitFor(
+        `(() => { const e = document.getElementById('ambush-flee-coin'); return !!e && e.getAttribute('aria-disabled') === 'false'; })()`,
+        "nút bỏ chạy sẵn sàng",
+        5000,
+      );
+      await sectClick(tab, "ambush-flee-coin");
+      // 4. Chờ hộp thoại đóng (server trừ giá + lưu + gửi ambushEnd -> client hideAmbushImpl).
+      await tab.waitFor(
+        `(() => { const e = document.getElementById('ambush-modal'); return !e || e.hidden; })()`,
+        "hộp thoại chặn đường đóng sau khi bỏ chạy",
+        6000,
+      );
+      return [];
+    },
+  },
+];
+
 export const STEPS: StepDef[] = [
   {
     id: "enter-game",
@@ -1162,6 +1216,7 @@ export const STEPS: StepDef[] = [
   ...FINAL_CHOICE_STEPS,
   ...TOUCH_STEPS,
   ...SECT_FUND_STEPS,
+  ...AMBUSH_STEPS,
 ];
 
 // ---------------------------------------------------------------------------
@@ -1266,6 +1321,15 @@ async function runStep(
       `if (document.getElementById('newbie-guide-modal') && !document.getElementById('newbie-guide-modal').hidden) document.getElementById('newbie-btn-dismiss')?.click(); 1`,
     );
     await sleep(200);
+
+    // Buộc gặp chặn đường (kịch bản ambush, mục 52): ném xúc xắc luôn trúng + bỏ hồi, TRƯỚC khi chạy hành động để hộp thoại hiện đúng lúc lấy mẫu.
+    if (step.forceAmbush) {
+      const opened = await server.forceAmbush(name);
+      if (!opened)
+        throw new Error(
+          `forceAmbush KHÔNG mở được hộp thoại chặn đường cho "${name}" (cần cờ --ambush + nhân vật ở vùng hoang)`,
+        );
+    }
 
     // Lấy mẫu FPS + vị trí TRONG lúc chạy hành động.
     const measureMs = 2400;
