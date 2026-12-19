@@ -385,13 +385,15 @@ export function bossHunterSeedConfig(
 /**
  * Khi đuổi mục tiêu ở xa và đoạn thẳng bị cây / đá chặn: CẢ bot Nguyên Anh (`na`) LẪN bot săn trùm (`bossHunt`)
  * đều cần đi vòng bằng BFS `pathToPortal`, không đâm đầu vào vật cản giữa vùng nguy hiểm (#2308).
+ * Nhận thunk `isSegmentClear` để ngắt sớm, không tính `segmentClear` vô ích cho bot thường mỗi nhịp.
  */
 export function needsBfsPath(
   isNaHunter: boolean,
   isBossHunter: boolean,
-  segmentIsClear: boolean,
+  isSegmentClear: () => boolean,
 ): boolean {
-  return (isNaHunter || isBossHunter) && !segmentIsClear;
+  if (!isNaHunter && !isBossHunter) return false;
+  return !isSegmentClear();
 }
 
 /**

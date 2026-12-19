@@ -86,6 +86,7 @@ import {
   classifyServerLogLine,
   computeBossHunterMinuteStatus,
   formatSoakTable,
+  summarizeBossHunterStatus,
   type AmbushSoakContext,
   type BossCastEvent,
   type BossHunterMinuteStatus,
@@ -1538,9 +1539,7 @@ export async function main(): Promise<number> {
               let aimY = nearestMon.y;
               // Bot Nguyên Anh và bot săn trùm đứng cách mục tiêu xa: đường thẳng bị vách / cây chặn thì đi vòng theo BFS (#2308)
               if (
-                needsBfsPath(
-                  naHunter,
-                  Boolean(b.bossHunt),
+                needsBfsPath(naHunter, Boolean(b.bossHunt), () =>
                   segmentClear(b.map, b.predX, b.predY, aimX, aimY),
                 )
               ) {
@@ -1960,6 +1959,10 @@ export async function main(): Promise<number> {
       if (typeof realm === "number") finalRealmCounts[realm] = (finalRealmCounts[realm] ?? 0) + 1;
     }
   }
+  // Chụp trạng thái nhóm săn trùm TRƯỚC khi gọi `b.room.leave(true)` (#2313): gọi sau `leave` sẽ luôn thấy `isConnected=false` và `huntersAlive=0`
+  const bossHunterStatus: BossSoakContext["bossHunterStatus"] | undefined = args.boss
+    ? summarizeBossHunterStatus(collectBossHunterInputs())
+    : undefined;
 
   // 7. Ngắt kết nối các bot và tắt máy chủ bằng SIGTERM
   console.log("Đang ngắt kết nối bot và tắt máy chủ bằng SIGTERM...");
@@ -2099,18 +2102,6 @@ export async function main(): Promise<number> {
         skillCastCounts,
       }
     : undefined;
-  let bossHunterStatus: BossSoakContext["bossHunterStatus"] | undefined;
-  if (args.boss) {
-    const inputs = collectBossHunterInputs();
-    const finalSnap = computeBossHunterMinuteStatus(0, inputs);
-    bossHunterStatus = {
-      totalHunters: finalSnap.totalHunters,
-      huntersInMap: finalSnap.inHacPhong,
-      huntersAlive: inputs.filter((h) => h.isConnected && (h.realm ?? 0) >= 1).length,
-      bossesVisible: finalSnap.bossesVisible,
-    };
-  }
-
   const bossContext: BossSoakContext | undefined = args.boss
     ? {
         requiredAbilities: ["quat_duoi", "phun_doc", "cuon_minh", "goi_ran_con"],
