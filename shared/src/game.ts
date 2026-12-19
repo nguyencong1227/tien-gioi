@@ -1756,6 +1756,47 @@ export const MONSTERS: MonsterKind[] = [
     // Mãng xà vảy vàng được ba làng thờ làm thần sông: tinh anh của bản đồ, đòn nặng + độc (x1,15; nguồn `ho_the`, KHÔNG elite)
     art: { like: "han_giao_au", tint: 0xd4a84a },
   },
+  // ---- Hai trùm Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A2, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): kind trùm MỚI mượn khung `han_giao_au` qua `art` (KHÔNG vẽ). CHƯA SINH (lát Xà-B). ----
+  // ĐẶT SAU sáu loài thường Xà, cuối MONSTERS: KHÔNG đẩy thứ tự T-nn của bosses Hồ (dung-bang-duyet.test.ts). Số khởi đầu theo khuôn 2 trùm Hồ (#2099), đo bằng `server/src/balance/trum.ts`:
+  // trùm chương hạ từ proposal 70.000 về ~52.000 (gần Vạn Tướng — bài học Hồ: đội 3-4 hạ 1-3 phút, đừng đặt gần Hắc Giao); trùm nhỏ ~0,55x máu trùm chương, công thấp hơn.
+  {
+    id: "huyen_lan_xa_quan",
+    name: "Huyền Lân Xà Quân",
+    minDanger: 0.8,
+    hp: 28000,
+    atk: 160,
+    speed: 128,
+    radius: 19,
+    aggro: 300,
+    attackRange: 48,
+    attackCd: 1500,
+    exp: 2300,
+    level: 16,
+    color: 0x3a7a6a,
+    boss: true,
+    element: "thuy",
+    // Trùm NHỎ một giai đoạn (Quấn siết, Phun độc, Hương hỏa kim thân), KHÔNG triệu hồi: từng được chín huyện lập miếu thờ, miếu bị đốt cả chín, vảy đen còn bám tro hương
+    art: { like: "han_giao_au", tint: 0x3a7a6a },
+  },
+  {
+    id: "bach_mieu_xa_vuong",
+    name: "Bách Miếu Xà Vương",
+    minDanger: 0.9,
+    hp: 52000,
+    atk: 182,
+    speed: 125,
+    radius: 20,
+    aggro: 300,
+    attackRange: 50,
+    attackCd: 1600,
+    exp: 4000,
+    level: 17,
+    color: 0x2a4a3a,
+    boss: true,
+    element: "thuy",
+    // Trùm CHƯƠNG ba giai đoạn (từ 50 % Lột xác gọi Thanh Lân Mãng, từ 25 % cuồng nộ): cả trăm miếu Đông Viêm thờ chung một pho tượng rắn, hương khói đều chảy về nó
+    art: { like: "han_giao_au", tint: 0x2a4a3a },
+  },
 ];
 
 /** Người chơi cao hơn quái quá số bậc này thì tu vi bắt đầu giảm */
@@ -1876,6 +1917,9 @@ export const MONSTER_CAP: Record<string, number> = {
   bich_lan_xa: 0,
   xa_ma_mang: 0,
   kim_lan_mang: 0,
+  // Hai trùm Xà (#2104 lát Xà-A2): CHƯA sinh ở đâu (lát Xà-B khai `monsterCap` của `ma_xa_hoang`, mỗi trùm 1)
+  huyen_lan_xa_quan: 0,
+  bach_mieu_xa_vuong: 0,
 };
 /**
  * Loài quái CHỈ do trùm triệu hồi (#887): không sinh ngoài hoang, `exp` 0, không bảng rơi đồ / Linh thạch (`DROP_TABLES` / `COIN_DROPS` KHÔNG có mục), không nhiệm vụ / kiếp
