@@ -3,12 +3,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AM_SUONG_ID,
   COIN_DROPS,
+  GameMap,
   DROP_TABLES,
   HAC_PHONG_ID,
   MONSTER_BY_ID,
   MONSTERS,
+  TILE,
   getMap,
   killExp,
+  mapDefFromTiled,
 } from "@tien-gioi/shared";
 import { addMonster, addPlayer, makeWorld } from "./test-helpers";
 import { killMonster } from "./combat";
@@ -106,6 +109,14 @@ describe("sinh quái trên bản dựng từ tệp Tiled (mọi bản đồ có 
     expect(ids.length).toBeGreaterThanOrEqual(15); // canh để danh sách không rỗng âm thầm
     for (const id of ids) {
       const map = getMap(id)!;
+      // Chốt cho chính cổng này (B phát hiện sau merge #2320): bỏ `adoptTiledMapFiles()` ở đầu tệp thì `getMap` là bản sinh theo seed, KHÔNG có `spawnZones`, và ca dưới đây `continue` với mọi
+      // loài (qua RỖNG dù tệp bản đồ sai). So vùng sinh của `getMap` với bản dựng thẳng từ tệp: lệch (thường là thiếu `adoptTiledMapFiles`) thì đỏ ngay.
+      const fromFile = new GameMap(mapDefFromTiled(TILED_MAP_FILES[id], TILE));
+      for (const def of MONSTERS)
+        expect(
+          map.spawnZonesOf(def.id),
+          `${id} ${def.id}: vùng sinh của getMap khác tệp (thiếu adoptTiledMapFiles?)`,
+        ).toEqual(fromFile.spawnZonesOf(def.id));
       for (let seed = 1; seed <= 5; seed++) {
         vi.spyOn(Math, "random").mockImplementation(seeded(seed));
         const { w } = makeWorld(map);
