@@ -31,9 +31,9 @@ Nguồn: `/content/world/lore.yaml` (24 mẩu, đủ ba lớp). Cột "Chương"
 | 7 | da_su | Rùa già nhớ đất | `/content/world/lore.yaml` | `lore.trung_chau_quy_nho` | Quy tộc nhớ ngày đất sụp, rạn từ giữa ra đúng chỗ dưới cánh cửa. |
 | 7 | chan_tuong | Phong ấn thở | `/content/world/lore.yaml` | `lore.trung_chau_tho` | Chân tướng: phong ấn "thở" — Linh giới hút linh khí qua cửa; cửa đóng rồi hồn không lên được (là luân hồi). |
 | 7 | da_su | Ông lái bến cuối | `/content/world/lore.yaml` | `lore.lao_do_ben_song` | Lão Đò chở hồn ở bến Vong Xuyên — dã sử về người ở lại. |
-| 10 | chinh_thong | Thiền sư không về | `/content/world/lore.yaml` | `lore.lao_do_thich_khong` | Chính sử lẫn vào dã sử: Thích Không (Lão Đò) là một trong Ngũ Tổ, hối hận, xuống bến chở hồn do chính tay mình khoá. |
+| 10 | chinh_thong | Thiền sư không về | `/content/world/lore.yaml` | `lore.lao_do_thich_khong` | Bia Kim Cương Tự chép: tổ sư Thích Không vào thiền thất nhập định, dặn đóng cửa; ba năm sau mở ra bồ đoàn còn ấm, người không còn — chùa ghi "đi chưa về", KHÔNG ghi viên tịch (bề nổi chính sử, chưa tiết lộ ông là Lão Đò). |
 | 7 | da_su | Bài vị không hương | `/content/world/lore.yaml` | `lore.lao_do_bai_vi` | Bài vị trống lư, "Ngài dặn đừng thắp, người còn đang làm việc" — Đại Ung giữ bài vị Thích Không. |
-| 10 | chan_tuong | Người ở lại bến sông | `/content/world/lore.yaml` | `lore.lao_do_ngu_to` | Chân tướng: chỉ Thích Không hối hận trong năm người; ông xuống bến chở những hồn do tay mình khoá. |
+| 10 | chan_tuong | Người ở lại bến sông | `/content/world/lore.yaml` | `lore.ngu_to` | Chân tướng: chỉ Thích Không hối hận trong năm người; ông rời thiền thất, xuống bến Vong Xuyên cầm sào, chở từng hồn bị chính tay mình khoá lại. |
 | 4 | chinh_thong | Lời sấm ba nghìn năm | `/content/world/lore.yaml` | `lore.thien_mon_loi_sam` | "Ba nghìn năm phong thiên, cửa trời tự hiện" — lời sấm Tầm Thiên Hội tin. |
 | 4 | da_su | Vô Tự Bia đếm năm | `/content/world/lore.yaml` | `lore.thien_mon_bia_dem_nam` | Bia Vô Tự đếm năm còn lại, mốc gần cửa trời mở. |
 | 4 | da_su | Tầm Thiên Hội | `/content/world/lore.yaml` | `lore.thien_mon_tam_thien` | Tầm Thiên Hội tin cửa mở thì linh khí lại chảy, hồn được lên trên. |
@@ -57,16 +57,16 @@ Bản đồ mới `uy_van_kinh` (COT_TRUYEN mục 6.2): kinh đô Lương Quốc
 | Lore (da_su) | Đàn lang con mất tích | `/content/world/lore.yaml` | `lore.huyet_luong_du_thu_trieu` | Lang tộc nhớ: lang con bị bắt, máu rưới dọc đường về cổng Liệt Dương, KHÔNG phải Uy Vân Kinh. | Manh mối sai hướng (đường máu dẫn tới Liệt Dương, không phải kinh). |
 | Lore (chan_tuong) | Huyết trận khắc trước | `/content/world/lore.yaml` | `lore.huyet_luong_tran_khac_truoc` | Huyết trận khắc xong trước thú triều ba tháng; ba nghìn người tế, không ai mặc áo Huyết Sát; dấu "Phong chủ". | Đọc sổ huyết trận — chân tướng chương; "Phong chủ" là móc phản diện. |
 | Sự kiện | Phế tích đồn máu | `/content/encounters/chuyen_xua.yaml` | `ev.cx_so_tran_huyet_sat` | Đồn bỏ hoang từ năm thú triều, tường còn nét trận bằng máu, hầm có rương sắt niêm ấn Huyết Sát; bóng mặc giáp Liệt Dương canh. | Chặn đường / việc phụ khám phế tích; nối Huyết Sát ↔ Liệt Dương. |
-| Sự kiện | Lời thề máu | `/content/encounters/nhan_mach/ket_nghia.yaml` | `ev.ket_nghia_huyet_thu` | Nghi thức thề máu của ma tông. | NPC ma đạo; móc việc phụ gia nhập / phản bội. |
-| Sự kiện | Lương đạo binh | `/content/encounters/ke_dich_nguoi.yaml` | `ev.kdn_luong_dao_binh` | Quân Lương đào ngũ ở biên. | Chặn đường / việc phụ ở quan ải. |
+| Sự kiện | Huyết thư cầu cứu | `/content/encounters/nhan_mach/ket_nghia.yaml` | `ev.ket_nghia_huyet_thu` | Mảnh vạt áo thấm máu ghim trên thân cây: người kết nghĩa bị `{ma_tu}` (cướp Lương) giam trong hang đá đòi tiền chuộc, "Nhớ lời thề năm ấy". | Chặn đường / việc phụ cứu người kết nghĩa; móc quan hệ ma đạo. |
+| Sự kiện | Lão đào binh | `/content/encounters/ke_dich_nguoi.yaml` | `ev.kdn_luong_dao_binh` | Lão binh tóc bạc nửa đầu, cổ chân còn vết cùm, than trưng binh ba năm đã đứng ải mười một năm. | Chặn đường / việc phụ ở quan ải. |
 | Sự kiện | Giới nghiêm kinh đô | `/content/encounters/bien_co/thanh_tran.yaml` | `ev.bc_gioi_nghiem_luong` | Giới nghiêm trong kinh đô Lương. | Không khí bản đồ; cửa vào thành ban đêm. |
-| NPC | Lệ Vô Thương | `/content/npc/su_mon.yaml` | `npc.le_vo_thuong` | Cảnh giới 4, ra lệnh ("sai ngươi tới"), tự so mình với chính đạo ("cũng đang đếm"). | Trưởng lão điều hành; đối thoại chân tướng. |
+| NPC | Lệ Vô Thương | `/content/npc/su_mon.yaml` | `npc.le_vo_thuong` | Cảnh giới 4, **tông chủ Huyết Sát** (`seat: leader`), ra lệnh ("sai ngươi tới"), tự so mình với chính đạo ("cũng đang đếm"). | Tông chủ điều hành tông; đối thoại chân tướng. |
 | NPC | Thân Đồ Hoang | `/content/npc/su_mon.yaml` | `npc.than_do_hoang` | Cảnh giới 5, bậc cao nhất, ngâm trong ao máu dưới chân núi. | NPC ẩn / bậc cao nhất tông. |
 | NPC | Hách Liên Hổ | `/content/npc/su_mon.yaml` | `npc.hach_lien_ho` | Cảnh giới 3, che chở nhưng khắc nghiệt ("ra ải đứng một đêm, còn sống thì gọi ta là sư phụ"). | Thách thức cửa vào; việc phụ đứng ải. |
-| NPC | Âm Cửu U | `/content/npc/su_mon.yaml` | `npc.am_cuu_u` | Cảnh giới 3, an y, xét đoán căn cốt ("Lại đây, để vi sư xem kỹ"). | Nhận đồ đệ / xét căn cốt. |
+| NPC | Âm Cửu U | `/content/npc/su_mon.yaml` | `npc.am_cuu_u` | Cảnh giới 3, **phong chủ Âm Phong**, tính cách ẩn ý (`tinh_cach: an_y`), nghe luyện đan, xét đoán căn cốt ("Lại đây, để vi sư xem kỹ"). | Nhận đồ đệ / xét căn cốt. |
 | NPC | Độc Cô Ảnh | `/content/npc/su_mon.yaml` | `npc.doc_co_anh` | Cảnh giới 2, bóng bẩy, khắc kỷ ("ai yếu thì chết. Đừng chết trước mặt ta"). | NPC ma đạo khắc kỷ. |
 | NPC | Lệnh Hồ Dật | `/content/npc/su_mon.yaml` | `npc.lenh_ho_dat` | Cảnh giới 1, người mới, cảnh báo "Đừng tin ai ở đây. Kể cả ta." | NPC hướng dẫn / cớ nghi kỵ nội bộ. |
-| NPC | Cố Tẫn (chuyển thế Liệt Dương) | `shared/src/npcs.ts` id `co_tan` (gốc VKTT `npc.co_tan`) | — | Thanh niên lầm lì ở biên ải Lương, mơ thấy mặt trời cháy — chuyển thế tông chủ Liệt Dương. **NPC game đã có, KHÔNG thêm mới.** | Thức tỉnh ký ức Liệt Dương; trùm chương gắn với ông. |
+| NPC | Cố Tẫn (chuyển thế Liệt Dương) | `shared/src/npcs.ts` id `co_tan` (gốc VKTT `/content/npc/thien_kieu.yaml` → `npc.co_tan`, ten "Cố Tẫn") | — | Thanh niên lầm lì ở biên ải Lương, mơ thấy mặt trời cháy — chuyển thế tông chủ Liệt Dương. **NPC game đã có, KHÔNG thêm mới.** | Thức tỉnh ký ức Liệt Dương; trùm chương gắn với ông. |
 
 > Gợi ý mạch chương 6 (theo COT_TRUYEN 6.2): vào thành → đọc sổ huyết trận (ba nghìn người tế, không ai mặc áo Huyết Sát, dấu Phong chủ) → tìm "Phong chủ" → Cố Tẫn thức tỉnh ký ức Liệt Dương → **lựa chọn nhỏ đầu tiên**: phá trận (mở đường cho thú triều?) hay giữ trận — chỉ đổi lời thoại / phần thưởng truyện, không khoá nội dung.
 
