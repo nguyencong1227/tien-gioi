@@ -15,6 +15,35 @@ import {
 
 const VIEW = { x: 1000, y: 500, width: 780, height: 420 };
 
+describe("mật độ thời tiết của ba bản đồ yêu tộc (B, 19/12: gió tuyết / lá cỏ sắc / khói hương từng THƯA hơn tuyết)", () => {
+  /** Số hạt sống ước tính = nhịp (hạt / giây) x tuổi thọ trung bình (giây); đo thật trong trang: tuyết ~21, gió tuyết trước chỉnh ~14, lá cỏ ~19, khói ~18 (trung vị mẫu 6 s). */
+  const liveOf = (id: string): number => {
+    const style = Object.values(MAP_STYLES).find((m) => m.weather.kind === id)!;
+    const r = getRecipe(WEATHER_RECIPE[style.weather.kind as keyof typeof WEATHER_RECIPE])!;
+    const life = r.particles!.lifespan;
+    return (style.weather.rate * (life.min + life.max)) / 2 / 1000;
+  };
+
+  it("gió tuyết, lá cỏ sắc, khói hương có số hạt sống ước tính 0,85-1,4 lần tuyết (trước: 0,6-0,7)", () => {
+    const snow = liveOf("snow");
+    for (const kind of ["blizzard", "razor", "incense"]) {
+      const ratio = liveOf(kind) / snow;
+      expect(ratio, kind).toBeGreaterThanOrEqual(0.85);
+      expect(ratio, kind).toBeLessThanOrEqual(1.4);
+    }
+  });
+
+  it("vẫn trong trần nhịp (<= MAX_WEATHER_RATE) và khoảng phát >= nhịp tối thiểu", () => {
+    for (const kind of ["blizzard", "razor", "incense"]) {
+      const style = Object.values(MAP_STYLES).find((m) => m.weather.kind === kind)!;
+      expect(style.weather.rate, kind).toBeLessThanOrEqual(MAX_WEATHER_RATE);
+      expect(weatherIntervalMs(style.weather.rate), kind).toBeGreaterThanOrEqual(
+        WEATHER_MIN_INTERVAL_MS,
+      );
+    }
+  });
+});
+
 describe("map-weather (kế hoạch thời tiết)", () => {
   it("mỗi loại thời tiết có công thức đã đăng ký, ưu tiên 0, có vùng phát, tuổi thọ <= 4000 ms", () => {
     for (const id of Object.values(WEATHER_RECIPE)) {
