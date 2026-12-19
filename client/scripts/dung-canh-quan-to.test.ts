@@ -298,6 +298,30 @@ describe("bảng khung tờ SAI thì báo rõ (không đoán, không ghi nửa c
     expect(msg(withCells(good, { col: 3, row: 29 })), "col / row cấp khung cùng cells").toMatch(
       /col \/ row phải đi cặp/,
     );
+    // nit của C (#2260): `cells` lặp MỘT ô trong chính khung (đủ số ô, từng ô hợp lệ riêng) và biên phải của ô so với tờ hẹp hơn 22 cột
+    expect(msg(withCells([good[0]!, good[0]!, good[2]!, good[3]!])), "cells lặp ô (3, 29)").toMatch(
+      /ô lưới \(3, 29\) lặp trong chính cells của khung/,
+    );
+    expect(
+      msg(withCells([good[0]!, good[1]!, good[2]!, good[2]!])),
+      "cells lặp ô ở cuối danh sách",
+    ).toMatch(/ô lưới \(3, 30\) lặp trong chính cells của khung/);
+    // ô nằm ở cột 20 / 21 (x = 361 / 379, kết thúc ở 377 / 395): tờ phải rộng >= 395; khung khác của tờ không vì thế mà tràn (rộng hơn mọi khung) nên chỉ `cells` bị bác
+    const right = [
+      { col: 20, row: 29 },
+      { col: 21, row: 29 },
+      { col: 20, row: 30 },
+      { col: 21, row: 30 },
+    ];
+    const extent = (s: FixtureSheet) =>
+      Math.max(...Object.values(s.frames).map((f) => (f.x ?? 0) + (f.w ?? 0)));
+    const narrow = withCells(right);
+    expect(extent(narrow), "mọi khung nằm gọn trong tờ hẹp").toBeLessThan(377);
+    narrow.w = 394; // ô col 21 kết thúc ở 1 + 18 * 21 + 16 = 395 > 394: tràn biên phải 1 px
+    expect(msg(narrow), "ô col 21 vượt biên phải của tờ hẹp 1 px").toMatch(bad);
+    const exact = withCells(right);
+    exact.w = 395; // vừa khít
+    expect(msg(exact), "ô col 21 vừa khít biên phải").toBe("");
     // chung ô lưới: giữa hai khung `cells`, và giữa `cells` với khung 16x16 `col` / `row`
     const s2 = withCells(good);
     Object.assign(s2.frames["lac_ha.canh.da_b#0"] as unknown as Record<string, unknown>, {

@@ -102,6 +102,7 @@ export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
   "e2e:sheet-swipe": 900,
   "e2e:ai-playtest-chuong": 420,
   "e2e:ai-playtest-khung": 420,
+  "e2e:ai-playtest-touch": 360, // sàn > 300 (default --timeout CI, phải thừa); đủ rộng cho 1 bước × 2 khung cảm ứng + khởi động Chrome/server (đo CI trung vị 16,9 s, cost 17; 3 x = 51 s < 300 nên thực ra không cần sàn, giữ > 300 vì đây là kịch bản nightly riêng)
   "e2e:forced-colors": 420,
   "e2e:sect-confirm-touch": 600,
   "e2e:hide-ghost-click-a": 540,

@@ -50,6 +50,13 @@ export const ASSUME = {
     huyen_ho: 10,
     ngu_vi_yeu_ho: 12,
     cuu_vi_thien_ho: 14,
+    // Xà tộc ở Ma Xà Hoang (#2104 lát Xà-A): lấy theo độ sâu trong bản đồ (cùng mẫu Hồ: nông tìm nhanh, sâu thưa tìm lâu). CHƯA đo `search-check.ts` (bản đồ chưa sinh).
+    thanh_lan_mang: 10,
+    thanh_lan_xa: 12,
+    xa_tram: 12,
+    bich_lan_xa: 13,
+    xa_ma_mang: 14,
+    kim_lan_mang: 14,
     // Hai trùm Hồ tộc (lát Hồ-A2): như Hắc Giao / Xích Mãng
     ngoc_dien_ho_co: 90,
     van_tuong_ho_vuong: 90,
