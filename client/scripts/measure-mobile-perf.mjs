@@ -425,7 +425,7 @@ export const ALL_SCENARIOS = [
   ...["low", "high"].map((tier) => ({
     id: `han-van-cay-${tier}-4x`,
     name: "Hàn Vân Lĩnh (lớp hình Tiled, cụm cây dày nhất)",
-    query: `${AMBIENT_QUERY("han_van")}&visual=1`,
+    query: `${AMBIENT_QUERY("han_van")}&visual=1&scenery=0`, // L5 PR3: cảnh quan BẬT mặc định, ca này đo cây MẶC ĐỊNH nên tắt tường minh (cặp cảnh quan ở scenery-perf.mjs)
     tier,
     cpuRate: 4,
     treeCluster: true,
