@@ -1758,7 +1758,8 @@ export const MONSTERS: MonsterKind[] = [
   },
   // ---- Hai trùm Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A2, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): kind trùm MỚI mượn khung `han_giao_au` qua `art` (KHÔNG vẽ). CHƯA SINH (lát Xà-B). ----
   // ĐẶT SAU sáu loài thường Xà, cuối MONSTERS: KHÔNG đẩy thứ tự T-nn của bosses Hồ (dung-bang-duyet.test.ts). Số khởi đầu theo khuôn 2 trùm Hồ (#2099), đo bằng `server/src/balance/trum.ts`:
-  // trùm chương hạ từ proposal 70.000 về ~52.000 (gần Vạn Tướng — bài học Hồ: đội 3-4 hạ 1-3 phút, đừng đặt gần Hắc Giao); trùm nhỏ ~0,55x máu trùm chương, công thấp hơn.
+  // trùm chương hạ từ proposal 70.000 về ~48.000 (gần Vạn Tướng — bài học Hồ: đội 3-4 hạ 1-3 phút, đừng đặt gần Hắc Giao); trùm nhỏ ~0,58x máu trùm chương (28.000/48.000), công thấp hơn.
+  // Xà-A2: hạ máu trùm chương 52.000 -> 48.000 và giảm `xa_doc_vu` (pool) dmgMult 0,15 -> 0,1 — vũng độc là sát thương chủ lực trong ca đứng yên đánh (Hồ không có pool); đứng yên đánh đội 4 quá lâu (~2,6 phút) vì quái con Thanh Lân Mãng hút sát thương.
   {
     id: "huyen_lan_xa_quan",
     name: "Huyền Lân Xà Quân",
@@ -1782,7 +1783,7 @@ export const MONSTERS: MonsterKind[] = [
     id: "bach_mieu_xa_vuong",
     name: "Bách Miếu Xà Vương",
     minDanger: 0.9,
-    hp: 52000,
+    hp: 48000,
     atk: 182,
     speed: 125,
     radius: 20,

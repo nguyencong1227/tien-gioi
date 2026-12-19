@@ -2040,6 +2040,9 @@ export const BOSSES: readonly BossDef[] = [
         weight: 3,
         dmgMult: 2.2,
         element: "thuy",
+        // Quấn = bắt giữ: trúng bị choáng ngắn (cầm chân, tương tự `mi_thuat` của trùm Hồ — đòn CC khiến đội nhỏ không đứng vững)
+        effect: { status: "stun", ms: 600, ratio: 0, chance: 1 },
+        cond: { maxDist: 130 },
       },
       {
         id: "xa_doc_vu",
@@ -2091,6 +2094,9 @@ export const BOSSES: readonly BossDef[] = [
         weight: 3,
         dmgMult: 2.4,
         element: "thuy",
+        // Quấn = bắt giữ: trúng bị choáng ngắn (cầm chân, tương tự `mi_thuat` của trùm Hồ — đòn CC khiến đội nhỏ không đứng vững)
+        effect: { status: "stun", ms: 600, ratio: 0, chance: 1 },
+        cond: { maxDist: 130 },
       },
       {
         id: "xa_doc_vu",
@@ -2100,13 +2106,14 @@ export const BOSSES: readonly BossDef[] = [
         recoverMs: 800,
         cooldownMs: 11000,
         weight: 2,
-        dmgMult: 0.6,
+        // Xà-A2: giảm 0,15 -> 0,1 — vũng độc là sát thương chủ lực trong ca đứng yên đánh (Hồ không có pool); đội 4 thua ở 0,15 (giới hạn dao động)
+        dmgMult: 0.1,
         element: "thuy",
       },
       {
         id: "xa_kim_than",
         name: "Hương hỏa kim thân",
-        shape: { t: "buff", dmgTakenMult: 0.55, ms: 9000 },
+        shape: { t: "buff", dmgTakenMult: 0.8, ms: 9000 },
         telegraphMs: 0,
         recoverMs: 600,
         cooldownMs: 16000,
