@@ -97,9 +97,15 @@ export const ANIMS = { idle: 4, walk: 6, slash: 5 };
 export const DIRS = ["down", "left", "right", "up"];
 /**
  * Tư thế niệm chiêu dùng cho lớp HIỆU ỨNG (#1829; tên + số khung theo `ANIM_STATES` của `shared/src/avatar-anim.ts`): CHƯA là hàng thân của L0
- * (hàng thân `cast_*` thuộc L4, #2002), nên KHÔNG nằm trong `ANIMS` và không vào `l0/`; bộ sinh chỉ dùng để tính neo mũi kiếm + ảnh xem thử.
+ * (hàng thân `cast_*` thuộc L4, #2002), nên KHÔNG nằm trong `ANIMS` và không vào `l0/`; bộ sinh chỉ dùng để tính neo (mũi kiếm / bàn tay) + ảnh xem thử.
  */
-export const FX_ANIMS = { cast_thrust: 4, cast_slam: 4, cast_sweep: 4 };
+export const FX_ANIMS = {
+  cast_thrust: 4,
+  cast_slam: 4,
+  cast_sweep: 4,
+  cast_raise: 4,
+  cast_channel: 4,
+};
 
 const rad = (d) => (d * Math.PI) / 180;
 /** Hướng một đoạn chi: `a` = góc trước-sau (0 = buông thẳng xuống, 90 = chỉ ra trước, 180 = giơ thẳng lên), `s` = dang ra ngoài. */
@@ -379,6 +385,83 @@ export function pose(anim, f) {
     p.legR = { a: K.legR[0], k: K.legR[1] };
     p.legL = { a: K.legL[0], k: K.legL[1] };
     p.hair = f === 1 || f === 2 ? 1 : 0;
+  } else if (anim === "cast_raise") {
+    // giơ tay phóng: tay TRÁI (tay không cầm kiếm) gom khí trước ngực, giơ cao rồi đẩy ra trước; kiếm buông thấp phía sau
+    const K = [
+      // gom khí: bàn tay trái co trước ngực
+      {
+        armL: { a: 38, s: 6, e: 78 },
+        armR: { a: -10, s: 10, e: 16 },
+        wp: { a: -30, s: 12 },
+        lean: -2,
+        twist: 6,
+        legR: [4, 0],
+        legL: [-4, 0],
+      },
+      // giơ cao: tay trái vươn chếch lên trước
+      {
+        armL: { a: 142, s: 10, e: 12 },
+        armR: { a: -16, s: 12, e: 18 },
+        wp: { a: -38, s: 14 },
+        lean: -4,
+        twist: -6,
+        legR: [-6, 0],
+        legL: [8, 4],
+      },
+      // phóng: tay trái đẩy thẳng ra trước, người đổ theo
+      {
+        armL: { a: 90, s: 4, e: 0 },
+        armR: { a: -28, s: 14, e: 22 },
+        wp: { a: -50, s: 16 },
+        lean: 8,
+        twist: -18,
+        back: 4,
+        legR: [-14, 0],
+        legL: [18, 12],
+      },
+      // thu về
+      {
+        armL: { a: 34, s: 8, e: 22 },
+        armR: { a: -8, s: 10, e: 14 },
+        wp: { a: -22, s: 12 },
+        lean: 3,
+        twist: -6,
+        back: 2,
+        legR: [-6, 0],
+        legL: [8, 4],
+      },
+    ][f];
+    Object.assign(p, {
+      armR: K.armR,
+      armL: K.armL,
+      wp: K.wp,
+      lean: K.lean,
+      twist: K.twist,
+      back: K.back ?? 0,
+    });
+    p.legR = { a: K.legR[0], k: K.legR[1] };
+    p.legL = { a: K.legL[0], k: K.legL[1] };
+    p.hair = f === 1 || f === 2 ? 1 : 0;
+  } else if (anim === "cast_channel") {
+    // kết ấn / thủ thế: hai tay chụm trước ngực, kiếm dựng đứng trước người; chân đứng yên
+    const K = [
+      // đưa tay lên
+      { armR: { a: 26, s: 0, e: 58 }, armL: { a: 26, s: 0, e: 58 }, wp: { a: 132, s: -4 } },
+      // kết ấn: hai bàn tay chụm giữa ngực, kiếm dựng đứng
+      { armR: { a: 40, s: -16, e: 86 }, armL: { a: 40, s: -16, e: 86 }, wp: { a: 178, s: -6 } },
+      // vận khí: giữ ấn, ngực nở
+      {
+        armR: { a: 44, s: -16, e: 88 },
+        armL: { a: 44, s: -16, e: 88 },
+        wp: { a: 180, s: -6 },
+        breath: 1,
+      },
+      // xả ấn
+      { armR: { a: 20, s: 2, e: 34 }, armL: { a: 20, s: 2, e: 34 }, wp: { a: 70, s: 4 } },
+    ][f];
+    Object.assign(p, { armR: K.armR, armL: K.armL, wp: K.wp, breath: K.breath ?? 0 });
+    p.lean = f === 1 || f === 2 ? -1 : 0;
+    p.hair = f === 2 ? 1 : 0;
   }
   return p;
 }

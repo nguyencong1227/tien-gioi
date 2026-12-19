@@ -10,6 +10,20 @@ import { describe, expect, it } from "vitest";
 import { composeFrame, frameLayers, LOOKS, OUTFITS, rampOf } from "./compose.mjs";
 import { anchorsOf, DRAWN_DIRS, MA, writeLayers, writeTuLam } from "./gen-avatar.mjs";
 import {
+  composeGlow,
+  GL,
+  GL_ANIMS,
+  GL_KHUNG,
+  glowBlade,
+  glowFx,
+  glowHand,
+  glowInfo,
+  glowStripOf,
+  writeGlow,
+  writeGlowShots,
+  writeGlowTuLam,
+} from "./fx-glow.mjs";
+import {
   composeSlash,
   FX_CUNG,
   FX_KHUNG,
@@ -524,6 +538,10 @@ describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
       for (const S of SZ) {
         const dir = repo(`docs/art/ngoai-hinh/fx/${S.id}`);
         expect(fs.readdirSync(dir).sort()).toEqual([
+          "cast_channel.json",
+          "cast_channel.png",
+          "cast_raise.json",
+          "cast_raise.png",
           "cast_slam.json",
           "cast_slam.png",
           "cast_sweep.json",
@@ -1257,6 +1275,265 @@ describe("vệt quét ngang (lớp hiệu ứng, #1829)", () => {
               else if (!khong.alpha(x, y) && png.rgb(f * fw + x, y) !== 0x6f8f5a) vet++;
             }
           expect(vet > 0, `${S.id} khung ${f}`).toBe(SW_KHUNG.includes(f));
+        }
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+// #1829 làm rộng, mẫu thứ năm + thứ sáu (A chốt gộp một PR): QUẦNG SÁNG Ở TAY của `cast_raise` (bàn tay trái) và `cast_channel` (giữa hai tay); cùng dạng tệp, tư thế chỉ trong bộ sinh.
+describe("quầng sáng ở tay: cast_raise + cast_channel (lớp hiệu ứng, #1829)", () => {
+  const SAC = [0xffffff, 0xe6e8ee, 0xb8bcc8];
+  const hop = (fx: any) => {
+    const b = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, c: 0, loi: 0 };
+    for (let y = 0; y < fx.h; y++)
+      for (let x = 0; x < fx.w; x++) {
+        const t = fx.tone[y * fx.w + x];
+        if (t < 0) continue;
+        b.c++;
+        if (t === 0) b.loi++;
+        b.x0 = Math.min(b.x0, x - fx.le);
+        b.x1 = Math.max(b.x1, x - fx.le);
+        b.y0 = Math.min(b.y0, y - fx.ly);
+        b.y1 = Math.max(b.y1, y - fx.ly);
+      }
+    return b;
+  };
+
+  it("tên + số khung khớp hợp đồng `shared/` (cast_raise, cast_channel: 4 khung), KHÔNG vào bảng hoạt ảnh của L0; chỉ khung 1-2 có quầng; mã thẻ FX-05 / FX-06", () => {
+    expect(GL_ANIMS).toEqual(["cast_raise", "cast_channel"]);
+    for (const anim of GL_ANIMS) {
+      expect(AVATAR_ANIMS.find((a) => a.state === anim)?.frames).toBe(FX_ANIMS[anim]);
+      expect(FX_ANIMS[anim]).toBe(4);
+      expect(Object.keys(GL[anim].nhip).map(Number)).toEqual(GL_KHUNG);
+    }
+    expect(ANIMS).toEqual({ idle: 4, walk: 6, slash: 5 });
+    expect(GL_KHUNG).toEqual([1, 2]);
+    expect([GL.cast_raise.ma, GL.cast_channel.ma]).toEqual(["FX-05", "FX-06"]);
+    expect([GL.cast_raise.neo, GL.cast_channel.neo]).toEqual(["tay_trai", "hai_tay"]);
+  });
+
+  it("tư thế giơ tay: tay TRÁI giơ quá vai ở khung 1 rồi đẩy ra TRƯỚC ở khung 2 (hướng ngang: xa thân hơn, thấp hơn); kiếm không giơ lên; hai giới chung neo", () => {
+    for (const S of SZ) {
+      const J1 = skeleton(S, "nam", "right", "cast_raise", 1);
+      const J2 = skeleton(S, "nam", "right", "cast_raise", 2);
+      expect(J1.armL.hand.y).toBeLessThan(J1.shC.y);
+      expect(J2.armL.hand.x).toBeGreaterThan(J1.armL.hand.x + 3);
+      expect(J2.armL.hand.x).toBeGreaterThan(J2.shC.x + S.W * 0.2);
+      expect(J2.armL.hand.y).toBeGreaterThan(J1.armL.hand.y + 3);
+      for (const d of DRAWN_DIRS)
+        for (let f = 0; f < 4; f++) {
+          const J = skeleton(S, "nam", d, "cast_raise", f);
+          // mũi kiếm không cao hơn vai (trừ hướng lên: không so, kiếm chĩa ra sau = xuống dưới màn hình)
+          expect(glowBlade(S, "cast_raise", d, f)[1], `${S.id} ${d} ${f}`).toBeGreaterThan(J.shC.y);
+          const N = skeleton(S, "nu", d, "cast_raise", f);
+          expect([N.armL.hand.x, N.armL.hand.y]).toEqual([J.armL.hand.x, J.armL.hand.y]);
+          expect(glowHand(S, "cast_raise", d, f)).toEqual([J.armL.hand.x, J.armL.hand.y]);
+        }
+    }
+  });
+
+  it("tư thế kết ấn: khung 1-2 hai bàn tay CHỤM trước ngực (gần nhau, giữa vai và hông), kiếm dựng đứng; tâm quầng = điểm giữa hai tay; chân đứng yên", () => {
+    for (const S of SZ)
+      for (const d of DRAWN_DIRS)
+        for (let f = 0; f < 4; f++) {
+          const J = skeleton(S, "nam", d, "cast_channel", f);
+          const [x, y] = glowHand(S, "cast_channel", d, f);
+          expect(x).toBeCloseTo((J.armL.hand.x + J.armR.hand.x) / 2, 6);
+          expect(y).toBeCloseTo((J.armL.hand.y + J.armR.hand.y) / 2, 6);
+          expect([J.pose.legL, J.pose.legR]).toEqual([
+            { a: 0, k: 0 },
+            { a: 0, k: 0 },
+          ]);
+          if (!GL_KHUNG.includes(f)) continue;
+          const xa = Math.hypot(J.armL.hand.x - J.armR.hand.x, J.armL.hand.y - J.armR.hand.y);
+          expect(xa, `${S.id} ${d} ${f} chụm`).toBeLessThan(S.W * 0.2);
+          // hướng lên: tay đưa ra trước chiếu LÊN trên màn hình nên mốc trên là tâm đầu, không phải vai
+          expect(y, `${S.id} ${d} ${f} cao`).toBeGreaterThan(d === "up" ? J.head.y : J.shC.y);
+          expect(y).toBeLessThan(J.hipC.y);
+          if (d !== "right") expect(Math.abs(x - S.cx)).toBeLessThan(3);
+          // kiếm dựng đứng: 6 = chỉ lên (0 = sang phải, bước 45 độ theo chiều kim đồng hồ)
+          expect(J.weapon.ang, `${S.id} ${d} ${f}`).toBe(6);
+        }
+  });
+
+  it("quầng: khung 0 và 3 rỗng; NHỎ, tâm ở đúng neo tay, có lõi sáng; khung 2 lớn hơn khung 1 (tia loé / vòng khí dẹt); không cắt, không chạm mép", () => {
+    for (const anim of GL_ANIMS)
+      for (const S of SZ)
+        for (const d of DRAWN_DIRS) {
+          const b: Record<number, ReturnType<typeof hop>> = {};
+          for (let f = 0; f < 4; f++) {
+            const fx = glowFx(S, anim, d, f);
+            expect([fx.w, fx.h]).toEqual([S.W + 2 * fxLe(S), S.H + 2 * fxLeY(S)]);
+            expect(fx.cat).toBe(0);
+            b[f] = hop(fx);
+            const ten = `${anim} ${S.id} ${d} ${f}`;
+            expect(b[f].c > 0, ten).toBe(GL_KHUNG.includes(f));
+            if (!b[f].c) continue;
+            const [hx, hy] = glowHand(S, anim, d, f).map(Math.round);
+            // tâm hộp bao trùng neo (quầng đối xứng quanh bàn tay)
+            expect((b[f].x0 + b[f].x1) / 2, ten).toBeCloseTo(hx, 6);
+            expect((b[f].y0 + b[f].y1) / 2, ten).toBeCloseTo(hy, 6);
+            expect(fx.tone[(hy + fx.ly) * fx.w + hx + fx.le], ten).toBe(0);
+            expect(b[f].loi, ten).toBeGreaterThanOrEqual(5);
+            // nhỏ: không quá nửa bề ngang khung thân, số điểm ít
+            expect(b[f].x1 - b[f].x0, ten).toBeLessThan(S.W * 0.5);
+            expect(b[f].c, ten).toBeLessThan(S.W * 4);
+            expect(
+              b[f].x0 + fx.le > 0 &&
+                b[f].y0 + fx.ly > 0 &&
+                b[f].x1 + fx.le < fx.w - 1 &&
+                b[f].y1 + fx.ly < fx.h - 1,
+              `${ten} mép`,
+            ).toBe(true);
+          }
+          const rong = (f: number) => b[f].x1 - b[f].x0;
+          const cao = (f: number) => b[f].y1 - b[f].y0;
+          expect(rong(2)).toBeGreaterThan(rong(1) + 3);
+          // khung 1: quầng tròn
+          expect(Math.abs(rong(1) - cao(1))).toBeLessThanOrEqual(1);
+          if (anim === "cast_raise")
+            expect(cao(2)).toBe(rong(2)); // bốn tia đều
+          else expect(cao(2)).toBeLessThan(rong(2) * 0.75); // vòng khí dẹt
+        }
+  });
+
+  it("tờ quầng chỉ dùng ba sắc dải trắng (không bán trong suốt); ảnh ghép: quầng đè lên thân, hướng trái = gương hướng phải", () => {
+    for (const anim of GL_ANIMS)
+      for (const S of SZ) {
+        const png = decodePNG(fs.readFileSync(repo(`docs/art/ngoai-hinh/fx/${S.id}/${anim}.png`)));
+        const fw = S.W + 2 * fxLe(S);
+        const fh = S.H + 2 * fxLeY(S);
+        expect([png.w, png.h]).toEqual([4 * fw, DRAWN_DIRS.length * fh]);
+        for (let y = 0; y < png.h; y++)
+          for (let x = 0; x < png.w; x++) {
+            const a = png.alpha(x, y);
+            expect(a === 0 || a === 255).toBe(true);
+            if (a) expect(SAC).toContain(png.rgb(x, y));
+          }
+        DRAWN_DIRS.forEach((d: string, r: number) => {
+          for (let f = 0; f < 4; f++) {
+            const fx = glowFx(S, anim, d, f);
+            for (let y = 0; y < fh; y++)
+              for (let x = 0; x < fw; x++)
+                expect(png.alpha(f * fw + x, r * fh + y) > 0).toBe(fx.tone[y * fw + x] >= 0);
+          }
+        });
+        const dye = rampOf(0x9fdcff);
+        const co = decodePNG(composeGlow(S, LOOKS.nam, anim, "right", 2, dye).toPNG());
+        const fx = glowFx(S, anim, "right", 2);
+        for (let y = 0; y < fh; y++)
+          for (let x = 0; x < fw; x++) {
+            const t = fx.tone[y * fw + x];
+            if (t >= 0) expect(co.rgb(x, y)).toBe(dye[t]);
+          }
+        const trai = decodePNG(composeGlow(S, LOOKS.nam, anim, "left", 2, dye).toPNG());
+        for (let y = 0; y < fh; y++)
+          for (let x = 0; x < fw; x++) {
+            expect(trai.alpha(x, y)).toBe(co.alpha(fw - 1 - x, y));
+            if (trai.alpha(x, y)) expect(trai.rgb(x, y)).toBe(co.rgb(fw - 1 - x, y));
+          }
+      }
+  });
+
+  it("bảng đi kèm cùng dạng `slash.json` + `tay` từng khung (`cung` = neo tay); tệp + ảnh xem thử trong repo khớp bản sinh", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-glow-"));
+    try {
+      writeGlow(path.join(tmp, "fx"));
+      writeGlowShots(path.join(tmp, "anh"));
+      for (const anim of GL_ANIMS)
+        for (const S of SZ) {
+          const info = JSON.parse(JSON.stringify(glowInfo(S, anim)));
+          const slash = JSON.parse(JSON.stringify(fxInfo(S)));
+          expect(Object.keys(info)).toEqual(
+            Object.keys(slash).map((k) => (k === "slash" ? anim : k)),
+          );
+          expect([info.anim, info.so_khung, info.huong_ve]).toEqual([anim, 4, DRAWN_DIRS]);
+          expect([info.khung, info.le, info.sac, info.khung_than]).toEqual([
+            slash.khung,
+            slash.le,
+            slash.sac,
+            slash.khung_than,
+          ]);
+          const neo = GL[anim].neo;
+          expect(info.cung).toEqual({ down: neo, right: neo, up: neo });
+          for (const d of DRAWN_DIRS) {
+            expect(info[anim][d].map((k: any) => k.co_vet)).toEqual([false, true, true, false]);
+            info[anim][d].forEach((k: any, f: number) => {
+              expect(Object.keys(k)).toEqual(["mui_kiem", "tay", "co_vet"]);
+              const h = glowHand(S, anim, d, f);
+              expect(Math.abs(k.tay[0] - h[0])).toBeLessThanOrEqual(0.05001);
+              expect(Math.abs(k.tay[1] - h[1])).toBeLessThanOrEqual(0.05001);
+            });
+          }
+          expect(
+            JSON.parse(
+              fs.readFileSync(repo(`docs/art/ngoai-hinh/fx/${S.id}/${anim}.json`), "utf-8"),
+            ),
+          ).toEqual(info);
+          for (const [a, b] of [
+            [`fx/${S.id}/${anim}.png`, `docs/art/ngoai-hinh/fx/${S.id}/${anim}.png`],
+            [`fx/${S.id}/${anim}.json`, `docs/art/ngoai-hinh/fx/${S.id}/${anim}.json`],
+            [
+              `anh/${GL[anim].anh}-${S.id}.png`,
+              `docs/screenshots/tu-lam/${GL[anim].anh}-${S.id}.png`,
+            ],
+          ])
+            expect(fs.readFileSync(path.join(tmp, a)).equals(fs.readFileSync(repo(b))), a).toBe(
+              true,
+            );
+        }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("thẻ FX-05 + FX-06 trong repo khớp bản sinh, giữ mã khác (kể cả FX-01..04); T = lớp 48x64, U = 40x52, bốn khung cỡ ô VỆT, nền kín, chỉ khung 1-2 có quầng", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-fx05-"));
+    try {
+      fs.writeFileSync(
+        path.join(tmp, "manifest.json"),
+        JSON.stringify({ phien_ban: 1, ma: { "Q-02": { phuong_an: [{ chu: "T" }] } } }),
+      );
+      writeGlowTuLam(tmp);
+      const m = JSON.parse(fs.readFileSync(path.join(tmp, "manifest.json"), "utf-8"));
+      const real = JSON.parse(fs.readFileSync(repo("docs/art/tu-lam/manifest.json"), "utf-8"));
+      expect(m.ma["Q-02"]).toEqual({ phuong_an: [{ chu: "T" }] });
+      for (const ma of [FX_MA, TH_MA, SL_MA, SW_MA, MA]) expect(real.ma[ma], ma).toBeDefined();
+      for (const anim of GL_ANIMS) {
+        const ma = GL[anim].ma;
+        expect(m.ma[ma]).toEqual(real.ma[ma]);
+        expect(m.ma[ma].nhom).toBe("HU");
+        expect(m.ma[ma].phuong_an.map((p: any) => [p.chu, p.co_goc, p.so_khung])).toEqual([
+          ["T", [72, 88], 4],
+          ["U", [60, 72], 4],
+        ]);
+        for (const f of ["T.png", "U.png", "hien-tai.png"])
+          expect(
+            fs
+              .readFileSync(path.join(tmp, ma, f))
+              .equals(fs.readFileSync(repo(`docs/art/tu-lam/${ma}/${f}`))),
+            `${ma}/${f}`,
+          ).toBe(true);
+        for (const S of SZ) {
+          const fw = S.W + 2 * fxLe(S);
+          const fh = S.H + 2 * fxLeY(S);
+          const strip = glowStripOf(S, anim);
+          expect([strip.w, strip.h]).toEqual([4 * fw, fh]);
+          const png = decodePNG(strip.toPNG());
+          for (let f = 0; f < 4; f++) {
+            const khong = decodePNG(composeGlow(S, LOOKS.nam, anim, "right", f, null).toPNG());
+            let vet = 0;
+            for (let y = 0; y < fh; y++)
+              for (let x = 0; x < fw; x++) {
+                expect(png.alpha(f * fw + x, y)).toBe(255);
+                if (khong.alpha(x, y) && png.rgb(f * fw + x, y) !== khong.rgb(x, y)) vet++;
+                else if (!khong.alpha(x, y) && png.rgb(f * fw + x, y) !== 0x6f8f5a) vet++;
+              }
+            expect(vet > 0, `${anim} ${S.id} khung ${f}`).toBe(GL_KHUNG.includes(f));
+          }
         }
       }
     } finally {
