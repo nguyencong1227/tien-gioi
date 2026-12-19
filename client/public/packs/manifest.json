@@ -582,13 +582,13 @@
       "files": [
         {
           "path": "map-uy_van/scenery.json",
-          "bytes": 11718,
-          "sha256": "4fd0412acfd9bdf741ff6e65fb0278ada0ccbcbeed98a634544583933dc194e7"
+          "bytes": 18137,
+          "sha256": "2a3b7c6186988db1fd3b2700ee3beda4f7c312bef35230b0f5245fa7aabbed09"
         },
         {
           "path": "map-uy_van/tileset_world.png",
-          "bytes": 19458,
-          "sha256": "44d95fd925cbc07425dafdbc5a36690b23f8de6c17e5e715ba35ffb7f6b8e898"
+          "bytes": 37756,
+          "sha256": "f4694df62ea3eba6f1ca422b08583c33514759ba6ea67acb9d422366bf3203f9"
         },
         {
           "path": "map-uy_van/visual.json",
@@ -596,7 +596,7 @@
           "sha256": "6d5b9e434855e6ee1c23eea0384638fe33c3023a5f2e1d9f40cd2430233c0eed"
         }
       ],
-      "bytes": 159484
+      "bytes": 184201
     }
   ]
 }
