@@ -171,7 +171,8 @@
     "ai-playtest": "tsx scripts/ai-playtest/play.ts",
     "e2e:ai-playtest-chuong": "tsx scripts/ai-playtest/play.ts --scenario travel,dialogs",
     "e2e:ai-playtest-khung": "tsx scripts/ai-playtest/play.ts --scenario enter,move,panels,social,quests,sect",
-    "e2e:ai-playtest-touch": "tsx scripts/ai-playtest/play.ts --scenario touch"
+    "e2e:ai-playtest-touch": "tsx scripts/ai-playtest/play.ts --scenario touch",
+    "e2e:ai-playtest-ambush": "tsx scripts/ai-playtest/play.ts --scenario ambush --ambush"
   },
   "dependencies": {
     "@colyseus/schema": "3.0.76",

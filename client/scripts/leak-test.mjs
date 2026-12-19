@@ -75,6 +75,14 @@ export const LEAK_MAP_IDS = [
   "linh_vien_son",
 ];
 
+/**
+ * Số chu kỳ KHỞI ĐỘNG trước khi đọc mốc "ban đầu". Phải >= số bản đồ của `LEAK_MAP_IDS`: chu kỳ thứ `i` dựng bản đồ `i % số bản đồ`, nên khởi động ngắn
+ * hơn danh sách thì các bản đồ cuối chỉ được dựng LẦN ĐẦU trong pha đo và texture trang trí `decor-<id>` của chúng (tạo một lần rồi giữ) bị tính nhầm là rò rỉ
+ * (19/12: 12 chu kỳ < 15 bản đồ, nightly đỏ `+3 texture`, bão hoà ở +3 dù 20 hay 40 vòng). Tối thiểu 12 vì cùng đợt khởi động còn làm V8 / Phaser nạp bộ
+ * nhớ đệm và mỗi chu kỳ phát một chiêu khác trong 12 chiêu.
+ */
+export const LEAK_WARMUP_CYCLES = Math.max(12, LEAK_MAP_IDS.length);
+
 /** Biểu thức chạy trong trang: đổi `scene.map` sang bản đồ `id` (qua `window.__getMap`) và dựng lại hình ảnh; ném lỗi nếu id không tra được. */
 export function rebuildMapExpr(id) {
   return `
@@ -461,8 +469,7 @@ async function runLeakTest() {
         `- Khởi động: đã phát đủ ${recipeIdList.length} công thức hạt (mọi emitter đã tạo)`,
       );
     }
-    const WARMUP_CYCLES = 12;
-    for (let w = 0; w < WARMUP_CYCLES; w++) {
+    for (let w = 0; w < LEAK_WARMUP_CYCLES; w++) {
       await cdpSend("Runtime.evaluate", { expression: cycleExpr(w) });
       await sleep(80);
     }
@@ -480,7 +487,7 @@ async function runLeakTest() {
       `- Đang thực hiện ${iterations} chu kỳ mở/đóng modal, tương tác hiệu ứng & dựng lại bản đồ...`,
     );
     for (let cycle = 1; cycle <= iterations; cycle++) {
-      await cdpSend("Runtime.evaluate", { expression: cycleExpr(WARMUP_CYCLES + cycle) });
+      await cdpSend("Runtime.evaluate", { expression: cycleExpr(LEAK_WARMUP_CYCLES + cycle) });
       await sleep(120);
     }
 

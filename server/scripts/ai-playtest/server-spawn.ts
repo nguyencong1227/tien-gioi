@@ -12,8 +12,9 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { Server } from "colyseus";
+import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
+import type { World } from "../../src/world";
 import { listenWithRetry, sleep } from "../e2e-kit";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -34,6 +35,12 @@ export interface PlaytestServer {
    * dịch chuyển tức thời lúc chạy: bước chương 5-10 gieo nhân vật cạnh cổng của bản đồ liền trước rồi đi bộ qua cổng (#1469).
    */
   seedPlayer(p: SeedPlayer): Promise<void>;
+  /**
+   * BUỘC người chơi `name` gặp chặn đường (chỉ cho kịch bản chơi thử, `AMBUSH=on`): ném xúc xắc luôn trúng + bỏ hồi vào phòng, rồi tung MỘT lần.
+   * Trả `true` nếu mở được hộp thoại. Tránh việc phải đi bộ hàng chục phút (xúc xắc thật chỉ 2-5 % mỗi 1200 px) để kiểm luồng chặn đường thật.
+   * Ném xúc xắc về 0 chỉ phục vụ lần tung cưỡng bức; sau khi mở hộp thoại, hồi + cờ "đang có hộp thoại" ngăn lặp.
+   */
+  forceAmbush(name: string): Promise<boolean>;
   /** Ngắt server + xoá thư mục tạm. An toàn gọi nhiều lần. */
   close(): Promise<void>;
 }
@@ -213,6 +220,81 @@ export async function spawnPlaytestServer(opts: SpawnOptions): Promise<PlaytestS
         createdAt: now,
         updatedAt: now,
       });
+    },
+    async forceAmbush(name) {
+      // import động (sau khi DATA_DIR / AMBUSH đặt + defineRooms nạp): rollAmbush / ambushOf ở system chặn đường, MONSTER_WAKE_DIST ở monsters.
+      const { rollAmbush, ambushOf } = await import("../../src/systems/ambush.js");
+      const { MONSTER_WAKE_DIST } = await import("../../src/systems/monsters.js");
+      // `query` trả Promise (danh sách phòng từ registry): PHẢI await trước khi duyệt.
+      for (const listing of await matchMaker.query({})) {
+        const room = matchMaker.getLocalRoomById(listing.roomId) as { world?: World } | undefined;
+        const w = room?.world;
+        if (!w || !w.ambush) continue; // phòng KHÔNG có chặn đường bật
+        // Tìm sessionId của người chơi `name` trong phòng này.
+        let sid: string | undefined;
+        for (const [k, pl] of w.state.players as Map<string, { name: string }>) {
+          if (pl.name === name) {
+            sid = k;
+            break;
+          }
+        }
+        if (!sid) continue;
+        const p = w.state.players.get(sid);
+        const c = w.ctrl.get(sid);
+        if (!p || !c) continue;
+        // LÀM DỊU nhân vật trước khi buộc chặn đường: mọi rào cản ở đây là artefact của việc gieo nhân vật vào hoang (KHÔNG phải
+        // điều kiện thử — forceAmbush chỉ kiểm luồng hộp thoại Chiến/Bỏ chạy thật). Khử theo đúng thứ tự nhánh của `ambushBlocked`:
+        c.lastHitAt = 0; // (combat) không ai vừa đánh
+        c.lastDealtAt = undefined; // (combat) không vừa đánh trả
+        ambushOf(w, c).cooldownUntil = 0; // (cooldown) bỏ login-cooldown 3p + hồi (chỉ cho lần tung cưỡng bức; mở hộp thoại rồi `fight` đặt lại)
+        for (const [id, mc] of w.mctrl) {
+          if (mc.target === sid) mc.target = null; // (combat) quái ngừng nhắm người chơi
+          // (boss) chỉ đụng trùm còn sống trong tầm — ĐÚNG điều kiện `bossNear` (`systems/ambush.ts`): trùm thế giới có `mc.boss`
+          // đặt nhưng `mc.def.boss` KHÔNG true, nên phải xét cả hai (để trùm thế giới cũng bị đẩy ra).
+          if (mc.boss === undefined && mc.def.boss !== true) continue;
+          const m = w.state.monsters.get(id);
+          if (!m || m.hp <= 0) continue;
+          const dx = m.x - p.x;
+          const dy = m.y - p.y;
+          if (Math.hypot(dx, dy) > MONSTER_WAKE_DIST) continue; // (boss) trùm ngoài tầm đánh thức → không đụng
+          // Đẩy trùm ra xa người chơi vượt MONSTER_WAKE_DIST: vị trí trùm sinh NGẪU NHIÊN mỗi phòng (trọng số danger), có thể lọt
+          // vào tầm — KHÔNG phải điều kiện thử. Đặt CẢ homeX/homeY (quái đi về home khi vượt `RETURN_HOME_DIST`, `monsters.ts`)
+          // cùng wanderX/wanderY để KHÔNG lang thang về lại; chỗ mới ngoài vùng nhìn nên client KHÔNG thấy, test chỉ kiểm hộp thoại.
+          // (Cùng tinh thần bỏ hồi / bỏ xác suất / làm dịu giao chiến của force.)
+          const want = MONSTER_WAKE_DIST + 240;
+          let nx: number;
+          let ny: number;
+          if (dx > 1 || dx < -1 || dy > 1 || dy < -1) {
+            const scale = want / Math.hypot(dx, dy);
+            nx = p.x + dx * scale;
+            ny = p.y + dy * scale;
+          } else {
+            nx = p.x + want;
+            ny = p.y;
+          }
+          nx = Math.min(Math.max(nx, 96), w.map.worldW - 96);
+          ny = Math.min(Math.max(ny, 96), w.map.worldH - 96);
+          m.x = nx;
+          m.y = ny;
+          mc.homeX = nx;
+          mc.homeY = ny;
+          mc.wanderX = nx;
+          mc.wanderY = ny;
+        }
+        // Full HP trước lần tung cưỡng bức: runner tắt newbie-guide nên quái quanh hạt giống có thể đã tụt máu dưới
+        // `AMBUSH_MIN_HP_PCT` → nhánh `hp` của `ambushBlocked` trả lỗi. Đặt lại máu đầy để chỉ kiểm luồng hộp thoại thật.
+        p.hp = p.maxHp;
+        // Tung MỘT lần cưỡng bức: xúc xắc về 0 (dưới ngưỡng `ambushRollP(danger>0)` → luôn trúng). PlaytestServer dùng CHUNG
+        // cho mọi bước của phiên nên PHẢI khôi phục `random` sau (try/finally) — ghi đè vĩnh viễn sẽ kẹt mọi bước sau ở random()===0.
+        const prevRandom = w.ambush.random;
+        w.ambush.random = () => 0;
+        try {
+          return rollAmbush(w, sid, p, c);
+        } finally {
+          w.ambush.random = prevRandom;
+        }
+      }
+      return false;
     },
     close: cleanup,
   };

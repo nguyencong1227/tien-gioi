@@ -1798,6 +1798,17 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "dai_hoi_linh_dan", chance: 1, min: 1, max: 2 },
     { itemId: "tu_khi_dan", chance: 0.5, min: 1, max: 1 },
   ],
+  // Hai trùm Xà tộc (lát Xà-A2, #2104): CHƯA SINH — tạm mượn mẫu Hồ-A2 (đan Kim Đan chắc chắn); nguyên liệu riêng Xà (vảy / nọc ...) là lát Xà-B, đo lại bằng `can-bang`
+  huyen_lan_xa_quan: [
+    { itemId: "dai_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.6, min: 1, max: 1 },
+    { itemId: "tu_khi_dan", chance: 0.3, min: 1, max: 1 },
+  ],
+  bach_mieu_xa_vuong: [
+    { itemId: "dai_hoi_huyet_dan", chance: 1, min: 2, max: 3 },
+    { itemId: "dai_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "tu_khi_dan", chance: 0.5, min: 1, max: 1 },
+  ],
   // Trùm Kim Đan: bãi của đội 3-4 người; Giao Lân là nguyên liệu bộ III
   hac_giao: [
     { itemId: "giao_lan", chance: 1, min: 2, max: 4 },
