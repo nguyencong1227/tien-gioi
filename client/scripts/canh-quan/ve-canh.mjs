@@ -11,9 +11,19 @@ function box(c, r, x0, y0, x1, y1, topLight = true) {
 }
 /** Tảng đá: khối tròn dẹt nhiều mặt; `kieu`: tron | reu | nut | nhon. */
 function rock(c, R, P, cx, base, rx, ry, kieu) {
+  // dáng theo hạt giống: vai đá lệch trái / phải, to nhỏ khác nhau, đôi khi thêm một u thấp bên kia (đá cùng loại ở các bản đồ không còn chung một khuôn bầu dục)
+  const ben = R() < 0.5 ? -1 : 1;
+  const vai = 0.5 + R() * 0.2;
   c.blob(cx, base - ry, rx, ry, P.da);
-  c.blob(cx - rx * 0.35, base - ry * 1.25, rx * 0.6, ry * 0.7, P.da);
-  if (kieu === "nhon") c.blob(cx + rx * 0.25, base - ry * 1.7, rx * 0.42, ry * 0.7, P.da);
+  c.blob(
+    cx + ben * rx * (0.25 + R() * 0.2),
+    base - ry * (1.15 + R() * 0.2),
+    rx * vai,
+    ry * 0.7,
+    P.da,
+  );
+  if (R() < 0.55) c.blob(cx - ben * rx * 0.55, base - ry * 0.75, rx * 0.4, ry * 0.62, P.da);
+  if (kieu === "nhon") c.blob(cx - ben * rx * 0.25, base - ry * 1.7, rx * 0.42, ry * 0.7, P.da);
   // mặt cắt: vệt tối chéo
   for (let i = 0; i < rx; i++) {
     const x = Math.round(cx + rx * 0.15 + i * 0.5);
@@ -52,8 +62,13 @@ const kieuDa = (id, R) =>
 
 const LOAI = {
   da_tang(c, R, P, o) {
-    if (o.w === 1) rock(c, R, P, 8, 15.5, 6, 4.6, kieuDa(o.id, R));
-    else {
+    if (o.w === 1) {
+      const kieu = kieuDa(o.id, R);
+      const rx = 5 + R() * 1.2;
+      rock(c, R, P, 8 + (R() < 0.5 ? -0.5 : 0.5), 15.5, rx, 4 + R() * 0.9, kieu);
+      // viên cuội con nằm kề (không phải viên nào cũng có)
+      if (R() < 0.45) c.blob(R() < 0.5 ? 3.5 : 12.5, 13.5, 2.5, 2, P.da);
+    } else {
       rock(c, R, P, 15, 31.5, 12.5, 9, kieuDa(o.id, R));
       rock(c, R, P, 24, 31.5, 5.5, 4.4, "tron");
     }
