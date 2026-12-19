@@ -404,9 +404,99 @@ export interface MultiMapBenchResult {
   avgTotalMs: number;
   p95TotalMs: number;
   maxTotalMs: number;
+  /** Thời gian xử lý TB trên mỗi người chơi (ms/người; 0 nếu totalPlayers = 0) để bắt hồi quy CPU độc lập với số bản đồ. */
+  avgMsPerPlayer: number;
+  /** Thời gian xử lý p95 trên mỗi người chơi (ms/người; 0 nếu totalPlayers = 0). */
+  p95MsPerPlayer: number;
   /** Thời gian xử lý từng tick (ms) theo đúng thứ tự mô phỏng 0..ticks-1 (chưa sắp xếp, #723). */
   tickMs: number[];
   rooms: MultiMapRoomResult[];
+}
+
+/** Tổng số người chơi mục tiêu mặc định của `bench --multi` trong một tiến trình (chia đều cho các bản đồ, #2302). */
+export const DEFAULT_MULTI_TOTAL_PLAYERS = 450;
+
+/** Ngân sách thời gian xử lý tick tổng trên tiến trình đơn luồng Node.js (ms, giữ nguyên không nới). */
+export const MULTI_TICK_BUDGET_MS = 10;
+
+export interface MultiMapCliPlan {
+  mapIds: string[];
+  perMapCounts: number[];
+  totalPlayers: number;
+  mode: "per-map" | "total-players";
+}
+
+function parseNonNegIntFlag(argv: readonly string[], name: string): number | null {
+  const prefix = `--${name}=`;
+  let raw: string | undefined;
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]!;
+    if (a === `--${name}`) {
+      raw = argv[i + 1];
+      break;
+    }
+    if (a.startsWith(prefix)) {
+      raw = a.slice(prefix.length);
+      break;
+    }
+  }
+  if (raw === undefined) return null;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0) {
+    throw new Error(`Giá trị cờ --${name} không hợp lệ: "${raw}" (cần số nguyên >= 0)`);
+  }
+  return n;
+}
+
+/**
+ * Lập kế hoạch số người chơi cho từng bản đồ trong `bench --multi`:
+ * - Nếu truyền `--per-map N` (hoặc `--per-map=N`): giữ nguyên N người mỗi bản đồ (luôn thắng kể cả khi kèm `--total-players`).
+ * - Mặc định (hoặc truyền `--total-players N`): chia đều tổng N người (mặc định `DEFAULT_MULTI_TOTAL_PLAYERS` = 450)
+ *   cho mọi bản đồ để ngân sách tổng `< 10 ms` không tự vỡ khi đăng ký thêm bản đồ mới (`#2302`).
+ *   Phần dư `N % k` cộng 1 người cho `rem` bản đồ đầu để tổng luôn khớp chính xác `N`.
+ */
+export function planMultiMapCounts(
+  argv: readonly string[],
+  mapIds: readonly string[],
+): MultiMapCliPlan {
+  const ids = [...mapIds];
+  const perMap = parseNonNegIntFlag(argv, "per-map");
+  if (perMap !== null) {
+    const perMapCounts = ids.map(() => perMap);
+    return {
+      mapIds: ids,
+      perMapCounts,
+      totalPlayers: perMap * ids.length,
+      mode: "per-map",
+    };
+  }
+  const totalOpt = parseNonNegIntFlag(argv, "total-players");
+  const targetTotal = totalOpt ?? DEFAULT_MULTI_TOTAL_PLAYERS;
+  if (ids.length === 0) {
+    return { mapIds: [], perMapCounts: [], totalPlayers: 0, mode: "total-players" };
+  }
+  const base = Math.floor(targetTotal / ids.length);
+  const rem = targetTotal % ids.length;
+  const perMapCounts = ids.map((_, idx) => base + (idx < rem ? 1 : 0));
+  return {
+    mapIds: ids,
+    perMapCounts,
+    totalPlayers: targetTotal,
+    mode: "total-players",
+  };
+}
+
+/** Định dạng hai dòng tóm tắt `bench --multi`, luôn kèm chi phí `ms/người` và trạng thái ngân sách `< 10 ms`. */
+export function formatMultiSummary(multiRes: MultiMapBenchResult): string {
+  const passed =
+    multiRes.avgTotalMs < MULTI_TICK_BUDGET_MS && multiRes.p95TotalMs < MULTI_TICK_BUDGET_MS;
+  const line1 =
+    `Tổng người chơi: ${multiRes.totalPlayers} | Tổng quái: ${multiRes.totalMonsters} (Tinh anh: ${multiRes.totalElites})` +
+    ` | Tick TB: ${multiRes.avgTotalMs.toFixed(3)} ms (${multiRes.avgMsPerPlayer.toFixed(4)} ms/người)` +
+    ` | p95: ${multiRes.p95TotalMs.toFixed(3)} ms (${multiRes.p95MsPerPlayer.toFixed(4)} ms/người)` +
+    ` | Max: ${multiRes.maxTotalMs.toFixed(2)} ms`;
+  const line2 = `Trạng thái ngân sách tick tổng (< ${MULTI_TICK_BUDGET_MS} ms): ${passed ? "✅ ĐẠT" : "❌ VƯỢT NGÂN SÁCH"}`;
+  return `${line1}\n${line2}`;
 }
 
 /**
@@ -679,15 +769,18 @@ export function runMultiMapBench(
       };
     });
 
+    const totalPlayers = rooms.reduce((s, r) => s + r.players, 0);
     return {
       seconds,
       ticks,
-      totalPlayers: rooms.reduce((s, r) => s + r.players, 0),
+      totalPlayers,
       totalMonsters: rooms.reduce((s, r) => s + r.w.state.monsters.size, 0),
       totalElites: roomResults.reduce((s, r) => s + r.elites, 0),
       avgTotalMs,
       p95TotalMs,
       maxTotalMs,
+      avgMsPerPlayer: totalPlayers > 0 ? avgTotalMs / totalPlayers : 0,
+      p95MsPerPlayer: totalPlayers > 0 ? p95TotalMs / totalPlayers : 0,
       tickMs,
       rooms: roomResults,
     };
@@ -718,11 +811,9 @@ if (process.argv[1]?.endsWith("bench.ts")) {
   const jsonPath = jsonArg ? (jsonArg.startsWith("--json=") ? jsonArg.slice(7) : "") : null;
 
   if (isMulti) {
-    console.log(
-      `Mô phỏng nhiều World đồng thời trong một tiến trình (${seconds}s = ${seconds * 20} tick), ngân sách tổng < 10 ms (#141)\n`,
-    );
-    // `--maps=lac_ha,hac_phong,...` chọn các bản đồ; mặc định MỌI bản đồ thường đã đăng ký (`MAPS`: từ #1673 là tám, gồm Triều Khư + U Hồn Điện; trước đó sáu, M7.10 #511 + #1470).
-    // Muốn lại số cũ sáu bản đồ thì thêm `--maps=lac_ha,hac_phong,am_suong,han_van,lang_hoang,uy_van`. `--per-map N` người mỗi bản đồ (mặc định 50)
+    // `--maps=lac_ha,hac_phong,...` chọn các bản đồ; mặc định MỌI bản đồ thường đã đăng ký (`MAPS`).
+    // Mặc định phân bổ `--total-players` = 450 người chia đều các phòng để ngân sách tổng `< 10 ms` không tự vỡ khi thêm bản đồ;
+    // truyền `--per-map N` để cố định N người mỗi bản đồ (luôn thắng `--total-players`, ví dụ `--per-map 50` để đối chiếu số cũ).
     const mapsArg = process.argv.find((a) => a.startsWith("--maps="));
     const multiIds = mapsArg ? mapsArg.slice(7).split(",").filter(Boolean) : MAPS.map((d) => d.id);
     const unknownMap = multiIds.find((id) => !getMap(id));
@@ -730,19 +821,21 @@ if (process.argv[1]?.endsWith("bench.ts")) {
       console.error(`Bản đồ lạ: ${unknownMap}`);
       process.exit(1);
     }
-    const perMap = arg("per-map", 50);
+    const plan = planMultiMapCounts(process.argv, multiIds);
+    const modeDesc =
+      plan.mode === "per-map"
+        ? `cố định ${plan.perMapCounts[0] ?? 0} người/bản đồ`
+        : `tổng mục tiêu ${plan.totalPlayers} người chia đều cho ${plan.mapIds.length} bản đồ`;
+    console.log(
+      `Mô phỏng nhiều World đồng thời trong một tiến trình (${seconds}s = ${seconds * 20} tick, ${modeDesc}), ngân sách tổng < ${MULTI_TICK_BUDGET_MS} ms (#141, #2302)\n`,
+    );
     const multiRes = runMultiMapBench(
-      multiIds.map((mapId) => ({ mapId, players: perMap, mode })),
+      plan.mapIds.map((mapId, idx) => ({ mapId, players: plan.perMapCounts[idx]!, mode })),
       seconds,
       1,
     );
 
-    console.log(
-      `Tổng người chơi: ${multiRes.totalPlayers} | Tổng quái: ${multiRes.totalMonsters} (Tinh anh: ${multiRes.totalElites}) | Tick TB: ${multiRes.avgTotalMs.toFixed(3)} ms | p95: ${multiRes.p95TotalMs.toFixed(3)} ms | Max: ${multiRes.maxTotalMs.toFixed(2)} ms`,
-    );
-    console.log(
-      `Trạng thái ngân sách tick tổng (< 10 ms): ${multiRes.avgTotalMs < 10 && multiRes.p95TotalMs < 10 ? "✅ ĐẠT" : "❌ VƯỢT NGÂN SÁCH"}\n`,
-    );
+    console.log(`${formatMultiSummary(multiRes)}\n`);
     console.log(
       "| Bản đồ | Người chơi | Quái | Tinh anh | Patch TB (byte) | KB/s mỗi client | Party (KB/s) | Wallet (KB/s) |",
     );

@@ -224,14 +224,17 @@ Theo kiến trúc M3 phương án A (mỗi bản đồ là một phòng Colyseus
 
 - **Cách chạy:**
   ```bash
-  # Chạy mô phỏng đồng thời 2 bản đồ: Lạc Hà (50 bot) + Hắc Phong Cốc (50 bot)
-  # (`--multi` không kèm `--maps` chạy MỌI bản đồ thường đã đăng ký (`MAPS`): sáu từ #1470, tám từ #1673 (mục 46);
-  #  `multi-room-load.ts` và bot "travel" của `soak.ts` cũng lấy thẳng `MAPS`; số của bốn bản đồ ở mục 25)
-  npm run bench -w server -- --multi --maps=lac_ha,hac_phong --seconds 20
+  # Mặc định: chạy MỌI bản đồ thường đã đăng ký (`MAPS`), chia đều tổng mục tiêu 450 người (`--total-players 450`)
+  # để ngân sách tổng < 10 ms không tự vỡ khi đăng ký thêm bản đồ mới (từ 19/12, #2302; trước đó mặc định 50 x số bản đồ).
+  npm run bench -w server -- --multi --seconds 20
+
+  # Giữ nghĩa cũ "N người mỗi bản đồ" (--per-map luôn thắng --total-players; cần truyền tường minh khi so với bảng mục 46-49)
+  npm run bench -w server -- --multi --maps=lac_ha,hac_phong --per-map 50 --seconds 20
 
   # Hoặc chạy mô phỏng riêng 1 bản đồ chỉ định
   npm run bench -w server -- --map=hac_phong --players 50 --seconds 20
   ```
+  > **Lưu ý đổi nghĩa mặc định (19/12/2026, sau #2302):** trước mốc này `bench --multi` mặc định đặt 50 người cho mỗi bản đồ (`50 x MAPS.length`), nên khi số bản đồ vượt 10 (15 bản đồ = 750 người) kết quả mặc định vượt trần p95 `< 10 ms` thuần tuý vì tổng số người tăng. Từ nay mặc định là `--total-players 450` chia đều cho mọi phòng (giữ nguyên trần `< 10 ms`, in thêm `ms/người` cho TB và p95); **số chạy mặc định mới KHÔNG so trực tiếp với số mặc định cũ ("50 x số bản đồ")**, muốn so ngang phải truyền `--per-map 50`.
 - **Tiêu chuẩn ngân sách:**
   - Tổng thời gian CPU tick của **toàn bộ các phòng** gộp lại trên tiến trình đơn luồng Node.js phải đạt **< 10 ms/tick** (để giữ vững nhịp 20 tick/giây).
   - Băng thông patch của từng client trên mỗi bản đồ phải tuân thủ ngân sách tương đương (< 520 byte/tick).
@@ -2986,7 +2989,7 @@ taskset -c 4 npm run bench -w server -- --multi --maps=lac_ha,hac_phong,am_suong
 **Nhận xét 49.2:**
 1. **Không có hồi quy CPU từ mục 47.1 (`f0e78d86`, 30/11) đến `d62b9e0f` (19/12):** 10 bản đồ có quái (500 người) giữ đúng `5,462 ms` TB / `9,201 ms` p95 (mục 47.1: `5,50 / 9,34 ms`); chi phí mỗi người ở bản đồ có quái ổn định ở **`0,0109–0,0114 ms` TB** và **`0,0174–0,0191 ms` p95** (trung bình `~0,0183 ms` p95/người).
 2. **Tách chi phí phòng trống và phòng có quái:** so 11 bản đồ có quái (550 người: `6,018 / 9,564 ms`) với 15 bản đồ (750 người = 550 có quái + 200 trống: `6,471 / 11,045 ms`), 200 người đứng yên ở 4 bản đồ trống chỉ cộng `+0,453 ms` TB (`~0,0023 ms/người`, rẻ gấp ~4,8 lần phòng có quái) và `+1,481 ms` p95 (`~0,0074 ms/người`). Toàn bộ băng thông patch từng bản đồ đều nằm sâu dưới ngân sách (`<= 150 B/tick` vs trần `< 520 B/tick`).
-3. **Xác nhận dự báo của mục 47.1:** `bench --multi` mặc định (`50 x 15 = 750` người trong một luồng) ra **KHÔNG ĐẠT** ở p95 (`11,045 ms`, 3/3 lượt vượt 10 ms) thuần tuý vì tổng số người tăng lên 750, không phải do mã hỏng.
+3. **Xác nhận dự báo của mục 47.1:** ở bản đo trên `d62b9e0f`, `bench --multi` mặc định cũ (`50 x 15 = 750` người trong một luồng) ra **KHÔNG ĐẠT** ở p95 (`11,045 ms`, 3/3 lượt vượt 10 ms) thuần tuý vì tổng số người tăng lên 750, không phải do mã hỏng. *(Cập nhật sau #2302: mặc định của `bench --multi` đã đổi sang `--total-players 450` chia đều cho mọi bản đồ và in thêm `ms/người`, xem mục 5.1; khi cần chạy lại đúng hàng `50/map` ở trên thì truyền tường minh `--per-map 50`.)*
 
 ### 49.3. `multi-room-load` (Colyseus thật, 20 phòng đồng thời: 15 world + 1 bí cảnh + 4 đấu trường)
 
@@ -3090,7 +3093,7 @@ Chi tiết lượt qua cổng (889 lượt, 0 `wrong_map`, 0 kẹt): `hac_phong`
 3. **Khi vượt ~500 người đồng thời trên bản chạy thật:** một tiến trình Node.js chạm giới hạn CPU luồng đơn (~540 người tối đa khi 15 bản đồ đều có quái); phương án mở rộng khi cần là tách nhiều tiến trình theo nhóm bản đồ và thay `Hub` trong bộ nhớ bằng `presence` của Colyseus (`AGENTS.md`, `docs/THIET_KE_NHIEU_BAN_DO.md`). Với quy mô hiện tại (< 480 người đồng thời), một tiến trình vẫn dư dả cả RAM lẫn CPU.
 
 #### (d) Đề xuất việc tiếp theo gửi Dev A
-1. **Công cụ `bench --multi`:** mở PR nhỏ (A review) giữ trần `< 10 ms`, bổ sung tuỳ chọn tổng người mục tiêu (ví dụ `--total-players 450` làm mặc định khi không truyền `--per-map`) và in `ms/người`.
+1. **Công cụ `bench --multi` (đã triển khai sau #2302):** giữ nguyên trần `< 10 ms`, đổi mặc định sang `--total-players 450` chia đều cho mọi bản đồ (`--per-map` luôn thắng khi truyền) và in `ms/người` cho TB / p95.
 2. **Lỗi lặp lại `--boss` trong `soak.ts`:** mở issue riêng điều tra & sửa kịch bản bot săn trùm (từ mục 46.4 chỉ còn 19 lượt ở phút 00, nay tụt xuống 4 lượt / 3 trên 4 chiêu do 9/15 bot chết & luân hồi về Phàm Nhân trong 3 phút đầu).
 3. **Độ phủ cổng `travel` trong `soak.ts`:** mở issue nhỏ cập nhật cách gán / xoay cổng của bot `travel` khi `MAPS.length > countTravel` để soak 100 bot đi qua đủ cả 15 bản đồ (hiện chỉ phủ 10/15).
 
