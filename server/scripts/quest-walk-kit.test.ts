@@ -781,13 +781,18 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     let lastX = 0;
     let lastFrames = 0;
     let fleeDx = 0;
-    // Theo dõi bot CHẾT (p.dead) ĐÃ XẢY ra chưa trong cửa sổ quan sát: chết => hồi sinh về trấn (applyRebirth đặt p.x = spot.x,
-    // dịch hàng trăm px) làm hỏng fleeDx (dư địa #2031: A gặp fleeDx=+439 — bot dịch ĐÔNG vì hồi sinh). Đóng băng fleeDx khi chết.
+    // Theo dõi bot CHẾT thật (p.dead do beginLimbo) trong cửa sổ quan sát: chết => hồi sinh về trấn (applyRebirth đặt p.x = spot.x,
+    // dịch hàng trăm px ĐÔNG) làm hỏng fleeDx (#2031: A gặp fleeDx=+439). Mục tiêu là bot KHÔNG được chết => assert botDied===false dưới.
     let botDied = false;
     // Cửa sổ quan sát theo ĐIỀU KIỆN, không theo mốc thời gian cố định (chập chờn #2031: máy tải thì bot chưa kịp nhích 20 px trong 600 ms): kết thúc khi bot đã rút đủ xa
-    // về phía tây (bot Luyện Khí chỉ 176 khí huyết, sói vẫn đuổi và đánh: cửa sổ càng ngắn càng tốt) hoặc hết hạn rộng (lúc đó ca đỏ thật: bot không chạy)
+    // về phía tây hoặc hết hạn rộng (lúc đó ca đỏ thật: bot không chạy)
     const FLEE_MOVED_PX = 40;
     const FLEE_OBSERVE_MAX_MS = 8000;
+    // Bot Luyện Khí thật chỉ ~176 khí huyết; bốn sói + quái ngẫu nhiên gây hấn đủ hạ bot trong cửa sổ dưới tải CI nặng (A gặp
+    // fleeDx=+439 — bot chết rồi hồi sinh về trấn, dịch hàng trăm px ĐÔNG làm hỏng phép đo). Nâng maxHp lên cao rồi ghim hp ở 65 %:
+    // vẫn đủ thấp để bot ở chế độ rút "bị vây >= 4 khi dưới 70 %" (hp/maxHp = 0,65), nhưng đệm khí huyết (~1300) lớn hơn bất kỳ
+    // sát thương nào bốn sói gây được trong cả cửa sổ 8 s => bot KHÔNG thể chết trong lúc đo, fleeDx KHÔNG bao giờ bị hồi sinh làm hỏng.
+    const FLEE_TEST_MAX_HP = 2000;
     const timer = setInterval(() => {
       const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
       if (!room) return;
@@ -795,22 +800,23 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       const p = w.state.players.get(sessionId);
       if (!p) return;
       if (!injected && botKitStats.casts > 0) {
-        // Bot đang săn: thả bốn sói gây hấn dồn về phía ĐÔNG của bot (cách 100-160 px) và hạ khí huyết bot xuống 65 %:
-        // đúng đường "bị vây >= 4 con khi dưới 70 %", và đủ máu (bot Luyện Khí chỉ 176) để bốn con đánh cùng một nhịp không hạ nổi bot
+        // Bot đang săn: nâng maxHp rồi thả bốn sói gây hấn dồn về phía ĐÔNG của bot (cách 100-160 px) và hạ khí huyết bot xuống 65 %:
+        // đúng đường "bị vây >= 4 con khi dưới 70 %", và đệm máu lớn (xem FLEE_TEST_MAX_HP) để bốn con đánh cùng nhịp KHÔNG hạ nổi bot
         injected = true;
+        p.maxHp = FLEE_TEST_MAX_HP;
+        p.hp = Math.floor(FLEE_TEST_MAX_HP * 0.65);
         for (let i = 0; i < 4; i++) addMonster(w, "lang", p.x + 100 + i * 20, p.y + (i - 1.5) * 25);
         // Ép ô chiêu SẴN SÀNG và đặt một con thỏ (mục tiêu săn) sát bot: nếu bot KHÔNG đang rút thì nó sẽ bấm chiêu ngay vào con thỏ này
         botKitStats.ready?.clear();
         addMonster(w, "tho", p.x + 40, p.y);
-        p.hp = Math.floor(p.maxHp * 0.65);
       }
       if (injected && !ended) {
-        // đan hồi huyết của bot hồi máu trong vài chục ms: giữ khí huyết thấp để bot còn ở chế độ rút suốt cửa sổ quan sát
-        p.hp = Math.floor(p.maxHp * 0.65);
-        // Bot chết (p.dead) => KHÔNG đo nữa: hồi sinh về trấn (applyRebirth đặt p.x = spot.x, dịch hàng trăm px) sẽ làm
-        // hỏng fleeDx (#2031: A gặp fleeDx=+439 — bot dịch ĐÔNG vì hồi sinh, trong khi input rút đúng hướng tây). Đóng băng ngay.
+        // Giữ maxHp cao + khí huyết ở 65 % MỌI nhịp: đan hồi huyết của bot muốn hồi máu trong vài chục ms, và applyStats (lên bậc /
+        // trang bị) có thể ghi maxHp về mức Luyện Khí ~176 — ghim lại để đệm máu lớn luôn giữ, bot KHÔNG chết trong cửa sổ (#2031).
+        p.maxHp = FLEE_TEST_MAX_HP;
+        p.hp = Math.floor(FLEE_TEST_MAX_HP * 0.65);
+        // Ghi lại nếu bot VẪN chết thật (p.dead do beginLimbo) — không nên xảy ra với đệm máu lớn; assert botDied===false dưới để ca đỏ có chẩn đoán.
         if (p.dead) botDied = true;
-        if (botDied) return; // đóng băng fleeDx: bỏ qua mọi delta vị trí sau khi chết (kể hồi sinh dịch chuyển)
         if (botFleeStats.frames > 0 && observeFrom === 0) {
           observeFrom = Date.now();
           lastX = p.x;
@@ -821,13 +827,11 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
           lastX = p.x;
           lastFrames = botFleeStats.frames;
         }
-        // Kết thúc cửa sổ quan sát: (1) bot đã RÚT về phía tây rồi CHẾT => đã bắt được hành vi rút (fleeDx<0), đừng để lượt
-        // đo chạy hết hạn rồi hồi sinh dịch chuyển làm hỏng fleeDx; (2) rút đủ xa về phía tây; (3) hết hạn 8s (safety-net chống treo).
-        // (result sẽ reject bot_died async — đợi ở dưới trước khi assert.)
+        // Kết thúc cửa sổ quan sát: (1) bot đã RÚT đủ xa về phía tây (bắt được hành vi rút); (2) hết hạn 8s (safety-net chống treo).
+        // (result sẽ trả bot_died async từ tin limbo — walkSingleQuest bắt vào result.error nên đã sẵn khi await xong, không cần chờ.)
         if (
           observeFrom > 0 &&
-          ((botDied && -fleeDx > 0) ||
-            (-fleeDx >= FLEE_MOVED_PX && sentFleeDx.length >= FLEE_DIR_SAMPLE) ||
+          ((-fleeDx >= FLEE_MOVED_PX && sentFleeDx.length >= FLEE_DIR_SAMPLE) ||
             Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
         ) {
           ended = true;
@@ -838,24 +842,24 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
     let result;
     try {
+      // walkSingleQuest tự bắt abort (kể cả bot nhận tin limbo từ broadcast limbo dưới) và TRẢ result.error — KHÔNG throw,
+      // nên result đã sẵn với .error khi await xong, KHÔNG cần vòng chờ result nữa (#2031: vòng chờ cũ vô ích vì result đã resolve).
       result = await walkSingleQuest(client, q, { silent: true, timeoutSec: 90 });
     } finally {
       clearInterval(timer);
       await server.gracefullyShutdown(false);
       rmSync(tempDir, { recursive: true, force: true });
     }
-    // Kết thúc sớm (bot rút rồi chết) thì walkSingleQuest reject bot_died CHẬM hơn (tin limbo về async): đợi tới khi hứa từ chối
-    // rồi mới assert result — tránh đọc result vô định ngay sau khi broadcast limbo (#2031).
-    if (!result?.error) {
-      const deadline = Date.now() + 5000;
-      while (!result?.error && Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, 50));
-      }
-    }
     expect(injected).toBe(true);
+    // Bot KHÔNG được chết thật trong cửa sổ đo: chết => hồi sinh về trấn (applyRebirth đặt p.x = spot.x, dịch hàng trăm px ĐÔNG)
+    // làm hỏng fleeDx (#2031: A gặp fleeDx=+439). Đệm máu lớn (FLEE_TEST_MAX_HP) phải giữ bot sống — đây là răng của việc ngăn chết.
+    expect(
+      botDied,
+      `bot chết thật trong cửa sổ đo (fleeDx=${fleeDx.toFixed(1)} frames=${botFleeStats.frames}): đệm máu FLEE_TEST_MAX_HP=${FLEE_TEST_MAX_HP} không giữ được bot — sói hạ nổi, cần nâng đệm hoặc khoá sát thương`,
+    ).toBe(false);
     expect(
       ended,
-      `kết quả: ${JSON.stringify(result)} frames=${botFleeStats.frames} entered=${botFleeStats.entered} botDied=${botDied}`,
+      `kết quả: ${JSON.stringify(result)} frames=${botFleeStats.frames} entered=${botFleeStats.entered}`,
     ).toBe(true);
     expect(botFleeStats.entered).toBeGreaterThan(0);
     expect(botFleeStats.frames).toBeGreaterThan(0);
@@ -875,7 +879,7 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     ).toBeLessThan(-1);
     expect(
       -fleeDx,
-      `bot rút ${Math.round(-fleeDx)} px về phía tây (botDied=${botDied}: chết rồi hồi sinh về trấn KHÔNG làm hỏng phép đo — fleeDx đóng băng lúc chết)`,
+      `bot rút ${Math.round(-fleeDx)} px về phía tây (botDied=${botDied}: bot KHÔNG chết nên không có hồi sinh dịch chuyển làm hỏng phép đo)`,
     ).toBeGreaterThan(0);
     // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút (đo thẳng trong mã bot, tất định)
     expect(botFleeStats.castsWhileFleeing).toBe(0);
