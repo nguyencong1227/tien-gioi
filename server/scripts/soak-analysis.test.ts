@@ -1,12 +1,20 @@
 // Unit test cho bộ phân tích số liệu thử tải dài (soak-analysis.ts)
 import { describe, expect, it } from "vitest";
 import {
+  BOSS_SPREAD_LONG_DURATION_SEC,
+  BOSS_SPREAD_MIN_DURATION_SEC,
+  BOSS_SPREAD_MIN_MINUTES_LONG,
+  BOSS_SPREAD_MIN_MINUTES_SHORT,
   analyzeSoak,
+  checkBossAbilityMinuteSpread,
   classifyServerLogLine,
   computeBossHunterMinuteStatus,
   diagnoseBossDeficiency,
   formatSoakTable,
   linearRegression,
+  minBossDistinctMinutes,
+  summarizeBossHunterStatus,
+  type BossCastEvent,
   type BossHunterMinuteStatus,
   type BossHunterSnapshotInput,
   type M7SoakContext,
@@ -475,8 +483,10 @@ describe("analyzeSoak", () => {
           bossesVisible: 1,
         },
       ];
+      // Dùng phiên ngắn 170 s (< 240 s) để ca cũ kiểm đúng hiển thị bảng timeline 3 phút 0..2
+      const shortSamples = generateSamples(18, 10, () => 90);
       const res = analyzeSoak(
-        samples,
+        shortSamples,
         {},
         {
           boss: {
@@ -501,6 +511,150 @@ describe("analyzeSoak", () => {
         "Phút | Săn trùm | Hắc Phong | Nghỉ/đả tọa | Chết/Phàm nhân | Mất kết nối | Trùm thấy | Bản đồ khác",
       );
       expect(table).toContain("default: 1");
+    });
+
+    it("KHÔNG ĐẠT ở phiên >= 240 s khi 4/4 chiêu đều nổ NHƯNG chỉ ở phút 00 (chữ ký đột biến bỏ BFS bossHunt, #2308)", () => {
+      const samples4m = generateSamples(25, 10, () => 90); // 240 s
+      const abilityCastCounts = { quat_duoi: 10, phun_doc: 8, cuon_minh: 4, goi_ran_con: 2 };
+      const minute0Only: BossCastEvent[] = [
+        { minute: 0, second: 10, ability: "quat_duoi", bossKind: "mang" },
+        { minute: 0, second: 20, ability: "phun_doc", bossKind: "mang" },
+        { minute: 0, second: 30, ability: "cuon_minh", bossKind: "mang" },
+        { minute: 0, second: 40, ability: "goi_ran_con", bossKind: "mang" },
+      ];
+      const res = analyzeSoak(
+        samples4m,
+        {},
+        {
+          boss: {
+            requiredAbilities: required,
+            abilityCastCounts,
+            bossTimeline: minute0Only,
+          },
+        },
+      );
+      expect(res.pass).toBe(false);
+      expect(res.boss?.missingRequired).toEqual([]);
+      expect(res.boss?.underSpread?.map((u) => u.ability)).toEqual(required);
+      expect(res.reasons.some((r) => r.includes("phân bố chiêu theo phút không đạt"))).toBe(true);
+      expect(formatSoakTable(res)).toContain("⚠ Phân bố phút chưa đạt");
+    });
+
+    it("KHÔNG ĐẠT ở phiên >= 240 s khi chỉ 1 chiêu (cuon_minh) nổ < 3 phút khác nhau (#2308)", () => {
+      const samples10m = generateSamples(60, 10, () => 90);
+      const abilityCastCounts = { quat_duoi: 9, phun_doc: 9, cuon_minh: 5, goi_ran_con: 6 };
+      const timeline: BossCastEvent[] = [
+        ...[0, 1, 2].map((minute) => ({ minute, second: 10, ability: "quat_duoi" })),
+        ...[0, 2, 4].map((minute) => ({ minute, second: 15, ability: "phun_doc" })),
+        ...[0, 3, 5].map((minute) => ({ minute, second: 20, ability: "goi_ran_con" })),
+        // cuon_minh nổ 5 lần nhưng chỉ ở 2 phút khác nhau (0 và 1)
+        { minute: 0, second: 5, ability: "cuon_minh" },
+        { minute: 0, second: 25, ability: "cuon_minh" },
+        { minute: 0, second: 45, ability: "cuon_minh" },
+        { minute: 1, second: 15, ability: "cuon_minh" },
+        { minute: 1, second: 35, ability: "cuon_minh" },
+      ];
+      const res = analyzeSoak(
+        samples10m,
+        {},
+        { boss: { requiredAbilities: required, abilityCastCounts, bossTimeline: timeline } },
+      );
+      expect(res.pass).toBe(false);
+      expect(res.boss?.underSpread).toEqual([{ ability: "cuon_minh", distinctMinutes: [0, 1] }]);
+    });
+
+    it("bậc theo thời lượng: <240 s -> 0, biên 240..479 s -> >= 2 phút, biên >= 480 s -> >= 3 phút (#2313)", () => {
+      expect(BOSS_SPREAD_MIN_DURATION_SEC).toBe(240);
+      expect(BOSS_SPREAD_LONG_DURATION_SEC).toBe(480);
+      expect(BOSS_SPREAD_MIN_MINUTES_SHORT).toBe(2);
+      expect(BOSS_SPREAD_MIN_MINUTES_LONG).toBe(3);
+
+      expect(minBossDistinctMinutes(0)).toBe(0);
+      expect(minBossDistinctMinutes(239)).toBe(0);
+      expect(minBossDistinctMinutes(240)).toBe(2);
+      expect(minBossDistinctMinutes(479)).toBe(2);
+      expect(minBossDistinctMinutes(480)).toBe(3);
+      expect(minBossDistinctMinutes(600)).toBe(3);
+
+      // Phiên 4 phút (240 s) với 2 phút khác nhau (vd goi_ran_con nổ ở phút 00 và 02): ĐẠT (không đỏ oan như khi đòi 3)
+      const twoMinTimeline: BossCastEvent[] = [
+        ...[0, 1].map((minute) => ({ minute, second: 10, ability: "quat_duoi" })),
+        ...[0, 2].map((minute) => ({ minute, second: 15, ability: "phun_doc" })),
+        ...[0, 3].map((minute) => ({ minute, second: 20, ability: "cuon_minh" })),
+        ...[0, 2].map((minute) => ({ minute, second: 25, ability: "goi_ran_con" })),
+      ];
+      expect(checkBossAbilityMinuteSpread(twoMinTimeline, required, 240).underSpread).toEqual([]);
+      expect(checkBossAbilityMinuteSpread(twoMinTimeline, required, 479).underSpread).toEqual([]);
+      // Đúng cùng timeline 2 phút nhưng ở biên >= 480 s: ĐỎ đủ 4 chiêu
+      expect(
+        checkBossAbilityMinuteSpread(twoMinTimeline, required, 480).underSpread.map(
+          (u) => u.ability,
+        ),
+      ).toEqual(required);
+
+      const res4mOk = analyzeSoak(
+        generateSamples(25, 10, () => 90), // 240 s
+        {},
+        {
+          boss: {
+            requiredAbilities: required,
+            abilityCastCounts: { quat_duoi: 2, phun_doc: 2, cuon_minh: 2, goi_ran_con: 2 },
+            bossTimeline: twoMinTimeline,
+          },
+        },
+      );
+      expect(res4mOk.pass).toBe(true);
+      expect(res4mOk.boss?.minDistinctMinutes).toBe(2);
+
+      // Phiên 10 phút (>= 480 s) đủ >= 3 phút mỗi chiêu -> ĐẠT
+      const goodTimeline: BossCastEvent[] = [
+        ...[0, 1, 3].map((minute) => ({ minute, second: 10, ability: "quat_duoi" })),
+        ...[0, 2, 4].map((minute) => ({ minute, second: 15, ability: "phun_doc" })),
+        ...[0, 1, 5].map((minute) => ({ minute, second: 20, ability: "cuon_minh" })),
+        ...[1, 3, 6].map((minute) => ({ minute, second: 25, ability: "goi_ran_con" })),
+      ];
+      const res10mOk = analyzeSoak(
+        generateSamples(60, 10, () => 90),
+        {},
+        {
+          boss: {
+            requiredAbilities: required,
+            abilityCastCounts: { quat_duoi: 3, phun_doc: 3, cuon_minh: 3, goi_ran_con: 3 },
+            bossTimeline: goodTimeline,
+          },
+        },
+      );
+      expect(res10mOk.pass).toBe(true);
+      expect(res10mOk.boss?.minDistinctMinutes).toBe(3);
+      expect(res10mOk.boss?.underSpread).toEqual([]);
+      expect(formatSoakTable(res10mOk)).not.toContain("⚠ Phân bố phút chưa đạt");
+    });
+
+    it("summarizeBossHunterStatus chụp đúng số sống khi bot còn kết nối (tránh báo sai 15/15 chết sau leave, #2313)", () => {
+      const allAlive: BossHunterSnapshotInput[] = Array.from({ length: 15 }, () => ({
+        mapId: "hac_phong",
+        resting: false,
+        hp: 1500,
+        realm: 3,
+        isConnected: true,
+        visibleBossIds: ["m58"],
+      }));
+      const stAlive = summarizeBossHunterStatus(allAlive);
+      expect(stAlive).toEqual({
+        totalHunters: 15,
+        huntersInMap: 15,
+        huntersAlive: 15,
+        bossesVisible: 1,
+      });
+      expect(diagnoseBossDeficiency(stAlive)).toBeUndefined();
+
+      // 9 bot luân hồi về Phàm Nhân (realm 0), 6 bot còn sống
+      const mixed: BossHunterSnapshotInput[] = allAlive.map((x, idx) =>
+        idx < 9 ? { ...x, realm: 0 } : x,
+      );
+      const stMixed = summarizeBossHunterStatus(mixed);
+      expect(stMixed.huntersAlive).toBe(6);
+      expect(diagnoseBossDeficiency(stMixed)).toContain("9/15 bot săn trùm đã chết/luân hồi");
     });
   });
 

@@ -95,6 +95,17 @@ export const SIZES = {
 /** Bảng hoạt ảnh của MẪU L0 (tên + số khung theo `docs/THIET_KE_NGOAI_HINH.md` mục 4.1). */
 export const ANIMS = { idle: 4, walk: 6, slash: 5 };
 export const DIRS = ["down", "left", "right", "up"];
+/**
+ * Tư thế niệm chiêu dùng cho lớp HIỆU ỨNG (#1829; tên + số khung theo `ANIM_STATES` của `shared/src/avatar-anim.ts`): CHƯA là hàng thân của L0
+ * (hàng thân `cast_*` thuộc L4, #2002), nên KHÔNG nằm trong `ANIMS` và không vào `l0/`; bộ sinh chỉ dùng để tính neo (mũi kiếm / bàn tay) + ảnh xem thử.
+ */
+export const FX_ANIMS = {
+  cast_thrust: 4,
+  cast_slam: 4,
+  cast_sweep: 4,
+  cast_raise: 4,
+  cast_channel: 4,
+};
 
 const rad = (d) => (d * Math.PI) / 180;
 /** Hướng một đoạn chi: `a` = góc trước-sau (0 = buông thẳng xuống, 90 = chỉ ra trước, 180 = giơ thẳng lên), `s` = dang ra ngoài. */
@@ -203,8 +214,264 @@ export function pose(anim, f) {
     p.legR = { a: K.legR[0], k: K.legR[1] };
     p.legL = { a: K.legL[0], k: K.legL[1] };
     p.hair = f === 2 || f === 3 ? 1 : 0;
+  } else if (anim === "cast_thrust") {
+    const K = [
+      // lấy đà: rút kiếm về sát hông, mũi đã chĩa ra trước, người ngả sau
+      {
+        armR: { a: -32, s: 8, e: 96 },
+        wp: { a: 90, s: 0 },
+        armL: { a: 38, s: 10, e: 30 },
+        lean: -5,
+        twist: -14,
+        legR: [-10, 0],
+        legL: [12, 6],
+      },
+      // đâm: tay phải duỗi thẳng ra trước ngang vai, bước chân phải lên, người đổ trước
+      {
+        armR: { a: 84, s: 0, e: 4 },
+        wp: { a: 90, s: 0 },
+        armL: { a: -30, s: 14, e: 24 },
+        lean: 12,
+        twist: 16,
+        back: 13,
+        legR: [26, 18],
+        legL: [-22, 0],
+      },
+      // giữ: với thêm một chút (khí kiếm lao tiếp)
+      {
+        armR: { a: 88, s: 0, e: 0 },
+        wp: { a: 90, s: 0 },
+        armL: { a: -34, s: 15, e: 24 },
+        lean: 14,
+        twist: 18,
+        back: 13,
+        legR: [28, 20],
+        legL: [-24, 0],
+      },
+      // thu về
+      {
+        armR: { a: 40, s: 4, e: 40 },
+        wp: { a: 70, s: 2 },
+        armL: { a: -10, s: 9, e: 14 },
+        lean: 5,
+        twist: 8,
+        back: 6,
+        legR: [12, 8],
+        legL: [-10, 0],
+      },
+    ][f];
+    Object.assign(p, {
+      armR: K.armR,
+      armL: K.armL,
+      wp: K.wp,
+      lean: K.lean,
+      twist: K.twist,
+      back: K.back ?? 0,
+    });
+    p.legR = { a: K.legR[0], k: K.legR[1] };
+    p.legL = { a: K.legL[0], k: K.legL[1] };
+    p.hair = f === 1 || f === 2 ? 1 : 0;
+  } else if (anim === "cast_slam") {
+    const K = [
+      // giơ kiếm quá đầu bằng hai tay, người ngả sau
+      {
+        armR: { a: 142, s: 4, e: 22 },
+        wp: { a: 205, s: 0 },
+        armL: { a: 132, s: 4, e: 30 },
+        lean: -5,
+        twist: 0,
+        legR: [-6, 0],
+        legL: [8, 4],
+      },
+      // bổ xuống: kiếm cắm thẳng xuống đất trước mặt, người gập, khuỵu gối
+      {
+        armR: { a: 42, s: 0, e: -30 },
+        wp: { a: 6, s: 0 },
+        armL: { a: 50, s: 2, e: -24 },
+        lean: 20,
+        twist: 0,
+        back: 6,
+        legR: [34, 46],
+        legL: [-14, 12],
+      },
+      // giữ: ghì kiếm (sóng chấn lan ra)
+      {
+        armR: { a: 39, s: 0, e: -28 },
+        wp: { a: 6, s: 0 },
+        armL: { a: 46, s: 2, e: -22 },
+        lean: 22,
+        twist: 0,
+        back: 6,
+        legR: [36, 50],
+        legL: [-14, 14],
+      },
+      // thu về
+      {
+        armR: { a: 30, s: 4, e: 18 },
+        wp: { a: 34, s: 4 },
+        armL: { a: 6, s: 8, e: 14 },
+        lean: 8,
+        twist: 4,
+        back: 3,
+        legR: [14, 12],
+        legL: [-8, 0],
+      },
+    ][f];
+    Object.assign(p, {
+      armR: K.armR,
+      armL: K.armL,
+      wp: K.wp,
+      lean: K.lean,
+      twist: K.twist,
+      back: K.back ?? 0,
+    });
+    p.legR = { a: K.legR[0], k: K.legR[1] };
+    p.legL = { a: K.legL[0], k: K.legL[1] };
+    p.hair = f === 1 || f === 2 ? 1 : 0;
+  } else if (anim === "cast_sweep") {
+    const K = [
+      // lấy đà: kiếm đưa ngang ra bên phải người, thân vặn theo
+      {
+        armR: { a: 24, s: 62, e: 20 },
+        wp: { a: 50, s: 78 },
+        armL: { a: 30, s: 12, e: 40 },
+        lean: 2,
+        twist: -26,
+        legR: [-8, 0],
+        legL: [10, 6],
+      },
+      // quét ngang qua trước mặt
+      {
+        armR: { a: 82, s: 6, e: 0 },
+        wp: { a: 88, s: -8 },
+        armL: { a: -16, s: 16, e: 26 },
+        lean: 8,
+        twist: 12,
+        back: 5,
+        legR: [18, 14],
+        legL: [-16, 0],
+      },
+      // quá đà: kiếm sang hẳn bên trái người
+      {
+        armR: { a: 70, s: -44, e: 8 },
+        wp: { a: 62, s: -74 },
+        armL: { a: -26, s: 18, e: 24 },
+        lean: 9,
+        twist: 30,
+        back: 5,
+        legR: [20, 16],
+        legL: [-18, 0],
+      },
+      // thu về
+      {
+        armR: { a: 22, s: 2, e: 18 },
+        wp: { a: 14, s: 4 },
+        armL: { a: -6, s: 9, e: 14 },
+        lean: 4,
+        twist: 8,
+        back: 2,
+        legR: [10, 6],
+        legL: [-8, 0],
+      },
+    ][f];
+    Object.assign(p, {
+      armR: K.armR,
+      armL: K.armL,
+      wp: K.wp,
+      lean: K.lean,
+      twist: K.twist,
+      back: K.back ?? 0,
+    });
+    p.legR = { a: K.legR[0], k: K.legR[1] };
+    p.legL = { a: K.legL[0], k: K.legL[1] };
+    p.hair = f === 1 || f === 2 ? 1 : 0;
+  } else if (anim === "cast_raise") {
+    // giơ tay phóng: tay TRÁI (tay không cầm kiếm) gom khí trước ngực, giơ cao rồi đẩy ra trước; kiếm buông thấp phía sau
+    const K = [
+      // gom khí: bàn tay trái co trước ngực
+      {
+        armL: { a: 38, s: 6, e: 78 },
+        armR: { a: -10, s: 10, e: 16 },
+        wp: { a: -30, s: 12 },
+        lean: -2,
+        twist: 6,
+        legR: [4, 0],
+        legL: [-4, 0],
+      },
+      // giơ cao: tay trái vươn chếch lên trước
+      {
+        armL: { a: 142, s: 10, e: 12 },
+        armR: { a: -16, s: 12, e: 18 },
+        wp: { a: -38, s: 14 },
+        lean: -4,
+        twist: -6,
+        legR: [-6, 0],
+        legL: [8, 4],
+      },
+      // phóng: tay trái đẩy thẳng ra trước, người đổ theo
+      {
+        armL: { a: 90, s: 4, e: 0 },
+        armR: { a: -28, s: 14, e: 22 },
+        wp: { a: -50, s: 16 },
+        lean: 8,
+        twist: -18,
+        back: 4,
+        legR: [-14, 0],
+        legL: [18, 12],
+      },
+      // thu về
+      {
+        armL: { a: 34, s: 8, e: 22 },
+        armR: { a: -8, s: 10, e: 14 },
+        wp: { a: -22, s: 12 },
+        lean: 3,
+        twist: -6,
+        back: 2,
+        legR: [-6, 0],
+        legL: [8, 4],
+      },
+    ][f];
+    Object.assign(p, {
+      armR: K.armR,
+      armL: K.armL,
+      wp: K.wp,
+      lean: K.lean,
+      twist: K.twist,
+      back: K.back ?? 0,
+    });
+    p.legR = { a: K.legR[0], k: K.legR[1] };
+    p.legL = { a: K.legL[0], k: K.legL[1] };
+    p.hair = f === 1 || f === 2 ? 1 : 0;
+  } else if (anim === "cast_channel") {
+    // kết ấn / thủ thế: hai tay chụm trước ngực, kiếm dựng đứng trước người; chân đứng yên
+    const K = [
+      // đưa tay lên
+      { armR: { a: 26, s: 0, e: 58 }, armL: { a: 26, s: 0, e: 58 }, wp: { a: 132, s: -4 } },
+      // kết ấn: hai bàn tay chụm giữa ngực, kiếm dựng đứng
+      { armR: { a: 40, s: -16, e: 86 }, armL: { a: 40, s: -16, e: 86 }, wp: { a: 178, s: -6 } },
+      // vận khí: giữ ấn, ngực nở
+      {
+        armR: { a: 44, s: -16, e: 88 },
+        armL: { a: 44, s: -16, e: 88 },
+        wp: { a: 180, s: -6 },
+        breath: 1,
+      },
+      // xả ấn
+      { armR: { a: 20, s: 2, e: 34 }, armL: { a: 20, s: 2, e: 34 }, wp: { a: 70, s: 4 } },
+    ][f];
+    Object.assign(p, { armR: K.armR, armL: K.armL, wp: K.wp, breath: K.breath ?? 0 });
+    p.lean = f === 1 || f === 2 ? -1 : 0;
+    p.hair = f === 2 ? 1 : 0;
   }
   return p;
+}
+
+/** Tư thế nội suy tuyến tính giữa hai tư thế (`t` = 0 -> `a`, 1 -> `b`): mọi số, kể cả số nằm trong khớp con. */
+export function lerpPose(a, b, t) {
+  const out = {};
+  for (const k of Object.keys(a))
+    out[k] = typeof a[k] === "number" ? a[k] + (b[k] - a[k]) * t : lerpPose(a[k], b[k], t);
+  return out;
 }
 
 /** Chiếu một điểm 3D ra màn hình theo hướng nhìn: trả `{x, y, d}` (`d` lớn = gần người xem). */
@@ -217,10 +484,10 @@ function project(S, dir, p) {
 /**
  * Bộ khớp đã chiếu của một khung. `dir` là `down` / `up` / `right` (khung `left` = gương của `right`, làm ở bước ghép).
  * Bàn chân thấp nhất luôn chạm `S.ground` (khoá đất) nên nhún người khi đi sinh ra tự nhiên từ góc chân.
+ * `P` (tuỳ chọn): tư thế thay cho `pose(anim, f)`, vd tư thế NỘI SUY giữa hai khung (`lerpPose`) để lấy quỹ đạo mũi kiếm.
  */
-export function skeleton(S, gender, dir, anim, f) {
+export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
   const G = S.g[gender];
-  const P = pose(anim, f);
   const hipY = 0;
   // `back`: lùi gốc người ra sau (đòn với xa vẫn nằm trong khung)
   const hipC = { x: 0, y: hipY, z: -P.back * (S.W / 48) };
