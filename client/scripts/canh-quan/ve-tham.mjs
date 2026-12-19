@@ -387,19 +387,29 @@ export const KHAC_THAM = {
     p(9, 12, 1);
     p(10, 13, 2);
   },
-  /** Băng mỏng nứt: mảng thưa nhìn xuyên xuống nền + vết nứt toả hình mạng nhện. */
+  /** Băng mỏng nứt: MẢNG băng liền (vài lỗ thủng thấy nền), mép trên-trái loé trắng, vết nứt SẪM toả từ một điểm lệch tâm + một nhánh phụ. */
   vet_bang_mong_nut(c, R, P) {
-    mang(c, R, P.mau, { lo: 0.5, dom: 0, day: 1.15 });
+    mang(c, R, P.mau, { lo: 0.08, dom: 0.05, day: 1.15 });
+    const nut = c.use(0x7f97b3);
+    const [ox, oy] = [7 + Math.floor(R() * 3), 8 + Math.floor(R() * 2)];
+    const ve = (x0, y0, x1, y1) => {
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+      for (let i = 0; i <= n; i++) {
+        const x = Math.round(x0 + ((x1 - x0) * i) / n);
+        const y = Math.round(y0 + ((y1 - y0) * i) / n);
+        if (c.has(x, y)) pt(c, nut, x, y, i > n * 0.6 ? 1 : 2); // chỉ nứt TRÊN băng, nhạt dần về đầu vết
+      }
+    };
     for (const [dx, dy] of [
       [5, -2],
       [-4, -3],
       [-5, 2],
       [3, 4],
-      [0, -4],
     ])
-      net(c, P.trang, 8, 9, 8 + dx, 9 + dy, 0);
-    net(c, P.trang, 10, 8, 11, 11, 0);
-    net(c, P.trang, 5, 7, 6, 10, 0);
+      ve(ox, oy, ox + dx, oy + dy);
+    ve(ox + 3, oy - 1, ox + 4, oy + 1);
+    pt(c, P.trang, ox - 1, oy - 1, 0); // điểm loé cạnh tâm nứt
+    pt(c, P.trang, ox + 2, oy - 3, 0);
   },
   /** Vỏ hạt khô (vỏ lột của Hạt tộc): một càng, chuỗi đốt đuôi có ngòi, mảnh giáp. */
   vo_hat_kho(c, R, P) {
