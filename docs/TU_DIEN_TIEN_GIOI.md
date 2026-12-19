@@ -226,13 +226,13 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 |---|---|---|---|
 | cảnh giới | Bậc tu luyện; càng cao càng mạnh, càng thọ. | "Đây mới là bước đầu của cảnh giới tu tiên." | Nguồn chỉ liệt tới Hóa Thần; Tiên Giới có đủ 10 bậc tới Độ Kiếp. |
 | tu vi | Công lực tích luỹ được; đầy thanh thì đột phá. | "Tu vi đầy, chỉ còn chờ đột phá." | |
-| thọ nguyên | Số năm được sống; hết thì chết (tọa hóa). | "Hết thọ nguyên, ngồi mà hoá." | Lên cảnh giới cao thì thọ tăng. |
+| thọ nguyên | Số năm được sống; hết thì chết (tọa hóa). | "Hết thọ nguyên, ngồi mà hóa." | Lên cảnh giới cao thì thọ tăng. |
 | bế quan | Đóng cửa ngồi tu một thời gian để tăng tu vi. | "Ở lại động phủ bế quan ba năm." | |
 | lịch luyện | Kinh nghiệm ngoài đời (trận mạc, đường xa); bế quan tiêu dần. | "Ra hành tẩu tích luỹ lịch luyện." | |
 | ngưng trệ | Tu vi bế quan không tiến (còn chừng ba phần mười); ra trận / đi xa thì hồi. | "Ngồi mãi một chỗ sẽ ngưng trệ." | |
 | phúc phận | Lợi lộc từ miếu, trà lâu, thỉnh giáo… có trần mỗi đại cảnh giới. | "Phúc phận mỗi cảnh giới có hạn." | |
 | đột phá | Vượt lên cảnh giới cao hơn khi tu vi đã đầy; có thể thất bại. | "Đột phá Trúc Cơ có thể thất bại." | |
-| bình cảnh | Chỗ tắc trước đại cảnh giới, nuốt bớt tỉ lệ đột phá. | "Bình cảnh Kết Đan khắt khe hơn Trúc Cơ." | |
+| bình cảnh | Chỗ tắc trước đại cảnh giới, nuốt bớt tỉ lệ đột phá. | "Bình cảnh Kim Đan khắt khe hơn Trúc Cơ." | |
 | linh khí | Khí trời đất mà người tu hút vào để tu luyện. | "Hút linh khí vào đan điền." | |
 | linh lực | Sức mạnh trong người tu sĩ, dùng để ra chiêu. | "Chiêu thức tiêu tốn linh lực." | |
 | đan điền | Chỗ dưới rốn, nơi linh lực tụ lại. | "Linh lực tụ ở đan điền." | |
