@@ -99,7 +99,7 @@ export const DIRS = ["down", "left", "right", "up"];
  * Tư thế niệm chiêu dùng cho lớp HIỆU ỨNG (#1829; tên + số khung theo `ANIM_STATES` của `shared/src/avatar-anim.ts`): CHƯA là hàng thân của L0
  * (hàng thân `cast_*` thuộc L4, #2002), nên KHÔNG nằm trong `ANIMS` và không vào `l0/`; bộ sinh chỉ dùng để tính neo mũi kiếm + ảnh xem thử.
  */
-export const FX_ANIMS = { cast_thrust: 4, cast_slam: 4 };
+export const FX_ANIMS = { cast_thrust: 4, cast_slam: 4, cast_sweep: 4 };
 
 const rad = (d) => (d * Math.PI) / 180;
 /** Hướng một đoạn chi: `a` = góc trước-sau (0 = buông thẳng xuống, 90 = chỉ ra trước, 180 = giơ thẳng lên), `s` = dang ra ngoài. */
@@ -308,6 +308,63 @@ export function pose(anim, f) {
         twist: 4,
         back: 3,
         legR: [14, 12],
+        legL: [-8, 0],
+      },
+    ][f];
+    Object.assign(p, {
+      armR: K.armR,
+      armL: K.armL,
+      wp: K.wp,
+      lean: K.lean,
+      twist: K.twist,
+      back: K.back ?? 0,
+    });
+    p.legR = { a: K.legR[0], k: K.legR[1] };
+    p.legL = { a: K.legL[0], k: K.legL[1] };
+    p.hair = f === 1 || f === 2 ? 1 : 0;
+  } else if (anim === "cast_sweep") {
+    const K = [
+      // lấy đà: kiếm đưa ngang ra bên phải người, thân vặn theo
+      {
+        armR: { a: 24, s: 62, e: 20 },
+        wp: { a: 50, s: 78 },
+        armL: { a: 30, s: 12, e: 40 },
+        lean: 2,
+        twist: -26,
+        legR: [-8, 0],
+        legL: [10, 6],
+      },
+      // quét ngang qua trước mặt
+      {
+        armR: { a: 82, s: 6, e: 0 },
+        wp: { a: 88, s: -8 },
+        armL: { a: -16, s: 16, e: 26 },
+        lean: 8,
+        twist: 12,
+        back: 5,
+        legR: [18, 14],
+        legL: [-16, 0],
+      },
+      // quá đà: kiếm sang hẳn bên trái người
+      {
+        armR: { a: 70, s: -44, e: 8 },
+        wp: { a: 62, s: -74 },
+        armL: { a: -26, s: 18, e: 24 },
+        lean: 9,
+        twist: 30,
+        back: 5,
+        legR: [20, 16],
+        legL: [-18, 0],
+      },
+      // thu về
+      {
+        armR: { a: 22, s: 2, e: 18 },
+        wp: { a: 14, s: 4 },
+        armL: { a: -6, s: 9, e: 14 },
+        lean: 4,
+        twist: 8,
+        back: 2,
+        legR: [10, 6],
         legL: [-8, 0],
       },
     ][f];
