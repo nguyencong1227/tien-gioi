@@ -101,9 +101,11 @@ import {
   allocateSoakRoles,
   countRealms,
   planM7Bots,
+  planTravelAssignments,
   seedSoakBot,
   soakNaCount,
   type SoakRole,
+  type TravelAssignment,
 } from "./soak-plan";
 
 // Lọc cảnh báo nội bộ của @colyseus/schema client decoder khi nhiều bot trong cùng tiến trình
@@ -374,9 +376,6 @@ const NA_REST_BELOW_MP = 0.2;
 const NA_RESUME_HP = 0.95;
 const NA_RESUME_MP = 0.9;
 
-/** Bản đồ xuất phát của bot "travel": MỌI bản đồ thường đã đăng ký (`MAPS`), để bản đồ mới (Triều Khư, U Hồn Điện từ #1673) tự vào soak. */
-const SOAK_MAP_IDS: readonly string[] = MAPS.map((d) => d.id);
-
 /**
  * 15 toạ độ an toàn (isPositionSafe = true, không bị chặn bởi cây/đá) nằm sâu trong vùng nguy hiểm cao
  * (danger = 1.0) ở nửa phía bắc Hắc Phong Cốc để rải 15 bot săn trùm bao quát toàn bộ vùng sinh của Xích Mãng.
@@ -400,17 +399,24 @@ const BOSS_HUNTER_SPOTS: readonly { x: number; y: number }[] = [
 ];
 
 /**
- * Bản đồ xuất phát của bot. Mọi vai đều ở Lạc Hà, trừ các bot "travel": phân bổ trải đều qua mọi bản đồ thường
- * (`SOAK_MAP_IDS` = `MAPS`) sát các cổng chuyển cảnh để soak có người qua lại giữa mọi cặp bản đồ (M7.10 #511),
- * và bot săn trùm khi bật `--boss`: xuất phát ở Hắc Phong Cốc nơi có 6 Xích Mãng.
+ * Bản đồ xuất phát của bot. Mọi vai đều ở Lạc Hà, trừ các bot "travel" (phân bổ theo tập cạnh phủ tối thiểu
+ * `planTravelAssignments` để chỉ với `countTravel` bot vẫn phủ đủ mọi bản đồ `MAPS`, #2302),
+ * bot Nguyên Anh (`--m7`, ở Hàn Vân Lĩnh), và bot săn trùm (`--boss`, ở Hắc Phong Cốc).
  */
-function startMapOf(role: BotRole, index: number, isBossHunter = false): GameMap {
+function startMapOf(
+  role: BotRole,
+  index: number,
+  isBossHunter = false,
+  travelAssignments?: ReadonlyMap<number, TravelAssignment>,
+): GameMap {
   if (isBossHunter) return getMap("hac_phong") ?? getMap(DEFAULT_MAP_ID)!;
   // Bot Nguyên Anh (chỉ có khi bật --m7) săn ở Hàn Vân Lĩnh: khớp `mapId` của kế hoạch (soak-plan.ts)
   if (role === "na") return getMap(HAN_VAN_ID) ?? getMap(DEFAULT_MAP_ID)!;
   if (role !== "travel") return getMap(DEFAULT_MAP_ID)!;
-  const targetId = SOAK_MAP_IDS[index % SOAK_MAP_IDS.length];
-  return getMap(targetId) ?? getMap(DEFAULT_MAP_ID)!;
+  const assigned = travelAssignments?.get(index);
+  if (assigned) return getMap(assigned.mapId) ?? getMap(DEFAULT_MAP_ID)!;
+  const fallbackId = MAPS[index % MAPS.length]?.id ?? DEFAULT_MAP_ID;
+  return getMap(fallbackId) ?? getMap(DEFAULT_MAP_ID)!;
 }
 
 interface BotState extends SkillCaster {
@@ -601,6 +607,7 @@ export async function main(): Promise<number> {
   );
 
   // 2. Gieo sẵn file lưu nhân vật vào tempDir
+  const travelAssignments = planTravelAssignments(botRoles, args.bots);
   let initialTotalCoin = 0;
   const initialPositions = new Map<number, { x: number; y: number }>();
   for (let i = 1; i <= args.bots; i++) {
@@ -611,7 +618,7 @@ export async function main(): Promise<number> {
     const initialCoin = role === "sect" && (i - 1) % 3 === 0 ? 5000 : 100;
     initialTotalCoin += initialCoin;
 
-    const startMap = startMapOf(role, i, isBossHunter);
+    const startMap = startMapOf(role, i, isBossHunter, travelAssignments);
     let cx = startMap.townPx.x;
     let cy = startMap.townPx.y;
 
@@ -641,10 +648,11 @@ export async function main(): Promise<number> {
       cx = getMap(DEFAULT_MAP_ID)!.townPx.x + Math.cos(angle) * r;
       cy = getMap(DEFAULT_MAP_ID)!.townPx.y + Math.sin(angle) * r;
     } else if (role === "travel") {
-      // Sát cổng chuyển cảnh của bản đồ xuất phát (chọn xen kẽ các cổng nếu bản đồ có nhiều cổng; M7.10 #511)
-      const startMap = startMapOf(role, i);
-      const portalIdx = Math.floor(i / SOAK_MAP_IDS.length) % startMap.portals.length;
-      const portal = startMap.portals[portalIdx] ?? startMap.portals.at(-1);
+      // Sát đúng cổng chuyển cảnh được giao bởi `planTravelAssignments` để mỗi bot qua lại một cặp bản đồ và cả nhóm phủ đủ mọi `MAPS` (#2302)
+      const assign = travelAssignments.get(i);
+      const portal =
+        (assign ? startMap.portals.find((p) => p.id === assign.portalId) : undefined) ??
+        startMap.portals[0];
       cx = portal ? portal.spawn.x : getMap(DEFAULT_MAP_ID)!.townPx.x;
       cy = portal ? portal.spawn.y : getMap(DEFAULT_MAP_ID)!.townPx.y;
     } else if (role === "dungeon") {
@@ -1131,7 +1139,7 @@ export async function main(): Promise<number> {
     const name = `Bot ${String(i).padStart(3, "0")}`;
     const secret = `bot_secret_tien_gioi_${String(i).padStart(3, "0")}_soak`;
     const client = new Client(wsUrl);
-    const startMap = startMapOf(role, i, isBossHunter);
+    const startMap = startMapOf(role, i, isBossHunter, travelAssignments);
     const room = await client.joinOrCreate(roomNameOf(startMap.def.id), {
       name,
       secret,
