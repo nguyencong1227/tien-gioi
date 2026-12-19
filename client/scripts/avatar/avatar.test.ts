@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
+import { AVATAR_ANIMS } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { composeFrame, frameLayers, LOOKS, OUTFITS, rampOf } from "./compose.mjs";
 import { anchorsOf, DRAWN_DIRS, MA, writeLayers, writeTuLam } from "./gen-avatar.mjs";
@@ -21,8 +22,20 @@ import {
   writeFx,
   writeFxShots,
 } from "./fx-slash.mjs";
+import {
+  composeThrust,
+  TH_ANIM,
+  TH_DAM,
+  TH_DAY,
+  TH_KHUNG,
+  thrustBlade,
+  thrustFx,
+  thrustInfo,
+  writeThrust,
+  writeThrustShots,
+} from "./fx-thrust.mjs";
 import { outfitLayer } from "./layers.mjs";
-import { ANIMS, lerpPose, pose, SIZES, skeleton } from "./rig.mjs";
+import { ANIMS, FX_ANIMS, lerpPose, pose, SIZES, skeleton } from "./rig.mjs";
 import { decodePNG } from "./surface.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -473,7 +486,12 @@ describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
       writeFxShots(path.join(tmp, "anh"));
       for (const S of SZ) {
         const dir = repo(`docs/art/ngoai-hinh/fx/${S.id}`);
-        expect(fs.readdirSync(dir).sort()).toEqual(["slash.json", "slash.png"]);
+        expect(fs.readdirSync(dir).sort()).toEqual([
+          "cast_thrust.json",
+          "cast_thrust.png",
+          "slash.json",
+          "slash.png",
+        ]);
         for (const f of ["slash.json", "slash.png"])
           expect(
             fs
@@ -537,6 +555,153 @@ describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
               }
           }
         });
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+// #1829 làm rộng (A giao 19/12): vệt ĐÂM của tư thế `cast_thrust`, cùng dạng tệp với vệt chém; tư thế chỉ dùng trong bộ sinh, L0 không đổi.
+describe("vệt đâm bám mũi kiếm (lớp hiệu ứng, #1829)", () => {
+  const SAC = [0xffffff, 0xe6e8ee, 0xb8bcc8];
+  const n = FX_ANIMS.cast_thrust;
+  const reachOf = (S: { blade: number }) => 3.2 + S.blade;
+
+  it("tên + số khung khớp hợp đồng `shared/` (cast_thrust, 4 khung) và KHÔNG vào bảng hoạt ảnh của L0", () => {
+    expect(TH_ANIM).toBe("cast_thrust");
+    expect(AVATAR_ANIMS.find((a) => a.state === TH_ANIM)?.frames).toBe(n);
+    expect(n).toBe(4);
+    expect(ANIMS).toEqual({ idle: 4, walk: 6, slash: 5 });
+    expect(TH_KHUNG).toEqual([1, 2, 3]);
+  });
+
+  it("khung đâm: kiếm chĩa đúng hướng nhìn (phải 0, xuống 2, lên 6) và tay với xa hơn khung lấy đà", () => {
+    for (const S of SZ) {
+      expect(skeleton(S, "nam", "right", TH_ANIM, TH_DAM).weapon.ang).toBe(0);
+      expect(skeleton(S, "nam", "down", TH_ANIM, TH_DAM).weapon.ang).toBe(2);
+      expect(skeleton(S, "nam", "up", TH_ANIM, TH_DAM).weapon.ang).toBe(6);
+      // tầm với đo so với HÔNG (thân lùi ra sau ở khung đâm để vệt nằm trong khung)
+      const voi = (f: number) => {
+        const J = skeleton(S, "nam", "right", TH_ANIM, f);
+        return J.armR.hand.x - J.hipC.x;
+      };
+      expect(voi(TH_DAM)).toBeGreaterThan(voi(0) + 8);
+      // hai giới chung neo
+      expect(skeleton(S, "nu", "right", TH_ANIM, TH_DAM).weapon).toEqual(
+        skeleton(S, "nam", "right", TH_ANIM, TH_DAM).weapon,
+      );
+    }
+  });
+
+  it("vệt: khung 0 rỗng, khung 1-3 có; nằm trên trục kiếm của khung đâm, mũi khí vượt mũi kiếm, chừa lõi lưỡi kiếm, không bị cắt, không chạm mép", () => {
+    for (const S of SZ)
+      for (const d of DRAWN_DIRS) {
+        const B = thrustBlade(S, d, TH_DAM);
+        const R = reachOf(S);
+        const ux = Math.cos(B.th);
+        const uy = Math.sin(B.th);
+        let truoc = Infinity;
+        for (let f = 0; f < n; f++) {
+          const fx = thrustFx(S, d, f);
+          expect([fx.w, fx.h]).toEqual([S.W + 2 * fxLe(S), S.H + 2 * fxLeY(S)]);
+          let dem = 0;
+          let sMax = -Infinity;
+          let sMin = Infinity;
+          for (let y = 0; y < fx.h; y++)
+            for (let x = 0; x < fx.w; x++) {
+              if (fx.tone[y * fx.w + x] < 0) continue;
+              dem++;
+              const dx = x - fx.le - B.mui[0];
+              const dy = y - fx.ly - B.mui[1];
+              const s = (dx * ux + dy * uy) / R;
+              const lech = Math.abs(-dx * uy + dy * ux);
+              expect(lech, `${S.id} ${d} ${f} lệch trục`).toBeLessThanOrEqual(
+                Math.max(2, TH_DAY * R) + 0.3,
+              );
+              // dọc lưỡi kiếm (sau mũi) phải chừa lõi: lưỡi kiếm đã vẽ vẫn thấy
+              if (s < -0.05) expect(lech, `${S.id} ${d} ${f} lõi`).toBeGreaterThanOrEqual(1.2);
+              sMax = Math.max(sMax, s);
+              sMin = Math.min(sMin, s);
+              expect(x > 0 && y > 0 && x < fx.w - 1 && y < fx.h - 1, `${S.id} ${d} ${f} mép`).toBe(
+                true,
+              );
+            }
+          expect(dem > 0, `${S.id} ${d} ${f}`).toBe(TH_KHUNG.includes(f));
+          expect(fx.cat).toBe(0);
+          if (!dem) continue;
+          expect(sMax, `${S.id} ${d} ${f} mũi khí`).toBeGreaterThan(0.5);
+          // vệt tan dần: mỗi khung ít điểm hơn khung trước, đuôi rời dần khỏi tay
+          expect(dem).toBeLessThan(truoc);
+          truoc = dem;
+          if (f === TH_DAM) expect(sMin).toBeLessThan(-0.8);
+          if (f === 3) expect(sMin).toBeGreaterThan(0);
+        }
+      }
+  });
+
+  it("tờ vệt chỉ dùng ba sắc dải trắng (không bán trong suốt); ảnh ghép: vệt đè lên thân, hướng trái = gương hướng phải", () => {
+    for (const S of SZ) {
+      const png = decodePNG(fs.readFileSync(repo(`docs/art/ngoai-hinh/fx/${S.id}/${TH_ANIM}.png`)));
+      const fw = S.W + 2 * fxLe(S);
+      const fh = S.H + 2 * fxLeY(S);
+      expect([png.w, png.h]).toEqual([n * fw, DRAWN_DIRS.length * fh]);
+      for (let y = 0; y < png.h; y++)
+        for (let x = 0; x < png.w; x++) {
+          const a = png.alpha(x, y);
+          expect(a === 0 || a === 255).toBe(true);
+          if (a) expect(SAC).toContain(png.rgb(x, y));
+        }
+      const dye = rampOf(0x9fdcff);
+      const co = decodePNG(composeThrust(S, LOOKS.nam, "right", TH_DAM, dye).toPNG());
+      const fx = thrustFx(S, "right", TH_DAM);
+      for (let y = 0; y < fh; y++)
+        for (let x = 0; x < fw; x++) {
+          const t = fx.tone[y * fw + x];
+          if (t >= 0) expect(co.rgb(x, y)).toBe(dye[t]);
+        }
+      const trai = decodePNG(composeThrust(S, LOOKS.nam, "left", TH_DAM, dye).toPNG());
+      for (let y = 0; y < fh; y++)
+        for (let x = 0; x < fw; x++) {
+          expect(trai.alpha(x, y)).toBe(co.alpha(fw - 1 - x, y));
+          if (trai.alpha(x, y)) expect(trai.rgb(x, y)).toBe(co.rgb(fw - 1 - x, y));
+        }
+    }
+  });
+
+  it("bảng đi kèm cùng dạng `slash.json`; tệp + ảnh xem thử trong repo khớp bản sinh", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-thrust-"));
+    try {
+      writeThrust(path.join(tmp, "fx"));
+      writeThrustShots(path.join(tmp, "anh"));
+      for (const S of SZ) {
+        const info = JSON.parse(JSON.stringify(thrustInfo(S)));
+        const slash = JSON.parse(JSON.stringify(fxInfo(S)));
+        expect(Object.keys(info)).toEqual(
+          Object.keys(slash).map((k) => (k === "slash" ? TH_ANIM : k)),
+        );
+        expect([info.anim, info.so_khung, info.huong_ve]).toEqual([TH_ANIM, n, DRAWN_DIRS]);
+        expect([info.khung, info.le, info.sac, info.khung_than]).toEqual([
+          slash.khung,
+          slash.le,
+          slash.sac,
+          slash.khung_than,
+        ]);
+        expect(info.cung).toEqual({ down: "mui_kiem", right: "mui_kiem", up: "mui_kiem" });
+        expect(Object.keys(info[TH_ANIM])).toEqual(DRAWN_DIRS);
+        for (const d of DRAWN_DIRS)
+          expect(info[TH_ANIM][d].map((k: any) => k.co_vet)).toEqual([false, true, true, true]);
+        expect(
+          JSON.parse(
+            fs.readFileSync(repo(`docs/art/ngoai-hinh/fx/${S.id}/${TH_ANIM}.json`), "utf-8"),
+          ),
+        ).toEqual(info);
+        for (const [a, b] of [
+          [`fx/${S.id}/${TH_ANIM}.png`, `docs/art/ngoai-hinh/fx/${S.id}/${TH_ANIM}.png`],
+          [`fx/${S.id}/${TH_ANIM}.json`, `docs/art/ngoai-hinh/fx/${S.id}/${TH_ANIM}.json`],
+          [`anh/FX-dam-neo-${S.id}.png`, `docs/screenshots/tu-lam/FX-dam-neo-${S.id}.png`],
+        ])
+          expect(fs.readFileSync(path.join(tmp, a)).equals(fs.readFileSync(repo(b))), a).toBe(true);
       }
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
