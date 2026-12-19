@@ -84,6 +84,19 @@ export function sanitizeScenery(
       if (!isInt(f.ay, 0, f.h)) return bad(`khung ${name}: ay ngoài khung`);
       fr.ay = f.ay;
     }
+    if (f.cells !== undefined) {
+      // cảnh chặn nhiều ô (lát 3b-3): mỗi phần tử `hàng * 22 + cột` của ảnh đã nối, dài đúng (w / 16) x (h / 16), khung chia hết 16
+      const n = (f.w / 16) * (f.h / 16);
+      if (
+        f.w % 16 !== 0 ||
+        f.h % 16 !== 0 ||
+        !Array.isArray(f.cells) ||
+        f.cells.length !== n ||
+        !f.cells.every((c) => isInt(c, 0, 65535))
+      )
+        return bad(`khung ${name}: cells phải là ${n} số nguyên 0..65535 (khung chia hết 16)`);
+      fr.cells = [...(f.cells as number[])];
+    }
     frames.set(name, fr);
   }
 

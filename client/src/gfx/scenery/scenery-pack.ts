@@ -83,6 +83,8 @@ export function sceneryFromPackJson(
       };
       if (f.ax !== undefined) fr.ax = f.ax as number;
       if (f.ay !== undefined) fr.ay = f.ay as number;
+      // bộ chuyển đổi MỎNG (không kiểm sâu: tệp đã kiểm ở test): chỉ chép mảng; `planRocks` tự kiểm lại độ dài / kiểu trước khi dùng
+      if (Array.isArray(f.cells)) fr.cells = [...(f.cells as number[])];
       frames.set(name, fr);
     }
 

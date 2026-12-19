@@ -237,6 +237,7 @@ import {
   type SectPresenceMsg,
   type SectInvitedMsg,
   T,
+  BLOCKING,
 } from "@tien-gioi/shared";
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
@@ -773,8 +774,10 @@ export class WorldScene extends Phaser.Scene {
     rockCells?: number;
     rockCovered?: number;
     rocks?: number;
-    /** Trong `rocks`: số đá 1x1 vẽ bằng Ô của lớp `decor` (lát 3b, không thêm draw call); phần còn lại (`rocks - rockTiles`) là sprite `Image`. */
+    /** Trong `rocks`: số VẬT đá vẽ bằng Ô của lớp `decor` (đá 1x1 lát 3b, đá tảng nhiều ô lát 3b-3; không thêm draw call); phần còn lại (`rocks - rockTiles`) là sprite `Image`. */
     rockTiles?: number;
+    /** Số Ô của lớp `decor` mà các vật đá vẽ bằng ô chiếm (đá 1x1 một ô, đá tảng 2x2 bốn ô). */
+    rockTileCells?: number;
     rockState?: "none" | "done" | "kept";
     /** Số sprite cây VÀ cảnh vẽ bằng khung THẬT của tờ cảnh quan (L4); phần còn lại là hình tạm. 0 khi gói chưa có tờ. */
     realFrames?: number;
@@ -1614,6 +1617,7 @@ export class WorldScene extends Phaser.Scene {
     st.rockCovered = rockCovered;
     st.rocks = 0;
     st.rockTiles = 0;
+    st.rockTileCells = 0;
     st.thamTiles = 0;
     st.thamPending = 0;
     st.thamOccupied = 0;
@@ -1626,9 +1630,11 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     const fresh: Phaser.GameObjects.Image[] = [];
-    // Đá 1x1 có khung trên lưới tileset vẽ bằng Ô của lớp `decor` (cùng một lô với nền, không vỡ lô như sprite xen theo `y`); đá tảng và khung ngoài lưới vẫn là `Image`
+    // Đá 1x1 có khung trên lưới tileset, và đá nhiều ô (đá tảng 2x2) có `cells` mà MỌI ô che là ô chặn, vẽ bằng Ô của lớp `decor` (cùng một lô với nền, không vỡ lô như sprite xen theo `y`); khung ngoài lưới / thiếu `cells` / ô che không chặn vẫn là `Image`
     const grid = this.tileGrid(key);
-    const plan = planRocks(rocksOk ? rocks : [], frames, grid);
+    const plan = planRocks(rocksOk ? rocks : [], frames, grid, (x, y) =>
+      BLOCKING.has(this.map.tiles[y * this.map.def.w + x] as T),
+    );
     // Thảm 16x16 (lát 3b-2) cũng là Ô của lớp `decor`, CHỈ ở ô nguồn TRỐNG của `visual.json` (không đè cỏ cao / đá / thân cây): sát đất nên không vi phạm quy tắc "Ô hay Image"
     const vm = this.visualMap!;
     const tham = planFloorTiles(
@@ -1640,8 +1646,9 @@ export class WorldScene extends Phaser.Scene {
     try {
       const made = this.createSceneryTrees(set, looks, frames, key, fresh, plan.images);
       st.realFrames = made.real;
-      st.rocks = made.rocks + plan.tiles.length;
-      st.rockTiles = plan.tiles.length;
+      st.rocks = made.rocks + plan.tiledRocks;
+      st.rockTiles = plan.tiledRocks;
+      st.rockTileCells = plan.tiles.length;
     } catch (e) {
       // dựng sprite ném lỗi giữa chừng: huỷ phần đã tạo, giữ cây mặc định (chưa ẩn cây nào)
       for (const im of fresh) im.destroy();
@@ -1649,6 +1656,7 @@ export class WorldScene extends Phaser.Scene {
       st.rockState = rocks.length === 0 ? "none" : "kept";
       st.rocks = 0;
       st.rockTiles = 0;
+      st.rockTileCells = 0;
       st.thamTiles = 0;
       st.thamPending = 0;
       st.thamOccupied = 0;
