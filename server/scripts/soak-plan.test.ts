@@ -516,6 +516,11 @@ describe("bossHunterSeedConfig & needsBfsPath: sửa phía bot săn trùm --boss
     );
     expect(soakSrc).toContain("pathToPortal(b.map, b.predX, b.predY, safe)");
     expect(soakSrc).toContain("missingTravelMaps(mapVisits, args.durationSec)");
+    // Chụp bossHunterStatus PHẢI đứng TRƯỚC khi ngắt kết nối bot (`b.room.leave(true)`), tránh báo sai 15/15 đã chết (#2313)
+    const snapPos = soakSrc.indexOf("summarizeBossHunterStatus(collectBossHunterInputs())");
+    const leavePos = soakSrc.indexOf("b.room.leave(true)");
+    expect(snapPos).toBeGreaterThan(0);
+    expect(leavePos).toBeGreaterThan(snapPos);
     expect(soakSrc).not.toMatch(/baseTier:\s*isBossHunter\s*\?\s*5\b/);
     expect(soakSrc).not.toMatch(/realm:\s*3,\s*tier:\s*5\b/);
   });

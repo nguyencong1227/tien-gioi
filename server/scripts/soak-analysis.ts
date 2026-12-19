@@ -334,11 +334,41 @@ export interface BossSoakContext {
   bossHuntersTimeline?: BossHunterMinuteStatus[];
 }
 
+/**
+ * Tóm tắt trạng thái nhóm bot săn trùm từ ảnh chụp TRƯỚC khi ngắt kết nối bot (#2308, #2313):
+ * tránh lỗi cũ gọi `collectBossHunterInputs()` SAU `b.room.leave(true)` khiến `isConnected = false` hết và `huntersAlive = 0`.
+ */
+export function summarizeBossHunterStatus(
+  inputs: readonly BossHunterSnapshotInput[],
+): NonNullable<BossSoakContext["bossHunterStatus"]> {
+  const snap = computeBossHunterMinuteStatus(0, inputs);
+  return {
+    totalHunters: snap.totalHunters,
+    huntersInMap: snap.inHacPhong,
+    huntersAlive: inputs.filter((h) => h.isConnected && (h.realm ?? 0) >= 1).length,
+    bossesVisible: snap.bossesVisible,
+  };
+}
+
 /** Thời lượng đo tối thiểu (giây) để bắt buộc kiểm phân bố chiêu trùm theo phút (#2308). */
 export const BOSS_SPREAD_MIN_DURATION_SEC = 240;
 
-/** Số phút khác nhau tối thiểu mà mỗi chiêu trùm bắt buộc phải nổ khi phiên >= 240 s (#2308). */
-export const BOSS_SPREAD_MIN_DISTINCT_MINUTES = 3;
+/** Mốc thời lượng (giây) nâng ngưỡng phân bố phút từ 2 lên 3 phút khác nhau (480 s = 8 phút, #2308, #2313). */
+export const BOSS_SPREAD_LONG_DURATION_SEC = 480;
+
+/** Ngưỡng phút khác nhau cho phiên trung bình (240–479 s): đủ bắt lỗi chỉ nổ ở phút 00 (1 phút) mà không đỏ oan phiên 4 phút khoẻ khi trùm bị hạ rồi hồi sinh. */
+export const BOSS_SPREAD_MIN_MINUTES_SHORT = 2;
+
+/** Ngưỡng phút khác nhau cho phiên dài (>= 480 s, gồm soak chuẩn 10 phút). */
+export const BOSS_SPREAD_MIN_MINUTES_LONG = 3;
+
+/** Số phút khác nhau tối thiểu theo thời lượng đo: `< 240 s -> 0`, `240–479 s -> 2`, `>= 480 s -> 3`. */
+export function minBossDistinctMinutes(durationSec: number): number {
+  if (durationSec < BOSS_SPREAD_MIN_DURATION_SEC) return 0;
+  return durationSec >= BOSS_SPREAD_LONG_DURATION_SEC
+    ? BOSS_SPREAD_MIN_MINUTES_LONG
+    : BOSS_SPREAD_MIN_MINUTES_SHORT;
+}
 
 export interface BossAbilitySpreadIssue {
   ability: string;
@@ -346,16 +376,16 @@ export interface BossAbilitySpreadIssue {
 }
 
 /**
- * Kiểm phân bố theo phút của các chiêu trùm bắt buộc (#2308):
- * khi thời lượng đo `durationSec >= BOSS_SPREAD_MIN_DURATION_SEC` (240 s), mỗi chiêu trong `required`
- * phải nổ ở ít nhất `BOSS_SPREAD_MIN_DISTINCT_MINUTES` (3) phút khác nhau.
- * Bắt lỗi kiểu "nổ hết 4/4 chiêu ở phút 00 rồi kẹt cây suốt các phút còn lại".
+ * Kiểm phân bố theo phút của các chiêu trùm bắt buộc (#2308, #2313):
+ * bậc theo thời lượng đo (`minBossDistinctMinutes`): `< 240 s` chưa kiểm; `240–479 s` cần `>= 2` phút khác nhau;
+ * `>= 480 s` cần `>= 3` phút khác nhau. Bắt lỗi kiểu "nổ hết 4/4 chiêu ở phút 00 rồi kẹt cây suốt phần còn lại".
  */
 export function checkBossAbilityMinuteSpread(
   timeline: readonly BossCastEvent[],
   required: readonly string[],
   durationSec: number,
 ): {
+  minRequiredMinutes: number;
   byAbility: Record<string, number[]>;
   underSpread: BossAbilitySpreadIssue[];
 } {
@@ -373,17 +403,18 @@ export function checkBossAbilityMinuteSpread(
   for (const [id, s] of sets) {
     byAbility[id] = [...s].sort((a, b) => a - b);
   }
-  if (durationSec < BOSS_SPREAD_MIN_DURATION_SEC) {
-    return { byAbility, underSpread: [] };
+  const minRequiredMinutes = minBossDistinctMinutes(durationSec);
+  if (minRequiredMinutes <= 0) {
+    return { minRequiredMinutes, byAbility, underSpread: [] };
   }
   const underSpread: BossAbilitySpreadIssue[] = [];
   for (const id of required) {
     const mins = byAbility[id] ?? [];
-    if (mins.length < BOSS_SPREAD_MIN_DISTINCT_MINUTES) {
+    if (mins.length < minRequiredMinutes) {
       underSpread.push({ ability: id, distinctMinutes: mins });
     }
   }
-  return { byAbility, underSpread };
+  return { minRequiredMinutes, byAbility, underSpread };
 }
 
 /** Kết quả phần bộ chiêu trùm trong báo cáo (chỉ có khi soak chạy với `--boss`) */
@@ -392,9 +423,11 @@ export interface BossSoakResult {
   totalAbilityCasts: number;
   requiredAbilities: string[];
   missingRequired: string[];
+  /** Ngưỡng số phút khác nhau đã áp dụng theo thời lượng đo (0 / 2 / 3; #2313). */
+  minDistinctMinutes?: number;
   /** Số phút khác nhau ghi nhận theo từng chiêu (có khi truyền `bossTimeline`, #2308). */
   minutesByAbility?: Record<string, number[]>;
-  /** Các chiêu bắt buộc chưa đạt >= 3 phút khác nhau ở phiên >= 240 s (#2308). */
+  /** Các chiêu bắt buộc chưa đạt ngưỡng phân bố phút theo thời lượng đo (#2308, #2313). */
   underSpread?: BossAbilitySpreadIssue[];
   /** Gợi ý nguyên nhân khi thiếu chiêu (#1301) */
   diagnosis?: string;
@@ -727,6 +760,7 @@ export function analyzeSoak(
         required,
         totalDurationSec,
       );
+      boss.minDistinctMinutes = spread.minRequiredMinutes;
       boss.minutesByAbility = spread.byAbility;
       boss.underSpread = spread.underSpread;
       const spreadFail = spread.underSpread.filter((u) => !missingRequired.includes(u.ability));
@@ -742,7 +776,7 @@ export function analyzeSoak(
           )
           .join(", ");
         reasons.push(
-          `Chế độ --boss: phân bố chiêu theo phút không đạt (< ${BOSS_SPREAD_MIN_DISTINCT_MINUTES} phút khác nhau ở phiên >= ${BOSS_SPREAD_MIN_DURATION_SEC} s): ${detail}${diag ? ` (${diag})` : ""}`,
+          `Chế độ --boss: phân bố chiêu theo phút không đạt (< ${spread.minRequiredMinutes} phút khác nhau ở phiên ${Math.round(totalDurationSec)} s): ${detail}${diag ? ` (${diag})` : ""}`,
         );
       }
     }
@@ -909,9 +943,8 @@ export function formatSoakTable(res: SoakAnalysisResult): string {
       const warnDetail = b.underSpread
         .map((u) => `${u.ability} (${u.distinctMinutes.length} phút)`)
         .join(", ");
-      lines.push(
-        `  - ⚠ Phân bố phút chưa đạt (< ${BOSS_SPREAD_MIN_DISTINCT_MINUTES} phút): ${warnDetail}`,
-      );
+      const reqMins = b.minDistinctMinutes ?? BOSS_SPREAD_MIN_MINUTES_LONG;
+      lines.push(`  - ⚠ Phân bố phút chưa đạt (< ${reqMins} phút): ${warnDetail}`);
     }
     if (b.timeline && b.timeline.length > 0) {
       lines.push("  - Dòng thời gian chiêu trùm theo phút:");
