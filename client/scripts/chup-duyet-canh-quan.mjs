@@ -4,7 +4,7 @@
 //   node client/scripts/chup-duyet-canh-quan.mjs --out /tmp/anh-duyet [--maps lac_ha,hac_phong] [--url <client đang chạy>] [--on-flag 1|auto]
 //   python3 client/scripts/ghep-duyet-canh-quan.py /tmp/anh-duyet docs/screenshots/canh-quan-duyet     (ghép nhãn + nén webp)
 //
-// Mỗi bản đồ x (360x640, 1366x768): Chrome thật, bậc Vừa, DPR 1, HUD ẩn, nhân vật ngoài khung, CÙNG vị trí camera ở hai nửa = cửa sổ nhiều ô cây + đá (T.Tree / T.Rock) nhất; nửa BẬT chờ cảnh quan
+// Mỗi bản đồ x (360x640, 1366x768): Chrome thật, bậc Vừa, DPR 1, HUD ẩn, nhân vật ngoài khung, CÙNG vị trí camera ở hai nửa = cửa sổ nhiều ô cây nhất (T.Tree trọng số 1, T.Rock 0,3: ưu tiên RỪNG, không chọn bãi đá thuần, A 19/12); nửa BẬT chờ cảnh quan
 // XONG (`state done` + hết cây chờ huỷ + hết thảm chờ ghi). Mặc định chụp mọi bản đồ có `scenery.json` THẬT trong `client/public/packs`. Ghi `<id>-<WxH>-tat.png` / `-bat.png`.
 import fs from "node:fs";
 import path from "node:path";
@@ -128,8 +128,8 @@ try {
           center =
             await ev(`(() => { const sc = window.__scene, m = sc.map, w = m.def.w, h = m.def.h, T = 32;
             const WW = Math.ceil(${W} / T), WH = Math.ceil(${H} / T);
-            const pref = new Uint32Array((w + 1) * (h + 1));
-            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const t = m.tiles[y * w + x]; pref[(y + 1) * (w + 1) + x + 1] = pref[y * (w + 1) + x + 1] + pref[(y + 1) * (w + 1) + x] - pref[y * (w + 1) + x] + (t === 4 || t === 5 ? 1 : 0); }
+            const pref = new Float64Array((w + 1) * (h + 1));
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const t = m.tiles[y * w + x]; pref[(y + 1) * (w + 1) + x + 1] = pref[y * (w + 1) + x + 1] + pref[(y + 1) * (w + 1) + x] - pref[y * (w + 1) + x] + (t === 4 ? 1 : t === 5 ? 0.3 : 0); }
             let best = { n: -1, x: 0, y: 0 };
             for (let y0 = 0; y0 + WH <= h; y0 += 2) for (let x0 = 0; x0 + WW <= w; x0 += 2) { const n = pref[(y0 + WH) * (w + 1) + x0 + WW] - pref[y0 * (w + 1) + x0 + WW] - pref[(y0 + WH) * (w + 1) + x0] + pref[y0 * (w + 1) + x0]; if (n > best.n) best = { n, x: x0, y: y0 }; }
             return { cx: (best.x + WW / 2) * T, cy: (best.y + WH / 2) * T }; })()`);
