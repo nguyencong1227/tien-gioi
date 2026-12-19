@@ -1201,7 +1201,9 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
       let n = 0;
       for (let y = 6; y <= 18; y++)
         for (let x = 8; x <= 17; x++) {
-          expect(hexAt(p, x, y), `${x},${y}`).toBe(hexAt(c, x, y));
+          // Băng Cơ Ngọc Cốt: dấu của hình đang dùng đọc ra chữ W / Y nên ô dấu (cột 8..15, hàng 10..16) được khắc lại (ca riêng bên dưới); phần còn lại của bìa vẫn giữ
+          if (!(id === "kinh_bang_co_ngoc_cot" && x <= 15 && y >= 10 && y <= 16))
+            expect(hexAt(p, x, y), `${x},${y}`).toBe(hexAt(c, x, y));
           n++;
         }
       expect(n).toBe(130);
@@ -1211,6 +1213,26 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
       expect(set.size).toBeGreaterThanOrEqual(2);
     },
   );
+  it("Băng Cơ Ngọc Cốt (VP-240): dấu đọc ra chữ W / Y của hình đang dùng được thay bằng viên ngọc cắt giác ĐỐI XỨNG trái-phải và trên-dưới (49 ô, 21 nét), khác dấu cũ", () => {
+    const p = moi("kinh_bang_co_ngoc_cot");
+    const c = cu("kinh_bang_co_ngoc_cot");
+    const NET = 0xe2f4ff;
+    let net = 0;
+    let khac = 0;
+    for (let r = 0; r < 7; r++)
+      for (let k = 0; k < 7; k++) {
+        const v = hexAt(p, 9 + k, 10 + r);
+        expect([NET, 0x8ec8e6], `${9 + k},${10 + r}`).toContain(v);
+        expect(v, `gương ngang ${k},${r}`).toBe(hexAt(p, 15 - k, 10 + r));
+        expect(v, `gương dọc ${k},${r}`).toBe(hexAt(p, 9 + k, 16 - r));
+        if (v === NET) net++;
+        if (v !== hexAt(c, 9 + k, 10 + r)) khac++;
+      }
+    expect(net).toBe(21);
+    expect(khac).toBeGreaterThanOrEqual(10);
+    // cột 8 (sát đường chỉ) của ô dấu là bìa trơn: nét cũ ở đó đã xoá
+    for (let y = 10; y <= 16; y++) expect(hexAt(p, 8, y)).toBe(0x8ec8e6);
+  });
   it.each(KINH_QUYEN)(
     "%s: gáy khâu chỉ (đường chỉ dọc kín cột 7 hàng 5..19, đúng BỐN mũi chỉ ở cột 6, mép gáy cột 5 không có chỉ), ruột giấy ló kín đáy bìa (hàng 20)",
     (id) => {

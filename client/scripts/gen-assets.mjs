@@ -6962,6 +6962,18 @@ function sachTuLam(id) {
   // mũi chỉ chỉ nhú 1 px về phía gáy, KHÔNG chạm mép ngoài (vắt ra tận mép thì đọc ra gáy lò xo của sổ tay)
   for (const y of [6, 10, 14, 18]) s.set(6, y, chi);
   for (let x = 8; x <= 18; x++) s.set(x, 20, x % 3 ? 0xd8ceb0 : 0xa89c7c);
+  if (id === "kinh_bang_co_ngoc_cot") {
+    // Băng Cơ Ngọc Cốt: dấu của hình đang dùng (hai nhánh chạy xuống rồi nhập thân) ở 24 px đọc ra CHỮ W / Y (B soi ở #2299). Bản tự làm xoá dấu đó
+    // (cột 8..15, hàng 10..16), khắc một VIÊN NGỌC cắt giác đối xứng: hình thoi, vạch ngang giữa, ba đường giác; không chữ.
+    const bia = 0x8ec8e6;
+    const net = 0xe2f4ff;
+    s.rect(8, 10, 8, 7, bia);
+    ["...X...", "..XXX..", ".X.X.X.", "XXXXXXX", ".X.X.X.", "..XXX..", "...X..."].forEach(
+      (row, r) => {
+        for (let c = 0; c < 7; c++) if (row[c] === "X") s.set(9 + c, 10 + r, net);
+      },
+    );
+  }
   return s;
 }
 
