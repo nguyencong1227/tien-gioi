@@ -253,6 +253,29 @@ describe("gói CÓ khung thật của tờ cảnh quan (L4): bộ chuyển đổ
   });
 });
 
+describe("`cells` của khung cảnh chặn nhiều ô (lát 3b-3) đi từ gói vào catalog", () => {
+  it("bộ chuyển đổi mỏng chép mảng `cells` (bản sao, không giữ tham chiếu); khung không có `cells` hoặc `cells` không phải mảng thì không có thuộc tính", () => {
+    const raw = json("lac_ha");
+    raw.frames["lac_ha_cay_dao_0"] = {
+      x: 2,
+      y: 600,
+      w: 32,
+      h: 32,
+      ax: 16,
+      ay: 32,
+      cells: [641, 642, 643, 644],
+    };
+    raw.frames["lac_ha_cay_hong_0"] = { x: 2, y: 640, w: 32, h: 32, cells: "bậy" };
+    raw.frames["lac_ha_cay_tran_0"] = { x: 2, y: 680, w: 32, h: 32 };
+    const got = sceneryFromPackJson(raw, "lac_ha", ALL_GROUPS)!;
+    expect(got.catalog.frames.get("lac_ha_cay_dao_0")!.cells).toEqual([641, 642, 643, 644]);
+    raw.frames["lac_ha_cay_dao_0"].cells[0] = 0;
+    expect(got.catalog.frames.get("lac_ha_cay_dao_0")!.cells).toEqual([641, 642, 643, 644]);
+    expect(got.catalog.frames.get("lac_ha_cay_hong_0")).not.toHaveProperty("cells");
+    expect(got.catalog.frames.get("lac_ha_cay_tran_0")).not.toHaveProperty("cells");
+  });
+});
+
 describe("thảm 1x1 có khung thật (lát 3b-2): nạp thành loại vẽ được, vẽ bằng Ô lớp decor", () => {
   type RawKind = { id: string; blocks: boolean; w: number; d: number; frames: string[] };
   /** Gói mô phỏng đầu ra bộ dựng có bảng khung CHO THẢM: mỗi biến thể một khung 16 x 16 trên lưới (neo (8, 16), hàng 28 của ảnh đã nối). `only` giới hạn ở vài loại. */
