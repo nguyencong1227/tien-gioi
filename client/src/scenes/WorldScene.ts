@@ -77,7 +77,7 @@ import {
   type GridTile,
   type TileGrid,
 } from "../gfx/scenery/scenery-tile";
-import { sceneryEnabled, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
+import { sceneryMode, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
 import {
   TreeSpriteCache,
   blockingScenes,
@@ -757,8 +757,8 @@ export class WorldScene extends Phaser.Scene {
   /** Số liệu cảnh quan cho E2E / chẩn đoán (`window.__scene.scenery`); `undefined` khi cờ tắt. `state` `done` = đã thay cây, `kept` = phủ chưa đủ nên giữ cây mặc định. */
   scenery?: {
     state: "running" | "done" | "kept";
-    /** Catalog lấy từ đâu: `temp` (hình tạm của L2, gói chưa có `scenery.json`), `pack` (`scenery.json` của gói `map:<id>`), `temp-fallback` (gói có tệp nhưng hỏng / rỗng nên dùng catalog tạm). */
-    source: "temp" | "pack" | "temp-fallback";
+    /** Catalog lấy từ đâu: `temp` (hình tạm của L2, gói chưa có `scenery.json`), `pack` (`scenery.json` của gói `map:<id>`), `temp-fallback` (gói có tệp nhưng hỏng / rỗng nên dùng catalog tạm), `none` (chế độ `?scenery=auto`: gói thiếu / hỏng / chưa đủ khung thật nên BỎ HẲN, giữ cây mặc định). */
+    source: "temp" | "pack" | "temp-fallback" | "none";
     /** Lý do bỏ việc khi rải / thay cây ném lỗi (cây mặc định được giữ). */
     error?: string;
     steps: number;
@@ -1486,7 +1486,9 @@ export class WorldScene extends Phaser.Scene {
     this.pendingGridTiles = [];
     this.scenery = undefined;
     const seq = ++this.scenerySeq;
-    if (typeof window === "undefined" || !sceneryEnabled(window.location.search)) return;
+    const mode = typeof window === "undefined" ? "off" : sceneryMode(window.location.search);
+    if (mode === "off") return;
+    const explicit = mode === "explicit";
     const id = this.map.def.id;
     this.scenery = {
       state: "running",
@@ -1502,17 +1504,29 @@ export class WorldScene extends Phaser.Scene {
       fingerprint: "",
     };
     // L1b: gói `map:<id>` có `scenery.json` trong manifest thì rải bằng catalog của gói (qua bộ chuyển đổi mỏng, KHÔNG kiểm sâu: tệp đã kiểm ở test);
-    // thiếu / hỏng / rỗng thì dùng catalog tạm như L2. Mọi lỗi đều giữ cây mặc định.
+    // thiếu / hỏng / rỗng thì dùng catalog tạm như L2 (CHỈ `?scenery=1` tường minh); chế độ `auto` (đường người chơi) KHÔNG BAO GIỜ dùng hình tạm: chỉ nhận gói THẬT (mọi cây có khung thật: `looks` rỗng),
+    // ngược lại bỏ hẳn (`state: "kept"`, `source: "none"`) và giữ cây mặc định. Mọi lỗi đều giữ cây mặc định, không ném ra vòng cập nhật.
+    const drop = (why: string) => {
+      const st = this.scenery;
+      if (!st) return;
+      st.state = "kept";
+      st.source = "none";
+      st.error = why;
+    };
     const url = packs().fileUrl(mapPackId(id), sceneryPackPath(id));
     if (!url) {
-      this.beginScenery(id, tempCatalog(id), "temp");
+      if (explicit) this.beginScenery(id, tempCatalog(id), "temp");
+      else drop("thiếu gói scenery.json");
       return;
     }
     void fetchVisualJson(url, fetch.bind(globalThis)).then((raw) => {
       if (seq !== this.scenerySeq || !this.sys.isActive() || this.map.def.id !== id) return; // đã dựng lại / đổi bản đồ
       const data = raw === null ? null : sceneryFromPackJson(raw, id);
-      if (data && data.catalog.kinds.length > 0) this.beginScenery(id, data, "pack");
-      else this.beginScenery(id, tempCatalog(id), "temp-fallback");
+      if (data && data.catalog.kinds.length > 0 && (explicit || data.looks.size === 0))
+        this.beginScenery(id, data, "pack");
+      else if (explicit) this.beginScenery(id, tempCatalog(id), "temp-fallback");
+      else
+        drop(data ? "gói rỗng hoặc chưa đủ khung thật cho mọi cây" : "gói hỏng / không tải được");
     });
   }
 
