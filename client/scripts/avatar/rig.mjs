@@ -95,6 +95,11 @@ export const SIZES = {
 /** Bảng hoạt ảnh của MẪU L0 (tên + số khung theo `docs/THIET_KE_NGOAI_HINH.md` mục 4.1). */
 export const ANIMS = { idle: 4, walk: 6, slash: 5 };
 export const DIRS = ["down", "left", "right", "up"];
+/**
+ * Tư thế niệm chiêu dùng cho lớp HIỆU ỨNG (#1829; tên + số khung theo `ANIM_STATES` của `shared/src/avatar-anim.ts`): CHƯA là hàng thân của L0
+ * (hàng thân `cast_*` thuộc L4, #2002), nên KHÔNG nằm trong `ANIMS` và không vào `l0/`; bộ sinh chỉ dùng để tính neo mũi kiếm + ảnh xem thử.
+ */
+export const FX_ANIMS = { cast_thrust: 4 };
 
 const rad = (d) => (d * Math.PI) / 180;
 /** Hướng một đoạn chi: `a` = góc trước-sau (0 = buông thẳng xuống, 90 = chỉ ra trước, 180 = giơ thẳng lên), `s` = dang ra ngoài. */
@@ -203,6 +208,63 @@ export function pose(anim, f) {
     p.legR = { a: K.legR[0], k: K.legR[1] };
     p.legL = { a: K.legL[0], k: K.legL[1] };
     p.hair = f === 2 || f === 3 ? 1 : 0;
+  } else if (anim === "cast_thrust") {
+    const K = [
+      // lấy đà: rút kiếm về sát hông, mũi đã chĩa ra trước, người ngả sau
+      {
+        armR: { a: -32, s: 8, e: 96 },
+        wp: { a: 90, s: 0 },
+        armL: { a: 38, s: 10, e: 30 },
+        lean: -5,
+        twist: -14,
+        legR: [-10, 0],
+        legL: [12, 6],
+      },
+      // đâm: tay phải duỗi thẳng ra trước ngang vai, bước chân phải lên, người đổ trước
+      {
+        armR: { a: 84, s: 0, e: 4 },
+        wp: { a: 90, s: 0 },
+        armL: { a: -30, s: 14, e: 24 },
+        lean: 12,
+        twist: 16,
+        back: 13,
+        legR: [26, 18],
+        legL: [-22, 0],
+      },
+      // giữ: với thêm một chút (khí kiếm lao tiếp)
+      {
+        armR: { a: 88, s: 0, e: 0 },
+        wp: { a: 90, s: 0 },
+        armL: { a: -34, s: 15, e: 24 },
+        lean: 14,
+        twist: 18,
+        back: 13,
+        legR: [28, 20],
+        legL: [-24, 0],
+      },
+      // thu về
+      {
+        armR: { a: 40, s: 4, e: 40 },
+        wp: { a: 70, s: 2 },
+        armL: { a: -10, s: 9, e: 14 },
+        lean: 5,
+        twist: 8,
+        back: 6,
+        legR: [12, 8],
+        legL: [-10, 0],
+      },
+    ][f];
+    Object.assign(p, {
+      armR: K.armR,
+      armL: K.armL,
+      wp: K.wp,
+      lean: K.lean,
+      twist: K.twist,
+      back: K.back ?? 0,
+    });
+    p.legR = { a: K.legR[0], k: K.legR[1] };
+    p.legL = { a: K.legL[0], k: K.legL[1] };
+    p.hair = f === 1 || f === 2 ? 1 : 0;
   }
   return p;
 }
