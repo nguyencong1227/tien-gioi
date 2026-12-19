@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **85 quái**, **419 dòng rơi đồ**.
+> Trạng thái: **85 quái**, **426 dòng rơi đồ**.
 
 ---
 
@@ -145,6 +145,10 @@
 | **Đuôi Cửu Tiết** | `duoi_cuu_tiet` | Nguyên liệu | Tiên phẩm | Cửu Tiết Hạt 20%, Thiên Độc Hạt 25%, Tử Sa Hạt Vương 60%, Hạt Hoàng Thủ Lăng 100% |
 | **Tủy Tử Sa** | `tuy_tu_sa` | Nguyên liệu | Thần phẩm | Tử Sa Hạt Vương 50%, Hạt Hoàng Thủ Lăng 100% |
 | **Kim Đuôi Cát** | `kim_vi_cat` | Nguyên liệu | Tiên phẩm | Thiên Độc Hạt 40% |
+| **Da Hồ Lâm Hải** | `da_ho_lam_hai` | Nguyên liệu | Linh phẩm | Ngân Hồ 40%, Nhị Vĩ Linh Hồ 40% |
+| **Mật Hồ** | `mat_ho` | Nguyên liệu | Bảo phẩm | Hồng Diệp Hồ 30%, Huyễn Hồ 30% |
+| **Châu Mị Hồ** | `chau_mi_ho` | Nguyên liệu | Tiên phẩm | Ngũ Vĩ Yêu Hồ 20%, Cửu Vĩ Thiên Hồ 20% |
+| **Vân Tương Hồ Điệp** | `van_tuong_ho_dien` | Nguyên liệu | Thần phẩm | Vạn Tướng Hồ Vương 100% |
 | **Tàn Kiếm Ý** | `tan_kiem_y` | Nguyên liệu | Tiên phẩm | Kiếm Linh 60%, Vạn Kiếm Oán Hồn 90% |
 | **Cổ Khôi Tàn Giáp** | `co_khoi_tan_giap` | Nguyên liệu | Tiên phẩm | Cổ Chiến Khôi Binh 50%, Thiết Giáp Âm Binh 40%, Cổ Chiến Khôi Tướng 80%, Ngũ Tổ Tàn Trận 100% |
 | **Cổ Khôi Hạch** | `co_khoi_hach` | Nguyên liệu | Tiên phẩm | Cổ Chiến Khôi Lỗi 45%, Đoạn Thiên Chiến Hồn 30%, Ngũ Tổ Tàn Trận 100% |
