@@ -2,7 +2,7 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   HAN_VAN_ID,
   ITEM_BY_ID,
@@ -494,10 +494,34 @@ describe("bossHunterSeedConfig & needsBfsPath: sửa phía bot săn trùm --boss
     );
   });
 
-  it("needsBfsPath bật BFS cho CẢ naHunter LẪN bossHunter khi bị vật cản chắn", () => {
-    expect(needsBfsPath(false, true, false)).toBe(true);
-    expect(needsBfsPath(true, false, false)).toBe(true);
-    expect(needsBfsPath(false, true, true)).toBe(false);
-    expect(needsBfsPath(false, false, false)).toBe(false);
+  it("needsBfsPath bật BFS cho CẢ naHunter LẪN bossHunter và không gọi isSegmentClear cho bot thường", () => {
+    const spyNormal = vi.fn(() => false);
+    expect(needsBfsPath(false, false, spyNormal)).toBe(false);
+    expect(spyNormal).not.toHaveBeenCalled();
+
+    const spyBossBlocked = vi.fn(() => false);
+    expect(needsBfsPath(false, true, spyBossBlocked)).toBe(true);
+    expect(spyBossBlocked).toHaveBeenCalledTimes(1);
+
+    expect(needsBfsPath(true, false, () => false)).toBe(true);
+    expect(needsBfsPath(false, true, () => true)).toBe(false);
+  });
+
+  it("canh dòng nối soak.ts: gọi đúng các hàm thuần (travelStartPortal, bossHunterSeedConfig, needsBfsPath với Boolean(b.bossHunt), missingTravelMaps) và không còn tier: 5 (#2307, #2308)", () => {
+    const soakSrc = readFileSync(path.join(process.cwd(), "server/scripts/soak.ts"), "utf8");
+    expect(soakSrc).toContain("travelStartPortal(startMap, travelAssignments.get(i))");
+    expect(soakSrc).toContain("bossHunterSeedConfig(rawPlan, startMap.def.id)");
+    expect(soakSrc).toMatch(
+      /needsBfsPath\(\s*naHunter,\s*Boolean\(b\.bossHunt\),\s*\(\)\s*=>\s*segmentClear\(/,
+    );
+    expect(soakSrc).toContain("pathToPortal(b.map, b.predX, b.predY, safe)");
+    expect(soakSrc).toContain("missingTravelMaps(mapVisits, args.durationSec)");
+    // Chụp bossHunterStatus PHẢI đứng TRƯỚC khi ngắt kết nối bot (`b.room.leave(true)`), tránh báo sai 15/15 đã chết (#2313)
+    const snapPos = soakSrc.indexOf("summarizeBossHunterStatus(collectBossHunterInputs())");
+    const leavePos = soakSrc.lastIndexOf("b.room.leave(true)");
+    expect(snapPos).toBeGreaterThan(0);
+    expect(leavePos).toBeGreaterThan(snapPos);
+    expect(soakSrc).not.toMatch(/baseTier:\s*isBossHunter\s*\?\s*5\b/);
+    expect(soakSrc).not.toMatch(/realm:\s*3,\s*tier:\s*5\b/);
   });
 });
