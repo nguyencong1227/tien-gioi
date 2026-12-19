@@ -49,6 +49,11 @@ export interface SeedPlayer {
   y: number;
   /** Sổ nhiệm vụ gieo sẵn (vd. nhiệm vụ cuối chương 10 ở bước nói chuyện cuối); bỏ trống = sổ trống. Qua hồ sơ lưu, KHÔNG cần quyền máy chủ lúc chạy. */
   quests?: { active: Array<{ id: string; step: number; count: number }>; done: string[] };
+  /**
+   * Linh thạch gieo sẵn (qua hồ sơ lưu, nạp bằng `addCoin` khi vào game — kẹp hợp lệ). Bỏ trống = 0.
+   * Cho các bước cần ví đủ (vd. lập tông môn ở kịch bản `sect`): bộ chơi thử KHÔNG có quyền máy chủ nên KHÔNG cộng ví trực tiếp lúc chạy.
+   */
+  coin?: number;
 }
 
 export interface SpawnOptions {
@@ -204,6 +209,7 @@ export async function spawnPlaytestServer(opts: SpawnOptions): Promise<PlaytestS
         ...(p.quests
           ? { quests: { active: p.quests.active, done: p.quests.done, daily: {} } }
           : {}),
+        ...(p.coin !== undefined ? { coin: p.coin } : {}),
         createdAt: now,
         updatedAt: now,
       });

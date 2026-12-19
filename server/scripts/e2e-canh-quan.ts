@@ -1,4 +1,5 @@
 // E2E THẬT cảnh quan đa dạng, lát L2 (#2146 mục 84): Chrome headless + client đã build, cảnh giả `?crowd=`, bản đồ `kiem_trach` (2325 ô cây, nhiều nhất), lớp hình Tiled BẬT (`visual=1`), CPU giảm 4x.
+// Chạy: `npm run build -w client && npm run e2e:canh-quan -w server [-- --slow-frame <ms>]` (cần google-chrome; `--slow-frame` / `TG_SLOW_FRAME_MS` giả khung chậm của runner WebGL phần mềm, xanh ở dải 25-50 ms).
 // Khẳng định, trên Chrome thật:
 //   0. KHÔNG có `?scenery=1` (mặc định): không có số liệu cảnh quan, mọi cây là sprite mặc định (không nhuộm, cùng cỡ), không bộ mờ che người;
 //   1. CÓ `?scenery=1`: việc rải CHIA LÁT (nhiều lát, mỗi khung <= ngân sách), không dựng trong một khung (khung dài nhất trong lúc rải dưới ngưỡng); xong thì thay cây MỘT lần;
@@ -22,6 +23,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import express from "express";
 import { Tab, killChrome, listenWithRetry, removeTmpDirs, sleep } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -164,9 +166,12 @@ async function main() {
       mobile: true,
     });
     await T.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    // `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả khung chậm của runner WebGL phần mềm (`chrome-slow-frame.ts`; AGENTS.md mục Test: kịch bản có kiểm thời gian / khung hình phải xanh ở dải 25-50 ms)
+    const SLOW_MS = slowFrameMs();
+    if (SLOW_MS) out(`  giả khung chậm: mỗi khung bận thêm ${SLOW_MS} ms`);
     await T.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `try { localStorage.setItem("tg_quality", "mid"); localStorage.setItem("tg_newbie_guide_dismissed", "1"); } catch (e) { /* about:blank: không có localStorage, KHÔNG được ném lỗi (ở một lõi sự kiện này kịp vào T.errors và làm đỏ oan) */ }
-        window.__frames = []; window.__stepLog = []; (() => { let last = performance.now(); const f = (t) => { window.__frames.push(Math.round(t - last)); last = t; const sc = window.__scene; window.__stepLog.push(sc && sc.scenery ? sc.scenery.steps : -1); requestAnimationFrame(f); }; requestAnimationFrame(f); })();`,
+        window.__frames = []; window.__stepLog = []; (() => { let last = performance.now(); const f = (t) => { window.__frames.push(Math.round(t - last)); last = t; const sc = window.__scene; window.__stepLog.push(sc && sc.scenery ? sc.scenery.steps : -1); requestAnimationFrame(f); }; requestAnimationFrame(f); })();${slowFrameSource(SLOW_MS)}`,
     });
     const open = async (query: string) => {
       await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?${query}` });
