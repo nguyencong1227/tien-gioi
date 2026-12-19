@@ -367,13 +367,13 @@
       "files": [
         {
           "path": "map-kiem_trach/scenery.json",
-          "bytes": 13166,
-          "sha256": "b880389e59f1cb724dfc84b0b579c5a81f22ffdfd1a9e57b967cf241a02d3b2d"
+          "bytes": 21165,
+          "sha256": "5416d85d6dd8b2e83872ae13c1bc27b324c2a7d3cc551c5e961cbd1fe0b1f0ad"
         },
         {
           "path": "map-kiem_trach/tileset_world.png",
-          "bytes": 19006,
-          "sha256": "5fbe6ccd5a1435a4efa2ca1efb2b61e72345f2bdafa2251cc8ccdc8fe51bdde8"
+          "bytes": 39595,
+          "sha256": "f428515585739ed6eec4528e05e7792cafede4def13f79bb7b125cf9c12f3c56"
         },
         {
           "path": "map-kiem_trach/visual.json",
@@ -381,7 +381,7 @@
           "sha256": "62804ad774d35f897e3eded4901822e4a2ddfd5824387984b7bc2d1e54e10128"
         }
       ],
-      "bytes": 161760
+      "bytes": 190348
     },
     {
       "id": "map:lac_ha",
