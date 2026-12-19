@@ -9,6 +9,454 @@
       "h": 32,
       "ax": 16,
       "ay": 32
+    },
+    "trieu_khu_cay_cay_chet_bac_muoi_0": {
+      "x": 168,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "trieu_khu_cay_cay_chet_bac_muoi_1": {
+      "x": 202,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "trieu_khu_cay_cay_chet_bac_muoi_2": {
+      "x": 236,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "trieu_khu_cay_rang_san_ho_kho_0": {
+      "x": 104,
+      "y": 676,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "trieu_khu_cay_rang_san_ho_kho_1": {
+      "x": 138,
+      "y": 676,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "trieu_khu_cay_rang_san_ho_kho_2": {
+      "x": 172,
+      "y": 676,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "trieu_khu_cay_tung_muoi_coi_0": {
+      "x": 104,
+      "y": 626,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "trieu_khu_cay_tung_muoi_coi_1": {
+      "x": 138,
+      "y": 626,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "trieu_khu_cay_duoc_co_re_chong_0": {
+      "x": 2,
+      "y": 560,
+      "w": 64,
+      "h": 64,
+      "ax": 32,
+      "ay": 64
+    },
+    "trieu_khu_cay_duoc_co_re_chong_1": {
+      "x": 68,
+      "y": 560,
+      "w": 64,
+      "h": 64,
+      "ax": 32,
+      "ay": 64
+    },
+    "trieu_khu_cay_mam_duoc_non_0": {
+      "x": 36,
+      "y": 676,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "trieu_khu_cay_mam_duoc_non_1": {
+      "x": 70,
+      "y": 676,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "trieu_khu_cay_lieu_nuoc_man_0": {
+      "x": 270,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "trieu_khu_cay_lieu_nuoc_man_1": {
+      "x": 304,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "trieu_khu_cay_truc_troi_dat_0": {
+      "x": 36,
+      "y": 626,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "trieu_khu_cay_truc_troi_dat_1": {
+      "x": 70,
+      "y": 626,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "trieu_khu_cay_hai_duong_bac_muoi_0": {
+      "x": 342,
+      "y": 626,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "trieu_khu_cay_hai_duong_bac_muoi_1": {
+      "x": 2,
+      "y": 676,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "trieu_khu_cay_linh_moc_tao_sang_0": {
+      "x": 338,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "trieu_khu_cay_linh_moc_tao_sang_1": {
+      "x": 2,
+      "y": 626,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "trieu_khu_tham_co_bien_xam_luc_0": {
+      "x": 1,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_co_bien_xam_luc_1": {
+      "x": 19,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_co_bien_xam_luc_2": {
+      "x": 37,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_hoa_muoi_vo_so_0": {
+      "x": 55,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_hoa_muoi_vo_so_1": {
+      "x": 73,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_bui_ung_nuoc_0": {
+      "x": 91,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_bui_ung_nuoc_1": {
+      "x": 109,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_nam_tao_xanh_0": {
+      "x": 127,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_nam_tao_xanh_1": {
+      "x": 145,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_reu_nuoc_bam_da_0": {
+      "x": 163,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_reu_nuoc_bam_da_1": {
+      "x": 181,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_say_muoi_ven_bai_0": {
+      "x": 199,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_say_muoi_ven_bai_1": {
+      "x": 217,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_xuong_va_vo_so_0": {
+      "x": 235,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_xuong_va_vo_so_1": {
+      "x": 253,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_xuong_va_vo_so_2": {
+      "x": 271,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_bai_muoi_trang_0": {
+      "x": 289,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_bai_muoi_trang_1": {
+      "x": 307,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_xi_bai_ngap_0": {
+      "x": 325,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_xi_bai_ngap_1": {
+      "x": 343,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_thao_ngoc_trieu_0": {
+      "x": 361,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_tham_thao_ngoc_trieu_1": {
+      "x": 379,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_canh_da_ran_muoi_trang_0": {
+      "x": 1,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_canh_da_bam_ha_bien_0": {
+      "x": 19,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_canh_cuoi_mon_nuoc_trieu_0": {
+      "x": 37,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "trieu_khu_canh_tang_da_phu_tao_0": {
+      "x": 274,
+      "y": 626,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "trieu_khu_canh_vach_da_trieu_khoet_0": {
+      "x": 134,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "trieu_khu_canh_coc_neo_xich_gi_0": {
+      "x": 224,
+      "y": 676,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "trieu_khu_canh_bia_ben_do_mon_0": {
+      "x": 206,
+      "y": 676,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "trieu_khu_canh_mai_dien_chim_nua_0": {
+      "x": 240,
+      "y": 626,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "trieu_khu_canh_xuong_thuyen_muc_0": {
+      "x": 308,
+      "y": 626,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "trieu_khu_canh_cau_van_bac_bai_0": {
+      "x": 278,
+      "y": 676,
+      "w": 32,
+      "h": 16,
+      "ax": 16,
+      "ay": 16
+    },
+    "trieu_khu_canh_den_long_ben_do_0": {
+      "x": 242,
+      "y": 676,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "trieu_khu_canh_cong_ben_hai_tru_0": {
+      "x": 172,
+      "y": 626,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "trieu_khu_canh_lan_dan_chai_0": {
+      "x": 206,
+      "y": 626,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "trieu_khu_canh_tuong_giao_da_mon_0": {
+      "x": 260,
+      "y": 676,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
     }
   },
   "kinds": [
@@ -19,9 +467,9 @@
       "d": 1,
       "height": 3,
       "frames": [
-        "tg_tree",
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_cay_cay_chet_bac_muoi_0",
+        "trieu_khu_cay_cay_chet_bac_muoi_1",
+        "trieu_khu_cay_cay_chet_bac_muoi_2"
       ],
       "density": "day",
       "grows": [
@@ -36,9 +484,9 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree",
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_cay_rang_san_ho_kho_0",
+        "trieu_khu_cay_rang_san_ho_kho_1",
+        "trieu_khu_cay_rang_san_ho_kho_2"
       ],
       "density": "day",
       "grows": [
@@ -53,8 +501,8 @@
       "d": 1,
       "height": 3,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_cay_tung_muoi_coi_0",
+        "trieu_khu_cay_tung_muoi_coi_1"
       ],
       "density": "vua",
       "grows": [
@@ -69,8 +517,8 @@
       "d": 2,
       "height": 4,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_cay_duoc_co_re_chong_0",
+        "trieu_khu_cay_duoc_co_re_chong_1"
       ],
       "density": "hiem",
       "grows": [
@@ -85,8 +533,8 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_cay_mam_duoc_non_0",
+        "trieu_khu_cay_mam_duoc_non_1"
       ],
       "density": "vua",
       "grows": [
@@ -101,8 +549,8 @@
       "d": 1,
       "height": 3,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_cay_lieu_nuoc_man_0",
+        "trieu_khu_cay_lieu_nuoc_man_1"
       ],
       "density": "vua",
       "grows": [
@@ -117,8 +565,8 @@
       "d": 1,
       "height": 3,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_cay_truc_troi_dat_0",
+        "trieu_khu_cay_truc_troi_dat_1"
       ],
       "density": "hiem",
       "grows": [
@@ -134,8 +582,8 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_cay_hai_duong_bac_muoi_0",
+        "trieu_khu_cay_hai_duong_bac_muoi_1"
       ],
       "density": "hiem",
       "grows": [
@@ -150,8 +598,8 @@
       "d": 1,
       "height": 3,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_cay_linh_moc_tao_sang_0",
+        "trieu_khu_cay_linh_moc_tao_sang_1"
       ],
       "density": "hiem",
       "grows": [
@@ -166,9 +614,9 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_tham_co_bien_xam_luc_0",
+        "trieu_khu_tham_co_bien_xam_luc_1",
+        "trieu_khu_tham_co_bien_xam_luc_2"
       ],
       "density": "day",
       "grows": [
@@ -183,8 +631,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_tham_hoa_muoi_vo_so_0",
+        "trieu_khu_tham_hoa_muoi_vo_so_1"
       ],
       "density": "vua",
       "grows": [
@@ -200,8 +648,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_tham_bui_ung_nuoc_0",
+        "trieu_khu_tham_bui_ung_nuoc_1"
       ],
       "density": "vua",
       "grows": [
@@ -216,8 +664,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_tham_nam_tao_xanh_0",
+        "trieu_khu_tham_nam_tao_xanh_1"
       ],
       "density": "hiem",
       "grows": [
@@ -233,8 +681,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_tham_reu_nuoc_bam_da_0",
+        "trieu_khu_tham_reu_nuoc_bam_da_1"
       ],
       "density": "vua",
       "grows": [
@@ -249,8 +697,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_tham_say_muoi_ven_bai_0",
+        "trieu_khu_tham_say_muoi_ven_bai_1"
       ],
       "density": "vua",
       "grows": [
@@ -265,9 +713,9 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_tham_xuong_va_vo_so_0",
+        "trieu_khu_tham_xuong_va_vo_so_1",
+        "trieu_khu_tham_xuong_va_vo_so_2"
       ],
       "density": "vua",
       "grows": [
@@ -283,8 +731,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_tham_bai_muoi_trang_0",
+        "trieu_khu_tham_bai_muoi_trang_1"
       ],
       "density": "vua",
       "grows": [
@@ -299,8 +747,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_tham_xi_bai_ngap_0",
+        "trieu_khu_tham_xi_bai_ngap_1"
       ],
       "density": "hiem",
       "grows": [
@@ -315,8 +763,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "trieu_khu_tham_thao_ngoc_trieu_0",
+        "trieu_khu_tham_thao_ngoc_trieu_1"
       ],
       "density": "hiem",
       "grows": [
@@ -332,7 +780,7 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_da_ran_muoi_trang_0"
       ],
       "density": "day",
       "grows": [
@@ -347,7 +795,7 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_da_bam_ha_bien_0"
       ],
       "density": "vua",
       "grows": [
@@ -362,7 +810,7 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_cuoi_mon_nuoc_trieu_0"
       ],
       "density": "vua",
       "grows": [
@@ -377,7 +825,7 @@
       "d": 2,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_tang_da_phu_tao_0"
       ],
       "density": "vua",
       "grows": [
@@ -392,7 +840,7 @@
       "d": 2,
       "height": 3,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_vach_da_trieu_khoet_0"
       ],
       "density": "hiem",
       "grows": [
@@ -407,7 +855,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_coc_neo_xich_gi_0"
       ],
       "density": "vua",
       "grows": [
@@ -423,7 +871,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_bia_ben_do_mon_0"
       ],
       "density": "hiem",
       "grows": [
@@ -439,7 +887,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_mai_dien_chim_nua_0"
       ],
       "density": "hiem",
       "grows": [
@@ -454,7 +902,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_xuong_thuyen_muc_0"
       ],
       "density": "hiem",
       "grows": [
@@ -470,7 +918,7 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_cau_van_bac_bai_0"
       ],
       "density": "hiem",
       "grows": [
@@ -485,7 +933,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_den_long_ben_do_0"
       ],
       "density": "day",
       "grows": [
@@ -501,7 +949,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_cong_ben_hai_tru_0"
       ],
       "density": "day",
       "grows": [
@@ -516,7 +964,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_lan_dan_chai_0"
       ],
       "density": "day",
       "grows": [
@@ -531,7 +979,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "trieu_khu_canh_tuong_giao_da_mon_0"
       ],
       "density": "hiem",
       "grows": [
@@ -659,71 +1107,5 @@
       "priority": 3
     }
   ],
-  "looks": {
-    "trieu_khu.cay.cay_chet_bac_muoi": {
-      "scale": 1,
-      "tints": [
-        11573376,
-        10520688,
-        11573376
-      ]
-    },
-    "trieu_khu.cay.rang_san_ho_kho": {
-      "scale": 1,
-      "tints": [
-        14737632,
-        14737632,
-        14737632
-      ]
-    },
-    "trieu_khu.cay.tung_muoi_coi": {
-      "scale": 1,
-      "tints": [
-        11061408,
-        9484432
-      ]
-    },
-    "trieu_khu.cay.duoc_co_re_chong": {
-      "scale": 1.5,
-      "tints": [
-        16777215,
-        13691072
-      ]
-    },
-    "trieu_khu.cay.mam_duoc_non": {
-      "scale": 1,
-      "tints": [
-        13168800,
-        14480824
-      ]
-    },
-    "trieu_khu.cay.lieu_nuoc_man": {
-      "scale": 1,
-      "tints": [
-        14282928,
-        13166752
-      ]
-    },
-    "trieu_khu.cay.truc_troi_dat": {
-      "scale": 1,
-      "tints": [
-        12118184,
-        10541200
-      ]
-    },
-    "trieu_khu.cay.hai_duong_bac_muoi": {
-      "scale": 1,
-      "tints": [
-        16761040,
-        16767136
-      ]
-    },
-    "trieu_khu.cay.linh_moc_tao_sang": {
-      "scale": 1,
-      "tints": [
-        12624127,
-        10535167
-      ]
-    }
-  }
+  "looks": {}
 }
