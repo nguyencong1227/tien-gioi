@@ -121,10 +121,11 @@ export const ITEM_VALUE: Record<string, number> = {
   tuy_tu_sa: 39000,
   kim_vi_cat: 2900,
   // Nguyên liệu Hồ tộc (#2103 lát Hồ-A3): neo thấp hơn nguyên liệu Hạt (bậc Trúc Cơ - Kim Đan, không Hợp Thể); giữ Linh thạch / giờ loài Hồ trong 2x bãi cùng bậc (yeu-toc-kinh-te.test.ts).
-  // van_tuong_ho_dien KHÔNG có giá (vật chứng nhiệm vụ, chỉ nộp, KHÔNG bán).
   da_ho_lam_hai: 40,
   mat_ho: 90,
   chau_mi_ho: 160,
+  // Vân Tương Hồ Điệp: vật chứng nhiệm vụ nhưng vẫn có giá (mọi vật phẩm rơi phải có giá, currency.test.ts); neo cuối bậc Hồ, thấp hơn nguyên liệu Hợp Thể.
+  van_tuong_ho_dien: 250,
   // Bộ V Hóa Thần (D1 lát A2): ~x2,8 bộ IV, luôn thấp hơn phí rèn + nguyên liệu
   kiem_nanh_nguyet: 42000,
   bao_huyet_nguyet: 33600,
