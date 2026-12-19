@@ -219,8 +219,9 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 > Mỗi thuật ngữ: cách gọi Tiên Giới · nghĩa · ví dụ câu · chú thích (khi cách gọi của
 > Vạn Kiếp khác, hoặc lưu ý dễ lẫn). Ghi nguồn ở `docs/NGUON_NOI_DUNG.md` mục 3. Issue #2029.
 >
-> **Đợt 1: Nền tảng tu luyện** (cảnh giới, thân thể, tâm thức). Các đợt sau: tông môn
-> và đệ tử, đan dược và phù lục, yêu tộc và thế cục… (tra từng thuật trong 94 cái còn lại).
+> **Đợt 1: Nền tảng tu luyện** (cảnh giới, thân thể, tâm thức — 27 thuật). **Đợt 2:
+> Tông môn & đệ tử** (chức danh, bậc đệ tử, cơ sở tông — 21 thuật). Các đợt sau: đan
+> dược và phù lục, yêu tộc và thế cục… (tra từng thuật trong 94 cái còn lại).
 
 | Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
 |---|---|---|---|
@@ -251,6 +252,27 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | thần thức | Giác quan tinh thần của tu sĩ, dò được người và vật quanh; cảnh giới cao nhìn thấu kẻ thấp. | "Thần thức trải rộng cả trấn." | |
 | khí huyết | Máu, sức sống; về 0 là thua trận. | "Khí huyết cạn dần." | |
 | Kim Đan | Bậc thứ ba; linh lực ngưng thành viên kim đan trong bụng. | "Linh lực ngưng thành kim đan." | Vạn Kiếp gọi "Kết Đan"; Tiên Giới dùng "Kim Đan". |
+| tông môn | Nhóm tu sĩ có thầy trò, cấp bậc, đất riêng; vào tông có chỗ học, chỗ dựa. | "Rời nhà tới lập tông môn từ một thầy." | VKTT có cách gọi khác "sơn môn" / "môn phái"; Tiên Giới dùng "tông môn" (`shared/src/sect.ts`). |
+| tán tu | Tu sĩ tu luyện một mình, không thuộc tông môn nào. | "Gặp một tán tu lang thang giữa đường." | |
+| đồng môn | Người cùng tông môn (cùng thầy, cùng phái). | "Lễ phép chào đồng môn khi vào đường." | |
+| Tạp dịch | Bậc thấp nhất trong tông, làm việc vặt. | "Mới vào tông, phong Tạp dịch làm việc vặt." | Game chỉ có ba chức (Tông chủ / Trưởng lão / Đệ tử); đây là bậc chi tiết của nguồn. |
+| Ngoại môn | Đệ tử vòng ngoài của tông. | "Ngoại môn đệ tử học nghề trước khi chính danh." | |
+| Nội môn | Đệ tử chính thức, được học nhiều hơn ngoại môn. | "Thăng nội môn, được truyền tâm pháp." | |
+| Chân truyền | Đệ tử được thầy truyền hết nghề, người kế thừa của tông. | "Là chân truyền, hắn nắm hết bí quyết phái." | |
+| Chấp sự | Người lo việc vặt hằng ngày của tông (giao việc, ghi công). | "Chấp sự ghi công tích cho từng đệ tử." | |
+| Chấp pháp | Người giữ luật trong tông, bắt kẻ phạm tội. | "Chấp pháp xử kẻ phá luật." | |
+| Khách khanh | Người ngoài được tông mời làm khách, có lương, không phải đệ tử. | "Mời cao nhân làm khách khanh trợ giúp." | |
+| Trưởng lão | Người có tiếng nói lớn trong tông, chỉ dưới Tông chủ. | "Trưởng lão phân công đệ tử trừ yêu." | Game rank (`truong_lao` trong `shared/src/sect.ts`). |
+| Tông chủ | Người đứng đầu tông môn. | "Tông chủ mở kho đồ chia thưởng." | VKTT gọi "chưởng môn"; Tiên Giới dùng "Tông chủ" (rank `chu` trong `shared/src/sect.ts`). |
+| cống hiến | Điểm làm việc cho tông, đổi đồ ở bảo khố / Tàng Kinh Các; tiêu thì mất. | "Cống hiến tích được đổi một quyển công pháp." | Game: kiếm từ nhiệm vụ tông, có trần ngày. |
+| công tích | Thành tích tích lũy với tông, dùng xét thăng cấp; KHÔNG mất khi tiêu cống hiến. | "Công tích tăng, được thăng chức." | Game M8: `Player.sect.points`. |
+| đại bỉ | Kỳ thi đấu võ lớn giữa các đệ tử trong tông, vài năm một lần; thắng được thưởng và tiếng tăm. | "Đến kỳ đại bỉ, đệ tử các đường tranh giải." | |
+| Tàng Kinh Các | Thư viện của tông, nơi đổi công pháp. | "Vào Tàng Kinh Các đổi một quyển đấu pháp." | |
+| bảo khố | Kho báu của tông, đổi đồ bằng cống hiến. | "Rút một pháp bảo từ bảo khố." | Game nội bộ gọi "kho đồ" (`shared/src/sect.ts`). |
+| động phủ | Hang hoặc nhà riêng của tu sĩ để tu luyện. | "Về động phủ bế quan ba năm." | |
+| linh mạch | Mạch đất có linh khí đậm, tu luyện ở đó nhanh hơn. | "Đứng gần linh mạch, tu vi tăng nhanh." | |
+| phản môn | Bỏ tông môn trái luật; bị coi là phản đồ và truy bắt. | "Phản môn là phản đồ, cả thiên hạ truy nã." | |
+| truy nã | Bị truy bắt (trên bảng truy nã). | "Tên trên bảng truy nã, ai bắt được có thưởng." | |
 
 ---
 
