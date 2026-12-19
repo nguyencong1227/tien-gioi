@@ -2919,3 +2919,179 @@ Chạy nền 6 bản đồ cao tuần tự (`tmp/launch-high-sweep.sh`, setsid, 
 3. **Tổng thời gian gần bằng nhau** (269,5 s so 268,2 s) — tie-break KHÔNG làm bot chậm hơn đáng kể.
 4. **Kết luận:** tie-break là cải tiến thuần (chọn chiêu rẻ linh lực hơn khi ngang sức); số đo thực tế xác nhận tỉ lệ hoàn thành giữ nguyên, răng của quy tắc đã chứng minh bằng test đơn vị + đột biến ở bước 1.
 
+---
+
+## 49. Đo lại thử tải đa phòng với 15 bản đồ và kết luận sức chứa một tiến trình (Dev C, 19/12/2026, #2302)
+
+### 49.1. Bối cảnh, hiện trạng 15 bản đồ và môi trường đo
+- **Commit đo:** `main` `d62b9e0f` (sau khi đăng ký đủ **15 bản đồ thường** trong `MAPS` và `shared/maps/*.logic.json`):
+  - **11 bản đồ đã sinh quái:** `lac_ha`, `hac_phong` (cap 62), `am_suong` (66), `han_van` (62), `lang_hoang` (64), `uy_van` (64), `trieu_khu` (65), `u_hon_dien` (64), `kiem_trach` (66), `thien_mon_ha` (65), và **`ho_lam_hai` (64, mới từ đợt 4 yêu tộc)**.
+  - **4 bản đồ mở nhưng trống (`monsterCap: {}`, 0 quái):** `ma_xa_hoang`, `u_hung_linh`, `liet_ho_hoang`, `linh_vien_son`. Khi Dev D / E / G điền quái cho 4 bản đồ này (~64 quái mỗi phòng), tổng quái sẽ tăng thêm ~256 con và chi phí mỗi người ở 4 phòng đó sẽ tăng ngang nhóm bản đồ có quái.
+- **Lưu ý CPU hybrid trên máy dùng chung (`lscpu -e`, 20 luồng):** lõi `0..7` là **P-core (tối đa 5300 MHz)** — cùng nhóm lõi `taskset -c 4` của mục 47.1; lõi `8..11` và `14..19` là **E-core (tối đa 4600 MHz)**, chạy `bench --multi` chậm hơn ~1,28–1,35x. Vì vậy toàn bộ bảng chính dưới đây ghim **P-core `taskset -c 4`** (xen kẽ 3 vòng để mọi cấu hình chịu cùng tải nền, lấy trung vị 3 lượt), kèm bảng đối chiếu E-core (`taskset -c 8`) để tham khảo cho máy / VPS lõi yếu hơn.
+
+### 49.2. `bench --multi` (seed 1, 20 s = 400 tick, ca săn quái, một tiến trình)
+
+Lệnh chạy lại (3 vòng xen kẽ, tải máy `load average` 1 phút: **11,10–15,15**):
+```bash
+# Toàn bộ 15 bản đồ đăng ký (không truyền --maps)
+for per in 10 20 30 40 50; do
+  taskset -c 4 npm run bench -w server -- --multi --per-map "$per" --seconds 20
+done
+
+# Đối chiếu tăng theo số bản đồ có quái (50 người / bản đồ)
+taskset -c 4 npm run bench -w server -- --multi --maps=lac_ha,hac_phong,am_suong,han_van,lang_hoang,uy_van --per-map 50 --seconds 20
+taskset -c 4 npm run bench -w server -- --multi --maps=lac_ha,hac_phong,am_suong,han_van,lang_hoang,uy_van,trieu_khu,u_hon_dien --per-map 50 --seconds 20
+taskset -c 4 npm run bench -w server -- --multi --maps=lac_ha,hac_phong,am_suong,han_van,lang_hoang,uy_van,trieu_khu,u_hon_dien,kiem_trach,thien_mon_ha --per-map 50 --seconds 20
+taskset -c 4 npm run bench -w server -- --multi --maps=lac_ha,hac_phong,am_suong,han_van,lang_hoang,uy_van,trieu_khu,u_hon_dien,kiem_trach,thien_mon_ha,ho_lam_hai --per-map 50 --seconds 20
+```
+
+#### Bảng tổng hợp P-core (`taskset -c 4`, trung vị 3 lượt; trong ngoặc là 3 lượt riêng):
+
+| Cấu hình | Người | Quái (Tinh anh) | Tick TB (ms) | Tick p95 (ms) | Tick Max (ms) | TB / người (ms) | Ngân sách (< 10 ms) |
+|---|---:|---:|---:|---:|---:|---:|:---:|
+| 6 bản đồ có quái (`50/map`) | 300 | 329 (11) | **3,424** (3,54/3,42/3,38) | **5,724** (6,05/5,72/5,62) | 14,97 | 0,0114 | ĐẠT |
+| 8 bản đồ có quái (`50/map`) | 400 | 462 (16) | **4,388** (4,37/4,39/4,45) | **7,261** (7,04/7,26/7,35) | 20,04 | 0,0110 | ĐẠT |
+| 10 bản đồ có quái (`50/map`) | 500 | 592 (18) | **5,462** (5,52/5,46/5,46) | **9,201** (9,11/9,26/9,20) | 20,63 | 0,0109 | ĐẠT |
+| 11 bản đồ có quái (`50/map`, +Hồ Lâm Hải) | 550 | 657 (19) | **6,018** (6,02/5,97/6,06) | **9,564** (9,56/9,56/10,00) | 22,55 | 0,0109 | CHẠM TRẦN (lượt 3: 10,00) |
+| **15 bản đồ, `--per-map 10`** | 150 | 711 (21) | **1,125** (1,11/1,12/1,14) | **2,212** (2,21/2,32/2,17) | 7,59 | 0,0075 | ĐẠT |
+| **15 bản đồ, `--per-map 20`** | 300 | 688 (19) | **2,175** (2,22/2,15/2,18) | **3,957** (4,00/3,85/3,96) | 11,96 | 0,0073 | ĐẠT |
+| **15 bản đồ, `--per-map 30`** | 450 | 663 (18) | **3,552** (3,60/3,55/3,53) | **6,111** (6,11/6,21/5,97) | 15,84 | 0,0079 | ĐẠT |
+| **15 bản đồ, `--per-map 40`** | 600 | 669 (17) | **4,988** (5,17/4,99/4,99) | **8,431** (8,89/8,40/8,43) | 19,76 | 0,0083 | ĐẠT |
+| **15 bản đồ, `--per-map 50` (mặc định)** | 750 | 649 (19) | **6,471** (6,43/6,47/6,58) | **11,045** (10,96/11,17/11,04) | 22,15 | 0,0086 | **KHÔNG ĐẠT** (3/3 lượt) |
+
+> **Đối chiếu E-core (`taskset -c 8`, 4600 MHz, 3 lượt, tải máy `2,66–4,27`):**
+> - 15 bản đồ `--per-map 10 / 20 / 30 / 40 / 50`: TB `1,464 / 2,834 / 4,533 / 6,950 / 9,128 ms`, p95 `2,831 / 5,033 / 7,589 / 11,087 / 14,197 ms` (vượt trần ngay từ 600 người).
+> - Bản đồ có quái (`50/map`) `6 / 8 / 10` bản đồ: TB `4,782 / 6,283 / 7,597 ms`, p95 `7,483 / 9,683 / 12,009 ms` (~0,0152–0,0159 ms/người TB).
+
+#### Chi tiết từng bản đồ (15 bản đồ, `--per-map 50`, seed 1, số liệu xác định giống nhau qua các lượt):
+
+| Bản đồ | Trạng thái quái | Người | Quái (Tinh anh) | Patch TB (B/tick) | KB/s mỗi client | Party (KB/s) |
+|---|---|---:|---:|---:|---:|---:|
+| Lạc Hà Trấn (`lac_ha`) | Có quái | 50 | 22 (0) | 124 | 2,4 | 0,40 |
+| Hắc Phong Cốc (`hac_phong`) | Có quái | 50 | 47 (2) | 120 | 2,3 | 0,41 |
+| Âm Sương Trạch (`am_suong`) | Có quái | 50 | 66 (3) | 133 | 2,6 | 0,41 |
+| Hàn Vân Lĩnh (`han_van`) | Có quái | 50 | 62 (3) | 150 | 2,9 | 0,41 |
+| Lang Hoang (`lang_hoang`) | Có quái | 50 | 64 (1) | 143 | 2,8 | 0,42 |
+| Uy Vân Kinh (`uy_van`) | Có quái | 50 | 64 (1) | 136 | 2,7 | 0,40 |
+| Triều Khư (`trieu_khu`) | Có quái | 50 | 65 (3) | 139 | 2,7 | 0,41 |
+| U Hồn Điện (`u_hon_dien`) | Có quái | 50 | 64 (3) | 84 | 1,6 | 0,42 |
+| Kiếm Trạch (`kiem_trach`) | Có quái | 50 | 66 (1) | 111 | 2,2 | 0,42 |
+| Thiên Môn Hạ (`thien_mon_ha`) | Có quái | 50 | 65 (0) | 89 | 1,7 | 0,42 |
+| **Hồ Lâm Hải (`ho_lam_hai`)** | **Có quái (mới)** | 50 | **64 (2)** | **148** | **2,9** | 0,42 |
+| Ma Xà Hoang (`ma_xa_hoang`) | Trống (`{}`) | 50 | 0 (0) | 0 | 0,0 | 0,43 |
+| U Hùng Lĩnh (`u_hung_linh`) | Trống (`{}`) | 50 | 0 (0) | 0 | 0,0 | 0,43 |
+| Liệt Hổ Hoang (`liet_ho_hoang`) | Trống (`{}`) | 50 | 0 (0) | 0 | 0,0 | 0,44 |
+| Linh Viên Sơn (`linh_vien_son`) | Trống (`{}`) | 50 | 0 (0) | 0 | 0,0 | 0,43 |
+
+**Nhận xét 49.2:**
+1. **Không có hồi quy CPU từ mục 47.1 (`f0e78d86`, 30/11) đến `d62b9e0f` (19/12):** 10 bản đồ có quái (500 người) giữ đúng `5,462 ms` TB / `9,201 ms` p95 (mục 47.1: `5,50 / 9,34 ms`); chi phí mỗi người ở bản đồ có quái ổn định ở **`0,0109–0,0114 ms` TB** và **`0,0174–0,0191 ms` p95** (trung bình `~0,0183 ms` p95/người).
+2. **Tách chi phí phòng trống và phòng có quái:** so 11 bản đồ có quái (550 người: `6,018 / 9,564 ms`) với 15 bản đồ (750 người = 550 có quái + 200 trống: `6,471 / 11,045 ms`), 200 người đứng yên ở 4 bản đồ trống chỉ cộng `+0,453 ms` TB (`~0,0023 ms/người`, rẻ gấp ~4,8 lần phòng có quái) và `+1,481 ms` p95 (`~0,0074 ms/người`). Toàn bộ băng thông patch từng bản đồ đều nằm sâu dưới ngân sách (`<= 150 B/tick` vs trần `< 520 B/tick`).
+3. **Xác nhận dự báo của mục 47.1:** `bench --multi` mặc định (`50 x 15 = 750` người trong một luồng) ra **KHÔNG ĐẠT** ở p95 (`11,045 ms`, 3/3 lượt vượt 10 ms) thuần tuý vì tổng số người tăng lên 750, không phải do mã hỏng.
+
+### 49.3. `multi-room-load` (Colyseus thật, 20 phòng đồng thời: 15 world + 1 bí cảnh + 4 đấu trường)
+
+Lệnh chạy lại (3 lượt, `taskset -c 6`, tải máy `load average` 1 phút: **15,76–18,88**):
+```bash
+taskset -c 6 npm run multi-room-load -w server
+```
+
+#### Bảng RAM và Tick tổng (trung vị 3 lượt, so với mục 47.2):
+
+| Chỉ số | Mục 47.2 (10 world, 15 phòng) | Lần này (15 world, 20 phòng; 3 lượt) | Trung vị | Ngưỡng | Đánh giá |
+|---|---:|---|---:|---:|:---:|
+| RAM cơ sở (0 phòng) | 149 MB | 168 / 158 / 168 MB | **168 MB** | — | — |
+| RAM mọi phòng world | 194 MB (+45 MB) | 212 (+44) / 206 (+48) / 210 (+42) MB | **210 MB (+44 MB)** | — | — |
+| RAM đủ mọi loại phòng | 198 MB (+49 MB, ~3,3 MB/phòng) | 220 (+52) / 216 (+58) / 220 (+52) MB | **220 MB (+52 MB, ~2,6 MB/phòng)** | — | — |
+| Tick tổng TB | 0,08 ms | 0,09 / 0,20 / 0,06 ms | **0,09 ms** | < 10 ms | ĐẠT |
+| Tick tổng p95 | 0,16 ms | 0,22 / 0,71 / 0,13 ms | **0,22 ms** | < 10 ms | ĐẠT |
+| Tick tổng Max | 3,78 ms | 4,03 / 6,50 / 3,87 ms | **4,03 ms** | < 50 ms | ĐẠT |
+
+#### Bảng chi tiết Patch / RX theo phòng (trung vị 3 lượt, 4 bot / phòng world):
+
+| Bản đồ / Phòng | Loại | Bot | Patch TB (B/tick) | Ở trạm (B/tick) | Vùng quái (B/tick) | RX (KB/s) |
+|---|---|---:|---:|---:|---:|---:|
+| Lạc Hà Trấn (`lac_ha`) | world | 4 | 82 | 105 | 61 | 1,61 |
+| Hắc Phong Cốc (`hac_phong`) | world | 4 | 7 | 6 | 8 | 0,14 |
+| Âm Sương Trạch (`am_suong`) | world | 4 | 8 | 8 | 8 | 0,16 |
+| Hàn Vân Lĩnh (`han_van`) | world | 4 | 8 | 6 | 10 | 0,15 |
+| Lang Hoang (`lang_hoang`) | world | 4 | 5 | 4 | 4 | 0,10 |
+| Uy Vân Kinh (`uy_van`) | world | 4 | 6 | 7 | 5 | 0,11 |
+| Triều Khư (`trieu_khu`) | world | 4 | 7 | 6 | 9 | 0,14 |
+| U Hồn Điện (`u_hon_dien`) | world | 4 | 11 | 8 | 14 | 0,21 |
+| Kiếm Trạch (`kiem_trach`) | world | 4 | 8 | 7 | 8 | 0,16 |
+| Thiên Môn Hạ (`thien_mon_ha`) | world | 4 | 5 | 6 | 5 | 0,10 |
+| Hồ Lâm Hải (`ho_lam_hai`) | world | 4 | 11 | 9 | 14 | 0,22 |
+| Ma Xà Hoang (`ma_xa_hoang`) | world | 4 | 2 | 2 | 2 | 0,04 |
+| U Hùng Lĩnh (`u_hung_linh`) | world | 4 | 2 | 2 | 2 | 0,04 |
+| Liệt Hổ Hoang (`liet_ho_hoang`) | world | 4 | 1 | 1 | 1 | 0,03 |
+| Linh Viên Sơn (`linh_vien_son`) | world | 4 | 2 | 2 | 2 | 0,04 |
+| Linh Hư Bí Cảnh (`bi_canh_linh_hu`) | dungeon | 1 | 14 | — | 14 | 0,27 |
+| Đấu Trường 4 phòng (`arena_lac_ha`) | arena | 4 | 9 | — | 9 | 0,17 |
+
+**Nhận xét 49.3:** Mở đủ 20 phòng Colyseus chỉ tiêu tốn **220 MB VmRSS** (`+52 MB` so với cơ sở 168 MB, trung bình ~2,6 MB/phòng; mức cơ sở tăng ~19 MB so với mục 47.2 do dữ liệu 15 bản đồ & nội dung mới nạp lúc khởi động). Tick tổng p95 chỉ **0,22 ms** ngay cả dưới tải nền cao (`load 16–19`).
+
+### 49.4. Soak 10 phút, 100 bot (`--m7 --boss --sect`, cổng riêng `2587`)
+
+Lệnh chạy lại (tải máy `load average` 1 phút: **6,96** lúc bắt đầu -> **9,98** lúc kết thúc):
+```bash
+nice -n 10 npm run soak -w server -- --bots=100 --minutes=10 --m7 --boss --sect --port=2587 --out=/dev/shm/c-2302-soak-15map.json
+```
+
+| Chỉ số | Mục 46.4 (8 bản đồ, `5f9d1211`) | Lần này (15 bản đồ, `d62b9e0f`) | Ngưỡng | Đánh giá |
+|---|---:|---:|---:|:---:|
+| Bot đầu -> cuối | 100 -> 100 | **100 -> 100** (rớt 0) | rớt <= 5 % | ĐẠT |
+| VmRSS đầu / 5 phút / cuối | 187,75 / 214,27 / 213,33 MB | **199,83 / 227,27 / 228,52 MB** | — | — |
+| Tăng bộ nhớ sau warmup (5 phút) | -0,94 MB | **+1,25 MB** | <= 50 MB | ĐẠT |
+| Dốc nửa sau (OLS) | -0,152 MB/phút | **+0,123 MB/phút** | <= 1,00 MB/phút | ĐẠT |
+| Tick p95 phòng tệ nhất (TB / max) | 2,25 / 5,54 ms | **1,95 / 6,05 ms** | <= 10 ms | ĐẠT |
+| Tick overrun (> 50 ms) | 0 | **0** | 0 | ĐẠT |
+| CPU luồng chính / tick | 4,55 ms | **4,75 ms** | — | — |
+| Hàng đợi ghi (`inflight` / tuổi / lỗi) | 0 / 0 s / 0 | **0 / 0,0 s / 0** | tuổi <= 30 s, lỗi 0 | ĐẠT |
+| Độ trễ vòng lặp p99 (loop lag) | 40 ms | **45,9 ms** | <= 100 ms | ĐẠT |
+| Nhận WebSocket TB (p95) | 141 (202) B/tick | **144 (213) B/tick** (2,81 KB/s) | <= 600 B/tick | ĐẠT |
+| Cảnh báo giám sát / lỗi log / lỗi `/metrics` | 0 / 0 / 0 | **0 / 0 / 0** | 0 | ĐẠT |
+| `kiem-save`, tệp hỏng `*.hong-*` | 0, 0 | **0 lỗi** (100 NV, 100 chân linh, 4 tông môn), **0 tệp** | 0 | ĐẠT |
+| Bảo toàn Linh thạch | lệch ví 0 | **lệch ví 0** (29.600 + 8.545 - 18.547 = trần 38.145; ví 19.598 + kho 4.300) | 0 | ĐẠT |
+| Chiêu Nguyên Anh (`--m7`) | 6 / 6 (786 lượt) | **6 / 6** (**855 lượt**, đủ **18 / 18** chiêu cả game) | đủ 6 / 6 | ĐẠT |
+| **Chiêu trùm (`--boss`)** | 4 / 4 (19 lượt, chỉ phút 00) | **3 / 4** (**4 lượt** ở phút 00: `quat_duoi` 2, `goi_ran_con` 1, `phun_doc` 1; **thiếu `cuon_minh`**) | đủ 4 / 4 | **KHÔNG ĐẠT** (lỗi bot `--boss`) |
+| Lượt qua cổng vào bản đồ | 969 (đủ 8 bản đồ + bí cảnh 12) | **889** (10 / 15 bản đồ thường + bí cảnh 12; 5 bản đồ 0 lượt) | mọi bản đồ có lượt | **HẠN CHẾ CÔNG CỤ** (`countTravel = 8 < 15`) |
+
+Chi tiết lượt qua cổng (889 lượt, 0 `wrong_map`, 0 kẹt): `hac_phong` 167 · `am_suong` 160 · `lac_ha` 119 · `han_van` 106 · `lang_hoang` 55 · `uy_van` 55 · `liet_ho_hoang` 54 · `linh_vien_son` 54 · `ma_xa_hoang` 54 · `u_hung_linh` 53 · `bi_canh_linh_hu` 12. Cả 4 bản đồ mở nhưng trống mới đều thông cổng hai chiều; 5 bản đồ `trieu_khu`, `u_hon_dien`, `kiem_trach`, `thien_mon_ha`, `ho_lam_hai` không có lượt nào.
+
+**Nhận xét 49.4 (hai lỗi / hạn chế của công cụ soak, KHÔNG phải lỗi máy chủ):**
+1. **Toàn bộ chỉ số hệ thống / bộ nhớ / tick / băng thông / toàn vẹn dữ liệu ĐẠT tuyệt đối** (dốc RAM +0,123 MB/phút, tick p95 TB 1,95 ms, 0 overrun, loop lag p99 45,9 ms, 0 lỗi `kiem-save`, lệch ví 0).
+2. **Lý do soak thoát mã 1 — lặp lại và nặng hơn hiện tượng đã ghi ở mục 46.4:** ở mục 46.4, `--boss` chỉ nổ 19 lượt ở phút 00 rồi im suốt 9 phút sau; lần này chỉ còn 4 lượt ở phút 00 và thiếu `cuon_minh` (3/4). Bảng theo phút cho thấy từ phút 1 đến phút 3 đã có **9/15 bot săn trùm gục và luân hồi về Phàm Nhân** (`realm 0`), mất khả năng duy trì giao chiến với Xích Mãng sau phút đầu. Đây là lỗi kịch bản bot săn trùm `--boss` trong `soak.ts` (như mục 46.4 đã cảnh báo cần mở issue riêng).
+3. **Độ phủ cổng `travel` không phủ hết 15 bản đồ:** khi bật `--m7`, `allocateSoakRoles(100, 20)` chỉ cấp `countTravel = 8` bot (chỉ số `41..48`), chọn bản đồ khởi đầu theo `index % 15` rồi đi qua lại đúng một cặp cổng gần nhất. Với 8 bot đi qua lại từng cặp, 5/15 bản đồ (`trieu_khu`, `u_hon_dien`, `kiem_trach`, `thien_mon_ha`, `ho_lam_hai`) không được gán bot nào nên không có lượt qua cổng.
+
+### 49.5. Tổng kết tăng theo số bản đồ (`6 -> 8 -> 10 -> 15`) và kết luận sức chứa một tiến trình
+
+#### (a) Bảng tăng theo số bản đồ (`6 -> 8 -> 10 -> 11 có quái -> 15`, cùng máy `d62b9e0f`, P-core `taskset -c 4`):
+
+| Số bản đồ world | Tổng phòng Colyseus (`multi-room-load`) | VmRSS (`multi-room-load`) | `bench --multi` (`50/map`) Người / Quái | `bench` TB / p95 (ms) | Ghi chú |
+|---:|---:|---:|---:|---:|---|
+| 6 (mục 45 / nay) | 11 | 181 MB (mục 45) | 300 / 329 | 3,424 / 5,724 | 6/6 có quái (mục 47.1: 3,33 / 5,59) |
+| 8 (mục 46 / nay) | 13 | 196 MB (mục 46) | 400 / 462 | 4,388 / 7,261 | 8/8 có quái (mục 46 lúc 2 phòng trống: 3,23 / 5,63) |
+| 10 (mục 47 / nay) | 15 | 198 MB (mục 47) | 500 / 592 | 5,462 / 9,201 | 10/10 có quái (mục 47.1: 5,50 / 9,34) |
+| 11 có quái (nay) | — | — | 550 / 657 | 6,018 / 9,564 | 11/11 có quái (+`ho_lam_hai`), lượt 3 chạm 10,00 |
+| **15 (nay)** | **20** | **220 MB** (+52 MB) | **750 / 649** | **6,471 / 11,045** | 11 có quái + 4 trống (`--per-map 40` = 600 P đạt 8,431 ms p95) |
+
+#### (b) Kết luận bằng số: sức chứa tối đa của MỘT tiến trình Node.js (`p95 tổng < 10 ms`)
+- **Kiểm lại hệ số tuyến tính mục 47.1:** trên bản đồ CÓ QUÁI, chi phí vẫn giữ nguyên **`~0,0110 ms` TB / người** và **`~0,0183 ms` p95 / người** (trên P-core 5,3 GHz); RAM tăng tuyến tính nhẹ **`~2,6–3,3 MB` / phòng** (20 phòng chỉ 220 MB, không phải nút thắt). Nút thắt duy nhất là **CPU luồng chính theo tổng số người đang hoạt động**.
+- **Sức chứa một tiến trình hiện tại (11 bản đồ có quái + 4 bản đồ trống, rải đều 15 bản đồ):**
+  - Chạm trần tuyệt đối `p95 = 10,0 ms`: **~690 người đồng thời** (nội suy từ 600 người `8,431 ms` và 750 người `11,045 ms`, tức ~46 người/bản đồ).
+  - Ngưỡng vận hành an toàn (`p95 <= 9,0 ms`, giữ biên 10 %): **~620–630 người đồng thời**.
+- **Sức chứa một tiến trình khi CẢ 15 bản đồ đều sinh quái đầy đủ (sau khi điền quái Hùng-A1, Xà-A2, Liệt Hổ, Linh Viên Sơn):**
+  - Chạm trần tuyệt đối `p95 = 10,0 ms`: `10 / 0,0183 ≈` **~540 người đồng thời** (~36 người/bản đồ; đã xác nhận thực nghiệm ở 11 bản đồ có quái: 550 người -> trung vị `9,564 ms`, đỉnh `10,00 ms`).
+  - Ngưỡng vận hành an toàn (`p95 <= 9,0 ms`): **~480–500 người đồng thời** (~32–33 người/bản đồ) trên P-core; trên CPU lõi yếu hơn / E-core (`0,0152 ms` TB / `~0,024 ms` p95 mỗi người): **~350–400 người đồng thời**.
+
+#### (c) Phương án xử lý khi 15 bản đồ vượt ngưỡng mặc định (chỉ nêu để Dev A / người dùng quyết, không tự sửa mã)
+1. **Cách chấm `bench --multi` mặc định (đề xuất ưu tiên — PR công cụ riêng, A review):** giữ nguyên ngân sách `< 10 ms`, KHÔNG nới trần; thay vì mặc định `50 x MAPS.length` (nay là 750 người và sẽ còn phình khi thêm bản đồ), mặc định nên chốt theo **tổng số người một tiến trình** (ví dụ `--total-players 450` chia đều `Math.floor(450 / maps.length)` hoặc giữ `--per-map` khi truyền tường minh) VÀ in thêm cột `ms TB / người` và `ms p95 / người` để bắt hồi quy CPU độc lập với số lượng bản đồ.
+2. **Đo theo phòng nóng:** trong thực tế người chơi không rải đều 50 người ở cả 15 bản đồ cùng lúc; nếu muốn đo kịch bản thực tế hơn có thể thêm cấu hình phân bổ không đều (ví dụ 3–4 bản đồ đầu / cuối mỗi bản đồ 60–80 người, các bản đồ nhánh 10–15 người, tổng ~450 người).
+3. **Khi vượt ~500 người đồng thời trên bản chạy thật:** một tiến trình Node.js chạm giới hạn CPU luồng đơn (~540 người tối đa khi 15 bản đồ đều có quái); phương án mở rộng khi cần là tách nhiều tiến trình theo nhóm bản đồ và thay `Hub` trong bộ nhớ bằng `presence` của Colyseus (`AGENTS.md`, `docs/THIET_KE_NHIEU_BAN_DO.md`). Với quy mô hiện tại (< 480 người đồng thời), một tiến trình vẫn dư dả cả RAM lẫn CPU.
+
+#### (d) Đề xuất việc tiếp theo gửi Dev A
+1. **Công cụ `bench --multi`:** mở PR nhỏ (A review) giữ trần `< 10 ms`, bổ sung tuỳ chọn tổng người mục tiêu (ví dụ `--total-players 450` làm mặc định khi không truyền `--per-map`) và in `ms/người`.
+2. **Lỗi lặp lại `--boss` trong `soak.ts`:** mở issue riêng điều tra & sửa kịch bản bot săn trùm (từ mục 46.4 chỉ còn 19 lượt ở phút 00, nay tụt xuống 4 lượt / 3 trên 4 chiêu do 9/15 bot chết & luân hồi về Phàm Nhân trong 3 phút đầu).
+3. **Độ phủ cổng `travel` trong `soak.ts`:** mở issue nhỏ cập nhật cách gán / xoay cổng của bot `travel` khi `MAPS.length > countTravel` để soak 100 bot đi qua đủ cả 15 bản đồ (hiện chỉ phủ 10/15).
+
+
