@@ -9,7 +9,7 @@ import { sceneryViolations } from "./scenery-check";
 import { sanitizeScenery } from "./scenery-data";
 import { sampleCatalog } from "./scenery-fixture";
 import { DEFAULT_SCENERY_LIMITS } from "./scenery-types";
-import { sceneryEnabled, tempCatalog } from "./scenery-temp";
+import { sceneryEnabled, sceneryMode, tempCatalog } from "./scenery-temp";
 import type { Tier } from "../quality";
 
 adoptTiledMapFiles();
@@ -321,6 +321,30 @@ describe("catalog + hình tạm", () => {
       // chỉ cây: không có vật không chặn nào (chưa có hình cho thảm / cảnh)
       expect(hi.floor).toHaveLength(0);
     }
+  });
+});
+
+describe("sceneryMode: chế độ cờ ?scenery (PR1 của L5, mặc định TẮT)", () => {
+  it("`1` = tường minh (dev: lùi hình tạm), `auto` = đường người chơi (chỉ gói thật), còn lại TẮT (kể cả `0`, không cờ)", () => {
+    expect(sceneryMode("?scenery=1")).toBe("explicit");
+    expect(sceneryMode("?a=1&scenery=1&b=2")).toBe("explicit");
+    expect(sceneryMode("?scenery=auto")).toBe("auto");
+    for (const off of [
+      "",
+      "?debug=1",
+      "?scenery=0",
+      "?scenery=",
+      "?scenery=true",
+      "?scenery=2",
+      "?scenery=AUTO",
+      "?SCENERY=1",
+    ])
+      expect(sceneryMode(off), off).toBe("off");
+  });
+  it("`sceneryEnabled` bật ở cả hai chế độ bật và tắt ở `off`", () => {
+    expect(sceneryEnabled("?scenery=auto")).toBe(true);
+    expect(sceneryEnabled("?scenery=1")).toBe(true);
+    expect(sceneryEnabled("?scenery=0")).toBe(false);
   });
 });
 
