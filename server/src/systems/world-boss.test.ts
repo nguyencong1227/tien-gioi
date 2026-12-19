@@ -595,7 +595,7 @@ describe("world-boss: fuzz điểm đóng góp (#1031 lát 2 — bất biến l�
     };
   }
 
-  it("TRẦN HỖ TRỢ 30%: qua 5000 cặp (sát thương, hỗ trợ) NGUYÊN ngẫu nhiên với hỗ trợ > sát thương (hỗ trợ RÕ vượt trần vì cap = 30/70·sát thương < sát thương), phần hỗ trợ QUY RA = cap CHẶT NHỎ HƠN hỗ trợ thô (không 'cày hỗ trợ' vô hạn mà không đánh); đột biến bỏ `Math.min(s, cap)` trong worldBossPoints -> pts − sát thương = hỗ trợ -> ca này đỏ", () => {
+  it("TRẦN HỖ TRỢ 30%: qua 5000 cặp (sát thương, hỗ trợ) NGUYÊN ngẫu nhiên với hỗ trợ > sát thương (hỗ trợ RÕ vượt trần vì cap = 30/70·sát thương < sát thương), phần hỗ trợ QUY RA chặt NHỎ HƠN hỗ trợ thô VÀ ≤ 30% TỔNG ĐIỂM (không 'cày hỗ trợ' vô hạn mà không đánh; đột biến bỏ `Math.min(s, cap)` HOẶC nới công thức trần -> pts − sát thương vượt -> ca này đỏ)", () => {
     const next = rng(0x5eed1234);
     let checked = 0;
     for (let i = 0; i < 5000; i++) {
@@ -607,9 +607,15 @@ describe("world-boss: fuzz điểm đóng góp (#1031 lát 2 — bất biến l�
       if (support <= damage) continue;
       checked++;
       const pts = worldBossPoints(damage, support);
-      // worldBossPoints = damage + min(support, cap); hỗ trợ > cap => min = cap < support.
+      // (1) worldBossPoints = damage + min(support, cap); hỗ trợ > cap => min = cap < support.
       // Bỏ `Math.min` (ghi đủ support): pts − damage = support -> KHÔNG < support -> ca này bắt được.
       expect(pts - damage, `lần ${i}`).toBeLessThan(support);
+      // (2) Bất biến NGỮ NGHĨA: phần hỗ trợ ≤ WORLD_BOSS_SUPPORT_CAP_PCT % TỔNG ĐIỂM.
+      // Real (bị trần): pts − damage = cap = 30/70·damage = 30%·pts (chặt, sai số DP ~1e-10 << EPS).
+      // Nới công thức trần (vd 30% -> 45%): pts − damage VƯỢT 30%·pts -> ca này bắt được (EPS hấp thụ nhiễu DP, KHÔNG bắt đột biến nhỏ hơn 1e-6).
+      expect(pts - damage, `lần ${i} vượt trần 30% tổng điểm`).toBeLessThanOrEqual(
+        (WORLD_BOSS_SUPPORT_CAP_PCT / 100) * pts + 1e-6,
+      );
     }
     expect(checked, "phải xét được ít nhất một ca hỗ trợ vượt trần").toBeGreaterThan(0);
   });
