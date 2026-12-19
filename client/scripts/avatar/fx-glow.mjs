@@ -29,8 +29,8 @@ export const GL = {
     anh: "FX-gio-tay-neo",
     ten: "quầng giơ tay phóng",
     doi_tuong: "Quầng giơ tay phóng (chiêu bắn đạn / nova)",
-    ta: "bốn khung giơ tay phóng phải",
-    vet: "quầng khí ba sắc tụ ở bàn tay trái khi giơ cao (khung 1), loé bốn tia khi đẩy ra (khung 2)",
+    ta: "bốn khung giơ tay phải",
+    vet: "quầng khí ở tay trái, loé bốn tia khi đẩy ra",
     hien_tai: "đang dùng: chibi 32x40 không có tư thế giơ tay riêng, mọi chiêu phát ba khung chém",
   },
   cast_channel: {
@@ -41,7 +41,7 @@ export const GL = {
     ten: "quầng kết ấn",
     doi_tuong: "Quầng kết ấn (chiêu tự thân / hào quang / trận kỳ)",
     ta: "bốn khung kết ấn phải",
-    vet: "quầng khí ba sắc giữa hai bàn tay chụm trước ngực (khung 1), thêm vòng khí dẹt khi vận khí (khung 2)",
+    vet: "quầng khí giữa hai tay chụm, thêm vòng khí dẹt",
     hien_tai: "đang dùng: chibi 32x40 không có tư thế kết ấn riêng, mọi chiêu phát ba khung chém",
   },
 };
@@ -276,7 +276,7 @@ export function writeGlowTuLam(dir) {
         chu,
         ten: `${G.ten}, nhân vật lớp ${S.id}`,
         anh: `${G.ma}/${chu}.png`,
-        chu_thich: `${G.ta}, nhân vật lớp ${S.id} (cỡ chọn ở NV-05): ${G.vet}, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm`,
+        chu_thich: `${G.ta}, nhân vật lớp ${S.id} (cỡ chọn ở NV-05): ${G.vet} (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm`,
         co_goc: [strip.w / n, strip.h],
         so_khung: n,
         ngay: GL_NGAY,
