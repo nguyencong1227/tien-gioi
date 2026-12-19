@@ -396,7 +396,7 @@ def with_dia_hinh(sheet, mid):
 
 # Tờ CẢNH QUAN tự làm (mục 84, #2141; `docs/THIET_KE_CANH_DA_DANG.md` mục 2.3): khung cây / thảm / cảnh của `docs/canh-quan/<id>.md` do `client/scripts/canh-quan/dung-to.mjs` vẽ
 # (KHỚP `TO_BAN_DO` ở đó), nối DƯỚI ảnh đã đùn mép để nền + cây + cảnh quan chung MỘT texture. Client chỉ buộc ĐÚNG chiều rộng (`visualImageFits`); trần ảnh 396 x 1008.
-CANH_QUAN_TU_LAM = {"lac_ha": os.path.join("canh-quan", "to-lac_ha.png"), "hac_phong": os.path.join("canh-quan", "to-hac_phong.png"), "am_suong": os.path.join("canh-quan", "to-am_suong.png"), "han_van": os.path.join("canh-quan", "to-han_van.png"), "lang_hoang": os.path.join("canh-quan", "to-lang_hoang.png")}
+CANH_QUAN_TU_LAM = {"lac_ha": os.path.join("canh-quan", "to-lac_ha.png"), "hac_phong": os.path.join("canh-quan", "to-hac_phong.png"), "am_suong": os.path.join("canh-quan", "to-am_suong.png"), "han_van": os.path.join("canh-quan", "to-han_van.png"), "lang_hoang": os.path.join("canh-quan", "to-lang_hoang.png"), "ho_lam_hai": os.path.join("canh-quan", "to-ho_lam_hai.png"), "thien_mon_ha": os.path.join("canh-quan", "to-thien_mon_ha.png")}
 ANH_CAO_TOI_DA = 1008
 
 
