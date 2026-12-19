@@ -1116,7 +1116,7 @@ const AMBUSH_STEPS: StepDef[] = [
       "Chặn đường: gieo nhân vật vùng hoang -> buộc gặp chặn đường -> hộp thoại Chiến/Bỏ chạy hiện -> bỏ chạy trả Linh thạch đóng hộp thoại",
     input: "keyboard",
     viewports: ["412x915"],
-    forceAmbush: true, //BUỘC chạy với cờ --ambush (server AMBUSH=on); guard test play-ambush canh
+    forceAmbush: true, // BUỘC chạy với cờ --ambush (server AMBUSH=on); guard test play-ambush canh
     seed: (() => {
       // Toạ độ hoang Lạc Hà ngay rìa trấn (kiểm bằng script: dangerAt ~0,17 > 0, KHÔNG inSafe, KHÔNG chặn đường): vừa đủ danger để
       // lần tung cưỡng bức trúng (random=0 < ambushRollP(danger>0)), vừa ít trùm gần — dù sao `forceAmbush` cũng đẩy trùm trong tầm
@@ -1127,7 +1127,7 @@ const AMBUSH_STEPS: StepDef[] = [
       // 1. Chờ hộp thoại chặn đường hiện (forceAmbush đã ném trúng + bỏ hồi vào phòng).
       await tab.waitFor(modalShown("ambush-modal"), "hộp thoại chặn đường hiện", 8000);
       await tab.waitFrames(2);
-      await tab.snap("1-hoi-thao");
+      await tab.snap("1-hop-thoai");
       // 2. Kiểm chữ kẻ chặn đường có present (hộp thoại thật, KHÔNG phải màn trống): ném lỗi nếu #ambush-foe rỗng.
       const foe = await tab.ev(`document.getElementById('ambush-foe')?.textContent ?? ''`);
       if (!foe.trim())
@@ -1218,6 +1218,19 @@ export const STEPS: StepDef[] = [
   ...SECT_FUND_STEPS,
   ...AMBUSH_STEPS,
 ];
+
+/**
+ * Tự bật chặn đường (`AMBUSH=on`) cho tiến trình thử: khi truyền cờ `--ambush`, HOẶC khi MỌI bước được chọn đều cần
+ * `forceAmbush` (vd `--only ambush-wild`, `--scenario ambush`). Lựa chọn TRỘN không có `--ambush` thì KHÔNG bật — vì bật
+ * cho cả phiên sẽ làm các bước đi bộ đường dài (chương 5-10) gặp chặn đường thật giữa chừng, che màn hình, hết giờ. Các bước
+ * `forceAmbush` trong lựa chọn trộn đó sẽ bị BỎ (xem vòng chạy chính) kèm thông báo, chứ không để cả phiên đỏ oan.
+ */
+export function needAmbushFor(
+  ambushFlag: boolean,
+  steps: readonly { forceAmbush?: boolean }[],
+): boolean {
+  return ambushFlag || (steps.length > 0 && steps.every((s) => s.forceAmbush === true));
+}
 
 // ---------------------------------------------------------------------------
 // Chạy trọn bộ: MỘT Chrome, nhiều tab; mỗi (bước × khung) = một tab đăng nhập.
@@ -1433,6 +1446,9 @@ async function main() {
   mkdirSync(outShots, { recursive: true });
 
   const steps = selectSteps(STEPS, only, scenarios);
+  // Tự bật AMBUSH cho tiến trình thử chỉ khi mọi bước được chọn đều cần (hoặc có cờ --ambush); lựa chọn trộn không cờ thì bỏ
+  // các bước forceAmbush (below) thay vì bật AMBUSH cho cả phiên (sẽ làm bước đi bộ dài gặp chặn đường thật giữa chừng).
+  const needAmbush = needAmbushFor(runArgs.ambush, steps);
   // Kiểm tra trước viewports filter để fail-fast ngay lập tức nếu ID không hợp lệ
   if (vpFilter) {
     for (const step of steps) {
@@ -1441,7 +1457,7 @@ async function main() {
   }
 
   const startedAt = new Date().toISOString();
-  const server = await spawnPlaytestServer({ pickPort, ambush: runArgs.ambush });
+  const server = await spawnPlaytestServer({ pickPort, ambush: needAmbush });
   const chrome = launchChrome();
 
   let manifest: Manifest;
@@ -1449,6 +1465,11 @@ async function main() {
     const wsUrl = await waitForPageWs(chrome.cdpPort);
     const results: StepResult[] = [];
     for (const step of steps) {
+      // Lựa chọn trộn không bật AMBUSH: bỏ bước forceAmbush kèm thông báo (đừng để cả phiên đỏ vì một bước cần --ambush).
+      if (step.forceAmbush && !needAmbush) {
+        console.log(`⊘ bỏ bước ${step.id}: cần --ambush (forceAmbush) nhưng lựa chọn trộn KHÔNG bật AMBUSH`);
+        continue;
+      }
       const vps = pickViewports(step, vpFilter);
       for (const vp of vps) {
         const name = `AI Playtest ${results.length + 1}`;
@@ -1478,7 +1499,7 @@ async function main() {
       commit: currentHeadSha(),
       startedAt,
       finishedAt: new Date().toISOString(),
-      server: { port: server.port, ambush: runArgs.ambush },
+      server: { port: server.port, ambush: needAmbush },
       steps: results,
       summary: { steps: results.length, failed, consoleErrors, findings },
     };

@@ -249,15 +249,18 @@ export async function spawnPlaytestServer(opts: SpawnOptions): Promise<PlaytestS
         ambushOf(w, c).cooldownUntil = 0; // (cooldown) bỏ login-cooldown 3p + hồi (chỉ cho lần tung cưỡng bức; mở hộp thoại rồi `fight` đặt lại)
         for (const [id, mc] of w.mctrl) {
           if (mc.target === sid) mc.target = null; // (combat) quái ngừng nhắm người chơi
-          if (mc.def.boss !== true) continue;
+          // (boss) chỉ đụng trùm còn sống trong tầm — ĐÚNG điều kiện `bossNear` (`systems/ambush.ts`): trùm thế giới có `mc.boss`
+          // đặt nhưng `mc.def.boss` KHÔNG true, nên phải xét cả hai (để trùm thế giới cũng bị đẩy ra).
+          if (mc.boss === undefined && mc.def.boss !== true) continue;
           const m = w.state.monsters.get(id);
           if (!m || m.hp <= 0) continue;
           const dx = m.x - p.x;
           const dy = m.y - p.y;
           if (Math.hypot(dx, dy) > MONSTER_WAKE_DIST) continue; // (boss) trùm ngoài tầm đánh thức → không đụng
           // Đẩy trùm ra xa người chơi vượt MONSTER_WAKE_DIST: vị trí trùm sinh NGẪU NHIÊN mỗi phòng (trọng số danger), có thể lọt
-          // vào tầm — KHÔNG phải điều kiện thử. Cập nhật home để không lang thang về lại; chỗ mới ngoài vùng nhìn nên client KHÔNG
-          // thấy, test chỉ kiểm hộp thoại. (Cùng tinh thần bỏ hồi / bỏ xác suất / làm dịu giao chiến của force.)
+          // vào tầm — KHÔNG phải điều kiện thử. Đặt CẢ homeX/homeY (quái đi về home khi vượt `RETURN_HOME_DIST`, `monsters.ts`)
+          // cùng wanderX/wanderY để KHÔNG lang thang về lại; chỗ mới ngoài vùng nhìn nên client KHÔNG thấy, test chỉ kiểm hộp thoại.
+          // (Cùng tinh thần bỏ hồi / bỏ xác suất / làm dịu giao chiến của force.)
           const want = MONSTER_WAKE_DIST + 240;
           let nx: number;
           let ny: number;
@@ -269,14 +272,27 @@ export async function spawnPlaytestServer(opts: SpawnOptions): Promise<PlaytestS
             nx = p.x + want;
             ny = p.y;
           }
-          m.x = Math.min(Math.max(nx, 96), w.map.worldW - 96);
-          m.y = Math.min(Math.max(ny, 96), w.map.worldH - 96);
-          mc.wanderX = m.x;
-          mc.wanderY = m.y;
+          nx = Math.min(Math.max(nx, 96), w.map.worldW - 96);
+          ny = Math.min(Math.max(ny, 96), w.map.worldH - 96);
+          m.x = nx;
+          m.y = ny;
+          mc.homeX = nx;
+          mc.homeY = ny;
+          mc.wanderX = nx;
+          mc.wanderY = ny;
         }
-        // Tung MỘT lần cưỡng bức: xúc xắc về 0 (dưới ngưỡng `ambushRollP(danger>0)` → luôn trúng), rồi trả kết quả mở hộp thoại.
+        // Full HP trước lần tung cưỡng bức: runner tắt newbie-guide nên quái quanh hạt giống có thể đã tụt máu dưới
+        // `AMBUSH_MIN_HP_PCT` → nhánh `hp` của `ambushBlocked` trả lỗi. Đặt lại máu đầy để chỉ kiểm luồng hộp thoại thật.
+        p.hp = p.maxHp;
+        // Tung MỘT lần cưỡng bức: xúc xắc về 0 (dưới ngưỡng `ambushRollP(danger>0)` → luôn trúng). PlaytestServer dùng CHUNG
+        // cho mọi bước của phiên nên PHẢI khôi phục `random` sau (try/finally) — ghi đè vĩnh viễn sẽ kẹt mọi bước sau ở random()===0.
+        const prevRandom = w.ambush.random;
         w.ambush.random = () => 0;
-        return rollAmbush(w, sid, p, c);
+        try {
+          return rollAmbush(w, sid, p, c);
+        } finally {
+          w.ambush.random = prevRandom;
+        }
       }
       return false;
     },
