@@ -368,7 +368,7 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
     ambient: { color: 0xbccbd6, alpha: 0.16 },
     vignette: { color: 0x0c1118, strength: 0.5 },
     fog: { color: 0xd8e2ea, alpha: 0.2, speed: 11 },
-    weather: { kind: "blizzard", rate: 10 },
+    weather: { kind: "blizzard", rate: 22 },
     water: { shimmer: 0xdcecf6, alpha: 0.34, speed: 4 },
     decor: {
       density: { tuft: 0.03, flower: 0.006, pebble: 0.06, mushroom: 0.01, bush: 0.045 },
@@ -388,7 +388,7 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
     ambient: { color: 0xe2c27c, alpha: 0.15 },
     vignette: { color: 0x1a1008, strength: 0.5 },
     fog: { color: 0xeed9a8, alpha: 0.14, speed: 12 },
-    weather: { kind: "razor", rate: 10 },
+    weather: { kind: "razor", rate: 14 },
     water: { shimmer: 0xf0dca0, alpha: 0.26, speed: 5 },
     decor: {
       density: { tuft: 0.06, flower: 0.006, pebble: 0.035, mushroom: 0.006, bush: 0.05 },
@@ -408,7 +408,7 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
     ambient: { color: 0xb8d8c4, alpha: 0.15 },
     vignette: { color: 0x0c1810, strength: 0.48 },
     fog: { color: 0xdcecdf, alpha: 0.2, speed: 8 },
-    weather: { kind: "incense", rate: 8 },
+    weather: { kind: "incense", rate: 10 },
     water: { shimmer: 0xd4f0e0, alpha: 0.3, speed: 4 },
     decor: {
       density: { tuft: 0.04, flower: 0.012, pebble: 0.045, mushroom: 0.02, bush: 0.04 },
