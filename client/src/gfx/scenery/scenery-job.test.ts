@@ -324,37 +324,22 @@ describe("catalog + hình tạm", () => {
   });
 });
 
-describe("sceneryMode: chế độ cờ ?scenery (PR1 của L5, mặc định TẮT)", () => {
-  it("`1` = tường minh (dev: lùi hình tạm), `auto` = đường người chơi (chỉ gói thật), còn lại TẮT (kể cả `0`, không cờ)", () => {
+describe("sceneryMode: chế độ cờ ?scenery (L5 PR3: MẶC ĐỊNH BẬT)", () => {
+  it("không cờ / `auto` / giá trị lạ = `auto` (đường người chơi); `1` = tường minh; CHỈ `0` tắt", () => {
+    expect(sceneryMode("")).toBe("auto");
+    expect(sceneryMode("?debug=1")).toBe("auto");
+    expect(sceneryMode("?scenery=auto")).toBe("auto");
+    for (const odd of ["?scenery=", "?scenery=true", "?scenery=2", "?scenery=AUTO", "?SCENERY=0"])
+      expect(sceneryMode(odd), odd).toBe("auto");
     expect(sceneryMode("?scenery=1")).toBe("explicit");
     expect(sceneryMode("?a=1&scenery=1&b=2")).toBe("explicit");
-    expect(sceneryMode("?scenery=auto")).toBe("auto");
-    for (const off of [
-      "",
-      "?debug=1",
-      "?scenery=0",
-      "?scenery=",
-      "?scenery=true",
-      "?scenery=2",
-      "?scenery=AUTO",
-      "?SCENERY=1",
-    ])
-      expect(sceneryMode(off), off).toBe("off");
+    expect(sceneryMode("?scenery=0")).toBe("off");
+    expect(sceneryMode("?a=1&scenery=0&b=2")).toBe("off");
   });
-  it("`sceneryEnabled` bật ở cả hai chế độ bật và tắt ở `off`", () => {
+  it("`sceneryEnabled` bật ở mọi chế độ trừ `off` (`?scenery=0`)", () => {
+    expect(sceneryEnabled("")).toBe(true);
     expect(sceneryEnabled("?scenery=auto")).toBe(true);
     expect(sceneryEnabled("?scenery=1")).toBe(true);
     expect(sceneryEnabled("?scenery=0")).toBe(false);
-  });
-});
-
-describe("sceneryEnabled: cờ ?scenery=1 (mặc định TẮT)", () => {
-  it("chỉ ?scenery=1 mới bật", () => {
-    expect(sceneryEnabled("")).toBe(false);
-    expect(sceneryEnabled("?debug=1")).toBe(false);
-    expect(sceneryEnabled("?scenery=1")).toBe(true);
-    expect(sceneryEnabled("?a=1&scenery=1")).toBe(true);
-    for (const bad of ["?scenery=0", "?scenery=true", "?scenery=", "?scenery=2", "?SCENERY=1"])
-      expect(sceneryEnabled(bad), bad).toBe(false);
   });
 });

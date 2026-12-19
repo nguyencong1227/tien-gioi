@@ -71,7 +71,9 @@ try {
   });
 
   for (const id of MAPS) {
-    await send("Page.navigate", { url: `${BASE_URL}/?dungeon=mock&debug=1&visual=1&map=${id}` });
+    await send("Page.navigate", {
+      url: `${BASE_URL}/?dungeon=mock&debug=1&visual=1&scenery=0&map=${id}`,
+    });
     const ready = await waitUntilTrue(
       async () =>
         Boolean(
