@@ -1,4 +1,5 @@
 // E2E THẬT cảnh quan đa dạng, lát L2 (#2146 mục 84): Chrome headless + client đã build, cảnh giả `?crowd=`, bản đồ `kiem_trach` (2325 ô cây, nhiều nhất), lớp hình Tiled BẬT (`visual=1`), CPU giảm 4x.
+// Chạy: `npm run build -w client && npm run e2e:canh-quan -w server [-- --slow-frame <ms>]` (cần google-chrome; `--slow-frame` / `TG_SLOW_FRAME_MS` giả khung chậm của runner WebGL phần mềm, xanh ở dải 25-50 ms).
 // Khẳng định, trên Chrome thật:
 //   0. KHÔNG có `?scenery=1` (mặc định): không có số liệu cảnh quan, mọi cây là sprite mặc định (không nhuộm, cùng cỡ), không bộ mờ che người;
 //   1. CÓ `?scenery=1`: việc rải CHIA LÁT (nhiều lát, mỗi khung <= ngân sách), không dựng trong một khung (khung dài nhất trong lúc rải dưới ngưỡng); xong thì thay cây MỘT lần;
@@ -22,6 +23,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import express from "express";
 import { Tab, killChrome, listenWithRetry, removeTmpDirs, sleep } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -164,9 +166,12 @@ async function main() {
       mobile: true,
     });
     await T.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    // `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả khung chậm của runner WebGL phần mềm (`chrome-slow-frame.ts`; AGENTS.md mục Test: kịch bản có kiểm thời gian / khung hình phải xanh ở dải 25-50 ms)
+    const SLOW_MS = slowFrameMs();
+    if (SLOW_MS) out(`  giả khung chậm: mỗi khung bận thêm ${SLOW_MS} ms`);
     await T.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `try { localStorage.setItem("tg_quality", "mid"); localStorage.setItem("tg_newbie_guide_dismissed", "1"); } catch (e) { /* about:blank: không có localStorage, KHÔNG được ném lỗi (ở một lõi sự kiện này kịp vào T.errors và làm đỏ oan) */ }
-        window.__frames = []; window.__stepLog = []; (() => { let last = performance.now(); const f = (t) => { window.__frames.push(Math.round(t - last)); last = t; const sc = window.__scene; window.__stepLog.push(sc && sc.scenery ? sc.scenery.steps : -1); requestAnimationFrame(f); }; requestAnimationFrame(f); })();`,
+        window.__frames = []; window.__stepLog = []; (() => { let last = performance.now(); const f = (t) => { window.__frames.push(Math.round(t - last)); last = t; const sc = window.__scene; window.__stepLog.push(sc && sc.scenery ? sc.scenery.steps : -1); requestAnimationFrame(f); }; requestAnimationFrame(f); })();${slowFrameSource(SLOW_MS)}`,
     });
     const open = async (query: string) => {
       await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?${query}` });
@@ -580,12 +585,12 @@ async function main() {
     }
 
     // ---------------------------------------------------------------- 6. L1b: gói có `scenery.json`
-    const runPack = async (mode: typeof sceneryMode) => {
+    const runPack = async (mode: typeof sceneryMode, flag = "1") => {
       sceneryMode = mode;
       sceneryHits = 0;
       await T.send("Page.navigate", { url: "about:blank" });
       await T.send("Page.navigate", {
-        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=1`,
+        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=${flag}`,
       });
       await T.waitFor(
         `!!window.__scene && !!window.__scene.state?.players`,
@@ -659,6 +664,97 @@ async function main() {
       `gói không có tệp: ${JSON.stringify(gone.s)} xin=${gone.hits}`,
     );
     ok("gói không có scenery.json: catalog tạm và KHÔNG tải tệp");
+
+    // 6e. PR1 của L5 (A, 19/12; `docs/THIET_KE_CANH_DA_DANG.md` mục "L5" điều kiện 5): chế độ `?scenery=auto` = đường người chơi sẽ thấy khi bật mặc định: CHỈ gói THẬT (mọi cây có khung thật),
+    // thiếu / hỏng / rỗng / còn cây hình tạm thì BỎ HẲN (state "kept", source "none"), giữ cây mặc định, KHÔNG hình tạm, không lỗi trang; `?scenery=0` và không cờ: \`scenery\` giữ undefined (cổng perf-scenery của C dựa vào đó).
+    const defaultsOf = async () =>
+      Number(
+        await ev(
+          `window.__scene.visualTrees.filter((t) => t.frame.name === "tg-tree" && t.visible).length`,
+        ),
+      );
+    const scSpritesOf = async () =>
+      Number(
+        await ev(
+          `window.__scene.visualTrees.filter((t) => String(t.frame.name).startsWith("sc:")).length`,
+        ),
+      );
+    const treeCellsOf = Number(
+      await ev(`window.__scene.map.tiles.reduce((n, t) => n + (t === 4 ? 1 : 0), 0)`),
+    );
+    // gói chưa đủ khung thật (md mẫu: cây còn hình tạm có `looks`), tệp rỗng, hỏng, không có: bỏ hẳn
+    for (const mode of ["good", "empty", "badjson", "none"] as const) {
+      const r = await runPack(mode, "auto");
+      must(
+        r.s.state === "kept" && r.s.source === "none" && typeof r.s.error === "string",
+        `auto + gói "${mode}": phải bỏ hẳn (kept / none) kèm lý do: ${JSON.stringify(r.s)}`,
+      );
+      must(
+        r.s.objects === 0 && r.s.rocks === undefined && r.s.thamTiles === undefined,
+        `auto + "${mode}": không được rải gì: ${JSON.stringify(r.s)}`,
+      );
+      must(
+        r.tints.every((t) => t === 0xffffff),
+        `auto + gói "${mode}": cây không được nhuộm (hình tạm): ${JSON.stringify(r.tints)}`,
+      );
+      must(
+        (await defaultsOf()) === treeCellsOf && (await scSpritesOf()) === 0,
+        `auto + gói "${mode}": phải giữ ${treeCellsOf} cây mặc định, không sprite khung thật`,
+      );
+      must(r.hashSame, `auto + gói "${mode}": map.tiles đổi`);
+      ok(
+        `?scenery=auto + gói "${mode}": bỏ hẳn (${r.s.error}), giữ ${treeCellsOf} cây mặc định, không hình tạm`,
+      );
+    }
+    // gói đủ khung thật cho MỌI cây (bảng khung giả): auto nhận như `?scenery=1`
+    const autoReal = await runPack("frames", "auto");
+    must(
+      autoReal.s.state === "done" &&
+        autoReal.s.source === "pack" &&
+        autoReal.s.covered === autoReal.s.treeCells,
+      `auto + gói đủ khung thật: phải rải bằng gói: ${JSON.stringify(autoReal.s)}`,
+    );
+    ok(
+      `?scenery=auto + gói đủ khung thật: rải bằng gói (${autoReal.s.objects} cây), như ?scenery=1`,
+    );
+    // tệp thật của kiem_trach: theo CHÍNH tệp (còn cây hình tạm thì bỏ hẳn; khi I nối tờ thì tự thành "done")
+    const realPack = JSON.parse(
+      readFileSync(path.join(clientDist, "packs", "map-kiem_trach", "scenery.json"), "utf8"),
+    ) as { looks?: Record<string, unknown> };
+    const hasTempTrees = Object.keys(realPack.looks ?? {}).length > 0;
+    const autoFile = await runPack("real", "auto");
+    must(
+      hasTempTrees
+        ? autoFile.s.state === "kept" && autoFile.s.source === "none"
+        : autoFile.s.state === "done" && autoFile.s.source === "pack",
+      `auto + tệp THẬT của kiem_trach (cây hình tạm: ${hasTempTrees}): ${JSON.stringify(autoFile.s)}`,
+    );
+    ok(
+      `?scenery=auto + tệp thật của kiem_trach (${hasTempTrees ? "còn cây hình tạm" : "đủ khung thật"}): ${autoFile.s.state} / ${autoFile.s.source}`,
+    );
+    // cờ tắt: `?scenery=0` và KHÔNG cờ: `scenery` giữ undefined, không sprite cảnh quan, đúng cây mặc định
+    for (const flag of ["0", ""]) {
+      sceneryMode = "good";
+      await T.send("Page.navigate", { url: "about:blank" });
+      await T.send("Page.navigate", {
+        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1${flag === "" ? "" : `&scenery=${flag}`}`,
+      });
+      await T.waitFor(
+        `!!window.__scene && !!window.__scene.state?.players && window.__scene.visualTrees.length > 0`,
+        "cảnh dựng xong",
+        60000,
+      );
+      await sleep(2500);
+      must(
+        (await ev(`window.__scene.scenery === undefined`)) === true &&
+          (await scSpritesOf()) === 0 &&
+          (await defaultsOf()) === treeCellsOf,
+        `cờ tắt (${flag === "" ? "không cờ" : `scenery=${flag}`}): window.__scene.scenery phải undefined và giữ cây mặc định`,
+      );
+      ok(
+        `cờ tắt (${flag === "" ? "không có cờ" : `?scenery=${flag}`}): scenery = undefined, ${treeCellsOf} cây mặc định`,
+      );
+    }
 
     // ---------------------------------------------------------------- 7. L4 (#2141): gói có KHUNG THẬT của tờ cảnh quan
     // 7a. khung nằm trong ảnh: mọi cây vẽ bằng ĐÚNG khung của biến thể (toạ độ cắt, cỡ, điểm neo theo `ax` / `ay`), không nhuộm, không phóng thêm; vẫn phủ đúng ô cây, va chạm không đổi

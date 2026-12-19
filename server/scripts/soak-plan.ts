@@ -9,12 +9,15 @@
 import { mkdirSync } from "node:fs";
 import {
   HAN_VAN_ID,
+  MAPS,
   REALMS,
   SKILLS_M7,
   SKILL_MAX_LEVEL,
   skillReqMet,
   slotOpen,
   LEARNABLE_SLOTS,
+  type GameMap,
+  type MapDef,
   type SkillBook,
   type SkillDef,
   DEFAULT_MAP_ID,
@@ -191,6 +194,206 @@ export interface SeedSoakBotOptions {
   coin: number;
   dir: string;
   plan: M7BotPlan | null;
+}
+
+export interface TravelAssignment {
+  /** Bản đồ xuất phát của bot `travel`. */
+  mapId: string;
+  /** Cổng xuất phát trên `mapId` (bot đứng tại `portal.spawn` trong khu an toàn quanh cổng và qua lại cặp `mapId <-> toMapId`). */
+  portalId: string;
+  /** Bản đồ đích của cổng `portalId`. */
+  toMapId: string;
+}
+
+function edgeKeyOf(a: string, b: string): string {
+  return a < b ? `${a}|${b}` : `${b}|${a}`;
+}
+
+/**
+ * Xây tập cạnh phủ tối thiểu (edge cover) trên đồ thị cổng của `maps`:
+ * mỗi bot `travel` chỉ cần đi qua lại ĐÚNG MỘT cổng gần nhất giữa `mapId <-> toMapId` (luôn nằm trong khu an toàn quanh cổng,
+ * không băng ngang bản đồ cảnh giới cao dễ gục), nên mỗi bot phủ được 2 bản đồ.
+ * - Bước 1: mọi bản đồ lá (bậc 1) bắt buộc lấy cạnh duy nhất nối với nó.
+ * - Bước 2: chọn các cạnh nối 2 bản đồ đều chưa được phủ (1 bot phủ thêm 2 bản đồ).
+ * - Bước 3: nếu còn bản đồ đơn lẻ chưa phủ, lấy 1 cạnh kề nó.
+ * Với cây 15 bản đồ hiện tại (`MAPS`), tập phủ tối thiểu gồm đúng 8 cạnh -> vừa khít `countTravel = 8` của 100 bot `--m7` (#2302).
+ */
+export function buildTravelEdgeCover(maps: readonly MapDef[] = MAPS): TravelAssignment[] {
+  const validIds = new Set(maps.map((m) => m.id));
+  const uniqueEdges: TravelAssignment[] = [];
+  const seenEdge = new Set<string>();
+  const adj = new Map<string, TravelAssignment[]>();
+
+  for (const m of maps) {
+    adj.set(m.id, []);
+  }
+  for (const m of maps) {
+    for (const p of m.portals ?? []) {
+      if (!validIds.has(p.toMap) || p.toMap === m.id) continue;
+      const directed: TravelAssignment = { mapId: m.id, portalId: p.id, toMapId: p.toMap };
+      adj.get(m.id)!.push(directed);
+      const key = edgeKeyOf(m.id, p.toMap);
+      if (!seenEdge.has(key)) {
+        seenEdge.add(key);
+        uniqueEdges.push(directed);
+      }
+    }
+  }
+
+  const covered = new Set<string>();
+  const chosenKeys = new Set<string>();
+  const cover: TravelAssignment[] = [];
+  const pick = (edge: TravelAssignment) => {
+    const key = edgeKeyOf(edge.mapId, edge.toMapId);
+    if (chosenKeys.has(key)) return;
+    chosenKeys.add(key);
+    cover.push(edge);
+    covered.add(edge.mapId);
+    covered.add(edge.toMapId);
+  };
+
+  // Bước 1: mọi đỉnh lá (bậc 1) bắt buộc phải chọn cạnh duy nhất kề nó
+  for (const m of maps) {
+    const edges = adj.get(m.id) ?? [];
+    if (edges.length === 1 && !covered.has(m.id)) {
+      pick(edges[0]!);
+    }
+  }
+  // Bước 2: cạnh nối hai đỉnh đều chưa phủ
+  for (const e of uniqueEdges) {
+    if (!covered.has(e.mapId) && !covered.has(e.toMapId)) {
+      pick(e);
+    }
+  }
+  // Bước 3: đỉnh đơn lẻ còn chưa phủ
+  for (const m of maps) {
+    if (covered.has(m.id)) continue;
+    const first = adj.get(m.id)?.[0];
+    if (first) pick(first);
+  }
+  return cover;
+}
+
+/**
+ * Phân bổ cặp cổng xuất phát cho mọi bot vai `"travel"` (theo chỉ số bot 1-based `1..bots`) mà KHÔNG đổi số bot của `allocateSoakRoles`:
+ * - `cover.length` bot đầu nhận trọn tập cạnh phủ tối thiểu `buildTravelEdgeCover(maps)` để phủ toàn bộ bản đồ.
+ * - Các bot `travel` dư (ví dụ 10 bot khi không `--m7` so với 8 cạnh phủ) nhận tiếp các cạnh còn lại chưa nằm trong `cover`, rồi xoay vòng.
+ */
+export function planTravelAssignments(
+  roles: readonly SoakRole[],
+  bots: number,
+  maps: readonly MapDef[] = MAPS,
+): Map<number, TravelAssignment> {
+  const cover = buildTravelEdgeCover(maps);
+  const validIds = new Set(maps.map((m) => m.id));
+  const coverKeys = new Set(cover.map((e) => edgeKeyOf(e.mapId, e.toMapId)));
+  const extras: TravelAssignment[] = [];
+  const seen = new Set(coverKeys);
+  for (const m of maps) {
+    for (const p of m.portals ?? []) {
+      if (!validIds.has(p.toMap) || p.toMap === m.id) continue;
+      const key = edgeKeyOf(m.id, p.toMap);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      extras.push({ mapId: m.id, portalId: p.id, toMapId: p.toMap });
+    }
+  }
+  const ordered = [...cover, ...extras];
+  const out = new Map<number, TravelAssignment>();
+  if (ordered.length === 0) return out;
+
+  let travelOrdinal = 0;
+  for (let i = 1; i <= bots; i++) {
+    if (roles[i - 1] !== "travel") continue;
+    out.set(i, ordered[travelOrdinal % ordered.length]!);
+    travelOrdinal++;
+  }
+  return out;
+}
+
+/** Tập bản đồ (cả hai đầu cổng) được bao phủ bởi kế hoạch `travel`. */
+export function coveredTravelMaps(assignments: ReadonlyMap<number, TravelAssignment>): Set<string> {
+  const out = new Set<string>();
+  for (const a of assignments.values()) {
+    out.add(a.mapId);
+    out.add(a.toMapId);
+  }
+  return out;
+}
+
+/**
+ * Chọn đúng cổng xuất phát của bot `travel` theo kế hoạch `assign` (rút từ `soak.ts` để test đơn vị khoá dòng nối, theo góp ý của A ở #2307).
+ * Chỉ rơi về `map.portals[0]` khi không có `assign` hoặc `portalId` không có trên `map`.
+ */
+export function travelStartPortal(
+  map: GameMap,
+  assign?: TravelAssignment,
+): GameMap["portals"][number] | undefined {
+  if (assign) {
+    const matched = map.portals.find((p) => p.id === assign.portalId);
+    if (matched) return matched;
+  }
+  return map.portals[0];
+}
+
+/**
+ * Danh sách bản đồ thuộc `maps` chưa có lượt qua cổng nào khi phiên soak chạy đủ lâu (`durationSec >= 45`).
+ * Phiên ngắn (< 45 s) trả mảng rỗng để tránh cảnh báo sớm.
+ */
+export function missingTravelMaps(
+  mapVisits: ReadonlyMap<string, number>,
+  durationSec: number,
+  maps: readonly MapDef[] = MAPS,
+): string[] {
+  if (durationSec < 45) return [];
+  return maps.filter((m) => (mapVisits.get(m.id) ?? 0) === 0).map((m) => m.id);
+}
+
+/** Cảnh giới & bậc hợp lệ cho nhóm bot săn trùm `--boss` ở Hắc Phong Cốc (Kim Đan Hậu kỳ: `realm 3`, `tier 2`, sửa lỗi cũ `baseTier: 5` vượt biên `0..2`, #2308). */
+export const BOSS_HUNTER_REALM = 3;
+export const BOSS_HUNTER_TIER = REALMS[BOSS_HUNTER_REALM].tiers.length - 1;
+
+/** Điểm nghỉ an toàn của bot săn trùm: phía nam cổng bắc Hắc Phong Cốc (trong vùng an toàn bán kính 192 px của cổng bắc). */
+export const BOSS_HUNTER_SAFE_SPOT = { x: 2080, y: 220, r: 80 } as const;
+
+/** Túi đan hồi huyết gieo sẵn cho mỗi bot săn trùm (không mua từ ví -> không đổi bảo toàn Linh thạch, đủ stack hợp lệ qua `kiem-save`, #2308). */
+export const BOSS_HUNTER_POTIONS: readonly { itemId: string; qty: number }[] = [
+  { itemId: "dai_hoi_huyet_dan", qty: 20 },
+  { itemId: "hoi_huyet_dan", qty: 20 },
+];
+
+export interface BossHunterSeedConfig {
+  baseRealm: number;
+  baseTier: number;
+  plan: M7BotPlan | null;
+  potions: readonly { itemId: string; qty: number }[];
+}
+
+/** Cấu hình gieo một bot săn trùm `--boss`: đảm bảo cảnh giới / bậc hợp lệ và có túi đan hồi huyết (#2308). */
+export function bossHunterSeedConfig(
+  rawPlan: M7BotPlan | null | undefined,
+  mapId: string,
+): BossHunterSeedConfig {
+  return {
+    baseRealm: BOSS_HUNTER_REALM,
+    baseTier: BOSS_HUNTER_TIER,
+    plan: rawPlan ? { ...rawPlan, realm: BOSS_HUNTER_REALM, tier: BOSS_HUNTER_TIER, mapId } : null,
+    potions: BOSS_HUNTER_POTIONS,
+  };
+}
+
+/**
+ * Khi đuổi mục tiêu ở xa và đoạn thẳng bị cây / đá chặn: CẢ bot Nguyên Anh (`na`) LẪN bot săn trùm (`bossHunt`)
+ * đều cần đi vòng bằng BFS `pathToPortal`, không đâm đầu vào vật cản giữa vùng nguy hiểm (#2308).
+ * Nhận thunk `isSegmentClear` để ngắt sớm, không tính `segmentClear` vô ích cho bot thường mỗi nhịp.
+ */
+export function needsBfsPath(
+  isNaHunter: boolean,
+  isBossHunter: boolean,
+  isSegmentClear: () => boolean,
+): boolean {
+  if (!isNaHunter && !isBossHunter) return false;
+  return !isSegmentClear();
 }
 
 /**
