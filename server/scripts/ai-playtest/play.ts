@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import {
+  DEFAULT_MAP_ID,
   FINAL_CHOICE_DEFS,
   FINAL_CHOICE_QUEST_ID,
   NPC_BY_ID,
@@ -24,6 +25,7 @@ import {
   type NpcDef,
 } from "@tien-gioi/shared";
 import { getChromeGpuFlags, killChrome, removeTmpDirs, sleep } from "../e2e-kit";
+import { ACT_CONFIRM_GUARD_MS } from "../../../client/src/act-confirm";
 import {
   spawnPlaytestServer,
   currentHeadSha,
@@ -993,6 +995,109 @@ const TOUCH_STEPS: StepDef[] = [
   },
 ];
 
+// ---------------------------------------------------------------------------
+// Giao diện DOM cho kịch bản Tông môn (mục 60.1, PART 2 #1195): điền ô, bấm nút,
+// gửi biểu mẫu, hộp xác nhận — tất cả qua CDP `Runtime.evaluate` (pattern đã kiểm của e2e-tong-mon).
+// ---------------------------------------------------------------------------
+
+/** Bấm một phần tử (pointerdown rồi click, như người thật); ném nếu không có. */
+const sectClick = (tab: PlayTab, id: string) =>
+  tab.ev(
+    `(() => { const e = document.getElementById(${JSON.stringify(id)}); if (!e) throw new Error('không có #${id}'); e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); e.click(); return 1; })()`,
+  );
+
+/** Điền chữ vào ô input + phát sự kiện input (qty-stepper đọc lại số). */
+const sectFill = (tab: PlayTab, id: string, value: string) =>
+  tab.ev(
+    `(() => { const e = document.getElementById(${JSON.stringify(id)}); if (!e) throw new Error('không có #${id}'); e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`,
+  );
+
+/** Gửi biểu mẫu (requestSubmit); bỏ qua nếu vắng (không ném). */
+const sectSubmit = (tab: PlayTab, id: string) =>
+  tab.ev(`document.getElementById(${JSON.stringify(id)})?.requestSubmit?.(); 1`);
+
+/** Chữ trong một phần tử (rỗng nếu vắng). */
+const sectText = (tab: PlayTab, id: string) =>
+  tab.ev(`document.getElementById(${JSON.stringify(id)})?.textContent ?? ''`);
+
+/**
+ * Hộp xác nhận tông môn (lập / nộp): chờ hiện, kiểm chữ đúng, chờ qua cửa sổ chống click ma (`ACT_CONFIRM_GUARD_MS`) rồi bấm "Có"
+ * như người thật (e2e-tong-mon). Ném nếu chữ sai / hết hạn.
+ */
+async function confirmSectAct(tab: PlayTab, expectText: RegExp, what: string): Promise<void> {
+  await tab.waitFor(modalShown("act-confirm"), `hộp xác nhận ${what}`, 4000);
+  const t = (await sectText(tab, "act-confirm-text")).replace(/\s+/g, " ");
+  if (!expectText.test(t)) throw new Error(`Hộp xác nhận ${what} nêu sai: "${t}"`);
+  await sleep(ACT_CONFIRM_GUARD_MS + 150); // qua cửa sổ chống click ma
+  await sectClick(tab, "act-btn-yes");
+  await tab.waitFor(
+    `document.getElementById('act-confirm')?.hidden === true`,
+    `hộp ${what} đóng`,
+    4000,
+  );
+}
+
+/**
+ * Nhóm sect (mục 60.1, PART 2 #1195): một bước trọn luồng — gieo Linh thạch -> mở bảng Tông môn -> LẬP (form tên/biệt hiệu + hộp xác nhận, phí MẤT HẲN)
+ * -> góp quỹ qua Ô SỐ LƯỢNG. Mỗi khung chạy một nhân vật tên riêng ("AI Playtest N" do bộ chơi thử đặt) -> lập MỘT tông môn RIÊNG (tên/biệt hiệu cố định
+ * hợp lệ, không trùng vì mỗi lần chạy một server dữ liệu tạm mới), KHÔNG đụng khung khác. Tông chủ góp KHÔNG có hộp xác nhận (rút lại được) nên gửi thẳng.
+ */
+const SECT_FUND_STEPS: StepDef[] = [
+  {
+    id: "sect-fund",
+    scenario: "sect",
+    title:
+      "Tông môn: gieo Linh thạch -> mở bảng -> lập tông (form + xác nhận) -> góp quỹ qua ô số lượng (Tông chủ)",
+    input: "keyboard",
+    viewports: ["412x915"],
+    seed: (() => {
+      const t = getMap(DEFAULT_MAP_ID)!.townPx;
+      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: t.x, y: t.y, coin: 3000 };
+    })(),
+    action: async (tab) => {
+      // 1. Mở bảng Tông môn (G), chờ ô "chưa gia nhập" (form lập) -> chụp trạng thái trống
+      await tab.press(KEY.g);
+      await tab.waitFor(modalShown("sect-modal"), "bảng Tông môn mở", 4000);
+      await tab.waitFor(modalShown("sect-view-none"), "ô lập tông môn (chưa gia nhập)", 4000);
+      await tab.waitFrames(2);
+      await tab.snap("1-chua-lap");
+      // 2. Lập tông môn: điền tên + biệt hiệu, gửi form, xác nhận (phí 1.000 MẤT HẲN)
+      await sectFill(tab, "sect-input-name", "Playtest Phai");
+      await sectFill(tab, "sect-input-tag", "PT");
+      await sectSubmit(tab, "sect-form-create");
+      await confirmSectAct(
+        tab,
+        /^Lập tông môn «Playtest Phai» \[PT\]\? Tốn 1\.000 Linh thạch/,
+        "lập tông môn",
+      );
+      // 3. Sau khi lập: bảng chuyển sang chi tiết, mình là Tông chủ
+      await tab.waitFor(modalShown("sect-view-detail"), "bảng chi tiết sau khi lập", 4000);
+      const title = await sectText(tab, "sect-head-title");
+      if (!title.includes("Playtest Phai"))
+        throw new Error(`Tiêu đề bảng phải nêu tên tông môn "Playtest Phai", thực tế "${title}"`);
+      const rank = await sectText(tab, "sect-meta-my-rank");
+      if (!/Tông chủ/.test(rank))
+        throw new Error(`Người chơi phải là Tông chủ sau khi lập, thực tế "${rank}"`);
+      await tab.waitFrames(2);
+      await tab.snap("2-da-lap");
+      // 4. Góp quỹ: sang tab Quỹ, điền số lượng qua ô số lượng, gửi (Tông chủ rút lại được -> KHÔNG hỏi, gửi thẳng)
+      await sectClick(tab, "sect-tab-btn-treasury");
+      await tab.waitFor(modalShown("sect-tab-treasury"), "tab Quỹ của bảng Tông môn", 4000);
+      await sectFill(tab, "sect-input-deposit", "500");
+      await sectSubmit(tab, "sect-form-deposit");
+      // Chờ máy chủ xử lý: giá trị quỹ hiện 500 Linh thạch
+      await tab.waitFor(
+        `document.getElementById('sect-treasury-value')?.textContent?.replace(/\\D/g,'') === '500'`,
+        "quỹ hiện 500 Linh thạch sau khi góp",
+        5000,
+      );
+      await tab.waitFrames(2);
+      await tab.snap("3-gop-500");
+      return [];
+    },
+  },
+];
+
 export const STEPS: StepDef[] = [
   {
     id: "enter-game",
@@ -1056,6 +1161,7 @@ export const STEPS: StepDef[] = [
   ...CHAPTER_STEPS,
   ...FINAL_CHOICE_STEPS,
   ...TOUCH_STEPS,
+  ...SECT_FUND_STEPS,
 ];
 
 // ---------------------------------------------------------------------------
