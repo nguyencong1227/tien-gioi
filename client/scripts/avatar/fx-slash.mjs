@@ -40,7 +40,8 @@ function beat(S, dir, f, n) {
     let th = Math.atan2(J.wpTip.y - J.armR.hand.y, J.wpTip.x - J.armR.hand.x);
     if (prev !== null) th += TAU * Math.round((prev - th) / TAU);
     prev = th;
-    raw.push({ x: J.armR.hand.x, y: J.armR.hand.y, th });
+    const len = Math.hypot(J.wpTip.y - J.armR.hand.y, J.wpTip.x - J.armR.hand.x);
+    raw.push({ x: J.armR.hand.x, y: J.armR.hand.y, th, len });
   }
   const w0 = skeleton(S, "nam", dir, "slash", f - 1).weapon;
   const w1 = skeleton(S, "nam", dir, "slash", f).weapon;
@@ -62,6 +63,8 @@ function beat(S, dir, f, n) {
       x: p.x + e0.x + (e1.x - e0.x) * t,
       y: p.y + e0.y + (e1.y - e0.y) * t,
       th: p.th + e0.th + (e1.th - e0.th) * t,
+      // kiếm chĩa về phía người xem thì ngắn lại trên màn hình (hai đầu nhịp = 1: kiếm đã vẽ luôn đủ dài)
+      k: Math.min(1, p.len / (raw[0].len + (raw[n].len - raw[0].len) * t)),
     };
   });
 }
@@ -69,7 +72,10 @@ function beat(S, dir, f, n) {
 /** Quỹ đạo mũi kiếm của nhịp `f - 1 -> f` (`n + 1` điểm `[x, y]`, chưa làm tròn). */
 export function tipPath(S, dir, f, n = 24) {
   const R = reach(S);
-  return beat(S, dir, f, n).map((p) => [p.x + R * Math.cos(p.th), p.y + R * Math.sin(p.th)]);
+  return beat(S, dir, f, n).map((p) => [
+    p.x + R * p.k * Math.cos(p.th),
+    p.y + R * p.k * Math.sin(p.th),
+  ]);
 }
 /** Mũi kiếm ĐÃ VẼ của một khung `slash`. */
 export function tipOf(S, dir, f) {
@@ -103,10 +109,11 @@ export function slashFx(S, dir, f) {
       const p = pts[i];
       const cx = Math.cos(p.th);
       const cy = Math.sin(p.th);
-      for (let r = R - wide; r <= R; r += 0.4) {
+      const Rk = R * p.k;
+      for (let r = Rk - wide; r <= Rk; r += 0.4) {
         const x = Math.round(p.x + cx * r) + le;
         const y = Math.round(p.y + cy * r) + le;
-        const edge = (r - (R - wide)) / wide; // 0 = mép trong, 1 = mép ngoài (đường mũi kiếm)
+        const edge = (r - (Rk - wide)) / wide; // 0 = mép trong, 1 = mép ngoài (đường mũi kiếm)
         const v = fresh * (0.35 + 0.65 * edge);
         if (x < 0 || y < 0 || x >= W || y >= H) {
           if (v > 0.16) lost.add(`${x},${y}`);
