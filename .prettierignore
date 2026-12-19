@@ -20,5 +20,6 @@ docs/art/ngoai-hinh/**/anchors.json
 docs/art/ngoai-hinh/fx/**/slash.json
 docs/art/ngoai-hinh/fx/**/cast_thrust.json
 docs/art/ngoai-hinh/fx/**/cast_slam.json
+docs/art/ngoai-hinh/fx/**/cast_sweep.json
 # bảng khung của tờ cảnh quan tự làm: tệp sinh (`client/scripts/canh-quan/dung-to.mjs`), `to-canh-quan.test.ts` canh khớp bản vẽ lại
 docs/art/tu-lam/canh-quan/*.json

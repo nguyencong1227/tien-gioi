@@ -2,7 +2,7 @@
 // - `--lop` (mặc định `docs/art/ngoai-hinh/l0`): PNG từng lớp tô bằng bảng màu QUY ƯỚC + `anchors.json`, cho hai cỡ khung (hợp đồng với bộ ghép của client, L2).
 // - `--tu-lam` (mặc định `docs/art/tu-lam`): thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52 (người dùng chọn CỠ KHUNG), giữ mọi mã khác của manifest; kèm thẻ `FX-01` (vệt chém bám mũi kiếm, `fx-slash.mjs`).
 // - `--anh` (mặc định `docs/screenshots/tu-lam`): ảnh mẫu trên nền 360x640 và 1366x768 (x1 + x4).
-// - `--fx` (mặc định `docs/art/ngoai-hinh/fx`): lớp HIỆU ỨNG bám neo (#1829 M6: vệt chém bám mũi kiếm, `fx-slash.mjs`; vệt đâm `cast_thrust`, `fx-thrust.mjs`; vệt bổ xuống `cast_slam`, `fx-slam.mjs`); thư mục RIÊNG, không thêm tệp vào `l0/<cỡ>/` (hợp đồng lớp của bộ ghép).
+// - `--fx` (mặc định `docs/art/ngoai-hinh/fx`): lớp HIỆU ỨNG bám neo (#1829 M6: vệt chém bám mũi kiếm, `fx-slash.mjs`; vệt đâm `cast_thrust`, `fx-thrust.mjs`; vệt bổ xuống `cast_slam`, `fx-slam.mjs`; vệt quét ngang `cast_sweep`, `fx-sweep.mjs`); thư mục RIÊNG, không thêm tệp vào `l0/<cỡ>/` (hợp đồng lớp của bộ ghép).
 // Tất định: chạy lại không lệch byte nào (`client/src/nhan-vat-lop.test.ts` canh).
 import fs from "node:fs";
 import path from "node:path";
@@ -11,6 +11,7 @@ import { fileURLToPath, URL } from "node:url";
 import { composeFrame, frameLayers, LOOKS, OUTFITS } from "./compose.mjs";
 import { writeFx, writeFxShots, writeFxTuLam } from "./fx-slash.mjs";
 import { writeSlam, writeSlamShots, writeSlamTuLam } from "./fx-slam.mjs";
+import { writeSweep, writeSweepShots, writeSweepTuLam } from "./fx-sweep.mjs";
 import { writeThrust, writeThrustShots, writeThrustTuLam } from "./fx-thrust.mjs";
 import {
   headTileSize,
@@ -281,6 +282,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   writeFxTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeThrustTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeSlamTuLam(arg("--tu-lam", "docs/art/tu-lam"));
+  writeSweepTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeShots(arg("--anh", "docs/screenshots/tu-lam"));
   writeFx(arg("--fx", "docs/art/ngoai-hinh/fx"));
   writeFxShots(arg("--anh", "docs/screenshots/tu-lam"));
@@ -288,5 +290,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   writeThrustShots(arg("--anh", "docs/screenshots/tu-lam"));
   writeSlam(arg("--fx", "docs/art/ngoai-hinh/fx"));
   writeSlamShots(arg("--anh", "docs/screenshots/tu-lam"));
+  writeSweep(arg("--fx", "docs/art/ngoai-hinh/fx"));
+  writeSweepShots(arg("--anh", "docs/screenshots/tu-lam"));
   process.stdout.write(`Đã sinh mẫu nhân vật theo lớp (${MA}).\n`);
 }

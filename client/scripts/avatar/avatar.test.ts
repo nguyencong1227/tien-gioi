@@ -42,6 +42,21 @@ import {
   writeSlamTuLam,
 } from "./fx-slam.mjs";
 import {
+  composeSweep,
+  SW_ANIM,
+  SW_CUNG,
+  SW_KHUNG,
+  SW_MA,
+  sweepArc,
+  sweepBlade,
+  sweepFx,
+  sweepInfo,
+  sweepStripOf,
+  writeSweep,
+  writeSweepShots,
+  writeSweepTuLam,
+} from "./fx-sweep.mjs";
+import {
   composeThrust,
   TH_ANIM,
   TH_DAM,
@@ -511,6 +526,8 @@ describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
         expect(fs.readdirSync(dir).sort()).toEqual([
           "cast_slam.json",
           "cast_slam.png",
+          "cast_sweep.json",
+          "cast_sweep.png",
           "cast_thrust.json",
           "cast_thrust.png",
           "slash.json",
@@ -1032,6 +1049,214 @@ describe("vệt bổ xuống bám mũi kiếm (lớp hiệu ứng, #1829)", () =
               else if (!khong.alpha(x, y) && png.rgb(f * fw + x, y) !== 0x6f8f5a) vet++;
             }
           expect(vet > 0, `${S.id} khung ${f}`).toBe(SL_KHUNG.includes(f));
+        }
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+// #1829 làm rộng, mẫu thứ tư: vệt QUÉT NGANG của tư thế `cast_sweep` (cung ước lệ dẹt phía hướng nhìn); cùng dạng tệp, tư thế chỉ trong bộ sinh.
+describe("vệt quét ngang (lớp hiệu ứng, #1829)", () => {
+  const SAC = [0xffffff, 0xe6e8ee, 0xb8bcc8];
+  const n = FX_ANIMS.cast_sweep;
+
+  it("tên + số khung khớp hợp đồng `shared/` (cast_sweep, 4 khung), KHÔNG vào bảng hoạt ảnh của L0; chỉ khung 1-2 có vệt", () => {
+    expect(SW_ANIM).toBe("cast_sweep");
+    expect(AVATAR_ANIMS.find((a) => a.state === SW_ANIM)?.frames).toBe(n);
+    expect(n).toBe(4);
+    expect(ANIMS).toEqual({ idle: 4, walk: 6, slash: 5 });
+    expect(SW_KHUNG).toEqual([1, 2]);
+  });
+
+  it("tư thế: kiếm quét NGANG từ bên phải người sang bên trái (mũi kiếm đổi bên qua thân, không giơ quá đầu); hai giới chung neo", () => {
+    for (const S of SZ) {
+      // nhìn xuống: bên phải người = bên TRÁI màn hình
+      const a = sweepBlade(S, "down", 0).mui[0];
+      const b = sweepBlade(S, "down", 2).mui[0];
+      expect(a).toBeLessThan(S.cx - 4);
+      expect(b).toBeGreaterThan(S.cx + 4);
+      for (const d of DRAWN_DIRS)
+        for (let f = 0; f < 3; f++) {
+          const J = skeleton(S, "nam", d, SW_ANIM, f);
+          // hướng lên: kiếm chĩa ra trước = lên trên màn hình, nên chỉ so ở hai hướng còn lại
+          if (d !== "up")
+            expect(sweepBlade(S, d, f).mui[1], `${S.id} ${d} ${f}`).toBeGreaterThan(J.head.y);
+          expect(skeleton(S, "nu", d, SW_ANIM, f).weapon).toEqual(J.weapon);
+        }
+    }
+  });
+
+  it("vệt: khung 0 và 3 rỗng; cung DẸT nằm phía hướng nhìn, quanh tâm ở tầm tay; khung sau mép dẫn đi tiếp và đuôi rời điểm đầu; không cắt, không chạm mép", () => {
+    for (const S of SZ)
+      for (const d of DRAWN_DIRS) {
+        const A = sweepArc(S, d);
+        const hop: Record<number, { x0: number; x1: number; y0: number; y1: number }> = {};
+        for (let f = 0; f < n; f++) {
+          const fx = sweepFx(S, d, f);
+          expect([fx.w, fx.h]).toEqual([S.W + 2 * fxLe(S), S.H + 2 * fxLeY(S)]);
+          const b = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+          let c = 0;
+          for (let y = 0; y < fx.h; y++)
+            for (let x = 0; x < fx.w; x++) {
+              if (fx.tone[y * fx.w + x] < 0) continue;
+              c++;
+              const px = x - fx.le;
+              const py = y - fx.ly;
+              b.x0 = Math.min(b.x0, px);
+              b.x1 = Math.max(b.x1, px);
+              b.y0 = Math.min(b.y0, py);
+              b.y1 = Math.max(b.y1, py);
+              // mọi điểm nằm TRONG elip của cung (bề dày đo vào trong) và không vào sát tâm
+              const q = Math.hypot((px - A.x) / A.rx, (py - A.y) / A.ry);
+              expect(q, `${S.id} ${d} ${f} ngoài`).toBeLessThanOrEqual(1.12);
+              expect(q, `${S.id} ${d} ${f} trong`).toBeGreaterThan(0.45);
+              expect(x > 0 && y > 0 && x < fx.w - 1 && y < fx.h - 1, `${S.id} ${d} ${f} mép`).toBe(
+                true,
+              );
+            }
+          expect(c > 0, `${S.id} ${d} ${f}`).toBe(SW_KHUNG.includes(f));
+          expect(fx.cat).toBe(0);
+          if (c) hop[f] = b;
+        }
+        // dẹt: bề cao của cả cung không quá 60 % đường kính ngang của elip (hướng ngang chỉ vẽ NỬA elip nên so với đường kính, không so với hộp bao)
+        const doc = Math.max(hop[1].y1, hop[2].y1) - Math.min(hop[1].y0, hop[2].y0);
+        expect(doc, `${S.id} ${d} dẹt`).toBeLessThan(2 * A.rx * 0.6);
+        expect(doc).toBeLessThanOrEqual(2 * A.ry + 2);
+        // phía hướng nhìn + chiều quét
+        if (d === "down") {
+          expect(hop[1].y0).toBeGreaterThanOrEqual(Math.floor(A.y - A.ry * 0.5));
+          expect(hop[1].x0).toBeLessThan(A.x - A.rx * 0.8); // bắt đầu ở bên trái màn hình
+          expect(hop[2].x1).toBeGreaterThan(A.x + A.rx * 0.8); // kết thúc ở bên phải
+          expect(hop[2].x0).toBeGreaterThan(hop[1].x0 + 3); // đuôi đã rời điểm đầu
+        } else if (d === "up") {
+          expect(hop[1].y1).toBeLessThanOrEqual(Math.ceil(A.y + A.ry * 0.5));
+          expect(hop[1].x1).toBeGreaterThan(A.x + A.rx * 0.8);
+          expect(hop[2].x0).toBeLessThan(A.x - A.rx * 0.8);
+          expect(hop[2].x1).toBeLessThan(hop[1].x1 - 3);
+        } else {
+          expect(hop[1].x0).toBeGreaterThanOrEqual(Math.floor(A.x - A.rx * 0.5));
+          expect(hop[1].y1).toBeGreaterThan(A.y + A.ry * 0.7); // bắt đầu ở phía gần người xem (dưới)
+          expect(hop[2].y0).toBeLessThan(A.y - A.ry * 0.7); // kết thúc ở phía xa (trên)
+          expect(hop[2].y1).toBeLessThan(hop[1].y1 - 2);
+        }
+      }
+    expect(Object.keys(SW_CUNG).sort()).toEqual([...DRAWN_DIRS].sort());
+  });
+
+  it("tờ vệt chỉ dùng ba sắc dải trắng (không bán trong suốt); ảnh ghép: vệt đè lên thân, hướng trái = gương hướng phải", () => {
+    for (const S of SZ) {
+      const png = decodePNG(fs.readFileSync(repo(`docs/art/ngoai-hinh/fx/${S.id}/${SW_ANIM}.png`)));
+      const fw = S.W + 2 * fxLe(S);
+      const fh = S.H + 2 * fxLeY(S);
+      expect([png.w, png.h]).toEqual([n * fw, DRAWN_DIRS.length * fh]);
+      for (let y = 0; y < png.h; y++)
+        for (let x = 0; x < png.w; x++) {
+          const a = png.alpha(x, y);
+          expect(a === 0 || a === 255).toBe(true);
+          if (a) expect(SAC).toContain(png.rgb(x, y));
+        }
+      const dye = rampOf(0x9fdcff);
+      const co = decodePNG(composeSweep(S, LOOKS.nam, "right", 1, dye).toPNG());
+      const fx = sweepFx(S, "right", 1);
+      for (let y = 0; y < fh; y++)
+        for (let x = 0; x < fw; x++) {
+          const t = fx.tone[y * fw + x];
+          if (t >= 0) expect(co.rgb(x, y)).toBe(dye[t]);
+        }
+      const trai = decodePNG(composeSweep(S, LOOKS.nam, "left", 1, dye).toPNG());
+      for (let y = 0; y < fh; y++)
+        for (let x = 0; x < fw; x++) {
+          expect(trai.alpha(x, y)).toBe(co.alpha(fw - 1 - x, y));
+          if (trai.alpha(x, y)) expect(trai.rgb(x, y)).toBe(co.rgb(fw - 1 - x, y));
+        }
+    }
+  });
+
+  it("bảng đi kèm cùng dạng `slash.json` (`cung` = uoc_le cả ba hướng); tệp + ảnh xem thử trong repo khớp bản sinh", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-sweep-"));
+    try {
+      writeSweep(path.join(tmp, "fx"));
+      writeSweepShots(path.join(tmp, "anh"));
+      for (const S of SZ) {
+        const info = JSON.parse(JSON.stringify(sweepInfo(S)));
+        const slash = JSON.parse(JSON.stringify(fxInfo(S)));
+        expect(Object.keys(info)).toEqual(
+          Object.keys(slash).map((k) => (k === "slash" ? SW_ANIM : k)),
+        );
+        expect([info.anim, info.so_khung, info.huong_ve]).toEqual([SW_ANIM, n, DRAWN_DIRS]);
+        expect([info.khung, info.le, info.sac, info.khung_than]).toEqual([
+          slash.khung,
+          slash.le,
+          slash.sac,
+          slash.khung_than,
+        ]);
+        expect(info.cung).toEqual({ down: "uoc_le", right: "uoc_le", up: "uoc_le" });
+        for (const d of DRAWN_DIRS)
+          expect(info[SW_ANIM][d].map((k: any) => k.co_vet)).toEqual([false, true, true, false]);
+        expect(
+          JSON.parse(
+            fs.readFileSync(repo(`docs/art/ngoai-hinh/fx/${S.id}/${SW_ANIM}.json`), "utf-8"),
+          ),
+        ).toEqual(info);
+        for (const [a, b] of [
+          [`fx/${S.id}/${SW_ANIM}.png`, `docs/art/ngoai-hinh/fx/${S.id}/${SW_ANIM}.png`],
+          [`fx/${S.id}/${SW_ANIM}.json`, `docs/art/ngoai-hinh/fx/${S.id}/${SW_ANIM}.json`],
+          [
+            `anh/FX-quet-ngang-neo-${S.id}.png`,
+            `docs/screenshots/tu-lam/FX-quet-ngang-neo-${S.id}.png`,
+          ],
+        ])
+          expect(fs.readFileSync(path.join(tmp, a)).equals(fs.readFileSync(repo(b))), a).toBe(true);
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("thẻ FX-04 trong repo khớp bản sinh, giữ mã khác (kể cả FX-01..03); T = lớp 48x64, U = 40x52, bốn khung cỡ ô VỆT, nền kín, chỉ khung 1-2 có vệt", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-fx04-"));
+    try {
+      fs.writeFileSync(
+        path.join(tmp, "manifest.json"),
+        JSON.stringify({ phien_ban: 1, ma: { "Q-02": { phuong_an: [{ chu: "T" }] } } }),
+      );
+      writeSweepTuLam(tmp);
+      const m = JSON.parse(fs.readFileSync(path.join(tmp, "manifest.json"), "utf-8"));
+      const real = JSON.parse(fs.readFileSync(repo("docs/art/tu-lam/manifest.json"), "utf-8"));
+      expect(SW_MA).toBe("FX-04");
+      expect(m.ma["Q-02"]).toEqual({ phuong_an: [{ chu: "T" }] });
+      expect(m.ma[SW_MA]).toEqual(real.ma[SW_MA]);
+      for (const ma of [FX_MA, TH_MA, SL_MA, MA]) expect(real.ma[ma], ma).toBeDefined();
+      expect(m.ma[SW_MA].nhom).toBe("HU");
+      expect(m.ma[SW_MA].phuong_an.map((p: any) => [p.chu, p.co_goc, p.so_khung])).toEqual([
+        ["T", [72, 88], 4],
+        ["U", [60, 72], 4],
+      ]);
+      for (const f of ["T.png", "U.png", "hien-tai.png"])
+        expect(
+          fs
+            .readFileSync(path.join(tmp, SW_MA, f))
+            .equals(fs.readFileSync(repo(`docs/art/tu-lam/${SW_MA}/${f}`))),
+          f,
+        ).toBe(true);
+      for (const S of SZ) {
+        const fw = S.W + 2 * fxLe(S);
+        const fh = S.H + 2 * fxLeY(S);
+        const strip = sweepStripOf(S);
+        expect([strip.w, strip.h]).toEqual([n * fw, fh]);
+        const png = decodePNG(strip.toPNG());
+        for (let f = 0; f < n; f++) {
+          const khong = decodePNG(composeSweep(S, LOOKS.nam, "right", f, null).toPNG());
+          let vet = 0;
+          for (let y = 0; y < fh; y++)
+            for (let x = 0; x < fw; x++) {
+              expect(png.alpha(f * fw + x, y)).toBe(255);
+              if (khong.alpha(x, y) && png.rgb(f * fw + x, y) !== khong.rgb(x, y)) vet++;
+              else if (!khong.alpha(x, y) && png.rgb(f * fw + x, y) !== 0x6f8f5a) vet++;
+            }
+          expect(vet > 0, `${S.id} khung ${f}`).toBe(SW_KHUNG.includes(f));
         }
       }
     } finally {
