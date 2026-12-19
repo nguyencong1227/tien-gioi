@@ -99,7 +99,7 @@ export const DIRS = ["down", "left", "right", "up"];
  * Tư thế niệm chiêu dùng cho lớp HIỆU ỨNG (#1829; tên + số khung theo `ANIM_STATES` của `shared/src/avatar-anim.ts`): CHƯA là hàng thân của L0
  * (hàng thân `cast_*` thuộc L4, #2002), nên KHÔNG nằm trong `ANIMS` và không vào `l0/`; bộ sinh chỉ dùng để tính neo mũi kiếm + ảnh xem thử.
  */
-export const FX_ANIMS = { cast_thrust: 4 };
+export const FX_ANIMS = { cast_thrust: 4, cast_slam: 4 };
 
 const rad = (d) => (d * Math.PI) / 180;
 /** Hướng một đoạn chi: `a` = góc trước-sau (0 = buông thẳng xuống, 90 = chỉ ra trước, 180 = giơ thẳng lên), `s` = dang ra ngoài. */
@@ -252,6 +252,63 @@ export function pose(anim, f) {
         back: 6,
         legR: [12, 8],
         legL: [-10, 0],
+      },
+    ][f];
+    Object.assign(p, {
+      armR: K.armR,
+      armL: K.armL,
+      wp: K.wp,
+      lean: K.lean,
+      twist: K.twist,
+      back: K.back ?? 0,
+    });
+    p.legR = { a: K.legR[0], k: K.legR[1] };
+    p.legL = { a: K.legL[0], k: K.legL[1] };
+    p.hair = f === 1 || f === 2 ? 1 : 0;
+  } else if (anim === "cast_slam") {
+    const K = [
+      // giơ kiếm quá đầu bằng hai tay, người ngả sau
+      {
+        armR: { a: 142, s: 4, e: 22 },
+        wp: { a: 205, s: 0 },
+        armL: { a: 132, s: 4, e: 30 },
+        lean: -5,
+        twist: 0,
+        legR: [-6, 0],
+        legL: [8, 4],
+      },
+      // bổ xuống: kiếm cắm thẳng xuống đất trước mặt, người gập, khuỵu gối
+      {
+        armR: { a: 42, s: 0, e: -30 },
+        wp: { a: 6, s: 0 },
+        armL: { a: 50, s: 2, e: -24 },
+        lean: 20,
+        twist: 0,
+        back: 6,
+        legR: [34, 46],
+        legL: [-14, 12],
+      },
+      // giữ: ghì kiếm (sóng chấn lan ra)
+      {
+        armR: { a: 39, s: 0, e: -28 },
+        wp: { a: 6, s: 0 },
+        armL: { a: 46, s: 2, e: -22 },
+        lean: 22,
+        twist: 0,
+        back: 6,
+        legR: [36, 50],
+        legL: [-14, 14],
+      },
+      // thu về
+      {
+        armR: { a: 30, s: 4, e: 18 },
+        wp: { a: 34, s: 4 },
+        armL: { a: 6, s: 8, e: 14 },
+        lean: 8,
+        twist: 4,
+        back: 3,
+        legR: [14, 12],
+        legL: [-8, 0],
       },
     ][f];
     Object.assign(p, {
