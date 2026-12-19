@@ -6,14 +6,20 @@
 import { VISUAL_TREE_FRAME } from "../map-visual";
 import type { SceneryCatalog, SceneryKind } from "./scenery-types";
 
-/** Cờ `?scenery=1` (mặc định TẮT cho tới khi A cho bật sau L5). */
-export function sceneryEnabled(search: string): boolean {
+/**
+ * Chế độ của cờ `?scenery`: `explicit` (`=1`, TƯỜNG MINH, cho dev chụp so sánh: gói thiếu / hỏng thì lùi về hình TẠM), `auto` (`=auto`: đường người chơi sẽ thấy khi L5 bật mặc định: CHỈ gói THẬT, thiếu /
+ * hỏng / còn cây hình tạm thì bỏ hẳn và giữ cây mặc định), còn lại `off` (hôm nay mặc định TẮT; PR bật mặc định đổi "không có cờ" thành `auto`, `=0` là `off`).
+ */
+export type SceneryMode = "off" | "explicit" | "auto";
+export function sceneryMode(search: string): SceneryMode {
   try {
-    return new URLSearchParams(search).get("scenery") === "1";
+    const v = new URLSearchParams(search).get("scenery");
+    return v === "1" ? "explicit" : v === "auto" ? "auto" : "off";
   } catch {
-    return false;
+    return "off";
   }
 }
+export const sceneryEnabled = (search: string): boolean => sceneryMode(search) !== "off";
 
 /** Hình tạm của một loại: phóng thêm (nhân với `TILE / VISUAL_TILE`) và màu nhuộm theo biến thể. */
 export interface TempLook {

@@ -9098,6 +9098,10 @@ const BOOKS = {
   kinh_xich_viem: [0xb4552e, 0xffc15a], // ấn đồng khắc văn chu sa, quả cầu lửa: đồng đỏ gạch, viền vàng lửa (bỏng)
   kinh_chu_canh_dao_hong: [0xc0243a, 0xffd878], // cặp nến hỷ chạm rồng phượng: đỏ son tươi, viền vàng nến (choáng)
   kinh_hoa_duoc_no: [0x3a3230, 0xff9a3a], // ống tre nhồi diêm tiêu: đen thuốc súng, tia lửa cam
+  // Luyện Khí phong / băng tồn kho đợt 5 (#2039, D): bìa theo hệ (băng lam nhạt, phong xanh bạc hà), dấu ấn sinh tự động từ id (#1303); mỗi quyển sắc viền riêng để không trùng pixel
+  kinh_am_han_quyet: [0x9fd0ea, 0xe6f6ff], // âm hàn: lam băng nhạt, viền trắng buốt (Băng, hộ thể)
+  kinh_ngu_phong_quyet: [0x9ad0b8, 0xe6fff4], // ngự phong: xanh bạc hà, viền trắng gió (Phong, tăng tốc)
+  kinh_phong_nguyet_quyet: [0x88c4a0, 0xd4f2e4], // phong nguyệt: xanh lá nhạt hơn, viền mint (Phong, hồi + tăng tốc)
   // Băng Trúc Cơ (tồn kho đợt 4, #2039, D): ba công pháp Băng cg1, bìa hệ Băng mỗi quyển một sắc riêng để không trùng Hàn Băng (0x6fb8e8) / Giao Can Cung (0x3f7f98) / Hàn Sương Tỏa (0x7a9cb8); dấu ấn sinh tự động từ id (#1303)
   kinh_bang_co_ngoc_cot: [0x8ec8e6, 0xe2f4ff], // Băng Cơ Hộ Thể: băng mỏng phủ da, lam nhạt trong suốt
   kinh_han_phach_chu: [0x5c88a8, 0xd0e6f6], // Hàn Phách Tỏa Âm: sương âm ma niệm, lam xám buốt
