@@ -268,6 +268,8 @@ export function readSheet(mapId, sheet, errors) {
     const fr = { x: f.x, y: f.y + sheet.offsetY, w: f.w, h: f.h };
     if (f.ax !== undefined) fr.ax = f.ax;
     if (f.ay !== undefined) fr.ay = f.ay;
+    // `cells` của #2259 đổi thành `hàng * 22 + cột` (một số mỗi ô: gói nhẹ); `buildSceneryJson` chỉ giữ cho khung của cảnh CHẶN (client chỉ vẽ ô khi mọi ô che là ô chặn)
+    if (f.cells !== undefined) fr.cells = f.cells.map((c) => c.row * GRID_COLS + c.col);
     frames.set(slug, fr);
     slugOf.set(name, slug);
   }
@@ -300,6 +302,7 @@ export function buildSceneryJson(mapId, parsed, sheet = null) {
   const where = (name, r) => `${name} "${r.id}"`;
   const real = sheet === null ? null : readSheet(mapId, sheet, errors);
   const usedReal = new Map(); // khung thật đã dùng, theo thứ tự tham chiếu (tất định)
+  const blockingFrames = new Set(); // tên khung của loại cảnh CHẶN: chỉ khung này giữ `cells` (lát 3b-3)
   /**
    * Khung của loại `id` cần `n` biến thể: khung thật nếu bảng có loại này (số khung phải ĐÚNG `n`: md và bảng lệch nhau là lỗi, không đoán), nếu không thì `null` (hình tạm).
    * Ghi nhận khung thật đã dùng để `frames` của tệp sinh chỉ mang khung có người tham chiếu.
@@ -393,13 +396,15 @@ export function buildSceneryJson(mapId, parsed, sheet = null) {
       );
       continue;
     }
+    const sceneFrames = realFrames(r.id, 1);
+    if (blocks && sceneFrames) for (const nm of sceneFrames) blockingFrames.add(nm);
     kinds.push({
       id: r.id,
       blocks,
       w: foot[0],
       d: foot[1],
       height,
-      frames: realFrames(r.id, 1) ?? [TEMP_FRAME_NAME],
+      frames: sceneFrames ?? [TEMP_FRAME_NAME],
       density: r["Mật độ"],
       grows: r["Mọc ở"].split(",").map((s) => s.trim()),
       priority: Number(r["Ưu tiên"]),
@@ -461,7 +466,18 @@ export function buildSceneryJson(mapId, parsed, sheet = null) {
   return {
     version: 1,
     mapId,
-    frames: { [TEMP_FRAME_NAME]: TEMP_FRAME, ...Object.fromEntries(usedReal) },
+    frames: {
+      [TEMP_FRAME_NAME]: TEMP_FRAME,
+      ...Object.fromEntries(
+        [...usedReal].map(([nm, fr]) => {
+          if (fr.cells === undefined || blockingFrames.has(nm)) return [nm, fr];
+          // cảnh KHÔNG chặn nhiều ô (cổng, bia, bến...) vẽ bằng Image: không mang `cells`
+          const rest = { ...fr };
+          delete rest.cells;
+          return [nm, rest];
+        }),
+      ),
+    },
     kinds,
     clusters,
     far,

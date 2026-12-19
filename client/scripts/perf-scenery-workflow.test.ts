@@ -148,16 +148,16 @@ describe(".github/workflows/perf-scenery.yml (#2156: chạy hằng đêm + workf
     expect(yml).toContain('"-high-"');
   });
 
-  it("ngân sách timeout-minutes >= 40 cho job high trên CI SwiftShader (từng chạm 27m48s ở repeat=3)", () => {
+  it("ngân sách timeout-minutes >= 50 cho job high trên CI SwiftShader (đã chạm 30m11s ở 50448175338 sau thảm #2264 và nới pairReady 60 s)", () => {
     const yml = workflowCode();
     const timeoutMin = Number(/timeout-minutes:\s*(\d+)/.exec(yml)?.[1]);
-    expect(timeoutMin).toBeGreaterThanOrEqual(40);
+    expect(timeoutMin).toBeGreaterThanOrEqual(50);
     const all = sceneryPairScenarios();
     for (const tier of ["low", "mid", "high"]) {
       const perTier = all.filter((s) => s.tier === tier);
       expect(perTier.length, `bậc ${tier} phải có kịch bản`).toBeGreaterThanOrEqual(4);
-      // 3 lượt lặp x ~22 s tối đa (high trên VM chậm) + 240 s dựng vẫn nằm trong timeout-minutes
-      const estSec = perTier.length * 3 * 22 + 240;
+      // 3 lượt lặp x ~30 s trung bình khi bản đồ có thảm rải lâu ở high SwiftShader 4,3 FPS + 240 s dựng vẫn nằm trong timeout-minutes
+      const estSec = perTier.length * 3 * 30 + 240;
       expect(
         estSec,
         `ước tính bậc ${tier} (${perTier.length} kịch bản x 3 lượt) = ${estSec} s vượt ${timeoutMin * 60} s`,

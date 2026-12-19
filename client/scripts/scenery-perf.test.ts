@@ -10,6 +10,9 @@ import {
   SCENERY_CLUSTER_MAPS,
   SCENERY_PAIR_MAPS,
   SCENERY_PAIR_TIERS,
+  SCENERY_READY_MAX_POLLS,
+  SCENERY_READY_POLL_MS,
+  SCENERY_READY_TIMEOUT_MS,
   evaluateSceneryDelta,
   formatSceneryDeltaSummary,
   groupSceneryPairs,
@@ -1065,6 +1068,26 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       const r = run([half("p", "cand", "low")]);
       expect(r.status).toBe(1);
       expect(r.stderr).toContain("nửa cặp");
+    });
+  });
+
+  describe("hạn chờ pairReady cho cặp cảnh quan (#2156, sau thảm #2264)", () => {
+    it("nới hạn chờ lên >= 60 s (<= 120 s) và đồng bộ chu kỳ thăm dò", () => {
+      expect(SCENERY_READY_TIMEOUT_MS).toBeGreaterThanOrEqual(60_000);
+      expect(SCENERY_READY_TIMEOUT_MS).toBeLessThanOrEqual(120_000);
+      expect(SCENERY_READY_POLL_MS).toBeGreaterThan(0);
+      expect(SCENERY_READY_MAX_POLLS * SCENERY_READY_POLL_MS).toBeGreaterThanOrEqual(
+        SCENERY_READY_TIMEOUT_MS,
+      );
+    });
+
+    it("measure-mobile-perf.mjs dùng hằng SCENERY_READY_* (không hard-code lại 150 / 30 s)", () => {
+      const src = fs.readFileSync(measureScript, "utf8");
+      expect(src).toContain("SCENERY_READY_MAX_POLLS");
+      expect(src).toContain("SCENERY_READY_POLL_MS");
+      expect(src).toContain("SCENERY_READY_TIMEOUT_MS");
+      expect(src).not.toMatch(/for\s*\(\s*let\s+i\s*=\s*0;\s*i\s*<\s*150;/);
+      expect(src).not.toContain("chưa ở đúng đường vẽ sau 30 s");
     });
   });
 });
