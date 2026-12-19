@@ -59,9 +59,10 @@ const MAU = {
   cáo: 0xd87a3a,
   thu: 0xd89a3a,
 };
-/** Sắc thái: [pha với màu, tỉ lệ] hoặc hàm chỉnh. */
+/** Sắc thái: [pha với màu, tỉ lệ, bù bão hoà?] hoặc hàm chỉnh. */
 const SAC = {
-  nhạt: [0xffffff, 0.38],
+  // nhạt: pha trắng làm màu ngả BẠC (tán "xanh nhạt" thành xám lục): pha ít hơn rồi bù bão hoà để ra màu phấn còn sắc
+  nhạt: [0xffffff, 0.3, 1.3],
   non: [0xe8f4b0, 0.34],
   phấn: [0xffffff, 0.3],
   sáng: [0xffffff, 0.22],
@@ -104,10 +105,10 @@ const GHEP = [
 const ch = (h, i) => (h >> (16 - 8 * i)) & 255;
 const mix = (a, b, k) =>
   [0, 1, 2].reduce((acc, i) => (acc << 8) | Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * k), 0);
-function baoHoa(h) {
+function baoHoa(h, k = 1.35) {
   const m = (ch(h, 0) + ch(h, 1) + ch(h, 2)) / 3;
   return [0, 1, 2].reduce(
-    (acc, i) => (acc << 8) | Math.max(0, Math.min(255, Math.round(m + (ch(h, i) - m) * 1.35))),
+    (acc, i) => (acc << 8) | Math.max(0, Math.min(255, Math.round(m + (ch(h, i) - m) * k))),
     0,
   );
 }
@@ -132,7 +133,11 @@ export function mauTuTen(ten) {
       n++;
     } else if (SAC[w] !== undefined) {
       if (hex === null) hex = 0x8a8c90;
-      hex = SAC[w] === "bao_hoa" ? baoHoa(hex) : mix(hex, SAC[w][0], SAC[w][1]);
+      if (SAC[w] === "bao_hoa") hex = baoHoa(hex);
+      else {
+        hex = mix(hex, SAC[w][0], SAC[w][1]);
+        if (SAC[w][2]) hex = baoHoa(hex, SAC[w][2]);
+      }
     } else if (!BO_QUA.has(w)) la.push(w);
   }
   return { hex: hex ?? 0x8a8c90, la };
