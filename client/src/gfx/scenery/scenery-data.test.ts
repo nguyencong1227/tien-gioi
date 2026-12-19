@@ -68,6 +68,51 @@ describe("sanitizeScenery: tệp hợp lệ", () => {
   });
 });
 
+describe("sanitizeScenery: `cells` của cảnh chặn nhiều ô (lát 3b-3)", () => {
+  const withCells = (cells: unknown, w = 32, h = 32) => {
+    const raw = clone();
+    Object.assign(raw.frames.f1, {
+      w,
+      h,
+      ax: Math.min(raw.frames.f1.ax ?? 0, w),
+      ay: Math.min(raw.frames.f1.ay ?? 0, h),
+      cells,
+    });
+    return raw;
+  };
+  it("khung 32x32 với 4 số nguyên: giữ nguyên thứ tự; sửa đầu vào sau đó không đổi catalog", () => {
+    const raw = withCells([641, 642, 643, 644]);
+    const r = sanitizeScenery(raw, M, L);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.catalog.frames.get("f1")!.cells).toEqual([641, 642, 643, 644]);
+      raw.frames.f1.cells[0] = 0;
+      expect(r.catalog.frames.get("f1")!.cells).toEqual([641, 642, 643, 644]);
+    }
+  });
+  it("khung không có `cells` thì catalog không có thuộc tính này", () => {
+    const r = sanitizeScenery(clone(), M, L);
+    expect(r.ok && r.catalog.frames.get("f1")!.cells === undefined).toBe(true);
+  });
+  it("sai: không phải mảng, sai độ dài, số lẻ / âm / quá lớn / chuỗi, khung không chia hết 16 -> bỏ CẢ tệp", () => {
+    for (const cells of [
+      "x",
+      [641, 642, 643],
+      [641, 642, 643, 644, 645],
+      [641, 642, 643, 2.5],
+      [641, 642, 643, -1],
+      [641, 642, 643, 65536],
+      [641, 642, 643, "a"],
+    ])
+      expect(err(withCells(cells)), JSON.stringify(cells)).toMatch(/cells phải là 4 số nguyên/);
+    expect(err(withCells([1, 2, 3, 4], 30, 32)), "w = 30").toMatch(/cells phải là/);
+    expect(
+      err(withCells([1, 2, 3, 4, 5, 6], 24, 32)),
+      "w = 24: đủ 3 ô nhưng không chia hết 16",
+    ).toMatch(/cells phải là/);
+  });
+});
+
 describe("sanitizeScenery: bỏ CẢ tệp khi sai bất kỳ điều nào", () => {
   const cases: [string, (raw: Record<string, any>) => void, RegExp][] = [
     ["version khác 1", (r) => (r.version = 2), /version/],

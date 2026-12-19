@@ -421,7 +421,7 @@ async function main() {
         readFileSync(path.join(clientDist, "packs", `map-${mapId}`, "scenery.json"), "utf8"),
       ) as {
         kinds: { id: string; blocks: boolean; w: number; d: number; frames: string[] }[];
-        frames: Record<string, { x: number; y: number; w: number; h: number }>;
+        frames: Record<string, { x: number; y: number; w: number; h: number; cells?: number[] }>;
       };
       const isReal = (k: { frames: string[] }) => k.frames.every((f) => f !== "tg_tree");
       const treeKinds = packJson.kinds.filter((k) => k.id.includes(".cay."));
@@ -431,9 +431,21 @@ async function main() {
       // lát 3b: loại đá 1x1 mà MỌI khung là ô lưới tileset (16 x 16, x = 1 + 18 col, y = 1 + 18 hàng) thì đá của loại đó là Ô của lớp \`decor\`, không sprite
       const onGrid = (f: { x: number; y: number; w: number; h: number } | undefined) =>
         !!f && f.w === 16 && f.h === 16 && (f.x - 1) % 18 === 0 && (f.y - 1) % 18 === 0;
-      const tileRockKinds = rockKinds.filter(
-        (k) => k.w === 1 && k.d === 1 && k.frames.every((f) => onGrid(packJson.frames[f])),
-      ).length;
+      // lát 3b-3: loại đá NHIỀU ô (đá tảng) mà MỌI khung có `cells` đúng (rộng / 16) x (cao / 16) = chân w x d cũng là Ô (mọi ô khuôn chân của đá là T.Rock nên luôn là ô chặn)
+      const cellsOk = (k: (typeof rockKinds)[number]) =>
+        k.frames.every((f) => {
+          const r = packJson.frames[f];
+          return (
+            !!r &&
+            r.w === 16 * k.w &&
+            r.h === 16 * k.d &&
+            Array.isArray(r.cells) &&
+            r.cells.length === k.w * k.d
+          );
+        });
+      const tileableRock = (k: (typeof rockKinds)[number]) =>
+        k.w === 1 && k.d === 1 ? k.frames.every((f) => onGrid(packJson.frames[f])) : cellsOk(k);
+      const tileRockKinds = rockKinds.filter(tileableRock).length;
       const scSprites = Number(
         await ev(
           `window.__scene.visualTrees.filter((t) => String(t.frame.name).startsWith("sc:")).length`,
@@ -495,6 +507,8 @@ async function main() {
               const g = gidOf(f);
               if (g !== null) set.add(g);
             }
+          else if (cellsOk(k))
+            for (const f of k.frames) for (const c of packJson.frames[f]!.cells!) set.add(10 + c);
         return set;
       };
       const thamKinds = packJson.kinds.filter((k) => k.id.includes(".tham."));
@@ -517,16 +531,23 @@ async function main() {
         stray.length === 0 && changes.length === wantRockCells + thamTiles,
         `${mapId}: lớp decor lệch dữ liệu ở ${changes.length} ô (${stray.length} ô ngoài đá / thảm), cần đúng ${wantRockCells} ô đá + ${thamTiles} thảm`,
       );
-      // đá: ô gid tờ nằm trên ô T.Rock, thay GID 622, đúng số `rockTiles`, gid thuộc tập tính từ KHUNG của các loại đá 1x1 (firstgid + hàng * 22 + cột)
+      // đá: ô gid tờ nằm trên ô T.Rock, thay GID 622, đúng số Ô `rockTileCells`, gid thuộc tập tính từ KHUNG của đá 1x1 (firstgid + hàng * 22 + cột) và từ `cells` của đá nhiều ô (firstgid + cells[i])
       const rockGids = gidsOf(rockKinds);
+      const rockTileCells = (st2.rockTileCells ?? 0) as number;
       must(
-        rockCh.length === rockTiles && rockCh.every((c) => c[3] === 622 && rockGids.has(c[2]!)),
-        `${mapId}: ${rockCh.length} ô đá gid tờ trong lớp decor != rockTiles ${rockTiles}, hoặc gid không khớp bảng khung [${[...rockGids].join(",")}]`,
+        rockCh.length === rockTileCells && rockCh.every((c) => c[3] === 622 && rockGids.has(c[2]!)),
+        `${mapId}: ${rockCh.length} ô đá gid tờ trong lớp decor != rockTileCells ${rockTileCells}, hoặc gid không khớp bảng khung / cells [${[...rockGids].join(",")}]`,
       );
       must(
-        tileRockKinds > 0 ? rockTiles > 0 : rockTiles === 0,
-        `${mapId}: ${tileRockKinds} loại đá 1x1 trên lưới mà rockTiles = ${rockTiles}: ${JSON.stringify(st2)}`,
+        tileRockKinds > 0 ? rockTiles > 0 && rockTileCells >= rockTiles : rockTiles === 0,
+        `${mapId}: ${tileRockKinds} loại đá vẽ được bằng ô mà rockTiles = ${rockTiles}: ${JSON.stringify(st2)}`,
       );
+      // mọi loại đá của gói vẽ được bằng ô (1x1 trên lưới / nhiều ô có `cells`) thì KHÔNG đá nào còn là sprite (đá tảng 2x2 cũng là ô khi mọi ô khuôn chân chặn)
+      if (rockKinds.length > 0 && tileRockKinds === rockKinds.length)
+        must(
+          rockImages === 0,
+          `${mapId}: mọi loại đá đều vẽ được bằng ô mà còn ${rockImages} đá là sprite: ${JSON.stringify(st2)}`,
+        );
       // thảm: đúng số `thamTiles`, vào ô nguồn TRỐNG (không đè cỏ cao / đá / thân cây), ô logic không chặn (nước / cây / đá), gid thuộc tập tính từ khung của các loại thảm; không thảm nào bỏ vì ngoài lưới
       const thamGids = gidsOf(thamKinds);
       must(
@@ -554,7 +575,7 @@ async function main() {
           );
         }
       ok(
-        `${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây${realKinds > 0 ? `, ${st2.realFrames - st2.rocks} cây vẽ bằng KHUNG THẬT (${realKinds}/${treeKinds.length} loài)` : ""}${st2.rocks > 0 ? `; ${st2.rocks} đá (${rockTiles} là Ô lớp decor, ${rockImages} sprite) thay ${st2.rockCells} ô đá (${realRockKinds}/${rockKinds.length} loại), ô đá mặc định còn ${rockTilesLeft}, ghi ô ${Number(st2.putMs ?? 0).toFixed(1)} ms / áp dụng ${Number(st2.applyMs).toFixed(1)} ms` : ""}${thamTiles > 0 ? `; ${thamTiles} thảm là Ô lớp decor (bỏ ${thamOcc} vì ô nguồn không trống)` : ""}`,
+        `${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây${realKinds > 0 ? `, ${st2.realFrames - st2.rocks} cây vẽ bằng KHUNG THẬT (${realKinds}/${treeKinds.length} loài)` : ""}${st2.rocks > 0 ? `; ${st2.rocks} đá (${rockTiles} là Ô lớp decor chiếm ${rockTileCells} ô, ${rockImages} sprite) thay ${st2.rockCells} ô đá (${realRockKinds}/${rockKinds.length} loại), ô đá mặc định còn ${rockTilesLeft}, ghi ô ${Number(st2.putMs ?? 0).toFixed(1)} ms / áp dụng ${Number(st2.applyMs).toFixed(1)} ms` : ""}${thamTiles > 0 ? `; ${thamTiles} thảm là Ô lớp decor (bỏ ${thamOcc} vì ô nguồn không trống)` : ""}`,
       );
     }
 

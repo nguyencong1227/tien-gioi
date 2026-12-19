@@ -264,7 +264,29 @@ describe("bảng khung tờ SAI thì báo rõ (không đoán, không ghi nửa c
     // khung liền không đổi toạ độ ra scenery.json (client (S) vẽ bằng khung liền như cũ)
     const j = buildWith(withCells(good)) as { frames: Record<string, Record<string, number>> };
     expect(j.frames["lac_ha_canh_da_a_0"]).toMatchObject({ w: 32, h: 32 });
-    expect(j.frames["lac_ha_canh_da_a_0"]).not.toHaveProperty("cells");
+    // lát 3b-3: khung của cảnh CHẶN nhiều ô mang `cells` dạng `hàng * 22 + cột` (một số mỗi ô, hàng trước); cảnh KHÔNG chặn nhiều ô (bia...) không mang (vẽ bằng Image)
+    expect(j.frames["lac_ha_canh_da_a_0"]).toMatchObject({
+      cells: [29 * 22 + 3, 29 * 22 + 4, 30 * 22 + 3, 30 * 22 + 4],
+    });
+    const nonBlocking = withCells(good);
+    (nonBlocking.frames["lac_ha.canh.bia#0"] as unknown as Record<string, unknown>).cells = [
+      { col: 6, row: 29 },
+      { col: 7, row: 29 },
+    ];
+    Object.assign(nonBlocking.frames["lac_ha.canh.bia#0"] as unknown as Record<string, unknown>, {
+      w: 32,
+      h: 16,
+      ax: 16,
+      ay: 16,
+    });
+    const jn = buildWith(nonBlocking) as { frames: Record<string, Record<string, unknown>> };
+    expect(jn.frames["lac_ha_canh_bia_0"], "bia KHÔNG chặn: khung có kích thước mới").toMatchObject(
+      {
+        w: 32,
+        h: 16,
+      },
+    );
+    expect(jn.frames["lac_ha_canh_bia_0"]).not.toHaveProperty("cells");
     // sai số ô, ô sai kiểu / ngoài dải / ngoài tờ
     expect(msg(withCells(good.slice(0, 3))), "thiếu ô").toMatch(bad);
     expect(msg(withCells([...good, { col: 5, row: 29 }])), "thừa ô").toMatch(bad);

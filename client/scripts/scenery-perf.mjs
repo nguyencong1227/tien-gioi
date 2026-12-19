@@ -114,6 +114,20 @@ export function sceneryPairScenarios({
   return out;
 }
 
+/** Chu kỳ thăm dò trạng thái sẵn sàng của nửa cặp cảnh quan (ms). */
+export const SCENERY_READY_POLL_MS = 200;
+
+/**
+ * Hạn chờ tối đa để nửa cặp cảnh quan rải + huỷ cây cũ + ghi thảm xong trước khi lấy mẫu (ms, #2156).
+ * Nới 30 s -> 60 s sau #2264 (thêm nhóm `tham` vào `DRAWABLE_GROUPS` tăng số lát `SceneryJob` x1,6-2,6;
+ * ở CI SwiftShader bậc `high` 4,3 FPS, `han_van` chạm 30 s khi còn sót vài khung huỷ `retiringTrees` dù mọi trần vẽ đều đạt).
+ * KHÔNG nới trần hiệu năng (`SCENERY_DELTA_CAPS` / `perf-budget.json`); chỉ tránh cắt non khi cảnh quan vẫn đang rải bình thường.
+ */
+export const SCENERY_READY_TIMEOUT_MS = 60_000;
+
+/** Số lần thăm dò tối đa tương ứng `SCENERY_READY_TIMEOUT_MS / SCENERY_READY_POLL_MS`. */
+export const SCENERY_READY_MAX_POLLS = Math.ceil(SCENERY_READY_TIMEOUT_MS / SCENERY_READY_POLL_MS);
+
 /**
  * Biểu thức chạy TRONG TRANG, trả JSON `{ ready, final, note }`: nửa cặp đã ở đúng đường vẽ cần đo chưa. `final: true` = không đợi thêm được nữa (ứng viên `kept`:
  * phủ chưa đủ nên giữ cây mặc định, hoặc rải ném lỗi). Ứng viên chỉ sẵn sàng khi `st.state === "done"`, đã huỷ hết `retiringTrees`, và đã ghi xong thảm chờ (`thamPending` / `pendingGridTiles` của lát 3b-2 #2264, tương thích ngược khi trường chưa tồn tại).
