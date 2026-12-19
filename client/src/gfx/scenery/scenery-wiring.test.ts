@@ -20,8 +20,8 @@ describe("nối cảnh quan ở WorldScene", () => {
       src.indexOf("  private startScenery()"),
     );
     expect(tiled).toMatch(/this\.buildOccluders\(\);\s*this\.startScenery\(\);\s*return true;/);
-    expect(body("startScenery")).toMatch(/sceneryEnabled\(window\.location\.search\)/);
-    expect(body("startScenery")).toMatch(/return;/);
+    expect(body("startScenery")).toMatch(/sceneryMode\(window\.location\.search\)/);
+    expect(body("startScenery")).toMatch(/if \(mode === "off"\) return;/);
   });
 
   it("`update` gọi `stepScenery` sau `stepOcclusion`; mỗi khung có ngân sách thời gian (`SceneryJob.tryStep(SCENERY_BUDGET_MS)`, không bao giờ ném lỗi)", () => {
@@ -75,13 +75,26 @@ describe("nối cảnh quan ở WorldScene", () => {
     );
   });
 
-  it("`startScenery` đọc `scenery.json` của gói `map:<id>` (thiếu thì catalog tạm, hỏng / rỗng thì catalog tạm), bỏ lần tải dở khi đã dựng lại", () => {
+  it("`startScenery` đọc `scenery.json` của gói `map:<id>`: `?scenery=1` TƯỜNG MINH (thiếu / hỏng / rỗng thì catalog tạm), chế độ `auto` chỉ nhận gói THẬT (mọi cây có khung thật: `looks` rỗng) và ngược lại BỎ HẲN, bỏ lần tải dở khi đã dựng lại", () => {
     const f = body("startScenery");
+    expect(f).toMatch(/const explicit = mode === "explicit";/);
     expect(f).toMatch(/packs\(\)\.fileUrl\(mapPackId\(id\), sceneryPackPath\(id\)\)/);
-    expect(f).toMatch(/if \(!url\) \{\s*this\.beginScenery\(id, tempCatalog\(id\), "temp"\);/);
+    expect(f).toMatch(
+      /if \(!url\) \{\s*if \(explicit\) this\.beginScenery\(id, tempCatalog\(id\), "temp"\);\s*else drop\(/,
+    );
     expect(f).toMatch(/sceneryFromPackJson\(raw, id\)/);
-    expect(f).toMatch(/data\.catalog\.kinds\.length > 0\) this\.beginScenery\(id, data, "pack"\)/);
-    expect(f).toMatch(/else this\.beginScenery\(id, tempCatalog\(id\), "temp-fallback"\)/);
+    expect(f).toMatch(
+      /data\.catalog\.kinds\.length > 0 && \(explicit \|\| data\.looks\.size === 0\)\)\s*this\.beginScenery\(id, data, "pack"\)/,
+    );
+    expect(f).toMatch(
+      /else if \(explicit\) this\.beginScenery\(id, tempCatalog\(id\), "temp-fallback"\)/,
+    );
+    // bỏ hẳn: giữ cây mặc định, ghi `kept` / `none` + lý do, KHÔNG gọi catalog tạm, KHÔNG ném lỗi
+    expect(f).toMatch(/st\.state = "kept";\s*st\.source = "none";\s*st\.error = why;/);
+    expect(
+      (f.match(/tempCatalog\(id\)/g) ?? []).length,
+      "chỉ hai chỗ dùng hình tạm, cả hai sau `explicit`",
+    ).toBe(2);
     expect(f).toMatch(/seq !== this\.scenerySeq/);
     expect(f, "KHÔNG kéo sanitizeScenery vào gói client (điều kiện của A)").not.toMatch(
       /sanitizeScenery/,
