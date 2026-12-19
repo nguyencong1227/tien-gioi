@@ -314,7 +314,25 @@
       "w": 32,
       "h": 32,
       "ax": 16,
-      "ay": 32
+      "ay": 32,
+      "cells": [
+        {
+          "col": 16,
+          "row": 29
+        },
+        {
+          "col": 17,
+          "row": 29
+        },
+        {
+          "col": 18,
+          "row": 29
+        },
+        {
+          "col": 19,
+          "row": 29
+        }
+      ]
     },
     "am_suong.canh.da_tang_ngap_nua#0": {
       "x": 2,
@@ -322,7 +340,25 @@
       "w": 32,
       "h": 32,
       "ax": 16,
-      "ay": 32
+      "ay": 32,
+      "cells": [
+        {
+          "col": 2,
+          "row": 29
+        },
+        {
+          "col": 3,
+          "row": 29
+        },
+        {
+          "col": 4,
+          "row": 29
+        },
+        {
+          "col": 5,
+          "row": 29
+        }
+      ]
     },
     "am_suong.cay.cay_non_rau_phu#0": {
       "x": 36,
@@ -410,7 +446,17 @@
       "w": 16,
       "h": 32,
       "ax": 8,
-      "ay": 32
+      "ay": 32,
+      "cells": [
+        {
+          "col": 8,
+          "row": 29
+        },
+        {
+          "col": 9,
+          "row": 29
+        }
+      ]
     },
     "am_suong.canh.cot_do_trieu#0": {
       "x": 2,
@@ -418,7 +464,17 @@
       "w": 16,
       "h": 32,
       "ax": 8,
-      "ay": 32
+      "ay": 32,
+      "cells": [
+        {
+          "col": 12,
+          "row": 29
+        },
+        {
+          "col": 13,
+          "row": 29
+        }
+      ]
     },
     "am_suong.canh.den_long_coc_go#0": {
       "x": 20,
@@ -426,7 +482,17 @@
       "w": 16,
       "h": 32,
       "ax": 8,
-      "ay": 32
+      "ay": 32,
+      "cells": [
+        {
+          "col": 10,
+          "row": 29
+        },
+        {
+          "col": 11,
+          "row": 29
+        }
+      ]
     },
     "am_suong.canh.tuong_xa_nuong_nho#0": {
       "x": 38,
@@ -434,7 +500,17 @@
       "w": 16,
       "h": 32,
       "ax": 8,
-      "ay": 32
+      "ay": 32,
+      "cells": [
+        {
+          "col": 14,
+          "row": 29
+        },
+        {
+          "col": 15,
+          "row": 29
+        }
+      ]
     },
     "am_suong.canh.ben_thuyen_dan_chai#0": {
       "x": 56,
@@ -442,7 +518,17 @@
       "w": 32,
       "h": 16,
       "ax": 16,
-      "ay": 16
+      "ay": 16,
+      "cells": [
+        {
+          "col": 6,
+          "row": 29
+        },
+        {
+          "col": 7,
+          "row": 29
+        }
+      ]
     }
   },
   "kinds": {

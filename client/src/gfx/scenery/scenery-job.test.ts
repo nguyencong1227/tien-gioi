@@ -9,7 +9,7 @@ import { sceneryViolations } from "./scenery-check";
 import { sanitizeScenery } from "./scenery-data";
 import { sampleCatalog } from "./scenery-fixture";
 import { DEFAULT_SCENERY_LIMITS } from "./scenery-types";
-import { sceneryEnabled, tempCatalog } from "./scenery-temp";
+import { sceneryEnabled, sceneryMode, tempCatalog } from "./scenery-temp";
 import type { Tier } from "../quality";
 
 adoptTiledMapFiles();
@@ -128,10 +128,12 @@ describe("dựng vùng chia lát (buildZonesGen): lát đầu của SceneryJob k
   it("lát nặng nhất của cả việc rải (đồng hồ thật, Node) nhỏ hơn nhiều tổng: không còn lát đầu ~9 ms dồn một cục ở kiem_trach", () => {
     const id = "kiem_trach";
     // Tỉ lệ (lát nặng nhất / tổng) của MỘT lượt chạy. Máy tải (cả bộ `npm test` chạy song song, GC) chỉ làm tỉ lệ XẤU đi (một lát bị đứng giữa chừng), không bao giờ
-    // tốt đi: lấy lượt TỐT NHẤT trong 5 lượt thì nhiễu mất, còn lỗi thật (dựng một mạch = một lát chiếm gần hết, hoặc lát đầu ~40 %) thì lượt nào cũng xấu.
+    // tốt đi: lấy lượt TỐT NHẤT thì nhiễu mất, còn lỗi thật (dựng một mạch = một lát chiếm gần hết, hoặc lát đầu ~40 %) thì lượt nào cũng xấu. Chạy tới khi MỘT lượt đạt (tối đa 25 lượt):
+    // lúc yên thường đạt ngay lượt đầu; tải 15-19 từng làm cả 5 lượt cố định đều xấu (min 0,408 > 0,35, I báo 19/12) trong khi chạy riêng 3 / 3 xanh.
+    const MAX_REPS = 25;
     const ratios: number[] = [];
     let slices = 0;
-    for (let rep = 0; rep < 5; rep++) {
+    for (let rep = 0; rep < MAX_REPS && !(Math.min(...ratios) < 0.35); rep++) {
       const g = placeSceneryGen(getMap(id)!, tempCatalog(id).catalog, "mid", npcSpotsOf(id));
       const times: number[] = [];
       for (;;) {
@@ -319,6 +321,30 @@ describe("catalog + hình tạm", () => {
       // chỉ cây: không có vật không chặn nào (chưa có hình cho thảm / cảnh)
       expect(hi.floor).toHaveLength(0);
     }
+  });
+});
+
+describe("sceneryMode: chế độ cờ ?scenery (PR1 của L5, mặc định TẮT)", () => {
+  it("`1` = tường minh (dev: lùi hình tạm), `auto` = đường người chơi (chỉ gói thật), còn lại TẮT (kể cả `0`, không cờ)", () => {
+    expect(sceneryMode("?scenery=1")).toBe("explicit");
+    expect(sceneryMode("?a=1&scenery=1&b=2")).toBe("explicit");
+    expect(sceneryMode("?scenery=auto")).toBe("auto");
+    for (const off of [
+      "",
+      "?debug=1",
+      "?scenery=0",
+      "?scenery=",
+      "?scenery=true",
+      "?scenery=2",
+      "?scenery=AUTO",
+      "?SCENERY=1",
+    ])
+      expect(sceneryMode(off), off).toBe("off");
+  });
+  it("`sceneryEnabled` bật ở cả hai chế độ bật và tắt ở `off`", () => {
+    expect(sceneryEnabled("?scenery=auto")).toBe(true);
+    expect(sceneryEnabled("?scenery=1")).toBe(true);
+    expect(sceneryEnabled("?scenery=0")).toBe(false);
   });
 });
 

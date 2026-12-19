@@ -58,8 +58,9 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:cast-fx": 51, // 18/12 trung vị 5 lượt nightly: 110 -> 51 (50,6 s)
   "e2e:transition": 23, // đo CI trung vị 08/12 (20 -> 33; trung vị CI 32.8 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 33 -> 23
   "e2e:sheet-swipe": 307, // đo CI trung vị 08/12 (300 -> 363; trung vị CI 362.4 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 363 -> 307
-  "e2e:ai-playtest-khung": 160, // TB 5 lượt CI no_retry trên nhánh (runs 46562559432 ... 46564297539): 137-171 s
+  "e2e:ai-playtest-khung": 183, // 19/12 sau #2281 thêm `sect`: trung vị 5 lượt CI `only=ai-playtest-khung no_retry=true` trên `ff0486cc` (runs 50451883956 / 50452616125 / 50454500476 / 50455607637 / 50457019238): 160 -> 183 (183,4 s; dải 169,6-222,1 s, TB 189,8 s)
   "e2e:ai-playtest-chuong": 150, // TB 5 lượt: 137-166 s
+  "e2e:ai-playtest-touch": 17, // 19/12 trung vị 5 lượt nightly `only=ai-playtest-touch` trên nhánh (runs 50419645163 / 50425904614 / 50426197778 / 50426411285 / 50426416959): 90 -> 17 (16,9 s); 5 lượt: 16,0 / 16,0 / 16,9 / 21,6 / 27,2 s (lượt đầu 27,2 s là khởi động lạnh)
   "e2e:skill-fx": 27, // 18/12 trung vị 5 lượt nightly: 38 -> 27 (26,5 s)
   "e2e:pbolt-fx": 34, // đo CI trung vị 08/12 (44 -> 63; trung vị CI 62.4 s (3 lượt)); 09/12 trung vị 5 lượt: 63 -> 47; 11/12 trung vị 3 lượt 7 shard: 47 -> 34
   "e2e:forge-shop": 39,
@@ -138,7 +139,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:pwa": 2,
   "e2e:lua-chon-cuoi": 31, // đo CI trung vị 08/12 (mới; trung vị CI 31 s (3 lượt))
   "e2e:lua-chon-cuoi-that": 12, // đo CI trung vị 08/12 (mới; trung vị CI 11.1 s (3 lượt))
-  "e2e:canh-quan": 85, // 18/12 đo CI nightly 50182878933 (85 s lúc 10 gói scenery; nay 12 gói, cập nhật lại sau nightly kế)
+  "e2e:canh-quan": 168, // 19/12 đủ 12 gói thật + ca 6e (#2286 / #2296 / #2300): trung vị 6 lượt CI `only=canh-quan no_retry=true` (runs 50454425114 / 50455335790 / 50455821825 / 50456472271 / 50456897810 / 50466223493): 85 -> 168 (167,9 s; dải 118,3-209,3 s)
   "e2e:mo-che-nguoi": 16, // 18/12 đo CI nightly 50182878933 (16 s; trước đó dispatch 23-26 s)
   "e2e:ke-phim-dau-ban": 12, // 18/12 trung vị 2 lượt nightly (11,8 s)
   "e2e:canvas2d": 7, // 18/12 đo CI nightly 50182878933 (6,5 s)

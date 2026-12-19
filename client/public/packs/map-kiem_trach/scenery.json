@@ -9,6 +9,460 @@
       "h": 32,
       "ax": 16,
       "ay": 32
+    },
+    "kiem_trach_cay_cay_chay_xam_tro_0": {
+      "x": 168,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_cay_chay_xam_tro_1": {
+      "x": 202,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_cay_chay_xam_tro_2": {
+      "x": 236,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_tung_tro_thep_0": {
+      "x": 104,
+      "y": 626,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_tung_tro_thep_1": {
+      "x": 138,
+      "y": 626,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_bui_kiem_cam_nghieng_0": {
+      "x": 308,
+      "y": 626,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_bui_kiem_cam_nghieng_1": {
+      "x": 342,
+      "y": 626,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_bui_kiem_cam_nghieng_2": {
+      "x": 2,
+      "y": 676,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_co_thu_xuyen_kiem_0": {
+      "x": 2,
+      "y": 560,
+      "w": 64,
+      "h": 64,
+      "ax": 32,
+      "ay": 64
+    },
+    "kiem_trach_cay_co_thu_xuyen_kiem_1": {
+      "x": 68,
+      "y": 560,
+      "w": 64,
+      "h": 64,
+      "ax": 32,
+      "ay": 64
+    },
+    "kiem_trach_cay_cay_non_song_sot_0": {
+      "x": 36,
+      "y": 676,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_cay_non_song_sot_1": {
+      "x": 70,
+      "y": 676,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_lieu_tro_ben_ho_0": {
+      "x": 270,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_lieu_tro_ben_ho_1": {
+      "x": 304,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_truc_than_gi_0": {
+      "x": 36,
+      "y": 626,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_truc_than_gi_1": {
+      "x": 70,
+      "y": 626,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_mai_tro_le_loi_0": {
+      "x": 104,
+      "y": 676,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_mai_tro_le_loi_1": {
+      "x": 138,
+      "y": 676,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_linh_moc_kiem_khi_0": {
+      "x": 338,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_linh_moc_kiem_khi_1": {
+      "x": 2,
+      "y": 626,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_tham_co_kho_phu_tro_0": {
+      "x": 1,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_co_kho_phu_tro_1": {
+      "x": 19,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_co_kho_phu_tro_2": {
+      "x": 37,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_hoa_trang_bai_kiem_0": {
+      "x": 55,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_hoa_trang_bai_kiem_1": {
+      "x": 73,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_bui_tro_thep_sam_0": {
+      "x": 91,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_bui_tro_thep_sam_1": {
+      "x": 109,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_nam_tro_xam_0": {
+      "x": 127,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_nam_tro_xam_1": {
+      "x": 145,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_reu_gi_bam_da_0": {
+      "x": 163,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_reu_gi_bam_da_1": {
+      "x": 181,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_say_thep_bo_ho_0": {
+      "x": 199,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_say_thep_bo_ho_1": {
+      "x": 217,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_manh_kiem_vun_0": {
+      "x": 235,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_manh_kiem_vun_1": {
+      "x": 253,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_manh_kiem_vun_2": {
+      "x": 271,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_mang_dat_chay_xam_0": {
+      "x": 289,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_mang_dat_chay_xam_1": {
+      "x": 307,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_xi_phu_tro_0": {
+      "x": 325,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_xi_phu_tro_1": {
+      "x": 343,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_linh_thao_anh_thep_0": {
+      "x": 361,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_linh_thao_anh_thep_1": {
+      "x": 379,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_da_xam_thep_0": {
+      "x": 1,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_da_nut_vet_kiem_0": {
+      "x": 19,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_cuoi_xam_tro_0": {
+      "x": 37,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_da_tang_chem_doi_0": {
+      "x": 206,
+      "y": 626,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32,
+      "cells": [
+        641,
+        642,
+        643,
+        644
+      ]
+    },
+    "kiem_trach_canh_vach_da_xam_0": {
+      "x": 134,
+      "y": 560,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48,
+      "cells": [
+        645,
+        646,
+        647,
+        648,
+        649,
+        650
+      ]
+    },
+    "kiem_trach_canh_kiem_cam_le_loi_0": {
+      "x": 208,
+      "y": 676,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "kiem_trach_canh_bia_kiem_vo_0": {
+      "x": 172,
+      "y": 676,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "kiem_trach_canh_tuong_ai_sup_0": {
+      "x": 274,
+      "y": 626,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_canh_cong_ai_kiem_gay_0": {
+      "x": 172,
+      "y": 626,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_canh_lan_canh_ai_0": {
+      "x": 240,
+      "y": 626,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_canh_den_da_tieu_phong_0": {
+      "x": 190,
+      "y": 676,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "kiem_trach_canh_tuong_khoi_binh_cut_0": {
+      "x": 226,
+      "y": 676,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "kiem_trach_canh_cau_go_muc_0": {
+      "x": 244,
+      "y": 676,
+      "w": 32,
+      "h": 16,
+      "ax": 16,
+      "ay": 16
     }
   },
   "kinds": [
@@ -19,9 +473,9 @@
       "d": 1,
       "height": 3,
       "frames": [
-        "tg_tree",
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_cay_cay_chay_xam_tro_0",
+        "kiem_trach_cay_cay_chay_xam_tro_1",
+        "kiem_trach_cay_cay_chay_xam_tro_2"
       ],
       "density": "day",
       "grows": [
@@ -36,8 +490,8 @@
       "d": 1,
       "height": 3,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_cay_tung_tro_thep_0",
+        "kiem_trach_cay_tung_tro_thep_1"
       ],
       "density": "vua",
       "grows": [
@@ -52,9 +506,9 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree",
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_cay_bui_kiem_cam_nghieng_0",
+        "kiem_trach_cay_bui_kiem_cam_nghieng_1",
+        "kiem_trach_cay_bui_kiem_cam_nghieng_2"
       ],
       "density": "day",
       "grows": [
@@ -69,8 +523,8 @@
       "d": 2,
       "height": 4,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_cay_co_thu_xuyen_kiem_0",
+        "kiem_trach_cay_co_thu_xuyen_kiem_1"
       ],
       "density": "hiem",
       "grows": [
@@ -85,8 +539,8 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_cay_cay_non_song_sot_0",
+        "kiem_trach_cay_cay_non_song_sot_1"
       ],
       "density": "vua",
       "grows": [
@@ -101,8 +555,8 @@
       "d": 1,
       "height": 3,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_cay_lieu_tro_ben_ho_0",
+        "kiem_trach_cay_lieu_tro_ben_ho_1"
       ],
       "density": "vua",
       "grows": [
@@ -117,8 +571,8 @@
       "d": 1,
       "height": 3,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_cay_truc_than_gi_0",
+        "kiem_trach_cay_truc_than_gi_1"
       ],
       "density": "hiem",
       "grows": [
@@ -134,8 +588,8 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_cay_mai_tro_le_loi_0",
+        "kiem_trach_cay_mai_tro_le_loi_1"
       ],
       "density": "hiem",
       "grows": [
@@ -150,8 +604,8 @@
       "d": 1,
       "height": 3,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_cay_linh_moc_kiem_khi_0",
+        "kiem_trach_cay_linh_moc_kiem_khi_1"
       ],
       "density": "hiem",
       "grows": [
@@ -166,9 +620,9 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_tham_co_kho_phu_tro_0",
+        "kiem_trach_tham_co_kho_phu_tro_1",
+        "kiem_trach_tham_co_kho_phu_tro_2"
       ],
       "density": "day",
       "grows": [
@@ -183,8 +637,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_tham_hoa_trang_bai_kiem_0",
+        "kiem_trach_tham_hoa_trang_bai_kiem_1"
       ],
       "density": "vua",
       "grows": [
@@ -200,8 +654,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_tham_bui_tro_thep_sam_0",
+        "kiem_trach_tham_bui_tro_thep_sam_1"
       ],
       "density": "vua",
       "grows": [
@@ -216,8 +670,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_tham_nam_tro_xam_0",
+        "kiem_trach_tham_nam_tro_xam_1"
       ],
       "density": "hiem",
       "grows": [
@@ -233,8 +687,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_tham_reu_gi_bam_da_0",
+        "kiem_trach_tham_reu_gi_bam_da_1"
       ],
       "density": "vua",
       "grows": [
@@ -249,8 +703,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_tham_say_thep_bo_ho_0",
+        "kiem_trach_tham_say_thep_bo_ho_1"
       ],
       "density": "vua",
       "grows": [
@@ -265,9 +719,9 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_tham_manh_kiem_vun_0",
+        "kiem_trach_tham_manh_kiem_vun_1",
+        "kiem_trach_tham_manh_kiem_vun_2"
       ],
       "density": "vua",
       "grows": [
@@ -283,8 +737,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_tham_mang_dat_chay_xam_0",
+        "kiem_trach_tham_mang_dat_chay_xam_1"
       ],
       "density": "vua",
       "grows": [
@@ -299,8 +753,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_tham_xi_phu_tro_0",
+        "kiem_trach_tham_xi_phu_tro_1"
       ],
       "density": "hiem",
       "grows": [
@@ -315,8 +769,8 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree",
-        "tg_tree"
+        "kiem_trach_tham_linh_thao_anh_thep_0",
+        "kiem_trach_tham_linh_thao_anh_thep_1"
       ],
       "density": "hiem",
       "grows": [
@@ -332,7 +786,7 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_da_xam_thep_0"
       ],
       "density": "day",
       "grows": [
@@ -347,7 +801,7 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_da_nut_vet_kiem_0"
       ],
       "density": "vua",
       "grows": [
@@ -362,7 +816,7 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_cuoi_xam_tro_0"
       ],
       "density": "vua",
       "grows": [
@@ -377,7 +831,7 @@
       "d": 2,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_da_tang_chem_doi_0"
       ],
       "density": "vua",
       "grows": [
@@ -392,7 +846,7 @@
       "d": 2,
       "height": 3,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_vach_da_xam_0"
       ],
       "density": "hiem",
       "grows": [
@@ -407,7 +861,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_kiem_cam_le_loi_0"
       ],
       "density": "vua",
       "grows": [
@@ -423,7 +877,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_bia_kiem_vo_0"
       ],
       "density": "hiem",
       "grows": [
@@ -438,7 +892,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_tuong_ai_sup_0"
       ],
       "density": "hiem",
       "grows": [
@@ -453,7 +907,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_cong_ai_kiem_gay_0"
       ],
       "density": "day",
       "grows": [
@@ -468,7 +922,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_lan_canh_ai_0"
       ],
       "density": "day",
       "grows": [
@@ -483,7 +937,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_den_da_tieu_phong_0"
       ],
       "density": "day",
       "grows": [
@@ -499,7 +953,7 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_tuong_khoi_binh_cut_0"
       ],
       "density": "hiem",
       "grows": [
@@ -514,7 +968,7 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "tg_tree"
+        "kiem_trach_canh_cau_go_muc_0"
       ],
       "density": "hiem",
       "grows": [
@@ -642,71 +1096,5 @@
       "priority": 3
     }
   ],
-  "looks": {
-    "kiem_trach.cay.cay_chay_xam_tro": {
-      "scale": 1,
-      "tints": [
-        11573376,
-        10520688,
-        11573376
-      ]
-    },
-    "kiem_trach.cay.tung_tro_thep": {
-      "scale": 1,
-      "tints": [
-        11061408,
-        9484432
-      ]
-    },
-    "kiem_trach.cay.bui_kiem_cam_nghieng": {
-      "scale": 1,
-      "tints": [
-        14737632,
-        14737632,
-        14737632
-      ]
-    },
-    "kiem_trach.cay.co_thu_xuyen_kiem": {
-      "scale": 1.5,
-      "tints": [
-        16777215,
-        13691072
-      ]
-    },
-    "kiem_trach.cay.cay_non_song_sot": {
-      "scale": 1,
-      "tints": [
-        13168800,
-        14480824
-      ]
-    },
-    "kiem_trach.cay.lieu_tro_ben_ho": {
-      "scale": 1,
-      "tints": [
-        14282928,
-        13166752
-      ]
-    },
-    "kiem_trach.cay.truc_than_gi": {
-      "scale": 1,
-      "tints": [
-        12118184,
-        10541200
-      ]
-    },
-    "kiem_trach.cay.mai_tro_le_loi": {
-      "scale": 1,
-      "tints": [
-        16761040,
-        16767136
-      ]
-    },
-    "kiem_trach.cay.linh_moc_kiem_khi": {
-      "scale": 1,
-      "tints": [
-        12624127,
-        10535167
-      ]
-    }
-  }
+  "looks": {}
 }

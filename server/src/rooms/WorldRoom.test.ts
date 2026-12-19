@@ -493,7 +493,10 @@ describe("rớt mạng và nối lại (#116)", () => {
     // Nối lại: hết bất tử, quái nhắm và đánh bình thường (ở đây là giết: chứng tỏ cờ đã gỡ)
     const r2 = await reconnectTo(a.room);
     expect(sr.world.ghosts.has(sid)).toBe(false);
-    await waitFor(() => p.dead === true, 4000);
+    // Chết xảy ra khi HỘ THỂ hết hạn (NET_SHIELD_MS, đồng hồ tường) + một tick quái tái nhắm và giết.
+    // Ngân sách = độ dài hộ thể + dư địa độ trễ tick: dưới tải full-suite CI (nhiều worker, lõi ít) một tick sau khi hộ thể hết
+    // hạn có thể trễ >1 giây, nên để rộng (NET_SHIELD_MS + 3000) thay vì 4000 cố định — ca này từng đỏ chập chờn trên main (#2031).
+    await waitFor(() => p.dead === true, NET_SHIELD_MS + 3000);
     void r2;
   });
 

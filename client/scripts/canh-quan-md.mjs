@@ -132,6 +132,11 @@ export function parseCanhQuanMd(md) {
 const footOf = (s) => (FOOTS.includes(s) ? s.split("x").map(Number) : null);
 
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+
+/** Lưới của `tileset_world.png` (mẫu `margin 1, spacing 2` của gói bản đồ): ô 16 px, bước 18 px, 22 cột. KHỚP `client/scripts/canh-quan/to-canh-quan.mjs` (`BUOC_LUOI`, `COT_LUOI`) của Dev I. */
+const GRID_TILE = 16;
+const GRID_STEP = 18;
+const GRID_COLS = 22;
 const isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /**
@@ -162,6 +167,7 @@ export function readSheet(mapId, sheet, errors) {
     return null;
   }
   const frames = new Map();
+  const gridUsed = new Map(); // "col,row" -> tên khung đã chiếm ô lưới đó (khung 16x16 và `cells` của cảnh nhiều ô không được chung ô)
   const slugOf = new Map(); // tên bảng -> tên scenery.json
   for (const [name, f] of Object.entries(sheet.frames)) {
     if (!/^[a-z0-9_.#]+$/.test(name)) {
@@ -194,9 +200,76 @@ export function readSheet(mapId, sheet, errors) {
       e(`khung "${name}": ax / ay ngoài khung`);
       continue;
     }
+    // LƯỚI tileset (#2248 của I, cách (T) của lát 3: khung thảm / đá thấp 16x16 làm ô trong lớp `decor`): `col` / `row` đi CẶP, chỉ ở khung 16x16 nằm đúng lưới (đùn mép 1 px, bước 18:
+    // `x = 1 + 18 * col`, y trong ảnh ĐÃ nối `y + offsetY = 1 + 18 * row`; `y >= 0` nên hàng luôn dưới ảnh tileset gốc), `col` trong 22 cột. Lệch một điều nào là LỖI (client sẽ ghi
+    // gid = firstgid + row * 22 + col: khung lệch lưới cho ô hình rác, không báo lỗi gì).
+    if (f.col !== undefined || f.row !== undefined) {
+      const onGrid =
+        isInt(f.col, 0, GRID_COLS - 1) &&
+        isInt(f.row, 0, 4096) &&
+        f.w === GRID_TILE &&
+        f.h === GRID_TILE &&
+        f.x === 1 + GRID_STEP * f.col &&
+        f.y + sheet.offsetY === 1 + GRID_STEP * f.row;
+      if (!onGrid) {
+        e(
+          `khung "${name}": col / row phải đi cặp, ${GRID_TILE}x${GRID_TILE}, đúng lưới tileset (x = 1 + ${GRID_STEP} * col, y + offsetY = 1 + ${GRID_STEP} * row, col 0..${GRID_COLS - 1})`,
+        );
+        continue;
+      }
+    }
+    // Cảnh NHIỀU Ô (#2259 của I): khung liền (w, h chia hết 16, không phải 16x16) có thêm `cells: [{ col, row }]` dài (w/16) x (h/16), HÀNG TRƯỚC, mỗi ô là bản cắt trên lưới như khung
+    // 16x16 (ô trong ảnh ĐÃ nối, trong tờ). Khung đó KHÔNG có `col` / `row` ở cấp khung (khối `col` / `row` ở trên đã bác: khung không phải 16x16 mà có `col` / `row` là lỗi, và khung 16x16 thì không được có `cells`). Mọi ô lưới (khung 16x16 lẫn `cells`) chỉ thuộc MỘT khung (hai khung chung ô là vẽ chồng hình).
+    if (f.cells !== undefined) {
+      const cells = f.cells;
+      const ok =
+        f.w % GRID_TILE === 0 &&
+        f.h % GRID_TILE === 0 &&
+        !(f.w === GRID_TILE && f.h === GRID_TILE) &&
+        Array.isArray(cells) &&
+        cells.length === (f.w / GRID_TILE) * (f.h / GRID_TILE) &&
+        cells.every(
+          (c) =>
+            isObj(c) &&
+            isInt(c.col, 0, GRID_COLS - 1) &&
+            isInt(c.row, 0, 4096) &&
+            1 + GRID_STEP * c.row >= sheet.offsetY &&
+            1 + GRID_STEP * c.row - sheet.offsetY + GRID_TILE <= sheet.h &&
+            1 + GRID_STEP * c.col + GRID_TILE <= sheet.w, // biên phải: tờ hẹp hơn 22 cột (nit của C ở #2260)
+        );
+      if (!ok) {
+        e(
+          `khung "${name}": cells phải dài (rộng / ${GRID_TILE}) x (cao / ${GRID_TILE}), mỗi ô { col 0..${GRID_COLS - 1}, row } nằm trong tờ, khung chia hết ${GRID_TILE} (không phải ${GRID_TILE}x${GRID_TILE})`,
+        );
+        continue;
+      }
+    }
+    const taken =
+      f.cells !== undefined ? f.cells : f.col !== undefined ? [{ col: f.col, row: f.row }] : [];
+    let clash = false;
+    const own = new Set(); // ô lưới của CHÍNH khung này: `cells` lặp một ô là vẽ chồng hai phần của hình lên nhau (nit của C ở #2260)
+    for (const c of taken) {
+      const key = `${c.col},${c.row}`;
+      if (own.has(key)) {
+        e(`khung "${name}": ô lưới (${c.col}, ${c.row}) lặp trong chính cells của khung`);
+        clash = true;
+        break;
+      }
+      own.add(key);
+      const other = gridUsed.get(key);
+      if (other !== undefined) {
+        e(`khung "${name}": ô lưới (${c.col}, ${c.row}) đã thuộc khung "${other}"`);
+        clash = true;
+        break;
+      }
+    }
+    if (clash) continue;
+    for (const c of taken) gridUsed.set(`${c.col},${c.row}`, name);
     const fr = { x: f.x, y: f.y + sheet.offsetY, w: f.w, h: f.h };
     if (f.ax !== undefined) fr.ax = f.ax;
     if (f.ay !== undefined) fr.ay = f.ay;
+    // `cells` của #2259 đổi thành `hàng * 22 + cột` (một số mỗi ô: gói nhẹ); `buildSceneryJson` chỉ giữ cho khung của cảnh CHẶN (client chỉ vẽ ô khi mọi ô che là ô chặn)
+    if (f.cells !== undefined) fr.cells = f.cells.map((c) => c.row * GRID_COLS + c.col);
     frames.set(slug, fr);
     slugOf.set(name, slug);
   }
@@ -229,6 +302,7 @@ export function buildSceneryJson(mapId, parsed, sheet = null) {
   const where = (name, r) => `${name} "${r.id}"`;
   const real = sheet === null ? null : readSheet(mapId, sheet, errors);
   const usedReal = new Map(); // khung thật đã dùng, theo thứ tự tham chiếu (tất định)
+  const blockingFrames = new Set(); // tên khung của loại cảnh CHẶN: chỉ khung này giữ `cells` (lát 3b-3)
   /**
    * Khung của loại `id` cần `n` biến thể: khung thật nếu bảng có loại này (số khung phải ĐÚNG `n`: md và bảng lệch nhau là lỗi, không đoán), nếu không thì `null` (hình tạm).
    * Ghi nhận khung thật đã dùng để `frames` của tệp sinh chỉ mang khung có người tham chiếu.
@@ -322,13 +396,15 @@ export function buildSceneryJson(mapId, parsed, sheet = null) {
       );
       continue;
     }
+    const sceneFrames = realFrames(r.id, 1);
+    if (blocks && sceneFrames) for (const nm of sceneFrames) blockingFrames.add(nm);
     kinds.push({
       id: r.id,
       blocks,
       w: foot[0],
       d: foot[1],
       height,
-      frames: realFrames(r.id, 1) ?? [TEMP_FRAME_NAME],
+      frames: sceneFrames ?? [TEMP_FRAME_NAME],
       density: r["Mật độ"],
       grows: r["Mọc ở"].split(",").map((s) => s.trim()),
       priority: Number(r["Ưu tiên"]),
@@ -390,7 +466,18 @@ export function buildSceneryJson(mapId, parsed, sheet = null) {
   return {
     version: 1,
     mapId,
-    frames: { [TEMP_FRAME_NAME]: TEMP_FRAME, ...Object.fromEntries(usedReal) },
+    frames: {
+      [TEMP_FRAME_NAME]: TEMP_FRAME,
+      ...Object.fromEntries(
+        [...usedReal].map(([nm, fr]) => {
+          if (fr.cells === undefined || blockingFrames.has(nm)) return [nm, fr];
+          // cảnh KHÔNG chặn nhiều ô (cổng, bia, bến...) vẽ bằng Image: không mang `cells`
+          const rest = { ...fr };
+          delete rest.cells;
+          return [nm, rest];
+        }),
+      ),
+    },
     kinds,
     clusters,
     far,

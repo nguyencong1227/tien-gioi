@@ -59,6 +59,11 @@ export interface SceneryFrame {
   h: number;
   ax?: number;
   ay?: number;
+  /**
+   * Chỉ khung của cảnh CHẶN nhiều ô (đá tảng 2x2, lát 3b-3): bản cắt theo ô trên LƯỚI tileset, mỗi phần tử `hàng * 22 + cột` của ảnh đã nối, dài `(w / 16) * (h / 16)`, HÀNG TRƯỚC
+   * (ô thứ `i` là phần `(i % (w / 16), floor(i / (w / 16)))` của hình). Khung liền `x, y, w, h` vẫn ở phần tự do của tờ (đường `Image`).
+   */
+  cells?: readonly number[];
 }
 
 export interface SceneryKind {

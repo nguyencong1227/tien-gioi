@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import {
+  DEFAULT_MAP_ID,
   FINAL_CHOICE_DEFS,
   FINAL_CHOICE_QUEST_ID,
   NPC_BY_ID,
@@ -24,6 +25,7 @@ import {
   type NpcDef,
 } from "@tien-gioi/shared";
 import { getChromeGpuFlags, killChrome, removeTmpDirs, sleep } from "../e2e-kit";
+import { ACT_CONFIRM_GUARD_MS } from "../../../client/src/act-confirm";
 import {
   spawnPlaytestServer,
   currentHeadSha,
@@ -259,6 +261,14 @@ class PlayTab {
 
   /** Phím nhấn rồi nhả (chờ `keyup` thật sự chạy xong trên luồng chính trang, như e2e-ban-phim). */
   async press(k: KeySpec) {
+    await this.pressMod(k, 0);
+  }
+
+  /**
+   * Phím nhấn rồi nhả VỚI bộ sửa đổi (modifiers theo CDP: Shift=8, Ctrl=2, Meta=4, Alt=1) — cho phím tổ hợp
+   * như Shift+G mở bảng Xã hội (`panel.social` đọc `event.shiftKey`). Chờ keyup như `press` (như e2e-ban-phim Shift+Tab).
+   */
+  async pressMod(k: KeySpec, modifiers: number) {
     const prev = Number(
       await this.ev(
         `(() => { if (!window.__ptKeyHooked) { window.__ptKeyHooked = true; window.__ptKeySeq = 0; window.addEventListener('keyup', () => { window.__ptKeySeq++; }); } return window.__ptKeySeq; })()`,
@@ -269,6 +279,7 @@ class PlayTab {
       code: k.code,
       windowsVirtualKeyCode: k.vk,
       nativeVirtualKeyCode: k.vk,
+      modifiers,
     };
     await this.send("Input.dispatchKeyEvent", { ...base, type: "rawKeyDown" });
     await this.send("Input.dispatchKeyEvent", { ...base, type: "keyUp" });
@@ -301,6 +312,22 @@ class PlayTab {
     await this.ev(
       `new Promise((res) => { const l = window.__scene?.game?.loop; if (!l) return setTimeout(res, 100); const t = l.frame + ${n}; const dl = performance.now() + 5000; const s = () => { if (l.frame >= t || performance.now() >= dl) res(true); else requestAnimationFrame(s); }; requestAnimationFrame(s); })`,
     );
+  }
+
+  /**
+   * Chạm thật (CẢM ỨNG) qua CDP `Input.dispatchTouchEvent` — mô phỏng ngón chạm trên khung điện thoại.
+   * Chrome tổng hợp pointer event (pointerType "touch") từ lần chạm, nên D-pad (`#dpad`, nghe pointerdown/move/up)
+   * nhận được như ngón thật. `id` giữ nguyên qua start/move để pointer capture của D-pad khớp; touchEnd truyền
+   * `touchPoints: []` (không còn điểm nào chạm). Trường CDP `Input.TouchPoint` là `id` / `force` (KHÔNG phải
+   * `touchPointId` / `pressure` — Chrome bỏ qua field lạ, rơi về id:0).
+   */
+  async dispatchTouch(type: "touchStart" | "touchMove" | "touchEnd", x: number, y: number, id = 0) {
+    await this.send("Input.dispatchTouchEvent", {
+      type,
+      // touchEnd: touchPoints PHẢI là [] (danh sách điểm còn đang chạm = rỗng); start/move: các điểm đang chạm.
+      touchPoints: type === "touchEnd" ? [] : [{ x, y, id, radiusX: 2, radiusY: 2, force: 1 }],
+      modifiers: 0,
+    });
   }
 
   close() {
@@ -474,6 +501,39 @@ const PANEL_STEPS: StepDef[] = PANELS.map((p) => ({
   action: (tab) => openPanel(tab, p),
   after: (tab) => closePanel(tab, p),
 }));
+
+/**
+ * Nhóm 6 (mục 60.1, PART 2 #1195): bảng Xã hội (`social-modal`, KHÔNG phải `salon-modal` = Thợ Tóc) —
+ * mở bằng phím TỔ HỢP Shift+G (`panel.social`, `runAction` -> `toggleSocialModal`; mặc định BẬT, `?debug`
+ * KHÔNG tắt nên chơi thử thấy), chụp khi đang mở, đóng bằng Shift+G (toggle — bấm G thường sẽ mở bảng Tông môn),
+ * kiểm đóng thật. Dùng `pressMod` cho phím có bộ sửa đổi (CDP `modifiers: 8` = Shift, như e2e-ban-phim Shift+Tab).
+ */
+const SOCIAL_STEPS: StepDef[] = [
+  {
+    id: "panel-social",
+    scenario: "social",
+    title:
+      "Bảng Xã hội: mở (Shift+G), chụp, Shift+G đóng, kiểm đóng thật (xanh cả khung điện thoại)",
+    input: "keyboard",
+    modalId: "social-modal",
+    viewports: ["360x640", "915x412", "1366x768"],
+    action: async (tab) => {
+      await tab.pressMod(KEY.g, 8); // Shift+G mở bảng Xã hội (`panel.social` -> `toggleSocialModal`)
+      await tab.waitFor(modalShown("social-modal"), "bảng Xã hội mở", 4000);
+      await tab.waitFrames(2);
+      return [];
+    },
+    after: async (tab) => {
+      const findings: Finding[] = [];
+      await tab.pressMod(KEY.g, 8); // Shift+G đóng (toggle — bấm G thường sẽ mở bảng Tông môn)
+      await sleep(300);
+      const stillOpen = Boolean(await tab.ev(modalShown("social-modal")));
+      const f = closedFailFinding(stillOpen);
+      if (f) findings.push(f);
+      return findings;
+    },
+  },
+];
 
 // ---------------------------------------------------------------------------
 // Đi bộ tới NPC bằng PHÍM THẬT (WASD): bộ chơi thử KHÔNG có quyền máy chủ nên
@@ -824,6 +884,220 @@ function finalChoiceStep(): StepDef {
 
 const FINAL_CHOICE_STEPS: StepDef[] = [finalChoiceStep()];
 
+// ---------------------------------------------------------------------------
+// Cảm ứng (mục 60.1, PART 2 #1195): mô phỏng ngón chạm thật (CDP `Input.dispatchTouchEvent`) trên khung
+// điện thoại, kiểm D-pad (#327) điều khiển được di chuyển. D-pad chỉ hiện khi `html[data-input="touch"]
+// [data-touch-scheme="dpad"]`; `setViewport` đã đặt data-input="touch" cho khung cảm ứng, bước đặt
+// data-touch-scheme="dpad" rồi chạm vào cánh phải / trên. `window.__joystick` (bật khi `?debug`) phản ánh
+// vector D-pad; `predX/predY` là vị trí dự đoán của client — chạm phải thì predX tăng, chạm trên thì predY giảm,
+// nhả chạm thì joystick về 0. Ảnh chụp: D-pad tắt / sáng cánh phải / tắt. KHÔNG có `seed`: nhân vật mới ở Lạc Hà
+// (khu sinh an toàn, không tường ngay cạnh → đi được khi chạm).
+// ---------------------------------------------------------------------------
+
+/** D-pad có đang hiện thật không (display != none, checkVisibility, có kích thước) — cần data-input="touch" + data-touch-scheme="dpad". */
+const dpadShown = () =>
+  `(() => { const e = document.getElementById('dpad'); if (!e || e.hidden || !e.checkVisibility({ checkVisibilityCSS: true })) return false; const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 40; })()`;
+
+/** Vector D-pad hiện tại (đọc từ `window.__joystick` — được expose khi `?debug`). */
+const readJoystick = () =>
+  `(() => { const j = window.__joystick; if (!j) return null; return { x: j.x, y: j.y, active: j.active }; })()`;
+
+/** Toạ độ chạm trên cánh D-pad (`side`: "phải" / "trên"), tính từ khung thật của `#dpad` (fixed bottom-left). */
+async function dpadPoint(tab: PlayTab, side: "phải" | "trên"): Promise<{ x: number; y: number }> {
+  return (await tab.ev(
+    side === "phải"
+      ? `(() => { const r = document.getElementById('dpad').getBoundingClientRect(); return { x: r.left + r.width - 20, y: r.top + r.height / 2 }; })()`
+      : `(() => { const r = document.getElementById('dpad').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 20 }; })()`,
+  )) as { x: number; y: number };
+}
+
+/** Chạm giữ cánh D-pad `side` trong `holdMs` rồi trả vector joystick đang giữ (chưa nhả). */
+async function holdDpad(
+  tab: PlayTab,
+  side: "phải" | "trên",
+  holdMs = 700,
+): Promise<{ x: number; y: number; active: boolean } | null> {
+  const pt = await dpadPoint(tab, side);
+  await tab.dispatchTouch("touchStart", pt.x, pt.y);
+  await tab.dispatchTouch("touchMove", pt.x, pt.y);
+  await Promise.all([sleep(holdMs), tab.waitFrames(4)]);
+  return (await tab.ev(readJoystick())) as { x: number; y: number; active: boolean } | null;
+}
+
+/**
+ * Nhả ngón đang chạm: touchEnd (touchPoints `[]` nên toạ độ không cần), rồi CHỜ joystick thật sự về 0 bằng
+ * `waitFor` (không `sleep` cố định — tránh flake khi runner CI tải cao, AGENTS.md lô nối nightly).
+ */
+async function releaseDpad(tab: PlayTab): Promise<void> {
+  await tab.dispatchTouch("touchEnd", 0, 0);
+  await tab.waitFor(
+    `(() => { const j = window.__joystick; return j && !j.active && j.x === 0 && j.y === 0; })()`,
+    "joystick về 0 sau khi nhả chạm",
+    2000,
+  );
+}
+
+/** Bước cảm ứng: bật D-pad, chạm phải (đi phải) rồi nhả (về 0), chạm trên (đi lên) rồi nhả; mỗi lần kiểm joystick + nhân vật dịch, chụp D-pad tắt/sáng/tắt. Chỉ khung cảm ứng. */
+const TOUCH_STEPS: StepDef[] = [
+  {
+    id: "touch-dpad",
+    scenario: "touch",
+    title:
+      "Cảm ứng: chạm D-pad (phải rồi trên) trên khung điện thoại, kiểm joystick + nhân vật dịch, nhả về 0, chụp D-pad tắt/sáng/tắt",
+    input: "touch",
+    viewports: ["360x640", "412x915"],
+    action: async (tab) => {
+      // 1. Bật D-pad (scheme = dpad); data-input="touch" đã có từ setViewport (khung cảm ứng)
+      await tab.ev(`document.documentElement.dataset.touchScheme = 'dpad'; 1`);
+      await tab.waitFrames(2);
+      await tab.waitFor(dpadShown(), "D-pad hiện sau khi bật scheme dpad", 4000);
+      await tab.snap("1-dpad-tat");
+      // 2. Chạm cánh phải: joystick đi phải (x>0, active), nhân vật dịch phải (predX tăng)
+      const before = await samplePred(tab);
+      const jRight = await holdDpad(tab, "phải");
+      if (!jRight || !(jRight.x > 0.3) || !jRight.active)
+        throw new Error(
+          `chạm cánh phải D-pad mà joystick không báo đi phải (x=${jRight?.x ?? "null"}, active=${jRight?.active ?? "null"}) — cảm ứng không điều khiển được di chuyển`,
+        );
+      const afterR = await samplePred(tab);
+      if (afterR.x - before.x < 1.2)
+        throw new Error(
+          `chạm D-pad phải: joystick sáng nhưng nhân vật không dịch phải (predX ${before.x} -> ${afterR.x})`,
+        );
+      await tab.snap("2-dpad-phai");
+      // 3. Nhả chạm: joystick về 0, không active
+      await releaseDpad(tab);
+      const released = (await tab.ev(readJoystick())) as {
+        x: number;
+        y: number;
+        active: boolean;
+      } | null;
+      if (!released || released.x !== 0 || released.active)
+        throw new Error(
+          `nhả chạm D-pad mà joystick không về 0 (x=${released?.x ?? "null"}, active=${released?.active ?? "null"})`,
+        );
+      await tab.snap("3-dpad-tat-2");
+      // 4. Chạm cánh trên: joystick đi lên (y<0, active), nhân vật dịch lên (predY giảm)
+      const before2 = await samplePred(tab);
+      const jUp = await holdDpad(tab, "trên");
+      if (!jUp || !(jUp.y < -0.3) || !jUp.active)
+        throw new Error(
+          `chạm cánh trên D-pad mà joystick không báo đi lên (y=${jUp?.y ?? "null"}, active=${jUp?.active ?? "null"})`,
+        );
+      const afterU = await samplePred(tab);
+      if (before2.y - afterU.y < 1.2)
+        throw new Error(
+          `chạm D-pad trên: joystick sáng nhưng nhân vật không dịch lên (predY ${before2.y} -> ${afterU.y})`,
+        );
+      await releaseDpad(tab);
+      return [];
+    },
+  },
+];
+
+// ---------------------------------------------------------------------------
+// Giao diện DOM cho kịch bản Tông môn (mục 60.1, PART 2 #1195): điền ô, bấm nút,
+// gửi biểu mẫu, hộp xác nhận — tất cả qua CDP `Runtime.evaluate` (pattern đã kiểm của e2e-tong-mon).
+// ---------------------------------------------------------------------------
+
+/** Bấm một phần tử (pointerdown rồi click, như người thật); ném nếu không có. */
+const sectClick = (tab: PlayTab, id: string) =>
+  tab.ev(
+    `(() => { const e = document.getElementById(${JSON.stringify(id)}); if (!e) throw new Error('không có #${id}'); e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); e.click(); return 1; })()`,
+  );
+
+/** Điền chữ vào ô input + phát sự kiện input (qty-stepper đọc lại số). */
+const sectFill = (tab: PlayTab, id: string, value: string) =>
+  tab.ev(
+    `(() => { const e = document.getElementById(${JSON.stringify(id)}); if (!e) throw new Error('không có #${id}'); e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`,
+  );
+
+/** Gửi biểu mẫu (requestSubmit); bỏ qua nếu vắng (không ném). */
+const sectSubmit = (tab: PlayTab, id: string) =>
+  tab.ev(`document.getElementById(${JSON.stringify(id)})?.requestSubmit?.(); 1`);
+
+/** Chữ trong một phần tử (rỗng nếu vắng). */
+const sectText = (tab: PlayTab, id: string) =>
+  tab.ev(`document.getElementById(${JSON.stringify(id)})?.textContent ?? ''`);
+
+/**
+ * Hộp xác nhận tông môn (lập / nộp): chờ hiện, kiểm chữ đúng, chờ qua cửa sổ chống click ma (`ACT_CONFIRM_GUARD_MS`) rồi bấm "Có"
+ * như người thật (e2e-tong-mon). Ném nếu chữ sai / hết hạn.
+ */
+async function confirmSectAct(tab: PlayTab, expectText: RegExp, what: string): Promise<void> {
+  await tab.waitFor(modalShown("act-confirm"), `hộp xác nhận ${what}`, 4000);
+  const t = (await sectText(tab, "act-confirm-text")).replace(/\s+/g, " ");
+  if (!expectText.test(t)) throw new Error(`Hộp xác nhận ${what} nêu sai: "${t}"`);
+  await sleep(ACT_CONFIRM_GUARD_MS + 150); // qua cửa sổ chống click ma
+  await sectClick(tab, "act-btn-yes");
+  await tab.waitFor(
+    `document.getElementById('act-confirm')?.hidden === true`,
+    `hộp ${what} đóng`,
+    4000,
+  );
+}
+
+/**
+ * Nhóm sect (mục 60.1, PART 2 #1195): một bước trọn luồng — gieo Linh thạch -> mở bảng Tông môn -> LẬP (form tên/biệt hiệu + hộp xác nhận, phí MẤT HẲN)
+ * -> góp quỹ qua Ô SỐ LƯỢNG. Mỗi khung chạy một nhân vật tên riêng ("AI Playtest N" do bộ chơi thử đặt) -> lập MỘT tông môn RIÊNG (tên/biệt hiệu cố định
+ * hợp lệ, không trùng vì mỗi lần chạy một server dữ liệu tạm mới), KHÔNG đụng khung khác. Tông chủ góp KHÔNG có hộp xác nhận (rút lại được) nên gửi thẳng.
+ */
+const SECT_FUND_STEPS: StepDef[] = [
+  {
+    id: "sect-fund",
+    scenario: "sect",
+    title:
+      "Tông môn: gieo Linh thạch -> mở bảng -> lập tông (form + xác nhận) -> góp quỹ qua ô số lượng (Tông chủ)",
+    input: "keyboard",
+    viewports: ["412x915"],
+    seed: (() => {
+      const t = getMap(DEFAULT_MAP_ID)!.townPx;
+      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: t.x, y: t.y, coin: 3000 };
+    })(),
+    action: async (tab) => {
+      // 1. Mở bảng Tông môn (G), chờ ô "chưa gia nhập" (form lập) -> chụp trạng thái trống
+      await tab.press(KEY.g);
+      await tab.waitFor(modalShown("sect-modal"), "bảng Tông môn mở", 4000);
+      await tab.waitFor(modalShown("sect-view-none"), "ô lập tông môn (chưa gia nhập)", 4000);
+      await tab.waitFrames(2);
+      await tab.snap("1-chua-lap");
+      // 2. Lập tông môn: điền tên + biệt hiệu, gửi form, xác nhận (phí 1.000 MẤT HẲN)
+      await sectFill(tab, "sect-input-name", "Playtest Phai");
+      await sectFill(tab, "sect-input-tag", "PT");
+      await sectSubmit(tab, "sect-form-create");
+      await confirmSectAct(
+        tab,
+        /^Lập tông môn «Playtest Phai» \[PT\]\? Tốn 1\.000 Linh thạch/,
+        "lập tông môn",
+      );
+      // 3. Sau khi lập: bảng chuyển sang chi tiết, mình là Tông chủ
+      await tab.waitFor(modalShown("sect-view-detail"), "bảng chi tiết sau khi lập", 4000);
+      const title = await sectText(tab, "sect-head-title");
+      if (!title.includes("Playtest Phai"))
+        throw new Error(`Tiêu đề bảng phải nêu tên tông môn "Playtest Phai", thực tế "${title}"`);
+      const rank = await sectText(tab, "sect-meta-my-rank");
+      if (!/Tông chủ/.test(rank))
+        throw new Error(`Người chơi phải là Tông chủ sau khi lập, thực tế "${rank}"`);
+      await tab.waitFrames(2);
+      await tab.snap("2-da-lap");
+      // 4. Góp quỹ: sang tab Quỹ, điền số lượng qua ô số lượng, gửi (Tông chủ rút lại được -> KHÔNG hỏi, gửi thẳng)
+      await sectClick(tab, "sect-tab-btn-treasury");
+      await tab.waitFor(modalShown("sect-tab-treasury"), "tab Quỹ của bảng Tông môn", 4000);
+      await sectFill(tab, "sect-input-deposit", "500");
+      await sectSubmit(tab, "sect-form-deposit");
+      // Chờ máy chủ xử lý: giá trị quỹ hiện 500 Linh thạch
+      await tab.waitFor(
+        `document.getElementById('sect-treasury-value')?.textContent?.replace(/\\D/g,'') === '500'`,
+        "quỹ hiện 500 Linh thạch sau khi góp",
+        5000,
+      );
+      await tab.waitFrames(2);
+      await tab.snap("3-gop-500");
+      return [];
+    },
+  },
+];
+
 export const STEPS: StepDef[] = [
   {
     id: "enter-game",
@@ -882,9 +1156,12 @@ export const STEPS: StepDef[] = [
     },
   },
   ...PANEL_STEPS,
+  ...SOCIAL_STEPS,
   ...QUEST_STEPS,
   ...CHAPTER_STEPS,
   ...FINAL_CHOICE_STEPS,
+  ...TOUCH_STEPS,
+  ...SECT_FUND_STEPS,
 ];
 
 // ---------------------------------------------------------------------------

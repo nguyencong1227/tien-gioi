@@ -352,7 +352,13 @@
       "w": 32,
       "h": 32,
       "ax": 16,
-      "ay": 32
+      "ay": 32,
+      "cells": [
+        640,
+        641,
+        642,
+        643
+      ]
     },
     "am_suong_canh_ben_thuyen_dan_chai_0": {
       "x": 56,

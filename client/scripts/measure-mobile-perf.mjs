@@ -52,6 +52,9 @@ import {
 } from "./camera-visible.mjs";
 import { FX_DRIVER_SOURCE, parseFxDriverReport } from "./fx-driver.mjs";
 import {
+  SCENERY_READY_MAX_POLLS,
+  SCENERY_READY_POLL_MS,
+  SCENERY_READY_TIMEOUT_MS,
   evaluateSceneryDelta,
   formatSceneryDeltaSummary,
   parseOverlayTier,
@@ -661,7 +664,7 @@ try {
     // Kịch bản CẶP cảnh quan (#2156): chỉ có nghĩa khi đường vẽ cần đo THẬT SỰ đang chạy (nền: lớp hình Tiled đã dựng; ứng viên: cảnh quan đã thay cây, không `kept`)
     let pairReady = null;
     if (sc.pair) {
-      for (let i = 0; i < 150; i++) {
+      for (let i = 0; i < SCENERY_READY_MAX_POLLS; i++) {
         pairReady = parseSceneryReady(
           (
             await cdpSend("Runtime.evaluate", {
@@ -671,11 +674,11 @@ try {
           )?.result?.result?.value,
         );
         if (pairReady.ready || pairReady.final) break;
-        await sleep(200);
+        await sleep(SCENERY_READY_POLL_MS);
       }
       if (!pairReady?.ready) {
         console.error(
-          `  ✗ Cặp cảnh quan "${sc.pair}" (${sc.role}) chưa ở đúng đường vẽ sau 30 s: ${pairReady?.note ?? "?"}. Lượt này KHÔNG được coi là đo được.`,
+          `  ✗ Cặp cảnh quan "${sc.pair}" (${sc.role}) chưa ở đúng đường vẽ sau ${Math.round(SCENERY_READY_TIMEOUT_MS / 1000)} s: ${pairReady?.note ?? "?"}. Lượt này KHÔNG được coi là đo được.`,
         );
         loadFailures++;
       }
