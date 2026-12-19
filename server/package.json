@@ -170,7 +170,8 @@
     "multi-room": "tsx scripts/multi-room-load.ts",
     "ai-playtest": "tsx scripts/ai-playtest/play.ts",
     "e2e:ai-playtest-chuong": "tsx scripts/ai-playtest/play.ts --scenario travel,dialogs",
-    "e2e:ai-playtest-khung": "tsx scripts/ai-playtest/play.ts --scenario enter,move,panels,social,quests"
+    "e2e:ai-playtest-khung": "tsx scripts/ai-playtest/play.ts --scenario enter,move,panels,social,quests",
+    "e2e:ai-playtest-touch": "tsx scripts/ai-playtest/play.ts --scenario touch"
   },
   "dependencies": {
     "@colyseus/schema": "3.0.76",
