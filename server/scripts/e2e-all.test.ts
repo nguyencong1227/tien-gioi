@@ -176,6 +176,22 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
     });
   });
 
+  describe("e2e:canh-quan nhận --slow-frame (L5 PR2)", () => {
+    it("`e2e:canh-quan` nằm trong `e2e-all` (nightly) và NHẬN `--slow-frame` qua mô-đun chung: nối vào mã khởi tạo MỌI trang (`addScriptToEvaluateOnNewDocument`), đọc cờ một lần", () => {
+      const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
+      expect(getE2eScripts(realPkg)).toContain("e2e:canh-quan");
+      expect(realPkg.scripts["e2e:canh-quan"]).toBe("tsx scripts/e2e-canh-quan.ts");
+      const src = readFileSync(path.resolve(__dirname, "e2e-canh-quan.ts"), "utf-8");
+      expect(src).toContain('from "./chrome-slow-frame"');
+      expect(src).toContain("const SLOW_MS = slowFrameMs();");
+      // mã giả khung chậm nối vào CHÍNH nguồn script đăng ký ở mọi trang mới (một cờ chỉ ghi nhật ký mà không nối vào trang là cờ vô hiệu)
+      expect(src).toMatch(
+        /Page\.addScriptToEvaluateOnNewDocument[\s\S]*?\$\{slowFrameSource\(SLOW_MS\)\}`/,
+      );
+      expect(src.match(/slowFrameMs\(\)/g)?.length ?? 0).toBe(1);
+    });
+  });
+
   describe("timeoutSecFor (hạn chờ riêng cho kịch bản chậm, #1458)", () => {
     it("lấy max(hạn chung, hạn riêng): kịch bản chậm không bị cắt bởi --timeout nhỏ, hạn chung lớn hơn vẫn thắng", () => {
       expect(timeoutSecFor("e2e:social-shell", 300)).toBe(SCRIPT_TIMEOUT_SEC["e2e:social-shell"]);
