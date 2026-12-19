@@ -34,6 +34,11 @@
   {
    "name": "monsterCap",
    "value": "{\"suong_ho\":24,\"thach_quy\":18,\"doc_thiem\":18,\"hac_giao\":6}"
+  },
+  {
+   "name": "handEdited",
+   "type": "bool",
+   "value": true
   }
  ],
  "tilesets": [
@@ -304,6 +309,34 @@
       {
        "name": "spawnY",
        "value": 1656
+      }
+     ]
+    },
+    {
+     "name": "zone_thach_quy",
+     "class": "spawnZone",
+     "x": 288,
+     "y": 448,
+     "width": 320,
+     "height": 256,
+     "properties": [
+      {
+       "name": "monster",
+       "value": "thach_quy"
+      }
+     ]
+    },
+    {
+     "name": "zone_doc_thiem",
+     "class": "spawnZone",
+     "x": 1408,
+     "y": 304,
+     "width": 320,
+     "height": 256,
+     "properties": [
+      {
+       "name": "monster",
+       "value": "doc_thiem"
       }
      ]
     }
