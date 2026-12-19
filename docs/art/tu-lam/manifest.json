@@ -5108,6 +5108,66 @@
           "ngay": "2026-12-19"
         }
       ]
+    },
+    "FX-05": {
+      "doi_tuong": "Quầng giơ tay phóng (chiêu bắn đạn / nova)",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "FX-05/hien-tai.png",
+        "chu_thich": "đang dùng: chibi 32x40 không có tư thế giơ tay riêng, mọi chiêu phát ba khung chém",
+        "co_goc": [32, 40],
+        "so_khung": 3
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "quầng giơ tay phóng, nhân vật lớp 48x64",
+          "anh": "FX-05/T.png",
+          "chu_thich": "bốn khung giơ tay phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): quầng khí ở tay trái, loé bốn tia khi đẩy ra (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm",
+          "co_goc": [72, 88],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        },
+        {
+          "chu": "U",
+          "ten": "quầng giơ tay phóng, nhân vật lớp 40x52",
+          "anh": "FX-05/U.png",
+          "chu_thich": "bốn khung giơ tay phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): quầng khí ở tay trái, loé bốn tia khi đẩy ra (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm",
+          "co_goc": [60, 72],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        }
+      ]
+    },
+    "FX-06": {
+      "doi_tuong": "Quầng kết ấn (chiêu tự thân / hào quang / trận kỳ)",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "FX-06/hien-tai.png",
+        "chu_thich": "đang dùng: chibi 32x40 không có tư thế kết ấn riêng, mọi chiêu phát ba khung chém",
+        "co_goc": [32, 40],
+        "so_khung": 3
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "quầng kết ấn, nhân vật lớp 48x64",
+          "anh": "FX-06/T.png",
+          "chu_thich": "bốn khung kết ấn phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): quầng khí giữa hai tay chụm, thêm vòng khí dẹt (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm",
+          "co_goc": [72, 88],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        },
+        {
+          "chu": "U",
+          "ten": "quầng kết ấn, nhân vật lớp 40x52",
+          "anh": "FX-06/U.png",
+          "chu_thich": "bốn khung kết ấn phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): quầng khí giữa hai tay chụm, thêm vòng khí dẹt (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm",
+          "co_goc": [60, 72],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        }
+      ]
     }
   }
 }
