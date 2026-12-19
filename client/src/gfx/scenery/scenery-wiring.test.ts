@@ -97,7 +97,7 @@ describe("nối cảnh quan ở WorldScene", () => {
     const f = body("applyScenery");
     expect(f).toMatch(/p\.kind\.group !== "cay"\) continue/);
     expect(f).toMatch(
-      /try \{\s*const made = this\.createSceneryTrees\(set, looks, frames, key, fresh, plan\.images\);\s*st\.realFrames = made\.real;\s*st\.rocks = made\.rocks \+ plan\.tiles\.length;\s*st\.rockTiles = plan\.tiles\.length;\s*\} catch \(e\) \{/,
+      /try \{\s*const made = this\.createSceneryTrees\(set, looks, frames, key, fresh, plan\.images\);\s*st\.realFrames = made\.real;\s*st\.rocks = made\.rocks \+ plan\.tiledRocks;\s*st\.rockTiles = plan\.tiledRocks;\s*st\.rockTileCells = plan\.tiles\.length;\s*\} catch \(e\) \{/,
     );
     expect(f).toMatch(
       /\} catch \(e\) \{\s*(?:\/\/[^\n]*\s*)?for \(const im of fresh\) im\.destroy\(\);\s*st\.state = "kept";[\s\S]*?st\.error = [^;]+;\s*return;\s*\}/,
@@ -127,7 +127,7 @@ describe("nối cảnh quan ở WorldScene", () => {
     const f = body("applyScenery");
     // chỉ chia khi `rocksOk` (đá lệch phủ thì không đụng gì); sprite `Image` chỉ nhận phần còn lại
     expect(f).toMatch(
-      /const grid = this\.tileGrid\(key\);\s*const plan = planRocks\(rocksOk \? rocks : \[\], frames, grid\);/,
+      /const grid = this\.tileGrid\(key\);\s*const plan = planRocks\(rocksOk \? rocks : \[\], frames, grid, \(x, y\) =>\s*BLOCKING\.has\(this\.map\.tiles\[y \* this\.map\.def\.w \+ x\] as T\),\s*\);/,
     );
     // ghi ô đá SAU khối try dựng sprite (lỗi ở sprite thì chưa đổi ô nào), cùng điều kiện `rocksOk` với việc gỡ ô mặc định
     expect(f.indexOf("this.putGridTiles(plan.tiles);")).toBeGreaterThan(
@@ -148,6 +148,8 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(g).toMatch(/baseRows: Math\.ceil\(ts\.tilecount \/ ts\.columns\)/); // số hàng THẬT của tileset gốc, không suy từ cỡ ảnh
     expect(g).toMatch(/imageW: src\.width,\s*imageH: src\.height/);
     expect(g).toMatch(/if \(!ts \|\| !src\) return null;/);
+    // đá nhiều ô (3b-3): ô chặn đọc từ `map.tiles` (BLOCKING), số liệu tách VẬT (`rockTiles`) và Ô (`rockTileCells`)
+    expect(f).toMatch(/st\.rockTileCells = 0;/);
     // số liệu cho e2e
     expect(f).toMatch(/st\.rockTiles = 0;/);
   });
