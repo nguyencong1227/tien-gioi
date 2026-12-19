@@ -1,15 +1,16 @@
 // Vệt ĐÂM bám mũi kiếm của nhân vật theo lớp (#1829, mẫu làm rộng thứ hai sau vệt chém `fx-slash.mjs`; A giao 19/12: đâm trước, rồi bổ xuống).
 // Tư thế `cast_thrust` (4 khung, tên + số khung theo `shared/src/avatar-anim.ts`) CHƯA là hàng thân của L0 (thuộc L4, #2002): bộ sinh chỉ dùng tư thế này
 // để tính neo mũi kiếm + ghép ảnh xem thử; KHÔNG thêm tệp vào `l0/`, không đổi byte nào của L0.
-// Vệt là mũi giáo khí nằm trên ĐÚNG trục kiếm đã vẽ của khung đâm: hai nét gió kẹp dọc lưỡi (không che lưỡi kiếm) + mũi nhọn phóng ra trước mũi kiếm.
+// Vệt là mũi giáo khí nằm trên ĐÚNG trục kiếm đã vẽ của khung đâm: hai nét gió kẹp dọc lưỡi (không che lưỡi kiếm) + mũi nhọn phóng ra trước mũi kiếm; có ở khung 1, 2.
 // Cả ba hướng vẽ đều bám mũi kiếm (`cung` = "mui_kiem"): khác vệt chém, đường đâm thẳng theo kiếm đọc được ở cả hướng xuống / lên nên không cần cung ước lệ.
 // Cùng dạng tệp B chốt ở #2303: `fx/<cỡ>/<anim>.png` + `.json`, một cỡ ô cho cả lưới, lề `[lx, ly]`, ba sắc dải trắng quy ước, vệt luôn vẽ TRÊN thân.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath, URL } from "node:url";
 import { composeFrame, LOOKS, rampOf } from "./compose.mjs";
 import { FX_SAC, fxLe, fxLeY, paintFx, reach } from "./fx-slash.mjs";
 import { FX_ANIMS, SIZES, skeleton } from "./rig.mjs";
-import { Surface } from "./surface.mjs";
+import { decodePNG, Surface } from "./surface.mjs";
 
 /** Hướng VẼ (hướng `left` = gương của `right`). */
 const DRAWN_DIRS = ["down", "right", "up"];
@@ -17,8 +18,8 @@ const DRAWN_DIRS = ["down", "right", "up"];
 export const TH_ANIM = "cast_thrust";
 /** Khung ĐÂM (tay duỗi hết): trục + gốc của vệt lấy từ kiếm đã vẽ của khung này. */
 export const TH_DAM = 1;
-/** Khung có vệt. */
-export const TH_KHUNG = [1, 2, 3];
+/** Khung có vệt (A chốt ở #2312: khung cuối KHÔNG vệt, tàn rời hẳn kiếm trông lạc lõng; khung 3 chỉ là thân thu kiếm về). */
+export const TH_KHUNG = [1, 2];
 /**
  * Hình vệt theo khung (đơn vị = chiều dài lưỡi kiếm `reach`; `s` đo dọc trục kiếm, 0 = mũi kiếm của khung đâm, dương = ra trước):
  * `dau` = mũi nhọn của khí, `duoi` = đầu sau của hai nét gió, `tuoi` = độ sáng (1 = mới).
@@ -26,7 +27,6 @@ export const TH_KHUNG = [1, 2, 3];
 export const TH_NHIP = {
   1: { dau: 0.66, duoi: -0.95, tuoi: 1 },
   2: { dau: 0.74, duoi: -0.5, tuoi: 0.76 },
-  3: { dau: 0.74, duoi: 0.2, tuoi: 0.46 },
 };
 /** Nửa bề dày lớn nhất của vệt (ở ngang mũi kiếm), theo chiều dài lưỡi. */
 export const TH_DAY = 0.32;
@@ -176,4 +176,80 @@ export function writeThrustShots(dir) {
     });
     write(path.join(dir, `FX-dam-neo-${S.id}.png`), sheet.scale(3).toPNG());
   }
+}
+
+/** Mã thẻ của vệt đâm ở trang duyệt (A giao ở #2312) + ngày vẽ. */
+export const TH_MA = "FX-02";
+export const TH_NGAY = "2026-12-19";
+const TH_NEN = 0x6f8f5a;
+const TH_NHUOM = 0x9fdcff;
+const repo = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
+
+/** Hình ĐANG dùng: thân chibi 32x40 không có tư thế niệm chiêu riêng, mọi chiêu phát ba khung chém (cắt từ atlas chính), trên cùng nền với bản tự làm. */
+function niemHienTai() {
+  const atlas = JSON.parse(fs.readFileSync(repo("client/public/assets/atlas.json"), "utf-8"));
+  const png = decodePNG(fs.readFileSync(repo("client/public/assets/atlas.png")));
+  const out = new Surface(3 * 32, 40).fill(TH_NEN);
+  for (let i = 0; i < 3; i++) {
+    const f = atlas.frames[`me-slash-right-${i}`].frame;
+    for (let y = 0; y < f.h; y++)
+      for (let x = 0; x < f.w; x++) {
+        const a = png.alpha(f.x + x, f.y + y);
+        if (a) out.set(i * 32 + x, y, png.rgb(f.x + x, f.y + y), a);
+      }
+  }
+  return out;
+}
+
+/** Dải của trang duyệt: bốn khung đâm PHẢI đã ghép có vệt (cỡ ô VỆT), nhuộm một màu mẫu, nền kín. */
+export function thrustStripOf(S) {
+  const n = FX_ANIMS[TH_ANIM];
+  const w = S.W + 2 * fxLe(S);
+  const strip = new Surface(n * w, S.H + 2 * fxLeY(S)).fill(TH_NEN);
+  for (let f = 0; f < n; f++)
+    strip.blit(composeThrust(S, LOOKS.nam, "right", f, rampOf(TH_NHUOM)), f * w, 0);
+  return strip;
+}
+
+/** Thẻ `FX-02` ở trang duyệt (`docs/art/tu-lam`): T = nhân vật lớp 48x64, U = 40x52; giữ mọi mã khác của manifest. CHƯA vào game. */
+export function writeThrustTuLam(dir) {
+  const file = path.join(dir, "manifest.json");
+  const manifest = fs.existsSync(file)
+    ? JSON.parse(fs.readFileSync(file, "utf-8"))
+    : { phien_ban: 1, ma: {} };
+  const n = FX_ANIMS[TH_ANIM];
+  const phuong_an = [];
+  for (const [chu, S] of [
+    ["T", SIZES.L],
+    ["U", SIZES.S],
+  ]) {
+    const strip = thrustStripOf(S);
+    write(path.join(dir, TH_MA, `${chu}.png`), strip.toPNG());
+    phuong_an.push({
+      chu,
+      ten: `vệt đâm bám mũi kiếm, nhân vật lớp ${S.id}`,
+      anh: `${TH_MA}/${chu}.png`,
+      chu_thich: `bốn khung đâm phải, nhân vật lớp ${S.id} (cỡ chọn ở NV-05): mũi khí ba sắc trên trục kiếm ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm`,
+      co_goc: [strip.w / n, strip.h],
+      so_khung: n,
+      ngay: TH_NGAY,
+    });
+  }
+  write(path.join(dir, TH_MA, "hien-tai.png"), niemHienTai().toPNG());
+  manifest.ma[TH_MA] = {
+    doi_tuong: "Vệt đâm (chiêu dạng nón / tia / bắn thẳng)",
+    nhom: "HU",
+    hien_tai: {
+      anh: `${TH_MA}/hien-tai.png`,
+      chu_thich: "đang dùng: chibi 32x40 không có tư thế đâm riêng, mọi chiêu phát ba khung chém",
+      co_goc: [32, 40],
+      so_khung: 3,
+    },
+    phuong_an,
+  };
+  // `co_goc` viết trên một dòng như Prettier (cùng cách với `gen-avatar.mjs --tu-lam`)
+  write(
+    file,
+    `${JSON.stringify(manifest, null, 2).replace(/\[\n\s+(\d+),\n\s+(\d+)\n\s+\]/g, "[$1, $2]")}\n`,
+  );
 }

@@ -16,6 +16,7 @@ import {
   skillReqMet,
   slotOpen,
   LEARNABLE_SLOTS,
+  type GameMap,
   type MapDef,
   type SkillBook,
   type SkillDef,
@@ -318,6 +319,79 @@ export function coveredTravelMaps(assignments: ReadonlyMap<number, TravelAssignm
     out.add(a.toMapId);
   }
   return out;
+}
+
+/**
+ * Chọn đúng cổng xuất phát của bot `travel` theo kế hoạch `assign` (rút từ `soak.ts` để test đơn vị khoá dòng nối, theo góp ý của A ở #2307).
+ * Chỉ rơi về `map.portals[0]` khi không có `assign` hoặc `portalId` không có trên `map`.
+ */
+export function travelStartPortal(
+  map: GameMap,
+  assign?: TravelAssignment,
+): GameMap["portals"][number] | undefined {
+  if (assign) {
+    const matched = map.portals.find((p) => p.id === assign.portalId);
+    if (matched) return matched;
+  }
+  return map.portals[0];
+}
+
+/**
+ * Danh sách bản đồ thuộc `maps` chưa có lượt qua cổng nào khi phiên soak chạy đủ lâu (`durationSec >= 45`).
+ * Phiên ngắn (< 45 s) trả mảng rỗng để tránh cảnh báo sớm.
+ */
+export function missingTravelMaps(
+  mapVisits: ReadonlyMap<string, number>,
+  durationSec: number,
+  maps: readonly MapDef[] = MAPS,
+): string[] {
+  if (durationSec < 45) return [];
+  return maps.filter((m) => (mapVisits.get(m.id) ?? 0) === 0).map((m) => m.id);
+}
+
+/** Cảnh giới & bậc hợp lệ cho nhóm bot săn trùm `--boss` ở Hắc Phong Cốc (Kim Đan Hậu kỳ: `realm 3`, `tier 2`, sửa lỗi cũ `baseTier: 5` vượt biên `0..2`, #2308). */
+export const BOSS_HUNTER_REALM = 3;
+export const BOSS_HUNTER_TIER = REALMS[BOSS_HUNTER_REALM].tiers.length - 1;
+
+/** Điểm nghỉ an toàn của bot săn trùm: phía nam cổng bắc Hắc Phong Cốc (trong vùng an toàn bán kính 192 px của cổng bắc). */
+export const BOSS_HUNTER_SAFE_SPOT = { x: 2080, y: 220, r: 80 } as const;
+
+/** Túi đan hồi huyết gieo sẵn cho mỗi bot săn trùm (không mua từ ví -> không đổi bảo toàn Linh thạch, đủ stack hợp lệ qua `kiem-save`, #2308). */
+export const BOSS_HUNTER_POTIONS: readonly { itemId: string; qty: number }[] = [
+  { itemId: "dai_hoi_huyet_dan", qty: 20 },
+  { itemId: "hoi_huyet_dan", qty: 20 },
+];
+
+export interface BossHunterSeedConfig {
+  baseRealm: number;
+  baseTier: number;
+  plan: M7BotPlan | null;
+  potions: readonly { itemId: string; qty: number }[];
+}
+
+/** Cấu hình gieo một bot săn trùm `--boss`: đảm bảo cảnh giới / bậc hợp lệ và có túi đan hồi huyết (#2308). */
+export function bossHunterSeedConfig(
+  rawPlan: M7BotPlan | null | undefined,
+  mapId: string,
+): BossHunterSeedConfig {
+  return {
+    baseRealm: BOSS_HUNTER_REALM,
+    baseTier: BOSS_HUNTER_TIER,
+    plan: rawPlan ? { ...rawPlan, realm: BOSS_HUNTER_REALM, tier: BOSS_HUNTER_TIER, mapId } : null,
+    potions: BOSS_HUNTER_POTIONS,
+  };
+}
+
+/**
+ * Khi đuổi mục tiêu ở xa và đoạn thẳng bị cây / đá chặn: CẢ bot Nguyên Anh (`na`) LẪN bot săn trùm (`bossHunt`)
+ * đều cần đi vòng bằng BFS `pathToPortal`, không đâm đầu vào vật cản giữa vùng nguy hiểm (#2308).
+ */
+export function needsBfsPath(
+  isNaHunter: boolean,
+  isBossHunter: boolean,
+  segmentIsClear: boolean,
+): boolean {
+  return (isNaHunter || isBossHunter) && !segmentIsClear;
 }
 
 /**

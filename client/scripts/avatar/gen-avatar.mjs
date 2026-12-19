@@ -1,6 +1,6 @@
 // Sinh MẪU nhân vật theo lớp (QUYET_DINH_M3 mục 81, #1996 L0): `node client/scripts/avatar/gen-avatar.mjs [--lop <thư mục>] [--tu-lam <thư mục>] [--anh <thư mục>]`.
 // - `--lop` (mặc định `docs/art/ngoai-hinh/l0`): PNG từng lớp tô bằng bảng màu QUY ƯỚC + `anchors.json`, cho hai cỡ khung (hợp đồng với bộ ghép của client, L2).
-// - `--tu-lam` (mặc định `docs/art/tu-lam`): thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52 (người dùng chọn CỠ KHUNG), giữ mọi mã khác của manifest.
+// - `--tu-lam` (mặc định `docs/art/tu-lam`): thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52 (người dùng chọn CỠ KHUNG), giữ mọi mã khác của manifest; kèm thẻ `FX-01` (vệt chém bám mũi kiếm, `fx-slash.mjs`).
 // - `--anh` (mặc định `docs/screenshots/tu-lam`): ảnh mẫu trên nền 360x640 và 1366x768 (x1 + x4).
 // - `--fx` (mặc định `docs/art/ngoai-hinh/fx`): lớp HIỆU ỨNG bám neo (#1829 M6: vệt chém bám mũi kiếm, `fx-slash.mjs`; vệt đâm `cast_thrust`, `fx-thrust.mjs`); thư mục RIÊNG, không thêm tệp vào `l0/<cỡ>/` (hợp đồng lớp của bộ ghép).
 // Tất định: chạy lại không lệch byte nào (`client/src/nhan-vat-lop.test.ts` canh).
@@ -9,8 +9,8 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { composeFrame, frameLayers, LOOKS, OUTFITS } from "./compose.mjs";
-import { writeFx, writeFxShots } from "./fx-slash.mjs";
-import { writeThrust, writeThrustShots } from "./fx-thrust.mjs";
+import { writeFx, writeFxShots, writeFxTuLam } from "./fx-slash.mjs";
+import { writeThrust, writeThrustShots, writeThrustTuLam } from "./fx-thrust.mjs";
 import {
   headTileSize,
   hairBackTile,
@@ -277,6 +277,8 @@ export function writeShots(dir) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   writeLayers(arg("--lop", "docs/art/ngoai-hinh/l0"));
   writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
+  writeFxTuLam(arg("--tu-lam", "docs/art/tu-lam"));
+  writeThrustTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeShots(arg("--anh", "docs/screenshots/tu-lam"));
   writeFx(arg("--fx", "docs/art/ngoai-hinh/fx"));
   writeFxShots(arg("--anh", "docs/screenshots/tu-lam"));
