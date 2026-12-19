@@ -124,8 +124,8 @@ export const ITEM_VALUE: Record<string, number> = {
   da_ho_lam_hai: 40,
   mat_ho: 90,
   chau_mi_ho: 160,
-  // Vân Tương Hồ Điệp: vật chứng nhiệm vụ nhưng vẫn có giá (mọi vật phẩm rơi phải có giá, currency.test.ts); neo cuối bậc Hồ, thấp hơn nguyên liệu Hợp Thể.
-  van_tuong_ho_dien: 250,
+  // Vân Tương Hồ Điệp: vật chứng nhiệm vụ, giá trị 0 = KHÔNG bán được (sellPrice 0), không sinh Linh thạch — tiền lệ manh_ao_liet_duong / manh_so_tran. ITEM_VALUE vẫn KHAI khoá (currency.test.ts + data-integrity.test.ts bắt mọi vật phẩm rơi đều có khoá, giá >= 0); nhiệm vụ chính lấy đi lúc trả.
+  van_tuong_ho_dien: 0,
   // Bộ V Hóa Thần (D1 lát A2): ~x2,8 bộ IV, luôn thấp hơn phí rèn + nguyên liệu
   kiem_nanh_nguyet: 42000,
   bao_huyet_nguyet: 33600,

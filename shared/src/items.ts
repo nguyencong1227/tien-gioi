@@ -745,7 +745,7 @@ export const ITEMS: ItemDef[] = [
     type: "material",
     stack: 99,
     rarity: 4,
-    desc: "Lõi cốt của Vạn Tướng Hồ Vương, trắng như mây đọng, trong đó bóng hình xoay không ngừng — một con cáo lại hóa thành con cáo khác. Vật chứng cho lời thề phá trận, chủ yếu để nộp; vẫn có thể bán (mọi vật phẩm rơi đều có giá).",
+    desc: "Lõi cốt của Vạn Tướng Hồ Vương, trắng như mây đọng, trong đó bóng hình xoay không ngừng — một con cáo lại hóa thành con cáo khác. Vật chứng cho lời thề phá trận, chỉ để nộp; KHÔNG bán được.",
     color: 0xe4e0d0,
   },
   // Nguyên liệu Đại Thừa của Kiếm Trạch (#1703 lát 9-B1, `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 5.1): năm món từ kiếm gãy, khôi lỗi và âm binh của chiến trường Đoạn Thiên; nguồn: Tàn Kiếm Ý, Cổ Khôi Tàn Giáp, Cổ Khôi Hạch,
@@ -1793,7 +1793,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "tu_khi_dan", chance: 0.3, min: 1, max: 1 },
   ],
   van_tuong_ho_vuong: [
-    { itemId: "van_tuong_ho_dien", chance: 1, min: 2, max: 3 }, // vật chứng nhiệm vụ (#2103 lát Hồ-A3), vẫn có giá (mọi vật phẩm rơi phải có giá)
+    { itemId: "van_tuong_ho_dien", chance: 1, min: 2, max: 3 }, // vật chứng nhiệm vụ (#2103 lát Hồ-A3), giá 0 (KHÔNG bán được) — ITEM_VALUE vẫn khai khoá theo luật mọi vật phẩm rơi đều có khoá
     { itemId: "dai_hoi_huyet_dan", chance: 1, min: 2, max: 3 },
     { itemId: "dai_hoi_linh_dan", chance: 1, min: 1, max: 2 },
     { itemId: "tu_khi_dan", chance: 0.5, min: 1, max: 1 },
