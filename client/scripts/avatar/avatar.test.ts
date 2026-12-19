@@ -8,8 +8,21 @@ import { fileURLToPath, URL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { composeFrame, frameLayers, LOOKS, OUTFITS, rampOf } from "./compose.mjs";
 import { anchorsOf, DRAWN_DIRS, MA, writeLayers, writeTuLam } from "./gen-avatar.mjs";
+import {
+  composeSlash,
+  FX_CUNG,
+  FX_KHUNG,
+  fxInfo,
+  fxLe,
+  fxLeY,
+  slashFx,
+  tipOf,
+  tipPath,
+  writeFx,
+  writeFxShots,
+} from "./fx-slash.mjs";
 import { outfitLayer } from "./layers.mjs";
-import { ANIMS, SIZES, skeleton } from "./rig.mjs";
+import { ANIMS, lerpPose, pose, SIZES, skeleton } from "./rig.mjs";
 import { decodePNG } from "./surface.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -274,6 +287,257 @@ describe("sinh lại không lệch", () => {
             .equals(fs.readFileSync(repo(`docs/art/tu-lam/${MA}/${f}`))),
           f,
         ).toBe(true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+// #1829 M6 (theo A 19/12): hiệu ứng chiêu xuất phát từ NEO của nhân vật lớp. Mẫu đầu: vệt chém bám mũi kiếm.
+describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
+  // Ba sắc ghi CỨNG (ba sắc đầu của dải trắng quy ước): client nhuộm vệt bằng thay màu chính xác.
+  const SAC = [0xffffff, 0xe6e8ee, 0xb8bcc8];
+  const count = (fx: { tone: Int8Array }) => fx.tone.reduce((n, t) => n + (t >= 0 ? 1 : 0), 0);
+
+  it("tư thế nội suy: hai đầu trùng hai khung, giữa là trung bình; khung xương nhận tư thế ngoài", () => {
+    const a = pose("slash", 1);
+    const b = pose("slash", 2);
+    expect(lerpPose(a, b, 0)).toEqual(a);
+    expect(lerpPose(a, b, 1)).toEqual(b);
+    expect(lerpPose(a, b, 0.5).wp.a).toBeCloseTo((a.wp.a + b.wp.a) / 2, 9);
+    for (const S of SZ)
+      expect(skeleton(S, "nam", "right", "slash", 2, pose("slash", 2)).weapon).toEqual(
+        skeleton(S, "nam", "right", "slash", 2).weapon,
+      );
+  });
+
+  it("quỹ đạo mũi kiếm của mỗi nhịp bắt đầu và kết thúc ĐÚNG ở mũi kiếm đã vẽ của hai khung", () => {
+    for (const S of SZ)
+      for (const d of DRAWN_DIRS)
+        for (const f of [2, 3]) {
+          const path = tipPath(S, d, f, 48); // 48 = số mẫu mà `slashFx` dùng để vẽ
+          const a = tipOf(S, d, f - 1);
+          const b = tipOf(S, d, f);
+          expect(
+            Math.hypot(path[0][0] - a[0], path[0][1] - a[1]),
+            `${S.id} ${d} ${f} đầu`,
+          ).toBeLessThan(1e-6);
+          const end = path[path.length - 1];
+          expect(Math.hypot(end[0] - b[0], end[1] - b[1]), `${S.id} ${d} ${f} cuối`).toBeLessThan(
+            1e-6,
+          );
+          // quỹ đạo liền ở độ phân giải VẼ: không bước nào quá 3 điểm ảnh (góc không lật 360 độ; kiếm chĩa về người xem thì ngắn lại chứ không quét vụt qua: trước khi sửa hướng xuống nhảy ~4 px, vệt đứt)
+          for (let i = 1; i < path.length; i++)
+            expect(
+              Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]),
+              `${S.id} ${d} ${f} bước ${i}`,
+            ).toBeLessThan(3);
+        }
+  });
+
+  it("vệt chỉ có ở khung 2, 3, 4 của hàng chém, nhạt dần (2 > 3 > 4 > 0); cung bám mũi kiếm có mép dẫn sáng nhất ngay mũi kiếm", () => {
+    expect(FX_KHUNG).toEqual([2, 3, 4]);
+    for (const S of SZ)
+      for (const d of DRAWN_DIRS) {
+        const n = [0, 1, 2, 3, 4].map((f) => count(slashFx(S, d, f)));
+        expect(n[0], `${S.id} ${d}`).toBe(0);
+        expect(n[1], `${S.id} ${d}`).toBe(0);
+        expect(n[2], `${S.id} ${d}`).toBeGreaterThan(n[3]);
+        expect(n[3], `${S.id} ${d}`).toBeGreaterThan(n[4]);
+        expect(n[4], `${S.id} ${d}`).toBeGreaterThan(0);
+        if (FX_CUNG[d as keyof typeof FX_CUNG] === "mui_kiem")
+          for (const f of [2, 3]) {
+            const fx = slashFx(S, d, f);
+            const [tx, ty] = tipOf(S, d, f);
+            expect(
+              fx.tone[(Math.round(ty) + fx.ly) * fx.w + Math.round(tx) + fx.le],
+              `${S.id} ${d} ${f}`,
+            ).toBe(0);
+          }
+        // khung 4 chỉ còn tàn: không còn sắc sáng nhất
+        expect(Array.from(slashFx(S, d, 4).tone).includes(0), `${S.id} ${d} tàn`).toBe(false);
+      }
+  });
+
+  it("A chốt (#2303): ngang bám mũi kiếm, xuống / lên là cung ƯỚC LỆ phía hướng nhìn, đủ dày ở khung 3, vẽ ĐÈ lên thân", () => {
+    expect(FX_CUNG).toEqual({ down: "uoc_le", right: "mui_kiem", up: "uoc_le" });
+    for (const S of SZ) {
+      const info = fxInfo(S);
+      expect(info.cung).toEqual(FX_CUNG);
+      const tam = (d: string, f: number) => {
+        const fx = slashFx(S, d, f);
+        let n = 0;
+        let sx = 0;
+        let sy = 0;
+        let trai = 0;
+        let phai = 0;
+        for (let y = 0; y < fx.h; y++)
+          for (let x = 0; x < fx.w; x++)
+            if (fx.tone[y * fx.w + x] >= 0) {
+              n++;
+              sx += x - fx.le;
+              sy += y - fx.ly;
+              if (x - fx.le < S.cx) trai++;
+              else phai++;
+            }
+        return { n, x: sx / n, y: sy / n, trai, phai };
+      };
+      const head = skeleton(S, "nam", "down", "slash", 2).headAnchor.y;
+      // xuống: cung nằm ở NỬA DƯỚI khung thân (dưới đầu, phía người xem), khung 2 vắt từ bên này sang bên kia thân
+      for (const f of [2, 3])
+        expect(tam("down", f).y, `${S.id} xuống ${f}`).toBeGreaterThan(S.H / 2);
+      expect(tam("down", 2).y).toBeGreaterThan(head + S.headR);
+      expect(tam("down", 2).trai).toBeGreaterThan(30);
+      expect(tam("down", 2).phai).toBeGreaterThan(30);
+      // lên: cung nằm ở NỬA TRÊN (quanh đầu / vai), cũng vắt qua hai bên
+      for (const f of [2, 3]) expect(tam("up", f).y, `${S.id} lên ${f}`).toBeLessThan(S.H / 2);
+      expect(tam("up", 2).trai).toBeGreaterThan(30);
+      expect(tam("up", 2).phai).toBeGreaterThan(30);
+      // khung 3 của hai hướng dọc đủ dày để thấy (bản đầu: xuống 31 điểm mảnh, lên 57 điểm phần lớn bị thân che)
+      for (const d of ["down", "up"]) expect(tam(d, 3).n, `${S.id} ${d} 3`).toBeGreaterThan(70);
+      // vệt luôn ở TRÊN thân ở MỌI hướng (kể cả khung mà kiếm ở sau lưng): bảng đi kèm không còn `z` theo khung, ảnh ghép thật sự để vệt đè lên thân
+      for (const d of DRAWN_DIRS) {
+        expect(info.slash[d].every((k: any) => !("z" in k))).toBe(true);
+        const fx = slashFx(S, d, 2);
+        const dye = [0x00ff00, 0x00ee00, 0x00dd00];
+        const ghep = decodePNG(composeSlash(S, LOOKS.nam, d, 2, dye).toPNG());
+        const than = decodePNG(composeSlash(S, LOOKS.nam, d, 2, null).toPNG());
+        let de = 0;
+        for (let y = 0; y < fx.h; y++)
+          for (let x = 0; x < fx.w; x++) {
+            if (fx.tone[y * fx.w + x] < 0) continue;
+            expect(ghep.rgb(x, y), `${S.id} ${d} (${x}, ${y})`).toBe(dye[fx.tone[y * fx.w + x]]);
+            if (than.alpha(x, y)) de++;
+          }
+        expect(de, `${S.id} ${d}: vệt phải có phần đè lên thân`).toBeGreaterThan(
+          d === "right" ? 0 : 20,
+        );
+      }
+      expect(skeleton(S, "nam", "up", "slash", 2).weapon.z).toBe("back");
+      expect(skeleton(S, "nam", "right", "slash", 3).weapon.z).toBe("back");
+      const fx3 = slashFx(S, "right", 3);
+      const ghep3 = decodePNG(
+        composeSlash(S, LOOKS.nam, "right", 3, [0x00ff00, 0x00ee00, 0x00dd00]).toPNG(),
+      );
+      for (let i = 0; i < fx3.tone.length; i++)
+        if (fx3.tone[i] >= 0)
+          expect([0x00ff00, 0x00ee00, 0x00dd00]).toContain(
+            ghep3.rgb(i % fx3.w, Math.floor(i / fx3.w)),
+          );
+    }
+  });
+
+  it("khung vệt có lề đủ rộng: không điểm nào bị cắt, và cung chém hướng ngang THẬT SỰ vươn ra ngoài khung thân", () => {
+    for (const S of SZ) {
+      const le = fxLe(S);
+      const ly = fxLeY(S);
+      expect([le, ly]).toEqual([S.W / 4, S.W / 4]);
+      for (const d of DRAWN_DIRS)
+        for (const f of FX_KHUNG) {
+          const fx = slashFx(S, d, f);
+          expect([fx.w, fx.h, fx.le, fx.ly]).toEqual([S.W + 2 * le, S.H + 2 * ly, le, ly]);
+          expect(fx.cat, `${S.id} ${d} ${f}`).toBe(0);
+        }
+      // cả BỐN hướng (trái = gương của phải): hàng / cột ngoài cùng của khung vệt trống, tức không điểm sáng nào chạm mép
+      for (const d of ["down", "right", "up", "left"])
+        for (const f of FX_KHUNG) {
+          const im = decodePNG(
+            composeSlash(S, LOOKS.nam, d, f, [0x00ff00, 0x00ee00, 0x00dd00]).toPNG(),
+          );
+          const khong = decodePNG(composeSlash(S, LOOKS.nam, d, f, null).toPNG());
+          let sang = 0;
+          for (let y = 0; y < im.h; y++)
+            for (let x = 0; x < im.w; x++) {
+              if (im.rgb(x, y) === khong.rgb(x, y) && im.alpha(x, y) === khong.alpha(x, y))
+                continue;
+              sang++;
+              if (x === 0 || y === 0 || x === im.w - 1 || y === im.h - 1)
+                throw new Error(`${S.id} ${d} ${f}: vệt chạm mép khung ở (${x}, ${y})`);
+            }
+          expect(sang, `${S.id} ${d} ${f}`).toBeGreaterThan(0);
+        }
+      const fx = slashFx(S, "right", 2);
+      let ngoai = 0;
+      for (let y = 0; y < fx.h; y++)
+        for (let x = 0; x < fx.w; x++)
+          if (fx.tone[y * fx.w + x] >= 0 && (x < le || y < ly || x >= le + S.W || y >= ly + S.H))
+            ngoai++;
+      expect(ngoai, S.id).toBeGreaterThan(20);
+    }
+  });
+
+  it("tệp vệt + bảng đi kèm trong repo khớp bản sinh; tờ vệt chỉ dùng ba sắc dải trắng, không bán trong suốt, ô khớp `slashFx`", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-fx-"));
+    try {
+      writeFx(path.join(tmp, "fx"));
+      writeFxShots(path.join(tmp, "anh"));
+      for (const S of SZ) {
+        const dir = repo(`docs/art/ngoai-hinh/fx/${S.id}`);
+        expect(fs.readdirSync(dir).sort()).toEqual(["slash.json", "slash.png"]);
+        for (const f of ["slash.json", "slash.png"])
+          expect(
+            fs
+              .readFileSync(path.join(tmp, "fx", S.id, f))
+              .equals(fs.readFileSync(path.join(dir, f))),
+            `${S.id}/${f}`,
+          ).toBe(true);
+        const shot = `FX-M6-vet-chem-neo-${S.id}.png`;
+        expect(
+          fs
+            .readFileSync(path.join(tmp, "anh", shot))
+            .equals(fs.readFileSync(repo(`docs/screenshots/tu-lam/${shot}`))),
+          shot,
+        ).toBe(true);
+        const info = JSON.parse(fs.readFileSync(path.join(dir, "slash.json"), "utf-8"));
+        expect(info).toEqual(JSON.parse(JSON.stringify(fxInfo(S))));
+        const le = fxLe(S);
+        expect(info.le).toEqual([le, fxLeY(S)]);
+        expect(info.khung).toEqual([S.W + 2 * le, S.H + 2 * fxLeY(S)]);
+        expect(info.khung_than).toEqual([S.W, S.H]);
+        expect(info.sac).toEqual(["#ffffff", "#e6e8ee", "#b8bcc8"]);
+        // B (#2303): client đối chiếu với bảng neo cùng cỡ; lệch thì bỏ vệt. Một nơi duy nhất ghi khung có vệt (`co_vet` từng khung).
+        expect("khung_co_vet" in info).toBe(false);
+        expect(info.anim).toBe("slash");
+        // `z` và mũi kiếm của bảng đi kèm khớp bảng neo của lớp (cùng bộ xương)
+        const neo = anchorsOf(S);
+        expect(info.phien_ban).toBe(neo.phien_ban);
+        expect(info.huong_ve).toEqual(neo.huong_ve);
+        expect(info.so_khung).toBe(neo.hoat_anh.slash);
+        expect(Object.keys(info.slash)).toEqual(info.huong_ve);
+        for (const d of info.huong_ve) expect(info.slash[d]).toHaveLength(info.so_khung);
+        const img = decodePNG(fs.readFileSync(path.join(dir, "slash.png")));
+        expect([img.w, img.h]).toEqual([
+          ANIMS.slash * info.khung[0],
+          DRAWN_DIRS.length * info.khung[1],
+        ]);
+        DRAWN_DIRS.forEach((d: string, r: number) => {
+          for (let f = 0; f < ANIMS.slash; f++) {
+            const w = (neo.khung_hinh as any)[d].slash[f].weapon;
+            expect(info.slash[d][f].co_vet).toBe(FX_KHUNG.includes(f));
+            const R = 3.2 + S.blade;
+            expect(info.slash[d][f].mui_kiem[0]).toBeCloseTo(
+              w.x + R * Math.cos((w.ang * Math.PI) / 4),
+              1,
+            );
+            expect(info.slash[d][f].mui_kiem[1]).toBeCloseTo(
+              w.y + R * Math.sin((w.ang * Math.PI) / 4),
+              1,
+            );
+            const fx = slashFx(S, d, f);
+            for (let y = 0; y < fx.h; y++)
+              for (let x = 0; x < fx.w; x++) {
+                const X = f * fx.w + x;
+                const Y = r * fx.h + y;
+                const t = fx.tone[y * fx.w + x];
+                const a = img.alpha(X, Y);
+                if (t < 0) {
+                  if (a !== 0) throw new Error(`${S.id} ${d} ${f}: điểm thừa (${x}, ${y})`);
+                } else if (a !== 255 || img.rgb(X, Y) !== SAC[t])
+                  throw new Error(`${S.id} ${d} ${f}: sai sắc ở (${x}, ${y})`);
+              }
+          }
+        });
+      }
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

@@ -2,12 +2,14 @@
 // - `--lop` (mặc định `docs/art/ngoai-hinh/l0`): PNG từng lớp tô bằng bảng màu QUY ƯỚC + `anchors.json`, cho hai cỡ khung (hợp đồng với bộ ghép của client, L2).
 // - `--tu-lam` (mặc định `docs/art/tu-lam`): thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52 (người dùng chọn CỠ KHUNG), giữ mọi mã khác của manifest.
 // - `--anh` (mặc định `docs/screenshots/tu-lam`): ảnh mẫu trên nền 360x640 và 1366x768 (x1 + x4).
+// - `--fx` (mặc định `docs/art/ngoai-hinh/fx`): lớp HIỆU ỨNG bám neo (#1829 M6: vệt chém bám mũi kiếm, `fx-slash.mjs`); thư mục RIÊNG, không thêm tệp vào `l0/<cỡ>/` (hợp đồng lớp của bộ ghép).
 // Tất định: chạy lại không lệch byte nào (`client/src/nhan-vat-lop.test.ts` canh).
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { composeFrame, frameLayers, LOOKS, OUTFITS } from "./compose.mjs";
+import { writeFx, writeFxShots } from "./fx-slash.mjs";
 import {
   headTileSize,
   hairBackTile,
@@ -275,5 +277,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   writeLayers(arg("--lop", "docs/art/ngoai-hinh/l0"));
   writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeShots(arg("--anh", "docs/screenshots/tu-lam"));
+  writeFx(arg("--fx", "docs/art/ngoai-hinh/fx"));
+  writeFxShots(arg("--anh", "docs/screenshots/tu-lam"));
   process.stdout.write(`Đã sinh mẫu nhân vật theo lớp (${MA}).\n`);
 }

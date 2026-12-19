@@ -207,6 +207,14 @@ export function pose(anim, f) {
   return p;
 }
 
+/** Tư thế nội suy tuyến tính giữa hai tư thế (`t` = 0 -> `a`, 1 -> `b`): mọi số, kể cả số nằm trong khớp con. */
+export function lerpPose(a, b, t) {
+  const out = {};
+  for (const k of Object.keys(a))
+    out[k] = typeof a[k] === "number" ? a[k] + (b[k] - a[k]) * t : lerpPose(a[k], b[k], t);
+  return out;
+}
+
 /** Chiếu một điểm 3D ra màn hình theo hướng nhìn: trả `{x, y, d}` (`d` lớn = gần người xem). */
 function project(S, dir, p) {
   if (dir === "down") return { x: S.cx - p.x, y: p.y + p.z * 0.34, d: p.z };
@@ -217,10 +225,10 @@ function project(S, dir, p) {
 /**
  * Bộ khớp đã chiếu của một khung. `dir` là `down` / `up` / `right` (khung `left` = gương của `right`, làm ở bước ghép).
  * Bàn chân thấp nhất luôn chạm `S.ground` (khoá đất) nên nhún người khi đi sinh ra tự nhiên từ góc chân.
+ * `P` (tuỳ chọn): tư thế thay cho `pose(anim, f)`, vd tư thế NỘI SUY giữa hai khung (`lerpPose`) để lấy quỹ đạo mũi kiếm.
  */
-export function skeleton(S, gender, dir, anim, f) {
+export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
   const G = S.g[gender];
-  const P = pose(anim, f);
   const hipY = 0;
   // `back`: lùi gốc người ra sau (đòn với xa vẫn nằm trong khung)
   const hipC = { x: 0, y: hipY, z: -P.back * (S.W / 48) };
