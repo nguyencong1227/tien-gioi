@@ -96,14 +96,20 @@ import {
 } from "./soak-analysis";
 import {
   ALL_SKILL_IDS,
+  BOSS_HUNTER_POTIONS,
+  BOSS_HUNTER_SAFE_SPOT,
   DEFAULT_NA_RATIO,
   NGUYEN_ANH_SKILL_IDS,
   allocateSoakRoles,
+  bossHunterSeedConfig,
   countRealms,
+  missingTravelMaps,
+  needsBfsPath,
   planM7Bots,
   planTravelAssignments,
   seedSoakBot,
   soakNaCount,
+  travelStartPortal,
   type SoakRole,
   type TravelAssignment,
 } from "./soak-plan";
@@ -648,11 +654,8 @@ export async function main(): Promise<number> {
       cx = getMap(DEFAULT_MAP_ID)!.townPx.x + Math.cos(angle) * r;
       cy = getMap(DEFAULT_MAP_ID)!.townPx.y + Math.sin(angle) * r;
     } else if (role === "travel") {
-      // Sát đúng cổng chuyển cảnh được giao bởi `planTravelAssignments` để mỗi bot qua lại một cặp bản đồ và cả nhóm phủ đủ mọi `MAPS` (#2302)
-      const assign = travelAssignments.get(i);
-      const portal =
-        (assign ? startMap.portals.find((p) => p.id === assign.portalId) : undefined) ??
-        startMap.portals[0];
+      // Sát đúng cổng chuyển cảnh được giao bởi `planTravelAssignments` qua `travelStartPortal` để phủ đủ mọi `MAPS` (#2302, #2307)
+      const portal = travelStartPortal(startMap, travelAssignments.get(i));
       cx = portal ? portal.spawn.x : getMap(DEFAULT_MAP_ID)!.townPx.x;
       cy = portal ? portal.spawn.y : getMap(DEFAULT_MAP_ID)!.townPx.y;
     } else if (role === "dungeon") {
@@ -687,11 +690,9 @@ export async function main(): Promise<number> {
     initialPositions.set(i, { x: cx, y: cy });
 
     const rawPlan = m7Plans[i - 1];
-    const plan =
-      isBossHunter && rawPlan
-        ? { ...rawPlan, realm: 3, tier: 5, mapId: startMap.def.id }
-        : (rawPlan ?? null);
-    if (isBossHunter && m7Plans[i - 1]) {
+    const bossCfg = isBossHunter ? bossHunterSeedConfig(rawPlan, startMap.def.id) : null;
+    const plan = bossCfg ? bossCfg.plan : (rawPlan ?? null);
+    if (bossCfg && m7Plans[i - 1]) {
       m7Plans[i - 1] = plan;
     }
 
@@ -700,15 +701,15 @@ export async function main(): Promise<number> {
       secret,
       x: cx,
       y: cy,
-      baseRealm: isBossHunter ? 3 : 1,
-      baseTier: isBossHunter ? 5 : role === "dungeon" ? 8 : 4,
+      baseRealm: bossCfg ? bossCfg.baseRealm : 1,
+      baseTier: bossCfg ? bossCfg.baseTier : role === "dungeon" ? 8 : 4,
       baseMapId: startMap.def.id,
       coin: initialCoin,
       dir: tempDir,
       plan,
     });
 
-    if (args.ambush) {
+    if (args.ambush || isBossHunter) {
       const key = crypto
         .createHash("sha1")
         .update(name.normalize("NFC").toLowerCase())
@@ -716,14 +717,19 @@ export async function main(): Promise<number> {
       const botFile = path.join(tempDir, `${key}.json`);
       try {
         const saved = JSON.parse(readFileSync(botFile, "utf8"));
-        let potQty = 5;
-        if (process.env.AMBUSH_SPLIT_POTIONS === "1") {
-          potQty = i % 2 === 0 ? 1 : 5;
-        } else {
-          // Phân bổ: 50% bot mang 0 đan (dễ thua nếu chiến đấu), 50% mang 5 đan (thắng)
-          potQty = i % 2 === 0 ? 0 : 5;
+        if (args.ambush) {
+          let potQty = 5;
+          if (process.env.AMBUSH_SPLIT_POTIONS === "1") {
+            potQty = i % 2 === 0 ? 1 : 5;
+          } else {
+            // Phân bổ: 50% bot mang 0 đan (dễ thua nếu chiến đấu), 50% mang 5 đan (thắng)
+            potQty = i % 2 === 0 ? 0 : 5;
+          }
+          saved.inventory = potQty > 0 ? [{ itemId: "hoi_huyet_dan", qty: potQty }] : [];
+        } else if (bossCfg) {
+          // Bot săn trùm mang đan hồi huyết gieo sẵn để sống dai qua nhiều lượt chiêu Xích Mãng (#2308)
+          saved.inventory = bossCfg.potions.map((p) => ({ ...p }));
         }
-        saved.inventory = potQty > 0 ? [{ itemId: "hoi_huyet_dan", qty: potQty }] : [];
         writeFileSync(botFile, JSON.stringify(saved, null, 1));
       } catch {
         /* bỏ qua */
@@ -1395,6 +1401,17 @@ export async function main(): Promise<number> {
           } else if (b.bossHunt && me) {
             const hpRatio = me.hp / Math.max(1, me.maxHp);
             const mpRatio = me.mp / Math.max(1, me.maxMp);
+            // Tự uống đan hồi huyết khi máu < 65% để chịu được chuỗi chiêu Xích Mãng mà không chết đột ngột (#2308)
+            if (hpRatio < 0.65 && (!b.nextItemAt || now >= b.nextItemAt)) {
+              const potSlot = BOSS_HUNTER_POTIONS.reduce<number>((found, p) => {
+                if (found >= 0) return found;
+                return b.invSlots.findIndex((s) => s && s.qty > 0 && s.itemId === p.itemId);
+              }, -1);
+              if (potSlot >= 0) {
+                b.room.send("useItem", { slot: potSlot });
+                b.nextItemAt = now + 2000;
+              }
+            }
             if (!b.resting && (hpRatio < 0.4 || mpRatio < 0.2)) {
               b.resting = true;
               b.huntPath = null;
@@ -1406,20 +1423,36 @@ export async function main(): Promise<number> {
           }
           if (b.resting) {
             if (b.bossHunt) {
-              // Bot săn trùm: điểm an toàn là phía nam cổng bắc Hắc Phong Cốc (x: 2080, y: 220, safeR: 192)
-              // Điểm này nằm sâu trong vùng an toàn của cổng bắc, đồng thời y > 150 nên không bị chặn bởi isPositionSafe
-              const safeX = 2080;
-              const safeY = 220;
-              const distSafe = Math.hypot(safeX - b.predX, safeY - b.predY);
-              if (distSafe <= 80) {
+              // Bot săn trùm: đi vòng vật cản bằng BFS về điểm an toàn phía nam cổng bắc Hắc Phong Cốc (#2308;
+              // đường thẳng bị cây/đá chắn ở cả 15/15 điểm xuất phát BOSS_HUNTER_SPOTS)
+              const safe = BOSS_HUNTER_SAFE_SPOT;
+              const distSafe = Math.hypot(safe.x - b.predX, safe.y - b.predY);
+              if (distSafe <= safe.r) {
                 if (now >= b.nextMeditateAt) {
                   b.room.send("meditate", { on: true });
                   b.nextMeditateAt = now + 3000;
                 }
               } else {
-                const a = Math.atan2(safeY - b.predY, safeX - b.predX);
+                if (
+                  !b.huntPath ||
+                  b.huntPathMonster !== "boss_safe" ||
+                  now >= b.huntPathAt + 4000
+                ) {
+                  b.huntPath = pathToPortal(b.map, b.predX, b.predY, safe) ?? [];
+                  b.huntPathAt = now;
+                  b.huntPathMonster = "boss_safe";
+                }
+                while (
+                  b.huntPath.length > 1 &&
+                  Math.hypot(b.huntPath[0].x - b.predX, b.huntPath[0].y - b.predY) < 24
+                ) {
+                  b.huntPath.shift();
+                }
+                const wp = b.huntPath[0] ?? safe;
+                const a = Math.atan2(wp.y - b.predY, wp.x - b.predX);
                 dx = Math.cos(a);
                 dy = Math.sin(a);
+                followingPath = true;
               }
             } else if (b.map.inTown(b.predX, b.predY)) {
               // Trong trạm: đứng yên đả tọa (gửi lại định kỳ vì bị đánh / di chuyển là thôi đả tọa)
@@ -1503,9 +1536,14 @@ export async function main(): Promise<number> {
             if (nearestDist > wantDist) {
               let aimX = nearestMon.x;
               let aimY = nearestMon.y;
-              // Bot Nguyên Anh đứng cách quái xa: đường thẳng bị vách băng chặn thì đi vòng theo BFS, không thì chỉ đâm đầu vào vách, cả đời không
-              // chạm quái, nên các chiêu tầm ngắn (nón 90-95 px) không bao giờ được thi triển (chỉ chiêu tự thân như Vân Hành Bộ)
-              if (naHunter && !segmentClear(b.map, b.predX, b.predY, aimX, aimY)) {
+              // Bot Nguyên Anh và bot săn trùm đứng cách mục tiêu xa: đường thẳng bị vách / cây chặn thì đi vòng theo BFS (#2308)
+              if (
+                needsBfsPath(
+                  naHunter,
+                  Boolean(b.bossHunt),
+                  segmentClear(b.map, b.predX, b.predY, aimX, aimY),
+                )
+              ) {
                 if (
                   !b.huntPath ||
                   b.huntPathMonster !== nearestId ||
@@ -2195,6 +2233,12 @@ export async function main(): Promise<number> {
         : [...mapVisits].map(([id, n]) => `${id} ${n}`).join(" | ")
     }`,
   );
+  const missingMaps = missingTravelMaps(mapVisits, args.durationSec);
+  if (missingMaps.length > 0) {
+    console.log(
+      `⚠ Cảnh báo: thiếu lượt qua cổng ở ${missingMaps.length}/${MAPS.length} bản đồ MAPS: ${missingMaps.join(", ")}`,
+    );
+  }
 
   // Ghi kết quả tổng hợp vào cuối tệp JSON
   const finalOutput = {
