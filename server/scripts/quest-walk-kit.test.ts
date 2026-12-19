@@ -781,6 +781,9 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     let lastX = 0;
     let lastFrames = 0;
     let fleeDx = 0;
+    // Theo dõi bot CHẾT (p.dead) ĐÃ XẢY ra chưa trong cửa sổ quan sát: chết => hồi sinh về trấn (applyRebirth đặt p.x = spot.x,
+    // dịch hàng trăm px) làm hỏng fleeDx (dư địa #2031: A gặp fleeDx=+439 — bot dịch ĐÔNG vì hồi sinh). Đóng băng fleeDx khi chết.
+    let botDied = false;
     // Cửa sổ quan sát theo ĐIỀU KIỆN, không theo mốc thời gian cố định (chập chờn #2031: máy tải thì bot chưa kịp nhích 20 px trong 600 ms): kết thúc khi bot đã rút đủ xa
     // về phía tây (bot Luyện Khí chỉ 176 khí huyết, sói vẫn đuổi và đánh: cửa sổ càng ngắn càng tốt) hoặc hết hạn rộng (lúc đó ca đỏ thật: bot không chạy)
     const FLEE_MOVED_PX = 40;
@@ -804,6 +807,10 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       if (injected && !ended) {
         // đan hồi huyết của bot hồi máu trong vài chục ms: giữ khí huyết thấp để bot còn ở chế độ rút suốt cửa sổ quan sát
         p.hp = Math.floor(p.maxHp * 0.65);
+        // Bot chết (p.dead) => KHÔNG đo nữa: hồi sinh về trấn (applyRebirth đặt p.x = spot.x, dịch hàng trăm px) sẽ làm
+        // hỏng fleeDx (#2031: A gặp fleeDx=+439 — bot dịch ĐÔNG vì hồi sinh, trong khi input rút đúng hướng tây). Đóng băng ngay.
+        if (p.dead) botDied = true;
+        if (botDied) return; // đóng băng fleeDx: bỏ qua mọi delta vị trí sau khi chết (kể hồi sinh dịch chuyển)
         if (botFleeStats.frames > 0 && observeFrom === 0) {
           observeFrom = Date.now();
           lastX = p.x;
@@ -814,9 +821,13 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
           lastX = p.x;
           lastFrames = botFleeStats.frames;
         }
+        // Kết thúc cửa sổ quan sát: (1) bot đã RÚT về phía tây rồi CHẾT => đã bắt được hành vi rút (fleeDx<0), đừng để lượt
+        // đo chạy hết hạn rồi hồi sinh dịch chuyển làm hỏng fleeDx; (2) rút đủ xa về phía tây; (3) hết hạn 8s (safety-net chống treo).
+        // (result sẽ reject bot_died async — đợi ở dưới trước khi assert.)
         if (
           observeFrom > 0 &&
-          ((-fleeDx >= FLEE_MOVED_PX && sentFleeDx.length >= FLEE_DIR_SAMPLE) ||
+          ((botDied && -fleeDx > 0) ||
+            (-fleeDx >= FLEE_MOVED_PX && sentFleeDx.length >= FLEE_DIR_SAMPLE) ||
             Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
         ) {
           ended = true;
@@ -833,10 +844,18 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       await server.gracefullyShutdown(false);
       rmSync(tempDir, { recursive: true, force: true });
     }
+    // Kết thúc sớm (bot rút rồi chết) thì walkSingleQuest reject bot_died CHẬM hơn (tin limbo về async): đợi tới khi hứa từ chối
+    // rồi mới assert result — tránh đọc result vô định ngay sau khi broadcast limbo (#2031).
+    if (!result?.error) {
+      const deadline = Date.now() + 5000;
+      while (!result?.error && Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    }
     expect(injected).toBe(true);
     expect(
       ended,
-      `kết quả: ${JSON.stringify(result)} frames=${botFleeStats.frames} entered=${botFleeStats.entered}`,
+      `kết quả: ${JSON.stringify(result)} frames=${botFleeStats.frames} entered=${botFleeStats.entered} botDied=${botDied}`,
     ).toBe(true);
     expect(botFleeStats.entered).toBeGreaterThan(0);
     expect(botFleeStats.frames).toBeGreaterThan(0);
@@ -854,7 +873,10 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       dirSum,
       `tổng dx của ${FLEE_DIR_SAMPLE} input rút đầu = ${dirSum.toFixed(2)} (bot phải rút net về phía tây, ngược đàn sói phía đông)`,
     ).toBeLessThan(-1);
-    expect(-fleeDx, `bot rút ${Math.round(-fleeDx)} px về phía tây`).toBeGreaterThan(0);
+    expect(
+      -fleeDx,
+      `bot rút ${Math.round(-fleeDx)} px về phía tây (botDied=${botDied}: chết rồi hồi sinh về trấn KHÔNG làm hỏng phép đo — fleeDx đóng băng lúc chết)`,
+    ).toBeGreaterThan(0);
     // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút (đo thẳng trong mã bot, tất định)
     expect(botFleeStats.castsWhileFleeing).toBe(0);
   }, 120_000);
