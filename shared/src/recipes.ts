@@ -430,12 +430,10 @@ export const PHU_RECIPES: RecipeDef[] = [
   lp("che_phicham", "phu_kim_phicham", 1500, [
     ["vay_mang", 4],
     ["da_ho", 6],
-    ["da_ho_lam_hai", 3], // da Hồ Lâm Hải (#2103 lát Hồ-A3): rơi từ Ngân Hồ / Nhị Vĩ (bậc 2), hợp band phù TC rarity2
   ]),
   lp("che_toagia", "phu_kim_toagia", 1800, [
     ["vay_mang", 5],
     ["da_ho", 8],
-    ["mat_ho", 2], // mật Hồ (#2103 lát Hồ-A3): rơi từ Hồng Diệp Hồ / Huyễn Hồ (bậc 2-3), hợp band phù TC rarity2
   ]),
   lp("che_lietdiem", "phu_hoa_lieutiem", 2000, [
     ["vay_mang", 6],
@@ -450,7 +448,6 @@ export const PHU_RECIPES: RecipeDef[] = [
     ["suong_mao", 6],
     ["quy_giap", 4],
     ["doc_nang", 3],
-    ["chau_mi_ho", 2], // châu Mị Hồ (#2103 lát Hồ-A3): rơi từ Ngũ Vĩ / Cửu Vĩ Thiên Hồ (bậc 3), hợp band phù KĐ rarity3
   ]),
   // Nguyên Anh (rarity 3): quái Hàn Vân Lĩnh
   lp("che_tammoi", "phu_hoa_tammoi", 15000, [
@@ -488,9 +485,6 @@ export const PHU_RECIPES: RecipeDef[] = [
   lp("che_thanhlien", "phu_thuy_thanhlien", 7000, [
     ["suong_mao", 6],
     ["doc_nang", 3],
-    // Vân Tương Hồ Điệp (#2103 lát Hồ-A3): vật chứng nhiệm vụ rơi chắc từ Vạn Tướng Hồ Vương (bậc 3), hợp band phù KĐ rarity3.
-    // KHÔNG giá (chỉ nộp / chế), nên không làm tăng Linh thạch / giờ.
-    ["van_tuong_ho_dien", 1],
   ]),
   lp("che_tuyetvuc", "phu_bang_tuyetvuc", 16000, [
     ["han_lang_mao", 6],
@@ -499,6 +493,32 @@ export const PHU_RECIPES: RecipeDef[] = [
   lp("che_doansinh", "phu_am_doansinh", 19000, [
     ["phong_nha_vu", 6],
     ["doc_tuoc_nang", 4],
+  ]),
+  // Phù Hồ tộc — bốn công thức THAY THẾ (#2103 lát Hồ-A3): phiên bản chế bằng nguyên liệu riêng Hồ tộc (da_ho_lam_hai /
+  // mat_ho / chau_mi_ho / van_tuong_ho_dien) của bốn phù trên, CÙNG đầu ra / phí / NPC. TÁCH RIÊNG vì bốn phù này gồm TOÀN BỘ
+  // phù Kim Đan của Bàn phù (che_loino / che_thanhlien): nếu bắt nguyên liệu Hồ (chỉ có ở Hồ Lâm Hải, chưa mở) thì player chưa
+  // vào Hồ Lâm Hải KHÔNG chế được phù KĐ nào → chan cả bàn. Công thức GỐC giữ nguyên liệu quái thường (ai cũng có); công thức
+  // *_ho là đường thay thế cho player đã có nguyên liệu Hồ (nguyên liệu Hồ thay một phần nguyên liệu thường → tổng món ít hơn).
+  // UI Bàn phù vẽ mỗi công thức một thẻ, chế theo rec.id → chịu được 2 công thức cùng đầu ra (B kiểm ban-phu-lat2).
+  lp("che_phicham_ho", "phu_kim_phicham", 1500, [
+    ["vay_mang", 4],
+    ["da_ho", 3],
+    ["da_ho_lam_hai", 2], // da Hồ Lâm Hải thay một phần da_ho (Ngân Hồ / Nhị Vĩ, bậc 2, hợp band phù TC rarity2)
+  ]),
+  lp("che_toagia_ho", "phu_kim_toagia", 1800, [
+    ["vay_mang", 5],
+    ["da_ho", 5],
+    ["mat_ho", 2], // mật Hồ thay một phần da_ho (Hồng Diệp Hồ / Huyễn Hồ, bậc 2-3, hợp band phù TC rarity2)
+  ]),
+  lp("che_loino_ho", "phu_loi_loino", 6000, [
+    ["suong_mao", 5],
+    ["doc_nang", 2],
+    ["chau_mi_ho", 2], // châu Mị Hồ thay một phần suong_mao/doc_nang (Ngũ Vĩ / Cửu Vĩ Thiên Hồ, bậc 3, hợp band phù KĐ rarity3)
+  ]),
+  lp("che_thanhlien_ho", "phu_thuy_thanhlien", 7000, [
+    ["suong_mao", 5],
+    ["doc_nang", 2],
+    ["van_tuong_ho_dien", 1], // Vân Tương Hồ Điệp thay một phần suong_mao/doc_nang (rơi chắc từ Vạn Tướng Hồ Vương, bậc 3, hợp band KĐ rarity3)
   ]),
 ];
 
