@@ -212,25 +212,38 @@ const DANG = {
     leafTexture(c, R, P.leaf, 110);
     if (P.accent >= 0) dots(c, R, P.leaf, P.accent, 14);
   },
-  /** Tùng / bách: tháp nhiều tầng lá. */
+  /** Tùng / bách: tháp nhiều tầng lá, mỗi tầng là một vòng cành rủ (mép dưới lượn sóng, ngọn cành nhọn). */
   tung_bach(c, R, P) {
     const cx = c.w / 2;
     c.limb(cx, c.h * 0.7, cx, c.h - 1, 1.4, 1.8, P.trunk);
     const tiers = Math.max(3, Math.round(c.h / 12));
     const y0 = 3;
     const y1 = c.h - 7;
+    const buoc = (y1 - y0) / tiers;
     for (let i = tiers - 1; i >= 0; i--) {
-      const ty = y0 + ((y1 - y0) * i) / tiers;
-      const th = ((y1 - y0) / tiers) * 1.55;
+      const ty = Math.round(y0 + buoc * i);
+      const th = Math.round(buoc * 1.55);
       const half = c.w * (0.16 + 0.26 * ((i + 1) / tiers));
-      for (let y = 0; y < th; y++) {
-        const hw = (half * (y + 1)) / th;
-        for (let x = -Math.ceil(hw); x <= Math.ceil(hw); x++) {
-          if (Math.abs(x) > hw) continue;
-          // mép dưới răng cưa
-          if (y > th - 2 && (Math.round(cx + x) + i) % 3 === 0) continue;
-          c.put(cx + x, ty + y, P.leaf, x < -hw * 0.25 ? 0 : x > hw * 0.35 || y > th - 3 ? 2 : 1);
+      const pha = Math.floor(R() * 6);
+      for (let x = -Math.ceil(half); x <= Math.ceil(half); x++) {
+        const ax = Math.abs(x);
+        if (ax > half) continue;
+        // sườn tầng: dốc từ ngọn xuống mép; mép dưới: sóng tam giác chu kỳ 6 px, biên độ 2 px (không có khe 1 px)
+        const tren = Math.floor((th - 3) * (ax / half));
+        const song = Math.abs(((Math.round(cx + x) + pha) % 6) - 3);
+        const duoi = th - 1 - (song === 0 ? 0 : song === 3 ? 2 : 1) - (ax > half - 1.5 ? 1 : 0);
+        for (let y = tren; y <= duoi; y++) {
+          const k = (y - tren) / Math.max(1, duoi - tren);
+          const t = y >= duoi - 1 ? 2 : x < -half * 0.2 && k < 0.6 ? 0 : x > half * 0.4 ? 2 : 1;
+          c.put(cx + x, ty + y, P.leaf, t);
         }
+      }
+      // bóng đổ của tầng trên xuống tầng này: một hàng tối ngay dưới mép tầng trên, chỉ ở chỗ tầng này đã có lá
+      if (i > 0) {
+        const ys = Math.round(y0 + buoc * (i - 1)) + th;
+        const hTren = Math.floor(c.w * (0.16 + 0.26 * (i / tiers)));
+        for (let x = -hTren; x <= hTren; x++)
+          if (c.has(Math.round(cx + x), ys)) c.put(cx + x, ys, P.leaf, 2);
       }
     }
     if (P.accent >= 0) dots(c, R, P.leaf, P.accent, 9);
@@ -269,27 +282,57 @@ const DANG = {
   /** Liễu: vòm lá + tơ liễu rủ dài. */
   lieu(c, R, P) {
     const cx = c.w / 2;
-    trunk(c, R, cx - 1, Math.round(c.h * 0.36), P.trunk, 1.8);
-    c.blob(cx, c.h * 0.26, c.w * 0.4, c.h * 0.2, P.leaf);
-    c.blob(cx - 5, c.h * 0.3, c.w * 0.22, c.h * 0.14, P.leaf);
-    c.blob(cx + 6, c.h * 0.3, c.w * 0.22, c.h * 0.14, P.leaf);
-    for (let x = 3; x < c.w - 3; x += 2) {
-      const d = Math.abs(x - cx) / (c.w / 2);
-      if (d < 0.18) continue;
-      const len = c.h * (0.3 + 0.28 * d) + R() * 4;
-      const y0 = c.h * 0.3;
-      for (let y = 0; y < len; y++) {
-        if (y > 6 && (y + x) % 7 === 0) continue;
-        c.put(
-          x + Math.round(Math.sin(y / 5 + x) * 0.6),
-          y0 + y,
-          P.leaf,
-          x < cx ? (y % 3 ? 1 : 2) : 2,
-          1,
-        );
+    const d = R() < 0.5 ? -1 : 1;
+    const yv = c.h * 0.42; // chạc: thân chẻ thành hai cành vươn cong ra hai bên
+    trunk(c, R, cx - d, Math.round(yv), P.trunk, 1.8);
+    c.limb(cx - d, yv + 1, cx - d * c.w * 0.3, c.h * 0.22, 1.3, 0.7, P.trunk);
+    c.limb(cx - d, yv + 1, cx + d * c.w * 0.24, c.h * 0.17, 1.2, 0.7, P.trunk);
+    c.limb(cx - d, yv + 3, cx + d * c.w * 0.36, c.h * 0.3, 0.9, 0.5, P.trunk);
+    // tán: vòm RỘNG hơn cao, lệch tâm, nhiều vồng (không phải một mũ tròn)
+    const vong = [
+      [-d * 0.26, 0.2, 0.2, 0.11],
+      [d * 0.2, 0.15, 0.24, 0.12],
+      [d * 0.34, 0.27, 0.14, 0.09],
+      [-d * 0.02, 0.23, 0.2, 0.1],
+      [-d * 0.38, 0.29, 0.1, 0.07],
+    ];
+    for (const [ux, uy, rx, ry] of vong)
+      c.blob(cx + ux * c.w, c.h * uy, c.w * rx, c.h * ry, P.leaf);
+    leafTexture(c, R, P.leaf, 14); // trước rèm: đốm tối rơi lên lọn mảnh sẽ thành chấm mực
+    // rèm lá: từng LỌN 2-3 cột liền nhau, dài ngắn so le, hai bên dài gần chạm đất, giữa ngắn để lộ thân
+    let x = 2;
+    while (x < c.w - 2) {
+      const rong = 2 + Math.floor(R() * 2);
+      const u = Math.abs(x + rong / 2 - cx) / (c.w / 2);
+      const dai = c.h * (0.16 + 0.42 * Math.min(1, u * 1.25)) * (0.75 + R() * 0.35);
+      for (let i = 0; i < rong && x + i < c.w - 2; i++) {
+        const X = x + i;
+        // đỉnh lọn = đáy tán ngay trên cột đó
+        let y0 = -1;
+        for (let y = Math.round(c.h * 0.42); y > 1; y--)
+          if (c.r[y * c.w + X] === P.leaf) {
+            y0 = y;
+            break;
+          }
+        if (y0 < 0) continue;
+        const n = dai - (i === 0 || i === rong - 1 ? 2 + R() * 2 : 0);
+        const huong = Math.sign(X - cx) || 1;
+        for (let y = 1; y < n; y++) {
+          const yy = y0 + y;
+          if (yy >= c.h - 2) break;
+          const k = y / n;
+          const lac = Math.round(Math.sin(y / 5 + x) * 0.7 * k + huong * k * k * 1.2);
+          const t = i === 0 ? 0 : i === rong - 1 ? 2 : y % 4 === 3 ? 2 : 1;
+          c.put(X + lac, yy, P.leaf, t, 1);
+          // lá nhỏ chìa so le hai bên lọn (rèm LÁ chứ không phải băng nhũ), thưa dần về ngọn
+          if (i === 0 && y > 2 && y % 3 === 0 && R() < 0.75)
+            c.put(X + lac - 1, yy + 1, P.leaf, 1, 1);
+          if (i === rong - 1 && y > 3 && y % 3 === 1 && R() < 0.75)
+            c.put(X + lac + 1, yy + 1, P.leaf, 2, 1);
+        }
       }
+      x += rong + (R() < 0.7 ? 1 : 2);
     }
-    leafTexture(c, R, P.leaf, 14);
   },
   /** Cây khô: thân trụi, cành gãy. */
   kho(c, R, P) {
@@ -323,15 +366,32 @@ const DANG = {
   /** Linh mộc: thân sẫm, tán điểm đốm sáng. */
   linh_moc(c, R, P) {
     const cx = c.w / 2;
-    trunk(c, R, cx, Math.round(c.h * 0.4), P.trunk, 2);
-    c.limb(cx, c.h * 0.5, cx - 7, c.h * 0.32, 1.2, 0.7, P.trunk);
-    c.limb(cx, c.h * 0.46, cx + 7, c.h * 0.3, 1.2, 0.7, P.trunk);
-    c.blob(cx, c.h * 0.26, c.w * 0.38, c.h * 0.2, P.leaf);
-    c.blob(cx - 7, c.h * 0.3, c.w * 0.2, c.h * 0.12, P.leaf);
-    c.blob(cx + 7, c.h * 0.28, c.w * 0.2, c.h * 0.12, P.leaf);
-    c.blob(cx, c.h * 0.14, c.w * 0.22, c.h * 0.1, P.leaf);
-    leafTexture(c, R, P.leaf, 16);
+    const y1 = c.h - 1;
+    const fork = c.h * 0.62;
+    // thân thuôn hơi uốn, gốc xoè rễ; ba cành chẻ lộ ra dưới tán
+    c.limb(cx + 1, y1, cx - 0.5, fork, 2.7, 1.9, P.trunk);
+    c.limb(cx - 5, y1, cx - 1.5, y1 - 4, 0.7, 1.2, P.trunk);
+    c.limb(cx + 6, y1, cx + 2.5, y1 - 4, 0.7, 1.2, P.trunk);
+    for (let y = fork + 3; y < y1 - 2; y += 3)
+      if (R() < 0.7) c.put(cx + (R() < 0.5 ? -1 : 1), y, P.trunk, 2);
+    c.limb(cx - 1, fork + 1, cx - 9, c.h * 0.4, 1.5, 0.9, P.trunk);
+    c.limb(cx, fork + 1, cx + 9, c.h * 0.38, 1.5, 0.9, P.trunk);
+    c.limb(cx - 0.5, fork, cx + 0.5, c.h * 0.34, 1.4, 0.9, P.trunk);
+    // tán ba thuỳ như mây: hai thuỳ thấp hai bên, một thuỳ cao ở giữa
+    c.blob(cx, c.h * 0.3, c.w * 0.26, c.h * 0.13, P.leaf);
+    c.blob(cx - 8.5, c.h * 0.35, c.w * 0.21, c.h * 0.115, P.leaf);
+    c.blob(cx + 8.5, c.h * 0.33, c.w * 0.21, c.h * 0.115, P.leaf);
+    c.blob(cx - 1, c.h * 0.17, c.w * 0.27, c.h * 0.125, P.leaf);
+    c.blob(cx + 5, c.h * 0.2, c.w * 0.17, c.h * 0.09, P.leaf);
+    leafTexture(c, R, P.leaf, 18);
     dots(c, R, P.leaf, P.accent, 13);
+    // vài đốm linh quang lơ lửng quanh thân (nét mảnh: giữ màu, không thành mực)
+    for (const [dx, k] of [
+      [-7, 0.56],
+      [8, 0.6],
+      [-5, 0.74],
+    ])
+      c.put(cx + dx + Math.round(R() * 2), c.h * k + Math.round(R() * 2), P.accent, 0, 1);
   },
 };
 DANG.khac = DANG.vua;
@@ -428,25 +488,49 @@ export const KHAC_CAY = {
     }
     c.blob(cx, y1, 12, 2.6, dat);
   },
-  /** Táo gai dại: bụi thấp rậm, cành gai chìa ra, quả khô đỏ sẫm. */
+  /** Táo gai dại: bụi thấp ba vồng (giữa cao, hai bên thấp), gốc ngắn lộ dưới tán, cành gai toả hình quạt, quả khô đỏ sẫm từng chùm. */
   tao_gai_dai(c, R, P) {
     const cx = c.w / 2;
     const canh = c.use(0x4e4034);
     const qua = c.use(0x8e2f2c);
-    for (const dx of [-11, -6, 0, 6, 11]) {
-      const x1 = cx + dx * 1.15;
-      const y1 = c.h * (0.36 + Math.abs(dx) * 0.016) - R() * 2;
-      c.limb(cx + dx * 0.3, c.h - 2, x1, y1, 0.8, 0.4, canh, 2);
-      c.limb(x1, y1, x1 + Math.sign(dx || 1) * 2, y1 - 3, 0.3, 0.2, canh, 2);
+    const d = R() < 0.5 ? -1 : 1;
+    // gốc ngắn lộ ra dưới tán (bụi không ngồi bệt thành hộp, cũng không thành hai chân)
+    c.limb(cx, c.h - 1, cx, c.h * 0.8, 1.6, 1.2, canh);
+    // cành gai toả quạt từ tâm bụi, chìa khỏi tán 4-6 px, mỗi cành một gai ngạnh
+    for (const g of [-70, -38, -8, 24, 52, 78]) {
+      const a = ((g + R() * 10 - 5 - 90) * Math.PI) / 180;
+      const len = c.h * (0.4 + R() * 0.08);
+      const x1 = cx + Math.cos(a) * len * 1.15;
+      const y1 = c.h * 0.7 + Math.sin(a) * len;
+      c.limb(cx, c.h * 0.7, x1, y1, 0.7, 0.3, canh, 2);
+      const k = 0.78;
+      const mx = cx + (x1 - cx) * k;
+      const my = c.h * 0.7 + (y1 - c.h * 0.7) * k;
+      c.limb(mx, my, mx + Math.sign(g || 1) * 2, my - 2, 0.3, 0.2, canh, 2);
     }
-    c.blob(cx, c.h * 0.7, c.w * 0.42, c.h * 0.22, P.leaf);
-    c.blob(cx - 8, c.h * 0.84, c.w * 0.2, c.h * 0.14, P.leaf);
-    c.blob(cx + 8, c.h * 0.84, c.w * 0.2, c.h * 0.14, P.leaf);
-    c.blob(cx, c.h * 0.86, c.w * 0.26, c.h * 0.13, P.leaf);
-    c.blob(cx - 7, c.h * 0.58, c.w * 0.2, c.h * 0.15, P.leaf);
-    c.blob(cx + 6, c.h * 0.54, c.w * 0.22, c.h * 0.16, P.leaf);
-    leafTexture(c, R, P.leaf, 24);
-    dots(c, R, P.leaf, qua, 8, 1);
+    // ba vồng lá: giữa cao, hai bên thấp và nhỏ hơn, mép dưới so le
+    c.blob(cx - d, c.h * 0.6, c.w * 0.25, c.h * 0.2, P.leaf);
+    c.blob(cx - c.w * 0.25, c.h * 0.73, c.w * 0.19, c.h * 0.14, P.leaf);
+    c.blob(cx + c.w * 0.26, c.h * 0.71, c.w * 0.18, c.h * 0.15, P.leaf);
+    c.blob(cx + d * c.w * 0.1, c.h * 0.48, c.w * 0.13, c.h * 0.1, P.leaf);
+    c.blob(cx + d * 2, c.h * 0.84, c.w * 0.22, c.h * 0.1, P.leaf);
+    leafTexture(c, R, P.leaf, 18);
+    // quả khô: ba chùm 2-3 quả thay vì rắc đều
+    for (const [ux, uy] of [
+      [-0.24, 0.72],
+      [0.05, 0.56],
+      [0.25, 0.74],
+    ]) {
+      const qx = Math.round(cx + ux * c.w + R() * 2 - 1);
+      const qy = Math.round(c.h * uy + R() * 2 - 1);
+      for (const [ox, oy, t] of [
+        [0, 0, 1],
+        [1, 1, 2],
+        [-1, 1, 1],
+      ])
+        if (c.has(qx + ox, qy + oy) && (ox === 0 || R() < 0.8)) c.put(qx + ox, qy + oy, qua, t, 1);
+      if (c.has(qx, qy - 1)) c.put(qx, qy, qua, 0, 1);
+    }
   },
   /** Cây khô khom: thân nghiêng gập, cành gãy nhọn như tay xương. */
   cay_kho_khom(c, R, P) {

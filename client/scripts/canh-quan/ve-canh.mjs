@@ -58,22 +58,36 @@ const LOAI = {
       rock(c, R, P, 24, 31.5, 5.5, 4.4, "tron");
     }
   },
-  /** Vách đá 2x2 cao 3: ba tầng đá xếp, đỉnh lởm chởm, có rêu. */
+  /** Vách đá 2x2 cao 3: ba phiến đá dựng đứng cao thấp khác nhau, đỉnh vát phẳng, khe nứt dọc giữa các phiến, thớ ngang, rêu trên đỉnh. */
   vach(c, R, P) {
-    for (const [cx, base, rx, ry] of [
-      [16, 47.5, 14, 9],
-      [11, 36, 9, 8],
-      [21, 34, 8.5, 9],
-      [15, 22, 8, 8],
-      [20, 13, 4.5, 6],
-    ])
-      c.blob(cx, base - ry, rx, ry, P.da);
-    for (let i = 0; i < 16; i++) {
-      const x = 4 + Math.floor(R() * 24);
-      const y = 6 + Math.floor(R() * 38);
-      if (!c.has(x, y) || !c.has(x - 1, y) || !c.has(x + 1, y)) continue;
-      for (let j = 0; j < 3 + Math.floor(R() * 4); j++)
-        if (c.has(x, y + j + 1)) c.put(x + (j % 2), y + j, P.da, 2);
+    const j = () => Math.round(R() * 2 - 1);
+    // phiến: [x0, x1, đỉnh ở x0, đỉnh ở x1] (đỉnh vát thẳng giữa hai đầu); phiến giữa cao nhất, vẽ sau cùng để đè mép hai phiến bên
+    const phien = [
+      [3, 12, 21 + j(), 17 + j()],
+      [19, 28, 14 + j(), 20 + j()],
+      [9, 22, 6 + j(), 11 + j()],
+    ];
+    for (const [x0, x1, t0, t1] of phien)
+      for (let x = x0; x <= x1; x++) {
+        const k = (x - x0) / (x1 - x0);
+        const top = Math.round(t0 + (t1 - t0) * k);
+        // chân vách: hai góc ngoài cùng vát 2 px cho bớt hộp
+        const day = 47 - (x <= 4 ? 5 - x : x >= 27 ? x - 26 : 0);
+        for (let y = top; y <= day; y++)
+          c.put(x, y, P.da, y <= top + 1 ? 0 : k < 0.35 ? (y < top + 9 ? 0 : 1) : k > 0.72 ? 2 : 1);
+        // khe nứt dọc ở mép phải của phiến (tối), hơi gãy khúc
+        if (x === x1 && x < 28) for (let y = top + 2; y <= day; y++) c.put(x, y, P.da, 2);
+      }
+    // thớ ngang: vài vạch tối ngắn + một gờ sáng ngay dưới (bậc đá)
+    for (let i = 0; i < 9; i++) {
+      const x = 5 + Math.floor(R() * 20);
+      const y = 12 + Math.floor(R() * 32);
+      const len = 3 + Math.floor(R() * 4);
+      for (let d = 0; d < len; d++)
+        if (c.has(x + d, y) && c.has(x + d, y - 2) && c.has(x + d + 1, y) && c.has(x + d - 1, y)) {
+          c.put(x + d, y, P.da, 2);
+          if (c.has(x + d, y + 2)) c.put(x + d, y + 1, P.da, 0);
+        }
     }
     for (let x = 4; x < 28; x++)
       for (let y = 4; y < 30; y++)
