@@ -14,6 +14,7 @@ import {
   FX_KHUNG,
   fxInfo,
   fxLe,
+  fxLeY,
   slashFx,
   tipOf,
   tipPath,
@@ -349,7 +350,7 @@ describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
             const fx = slashFx(S, d, f);
             const [tx, ty] = tipOf(S, d, f);
             expect(
-              fx.tone[(Math.round(ty) + fx.le) * fx.w + Math.round(tx) + fx.le],
+              fx.tone[(Math.round(ty) + fx.ly) * fx.w + Math.round(tx) + fx.le],
               `${S.id} ${d} ${f}`,
             ).toBe(0);
           }
@@ -375,7 +376,7 @@ describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
             if (fx.tone[y * fx.w + x] >= 0) {
               n++;
               sx += x - fx.le;
-              sy += y - fx.le;
+              sy += y - fx.ly;
               if (x - fx.le < S.cx) trai++;
               else phai++;
             }
@@ -394,9 +395,9 @@ describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
       expect(tam("up", 2).phai).toBeGreaterThan(30);
       // khung 3 của hai hướng dọc đủ dày để thấy (bản đầu: xuống 31 điểm mảnh, lên 57 điểm phần lớn bị thân che)
       for (const d of ["down", "up"]) expect(tam(d, 3).n, `${S.id} ${d} 3`).toBeGreaterThan(70);
-      // cung ước lệ luôn ở TRÊN thân (bảng đi kèm ghi `front`, kể cả khung mà kiếm ở sau lưng), và ảnh ghép thật sự để vệt đè lên thân
-      for (const d of ["down", "up"] as const) {
-        expect(info.slash[d].map((k: any) => k.z)).toEqual(Array(ANIMS.slash).fill("front"));
+      // vệt luôn ở TRÊN thân ở MỌI hướng (kể cả khung mà kiếm ở sau lưng): bảng đi kèm không còn `z` theo khung, ảnh ghép thật sự để vệt đè lên thân
+      for (const d of DRAWN_DIRS) {
+        expect(info.slash[d].every((k: any) => !("z" in k))).toBe(true);
         const fx = slashFx(S, d, 2);
         const dye = [0x00ff00, 0x00ee00, 0x00dd00];
         const ghep = decodePNG(composeSlash(S, LOOKS.nam, d, 2, dye).toPNG());
@@ -408,20 +409,33 @@ describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
             expect(ghep.rgb(x, y), `${S.id} ${d} (${x}, ${y})`).toBe(dye[fx.tone[y * fx.w + x]]);
             if (than.alpha(x, y)) de++;
           }
-        expect(de, `${S.id} ${d}: vệt phải có phần đè lên thân`).toBeGreaterThan(20);
+        expect(de, `${S.id} ${d}: vệt phải có phần đè lên thân`).toBeGreaterThan(
+          d === "right" ? 0 : 20,
+        );
       }
       expect(skeleton(S, "nam", "up", "slash", 2).weapon.z).toBe("back");
+      expect(skeleton(S, "nam", "right", "slash", 3).weapon.z).toBe("back");
+      const fx3 = slashFx(S, "right", 3);
+      const ghep3 = decodePNG(
+        composeSlash(S, LOOKS.nam, "right", 3, [0x00ff00, 0x00ee00, 0x00dd00]).toPNG(),
+      );
+      for (let i = 0; i < fx3.tone.length; i++)
+        if (fx3.tone[i] >= 0)
+          expect([0x00ff00, 0x00ee00, 0x00dd00]).toContain(
+            ghep3.rgb(i % fx3.w, Math.floor(i / fx3.w)),
+          );
     }
   });
 
   it("khung vệt có lề đủ rộng: không điểm nào bị cắt, và cung chém hướng ngang THẬT SỰ vươn ra ngoài khung thân", () => {
     for (const S of SZ) {
       const le = fxLe(S);
-      expect(le).toBe(S.W / 4);
+      const ly = fxLeY(S);
+      expect([le, ly]).toEqual([S.W / 4, S.W / 4]);
       for (const d of DRAWN_DIRS)
         for (const f of FX_KHUNG) {
           const fx = slashFx(S, d, f);
-          expect([fx.w, fx.h, fx.le]).toEqual([S.W + 2 * le, S.H + 2 * le, le]);
+          expect([fx.w, fx.h, fx.le, fx.ly]).toEqual([S.W + 2 * le, S.H + 2 * ly, le, ly]);
           expect(fx.cat, `${S.id} ${d} ${f}`).toBe(0);
         }
       // cả BỐN hướng (trái = gương của phải): hàng / cột ngoài cùng của khung vệt trống, tức không điểm sáng nào chạm mép
@@ -446,7 +460,7 @@ describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
       let ngoai = 0;
       for (let y = 0; y < fx.h; y++)
         for (let x = 0; x < fx.w; x++)
-          if (fx.tone[y * fx.w + x] >= 0 && (x < le || y < le || x >= le + S.W || y >= le + S.H))
+          if (fx.tone[y * fx.w + x] >= 0 && (x < le || y < ly || x >= le + S.W || y >= ly + S.H))
             ngoai++;
       expect(ngoai, S.id).toBeGreaterThan(20);
     }
@@ -477,13 +491,20 @@ describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
         const info = JSON.parse(fs.readFileSync(path.join(dir, "slash.json"), "utf-8"));
         expect(info).toEqual(JSON.parse(JSON.stringify(fxInfo(S))));
         const le = fxLe(S);
-        expect(info.le).toBe(le);
-        expect(info.khung).toEqual([S.W + 2 * le, S.H + 2 * le]);
+        expect(info.le).toEqual([le, fxLeY(S)]);
+        expect(info.khung).toEqual([S.W + 2 * le, S.H + 2 * fxLeY(S)]);
         expect(info.khung_than).toEqual([S.W, S.H]);
         expect(info.sac).toEqual(["#ffffff", "#e6e8ee", "#b8bcc8"]);
-        expect(info.khung_co_vet).toEqual({ down: [2, 3, 4], right: [2, 3, 4], up: [2, 3, 4] });
+        // B (#2303): client đối chiếu với bảng neo cùng cỡ; lệch thì bỏ vệt. Một nơi duy nhất ghi khung có vệt (`co_vet` từng khung).
+        expect("khung_co_vet" in info).toBe(false);
+        expect(info.anim).toBe("slash");
         // `z` và mũi kiếm của bảng đi kèm khớp bảng neo của lớp (cùng bộ xương)
         const neo = anchorsOf(S);
+        expect(info.phien_ban).toBe(neo.phien_ban);
+        expect(info.huong_ve).toEqual(neo.huong_ve);
+        expect(info.so_khung).toBe(neo.hoat_anh.slash);
+        expect(Object.keys(info.slash)).toEqual(info.huong_ve);
+        for (const d of info.huong_ve) expect(info.slash[d]).toHaveLength(info.so_khung);
         const img = decodePNG(fs.readFileSync(path.join(dir, "slash.png")));
         expect([img.w, img.h]).toEqual([
           ANIMS.slash * info.khung[0],
@@ -492,9 +513,6 @@ describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
         DRAWN_DIRS.forEach((d: string, r: number) => {
           for (let f = 0; f < ANIMS.slash; f++) {
             const w = (neo.khung_hinh as any)[d].slash[f].weapon;
-            expect(info.slash[d][f].z).toBe(
-              FX_CUNG[d as keyof typeof FX_CUNG] === "uoc_le" ? "front" : w.z,
-            );
             expect(info.slash[d][f].co_vet).toBe(FX_KHUNG.includes(f));
             const R = 3.2 + S.blade;
             expect(info.slash[d][f].mui_kiem[0]).toBeCloseTo(
