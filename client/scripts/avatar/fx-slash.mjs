@@ -1,6 +1,8 @@
 // Vệt chém BÁM MŨI KIẾM của nhân vật theo lớp (#1829 mẫu M6, theo A 19/12: hiệu ứng xuất phát từ neo tay / mũi kiếm của L0).
 // Vệt là phần mặt phẳng lưỡi kiếm QUÉT qua giữa các khung của hàng `slash`: tư thế nội suy từ CÙNG bộ xương (`rig.mjs`),
 // hai đầu mỗi nhịp nắn về đúng tay + góc 8 hướng của kiếm ĐÃ VẼ (`anchors.json` `weapon`) nên mép dẫn của vệt trùng lưỡi kiếm từng khung.
+// A chốt 19/12 (#2303): hướng PHẢI / TRÁI bám mũi kiếm như trên (`cung` = "mui_kiem"); hướng XUỐNG / LÊN vẽ cung ƯỚC LỆ phía hướng nhìn (`cung` = "uoc_le"),
+// vì vệt là tín hiệu ĐỌC ĐƯỢC (đánh về phía nào) chứ không phải mô phỏng: quỹ đạo thật ở hai hướng đó quét ngang mặt / bị thân che. Vệt ước lệ vẽ ĐÈ lên thân.
 // Lớp riêng, cùng lưới khung với lớp thân; chỉ dùng ba sắc đầu của dải TRẮNG quy ước (không viền mực, không bán trong suốt) để client nhuộm theo hệ.
 import fs from "node:fs";
 import path from "node:path";
@@ -20,8 +22,17 @@ export const FX_DUOI = 1.4;
 export const FX_KHUNG = [2, 3, 4];
 /** Lề của khung vệt quanh khung thân (mỗi phía): cung chém hướng ngang vươn ra ngoài khung thân. */
 export const fxLe = (S) => Math.round(S.W / 4);
-/** Bề dày vệt theo hướng nhìn: nhìn thẳng / từ sau lưng kiếm quét ngang người nên vệt mảnh hơn (không che mặt). */
-const FX_DAY = { down: 0.5, up: 0.6, right: 1 };
+/** Loại cung theo hướng VẼ: bám mũi kiếm (quỹ đạo thật) hay ước lệ (cung trăng khuyết phía hướng nhìn). */
+export const FX_CUNG = { down: "uoc_le", right: "mui_kiem", up: "uoc_le" };
+/**
+ * Cung ước lệ (số đo cho khung 48x64, co theo bề ngang khung): elip tâm lệch `cy` so với đường chân (âm = lên trên), bán trục `rx` / `ry`,
+ * góc màn hình tính bằng độ (0 = sang phải, 90 = xuống, 180 = sang trái, 270 = lên): nhịp 1 -> 2 quét `goc[0] -> goc[1]`, nhịp 2 -> 3 quét tiếp tới `goc[2]`.
+ * Xuống: tay phải ở bên TRÁI màn hình, cung vòng qua phía DƯỚI (phía người xem) sang phải. Lên: tay phải ở bên PHẢI màn hình, cung vòng qua phía TRÊN đầu sang trái.
+ */
+export const FX_UOC_LE = {
+  down: { cy: -22, rx: 20, ry: 17, goc: [205, 62, 22] },
+  up: { cy: -34, rx: 20, ry: 22, goc: [-25, -118, -158] },
+};
 /** Ba sắc của vệt (sáng -> tối) trong dải TRẮNG quy ước. */
 export const FX_SAC = MARKER[RAMP.WHITE].slice(0, 3);
 
@@ -69,6 +80,25 @@ function beat(S, dir, f, n) {
   });
 }
 
+/** Mẫu của nhịp `f - 1 -> f` theo loại cung của hướng: `{x, y}` = tâm quay, `th` = góc, `R` = bán kính mép ngoài, `sy` = hệ số dẹt dọc. */
+function sweep(S, dir, f, n) {
+  if (FX_CUNG[dir] === "mui_kiem") {
+    const R = reach(S);
+    return beat(S, dir, f, n).map((p) => ({ x: p.x, y: p.y, th: p.th, R: R * p.k, sy: 1 }));
+  }
+  const U = FX_UOC_LE[dir];
+  const k = S.W / 48;
+  const a0 = U.goc[f - FX_TU - 1];
+  const a1 = U.goc[f - FX_TU];
+  return Array.from({ length: n + 1 }, (_, i) => ({
+    x: S.cx,
+    y: S.ground + U.cy * k,
+    th: ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180,
+    R: U.rx * k,
+    sy: U.ry / U.rx,
+  }));
+}
+
 /** Quỹ đạo mũi kiếm của nhịp `f - 1 -> f` (`n + 1` điểm `[x, y]`, chưa làm tròn). */
 export function tipPath(S, dir, f, n = 24) {
   const R = reach(S);
@@ -91,28 +121,27 @@ export function tipOf(S, dir, f) {
  */
 export function slashFx(S, dir, f) {
   const N = 48;
-  const R = reach(S);
   const le = fxLe(S);
   const W = S.W + 2 * le;
   const H = S.H + 2 * le;
   const I = new Float32Array(W * H);
   const lost = new Set();
   for (let b = FX_TU + 1; b <= Math.min(f, FX_DEN); b++) {
-    const pts = beat(S, dir, b, N);
+    const pts = sweep(S, dir, b, N);
     for (let i = 0; i <= N; i++) {
       const tau = b - 1 + i / N;
       const age = (f - tau) / FX_DUOI;
       if (age >= 1) continue;
       const fresh = 1 - age;
       // bề dày: mảnh ở đuôi, dày dần về phía lưỡi kiếm
-      const wide = (0.2 + 0.5 * fresh) * (S.blade + 1) * FX_DAY[dir];
+      const wide = (0.2 + 0.5 * fresh) * (S.blade + 1);
       const p = pts[i];
       const cx = Math.cos(p.th);
       const cy = Math.sin(p.th);
-      const Rk = R * p.k;
+      const Rk = p.R;
       for (let r = Rk - wide; r <= Rk; r += 0.4) {
         const x = Math.round(p.x + cx * r) + le;
-        const y = Math.round(p.y + cy * r) + le;
+        const y = Math.round(p.y + cy * r * p.sy) + le;
         const edge = (r - (Rk - wide)) / wide; // 0 = mép trong, 1 = mép ngoài (đường mũi kiếm)
         const v = fresh * (0.35 + 0.65 * edge);
         if (x < 0 || y < 0 || x >= W || y >= H) {
@@ -156,7 +185,7 @@ export function fxInfo(S) {
       const J = skeleton(S, "nam", dir, "slash", f);
       return {
         mui_kiem: tipOf(S, dir, f).map(r1),
-        z: J.weapon.z,
+        z: FX_CUNG[dir] === "uoc_le" ? "front" : J.weapon.z,
         co_vet: FX_KHUNG.includes(f),
       };
     });
@@ -166,9 +195,14 @@ export function fxInfo(S) {
     khung: [S.W + 2 * fxLe(S), S.H + 2 * fxLe(S)],
     le: fxLe(S),
     luoi: "cột = khung 0..4 của hàng slash, hàng = down / right / up (left = gương của right); đặt khung vệt lệch (-le, -le) so với khung thân",
-    khung_co_vet: FX_KHUNG,
+    khung_co_vet: Object.fromEntries(DRAWN_DIRS.map((d) => [d, FX_KHUNG])),
+    cung: FX_CUNG,
+    cung_chu_thich:
+      "mui_kiem = vệt bám quỹ đạo mũi kiếm đã vẽ; uoc_le = cung trăng khuyết ước lệ phía hướng nhìn (xuống: phía dưới, lên: phía trên đầu), luôn vẽ ĐÈ lên thân",
+    le_chu_thich:
+      "lề đều bốn phía (ngang lẫn DỌC): cung ước lệ của hướng xuống / lên nằm gọn trong lề này, không điểm nào chạm mép khung vệt",
     sac: FX_SAC.map((c) => `#${c.toString(16).padStart(6, "0")}`),
-    z: "vẽ vệt cùng phía với kiếm của khung đó: front = trên mọi lớp, back = dưới mọi lớp",
+    z: "front = vẽ vệt trên mọi lớp, back = dưới mọi lớp; cung mui_kiem theo phía của kiếm ở khung đó, cung uoc_le luôn front",
     slash: frames,
   };
 }
@@ -197,14 +231,15 @@ export function writeFx(dir) {
   }
 }
 
-/** Một khung chém đã ghép CÓ vệt (để xem thử), cỡ khung VỆT: vệt nằm cùng phía với kiếm. `ramp` = null thì không vẽ vệt. */
+/** Một khung chém đã ghép CÓ vệt (để xem thử), cỡ khung VỆT: vệt bám mũi kiếm nằm cùng phía với kiếm, vệt ước lệ đè lên thân. `ramp` = null thì không vẽ vệt. */
 export function composeSlash(S, look, dir, f, ramp) {
   const src = dir === "left" ? "right" : dir;
   const le = fxLe(S);
   const body = composeFrame(S, look, src, "slash", f);
   const out = new Surface(S.W + 2 * le, S.H + 2 * le);
   const fx = ramp && FX_KHUNG.includes(f) ? paintFx(slashFx(S, src, f), ramp) : null;
-  const front = skeleton(S, "nam", src, "slash", f).weapon.z === "front";
+  const front =
+    FX_CUNG[src] === "uoc_le" || skeleton(S, "nam", src, "slash", f).weapon.z === "front";
   if (fx && !front) out.blit(fx, 0, 0);
   out.blit(body, le, le);
   if (fx && front) out.blit(fx, 0, 0);
