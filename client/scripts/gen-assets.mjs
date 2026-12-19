@@ -6897,6 +6897,35 @@ for (const [id, [ma, ten]] of Object.entries(KINH_QUYEN_2_TU_LAM))
       "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
   };
 
+/**
+ * ĐAN DƯỢC + PHÙ đợt 3 (#1828, 19/12; món D / E thêm sau lần duyệt 14/12: bảy đan dược, năm phù tăng sát thương hệ (#2027 đợt 2), ba phù đợt 3): id -> [mã trang duyệt, màu viền, tên].
+ * Mã MỚI VP-243.. nạp SAU kinh quyển đợt 5 để thứ tự `VAT_PHAM_TU_LAM` = thứ tự mã. Mọi món đã có dáng riêng: GIỮ dáng + thêm khối + viền (`khoiTuHinhDangDung`), như `MA_MOI_GIU_DANG`.
+ */
+const DAN_PHU_3_TU_LAM = {
+  hoan_hon_dan: ["VP-243", 0x33141a, "Hoàn Hồn Đan"],
+  tai_tao_dan: ["VP-244", 0x36121c, "Tái Tạo Đan"],
+  tu_linh_dan: ["VP-245", 0x14243a, "Tụ Linh Đan"],
+  nap_linh_dan: ["VP-246", 0x121f36, "Nạp Linh Đan"],
+  trang_dam_dan: ["VP-247", 0x3a2410, "Tráng Đảm Đan"],
+  bao_huyet_dan: ["VP-248", 0x3a1a10, "Bạo Huyết Đan"],
+  loi_am_dan: ["VP-249", 0x3a2c0c, "Lôi Âm Đan"],
+  phu_thuy_thanhuyen: ["VP-250", 0x12283a, "Thanh Tuyền Phù"],
+  phu_bang_huyenbang: ["VP-251", 0x1c2c3a, "Huyền Băng Phù"],
+  phu_tho_nhambich: ["VP-252", 0x33281a, "Nham Bích Phù"],
+  phu_phong_thanhphong: ["VP-253", 0x183024, "Thanh Phong Phù"],
+  phu_am_uhon: ["VP-254", 0x24183a, "U Hồn Phù"],
+  phu_thuy_thanhlien: ["VP-255", 0x10243a, "Thanh Liên Phù"],
+  phu_bang_tuyetvuc: ["VP-256", 0x20303c, "Tuyết Vực Phù"],
+  phu_am_doansinh: ["VP-257", 0x1c1230, "Đoạn Sinh Phù"],
+};
+for (const [id, [ma, , ten]] of Object.entries(DAN_PHU_3_TU_LAM))
+  VAT_PHAM_TU_LAM[id] = {
+    ma,
+    ten,
+    chu_thich:
+      "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+  };
+
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
 function sachTuLam(id) {
   const s = khoiTuHinhDangDung(id);
@@ -7027,6 +7056,7 @@ const NGOC_PHAP_BAO_TU_LAM = {
 };
 // nguyên liệu + vật phẩm cốt truyện đợt 2: cũng giữ dáng (màu viền lấy từ bảng `NGUYEN_LIEU_2_TU_LAM`)
 for (const [id, [, ink]] of MA_MOI_GIU_DANG) NGOC_PHAP_BAO_TU_LAM[id] = ink;
+for (const [id, [, ink]] of Object.entries(DAN_PHU_3_TU_LAM)) NGOC_PHAP_BAO_TU_LAM[id] = ink;
 
 /**
  * MẶT TỐI thêm cho món SÁNG MÀU bị nhạt trên ô túi thật (vòng tròn sáng sau icon; B soi ảnh thật ở #1868): điểm BÊN TRONG thân (không phải mép) rơi vào vùng này
@@ -7106,8 +7136,174 @@ function vongBacDanTuLam(s, tier) {
  * Xoá hình hệ chung ở giữa lá bùa rồi vẽ biểu tượng riêng (không chữ): Hỏa Đạn = cầu lửa có vệt đuôi; Cuồng Huyết = giọt huyết bốc lửa (đậm hơn Hỏa Đạn);
  * Phi Châm = ba mũi kim bay xiên; Toái Giáp = tấm giáp nứt vỡ (tối hơn Phi Châm).
  */
+/**
+ * PHÙ TĂNG SÁT THƯƠNG HỆ đợt 2 / 3 (#2027): tám lá chung MỘT hình nền (lá phù ngọn lửa mặc định) nên trong túi không phân biệt được.
+ * Bản tự làm: dải đầu phù + tua nhuộm theo HỆ, dấu giữa lá vẽ theo TÊN phù; lá bậc cao (đợt 3) thêm một vạch kim dưới dải đầu. id -> [màu dải, màu tua, bậc cao].
+ */
+const PHU_HE_3_TU_LAM = {
+  phu_thuy_thanhuyen: [0x2f6fc0, 0x1f4b8f, false],
+  phu_bang_huyenbang: [0x6ab4dc, 0x3f7fa8, false],
+  phu_tho_nhambich: [0x8a6a3a, 0x5e4622, false],
+  phu_phong_thanhphong: [0x3a9a70, 0x226a4a, false],
+  phu_am_uhon: [0x5a3496, 0x3a1f66, false],
+  phu_thuy_thanhlien: [0x2f6fc0, 0x1f4b8f, true],
+  phu_bang_tuyetvuc: [0x6ab4dc, 0x3f7fa8, true],
+  phu_am_doansinh: [0x5a3496, 0x3a1f66, true],
+};
+function vePhuHe3TuLam(s, id) {
+  const paper = 0xf0dfa0;
+  const [band, tua, cao] = PHU_HE_3_TU_LAM[id];
+  // dải đầu phù (hàng 2..4) theo hệ: hàng trên sáng, hàng dưới tối; xoá ngọn lửa mặc định giữa lá
+  s.rect(5, 2, 14, 1, shadeHex(band, 1.3));
+  s.rect(5, 3, 14, 1, band);
+  s.rect(5, 4, 14, 1, shadeHex(band, 0.72));
+  s.rect(6, 6, 12, 15, paper);
+  if (cao) s.rect(6, 6, 12, 1, 0xd9a82a);
+  for (const x of [7, 8, 15, 16])
+    for (const y of [22, 23]) if (s.data[s.idx(x, y) + 3] >= 200) s.set(x, y, tua);
+  if (id === "phu_thuy_thanhuyen") {
+    // Thanh Tuyền: giọt nước trong + hai gợn sóng dưới đáy
+    s.tri(12, 7.6, 9, 13, 15, 13, 0x2f7fd0);
+    s.circle(12, 13.6, 3.4, 0x2f7fd0);
+    s.circle(12.6, 14.2, 1.8, 0x1f5aa8);
+    s.set(10, 12, 0xd6ecff);
+    s.set(10, 13, 0xd6ecff);
+    s.set(11, 11, 0xffffff);
+    for (const x of [7, 8, 11, 12, 15, 16]) s.set(x, 19, 0x5aa0e0);
+    for (const x of [9, 10, 13, 14]) s.set(x, 20, 0x5aa0e0);
+  } else if (id === "phu_thuy_thanhlien") {
+    // Thanh Liên: sen xanh nở trên mặt nước, vẽ theo lưới điểm (cột 6..17, hàng 8..18): cánh giữa nhọn cao (X, gân sáng L), hai cánh trong (d), hai cánh ngoài xoè (o), nhuỵ vàng (Y)
+    const sen = [
+      "......X.....",
+      ".....XLX....",
+      ".d...XLX...d",
+      ".dd..XXX..dd",
+      "o.dd.XXX.dd.",
+      "oo.ddXXXdd.o",
+      ".ooddXYXddoo",
+      "..oodYYYdoo.",
+      "...oodddoo..",
+      "....ooooo...",
+      ".....ooo....",
+    ];
+    const mauSen = { X: 0x4a9cec, L: 0xd6ecff, d: 0x2a68b8, o: 0x1f4f98, Y: 0xffe27a };
+    sen.forEach((row, r) => {
+      for (let c = 0; c < row.length; c++) if (row[c] !== ".") s.set(6 + c, 8 + r, mauSen[row[c]]);
+    });
+    s.set(17, 12, 0x1f4f98);
+    s.set(17, 13, 0x1f4f98);
+    for (const x of [6, 7, 8, 15, 16, 17]) s.set(x, 20, 0x5aa0e0);
+  } else if (id === "phu_bang_huyenbang") {
+    // Huyền Băng: khối băng lục lăng dựng đứng, mặt trái sáng, mặt phải tối, một vệt phản quang
+    s.tri(12, 8, 8, 11, 16, 11, 0x8ecbe8);
+    s.rect(8, 11, 9, 5, 0x8ecbe8);
+    s.tri(12, 19.4, 8, 16, 16, 16, 0x8ecbe8);
+    s.rect(12, 11, 5, 5, 0x5a9cc4);
+    s.tri(12, 19.4, 12, 16, 16, 16, 0x5a9cc4);
+    s.tri(12, 8, 12, 11, 16, 11, 0xbfe6f8);
+    s.line(9.6, 12, 9.6, 15, 0xffffff, 1);
+    s.set(10, 10, 0xffffff);
+  } else if (id === "phu_bang_tuyetvuc") {
+    // Tuyết Vực: hoa tuyết sáu cánh, tâm trắng, đầu cánh có chấm băng
+    s.line(12, 8.4, 12, 19, 0x4a98cc, 1);
+    s.line(7.6, 11, 16.4, 16.4, 0x4a98cc, 1);
+    s.line(16.4, 11, 7.6, 16.4, 0x4a98cc, 1);
+    for (const [x, y] of [
+      [12, 8],
+      [12, 19],
+      [7, 11],
+      [16, 11],
+      [7, 16],
+      [16, 16],
+    ])
+      s.set(x, y, 0x2a6a9c);
+    for (const [x, y] of [
+      [11, 10],
+      [13, 10],
+      [11, 17],
+      [13, 17],
+    ])
+      s.set(x, y, 0x8ecbe8);
+    s.rect(11, 13, 3, 2, 0xffffff);
+  } else if (id === "phu_tho_nhambich") {
+    // Nham Bích: vách đá xếp ba hàng khối so le, mép trên sáng, khe tối
+    s.rect(7, 9, 11, 10, 0x4a3618);
+    for (const [x, y, w] of [
+      [7, 9, 5],
+      [13, 9, 5],
+      [7, 13, 3],
+      [11, 13, 4],
+      [16, 13, 2],
+      [7, 16, 6],
+      [14, 16, 4],
+    ]) {
+      s.rect(x, y, w, 3, 0xa8854a);
+      s.rect(x, y, w, 1, 0xd0b070);
+      if (y < 16) s.rect(x, y + 2, w, 1, 0x86683a);
+    }
+  } else if (id === "phu_phong_thanhphong") {
+    // Thanh Phong: hai luồng gió cuộn (móc câu) xếp chồng, đầu cuộn sáng
+    for (const [oy, c] of [
+      [0, 0x3aa878],
+      [6, 0x2a8a60],
+    ]) {
+      for (const x of [7, 8, 9, 10, 11, 12, 13, 14]) s.set(x, 12 + oy, c);
+      s.set(15, 11 + oy, c);
+      s.set(16, 10 + oy, c);
+      s.set(16, 9 + oy, c);
+      s.set(15, 8 + oy, c);
+      s.set(14, 8 + oy, c);
+      s.set(13, 9 + oy, c);
+      s.set(14, 10 + oy, 0xc8f2dc);
+    }
+    for (const x of [9, 10, 11, 12]) s.set(x, 15, 0x7ad0a8);
+  } else if (id === "phu_am_uhon") {
+    // U Hồn: bóng hồn tím đầu tròn, đuôi khói vắt sang phải-dưới, hai hốc mắt sáng
+    s.circle(11.4, 11.4, 3.6, 0x6a3aa8);
+    s.tri(8, 12, 15, 12, 15.6, 19.4, 0x6a3aa8);
+    s.tri(9, 13, 12, 13, 9.6, 17, 0x6a3aa8);
+    s.set(16, 19, 0x9a70d0);
+    s.set(10, 11, 0xf0e6ff);
+    s.set(13, 11, 0xf0e6ff);
+    s.set(9, 9, 0x9a70d0);
+    s.set(10, 9, 0x9a70d0);
+  } else {
+    // Đoạn Sinh: lưỡi liềm tím đen, một vệt chém đỏ cắt ngang
+    s.circle(11.6, 13, 5.2, 0x3a1c5a);
+    s.circle(13.8, 11.6, 4.4, paper);
+    s.set(8, 10, 0x8a5ac0);
+    s.set(7, 12, 0x8a5ac0);
+    s.set(7, 13, 0x8a5ac0);
+    s.line(9, 19, 17, 10.4, 0xa01838, 1);
+    s.set(17, 10, 0xff6a78);
+  }
+}
+
 function veBieuTuongPhuTuLam(s, id) {
   const paper = 0xf0dfa0;
+  if (PHU_HE_3_TU_LAM[id]) return vePhuHe3TuLam(s, id);
+  if (id === "tai_tao_dan" || id === "nap_linh_dan") {
+    // đan hồi bậc trên của cặp (Tái Tạo > Hoàn Hồn, Nạp Linh > Tụ Linh): thêm ĐAI KIM ngang thân viên đan để hai viên cùng màu không trùng hình
+    for (let x = 3; x <= 20; x++)
+      for (const [y, c] of [
+        [12, 0xffe27a],
+        [13, 0xb8780a],
+      ])
+        if (
+          s.data[s.idx(x, y) + 3] >= 200 &&
+          s.data[s.idx(x - 1, y) + 3] >= 200 &&
+          s.data[s.idx(x + 1, y) + 3] >= 200
+        )
+          s.set(x, y, c);
+    return;
+  }
+  if (id === "loi_am_dan") {
+    // Lôi Âm Đan: tia sét ĐẶC (hai tam giác so le, đầu trên rộng, mũi dưới nhọn) trắng vàng trên thân viên đan; không vẽ nét gấp khúc mảnh (đọc ra chữ Z)
+    s.tri(14.6, 6.6, 9.6, 12.4, 13, 12.4, 0xfffbe0);
+    s.tri(11, 11, 14.6, 11, 9.8, 17.6, 0xfffbe0);
+    s.set(10, 17, 0xffffff);
+    return;
+  }
   if (id === "phu_hoa_dan") {
     s.rect(6, 5, 12, 13, paper);
     // ba vệt đuôi chéo từ dưới-trái lên cầu lửa ở trên-phải
@@ -12933,13 +13129,13 @@ function buildAtlas() {
     "phu_hoa_tammoi",
     "phu_moc_kimlan",
     "phu_tho_tocphong",
-    // Phù đợt 2 (#2027): năm hệ còn thiếu (thủy / băng / thổ / phong / âm) bậc LK -> TC; CHƯA có bản tự làm -> dùng nét nền `drawItemIcon`
+    // Phù đợt 2 (#2027): năm hệ còn thiếu (thủy / băng / thổ / phong / âm) bậc LK -> TC; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-255..257, dấu riêng theo hệ)
     "phu_thuy_thanhuyen",
     "phu_bang_huyenbang",
     "phu_tho_nhambich",
     "phu_phong_thanhphong",
     "phu_am_uhon",
-    // Phù đợt 3 (#2027): ba hệ thủy / băng / âm bậc Kim Đan -> Nguyên Anh; CHƯA có bản tự làm -> dùng nét nền `drawItemIcon`
+    // Phù đợt 3 (#2027): ba hệ thủy / băng / âm bậc Kim Đan -> Nguyên Anh; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-255..257, dấu riêng theo hệ)
     "phu_thuy_thanhlien",
     "phu_bang_tuyetvuc",
     "phu_am_doansinh",
@@ -13699,6 +13895,7 @@ if (xemThu >= 0) {
     ["trang-bi-2-truoc-sau.png", 22],
     ["kinh-quyen-4-truoc-sau.png", 13],
     ["kinh-quyen-5-truoc-sau.png", 6],
+    ["dan-duoc-phu-3-truoc-sau.png", 15],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());

@@ -4703,6 +4703,291 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "VP-243": {
+      "doi_tuong": "Hoàn Hồn Đan",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-243/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-243/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-244": {
+      "doi_tuong": "Tái Tạo Đan",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-244/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-244/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-245": {
+      "doi_tuong": "Tụ Linh Đan",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-245/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-245/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-246": {
+      "doi_tuong": "Nạp Linh Đan",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-246/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-246/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-247": {
+      "doi_tuong": "Tráng Đảm Đan",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-247/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-247/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-248": {
+      "doi_tuong": "Bạo Huyết Đan",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-248/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-248/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-249": {
+      "doi_tuong": "Lôi Âm Đan",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-249/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-249/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-250": {
+      "doi_tuong": "Thanh Tuyền Phù",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-250/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-250/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-251": {
+      "doi_tuong": "Huyền Băng Phù",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-251/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-251/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-252": {
+      "doi_tuong": "Nham Bích Phù",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-252/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-252/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-253": {
+      "doi_tuong": "Thanh Phong Phù",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-253/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-253/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-254": {
+      "doi_tuong": "U Hồn Phù",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-254/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-254/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-255": {
+      "doi_tuong": "Thanh Liên Phù",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-255/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-255/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-256": {
+      "doi_tuong": "Tuyết Vực Phù",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-256/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-256/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-257": {
+      "doi_tuong": "Đoạn Sinh Phù",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-257/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-257/T.png",
+          "chu_thich": "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
     }
   }
 }

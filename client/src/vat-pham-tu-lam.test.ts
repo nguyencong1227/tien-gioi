@@ -294,6 +294,21 @@ const CASES = [
   ["kinh_bang_co_ngoc_cot", "VP-240", 0x241a12],
   ["kinh_han_phach_chu", "VP-241", 0x241a12],
   ["kinh_cau_hon_toa", "VP-242", 0x241a12],
+  ["hoan_hon_dan", "VP-243", 0x33141a],
+  ["tai_tao_dan", "VP-244", 0x36121c],
+  ["tu_linh_dan", "VP-245", 0x14243a],
+  ["nap_linh_dan", "VP-246", 0x121f36],
+  ["trang_dam_dan", "VP-247", 0x3a2410],
+  ["bao_huyet_dan", "VP-248", 0x3a1a10],
+  ["loi_am_dan", "VP-249", 0x3a2c0c],
+  ["phu_thuy_thanhuyen", "VP-250", 0x12283a],
+  ["phu_bang_huyenbang", "VP-251", 0x1c2c3a],
+  ["phu_tho_nhambich", "VP-252", 0x33281a],
+  ["phu_phong_thanhphong", "VP-253", 0x183024],
+  ["phu_am_uhon", "VP-254", 0x24183a],
+  ["phu_thuy_thanhlien", "VP-255", 0x10243a],
+  ["phu_bang_tuyetvuc", "VP-256", 0x20303c],
+  ["phu_am_doansinh", "VP-257", 0x1c1230],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -359,14 +374,20 @@ describe("icon vật phẩm tự làm: khung chung", () => {
       m[1],
       m[2],
     ]);
+    // đan dược + phù đợt 3 (mã mới VP-243..): bảng `DAN_PHU_3_TU_LAM`, nạp sau kinh quyển đợt 5
+    const dp3 = /const DAN_PHU_3_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
+    expect(dp3, "không thấy DAN_PHU_3_TU_LAM").not.toBeNull();
+    const moiMa3 = [...dp3![1]!.matchAll(/^ {2}([a-z_]+): \["([A-Z]+-\d+)", (0x[0-9a-f]{6}),/gm)];
     expect([
       ...ids.map((id, i) => [id, mas[i]]),
       ...sach,
       ...moiMa.map((m) => [m[1], m[2]]),
       ...sach2,
+      ...moiMa3.map((m) => [m[1], m[2]]),
     ]).toEqual(CASES.map((c) => [c[0], c[1]]));
     // màu viền trong bảng mã vẽ khớp `CASES`
-    for (const m of moiMa) expect(Number(m[3]), m[1]).toBe(CASES.find((c) => c[0] === m[1])![2]);
+    for (const m of [...moiMa, ...moiMa3])
+      expect(Number(m[3]), m[1]).toBe(CASES.find((c) => c[0] === m[1])![2]);
   });
 
   it.each(CASES)("%s: 24x24 như bản đang dùng, không chạm mép khung", (id) => {
@@ -425,7 +446,14 @@ describe("icon vật phẩm tự làm: khung chung", () => {
 
   it("MỌI icon tự làm là những hình khác nhau; bản đang dùng thì có hai cặp phù trùng hình (đã vẽ riêng theo tên)", () => {
     expect(new Set(CASES.map(([id]) => sha(moi(id)))).size).toBe(CASES.length);
-    expect(new Set(CASES.map(([id]) => sha(cu(id)))).size).toBe(CASES.length - 2);
+    // bản nền: hai phù hoả cũ + tám phù hệ đợt 2 / 3 chung MỘT hình lá phù ngọn lửa (10 lá, -9); cặp phù kim trùng nhau (-1); hai cặp đan hồi Trúc Cơ trùng nhau (-2)
+    expect(sha(cu("phu_am_doansinh"))).toBe(sha(cu("phu_hoa_dan")));
+    expect(new Set(CASES.map(([id]) => sha(cu(id)))).size).toBe(CASES.length - 12);
+    expect(
+      new Set(DP3.filter(([id]) => id.startsWith("phu_")).map(([id]) => sha(cu(id)))).size,
+    ).toBe(1);
+    expect(sha(cu("hoan_hon_dan"))).toBe(sha(cu("tai_tao_dan")));
+    expect(sha(cu("tu_linh_dan"))).toBe(sha(cu("nap_linh_dan")));
     expect(sha(cu("phu_hoa_dan"))).toBe(sha(cu("phu_hoa_cuonghuyet")));
     expect(sha(cu("phu_kim_phicham"))).toBe(sha(cu("phu_kim_toagia")));
   });
@@ -1073,7 +1101,9 @@ const TB2 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 202 && Number(ma.sl
 /** Kinh quyển đợt 4 (Luyện Hư -> Độ Kiếp; mã mới VP-224..236): cùng khung sách khâu chỉ, các ca kinh quyển chung tự áp qua `SACH`. */
 const KQ4 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 224 && Number(ma.slice(3)) <= 236);
 /** Kinh quyển đợt 5 (sách của chiêu thêm sau đợt 4: Luyện Khí hệ Phong / Băng, Trúc Cơ hệ Băng; mã mới VP-237..242): cùng khung, cùng bảng `KINH_QUYEN_2_TU_LAM`. */
-const KQ5 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 237);
+const KQ5 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 237 && Number(ma.slice(3)) <= 242);
+/** Đan dược + phù đợt 3 (món thêm sau lần duyệt 14/12; mã mới VP-243..257): giữ dáng + khối + viền; tám phù hệ có dải đầu + dấu riêng, hai đan bậc trên có đai kim, Lôi Âm Đan có tia sét. */
+const DP3 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 243);
 const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL, ...KEEP_TL, ...KEEP_NL2] as const;
 
 /** Món SÁNG MÀU bị nhạt trên ô túi thật (B soi ảnh thật ở #1868): vùng bên trong thân được tối đi một nấc (cùng luật với `MAT_TOI_TU_LAM` của `gen-assets.mjs`). */
@@ -1268,6 +1298,59 @@ describe("bộ Thiên Lang tự làm (VP-157 / 158 / 159)", () => {
     expect(maskOf(moi("bao_huyet_nguyet"))).not.toBe(maskOf(moi("kiem_nanh_nguyet")));
     expect(count(moi("bao_huyet_nguyet"), 0x2a0f0c)).toBeGreaterThan(30);
     expect(count(moi("kiem_nanh_nguyet"), 0x1a2230)).toBeGreaterThan(30);
+  });
+});
+
+describe("đan dược + phù đợt 3 tự làm (mã mới VP-243..257)", () => {
+  const PHU3 = DP3.filter(([id]) => id.startsWith("phu_")).map(([id]) => id);
+  it("đủ 15 món (7 đan dược + 8 phù), mã liền nhau VP-243..257, tên ở trang duyệt không trùng", () => {
+    expect(DP3.map(([, ma]) => ma)).toEqual(Array.from({ length: 15 }, (_, i) => `VP-${243 + i}`));
+    expect(PHU3.length).toBe(8);
+    const m = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
+      ma: Record<string, { doi_tuong?: string }>;
+    };
+    expect(new Set(DP3.map(([, ma]) => m.ma[ma]!.doi_tuong)).size).toBe(15);
+  });
+  it("tám phù hệ: bản nền chung MỘT hình, bản tự làm là tám hình khác nhau; DẤU giữa lá (cột 6..17, hàng 7..20) khác nhau từng lá", () => {
+    const dau = (id: string) => {
+      const p = moi(id);
+      let k = "";
+      for (let y = 7; y <= 20; y++)
+        for (let x = 6; x <= 17; x++) k += hexAt(p, x, y).toString(16) + ",";
+      return k;
+    };
+    expect(new Set(PHU3.map(dau)).size).toBe(8);
+    expect(new Set(PHU3.map((id) => sha(moi(id)))).size).toBe(8);
+  });
+  it("tám phù hệ: dải đầu phù (hàng 3) nhuộm theo HỆ: hai lá cùng hệ cùng màu dải, khác hệ khác màu; không còn dải đỏ lửa của hình nền", () => {
+    const dai = (id: string) => hexAt(moi(id), 12, 3);
+    expect(dai("phu_thuy_thanhuyen")).toBe(dai("phu_thuy_thanhlien"));
+    expect(dai("phu_bang_huyenbang")).toBe(dai("phu_bang_tuyetvuc"));
+    expect(dai("phu_am_uhon")).toBe(dai("phu_am_doansinh"));
+    expect(new Set(PHU3.map(dai)).size).toBe(5);
+    for (const id of PHU3) expect(dai(id), id).not.toBe(0xd9532a);
+  });
+  it("phù bậc cao (đợt 3) có vạch kim dưới dải đầu, phù đợt 2 thì không", () => {
+    for (const id of ["phu_thuy_thanhlien", "phu_bang_tuyetvuc", "phu_am_doansinh"])
+      expect(hexAt(moi(id), 12, 6), id).toBe(0xd9a82a);
+    for (const id of [
+      "phu_thuy_thanhuyen",
+      "phu_bang_huyenbang",
+      "phu_tho_nhambich",
+      "phu_phong_thanhphong",
+      "phu_am_uhon",
+    ])
+      expect(hexAt(moi(id), 12, 6), id).not.toBe(0xd9a82a);
+  });
+  it("đan hồi cùng màu không trùng hình: Tái Tạo / Nạp Linh có ĐAI KIM ngang thân, Hoàn Hồn / Tụ Linh thì không; Lôi Âm Đan có tia sét sáng", () => {
+    for (const id of ["tai_tao_dan", "nap_linh_dan"]) {
+      expect(hexAt(moi(id), 12, 12), id).toBe(0xffe27a);
+      expect(hexAt(moi(id), 12, 13), id).toBe(0xb8780a);
+    }
+    for (const id of ["hoan_hon_dan", "tu_linh_dan"])
+      expect(hexAt(moi(id), 12, 12), id).not.toBe(0xffe27a);
+    expect(count(moi("loi_am_dan"), 0xfffbe0)).toBeGreaterThanOrEqual(12);
+    expect(count(moi("bao_huyet_dan"), 0xfffbe0)).toBe(0);
   });
 });
 
