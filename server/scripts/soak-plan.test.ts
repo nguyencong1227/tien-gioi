@@ -2,7 +2,7 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   HAN_VAN_ID,
   ITEM_BY_ID,
@@ -494,18 +494,26 @@ describe("bossHunterSeedConfig & needsBfsPath: sửa phía bot săn trùm --boss
     );
   });
 
-  it("needsBfsPath bật BFS cho CẢ naHunter LẪN bossHunter khi bị vật cản chắn", () => {
-    expect(needsBfsPath(false, true, false)).toBe(true);
-    expect(needsBfsPath(true, false, false)).toBe(true);
-    expect(needsBfsPath(false, true, true)).toBe(false);
-    expect(needsBfsPath(false, false, false)).toBe(false);
+  it("needsBfsPath bật BFS cho CẢ naHunter LẪN bossHunter và không gọi isSegmentClear cho bot thường", () => {
+    const spyNormal = vi.fn(() => false);
+    expect(needsBfsPath(false, false, spyNormal)).toBe(false);
+    expect(spyNormal).not.toHaveBeenCalled();
+
+    const spyBossBlocked = vi.fn(() => false);
+    expect(needsBfsPath(false, true, spyBossBlocked)).toBe(true);
+    expect(spyBossBlocked).toHaveBeenCalledTimes(1);
+
+    expect(needsBfsPath(true, false, () => false)).toBe(true);
+    expect(needsBfsPath(false, true, () => true)).toBe(false);
   });
 
-  it("canh dòng nối soak.ts: gọi đúng các hàm thuần (travelStartPortal, bossHunterSeedConfig, needsBfsPath, missingTravelMaps) và không còn tier: 5 (#2307, #2308)", () => {
+  it("canh dòng nối soak.ts: gọi đúng các hàm thuần (travelStartPortal, bossHunterSeedConfig, needsBfsPath với Boolean(b.bossHunt), missingTravelMaps) và không còn tier: 5 (#2307, #2308)", () => {
     const soakSrc = readFileSync(path.join(process.cwd(), "server/scripts/soak.ts"), "utf8");
     expect(soakSrc).toContain("travelStartPortal(startMap, travelAssignments.get(i))");
     expect(soakSrc).toContain("bossHunterSeedConfig(rawPlan, startMap.def.id)");
-    expect(soakSrc).toContain("needsBfsPath(");
+    expect(soakSrc).toMatch(
+      /needsBfsPath\(\s*naHunter,\s*Boolean\(b\.bossHunt\),\s*\(\)\s*=>\s*segmentClear\(/,
+    );
     expect(soakSrc).toContain("pathToPortal(b.map, b.predX, b.predY, safe)");
     expect(soakSrc).toContain("missingTravelMaps(mapVisits, args.durationSec)");
     expect(soakSrc).not.toMatch(/baseTier:\s*isBossHunter\s*\?\s*5\b/);

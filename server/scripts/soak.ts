@@ -1538,9 +1538,7 @@ export async function main(): Promise<number> {
               let aimY = nearestMon.y;
               // Bot Nguyên Anh và bot săn trùm đứng cách mục tiêu xa: đường thẳng bị vách / cây chặn thì đi vòng theo BFS (#2308)
               if (
-                needsBfsPath(
-                  naHunter,
-                  Boolean(b.bossHunt),
+                needsBfsPath(naHunter, Boolean(b.bossHunt), () =>
                   segmentClear(b.map, b.predX, b.predY, aimX, aimY),
                 )
               ) {
