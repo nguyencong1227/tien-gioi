@@ -14,6 +14,7 @@
  * - Mỗi ca đo 5 lần, lấy trung vị (median p50).
  */
 
+import { Buffer } from "node:buffer";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -40,8 +41,15 @@ const MIMES = {
   ".png": "image/png",
   ".webp": "image/webp",
   ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
   ".webmanifest": "application/manifest+json",
 };
+
+/**
+ * Phản hồi JSON giả cho `GET /health` khớp máy chủ thật (`server/src/auth-http.ts`),
+ * tránh rơi về SPA-fallback trả nhầm `index.html` (~28 KB gzip) khi đo mạng 4G.
+ */
+export const HEALTH_JSON_BODY = JSON.stringify({ ok: true, authMode: "legacy" });
 
 export const COMPRESSIBLE_EXTS = new Set([
   ".html",
@@ -164,21 +172,44 @@ export function check4gBudget(summary, budgetLimits) {
   };
 }
 
-export async function run4gBenchmark(options = {}) {
-  const runsPerCase = options.runs || 5;
-  const compress = options.noCompress !== true;
+/**
+ * Dựng máy chủ tĩnh phục vụ thư mục `client/dist` dùng chung cho `measure-4g.mjs`
+ * và `measure-login-4g.mjs`:
+ * - `GET /health` trả JSON giống máy chủ thật thay vì rơi về `index.html`.
+ * - Chặn thoát khỏi `distDir` (`..`); đường dẫn không tồn tại hoặc là thư mục rơi về `index.html` (SPA).
+ * - Nén `gzip` cho tệp trong `COMPRESSIBLE_EXTS` và gắn `Service-Worker-Allowed: /` cho `/sw.js`.
+ *
+ * @param {string} distDir
+ * @param {{ compress?: boolean }} [options]
+ */
+export function createStaticDistServer(distDir, options = {}) {
+  const compress = options.compress !== false;
+  const rootDir = path.resolve(distDir);
 
-  // 1. Web server phục vụ client/dist
-  if (!fs.existsSync(DIST)) {
-    throw new Error(`Thư mục ${DIST} không tồn tại. Hãy chạy 'npm run build' trước.`);
-  }
+  return http.createServer((req, res) => {
+    const urlPath = (req.url || "/").split("?")[0];
 
-  const server = http.createServer((req, res) => {
-    const urlPath = req.url.split("?")[0];
-    let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
-    if (!fs.existsSync(filePath)) {
-      filePath = path.join(DIST, "index.html");
+    if (urlPath === "/health") {
+      const body = Buffer.from(HEALTH_JSON_BODY, "utf8");
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Access-Control-Allow-Origin": "*",
+        "Content-Length": body.length,
+      });
+      res.end(body);
+      return;
     }
+
+    const relPath = urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
+    let filePath = path.resolve(rootDir, relPath);
+    if (
+      (filePath !== rootDir && !filePath.startsWith(rootDir + path.sep)) ||
+      !fs.existsSync(filePath) ||
+      !fs.statSync(filePath).isFile()
+    ) {
+      filePath = path.join(rootDir, "index.html");
+    }
+
     const ext = path.extname(filePath).toLowerCase();
     const mime = MIMES[ext] || "application/octet-stream";
     const headers = {
@@ -190,7 +221,7 @@ export async function run4gBenchmark(options = {}) {
     }
     try {
       let data = fs.readFileSync(filePath);
-      const acceptEncoding = req.headers["accept-encoding"] || "";
+      const acceptEncoding = String(req.headers["accept-encoding"] || "");
       const shouldGzip = compress && COMPRESSIBLE_EXTS.has(ext) && acceptEncoding.includes("gzip");
 
       if (shouldGzip) {
@@ -207,6 +238,18 @@ export async function run4gBenchmark(options = {}) {
       res.end();
     }
   });
+}
+
+export async function run4gBenchmark(options = {}) {
+  const runsPerCase = options.runs || 5;
+  const compress = options.noCompress !== true;
+
+  // 1. Web server phục vụ client/dist
+  if (!fs.existsSync(DIST)) {
+    throw new Error(`Thư mục ${DIST} không tồn tại. Hãy chạy 'npm run build' trước.`);
+  }
+
+  const server = createStaticDistServer(DIST, { compress });
 
   const HTTP_PORT = await freePort();
   await new Promise((resolve) => server.listen(HTTP_PORT, "127.0.0.1", resolve));
