@@ -6881,6 +6881,13 @@ const KINH_QUYEN_2_TU_LAM = {
   kinh_xich_phong_an_toa: ["VP-234", "Xích Ấn Chú Thư"],
   kinh_hao_quang_chieu_the: ["VP-235", "Quang Chiếu Quyết"],
   kinh_loi_kiep_giang_the: ["VP-236", "Kiếp Lôi Chân Kinh"],
+  // đợt 5 (19/12; sách của chiêu thêm SAU đợt 4: Luyện Khí hệ Phong / Băng #2039, Trúc Cơ hệ Băng): cùng khung, mã nối tiếp
+  kinh_am_han_quyet: ["VP-237", "Âm Hàn Quyết"],
+  kinh_ngu_phong_quyet: ["VP-238", "Ngự Phong Quyết"],
+  kinh_phong_nguyet_quyet: ["VP-239", "Phong Nguyệt Quyết"],
+  kinh_bang_co_ngoc_cot: ["VP-240", "Băng Cơ Ngọc Cốt"],
+  kinh_han_phach_chu: ["VP-241", "Hàn Phách Chú"],
+  kinh_cau_hon_toa: ["VP-242", "Câu Hồn Tỏa"],
 };
 for (const [id, [ma, ten]] of Object.entries(KINH_QUYEN_2_TU_LAM))
   VAT_PHAM_TU_LAM[id] = {
@@ -13691,6 +13698,7 @@ if (xemThu >= 0) {
     ["nguyen-lieu-2-truoc-sau.png", 30],
     ["trang-bi-2-truoc-sau.png", 22],
     ["kinh-quyen-4-truoc-sau.png", 13],
+    ["kinh-quyen-5-truoc-sau.png", 6],
   ]) {
     const ids = Object.keys(VAT_PHAM_TU_LAM).slice(vpFrom, vpFrom + n);
     fs.writeFileSync(path.join(dir, name), vatPhamSheet(ids).toPNG());

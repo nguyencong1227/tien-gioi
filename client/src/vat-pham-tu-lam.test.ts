@@ -288,6 +288,12 @@ const CASES = [
   ["kinh_xich_phong_an_toa", "VP-234", 0x241a12],
   ["kinh_hao_quang_chieu_the", "VP-235", 0x241a12],
   ["kinh_loi_kiep_giang_the", "VP-236", 0x241a12],
+  ["kinh_am_han_quyet", "VP-237", 0x241a12],
+  ["kinh_ngu_phong_quyet", "VP-238", 0x241a12],
+  ["kinh_phong_nguyet_quyet", "VP-239", 0x241a12],
+  ["kinh_bang_co_ngoc_cot", "VP-240", 0x241a12],
+  ["kinh_han_phach_chu", "VP-241", 0x241a12],
+  ["kinh_cau_hon_toa", "VP-242", 0x241a12],
 ] as const;
 const FANG = 0xf6f0e2;
 
@@ -1065,7 +1071,9 @@ const KEEP_NL2 = MA_MOI.filter(
 const NL2 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) <= 201);
 const TB2 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 202 && Number(ma.slice(3)) <= 223);
 /** Kinh quyển đợt 4 (Luyện Hư -> Độ Kiếp; mã mới VP-224..236): cùng khung sách khâu chỉ, các ca kinh quyển chung tự áp qua `SACH`. */
-const KQ4 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 224);
+const KQ4 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 224 && Number(ma.slice(3)) <= 236);
+/** Kinh quyển đợt 5 (sách của chiêu thêm sau đợt 4: Luyện Khí hệ Phong / Băng, Trúc Cơ hệ Băng; mã mới VP-237..242): cùng khung, cùng bảng `KINH_QUYEN_2_TU_LAM`. */
+const KQ5 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 237);
 const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL, ...KEEP_TL, ...KEEP_NL2] as const;
 
 /** Món SÁNG MÀU bị nhạt trên ô túi thật (B soi ảnh thật ở #1868): vùng bên trong thân được tối đi một nấc (cùng luật với `MAT_TOI_TU_LAM` của `gen-assets.mjs`). */
@@ -1091,7 +1099,7 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
       x[1],
       x[2],
     ]);
-    expect(rows2.length).toBe(13);
+    expect(rows2.length).toBe(19);
     expect([...rows, ...rows2]).toEqual(SACH.map(([id, ma]) => [id, ma]));
   });
   it("đợt 4: đủ 13 quyển Luyện Hư -> Độ Kiếp, mã liền nhau VP-224..236, tên sách ở trang duyệt không trùng và đúng `bookName` của chiêu", () => {
@@ -1102,6 +1110,19 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
     };
     expect(new Set(KQ4.map(([, ma]) => mf.ma[ma]!.doi_tuong)).size).toBe(13);
     for (const [id, ma] of KQ4) {
+      const skill = LEARNABLE_SKILLS.find((s) => `kinh_${s.id}` === id);
+      expect(skill, id).toBeDefined();
+      expect(mf.ma[ma]!.doi_tuong, id).toBe(skill!.bookName);
+    }
+  });
+  it("đợt 5: đủ 6 quyển mới (Luyện Khí hệ Phong / Băng, Trúc Cơ hệ Băng), mã liền nhau VP-237..242, tên sách ở trang duyệt không trùng và đúng `bookName` của chiêu", () => {
+    expect(KQ5.map(([, ma]) => ma)).toEqual(Array.from({ length: 6 }, (_, i) => `VP-${237 + i}`));
+    expect(KQ5.every(([id, , ink]) => id.startsWith("kinh_") && ink === 0x241a12)).toBe(true);
+    const mf = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
+      ma: Record<string, { doi_tuong?: string }>;
+    };
+    expect(new Set(KQ5.map(([, ma]) => mf.ma[ma]!.doi_tuong)).size).toBe(6);
+    for (const [id, ma] of KQ5) {
       const skill = LEARNABLE_SKILLS.find((s) => `kinh_${s.id}` === id);
       expect(skill, id).toBeDefined();
       expect(mf.ma[ma]!.doi_tuong, id).toBe(skill!.bookName);
