@@ -7,10 +7,11 @@
 // Lớp riêng, cùng lưới khung với lớp thân; chỉ dùng ba sắc đầu của dải TRẮNG quy ước (không viền mực, không bán trong suốt) để client nhuộm theo hệ.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath, URL } from "node:url";
 import { composeFrame, LOOKS, rampOf } from "./compose.mjs";
 import { MARKER, RAMP } from "./layers.mjs";
 import { ANIMS, lerpPose, pose, SIZES, skeleton } from "./rig.mjs";
-import { Surface } from "./surface.mjs";
+import { decodePNG, Surface } from "./surface.mjs";
 
 /** Hướng VẼ (hướng `left` = gương của `right`). */
 const DRAWN_DIRS = ["down", "right", "up"];
@@ -258,4 +259,80 @@ export function writeFxShots(dir) {
     });
     write(path.join(dir, `FX-M6-vet-chem-neo-${S.id}.png`), sheet.scale(3).toPNG());
   }
+}
+
+/** Mã thẻ của vệt chém ở trang duyệt (A giao 19/12; đâm / bổ xuống sau này là FX-02 / FX-03) + ngày vẽ. */
+export const FX_MA = "FX-01";
+export const FX_NGAY = "2026-12-19";
+/** Nền của dải ở trang duyệt (màu cỏ như ảnh xem thử: vệt sáng đọc được trên trang nền sáng lẫn tối) và màu nhuộm mẫu của vệt. */
+const FX_NEN = 0x6f8f5a;
+const FX_NHUOM = 0x9fdcff;
+const repo = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
+
+/** Đòn chém ĐANG dùng trong game (chibi 32x40, ba khung chém phải, vệt vẽ liền trong thân) cắt từ atlas chính, trên cùng nền với bản tự làm. */
+function chemHienTai() {
+  const atlas = JSON.parse(fs.readFileSync(repo("client/public/assets/atlas.json"), "utf-8"));
+  const png = decodePNG(fs.readFileSync(repo("client/public/assets/atlas.png")));
+  const out = new Surface(3 * 32, 40).fill(FX_NEN);
+  for (let i = 0; i < 3; i++) {
+    const f = atlas.frames[`me-slash-right-${i}`].frame;
+    for (let y = 0; y < f.h; y++)
+      for (let x = 0; x < f.w; x++) {
+        const a = png.alpha(f.x + x, f.y + y);
+        if (a) out.set(i * 32 + x, y, png.rgb(f.x + x, f.y + y), a);
+      }
+  }
+  return out;
+}
+
+/** Dải của trang duyệt: năm khung chém PHẢI đã ghép có vệt (cỡ ô VỆT), nhuộm một màu mẫu. */
+export function fxStripOf(S) {
+  const w = S.W + 2 * fxLe(S);
+  const strip = new Surface(ANIMS.slash * w, S.H + 2 * fxLeY(S)).fill(FX_NEN);
+  for (let f = 0; f < ANIMS.slash; f++)
+    strip.blit(composeSlash(S, LOOKS.nam, "right", f, rampOf(FX_NHUOM)), f * w, 0);
+  return strip;
+}
+
+/** Thẻ `FX-01` ở trang duyệt (`docs/art/tu-lam`): T = nhân vật lớp 48x64, U = 40x52; giữ mọi mã khác của manifest. CHƯA vào game. */
+export function writeFxTuLam(dir) {
+  const file = path.join(dir, "manifest.json");
+  const manifest = fs.existsSync(file)
+    ? JSON.parse(fs.readFileSync(file, "utf-8"))
+    : { phien_ban: 1, ma: {} };
+  const phuong_an = [];
+  for (const [chu, S] of [
+    ["T", SIZES.L],
+    ["U", SIZES.S],
+  ]) {
+    const strip = fxStripOf(S);
+    write(path.join(dir, FX_MA, `${chu}.png`), strip.toPNG());
+    phuong_an.push({
+      chu,
+      ten: `vệt bám mũi kiếm, nhân vật lớp ${S.id}`,
+      anh: `${FX_MA}/${chu}.png`,
+      chu_thich: `năm khung chém phải, nhân vật lớp ${S.id} (cỡ chọn ở NV-05): vệt trăng khuyết ba sắc bám mũi kiếm ở khung 2-4, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); xuống / lên là cung ước lệ`,
+      co_goc: [strip.w / ANIMS.slash, strip.h],
+      so_khung: ANIMS.slash,
+      ngay: FX_NGAY,
+    });
+  }
+  write(path.join(dir, FX_MA, "hien-tai.png"), chemHienTai().toPNG());
+  manifest.ma[FX_MA] = {
+    doi_tuong: "Vệt chém (đòn đánh thường)",
+    nhom: "HU",
+    hien_tai: {
+      anh: `${FX_MA}/hien-tai.png`,
+      chu_thich:
+        "đang dùng: chibi 32x40, ba khung chém phải, vệt vẽ liền trong thân (không nhuộm theo hệ)",
+      co_goc: [32, 40],
+      so_khung: 3,
+    },
+    phuong_an,
+  };
+  // `co_goc` viết trên một dòng như Prettier (cùng cách với `gen-avatar.mjs --tu-lam`)
+  write(
+    file,
+    `${JSON.stringify(manifest, null, 2).replace(/\[\n\s+(\d+),\n\s+(\d+)\n\s+\]/g, "[$1, $2]")}\n`,
+  );
 }
