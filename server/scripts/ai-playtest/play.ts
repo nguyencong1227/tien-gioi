@@ -315,12 +315,15 @@ class PlayTab {
   /**
    * Chạm thật (CẢM ỨNG) qua CDP `Input.dispatchTouchEvent` — mô phỏng ngón chạm trên khung điện thoại.
    * Chrome tổng hợp pointer event (pointerType "touch") từ lần chạm, nên D-pad (`#dpad`, nghe pointerdown/move/up)
-   * nhận được như ngón thật. `id` (touchPointId) giữ nguyên qua start/move/end để pointer capture của D-pad khớp.
+   * nhận được như ngón thật. `id` giữ nguyên qua start/move để pointer capture của D-pad khớp; touchEnd truyền
+   * `touchPoints: []` (không còn điểm nào chạm). Trường CDP `Input.TouchPoint` là `id` / `force` (KHÔNG phải
+   * `touchPointId` / `pressure` — Chrome bỏ qua field lạ, rơi về id:0).
    */
   async dispatchTouch(type: "touchStart" | "touchMove" | "touchEnd", x: number, y: number, id = 0) {
     await this.send("Input.dispatchTouchEvent", {
       type,
-      touchPoints: [{ x, y, touchPointId: id, radiusX: 2, radiusY: 2, angle: 0, pressure: 1 }],
+      // touchEnd: touchPoints PHẢI là [] (danh sách điểm còn đang chạm = rỗng); start/move: các điểm đang chạm.
+      touchPoints: type === "touchEnd" ? [] : [{ x, y, id, radiusX: 2, radiusY: 2, force: 1 }],
       modifiers: 0,
     });
   }
@@ -919,11 +922,17 @@ async function holdDpad(
   return (await tab.ev(readJoystick())) as { x: number; y: number; active: boolean } | null;
 }
 
-/** Nhả ngón đang chạm cánh D-pad `side` (touchEnd ở đúng toạ độ đã chạm). */
-async function releaseDpad(tab: PlayTab, side: "phải" | "trên"): Promise<void> {
-  const pt = await dpadPoint(tab, side);
-  await tab.dispatchTouch("touchEnd", pt.x, pt.y);
-  await Promise.all([sleep(250), tab.waitFrames(2)]);
+/**
+ * Nhả ngón đang chạm: touchEnd (touchPoints `[]` nên toạ độ không cần), rồi CHỜ joystick thật sự về 0 bằng
+ * `waitFor` (không `sleep` cố định — tránh flake khi runner CI tải cao, AGENTS.md lô nối nightly).
+ */
+async function releaseDpad(tab: PlayTab): Promise<void> {
+  await tab.dispatchTouch("touchEnd", 0, 0);
+  await tab.waitFor(
+    `(() => { const j = window.__joystick; return j && !j.active && j.x === 0 && j.y === 0; })()`,
+    "joystick về 0 sau khi nhả chạm",
+    2000,
+  );
 }
 
 /** Bước cảm ứng: bật D-pad, chạm phải (đi phải) rồi nhả (về 0), chạm trên (đi lên) rồi nhả; mỗi lần kiểm joystick + nhân vật dịch, chụp D-pad tắt/sáng/tắt. Chỉ khung cảm ứng. */
@@ -955,7 +964,7 @@ const TOUCH_STEPS: StepDef[] = [
         );
       await tab.snap("2-dpad-phai");
       // 3. Nhả chạm: joystick về 0, không active
-      await releaseDpad(tab, "phải");
+      await releaseDpad(tab);
       const released = (await tab.ev(readJoystick())) as {
         x: number;
         y: number;
@@ -978,7 +987,7 @@ const TOUCH_STEPS: StepDef[] = [
         throw new Error(
           `chạm D-pad trên: joystick sáng nhưng nhân vật không dịch lên (predY ${before2.y} -> ${afterU.y})`,
         );
-      await releaseDpad(tab, "trên");
+      await releaseDpad(tab);
       return [];
     },
   },
