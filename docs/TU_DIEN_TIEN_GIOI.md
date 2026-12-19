@@ -208,6 +208,52 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 
 ---
 
+## Thuật ngữ tham khảo (nguồn Vạn Kiếp Tu Tiên)
+
+> **Tham khảo, KHÔNG enforce.** Phần này ghi cách gọi thuật ngữ của Vạn Kiếp Tu Tiên
+> (nguồn `site/assets/content-ClG6Ha-i.json`, khoá `/content/meta/thuat_ngu.yaml`, 94
+> thuật ngữ, bản Việt) tương ứng với Tiên Giới, giúp nhất quán khi viết nội dung (nhiệm
+> vụ / NPC / mô tả). **KHÔNG** thêm vào `shared/src/glossary.ts` — nên KHÔNG bị test
+> đồng bộ 2 chiều `glossary.test.ts` quét (câu đó chỉ kiểm các bảng 3 cột "Thuật ngữ
+> chuẩn" / "Địa danh" / "Tên chính"). Chữ hiển thị vẫn tuân "Quy ước đặt tên" phía dưới.
+> Mỗi thuật ngữ: cách gọi Tiên Giới · nghĩa · ví dụ câu · chú thích (khi cách gọi của
+> Vạn Kiếp khác, hoặc lưu ý dễ lẫn). Ghi nguồn ở `docs/NGUON_NOI_DUNG.md` mục 3. Issue #2029.
+>
+> **Đợt 1: Nền tảng tu luyện** (cảnh giới, thân thể, tâm thức). Các đợt sau: tông môn
+> và đệ tử, đan dược và phù lục, yêu tộc và thế cục… (tra từng thuật trong 94 cái còn lại).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| cảnh giới | Bậc tu luyện; càng cao càng mạnh, càng thọ. | "Đây mới là bước đầu của cảnh giới tu tiên." | Nguồn chỉ liệt tới Hóa Thần; Tiên Giới có đủ 10 bậc tới Độ Kiếp. |
+| tu vi | Công lực tích luỹ được; đầy thanh thì đột phá. | "Tu vi đầy, chỉ còn chờ đột phá." | |
+| thọ nguyên | Số năm được sống; hết thì chết (tọa hóa). | "Hết thọ nguyên, ngồi mà hoá." | Lên cảnh giới cao thì thọ tăng. |
+| bế quan | Đóng cửa ngồi tu một thời gian để tăng tu vi. | "Ở lại động phủ bế quan ba năm." | |
+| lịch luyện | Kinh nghiệm ngoài đời (trận mạc, đường xa); bế quan tiêu dần. | "Ra hành tẩu tích luỹ lịch luyện." | |
+| ngưng trệ | Tu vi bế quan không tiến (còn chừng ba phần mười); ra trận / đi xa thì hồi. | "Ngồi mãi một chỗ sẽ ngưng trệ." | |
+| phúc phận | Lợi lộc từ miếu, trà lâu, thỉnh giáo… có trần mỗi đại cảnh giới. | "Phúc phận mỗi cảnh giới có hạn." | |
+| đột phá | Vượt lên cảnh giới cao hơn khi tu vi đã đầy; có thể thất bại. | "Đột phá Trúc Cơ có thể thất bại." | |
+| bình cảnh | Chỗ tắc trước đại cảnh giới, nuốt bớt tỉ lệ đột phá. | "Bình cảnh Kết Đan khắt khe hơn Trúc Cơ." | |
+| linh khí | Khí trời đất mà người tu hút vào để tu luyện. | "Hút linh khí vào đan điền." | |
+| linh lực | Sức mạnh trong người tu sĩ, dùng để ra chiêu. | "Chiêu thức tiêu tốn linh lực." | |
+| đan điền | Chỗ dưới rốn, nơi linh lực tụ lại. | "Linh lực tụ ở đan điền." | |
+| kinh mạch | Đường dẫn linh lực trong người. | "Kinh mạch thông thì tu nhanh." | |
+| linh căn | Tư chất bẩm sinh để tu tiên; tốt thì tu nhanh. | "Linh căn tốt, một năm bằng người thường mười." | |
+| căn cốt | Thể chất, xương cốt trời cho; ảnh hưởng tốc độ tu luyện. | "Căn cốt cường kiện, chịu đựng tốt." | |
+| thể chất | Kiểu thân thể đặc biệt. | "Thể chất hiếm gặp." | Nguồn: quyết định hình lưới kinh mạch. |
+| đạo cơ | Nền móng xây lúc Trúc Cơ; tốt thì đường sau dễ đi. | "Đạo cơ vững, đường sau dễ đi." | |
+| tâm ma | Ma chướng sinh từ lòng, hiện ra lúc đột phá lớn. | "Đấu tâm ma khi đột phá." | |
+| ngộ đạo | Bỗng hiểu ra lẽ trời đất; cần để lên Hóa Thần. | "Ngộ đạo mới bước vào Hóa Thần." | |
+| cơ duyên | Dịp may hiếm có (gặp bảo vật, cao nhân, bí kíp). | "Gặp cao nhân chỉ điểm là cơ duyên." | |
+| nhân quả | Việc mình làm sẽ quay lại với mình, sớm hay muộn. | "Nhân quả tuần hoàn." | |
+| tọa hóa | Người tu chết khi hết thọ (ngồi mà mất). | "Lão sư thúc tọa hóa trong động." | |
+| nhập định | Ngồi yên, thu tâm vận công. | "Nhập định vận công." | |
+| cấm chế | Lớp phép bày quanh một chỗ (cửa động, hòm đồ, bí cảnh) để ngăn người lạ vào hoặc báo động. | "Cấm chế che miệng động." | |
+| thần thức | Giác quan tinh thần của tu sĩ, dò được người và vật quanh; cảnh giới cao nhìn thấu kẻ thấp. | "Thần thức trải rộng cả trấn." | |
+| khí huyết | Máu, sức sống; về 0 là thua trận. | "Khí huyết cạn dần." | |
+| Kim Đan | Bậc thứ ba; linh lực ngưng thành viên kim đan trong bụng. | "Linh lực ngưng thành kim đan." | Vạn Kiếp gọi "Kết Đan"; Tiên Giới dùng "Kim Đan". |
+
+---
+
 ## Quy ước đặt tên
 
 > Lấy mẫu từ dữ liệu hiện có (`shared/src/items.ts`, `skills-*.ts`, `game.ts` quái,
