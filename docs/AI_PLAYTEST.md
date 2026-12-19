@@ -66,7 +66,7 @@ npm run ai-playtest -w server -- --ambush                          # bật AMBUS
 |---|---|---|---|---|
 | `e2e:ai-playtest-chuong` | `travel,dialogs` (sáu bản đồ chương 5-10 + hộp Cánh cửa trời) | 15 | 137-166 s | 420 s |
 | `e2e:ai-playtest-khung` | `enter,move,panels,quests` (vào game, di chuyển, 6 bảng, nhiệm vụ nhập thế) | 25 | 137-171 s | 420 s |
-| `e2e:ai-playtest-ambush` | `ambush` (bước `ambush-wild`: gieo vùng hoang + buộc chặn đường, mục 52) | 1 | ~30 s (ước) | 360 s |
+| `e2e:ai-playtest-ambush` | `ambush` (bước `ambush-wild`: gieo vùng hoang + buộc chặn đường, mục 52) | 1 | ~10,5 s (script CI, trung vị 5 lượt) | 360 s |
 
 Nhóm của từng script ở MỘT nguồn `nightly-groups.ts`; `nightly-groups.test.ts` canh: mọi nhóm `scenario` của `STEPS` thuộc ĐÚNG MỘT script (thêm bước thuộc nhóm mới mà quên nối nightly, hay chạy hai lần => đỏ), `package.json` khớp bảng, mỗi script có chi phí shard + sàn hạn chờ.
 
@@ -141,7 +141,9 @@ rồi giữ W 2 s (đứng im / trôi ngay trong bản đồ mới). Ảnh chụ
 phiên thử (`needAmbushFor`): có cờ `--ambush` → luôn bật; KHÔNG có cờ nhưng MỌI bước được chọn đều `forceAmbush`
 (`--only ambush-wild` / `--scenario ambush`) → tự bật; lựa chọn TRỘN không cờ → KHÔNG bật, các bước `forceAmbush` bị
 BỎ kèm thông báo (đừng để cả phiên đỏ vì một bước cần `--ambush`, cũng đừng bật AMBUSH cho cả phiên khiến bước đi bộ
-dài chương 5-10 gặp chặn đường thật giữa chừng). Manifest ghi `server.ambush = needAmbush` (trạng thái thực).
+dài chương 5-10 gặp chặn đường thật giữa chừng). Manifest ghi `server.ambush = needAmbush` (trạng thái thực). Chi phí
+shard `e2e:ai-playtest-ambush` = **15 s** (thời gian script CI trung vị 10,5 s từ log shard `[1/1] ... XANH (Ns)`);
+wall-time job ~118 s là của toàn 7 shard song song, KHÔNG phải chi phí riêng script.
 
 **Cơ chế chụp ảnh bảng (mục 60.1 / Refs #1297):** Các bước bảng tách biệt hai giai đoạn:
 1. `action`: Nhấn phím thật qua CDP để mở bảng, đợi modal xuất hiện (`modalShown`) và đợi 2 khung hình để render ổn định.

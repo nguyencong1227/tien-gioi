@@ -1467,7 +1467,9 @@ async function main() {
     for (const step of steps) {
       // Lựa chọn trộn không bật AMBUSH: bỏ bước forceAmbush kèm thông báo (đừng để cả phiên đỏ vì một bước cần --ambush).
       if (step.forceAmbush && !needAmbush) {
-        console.log(`⊘ bỏ bước ${step.id}: cần --ambush (forceAmbush) nhưng lựa chọn trộn KHÔNG bật AMBUSH`);
+        console.log(
+          `⊘ bỏ bước ${step.id}: cần --ambush (forceAmbush) nhưng lựa chọn trộn KHÔNG bật AMBUSH`,
+        );
         continue;
       }
       const vps = pickViewports(step, vpFilter);

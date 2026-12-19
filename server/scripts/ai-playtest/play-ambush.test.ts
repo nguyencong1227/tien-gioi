@@ -43,7 +43,9 @@ describe("bước ambush-wild (chặn đường)", () => {
     expect(m, "bản đồ lac_ha phải dựng được từ tệp Tiled").toBeDefined();
     expect(m!.dangerAt(x, y), "dangerAt phải > 0 (vùng hoang, mới tung trúng)").toBeGreaterThan(0);
     expect(m!.inSafe(x, y), "không được ở khu an toàn (inSafe=false)").toBe(false);
-    expect(m!.circleBlocked(x, y, 14), "tâm + viền bán kính người KHÔNG được chặn đường").toBe(false);
+    expect(m!.circleBlocked(x, y, 14), "tâm + viền bán kính người KHÔNG được chặn đường").toBe(
+      false,
+    );
   });
 
   it("nhóm `ambush` thuộc script nightly e2e:ai-playtest-ambush ĐÃ truyền cờ --ambush (KHÔNG chạy forceAmbush khi server KHÔNG bật AMBUSH)", () => {
