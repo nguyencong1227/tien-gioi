@@ -1,6 +1,12 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MAPS, getMap, isDungeonMap } from "@tien-gioi/shared";
-import { LEAK_MAP_IDS, evaluateLeakResults, rebuildMapExpr } from "./leak-test.mjs";
+import {
+  LEAK_MAP_IDS,
+  LEAK_WARMUP_CYCLES,
+  evaluateLeakResults,
+  rebuildMapExpr,
+} from "./leak-test.mjs";
 
 describe("evaluateLeakResults (kiểm tra rò rỉ tài nguyên client)", () => {
   it("trả về ok = true khi tài nguyên ổn định và không vượt ngân sách", () => {
@@ -140,6 +146,21 @@ describe("leak-test đi qua nhiều bản đồ (#408 bước 4)", () => {
   it("MỌI bản đồ ngoài của shared đều có trong LEAK_MAP_IDS (thêm bản đồ ngoài mới mà quên thêm vào đây thì đỏ)", () => {
     const outdoor = MAPS.filter((d) => !isDungeonMap(d.id)).map((d) => d.id);
     expect([...LEAK_MAP_IDS].sort()).toEqual([...outdoor].sort());
+  });
+
+  it("khởi động thăm MỌI bản đồ của LEAK_MAP_IDS ít nhất một lần TRƯỚC mốc ban đầu (không thì texture decor-<id> tạo lười bị tính là rò rỉ, nightly 19/12 +3)", () => {
+    // chu kỳ `w` dựng bản đồ `w % số bản đồ` (xem `cycleExpr` ở leak-test.mjs): mô phỏng đúng phép chọn đó
+    const visited = new Set<string>();
+    for (let w = 0; w < LEAK_WARMUP_CYCLES; w++) visited.add(LEAK_MAP_IDS[w % LEAK_MAP_IDS.length]);
+    expect([...visited].sort()).toEqual([...LEAK_MAP_IDS].sort());
+    expect(LEAK_WARMUP_CYCLES).toBeGreaterThanOrEqual(12);
+  });
+
+  it("vòng khởi động và chu kỳ đo thật sự dùng LEAK_WARMUP_CYCLES (không còn số viết cứng)", () => {
+    const src = readFileSync(new URL("./leak-test.mjs", import.meta.url), "utf8");
+    expect(src).toMatch(/for \(let w = 0; w < LEAK_WARMUP_CYCLES; w\+\+\)/);
+    expect(src).toMatch(/cycleExpr\(LEAK_WARMUP_CYCLES \+ cycle\)/);
+    expect(src).not.toMatch(/WARMUP_CYCLES\s*=\s*\d/);
   });
 
   it("rebuildMapExpr đổi scene.map qua window.__getMap rồi dựng lại hình ảnh, và ném lỗi khi không tra được bản đồ", () => {
