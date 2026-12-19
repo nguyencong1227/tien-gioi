@@ -310,6 +310,9 @@ const CASES = [
   ["phu_bang_tuyetvuc", "VP-256", 0x20303c],
   ["phu_am_doansinh", "VP-257", 0x1c1230],
 ] as const;
+/** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236: các mã này ĐÃ vào game. Mã từ VP-237 CHỜ người dùng tick: chỉ ở trang duyệt (`VAT_PHAM_CHO_TICK` trong gen-assets.mjs). */
+const DA_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) <= 236);
+const CHO_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) >= 237);
 const FANG = 0xf6f0e2;
 
 let img: Record<string, Img>;
@@ -458,7 +461,7 @@ describe("icon vật phẩm tự làm: khung chung", () => {
     expect(sha(cu("phu_kim_phicham"))).toBe(sha(cu("phu_kim_toagia")));
   });
 
-  it.each(CASES)(
+  it.each(DA_TICK)(
     "%s: ĐÃ thay hình thật (người dùng duyệt, QUYET_DINH_M3 mục 81): khung `item-<id>` trong atlas.png và tệp `items/<id>.png` là bản TỰ LÀM",
     (id) => {
       const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
@@ -478,8 +481,40 @@ describe("icon vật phẩm tự làm: khung chung", () => {
         sha(moi(id)),
       );
       const build = /function buildAtlas\(\) \{[\s\S]*?\n\}\n/.exec(SCRIPT_TEXT);
-      expect(build![0]).toMatch(/const icon = drawItemIconTuLam\(id\)/);
+      expect(build![0]).toMatch(
+        /const icon = VAT_PHAM_CHO_TICK\.has\(id\) \? drawItemIcon\(id\) : drawItemIconTuLam\(id\)/,
+      );
       expect(build![0]).not.toMatch(/const icon = drawItemIcon\(id\)/);
+    },
+  );
+  it("mã CHƯA tick (VP-237 trở đi): bảng `VAT_PHAM_CHO_TICK` của gen-assets.mjs khớp đúng các dòng `CASES` chưa tick", () => {
+    const m = /const VAT_PHAM_CHO_TICK = new Set\(\[([\s\S]*?)\]\);/.exec(SCRIPT_TEXT);
+    expect(m, "không thấy VAT_PHAM_CHO_TICK").not.toBeNull();
+    expect([...m![1]!.matchAll(/"([a-z_]+)"/g)].map((x) => x[1])).toEqual(
+      CHO_TICK.map(([id]) => id),
+    );
+    expect(CHO_TICK.length).toBe(21);
+  });
+  it.each(CHO_TICK)(
+    "%s: CHƯA tick nên CHƯA vào game: khung `item-<id>` trong atlas.png và tệp `items/<id>.png` vẫn là hình NỀN; bản tự làm chỉ ở trang duyệt (`<mã>/T.png`) và khác hình nền",
+    (id, ma) => {
+      const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
+        frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+      };
+      const sheet = decode(fs.readFileSync(path.join(ASSETS, "atlas.png")));
+      const f = atlas.frames[`item-${id}`]!.frame;
+      const data = new Uint8Array(f.w * f.h * 4);
+      for (let y = 0; y < f.h; y++) {
+        const src = ((f.y + y) * sheet.w + f.x) * 4;
+        data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
+      }
+      const cut = { w: f.w, h: f.h, data };
+      expect(sha(cut)).toBe(sha(cu(id)));
+      expect(sha(decode(fs.readFileSync(path.join(ASSETS, "items", `${id}.png`))))).toBe(
+        sha(cu(id)),
+      );
+      expect(sha(moi(id))).not.toBe(sha(cu(id)));
+      expect(sha(decode(fs.readFileSync(path.join(REPO_TU_LAM, ma, "T.png"))))).toBe(sha(moi(id)));
     },
   );
 });

@@ -6926,6 +6926,34 @@ for (const [id, [ma, , ten]] of Object.entries(DAN_PHU_3_TU_LAM))
       "24x24: GIỮ dáng riêng của hình đang dùng, thêm khối (mép trên-trái sáng, mép dưới-phải tối) + viền tối 1 px; bỏ quầng bán trong suốt sau hình",
   };
 
+/**
+ * Mã CHƯA được người dùng tick ở trang duyệt (`DUYET_DO_HOA.json`; lần duyệt 14/12 chỉ gồm VP-001..236): bản tự làm CHỈ vào trang duyệt (`docs/art/tu-lam/<mã>/T.png`),
+ * `buildAtlas` vẫn dùng hình nền `drawItemIcon` cho các id này (`docs/THIET_KE_DO_HOA_TU_LAM.md` mục 2). Người dùng tick xong thì XOÁ id khỏi đây ở MỘT PR riêng (atlas + `items/` đổi theo).
+ */
+const VAT_PHAM_CHO_TICK = new Set([
+  "kinh_am_han_quyet",
+  "kinh_ngu_phong_quyet",
+  "kinh_phong_nguyet_quyet",
+  "kinh_bang_co_ngoc_cot",
+  "kinh_han_phach_chu",
+  "kinh_cau_hon_toa",
+  "hoan_hon_dan",
+  "tai_tao_dan",
+  "tu_linh_dan",
+  "nap_linh_dan",
+  "trang_dam_dan",
+  "bao_huyet_dan",
+  "loi_am_dan",
+  "phu_thuy_thanhuyen",
+  "phu_bang_huyenbang",
+  "phu_tho_nhambich",
+  "phu_phong_thanhphong",
+  "phu_am_uhon",
+  "phu_thuy_thanhlien",
+  "phu_bang_tuyetvuc",
+  "phu_am_doansinh",
+]);
+
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
 function sachTuLam(id) {
   const s = khoiTuHinhDangDung(id);
@@ -13129,21 +13157,22 @@ function buildAtlas() {
     "phu_hoa_tammoi",
     "phu_moc_kimlan",
     "phu_tho_tocphong",
-    // Phù đợt 2 (#2027): năm hệ còn thiếu (thủy / băng / thổ / phong / âm) bậc LK -> TC; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-255..257, dấu riêng theo hệ)
+    // Phù đợt 2 (#2027): năm hệ còn thiếu (thủy / băng / thổ / phong / âm) bậc LK -> TC; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-250..254), CHỜ tick (`VAT_PHAM_CHO_TICK`)
     "phu_thuy_thanhuyen",
     "phu_bang_huyenbang",
     "phu_tho_nhambich",
     "phu_phong_thanhphong",
     "phu_am_uhon",
-    // Phù đợt 3 (#2027): ba hệ thủy / băng / âm bậc Kim Đan -> Nguyên Anh; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-255..257, dấu riêng theo hệ)
+    // Phù đợt 3 (#2027): ba hệ thủy / băng / âm bậc Kim Đan -> Nguyên Anh; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-255..257), CHỜ tick (`VAT_PHAM_CHO_TICK`)
     "phu_thuy_thanhlien",
     "phu_bang_tuyetvuc",
     "phu_am_doansinh",
   ];
   // Người dùng đã DUYỆT toàn bộ icon tự làm (QUYET_DINH_M3 mục 81, 14/12/2026; `DUYET_DO_HOA.json` VP-001..236 = T): atlas + `items/` dùng bản tự làm.
   // `drawItemIconTuLam` trả bản cũ cho id chưa có trong `VAT_PHAM_TU_LAM`, nên icon mới thêm sau này vẫn hiện (bằng nét cũ) tới khi có bản tự làm.
+  // Id có bản tự làm nhưng người dùng CHƯA tick (`VAT_PHAM_CHO_TICK`) cũng giữ nét cũ trong game.
   for (const id of itemIds) {
-    const icon = drawItemIconTuLam(id);
+    const icon = VAT_PHAM_CHO_TICK.has(id) ? drawItemIcon(id) : drawItemIconTuLam(id);
     push(`item-${id}`, icon);
     fs.writeFileSync(path.join(ITEMS_DIR, `${id}.png`), icon.toPNG());
   }
