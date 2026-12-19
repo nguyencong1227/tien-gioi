@@ -296,25 +296,36 @@ export const KHAC_THAM = {
       if (R() < 0.6) pt(c, P.mau, ox + 1, y - 1, 1);
     }
   },
-  /** Dấu chân cáo: ba dấu so le, mỗi dấu một đệm + bốn ngón. */
+  /** Dấu chân cáo: ba dấu so le đi chéo, mỗi dấu một đệm + bốn ngón TÁCH khỏi đệm; biến thể 0 in nông (nhạt, dấu xa mờ hẳn), 1 in sâu (sẫm, gờ đất sáng ở mép dưới). */
   dau_chan_cao_tren_dat(c, R, P) {
-    const dat = c.use(0x4a3c30);
-    for (const [x, y, t] of [
-      [4, 12, 1],
-      [9, 8, 1],
-      [5, 4, 2],
-    ]) {
-      const tone = t === 2 ? 0 : 2;
-      pt(c, dat, x, y, tone);
-      pt(c, dat, x + 1, y, tone);
-      pt(c, dat, x, y + 1, tone);
-      pt(c, dat, x + 1, y + 1, tone);
-      pt(c, dat, x - 1, y - 1, tone);
-      pt(c, dat, x, y - 2, tone);
-      pt(c, dat, x + 1, y - 2, tone);
-      pt(c, dat, x + 2, y - 1, tone);
+    const sau = P.bien === 1;
+    const dat = c.use(sau ? 0x3a2e26 : 0x6a5a48);
+    const go = c.use(0xa08c6c);
+    const lat = R() < 0.5 ? 0 : 1;
+    const dau = [
+      [3 + lat, 13, 0],
+      [9 - lat, 9, 0],
+      [4 + lat, 4, 1],
+    ];
+    for (const [x, y, xa] of dau) {
+      const t = sau ? (xa ? 1 : 2) : xa ? 0 : 1;
+      // đệm 2 x 2
+      pt(c, dat, x, y, t);
+      pt(c, dat, x + 1, y, t);
+      pt(c, dat, x, y + 1, t);
+      pt(c, dat, x + 1, y + 1, t);
+      // bốn ngón: hai ngoài thấp, hai giữa cao, cách đệm một hàng đất
+      if (!(xa && !sau)) {
+        pt(c, dat, x - 1, y - 2, t);
+        pt(c, dat, x + 2, y - 2, t);
+      }
+      pt(c, dat, x, y - 3, t);
+      pt(c, dat, x + 1, y - 3, t);
+      if (sau && !xa) {
+        pt(c, go, x + 1, y + 2, 0);
+        pt(c, go, x + 2, y + 1, 0);
+      }
     }
-    void P;
   },
   /** Mảnh kiếm vụn: lưỡi gãy, mũi giáo, vảy giáp; mép loé sáng. */
   manh_kiem_vun(c, R, P) {
@@ -343,23 +354,38 @@ export const KHAC_THAM = {
         pt(c, P.mau, x + i * 1.4, y - h, 0);
       }
   },
-  /** Mảnh xích đứt: một đoạn bốn mắt xích + mắt lẻ. */
+  /** Mảnh xích đứt: hai mắt nằm (vòng rỗng) nối bằng mắt dựng (thanh ngắn), mắt cuối HỞ một bên; một mắt lẻ + mẩu gãy rơi bên dưới. */
   manh_xich_dut(c, R, P) {
-    const mat = (x, y, ngang) => {
-      const [w, h] = ngang ? [4, 3] : [3, 4];
-      for (let j = 0; j < h; j++)
-        for (let i = 0; i < w; i++) {
-          const vien = i === 0 || j === 0 || i === w - 1 || j === h - 1;
-          const goc = (i === 0 || i === w - 1) && (j === 0 || j === h - 1);
-          if (vien && !goc) pt(c, P.mau, x + i, y + j, i === 0 || j === 0 ? 0 : 2);
-        }
+    const lat = R() < 0.5;
+    const X = (x) => (lat ? 15 - x : x);
+    const p = (x, y, t) => pt(c, P.mau, X(x), y, t);
+    // mắt nằm 5 x 3, lòng rỗng 3 x 1 (thấy nền)
+    const vong = (x, y, ho = false) => {
+      for (let i = 1; i <= 3; i++) {
+        p(x + i, y, 0);
+        if (!(ho && i === 3)) p(x + i, y + 2, 2);
+      }
+      p(x, y + 1, 1);
+      if (!ho) p(x + 4, y + 1, 2);
     };
-    mat(2, 10, true);
-    mat(5, 8, false);
-    mat(7, 7, true);
-    mat(10, 5, false);
-    mat(11, 11, true);
-    void R;
+    // mắt dựng: thanh 4 px luồn qua lòng hai mắt nằm, lệch xuống một hàng
+    const thanh = (x, y) => {
+      p(x, y, 1);
+      p(x + 1, y, 1);
+      p(x + 2, y + 1, 2);
+      p(x + 3, y + 1, 2);
+    };
+    vong(1, 3);
+    thanh(4, 4);
+    vong(6, 4);
+    thanh(9, 5);
+    vong(11, 5, true);
+    // mắt lẻ + mẩu gãy hình chữ C
+    vong(3, 11);
+    p(10, 11, 0);
+    p(11, 11, 0);
+    p(9, 12, 1);
+    p(10, 13, 2);
   },
   /** Băng mỏng nứt: mảng thưa nhìn xuyên xuống nền + vết nứt toả hình mạng nhện. */
   vet_bang_mong_nut(c, R, P) {
@@ -427,7 +453,9 @@ export function veTham({ loai, id, mau, la = 0x628048, seed }) {
   const fn = (loai === "khac" && id ? KHAC_THAM[id.split(".").pop()] : undefined) ?? LOAI[loai];
   if (!fn) throw new Error(`veTham: chưa có loại '${loai}'`);
   const c = new Canvas(N, N);
-  const P = { mau: c.use(mau), la: c.use(la), nga: c.use(0xe8dcc0), trang: c.use(0xffffff) };
+  // `bien` = số thứ tự biến thể (đuôi `#i` của seed): loại mà biến thể khác nhau về NÉT chứ không về màu (in nông / in sâu) đọc ở đây
+  const bien = Number(String(seed).split("#")[1] ?? 0) || 0;
+  const P = { mau: c.use(mau), la: c.use(la), nga: c.use(0xe8dcc0), trang: c.use(0xffffff), bien };
   fn(c, rng(seed), P);
   return c.finish();
 }

@@ -2811,7 +2811,7 @@ Dòng `[FLEE]` (cả 3 nhiệm vụ cộng): AFTER **193** (150 Rút lui + **43 
 
 **Mục tiêu (PR2 của #2041, công cụ PR1 #2197 đã merge):** chạy cờ `--phu` (PR1) trên mọi bản đồ, lấy bảng **XONG / KẸT** cho từng việc phụ, để Dev A phân công Dev E sửa việc kẹt. Giá trị chính là danh sách việc kẹt có nguyên nhân; không chỉ "thất bại" chung chung.
 
-**Cách chạy:** `npm run quest-walk -w server -- --phu=<mapId|all> --timeout=90` (sàn săn mỗi bước = `max(90, kills×25)` s). Chạy nền 4 bản đồ thấp/trung theo thứ tự cảnh giới tăng (`tmp/run-mid-sweep.sh`), mỗi map một tiến trình server tự tắt. Tổng 26 việc phụ của 4 bản đồ chạy hết; 17 việc phụ của 6 bản đồ cao (Hóa Thần → Độ Kiếp) KHÔNG chạy (xem §48.12.4).
+**Cách chạy:** `npm run quest-walk -w server -- --phu=<mapId|all> --timeout=90` (sàn săn mỗi bước = `max(90, kills×25)` s). Chạy nền 4 bản đồ thấp/trung theo thứ tự cảnh giới tăng (`tmp/run-mid-sweep.sh`), mỗi map một tiến trình server tự tắt. Tổng 26 việc phụ của 4 bản đồ thấp/trung chạy hết; 17 việc phụ của 6 bản đồ cao (Hóa Thần → Độ Kiếp) ĐÃ chạy đêm 18/12 (§48.12.4).
 
 #### 48.12.1. Tính khả thi tĩnh: 43/43 việc phụ đều khả thi (KHÔNG có lỗi dữ liệu)
 
@@ -2858,16 +2858,42 @@ Dòng `[FLEE]` (cả 3 nhiệm vụ cộng): AFTER **193** (150 Rút lui + **43 
 
 - `mang_hoan`: đạt nhưng cần `/give` (vật phẩm chỉ rơi từ trùm hoặc quái hiếm, tỉ lệ rơi tự nhiên gần như không tới trong giờ). Ghi lại để Dev A xem cân bằng tỉ lệ rơi, KHÔNG phải việc kẹt cứng.
 
-#### 48.12.4. Sáu bản đồ cao (Hóa Thần → Độ Kiếp, 17 việc) KHÔNG chạy
+#### 48.12.4. Sáu bản đồ cao (Hóa Thần → Độ Kiếp, 17 việc) — ĐÃ CHẠY (Dev H, đêm 18/12/2026)
 
-`lang_hoang` (3), `uy_van` (2), `trieu_khu` (3), `u_hon_dien` (3), `kiem_trach` (3), `thien_mon_ha` (3) = 17 việc — **đều khả thi tĩnh** (§48.12.1) nhưng KHÔNG chạy hết vì ngân sách thời gian (dự kiến ~2,5 h/bản đồ ở quỹ đạo bot cảnh giới cao; tổng ~15 h). `han_van` (Nguyên Anh) đạt 6/6 cho thấy bot CÓ thể hoàn thành cảnh giới cao, nên 17 việc này NHIỀU KHẢ NĂNG đạt nhưng CHẬM, KHÔNG phải "bot quá yếu". **Hỏi Dev A:** có chạy đủ 6 bản đồ cao trong một buổi (ngân sách thời gian) hay để dành khi cần — giá trị thêm chỉ là xác nhận runtime, không phải tìm việc kẹt dữ liệu (đã khẳng định không có).
+Chạy nền 6 bản đồ cao tuần tự (`tmp/launch-high-sweep.sh`, setsid, mỗi map `npm run quest-walk -- --phu=<map> --timeout=90`, server tạm tự tắt), tổng ~1h15p (22:24 → 23:39). Kết quả **11/17 ĐẠT (65%)**, 6 việc fail — **KHÔNG phải "bot quá yếu cảnh giới cao"**: bot đạt Hóa Thần 2/2, tới được Hợp Thể / Đại Thừa / Độ Kiếp, chiến đấu hết sức (bấm hàng trăm đan hồi). Fail chia hai nhóm rõ.
+
+| STT | Bản đồ | Cảnh giới | Việc | Kết quả | Thời gian | Lý do fail |
+|---|---|---|---|---|---|---|
+| 1 | `lang_hoang` | Hóa Thần | `lh_hang_lau` | ✓ ĐẠT | 124,1 s | |
+| 2 | `lang_hoang` | Hóa Thần | `lh_phi_qua_ai` | ✗ ĐỎ | 61,1 s | **bầy bot_died** |
+| 3 | `lang_hoang` | Hóa Thần | `lh_linh_ai_sach_nhieu` | ✓ ĐẠT | 145,3 s | |
+| 4 | `uy_van` | Hóa Thần | `uv_dan_huyet_te` | ✓ ĐẠT | 201,5 s | |
+| 5 | `uy_van` | Hóa Thần | `uv_chuong_thu_hon` | ✓ ĐẠT | 324,7 s | |
+| 6 | `trieu_khu` | Luyện Hư | `tk_giao_thuc_day` | ✓ ĐẠT | 344 s | |
+| 7 | `trieu_khu` | Luyện Hư | `tk_duong_da` | ✓ ĐẠT | 299,3 s | |
+| 8 | `trieu_khu` | Luyện Hư | `tk_den_cuoi_ben` | ✗ ĐỎ | 500,2 s | **timeout kill-count** |
+| 9 | `u_hon_dien` | Hợp Thể | `hc_lai_buon_can_nuoc` | ✓ ĐẠT | 156,2 s | |
+| 10 | `u_hon_dien` | Hợp Thể | `hc_gieng_co` | ✗ ĐỎ | 364,7 s | **bầy bot_died** |
+| 11 | `u_hon_dien` | Hợp Thể | `hc_mo_than_giu_nuoc` | ✗ ĐỎ | 503,8 s | **timeout kill-count** |
+| 12 | `kiem_trach` | Đại Thừa | `kt_linh_tuan_khong_nghi` | ✗ ĐỎ | 493,5 s | **bầy bot_died** |
+| 13 | `kiem_trach` | Đại Thừa | `kt_kiem_lanh_giua_dam` | ✓ ĐẠT | 143 s | |
+| 14 | `kiem_trach` | Đại Thừa | `kt_quan_dem_thieu` | ✓ ĐẠT | 156,9 s | |
+| 15 | `thien_mon_ha` | Độ Kiếp | `tmh_dem_nam_tren_dai` | ✗ ĐỎ | 447,3 s | **bầy bot_died** |
+| 16 | `thien_mon_ha` | Độ Kiếp | `tmh_khach_ao_xam` | ✓ ĐẠT | 274 s | |
+| 17 | `thien_mon_ha` | Độ Kiếp | `tmh_ngon_den_hao_quang` | ✓ ĐẠT | 268,6 s | |
+| | **Cộng** | | **17** | **11** | **6** | |
+
+**Nhóm A — bầy bot_died (4 việc):** `lh_phi_qua_ai` (lang_hoang), `hc_gieng_co` (u_hon_dien, Săn 20 `cuu_tiet_hat`, gục HP 9006→4985/21326 trong 9,8 s, vây 3 sa_hat + 2 thien_doc_hat), `kt_linh_tuan_khong_nghi` (kiem_trach, Săn 40 `am_binh`, gục HP 13652→1761/33374 trong 9,5 s, vây co_chien_khoi_binh/tuong), `tmh_dem_nam_tren_dai` (thien_mon_ha, Thu thập 4 `manh_xich_phong_an`, gục HP 10823→2297/58421 trong 9,7 s, vây 3 tan_anh). Bot bấm đan hồi huyết **172–242 lần** — cơ chế FLEE / hồi phục (#2032) chạy đúng — nhưng bầy áp sát nhanh hơn tốc độ hồi → gục trong ~9,5–9,8 s. **Càng cảnh giới cao càng nhiều việc rơi nhóm này** (mỗi bản đồ Hợp Thể / Đại Thừa / Độ Kiếp đều 1 việc). Bầy quái cảnh giới cao dày + mạnh. **Ứng viên cho Dev A / Dev E:** bot kite (vừa lùi vừa đánh) mạnh hơn, HOẶC giảm mật độ spawn gần khu nhiệm vụ, HOẶC chấp nhận là nội dung PvE khó (KHÔNG phải lỗi dữ liệu).
+
+**Nhóm B — timeout kill-count cao × target dày máu (2 việc, dữ liệu NV):** `tk_den_cuoi_ben` (trieu_khu, giết 20 × `han_giao_ho_ve` HP ~57.5k — target quá dày máu, bot chém ~1k/hit + hết MP 36/2135) và `hc_mo_than_giu_nuoc` (u_hon_dien, giết 20 × `huyet_vi_hat`). **=> vấn đề CÂN BẰNG DỮ LIỆU NHIỆM VỤ (phạm vi Dev E):** số lần giết (20) × máu target quá cao → KHÔNG thể hoàn thành trong giờ. KHÔNG phải bot yếu, KHÔNG phải bầy.
+
+**Kết luận §48.12.4:** bot quest-walk **chứng minh đạt cảnh giới cao** (Hóa Thần → Độ Kiếp), bác bỏ "quá yếu". 6 việc fail là (A) bầy quái cảnh giới cao giết bot dù cơ chế hồi chạy đúng — vấn đề khó / runtime (A/E), và (B) dữ liệu nhiệm vụ kill-count × target dày máu — vấn đề cân bằng (E). KHÔNG có lỗi dữ liệu việc phụ ở cảnh giới cao (đã khẳng định tĩnh §48.12.1). **Gửi Dev A:** nhóm A hỏi xử lý runtime (kite / spawn) hay ghi lại là nội dung khó; nhóm B chuyển Dev E xem cân bằng kill-count.
 
 #### 48.12.5. Kết luận
 
 - **Static: 43/43 khả thi** — KHÔNG lỗi dữ liệu việc phụ.
 - **Runtime 26 việc thấp/trung: 20 XONG, 6 KẸT** — kẹt vì (A) quái rải theo dangerAt ngoài tầm tuần tra (`am_suong`, nhóm chính), (B) bầy lai giết bot khi đứng nhặt đồ, (C) tỉ lệ rơi trùm (`mang_hoan`, mềm).
-- **Bác bỏ "bot quá yếu ở cảnh giới cao":** `han_van` Nguyên Anh 6/6.
-- **17 việc cao chưa chạy** (thời gian); hỏi A có cần chạy đủ không.
+- **Bác bỏ "bot quá yếu ở cảnh giới cao":** `han_van` Nguyên Anh 6/6; đêm 18/12 chạy đủ 6 bản đồ cao **11/17 ĐẠT** (Hóa Thần → Độ Kiếp), fail là bầy quái cảnh giới cao (Nhóm A, 4 việc, runtime/khó) + dữ liệu kill-count × target dày máu (Nhóm B, 2 việc, cân bằng E) — KHÔNG phải bot yếu, KHÔNG phải lỗi dữ liệu (§48.12.4).
 - Công cụ exit ≠ 0 khi còn việc kẹt (đã có từ PR1): `am_suong` / `lac_ha` rc=1, `hac_phong` / `han_van` rc=0.
 
 ### 48.13. Tie-break chọn chiêu theo sát thương / linh lực (#2032 việc 2)

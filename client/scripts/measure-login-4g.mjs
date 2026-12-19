@@ -8,18 +8,16 @@
  *
  *   node client/scripts/measure-login-4g.mjs [--dist <thư mục dist>] [--runs=5]
  */
-import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import process from "node:process";
-import zlib from "node:zlib";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
 import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-import { COMPRESSIBLE_EXTS, NETWORK_PROFILES, median } from "./measure-4g.mjs";
+import { createStaticDistServer, NETWORK_PROFILES, median } from "./measure-4g.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -30,38 +28,9 @@ const argOf = (name, dflt) => {
 const DIST = path.resolve(argOf("--dist", path.join(here, "../dist")));
 const runsArg = process.argv.find((a) => a.startsWith("--runs="));
 const RUNS = runsArg ? Number(runsArg.split("=")[1]) : 5;
-const MIMES = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "application/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json",
-  ".png": "image/png",
-  ".webp": "image/webp",
-  ".svg": "image/svg+xml",
-  ".webmanifest": "application/manifest+json",
-};
 
 if (!fs.existsSync(DIST)) throw new Error(`Không có ${DIST}: chạy 'npm run build' trước.`);
-const server = http.createServer((req, res) => {
-  const urlPath = (req.url ?? "/").split("?")[0];
-  let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
-  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile())
-    filePath = path.join(DIST, "index.html");
-  const ext = path.extname(filePath).toLowerCase();
-  const headers = {
-    "Content-Type": MIMES[ext] || "application/octet-stream",
-    "Access-Control-Allow-Origin": "*",
-  };
-  let data = fs.readFileSync(filePath);
-  if (COMPRESSIBLE_EXTS.has(ext) && String(req.headers["accept-encoding"] ?? "").includes("gzip")) {
-    data = zlib.gzipSync(data);
-    headers["Content-Encoding"] = "gzip";
-    headers["Vary"] = "Accept-Encoding";
-  }
-  headers["Content-Length"] = data.length;
-  res.writeHead(200, headers);
-  res.end(data);
-});
+const server = createStaticDistServer(DIST);
 const HTTP_PORT = await freePort();
 await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
 const CDP_PORT = await freePort();

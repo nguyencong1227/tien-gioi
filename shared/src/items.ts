@@ -1716,6 +1716,31 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "dai_hoi_huyet_dan", chance: 0.12, min: 1, max: 2 },
     { itemId: "dai_hoi_linh_dan", chance: 0.1, min: 1, max: 2 },
   ],
+  // Xà tộc ở Ma Xà Hoang (#2104 lát Xà-A): CHƯA sinh ngoài hoang. Nguyên liệu riêng của tộc (Thuế Hương Hỏa, Đâm Xà, Châu Linh Xà...) thêm ở lát sau cùng icon; tạm chỉ rơi đan hồi phục sẵn có (Kim Đan).
+  thanh_lan_mang: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.04, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.03, min: 1, max: 1 },
+  ],
+  xa_tram: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.05, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.04, min: 1, max: 1 },
+  ],
+  thanh_lan_xa: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.04, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.03, min: 1, max: 1 },
+  ],
+  bich_lan_xa: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+  ],
+  xa_ma_mang: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  kim_lan_mang: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.12, min: 1, max: 2 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.1, min: 1, max: 2 },
+  ],
   // Hai trùm Hồ tộc (lát Hồ-A2): tạm đan Kim Đan chắc chắn; nguyên liệu riêng (Vân Tương Hồ Điệp...) + icon là lát Hồ-A3
   ngoc_dien_ho_co: [
     { itemId: "dai_hoi_huyet_dan", chance: 1, min: 1, max: 2 },

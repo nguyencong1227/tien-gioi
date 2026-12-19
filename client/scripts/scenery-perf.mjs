@@ -116,14 +116,14 @@ export function sceneryPairScenarios({
 
 /**
  * Biểu thức chạy TRONG TRANG, trả JSON `{ ready, final, note }`: nửa cặp đã ở đúng đường vẽ cần đo chưa. `final: true` = không đợi thêm được nữa (ứng viên `kept`:
- * phủ chưa đủ nên giữ cây mặc định, hoặc rải ném lỗi).
+ * phủ chưa đủ nên giữ cây mặc định, hoặc rải ném lỗi). Ứng viên chỉ sẵn sàng khi `st.state === "done"`, đã huỷ hết `retiringTrees`, và đã ghi xong thảm chờ (`thamPending` / `pendingGridTiles` của lát 3b-2 #2264, tương thích ngược khi trường chưa tồn tại).
  * @param {"base" | "cand"} role
  */
 export function sceneryReadyJs(role) {
   if (role === "base") {
     return `(() => { const s = window.__scene; if (!s) return JSON.stringify({ ready: false, final: false, note: "chưa có cảnh" }); const ok = Boolean(s.visualMap && s.visualTrees && s.visualTrees.length > 0); return JSON.stringify({ ready: ok, final: false, note: ok ? "" : "lớp hình Tiled chưa dựng (visualMap / visualTrees)" }); })()`;
   }
-  return `(() => { const s = window.__scene; const st = s && s.scenery; if (!st) return JSON.stringify({ ready: false, final: false, note: "chưa có window.__scene.scenery (cờ scenery=1 chưa nhận / chưa dựng bản đồ)" }); if (st.state === "kept") return JSON.stringify({ ready: false, final: true, note: "cảnh quan KHÔNG thay cây (kept): " + (st.error || "phủ chưa đủ ô cây, giữ cây mặc định") }); const drained = !s.retiringTrees || s.retiringTrees.length === 0; const ok = st.state === "done" && drained; return JSON.stringify({ ready: ok, final: false, note: ok ? "" : "đang rải (" + st.state + (drained ? "" : ", còn huỷ cây cũ") + ")" }); })()`;
+  return `(() => { const s = window.__scene; const st = s && s.scenery; if (!st) return JSON.stringify({ ready: false, final: false, note: "chưa có window.__scene.scenery (cờ scenery=1 chưa nhận / chưa dựng bản đồ)" }); if (st.state === "kept") return JSON.stringify({ ready: false, final: true, note: "cảnh quan KHÔNG thay cây (kept): " + (st.error || "phủ chưa đủ ô cây, giữ cây mặc định") }); const drained = !s.retiringTrees || s.retiringTrees.length === 0; const thamDone = !(st.thamPending > 0) && (!s.pendingGridTiles || s.pendingGridTiles.length === 0); const ok = st.state === "done" && drained && thamDone; return JSON.stringify({ ready: ok, final: false, note: ok ? "" : "đang rải (" + st.state + (drained ? "" : ", còn huỷ cây cũ") + (thamDone ? "" : ", còn ghi thảm") + ")" }); })()`;
 }
 
 /** Đọc đầu ra của `sceneryReadyJs`; rác thì chưa sẵn sàng (KHÔNG mặc định sẵn sàng). */

@@ -185,10 +185,11 @@ async function main() {
     const DECOR_ROCK_TILES = `(() => { const l = window.__scene.visualLayers[1]; return l.getTilesWithin(0, 0, l.tilemap.width, l.tilemap.height).filter((t) => t.index === 622).length; })()`;
     const ROCK_CELLS = `window.__scene.map.tiles.reduce((n, t) => n + (t === 5 ? 1 : 0), 0)`;
     // lát 3b: đá 1x1 vẽ bằng Ô gid của tờ cảnh quan (hàng >= 28 của ảnh đã nối: gid >= firstgid 10 + 28 x 22 = 626) thay GID 622 trong lớp \`decor\`. Trả [số ô, số ô lật ngang, số ô KHÔNG nằm trên ô T.Rock]
-    // A (#2261, c): bật `?scenery=1` thì lớp \`decor\` CHỈ đổi đúng các ô thay thế: mọi ô mà gid của lớp KHÁC dữ liệu \`visual.json\` (đã bỏ ô thân cây 620) phải nằm trên ô T.Rock. Trả [số ô lệch, số ô lệch KHÔNG trên T.Rock]
-    const DECOR_DIFF = `(() => { const sc = window.__scene; const l = sc.visualLayers[1]; const vm = sc.visualMap; const w = vm.width; let diff = 0, stray = 0; for (let y = 0; y < vm.height; y++) for (let x = 0; x < w; x++) { const t = l.getTileAt(x, y, true); const idx = t ? t.index : -1; const src = vm.decor[y * w + x]; const want = src === 620 || src === 621 ? 0 : src; if (idx !== want) { diff++; if (sc.map.tiles[y * sc.map.def.w + x] !== 5) stray++; } } return [diff, stray]; })()`;
-    const DECOR_SCENERY_GIDS = `(() => { const sc = window.__scene; const l = sc.visualLayers[1]; const ts = sc.visualMap.tileset; const base = ts.firstgid + 28 * ts.columns; return [...new Set(l.getTilesWithin(0, 0, l.tilemap.width, l.tilemap.height).filter((t) => t.index >= base).map((t) => t.index))].sort((a, b) => a - b); })()`;
-    const DECOR_SCENERY_TILES = `(() => { const sc = window.__scene; const l = sc.visualLayers[1]; const w = sc.map.def.w; const ts = sc.visualMap.tileset; const base = ts.firstgid + 28 * ts.columns; const t = l.getTilesWithin(0, 0, l.tilemap.width, l.tilemap.height).filter((t) => t.index >= base); return [t.length, t.filter((x) => x.flipX).length, t.filter((x) => sc.map.tiles[x.y * w + x.x] !== 5).length]; })()`;
+    // A (#2261, c): bật `?scenery=1` thì lớp `decor` CHỈ đổi đúng các ô thay thế (đá, thảm). Trả danh sách MỌI ô mà gid của lớp KHÁC dữ liệu `visual.json` (đã bỏ ô thân / tán cây: 0 = ô trống khi Phaser dựng từ mảng):
+    // [x, y, gid đang vẽ (-1 = đã gỡ), gid nguồn, loại ô logic T, lật ngang]. Lát 3b: đá 1x1 thành ô gid tờ cảnh quan (hàng >= 28 của ảnh đã nối: gid >= firstgid 10 + 28 x 22 = 626) thay GID 622; đá tảng bị gỡ (-1); lát 3b-2: thảm vào ô nguồn trống.
+    const DECOR_CHANGES = `(() => { const sc = window.__scene; const l = sc.visualLayers[1]; const vm = sc.visualMap; const w = vm.width; const out = []; for (let y = 0; y < vm.height; y++) for (let x = 0; x < w; x++) { const t = l.getTileAt(x, y, true); const idx = t ? t.index : -1; const src = vm.decor[y * w + x]; const want = src === 620 || src === 621 ? 0 : src; if (idx !== want) out.push([x, y, idx, src, sc.map.tiles[y * sc.map.def.w + x], t && t.flipX ? 1 : 0]); } return out; })()`;
+    /** Gid đầu tiên của tờ cảnh quan: hàng 28 (số hàng của tileset gốc 396 x 504) của ảnh đã nối, \`firstgid\` 10, 22 cột. */
+    const SCENERY_GID_BASE = 10 + 28 * 22;
     const tilesHash = `(() => { const t = window.__scene.map.tiles; let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t[i]; h = Math.imul(h, 16777619); } return h >>> 0; })()`;
     // Bản đồ đang CHẠY thật phải đúng bản đồ xin bằng `?map=`: `mockStartMapId` âm thầm lùi về `lac_ha` với id bí cảnh / id lạ, nên mọi số "gói thật"
     // in ra sẽ là của `lac_ha` (xanh GIẢ, #2162). Gọi sau MỖI lần mở `?map=<id>`, trước khi đọc bất kỳ số đo nào.
@@ -215,10 +216,10 @@ async function main() {
     must(d0.sc === false && d0.occ === false, "mặc định phải không có cảnh quan / bộ mờ");
     must(d0.tinted === 0 && d0.scales.length === 1, "mặc định mọi cây phải cùng cỡ và không nhuộm");
     // A (#2261, c): cờ TẮT thì lưới decor hôm nay không đổi MỘT ô nào so với dữ liệu visual.json (đã bỏ ô thân cây)
-    const [d0Diff] = (await ev(DECOR_DIFF)) as number[];
+    const d0Changes = (await ev(DECOR_CHANGES)) as number[][];
     must(
-      d0Diff === 0,
-      `mặc định (không ?scenery=1): lớp decor lệch dữ liệu visual.json ở ${d0Diff} ô`,
+      d0Changes.length === 0,
+      `mặc định (không ?scenery=1): lớp decor lệch dữ liệu visual.json ở ${d0Changes.length} ô`,
     );
     ok(
       `mặc định (không ?scenery=1): ${d0.n} cây mặc định, không nhuộm, cùng cỡ, không cảnh quan, lớp decor không đổi một ô`,
@@ -240,7 +241,7 @@ async function main() {
     const f0 = Number(await ev(`window.__frames.length`)); // chỉ tính khung TỪ LÚC cây mặc định đã dựng (loại khung tải trang)
     const t0 = Date.now();
     await T.waitFor(
-      `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+      `!!window.__scene.scenery && window.__scene.scenery.state !== "running" && !window.__scene.scenery.thamPending`,
       "cảnh quan rải xong",
       45000,
     );
@@ -401,7 +402,7 @@ async function main() {
       );
       await mustBeOnMap(mapId);
       await T.waitFor(
-        `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+        `!!window.__scene.scenery && window.__scene.scenery.state !== "running" && !window.__scene.scenery.thamPending`,
         "cảnh quan rải xong",
         45000,
       );
@@ -480,43 +481,80 @@ async function main() {
           rockTilesLeft === 0,
           `${mapId}: đá đã thay bằng sprite / ô mà còn ${rockTilesLeft} ô đá mặc định (đá vẽ chồng hai lớp)`,
         );
-        // lát 3b: có loại đá 1x1 trên lưới thì PHẢI có ô đá (và không sprite \`sc:\` nào cho chúng); không có thì không ô nào. Mỗi ô nằm đúng trên một ô T.Rock.
-        const [sceneTiles, flippedTiles, strayTiles] = (await ev(DECOR_SCENERY_TILES)) as number[];
-        must(
-          sceneTiles === rockTiles && strayTiles === 0,
-          `${mapId}: ${sceneTiles} ô gid tờ cảnh quan trong lớp decor (${strayTiles} ô KHÔNG nằm trên ô T.Rock) != rockTiles ${rockTiles}`,
-        );
-        // (c) lớp decor chỉ đổi đúng ô đá: số ô lệch dữ liệu visual.json = số đá thay (ô đổi gid + ô gỡ cho đá tảng), tất cả trên ô T.Rock
-        const [decorDiff, decorStray] = (await ev(DECOR_DIFF)) as number[];
-        must(
-          decorStray === 0 && decorDiff === st2.rockCells,
-          `${mapId}: lớp decor lệch dữ liệu ở ${decorDiff} ô (${decorStray} ô KHÔNG phải T.Rock), cần đúng ${st2.rockCells} ô đá`,
-        );
-        // (f) gid mỗi ô đá thuộc tập gid tính từ KHUNG của các loại đá 1x1 trong gói (firstgid + hàng * 22 + cột), không gid lạ
-        const sceneGids = (await ev(DECOR_SCENERY_GIDS)) as number[];
-        const wantGids = new Set<number>();
-        for (const k of rockKinds)
+      }
+      // ---- lát 3b / 3b-2: đọc LỚP DECOR tại các ô đã đổi (A, #2261: gid khớp bảng khung, chỉ đổi đúng ô thay thế)
+      const gidOf = (f: string): number | null => {
+        const r = packJson.frames[f];
+        return onGrid(r) ? 10 + ((r!.y - 1) / 18) * 22 + (r!.x - 1) / 18 : null;
+      };
+      const gidsOf = (kinds: typeof rockKinds): Set<number> => {
+        const set = new Set<number>();
+        for (const k of kinds)
           if (k.w === 1 && k.d === 1)
             for (const f of k.frames) {
-              const r = packJson.frames[f];
-              if (onGrid(r)) wantGids.add(10 + ((r!.y - 1) / 18) * 22 + (r!.x - 1) / 18);
+              const g = gidOf(f);
+              if (g !== null) set.add(g);
             }
-        must(
-          sceneGids.length > 0 ? sceneGids.every((g) => wantGids.has(g)) : tileRockKinds === 0,
-          `${mapId}: gid ô đá [${sceneGids.join(",")}] không khớp gid của khung trong bảng [${[...wantGids].join(",")}]`,
-        );
-        must(
-          tileRockKinds > 0 ? rockTiles > 0 : rockTiles === 0,
-          `${mapId}: ${tileRockKinds} loại đá 1x1 trên lưới mà rockTiles = ${rockTiles}: ${JSON.stringify(st2)}`,
-        );
-        if (rockTiles >= 40)
+        return set;
+      };
+      const thamKinds = packJson.kinds.filter((k) => k.id.includes(".tham."));
+      // thảm vẽ được = chân 1x1 và MỌI khung là khung thật trên lưới (gói chưa có tờ: khung tạm, bộ chuyển đổi bỏ cả loại)
+      const tileThamKinds = thamKinds.filter(
+        (k) => k.w === 1 && k.d === 1 && k.frames.every((f) => onGrid(packJson.frames[f])),
+      );
+      const changes = (await ev(DECOR_CHANGES)) as number[][];
+      const sceneChanges = changes.filter((c) => c[2]! >= SCENERY_GID_BASE);
+      const rockCh = sceneChanges.filter((c) => c[4] === 5); // ô đá 1x1 (ô logic T.Rock)
+      const thamCh = sceneChanges.filter((c) => c[4] !== 5); // thảm
+      const thamTiles = (st2.thamTiles ?? 0) as number;
+      const thamOcc = (st2.thamOccupied ?? 0) as number;
+      // (c) lớp decor chỉ đổi đúng ô thay thế: đá (mọi ô T.Rock: đổi gid hoặc gỡ cho đá tảng) + thảm (ô nguồn TRỐNG); không ô nào khác
+      const stray = changes.filter(
+        (c) => !(c[4] === 5 || (c[3] === 0 && c[2]! >= SCENERY_GID_BASE)),
+      );
+      const wantRockCells = realRockKinds > 0 ? st2.rockCells : 0;
+      must(
+        stray.length === 0 && changes.length === wantRockCells + thamTiles,
+        `${mapId}: lớp decor lệch dữ liệu ở ${changes.length} ô (${stray.length} ô ngoài đá / thảm), cần đúng ${wantRockCells} ô đá + ${thamTiles} thảm`,
+      );
+      // đá: ô gid tờ nằm trên ô T.Rock, thay GID 622, đúng số `rockTiles`, gid thuộc tập tính từ KHUNG của các loại đá 1x1 (firstgid + hàng * 22 + cột)
+      const rockGids = gidsOf(rockKinds);
+      must(
+        rockCh.length === rockTiles && rockCh.every((c) => c[3] === 622 && rockGids.has(c[2]!)),
+        `${mapId}: ${rockCh.length} ô đá gid tờ trong lớp decor != rockTiles ${rockTiles}, hoặc gid không khớp bảng khung [${[...rockGids].join(",")}]`,
+      );
+      must(
+        tileRockKinds > 0 ? rockTiles > 0 : rockTiles === 0,
+        `${mapId}: ${tileRockKinds} loại đá 1x1 trên lưới mà rockTiles = ${rockTiles}: ${JSON.stringify(st2)}`,
+      );
+      // thảm: đúng số `thamTiles`, vào ô nguồn TRỐNG (không đè cỏ cao / đá / thân cây), ô logic không chặn (nước / cây / đá), gid thuộc tập tính từ khung của các loại thảm; không thảm nào bỏ vì ngoài lưới
+      const thamGids = gidsOf(thamKinds);
+      must(
+        thamCh.length === thamTiles &&
+          thamCh.every((c) => c[3] === 0 && ![3, 4, 5].includes(c[4]!) && thamGids.has(c[2]!)),
+        `${mapId}: ${thamCh.length} ô thảm trong lớp decor != thamTiles ${thamTiles}, hoặc có thảm đè ô đã có gì / ô chặn / gid lạ (gid khung [${[...thamGids].join(",")}])`,
+      );
+      must(
+        tileThamKinds.length > 0 ? thamTiles > 0 : thamTiles === 0,
+        `${mapId}: ${tileThamKinds.length} loại thảm 1x1 trên lưới mà thamTiles = ${thamTiles}: ${JSON.stringify(st2)}`,
+      );
+      must(
+        (st2.thamUndrawable ?? 0) === 0 && thamOcc <= Math.ceil(0.1 * (thamTiles + thamOcc)),
+        `${mapId}: thảm bỏ vì ngoài lưới ${st2.thamUndrawable} hoặc vì ô nguồn không trống ${thamOcc}/${thamTiles + thamOcc} (> 10 %)`,
+      );
+      for (const [name, list] of [
+        ["đá", rockCh],
+        ["thảm", thamCh],
+      ] as const)
+        if (list.length >= 40) {
+          const flipped = list.filter((c) => c[5] === 1).length;
           must(
-            flippedTiles > 0 && flippedTiles < sceneTiles,
-            `${mapId}: ô đá không lật xen kẽ (${flippedTiles}/${sceneTiles})`,
+            flipped > 0 && flipped < list.length,
+            `${mapId}: ô ${name} không lật xen kẽ (${flipped}/${list.length})`,
           );
-      }
+        }
       ok(
-        `${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây${realKinds > 0 ? `, ${st2.realFrames - st2.rocks} cây vẽ bằng KHUNG THẬT (${realKinds}/${treeKinds.length} loài)` : ""}${st2.rocks > 0 ? `; ${st2.rocks} đá (${rockTiles} là Ô lớp decor, ${rockImages} sprite) thay ${st2.rockCells} ô đá (${realRockKinds}/${rockKinds.length} loại), ô đá mặc định còn ${rockTilesLeft}, ghi ô ${Number(st2.putMs ?? 0).toFixed(1)} ms / áp dụng ${Number(st2.applyMs).toFixed(1)} ms` : ""}`,
+        `${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây${realKinds > 0 ? `, ${st2.realFrames - st2.rocks} cây vẽ bằng KHUNG THẬT (${realKinds}/${treeKinds.length} loài)` : ""}${st2.rocks > 0 ? `; ${st2.rocks} đá (${rockTiles} là Ô lớp decor, ${rockImages} sprite) thay ${st2.rockCells} ô đá (${realRockKinds}/${rockKinds.length} loại), ô đá mặc định còn ${rockTilesLeft}, ghi ô ${Number(st2.putMs ?? 0).toFixed(1)} ms / áp dụng ${Number(st2.applyMs).toFixed(1)} ms` : ""}${thamTiles > 0 ? `; ${thamTiles} thảm là Ô lớp decor (bỏ ${thamOcc} vì ô nguồn không trống)` : ""}`,
       );
     }
 
@@ -535,7 +573,7 @@ async function main() {
       );
       await mustBeOnMap("kiem_trach");
       await T.waitFor(
-        `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+        `!!window.__scene.scenery && window.__scene.scenery.state !== "running" && !window.__scene.scenery.thamPending`,
         `cảnh quan rải xong (${mode})`,
         60000,
       );
@@ -627,6 +665,10 @@ async function main() {
     must(
       rf.s.source === "pack" && rf.s.state === "done" && rf.s.covered === rf.s.treeCells,
       `khung thật: phải rải bằng gói và thay cây (${JSON.stringify(rf.s)})`,
+    );
+    must(
+      (rf.s.thamTiles ?? 0) === 0,
+      `khung giả chỉ cho cây và đá (thảm còn khung tạm): không thảm nào được vẽ bằng ô (thamTiles ${rf.s.thamTiles})`,
     );
     must(
       (rf.s.rockTiles ?? 0) === 0,

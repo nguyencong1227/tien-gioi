@@ -24,8 +24,8 @@ export interface TileGrid {
   imageH: number;
 }
 
-/** Một ô đá cần ghi vào lớp `decor`: ô logic (x, y) (= ô nhìn, lưới 1:1), gid, lật ngang. */
-export interface RockTile {
+/** Một ô cần ghi vào lớp `decor` (đá 1x1, thảm): ô logic (x, y) (= ô nhìn, lưới 1:1), gid, lật ngang. */
+export interface GridTile {
   x: number;
   y: number;
   gid: number;
@@ -34,7 +34,7 @@ export interface RockTile {
 
 export interface RockPlan {
   /** Đá 1x1 trên lưới: ghi gid vào lớp `decor` (thay GID 622). */
-  tiles: RockTile[];
+  tiles: GridTile[];
   /** Phần còn lại: vẽ bằng `Image` như lát 3a. */
   images: PlacedScenery[];
 }
@@ -70,7 +70,7 @@ export function planRocks(
   frames: ReadonlyMap<string, SceneryFrame>,
   grid: TileGrid | null,
 ): RockPlan {
-  const tiles: RockTile[] = [];
+  const tiles: GridTile[] = [];
   const images: PlacedScenery[] = [];
   for (const p of rocks) {
     let gid: number | null = null;
@@ -83,4 +83,50 @@ export function planRocks(
     else tiles.push({ x: p.x, y: p.y, gid, flip: p.flip });
   }
   return { tiles, images };
+}
+
+export interface FloorPlan {
+  /** Thảm vẽ bằng ô, theo thứ tự đầu vào. */
+  tiles: GridTile[];
+  /** Thảm bị bỏ vì ô nguồn của lớp `decor` ĐÃ có gì (cỏ cao GID 623, đá, thân cây) hoặc đã có thảm khác ở đúng ô đó: không đè. */
+  occupied: number;
+  /** Thảm bị bỏ vì khung không nằm trên lưới tileset / chân không phải 1x1 / thiếu khung / không có lưới: không vẽ được bằng ô, và không có đường `Image` cho thảm (giữ nền trống). */
+  undrawable: number;
+}
+
+/**
+ * Chọn các thảm (`items`: vật KHÔNG chặn nhóm `tham`) vẽ được bằng ô (lát 3b-2). Thảm là vật sát đất, một ô, nên không vi phạm quy tắc "Ô hay Image" (không cao hơn mặt đất).
+ * `isEmpty(x, y)` = ô nguồn của lớp `decor` (dữ liệu `visual.json`, không phải lớp đang vẽ) còn TRỐNG (GID 0): thảm KHÔNG đè cỏ cao / đá / cây (`docs/THIET_KE_CANH_DA_DANG.md` mục 2.1),
+ * và không hai thảm chung một ô. Hợp `tiles + occupied + undrawable` luôn bằng đúng `items.length` (không mất, không nhân đôi).
+ */
+export function planFloorTiles(
+  items: readonly PlacedScenery[],
+  frames: ReadonlyMap<string, SceneryFrame>,
+  grid: TileGrid | null,
+  isEmpty: (x: number, y: number) => boolean,
+): FloorPlan {
+  const tiles: GridTile[] = [];
+  let occupied = 0;
+  let undrawable = 0;
+  const taken = new Set<number>();
+  for (const p of items) {
+    let gid: number | null = null;
+    if (grid && p.kind.w === 1 && p.kind.d === 1) {
+      const name = p.kind.frames[p.variant] ?? p.kind.frames[0];
+      const rect = name === undefined ? undefined : frames.get(name);
+      if (rect) gid = gridGidOfFrame(rect, grid);
+    }
+    if (gid === null) {
+      undrawable++;
+      continue;
+    }
+    const key = p.y * 65536 + p.x; // bản đồ <= 4096 ô mỗi cạnh
+    if (taken.has(key) || !isEmpty(p.x, p.y)) {
+      occupied++;
+      continue;
+    }
+    taken.add(key);
+    tiles.push({ x: p.x, y: p.y, gid, flip: p.flip });
+  }
+  return { tiles, occupied, undrawable };
 }
