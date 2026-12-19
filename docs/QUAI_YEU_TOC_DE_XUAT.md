@@ -1,8 +1,8 @@
-# Quái, trùm yêu tộc đề xuất (Hồ Lâm Hải, Ma Xà Hoang, U Hùng Lĩnh)
+# Quái, trùm yêu tộc đề xuất (Hồ Lâm Hải, Ma Xà Hoang, U Hùng Lĩnh, Liệt Hổ Hoang)
 
 > Giai đoạn 1 của issue **#2038** [83-D] (mục 83, hướng 2): **chỉ tài liệu**, chưa có dòng dữ liệu `shared/` nào. Khớp khuôn của `docs/QUAI_HOA_THAN_DE_XUAT.md` (chương 5-6, #1466) và `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` (chương 7-8, #1663): đọc cả hai trước. Giai đoạn 2 (dữ liệu) làm theo lát ở mục 7, **một bản đồ mỗi PR**. Khung bản đồ: `docs/COT_TRUYEN.md` mục 11 (PR #2044 — mục này CHƯA có trên `main` khi viết bản 1, tham chiếu theo yêu cầu issue).
 > Nguồn: chỉ bản sao `~/TT/van-kiep-tu-tien-clone` (`site/assets/content-ClG6Ha-i.json`, bản tiếng Việt, KHÔNG `content-zh-*`, không `ten_han`): `/content/enemies/yeu_thu/*.yaml` (lọc `toc: "ho"` / `"xa"`), `/content/world/toc_yeu.yaml` (`toc.ho`, `toc.xa`). **CHƯA nhập dữ liệu** nên CHƯA thêm dòng `docs/NGUON_NOI_DUNG.md` mục 3 (làm lúc giai đoạn 2).
-> **Trạng thái: bản 3.** Mọi SỐ là điểm khởi đầu neo vào quái cùng bậc đã có (mục 2 / mục 9.1); id là DỰ KIẾN. **Bản 2 (17/12): cập nhật mục 6 / mục 1 / câu hỏi 1 theo #2046 đã merge** — quái mượn hình giờ dùng trường dữ liệu `MonsterKind.art = { like, tint? }` (first-class, `monster-art.ts` + `monsterArtViolations`), KHÔNG còn dựng khung tay trong `gen-assets.mjs`; D phụ trách phần này (là dữ liệu, không phải đồ hoạ). **Bản 3 (19/12): thêm mục 9 U Hùng Lĩnh** (Hùng tộc, **Nguyên Anh** — bản đồ yêu tộc thứ ba #2247 đã merge nhưng trống; A giao D làm tài liệu) — SỐ neo năm vai quái Nguyên Anh thật (`han_lang`/`phong_nha`/`cot_tuong`/`doc_tuoc`/`thien_han_vuong` ở `game.ts`), KHÔNG neo Hắc Hổ / Xích Mãng như mục 3-4; nguồn 8 loài từ `docs/SO_LORE_YEU_TOC.md` mục 3 (6 thường + 1 tinh anh + 1 trùm).
+> **Trạng thái: bản 5.** Mọi SỐ là điểm khởi đầu neo vào quái cùng bậc đã có (mục 2 / mục 9.1) HOẶC SUY RA (mục 10.1); id là DỰ KIẾN. **Bản 5 (19/12): sửa 2 lỗi review C ở mục 10 (PR #2277)** — (1) giảm tổng sinh sẵn mục 10.2 từ 106 → 66 (+ 1 trùm = 67, giữ `< ~70` như mục 9); (2) sửa 4 khoá vật phẩm bảng 10.5 KHÔNG tồn tại trong `toc.ho_cop.roi` / VKTT (`item.ho_bi`→`item.yeu_bi`, `item.ho_nha`→`item.ho_cop_nha`, `item.hac_sat_ho_cot`→`item.bach_ho_sat_cot`, `item.bach_sat_ho_dao`→`item.dp_bach_ho_dao`), tất cả đã đối chiếu `content-ClG6Ha-i.json`. **Bản 2 (17/12): cập nhật mục 6 / mục 1 / câu hỏi 1 theo #2046 đã merge** — quái mượn hình giờ dùng trường dữ liệu `MonsterKind.art = { like, tint? }` (first-class, `monster-art.ts` + `monsterArtViolations`), KHÔNG còn dựng khung tay trong `gen-assets.mjs`; D phụ trách phần này (là dữ liệu, không phải đồ hoạ). **Bản 3 (19/12): thêm mục 9 U Hùng Lĩnh** (Hùng tộc, **Nguyên Anh** — bản đồ yêu tộc thứ ba #2247 đã merge nhưng trống; A giao D làm tài liệu) — SỐ neo năm vai quái Nguyên Anh thật (`han_lang`/`phong_nha`/`cot_tuong`/`doc_tuoc`/`thien_han_vuong` ở `game.ts`), KHÔNG neo Hắc Hổ / Xích Mãng như mục 3-4; nguồn 8 loài từ `docs/SO_LORE_YEU_TOC.md` mục 3 (6 thường + 1 tinh anh + 1 trùm). **Bản 4 (19/12): thêm mục 10 Liệt Hổ Hoang** (Hổ tộc, **Hóa Thần** — bản đồ yêu tộc thứ tư, nhánh phụ Lang Hoang #2247 đã merge nhưng trống) — SỐ neo năm vai mẫu Hóa Thần **SUY RA** (`KHUNG_HOA_THAN.md` mục 4.1; quái Hóa Thần CHƯA sinh, `MONSTER_CAP` = 0, KHÔNG có quái thật cùng bậc để neo — KHÁC mục 9 neo quái thật); nguồn 13 loài từ `docs/SO_LORE_YEU_TOC.md` mục 4 (10 thường + 2 tinh anh `ho_liet_vuong` / `hac_sat_ho_tuong` + 1 trùm `bach_sat_ho_vuong`); **PHỤ THUỘC bộ V** (đồ Hóa Thần) trước khi mở bãi (mục 10.7.3).
 
 ## 1. Quy ước bậc (khác chương 5-8: hai bản đồ ở bậc THẤP hơn)
 
@@ -177,3 +177,72 @@ Rơi cấp tộc (`toc.hung.roi`): Yêu Bì (0,45), Hùng Đảm (0,3), Hùng Ch
 1. **Kind trùm:** mặc định thêm kind trùm mới mượn khung `ho` cỡ lớn qua `art` (KHÔNG cần A vẽ) — cần A chốt trước lát A (chung câu hỏi 1 mục 8).
 2. **Sách chiêu:** mặc định KHÔNG làm đợt 1 (chung câu hỏi 2 mục 8); nếu làm lấy hệ `tho` / `bang`.
 3. **Bộ trang bị Nguyên Anh:** U Hùng Lĩnh cùng bậc với Hàn Vân Lĩnh (đồ Nguyên Anh bộ IV đã có) → KHÔNG thiếu đồ như Hóa Thần (`KHUNG_HOA_THAN.md` mục 1); giai đoạn 2 có thể kèm bộ trang bị cùng bậc nếu A muốn (như checklist mục 7.1 Hồ).
+
+## 10. Liệt Hổ Hoang (bản đồ `liet_ho_hoang`; yêu tộc Cọp/Hổ; Hóa Thần; quái thường + 2 tinh anh + trùm sinh sẵn < ~70, <= 1 trùm)
+
+Bản đồ yêu tộc thứ tư (series A5 map trống, issue **#2247** — PR #2089 (`06f1b2ad`) đã merge nhưng **TRỐNG**; nhánh phụ Lang Hoang). Tổng sinh sẵn **66 thường + 1 trùm = 67** (giảm từ 106+1 sau rà review C, giữ `< ~70` như mục 9). KHÁC mục 9 (Nguyên Anh, neo quái THẬT): **Liệt Hổ Hoang nguyên bản bậc Hóa Thần (r=5)** theo `COT_TRUYEN.md` mục 11.3, nên SỐ neo vào năm vai mẫu Hóa Thần **SUY RA** (`KHUNG_HOA_THAN.md` mục 4.1 — quái Hóa Thần CHƯA sinh, `MONSTER_CAP` = 0, KHÔNG có quái thật cùng bậc để neo). Nguồn: `/content/enemies/yeu_thu/*.yaml` lọc `toc: "ho_cop"` + `/content/world/toc_yeu.yaml` `toc.ho_cop` (sổ lore G `docs/SO_LORE_YEU_TOC.md` mục 4 — 13 loài đã ghi đủ: 10 thường + 2 tinh anh `ho_liet_vuong` / `hac_sat_ho_tuong` + 1 trùm `bach_sat_ho_vuong`). Hệ nguồn chủ yếu `kim` (chủ — bạch hổ = phương tây, kim), vài `hỏa` (Phần Sơn) / `phong` (Tùng Phong); đặt `MonsterKind.element` = `kim` (chủ) để chiêu người chơi khắc/bị khắc (**hỏa khắc kim** → người chơi hệ hỏa lợi thế), nhớ đo lại `huntFight`. **PHỤ THUỘC BỘ V** (đồ Hóa Thần): `KHUNG_HOA_THAN.md` mục 1 — mở bãi Hóa Thần PHẢI có bộ V trước, KHÔNG thì mô hình báo "không loài nào săn được" (Hóa Thần sơ kỳ). **CHƯA nhập dữ liệu** nên CHƯA thêm dòng `NGUON_NOI_DUNG.md` mục 3 (làm giai đoạn 2).
+
+### 10.1. Neo số — năm vai mẫu Hóa Thần SUY RA (`KHUNG_HOA_THAN.md` mục 4.1)
+
+| Vai | mẫu suy ra (r=5) | Máu | Công | Tốc | `radius` | `aggro` | `attackCd` | exp | cấp |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Gồng lao (charger) | Hàn Lang r=5 | 7.817 | 464 | ~160 | 14 | 280 | 1.000 | 7.920 | 19 |
+| Bắn đạn (ranged) | Phong Nha r=5 | 7.547 | 543 | ~150 | 13 | 300 | 1.000 | 9.120 | 20 |
+| Dày, đập đất (slam) | Cốt Tượng r=5 | 31.807 | 216 | ~70 | 22 | 150 | 1.800 | 15.480 | 20 |
+| Đòn nặng + độc (poisoner) | Độc Tước r=5 | 12.669 | 899 | ~115 | 13 | 240 | 1.500 | 16.560 | 21 |
+| Trùm (charger + slam) | Thiên Hàn Vương r=5 | 221.030 | 422 | ~110 | 30 | 320 | 1.600 | 230.400 | 24 |
+
+Cọp = hiếu chiến, tôn kẻ mạnh, nhanh nhẹn → vai CHÍNH = **Gồng lao** (charger nhanh) + **Đòn nặng** (hổ lớn máu dày); một số loài `hỏa` có **Hỏa Toan Phún** (phun axít lửa) = vai **Bắn đạn** (xa). Giữ `attackCd` 1.000-1.600 ms, `speed` đẩy cao hơn gấu cho hổ nhanh (~180-195, KHÔNG vượt ~200 — `realms.ts` tốc độ người chơi dừng ở 198), `radius` 14-24 (hổ thon, nhỏ hơn gấu), `aggro` cao (hổ hiếu chiến, 260-320). exp theo `KHUNG_HOA_THAN.md` mục 4.1 (~7.900-16.600 / loài thường; trùm ~230.400). **Số là ĐIỂM KHỞI ĐẦU** — giai đoạn 2 hiệu chỉnh bằng `huntRate` / `huntFight` (KHÔNG copy nguyên số tài liệu VKTT `canh_gioi` 0-5; nguồn gom cả bầy Phàm→Hóa Thần trong một tộc, chỉ lấy để CHỌN loài vào vai + xếp hạng tương đối). **KHÁC trọng mục 9:** số neo ở đây là **SUY RA** (chưa đo thực tế, quái Hóa Thần chưa sinh, KHÔNG có quái thật cùng bậc), PHẢI đo lại khi có bộ V + quái thật; `KHUNG_HOA_THAN.md` mục 4.1 ghi rõ đây chỉ là điểm khởi đầu.
+
+### 10.2. Quái thường + tinh anh (12 loài: 10 thường + 2 tinh anh; `minDanger` tăng cùng exp — sâu hơn về phía yêu vực sườn núi cháy)
+
+| id dự kiến | Tên (nguồn) | Hệ | Vai (neo Hóa Thần suy ra) | `minDanger` | Số | Nét chiến đấu (từ chiêu nguồn) | Khoá nguồn |
+| --- | --- | --- | --- | ---: | ---: | --- | --- |
+| `ho_au` | Hổ Ấu | kim | Gồng lao x0,85 (hổ con, nhỏ hơn) | 0,10 | 9 | Hổ con mới thay răng, vằn còn mờ; mẹ đi săn chưa về, nghe tiếng gầm sau lưng thì muộn (`Can Xé`) | `enemy.ho_au` |
+| `bach_van_thieu_ho` | Bạch Văn Thiếu Hổ | kim | Gồng lao x0,9 (tiến hóa, rình mồi) | 0,20 | 7 | Hổ trắng choai bằng chó săn, vằn đen rõ; rình cả buổi, vồ hụt làm như chưa từng vồ (`Can Xé`, `Mãnh Hổ Phác Sát`) | `enemy.bach_van_thieu_ho` |
+| `ho_van` | Ban Văn Hổ | kim | Gồng lao x0,95 | 0,30 | 7 | Vằn đen vàng lẫn lau sậy; Hổ tộc tôn kẻ mạnh, đánh để thử ngươi có đáng sống (`Can Xé`, `Mãnh Phác`, `Hổ Khiếu Sơn Lâm`) | `enemy.ho_van` |
+| `phan_son_au_ho` | Phần Sơn Ấu Hổ | hỏa + thổ | Bắn đạn x0,9 (phun axít lửa) | 0,25 | 5 | Hổ con lông đỏ vằn đen, ngáp phả hơi nóng như miệng lò; Hỏa Toan Phún từ xa (`Hỏa Toan Phún`, `Can Xé`) | `enemy.phan_son_au_ho` |
+| `ho_kim_cuong` | Kim Trảo Hổ | kim + hỏa | Đòn nặng x1,0 | 0,45 | 6 | Tiếng gầm làm lá rụng ngược; tranh ngôi đầu với Tuyết Bằng, mang oán khí kẻ chưa thắng (`Can Xé`, `Hổ Khiếu Sơn Lâm`, `Mãnh Hổ Phác Sát`) | `enemy.ho_kim_cuong` |
+| `huyet_nha_bao` | Huyết Nha Báo | hỏa | Đòn nặng + hỏa x1,0 | 0,55 | 6 | Báo răng máu nhanh độc; canh sườn núi (`Can Xé`, `Mãnh Hổ Phác Sát`, `Hổ Khiếu Sơn Lâm`) | `enemy.huyet_nha_bao` |
+| `bach_van_manh_ho` | Bạch Văn Mãnh Hổ | kim | Đòn nặng x1,05 | 0,60 | 6 | Hổ trắng lớn như trâu, vằn giữa trán tụ thành nét ngang; gầm một tiếng chim cả rừng bay (`Can Xé`, `Mãnh Hổ Phác Sát`, `Hổ Khiếu Sơn Lâm`) | `enemy.bach_van_manh_ho` |
+| `bach_ngach_ho` | Bạch Ngạch Hổ | kim | Đòn nặng x1,1 | 0,70 | 5 | Trán trắng vằn như chữ Vương; cả cánh rừng nó đi qua không còn tiếng côn trùng (`Can Xé`, `Mãnh Hổ Phác Sát`, `Hổ Khiếu Sơn Lâm`) | `enemy.bach_ngach_ho` |
+| `tung_phong_ho_ton` | Tùng Phong Hổ Tôn | kim + phong | Đòn nặng + phong x1,15 | 0,80 | 4 | Gió đi trước nửa dặm, cây rạp rồi mới thấy bóng vằn; đã thắng Tuyết Bằng một trận, tìm trận hai (`Can Xé`, `Mãnh Hổ Phác Sát`, `Hổ Khiếu Sơn Lâm`, `Yêu Huyết Tái Sinh`) | `enemy.tung_phong_ho_ton` |
+| `phan_son_ho` | Phần Sơn Hổ | hỏa + thổ | Bắn đạn + đòn nặng x1,15 (hổ lửa lớn) | 0,85 | 4 | Hổ vằn đỏ, đi qua sườn núi nào cỏ cháy vệt đen; người đốt rừng lúc nó ngủ, ba ngày sau làng thành tro (`Mãnh Hổ Phác Sát`, `Hổ Khiếu Sơn Lâm`, `Hỏa Toan Phún`, `Can Xé`) | `enemy.phan_son_ho` |
+| `ho_liet_vuong` | Liệt Hổ Tướng (tinh anh) | kim + hỏa | Đòn nặng x1,2 (tinh anh, KHÔNG elite nhân đôi) | 0,65 | 4 | Tướng Liệt Hổ Hoang, trán vết đao cũ; KHÔNG gầm vì kẻ mạnh không cần gầm (`Mãnh Phác`, `Hổ Khiếu Sơn Lâm`, `Mãnh Hổ Phác Sát`) | `enemy.ho_liet_vuong` |
+| `hac_sat_ho_tuong` | Hắc Sát Hổ Tướng (tinh anh) | kim + hỏa | Đòn nặng + regen x1,25 | 0,90 | 3 | Hổ đen lông nhuốm khói, lưng mảnh giáp tướng người nó giết; ra trận trước bầy, về sau cùng (`Mãnh Phác`, `Hổ Khiếu Sơn Lâm`, `Mãnh Hổ Phác Sát`, `Yêu Huyết Tái Sinh`) | `enemy.hac_sat_ho_tuong` |
+
+### 10.3. Trùm sinh sẵn (1 — Bạch Sát Hổ Vương)
+
+| id dự kiến | Tên | Vai / số (gợi ý) | Bộ chiêu (mô tả; soạn `bosses.ts`, mục 42) | Nguồn |
+| --- | --- | --- | --- | --- |
+| `bach_sat_ho_vuong` | **Bạch Sát Hổ Vương** (trùm chương) | Trùm: ~220-230k / ~420 / cấp ~24, hệ kim + phong (neo `thien_han_vuong` r=5) | giai đoạn 1: **Bạch Hổ Liệt Sát** (đòn nặng vòng lớn, `charge` + `slam`), **Hổ Khiếu Sơn Lâm** (thét, `cone` + giảm nhận/buff), **Yêu Huyết Tái Sinh** (hồi máu "cắt được", `heal`; #1606); từ 50 %: **Bạch Hổ Huyết Phách** (cuồng nộ, công +25 %, sát thương kim sắc); từ 25 %: **Gọi bầy** (gọi 1-2 Hắc Sát Hổ Tướng `summon`). *"Lông nó trắng từ năm lên ba, bầy hổ bảo trong máu nó có một giọt Bạch Hổ huyết. Chỗ nó nằm, cỏ mọc lên đều sắc như lưỡi dao."* | `enemy.bach_sat_ho_vuong` + `chieu` Mãnh Hổ Phác Sát / Bạch Hổ Liệt Sát / Hổ Khiếu Sơn Lâm / Yêu Huyết Tái Sinh |
+
+Chỉ 1 trùm → thoả "<= 6 trùm sinh sẵn" (mục 11.3). Trùng vai với Thiên Hàn Vương r=5 (charger + slam) nhưng đổi hệ (kim + phong thay thuy) + regen + summon bầy + nét "giọt Bạch Hổ huyết" → khác biệt chiến đấu.
+
+### 10.4. Hình mượn qua `art: { like, tint? }` (#2046 đã merge; D ghi dữ liệu, KHÔNG vẽ)
+
+Cọp thon nhanh → mượn khung `ho` (Hắc Hổ — CHÍNH là hổ, khớp dáng) + tint: vàng-vằn đen (Ban Văn / Kim Trảo / Bạch Văn), đỏ (Phần Sơn hỏa), đen khói (Hắc Sát), trắng tuyết (Bạch Sát / Bạch Văn Thiếu Hổ); `radius` giữ gần `ho` (~18-24, hổ thon hơn gấu). **Bạch Sát Hổ Vương** mượn kind trùm quadruped có sẵn qua `art` + tint trắng; nét kể = **giọt Bạch Hổ huyết + cỏ sắc như lưỡi dao** (KHÔNG cần vẽ thêm). **Tùng Phong Hổ Tôn** tint xám-gió, nét "gió đi trước nửa dặm". Cách khác: A vẽ khung hổ-trùm riêng (câu hỏi mở 1 áp chung).
+
+### 10.5. Vật phẩm rơi (nguyên liệu; tên Tiên Giới `*_tg` placeholder)
+
+Khóa nguồn `/content/world/toc_yeu.yaml` `toc.ho_cop.roi` (rơi cấp tộc) + rơi riêng từng con (SO_LORE mục 4). Ghi theo bậc Hóa Thần.
+
+| id dự kiến | Tên | Nguồn | Rơi từ (đề xuất) | Dùng ở |
+| --- | --- | --- | --- | --- |
+| `ho_bi_tg` | Hổ Bì Liệt Hổ | `item.yeu_bi` (phẩm 0-2) | Hổ Ấu, Bạch Văn Thiếu Hổ | bào / nhiệm vụ |
+| `ho_nha_tg` | Hổ Nha Liệt Hổ | `item.ho_cop_nha` (phẩm 1-2) | Ban Văn Hổ, Bạch Văn Thiếu Hổ | nhiệm vụ / bán |
+| `ho_cot_tg` | Hổ Cốt | `item.ho_cot` (phẩm 2-4) | Kim Trảo Hổ, Bạch Ngạch Hổ | bào, phù |
+| `bach_ho_sat_cot_tg` | Bạch Hổ Sát Cốt | `item.bach_ho_sat_cot` (phẩm 5-5) | Bạch Sát Hổ Vương | phù cao |
+| `dp_bach_ho_dao_tg` | Bạch Hổ Đao (phổ) | `item.dp_bach_ho_dao` (phẩm 5-5) | Bạch Sát Hổ Vương | nhiệm vụ chính / phù cao |
+
+Rơi cấp tộc (`toc.ho_cop.roi`): Yêu Bì (0,4), Hổ Nha (0,35), Hổ Cốt (0,2), Hổ Vương Tu (0,08), Liệt Hổ Kim Trảo (0,06), Bạch Hổ Sát Cốt (0,04), Bạch Hổ Huyết Phách (0,03). **Sách chiêu:** chưa đề xuất (câu hỏi mở 2 áp chung) — nếu làm, lấy hệ `kim` / `hỏa` / `phong` (Hổ), rơi từ quái cùng bậc, theo luật `book-drop-realm`.
+
+### 10.6. Cảnh chặn đường (ứng viên, không sinh sẵn)
+
+**Hắc Sát Hổ Tướng** (`enemy.hac_sat_ho_tuong`, tinh anh, `Yêu Huyết Tái Sinh` + "ra trận trước bầy, về sau cùng") là ứng viên CHO CẢNH CHẶN ĐƯỜNG (hổ tướng canh cửa yêu vực, regen cao, ra trận trước bầy), như Thái Nhạc Hùng ở mục 9 / Bích Lân Mãng mục 4. Chi tiết khi làm lát chặn đường (giai đoạn 2).
+
+### 10.7. Câu hỏi mở (áp Liệt Hổ Hoang)
+
+1. **Kind trùm:** mặc định thêm kind trùm mới mượn khung `ho` cỡ lớn qua `art` (KHÔNG cần A vẽ) — cần A chốt trước lát A (chung câu hỏi 1 mục 8).
+2. **Sách chiêu:** mặc định KHÔNG làm đợt 1 (chung câu hỏi 2 mục 8); nếu làm lấy hệ `kim` / `hỏa` / `phong`.
+3. **Bộ trang bị Hóa Thần:** Liệt Hổ Hoang bậc Hóa Thần → **PHỤ THUỘC bộ V** (đồ Hóa Thần chưa có, `KHUNG_HOA_THAN.md` mục 1 — Nguyên Anh đã có bộ IV nhưng Hóa Thần cần bộ V TRƯỚC khi mở bãi); giai đoạn 2 PHẢI kèm bộ V hoặc chờ bộ V xong, KHÔNG thì mô hình báo "không loài nào săn được" (Hóa Thần sơ kỳ). Đây là điểm KHÁC trọng với U Hùng Lĩnh (mục 9.7.3, cùng bậc Nguyên Anh đã có đồ).
