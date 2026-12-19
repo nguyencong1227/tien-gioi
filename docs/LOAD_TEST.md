@@ -3093,8 +3093,35 @@ Chi tiết lượt qua cổng (889 lượt, 0 `wrong_map`, 0 kẹt): `hac_phong`
 3. **Khi vượt ~500 người đồng thời trên bản chạy thật:** một tiến trình Node.js chạm giới hạn CPU luồng đơn (~540 người tối đa khi 15 bản đồ đều có quái); phương án mở rộng khi cần là tách nhiều tiến trình theo nhóm bản đồ và thay `Hub` trong bộ nhớ bằng `presence` của Colyseus (`AGENTS.md`, `docs/THIET_KE_NHIEU_BAN_DO.md`). Với quy mô hiện tại (< 480 người đồng thời), một tiến trình vẫn dư dả cả RAM lẫn CPU.
 
 #### (d) Đề xuất việc tiếp theo gửi Dev A
-1. **Công cụ `bench --multi` (đã triển khai sau #2302):** giữ nguyên trần `< 10 ms`, đổi mặc định sang `--total-players 450` chia đều cho mọi bản đồ (`--per-map` luôn thắng khi truyền) và in `ms/người` cho TB / p95.
-2. **Lỗi lặp lại `--boss` trong `soak.ts`:** mở issue riêng điều tra & sửa kịch bản bot săn trùm (từ mục 46.4 chỉ còn 19 lượt ở phút 00, nay tụt xuống 4 lượt / 3 trên 4 chiêu do 9/15 bot chết & luân hồi về Phàm Nhân trong 3 phút đầu).
-3. **Độ phủ cổng `travel` trong `soak.ts`:** mở issue nhỏ cập nhật cách gán / xoay cổng của bot `travel` khi `MAPS.length > countTravel` để soak 100 bot đi qua đủ cả 15 bản đồ (hiện chỉ phủ 10/15).
+1. **Công cụ `bench --multi` (đã triển khai ở #2306):** giữ nguyên trần `< 10 ms`, đổi mặc định sang `--total-players 450` chia đều cho mọi bản đồ (`--per-map` luôn thắng khi truyền) và in `ms/người` cho TB / p95.
+2. **Độ phủ cổng `travel` trong `soak.ts` (đã triển khai ở #2307):** phân bổ bot `travel` bằng tập cạnh phủ tối thiểu (`buildTravelEdgeCover` / `planTravelAssignments`, 8 cạnh cho 15 bản đồ) mà không tăng số bot mặc định.
+3. **Sửa phía bot `--boss` trong `soak.ts` (đã điều tra ở #2308 và sửa ở mục 49.6 bên dưới):** bật BFS vòng vật cản cho `bossHunt`, sửa `tier: 5 -> 2` hợp lệ, cấp đan hồi huyết gieo sẵn.
+
+### 49.6. Kiểm chứng TRƯỚC / SAU khi sửa phía bot `soak.ts` (`#2307` + `#2308`, 19/12/2026)
+
+Sau khi hợp nhất phân bổ cổng `travel` bằng edge cover (`#2307`, `8f0d2f97`) và sửa CHỈ phía bot săn trùm `--boss` (`#2308`, `ce4d1ef5`: BFS `pathToPortal` cho cả đuổi trùm lẫn rút lui về `(2080, 220)`, `BOSS_HUNTER_TIER = 2` hợp lệ cho Kim Đan, gieo sẵn 20 `dai_hoi_huyet_dan` + 20 `hoi_huyet_dan` tự uống khi `hp < 65 %`; **không đổi cân bằng game hay ngưỡng `4/4` `--boss`**), chạy **2 lượt soak 10 phút liên tiếp** trên cổng riêng `2587`:
+
+```bash
+nice -n 10 npm run soak -w server -- --bots=100 --minutes=10 --m7 --boss --sect --port=2587
+```
+
+| Chỉ số | TRƯỚC sửa (`d62b9e0f`, mục 49.4, load 7,0–10,0) | SAU sửa — Lượt 1 (`ce4d1ef5`, load 0,25–0,86) | SAU sửa — Lượt 2 (`ce4d1ef5`, load 1,04–2,08) | Ngưỡng / Tiêu chí `#2308` | Đánh giá |
+|---|---|---|---|---|:---:|
+| Kết quả bài soak | **KHÔNG ĐẠT (`RC=1`)** | **ĐẠT (`RC=0`)** | **ĐẠT (`RC=0`)** | `>= 2` lượt XANH | ĐẠT |
+| Tổng lượt chiêu trùm (`bossCast`) | 4 (chỉ phút 00) | **174** (160 Xích Mãng + 14 Thiên Hàn) | **165** (165 Xích Mãng) | đủ 4 / 4 | ĐẠT |
+| `quat_duoi` (lượt / phút khác nhau) | 2 / 1 phút (`00`) | **54 / 9 phút** (`00–07, 09`) | **62 / 10 phút** (`00–09`) | `>= 3` phút | ĐẠT |
+| `phun_doc` (lượt / phút khác nhau) | 1 / 1 phút (`00`) | **59 / 10 phút** (`00–07, 09, 10`) | **57 / 10 phút** (`00–09`) | `>= 3` phút | ĐẠT |
+| `cuon_minh` (lượt / phút khác nhau) | **0 / 0 phút** | **31 / 9 phút** (`00–07, 09`) | **25 / 7 phút** (`00–04, 08, 10`) | `>= 3` phút | ĐẠT |
+| `goi_ran_con` (lượt / phút khác nhau) | 1 / 1 phút (`00`) | **16 / 6 phút** (`00, 01, 03–05, 09`) | **21 / 9 phút** (`00–05, 07–09`) | `>= 3` phút | ĐẠT |
+| Bot săn trùm gục / Phàm Nhân (tối đa / 15) | **9 / 15** (phút 1–3) | **0 / 15** (suốt 10 phút) | **1 / 15** (từ phút 4) | giảm mạnh | ĐẠT |
+| Độ phủ cổng `travel` (`MAPS`) | 10 / 15 (5 map 0 lượt) | **15 / 15** (`52–108`/map, tổng 888) | **15 / 15** (`52–112`/map, tổng 897) | 15 / 15 | ĐẠT |
+| VmRSS tăng sau warmup / dốc OLS | +1,25 MB / +0,123 | **+0,42 MB / +0,080 MB/phút** | **+0,54 MB / +0,138 MB/phút** | <= 50 / <= 1,00 | ĐẠT |
+| Tick p95 tệ nhất TB (max) / overrun | 1,95 (6,05) ms / 0 | **1,49 (2,35) ms / 0** | **1,54 (2,82) ms / 0** | <= 10 ms / 0 | ĐẠT |
+| Độ trễ vòng lặp p99 (loop lag) | 45,9 ms | **44,4 ms** | **47,9 ms** | <= 100 ms | ĐẠT |
+| Băng thông WS TB (p95) | 144 (213) B/tick | **149 (192) B/tick** (2,91 KB/s) | **154 (216) B/tick** (3,01 KB/s) | <= 600 B/tick | ĐẠT |
+| `kiem-save` / tệp hỏng / lệch ví | 0 / 0 / 0 | **0 / 0 / 0** | **0 / 0 / 0** | 0 / 0 / 0 | ĐẠT |
+| Lượt chiêu M7 / Nguyên Anh / cả game | 855 / 6/6 / 18/18 | **1.990 / 6/6 / 18/18** | **2.123 / 6/6 / 18/18** | 6 / 6 | ĐẠT |
+
+**Kết luận 49.6:** Sửa đúng 3 lỗi phía bot (BFS vòng vật cản cho `bossHunt`, `tier` Kim Đan hợp lệ, đan hồi huyết gieo sẵn) cùng phân bổ `travel` theo edge cover giúp bài soak 10 phút 100 bot (`--m7 --boss --sect`) trên đủ 15 bản đồ đạt **2/2 lượt XANH liên tiếp**, mọi chiêu Xích Mãng đều nổ trên **6–10 phút khác nhau** (vượt xa ngưỡng `>= 3`), tỉ lệ bot săn trùm gục giảm từ `9/15` xuống `0–1/15`, và `15/15` bản đồ đều thông cổng liên tục mà không đụng cân bằng game hay số bot mặc định.
 
 

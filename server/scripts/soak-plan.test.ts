@@ -500,4 +500,15 @@ describe("bossHunterSeedConfig & needsBfsPath: sửa phía bot săn trùm --boss
     expect(needsBfsPath(false, true, true)).toBe(false);
     expect(needsBfsPath(false, false, false)).toBe(false);
   });
+
+  it("canh dòng nối soak.ts: gọi đúng các hàm thuần (travelStartPortal, bossHunterSeedConfig, needsBfsPath, missingTravelMaps) và không còn tier: 5 (#2307, #2308)", () => {
+    const soakSrc = readFileSync(path.join(process.cwd(), "server/scripts/soak.ts"), "utf8");
+    expect(soakSrc).toContain("travelStartPortal(startMap, travelAssignments.get(i))");
+    expect(soakSrc).toContain("bossHunterSeedConfig(rawPlan, startMap.def.id)");
+    expect(soakSrc).toContain("needsBfsPath(");
+    expect(soakSrc).toContain("pathToPortal(b.map, b.predX, b.predY, safe)");
+    expect(soakSrc).toContain("missingTravelMaps(mapVisits, args.durationSec)");
+    expect(soakSrc).not.toMatch(/baseTier:\s*isBossHunter\s*\?\s*5\b/);
+    expect(soakSrc).not.toMatch(/realm:\s*3,\s*tier:\s*5\b/);
+  });
 });
