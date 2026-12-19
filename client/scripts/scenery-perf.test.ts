@@ -834,15 +834,16 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       }
     });
 
-    it("`visual=1` viết RÕ ở cả hai nửa (`?debug=1` tắt đường kiểu mới); ứng viên = nền + đúng `&scenery=1`", () => {
+    it("`visual=1` viết RÕ ở cả hai nửa (`?debug=1` tắt đường kiểu mới); nền mang `&scenery=0` tường minh (đón L5 bật mặc định), ứng viên thay bằng `&scenery=1`", () => {
       for (let i = 0; i < all.length; i += 2) {
         const [base, cand] = [all[i], all[i + 1]];
-        expect(base.query).toContain("debug=1");
-        expect(base.query).toContain("visual=1");
-        expect(base.query).not.toContain("scenery");
-        expect(base.query).not.toContain("visual=0");
-        expect(cand.query).toBe(`${base.query}&scenery=1`);
-        expect(base.query).toContain("crowd=50"); // cùng phép đo tay mục 7.1 của tài liệu
+        expect(base.query, base.id).toContain("debug=1");
+        expect(base.query, base.id).toContain("visual=1");
+        expect(base.query, base.id).toMatch(/&scenery=0$/);
+        expect(base.query, base.id).not.toContain("scenery=1");
+        expect(base.query, base.id).not.toContain("visual=0");
+        expect(cand.query, cand.id).toBe(base.query.replace(/&scenery=0$/, "&scenery=1"));
+        expect(base.query, base.id).toContain("crowd=50"); // cùng phép đo tay mục 7.1 của tài liệu
       }
     });
 
@@ -866,7 +867,7 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
         new Function("window", `return ${sceneryReadyJs(role)}`)({ __scene: scene }),
       );
 
-    it("nền: sẵn sàng khi lớp hình Tiled đã dựng cây; chưa có cảnh / chưa có cây thì chưa", () => {
+    it("nền: sẵn sàng khi lớp hình Tiled đã dựng cây và cảnh quan TẮT; nếu `window.__scene.scenery` tồn tại -> đỏ ngay (`final: true`, chặn xanh giả L5)", () => {
       expect(run("base", undefined).ready).toBe(false);
       expect(run("base", { visualMap: {}, visualTrees: [] }).ready).toBe(false);
       expect(run("base", { visualTrees: [{}] }).ready).toBe(false);
@@ -875,6 +876,12 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
         final: false,
         note: "",
       });
+      for (const scenery of [{ state: "done" }, { state: "running" }, { state: "kept" }, {}]) {
+        const r = run("base", { visualMap: {}, visualTrees: [{}], scenery });
+        expect(r.ready, JSON.stringify(scenery)).toBe(false);
+        expect(r.final, JSON.stringify(scenery)).toBe(true);
+        expect(r.note, JSON.stringify(scenery)).toContain("nửa nền lại bật cảnh quan");
+      }
     });
 
     it("ứng viên: chỉ `done` + đã huỷ hết cây cũ + đã ghi xong thảm chờ mới sẵn sàng", () => {
