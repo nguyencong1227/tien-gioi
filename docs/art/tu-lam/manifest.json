@@ -5048,6 +5048,36 @@
           "ngay": "2026-12-19"
         }
       ]
+    },
+    "FX-03": {
+      "doi_tuong": "Vệt bổ xuống (chiêu đánh xuống đất / vùng / bẫy)",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "FX-03/hien-tai.png",
+        "chu_thich": "đang dùng: chibi 32x40 không có tư thế bổ riêng, mọi chiêu phát ba khung chém",
+        "co_goc": [32, 40],
+        "so_khung": 3
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "vệt bổ xuống bám mũi kiếm, nhân vật lớp 48x64",
+          "anh": "FX-03/T.png",
+          "chu_thich": "bốn khung bổ phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): vòng sóng chấn ba sắc quanh mũi kiếm ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
+          "co_goc": [72, 88],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        },
+        {
+          "chu": "U",
+          "ten": "vệt bổ xuống bám mũi kiếm, nhân vật lớp 40x52",
+          "anh": "FX-03/U.png",
+          "chu_thich": "bốn khung bổ phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): vòng sóng chấn ba sắc quanh mũi kiếm ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
+          "co_goc": [60, 72],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        }
+      ]
     }
   }
 }
