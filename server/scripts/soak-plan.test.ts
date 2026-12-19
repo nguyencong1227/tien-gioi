@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   HAN_VAN_ID,
   LEARNABLE_SLOTS,
+  MAPS,
+  PLAYER_RADIUS,
   getMap,
   SKILL_BY_ID,
   SKILL_MAX_LEVEL,
@@ -22,8 +24,11 @@ import {
   NGUYEN_ANH_REALM,
   NGUYEN_ANH_SKILL_IDS,
   allocateSoakRoles,
+  buildTravelEdgeCover,
   countRealms,
+  coveredTravelMaps,
   planM7Bots,
+  planTravelAssignments,
   seedSoakBot,
   slottedSkillIds,
   soakNaCount,
@@ -295,5 +300,86 @@ describe("seedSoakBot: tệp lưu soak thật ghi đúng kế hoạch và qua ki
     expect(report.totalFiles).toBe(100);
     expect(report.failedFiles).toEqual([]);
     expect(report.errorFiles).toBe(0);
+  });
+});
+
+describe("planTravelAssignments: phủ đủ mọi bản đồ MAPS mà không tăng số bot (#2302)", () => {
+  it("buildTravelEdgeCover phủ trọn 100% bản đồ MAPS với tập cạnh tối thiểu (15 bản đồ -> 8 cạnh)", () => {
+    const cover = buildTravelEdgeCover(MAPS);
+    const covered = new Set<string>();
+    for (const e of cover) {
+      covered.add(e.mapId);
+      covered.add(e.toMapId);
+    }
+    for (const m of MAPS) {
+      expect(covered.has(m.id), `thiếu bản đồ ${m.id}`).toBe(true);
+    }
+    // Với 15 bản đồ cây hiện tại (7 lá + 2 đỉnh trong kề nhau): đúng 8 cạnh, khớp countTravel = 8 của 100 bot --m7
+    if (MAPS.length === 15) {
+      expect(cover).toHaveLength(8);
+    }
+    // Không trùng cạnh vô hướng
+    const keys = new Set(
+      cover.map((e) =>
+        e.mapId < e.toMapId ? `${e.mapId}|${e.toMapId}` : `${e.toMapId}|${e.mapId}`,
+      ),
+    );
+    expect(keys.size).toBe(cover.length);
+  });
+
+  it("100 bot --m7 (chỉ 8 bot travel, giữ nguyên allocateSoakRoles): phủ đủ 100% bản đồ MAPS", () => {
+    const roles = allocateSoakRoles(100, soakNaCount(100, DEFAULT_NA_RATIO));
+    const assignments = planTravelAssignments(roles, 100, MAPS);
+    expect(assignments.size).toBe(8);
+    const covered = coveredTravelMaps(assignments);
+    for (const m of MAPS) {
+      expect(covered.has(m.id), `100 bot --m7 thiếu bản đồ ${m.id}`).toBe(true);
+    }
+  });
+
+  it("100 bot mặc định (10 bot travel): phủ đủ 100% MAPS và 2 bot dư đi thêm cạnh khác không trùng lặp sớm", () => {
+    const roles = allocateSoakRoles(100, 0);
+    const assignments = planTravelAssignments(roles, 100, MAPS);
+    expect(assignments.size).toBe(10);
+    const covered = coveredTravelMaps(assignments);
+    for (const m of MAPS) {
+      expect(covered.has(m.id), `100 bot mặc định thiếu bản đồ ${m.id}`).toBe(true);
+    }
+    const edgeKeys = new Set(
+      [...assignments.values()].map((e) =>
+        e.mapId < e.toMapId ? `${e.mapId}|${e.toMapId}` : `${e.toMapId}|${e.mapId}`,
+      ),
+    );
+    expect(edgeKeys.size).toBe(10);
+  });
+
+  it("mọi điểm xuất phát travel hợp lệ: cổng có thật, là cổng gần nhất với portal.spawn, spawn thoáng và có cổng quay lại", () => {
+    const roles = allocateSoakRoles(100, soakNaCount(100, DEFAULT_NA_RATIO));
+    const assignments = planTravelAssignments(roles, 100, MAPS);
+    for (const [botIdx, a] of assignments) {
+      expect(roles[botIdx - 1]).toBe("travel");
+      const fromMap = getMap(a.mapId)!;
+      const toMap = getMap(a.toMapId)!;
+      expect(fromMap, a.mapId).toBeDefined();
+      expect(toMap, a.toMapId).toBeDefined();
+      const portal = fromMap.portals.find((p) => p.id === a.portalId);
+      expect(portal, `${a.mapId}:${a.portalId}`).toBeDefined();
+      expect(portal!.toMap).toBe(a.toMapId);
+      // Cổng được giao phải là cổng GẦN NHẤT với portal.spawn (để vòng travel bước đúng vào nó)
+      let nearest = fromMap.portals[0]!;
+      for (const q of fromMap.portals) {
+        if (
+          Math.hypot(q.x - portal!.spawn.x, q.y - portal!.spawn.y) <
+          Math.hypot(nearest.x - portal!.spawn.x, nearest.y - portal!.spawn.y)
+        ) {
+          nearest = q;
+        }
+      }
+      expect(nearest.id).toBe(portal!.id);
+      // Vị trí spawn phải đứng được (không bị kiem-save báo pos_blocked)
+      expect(fromMap.circleBlocked(portal!.spawn.x, portal!.spawn.y, PLAYER_RADIUS)).toBe(false);
+      // Bản đồ đích phải có cổng quay lại mapId
+      expect(toMap.portals.some((p) => p.toMap === a.mapId)).toBe(true);
+    }
   });
 });

@@ -9,12 +9,14 @@
 import { mkdirSync } from "node:fs";
 import {
   HAN_VAN_ID,
+  MAPS,
   REALMS,
   SKILLS_M7,
   SKILL_MAX_LEVEL,
   skillReqMet,
   slotOpen,
   LEARNABLE_SLOTS,
+  type MapDef,
   type SkillBook,
   type SkillDef,
   DEFAULT_MAP_ID,
@@ -191,6 +193,131 @@ export interface SeedSoakBotOptions {
   coin: number;
   dir: string;
   plan: M7BotPlan | null;
+}
+
+export interface TravelAssignment {
+  /** Bản đồ xuất phát của bot `travel`. */
+  mapId: string;
+  /** Cổng xuất phát trên `mapId` (bot đứng tại `portal.spawn` trong khu an toàn quanh cổng và qua lại cặp `mapId <-> toMapId`). */
+  portalId: string;
+  /** Bản đồ đích của cổng `portalId`. */
+  toMapId: string;
+}
+
+function edgeKeyOf(a: string, b: string): string {
+  return a < b ? `${a}|${b}` : `${b}|${a}`;
+}
+
+/**
+ * Xây tập cạnh phủ tối thiểu (edge cover) trên đồ thị cổng của `maps`:
+ * mỗi bot `travel` chỉ cần đi qua lại ĐÚNG MỘT cổng gần nhất giữa `mapId <-> toMapId` (luôn nằm trong khu an toàn quanh cổng,
+ * không băng ngang bản đồ cảnh giới cao dễ gục), nên mỗi bot phủ được 2 bản đồ.
+ * - Bước 1: mọi bản đồ lá (bậc 1) bắt buộc lấy cạnh duy nhất nối với nó.
+ * - Bước 2: chọn các cạnh nối 2 bản đồ đều chưa được phủ (1 bot phủ thêm 2 bản đồ).
+ * - Bước 3: nếu còn bản đồ đơn lẻ chưa phủ, lấy 1 cạnh kề nó.
+ * Với cây 15 bản đồ hiện tại (`MAPS`), tập phủ tối thiểu gồm đúng 8 cạnh -> vừa khít `countTravel = 8` của 100 bot `--m7` (#2302).
+ */
+export function buildTravelEdgeCover(maps: readonly MapDef[] = MAPS): TravelAssignment[] {
+  const validIds = new Set(maps.map((m) => m.id));
+  const uniqueEdges: TravelAssignment[] = [];
+  const seenEdge = new Set<string>();
+  const adj = new Map<string, TravelAssignment[]>();
+
+  for (const m of maps) {
+    adj.set(m.id, []);
+  }
+  for (const m of maps) {
+    for (const p of m.portals ?? []) {
+      if (!validIds.has(p.toMap) || p.toMap === m.id) continue;
+      const directed: TravelAssignment = { mapId: m.id, portalId: p.id, toMapId: p.toMap };
+      adj.get(m.id)!.push(directed);
+      const key = edgeKeyOf(m.id, p.toMap);
+      if (!seenEdge.has(key)) {
+        seenEdge.add(key);
+        uniqueEdges.push(directed);
+      }
+    }
+  }
+
+  const covered = new Set<string>();
+  const chosenKeys = new Set<string>();
+  const cover: TravelAssignment[] = [];
+  const pick = (edge: TravelAssignment) => {
+    const key = edgeKeyOf(edge.mapId, edge.toMapId);
+    if (chosenKeys.has(key)) return;
+    chosenKeys.add(key);
+    cover.push(edge);
+    covered.add(edge.mapId);
+    covered.add(edge.toMapId);
+  };
+
+  // Bước 1: mọi đỉnh lá (bậc 1) bắt buộc phải chọn cạnh duy nhất kề nó
+  for (const m of maps) {
+    const edges = adj.get(m.id) ?? [];
+    if (edges.length === 1 && !covered.has(m.id)) {
+      pick(edges[0]!);
+    }
+  }
+  // Bước 2: cạnh nối hai đỉnh đều chưa phủ
+  for (const e of uniqueEdges) {
+    if (!covered.has(e.mapId) && !covered.has(e.toMapId)) {
+      pick(e);
+    }
+  }
+  // Bước 3: đỉnh đơn lẻ còn chưa phủ
+  for (const m of maps) {
+    if (covered.has(m.id)) continue;
+    const first = adj.get(m.id)?.[0];
+    if (first) pick(first);
+  }
+  return cover;
+}
+
+/**
+ * Phân bổ cặp cổng xuất phát cho mọi bot vai `"travel"` (theo chỉ số bot 1-based `1..bots`) mà KHÔNG đổi số bot của `allocateSoakRoles`:
+ * - `cover.length` bot đầu nhận trọn tập cạnh phủ tối thiểu `buildTravelEdgeCover(maps)` để phủ toàn bộ bản đồ.
+ * - Các bot `travel` dư (ví dụ 10 bot khi không `--m7` so với 8 cạnh phủ) nhận tiếp các cạnh còn lại chưa nằm trong `cover`, rồi xoay vòng.
+ */
+export function planTravelAssignments(
+  roles: readonly SoakRole[],
+  bots: number,
+  maps: readonly MapDef[] = MAPS,
+): Map<number, TravelAssignment> {
+  const cover = buildTravelEdgeCover(maps);
+  const validIds = new Set(maps.map((m) => m.id));
+  const coverKeys = new Set(cover.map((e) => edgeKeyOf(e.mapId, e.toMapId)));
+  const extras: TravelAssignment[] = [];
+  const seen = new Set(coverKeys);
+  for (const m of maps) {
+    for (const p of m.portals ?? []) {
+      if (!validIds.has(p.toMap) || p.toMap === m.id) continue;
+      const key = edgeKeyOf(m.id, p.toMap);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      extras.push({ mapId: m.id, portalId: p.id, toMapId: p.toMap });
+    }
+  }
+  const ordered = [...cover, ...extras];
+  const out = new Map<number, TravelAssignment>();
+  if (ordered.length === 0) return out;
+
+  let travelOrdinal = 0;
+  for (let i = 1; i <= bots; i++) {
+    if (roles[i - 1] !== "travel") continue;
+    out.set(i, ordered[travelOrdinal % ordered.length]!);
+    travelOrdinal++;
+  }
+  return out;
+}
+
+/** Tập bản đồ (cả hai đầu cổng) được bao phủ bởi kế hoạch `travel`. */
+export function coveredTravelMaps(assignments: ReadonlyMap<number, TravelAssignment>): Set<string> {
+  const out = new Set<string>();
+  for (const a of assignments.values()) {
+    out.add(a.mapId);
+    out.add(a.toMapId);
+  }
+  return out;
 }
 
 /**
