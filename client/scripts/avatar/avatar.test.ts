@@ -12,14 +12,17 @@ import {
   composeSlash,
   FX_CUNG,
   FX_KHUNG,
+  FX_MA,
   fxInfo,
   fxLe,
   fxLeY,
+  fxStripOf,
   slashFx,
   tipOf,
   tipPath,
   writeFx,
   writeFxShots,
+  writeFxTuLam,
 } from "./fx-slash.mjs";
 import { outfitLayer } from "./layers.mjs";
 import { ANIMS, lerpPose, pose, SIZES, skeleton } from "./rig.mjs";
@@ -540,6 +543,70 @@ describe("vệt chém bám mũi kiếm (lớp hiệu ứng, #1829 M6)", () => {
       }
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+// Thẻ FX-01 ở trang duyệt (A giao 19/12): người dùng tick vệt chém TRƯỚC khi B nạp vào game.
+describe("thẻ FX-01 ở trang duyệt (vệt chém bám mũi kiếm)", () => {
+  it("thẻ trong repo khớp bản sinh, giữ mã khác; T = lớp 48x64, U = 40x52, năm khung cỡ ô VỆT; hình đang dùng ba khung 32x40", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-fx01-"));
+    try {
+      fs.writeFileSync(
+        path.join(tmp, "manifest.json"),
+        JSON.stringify({ phien_ban: 1, ma: { "Q-02": { phuong_an: [{ chu: "T" }] } } }),
+      );
+      writeFxTuLam(tmp);
+      const m = JSON.parse(fs.readFileSync(path.join(tmp, "manifest.json"), "utf-8"));
+      const real = JSON.parse(fs.readFileSync(repo("docs/art/tu-lam/manifest.json"), "utf-8"));
+      expect(FX_MA).toBe("FX-01");
+      expect(m.ma["Q-02"]).toEqual({ phuong_an: [{ chu: "T" }] });
+      expect(m.ma[FX_MA]).toEqual(real.ma[FX_MA]);
+      expect(real.ma[MA]).toBeDefined(); // thẻ NV-05 không bị thẻ mới đè
+      expect(m.ma[FX_MA].nhom).toBe("HU");
+      expect([m.ma[FX_MA].hien_tai.co_goc, m.ma[FX_MA].hien_tai.so_khung]).toEqual([[32, 40], 3]);
+      expect(m.ma[FX_MA].phuong_an.map((p: any) => [p.chu, p.co_goc, p.so_khung])).toEqual([
+        ["T", [72, 88], 5],
+        ["U", [60, 72], 5],
+      ]);
+      for (const f of ["T.png", "U.png", "hien-tai.png"])
+        expect(
+          fs
+            .readFileSync(path.join(tmp, FX_MA, f))
+            .equals(fs.readFileSync(repo(`docs/art/tu-lam/${FX_MA}/${f}`))),
+          f,
+        ).toBe(true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("dải của thẻ: đúng cỡ ảnh, nền kín (không điểm trong suốt), khung 2-4 CÓ vệt nhuộm còn khung 0-1 thì không", () => {
+    // ba sắc của màu nhuộm mẫu: tính từ CHÍNH hàm nhuộm, rồi đếm điểm ảnh mang các sắc đó ở phần vệt (khung có vệt trừ khung cùng tư thế không vệt)
+    for (const S of SZ) {
+      const fw = S.W + 2 * fxLe(S);
+      const fh = S.H + 2 * fxLeY(S);
+      const strip = fxStripOf(S);
+      expect([strip.w, strip.h]).toEqual([5 * fw, fh]);
+      const png = decodePNG(strip.toPNG());
+      for (let y = 0; y < fh; y++)
+        for (let x = 0; x < 5 * fw; x++) expect(png.alpha(x, y)).toBe(255);
+      for (let f = 0; f < 5; f++) {
+        const co = decodePNG(composeSlash(S, LOOKS.nam, "right", f, rampOf(0x9fdcff)).toPNG());
+        const khong = decodePNG(composeSlash(S, LOOKS.nam, "right", f, null).toPNG());
+        let vet = 0;
+        let khop = 0;
+        for (let y = 0; y < fh; y++)
+          for (let x = 0; x < fw; x++) {
+            const khac = co.alpha(x, y) !== khong.alpha(x, y) || co.rgb(x, y) !== khong.rgb(x, y);
+            if (!khac) continue;
+            vet++;
+            // điểm của vệt nằm NGUYÊN trong dải (đè lên nền), đúng ô của khung f
+            if (png.rgb(f * fw + x, y) === co.rgb(x, y)) khop++;
+          }
+        expect(vet > 0, `${S.id} khung ${f}`).toBe(FX_KHUNG.includes(f));
+        expect(khop).toBe(vet);
+      }
     }
   });
 });

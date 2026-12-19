@@ -4988,6 +4988,36 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "FX-01": {
+      "doi_tuong": "Vệt chém (đòn đánh thường)",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "FX-01/hien-tai.png",
+        "chu_thich": "đang dùng: chibi 32x40, ba khung chém phải, vệt vẽ liền trong thân (không nhuộm theo hệ)",
+        "co_goc": [32, 40],
+        "so_khung": 3
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "vệt bám mũi kiếm, nhân vật lớp 48x64",
+          "anh": "FX-01/T.png",
+          "chu_thich": "năm khung chém phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): vệt trăng khuyết ba sắc bám mũi kiếm ở khung 2-4, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); xuống / lên là cung ước lệ",
+          "co_goc": [72, 88],
+          "so_khung": 5,
+          "ngay": "2026-12-19"
+        },
+        {
+          "chu": "U",
+          "ten": "vệt bám mũi kiếm, nhân vật lớp 40x52",
+          "anh": "FX-01/U.png",
+          "chu_thich": "năm khung chém phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): vệt trăng khuyết ba sắc bám mũi kiếm ở khung 2-4, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); xuống / lên là cung ước lệ",
+          "co_goc": [60, 72],
+          "so_khung": 5,
+          "ngay": "2026-12-19"
+        }
+      ]
     }
   }
 }
