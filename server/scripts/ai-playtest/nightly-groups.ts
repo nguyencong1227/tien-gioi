@@ -1,4 +1,4 @@
-// Hai nhóm bước của bộ chơi thử AI cho nightly (#1780): MỘT nguồn cho `--scenario` của hai script `e2e:ai-playtest-*` trong `server/package.json`.
+// Ba nhóm bước của bộ chơi thử AI cho nightly (#1780): MỘT nguồn cho `--scenario` của các script `e2e:ai-playtest-*` trong `server/package.json`.
 // `nightly-groups.test.ts` canh: mọi nhóm (`scenario`) của `STEPS` thuộc ĐÚNG MỘT script (không bước nào bị bỏ quên khỏi nightly, không bước nào chạy hai lần),
 // và `package.json` đúng bằng bảng này. Thêm bước thuộc nhóm MỚI mà quên khai ở đây thì test đỏ.
 
@@ -6,4 +6,5 @@
 export const NIGHTLY_SCENARIOS: Readonly<Record<string, readonly string[]>> = {
   "e2e:ai-playtest-chuong": ["travel", "dialogs"],
   "e2e:ai-playtest-khung": ["enter", "move", "panels", "social", "quests"],
+  "e2e:ai-playtest-touch": ["touch"],
 };
