@@ -71,7 +71,12 @@ import {
 import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
-import { planRocks, type RockTile, type TileGrid } from "../gfx/scenery/scenery-tile";
+import {
+  planFloorTiles,
+  planRocks,
+  type GridTile,
+  type TileGrid,
+} from "../gfx/scenery/scenery-tile";
 import { sceneryEnabled, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
 import {
   TreeSpriteCache,
@@ -488,6 +493,8 @@ const SCENERY_BUDGET_MS = 1.5;
 const SCENERY_APPLY_DELAY_MS = 600;
 /** Số sprite cây mặc định huỷ mỗi khung sau khi cảnh quan thay cây (~1,5 ms ở CPU 4x). */
 const SCENERY_RETIRE_PER_FRAME = 120;
+/** Số ô thảm ghi vào lớp `decor` mỗi khung (~2 us mỗi ô ở CPU 4x => ~2 ms): thảm nhiều nghìn ô (Hàn Vân 2881) ghi một lúc mất ~7 ms; thảm hiện dần qua vài khung thì mắt không thấy. Đá KHÔNG chia lô (phải đổi cùng khung với sprite đá tảng). */
+const SCENERY_TILES_PER_FRAME = 800;
 
 interface SlashFxItem {
   g: Phaser.GameObjects.Graphics;
@@ -733,6 +740,8 @@ export class WorldScene extends Phaser.Scene {
   private readonly occSubjects: OccSubject[] = [];
   /** Sprite cây mặc định đã bị thay (ẩn), chờ huỷ dần mỗi khung. */
   private retiringTrees: Phaser.GameObjects.Image[] = [];
+  /** Thảm chờ ghi vào lớp `decor` (lát 3b-2): `stepScenery` ghi `SCENERY_TILES_PER_FRAME` ô mỗi khung. Bỏ khi dựng lại / đổi bản đồ (lớp ô cũ đã huỷ). */
+  private pendingGridTiles: GridTile[] = [];
   /** Số thứ tự lần xin `scenery.json`: tăng khi dựng lại / rời bản đồ để lần tải dở về muộn bị bỏ. */
   private scenerySeq = 0;
   /** Cảnh quan (L2 của #2146, sau cờ `?scenery=1` mặc định TẮT): việc rải đang chạy theo lát (mỗi khung <= `SCENERY_BUDGET_MS`) và hình tạm theo loại. */
@@ -773,8 +782,14 @@ export class WorldScene extends Phaser.Scene {
     /** Chia nhỏ thời gian thay cây (ms): tạo sprite mới / huỷ cây mặc định. */
     createMs?: number;
     destroyMs?: number;
-    /** Riêng thời gian `putRockTiles` (ms): ghi gid đá 1x1 vào lớp `decor` (đã nằm trong `destroyMs`). */
+    /** Riêng thời gian ghi ô (ms): `putGridTiles` cho đá 1x1 + thảm vào lớp `decor` (đã nằm trong `destroyMs`). */
     putMs?: number;
+    /** Thảm (lát 3b-2): số thảm vẽ bằng Ô của lớp `decor`; số bỏ vì ô nguồn đã có gì (cỏ cao / đá / thân cây / thảm khác); số bỏ vì không vẽ được bằng ô (khung ngoài lưới, chân khác 1x1). */
+    thamTiles?: number;
+    /** Thảm còn chờ ghi vào lớp `decor` (giảm dần mỗi khung; 0 = đã ghi hết). */
+    thamPending?: number;
+    thamOccupied?: number;
+    thamUndrawable?: number;
   };
   private visualSeq = 0;
   /** Atlas quái (các gói `atlas:hoa_than`, `atlas:luyen_hu`..., `gfx/atlas-overlay.ts`): gói đang xin / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần MỖI gói). */
@@ -1332,6 +1347,7 @@ export class WorldScene extends Phaser.Scene {
     this.occ = undefined; // sprite vật che đã bị huỷ cùng `visualTrees`
     for (const tr of this.retiringTrees) tr.destroy(); // cây mặc định đã thay mà chưa kịp huỷ
     this.retiringTrees = [];
+    this.pendingGridTiles = []; // thảm chờ ghi thuộc lớp ô vừa huỷ
     this.sceneryRun = undefined; // việc rải dở dang thuộc nền vừa gỡ
     this.scenerySeq++; // lần tải `scenery.json` dở dang của bản đồ cũ về muộn thì bị bỏ
     this.scenery = undefined;
@@ -1464,6 +1480,7 @@ export class WorldScene extends Phaser.Scene {
    */
   private startScenery() {
     this.sceneryRun = undefined;
+    this.pendingGridTiles = [];
     this.scenery = undefined;
     const seq = ++this.scenerySeq;
     if (typeof window === "undefined" || !sceneryEnabled(window.location.search)) return;
@@ -1520,6 +1537,17 @@ export class WorldScene extends Phaser.Scene {
       // huỷ dần cây mặc định đã thay (lô cố định mỗi khung, không đột biến thời gian khung)
       const n = Math.min(SCENERY_RETIRE_PER_FRAME, this.retiringTrees.length);
       for (const tr of this.retiringTrees.splice(this.retiringTrees.length - n, n)) tr.destroy();
+    }
+    if (this.pendingGridTiles.length > 0) {
+      // thảm ghi dần vào lớp `decor` (lô cố định mỗi khung, không đột biến thời gian khung)
+      const t = performance.now();
+      const n = Math.min(SCENERY_TILES_PER_FRAME, this.pendingGridTiles.length);
+      this.putGridTiles(this.pendingGridTiles.splice(this.pendingGridTiles.length - n, n));
+      const sc = this.scenery;
+      if (sc) {
+        sc.putMs = (sc.putMs ?? 0) + (performance.now() - t);
+        sc.thamPending = this.pendingGridTiles.length;
+      }
     }
     const run = this.sceneryRun;
     if (!run) return;
@@ -1586,6 +1614,10 @@ export class WorldScene extends Phaser.Scene {
     st.rockCovered = rockCovered;
     st.rocks = 0;
     st.rockTiles = 0;
+    st.thamTiles = 0;
+    st.thamPending = 0;
+    st.thamOccupied = 0;
+    st.thamUndrawable = 0;
     const rocksOk = rocks.length > 0 && rockCovered === rockCells;
     st.rockState = rocks.length === 0 ? "none" : rocksOk ? "done" : "kept";
     if (covered !== treeCells || !this.textures.exists(key)) {
@@ -1595,7 +1627,16 @@ export class WorldScene extends Phaser.Scene {
     }
     const fresh: Phaser.GameObjects.Image[] = [];
     // Đá 1x1 có khung trên lưới tileset vẽ bằng Ô của lớp `decor` (cùng một lô với nền, không vỡ lô như sprite xen theo `y`); đá tảng và khung ngoài lưới vẫn là `Image`
-    const plan = planRocks(rocksOk ? rocks : [], frames, this.rockTileGrid(key));
+    const grid = this.tileGrid(key);
+    const plan = planRocks(rocksOk ? rocks : [], frames, grid);
+    // Thảm 16x16 (lát 3b-2) cũng là Ô của lớp `decor`, CHỈ ở ô nguồn TRỐNG của `visual.json` (không đè cỏ cao / đá / thân cây): sát đất nên không vi phạm quy tắc "Ô hay Image"
+    const vm = this.visualMap!;
+    const tham = planFloorTiles(
+      set.floor.filter((p) => p.kind.group === "tham"),
+      frames,
+      grid,
+      (x, y) => vm.decor[y * vm.width + x] === 0,
+    );
     try {
       const made = this.createSceneryTrees(set, looks, frames, key, fresh, plan.images);
       st.realFrames = made.real;
@@ -1608,6 +1649,10 @@ export class WorldScene extends Phaser.Scene {
       st.rockState = rocks.length === 0 ? "none" : "kept";
       st.rocks = 0;
       st.rockTiles = 0;
+      st.thamTiles = 0;
+      st.thamPending = 0;
+      st.thamOccupied = 0;
+      st.thamUndrawable = 0;
       st.error = e instanceof Error ? e.message : String(e);
       return;
     }
@@ -1618,12 +1663,17 @@ export class WorldScene extends Phaser.Scene {
       this.retiringTrees.push(tr);
     }
     // Ô đá mặc định (GID 622 ở lớp `decor`, đúng một ô nhìn mỗi ô `T.Rock`): gỡ SAU KHI sprite cảnh đã dựng xong (lỗi ở bước trên thì chưa gỡ gì); đá vẽ bằng ô thì ĐỔI gid tại chỗ
+    const tp = performance.now();
     if (rocksOk) {
       this.removeRockTiles(plan.images);
-      const tp = performance.now();
-      this.putRockTiles(plan.tiles);
-      st.putMs = performance.now() - tp; // riêng thời gian ghi ô (A hỏi ở #2261: không để `putTileAt` từng ô ăn thời gian khung đầu)
+      this.putGridTiles(plan.tiles);
     }
+    st.putMs = performance.now() - tp; // riêng thời gian ghi ô ĐÁ (A hỏi ở #2261: không để `putTileAt` từng ô ăn thời gian khung đầu); thảm ghi dần ở `stepScenery`
+    this.pendingGridTiles = tham.tiles.slice();
+    st.thamPending = tham.tiles.length;
+    st.thamTiles = tham.tiles.length;
+    st.thamOccupied = tham.occupied;
+    st.thamUndrawable = tham.undrawable;
     const t2 = performance.now();
     this.visualTrees = fresh; // gồm cả sprite cảnh chặn (cùng độ sâu theo `y`, không vào bộ mờ vì thấp hơn 3 ô)
     this.buildOccluders(); // cổ thụ cao >= 3 ô vào bộ mờ che người (L3)
@@ -1634,8 +1684,8 @@ export class WorldScene extends Phaser.Scene {
     st.destroyMs = t2 - t1;
   }
 
-  /** Tileset của lớp `decor` + cỡ ảnh texture thật cho `planRocks`; `null` (mọi đá vẽ bằng `Image`) khi thiếu bản đồ hình hoặc texture. */
-  private rockTileGrid(key: string): TileGrid | null {
+  /** Tileset của lớp `decor` + cỡ ảnh texture thật cho `planRocks` / `planFloorTiles`; `null` (mọi đá vẽ bằng `Image`, không thảm) khi thiếu bản đồ hình hoặc texture. */
+  private tileGrid(key: string): TileGrid | null {
     const ts = this.visualMap?.tileset;
     const src = this.textures.exists(key) ? this.textures.get(key).source[0] : undefined;
     if (!ts || !src) return null;
@@ -1650,8 +1700,8 @@ export class WorldScene extends Phaser.Scene {
     };
   }
 
-  /** Ghi gid đá vào lớp `decor` (thay GID 622 tại chỗ, lật ngang nếu khuôn lật). Không đổi `map.tiles` (va chạm). */
-  private putRockTiles(tiles: readonly RockTile[]) {
+  /** Ghi gid đá / thảm vào lớp `decor` (đá: thay GID 622 tại chỗ; thảm: vào ô trống; lật ngang nếu khuôn lật). Không đổi `map.tiles` (va chạm). */
+  private putGridTiles(tiles: readonly GridTile[]) {
     const decor = this.visualLayers[1];
     if (!decor) return;
     for (const t of tiles) {

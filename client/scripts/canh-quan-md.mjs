@@ -234,7 +234,8 @@ export function readSheet(mapId, sheet, errors) {
             isInt(c.col, 0, GRID_COLS - 1) &&
             isInt(c.row, 0, 4096) &&
             1 + GRID_STEP * c.row >= sheet.offsetY &&
-            1 + GRID_STEP * c.row - sheet.offsetY + GRID_TILE <= sheet.h,
+            1 + GRID_STEP * c.row - sheet.offsetY + GRID_TILE <= sheet.h &&
+            1 + GRID_STEP * c.col + GRID_TILE <= sheet.w, // biên phải: tờ hẹp hơn 22 cột (nit của C ở #2260)
         );
       if (!ok) {
         e(
@@ -246,8 +247,15 @@ export function readSheet(mapId, sheet, errors) {
     const taken =
       f.cells !== undefined ? f.cells : f.col !== undefined ? [{ col: f.col, row: f.row }] : [];
     let clash = false;
+    const own = new Set(); // ô lưới của CHÍNH khung này: `cells` lặp một ô là vẽ chồng hai phần của hình lên nhau (nit của C ở #2260)
     for (const c of taken) {
       const key = `${c.col},${c.row}`;
+      if (own.has(key)) {
+        e(`khung "${name}": ô lưới (${c.col}, ${c.row}) lặp trong chính cells của khung`);
+        clash = true;
+        break;
+      }
+      own.add(key);
       const other = gridUsed.get(key);
       if (other !== undefined) {
         e(`khung "${name}": ô lưới (${c.col}, ${c.row}) đã thuộc khung "${other}"`);
