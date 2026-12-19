@@ -18,6 +18,7 @@ const TRUC_CO = ["ngan_ho", "nhi_vi_linh_ho", "hong_diep_ho"] as const;
 const KIM_DAN = ["huyen_ho", "ngu_vi_yeu_ho", "cuu_vi_thien_ho"] as const;
 const HO_TOC = [...TRUC_CO, ...KIM_DAN] as const;
 const TRUM_HO = ["ngoc_dien_ho_co", "van_tuong_ho_vuong"] as const;
+const TRUM_XA = ["huyen_lan_xa_quan", "bach_mieu_xa_vuong"] as const;
 const XA_TOC = [
   "thanh_lan_mang",
   "xa_tram",
@@ -279,6 +280,81 @@ describe("Xà tộc: Kim Đan, cùng nhịp Sương Hồ / Thạch Quy (không c
       const coin = (id: string) => monsterEconomy(MONSTER_BY_ID[id], 3, t)?.totalCoinPerHour ?? 0;
       const best = Math.max(coin("suong_ho"), coin("thach_quy"));
       for (const id of XA_TOC) expect(coin(id) / best, `${id} t${t}`).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
+// ---- Hai trùm Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A2, #2104): CHƯA SINH. ----
+// Khuôn hai trùm Hồ-A2 (#2099): kind `boss: true` mượn khung `han_giao_au`, bộ chiêu mượn HÌNH có sẵn qua `bossViolations`, đo `trum.ts` (đội 1-2 không hạ, đội 3-4 hạ <= 3 phút).
+describe("Xà tộc: hai trùm (lát Xà-A2): kind `boss: true` mượn khung han_giao_au, bộ chiêu qua `bossViolations`, không solo được", () => {
+  it("dữ liệu: hai kind trùm, bậc Kim Đan, `art` mượn `han_giao_au` (radius <= 6 px), CHƯA SINH ở đâu, trùm nhỏ ~0,55x máu trùm chương và công thấp hơn", () => {
+    for (const id of TRUM_XA) {
+      const m = MONSTER_BY_ID[id];
+      expect(m.boss, id).toBe(true);
+      expect(MONSTER_REALM[id], id).toBe(3);
+      expect(m.art?.like, id).toBe("han_giao_au");
+      expect(Math.abs(m.radius - MONSTER_BY_ID.han_giao_au.radius), id).toBeLessThanOrEqual(6);
+      expect(getMap("lac_ha")?.monsterCapOf(id), id).toBe(0);
+      expect(getMap("ma_xa_hoang")?.monsterCapOf(id), id).toBe(0);
+      expect(bossDef(id), id).toBeDefined();
+    }
+    expect(monsterArtViolations()).toEqual([]);
+    const nho = MONSTER_BY_ID.huyen_lan_xa_quan;
+    const chuong = MONSTER_BY_ID.bach_mieu_xa_vuong;
+    expect(nho.hp / chuong.hp, "trùm nhỏ / chương máu").toBeGreaterThanOrEqual(0.5);
+    expect(nho.hp / chuong.hp, "trùm nhỏ / chương máu").toBeLessThanOrEqual(0.6);
+    expect(nho.atk).toBeLessThan(chuong.atk);
+    // dễ hơn Hắc Giao (trùm Kim Đan của bí cảnh / ngoài hoang) cả về máu lẫn tu vi
+    expect(chuong.hp).toBeLessThan(MONSTER_BY_ID.hac_giao.hp);
+    expect(chuong.exp).toBeLessThan(MONSTER_BY_ID.hac_giao.exp);
+  });
+
+  it("bộ chiêu: Huyền Lân một giai đoạn không triệu hồi; Bách Miếu ba giai đoạn (Lột xác từ 50 % gọi hai Thanh Lân Mãng, cuồng nộ từ 25 %), KHÔNG chiêu hồi; `bossViolations` sạch", () => {
+    const nho = bossDef("huyen_lan_xa_quan");
+    const chuong = bossDef("bach_mieu_xa_vuong");
+    expect(nho.phases.length).toBe(1);
+    expect(nho.maxAdds).toBe(0);
+    expect(nho.abilities.some((a) => a.shape.t === "heal" || a.shape.t === "summon")).toBe(false);
+    expect(chuong.phases.map((p) => [p.id, p.fromHp])).toEqual([
+      ["dau", 1],
+      ["loi_xac", 0.5],
+      ["cuong_no", 0.25],
+    ]);
+    expect(chuong.maxAdds).toBe(2);
+    const summon = chuong.abilities.find((a) => a.shape.t === "summon");
+    expect(summon?.shape).toEqual({ t: "summon", kind: "thanh_lan_mang", count: 2 });
+    expect(MONSTER_BY_ID.thanh_lan_mang).toBeDefined();
+    // Trùm hoang KHÔNG hồi máu (không phải bí cảnh), cuồng nộ là GIAI ĐOẠN cuối chứ KHÔNG phải `enrage` thời gian
+    expect(chuong.enrage).toBeUndefined();
+    expect(chuong.abilities.some((a) => a.shape.t === "heal")).toBe(false);
+    // Cuồng nộ từ 25 %: giai đoạn cuối nhanh + nặng hơn giai đoạn đầu
+    expect(chuong.phases[2]!.atkMult).toBeGreaterThan(chuong.phases[0]!.atkMult);
+    expect(chuong.phases[2]!.abilities).toContain("xa_loi_xac");
+    expect(bossViolations([nho, chuong])).toEqual([]);
+  });
+
+  it("mỗi đòn <= 55 % khí huyết tối đa của người đúng bậc (Kim Đan, `bossStep` theo level loài)", () => {
+    expect(bossStep(bossDef("huyen_lan_xa_quan")).step).toBeLessThan(
+      bossStep(bossDef("bach_mieu_xa_vuong")).step,
+    );
+    for (const id of TRUM_XA) {
+      const hf = hitFractions(bossDef(id));
+      expect(hf.length, id).toBeGreaterThan(0);
+      for (const h of hf)
+        expect(h.fraction, `${id}.${h.ability}`).toBeLessThanOrEqual(ASSUME_BOSS.maxHitFraction);
+    }
+  });
+
+  it("cần ĐỘI: một và hai người không hạ nổi; đội 3-4 hạ được trong <= 3 phút thật (3 trận mô phỏng)", () => {
+    for (const id of TRUM_XA) {
+      for (const party of [1, 2]) {
+        expect(summarizeBossFights(bossDef(id), party, 3).winRate, `${id} đội ${party}`).toBe(0);
+      }
+      for (const party of [3, 4]) {
+        const s = summarizeBossFights(bossDef(id), party, 3);
+        expect(s.winRate, `${id} đội ${party}`).toBe(1);
+        expect(s.realMinutes!, `${id} đội ${party}`).toBeLessThanOrEqual(3);
+      }
     }
   });
 });

@@ -134,6 +134,9 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   bich_lan_xa: 0x4ad0a0, // ngọc bích (Bích Lân Xà)
   xa_ma_mang: 0x6a6a80, // đen bóng ma (Ma Xà Thủ)
   kim_lan_mang: 0xe0b84a, // vàng vảy kim (Kim Lân Mãng)
+  // Hai trùm Xà (#2104 lát Xà-A2): khác thường Xà & Hồ hồng; trùm chương xám tro nét "xác cũ" cháy miếu
+  huyen_lan_xa_quan: 0x4ab89a, // xanh ngọc (trùm nhỏ Xà)
+  bach_mieu_xa_vuong: 0x8a857a, // xám tro (trùm chương Xà; xác cũ cháy miếu)
 };
 
 /** Quái `kind` trong sổ game; id lạ / độc ("constructor", "__proto__") là `undefined` (state do server gửi, không tin). */
