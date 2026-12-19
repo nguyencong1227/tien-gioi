@@ -2,10 +2,13 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { gridGidOfFrame, planRocks, type TileGrid } from "./scenery-tile";
+import { gridGidOfFrame, planFloorTiles, planRocks, type TileGrid } from "./scenery-tile";
 import { sceneryFromPackJson } from "./scenery-pack";
 import { blockingScenes } from "./scenery-sprite";
 import type { PlacedScenery, SceneryFrame, SceneryKind } from "./scenery-types";
+import { getMap, T } from "@tien-gioi/shared";
+import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
+import { npcSpotsOf, placeScenery } from "./scenery-place";
 
 /** Tileset thật của gói: firstgid 10, 22 cột, lề 1, khe 2, ảnh đã nối 396 x 676. */
 const GRID: TileGrid = {
@@ -167,6 +170,95 @@ describe("planRocks: chia cảnh chặn thành ô và Image", () => {
   });
 });
 
+describe("planFloorTiles: chọn thảm vẽ bằng Ô (lát 3b-2)", () => {
+  const tham = (id: string, w: number, d: number, frames: string[]): SceneryKind => ({
+    id,
+    group: "tham",
+    blocks: false,
+    w,
+    d,
+    height: 1,
+    frames,
+    density: "day",
+    grows: ["co"],
+    priority: 1,
+  });
+  const FR = new Map<string, SceneryFrame>([
+    ["co_0", cell(3, 28)],
+    ["co_1", cell(4, 28)],
+    ["ngoai_0", { x: 2, y: 600, w: 16, h: 16, ax: 8, ay: 16 }],
+    ["to_0", { x: 2, y: 104, w: 32, h: 32, ax: 16, ay: 32 }],
+  ]);
+  const co = tham("m.tham.co", 1, 1, ["co_0", "co_1"]);
+  const ngoai = tham("m.tham.ngoai", 1, 1, ["ngoai_0"]);
+  const to = tham("m.tham.to", 1, 1, ["to_0"]);
+  const rong = tham("m.tham.rong", 2, 1, ["co_0"]);
+  const empty = () => true;
+
+  it("thảm 1x1 trên lưới vào ô nguồn trống -> ô (gid theo biến thể, lật giữ nguyên, thứ tự giữ nguyên)", () => {
+    const items = [place(co, 1, 2, 0, false), place(co, 5, 6, 1, true), place(co, 7, 8, 9)];
+    const plan = planFloorTiles(items, FR, GRID, empty);
+    expect(plan.tiles).toEqual([
+      { x: 1, y: 2, gid: 10 + 28 * 22 + 3, flip: false },
+      { x: 5, y: 6, gid: 10 + 28 * 22 + 4, flip: true },
+      { x: 7, y: 8, gid: 10 + 28 * 22 + 3, flip: false }, // biến thể quá dải rơi về khung 0
+    ]);
+    expect(plan.occupied).toBe(0);
+    expect(plan.undrawable).toBe(0);
+  });
+
+  it("`isEmpty` nhận đúng (x, y) của thảm (không đảo trục); ô nguồn đã có gì thì thảm bị BỎ, không đè (đếm `occupied`)", () => {
+    const seen: string[] = [];
+    const plan = planFloorTiles([place(co, 3, 4), place(co, 9, 2)], FR, GRID, (x, y) => {
+      seen.push(`${x},${y}`);
+      return !(x === 3 && y === 4);
+    });
+    expect(seen).toEqual(["3,4", "9,2"]);
+    expect(plan.tiles.map((t) => `${t.x},${t.y}`)).toEqual(["9,2"]);
+    expect(plan.occupied).toBe(1);
+  });
+
+  it("hai thảm cùng một ô: chỉ thảm đầu được vẽ, thảm sau tính `occupied` (một ô decor một gid)", () => {
+    const plan = planFloorTiles([place(co, 3, 4, 0), place(co, 3, 4, 1)], FR, GRID, empty);
+    expect(plan.tiles).toEqual([{ x: 3, y: 4, gid: 10 + 28 * 22 + 3, flip: false }]);
+    expect(plan.occupied).toBe(1);
+    // khác ô theo cả hai trục không bị coi là trùng (khoá ô không nhầm (x, y) với (y, x))
+    const two = planFloorTiles([place(co, 3, 4), place(co, 4, 3)], FR, GRID, empty);
+    expect(two.tiles).toHaveLength(2);
+  });
+
+  it("khung ngoài lưới / khung to / chân khác 1x1 / thiếu khung / không có lưới -> `undrawable` (thảm không có đường Image), không bao giờ ném lỗi", () => {
+    const items = [
+      place(ngoai, 1, 1),
+      place(to, 2, 2),
+      place(rong, 3, 3),
+      place(tham("m.tham.thieu", 1, 1, ["khong_co"]), 4, 4),
+      place(co, 5, 5),
+    ];
+    const plan = planFloorTiles(items, FR, GRID, empty);
+    expect(plan.tiles).toHaveLength(1);
+    expect(plan.undrawable).toBe(4);
+    const none = planFloorTiles(items, FR, null, empty);
+    expect(none.tiles).toEqual([]);
+    expect(none.undrawable).toBe(items.length);
+  });
+
+  it("tiles + occupied + undrawable = đúng số thảm đầu vào (không mất, không nhân đôi)", () => {
+    const items = [
+      place(co, 1, 1),
+      place(co, 1, 1),
+      place(ngoai, 2, 2),
+      place(co, 3, 3),
+      place(rong, 4, 4),
+      place(co, 5, 5, 1, true),
+    ];
+    const plan = planFloorTiles(items, FR, GRID, (x) => x !== 3);
+    expect(plan.tiles.length + plan.occupied + plan.undrawable).toBe(items.length);
+    expect(plan.occupied).toBe(2); // trùng ô (1,1) + ô nguồn (3,3) đã có gì
+    expect(plan.undrawable).toBe(2);
+  });
+});
+
 // ---- đối chiếu với gói THẬT (visual.json + scenery.json + ảnh đã nối) và bảng khung của Dev I -----------------
 const repo = (rel: string) => fileURLToPath(new URL(`../../../../${rel}`, import.meta.url));
 const readJson = (rel: string) => JSON.parse(fs.readFileSync(repo(rel), "utf-8"));
@@ -238,5 +330,38 @@ describe.each(REAL_MAPS)("gói thật `%s`", (mapId) => {
     expect(plan.images).toEqual(big);
     // `blockingScenes` nhận cả hai dạng; kiểm một lần tên hàm còn đúng nghĩa
     expect(blockingScenes({ objects: big, floor: small } as never)).toHaveLength(placed.length);
+  });
+
+  it("thảm thật (rải 3 bậc): mọi thảm là 1x1 khung trên lưới (không `undrawable`), chỉ vào ô nguồn TRỐNG, không trùng ô, không nằm trên ô chặn, bỏ vì cỏ cao <= 10 %", () => {
+    adoptTiledMapFiles();
+    const decor = (visual.layers as { name: string; data: number[] }[]).find(
+      (l) => l.name === "decor",
+    )!.data;
+    const W = visual.width as number;
+    const map = getMap(mapId)!;
+    const cat = sceneryFromPackJson(raw, mapId, ["cay", "tham", "canh"])!.catalog;
+    for (const tier of ["low", "mid", "high"] as const) {
+      const set = placeScenery(map, cat, tier, npcSpotsOf(mapId));
+      const items = set.floor.filter((p) => p.kind.group === "tham");
+      expect(items.length, `${mapId}/${tier}`).toBeGreaterThan(300);
+      const plan = planFloorTiles(items, cat.frames, grid, (x, y) => decor[y * W + x] === 0);
+      expect(plan.undrawable, `${mapId}/${tier}`).toBe(0);
+      expect(plan.tiles.length + plan.occupied, `${mapId}/${tier}`).toBe(items.length);
+      expect(
+        plan.occupied / items.length,
+        `${mapId}/${tier} bỏ vì ô nguồn không trống`,
+      ).toBeLessThan(0.1);
+      const seen = new Set<number>();
+      for (const t of plan.tiles) {
+        expect(decor[t.y * W + t.x], `${mapId}/${tier} (${t.x},${t.y})`).toBe(0);
+        const tt = map.tiles[t.y * map.def.w + t.x];
+        expect(tt !== T.Tree && tt !== T.Rock, `${mapId}/${tier} (${t.x},${t.y}) ô chặn`).toBe(
+          true,
+        );
+        expect(seen.has(t.y * 65536 + t.x)).toBe(false);
+        seen.add(t.y * 65536 + t.x);
+        expect(t.gid).toBeGreaterThanOrEqual(grid.firstgid + grid.baseRows * grid.columns);
+      }
+    }
   });
 });

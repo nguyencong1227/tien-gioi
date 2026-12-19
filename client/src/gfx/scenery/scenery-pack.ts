@@ -13,26 +13,32 @@ import { TEMP_FRAME_ID, type TempLook } from "./scenery-temp";
 export const sceneryPackPath = (mapId: string): string => `map-${mapId}/scenery.json`;
 
 /**
- * Nhóm loại ĐÃ CÓ HÌNH để vẽ: `cay` (hình tạm hoặc khung thật) và `canh` CHẶN có khung THẬT (lát 3a của L4: đá nền Cao 1 + đá tảng, thay đúng số ô `T.Rock`); thảm và cảnh KHÔNG chặn
- * chờ lát 3b. Bộ rải chỉ nhận catalog của nhóm này: loại khác bị bỏ ngay lúc chuyển đổi (không rải rồi vứt: tiết kiệm CPU và bảo đảm khuôn phủ khớp đúng số ô `T.Tree` / `T.Rock`).
- * Cảnh chặn dùng khung TẠM (`tg_tree`, gói chưa có tờ cảnh quan của I) cũng bị bỏ: vẽ một cái cây thay cho tảng đá là sai, đá giữ ô mặc định.
+ * Nhóm loại ĐÃ CÓ HÌNH để vẽ: `cay` (hình tạm hoặc khung thật), `canh` CHẶN có khung THẬT (lát 3a của L4: đá nền Cao 1 + đá tảng, thay đúng số ô `T.Rock`) và `tham` 1x1 có khung THẬT (lát 3b-2:
+ * thảm 16x16 là Ô của lớp `decor`); cảnh KHÔNG chặn chờ lát sau. Bộ rải chỉ nhận catalog của nhóm này: loại khác bị bỏ ngay lúc chuyển đổi (không rải rồi vứt: tiết kiệm CPU và bảo đảm khuôn phủ khớp
+ * đúng số ô `T.Tree` / `T.Rock`). Cảnh chặn dùng khung TẠM (`tg_tree`, gói chưa có tờ cảnh quan của I) cũng bị bỏ: vẽ một cái cây thay cho tảng đá là sai, đá giữ ô mặc định; thảm mà khung tạm thì không có hình để vẽ.
  */
-export const DRAWABLE_GROUPS: readonly SceneryGroup[] = ["cay", "canh"];
+export const DRAWABLE_GROUPS: readonly SceneryGroup[] = ["cay", "canh", "tham"];
 
-/** Loại `k` (đã biết `group`) có vẽ được không khi KHÔNG truyền `groups` (chế độ mặc định của client): cây luôn; cảnh chỉ khi chặn và mọi khung là khung thật có trong `frames`. */
+/** Mọi tên khung là khung THẬT có trong `frames` (không phải khung tạm `tg_tree`). */
+const realFrames = (names: unknown, frames: ReadonlyMap<string, SceneryFrame>): boolean =>
+  Array.isArray(names) &&
+  names.length > 0 &&
+  names.every((n) => typeof n === "string" && n !== TEMP_FRAME_ID && frames.has(n));
+
+/**
+ * Loại `k` (đã biết `group`) có vẽ được không khi KHÔNG truyền `groups` (chế độ mặc định của client): cây luôn; cảnh chỉ khi chặn và mọi khung là khung thật có trong `frames`; thảm chỉ khi KHÔNG chặn,
+ * chân 1x1 (thảm nhiều ô chưa có đường vẽ) và mọi khung là khung thật. Khung có nằm trên lưới tileset hay không do `planFloorTiles` quyết lúc vẽ (khung ngoài lưới: thảm bị bỏ, không vẽ).
+ */
 function drawableKind(
   group: SceneryGroup,
   k: Obj,
   frames: ReadonlyMap<string, SceneryFrame>,
 ): boolean {
   if (group === "cay") return true;
-  if (group !== "canh" || k.blocks !== true) return false;
-  const names = k.frames;
-  return (
-    Array.isArray(names) &&
-    names.length > 0 &&
-    names.every((n) => typeof n === "string" && n !== TEMP_FRAME_ID && frames.has(n))
-  );
+  if (group === "canh") return k.blocks === true && realFrames(k.frames, frames);
+  if (group === "tham")
+    return k.blocks !== true && k.w === 1 && k.d === 1 && realFrames(k.frames, frames);
+  return false;
 }
 
 export interface SceneryPackData {
