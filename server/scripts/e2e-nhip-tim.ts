@@ -825,7 +825,10 @@ async function main() {
       }
     }
     out("  ✓ Đi bộ 3 giây trên mạng thông: không báo nhầm");
-    const t5 = Date.now();
+    // Đo trễ chip trên ĐỒNG HỒ TRANG, KHÔNG phải Date.now() của Node: dưới tải full-suite CI, hàng CDP (sleep+key5+tab.ev mỗi 250ms)
+    // chồng lên nhau làm phép đo của Node phình ra (nightly 19/12: 4230-4295ms thay ~2500ms) — bài học #1577. Mốc blackhole đặt trên
+    // đồng hồ trang (window.__bhMs), đọc lại trong eval kế (khác đồng hồ với Node nên KHÔNG gán về biến Node).
+    await tab.ev(`(window.__bhMs = Date.now())`);
     proxy.setBlackhole(true);
     // vẫn giữ D (phím lặp) trong lúc mạng đứng
     let chip5Ms = -1;
@@ -833,19 +836,28 @@ async function main() {
       await sleep(250);
       await key5("rawKeyDown");
       if (await tab.ev(shown("net-slow"))) {
-        chip5Ms = Date.now() - t5;
+        // Đo trễ chip trên đồng hồ TRANG: `shownAt` do NetSlowDetector TỰ ghi khi chip vừa hiện (poll chạy trên vòng sự kiện page),
+        // nên là thời điểm chip THẬT sự hiện, độc lập với lúc Node đọc (hàng CDP không làm phình con số này).
+        chip5Ms = Number(
+          await tab.ev(
+            `const d = window.__netSlow && window.__netSlow.detector; (d && d.shownAt != null) ? (d.shownAt - (window.__bhMs || 0)) : -1`,
+          ),
+        );
         break;
       }
     }
-    const chip5Max = SLOW_AFTER_MS + SLOW_POLL_MS + 1500;
+    // Ngưỡng trên đồng hồ trang: chip phải hiện ~SLOW_AFTER_MS + một nhịp poll, cộng dung sai cho luồng chính page bị chặn dưới tải
+    // (bài học #1577: đứng tới ~5,7s). Giữ dưới banner nối lại (HEARTBEAT_TIMEOUT_MS = 8s) với biên an toàn. Bất biến CHÍNH vẫn là
+    // `banner5` (chip hiện TRƯỚC banner) — bất biến này chịu được stall đều (chip và banner cùng trễ một quãng nên thứ tự không đổi).
+    const chip5Max = SLOW_AFTER_MS + SLOW_POLL_MS + 3500;
     const banner5 = Boolean(await tab.ev(`!document.getElementById('reconnect-banner')?.hidden`));
     if (chip5Ms < 0 || chip5Ms > chip5Max || banner5) {
       throw new Error(
-        `Ca 5: chip "Mạng chậm" hiện sau ${chip5Ms}ms (cần <= ${chip5Max}ms, khi đang đi bộ) và trước banner (banner đã hiện: ${banner5})`,
+        `Ca 5: chip "Mạng chậm" hiện sau ${chip5Ms}ms (cần <= ${chip5Max}ms, khi đang đi bộ, đo trên đồng hồ page) và trước banner (banner đã hiện: ${banner5})`,
       );
     }
     out(
-      `  ✓ Đang đi bộ, mạng đứng: chip "Mạng chậm" hiện sau ${chip5Ms}ms (ngưỡng <= ${chip5Max}ms), banner nối lại chưa hiện`,
+      `  ✓ Đang đi bộ, mạng đứng: chip "Mạng chậm" hiện sau ${chip5Ms}ms (ngưỡng <= ${chip5Max}ms, đồng hồ page), banner nối lại chưa hiện`,
     );
     await key5("keyUp");
     proxy.setBlackhole(false);
