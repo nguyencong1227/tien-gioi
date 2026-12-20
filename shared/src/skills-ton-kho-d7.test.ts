@@ -25,32 +25,32 @@ const IDS = [
   "kho_hon_an_than",
   "cuu_tieu_than_loi",
   "phan_thien_liet_diem",
-  "huyet_son_bu_dong",
+  "huyet_son_bat_dong",
 ] as const;
 const REQ = {
   kho_hon_an_than: 5,
   cuu_tieu_than_loi: 5,
   phan_thien_liet_diem: 6,
-  huyet_son_bu_dong: 6,
+  huyet_son_bat_dong: 6,
 } as const;
 const SHAPE = {
   kho_hon_an_than: "cone",
   cuu_tieu_than_loi: "bolt",
   phan_thien_liet_diem: "zone",
-  huyet_son_bu_dong: "self",
+  huyet_son_bat_dong: "self",
 } as const;
 const HE = {
   kho_hon_an_than: "am",
   cuu_tieu_than_loi: "loi",
   phan_thien_liet_diem: "hoa",
-  huyet_son_bu_dong: "tho",
+  huyet_son_bat_dong: "tho",
 } as const;
 // Mỗi ô một nguồn quái thường bậc hợp cảnh giới (r5 -> r5, r6 -> r6), KHÔNG trùng nhau.
 const DROP_FROM = {
   kho_hon_an_than: "huyet_anh",
   cuu_tieu_than_loi: "xich_diem_lang",
   phan_thien_liet_diem: "han_giao_au",
-  huyet_son_bu_dong: "nich_hon",
+  huyet_son_bat_dong: "nich_hon",
 } as const;
 
 describe("bốn chiêu tồn kho ĐỢT 7 (#2039)", () => {
@@ -73,7 +73,7 @@ describe("bốn chiêu tồn kho ĐỢT 7 (#2039)", () => {
     const z = SKILL_BY_ID.phan_thien_liet_diem;
     expect((z.durationMs! / z.tickMs!) * z.mult).toBeLessThanOrEqual(SKILL_MULT_CAP[6].total);
     // hộ thể: không sát thương, có trạng thái shield
-    const g = SKILL_BY_ID.huyet_son_bu_dong;
+    const g = SKILL_BY_ID.huyet_son_bat_dong;
     expect(g.mult).toBe(0);
     expect(g.effects.some((e) => e.status === "shield")).toBe(true);
     // dấu sét: gắn mark_loi (dùng chung với chiêu kích `combo.needs: mark_loi`)
@@ -105,7 +105,7 @@ describe("bốn chiêu tồn kho ĐỢT 7 (#2039)", () => {
     }
   });
 
-  it("kinh quyển dựng tự động trỏ đúng chiêu, độ hiếm 3 nên KHÔNG bán ở cửa hàng (chỉ rơi), có giá", () => {
+  it("kinh quyển dựng tự động trỏ đúng chiêu và có độ hiếm 3 (luật độ hiếm >= 2 không bán ở cửa hàng do `shared/src/books.test.ts` canh)", () => {
     for (const id of IDS) {
       const book = ITEM_BY_ID[bookIdOf(id)];
       expect(book, id).toBeDefined();

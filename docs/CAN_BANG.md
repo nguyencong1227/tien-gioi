@@ -1798,7 +1798,7 @@ Chiêu gây sát thương: trung vị **1.15×**, cao nhất **1.32×** (1 mục
 | **Quy Xà Hộ Thể** | thuy | self | thủ | 14.0s | 0.010 | 0.95× | 1.04× |
 | **Ám Nguyệt Phược Hồn** | am | trap | khống chế | 10.0s | 0.017 | 1.10× | 1.16× |
 | **Phần Thiên Liệt Diễm** | hoa | zone | sát thương | 7.0s | 0.034 | 1.22× | 1.38× |
-| **Huyết Sơn Bất Động** | tho | self | thủ | 7.0s | 0.034 | 0.95× | 1.04× |
+| **Huyết Sơn Bất Động** | tho | self | thủ | 12.0s | 0.020 | 0.95× | 1.04× |
 
 Chiêu gây sát thương: trung vị **1.12×**, cao nhất **1.22×** (1 mục tiêu).
 

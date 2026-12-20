@@ -98,7 +98,7 @@
 | **Phá Sơn Nhất Kích** | `pha_son_nhat_kich` | Nguyên Anh | Địa | Vùng đặt xuống đất | 9s | Choáng 1,2s, xác suất 70%; Vỡ giáp 3s (nhận thêm 15% sát thương), xác suất 60% | Rơi từ Cốt Tượng 0,6% |
 | **Vân Thạch Trận** | `van_thach_tran` | Nguyên Anh | Địa | Vùng đặt xuống đất | 7s | Choáng 1,05s, xác suất 70%; Vỡ giáp 3s (nhận thêm 12% sát thương), xác suất 55% | Rơi từ Cốt Tượng 2%; Đổi ở Tàng Kinh Các tông môn (84 cống hiến, từ cấp tông 5) |
 | **Thái Sơn Áp Đỉnh** | `thai_son_ap_dinh` | Hóa Thần | Địa | Vùng đặt xuống đất | 7,5s | Choáng 1,05s, xác suất 80%; Vỡ giáp 3s (nhận thêm 12% sát thương), xác suất 50% | Rơi từ Thương Nguyệt Lang 1,2%, Thiên Lang Vương 20% |
-| **Huyết Sơn Bất Động** | `huyet_son_bu_dong` | Luyện Hư | Địa | Hộ thể quanh mình | 7s | Hộ thể 6s (chắn 35% khí huyết tối đa), cho bản thân | Rơi từ Nịch Hồn 0,8% |
+| **Huyết Sơn Bất Động** | `huyet_son_bat_dong` | Luyện Hư | Địa | Hộ thể quanh mình | 12s | Hộ thể 6s (chắn 35% khí huyết tối đa), cho bản thân | Rơi từ Nịch Hồn 0,8% |
 | **Bão Cát Phong Tỏa** | `bao_cat_phong_toa` | Hợp Thể | Địa | Vùng duy trì | 11s | Tê cóng 4,5s (giảm tốc 50%), xác suất 80%; Vỡ giáp 4,5s (nhận thêm 15% sát thương), xác suất 60% | Rơi từ Cửu Tiết Hạt 1%, Hạt Hoàng Thủ Lăng 20% |
 | **Giáp Cát Hộ Thể** | `giap_cat_ho_the` | Hợp Thể | Địa | Hộ thể quanh mình | 15s | Hộ thể 7,5s (chắn 45% khí huyết tối đa), cho bản thân | Rơi từ Cửu Tiết Hạt 0,6%, Tử Sa Hạt Vương 20% |
 | **Khôi Lỗi Hộ Pháp** | `khoi_loi_ho_phap` | Đại Thừa | Địa | Hộ thể quanh mình | 15s | Hộ thể 7,5s (chắn 50% khí huyết tối đa), cho bản thân | Rơi từ Cổ Chiến Khôi Binh 0,6%, Cổ Chiến Khôi Lỗi 0,8%, Cổ Chiến Khôi Tướng 20%, Đoạn Thiên Chiến Hồn 20% |

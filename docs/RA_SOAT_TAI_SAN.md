@@ -305,7 +305,7 @@
 | 274 | `client/public/assets/items/kinh_cuu_u_han_ma_kinh.png` | Icon kinh quyển `kinh_cuu_u_han_ma_kinh` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
 | 275 | `client/public/assets/items/kinh_thanh_minh_phong_kinh.png` | Icon kinh quyển `kinh_thanh_minh_phong_kinh` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
 | 276 | `client/public/assets/items/kinh_cuu_tieu_than_loi.png` | Icon kinh quyển `kinh_cuu_tieu_than_loi` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
-| 277 | `client/public/assets/items/kinh_huyet_son_bu_dong.png` | Icon kinh quyển `kinh_huyet_son_bu_dong` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 277 | `client/public/assets/items/kinh_huyet_son_bat_dong.png` | Icon kinh quyển `kinh_huyet_son_bat_dong` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
 | 278 | `client/public/assets/items/kinh_kho_hon_an_than.png` | Icon kinh quyển `kinh_kho_hon_an_than` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
 | 279 | `client/public/assets/items/kinh_phan_thien_liet_diem.png` | Icon kinh quyển `kinh_phan_thien_liet_diem` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
 <!-- AUTO-RA-SOAT-ITEM-ROWS:END -->

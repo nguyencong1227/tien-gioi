@@ -4,7 +4,7 @@
 // Huyết Sơn Ma Thân (thổ, hộ thể). Chỉ tên chiêu / mô tả NGUYÊN VĂN nguồn, đổi tên riêng của nguồn ("Thiên Môn") sang cách nói trung tính. Khung `SKILL_MULT_CAP[5]`
 // (hit 4,1 / total 7) và `[6]` (hit 4,4 / total 8); rarity 3 nên sách CHỈ rơi từ quái bậc hợp cảnh giới (`items.ts` DROP_TABLES + `book-drop-realm.test.ts`), KHÔNG bán shop.
 // Hình đều đã có trong game (cone, bolt, zone, self + hộ thể) nên KHÔNG cần hình mới. Số là số KHỞI ĐIỂM, chốt bằng `server/src/balance/skills-dps.test.ts`; lệch thì chỉnh
-// `mult` / `cooldown`, đừng nới khung. `decay` nguồn -> `weaken` (tiền lệ `skills-khac.ts`); dấu nguồn (ratio bỏ, trạng thái dấu không ratio) -> `mark_loi`; `dang thu` -> hộ thể.
+// `mult` / `cooldown`, đừng nới khung. Số LỆCH NGUỒN có chủ ý (nguồn -> game): `decay` 3 lượt -> `weaken` 4 lượt; dấu `loi_an` 2 lượt -> `mark_loi` 4 lượt (như `skills-khac.ts` cùng hạng); `burn` xác suất 0,5 -> 0,6; `phi` 29 -> `mpPct` 0,24 (Phần Thiên, cùng mức Huyết Sơn); hộ thể Huyết Sơn hồi 7 s (khuôn r2 / r4) -> 12 s (A, theo nit của B ở #2351: khiên hấp thụ `ratio x maxHp` nên cân bằng đo bằng ratio / hồi = 0,35 / 12 ~ 0,029, ngang Quy Xà Hộ Thể r6 0,4 / 14 ~ 0,029; hồi 7 s cho uptime ~86 % và 0,05 / s, cao nhất trong chín chiêu có khiên). `decay` nguồn -> `weaken` (tiền lệ `skills-khac.ts`); dấu nguồn (ratio bỏ, trạng thái dấu không ratio) -> `mark_loi`; `dang thu` -> hộ thể.
 import type { SkillDef } from "./skills";
 import { skillEffect } from "./skill-kit";
 
@@ -81,13 +81,13 @@ export const SKILLS_TON_KHO_D7: readonly SkillDef[] = [
   },
   {
     // tho r6: Huyết Sơn Ma Thân (canh_gioi 5, pham_cap 7). Chiêu "Huyết Sơn Bất Động" — `dang thu` dồn máu về một chỗ, thân đứng như núi máu, đòn đánh chỉ làm gợn (hộ thể).
-    id: "huyet_son_bu_dong",
+    id: "huyet_son_bat_dong",
     name: "Huyết Sơn Bất Động",
     bookName: "Huyết Sơn Ma Thân",
     desc: "Đốt ma niệm dồn máu khắp người về một chỗ, thân đứng sừng sững như núi máu. Đòn đánh vào chỉ làm gợn mặt máu rồi lặng.",
     element: "tho",
     shape: "self",
-    cooldown: 7000,
+    cooldown: 12000,
     mpPct: 0.24,
     range: 0,
     mult: 0,

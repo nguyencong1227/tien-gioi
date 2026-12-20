@@ -175,7 +175,7 @@ export const FX_CAST_SKILLS = [
   "kho_hon_an_than",
   "cuu_tieu_than_loi",
   "phan_thien_liet_diem",
-  "huyet_son_bu_dong",
+  "huyet_son_bat_dong",
 ];
 
 /** Màu chữ (trùng `FX_COLOR` trong `recipes-combat.ts`; test đối chiếu). */

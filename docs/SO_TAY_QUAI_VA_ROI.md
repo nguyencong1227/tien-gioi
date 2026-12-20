@@ -265,7 +265,7 @@
 | **Khô Hồn Chưởng** | `kinh_kho_hon_an_than` | Kinh quyển | Tiên phẩm | Huyết Ảnh 0,8% |
 | **Cửu Tiêu Ngự Lôi Quyết** | `kinh_cuu_tieu_than_loi` | Kinh quyển | Tiên phẩm | Xích Diễm Lang 0,8% |
 | **Phần Thiên Chân Hỏa** | `kinh_phan_thien_liet_diem` | Kinh quyển | Tiên phẩm | Hàn Giao Ấu 0,8% |
-| **Huyết Sơn Ma Thân** | `kinh_huyet_son_bu_dong` | Kinh quyển | Tiên phẩm | Nịch Hồn 0,8% |
+| **Huyết Sơn Ma Thân** | `kinh_huyet_son_bat_dong` | Kinh quyển | Tiên phẩm | Nịch Hồn 0,8% |
 
 ## Mục 3 — Sách chiêu rơi từ đâu, và soát luật bậc quái
 
@@ -358,7 +358,7 @@
 | **Ám Nguyệt Quyết** | Ám Nguyệt Phược Hồn (`am_nguyet_phuoc_hon`) | Luyện Hư | Tiên phẩm | Thủy Thi [Luyện Hư] 0,8%; Giao Hoàng [Luyện Hư] 20% |
 | **Cửu Minh Chân Kinh** | Cửu Minh Truy Hồn (`cuu_minh_truy_hon`) | Luyện Hư | Tiên phẩm | Nịch Hồn [Luyện Hư] 0,8%; Hải U Linh [Luyện Hư] 1% |
 | **Cửu Thiên Cương Phong** | Cương Phong Liệt Không (`cuu_thien_cuong_phong`) | Luyện Hư | Tiên phẩm | Nịch Hồn [Luyện Hư] 0,8% |
-| **Huyết Sơn Ma Thân** | Huyết Sơn Bất Động (`huyet_son_bu_dong`) | Luyện Hư | Tiên phẩm | Nịch Hồn [Luyện Hư] 0,8% |
+| **Huyết Sơn Ma Thân** | Huyết Sơn Bất Động (`huyet_son_bat_dong`) | Luyện Hư | Tiên phẩm | Nịch Hồn [Luyện Hư] 0,8% |
 | **Phần Thiên Chân Hỏa** | Phần Thiên Liệt Diễm (`phan_thien_liet_diem`) | Luyện Hư | Tiên phẩm | Hàn Giao Ấu [Luyện Hư] 0,8% |
 | **Quy Xà Chân Kinh** | Quy Xà Hộ Thể (`quy_xa_ho_the`) | Luyện Hư | Tiên phẩm | Trầm Uyên Lão Giao [Luyện Hư] 20%; Long Huyết Giao Vương [Luyện Hư] 20% |
 | **Thái Âm Hàn Kinh** | Thái Âm Hàn Vực (`thai_am_han_vuc`) | Luyện Hư | Tiên phẩm | Huyền Băng Giao [Luyện Hư] 0,8%; Giao Hoàng [Luyện Hư] 25% |

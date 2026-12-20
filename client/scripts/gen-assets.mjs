@@ -6896,7 +6896,7 @@ const KINH_QUYEN_2_TU_LAM = {
   kinh_kho_hon_an_than: ["VP-261", "Khô Hồn Chưởng"],
   kinh_cuu_tieu_than_loi: ["VP-262", "Cửu Tiêu Ngự Lôi Quyết"],
   kinh_phan_thien_liet_diem: ["VP-263", "Phần Thiên Chân Hỏa"],
-  kinh_huyet_son_bu_dong: ["VP-264", "Huyết Sơn Ma Thân"],
+  kinh_huyet_son_bat_dong: ["VP-264", "Huyết Sơn Ma Thân"],
 };
 for (const [id, [ma, ten]] of Object.entries(KINH_QUYEN_2_TU_LAM))
   VAT_PHAM_TU_LAM[id] = {
@@ -6968,7 +6968,7 @@ const VAT_PHAM_CHO_TICK = new Set([
   "kinh_kho_hon_an_than",
   "kinh_cuu_tieu_than_loi",
   "kinh_phan_thien_liet_diem",
-  "kinh_huyet_son_bu_dong",
+  "kinh_huyet_son_bat_dong",
 ]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
@@ -9374,7 +9374,7 @@ const BOOKS = {
   kinh_kho_hon_an_than: [0x5a5a6a, 0xc8c8d0], // Khô Hồn: tro xám rút sinh cơ, viền xám sáng như tàn
   kinh_cuu_tieu_than_loi: [0x6a4a8a, 0xe0c8ff], // Cửu Tiêu Lôi: tím sấm trời cao, viền tím sáng điện
   kinh_phan_thien_liet_diem: [0xb04020, 0xffd0a0], // Phần Thiên Hỏa: đỏ gạch lò luyện, viền cam lửa nóng
-  kinh_huyet_son_bu_dong: [0x7a2020, 0xe0a0a0], // Huyết Sơn Thổ: đỏ máu núi đứng, viền hồng máu nhạt
+  kinh_huyet_son_bat_dong: [0x7a2020, 0xe0a0a0], // Huyết Sơn Thổ: đỏ máu núi đứng, viền hồng máu nhạt
 };
 
 /**

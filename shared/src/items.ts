@@ -2052,7 +2052,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     // Cửu Thiên Cương Phong (phong, quạt + haste đồng đội; chiêu tồn kho ĐỢT 6 #2039): rơi hiếm từ Nịch Hồn bậc Luyện Hư
     { itemId: bookIdOf("cuu_thien_cuong_phong"), chance: 0.008, min: 1, max: 1 },
     // Huyết Sơn Ma Thân (thổ, hộ thể; chiêu tồn kho ĐỢT 7 #2039): rơi hiếm từ Nịch Hồn bậc Luyện Hư
-    { itemId: bookIdOf("huyet_son_bu_dong"), chance: 0.008, min: 1, max: 1 },
+    { itemId: bookIdOf("huyet_son_bat_dong"), chance: 0.008, min: 1, max: 1 },
   ],
   hai_u_linh: [
     { itemId: "manh_bia_vuc_sau", chance: 0.45, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 7.2): 20 con ~ 9 mảnh (đủ 6 mảnh với xác suất ~94,5 %; 40 % chỉ 87,4 %)

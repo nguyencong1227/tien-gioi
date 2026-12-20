@@ -316,7 +316,7 @@ const CASES = [
   ["kinh_kho_hon_an_than", "VP-261", 0x241a12],
   ["kinh_cuu_tieu_than_loi", "VP-262", 0x241a12],
   ["kinh_phan_thien_liet_diem", "VP-263", 0x241a12],
-  ["kinh_huyet_son_bu_dong", "VP-264", 0x241a12],
+  ["kinh_huyet_son_bat_dong", "VP-264", 0x241a12],
 ] as const;
 /** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236: các mã này ĐÃ vào game. Mã từ VP-237 CHỜ người dùng tick: chỉ ở trang duyệt (`VAT_PHAM_CHO_TICK` trong gen-assets.mjs). */
 const DA_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) <= 236);
