@@ -250,9 +250,9 @@ describe("nhiệm vụ Trúc Cơ / Kim Đan làm được từ đầu tới cu�
   });
 
   it("thưởng tu vi VIỆC PHỤ mỗi cảnh giới (Luyện Khí / Trúc Cơ / Kim Đan / Nguyên Anh) <= 4 % tổng thanh (việc phụ được loại khỏi cap chuỗi chính ở trên nên cần cap RIÊNG)", () => {
-    // Số thật (#1333 bước 2, sau khi nâng lên sàn 2 %): Luyện Khí 2,37 % (đã trên sàn), Trúc Cơ 1,96 %, Kim Đan 3,60 % (gồm Giao Hoàn 2500), Nguyên Anh 2,05 %.
+    // Số thật (#1333 bước 2, sau khi nâng lên sàn 2 %): Luyện Khí 2,89 % (đã trên sàn), Trúc Cơ 1,96 %, Kim Đan 3,60 % (gồm Giao Hoàn 2500), Nguyên Anh 2,05 %.
     // Trước #1333 trần là 2,5 % (#725); thêm việc phụ mới vượt 4 % thì phải cân lại có chủ ý (đổi ngưỡng này cùng PR), không để lọt vì "việc phụ không bị chặn".
-    // Realm 1 (Luyện Khí, D6 #754): ba việc phụ Lạc Hà exp 25/30/35 = 90, tổng thanh 9 tầng = 3803 → 2,37 %.
+    // Realm 1 (Luyện Khí, D6 #754): ba việc phụ Lạc Hà exp 25/30/35 = 90 + hai kỳ ngộ đợt 1 (#2037 lát 1) exp 10/10 = 20 → 110, tổng thanh 9 tầng = 3803 → 2,89 %.
     const sums = new Map<number, number>();
     for (const q of QUESTS) {
       if (q.daily || !q.rewards.exp || !q.desc.startsWith("Việc phụ")) continue;

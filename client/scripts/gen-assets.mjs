@@ -6888,6 +6888,10 @@ const KINH_QUYEN_2_TU_LAM = {
   kinh_bang_co_ngoc_cot: ["VP-240", "Băng Cơ Ngọc Cốt"],
   kinh_han_phach_chu: ["VP-241", "Hàn Phách Chú"],
   kinh_cau_hon_toa: ["VP-242", "Câu Hồn Tỏa"],
+  // đợt 6 (20/12; sách chiêu Phong / Băng cao cảnh reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
+  kinh_thanh_minh_phong_kinh: ["VP-258", "Thanh Minh Phong Kinh"],
+  kinh_cuu_u_han_ma_kinh: ["VP-259", "Cửu U Hàn Ma Kinh"],
+  kinh_cuu_thien_cuong_phong: ["VP-260", "Cửu Thiên Cương Phong"],
 };
 for (const [id, [ma, ten]] of Object.entries(KINH_QUYEN_2_TU_LAM))
   VAT_PHAM_TU_LAM[id] = {
@@ -6952,6 +6956,9 @@ const VAT_PHAM_CHO_TICK = new Set([
   "phu_thuy_thanhlien",
   "phu_bang_tuyetvuc",
   "phu_am_doansinh",
+  "kinh_thanh_minh_phong_kinh",
+  "kinh_cuu_u_han_ma_kinh",
+  "kinh_cuu_thien_cuong_phong",
 ]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
@@ -9349,6 +9356,10 @@ const BOOKS = {
   kinh_bang_co_ngoc_cot: [0x8ec8e6, 0xe2f4ff], // Băng Cơ Hộ Thể: băng mỏng phủ da, lam nhạt trong suốt
   kinh_han_phach_chu: [0x5c88a8, 0xd0e6f6], // Hàn Phách Tỏa Âm: sương âm ma niệm, lam xám buốt
   kinh_cau_hon_toa: [0x6a94b8, 0xe6f2ff], // Hàn Tỏa Câu Hồn: xích băng quấn hồn, lam trung ánh trắng
+  // Phong / Băng cao cảnh tồn kho đợt 6 (#2039, D): reqRealm 5-6, bìa mỗi quyển một sắc riêng (phong thanh ngọc / bang hàn vực / phong cương thép), dấu ấn sinh tự động từ id (#1303)
+  kinh_thanh_minh_phong_kinh: [0x7ec8c8, 0xe6fffb], // Thanh Minh Phong: trời trong xanh ngọc, viền trắng mây gió
+  kinh_cuu_u_han_ma_kinh: [0x4a5a7a, 0xb8d4f0], // Cửu U Hàn Ma: lam đen vực hàn, viền băng trắng buốt
+  kinh_cuu_thien_cuong_phong: [0x5a8ab0, 0xd4ecff], // Cửu Thiên Cương Phong: lam thép trời cao, viền trắng gió cứng
 };
 
 /**
@@ -10153,6 +10164,41 @@ function drawItemIcon(id) {
     s.ring(5.8, 5.8, 1.9, 1, 0xe0b84a);
     s.line(18.4, 5.4, 21.4, 9, 0x9a5ad0, 0.9); // chỉ tím luồn qua lỗ
     s.line(21.4, 9, 19.8, 12.4, 0x9a5ad0, 0.9);
+  } else if (id === "da_ho_lam_hai") {
+    // Da Hồ Lâm Hải (#2103 lát Hồ-A3, ẢNH TẠM): tấm da Ngân Hồ bạc-hồng lột nguyên, sống lưng cong với gai cột, một chiếc tai nhỏ ở góc, ánh lông tơ
+    s.ellipse(11.5, 12.6, 8.6, 7.2, 0xb8c4d2); // tấm da nền
+    s.ellipse(11.5, 12.6, 7.4, 6, 0xc8d4e2); // mặt trong sáng hơn
+    s.ellipse(10.6, 10.6, 2.4, 1.8, 0xe8ddf0, 200); // ánh lông tơ
+    s.rect(4.4, 6.4, 3.2, 4.4, 0xa8b4c4); // chiếc tai
+    s.ellipse(5.3, 8.2, 1.3, 1.6, 0xd8c4d8); // trong tai hồng
+    s.line(4.8, 7, 4.8, 18.4, 0x8a96a8, 1.6); // sống lưng cột
+    for (const y of [8.4, 11, 13.6, 16.2]) s.set(4.8, y, 0xe0e8f0, 210); // gai cột
+    s.set(16.4, 16.4, 0xffffff, 200); // điểm sáng
+  } else if (id === "mat_ho") {
+    // Mật Hồ (#2103 lát Hồ-A3, ẢNH TẠM): lọ thuỷ tinh nhỏ nút đen đựng mật xanh-vàng sánh, giọt mật rơi trên đầu môi
+    s.rect(8.2, 5.2, 5.6, 3, 0x3a3a34); // nút đen
+    s.rect(9.4, 8, 3.2, 2.4, 0x6a7060); // cổ lọ
+    s.ellipse(11.2, 14, 6.2, 6.6, 0x5a6a2a); // thân lọ tối
+    s.ellipse(11.2, 14.4, 5, 5.4, 0x9aa84a); // mật xanh-vàng
+    s.ellipse(9.8, 12.6, 1.8, 2.4, 0xd8e890, 200); // váng sáng
+    s.tri(11.2, 21.4, 13.2, 21.4, 12.2, 24.4, 0xb8d050); // giọt mật rơi
+    s.set(12.2, 20.4, 0xf0ffa0, 210);
+  } else if (id === "chau_mi_ho") {
+    // Châu Mị Hồ (#2103 lát Hồ-A3, ẢNH TẠM): hạt châu mị từ mắt Cửu Vĩ Thiên Hồ, hồng-tía tròn sáng, vân xoắn mị khí bên trong, điểm sáng và hào quang mờ
+    s.circle(12, 12, 9.2, 0xd8a0c4, 40); // hào quang mờ
+    s.circle(12, 12, 7.2, 0xcf86b4, 36); // châu nền hồng-tía
+    s.ring(12, 12, 5.4, 1.3, 0xe8b0d4, 60); // vân xoắn mị khí
+    s.ring(12, 12, 3.4, 1, 0xf0c8e0, 40);
+    s.circle(9.6, 9.6, 2.2, 0xf4d8ea, 210); // điểm sáng
+    s.set(12, 12, 0xffffff, 220); // tâm châu
+  } else if (id === "van_tuong_ho_dien") {
+    // Vân Tương Hồ Điệp (#2103 lát Hồ-A3, ẢNH TẠM): lõi cốt Vạn Tướng Hồ Vương, trắng như mây đọng, bóng hình xoay không ngừng — mây xoáy đồng tâm quanh điểm cốt sáng
+    s.circle(12, 12, 9.6, 0xf0ece0, 40); // hào quang mây
+    s.circle(12, 12, 8, 0xe4e0d0, 36); // lõi nền
+    s.ring(12, 12, 6.2, 1.2, 0xd0ccc0); // vân mây vòng 1
+    s.ring(12, 12, 4.2, 1, 0xc8c4b8); // vân mây vòng 2
+    s.ellipse(10.4, 10.4, 2.2, 1.8, 0xffffff, 200); // bóng hình sáng
+    s.set(12, 12, 0xffffff, 230); // điểm cốt
   } else if (id === "manh_bia_vuc_sau") {
     // Mảnh Bia Vực Sâu (#1663 lát 7-C, B vẽ trước 30/11; vật phẩm cốt truyện chương 7, CHƯA vào `items.ts`): phiến bia đá xanh sẫm gãy CHÉO ở đỉnh (răng cưa), khắc bốn vạch sóng nằm ngang
     // KHOẢNG CÁCH NGẮN DẦN từ dưới lên (đúng lời Minh Độ: "mỗi lần triều rút ngắn hơn lần trước"), rêu bám chân, hạt muối trắng và một giọt nước nhỏ. KHÔNG chữ Hán / chữ lạ.
@@ -13128,6 +13174,11 @@ function buildAtlas() {
     "duoi_cuu_tiet",
     "tuy_tu_sa",
     "kim_vi_cat",
+    // Nguyên liệu riêng của Hồ tộc ở Hồ Lâm Hải (#2103 lát Hồ-A3): bốn món (da_ho_lam_hai / mat_ho / chau_mi_ho / van_tuong_ho_dien), icon tạm bằng mã ở nhánh drawItemIcon
+    "da_ho_lam_hai",
+    "mat_ho",
+    "chau_mi_ho",
+    "van_tuong_ho_dien",
     // Đại Thừa của Kiếm Trạch (#1703 lát 9-B1): 5 nguyên liệu + kiếm / bào / phù bộ VIII (hài và ngọc bội vẽ theo bảng BOOTS / JADES)
     "tan_kiem_y",
     "co_khoi_tan_giap",

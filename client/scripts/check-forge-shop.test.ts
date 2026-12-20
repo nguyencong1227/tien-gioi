@@ -82,7 +82,7 @@ describe("judgeForgeShop (kiểm bảng Lò Rèn / Cửa hàng, #409)", () => {
 });
 
 describe("dữ liệu thật mà check-forge-shop dựa vào", () => {
-  it("89 công thức = 62 rèn (13 thợ rèn Thiết Ngưu: 9 gốc + 4 hài / ngọc bội bậc Luyện Khí, Trúc Cơ; 19 Vọng Sương: 9 Kim Đan + 10 hài / ngọc bội / pháp bảo, M7.4; 5 Hàn Vân: bộ IV Nguyên Anh, M7.5c; 3 Tuyết Đao: bộ V Hóa Thần, D1 lát A2; 2 Uy Vân: hài / ngọc bội bộ V, D1 lát D2; 5 Bến Vong Xuyên: bộ VI Luyện Hư, #1663 lát 7-B1; 5 Vọng Quan: bộ VII Hợp Thể, lát 8-B1; 5 Tiểu Phong Quan: bộ VIII Đại Thừa, #1703 lát 9-B1; 5 Bến Cuối: bộ IX Độ Kiếp, #1703 lát 10-B) + 10 đan của Lò đan (3 hộ đạo #763 + 4 lấp khe Trúc Cơ #2026 PR1 + 3 bạo phát #2026 PR2, lao_dan) + 17 phù của Bàn phù (lao_phu, #817 đợt 1 + #2027 đợt 2 + #2027 đợt 3); đổi số lượng thì cập nhật kiểm tra", () => {
+  it("93 công thức = 62 rèn (13 thợ rèn Thiết Ngưu: 9 gốc + 4 hài / ngọc bội bậc Luyện Khí, Trúc Cơ; 19 Vọng Sương: 9 Kim Đan + 10 hài / ngọc bội / pháp bảo, M7.4; 5 Hàn Vân: bộ IV Nguyên Anh, M7.5c; 3 Tuyết Đao: bộ V Hóa Thần, D1 lát A2; 2 Uy Vân: hài / ngọc bội bộ V, D1 lát D2; 5 Bến Vong Xuyên: bộ VI Luyện Hư, #1663 lát 7-B1; 5 Vọng Quan: bộ VII Hợp Thể, lát 8-B1; 5 Tiểu Phong Quan: bộ VIII Đại Thừa, #1703 lát 9-B1; 5 Bến Cuối: bộ IX Độ Kiếp, #1703 lát 10-B) + 10 đan của Lò đan (3 hộ đạo #763 + 4 lấp khe Trúc Cơ #2026 PR1 + 3 bạo phát #2026 PR2, lao_dan) + 21 phù của Bàn phù (lao_phu, #817 đợt 1 + #2027 đợt 2 + #2027 đợt 3 + #2103 Hồ-A3 bốn công thức THAY THẾ `*_ho`); đổi số lượng thì cập nhật kiểm tra", () => {
     expect(RECIPES.filter((r) => r.npcId === "tho_ren")).toHaveLength(13);
     expect(RECIPES.filter((r) => r.npcId === "tho_ren_suong")).toHaveLength(19);
     expect(RECIPES.filter((r) => r.npcId === "tho_ren_han")).toHaveLength(5);
@@ -93,8 +93,8 @@ describe("dữ liệu thật mà check-forge-shop dựa vào", () => {
     expect(RECIPES.filter((r) => r.npcId === "tho_ren_tieu_phong_quan")).toHaveLength(5); // bộ VIII Đại Thừa (#1703 lát 9-B1)
     expect(RECIPES.filter((r) => r.npcId === "tho_ren_ben_cuoi")).toHaveLength(5); // bộ IX Độ Kiếp (#1703 lát 10-B)
     expect(RECIPES.filter((r) => r.npcId === "lao_dan")).toHaveLength(10); // 3 đan hộ đạo (#763) + 4 đan lấp khe Trúc Cơ (#2026 PR1) + 3 đan bạo phát (#2026 PR2), KHÔNG phải rèn
-    expect(RECIPES.filter((r) => r.npcId === "lao_phu")).toHaveLength(17); // phù (#817 đợt 1 + #2027 đợt 2 + #2027 đợt 3), KHÔNG phải rèn (ban-phu-lat2.test.ts giữ phần cơ chế)
-    expect(RECIPES).toHaveLength(89); // 62 rèn + 10 đan + 17 phù
+    expect(RECIPES.filter((r) => r.npcId === "lao_phu")).toHaveLength(21); // phù (#817 đợt 1 + #2027 đợt 2 + #2027 đợt 3 + #2103 Hồ-A3 bốn công thức THAY THẾ `*_ho`), KHÔNG phải rèn (ban-phu-lat2.test.ts giữ phần cơ chế)
+    expect(RECIPES).toHaveLength(93); // 62 rèn + 10 đan + 21 phù
     // bảng có phí = đúng bảng Kim Đan; bảng cũ miễn phí (script kỳ vọng như vậy)
     expect(RECIPES.filter((r) => r.npcId === "tho_ren_suong").every((r) => (r.coin ?? 0) > 0)).toBe(
       true,

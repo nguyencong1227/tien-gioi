@@ -106,6 +106,17 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   bich_lan_xa: 3,
   xa_ma_mang: 3,
   kim_lan_mang: 3,
+  // Hai trùm Xà (#2104 lát Xà-A2): Kim Đan (chưa rơi sách chiêu), như 2 trùm Hồ
+  huyen_lan_xa_quan: 3,
+  bach_mieu_xa_vuong: 3,
+  // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1, `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 9): cả bản đồ một bậc Nguyên Anh (4); neo năm vai Nguyên Anh thật; chưa loài nào rơi sách chiêu
+  hung_au: 4,
+  hung_non: 4,
+  thiet_bi_hung: 4,
+  ban_son_hung: 4,
+  kim_boi_hung: 4,
+  thai_nhac_hung: 4,
+  hung_u_lanh: 4,
 };
 
 /** Bậc khai của quái `id` (id đến từ client / file lưu thì không tin `MONSTER_REALM["constructor"]`); `undefined` nếu chưa khai. */

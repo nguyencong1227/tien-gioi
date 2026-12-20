@@ -31,6 +31,9 @@ vi.mock("./skills-hoa", () => ({
   SKILLS_HOA: [fake("gia_hoa", "hoa", { rarity: 3, reqRealm: 4 })],
 }));
 vi.mock("./skills-khac", () => ({ SKILLS_KHAC: [fake("gia_khac", "loi")] }));
+vi.mock("./skills-phong-bang-cao", () => ({
+  SKILLS_PHONG_BANG_CAO: [fake("gia_phong_bang_cao", "phong", { reqRealm: 5, rarity: 3 })],
+}));
 vi.mock("./skills-dang-moi", () => ({ SKILLS_DANG_MOI: [fake("gia_dang_moi", "am")] }));
 vi.mock("./skills-hoa-than", () => ({ SKILLS_HOA_THAN: [fake("gia_hoa_than", "tho")] }));
 vi.mock("./skills-luyen-hu", () => ({ SKILLS_LUYEN_HU: [fake("gia_luyen_hu", "bang")] }));
@@ -58,6 +61,7 @@ const IDS = [
   "gia_moc_thuy",
   "gia_hoa",
   "gia_khac",
+  "gia_phong_bang_cao",
   "gia_dang_moi",
   "gia_hoa_than",
   "gia_luyen_hu",
@@ -69,7 +73,7 @@ const IDS = [
 ];
 
 describe("LEARNABLE_SKILLS gom các tệp nhóm (dữ liệu giả)", () => {
-  it("18 chiêu gốc đứng đầu, rồi mười hai nhóm theo thứ tự Kim-Thổ, Mộc-Thủy, Hỏa, khác, dạng mới, Hóa Thần, Luyện Hư, Hợp Thể, Đại Thừa, Độ Kiếp, Phong-Băng Luyện Khí tồn kho, Băng Trúc Cơ", () => {
+  it("18 chiêu gốc đứng đầu, rồi mười ba nhóm theo thứ tự Kim-Thổ, Mộc-Thủy, Hỏa, khác, Phong-Băng cao cảnh, dạng mới, Hóa Thần, Luyện Hư, Hợp Thể, Đại Thừa, Độ Kiếp, Phong-Băng Luyện Khí tồn kho, Băng Trúc Cơ", () => {
     expect(LEARNABLE_SKILLS.length).toBe(SKILLS_M7.length + IDS.length);
     expect(LEARNABLE_SKILLS.slice(0, SKILLS_M7.length)).toEqual(SKILLS_M7);
     expect(LEARNABLE_SKILLS.slice(SKILLS_M7.length).map((s) => s.id)).toEqual(IDS);

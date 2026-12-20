@@ -66,6 +66,7 @@ npm run ai-playtest -w server -- --ambush                          # bật AMBUS
 |---|---|---|---|---|
 | `e2e:ai-playtest-chuong` | `travel,dialogs` (sáu bản đồ chương 5-10 + hộp Cánh cửa trời) | 15 | 137-166 s | 420 s |
 | `e2e:ai-playtest-khung` | `enter,move,panels,quests` (vào game, di chuyển, 6 bảng, nhiệm vụ nhập thế) | 25 | 137-171 s | 420 s |
+| `e2e:ai-playtest-ambush` | `ambush` (bước `ambush-wild`: gieo vùng hoang + buộc chặn đường, mục 52) | 1 | ~10,5 s (script CI, trung vị 5 lượt) | 360 s |
 
 Nhóm của từng script ở MỘT nguồn `nightly-groups.ts`; `nightly-groups.test.ts` canh: mọi nhóm `scenario` của `STEPS` thuộc ĐÚNG MỘT script (thêm bước thuộc nhóm mới mà quên nối nightly, hay chạy hai lần => đỏ), `package.json` khớp bảng, mỗi script có chi phí shard + sàn hạn chờ.
 
@@ -133,6 +134,16 @@ nhân vật được **GIEO** (`StepDef.seed`, `PlaytestServer.seedPlayer`: hồ
 **F qua cổng** (đường thật: `travel` -> `travelTo` -> vào phòng mới), kiểm vào ĐÚNG bản đồ và đúng chỗ xuất hiện (lệch >= 120 px = `stuck`), **đi bộ tới trạm an toàn** (cảnh phải báo `inTown`),
 rồi giữ W 2 s (đứng im / trôi ngay trong bản đồ mới). Ảnh chụp 4 mốc (`PlayTab.snap`): `-1-truoc-cong`, `-2-moi-toi`, `-3-tram` và ảnh cuối bước.
 **Giới hạn đã chốt (A, #1469):** KHÔNG tới khu trùm của chương. Hồ sơ lưu không có trường hộ thể và bộ chơi thử không có quyền máy chủ lúc chạy, nên nhân vật gieo không được che chở; mỗi bước dừng ở trạm an toàn + một đoạn hoang (giữ W 2 s). Khu trùm chỉ chụp từ xa nếu sau này tới được mép ngoài tầm đánh. Hồ sơ gieo (`SeedPlayer`) gồm cảnh giới, bản đồ, chỗ đứng và sổ nhiệm vụ (`quests`) — đủ cho bước `final-choice`.
+
+**Bước `ambush-wild` (chặn đường, mục 52; `AMBUSH_STEPS` trong `play.ts`):** gieo nhân vật vào vùng hoang Lạc Hà rồi
+`forceAmbush` BUỘC gặp chặn đường (xúc xắc về 0 + bỏ hồi + đẩy trùm ra tầm) để kiểm luồng hộp thoại Chiến/Bỏ chạy thật
+(một bước, một khung `412x915`; chạy riêng `e2e:ai-playtest-ambush` vì cần server `AMBUSH=on`). Cơ chế bật AMBUSH cho
+phiên thử (`needAmbushFor`): có cờ `--ambush` → luôn bật; KHÔNG có cờ nhưng MỌI bước được chọn đều `forceAmbush`
+(`--only ambush-wild` / `--scenario ambush`) → tự bật; lựa chọn TRỘN không cờ → KHÔNG bật, các bước `forceAmbush` bị
+BỎ kèm thông báo (đừng để cả phiên đỏ vì một bước cần `--ambush`, cũng đừng bật AMBUSH cho cả phiên khiến bước đi bộ
+dài chương 5-10 gặp chặn đường thật giữa chừng). Manifest ghi `server.ambush = needAmbush` (trạng thái thực). Chi phí
+shard `e2e:ai-playtest-ambush` = **15 s** (thời gian script CI trung vị 10,5 s từ log shard `[1/1] ... XANH (Ns)`);
+wall-time job ~118 s là của toàn 7 shard song song, KHÔNG phải chi phí riêng script.
 
 **Cơ chế chụp ảnh bảng (mục 60.1 / Refs #1297):** Các bước bảng tách biệt hai giai đoạn:
 1. `action`: Nhấn phím thật qua CDP để mở bảng, đợi modal xuất hiện (`modalShown`) và đợi 2 khung hình để render ổn định.
