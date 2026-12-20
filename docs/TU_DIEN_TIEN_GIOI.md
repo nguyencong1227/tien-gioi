@@ -346,6 +346,12 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | tâm đã lặng | Trà, hương, đan an thần hạ tâm ma; dùng dồn một loại thì lần sau chỉ còn sáu phần mười tác dụng. | "Uống trà tâm đã lặng để tĩnh tâm." | Để tâm động lại, cứ hai năm mức lặng vơi một nửa. |
 | nghịch thiên | Phẩm cao nhất của vật phẩm, trái ý trời; có thể theo người qua kiếp sau. | "Bảo vật nghịch thiên nghìn năm một kẻ." | Phẩm cấp đặc biệt, không nằm trong thang Phàm/Linh/Bảo/Tiên/Thần phẩm. |
 
+**Đợt 8: Phường thị & Xã hội** (chợ búa — 1 thuật).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| phường thị | Chợ của người tu tiên, mua bán linh thạch, đan dược, pháp khí. | "Ra phường thị bán yêu tài." | |
+
 ---
 
 ## Quy ước đặt tên
