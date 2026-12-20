@@ -276,6 +276,15 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   // Hai trùm Xà tộc (lát Xà-A2, #2104): CHƯA SINH — exp (2300 / 4000) gần Hồ-A2 nên tạm cùng dải coin theo exp; Xà-B đo lại bằng `can-bang`
   huyen_lan_xa_quan: { chance: 1, min: 130, max: 220 },
   bach_mieu_xa_vuong: { chance: 1, min: 210, max: 350 },
+  // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1): CHƯA SINH, bậc Nguyên Anh (4); quái thường nên chance 0,9; giữ avg tăng theo exp trong nhóm CHƯA SINH
+  // (currency.test.ts: hung_non exp 1650 < huyen_lan_xa_quan exp 2300 rơi 175 nên hung_non < 175; các loài còn lại trong (175, 280) dưới bach_mieu_xa_vuong); nguyên liệu riêng + đo lại lát A3
+  hung_au: { chance: 0.9, min: 150, max: 206 },
+  hung_non: { chance: 0.9, min: 154, max: 220 },
+  hung_u_lanh: { chance: 0.9, min: 176, max: 252 },
+  thiet_bi_hung: { chance: 0.9, min: 188, max: 272 },
+  ban_son_hung: { chance: 0.9, min: 202, max: 292 },
+  kim_boi_hung: { chance: 0.9, min: 216, max: 312 },
+  thai_nhac_hung: { chance: 0.9, min: 230, max: 330 },
   // Quái Nguyên Anh (M7.5b): cao hơn loài Kim Đan cùng vai nhưng PHẢI giữ thứ tự theo `exp` với mọi loài khác (`currency.test.ts`: Xích Mãng exp 900 rơi ~225,
   // Hắc Giao exp 3200 rơi ~395 nên Cốt Tượng / Độc Tước, exp ~1300, nằm giữa hai mức đó). Số khởi đầu, M7.9 hiệu chỉnh theo `docs/CAN_BANG.md`
   han_lang: { chance: 0.8, min: 75, max: 165 },

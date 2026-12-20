@@ -27,6 +27,15 @@ const XA_TOC = [
   "xa_ma_mang",
   "kim_lan_mang",
 ] as const;
+const HUNG_TOC = [
+  "hung_au",
+  "hung_non",
+  "thiet_bi_hung",
+  "ban_son_hung",
+  "kim_boi_hung",
+  "thai_nhac_hung",
+  "hung_u_lanh",
+] as const;
 const bossDef = (id: string) => BOSSES.find((d) => d.kind === id)!;
 const rate = (id: string, realm: number, tier: number) =>
   huntRate(MONSTER_BY_ID[id], realm, tier)?.rate ?? null;
@@ -354,6 +363,79 @@ describe("Xà tộc: hai trùm (lát Xà-A2): kind `boss: true` mượn khung ha
         const s = summarizeBossFights(bossDef(id), party, 3);
         expect(s.winRate, `${id} đội ${party}`).toBe(1);
         expect(s.realMinutes!, `${id} đội ${party}`).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+});
+
+// ---- Hùng tộc ở U Hùng Lĩnh (mục 83 lát Hùng-A1, #2290): bảy loài (6 thường + tinh anh), CHƯA SINH. ----
+// Đo bằng CHÍNH mô hình cân bằng của `simulate.ts`. Luật: bậc Nguyên Anh (4);
+// KHÔNG an toàn cho người Kim Đan (không cày sớm); mỗi loài an toàn solo ở ít nhất một bậc Nguyên Anh (bãi đầy đủ viable cho Nguyên Anh);
+// khi săn được, tu vi / giờ trong 0,8-1,2x Cốt Tượng (vai Đòn nặng neo, an toàn mọi bậc — `doc_tuoc` độc nên KHÔNG solo được, cận lạc quan);
+// hình MƯỢN khung `ho` (gấu quadruped lông); không đường tắt (Linh thạch <= 2x Cốt Tượng cùng bậc).
+// Dải khó dần theo thiết kế (hung_au dễ → thái_nhac_hung khó): con lớn máu dày nên CHƯA an toàn ở bậc thấp, như chính năm vai Nguyên Anh thật (phong_nha / doc_tuoc cũng KHÔNG an toàn mọi bậc).
+describe("Hùng tộc: dữ liệu (hình mượn ho, bậc Nguyên Anh, chưa sinh)", () => {
+  it("đủ bảy loài, bậc Nguyên Anh (4), `art` mượn khung `ho` có tranh thật và qua `monsterArtViolations`, `radius` gần quái mượn (<= 6 px)", () => {
+    for (const id of HUNG_TOC) expect(MONSTER_BY_ID[id], id).toBeDefined();
+    for (const id of HUNG_TOC) expect(MONSTER_REALM[id], id).toBe(4);
+    for (const id of HUNG_TOC) {
+      const like = MONSTER_BY_ID[id].art?.like;
+      expect(like, `${id}.art.like`).toBe("ho");
+      expect(
+        MONSTER_BY_ID[like as string].art,
+        `${like} phải là quái có tranh thật`,
+      ).toBeUndefined();
+    }
+    expect(monsterArtViolations()).toEqual([]);
+    for (const id of HUNG_TOC) {
+      const d = Math.abs(MONSTER_BY_ID[id].radius - MONSTER_BY_ID.ho.radius);
+      expect(d, `${id} radius so với ho`).toBeLessThanOrEqual(6);
+    }
+  });
+
+  it("CHƯA SINH (lát Hùng-B): U Hùng Lĩnh + Lạc Hà đều 0 mọi loài", () => {
+    const uhl = getMap("u_hung_linh")!;
+    const lacHa = getMap("lac_ha");
+    for (const id of HUNG_TOC) expect(uhl.monsterCapOf(id), `u_hung_linh ${id}`).toBe(0);
+    for (const id of HUNG_TOC) expect(lacHa?.monsterCapOf(id), `lac_ha ${id}`).toBe(0);
+  });
+
+  it("không loài nào `boss: true` và `exp` > 0; đúng bảy loài thường", () => {
+    for (const id of HUNG_TOC) {
+      expect(MONSTER_BY_ID[id].boss, id).not.toBe(true);
+      expect(MONSTER_BY_ID[id].exp, id).toBeGreaterThan(0);
+    }
+    expect(
+      MONSTERS.filter((m) => HUNG_TOC.includes(m.id as (typeof HUNG_TOC)[number])).length,
+    ).toBe(7);
+  });
+});
+
+describe("Hùng tộc: Nguyên Anh, gấu máu dày (không cày sớm, bãi viable, không đường tắt)", () => {
+  it("KHÔNG an toàn solo cho người Kim Đan mọi bậc (loài Nguyên Anh không phá nhịp Kim Đan)", () => {
+    for (const id of HUNG_TOC)
+      for (let t = 0; t < 3; t++) expect(rate(id, 3, t), `${id} t${t}`).toBeNull();
+  });
+
+  it("mỗi loài an toàn solo ở ít nhất một bậc Nguyên Anh (bãi đầy đủ viable cho Nguyên Anh)", () => {
+    for (const id of HUNG_TOC) {
+      const safe = [0, 1, 2].some((t) => rate(id, 4, t) !== null);
+      expect(safe, `${id} phải an toàn ở ít nhất một bậc Nguyên Anh`).toBe(true);
+    }
+  });
+
+  it("khi săn được, tu vi / giờ trong 0,8-1,2x Cốt Tượng cùng bậc; Linh thạch / giờ <= 2x Cốt Tượng (không đường tắt)", () => {
+    for (const id of HUNG_TOC) {
+      for (let t = 0; t < 3; t++) {
+        const r = rate(id, 4, t);
+        if (r === null) continue; // chỉ đo ở bậc săn được (con lớn chỉ an toàn bậc cao)
+        const ref = rate("cot_tuong", 4, t)!;
+        expect(ref, `cot_tuong t${t}`).toBeGreaterThan(0);
+        expect(r / ref, `${id} t${t} so với Cốt Tượng`).toBeGreaterThanOrEqual(0.8);
+        expect(r / ref, `${id} t${t} so với Cốt Tượng`).toBeLessThanOrEqual(1.2);
+        const coin = monsterEconomy(MONSTER_BY_ID[id], 4, t)!.totalCoinPerHour;
+        const refCoin = monsterEconomy(MONSTER_BY_ID.cot_tuong, 4, t)!.totalCoinPerHour;
+        expect(coin / refCoin, `${id} t${t} coin so với Cốt Tượng`).toBeLessThanOrEqual(2);
       }
     }
   });

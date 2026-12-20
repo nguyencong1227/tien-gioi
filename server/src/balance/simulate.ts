@@ -89,6 +89,14 @@ export const ASSUME = {
     // Trùm Lang Hoang (D1 lát B): như Thiên Hàn Vương (trùm chỉ vài con cả bản đồ, đi tìm lâu)
     lang_vuong: 90,
     thien_lang_vuong: 90,
+    // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1): gấu máu dày chậm lì, vai Đòn nặng như Cốt Tượng (searchSec 12). Con nhỏ hoạt động tìm mồi nhanh; con lớn chậm tìm hơn. CHƯA đo `search-check.ts` (bản đồ chưa sinh).
+    hung_au: 10,
+    hung_non: 11,
+    hung_u_lanh: 12,
+    thiet_bi_hung: 12,
+    ban_son_hung: 13,
+    kim_boi_hung: 13,
+    thai_nhac_hung: 14,
   } as Record<string, number>,
   /** Tỉ lệ đòn của quái thực sự trúng (người chơi né / lùi được một phần) */
   hitTaken: 0.8,
