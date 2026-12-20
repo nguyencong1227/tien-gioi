@@ -85,7 +85,7 @@ Bản đồ mới `lang_hoang` (COT_TRUYEN mục 6.1): rìa tây bắc, sau cử
 | Quái thường | Xích Diễm Lang | `/content/enemies/yeu_thu/tay_tho.yaml` | `enemy.xich_diem_lang` | Sói lửa (`canh_gioi` 1, núi + rừng). | Quái thường tăng dần. |
 | Quái thường | Hắc Phong Lang | `/content/enemies/yeu_thu/tay_tho.yaml` | `enemy.hac_phong_lang` | Sói phong đen (`canh_gioi` 2, hoang nguyên / hoang mạc / núi). | Quái thường giữa. |
 | Quái thường | Huyết Nguyệt Lang | `/content/enemies/yeu_thu/tay_tho.yaml` | `enemy.huyet_nguyet_lang` | Sói trăng máu (`canh_gioi` 3, yêu vực / núi / rừng) — xuất hiện khi trăng đỏ. | Quái thường tầng cao; nối với sự kiện trăng đỏ. |
-| Quái thường | Nguyệt Ảnh Lang | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.nguyet_anh_lang` | Sói bóng trăng (`canh_gioi` 3, tiểu cảnh 1, hệ phong). | Quái thường Hóa Thần sớm. |
+| Quái thường | Nguyệt Ảnh Lang | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.nguyet_anh_lang` | Sói bóng trăng (`canh_gioi` 3, tiểu cảnh 1, hệ phong). | **CHƯA có trong game** (không nằm trong sáu sói `COT_TRUYEN` 6.1); nguồn `canh_gioi` 3. |
 | Quái thường | Ngân Nguyệt Lang | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.ngan_nguyet_lang` | Sói trăng bạc (`canh_gioi` 4, hệ phong + hoa). | Quái thường Hóa Thần. |
 | Quái thường | Thương Nguyệt Lang | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.thuong_nguyet_lang` | Sói thương nguyệt (`canh_gioi` 5, hệ phong + hoa). | Quái thường đỉnh chương. |
 | Trùm sinh sẵn | Lang Vương | `/content/enemies/yeu_thu/tay_tho.yaml` | `enemy.yeu_vuong` | Vương của bầy sói (`toc=lang`, `canh_gioi` 4, yêu vực / núi / rừng). | Trùm sinh sẵn giữa bản đồ. |
@@ -101,9 +101,11 @@ Bản đồ mới `lang_hoang` (COT_TRUYEN mục 6.1): rìa tây bắc, sau cử
 | Sự kiện | Đối chiếu cáo thị | `/content/encounters/dia_diem/quan_ai.yaml` | `ev.tn_quan_ai_doi_chieu` | Lính ải đối chiếu cáo thị truy nã với mặt người qua ải. | Chặn đường / cơ hội bị nhận ra. |
 | Sự kiện | Phục binh trên ải | `/content/encounters/dia_diem/quan_ai.yaml` | `ev.tn_quan_ai_phuc_binh` | Cổng ải đóng sập, pháp sư đối phương phục binh chờ sẵn trên vọng lâu. | Chặn đường chiến đấu ở cổng. |
 | Sự kiện | Lão lang mù | `/content/encounters/chuyen_xua.yaml` | `ev.cx_lang_gia_ke_chuyen` | Sói già mù một mắt chặn lối, cất tiếng người khàn đặc kể chuyện. | Dã sử Lang tộc / manh mối miệng. |
-| Sự kiện | Lang Vương Thạch Án | `/content/encounters/yeu_vuc.yaml` | `ev.hd_yeu_lang_vuong_mo_ban` | Giữa sào huyệt bàn đá mòn, Lang Vương đã hóa hình người ngồi bên bàn cờ. | Nối trùm Lang Vương; việc phụ sào huyệt. |
+| Sự kiện | Lang Vương Thạch Án | `/content/encounters/hoang_da/yeu_vuc.yaml` | `ev.hd_yeu_lang_vuong_mo_ban` | Giữa sào huyệt bàn đá mòn, Lang Vương đã hóa hình người ngồi bên bàn cờ. | Nối trùm Lang Vương; việc phụ sào huyệt. |
 
 > Gợi ý mạch chương 5 (theo COT_TRUYEN 6.1): vào Tuyết Đao Quan → nghe tin lang con mất tích → theo mùi máu lên Huyết Lang Động → gặp Đoan Mộc Thu (xem cờ, không can) / Lạc Thanh Sơn (dạy gánh) → lần theo đường máu → **bước ngoặt**: đường máu dẫn tới cổng **Liệt Dương Tông**, KHÔNG phải Uy Vân Kinh (dã sử Lang ngược chính sử chương 6) → mở cổng bắc sang 6.2.
+
+> **Chú giải cho D / E:** (1) cột "Dùng cho" ghi "Hóa Thần sớm" (Nguyệt Ảnh Lang) / "Hóa Thần" (Ngân Nguyệt Lang) là **cách xếp của Tiên Giới** — game đã đặt cả sáu sói Lang Hoang ở bậc Hóa Thần (`shared/src/monster-realm.ts`), KHÔNG phải bậc nguồn; bậc nguồn `canh_gioi` của chúng là 3 / 4 / 5 (Kim Đan / Nguyên Anh / Hóa Thần theo thang Tiên Giới). (2) **Nguyệt Ảnh Lang CHƯA có trong game** và KHÔNG nằm trong sáu sói của `COT_TRUYEN` 6.1 — coi là trùng lặp nguồn, KHÔNG phải quái mới cần thêm. (3) **Lang Lĩnh** (x470 / y818) ở rất xa Lang Hoang (x313 / y256) — "điểm đến phụ" chỉ nên hiểu là **tham chiếu lore** (lang con bị bắt từ Lang Lĩnh), KHÔNG phải vị trí trong cùng bản đồ.
 
 ---
 
