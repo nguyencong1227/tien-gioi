@@ -96,7 +96,7 @@ describe("16 bản đồ THẬT x 4 bậc: sceneryViolations rỗng", () => {
   it("khoá kết quả (đổi quy tắc / bản đồ là đổi băm CÓ CHỦ Ý, không trôi im lặng; D3 của A, #2155)", () => {
     const fp = (id: string, tier: Tier) =>
       placeScenery(getMap(id)!, sampleCatalog(id), tier, npcSpotsOf(id)).fingerprint;
-    expect(fp("lac_ha", "high")).toBe("c36f9bf8");
+    expect(fp("lac_ha", "high")).toBe("e66cfccc"); // đổi CÓ CHỦ Ý (#2037 lát 1: thêm 2 ẩn giả NPC ở Lạc Hà → cảnh tránh vị trí NPC, E 20/12)
     expect(fp("kiem_trach", "high")).toBe("8bcc27dc");
     expect(fp("bi_canh_linh_hu", "low")).toBe("3c1a183f");
   });

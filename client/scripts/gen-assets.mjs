@@ -6888,6 +6888,10 @@ const KINH_QUYEN_2_TU_LAM = {
   kinh_bang_co_ngoc_cot: ["VP-240", "Băng Cơ Ngọc Cốt"],
   kinh_han_phach_chu: ["VP-241", "Hàn Phách Chú"],
   kinh_cau_hon_toa: ["VP-242", "Câu Hồn Tỏa"],
+  // đợt 6 (20/12; sách chiêu Phong / Băng cao cảnh reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
+  kinh_thanh_minh_phong_kinh: ["VP-258", "Thanh Minh Phong Kinh"],
+  kinh_cuu_u_han_ma_kinh: ["VP-259", "Cửu U Hàn Ma Kinh"],
+  kinh_cuu_thien_cuong_phong: ["VP-260", "Cửu Thiên Cương Phong"],
 };
 for (const [id, [ma, ten]] of Object.entries(KINH_QUYEN_2_TU_LAM))
   VAT_PHAM_TU_LAM[id] = {
@@ -6952,6 +6956,9 @@ const VAT_PHAM_CHO_TICK = new Set([
   "phu_thuy_thanhlien",
   "phu_bang_tuyetvuc",
   "phu_am_doansinh",
+  "kinh_thanh_minh_phong_kinh",
+  "kinh_cuu_u_han_ma_kinh",
+  "kinh_cuu_thien_cuong_phong",
 ]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
@@ -9349,6 +9356,10 @@ const BOOKS = {
   kinh_bang_co_ngoc_cot: [0x8ec8e6, 0xe2f4ff], // Băng Cơ Hộ Thể: băng mỏng phủ da, lam nhạt trong suốt
   kinh_han_phach_chu: [0x5c88a8, 0xd0e6f6], // Hàn Phách Tỏa Âm: sương âm ma niệm, lam xám buốt
   kinh_cau_hon_toa: [0x6a94b8, 0xe6f2ff], // Hàn Tỏa Câu Hồn: xích băng quấn hồn, lam trung ánh trắng
+  // Phong / Băng cao cảnh tồn kho đợt 6 (#2039, D): reqRealm 5-6, bìa mỗi quyển một sắc riêng (phong thanh ngọc / bang hàn vực / phong cương thép), dấu ấn sinh tự động từ id (#1303)
+  kinh_thanh_minh_phong_kinh: [0x7ec8c8, 0xe6fffb], // Thanh Minh Phong: trời trong xanh ngọc, viền trắng mây gió
+  kinh_cuu_u_han_ma_kinh: [0x4a5a7a, 0xb8d4f0], // Cửu U Hàn Ma: lam đen vực hàn, viền băng trắng buốt
+  kinh_cuu_thien_cuong_phong: [0x5a8ab0, 0xd4ecff], // Cửu Thiên Cương Phong: lam thép trời cao, viền trắng gió cứng
 };
 
 /**
@@ -12269,6 +12280,23 @@ function drawNpcSprite(id) {
       shawlColor: 0x6a8ab0,
       apron: 0x3a4a5a,
     },
+    // Hai ẩn giả kỳ ngộ (#2037 lát 1, mục 83): dáng cơ bản bằng mã (E KHÔNG làm đồ hoạ; Dev I vẽ riêng sau). Màu áo khớp `color` trong shared.
+    // Đỗ Tang (ẩn giả Vân Mộng): lão khắc vạch đếm năm trên vách đá, áo xám lục, râu bạc, bên cạnh tấm bia đá (prop stele — hợp việc khắc đá).
+    an_gia_van_mong: {
+      robe: 0x8a8a7a,
+      trim: 0xcfc9a8,
+      hair: 0xe8e4da,
+      beard: true,
+      prop: "stele",
+    },
+    // Dạ Giang (nghe đàn hồ): người ngồi bến hồ lắng nghe tiếng đàn cổ không người gảy, áo xanh lam, râu bạc, chuỗi hạt (prop beads — điềm tĩnh).
+    an_gia_ho_dan: {
+      robe: 0x5a7a8a,
+      trim: 0xd9e7ec,
+      hair: 0xe8e4da,
+      beard: true,
+      prop: "beads",
+    },
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú CHƯA có sprite: ràng buộc mục 82 — chưa thêm NPC vào main;
     // dữ liệu + lời thoại ở docs/NGOAI_TRANG_DE_XUAT.md, vẽ sprite khi đưa NPC vào NPCS.)
   }[id];
@@ -13057,6 +13085,9 @@ function buildAtlas() {
     "lao_dan",
     "tran_uy",
     "lao_phu",
+    // Hai ẩn giả kỳ ngộ (#2037 lát 1, mục 83): ẩn giả Đỗ Tang (vách đá Vân Mộng) + ẩn giả Dạ Giang (bến hồ Lạc Hà)
+    "an_gia_van_mong",
+    "an_gia_ho_dan",
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú KHÔNG vẽ sprite: ràng buộc mục 82 — chưa thêm NPC vào main)
   ]) {
     // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ

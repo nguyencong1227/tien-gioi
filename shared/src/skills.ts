@@ -40,6 +40,7 @@ import { SKILLS_KIM_THO } from "./skills-kim-tho";
 import { SKILLS_MOC_THUY } from "./skills-moc-thuy";
 import { SKILLS_HOA } from "./skills-hoa";
 import { SKILLS_KHAC } from "./skills-khac";
+import { SKILLS_PHONG_BANG_CAO } from "./skills-phong-bang-cao";
 import { SKILLS_DANG_MOI } from "./skills-dang-moi";
 import { SKILLS_HOA_THAN } from "./skills-hoa-than";
 import { SKILLS_LUYEN_HU } from "./skills-luyen-hu";
@@ -904,6 +905,7 @@ export const LEARNABLE_SKILLS: readonly SkillDef[] = [
   ...SKILLS_MOC_THUY,
   ...SKILLS_HOA,
   ...SKILLS_KHAC,
+  ...SKILLS_PHONG_BANG_CAO,
   ...SKILLS_DANG_MOI,
   ...SKILLS_HOA_THAN,
   ...SKILLS_LUYEN_HU,

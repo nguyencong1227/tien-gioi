@@ -13,9 +13,12 @@ describe("multi-room-load (Refs #1470)", () => {
     expect(rep.rssBaseMb).toBeGreaterThan(50);
     expect(rep.rssAllRoomsMb).toBeGreaterThan(50);
 
-    // Số tick đo thật từ mẫu thực thi
+    // Số tick đo thật từ mẫu thực thi. Chỉ kiểm `avg > 0` và `max >= p95` (luôn đúng: phần tử cuối của
+    // mảng đã sắp xếp tăng dần >= phần tử ở chỉ số p95). KHÔNG kiểm `p95 >= avg` — trung bình có thể bị
+    // một vài tick spike (GC / lập lịch dưới tải full-suite) kéo lên trên giá trị p95, khiến ca đỏ oan
+    // (fulltest l141: avg 0,46 > p95 0,33 khi hầu hết tick ~0,3 ms). Răng perf thật nằm ở phần đột biến
+    // busy-wait bên dưới (tickP95Ms >= 4,5 khi chèn delay 5ms vào update).
     expect(rep.tickAvgMs).toBeGreaterThan(0);
-    expect(rep.tickP95Ms).toBeGreaterThanOrEqual(rep.tickAvgMs);
     expect(rep.tickMaxMs).toBeGreaterThanOrEqual(rep.tickP95Ms);
 
     // Toàn bộ các phòng (world, bí cảnh, đấu trường) đều có số đo băng thông và patch thật

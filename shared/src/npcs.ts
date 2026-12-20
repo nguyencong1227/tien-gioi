@@ -98,6 +98,40 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0xc9a66b,
   },
+  // Kỳ ngộ đợt 1 (#2037, mục 83, lát 1): ẩn giả Đỗ Tang ngồi khắc vạch trên vách đá góc tây-bắc Lạc Hà (chỗ vắng, hướng Vân Mộng Sơn).
+  // Nhân vật mượn flavor encounter VKTT `ev.hd_dao_ke_bi_day` ("Kẻ bị đày": lão bị đày khắc vạch đếm năm), viết lại Tiên Giới, KHÔNG chữ Hán.
+  // Đứng (1504,1336) — trong trấn r 224px, ô đi được, cách 8 NPC sẵn > 64px (`data-integrity.test.ts` giữ).
+  {
+    id: "an_gia_van_mong",
+    name: "Đỗ Tang",
+    title: "Ẩn giả Vân Mộng",
+    x: 1504,
+    y: 1336,
+    dialog: [
+      "Góc tây bắc trấn, trên vách đá Vân Mộng, ta ngồi khắc vạch từ khi tóc đen thành bạc.",
+      "Mỗi ngày một vạch. Không rõ bao nhiêu năm rồi, chỉ biết vách sắp đầy.",
+      "Ngươi muốn hỏi vì sao? Người ta trả nợ có trăm cách, của ta chỉ có một: khắc.",
+      "Nợ của ta là con gái, bị cướp mất từ năm ấy. Vách khắc đầy rồi, mà vẫn chưa rõ nó còn sống hay đã chết.",
+    ],
+    color: 0x8a8a7a,
+  },
+  // Kỳ ngộ đợt 1 (#2037, mục 83, lát 1): ẩn giả Dạ Giang ngồi bến hồ phía nam trấn Lạc Hà, đêm đêm nghe tiếng đàn cổ không người gảy giữa hồ.
+  // Nhân vật mượn flavor encounter VKTT `ev.hd_ho_dan_dem_tren_nuoc` ("Đàn đêm trên hồ": đàn cổ không người gảy, mỗi nốt rơi xuống nước vẽ
+  // một vòng sóng tròn), viết lại Tiên Giới, KHÔNG chữ Hán. Đứng (1656,1720) — trong trấn, ô đi được, cách NPC gần nhất ~141px (`data-integrity.test.ts` giữ).
+  {
+    id: "an_gia_ho_dan",
+    name: "Dạ Giang",
+    title: "Người nghe đàn hồ",
+    x: 1656,
+    y: 1720,
+    dialog: [
+      "Buổi chiều trên bến hồ lặng lắm. Ngươi có nghe thấy gì không — tiếng đàn từ dưới nước vọng lên?",
+      "Đàn cổ không người gảy, đêm đêm nổi giữa hồ khi gió yên. Mỗi nốt rơi xuống nước, mặt hồ lại vẽ một vòng tròn đều như giọt sương rơi.",
+      "Người trong trấn bảo đó là tiếng người đã khuất, gảy đàn gọi một ai đó về. Ta chỉ ngồi mà nghe, hy vọng khúc đàn còn nhớ ta.",
+      "Ngươi muốn lại gần mà ngồi một lát? Cẩn thận — đàn đêm thế này, không phải dành cho kẻ lòng không có gì để nhớ.",
+    ],
+    color: 0x5a7a8a,
+  },
   // Hai NPC ngoại trang (Tống Cẩm Nhi người bán phục sức / Cầm Tú Thợ tóc) CHƯA vào NPCS:
   // ràng buộc mục 82 (#2003) — chưa có hình lớp nên KHÔNG thêm NPC vào main; lời thoại + dữ liệu ở docs/NGOAI_TRANG_DE_XUAT.md.
   {

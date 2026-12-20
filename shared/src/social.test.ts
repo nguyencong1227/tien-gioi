@@ -384,20 +384,25 @@ describe("danh hiệu + thành tựu: luật kiểm bắt dữ liệu sai", () =
 describe("thành tựu mốc Vô Nhai Uyên (issue #2055 lát T4.2)", () => {
   const towerAchs = ACHIEVEMENTS.filter((a) => a.cond.counter === "tower");
 
-  it("bốn mốc tầng 10/20/30/40, nhóm kham_pha, mỗi mốc thưởng một danh hiệu `vn*` có thật", () => {
-    expect(towerAchs.map((a) => a.cond.atLeast).sort((x, y) => x - y)).toEqual([10, 20, 30, 40]);
+  it("bảy mốc tầng 4/10/16/20/30/32/40, nhóm kham_pha, mỗi mốc thưởng một danh hiệu `vn*` có thật", () => {
+    expect(towerAchs.map((a) => a.cond.atLeast).sort((x, y) => x - y)).toEqual([
+      4, 10, 16, 20, 30, 32, 40,
+    ]);
     for (const a of towerAchs) {
       expect(a.group).toBe("kham_pha");
-      expect(a.reward?.titleId).toMatch(/^vn\d{2}$/);
+      expect(a.reward?.titleId).toMatch(/^vn\d{1,2}$/);
       const t = titleOf(a.reward!.titleId);
       expect(t).toBeTruthy();
       expect(t!.group).toBe("kham_pha");
     }
-    // Bốn danh hiệu `vn*` tồn tại đủ để thưởng (không thừa, không thiếu)
+    // Bảy danh hiệu `vn*` tồn tại đủ để thưởng (không thừa, không thiếu)
     expect(TITLES.filter((t) => t.id.startsWith("vn")).map((t) => t.id)).toEqual([
+      "vn4",
       "vn10",
+      "vn16",
       "vn20",
       "vn30",
+      "vn32",
       "vn40",
     ]);
   });
@@ -408,10 +413,57 @@ describe("thành tựu mốc Vô Nhai Uyên (issue #2055 lát T4.2)", () => {
         .filter((a) => a.cond.counter === "tower")
         .map((a) => a.id)
         .sort();
-    expect(due(9)).toEqual([]);
-    expect(due(10)).toEqual(["thap_10"]);
-    expect(due(20)).toEqual(["thap_10", "thap_20"]);
-    expect(due(40)).toEqual(["thap_10", "thap_20", "thap_30", "thap_40"]);
+    expect(due(3)).toEqual([]);
+    expect(due(4)).toEqual(["thap_4"]);
+    expect(due(10)).toEqual(["thap_10", "thap_4"]);
+    expect(due(16)).toEqual(["thap_10", "thap_16", "thap_4"]);
+    expect(due(32)).toEqual(["thap_10", "thap_16", "thap_20", "thap_30", "thap_32", "thap_4"]);
+    expect(due(40)).toEqual([
+      "thap_10",
+      "thap_16",
+      "thap_20",
+      "thap_30",
+      "thap_32",
+      "thap_4",
+      "thap_40",
+    ]);
+  });
+});
+
+describe("thành tựu Vô Nhai Uyên phụ từ Vạn Kiếp (#2028 đợt 1)", () => {
+  // Ba mốc chêm khe 4/16/32, lấy ý từ `thanh_tuu.vo_nhai_uyen_4/16/32`, đổi sang bộ đếm `tower` có thật.
+  const vt = ["thap_4", "thap_16", "thap_32"];
+  it("ba mốc mới: bộ đếm tower có thật, mốc đạt được, thưởng danh hiệu vn* riêng, KHÔNG trùng điều kiện mốc cũ", () => {
+    for (const [id, floor, titleId] of [
+      ["thap_4", 4, "vn4"],
+      ["thap_16", 16, "vn16"],
+      ["thap_32", 32, "vn32"],
+    ] as const) {
+      const a = achievementOf(id);
+      expect(a).toBeTruthy();
+      expect(a!.group).toBe("kham_pha");
+      expect(a!.cond).toEqual({ counter: "tower", atLeast: floor }); // bộ đếm tower có thật, mốc đúng
+      expect(a!.reward?.titleId).toBe(titleId);
+      expect(titleOf(titleId)).toBeTruthy();
+    }
+    // Đủ tầng thì JUST-ĐẠT mốc tương ứng vừa vào danh sách "đến hạn"
+    expect(
+      achievementsDue(socialTrack(newSocial(), "tower", 16).social).map((a) => a.id),
+    ).toContain("thap_16");
+    // Chưa đủ thì chưa đến hạn
+    expect(
+      achievementsDue(socialTrack(newSocial(), "tower", 15).social)
+        .map((a) => a.id)
+        .includes("thap_16"),
+    ).toBe(false);
+    // KHÔNG trùng điều kiện với bất kỳ mốc nào khác (tower 4/16/32 khác 10/20/30/40)
+    const conds = ACHIEVEMENTS.filter((a) => a.cond.counter === "tower").map(
+      (a) => `${a.cond.atLeast}`,
+    );
+    expect(new Set(conds).size).toBe(conds.length);
+    expect(
+      vt.every((id) => conds.includes(String({ thap_4: 4, thap_16: 16, thap_32: 32 }[id]))),
+    ).toBe(true);
   });
 });
 
