@@ -26,9 +26,17 @@ import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { HEARTBEAT_TIMEOUT_MS, NET_BEAT_MS, RESUME_TIMEOUT_MS } from "@tien-gioi/shared";
 // Ngưỡng báo "Mạng chậm" của client (chip báo sớm hơn nhịp tim, QUYET_DINH_M3 mục 25): nhập từ mã client để script và mã dùng MỘT con số
-import { SLOW_AFTER_MS, SLOW_POLL_MS } from "../../client/src/net-slow";
+// `SLOW_STALE_POLL_MS` (ngưỡng poll trễ của detector) cũng nhập — Ca 5 so độ đứng hình với nó (đúng cơ chế detector đặt lại mốc).
+import { SLOW_AFTER_MS, SLOW_POLL_MS, SLOW_STALE_POLL_MS } from "../../client/src/net-slow";
 import { Tab, sleep, shown, killChrome, removeTmpDirs, listenWithRetry } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+
+/**
+ * Đích SPEC của "mất tín hiệu quá 2 giây" (QUYET_DINH_M3 mục 33) cho Ca 5, GHIM RIÊNG trong tệp kiểm — KHÔNG nhập từ `client/src/net-slow`.
+ * Lý do: tệp NHẬP `SLOW_AFTER_MS` từ mã client, nên đột biến sản phẩm (c) nâng `SLOW_AFTER_MS` (2000 -> 4000) sẽ làm ngưỡng của ca DỊCH THEO
+ * và ca KHÔNG bao giờ đỏ (A + C chỉ ra, #2317). Con số này là MỤC TIÊU của spec, KHÔNG phải của bản build đang chạy (trình duyệt chạy client/dist).
+ */
+const SPEC_SLOW_AFTER_MS = 2000;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -804,6 +812,25 @@ async function main() {
       "vào game ca 5",
     );
     await tab.waitFor(shown("hud-name"), "đạo hiệu ca 5");
+    // Gắn TRONG TRANG (TRƯỚC khi mạng đứng) hai công cụ cho Ca 5, theo thiết kế #2317:
+    //  - `window.__stall`: độ đứng hình lớn nhất của luồng chính (performance.now), như Ca 1 — để CỘNG vào ngưỡng nếu > SLOW_STALE_POLL_MS
+    //    (đúng cơ chế NetSlowDetector đặt lại mốc chờ khi poll bị trễ > 2s: đứng do phía mình, chip hợp lệ trễ thêm đúng quãng đứng).
+    //  - `window.__netSlowMarks`: vòng rAF ghi ĐỒNG LÚC (một frame) thời điểm #net-slow ĐẦU TIÊN hiện thật trên DOM (chipShownAt) VÀ trạng thái
+    //    #reconnect-banner tại khoảnh khắc đó (bannerHidden) — KHÔNG đọc trường `private shownAt` rồi đọc banner muộn qua vòng CDP (lệch pha, #1577 (1)).
+    await tab.ev(`
+      window.__stall = { max: 0, last: performance.now() };
+      setInterval(() => { const n = performance.now(); window.__stall.max = Math.max(window.__stall.max, n - window.__stall.last); window.__stall.last = n; }, 100);
+      window.__netSlowMarks = null;
+      (function loop() {
+        const chip = document.getElementById('net-slow');
+        if (chip && !chip.hidden && window.__netSlowMarks === null) {
+          const b = document.getElementById('reconnect-banner');
+          window.__netSlowMarks = { chipShownAt: Date.now(), bannerHidden: !b || b.hidden };
+        }
+        requestAnimationFrame(loop);
+      })();
+      1
+    `);
     await sleep(1500);
     if (await tab.ev(`!document.getElementById('net-slow')?.hidden`)) {
       throw new Error('Ca 5: chip "Mạng chậm" hiện khi mạng bình thường (báo nhầm)');
@@ -825,39 +852,40 @@ async function main() {
       }
     }
     out("  ✓ Đi bộ 3 giây trên mạng thông: không báo nhầm");
-    // Đo trễ chip trên ĐỒNG HỒ TRANG, KHÔNG phải Date.now() của Node: dưới tải full-suite CI, hàng CDP (sleep+key5+tab.ev mỗi 250ms)
-    // chồng lên nhau làm phép đo của Node phình ra (nightly 19/12: 4230-4295ms thay ~2500ms) — bài học #1577. Mốc blackhole đặt trên
-    // đồng hồ trang (window.__bhMs), đọc lại trong eval kế (khác đồng hồ với Node nên KHÔNG gán về biến Node).
-    await tab.ev(`(window.__bhMs = Date.now())`);
+    // Mốc blackhole trên ĐỒNG HỒ TRANG, đặt ngay trước khi bật blackhole: chip5Ms = (thời điểm chip hiện trên DOM, do rAF ghi) - mốc này,
+    // cả hai trên CÙNG đồng hồ trang => KHÔNG phình do hàng CDP (nightly 19/12: 4230-4295ms thay ~2500ms — bài học #1577). Cận trên của chip5Ms
+    // là thêm độ trễ MỘT vòng CDP giữa eval này và proxy.setBlackhole(true) (vài chục ms, nhỏ hơn nhiều so với biên ngưỡng — chấp nhận, như #2317 cho phép).
+    await tab.ev(`(window.__bhMs = Date.now(), 1)`);
     proxy.setBlackhole(true);
-    // vẫn giữ D (phím lặp) trong lúc mạng đứng
+    // vẫn giữ D (phím lặp) trong lúc mạng đứng; vòng rAF đã ghi __netSlowMarks ngay khi chip hiện (không cần đọc trường private shownAt)
     let chip5Ms = -1;
+    let bannerHiddenAtChip: boolean | null = null;
     for (let waited = 0; waited < 9000; waited += 250) {
       await sleep(250);
       await key5("rawKeyDown");
-      if (await tab.ev(shown("net-slow"))) {
-        // Đo trễ chip trên đồng hồ TRANG: `shownAt` do NetSlowDetector TỰ ghi khi chip vừa hiện (poll chạy trên vòng sự kiện page),
-        // nên là thời điểm chip THẬT sự hiện, độc lập với lúc Node đọc (hàng CDP không làm phình con số này).
-        chip5Ms = Number(
-          await tab.ev(
-            `const d = window.__netSlow && window.__netSlow.detector; (d && d.shownAt != null) ? (d.shownAt - (window.__bhMs || 0)) : -1`,
-          ),
-        );
+      const m = await tab.ev(
+        `window.__netSlowMarks ? { ms: (window.__netSlowMarks.chipShownAt - (window.__bhMs || 0)), bannerHidden: window.__netSlowMarks.bannerHidden } : null`,
+      );
+      if (m) {
+        chip5Ms = Number(m.ms);
+        bannerHiddenAtChip = Boolean(m.bannerHidden);
         break;
       }
     }
-    // Ngưỡng trên đồng hồ trang: chip phải hiện ~SLOW_AFTER_MS + một nhịp poll, cộng dung sai cho luồng chính page bị chặn dưới tải
-    // (bài học #1577: đứng tới ~5,7s). Giữ dưới banner nối lại (HEARTBEAT_TIMEOUT_MS = 8s) với biên an toàn. Bất biến CHÍNH vẫn là
-    // `banner5` (chip hiện TRƯỚC banner) — bất biến này chịu được stall đều (chip và banner cùng trễ một quãng nên thứ tự không đổi).
-    const chip5Max = SLOW_AFTER_MS + SLOW_POLL_MS + 3500;
-    const banner5 = Boolean(await tab.ev(`!document.getElementById('reconnect-banner')?.hidden`));
-    if (chip5Ms < 0 || chip5Ms > chip5Max || banner5) {
+    // Ngưỡng (theo #2317 — KHÔNG nới hạn chung chung): đích SPEC của "mất tín hiệu quá 2 giây" (mục 33) GHIM RIÊNG (`SPEC_SLOW_AFTER_MS`, KHÔNG nhập
+    // từ client, để đột biến sản phẩm (c) nâng SLOW_AFTER_MS vẫn làm ca đỏ). Cộng một nhịp poll + dung sai 1500ms cho luồng chính page dưới tải.
+    // CỘNG thêm độ đứng hình đo được TRONG cửa sổ NẾU > SLOW_STALE_POLL_MS (đúng cơ chế detector đặt lại mốc: chip hợp lệ trễ thêm đúng quãng đứng).
+    // Bất biến CHÍNH vẫn là chip hiện TRƯỚC banner tại khoảnh khắc chip hiện (bannerHiddenAtChip) — chịu được stall đều (chip và banner cùng trễ).
+    const stallMs = Number(await tab.ev(`window.__stall ? Math.round(window.__stall.max) : 0`));
+    const stallBonus = stallMs > SLOW_STALE_POLL_MS ? stallMs : 0;
+    const chip5Max = SPEC_SLOW_AFTER_MS + SLOW_POLL_MS + 1500 + stallBonus;
+    if (chip5Ms < 0 || chip5Ms > chip5Max || bannerHiddenAtChip === false) {
       throw new Error(
-        `Ca 5: chip "Mạng chậm" hiện sau ${chip5Ms}ms (cần <= ${chip5Max}ms, khi đang đi bộ, đo trên đồng hồ page) và trước banner (banner đã hiện: ${banner5})`,
+        `Ca 5: chip "Mạng chậm" hiện sau ${chip5Ms}ms (cần <= ${chip5Max}ms = SPEC ${SPEC_SLOW_AFTER_MS} + poll ${SLOW_POLL_MS} + 1500 + đứng hình ${stallBonus}ms; đứng hình đo được ${stallMs}ms, khi đang đi bộ, đo trên đồng hồ page) và trước banner (banner đã hiện lúc chip hiện: ${bannerHiddenAtChip === false})`,
       );
     }
     out(
-      `  ✓ Đang đi bộ, mạng đứng: chip "Mạng chậm" hiện sau ${chip5Ms}ms (ngưỡng <= ${chip5Max}ms, đồng hồ page), banner nối lại chưa hiện`,
+      `  ✓ Đang đi bộ, mạng đứng: chip "Mạng chậm" hiện sau ${chip5Ms}ms (ngưỡng <= ${chip5Max}ms gồm đứng hình ${stallBonus}ms, đồng hồ page), banner nối lại chưa hiện`,
     );
     await key5("keyUp");
     proxy.setBlackhole(false);
@@ -1161,6 +1189,8 @@ async function main() {
               hbPendingSince: h?.state?.pendingSince,
               rttMs: h?.lastRttMs,
               stallMaxMs: window.__stall ? Math.round(window.__stall.max) : null,
+              bhMs: typeof window.__bhMs === "number" ? Math.round(window.__bhMs) : null,
+              netSlowMarks: window.__netSlowMarks ?? null,
             };
           } catch (e) { return { err: String(e) }; } })()`);
           out(
