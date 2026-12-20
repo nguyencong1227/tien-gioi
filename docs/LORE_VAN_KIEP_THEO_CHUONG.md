@@ -109,8 +109,36 @@ Bản đồ mới `lang_hoang` (COT_TRUYEN mục 6.1): rìa tây bắc, sau cử
 
 ---
 
+## 4. Chương 7 — Triều Khư (Luyện Hư, dã sử → chân tướng: mộ rồng, phong ấn thở)
+
+Bản đồ mới `trieu_khu` (COT_TRUYEN mục 6.3): đáy **Vĩnh Triều Hải** lộ ra khi triều rút; trạm an toàn `Bến Vong Xuyên` (bến đò Lão Đò), `wildName` **Triều Khư**. Nền: bãi ngập, đá rêu, mái điện chìm, sương mặn. Lớp sự thật **dã sử → chân tướng**: dân chài kể đêm triều rút lộ phố cổ; Quy tộc nhớ ngày đất sụp; phong ấn "thở" — Linh giới hút linh khí qua cửa (là luân hồi). Bảng dưới gom nguyên liệu VKTT theo loại; "dùng cho" ghi bước nhiệm vụ / chặn đường gợi ý.
+
+| Loại | Tên (Việt) | Khoá nguồn | id | Tóm tắt | Dùng cho |
+| --- | --- | --- | --- | --- | --- |
+| Địa danh | Vĩnh Triều Hải | `site/data/dia-danh.json` | `1060` | Biển lớn (`loai=bien`) — đáy lộ ra khi triều rút, là Triều Khư. | `wildName`; vùng hoang chính chương 7. |
+| Địa danh | Bến Vong Xuyên | `shared/src/npcs.ts` + Hoàng Tuyền (tên đã có) | — | Trạm an toàn là bến đò Lão Đò, tên có sẵn trong Hoàng Tuyền (COT_TRUYEN 6.3). | `townName`; NPC Lão Đò, dân chài. |
+| Quái thường | Thủy Thi | `/content/enemies/ta_vat/chung.yaml` | `enemy.thuy_thi` | Thây nước (`canh_gioi` 1, `ta_vat`) — xác người chết trôi nổi trên bãi ngập. | Quái thường tầng thấp Triều Khư. |
+| Trùm chương | Giao Hoàng | `/content/enemies/thu_bao/chung.yaml` | `enemy.giao_hoang` | Vua Giao (`canh_gioi` 5, `thu_bao`) — trùm chương 7, canh mộ rồng dưới Vĩnh Triều Hải. | Trùm chương (COT_TRUYEN mục 5); neo bộ chiêu trùm. |
+| Trùm sinh sẵn | Trầm Uyên Lão Giao | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.tram_uyen_lao_giao` | Giao già tu luyện lâu (`canh_gioi` 5, hệ thủy) — trùm nhỏ Triều Khư. | Trùm sinh sẵn giữa bản đồ. |
+| Trùm sinh sẵn | Long Huyết Giao Vương | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.long_huyet_giao_vuong` | Vương giao biết hồi máu (`canh_gioi` 5, hệ thủy) — trùm nhỏ Triều Khư. | Trùm sinh sẵn giữa bản đồ. |
+| NPC | Lão Đò (Thích Không) | `/content/npc/xuyen_kiep.yaml` | `npc.lao_do` | Người chèo đò trên sông Vong Xuyên; hỏi "Đời vừa rồi, có ai đáng nhớ không?" — chân tướng: một trong Ngũ Tổ, kẻ đã khoá cửa. | Bến Vong Xuyên; kết chương thừa nhận mình khoá cửa. |
+| Lore (da_su) | Đêm triều rút | `/content/world/lore.yaml` | `lore.trung_chau_trieu_khu` | Dân chài kể đêm triều rút, phố cổ đáy biển lộ ra (đã liệt ở mục 1). | Bước mở chương; dân chài kể. |
+| Lore (da_su) | Rùa già nhớ đất | `/content/world/lore.yaml` | `lore.trung_chau_quy_nho` | Quy tộc nhớ ngày đất sụp, rạn từ giữa ra đúng chỗ dưới cánh cửa treo trên trời (đã liệt ở mục 1). | Gặp Quy tộc nhớ ngày đất sụp; manh mối phong ấn. |
+| Lore (chan_tuong) | Phong ấn thở | `/content/world/lore.yaml` | `lore.trung_chau_tho` | Chân tướng: phong ấn "thở" — Linh giới hút linh khí qua cửa; cửa đóng rồi hồn không lên được (là luân hồi) (đã liệt ở mục 1). | Chân tướng chương; nối với bản chất luân hồi của Tiên Giới. |
+| Sự kiện | Đêm Triều Khư | `/content/encounters/di_bao.yaml` | `ev.bien_trieu_khu` | Nửa đêm biển rút xa tới mất bóng, thuyền mắc giữa bãi bùn; dưới trăng lộ mái điện Trung Châu khắc dấu ấn vuông. | Chặn đường / khám phá phố cổ đáy biển. |
+| Sự kiện | Triều rút giữa biển | `/content/encounters/vuot_bien.yaml` | `ev.bien_trieu_rut` | Nửa đêm nước rút nhanh lạ thường, thuyền mắc trên bãi đá trồi lên giữa biển, quanh đó mảnh ngói xanh, chân cột gãy; "Một canh giờ nữa nước lên." | Chặn đường / không khí triều rút. |
+| Sự kiện | Hồ cạn lộ điện | `/content/encounters/hoang_da/ho_nuoc.yaml` | `ev.hd_ho_dien_trieu_khu` | Hồ cạn lộ ra điện cổ dưới đáy; quanh đó linh dược. | Việc phụ khám phá điện chìm (nối nguyên liệu linh dược). |
+| Sự kiện | Rồng nhỏ mắc cạn | `/content/encounters/ngu_linh/than_thu.yaml` | `ev.nl_than_rong_mac_can` | Rồng con mắc cạn trên bãi triều; lão nhân hỏi người chơi cứu giúp. | Dã sử Giao tộc / manh mối mộ rồng. |
+| Sự kiện | Bia đá Vọng Hải | `/content/encounters/chuyen_xua.yaml` | `ev.cx_bia_vong_hai` | Bia đá ven biển ghi chuyện xưa (tags: lang_chai, ben_do, ky_van); yêu cầu biết `lore.trung_chau_*`. | Manh mối chữ khắc / nối lore chương 7. |
+
+> Gợi ý mạch chương 7 (theo COT_TRUYEN 6.3): vào Bến Vong Xuyên → nghe dân chài kể đêm triều rút (`lore.trung_chau_trieu_khu`) → theo Minh Độ xuống bia dưới đáy → gặp Quy tộc nhớ ngày đất sụp (`lore.trung_chau_quy_nho`) → thấy mộ rồng, Giao Hoàng canh (`ev.nl_than_rong_mac_can`) → **chân tướng**: phong ấn "thở" (`lore.trung_chau_tho`); kết chương: Lão Đò thừa nhận mình là người đã khoá cửa.
+
+> **Chú giải cho D / E:** (1) **Giao Hoàng** (`canh_gioi` 5 = Hóa Thần theo thang nguồn) là trùm chương; game xếp chương 7 ở bậc **Luyện Hư** (COT_TRUYEN 6.3) — Dev A / D điều chỉnh `reqRealm` cho khớp cảnh giới bản đồ khi đưa vào game, KHÔNG lấy nguyên bậc nguồn. (2) **Bến Vong Xuyên** là tên trạm an toàn đã có trong Hoàng Tuyền (game), KHÔNG phải địa danh VKTT mới — chỉ dùng làm `townName`. (3) **Quy tộc** KHÔNG có NPC riêng trong nguồn chương 7 (chỉ nhắc qua `lore.trung_chau_quy_nho`); "gặp Quy tộc" là gợi ý E đặt NPC gốc Tiên Giới theo Từ điển, KHÔNG phải NPC VKTT có sẵn.
+
+---
+
 ## Trạng thái và bước tiếp
 
-- **Đã xong (đợt 1 + đợt 2):** mục 1 (toàn bộ 24 mẩu lore.yaml, gắn chương + ba lớp); mục 2 (chương 6 Huyết Lương); **mục 3 (chương 5 Lang Hoang)**.
-- **Lượt sau:** bảng chương 7 (Triều Khư), 8 (U Hồn Điện), rồi 9-10 (Kiếm Trạch, Thiên Môn Hạ) — mỗi chương một bảng loại/tên/khoá/tóm tắt/dùng cho như mục 2.
+- **Đã xong (đợt 1 + đợt 2):** mục 1 (toàn bộ 24 mẩu lore.yaml, gắn chương + ba lớp); mục 2 (chương 6 Huyết Lương); **mục 3 (chương 5 Lang Hoang)**; **mục 4 (chương 7 Triều Khư)**.
+- **Lượt sau:** bảng chương 8 (U Hồn Điện), rồi 9-10 (Kiếm Trạch, Thiên Môn Hạ) — mỗi chương một bảng loại/tên/khoá/tóm tắt/dùng cho như mục 2.
 - **Ràng buộc:** tài liệu tham khảo, KHÔNG đổi game; KHÔNG chữ Hán; KHÔNG tên game khác (`FOREIGN_NAMES`); tông môn nguồn chỉ làm NPC / địa danh trong truyện, KHÔNG thay tên tông môn người chơi lập.
