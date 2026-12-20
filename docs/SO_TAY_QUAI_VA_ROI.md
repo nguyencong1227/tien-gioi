@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **83 quái**, **413 dòng rơi đồ**.
+> Trạng thái: **92 quái**, **443 dòng rơi đồ**.
 
 ---
 
@@ -35,13 +35,22 @@
 | **Thạch Quy** | `thach_quy` | Thường | Kim Đan | 14 | 9750 | 70 | 430 | 80% × 50-110 | Âm Sương Trạch |
 | **Ma Xà Thủ** | `xa_ma_mang` | Thường | Kim Đan | 14 | 2950 | 148 | 280 | 90% × 42-90 | — |
 | **Độc Thiềm** | `doc_thiem` | Thường | Kim Đan | 15 | 3900 | 290 | 460 | 90% × 60-130 | Âm Sương Trạch |
+| **Huyền Lân Xà Quân** | `huyen_lan_xa_quan` | Trùm | Kim Đan | 16 | 28000 | 160 | 2300 | 100% × 130-220 | — |
 | **Ngọc Diện Hồ Cơ** | `ngoc_dien_ho_co` | Trùm | Kim Đan | 16 | 28000 | 165 | 2400 | 100% × 130-220 | Hồ Lâm Hải |
+| **Bách Miếu Xà Vương** | `bach_mieu_xa_vuong` | Trùm | Kim Đan | 17 | 48000 | 182 | 4000 | 100% × 210-350 | — |
 | **Vạn Tướng Hồ Vương** | `van_tuong_ho_vuong` | Trùm | Kim Đan | 17 | 52000 | 185 | 4300 | 100% × 210-350 | Hồ Lâm Hải |
 | **Hắc Giao** | `hac_giao` | Trùm | Kim Đan | 18 | 75000 | 150 | 6400 | 100% × 300-490 | Âm Sương Trạch |
 | **Hàn Lang** | `han_lang` | Thường | Nguyên Anh | 16 | 4350 | 264 | 1320 | 80% × 75-165 | Hàn Vân Lĩnh |
+| **Hùng Ấu** | `hung_au` | Thường | Nguyên Anh | 16 | 9000 | 130 | 1380 | 90% × 150-206 | — |
+| **Hắc Hùng** | `hung_non` | Thường | Nguyên Anh | 16 | 11500 | 142 | 1650 | 90% × 154-220 | — |
+| **Bàn Sơn Hùng** | `ban_son_hung` | Thường | Nguyên Anh | 17 | 19500 | 138 | 2650 | 90% × 202-292 | — |
 | **Cốt Tượng** | `cot_tuong` | Thường | Nguyên Anh | 17 | 17700 | 123 | 2580 | 80% × 200-400 | Hàn Vân Lĩnh |
+| **U Lĩnh Hùng** | `hung_u_lanh` | Thường | Nguyên Anh | 17 | 15500 | 150 | 2350 | 90% × 176-252 | — |
 | **Phong Nha** | `phong_nha` | Thường | Nguyên Anh | 17 | 4200 | 309 | 1520 | 80% × 85-185 | Hàn Vân Lĩnh |
+| **Thiết Bì Hùng** | `thiet_bi_hung` | Thường | Nguyên Anh | 17 | 17000 | 130 | 2400 | 90% × 188-272 | — |
 | **Độc Tước** | `doc_tuoc` | Thường | Nguyên Anh | 18 | 7050 | 512 | 2760 | 90% × 230-430 | Hàn Vân Lĩnh |
+| **Kim Bối Hùng** | `kim_boi_hung` | Thường | Nguyên Anh | 18 | 22000 | 146 | 2900 | 90% × 216-312 | — |
+| **Thái Nhạc Hùng** | `thai_nhac_hung` | Thường | Nguyên Anh | 18 | 24500 | 152 | 3150 | 90% × 230-330 | — |
 | **Thiên Hàn Vương** | `thien_han_vuong` | Trùm | Nguyên Anh | 21 | 123000 | 240 | 38400 | 100% × 900-1470 | Hàn Vân Lĩnh |
 | **Dã Lang** | `da_lang` | Thường | Hóa Thần | 19 | 6644 | 394 | 6732 | 80% × 250-540 | Lang Hoang |
 | **Luyện Huyết Đệ Tử** | `luyen_huyet_de_tu` | Thường | Hóa Thần | 19 | 7035 | 418 | 7128 | 80% × 340-740 | Uy Vân Kinh |
@@ -104,9 +113,9 @@
 |---|---|---|---|---|
 | **Hồi Huyết Đan** | `hoi_huyet_dan` | Đan dược | Phàm phẩm | Linh Thố 8%, Hôi Lang 12%, Hắc Hổ 20%, Xích Mãng 100%, Thanh Xà 100%, Sương Hồ 10%, Linh Hư Yêu Vương 100%, Ngân Hồ 15%, Nhị Vĩ Linh Hồ 18%, Hồng Diệp Hồ 20% |
 | **Hồi Linh Đan** | `hoi_linh_dan` | Đan dược | Phàm phẩm | Hôi Lang 8%, Hắc Hổ 15%, Thạch Quy 10%, Ngân Hồ 10%, Nhị Vĩ Linh Hồ 12%, Hồng Diệp Hồ 15% |
-| **Tụ Khí Đan** | `tu_khi_dan` | Đan dược | Linh phẩm | Hắc Hổ 1%, Xích Mãng 30%, Thanh Xà 30%, Hắc Giao 50%, Thiên Hàn Vương 60%, Linh Hư Yêu Vương 80%, Ngọc Diện Hồ Cơ 30%, Vạn Tướng Hồ Vương 50% |
-| **Đại Hồi Huyết Đan** | `dai_hoi_huyet_dan` | Đan dược | Bảo phẩm | Sương Hồ 4%, Độc Thiềm 6%, Hắc Giao 100%, Hàn Lang 8%, Hồng Diệp Hồ 2%, Huyễn Hồ 5%, Ngũ Vĩ Yêu Hồ 8%, Cửu Vĩ Thiên Hồ 12%, Ngọc Diện Hồ Cơ 100%, Vạn Tướng Hồ Vương 100%, Thanh Lân Mãng 4%, Miếu Xà 5%, Thanh Lân Xà 4%, Bích Lân Xà 6%, Ma Xà Thủ 8%, Kim Lân Mãng 12% |
-| **Đại Hồi Linh Đan** | `dai_hoi_linh_dan` | Đan dược | Bảo phẩm | Thạch Quy 4%, Độc Thiềm 6%, Phong Nha 8%, Cốt Tượng 10%, Huyễn Hồ 4%, Ngũ Vĩ Yêu Hồ 6%, Cửu Vĩ Thiên Hồ 10%, Ngọc Diện Hồ Cơ 60%, Vạn Tướng Hồ Vương 100%, Thanh Lân Mãng 3%, Miếu Xà 4%, Thanh Lân Xà 3%, Bích Lân Xà 5%, Ma Xà Thủ 6%, Kim Lân Mãng 10% |
+| **Tụ Khí Đan** | `tu_khi_dan` | Đan dược | Linh phẩm | Hắc Hổ 1%, Xích Mãng 30%, Thanh Xà 30%, Hắc Giao 50%, Thiên Hàn Vương 60%, Linh Hư Yêu Vương 80%, Ngọc Diện Hồ Cơ 30%, Vạn Tướng Hồ Vương 50%, Huyền Lân Xà Quân 30%, Bách Miếu Xà Vương 50%, Kim Bối Hùng 5%, Thái Nhạc Hùng 6%, U Lĩnh Hùng 4% |
+| **Đại Hồi Huyết Đan** | `dai_hoi_huyet_dan` | Đan dược | Bảo phẩm | Sương Hồ 4%, Độc Thiềm 6%, Hắc Giao 100%, Hàn Lang 8%, Hồng Diệp Hồ 2%, Huyễn Hồ 5%, Ngũ Vĩ Yêu Hồ 8%, Cửu Vĩ Thiên Hồ 12%, Ngọc Diện Hồ Cơ 100%, Vạn Tướng Hồ Vương 100%, Thanh Lân Mãng 4%, Miếu Xà 5%, Thanh Lân Xà 4%, Bích Lân Xà 6%, Ma Xà Thủ 8%, Kim Lân Mãng 12%, Huyền Lân Xà Quân 100%, Bách Miếu Xà Vương 100%, Hùng Ấu 8%, Hắc Hùng 10%, Thiết Bì Hùng 12%, Bàn Sơn Hùng 13%, Kim Bối Hùng 15%, Thái Nhạc Hùng 16%, U Lĩnh Hùng 14% |
+| **Đại Hồi Linh Đan** | `dai_hoi_linh_dan` | Đan dược | Bảo phẩm | Thạch Quy 4%, Độc Thiềm 6%, Phong Nha 8%, Cốt Tượng 10%, Huyễn Hồ 4%, Ngũ Vĩ Yêu Hồ 6%, Cửu Vĩ Thiên Hồ 10%, Ngọc Diện Hồ Cơ 60%, Vạn Tướng Hồ Vương 100%, Thanh Lân Mãng 3%, Miếu Xà 4%, Thanh Lân Xà 3%, Bích Lân Xà 5%, Ma Xà Thủ 6%, Kim Lân Mãng 10%, Huyền Lân Xà Quân 60%, Bách Miếu Xà Vương 100%, Hùng Ấu 5%, Hắc Hùng 6%, Thiết Bì Hùng 7%, Bàn Sơn Hùng 8%, Kim Bối Hùng 9%, Thái Nhạc Hùng 10%, U Lĩnh Hùng 8% |
 | **Lông thỏ** | `long_tho` | Nguyên liệu | Phàm phẩm | Linh Thố 50% |
 | **Nanh sói** | `nanh_soi` | Nguyên liệu | Phàm phẩm | Hôi Lang 45% |
 | **Da hổ** | `da_ho` | Nguyên liệu | Linh phẩm | Hắc Hổ 50% |
@@ -143,6 +152,10 @@
 | **Đuôi Cửu Tiết** | `duoi_cuu_tiet` | Nguyên liệu | Tiên phẩm | Cửu Tiết Hạt 20%, Thiên Độc Hạt 25%, Tử Sa Hạt Vương 60%, Hạt Hoàng Thủ Lăng 100% |
 | **Tủy Tử Sa** | `tuy_tu_sa` | Nguyên liệu | Thần phẩm | Tử Sa Hạt Vương 50%, Hạt Hoàng Thủ Lăng 100% |
 | **Kim Đuôi Cát** | `kim_vi_cat` | Nguyên liệu | Tiên phẩm | Thiên Độc Hạt 40% |
+| **Da Hồ Lâm Hải** | `da_ho_lam_hai` | Nguyên liệu | Linh phẩm | Ngân Hồ 40%, Nhị Vĩ Linh Hồ 40% |
+| **Mật Hồ** | `mat_ho` | Nguyên liệu | Bảo phẩm | Hồng Diệp Hồ 30%, Huyễn Hồ 30% |
+| **Châu Mị Hồ** | `chau_mi_ho` | Nguyên liệu | Tiên phẩm | Ngũ Vĩ Yêu Hồ 20%, Cửu Vĩ Thiên Hồ 20% |
+| **Vân Tương Hồ Điệp** | `van_tuong_ho_dien` | Nguyên liệu | Thần phẩm | Vạn Tướng Hồ Vương 100% |
 | **Tàn Kiếm Ý** | `tan_kiem_y` | Nguyên liệu | Tiên phẩm | Kiếm Linh 60%, Vạn Kiếm Oán Hồn 90% |
 | **Cổ Khôi Tàn Giáp** | `co_khoi_tan_giap` | Nguyên liệu | Tiên phẩm | Cổ Chiến Khôi Binh 50%, Thiết Giáp Âm Binh 40%, Cổ Chiến Khôi Tướng 80%, Ngũ Tổ Tàn Trận 100% |
 | **Cổ Khôi Hạch** | `co_khoi_hach` | Nguyên liệu | Tiên phẩm | Cổ Chiến Khôi Lỗi 45%, Đoạn Thiên Chiến Hồn 30%, Ngũ Tổ Tàn Trận 100% |

@@ -134,6 +134,17 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   bich_lan_xa: 0x4ad0a0, // ngọc bích (Bích Lân Xà)
   xa_ma_mang: 0x6a6a80, // đen bóng ma (Ma Xà Thủ)
   kim_lan_mang: 0xe0b84a, // vàng vảy kim (Kim Lân Mãng)
+  // Hai trùm Xà (#2104 lát Xà-A2): khác thường Xà & Hồ hồng; trùm chương xám tro nét "xác cũ" cháy miếu
+  huyen_lan_xa_quan: 0x4ab89a, // xanh ngọc (trùm nhỏ Xà)
+  bach_mieu_xa_vuong: 0x8a857a, // xám tro (trùm chương Xà; xác cũ cháy miếu)
+  // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1): thú hệ đất (tho), đòn nặng; mỗi loài một sắc đất / sắt / ô liu, tránh vàng thuần (đòn nặng / chí mạng luôn vàng)
+  hung_au: 0xe8e8e0, // kem nhạt (Hùng Ấu)
+  hung_non: 0x3a3a3a, // đen bóng (Hắc Hùng)
+  thiet_bi_hung: 0x9a9a96, // sắt xám (Thiết Bì)
+  ban_son_hung: 0x8a8070, // nâu đá (Bàn Sơn)
+  kim_boi_hung: 0xc89a4a, // vàng đồng (Kim Bối)
+  thai_nhac_hung: 0x6a7a52, // ô liu (Thái Nhạc; hệ băng)
+  hung_u_lanh: 0x7a6850, // nâu thẫm (U Lĩnh; hệ băng)
 };
 
 /** Quái `kind` trong sổ game; id lạ / độc ("constructor", "__proto__") là `undefined` (state do server gửi, không tin). */

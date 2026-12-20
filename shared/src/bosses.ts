@@ -2024,6 +2024,146 @@ export const BOSSES: readonly BossDef[] = [
     ],
     enrage: { afterMs: 300_000, atkMult: 1.5, speedMult: 1.2, cdMult: 0.7 },
   },
+  {
+    // HUYỀN LÂN XÀ QUÂN (Ma Xà Hoang, trùm NHỎ, lát Xà-A2 của #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): từng được chín huyện lập miếu thờ, miếu bị đốt cả chín, vảy đen còn bám tro hương, đi tìm kẻ châm lửa. Một giai đoạn, ba chiêu báo trước đầy đủ (né được), KHÔNG triệu hồi, KHÔNG hồi máu.
+    // Chiêu MƯỢN hình có sẵn (`charge` quấn siết / `pool` vũng độc / `buff` kim thân): KHÔNG thêm chiêu / logic mới. Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts` (lệch thì chỉnh `dmgMult` / `cooldownMs`, KHÔNG nới khung báo trước). CHƯA SINH (lát B).
+    kind: "huyen_lan_xa_quan",
+    maxAdds: 0,
+    abilities: [
+      {
+        id: "xa_siet",
+        name: "Quấn siết",
+        shape: { t: "charge", len: 170, w: 42 },
+        telegraphMs: 900,
+        recoverMs: 700,
+        cooldownMs: 9000,
+        weight: 3,
+        dmgMult: 2.2,
+        element: "thuy",
+        // Quấn = bắt giữ: trúng bị choáng ngắn (cầm chân, tương tự `mi_thuat` của trùm Hồ — đòn CC khiến đội nhỏ không đứng vững)
+        effect: { status: "stun", ms: 600, ratio: 0, chance: 1 },
+        cond: { maxDist: 130 },
+      },
+      {
+        id: "xa_doc_vu",
+        name: "Phun độc bủa vũng",
+        shape: { t: "pool", r: 88, ttlMs: 6000, tickMs: 1000 },
+        telegraphMs: 1150,
+        recoverMs: 800,
+        cooldownMs: 11000,
+        weight: 2,
+        dmgMult: 0.55,
+        element: "thuy",
+      },
+      {
+        id: "xa_kim_than",
+        name: "Hương hỏa kim thân",
+        shape: { t: "buff", dmgTakenMult: 0.6, ms: 8000 },
+        telegraphMs: 0,
+        recoverMs: 600,
+        cooldownMs: 16000,
+        weight: 1,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1600,
+        abilities: ["xa_siet", "xa_doc_vu", "xa_kim_than"],
+      },
+    ],
+  },
+  {
+    // BÁCH MIẾU XÀ VƯƠNG (Ma Xà Hoang, trùm CHƯƠNG, lát Xà-A2 của #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): cả trăm miếu Đông Viêm thờ chung một pho tượng rắn, hương khói đều chảy về nó. Giai đoạn 1: Quấn siết + Phun độc bủa vũng + Hương hỏa kim thân; từ 50 %: Lột xác (gọi hai Thanh Lân Mãng — xác cũ đứng dậy đánh tiếp); từ 25 %: cuồng nộ (nhanh + nặng hơn — biểu diễn bằng GIAI ĐOẠN chứ KHÔNG phải `enrage`, vì đây là trùm hoang, không phải trùm bí cảnh).
+    // Chiêu MƯỢN hình có sẵn (`charge` / `pool` / `buff` / `summon` gọi loài Xà thường `thanh_lan_mang` — theo tiền lệ Hồ-A2 gọi `ngan_ho`): KHÔNG thêm chiêu / logic mới. Số là ĐỀ XUẤT khởi đầu: đo bằng `server/src/balance/trum.ts`. CHƯA SINH (lát B).
+    kind: "bach_mieu_xa_vuong",
+    maxAdds: 2,
+    abilities: [
+      {
+        id: "xa_siet",
+        name: "Quấn siết",
+        shape: { t: "charge", len: 190, w: 44 },
+        telegraphMs: 900,
+        recoverMs: 700,
+        cooldownMs: 9000,
+        weight: 3,
+        dmgMult: 2.4,
+        element: "thuy",
+        // Quấn = bắt giữ: trúng bị choáng ngắn (cầm chân, tương tự `mi_thuat` của trùm Hồ — đòn CC khiến đội nhỏ không đứng vững)
+        effect: { status: "stun", ms: 600, ratio: 0, chance: 1 },
+        cond: { maxDist: 130 },
+      },
+      {
+        id: "xa_doc_vu",
+        name: "Phun độc bủa vũng",
+        shape: { t: "pool", r: 92, ttlMs: 6000, tickMs: 1000 },
+        telegraphMs: 1200,
+        recoverMs: 800,
+        cooldownMs: 11000,
+        weight: 2,
+        // Xà-A2: giảm 0,15 -> 0,1 — vũng độc là sát thương chủ lực trong ca đứng yên đánh (Hồ không có pool); đội 4 thua ở 0,15 (giới hạn dao động)
+        dmgMult: 0.1,
+        element: "thuy",
+      },
+      {
+        id: "xa_kim_than",
+        name: "Hương hỏa kim thân",
+        shape: { t: "buff", dmgTakenMult: 0.8, ms: 9000 },
+        telegraphMs: 0,
+        recoverMs: 600,
+        cooldownMs: 16000,
+        weight: 1,
+        dmgMult: 0,
+      },
+      {
+        id: "xa_loi_xac",
+        name: "Lột xác",
+        shape: { t: "summon", kind: "thanh_lan_mang", count: 2 },
+        telegraphMs: 800,
+        recoverMs: 600,
+        cooldownMs: 25000,
+        weight: 1,
+        dmgMult: 0,
+      },
+    ],
+    phases: [
+      {
+        id: "dau",
+        fromHp: 1,
+        speedMult: 1,
+        atkMult: 1,
+        cdMult: 1,
+        castGapMs: 1600,
+        abilities: ["xa_siet", "xa_doc_vu", "xa_kim_than"],
+      },
+      {
+        // Từ 50 %: Lột xác — gọi hai Thanh Lân Mãng (quái thường Xà, `MONSTER_REALM` 3), nhanh + nặng hơn chút.
+        id: "loi_xac",
+        fromHp: 0.5,
+        speedMult: 1.05,
+        atkMult: 1.15,
+        cdMult: 0.9,
+        castGapMs: 1400,
+        abilities: ["xa_siet", "xa_doc_vu", "xa_kim_than", "xa_loi_xac"],
+        onEnter: [{ t: "summon", kind: "thanh_lan_mang", count: 2 }],
+      },
+      {
+        // Từ 25 %: cuồng nộ — nhanh + nặng hơn nữa (biểu diễn bằng giai đoạn, KHÔNG phải `enrage` thời gian vì trùm hoang).
+        id: "cuong_no",
+        fromHp: 0.25,
+        speedMult: 1.1,
+        atkMult: 1.3,
+        cdMult: 0.8,
+        castGapMs: 1300,
+        abilities: ["xa_siet", "xa_doc_vu", "xa_kim_than", "xa_loi_xac"],
+      },
+    ],
+  },
 ];
 
 export const BOSS_BY_KIND: Readonly<Record<string, BossDef>> = Object.fromEntries(

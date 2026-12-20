@@ -275,6 +275,7 @@ import { SkillBarDom } from "../skill-bar-dom";
 import { StatusBadgesDom, badgeViews } from "../status-badges";
 import { craftBuffNames, travelConfirmText, useSuccessText } from "../craft-buff";
 import { breakthroughPlan, samePlan } from "../act-confirm";
+import { shouldCloseModalsWhileDead } from "../dead-modals";
 import {
   ELITE_STYLE,
   EliteHintGate,
@@ -3527,7 +3528,8 @@ export class WorldScene extends Phaser.Scene {
       this.corrX = 0;
       this.corrY = 0;
       this.snapMe = true;
-      ui.closeAllModals();
+      // Chết thường: đóng mọi bảng ở MỖI lần (cố ý). Ở Hoàng Tuyền (`dead` giữ true) thì KHÔNG đóng lặp lại: sẽ đóng cả hộp xác nhận Đầu thai (#2328, `dead-modals.ts`)
+      if (shouldCloseModalsWhileDead(me.dead, ui.isLimboOpen())) ui.closeAllModals();
       return;
     }
     const oldX = this.predX;
