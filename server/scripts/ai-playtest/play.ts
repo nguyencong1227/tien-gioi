@@ -1018,6 +1018,18 @@ const sectClick = (tab: PlayTab, id: string) =>
     `(() => { const e = document.getElementById(${JSON.stringify(id)}); if (!e) throw new Error('không có #${id}'); e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); e.click(); return 1; })()`,
   );
 
+/**
+ * Bấm "Có" (#act-btn-yes) TRONG HỘP XÁC NHẬN ĐẦU THAI NGAY LÚC KIỂM hộp (#act-confirm) còn hiện — MỘT lệnh CDP
+ * duy nhất, KHÔNG rời "kiểm modalShown rồi sectClick" (bài học #1577: giữa hai lệnh rời hộp có thể biến mất, sectClick
+ * bấm được nút của hộp đã ẩn => ui.ts `go?.()` là null => thao tác RỖNG => actConfirmAction null => KHÔNG gửi rebirth).
+ * Điều kiện "còn hiện" giữ đúng ngữ nghĩa `modalShown` (hidden + checkVisibilityCSS + kích thước > 0). Trả `true` nếu
+ * hộp còn hiện và đã bấm; trả `false` nếu hộp đã biến mất giữa chừng (lượt thử sau bấm lại "Đầu thai" để mở lại hộp).
+ */
+const clickRebirthYesIfShown = (tab: PlayTab) =>
+  tab.ev(
+    `(() => { const box = document.getElementById('act-confirm'); if (!box || box.hidden || !box.checkVisibility({ checkVisibilityCSS: true })) return false; const r = box.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return false; const e = document.getElementById('act-btn-yes'); if (!e) return false; e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); e.click(); return true; })()`,
+  );
+
 /** Điền chữ vào ô input + phát sự kiện input (qty-stepper đọc lại số). */
 const sectFill = (tab: PlayTab, id: string, value: string) =>
   tab.ev(
@@ -1203,22 +1215,15 @@ const REBIRTH_STEPS: StepDef[] = [
       // nhưng vẫn giữ vòng thử như lưới an toàn: nếu hộp biến mất TRƯỚC cú bấm "Có" (đua state / tải CI), bấm LẠI "Đầu thai" thay vì bấm "Có"
       // vào hộp đã đóng (thao tác RỖNG => actConfirmAction đã null => KHÔNG gửi rebirth => bước 5 hết giờ). KHÔNG nới waitFor 8000ms của bước 5
       // (bài học A: hộp đã mất, chờ lâu hơn cũng vô ích — phải bấm lại "Đầu thai" để mở lại hộp).
-      let rebirthClicked = false;
+      // BẤM "Có" KIỂM + CLICK trong MỘT lệnh CDP (clickRebirthYesIfShown): đừng rời "kiểm modalShown rồi sectClick" — bài học #1577: giữa hai
+      // lệnh rời hộp có thể biến mất, sectClick bấm được nút của hộp đã ẩn (ui.ts `go?.()` là null) => thao tác RỖNG => KHÔNG gửi rebirth => bước 5 hết giờ.
       for (let attempt = 1; attempt <= 3; attempt++) {
-        if (!rebirthClicked) {
-          await sectClick(tab, "limbo-btn-rebirth");
-          rebirthClicked = true;
-        }
+        await sectClick(tab, "limbo-btn-rebirth");
         await tab.waitFor(modalShown("act-confirm"), "hộp xác nhận đầu thai hiện", 5000);
-        // Qua cửa sổ chống click ma, rồi chụp snapshot hộp VẪN còn hiện TRƯỚC khi bấm "Có" (như người thật: thấy hộp mới bấm).
+        // Qua cửa sổ chống click ma, rồi KIỂM hộp còn hiện VÀ bấm "Có" NGAY TRONG MỘT lệnh CDP (như người thật: thấy hộp mới bấm, KHÔNG rời lệnh).
         await sleep(ACT_CONFIRM_GUARD_MS + 150);
-        const stillShown = await tab.ev(modalShown("act-confirm"));
-        if (stillShown) {
-          await sectClick(tab, "act-btn-yes");
-          break;
-        }
-        // Hộp đã biến mất giữa chừng: lượt thử sau phải bấm lại "Đầu thai" để mở lại hộp.
-        rebirthClicked = false;
+        if (await clickRebirthYesIfShown(tab)) break;
+        // Hộp đã biến mất giữa chừng: lượt thử sau bấm lại "Đầu thai" để mở lại hộp.
         if (attempt === 3)
           throw new Error(
             `hộp xác nhận Đầu thai bị đóng trước khi bấm "Có" sau ${attempt} lần thử (limbo-btn-rebirth / act-confirm)`,
