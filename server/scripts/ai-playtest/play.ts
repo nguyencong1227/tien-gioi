@@ -39,6 +39,7 @@ import {
   DEFAULT_VIEWPORTS,
   validateManifest,
   exitCodeOf,
+  formatStepFindings,
   currentCommit,
   pickViewports,
   type Manifest,
@@ -493,6 +494,12 @@ interface StepDef {
    * BƯỚC NÀY PHẢI chạy với cờ `--ambush` (server bật `AMBUSH=on`) và gieo nhân vật ở VÙNG HOANG (ngoài khu an toàn). Guard test canh: có `forceAmbush` thì phải có `--ambush`.
    */
   forceAmbush?: boolean;
+  /**
+   * BUỘC người chơi chết thật rồi đầu thai (kịch bản tái sinh: chết→Hoàng Tuyền→đầu thai, PART 2 #1195): gọi `server.forceDeath(name)` — đòn sát thương cực lớn
+   * qua đường chết thật thật — TRƯỚC khi chạy `action`. `w.reincarnate` LUÔN bật trong phòng chơi thử nên KHÔNG cần cờ env (khác ambush cần --ambush). BƯỚC NÀY
+   * PHẢI gieo nhân vật ở VÙNG HOANG (chết ở trấn thì KHÔNG mất kiếp, không vào Hoàng Tuyền). Guard test play-rebirth canh.
+   */
+  forceRebirth?: boolean;
 }
 
 /** Nhóm 3 (mục 60.1): một bước cho MỖI bảng core — mở bằng phím, chụp khi đang mở, Esc đóng, kiểm đóng thật. */
@@ -1011,6 +1018,19 @@ const sectClick = (tab: PlayTab, id: string) =>
     `(() => { const e = document.getElementById(${JSON.stringify(id)}); if (!e) throw new Error('không có #${id}'); e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); e.click(); return 1; })()`,
   );
 
+/**
+ * Bấm "Có" (#act-btn-yes) TRONG HỘP XÁC NHẬN ĐẦU THAI NGAY LÚC KIỂM hộp (#act-confirm) còn hiện — MỘT lệnh CDP
+ * duy nhất, KHÔNG rời "kiểm modalShown rồi sectClick" (bài học #1577: giữa hai lệnh rời hộp có thể biến mất, sectClick
+ * bấm được nút của hộp đã ẩn => ui.ts `go?.()` là null => thao tác RỖNG => actConfirmAction null => KHÔNG gửi rebirth).
+ * Điều kiện "còn hiện" GỌI CHUNG `modalShown("act-confirm")` (single source of truth — đừng chép lại logic hidden +
+ * checkVisibilityCSS + kích thước; đổi modalShown thì chỗ này tự theo, khỏi lo lạc — nit B/A comment #2326). Trả `true`
+ * nếu hộp còn hiện và đã bấm; trả `false` nếu hộp đã biến mất giữa chừng (lượt thử sau bấm lại "Đầu thai" để mở lại hộp).
+ */
+const clickRebirthYesIfShown = (tab: PlayTab) =>
+  tab.ev(
+    `(() => { if (!(${modalShown("act-confirm")})) return false; const e = document.getElementById('act-btn-yes'); if (!e) return false; e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); e.click(); return true; })()`,
+  );
+
 /** Điền chữ vào ô input + phát sự kiện input (qty-stepper đọc lại số). */
 const sectFill = (tab: PlayTab, id: string, value: string) =>
   tab.ev(
@@ -1152,6 +1172,79 @@ const AMBUSH_STEPS: StepDef[] = [
   },
 ];
 
+/**
+ * Nhóm 5 (mục 52, PART 2 #1195): TÁI SINH (chết→Hoàng Tuyền→đầu thai). Gieo nhân vật ở VÙNG HOANG Lạc Hà, BUỘC chết thật bằng `forceDeath`
+ * (đòn sát thương cực lớn qua đường chết thật thật — `w.reincarnate` LUÔN bật trong phòng chơi thử), kiểm luồng thật: màn Hoàng Tuyền hiện → bấm Đầu thai
+ * (qua hộp xác nhận chống click ma) → màn Mạnh Bà chạy → về kiếp mới. Mỗi bước MỘT khung; chạy riêng `e2e:ai-playtest-rebirth`.
+ */
+const REBIRTH_STEPS: StepDef[] = [
+  {
+    id: "rebirth-wild",
+    scenario: "rebirth",
+    title:
+      "Tái sinh: gieo nhân vật vùng hoang -> buộc chết thật -> màn Hoàng Tuyền -> bấm Đầu thai (xác nhận) -> màn Mạnh Bà -> về kiếp mới",
+    input: "keyboard",
+    viewports: ["412x915"],
+    forceRebirth: true, // BUỘC chết thật qua server.forceDeath; w.reincarnate luôn bật nên KHÔNG cần cờ env; guard test play-rebirth canh
+    seed: (() => {
+      // Cùng toạ độ hoang Lạc Hà như ambush-wild (dangerAt > 0, KHÔNG inSafe, KHÔNG chặn vòng tròn): CHẾT Ở HOANG = mất kiếp thật (chết ở trấn KHÔNG mất kiếp,
+      // không vào Hoàng Tuyền). KHÔNG gieo Linh thạch: kiếp mới giữ tối đa coinCarryCap, không cần ví để kiểm luồng đầu thai thuần.
+      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: 1986, y: 1536 };
+    })(),
+    action: async (tab) => {
+      // BỌC showReborn thành cờ bền TRƯỚC khi bấm Đầu thai (KHÔNG thay thế): khi tin `reborn` thật tới, handler `reg("reborn")` gọi ui.showReborn → hàm THẬT chạy
+      // (ẩn Hoàng Tuyền qua hideLimbo, hiện Mạnh Bà) VÀ cờ bật. PHẢI gọi hàm thật chứ KHÔNG được bỏ: bỏ thì hideLimbo() không chạy, limbo-overlay không ẩn, bước cuối
+      // hết giờ. Cờ bền giúp bước "Mạnh Bà đã chạy" KHÔNG đua với ~2,5 s lớp phủ reborn thoáng qua (bài học nightly: trạng thái có hạn hết hạn trước lệnh kế dưới tải CI).
+      // `window.__ui` là chính object ui (main.ts); `.call(window.__ui, ...)` giữ `this` để hideLimbo/setKiep đúng object.
+      await tab.ev(
+        `window.__sawReborn = false; window.__tgOrigShowReborn = window.__ui.showReborn; window.__ui.showReborn = function (kiep, cb) { window.__sawReborn = true; window.__rebornKiep = kiep; window.__tgOrigShowReborn.call(window.__ui, kiep, cb); }; 1`,
+      );
+      // 1. Chờ màn Hoàng Tuyền hiện từ tin limbo THẬT của server (forceDeath đã hạ qua beginLimbo; creditDuyen bất đồng bộ nên cho đủ thời gian).
+      await tab.waitFor(modalShown("limbo-overlay"), "màn Hoàng Tuyền hiện", 12000);
+      await tab.waitFrames(2);
+      await tab.snap("1-hoang-thuyen");
+      // 2. Kiểm màn thật (KHÔNG phải màn trống): có chữ tóm tắt kiếp (#limbo-sum-realm). Ném nếu rỗng.
+      const realmTxt = await tab.ev(
+        `document.getElementById('limbo-sum-realm')?.textContent ?? ''`,
+      );
+      if (!realmTxt.trim())
+        throw new Error(
+          `màn Hoàng Tuyền thiếu chữ tóm tắt (#limbo-sum-realm trống), thực tế "${realmTxt}"`,
+        );
+      // 3-4. Bấm Đầu thai → hộp xác nhận tóm tắt đầu thai hiện (askActConfirm, issue #779) → qua cửa sổ chống click ma → bấm "Có".
+      // VÒNG THỬ (lặp tối đa 3 lần): sau khi #2329 sửa gốc (reconcile() KHÔNG còn đóng hộp giữa chừng khi me.dead + limbo mở), hộp sẽ ở yên —
+      // nhưng vẫn giữ vòng thử như lưới an toàn: nếu hộp biến mất TRƯỚC cú bấm "Có" (đua state / tải CI), bấm LẠI "Đầu thai" thay vì bấm "Có"
+      // vào hộp đã đóng (thao tác RỖNG => actConfirmAction đã null => KHÔNG gửi rebirth => bước 5 hết giờ). KHÔNG nới waitFor 8000ms của bước 5
+      // (bài học A: hộp đã mất, chờ lâu hơn cũng vô ích — phải bấm lại "Đầu thai" để mở lại hộp).
+      // BẤM "Có" KIỂM + CLICK trong MỘT lệnh CDP (clickRebirthYesIfShown): đừng rời "kiểm modalShown rồi sectClick" — bài học #1577: giữa hai
+      // lệnh rời hộp có thể biến mất, sectClick bấm được nút của hộp đã ẩn (ui.ts `go?.()` là null) => thao tác RỖNG => KHÔNG gửi rebirth => bước 5 hết giờ.
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        await sectClick(tab, "limbo-btn-rebirth");
+        await tab.waitFor(modalShown("act-confirm"), "hộp xác nhận đầu thai hiện", 5000);
+        // Qua cửa sổ chống click ma, rồi KIỂM hộp còn hiện VÀ bấm "Có" NGAY TRONG MỘT lệnh CDP (như người thật: thấy hộp mới bấm, KHÔNG rời lệnh).
+        await sleep(ACT_CONFIRM_GUARD_MS + 150);
+        if (await clickRebirthYesIfShown(tab)) break;
+        // Hộp đã biến mất giữa chừng: lượt thử sau bấm lại "Đầu thai" để mở lại hộp.
+        if (attempt === 3)
+          throw new Error(
+            `hộp xác nhận Đầu thai bị đóng trước khi bấm "Có" sau ${attempt} lần thử (limbo-btn-rebirth / act-confirm)`,
+          );
+      }
+      // 5. Chờ showReborn chạy (màn Mạnh Bà) — cờ bền đã gắn ở trên, KHÔNG đua lớp phủ thoáng.
+      await tab.waitFor(`window.__sawReborn === true`, "màn Mạnh Bà (showReborn) đã chạy", 8000);
+      await tab.waitFrames(2);
+      await tab.snap("2-manh-ba");
+      // 6. Chờ end-state bền: Hoàng Tuyền đóng + HUD kiếp mới trở lại (KHÔNG đua lớp phủ reborn thoáng qua).
+      await tab.waitFor(
+        `(() => { const o = document.getElementById('limbo-overlay'); const ui = document.getElementById('ui'); return (!o || o.hidden) && !!ui && !ui.hidden; })()`,
+        "về kiếp mới (Hoàng Tuyền đóng + HUD trở lại)",
+        8000,
+      );
+      return [];
+    },
+  },
+];
+
 export const STEPS: StepDef[] = [
   {
     id: "enter-game",
@@ -1217,6 +1310,7 @@ export const STEPS: StepDef[] = [
   ...TOUCH_STEPS,
   ...SECT_FUND_STEPS,
   ...AMBUSH_STEPS,
+  ...REBIRTH_STEPS,
 ];
 
 /**
@@ -1341,6 +1435,16 @@ async function runStep(
       if (!opened)
         throw new Error(
           `forceAmbush KHÔNG mở được hộp thoại chặn đường cho "${name}" (cần cờ --ambush + nhân vật ở vùng hoang)`,
+        );
+    }
+
+    // Buộc chết thật rồi đầu thai (kịch bản tái sinh, PART 2 #1195): đòn sát thương cực lớn qua đường chết thật, TRƯỚC khi chạy hành động để màn Hoàng Tuyền
+    // hiện đúng lúc lấy mẫu. `w.reincarnate` luôn bật nên KHÔNG cần cờ env.
+    if (step.forceRebirth) {
+      const died = await server.forceDeath(name);
+      if (!died)
+        throw new Error(
+          `forceDeath KHÔNG hạ được nhân vật "${name}" (cần gieo ở vùng hoang + w.reincarnate bật)`,
         );
     }
 
@@ -1483,6 +1587,8 @@ async function main() {
           console.log(
             `  ${r.ok ? "✓" : "✗"} fps ${r.metrics.fps.min}/${r.metrics.fps.avg} | findings ${r.findings.length} | console ${r.consoleErrors.length}`,
           );
+          // Bước ĐỎ: in chi tiết findings + console (kind: detail) để log CI đọc được ngay — artifact CI KHÔNG có manifest.json.
+          if (!r.ok) for (const line of formatStepFindings(r)) console.log(line);
         } finally {
           try {
             await tab.ev("window.__scene?.room?.leave?.(); 1");

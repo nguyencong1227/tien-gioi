@@ -129,6 +129,11 @@ const ORIG_INTROS: Record<string, string> = {
     "Góc tây bắc trấn, trên vách đá Vân Mộng, ta ngồi khắc vạch từ khi tóc đen thành bạc.",
   an_gia_ho_dan:
     "Buổi chiều trên bến hồ lặng lắm. Ngươi có nghe thấy gì không — tiếng đàn từ dưới nước vọng lên?",
+  // Hai ẩn giả kỳ ngộ (#2037 lát 2, mục 83): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
+  an_gia_suong_canh:
+    "Đài canh trên gò băng chỉ còn lửa hiệu leo lét. Ta ôm chân sưng tím bên đống củi cuối, tay đặt lên đao: 'Khách tên gì, đi bao lâu? Nói rõ rồi mới được ngồi lửa.'",
+  an_gia_binh_tro:
+    "Ven bến Vong Xuyên, ta ngồi dựa gốc cây khô, ôm chặt một bình sứ bịt sáp đỏ. Tro của bà nhà ta — bà muốn nằm cạnh nước, có sóng thì thả, nhưng ta đi không tới nơi nữa.",
 };
 
 /** Phạm vi chữ Hán (CJK) — lời thoại Tiên Giới tiếng Việt, KHÔNG được có. */

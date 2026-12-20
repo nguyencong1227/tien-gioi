@@ -12312,6 +12312,23 @@ function drawNpcSprite(id) {
       beard: true,
       prop: "beads",
     },
+    // Hai ẩn giả kỳ ngộ lát 2 (#2037, mục 83): dáng cơ bản bằng mã (E KHÔNG làm đồ hoạ; Dev I vẽ riêng sau). Màu áo khớp `color` trong shared.
+    // Sương Canh (lão canh biên Lang Hoang): lão giữ đài canh trên gò băng, áo lam xám lạnh, râu bạc, cầm đèn hiệu (prop lantern — hợp lửa hiệu ban đêm).
+    an_gia_suong_canh: {
+      robe: 0x7a8a9a,
+      trim: 0xc9d4de,
+      hair: 0xe8e4da,
+      beard: true,
+      prop: "lantern",
+    },
+    // Tro Viễn (lão mang tro Bến Vong Xuyên): lão ngồi dựa gốc cây ôm bình tro vợ, áo nâu xám, râu bạc, gánh gói trên vai (prop pack — hợp người lữ hành mang tro).
+    an_gia_binh_tro: {
+      robe: 0x9a8a7a,
+      trim: 0xd9cfbf,
+      hair: 0xe8e4da,
+      beard: true,
+      prop: "pack",
+    },
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú CHƯA có sprite: ràng buộc mục 82 — chưa thêm NPC vào main;
     // dữ liệu + lời thoại ở docs/NGOAI_TRANG_DE_XUAT.md, vẽ sprite khi đưa NPC vào NPCS.)
   }[id];
@@ -13103,6 +13120,9 @@ function buildAtlas() {
     // Hai ẩn giả kỳ ngộ (#2037 lát 1, mục 83): ẩn giả Đỗ Tang (vách đá Vân Mộng) + ẩn giả Dạ Giang (bến hồ Lạc Hà)
     "an_gia_van_mong",
     "an_gia_ho_dan",
+    // Hai ẩn giả kỳ ngộ (#2037 lát 2, mục 83): lão canh biên Sương Canh (Lang Hoang) + lão mang tro Tro Viễn (Bến Vong Xuyên)
+    "an_gia_suong_canh",
+    "an_gia_binh_tro",
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú KHÔNG vẽ sprite: ràng buộc mục 82 — chưa thêm NPC vào main)
   ]) {
     // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ

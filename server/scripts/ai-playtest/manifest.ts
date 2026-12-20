@@ -135,6 +135,24 @@ export function exitCodeOf(summary: Pick<ManifestSummary, "steps" | "failed">): 
   return summary.steps === 0 || summary.failed > 0 ? 1 : 0;
 }
 
+const MAX_DETAIL_CHARS = 300;
+function clip(s: string): string {
+  return s.length > MAX_DETAIL_CHARS ? s.slice(0, MAX_DETAIL_CHARS) + "…" : s;
+}
+
+/**
+ * Định dạng chi tiết findings + console errors của MỘT bước thành các dòng in ra stdout — để log CI đọc được ngay bước nào / lỗi gì.
+ * Trước đây `play.ts` chỉ in SỐ lượng findings; artifact CI (`e2e-logs-shard-1`) KHÔNG chứa `manifest.json` nên mỗi lượt đỏ là hộp đen,
+ * không biết bước nào hết giờ (bài học A, #2326). Gọi CHỈ khi bước ĐỎ (`!r.ok`); KHÔNG đổi hành vi lúc xanh. THUẦN.
+ * Mỗi finding một dòng `finding <kind>: <detail>`; console errors tối đa 3 dòng đầu. Test đột biến ở `manifest.test.ts`.
+ */
+export function formatStepFindings(r: Pick<StepResult, "findings" | "consoleErrors">): string[] {
+  const lines: string[] = [];
+  for (const f of r.findings) lines.push(`    finding ${f.kind}: ${clip(f.detail)}`);
+  for (const e of r.consoleErrors.slice(0, 3)) lines.push(`    console: ${clip(e)}`);
+  return lines;
+}
+
 export interface Manifest {
   schema: string;
   /** commit SHA của main mà server thử được dựng từ. */

@@ -2289,6 +2289,62 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+  // Kỳ ngộ đợt 1 lát 2 (#2037, mục 83): nghe lão canh biên Sương Canh kể chuyện giữ đài canh trên gò băng ở Lang Hoang.
+  // Mượn flavor VKTT `ev.hd_bang_linh_gac_dai_canh`, viết lại Tiên Giới, KHÔNG chữ Hán. Cùng khung lát 1: talk 1 bước tới CHÍNH giver,
+  // KHÔNG daily, 1 lần/kiếp. Thưởng exp 36.000 — trong khung việc phụ realm 5 (Hóa Thần): sàn 2% tier0=34.560, trần 4% tier0=69.120;
+  // và tổng việc phụ realm 5 (201.000 + 36.000 = 237.000) vẫn <= trần 4% thanh đầy 240.019 (kim-dan-world.test.ts giữ). Nguồn: NGUON_NOI_DUNG mục 3.
+  {
+    id: "ky_ngu_suong_canh",
+    title: "Kỳ ngộ: Lửa hiệu biên ải",
+    giver: "an_gia_suong_canh",
+    desc: "Việc phụ (không bắt buộc): nghe lão canh biên Sương Canh kể chuyện giữ đài canh trên gò băng ở Lang Hoang.",
+    steps: [{ kind: "talk", npcId: "an_gia_suong_canh" }],
+    rewards: { exp: 36000 },
+    minRealm: { realm: 5, tier: 0 },
+    talk: {
+      offer: [
+        "Đài canh trên gò băng chỉ còn lửa hiệu leo lét. Sương Canh ôm chân sưng tím bên đống củi cuối, tay đặt lên đao: 'Khách tên gì, đi bao lâu? Nói rõ rồi mới được ngồi lửa.'",
+        "Lão giữ đài này từ khi tóc còn đen. Bao người qua, lão nhớ hết mặt mà quên hết tên — vì ai cũng nói sẽ trở lại, rồi chẳng ai trở lại.",
+        "Chân lão thế kia thì không ra rừng lấy củi nổi. Nhưng miệng vẫn còn kể được: chuyện những kẻ đã ngồi ở đống lửa này trước ngươi, và lời họ dặn trước khi đi.",
+        "Ngươi ngồi xuống bên lửa một lát. Lửa còn đủ cho hai người — nhưng câu chuyện của lão thì chỉ kể nổi một lần, rồi cũng tan vào gió bắc.",
+      ],
+      progress: [
+        "Sương Canh vẫn ngồi đó, tay đặt lên đao, mắt hướng ra con đường băng. Ngồi xuống bên lửa nói thêm một câu với lão.",
+      ],
+      complete: [
+        "Ngươi ngồi bên lửa đến khi tàn. Sương Canh gật đầu: 'Cứu nhau một chút, đó là đạo ở biên ải.'",
+        "Rời đài canh, gió bắc vẫn lạnh, nhưng đống lửa kia sẽ còn cháy đến sáng — ít ra thì trong ký ức của lão.",
+      ],
+    },
+  },
+  // Kỳ ngộ đợt 1 lát 2 (#2037, mục 83): nghe lão mang tro Tro Viễn kể lời dặn cuối của vợ bên bến Vong Xuyên (Triều Khư).
+  // Mượn flavor VKTT `ev.hd_chung_binh_tro`, viết lại Tiên Giới, KHÔNG chữ Hán. Cùng khung: talk 1 bước tới CHÍNH giver, KHÔNG daily, 1 lần/kiếp.
+  // Thưởng exp 300.000 — trong khung việc phụ realm 6 (Luyện Hư): sàn 2% tier0=207.360, trần 4% tier0=414.720; và tổng việc phụ realm 6
+  // (730.000 + 300.000 = 1.030.000) vẫn <= trần 4% thanh đầy 1.440.115 (kim-dan-world.test.ts giữ). Nguồn: NGUON_NOI_DUNG mục 3.
+  {
+    id: "ky_ngu_binh_tro",
+    title: "Kỳ ngộ: Bình tro bến Vong Xuyên",
+    giver: "an_gia_binh_tro",
+    desc: "Việc phụ (không bắt buộc): nghe lão mang tro Tro Viễn kể lời dặn cuối của vợ bên bến Vong Xuyên.",
+    steps: [{ kind: "talk", npcId: "an_gia_binh_tro" }],
+    rewards: { exp: 300000 },
+    minRealm: { realm: 6, tier: 0 },
+    talk: {
+      offer: [
+        "Ven bến Vong Xuyên, Tro Viễn ngồi dựa gốc cây khô, ôm chặt một bình sứ bịt sáp đỏ: 'Tro của bà nhà ta — bà muốn nằm cạnh nước, chỗ nào có sóng thì thả, nhưng ta đi không tới nơi nữa.'",
+        "Bà sinh ra ở vùng cát, cả đời chưa từng thấy nước lớn. Lời cầu cuối chỉ có thế: được gió đưa tro ta đi xa, xuống chỗ nước động. Lão vuốt nắp bình như vuốt tay người thương.",
+        "Người ta bảo bến này đưa người sang bên kia. Ta chẳng còn sức sang đâu. Nhưng mỗi đêm lão mang bình ra đây, ngồi nói với nước, như thể nước sẽ thay lão chuyển lời.",
+        "Ngươi ngồi xuống đây một lát chăng? Chỉ cần có người ngồi cùng, lão già này cũng thấy bình tro nhẹ hơn đôi chút.",
+      ],
+      progress: [
+        "Tro Viễn vẫn ngồi dựa gốc cây, bình sứ đỏ ôm trong lòng, mắt nhìn ra dòng nước bến Vong Xuyên. Ngồi xuống bên lão nói thêm một câu.",
+      ],
+      complete: [
+        "Ngươi ngồi bên lão đến khi trời tối. Tro Viễn mỉm cười: 'Cảm ơn đã chịu ngồi cùng. Tro của bà nay nhẹ rồi.'",
+        "Rời bến, ngươi nghĩ: chắc bà đã nghe thấy — ở đâu đó bên kia dòng nước, nơi gió đưa tro người thương về với sóng.",
+      ],
+    },
+  },
 ];
 
 export const QUEST_BY_ID: Record<string, QuestDef> = Object.fromEntries(

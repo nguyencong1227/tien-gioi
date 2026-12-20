@@ -132,6 +132,44 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0x5a7a8a,
   },
+  // Kỳ ngộ đợt 1 lát 2 (#2037, mục 83): lão canh biên Sương Canh ngồi giữ đài canh trên gò băng ở rìa Tuyết Đao Quan (Lang Hoang),
+  // lửa hiệu leo lét, hỏi khách tên gì đi bao lâu rồi mới cho ngồi lửa. Nhân vật mượn flavor encounter VKTT `ev.hd_bang_linh_gac_dai_canh`
+  // ("Đài canh biên ải": lão ôm chân sưng tím bên đống củi, tay đặt lên đao), viết lại Tiên Giới, KHÔNG chữ Hán.
+  // Đứng (1984,3264) — trong trấn Tuyết Đao Quan (tâm 2048,3136), ô đi được, cách NPC cùng bản đồ > 64px (`ky-ngo` test + `data-integrity` giữ).
+  {
+    id: "an_gia_suong_canh",
+    name: "Sương Canh",
+    title: "Lão canh biên",
+    mapId: LANG_HOANG_ID,
+    x: 1984,
+    y: 3264,
+    dialog: [
+      "Đài canh trên gò băng chỉ còn lửa hiệu leo lét. Ta ôm chân sưng tím bên đống củi cuối, tay đặt lên đao: 'Khách tên gì, đi bao lâu? Nói rõ rồi mới được ngồi lửa.'",
+      "Ta giữ đài này từ khi tóc còn đen. Bao người qua, ta nhớ hết mặt mà quên hết tên — vì ai cũng nói sẽ trở lại, rồi chẳng ai trở lại.",
+      "Chân ta thế kia thì không ra rừng lấy củi nổi. Nhưng miệng vẫn còn kể được: chuyện những kẻ đã ngồi ở đống lửa này trước ngươi, và lời họ dặn trước khi đi.",
+      "Ngươi muốn ngồi xuống bên lửa một lát? Lửa còn đủ cho hai người — nhưng câu chuyện của ta thì chỉ kể nổi một lần, rồi cũng tan vào gió bắc.",
+    ],
+    color: 0x7a8a9a,
+  },
+  // Kỳ ngộ đợt 1 lát 2 (#2037, mục 83): lão mang tro Tro Viễn ngồi dựa gốc cây khô ven bến Vong Xuyên (Triều Khư), ôm bình sứ bịt sáp đỏ
+  // đựng tro người vợ quá cố — bà muốn tro được gió đưa xuống chỗ nước động, mà lão chẳng còn sức tới nơi. Nhân vật mượn flavor encounter
+  // VKTT `ev.hd_chung_binh_tro` ("Bình tro": lão ôm bình sứ bịt sáp đỏ, muốn thả tro vợ cạnh biển), viết lại Tiên Giới, KHÔNG chữ Hán.
+  // Đứng (1952,3232) — trong trấn Bến Vong Xuyên (tâm 2048,3136), ô đi được, cách NPC cùng bản đồ > 64px (`ky-ngo` test + `data-integrity` giữ).
+  {
+    id: "an_gia_binh_tro",
+    name: "Tro Viễn",
+    title: "Người mang tro",
+    mapId: TRIEU_KHU_ID,
+    x: 1952,
+    y: 3232,
+    dialog: [
+      "Ven bến Vong Xuyên, ta ngồi dựa gốc cây khô, ôm chặt một bình sứ bịt sáp đỏ. Tro của bà nhà ta — bà muốn nằm cạnh nước, có sóng thì thả, nhưng ta đi không tới nơi nữa.",
+      "Bà sinh ra ở vùng cát, cả đời chưa từng thấy nước lớn. Lời cầu cuối chỉ có thế: được gió đưa tro ta đi xa, xuống nước động. Ta vuốt nắp bình như vuốt tay người thương.",
+      "Người ta bảo bến này đưa người sang bên kia. Ta chẳng còn sức sang đâu. Nhưng mỗi đêm ta mang bình ra đây, ngồi nói với nước, như thể nước sẽ thay ta chuyển lời.",
+      "Ngươi ngồi xuống đây một lát chăng? Chỉ cần có người ngồi cùng, lão già này cũng thấy bình tro nhẹ hơn đôi chút.",
+    ],
+    color: 0x9a8a7a,
+  },
   // Hai NPC ngoại trang (Tống Cẩm Nhi người bán phục sức / Cầm Tú Thợ tóc) CHƯA vào NPCS:
   // ràng buộc mục 82 (#2003) — chưa có hình lớp nên KHÔNG thêm NPC vào main; lời thoại + dữ liệu ở docs/NGOAI_TRANG_DE_XUAT.md.
   {

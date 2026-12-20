@@ -62,6 +62,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:ai-playtest-chuong": 150, // TB 5 lượt: 137-166 s
   "e2e:ai-playtest-touch": 17, // 19/12 trung vị 5 lượt nightly `only=ai-playtest-touch` trên nhánh (runs 50419645163 / 50425904614 / 50426197778 / 50426411285 / 50426416959): 90 -> 17 (16,9 s); 5 lượt: 16,0 / 16,0 / 16,9 / 21,6 / 27,2 s (lượt đầu 27,2 s là khởi động lạnh)
   "e2e:ai-playtest-ambush": 15, // 1 bước × 1 khung + action chặn đường (chờ hộp thoại + ARM 700ms + bỏ chạy + đóng). 19-20/12: 5 lượt CI `only=ai-playtest-ambush no_retry=true` trên `0cb124f0` (runs 50526677869 / 50526953127 / 50527240346 / 50527525472 / 50527863496) đều XANH; thời gian script trên CI (dòng `[1/1] e2e:ai-playtest-ambush ... XANH (Ns)` trong log shard) = 10,3 / 9,5 / 10,5 / 22,8 / 10,6 s → trung vị 10,5 s (giảm 40 -> 15, như touch 90->17); wall-time job 118 s là của toàn 7 shard song song, KHÔNG dùng để đặt chi phí script
+  "e2e:ai-playtest-rebirth": 15, // ước (chưa có số đo CI đầy đủ): 1 bước × 1 khung + action tái sinh (chờ Hoàng Tuyền + bấm Đầu thai + ARM chống click ma + chờ Mạnh Bà + end-state). Tương đương ambush (~10-15 s script); đo lại khi có lượt CI đầu
   "e2e:skill-fx": 27, // 18/12 trung vị 5 lượt nightly: 38 -> 27 (26,5 s)
   "e2e:pbolt-fx": 34, // đo CI trung vị 08/12 (44 -> 63; trung vị CI 62.4 s (3 lượt)); 09/12 trung vị 5 lượt: 63 -> 47; 11/12 trung vị 3 lượt 7 shard: 47 -> 34
   "e2e:forge-shop": 39,

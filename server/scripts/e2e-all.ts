@@ -106,6 +106,7 @@ export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
   "e2e:canh-quan": 600,
   "e2e:ai-playtest-touch": 360, // sàn > 300 (default --timeout CI, phải thừa); đủ rộng cho 1 bước × 2 khung cảm ứng + khởi động Chrome/server (đo CI trung vị 16,9 s, cost 17; 3 x = 51 s < 300 nên thực ra không cần sàn, giữ > 300 vì đây là kịch bản nightly riêng)
   "e2e:ai-playtest-ambush": 360, // sàn > 300 (nightly riêng); 1 bước × 1 khung + action chặn đường (~30 s đo local, cost 40); giữ > 300 vì là kịch bản nightly
+  "e2e:ai-playtest-rebirth": 360, // sàn > 300 (nightly riêng, PART 2 #1195); 1 bước × 1 khung + action tái sinh (chờ Hoàng Tuyền + Đầu thai + ARM + Mạnh Bà + end-state); giữ > 300 vì là kịch bản nightly
   "e2e:forced-colors": 420,
   "e2e:sect-confirm-touch": 600,
   "e2e:hide-ghost-click-a": 540,
