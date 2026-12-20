@@ -139,8 +139,38 @@ Bản đồ mới `trieu_khu` (COT_TRUYEN mục 6.3): đáy **Vĩnh Triều Hả
 
 ---
 
+## 5. Chương 8 — U Hồn Điện (Hợp Thể, dã sử → chân tướng: Hoàng chặn cửa)
+
+Bản đồ mới `u_hon_dien` (COT_TRUYEN mục 6.4): sa mạc Hạt tộc quanh **U Hồn Điện**, bờ nam Vĩnh Triều Hải sát Viêm Quốc; trạm an toàn `Vọng Quan` (cửa quan Viêm Quốc, ngay cạnh điện), `wildName` **U Hồn Điện**. Nền: cát vàng, điện đổ, sao đêm. Lớp sự thật **dã sử → chân tướng**: bia Hạt tộc khắc "Hoàng không cướp cửa. Hoàng chặn cửa."; trộm mộ bị truy; Bằng Thất (thiếu chủ Tuyết Bằng) bị hồn Yêu Hoàng nhập; chân tướng: Yêu Hoàng chắn cửa chứ KHÔNG cướp. Bảng dưới gom nguyên liệu VKTT theo loại; "dùng cho" ghi bước nhiệm vụ / chặn đường gợi ý.
+
+| Loại | Tên (Việt) | Khoá nguồn | id | Tóm tắt | Dùng cho |
+| --- | --- | --- | --- | --- | --- |
+| Địa danh | U Hồn Điện | `site/data/dia-danh.json` | `azgaar:marker:103` | Di tích (`loai=di_tich`, `the_luc=yeu`) — điện đổ giữa sa mạc Hạt tộc, bờ nam Vĩnh Triều Hải sát Viêm Quốc. | `wildName`; trung tâm chương 8. |
+| Địa danh | Vọng Quan | `site/data/dia-danh.json` | `quan_ai:5` | Cửa quan (`loai=quan_ai`, `the_luc=viem`) của Viêm Quốc, ngay cạnh U Hồn Điện. | `townName`; trạm an toàn chương 8. |
+| Quái thường | Sa Hạt | `/content/enemies/yeu_thu/dong_tho.yaml` (tên tệp) | `enemy.hat_cat` | Bọ cạp màu cát, chôn mình dưới đá chỉ lộ đuôi (`canh_gioi` 1, hệ thổ + mộc); lạc đà dẫm phải thì không đi thêm mười bước. | Quái thường tầng thấp U Hồn Điện. |
+| Quái thường | Thiết Giáp Hạt | `/content/enemies/yeu_thu/dong_tho.yaml` (tên tệp) | `enemy.hat_giap` | Giáp như đồng đúc, kìm khép là xương gãy (`canh_gioi` 2, hệ thổ + mộc); canh phế tích Trung Châu không ngủ không ăn, chỉ chờ. | Quái thường U Hồn Điện. |
+| Quái thường | Mê Hạt Vệ | `/content/enemies/yeu_thu/dong_tho.yaml` (tên tệp) | `enemy.hat_vuong_vi` | Đuôi cong như móc câu, độc châm rỉ nước đen (`canh_gioi` 3, `tinh_anh`, hệ thổ + mộc); đứng giữa bia đá gãy như người gác mộ già. | Quái thường / tinh anh canh bia. |
+| Quái thường | Huyết Vĩ Hạt | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` (tên tệp) | `enemy.huyet_vi_hat` | Đốt đuôi đỏ sậm như ngâm máu, rê qua cát để vệt khói xanh (`canh_gioi` 3, hệ thổ + mộc); lạc đà ngửi thấy mùi là quỳ xuống. | Quái thường tầng giữa U Hồn Điện. |
+| Quái thường | Cửu Tiết Hạt | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` (tên tệp) | `enemy.cuu_tiet_hat` | Đuôi chín đốt, mỗi đốt to bằng cái cối đá (`canh_gioi` 4, hệ thổ + mộc); vẫy đuôi một lần, cồn cát trước mặt bay đi nửa. | Quái thường tầng giữa U Hồn Điện. |
+| Tinh anh | Thiên Độc Hạt | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` (tên tệp) | `enemy.thien_doc_hat` | Nằm dưới phế tích một tòa thành Trung Châu, giáp đã hóa đá (`canh_gioi` 5, `tinh_anh`, hệ thổ + mộc); chỗ nó thở ra, cát chuyển màu tím. | Tinh anh canh phế tích. |
+| Trùm sinh sẵn | Tử Sa Hạt Vương | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` (tên tệp) | `enemy.tu_sa_hat_vuong` | Nguồn: nằm ngay dưới cổng U Hồn Điện, tám chân bám vào tám cột đá (`canh_gioi` 5, `muc=boss`, hệ thổ + mộc); cát quanh tím sẫm, gió thổi mùi tanh ngọt lan cả dặm. | Trùm sinh sẵn giữa bản đồ (theo COT_TRUYEN 6.4). |
+| Trùm chương | Hạt Hoàng Thủ Lăng | `/content/enemies/thu_bao/chung.yaml` (tên tệp) | `enemy.hat_hoang_thu_lang` | Nguồn: mẹ của cả Hạt tộc, nằm trong điện sâu nhất U Hồn Điện, thân cuộn quanh cỗ quan tài đá, vỏ hóa đá đen chỉ còn đuôi động, ba nghìn năm không rời chỗ (`canh_gioi` 5, `muc=boss`, hệ thổ + mộc). | Trùm chương 8 (theo COT_TRUYEN mục 5 dòng 89); neo bộ chiêu trùm. |
+| NPC | Bằng Thất | `/content/npc/thien_kieu.yaml` | `npc.bang_that` | Thiếu chủ Tuyết Bằng tộc (`canh_gioi` 1 — bậc nguồn thấp, KHÔNG phải Hợp Thể). | Chân tướng chương: bị hồn Yêu Hoàng nhập (theo COT_TRUYEN 6.4; nguồn KHÔNG nói bị nhập). |
+| Lore (da_su) | Bia đá Hạt tộc | `/content/world/lore.yaml` | `lore.doan_thien_hat_bia` | Dã sử: tấm bia trước U Hồn Điện khắc "Hoàng không cướp cửa. Hoàng chặn cửa." — Yêu Hoàng chắn cửa chứ KHÔNG cướp (đã liệt ở mục 1). | Bước chính nhiệm vụ; chân tướng thứ nhất chương 8. |
+| Lore (chinh_thong) | Ngũ Tổ chém Yêu Hoàng | `/content/world/lore.yaml` | `lore.doan_thien_chinh_su` | Chính sử: đoạn Ngũ Tổ chém Yêu Hoàng ở Đoạn Thiên (đã liệt ở mục 1). | Nền chính sử; nối chương 9 (Kiếm Trạch). |
+| Lore (chan_tuong) | Năm người khóa cửa | `/content/world/lore.yaml` | `lore.doan_thien_phong_an` | Chân tướng: năm người khóa cửa (đã liệt ở mục 1). | Chân tướng chương; nối bản chất phong ấn/luân hồi. |
+| Sự kiện | U Hồn Điện lộ điện | `/content/encounters/di_bao.yaml` | `ev.di_bao_u_hon_dien` | Cát vùi nửa cửa điện, trước cửa bia khắc bằng nọc, vách trong đỏ thẫm chữ viết bằng máu; gian sâu nhất Hạt Hoàng Thủ Lăng cuộn quanh quan tài đá (`weight` 1, `canh_gioi` [5,5]). Chọn "Đọc to lời bia, xin vào điện" — lời bia "Hoàng không cướp cửa. Hoàng chặn cửa."; biết chuyện thì đánh `enemy.hat_hoang_thu_lang` (không bị coi là trộm), 7 % rơi `item.yeu_hoang_huyet_kinh`; chọn "Đọc bia rồi lui ra" cho `lore.doan_thien_hat_bia` (+ kiểm đạo tâm). | Khám phá điện chìm; nối chân tướng `lore.doan_thien_hat_bia`; trận trùm chương. |
+| Sự kiện | Mắc kẹt người đào mộ | `/content/encounters/hoang_da/hoang_mac.yaml` | `ev.hd_mac_nguoi_dao_mo` | Giữa đồi cát hố sập mới, người đào mộ thò nửa thân lên, cát lấp ngực, tay nắm mảnh da dê vẽ chi chít (`weight` 4, `canh_gioi` [1,3]); xưng là thợ đào mộ, hứa chia đôi mảnh da nếu kéo lên. | Dã sử trộm mộ (theo COT_TRUYEN 6.4: kẻ trộm mộ bị Hạt tộc truy); chọn kéo lên / bắt đưa da dê trước (chuỗi `chain.hd_mac_dao_mo`, -`dao_tam`) / bỏ đi. |
+| Sự kiện | Xác trộm mộ ở phế tích | `/content/encounters/treo_thuong/ta_dao.yaml` | `ev.tt_ta_vat_phe_tich` | Quan tài đá nắp lệch, dấu tay cào còn mới, người đào trộm mộ nằm sấp bậc thềm, `{ta_vat}` đứng trong bóng tối chưa quay đầu (`canh_gioi` [1,4]). | Không khí trộm mộ / chặn đường (sự kiện chung `ta_dao`, gợi ý cho mạch trộm mộ chương 8). |
+
+> Gợi ý mạch chương 8 (theo COT_TRUYEN 6.4): vào Vọng Quan → vượt sa mạc Hạt (Sa Hạt … Thiên Độc Hạt, Tử Sa Hạt Vương canh cổng) → gặp trộm mộ (`ev.hd_mac_nguoi_dao_mo`) bị Hạt tộc truy → đọc bia "Hoàng không cướp cửa. Hoàng chặn cửa." (`lore.doan_thien_hat_bia`) → **chân tướng thứ nhất**: Yêu Hoàng chắn cửa chứ KHÔNG cướp; Bằng Thất bị hồn Yêu Hoàng nhập (`npc.bang_that`); trùm chương Hạt Hoàng Thủ Lăng (`ev.di_bao_u_hon_dien`).
+
+> **Chú giải cho D / E:** (1) **Hạt Hoàng Thủ Lăng** (`canh_gioi` 5 = Hóa Thần theo thang nguồn) là trùm chương; game xếp chương 8 ở bậc **Hợp Thể** (COT_TRUYEN 6.4) — Dev A / D điều chỉnh `reqRealm` cho khớp cảnh giới bản đồ khi đưa vào game, KHÔNG lấy nguyên bậc nguồn. (2) **Bằng Thất** nguồn chỉ `canh_gioi` 1 (thiếu chủ Tuyết Bằng tộc); "bị hồn Yêu Hoàng nhập" là cách đặt của Tiên Giới (COT_TRUYEN 6.4), nguồn KHÔNG nói. (3) **Vọng Quan** là cửa quan (`quan_ai`) của Viêm Quốc trong nguồn, ngay cạnh U Hồn Điện — dùng làm `townName`; NPC Vọng Quan (năm NPC `u_hon_dien_*` theo COT_TRUYEN) là của Tiên Giới, KHÔNG có NPC riêng trong nguồn chương 8. (4) **`ev.tt_ta_vat_phe_tich`** là sự kiện chung họ `ta_dao` (trộm mộ + xác sống), KHÔNG phải sự kiện chương 8 riêng — chỉ gợi ý không khí cho mạch trộm mộ.
+
+---
+
 ## Trạng thái và bước tiếp
 
-- **Đã xong (đợt 1-3):** mục 1 (toàn bộ 24 mẩu lore.yaml, gắn chương + ba lớp); mục 2 (chương 6 Huyết Lương); **mục 3 (chương 5 Lang Hoang)**; **mục 4 (chương 7 Triều Khư)**.
-- **Lượt sau:** bảng chương 8 (U Hồn Điện), rồi 9-10 (Kiếm Trạch, Thiên Môn Hạ) — mỗi chương một bảng loại/tên/khoá/tóm tắt/dùng cho như mục 2.
+- **Đã xong (đợt 1-4):** mục 1 (toàn bộ 24 mẩu lore.yaml, gắn chương + ba lớp); mục 2 (chương 6 Huyết Lương); **mục 3 (chương 5 Lang Hoang)**; **mục 4 (chương 7 Triều Khư)**; **mục 5 (chương 8 U Hồn Điện)**.
+- **Lượt sau:** bảng chương 9 (Kiếm Trạch) rồi 10 (Thiên Môn Hạ) — mỗi chương một bảng loại/tên/khoá/tóm tắt/dùng cho như mục 2.
 - **Ràng buộc:** tài liệu tham khảo, KHÔNG đổi game; KHÔNG chữ Hán; KHÔNG tên game khác (`FOREIGN_NAMES`); tông môn nguồn chỉ làm NPC / địa danh trong truyện, KHÔNG thay tên tông môn người chơi lập.
