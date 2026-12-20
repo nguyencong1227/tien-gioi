@@ -11,9 +11,31 @@
 //   npm run red-team -w server -- --report   # In bảng chi tiết từng loại tin x payload
 
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { getHeapStatistics } from "node:v8";
+import { getHeapStatistics, setFlagsFromString } from "node:v8";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { runInNewContext } from "node:vm";
+
+// worker_threads (vitest pool: "threads") KHÔNG cho --expose-gc qua execArgv, nên global.gc mặc định KHÔNG có.
+// Expose gc tại runtime: bật flag V8 tạm thì `globalThis.gc` tồn tại trong context mới, lấy tham chiếu rồi tắt flag.
+// Đã kiểm tra hoạt động trên Node 22. Kết quả được nhớ lại (hàm gc vẫn gọi được sau khi tắt flag).
+let cachedGc: (() => void) | undefined;
+function gc(): (() => void) | undefined {
+  if (cachedGc) return cachedGc;
+  if (typeof (globalThis as { gc?: () => void }).gc === "function") {
+    cachedGc = (globalThis as { gc: () => void }).gc;
+    return cachedGc;
+  }
+  try {
+    setFlagsFromString("--expose-gc");
+    const g = runInNewContext("globalThis.gc") as unknown;
+    setFlagsFromString("--no-expose-gc");
+    if (typeof g === "function") cachedGc = g as () => void;
+  } catch {
+    // KHÔNG có gc (build không cho): trả undefined, force GC trở thành no-op (như trước đây).
+  }
+  return cachedGc;
+}
 
 // Cô lập DATA_DIR trước khi bất kỳ module server nào được nạp
 const dataDir = mkdtempSync(path.join(tmpdir(), "tien-gioi-red-team-"));
@@ -802,6 +824,12 @@ export async function runRedTeam(options: {
   console.error = originalConsoleError;
 
   rmSync(dataDir, { recursive: true, force: true });
+
+  // Force GC TRƯỚC khi đọc heap cuối: dưới tải vitest threads pool (nhiều tệp chạy song song), GC chưa kịp chạy →
+  // used_heap_size gồm rác tạm của bài chạy chưa dọn, làm heapDeltaMb nhích vượt ngưỡng <30 oan (#2031). Force GC
+  // để heap phản ánh retained heap thật (mục tiêu ~7-14 MB). gc() expose gc tại runtime nếu chưa có.
+  const forceGc = gc();
+  if (forceGc) forceGc();
 
   const finalRss = readVmRssMb();
   const rssDeltaMb = Math.max(0, finalRss - initialRss);
