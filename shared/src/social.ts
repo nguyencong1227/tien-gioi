@@ -1069,7 +1069,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     id: "thap_4",
     name: "Vượt Thủ Quan",
-    desc: "Phá thủ quan đầu của Vô Nhai Uyên, mở lối xuống vực sâu tàn hồn.",
+    desc: "Phá thủ môn ở tầng bốn Vô Nhai Uyên, mở lối xuống vực sâu tàn hồn.",
     group: "kham_pha",
     cond: { counter: "tower", atLeast: 4 },
     reward: { titleId: "vn4", duyen: 1 },
@@ -1077,7 +1077,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     id: "thap_16",
     name: "Khắc Tên Uyên Bia",
-    desc: "Qua tầng 16: tàn hồn Nguyên Anh cuối cùng nhường lối, để tên bạn khắc vào bia vực.",
+    desc: "Đạt tầng mười sáu Vô Nhai Uyên: đã sâu trong nửa tháp dưới, tên bạn được khắc lên bia vực.",
     group: "kham_pha",
     cond: { counter: "tower", atLeast: 16 },
     reward: { titleId: "vn16", duyen: 3 },
@@ -1085,7 +1085,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     id: "thap_32",
     name: "Đáy Chưa Thấy",
-    desc: "Qua tầng 32: tàn hồn Hóa Thần đã hết, mà đáy vực sâu vẫn chưa thấy.",
+    desc: "Đạt tầng ba mươi hai Vô Nhai Uyên: giữa nửa tháp trên, quái Hóa Thần vẫn canh giữ, mà đáy vực vẫn chưa thấy.",
     group: "kham_pha",
     cond: { counter: "tower", atLeast: 32 },
     reward: { titleId: "vn32", duyen: 4 },
