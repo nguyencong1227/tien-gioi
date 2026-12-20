@@ -5508,7 +5508,7 @@ export const ui = {
       closedAny = true;
     }
     modalStack.clear();
-    // WorldScene gọi closeAllModals mỗi lần cập nhật khi đang chết: màn Hoàng Tuyền (không phải "modal" để đóng) phải còn trong modalStack
+    // WorldScene gọi closeAllModals mỗi lần cập nhật khi đang chết MÀ KHÔNG ở Hoàng Tuyền (`shouldCloseModalsWhileDead`, #2328); onAmbushOffer cũng gọi: màn Hoàng Tuyền (không phải "modal" để đóng) phải còn trong modalStack
     if (this.isLimboOpen()) modalStack.push("limbo-overlay", null);
     // hộp thoại chặn đường KHÔNG phải bảng để đóng (chỉ ba nút hoặc hết giờ): vẫn thuộc về nó, bàn phím vẫn bị giữ
     if (this.isAmbushOpen()) modalStack.push("ambush-modal", null);
