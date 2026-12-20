@@ -274,6 +274,18 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | phản môn | Bỏ tông môn trái luật; bị coi là phản đồ và truy bắt. | "Phản môn là phản đồ, cả thiên hạ truy nã." | |
 | truy nã | Bị truy bắt (trên bảng truy nã). | "Tên trên bảng truy nã, ai bắt được có thưởng." | |
 
+**Đợt 3: Đan dược & Phù lục** (luyện đan, phù bùa — 7 thuật).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| linh dược | Cây thuốc có linh khí, nguyên liệu luyện đan. | "Vào rừng tìm linh dược luyện đan." | |
+| yêu tài | Nguyên liệu lấy từ xác yêu thú (da, nanh, xương…). | "Da hổ, nanh sói đều là yêu tài." | Nguyên liệu thường — chữ đầu thường. |
+| yêu đan | Viên đan trong bụng yêu thú tu luyện lâu năm, rất quý. | "Bắt được yêu đan là trúng mánh." | |
+| bí phương | Công thức luyện đan (cần gì, bao nhiêu, lửa thế nào). | "Mỗi lò giữ riêng bí phương." | VKTT còn viết "đan phương"; Tiên Giới dùng "bí phương". |
+| hỏa hầu | Cách giữ lửa khi luyện đan: lửa văn (nhỏ đều), lửa vũ (lớn mạnh). | "Luyện đan hỏng vì sai hỏa hầu." | |
+| đan phòng | Phòng luyện đan trong tông môn. | "Đóng đan phòng ba ngày liên tục." | |
+| phù lục | Bùa vẽ bằng chu sa có phép. | "Túi phù lục phòng thân." | |
+
 ---
 
 ## Quy ước đặt tên
