@@ -308,6 +308,20 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | trận pháp | Phép bày bằng cờ, đá, bùa để bảo vệ hoặc vây hãm. | "Vào trận pháp là khó thoát." | |
 | uy áp | Khí thế cảnh giới cao đè người dưới; từ Nguyên Anh, chênh cảnh giới làm bên thấp gây ít sát thương hơn và chịu nhiều hơn. | "Uy áp Nguyên Anh đè xuống." | Game: hệ số trên thẻ địch. |
 
+**Đợt 5: Yêu tộc & Thế cục** (phe phái, quan hệ xã hội — 9 thuật).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| yêu tộc | Loài yêu (thú tu luyện thành tinh) và đất của chúng. | "Yêu tộc Hồ Lâm Hải gây rối biên cương." | Game: các bản đồ yêu tộc (Hồ / Xà / Hùng…). |
+| chính đạo | Phe tu tiên theo lẽ phải. | "Chính đạo liên thủ trừ ma." | |
+| ma đạo | Phe tu tiên dùng cách tà ác (hút máu, luyện hồn…) để mạnh nhanh. | "Ma đạo hại người để tu." | VKTT còn viết "tà tu"; Tiên Giới dùng "ma đạo". |
+| thế gia | Dòng họ tu tiên lâu đời, có thế lực ở một vùng. | "Thế gia Bắc Minh thế lực lớn." | |
+| thế cục | Chuyện lớn đang xảy ra ở một nơi (chiến tranh, hội chợ…), có hạn ngày. | "Thế cục ở Uy Vân Kinh đang nóng." | Game: bảng Thế cục. |
+| nhân mạch | Những người mình quen: bạn, thù, thầy. | "Cứu người hôm nay, nhân mạch rộng thêm." | Game: bảng Nhân mạch. |
+| thiên kiêu | Thiên tài trẻ tuổi nổi danh một thời. | "Thiên kiêu trẻ tuổi, một đời phong vân." | |
+| đạo lữ | Vợ chồng cùng tu tiên. | "Cùng đạo lữ hành tẩu giang hồ." | |
+| song tu | Hai người cùng tu luyện, giúp nhau tiến bộ. | "Song tu tăng tiến nhanh hơn." | |
+
 ---
 
 ## Quy ước đặt tên
