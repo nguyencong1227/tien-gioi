@@ -200,7 +200,9 @@ describe("Luyện Hư Triều Khư: nguyên liệu, bộ VI, thợ rèn Bến Vo
     expect(map.inTown(n.x, n.y)).toBe(true);
     expect(map.isBlockedPx(n.x, n.y)).toBe(false);
     // từ lát 7-C: thợ rèn + năm NPC chương 7 (thợ rèn đứng đầu bảng vì khai trước)
+    // lát 2 #2037: ẩn giả Tro Viễn (kỳ ngộ) được khai sớm trong NPCS nên đứng đầu danh sách lọc
     expect(NPCS.filter((x) => x.mapId === TRIEU_KHU_ID).map((x) => x.id)).toEqual([
+      "an_gia_binh_tro",
       "tho_ren_ben_vong_xuyen",
       "lao_do",
       "minh_do",

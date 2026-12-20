@@ -1,9 +1,19 @@
 // Kỳ ngộ đợt 1 (#2037, mục 83): NPC ẩn kể chuyện, mỗi kiếp một lần, thưởng nhỏ trong khung việc phụ.
-// PR đầu (lát 1) chỉ đặt kỳ ngộ trên Lạc Hà; thêm kỳ ngộ bản đồ khác thì THÊM dòng vào EXPECT dưới (test đỏ nếu có kỳ ngộ chưa ghi).
-// Test chốt chặn: đột biến dữ liệu (đổi giver / bước talk / daily / next / minRealm / exp / toạ độ NPC / thêm chữ Hán) phải làm đỏ ít nhất một ca.
-// Nguồn flavor Vạn Kiếp Tu Tiên (`ev.hd_dao_ke_bi_day`), viết lại Tiên Giới, KHÔNG chữ Hán — xem docs/NGUON_NOI_DUNG.md mục 3.
+// Lát 1 đặt trên Lạc Hà, lát 2 đặt trên Lang Hoang + Bến Vong Xuyên (Triều Khư); thêm kỳ ngộ bản đồ khác
+// thì THÊM dòng vào EXPECT dưới (test đỏ nếu có kỳ ngộ chưa ghi). Test chốt chặn: đột biến dữ liệu (đổi giver / bước talk / daily / next /
+// minRealm / exp / toạ độ NPC / thêm chữ Hán) phải làm đỏ ít nhất một ca. Nguồn flavor Vạn Kiếp Tu Tiên (xem docs/NGUON_NOI_DUNG.md mục 3).
 import { describe, expect, it } from "vitest";
-import { QUESTS, NPC_BY_ID, NPCS, getMap, expToNext, DEFAULT_MAP_ID, PLAYER_RADIUS } from "./index";
+import {
+  QUESTS,
+  NPC_BY_ID,
+  NPCS,
+  getMap,
+  expToNext,
+  DEFAULT_MAP_ID,
+  LANG_HOANG_ID,
+  TRIEU_KHU_ID,
+  PLAYER_RADIUS,
+} from "./index";
 
 /** Chữ Hán (CJK): lời thoại / mô tả Tiên Giới tiếng Việt, KHÔNG được có. Viết bằng mã thoát để không kích hoạt bộ quét no-cjk. */
 const CJK = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
@@ -12,16 +22,18 @@ const CJK = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
 const KY_NGO = QUESTS.filter((q) => q.title.startsWith("Kỳ ngộ"));
 
 /**
- * Các kỳ ngộ ĐÃ DỰNG (đợt 1): mỗi cái one NPC ẩn giao, bản đồ, cảnh giới kỳ vọng.
- * Thêm kỳ ngộ mới (lát 2+) vào đây — test đỏ nếu có kỳ ngộ KHÔNG trong EXPECT (đừng để kỳ ngộ chưa kiểm lọt vào).
+ * Các kỳ ngộ ĐÃ DỰNG (đợt 1, lát 1 + lát 2): mỗi cái one NPC ẩn giao, bản đồ, cảnh giới kỳ vọng.
+ * Thêm kỳ ngộ mới (lát 3+) vào đây — test đỏ nếu có kỳ ngộ KHÔNG trong EXPECT (đừng để kỳ ngộ chưa kiểm lọt vào).
  */
 const EXPECT: Record<string, { giver: string; map: string; realm: number }> = {
   ky_ngu_vach_da: { giver: "an_gia_van_mong", map: DEFAULT_MAP_ID, realm: 1 },
   ky_ngu_ho_dan: { giver: "an_gia_ho_dan", map: DEFAULT_MAP_ID, realm: 1 },
+  ky_ngu_suong_canh: { giver: "an_gia_suong_canh", map: LANG_HOANG_ID, realm: 5 },
+  ky_ngu_binh_tro: { giver: "an_gia_binh_tro", map: TRIEU_KHU_ID, realm: 6 },
 };
 const EXPECTED_IDS = Object.keys(EXPECT).sort();
 
-describe("kỳ ngộ đợt 1 (#2037, mục 83)", () => {
+describe("kỳ ngộ đợt 1 (#2037, mục 83, lát 1 + lát 2)", () => {
   it("mỗi kỳ ngộ đã ghi trong EXPECT đều có thật (titled 'Kỳ ngộ'), giao bởi NPC ẩn thật; KHÔNG có kỳ ngộ nào ngoài EXPECT", () => {
     const ids = KY_NGO.map((q) => q.id).sort();
     expect(ids, "tập kỳ ngộ phải đúng EXPECT").toEqual(EXPECTED_IDS);
