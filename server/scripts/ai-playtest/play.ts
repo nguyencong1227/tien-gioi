@@ -1022,12 +1022,13 @@ const sectClick = (tab: PlayTab, id: string) =>
  * Bấm "Có" (#act-btn-yes) TRONG HỘP XÁC NHẬN ĐẦU THAI NGAY LÚC KIỂM hộp (#act-confirm) còn hiện — MỘT lệnh CDP
  * duy nhất, KHÔNG rời "kiểm modalShown rồi sectClick" (bài học #1577: giữa hai lệnh rời hộp có thể biến mất, sectClick
  * bấm được nút của hộp đã ẩn => ui.ts `go?.()` là null => thao tác RỖNG => actConfirmAction null => KHÔNG gửi rebirth).
- * Điều kiện "còn hiện" giữ đúng ngữ nghĩa `modalShown` (hidden + checkVisibilityCSS + kích thước > 0). Trả `true` nếu
- * hộp còn hiện và đã bấm; trả `false` nếu hộp đã biến mất giữa chừng (lượt thử sau bấm lại "Đầu thai" để mở lại hộp).
+ * Điều kiện "còn hiện" GỌI CHUNG `modalShown("act-confirm")` (single source of truth — đừng chép lại logic hidden +
+ * checkVisibilityCSS + kích thước; đổi modalShown thì chỗ này tự theo, khỏi lo lạc — nit B/A comment #2326). Trả `true`
+ * nếu hộp còn hiện và đã bấm; trả `false` nếu hộp đã biến mất giữa chừng (lượt thử sau bấm lại "Đầu thai" để mở lại hộp).
  */
 const clickRebirthYesIfShown = (tab: PlayTab) =>
   tab.ev(
-    `(() => { const box = document.getElementById('act-confirm'); if (!box || box.hidden || !box.checkVisibility({ checkVisibilityCSS: true })) return false; const r = box.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return false; const e = document.getElementById('act-btn-yes'); if (!e) return false; e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); e.click(); return true; })()`,
+    `(() => { if (!(${modalShown("act-confirm")})) return false; const e = document.getElementById('act-btn-yes'); if (!e) return false; e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); e.click(); return true; })()`,
   );
 
 /** Điền chữ vào ô input + phát sự kiện input (qty-stepper đọc lại số). */
