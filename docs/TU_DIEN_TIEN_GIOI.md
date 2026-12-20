@@ -322,6 +322,18 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | đạo lữ | Vợ chồng cùng tu tiên. | "Cùng đạo lữ hành tẩu giang hồ." | |
 | song tu | Hai người cùng tu luyện, giúp nhau tiến bộ. | "Song tu tăng tiến nhanh hơn." | |
 
+**Đợt 6: Không gian & Luân hồi** (địa điểm đặc biệt, vòng đời — 7 thuật).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| bí cảnh | Vùng đất kín có kho báu và nguy hiểm, lâu lâu mới mở. | "Bí cảnh mở, vào tranh thủ." | Game: bí cảnh (thưởng + lượt ngày). |
+| di tích | Chỗ còn sót lại của người xưa. | "Di tích cổ đầy bẫy." | |
+| tử địa | Nơi quá nguy hiểm so với cảnh giới hiện tại; vào dễ chết. | "Vào tử địa là mười chín chết." | |
+| linh áp | Sức ép của linh khí ở một vùng hay từ người cảnh giới cao; kẻ yếu không chịu nổi. | "Linh áp nơi đây đè nặng." | Game: trong trận xem "uy áp". |
+| luân hồi | Chết rồi đầu thai sang kiếp mới. | "Luân hồi mở lại từ kiếp trước." | Game: chơi lại với điểm mở khóa từ kiếp trước. |
+| Vong Xuyên | Con sông ở cõi chết, nơi linh hồn qua trước khi đầu thai. | "Qua Vong Xuyên mới đầu thai." | Tên riêng Tiên Giới; bảng thuật ngữ chuẩn đã có (bến đò Hoàng Tuyền). |
+| tiên lộ | Con đường tu thành tiên; trong game là danh sách thành tựu qua các kiếp. | "Tiên lộ dài đằng đẵng." | |
+
 ---
 
 ## Quy ước đặt tên
