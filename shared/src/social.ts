@@ -608,10 +608,13 @@ export const TITLES: readonly TitleDef[] = [
   { id: "kp1", text: "Lữ Khách", group: "kham_pha" },
   { id: "kp2", text: "Phong Trần", group: "kham_pha" },
   { id: "kp3", text: "Tuyết Lữ", group: "kham_pha" },
-  // Mốc tầng Vô Nhai Uyên (issue #2055 lát T4.2): tháp 40 tầng, bộ đếm `tower` = tầng cao nhất đã thắng; bốn mốc 10/20/30/40.
+  // Mốc tầng Vô Nhai Uyên (issue #2055 lát T4.2 + #2028 đợt 1): tháp 40 tầng, bộ đếm `tower` = tầng cao nhất đã thắng. Mốc 10/20/30/40 do A; mốc phụ 4/16/32 lấy ý từ Vạn Kiếp (thanh_tuu.vo_nhai_uyen_*) đổi sang bộ đếm `tower` có thật.
+  { id: "vn4", text: "Hạ Quan", group: "kham_pha" },
   { id: "vn10", text: "Đăng Tháp", group: "kham_pha" },
+  { id: "vn16", text: "Uyên Bia", group: "kham_pha" },
   { id: "vn20", text: "Xuyên Uyên", group: "kham_pha" },
   { id: "vn30", text: "Diệt Hồn", group: "kham_pha" },
+  { id: "vn32", text: "Vực Sâu", group: "kham_pha" },
   { id: "vn40", text: "Siêu Thoát", group: "kham_pha" },
   // Ba lựa chọn cuối của truyện (chương 10, #1703 lát 10-E, `final-choice.ts`): mở khi chọn lần đầu, giữ mãi
   { id: "fcp", text: "Phong Thiên", group: "luan_hoi" },
@@ -1061,6 +1064,31 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     group: "kham_pha",
     cond: { counter: "map:han_van", atLeast: 1 },
     reward: { titleId: "kp3", duyen: 2 },
+  },
+  // Mốc tầng phụ Vô Nhai Uyên (#2028 đợt 1, lấy ý từ Vạn Kiếp `thanh_tuu.vo_nhai_uyen_4/16/32`): ba mốc chêm vào khe 4/16/32 của bộ đếm `tower` (tầng cao nhất đã thắng, max — máy chủ ghi khi thắng tầng, `WorldRoom.ts`). Chỉ điền khe còn trống, KHÔNG trùng mốc 10/20/30/40 đã có.
+  {
+    id: "thap_4",
+    name: "Vượt Thủ Quan",
+    desc: "Phá thủ quan đầu của Vô Nhai Uyên, mở lối xuống vực sâu tàn hồn.",
+    group: "kham_pha",
+    cond: { counter: "tower", atLeast: 4 },
+    reward: { titleId: "vn4", duyen: 1 },
+  },
+  {
+    id: "thap_16",
+    name: "Khắc Tên Uyên Bia",
+    desc: "Qua tầng 16: tàn hồn Nguyên Anh cuối cùng nhường lối, để tên bạn khắc vào bia vực.",
+    group: "kham_pha",
+    cond: { counter: "tower", atLeast: 16 },
+    reward: { titleId: "vn16", duyen: 3 },
+  },
+  {
+    id: "thap_32",
+    name: "Đáy Chưa Thấy",
+    desc: "Qua tầng 32: tàn hồn Hóa Thần đã hết, mà đáy vực sâu vẫn chưa thấy.",
+    group: "kham_pha",
+    cond: { counter: "tower", atLeast: 32 },
+    reward: { titleId: "vn32", duyen: 4 },
   },
   // Mốc tầng Vô Nhai Uyên (issue #2055 lát T4.2): bộ đếm `tower` = tầng cao nhất đã thắng (max, máy chủ ghi khi thắng tầng, `WorldRoom.ts`); bốn mốc 10/20/30/40, mỗi mốc thưởng một danh hiệu `vn*`.
   {
