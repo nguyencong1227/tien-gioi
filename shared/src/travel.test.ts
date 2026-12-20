@@ -70,6 +70,8 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "duoc_su",
       "tho_ren",
       "cao_thi",
+      "an_gia_van_mong", // Kỳ ngộ #2037 lát 1: ẩn giả Đỗ Tang (vách đá Vân Mộng)
+      "an_gia_ho_dan", // Kỳ ngộ #2037 lát 1: ẩn giả Dạ Giang (bến hồ Lạc Hà)
       "thu_mon",
       "vo_nhai", // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC mở tháp Vô Nhai Uyên ở Lạc Hà Trấn
       "lao_dan", // Lò đan (nghề nhỏ lát 1, #763): NPC trạm alchemy ở Lạc Hà Trấn

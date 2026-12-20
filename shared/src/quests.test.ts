@@ -222,6 +222,8 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "kt_kiem_lanh_giua_dam",
         "kt_linh_tuan_khong_nghi",
         "kt_quan_dem_thieu",
+        "ky_ngu_ho_dan", // Kỳ ngộ #2037 lát 1: ẩn giả Dạ Giang (bến hồ Lạc Hà)
+        "ky_ngu_vach_da", // Kỳ ngộ #2037 lát 1: ẩn giả Đỗ Tang (vách đá Vân Mộng)
         "tmh_dem_nam_tren_dai",
         "tmh_khach_ao_xam",
         "tmh_ngon_den_hao_quang",
@@ -296,6 +298,8 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "kt_kiem_lanh_giua_dam",
       "kt_linh_tuan_khong_nghi",
       "kt_quan_dem_thieu",
+      "ky_ngu_ho_dan",
+      "ky_ngu_vach_da",
       "lac_ha_bong_bang",
       "lac_ha_nanh_kiem",
       "lac_ha_tru_ho",
