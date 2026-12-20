@@ -1416,7 +1416,7 @@ async function main() {
     await press(t, K.esc);
     await waitFrames(t, 2);
     check("Esc KHÔNG đóng màn Hoàng Tuyền", !!(await ev(shown("limbo-overlay"))), "đã đóng");
-    await ev(`window.__ui.closeAllModals(); 1`); // WorldScene gọi mỗi lần cập nhật khi đang chết
+    await ev(`window.__ui.closeAllModals(); 1`); // WorldScene gọi mỗi lần cập nhật khi đang chết MÀ KHÔNG ở Hoàng Tuyền (#2328); gọi thẳng ở đây để canh phần đuôi của closeAllModals (giữ limbo-overlay trong modalStack)
     check(
       "closeAllModals (WorldScene gọi liên tục khi đang chết): màn vẫn giữ phím thế giới",
       !!(await ev(`window.__ui.isKeyboardCaptured()`)) && !!(await ev(shown("limbo-overlay"))),

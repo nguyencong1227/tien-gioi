@@ -219,8 +219,9 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 > Mỗi thuật ngữ: cách gọi Tiên Giới · nghĩa · ví dụ câu · chú thích (khi cách gọi của
 > Vạn Kiếp khác, hoặc lưu ý dễ lẫn). Ghi nguồn ở `docs/NGUON_NOI_DUNG.md` mục 3. Issue #2029.
 >
-> **Đợt 1: Nền tảng tu luyện** (cảnh giới, thân thể, tâm thức). Các đợt sau: tông môn
-> và đệ tử, đan dược và phù lục, yêu tộc và thế cục… (tra từng thuật trong 94 cái còn lại).
+> **Đợt 1: Nền tảng tu luyện** (cảnh giới, thân thể, tâm thức — 27 thuật). **Đợt 2:
+> Tông môn & đệ tử** (chức danh, bậc đệ tử, cơ sở tông — 21 thuật). Các đợt sau: đan
+> dược và phù lục, yêu tộc và thế cục… (tra từng thuật trong 94 cái còn lại).
 
 | Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
 |---|---|---|---|
@@ -251,6 +252,105 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | thần thức | Giác quan tinh thần của tu sĩ, dò được người và vật quanh; cảnh giới cao nhìn thấu kẻ thấp. | "Thần thức trải rộng cả trấn." | |
 | khí huyết | Máu, sức sống; về 0 là thua trận. | "Khí huyết cạn dần." | |
 | Kim Đan | Bậc thứ ba; linh lực ngưng thành viên kim đan trong bụng. | "Linh lực ngưng thành kim đan." | Vạn Kiếp gọi "Kết Đan"; Tiên Giới dùng "Kim Đan". |
+| tông môn | Nhóm tu sĩ có thầy trò, cấp bậc, đất riêng; vào tông có chỗ học, chỗ dựa. | "Rời nhà tới lập tông môn từ một thầy." | VKTT có cách gọi khác "sơn môn" / "môn phái"; Tiên Giới dùng "tông môn" (`shared/src/sect.ts`). |
+| tán tu | Tu sĩ tu luyện một mình, không thuộc tông môn nào. | "Gặp một tán tu lang thang giữa đường." | |
+| đồng môn | Người cùng tông môn (cùng thầy, cùng phái). | "Lễ phép chào đồng môn khi vào đường." | |
+| Tạp dịch | Bậc thấp nhất trong tông, làm việc vặt. | "Mới vào tông, phong Tạp dịch làm việc vặt." | Game chỉ có ba chức (Tông chủ / Trưởng lão / Đệ tử); đây là bậc chi tiết của nguồn. |
+| Ngoại môn | Đệ tử vòng ngoài của tông. | "Ngoại môn đệ tử học nghề trước khi chính danh." | |
+| Nội môn | Đệ tử chính thức, được học nhiều hơn ngoại môn. | "Thăng nội môn, được truyền tâm pháp." | |
+| Chân truyền | Đệ tử được thầy truyền hết nghề, người kế thừa của tông. | "Là chân truyền, hắn nắm hết bí quyết phái." | |
+| Chấp sự | Người lo việc vặt hằng ngày của tông (giao việc, ghi công). | "Chấp sự ghi công tích cho từng đệ tử." | |
+| Chấp pháp | Người giữ luật trong tông, bắt kẻ phạm tội. | "Chấp pháp xử kẻ phá luật." | |
+| Khách khanh | Người ngoài được tông mời làm khách, có lương, không phải đệ tử. | "Mời cao nhân làm khách khanh trợ giúp." | |
+| Trưởng lão | Người có tiếng nói lớn trong tông, chỉ dưới Tông chủ. | "Trưởng lão phân công đệ tử trừ yêu." | Game rank (`truong_lao` trong `shared/src/sect.ts`). |
+| Tông chủ | Người đứng đầu tông môn. | "Tông chủ mở kho đồ chia thưởng." | VKTT gọi "chưởng môn"; Tiên Giới dùng "Tông chủ" (rank `chu` trong `shared/src/sect.ts`). |
+| cống hiến | Điểm làm việc cho tông, đổi đồ ở bảo khố / Tàng Kinh Các; tiêu thì mất. | "Cống hiến tích được đổi một quyển công pháp." | Game: kiếm từ nhiệm vụ tông, có trần ngày. |
+| công tích | Thành tích tích lũy với tông, dùng xét thăng cấp; KHÔNG mất khi tiêu cống hiến. | "Công tích tăng, được thăng chức." | Game M8: `Player.sect.points`. |
+| đại bỉ | Kỳ thi đấu võ lớn giữa các đệ tử trong tông, vài năm một lần; thắng được thưởng và tiếng tăm. | "Đến kỳ đại bỉ, đệ tử các đường tranh giải." | |
+| Tàng Kinh Các | Thư viện của tông, nơi đổi công pháp. | "Vào Tàng Kinh Các đổi một quyển đấu pháp." | |
+| bảo khố | Kho báu của tông, đổi đồ bằng cống hiến. | "Rút một pháp bảo từ bảo khố." | Game nội bộ gọi "kho đồ" (`shared/src/sect.ts`). |
+| động phủ | Hang hoặc nhà riêng của tu sĩ để tu luyện. | "Về động phủ bế quan ba năm." | |
+| linh mạch | Mạch đất có linh khí đậm, tu luyện ở đó nhanh hơn. | "Đứng gần linh mạch, tu vi tăng nhanh." | |
+| phản môn | Bỏ tông môn trái luật; bị coi là phản đồ và truy bắt. | "Phản môn là phản đồ, cả thiên hạ truy nã." | |
+| truy nã | Bị truy bắt (trên bảng truy nã). | "Tên trên bảng truy nã, ai bắt được có thưởng." | |
+
+**Đợt 3: Đan dược & Phù lục** (luyện đan, phù bùa — 7 thuật).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| linh dược | Cây thuốc có linh khí, nguyên liệu luyện đan. | "Vào rừng tìm linh dược luyện đan." | |
+| yêu tài | Nguyên liệu lấy từ xác yêu thú (da, nanh, xương…). | "Da hổ, nanh sói đều là yêu tài." | Nguyên liệu thường — chữ đầu thường. |
+| yêu đan | Viên đan trong bụng yêu thú tu luyện lâu năm, rất quý. | "Bắt được yêu đan là trúng mánh." | |
+| bí phương | Công thức luyện đan (cần gì, bao nhiêu, lửa thế nào). | "Mỗi lò giữ riêng bí phương." | VKTT còn viết "đan phương"; Tiên Giới dùng "bí phương". |
+| hỏa hầu | Cách giữ lửa khi luyện đan: lửa văn (nhỏ đều), lửa vũ (lớn mạnh). | "Luyện đan hỏng vì sai hỏa hầu." | |
+| đan phòng | Phòng luyện đan trong tông môn. | "Đóng đan phòng ba ngày liên tục." | |
+| phù lục | Bùa vẽ bằng chu sa có phép. | "Túi phù lục phòng thân." | |
+
+**Đợt 4: Chiến đấu & Pháp bảo** (chiến đấu, đồ phép — 16 thuật).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| khí huyết | Máu, sức sống; về 0 là thua trận. | "Khí huyết cạn dần, cần hồi ngay." | Game: HP. |
+| linh lực | Sức mạnh trong người tu sĩ, dùng để ra chiêu. | "Ra chiêu là tốn linh lực." | Game: MP; VKTT còn viết "chân khí". |
+| linh khí | Khí trời đất hút vào để tu luyện. | "Đứng gần linh khí dày, tu nhanh." | Trừu tượng hơn "linh lực"; Đợt 1 đã có. |
+| pháp khí | Đồ vật có phép (kiếm, ấn, chuông…) dùng đánh hoặc đỡ. | "Rút pháp khí ra nghênh chiến." | Trang bị phép nói chung. |
+| pháp bảo | Pháp khí cấp cao, mạnh hơn hẳn. | "Pháp bảo bảo phẩm hiếm khi gặp." | Cấp cao hơn pháp khí. |
+| công pháp | Bí kíp dạy cách tu luyện. | "Mỗi tông giữ riêng công pháp." | Game: `cong_phap`. |
+| tâm pháp | Công pháp tu luyện bên trong, tăng chỉ số. | "Tâm pháp tăng tu vi mỗi ngày." | Game: `tam_phap`. |
+| đấu pháp | Công pháp dùng để đánh, cho thêm chiêu trong trận. | "Học đấu pháp mới mở thêm chiêu." | Game: `dau_phap`. |
+| thần thông | Phép lạ của tu sĩ cao cấp. | "Cảnh giới cao mới dùng được thần thông." | |
+| phản phệ | Linh lực đi ngược, tự làm mình bị thương. | "Dùng sai thủ đoạn sẽ bị phản phệ." | |
+| hộ thuẫn | Lớp chắn đỡ đòn trước khí huyết, tới lượt kế thì tan. | "Giữ hộ thuẫn qua đòn này." | Game: khiên; có chiêu giữ vài lượt. |
+| huyết độn | Đốt thọ nguyên để chạy thoát chắc chắn. | "Bị dồn quá mức, đành huyết độn." | Chạy đã giao chiến thì mang thêm một bậc thương. |
+| thiêu đốt thọ nguyên | Đổi năm sống lấy sức mạnh bùng bốn lượt: linh lực đầy, đòn nặng gấp đôi. | "Thiêu đốt thọ nguyên, bùng sức mạnh." | VKTT mô tả dài; Tiên Giới gọi gọn "thiêu đốt". |
+| quyền cước | Đánh tay chân không tốn linh lực; lượt nào chưa ra đòn thì kết lượt tự đánh. | "Không còn linh lực, đánh quyền cước." | Đòn thường mặc định. |
+| lôi đài | Đài đấu võ. | "Thách đấu trên lôi đài." | |
+| trận pháp | Phép bày bằng cờ, đá, bùa để bảo vệ hoặc vây hãm. | "Vào trận pháp là khó thoát." | |
+| uy áp | Khí thế cảnh giới cao đè người dưới; từ Nguyên Anh, chênh cảnh giới làm bên thấp gây ít sát thương hơn và chịu nhiều hơn. | "Uy áp Nguyên Anh đè xuống." | Game: hệ số trên thẻ địch. |
+
+**Đợt 5: Yêu tộc & Thế cục** (phe phái, quan hệ xã hội — 9 thuật).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| yêu tộc | Loài yêu (thú tu luyện thành tinh) và đất của chúng. | "Yêu tộc Hồ Lâm Hải gây rối biên cương." | Game: các bản đồ yêu tộc (Hồ / Xà / Hùng…). |
+| chính đạo | Phe tu tiên theo lẽ phải. | "Chính đạo liên thủ trừ ma." | |
+| ma đạo | Phe tu tiên dùng cách tà ác (hút máu, luyện hồn…) để mạnh nhanh. | "Ma đạo hại người để tu." | VKTT còn viết "tà tu"; Tiên Giới dùng "ma đạo". |
+| thế gia | Dòng họ tu tiên lâu đời, có thế lực ở một vùng. | "Thế gia Bắc Minh thế lực lớn." | |
+| thế cục | Chuyện lớn đang xảy ra ở một nơi (chiến tranh, hội chợ…), có hạn ngày. | "Thế cục ở Uy Vân Kinh đang nóng." | Game: bảng Thế cục. |
+| nhân mạch | Những người mình quen: bạn, thù, thầy. | "Cứu người hôm nay, nhân mạch rộng thêm." | Game: bảng Nhân mạch. |
+| thiên kiêu | Thiên tài trẻ tuổi nổi danh một thời. | "Thiên kiêu trẻ tuổi, một đời phong vân." | |
+| đạo lữ | Vợ chồng cùng tu tiên. | "Cùng đạo lữ hành tẩu giang hồ." | |
+| song tu | Hai người cùng tu luyện, giúp nhau tiến bộ. | "Song tu tăng tiến nhanh hơn." | |
+
+**Đợt 6: Không gian & Luân hồi** (địa điểm đặc biệt, vòng đời — 7 thuật).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| bí cảnh | Vùng đất kín có kho báu và nguy hiểm, lâu lâu mới mở. | "Bí cảnh mở, vào tranh thủ." | Game: bí cảnh (thưởng + lượt ngày). |
+| di tích | Chỗ còn sót lại của người xưa. | "Di tích cổ đầy bẫy." | |
+| tử địa | Nơi quá nguy hiểm so với cảnh giới hiện tại; vào dễ chết. | "Vào tử địa là mười chín chết." | |
+| linh áp | Sức ép của linh khí ở một vùng hay từ người cảnh giới cao; kẻ yếu không chịu nổi. | "Linh áp nơi đây đè nặng." | Game: trong trận xem "uy áp". |
+| luân hồi | Chết rồi đầu thai sang kiếp mới. | "Luân hồi mở lại từ kiếp trước." | Game: chơi lại với điểm mở khóa từ kiếp trước. |
+| Vong Xuyên | Con sông ở cõi chết, nơi linh hồn qua trước khi đầu thai. | "Qua Vong Xuyên mới đầu thai." | Tên riêng Tiên Giới; bảng thuật ngữ chuẩn đã có (bến đò Hoàng Tuyền). |
+| tiên lộ | Con đường tu thành tiên; trong game là danh sách thành tựu qua các kiếp. | "Tiên lộ dài đằng đẵng." | |
+
+**Đợt 7: Yêu tài & Đan dược** (tiền tệ, nguyên liệu, vật phẩm — 7 thuật).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| linh thạch | Đá chứa linh khí, là tiền của giới tu tiên. | "Trả ba mươi linh thạch mua một quyển." | Game: ví Linh thạch (`wallet`). |
+| yêu tài | Nguyên liệu lấy từ xác yêu thú (da, nanh, xương…). | "Da hổ, nanh sói đều là yêu tài." | Đợt 3 đã có; nhắc lại vì cùng nhóm nguyên liệu. |
+| yêu đan | Viên đan trong bụng yêu thú tu luyện lâu năm, rất quý. | "Bắt được yêu đan là trúng mánh." | Đợt 3 đã có. |
+| linh dược | Cây thuốc có linh khí, nguyên liệu luyện đan. | "Vào rừng tìm linh dược luyện đan." | Đợt 3 đã có. |
+| dược kháng | Dùng mãi một loại thuốc thì dược lực yếu dần; đổi loại khác thì thấm lại. | "Đổi đan khác tránh dược kháng." | Trong trận: đan cùng công dụng chung mức nhờn, viên sau chỉ còn chừng sáu phần mười. |
+| tâm đã lặng | Trà, hương, đan an thần hạ tâm ma; dùng dồn một loại thì lần sau chỉ còn sáu phần mười tác dụng. | "Uống trà tâm đã lặng để tĩnh tâm." | Để tâm động lại, cứ hai năm mức lặng vơi một nửa. |
+| nghịch thiên | Phẩm cao nhất của vật phẩm, trái ý trời; có thể theo người qua kiếp sau. | "Bảo vật nghịch thiên nghìn năm một kẻ." | Phẩm cấp đặc biệt, không nằm trong thang Phàm/Linh/Bảo/Tiên/Thần phẩm. |
+
+**Đợt 8: Phường thị & Xã hội** (chợ búa — 1 thuật).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| phường thị | Chợ của người tu tiên, mua bán linh thạch, đan dược, pháp khí. | "Ra phường thị bán yêu tài." | |
 
 ---
 

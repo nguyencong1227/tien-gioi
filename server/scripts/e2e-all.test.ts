@@ -176,6 +176,22 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
     });
   });
 
+  describe("e2e:canh-quan nhận --slow-frame (L5 PR2)", () => {
+    it("`e2e:canh-quan` nằm trong `e2e-all` (nightly) và NHẬN `--slow-frame` qua mô-đun chung: nối vào mã khởi tạo MỌI trang (`addScriptToEvaluateOnNewDocument`), đọc cờ một lần", () => {
+      const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
+      expect(getE2eScripts(realPkg)).toContain("e2e:canh-quan");
+      expect(realPkg.scripts["e2e:canh-quan"]).toBe("tsx scripts/e2e-canh-quan.ts");
+      const src = readFileSync(path.resolve(__dirname, "e2e-canh-quan.ts"), "utf-8");
+      expect(src).toContain('from "./chrome-slow-frame"');
+      expect(src).toContain("const SLOW_MS = slowFrameMs();");
+      // mã giả khung chậm nối vào CHÍNH nguồn script đăng ký ở mọi trang mới (một cờ chỉ ghi nhật ký mà không nối vào trang là cờ vô hiệu)
+      expect(src).toMatch(
+        /Page\.addScriptToEvaluateOnNewDocument[\s\S]*?\$\{slowFrameSource\(SLOW_MS\)\}`/,
+      );
+      expect(src.match(/slowFrameMs\(\)/g)?.length ?? 0).toBe(1);
+    });
+  });
+
   describe("timeoutSecFor (hạn chờ riêng cho kịch bản chậm, #1458)", () => {
     it("lấy max(hạn chung, hạn riêng): kịch bản chậm không bị cắt bởi --timeout nhỏ, hạn chung lớn hơn vẫn thắng", () => {
       expect(timeoutSecFor("e2e:social-shell", 300)).toBe(SCRIPT_TIMEOUT_SEC["e2e:social-shell"]);
@@ -218,6 +234,10 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(retryAllowed("e2e:hide-ghost-click-a", 300)).toBe(true); // sàn 540 s <= 600 s
       expect(timeoutSecFor("e2e:hide-ghost-click-b", 300)).toBe(540); // CI đo tới 164,6 s: 3 x = 494 s > 300
       expect(retryAllowed("e2e:hide-ghost-click-b", 300)).toBe(true);
+      expect(timeoutSecFor("e2e:ai-playtest-khung", 300)).toBe(600); // sau #2281 thêm sect, CI đo tới 222,1 s -> nâng 420 -> 600 s
+      expect(retryAllowed("e2e:ai-playtest-khung", 300)).toBe(true);
+      expect(timeoutSecFor("e2e:canh-quan", 300)).toBe(600); // đủ 12 gói thật + ca 6e, CI đo tới 209,3 s -> thêm sàn 600 s
+      expect(retryAllowed("e2e:canh-quan", 300)).toBe(true);
       // --timeout chung lớn hơn 600 s cũng làm mọi kịch bản không được thử lại (chống treo + thử lại ăn hết timeout-minutes)
       expect(retryAllowed("e2e:ban-phim", 900)).toBe(false);
     });

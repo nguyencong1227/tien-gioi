@@ -50,6 +50,13 @@ export const ASSUME = {
     huyen_ho: 10,
     ngu_vi_yeu_ho: 12,
     cuu_vi_thien_ho: 14,
+    // Xà tộc ở Ma Xà Hoang (#2104 lát Xà-A): lấy theo độ sâu trong bản đồ (cùng mẫu Hồ: nông tìm nhanh, sâu thưa tìm lâu). CHƯA đo `search-check.ts` (bản đồ chưa sinh).
+    thanh_lan_mang: 10,
+    thanh_lan_xa: 12,
+    xa_tram: 12,
+    bich_lan_xa: 13,
+    xa_ma_mang: 14,
+    kim_lan_mang: 14,
     // Hai trùm Hồ tộc (lát Hồ-A2): như Hắc Giao / Xích Mãng
     ngoc_dien_ho_co: 90,
     van_tuong_ho_vuong: 90,
@@ -82,6 +89,14 @@ export const ASSUME = {
     // Trùm Lang Hoang (D1 lát B): như Thiên Hàn Vương (trùm chỉ vài con cả bản đồ, đi tìm lâu)
     lang_vuong: 90,
     thien_lang_vuong: 90,
+    // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1): gấu máu dày chậm lì, vai Đòn nặng như Cốt Tượng (searchSec 12). Con nhỏ hoạt động tìm mồi nhanh; con lớn chậm tìm hơn. CHƯA đo `search-check.ts` (bản đồ chưa sinh).
+    hung_au: 10,
+    hung_non: 11,
+    hung_u_lanh: 12,
+    thiet_bi_hung: 12,
+    ban_son_hung: 13,
+    kim_boi_hung: 13,
+    thai_nhac_hung: 14,
   } as Record<string, number>,
   /** Tỉ lệ đòn của quái thực sự trúng (người chơi né / lùi được một phần) */
   hitTaken: 0.8,

@@ -2,10 +2,13 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   HAN_VAN_ID,
+  ITEM_BY_ID,
   LEARNABLE_SLOTS,
+  MAPS,
+  PLAYER_RADIUS,
   getMap,
   SKILL_BY_ID,
   SKILL_MAX_LEVEL,
@@ -13,20 +16,32 @@ import {
   sanitizeSkillBook,
   skillReqMet,
   slotOpen,
+  type MapDef,
   type SkillBook,
 } from "@tien-gioi/shared";
 import { auditSavesDirectory } from "./audit-saves";
 import {
   ALL_SKILL_IDS,
+  BOSS_HUNTER_POTIONS,
+  BOSS_HUNTER_REALM,
+  BOSS_HUNTER_SAFE_SPOT,
+  BOSS_HUNTER_TIER,
   DEFAULT_NA_RATIO,
   NGUYEN_ANH_REALM,
   NGUYEN_ANH_SKILL_IDS,
   allocateSoakRoles,
+  bossHunterSeedConfig,
+  buildTravelEdgeCover,
   countRealms,
+  coveredTravelMaps,
+  missingTravelMaps,
+  needsBfsPath,
   planM7Bots,
+  planTravelAssignments,
   seedSoakBot,
   slottedSkillIds,
   soakNaCount,
+  travelStartPortal,
   type SoakRole,
 } from "./soak-plan";
 
@@ -295,5 +310,218 @@ describe("seedSoakBot: tệp lưu soak thật ghi đúng kế hoạch và qua ki
     expect(report.totalFiles).toBe(100);
     expect(report.failedFiles).toEqual([]);
     expect(report.errorFiles).toBe(0);
+  });
+});
+
+describe("planTravelAssignments: phủ đủ mọi bản đồ MAPS mà không tăng số bot (#2302)", () => {
+  it("buildTravelEdgeCover phủ trọn 100% bản đồ MAPS với tập cạnh tối thiểu (15 bản đồ -> 8 cạnh)", () => {
+    const cover = buildTravelEdgeCover(MAPS);
+    const covered = new Set<string>();
+    for (const e of cover) {
+      covered.add(e.mapId);
+      covered.add(e.toMapId);
+    }
+    for (const m of MAPS) {
+      expect(covered.has(m.id), `thiếu bản đồ ${m.id}`).toBe(true);
+    }
+    // Với 15 bản đồ cây hiện tại (7 lá + 2 đỉnh trong kề nhau): đúng 8 cạnh, khớp countTravel = 8 của 100 bot --m7
+    if (MAPS.length === 15) {
+      expect(cover).toHaveLength(8);
+    }
+    // Không trùng cạnh vô hướng
+    const keys = new Set(
+      cover.map((e) =>
+        e.mapId < e.toMapId ? `${e.mapId}|${e.toMapId}` : `${e.toMapId}|${e.mapId}`,
+      ),
+    );
+    expect(keys.size).toBe(cover.length);
+  });
+
+  it("100 bot --m7 (chỉ 8 bot travel, giữ nguyên allocateSoakRoles): phủ đủ 100% bản đồ MAPS", () => {
+    const roles = allocateSoakRoles(100, soakNaCount(100, DEFAULT_NA_RATIO));
+    const assignments = planTravelAssignments(roles, 100, MAPS);
+    expect(assignments.size).toBe(8);
+    const covered = coveredTravelMaps(assignments);
+    for (const m of MAPS) {
+      expect(covered.has(m.id), `100 bot --m7 thiếu bản đồ ${m.id}`).toBe(true);
+    }
+  });
+
+  it("100 bot mặc định (10 bot travel): phủ đủ 100% MAPS và 2 bot dư đi thêm cạnh khác không trùng lặp sớm", () => {
+    const roles = allocateSoakRoles(100, 0);
+    const assignments = planTravelAssignments(roles, 100, MAPS);
+    expect(assignments.size).toBe(10);
+    const covered = coveredTravelMaps(assignments);
+    for (const m of MAPS) {
+      expect(covered.has(m.id), `100 bot mặc định thiếu bản đồ ${m.id}`).toBe(true);
+    }
+    const edgeKeys = new Set(
+      [...assignments.values()].map((e) =>
+        e.mapId < e.toMapId ? `${e.mapId}|${e.toMapId}` : `${e.toMapId}|${e.mapId}`,
+      ),
+    );
+    expect(edgeKeys.size).toBe(10);
+  });
+
+  it("mọi điểm xuất phát travel hợp lệ: cổng có thật, là cổng gần nhất với portal.spawn, spawn thoáng và có cổng quay lại", () => {
+    const roles = allocateSoakRoles(100, soakNaCount(100, DEFAULT_NA_RATIO));
+    const assignments = planTravelAssignments(roles, 100, MAPS);
+    for (const [botIdx, a] of assignments) {
+      expect(roles[botIdx - 1]).toBe("travel");
+      const fromMap = getMap(a.mapId)!;
+      const toMap = getMap(a.toMapId)!;
+      expect(fromMap, a.mapId).toBeDefined();
+      expect(toMap, a.toMapId).toBeDefined();
+      const portal = fromMap.portals.find((p) => p.id === a.portalId);
+      expect(portal, `${a.mapId}:${a.portalId}`).toBeDefined();
+      expect(portal!.toMap).toBe(a.toMapId);
+      // Cổng được giao phải là cổng GẦN NHẤT với portal.spawn (để vòng travel bước đúng vào nó)
+      let nearest = fromMap.portals[0]!;
+      for (const q of fromMap.portals) {
+        if (
+          Math.hypot(q.x - portal!.spawn.x, q.y - portal!.spawn.y) <
+          Math.hypot(nearest.x - portal!.spawn.x, nearest.y - portal!.spawn.y)
+        ) {
+          nearest = q;
+        }
+      }
+      expect(nearest.id).toBe(portal!.id);
+      // Vị trí spawn phải đứng được (không bị kiem-save báo pos_blocked)
+      expect(fromMap.circleBlocked(portal!.spawn.x, portal!.spawn.y, PLAYER_RADIUS)).toBe(false);
+      // Bản đồ đích phải có cổng quay lại mapId
+      expect(toMap.portals.some((p) => p.toMap === a.mapId)).toBe(true);
+    }
+  });
+
+  it("travelStartPortal trả đúng cổng assign.portalId (khác portals[0] ở bản đồ >= 2 cổng) và rơi về portals[0] khi thiếu (#2307)", () => {
+    const trieuKhu = getMap("trieu_khu")!;
+    expect(trieuKhu.portals.length).toBeGreaterThanOrEqual(2);
+    const secondPortal = trieuKhu.portals[1]!;
+    expect(secondPortal.id).not.toBe(trieuKhu.portals[0]!.id);
+    const picked = travelStartPortal(trieuKhu, {
+      mapId: "trieu_khu",
+      portalId: secondPortal.id,
+      toMapId: secondPortal.toMap,
+    });
+    expect(picked?.id).toBe(secondPortal.id);
+    expect(travelStartPortal(trieuKhu, undefined)?.id).toBe(trieuKhu.portals[0]!.id);
+  });
+
+  it("buildTravelEdgeCover trên đồ thị giả: đường 3 nút, hình sao 5 nút, và đường 5 nút (kích hoạt bước 3 đỉnh đơn lẻ)", () => {
+    const fakeMap = (id: string, neighbors: string[]): MapDef =>
+      ({
+        id,
+        name: id,
+        portals: neighbors.map((to) => ({ id: `${id}_to_${to}`, toMap: to })),
+      }) as unknown as MapDef;
+
+    // Đường 3 nút: A - B - C -> 2 cạnh lá phủ đủ 3 nút
+    const path3 = [fakeMap("A", ["B"]), fakeMap("B", ["A", "C"]), fakeMap("C", ["B"])];
+    const cov3 = buildTravelEdgeCover(path3);
+    expect(cov3).toHaveLength(2);
+    expect(new Set(cov3.flatMap((e) => [e.mapId, e.toMapId]))).toEqual(new Set(["A", "B", "C"]));
+
+    // Hình sao 5 nút: tâm nối 4 lá -> đủ 4 cạnh lá
+    const star5 = [
+      fakeMap("O", ["L1", "L2", "L3", "L4"]),
+      fakeMap("L1", ["O"]),
+      fakeMap("L2", ["O"]),
+      fakeMap("L3", ["O"]),
+      fakeMap("L4", ["O"]),
+    ];
+    const covStar = buildTravelEdgeCover(star5);
+    expect(covStar).toHaveLength(4);
+    expect(new Set(covStar.flatMap((e) => [e.mapId, e.toMapId]))).toEqual(
+      new Set(["O", "L1", "L2", "L3", "L4"]),
+    );
+
+    // Đường 5 nút: A - B - C - D - E -> bước 1 lấy (A,B) và (E,D), còn đỉnh đơn lẻ C -> bước 3 phải lấy 1 cạnh kề C
+    const path5 = [
+      fakeMap("A", ["B"]),
+      fakeMap("B", ["A", "C"]),
+      fakeMap("C", ["B", "D"]),
+      fakeMap("D", ["C", "E"]),
+      fakeMap("E", ["D"]),
+    ];
+    const cov5 = buildTravelEdgeCover(path5);
+    expect(cov5).toHaveLength(3);
+    expect(new Set(cov5.flatMap((e) => [e.mapId, e.toMapId]))).toEqual(
+      new Set(["A", "B", "C", "D", "E"]),
+    );
+  });
+
+  it("missingTravelMaps: bỏ qua phiên < 45 s và báo đúng bản đồ 0 lượt khi >= 45 s (#2307)", () => {
+    const visits = new Map<string, number>([
+      ["lac_ha", 4],
+      ["hac_phong", 0],
+    ]);
+    const twoMaps = MAPS.slice(0, 2);
+    expect(missingTravelMaps(visits, 30, twoMaps)).toEqual([]);
+    expect(missingTravelMaps(visits, 45, twoMaps)).toEqual(["hac_phong"]);
+    visits.set("hac_phong", 2);
+    expect(missingTravelMaps(visits, 60, twoMaps)).toEqual([]);
+  });
+});
+
+describe("bossHunterSeedConfig & needsBfsPath: sửa phía bot săn trùm --boss (#2308)", () => {
+  it("cảnh giới / bậc hợp lệ (Kim Đan Hậu kỳ trong biên REALMS) và túi đan hợp lệ", () => {
+    expect(BOSS_HUNTER_REALM).toBe(3);
+    expect(BOSS_HUNTER_TIER).toBe(REALMS[BOSS_HUNTER_REALM].tiers.length - 1);
+    expect(BOSS_HUNTER_TIER).toBeLessThan(REALMS[BOSS_HUNTER_REALM].tiers.length);
+    for (const p of BOSS_HUNTER_POTIONS) {
+      const def = ITEM_BY_ID[p.itemId];
+      expect(def, p.itemId).toBeDefined();
+      expect(p.qty).toBeGreaterThan(0);
+      expect(p.qty).toBeLessThanOrEqual(def!.stack);
+    }
+
+    const roles = allocateSoakRoles(100, soakNaCount(100, DEFAULT_NA_RATIO));
+    const plans = planM7Bots(roles, 100);
+    const cfg = bossHunterSeedConfig(plans[0], "hac_phong");
+    expect(cfg.baseRealm).toBe(BOSS_HUNTER_REALM);
+    expect(cfg.baseTier).toBe(BOSS_HUNTER_TIER);
+    expect(cfg.plan?.realm).toBe(BOSS_HUNTER_REALM);
+    expect(cfg.plan?.tier).toBe(BOSS_HUNTER_TIER);
+    expect(cfg.plan?.mapId).toBe("hac_phong");
+    expect(cfg.potions).toEqual(BOSS_HUNTER_POTIONS);
+    expect(bossHunterSeedConfig(null, "hac_phong").plan).toBeNull();
+  });
+
+  it("điểm nghỉ an toàn của bot săn trùm nằm ở ô đứng được trên Hắc Phong Cốc", () => {
+    const hp = getMap("hac_phong")!;
+    expect(hp.circleBlocked(BOSS_HUNTER_SAFE_SPOT.x, BOSS_HUNTER_SAFE_SPOT.y, PLAYER_RADIUS)).toBe(
+      false,
+    );
+  });
+
+  it("needsBfsPath bật BFS cho CẢ naHunter LẪN bossHunter và không gọi isSegmentClear cho bot thường", () => {
+    const spyNormal = vi.fn(() => false);
+    expect(needsBfsPath(false, false, spyNormal)).toBe(false);
+    expect(spyNormal).not.toHaveBeenCalled();
+
+    const spyBossBlocked = vi.fn(() => false);
+    expect(needsBfsPath(false, true, spyBossBlocked)).toBe(true);
+    expect(spyBossBlocked).toHaveBeenCalledTimes(1);
+
+    expect(needsBfsPath(true, false, () => false)).toBe(true);
+    expect(needsBfsPath(false, true, () => true)).toBe(false);
+  });
+
+  it("canh dòng nối soak.ts: gọi đúng các hàm thuần (travelStartPortal, bossHunterSeedConfig, needsBfsPath với Boolean(b.bossHunt), missingTravelMaps) và không còn tier: 5 (#2307, #2308)", () => {
+    const soakSrc = readFileSync(path.join(process.cwd(), "server/scripts/soak.ts"), "utf8");
+    expect(soakSrc).toContain("travelStartPortal(startMap, travelAssignments.get(i))");
+    expect(soakSrc).toContain("bossHunterSeedConfig(rawPlan, startMap.def.id)");
+    expect(soakSrc).toMatch(
+      /needsBfsPath\(\s*naHunter,\s*Boolean\(b\.bossHunt\),\s*\(\)\s*=>\s*segmentClear\(/,
+    );
+    expect(soakSrc).toContain("pathToPortal(b.map, b.predX, b.predY, safe)");
+    expect(soakSrc).toContain("missingTravelMaps(mapVisits, args.durationSec)");
+    // Chụp bossHunterStatus PHẢI đứng TRƯỚC khi ngắt kết nối bot (`b.room.leave(true)`), tránh báo sai 15/15 đã chết (#2313)
+    const snapPos = soakSrc.indexOf("summarizeBossHunterStatus(collectBossHunterInputs())");
+    const leavePos = soakSrc.lastIndexOf("b.room.leave(true)");
+    expect(snapPos).toBeGreaterThan(0);
+    expect(leavePos).toBeGreaterThan(snapPos);
+    expect(soakSrc).not.toMatch(/baseTier:\s*isBossHunter\s*\?\s*5\b/);
+    expect(soakSrc).not.toMatch(/realm:\s*3,\s*tier:\s*5\b/);
   });
 });

@@ -1,4 +1,5 @@
 // E2E THẬT cảnh quan đa dạng, lát L2 (#2146 mục 84): Chrome headless + client đã build, cảnh giả `?crowd=`, bản đồ `kiem_trach` (2325 ô cây, nhiều nhất), lớp hình Tiled BẬT (`visual=1`), CPU giảm 4x.
+// Chạy: `npm run build -w client && npm run e2e:canh-quan -w server [-- --slow-frame <ms>]` (cần google-chrome; `--slow-frame` / `TG_SLOW_FRAME_MS` giả khung chậm của runner WebGL phần mềm, xanh ở dải 25-50 ms).
 // Khẳng định, trên Chrome thật:
 //   0. KHÔNG có `?scenery=1` (mặc định): không có số liệu cảnh quan, mọi cây là sprite mặc định (không nhuộm, cùng cỡ), không bộ mờ che người;
 //   1. CÓ `?scenery=1`: việc rải CHIA LÁT (nhiều lát, mỗi khung <= ngân sách), không dựng trong một khung (khung dài nhất trong lúc rải dưới ngưỡng); xong thì thay cây MỘT lần;
@@ -22,6 +23,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import express from "express";
 import { Tab, killChrome, listenWithRetry, removeTmpDirs, sleep } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -164,9 +166,12 @@ async function main() {
       mobile: true,
     });
     await T.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    // `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả khung chậm của runner WebGL phần mềm (`chrome-slow-frame.ts`; AGENTS.md mục Test: kịch bản có kiểm thời gian / khung hình phải xanh ở dải 25-50 ms)
+    const SLOW_MS = slowFrameMs();
+    if (SLOW_MS) out(`  giả khung chậm: mỗi khung bận thêm ${SLOW_MS} ms`);
     await T.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `try { localStorage.setItem("tg_quality", "mid"); localStorage.setItem("tg_newbie_guide_dismissed", "1"); } catch (e) { /* about:blank: không có localStorage, KHÔNG được ném lỗi (ở một lõi sự kiện này kịp vào T.errors và làm đỏ oan) */ }
-        window.__frames = []; window.__stepLog = []; (() => { let last = performance.now(); const f = (t) => { window.__frames.push(Math.round(t - last)); last = t; const sc = window.__scene; window.__stepLog.push(sc && sc.scenery ? sc.scenery.steps : -1); requestAnimationFrame(f); }; requestAnimationFrame(f); })();`,
+        window.__frames = []; window.__stepLog = []; (() => { let last = performance.now(); const f = (t) => { window.__frames.push(Math.round(t - last)); last = t; const sc = window.__scene; window.__stepLog.push(sc && sc.scenery ? sc.scenery.steps : -1); requestAnimationFrame(f); }; requestAnimationFrame(f); })();${slowFrameSource(SLOW_MS)}`,
     });
     const open = async (query: string) => {
       await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?${query}` });
@@ -185,10 +190,11 @@ async function main() {
     const DECOR_ROCK_TILES = `(() => { const l = window.__scene.visualLayers[1]; return l.getTilesWithin(0, 0, l.tilemap.width, l.tilemap.height).filter((t) => t.index === 622).length; })()`;
     const ROCK_CELLS = `window.__scene.map.tiles.reduce((n, t) => n + (t === 5 ? 1 : 0), 0)`;
     // lát 3b: đá 1x1 vẽ bằng Ô gid của tờ cảnh quan (hàng >= 28 của ảnh đã nối: gid >= firstgid 10 + 28 x 22 = 626) thay GID 622 trong lớp \`decor\`. Trả [số ô, số ô lật ngang, số ô KHÔNG nằm trên ô T.Rock]
-    // A (#2261, c): bật `?scenery=1` thì lớp \`decor\` CHỈ đổi đúng các ô thay thế: mọi ô mà gid của lớp KHÁC dữ liệu \`visual.json\` (đã bỏ ô thân cây 620) phải nằm trên ô T.Rock. Trả [số ô lệch, số ô lệch KHÔNG trên T.Rock]
-    const DECOR_DIFF = `(() => { const sc = window.__scene; const l = sc.visualLayers[1]; const vm = sc.visualMap; const w = vm.width; let diff = 0, stray = 0; for (let y = 0; y < vm.height; y++) for (let x = 0; x < w; x++) { const t = l.getTileAt(x, y, true); const idx = t ? t.index : -1; const src = vm.decor[y * w + x]; const want = src === 620 || src === 621 ? 0 : src; if (idx !== want) { diff++; if (sc.map.tiles[y * sc.map.def.w + x] !== 5) stray++; } } return [diff, stray]; })()`;
-    const DECOR_SCENERY_GIDS = `(() => { const sc = window.__scene; const l = sc.visualLayers[1]; const ts = sc.visualMap.tileset; const base = ts.firstgid + 28 * ts.columns; return [...new Set(l.getTilesWithin(0, 0, l.tilemap.width, l.tilemap.height).filter((t) => t.index >= base).map((t) => t.index))].sort((a, b) => a - b); })()`;
-    const DECOR_SCENERY_TILES = `(() => { const sc = window.__scene; const l = sc.visualLayers[1]; const w = sc.map.def.w; const ts = sc.visualMap.tileset; const base = ts.firstgid + 28 * ts.columns; const t = l.getTilesWithin(0, 0, l.tilemap.width, l.tilemap.height).filter((t) => t.index >= base); return [t.length, t.filter((x) => x.flipX).length, t.filter((x) => sc.map.tiles[x.y * w + x.x] !== 5).length]; })()`;
+    // A (#2261, c): bật `?scenery=1` thì lớp `decor` CHỈ đổi đúng các ô thay thế (đá, thảm). Trả danh sách MỌI ô mà gid của lớp KHÁC dữ liệu `visual.json` (đã bỏ ô thân / tán cây: 0 = ô trống khi Phaser dựng từ mảng):
+    // [x, y, gid đang vẽ (-1 = đã gỡ), gid nguồn, loại ô logic T, lật ngang]. Lát 3b: đá 1x1 thành ô gid tờ cảnh quan (hàng >= 28 của ảnh đã nối: gid >= firstgid 10 + 28 x 22 = 626) thay GID 622; đá tảng bị gỡ (-1); lát 3b-2: thảm vào ô nguồn trống.
+    const DECOR_CHANGES = `(() => { const sc = window.__scene; const l = sc.visualLayers[1]; const vm = sc.visualMap; const w = vm.width; const out = []; for (let y = 0; y < vm.height; y++) for (let x = 0; x < w; x++) { const t = l.getTileAt(x, y, true); const idx = t ? t.index : -1; const src = vm.decor[y * w + x]; const want = src === 620 || src === 621 ? 0 : src; if (idx !== want) out.push([x, y, idx, src, sc.map.tiles[y * sc.map.def.w + x], t && t.flipX ? 1 : 0]); } return out; })()`;
+    /** Gid đầu tiên của tờ cảnh quan: hàng 28 (số hàng của tileset gốc 396 x 504) của ảnh đã nối, \`firstgid\` 10, 22 cột. */
+    const SCENERY_GID_BASE = 10 + 28 * 22;
     const tilesHash = `(() => { const t = window.__scene.map.tiles; let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t[i]; h = Math.imul(h, 16777619); } return h >>> 0; })()`;
     // Bản đồ đang CHẠY thật phải đúng bản đồ xin bằng `?map=`: `mockStartMapId` âm thầm lùi về `lac_ha` với id bí cảnh / id lạ, nên mọi số "gói thật"
     // in ra sẽ là của `lac_ha` (xanh GIẢ, #2162). Gọi sau MỖI lần mở `?map=<id>`, trước khi đọc bất kỳ số đo nào.
@@ -215,10 +221,10 @@ async function main() {
     must(d0.sc === false && d0.occ === false, "mặc định phải không có cảnh quan / bộ mờ");
     must(d0.tinted === 0 && d0.scales.length === 1, "mặc định mọi cây phải cùng cỡ và không nhuộm");
     // A (#2261, c): cờ TẮT thì lưới decor hôm nay không đổi MỘT ô nào so với dữ liệu visual.json (đã bỏ ô thân cây)
-    const [d0Diff] = (await ev(DECOR_DIFF)) as number[];
+    const d0Changes = (await ev(DECOR_CHANGES)) as number[][];
     must(
-      d0Diff === 0,
-      `mặc định (không ?scenery=1): lớp decor lệch dữ liệu visual.json ở ${d0Diff} ô`,
+      d0Changes.length === 0,
+      `mặc định (không ?scenery=1): lớp decor lệch dữ liệu visual.json ở ${d0Changes.length} ô`,
     );
     ok(
       `mặc định (không ?scenery=1): ${d0.n} cây mặc định, không nhuộm, cùng cỡ, không cảnh quan, lớp decor không đổi một ô`,
@@ -240,7 +246,7 @@ async function main() {
     const f0 = Number(await ev(`window.__frames.length`)); // chỉ tính khung TỪ LÚC cây mặc định đã dựng (loại khung tải trang)
     const t0 = Date.now();
     await T.waitFor(
-      `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+      `!!window.__scene.scenery && window.__scene.scenery.state !== "running" && !window.__scene.scenery.thamPending`,
       "cảnh quan rải xong",
       45000,
     );
@@ -401,7 +407,7 @@ async function main() {
       );
       await mustBeOnMap(mapId);
       await T.waitFor(
-        `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+        `!!window.__scene.scenery && window.__scene.scenery.state !== "running" && !window.__scene.scenery.thamPending`,
         "cảnh quan rải xong",
         45000,
       );
@@ -420,7 +426,7 @@ async function main() {
         readFileSync(path.join(clientDist, "packs", `map-${mapId}`, "scenery.json"), "utf8"),
       ) as {
         kinds: { id: string; blocks: boolean; w: number; d: number; frames: string[] }[];
-        frames: Record<string, { x: number; y: number; w: number; h: number }>;
+        frames: Record<string, { x: number; y: number; w: number; h: number; cells?: number[] }>;
       };
       const isReal = (k: { frames: string[] }) => k.frames.every((f) => f !== "tg_tree");
       const treeKinds = packJson.kinds.filter((k) => k.id.includes(".cay."));
@@ -430,9 +436,21 @@ async function main() {
       // lát 3b: loại đá 1x1 mà MỌI khung là ô lưới tileset (16 x 16, x = 1 + 18 col, y = 1 + 18 hàng) thì đá của loại đó là Ô của lớp \`decor\`, không sprite
       const onGrid = (f: { x: number; y: number; w: number; h: number } | undefined) =>
         !!f && f.w === 16 && f.h === 16 && (f.x - 1) % 18 === 0 && (f.y - 1) % 18 === 0;
-      const tileRockKinds = rockKinds.filter(
-        (k) => k.w === 1 && k.d === 1 && k.frames.every((f) => onGrid(packJson.frames[f])),
-      ).length;
+      // lát 3b-3: loại đá NHIỀU ô (đá tảng) mà MỌI khung có `cells` đúng (rộng / 16) x (cao / 16) = chân w x d cũng là Ô (mọi ô khuôn chân của đá là T.Rock nên luôn là ô chặn)
+      const cellsOk = (k: (typeof rockKinds)[number]) =>
+        k.frames.every((f) => {
+          const r = packJson.frames[f];
+          return (
+            !!r &&
+            r.w === 16 * k.w &&
+            r.h === 16 * k.d &&
+            Array.isArray(r.cells) &&
+            r.cells.length === k.w * k.d
+          );
+        });
+      const tileableRock = (k: (typeof rockKinds)[number]) =>
+        k.w === 1 && k.d === 1 ? k.frames.every((f) => onGrid(packJson.frames[f])) : cellsOk(k);
+      const tileRockKinds = rockKinds.filter(tileableRock).length;
       const scSprites = Number(
         await ev(
           `window.__scene.visualTrees.filter((t) => String(t.frame.name).startsWith("sc:")).length`,
@@ -480,53 +498,99 @@ async function main() {
           rockTilesLeft === 0,
           `${mapId}: đá đã thay bằng sprite / ô mà còn ${rockTilesLeft} ô đá mặc định (đá vẽ chồng hai lớp)`,
         );
-        // lát 3b: có loại đá 1x1 trên lưới thì PHẢI có ô đá (và không sprite \`sc:\` nào cho chúng); không có thì không ô nào. Mỗi ô nằm đúng trên một ô T.Rock.
-        const [sceneTiles, flippedTiles, strayTiles] = (await ev(DECOR_SCENERY_TILES)) as number[];
-        must(
-          sceneTiles === rockTiles && strayTiles === 0,
-          `${mapId}: ${sceneTiles} ô gid tờ cảnh quan trong lớp decor (${strayTiles} ô KHÔNG nằm trên ô T.Rock) != rockTiles ${rockTiles}`,
-        );
-        // (c) lớp decor chỉ đổi đúng ô đá: số ô lệch dữ liệu visual.json = số đá thay (ô đổi gid + ô gỡ cho đá tảng), tất cả trên ô T.Rock
-        const [decorDiff, decorStray] = (await ev(DECOR_DIFF)) as number[];
-        must(
-          decorStray === 0 && decorDiff === st2.rockCells,
-          `${mapId}: lớp decor lệch dữ liệu ở ${decorDiff} ô (${decorStray} ô KHÔNG phải T.Rock), cần đúng ${st2.rockCells} ô đá`,
-        );
-        // (f) gid mỗi ô đá thuộc tập gid tính từ KHUNG của các loại đá 1x1 trong gói (firstgid + hàng * 22 + cột), không gid lạ
-        const sceneGids = (await ev(DECOR_SCENERY_GIDS)) as number[];
-        const wantGids = new Set<number>();
-        for (const k of rockKinds)
+      }
+      // ---- lát 3b / 3b-2: đọc LỚP DECOR tại các ô đã đổi (A, #2261: gid khớp bảng khung, chỉ đổi đúng ô thay thế)
+      const gidOf = (f: string): number | null => {
+        const r = packJson.frames[f];
+        return onGrid(r) ? 10 + ((r!.y - 1) / 18) * 22 + (r!.x - 1) / 18 : null;
+      };
+      const gidsOf = (kinds: typeof rockKinds): Set<number> => {
+        const set = new Set<number>();
+        for (const k of kinds)
           if (k.w === 1 && k.d === 1)
             for (const f of k.frames) {
-              const r = packJson.frames[f];
-              if (onGrid(r)) wantGids.add(10 + ((r!.y - 1) / 18) * 22 + (r!.x - 1) / 18);
+              const g = gidOf(f);
+              if (g !== null) set.add(g);
             }
+          else if (cellsOk(k))
+            for (const f of k.frames) for (const c of packJson.frames[f]!.cells!) set.add(10 + c);
+        return set;
+      };
+      const thamKinds = packJson.kinds.filter((k) => k.id.includes(".tham."));
+      // thảm vẽ được = chân 1x1 và MỌI khung là khung thật trên lưới (gói chưa có tờ: khung tạm, bộ chuyển đổi bỏ cả loại)
+      const tileThamKinds = thamKinds.filter(
+        (k) => k.w === 1 && k.d === 1 && k.frames.every((f) => onGrid(packJson.frames[f])),
+      );
+      const changes = (await ev(DECOR_CHANGES)) as number[][];
+      const sceneChanges = changes.filter((c) => c[2]! >= SCENERY_GID_BASE);
+      const rockCh = sceneChanges.filter((c) => c[4] === 5); // ô đá 1x1 (ô logic T.Rock)
+      const thamCh = sceneChanges.filter((c) => c[4] !== 5); // thảm
+      const thamTiles = (st2.thamTiles ?? 0) as number;
+      const thamOcc = (st2.thamOccupied ?? 0) as number;
+      // (c) lớp decor chỉ đổi đúng ô thay thế: đá (mọi ô T.Rock: đổi gid hoặc gỡ cho đá tảng) + thảm (ô nguồn TRỐNG); không ô nào khác
+      const stray = changes.filter(
+        (c) => !(c[4] === 5 || (c[3] === 0 && c[2]! >= SCENERY_GID_BASE)),
+      );
+      const wantRockCells = realRockKinds > 0 ? st2.rockCells : 0;
+      must(
+        stray.length === 0 && changes.length === wantRockCells + thamTiles,
+        `${mapId}: lớp decor lệch dữ liệu ở ${changes.length} ô (${stray.length} ô ngoài đá / thảm), cần đúng ${wantRockCells} ô đá + ${thamTiles} thảm`,
+      );
+      // đá: ô gid tờ nằm trên ô T.Rock, thay GID 622, đúng số Ô `rockTileCells`, gid thuộc tập tính từ KHUNG của đá 1x1 (firstgid + hàng * 22 + cột) và từ `cells` của đá nhiều ô (firstgid + cells[i])
+      const rockGids = gidsOf(rockKinds);
+      const rockTileCells = (st2.rockTileCells ?? 0) as number;
+      must(
+        rockCh.length === rockTileCells && rockCh.every((c) => c[3] === 622 && rockGids.has(c[2]!)),
+        `${mapId}: ${rockCh.length} ô đá gid tờ trong lớp decor != rockTileCells ${rockTileCells}, hoặc gid không khớp bảng khung / cells [${[...rockGids].join(",")}]`,
+      );
+      must(
+        tileRockKinds > 0 ? rockTiles > 0 && rockTileCells >= rockTiles : rockTiles === 0,
+        `${mapId}: ${tileRockKinds} loại đá vẽ được bằng ô mà rockTiles = ${rockTiles}: ${JSON.stringify(st2)}`,
+      );
+      // mọi loại đá của gói vẽ được bằng ô (1x1 trên lưới / nhiều ô có `cells`) thì KHÔNG đá nào còn là sprite (đá tảng 2x2 cũng là ô khi mọi ô khuôn chân chặn)
+      if (rockKinds.length > 0 && tileRockKinds === rockKinds.length)
         must(
-          sceneGids.length > 0 ? sceneGids.every((g) => wantGids.has(g)) : tileRockKinds === 0,
-          `${mapId}: gid ô đá [${sceneGids.join(",")}] không khớp gid của khung trong bảng [${[...wantGids].join(",")}]`,
+          rockImages === 0,
+          `${mapId}: mọi loại đá đều vẽ được bằng ô mà còn ${rockImages} đá là sprite: ${JSON.stringify(st2)}`,
         );
-        must(
-          tileRockKinds > 0 ? rockTiles > 0 : rockTiles === 0,
-          `${mapId}: ${tileRockKinds} loại đá 1x1 trên lưới mà rockTiles = ${rockTiles}: ${JSON.stringify(st2)}`,
-        );
-        if (rockTiles >= 40)
+      // thảm: đúng số `thamTiles`, vào ô nguồn TRỐNG (không đè cỏ cao / đá / thân cây), ô logic không chặn (nước / cây / đá), gid thuộc tập tính từ khung của các loại thảm; không thảm nào bỏ vì ngoài lưới
+      const thamGids = gidsOf(thamKinds);
+      must(
+        thamCh.length === thamTiles &&
+          thamCh.every((c) => c[3] === 0 && ![3, 4, 5].includes(c[4]!) && thamGids.has(c[2]!)),
+        `${mapId}: ${thamCh.length} ô thảm trong lớp decor != thamTiles ${thamTiles}, hoặc có thảm đè ô đã có gì / ô chặn / gid lạ (gid khung [${[...thamGids].join(",")}])`,
+      );
+      must(
+        tileThamKinds.length > 0 ? thamTiles > 0 : thamTiles === 0,
+        `${mapId}: ${tileThamKinds.length} loại thảm 1x1 trên lưới mà thamTiles = ${thamTiles}: ${JSON.stringify(st2)}`,
+      );
+      must(
+        (st2.thamUndrawable ?? 0) === 0 && thamOcc <= Math.ceil(0.1 * (thamTiles + thamOcc)),
+        `${mapId}: thảm bỏ vì ngoài lưới ${st2.thamUndrawable} hoặc vì ô nguồn không trống ${thamOcc}/${thamTiles + thamOcc} (> 10 %)`,
+      );
+      for (const [name, list] of [
+        ["đá", rockCh],
+        ["thảm", thamCh],
+      ] as const)
+        if (list.length >= 40) {
+          const flipped = list.filter((c) => c[5] === 1).length;
           must(
-            flippedTiles > 0 && flippedTiles < sceneTiles,
-            `${mapId}: ô đá không lật xen kẽ (${flippedTiles}/${sceneTiles})`,
+            flipped > 0 && flipped < list.length,
+            `${mapId}: ô ${name} không lật xen kẽ (${flipped}/${list.length})`,
           );
-      }
+        }
       ok(
-        `${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây${realKinds > 0 ? `, ${st2.realFrames - st2.rocks} cây vẽ bằng KHUNG THẬT (${realKinds}/${treeKinds.length} loài)` : ""}${st2.rocks > 0 ? `; ${st2.rocks} đá (${rockTiles} là Ô lớp decor, ${rockImages} sprite) thay ${st2.rockCells} ô đá (${realRockKinds}/${rockKinds.length} loại), ô đá mặc định còn ${rockTilesLeft}, ghi ô ${Number(st2.putMs ?? 0).toFixed(1)} ms / áp dụng ${Number(st2.applyMs).toFixed(1)} ms` : ""}`,
+        `${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây${realKinds > 0 ? `, ${st2.realFrames - st2.rocks} cây vẽ bằng KHUNG THẬT (${realKinds}/${treeKinds.length} loài)` : ""}${st2.rocks > 0 ? `; ${st2.rocks} đá (${rockTiles} là Ô lớp decor chiếm ${rockTileCells} ô, ${rockImages} sprite) thay ${st2.rockCells} ô đá (${realRockKinds}/${rockKinds.length} loại), ô đá mặc định còn ${rockTilesLeft}, ghi ô ${Number(st2.putMs ?? 0).toFixed(1)} ms / áp dụng ${Number(st2.applyMs).toFixed(1)} ms` : ""}${thamTiles > 0 ? `; ${thamTiles} thảm là Ô lớp decor (bỏ ${thamOcc} vì ô nguồn không trống)` : ""}`,
       );
     }
 
     // ---------------------------------------------------------------- 6. L1b: gói có `scenery.json`
-    const runPack = async (mode: typeof sceneryMode) => {
+    const runPack = async (mode: typeof sceneryMode, flag = "1") => {
       sceneryMode = mode;
       sceneryHits = 0;
       await T.send("Page.navigate", { url: "about:blank" });
       await T.send("Page.navigate", {
-        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=1`,
+        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=${flag}`,
       });
       await T.waitFor(
         `!!window.__scene && !!window.__scene.state?.players`,
@@ -535,7 +599,7 @@ async function main() {
       );
       await mustBeOnMap("kiem_trach");
       await T.waitFor(
-        `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+        `!!window.__scene.scenery && window.__scene.scenery.state !== "running" && !window.__scene.scenery.thamPending`,
         `cảnh quan rải xong (${mode})`,
         60000,
       );
@@ -601,6 +665,97 @@ async function main() {
     );
     ok("gói không có scenery.json: catalog tạm và KHÔNG tải tệp");
 
+    // 6e. PR1 của L5 (A, 19/12; `docs/THIET_KE_CANH_DA_DANG.md` mục "L5" điều kiện 5): chế độ `?scenery=auto` = đường người chơi sẽ thấy khi bật mặc định: CHỈ gói THẬT (mọi cây có khung thật),
+    // thiếu / hỏng / rỗng / còn cây hình tạm thì BỎ HẲN (state "kept", source "none"), giữ cây mặc định, KHÔNG hình tạm, không lỗi trang; `?scenery=0` và không cờ: \`scenery\` giữ undefined (cổng perf-scenery của C dựa vào đó).
+    const defaultsOf = async () =>
+      Number(
+        await ev(
+          `window.__scene.visualTrees.filter((t) => t.frame.name === "tg-tree" && t.visible).length`,
+        ),
+      );
+    const scSpritesOf = async () =>
+      Number(
+        await ev(
+          `window.__scene.visualTrees.filter((t) => String(t.frame.name).startsWith("sc:")).length`,
+        ),
+      );
+    const treeCellsOf = Number(
+      await ev(`window.__scene.map.tiles.reduce((n, t) => n + (t === 4 ? 1 : 0), 0)`),
+    );
+    // gói chưa đủ khung thật (md mẫu: cây còn hình tạm có `looks`), tệp rỗng, hỏng, không có: bỏ hẳn
+    for (const mode of ["good", "empty", "badjson", "none"] as const) {
+      const r = await runPack(mode, "auto");
+      must(
+        r.s.state === "kept" && r.s.source === "none" && typeof r.s.error === "string",
+        `auto + gói "${mode}": phải bỏ hẳn (kept / none) kèm lý do: ${JSON.stringify(r.s)}`,
+      );
+      must(
+        r.s.objects === 0 && r.s.rocks === undefined && r.s.thamTiles === undefined,
+        `auto + "${mode}": không được rải gì: ${JSON.stringify(r.s)}`,
+      );
+      must(
+        r.tints.every((t) => t === 0xffffff),
+        `auto + gói "${mode}": cây không được nhuộm (hình tạm): ${JSON.stringify(r.tints)}`,
+      );
+      must(
+        (await defaultsOf()) === treeCellsOf && (await scSpritesOf()) === 0,
+        `auto + gói "${mode}": phải giữ ${treeCellsOf} cây mặc định, không sprite khung thật`,
+      );
+      must(r.hashSame, `auto + gói "${mode}": map.tiles đổi`);
+      ok(
+        `?scenery=auto + gói "${mode}": bỏ hẳn (${r.s.error}), giữ ${treeCellsOf} cây mặc định, không hình tạm`,
+      );
+    }
+    // gói đủ khung thật cho MỌI cây (bảng khung giả): auto nhận như `?scenery=1`
+    const autoReal = await runPack("frames", "auto");
+    must(
+      autoReal.s.state === "done" &&
+        autoReal.s.source === "pack" &&
+        autoReal.s.covered === autoReal.s.treeCells,
+      `auto + gói đủ khung thật: phải rải bằng gói: ${JSON.stringify(autoReal.s)}`,
+    );
+    ok(
+      `?scenery=auto + gói đủ khung thật: rải bằng gói (${autoReal.s.objects} cây), như ?scenery=1`,
+    );
+    // tệp thật của kiem_trach: theo CHÍNH tệp (còn cây hình tạm thì bỏ hẳn; khi I nối tờ thì tự thành "done")
+    const realPack = JSON.parse(
+      readFileSync(path.join(clientDist, "packs", "map-kiem_trach", "scenery.json"), "utf8"),
+    ) as { looks?: Record<string, unknown> };
+    const hasTempTrees = Object.keys(realPack.looks ?? {}).length > 0;
+    const autoFile = await runPack("real", "auto");
+    must(
+      hasTempTrees
+        ? autoFile.s.state === "kept" && autoFile.s.source === "none"
+        : autoFile.s.state === "done" && autoFile.s.source === "pack",
+      `auto + tệp THẬT của kiem_trach (cây hình tạm: ${hasTempTrees}): ${JSON.stringify(autoFile.s)}`,
+    );
+    ok(
+      `?scenery=auto + tệp thật của kiem_trach (${hasTempTrees ? "còn cây hình tạm" : "đủ khung thật"}): ${autoFile.s.state} / ${autoFile.s.source}`,
+    );
+    // cờ tắt: `?scenery=0` và KHÔNG cờ: `scenery` giữ undefined, không sprite cảnh quan, đúng cây mặc định
+    for (const flag of ["0", ""]) {
+      sceneryMode = "good";
+      await T.send("Page.navigate", { url: "about:blank" });
+      await T.send("Page.navigate", {
+        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1${flag === "" ? "" : `&scenery=${flag}`}`,
+      });
+      await T.waitFor(
+        `!!window.__scene && !!window.__scene.state?.players && window.__scene.visualTrees.length > 0`,
+        "cảnh dựng xong",
+        60000,
+      );
+      await sleep(2500);
+      must(
+        (await ev(`window.__scene.scenery === undefined`)) === true &&
+          (await scSpritesOf()) === 0 &&
+          (await defaultsOf()) === treeCellsOf,
+        `cờ tắt (${flag === "" ? "không cờ" : `scenery=${flag}`}): window.__scene.scenery phải undefined và giữ cây mặc định`,
+      );
+      ok(
+        `cờ tắt (${flag === "" ? "không có cờ" : `?scenery=${flag}`}): scenery = undefined, ${treeCellsOf} cây mặc định`,
+      );
+    }
+
     // ---------------------------------------------------------------- 7. L4 (#2141): gói có KHUNG THẬT của tờ cảnh quan
     // 7a. khung nằm trong ảnh: mọi cây vẽ bằng ĐÚNG khung của biến thể (toạ độ cắt, cỡ, điểm neo theo `ax` / `ay`), không nhuộm, không phóng thêm; vẫn phủ đúng ô cây, va chạm không đổi
     const rf = await runPack("frames");
@@ -627,6 +782,10 @@ async function main() {
     must(
       rf.s.source === "pack" && rf.s.state === "done" && rf.s.covered === rf.s.treeCells,
       `khung thật: phải rải bằng gói và thay cây (${JSON.stringify(rf.s)})`,
+    );
+    must(
+      (rf.s.thamTiles ?? 0) === 0,
+      `khung giả chỉ cho cây và đá (thảm còn khung tạm): không thảm nào được vẽ bằng ô (thamTiles ${rf.s.thamTiles})`,
     );
     must(
       (rf.s.rockTiles ?? 0) === 0,

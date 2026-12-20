@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
@@ -7,6 +8,8 @@ import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import {
   check4gBudget,
+  createStaticDistServer,
+  HEALTH_JSON_BODY,
   median,
   NETWORK_PROFILES,
   readBudgetLimits,
@@ -207,6 +210,91 @@ describe("M7.15: measure-4g (Đo thời gian vào thế giới qua 4G giả lậ
       } finally {
         server.close();
       }
+    });
+  });
+
+  describe("Máy chủ tĩnh createStaticDistServer & GET /health", () => {
+    it("GET /health (kể cả có query) trả JSON gọn khớp server thật, KHÔNG rơi về index.html", async () => {
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-m4g-test-"));
+      const bigHtml = `<!doctype html><html><body>${"x".repeat(4000)}</body></html>`;
+      fs.writeFileSync(path.join(tmpDir, "index.html"), bigHtml, "utf8");
+      fs.writeFileSync(path.join(tmpDir, "sw.js"), "// sw", "utf8");
+
+      const server = createStaticDistServer(tmpDir, { compress: true });
+      await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+      const port = (server.address() as AddressInfo).port;
+
+      try {
+        for (const u of ["/health", "/health?t=123"]) {
+          const res = await fetch(`http://127.0.0.1:${port}${u}`, {
+            headers: { "Accept-Encoding": "gzip" },
+          });
+          expect(res.status).toBe(200);
+          expect(res.headers.get("content-type")).toContain("application/json");
+          const text = await res.text();
+          expect(text).toBe(HEALTH_JSON_BODY);
+          expect(text.length).toBeLessThan(256);
+          expect(JSON.parse(text)).toEqual({ ok: true, authMode: "legacy" });
+        }
+
+        // Đường SPA không tồn tại vẫn rơi về index.html và nén gzip
+        const spaRes = await fetch(`http://127.0.0.1:${port}/duong-khong-ton-tai`, {
+          headers: { "Accept-Encoding": "gzip" },
+        });
+        expect(spaRes.status).toBe(200);
+        expect(spaRes.headers.get("content-type")).toContain("text/html");
+        expect(spaRes.headers.get("content-encoding")).toBe("gzip");
+        expect(await spaRes.text()).toBe(bigHtml);
+
+        // /sw.js gắn Service-Worker-Allowed: /
+        const swRes = await fetch(`http://127.0.0.1:${port}/sw.js`);
+        expect(swRes.status).toBe(200);
+        expect(swRes.headers.get("service-worker-allowed")).toBe("/");
+      } finally {
+        server.close();
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+      }
+    });
+
+    it("chặn vượt ra ngoài distDir và tắt nén khi compress: false", async () => {
+      const parentDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-m4g-trav-"));
+      const distDir = path.join(parentDir, "dist");
+      fs.mkdirSync(distDir);
+      fs.writeFileSync(path.join(parentDir, "secret.txt"), "BI_MAT", "utf8");
+      fs.writeFileSync(path.join(distDir, "index.html"), "<html>ok</html>", "utf8");
+
+      const server = createStaticDistServer(distDir, { compress: false });
+      await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+      const port = (server.address() as AddressInfo).port;
+
+      try {
+        const res = await fetch(`http://127.0.0.1:${port}/..%2fsecret.txt`, {
+          headers: { "Accept-Encoding": "gzip" },
+        });
+        expect(res.headers.get("content-encoding")).toBeNull();
+        expect(await res.text()).toBe("<html>ok</html>");
+
+        // Kiểm tra đường dẫn thô với `..` bằng http.get (fetch tự chuẩn hoá URL)
+        const rawBody = await new Promise<string>((resolve, reject) => {
+          http
+            .get({ hostname: "127.0.0.1", port, path: "/../secret.txt" }, (r) => {
+              let buf = "";
+              r.on("data", (c) => (buf += c));
+              r.on("end", () => resolve(buf));
+            })
+            .on("error", reject);
+        });
+        expect(rawBody).toBe("<html>ok</html>");
+      } finally {
+        server.close();
+        fs.rmSync(parentDir, { recursive: true, force: true });
+      }
+    });
+
+    it("measure-login-4g.mjs dùng chung createStaticDistServer (không tự rơi SPA-fallback cho /health)", () => {
+      const loginScript = fs.readFileSync(path.join(__dirname, "measure-login-4g.mjs"), "utf-8");
+      expect(loginScript).toContain("createStaticDistServer");
+      expect(loginScript).not.toContain("http.createServer");
     });
   });
 

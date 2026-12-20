@@ -1,23 +1,31 @@
 name: Đo cặp cảnh quan (perf-scenery)
 
-# Issue #2156 (Mục 84 L0): chỉ kích hoạt THỦ CÔNG (`workflow_dispatch`) để đo >= 5 lượt CI `no_retry`
-# trên runner SwiftShader, kiểm tra độ ổn định trước khi quyết định nối vào `schedule` / nightly
-# (quy tắc 6 mục 10.3 `docs/VAN_HANH.md`).
+# Issue #2156 (Mục 84 L0): chạy hằng đêm (`schedule` lúc 19:00 UTC = 02:00 AM giờ VN, tách khỏi
+# `e2e.yml` 20:00 UTC và `bench.yml` 21:00 UTC) và cho phép kích hoạt thủ công (`workflow_dispatch`).
+#
+# Đã đạt đủ điều kiện nối `schedule:` theo quy tắc 6 mục 10.3 `docs/VAN_HANH.md` (18-19/12/2026):
+# - Chuỗi 5/5 lượt `no_retry` xanh liên tiếp (195/195 cặp, 1170/1170 `ready: true`, `dDraw = 0`):
+#   50317092809, 50321366770 (phát lại offline với `--js-report-only`), 50330132820, 50334886090,
+#   50342183277 (3 lượt CI thật với cổng mới).
+# - Lượt đo đá riêng trên `main` sau #2253 + #2261 (50338810819 @ 49eafbe8) và lượt bổ sung
+#   tờ Hàn Vân #2254 (50344359807 @ f7ed0074) đều xanh 3/3 bậc, 78/78 cặp `dDraw = 0`.
 #
 # Quyết định cổng CI SwiftShader (A chốt 18/12 sau các lượt đo thật #50307556720, #50311721716, #50321366770):
 # - Trên runner CI 4 vCPU chạy SwiftShader, bản thân Chrome phần mềm kéo `loadAvg1` lên 3,7-5,9
 #   (bão hòa CPU 95-100%), khiến JS p95 nhiễu đối xứng đảo ngẫu nhiên cặp đỏ kể cả khi một cặp
 #   rơi ngay dưới ngưỡng 4 (lượt #50321366770: `trieu_khu` `loadAvg1 = 3,95` dJs +0,8 ms trong khi
 #   `u_hon_dien` `loadAvg1 = 3,78` ngay cạnh dJs -0,8 ms). Ngược lại, `draw call` (dDraw = 0 mọi
-#   cặp) và `heap` (-0,8..+1,3 MB) ổn định tuyệt đối 156/156 cặp qua cả 4 lượt CI.
+#   cặp) và `heap` (-1,0..+1,4 MB) ổn định tuyệt đối 273/273 cặp qua toàn bộ 7 lượt CI cổng mới.
 # - Vì vậy CỔNG CỨNG CI = draw call + heap (+ ready / tierActual), `strict_js` mặc định `false`
 #   và truyền `--js-report-only` / `PERF_JS_REPORT_ONLY=1` để JS p95 LUÔN chỉ báo + cảnh báo
 #   không phụ thuộc ngưỡng `load > 4`. Giữ tuỳ chọn `strict_js: true` để thử lại trên runner rảnh.
-# - Ngân sách thời gian: `timeout-minutes: 40` (nâng từ 30 sau khi job `high` chạm `26m57s` và
-#   `27m48s` — 2/4 lượt > 25 phút trên VM chậm).
-# - KHÔNG thêm `schedule:` cho tới khi có >= 5 lượt CI `strict_js=false` `no_retry` liên tiếp xanh
-#   và A chốt.
+# - Ngân sách thời gian: `timeout-minutes: 50` (nâng 30 -> 40 -> 50 sau khi #2264 thêm thảm 16x16
+#   vào `DRAWABLE_GROUPS` đẩy job `high` lên `30m11s` ở SwiftShader 4,3 FPS, kết hợp nới hạn chờ
+#   `pairReady` 30 s -> 60 s để lượt `han_van` không bị cắt non khi còn huỷ cây cũ).
 on:
+  schedule:
+    # 19:00 UTC = 02:00 AM giờ Việt Nam (chạy trước e2e.yml lúc 03:00 AM và bench.yml lúc 04:00 AM)
+    - cron: "0 19 * * *"
   workflow_dispatch:
     inputs:
       repeat:
@@ -60,11 +68,11 @@ jobs:
     # CHỈ chạy 3 bậc low / mid / high: bậc ultra (Rất cao) đòi hỏi máy tính có GPU rời + >= 8 lõi
     # (`isUltraCapable` ở `client/src/gfx/quality.ts`), trên runner CI không có GPU sẽ âm thầm hạ bậc
     # và bị `tierMismatchNote` đánh hỏng. Chia ma trận theo bậc (3 job song song) để mỗi job đo đủ
-    # 12 bản đồ + ca camera rừng dày (`kiem_trach-rung-day`) x 3 lượt = 78 lần Chrome trong ~14-28 phút
-    # (đặt `timeout-minutes: 40` để `high` trên VM chậm — từng 26m57s & 27m48s — không chạm trần), KHÔNG thử lại (`no_retry`).
+    # 12 bản đồ + ca camera rừng dày (`kiem_trach-rung-day`) x 3 lượt = 78 lần Chrome trong ~14-35 phút
+    # (đặt `timeout-minutes: 50` cho job `high` — đã 30m11s ở lượt 50448175338 sau thảm #2264 và hạn chờ `pairReady` 60 s), KHÔNG thử lại (`no_retry`).
     name: Cảnh quan perf (${{ matrix.tier }})
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:

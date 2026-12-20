@@ -709,6 +709,45 @@ export const ITEMS: ItemDef[] = [
     desc: "Mũi kim vàng nhỏ rụng từ đuôi Thiên Độc Hạt, nằm lẫn trong cát như sợi tóc; thợ rèn dùng nó khâu bùa, đâm một mũi là tê cả tay.",
     color: 0xe0b84a,
   },
+  // Nguyên liệu riêng của Hồ tộc ở Hồ Lâm Hải (#2103 lát Hồ-A3, `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 5.1): bốn món rơi từ tám loài Hồ;
+  // nguồn VKTT `toc.ho.roi` (`NGUON_NOI_DUNG.md` mục 3, tên viết lại theo Từ điển). Dùng làm nguyên liệu phù ở Bàn phù (`recipes.ts` PHU_RECIPES), nên không phải "nguyên liệu chết".
+  // Tên chính thức đổi so placeholder `*_tg`: ho_bi_tg -> da_ho_lam_hai, ho_vi_tg -> mat_ho, mi_ho_chau_tg -> chau_mi_ho; van_tuong_ho_dien_tg -> van_tuong_ho_dien (giữ tên).
+  {
+    id: "da_ho_lam_hai",
+    name: "Da Hồ Lâm Hải",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Làn da mỏng của Ngân Hồ và Nhị Vĩ, lột nguyên cả tấm còn ấm, lông bạc lẫn lông hồng chưa kịp rụng; phơi khô rồi mềm như lụa, thợ phù cuốn nó quanh lõi bùa cho ẩn khí.",
+    color: 0xc2cdd8,
+  },
+  {
+    id: "mat_ho",
+    name: "Mật Hồ",
+    type: "material",
+    stack: 99,
+    rarity: 2,
+    desc: "Bóng mật của Hồng Diệp và Huyễn Hồ, xanh vàng sẫm, đắng lạt nhưng lại khử được mị khí; nếm một chút đầu môi tê râm rẩm cả buổi.",
+    color: 0x8a9a3e,
+  },
+  {
+    id: "chau_mi_ho",
+    name: "Châu Mị Hồ",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Hạt châu trong mắt Cửu Vĩ Thiên Hồ, hồng tía ánh lên rồi tối xuống như hơi thở; cầm gần thái dương thấy mơ mơ màng màng, phải quấn vải dày mới dám đựng.",
+    color: 0xcf86b4,
+  },
+  {
+    id: "van_tuong_ho_dien",
+    name: "Vân Tương Hồ Điệp",
+    type: "material",
+    stack: 99,
+    rarity: 4,
+    desc: "Lõi cốt của Vạn Tướng Hồ Vương, trắng như mây đọng, trong đó bóng hình xoay không ngừng — một con cáo lại hóa thành con cáo khác. Vật chứng cho lời thề phá trận, chỉ để nộp; KHÔNG bán được.",
+    color: 0xe4e0d0,
+  },
   // Nguyên liệu Đại Thừa của Kiếm Trạch (#1703 lát 9-B1, `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 5.1): năm món từ kiếm gãy, khôi lỗi và âm binh của chiến trường Đoạn Thiên; nguồn: Tàn Kiếm Ý, Cổ Khôi Tàn Giáp, Cổ Khôi Hạch,
   // Hỗn Nguyên Kim Tủy, Âm Binh Lệnh (`NGUON_NOI_DUNG.md` mục 3, tên nguyên văn). Dùng để rèn bộ VIII ở thợ rèn Đoạn Lão Thiết (`recipes.ts`), nên không phải "nguyên liệu chết". Độ hiếm 3, riêng Hỗn Nguyên Kim Tủy 4.
   {
@@ -1690,42 +1729,118 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     // Vô sắc Kim Đan (`reqRealm` 3), Huyền phẩm (CT17 lát 3, G; nguồn rơi chuyển từ Xích Mãng sang Độc Thiềm vì Xích Mãng là trùm TRÚC CƠ, `book-drop-realm.test.ts`): rơi hiếm
     { itemId: bookIdOf("huyet_trao_pha_mach"), chance: 0.006, min: 1, max: 1 },
   ],
-  // Hồ tộc ở Hồ Lâm Hải (#2038 lát Hồ-A): CHƯA sinh ngoài hoang. Nguyên liệu riêng của tộc (Da Cáo, Mật Cáo, Châu Mị Hồ...) thêm ở lát sau cùng icon; tạm chỉ đan hồi phục sẵn có.
+  // Hồ tộc ở Hồ Lâm Hải (#2038 lát Hồ-A + #2103 lát Hồ-A3): đan hồi phục + nguyên liệu riêng của tộc (da_ho_lam_hai / mat_ho / chau_mi_ho). Nguyên liệu giữ Linh thạch / giờ trong 2x bãi cùng bậc (yeu-toc-kinh-te.test.ts).
   ngan_ho: [
+    { itemId: "da_ho_lam_hai", chance: 0.4, min: 1, max: 2 }, // nguyên liệu Hồ tộc (#2103 lát Hồ-A3)
     { itemId: "hoi_huyet_dan", chance: 0.15, min: 1, max: 1 },
     { itemId: "hoi_linh_dan", chance: 0.1, min: 1, max: 1 },
   ],
   nhi_vi_linh_ho: [
+    { itemId: "da_ho_lam_hai", chance: 0.4, min: 1, max: 2 }, // nguyên liệu Hồ tộc (#2103 lát Hồ-A3)
     { itemId: "hoi_huyet_dan", chance: 0.18, min: 1, max: 1 },
     { itemId: "hoi_linh_dan", chance: 0.12, min: 1, max: 1 },
   ],
   hong_diep_ho: [
+    { itemId: "mat_ho", chance: 0.3, min: 1, max: 2 }, // nguyên liệu Hồ tộc (#2103 lát Hồ-A3)
     { itemId: "hoi_huyet_dan", chance: 0.2, min: 1, max: 2 },
     { itemId: "hoi_linh_dan", chance: 0.15, min: 1, max: 2 },
     { itemId: "dai_hoi_huyet_dan", chance: 0.02, min: 1, max: 1 },
   ],
   huyen_ho: [
+    { itemId: "mat_ho", chance: 0.3, min: 1, max: 2 }, // nguyên liệu Hồ tộc (#2103 lát Hồ-A3)
     { itemId: "dai_hoi_huyet_dan", chance: 0.05, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.04, min: 1, max: 1 },
   ],
   ngu_vi_yeu_ho: [
+    { itemId: "chau_mi_ho", chance: 0.2, min: 1, max: 2 }, // nguyên liệu Hồ tộc (#2103 lát Hồ-A3)
     { itemId: "dai_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],
   cuu_vi_thien_ho: [
+    { itemId: "chau_mi_ho", chance: 0.2, min: 1, max: 2 }, // nguyên liệu Hồ tộc (#2103 lát Hồ-A3)
     { itemId: "dai_hoi_huyet_dan", chance: 0.12, min: 1, max: 2 },
     { itemId: "dai_hoi_linh_dan", chance: 0.1, min: 1, max: 2 },
   ],
-  // Hai trùm Hồ tộc (lát Hồ-A2): tạm đan Kim Đan chắc chắn; nguyên liệu riêng (Vân Tương Hồ Điệp...) + icon là lát Hồ-A3
+  // Xà tộc ở Ma Xà Hoang (#2104 lát Xà-A): CHƯA sinh ngoài hoang. Nguyên liệu riêng của tộc (Thuế Hương Hỏa, Đâm Xà, Châu Linh Xà...) thêm ở lát sau cùng icon; tạm chỉ rơi đan hồi phục sẵn có (Kim Đan).
+  thanh_lan_mang: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.04, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.03, min: 1, max: 1 },
+  ],
+  xa_tram: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.05, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.04, min: 1, max: 1 },
+  ],
+  thanh_lan_xa: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.04, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.03, min: 1, max: 1 },
+  ],
+  bich_lan_xa: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+  ],
+  xa_ma_mang: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  kim_lan_mang: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.12, min: 1, max: 2 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.1, min: 1, max: 2 },
+  ],
+  // Hai trùm Hồ tộc (lát Hồ-A2 + #2103 lát Hồ-A3): đan Kim Đan + nguyên liệu riêng. Vân Tương Hồ Điệp rơi CHẮC từ Vạn Tướng Hồ Vương (vật chứng nhiệm vụ, KHÔNG giá); Ngọc Diện Hồ Cơ là trùm nhỏ, không rơi nguyên liệu trùm.
   ngoc_dien_ho_co: [
     { itemId: "dai_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "dai_hoi_linh_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "tu_khi_dan", chance: 0.3, min: 1, max: 1 },
   ],
   van_tuong_ho_vuong: [
+    { itemId: "van_tuong_ho_dien", chance: 1, min: 2, max: 3 }, // vật chứng nhiệm vụ (#2103 lát Hồ-A3), giá 0 (KHÔNG bán được) — ITEM_VALUE vẫn khai khoá theo luật mọi vật phẩm rơi đều có khoá
     { itemId: "dai_hoi_huyet_dan", chance: 1, min: 2, max: 3 },
     { itemId: "dai_hoi_linh_dan", chance: 1, min: 1, max: 2 },
     { itemId: "tu_khi_dan", chance: 0.5, min: 1, max: 1 },
+  ],
+  // Hai trùm Xà tộc (lát Xà-A2, #2104): CHƯA SINH — tạm mượn mẫu Hồ-A2 (đan Kim Đan chắc chắn); nguyên liệu riêng Xà (vảy / nọc ...) là lát Xà-B, đo lại bằng `can-bang`
+  huyen_lan_xa_quan: [
+    { itemId: "dai_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.6, min: 1, max: 1 },
+    { itemId: "tu_khi_dan", chance: 0.3, min: 1, max: 1 },
+  ],
+  bach_mieu_xa_vuong: [
+    { itemId: "dai_hoi_huyet_dan", chance: 1, min: 2, max: 3 },
+    { itemId: "dai_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "tu_khi_dan", chance: 0.5, min: 1, max: 1 },
+  ],
+  // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1): CHƯA SINH, bậc Nguyên Anh (4), quái thường — tạm mượn đan hồi phục sẵn có (chance < 1, tăng theo bậc);
+  // nguyên liệu riêng (lông / trảo Hùng) + sách chiêu là lát A3/B, đo lại bằng `can-bang`; KHÔNG rơi sách nên book-drop-realm KHÔNG đổi
+  hung_au: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+  ],
+  hung_non: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  hung_u_lanh: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.14, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "tu_khi_dan", chance: 0.04, min: 1, max: 1 },
+  ],
+  thiet_bi_hung: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
+  ],
+  ban_son_hung: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.13, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+  ],
+  kim_boi_hung: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.15, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
+    { itemId: "tu_khi_dan", chance: 0.05, min: 1, max: 1 },
+  ],
+  thai_nhac_hung: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.16, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.1, min: 1, max: 1 },
+    { itemId: "tu_khi_dan", chance: 0.06, min: 1, max: 1 },
   ],
   // Trùm Kim Đan: bãi của đội 3-4 người; Giao Lân là nguyên liệu bộ III
   hac_giao: [
@@ -1823,12 +1938,16 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "nanh_nguyet", chance: 0.45, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    // Thanh Minh Phong Kinh (phong, quạt ba luồng; chiêu tồn kho ĐỢT 6 #2039): rơi hiếm từ sói Hắc Phong (gió) bậc Hóa Thần
+    { itemId: bookIdOf("thanh_minh_phong_kinh"), chance: 0.008, min: 1, max: 1 },
   ],
   huyet_nguyet_lang: [
     { itemId: "nanh_nguyet", chance: 0.5, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
     { itemId: bookIdOf("xich_luyen_doan_hon"), chance: 0.006, min: 1, max: 1 },
+    // Cửu U Hàn Ma Kinh (bang, vực băng hàn ma; chiêu tồn kho ĐỢT 6 #2039): rơi hiếm từ sói Huyết Nguyệt (trán vệt trăng lạnh) bậc Hóa Thần
+    { itemId: bookIdOf("cuu_u_han_ma_kinh"), chance: 0.008, min: 1, max: 1 },
   ],
   xich_diem_lang: [
     { itemId: "bi_lang_hoang", chance: 0.45, min: 1, max: 2 },
@@ -1924,6 +2043,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "xac_tram_ho", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    // Cửu Thiên Cương Phong (phong, quạt + haste đồng đội; chiêu tồn kho ĐỢT 6 #2039): rơi hiếm từ Nịch Hồn bậc Luyện Hư
+    { itemId: bookIdOf("cuu_thien_cuong_phong"), chance: 0.008, min: 1, max: 1 },
   ],
   hai_u_linh: [
     { itemId: "manh_bia_vuc_sau", chance: 0.45, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 7.2): 20 con ~ 9 mảnh (đủ 6 mảnh với xác suất ~94,5 %; 40 % chỉ 87,4 %)

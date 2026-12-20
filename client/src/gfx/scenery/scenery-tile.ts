@@ -24,8 +24,8 @@ export interface TileGrid {
   imageH: number;
 }
 
-/** Một ô đá cần ghi vào lớp `decor`: ô logic (x, y) (= ô nhìn, lưới 1:1), gid, lật ngang. */
-export interface RockTile {
+/** Một ô cần ghi vào lớp `decor` (đá 1x1, thảm): ô logic (x, y) (= ô nhìn, lưới 1:1), gid, lật ngang. */
+export interface GridTile {
   x: number;
   y: number;
   gid: number;
@@ -33,8 +33,10 @@ export interface RockTile {
 }
 
 export interface RockPlan {
-  /** Đá 1x1 trên lưới: ghi gid vào lớp `decor` (thay GID 622). */
-  tiles: RockTile[];
+  /** Ô của đá vẽ bằng ô: đá 1x1 (1 ô) và đá nhiều ô qua `cells` (mỗi ô khuôn một phần tử); ghi gid vào lớp `decor` (thay GID 622). */
+  tiles: GridTile[];
+  /** Số VẬT đá vẽ bằng ô (không phải số ô: đá tảng 2x2 là một vật bốn ô). */
+  tiledRocks: number;
   /** Phần còn lại: vẽ bằng `Image` như lát 3a. */
   images: PlacedScenery[];
 }
@@ -61,26 +63,124 @@ export function gridGidOfFrame(rect: SceneryFrame, g: TileGrid): number | null {
   return g.firstgid + row * g.columns + col;
 }
 
+/** gid của ô lưới thứ `c` (`hàng * cột + cột` của ảnh đã nối), hoặc `null` (không nguyên / âm / ô không trọn trong ảnh / hàng của tileset gốc / quá số hàng Phaser tính từ cỡ ảnh). */
+function gidOfGridIndex(c: unknown, g: TileGrid): number | null {
+  if (typeof c !== "number" || !Number.isInteger(c) || c < 0) return null;
+  const col = c % g.columns;
+  const row = Math.floor(c / g.columns);
+  const step = CELL + g.spacing;
+  if (g.margin + step * col + CELL > g.imageW || g.margin + step * row + CELL > g.imageH)
+    return null;
+  const rows = Math.floor((g.imageH - 2 * g.margin + g.spacing) / step);
+  if (row < g.baseRows || row >= rows) return null;
+  return g.firstgid + c;
+}
+
 /**
- * Chia các cảnh chặn `rocks` (đã rải, đã kiểm phủ đúng số ô `T.Rock`) thành ô (đá 1x1 có khung trên lưới) và `Image` (còn lại). Thứ tự giữ nguyên trong mỗi nhóm.
- * Hợp của hai nhóm LUÔN là đúng `rocks` (không mất, không nhân đôi): phủ ô không đổi.
+ * Ô của một vật CHẶN nhiều ô (đá tảng 2x2) vẽ bằng ô, hoặc `null` (giữ `Image`). Điều kiện (quy tắc "Ô hay Image", A 18/12): khung có `cells` đúng (rộng / 16) x (cao / 16), khung phủ ĐÚNG khuôn chân
+ * (rộng / 16 = `kind.w`, cao / 16 = `kind.d`: không ô nào ngoài khuôn chân), neo mặc định giữa đáy, và MỌI ô khuôn chân là ô chặn (`isBlocked`): lớp `decor` nằm DƯỚI thực thể nên vật cao mà ô
+ * che không chặn phải xếp theo `y`. Lật ngang đảo thứ tự cột trong khuôn VÀ lật từng ô (Phaser lật nội dung trong ô).
+ */
+function multiCellTiles(
+  p: PlacedScenery,
+  rect: SceneryFrame,
+  g: TileGrid,
+  isBlocked: ((x: number, y: number) => boolean) | undefined,
+): GridTile[] | null {
+  const cells = rect.cells;
+  if (!isBlocked || !Array.isArray(cells)) return null;
+  if (rect.w % CELL !== 0 || rect.h % CELL !== 0) return null;
+  const nx = rect.w / CELL;
+  const ny = rect.h / CELL;
+  if (nx !== p.kind.w || ny !== p.kind.d || cells.length !== nx * ny) return null;
+  if ((rect.ax ?? rect.w / 2) !== rect.w / 2 || (rect.ay ?? rect.h) !== rect.h) return null;
+  const out: GridTile[] = [];
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      if (!isBlocked(p.x + i, p.y + j)) return null;
+      const gid = gidOfGridIndex(cells[j * nx + i], g);
+      if (gid === null) return null;
+      out.push({ x: p.x + (p.flip ? nx - 1 - i : i), y: p.y + j, gid, flip: p.flip });
+    }
+  return out;
+}
+
+/**
+ * Chia các cảnh chặn `rocks` (đã rải, đã kiểm phủ đúng số ô `T.Rock`) thành ô (đá 1x1 có khung trên lưới; đá nhiều ô có `cells`, xem `multiCellTiles`) và `Image` (còn lại). Thứ tự giữ nguyên trong mỗi
+ * nhóm. Hợp của hai nhóm LUÔN là đúng `rocks` (không mất, không nhân đôi): phủ ô không đổi. `isBlocked(x, y)`: ô logic chặn; không truyền thì đá nhiều ô luôn là `Image`.
  */
 export function planRocks(
   rocks: readonly PlacedScenery[],
   frames: ReadonlyMap<string, SceneryFrame>,
   grid: TileGrid | null,
+  isBlocked?: (x: number, y: number) => boolean,
 ): RockPlan {
-  const tiles: RockTile[] = [];
+  const tiles: GridTile[] = [];
   const images: PlacedScenery[] = [];
+  let tiledRocks = 0;
   for (const p of rocks) {
+    let mine: GridTile[] | null = null;
+    if (grid) {
+      const name = p.kind.frames[p.variant] ?? p.kind.frames[0];
+      const rect = name === undefined ? undefined : frames.get(name);
+      if (rect) {
+        if (p.kind.w === 1 && p.kind.d === 1) {
+          const gid = gridGidOfFrame(rect, grid);
+          if (gid !== null) mine = [{ x: p.x, y: p.y, gid, flip: p.flip }];
+        } else mine = multiCellTiles(p, rect, grid, isBlocked);
+      }
+    }
+    if (mine === null) images.push(p);
+    else {
+      tiledRocks++;
+      for (const t of mine) tiles.push(t);
+    }
+  }
+  return { tiles, tiledRocks, images };
+}
+
+export interface FloorPlan {
+  /** Thảm vẽ bằng ô, theo thứ tự đầu vào. */
+  tiles: GridTile[];
+  /** Thảm bị bỏ vì ô nguồn của lớp `decor` ĐÃ có gì (cỏ cao GID 623, đá, thân cây) hoặc đã có thảm khác ở đúng ô đó: không đè. */
+  occupied: number;
+  /** Thảm bị bỏ vì khung không nằm trên lưới tileset / chân không phải 1x1 / thiếu khung / không có lưới: không vẽ được bằng ô, và không có đường `Image` cho thảm (giữ nền trống). */
+  undrawable: number;
+}
+
+/**
+ * Chọn các thảm (`items`: vật KHÔNG chặn nhóm `tham`) vẽ được bằng ô (lát 3b-2). Thảm là vật sát đất, một ô, nên không vi phạm quy tắc "Ô hay Image" (không cao hơn mặt đất).
+ * `isEmpty(x, y)` = ô nguồn của lớp `decor` (dữ liệu `visual.json`, không phải lớp đang vẽ) còn TRỐNG (GID 0): thảm KHÔNG đè cỏ cao / đá / cây (`docs/THIET_KE_CANH_DA_DANG.md` mục 2.1),
+ * và không hai thảm chung một ô. Hợp `tiles + occupied + undrawable` luôn bằng đúng `items.length` (không mất, không nhân đôi).
+ */
+export function planFloorTiles(
+  items: readonly PlacedScenery[],
+  frames: ReadonlyMap<string, SceneryFrame>,
+  grid: TileGrid | null,
+  isEmpty: (x: number, y: number) => boolean,
+): FloorPlan {
+  const tiles: GridTile[] = [];
+  let occupied = 0;
+  let undrawable = 0;
+  const taken = new Set<number>();
+  for (const p of items) {
     let gid: number | null = null;
     if (grid && p.kind.w === 1 && p.kind.d === 1) {
       const name = p.kind.frames[p.variant] ?? p.kind.frames[0];
       const rect = name === undefined ? undefined : frames.get(name);
       if (rect) gid = gridGidOfFrame(rect, grid);
     }
-    if (gid === null) images.push(p);
-    else tiles.push({ x: p.x, y: p.y, gid, flip: p.flip });
+    if (gid === null) {
+      undrawable++;
+      continue;
+    }
+    const key = p.y * 65536 + p.x; // bản đồ <= 4096 ô mỗi cạnh
+    if (taken.has(key) || !isEmpty(p.x, p.y)) {
+      occupied++;
+      continue;
+    }
+    taken.add(key);
+    tiles.push({ x: p.x, y: p.y, gid, flip: p.flip });
   }
-  return { tiles, images };
+  return { tiles, occupied, undrawable };
 }

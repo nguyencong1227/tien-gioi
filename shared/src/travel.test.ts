@@ -70,6 +70,8 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "duoc_su",
       "tho_ren",
       "cao_thi",
+      "an_gia_van_mong", // Kỳ ngộ #2037 lát 1: ẩn giả Đỗ Tang (vách đá Vân Mộng)
+      "an_gia_ho_dan", // Kỳ ngộ #2037 lát 1: ẩn giả Dạ Giang (bến hồ Lạc Hà)
       "thu_mon",
       "vo_nhai", // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC mở tháp Vô Nhai Uyên ở Lạc Hà Trấn
       "lao_dan", // Lò đan (nghề nhỏ lát 1, #763): NPC trạm alchemy ở Lạc Hà Trấn
@@ -87,8 +89,9 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "tho_ren_han",
       "uy_tri_han", // mục 83 #2036: sứ giả Huyền Vũ Môn (điểm đến tông môn nguồn) + 2 việc phụ
     ]);
-    // Lang Hoang: thợ rèn Tuyết Đao (bộ V Hóa Thần, D1 #1466 lát A2) + ba NPC giao việc phụ (#1465 giai đoạn 2 lát 1) + hai cao nhân chuỗi chính (lát 2); Uy Vân Kinh chưa có NPC
+    // Lang Hoang: ẩn giả Sương Canh (kỳ ngộ #2037 lát 2) + thợ rèn Tuyết Đao (bộ V Hóa Thần, D1 #1466 lát A2) + ba NPC giao việc phụ (#1465 giai đoạn 2 lát 1) + hai cao nhân chuỗi chính (lát 2); Uy Vân Kinh chưa có NPC
     expect(npcsOfMap(LANG_HOANG_ID).map((n) => n.id)).toEqual([
+      "an_gia_suong_canh", // Kỳ ngộ #2037 lát 2: ẩn giả Sương Canh (đài canh gò băng)
       "tho_ren_tuyet_dao",
       "quan_uy_tuyet_dao",
       "lai_buon_tuyet_dao",
@@ -105,8 +108,9 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "phong_chu",
       "tho_ren_uy_van",
     ]);
-    // Triều Khư (#1663 lát 7-B1 / 7-C): thợ rèn Hải Lão Thiết (bộ VI) + năm NPC chương 7; U Hồn Điện (lát 8-B1): thợ rèn Sa Lão Thiết ở Vọng Quan (bộ VII)
+    // Triều Khư (#1663 lát 7-B1 / 7-C): ẩn giả Tro Viễn (kỳ ngộ #2037 lát 2) + thợ rèn Hải Lão Thiết (bộ VI) + năm NPC chương 7; U Hồn Điện (lát 8-B1): thợ rèn Sa Lão Thiết ở Vọng Quan (bộ VII)
     expect(npcsOfMap(TRIEU_KHU_ID).map((n) => n.id)).toEqual([
+      "an_gia_binh_tro", // Kỳ ngộ #2037 lát 2: ẩn giả Tro Viễn (bến Vong Xuyên)
       "tho_ren_ben_vong_xuyen",
       "lao_do",
       "minh_do",

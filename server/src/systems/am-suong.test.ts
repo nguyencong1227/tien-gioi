@@ -3,17 +3,25 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AM_SUONG_ID,
   COIN_DROPS,
+  GameMap,
   DROP_TABLES,
   HAC_PHONG_ID,
   MONSTER_BY_ID,
   MONSTERS,
+  TILE,
   getMap,
   killExp,
+  mapDefFromTiled,
 } from "@tien-gioi/shared";
 import { addMonster, addPlayer, makeWorld } from "./test-helpers";
 import { killMonster } from "./combat";
 import { SPAWN_SPREAD_PX, spawnInitial, topUpMonsters, tickMonsters } from "./monsters";
 import { planTravel } from "./travel";
+import { TILED_MAP_FILES, adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
+
+// Bản chạy thật nhận tệp Tiled ở `WorldRoom` (`adoptTiledMapFiles`); không nhận thì `getMap` trả bản SINH THEO SEED, KHÔNG có `spawnZones` của tệp `.logic.json`
+// (PR #2272 từng đặt vùng sinh làm mất 5 / 6 Hắc Giao mà test cũ vẫn xanh). Nhận TRƯỚC khi lấy bản đồ để mọi ca dưới đây chạy trên bản dựng từ tệp.
+adoptTiledMapFiles();
 
 const AM_SUONG = getMap(AM_SUONG_ID)!;
 const HAC_PHONG = getMap(HAC_PHONG_ID)!;
@@ -90,6 +98,48 @@ describe("quái sinh ở Âm Sương Trạch", () => {
     const before = JSON.stringify([...w.state.monsters.values()].map((m) => [m.x, m.y]));
     for (let i = 0; i < 40; i++) tickMonsters(w, 0.05);
     expect(JSON.stringify([...w.state.monsters.values()].map((m) => [m.x, m.y]))).toBe(before);
+  });
+});
+
+describe("sinh quái trên bản dựng từ tệp Tiled (mọi bản đồ có tệp)", () => {
+  // Loài có VÙNG SINH (`spawnZone` trong tệp) CHỈ sinh trong vùng, KHÔNG rơi về cách cũ (`zoneSpawnSpot`): vùng chật / trúng nước / đường chéo ngắn hơn `SPAWN_SPREAD_PX` thì thiếu quái VĨNH VIỄN
+  // (`topUpMonsters` cũng dùng đúng vùng đó). Loài không có vùng thì sinh theo cách cũ, thiếu một hai con lúc đầu là bình thường (thử có giới hạn, `topUpMonsters` bù) nên KHÔNG ép đủ ở đây.
+  it("5 hạt giống: mọi con sinh ra đứng ngoài ô cản và khu an toàn; loài có vùng sinh thì sinh ĐỦ `monsterCap`", () => {
+    const ids = Object.keys(TILED_MAP_FILES);
+    expect(ids.length).toBeGreaterThanOrEqual(15); // canh để danh sách không rỗng âm thầm
+    for (const id of ids) {
+      const map = getMap(id)!;
+      // Chốt cho chính cổng này (B phát hiện sau merge #2320): bỏ `adoptTiledMapFiles()` ở đầu tệp thì `getMap` là bản sinh theo seed, KHÔNG có `spawnZones`, và ca dưới đây `continue` với mọi
+      // loài (qua RỖNG dù tệp bản đồ sai). So vùng sinh của `getMap` với bản dựng thẳng từ tệp: lệch (thường là thiếu `adoptTiledMapFiles`) thì đỏ ngay.
+      const fromFile = new GameMap(mapDefFromTiled(TILED_MAP_FILES[id], TILE));
+      for (const def of MONSTERS)
+        expect(
+          map.spawnZonesOf(def.id),
+          `${id} ${def.id}: vùng sinh của getMap khác tệp (thiếu adoptTiledMapFiles?)`,
+        ).toEqual(fromFile.spawnZonesOf(def.id));
+      for (let seed = 1; seed <= 5; seed++) {
+        vi.spyOn(Math, "random").mockImplementation(seeded(seed));
+        const { w } = makeWorld(map);
+        spawnInitial(w);
+        const count: Record<string, number> = {};
+        for (const m of w.state.monsters.values()) {
+          count[m.kind] = (count[m.kind] ?? 0) + 1;
+          const def = MONSTER_BY_ID[m.kind];
+          expect(map.inSafe(m.x, m.y, 160), `${id} ${m.kind} hạt ${seed} trong khu an toàn`).toBe(
+            false,
+          );
+          expect(
+            map.circleBlocked(m.x, m.y, def.radius),
+            `${id} ${m.kind} hạt ${seed} đè ô cản`,
+          ).toBe(false);
+        }
+        for (const def of MONSTERS) {
+          if (map.spawnZonesOf(def.id).length === 0) continue;
+          expect(count[def.id] ?? 0, `${id} ${def.id} hạt ${seed}`).toBe(map.monsterCapOf(def.id));
+        }
+        vi.restoreAllMocks();
+      }
+    }
   });
 });
 

@@ -79,7 +79,8 @@ export interface ScriptResult {
  * sheet-swipe (lô 26, #1577) đo 250,5-367,0 s trên CI (5 lượt `only=sheet-swipe` đầu mã 15cf49a8, runs 46237744981 ... 46239774388 ngày 29/11; bản chưa rút số bước chạm đo 285-343 s và MỘT lượt
  * quá 480 s): nặng vì mỗi bước chạm là một vòng CDP chờ trang xử lý ở runner khung chậm, 13 tấm x 8 cú vuốt. 2,45 x 367 = 900 s > 600 nên KHÔNG được thử lại (một lượt treo ăn trọn 900 s của shard, đã tính
  * trong `shard-costs.ts`).
- * ai-playtest-chuong / ai-playtest-khung (#1780, bộ chơi thử AI chia hai) đo 137-171 s trên CI (5 lượt `only=ai-playtest-chuong,ai-playtest-khung no_retry` trên nhánh `b/ai-playtest-nightly`, runs 46562559432 ... 46564297539, 30/11; chuong 137-166 s, khung 137-171 s): 2,45 x 171 = 420 s > 300 -> sàn 420 s (<= 600 s nên vẫn được thử lại).
+ * ai-playtest-chuong / ai-playtest-khung (#1780, bộ chơi thử AI chia hai) đo 137-171 s trên CI (5 lượt `only=ai-playtest-chuong,ai-playtest-khung no_retry` trên nhánh `b/ai-playtest-nightly`, runs 46562559432 ... 46564297539, 30/11; chuong 137-166 s, khung 137-171 s): 2,45 x 171 = 420 s > 300 -> sàn 420 s. Sau #2281 thêm `sect` vào `khung` (19/12, 5 lượt CI `only=ai-playtest-khung no_retry=true` trên `ff0486cc`, runs 50451883956 / 50452616125 / 50454500476 / 50455607637 / 50457019238): đo 169,6-222,1 s (trung vị 183,4 s), 3 x 222,1 = 666 s -> nâng sàn lên 600 s (<= 600 s nên vẫn được thử lại).
+ * canh-quan (mục 84, đủ 12 gói thật + ca 6e #2286 / #2296 / #2300) đo 118,3-209,3 s trên CI (6 lượt `only=canh-quan no_retry=true`, runs 50454425114 / 50455335790 / 50455821825 / 50456472271 / 50456897810 / 50466223493 ngày 19/12, trung vị 167,9 s): 3 x 209,3 = 628 s > 300 -> sàn 600 s (<= 600 s nên vẫn được thử lại).
  * forced-colors (#1968, B; sau #1969 của Dev I chạy thêm ?gd=tulam: 3 khung x 2 bản giao diện) đo 85,4-121,9 s trên CI (5 lượt `only=forced-colors no_retry` đầu nhánh 8ea455b3, runs 47736243432, 47736272173, 47736712441, 47737021227, 47737401877 ngày 07/12): 3 x 121,9 = 366 s > 300 -> sàn 420 s (<= 600 s nên vẫn được thử lại; quy ước là 3 x GIÁ TRỊ LỚN NHẤT đã đo, không phải trung vị).
  * sect-confirm-touch (B, nối nightly 07/12) đo 151,5-199,4 s trên CI (5 lượt `only=<8 tên> no_retry`, runs 47749449892 ... 47751500791): 3 x 199,4 = 598 s > 300 -> sàn 600 s (<= 600 s nên vẫn được thử lại).
  * hide-ghost-click-a / -b (B, 07/12; A quyết chia đôi ở #1977 vì bản nguyên ~300 s ở runner, từng có sàn 900 s): mỗi nửa 4 hộp x 2 lần giữ ngón x 4 khung, đo 113,0-161,2 s (a) và 119,4-164,6 s (b) trên CI (5 lượt `only=hide-ghost-click-a,hide-ghost-click-b no_retry` đầu 5d05d6ef, runs 47836838059 ... 47839162112): 3 x 164,6 = 494 s > 300 -> sàn 540 s (<= 600 s nên vẫn được thử lại).
@@ -101,8 +102,11 @@ export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
   "e2e:sell-confirm": 420,
   "e2e:sheet-swipe": 900,
   "e2e:ai-playtest-chuong": 420,
-  "e2e:ai-playtest-khung": 420,
+  "e2e:ai-playtest-khung": 600,
+  "e2e:canh-quan": 600,
   "e2e:ai-playtest-touch": 360, // sàn > 300 (default --timeout CI, phải thừa); đủ rộng cho 1 bước × 2 khung cảm ứng + khởi động Chrome/server (đo CI trung vị 16,9 s, cost 17; 3 x = 51 s < 300 nên thực ra không cần sàn, giữ > 300 vì đây là kịch bản nightly riêng)
+  "e2e:ai-playtest-ambush": 360, // sàn > 300 (nightly riêng); 1 bước × 1 khung + action chặn đường (~30 s đo local, cost 40); giữ > 300 vì là kịch bản nightly
+  "e2e:ai-playtest-rebirth": 360, // sàn > 300 (nightly riêng, PART 2 #1195); 1 bước × 1 khung + action tái sinh (chờ Hoàng Tuyền + Đầu thai + ARM + Mạnh Bà + end-state); giữ > 300 vì là kịch bản nightly
   "e2e:forced-colors": 420,
   "e2e:sect-confirm-touch": 600,
   "e2e:hide-ghost-click-a": 540,

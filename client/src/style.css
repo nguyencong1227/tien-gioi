@@ -97,7 +97,6 @@ body:has(#login:not([hidden])) {
 #login .sub {
   margin: 0 0 18px;
   opacity: 0.75;
-  font-style: italic;
 }
 #login .login-legal {
   margin: 14px 0 0;
@@ -3885,6 +3884,15 @@ html[data-input="touch"] #set-prefer-row {
   #minimap {
     width: 76px;
     height: 76px;
+  }
+  /* Màn cảm ứng có cỡ chữ tối thiểu 12 px (`text-scale.css`): tên trấn 3 từ ("Tranh Cường Trạm") cần ~80 px mới vừa HAI dòng, mà hộp 82 px chỉ còn 72 px chữ nên rơi sang dòng thứ ba và
+     đẩy hàng nút HUD xuống 14 px (nightly 19/12: `e2e:minimap-zone` 844x390 đỏ sau khi trấn Liệt Hổ Hoang có tên mới). Nới HỘP ngang (bản đồ 76 px đứng giữa), KHÔNG nới chiều cao nên
+     mọi vị trí dọc đã đo dưới đây (chat, hàng nút) giữ nguyên. Máy tính cửa sổ thấp (chữ 10 px) không cần. */
+  html[data-input="touch"] #minimap-wrap {
+    width: 94px;
+  }
+  html[data-input="touch"] #minimap {
+    margin-inline: auto;
   }
   .modal-box:not(.sheet) {
     overflow-y: auto;

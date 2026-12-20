@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import {
+  DEFAULT_MAP_ID,
   FINAL_CHOICE_DEFS,
   FINAL_CHOICE_QUEST_ID,
   NPC_BY_ID,
@@ -24,6 +25,7 @@ import {
   type NpcDef,
 } from "@tien-gioi/shared";
 import { getChromeGpuFlags, killChrome, removeTmpDirs, sleep } from "../e2e-kit";
+import { ACT_CONFIRM_GUARD_MS } from "../../../client/src/act-confirm";
 import {
   spawnPlaytestServer,
   currentHeadSha,
@@ -37,6 +39,7 @@ import {
   DEFAULT_VIEWPORTS,
   validateManifest,
   exitCodeOf,
+  formatStepFindings,
   currentCommit,
   pickViewports,
   type Manifest,
@@ -486,6 +489,17 @@ interface StepDef {
    * nên bước dùng trường này PHẢI để trống `seed` (hồ sơ gieo sẵn thì máy chủ bỏ qua lựa chọn; test `play-gender.test.ts` canh).
    */
   gender?: "nu";
+  /**
+   * Buộc gặp chặn đường ngay sau khi vào phòng (kịch bản chặn đường, mục 52): gọi `server.forceAmbush(name)` — ném xúc xắc luôn trúng + bỏ hồi — TRƯỚC khi chạy `action`.
+   * BƯỚC NÀY PHẢI chạy với cờ `--ambush` (server bật `AMBUSH=on`) và gieo nhân vật ở VÙNG HOANG (ngoài khu an toàn). Guard test canh: có `forceAmbush` thì phải có `--ambush`.
+   */
+  forceAmbush?: boolean;
+  /**
+   * BUỘC người chơi chết thật rồi đầu thai (kịch bản tái sinh: chết→Hoàng Tuyền→đầu thai, PART 2 #1195): gọi `server.forceDeath(name)` — đòn sát thương cực lớn
+   * qua đường chết thật thật — TRƯỚC khi chạy `action`. `w.reincarnate` LUÔN bật trong phòng chơi thử nên KHÔNG cần cờ env (khác ambush cần --ambush). BƯỚC NÀY
+   * PHẢI gieo nhân vật ở VÙNG HOANG (chết ở trấn thì KHÔNG mất kiếp, không vào Hoàng Tuyền). Guard test play-rebirth canh.
+   */
+  forceRebirth?: boolean;
 }
 
 /** Nhóm 3 (mục 60.1): một bước cho MỖI bảng core — mở bằng phím, chụp khi đang mở, Esc đóng, kiểm đóng thật. */
@@ -993,6 +1007,244 @@ const TOUCH_STEPS: StepDef[] = [
   },
 ];
 
+// ---------------------------------------------------------------------------
+// Giao diện DOM cho kịch bản Tông môn (mục 60.1, PART 2 #1195): điền ô, bấm nút,
+// gửi biểu mẫu, hộp xác nhận — tất cả qua CDP `Runtime.evaluate` (pattern đã kiểm của e2e-tong-mon).
+// ---------------------------------------------------------------------------
+
+/** Bấm một phần tử (pointerdown rồi click, như người thật); ném nếu không có. */
+const sectClick = (tab: PlayTab, id: string) =>
+  tab.ev(
+    `(() => { const e = document.getElementById(${JSON.stringify(id)}); if (!e) throw new Error('không có #${id}'); e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); e.click(); return 1; })()`,
+  );
+
+/**
+ * Bấm "Có" (#act-btn-yes) TRONG HỘP XÁC NHẬN ĐẦU THAI NGAY LÚC KIỂM hộp (#act-confirm) còn hiện — MỘT lệnh CDP
+ * duy nhất, KHÔNG rời "kiểm modalShown rồi sectClick" (bài học #1577: giữa hai lệnh rời hộp có thể biến mất, sectClick
+ * bấm được nút của hộp đã ẩn => ui.ts `go?.()` là null => thao tác RỖNG => actConfirmAction null => KHÔNG gửi rebirth).
+ * Điều kiện "còn hiện" GỌI CHUNG `modalShown("act-confirm")` (single source of truth — đừng chép lại logic hidden +
+ * checkVisibilityCSS + kích thước; đổi modalShown thì chỗ này tự theo, khỏi lo lạc — nit B/A comment #2326). Trả `true`
+ * nếu hộp còn hiện và đã bấm; trả `false` nếu hộp đã biến mất giữa chừng (lượt thử sau bấm lại "Đầu thai" để mở lại hộp).
+ */
+const clickRebirthYesIfShown = (tab: PlayTab) =>
+  tab.ev(
+    `(() => { if (!(${modalShown("act-confirm")})) return false; const e = document.getElementById('act-btn-yes'); if (!e) return false; e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); e.click(); return true; })()`,
+  );
+
+/** Điền chữ vào ô input + phát sự kiện input (qty-stepper đọc lại số). */
+const sectFill = (tab: PlayTab, id: string, value: string) =>
+  tab.ev(
+    `(() => { const e = document.getElementById(${JSON.stringify(id)}); if (!e) throw new Error('không có #${id}'); e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`,
+  );
+
+/** Gửi biểu mẫu (requestSubmit); bỏ qua nếu vắng (không ném). */
+const sectSubmit = (tab: PlayTab, id: string) =>
+  tab.ev(`document.getElementById(${JSON.stringify(id)})?.requestSubmit?.(); 1`);
+
+/** Chữ trong một phần tử (rỗng nếu vắng). */
+const sectText = (tab: PlayTab, id: string) =>
+  tab.ev(`document.getElementById(${JSON.stringify(id)})?.textContent ?? ''`);
+
+/**
+ * Hộp xác nhận tông môn (lập / nộp): chờ hiện, kiểm chữ đúng, chờ qua cửa sổ chống click ma (`ACT_CONFIRM_GUARD_MS`) rồi bấm "Có"
+ * như người thật (e2e-tong-mon). Ném nếu chữ sai / hết hạn.
+ */
+async function confirmSectAct(tab: PlayTab, expectText: RegExp, what: string): Promise<void> {
+  await tab.waitFor(modalShown("act-confirm"), `hộp xác nhận ${what}`, 4000);
+  const t = (await sectText(tab, "act-confirm-text")).replace(/\s+/g, " ");
+  if (!expectText.test(t)) throw new Error(`Hộp xác nhận ${what} nêu sai: "${t}"`);
+  await sleep(ACT_CONFIRM_GUARD_MS + 150); // qua cửa sổ chống click ma
+  await sectClick(tab, "act-btn-yes");
+  await tab.waitFor(
+    `document.getElementById('act-confirm')?.hidden === true`,
+    `hộp ${what} đóng`,
+    4000,
+  );
+}
+
+/**
+ * Nhóm sect (mục 60.1, PART 2 #1195): một bước trọn luồng — gieo Linh thạch -> mở bảng Tông môn -> LẬP (form tên/biệt hiệu + hộp xác nhận, phí MẤT HẲN)
+ * -> góp quỹ qua Ô SỐ LƯỢNG. Mỗi khung chạy một nhân vật tên riêng ("AI Playtest N" do bộ chơi thử đặt) -> lập MỘT tông môn RIÊNG (tên/biệt hiệu cố định
+ * hợp lệ, không trùng vì mỗi lần chạy một server dữ liệu tạm mới), KHÔNG đụng khung khác. Tông chủ góp KHÔNG có hộp xác nhận (rút lại được) nên gửi thẳng.
+ */
+const SECT_FUND_STEPS: StepDef[] = [
+  {
+    id: "sect-fund",
+    scenario: "sect",
+    title:
+      "Tông môn: gieo Linh thạch -> mở bảng -> lập tông (form + xác nhận) -> góp quỹ qua ô số lượng (Tông chủ)",
+    input: "keyboard",
+    viewports: ["412x915"],
+    seed: (() => {
+      const t = getMap(DEFAULT_MAP_ID)!.townPx;
+      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: t.x, y: t.y, coin: 3000 };
+    })(),
+    action: async (tab) => {
+      // 1. Mở bảng Tông môn (G), chờ ô "chưa gia nhập" (form lập) -> chụp trạng thái trống
+      await tab.press(KEY.g);
+      await tab.waitFor(modalShown("sect-modal"), "bảng Tông môn mở", 4000);
+      await tab.waitFor(modalShown("sect-view-none"), "ô lập tông môn (chưa gia nhập)", 4000);
+      await tab.waitFrames(2);
+      await tab.snap("1-chua-lap");
+      // 2. Lập tông môn: điền tên + biệt hiệu, gửi form, xác nhận (phí 1.000 MẤT HẲN)
+      await sectFill(tab, "sect-input-name", "Playtest Phai");
+      await sectFill(tab, "sect-input-tag", "PT");
+      await sectSubmit(tab, "sect-form-create");
+      await confirmSectAct(
+        tab,
+        /^Lập tông môn «Playtest Phai» \[PT\]\? Tốn 1\.000 Linh thạch/,
+        "lập tông môn",
+      );
+      // 3. Sau khi lập: bảng chuyển sang chi tiết, mình là Tông chủ
+      await tab.waitFor(modalShown("sect-view-detail"), "bảng chi tiết sau khi lập", 4000);
+      const title = await sectText(tab, "sect-head-title");
+      if (!title.includes("Playtest Phai"))
+        throw new Error(`Tiêu đề bảng phải nêu tên tông môn "Playtest Phai", thực tế "${title}"`);
+      const rank = await sectText(tab, "sect-meta-my-rank");
+      if (!/Tông chủ/.test(rank))
+        throw new Error(`Người chơi phải là Tông chủ sau khi lập, thực tế "${rank}"`);
+      await tab.waitFrames(2);
+      await tab.snap("2-da-lap");
+      // 4. Góp quỹ: sang tab Quỹ, điền số lượng qua ô số lượng, gửi (Tông chủ rút lại được -> KHÔNG hỏi, gửi thẳng)
+      await sectClick(tab, "sect-tab-btn-treasury");
+      await tab.waitFor(modalShown("sect-tab-treasury"), "tab Quỹ của bảng Tông môn", 4000);
+      await sectFill(tab, "sect-input-deposit", "500");
+      await sectSubmit(tab, "sect-form-deposit");
+      // Chờ máy chủ xử lý: giá trị quỹ hiện 500 Linh thạch
+      await tab.waitFor(
+        `document.getElementById('sect-treasury-value')?.textContent?.replace(/\\D/g,'') === '500'`,
+        "quỹ hiện 500 Linh thạch sau khi góp",
+        5000,
+      );
+      await tab.waitFrames(2);
+      await tab.snap("3-gop-500");
+      return [];
+    },
+  },
+];
+
+/**
+ * Nhóm 4 (mục 52): CHẶN ĐƯỜNG. Gieo nhân vật ở VÙNG HOANG Lạc Hà (ngoài khu an toàn), BUỘC gặp chặn đường bằng `forceAmbush`
+ * (ném xúc xắc luôn trúng + bỏ hồi — CHỈ khi server chạy với cờ `--ambush`, `AMBUSH=on`), kiểm hộp thoại Chiến / Bỏ chạy hiện THẬT
+ * rồi bỏ chạy trả Linh thạch để đóng hộp thoại sạch (không để hết giờ → chuyển đấu trường). Mỗi bước MỘT khung; chạy riêng `e2e:ai-playtest-ambush`.
+ */
+const AMBUSH_STEPS: StepDef[] = [
+  {
+    id: "ambush-wild",
+    scenario: "ambush",
+    title:
+      "Chặn đường: gieo nhân vật vùng hoang -> buộc gặp chặn đường -> hộp thoại Chiến/Bỏ chạy hiện -> bỏ chạy trả Linh thạch đóng hộp thoại",
+    input: "keyboard",
+    viewports: ["412x915"],
+    forceAmbush: true, // BUỘC chạy với cờ --ambush (server AMBUSH=on); guard test play-ambush canh
+    seed: (() => {
+      // Toạ độ hoang Lạc Hà ngay rìa trấn (kiểm bằng script: dangerAt ~0,17 > 0, KHÔNG inSafe, KHÔNG chặn đường): vừa đủ danger để
+      // lần tung cưỡng bức trúng (random=0 < ambushRollP(danger>0)), vừa ít trùm gần — dù sao `forceAmbush` cũng đẩy trùm trong tầm
+      // 900px ra (vị trí trùm sinh ngẫu nhiên mỗi phòng, KHÔNG phải điều kiện thử). coin gieo ví đủ cho nút Bỏ chạy trả Linh thạch.
+      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: 1986, y: 1536, coin: 20000 };
+    })(),
+    action: async (tab) => {
+      // 1. Chờ hộp thoại chặn đường hiện (forceAmbush đã ném trúng + bỏ hồi vào phòng).
+      await tab.waitFor(modalShown("ambush-modal"), "hộp thoại chặn đường hiện", 8000);
+      await tab.waitFrames(2);
+      await tab.snap("1-hop-thoai");
+      // 2. Kiểm chữ kẻ chặn đường có present (hộp thoại thật, KHÔNG phải màn trống): ném lỗi nếu #ambush-foe rỗng.
+      const foe = await tab.ev(`document.getElementById('ambush-foe')?.textContent ?? ''`);
+      if (!foe.trim())
+        throw new Error(
+          `hộp thoại chặn đường thiếu chữ kẻ chặn (#ambush-foe trống), thực tế "${foe}"`,
+        );
+      // 3. Chờ nút bỏ chạy hết khoá (vượt AMBUSH_ARM_MS chống click ma) rồi bấm — trả Linh thạch (gieo ví 20.000) để đóng hộp thoại.
+      await tab.waitFor(
+        `(() => { const e = document.getElementById('ambush-flee-coin'); return !!e && e.getAttribute('aria-disabled') === 'false'; })()`,
+        "nút bỏ chạy sẵn sàng",
+        5000,
+      );
+      await sectClick(tab, "ambush-flee-coin");
+      // 4. Chờ hộp thoại đóng (server trừ giá + lưu + gửi ambushEnd -> client hideAmbushImpl).
+      await tab.waitFor(
+        `(() => { const e = document.getElementById('ambush-modal'); return !e || e.hidden; })()`,
+        "hộp thoại chặn đường đóng sau khi bỏ chạy",
+        6000,
+      );
+      return [];
+    },
+  },
+];
+
+/**
+ * Nhóm 5 (mục 52, PART 2 #1195): TÁI SINH (chết→Hoàng Tuyền→đầu thai). Gieo nhân vật ở VÙNG HOANG Lạc Hà, BUỘC chết thật bằng `forceDeath`
+ * (đòn sát thương cực lớn qua đường chết thật thật — `w.reincarnate` LUÔN bật trong phòng chơi thử), kiểm luồng thật: màn Hoàng Tuyền hiện → bấm Đầu thai
+ * (qua hộp xác nhận chống click ma) → màn Mạnh Bà chạy → về kiếp mới. Mỗi bước MỘT khung; chạy riêng `e2e:ai-playtest-rebirth`.
+ */
+const REBIRTH_STEPS: StepDef[] = [
+  {
+    id: "rebirth-wild",
+    scenario: "rebirth",
+    title:
+      "Tái sinh: gieo nhân vật vùng hoang -> buộc chết thật -> màn Hoàng Tuyền -> bấm Đầu thai (xác nhận) -> màn Mạnh Bà -> về kiếp mới",
+    input: "keyboard",
+    viewports: ["412x915"],
+    forceRebirth: true, // BUỘC chết thật qua server.forceDeath; w.reincarnate luôn bật nên KHÔNG cần cờ env; guard test play-rebirth canh
+    seed: (() => {
+      // Cùng toạ độ hoang Lạc Hà như ambush-wild (dangerAt > 0, KHÔNG inSafe, KHÔNG chặn vòng tròn): CHẾT Ở HOANG = mất kiếp thật (chết ở trấn KHÔNG mất kiếp,
+      // không vào Hoàng Tuyền). KHÔNG gieo Linh thạch: kiếp mới giữ tối đa coinCarryCap, không cần ví để kiểm luồng đầu thai thuần.
+      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: 1986, y: 1536 };
+    })(),
+    action: async (tab) => {
+      // BỌC showReborn thành cờ bền TRƯỚC khi bấm Đầu thai (KHÔNG thay thế): khi tin `reborn` thật tới, handler `reg("reborn")` gọi ui.showReborn → hàm THẬT chạy
+      // (ẩn Hoàng Tuyền qua hideLimbo, hiện Mạnh Bà) VÀ cờ bật. PHẢI gọi hàm thật chứ KHÔNG được bỏ: bỏ thì hideLimbo() không chạy, limbo-overlay không ẩn, bước cuối
+      // hết giờ. Cờ bền giúp bước "Mạnh Bà đã chạy" KHÔNG đua với ~2,5 s lớp phủ reborn thoáng qua (bài học nightly: trạng thái có hạn hết hạn trước lệnh kế dưới tải CI).
+      // `window.__ui` là chính object ui (main.ts); `.call(window.__ui, ...)` giữ `this` để hideLimbo/setKiep đúng object.
+      await tab.ev(
+        `window.__sawReborn = false; window.__tgOrigShowReborn = window.__ui.showReborn; window.__ui.showReborn = function (kiep, cb) { window.__sawReborn = true; window.__rebornKiep = kiep; window.__tgOrigShowReborn.call(window.__ui, kiep, cb); }; 1`,
+      );
+      // 1. Chờ màn Hoàng Tuyền hiện từ tin limbo THẬT của server (forceDeath đã hạ qua beginLimbo; creditDuyen bất đồng bộ nên cho đủ thời gian).
+      await tab.waitFor(modalShown("limbo-overlay"), "màn Hoàng Tuyền hiện", 12000);
+      await tab.waitFrames(2);
+      await tab.snap("1-hoang-thuyen");
+      // 2. Kiểm màn thật (KHÔNG phải màn trống): có chữ tóm tắt kiếp (#limbo-sum-realm). Ném nếu rỗng.
+      const realmTxt = await tab.ev(
+        `document.getElementById('limbo-sum-realm')?.textContent ?? ''`,
+      );
+      if (!realmTxt.trim())
+        throw new Error(
+          `màn Hoàng Tuyền thiếu chữ tóm tắt (#limbo-sum-realm trống), thực tế "${realmTxt}"`,
+        );
+      // 3-4. Bấm Đầu thai → hộp xác nhận tóm tắt đầu thai hiện (askActConfirm, issue #779) → qua cửa sổ chống click ma → bấm "Có".
+      // VÒNG THỬ (lặp tối đa 3 lần): sau khi #2329 sửa gốc (reconcile() KHÔNG còn đóng hộp giữa chừng khi me.dead + limbo mở), hộp sẽ ở yên —
+      // nhưng vẫn giữ vòng thử như lưới an toàn: nếu hộp biến mất TRƯỚC cú bấm "Có" (đua state / tải CI), bấm LẠI "Đầu thai" thay vì bấm "Có"
+      // vào hộp đã đóng (thao tác RỖNG => actConfirmAction đã null => KHÔNG gửi rebirth => bước 5 hết giờ). KHÔNG nới waitFor 8000ms của bước 5
+      // (bài học A: hộp đã mất, chờ lâu hơn cũng vô ích — phải bấm lại "Đầu thai" để mở lại hộp).
+      // BẤM "Có" KIỂM + CLICK trong MỘT lệnh CDP (clickRebirthYesIfShown): đừng rời "kiểm modalShown rồi sectClick" — bài học #1577: giữa hai
+      // lệnh rời hộp có thể biến mất, sectClick bấm được nút của hộp đã ẩn (ui.ts `go?.()` là null) => thao tác RỖNG => KHÔNG gửi rebirth => bước 5 hết giờ.
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        await sectClick(tab, "limbo-btn-rebirth");
+        await tab.waitFor(modalShown("act-confirm"), "hộp xác nhận đầu thai hiện", 5000);
+        // Qua cửa sổ chống click ma, rồi KIỂM hộp còn hiện VÀ bấm "Có" NGAY TRONG MỘT lệnh CDP (như người thật: thấy hộp mới bấm, KHÔNG rời lệnh).
+        await sleep(ACT_CONFIRM_GUARD_MS + 150);
+        if (await clickRebirthYesIfShown(tab)) break;
+        // Hộp đã biến mất giữa chừng: lượt thử sau bấm lại "Đầu thai" để mở lại hộp.
+        if (attempt === 3)
+          throw new Error(
+            `hộp xác nhận Đầu thai bị đóng trước khi bấm "Có" sau ${attempt} lần thử (limbo-btn-rebirth / act-confirm)`,
+          );
+      }
+      // 5. Chờ showReborn chạy (màn Mạnh Bà) — cờ bền đã gắn ở trên, KHÔNG đua lớp phủ thoáng.
+      await tab.waitFor(`window.__sawReborn === true`, "màn Mạnh Bà (showReborn) đã chạy", 8000);
+      await tab.waitFrames(2);
+      await tab.snap("2-manh-ba");
+      // 6. Chờ end-state bền: Hoàng Tuyền đóng + HUD kiếp mới trở lại (KHÔNG đua lớp phủ reborn thoáng qua).
+      await tab.waitFor(
+        `(() => { const o = document.getElementById('limbo-overlay'); const ui = document.getElementById('ui'); return (!o || o.hidden) && !!ui && !ui.hidden; })()`,
+        "về kiếp mới (Hoàng Tuyền đóng + HUD trở lại)",
+        8000,
+      );
+      return [];
+    },
+  },
+];
+
 export const STEPS: StepDef[] = [
   {
     id: "enter-game",
@@ -1056,7 +1308,23 @@ export const STEPS: StepDef[] = [
   ...CHAPTER_STEPS,
   ...FINAL_CHOICE_STEPS,
   ...TOUCH_STEPS,
+  ...SECT_FUND_STEPS,
+  ...AMBUSH_STEPS,
+  ...REBIRTH_STEPS,
 ];
+
+/**
+ * Tự bật chặn đường (`AMBUSH=on`) cho tiến trình thử: khi truyền cờ `--ambush`, HOẶC khi MỌI bước được chọn đều cần
+ * `forceAmbush` (vd `--only ambush-wild`, `--scenario ambush`). Lựa chọn TRỘN không có `--ambush` thì KHÔNG bật — vì bật
+ * cho cả phiên sẽ làm các bước đi bộ đường dài (chương 5-10) gặp chặn đường thật giữa chừng, che màn hình, hết giờ. Các bước
+ * `forceAmbush` trong lựa chọn trộn đó sẽ bị BỎ (xem vòng chạy chính) kèm thông báo, chứ không để cả phiên đỏ oan.
+ */
+export function needAmbushFor(
+  ambushFlag: boolean,
+  steps: readonly { forceAmbush?: boolean }[],
+): boolean {
+  return ambushFlag || (steps.length > 0 && steps.every((s) => s.forceAmbush === true));
+}
 
 // ---------------------------------------------------------------------------
 // Chạy trọn bộ: MỘT Chrome, nhiều tab; mỗi (bước × khung) = một tab đăng nhập.
@@ -1161,6 +1429,25 @@ async function runStep(
     );
     await sleep(200);
 
+    // Buộc gặp chặn đường (kịch bản ambush, mục 52): ném xúc xắc luôn trúng + bỏ hồi, TRƯỚC khi chạy hành động để hộp thoại hiện đúng lúc lấy mẫu.
+    if (step.forceAmbush) {
+      const opened = await server.forceAmbush(name);
+      if (!opened)
+        throw new Error(
+          `forceAmbush KHÔNG mở được hộp thoại chặn đường cho "${name}" (cần cờ --ambush + nhân vật ở vùng hoang)`,
+        );
+    }
+
+    // Buộc chết thật rồi đầu thai (kịch bản tái sinh, PART 2 #1195): đòn sát thương cực lớn qua đường chết thật, TRƯỚC khi chạy hành động để màn Hoàng Tuyền
+    // hiện đúng lúc lấy mẫu. `w.reincarnate` luôn bật nên KHÔNG cần cờ env.
+    if (step.forceRebirth) {
+      const died = await server.forceDeath(name);
+      if (!died)
+        throw new Error(
+          `forceDeath KHÔNG hạ được nhân vật "${name}" (cần gieo ở vùng hoang + w.reincarnate bật)`,
+        );
+    }
+
     // Lấy mẫu FPS + vị trí TRONG lúc chạy hành động.
     const measureMs = 2400;
     const metricsP = sampleMetrics(tab, measureMs);
@@ -1263,6 +1550,9 @@ async function main() {
   mkdirSync(outShots, { recursive: true });
 
   const steps = selectSteps(STEPS, only, scenarios);
+  // Tự bật AMBUSH cho tiến trình thử chỉ khi mọi bước được chọn đều cần (hoặc có cờ --ambush); lựa chọn trộn không cờ thì bỏ
+  // các bước forceAmbush (below) thay vì bật AMBUSH cho cả phiên (sẽ làm bước đi bộ dài gặp chặn đường thật giữa chừng).
+  const needAmbush = needAmbushFor(runArgs.ambush, steps);
   // Kiểm tra trước viewports filter để fail-fast ngay lập tức nếu ID không hợp lệ
   if (vpFilter) {
     for (const step of steps) {
@@ -1271,7 +1561,7 @@ async function main() {
   }
 
   const startedAt = new Date().toISOString();
-  const server = await spawnPlaytestServer({ pickPort, ambush: runArgs.ambush });
+  const server = await spawnPlaytestServer({ pickPort, ambush: needAmbush });
   const chrome = launchChrome();
 
   let manifest: Manifest;
@@ -1279,6 +1569,13 @@ async function main() {
     const wsUrl = await waitForPageWs(chrome.cdpPort);
     const results: StepResult[] = [];
     for (const step of steps) {
+      // Lựa chọn trộn không bật AMBUSH: bỏ bước forceAmbush kèm thông báo (đừng để cả phiên đỏ vì một bước cần --ambush).
+      if (step.forceAmbush && !needAmbush) {
+        console.log(
+          `⊘ bỏ bước ${step.id}: cần --ambush (forceAmbush) nhưng lựa chọn trộn KHÔNG bật AMBUSH`,
+        );
+        continue;
+      }
       const vps = pickViewports(step, vpFilter);
       for (const vp of vps) {
         const name = `AI Playtest ${results.length + 1}`;
@@ -1290,6 +1587,8 @@ async function main() {
           console.log(
             `  ${r.ok ? "✓" : "✗"} fps ${r.metrics.fps.min}/${r.metrics.fps.avg} | findings ${r.findings.length} | console ${r.consoleErrors.length}`,
           );
+          // Bước ĐỎ: in chi tiết findings + console (kind: detail) để log CI đọc được ngay — artifact CI KHÔNG có manifest.json.
+          if (!r.ok) for (const line of formatStepFindings(r)) console.log(line);
         } finally {
           try {
             await tab.ev("window.__scene?.room?.leave?.(); 1");
@@ -1308,7 +1607,7 @@ async function main() {
       commit: currentHeadSha(),
       startedAt,
       finishedAt: new Date().toISOString(),
-      server: { port: server.port, ambush: runArgs.ambush },
+      server: { port: server.port, ambush: needAmbush },
       steps: results,
       summary: { steps: results.length, failed, consoleErrors, findings },
     };

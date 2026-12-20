@@ -159,10 +159,18 @@ export const FX_CAST_SKILLS = [
   "xich_phong_an_toa",
   "hao_quang_chieu_the",
   "loi_kiep_giang_the",
+  // Luyện Khí phong / băng tồn kho đợt 5 (#2039, D): ba chiêu tự buff (hộ thể / tăng tốc / hồi) hệ Phong + Băng
+  "am_han_quyet",
+  "ngu_phong_quyet",
+  "phong_nguyet_quyet",
   // Băng Trúc Cơ (tồn kho đợt 4, #2039, D): hộ thể băng (self aura_water) + 2 cone tê cóng (fan_ice)
   "bang_co_ngoc_cot",
   "han_phach_chu",
   "cau_hon_toa",
+  // Phong / Băng cao cảnh tồn kho đợt 6 (#2039, D): quạt ba luồng (aura_wind) / vực băng hàn ma (zone) / quạt + haste đồng đội
+  "thanh_minh_phong_kinh",
+  "cuu_u_han_ma_kinh",
+  "cuu_thien_cuong_phong",
 ];
 
 /** Màu chữ (trùng `FX_COLOR` trong `recipes-combat.ts`; test đối chiếu). */
