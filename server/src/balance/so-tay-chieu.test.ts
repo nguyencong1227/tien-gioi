@@ -292,6 +292,14 @@ describe("Sổ tay chiêu thức: cột Hình và cột Hiệu ứng đọc đư
     expect(mot("bleed", 0.2, 0.5)).toBe("Chảy máu 3s (20% sát thương gốc mỗi giây), xác suất 50%");
     expect(mot("bleed", 0.2, 1)).toBe("Chảy máu 3s (20% sát thương gốc mỗi giây)");
     expect(mot("shield", 0.2, 1)).toBe("Hộ thể 3s (chắn 20% khí huyết tối đa), cho bản thân");
+    // Hiệu ứng CÓ LỢI của chiêu khai `ally` (chia đồng đội trong `cast.ts`) ghi "cho cả phe", không "cho bản thân"
+    expect(
+      effectsSummary({
+        ...base,
+        ally: { range: 300 },
+        effects: [{ status: "haste", ms: 1500, ratio: 0.3, chance: 1 }],
+      }),
+    ).toBe("Tăng tốc 1,5s (tăng tốc 30%), cho cả phe");
     expect(effectsSummary({ ...base, effects: [] })).toBe("—");
   });
 

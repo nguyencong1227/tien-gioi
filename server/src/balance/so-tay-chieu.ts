@@ -108,7 +108,8 @@ export function effectsSummary(def: SkillDef): string {
       const st = STATUS_BY_ID[e.status];
       const name = st?.name ?? e.status;
       const detail = st ? CUONG_DO[st.kind](pct(e.ratio)) : "";
-      const who = st && !st.harmful ? ", cho bản thân" : "";
+      // Hiệu ứng CÓ LỢI: khai `ally` thì chia cả đồng đội cùng đội (`cast.ts`), ghi "cho cả phe"; ngược lại chỉ người dùng
+      const who = st && !st.harmful ? (def.ally ? ", cho cả phe" : ", cho bản thân") : "";
       const chance = e.chance < 1 ? `, xác suất ${pct(e.chance)}%` : "";
       return `${name} ${secs(e.ms)}s${detail ? ` (${detail})` : ""}${who}${chance}`;
     })

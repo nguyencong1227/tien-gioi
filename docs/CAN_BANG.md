@@ -857,13 +857,13 @@ Tính SỐNG từ `shared/` bằng mô hình ở trên. Sáu sói Lang Hoang (`d
 | Hóa Thần Sơ kỳ | Ngân Nguyệt Lang | không an toàn solo (126% khí huyết / trận) | – | – | – |
 | Hóa Thần Trung kỳ | Dã Lang | 1,262,105 | 87,729 | 187 | 26% |
 | Hóa Thần Trung kỳ | Hắc Phong Lang | 1,459,450 | 80,743 | 168 | 37% |
-| Hóa Thần Trung kỳ | Huyết Nguyệt Lang | 1,227,633 | 70,219 | 141 | 43% |
+| Hóa Thần Trung kỳ | Huyết Nguyệt Lang | 1,227,633 | 70,923 | 141 | 43% |
 | Hóa Thần Trung kỳ | Xích Diễm Lang | không an toàn solo (61% khí huyết / trận) | – | – | – |
 | Hóa Thần Trung kỳ | Thương Nguyệt Lang | 1,274,152 | 87,076 | 82 | 38% |
 | Hóa Thần Trung kỳ | Ngân Nguyệt Lang | không an toàn solo (97% khí huyết / trận) | – | – | – |
 | Hóa Thần Hậu kỳ | Dã Lang | 1,376,112 | 95,664 | 204 | 20% |
 | Hóa Thần Hậu kỳ | Hắc Phong Lang | 1,614,371 | 89,326 | 186 | 28% |
-| Hóa Thần Hậu kỳ | Huyết Nguyệt Lang | 1,357,198 | 77,642 | 156 | 33% |
+| Hóa Thần Hậu kỳ | Huyết Nguyệt Lang | 1,357,198 | 78,420 | 156 | 33% |
 | Hóa Thần Hậu kỳ | Xích Diễm Lang | 1,975,264 | 83,961 | 132 | 47% |
 | Hóa Thần Hậu kỳ | Thương Nguyệt Lang | 1,412,767 | 96,556 | 91 | 29% |
 | Hóa Thần Hậu kỳ | Ngân Nguyệt Lang | không an toàn solo (75% khí huyết / trận) | – | – | – |

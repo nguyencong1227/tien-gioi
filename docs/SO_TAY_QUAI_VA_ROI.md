@@ -232,7 +232,7 @@
 | **Lôi Âm Ấn** | `kinh_loi_am_an` | Kinh quyển | Bảo phẩm | Xích Mãng 0,6% |
 | **Tử Điện Thoa** | `kinh_tu_dien_thoa` | Kinh quyển | Bảo phẩm | Sương Hồ 0,6% |
 | **Thanh Minh Phong Kinh** | `kinh_thanh_minh_phong_kinh` | Kinh quyển | Tiên phẩm | Hắc Phong Lang 0,8% |
-| **Cửu U Hàn Ma Kinh** | `kinh_cuu_u_han_ma_kinh` | Kinh quyển | Tiên phẩm | Huyết Ảnh 0,8% |
+| **Cửu U Hàn Ma Kinh** | `kinh_cuu_u_han_ma_kinh` | Kinh quyển | Tiên phẩm | Huyết Nguyệt Lang 0,8% |
 | **Cửu Thiên Cương Phong** | `kinh_cuu_thien_cuong_phong` | Kinh quyển | Tiên phẩm | Nịch Hồn 0,8% |
 | **Độc Đằng Phục Kinh** | `kinh_doc_dang_phuc` | Kinh quyển | Bảo phẩm | Hắc Hổ 0,8% |
 | **Tam Liên Kiếm Quyết** | `kinh_phi_kiem_tam_lien` | Kinh quyển | Bảo phẩm | Sương Hồ 0,8% |
@@ -342,7 +342,7 @@
 | **Liệt Hỏa Kiếm Quyết** | Liệt Hỏa Kiếm (`liet_hoa_kiem`) | Nguyên Anh | Tiên phẩm | Độc Tước [Nguyên Anh] 1,8%; Thiên Hàn Vương [Nguyên Anh] 25% |
 | **Vân Hành Bộ** | Vân Hành Bộ (`van_hanh_bo`) | Nguyên Anh | Bảo phẩm | Cốt Tượng [Nguyên Anh] 1,5%; Độc Tước [Nguyên Anh] 1,2% |
 | **Phần Thi Quyết** | Âm Hỏa Thiêu Cốt (`am_hoa_thieu_cot`) | Hóa Thần | Tiên phẩm | Cương Thi [Hóa Thần] 0,8%; Huyết Ma Hộ Pháp [Hóa Thần] 20% |
-| **Cửu U Hàn Ma Kinh** | Cửu U Hàn Ma Vực (`cuu_u_han_ma_kinh`) | Hóa Thần | Tiên phẩm | Huyết Ảnh [Hóa Thần] 0,8% |
+| **Cửu U Hàn Ma Kinh** | Cửu U Hàn Ma Vực (`cuu_u_han_ma_kinh`) | Hóa Thần | Tiên phẩm | Huyết Nguyệt Lang [Hóa Thần] 0,8% |
 | **Huyết Lao Ma Công** | Huyết Lao Khốn Thiên (`huyet_lao_khon_thien`) | Hóa Thần | Tiên phẩm | Huyết Hải Lão Ma [Hóa Thần] 30%; Huyết Ma Hộ Pháp [Hóa Thần] 20% |
 | **Thôn Huyết Ma Chưởng** | Huyết Ma Thôn Thiên (`huyet_ma_thon_thien`) | Hóa Thần | Tiên phẩm | Huyết Mị [Hóa Thần] 1%; Huyết Sát Chân Truyền [Hóa Thần] 0,6%; Huyết Ma Hộ Pháp [Hóa Thần] 20% |
 | **Tâm Kiếm Quyết** | Tâm Kiếm Vô Hình (`tam_kiem_vo_hinh`) | Hóa Thần | Tiên phẩm | Thương Nguyệt Lang [Hóa Thần] 0,6%; Ngân Nguyệt Lang [Hóa Thần] 1%; Thiên Lang Vương [Hóa Thần] 20% |

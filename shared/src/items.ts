@@ -1946,6 +1946,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
     { itemId: bookIdOf("xich_luyen_doan_hon"), chance: 0.006, min: 1, max: 1 },
+    // Cửu U Hàn Ma Kinh (bang, vực băng hàn ma; chiêu tồn kho ĐỢT 6 #2039): rơi hiếm từ sói Huyết Nguyệt (trán vệt trăng lạnh) bậc Hóa Thần
+    { itemId: bookIdOf("cuu_u_han_ma_kinh"), chance: 0.008, min: 1, max: 1 },
   ],
   xich_diem_lang: [
     { itemId: "bi_lang_hoang", chance: 0.45, min: 1, max: 2 },
@@ -2010,8 +2012,6 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "huyet_anh_tinh", chance: 0.4, min: 1, max: 2 }, // nguyên liệu hài / ngọc bội bộ V (lát D2)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
-    // Cửu U Hàn Ma Kinh (bang, vực băng hàn ma; chiêu tồn kho ĐỢT 6 #2039): rơi hiếm từ Huyết Nguyệt Lang (hàn) bậc Hóa Thần
-    { itemId: bookIdOf("cuu_u_han_ma_kinh"), chance: 0.008, min: 1, max: 1 },
   ],
   cuong_thi: [
     { itemId: "tuy_phi_cuong", chance: 0.45, min: 1, max: 2 }, // nguyên liệu hài / ngọc bội bộ V (lát D2)

@@ -69,6 +69,9 @@ export const SKILLS_PHONG_BANG_CAO: readonly SkillDef[] = [
     count: 3,
     arc: Math.PI * 0.55,
     mult: 1.5,
+    // Nguồn (`canh_gioi` 5, `scope: spread` + `haste` `scope: allies`) là haste cho CẢ PHE; khai `ally` để `cast.ts` chia buff tới đồng đội cùng đội trong range px
+    // (tiền lệ `bach_thu_khieu_phong`). range 300 px khớp gợi ý A + ví dụ `skills-ct1b.test.ts`; `skill-violations` đòi ally cần hiệu ứng CÓ LỢI → `haste` thoả.
+    ally: { range: 300 },
     effects: [skillEffect("haste", 1, 0.3, 1)],
     reqRealm: 6,
     reqTier: 0,
