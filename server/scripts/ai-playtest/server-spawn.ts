@@ -41,6 +41,12 @@ export interface PlaytestServer {
    * Ném xúc xắc về 0 chỉ phục vụ lần tung cưỡng bức; sau khi mở hộp thoại, hồi + cờ "đang có hộp thoại" ngăn lặp.
    */
   forceAmbush(name: string): Promise<boolean>;
+  /**
+   * BUỘC người chơi `name` CHẾT THẬT (chỉ cho kịch bản chơi thử tái sinh, PART 2 #1195): reset đồng hồ im lặng + bỏ hồi mục tiêu quái, rồi đánh MỘT đòn
+   * sát thương cực lớn qua `hurtPlayer` — đi đúng đường chết thật (`spareFromNetDeath` / `dungeonFall` / `arenaFall` / `beginLimbo`). Trả `true` nếu đòn trúng
+   * (beginLimbo đã bật). Tránh việc phải đi săn quái hàng chục phút để chết; `w.reincarnate` LUÔN bật trong phòng chơi thử nên KHÔNG cần cờ env (khác ambush).
+   */
+  forceDeath(name: string): Promise<boolean>;
   /** Ngắt server + xoá thư mục tạm. An toàn gọi nhiều lần. */
   close(): Promise<void>;
 }
@@ -293,6 +299,40 @@ export async function spawnPlaytestServer(opts: SpawnOptions): Promise<PlaytestS
         } finally {
           w.ambush.random = prevRandom;
         }
+      }
+      return false;
+    },
+    async forceDeath(name) {
+      // import động (sau khi DATA_DIR đặt + defineRooms nạp): hurtPlayer ở system chiến đấu, đi đúng đường chết thật → beginLimbo.
+      const { hurtPlayer } = await import("../../src/systems/combat.js");
+      for (const listing of await matchMaker.query({})) {
+        const room = matchMaker.getLocalRoomById(listing.roomId) as { world?: World } | undefined;
+        const w = room?.world;
+        if (!w) continue;
+        // Tìm sessionId của người chơi `name` trong phòng này.
+        let sid: string | undefined;
+        for (const [k, pl] of w.state.players as Map<string, { name: string }>) {
+          if (pl.name === name) {
+            sid = k;
+            break;
+          }
+        }
+        if (!sid) continue;
+        const p = w.state.players.get(sid);
+        const c = w.ctrl.get(sid);
+        if (!p || !c) continue;
+        // LÀM DỊU nhân vật trước khi buộc chết: mọi rào cản ở đây là artefact của việc gieo nhân vật vào hoang (KHÔNG phải điều kiện thử — forceDeath chỉ kiểm
+        // luồng chết thật → Hoàng Tuyền → đầu thai). Bỏ hồi mục tiêu + reset đồng hồ im lặng để đòn kết liễu KHÔNG bị tha chết do mạng (`spareFromNetDeath`:
+        // silent = 0 < NET_SPARE_SILENCE_MS → trả false); gỡ hộ thể nếu còn (spare trước đó cấp) để khiên KHÔNG hấp thụ cản đòn chết.
+        c.lastHeardAt = w.now; // (net-guard) client "vừa nói" → KHÔNG tha chết do mạng
+        c.lastHitAt = 0; // (combat) không ai vừa đánh (giống forceAmbush)
+        w.shielded.delete(sid); // (combat) gỡ hộ thể nếu còn
+        for (const mc of w.mctrl.values()) {
+          if (mc.target === sid) mc.target = null; // quái ngừng nhắm người chơi (không để quái khác xen đòn)
+        }
+        p.hp = p.maxHp; // full HP trước đòn: đảm bảo đòn cực lớn là đòn duy nhất hạ
+        // Đòn cực lớn: qua giáp + khiên vẫn chết (guard % giảm, dmg 1e9 vẫn vượt maxHp). `from.kind` phải là id quái hợp lệ để thông báo gục có tên.
+        return hurtPlayer(w, sid, p, 1e9, { kind: "tho" }, "melee");
       }
       return false;
     },
