@@ -309,6 +309,9 @@ const CASES = [
   ["phu_thuy_thanhlien", "VP-255", 0x10243a],
   ["phu_bang_tuyetvuc", "VP-256", 0x20303c],
   ["phu_am_doansinh", "VP-257", 0x1c1230],
+  ["kinh_thanh_minh_phong_kinh", "VP-258", 0x241a12],
+  ["kinh_cuu_u_han_ma_kinh", "VP-259", 0x241a12],
+  ["kinh_cuu_thien_cuong_phong", "VP-260", 0x241a12],
 ] as const;
 /** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236: các mã này ĐÃ vào game. Mã từ VP-237 CHỜ người dùng tick: chỉ ở trang duyệt (`VAT_PHAM_CHO_TICK` trong gen-assets.mjs). */
 const DA_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) <= 236);
@@ -377,6 +380,9 @@ describe("icon vật phẩm tự làm: khung chung", () => {
       m[1],
       m[2],
     ]);
+    // kinh quyển đợt 4+5 (VP-224..242) đứng trước đan phù đợt 3, đợt 6 (VP-258..260) đứng sau — theo thứ tự mã trong CASES
+    const sach2a = sach2.filter(([, ma]) => Number(ma.slice(3)) <= 242);
+    const sach2b = sach2.filter(([, ma]) => Number(ma.slice(3)) >= 258);
     // đan dược + phù đợt 3 (mã mới VP-243..): bảng `DAN_PHU_3_TU_LAM`, nạp sau kinh quyển đợt 5
     const dp3 = /const DAN_PHU_3_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
     expect(dp3, "không thấy DAN_PHU_3_TU_LAM").not.toBeNull();
@@ -385,8 +391,9 @@ describe("icon vật phẩm tự làm: khung chung", () => {
       ...ids.map((id, i) => [id, mas[i]]),
       ...sach,
       ...moiMa.map((m) => [m[1], m[2]]),
-      ...sach2,
+      ...sach2a,
       ...moiMa3.map((m) => [m[1], m[2]]),
+      ...sach2b,
     ]).toEqual(CASES.map((c) => [c[0], c[1]]));
     // màu viền trong bảng mã vẽ khớp `CASES`
     for (const m of [...moiMa, ...moiMa3])
@@ -493,7 +500,7 @@ describe("icon vật phẩm tự làm: khung chung", () => {
     expect([...m![1]!.matchAll(/"([a-z_]+)"/g)].map((x) => x[1])).toEqual(
       CHO_TICK.map(([id]) => id),
     );
-    expect(CHO_TICK.length).toBe(21);
+    expect(CHO_TICK.length).toBe(24);
   });
   it.each(CHO_TICK)(
     "%s: CHƯA tick nên CHƯA vào game: khung `item-<id>` trong atlas.png và tệp `items/<id>.png` vẫn là hình NỀN; bản tự làm chỉ ở trang duyệt (`<mã>/T.png`) và khác hình nền",
@@ -1137,8 +1144,10 @@ const TB2 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 202 && Number(ma.sl
 const KQ4 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 224 && Number(ma.slice(3)) <= 236);
 /** Kinh quyển đợt 5 (sách của chiêu thêm sau đợt 4: Luyện Khí hệ Phong / Băng, Trúc Cơ hệ Băng; mã mới VP-237..242): cùng khung, cùng bảng `KINH_QUYEN_2_TU_LAM`. */
 const KQ5 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 237 && Number(ma.slice(3)) <= 242);
-/** Đan dược + phù đợt 3 (món thêm sau lần duyệt 14/12; mã mới VP-243..257): giữ dáng + khối + viền; tám phù hệ có dải đầu + dấu riêng, hai đan bậc trên có đai kim, Lôi Âm Đan có tia sét. */
-const DP3 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 243);
+/** Kinh quyển đợt 6 (sách của chiêu thêm sau đợt 5: Phong / Băng cao cảnh; mã mới VP-258..260): cùng khung, cùng bảng `KINH_QUYEN_2_TU_LAM`. */
+const KQ6 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 258 && Number(ma.slice(3)) <= 260);
+/** Đan dược + phù đợt 3 (món thêm sau lần duyệt 14/12; mã mới VP-243..257): giữ dáng + khối + viền; tám phù hệ có dải đầu + dấu riêng, hai đan bậc trên có đai kim, Lôi Âm Đan có tia sét. Kinh quyển đợt 6 (VP-258..260) cũng mã >= 243 nhưng KHÔNG thuộc đợt này nên giới hạn trên ở 257. */
+const DP3 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 243 && Number(ma.slice(3)) <= 257);
 const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL, ...KEEP_TL, ...KEEP_NL2] as const;
 
 /** Món SÁNG MÀU bị nhạt trên ô túi thật (B soi ảnh thật ở #1868): vùng bên trong thân được tối đi một nấc (cùng luật với `MAT_TOI_TU_LAM` của `gen-assets.mjs`). */
@@ -1164,7 +1173,7 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
       x[1],
       x[2],
     ]);
-    expect(rows2.length).toBe(19);
+    expect(rows2.length).toBe(22);
     expect([...rows, ...rows2]).toEqual(SACH.map(([id, ma]) => [id, ma]));
   });
   it("đợt 4: đủ 13 quyển Luyện Hư -> Độ Kiếp, mã liền nhau VP-224..236, tên sách ở trang duyệt không trùng và đúng `bookName` của chiêu", () => {
@@ -1188,6 +1197,19 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
     };
     expect(new Set(KQ5.map(([, ma]) => mf.ma[ma]!.doi_tuong)).size).toBe(6);
     for (const [id, ma] of KQ5) {
+      const skill = LEARNABLE_SKILLS.find((s) => `kinh_${s.id}` === id);
+      expect(skill, id).toBeDefined();
+      expect(mf.ma[ma]!.doi_tuong, id).toBe(skill!.bookName);
+    }
+  });
+  it("đợt 6: đủ 3 quyển mới (Phong / Băng cao cảnh), mã liền nhau VP-258..260, tên sách ở trang duyệt không trùng và đúng `bookName` của chiêu", () => {
+    expect(KQ6.map(([, ma]) => ma)).toEqual(Array.from({ length: 3 }, (_, i) => `VP-${258 + i}`));
+    expect(KQ6.every(([id, , ink]) => id.startsWith("kinh_") && ink === 0x241a12)).toBe(true);
+    const mf = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
+      ma: Record<string, { doi_tuong?: string }>;
+    };
+    expect(new Set(KQ6.map(([, ma]) => mf.ma[ma]!.doi_tuong)).size).toBe(3);
+    for (const [id, ma] of KQ6) {
       const skill = LEARNABLE_SKILLS.find((s) => `kinh_${s.id}` === id);
       expect(skill, id).toBeDefined();
       expect(mf.ma[ma]!.doi_tuong, id).toBe(skill!.bookName);
