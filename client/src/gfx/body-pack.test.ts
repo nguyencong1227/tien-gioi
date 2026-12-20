@@ -356,7 +356,10 @@ describe.each([
     }
   });
 
-  /** Điểm ảnh đặc / bao hộp của một khung. */
+  /**
+   * Điểm ảnh đặc / bao hộp của một khung. Alpha kiểm bằng vòng thường (ghi điểm sai ĐẦU TIÊN) rồi chỉ MỘT `expect` cho cả khung: trước đây mỗi điểm ảnh một `expect([0, 255], \`...\`).toContain(a)`
+   * (chuỗi nhắn dựng sẵn cho từng điểm, hàng trăm nghìn lần mỗi gói) mất ~1,5 s mỗi gói khi máy rảnh nhưng 15-20 s khi máy tải (H đo 12 lượt song song: 3 / 12 lượt quá hạn 15 s của vitest). Mạnh y như cũ: một điểm alpha lệch là đỏ, kèm toạ độ.
+   */
   const stats = (n: string) => {
     const { x, y, w, h } = rectOf(n);
     let minX = w,
@@ -364,12 +367,13 @@ describe.each([
       minY = h,
       maxY = -1,
       solid = 0;
+    let badAlpha: string | null = null;
     const colors = new Set<number>();
     for (let yy = 0; yy < h; yy++) {
       for (let xx = 0; xx < w; xx++) {
         const i = ((y + yy) * decoded.w + (x + xx)) * 4;
         const a = decoded.px[i + 3];
-        expect([0, 255], `${n} alpha ${a} tại ${xx},${yy}`).toContain(a);
+        if (a !== 0 && a !== 255 && badAlpha === null) badAlpha = `${n} alpha ${a} tại ${xx},${yy}`;
         if (a === 255) {
           solid++;
           colors.add((decoded.px[i] << 16) | (decoded.px[i + 1] << 8) | decoded.px[i + 2]);
@@ -380,6 +384,7 @@ describe.each([
         }
       }
     }
+    expect(badAlpha, "viền không sắc (alpha ngoài 0 / 255)").toBeNull();
     return { w, h, minX, maxX, minY, maxY, solid, colors };
   };
 
