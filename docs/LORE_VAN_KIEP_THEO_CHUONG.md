@@ -70,10 +70,47 @@ Bản đồ mới `uy_van_kinh` (COT_TRUYEN mục 6.2): kinh đô Lương Quốc
 
 > Gợi ý mạch chương 6 (theo COT_TRUYEN 6.2): vào thành → đọc sổ huyết trận (ba nghìn người tế, không ai mặc áo Huyết Sát, dấu Phong chủ) → tìm "Phong chủ" → Cố Tẫn thức tỉnh ký ức Liệt Dương → **lựa chọn nhỏ đầu tiên**: phá trận (mở đường cho thú triều?) hay giữ trận — chỉ đổi lời thoại / phần thưởng truyện, không khoá nội dung.
 
+## 3. Chương 5 — Lang Hoang (Hóa Thần, dã sử Lang tộc)
+
+Bản đồ mới `lang_hoang` (COT_TRUYEN mục 6.1): rìa tây bắc, sau cửa ải **Tuyết Đao Quan** (Lương Quốc); lãnh địa Lang tộc quanh Lang Hoang, Lang Sào, Huyết Lang Động. Cổng nam nối cổng bắc Hàn Vân Lĩnh. Lớp sự thật **dã sử (Lang)**: Lang tộc nhớ khác với chính sử — đàn lang con mất tích, máu rưới về phía Liệt Dương, không phải Uy Vân Kinh (móc chương 6). Bảng dưới gom nguyên liệu VKTT theo loại; "dùng cho" ghi bước nhiệm vụ / chặn đường gợi ý.
+
+| Loại | Tên (Việt) | Khoá nguồn | id | Tóm tắt | Dùng cho |
+| --- | --- | --- | --- | --- | --- |
+| Địa danh | Tuyết Đao Quan | `site/data/dia-danh.json` | `quan_ai:3` | Cửa ải Lương Quốc (`loai=quan_ai`, `the_luc=luong`, x556 y303) — trạm an toàn phía nam bản đồ. | `townName`; NPC lính ải, thương nhân, thợ săn. |
+| Địa danh | Lang Hoang | `site/data/dia-danh.json` | `yeu:4` | Lãnh địa Lang tộc (`loai=lanh_dia_yeu`, `toc=lang`, `cap_nen` 3,8). | `wildName`; vùng hoang chính. |
+| Địa danh | Lang Sào | `site/data/dia-danh.json` | `yeu:4:sao:351` | Sào huyệt máu của Lang tộc (`loai=sao_huyet`, `cap_nen` 5) — nơi sâu nhất, nguy hiểm nhất. | Đích đến cuối chuỗi chính (Huyết Lang Động gần đó). |
+| Địa danh | Lang Lĩnh | `site/data/dia-danh.json` | `yeu:28` | Lãnh địa Lang tộc thứ hai (`loai=lanh_dia_yeu`, `cap_nen` 4,3). | Mở rộng vùng / điểm đến phụ. |
+| Địa danh | Huyết Lang Động | `site/data/dia-danh.json` | `azgaar:marker:50` | Hang động huyết (`loai=bi_canh`, `cap_nen` 4,7) — theo mùi máu lên đây. | Bí cảnh phụ / bước giữa chuỗi chính. |
+| Quái thường | Dã Lang | `/content/enemies/yeu_thu/tay_tho.yaml` | `enemy.da_lang` | Sói hoang dã bậc thấp (`toc=lang`, `canh_gioi` 0, địa hình rừng/hoang/ngọn núi); rơi yêu bì, đan khai nguyên (bậc 0). | Quái thường tầng nam dễ. |
+| Quái thường | Xích Diễm Lang | `/content/enemies/yeu_thu/tay_tho.yaml` | `enemy.xich_diem_lang` | Sói lửa (`canh_gioi` 1, núi + rừng). | Quái thường tăng dần. |
+| Quái thường | Hắc Phong Lang | `/content/enemies/yeu_thu/tay_tho.yaml` | `enemy.hac_phong_lang` | Sói phong đen (`canh_gioi` 2, hoang nguyên / hoang mạc / núi). | Quái thường giữa. |
+| Quái thường | Huyết Nguyệt Lang | `/content/enemies/yeu_thu/tay_tho.yaml` | `enemy.huyet_nguyet_lang` | Sói trăng máu (`canh_gioi` 3, yêu vực / núi / rừng) — xuất hiện khi trăng đỏ. | Quái thường tầng cao; nối với sự kiện trăng đỏ. |
+| Quái thường | Nguyệt Ảnh Lang | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.nguyet_anh_lang` | Sói bóng trăng (`canh_gioi` 3, tiểu cảnh 1, hệ phong). | **CHƯA có trong game** (không nằm trong sáu sói `COT_TRUYEN` 6.1); nguồn `canh_gioi` 3. |
+| Quái thường | Ngân Nguyệt Lang | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.ngan_nguyet_lang` | Sói trăng bạc (`canh_gioi` 4, hệ phong + hoa). | Quái thường Hóa Thần. |
+| Quái thường | Thương Nguyệt Lang | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.thuong_nguyet_lang` | Sói thương nguyệt (`canh_gioi` 5, hệ phong + hoa). | Quái thường đỉnh chương. |
+| Trùm sinh sẵn | Lang Vương | `/content/enemies/yeu_thu/tay_tho.yaml` | `enemy.yeu_vuong` | Vương của bầy sói (`toc=lang`, `canh_gioi` 4, yêu vực / núi / rừng). | Trùm sinh sẵn giữa bản đồ. |
+| Trùm chương | Thiên Lang Vương | `/content/enemies/yeu_thu/canh_gioi_cao.yaml` | `enemy.thien_lang_vuong` | Vương trời của Lang tộc (`canh_gioi` 5, hệ phong + kim) — trùm chương 5. | Trùm chương (COT_TRUYEN mục 5); neo bộ chiêu trùm. |
+| NPC | Đoan Mộc Thu (Quan Kỳ Chân Quân) | `/content/npc/cao_nhan.yaml` | `npc.quan_ky_chan_quan` | Tán tu Hóa Thần Đại viên mãn (nữ), ngồi đỉnh Tàn Phong nhìn đất Lương, xem thiên hạ đánh nhau như xem cờ, không vì người khác ra tay. | Người xem cờ gợi ý mạch; NPC cao nhân. |
+| NPC | Lạc Thanh Sơn (Phụ Sơn Lão Nhân) | `/content/npc/cao_nhan.yaml` | `npc.phu_son_lao_nhan` | Tán tu Hóa Thần Đại viên mãn (nam), tạp linh căn, tu bằng gánh củi mà lên đỉnh; 300 năm ở Tam Mộc Thôn như ông tiều, ghét kẻ cậy mạnh hiếp yếu. | Dạy "gánh thử một lần"; NPC cao nhân. |
+| NPC | Đỗ Thập Tam Nương | `/content/npc/thien_kieu.yaml` | `npc.do_thap_tam_nuong` | Tán tu con nhà thợ săn (nữ, bậc thấp), lém lỉnh, liều, nghĩa khí giang hồ; người duy nhất trên Thiên Kiêu Bảng không bí mật. | NPC hướng dẫn / việc phụ; đối lập bí mật chương 6. |
+| Lore (da_su) | Đàn lang con mất tích | `/content/world/lore.yaml` | `lore.huyet_luong_du_thu_trieu` | Lang tộc nhớ: lang con bị bắt, máu rưới dọc đường về cổng Liệt Dương, KHÔNG phải Uy Vân Kinh (đã liệt ở mục 1). | Manh mối sai hướng — đường máu dẫn tới Liệt Dương, mở cổng sang chương 6. |
+| Sự kiện | Phí qua ải | `/content/encounters/dia_diem/quan_ai.yaml` | `ev.qa_phi_qua_ai` | Lính ải Lương đòi nộp phí theo tu vi, ghi tên, trình tu bài (tinh_chat: giao_dich). | Việc phụ / không khí trạm Tuyết Đao Quan. |
+| Sự kiện | Hàng lậu qua ải | `/content/encounters/dia_diem/quan_ai.yaml` | `ev.qa_hang_lau` | Thương nhân dưới chân ải đẩy sang bọc vải nặng, rủ buôn hàng lậu. | Việc phụ buôn bán / mạo hiểm. |
+| Sự kiện | Lính ải sách nhiễu | `/content/encounters/dia_diem/quan_ai.yaml` | `ev.qa_linh_ai_sach_nhieu` | Lính ải hất đổ gánh hàng, đòi tiền gấp ba; người yếu bị ức hiếp. | Chặn đường / việc phụ ghét kẻ cậy mạnh (nối Lạc Thanh Sơn). |
+| Sự kiện | Thám báo vượt biên | `/content/encounters/dia_diem/quan_ai.yaml` | `ev.qa_tham_bao_vuot_bien` | Nửa đêm thám báo nước bên kia móc sắt leo vào ải. | Chặn đường / việc phụ biên giới. |
+| Sự kiện | Đối chiếu cáo thị | `/content/encounters/dia_diem/quan_ai.yaml` | `ev.tn_quan_ai_doi_chieu` | Lính ải đối chiếu cáo thị truy nã với mặt người qua ải. | Chặn đường / cơ hội bị nhận ra. |
+| Sự kiện | Phục binh trên ải | `/content/encounters/dia_diem/quan_ai.yaml` | `ev.tn_quan_ai_phuc_binh` | Cổng ải đóng sập, pháp sư đối phương phục binh chờ sẵn trên vọng lâu. | Chặn đường chiến đấu ở cổng. |
+| Sự kiện | Lão lang mù | `/content/encounters/chuyen_xua.yaml` | `ev.cx_lang_gia_ke_chuyen` | Sói già mù một mắt chặn lối, cất tiếng người khàn đặc kể chuyện. | Dã sử Lang tộc / manh mối miệng. |
+| Sự kiện | Lang Vương Thạch Án | `/content/encounters/hoang_da/yeu_vuc.yaml` | `ev.hd_yeu_lang_vuong_mo_ban` | Giữa sào huyệt bàn đá mòn, Lang Vương đã hóa hình người ngồi bên bàn cờ. | Nối trùm Lang Vương; việc phụ sào huyệt. |
+
+> Gợi ý mạch chương 5 (theo COT_TRUYEN 6.1): vào Tuyết Đao Quan → nghe tin lang con mất tích → theo mùi máu lên Huyết Lang Động → gặp Đoan Mộc Thu (xem cờ, không can) / Lạc Thanh Sơn (dạy gánh) → lần theo đường máu → **bước ngoặt**: đường máu dẫn tới cổng **Liệt Dương Tông**, KHÔNG phải Uy Vân Kinh (dã sử Lang ngược chính sử chương 6) → mở cổng bắc sang 6.2.
+
+> **Chú giải cho D / E:** (1) cột "Dùng cho" ghi "Hóa Thần sớm" (Nguyệt Ảnh Lang) / "Hóa Thần" (Ngân Nguyệt Lang) là **cách xếp của Tiên Giới** — game đã đặt cả sáu sói Lang Hoang ở bậc Hóa Thần (`shared/src/monster-realm.ts`), KHÔNG phải bậc nguồn; bậc nguồn `canh_gioi` của chúng là 3 / 4 / 5 (Kim Đan / Nguyên Anh / Hóa Thần theo thang Tiên Giới). (2) **Nguyệt Ảnh Lang CHƯA có trong game** và KHÔNG nằm trong sáu sói của `COT_TRUYEN` 6.1 — coi là trùng lặp nguồn, KHÔNG phải quái mới cần thêm. (3) **Lang Lĩnh** (x470 / y818) ở rất xa Lang Hoang (x313 / y256) — "điểm đến phụ" chỉ nên hiểu là **tham chiếu lore** (lang con bị bắt từ Lang Lĩnh), KHÔNG phải vị trí trong cùng bản đồ.
+
 ---
 
 ## Trạng thái và bước tiếp
 
-- **Đã xong lượt này (đợt 1):** mục 1 (toàn bộ 24 mẩu lore.yaml, gắn chương + ba lớp) và mục 2 (chương 6 Huyết Lương đầy đủ).
-- **Lượt sau:** bảng chương 5 (Lang Hoang), 7 (Triều Khư), 8 (U Hồn Điện), rồi 9-10 (Kiếm Trạch, Thiên Môn Hạ) — mỗi chương một bảng loại/tên/khoá/tóm tắt/dùng cho như mục 2.
+- **Đã xong (đợt 1 + đợt 2):** mục 1 (toàn bộ 24 mẩu lore.yaml, gắn chương + ba lớp); mục 2 (chương 6 Huyết Lương); **mục 3 (chương 5 Lang Hoang)**.
+- **Lượt sau:** bảng chương 7 (Triều Khư), 8 (U Hồn Điện), rồi 9-10 (Kiếm Trạch, Thiên Môn Hạ) — mỗi chương một bảng loại/tên/khoá/tóm tắt/dùng cho như mục 2.
 - **Ràng buộc:** tài liệu tham khảo, KHÔNG đổi game; KHÔNG chữ Hán; KHÔNG tên game khác (`FOREIGN_NAMES`); tông môn nguồn chỉ làm NPC / địa danh trong truyện, KHÔNG thay tên tông môn người chơi lập.
