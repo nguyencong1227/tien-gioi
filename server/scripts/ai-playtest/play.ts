@@ -39,6 +39,7 @@ import {
   DEFAULT_VIEWPORTS,
   validateManifest,
   exitCodeOf,
+  formatStepFindings,
   currentCommit,
   pickViewports,
   type Manifest,
@@ -1197,12 +1198,32 @@ const REBIRTH_STEPS: StepDef[] = [
         throw new Error(
           `màn Hoàng Tuyền thiếu chữ tóm tắt (#limbo-sum-realm trống), thực tế "${realmTxt}"`,
         );
-      // 3. Bấm Đầu thai → hộp xác nhận tóm tắt đầu thai hiện (askActConfirm, issue #779).
-      await sectClick(tab, "limbo-btn-rebirth");
-      await tab.waitFor(modalShown("act-confirm"), "hộp xác nhận đầu thai hiện", 5000);
-      // 4. Qua cửa sổ chống click ma rồi bấm "Có" như người thật (e2e.ts / confirmSectAct).
-      await sleep(ACT_CONFIRM_GUARD_MS + 150);
-      await sectClick(tab, "act-btn-yes");
+      // 3-4. Bấm Đầu thai → hộp xác nhận tóm tắt đầu thai hiện (askActConfirm, issue #779) → qua cửa sổ chống click ma → bấm "Có".
+      // VÒNG THỬ (lặp tối đa 3 lần): sau khi #2329 sửa gốc (reconcile() KHÔNG còn đóng hộp giữa chừng khi me.dead + limbo mở), hộp sẽ ở yên —
+      // nhưng vẫn giữ vòng thử như lưới an toàn: nếu hộp biến mất TRƯỚC cú bấm "Có" (đua state / tải CI), bấm LẠI "Đầu thai" thay vì bấm "Có"
+      // vào hộp đã đóng (thao tác RỖNG => actConfirmAction đã null => KHÔNG gửi rebirth => bước 5 hết giờ). KHÔNG nới waitFor 8000ms của bước 5
+      // (bài học A: hộp đã mất, chờ lâu hơn cũng vô ích — phải bấm lại "Đầu thai" để mở lại hộp).
+      let rebirthClicked = false;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        if (!rebirthClicked) {
+          await sectClick(tab, "limbo-btn-rebirth");
+          rebirthClicked = true;
+        }
+        await tab.waitFor(modalShown("act-confirm"), "hộp xác nhận đầu thai hiện", 5000);
+        // Qua cửa sổ chống click ma, rồi chụp snapshot hộp VẪN còn hiện TRƯỚC khi bấm "Có" (như người thật: thấy hộp mới bấm).
+        await sleep(ACT_CONFIRM_GUARD_MS + 150);
+        const stillShown = await tab.ev(modalShown("act-confirm"));
+        if (stillShown) {
+          await sectClick(tab, "act-btn-yes");
+          break;
+        }
+        // Hộp đã biến mất giữa chừng: lượt thử sau phải bấm lại "Đầu thai" để mở lại hộp.
+        rebirthClicked = false;
+        if (attempt === 3)
+          throw new Error(
+            `hộp xác nhận Đầu thai bị đóng trước khi bấm "Có" sau ${attempt} lần thử (limbo-btn-rebirth / act-confirm)`,
+          );
+      }
       // 5. Chờ showReborn chạy (màn Mạnh Bà) — cờ bền đã gắn ở trên, KHÔNG đua lớp phủ thoáng.
       await tab.waitFor(`window.__sawReborn === true`, "màn Mạnh Bà (showReborn) đã chạy", 8000);
       await tab.waitFrames(2);
@@ -1560,6 +1581,8 @@ async function main() {
           console.log(
             `  ${r.ok ? "✓" : "✗"} fps ${r.metrics.fps.min}/${r.metrics.fps.avg} | findings ${r.findings.length} | console ${r.consoleErrors.length}`,
           );
+          // Bước ĐỎ: in chi tiết findings + console (kind: detail) để log CI đọc được ngay — artifact CI KHÔNG có manifest.json.
+          if (!r.ok) for (const line of formatStepFindings(r)) console.log(line);
         } finally {
           try {
             await tab.ev("window.__scene?.room?.leave?.(); 1");

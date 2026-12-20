@@ -7,8 +7,10 @@ import {
   type Manifest,
   validateManifest,
   exitCodeOf,
+  formatStepFindings,
   pickViewports,
   DEFAULT_VIEWPORTS,
+  type Finding,
 } from "./manifest";
 
 /** Một manifest hợp lệ tối thiểu để làm nền; mỗi ca nhân bản rồi sửa một chỗ. */
@@ -274,5 +276,34 @@ describe("exitCodeOf: mã thoát của lượt chơi thử (#1780)", () => {
   it("chỉ nhìn steps / failed: findings / lỗi console không làm đổi mã (stall không làm bước đỏ)", () => {
     const withExtras = { steps: 2, failed: 0, consoleErrors: 3, findings: 5 };
     expect(exitCodeOf(withExtras)).toBe(0);
+  });
+});
+
+describe("formatStepFindings: in chi tiết findings + console cho bước ĐỎ (log CI, #2326)", () => {
+  const finding = (kind: Finding["kind"], detail: string): Finding => ({ kind, detail });
+  it("mỗi finding một dòng `finding <kind>: <detail>`", () => {
+    const lines = formatStepFindings({
+      findings: [finding("timeout", "Hết thời gian chờ (8000ms) màn Mạnh Bà (showReborn) đã chạy")],
+      consoleErrors: [],
+    });
+    expect(lines).toEqual([
+      "    finding timeout: Hết thời gian chờ (8000ms) màn Mạnh Bà (showReborn) đã chạy",
+    ]);
+  });
+  it("console errors: tối đa 3 dòng đầu, mỗi dòng `console: <msg>`", () => {
+    const lines = formatStepFindings({
+      findings: [],
+      consoleErrors: ["a", "b", "c", "d", "e"],
+    });
+    expect(lines).toEqual(["    console: a", "    console: b", "    console: c"]);
+  });
+  it("detail / console quá dài bị cắt ~300 ký tự + dấu …", () => {
+    const long = "x".repeat(400);
+    const lines = formatStepFindings({ findings: [finding("stuck", long)], consoleErrors: [] });
+    expect(lines[0].endsWith("…")).toBe(true);
+    expect(lines[0].length).toBeLessThanOrEqual(4 + "finding stuck: ".length + 301);
+  });
+  it("không findings và không console: mảng rỗng (KHÔNG in gì thừa)", () => {
+    expect(formatStepFindings({ findings: [], consoleErrors: [] })).toEqual([]);
   });
 });
