@@ -2056,6 +2056,14 @@ export const MONSTER_CAP: Record<string, number> = {
   // Hai trùm Xà (#2104 lát Xà-A2): CHƯA sinh ở đâu (lát Xà-B khai `monsterCap` của `ma_xa_hoang`, mỗi trùm 1)
   huyen_lan_xa_quan: 0,
   bach_mieu_xa_vuong: 0,
+  // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1): CHƯA sinh ở đâu (lát Hùng-B khai `monsterCap` của `u_hung_linh`); Lạc Hà / các bản đồ khác không có
+  hung_au: 0,
+  hung_non: 0,
+  thiet_bi_hung: 0,
+  ban_son_hung: 0,
+  kim_boi_hung: 0,
+  thai_nhac_hung: 0,
+  hung_u_lanh: 0,
 };
 /**
  * Loài quái CHỈ do trùm triệu hồi (#887): không sinh ngoài hoang, `exp` 0, không bảng rơi đồ / Linh thạch (`DROP_TABLES` / `COIN_DROPS` KHÔNG có mục), không nhiệm vụ / kiếp
