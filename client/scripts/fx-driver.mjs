@@ -171,6 +171,11 @@ export const FX_CAST_SKILLS = [
   "thanh_minh_phong_kinh",
   "cuu_u_han_ma_kinh",
   "cuu_thien_cuong_phong",
+  // Tồn kho lấp ô hệ đợt 7 (#2039, D): nón suy yếu (punch_earth) / tia sét gắn dấu (bolt) / vực cháy AoE (zone) / hộ thể (aura)
+  "kho_hon_an_than",
+  "cuu_tieu_than_loi",
+  "phan_thien_liet_diem",
+  "huyet_son_bu_dong",
 ];
 
 /** Màu chữ (trùng `FX_COLOR` trong `recipes-combat.ts`; test đối chiếu). */

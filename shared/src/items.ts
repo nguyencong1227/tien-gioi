@@ -1955,6 +1955,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
     // Sách chiêu Hóa Thần (D1 lát C): Xích Luyện Đoạn Hồn (hỏa, đao) rơi hiếm từ sói lửa
     { itemId: bookIdOf("xich_luyen_doan_hon"), chance: 0.01, min: 1, max: 1 },
+    // Cửu Tiêu Ngự Lôi Quyết (lôi, sét gắn dấu; chiêu tồn kho ĐỢT 7 #2039): rơi hiếm từ sói Xích Điễm (sét) bậc Hóa Thần
+    { itemId: bookIdOf("cuu_tieu_than_loi"), chance: 0.008, min: 1, max: 1 },
   ],
   thuong_nguyet_lang: [
     { itemId: "cot_lang_vuong", chance: 0.5, min: 1, max: 2 },
@@ -2012,6 +2014,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "huyet_anh_tinh", chance: 0.4, min: 1, max: 2 }, // nguyên liệu hài / ngọc bội bộ V (lát D2)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    // Khô Hồn Chưởng (âm, chưởng suy yếu; chiêu tồn kho ĐỢT 7 #2039): rơi hiếm từ Huyết Ảnh bậc Hóa Thần
+    { itemId: bookIdOf("kho_hon_an_than"), chance: 0.008, min: 1, max: 1 },
   ],
   cuong_thi: [
     { itemId: "tuy_phi_cuong", chance: 0.45, min: 1, max: 2 }, // nguyên liệu hài / ngọc bội bộ V (lát D2)
@@ -2037,6 +2041,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "gan_giao_han", chance: 0.55, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+    // Phần Thiên Chân Hỏa (hỏa, AoE cháy; chiêu tồn kho ĐỢT 7 #2039): rơi hiếm từ Hàn Giao Ấu bậc Luyện Hư
+    { itemId: bookIdOf("phan_thien_liet_diem"), chance: 0.008, min: 1, max: 1 },
   ],
   nich_hon: [
     { itemId: bookIdOf("cuu_minh_truy_hon"), chance: 0.008, min: 1, max: 1 },
@@ -2045,6 +2051,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
     // Cửu Thiên Cương Phong (phong, quạt + haste đồng đội; chiêu tồn kho ĐỢT 6 #2039): rơi hiếm từ Nịch Hồn bậc Luyện Hư
     { itemId: bookIdOf("cuu_thien_cuong_phong"), chance: 0.008, min: 1, max: 1 },
+    // Huyết Sơn Ma Thân (thổ, hộ thể; chiêu tồn kho ĐỢT 7 #2039): rơi hiếm từ Nịch Hồn bậc Luyện Hư
+    { itemId: bookIdOf("huyet_son_bu_dong"), chance: 0.008, min: 1, max: 1 },
   ],
   hai_u_linh: [
     { itemId: "manh_bia_vuc_sau", chance: 0.45, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 7.2): 20 con ~ 9 mảnh (đủ 6 mảnh với xác suất ~94,5 %; 40 % chỉ 87,4 %)
