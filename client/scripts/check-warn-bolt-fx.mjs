@@ -201,10 +201,13 @@ try {
     check(sceneReady, "cảnh mock sẵn sàng (người chơi + lớp báo trước)");
     if (!sceneReady) await dumpSceneDiag(attempt, quality, reduced, SCENE_WAIT_MS);
     await frames(10);
-    // Chế độ mock không chạy đối chiếu (predX / predY = 0): đặt người chơi vào giữa trấn thoáng, camera nhìn vào đó và đứng yên
+    // Chế độ mock không chạy đối chiếu (predX / predY = 0): đặt người chơi vào giữa trấn thoáng, camera nhìn vào đó và đứng yên.
+    // ẨN sprite NPC của bản đồ: NPC đứng yên vẫn che vùng tô đặc của lớp báo trước (vẽ phía dưới NPC), làm phép đo mép tô (`fillProbe`) dừng ở mép sprite
+    // (nightly 21/12: hai ẩn giả E ở Lạc Hà, #2037, làm mép đo 129 px thay vì ~304 px). Phép đo chỉ cần nền yên tĩnh, không cần NPC.
     await evalJs(`(() => { const sc = window.__scene, me = sc.me(), t = sc.map.townPx;
       me.x = t.x; me.y = t.y; sc.predX = me.x; sc.predY = me.y; sc.hasMe = true; sc.pending.length = 0;
-      sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(me.x, me.y); return 1; })()`);
+      sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(me.x, me.y);
+      for (const ne of sc.npcs.values()) ne.root.setVisible(false); return 1; })()`);
     await frames(8);
   };
   const J = async (js) => JSON.parse(await evalJs(`JSON.stringify(${js})`));
