@@ -12234,6 +12234,23 @@ function drawNpcSprite(id) {
       shawlColor: 0x6a8ab0,
       apron: 0x3a4a5a,
     },
+    // Hai ẩn giả kỳ ngộ (#2037 lát 1, mục 83): dáng cơ bản bằng mã (E KHÔNG làm đồ hoạ; Dev I vẽ riêng sau). Màu áo khớp `color` trong shared.
+    // Đỗ Tang (ẩn giả Vân Mộng): lão khắc vạch đếm năm trên vách đá, áo xám lục, râu bạc, bên cạnh tấm bia đá (prop stele — hợp việc khắc đá).
+    an_gia_van_mong: {
+      robe: 0x8a8a7a,
+      trim: 0xcfc9a8,
+      hair: 0xe8e4da,
+      beard: true,
+      prop: "stele",
+    },
+    // Dạ Giang (nghe đàn hồ): người ngồi bến hồ lắng nghe tiếng đàn cổ không người gảy, áo xanh lam, râu bạc, chuỗi hạt (prop beads — điềm tĩnh).
+    an_gia_ho_dan: {
+      robe: 0x5a7a8a,
+      trim: 0xd9e7ec,
+      hair: 0xe8e4da,
+      beard: true,
+      prop: "beads",
+    },
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú CHƯA có sprite: ràng buộc mục 82 — chưa thêm NPC vào main;
     // dữ liệu + lời thoại ở docs/NGOAI_TRANG_DE_XUAT.md, vẽ sprite khi đưa NPC vào NPCS.)
   }[id];
@@ -13022,6 +13039,9 @@ function buildAtlas() {
     "lao_dan",
     "tran_uy",
     "lao_phu",
+    // Hai ẩn giả kỳ ngộ (#2037 lát 1, mục 83): ẩn giả Đỗ Tang (vách đá Vân Mộng) + ẩn giả Dạ Giang (bến hồ Lạc Hà)
+    "an_gia_van_mong",
+    "an_gia_ho_dan",
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú KHÔNG vẽ sprite: ràng buộc mục 82 — chưa thêm NPC vào main)
   ]) {
     // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ

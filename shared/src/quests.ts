@@ -2233,6 +2233,62 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+
+  // ---------- Kỳ ngộ đợt 1 (mục 83, #2037): NPC ẩn kể chuyện, mỗi kiếp một lần (KHÔNG daily), thưởng nhỏ trong khung việc phụ ----------
+  // Khuôn (COT_TRUYEN.md mục 11.4): một bước talk tới chính NPC ẩn (nhận là xong bước, trả ngay), KHÔNG nối chuỗi, KHÔNG chọn lựa rẽ nhánh.
+  // desc mở đầu "Việc phụ (không bắt buộc)" để tính vào trần việc phụ (kim-dan-world.test.ts). Issue chia 2 kỳ ngộ / PR (3 PR); PR đầu (lát 1)
+  // CHỈ đặt trên Lạc Hà (realm 1, giai đoạn dạy học KHÔNG bị trần thưởng 1-lần — server/src/balance/quest-reward.ts chỉ so Trúc Cơ/Kim Đan/Nguyên
+  // Anh). Ngân sách việc phụ đã đo (can-bang): Hắc Phong 3,99 % (đầy), Âm Sương 3,60 % (còn room ~667 exp), Hàn Vân Nguyên Anh A CẤM thêm việc phụ
+  // (#2036), nên lát 2 cần A chốt bản đồ (Âm Sương hợp) hoặc thưởng Linh thạch/vật phẩm thay exp. Nguồn flavor VKTT, viết lại Tiên Giới, KHÔNG chữ Hán.
+  {
+    id: "ky_ngu_vach_da",
+    title: "Kỳ ngộ: Vạch trên vách",
+    giver: "an_gia_van_mong",
+    desc: "Việc phụ (không bắt buộc): nghe ẩn giả Đỗ Tang kể chuyện những vạch trên vách đá Vân Mộng.",
+    steps: [{ kind: "talk", npcId: "an_gia_van_mong" }],
+    rewards: { exp: 10 },
+    minRealm: { realm: 1, tier: 0 },
+    talk: {
+      offer: [
+        "Góc tây bắc trấn, trên vách đá Vân Mộng có một lão nhân tóc bạc, ngày nào cũng cúi khắc một vạch.",
+        "Lão xưng Đỗ Tang, bị đày lên đây từ trước khi ngươi sinh ra. Hỏi vì sao khắc, lão chỉ đáp: 'Đếm năm còn nợ.'",
+        "Người lão giết năm ấy đã cướp mất con gái lão. Vách đá khắc đầy, mà lão vẫn chưa rõ con gái còn sống hay đã chết.",
+        "Lão bảo: kẻ mang nợ thì cứ khắc, khắc hết cả đời cũng chưa chắc trả xong. Nói xong lão lại cúi xuống, con dao đá cào vào vách ken két.",
+      ],
+      progress: ["Đỗ Tang vẫn ngồi đó, khắc vạch. Ngồi xuống nói thêm một câu với lão."],
+      complete: [
+        "Ngươi ngồi xuống bên lão một lát, chẳng nói gì. Gió trên vách đá lạnh, mà lòng lạ thay lại bình yên.",
+        "Rời đi, tiếng khắc vạch vẫn vang đều sau lưng. Có những món nợ, người ta trả bằng cả một đời đứng yên trước đá.",
+      ],
+    },
+  },
+
+  // Kỳ ngộ thứ hai (#2037, mục 83, lát 1): ẩn giả Dạ Giang kể chuyện tiếng đàn cổ không người gảy giữa hồ Lạc Hà đêm không gió.
+  // Mượn flavor VKTT `ev.hd_ho_dan_dem_tren_nuoc`, viết lại Tiên Giới, KHÔNG chữ Hán. Cùng khung với ky_ngu_vach_da: talk 1 bước, KHÔNG daily,
+  // thưởng exp nhỏ (10) trong khung việc phụ realm 1 (Luyện Khí — giai đoạn dạy học KHÔNG bị trần thưởng 1-lần, server/src/balance/quest-reward.ts).
+  // Nguồn: docs/NGUON_NOI_DUNG.md mục 3.
+  {
+    id: "ky_ngu_ho_dan",
+    title: "Kỳ ngộ: Đàn đêm trên hồ",
+    giver: "an_gia_ho_dan",
+    desc: "Việc phụ (không bắt buộc): nghe ẩn giả Dạ Giang kể tiếng đàn cổ không người gảy nổi giữa hồ Lạc Hà khi gió yên.",
+    steps: [{ kind: "talk", npcId: "an_gia_ho_dan" }],
+    rewards: { exp: 10 },
+    minRealm: { realm: 1, tier: 0 },
+    talk: {
+      offer: [
+        "Ta tên Dạ Giang, ngày ngày ra bến hồ này ngồi đợi một tiếng đàn.",
+        "Đàn cổ không người gảy, nổi giữa mặt hồ khi gió yên. Không thuyền, không bóng ai, chỉ có tiếng tơ rơi xuống nước.",
+        "Mỗi nốt đàn, hồ lại gợn một vòng sóng tròn đều, như đồng hồ nước đếm từng năm. Người trong trấn bảo đó là tiếng người đã khuất, đang gảy gọi một ai đó về.",
+        "Ngươi mà từng nghe một khúc quen từ thuở còn người thân bên cạnh, thì ngồi xuống đây. Đàn đêm thế này không dành cho kẻ lòng không có gì để nhớ.",
+      ],
+      progress: ["Dạ Giang vẫn ngồi đó, tai hướng ra giữa hồ. Ngồi xuống bên lão một lát."],
+      complete: [
+        "Ngươi ngồi xuống bên lão, chẳng nói. Tiếng đàn dưới nước chậm lại, rồi lặng. Đêm đó hồ yên đến sáng.",
+        "Rời bến, ngươi chợt hiểu: có những tiếng đàn chỉ vang khi ai đó chịu ngồi im mà nhớ. Đêm nay, ít ra Dạ Giang không nghe một mình.",
+      ],
+    },
+  },
 ];
 
 export const QUEST_BY_ID: Record<string, QuestDef> = Object.fromEntries(

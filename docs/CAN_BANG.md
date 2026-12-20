@@ -12,14 +12,14 @@
 | Bậc | Thanh tu vi | Săn gì | Số quái | Phút ở bậc này | Cộng dồn |
 |---|---:|---|---:|---:|---:|
 | Phàm Nhân | 40 | tho | 10 | 1.4 | 9 phút |
-| Luyện Khí Tầng 1 | 280 | lang | 19 | 4.3 | 14 phút |
-| Luyện Khí Tầng 2 | 308 | lang | 21 | 4.6 | 18 phút |
-| Luyện Khí Tầng 3 | 339 | lang | 25 | 5.0 | 23 phút |
-| Luyện Khí Tầng 4 | 373 | lang | 28 | 5.3 | 29 phút |
+| Luyện Khí Tầng 1 | 280 | lang | 18 | 4.3 | 14 phút |
+| Luyện Khí Tầng 2 | 308 | lang | 21 | 4.5 | 18 phút |
+| Luyện Khí Tầng 3 | 339 | lang | 24 | 4.9 | 23 phút |
+| Luyện Khí Tầng 4 | 373 | lang | 28 | 5.2 | 28 phút |
 | Luyện Khí Tầng 5 | 410 | lang | 32 | 5.7 | 34 phút |
 | Luyện Khí Tầng 6 | 451 | ho | 9 | 4.2 | 38 phút |
-| Luyện Khí Tầng 7 | 496 | ho | 11 | 4.0 | 42 phút |
-| Luyện Khí Tầng 8 | 546 | ho | 13 | 4.2 | 47 phút |
+| Luyện Khí Tầng 7 | 496 | ho | 11 | 3.9 | 42 phút |
+| Luyện Khí Tầng 8 | 546 | ho | 12 | 4.2 | 46 phút |
 | Luyện Khí Tầng 9 | 600 | ho | 16 | 4.8 | 51 phút |
 | Trúc Cơ Sơ kỳ | 4400 | ho | 113 | 30.5 | 1 giờ 22 phút |
 | Trúc Cơ Trung kỳ | 5060 | ho | 132 | 34.1 | 1 giờ 56 phút |
@@ -150,14 +150,14 @@ Mô phỏng cân bằng hệ thống Luân hồi theo thiết kế tại `docs/T
 | Chết ngay khi vừa đạt | Phút | Duyên (0 trùm) | Duyên / giờ (0 trùm) | Duyên (hạ trùm) | Duyên / giờ (hạ trùm) |
 |---|---:|---:|---:|---:|---:|
 | Luyện Khí tầng 1 | 9 | 1 | 6.4 | 7 | **44.7** |
-| Luyện Khí tầng 5 | 29 | 11 | 23.1 | 17 | **35.8** |
-| Luyện Khí tầng 9 | 47 | 21 | 27.0 | 27 | **34.8** |
-| Trúc Cơ sơ kỳ | 51 | 23 | 26.8 | 29 | **33.8** |
-| Trúc Cơ trung kỳ | 82 | 39 | 28.5 | 45 | **32.9** |
-| Trúc Cơ hậu kỳ | 116 | 54 | 27.9 | 60 | **31.0** |
-| Hết Trúc Cơ (thanh đầy) | 167 | 69 | 24.8 | 78 | **28.0** |
+| Luyện Khí tầng 5 | 28 | 11 | 23.3 | 17 | **36.0** |
+| Luyện Khí tầng 9 | 46 | 21 | 27.2 | 27 | **35.0** |
+| Trúc Cơ sơ kỳ | 51 | 23 | 27.0 | 29 | **34.0** |
+| Trúc Cơ trung kỳ | 82 | 39 | 28.7 | 45 | **33.1** |
+| Trúc Cơ hậu kỳ | 116 | 54 | 28.0 | 60 | **31.1** |
+| Hết Trúc Cơ (thanh đầy) | 167 | 69 | 24.8 | 78 | **28.1** |
 
-Đọc bảng: Tính từ Luyện Khí tầng 5 trở đi (bỏ qua giai đoạn mới vào game), Duyên / giờ (0 trùm) nhỏ nhất là **23.1** (Luyện Khí tầng 5), lớn nhất là **28.5** (Trúc Cơ trung kỳ), tỷ lệ lớn / nhỏ là **1.23×**. Đỉnh Duyên / giờ rơi vào Trúc Cơ trung kỳ (~28.5 Duyên/h, gấp ~1.15× so với cày hết Trúc Cơ).
+Đọc bảng: Tính từ Luyện Khí tầng 5 trở đi (bỏ qua giai đoạn mới vào game), Duyên / giờ (0 trùm) nhỏ nhất là **23.3** (Luyện Khí tầng 5), lớn nhất là **28.7** (Trúc Cơ trung kỳ), tỷ lệ lớn / nhỏ là **1.23×**. Đỉnh Duyên / giờ rơi vào Trúc Cơ trung kỳ (~28.7 Duyên/h, gấp ~1.15× so với cày hết Trúc Cơ).
 
 ### 2. Tiến trình luân hồi qua chuỗi kiếp (1..N) khi mở dần "Dư âm tu hành"
 
@@ -167,32 +167,32 @@ Giả định người chơi kiếp nào cũng cày trọn vẹn đến hết Tr
 |---:|---:|---:|---:|---:|---:|---:|---:|---|
 | 1 | Nấc 3 | +30% | 2 giờ 47 phút | +75 | 19 | **27.0** | 1.00× | Lên nấc 3 (+30%) |
 | 2 | Nấc 5 | +50% | 2 giờ 10 phút | +74 | 0 | **34.1** | 1.26× | Lên nấc 5 (+50%) |
-| 3 | Nấc 5 | +50% | 1 giờ 54 phút | +72 | 72 | **37.9** | 1.41× | Chờ đủ 80 Duyên |
-| 4 | Nấc 6 | +60% | 1 giờ 54 phút | +72 | 64 | **37.9** | 1.41× | Lên nấc 6 (+60%) |
-| 5 | Nấc 7 | +70% | 1 giờ 47 phút | +71 | 20 | **39.7** | 1.47× | Lên nấc 7 (+70%) |
-| 6 | Nấc 7 | +70% | 1 giờ 42 phút | +71 | 91 | **42.0** | 1.56× | Chờ đủ 165 Duyên |
-| 7 | Nấc 7 | +70% | 1 giờ 42 phút | +71 | 162 | **42.0** | 1.56× | Chờ đủ 165 Duyên |
-| 8 | Nấc 8 | +80% | 1 giờ 42 phút | +71 | 68 | **42.0** | 1.56× | Lên nấc 8 (+80%) |
-| 9 | Nấc 8 | +80% | 1 giờ 36 phút | +70 | 138 | **43.6** | 1.62× | Chờ đủ 235 Duyên |
-| 10 | Nấc 8 | +80% | 1 giờ 36 phút | +70 | 208 | **43.6** | 1.62× | Chờ đủ 235 Duyên |
-| 11 | Nấc 9 | +90% | 1 giờ 36 phút | +70 | 43 | **43.6** | 1.62× | Lên nấc 9 (+90%) |
-| 12 | Nấc 9 | +90% | 1 giờ 32 phút | +70 | 113 | **45.8** | 1.70× | Chờ đủ 335 Duyên |
-| 13 | Nấc 9 | +90% | 1 giờ 32 phút | +70 | 183 | **45.8** | 1.70× | Chờ đủ 335 Duyên |
-| 14 | Nấc 9 | +90% | 1 giờ 32 phút | +70 | 253 | **45.8** | 1.70× | Chờ đủ 335 Duyên |
-| 15 | Nấc 9 | +90% | 1 giờ 32 phút | +70 | 323 | **45.8** | 1.70× | Chờ đủ 335 Duyên |
-| 16 | Nấc 10 | +100% | 1 giờ 32 phút | +70 | 58 | **45.8** | 1.70× | Lên nấc 10 (+100%) |
-| 17 | Nấc 10 | +100% | 1 giờ 27 phút | +69 | 127 | **47.3** | 1.76× | Đã đạt tối đa (+100%) |
+| 3 | Nấc 5 | +50% | 1 giờ 54 phút | +72 | 72 | **38.0** | 1.41× | Chờ đủ 80 Duyên |
+| 4 | Nấc 6 | +60% | 1 giờ 54 phút | +72 | 64 | **38.0** | 1.41× | Lên nấc 6 (+60%) |
+| 5 | Nấc 7 | +70% | 1 giờ 47 phút | +71 | 20 | **39.8** | 1.47× | Lên nấc 7 (+70%) |
+| 6 | Nấc 7 | +70% | 1 giờ 41 phút | +71 | 91 | **42.0** | 1.56× | Chờ đủ 165 Duyên |
+| 7 | Nấc 7 | +70% | 1 giờ 41 phút | +71 | 162 | **42.0** | 1.56× | Chờ đủ 165 Duyên |
+| 8 | Nấc 8 | +80% | 1 giờ 41 phút | +71 | 68 | **42.0** | 1.56× | Lên nấc 8 (+80%) |
+| 9 | Nấc 8 | +80% | 1 giờ 36 phút | +70 | 138 | **43.7** | 1.62× | Chờ đủ 235 Duyên |
+| 10 | Nấc 8 | +80% | 1 giờ 36 phút | +70 | 208 | **43.7** | 1.62× | Chờ đủ 235 Duyên |
+| 11 | Nấc 9 | +90% | 1 giờ 36 phút | +70 | 43 | **43.7** | 1.62× | Lên nấc 9 (+90%) |
+| 12 | Nấc 9 | +90% | 1 giờ 32 phút | +70 | 113 | **45.9** | 1.70× | Chờ đủ 335 Duyên |
+| 13 | Nấc 9 | +90% | 1 giờ 32 phút | +70 | 183 | **45.9** | 1.70× | Chờ đủ 335 Duyên |
+| 14 | Nấc 9 | +90% | 1 giờ 32 phút | +70 | 253 | **45.9** | 1.70× | Chờ đủ 335 Duyên |
+| 15 | Nấc 9 | +90% | 1 giờ 32 phút | +70 | 323 | **45.9** | 1.70× | Chờ đủ 335 Duyên |
+| 16 | Nấc 10 | +100% | 1 giờ 32 phút | +70 | 58 | **45.9** | 1.70× | Lên nấc 10 (+100%) |
+| 17 | Nấc 10 | +100% | 1 giờ 27 phút | +69 | 127 | **47.4** | 1.76× | Đã đạt tối đa (+100%) |
 
 ### 3. Nhận xét & Đánh giá cân bằng luân hồi
 
 - **Tính chất ngang bằng giữa các cách chơi (chết ở bậc nào):**
-  - Người chơi cày chay chết ở Luyện Khí tầng 5 (29 phút): **23.1 Duyên/h** (0 trùm) / **35.8 Duyên/h** (hạ trùm).
-  - Người chơi cày tới Trúc Cơ sơ kỳ (51 phút): đạt đỉnh **26.8 Duyên/h** (0 trùm) / **33.8 Duyên/h** (hạ trùm).
-  - Người chơi cày hết Trúc Cơ (167 phút): **24.8 Duyên/h** (0 trùm) / **28.0 Duyên/h** (hạ trùm).
-  - **Đánh giá:** Mục tiêu thiết kế ("mọi cách chơi tương đương", mục 5 của docs/THIET_KE_LUAN_HOI.md) **đạt**: từ Luyện Khí tầng 5 trở đi mọi mốc nằm trong 23.1–28.5 Duyên/h (chênh 1.23×, ngưỡng 1.3×), không có bậc nào đáng để cố ý chết sớm; chết ở Luyện Khí tầng 1 (9 phút) chỉ nhận 1 Duyên.
+  - Người chơi cày chay chết ở Luyện Khí tầng 5 (28 phút): **23.3 Duyên/h** (0 trùm) / **36.0 Duyên/h** (hạ trùm).
+  - Người chơi cày tới Trúc Cơ sơ kỳ (51 phút): đạt đỉnh **27.0 Duyên/h** (0 trùm) / **34.0 Duyên/h** (hạ trùm).
+  - Người chơi cày hết Trúc Cơ (167 phút): **24.8 Duyên/h** (0 trùm) / **28.1 Duyên/h** (hạ trùm).
+  - **Đánh giá:** Mục tiêu thiết kế ("mọi cách chơi tương đương", mục 5 của docs/THIET_KE_LUAN_HOI.md) **đạt**: từ Luyện Khí tầng 5 trở đi mọi mốc nằm trong 23.3–28.7 Duyên/h (chênh 1.23×, ngưỡng 1.3×), không có bậc nào đáng để cố ý chết sớm; chết ở Luyện Khí tầng 1 (9 phút) chỉ nhận 1 Duyên.
 - **Tiến trình tăng trưởng qua các kiếp (Progression pacing):**
   - Cần **16 kiếp** trọn vẹn để đạt tối đa nấc 10 Dư âm tu hành (+100% tốc độ tu luyện). Tổng thời gian chơi khoảng **~28 giờ**.
-  - Tốc độ Duyên mỗi giờ tăng từ **27.0 Duyên/h** (kiếp 1) lên **47.3 Duyên/h** (khi max Dư âm tu hành), tương đương tỷ lệ **1.76×**.
+  - Tốc độ Duyên mỗi giờ tăng từ **27.0 Duyên/h** (kiếp 1) lên **47.4 Duyên/h** (khi max Dư âm tu hành), tương đương tỷ lệ **1.76×**.
   - **Đánh giá:** Tỷ lệ tăng trưởng **1.76×** nằm trong mục tiêu thiết kế (không vượt quá ~2.0× so với kiếp đầu), đem lại cảm giác nhân vật chuyển kiếp ngày càng mạnh mẽ và tu luyện thần tốc, nhưng kiểm soát tốt không gây lạm phát hay phá vỡ chiều sâu lối chơi.
 
 
@@ -492,27 +492,27 @@ Cùng mô hình với mục "Luân hồi & Điểm Duyên" (Duyên theo `calcDuy
 
 | Chết ngay khi vừa đạt | Phút | Duyên (0 trùm) | Duyên / giờ (0 trùm) | Duyên (hạ trùm) | Duyên / giờ (hạ trùm) |
 |---|---:|---:|---:|---:|---:|
-| Luyện Khí tầng 5 | 29 | 11 | 23.1 | 17 | **35.8** |
-| Luyện Khí tầng 9 | 47 | 21 | 27.0 | 27 | **34.8** |
-| Trúc Cơ sơ kỳ | 51 | 23 | 26.8 | 29 | **33.8** |
-| Trúc Cơ trung kỳ | 82 | 39 | 28.5 | 45 | **32.9** |
-| Trúc Cơ hậu kỳ | 116 | 54 | 27.9 | 60 | **31.0** |
-| Hết Trúc Cơ (thanh đầy) | 167 | 69 | 24.8 | 78 | **28.0** |
+| Luyện Khí tầng 5 | 28 | 11 | 23.3 | 17 | **36.0** |
+| Luyện Khí tầng 9 | 46 | 21 | 27.2 | 27 | **35.0** |
+| Trúc Cơ sơ kỳ | 51 | 23 | 27.0 | 29 | **34.0** |
+| Trúc Cơ trung kỳ | 82 | 39 | 28.7 | 45 | **33.1** |
+| Trúc Cơ hậu kỳ | 116 | 54 | 28.0 | 60 | **31.1** |
+| Hết Trúc Cơ (thanh đầy) | 167 | 69 | 24.8 | 78 | **28.1** |
 | Kim Đan sơ kỳ | 167 | 69 | 24.8 | 75 | **27.0** |
-| Kim Đan trung kỳ | 238 | 109 | 27.5 | 115 | **29.0** |
+| Kim Đan trung kỳ | 237 | 109 | 27.6 | 115 | **29.1** |
 | Kim Đan hậu kỳ | 310 | 149 | 28.9 | 155 | **30.0** |
-| Hết Kim Đan (thanh đầy) | 401 | 189 | 28.3 | 198 | **29.6** |
+| Hết Kim Đan (thanh đầy) | 400 | 189 | 28.3 | 198 | **29.7** |
 
-Từ Luyện Khí tầng 5 tới hết Kim Đan, Duyên / giờ (0 trùm) nhỏ nhất **23.1** (Luyện Khí tầng 5), lớn nhất **28.9** (Kim Đan hậu kỳ): tỉ lệ **1.25x** (ngưỡng 1.3x, đạt). Mọi mốc Kim Đan nằm trong dải của Luyện Khí / Trúc Cơ nên không có điểm dừng nào đáng cố ý chết.
+Từ Luyện Khí tầng 5 tới hết Kim Đan, Duyên / giờ (0 trùm) nhỏ nhất **23.3** (Luyện Khí tầng 5), lớn nhất **28.9** (Kim Đan hậu kỳ): tỉ lệ **1.24x** (ngưỡng 1.3x, đạt). Mọi mốc Kim Đan nằm trong dải của Luyện Khí / Trúc Cơ nên không có điểm dừng nào đáng cố ý chết.
 
 Tiến trình qua kiếp khi KIẾP NÀO CŨNG cày trọn tới hết Kim Đan (hạ 2 trùm) và dồn Duyên vào Dư âm tu hành:
 
 | Kiếp | Dư âm tu hành | Tốc độ tu luyện | Thời gian chơi (phút) | Duyên nhận | Duyên còn lại | Duyên / giờ | So với kiếp 1 | Hành động tại Tam Sinh Thạch |
 |---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 1 | Nấc 5 | +50% | 401 | +195 | 46 | **29.2** | 1.00x | Lên nấc 5 (+50%) |
+| 1 | Nấc 5 | +50% | 400 | +195 | 46 | **29.2** | 1.00x | Lên nấc 5 (+50%) |
 | 2 | Nấc 7 | +70% | 270 | +195 | 46 | **43.4** | 1.49x | Lên nấc 7 (+70%) |
 | 3 | Nấc 8 | +80% | 239 | +195 | 76 | **49.0** | 1.68x | Lên nấc 8 (+80%) |
-| 4 | Nấc 9 | +90% | 226 | +195 | 36 | **51.7** | 1.77x | Lên nấc 9 (+90%) |
+| 4 | Nấc 9 | +90% | 226 | +195 | 36 | **51.8** | 1.77x | Lên nấc 9 (+90%) |
 | 5 | Nấc 9 | +90% | 215 | +195 | 231 | **54.5** | 1.87x | Chờ đủ 335 Duyên |
 | 6 | Nấc 10 | +100% | 215 | +195 | 91 | **54.5** | 1.87x | Lên nấc 10 (+100%) |
 | 7 | Nấc 10 | +100% | 204 | +195 | 286 | **57.3** | 1.96x | Đã đạt tối đa (+100%) |
@@ -533,13 +533,13 @@ Cao nhất **1.51x**, thấp nhất **0.91x**: ở Kim Đan đội 3-4 hạ Hắ
 
 ### 6. Kinh tế Kim Đan: chỗ tiêu Linh thạch so với thu nhập (#406)
 
-Thu nhập theo nhịp "bãi mới" ở mục 3 (săn solo, mỗi bậc một loài tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu của ba bộ (người chơi giữ lại để rèn). Chi: phí rèn `RecipeDef.coin` (mỗi bộ rèn được từ bậc ghi ở cột đầu, tiền trả khi rèn). Cột "Cộng dồn / Phí cộng dồn" so sánh tiền có được tới hết bậc với phí cộng dồn của các bộ mặc được tới bậc kế; tiền có được gồm cả **11,944** Linh thạch kiếm ở Luyện Khí / Trúc Cơ CÙNG kiếp (ví chỉ đặt lại lúc đầu thai và ở đó gần như không có chỗ tiêu); bộ III chỉ mặc được ở Hậu kỳ nên phí của nó tính vào cuối Hậu kỳ. Săn trùm theo đội lấy Giao Lân kiếm ít tiền hơn solo (tiền rơi của trùm chia 4 người: ~2,731 Linh thạch / giờ mỗi người): phần hụt đã trừ vào thu nhập Hậu kỳ.
+Thu nhập theo nhịp "bãi mới" ở mục 3 (săn solo, mỗi bậc một loài tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu của ba bộ (người chơi giữ lại để rèn). Chi: phí rèn `RecipeDef.coin` (mỗi bộ rèn được từ bậc ghi ở cột đầu, tiền trả khi rèn). Cột "Cộng dồn / Phí cộng dồn" so sánh tiền có được tới hết bậc với phí cộng dồn của các bộ mặc được tới bậc kế; tiền có được gồm cả **11,933** Linh thạch kiếm ở Luyện Khí / Trúc Cơ CÙNG kiếp (ví chỉ đặt lại lúc đầu thai và ở đó gần như không có chỗ tiêu); bộ III chỉ mặc được ở Hậu kỳ nên phí của nó tính vào cuối Hậu kỳ. Săn trùm theo đội lấy Giao Lân kiếm ít tiền hơn solo (tiền rơi của trùm chia 4 người: ~2,731 Linh thạch / giờ mỗi người): phần hụt đã trừ vào thu nhập Hậu kỳ.
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Kim Đan Sơ kỳ | Thạch Quy | 71 | 5,823 | 6,851 | 18,795 | 9,500 | +9,295 |
-| Kim Đan Trung kỳ | Thạch Quy | 72 | 6,708 | 8,078 | 26,874 | 31,500 | -4,626 |
-| Kim Đan Hậu kỳ | Thạch Quy | 91 | 7,606 | 7,056 | 33,929 | 78,500 | -44,571 |
+| Kim Đan Sơ kỳ | Thạch Quy | 71 | 5,823 | 6,851 | 18,784 | 9,500 | +9,284 |
+| Kim Đan Trung kỳ | Thạch Quy | 72 | 6,708 | 8,078 | 26,863 | 31,500 | -4,637 |
+| Kim Đan Hậu kỳ | Thạch Quy | 91 | 7,606 | 7,056 | 33,918 | 78,500 | -44,582 |
 
 Chi cho từng bộ (nguyên liệu tính MỖI NGƯỜI; trùm đi theo đội 4 người, mỗi mảnh rơi chung nên cả đội cần 4 lần số lượng):
 
@@ -549,22 +549,22 @@ Chi cho từng bộ (nguyên liệu tính MỖI NGƯỜI; trùm đi theo đội 
 | Bộ II (từ Trung kỳ) | 3 | 22,000 | 48 Quy giáp, 20 Độc nang | 51.6 | 0.0 | 71% |
 | Bộ III (từ Hậu kỳ) | 3 | 47,000 | 19 Giao lân, 30 Độc nang | 14.7 | 55.0 | 77% |
 
-Tổng phí rèn ba bộ **78,500** Linh thạch so với **33,929** có được từ đầu kiếp tới hết Kim Đan: thiếu 44,571 (~5.9 giờ săn Hậu kỳ sau khi hết Kim Đan). Bộ I mua đủ trong Sơ kỳ (dư 9,295 cuối bậc) và bộ II trong Trung kỳ (thiếu 4,626); bộ III (47,000, 60% tổng phí) là mục tiêu cuối game: người chơi KHÔNG dư hàng vạn Linh thạch không có chỗ tiêu như cảnh báo cũ của mục "Kinh tế Linh thạch", và cũng không bị chặn (thiếu chừng 5.9 giờ). Cột cuối: cày nguyên liệu chiếm tối đa 77% thời gian bậc và các giờ đó vẫn kiếm tu vi, nên nguyên liệu không phải nút cổ chai, tiền mới là.
+Tổng phí rèn ba bộ **78,500** Linh thạch so với **33,918** có được từ đầu kiếp tới hết Kim Đan: thiếu 44,582 (~5.9 giờ săn Hậu kỳ sau khi hết Kim Đan). Bộ I mua đủ trong Sơ kỳ (dư 9,284 cuối bậc) và bộ II trong Trung kỳ (thiếu 4,637); bộ III (47,000, 60% tổng phí) là mục tiêu cuối game: người chơi KHÔNG dư hàng vạn Linh thạch không có chỗ tiêu như cảnh báo cũ của mục "Kinh tế Linh thạch", và cũng không bị chặn (thiếu chừng 5.9 giờ). Cột cuối: cày nguyên liệu chiếm tối đa 77% thời gian bậc và các giờ đó vẫn kiếm tu vi, nên nguyên liệu không phải nút cổ chai, tiền mới là.
 Đan cấp 2 (`dai_hoi_huyet_dan` / `dai_hoi_linh_dan`, 120 Linh thạch / viên ở Lái buôn Vọng Sương) là chỗ xả TUỲ CHỌN thêm vào: mô hình không tính vì không giả định người chơi uống đan (đả tọa hồi khí huyết). Mô hình cũng bỏ qua nhiệm vụ lặp và phí rèn ở nhịp tu luyện (mục 3), phần Linh thạch / đồ thưởng của nhiệm vụ.
 
 **Qua kiếp.** Bảng trên là kiếp 1 (không Dư âm tu hành). Khi kiếp nào cũng cày tới hết Kim Đan và nâng Dư âm tu hành (mục 4), bậc ngắn lại theo hệ số tốc độ nhưng Linh thạch theo số quái hạ nên KHÔNG tăng, còn `applyRebirth` đưa ví về tối đa `coinCarryCap` (400 khi đủ Kim nang) và túi rỗng:
 
 | Kiếp | Dư âm tu hành | Phút cả kiếp | Linh thạch có được | Rèn đủ phí | Cày nguyên liệu bộ III so với Hậu kỳ |
 |---|---:|---:|---:|---|---:|
-| 1 | Nấc 5 | 401 | 33,929 | bộ I + II | 77% |
-| 2 | Nấc 7 | 270 | 21,131 | bộ I | 115% |
-| 3 | Nấc 8 | 239 | 18,241 | bộ I | 130% |
-| 4 | Nấc 9 | 226 | 17,228 | bộ I | 138% |
-| 5 | Nấc 9 | 215 | 16,321 | bộ I | 146% |
-| 6 | Nấc 10 | 215 | 16,321 | bộ I | 146% |
-| 7 | Nấc 10 | 204 | 15,505 | bộ I | 153% |
+| 1 | Nấc 5 | 400 | 33,918 | bộ I + II | 77% |
+| 2 | Nấc 7 | 270 | 21,124 | bộ I | 115% |
+| 3 | Nấc 8 | 239 | 18,235 | bộ I | 130% |
+| 4 | Nấc 9 | 226 | 17,222 | bộ I | 138% |
+| 5 | Nấc 9 | 215 | 16,316 | bộ I | 146% |
+| 6 | Nấc 10 | 215 | 16,316 | bộ I | 146% |
+| 7 | Nấc 10 | 204 | 15,500 | bộ I | 153% |
 
-Không kiếp nào trả đủ cả ba bộ (kiếp 1 chỉ tới bộ I + II); từ kiếp 2 trở đi chỉ trả đủ bộ I (kiếp 7: 15,505 Linh thạch, cày nguyên liệu bộ III chiếm 153% Hậu kỳ nên không kịp trong bậc). Đây là CHỦ Ý hay không là câu hỏi cho người dùng (ghi ở `questions.md`): đường giữ đồ là **Ký vật** (3 nấc, tổng 225 Duyên ~ 1.2 kiếp Kim Đan; nấc 3 giữ lại cả ba món đang mặc), nên bộ rèn ở kiếp trước đi theo sang kiếp sau và Linh thạch chỉ cần cho phần còn thiếu; Linh thạch KHÔNG tích lũy qua kiếp (ví về tối đa 400) nên "dư hàng vạn" ở kiếp sau không thành vấn đề tích tụ. Mô hình chưa tính người chơi kiếp sau rèn lại từ đầu (không Ký vật).
+Không kiếp nào trả đủ cả ba bộ (kiếp 1 chỉ tới bộ I + II); từ kiếp 2 trở đi chỉ trả đủ bộ I (kiếp 7: 15,500 Linh thạch, cày nguyên liệu bộ III chiếm 153% Hậu kỳ nên không kịp trong bậc). Đây là CHỦ Ý hay không là câu hỏi cho người dùng (ghi ở `questions.md`): đường giữ đồ là **Ký vật** (3 nấc, tổng 225 Duyên ~ 1.2 kiếp Kim Đan; nấc 3 giữ lại cả ba món đang mặc), nên bộ rèn ở kiếp trước đi theo sang kiếp sau và Linh thạch chỉ cần cho phần còn thiếu; Linh thạch KHÔNG tích lũy qua kiếp (ví về tối đa 400) nên "dư hàng vạn" ở kiếp sau không thành vấn đề tích tụ. Mô hình chưa tính người chơi kiếp sau rèn lại từ đầu (không Ký vật).
 
 ### 7. Trang bị: ba bộ tăng sức mạnh đều, không bộ nào bắt buộc hay vô dụng (#406)
 
@@ -822,7 +822,7 @@ Thu nhập theo nhịp mục 3 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ IV **43,500** Linh thạch = **2.2 giờ** thu nhập Sơ kỳ (so với Kim Đan: bộ III một mình 47,000 Linh thạch ~ 6.2 giờ thu nhập Hậu kỳ, ba bộ 78,500 ~ 10.3 giờ). Có được 84,372 tới hết Nguyên Anh: dư 40,872. Đan cấp 3 (`thuong_hoi_huyet_dan`, 360 Linh thạch / viên) là chỗ xả TUỲ CHỌN: 55 viên / giờ thu nhập Sơ kỳ.
 
-**Đọc bảng.** Bộ IV trả đủ từ Nguyên Anh Trung kỳ (dư 3,590 cuối bậc; cuối Sơ kỳ còn thiếu 20,867); cày nguyên liệu chiếm tối đa 84% thời gian bậc nên nguyên liệu không phải nút cổ chai, tiền mới là. **CHƯA CHỐT (câu hỏi ở `questions.md`):** vì cả năm món cùng mặc được từ Sơ kỳ (khác Kim Đan: ba bộ rải ba bậc), sau khi rèn xong Linh thạch còn dư **40,872** (0.9x phí bộ IV) tới hết cảnh giới mà chỉ có đan cấp 3 (114 viên) và kho tông môn làm chỗ tiêu: đúng cảnh báo "dư hàng vạn Linh thạch không có chỗ tiêu" của mục "Kinh tế Linh thạch" (Kim Đan thì thiếu 44,571 cuối cảnh giới). Hướng đề xuất: tách bộ IV thành ba bậc (Sơ / Trung / Hậu kỳ, phí tăng dần như Kim Đan) hoặc nâng phí; chưa đổi vì đụng `shared/` (công thức, món đồ, `reqTier`) và phải chờ số đo bot thật của C.
+**Đọc bảng.** Bộ IV trả đủ từ Nguyên Anh Trung kỳ (dư 3,590 cuối bậc; cuối Sơ kỳ còn thiếu 20,867); cày nguyên liệu chiếm tối đa 84% thời gian bậc nên nguyên liệu không phải nút cổ chai, tiền mới là. **CHƯA CHỐT (câu hỏi ở `questions.md`):** vì cả năm món cùng mặc được từ Sơ kỳ (khác Kim Đan: ba bộ rải ba bậc), sau khi rèn xong Linh thạch còn dư **40,872** (0.9x phí bộ IV) tới hết cảnh giới mà chỉ có đan cấp 3 (114 viên) và kho tông môn làm chỗ tiêu: đúng cảnh báo "dư hàng vạn Linh thạch không có chỗ tiêu" của mục "Kinh tế Linh thạch" (Kim Đan thì thiếu 44,582 cuối cảnh giới). Hướng đề xuất: tách bộ IV thành ba bậc (Sơ / Trung / Hậu kỳ, phí tăng dần như Kim Đan) hoặc nâng phí; chưa đổi vì đụng `shared/` (công thức, món đồ, `reqTier`) và phải chờ số đo bot thật của C.
 
 ### 5. Độ nhạy với đồ ba ô riêng (`ASSUME.useOwnerGear`)
 
