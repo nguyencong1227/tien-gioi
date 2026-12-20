@@ -334,6 +334,18 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | Vong Xuyên | Con sông ở cõi chết, nơi linh hồn qua trước khi đầu thai. | "Qua Vong Xuyên mới đầu thai." | Tên riêng Tiên Giới; bảng thuật ngữ chuẩn đã có (bến đò Hoàng Tuyền). |
 | tiên lộ | Con đường tu thành tiên; trong game là danh sách thành tựu qua các kiếp. | "Tiên lộ dài đằng đẵng." | |
 
+**Đợt 7: Yêu tài & Đan dược** (tiền tệ, nguyên liệu, vật phẩm — 7 thuật).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| linh thạch | Đá chứa linh khí, là tiền của giới tu tiên. | "Trả ba mươi linh thạch mua một quyển." | Game: ví Linh thạch (`wallet`). |
+| yêu tài | Nguyên liệu lấy từ xác yêu thú (da, nanh, xương…). | "Da hổ, nanh sói đều là yêu tài." | Đợt 3 đã có; nhắc lại vì cùng nhóm nguyên liệu. |
+| yêu đan | Viên đan trong bụng yêu thú tu luyện lâu năm, rất quý. | "Bắt được yêu đan là trúng mánh." | Đợt 3 đã có. |
+| linh dược | Cây thuốc có linh khí, nguyên liệu luyện đan. | "Vào rừng tìm linh dược luyện đan." | Đợt 3 đã có. |
+| dược kháng | Dùng mãi một loại thuốc thì dược lực yếu dần; đổi loại khác thì thấm lại. | "Đổi đan khác tránh dược kháng." | Trong trận: đan cùng công dụng chung mức nhờn, viên sau chỉ còn chừng sáu phần mười. |
+| tâm đã lặng | Trà, hương, đan an thần hạ tâm ma; dùng dồn một loại thì lần sau chỉ còn sáu phần mười tác dụng. | "Uống trà tâm đã lặng để tĩnh tâm." | Để tâm động lại, cứ hai năm mức lặng vơi một nửa. |
+| nghịch thiên | Phẩm cao nhất của vật phẩm, trái ý trời; có thể theo người qua kiếp sau. | "Bảo vật nghịch thiên nghìn năm một kẻ." | Phẩm cấp đặc biệt, không nằm trong thang Phàm/Linh/Bảo/Tiên/Thần phẩm. |
+
 ---
 
 ## Quy ước đặt tên
