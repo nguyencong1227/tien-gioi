@@ -854,8 +854,13 @@ async function main() {
     out("  ✓ Đi bộ 3 giây trên mạng thông: không báo nhầm");
     // Mốc blackhole trên ĐỒNG HỒ TRANG, đặt ngay trước khi bật blackhole: chip5Ms = (thời điểm chip hiện trên DOM, do rAF ghi) - mốc này,
     // cả hai trên CÙNG đồng hồ trang => KHÔNG phình do hàng CDP (nightly 19/12: 4230-4295ms thay ~2500ms — bài học #1577). Cận trên của chip5Ms
-    // là thêm độ trễ MỘT vòng CDP giữa eval này và proxy.setBlackhole(true) (vài chục ms, nhỏ hơn nhiều so với biên ngưỡng — chấp nhận, như #2317 cho phép).
-    await tab.ev(`(window.__bhMs = Date.now(), 1)`);
+    // là thêm độ trễ MỘT vòng CDP giữa eval này và proxy.setBlackhole(true) (có thể tới cả giây dưới tải — bài học #1577; nhưng nó CHỈ làm chip5Ms
+    // PHÌNH LỚN hơn, không làm nhỏ, nên không ảnh cận dưới). Đặt CÙNG lệnh `__stall.max = 0` (reset đứng hình tích luỹ từ pha "đi bộ" TRƯỚC blackhole,
+    // nếu không stallBonus phình làm đột biến (c) xanh oan đúng lượt đó) và `__netSlowMarks = null` (nếu chip nháy trước blackhole thì mốc cũ còn,
+    // chip5Ms ra SỐ ÂM khó hiểu — nit của B).
+    await tab.ev(
+      `(window.__bhMs = Date.now(), window.__stall.max = 0, window.__netSlowMarks = null, 1)`,
+    );
     proxy.setBlackhole(true);
     // vẫn giữ D (phím lặp) trong lúc mạng đứng; vòng rAF đã ghi __netSlowMarks ngay khi chip hiện (không cần đọc trường private shownAt)
     let chip5Ms = -1;
@@ -879,7 +884,20 @@ async function main() {
     const stallMs = Number(await tab.ev(`window.__stall ? Math.round(window.__stall.max) : 0`));
     const stallBonus = stallMs > SLOW_STALE_POLL_MS ? stallMs : 0;
     const chip5Max = SPEC_SLOW_AFTER_MS + SLOW_POLL_MS + 1500 + stallBonus;
-    if (chip5Ms < 0 || chip5Ms > chip5Max || bannerHiddenAtChip === false) {
+    // Cận DƯỚI (răng đột biến "chip hiện sớm" — #2317 (b2)): chip chỉ hiện khi `now - waitingSince > SLOW_AFTER_MS` ở nhịp poll SLOW_POLL_MS,
+    // nên đo thật >= ~SPEC-500 (A/B đo 2138-2520ms). Trễ CDP chỉ làm chip5Ms LỚN hơn, không nhỏ hơn → cận dưới an toàn dưới tải. Đột biến (b2)
+    // `SLOW_AFTER_MS` 2000->300 làm client chip hiện ~719ms < 1500 => ĐỎ đúng Ca 5 (A/B đo). Cận TRÊN + banner giữ nguyên (đã có răng (c)).
+    if (chip5Ms < 0) {
+      throw new Error(
+        `Ca 5: chip "Mạng chậm" KHÔNG hiện trong ${chip5Max}ms cửa sổ (mạng đứng mà không báo — đột biến (a) "input coi là tin về"?)`,
+      );
+    }
+    if (chip5Ms < SPEC_SLOW_AFTER_MS - 500) {
+      throw new Error(
+        `Ca 5: chip "Mạng chậm" hiện quá sớm sau ${chip5Ms}ms (< ${SPEC_SLOW_AFTER_MS - 500}ms = SPEC ${SPEC_SLOW_AFTER_MS} - 500 — đột biến (b2) "SLOW_AFTER_MS quá nhỏ"?)`,
+      );
+    }
+    if (chip5Ms > chip5Max || bannerHiddenAtChip === false) {
       throw new Error(
         `Ca 5: chip "Mạng chậm" hiện sau ${chip5Ms}ms (cần <= ${chip5Max}ms = SPEC ${SPEC_SLOW_AFTER_MS} + poll ${SLOW_POLL_MS} + 1500 + đứng hình ${stallBonus}ms; đứng hình đo được ${stallMs}ms, khi đang đi bộ, đo trên đồng hồ page) và trước banner (banner đã hiện lúc chip hiện: ${bannerHiddenAtChip === false})`,
       );
