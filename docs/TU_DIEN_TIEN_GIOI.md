@@ -286,6 +286,28 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | đan phòng | Phòng luyện đan trong tông môn. | "Đóng đan phòng ba ngày liên tục." | |
 | phù lục | Bùa vẽ bằng chu sa có phép. | "Túi phù lục phòng thân." | |
 
+**Đợt 4: Chiến đấu & Pháp bảo** (chiến đấu, đồ phép — 16 thuật).
+
+| Thuật ngữ Tiên Giới | Nghĩa | Ví dụ câu | Chú thích |
+|---|---|---|---|
+| khí huyết | Máu, sức sống; về 0 là thua trận. | "Khí huyết cạn dần, cần hồi ngay." | Game: HP. |
+| linh lực | Sức mạnh trong người tu sĩ, dùng để ra chiêu. | "Ra chiêu là tốn linh lực." | Game: MP; VKTT còn viết "chân khí". |
+| linh khí | Khí trời đất hút vào để tu luyện. | "Đứng gần linh khí dày, tu nhanh." | Trừu tượng hơn "linh lực"; Đợt 1 đã có. |
+| pháp khí | Đồ vật có phép (kiếm, ấn, chuông…) dùng đánh hoặc đỡ. | "Rút pháp khí ra nghênh chiến." | Trang bị phép nói chung. |
+| pháp bảo | Pháp khí cấp cao, mạnh hơn hẳn. | "Pháp bảo bảo phẩm hiếm khi gặp." | Cấp cao hơn pháp khí. |
+| công pháp | Bí kíp dạy cách tu luyện. | "Mỗi tông giữ riêng công pháp." | Game: `cong_phap`. |
+| tâm pháp | Công pháp tu luyện bên trong, tăng chỉ số. | "Tâm pháp tăng tu vi mỗi ngày." | Game: `tam_phap`. |
+| đấu pháp | Công pháp dùng để đánh, cho thêm chiêu trong trận. | "Học đấu pháp mới mở thêm chiêu." | Game: `dau_phap`. |
+| thần thông | Phép lạ của tu sĩ cao cấp. | "Cảnh giới cao mới dùng được thần thông." | |
+| phản phệ | Linh lực đi ngược, tự làm mình bị thương. | "Dùng sai thủ đoạn sẽ bị phản phệ." | |
+| hộ thuẫn | Lớp chắn đỡ đòn trước khí huyết, tới lượt kế thì tan. | "Giữ hộ thuẫn qua đòn này." | Game: khiên; có chiêu giữ vài lượt. |
+| huyết độn | Đốt thọ nguyên để chạy thoát chắc chắn. | "Bị dồn quá mức, đành huyết độn." | Chạy đã giao chiến thì mang thêm một bậc thương. |
+| thiêu đốt thọ nguyên | Đổi năm sống lấy sức mạnh bùng bốn lượt: linh lực đầy, đòn nặng gấp đôi. | "Thiêu đốt thọ nguyên, bùng sức mạnh." | VKTT mô tả dài; Tiên Giới gọi gọn "thiêu đốt". |
+| quyền cước | Đánh tay chân không tốn linh lực; lượt nào chưa ra đòn thì kết lượt tự đánh. | "Không còn linh lực, đánh quyền cước." | Đòn thường mặc định. |
+| lôi đài | Đài đấu võ. | "Thách đấu trên lôi đài." | |
+| trận pháp | Phép bày bằng cờ, đá, bùa để bảo vệ hoặc vây hãm. | "Vào trận pháp là khó thoát." | |
+| uy áp | Khí thế cảnh giới cao đè người dưới; từ Nguyên Anh, chênh cảnh giới làm bên thấp gây ít sát thương hơn và chịu nhiều hơn. | "Uy áp Nguyên Anh đè xuống." | Game: hệ số trên thẻ địch. |
+
 ---
 
 ## Quy ước đặt tên
