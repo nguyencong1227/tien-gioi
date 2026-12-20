@@ -1938,12 +1938,16 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "nanh_nguyet", chance: 0.45, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    // Thanh Minh Phong Kinh (phong, quạt ba luồng; chiêu tồn kho ĐỢT 6 #2039): rơi hiếm từ sói Hắc Phong (gió) bậc Hóa Thần
+    { itemId: bookIdOf("thanh_minh_phong_kinh"), chance: 0.008, min: 1, max: 1 },
   ],
   huyet_nguyet_lang: [
     { itemId: "nanh_nguyet", chance: 0.5, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
     { itemId: bookIdOf("xich_luyen_doan_hon"), chance: 0.006, min: 1, max: 1 },
+    // Cửu U Hàn Ma Kinh (bang, vực băng hàn ma; chiêu tồn kho ĐỢT 6 #2039): rơi hiếm từ sói Huyết Nguyệt (trán vệt trăng lạnh) bậc Hóa Thần
+    { itemId: bookIdOf("cuu_u_han_ma_kinh"), chance: 0.008, min: 1, max: 1 },
   ],
   xich_diem_lang: [
     { itemId: "bi_lang_hoang", chance: 0.45, min: 1, max: 2 },
@@ -2039,6 +2043,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "xac_tram_ho", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    // Cửu Thiên Cương Phong (phong, quạt + haste đồng đội; chiêu tồn kho ĐỢT 6 #2039): rơi hiếm từ Nịch Hồn bậc Luyện Hư
+    { itemId: bookIdOf("cuu_thien_cuong_phong"), chance: 0.008, min: 1, max: 1 },
   ],
   hai_u_linh: [
     { itemId: "manh_bia_vuc_sau", chance: 0.45, min: 1, max: 1 }, // vật phẩm cốt truyện (nhiệm vụ 7.2): 20 con ~ 9 mảnh (đủ 6 mảnh với xác suất ~94,5 %; 40 % chỉ 87,4 %)
