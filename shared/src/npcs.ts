@@ -60,11 +60,11 @@ export const NPCS: NpcDef[] = [
     y: TOWN_PX.y + 30,
     dialog: [
       "Đan dược cứu mạng, nhưng nguyên liệu phải do chính tay ngươi mang về.",
-      "Mang da lông yêu thú tới, lão phu luyện cho ngươi vài viên.",
+      "Mang da lông yêu thú tới, lão thân luyện cho ngươi vài viên.",
       "Vào sâu mà không dự phòng đan dược thì đừng trách số mình hẩm hiu.",
       "Mai rùa từ đầm Âm Sương cho dược liệu bổ huyết tốt nhất, hiếm mà quý.",
       // Móc truyện chương 1 (#1464): bia không chữ đếm năm (lore.thien_mon_bia_dem_nam)
-      "Lão từng áp tay lên một tấm bia không chữ, cỏ chẳng mọc quanh chân. Bia thì thầm đếm năm, mà chưa tới số cuối.",
+      "Lão thân từng áp tay lên một tấm bia không chữ, cỏ chẳng mọc quanh chân. Bia thì thầm đếm năm, mà chưa tới số cuối.",
     ],
     color: 0x4f8a5b,
   },
