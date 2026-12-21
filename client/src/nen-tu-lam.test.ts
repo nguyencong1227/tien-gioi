@@ -35,7 +35,16 @@ const SCRIPT = fileURLToPath(new URL("../scripts/nen/gen-nen.mjs", import.meta.u
 const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
 const DUYET = fileURLToPath(new URL("../../docs/art/huong-moi/duyet.json", import.meta.url));
 /** Mã nền đã có bản tự làm (thêm ở `NEN_TU_LAM` của gen-nen.mjs thì thêm ở đây). */
-const CASES = ["NEN-01", "NEN-02", "NEN-03", "NEN-04", "NEN-05", "NEN-06", "NEN-11"] as const;
+const CASES = [
+  "NEN-01",
+  "NEN-02",
+  "NEN-03",
+  "NEN-04",
+  "NEN-05",
+  "NEN-06",
+  "NEN-07",
+  "NEN-11",
+] as const;
 
 type Manifest = { ma: Record<string, { phuong_an: Record<string, unknown>[] }> };
 let outA: string;
@@ -356,5 +365,59 @@ describe("thẻ bản đồ NEN-04..06: đúng tông vùng và vật nhận dạ
     const trang = (r: number, g: number, b: number) => r > 232 && g > 236 && b > 240;
     expect(dem(p, trang)).toBeGreaterThan(2500);
     expect(dem(p, trang, 0, p.w, 30, 100)).toBeGreaterThan(300);
+  });
+});
+
+describe("thẻ trùm NEN-07 Xích Mãng: trăn đỏ trên đá rêu dưới hoa đào", () => {
+  const dem = (
+    p: Img,
+    f: (r: number, g: number, b: number) => boolean,
+    x0 = 0,
+    x1 = p.w,
+    y0 = 0,
+    y1 = p.h,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!)) n++;
+      }
+    return n;
+  };
+  const doTran = (r: number, g: number, b: number) => r > 150 && g < 90 && b < 90;
+  it("tông HỒNG ẤM (đỏ trung bình > lục + 30, > lam + 30), đỏ rực của trăn KHÔNG lẫn lên trời đỉnh", () => {
+    const p = img(outA, "NEN-07");
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    for (let i = 0; i < p.data.length; i += 4) {
+      r += p.data[i]!;
+      g += p.data[i + 1]!;
+      b += p.data[i + 2]!;
+    }
+    expect(r).toBeGreaterThan(g + 30 * p.w * p.h);
+    expect(r).toBeGreaterThan(b + 30 * p.w * p.h);
+    expect(dem(p, doTran, 0, p.w, 0, 50)).toBe(0);
+  });
+  it("trăn là chủ thể: khúc cuộn đỏ lớn giữa-phải VÀ cổ ngẩng bên trái, có mắt vàng ở đầu", () => {
+    const p = img(outA, "NEN-07");
+    expect(dem(p, doTran, 100, 170, 90, 160)).toBeGreaterThan(800);
+    expect(dem(p, doTran, 35, 75, 70, 150)).toBeGreaterThan(350);
+    expect(
+      dem(p, (r, g, b) => r > 230 && g > 180 && b < 100, 60, 110, 50, 80),
+    ).toBeGreaterThanOrEqual(3);
+  });
+  it("đá rêu (lục trội) chỉ ở nửa dưới, hoa đào hồng ở HAI góc trên, núi đá đỏ sẫm giữa nền", () => {
+    const p = img(outA, "NEN-07");
+    const reu = (r: number, g: number, b: number) => g > r + 8 && g > b + 8;
+    expect(dem(p, reu, 0, p.w, 120, p.h)).toBeGreaterThan(300);
+    expect(dem(p, reu, 0, p.w, 0, 110)).toBe(0);
+    const hong = (r: number, g: number, b: number) => r > 220 && b > 150 && g < 200 && r - g > 40;
+    expect(dem(p, hong, 0, 60, 0, 70)).toBeGreaterThan(1500);
+    expect(dem(p, hong, 120, p.w, 0, 60)).toBeGreaterThan(1200);
+    const nui = (r: number, g: number, b: number) =>
+      r > 110 && r < 170 && g < 110 && b < 110 && r - g > 30;
+    expect(dem(p, nui, 70, 110, 30, 60)).toBeGreaterThan(100);
   });
 });

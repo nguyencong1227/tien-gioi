@@ -853,6 +853,19 @@
         }
       ]
     },
+    "NEN-07": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-07/T.png",
+          "chu_thich": "thẻ trùm Xích Mãng 180x180 vẽ bằng mã: trăn đỏ khổng lồ vằn sẫm cuộn khúc trên tảng đá rêu, cổ ngẩng cao lè lưỡi, cành đào hồng hai góc trên, núi đá đỏ nhọn sau sương chiều",
+          "co_goc": [180, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "NEN-11": {
       "phuong_an": [
         {
