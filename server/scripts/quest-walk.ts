@@ -299,6 +299,64 @@ export function needReapproachPortal(toast: string, dist: number, portalR: numbe
   return toast.includes("Phải đứng gần cổng") && dist > portalR + PORTAL_SLACK;
 }
 
+/** Hạn "không tiến thêm được" khi áp sát cổng (ms): bot đứng im / lùi quá chừng này thì bỏ. Bằng ngân sách cố định cũ (90 s) nên bot kẹt thật vẫn đỏ đúng hạn cũ. */
+export const APPROACH_STALL_MS = 90_000;
+/** Trần tuyệt đối cho cả vòng áp sát (ms), kể cả khi bot vẫn nhích dần. */
+export const APPROACH_CAP_MS = 240_000;
+/** Phải gần đích thêm ít nhất chừng này (px) so với mốc tiến cuối mới tính là "còn tiến" (nhích vài px do va chạm không tính). */
+export const APPROACH_MIN_GAIN_PX = 60;
+
+/** Kết quả vòng áp sát; đi kèm thông báo lỗi để một lượt đỏ trên CI tự giải thích được (bot chậm hay bot kẹt). */
+export interface ApproachResult {
+  arrived: boolean;
+  loops: number;
+  startDist: number;
+  endDist: number;
+  elapsedMs: number;
+}
+
+/**
+ * Lặp `step` (một lượt `moveTo`, `true` khi bot đã vào tầm) tới khi tới nơi, với hạn THEO TIẾN ĐỘ thay vì ngân sách cố định 90 s (flake #2031: dưới tải bot
+ * chậm hơn hẳn nhưng vẫn đang đi, hết 90 s là bỏ -> "Không tới được portal"; H đo 1/20 đỏ khi hai bản chạy song song, 0/20 khi chạy riêng, và CI main 21/12). Mỗi lần
+ * cách đích gần hơn `APPROACH_MIN_GAIN_PX` so với mốc tiến cuối thì hạn được tính lại từ lúc đó; không tiến thêm được trong `stallMs` thì bỏ (bot kẹt thật vẫn đỏ
+ * đúng hạn cũ); trần `capMs` cho cả vòng. `now` chèn được để test bằng đồng hồ giả. Luôn chạy ít nhất một lượt.
+ */
+export async function approachByProgress(opts: {
+  step: () => Promise<boolean>;
+  dist: () => number;
+  checkAbort: () => void;
+  now?: () => number;
+  stallMs?: number;
+  capMs?: number;
+  minGainPx?: number;
+}): Promise<ApproachResult> {
+  const now = opts.now ?? Date.now;
+  const stallMs = opts.stallMs ?? APPROACH_STALL_MS;
+  const capMs = opts.capMs ?? APPROACH_CAP_MS;
+  const minGain = opts.minGainPx ?? APPROACH_MIN_GAIN_PX;
+  const t0 = now();
+  const startDist = opts.dist();
+  let bestDist = startDist;
+  let bestAt = t0;
+  let loops = 0;
+  for (;;) {
+    opts.checkAbort();
+    loops++;
+    const arrived = await opts.step();
+    const t = now();
+    const d = opts.dist();
+    if (arrived || t - bestAt >= stallMs || t - t0 >= capMs) {
+      // `arrived` thắng hạn: vừa tới đúng lúc hết hạn vẫn là tới.
+      return { arrived, loops, startDist, endDist: d, elapsedMs: t - t0 };
+    }
+    // Chưa đọc được vị trí (`Infinity`) thì KHÔNG tính là tiến: `Infinity <= Infinity - 60` đúng và sẽ gia hạn mãi tới trần.
+    if (Number.isFinite(d) && d <= bestDist - minGain) {
+      bestDist = d;
+      bestAt = t;
+    }
+  }
+}
+
 /**
  * Rút sớm theo TỐC ĐỘ mất máu: nhận sát thương >= `FLEE_LOSS_ENTER` khí huyết tối đa trong `FLEE_LOSS_WINDOW_MS` (đòn dồn: 6/6 lượt bot gục
  * ở bước Cương Thi rơi từ > 80 % xuống gần 0 trong < 10 s, quá nhanh cho mốc 50 %). Đo bằng tin `dmg` của máy chủ chứ KHÔNG bằng chênh lệch
@@ -1642,24 +1700,28 @@ export async function walkSingleQuest(
         // ngân sách (checkAbort ném khi abort / rớt mạng). moveTo dừng ở dist<=48 < portal.r+PORTAL_SLACK
         // (portal.r=64, PORTAL_SLACK=24 -> server chấp nhận dist<=88) nên đạt là đảm bảo server nhận.
         const atPortalDist = 48;
-        let atPortal = false;
-        const approachDeadline = Date.now() + 90000; // ngân sách tổng tới cổng (mỗi moveTo ~22 s)
-        while (!atPortal && Date.now() < approachDeadline) {
-          checkAbort();
-          atPortal = await moveTo(
-            room!,
-            portal.x,
-            portal.y,
-            atPortalDist,
-            currentMapId,
-            undefined,
-            undefined,
-            checkAbort,
-          );
-        }
-        if (!atPortal) {
+        const distToPortalNow = () => {
+          const me0 = room!.state.players?.get(room!.sessionId);
+          return me0 ? Math.hypot(me0.x - portal.x, me0.y - portal.y) : Infinity;
+        };
+        const approach = await approachByProgress({
+          step: () =>
+            moveTo(
+              room!,
+              portal.x,
+              portal.y,
+              atPortalDist,
+              currentMapId,
+              undefined,
+              undefined,
+              checkAbort,
+            ),
+          dist: distToPortalNow,
+          checkAbort,
+        });
+        if (!approach.arrived) {
           throw new Error(
-            `Không tới được portal '${portal.id}' trong ngân sách. Toast: ${lastToast}`,
+            `Không tới được portal '${portal.id}' (hạn theo tiến độ: ${approach.loops} lượt moveTo, cách cổng ${Math.round(approach.startDist)} -> ${Math.round(approach.endDist)} px sau ${approach.elapsedMs} ms; không tiến thêm ${APPROACH_STALL_MS} ms hoặc quá trần ${APPROACH_CAP_MS} ms). Toast: ${lastToast}`,
           );
         }
 
