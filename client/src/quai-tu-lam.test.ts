@@ -976,6 +976,8 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "Q-16",
       "Q-17",
       "Q-18",
+      "Q-29",
+      "Q-30",
       "Q-31",
       "Q-32",
       "Q-33",
