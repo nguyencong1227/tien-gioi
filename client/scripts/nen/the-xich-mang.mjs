@@ -1,7 +1,7 @@
 // NEN-07: thẻ trùm XÍCH MÃNG tự làm, 180x180, dựng bằng bộ khung `khung.mjs` (#2379, lô 2).
 // Cảnh: chiều hồng ấm, núi đá đỏ nhọn ở xa có sương; cành đào hồng rủ từ hai góc trên; trăn đỏ khổng lồ cuộn khúc trên tảng đá rêu,
 // ngẩng đầu về bên trái, lè lưỡi; hoa đào rụng và bụi hoa ở chân khung. Không chữ, không người.
-import { bayer, mix, Nen, rng } from "./khung.mjs";
+import { bayer, mix, Nen, ong, rng } from "./khung.mjs";
 
 export const W = 180;
 export const H = 180;
@@ -32,110 +32,12 @@ const P = {
   than: 0x4a2e2c,
 };
 
-/** Đường cong Catmull-Rom qua các điểm, lấy mẫu dày (~0,5 điểm ảnh một bước). Trả [[x, y], ...]. */
-function duong(pts) {
-  const out = [];
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const p0 = pts[Math.max(0, i - 1)];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[Math.min(pts.length - 1, i + 2)];
-    const n = Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 2);
-    for (let k = 0; k < n; k++) {
-      const t = k / n;
-      const t2 = t * t;
-      const t3 = t2 * t;
-      const f = (a, b, c, d) =>
-        0.5 *
-        (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
-    }
-  }
-  out.push(pts[pts.length - 1]);
-  return out;
-}
-
-/**
- * Thân trăn: ống tròn chạy theo đường cong từ ĐUÔI tới CỔ, bán kính `ban(t)` (t 0..1). Đoạn vẽ sau nằm trên đoạn trước (chỗ khúc cuộn
- * chồng lên nhau có viền tối tách khúc), tô theo bộ đệm: mỗi điểm ảnh nhớ mẫu nào phủ nó và lệch ngang bao nhiêu, rồi mới tô màu
- * (lưng đỏ có vằn yên ngựa sẫm, sườn sáng phía trên-trái, dải bụng ngà phía dưới).
- */
+/** Thân trăn: ống `ong` của khung; lưng đỏ có vằn yên ngựa sẫm, sườn sáng phía trên-trái, dải bụng ngà phía dưới, bóng đổ lên đá. */
 function thanTran(n, pts, ban) {
-  const m = duong(pts);
-  const N = m.length;
-  const idx = new Int32Array(n.w * n.h).fill(-1);
-  const lat = new Float32Array(n.w * n.h);
-  const loai = new Uint8Array(n.w * n.h); // 0 trống, 1 thân, 2 viền
-  // bóng đổ của phần thân nằm (trước 75 % chiều dài) lên đá: lệch xuống-phải, tô một lần mỗi điểm
-  const bong = new Uint8Array(n.w * n.h);
-  for (let i = 0; i < N * 0.75; i++) {
-    const [x, y] = m[i];
-    const r = ban(i / (N - 1));
-    for (let yy = Math.floor(y + 3 - r); yy <= y + 3 + r; yy++)
-      for (let xx = Math.floor(x + 2 - r); xx <= x + 2 + r; xx++)
-        if (
-          xx >= 0 &&
-          yy >= 0 &&
-          xx < n.w &&
-          yy < n.h &&
-          Math.hypot(xx + 0.5 - x - 2, yy + 0.5 - y - 3) <= r
-        )
-          bong[yy * n.w + xx] = 1;
-  }
-  for (let k = 0; k < bong.length; k++)
-    if (bong[k]) n.phu(k % n.w, Math.floor(k / n.w), P.daToi, 0.55);
-  const xa = 10; // hai mẫu cách nhau quá `xa` bước là hai khúc khác nhau (chỗ cuộn chồng)
-  for (let i = 0; i < N; i++) {
-    const [x, y] = m[i];
-    const a = m[Math.max(0, i - 1)];
-    const b = m[Math.min(N - 1, i + 1)];
-    const tx = b[0] - a[0];
-    const ty = b[1] - a[1];
-    const tl = Math.hypot(tx, ty) || 1;
-    const nx = -ty / tl;
-    const ny = tx / tl;
-    const r = ban(i / (N - 1));
-    for (let yy = Math.floor(y - r - 2); yy <= y + r + 2; yy++)
-      for (let xx = Math.floor(x - r - 2); xx <= x + r + 2; xx++) {
-        if (xx < 0 || yy < 0 || xx >= n.w || yy >= n.h) continue;
-        const dx = xx + 0.5 - x;
-        const dy = yy + 0.5 - y;
-        const d = Math.hypot(dx, dy);
-        const k = yy * n.w + xx;
-        if (d <= r) {
-          idx[k] = i;
-          loai[k] = 1;
-          lat[k] = (dx * nx + dy * ny) / r;
-        } else if (d <= r + 1.1 && (loai[k] !== 1 || i - idx[k] > xa)) {
-          idx[k] = i;
-          loai[k] = 2;
-        }
-      }
-  }
-  // chiều dài cung tới từng mẫu (vằn đều theo thân)
-  const cung = new Float32Array(N);
-  for (let i = 1; i < N; i++)
-    cung[i] = cung[i - 1] + Math.hypot(m[i][0] - m[i - 1][0], m[i][1] - m[i - 1][1]);
-  for (let y = 0; y < n.h; y++)
-    for (let x = 0; x < n.w; x++) {
-      const k = y * n.w + x;
-      if (loai[k] === 0) continue;
-      if (loai[k] === 2) {
-        n.set(x, y, P.vien);
-        continue;
-      }
-      const i = idx[k];
-      const a = m[Math.max(0, i - 1)];
-      const b = m[Math.min(N - 1, i + 1)];
-      const tl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      // pháp tuyến hướng về phía có lat > 0; "lên" = thành phần y âm
-      const nyv = (b[0] - a[0]) / tl;
-      const l = lat[k];
-      const huongLen = -nyv * l; // > 0: điểm nằm ở nửa trên của ống trên màn
-      const nxv = -(b[1] - a[1]) / tl;
-      const sang =
-        0.6 * Math.sqrt(Math.max(0, 1 - l * l)) + 0.5 * (-nxv * l * 0.6 + huongLen * 0.8);
-      const s = cung[i];
+  return ong(n, pts, ban, {
+    vien: P.vien,
+    bong: P.daToi,
+    to: ({ x, y, l, huongLen, sang, cung: s }) => {
       let c;
       if (huongLen < -0.55) c = huongLen < -0.85 ? P.bungToi : P.bung;
       else if (sang > 0.82) c = P.tranSang;
@@ -147,9 +49,9 @@ function thanTran(n, pts, ban) {
       if (huongLen > -0.4 && Math.abs(l + 0.1) < rongVan) c = sang > 0.82 ? P.tranBong : P.vay;
       // vảy: hoà sắc thưa theo ô 2x2 trên phần đỏ
       if (c === P.tran && bayer(x * 2, y * 2) < 0.12) c = P.tranBong;
-      n.set(x, y, c);
-    }
-  return m;
+      return c;
+    },
+  });
 }
 
 /**

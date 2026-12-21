@@ -43,6 +43,7 @@ const CASES = [
   "NEN-05",
   "NEN-06",
   "NEN-07",
+  "NEN-08",
   "NEN-11",
 ] as const;
 
@@ -420,5 +421,56 @@ describe("thẻ trùm NEN-07 Xích Mãng: trăn đỏ trên đá rêu dưới ho
     const nui = (r: number, g: number, b: number) =>
       r > 110 && r < 170 && g < 110 && b < 110 && r - g > 30;
     expect(dem(p, nui, 70, 110, 30, 60)).toBeGreaterThan(100);
+  });
+});
+
+describe("thẻ trùm NEN-08 Hắc Giao: giao long đen trên bãi bùn giữa đầm sương", () => {
+  const dem = (
+    p: Img,
+    f: (r: number, g: number, b: number) => boolean,
+    x0 = 0,
+    x1 = p.w,
+    y0 = 0,
+    y1 = p.h,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!)) n++;
+      }
+    return n;
+  };
+  const den = (r: number, g: number, b: number) => r + g + b < 120;
+  it("tông LỤC SƯƠNG (lục trung bình > đỏ + 8, > lam + 8)", () => {
+    const p = img(outA, "NEN-08");
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    for (let i = 0; i < p.data.length; i += 4) {
+      r += p.data[i]!;
+      g += p.data[i + 1]!;
+      b += p.data[i + 2]!;
+    }
+    expect(g).toBeGreaterThan(r + 8 * p.w * p.h);
+    expect(g).toBeGreaterThan(b + 8 * p.w * p.h);
+  });
+  it("giao long là khối ĐEN lớn giữa thẻ, có vây gai trên lưng khúc vồng", () => {
+    const p = img(outA, "NEN-08");
+    expect(dem(p, den, 40, 170, 55, 145)).toBeGreaterThan(2800);
+    expect(dem(p, den, 80, 170, 70, 100)).toBeGreaterThan(450);
+  });
+  it("đầu bên trái-trên há miệng: lòng miệng đỏ thẫm, nanh trắng, mắt vàng", () => {
+    const p = img(outA, "NEN-08");
+    expect(dem(p, (r, g, b) => r > 80 && g < 50 && b < 60, 25, 75, 38, 70)).toBeGreaterThan(90);
+    expect(dem(p, (r, g, b) => r > 220 && g > 220 && b > 200, 25, 75, 38, 70)).toBeGreaterThan(6);
+    expect(
+      dem(p, (r, g, b) => r > 200 && g > 170 && b < 90, 25, 75, 38, 70),
+    ).toBeGreaterThanOrEqual(3);
+  });
+  it("cây chết tối ở HAI bên khung", () => {
+    const p = img(outA, "NEN-08");
+    expect(dem(p, den, 0, 24, 0, 150)).toBeGreaterThan(800);
+    expect(dem(p, den, 160, p.w, 0, 150)).toBeGreaterThan(300);
   });
 });
