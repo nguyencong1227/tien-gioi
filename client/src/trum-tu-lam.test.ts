@@ -42,6 +42,7 @@ const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.
 const CASES = [
   ["van_kiem_oan_hon", "T-17", "atlas-dai_thua"],
   ["ngu_to_tan_tran", "T-18", "atlas-dai_thua"],
+  ["tan_bang_lao_to", "T-19", "atlas-do_kiep"],
 ] as const;
 const GOI: Record<string, string> = Object.fromEntries(CASES.map(([id, , goi]) => [id, goi]));
 
@@ -252,5 +253,28 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
     expect(
       vung(p, (r, g, _b, a) => a >= 90 && a < 255 && r > 150 && g > 120, 0, p.w, 78, 100),
     ).toBeGreaterThanOrEqual(120);
+  });
+  it("Tàn Bằng Lão Tổ: cánh LÀNH giơ cao phía sau (trên-trái), cánh GÃY xám tàn rủ trước thân, mỏ móc vàng ở đầu bên phải, mắt sáng, sương băng bay", () => {
+    const p = moi("tan_bang_lao_to");
+    expect(
+      vung(p, (r, g, b, a) => a === 255 && r > 200 && g > 150 && b < 130, 84, 104, 14, 32),
+    ).toBeGreaterThanOrEqual(30);
+    expect(
+      vung(p, (r, _g, b, a) => a === 255 && b > 170 && r > 110, 8, 52, 3, 30),
+    ).toBeGreaterThanOrEqual(180);
+    expect(
+      vung(
+        p,
+        (r, g, b, a) => a === 255 && r > 90 && r < 200 && b > r + 12 && b - r < 45 && g > r,
+        16,
+        46,
+        46,
+        67,
+      ),
+    ).toBeGreaterThanOrEqual(130);
+    expect(dem(p, (r, g, b) => r === 0xea && g === 0xff && b === 0xff)).toBeGreaterThanOrEqual(2);
+    expect(
+      vung(p, (_r, _g, b, a) => a >= 80 && a < 255 && b > 220, 0, p.w, 0, p.h),
+    ).toBeGreaterThanOrEqual(8);
   });
 });

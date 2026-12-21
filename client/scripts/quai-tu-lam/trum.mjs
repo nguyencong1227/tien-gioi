@@ -30,6 +30,18 @@ export const TRUM_TU_LAM = {
     chu_thich:
       "Ngũ Tổ Tàn Trận 150x110 x2 nhịp: năm lão tổ trùm mũ áo năm sắc trên bệ đá xếp vòng cung, tay bắt ấn, mắt sáng; đĩa trận đồng vỡ phía sau, trận đồ ngôi sao sáng dưới chân",
   },
+  tan_bang_lao_to: {
+    ma: "T-19",
+    goi: "atlas-do_kiep",
+    w: 108,
+    h: 84,
+    giap: 0xb8d4ec,
+    hon: 0xdff2ff,
+    kiem: 0xd8b060,
+    mat: 0xeaffff,
+    chu_thich:
+      "Tàn Bằng Lão Tổ 108x84 x2 nhịp: chim Bằng cổ lông băng, một cánh lành xoè cao nhiều lớp lông, một cánh gãy rách rủ sau lưng, mỏ móc vàng, mào vuốt sau, mắt sáng, sương băng bay",
+  },
 };
 
 const NGAY = "2026-12-21";
@@ -333,6 +345,134 @@ export function veTrum(id, buoc) {
         ],
         (xx) => (xx < x + lac ? 0xe8e4dc : 0xb8b2a6),
       );
+    }
+  }
+  if (id === "tan_bang_lao_to") {
+    const L = thang(p.giap, 5, { toi: 0x1a2a48, sang: 0xffffff }); // lông băng
+    const V = thang(p.kiem, 4, { toi: 0x3a2a10, sang: 0xfff4d0 }); // mỏ / vuốt vàng
+    const vo = nhip ? -3 : 3; // cánh vỗ
+    const hs = nhip ? 1 : 0; // đầu nhún
+    /** Lông vũ dài: gốc (x0, y0) -> ngọn (x1, y1), nửa rộng `rong` ở gốc thu nhọn về ngọn; nửa trên-trái sáng, sống lông tối. */
+    const long = (x0, y0, x1, y1, rong, R, { rach = 0 } = {}) => {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const l = Math.hypot(dx, dy) || 1;
+      const ux = dx / l;
+      const uy = dy / l;
+      for (let t = 0; t <= l; t += 0.5) {
+        const w = rong * (1 - (t / l) ** 1.6);
+        // lông rách: khuyết vài khúc dọc mép ngọn
+        if (rach && t > l * 0.45 && Math.sin(t * 1.7 + rach) > 0.35) continue;
+        for (let k = -w; k <= w; k += 0.5) {
+          const c = Math.abs(k) < 0.5 ? R[1] : k < 0 ? R[3] : R[2];
+          v.px(x0 + ux * t - uy * k, y0 + uy * t + ux * k, c);
+        }
+      }
+    };
+    // --- bóng
+    v.bong(52, 70, 26, 2.6, 80);
+    const LX = L.map((c) => mix(c, 0x0a1428, 0.3));
+    // --- cánh LÀNH (phía XA, sau thân): giơ cao, xương cánh từ vai lên cổ tay, lông sơ cấp dài xoè về sau-trên
+    const vai = [56, 38];
+    const coTay = [42, 18 + vo * 0.6];
+    long(vai[0], vai[1], coTay[0], coTay[1], 3.6, LX);
+    for (let i = 0; i < 7; i++) {
+      const g = -2.35 - i * 0.15 + vo * 0.01;
+      const dai = 26 - i * 1.4;
+      long(
+        coTay[0] + i * 1.3,
+        coTay[1] + i * 1.8,
+        coTay[0] + Math.cos(g) * dai,
+        Math.max(4, coTay[1] + Math.sin(g) * dai + i * 2.2),
+        2.4,
+        LX,
+      );
+    }
+    // --- đuôi: lông dài trải về trái-dưới
+    for (let i = 0; i < 5; i++) long(32, 50, 5 + i * 2, 52 + i * 2.6, 2.6, L);
+    // --- chân + vuốt (sau thân để thân che đùi)
+    for (const [gx, bx] of [
+      [48, 46],
+      [58, 60],
+    ]) {
+      long(gx, 54, bx, 65, 1.6, V);
+      for (const dx of [-3, 0, 3]) long(bx, 65, bx + dx, 67.5, 0.9, V);
+    }
+    // --- thân: khối lông thuôn nghiêng + vảy lông ngực
+    khoi(48, 46, 21, 11, L, { lech: 0.04 });
+    khoi(60, 44, 9, 9, L, { lech: 0.08 }); // ngực ưỡn
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 3; j++) {
+        const x = 61 + j * 3.5 - i;
+        const y = 41 + i * 3.2;
+        v.px(x, y, L[1]);
+        v.px(x + 1, y + 1, L[1]);
+      }
+    // --- cổ dài thon cong + đầu
+    for (let t = 0; t <= 1; t += 0.04) {
+      const x = 64 + t * 14 + Math.sin(t * Math.PI) * 2;
+      const y = 40 - t * 18 + hs * t;
+      khoi(x, y, 4.6 - t * 1.4, 4.6 - t * 1.4, L, { lech: 0.06 });
+    }
+    khoi(82, 21 + hs, 7, 5.6, L, { lech: 0.08 });
+    // mào lông vuốt ra sau
+    for (const [tx, ty] of [
+      [66, 10],
+      [69, 7],
+      [73, 6],
+    ])
+      long(80, 18 + hs, tx, ty + hs, 1.7, L);
+    // mỏ móc vàng dài: hàm trên móc xuống, hàm dưới ngắn
+    v.da(
+      [
+        [86, 18 + hs],
+        [100, 20 + hs],
+        [102, 26 + hs],
+        [97, 23.5 + hs],
+        [87, 24 + hs],
+      ],
+      (x, y) => (y < 21 + hs ? V[3] : V[2]),
+    );
+    v.da(
+      [
+        [87, 24.5 + hs],
+        [95, 25 + hs],
+        [87, 27 + hs],
+      ],
+      V[1],
+    );
+    // mắt sáng có quầng
+    for (let yy = -2; yy <= 2; yy++)
+      for (let xx = -2; xx <= 2; xx++)
+        if (xx * xx + yy * yy <= 5) v.hoa(83 + xx, 20 + hs + yy, 0x9fe8ff, 90);
+    v.px(83, 20 + hs, p.mat);
+    v.px(84, 20 + hs, p.mat);
+    v.px(84, 21 + hs, 0x0a1428);
+    // --- cánh GÃY (phía GẦN, trước thân): lông ngả xám tàn, xương cánh gập lệch xuống, lông rách thưa rủ gần chạm đất
+    const LG = thang(0x8e9cb4, 5, { toi: 0x141c2c, sang: 0xe8eef8 });
+    long(54, 40, 40, 47, 3.4, LG);
+    long(40, 47, 34, 58 + hs, 2.8, LG); // cẳng cánh gãy gập ngược
+    v.px(40, 47, LG[0]);
+    v.px(39, 48, LG[0]);
+    for (let i = 0; i < 6; i++)
+      long(37 - i * 0.5, 49 + i * 1.6, 20 + i * 2.6, 60 + i * 1.2 + hs * 0.5, 2.3, LG, {
+        rach: i + 1,
+      });
+    // vài lông rụng rời dưới đất
+    long(16, 66, 24, 65, 1, L);
+    long(70, 66.5, 76, 66, 1, L);
+    // --- sương băng bay quanh (bán trong suốt)
+    for (const [x, y] of [
+      [14, 30],
+      [22, 44],
+      [92, 44],
+      [100, 34],
+      [10, 46],
+      [86, 60],
+      [24, 12],
+    ]) {
+      v.hoa(x + vo * 0.3, y, p.hon, 160);
+      v.hoa(x + 1 + vo * 0.3, y, p.hon, 90);
     }
   }
   v.vien(mix(p.giap, 0x02040c, 0.86), { dam: 0.8 });
