@@ -1,6 +1,6 @@
 /**
  * Cửa hàng NPC + Lò Rèn / Lò Đan / Bàn Phù (#32, #100, #514), NẠP LƯỜI (#1702 P2, #2383 ứng viên 2; xem `panels-loader.ts`): chỉ cần khi người chơi nói chuyện với NPC bán hàng / thợ,
- * nên không nằm trong gói khởi động (kéo theo `recipes.ts`, `forge-fee.ts`, `craft-ui.ts`, `shop-qty.ts`... ra khỏi `index-*.js`). Chunk `ui-panels-*.js` được tải SẴN lúc rảnh nên lần mở đầu thường không chờ.
+ * nên không nằm trong gói khởi động (kéo `forge-fee.ts`, `shop-qty.ts`, `shop-filter.ts` ra khỏi `index-*.js`; `recipes.ts` và `craft-ui.ts` VẪN ở gói khởi động vì móc `?debug=1` `__craftData` / `__catalog` của `main.ts` đọc đồng bộ `RECIPES` và `dialog-opt.ts` dùng `craft-ui.ts`). Chunk `ui-panels-*.js` được tải SẴN lúc rảnh nên lần mở đầu thường không chờ.
  *
  * `ui.ts` giữ cờ ý định mở (`shopModalOpen`, `forgeModalOpen`), ví, túi đồ, `lastForgedItemId` và vỏ mỏng `toggleShopModal` / `toggleForgeModal` (hiện / ẩn hộp, `modalStack`, trả focus);
  * phần VẼ danh sách, ô số lượng, bộ lọc và trạng thái riêng của cửa hàng (NPC đang mở, tab Mua / Bán, chuỗi tìm, số lượng nhớ) ở đây. Module này chỉ import module LÁ (không import `ui.ts`);
