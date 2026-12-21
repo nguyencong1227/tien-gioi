@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const ui = readFileSync(new URL("./ui.ts", import.meta.url), "utf8");
+// Phần VẼ cửa hàng / lò rèn nằm ở panel nạp lười (#2383 ứng viên 2); `ui.ts` giữ vỏ mỏng `toggleShopModal` và nối qua `withShopForge`.
+const panel = readFileSync(new URL("./panels/shop-forge-modal.ts", import.meta.url), "utf8");
 const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
 
 /** Thân khối của MỘT quy tắc CSS có bộ chọn đúng bằng `selector` (đứng sau `}` hoặc dấu đóng chú thích). */
@@ -14,11 +16,11 @@ function ruleBody(selector: string): string | null {
   return m ? m[1] : null;
 }
 
-/** Thân hàm `function name(` trong ui.ts (từ chữ ký tới `\n}` đầu tiên). */
+/** Thân hàm `function name(` trong panel cửa hàng (từ chữ ký tới `\n}` đầu tiên). */
 function fnBody(name: string): string {
-  const start = ui.indexOf(`function ${name}(`);
+  const start = panel.indexOf(`function ${name}(`);
   expect(start, `không thấy hàm ${name}`).toBeGreaterThan(0);
-  return ui.slice(start, ui.indexOf("\n}\n", start));
+  return panel.slice(start, panel.indexOf("\n}\n", start));
 }
 
 describe("HTML: thanh tìm món nằm giữa hai thẻ Mua / Bán và danh sách", () => {
@@ -75,13 +77,21 @@ describe("ui.ts: nối ô tìm vào vẽ lại danh sách mua", () => {
     const start = ui.indexOf("toggleShopModal(force?: boolean) {");
     expect(start).toBeGreaterThan(0);
     const body = ui.slice(start, ui.indexOf("\n  },", start));
-    expect(body).toMatch(/shopQuery = ""/);
-    expect(body).toMatch(/shop-q"\)[^;]*\n?[^;]*value = ""|q\.value = ""/);
-    // đặt lại TRƯỚC khi vẽ
-    expect(body.indexOf('shopQuery = ""')).toBeLessThan(body.indexOf("renderShopModal()"));
+    // đặt lại TRƯỚC khi vẽ (cùng hàng đợi của bộ chạy panel nên đúng thứ tự gọi)
+    expect(body).toContain("s.resetShopQuery()");
+    expect(body.indexOf("s.resetShopQuery()")).toBeLessThan(body.indexOf("renderShopModal()"));
+    // phần xoá thật ở panel: chuỗi tìm VÀ ô nhập
+    const reset = panel.slice(panel.indexOf("export function resetShopQuery"));
+    const resetBody = reset.slice(0, reset.indexOf("\n}\n"));
+    expect(resetBody).toMatch(/shopQuery = ""/);
+    expect(resetBody).toMatch(/shop-q"\)[^;]*;?\s*if \(q\) q\.value = ""|q\.value = ""/);
   });
-  it("bindShopFilter được gọi lúc dựng giao diện", () => {
-    expect(ui).toMatch(/^\s*bindShopFilter\(\);/m);
+  it("bindShopFilter được gọi MỘT lần lúc panel `init` (ô tìm nằm sẵn trong index.html)", () => {
+    const init = panel.slice(panel.indexOf("export function init("));
+    const body = init.slice(0, init.indexOf("\n}\n"));
+    expect(body).toMatch(/^\s*bindShopFilter\(\);/m);
+    expect(body).toMatch(/if \(wired\) return;/);
+    expect(ui).not.toMatch(/^\s*bindShopFilter\(\);/m); // không còn gọi ở ui.ts
   });
 });
 

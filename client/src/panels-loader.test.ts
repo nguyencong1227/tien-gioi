@@ -263,6 +263,39 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     }
   });
 
+  it("module CHỈ cửa hàng NPC / Lò Rèn dùng (forge-fee, shop-qty, shop-filter, panels/shop-forge-modal) nằm trong chunk lười, KHÔNG trong bao đóng tĩnh của main.ts (#2383 ứng viên 2)", () => {
+    const fromPanels = new Set([...staticClosure(path.join(here, "ui-panels.ts"))].map(rel));
+    for (const f of [
+      "forge-fee.ts",
+      "shop-qty.ts",
+      "shop-filter.ts",
+      "panels/shop-forge-modal.ts",
+    ]) {
+      expect(fromPanels.has(f), `${f} phải nằm trong chunk lười`).toBe(true);
+      expect(
+        startup.has(f),
+        `${f} bị kéo vào gói khởi động (ai đó import tĩnh nó ở ui.ts / main.ts?)`,
+      ).toBe(false);
+    }
+  });
+
+  it("`ui.ts` nối cửa hàng / lò rèn qua bộ chạy có hàng đợi, không giữ lại phần vẽ (đã chuyển sang panels/shop-forge-modal.ts)", () => {
+    const ui = fs.readFileSync(path.join(here, "ui.ts"), "utf8");
+    expect(ui).toMatch(
+      /createPanelRunner\(uiPanelsLoader, \(m\) => m\.shopForge\.init\(shopForgeDeps\)\)/,
+    );
+    for (const gone of [
+      "function renderShopBuyImpl",
+      "function renderShopSellImpl",
+      "function renderForgeModalImpl",
+      "function createShopQty",
+    ])
+      expect(ui.includes(gone), `${gone} còn trong ui.ts`).toBe(false);
+    expect(fs.readFileSync(path.join(here, "ui-panels.ts"), "utf8")).toContain(
+      'export * as shopForge from "./panels/shop-forge-modal"',
+    );
+  });
+
   it("mã trong panels/ chỉ import module LÁ: KHÔNG import ui.ts (vòng phụ thuộc với vỏ mỏng của ui.ts)", () => {
     const dir = path.join(here, "panels");
     const panels = fs.readdirSync(dir).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
