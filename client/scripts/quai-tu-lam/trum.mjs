@@ -17,6 +17,19 @@ export const TRUM_TU_LAM = {
     chu_thich:
       "Vạn Kiếm Oán Hồn 102x126 x2 nhịp: hồn tướng giáp ma lơ lửng, vòng kiếm xoè sau lưng, thân cắm kiếm gãy, mặt nạ tối hai mắt sáng, nửa dưới tan thành khói",
   },
+  ngu_to_tan_tran: {
+    ma: "T-18",
+    goi: "atlas-dai_thua",
+    w: 150,
+    h: 110,
+    giap: 0xc8a050,
+    hon: 0xffe08a,
+    kiem: 0xd8d2c0,
+    mat: 0xfff4c0,
+    ao: [0xc8a050, 0x5f9a82, 0xb25a44, 0x6f8fb8, 0xd8d2c0],
+    chu_thich:
+      "Ngũ Tổ Tàn Trận 150x110 x2 nhịp: năm lão tổ trùm mũ áo năm sắc trên bệ đá xếp vòng cung, tay bắt ấn, mắt sáng; đĩa trận đồng vỡ phía sau, trận đồ ngôi sao sáng dưới chân",
+  },
 };
 
 const NGAY = "2026-12-21";
@@ -197,6 +210,129 @@ export function veTrum(id, buoc) {
         for (let xx = -3; xx <= 3; xx++)
           if (xx * xx + yy * yy * 2 <= 9) v.hoa(ex + xx, Y(45) + yy, 0x9fe8ff, 80);
       v.chunhat(ex - 1, Math.round(Y(45)), ex + 1, Math.round(Y(45)), p.mat);
+    }
+  }
+  if (id === "ngu_to_tan_tran") {
+    const D = thang(p.giap, 5, { toi: 0x2a1808, sang: 0xfff4d0 }); // đồng
+    const S = thang(0x6a6258, 4, { toi: 0x1a1610, sang: 0xd8d0c0 }); // đá bệ
+    const nhay = nhip ? 1 : 0; // trận đồ sáng nhịp
+    const cx = 75;
+    // --- bóng
+    v.bong(cx, 99, 68, 3, 80);
+    // --- đĩa trận đồng VỠ phía sau: vành ngoài, vành trong, ngôi sao khắc, vết nứt, mảng vỡ góc trên phải
+    const dx0 = cx;
+    const dy0 = 42;
+    const R0 = 38;
+    for (let y = dy0 - R0; y <= dy0 + R0; y++)
+      for (let x = dx0 - R0; x <= dx0 + R0; x++) {
+        const ux = (x + 0.5 - dx0) / R0;
+        const uy = (y + 0.5 - dy0) / R0;
+        const d = Math.hypot(ux, uy);
+        if (d > 1) continue;
+        // mảng vỡ: nêm góc trên-phải bị khuyết, mép răng cưa
+        const g = Math.atan2(uy, ux);
+        const rang = Math.sin(d * 23) * 0.06;
+        if (g > -1.25 + rang && g < -0.45 + rang && d > 0.42) continue;
+        const l = sang(ux * 0.7, uy * 0.7) - 0.1;
+        let c = bac(D, Math.max(0, Math.min(1, l)), x, y);
+        if (Math.abs(d - 0.93) < 0.035 || Math.abs(d - 0.7) < 0.03) c = D[0];
+        if (Math.abs(d - 0.95) < 0.02) c = D[4];
+        v.px(x, y, c);
+      }
+    // ngôi sao khắc trên đĩa (đường tối mảnh) + vết nứt
+    const sao = [];
+    for (let i = 0; i < 5; i++) {
+      const g = -Math.PI / 2 + (i * 4 * Math.PI) / 5;
+      sao.push([dx0 + Math.cos(g) * R0 * 0.66, dy0 + Math.sin(g) * R0 * 0.66]);
+    }
+    for (let i = 0; i < 5; i++)
+      v.net(sao[i][0], sao[i][1], sao[(i + 1) % 5][0], sao[(i + 1) % 5][1], D[1]);
+    v.net(dx0 + 6, dy0 - 10, dx0 - 4, dy0 + 6, D[0]);
+    v.net(dx0 - 4, dy0 + 6, dx0 - 14, dy0 + 10, D[0]);
+    // --- trận đồ ngôi sao phát sáng dưới chân (phối cảnh elip), sáng hơn ở nhịp 2
+    const gx = cx;
+    const gy = 91;
+    const rx = 66;
+    const ry = 11;
+    const sang2 = nhay ? 150 : 110;
+    for (let g = 0; g < Math.PI * 2; g += 0.01)
+      v.hoa(gx + Math.cos(g) * rx, gy + Math.sin(g) * ry, p.hon, sang2);
+    const dinh = [];
+    for (let i = 0; i < 5; i++) {
+      const g = -Math.PI / 2 + (i * 4 * Math.PI) / 5;
+      dinh.push([gx + Math.cos(g) * rx * 0.9, gy + Math.sin(g) * ry * 0.9]);
+    }
+    for (let i = 0; i < 5; i++) {
+      const [x0, y0] = dinh[i];
+      const [x1, y1] = dinh[(i + 1) % 5];
+      const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
+      for (let k = 0; k <= n; k++)
+        v.hoa(x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n, p.hon, sang2 - 20);
+    }
+    // --- năm lão tổ: hai bên đứng sau (cao hơn trên màn), giữa đứng trước
+    const TO = [
+      [20, 91, 0, -1],
+      [130, 91, 4, 1],
+      [46, 95, 1, -1],
+      [104, 95, 3, 1],
+      [75, 98, 2, 0],
+    ];
+    for (const [x, chan, mau, ben] of TO) {
+      const A = thang(p.ao[mau], 5, { toi: 0x140c08, sang: 0xfff8e8 });
+      const lac = (nhip ? 0.6 : -0.6) * (ben === 0 ? 0 : 1); // lắc nhẹ hai bên
+      const vai = chan - 38;
+      // quầng hồn mờ quanh tượng (vẽ TRƯỚC tượng: không phủ lên mắt)
+      for (let yy = vai - 14; yy < chan - 4; yy++)
+        for (let xx = x - 15; xx <= x + 15; xx++) {
+          const d = Math.hypot((xx - x) / 15, (yy - (vai + 12)) / 26);
+          if (d < 1 && d > 0.6) v.hoa(xx, yy, p.hon, Math.round(30 * (1 - d) * (1 + nhay)));
+        }
+      // bệ đá
+      v.chunhat(x - 9, chan - 5, x + 9, chan, (xx, yy) =>
+        yy === chan - 5 ? S[3] : xx < x - 4 ? S[2] : xx > x + 5 ? S[0] : S[1],
+      );
+      // áo choàng hình chuông: rộng dưới, hẹp vai; tô theo pháp tuyến giả (trái sáng)
+      v.da(
+        [
+          [x - 6 + lac, vai],
+          [x + 6 + lac, vai],
+          [x + 11, chan - 5],
+          [x - 11, chan - 5],
+        ],
+        (xx, yy) => {
+          const t = (yy - vai) / 33;
+          const w = 6 + t * 5;
+          const u = (xx - x - lac * (1 - t)) / w;
+          return bac(A, Math.max(0, Math.min(1, 0.62 - u * 0.5 - t * 0.1)), xx, yy);
+        },
+      );
+      // nếp áo dọc + vạt giữa
+      for (let yy = vai + 6; yy < chan - 6; yy++) v.px(x + 3 + (yy - vai) * 0.08, yy, A[1]);
+      v.net(x - 1, vai + 4, x - 1.5, chan - 6, A[3]);
+      // tay áo chập trước ngực + tay bắt ấn (da đồng)
+      khoi(x - 5 + lac, vai + 10, 4, 5, A, { lech: 0.05 });
+      khoi(x + 5 + lac, vai + 10, 4, 5, A, { lech: -0.05 });
+      khoi(x + lac, vai + 9, 2.6, 2.4, thang(0xb48a50, 4, { toi: 0x3a2410, sang: 0xffe8c0 }), {
+        lech: 0.1,
+      });
+      // đai lưng
+      v.chunhat(Math.round(x - 7), vai + 16, Math.round(x + 7), vai + 17, A[0]);
+      // mũ trùm + mặt tối + mắt sáng
+      khoi(x + lac, vai - 5, 6.5, 6.5, A, { lech: 0.08 });
+      v.elip(x + lac, vai - 4, 4, 3.6, 0x120a06);
+      for (const ex of [-2, 1.5]) {
+        v.hoa(x + lac + ex, vai - 4, p.hon, 120);
+        v.px(x + lac + ex, vai - 4, p.mat);
+      }
+      // chòm râu bạc dài rủ từ dưới mặt xuống ngực (lão tổ)
+      v.da(
+        [
+          [x + lac - 3, vai - 1.5],
+          [x + lac + 3, vai - 1.5],
+          [x + lac + 0.5, vai + 8],
+        ],
+        (xx) => (xx < x + lac ? 0xe8e4dc : 0xb8b2a6),
+      );
     }
   }
   v.vien(mix(p.giap, 0x02040c, 0.86), { dam: 0.8 });

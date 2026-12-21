@@ -1650,6 +1650,19 @@
         }
       ]
     },
+    "T-18": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-18/T.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận 150x110 x2 nhịp: năm lão tổ trùm mũ áo năm sắc trên bệ đá xếp vòng cung, tay bắt ấn, mắt sáng; đĩa trận đồng vỡ phía sau, trận đồ ngôi sao sáng dưới chân",
+          "co_goc": [150, 110],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "VP-001": {
       "phuong_an": [
         {

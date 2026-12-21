@@ -39,7 +39,10 @@ const PACKS = fileURLToPath(new URL("../public/packs/", import.meta.url));
 const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
 
 /** Trùm -> mã trang duyệt -> gói chứa hình đang dùng (thêm trùm ở `TRUM_TU_LAM` thì thêm ở đây). */
-const CASES = [["van_kiem_oan_hon", "T-17", "atlas-dai_thua"]] as const;
+const CASES = [
+  ["van_kiem_oan_hon", "T-17", "atlas-dai_thua"],
+  ["ngu_to_tan_tran", "T-18", "atlas-dai_thua"],
+] as const;
 const GOI: Record<string, string> = Object.fromEntries(CASES.map(([id, , goi]) => [id, goi]));
 
 let img: Record<string, Img>;
@@ -212,5 +215,42 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
     expect(vung(p, (_r, _g, _b, a) => a >= 40 && a < 255, 0, p.w, 84, p.h)).toBeGreaterThanOrEqual(
       600,
     );
+  });
+  it("Ngũ Tổ Tàn Trận: NĂM lão tổ áo năm sắc (vàng / lục / đỏ / lam / trắng theo thứ tự trái -> phải), mắt sáng + râu bạc, đĩa trận đồng VỠ một mảng, trận đồ sáng dưới chân", () => {
+    const p = moi("ngu_to_tan_tran");
+    /** Màu trung bình (điểm đặc) quanh thân một lão tổ. */
+    const tb = (x: number) => {
+      const s = [0, 0, 0];
+      let n = 0;
+      for (let y = 62; y < 86; y++)
+        for (let xx = x - 8; xx < x + 8; xx++)
+          if (solid(p, xx, y)) {
+            const c = rgb(p, xx, y);
+            s[0] += c[0];
+            s[1] += c[1];
+            s[2] += c[2];
+            n++;
+          }
+      return s.map((v) => v / n) as [number, number, number];
+    };
+    const [vr, vg, vb] = tb(20);
+    expect(vr > vg && vg > vb + 30).toBe(true);
+    const [lr, lg, lb] = tb(46);
+    expect(lg > lr + 20 && lg > lb + 10).toBe(true);
+    const [dr, dg, db] = tb(75);
+    expect(dr > dg + 40 && dr > db + 50).toBe(true);
+    const [br, bg, bb] = tb(104);
+    expect(bb > br + 25 && bb > bg + 10).toBe(true);
+    const [tr, tg, tbb] = tb(130);
+    expect(Math.min(tr, tg, tbb)).toBeGreaterThan(150);
+    expect(dem(p, (r, g, b) => r === 0xff && g === 0xf4 && b === 0xc0)).toBeGreaterThanOrEqual(10);
+    expect(dem(p, (r, g, b) => r === 0xe8 && g === 0xe4 && b === 0xdc)).toBeGreaterThanOrEqual(40);
+    const dong = (r: number, g: number, b: number, a: number) =>
+      a === 255 && r > 150 && g > 110 && b < 110 && r > b + 60;
+    expect(vung(p, dong, 40, 110, 5, 60)).toBeGreaterThanOrEqual(900);
+    expect(vung(p, dong, 92, 108, 8, 26)).toBeLessThan(20);
+    expect(
+      vung(p, (r, g, _b, a) => a >= 90 && a < 255 && r > 150 && g > 120, 0, p.w, 78, 100),
+    ).toBeGreaterThanOrEqual(120);
   });
 });
