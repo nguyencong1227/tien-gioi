@@ -235,6 +235,16 @@ async function main() {
         `(() => { const s = window.__scene; s.predX = ${x}; s.predY = ${y}; s.facing = 0; return 1; })()`,
       );
     };
+    /**
+     * Ra đòn sát thương theo giây lên người dùng, CHỜ hết hộ thể mạng / hồn lìa xác trước. Trên runner CI chậm trang Chrome có thể đứng hình quá `NET_SILENCE_GHOST_MS` (3 s,
+     * vd lúc chụp ảnh ở ca kéo): máy chủ cho người dùng thành hồn lìa xác, có tin lại thì cấp `NET_SHIELD_MS` (3 s) hộ thể, mà `hurtPlayerDot` bỏ qua đòn khi có hộ thể hay
+     * hồn lìa xác (nightly 21/12 đỏ cả hai lượt: "đòn 300 trừ đúng 300 khí huyết (0)", ảnh lỗi có "Hộ thể 0,3s"). Chờ theo điều kiện rồi ra đòn ĐỒNG BỘ ngay sau khi chờ xong
+     * (máy chủ chạy cùng tiến trình: không có tick hay tin nào chen vào giữa).
+     */
+    const hurtWhenVulnerable = async (dmg: number) => {
+      await waitCond(() => !world.shielded.has(sid) && !world.ghosts.has(sid), 12000);
+      hurtPlayerDot(world, sid, me, dmg);
+    };
     /** Đưa người về chỗ đứng, quái về trước mặt, đầy máu + linh lực; quái CHOÁNG dài (không trả đòn / di chuyển); dấu cũ (nếu còn) bị gỡ */
     const reset = async () => {
       stashOthers();
@@ -282,7 +292,7 @@ async function main() {
     };
     serverDiag = () => {
       const c: any = world.ctrl.get(sid);
-      return `người: hp ${me.hp}/${me.maxHp} mp ${me.mp} dead ${me.dead} stunned ${c?.stunned} khiên ${hasStatus(c?.st, "shield", world.now)} windup ${!!c?.windup}; quái: hp ${mon.hp} cách ${Math.round(Math.hypot(mon.x - me.x, mon.y - me.y))} px; stand=(${stand.x},${stand.y}) me=(${me.x},${me.y}) mon=(${mon.x},${mon.y})`;
+      return `người: hp ${me.hp}/${me.maxHp} mp ${me.mp} dead ${me.dead} stunned ${c?.stunned} khiên ${hasStatus(c?.st, "shield", world.now)} windup ${!!c?.windup} hộ thể mạng ${world.shielded.has(sid)} hồn lìa xác ${world.ghosts.has(sid)} im lặng ${c?.silent}; quái: hp ${mon.hp} cách ${Math.round(Math.hypot(mon.x - me.x, mon.y - me.y))} px; stand=(${stand.x},${stand.y}) me=(${me.x},${me.y}) mon=(${mon.x},${mon.y})`;
     };
     await place(stand.x, stand.y);
     await T.waitFor(
@@ -450,7 +460,7 @@ async function main() {
     mon.x = world.map.worldW - 150;
     mon.y = world.map.worldH - 150;
     // đối chứng: chưa có khiên thì sát thương trừ thẳng khí huyết
-    hurtPlayerDot(world, sid, me, 300);
+    await hurtWhenVulnerable(300);
     must(
       me.hp === me.maxHp - 300,
       `đối chứng: chưa khiên, đòn 300 trừ đúng 300 khí huyết (${me.maxHp - me.hp})`,
@@ -468,13 +478,13 @@ async function main() {
       5000,
     );
     const pool = Math.round(0.3 * me.maxHp);
-    hurtPlayerDot(world, sid, me, 300);
+    await hurtWhenVulnerable(300);
     must(
       me.hp === me.maxHp,
       `khiên HẤP THỤ đòn nhỏ: đòn 300 < khiên ${pool} không mất khí huyết (mất ${me.maxHp - me.hp})`,
     );
     // đòn lớn: tổng 300 + 2000 vượt khiên, chỉ phần vượt khiên trừ vào khí huyết
-    hurtPlayerDot(world, sid, me, 2000);
+    await hurtWhenVulnerable(2000);
     const lost = me.maxHp - me.hp;
     must(
       Math.abs(lost - (2300 - pool)) <= 2,
