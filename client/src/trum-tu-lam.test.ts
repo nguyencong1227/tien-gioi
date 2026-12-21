@@ -1,0 +1,214 @@
+// TRÙM TỰ LÀM CHỜ DUYỆT (thân trên bản đồ, T-17..25, lô 1 của 137 mã GIU, mục 89, #2378): `client/scripts/quai-tu-lam/trum.mjs` vẽ,
+// `gen-assets.mjs` chỉ xuất ra TRANG DUYỆT (`--tu-lam`) và ảnh thử (`--xem-thu-tu-lam`: `trum-cu-*` = khung đang dùng, `trum-moi-*` = tự làm).
+// Gói trùm trong game KHÔNG đổi cho tới khi người dùng tick T. Giữ cỡ khung + đường chân của hình đang dùng (khung TRONG GÓI của trùm, không phải
+// bí danh mượn hình ở atlas chính) để thanh máu / bóng / vùng bấm không lệch.
+import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import zlib from "node:zlib";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+interface Img {
+  w: number;
+  h: number;
+  data: Uint8Array;
+}
+/** Giải mã PNG RGBA 8 bit, bộ lọc None (đúng bộ mã hoá của `gen-assets.mjs`). */
+function decode(b: Buffer): Img {
+  const idat: Buffer[] = [];
+  for (let off = 8; off < b.length;) {
+    const len = b.readUInt32BE(off);
+    if (b.toString("ascii", off + 4, off + 8) === "IDAT")
+      idat.push(b.subarray(off + 8, off + 8 + len));
+    off += 12 + len;
+  }
+  const w = b.readUInt32BE(16);
+  const h = b.readUInt32BE(20);
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const data = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) raw.copy(data, y * w * 4, y * (w * 4 + 1) + 1, (y + 1) * (w * 4 + 1));
+  return { w, h, data };
+}
+const sha = (p: Img) => crypto.createHash("sha256").update(p.data).digest("hex");
+const SCRIPT = fileURLToPath(new URL("../scripts/gen-assets.mjs", import.meta.url));
+const TRUM = fileURLToPath(new URL("../scripts/quai-tu-lam/trum.mjs", import.meta.url));
+const PACKS = fileURLToPath(new URL("../public/packs/", import.meta.url));
+const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
+
+/** Trùm -> mã trang duyệt -> gói chứa hình đang dùng (thêm trùm ở `TRUM_TU_LAM` thì thêm ở đây). */
+const CASES = [["van_kiem_oan_hon", "T-17", "atlas-dai_thua"]] as const;
+const GOI: Record<string, string> = Object.fromEntries(CASES.map(([id, , goi]) => [id, goi]));
+
+let img: Record<string, Img>;
+let outDir: string;
+beforeAll(() => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-trum-"));
+  outDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-trum-out-"));
+  execFileSync(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir], { stdio: "pipe" });
+  execFileSync(process.execPath, [SCRIPT, "--tu-lam", outDir], { stdio: "pipe" });
+  img = {};
+  for (const f of fs.readdirSync(dir))
+    if (f.startsWith("trum-"))
+      img[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
+  fs.rmSync(dir, { recursive: true, force: true });
+}, 60000);
+afterAll(() => fs.rmSync(outDir, { recursive: true, force: true }));
+
+const cu = (id: string, b = 0) => img[`trum-cu-${id}-${b}`]!;
+const moi = (id: string, b = 0) => img[`trum-moi-${id}-${b}`]!;
+const solid = (p: Img, x: number, y: number) => p.data[(y * p.w + x) * 4 + 3] === 255;
+const rgb = (p: Img, x: number, y: number) => {
+  const i = (y * p.w + x) * 4;
+  return [p.data[i]!, p.data[i + 1]!, p.data[i + 2]!] as const;
+};
+function bottomRow(p: Img): number {
+  for (let y = p.h - 1; y >= 0; y--) for (let x = 0; x < p.w; x++) if (solid(p, x, y)) return y;
+  return -1;
+}
+/** Đếm điểm đặc thoả điều kiện màu. */
+function dem(p: Img, f: (r: number, g: number, b: number) => boolean): number {
+  let n = 0;
+  for (let y = 0; y < p.h; y++)
+    for (let x = 0; x < p.w; x++) if (solid(p, x, y) && f(...rgb(p, x, y))) n++;
+  return n;
+}
+/** Khung `mon-<id>-<nhịp>` cắt từ gói trùm đang dùng trong game. */
+function khungGoi(id: string, b = 0): Img {
+  const PACK = path.join(PACKS, GOI[id]!);
+  const atlas = JSON.parse(fs.readFileSync(path.join(PACK, "atlas.json"), "utf-8")) as {
+    frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+  };
+  const sheet = decode(fs.readFileSync(path.join(PACK, "atlas.png")));
+  const f = atlas.frames[`mon-${id}-${b}`]!.frame;
+  const data = new Uint8Array(f.w * f.h * 4);
+  for (let y = 0; y < f.h; y++) {
+    const src = ((f.y + y) * sheet.w + f.x) * 4;
+    data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
+  }
+  return { w: f.w, h: f.h, data };
+}
+
+describe("Trùm tự làm: khung chung (T-17..)", () => {
+  it("bảng CASES khớp TRUM_TU_LAM trong trum.mjs (mã + gói; thêm trùm mà quên ca canh thì đỏ)", () => {
+    const text = fs.readFileSync(TRUM, "utf-8");
+    const block = /export const TRUM_TU_LAM = \{([\s\S]*?)\n\};/.exec(text);
+    expect(block).not.toBeNull();
+    const ids = [...block![1]!.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
+    const mas = [...block![1]!.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
+    const gois = [...block![1]!.matchAll(/goi: "([a-z_-]+)"/g)].map((m) => m[1]);
+    expect(ids.map((id, i) => [id, mas[i], gois[i]])).toEqual(CASES.map((c) => [...c]));
+  });
+
+  it.each(CASES)(
+    "%s: hai nhịp cùng CỠ khung trong gói trùm, đường chân lệch <= 2 px, không chạm mép, hai nhịp khác nhau",
+    (id) => {
+      for (const b of [0, 1]) {
+        const goi = khungGoi(id, b);
+        const p = moi(id, b);
+        expect([p.w, p.h]).toEqual([goi.w, goi.h]);
+        expect(Math.abs(bottomRow(p) - bottomRow(goi))).toBeLessThanOrEqual(2);
+        for (let y = 0; y < p.h; y++) expect(solid(p, 0, y) || solid(p, p.w - 1, y)).toBe(false);
+        for (let x = 0; x < p.w; x++) expect(solid(p, x, 0) || solid(p, x, p.h - 1)).toBe(false);
+      }
+      expect(sha(moi(id, 0))).not.toBe(sha(moi(id, 1)));
+    },
+  );
+
+  it.each(CASES)("%s: viền tối, nhiều tông (khối có bóng, không phải màu phẳng)", (id) => {
+    const p = moi(id);
+    expect(dem(p, (r, g, b) => r + g + b < 140)).toBeGreaterThan(40);
+    const tones = new Set<string>();
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < p.w; x++) if (solid(p, x, y)) tones.add(rgb(p, x, y).join());
+    expect(tones.size).toBeGreaterThanOrEqual(20);
+  });
+
+  it.each(CASES)(
+    "%s: CHƯA vào game: khung `mon-<id>-0/1` trong gói trùm vẫn là hình đang dùng",
+    (id) => {
+      for (const b of [0, 1]) {
+        const goi = khungGoi(id, b);
+        expect(sha(goi)).toBe(sha(cu(id, b)));
+        expect(sha(goi)).not.toBe(sha(moi(id, b)));
+      }
+      const text = fs.readFileSync(SCRIPT, "utf-8");
+      const game = /function drawMonsterFrameGame\(id, step\) \{([\s\S]*?)\n\}/.exec(text)![1]!;
+      expect(game).not.toMatch(/TRUM_TU_LAM|drawTrumTuLam/);
+    },
+  );
+
+  it.each(CASES)(
+    "%s: trang duyệt có T.png = dải hai nhịp tự làm, manifest đúng hợp đồng, tệp trong repo khớp bản sinh",
+    (id, ma) => {
+      const t = decode(fs.readFileSync(path.join(outDir, ma, "T.png")));
+      const a = moi(id, 0);
+      expect([t.w, t.h]).toEqual([a.w * 2, a.h]);
+      for (const b of [0, 1])
+        for (let y = 0; y < a.h; y++) {
+          const row = t.data.subarray((y * t.w + b * a.w) * 4, (y * t.w + (b + 1) * a.w) * 4);
+          expect(
+            Buffer.from(row).equals(
+              Buffer.from(moi(id, b).data.subarray(y * a.w * 4, (y + 1) * a.w * 4)),
+            ),
+          ).toBe(true);
+        }
+      const read = (dir: string) =>
+        (
+          JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8")) as {
+            ma: Record<string, { phuong_an: Record<string, unknown>[] }>;
+          }
+        ).ma[ma];
+      expect(read(outDir)!.phuong_an).toHaveLength(1);
+      expect(read(outDir)!.phuong_an[0]).toMatchObject({
+        chu: "T",
+        anh: `${ma}/T.png`,
+        co_goc: [a.w, a.h],
+        so_khung: 2,
+      });
+      expect(String(read(outDir)!.phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
+      expect(read(REPO_TU_LAM)).toEqual(read(outDir));
+      expect(
+        fs
+          .readFileSync(path.join(REPO_TU_LAM, ma, "T.png"))
+          .equals(fs.readFileSync(path.join(outDir, ma, "T.png"))),
+      ).toBe(true);
+    },
+  );
+});
+
+describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
+  /** Đếm điểm (kể cả bán trong suốt) trong vùng thoả điều kiện màu + alpha. */
+  const vung = (
+    p: Img,
+    f: (r: number, g: number, b: number, a: number) => boolean,
+    x0: number,
+    x1: number,
+    y0: number,
+    y1: number,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!, p.data[i + 3]!)) n++;
+      }
+    return n;
+  };
+  it("Vạn Kiếm Oán Hồn: VÒNG KIẾM sáng xoè quanh đầu và hai bên vai, mắt sáng trong khe tối, nửa dưới tan thành khói bán trong suốt", () => {
+    const p = moi("van_kiem_oan_hon");
+    const luoi = (r: number, g: number, b: number, a: number) =>
+      a === 255 && r > 220 && g > 230 && b > 240;
+    expect(vung(p, luoi, 0, p.w, 0, 40)).toBeGreaterThanOrEqual(120);
+    expect(vung(p, luoi, 0, 30, 30, 75) + vung(p, luoi, 72, p.w, 30, 75)).toBeGreaterThanOrEqual(
+      110,
+    );
+    expect(dem(p, (r, g, b) => r === 0xe8 && g === 0xfb && b === 0xff)).toBeGreaterThanOrEqual(4);
+    expect(dem(p, (r, g, b) => r === 0x0a && g === 0x10 && b === 0x20)).toBeGreaterThanOrEqual(5);
+    expect(vung(p, (_r, _g, _b, a) => a >= 40 && a < 255, 0, p.w, 84, p.h)).toBeGreaterThanOrEqual(
+      600,
+    );
+  });
+});
