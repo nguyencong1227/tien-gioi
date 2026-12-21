@@ -775,6 +775,19 @@
         }
       ]
     },
+    "NEN-01": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-01/T.png",
+          "chu_thich": "màn đăng nhập 180x180 vẽ bằng mã: bình minh trên đỉnh núi, mặt trời ló sau núi xa, biển mây ba lớp, lầu gỗ hai tầng mái cong và cây thông cổ trên vách đá, hạc bay xa",
+          "co_goc": [180, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "NEN-11": {
       "phuong_an": [
         {
