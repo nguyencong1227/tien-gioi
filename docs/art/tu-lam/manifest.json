@@ -788,6 +788,71 @@
         }
       ]
     },
+    "NEN-02": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-02/T.png",
+          "chu_thich": "thẻ Lạc Hà Trấn 270x180 vẽ bằng mã: chiều xuân ấm, thị trấn nhà gỗ mái ngói bên kia sông, thuyền nhỏ có đèn, nước phản chiếu, hai cây đào hồng, núi xa có sương",
+          "co_goc": [270, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-03": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-03/T.png",
+          "chu_thich": "thẻ Hắc Phong Cốc 270x180 vẽ bằng mã: hẻm núi xám lam trời u ám, vách đá phân tầng hai bên, lối mòn uốn vào sâu, tháp canh đá đổ nát trên mỏm vách, gió tro, quạ",
+          "co_goc": [270, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-04": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-04/T.png",
+          "chu_thich": "thẻ Linh Hư Bí Cảnh 270x180 vẽ bằng mã: lòng hang lam ngọc, cột sáng từ khe trời, cụm tinh thể ngọc phát sáng, nấm sáng, hồ tĩnh phản chiếu, nhũ đá, đốm linh quang",
+          "co_goc": [270, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-05": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-05/T.png",
+          "chu_thich": "thẻ Âm Sương Trạch 270x180 vẽ bằng mã: đầm lầy lục rêu chìm trong sương nhiều lớp, cây chết trơ cành có rêu rủ, gò rêu, lau sậy, nước tù phản chiếu, lửa ma lục",
+          "co_goc": [270, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-06": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-06/T.png",
+          "chu_thich": "thẻ Hàn Vân Lĩnh 270x180 vẽ bằng mã: băng nguyên lam trắng, núi tuyết răng cưa, hồ đóng băng có vệt nứt, bờ tuyết, đá phủ tuyết, thông phủ tuyết, tuyết rơi",
+          "co_goc": [270, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "NEN-11": {
       "phuong_an": [
         {
@@ -1348,6 +1413,84 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "Q-31": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-31/T.png",
+          "chu_thich": "Sa Hạt 69x49 x2 nhịp: bọ cạp cát nhỏ thân thon vàng cát, càng mảnh, đuôi năm đốt, vệt cát tung sau chân",
+          "co_goc": [69, 49],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-32": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-32/T.png",
+          "chu_thich": "Mê Hạt Vệ 73x52 x2 nhịp: bọ cạp nâu canh mộ đội MẶT NẠ XƯƠNG trắng hốc mắt lam, hàng gai xương trên lưng, dải vải tang rách",
+          "co_goc": [73, 52],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-33": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-33/T.png",
+          "chu_thich": "Thiết Giáp Hạt 96x68 x2 nhịp: bọ cạp bọc giáp tấm sắt có đinh tán và vệt gỉ, CÀNG RẤT TO, đuôi dày, mắt cam",
+          "co_goc": [96, 68],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-34": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-34/T.png",
+          "chu_thich": "Huyết Vĩ Hạt 83x58 x2 nhịp: thân nâu sẫm, ĐUÔI ĐỎ MÁU rực dần về ngòi, giọt máu nhỏ dưới ngòi, mắt đỏ",
+          "co_goc": [83, 58],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-35": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-35/T.png",
+          "chu_thich": "Cửu Tiết Hạt 106x75 x2 nhịp: bọ cạp vàng đồng, đuôi CHÍN ĐỐT cong rất cao (đốt có vành sáng), bụi cát cuộn dưới chân",
+          "co_goc": [106, 75],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-36": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-36/T.png",
+          "chu_thich": "Thiên Độc Hạt 88x63 x2 nhịp: thân tím, túi độc phát sáng trên lưng, ngòi nhỏ giọt độc tím, sương độc quanh miệng",
+          "co_goc": [88, 63],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
         }
       ]
     },

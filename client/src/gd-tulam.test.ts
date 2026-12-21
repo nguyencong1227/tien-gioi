@@ -783,7 +783,8 @@ describe("gd-tulam.css", () => {
       /Số dư quỹ tông môn:<\/small><div class="sect-treasury-amount"><span class="coin-gem"><span class="gd-cu">💎<\/span><svg class="gd-moi gd-ico-linh-thach" viewBox="0 0 16 16" role="img" aria-label="Linh thạch"/,
     );
     // nối thật: không còn chỗ nào trong ui.ts gán thẳng chuỗi có 💎 / ⚔ vào textContent
-    const ui = read("./ui.ts");
+    // (cửa hàng NPC nằm ở panel nạp lười từ #2383: cùng một nối thật, đếm gộp ui.ts + panel)
+    const ui = read("./ui.ts") + "\n" + read("./panels/shop-forge-modal.ts");
     expect(ui).not.toMatch(/textContent =[^;]*[💎⚔]/u);
     expect(ui.match(/setGdText\(/g)).toHaveLength(5);
     expect(ui.match(/setGdText\([^;]*"linh-thach",?\s*\);/g)).toHaveLength(5);
