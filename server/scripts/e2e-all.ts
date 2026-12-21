@@ -84,6 +84,8 @@ export interface ScriptResult {
  * forced-colors (#1968, B; sau #1969 của Dev I chạy thêm ?gd=tulam: 3 khung x 2 bản giao diện) đo 85,4-121,9 s trên CI (5 lượt `only=forced-colors no_retry` đầu nhánh 8ea455b3, runs 47736243432, 47736272173, 47736712441, 47737021227, 47737401877 ngày 07/12): 3 x 121,9 = 366 s > 300 -> sàn 420 s (<= 600 s nên vẫn được thử lại; quy ước là 3 x GIÁ TRỊ LỚN NHẤT đã đo, không phải trung vị).
  * sect-confirm-touch (B, nối nightly 07/12) đo 151,5-199,4 s trên CI (5 lượt `only=<8 tên> no_retry`, runs 47749449892 ... 47751500791): 3 x 199,4 = 598 s > 300 -> sàn 600 s (<= 600 s nên vẫn được thử lại).
  * hide-ghost-click-a / -b (B, 07/12; A quyết chia đôi ở #1977 vì bản nguyên ~300 s ở runner, từng có sàn 900 s): mỗi nửa 4 hộp x 2 lần giữ ngón x 4 khung, đo 113,0-161,2 s (a) và 119,4-164,6 s (b) trên CI (5 lượt `only=hide-ghost-click-a,hide-ghost-click-b no_retry` đầu 5d05d6ef, runs 47836838059 ... 47839162112): 3 x 164,6 = 494 s > 300 -> sàn 540 s (<= 600 s nên vẫn được thử lại).
+ * Sau #2304 (cảnh quan bật mặc định, 21/12; đo 2 lượt CI đầy đủ 50480140922 / 50772654192): sáu kịch bản phình mạnh chạm gần hạn cũ nên nâng / bổ sung sàn (tất cả <= 600 s để vẫn được thử lại):
+ * chuyen-canh đo 302-307,1 s (sàn cũ 480 chỉ còn 1,56x) -> 600 s; ambush 196-197,8 s -> 600 s; combat-fx 184-185,3 s -> 600 s; ban-phim 142-150,2 s -> 480 s; world-fx tới 145,2 s -> 480 s; warn-bolt-fx tới 137 s -> 420 s.
  * Kịch bản có 3 x thời gian CI <= 300 s không cần dòng ở đây. Thêm kịch bản chậm mới thì thêm vào đây theo số đo CI, đừng nâng `--timeout` chung.
  */
 export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
@@ -92,8 +94,13 @@ export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
   "e2e:sect-hall": 500,
   "e2e:sect-confirm": 600,
   "e2e:sect-vault": 540,
-  "e2e:chuyen-canh": 480,
+  "e2e:chuyen-canh": 600, // sau #2304 đo 302-307,1 s (sàn cũ 480 chỉ còn 1,56x); giữ <= 600 s để còn thử lại
   "e2e:inv-select": 480,
+  "e2e:ambush": 600, // sau #2304 đo 196-197,8 s: 3 x = 593 s > 300; sàn 600 s (còn thử lại được)
+  "e2e:combat-fx": 600, // sau #2304 đo 184-185,3 s: 3 x = 556 s > 300; sàn 600 s (còn thử lại được)
+  "e2e:ban-phim": 480, // sau #2304 đo 142-150,2 s: 3 x = 451 s > 300; sàn 480 s (còn thử lại được)
+  "e2e:world-fx": 480, // sau #2304 đo tới 145,2 s (50772654192): 3 x = 436 s > 300; sàn 480 s
+  "e2e:warn-bolt-fx": 420, // sau #2304 đo 130-137 s: 3 x = 411 s > 300; sàn 420 s
   "e2e:hud": 360,
   "e2e:skill-touch": 420,
   "e2e:shop-qty": 540,

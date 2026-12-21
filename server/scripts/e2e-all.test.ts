@@ -200,7 +200,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
     });
 
     it("kịch bản không có hạn riêng (kể cả tên lạ như constructor) dùng hạn chung, không ra NaN", () => {
-      expect(timeoutSecFor("e2e:ban-phim", 300)).toBe(300);
+      expect(timeoutSecFor("e2e:pwa", 300)).toBe(300);
       expect(timeoutSecFor("constructor", 300)).toBe(300);
       expect(timeoutSecFor("toString", 300)).toBe(300);
     });
@@ -208,12 +208,21 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
     it("retryAllowed: kịch bản có hạn chờ thực > 600 s (social-shell) KHÔNG thử lại; còn lại thử lại như cũ", () => {
       expect(RETRY_MAX_TIMEOUT_SEC).toBe(600);
       expect(retryAllowed("e2e:social-shell", 300)).toBe(false);
+      expect(timeoutSecFor("e2e:ban-phim", 300)).toBe(480); // sau #2304 đo 142-150,2 s
       expect(retryAllowed("e2e:ban-phim", 300)).toBe(true);
       expect(retryAllowed("e2e:sect-hall", 300)).toBe(true); // sàn 500 s <= 600 s
-      expect(timeoutSecFor("e2e:chuyen-canh", 300)).toBe(480);
+      expect(timeoutSecFor("e2e:chuyen-canh", 300)).toBe(600); // sau #2304 đo 302-307,1 s (nâng 480 -> 600 s)
       expect(timeoutSecFor("e2e:inv-select", 300)).toBe(480);
-      expect(retryAllowed("e2e:chuyen-canh", 300)).toBe(true); // sàn 480 s <= 600 s (#1501)
+      expect(retryAllowed("e2e:chuyen-canh", 300)).toBe(true); // sàn 600 s <= 600 s
       expect(retryAllowed("e2e:inv-select", 300)).toBe(true); // sàn 480 s <= 600 s (#1501)
+      expect(timeoutSecFor("e2e:ambush", 300)).toBe(600); // sau #2304 đo 196-197,8 s
+      expect(retryAllowed("e2e:ambush", 300)).toBe(true);
+      expect(timeoutSecFor("e2e:combat-fx", 300)).toBe(600); // sau #2304 đo 184-185,3 s
+      expect(retryAllowed("e2e:combat-fx", 300)).toBe(true);
+      expect(timeoutSecFor("e2e:world-fx", 300)).toBe(480); // sau #2304 đo tới 145,2 s
+      expect(retryAllowed("e2e:world-fx", 300)).toBe(true);
+      expect(timeoutSecFor("e2e:warn-bolt-fx", 300)).toBe(420); // sau #2304 đo tới 137 s
+      expect(retryAllowed("e2e:warn-bolt-fx", 300)).toBe(true);
       expect(timeoutSecFor("e2e:hud", 300)).toBe(360); // CI đo tới 103,8 s: 3 x = 311 s > 300 (#1522)
       expect(retryAllowed("e2e:hud", 300)).toBe(true); // sàn 360 s <= 600 s
       expect(timeoutSecFor("e2e:skill-touch", 300)).toBe(420); // CI đo tới 138,3 s: 3 x = 415 s > 300 (#1524)
@@ -749,7 +758,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
   describe("shardScripts chia theo CHI PHÍ (nightly 46209511732: Shard 3 quá 30 phút, #1577)", () => {
     const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
     const real = getE2eScripts(realPkg);
-    const N = 7; // số shard của .github/workflows/e2e.yml
+    const N = 8; // số shard của .github/workflows/e2e.yml
     /**
      * `e2e.yml` BỎ dòng chú thích: ghi chú đầu job nhắc lại bốn chỗ ghi tổng shard và có dòng `# 1. matrix.shard: [1, 2, ...]` khớp mẫu
      * ma trận SỚM hơn ma trận thật, nên đọc yml nguyên văn thì ca kiểm đọc số phần tử từ CHÚ THÍCH (B bắt ở review #1846: sửa ma trận
@@ -794,8 +803,8 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       }
     });
 
-    it("tất định và mỗi kịch bản thật đúng MỘT shard (N = 1..7)", () => {
-      for (let total = 1; total <= 7; total++) {
+    it("tất định và mỗi kịch bản thật đúng MỘT shard (N = 1..8)", () => {
+      for (let total = 1; total <= 8; total++) {
         const a = sharded(real, total);
         const b = sharded(real, total);
         expect(a).toEqual(b);
