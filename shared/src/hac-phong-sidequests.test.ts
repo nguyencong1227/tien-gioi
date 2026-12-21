@@ -120,7 +120,7 @@ describe("việc phụ Hắc Phong Cốc (Trúc Cơ, E1 #1450)", () => {
     expect(new Set(HP_SIDE.map(key)).size).toBe(HP_SIDE.length);
   });
 
-  it("thưởng exp: mỗi việc > 0 và tổng việc phụ Trúc Cơ (ba việc này + mang_hoan + mọi việc phụ Trúc Cơ khác) <= 4 % tổng thanh Trúc Cơ", () => {
+  it("thưởng exp: mỗi việc > 0 và tổng việc phụ Trúc Cơ (ba việc này + mang_hoan + mọi việc phụ Trúc Cơ khác) <= 5 % tổng thanh Trúc Cơ (trần việc phụ mỗi cảnh giới, mục 90)", () => {
     for (const q of HP_SIDE) expect(q.rewards.exp ?? 0, `${q.id}: exp`).toBeGreaterThan(0);
     const bars = [0, 1, 2].reduce((a, t) => a + expToNext(2, t), 0);
     const total = QUESTS.filter(
@@ -129,8 +129,8 @@ describe("việc phụ Hắc Phong Cốc (Trúc Cơ, E1 #1450)", () => {
     expect(total, "mang_hoan + ba việc Hắc Phong").toBeGreaterThan(
       HP_SIDE.reduce((a, q) => a + (q.rewards.exp ?? 0), 0),
     );
-    expect(total / bars, `tổng exp việc phụ Trúc Cơ ${total}/${bars} vượt 4 %`).toBeLessThanOrEqual(
-      0.04,
+    expect(total / bars, `tổng exp việc phụ Trúc Cơ ${total}/${bars} vượt 5 %`).toBeLessThanOrEqual(
+      0.05,
     );
   });
 
