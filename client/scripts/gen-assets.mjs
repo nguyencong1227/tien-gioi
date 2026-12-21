@@ -9,6 +9,7 @@ import zlib from "node:zlib";
 import { sigilRows } from "./book-marks.mjs";
 import { GIAO_NGAY, GIAO_TU_LAM, veGiao } from "./quai-tu-lam/giao.mjs";
 import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
+import { TRUM_NGAY, TRUM_TU_LAM, veTrum } from "./quai-tu-lam/trum.mjs";
 import { syncAssetDocs } from "./sync-asset-docs.mjs";
 
 const OUT_DIR = fileURLToPath(new URL("../public/assets", import.meta.url));
@@ -3519,6 +3520,17 @@ function drawHatTuLam(id, step) {
  */
 function drawGiaoTuLam(id, step) {
   const r = veGiao(id, step);
+  const s = new Surface(r.w, r.h);
+  s.data.set(r.data);
+  return s;
+}
+
+/**
+ * Trùm TỰ LÀM CHỜ DUYỆT (thân trên bản đồ, T-17..25, #2378; vẽ ở `quai-tu-lam/trum.mjs`): CHỈ ra trang duyệt (`--tu-lam`, `--xem-thu-tu-lam`),
+ * KHÔNG vào gói trùm (`atlas:dai_thua`, `atlas:do_kiep`...) cho tới khi người dùng tick T.
+ */
+function drawTrumTuLam(id, step) {
+  const r = veTrum(id, step);
   const s = new Surface(r.w, r.h);
   s.data.set(r.data);
   return s;
@@ -14010,6 +14022,33 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // Trùm tự làm CHỜ DUYỆT (T-17..): dải hai nhịp, mỗi khung đúng cỡ khung trong gói trùm của nó
+  for (const id of Object.keys(TRUM_TU_LAM)) {
+    const v = TRUM_TU_LAM[id];
+    const frames = [drawTrumTuLam(id, 0), drawTrumTuLam(id, 1)];
+    const { w, h } = frames[0];
+    const strip = new Surface(w * frames.length, h);
+    // chép THẲNG từng hàng (không `blit`: blit trộn điểm bán trong suốt của phần hồn / khói với nền trống, làm tối màu)
+    frames.forEach((f, i) => {
+      for (let y = 0; y < h; y++)
+        strip.data.set(f.data.subarray(y * w * 4, (y + 1) * w * 4), (y * strip.w + i * w) * 4);
+    });
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), strip.toPNG());
+    manifest.ma[v.ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [w, h],
+          so_khung: frames.length,
+          ngay: TRUM_NGAY,
+        },
+      ],
+    };
+  }
   // quái con (Q-11 / Q-12): thẻ đã có ở duyet.json (không hình hiện tại): chỉ thêm phương án T, dải hai nhịp
   for (const id of Object.keys(QUAI_CON_TU_LAM)) {
     const v = QUAI_CON_TU_LAM[id];
@@ -14342,6 +14381,18 @@ if (xemThu >= 0) {
       fs.writeFileSync(
         path.join(dir, `giao-moi-${id}-${step}.png`),
         drawGiaoTuLam(id, step).toPNG(),
+      );
+    }
+  // Trùm tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói trùm, `moi` = tự làm), hai nhịp: `client/src/trum-tu-lam.test.ts` giải mã
+  for (const id of Object.keys(TRUM_TU_LAM))
+    for (const step of [0, 1]) {
+      fs.writeFileSync(
+        path.join(dir, `trum-cu-${id}-${step}.png`),
+        drawMonsterFrame(id, step).toPNG(),
+      );
+      fs.writeFileSync(
+        path.join(dir, `trum-moi-${id}-${step}.png`),
+        drawTrumTuLam(id, step).toPNG(),
       );
     }
   // icon vật phẩm tự làm (#1828): khung thô 1x (`cu` = đang dùng, `moi` = tự làm) + tờ trước / sau: `client/src/vat-pham-tu-lam.test.ts` giải mã
