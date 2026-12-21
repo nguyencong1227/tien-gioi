@@ -144,25 +144,20 @@ export function kinhPhong() {
   v.chunhat(nx0, y0 + 2, nx1, y0 + 13, (x, y) =>
     x === nx1 || y === y0 + 13 ? GIAY[0] : x === nx0 || y === y0 + 2 ? 0xfaf2dc : GIAY[1],
   );
-  // dấu gió: một lọn xoắn ốc + hai dải gió cuộn đuôi (không chữ)
-  for (const [x, y] of [
-    [nx0 + 2, y0 + 4],
-    [nx0 + 3, y0 + 4],
-    [nx0 + 4, y0 + 5],
-    [nx0 + 4, y0 + 6],
-    [nx0 + 3, y0 + 7],
-    [nx0 + 2, y0 + 7],
-    [nx0 + 1, y0 + 6],
-    [nx0 + 2, y0 + 5],
-    [nx0 + 1, y0 + 9],
-    [nx0 + 2, y0 + 9],
-    [nx0 + 3, y0 + 9],
-    [nx0 + 4, y0 + 10],
-    [nx0 + 2, y0 + 11],
-    [nx0 + 3, y0 + 11],
-  ])
-    v.px(x, y, B[1]);
-  v.px(nx0 + 3, y0 + 6, B[3]);
+  // dấu gió: một chiếc lá nghiêng bay (đa giác hình thoi thon, gân giữa sáng) + hai vệt gió ngắn; hình vẽ, KHÔNG đọc ra chữ
+  v.da(
+    [
+      [nx0 + 1, y0 + 11.5],
+      [nx0 + 2.2, y0 + 7.6],
+      [nx0 + 5, y0 + 4],
+      [nx0 + 4.4, y0 + 8.4],
+    ],
+    B[1],
+  );
+  v.net(nx0 + 2, y0 + 10, nx0 + 4, y0 + 6, B[3]);
+  v.px(nx0 + 1, y0 + 12, B[0]); // cuống
+  v.net(nx0 + 1, y0 + 4, nx0 + 2, y0 + 4, B[2]);
+  v.net(nx0 + 3, y0 + 12, nx0 + 4, y0 + 12, B[2]);
   // góc bìa bọc đồng ở trên-phải và dưới-phải
   for (const [x, y] of [
     [x1 - 1, y0],
