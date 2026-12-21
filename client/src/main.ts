@@ -104,7 +104,7 @@ import { bindHdGate, createHdGate } from "./gfx/hd-gate";
 import { isReducedMotion } from "./a11y";
 
 // Lõi hiển thị M5 (#322): đặt data-form / data-orient / data-input và --safe-*, --vw, --vh lên <html> SỚM, trước khi dựng giao diện.
-applyGdVariant(document.documentElement, location.search); // `?gd=tulam`: giao diện bản tự làm (#1830), mặc định TẮT
+applyGdVariant(document.documentElement, location.search); // giao diện bản tự làm (#1830) BẬT mặc định (mục 90); `?gd=cu` gỡ lớp quay về bản cũ
 initDisplay();
 // Chặn cử chỉ mặc định của trình duyệt trên cảm ứng (phóng to hai ngón / chạm đúp, trình đơn nhấn giữ) (#327)
 installTouchGuards();

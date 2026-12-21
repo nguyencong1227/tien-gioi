@@ -499,9 +499,11 @@ async function main() {
     const opIdle = Number(
       await T.ev(`parseFloat(getComputedStyle(document.getElementById('chat')).opacity)`),
     );
+    // Bản giao diện tự làm là MẶC ĐỊNH (mục 90): khung chat lúc rảnh còn 0,66, mức THẤP NHẤT cho chữ tin nhắn >= 4,5:1 trên cỏ sáng nhất (`gd-tulam.css`, lát 11 phần 2; bản cũ `?gd=cu` là 0,4).
+    // Ngưỡng 0,7 vẫn bắt được lỗi "không tự mờ" (opacity 1) và "mờ quá tay làm chữ khó đọc" (<= 0,5 trượt tương phản).
     check(
-      `Không dùng 6 giây: chat tự mờ (opacity ${opIdle.toFixed(2)} <= 0.5)`,
-      idle && opIdle <= 0.5,
+      `Không dùng 6 giây: chat tự mờ (opacity ${opIdle.toFixed(2)} <= 0.7)`,
+      idle && opIdle <= 0.7 && opIdle >= 0.6,
       `${idle} ${opIdle}`,
     );
     await T.ev(`document.getElementById('chat').dispatchEvent(new Event('pointerenter')); 1`);
