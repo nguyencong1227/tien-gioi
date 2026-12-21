@@ -1,7 +1,7 @@
 // Mục "Thưởng tu vi nhiệm vụ một lần" cho docs/CAN_BANG.md (QUYET_DINH_M3 mục 66.4, #1333).
 //
 // Nhiệm vụ CHÍNH (chuỗi `next`) và VIỆC PHỤ (không bắt buộc, không `daily`) thưởng tu vi MỘT LẦN. Bảng so TRƯỚC / SAU bước 2 (#1362):
-// mỗi nhiệm vụ chính nâng lên sàn 5 % thanh bậc nhận, việc phụ 2 %; trần nới 10 % (chính) / 4 % (phụ) mỗi cảnh giới (xem test sàn/trần ở
+// mỗi nhiệm vụ chính nâng lên sàn 5 % thanh bậc nhận, việc phụ 2 %; trần nới 10 % (chính) / 5 % (phụ; 4 % tới mục 90, 21/12/2026) mỗi cảnh giới (xem test sàn/trần ở
 // `shared/src/kim-dan-world.test.ts`). "SAU" SINH từ dữ liệu `QUESTS` hiện tại (đổi số nhiệm vụ thì bảng tự cập nhật khi chạy can-bang).
 // "TRƯỚC" là ảnh chụp cố định của tổng exp THẬT trước #1362 (commit `e5f2db97^` của `shared/src/quests.ts`; A đo ở comment #1333), ghi hằng
 // số vì dữ liệu cũ KHÔNG còn trong cây. `daily` (nhiệm vụ lặp Bảng cáo thị — dòng thu nhập lặp mỗi ngày) KHÔNG tính vào đây.
@@ -100,7 +100,7 @@ export function renderQuestReward(): string {
   return `## Thưởng tu vi nhiệm vụ một lần (M66.4, #1333)
 
 Nhiệm vụ **chính** (chuỗi \`next\`) và **việc phụ** (không bắt buộc) thưởng tu vi MỘT LẦN. Bảng dưới so **trước / sau** bước 2 (#1362): mỗi nhiệm vụ chính
-nâng lên sàn 5 % thanh bậc nhận, việc phụ 2 %; trần nới 10 % (chuỗi chính) / 4 % (việc phụ) mỗi cảnh giới (ngưỡng ở \`shared/src/kim-dan-world.test.ts\`).
+nâng lên sàn 5 % thanh bậc nhận, việc phụ 2 %; trần nới 10 % (chuỗi chính) / 5 % (việc phụ; 4 % tới mục 90, 21/12/2026) mỗi cảnh giới (ngưỡng ở \`shared/src/kim-dan-world.test.ts\`).
 "Tổng thanh" = tổng \`expToNext\` qua 3 bậc của cảnh giới. Nhiệm vụ lặp hằng ngày (\`daily\`, Bảng cáo thị — dòng thu nhập lặp mỗi ngày) KHÔNG tính ở đây.
 
 ${table}
