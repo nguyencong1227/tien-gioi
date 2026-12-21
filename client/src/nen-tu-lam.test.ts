@@ -35,7 +35,7 @@ const SCRIPT = fileURLToPath(new URL("../scripts/nen/gen-nen.mjs", import.meta.u
 const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
 const DUYET = fileURLToPath(new URL("../../docs/art/huong-moi/duyet.json", import.meta.url));
 /** Mã nền đã có bản tự làm (thêm ở `NEN_TU_LAM` của gen-nen.mjs thì thêm ở đây). */
-const CASES = ["NEN-11"] as const;
+const CASES = ["NEN-01", "NEN-11"] as const;
 
 type Manifest = { ma: Record<string, { phuong_an: Record<string, unknown>[] }> };
 let outA: string;
@@ -188,5 +188,57 @@ describe("NEN-11 Hoàng Tuyền: đúng chủ đề và tông", () => {
       s.add((p.data[i]! << 16) | (p.data[i + 1]! << 8) | p.data[i + 2]!);
     expect(s.size).toBeGreaterThanOrEqual(40);
     expect(s.size).toBeLessThanOrEqual(400);
+  });
+});
+
+describe("NEN-01 màn đăng nhập: bình minh trên biển mây", () => {
+  const rgb = (p: Img, x: number, y: number) => {
+    const i = (y * p.w + x) * 4;
+    return [p.data[i]!, p.data[i + 1]!, p.data[i + 2]!] as const;
+  };
+  const luma = (p: Img, x: number, y: number) => {
+    const [r, g, b] = rgb(p, x, y);
+    return (r + g + b) / 3;
+  };
+  it("trời sáng dần từ đỉnh xuống chân trời, chân trời NGẢ ẤM (đỏ > lam)", () => {
+    const p = img(outA, "NEN-01");
+    let tren = 0;
+    let duoi = 0;
+    let r = 0;
+    let b = 0;
+    for (let x = 60; x < 180; x++) {
+      tren += luma(p, x, 4);
+      duoi += luma(p, x, 80);
+      r += rgb(p, x, 80)[0];
+      b += rgb(p, x, 80)[2];
+    }
+    expect(duoi).toBeGreaterThan(tren * 1.8);
+    expect(r).toBeGreaterThan(b);
+  });
+
+  it("biển mây sáng chiếm nửa dưới bên phải (>= 55 % điểm rất sáng ở vùng 110..170 x 110..175)", () => {
+    const p = img(outA, "NEN-01");
+    let sang = 0;
+    let n = 0;
+    for (let y = 130; y < 175; y++)
+      for (let x = 110; x < 175; x++) {
+        n++;
+        if (luma(p, x, y) > 180) sang++;
+      }
+    expect(sang / n).toBeGreaterThan(0.55);
+  });
+
+  it("vách đá tối bên trái + lầu gỗ có cửa sổ sáng ấm trên vách", () => {
+    const p = img(outA, "NEN-01");
+    let toi = 0;
+    for (let y = 120; y < 180; y++) for (let x = 0; x < 30; x++) if (luma(p, x, y) < 60) toi++;
+    expect(toi).toBeGreaterThan(1200);
+    let cuaSo = 0;
+    for (let y = 70; y < 95; y++)
+      for (let x = 18; x < 44; x++) {
+        const [r, g, b] = rgb(p, x, y);
+        if (r > 230 && g > 160 && b < 160) cuaSo++;
+      }
+    expect(cuaSo).toBeGreaterThanOrEqual(30);
   });
 });

@@ -5,10 +5,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
+import { dangNhap } from "./dang-nhap.mjs";
 import { hoangTuyen } from "./hoang-tuyen.mjs";
 
 /** Các nền tự làm: mã trang duyệt -> hàm vẽ + chú thích + ngày. Mã đã có thẻ ở `duyet.json` (hình hiện tại ở đó) nên chỉ thêm phương án T. */
 export const NEN_TU_LAM = {
+  "NEN-01": {
+    ve: dangNhap,
+    chu_thich:
+      "màn đăng nhập 180x180 vẽ bằng mã: bình minh trên đỉnh núi, mặt trời ló sau núi xa, biển mây ba lớp, lầu gỗ hai tầng mái cong và cây thông cổ trên vách đá, hạc bay xa",
+    ngay: "2026-12-21",
+  },
   "NEN-11": {
     ve: hoangTuyen,
     chu_thich:
