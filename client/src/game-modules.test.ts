@@ -6,6 +6,7 @@ import {
   PREFETCH_FALLBACK_MS,
   PREFETCH_IDLE_TIMEOUT_MS,
   createGameLoader,
+  createLazyLoader,
   schedulePrefetch,
 } from "./game-modules";
 
@@ -297,5 +298,74 @@ describe("tệp bản đồ Tiled chỉ vào gói khởi động qua import Đ�
     expect(room).toMatch(
       /import \{ adoptTiledMapFiles \} from "@tien-gioi\/shared\/src\/map-files"/,
     );
+  });
+});
+
+describe("createLazyLoader: MỘT chunk lười, dùng chung lời hứa, thử lại khi lỗi", () => {
+  it("hai lần gọi dùng chung một lời hứa; chỉ import một lần", async () => {
+    const imp = vi.fn(async () => ({ Client: class {} }));
+    const l = createLazyLoader(imp);
+    const [a, b] = await Promise.all([l.load(), l.load()]);
+    expect(a).toBe(b);
+    expect(imp).toHaveBeenCalledTimes(1);
+  });
+
+  it("tải lỗi thì lần gọi sau THỬ LẠI (không kẹt trên lỗi cũ)", async () => {
+    const imp = vi
+      .fn<() => Promise<{ ok: boolean }>>()
+      .mockRejectedValueOnce(new Error("mất mạng"))
+      .mockResolvedValue({ ok: true });
+    const l = createLazyLoader(imp);
+    await expect(l.load()).rejects.toThrow("mất mạng");
+    await expect(l.load()).resolves.toEqual({ ok: true });
+    expect(imp).toHaveBeenCalledTimes(2);
+  });
+
+  it("prefetch không chờ, nuốt lỗi (không có lời hứa bị từ chối bỏ lửng), rồi vào phòng tải lại được", async () => {
+    const imp = vi
+      .fn<() => Promise<{ ok: boolean }>>()
+      .mockRejectedValueOnce(new Error("mất mạng"))
+      .mockResolvedValue({ ok: true });
+    const l = createLazyLoader(imp);
+    l.prefetch();
+    await new Promise((r) => setTimeout(r, 0));
+    await expect(l.load()).resolves.toEqual({ ok: true });
+  });
+});
+
+describe("`colyseus.js` KHÔNG vào gói khởi động (#2383, ứng viên 1: ~27,9 KiB gzip)", () => {
+  const main = path.join(here, "main.ts");
+  const { packages } = staticClosure(main);
+
+  it("bao đóng import tĩnh từ `main.ts` không chứa `colyseus.js` / `@colyseus/*` (chỉ `import type`)", () => {
+    const colyseus = [...packages].filter((p) => p === "colyseus.js" || p.startsWith("@colyseus/"));
+    expect(colyseus).toEqual([]);
+  });
+
+  it('bộ quét BẮT được import tĩnh thật của `colyseus.js` (đồ thật: bản ghi chép `import { Client } from "colyseus.js"` bị nhận ra)', () => {
+    const sample = 'import { Client, type Room } from "colyseus.js";\nimport type { X } from "y";';
+    expect(runtimeImports(sample)).toEqual(["colyseus.js"]);
+    expect(runtimeImports('import type { Client, Room } from "colyseus.js";')).toEqual([]);
+  });
+
+  it("`game-modules.ts` nhập thư viện bằng `import()` động; `main.ts` tải TRƯỚC mỗi `new ... Client(` (hai đường vào: token và đạo hiệu + mã bí mật) và hẹn tải sẵn lúc dựng màn đăng nhập", () => {
+    const gm = fs.readFileSync(path.join(here, "game-modules.ts"), "utf8");
+    expect(gm).toMatch(/import\("colyseus\.js"\)/);
+    const src = fs.readFileSync(main, "utf8");
+    expect(src).toMatch(/import type \{ Client, Room \} from "colyseus\.js"/);
+    const news = [...src.matchAll(/new ColyseusClient\(serverUrl\(\)\)/g)];
+    const loads = [...src.matchAll(/await loadColyseus\(\)/g)];
+    expect(news).toHaveLength(2);
+    expect(loads).toHaveLength(2);
+    expect(src).not.toMatch(/new Client\(/);
+    for (const m of news) {
+      const before = src.slice(0, m.index);
+      expect(before.lastIndexOf("await loadColyseus()")).toBeGreaterThan(
+        before.lastIndexOf("onTokenAuth") > before.lastIndexOf("onLegacyAuth")
+          ? before.lastIndexOf("onTokenAuth")
+          : before.lastIndexOf("onLegacyAuth"),
+      );
+    }
+    expect(src).toMatch(/prefetchColyseus\(\);\s*\n\s*initAuthUi\(/);
   });
 });

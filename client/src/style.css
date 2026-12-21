@@ -8212,6 +8212,10 @@ html[data-input="touch"][data-form="phone"][data-orient="landscape"]
   font-size: 24px;
   flex: none;
   line-height: 1;
+  /* ô ký hiệu RỘNG CỐ ĐỊNH 1,25 em (bề rộng của emoji màu) để chữ của năm thẻ thẳng hàng: thẻ hai kiếm chéo dùng ký tự CHỮ ⚔ (0,9 em) / hình tự vẽ nên chữ thụt vào ít hơn ~8 px
+     (nit ghi từ #1943, `docs/KHAO_SAT_GIAO_DIEN.md` mục 6 điểm 7, làm ở lần đổi mặc định) */
+  width: 1.25em;
+  text-align: center;
 }
 
 .newbie-info b {

@@ -1,6 +1,6 @@
 import { installMockAmbush, isMockAmbushEnabled, mockAmbushOutcome } from "./ambush-mock";
 import { applyGdVariant } from "./gd-variant";
-import { Client, type Room } from "colyseus.js";
+import type { Client, Room } from "colyseus.js";
 import {
   DEFAULT_GENDER,
   DEFAULT_MAP_ID,
@@ -30,7 +30,12 @@ import {
   type SkillsMsg,
 } from "@tien-gioi/shared";
 import type { WorldScene } from "./scenes/WorldScene";
-import { loadGameModules, prefetchGameModulesWhenIdle } from "./game-modules";
+import {
+  loadColyseus,
+  loadGameModules,
+  prefetchColyseus,
+  prefetchGameModulesWhenIdle,
+} from "./game-modules";
 import { loadUiPanels, prefetchUiPanelsWhenIdle } from "./panels-loader";
 import { ui } from "./ui";
 import { setBossCardOverride } from "./boss-card";
@@ -99,7 +104,7 @@ import { bindHdGate, createHdGate } from "./gfx/hd-gate";
 import { isReducedMotion } from "./a11y";
 
 // Lõi hiển thị M5 (#322): đặt data-form / data-orient / data-input và --safe-*, --vw, --vh lên <html> SỚM, trước khi dựng giao diện.
-applyGdVariant(document.documentElement, location.search); // `?gd=tulam`: giao diện bản tự làm (#1830), mặc định TẮT
+applyGdVariant(document.documentElement, location.search); // giao diện bản tự làm (#1830) BẬT mặc định (mục 90); `?gd=cu` gỡ lớp quay về bản cũ
 initDisplay();
 // Chặn cử chỉ mặc định của trình duyệt trên cảm ứng (phóng to hai ngón / chạm đúp, trình đơn nhấn giữ) (#327)
 installTouchGuards();
@@ -387,9 +392,13 @@ function pendingLook(): string | undefined {
   return readPendingLook(localStorage, readPendingGender(localStorage) ?? DEFAULT_GENDER);
 }
 
+// `colyseus.js` KHÔNG nằm trong gói khởi động (#2383, ứng viên 1): bắt đầu tải ngay lúc dựng màn đăng nhập, chunk nhỏ về xong trước khi người chơi kịp bấm Vào
+prefetchColyseus();
+
 initAuthUi({
   onTokenAuth: async (token, charName) => {
-    const client = new Client(serverUrl());
+    const { Client: ColyseusClient } = await loadColyseus();
+    const client = new ColyseusClient(serverUrl());
     activeClient = client;
     try {
       const { room, mapId } = await joinWithRedirect({
@@ -419,7 +428,8 @@ initAuthUi({
     }
   },
   onLegacyAuth: async (name) => {
-    const client = new Client(serverUrl());
+    const { Client: ColyseusClient } = await loadColyseus();
+    const client = new ColyseusClient(serverUrl());
     activeClient = client;
     try {
       const { room, mapId } = await joinWithRedirect({

@@ -9,7 +9,11 @@
  *
  * Quy tắc cho mã trong gói khởi động: KHÔNG `import` tĩnh `phaser` hay `./scenes/WorldScene` (chỉ `import type`), nếu không Rollup kéo cả chúng về gói khởi động và
  * `check:budget` (`startupGzipKb`) đỏ. `game-modules.test.ts` canh điều này.
+ *
+ * `colyseus.js` (+ `@colyseus/schema` + `@colyseus/msgpackr`, ~27,9 KiB gzip, ứng viên 1 của #2383) CŨNG nằm ngoài gói khởi động: màn đăng nhập chỉ dùng `fetch("/api/auth/*")`, mạng thời gian thực
+ * chỉ cần lúc vào phòng. Chunk riêng nhỏ, khác chunk game (đăng nhập xong là vào phòng ngay, không đợi Phaser + cảnh): `main.ts` hẹn tải ngay khi dựng màn đăng nhập (`prefetchColyseus`) và `await loadColyseus()` ngay trước `new Client(...)`.
  */
+import type { Client as ColyseusClientClass } from "colyseus.js";
 import type PhaserNs from "phaser";
 import type { WorldScene as WorldSceneClass } from "./scenes/WorldScene";
 
@@ -64,6 +68,37 @@ export function createGameLoader(imp: GameImporters): GameLoader {
   };
   return { load, prefetch: () => void load().catch(() => {}) };
 }
+
+/**
+ * Bộ tải MỘT chunk lười (cùng quy tắc với `createGameLoader`: lần đầu bắt đầu tải, các lần sau trả lại cùng lời hứa; tải LỖI thì lần gọi sau THỬ LẠI thay vì kẹt trên lỗi cũ; `prefetch` không chờ và nuốt lỗi).
+ * Dùng cho `colyseus.js`; test truyền importer giả.
+ */
+export function createLazyLoader<T>(imp: () => Promise<T>): {
+  load: () => Promise<T>;
+  prefetch: () => void;
+} {
+  let loading: Promise<T> | null = null;
+  const load = (): Promise<T> => {
+    if (!loading) {
+      const p = imp();
+      loading = p;
+      p.catch(() => {
+        if (loading === p) loading = null;
+      });
+    }
+    return loading;
+  };
+  return { load, prefetch: () => void load().catch(() => {}) };
+}
+
+/** Phần của `colyseus.js` mà `main.ts` dùng lúc chạy (kiểu lấy bằng `import type`, không kéo thư viện về gói khởi động). */
+export interface ColyseusModule {
+  Client: typeof ColyseusClientClass;
+}
+
+const colyseusLoader = createLazyLoader<ColyseusModule>(() => import("colyseus.js"));
+export const loadColyseus = colyseusLoader.load;
+export const prefetchColyseus = colyseusLoader.prefetch;
 
 const loader = createGameLoader({
   phaser: () => import("phaser"),
