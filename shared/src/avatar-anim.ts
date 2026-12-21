@@ -14,10 +14,10 @@ export type AvatarDir = (typeof AVATAR_DIRS)[number];
 export const AVATAR_BAKED_DIRS = ["down", "up", "right"] as const satisfies readonly AvatarDir[];
 
 /**
- * Cỡ MỘT khung (px), neo chân giữa-đáy. **GIÁ TRỊ TẠM theo đề xuất của A (48x64): người dùng chốt giữa 48x64 và 40x52 sau mẫu L0 (#1996, mục 11 câu 3 của thiết kế);
- * đổi ở ĐÚNG MỘT chỗ này, mọi nơi đọc hằng này** (thanh máu, bóng, tên bay, vùng bấm, trang ghép, gói hình).
+ * Cỡ MỘT khung (px), neo chân giữa-đáy. **NGƯỜI DÙNG ĐÃ CHỐT 40x52 (thẻ NV-05 = phương án U, `DUYET_DO_HOA.json` 21/12/2026, QUYET_DINH_M3 mục 86)**, thay giá trị tạm 48x64 của đề xuất ban đầu
+ * (mẫu L0, #1996, mục 11 câu 3 của thiết kế); đổi ở ĐÚNG MỘT chỗ này, mọi nơi đọc hằng này (thanh máu, bóng, tên bay, vùng bấm, trang ghép, gói hình).
  */
-export const AVATAR_FRAME = { w: 48, h: 64 } as const;
+export const AVATAR_FRAME = { w: 40, h: 52 } as const;
 
 /** Năm tư thế niệm chiêu (mục 4.5); client chọn theo `SkillDef.shape` + `element` (`gfx/avatar/cast-pose.ts`). */
 export const CAST_POSES = ["thrust", "sweep", "raise", "slam", "channel"] as const;

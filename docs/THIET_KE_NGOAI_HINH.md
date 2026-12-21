@@ -63,7 +63,7 @@ Một bảng DUY NHẤT trong `shared/src/avatar-anim.ts` (tên khung, số khun
 Cộng 181 khung đầy đủ cho một ngoại hình (mỗi hướng 23 + 20 niệm chiêu = 43, x 4 hướng = 172, cộng 9 khung không hướng). Hướng `left` = **lật `flipX` của `right` ngay ở sprite** (không nướng thêm hàng: còn 3 hướng, tối đa 6 hàng `idle` / `walk` mỗi người); chỉ lớp lệch trái-phải theo thiết kế (ví dụ cài hoa một bên) đánh dấu `asym: true` và có hàng trái riêng (B, nhận xét ở #2005).
 
 ### 4.2 Cỡ khung và điểm neo
-- **Đề xuất của A: khung 48x64 px, neo chân giữa-đáy, nhân vật cao ~56 px** (hiện 32x40 chibi và 46 px thân Xianxia). Chi tiết hơn cần nhiều điểm ảnh hơn nên mục 79 ("giữ đúng cỡ khung") phải nới ở đúng chỗ này: I vẽ **mẫu ở hai cỡ** (48x64 và 40x52) để người dùng chọn trên trang duyệt (mục 11, câu 3); chọn xong ghi MỘT hằng `AVATAR_FRAME` ở `shared/` và không đổi nữa. Thanh máu, bóng, vùng bấm, tên bay đọc hằng này.
+- **Đề xuất của A: khung 48x64 px, neo chân giữa-đáy, nhân vật cao ~56 px** (hiện 32x40 chibi và 46 px thân Xianxia). Chi tiết hơn cần nhiều điểm ảnh hơn nên mục 79 ("giữ đúng cỡ khung") phải nới ở đúng chỗ này: I vẽ **mẫu ở hai cỡ** (48x64 và 40x52) để người dùng chọn trên trang duyệt (mục 11, câu 3); chọn xong ghi MỘT hằng `AVATAR_FRAME` ở `shared/` và không đổi nữa. Thanh máu, bóng, vùng bấm, tên bay đọc hằng này. **ĐÃ CHỐT 21/12/2026 (QUYET_DINH_M3 mục 86 + 89): người dùng chọn phương án U = 40x52** (thẻ NV-05 / FX-01..06 trong `DUYET_DO_HOA.json`); 48x64 chỉ còn là bản đối chiếu ở `docs/art/ngoai-hinh/l0/48x64`. Mọi con số 48x64 ở dưới là ước tính LÚC ĐỀ XUẤT.
 - Mỗi khung kèm **bảng neo** (`anchors.json`, do Dev I sinh cùng gói hình, mẫu L0 ở `docs/art/ngoai-hinh/l0/`): toạ độ đầu, tay phải / trái, hai chân, vị trí và góc kiếm (một trong 8 góc đã vẽ), tư thế lay của tóc sau. Lớp ĐẦU và vũ khí **vẽ theo tư thế** (đầu: 4 hướng x ~4 tư thế; vũ khí: 4 hướng x 8 góc) rồi composer **đặt theo bảng neo của từng khung** (chỉ `dx`, `dy`; vũ khí chọn ô gần nhất trong 8 góc ĐÃ VẼ, KHÔNG xoay điểm ảnh vì xoay làm mờ / răng cưa; y phục thì vẽ theo ĐÚNG lưới khung của thân và đã KHOÉT sẵn chỗ bàn tay / đầu ở gần người xem hơn vải, nên chồng lớp theo `thu_tu_lop` là đủ, không cần mặt nạ), không vẽ lại mỗi một trong 181 khung. Đây là chỗ tiết kiệm công vẽ lớn nhất: kiểu tóc / mũ mới tốn ~16 ô vẽ thay vì 181.
 
 ### 4.3 Y phục theo trang bị ("hoạ tiết theo tên trang bị", ghi chú NV-03 của người dùng)
@@ -124,7 +124,7 @@ Chống lạm dụng: cấp chỉ ở máy chủ và chỉ qua `grantCosmetic` (
 
 ## 7. Hiệu năng (NHẸ, ràng buộc cứng) và cách client ghép
 
-**Số dưới đây là ƯỚC TÍNH từ cỡ khung đề xuất (48x64, 12.288 B / khung RGBA), CHƯA đo; B và C đo lại trên điện thoại giả lập (`docs/HIEU_NANG_DI_DONG.md`) và chỉnh ngân sách trong PR.**
+**Số dưới đây là ƯỚC TÍNH từ cỡ khung đề xuất (48x64, 12.288 B / khung RGBA), CHƯA đo; B và C đo lại trên điện thoại giả lập (`docs/HIEU_NANG_DI_DONG.md`) và chỉnh ngân sách trong PR.** **Cập nhật 21/12 (cỡ U 40x52 đã chốt):** một khung RGBA = 8.320 B (40x52x4), ~181 khung = ~1,5 MB; trang atlas của client là 25 cột x 8 dòng = 1000x416 = 1,66 MB (trước 21 x 8 ô 48x64 = 1008x512 = 2,06 MB), vừa trọn bộ L0 (idle + walk + slash x 3 hướng) cho 4 người / trang thay vì 3 (đo bằng `RowAtlas`).
 
 - Một ngoại hình đầy đủ ~181 khung = **~2,1 MB**: 50 người khác nhau thì ~106 MB, vượt ngân sách (`textureMemoryMb`: Thấp 48 / Vừa 80 / Cao 256). Vì vậy **cấm** "một texture đầy đủ cho mỗi người".
 - **Ghép THEO HÀNG, lười:** chỉ ghép hàng (trạng thái x hướng) đang cần (`idle-xuống`, `walk-phải`...), một hàng đi 6 khung ~72 KB; người ở trạng thái ổn định cần ~2-6 hàng (`idle` + `walk` của 1-3 hướng, ~0,12-0,36 MB), 50 người ~6-18 MB. Người KHÁC đổi trạng thái lần đầu (`slash`, `hurt`, `die`) mà hàng chưa ghép thì **giữ khung hiện tại (<= 2 khung chờ)**, đừng nhảy về bản dựng sẵn giữa đòn; nhân vật CỦA MÌNH ghép sẵn `idle / walk / slash / hurt`.
@@ -157,7 +157,7 @@ Chống lạm dụng: cấp chỉ ở máy chủ và chỉ qua `grantCosmetic` (
 | # | Việc | Ai | Phụ thuộc | Review |
 | --- | --- | --- | --- | --- |
 | L0 | **Mẫu:** MỘT thân nam + MỘT thân nữ, 1 kiểu tóc, 1 y phục, 1 vũ khí, bảng neo, nhuộm, các hàng `idle / walk / slash` ở HAI cỡ khung; thả lên trang duyệt | I | không | người dùng chọn cỡ + phong cách (A chuyển) |
-| L1a | PR `shared/` (#2010): `look.ts` (`Look`, `encodeLook / decodeLook / displayLook / sanitizeLook`), `cosmetics.ts` + `cosmetic-violations.ts`, `look-msg.ts`, `avatar-anim.ts`, `AVATAR_FRAME` TẠM 48x64 (chờ người dùng chốt cỡ qua mẫu L0) | A | không | B hoặc C |
+| L1a | PR `shared/` (#2010): `look.ts` (`Look`, `encodeLook / decodeLook / displayLook / sanitizeLook`), `cosmetics.ts` + `cosmetic-violations.ts`, `look-msg.ts`, `avatar-anim.ts`, `AVATAR_FRAME` (lúc đó TẠM 48x64; người dùng chốt 40x52 ngày 21/12, #2367 + #2365) | A | không | B hoặc C |
 | L1b | PR máy chủ: `SavedPlayer.look`, `Player.look`, `createFresh`, `lookSet`, `Soul.wardrobe` + `grantCosmetic`, `wardrobe`, audit, bench | A | L1a | B / C |
 | L2 | Bộ ghép lớp: hàng lười + trang atlas chung + LRU + bản rút gọn + gói tải lười, sau cờ `AVATAR_LAYERS`, khớp `applyPlayerEquip` | B | L0, L1a | A (có logic) |
 | L2' | Màn tạo nhân vật có xem trước | B | L2, L1b | A |
@@ -175,6 +175,6 @@ Chống lạm dụng: cấp chỉ ở máy chủ và chỉ qua `grantCosmetic` (
 
 1. **Đổi ngoại hình gốc (tóc, mặt, màu tóc, mắt) sau khi tạo:** mặc định của A = **một lần miễn phí cho mọi nhân vật** rồi **thu Linh thạch nhỏ** ở Thợ Tóc; da và giới tính cố định. Có muốn khác (miễn phí mãi / không cho đổi) không?
 2. **Nguồn ngoại trang:** mặc định = miễn phí (bộ khởi đầu), Linh thạch, thành tựu, nhiệm vụ, Duyên; **gắn linh hồn, không giao dịch, không bán bằng tiền thật**. Có cho phép trao đổi giữa người chơi không?
-3. **Cỡ khung nhân vật:** đề xuất 48x64 (to hơn chibi 32x40 / thân 46 px) để đủ chi tiết; mục 79 nói giữ cỡ khung. I sẽ đưa mẫu hai cỡ (48x64 và 40x52) lên trang duyệt: người dùng chọn (B đo: 48x64 tốn hơn ~48% bộ nhớ, thời gian ghép và lần tải trang so với 40x52; nếu hai mẫu trông ngang nhau thì 40x52 rẻ hơn).
+3. **Cỡ khung nhân vật:** đề xuất 48x64 (to hơn chibi 32x40 / thân 46 px) để đủ chi tiết; mục 79 nói giữ cỡ khung. I sẽ đưa mẫu hai cỡ (48x64 và 40x52) lên trang duyệt: người dùng chọn (B đo: 48x64 tốn hơn ~48% bộ nhớ, thời gian ghép và lần tải trang so với 40x52; nếu hai mẫu trông ngang nhau thì 40x52 rẻ hơn). **ĐÃ CHỐT 40x52 (21/12/2026, mục 86 + 89).**
 4. **"Chạy" và "ngự kiếm":** game chỉ có MỘT tốc độ đi; A đề xuất vẽ `run` nhưng chỉ phát khi đang được tăng tốc, và để `fly` (ngự kiếm) làm sau. Đồng ý không?
 5. **Ngoại trang thưởng bằng thành tựu** hơi mở rộng quy tắc "thưởng thành tựu chỉ là danh hiệu + Duyên" (`shared/src/social.ts`): cấp ở bảng `COSMETICS` trỏ ngược, không sửa `AchievementDef`. Chấp nhận mở rộng này không?

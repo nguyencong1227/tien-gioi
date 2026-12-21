@@ -155,18 +155,27 @@ try {
     } else {
       await send("Emulation.setTouchEmulationEnabled", { enabled: false });
     }
-    await evalJs("window.__isOldPage = true");
-    await send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/?skills=mock&n=2&debug=1` });
-    const ready = await waitUntilTrue(
-      async () =>
-        Boolean(
-          await evalJs(
-            "Boolean(!window.__isOldPage && window.__scene && window.__scene.me && window.__scene.me())",
+    // Thử điều hướng TỐI ĐA hai lần: trên runner CI chậm, cảnh đôi khi chưa sẵn sàng sau 45 s (chập chờn ghi ở #2304 ngày 19/12 và ở run e2e 21/12: lần 1 đỏ 'Không thể khởi động cảnh'
+    // sau ~170 ca, lần chạy lại cả kịch bản xanh). Thử lại NGAY ở đây đỡ tốn ~150 s chạy lại cả kịch bản; hỏng cả hai lần vẫn ĐỎ (không che lỗi dựng cảnh thật).
+    let ready = false;
+    for (let lan = 1; lan <= 2 && !ready; lan++) {
+      await evalJs("window.__isOldPage = true");
+      await send("Page.navigate", {
+        url: `http://127.0.0.1:${HTTP_PORT}/?skills=mock&n=2&debug=1`,
+      });
+      ready = await waitUntilTrue(
+        async () =>
+          Boolean(
+            await evalJs(
+              "Boolean(!window.__isOldPage && window.__scene && window.__scene.me && window.__scene.me())",
+            ),
           ),
-        ),
-      45000,
-      100,
-    );
+        45000,
+        100,
+      );
+      if (!ready && lan === 1)
+        console.log(`  ⚠ cảnh chưa sẵn sàng sau 45 s (${w}x${h}): điều hướng lại một lần`);
+    }
     if (!ready) throw new Error("Không thể khởi động cảnh kiểm thử.");
     await frames(5);
     // bắt mọi tin gửi lên máy chủ liên quan: ambush*, input, cast, attack (nếu chưa được hook bởi addScriptToEvaluateOnNewDocument)
