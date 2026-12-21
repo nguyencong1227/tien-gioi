@@ -21,38 +21,20 @@ import {
   type WorldBossSlot,
   type WorldBossTopRow,
 } from "@tien-gioi/shared";
+import { DASH, countdownText, fmtInt, isNum } from "./num-fmt";
+
+// Hai hàm này đã chuyển sang module lá `num-fmt.ts` (gói khởi động không kéo cả tệp này); xuất lại để import cũ và test không đổi.
+export { countdownText, fmtInt };
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
 const PHASES: readonly string[] = ["soon", "live", "ended", "none"];
 const OUTCOMES: readonly string[] = ["killed", "fled", "cancelled"];
-const DASH = "—";
 
-const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const nonNeg = (v: unknown): number | undefined => (isNum(v) && v >= 0 ? v : undefined);
 
 /** Phần trăm một chữ số thập phân kiểu Việt ("4,6%"); không phải số hữu hạn -> "—". */
 export function fmtPct(p: unknown): string {
   return isNum(p) ? `${(Math.round(Math.max(0, p) * 10) / 10).toLocaleString("vi-VN")}%` : DASH;
-}
-
-/** Số nguyên có dấu chấm ngăn nghìn ("12.345"); không hợp lệ -> "—". */
-export function fmtInt(n: unknown): string {
-  return isNum(n) ? Math.max(0, Math.floor(n)).toLocaleString("vi-VN") : DASH;
-}
-
-/**
- * Đếm ngược: dưới 1 giờ "mm:ss"; từ 1 giờ "H giờ MM phút" (giây không còn ý nghĩa ở thang giờ). Âm / không hợp lệ -> "00:00".
- * Làm tròn LÊN theo giây (còn 0,4 s vẫn hiện "00:01") để chữ chỉ về 00:00 khi thật sự hết.
- */
-export function countdownText(ms: unknown): string {
-  const s = isNum(ms) && ms > 0 ? Math.ceil(ms / 1000) : 0;
-  if (s >= 3600) {
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    return `${h} giờ ${String(m).padStart(2, "0")} phút`;
-  }
-  const mm = Math.floor(s / 60);
-  return `${String(mm).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
 /** Tên bản đồ từ mã; mã lạ -> "" (không lộ id). */
