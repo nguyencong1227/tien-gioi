@@ -24,20 +24,20 @@
 | **Phân Thân Yêu Vương** | `phan_than_yeu_vuong` | Thường | Trúc Cơ | 14 | 500 | 40 | 0 | — | — |
 | **Linh Hư Yêu Vương** | `yeu_vuong` | Trùm | Trúc Cơ | 14 | 100000 | 16 | 4500 | 100% × 300-500 | Linh Hư Bí Cảnh |
 | **Huyễn Hồ** | `huyen_ho` | Thường | Kim Đan | 12 | 2100 | 135 | 188 | 80% × 25-55 | Hồ Lâm Hải |
-| **Thanh Lân Mãng** | `thanh_lan_mang` | Thường | Kim Đan | 12 | 2050 | 128 | 205 | 80% × 22-48 | — |
-| **Thanh Lân Xà** | `thanh_lan_xa` | Thường | Kim Đan | 12 | 2050 | 125 | 210 | 80% × 24-52 | — |
-| **Bích Lân Xà** | `bich_lan_xa` | Thường | Kim Đan | 13 | 2650 | 138 | 250 | 85% × 32-66 | — |
+| **Thanh Lân Mãng** | `thanh_lan_mang` | Thường | Kim Đan | 12 | 2050 | 128 | 205 | 80% × 22-48 | Ma Xà Hoang |
+| **Thanh Lân Xà** | `thanh_lan_xa` | Thường | Kim Đan | 12 | 2050 | 125 | 210 | 80% × 24-52 | Ma Xà Hoang |
+| **Bích Lân Xà** | `bich_lan_xa` | Thường | Kim Đan | 13 | 2650 | 138 | 250 | 85% × 32-66 | Ma Xà Hoang |
 | **Ngũ Vĩ Yêu Hồ** | `ngu_vi_yeu_ho` | Thường | Kim Đan | 13 | 2600 | 135 | 222 | 90% × 45-95 | Hồ Lâm Hải |
 | **Sương Hồ** | `suong_ho` | Thường | Kim Đan | 13 | 2400 | 150 | 220 | 80% × 25-55 | Âm Sương Trạch |
-| **Miếu Xà** | `xa_tram` | Thường | Kim Đan | 13 | 2550 | 135 | 230 | 80% × 26-56 | — |
+| **Miếu Xà** | `xa_tram` | Thường | Kim Đan | 13 | 2550 | 135 | 230 | 80% × 26-56 | Ma Xà Hoang |
 | **Cửu Vĩ Thiên Hồ** | `cuu_vi_thien_ho` | Thường | Kim Đan | 14 | 3400 | 150 | 295 | 90% × 70-140 | Hồ Lâm Hải |
-| **Kim Lân Mãng** | `kim_lan_mang` | Thường | Kim Đan | 14 | 3350 | 152 | 305 | 90% × 60-120 | — |
+| **Kim Lân Mãng** | `kim_lan_mang` | Thường | Kim Đan | 14 | 3350 | 152 | 305 | 90% × 60-120 | Ma Xà Hoang |
 | **Thạch Quy** | `thach_quy` | Thường | Kim Đan | 14 | 9750 | 70 | 430 | 80% × 50-110 | Âm Sương Trạch |
-| **Ma Xà Thủ** | `xa_ma_mang` | Thường | Kim Đan | 14 | 2950 | 148 | 280 | 90% × 42-90 | — |
+| **Ma Xà Thủ** | `xa_ma_mang` | Thường | Kim Đan | 14 | 2950 | 148 | 280 | 90% × 42-90 | Ma Xà Hoang |
 | **Độc Thiềm** | `doc_thiem` | Thường | Kim Đan | 15 | 3900 | 290 | 460 | 90% × 60-130 | Âm Sương Trạch |
-| **Huyền Lân Xà Quân** | `huyen_lan_xa_quan` | Trùm | Kim Đan | 16 | 28000 | 160 | 2300 | 100% × 130-220 | — |
+| **Huyền Lân Xà Quân** | `huyen_lan_xa_quan` | Trùm | Kim Đan | 16 | 28000 | 160 | 2300 | 100% × 130-220 | Ma Xà Hoang |
 | **Ngọc Diện Hồ Cơ** | `ngoc_dien_ho_co` | Trùm | Kim Đan | 16 | 28000 | 165 | 2400 | 100% × 130-220 | Hồ Lâm Hải |
-| **Bách Miếu Xà Vương** | `bach_mieu_xa_vuong` | Trùm | Kim Đan | 17 | 48000 | 182 | 4000 | 100% × 210-350 | — |
+| **Bách Miếu Xà Vương** | `bach_mieu_xa_vuong` | Trùm | Kim Đan | 17 | 48000 | 182 | 4000 | 100% × 210-350 | Ma Xà Hoang |
 | **Vạn Tướng Hồ Vương** | `van_tuong_ho_vuong` | Trùm | Kim Đan | 17 | 52000 | 185 | 4300 | 100% × 210-350 | Hồ Lâm Hải |
 | **Hắc Giao** | `hac_giao` | Trùm | Kim Đan | 18 | 75000 | 150 | 6400 | 100% × 300-490 | Âm Sương Trạch |
 | **Hàn Lang** | `han_lang` | Thường | Nguyên Anh | 16 | 4350 | 264 | 1320 | 80% × 75-165 | Hàn Vân Lĩnh |

@@ -444,6 +444,28 @@ export const AMBUSH_SCENES: readonly AmbushScene[] = [
     tiers: ["leader"],
     source: "/content/encounters/hoang_da/chu_o.yaml#ev.chu_o_lanh_tho",
   },
+  // === MA XÀ HOANG (bãi hoang Xà tộc, xà miếu đổ nát; Kim Đan): #2104 lát Xà-B ===
+  {
+    id: "ma_xa_hoang_xa_mieu_do_nat",
+    text: "Bãi hoang quanh {dia_danh} chi chít lỗ hang trơn nhẫy vảy rắn lột, mùi tanh nồng tới nhức đầu. Một xà miếu đổ nát đứng giữa bãi, hương tàn cắm lệch, tro lạnh còn dính vảy đen. Trong bóng cột miếu, một {ke_dich} ngóc đầu lên, lưỡi chẻ đôi liếm mùi người.",
+    mapIds: ["ma_xa_hoang"],
+    tiers: ["normal"],
+    source: "/content/encounters/hang.yaml#ev.hang_xa_quat",
+  },
+  {
+    id: "ma_xa_hoang_thu_chay_hang_ran",
+    text: "Cả bãi {dia_danh} nồng mùi tanh rắn, thú rừng bị đuổi khỏi hang chạy tán loạn. Một {ke_dich} lạc đàn, mắt đỏ ngầu vì sợ, lao thẳng vào đường ngươi như thể ngươi là lối thoát duy nhất.",
+    mapIds: ["ma_xa_hoang"],
+    tiers: ["elite"],
+    source: "/content/encounters/hoang_da/chu_o.yaml#ev.chu_o_lanh_tho",
+  },
+  {
+    id: "ma_xa_hoang_than_cay_do_ngu_trang",
+    text: "Giữa lối đi ở {dia_danh}, một thân cây đổ phủ rêu xanh nằm chắn ngang, dây leo quanh đó đỏ như nhúng máu. Thân cây ấm như da người, và nó vừa nhích đi nửa vòng. Ngươi nhận ra đó là một {ke_dich} cuộn mình giả làm gỗ mục.",
+    mapIds: ["ma_xa_hoang"],
+    tiers: ["leader"],
+    source: "/content/encounters/ngu_linh/trung_hoa_than.yaml#ev.nl_thu_to_bich_lan_mang",
+  },
 ];
 /**
  * Bảng kẻ chặn đường thật (CD5b #1065; A nhập vì D / E / G chưa kịp, chọn từ THỰC ĐƠN do `server/src/balance/chan-duong.ts` đo: người chơi đúng bậc `minStep` mặc đồ tốt nhất chỉ đánh thường, thắng
@@ -957,6 +979,61 @@ export const AMBUSH_FOES: readonly AmbushFoeGroup[] = [
     name: "Xích Mãng Rình Rừng Hồ",
     mapId: "ho_lam_hai",
     minStep: 12,
+    maxStep: 15,
+    tier: "leader",
+    foes: [{ kind: "mang", count: 1 }],
+  },
+  // === MA XÀ HOANG (bãi hoang Xà tộc, nhánh phụ Âm Sương; #2104 lát Xà-B): cả bản đồ một bậc Kim Đan (13-15) ===
+  {
+    id: "ma_xa_hoang_thanh_lan_doi",
+    name: "Đôi Thanh Lân Mãng Quấn Lối",
+    mapId: "ma_xa_hoang",
+    minStep: 13,
+    maxStep: 15,
+    tier: "normal",
+    foes: [{ kind: "thanh_lan_mang", count: 2 }],
+  },
+  {
+    id: "ma_xa_hoang_mang_va_xa_phun_suong",
+    name: "Mãng Quấn, Xà Phun Sương",
+    mapId: "ma_xa_hoang",
+    // từ Kim Đan trung (bậc 14): ở bậc 13 người "biết bỏ chạy" bỏ chạy 24 / 24 trận (Thanh Lân Xà bắn từ xa, đánh tới cùng vẫn thắng nhưng sát nút, thưởng thành âm), bậc 14 thắng 100 % không phải bỏ chạy
+    minStep: 14,
+    maxStep: 15,
+    tier: "normal",
+    foes: [
+      { kind: "thanh_lan_mang", count: 1 },
+      { kind: "thanh_lan_xa", count: 1 },
+    ],
+  },
+  {
+    id: "ma_xa_hoang_mieu_xa_va_bich_lan",
+    name: "Miếu Xà Và Bích Lân Xà",
+    mapId: "ma_xa_hoang",
+    // từ Kim Đan trung (bậc 14): ở bậc 13 hai con đòn nặng làm 17 % số trận phải bỏ chạy (sát nút), bậc 14 thắng 100 %
+    minStep: 14,
+    maxStep: 15,
+    tier: "normal",
+    foes: [
+      { kind: "xa_tram", count: 1 },
+      { kind: "bich_lan_xa", count: 1 },
+    ],
+  },
+  {
+    id: "ma_xa_hoang_ho_bo_chay_hang_ran",
+    name: "Đôi Hắc Hổ Bỏ Chạy Khỏi Hang Rắn",
+    mapId: "ma_xa_hoang",
+    minStep: 13,
+    maxStep: 15,
+    tier: "elite",
+    // tinh anh Kim Đan dùng loài CẤP THẤP (<= cấp 7, luật của `ambush-data.test.ts`): hai Hắc Hổ bị mùi rắn xua khỏi hang (đo CD6 bậc 13: thắng 100 %, 11-15 giây)
+    foes: [{ kind: "ho", count: 2 }],
+  },
+  {
+    id: "ma_xa_hoang_yeu_vuong",
+    name: "Xích Mãng Giả Gỗ Mục",
+    mapId: "ma_xa_hoang",
+    minStep: 13,
     maxStep: 15,
     tier: "leader",
     foes: [{ kind: "mang", count: 1 }],

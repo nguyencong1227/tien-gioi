@@ -1114,8 +1114,17 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "am_suong_tay",
       },
     ],
-    // MỞ NHƯNG TRỐNG: chưa có quái / NPC (D dữ liệu quái, E nhiệm vụ). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/ma_xa_hoang.json`: sửa cả hai chỗ.
-    monsterCap: {},
+    // Xà tộc (#2104 lát Xà-B, `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): sáu loài + hai trùm, tổng 64 (< 70) và 2 trùm (<= `MAX_BOSSES_PER_MAP`). NPC / nhiệm vụ vẫn trống (E). Phải khớp thuộc tính `monsterCap` trong `shared/maps/ma_xa_hoang.json` (và `.logic.json`): sửa cả ba chỗ.
+    monsterCap: {
+      thanh_lan_mang: 16,
+      xa_tram: 12,
+      thanh_lan_xa: 8,
+      bich_lan_xa: 10,
+      xa_ma_mang: 10,
+      kim_lan_mang: 6,
+      huyen_lan_xa_quan: 1,
+      bach_mieu_xa_vuong: 1,
+    },
   },
   {
     id: U_HUNG_LINH_ID,
