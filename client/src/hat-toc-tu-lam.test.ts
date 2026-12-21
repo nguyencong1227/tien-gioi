@@ -130,7 +130,7 @@ describe("Hạt tộc tự làm: khung chung (Q-31..36)", () => {
       const p = moi(id);
       expect(topRow(p)).toBeLessThan(p.h * 0.25);
       expect(dem(p, (r, g, b) => r + g + b < 140)).toBeGreaterThan(60);
-      const tones = new Set<number>();
+      const tones = new Set<string>();
       for (let y = 0; y < p.h; y++)
         for (let x = 0; x < p.w; x++) if (solid(p, x, y)) tones.add(rgb(p, x, y).join());
       expect(tones.size).toBeGreaterThanOrEqual(14);
