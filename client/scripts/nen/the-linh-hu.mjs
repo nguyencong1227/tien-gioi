@@ -22,7 +22,7 @@ const P = {
 };
 
 /** Cụm tinh thể: vài lăng trụ nhọn toả ra từ gốc, mặt trái sáng / mặt phải tối, đỉnh sáng nhất; quầng mờ quanh gốc. */
-function tinhThe(n, seed, x, y, co) {
+export function tinhThe(n, seed, x, y, co) {
   const r = rng(seed);
   // quầng sáng lên nền / vách xung quanh
   for (let yy = -co * 2; yy <= co; yy++)
@@ -57,7 +57,7 @@ function tinhThe(n, seed, x, y, co) {
 }
 
 /** Nấm phát sáng: chân trắng ngà, chụp tròn lam nhạt có chấm sáng, quầng nhỏ. */
-function nam(n, x, y, co) {
+export function nam(n, x, y, co) {
   for (let i = 0; i < co * 1.4; i++) n.set(x, y - i, P.chan);
   const cy = y - co * 1.4;
   for (let yy = -co; yy <= 0; yy++)

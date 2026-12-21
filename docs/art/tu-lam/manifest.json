@@ -892,6 +892,19 @@
         }
       ]
     },
+    "NEN-10": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-10/T.png",
+          "chu_thich": "thẻ trùm Linh Hư Yêu Vương 180x180 vẽ bằng mã: hươu lông lam sẫm đứng nghiêng trên gờ đá trong hang ngọc, gạc ngọc phát sáng nhiều nhánh, bờm sáng ở cổ, tinh thể ngọc và nấm sáng hai bên",
+          "co_goc": [180, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "NEN-11": {
       "phuong_an": [
         {

@@ -15,6 +15,7 @@ import { theHanVuong } from "./the-han-vuong.mjs";
 import { theLacHa } from "./the-lac-ha.mjs";
 import { theLinhHu } from "./the-linh-hu.mjs";
 import { theXichMang } from "./the-xich-mang.mjs";
+import { theYeuVuong } from "./the-yeu-vuong.mjs";
 
 /** Các nền tự làm: mã trang duyệt -> hàm vẽ + chú thích + ngày. Mã đã có thẻ ở `duyet.json` (hình hiện tại ở đó) nên chỉ thêm phương án T. */
 export const NEN_TU_LAM = {
@@ -70,6 +71,12 @@ export const NEN_TU_LAM = {
     ve: theHanVuong,
     chu_thich:
       "thẻ trùm Thiên Hàn Vương 180x180 vẽ bằng mã: người khổng lồ bằng băng cắt mặt như tinh thể, vương miện gai, mắt và lõi ngực sáng lam, đứng giữa hồ băng dưới trời bão tuyết, vách núi hai bên",
+    ngay: "2026-12-21",
+  },
+  "NEN-10": {
+    ve: theYeuVuong,
+    chu_thich:
+      "thẻ trùm Linh Hư Yêu Vương 180x180 vẽ bằng mã: hươu lông lam sẫm đứng nghiêng trên gờ đá trong hang ngọc, gạc ngọc phát sáng nhiều nhánh, bờm sáng ở cổ, tinh thể ngọc và nấm sáng hai bên",
     ngay: "2026-12-21",
   },
   "NEN-11": {
