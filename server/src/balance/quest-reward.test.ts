@@ -4,9 +4,9 @@
 import { describe, expect, it } from "vitest";
 import { questRewardSummary, renderQuestReward } from "./quest-reward";
 
-// Trần đã chốt ở shared/src/kim-dan-world.test.ts (bước 2 #1333): chuỗi chính <= 10 %, việc phụ <= 4 % tổng thanh mỗi cảnh giới.
+// Trần đã chốt ở shared/src/kim-dan-world.test.ts (bước 2 #1333): chuỗi chính <= 10 %, việc phụ <= 5 % tổng thanh mỗi cảnh giới (việc phụ nới 4 -> 5 % ở QUYET_DINH_M3 mục 90, 21/12/2026).
 const CAP_MAIN = 0.1;
-const CAP_SIDE = 0.04;
+const CAP_SIDE = 0.05;
 // Trần cứng tổng thưởng 1-lần (A chốt 18/12 #2036): nới 12,5 -> 13 % cho 2 việc phụ sứ giả Huyền Vũ Môn ở exp sàn (đo thật 12,78 %, dư 0,22 điểm %).
 // Trước đó 12,5 % (= ~12 % ngưỡng báo A comment #1333 + đệm làm tròn 0,005). Nguyên Anh HẾT ngân sách việc phụ: KHÔNG thêm việc phụ Nguyên Anh nào nữa nếu chưa hỏi A.
 const SHORTEN_CEIL = 0.13;
@@ -18,7 +18,7 @@ describe("quest-reward summary (mục CAN_BANG.md)", () => {
     expect(rows.map((r) => r.name)).toEqual(["Trúc Cơ", "Kim Đan", "Nguyên Anh"]);
   });
 
-  it("chuỗi chính <= 10 %, việc phụ <= 4 % tổng thanh mỗi cảnh giới (trần #1362)", () => {
+  it("chuỗi chính <= 10 %, việc phụ <= 5 % tổng thanh mỗi cảnh giới (trần #1362, việc phụ nới ở mục 90)", () => {
     for (const r of rows) {
       expect(r.after.main / r.bar, `${r.name} chuỗi chính`).toBeLessThanOrEqual(CAP_MAIN);
       expect(r.after.side / r.bar, `${r.name} việc phụ`).toBeLessThanOrEqual(CAP_SIDE);
