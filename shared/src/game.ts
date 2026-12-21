@@ -380,6 +380,28 @@ export const MONSTERS: MonsterKind[] = [
     // Vừa lao vừa ĐẬP ĐẤT vòng lớn (gồng 1,2 s, vòng 140 px, x1,8 công, 7 s một lần): đứng sát trùm thì phải bước ra, đứng xa thì tránh đường lao
     slam: { windupMs: 1200, radius: 140, mult: 1.8, cdMs: 7000 },
   },
+  // ---- U HÙNG VƯƠNG (trùm Nguyên Anh, U Hùng Lĩnh; mục 83 lát Hùng-A2, #2290). CHƯA SINH (monsterCap của `u_hung_linh` giữ rỗng, bật ở lát B do A). Mượn khung `thien_han_vuong` + tranh `ho` (A chốt mục 9.7): boss:true, radius 30, slam đập đất. Năm cơ chế (Hám Sơn Trọng Chưởng = charge + đập đất, Thiết Bì Hộ Thể = buff, Yêu Huyết Tái Sinh = heal cắt được #1606, Gọi con = summon `thai_nhac_hung`, Cuồng nộ 25%) đều là DỮ LIỆU trong BossDef (server/src/systems/boss.ts), KHÔNG đổi logic combat. ----
+  {
+    id: "u_hung_vuong",
+    name: "U Hùng Vương",
+    minDanger: 0.9,
+    hp: 150000,
+    atk: 260,
+    speed: 100,
+    radius: 30,
+    aggro: 320,
+    attackRange: 60,
+    attackCd: 1600,
+    exp: 45000,
+    level: 22,
+    color: 0x3a2a1a,
+    boss: true,
+    element: "tho",
+    behavior: "charger",
+    windupMs: 900,
+    // Hám Sơn Trọng Chưởng một phần: vừa lao vừa ĐẬP ĐẤT vòng lớn (gồng 1,2 s, vòng 150 px, x1,85 công, 7 s một lần) — "to lớn lì lợm" nằm ở radius + thanh máu + vết thệ ấn trong lời kể (tranh cỡ `ho`)
+    slam: { windupMs: 1200, radius: 150, mult: 1.85, cdMs: 7000 },
+  },
   // ---- Quái Hóa Thần của Lang Hoang (mục 75, D1 #1466 lát A1; `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 3). CHƯA SINH ngoài hoang (`MONSTER_CAP` 0, ngoài `WILD_MONSTERS`,
   // `monsterCap` của `lang_hoang` còn `{}`): lát A2 thêm nguyên liệu + bộ V, lát A3 mới cho sinh. Số suy từ vai mẫu Nguyên Anh theo `docs/KHUNG_HOA_THAN.md` mục 4.1
   // (Gồng lao 7.817 / 464 / 7.920 / cấp 19; Bắn đạn 7.547 / 543 / 9.120 / cấp 20; Dày 31.807 / 216 / 15.480; Đòn nặng 12.669 / 899 / 16.560) nhân hệ số vai của tài liệu đề xuất;
@@ -2425,6 +2447,8 @@ export const MONSTER_CAP: Record<string, number> = {
   thinh_phap_vien_vuong: 0,
   // Trùm Hổ: mặc định 0, chỉ sinh ở bản đồ `liet_ho_hoang` (`monsterCap` = 1, lát Hổ-C)
   bach_sat_ho_vuong: 0,
+  // U Hùng Vương (trùm, Hùng-A2 #2290): CHƯA sinh ở đâu (lát Hùng-B khai `monsterCap` của `u_hung_linh`, = 1); Lạc Hà / các bản đồ khác không có
+  u_hung_vuong: 0,
 };
 /**
  * Loài quái CHỈ do trùm triệu hồi (#887): không sinh ngoài hoang, `exp` 0, không bảng rơi đồ / Linh thạch (`DROP_TABLES` / `COIN_DROPS` KHÔNG có mục), không nhiệm vụ / kiếp
