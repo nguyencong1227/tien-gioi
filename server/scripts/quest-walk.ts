@@ -22,6 +22,7 @@ import {
   EQUIP_SLOTS,
   HAC_PHONG_ID,
   HAN_VAN_ID,
+  HO_LAM_HAI_ID,
   LANG_HOANG_ID,
   UY_VAN_ID,
   TRIEU_KHU_ID,
@@ -81,6 +82,15 @@ export const MAP_ORDER = [
   KIEM_TRACH_ID,
   THIEN_MON_HA_ID,
 ] as const;
+
+/**
+ * Bản đồ NHÁNH PHỤ (ngoài mạch chính `MAP_ORDER`) đã có NPC / nhiệm vụ: id -> bản đồ cha có cổng phụ dẫn vào (#2106 lát 1: Hồ Lâm Hải vào từ Hắc Phong Cốc).
+ * Giữ `MAP_ORDER` là chuỗi tuyến tính (đi tới / lui bằng chỉ số); nhánh phụ chỉ là một bước rẽ từ cha, nên `findPortalTo` và `isMapReachableForQuest` đi qua cha.
+ */
+export const BRANCH_PARENT: Readonly<Record<string, string>> = { [HO_LAM_HAI_ID]: HAC_PHONG_ID };
+
+/** Mọi bản đồ có NPC giao nhiệm vụ: mạch chính + nhánh phụ (nguồn cho `--phu all` và các bất biến phủ nhiệm vụ). */
+export const QUEST_MAP_IDS: readonly string[] = [...MAP_ORDER, ...Object.keys(BRANCH_PARENT)];
 
 /** Tầng chiêu nạp sẵn cho bot (đầy đủ: hồi chiêu ngắn nhất, sát thương cao nhất). */
 export const BOT_SKILL_LEVEL = 3;
@@ -561,7 +571,7 @@ export interface DropEstimate {
 
 /** Tìm bản đồ đầu tiên mà loài quái này sinh ra */
 export function findMapForMonster(monsterId: string): string | null {
-  for (const mapId of MAP_ORDER) {
+  for (const mapId of QUEST_MAP_IDS) {
     const map = getMap(mapId);
     if (map && map.monsterCapOf(monsterId) > 0) return mapId;
   }
@@ -668,8 +678,9 @@ export function isMapReachableForQuest(
   minRealm?: { realm: number; tier: number },
 ): boolean {
   if (fromMapId === targetMapId) return true;
-  const fromIdx = MAP_ORDER.indexOf(fromMapId as any);
-  const targetIdx = MAP_ORDER.indexOf(targetMapId as any);
+  // nhánh phụ: tính theo bản đồ cha của nó (vào được nhánh khi vào được cha, rồi thêm đòi hỏi cảnh giới của chính nhánh)
+  const fromIdx = MAP_ORDER.indexOf((BRANCH_PARENT[fromMapId] ?? fromMapId) as any);
+  const targetIdx = MAP_ORDER.indexOf((BRANCH_PARENT[targetMapId] ?? targetMapId) as any);
   if (fromIdx < 0 || targetIdx < 0) return false;
 
   const mapReqRealm: Record<string, number> = {
@@ -683,6 +694,7 @@ export function isMapReachableForQuest(
     [U_HON_DIEN_ID]: 7,
     [KIEM_TRACH_ID]: 8,
     [THIEN_MON_HA_ID]: 9,
+    [HO_LAM_HAI_ID]: 2, // nhánh phụ Trúc Cơ - Kim Đan (cha Hắc Phong Cốc, đòi 1)
   };
   const r = minRealm?.realm ?? 0;
   const targetReq = mapReqRealm[targetMapId] ?? 0;
@@ -988,6 +1000,21 @@ export function findPortalTo(
   currentMapId: string,
   destMapId: string,
 ): { id: string; x: number; y: number; r: number } | null {
+  if (currentMapId === destMapId) return null;
+  // nhánh phụ: vào nhánh từ đúng bản đồ cha bằng cổng phụ; từ nhánh ra thì quay về cha trước; từ nơi khác thì đi tới cha (rồi mới rẽ vào nhánh)
+  const parentOfDest = BRANCH_PARENT[destMapId];
+  if (parentOfDest !== undefined) {
+    if (currentMapId === parentOfDest) {
+      const into = getMap(currentMapId)?.portals.find((p) => p.toMap === destMapId);
+      return into ? { id: into.id, x: into.x, y: into.y, r: into.r } : null;
+    }
+    return findPortalTo(currentMapId, parentOfDest);
+  }
+  const parentOfCur = BRANCH_PARENT[currentMapId];
+  if (parentOfCur !== undefined) {
+    const back = getMap(currentMapId)?.portals.find((p) => p.toMap === parentOfCur);
+    return back ? { id: back.id, x: back.x, y: back.y, r: back.r } : null;
+  }
   const curIdx = MAP_ORDER.indexOf(currentMapId as any);
   const dstIdx = MAP_ORDER.indexOf(destMapId as any);
   if (curIdx < 0 || dstIdx < 0 || curIdx === dstIdx) return null;
@@ -2666,7 +2693,7 @@ export function questsForWalk(options: {
   if (options.phu) {
     // --phu <mapId>: chỉ việc phụ có giver ở bản đồ đó; --phu all: việc phụ của mọi bản đồ (xếp theo listSideQuestsForMap)
     return options.phu === "all"
-      ? MAP_ORDER.flatMap((mId) => listSideQuestsForMap(mId))
+      ? QUEST_MAP_IDS.flatMap((mId) => listSideQuestsForMap(mId))
       : listSideQuestsForMap(options.phu);
   }
   return QUESTS;
@@ -2843,9 +2870,9 @@ if (isDirectCli) {
   const chain = args.includes("--chain");
   const giveAll = args.includes("--give-all");
   const phuArg = args.find((a) => a.startsWith("--phu="))?.split("=")[1];
-  if (phuArg !== undefined && phuArg !== "all" && !MAP_ORDER.includes(phuArg as any)) {
+  if (phuArg !== undefined && phuArg !== "all" && !QUEST_MAP_IDS.includes(phuArg)) {
     console.error(
-      `Lỗi: Tham số --phu phải là 'all' hoặc id bản đồ hợp lệ (nhận '${phuArg}'). Bản đồ hợp lệ: ${MAP_ORDER.join(", ")}.`,
+      `Lỗi: Tham số --phu phải là 'all' hoặc id bản đồ hợp lệ (nhận '${phuArg}'). Bản đồ hợp lệ: ${QUEST_MAP_IDS.join(", ")}.`,
     );
     process.exit(2);
   }

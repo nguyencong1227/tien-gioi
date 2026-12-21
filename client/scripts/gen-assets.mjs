@@ -12581,6 +12581,26 @@ function drawNpcSprite(id) {
       beard: true,
       prop: "gourd",
     },
+    // Hai NPC Mị Ảnh Trạm (Hồ Lâm Hải, #2106 lát 1; A làm thay E): dáng cơ bản bằng mã (KHÔNG hình ngoài, Dev I vẽ riêng sau nếu được duyệt). Màu áo khớp `color` trong shared.
+    // Cung Vọng Nguyệt (trạm trưởng): áo tím sẫm, viền ngà, cầm đèn gác đêm (prop lantern), mũ quan hai cánh.
+    tram_truong_mi_anh: {
+      robe: 0x5a3a7a,
+      trim: 0xd9cfe6,
+      hair: 0x2b2623,
+      beard: true,
+      prop: "lantern",
+      head: "wingcap",
+    },
+    // Bà Diệp (chủ quán trà): áo nâu ấm, tóc bạc buộc khăn vải ngang trán (băng nâu nhạt, giữ nguyên mặt), bầu nước suối pha trà (prop gourd).
+    ba_tra_mi_anh: {
+      robe: 0x8a5a3a,
+      trim: 0xe6d0b0,
+      hair: 0xd8d4cc,
+      beard: false,
+      prop: "gourd",
+      head: "band",
+      bandColor: 0xc9a47a,
+    },
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú CHƯA có sprite: ràng buộc mục 82 — chưa thêm NPC vào main;
     // dữ liệu + lời thoại ở docs/NGOAI_TRANG_DE_XUAT.md, vẽ sprite khi đưa NPC vào NPCS.)
   }[id];
@@ -13378,6 +13398,9 @@ function buildAtlas() {
     // Hai ẩn giả kỳ ngộ (#2037 lát 3, mục 83): ẩn giả Thành Xa (thành ảo giữa trưa) + ẩn giả Tầm Thủy (ốc đảo biết đi), Vọng Quan
     "an_gia_thanh_xa",
     "an_gia_tam_thuy",
+    // Hai NPC Mị Ảnh Trạm (#2106 lát 1): Cung Vọng Nguyệt (trạm trưởng) + Bà Diệp (chủ quán trà), Hồ Lâm Hải
+    "tram_truong_mi_anh",
+    "ba_tra_mi_anh",
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú KHÔNG vẽ sprite: ràng buộc mục 82 — chưa thêm NPC vào main)
   ]) {
     // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ
