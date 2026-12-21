@@ -9,3 +9,4 @@ export * as finalChoice from "./panels/final-choice";
 export * as towerGate from "./panels/tower-gate";
 export * as wardrobe from "./panels/wardrobe-modal";
 export * as salon from "./panels/salon-modal";
+export * as shopForge from "./panels/shop-forge-modal";
