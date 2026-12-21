@@ -1,6 +1,6 @@
 /* global console, process, Buffer, URL */
 // Kiểm bảng chọn NGOẠI HÌNH ở màn tạo nhân vật (#2000 L2' lát 2) trong Chrome thật: xem trước ghép bằng bộ ghép lớp của game, các hàng chọn, đổi giới, lưu `tg.pendingLook`.
-// Gói hình L0 (`docs/art/ngoai-hinh/l0/48x64`, KHÔNG nằm trong `client/public`) được phục vụ qua CDP `Fetch` cho các đường dẫn `/assets/avatar/...`; không có gói thì chạy ca "thiếu gói".
+// Gói hình L0 (`docs/art/ngoai-hinh/l0/40x52`, KHÔNG nằm trong `client/public`) được phục vụ qua CDP `Fetch` cho các đường dẫn `/assets/avatar/...`; không có gói thì chạy ca "thiếu gói".
 //   1. Cờ TẮT (không `?avatar=lop`): màn KHÔNG đổi gì (không có bảng, không tải gói hình).
 //   2. Cờ BẬT + có gói (máy tính, giảm chuyển động để khung ổn định): bảng có mặt ở cả hai màn (chế độ cũ, tạo đạo hiệu); canvas có hình; bước lựa chọn đổi chữ + hình + ghi `tg.pendingLook`, quay về
 //      mặc định thì xoá khoá; xoay bốn hướng đổi hình và vòng lại đúng hình cũ; Đi bộ / Đứng yên; đổi sang Nữ vẽ lại các hàng + hình và khoá nhất quán; 0 lỗi trang.
@@ -19,7 +19,7 @@ import { makeCentre, makeFrames } from "./chrome-frames.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const ART_DIR = path.resolve(here, "../../docs/art/ngoai-hinh/l0/48x64");
+const ART_DIR = path.resolve(here, "../../docs/art/ngoai-hinh/l0/40x52");
 const argOf = (name, dflt) => {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
@@ -52,7 +52,7 @@ try {
     if (msg.method === "Runtime.exceptionThrown") pageErrors++;
     if (msg.method === "Fetch.requestPaused") {
       const { requestId, request } = msg.params;
-      const m = /\/assets\/avatar\/48x64\/([A-Za-z0-9._-]+)$/.exec(new URL(request.url).pathname);
+      const m = /\/assets\/avatar\/40x52\/([A-Za-z0-9._-]+)$/.exec(new URL(request.url).pathname);
       packRequests++;
       const file = m ? path.join(ART_DIR, m[1]) : "";
       if (servePack && m && fs.existsSync(file)) {

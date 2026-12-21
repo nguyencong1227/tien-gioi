@@ -1,5 +1,5 @@
 // E2E THẬT ngoại hình nhân vật THEO LỚP (mục 81, L2 / #1999): máy chủ Colyseus thật + Chrome headless + client đã build, điều khiển bằng PHÍM THẬT (mũi tên, J).
-// Gói hình L0 của Dev I (`docs/art/ngoai-hinh/l0/`) CHƯA nằm trong `client/public/` (chờ người dùng chốt cỡ khung 48x64 / 40x52), nên kịch bản phục vụ nó tạm qua một route
+// Gói hình L0 của Dev I (`docs/art/ngoai-hinh/l0/`) CHƯA nằm trong `client/public/` (cỡ khung đã chốt 40x52, mục 86 + 89; gói vào `client/public` là lát sau của #2365), nên kịch bản phục vụ nó tạm qua một route
 // `/assets/avatar/` của CHÍNH máy chủ thử (không ghi gì vào repo). Kiểm:
 //   A. Cờ `?avatar=lop` BẬT: người chơi hiện bằng hàng ghép (texture `avatar-page-*`, hoạt ảnh `av|...`), chân khớp mặt đất theo bảng neo (sprite.y = baseY khi đứng yên,
 //      nhãn tên dời lên `labelY`); đi trái = LẬT hàng `right`; đi phải không lật; đánh phát `slash-*` rồi về `idle`; người thứ hai mặc pháp bào khác có khoá ngoại hình KHÁC;
@@ -195,7 +195,7 @@ async function main() {
       s.anim.startsWith("av|") && s.anim.endsWith("|idle-down"),
       `hoạt ảnh đứng yên theo lớp (${s.anim})`,
     );
-    must(s.w === 48 && s.h === 64, `khung 48x64 (${s.w}x${s.h})`);
+    must(s.w === 40 && s.h === 52, `khung 40x52 (${s.w}x${s.h})`);
     ok(`hiện bằng hàng ghép: ${s.tex}, ${s.anim.split("|").pop()}`);
     const off = (await ev(`window.__scene.avatar.offsets()`)) as {
       baseY: number;
