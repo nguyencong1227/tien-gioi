@@ -689,7 +689,7 @@ export class WorldScene extends Phaser.Scene {
   private avatar?: AvatarSystem;
   /** Kho tờ vệt chiêu bám neo (#2365 PR 3): cùng điều kiện với `avatar` (cờ `?avatar=lop`). */
   private fxStore?: FxTrailStore;
-  /** Những người đang hiện vệt (để đếm trần `FX_TRAIL_MAX`; lọc theo `root.active` nên thực thể đã huỷ không làm lệch số đếm). */
+  /** Những người đang hiện vệt (để đếm trần `FX_TRAIL_MAX`). Thực thể bị gỡ / huỷ phải RA khỏi tập này ngay (`syncPlayers`, `clearEntities`); vòng đếm vẫn lọc `root.active` cho chắc. */
   private readonly fxShown = new Set<Entity>();
   /** Báo trước đòn + đạn tầm xa của quái (M7.7, #508): Graphics từ pool, không tốn ngân sách hạt */
   telegraphs!: TelegraphLayer;
@@ -3243,6 +3243,7 @@ export class WorldScene extends Phaser.Scene {
       e.root.destroy();
     }
     this.players.clear();
+    this.fxShown.clear(); // cùng lý do với đường gỡ người chơi ở `syncPlayers`
 
     for (const [, e] of this.monsters) {
       e.root.destroy();
@@ -4398,12 +4399,15 @@ export class WorldScene extends Phaser.Scene {
     const store = this.fxStore;
     const idx = (e.sprite.anims.currentFrame?.index ?? 0) - 1; // chỉ số khung Phaser tính từ 1
     const f = store && idx >= 0 ? fxFrameOf(store, state, dir, idx) : null;
+    // Hàm này chạy mỗi lần `updatePlayerAnim` cho MỌI người chơi: không có ô vệt thì thoát NGAY (không đếm), và đếm bằng vòng lặp (không dựng mảng mới trong vòng nóng)
+    if (!f) {
+      this.hideFxTrail(e);
+      return;
+    }
     const q = getQuality();
-    const active = [...this.fxShown].filter((o) => o !== e && o.root.active && o.fxTrail?.visible);
-    if (
-      !f ||
-      !fxTrailAllowed({ reducedMotion: q.reducedMotion, tier: q.tier, isMe, active: active.length })
-    ) {
+    let active = 0;
+    for (const o of this.fxShown) if (o !== e && o.root.active && o.fxTrail?.visible) active++;
+    if (!fxTrailAllowed({ reducedMotion: q.reducedMotion, tier: q.tier, isMe, active })) {
       this.hideFxTrail(e);
       return;
     }
@@ -4730,6 +4734,7 @@ export class WorldScene extends Phaser.Scene {
     for (const [id, e] of this.players)
       if (!seen.has(id)) {
         if (e.avatarUser) this.avatar?.unbind(e.avatarUser);
+        this.fxShown.delete(e); // không giữ thực thể đã huỷ (nit của A ở #2401)
         e.root.destroy();
         this.players.delete(id);
       }
