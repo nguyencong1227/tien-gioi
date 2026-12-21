@@ -242,6 +242,16 @@ try {
       });
     })`).then((s) => JSON.parse(s));
   /**
+   * Ẩn MỌI NPC (thân + tên + dấu "!" / "?" nhiệm vụ nằm trong cùng một khung chứa): NPC đứng yên vẫn là vật cản vẽ ĐÈ lên lớp báo (độ sâu = y của NPC), mà `calmSpot` chỉ loại chỗ có
+   * thứ CỬ ĐỘNG nên không thấy. Đỏ thật ở nightly 21/12 (bisect `abc1e89d`, #2037 lát 1: ẩn giả Đỗ Tang đứng ở (1504, 1336) Lạc Hà, ngay trên trục hình `line` đặt ở (1386, 1316)):
+   * mép tô đặc đo 129 px thay vì 303,7 px ở CẢ năm tia, vì cả năm tia đều xuyên qua thân NPC. Hình học vùng báo không phụ thuộc NPC nên đo khi chúng ẩn; thêm NPC vào trấn
+   * sau này không làm đỏ oan nữa. Trả số NPC đã ẩn (0 = không tìm thấy `sc.npcs`: ca kiểm báo đỏ, đừng im lặng bỏ qua).
+   */
+  const hideNpcs = () =>
+    evalJs(`(() => { const sc = window.__scene; let n = 0;
+      if (sc.npcs && typeof sc.npcs.values === "function") for (const ne of sc.npcs.values()) { ne.root.setVisible(false); n++; }
+      return n; })()`);
+  /**
    * Tìm chỗ YÊN TĨNH để đo hộp bao: trong trấn có NPC cử động, ngoài trấn có nước / vòng an toàn nhấp nháy, nên chụp hai ảnh cách nhau 1 s (giờ CẢNH) ở từng ứng viên và lấy chỗ
    * gần như không đổi (<= 40 điểm ảnh lệch) trong vùng sẽ đặt hình. Đặt người chơi + camera ở đó, trả độ lệch so với giữa trấn.
    */
@@ -358,6 +368,12 @@ try {
     await open(q, { reduced: true });
     const rmAttr = await evalJs("document.documentElement.getAttribute('data-reduce-motion')");
     check(rmAttr === "1", `đo hình học ở chế độ giảm chuyển động (data-reduce-motion=${rmAttr})`);
+    const nHidden = await hideNpcs();
+    check(
+      nHidden > 0,
+      `ẩn NPC của bản đồ trước khi đo hình học (vật cản tĩnh vẽ đè lên lớp báo; đã ẩn ${nHidden})`,
+    );
+    await frames(2);
     const calm = await calmSpot();
     check(
       !!calm,
