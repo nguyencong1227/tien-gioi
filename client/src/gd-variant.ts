@@ -1,18 +1,24 @@
 /**
- * Công tắc bản GIAO DIỆN tự làm (#1830, 2D-6; đề nghị ở `docs/KHAO_SAT_GIAO_DIEN.md` mục 4, cùng kiểu `fx-variant.ts` của 2D-5): tham số URL `?gd=tulam`, mặc định TẮT.
- * Bật thì gắn lớp `gd-tulam` lên `<html>`; MỌI luật CSS của bản tự làm nằm ở `gd-tulam.css` và bắt đầu bằng `html.gd-tulam` nên khi không có lớp thì không luật nào khớp:
- * giao diện GIỐNG HỆT hiện nay (ca canh `gd-tulam.test.ts`). Không lưu hồ sơ, không hiện trong cài đặt.
- * Khi người dùng tick mẫu ở trang duyệt: một PR nhỏ đổi mặc định rồi gỡ luật cũ + mô-đun này.
+ * Công tắc bản GIAO DIỆN tự làm (#1830, 2D-6; `docs/KHAO_SAT_GIAO_DIEN.md` mục 4 và 6, cùng kiểu `fx-variant.ts` của 2D-5): lớp `gd-tulam` trên `<html>`.
+ * **BẬT MẶC ĐỊNH từ lô đổi mặc định (người dùng duyệt 21/12/2026, QUYET_DINH_M3 mục 90)**; cửa thoát `?gd=cu` quay về giao diện cũ (từng người, không lưu hồ sơ,
+ * không hiện trong cài đặt). `?gd=tulam` (giá trị cũ) vẫn bật, thiếu tham số / giá trị lạ cũng bật.
+ * MỌI luật CSS của bản tự làm nằm ở `gd-tulam.css` và bắt đầu bằng `html.gd-tulam`: khi lớp bị gỡ (`?gd=cu`) thì không luật nào khớp và giao diện GIỐNG HỆT bản trước lô
+ * này (ca canh `gd-tulam.test.ts`). `index.html` đã mang SẴN lớp (`<html class="gd-tulam">`) để KHÔNG có nhấp nháy giao diện cũ trong lúc tải gói JS; `main.ts` chỉ GỠ lớp
+ * khi gặp `?gd=cu`.
+ * Còn lại của mục 6 (gỡ hẳn bản cũ: cặp `.gd-cu` / `.gd-moi`, gộp CSS, gỡ mô-đun này) làm SAU một bản phát hành có cửa thoát.
  */
 export const GD_TU_LAM_CLASS = "gd-tulam";
 
-/** Hàm thuần: chuỗi truy vấn (`location.search`) -> có bật bản tự làm không. Chỉ đúng giá trị `tulam` mới bật; thiếu / giá trị lạ / chuỗi hỏng -> tắt. */
+/**
+ * Hàm thuần: chuỗi truy vấn (`location.search`) -> có bật bản tự làm không. MẶC ĐỊNH BẬT: chỉ đúng giá trị `cu` mới tắt; thiếu / `tulam` / giá trị lạ / không phải chuỗi
+ * (không đọc được truy vấn) -> bật (`gd=CU` hoa và `gd=cu2` KHÔNG phải cửa thoát: so khớp chính xác như `?scenery=0` / `?fx=goc`).
+ */
 export function parseGdTuLam(search: unknown): boolean {
-  if (typeof search !== "string") return false;
+  if (typeof search !== "string") return true;
   try {
-    return new URLSearchParams(search).get("gd") === "tulam";
+    return new URLSearchParams(search).get("gd") !== "cu";
   } catch {
-    return false;
+    return true;
   }
 }
 
