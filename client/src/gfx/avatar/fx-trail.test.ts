@@ -78,6 +78,34 @@ describe("FxTrailStore", () => {
     expect(h.calls).toEqual([]);
   });
 
+  it("trạng thái KHÔNG có tờ vệt (idle / walk / run / hurt / die / meditate) không bao giờ đi tải; sáu tư thế có tờ thì có", async () => {
+    const h = harness();
+    for (const a of ["idle", "walk", "run", "hurt", "die", "meditate"])
+      expect(h.store.get(a), a).toBeNull();
+    await flush();
+    expect(h.calls).toEqual([]);
+    for (const a of [
+      "slash",
+      "cast_thrust",
+      "cast_sweep",
+      "cast_raise",
+      "cast_slam",
+      "cast_channel",
+    ])
+      h.store.get(a);
+    await flush();
+    expect(h.calls).toHaveLength(12);
+    for (const a of [
+      "slash",
+      "cast_thrust",
+      "cast_sweep",
+      "cast_raise",
+      "cast_slam",
+      "cast_channel",
+    ])
+      expect(h.store.get(a), a).not.toBeNull();
+  });
+
   it("thiếu / hỏng thì KHÔNG vẽ vệt (null), không ném; thử lại sau retryMs rồi nạp được", async () => {
     const h = harness({ retryMs: 1000 });
     h.fail.add(`${FX_PACK_BASE_URL}40x52/slash.png`);

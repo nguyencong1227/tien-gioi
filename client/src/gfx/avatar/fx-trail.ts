@@ -1,7 +1,7 @@
 // Vệt / quầng hiệu ứng BÁM NEO của nhân vật theo lớp (QUYET_DINH_M3 mục 86, #2365 PR 3; thiết kế `docs/THIET_KE_NGOAI_HINH.md` mục 4.5): kho tải LƯỜI sáu tờ `<anim>.{json,png}` (`fx-sheet.ts`)
 // + bộ chọn ô vẽ theo khung thân. Thuần (không Phaser, không DOM): việc tải / giải mã đi qua hàm TIÊM VÀO (như `layer-store.ts`) nên test bằng Node; bản chạy trình duyệt dùng `fetchJsonUrl` /
 // `decodePngUrl`. Thiếu / hỏng tờ nào thì KHÔNG vẽ vệt đó (thân vẫn hiện bình thường), thử tải lại sau `retryMs`. Chỉ chạy khi cờ `?avatar=lop` bật (`AvatarSystem` mới dựng kho này).
-import type { AvatarDir } from "@tien-gioi/shared";
+import { CAST_POSES, castStateOf, type AvatarDir } from "@tien-gioi/shared";
 import type { RawImage } from "./compose";
 import { fxDrawOf, parseFxSheet, type FxDraw, type FxSheet } from "./fx-sheet";
 
@@ -10,6 +10,9 @@ export const FX_PACK_BASE_URL = "/assets/avatar-fx/";
 
 /** Tên hoạt ảnh hợp lệ làm tên tệp (khớp `fx-sheet.ts`): chữ thường, số, gạch dưới. */
 const ANIM_FILE = /^[a-z][a-z0-9_]{0,23}$/;
+
+/** Hoạt ảnh CÓ tờ vệt: đòn đánh thường + năm tư thế niệm chiêu. Trạng thái khác (idle / walk / hurt...) KHÔNG đi tải (khỏi gọi mạng vô ích mỗi khung). */
+const FX_ANIMS: ReadonlySet<string> = new Set(["slash", ...CAST_POSES.map(castStateOf)]);
 
 export interface FxTrailStoreOptions {
   /** Thư mục gốc (có `/` cuối), vd `FX_PACK_BASE_URL`. */
@@ -44,7 +47,7 @@ export class FxTrailStore {
 
   /** Tờ vệt của hoạt ảnh `anim` nếu ĐÃ nạp xong và hợp lệ; chưa thì bắt đầu nạp (một lần) và trả `null`; lỗi thì thử lại sau `retryMs`. */
   get(anim: string): FxReady | null {
-    if (!ANIM_FILE.test(anim)) return null;
+    if (!FX_ANIMS.has(anim) || !ANIM_FILE.test(anim)) return null;
     const slot = this.slots.get(anim);
     if (slot?.state === "ready") return slot.value;
     if (slot?.state === "loading") return null;
