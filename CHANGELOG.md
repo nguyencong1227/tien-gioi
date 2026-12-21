@@ -4,6 +4,9 @@
 
 ## [Chưa phát hành] — sau v0.7.0
 
+### Hiệu năng
+- **`colyseus.js` rời gói khởi động (A, #2383 ứng viên 1 của C):** `colyseus.js` + `@colyseus/schema` + `@colyseus/msgpackr` (~28 KiB gzip) chỉ cần lúc vào phòng, màn đăng nhập chỉ dùng `fetch`. Nay `game-modules.ts` có chunk riêng (`loadColyseus` / `prefetchColyseus`, bộ tải lười dùng chung `createLazyLoader`), `main.ts` chỉ `import type` và `await loadColyseus()` ngay trước `new Client(...)` ở hai đường vào (token, đạo hiệu + mã bí mật); chunk nhỏ được hẹn tải ngay lúc dựng màn đăng nhập nên bấm Vào không phải chờ thêm. `check:budget`: JS khởi động **219,27 -> 189,04 KB gzip** (trần 220 KB, dư 31 KB); tổng JS 580,26 -> 581,27 KB (chunk tách riêng nén kém hơn một chút, +1,0 KB, trần 584 KB). Không đổi giao thức, `shared/` hay hành vi; `game-modules.test.ts` canh (bao đóng import tĩnh từ `main.ts` không chứa `colyseus.js`).
+
 ### Công cụ & Kiểm thử
 - **E2E hằng đêm: cập nhật `SCRIPT_COST_SEC` trên ảnh runner `ubuntu26 20261214.36.1` + `Chrome 159.0.8154.58`, nâng 7 -> 8 shard và nâng sàn `SCRIPT_TIMEOUT_SEC` cho 6 kịch bản phình mạnh (C; CHỈ công cụ CI / test / tài liệu, KHÔNG đổi mã game):** áp đủ 25 dòng lệch trung vị 3 lượt từ `npm run chi-phi-shard -w server -- 50772654192 50729153384 50480140922` (tổng 133 kịch bản `7.857 -> 8.474 s`, `+617 s`; nổi bật `sheet-swipe 307 -> 478 s`, `chuyen-canh 200 -> 308 s`, `ambush 129 -> 198 s`, `combat-fx 124 -> 184 s`, `ban-phim 98 -> 142 s`, `warn-bolt-fx 98 -> 137 s`, `world-fx 90 -> 132 s`); nâng `.github/workflows/e2e.yml` từ 7 lên 8 shard (đủ 4 chỗ + `const N = 8` ở `server/scripts/e2e-all.test.ts`, tải dự đoán từ `1.213 + 240 = 1.453 s` xuống `1.060 + 240 = 1.300 s`, `worst/mean = 1,001`); bổ sung / nâng sàn `SCRIPT_TIMEOUT_SEC` (`<= 600 s`, vẫn thử lại được) cho `chuyen-canh` (`480 -> 600 s`), `ambush` (`600 s`), `combat-fx` (`600 s`), `ban-phim` (`480 s`), `world-fx` (`480 s`), `warn-bolt-fx` (`420 s`); cập nhật `docs/VAN_HANH.md` mục 10.3.
 
