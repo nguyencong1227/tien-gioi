@@ -488,7 +488,12 @@ describe("quest-walk: kiểm tra tính khả thi tĩnh của nhiệm vụ (Issue
 
 describe("quest-walk: vòng áp sát cổng theo TIẾN ĐỘ, không theo ngân sách cố định (#2031)", () => {
   /** Dựng đồng hồ giả + bước giả: mỗi lượt `moveTo` tốn `stepMs` và đổi khoảng cách `gain` px (dương = lại gần). Chặn chạy vô hạn (vi tác vụ không nhường bộ hẹn giờ). */
-  const rig = (startDist: number, stepMs: number, gain: number, arriveAt = 48) => {
+  const rig = (
+    startDist: number,
+    stepMs: number,
+    gain: number | ((call: number) => number),
+    arriveAt = 48,
+  ) => {
     let t = 1_000_000;
     let d = startDist;
     let calls = 0;
@@ -500,7 +505,7 @@ describe("quest-walk: vòng áp sát cổng theo TIẾN ĐỘ, không theo ngân
         step: async () => {
           if (++calls > 1000) throw new Error("chạy vô hạn: thiếu hạn dừng");
           t += stepMs;
-          d -= gain;
+          d -= typeof gain === "function" ? gain(calls) : gain;
           return d <= arriveAt;
         },
       },
@@ -527,6 +532,19 @@ describe("quest-walk: vòng áp sát cổng theo TIẾN ĐỘ, không theo ngân
     expect(out.loops).toBe(5);
     expect(out.startDist).toBe(800);
     expect(out.endDist).toBe(800);
+  });
+
+  it("bot TIẾN một đoạn rồi KẸT: hạn không-tiến-thêm tính từ lần tiến CUỐI, không kéo tới trần (B bắt đột biến sống ở #2361)", async () => {
+    // 4 lượt đầu gần thêm 130 px (1400 -> 880) rồi đứng im ở 880: mốc tiến cuối ở 80 s, hạn 90 s tính từ đó => dừng ở lượt 9 (180 s), KHÔNG chạy tới trần 240 s (lượt 12).
+    // Nếu mốc tiến (`bestDist`) không dời theo, mỗi lượt vẫn "gần hơn điểm xuất phát 60 px" nên hạn bị gia hạn mãi: ca này đỏ.
+    const r = rig(1400, 20_000, (call) => (call <= 4 ? 130 : 0));
+    const out = await approachByProgress(r.opts);
+    expect(out.arrived).toBe(false);
+    expect(out.loops).toBe(9);
+    expect(out.elapsedMs).toBe(180_000);
+    expect(out.elapsedMs).toBeLessThan(APPROACH_CAP_MS);
+    expect(out.startDist).toBe(1400);
+    expect(out.endDist).toBe(880);
   });
 
   it("nhích vài px mỗi lượt (dưới ngưỡng) KHÔNG tính là tiến: vẫn bỏ đúng hạn", async () => {
