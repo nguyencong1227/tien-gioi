@@ -52,11 +52,16 @@ function fakeBoss(over: {
 }
 
 /**
- * Hạn tường minh cho ba ca chạy mô phỏng trên dữ liệu THẬT (#1215). Đo 22/11 trên máy dev: 0,65 / 0,76 / 1,6 giây (hạn mặc định 15 giây của `vitest.config.ts`, nên dư ~9 lần); số ca
+ * Hạn tường minh cho bốn ca chạy mô phỏng trên dữ liệu THẬT (#1215). Đo 22/11 trên máy dev: 0,65 / 0,76 / 1,6 giây (hạn mặc định 15 giây của `vitest.config.ts`, nên dư ~9 lần); số ca
  * và số bầy tăng theo dữ liệu D / E / G, còn CI chậm 2-3 lần và cả bộ chạy song song nên ca nặng nhất có thể phình lên vài lần. Hạn dài chỉ làm test CHẬM-NHƯNG-ĐÚNG khỏi đỏ,
  * không che lỗi: kết quả sai vẫn đỏ ngay (khẳng định, không phải thời gian).
+ *
+ * Bump 60s -> 120s (lượt F, #2031): `renderBossBalance()` — ca "báo cáo sinh từ dữ liệu thật: ...không NaN / VI PHẠM" — ĐỎ TIMEOUT trên CI song song của H (do-test-chap-chon
+ * --mode=parallel, 20/12: durationMs 63-83 s > hạn 60 s; tmp/flaky-h-parallel.json). Mô phỏng `fightBossMoves` TẤT ĐỊNH theo hạt giống -> giá trị KHÔNG đổi theo tải, chỉ TỐC ĐỘ
+ * wall-clock phình dưới contention (nhiều dev chạy vitest song song); nên đây là flake THỜI GIAN, KHÔNG phải lỗi cân bằng (KHÔNG mở issue dev-a). 120s dư ~45% trên max đo được (83s),
+ * vẫn thấp đủ để bẫy real hang (vòng lặp vô hạn vẫn đỏ ở 120s). Dữ liệu D / E / G tiếp tục thêm trùm -> ca này còn phình, hạn dài là chỗ đệm an toàn.
  */
-const DATA_TEST_TIMEOUT_MS = 60_000;
+const DATA_TEST_TIMEOUT_MS = 120_000;
 
 describe("cân bằng trùm trên dữ liệu THẬT (BOSSES, T5 #874)", () => {
   it(
