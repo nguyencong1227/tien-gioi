@@ -214,6 +214,67 @@ export class Nen {
           this.set(x, y, typeof fn === "function" ? fn(x, y) : fn);
     }
   }
+  /**
+   * Biển mây: hàng mây cuộn có ngọn tròn nhấp nhô (chuỗi vòm theo nhiễu) ở mức `y`, tô xuống tới `day` điểm; mép trên mỗi vòm sáng (`sang`, phía nguồn sáng
+   * `phiaSang` = -1 trái / 1 phải), thân `mau`, bóng `bong` dưới chân vòm. Gọi nhiều lần từ xa tới gần để có lớp.
+   */
+  may(seed, { y, day = 30, cao = 8, rong = 14, mau, sang, bong, phiaSang = 1 }) {
+    const r = rng(seed);
+    const vom = [];
+    for (let x = -rong; x < this.w + rong; x += rong * (0.55 + r() * 0.5))
+      vom.push([x, rong * (0.6 + r() * 0.55), cao * (0.5 + r() * 0.7)]);
+    for (let x = 0; x < this.w; x++) {
+      // đỉnh mây tại x = vòm cao nhất phủ x
+      let top = y;
+      let tam = null;
+      for (const v of vom) {
+        const [cx, rx, ry] = v;
+        const u = (x + 0.5 - cx) / rx;
+        if (Math.abs(u) >= 1) continue;
+        const t = y - ry * Math.sqrt(1 - u * u);
+        if (t < top) {
+          top = t;
+          tam = v;
+        }
+      }
+      const t0 = Math.round(top);
+      for (let yy = Math.max(0, t0); yy < Math.min(this.h, y + day); yy++) {
+        const sau = yy - top;
+        let c = mau;
+        if (tam) {
+          const [cx, rx] = tam;
+          const ben = ((x + 0.5 - cx) / rx) * phiaSang; // > 0: phía nguồn sáng
+          if (sau < 1.6 + Math.max(0, ben) * 1.6) c = sang;
+          else if (sau < 3 && ben > 0.2) c = mix(sang, mau, 0.5);
+        }
+        if (sau > day * 0.45) c = mix(c, bong, Math.min(1, (sau - day * 0.45) / (day * 0.4)));
+        this.set(x, yy, c);
+      }
+    }
+  }
+
+  /** Cây thông dáng cổ (bóng đậm): thân cong nghiêng, các tầng lá dẹt xoè ngang (mép trên sáng nhạt). `x`, `y` = gốc. */
+  thong(seed, x, y, { cao = 40, nghieng = 0.25, la, laSang, than }) {
+    const r = rng(seed);
+    let cx = x;
+    for (let i = 0; i < cao; i++) {
+      cx += nghieng * Math.sin(i * 0.12);
+      const d = Math.max(1, Math.round(3 * (1 - i / cao)));
+      for (let k = 0; k < d; k++) this.set(cx + k, y - i, than);
+    }
+    for (let t = 0; t < 5; t++) {
+      const ty = y - cao * (0.35 + t * 0.15);
+      const tx = x + nghieng * cao * 0.3 * (t / 5) + (t % 2 ? 4 : -3) + r() * 2;
+      const rx = (16 - t * 2.4) * (0.8 + r() * 0.3);
+      for (let yy = -3; yy <= 2; yy++)
+        for (let xx = -rx; xx <= rx; xx++) {
+          const u = xx / rx;
+          if (Math.abs(yy) > 3 * (1 - u * u) + 0.2) continue;
+          this.set(tx + xx, ty + yy, yy <= -2 + Math.abs(u) * 1.5 ? laSang : la);
+        }
+    }
+  }
+
   /** Bước cuối: gộp mỗi kênh màu về bội của `buoc` (giữ chất pixel art: bảng màu gọn, ảnh nén nhỏ, không loang như ảnh chụp). */
   gonMau(buoc = 12) {
     const q = (v) => Math.min(255, Math.round(v / buoc) * buoc);
