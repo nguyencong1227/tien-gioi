@@ -279,20 +279,40 @@ async function main() {
     // Vệt chém chỉ có ở các khung 2-4 của hàng (khung 0-1 trống) tức từ ~100 ms sau lúc bắt đầu đòn, mà trạng thái `slash` chỉ giữ SLASH_MS = 220 ms: ở khung chậm của runner
     // (SwiftShader, một lõi) bộ lấy mẫu mỗi khung chỉ trúng khung 0. Nên KÉO DÀI trạng thái đánh (đặt lại `slashUntil` mỗi 50 ms trong trang) để hàng `slash` chạy hết 5 khung,
     // rồi thả: kết quả không phụ thuộc tốc độ khung (đòn thật ở 60 fps đã kiểm bằng tay / ảnh).
-    await ev(
-      `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); window.__holdSlash = setInterval(() => { e.slashUntil = sc.time.now + 600; }, 50); return 1; })()`,
-    );
-    try {
-      await T.waitFor(
-        `new Set(window.__shownLog.filter((x) => x.fxv).map((x) => x.fxf)).size >= 2`,
-        "thấy vệt chém ở ít nhất hai khung khác nhau",
-        30000,
-      );
-    } finally {
+    const holdSlash = async (cond: string, label: string) => {
       await ev(
-        `(() => { clearInterval(window.__holdSlash); const sc = window.__scene; sc.players.get(sc.room.sessionId).slashUntil = 0; return 1; })()`,
+        `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); window.__holdSlash = setInterval(() => { e.slashUntil = sc.time.now + 600; }, 50); return 1; })()`,
       );
+      try {
+        await T.waitFor(cond, label, 30000);
+      } finally {
+        await ev(
+          `(() => { clearInterval(window.__holdSlash); const sc = window.__scene; sc.players.get(sc.room.sessionId).slashUntil = 0; return 1; })()`,
+        );
+      }
+    };
+    // quay sang PHẢI (phím thật) trước: đòn thường tự nhắm nên hướng nhìn sau các lần bấm J không chắc là phải
+    await key("keyDown", "ArrowRight", "ArrowRight", 39);
+    try {
+      await whenEnt(`!s.flipX && s.anim.includes("|walk-right")`, "quay sang phải (không lật)");
+    } finally {
+      await key("keyUp", "ArrowRight", "ArrowRight", 39);
     }
+    await holdSlash(
+      `window.__shownLog.some((x) => x.fxv && x.flip === false) && new Set(window.__shownLog.filter((x) => x.fxv).map((x) => x.fxf)).size >= 2`,
+      "thấy vệt chém quay phải, ở ít nhất hai khung khác nhau",
+    );
+    // quay sang TRÁI (phím thật) rồi kéo dài đòn lần nữa: hướng `left` dùng hàng `right` LẬT ngang, vệt phải lật theo thân
+    await key("keyDown", "ArrowLeft", "ArrowLeft", 37);
+    try {
+      await whenEnt(`s.flipX`, "quay sang trái (lật)");
+    } finally {
+      await key("keyUp", "ArrowLeft", "ArrowLeft", 37);
+    }
+    await holdSlash(
+      `window.__shownLog.some((x) => x.fxv && x.flip === true)`,
+      "thấy vệt chém khi quay trái",
+    );
     await whenEnt(
       `s.anim.includes("|idle-") && s.shown`,
       "xong đòn về đứng yên (vẫn hình ghép)",
@@ -331,6 +351,10 @@ async function main() {
     must(
       fxSamples.every((x) => x.fxflip === x.flip),
       "vệt lật ngang ĐÚNG như thân ở mọi khung có vệt (hướng left = lật hàng right)",
+    );
+    must(
+      fxSamples.some((x) => x.flip === true) && fxSamples.some((x) => x.flip === false),
+      "đã kiểm vệt ở cả hướng trái (lật) lẫn phải (không lật)",
     );
     must(
       new Set(fxSamples.map((x) => x.fxf)).size >= 2,
