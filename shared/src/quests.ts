@@ -2401,6 +2401,86 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+  // ---------- Việc phụ Hồ Lâm Hải (Mị Ảnh Trạm; #2106 lát 1, mục 83; A làm thay E): chuỗi ba việc săn hồ lấy nguyên liệu Hồ tộc ----------
+  // Ba việc phụ ĐỘC LẬP theo bậc: tiếng cười (Trúc Cơ) -> mật hồ (Kim Đan sơ kỳ) -> người đeo mặt (Kim Đan trung kỳ); lời thoại nối nhau nhưng KHÔNG dùng `next` (`chuoi-truyen.test.ts` chỉ cho `next` trong chuỗi chính). KHÔNG bắt buộc, chỉ nhận được khi đã tới Mị Ảnh Trạm.
+  // exp theo sàn / trần việc phụ (kim-dan-world.test.ts): Trúc Cơ 100 (sàn 2 % thanh sơ kỳ = 88; Trúc Cơ tổng 609 + 100 = 709 <= trần 5 % = 763), Kim Đan 1.000 + 1.150
+  // (sàn 960 / 1.104; Kim Đan tổng 6.000 + 2.150 = 8.150 <= trần 5 % = 8.334). Kỳ ngộ Hồ Lâm Hải CHƯA làm vì không còn chỗ trong trần (Trúc Cơ 54, Kim Đan 184 exp).
+  // Lời thoại mượn mô tả quái của nguồn VKTT (`enemy.ngan_ho`, `enemy.hong_diep_ho`, `enemy.ngu_vi_yeu_ho`, `enemy.van_tuong_ho_vuong`; NGUON_NOI_DUNG mục 3), viết lại Tiên Giới, KHÔNG chữ Hán.
+  {
+    id: "mi_anh_tieng_cuoi",
+    title: "Tiếng cười dưới trăng",
+    giver: "tram_truong_mi_anh",
+    desc: "Việc phụ (không bắt buộc): Cung Vọng Nguyệt cần da cáo bạc để vá cờ hiệu của trạm. Hạ 8 Ngân Hồ, mang về 4 tấm Da Hồ Lâm Hải.",
+    steps: [
+      { kind: "kill", monster: "ngan_ho", count: 8 },
+      { kind: "collect", itemId: "da_ho_lam_hai", count: 4 },
+    ],
+    rewards: { exp: 100, items: [{ itemId: "hoi_huyet_dan", qty: 3 }] },
+    minRealm: { realm: 2, tier: 0 },
+    talk: {
+      offer: [
+        "Đêm nào ngoài rìa rừng cũng có tiếng cười như nữ nhân gọi tên người. Là Ngân Hồ: lông bạc dưới trăng như sương, hóa người ở đầu cầu, đến khi đuôi lòi ra mới biết.",
+        "Hạ tám con, lột lấy bốn tấm da mang về. Thấy ai gọi tên mình thì đừng quay lại.",
+      ],
+      progress: [
+        "Ngân Hồ ở rìa rừng gần trạm. Chúng hay đi đôi, đánh con này thì con kia rình sau lưng.",
+      ],
+      complete: [
+        "Da còn ấm, lông bạc chưa rụng. Cờ hiệu của trạm vá xong rồi, cầm ít đan phòng thân.",
+        "Nếu ngươi lên Kim Đan, quay lại: có việc Mật Hồ ta chưa dám nhờ người dưới đó.",
+      ],
+    },
+  },
+  {
+    id: "mi_anh_mat_ho",
+    title: "Mật Hồ khử mị khí",
+    giver: "tram_truong_mi_anh",
+    desc: "Việc phụ (không bắt buộc): trạm hết thuốc khử mị khí cho lính gác. Đạt Kim Đan, hạ 8 Hồng Diệp Hồ, mang về 3 Mật Hồ.",
+    steps: [
+      { kind: "kill", monster: "hong_diep_ho", count: 8 },
+      { kind: "collect", itemId: "mat_ho", count: 3 },
+    ],
+    rewards: { exp: 1000, items: [{ itemId: "dai_hoi_huyet_dan", qty: 2 }] },
+    minRealm: { realm: 3, tier: 0 },
+    talk: {
+      offer: [
+        "Lính gác đêm qua có hai người nghe tiếng gọi rồi bước ra khỏi vòng đèn. Mật Hồ khử được mị khí, uống một giọt là tỉnh.",
+        "Hồng Diệp Hồ nằm giữa đống lá, lá quanh nó cháy âm ỉ không khói. Hạ tám con, lấy ba bóng mật, đừng làm vỡ.",
+      ],
+      progress: [
+        "Hồng Diệp Hồ nằm sâu hơn rìa rừng, đòn nặng. Thấy lá cháy mà không có lửa thì lùi lại, đánh từ xa.",
+      ],
+      complete: [
+        "Mật còn nguyên, xanh vàng sẫm. Lính gác có thuốc rồi. Cầm lấy đan, ngươi đáng được nhiều hơn thế.",
+        "Bà Diệp ở quán trà bên kia có chuyện muốn nhờ ngươi. Chuyện ấy ta không dám dính vào.",
+      ],
+    },
+  },
+  {
+    id: "mi_anh_nguoi_deo_mat",
+    title: "Lời của người đeo mặt",
+    giver: "ba_tra_mi_anh",
+    desc: "Việc phụ (không bắt buộc): Bà Diệp muốn biết kẻ lạ từng ngồi quán trà là ai. Đạt Kim Đan trung kỳ, hạ 8 Ngũ Vĩ Yêu Hồ, mang về 2 Châu Mị Hồ.",
+    steps: [
+      { kind: "kill", monster: "ngu_vi_yeu_ho", count: 8 },
+      { kind: "collect", itemId: "chau_mi_ho", count: 2 },
+    ],
+    rewards: { exp: 1150, items: [{ itemId: "dai_hoi_linh_dan", qty: 2 }] },
+    minRealm: { realm: 3, tier: 1 },
+    talk: {
+      offer: [
+        "Có kẻ thề thấy một người lạ mặt ngồi uống trà ở quán này, chén vừa cạn đã không còn ai. Bà già rót trà cả đời, chưa thấy khách nào đi mà không để dấu chân.",
+        "Người ta bảo Ngũ Vĩ Yêu Hồ giữ năm gương mặt, nói chuyện bằng giọng của kẻ mình quen. Hạ tám con, mang về hai hạt Châu Mị Hồ. Bà muốn nhìn xem trong hạt ấy có gương mặt nào quen không.",
+      ],
+      progress: [
+        "Ngũ Vĩ Yêu Hồ ở sâu trong rừng. Nó nói bằng giọng người quen thì ngươi đừng đáp: cứ đánh.",
+      ],
+      complete: [
+        "Hạt châu hồng tía, ánh lên rồi tối xuống như hơi thở. Bà không dám nhìn lâu. Có gương mặt nào đó trong ấy mà bà tưởng mình đã quên.",
+        "Thôi, cầm lấy đan. Kẻ ngồi uống trà ấy, bà sẽ không hỏi thêm nữa.",
+      ],
+    },
+  },
 ];
 
 export const QUEST_BY_ID: Record<string, QuestDef> = Object.fromEntries(

@@ -50,7 +50,7 @@ import {
   isFleeThreat,
   listSideQuestsForMap,
   questGiverMapId,
-  MAP_ORDER,
+  QUEST_MAP_IDS,
   pickKitCast,
   questsForWalk,
   pushDeathSample,
@@ -1457,12 +1457,12 @@ describe("quest-walk: listSideQuestsForMap (việc phụ theo bản đồ, #2041
   });
 
   it("dữ liệu thật: mọi bản đồ — chuỗi chính ∪ việc phụ = đúng tập nhiệm vụ có giver, mỗi nhiệm vụ MỘT lần (KHÔNG bỏ sót/trùng)", () => {
-    // Bất biến phủ: với mọi bản đồ trong MAP_ORDER, hợp của việc phụ phải khít với mọi nhiệm vụ KHÔNG thuộc chuỗi chính.
+    // Bất biến phủ: với mọi bản đồ có NPC giao việc (QUEST_MAP_IDS = MAP_ORDER + nhánh phụ), hợp của việc phụ phải khít với mọi nhiệm vụ KHÔNG thuộc chuỗi chính.
     // Đây là ca bắt được loại lỗi "bản đồ mặc định không khai mapId" cho MỌI bản đồ sau này (không chỉ lac_ha hôm nay).
     const main = mainChainIdSet();
     const sideUnion = new Set<string>();
     let sideTotal = 0;
-    for (const mId of MAP_ORDER) {
+    for (const mId of QUEST_MAP_IDS) {
       const side = listSideQuestsForMap(mId);
       sideTotal += side.length;
       for (const q of side) sideUnion.add(q.id);
@@ -1610,7 +1610,7 @@ describe("quest-walk: questsForWalk — chọn nhiệm vụ theo cờ --quest/--
   it("--phu all: hợp của việc phụ mọi bản đồ, KHÔNG lặp, KHÔNG có nhiệm vụ chính", () => {
     const phu = questsForWalk({ phu: "all" });
     const expected = new Set<string>();
-    for (const mId of MAP_ORDER) for (const q of listSideQuestsForMap(mId)) expected.add(q.id);
+    for (const mId of QUEST_MAP_IDS) for (const q of listSideQuestsForMap(mId)) expected.add(q.id);
     const got = phu.map((q) => q.id);
     expect(new Set(got).size).toBe(got.length); // không trùng
     expect(new Set(got)).toEqual(expected);

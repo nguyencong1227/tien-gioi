@@ -9,7 +9,8 @@ const CAP_MAIN = 0.1;
 const CAP_SIDE = 0.05;
 // Trần cứng tổng thưởng 1-lần (A chốt 18/12 #2036): nới 12,5 -> 13 % cho 2 việc phụ sứ giả Huyền Vũ Môn ở exp sàn (đo thật 12,78 %, dư 0,22 điểm %).
 // Trước đó 12,5 % (= ~12 % ngưỡng báo A comment #1333 + đệm làm tròn 0,005). Nguyên Anh HẾT ngân sách việc phụ: KHÔNG thêm việc phụ Nguyên Anh nào nữa nếu chưa hỏi A.
-const SHORTEN_CEIL = 0.13;
+// A nới tiếp 13 -> 13,5 % (#2106 lát 1, 21/12/2026) cho chuỗi ba việc phụ Hồ Lâm Hải ở exp sàn (Trúc Cơ 100, Kim Đan 1.000 + 1.150): đo thật 13,29 %, dư 0,21 điểm %. Đây là chỗ hẹp nhất còn lại: việc phụ mới ở Kim Đan phải hỏi A.
+const SHORTEN_CEIL = 0.135;
 
 describe("quest-reward summary (mục CAN_BANG.md)", () => {
   const rows = questRewardSummary();
@@ -33,7 +34,7 @@ describe("quest-reward summary (mục CAN_BANG.md)", () => {
     }
   });
 
-  it("tổng thưởng 1-lần (sau) KHÔNG vượt trần 13 % (A chốt 18/12 #2036 cho 2 việc phụ Huyền Vũ; trước đó 12,5 %; trên ~12 % báo A — comment #1333)", () => {
+  it("tổng thưởng 1-lần (sau) KHÔNG vượt trần 13,5 % (A chốt 21/12 #2106 cho 3 việc phụ Hồ Lâm Hải; 13 % ở 18/12 #2036 cho 2 việc phụ Huyền Vũ; trước đó 12,5 %; trên ~12 % báo A — comment #1333)", () => {
     for (const r of rows) {
       const shorten = (r.after.main + r.after.side) / r.bar;
       expect(shorten, `${r.name} rút ngắn 1-lần`).toBeLessThanOrEqual(SHORTEN_CEIL);
