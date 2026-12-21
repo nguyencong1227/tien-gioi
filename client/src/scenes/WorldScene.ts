@@ -1479,7 +1479,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Cảnh quan đa dạng (L2 của #2146, `docs/THIET_KE_CANH_DA_DANG.md`), CHỈ khi `?scenery=1`: bắt đầu việc rải (`SceneryJob`, chia lát) bằng catalog + hình TẠM (`scenery-temp.ts`: khung `tg-tree` đổi màu / cỡ). Cây mặc định
+   * Cảnh quan đa dạng (L2 của #2146, `docs/THIET_KE_CANH_DA_DANG.md`), BẬT mặc định trừ khi `?scenery=0` (L5 PR3; `?scenery=1` = tường minh, cho phép hình TẠM): bắt đầu việc rải (`SceneryJob`, chia lát) bằng catalog + hình TẠM (`scenery-temp.ts`: khung `tg-tree` đổi màu / cỡ). Cây mặc định
    * vẫn hiện trong lúc chờ; xong thì `applyScenery` thay MỘT lần.
    */
   private startScenery() {
