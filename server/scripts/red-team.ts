@@ -389,6 +389,10 @@ export async function runRedTeam(options: {
   const verbose = options.verbose ?? false;
 
   const initialRss = readVmRssMb();
+  // Force GC cả ĐẦU lẫn CUỐI để `heapDeltaMb` đo ĐỐI XỨNG heap GIỮ LẠI thật: nếu chỉ ép GC ở cuối, rác của các test chạy trước trong cùng worker (vitest threads)
+  // nằm trong `initialHeap` nhưng đã bị dọn ở heap cuối => delta bị kéo xuống (kẹp 0) và che mất rò thật (A review #2354).
+  const gcAtStart = gc();
+  if (gcAtStart) gcAtStart();
   const initialHeap = getHeapStatistics().used_heap_size / 1024 / 1024;
   const unhandledErrors: string[] = [];
   const handlerExceptions: string[] = [];
