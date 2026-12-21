@@ -20,7 +20,7 @@ import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
 import { DEFAULT_MAP_ID, PROTOCOL_VERSION, decodeLook, encodeLook } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, waitVulnerable } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
@@ -340,7 +340,10 @@ async function main() {
     ok("chỉ đổi `look` (nhuộm A) cũng dựng lại ngoại hình, vẫn hiện bằng hàng ghép");
 
     // gục: gói L0 chưa có hình `die` -> lùi về bản dựng sẵn, nhãn / độ lệch trở lại như cũ
-    hurtPlayer(world, sid1, me1, 1_000_000, { kind: "tho" });
+    // chờ hết hộ thể mạng / hồn lìa xác rồi ra đòn ĐỒNG BỘ, và KIỂM đòn được nhận (trước đây đòn bị nuốt thì chờ `me-die` tới hết hạn: đỏ muộn, chẩn đoán mù; #2360)
+    await waitVulnerable(world, sid1);
+    const hurt = hurtPlayer(world, sid1, me1, 1_000_000, { kind: "tho" });
+    must(hurt === true, "đòn của quái được nhận (không bị hộ thể mạng / hồn lìa xác nuốt)");
     await whenEnt(
       `!s.shown && s.anim.startsWith("me-die")`,
       "gục: lùi về bản dựng sẵn (khung ngã của atlas)",

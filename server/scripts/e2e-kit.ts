@@ -83,6 +83,32 @@ export async function removeTmpDirs(...dirs: string[]): Promise<void> {
   rm();
 }
 
+/** Phần tối thiểu của `World` mà `waitVulnerable` đọc (không kéo cả `World` vào kit). */
+export type VulnerableWorld = { shielded: Set<string>; ghosts: Set<string> };
+
+/**
+ * Chờ (theo điều kiện, không `sleep` cố định) tới khi máy chủ KHÔNG còn nuốt đòn lên người chơi `sid`. Kịch bản E2E gọi thẳng `hurtPlayer` / `hurtPlayerDot`
+ * (`systems/combat.ts`) PHẢI gọi hàm này ngay trước: trên runner CI chậm trang Chrome có thể đứng hình quá `NET_SILENCE_GHOST_MS` (3 s), máy chủ cho người dùng
+ * thành hồn lìa xác (`world.ghosts`), có tin lại thì cấp `NET_SHIELD_MS` (3 s) hộ thể mạng (`world.shielded`); trong hai trạng thái đó cả hai hàm bỏ qua đòn
+ * (nightly 21/12: "Hộ thể 0,3s", `hp 3148/3148`, #2359 / #2360). Đòn phải đi ĐỒNG BỘ ngay sau `await` này (không `await` nào chen giữa): máy chủ chạy cùng
+ * tiến trình, microtask kế tiếp chạy trước mọi tick / tin của macrotask sau nên không kịp cấp hộ thể mới. Hết `ms` mà vẫn được bảo vệ thì ném lỗi RÕ (kèm hai
+ * trạng thái) thay vì để đòn bị nuốt rồi đỏ muộn với chẩn đoán mù. KHÔNG dùng cho `kiem-mat-ket-noi.ts` (cố ý thử đòn trong hộ thể).
+ */
+export async function waitVulnerable(
+  world: VulnerableWorld,
+  sid: string,
+  ms = 12000,
+): Promise<void> {
+  const end = Date.now() + ms;
+  while (world.shielded.has(sid) || world.ghosts.has(sid)) {
+    if (Date.now() >= end)
+      throw new Error(
+        `Hết ${ms} ms mà người chơi vẫn được máy chủ bảo vệ khỏi đòn (hộ thể mạng: ${world.shielded.has(sid)}, hồn lìa xác: ${world.ghosts.has(sid)}): đòn gọi thẳng hurtPlayer sẽ bị nuốt`,
+      );
+    await sleep(50);
+  }
+}
+
 /**
  * Biểu thức JS (chạy trong trang): phần tử `#id` THẤY THẬT. `!e.hidden` không đủ: thuộc tính `hidden` (hay `display: none`) của một
  * PHẦN TỬ CHA làm con biến mất mà `e.hidden` của con vẫn `false` (lỗi modal "Phiên Bản Đã Cũ" nằm trong `#ui` ở #264). Kiểm: có phần
