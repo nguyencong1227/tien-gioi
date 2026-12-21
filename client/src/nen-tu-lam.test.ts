@@ -35,7 +35,7 @@ const SCRIPT = fileURLToPath(new URL("../scripts/nen/gen-nen.mjs", import.meta.u
 const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
 const DUYET = fileURLToPath(new URL("../../docs/art/huong-moi/duyet.json", import.meta.url));
 /** Mã nền đã có bản tự làm (thêm ở `NEN_TU_LAM` của gen-nen.mjs thì thêm ở đây). */
-const CASES = ["NEN-01", "NEN-11"] as const;
+const CASES = ["NEN-01", "NEN-02", "NEN-03", "NEN-11"] as const;
 
 type Manifest = { ma: Record<string, { phuong_an: Record<string, unknown>[] }> };
 let outA: string;
@@ -240,5 +240,57 @@ describe("NEN-01 màn đăng nhập: bình minh trên biển mây", () => {
         if (r > 230 && g > 160 && b < 160) cuaSo++;
       }
     expect(cuaSo).toBeGreaterThanOrEqual(30);
+  });
+});
+
+describe("thẻ bản đồ NEN-02 / NEN-03: đúng tông vùng và vật nhận dạng", () => {
+  const rgb = (p: Img, x: number, y: number) => {
+    const i = (y * p.w + x) * 4;
+    return [p.data[i]!, p.data[i + 1]!, p.data[i + 2]!] as const;
+  };
+  const dem = (
+    p: Img,
+    f: (r: number, g: number, b: number) => boolean,
+    x0 = 0,
+    x1 = p.w,
+    y0 = 0,
+    y1 = p.h,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (f(...rgb(p, x, y))) n++;
+    return n;
+  };
+  it("NEN-02 Lạc Hà: hoa đào hồng hai bên khung, mái ngói nhà dọc bờ bên kia, mặt sông lam giữa ảnh", () => {
+    const p = img(outA, "NEN-02");
+    const hong = (r: number, g: number, b: number) => r > 200 && b > 150 && g < 200 && r - g > 40;
+    expect(dem(p, hong, 0, 60)).toBeGreaterThan(400);
+    expect(dem(p, hong, 210, 270)).toBeGreaterThan(400);
+    // tường vôi sáng của dãy nhà ở dải 100..120
+    expect(
+      dem(p, (r, g, b) => r > 230 && g > 215 && b > 180 && b < 215, 40, 230, 100, 120),
+    ).toBeGreaterThan(150);
+    // nước: lam ngả lục, b > r
+    expect(dem(p, (r, _g, b) => b > r + 10, 60, 210, 128, 160)).toBeGreaterThan(3000);
+  });
+  it("NEN-03 Hắc Phong: tông XÁM LAM tối (không ấm), vách tối hai bên, tháp canh trên mỏm phải", () => {
+    const p = img(outA, "NEN-03");
+    let r = 0;
+    let b = 0;
+    let l = 0;
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < p.w; x++) {
+        const [cr, , cb] = rgb(p, x, y);
+        r += cr;
+        b += cb;
+        l += (cr + cb) / 2;
+      }
+    expect(b).toBeGreaterThan(r);
+    expect(l / (p.w * p.h)).toBeLessThan(110);
+    const toi = (cr: number, cg: number, cb: number) => cr + cg + cb < 200;
+    expect(dem(p, toi, 0, 40)).toBeGreaterThan(5000);
+    expect(dem(p, toi, 240, 270)).toBeGreaterThan(4000);
+    // tháp: khối đá sáng hơn nền quanh (220..242, 4..42) có lỗ cửa rất tối
+    expect(dem(p, (cr, cg, cb) => cr + cg + cb > 380, 220, 242, 4, 42)).toBeGreaterThan(20);
+    expect(dem(p, (cr, cg, cb) => cr + cg + cb < 90, 225, 236, 30, 42)).toBeGreaterThan(10);
   });
 });
