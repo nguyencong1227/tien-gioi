@@ -315,6 +315,50 @@ export interface ApproachResult {
   elapsedMs: number;
 }
 
+/** Số liệu lúc hết hạn săn, để thông báo lỗi tự giải thích một lượt đỏ trên CI (bot chậm / hết quái / đồ rơi kẹt / bot chết) mà không phải đoán. */
+export interface HuntDiagInput {
+  /** Đã săn bao lâu (ms) và hạn là bao nhiêu (ms). */
+  elapsedMs: number;
+  budgetMs: number;
+  /** Số vật phẩm cần thu thập lúc vào bước săn và lúc hết hạn (chỉ có nghĩa khi bước là `collect`). */
+  qtyStart: number;
+  qtyNow: number;
+  /** Đồ rơi đang thấy trên bản đồ; trong số đó: số cái bot BỎ QUA (không có đường / không tới được: `pickupAttempts` = 99) và số cái đã thử nhặt (1-98 lần) mà VẪN nằm đất. Chỉ đếm đồ còn nằm đất (đồ đã nhặt được / đã biến mất không tính: nhầm 'đã thử nhặt 15' là kẹt). */
+  lootVisible: number;
+  lootSkipped: number;
+  lootTried: number;
+  /** Quái đích còn sống thấy được lúc hết hạn. */
+  targetsAlive: number;
+  hp: number | null;
+  maxHp: number | null;
+}
+
+/** Đếm đồ rơi theo số lần nhặt, CHỈ tính đồ còn nằm đất (`onGround`): `skipped` = bot đã bỏ qua (99), `tried` = đã thử nhặt (1-98 lần) mà vẫn còn đó (dấu hiệu kẹt khâu nhặt). */
+export function lootAttemptStats(
+  attempts: ReadonlyMap<string, number>,
+  onGround: (id: string) => boolean,
+): { skipped: number; tried: number } {
+  let skipped = 0;
+  let tried = 0;
+  for (const [id, n] of attempts) {
+    if (!onGround(id)) continue;
+    if (n >= 99) skipped++;
+    else if (n > 0) tried++;
+  }
+  return { skipped, tried };
+}
+
+export function huntDiag(i: HuntDiagInput): string {
+  const hp =
+    i.hp === null || i.maxHp === null
+      ? "không thấy bot"
+      : `${Math.round(i.hp)}/${Math.round(i.maxHp)}`;
+  return (
+    `[chẩn đoán săn: ${i.elapsedMs} ms / hạn ${i.budgetMs} ms; vật phẩm ${i.qtyStart} -> ${i.qtyNow}; ` +
+    `đồ rơi thấy ${i.lootVisible} (bỏ qua ${i.lootSkipped}, thử nhặt rồi mà còn nằm đất ${i.lootTried}); quái đích còn sống ${i.targetsAlive}; khí huyết bot ${hp}]`
+  );
+}
+
 /**
  * Lặp `step` (một lượt `moveTo`, `true` khi bot đã vào tầm) tới khi tới nơi, với hạn THEO TIẾN ĐỘ thay vì ngân sách cố định 90 s (flake #2031: dưới tải bot
  * chậm hơn hẳn nhưng vẫn đang đi, hết 90 s là bỏ -> "Không tới được portal"; H đo 1/20 đỏ khi hai bản chạy song song, 0/20 khi chạy riêng, và CI main 21/12). Mỗi lần
@@ -920,6 +964,8 @@ export interface QuestWalkOptions {
   repeat?: number;
   /** Mốc (ms) không thấy quái đích để mở rộng tuần tra mức 1, 2 (mặc định `PATROL_WIDEN_AFTER_MS`); test hạ xuống để khỏi chờ cả phút. */
   patrolWidenAfterMs?: readonly [number, number];
+  /** Hạn săn (ms) ép từ ngoài; mặc định theo công thức `max(timeoutSec * 1000, expectedKills * 25000)`. Test hạ xuống để ép hết hạn mà khỏi chờ cả phút. */
+  huntTimeoutMs?: number;
 }
 
 export interface QuestWalkResult {
@@ -1836,7 +1882,8 @@ export async function walkSingleQuest(
         isCollect && collectItemId
           ? estimateDropsRequired(collectItemId, targetCount).expectedKills
           : targetCount;
-      const huntTimeoutMs = Math.max(timeoutSec * 1000, expectedKills * 25000);
+      const huntTimeoutMs =
+        options.huntTimeoutMs ?? Math.max(timeoutSec * 1000, expectedKills * 25000);
       const huntStart = Date.now();
       let nextPillAt = 0;
       let nextSmallPillAt = 0;
@@ -2288,12 +2335,33 @@ export async function walkSingleQuest(
         await new Promise((res) => setTimeout(res, 50));
       }
 
+      const meEnd = room!.state.players?.get(room!.sessionId);
+      const { skipped: lootSkipped, tried: lootTried } = lootAttemptStats(
+        pickupAttempts,
+        (id) => room!.state.loot?.has(id) === true,
+      );
+      let targetsAlive = 0;
+      room!.state.monsters?.forEach((m: any) => {
+        if (isValidTarget(m)) targetsAlive++;
+      });
+      const diag = huntDiag({
+        elapsedMs: Date.now() - huntStart,
+        budgetMs: huntTimeoutMs,
+        qtyStart: initialQty,
+        qtyNow: getItemQty(),
+        lootVisible: room!.state.loot?.size ?? 0,
+        lootSkipped,
+        lootTried,
+        targetsAlive,
+        hp: meEnd ? meEnd.hp : null,
+        maxHp: meEnd ? meEnd.maxHp : null,
+      });
       if (isCollect) {
         throw new Error(
-          `Quá thời gian thu thập đồ rơi '${collectItemId}' (${getItemQty()}/${targetCount}).`,
+          `Quá thời gian thu thập đồ rơi '${collectItemId}' (${getItemQty()}/${targetCount}). ${diag}`,
         );
       } else {
-        throw new Error(`Quá thời gian săn quái '${monsterKind}' (${targetCount}).`);
+        throw new Error(`Quá thời gian săn quái '${monsterKind}' (${targetCount}). ${diag}`);
       }
     };
 
