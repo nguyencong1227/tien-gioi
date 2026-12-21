@@ -11,6 +11,7 @@ import { theAmSuong } from "./the-am-suong.mjs";
 import { theHacGiao } from "./the-hac-giao.mjs";
 import { theHacPhong } from "./the-hac-phong.mjs";
 import { theHanVan } from "./the-han-van.mjs";
+import { theHanVuong } from "./the-han-vuong.mjs";
 import { theLacHa } from "./the-lac-ha.mjs";
 import { theLinhHu } from "./the-linh-hu.mjs";
 import { theXichMang } from "./the-xich-mang.mjs";
@@ -63,6 +64,12 @@ export const NEN_TU_LAM = {
     ve: theHacGiao,
     chu_thich:
       "thẻ trùm Hắc Giao 180x180 vẽ bằng mã: giao long đen vây gai sống lưng vồng mình trên bãi bùn rêu giữa đầm sương, cổ vươn cao há miệng nhe nanh, cây chết hai bên, nước phản chiếu",
+    ngay: "2026-12-21",
+  },
+  "NEN-09": {
+    ve: theHanVuong,
+    chu_thich:
+      "thẻ trùm Thiên Hàn Vương 180x180 vẽ bằng mã: người khổng lồ bằng băng cắt mặt như tinh thể, vương miện gai, mắt và lõi ngực sáng lam, đứng giữa hồ băng dưới trời bão tuyết, vách núi hai bên",
     ngay: "2026-12-21",
   },
   "NEN-11": {

@@ -44,6 +44,7 @@ const CASES = [
   "NEN-06",
   "NEN-07",
   "NEN-08",
+  "NEN-09",
   "NEN-11",
 ] as const;
 
@@ -474,5 +475,56 @@ describe("thẻ trùm NEN-08 Hắc Giao: giao long đen trên bãi bùn giữa �
     const p = img(outA, "NEN-08");
     expect(dem(p, den, 0, 24, 0, 150)).toBeGreaterThan(800);
     expect(dem(p, den, 160, p.w, 0, 150)).toBeGreaterThan(300);
+  });
+});
+
+describe("thẻ trùm NEN-09 Thiên Hàn Vương: người khổng lồ băng giữa hồ băng", () => {
+  const dem = (
+    p: Img,
+    f: (r: number, g: number, b: number) => boolean,
+    x0 = 0,
+    x1 = p.w,
+    y0 = 0,
+    y1 = p.h,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!)) n++;
+      }
+    return n;
+  };
+  it("tông LẠNH (lam trung bình > đỏ + 30)", () => {
+    const p = img(outA, "NEN-09");
+    let r = 0;
+    let b = 0;
+    for (let i = 0; i < p.data.length; i += 4) {
+      r += p.data[i]!;
+      b += p.data[i + 2]!;
+    }
+    expect(b).toBeGreaterThan(r + 30 * p.w * p.h);
+  });
+  it("thân băng sáng lam chiếm giữa thẻ, có viền sẫm tách mảng, vương miện gai trên đầu", () => {
+    const p = img(outA, "NEN-09");
+    const bang = (r: number, g: number, b: number) => b > 200 && b > r + 25;
+    expect(dem(p, bang, 60, 120, 56, 146)).toBeGreaterThan(2000);
+    expect(dem(p, bang, 80, 100, 12, 40)).toBeGreaterThan(50);
+    expect(dem(p, (r, g, b) => r + g + b < 130, 40, 140, 40, 152)).toBeGreaterThan(500);
+  });
+  it("mắt và lõi ngực PHÁT SÁNG lam ngọc (chỉ ở đó: không lẫn ra cảnh)", () => {
+    const p = img(outA, "NEN-09");
+    const lam = (r: number, g: number, b: number) => r < 200 && g > 220 && b > 240;
+    const mat = dem(p, lam, 80, 100, 44, 54);
+    const loi = dem(p, lam, 84, 96, 68, 84);
+    expect(mat).toBeGreaterThan(8);
+    expect(loi).toBeGreaterThan(20);
+    expect(dem(p, lam)).toBe(mat + loi);
+  });
+  it("vách núi lam sẫm ở HAI bên", () => {
+    const p = img(outA, "NEN-09");
+    const vach = (r: number, g: number, b: number) => r + g + b < 360 && b > r + 20;
+    expect(dem(p, vach, 0, 36, 70, 130)).toBeGreaterThan(1000);
+    expect(dem(p, vach, 144, p.w, 80, 130)).toBeGreaterThan(1000);
   });
 });
