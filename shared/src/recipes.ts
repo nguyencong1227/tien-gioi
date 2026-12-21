@@ -520,6 +520,31 @@ export const PHU_RECIPES: RecipeDef[] = [
     ["doc_nang", 2],
     ["van_tuong_ho_dien", 1], // Vân Tương Hồ Điệp thay một phần suong_mao/doc_nang (rơi chắc từ Vạn Tướng Hồ Vương, bậc 3, hợp band KĐ rarity3)
   ]),
+  // Phù Xà tộc — bốn công thức THAY THẾ (#2104 lát Xà-A3), cùng khuôn Hồ-A3: phiên bản chế bằng nguyên liệu riêng Xà tộc (xa_thue / xa_dam /
+  // linh_xa_chau / xa_quan_nghich_lan) của bốn phù có sẵn, CÙNG đầu ra / phí / NPC. TÁCH RIÊNG (hậu tố `_xa`) để công thức GỐC giữ nguyên liệu
+  // quái thường: người chưa tới Ma Xà Hoang (nhánh phụ phía tây Âm Sương Trạch) vẫn chế được mọi phù. Nguyên liệu Xà thay một phần nguyên liệu
+  // thường (tổng món không nhiều hơn công thức gốc). Quái Xà đều bậc 3 (Kim Đan) nên hợp band của phù TC (rarity 2: [2,3]) và KĐ (rarity 3: [3,4]).
+  lp("che_thanhphong_xa", "phu_phong_thanhphong", 1900, [
+    ["vay_mang", 5],
+    ["suong_mao", 2],
+    ["xa_thue", 2], // Xà Thuế thay một phần suong_mao (Thanh Lân Mãng / Miếu Xà, bậc 3, hợp band phù TC rarity2)
+  ]),
+  lp("che_uhon_xa", "phu_am_uhon", 2200, [
+    ["vay_mang", 6],
+    ["da_ho", 3],
+    ["xa_dam", 2], // Xà Đảm thay một phần da_ho (Bích Lân Xà / Ma Xà Thủ, bậc 3, hợp band phù TC rarity2)
+  ]),
+  lp("che_loino_xa", "phu_loi_loino", 6000, [
+    ["suong_mao", 5],
+    ["quy_giap", 3],
+    ["doc_nang", 2],
+    ["xa_quan_nghich_lan", 1], // Xà Quân Nghịch Lân thay một phần nguyên liệu thường (rơi chắc từ Bách Miếu Xà Vương, bậc 3, hợp band KĐ rarity3)
+  ]),
+  lp("che_thanhlien_xa", "phu_thuy_thanhlien", 7000, [
+    ["suong_mao", 4],
+    ["doc_nang", 2],
+    ["linh_xa_chau", 1], // Linh Xà Châu thay một phần suong_mao/doc_nang (Kim Lân Mãng / Huyền Lân Xà Quân, bậc 3, hợp band KĐ rarity3)
+  ]),
 ];
 
 export const RECIPES: RecipeDef[] = [

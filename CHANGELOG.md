@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.0
 
 ### Máy chủ
+- **Bốn nguyên liệu riêng của Xà tộc + icon tạm + bốn công thức phù thay thế (A làm thay G, #2104 lát Xà-A3; `Refs`, không đóng issue):** Xà Thuế (rarity 1, Thanh Lân Mãng / Miếu Xà), Xà Đảm (2, Bích Lân Xà / Ma Xà Thủ), Linh Xà Châu (3, Kim Lân Mãng / Huyền Lân Xà Quân), Xà Quân Nghịch Lân (4, rơi chắc từ Bách Miếu Xà Vương, vật chứng không bán được). Bốn công thức `*_xa` ở Bàn phù (cùng đầu ra / phí với công thức gốc, người chưa tới Ma Xà Hoang vẫn chế được mọi phù); icon tạm bằng mã (`gen-assets.mjs`), hình thật là việc đồ hoạ sau.
 - **Ma Xà Hoang CHO SINH quái Xà tộc + chặn đường (A làm thay G đang không chạy, #2104 lát Xà-B; `Refs`, không đóng issue):** bản đồ yêu tộc thứ hai hết "MỞ NHƯNG TRỐNG": `monsterCap` (sổ `map.ts` + hai tệp Tiled) sinh sáu loài Xà (Thanh Lân Mãng 16, Miếu Xà 12, Thanh Lân Xà 8, Bích Lân Xà 10, Ma Xà Thủ 10, Kim Lân Mãng 6) + hai trùm (Huyền Lân Xà Quân, Bách Miếu Xà Vương, mỗi trùm 1): tổng 64 (< 70). Chặn đường: ba cảnh + năm bầy (ba bầy thường Xà, tinh anh hai Hắc Hổ, cầm đầu Xích Mãng) đo bằng mô hình CD6, không bầy nào vi phạm. Chưa có NPC / nguyên liệu riêng (lát A3).
 
 ### Hiệu năng

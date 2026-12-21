@@ -10416,6 +10416,52 @@ function drawItemIcon(id) {
     s.ring(12, 12, 4.2, 1, 0xc8c4b8); // vân mây vòng 2
     s.ellipse(10.4, 10.4, 2.2, 1.8, 0xffffff, 200); // bóng hình sáng
     s.set(12, 12, 0xffffff, 230); // điểm cốt
+  } else if (id === "xa_thue") {
+    // Xà Thuế (#2104 lát Xà-A3, ẢNH TẠM): xác rắn lột mỏng như giấy dầu, một dải da uốn lượn màu ngà xám có viền sẫm, vân vảy chấm dọc lưng, đầu lột có lỗ mắt rỗng
+    const pts = [
+      [3.2, 17],
+      [7.6, 10.6],
+      [12.8, 16],
+      [17.4, 9.8],
+    ];
+    for (let i = 0; i + 1 < pts.length; i++)
+      s.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 0x9a9a80, 3.6); // viền sẫm
+    for (let i = 0; i + 1 < pts.length; i++)
+      s.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 0xe2e2cc, 2.4); // lòng da sáng
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+      const my = (pts[i][1] + pts[i + 1][1]) / 2;
+      s.set(mx, my, 0xb4b498, 220); // chấm vảy dọc lưng
+    }
+    s.tri(17, 7.2, 22.2, 8.6, 18.6, 12.6, 0xdcdcc4); // đầu lột
+    s.set(19.8, 9.8, 0x4a5a4a, 235); // lỗ mắt rỗng
+    s.set(3.6, 17.4, 0xc4c4a8, 200); // chóp đuôi
+  } else if (id === "xa_dam") {
+    // Xà Đảm (#2104 lát Xà-A3, ẢNH TẠM): túi mật rắn xanh biếc bóng, ống mật nhỏ ở đỉnh, váng sáng bên trái
+    s.rect(10.8, 4, 2.4, 3.4, 0x2a6a4a); // ống mật
+    s.ellipse(12, 14, 6.6, 7.6, 0x1f7a52); // túi mật tối
+    s.ellipse(12, 14.4, 5.4, 6.4, 0x3aaa7a); // xanh biếc
+    s.ellipse(9.8, 11.6, 1.8, 2.6, 0x9ae8c0, 210); // váng sáng
+    s.set(14.6, 17.8, 0x1a5a3a, 210); // bóng tối bên phải
+    s.set(12, 7.8, 0x6ad0a0, 200); // chỗ thắt ống
+  } else if (id === "linh_xa_chau") {
+    // Linh Xà Châu (#2104 lát Xà-A3, ẢNH TẠM): viên châu xanh ngọc trong đầu rắn yêu, quầng mờ, vân khói hương uốn bên trong, điểm sáng, sợi khói trầm bay lên
+    s.circle(12, 13, 9.4, 0x7ad8b0, 38); // hào quang
+    s.circle(12, 13, 7.2, 0x3aa880); // châu nền xanh ngọc
+    s.ring(12, 13, 5.2, 1.2, 0x6ad0a0, 80); // vân khói vòng ngoài
+    s.ring(12, 13, 3.2, 1, 0x8ae0b8, 60); // vân khói vòng trong
+    s.circle(9.6, 10.6, 2.2, 0xc8f4e0, 215); // điểm sáng
+    s.line(16.6, 5.6, 15.4, 3.4, 0xc8d8cc, 0.9); // sợi khói trầm
+    s.line(15.4, 3.4, 16.6, 1.6, 0xc8d8cc, 0.9);
+  } else if (id === "xa_quan_nghich_lan") {
+    // Xà Quân Nghịch Lân (#2104 lát Xà-A3, ẢNH TẠM): chiếc vảy mọc NGƯỢC, đen ánh xanh rêu, hình lá nhọn hai đầu, gân giữa, mép sắc như dao cạo ánh lên một bên
+    s.tri(12, 2.8, 19.6, 12, 12, 21.6, 0x1f3328); // nửa phải tối
+    s.tri(12, 2.8, 4.4, 12, 12, 21.6, 0x2a4a3a); // nửa trái xanh rêu
+    s.line(12, 4.4, 12, 20.2, 0x4a8a6a, 1.1); // gân giữa
+    s.line(8.2, 8.6, 12, 12.4, 0x3a6a52, 0.9); // gân nhánh trái
+    s.line(15.8, 8.6, 12, 12.4, 0x2c4a3c, 0.9); // gân nhánh phải
+    s.line(5.4, 11.6, 11.6, 20.4, 0xa8d4bc, 0.9); // mép sắc ánh sáng
+    s.set(11, 6.4, 0x8ac0a4, 220); // điểm sáng ở mũi vảy
   } else if (id === "manh_bia_vuc_sau") {
     // Mảnh Bia Vực Sâu (#1663 lát 7-C, B vẽ trước 30/11; vật phẩm cốt truyện chương 7, CHƯA vào `items.ts`): phiến bia đá xanh sẫm gãy CHÉO ở đỉnh (răng cưa), khắc bốn vạch sóng nằm ngang
     // KHOẢNG CÁCH NGẮN DẦN từ dưới lên (đúng lời Minh Độ: "mỗi lần triều rút ngắn hơn lần trước"), rêu bám chân, hạt muối trắng và một giọt nước nhỏ. KHÔNG chữ Hán / chữ lạ.
@@ -13435,6 +13481,11 @@ function buildAtlas() {
     "mat_ho",
     "chau_mi_ho",
     "van_tuong_ho_dien",
+    // Nguyên liệu riêng của Xà tộc ở Ma Xà Hoang (#2104 lát Xà-A3): bốn món (xa_thue / xa_dam / linh_xa_chau / xa_quan_nghich_lan), icon tạm bằng mã ở nhánh drawItemIcon
+    "xa_thue",
+    "xa_dam",
+    "linh_xa_chau",
+    "xa_quan_nghich_lan",
     // Đại Thừa của Kiếm Trạch (#1703 lát 9-B1): 5 nguyên liệu + kiếm / bào / phù bộ VIII (hài và ngọc bội vẽ theo bảng BOOTS / JADES)
     "tan_kiem_y",
     "co_khoi_tan_giap",
