@@ -21,6 +21,7 @@ import {
   estimateDropsRequired,
   findDropsFor,
   huntDiag,
+  lootAttemptStats,
   findMapForMonster,
   findPortalTo,
   getPatrolPoints,
@@ -622,7 +623,7 @@ describe("quest-walk: chẩn đoán lúc hết hạn săn (#2031, ca 'long_tho' 
     const s = huntDiag(base);
     expect(s).toContain("100012 ms / hạn 100000 ms");
     expect(s).toContain("vật phẩm 0 -> 2");
-    expect(s).toContain("đồ rơi thấy 3, bỏ qua 1, đã thử nhặt 2");
+    expect(s).toContain("đồ rơi thấy 3 (bỏ qua 1, thử nhặt rồi mà còn nằm đất 2)");
     expect(s).toContain("quái đích còn sống 4");
     expect(s).toContain("khí huyết bot 812/1000");
   });
@@ -631,5 +632,29 @@ describe("quest-walk: chẩn đoán lúc hết hạn săn (#2031, ca 'long_tho' 
     const s = huntDiag({ ...base, hp: null, maxHp: null });
     expect(s).toContain("khí huyết bot không thấy bot");
     expect(s).not.toMatch(/NaN|null|undefined/);
+  });
+});
+
+describe("quest-walk: lootAttemptStats chỉ đếm đồ còn nằm đất (nit B ở #2362)", () => {
+  const attempts = new Map<string, number>([
+    ["a", 1], // thử nhặt 1 lần, còn nằm đất: kẹt khâu nhặt
+    ["b", 3], // thử 3 lần, còn nằm đất
+    ["c", 99], // bỏ qua, còn nằm đất
+    ["d", 2], // đã NHẶT ĐƯỢC (không còn nằm đất): KHÔNG tính
+    ["e", 99], // bỏ qua nhưng đã biến mất: KHÔNG tính
+    ["f", 0], // chưa từng thử: không tính
+  ]);
+  const onGround = (id: string) => ["a", "b", "c", "f"].includes(id);
+
+  it("tách đúng 'bỏ qua' (99) và 'thử nhặt rồi mà còn nằm đất' (1-98), bỏ đồ đã mất và đồ chưa thử", () => {
+    expect(lootAttemptStats(attempts, onGround)).toEqual({ skipped: 1, tried: 2 });
+  });
+
+  it("không còn đồ nào nằm đất: cả hai bằng 0 dù lịch sử nhặt dài", () => {
+    expect(lootAttemptStats(attempts, () => false)).toEqual({ skipped: 0, tried: 0 });
+  });
+
+  it("bản đồ rỗng: cả hai bằng 0", () => {
+    expect(lootAttemptStats(new Map(), () => true)).toEqual({ skipped: 0, tried: 0 });
   });
 });

@@ -323,7 +323,7 @@ export interface HuntDiagInput {
   /** Số vật phẩm cần thu thập lúc vào bước săn và lúc hết hạn (chỉ có nghĩa khi bước là `collect`). */
   qtyStart: number;
   qtyNow: number;
-  /** Đồ rơi đang thấy trên bản đồ, số cái bot BỎ QUA (không có đường / không tới được: `pickupAttempts` = 99), số cái đã thử nhặt (1-98 lần). */
+  /** Đồ rơi đang thấy trên bản đồ; trong số đó: số cái bot BỎ QUA (không có đường / không tới được: `pickupAttempts` = 99) và số cái đã thử nhặt (1-98 lần) mà VẪN nằm đất. Chỉ đếm đồ còn nằm đất (đồ đã nhặt được / đã biến mất không tính: nhầm 'đã thử nhặt 15' là kẹt). */
   lootVisible: number;
   lootSkipped: number;
   lootTried: number;
@@ -333,6 +333,21 @@ export interface HuntDiagInput {
   maxHp: number | null;
 }
 
+/** Đếm đồ rơi theo số lần nhặt, CHỈ tính đồ còn nằm đất (`onGround`): `skipped` = bot đã bỏ qua (99), `tried` = đã thử nhặt (1-98 lần) mà vẫn còn đó (dấu hiệu kẹt khâu nhặt). */
+export function lootAttemptStats(
+  attempts: ReadonlyMap<string, number>,
+  onGround: (id: string) => boolean,
+): { skipped: number; tried: number } {
+  let skipped = 0;
+  let tried = 0;
+  for (const [id, n] of attempts) {
+    if (!onGround(id)) continue;
+    if (n >= 99) skipped++;
+    else if (n > 0) tried++;
+  }
+  return { skipped, tried };
+}
+
 export function huntDiag(i: HuntDiagInput): string {
   const hp =
     i.hp === null || i.maxHp === null
@@ -340,7 +355,7 @@ export function huntDiag(i: HuntDiagInput): string {
       : `${Math.round(i.hp)}/${Math.round(i.maxHp)}`;
   return (
     `[chẩn đoán săn: ${i.elapsedMs} ms / hạn ${i.budgetMs} ms; vật phẩm ${i.qtyStart} -> ${i.qtyNow}; ` +
-    `đồ rơi thấy ${i.lootVisible}, bỏ qua ${i.lootSkipped}, đã thử nhặt ${i.lootTried}; quái đích còn sống ${i.targetsAlive}; khí huyết bot ${hp}]`
+    `đồ rơi thấy ${i.lootVisible} (bỏ qua ${i.lootSkipped}, thử nhặt rồi mà còn nằm đất ${i.lootTried}); quái đích còn sống ${i.targetsAlive}; khí huyết bot ${hp}]`
   );
 }
 
@@ -949,6 +964,8 @@ export interface QuestWalkOptions {
   repeat?: number;
   /** Mốc (ms) không thấy quái đích để mở rộng tuần tra mức 1, 2 (mặc định `PATROL_WIDEN_AFTER_MS`); test hạ xuống để khỏi chờ cả phút. */
   patrolWidenAfterMs?: readonly [number, number];
+  /** Hạn săn (ms) ép từ ngoài; mặc định theo công thức `max(timeoutSec * 1000, expectedKills * 25000)`. Test hạ xuống để ép hết hạn mà khỏi chờ cả phút. */
+  huntTimeoutMs?: number;
 }
 
 export interface QuestWalkResult {
@@ -1865,7 +1882,8 @@ export async function walkSingleQuest(
         isCollect && collectItemId
           ? estimateDropsRequired(collectItemId, targetCount).expectedKills
           : targetCount;
-      const huntTimeoutMs = Math.max(timeoutSec * 1000, expectedKills * 25000);
+      const huntTimeoutMs =
+        options.huntTimeoutMs ?? Math.max(timeoutSec * 1000, expectedKills * 25000);
       const huntStart = Date.now();
       let nextPillAt = 0;
       let nextSmallPillAt = 0;
@@ -2318,12 +2336,10 @@ export async function walkSingleQuest(
       }
 
       const meEnd = room!.state.players?.get(room!.sessionId);
-      let lootSkipped = 0;
-      let lootTried = 0;
-      for (const n of pickupAttempts.values()) {
-        if (n >= 99) lootSkipped++;
-        else if (n > 0) lootTried++;
-      }
+      const { skipped: lootSkipped, tried: lootTried } = lootAttemptStats(
+        pickupAttempts,
+        (id) => room!.state.loot?.has(id) === true,
+      );
       let targetsAlive = 0;
       room!.state.monsters?.forEach((m: any) => {
         if (isValidTarget(m)) targetsAlive++;
