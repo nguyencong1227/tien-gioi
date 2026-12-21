@@ -66,6 +66,8 @@ async function main() {
     await T.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `localStorage.setItem("tg_quality", "mid"); localStorage.setItem("tg_newbie_guide_dismissed", "1");`,
     });
+    // L5 PR3: cảnh quan BẬT mặc định và thay `visualTrees` giữa chừng; ca này kiểm độ mờ của cây MẶC ĐỊNH nên mọi lệnh mở trang TẮT tường minh bằng `&scenery=0`
+    // (cây cảnh quan bị che người là việc của `e2e:canh-quan` + `occlusion.test.ts`).
     const open = async (query: string) => {
       await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?${query}` });
       await T.waitFor(
@@ -82,7 +84,7 @@ async function main() {
     };
 
     // ---------------------------------------------------------------- 0. mặc định: không vật che nào
-    await open("map=kiem_trach&crowd=3&debug=1&visual=1");
+    await open("map=kiem_trach&crowd=3&debug=1&visual=1&scenery=0");
     const def = await ev(
       `JSON.stringify({ occ: !!window.__scene.occ, trees: window.__scene.visualTrees.length, allOne: window.__scene.visualTrees.every((t) => t.alpha === 1) })`,
     );
@@ -93,7 +95,7 @@ async function main() {
     ok("mặc định: cây cao 2 ô không phải vật che, không có bộ mờ nào");
 
     // ---------------------------------------------------------------- bật ngưỡng 2 ô
-    await open("map=kiem_trach&crowd=3&debug=1&visual=1&occ=2");
+    await open("map=kiem_trach&crowd=3&debug=1&visual=1&occ=2&scenery=0");
     must(Boolean(await ev(`!!window.__scene.occ`)), "occ=2: phải có bộ mờ");
     ok("occ=2: có bộ mờ che người");
 
@@ -208,7 +210,7 @@ async function main() {
     await T.send("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: "reduce" }],
     });
-    await open("map=kiem_trach&crowd=3&debug=1&visual=1&occ=2");
+    await open("map=kiem_trach&crowd=3&debug=1&visual=1&occ=2&scenery=0");
     await setMe(pick.x, pick.y + 60);
     await sleep(700);
     const rmIn = await record(pick.x, pick.y - 24, 600);

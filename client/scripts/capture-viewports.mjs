@@ -13,6 +13,8 @@
 //   node client/scripts/capture-viewports.mjs --out-dir=docs/screenshots/m5-baseline
 //   node client/scripts/capture-viewports.mjs --viewports=mobile-p,desktop-hd --scenarios=hud,char
 //   node client/scripts/capture-viewports.mjs --maps    (Hắc Phong / Âm Sương x 5 khung, ghi vào docs/screenshots/m6-ban-do)
+//
+// Lưu ý (L5 PR3): cảnh quan BẬT mặc định, nên ca có lớp hình Tiled (`visual=1`, như `--maps`) chụp ra CÓ cảnh quan; muốn bản TẮT (cây mặc định) thêm `&scenery=0` vào `query`.
 
 import process from "node:process";
 import http from "node:http";

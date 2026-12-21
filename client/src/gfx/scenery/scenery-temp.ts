@@ -7,16 +7,16 @@ import { VISUAL_TREE_FRAME } from "../map-visual";
 import type { SceneryCatalog, SceneryKind } from "./scenery-types";
 
 /**
- * Chế độ của cờ `?scenery`: `explicit` (`=1`, TƯỜNG MINH, cho dev chụp so sánh: gói thiếu / hỏng thì lùi về hình TẠM), `auto` (`=auto`: đường người chơi sẽ thấy khi L5 bật mặc định: CHỈ gói THẬT, thiếu /
- * hỏng / còn cây hình tạm thì bỏ hẳn và giữ cây mặc định), còn lại `off` (hôm nay mặc định TẮT; PR bật mặc định đổi "không có cờ" thành `auto`, `=0` là `off`).
+ * Chế độ của cờ `?scenery` (L5, PR3: MẶC ĐỊNH BẬT): `off` (`=0`, tắt hẳn: `scenery` giữ `undefined`), `explicit` (`=1`, TƯỜNG MINH, cho dev chụp so sánh: gói thiếu / hỏng thì lùi về hình TẠM),
+ * `auto` (KHÔNG có cờ, hoặc `=auto`, hoặc giá trị lạ: đường người chơi: CHỈ gói THẬT, thiếu / hỏng / còn cây hình tạm thì bỏ hẳn và giữ cây mặc định).
  */
 export type SceneryMode = "off" | "explicit" | "auto";
 export function sceneryMode(search: string): SceneryMode {
   try {
     const v = new URLSearchParams(search).get("scenery");
-    return v === "1" ? "explicit" : v === "auto" ? "auto" : "off";
+    return v === "0" ? "off" : v === "1" ? "explicit" : "auto";
   } catch {
-    return "off";
+    return "off"; // không đọc được chuỗi truy vấn: giữ cây mặc định (an toàn hơn bật)
   }
 }
 export const sceneryEnabled = (search: string): boolean => sceneryMode(search) !== "off";

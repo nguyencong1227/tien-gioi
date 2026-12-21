@@ -6,6 +6,7 @@
 //
 // Mỗi bản đồ x (360x640, 1366x768): Chrome thật, bậc Vừa, DPR 1, HUD ẩn, nhân vật ngoài khung, CÙNG vị trí camera ở hai nửa = cửa sổ nhiều ô cây + đá (T.Tree / T.Rock) nhất; nửa BẬT chờ cảnh quan
 // XONG (`state done` + hết cây chờ huỷ + hết thảm chờ ghi). Mặc định chụp mọi bản đồ có `scenery.json` THẬT trong `client/public/packs`. Ghi `<id>-<WxH>-tat.png` / `-bat.png`.
+// Nửa TẮT truyền `&scenery=0` tường minh (không phụ thuộc mặc định, vì cảnh quan BẬT mặc định từ L5 PR3); `--on-flag` chỉ đổi giá trị cờ của nửa BẬT.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
