@@ -137,8 +137,8 @@ describe("công thức Bàn phù (lao_phu)", () => {
   for (const entries of Object.values(DROP_TABLES))
     for (const e of entries) droppable.add(e.itemId);
 
-  it("có đúng hai mươi mốt công thức (17 phù + 4 công thức THAY THẾ Hồ tộc cùng đầu ra), mỗi đầu ra là MỘT trong mười bảy phù", () => {
-    expect(recipes, `số công thức=${recipes.length}`).toHaveLength(21);
+  it("có đúng hai mươi lăm công thức (17 phù + 4 công thức THAY THẾ Hồ tộc + 4 THAY THẾ Xà tộc, cùng đầu ra), mỗi đầu ra là MỘT trong mười bảy phù", () => {
+    expect(recipes, `số công thức=${recipes.length}`).toHaveLength(25);
     for (const r of recipes) expect(PHU_IDS).toContain(r.output.itemId);
   });
 

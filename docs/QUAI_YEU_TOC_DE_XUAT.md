@@ -103,7 +103,7 @@ Cơ chế (first-class, `shared/src/game.ts` `MonsterKind.art` + `shared/src/mon
 
 1. **PR Hồ Lâm Hải-A (quái thường + `MONSTER_REALM` + `monsterCap` + `DROP_TABLES` nguyên liệu, CHƯA SINH):** sáu loài Hồ (`game.ts`, test `ho-lam-hai-quai.test.ts`), `minDanger` tăng cùng `exp`; kind trùm Hồ (`boss: true`) + hai BossDef (`bosses.ts` qua `bossViolations` + bot né hoàn hảo `boss-data-dodge.test.ts`); nguyên liệu 5.1; `can-bang` (`huntRate`/`huntFight` Trúc Cơ-Kim Đan), `so-tay-quai`, `check:content`, TOÀN BỘ `npm test`. **Nếu có bộ trang bị cùng bậc thì làm cùng lát** (không thì mô hình báo "không loài săn được").
 2. **PR Hồ Lâm Hải-B (cho sinh + chặn đường + sách chiêu nếu làm):** `monsterCap` sinh thật, cảnh chặn đường Trúc Cơ-Kim Đan, (tùy) 2-3 sách chiêu.
-3. **PR Ma Xà Hoang-A / -B:** như trên cho Xà (Kim Đan, neo `mang`). **Tiến độ (21/12):** Xà-A1 (#2268) + Xà-A2 (#2325) đã vào `main`; Xà-B (cho sinh + chặn đường, #2104) do A làm; còn lát A3 (nguyên liệu riêng + icon + công thức) và NPC / nhiệm vụ (E).
+3. **PR Ma Xà Hoang-A / -B:** như trên cho Xà (Kim Đan, neo `mang`). **Tiến độ (21/12):** Xà-A1 (#2268) + Xà-A2 (#2325) đã vào `main`; Xà-B (cho sinh + chặn đường, #2104) và Xà-A3 (bốn nguyên liệu riêng + icon tạm + bốn công thức phù `*_xa`) do A làm thay G; còn NPC / nhiệm vụ (E).
 4. Ghi nguồn (`NGUON_NOI_DUNG.md` mục 3 lúc nhập), CREDITS (icon nếu có), CHANGELOG, cập nhật bảng việc `COT_TRUYEN.md` mục 11.
 5. Từ điển: thêm tên mới (Vạn Tướng Hồ Vương, Ngọc Diện Hồ Cơ, Bách Miếu Xà Vương, Huyền Lân Xà Quân, Ngân Hồ, Ma Xà Thủ, Kim Lân Mãng...) vào `shared/src/glossary.ts` + `docs/TU_DIEN_TIEN_GIOI.md` trong PR `shared/` riêng.
 
