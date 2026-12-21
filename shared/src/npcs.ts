@@ -809,6 +809,44 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0x8a8a7a,
   },
+  // Kỳ ngộ đợt 1 lát 3 (#2037, mục 83): ẩn giả Thành Xa ngắm tòa thành ảo ảnh dựng giữa trưa trên sa mạc U Hồn Điện.
+  // Nhân vật mượn flavor encounter VKTT `ev.hd_mac_thanh_ao_anh` ("Ảo thành giữa trưa": giữa trưa chân trời dựng một tòa thành,
+  // chợ họp đông không ai có bóng, đội kỵ binh qua cổng cúi chào rồi thành tan như khói), viết lại Tiên Giới, KHÔNG chữ Hán.
+  // Đứng (1968,3264) — trong trấn Vọng Quan (tâm 2048,3136, r 160), ô đi được, cách NPC cùng bản đồ > 64px (spot-finder + `ky-ngo` test giữ).
+  {
+    id: "an_gia_thanh_xa",
+    name: "Thành Xa",
+    title: "Lão ngắm thành",
+    mapId: U_HON_DIEN_ID,
+    x: 1968,
+    y: 3264,
+    dialog: [
+      "Giữa trưa, chân trời sa mạc dựng lên một tòa thành. Cửa mở, chợ họp đông, mà không một bóng người thật — chỉ có tiếng ồn của kẻ không tồn tại.",
+      "Đội kỵ binh cưỡi qua cổng, quay đầu cúi chào ta như chào một vị quan cũ. Cờ đầu thêu hai chữ Trung Châu, rồi gió thổi, thành tan như khói.",
+      "Kẻ trong thành ấy chẳng bao giờ nghỉ. Kỵ binh đi tuần quanh thành mãi, không ai sai, không ai bảo dừng — như thể canh một cánh cửa không ai mở.",
+      "Ngươi ngồi xuống đây mà nhìn. Có những tòa thành chỉ hiện ra đúng lúc mặt trời đứng bóng, và tan trước khi ai kịp chạm tới cổng.",
+    ],
+    color: 0x9a7a9a,
+  },
+  // Kỳ ngộ đợt 1 lát 3 (#2037, mục 83): ẩn giả Tầm Thủy đuổi theo ốc đảo biết đi giữa sa mạc U Hồn Điện.
+  // Nhân vật mượn flavor encounter VKTT `ev.hd_mac_oc_dao_di` ("Ốc đảo biết đi": chiều nghỉ bên ao sen giữa cát, sáng ao đã dời ba dặm,
+  // chỉ còn vệt cỏ ướt kéo về phía tây), viết lại Tiên Giới, KHÔNG chữ Hán. Đứng (2048,3136) — tâm trấn Vọng Quan, ô đi được,
+  // cách NPC cùng bản đồ > 64px (spot-finder + `ky-ngo` test giữ).
+  {
+    id: "an_gia_tam_thuy",
+    name: "Tầm Thủy",
+    title: "Người tìm nước",
+    mapId: U_HON_DIEN_ID,
+    x: 2048,
+    y: 3136,
+    dialog: [
+      "Chiều qua ta nghỉ bên một ao sen giữa cát. Sáng nay ao đã dời đi ba dặm. Chỗ nó từng nằm chỉ còn một vệt cỏ ướt, kéo dài về phía tây.",
+      "Ốc đảo này biết đi. Đêm nó trườn trên cát, rễ sen cắm xuống nơi khô rồi rút lên, tìm mạch nước ngầm người thường không thấy.",
+      "Ta đã đuổi theo nó bốn trăm đêm. Mỗi đêm nó dừng một chỗ, ta đến kịp thì nó lại dời. Có lẽ nước cũng biết chạy trốn cái nóng.",
+      "Ngươi có muốn cùng ta đi tìm nước không? Giữa sa mạc này, kẻ biết theo dấu một ao sen còn may hơn kẻ giữ đầy túi Linh thạch.",
+    ],
+    color: 0x5a8a8a,
+  },
   {
     // Cổng vào bí cảnh (docs/THIET_KE_BI_CANH.md): chỉ đội trưởng mở được, nút do server dựng theo điều kiện của đội
     id: "thu_mon",

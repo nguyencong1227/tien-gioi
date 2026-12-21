@@ -2345,6 +2345,62 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+  // Kỳ ngộ đợt 1 lát 3 (#2037, mục 83): nghe ẩn giả Thành Xa kể chuyện tòa thành ảo ảnh dựng giữa trưa trên sa mạc U Hồn Điện.
+  // Mượn flavor VKTT `ev.hd_mac_thanh_ao_anh`, viết lại Tiên Giới, KHÔNG chữ Hán. Cùng khung: talk 1 bước tới CHÍNH giver, KHÔNG daily, 1 lần/kiếp.
+  // Thưởng exp 1.500.000 — trong khung việc phụ realm 7 (Hợp Thể): sàn 2% tier0=1.236.036, trần 4% tier0=2.472.072; và tổng việc phụ realm 7
+  // (4.350.000 + 1.500.000 + 1.500.000 = 7.350.000) vẫn <= trần 4% thanh đầy 216.017.280 (kim-dan-world.test.ts giữ). Nguồn: NGUON_NOI_DUNG mục 3.
+  {
+    id: "ky_ngu_thanh_xa",
+    title: "Kỳ ngộ: Ảo thành giữa trưa",
+    giver: "an_gia_thanh_xa",
+    desc: "Việc phụ (không bắt buộc): nghe ẩn giả Thành Xa kể chuyện tòa thành ảo ảnh dựng giữa trưa trên sa mạc U Hồn Điện.",
+    steps: [{ kind: "talk", npcId: "an_gia_thanh_xa" }],
+    rewards: { exp: 1500000 },
+    minRealm: { realm: 7, tier: 0 },
+    talk: {
+      offer: [
+        "Giữa trưa, chân trời sa mạc dựng lên một tòa thành. Thành Xa chỉ về phía đó: 'Chợ họp đông, mà không một bóng người thật — chỉ có tiếng ồn của kẻ không tồn tại.'",
+        "Đội kỵ binh cưỡi qua cổng, quay đầu cúi chào lão như chào một vị quan cũ. Cờ đầu thêu hai chữ Trung Châu, rồi gió thổi, thành tan như khói.",
+        "Kẻ trong thành ấy chẳng bao giờ nghỉ. Kỵ binh đi tuần quanh thành mãi, không ai sai, không ai bảo dừng — như thể canh một cánh cửa không ai mở.",
+        "Lão bảo: thành chỉ hiện ra đúng lúc mặt trời đứng bóng, và tan trước khi ai kịp chạm tới cổng. Ngươi ngồi xuống mà nhìn cùng lão một lát.",
+      ],
+      progress: [
+        "Thành Xa vẫn ngồi đó, mắt hướng ra chân trời sa mạc nơi tòa thành ảo vừa tan. Ngồi xuống bên lão nói thêm một câu.",
+      ],
+      complete: [
+        "Ngươi ngồi bên lão đến khi mặt trời lệch. Thành Xa gật đầu: 'Người thấy thành, kẻ chỉ thấy cát nóng. Ngươi thuộc về những kẻ còn nhìn thấy.'",
+        "Rời đi, ngươi ngoái lại: chân trời đã trở về màu cát, như chưa từng có tòa thành nào đứng đó giữa trưa.",
+      ],
+    },
+  },
+  // Kỳ ngộ đợt 1 lát 3 (#2037, mục 83): nghe ẩn giả Tầm Thủy kể chuyện ốc đảo biết đi giữa sa mạc U Hồn Điện.
+  // Mượn flavor VKTT `ev.hd_mac_oc_dao_di`, viết lại Tiên Giới, KHÔNG chữ Hán. Cùng khung: talk 1 bước tới CHÍNH giver, KHÔNG daily, 1 lần/kiếp.
+  // Thưởng exp 1.500.000 — trong khung việc phụ realm 7 (Hợp Thể): sàn 2% tier0=1.236.036, trần 4% tier0=2.472.072; tổng việc phụ realm 7
+  // (7.350.000) vẫn <= trần 4% thanh đầy 216.017.280 (kim-dan-world.test.ts giữ). Nguồn: NGUON_NOI_DUNG mục 3.
+  {
+    id: "ky_ngu_tam_thuy",
+    title: "Kỳ ngộ: Ốc đảo biết đi",
+    giver: "an_gia_tam_thuy",
+    desc: "Việc phụ (không bắt buộc): nghe ẩn giả Tầm Thủy kể chuyện ốc đảo biết đi giữa sa mạc U Hồn Điện.",
+    steps: [{ kind: "talk", npcId: "an_gia_tam_thuy" }],
+    rewards: { exp: 1500000 },
+    minRealm: { realm: 7, tier: 0 },
+    talk: {
+      offer: [
+        "Tầm Thủy ngồi giữa cồn cát, tay chỉ xuống đất: 'Chiều qua ta nghỉ bên một ao sen. Sáng nay ao đã dời đi ba dặm — chỉ còn vệt cỏ ướt kéo về phía tây.'",
+        "Ốc đảo này biết đi. Đêm nó trườn trên cát, rễ sen cắm xuống nơi khô rồi rút lên, tìm mạch nước ngầm người thường không thấy.",
+        "Lão đã đuổi theo nó bốn trăm đêm. Mỗi đêm nó dừng một chỗ, lão đến kịp thì nó lại dời. 'Có lẽ nước cũng biết chạy trốn cái nóng,' lão cười.",
+        "Lão hỏi ngươi có muốn cùng đi tìm nước chăng. Giữa sa mạc này, kẻ biết theo dấu một ao sen còn may hơn kẻ giữ đầy túi Linh thạch.",
+      ],
+      progress: [
+        "Tầm Thủy vẫn ngồi đó, tay đặt lên vệt cỏ ướt dẫn về phía tây. Ngồi xuống bên lão nói thêm một câu.",
+      ],
+      complete: [
+        "Ngươi ngồi bên lão đến khi gió mát. Tầm Thủy mỉm cười: 'Cảm ơn đã chịu ngồi cùng. Vệt cỏ này sẽ còn dẫn ta đi xa — mà lần này ta không đi một mình.'",
+        "Rời cồn cát, ngươi nhìn vệt cỏ ướt bé nhỏ: giữa sa mạc chết, vẫn có thứ biết tự tìm đường sống.",
+      ],
+    },
+  },
 ];
 
 export const QUEST_BY_ID: Record<string, QuestDef> = Object.fromEntries(

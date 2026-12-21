@@ -12,6 +12,7 @@ import {
   DEFAULT_MAP_ID,
   LANG_HOANG_ID,
   TRIEU_KHU_ID,
+  U_HON_DIEN_ID,
   PLAYER_RADIUS,
 } from "./index";
 
@@ -22,18 +23,20 @@ const CJK = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
 const KY_NGO = QUESTS.filter((q) => q.title.startsWith("Kỳ ngộ"));
 
 /**
- * Các kỳ ngộ ĐÃ DỰNG (đợt 1, lát 1 + lát 2): mỗi cái one NPC ẩn giao, bản đồ, cảnh giới kỳ vọng.
- * Thêm kỳ ngộ mới (lát 3+) vào đây — test đỏ nếu có kỳ ngộ KHÔNG trong EXPECT (đừng để kỳ ngộ chưa kiểm lọt vào).
+ * Các kỳ ngộ ĐÃ DỰNG (đợt 1, lát 1 + lát 2 + lát 3): mỗi cái one NPC ẩn giao, bản đồ, cảnh giới kỳ vọng.
+ * Thêm kỳ ngộ mới (lát 4+) vào đây — test đỏ nếu có kỳ ngộ KHÔNG trong EXPECT (đừng để kỳ ngộ chưa kiểm lọt vào).
  */
 const EXPECT: Record<string, { giver: string; map: string; realm: number }> = {
   ky_ngu_vach_da: { giver: "an_gia_van_mong", map: DEFAULT_MAP_ID, realm: 1 },
   ky_ngu_ho_dan: { giver: "an_gia_ho_dan", map: DEFAULT_MAP_ID, realm: 1 },
   ky_ngu_suong_canh: { giver: "an_gia_suong_canh", map: LANG_HOANG_ID, realm: 5 },
   ky_ngu_binh_tro: { giver: "an_gia_binh_tro", map: TRIEU_KHU_ID, realm: 6 },
+  ky_ngu_thanh_xa: { giver: "an_gia_thanh_xa", map: U_HON_DIEN_ID, realm: 7 },
+  ky_ngu_tam_thuy: { giver: "an_gia_tam_thuy", map: U_HON_DIEN_ID, realm: 7 },
 };
 const EXPECTED_IDS = Object.keys(EXPECT).sort();
 
-describe("kỳ ngộ đợt 1 (#2037, mục 83, lát 1 + lát 2)", () => {
+describe("kỳ ngộ đợt 1 (#2037, mục 83, lát 1 + lát 2 + lát 3)", () => {
   it("mỗi kỳ ngộ đã ghi trong EXPECT đều có thật (titled 'Kỳ ngộ'), giao bởi NPC ẩn thật; KHÔNG có kỳ ngộ nào ngoài EXPECT", () => {
     const ids = KY_NGO.map((q) => q.id).sort();
     expect(ids, "tập kỳ ngộ phải đúng EXPECT").toEqual(EXPECTED_IDS);
