@@ -180,8 +180,11 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     // `assets/avatar/` = gói hình ngoại hình theo lớp (L0, cỡ U 40x52; #2365 PR 1b), sao byte-giống `docs/art/ngoai-hinh/l0/<cỡ>/` (`goi-avatar-game.test.ts` canh); tính trong "assets" nhưng đếm riêng
     const avatar = under("assets/avatar");
     expect(avatar).toHaveLength(11); // anchors.json + 2 thân + 2 hài + 1 mặt + 2 tóc + 2 đạo bào + 1 kiếm
+    // `assets/avatar-fx/` = sáu tờ vệt chiêu bám neo (cỡ U; #2365 PR 3), sao byte-giống `docs/art/ngoai-hinh/fx/<cỡ>/` (`goi-vet-game.test.ts` canh): mỗi tờ một `.json` + một `.png`
+    const vet = under("assets/avatar-fx");
+    expect(vet).toHaveLength(12);
     // 3 tệp tĩnh: tileset.png, atlas.png, atlas.json
-    expect(under("assets")).toHaveLength(items.length + ai.length + avatar.length + 3);
+    expect(under("assets")).toHaveLength(items.length + ai.length + avatar.length + vet.length + 3);
     expect(under("icons")).toHaveLength(5);
     expect(under("fonts")).toHaveLength(5);
     expect(items.length).toBe(

@@ -238,6 +238,7 @@ import {
   type SectInvitedMsg,
   T,
   BLOCKING,
+  type AvatarDir,
 } from "@tien-gioi/shared";
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
@@ -248,6 +249,9 @@ import { avatarLayersOn } from "../gfx/avatar/avatar-flag";
 import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
 import { sharedLayerStore } from "../gfx/avatar/shared-store";
+import { decodePngUrl, fetchJsonUrl } from "../gfx/avatar/layer-store";
+import { AVATAR_ART_L0 } from "../gfx/avatar/look-assets";
+import { FX_PACK_BASE_URL, FxTrailStore, fxFrameOf, fxTrailAllowed } from "../gfx/avatar/fx-trail";
 import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
 import { PLAYER_LABEL_Y } from "../gfx/avatar/avatar-offsets";
 import {
@@ -438,6 +442,8 @@ interface Entity {
   avatarUser?: AvatarUser;
   avatarLook?: string;
   avatarShown?: boolean;
+  /** Vệt chiêu bám neo của thân ghép theo lớp (#2365 PR 3; chỉ khi cờ `?avatar=lop` bật): ảnh con của `root`, ngay trên `sprite`; dựng lười lần đầu có vệt. */
+  fxTrail?: Phaser.GameObjects.Image;
   lastEquipKey?: string;
   /** Phần cao thêm trên đầu khi người chơi dùng thân Xianxia cao hơn chibi (`gfx/body-pack.ts`): thanh máu dời lên chừng này. 0 / thiếu = chibi. */
   bodyExtraH?: number;
@@ -681,6 +687,10 @@ export class WorldScene extends Phaser.Scene {
   fx!: FxSystem;
   /** Ngoại hình nhân vật theo lớp (L2): chỉ có khi cờ `?avatar=lop` bật; thiếu thì mọi đường đi cũ giữ nguyên. */
   private avatar?: AvatarSystem;
+  /** Kho tờ vệt chiêu bám neo (#2365 PR 3): cùng điều kiện với `avatar` (cờ `?avatar=lop`). */
+  private fxStore?: FxTrailStore;
+  /** Những người đang hiện vệt (để đếm trần `FX_TRAIL_MAX`; lọc theo `root.active` nên thực thể đã huỷ không làm lệch số đếm). */
+  private readonly fxShown = new Set<Entity>();
   /** Báo trước đòn + đạn tầm xa của quái (M7.7, #508): Graphics từ pool, không tốn ngân sách hạt */
   telegraphs!: TelegraphLayer;
   /** Đạn bay của người chơi (`fx` `pbolt`, CT11b bước 2): vẽ theo từng đoạn máy chủ gửi, không mô phỏng */
@@ -890,6 +900,14 @@ export class WorldScene extends Phaser.Scene {
         tier: getQuality().tier,
         store: sharedLayerStore(), // dùng chung kho ảnh với màn tạo nhân vật: gói hình chỉ giải mã một lần cho cả phiên
       });
+    if (this.avatar)
+      this.fxStore = new FxTrailStore({
+        baseUrl: FX_PACK_BASE_URL,
+        size: AVATAR_ART_L0.size,
+        fetchJson: fetchJsonUrl,
+        decode: decodePngUrl,
+      });
+    this.fxStore?.get("slash"); // tải sẵn tờ vệt của đòn đánh thường (hai tệp nhỏ) để đòn ĐẦU TIÊN đã có vệt; tờ niệm chiêu tải lười lúc cần
     this.fx = createFxSystem(this, { getProfile: getQuality, depth: () => this.map.worldH });
     this.telegraphs = new TelegraphLayer(this, {
       emitterBudget: () => getQuality().emitterBudget,
@@ -938,6 +956,7 @@ export class WorldScene extends Phaser.Scene {
       this.unregisterRendererStat = undefined;
       this.avatar?.destroy();
       this.avatar = undefined;
+      this.fxStore = undefined;
       this.fx.destroy();
       this.telegraphs.destroy();
       this.pbolts.destroy();
@@ -4339,10 +4358,12 @@ export class WorldScene extends Phaser.Scene {
         this.setAvatarShown(e, true);
         if (e.sprite.anims.currentAnim?.key !== f.anim.key) e.sprite.play(f.anim.key, true);
         e.sprite.setFlipX(f.anim.flip);
+        this.syncFxTrail(e, who === "me", state, dir);
         return;
       }
       if (f.step === "keep") return;
       this.setAvatarShown(e, false);
+      this.hideFxTrail(e);
     }
     const prefix = e.animPrefix ?? who;
     const animKey = playerAnimKey(prefix, state, dir);
@@ -4366,6 +4387,62 @@ export class WorldScene extends Phaser.Scene {
     } else {
       e.sprite.setFlipX(Math.cos(angle) < 0);
     }
+  }
+
+  /**
+   * Vệt chiêu bám neo (#2365 PR 3; chỉ khi cờ `?avatar=lop` bật): phát vệt của tờ `<state>` đúng khung thân đang phát (`anims.currentFrame`), đặt ô vệt lệch
+   * `-lề` so với khung thân (tâm ô trùng tâm khung: cùng gốc quay `origin` quy đổi theo lề), lật theo hướng `left`, luôn NGAY TRÊN thân. Hiện nay chỉ `slash` có thân
+   * (gói L0: idle / walk / slash); tư thế niệm chiêu tự chạy khi thân `cast_*` vào. Giảm chuyển động tắt hẳn; bậc Thấp chỉ người của mình; trần `FX_TRAIL_MAX`.
+   */
+  private syncFxTrail(e: Entity, isMe: boolean, state: string, dir: AvatarDir) {
+    const store = this.fxStore;
+    const idx = (e.sprite.anims.currentFrame?.index ?? 0) - 1; // chỉ số khung Phaser tính từ 1
+    const f = store && idx >= 0 ? fxFrameOf(store, state, dir, idx) : null;
+    const q = getQuality();
+    const active = [...this.fxShown].filter((o) => o !== e && o.root.active && o.fxTrail?.visible);
+    if (
+      !f ||
+      !fxTrailAllowed({ reducedMotion: q.reducedMotion, tier: q.tier, isMe, active: active.length })
+    ) {
+      this.hideFxTrail(e);
+      return;
+    }
+    const { sheet, image } = f.ready;
+    const key = `avatar-fx-${f.anim}`;
+    if (!this.textures.exists(key)) {
+      const c = document.createElement("canvas");
+      c.width = image.w;
+      c.height = image.h;
+      c.getContext("2d")?.putImageData(
+        new ImageData(new Uint8ClampedArray(image.data), image.w, image.h),
+        0,
+        0,
+      );
+      this.textures.addCanvas(key, c);
+    }
+    const tex = this.textures.get(key);
+    const frame = `${f.draw.sx},${f.draw.sy}`;
+    if (!tex.has(frame)) tex.add(frame, 0, f.draw.sx, f.draw.sy, f.draw.sw, f.draw.sh);
+    const img = e.fxTrail ?? this.add.image(0, 0, key, frame);
+    if (!e.fxTrail) {
+      e.fxTrail = img;
+      e.root.addAt(img, e.root.getIndex(e.sprite) + 1); // ngay trên thân, dưới nhãn tên / thanh máu
+    } else if (img.texture.key !== key || img.frame.name !== frame) {
+      img.setTexture(key, frame);
+    }
+    const s = e.sprite;
+    img.setOrigin(
+      (sheet.margin.x + s.originX * sheet.body.w) / sheet.cell.w,
+      (sheet.margin.y + s.originY * sheet.body.h) / sheet.cell.h,
+    );
+    img.setPosition(s.x, s.y).setScale(s.scaleX, s.scaleY).setAlpha(s.alpha);
+    img.setFlipX(f.draw.flipX).setVisible(true);
+    this.fxShown.add(e);
+  }
+
+  private hideFxTrail(e: Entity) {
+    if (e.fxTrail?.visible) e.fxTrail.setVisible(false);
+    this.fxShown.delete(e);
   }
 
   /** Đổi giữa hình ghép theo lớp và bản dựng sẵn: làm mới ngay độ lệch sprite / thanh máu / nhãn / màu nhuộm / thanh kiếm sau lưng (`applyPlayerEquip` đọc `avatarShown`). */

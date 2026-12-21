@@ -27,3 +27,5 @@ docs/art/ngoai-hinh/fx/**/cast_channel.json
 docs/art/tu-lam/canh-quan/*.json
 # gói hình ngoại hình theo lớp trong game: sao BYTE-GIỐNG `docs/art/ngoai-hinh/l0/<cỡ>/` (bảng neo là tệp sinh một dòng); `goi-avatar-game.test.ts` canh khớp byte
 client/public/assets/avatar/**/anchors.json
+# tờ vệt chiêu bám neo trong game: sao BYTE-GIỐNG `docs/art/ngoai-hinh/fx/<cỡ>/` (bảng mô tả là tệp sinh một dòng); `goi-vet-game.test.ts` canh khớp byte
+client/public/assets/avatar-fx/**/*.json
