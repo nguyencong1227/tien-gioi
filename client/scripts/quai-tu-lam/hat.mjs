@@ -144,7 +144,7 @@ export function veHat(id, buoc) {
   };
 
   // --- bóng đổ
-  v.bong(X(48), Y(64.4), 30 * k * (p.cang > 1.3 ? 1.1 : 1), 2.6 * k + 0.4, 80);
+  v.bong(X(48), Y(63.4), 30 * k * (p.cang > 1.3 ? 1.1 : 1), 2.6 * k + 0.4, 80);
   if (p.net === "cat" || p.net === "cuu") {
     // vệt cát / bụi cuộn sau chân (bán trong suốt nhẹ, chỉ chỗ trống)
     for (let i = 0; i < 7; i++) {
@@ -164,7 +164,7 @@ export function veHat(id, buoc) {
     const goy = ty - try_ * 0.9;
     const bx = gx + huong * 11 + buocChan;
     net(gx, gy, gox, goy, day, c0);
-    net(gox, goy, bx, 63.6, day * 0.8, c1);
+    net(gox, goy, bx, 62.6, day * 0.8, c1);
   };
   // --- chân phía XA (4 chiếc, tối), lệch pha với chân gần
   for (let i = 0; i < 4; i++) {

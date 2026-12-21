@@ -7,6 +7,7 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import zlib from "node:zlib";
 import { sigilRows } from "./book-marks.mjs";
+import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
 import { syncAssetDocs } from "./sync-asset-docs.mjs";
 
 const OUT_DIR = fileURLToPath(new URL("../public/assets", import.meta.url));
@@ -3497,6 +3498,17 @@ function drawWolfTuLam(step, p) {
   s.set(40, hy - 1, p.eyeCore);
   s.rect(42, hy + 4, 1, 2, p.fang);
   outlineBody(s, OUT);
+  return s;
+}
+
+/**
+ * Hạt tộc TỰ LÀM CHỜ DUYỆT (Q-31..36, #2378; vẽ ở `quai-tu-lam/hat.mjs`): CHỈ ra trang duyệt (`--tu-lam`, `--xem-thu-tu-lam`), KHÔNG vào gói
+ * `atlas:hop_the` (gói vẫn dựng từ `drawHat`) cho tới khi người dùng tick T; khi đó nối vào `drawMonsterFrameGame` (kèm ca canh ở `hat-toc-tu-lam.test.ts`).
+ */
+function drawHatTuLam(id, step) {
+  const r = veHat(id, step);
+  const s = new Surface(r.w, r.h);
+  s.data.set(r.data);
   return s;
 }
 
@@ -13771,6 +13783,29 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // Hạt tộc tự làm CHỜ DUYỆT (Q-31..36): dải hai nhịp đi, mỗi khung đúng cỡ khung trong gói `atlas:hop_the`
+  for (const id of Object.keys(HAT_TU_LAM)) {
+    const v = HAT_TU_LAM[id];
+    const frames = [drawHatTuLam(id, 0), drawHatTuLam(id, 1)];
+    const { w, h } = frames[0];
+    const strip = new Surface(w * frames.length, h);
+    frames.forEach((f, i) => strip.blit(f, i * w, 0));
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), strip.toPNG());
+    manifest.ma[v.ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [w, h],
+          so_khung: frames.length,
+          ngay: HAT_NGAY,
+        },
+      ],
+    };
+  }
   // quái con (Q-11 / Q-12): thẻ đã có ở duyet.json (không hình hiện tại): chỉ thêm phương án T, dải hai nhịp
   for (const id of Object.keys(QUAI_CON_TU_LAM)) {
     const v = QUAI_CON_TU_LAM[id];
@@ -14081,6 +14116,18 @@ if (xemThu >= 0) {
       npcTuLamSheet(id).toPNG(),
     );
   }
+  // Hạt tộc tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói, `moi` = tự làm), hai nhịp: `client/src/hat-toc-tu-lam.test.ts` giải mã
+  for (const id of Object.keys(HAT_TU_LAM))
+    for (const step of [0, 1]) {
+      fs.writeFileSync(
+        path.join(dir, `bocap-cu-${id}-${step}.png`),
+        drawMonsterFrame(id, step).toPNG(),
+      );
+      fs.writeFileSync(
+        path.join(dir, `bocap-moi-${id}-${step}.png`),
+        drawHatTuLam(id, step).toPNG(),
+      );
+    }
   // icon vật phẩm tự làm (#1828): khung thô 1x (`cu` = đang dùng, `moi` = tự làm) + tờ trước / sau: `client/src/vat-pham-tu-lam.test.ts` giải mã
   for (const id of Object.keys(VAT_PHAM_TU_LAM)) {
     fs.writeFileSync(path.join(dir, `vp-cu-${id}.png`), drawItemIcon(id).toPNG());
