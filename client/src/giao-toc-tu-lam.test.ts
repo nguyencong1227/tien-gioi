@@ -186,16 +186,17 @@ describe("Giao tộc tự làm: khung chung (Q-29 / Q-30)", () => {
 });
 
 describe("Giao tộc tự làm: mỗi loài một nét nhận dạng", () => {
-  it("Huyền Băng Giao: thân lam HUYỀN sẫm, hàng tinh thể băng sáng ở nửa trên, vệt sương bán trong suốt dưới thân", () => {
+  it("Huyền Băng Giao: thân lam HUYỀN sẫm, hàng tinh thể băng sáng dọc lưng, vệt sương bán trong suốt dưới thân", () => {
     const p = moi("huyen_bang_giao");
     expect(dem(p, (r, g, b) => b > r + 40 && r + g + b < 300)).toBeGreaterThanOrEqual(300);
+    // tinh thể dọc LƯNG (vùng thân, không tính sừng trên đầu ở góc phải)
     let bang = 0;
-    for (let y = 0; y < p.h / 2; y++)
-      for (let x = 0; x < p.w; x++) {
+    for (let y = 15; y < 40; y++)
+      for (let x = 10; x < 42; x++) {
         const [r, g, b] = rgb(p, x, y);
         if (solid(p, x, y) && r > 200 && g > 230 && b > 240) bang++;
       }
-    expect(bang).toBeGreaterThanOrEqual(15);
+    expect(bang).toBeGreaterThanOrEqual(30);
     let suong = 0;
     for (let y = p.h - 5; y < p.h; y++)
       for (let x = 0; x < p.w; x++) {
