@@ -33,7 +33,7 @@ permissions:
 
 jobs:
   e2e:
-    # Ghi chú khi thay đổi số shard (hiện là 8 shard: 2 -> 4 ở #1458, 4 -> 5 ở 29/11/2026, 5 -> 6 ở 05/12/2026, 6 -> 7 ở 09/12/2026, 7 -> 8 ở 21/12/2026 sau #2304 bật cảnh quan mặc định: hai lượt đầy đủ 50480140922 / 50772654192 đẩy tổng 133 kịch bản 7857 -> 8431 s (+574 s) và Shard 2/7 lên 27,25 / 27,53 phút trên 30; 7 shard tải dự đoán 1207 + 240 = 1447 s, 8 shard 1054 + 240 = 1294 s cân đều 1,000x): cần cập nhật đồng thời ở 4 vị trí (và `const N` của test thật ở server/scripts/e2e-all.test.ts):
+    # Ghi chú khi thay đổi số shard (hiện là 8 shard: 2 -> 4 ở #1458, 4 -> 5 ở 29/11/2026, 5 -> 6 ở 05/12/2026, 6 -> 7 ở 09/12/2026, 7 -> 8 ở 21/12/2026 trên ảnh runner ubuntu26 20261214.36.1 + Chrome 159.0.8154.58: ba lượt đầy đủ 50772654192 / 50729153384 / 50480140922 đẩy tổng 133 kịch bản 7857 -> 8474 s (+617 s) và Shard 2/7 lên 27,25 / 27,53 phút trên 30; 7 shard tải dự đoán 1213 + 240 = 1453 s, 8 shard 1060 + 240 = 1300 s cân đều 1,001x): cần cập nhật đồng thời ở 4 vị trí (và `const N` của test thật ở server/scripts/e2e-all.test.ts):
     # 1. matrix.shard: [1, 2, 3, 4, 5, 6, 7, 8]
     # 2. name: E2E Shard ${{ matrix.shard }}/8
     # 3. args+=(--shard "${{ matrix.shard }}/8")

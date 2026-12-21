@@ -208,20 +208,20 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
     it("retryAllowed: kịch bản có hạn chờ thực > 600 s (social-shell) KHÔNG thử lại; còn lại thử lại như cũ", () => {
       expect(RETRY_MAX_TIMEOUT_SEC).toBe(600);
       expect(retryAllowed("e2e:social-shell", 300)).toBe(false);
-      expect(timeoutSecFor("e2e:ban-phim", 300)).toBe(480); // sau #2304 đo 142-150,2 s
+      expect(timeoutSecFor("e2e:ban-phim", 300)).toBe(480); // runner Chrome 159 đo 141,7-150,2 s
       expect(retryAllowed("e2e:ban-phim", 300)).toBe(true);
       expect(retryAllowed("e2e:sect-hall", 300)).toBe(true); // sàn 500 s <= 600 s
-      expect(timeoutSecFor("e2e:chuyen-canh", 300)).toBe(600); // sau #2304 đo 302-307,1 s (nâng 480 -> 600 s)
+      expect(timeoutSecFor("e2e:chuyen-canh", 300)).toBe(600); // runner Chrome 159 đo 302-314,2 s (nâng 480 -> 600 s)
       expect(timeoutSecFor("e2e:inv-select", 300)).toBe(480);
       expect(retryAllowed("e2e:chuyen-canh", 300)).toBe(true); // sàn 600 s <= 600 s
       expect(retryAllowed("e2e:inv-select", 300)).toBe(true); // sàn 480 s <= 600 s (#1501)
-      expect(timeoutSecFor("e2e:ambush", 300)).toBe(600); // sau #2304 đo 196-197,8 s
+      expect(timeoutSecFor("e2e:ambush", 300)).toBe(600); // runner Chrome 159 đo 196-200,4 s
       expect(retryAllowed("e2e:ambush", 300)).toBe(true);
-      expect(timeoutSecFor("e2e:combat-fx", 300)).toBe(600); // sau #2304 đo 184-185,3 s
+      expect(timeoutSecFor("e2e:combat-fx", 300)).toBe(600); // runner Chrome 159 đo 183,6-185,3 s
       expect(retryAllowed("e2e:combat-fx", 300)).toBe(true);
-      expect(timeoutSecFor("e2e:world-fx", 300)).toBe(480); // sau #2304 đo tới 145,2 s
+      expect(timeoutSecFor("e2e:world-fx", 300)).toBe(480); // runner Chrome 159 đo tới 145,2 s
       expect(retryAllowed("e2e:world-fx", 300)).toBe(true);
-      expect(timeoutSecFor("e2e:warn-bolt-fx", 300)).toBe(420); // sau #2304 đo tới 137 s
+      expect(timeoutSecFor("e2e:warn-bolt-fx", 300)).toBe(420); // runner Chrome 159 đo tới 139,8 s
       expect(retryAllowed("e2e:warn-bolt-fx", 300)).toBe(true);
       expect(timeoutSecFor("e2e:hud", 300)).toBe(360); // CI đo tới 103,8 s: 3 x = 311 s > 300 (#1522)
       expect(retryAllowed("e2e:hud", 300)).toBe(true); // sàn 360 s <= 600 s
