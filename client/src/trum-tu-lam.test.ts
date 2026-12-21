@@ -197,7 +197,7 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
       }
     return n;
   };
-  it("Vạn Kiếm Oán Hồn: VÒNG KIẾM sáng xoè quanh đầu và hai bên vai, mắt sáng trong khe tối, nửa dưới tan thành khói bán trong suốt", () => {
+  it("Vạn Kiếm Oán Hồn: VÒNG KIẾM sáng xoè quanh đầu và hai bên vai, kiếm gãy cắm thân, mắt sáng trong khe tối, nửa dưới tan thành khói bán trong suốt", () => {
     const p = moi("van_kiem_oan_hon");
     const luoi = (r: number, g: number, b: number, a: number) =>
       a === 255 && r > 220 && g > 230 && b > 240;
@@ -205,6 +205,8 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
     expect(vung(p, luoi, 0, 30, 30, 75) + vung(p, luoi, 72, p.w, 30, 75)).toBeGreaterThanOrEqual(
       110,
     );
+    // kiếm gãy CẮM vào thân: lưỡi sáng nằm trong vùng ngực / bụng (giáp thân không có màu này)
+    expect(vung(p, luoi, 30, 72, 48, 92)).toBeGreaterThanOrEqual(35);
     expect(dem(p, (r, g, b) => r === 0xe8 && g === 0xfb && b === 0xff)).toBeGreaterThanOrEqual(4);
     expect(dem(p, (r, g, b) => r === 0x0a && g === 0x10 && b === 0x20)).toBeGreaterThanOrEqual(5);
     expect(vung(p, (_r, _g, _b, a) => a >= 40 && a < 255, 0, p.w, 84, p.h)).toBeGreaterThanOrEqual(
