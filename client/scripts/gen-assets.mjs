@@ -7,6 +7,7 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import zlib from "node:zlib";
 import { sigilRows } from "./book-marks.mjs";
+import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
 import { syncAssetDocs } from "./sync-asset-docs.mjs";
 
 const OUT_DIR = fileURLToPath(new URL("../public/assets", import.meta.url));
@@ -3497,6 +3498,17 @@ function drawWolfTuLam(step, p) {
   s.set(40, hy - 1, p.eyeCore);
   s.rect(42, hy + 4, 1, 2, p.fang);
   outlineBody(s, OUT);
+  return s;
+}
+
+/**
+ * Hạt tộc TỰ LÀM CHỜ DUYỆT (Q-31..36, #2378; vẽ ở `quai-tu-lam/hat.mjs`): CHỈ ra trang duyệt (`--tu-lam`, `--xem-thu-tu-lam`), KHÔNG vào gói
+ * `atlas:hop_the` (gói vẫn dựng từ `drawHat`) cho tới khi người dùng tick T; khi đó nối vào `drawMonsterFrameGame` (kèm ca canh ở `hat-toc-tu-lam.test.ts`).
+ */
+function drawHatTuLam(id, step) {
+  const r = veHat(id, step);
+  const s = new Surface(r.w, r.h);
+  s.data.set(r.data);
   return s;
 }
 
@@ -7083,11 +7095,11 @@ const KINH_QUYEN_2_TU_LAM = {
   kinh_bang_co_ngoc_cot: ["VP-240", "Băng Cơ Ngọc Cốt"],
   kinh_han_phach_chu: ["VP-241", "Hàn Phách Chú"],
   kinh_cau_hon_toa: ["VP-242", "Câu Hồn Tỏa"],
-  // đợt 6 (20/12; sách chiêu Phong / Băng cao cảnh reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
+  // đợt 6 (20/12; sách chiêu Phong / Băng cao cảnh reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm (người dùng duyệt 21/12, mục 86), mã nối tiếp
   kinh_thanh_minh_phong_kinh: ["VP-258", "Thanh Minh Phong Kinh"],
   kinh_cuu_u_han_ma_kinh: ["VP-259", "Cửu U Hàn Ma Kinh"],
   kinh_cuu_thien_cuong_phong: ["VP-260", "Cửu Thiên Cương Phong"],
-  // đợt 7 (21/12; sách chiêu lấp ô hệ mỏng reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
+  // đợt 7 (21/12; sách chiêu lấp ô hệ mỏng reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm (người dùng duyệt 21/12, mục 86), mã nối tiếp
   kinh_kho_hon_an_than: ["VP-261", "Khô Hồn Chưởng"],
   kinh_cuu_tieu_than_loi: ["VP-262", "Cửu Tiêu Ngự Lôi Quyết"],
   kinh_phan_thien_liet_diem: ["VP-263", "Phần Thiên Chân Hỏa"],
@@ -7131,40 +7143,11 @@ for (const [id, [ma, , ten]] of Object.entries(DAN_PHU_3_TU_LAM))
   };
 
 /**
- * Mã CHƯA được người dùng tick ở trang duyệt (`DUYET_DO_HOA.json`; lần duyệt 14/12 chỉ gồm VP-001..236): bản tự làm CHỈ vào trang duyệt (`docs/art/tu-lam/<mã>/T.png`),
+ * Mã CHƯA được người dùng tick ở trang duyệt (`DUYET_DO_HOA.json`): bản tự làm CHỈ vào trang duyệt (`docs/art/tu-lam/<mã>/T.png`),
  * `buildAtlas` vẫn dùng hình nền `drawItemIcon` cho các id này (`docs/THIET_KE_DO_HOA_TU_LAM.md` mục 2). Người dùng tick xong thì XOÁ id khỏi đây ở MỘT PR riêng (atlas + `items/` đổi theo).
+ * Hiện RỖNG: VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
  */
-const VAT_PHAM_CHO_TICK = new Set([
-  "kinh_am_han_quyet",
-  "kinh_ngu_phong_quyet",
-  "kinh_phong_nguyet_quyet",
-  "kinh_bang_co_ngoc_cot",
-  "kinh_han_phach_chu",
-  "kinh_cau_hon_toa",
-  "hoan_hon_dan",
-  "tai_tao_dan",
-  "tu_linh_dan",
-  "nap_linh_dan",
-  "trang_dam_dan",
-  "bao_huyet_dan",
-  "loi_am_dan",
-  "phu_thuy_thanhuyen",
-  "phu_bang_huyenbang",
-  "phu_tho_nhambich",
-  "phu_phong_thanhphong",
-  "phu_am_uhon",
-  "phu_thuy_thanhlien",
-  "phu_bang_tuyetvuc",
-  "phu_am_doansinh",
-  "kinh_thanh_minh_phong_kinh",
-  "kinh_cuu_u_han_ma_kinh",
-  "kinh_cuu_thien_cuong_phong",
-  // Đợt 7 (21/12; sách chiêu lấp ô hệ mỏng #2039): bản tự làm chờ người dùng tick, giữ nét cũ trong game tới khi duyệt
-  "kinh_kho_hon_an_than",
-  "kinh_cuu_tieu_than_loi",
-  "kinh_phan_thien_liet_diem",
-  "kinh_huyet_son_bat_dong",
-]);
+const VAT_PHAM_CHO_TICK = new Set([]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
 function sachTuLam(id) {
@@ -13489,13 +13472,13 @@ function buildAtlas() {
     "phu_hoa_tammoi",
     "phu_moc_kimlan",
     "phu_tho_tocphong",
-    // Phù đợt 2 (#2027): năm hệ còn thiếu (thủy / băng / thổ / phong / âm) bậc LK -> TC; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-250..254), CHỜ tick (`VAT_PHAM_CHO_TICK`)
+    // Phù đợt 2 (#2027): năm hệ còn thiếu (thủy / băng / thổ / phong / âm) bậc LK -> TC; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-250..254), người dùng duyệt 21/12
     "phu_thuy_thanhuyen",
     "phu_bang_huyenbang",
     "phu_tho_nhambich",
     "phu_phong_thanhphong",
     "phu_am_uhon",
-    // Phù đợt 3 (#2027): ba hệ thủy / băng / âm bậc Kim Đan -> Nguyên Anh; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-255..257), CHỜ tick (`VAT_PHAM_CHO_TICK`)
+    // Phù đợt 3 (#2027): ba hệ thủy / băng / âm bậc Kim Đan -> Nguyên Anh; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-255..257), người dùng duyệt 21/12
     "phu_thuy_thanhlien",
     "phu_bang_tuyetvuc",
     "phu_am_doansinh",
@@ -13918,6 +13901,29 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // Hạt tộc tự làm CHỜ DUYỆT (Q-31..36): dải hai nhịp đi, mỗi khung đúng cỡ khung trong gói `atlas:hop_the`
+  for (const id of Object.keys(HAT_TU_LAM)) {
+    const v = HAT_TU_LAM[id];
+    const frames = [drawHatTuLam(id, 0), drawHatTuLam(id, 1)];
+    const { w, h } = frames[0];
+    const strip = new Surface(w * frames.length, h);
+    frames.forEach((f, i) => strip.blit(f, i * w, 0));
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), strip.toPNG());
+    manifest.ma[v.ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [w, h],
+          so_khung: frames.length,
+          ngay: HAT_NGAY,
+        },
+      ],
+    };
+  }
   // quái con (Q-11 / Q-12): thẻ đã có ở duyet.json (không hình hiện tại): chỉ thêm phương án T, dải hai nhịp
   for (const id of Object.keys(QUAI_CON_TU_LAM)) {
     const v = QUAI_CON_TU_LAM[id];
@@ -14228,6 +14234,18 @@ if (xemThu >= 0) {
       npcTuLamSheet(id).toPNG(),
     );
   }
+  // Hạt tộc tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói, `moi` = tự làm), hai nhịp: `client/src/hat-toc-tu-lam.test.ts` giải mã
+  for (const id of Object.keys(HAT_TU_LAM))
+    for (const step of [0, 1]) {
+      fs.writeFileSync(
+        path.join(dir, `bocap-cu-${id}-${step}.png`),
+        drawMonsterFrame(id, step).toPNG(),
+      );
+      fs.writeFileSync(
+        path.join(dir, `bocap-moi-${id}-${step}.png`),
+        drawHatTuLam(id, step).toPNG(),
+      );
+    }
   // icon vật phẩm tự làm (#1828): khung thô 1x (`cu` = đang dùng, `moi` = tự làm) + tờ trước / sau: `client/src/vat-pham-tu-lam.test.ts` giải mã
   for (const id of Object.keys(VAT_PHAM_TU_LAM)) {
     fs.writeFileSync(path.join(dir, `vp-cu-${id}.png`), drawItemIcon(id).toPNG());

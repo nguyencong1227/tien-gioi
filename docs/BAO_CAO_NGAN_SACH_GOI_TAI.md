@@ -108,6 +108,8 @@ Script đo nằm ngoài repo (thư mục tạm của B, chưa đưa vào `client
 
 > **Cập nhật 21/12/2026 (C, Refs #2383):** công cụ `npm run analyze -w client` (`client/scripts/analyze-bundle.mjs`, hỗ trợ thêm cờ `--startup`) nay bóc tách trực tiếp **riêng gói khởi động (`entryChunk`)** từ Rollup `generateBundle` + `getModuleInfo().importers`, in bảng top 25 kèm gzip ước tính theo tỉ lệ, gzip đứng riêng sau minify và danh sách `importers`, đồng thời tách cả `ui-panels-*.js` (`lazyUiGzipKb`) để số dư khớp hoàn toàn `npm run check:budget`.
 
+> **Cập nhật 21/12/2026 (A, Refs #2383):** ứng viên 1 (`colyseus.js` + `@colyseus/schema` + `@colyseus/msgpackr` sang chunk lười riêng, `game-modules.ts`): khởi động 219,27 -> 189,04, tổng 580,26 -> 581,27 (chunk riêng nén kém hơn +1,0). Ứng viên 2 (Cửa hàng NPC + Lò Rèn sang `ui-panels`, `panels/shop-forge-modal.ts`): khởi động -> 186,95, tổng -> 579,18, chunk UI lười 20,55 -> 23,60 (trần riêng 22 -> 26); gói ít hơn dự đoán (-2,1 thay vì -4,5..-6) vì `recipes.ts` còn ở gói khởi động do móc `?debug=1` của `main.ts`. Còn lại: ứng viên 3 (`look-pick-ui` ở `auth-ui.ts`, B hoãn 16/12 vì chunk bị prefetch cho mọi người), 4 (Xã hội, -9..13 KiB cả hai trần), 5 (Chặn đường / Công pháp).
+
 ## 6. Đo lại 30/11 cho đợt 3 (#1702): cắt chỉ-máy-chủ KHÔNG đủ, trần TỔNG cần quyết định
 
 > Dev B, trên `main` `1b6a81bf` (`npm run build -w client && npm run check:budget`): **tổng JS 549,31 / 560 KiB (còn 10,69), khởi động 207,77 / 220 KiB (còn 12,23)**. Thí nghiệm bằng build thật vào thư mục tạm (plugin `transform` cắt khối dữ liệu, gzip mức 9 từng chunk như `check-perf-budget.mjs`); chưa đổi mã nào của repo.
