@@ -164,7 +164,11 @@ describe("rarity: huy hiệu góc cho ô nhỏ (applyRarityBadge / clearRarityBa
 });
 
 describe("rarity: mọi chỗ hiển thị đi qua một hàm (không còn màu / tên độ hiếm tự tra ở nơi khác)", () => {
-  const ui = fs.readFileSync(path.join(ROOT, "client/src/ui.ts"), "utf8");
+  // ui.ts + panel cửa hàng / lò rèn nạp lười (#2383 ứng viên 2): hai hàng cửa hàng và lò rèn vẽ ở panel
+  const ui =
+    fs.readFileSync(path.join(ROOT, "client/src/ui.ts"), "utf8") +
+    "\n" +
+    fs.readFileSync(path.join(ROOT, "client/src/panels/shop-forge-modal.ts"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "client/src/style.css"), "utf8");
 
   it("ui.ts không tự tra RARITY_COLORS / RARITY_NAMES (đi qua rarity.ts)", () => {
