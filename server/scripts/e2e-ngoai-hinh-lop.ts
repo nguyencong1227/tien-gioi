@@ -247,11 +247,11 @@ async function main() {
     // Lấy mẫu MỖI KHUNG (trong trang, sau bước cập nhật của Phaser) từ trước đòn đánh ĐẦU TIÊN: hàng `slash` chưa ghép ở khung đó (bước `keep`), người chơi KHÔNG được nhảy về
     // bản dựng sẵn giữa đòn (thiết kế mục 7); đột biến `keep` -> `fallback` làm một khung có `me-slash-*` trong atlas.
     await ev(
-      `(() => { const sc = window.__scene; window.__shownLog = []; const tick = () => { const e = sc.players.get(sc.room.sessionId); window.__shownLog.push({ ok: !!e && e.avatarShown === true && e.sprite.texture.key.startsWith("avatar-page-"), anim: e ? (e.sprite.anims.currentAnim?.key ?? "").split("|").pop() : "", tex: e ? e.sprite.texture.key : "", shown: e ? e.avatarShown : null, st: e ? e.playerAnimState : null, fxv: !!(e && e.fxTrail && e.fxTrail.visible), fxf: e && e.fxTrail ? e.fxTrail.frame.name : "" }); window.__shownRaf = requestAnimationFrame(tick); }; tick(); return 1; })()`,
+      `(() => { const sc = window.__scene; window.__shownLog = []; const tick = () => { const e = sc.players.get(sc.room.sessionId); window.__shownLog.push({ ok: !!e && e.avatarShown === true && e.sprite.texture.key.startsWith("avatar-page-"), anim: e ? (e.sprite.anims.currentAnim?.key ?? "").split("|").pop() : "", tex: e ? e.sprite.texture.key : "", shown: e ? e.avatarShown : null, st: e ? e.playerAnimState : null, fxv: !!(e && e.fxTrail && e.fxTrail.visible), fxf: e && e.fxTrail ? e.fxTrail.frame.name : "", fxflip: e && e.fxTrail ? e.fxTrail.flipX : null, flip: e ? e.sprite.flipX : null }); window.__shownRaf = requestAnimationFrame(tick); }; tick(); return 1; })()`,
     );
     // Tờ vệt của đòn đánh thường được tải SẴN lúc dựng hệ (hai tệp nhỏ): chờ nạp xong để đòn đầu tiên đã có vệt (ca vệt bên dưới không phụ thuộc tốc độ mạng của runner)
     await T.waitFor(
-      `!!window.__scene.fxStore && window.__scene.fxStore.get("slash") !== null`,
+      `!!window.__scene.fxStore && window.__scene.fxStore.slots.get("slash")?.state === "ready"`, // KHÔNG gọi `get` (sẽ tự kích hoạt tải): chỉ đúng nếu cảnh đã TẢI SẴN lúc dựng
       "tờ vệt slash đã nạp",
       20000,
     );
@@ -276,6 +276,23 @@ async function main() {
     }
     must(slashed, "đánh phát hàng slash");
     ok("đánh: hàng `slash-*`");
+    // Vệt chém chỉ có ở các khung 2-4 của hàng (khung 0-1 trống) tức từ ~100 ms sau lúc bắt đầu đòn, mà trạng thái `slash` chỉ giữ SLASH_MS = 220 ms: ở khung chậm của runner
+    // (SwiftShader, một lõi) bộ lấy mẫu mỗi khung chỉ trúng khung 0. Nên KÉO DÀI trạng thái đánh (đặt lại `slashUntil` mỗi 50 ms trong trang) để hàng `slash` chạy hết 5 khung,
+    // rồi thả: kết quả không phụ thuộc tốc độ khung (đòn thật ở 60 fps đã kiểm bằng tay / ảnh).
+    await ev(
+      `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); window.__holdSlash = setInterval(() => { e.slashUntil = sc.time.now + 600; }, 50); return 1; })()`,
+    );
+    try {
+      await T.waitFor(
+        `new Set(window.__shownLog.filter((x) => x.fxv).map((x) => x.fxf)).size >= 2`,
+        "thấy vệt chém ở ít nhất hai khung khác nhau",
+        30000,
+      );
+    } finally {
+      await ev(
+        `(() => { clearInterval(window.__holdSlash); const sc = window.__scene; sc.players.get(sc.room.sessionId).slashUntil = 0; return 1; })()`,
+      );
+    }
     await whenEnt(
       `s.anim.includes("|idle-") && s.shown`,
       "xong đòn về đứng yên (vẫn hình ghép)",
@@ -292,6 +309,8 @@ async function main() {
       st: string | null;
       fxv: boolean;
       fxf: string;
+      fxflip: boolean | null;
+      flip: boolean | null;
     }[];
     must(shownLog.length > 5, `đã lấy mẫu nhiều khung (${shownLog.length})`);
     must(
@@ -308,6 +327,10 @@ async function main() {
     must(
       fxSamples.every((x) => x.anim.startsWith("slash-")),
       `vệt KHÔNG hiện ngoài đòn: mọi khung có vệt đều ở hàng slash (${JSON.stringify(fxSamples.filter((x) => !x.anim.startsWith("slash-")).slice(0, 3))})`,
+    );
+    must(
+      fxSamples.every((x) => x.fxflip === x.flip),
+      "vệt lật ngang ĐÚNG như thân ở mọi khung có vệt (hướng left = lật hàng right)",
     );
     must(
       new Set(fxSamples.map((x) => x.fxf)).size >= 2,
