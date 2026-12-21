@@ -12,6 +12,7 @@ import { theHacPhong } from "./the-hac-phong.mjs";
 import { theHanVan } from "./the-han-van.mjs";
 import { theLacHa } from "./the-lac-ha.mjs";
 import { theLinhHu } from "./the-linh-hu.mjs";
+import { theXichMang } from "./the-xich-mang.mjs";
 
 /** Các nền tự làm: mã trang duyệt -> hàm vẽ + chú thích + ngày. Mã đã có thẻ ở `duyet.json` (hình hiện tại ở đó) nên chỉ thêm phương án T. */
 export const NEN_TU_LAM = {
@@ -49,6 +50,12 @@ export const NEN_TU_LAM = {
     ve: theHanVan,
     chu_thich:
       "thẻ Hàn Vân Lĩnh 270x180 vẽ bằng mã: băng nguyên lam trắng, núi tuyết răng cưa, hồ đóng băng có vệt nứt, bờ tuyết, đá phủ tuyết, thông phủ tuyết, tuyết rơi",
+    ngay: "2026-12-21",
+  },
+  "NEN-07": {
+    ve: theXichMang,
+    chu_thich:
+      "thẻ trùm Xích Mãng 180x180 vẽ bằng mã: trăn đỏ khổng lồ vằn sẫm cuộn khúc trên tảng đá rêu, cổ ngẩng cao lè lưỡi, cành đào hồng hai góc trên, núi đá đỏ nhọn sau sương chiều",
     ngay: "2026-12-21",
   },
   "NEN-11": {
