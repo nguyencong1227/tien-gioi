@@ -474,21 +474,27 @@ describe("CLI: đọc `docs/art/tu-lam/canh-quan/to-<id>.json` cạnh docs", () 
 
 describe("BẢNG THẬT của Dev I trong repo (nếu có) qua đúng bộ kiểm + bộ rải", () => {
   const sheetIds = listCanhQuanIds(DEFAULT_DOCS_DIR).filter((id) => sheetFor(id) !== null);
-  it("mọi bản đồ có bảng: dựng được, sanitizeScenery nhận, rải 4 bậc sạch, loại trong bảng không còn khung tạm", () => {
-    for (const id of sheetIds) {
-      const j = JSON.parse(sceneryJsonFor(id)) as Built;
-      const cat = catalogOf(id, j);
-      const sheet = sheetFor(id) as FixtureSheet;
-      for (const kid of Object.keys(sheet.kinds)) {
-        expect(j.kinds.find((k) => k.id === kid)!.frames, kid).not.toContain(TEMP_FRAME_NAME);
-        expect(j.looks[kid], kid).toBeUndefined();
-      }
-      const map = getMap(id)!;
-      const npcs = npcSpotsOf(id);
-      for (const tier of TIERS) {
-        const set = placeScenery(map, cat, tier, npcs);
-        expect(sceneryViolations(map, set, cat, tier, npcs), `${id}/${tier}`).toEqual([]);
-      }
+  // MỖI bản đồ một ca (trước là MỘT ca vòng qua cả 12 bản đồ x 4 bậc: ~2 s khi máy rảnh nhưng quá hạn 15 s của vitest khi máy tải, H đo 2 / 12 lượt song song, #2031): mỗi bản đồ có hạn riêng và đỏ chỉ đúng bản đồ đó
+  const checkOne = (id: string) => {
+    const j = JSON.parse(sceneryJsonFor(id)) as Built;
+    const cat = catalogOf(id, j);
+    const sheet = sheetFor(id) as FixtureSheet;
+    for (const kid of Object.keys(sheet.kinds)) {
+      expect(j.kinds.find((k) => k.id === kid)!.frames, kid).not.toContain(TEMP_FRAME_NAME);
+      expect(j.looks[kid], kid).toBeUndefined();
     }
-  });
+    const map = getMap(id)!;
+    const npcs = npcSpotsOf(id);
+    for (const tier of TIERS) {
+      const set = placeScenery(map, cat, tier, npcs);
+      expect(sceneryViolations(map, set, cat, tier, npcs), `${id}/${tier}`).toEqual([]);
+    }
+  };
+  // Chưa có bảng nào trong repo thì không có ca nào (vitest đỏ suite rỗng): giữ một ca bỏ qua để suite không rỗng
+  if (sheetIds.length === 0) it.skip("chưa có bảng thật nào trong repo", () => {});
+  else
+    it.each(sheetIds)(
+      "bản đồ %s: dựng được, sanitizeScenery nhận, rải 4 bậc sạch, loại trong bảng không còn khung tạm",
+      checkOne,
+    );
 });

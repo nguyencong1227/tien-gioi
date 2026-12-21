@@ -6892,6 +6892,11 @@ const KINH_QUYEN_2_TU_LAM = {
   kinh_thanh_minh_phong_kinh: ["VP-258", "Thanh Minh Phong Kinh"],
   kinh_cuu_u_han_ma_kinh: ["VP-259", "Cửu U Hàn Ma Kinh"],
   kinh_cuu_thien_cuong_phong: ["VP-260", "Cửu Thiên Cương Phong"],
+  // đợt 7 (21/12; sách chiêu lấp ô hệ mỏng reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
+  kinh_kho_hon_an_than: ["VP-261", "Khô Hồn Chưởng"],
+  kinh_cuu_tieu_than_loi: ["VP-262", "Cửu Tiêu Ngự Lôi Quyết"],
+  kinh_phan_thien_liet_diem: ["VP-263", "Phần Thiên Chân Hỏa"],
+  kinh_huyet_son_bat_dong: ["VP-264", "Huyết Sơn Ma Thân"],
 };
 for (const [id, [ma, ten]] of Object.entries(KINH_QUYEN_2_TU_LAM))
   VAT_PHAM_TU_LAM[id] = {
@@ -6959,6 +6964,11 @@ const VAT_PHAM_CHO_TICK = new Set([
   "kinh_thanh_minh_phong_kinh",
   "kinh_cuu_u_han_ma_kinh",
   "kinh_cuu_thien_cuong_phong",
+  // Đợt 7 (21/12; sách chiêu lấp ô hệ mỏng #2039): bản tự làm chờ người dùng tick, giữ nét cũ trong game tới khi duyệt
+  "kinh_kho_hon_an_than",
+  "kinh_cuu_tieu_than_loi",
+  "kinh_phan_thien_liet_diem",
+  "kinh_huyet_son_bat_dong",
 ]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
@@ -9360,6 +9370,11 @@ const BOOKS = {
   kinh_thanh_minh_phong_kinh: [0x7ec8c8, 0xe6fffb], // Thanh Minh Phong: trời trong xanh ngọc, viền trắng mây gió
   kinh_cuu_u_han_ma_kinh: [0x4a5a7a, 0xb8d4f0], // Cửu U Hàn Ma: lam đen vực hàn, viền băng trắng buốt
   kinh_cuu_thien_cuong_phong: [0x5a8ab0, 0xd4ecff], // Cửu Thiên Cương Phong: lam thép trời cao, viền trắng gió cứng
+  // Đợt 7 (#2039, D): sách chiêu lấp ô hệ mỏng reqRealm 5-6, bìa mỗi quyển một sắc theo hệ (am tro xám / lôi tím sét / hoa lửa đỏ / thổ máu đất), dấu ấn sinh tự động từ id (#1303)
+  kinh_kho_hon_an_than: [0x5a5a6a, 0xc8c8d0], // Khô Hồn: tro xám rút sinh cơ, viền xám sáng như tàn
+  kinh_cuu_tieu_than_loi: [0x6a4a8a, 0xe0c8ff], // Cửu Tiêu Lôi: tím sấm trời cao, viền tím sáng điện
+  kinh_phan_thien_liet_diem: [0xb04020, 0xffd0a0], // Phần Thiên Hỏa: đỏ gạch lò luyện, viền cam lửa nóng
+  kinh_huyet_son_bat_dong: [0x7a2020, 0xe0a0a0], // Huyết Sơn Thổ: đỏ máu núi đứng, viền hồng máu nhạt
 };
 
 /**
