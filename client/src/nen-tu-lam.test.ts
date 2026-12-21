@@ -571,9 +571,9 @@ describe("thẻ trùm NEN-10 Linh Hư Yêu Vương: hươu gạc ngọc trong ha
   });
   it("thân hươu lông lam có viền sẫm, bờm sáng ở mép trước cổ, bốn chân xuống gờ đá", () => {
     const p = img(outA, "NEN-10");
-    const long = (r: number, g: number, b: number) =>
-      g > 90 && g < 200 && b > 100 && r < 120 && b - r > 40;
-    expect(dem(p, long, 72, 136, 84, 116)).toBeGreaterThan(900);
+    // lưng sáng của lông (nền hang có màu gần lông THƯỜNG nên đếm phần lông SÁNG phía đèn)
+    const longSang = (r: number, g: number, b: number) => r > 80 && r < 120 && g > 160 && b > 170;
+    expect(dem(p, longSang, 72, 136, 84, 116)).toBeGreaterThan(120);
     const vien = (r: number, g: number, b: number) => r + g + b < 70;
     expect(dem(p, vien, 40, 145, 45, 155)).toBeGreaterThan(500);
     expect(dem(p, vien, 74, 132, 118, 150)).toBeGreaterThan(180);
