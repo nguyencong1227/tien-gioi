@@ -214,7 +214,8 @@ async function main() {
           .observe(d, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] }); })(); 1`);
     // chờ hết hộ thể mạng / hồn lìa xác rồi ra đòn ĐỒNG BỘ (runner chậm: trang đứng hình > 3 s thì máy chủ nuốt đòn, #2360)
     await waitVulnerable(world, sids.get(A.name)!);
-    hurtPlayer(world, sids.get(A.name)!, pa, pa.hp + 100000, monster);
+    if (!hurtPlayer(world, sids.get(A.name)!, pa, pa.hp + 100000, monster))
+      throw new Error("Đòn của quái lên A không được nhận (bị hộ thể mạng / hồn lìa xác nuốt?)");
     // Trạng thái phía server NGAY lúc gục (đồng bộ, không qua CDP): về sau A bị đưa ra khỏi bí cảnh đúng hạn (2 s theo đồng hồ thật) nên khi máy chậm
     // tới các dòng kiểm muộn `ctrlOf(A.name)` có thể đã không còn trong phòng bí cảnh này.
     if (ctrlOf(A.name)?.limbo) throw new Error("A không được có limbo (ngay lúc gục)");
@@ -310,7 +311,8 @@ async function main() {
     // 6. B cũng gục: run thua all_dead; B về Lạc Hà
     const pb = playerOf(B.name);
     await waitVulnerable(world, sids.get(B.name)!);
-    hurtPlayer(world, sids.get(B.name)!, pb, pb.hp + 100000, monster);
+    if (!hurtPlayer(world, sids.get(B.name)!, pb, pb.hp + 100000, monster))
+      throw new Error("Đòn của quái lên B không được nhận (bị hộ thể mạng / hồn lìa xác nuốt?)");
     await tb.waitFor(shown("death"), "lớp phủ gục của B");
     const phase = () => String(run.phase); // (TS đã thu hẹp `run.phase` sau kiểm "running" ở bước 3)
     for (let i = 0; i < 50 && phase() !== "lost"; i++) await sleep(100);
