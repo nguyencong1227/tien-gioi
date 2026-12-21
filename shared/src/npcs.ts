@@ -830,15 +830,15 @@ export const NPCS: NpcDef[] = [
   },
   // Kỳ ngộ đợt 1 lát 3 (#2037, mục 83): ẩn giả Tầm Thủy đuổi theo ốc đảo biết đi giữa sa mạc U Hồn Điện.
   // Nhân vật mượn flavor encounter VKTT `ev.hd_mac_oc_dao_di` ("Ốc đảo biết đi": chiều nghỉ bên ao sen giữa cát, sáng ao đã dời ba dặm,
-  // chỉ còn vệt cỏ ướt kéo về phía tây), viết lại Tiên Giới, KHÔNG chữ Hán. Đứng (2048,3136) — tâm trấn Vọng Quan, ô đi được,
+  // chỉ còn vệt cỏ ướt kéo về phía tây), viết lại Tiên Giới, KHÔNG chữ Hán. Đứng (2032,3200) — trong trấn Vọng Quan, cách tâm 66 px để KHÔNG đè điểm hồi sinh (tâm 2048,3136 = `townPx`; A dời theo nit của B ở #2357), cách NPC gần nhất ~91 px, ô đi được,
   // cách NPC cùng bản đồ > 64px (spot-finder + `ky-ngo` test giữ).
   {
     id: "an_gia_tam_thuy",
     name: "Tầm Thủy",
     title: "Người tìm nước",
     mapId: U_HON_DIEN_ID,
-    x: 2048,
-    y: 3136,
+    x: 2032,
+    y: 3200,
     dialog: [
       "Chiều qua ta nghỉ bên một ao sen giữa cát. Sáng nay ao đã dời đi ba dặm. Chỗ nó từng nằm chỉ còn một vệt cỏ ướt, kéo dài về phía tây.",
       "Ốc đảo này biết đi. Đêm nó trườn trên cát, rễ sen cắm xuống nơi khô rồi rút lên, tìm mạch nước ngầm người thường không thấy.",
