@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, waitVulnerable } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 import { ACT_CONFIRM_GUARD_MS as ACT_GUARD } from "../../client/src/act-confirm";
@@ -122,6 +122,8 @@ async function main() {
       `- nhân vật mới: kiếp ${me.realm === 0 ? "1, Phàm Nhân" : "?"}, soul tệp: ${existsSync(path.join(dataDir, "souls")) ? "có thư mục souls" : "chưa có"}`,
     );
 
+    // chờ hết hộ thể mạng / hồn lìa xác rồi ra đòn ĐỒNG BỘ (runner chậm: trang đứng hình > 3 s thì máy chủ nuốt đòn, #2360)
+    await waitVulnerable(world, sid);
     const hurt = hurtPlayer(world, sid, me, me.hp + 9999, { kind: "lang" });
     must(hurt === true, "đòn của quái được nhận");
     await T.waitFor(`${shown("limbo-overlay")}`, "màn Hoàng Tuyền từ tin `limbo` thật", 20000);

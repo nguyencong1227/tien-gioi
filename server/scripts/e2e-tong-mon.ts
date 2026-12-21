@@ -39,7 +39,15 @@ import {
   sectQuestCh,
   getMap,
 } from "@tien-gioi/shared";
-import { Tab, shown, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  shown,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  waitVulnerable,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { ACT_CONFIRM_GUARD_MS } from "../../client/src/act-confirm";
 
@@ -690,7 +698,8 @@ async function main() {
       const questsDoneBeforeLimbo = [...memberB().today.quests];
       const coinBBeforeLimbo = ctrlOf(B.name).coin;
 
-      // Bị quái hạ gục vào Hoàng Tuyền
+      // Bị quái hạ gục vào Hoàng Tuyền (chờ hết hộ thể mạng / hồn lìa xác rồi ra đòn ĐỒNG BỘ: runner chậm thì máy chủ nuốt đòn, #2360)
+      await waitVulnerable(world, sidB);
       hurtPlayer(world, sidB, playerOf(B.name), 999999, { kind: "lang" });
       if (!playerOf(B.name).dead || !ctrlOf(B.name).limbo)
         throw new Error("B phải vào trạng thái Hoàng Tuyền (limbo)");

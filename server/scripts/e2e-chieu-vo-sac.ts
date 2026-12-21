@@ -17,7 +17,7 @@ import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { DEFAULT_MAP_ID, skillOf } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, waitVulnerable } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 
@@ -239,10 +239,11 @@ async function main() {
      * Ra đòn sát thương theo giây lên người dùng, CHỜ hết hộ thể mạng / hồn lìa xác trước. Trên runner CI chậm trang Chrome có thể đứng hình quá `NET_SILENCE_GHOST_MS` (3 s,
      * vd lúc chụp ảnh ở ca kéo): máy chủ cho người dùng thành hồn lìa xác, có tin lại thì cấp `NET_SHIELD_MS` (3 s) hộ thể, mà `hurtPlayerDot` bỏ qua đòn khi có hộ thể hay
      * hồn lìa xác (nightly 21/12 đỏ cả hai lượt: "đòn 300 trừ đúng 300 khí huyết (0)", ảnh lỗi có "Hộ thể 0,3s"). Chờ theo điều kiện rồi ra đòn ĐỒNG BỘ ngay sau khi chờ xong
-     * (máy chủ chạy cùng tiến trình: không có tick hay tin nào chen vào giữa).
+     * (máy chủ chạy cùng tiến trình: không có tick hay tin nào chen vào giữa). Hàm chờ dùng chung `waitVulnerable` của `e2e-kit.ts` (#2360): hết hạn 12 s mà vẫn
+     * được bảo vệ thì NÉM lỗi rõ (trước đây im lặng ra đòn rồi đỏ muộn).
      */
     const hurtWhenVulnerable = async (dmg: number) => {
-      await waitCond(() => !world.shielded.has(sid) && !world.ghosts.has(sid), 12000);
+      await waitVulnerable(world, sid);
       hurtPlayerDot(world, sid, me, dmg);
     };
     /** Đưa người về chỗ đứng, quái về trước mặt, đầy máu + linh lực; quái CHOÁNG dài (không trả đòn / di chuyển); dấu cũ (nếu còn) bị gỡ */
