@@ -458,7 +458,9 @@ describe("thẻ trùm NEN-08 Hắc Giao: giao long đen trên bãi bùn giữa �
   it("giao long là khối ĐEN lớn giữa thẻ, có vây gai trên lưng khúc vồng", () => {
     const p = img(outA, "NEN-08");
     expect(dem(p, den, 40, 170, 55, 145)).toBeGreaterThan(2800);
-    expect(dem(p, den, 80, 170, 70, 100)).toBeGreaterThan(450);
+    // gai: tam giác xám lục (tổng 150..280, không ngả đỏ) nhô trên sống lưng khúc vồng; trời sương sáng hơn, cây xa không có màu này
+    const gai = (r: number, g: number, b: number) => r + g + b >= 150 && r + g + b <= 280 && g >= r;
+    expect(dem(p, gai, 90, 170, 60, 86)).toBeGreaterThan(40);
   });
   it("đầu bên trái-trên há miệng: lòng miệng đỏ thẫm, nanh trắng, mắt vàng", () => {
     const p = img(outA, "NEN-08");
