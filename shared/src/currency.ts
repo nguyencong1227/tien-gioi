@@ -126,6 +126,12 @@ export const ITEM_VALUE: Record<string, number> = {
   chau_mi_ho: 160,
   // Vân Tương Hồ Điệp: vật chứng nhiệm vụ, giá trị 0 = KHÔNG bán được (sellPrice 0), không sinh Linh thạch — tiền lệ manh_ao_liet_duong / manh_so_tran. ITEM_VALUE vẫn KHAI khoá (currency.test.ts + data-integrity.test.ts bắt mọi vật phẩm rơi đều có khoá, giá >= 0); nhiệm vụ chính lấy đi lúc trả.
   van_tuong_ho_dien: 0,
+  // Nguyên liệu Xà tộc (#2104 lát Xà-A3): neo như nguyên liệu Hồ (cùng bậc Kim Đan); giữ Linh thạch / giờ loài Xà trong 2x bãi cùng bậc (yeu-toc-kinh-te.test.ts).
+  xa_thue: 40,
+  xa_dam: 90,
+  linh_xa_chau: 160,
+  // Xà Quân Nghịch Lân: vật chứng nhiệm vụ, giá trị 0 = KHÔNG bán được (như van_tuong_ho_dien); ITEM_VALUE vẫn KHAI khoá (currency.test.ts + data-integrity.test.ts).
+  xa_quan_nghich_lan: 0,
   // Bộ V Hóa Thần (D1 lát A2): ~x2,8 bộ IV, luôn thấp hơn phí rèn + nguyên liệu
   kiem_nanh_nguyet: 42000,
   bao_huyet_nguyet: 33600,
