@@ -207,6 +207,25 @@ describe("fx-sheet: từ chối tệp sai chỗ BẮT BUỘC, dung thứ chỗ p
     bad(j);
   });
 
+  it("tờ vượt trần cỡ (64 khung x ô 80 px = 5120 > 4096) bị từ chối, còn 48 khung x 80 px vẫn đọc được", () => {
+    const mk = (frames: number) => {
+      const cells = (n: number) => Array.from({ length: n }, () => ({ co_vet: true }));
+      return {
+        phien_ban: 1,
+        anim: "cast_moi", // chưa có trong bảng thân nên số khung tự do
+        so_khung: frames,
+        huong_ve: ["down", "right", "up"],
+        khung_than: [80, 52],
+        khung: [80, 52],
+        le: [0, 0],
+        sac: ["#ffffff", "#e6e8ee", "#b8bcc8"],
+        cast_moi: { down: cells(frames), right: cells(frames), up: cells(frames) },
+      };
+    };
+    expect(bad(mk(64))).toMatch(/vượt cỡ/);
+    expect(okSheet(mk(48)).sheet).toEqual({ w: 48 * 80, h: 3 * 52 });
+  });
+
   it("`sac` phải đúng ba màu '#rrggbb' khác nhau", () => {
     for (const sac of [
       ["#fff", "#e6e8ee", "#b8bcc8"],
