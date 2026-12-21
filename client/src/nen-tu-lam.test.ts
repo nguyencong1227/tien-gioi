@@ -413,9 +413,10 @@ describe("thẻ trùm NEN-07 Xích Mãng: trăn đỏ trên đá rêu dưới ho
     const reu = (r: number, g: number, b: number) => g > r + 8 && g > b + 8;
     expect(dem(p, reu, 0, p.w, 120, p.h)).toBeGreaterThan(300);
     expect(dem(p, reu, 0, p.w, 0, 110)).toBe(0);
-    const hong = (r: number, g: number, b: number) => r > 220 && b > 150 && g < 200 && r - g > 40;
-    expect(dem(p, hong, 0, 60, 0, 70)).toBeGreaterThan(1500);
-    expect(dem(p, hong, 120, p.w, 0, 60)).toBeGreaterThan(1200);
+    // hoa đào hồng NGẢ TÍM (lam > lục), trời chiều hồng NGẢ CAM (lam < lục): không đếm nhầm trời
+    const hong = (r: number, g: number, b: number) => r > 180 && b > g + 12;
+    expect(dem(p, hong, 0, 60, 0, 70)).toBeGreaterThan(500);
+    expect(dem(p, hong, 120, p.w, 0, 60)).toBeGreaterThan(300);
     const nui = (r: number, g: number, b: number) =>
       r > 110 && r < 170 && g < 110 && b < 110 && r - g > 30;
     expect(dem(p, nui, 70, 110, 30, 60)).toBeGreaterThan(100);
