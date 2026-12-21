@@ -6888,11 +6888,11 @@ const KINH_QUYEN_2_TU_LAM = {
   kinh_bang_co_ngoc_cot: ["VP-240", "Băng Cơ Ngọc Cốt"],
   kinh_han_phach_chu: ["VP-241", "Hàn Phách Chú"],
   kinh_cau_hon_toa: ["VP-242", "Câu Hồn Tỏa"],
-  // đợt 6 (20/12; sách chiêu Phong / Băng cao cảnh reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
+  // đợt 6 (20/12; sách chiêu Phong / Băng cao cảnh reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm (người dùng duyệt 21/12, mục 86), mã nối tiếp
   kinh_thanh_minh_phong_kinh: ["VP-258", "Thanh Minh Phong Kinh"],
   kinh_cuu_u_han_ma_kinh: ["VP-259", "Cửu U Hàn Ma Kinh"],
   kinh_cuu_thien_cuong_phong: ["VP-260", "Cửu Thiên Cương Phong"],
-  // đợt 7 (21/12; sách chiêu lấp ô hệ mỏng reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
+  // đợt 7 (21/12; sách chiêu lấp ô hệ mỏng reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm (người dùng duyệt 21/12, mục 86), mã nối tiếp
   kinh_kho_hon_an_than: ["VP-261", "Khô Hồn Chưởng"],
   kinh_cuu_tieu_than_loi: ["VP-262", "Cửu Tiêu Ngự Lôi Quyết"],
   kinh_phan_thien_liet_diem: ["VP-263", "Phần Thiên Chân Hỏa"],
@@ -6936,40 +6936,11 @@ for (const [id, [ma, , ten]] of Object.entries(DAN_PHU_3_TU_LAM))
   };
 
 /**
- * Mã CHƯA được người dùng tick ở trang duyệt (`DUYET_DO_HOA.json`; lần duyệt 14/12 chỉ gồm VP-001..236): bản tự làm CHỈ vào trang duyệt (`docs/art/tu-lam/<mã>/T.png`),
+ * Mã CHƯA được người dùng tick ở trang duyệt (`DUYET_DO_HOA.json`): bản tự làm CHỈ vào trang duyệt (`docs/art/tu-lam/<mã>/T.png`),
  * `buildAtlas` vẫn dùng hình nền `drawItemIcon` cho các id này (`docs/THIET_KE_DO_HOA_TU_LAM.md` mục 2). Người dùng tick xong thì XOÁ id khỏi đây ở MỘT PR riêng (atlas + `items/` đổi theo).
+ * Hiện RỖNG: VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
  */
-const VAT_PHAM_CHO_TICK = new Set([
-  "kinh_am_han_quyet",
-  "kinh_ngu_phong_quyet",
-  "kinh_phong_nguyet_quyet",
-  "kinh_bang_co_ngoc_cot",
-  "kinh_han_phach_chu",
-  "kinh_cau_hon_toa",
-  "hoan_hon_dan",
-  "tai_tao_dan",
-  "tu_linh_dan",
-  "nap_linh_dan",
-  "trang_dam_dan",
-  "bao_huyet_dan",
-  "loi_am_dan",
-  "phu_thuy_thanhuyen",
-  "phu_bang_huyenbang",
-  "phu_tho_nhambich",
-  "phu_phong_thanhphong",
-  "phu_am_uhon",
-  "phu_thuy_thanhlien",
-  "phu_bang_tuyetvuc",
-  "phu_am_doansinh",
-  "kinh_thanh_minh_phong_kinh",
-  "kinh_cuu_u_han_ma_kinh",
-  "kinh_cuu_thien_cuong_phong",
-  // Đợt 7 (21/12; sách chiêu lấp ô hệ mỏng #2039): bản tự làm chờ người dùng tick, giữ nét cũ trong game tới khi duyệt
-  "kinh_kho_hon_an_than",
-  "kinh_cuu_tieu_than_loi",
-  "kinh_phan_thien_liet_diem",
-  "kinh_huyet_son_bat_dong",
-]);
+const VAT_PHAM_CHO_TICK = new Set([]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
 function sachTuLam(id) {
@@ -13294,13 +13265,13 @@ function buildAtlas() {
     "phu_hoa_tammoi",
     "phu_moc_kimlan",
     "phu_tho_tocphong",
-    // Phù đợt 2 (#2027): năm hệ còn thiếu (thủy / băng / thổ / phong / âm) bậc LK -> TC; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-250..254), CHỜ tick (`VAT_PHAM_CHO_TICK`)
+    // Phù đợt 2 (#2027): năm hệ còn thiếu (thủy / băng / thổ / phong / âm) bậc LK -> TC; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-250..254), người dùng duyệt 21/12
     "phu_thuy_thanhuyen",
     "phu_bang_huyenbang",
     "phu_tho_nhambich",
     "phu_phong_thanhphong",
     "phu_am_uhon",
-    // Phù đợt 3 (#2027): ba hệ thủy / băng / âm bậc Kim Đan -> Nguyên Anh; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-255..257), CHỜ tick (`VAT_PHAM_CHO_TICK`)
+    // Phù đợt 3 (#2027): ba hệ thủy / băng / âm bậc Kim Đan -> Nguyên Anh; bản tự làm ở `DAN_PHU_3_TU_LAM` (VP-255..257), người dùng duyệt 21/12
     "phu_thuy_thanhlien",
     "phu_bang_tuyetvuc",
     "phu_am_doansinh",
