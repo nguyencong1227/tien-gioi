@@ -5129,6 +5129,31 @@ const NPC_TU_LAM = {
 };
 
 /**
+ * NPC tự làm CHỜ DUYỆT (lô 1 của 137 mã GIU, mục 89, #2378): cùng bộ dựng `drawNpcSpriteTuLam` với NPC-01..15 nhưng CHỈ xuất ra trang duyệt
+ * (`--tu-lam`, `--xem-thu-tu-lam`), KHÔNG vào atlas game: hình thật vẫn là `drawNpcSprite` cho tới khi người dùng tick T ở `DUYET_DO_HOA.json`;
+ * khi đó chuyển mục từ đây sang `NPC_TU_LAM` (kèm ca canh ở `client/src/npc-tu-lam.test.ts`).
+ */
+const NPC_TU_LAM_CHO = {
+  // Thợ rèn Tuyết Đao Đồng Lão Thiết (Lang Hoang): LÃO thợ (râu bạc dài), da rám lửa lò, mũ lông trắng chống tuyết, tấm da sói xám choàng vai
+  // (da Lang Hoang là thứ lão nhận rèn), tạp dề da sẫm; búa rèn dựng bên phải + tay trái cầm kìm kẹp thanh sắt nung đỏ (nét nhận dạng của bản đang dùng)
+  tho_ren_tuyet_dao: {
+    ma: "NPC-16",
+    robe: 0x6a4a3a,
+    trim: 0xdfe6f0,
+    hair: 0xe4e6ea,
+    skin: 0xd8a880,
+    prop: "hammerTongs",
+    head: "furcap",
+    cap: 0x5a3e30,
+    fur: 0xf4f6f8,
+    pelt: 0x5c6270,
+    apron: 0x3a2e28,
+    chu_thich:
+      "lão thợ rèn Tuyết Đao 36x42: mũ lông trắng, râu bạc dài, da sói sẫm choàng vai, áo nâu + tạp dề da; búa rèn bên phải, tay trái cầm kìm kẹp sắt nung đỏ; cùng phong cách NPC-01",
+  },
+};
+
+/**
  * NPC TỰ LÀM bản mới (2D-1 lát c, #1826): cùng khung 36x42, cùng đường chân và bóng với `drawNpcSprite` (thay được mà không sửa logic), cùng phong cách với
  * `drawCultivatorFrameTuLam` (vai ngang + vạt xoè, ba tông, viền tối, mắt có đốm sáng). MẪU đầu: `truong_tran`. CHƯA dùng trong atlas: hình thật giữ tới khi người dùng tick.
  */
@@ -5202,7 +5227,7 @@ function drawCaoThiTuLam() {
 }
 
 function drawNpcSpriteTuLam(id) {
-  const cfg = NPC_TU_LAM[id];
+  const cfg = NPC_TU_LAM[id] ?? NPC_TU_LAM_CHO[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   if (cfg.vat) return drawCaoThiTuLam();
   const s = new Surface(36, 42);
@@ -5307,7 +5332,7 @@ function drawNpcSpriteTuLam(id) {
     s.rect(29, 10, 3, 2, 0xc03030);
     s.set(29, 12, 0xc03030);
     s.set(31, 12, 0x8a2020);
-  } else if (prop === "hammer") {
+  } else if (prop === "hammer" || prop === "hammerTongs") {
     // Búa rèn dựng đứng bên phải: cán gỗ có đai sắt, đầu búa thép khối có mặt sáng và cạnh tối
     s.line(30, 15, 30, 33, WOOD, 2);
     s.line(29.4, 17, 29.4, 32, shadeHex(WOOD, 1.35), 0.8);
@@ -5391,13 +5416,27 @@ function drawNpcSpriteTuLam(id) {
       s.ellipse(25.4, 20.4, 3, 2, shadeHex(cfg.armor, 0.8));
       s.rect(24, 19, 3, 1, cfg.armor);
     }
-  } else if (prop === "hammer") {
+  } else if (prop === "hammer" || prop === "hammerTongs") {
     // tay áo xắn: cẳng tay trần rám nắng, tay phải nắm cán búa
     s.ellipse(10.2, 28.8, 1.9, 2.6, SKIN);
     s.set(9, 29, SKIN_D);
     s.ellipse(28.2, 26.2, 2.4, 1.7, SKIN);
     s.circle(30, 26.4, 1.8, SKIN);
     s.set(31, 27, SKIN_D);
+    if (prop === "hammerTongs") {
+      // tay trái chìa kìm rèn ra trước: hai càng sắt chéo xuống trái, mỏ kìm kẹp thanh sắt nung (đầu vàng rực -> cam -> đỏ sẫm phía kìm) + hai tia lửa
+      s.line(10, 30.4, 6.6, 26.6, 0x3a3d44, 1);
+      s.line(10.6, 31.6, 7.4, 27.8, 0x5a5f68, 1);
+      s.set(6, 26, 0x2a2d33);
+      s.set(7, 28, 0x2a2d33);
+      s.rect(3, 26, 2, 2, 0xffe08a);
+      s.rect(5, 26, 1, 2, 0xff8a2a);
+      s.rect(6, 27, 1, 1, 0xc8323a);
+      s.set(3, 26, 0xfff6d0);
+      s.set(4, 24, 0xffd65a);
+      s.set(2, 23, 0xff8a2a);
+      s.circle(10.2, 30.8, 1.5, SKIN);
+    }
   } else if (prop === "cauldron") {
     // tay phải buông; lò đan ba chân đặt dưới đất bên phải: thân gang có mặt sáng, vành miệng, hai quai, đai vàng, lửa hai lớp bốc lên
     s.ellipse(25.8, 28.2, 2.6, 1.4, trimD);
@@ -5442,6 +5481,19 @@ function drawNpcSpriteTuLam(id) {
     s.ellipse(9, 23.8, 1.6, 1, 0x7fd06a);
     s.ellipse(7.4, 22.4, 1.2, 1.6, 0xa8e68a);
     s.set(7, 28, 0x7fd06a);
+  }
+
+  if (cfg.pelt !== undefined) {
+    // tấm da sói choàng vai: dải lông xám phủ hai vai và ngực trên, mép dưới tua lông răng cưa, nửa phải trong bóng, vệt lông sáng trên vai trái
+    const peltD = shadeHex(cfg.pelt, 0.74);
+    const peltL = shadeHex(cfg.pelt, 1.28);
+    s.ellipse(18, 19.6, 9.4, 3.4, cfg.pelt);
+    s.ellipse(22.6, 20, 4.6, 2.8, peltD);
+    for (let x = 9; x <= 27; x += 2)
+      s.tri(x, 21.4, x + 2, 21.4, x + 1, 23.6, x < 19 ? cfg.pelt : peltD);
+    s.line(10.4, 18.6, 15, 17.6, peltL, 1);
+    s.set(12, 20, peltL);
+    s.set(14, 21, peltL);
   }
 
   // Đầu: mặt, bóng cằm, tai
@@ -13493,6 +13545,7 @@ const TU_LAM_NGAY = {
   "NPC-13": "2026-12-05",
   "NPC-14": "2026-12-05",
   "NPC-15": "2026-12-05",
+  "NPC-16": "2026-12-21",
 };
 /** Nhân vật người chơi tự làm ở trang duyệt: cùng hàm vẽ, cùng màu mẫu; `nu` bật các nét của dáng nữ. */
 const NHAN_VAT_TU_LAM = [
@@ -13669,9 +13722,9 @@ if (tuLam >= 0) {
       ],
     };
   }
-  // NPC tự làm: đứng yên MỘT khung cỡ thật (NPC không có hoạt ảnh), cùng cỡ với `hien-tai.png` của thẻ
-  for (const id of Object.keys(NPC_TU_LAM)) {
-    const v = NPC_TU_LAM[id];
+  // NPC tự làm: đứng yên MỘT khung cỡ thật (NPC không có hoạt ảnh), cùng cỡ với `hien-tai.png` của thẻ; gồm cả NPC CHỜ DUYỆT
+  for (const id of [...Object.keys(NPC_TU_LAM), ...Object.keys(NPC_TU_LAM_CHO)]) {
+    const v = NPC_TU_LAM[id] ?? NPC_TU_LAM_CHO[id];
     const f = drawNpcSpriteTuLam(id);
     fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
     fs.writeFileSync(path.join(dir, v.ma, "T.png"), f.toPNG());
@@ -13991,11 +14044,11 @@ if (xemThu >= 0) {
         );
       }
   // NPC tự làm: khung thô 1x (`cu` = đang dùng, `moi` = tự làm) + tờ trước / sau
-  for (const id of Object.keys(NPC_TU_LAM)) {
+  for (const id of [...Object.keys(NPC_TU_LAM), ...Object.keys(NPC_TU_LAM_CHO)]) {
     fs.writeFileSync(path.join(dir, `npc-cu-${id}.png`), drawNpcSprite(id).toPNG());
     fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
     fs.writeFileSync(
-      path.join(dir, `${NPC_TU_LAM[id].ma}-${id}-truoc-sau.png`),
+      path.join(dir, `${(NPC_TU_LAM[id] ?? NPC_TU_LAM_CHO[id]).ma}-${id}-truoc-sau.png`),
       npcTuLamSheet(id).toPNG(),
     );
   }

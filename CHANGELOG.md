@@ -4,6 +4,9 @@
 
 ## [Chưa phát hành] — sau v0.7.0
 
+### Công cụ & Kiểm thử
+- **E2E hằng đêm: cập nhật `SCRIPT_COST_SEC` trên ảnh runner `ubuntu26 20261214.36.1` + `Chrome 159.0.8154.58`, nâng 7 -> 8 shard và nâng sàn `SCRIPT_TIMEOUT_SEC` cho 6 kịch bản phình mạnh (C; CHỈ công cụ CI / test / tài liệu, KHÔNG đổi mã game):** áp đủ 25 dòng lệch trung vị 3 lượt từ `npm run chi-phi-shard -w server -- 50772654192 50729153384 50480140922` (tổng 133 kịch bản `7.857 -> 8.474 s`, `+617 s`; nổi bật `sheet-swipe 307 -> 478 s`, `chuyen-canh 200 -> 308 s`, `ambush 129 -> 198 s`, `combat-fx 124 -> 184 s`, `ban-phim 98 -> 142 s`, `warn-bolt-fx 98 -> 137 s`, `world-fx 90 -> 132 s`); nâng `.github/workflows/e2e.yml` từ 7 lên 8 shard (đủ 4 chỗ + `const N = 8` ở `server/scripts/e2e-all.test.ts`, tải dự đoán từ `1.213 + 240 = 1.453 s` xuống `1.060 + 240 = 1.300 s`, `worst/mean = 1,001`); bổ sung / nâng sàn `SCRIPT_TIMEOUT_SEC` (`<= 600 s`, vẫn thử lại được) cho `chuyen-canh` (`480 -> 600 s`), `ambush` (`600 s`), `combat-fx` (`600 s`), `ban-phim` (`480 s`), `world-fx` (`480 s`), `warn-bolt-fx` (`420 s`); cập nhật `docs/VAN_HANH.md` mục 10.3.
+
 ### Client
 - **28 icon vật phẩm tự làm VÀO GAME: VP-237..264 (B, #2366; ĐỒ HOẠ THUẦN, không đổi logic; `Refs #1828`; người dùng duyệt 21/12, QUYET_DINH_M3 mục 86; tiền lệ #2006 cho VP-001..236):** sáu kinh quyển đợt 5 (VP-237..242), bảy đan (VP-243..249), tám phù (VP-250..257), ba kinh quyển đợt 6 (VP-258..260) và bốn kinh quyển đợt 7 (VP-261..264) hết giữ nét cũ: `VAT_PHAM_CHO_TICK` (`gen-assets.mjs`) nay RỖNG, `buildAtlas` dùng `drawItemIconTuLam` cho cả 28 id nên khung `item-<id>` trong `atlas.png` và `items/<id>.png` đổi sang bản tự làm (24x24, atlas cùng kích thước; `check:budget` không đổi). `vat-pham-tu-lam.test.ts`: mọi mã VP-001..264 vào ca "ĐÃ thay hình thật" (khung atlas + tệp `items/` KHỚP bản tự làm), bảng chờ tick phải rỗng; đột biến đặt lại một id vào bảng ĐỎ.
 
