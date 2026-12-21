@@ -1,0 +1,60 @@
+// Gói hình ngoại hình theo lớp (L0) CỠ U 40x52 nằm TRONG GAME (#2365 PR 1b; QUYET_DINH_M3 mục 86 + 89): `client/public/assets/avatar/<cỡ>/` là bản SAO BYTE-GIỐNG của
+// `docs/art/ngoai-hinh/l0/<cỡ>/` (nguồn sinh: `client/scripts/avatar/gen-avatar.mjs`, Dev I). Cờ `?avatar=lop` MẶC ĐỊNH TẮT nên gói chỉ được tải lười khi bật; test này canh để hai bản
+// không lệch nhau và để mọi tệp mà bộ nạp (`AvatarLayerStore`) sẽ hỏi đều CÓ ở thư mục phục vụ.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { defaultLook, type Gender } from "@tien-gioi/shared";
+import { AVATAR_ART_L0, layerFilesOf } from "./gfx/avatar/look-assets";
+import { AVATAR_PACK_BASE_URL } from "./gfx/avatar/shared-store";
+
+const repo = (rel: string) => fileURLToPath(new URL(`../../${rel}`, import.meta.url));
+const NGUON = repo(`docs/art/ngoai-hinh/l0/${AVATAR_ART_L0.size}`);
+const GAME = repo(`client/public${AVATAR_PACK_BASE_URL}${AVATAR_ART_L0.size}`);
+const list = (d: string) => (fs.existsSync(d) ? fs.readdirSync(d).sort() : []);
+
+describe("gói L0 trong game (client/public/assets/avatar)", () => {
+  it("đường phục vụ khớp bộ nạp: /assets/avatar/<cỡ U>/ và cỡ là 40x52", () => {
+    expect(AVATAR_PACK_BASE_URL).toBe("/assets/avatar/");
+    expect(AVATAR_ART_L0.size).toBe("40x52");
+    expect(GAME.replaceAll("\\", "/")).toMatch(/client\/public\/assets\/avatar\/40x52$/);
+  });
+
+  it("danh sách tệp ở game = danh sách tệp ở docs/art (không thiếu, không thừa), không rỗng", () => {
+    const nguon = list(NGUON);
+    expect(nguon.length).toBeGreaterThan(0);
+    expect(list(GAME)).toEqual(nguon);
+  });
+
+  it("từng tệp ở game GIỐNG BYTE bản ở docs/art", () => {
+    for (const f of list(NGUON)) {
+      const a = fs.readFileSync(path.join(NGUON, f));
+      const b = fs.readFileSync(path.join(GAME, f));
+      expect(b.equals(a), f).toBe(true);
+    }
+  });
+
+  it.each<Gender>(["nam", "nu"])(
+    "đủ MỌI tệp bộ nạp sẽ hỏi cho giới %s: bảy lớp + bảng neo, và bảng neo là của đúng cỡ khung",
+    (gender) => {
+      const spec = {
+        gender,
+        look: defaultLook(gender),
+        defaults: { main: 0x445566, sub: 0x665544 },
+      };
+      const files = Object.values(layerFilesOf(spec, AVATAR_ART_L0));
+      expect(files).toHaveLength(7);
+      for (const f of [...files, "anchors.json"])
+        expect(fs.existsSync(path.join(GAME, f)), f).toBe(true);
+      const anchors = JSON.parse(fs.readFileSync(path.join(GAME, "anchors.json"), "utf-8")) as {
+        khung: number[];
+      };
+      expect(anchors.khung).toEqual([40, 52]);
+    },
+  );
+
+  it("cỡ 48x64 KHÔNG đi vào game (chỉ ở docs/art làm bản đối chiếu)", () => {
+    expect(fs.existsSync(repo("client/public/assets/avatar/48x64"))).toBe(false);
+  });
+});
