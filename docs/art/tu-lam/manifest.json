@@ -892,6 +892,19 @@
         }
       ]
     },
+    "NEN-10": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-10/T.png",
+          "chu_thich": "thẻ trùm Linh Hư Yêu Vương 180x180 vẽ bằng mã: hươu lông lam sẫm đứng nghiêng trên gờ đá trong hang ngọc, gạc ngọc phát sáng nhiều nhánh, bờm sáng ở cổ, tinh thể ngọc và nấm sáng hai bên",
+          "co_goc": [180, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "NEN-11": {
       "phuong_an": [
         {
@@ -899,6 +912,19 @@
           "ten": "tự làm v1",
           "anh": "NEN-11/T.png",
           "chu_thich": "Hoàng Tuyền 320x180 vẽ bằng mã: đêm tím, trăng quầng đỏ, cầu Nại Hà vòm đá qua sông Vong Xuyên, Quỷ Môn bên trái, điện Diêm La mờ bên phải, bỉ ngạn đỏ ven bờ, đèn hồn lam ngọc",
+          "co_goc": [320, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-12": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-12/T.png",
+          "chu_thich": "nền đấu trường chặn đường 320x180 vẽ bằng mã: đèo núi hoang lúc hoàng hôn, đường đất uốn vào khe núi, bãi trống giữa, cờ đỏ rách trên cột nghiêng, cột đá mốc, xe hàng lật bánh gãy, cây khô, quạ",
           "co_goc": [320, 180],
           "so_khung": 1,
           "ngay": "2026-12-21"
