@@ -66,7 +66,7 @@ export const QUESTS: QuestDef[] = [
     talk: {
       offer: [
         "Người lạ mặt, ngươi mới tới Lạc Hà Trấn sao?",
-        "Muốn bước lên con đường tu tiên thì trước hết phải biết giữ mạng. Đi gặp Hà lão, ông ấy sẽ chỉ cho ngươi.",
+        "Muốn bước lên con đường tu tiên thì trước hết phải biết giữ mạng. Đi gặp Hà lão, bà ấy sẽ chỉ cho ngươi.",
       ],
       progress: ["Tiệm thuốc của Hà lão ở phía tây trấn."],
       complete: ["Hà lão đã gặp ngươi rồi à? Tốt. Cầm lấy mấy viên đan này phòng thân."],
@@ -135,7 +135,7 @@ export const QUESTS: QuestDef[] = [
       offer: [
         "Đánh giết chỉ là một nửa con đường. Nửa còn lại là ngồi yên.",
         "Khi mỏi mệt, hãy Đả tọa: khí huyết, linh lực hồi rất nhanh, tu vi cũng tự tăng. Nhưng động thân là khí tán, phải ngồi lại từ đầu.",
-        "Khi nào tới Luyện Khí tầng ba thì quay lại gặp lão.",
+        "Khi nào tới Luyện Khí tầng ba thì quay lại gặp lão thân.",
       ],
       progress: ["Chưa tới tầng ba à? Ngồi xuống, thở chậm lại."],
       complete: [
@@ -187,13 +187,13 @@ export const QUESTS: QuestDef[] = [
     talk: {
       offer: [
         "Mấy hôm nay thợ săn trong trấn bị sói cắn liên tục, thuốc trong tiệm sắp cạn.",
-        "Mang cho lão ít lông thỏ và nanh sói. Sau này dư nguyên liệu, cứ đem tới đổi lấy đan.",
+        "Mang cho lão thân ít lông thỏ và nanh sói. Sau này dư nguyên liệu, cứ đem tới đổi lấy đan.",
       ],
       progress: [
         "Lông thỏ để làm bông băng, nanh sói tán bột cầm máu. Thiếu thứ nào cũng không được.",
       ],
       complete: [
-        "Đủ cả rồi. Mấy viên này lão luyện sẵn, ngươi cầm đi.",
+        "Đủ cả rồi. Mấy viên này lão thân luyện sẵn, ngươi cầm đi.",
         "Trưởng trấn đang lo chuyện lớn hơn, nghe nói Hắc Hổ đã xuống núi.",
       ],
     },
@@ -1903,12 +1903,12 @@ export const QUESTS: QuestDef[] = [
     minRealm: { realm: 1, tier: 0 },
     talk: {
       offer: [
-        "Ngươi mới bước vào tiên đồ, giúp lão một việc: tiệm thuốc sắp hết bông băng.",
-        "Lông thỏ mềm, ngâm thuốc là thành bông băng cứu thương. Ra ngoài hạ bốn con Linh Thố, mang ba túm lông về cho lão.",
+        "Ngươi mới bước vào tiên đồ, giúp lão thân một việc: tiệm thuốc sắp hết bông băng.",
+        "Lông thỏ mềm, ngâm thuốc là thành bông băng cứu thương. Ra ngoài hạ bốn con Linh Thố, mang ba túm lông về cho lão thân.",
       ],
       progress: ["Linh Thố hiền, đứng xa chém là được. Cẩn thận đừng làm nát lông."],
       complete: [
-        "Lông thỏ còn ấm, tốt lắm. Lão pha ngay một mẻ bông băng.",
+        "Lông thỏ còn ấm, tốt lắm. Lão thân pha ngay một mẻ bông băng.",
         "Lấy thêm quyển Bích Thủy Hồi Xuân Thuật này: niệm chú hồi chút máu, phòng thân lúc lâm trận. Mở Túi đồ rồi bấm Học.",
       ],
     },
