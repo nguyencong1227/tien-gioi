@@ -47,6 +47,116 @@ export function nhieu1(seed, buoc) {
   };
 }
 
+/** Đường cong Catmull-Rom qua các điểm, lấy mẫu dày (~0,5 điểm ảnh một bước). Trả [[x, y], ...]. */
+export function duong(pts) {
+  const out = [];
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const n = Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 2);
+    for (let k = 0; k < n; k++) {
+      const t = k / n;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const f = (a, b, c, d) =>
+        0.5 *
+        (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+/**
+ * Thân ống (trăn, giao long...): ống tròn chạy theo đường cong `pts` từ ĐUÔI tới CỔ, bán kính `ban(t)` (t 0..1). Đoạn vẽ sau nằm trên đoạn
+ * trước (chỗ khúc cuộn chồng nhau có viền `vien` tách khúc), tô theo bộ đệm: mỗi điểm ảnh nhớ mẫu nào phủ nó và lệch ngang bao nhiêu, rồi
+ * hỏi `to({ x, y, l, huongLen, sang, cung })` lấy màu (`l` lệch ngang -1..1, `huongLen` > 0 là nửa trên ống trên màn, `sang` độ sáng
+ * khi đèn ở trên-trái, `cung` chiều dài cung tới mẫu). `bong`: màu bóng đổ lệch (2, 3) của phần thân trước `bongDen` chiều dài.
+ * Trả các mẫu [[x, y], ...] của đường cong.
+ */
+export function ong(n, pts, ban, { to, vien, bong = null, bongDen = 0.75 }) {
+  const m = duong(pts);
+  const N = m.length;
+  const idx = new Int32Array(n.w * n.h).fill(-1);
+  const lat = new Float32Array(n.w * n.h);
+  const loai = new Uint8Array(n.w * n.h); // 0 trống, 1 thân, 2 viền
+  // bóng đổ của phần thân nằm (trước `bongDen` chiều dài) lên nền: lệch xuống-phải, tô một lần mỗi điểm
+  const bongDem = new Uint8Array(n.w * n.h);
+  for (let i = 0; bong !== null && i < N * bongDen; i++) {
+    const [x, y] = m[i];
+    const r = ban(i / (N - 1));
+    for (let yy = Math.floor(y + 3 - r); yy <= y + 3 + r; yy++)
+      for (let xx = Math.floor(x + 2 - r); xx <= x + 2 + r; xx++)
+        if (
+          xx >= 0 &&
+          yy >= 0 &&
+          xx < n.w &&
+          yy < n.h &&
+          Math.hypot(xx + 0.5 - x - 2, yy + 0.5 - y - 3) <= r
+        )
+          bongDem[yy * n.w + xx] = 1;
+  }
+  for (let k = 0; k < bongDem.length; k++)
+    if (bongDem[k]) n.phu(k % n.w, Math.floor(k / n.w), bong, 0.55);
+  const xa = 10; // hai mẫu cách nhau quá `xa` bước là hai khúc khác nhau (chỗ cuộn chồng)
+  for (let i = 0; i < N; i++) {
+    const [x, y] = m[i];
+    const a = m[Math.max(0, i - 1)];
+    const b = m[Math.min(N - 1, i + 1)];
+    const tx = b[0] - a[0];
+    const ty = b[1] - a[1];
+    const tl = Math.hypot(tx, ty) || 1;
+    const nx = -ty / tl;
+    const ny = tx / tl;
+    const r = ban(i / (N - 1));
+    for (let yy = Math.floor(y - r - 2); yy <= y + r + 2; yy++)
+      for (let xx = Math.floor(x - r - 2); xx <= x + r + 2; xx++) {
+        if (xx < 0 || yy < 0 || xx >= n.w || yy >= n.h) continue;
+        const dx = xx + 0.5 - x;
+        const dy = yy + 0.5 - y;
+        const d = Math.hypot(dx, dy);
+        const k = yy * n.w + xx;
+        if (d <= r) {
+          idx[k] = i;
+          loai[k] = 1;
+          lat[k] = (dx * nx + dy * ny) / r;
+        } else if (d <= r + 1.1 && (loai[k] !== 1 || i - idx[k] > xa)) {
+          idx[k] = i;
+          loai[k] = 2;
+        }
+      }
+  }
+  // chiều dài cung tới từng mẫu (vằn đều theo thân)
+  const cung = new Float32Array(N);
+  for (let i = 1; i < N; i++)
+    cung[i] = cung[i - 1] + Math.hypot(m[i][0] - m[i - 1][0], m[i][1] - m[i - 1][1]);
+  for (let y = 0; y < n.h; y++)
+    for (let x = 0; x < n.w; x++) {
+      const k = y * n.w + x;
+      if (loai[k] === 0) continue;
+      if (loai[k] === 2) {
+        n.set(x, y, vien);
+        continue;
+      }
+      const i = idx[k];
+      const a = m[Math.max(0, i - 1)];
+      const b = m[Math.min(N - 1, i + 1)];
+      const tl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      // pháp tuyến hướng về phía có lat > 0; "lên" = thành phần y âm
+      const nyv = (b[0] - a[0]) / tl;
+      const l = lat[k];
+      const huongLen = -nyv * l; // > 0: điểm nằm ở nửa trên của ống trên màn
+      const nxv = -(b[1] - a[1]) / tl;
+      const sang =
+        0.6 * Math.sqrt(Math.max(0, 1 - l * l)) + 0.5 * (-nxv * l * 0.6 + huongLen * 0.8);
+      n.set(x, y, to({ x, y, l, huongLen, sang, cung: cung[i] }));
+    }
+  return m;
+}
+
 export class Nen {
   constructor(w, h) {
     this.w = w;
