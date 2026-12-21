@@ -98,6 +98,78 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0xc9a66b,
   },
+  // Kỳ ngộ đợt 1 (#2037, mục 83, lát 1): ẩn giả Đỗ Tang ngồi khắc vạch trên vách đá góc tây-bắc Lạc Hà (chỗ vắng, hướng Vân Mộng Sơn).
+  // Nhân vật mượn flavor encounter VKTT `ev.hd_dao_ke_bi_day` ("Kẻ bị đày": lão bị đày khắc vạch đếm năm), viết lại Tiên Giới, KHÔNG chữ Hán.
+  // Đứng (1504,1336) — trong trấn r 224px, ô đi được, cách 8 NPC sẵn > 64px (`data-integrity.test.ts` giữ).
+  {
+    id: "an_gia_van_mong",
+    name: "Đỗ Tang",
+    title: "Ẩn giả Vân Mộng",
+    x: 1504,
+    y: 1336,
+    dialog: [
+      "Góc tây bắc trấn, trên vách đá Vân Mộng, ta ngồi khắc vạch từ khi tóc đen thành bạc.",
+      "Mỗi ngày một vạch. Không rõ bao nhiêu năm rồi, chỉ biết vách sắp đầy.",
+      "Ngươi muốn hỏi vì sao? Người ta trả nợ có trăm cách, của ta chỉ có một: khắc.",
+      "Nợ của ta là con gái, bị cướp mất từ năm ấy. Vách khắc đầy rồi, mà vẫn chưa rõ nó còn sống hay đã chết.",
+    ],
+    color: 0x8a8a7a,
+  },
+  // Kỳ ngộ đợt 1 (#2037, mục 83, lát 1): ẩn giả Dạ Giang ngồi bến hồ phía nam trấn Lạc Hà, đêm đêm nghe tiếng đàn cổ không người gảy giữa hồ.
+  // Nhân vật mượn flavor encounter VKTT `ev.hd_ho_dan_dem_tren_nuoc` ("Đàn đêm trên hồ": đàn cổ không người gảy, mỗi nốt rơi xuống nước vẽ
+  // một vòng sóng tròn), viết lại Tiên Giới, KHÔNG chữ Hán. Đứng (1656,1720) — trong trấn, ô đi được, cách NPC gần nhất ~141px (`data-integrity.test.ts` giữ).
+  {
+    id: "an_gia_ho_dan",
+    name: "Dạ Giang",
+    title: "Người nghe đàn hồ",
+    x: 1656,
+    y: 1720,
+    dialog: [
+      "Buổi chiều trên bến hồ lặng lắm. Ngươi có nghe thấy gì không — tiếng đàn từ dưới nước vọng lên?",
+      "Đàn cổ không người gảy, đêm đêm nổi giữa hồ khi gió yên. Mỗi nốt rơi xuống nước, mặt hồ lại vẽ một vòng tròn đều như giọt sương rơi.",
+      "Người trong trấn bảo đó là tiếng người đã khuất, gảy đàn gọi một ai đó về. Ta chỉ ngồi mà nghe, hy vọng khúc đàn còn nhớ ta.",
+      "Ngươi muốn lại gần mà ngồi một lát? Cẩn thận — đàn đêm thế này, không phải dành cho kẻ lòng không có gì để nhớ.",
+    ],
+    color: 0x5a7a8a,
+  },
+  // Kỳ ngộ đợt 1 lát 2 (#2037, mục 83): lão canh biên Sương Canh ngồi giữ đài canh trên gò băng ở rìa Tuyết Đao Quan (Lang Hoang),
+  // lửa hiệu leo lét, hỏi khách tên gì đi bao lâu rồi mới cho ngồi lửa. Nhân vật mượn flavor encounter VKTT `ev.hd_bang_linh_gac_dai_canh`
+  // ("Đài canh biên ải": lão ôm chân sưng tím bên đống củi, tay đặt lên đao), viết lại Tiên Giới, KHÔNG chữ Hán.
+  // Đứng (1984,3264) — trong trấn Tuyết Đao Quan (tâm 2048,3136), ô đi được, cách NPC cùng bản đồ > 64px (`ky-ngo` test + `data-integrity` giữ).
+  {
+    id: "an_gia_suong_canh",
+    name: "Sương Canh",
+    title: "Lão canh biên",
+    mapId: LANG_HOANG_ID,
+    x: 1984,
+    y: 3264,
+    dialog: [
+      "Đài canh trên gò băng chỉ còn lửa hiệu leo lét. Ta ôm chân sưng tím bên đống củi cuối, tay đặt lên đao: 'Khách tên gì, đi bao lâu? Nói rõ rồi mới được ngồi lửa.'",
+      "Ta giữ đài này từ khi tóc còn đen. Bao người qua, ta nhớ hết mặt mà quên hết tên — vì ai cũng nói sẽ trở lại, rồi chẳng ai trở lại.",
+      "Chân ta thế kia thì không ra rừng lấy củi nổi. Nhưng miệng vẫn còn kể được: chuyện những kẻ đã ngồi ở đống lửa này trước ngươi, và lời họ dặn trước khi đi.",
+      "Ngươi muốn ngồi xuống bên lửa một lát? Lửa còn đủ cho hai người — nhưng câu chuyện của ta thì chỉ kể nổi một lần, rồi cũng tan vào gió bắc.",
+    ],
+    color: 0x7a8a9a,
+  },
+  // Kỳ ngộ đợt 1 lát 2 (#2037, mục 83): lão mang tro Tro Viễn ngồi dựa gốc cây khô ven bến Vong Xuyên (Triều Khư), ôm bình sứ bịt sáp đỏ
+  // đựng tro người vợ quá cố — bà muốn tro được gió đưa xuống chỗ nước động, mà lão chẳng còn sức tới nơi. Nhân vật mượn flavor encounter
+  // VKTT `ev.hd_chung_binh_tro` ("Bình tro": lão ôm bình sứ bịt sáp đỏ, muốn thả tro vợ cạnh biển), viết lại Tiên Giới, KHÔNG chữ Hán.
+  // Đứng (1952,3232) — trong trấn Bến Vong Xuyên (tâm 2048,3136), ô đi được, cách NPC cùng bản đồ > 64px (`ky-ngo` test + `data-integrity` giữ).
+  {
+    id: "an_gia_binh_tro",
+    name: "Tro Viễn",
+    title: "Người mang tro",
+    mapId: TRIEU_KHU_ID,
+    x: 1952,
+    y: 3232,
+    dialog: [
+      "Ven bến Vong Xuyên, ta ngồi dựa gốc cây khô, ôm chặt một bình sứ bịt sáp đỏ. Tro của bà nhà ta — bà muốn nằm cạnh nước, có sóng thì thả, nhưng ta đi không tới nơi nữa.",
+      "Bà sinh ra ở vùng cát, cả đời chưa từng thấy nước lớn. Lời cầu cuối chỉ có thế: được gió đưa tro ta đi xa, xuống nước động. Ta vuốt nắp bình như vuốt tay người thương.",
+      "Người ta bảo bến này đưa người sang bên kia. Ta chẳng còn sức sang đâu. Nhưng mỗi đêm ta mang bình ra đây, ngồi nói với nước, như thể nước sẽ thay ta chuyển lời.",
+      "Ngươi ngồi xuống đây một lát chăng? Chỉ cần có người ngồi cùng, lão già này cũng thấy bình tro nhẹ hơn đôi chút.",
+    ],
+    color: 0x9a8a7a,
+  },
   // Hai NPC ngoại trang (Tống Cẩm Nhi người bán phục sức / Cầm Tú Thợ tóc) CHƯA vào NPCS:
   // ràng buộc mục 82 (#2003) — chưa có hình lớp nên KHÔNG thêm NPC vào main; lời thoại + dữ liệu ở docs/NGOAI_TRANG_DE_XUAT.md.
   {
@@ -736,6 +808,44 @@ export const NPCS: NpcDef[] = [
       "Mảnh bia cuối ở trong lăng Hoàng. Muốn đọc trọn thì phải vào lăng, hạ kẻ thủ lăng, rồi đem mảnh ấy cho người cần nó nhất.",
     ],
     color: 0x8a8a7a,
+  },
+  // Kỳ ngộ đợt 1 lát 3 (#2037, mục 83): ẩn giả Thành Xa ngắm tòa thành ảo ảnh dựng giữa trưa trên sa mạc U Hồn Điện.
+  // Nhân vật mượn flavor encounter VKTT `ev.hd_mac_thanh_ao_anh` ("Ảo thành giữa trưa": giữa trưa chân trời dựng một tòa thành,
+  // chợ họp đông không ai có bóng, đội kỵ binh qua cổng cúi chào rồi thành tan như khói), viết lại Tiên Giới, KHÔNG chữ Hán.
+  // Đứng (1968,3264) — trong trấn Vọng Quan (tâm 2048,3136, r 160), ô đi được, cách NPC cùng bản đồ > 64px (spot-finder + `ky-ngo` test giữ).
+  {
+    id: "an_gia_thanh_xa",
+    name: "Thành Xa",
+    title: "Lão ngắm thành",
+    mapId: U_HON_DIEN_ID,
+    x: 1968,
+    y: 3264,
+    dialog: [
+      "Giữa trưa, chân trời sa mạc dựng lên một tòa thành. Cửa mở, chợ họp đông, mà không một bóng người thật — chỉ có tiếng ồn của kẻ không tồn tại.",
+      "Đội kỵ binh cưỡi qua cổng, quay đầu cúi chào ta như chào một vị quan cũ. Cờ đầu thêu hai chữ Trung Châu, rồi gió thổi, thành tan như khói.",
+      "Kẻ trong thành ấy chẳng bao giờ nghỉ. Kỵ binh đi tuần quanh thành mãi, không ai sai, không ai bảo dừng — như thể canh một cánh cửa không ai mở.",
+      "Ngươi ngồi xuống đây mà nhìn. Có những tòa thành chỉ hiện ra đúng lúc mặt trời đứng bóng, và tan trước khi ai kịp chạm tới cổng.",
+    ],
+    color: 0x9a7a9a,
+  },
+  // Kỳ ngộ đợt 1 lát 3 (#2037, mục 83): ẩn giả Tầm Thủy đuổi theo ốc đảo biết đi giữa sa mạc U Hồn Điện.
+  // Nhân vật mượn flavor encounter VKTT `ev.hd_mac_oc_dao_di` ("Ốc đảo biết đi": chiều nghỉ bên ao sen giữa cát, sáng ao đã dời ba dặm,
+  // chỉ còn vệt cỏ ướt kéo về phía tây), viết lại Tiên Giới, KHÔNG chữ Hán. Đứng (2032,3200) — trong trấn Vọng Quan, cách tâm 66 px để KHÔNG đè điểm hồi sinh (tâm 2048,3136 = `townPx`; A dời theo nit của B ở #2357), cách NPC gần nhất ~91 px, ô đi được,
+  // cách NPC cùng bản đồ > 64px (spot-finder + `ky-ngo` test giữ).
+  {
+    id: "an_gia_tam_thuy",
+    name: "Tầm Thủy",
+    title: "Người tìm nước",
+    mapId: U_HON_DIEN_ID,
+    x: 2032,
+    y: 3200,
+    dialog: [
+      "Chiều qua ta nghỉ bên một ao sen giữa cát. Sáng nay ao đã dời đi ba dặm. Chỗ nó từng nằm chỉ còn một vệt cỏ ướt, kéo dài về phía tây.",
+      "Ốc đảo này biết đi. Đêm nó trườn trên cát, rễ sen cắm xuống nơi khô rồi rút lên, tìm mạch nước ngầm người thường không thấy.",
+      "Ta đã đuổi theo nó bốn trăm đêm. Mỗi đêm nó dừng một chỗ, ta đến kịp thì nó lại dời. Có lẽ nước cũng biết chạy trốn cái nóng.",
+      "Ngươi có muốn cùng ta đi tìm nước không? Giữa sa mạc này, kẻ biết theo dấu một ao sen còn may hơn kẻ giữ đầy túi Linh thạch.",
+    ],
+    color: 0x5a8a8a,
   },
   {
     // Cổng vào bí cảnh (docs/THIET_KE_BI_CANH.md): chỉ đội trưởng mở được, nút do server dựng theo điều kiện của đội

@@ -559,6 +559,186 @@
         }
       ]
     },
+    "FX-01": {
+      "doi_tuong": "Vệt chém (đòn đánh thường)",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "FX-01/hien-tai.png",
+        "chu_thich": "đang dùng: chibi 32x40, ba khung chém phải, vệt vẽ liền trong thân (không nhuộm theo hệ)",
+        "co_goc": [32, 40],
+        "so_khung": 3
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "vệt bám mũi kiếm, nhân vật lớp 48x64",
+          "anh": "FX-01/T.png",
+          "chu_thich": "năm khung chém phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): vệt trăng khuyết ba sắc bám mũi kiếm ở khung 2-4, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); xuống / lên là cung ước lệ",
+          "co_goc": [72, 88],
+          "so_khung": 5,
+          "ngay": "2026-12-19"
+        },
+        {
+          "chu": "U",
+          "ten": "vệt bám mũi kiếm, nhân vật lớp 40x52",
+          "anh": "FX-01/U.png",
+          "chu_thich": "năm khung chém phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): vệt trăng khuyết ba sắc bám mũi kiếm ở khung 2-4, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); xuống / lên là cung ước lệ",
+          "co_goc": [60, 72],
+          "so_khung": 5,
+          "ngay": "2026-12-19"
+        }
+      ]
+    },
+    "FX-02": {
+      "doi_tuong": "Vệt đâm (chiêu dạng nón / tia / bắn thẳng)",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "FX-02/hien-tai.png",
+        "chu_thich": "đang dùng: chibi 32x40 không có tư thế đâm riêng, mọi chiêu phát ba khung chém",
+        "co_goc": [32, 40],
+        "so_khung": 3
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "vệt đâm bám mũi kiếm, nhân vật lớp 48x64",
+          "anh": "FX-02/T.png",
+          "chu_thich": "bốn khung đâm phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): mũi khí ba sắc trên trục kiếm ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
+          "co_goc": [72, 88],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        },
+        {
+          "chu": "U",
+          "ten": "vệt đâm bám mũi kiếm, nhân vật lớp 40x52",
+          "anh": "FX-02/U.png",
+          "chu_thich": "bốn khung đâm phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): mũi khí ba sắc trên trục kiếm ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
+          "co_goc": [60, 72],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        }
+      ]
+    },
+    "FX-03": {
+      "doi_tuong": "Vệt bổ xuống (chiêu đánh xuống đất / vùng / bẫy)",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "FX-03/hien-tai.png",
+        "chu_thich": "đang dùng: chibi 32x40 không có tư thế bổ riêng, mọi chiêu phát ba khung chém",
+        "co_goc": [32, 40],
+        "so_khung": 3
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "vệt bổ xuống bám mũi kiếm, nhân vật lớp 48x64",
+          "anh": "FX-03/T.png",
+          "chu_thich": "bốn khung bổ phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): vòng sóng chấn ba sắc quanh mũi kiếm ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
+          "co_goc": [72, 88],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        },
+        {
+          "chu": "U",
+          "ten": "vệt bổ xuống bám mũi kiếm, nhân vật lớp 40x52",
+          "anh": "FX-03/U.png",
+          "chu_thich": "bốn khung bổ phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): vòng sóng chấn ba sắc quanh mũi kiếm ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
+          "co_goc": [60, 72],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        }
+      ]
+    },
+    "FX-04": {
+      "doi_tuong": "Vệt quét ngang (chiêu dạng quạt / dây chuyền)",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "FX-04/hien-tai.png",
+        "chu_thich": "đang dùng: chibi 32x40 không có tư thế quét riêng, mọi chiêu phát ba khung chém",
+        "co_goc": [32, 40],
+        "so_khung": 3
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "vệt quét ngang, nhân vật lớp 48x64",
+          "anh": "FX-04/T.png",
+          "chu_thich": "bốn khung quét phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): cung quét ngang dẹt ba sắc phía trước người ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
+          "co_goc": [72, 88],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        },
+        {
+          "chu": "U",
+          "ten": "vệt quét ngang, nhân vật lớp 40x52",
+          "anh": "FX-04/U.png",
+          "chu_thich": "bốn khung quét phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): cung quét ngang dẹt ba sắc phía trước người ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
+          "co_goc": [60, 72],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        }
+      ]
+    },
+    "FX-05": {
+      "doi_tuong": "Quầng giơ tay phóng (chiêu bắn đạn / nova)",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "FX-05/hien-tai.png",
+        "chu_thich": "đang dùng: chibi 32x40 không có tư thế giơ tay riêng, mọi chiêu phát ba khung chém",
+        "co_goc": [32, 40],
+        "so_khung": 3
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "quầng giơ tay phóng, nhân vật lớp 48x64",
+          "anh": "FX-05/T.png",
+          "chu_thich": "bốn khung giơ tay phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): quầng khí ở tay trái, loé bốn tia khi đẩy ra (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm",
+          "co_goc": [72, 88],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        },
+        {
+          "chu": "U",
+          "ten": "quầng giơ tay phóng, nhân vật lớp 40x52",
+          "anh": "FX-05/U.png",
+          "chu_thich": "bốn khung giơ tay phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): quầng khí ở tay trái, loé bốn tia khi đẩy ra (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm",
+          "co_goc": [60, 72],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        }
+      ]
+    },
+    "FX-06": {
+      "doi_tuong": "Quầng kết ấn (chiêu tự thân / hào quang / trận kỳ)",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "FX-06/hien-tai.png",
+        "chu_thich": "đang dùng: chibi 32x40 không có tư thế kết ấn riêng, mọi chiêu phát ba khung chém",
+        "co_goc": [32, 40],
+        "so_khung": 3
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "quầng kết ấn, nhân vật lớp 48x64",
+          "anh": "FX-06/T.png",
+          "chu_thich": "bốn khung kết ấn phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): quầng khí giữa hai tay chụm, thêm vòng khí dẹt (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm",
+          "co_goc": [72, 88],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        },
+        {
+          "chu": "U",
+          "ten": "quầng kết ấn, nhân vật lớp 40x52",
+          "anh": "FX-06/U.png",
+          "chu_thich": "bốn khung kết ấn phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): quầng khí giữa hai tay chụm, thêm vòng khí dẹt (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm",
+          "co_goc": [60, 72],
+          "so_khung": 4,
+          "ngay": "2026-12-19"
+        }
+      ]
+    },
     "HAT-01": {
       "doi_tuong": "Hạt hiệu ứng chiêu (đốm, tia sao, vòng, tàn lửa)",
       "hien_tai": {
@@ -4989,183 +5169,136 @@
         }
       ]
     },
-    "FX-01": {
-      "doi_tuong": "Vệt chém (đòn đánh thường)",
-      "nhom": "HU",
+    "VP-258": {
+      "doi_tuong": "Thanh Minh Phong Kinh",
+      "nhom": "VP",
       "hien_tai": {
-        "anh": "FX-01/hien-tai.png",
-        "chu_thich": "đang dùng: chibi 32x40, ba khung chém phải, vệt vẽ liền trong thân (không nhuộm theo hệ)",
-        "co_goc": [32, 40],
-        "so_khung": 3
+        "anh": "VP-258/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vệt bám mũi kiếm, nhân vật lớp 48x64",
-          "anh": "FX-01/T.png",
-          "chu_thich": "năm khung chém phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): vệt trăng khuyết ba sắc bám mũi kiếm ở khung 2-4, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); xuống / lên là cung ước lệ",
-          "co_goc": [72, 88],
-          "so_khung": 5,
-          "ngay": "2026-12-19"
-        },
-        {
-          "chu": "U",
-          "ten": "vệt bám mũi kiếm, nhân vật lớp 40x52",
-          "anh": "FX-01/U.png",
-          "chu_thich": "năm khung chém phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): vệt trăng khuyết ba sắc bám mũi kiếm ở khung 2-4, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); xuống / lên là cung ước lệ",
-          "co_goc": [60, 72],
-          "so_khung": 5,
-          "ngay": "2026-12-19"
+          "ten": "tự làm v1",
+          "anh": "VP-258/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
         }
       ]
     },
-    "FX-02": {
-      "doi_tuong": "Vệt đâm (chiêu dạng nón / tia / bắn thẳng)",
-      "nhom": "HU",
+    "VP-259": {
+      "doi_tuong": "Cửu U Hàn Ma Kinh",
+      "nhom": "VP",
       "hien_tai": {
-        "anh": "FX-02/hien-tai.png",
-        "chu_thich": "đang dùng: chibi 32x40 không có tư thế đâm riêng, mọi chiêu phát ba khung chém",
-        "co_goc": [32, 40],
-        "so_khung": 3
+        "anh": "VP-259/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vệt đâm bám mũi kiếm, nhân vật lớp 48x64",
-          "anh": "FX-02/T.png",
-          "chu_thich": "bốn khung đâm phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): mũi khí ba sắc trên trục kiếm ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
-          "co_goc": [72, 88],
-          "so_khung": 4,
-          "ngay": "2026-12-19"
-        },
-        {
-          "chu": "U",
-          "ten": "vệt đâm bám mũi kiếm, nhân vật lớp 40x52",
-          "anh": "FX-02/U.png",
-          "chu_thich": "bốn khung đâm phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): mũi khí ba sắc trên trục kiếm ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
-          "co_goc": [60, 72],
-          "so_khung": 4,
-          "ngay": "2026-12-19"
+          "ten": "tự làm v1",
+          "anh": "VP-259/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
         }
       ]
     },
-    "FX-03": {
-      "doi_tuong": "Vệt bổ xuống (chiêu đánh xuống đất / vùng / bẫy)",
-      "nhom": "HU",
+    "VP-260": {
+      "doi_tuong": "Cửu Thiên Cương Phong",
+      "nhom": "VP",
       "hien_tai": {
-        "anh": "FX-03/hien-tai.png",
-        "chu_thich": "đang dùng: chibi 32x40 không có tư thế bổ riêng, mọi chiêu phát ba khung chém",
-        "co_goc": [32, 40],
-        "so_khung": 3
+        "anh": "VP-260/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vệt bổ xuống bám mũi kiếm, nhân vật lớp 48x64",
-          "anh": "FX-03/T.png",
-          "chu_thich": "bốn khung bổ phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): vòng sóng chấn ba sắc quanh mũi kiếm ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
-          "co_goc": [72, 88],
-          "so_khung": 4,
-          "ngay": "2026-12-19"
-        },
-        {
-          "chu": "U",
-          "ten": "vệt bổ xuống bám mũi kiếm, nhân vật lớp 40x52",
-          "anh": "FX-03/U.png",
-          "chu_thich": "bốn khung bổ phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): vòng sóng chấn ba sắc quanh mũi kiếm ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
-          "co_goc": [60, 72],
-          "so_khung": 4,
-          "ngay": "2026-12-19"
+          "ten": "tự làm v1",
+          "anh": "VP-260/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
         }
       ]
     },
-    "FX-04": {
-      "doi_tuong": "Vệt quét ngang (chiêu dạng quạt / dây chuyền)",
-      "nhom": "HU",
+    "VP-261": {
+      "doi_tuong": "Khô Hồn Chưởng",
+      "nhom": "VP",
       "hien_tai": {
-        "anh": "FX-04/hien-tai.png",
-        "chu_thich": "đang dùng: chibi 32x40 không có tư thế quét riêng, mọi chiêu phát ba khung chém",
-        "co_goc": [32, 40],
-        "so_khung": 3
+        "anh": "VP-261/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vệt quét ngang, nhân vật lớp 48x64",
-          "anh": "FX-04/T.png",
-          "chu_thich": "bốn khung quét phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): cung quét ngang dẹt ba sắc phía trước người ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
-          "co_goc": [72, 88],
-          "so_khung": 4,
-          "ngay": "2026-12-19"
-        },
-        {
-          "chu": "U",
-          "ten": "vệt quét ngang, nhân vật lớp 40x52",
-          "anh": "FX-04/U.png",
-          "chu_thich": "bốn khung quét phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): cung quét ngang dẹt ba sắc phía trước người ở khung 1-2, lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); tư thế thân là bản tạm",
-          "co_goc": [60, 72],
-          "so_khung": 4,
-          "ngay": "2026-12-19"
+          "ten": "tự làm v1",
+          "anh": "VP-261/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
         }
       ]
     },
-    "FX-05": {
-      "doi_tuong": "Quầng giơ tay phóng (chiêu bắn đạn / nova)",
-      "nhom": "HU",
+    "VP-262": {
+      "doi_tuong": "Cửu Tiêu Ngự Lôi Quyết",
+      "nhom": "VP",
       "hien_tai": {
-        "anh": "FX-05/hien-tai.png",
-        "chu_thich": "đang dùng: chibi 32x40 không có tư thế giơ tay riêng, mọi chiêu phát ba khung chém",
-        "co_goc": [32, 40],
-        "so_khung": 3
+        "anh": "VP-262/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "quầng giơ tay phóng, nhân vật lớp 48x64",
-          "anh": "FX-05/T.png",
-          "chu_thich": "bốn khung giơ tay phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): quầng khí ở tay trái, loé bốn tia khi đẩy ra (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm",
-          "co_goc": [72, 88],
-          "so_khung": 4,
-          "ngay": "2026-12-19"
-        },
-        {
-          "chu": "U",
-          "ten": "quầng giơ tay phóng, nhân vật lớp 40x52",
-          "anh": "FX-05/U.png",
-          "chu_thich": "bốn khung giơ tay phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): quầng khí ở tay trái, loé bốn tia khi đẩy ra (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm",
-          "co_goc": [60, 72],
-          "so_khung": 4,
-          "ngay": "2026-12-19"
+          "ten": "tự làm v1",
+          "anh": "VP-262/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
         }
       ]
     },
-    "FX-06": {
-      "doi_tuong": "Quầng kết ấn (chiêu tự thân / hào quang / trận kỳ)",
-      "nhom": "HU",
+    "VP-263": {
+      "doi_tuong": "Phần Thiên Chân Hỏa",
+      "nhom": "VP",
       "hien_tai": {
-        "anh": "FX-06/hien-tai.png",
-        "chu_thich": "đang dùng: chibi 32x40 không có tư thế kết ấn riêng, mọi chiêu phát ba khung chém",
-        "co_goc": [32, 40],
-        "so_khung": 3
+        "anh": "VP-263/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "quầng kết ấn, nhân vật lớp 48x64",
-          "anh": "FX-06/T.png",
-          "chu_thich": "bốn khung kết ấn phải, nhân vật lớp 48x64 (cỡ chọn ở NV-05): quầng khí giữa hai tay chụm, thêm vòng khí dẹt (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm",
-          "co_goc": [72, 88],
-          "so_khung": 4,
-          "ngay": "2026-12-19"
-        },
+          "ten": "tự làm v1",
+          "anh": "VP-263/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-264": {
+      "doi_tuong": "Huyết Sơn Ma Thân",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-264/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
         {
-          "chu": "U",
-          "ten": "quầng kết ấn, nhân vật lớp 40x52",
-          "anh": "FX-06/U.png",
-          "chu_thich": "bốn khung kết ấn phải, nhân vật lớp 40x52 (cỡ chọn ở NV-05): quầng khí giữa hai tay chụm, thêm vòng khí dẹt (khung 1-2), lớp riêng để game nhuộm theo hệ chiêu (ảnh: lam nhạt); thân là bản tạm",
-          "co_goc": [60, 72],
-          "so_khung": 4,
-          "ngay": "2026-12-19"
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-264/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
         }
       ]
     }

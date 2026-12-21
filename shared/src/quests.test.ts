@@ -222,6 +222,12 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "kt_kiem_lanh_giua_dam",
         "kt_linh_tuan_khong_nghi",
         "kt_quan_dem_thieu",
+        "ky_ngu_ho_dan", // Kỳ ngộ #2037 lát 1: ẩn giả Dạ Giang (bến hồ Lạc Hà)
+        "ky_ngu_vach_da", // Kỳ ngộ #2037 lát 1: ẩn giả Đỗ Tang (vách đá Vân Mộng)
+        "ky_ngu_suong_canh", // Kỳ ngộ #2037 lát 2: ẩn giả Sương Canh (đài canh Lang Hoang)
+        "ky_ngu_binh_tro", // Kỳ ngộ #2037 lát 2: ẩn giả Tro Viễn (bến Vong Xuyên)
+        "ky_ngu_thanh_xa", // Kỳ ngộ #2037 lát 3: ẩn giả Thành Xa (thành ảo giữa trưa, Vọng Quan)
+        "ky_ngu_tam_thuy", // Kỳ ngộ #2037 lát 3: ẩn giả Tầm Thủy (ốc đảo biết đi, Vọng Quan)
         "tmh_dem_nam_tren_dai",
         "tmh_khach_ao_xam",
         "tmh_ngon_den_hao_quang",
@@ -296,6 +302,12 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "kt_kiem_lanh_giua_dam",
       "kt_linh_tuan_khong_nghi",
       "kt_quan_dem_thieu",
+      "ky_ngu_binh_tro",
+      "ky_ngu_ho_dan",
+      "ky_ngu_suong_canh",
+      "ky_ngu_tam_thuy",
+      "ky_ngu_thanh_xa",
+      "ky_ngu_vach_da",
       "lac_ha_bong_bang",
       "lac_ha_nanh_kiem",
       "lac_ha_tru_ho",

@@ -23,7 +23,15 @@ import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { DEFAULT_MAP_ID, skillOf, type Soul } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, shown } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  shown,
+  waitVulnerable,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 import { ACT_CONFIRM_GUARD_MS } from "../../client/src/act-confirm";
@@ -224,6 +232,8 @@ async function main() {
     out(
       "\n--- 1. Chết thật (đường đánh của quái) -> Hoàng Tuyền, bộ chọn khắc có Hỏa Vân Kiếm ---",
     );
+    // chờ hết hộ thể mạng / hồn lìa xác rồi ra đòn ĐỒNG BỘ (runner chậm: trang đứng hình > 3 s thì máy chủ nuốt đòn, #2360)
+    await waitVulnerable(world, sid);
     const hurt = hurtPlayer(world, sid, me, me.hp + 9999, { kind: "lang" });
     must(hurt === true, "đòn của quái được nhận (người chơi không bất tử lúc này)");
     await T.waitFor(`${shown("limbo-overlay")}`, "màn Hoàng Tuyền từ tin `limbo` thật", 20000);

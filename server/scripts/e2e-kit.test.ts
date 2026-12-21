@@ -7,7 +7,14 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { killChrome, listenWithRetry, removeTmpDirs, sleep, getChromeGpuFlags } from "./e2e-kit";
+import {
+  killChrome,
+  listenWithRetry,
+  removeTmpDirs,
+  sleep,
+  getChromeGpuFlags,
+  waitVulnerable,
+} from "./e2e-kit";
 
 const alive = (pid: number) => {
   try {
@@ -313,5 +320,77 @@ describe("e2e-kit: ảnh chụp thường lệ KHÔNG bật theo E2E_LOG_DIR (h�
     const kit = await load({});
     expect(kit.SHOTS).toBeUndefined();
     expect(kit.FAILURE_SHOTS).toBeUndefined();
+  });
+});
+
+describe("e2e-kit: waitVulnerable (chờ hết hộ thể mạng / hồn lìa xác trước khi gọi thẳng hurtPlayer, #2360)", () => {
+  const SID = "sid-a";
+  const mk = () => ({ shielded: new Set<string>(), ghosts: new Set<string>() });
+
+  /**
+   * Đường nhanh xong trong MICROTASK (không có `sleep` nào); đường chờ ít nhất một `sleep(50)` là macrotask nên vẫn chưa xong sau vài lượt microtask.
+   * Kiểm bằng microtask thay vì ngưỡng ms cố định: máy tải cao một lần hệ điều hành giành lõi > 40 ms làm ca đỏ oan (#1577 (2), nit của B ở #2363).
+   */
+  const settledInMicrotasks = async (p: Promise<void>) => {
+    let done = false;
+    void p.then(() => (done = true));
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    return done;
+  };
+
+  it("không bị bảo vệ: xong ngay (trong microtask), không chờ", async () => {
+    expect(await settledInMicrotasks(waitVulnerable(mk(), SID, 5000))).toBe(true);
+  });
+
+  it("đang hộ thể mạng: CHỜ tới khi hộ thể gỡ rồi mới xong (không xong sớm)", async () => {
+    const w = mk();
+    w.shielded.add(SID);
+    setTimeout(() => w.shielded.delete(SID), 200);
+    const t0 = Date.now();
+    await waitVulnerable(w, SID, 5000);
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(180);
+    expect(w.shielded.has(SID)).toBe(false);
+  });
+
+  it("đang hồn lìa xác: CHỜ tới khi gỡ (vế `ghosts` riêng, không chỉ `shielded`)", async () => {
+    const w = mk();
+    w.ghosts.add(SID);
+    setTimeout(() => w.ghosts.delete(SID), 200);
+    const t0 = Date.now();
+    await waitVulnerable(w, SID, 5000);
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(180);
+  });
+
+  it("hồn lìa xác gỡ rồi MÀ hộ thể mạng nối tiếp (đúng chuỗi thật: có tin lại -> cấp hộ thể): chờ hết cả hai", async () => {
+    const w = mk();
+    w.ghosts.add(SID);
+    setTimeout(() => {
+      w.ghosts.delete(SID);
+      w.shielded.add(SID);
+    }, 100);
+    setTimeout(() => w.shielded.delete(SID), 300);
+    const t0 = Date.now();
+    await waitVulnerable(w, SID, 5000);
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(280);
+  });
+
+  it("chỉ chờ ĐÚNG người `sid`: người khác đang hộ thể không làm nghẽn", async () => {
+    const w = mk();
+    w.shielded.add("sid-khac");
+    w.ghosts.add("sid-khac-nua");
+    expect(await settledInMicrotasks(waitVulnerable(w, SID, 5000))).toBe(true);
+  });
+
+  it("hết hạn mà vẫn được bảo vệ: ném lỗi RÕ kèm trạng thái (không lặng lẽ để đòn bị nuốt)", async () => {
+    const w = mk();
+    w.shielded.add(SID);
+    await expect(waitVulnerable(w, SID, 150)).rejects.toThrow(
+      /Hết 150 ms.*hộ thể mạng: true, hồn lìa xác: false/,
+    );
+    const g = mk();
+    g.ghosts.add(SID);
+    await expect(waitVulnerable(g, SID, 150)).rejects.toThrow(
+      /hộ thể mạng: false, hồn lìa xác: true/,
+    );
   });
 });

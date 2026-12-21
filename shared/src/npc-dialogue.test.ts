@@ -124,6 +124,21 @@ const ORIG_INTROS: Record<string, string> = {
   // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC mở tháp Vô Nhai Uyên ở Lạc Hà Trấn, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
   vo_nhai:
     "Vô Nhai Uyên là ngọn tháp bốn mươi tầng dưới vực sâu, giam muôn nghìn tàn hồn và cựu chiến binh cổ xưa không chịu tan.",
+  // Hai ẩn giả kỳ ngộ (#2037 lát 1, mục 83): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
+  an_gia_van_mong:
+    "Góc tây bắc trấn, trên vách đá Vân Mộng, ta ngồi khắc vạch từ khi tóc đen thành bạc.",
+  an_gia_ho_dan:
+    "Buổi chiều trên bến hồ lặng lắm. Ngươi có nghe thấy gì không — tiếng đàn từ dưới nước vọng lên?",
+  // Hai ẩn giả kỳ ngộ (#2037 lát 2, mục 83): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
+  an_gia_suong_canh:
+    "Đài canh trên gò băng chỉ còn lửa hiệu leo lét. Ta ôm chân sưng tím bên đống củi cuối, tay đặt lên đao: 'Khách tên gì, đi bao lâu? Nói rõ rồi mới được ngồi lửa.'",
+  an_gia_binh_tro:
+    "Ven bến Vong Xuyên, ta ngồi dựa gốc cây khô, ôm chặt một bình sứ bịt sáp đỏ. Tro của bà nhà ta — bà muốn nằm cạnh nước, có sóng thì thả, nhưng ta đi không tới nơi nữa.",
+  // Hai ẩn giả kỳ ngộ (#2037 lát 3, mục 83): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
+  an_gia_thanh_xa:
+    "Giữa trưa, chân trời sa mạc dựng lên một tòa thành. Cửa mở, chợ họp đông, mà không một bóng người thật — chỉ có tiếng ồn của kẻ không tồn tại.",
+  an_gia_tam_thuy:
+    "Chiều qua ta nghỉ bên một ao sen giữa cát. Sáng nay ao đã dời đi ba dặm. Chỗ nó từng nằm chỉ còn một vệt cỏ ướt, kéo dài về phía tây.",
 };
 
 /** Phạm vi chữ Hán (CJK) — lời thoại Tiên Giới tiếng Việt, KHÔNG được có. */

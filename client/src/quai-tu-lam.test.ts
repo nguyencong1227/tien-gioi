@@ -1232,6 +1232,14 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "VP-255",
       "VP-256",
       "VP-257",
+      "VP-258",
+      "VP-259",
+      "VP-260",
+      // Đợt 7 (#2039): 4 kinh quyển lấp ô hệ mỏng (VP-261..264) thêm vào manifest khi chạy `--tu-lam`
+      "VP-261",
+      "VP-262",
+      "VP-263",
+      "VP-264",
       "X-99",
     ]);
   });

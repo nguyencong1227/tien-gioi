@@ -250,9 +250,9 @@ describe("nhiệm vụ Trúc Cơ / Kim Đan làm được từ đầu tới cu�
   });
 
   it("thưởng tu vi VIỆC PHỤ mỗi cảnh giới (Luyện Khí / Trúc Cơ / Kim Đan / Nguyên Anh) <= 4 % tổng thanh (việc phụ được loại khỏi cap chuỗi chính ở trên nên cần cap RIÊNG)", () => {
-    // Số thật (#1333 bước 2, sau khi nâng lên sàn 2 %): Luyện Khí 2,37 % (đã trên sàn), Trúc Cơ 1,96 %, Kim Đan 3,60 % (gồm Giao Hoàn 2500), Nguyên Anh 2,05 %.
+    // Số thật (#1333 bước 2, sau khi nâng lên sàn 2 %): Luyện Khí 2,89 % (đã trên sàn), Trúc Cơ 1,96 %, Kim Đan 3,60 % (gồm Giao Hoàn 2500), Nguyên Anh 2,05 %.
     // Trước #1333 trần là 2,5 % (#725); thêm việc phụ mới vượt 4 % thì phải cân lại có chủ ý (đổi ngưỡng này cùng PR), không để lọt vì "việc phụ không bị chặn".
-    // Realm 1 (Luyện Khí, D6 #754): ba việc phụ Lạc Hà exp 25/30/35 = 90, tổng thanh 9 tầng = 3803 → 2,37 %.
+    // Realm 1 (Luyện Khí, D6 #754): ba việc phụ Lạc Hà exp 25/30/35 = 90 + hai kỳ ngộ đợt 1 (#2037 lát 1) exp 10/10 = 20 → 110, tổng thanh 9 tầng = 3803 → 2,89 %.
     const sums = new Map<number, number>();
     for (const q of QUESTS) {
       if (q.daily || !q.rewards.exp || !q.desc.startsWith("Việc phụ")) continue;
@@ -260,8 +260,8 @@ describe("nhiệm vụ Trúc Cơ / Kim Đan làm được từ đầu tới cu�
       const realm = reach?.kind === "reachRealm" ? reach.realm : (q.minRealm?.realm ?? 1);
       sums.set(realm, (sums.get(realm) ?? 0) + q.rewards.exp);
     }
-    // Hóa Thần (5): ba việc phụ Tuyết Đao Quan (#1465 lát 1) 113.000 + hai việc phụ Uy Vân Kinh (lát 3) 41.000 + 47.000 = 201.000 / 6.000.480 = 3,35 % (trần 4 %).
-    // Luyện Hư (6): ba việc phụ Bến Vong Xuyên (#1663 lát 7-C) 210.000 + 240.000 + 280.000 = 730.000 / 36.002.880 = 2,03 % (trần 4 %).
+    // Hóa Thần (5): ba việc phụ Tuyết Đao Quan (#1465 lát 1) 113.000 + hai việc phụ Uy Vân Kinh (lát 3) 41.000 + 47.000 + kỳ ngộ Sương Canh (#2037 lát 2) 36.000 = 237.000 / 6.000.480 = 3,95 % (trần 4 %).
+    // Luyện Hư (6): ba việc phụ Bến Vong Xuyên (#1663 lát 7-C) 210.000 + 240.000 + 280.000 + kỳ ngộ Tro Viễn (#2037 lát 2) 300.000 = 1.030.000 / 36.002.880 = 2,86 % (trần 4 %).
     // Hợp Thể (7): ba việc phụ Vọng Quan (#1663 lát 8-C) 1.250.000 + 1.450.000 + 1.650.000 = 4.350.000 / 216.017.280 = 2,01 % (trần 4 %).
     for (const realm of [1, 2, 3, 4, 5, 6, 7]) {
       // Luyện Khí có 9 tầng (0-8); Trúc Cơ / Kim Đan / Nguyên Anh mỗi cảnh 3 tầng (0-2).

@@ -8,4 +8,5 @@ export const NIGHTLY_SCENARIOS: Readonly<Record<string, readonly string[]>> = {
   "e2e:ai-playtest-khung": ["enter", "move", "panels", "social", "quests", "sect"],
   "e2e:ai-playtest-touch": ["touch"],
   "e2e:ai-playtest-ambush": ["ambush"], // riêng: cần cờ --ambush (AMBUSH=on) để forceAmbush bật chặn đường
+  "e2e:ai-playtest-rebirth": ["rebirth"], // riêng (PART 2 #1195): chết→Hoàng Tuyền→đầu thai; KHÔNG cần cờ env (w.reincarnate luôn bật)
 };

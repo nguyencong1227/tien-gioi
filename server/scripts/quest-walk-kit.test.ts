@@ -504,6 +504,52 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     expect(result.error).toContain("nhận tin limbo");
     expect(result.error).toContain("| điểm gục:");
   }, 30_000);
+  /** Đi một nhiệm vụ trên máy chủ thật với hạn săn ép 1,5 s (chắc chắn hết hạn khi bot còn đang đi tới bãi), trả lỗi của bot. */
+  const walkHetHan = async (q: QuestDef, tag: string) => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), `tien-gioi-qw-hethan-${tag}-`));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-hethan-test");
+        return server.listen(p);
+      },
+    });
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    try {
+      return await walkSingleQuest(client, q, {
+        silent: true,
+        timeoutSec: 60,
+        huntTimeoutMs: 1500,
+      });
+    } finally {
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  };
+  const DIAG_TAIL =
+    "\\[chẩn đoán săn: \\d+ ms \\/ hạn 1500 ms; vật phẩm \\d+ -> \\d+; đồ rơi thấy \\d+ \\(bỏ qua \\d+, thử nhặt rồi mà còn nằm đất \\d+\\); quái đích còn sống \\d+; khí huyết bot [^\\]]+\\]";
+  it("máy chủ thật: hết hạn SĂN QUÁI thì lỗi mang chẩn đoán '[chẩn đoán săn: ...]' (giữ dây nối `huntDiag` vào luồng thật, nit B ở #2362)", async () => {
+    // `tru_tho`: hạ 5 thỏ rồi gom 3 `long_tho`; bước đầu là hạ thỏ
+    const result = await walkHetHan(QUEST_BY_ID.tru_tho, "san");
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(
+      new RegExp(`^Quá thời gian săn quái 'tho' \\(5\\)\\. ${DIAG_TAIL}`),
+    );
+  }, 60_000);
+  it("máy chủ thật: hết hạn THU THẬP đồ rơi thì lỗi cũng mang chẩn đoán (nhánh thông báo thứ hai)", async () => {
+    // cùng nhiệm vụ nhưng bước duy nhất là gom 3 `long_tho` (chỉ phía bot; máy chủ không bị hỏi tới bước này vì hết hạn ngay vòng săn)
+    const q: QuestDef = {
+      ...QUEST_BY_ID.tru_tho,
+      steps: [{ kind: "collect", itemId: "long_tho", count: 3 }],
+    };
+    const result = await walkHetHan(q, "nhat");
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(
+      new RegExp(`^Quá thời gian thu thập đồ rơi 'long_tho' \\(\\d+/3\\)\\. ${DIAG_TAIL}`),
+    );
+  }, 60_000);
   it("máy chủ thật: gục GIỮA vòng săn (sau khi bot đã bấm chiêu) thì điểm gục có mẫu thật (quái quanh bot, linh lực), không phải 'không có mẫu'", async () => {
     const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-guc2-"));
     process.env.DATA_DIR = path.join(tempDir, "players");
@@ -1616,5 +1662,7 @@ describe("quest-walk: bot đi VIỆC PHỤ trên máy chủ thật (#2041, mục
     expect(result.error).toBeUndefined();
     expect(result.success).toBe(true);
     expect(result.mapId).toBe("hac_phong");
-  }, 180_000);
+    // Hạn 300 s (trước 180 s): vòng áp sát cổng nay có hạn theo tiến độ tới trần `APPROACH_CAP_MS` 240 s (#2031); hạn của vitest phải ĐỨNG TRÊN trần đó + phần săn / trả,
+    // nếu không bot chậm nhưng vẫn tiến bị vitest cắt ngang bằng thông báo hết giờ mù. Ca xanh vẫn xong trong ~75-100 s. Hạn này tính cho CẢ ca (áp sát + săn + trả): hai lần áp sát cùng chạm trần vẫn có thể bị vitest cắt, ca xấu nhất đó chấp nhận.
+  }, 300_000);
 });

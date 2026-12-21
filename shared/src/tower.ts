@@ -27,7 +27,7 @@ export const TOWER_PARTY_MIN = 1;
 export const TOWER_PARTY_MAX = 4;
 /** Cảnh giới tối thiểu để vào (chỉ số `REALMS`, 4 = Nguyên Anh); máy chủ đổi sang bậc tu bằng `stepOf(TOWER_MIN_REALM, 0)`. */
 export const TOWER_MIN_REALM = 4;
-/** Tầng có danh hiệu mốc (E thêm vào `TITLES` ở lát T4). */
+/** Tầng có danh hiệu mốc CHÍNH (E thêm vào `TITLES` ở lát T4); mốc phụ 4 / 16 / 32 (danh hiệu `vn4/16/32`) ở `ACHIEVEMENTS` (`social.ts`). */
 export const TOWER_MILESTONES: readonly number[] = [10, 20, 30, 40];
 /**
  * Số mục tối thiểu mỗi ô **KHÔNG-phải-trùm** của `TOWER_POOLS` (`towerViolations`, áp cho `lau_la` / `tinh_anh`): đủ để vòng xoay `(n + k) % độ dài ô`
