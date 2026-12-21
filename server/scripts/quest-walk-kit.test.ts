@@ -1616,5 +1616,7 @@ describe("quest-walk: bot đi VIỆC PHỤ trên máy chủ thật (#2041, mục
     expect(result.error).toBeUndefined();
     expect(result.success).toBe(true);
     expect(result.mapId).toBe("hac_phong");
-  }, 180_000);
+    // Hạn 300 s (trước 180 s): vòng áp sát cổng nay có hạn theo tiến độ tới trần `APPROACH_CAP_MS` 240 s (#2031); hạn của vitest phải ĐỨNG TRÊN trần đó + phần săn / trả,
+    // nếu không bot chậm nhưng vẫn tiến bị vitest cắt ngang bằng thông báo hết giờ mù. Ca xanh vẫn xong trong ~100 s.
+  }, 300_000);
 });
