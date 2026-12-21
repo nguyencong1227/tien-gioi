@@ -1676,6 +1676,19 @@
         }
       ]
     },
+    "T-20": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-20/T.png",
+          "chu_thich": "Hổ Hoàng Tàn Hồn 126x88 x2 nhịp: hổ hồn tàn đen than vai u cao, vằn than hồng rực, bờm lửa dọc gáy, mắt rực, nanh kiếm; nửa sau tan thành tàn tro bay, đuôi cháy thành ngọn lửa",
+          "co_goc": [126, 88],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "VP-001": {
       "phuong_an": [
         {
