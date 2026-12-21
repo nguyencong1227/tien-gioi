@@ -907,6 +907,7 @@ export class WorldScene extends Phaser.Scene {
         fetchJson: fetchJsonUrl,
         decode: decodePngUrl,
       });
+    this.fxStore?.get("slash"); // tải sẵn tờ vệt của đòn đánh thường (hai tệp nhỏ) để đòn ĐẦU TIÊN đã có vệt; tờ niệm chiêu tải lười lúc cần
     this.fx = createFxSystem(this, { getProfile: getQuality, depth: () => this.map.worldH });
     this.telegraphs = new TelegraphLayer(this, {
       emitterBudget: () => getQuality().emitterBudget,
