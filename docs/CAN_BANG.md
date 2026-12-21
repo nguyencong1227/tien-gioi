@@ -1444,9 +1444,9 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 | Trúc Cơ | thường | 3 | 100% | **0%** | 100% / 0% / **0%** | 9 s | hac_phong_ho_doi (chết 0%) |
 | Trúc Cơ | tinh anh | 2 | 100% | **0%** | 100% / 0% / **0%** | 20 s | hac_phong_ho_tinh_anh (chết 0%) |
 | Trúc Cơ | kẻ cầm đầu | 2 | 100% | **0%** | 50% / 50% / **0%** | 26 s | hac_phong_yeu_vuong (chết 0%) |
-| Kim Đan | thường | 5 | 100% | **0%** | 100% / 0% / **0%** | 20 s | hac_phong_quy_chan (chết 0%) |
-| Kim Đan | tinh anh | 3 | 100% | **0%** | 100% / 0% / **0%** | 25 s | hac_phong_ho_tinh_anh_doi (chết 0%) |
-| Kim Đan | kẻ cầm đầu | 1 | 100% | **0%** | 100% / 0% / **0%** | 18 s | am_suong_yeu_vuong (chết 0%) |
+| Kim Đan | thường | 8 | 100% | **0%** | 100% / 0% / **0%** | 19 s | hac_phong_quy_chan (chết 0%) |
+| Kim Đan | tinh anh | 4 | 100% | **0%** | 100% / 0% / **0%** | 22 s | hac_phong_ho_tinh_anh_doi (chết 0%) |
+| Kim Đan | kẻ cầm đầu | 2 | 100% | **0%** | 100% / 0% / **0%** | 18 s | am_suong_yeu_vuong (chết 0%) |
 | Nguyên Anh | thường | 4 | 100% | **0%** | 100% / 0% / **0%** | 16 s | han_van_lang_le (chết 0%) |
 | Nguyên Anh | tinh anh | 1 | 100% | **0%** | 100% / 0% / **0%** | 8 s | han_van_soi_tuyet (chết 0%) |
 | Nguyên Anh | kẻ cầm đầu | 1 | 100% | **0%** | 100% / 0% / **0%** | 10 s | han_van_yeu_vuong (chết 0%) |
@@ -1526,6 +1526,11 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 | ho_lam_hai_nhi_vi_chan_loi | ho_lam_hai | 12 | tinh anh | Nhị Vĩ Linh Hồ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 20 s | 744 + 546 | 372 + 273 | 5,7 ph |
 | ho_lam_hai_ngan_ho_dan | ho_lam_hai | 13 | tinh anh | Ngân Hồ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 24 s | 3.042 + 1.590 | 1.521 + 795 | 5,6 ph |
 | ho_lam_hai_yeu_vuong | ho_lam_hai | 12 | kẻ cầm đầu | Xích Mãng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 24 s | 1.240 + 910 | 372 + 273 | 9,6 ph |
+| ma_xa_hoang_thanh_lan_doi | ma_xa_hoang | 13 | thường | Thanh Lân Mãng x2 | 100% / 0% / 0% | 100% / 0% / 0% | 15 s | 2.028 + 1.060 | 1.521 + 795 | 3,8 ph |
+| ma_xa_hoang_mang_va_xa_phun_suong | ma_xa_hoang | 14 | thường | Thanh Lân Mãng x1, Thanh Lân Xà x1 | 100% / 0% / 0% | 100% / 0% / 0% | 19 s | 2.092 + 1.100 | 1.569 + 825 | 3,7 ph |
+| ma_xa_hoang_mieu_xa_va_bich_lan | ma_xa_hoang | 14 | thường | Miếu Xà x1, Bích Lân Xà x1 | 100% / 0% / 0% | 100% / 0% / 0% | 14 s | 2.092 + 1.100 | 1.569 + 825 | 3,8 ph |
+| ma_xa_hoang_ho_bo_chay_hang_ran | ma_xa_hoang | 13 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 15 s | 3.042 + 1.590 | 1.521 + 795 | 5,8 ph |
+| ma_xa_hoang_yeu_vuong | ma_xa_hoang | 13 | kẻ cầm đầu | Xích Mãng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 18 s | 5.070 + 2.650 | 1.521 + 795 | 9,7 ph |
 
 ### 3. Tu vi / phút so với săn quái
 
@@ -1538,7 +1543,7 @@ Theo từng cảnh giới (thưởng và giá tính bằng phút săn của bậ
 | Phàm Nhân | 26% | - | - | **26%** |
 | Luyện Khí | 26% | 38% | 62% | **31%** |
 | Trúc Cơ | 26% | 38% | 20% | **29%** |
-| Kim Đan | 24% | 37% | 65% | **30%** |
+| Kim Đan | 25% | 37% | 65% | **30%** |
 | Nguyên Anh | 25% | 40% | 66% | **31%** |
 | Hóa Thần | 25% | 40% | 50% | **30%** |
 | Luyện Hư | 26% | 40% | 57% | **31%** |
@@ -1550,16 +1555,16 @@ Giá bỏ chạy bằng tu vi: 2 phút (hộp thoại) / 3 phút (giữa trận)
 
 ### 4. Độ nhạy theo giả định (Hồi Huyết Đan, đồ)
 
-Bảng 1-3 đo ở giả định CHUẨN (8 đan + đồ tốt nhất đủ bậc). Người chơi thật thường mang ít đan hơn hoặc chưa lên đồ, nên bảng này đo lại CÙNG 54 bầy (ở bậc `minStep`, mỗi bầy 48 trận, hạt giống 1..48: ít nhiễu hơn bảng 1-3 vốn 8 trận) với từng tổ hợp số đan x có đồ hay không. "Chết / lần" là tỉ lệ chết MỖI lần bị chặn, trộn theo `AMBUSH_TIER_WEIGHTS` (thường 70 / tinh anh 25 / kẻ cầm đầu 5); "chết >= 1 lần / ngày" là xác suất chết ít nhất một lần trong 12 lần chặn (mức tối đa mỗi ngày, các lần độc lập: 1 - (1 - p)^12), tới cùng / biết bỏ chạy. Cách "tới cùng" là cận TRÊN của tỉ lệ chết; cách "biết bỏ chạy" của mô hình bấm Bỏ chạy ĐÚNG lúc khí huyết < 25% rồi sống qua giây vận nên là cận DƯỚI (người chơi thật nằm giữa: bấm trễ hoặc không bấm); cái giá của cận dưới là cột "Thoát / lần" (mỗi lần thoát trả tu vi hoặc Linh thạch). Thua = chết thật nên con số "chết >= 1 lần / ngày" đáng chú ý hơn tỉ lệ từng lần.
+Bảng 1-3 đo ở giả định CHUẨN (8 đan + đồ tốt nhất đủ bậc). Người chơi thật thường mang ít đan hơn hoặc chưa lên đồ, nên bảng này đo lại CÙNG 59 bầy (ở bậc `minStep`, mỗi bầy 48 trận, hạt giống 1..48: ít nhiễu hơn bảng 1-3 vốn 8 trận) với từng tổ hợp số đan x có đồ hay không. "Chết / lần" là tỉ lệ chết MỖI lần bị chặn, trộn theo `AMBUSH_TIER_WEIGHTS` (thường 70 / tinh anh 25 / kẻ cầm đầu 5); "chết >= 1 lần / ngày" là xác suất chết ít nhất một lần trong 12 lần chặn (mức tối đa mỗi ngày, các lần độc lập: 1 - (1 - p)^12), tới cùng / biết bỏ chạy. Cách "tới cùng" là cận TRÊN của tỉ lệ chết; cách "biết bỏ chạy" của mô hình bấm Bỏ chạy ĐÚNG lúc khí huyết < 25% rồi sống qua giây vận nên là cận DƯỚI (người chơi thật nằm giữa: bấm trễ hoặc không bấm); cái giá của cận dưới là cột "Thoát / lần" (mỗi lần thoát trả tu vi hoặc Linh thạch). Thua = chết thật nên con số "chết >= 1 lần / ngày" đáng chú ý hơn tỉ lệ từng lần.
 
 | Đồ | Hồi Huyết Đan | Chết / lần (tới cùng) | Chết / lần (biết bỏ chạy) | Thoát / lần (biết bỏ chạy) | Chết >= 1 lần / ngày (tới cùng / biết bỏ chạy) | Bầy thắng dưới mục tiêu | Bầy chết nhiều nhất (tới cùng) |
 |---|--:|--:|--:|--:|---|--:|---|
-| đồ tốt nhất đủ bậc | 8 (chuẩn) | 0% | 0% | 0,8% | 0% / 0% | 0 / 54 | lac_ha_soi_le (chết 0%) |
-| đồ tốt nhất đủ bậc | 2 (thận trọng) | 0% | 0% | 0,8% | 0% / 0% | 0 / 54 | lac_ha_soi_le (chết 0%) |
-| đồ tốt nhất đủ bậc | 0 | 18,8% | 0% | 27,8% | 92% / 0% | 13 / 54 | hac_phong_yeu_vuong (chết 100%) |
-| KHÔNG đồ | 8 | 15% | 1,6% | 27,7% | 86% / 17% | 10 / 54 | hac_phong_yeu_vuong (chết 100%) |
-| KHÔNG đồ | 2 | 15,5% | 1,6% | 28,6% | 87% / 17% | 10 / 54 | hac_phong_yeu_vuong (chết 100%) |
-| KHÔNG đồ | 0 | 44,2% | 2,2% | 62,3% | 100% / 23% | 26 / 54 | lac_ha_soi_tinh_anh_doi (chết 100%) |
+| đồ tốt nhất đủ bậc | 8 (chuẩn) | 0% | 0% | 0,7% | 0% / 0% | 0 / 59 | lac_ha_soi_le (chết 0%) |
+| đồ tốt nhất đủ bậc | 2 (thận trọng) | 0% | 0% | 0,7% | 0% / 0% | 0 / 59 | lac_ha_soi_le (chết 0%) |
+| đồ tốt nhất đủ bậc | 0 | 20,1% | 0% | 32,4% | 93% / 0% | 16 / 59 | hac_phong_yeu_vuong (chết 100%) |
+| KHÔNG đồ | 8 | 16,2% | 1,4% | 33,5% | 88% / 16% | 12 / 59 | hac_phong_yeu_vuong (chết 100%) |
+| KHÔNG đồ | 2 | 16,7% | 1,4% | 34,3% | 89% / 16% | 12 / 59 | hac_phong_yeu_vuong (chết 100%) |
+| KHÔNG đồ | 0 | 48,7% | 2% | 65,5% | 100% / 21% | 30 / 59 | lac_ha_soi_tinh_anh_doi (chết 100%) |
 
 Giả định thận trọng (2 đan + đồ đúng bậc) LÀ chuẩn để quyết bật `AMBUSH` (A chốt 22/11): **không bầy nào vi phạm** (chết <= 5%, thắng >= mục tiêu của mức).
 
@@ -1610,6 +1615,11 @@ Cảnh báo (không chặn):
 - bầy ho_lam_hai_nhi_vi_chan_loi: trận 20 giây (khung 30-70 giây)
 - bầy ho_lam_hai_ngan_ho_dan: trận 24 giây (khung 30-70 giây)
 - bầy ho_lam_hai_yeu_vuong: trận 24 giây (khung 30-70 giây)
+- bầy ma_xa_hoang_thanh_lan_doi: trận 15 giây (khung 30-70 giây)
+- bầy ma_xa_hoang_mang_va_xa_phun_suong: trận 19 giây (khung 30-70 giây)
+- bầy ma_xa_hoang_mieu_xa_va_bich_lan: trận 14 giây (khung 30-70 giây)
+- bầy ma_xa_hoang_ho_bo_chay_hang_ran: trận 15 giây (khung 30-70 giây)
+- bầy ma_xa_hoang_yeu_vuong: trận 18 giây (khung 30-70 giây)
 
 
 ## Cân bằng chiêu thức, ngũ hành và trạng thái (M7, #510)

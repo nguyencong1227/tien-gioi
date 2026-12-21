@@ -1,5 +1,5 @@
-// Ma Xà Hoang: bản đồ yêu tộc thứ hai (mục 83 đợt 4, A5-2), NHÁNH PHỤ của Âm Sương Trạch, MỞ NHƯNG TRỐNG. Cũng là bản đồ SỬA TAY: mọi ca đọc BẢN DỰNG TỪ TỆP (`adoptTiledMapFiles`).
-// Giữ: cặp cổng `am_suong_tay` <-> `ma_xa_hoang_nam` trỏ ngược nhau, cổng phụ không phá luật của Âm Sương (cổng nam vẫn đứng đầu, ô cũ không đổi), bản đồ trống thật sự trống.
+// Ma Xà Hoang: bản đồ yêu tộc thứ hai (mục 83 đợt 4, A5-2), NHÁNH PHỤ của Âm Sương Trạch, MỞ NHƯNG TRỐNG lúc đăng ký, CHO SINH từ #2104 lát Xà-B. Cũng là bản đồ SỬA TAY: mọi ca đọc BẢN DỰNG TỪ TỆP (`adoptTiledMapFiles`).
+// Giữ: cặp cổng `am_suong_tay` <-> `ma_xa_hoang_nam` trỏ ngược nhau, cổng phụ không phá luật của Âm Sương (cổng nam vẫn đứng đầu, ô cũ không đổi), bản đồ sinh đúng bảng `monsterCap` (từ lát Xà-B).
 import { beforeAll, describe, expect, it } from "vitest";
 import { MONSTER_CAP, PLAYER_RADIUS } from "./game";
 import { portalLinkViolations } from "./map-checks";
@@ -80,9 +80,23 @@ describe("Ma Xà Hoang: đăng ký bản đồ yêu tộc thứ hai (mục 83 A5
     expect(maXa.inSafe(maXa.townPx.x, maXa.townPx.y)).toBe(true);
   });
 
-  it("MỞ NHƯNG TRỐNG: `monsterCap {}` ở sổ và tệp, KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà (mọi loài sinh 0)", () => {
-    expect(maXa.def.monsterCap).toEqual({});
-    for (const kind of Object.keys(MONSTER_CAP)) expect(maXa.monsterCapOf(kind), kind).toBe(0);
+  it("CHO SINH (#2104 lát Xà-B): `monsterCap` ở sổ và tệp khớp nhau, đúng sáu loài Xà + hai trùm, tổng 64 (< 70) và 2 trùm; KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà (mọi loài khác sinh 0)", () => {
+    const cap = {
+      thanh_lan_mang: 16,
+      xa_tram: 12,
+      thanh_lan_xa: 8,
+      bich_lan_xa: 10,
+      xa_ma_mang: 10,
+      kim_lan_mang: 6,
+      huyen_lan_xa_quan: 1,
+      bach_mieu_xa_vuong: 1,
+    };
+    expect(maXa.def.monsterCap).toEqual(cap);
+    const total = Object.values(cap).reduce((a, b) => a + b, 0);
+    expect(total).toBe(64);
+    expect(total).toBeLessThan(70);
+    for (const kind of Object.keys(MONSTER_CAP))
+      expect(maXa.monsterCapOf(kind), kind).toBe(kind in cap ? cap[kind as keyof typeof cap] : 0);
   });
 
   it("cổng phụ KHÔNG đổi số quái của Âm Sương Trạch (chỉ thêm khu an toàn quanh cổng)", () => {
