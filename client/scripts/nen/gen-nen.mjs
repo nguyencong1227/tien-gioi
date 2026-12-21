@@ -7,8 +7,11 @@ import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { dangNhap } from "./dang-nhap.mjs";
 import { hoangTuyen } from "./hoang-tuyen.mjs";
+import { theAmSuong } from "./the-am-suong.mjs";
 import { theHacPhong } from "./the-hac-phong.mjs";
+import { theHanVan } from "./the-han-van.mjs";
 import { theLacHa } from "./the-lac-ha.mjs";
+import { theLinhHu } from "./the-linh-hu.mjs";
 
 /** Các nền tự làm: mã trang duyệt -> hàm vẽ + chú thích + ngày. Mã đã có thẻ ở `duyet.json` (hình hiện tại ở đó) nên chỉ thêm phương án T. */
 export const NEN_TU_LAM = {
@@ -28,6 +31,24 @@ export const NEN_TU_LAM = {
     ve: theHacPhong,
     chu_thich:
       "thẻ Hắc Phong Cốc 270x180 vẽ bằng mã: hẻm núi xám lam trời u ám, vách đá phân tầng hai bên, lối mòn uốn vào sâu, tháp canh đá đổ nát trên mỏm vách, gió tro, quạ",
+    ngay: "2026-12-21",
+  },
+  "NEN-04": {
+    ve: theLinhHu,
+    chu_thich:
+      "thẻ Linh Hư Bí Cảnh 270x180 vẽ bằng mã: lòng hang lam ngọc, cột sáng từ khe trời, cụm tinh thể ngọc phát sáng, nấm sáng, hồ tĩnh phản chiếu, nhũ đá, đốm linh quang",
+    ngay: "2026-12-21",
+  },
+  "NEN-05": {
+    ve: theAmSuong,
+    chu_thich:
+      "thẻ Âm Sương Trạch 270x180 vẽ bằng mã: đầm lầy lục rêu chìm trong sương nhiều lớp, cây chết trơ cành có rêu rủ, gò rêu, lau sậy, nước tù phản chiếu, lửa ma lục",
+    ngay: "2026-12-21",
+  },
+  "NEN-06": {
+    ve: theHanVan,
+    chu_thich:
+      "thẻ Hàn Vân Lĩnh 270x180 vẽ bằng mã: băng nguyên lam trắng, núi tuyết răng cưa, hồ đóng băng có vệt nứt, bờ tuyết, đá phủ tuyết, thông phủ tuyết, tuyết rơi",
     ngay: "2026-12-21",
   },
   "NEN-11": {

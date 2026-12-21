@@ -35,7 +35,7 @@ const SCRIPT = fileURLToPath(new URL("../scripts/nen/gen-nen.mjs", import.meta.u
 const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
 const DUYET = fileURLToPath(new URL("../../docs/art/huong-moi/duyet.json", import.meta.url));
 /** Mã nền đã có bản tự làm (thêm ở `NEN_TU_LAM` của gen-nen.mjs thì thêm ở đây). */
-const CASES = ["NEN-01", "NEN-02", "NEN-03", "NEN-11"] as const;
+const CASES = ["NEN-01", "NEN-02", "NEN-03", "NEN-04", "NEN-05", "NEN-06", "NEN-11"] as const;
 
 type Manifest = { ma: Record<string, { phuong_an: Record<string, unknown>[] }> };
 let outA: string;
@@ -292,5 +292,64 @@ describe("thẻ bản đồ NEN-02 / NEN-03: đúng tông vùng và vật nhận
     // tháp: khối đá sáng hơn nền quanh (220..242, 4..42) có lỗ cửa rất tối
     expect(dem(p, (cr, cg, cb) => cr + cg + cb > 380, 220, 242, 4, 42)).toBeGreaterThan(20);
     expect(dem(p, (cr, cg, cb) => cr + cg + cb < 90, 225, 236, 30, 42)).toBeGreaterThan(10);
+  });
+});
+
+describe("thẻ bản đồ NEN-04..06: đúng tông vùng và vật nhận dạng", () => {
+  const tb = (p: Img) => {
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    for (let i = 0; i < p.data.length; i += 4) {
+      r += p.data[i]!;
+      g += p.data[i + 1]!;
+      b += p.data[i + 2]!;
+    }
+    const n = p.w * p.h;
+    return { r: r / n, g: g / n, b: b / n, l: (r + g + b) / 3 / n };
+  };
+  const dem = (
+    p: Img,
+    f: (r: number, g: number, b: number) => boolean,
+    x0 = 0,
+    x1 = p.w,
+    y0 = 0,
+    y1 = p.h,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!)) n++;
+      }
+    return n;
+  };
+  it("NEN-04 Linh Hư: lòng hang TỐI tông lam ngọc (lục, lam > đỏ), có cụm tinh thể ngọc sáng", () => {
+    const p = img(outA, "NEN-04");
+    const t = tb(p);
+    expect(t.l).toBeLessThan(75);
+    expect(t.g).toBeGreaterThan(t.r + 10);
+    expect(t.b).toBeGreaterThan(t.r + 10);
+    expect(dem(p, (r, g, b) => g > 200 && b > 190 && r < 210)).toBeGreaterThan(150);
+  });
+  it("NEN-05 Âm Sương: tông LỤC RÊU (lục trội), dải sương sáng hơn trời đỉnh, cây chết tối ở hai bên", () => {
+    const p = img(outA, "NEN-05");
+    const t = tb(p);
+    expect(t.g).toBeGreaterThan(t.r);
+    expect(t.g).toBeGreaterThan(t.b);
+    const dai = (y0: number, y1: number) => dem(p, (r, g, b) => r + g + b > 420, 0, p.w, y0, y1);
+    expect(dai(96, 110)).toBeGreaterThan(dai(0, 14) + 200);
+    const toi = (r: number, g: number, b: number) => r + g + b < 110;
+    expect(dem(p, toi, 0, 60)).toBeGreaterThan(120);
+    expect(dem(p, toi, 200, 270)).toBeGreaterThan(120);
+  });
+  it("NEN-06 Hàn Vân: SÁNG lạnh (lam >= đỏ), nhiều tuyết trắng, đỉnh núi phủ tuyết ở nửa trên", () => {
+    const p = img(outA, "NEN-06");
+    const t = tb(p);
+    expect(t.l).toBeGreaterThan(165);
+    expect(t.b).toBeGreaterThan(t.r + 15);
+    const trang = (r: number, g: number, b: number) => r > 232 && g > 236 && b > 240;
+    expect(dem(p, trang)).toBeGreaterThan(2500);
+    expect(dem(p, trang, 0, p.w, 30, 100)).toBeGreaterThan(300);
   });
 });
