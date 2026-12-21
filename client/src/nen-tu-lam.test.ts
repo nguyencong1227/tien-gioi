@@ -330,15 +330,20 @@ describe("thẻ bản đồ NEN-04..06: đúng tông vùng và vật nhận dạ
     expect(t.l).toBeLessThan(75);
     expect(t.g).toBeGreaterThan(t.r + 10);
     expect(t.b).toBeGreaterThan(t.r + 10);
-    expect(dem(p, (r, g, b) => g > 200 && b > 190 && r < 210)).toBeGreaterThan(150);
+    // hai cụm tinh thể chính (trái giữa, phải giữa) mỗi cụm >= 150 điểm ngọc sáng
+    const ngoc = (r: number, g: number, b: number) => g > 200 && b > 190 && r < 210;
+    expect(dem(p, ngoc, 50, 92, 100, 134)).toBeGreaterThan(150);
+    expect(dem(p, ngoc, 160, 215, 95, 134)).toBeGreaterThan(150);
   });
   it("NEN-05 Âm Sương: tông LỤC RÊU (lục trội), dải sương sáng hơn trời đỉnh, cây chết tối ở hai bên", () => {
     const p = img(outA, "NEN-05");
     const t = tb(p);
     expect(t.g).toBeGreaterThan(t.r);
     expect(t.g).toBeGreaterThan(t.b);
+    // dải sương dày giữa thẻ (che chân rặng cây xa): >= 3000 điểm sáng; trời đỉnh không có
     const dai = (y0: number, y1: number) => dem(p, (r, g, b) => r + g + b > 420, 0, p.w, y0, y1);
-    expect(dai(96, 110)).toBeGreaterThan(dai(0, 14) + 200);
+    expect(dai(96, 110)).toBeGreaterThan(3000);
+    expect(dai(0, 14)).toBe(0);
     const toi = (r: number, g: number, b: number) => r + g + b < 110;
     expect(dem(p, toi, 0, 60)).toBeGreaterThan(120);
     expect(dem(p, toi, 200, 270)).toBeGreaterThan(120);
