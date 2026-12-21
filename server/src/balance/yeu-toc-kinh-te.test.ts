@@ -218,11 +218,11 @@ describe("Hồ tộc: hai trùm (lát Hồ-A2): kind `boss: true` mượn khung 
   });
 });
 
-// ---- Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A, #2104): sáu loài thường, CHƯA SINH. ----
+// ---- Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A, #2104): sáu loài thường (sinh từ lát Xà-B). ----
 // Đo bằng CHÍNH mô hình cân bằng của `simulate.ts`. Luật: cả bản đồ một bậc Kim Đan (3);
 // loài Kim Đan cùng nhịp Sương Hồ / Thạch Quy (0,8-1,2x) và KHÔNG an toàn cho người Trúc Cơ (không cày sớm);
 // hình MƯỢN khung `han_giao_au` (loài — giao/rắn con non có khung atlas); không đường tắt (Linh thạch <= 2x bãi cùng bậc).
-describe("Xà tộc: dữ liệu (hình mượn han_giao_au, bậc Kim Đan, chưa sinh)", () => {
+describe("Xà tộc: dữ liệu (hình mượn han_giao_au, bậc Kim Đan, sinh ở Ma Xà Hoang)", () => {
   it("đủ sáu loài, bậc Kim Đan (3), `art` mượn khung `han_giao_au` có tranh thật (khung atlas) và qua `monsterArtViolations`, `radius` gần quái mượn (<= 6 px)", () => {
     for (const id of XA_TOC) expect(MONSTER_BY_ID[id], id).toBeDefined();
     for (const id of XA_TOC) expect(MONSTER_REALM[id], id).toBe(3);
@@ -241,19 +241,23 @@ describe("Xà tộc: dữ liệu (hình mượn han_giao_au, bậc Kim Đan, ch�
     }
   });
 
-  it("CHƯA SINH (lát Xà-B): Ma Xà Hoang (bản đồ một bậc) và Lạc Hà / Hồ Lâm Hải đều 0 mọi loài, tổng 0", () => {
+  it("SINH ở lát Xà-B: Lạc Hà / Hồ Lâm Hải không sinh loài Xà nào; Ma Xà Hoang (bản đồ một bậc) sinh ĐÚNG sáu loài + hai trùm (tổng 64 < 70, hai trùm), mọi loài khác 0", () => {
     const maxHoang = getMap("ma_xa_hoang")!;
     const lacHa = getMap("lac_ha");
     const hlh = getMap("ho_lam_hai");
-    for (const id of XA_TOC) expect(maxHoang.monsterCapOf(id), `ma_xa_hoang ${id}`).toBe(0);
-    for (const id of XA_TOC) {
+    const muon = [...XA_TOC, ...TRUM_XA];
+    for (const id of muon) {
       expect(lacHa?.monsterCapOf(id), `lac_ha ${id}`).toBe(0);
       expect(hlh?.monsterCapOf(id), `ho_lam_hai ${id}`).toBe(0);
+      expect(maxHoang.monsterCapOf(id), `ma_xa_hoang ${id}`).toBeGreaterThan(0);
     }
-    let total = 0;
-    for (const map of [lacHa, hlh, maxHoang])
-      if (map) for (const id of XA_TOC) total += map.monsterCapOf(id);
-    expect(total).toBe(0);
+    for (const m of MONSTERS)
+      if (!muon.includes(m.id as (typeof muon)[number]))
+        expect(maxHoang.monsterCapOf(m.id), `ma_xa_hoang ${m.id}`).toBe(0);
+    const total = muon.reduce((a, id) => a + maxHoang.monsterCapOf(id), 0);
+    expect(total).toBe(64);
+    expect(total).toBeLessThan(70);
+    for (const id of TRUM_XA) expect(maxHoang.monsterCapOf(id), id).toBe(1);
   });
 
   it("không loài thường nào `boss: true` và `exp` > 0; đúng sáu loài thường", () => {
@@ -293,10 +297,10 @@ describe("Xà tộc: Kim Đan, cùng nhịp Sương Hồ / Thạch Quy (không c
   });
 });
 
-// ---- Hai trùm Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A2, #2104): CHƯA SINH. ----
+// ---- Hai trùm Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A2, #2104; sinh từ lát Xà-B). ----
 // Khuôn hai trùm Hồ-A2 (#2099): kind `boss: true` mượn khung `han_giao_au`, bộ chiêu mượn HÌNH có sẵn qua `bossViolations`, đo `trum.ts` (đội 1-2 không hạ, đội 3-4 hạ <= 3 phút).
 describe("Xà tộc: hai trùm (lát Xà-A2): kind `boss: true` mượn khung han_giao_au, bộ chiêu qua `bossViolations`, không solo được", () => {
-  it("dữ liệu: hai kind trùm, bậc Kim Đan, `art` mượn `han_giao_au` (radius <= 6 px), CHƯA SINH ở đâu, trùm nhỏ ~0,55x máu trùm chương và công thấp hơn", () => {
+  it("dữ liệu: hai kind trùm, bậc Kim Đan, `art` mượn `han_giao_au` (radius <= 6 px), chỉ sinh ở Ma Xà Hoang (không ở Lạc Hà), trùm nhỏ ~0,55x máu trùm chương và công thấp hơn", () => {
     for (const id of TRUM_XA) {
       const m = MONSTER_BY_ID[id];
       expect(m.boss, id).toBe(true);
@@ -304,7 +308,7 @@ describe("Xà tộc: hai trùm (lát Xà-A2): kind `boss: true` mượn khung ha
       expect(m.art?.like, id).toBe("han_giao_au");
       expect(Math.abs(m.radius - MONSTER_BY_ID.han_giao_au.radius), id).toBeLessThanOrEqual(6);
       expect(getMap("lac_ha")?.monsterCapOf(id), id).toBe(0);
-      expect(getMap("ma_xa_hoang")?.monsterCapOf(id), id).toBe(0);
+      expect(getMap("ma_xa_hoang")?.monsterCapOf(id), id).toBe(1); // sinh ở lát Xà-B (#2104)
       expect(bossDef(id), id).toBeDefined();
     }
     expect(monsterArtViolations()).toEqual([]);
