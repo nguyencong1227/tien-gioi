@@ -296,6 +296,60 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     );
   });
 
+  it("module CHỈ bảng Xã hội dùng (board-view, achievement-view, world-boss-view, panels/social-modal, panels/debug-samples) nằm trong chunk lười, KHÔNG trong bao đóng tĩnh của main.ts (#2383 ứng viên 4)", () => {
+    const fromPanels = new Set([...staticClosure(path.join(here, "ui-panels.ts"))].map(rel));
+    for (const f of [
+      "board-view.ts",
+      "achievement-view.ts",
+      "world-boss-view.ts",
+      "panels/social-modal.ts",
+      "panels/debug-samples.ts",
+    ]) {
+      expect(fromPanels.has(f), `${f} phải nằm trong chunk lười`).toBe(true);
+      expect(
+        startup.has(f),
+        `${f} bị kéo vào gói khởi động (ai đó import tĩnh nó ở ui.ts / main.ts / arena-hud-view / ambush-view / skill-mastery?)`,
+      ).toBe(false);
+    }
+    // hai hàm định dạng dùng chung ở module lá để bảng chặn đường / luyện chiêu không kéo `world-boss-view.ts` về gói khởi động
+    expect(startup.has("num-fmt.ts")).toBe(true);
+  });
+
+  it("`ui.ts` nối bảng Xã hội qua bộ chạy có hàng đợi, không giữ lại phần vẽ / kho tin (đã chuyển sang panels/social-modal.ts), và main.ts không import tĩnh hàm mẫu của shared", () => {
+    const ui = fs.readFileSync(path.join(here, "ui.ts"), "utf8");
+    expect(ui).toMatch(
+      /createPanelRunner\(uiPanelsLoader, \(m\) => m\.social\.init\(socialDeps\)\)/,
+    );
+    for (const gone of [
+      "function renderSocialRank",
+      "function renderSocialTabs",
+      "function renderWbBanner",
+      "function renderWbTab",
+      "function syncWbTick",
+      "function renderAch",
+      "function requestAch",
+      "const socialBoards = new Map",
+      "const achNew = new Set",
+    ])
+      expect(ui.includes(gone), `${gone} còn trong ui.ts`).toBe(false);
+    // ui.ts không import giá trị nào từ shared/src/social.ts (BOARD_IDS...) lẫn các module view của bảng: nếu có, Rollup kéo chúng về gói khởi động
+    for (const mod of ["./board-view", "./achievement-view", "./world-boss-view"])
+      expect(ui.includes(`from "${mod}"`), `ui.ts import tĩnh ${mod}`).toBe(false);
+    const code = ui
+      .split("\n")
+      .filter((l) => !/^\s*(\/\/|\/\*|\*)/.test(l))
+      .join("\n"); // bỏ dòng chú thích (có nhắc tên để giải thích)
+    expect(code).not.toMatch(/\bBOARD_IDS\b|\bBOARD_LABELS\b|\bWORLD_BOSS_SCHEDULE\b/);
+    const main = fs.readFileSync(path.join(here, "main.ts"), "utf8");
+    expect(main).not.toMatch(
+      /^\s+(sampleSectHall|sampleBoards|sampleWorldBossEvent|sampleAchievements),?\s*$/m,
+    );
+    expect(main).toContain("debugSamples");
+    expect(fs.readFileSync(path.join(here, "ui-panels.ts"), "utf8")).toContain(
+      'export * as social from "./panels/social-modal"',
+    );
+  });
+
   it("mã trong panels/ chỉ import module LÁ: KHÔNG import ui.ts (vòng phụ thuộc với vỏ mỏng của ui.ts)", () => {
     const dir = path.join(here, "panels");
     const panels = fs.readdirSync(dir).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
