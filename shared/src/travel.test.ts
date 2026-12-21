@@ -125,6 +125,8 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "tho_mo_ho_tam_chi",
       "lai_buon_vong_quan",
       "thu_bia_hat",
+      "an_gia_thanh_xa",
+      "an_gia_tam_thuy",
     ]);
     // Kiếm Trạch (#1703 lát 9-B1 / 9-C): thợ rèn Đoạn Lão Thiết (bộ VIII) và bốn NPC giao việc chương 9
     expect(npcsOfMap(KIEM_TRACH_ID).map((n) => n.id)).toEqual([

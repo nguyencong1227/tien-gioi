@@ -12329,6 +12329,22 @@ function drawNpcSprite(id) {
       beard: true,
       prop: "pack",
     },
+    // Thành Xa (ẩn giả kỳ ngộ lát 3, Vọng Quan): lão ngắm tòa thành ảo giữa trưa, áo tím xám, râu bạc, tay cầm tấm biển chỉ đường (prop tally).
+    an_gia_thanh_xa: {
+      robe: 0x9a7a9a,
+      trim: 0xe0d0e0,
+      hair: 0xe8e4da,
+      beard: true,
+      prop: "tally",
+    },
+    // Tầm Thủy (ẩn giả kỳ ngộ lát 3, Vọng Quan): người tìm nước đuổi theo ốc đảo, áo lục xám, râu bạc, đeo bầu nước (prop gourd).
+    an_gia_tam_thuy: {
+      robe: 0x5a8a8a,
+      trim: 0xcfe0dc,
+      hair: 0xe8e4da,
+      beard: true,
+      prop: "gourd",
+    },
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú CHƯA có sprite: ràng buộc mục 82 — chưa thêm NPC vào main;
     // dữ liệu + lời thoại ở docs/NGOAI_TRANG_DE_XUAT.md, vẽ sprite khi đưa NPC vào NPCS.)
   }[id];
@@ -13123,6 +13139,9 @@ function buildAtlas() {
     // Hai ẩn giả kỳ ngộ (#2037 lát 2, mục 83): lão canh biên Sương Canh (Lang Hoang) + lão mang tro Tro Viễn (Bến Vong Xuyên)
     "an_gia_suong_canh",
     "an_gia_binh_tro",
+    // Hai ẩn giả kỳ ngộ (#2037 lát 3, mục 83): ẩn giả Thành Xa (thành ảo giữa trưa) + ẩn giả Tầm Thủy (ốc đảo biết đi), Vọng Quan
+    "an_gia_thanh_xa",
+    "an_gia_tam_thuy",
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú KHÔNG vẽ sprite: ràng buộc mục 82 — chưa thêm NPC vào main)
   ]) {
     // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ
