@@ -292,7 +292,7 @@ async function main() {
     };
     serverDiag = () => {
       const c: any = world.ctrl.get(sid);
-      return `người: hp ${me.hp}/${me.maxHp} mp ${me.mp} dead ${me.dead} stunned ${c?.stunned} khiên ${hasStatus(c?.st, "shield", world.now)} windup ${!!c?.windup}; quái: hp ${mon.hp} cách ${Math.round(Math.hypot(mon.x - me.x, mon.y - me.y))} px; stand=(${stand.x},${stand.y}) me=(${me.x},${me.y}) mon=(${mon.x},${mon.y})`;
+      return `người: hp ${me.hp}/${me.maxHp} mp ${me.mp} dead ${me.dead} stunned ${c?.stunned} khiên ${hasStatus(c?.st, "shield", world.now)} windup ${!!c?.windup} hộ thể mạng ${world.shielded.has(sid)} hồn lìa xác ${world.ghosts.has(sid)} im lặng ${c?.silent}; quái: hp ${mon.hp} cách ${Math.round(Math.hypot(mon.x - me.x, mon.y - me.y))} px; stand=(${stand.x},${stand.y}) me=(${me.x},${me.y}) mon=(${mon.x},${mon.y})`;
     };
     await place(stand.x, stand.y);
     await T.waitFor(
