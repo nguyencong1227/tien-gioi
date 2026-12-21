@@ -1,0 +1,74 @@
+/* global process */
+// Sinh nền / thẻ tự làm (lô 2 của 137 mã GIU, mục 89, #2379) ra TRANG DUYỆT: `node client/scripts/nen/gen-nen.mjs --tu-lam [thư mục]`
+// (mặc định `docs/art/tu-lam`): mỗi mã ghi `<mã>/T.png` + một phương án T trong `manifest.json`, giữ nguyên mọi mã khác, khoá sắp theo mã
+// (cùng định dạng với `gen-assets.mjs --tu-lam`). `--xem <thư mục>`: thêm bản phóng x4 để xem. KHÔNG vào game: chưa tick T thì hình đang dùng giữ nguyên.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, URL } from "node:url";
+import { hoangTuyen } from "./hoang-tuyen.mjs";
+
+/** Các nền tự làm: mã trang duyệt -> hàm vẽ + chú thích + ngày. Mã đã có thẻ ở `duyet.json` (hình hiện tại ở đó) nên chỉ thêm phương án T. */
+export const NEN_TU_LAM = {
+  "NEN-11": {
+    ve: hoangTuyen,
+    chu_thich:
+      "Hoàng Tuyền 320x180 vẽ bằng mã: đêm tím, trăng quầng đỏ, cầu Nại Hà vòm đá qua sông Vong Xuyên, Quỷ Môn bên trái, điện Diêm La mờ bên phải, bỉ ngạn đỏ ven bờ, đèn hồn lam ngọc",
+    ngay: "2026-12-21",
+  },
+};
+
+export function ghiTuLam(dir) {
+  const file = path.join(dir, "manifest.json");
+  const manifest = fs.existsSync(file)
+    ? JSON.parse(fs.readFileSync(file, "utf-8"))
+    : { phien_ban: 1, ma: {} };
+  for (const [ma, v] of Object.entries(NEN_TU_LAM)) {
+    const s = v.ve();
+    fs.mkdirSync(path.join(dir, ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, ma, "T.png"), s.toPNG());
+    manifest.ma[ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [s.w, s.h],
+          so_khung: 1,
+          ngay: v.ngay,
+        },
+      ],
+    };
+  }
+  manifest.ma = Object.fromEntries(
+    Object.entries(manifest.ma).sort(([a], [b]) => (a < b ? -1 : 1)),
+  );
+  const text = JSON.stringify(manifest, null, 2).replace(
+    /\[\n\s+(\d+),\n\s+(\d+)\n\s+\]/g,
+    "[$1, $2]",
+  );
+  fs.writeFileSync(file, `${text}\n`);
+}
+
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+if (isMain) {
+  const arg = (k) => {
+    const i = process.argv.indexOf(k);
+    return i < 0
+      ? null
+      : process.argv[i + 1] && !process.argv[i + 1].startsWith("--")
+        ? process.argv[i + 1]
+        : "";
+  };
+  const tuLam = arg("--tu-lam");
+  if (tuLam !== null)
+    ghiTuLam(
+      path.resolve(tuLam || fileURLToPath(new URL("../../../docs/art/tu-lam", import.meta.url))),
+    );
+  const xem = arg("--xem");
+  if (xem) {
+    fs.mkdirSync(xem, { recursive: true });
+    for (const [ma, v] of Object.entries(NEN_TU_LAM))
+      fs.writeFileSync(path.join(xem, `${ma}-x4.png`), v.ve().scale(4).toPNG());
+  }
+}

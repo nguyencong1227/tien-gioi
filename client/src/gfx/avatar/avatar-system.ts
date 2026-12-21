@@ -28,8 +28,11 @@ import {
 import { AVATAR_ART_L0, robeDefaults, type AvatarArtManifest } from "./look-assets";
 import { AVATAR_PACK_BASE_URL } from "./shared-store";
 
-/** Trang atlas: 21 cột x 8 dòng ô 48x64 = 1008x512 px (~2 MB). Phaser 3.90 tải lại CẢ trang mỗi lần `refresh`, nên trang nhỏ rẻ hơn (thiết kế mục 7). */
-export const AVATAR_PAGE_COLS = 21;
+/**
+ * Trang atlas: 25 cột x 8 dòng ô 40x52 = 1000x416 px (~1,66 MB; cỡ U người dùng chốt 21/12, mục 86 + 89; trước đó 21 x 8 ô 48x64 = 1008x512 = 2,06 MB). Phaser 3.90 tải lại CẢ trang mỗi lần `refresh`,
+ * nên trang nhỏ rẻ hơn (thiết kế mục 7). Giữ 8 dòng, nới lên 25 cột (cột còn lọt 1024 px): hàng 6 khung xếp 4 hàng / dòng thay vì 3, nên số người ghép trọn bộ L0 (idle + walk + slash x 3 hướng) vừa MỘT trang tăng 3 -> 4 mà trang nhẹ hơn 19 %.
+ */
+export const AVATAR_PAGE_COLS = 25;
 export const AVATAR_PAGE_LINES = 8;
 
 /**
