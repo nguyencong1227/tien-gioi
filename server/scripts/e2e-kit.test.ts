@@ -327,10 +327,19 @@ describe("e2e-kit: waitVulnerable (chờ hết hộ thể mạng / hồn lìa x�
   const SID = "sid-a";
   const mk = () => ({ shielded: new Set<string>(), ghosts: new Set<string>() });
 
-  it("không bị bảo vệ: xong ngay, không chờ", async () => {
-    const t0 = Date.now();
-    await waitVulnerable(mk(), SID, 5000);
-    expect(Date.now() - t0).toBeLessThan(40);
+  /**
+   * Đường nhanh xong trong MICROTASK (không có `sleep` nào); đường chờ ít nhất một `sleep(50)` là macrotask nên vẫn chưa xong sau vài lượt microtask.
+   * Kiểm bằng microtask thay vì ngưỡng ms cố định: máy tải cao một lần hệ điều hành giành lõi > 40 ms làm ca đỏ oan (#1577 (2), nit của B ở #2363).
+   */
+  const settledInMicrotasks = async (p: Promise<void>) => {
+    let done = false;
+    void p.then(() => (done = true));
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    return done;
+  };
+
+  it("không bị bảo vệ: xong ngay (trong microtask), không chờ", async () => {
+    expect(await settledInMicrotasks(waitVulnerable(mk(), SID, 5000))).toBe(true);
   });
 
   it("đang hộ thể mạng: CHỜ tới khi hộ thể gỡ rồi mới xong (không xong sớm)", async () => {
@@ -369,9 +378,7 @@ describe("e2e-kit: waitVulnerable (chờ hết hộ thể mạng / hồn lìa x�
     const w = mk();
     w.shielded.add("sid-khac");
     w.ghosts.add("sid-khac-nua");
-    const t0 = Date.now();
-    await waitVulnerable(w, SID, 5000);
-    expect(Date.now() - t0).toBeLessThan(40);
+    expect(await settledInMicrotasks(waitVulnerable(w, SID, 5000))).toBe(true);
   });
 
   it("hết hạn mà vẫn được bảo vệ: ném lỗi RÕ kèm trạng thái (không lặng lẽ để đòn bị nuốt)", async () => {
