@@ -863,7 +863,7 @@ export const NPCS: NpcDef[] = [
       "Mị Ảnh Trạm dựng ở đầu rừng, đèn thắp suốt đêm để người lạc biết đường về. Ra ngoài vòng đèn thì đừng tin tiếng ai gọi tên mình.",
       "Trong rừng này cáo không chỉ là cáo. Ngân Hồ lông bạc dưới trăng như sương; nó hóa người ở đầu cầu, đến khi đuôi lòi ra mới biết.",
       "Gặp Ngũ Vĩ Yêu Hồ thì giữ chặt tai mình. Năm cái đuôi, mỗi cái giữ một gương mặt người nó từng ăn; nó nói chuyện bằng giọng của kẻ ngươi quen.",
-      "Kẻ đứng đầu bãi này, người ta kể đã thấy hắn ngồi uống trà trong phủ một thế gia ở Tây Minh. Ta chỉ giữ trạm, không bàn chuyện thế gia.",
+      "Kẻ đứng đầu bãi này, người ta kể đã thấy hắn ngồi uống trà trong phủ một thế gia bên nhân tộc. Ta chỉ giữ trạm, không bàn chuyện thế gia.",
       "Có việc săn hồ thì nói với ta. Trạm không đủ người, ai chịu ra tay đều được trả bằng đan dược và tu vi.",
     ],
     color: 0x5a3a7a,
