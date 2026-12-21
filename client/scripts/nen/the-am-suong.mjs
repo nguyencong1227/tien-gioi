@@ -23,7 +23,7 @@ const P = {
 };
 
 /** Cây chết trơ cành: thân nghiêng thắt nút, các cành cong gãy vươn lên, sợi rêu rủ ở vài nhánh. */
-function cayChet(n, seed, x, y, cao, mau, reu) {
+export function cayChet(n, seed, x, y, cao, mau, reu) {
   const r = rng(seed);
   const nhanh = (x0, y0, goc, dai, day, tang) => {
     let cx = x0;

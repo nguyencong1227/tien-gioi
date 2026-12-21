@@ -866,6 +866,45 @@
         }
       ]
     },
+    "NEN-08": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-08/T.png",
+          "chu_thich": "thẻ trùm Hắc Giao 180x180 vẽ bằng mã: giao long đen vây gai sống lưng vồng mình trên bãi bùn rêu giữa đầm sương, cổ vươn cao há miệng nhe nanh, cây chết hai bên, nước phản chiếu",
+          "co_goc": [180, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-09": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-09/T.png",
+          "chu_thich": "thẻ trùm Thiên Hàn Vương 180x180 vẽ bằng mã: người khổng lồ bằng băng cắt mặt như tinh thể, vương miện gai, mắt và lõi ngực sáng lam, đứng giữa hồ băng dưới trời bão tuyết, vách núi hai bên",
+          "co_goc": [180, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-10": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-10/T.png",
+          "chu_thich": "thẻ trùm Linh Hư Yêu Vương 180x180 vẽ bằng mã: hươu lông lam sẫm đứng nghiêng trên gờ đá trong hang ngọc, gạc ngọc phát sáng nhiều nhánh, bờm sáng ở cổ, tinh thể ngọc và nấm sáng hai bên",
+          "co_goc": [180, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "NEN-11": {
       "phuong_an": [
         {
@@ -873,6 +912,19 @@
           "ten": "tự làm v1",
           "anh": "NEN-11/T.png",
           "chu_thich": "Hoàng Tuyền 320x180 vẽ bằng mã: đêm tím, trăng quầng đỏ, cầu Nại Hà vòm đá qua sông Vong Xuyên, Quỷ Môn bên trái, điện Diêm La mờ bên phải, bỉ ngạn đỏ ven bờ, đèn hồn lam ngọc",
+          "co_goc": [320, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-12": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-12/T.png",
+          "chu_thich": "nền đấu trường chặn đường 320x180 vẽ bằng mã: đèo núi hoang lúc hoàng hôn, đường đất uốn vào khe núi, bãi trống giữa, cờ đỏ rách trên cột nghiêng, cột đá mốc, xe hàng lật bánh gãy, cây khô, quạ",
           "co_goc": [320, 180],
           "so_khung": 1,
           "ngay": "2026-12-21"

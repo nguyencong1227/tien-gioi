@@ -6,13 +6,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { dangNhap } from "./dang-nhap.mjs";
+import { dauTruong } from "./dau-truong.mjs";
 import { hoangTuyen } from "./hoang-tuyen.mjs";
 import { theAmSuong } from "./the-am-suong.mjs";
+import { theHacGiao } from "./the-hac-giao.mjs";
 import { theHacPhong } from "./the-hac-phong.mjs";
 import { theHanVan } from "./the-han-van.mjs";
+import { theHanVuong } from "./the-han-vuong.mjs";
 import { theLacHa } from "./the-lac-ha.mjs";
 import { theLinhHu } from "./the-linh-hu.mjs";
 import { theXichMang } from "./the-xich-mang.mjs";
+import { theYeuVuong } from "./the-yeu-vuong.mjs";
 
 /** Các nền tự làm: mã trang duyệt -> hàm vẽ + chú thích + ngày. Mã đã có thẻ ở `duyet.json` (hình hiện tại ở đó) nên chỉ thêm phương án T. */
 export const NEN_TU_LAM = {
@@ -56,6 +60,30 @@ export const NEN_TU_LAM = {
     ve: theXichMang,
     chu_thich:
       "thẻ trùm Xích Mãng 180x180 vẽ bằng mã: trăn đỏ khổng lồ vằn sẫm cuộn khúc trên tảng đá rêu, cổ ngẩng cao lè lưỡi, cành đào hồng hai góc trên, núi đá đỏ nhọn sau sương chiều",
+    ngay: "2026-12-21",
+  },
+  "NEN-08": {
+    ve: theHacGiao,
+    chu_thich:
+      "thẻ trùm Hắc Giao 180x180 vẽ bằng mã: giao long đen vây gai sống lưng vồng mình trên bãi bùn rêu giữa đầm sương, cổ vươn cao há miệng nhe nanh, cây chết hai bên, nước phản chiếu",
+    ngay: "2026-12-21",
+  },
+  "NEN-09": {
+    ve: theHanVuong,
+    chu_thich:
+      "thẻ trùm Thiên Hàn Vương 180x180 vẽ bằng mã: người khổng lồ bằng băng cắt mặt như tinh thể, vương miện gai, mắt và lõi ngực sáng lam, đứng giữa hồ băng dưới trời bão tuyết, vách núi hai bên",
+    ngay: "2026-12-21",
+  },
+  "NEN-10": {
+    ve: theYeuVuong,
+    chu_thich:
+      "thẻ trùm Linh Hư Yêu Vương 180x180 vẽ bằng mã: hươu lông lam sẫm đứng nghiêng trên gờ đá trong hang ngọc, gạc ngọc phát sáng nhiều nhánh, bờm sáng ở cổ, tinh thể ngọc và nấm sáng hai bên",
+    ngay: "2026-12-21",
+  },
+  "NEN-12": {
+    ve: dauTruong,
+    chu_thich:
+      "nền đấu trường chặn đường 320x180 vẽ bằng mã: đèo núi hoang lúc hoàng hôn, đường đất uốn vào khe núi, bãi trống giữa, cờ đỏ rách trên cột nghiêng, cột đá mốc, xe hàng lật bánh gãy, cây khô, quạ",
     ngay: "2026-12-21",
   },
   "NEN-11": {

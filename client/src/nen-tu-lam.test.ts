@@ -43,7 +43,11 @@ const CASES = [
   "NEN-05",
   "NEN-06",
   "NEN-07",
+  "NEN-08",
+  "NEN-09",
+  "NEN-10",
   "NEN-11",
+  "NEN-12",
 ] as const;
 
 type Manifest = { ma: Record<string, { phuong_an: Record<string, unknown>[] }> };
@@ -420,5 +424,218 @@ describe("thẻ trùm NEN-07 Xích Mãng: trăn đỏ trên đá rêu dưới ho
     const nui = (r: number, g: number, b: number) =>
       r > 110 && r < 170 && g < 110 && b < 110 && r - g > 30;
     expect(dem(p, nui, 70, 110, 30, 60)).toBeGreaterThan(100);
+  });
+});
+
+describe("thẻ trùm NEN-08 Hắc Giao: giao long đen trên bãi bùn giữa đầm sương", () => {
+  const dem = (
+    p: Img,
+    f: (r: number, g: number, b: number) => boolean,
+    x0 = 0,
+    x1 = p.w,
+    y0 = 0,
+    y1 = p.h,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!)) n++;
+      }
+    return n;
+  };
+  const den = (r: number, g: number, b: number) => r + g + b < 120;
+  it("tông LỤC SƯƠNG (lục trung bình > đỏ + 8, > lam + 8)", () => {
+    const p = img(outA, "NEN-08");
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    for (let i = 0; i < p.data.length; i += 4) {
+      r += p.data[i]!;
+      g += p.data[i + 1]!;
+      b += p.data[i + 2]!;
+    }
+    expect(g).toBeGreaterThan(r + 8 * p.w * p.h);
+    expect(g).toBeGreaterThan(b + 8 * p.w * p.h);
+  });
+  it("giao long là khối ĐEN lớn giữa thẻ, có vây gai trên lưng khúc vồng", () => {
+    const p = img(outA, "NEN-08");
+    expect(dem(p, den, 40, 170, 55, 145)).toBeGreaterThan(2800);
+    // gai: tam giác xám lục (tổng 150..280, không ngả đỏ) nhô trên sống lưng khúc vồng; trời sương sáng hơn, cây xa không có màu này
+    const gai = (r: number, g: number, b: number) => r + g + b >= 150 && r + g + b <= 280 && g >= r;
+    expect(dem(p, gai, 90, 170, 60, 86)).toBeGreaterThan(40);
+  });
+  it("đầu bên trái-trên há miệng: lòng miệng đỏ thẫm, nanh trắng, mắt vàng", () => {
+    const p = img(outA, "NEN-08");
+    expect(dem(p, (r, g, b) => r > 80 && g < 50 && b < 60, 25, 75, 38, 70)).toBeGreaterThan(90);
+    expect(dem(p, (r, g, b) => r > 220 && g > 220 && b > 200, 25, 75, 38, 70)).toBeGreaterThan(6);
+    expect(
+      dem(p, (r, g, b) => r > 200 && g > 170 && b < 90, 25, 75, 38, 70),
+    ).toBeGreaterThanOrEqual(3);
+  });
+  it("cây chết tối ở HAI bên khung", () => {
+    const p = img(outA, "NEN-08");
+    expect(dem(p, den, 0, 24, 0, 150)).toBeGreaterThan(800);
+    expect(dem(p, den, 160, p.w, 0, 150)).toBeGreaterThan(300);
+  });
+});
+
+describe("thẻ trùm NEN-09 Thiên Hàn Vương: người khổng lồ băng giữa hồ băng", () => {
+  const dem = (
+    p: Img,
+    f: (r: number, g: number, b: number) => boolean,
+    x0 = 0,
+    x1 = p.w,
+    y0 = 0,
+    y1 = p.h,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!)) n++;
+      }
+    return n;
+  };
+  it("tông LẠNH (lam trung bình > đỏ + 30)", () => {
+    const p = img(outA, "NEN-09");
+    let r = 0;
+    let b = 0;
+    for (let i = 0; i < p.data.length; i += 4) {
+      r += p.data[i]!;
+      b += p.data[i + 2]!;
+    }
+    expect(b).toBeGreaterThan(r + 30 * p.w * p.h);
+  });
+  it("thân băng sáng lam chiếm giữa thẻ, có viền sẫm tách mảng, vương miện gai trên đầu", () => {
+    const p = img(outA, "NEN-09");
+    const bang = (r: number, g: number, b: number) => b > 200 && b > r + 25;
+    expect(dem(p, bang, 60, 120, 56, 146)).toBeGreaterThan(2000);
+    expect(dem(p, bang, 80, 100, 12, 40)).toBeGreaterThan(50);
+    expect(dem(p, (r, g, b) => r + g + b < 130, 40, 140, 40, 152)).toBeGreaterThan(500);
+  });
+  it("mắt và lõi ngực PHÁT SÁNG lam ngọc (chỉ ở đó: không lẫn ra cảnh)", () => {
+    const p = img(outA, "NEN-09");
+    const lam = (r: number, g: number, b: number) => r < 200 && g > 220 && b > 240;
+    const mat = dem(p, lam, 80, 100, 44, 54);
+    const loi = dem(p, lam, 84, 96, 68, 84);
+    expect(mat).toBeGreaterThan(8);
+    expect(loi).toBeGreaterThan(20);
+    expect(dem(p, lam)).toBe(mat + loi);
+  });
+  it("vách núi lam sẫm ở HAI bên", () => {
+    const p = img(outA, "NEN-09");
+    const vach = (r: number, g: number, b: number) => r + g + b < 360 && b > r + 20;
+    expect(dem(p, vach, 0, 36, 70, 130)).toBeGreaterThan(1000);
+    expect(dem(p, vach, 144, p.w, 80, 130)).toBeGreaterThan(1000);
+  });
+});
+
+describe("thẻ trùm NEN-10 Linh Hư Yêu Vương: hươu gạc ngọc trong hang ngọc", () => {
+  const dem = (
+    p: Img,
+    f: (r: number, g: number, b: number) => boolean,
+    x0 = 0,
+    x1 = p.w,
+    y0 = 0,
+    y1 = p.h,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!)) n++;
+      }
+    return n;
+  };
+  const ngoc = (r: number, g: number, b: number) => g > 200 && b > 190 && r < 230;
+  it("hang TỐI tông lam ngọc (lục, lam > đỏ + 30; sáng TB < 80), cùng vùng với NEN-04", () => {
+    const p = img(outA, "NEN-10");
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    for (let i = 0; i < p.data.length; i += 4) {
+      r += p.data[i]!;
+      g += p.data[i + 1]!;
+      b += p.data[i + 2]!;
+    }
+    const n = p.w * p.h;
+    expect(g).toBeGreaterThan(r + 30 * n);
+    expect(b).toBeGreaterThan(r + 30 * n);
+    expect((r + g + b) / 3 / n).toBeLessThan(80);
+  });
+  it("gạc NGỌC phát sáng trên đầu hươu (nửa trên-trái), tinh thể ngọc hai bên chân", () => {
+    const p = img(outA, "NEN-10");
+    expect(dem(p, ngoc, 30, 110, 5, 52)).toBeGreaterThan(300);
+    expect(dem(p, ngoc, 10, 46, 130, 160)).toBeGreaterThan(150);
+    expect(dem(p, ngoc, 136, 176, 125, 160)).toBeGreaterThan(150);
+  });
+  it("thân hươu lông lam có viền sẫm, bờm sáng ở mép trước cổ, bốn chân xuống gờ đá", () => {
+    const p = img(outA, "NEN-10");
+    // lưng sáng của lông (nền hang có màu gần lông THƯỜNG nên đếm phần lông SÁNG phía đèn)
+    const longSang = (r: number, g: number, b: number) => r > 80 && r < 120 && g > 160 && b > 170;
+    expect(dem(p, longSang, 72, 136, 84, 116)).toBeGreaterThan(120);
+    const vien = (r: number, g: number, b: number) => r + g + b < 70;
+    expect(dem(p, vien, 40, 145, 45, 155)).toBeGreaterThan(500);
+    expect(dem(p, vien, 74, 132, 118, 150)).toBeGreaterThan(180);
+    expect(
+      dem(p, (r, g, b) => r > 110 && g > 190 && b > 180 && g < 235, 55, 80, 68, 108),
+    ).toBeGreaterThan(120);
+  });
+});
+
+describe("NEN-12 đấu trường chặn đường: đèo hoang lúc hoàng hôn", () => {
+  const dem = (
+    p: Img,
+    f: (r: number, g: number, b: number) => boolean,
+    x0 = 0,
+    x1 = p.w,
+    y0 = 0,
+    y1 = p.h,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!)) n++;
+      }
+    return n;
+  };
+  const sang = (p: Img, y0: number, y1: number) => {
+    let s = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = 0; x < p.w; x++) {
+        const i = (y * p.w + x) * 4;
+        s += p.data[i]! + p.data[i + 1]! + p.data[i + 2]!;
+      }
+    return s / 3 / ((y1 - y0) * p.w);
+  };
+  it("tông HOÀNG HÔN ấm (đỏ TB > lam + 30), trời tối ở đỉnh sáng dần về chân trời", () => {
+    const p = img(outA, "NEN-12");
+    let r = 0;
+    let b = 0;
+    for (let i = 0; i < p.data.length; i += 4) {
+      r += p.data[i]!;
+      b += p.data[i + 2]!;
+    }
+    expect(r).toBeGreaterThan(b + 30 * p.w * p.h);
+    expect(sang(p, 60, 80)).toBeGreaterThan(sang(p, 0, 12) + 40);
+  });
+  it("đường đất giữa tiền cảnh, cỏ hai bên (đất không lan ra mép)", () => {
+    const p = img(outA, "NEN-12");
+    const dat = (r: number, g: number, b: number) =>
+      r > 110 && r < 200 && g > 80 && g < 150 && b < 110 && r - b > 40 && r - g < 45 && r - g > 15;
+    expect(dem(p, dat, 120, 210, 150, p.h)).toBeGreaterThan(1200);
+    expect(dem(p, dat, 0, 80, 150, p.h)).toBeLessThan(50);
+  });
+  it("ba cờ đỏ rách (trái, giữa xa, phải) và cây khô tối hai bên vách", () => {
+    const p = img(outA, "NEN-12");
+    const vai = (r: number, g: number, b: number) => r > 170 && g < 90 && b < 80;
+    expect(dem(p, vai, 34, 64, 100, 150)).toBeGreaterThan(250);
+    expect(dem(p, vai, 134, 150, 98, 125)).toBeGreaterThan(50);
+    expect(dem(p, vai, 264, 284, 100, 135)).toBeGreaterThan(100);
+    const den = (r: number, g: number, b: number) => r + g + b < 90;
+    expect(dem(p, den, 0, 60, 60, 125)).toBeGreaterThan(180);
+    expect(dem(p, den, 270, p.w, 60, 130)).toBeGreaterThan(180);
   });
 });
