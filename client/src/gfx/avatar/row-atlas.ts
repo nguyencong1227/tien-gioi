@@ -8,7 +8,7 @@
  *
  * - **Lưới ô:** trang chia thành `cols x lines` ô, mỗi ô đúng MỘT khung (`cellW x cellH`). Mọi hàng cao đúng một ô và rộng `cells`
  *   ô liền nhau trên cùng một dòng. Độ rộng hàng chỉ nhận vài giá trị rời rạc (2, 4, 5, 6 khung) nên bị phân mảnh rất ít; kích
- *   thước khung là THAM SỐ (chưa chốt 48x64 hay 40x52: `AVATAR_FRAME` ở `shared/`), không có số cứng ở đây.
+ *   thước khung là THAM SỐ (`AVATAR_FRAME` ở `shared/`, đã chốt 40x52 ở mục 89), không có số cứng ở đây.
  * - **Đếm tham chiếu:** `acquire` tăng, `release` giảm. Hàng còn tham chiếu (người đang trong vùng nhìn dùng nó) KHÔNG BAO GIỜ bị
  *   gỡ. Hàng hết tham chiếu vẫn nằm lại làm bộ nhớ đệm cho tới khi cần chỗ (LRU) hoặc quá hạn (`trim`).
  * - **Hết chỗ:** thêm trang (tới `maxPages`) trước, rồi mới gỡ hàng không ai dùng, ÍT MỚI NHẤT trước: chọn đoạn ô mà tập hàng phải

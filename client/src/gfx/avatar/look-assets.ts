@@ -15,7 +15,7 @@ import { dyePaletteOf } from "./palettes";
 
 /** Những gì gói hình CÓ (một bộ ảnh lớp ở một cỡ khung). Mỗi ô là danh sách mã có hình; mục ĐẦU là mặc định khi mã khác không có hình. */
 export interface AvatarArtManifest {
-  /** Thư mục cỡ khung (`48x64` / `40x52`), khớp `docs/art/ngoai-hinh/l0/<cỡ>/`. */
+  /** Thư mục cỡ khung (`40x52` = cỡ U người dùng chốt; `48x64` chỉ còn làm bản đối chiếu ở `docs/art`), khớp `docs/art/ngoai-hinh/l0/<cỡ>/`. */
   readonly size: string;
   readonly hair: readonly number[];
   readonly face: readonly number[];
@@ -27,9 +27,9 @@ export interface AvatarArtManifest {
   readonly states: readonly AvatarState[];
 }
 
-/** Mẫu L0 của Dev I (#1996/#2009): một kiểu tóc, một mặt, một hài, một kiếm, một y phục. Thay bằng bảng của gói thật khi có (cỡ khung chờ người dùng chốt). */
+/** Mẫu L0 của Dev I (#1996/#2009): một kiểu tóc, một mặt, một hài, một kiếm, một y phục. Thay bằng bảng của gói thật khi có (cỡ khung đã chốt 40x52, #2365). */
 export const AVATAR_ART_L0: AvatarArtManifest = {
-  size: "48x64",
+  size: "40x52",
   hair: [1],
   face: [1],
   boots: [1],
