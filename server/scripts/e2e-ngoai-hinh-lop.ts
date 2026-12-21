@@ -404,8 +404,9 @@ async function main() {
       // người 2 rời: thực thể bị gỡ và các hàng họ giữ được THẢ (rút khỏi bộ nhớ đệm khi cắt tỉa; hàng còn người giữ thì không bị rút)
       const look2 = ((await ev(ent(room2.sessionId))) as { look: string }).look;
       // giả lúc người 2 đang giữa đòn (đã được đếm vào `fxShown`): gỡ thực thể phải rút nó khỏi tập, không giữ tham chiếu tới thực thể đã huỷ (nit của A ở #2401)
+      // (`hideFxTrail` bị chặn tới khi kiểm xong: nếu không, khung kế tiếp tự rút người 2 khỏi tập vì họ không đánh, và kiểm không còn đo ĐƯỜNG GỠ thực thể)
       await ev(
-        `(() => { const sc = window.__scene; const e2 = sc.players.get(${JSON.stringify(room2.sessionId)}); window.__fxProbe = e2; sc.fxShown.add(e2); return sc.fxShown.has(e2); })()`,
+        `(() => { const sc = window.__scene; const e2 = sc.players.get(${JSON.stringify(room2.sessionId)}); window.__fxProbe = e2; sc.fxShown.add(e2); sc.hideFxTrail = () => {}; return sc.fxShown.has(e2); })()`,
       );
       room2.leave();
       await T.waitFor(
@@ -413,7 +414,9 @@ async function main() {
         "người 2 rời: thực thể bị gỡ",
       );
       must(
-        (await ev(`window.__scene.fxShown.has(window.__fxProbe)`)) === false,
+        (await ev(
+          `(() => { const sc = window.__scene; const held = sc.fxShown.has(window.__fxProbe); delete sc.hideFxTrail; return held; })()`,
+        )) === false,
         "người 2 rời: `fxShown` không còn giữ thực thể đã huỷ",
       );
       const evicted = (await ev(
