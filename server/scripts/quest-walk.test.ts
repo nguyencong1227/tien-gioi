@@ -20,6 +20,7 @@ import {
   buildDangerPenaltyMap,
   estimateDropsRequired,
   findDropsFor,
+  huntDiag,
   findMapForMonster,
   findPortalTo,
   getPatrolPoints,
@@ -600,5 +601,35 @@ describe("quest-walk: vòng áp sát cổng theo TIẾN ĐỘ, không theo ngân
       }),
     ).rejects.toThrow("connection_closed");
     expect(r.calls()).toBe(1);
+  });
+});
+
+describe("quest-walk: chẩn đoán lúc hết hạn săn (#2031, ca 'long_tho' CI 21/12)", () => {
+  const base = {
+    elapsedMs: 100_012,
+    budgetMs: 100_000,
+    qtyStart: 0,
+    qtyNow: 2,
+    lootVisible: 3,
+    lootSkipped: 1,
+    lootTried: 2,
+    targetsAlive: 4,
+    hp: 812.4,
+    maxHp: 1000,
+  };
+
+  it("nêu đủ từng số liệu, đúng nghĩa từng chỗ (không đảo bỏ qua / đã thử, vật phẩm đầu -> nay)", () => {
+    const s = huntDiag(base);
+    expect(s).toContain("100012 ms / hạn 100000 ms");
+    expect(s).toContain("vật phẩm 0 -> 2");
+    expect(s).toContain("đồ rơi thấy 3, bỏ qua 1, đã thử nhặt 2");
+    expect(s).toContain("quái đích còn sống 4");
+    expect(s).toContain("khí huyết bot 812/1000");
+  });
+
+  it("không thấy bot thì nói rõ, không in NaN / null", () => {
+    const s = huntDiag({ ...base, hp: null, maxHp: null });
+    expect(s).toContain("khí huyết bot không thấy bot");
+    expect(s).not.toMatch(/NaN|null|undefined/);
   });
 });
