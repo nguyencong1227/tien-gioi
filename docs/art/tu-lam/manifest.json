@@ -775,6 +775,19 @@
         }
       ]
     },
+    "NEN-11": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-11/T.png",
+          "chu_thich": "Hoàng Tuyền 320x180 vẽ bằng mã: đêm tím, trăng quầng đỏ, cầu Nại Hà vòm đá qua sông Vong Xuyên, Quỷ Môn bên trái, điện Diêm La mờ bên phải, bỉ ngạn đỏ ven bờ, đèn hồn lam ngọc",
+          "co_goc": [320, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "NPC-01": {
       "phuong_an": [
         {

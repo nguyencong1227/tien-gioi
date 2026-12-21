@@ -76,11 +76,11 @@ const DIST = path.join(REPO, "client/dist");
 const DOC_PATH = path.join(REPO, "docs/HIEU_NANG_DI_DONG.md");
 const BUDGET_PATH = path.join(REPO, "client/perf-budget.json");
 const RESULTS_JSON_PATH = path.join(REPO, "docs/perf-mobile-results.json");
-// Gói hình ngoại hình theo lớp L0 (mục 81) CHƯA nằm trong `client/dist` (chờ người dùng chốt cỡ khung): kịch bản `?avatar=lop` cần nó, nên phục vụ thẳng từ `docs/art` ở `/assets/avatar/`
+// Gói hình ngoại hình theo lớp L0 (mục 81) CHƯA nằm trong `client/dist` (cỡ khung đã chốt 40x52, mục 86 + 89; gói vào `client/public` là lát sau của #2365): kịch bản `?avatar=lop` cần nó, nên phục vụ thẳng từ `docs/art` ở `/assets/avatar/`
 // (cùng cách `server/scripts/e2e-ngoai-hinh-lop.ts`; KHÔNG ghi gì vào kho)
 const AVATAR_PACK_DIR = path.join(REPO, "docs/art/ngoai-hinh/l0");
-// Trang atlas ngoại hình: 21 x 8 ô 48x64 = 1008 x 512 px RGBA (`AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` ở `gfx/avatar/avatar-system.ts`)
-const AVATAR_PAGE_BYTES = 1008 * 512 * 4;
+// Trang atlas ngoại hình: 25 x 8 ô 40x52 = 1000 x 416 px RGBA (`AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` ở `gfx/avatar/avatar-system.ts`; trước cỡ U là 21 x 8 ô 48x64 = 1008 x 512)
+const AVATAR_PAGE_BYTES = 1000 * 416 * 4;
 
 const MIMES = {
   ".html": "text/html; charset=utf-8",
