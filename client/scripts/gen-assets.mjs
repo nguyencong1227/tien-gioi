@@ -7,6 +7,7 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import zlib from "node:zlib";
 import { sigilRows } from "./book-marks.mjs";
+import { GIAO_NGAY, GIAO_TU_LAM, veGiao } from "./quai-tu-lam/giao.mjs";
 import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
 import { TRUM_NGAY, TRUM_TU_LAM, veTrum } from "./quai-tu-lam/trum.mjs";
 import { syncAssetDocs } from "./sync-asset-docs.mjs";
@@ -3508,6 +3509,17 @@ function drawWolfTuLam(step, p) {
  */
 function drawHatTuLam(id, step) {
   const r = veHat(id, step);
+  const s = new Surface(r.w, r.h);
+  s.data.set(r.data);
+  return s;
+}
+
+/**
+ * Giao tộc TỰ LÀM CHỜ DUYỆT (Q-29 Huyền Băng Giao, Q-30 Hàn Giao Hộ Vệ, #2378; vẽ ở `quai-tu-lam/giao.mjs`): CHỈ ra trang duyệt (`--tu-lam`,
+ * `--xem-thu-tu-lam`), KHÔNG vào gói `atlas:luyen_hu` (gói vẫn dựng từ `drawGiao`) cho tới khi người dùng tick T.
+ */
+function drawGiaoTuLam(id, step) {
+  const r = veGiao(id, step);
   const s = new Surface(r.w, r.h);
   s.data.set(r.data);
   return s;
@@ -13936,6 +13948,29 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // Giao tộc tự làm CHỜ DUYỆT (Q-29 / Q-30): dải hai nhịp đi, mỗi khung đúng cỡ khung trong gói `atlas:luyen_hu`
+  for (const id of Object.keys(GIAO_TU_LAM)) {
+    const v = GIAO_TU_LAM[id];
+    const frames = [drawGiaoTuLam(id, 0), drawGiaoTuLam(id, 1)];
+    const { w, h } = frames[0];
+    const strip = new Surface(w * frames.length, h);
+    frames.forEach((f, i) => strip.blit(f, i * w, 0));
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), strip.toPNG());
+    manifest.ma[v.ma] = {
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [w, h],
+          so_khung: frames.length,
+          ngay: GIAO_NGAY,
+        },
+      ],
+    };
+  }
   // Trùm tự làm CHỜ DUYỆT (T-17..): dải hai nhịp, mỗi khung đúng cỡ khung trong gói trùm của nó
   for (const id of Object.keys(TRUM_TU_LAM)) {
     const v = TRUM_TU_LAM[id];
@@ -14283,6 +14318,18 @@ if (xemThu >= 0) {
       fs.writeFileSync(
         path.join(dir, `bocap-moi-${id}-${step}.png`),
         drawHatTuLam(id, step).toPNG(),
+      );
+    }
+  // Giao tộc tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói `atlas:luyen_hu`, `moi` = tự làm), hai nhịp: `client/src/giao-toc-tu-lam.test.ts` giải mã
+  for (const id of Object.keys(GIAO_TU_LAM))
+    for (const step of [0, 1]) {
+      fs.writeFileSync(
+        path.join(dir, `giao-cu-${id}-${step}.png`),
+        drawMonsterFrame(id, step).toPNG(),
+      );
+      fs.writeFileSync(
+        path.join(dir, `giao-moi-${id}-${step}.png`),
+        drawGiaoTuLam(id, step).toPNG(),
       );
     }
   // Trùm tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói trùm, `moi` = tự làm), hai nhịp: `client/src/trum-tu-lam.test.ts` giải mã
