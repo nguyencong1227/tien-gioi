@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { dangNhap } from "./dang-nhap.mjs";
+import { dauTruong } from "./dau-truong.mjs";
 import { hoangTuyen } from "./hoang-tuyen.mjs";
 import { theAmSuong } from "./the-am-suong.mjs";
 import { theHacGiao } from "./the-hac-giao.mjs";
@@ -77,6 +78,12 @@ export const NEN_TU_LAM = {
     ve: theYeuVuong,
     chu_thich:
       "thẻ trùm Linh Hư Yêu Vương 180x180 vẽ bằng mã: hươu lông lam sẫm đứng nghiêng trên gờ đá trong hang ngọc, gạc ngọc phát sáng nhiều nhánh, bờm sáng ở cổ, tinh thể ngọc và nấm sáng hai bên",
+    ngay: "2026-12-21",
+  },
+  "NEN-12": {
+    ve: dauTruong,
+    chu_thich:
+      "nền đấu trường chặn đường 320x180 vẽ bằng mã: đèo núi hoang lúc hoàng hôn, đường đất uốn vào khe núi, bãi trống giữa, cờ đỏ rách trên cột nghiêng, cột đá mốc, xe hàng lật bánh gãy, cây khô, quạ",
     ngay: "2026-12-21",
   },
   "NEN-11": {
