@@ -65,6 +65,11 @@ describe("unguardedHurts: bộ kiểm có răng (mẫu nguồn tổng hợp)", (
     expect(unguardedHurts(src)).toEqual([3]);
   });
 
+  it("QUÊN `await` (hàm bất đồng bộ chạy nhưng đòn không chờ): bị bắt (nit của B ở #2364, đột biến X1)", () => {
+    const src = ["waitVulnerable(world, sid);", "hurtPlayer(world, sid, me, 10, m);"].join("\n");
+    expect(unguardedHurts(src)).toEqual([2]);
+  });
+
   it("chờ cho người KHÁC không che được đòn kế (mỗi đòn một lệnh chờ liền trước)", () => {
     const src = [
       "await waitVulnerable(world, sidA);",
