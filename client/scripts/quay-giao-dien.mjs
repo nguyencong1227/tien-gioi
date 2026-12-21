@@ -4,7 +4,7 @@
  * Ba khung: máy tính 1280x720 (DPR 1, chuột: cờ `--blink-settings` cho `pointer: fine` + `hover`), điện thoại 390x844 và 320x568 (DPR 2, giả lập CHẠM bật trước khi nạp
  * trang để `data-input` ra `touch`). Kịch bản in và KIỂM môi trường của từng khung (`data-input`, `pointer: fine`): sai khung thì đỏ.
  * Mỗi khung chụp HUD rồi lần lượt mở từng bảng bằng `window.__ui.toggle<Tên>(true)` (trên điện thoại bảng là tấm trượt đáy màn, khác hộp giữa màn của máy tính).
- * `--query "&gd=tulam" --ten -tulam`: chụp bản tự làm (thêm tham số URL, hậu tố tên tệp); mỗi lượt ghi `gd-<khung>-hop<hậu tố>.json` = hộp (x, y, rộng, cao) của ba thanh
+ * `--query "&gd=cu" --ten -cu`: chụp bản CŨ (thêm tham số URL, hậu tố tên tệp; bản tự làm là MẶC ĐỊNH từ mục 90 nên không cần tham số, bản trước lô đó là `&gd=cu`); mỗi lượt ghi `gd-<khung>-hop<hậu tố>.json` = hộp (x, y, rộng, cao) của ba thanh
  * chỉ số và hai cột HUD để so bố cục trước / sau.
  *
  * Chạy: npm run build -w client && node client/scripts/quay-giao-dien.mjs --out <thư mục> [--bang Inventory,CharModal] [--id outdated-modal] [--js "…"] [--re ".inv-slot:nth-child(3)"] [--trang-thai "#btn-settings"] [--do-mo] [--query "&gd=tulam"] [--ten -tulam]
@@ -136,7 +136,7 @@ try {
     } catch (e) {}`,
   });
 
-  const QUERY = argOf("--query", ""); // vd "&gd=tulam"
+  const QUERY = argOf("--query", ""); // vd "&gd=cu" (bản cũ)
   const TEN = argOf("--ten", "");
   // bảng mở bằng `window.__ui.toggle*(true)` (có sẵn với `?debug=1`): chạy được cả trên điện thoại (không bàn phím), nơi bảng là tấm trượt đáy màn
   const PANELS = argOf(

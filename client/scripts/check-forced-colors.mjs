@@ -22,10 +22,10 @@ const FRAMES = JSON.parse(argOf("--frames", "[[1280,720,false],[568,320,true],[3
 // [tên, id bảng, lệnh mở, lệnh đóng, đo TUYỆT ĐỐI (bảng có luật `Canvas` riêng khi ép màu: nền đặc, dải lề trái một màu, luật không rò ra ngoài khối @media), có dải đệm TRỐNG sát đáy không]:
 // bảng cuộn được (Cài đặt, Kết quả Bí cảnh ở cửa sổ thấp) có nội dung chạy tới sát đáy nên dải đáy có chữ, chỉ đo dải lề trái
 const HIDE = (id) => `document.getElementById("${id}").hidden = true`;
-// Bản giao diện tự làm `?gd=tulam` (#1830, mặc định TẮT): bốn bảng nhận khung ở lát 10a / 10b vẽ nét kép bằng `box-shadow` và góc ke bằng `background-image` gradient, đúng hai thứ chế độ ép màu GỠ.
-// Yêu cầu: khi ép màu, bản tự làm KHÔNG ĐƯỢC KHÁC bản mặc định ở những thứ còn lại để đọc bảng: màu nền ép (kể cả độ đặc), VIỀN thật (`border`: thứ duy nhất còn cho thấy mép bảng khi bóng đổ mất)
-// và hộp bố cục. Vì thế mỗi khung đo mọi bảng ở bản mặc định TRƯỚC rồi so bản tự làm với đúng số đó; các bảng có luật `Canvas` còn đo tuyệt đối ở CẢ HAI bản. Phím tắt không có luật ép màu riêng
-// (nền vốn đặc) nên chỉ so với bản mặc định.
+// Bản giao diện tự làm (`?gd=tulam`, #1830; BẬT mặc định từ mục 90, cửa thoát `?gd=cu`): bốn bảng nhận khung ở lát 10a / 10b vẽ nét kép bằng `box-shadow` và góc ke bằng `background-image` gradient, đúng hai thứ chế độ ép màu GỠ.
+// Yêu cầu: khi ép màu, bản tự làm KHÔNG ĐƯỢC KHÁC bản cũ (?gd=cu) ở những thứ còn lại để đọc bảng: màu nền ép (kể cả độ đặc), VIỀN thật (`border`: thứ duy nhất còn cho thấy mép bảng khi bóng đổ mất)
+// và hộp bố cục. Vì thế mỗi khung đo mọi bảng ở bản cũ (?gd=cu) TRƯỚC rồi so bản tự làm với đúng số đó; các bảng có luật `Canvas` còn đo tuyệt đối ở CẢ HAI bản. Phím tắt không có luật ép màu riêng
+// (nền vốn đặc) nên chỉ so với bản cũ (?gd=cu).
 const PANELS = [
   [
     "Phiên bản đã cũ",
@@ -77,14 +77,14 @@ const PANELS = [
     false,
   ],
 ];
-// [tên bản, đuôi URL]
+// [tên bản, đuôi URL]: BẢN CŨ (`?gd=cu`, cửa thoát từ lô đổi mặc định, mục 90) chạy TRƯỚC làm mốc, rồi bản tự làm (mặc định, không tham số)
 const VARIANTS = [
-  ["bản mặc định", ""],
-  ["?gd=tulam", "&gd=tulam"],
+  ["bản cũ ?gd=cu", "&gd=cu"],
+  ["bản tự làm (mặc định)", ""],
 ];
-/** số đo lúc ép màu của bản mặc định, khoá `<rộng>x<cao>|<id bảng>`, để so với bản tự làm */
+/** số đo lúc ép màu của bản cũ (`?gd=cu`), khoá `<rộng>x<cao>|<id bảng>`, để so với bản tự làm */
 const baseline = new Map();
-/** tự kiểm cuối kịch bản (A, review #1969): số lượt chạy THẬT SỰ mang lớp `gd-tulam` và số bảng đã so với bản mặc định; mất biến thể `?gd=tulam` thì mọi ca so sánh lặng lẽ biến mất mà kịch bản vẫn xanh */
+/** tự kiểm cuối kịch bản (A, review #1969): số lượt chạy THẬT SỰ mang lớp `gd-tulam` và số bảng đã so với bản cũ (?gd=cu); mất biến thể bản tự làm thì mọi ca so sánh lặng lẽ biến mất mà kịch bản vẫn xanh */
 let tuLamRuns = 0;
 let compared = 0;
 const RUNS = FRAMES.flatMap((f) => VARIANTS.map((v) => [...f, ...v]));
@@ -188,11 +188,11 @@ try {
       30000,
       100,
     );
-    // tự kiểm: đang đo ĐÚNG bản giao diện (thiếu lớp `gd-tulam` thì mọi ca của bản tự làm chỉ đo lại bản mặc định)
+    // tự kiểm: đang đo ĐÚNG bản giao diện (thiếu lớp `gd-tulam` thì mọi ca của bản tự làm chỉ đo lại bản cũ (?gd=cu))
     const tuLam = await evalJs(`document.documentElement.classList.contains("gd-tulam")`);
     check(
-      tuLam === (gdQuery !== ""),
-      `tự kiểm: lớp gd-tulam trên <html> ${gdQuery ? "CÓ" : "KHÔNG có"} (${tuLam})`,
+      tuLam === (gdQuery === ""),
+      `tự kiểm: lớp gd-tulam trên <html> ${gdQuery === "" ? "CÓ" : "KHÔNG có"} (${tuLam})`,
     );
     if (tuLam) tuLamRuns++;
     // Bản MẶC ĐỊNH (chưa ép màu) KHÔNG được đổi: hai luật `Canvas` / `ButtonText` chỉ được chạy khi ép màu. Đo TRƯỚC khi bật ép màu, trên cùng trang (A tìm ra khe hở khi duyệt #1960: đổi vỏ
@@ -267,26 +267,26 @@ try {
         const border = ["Top", "Right", "Bottom", "Left"].map((k) => cs["border" + k + "Style"] + " " + cs["border" + k + "Width"] + " " + cs["border" + k + "Color"]).join(" | ");
         return { alpha: p.length > 3 ? p[3] : 1, bg: cs.backgroundColor, l: r.left, t: r.top, w: r.width, h: r.height, vh: window.innerHeight, border, fca: cs.forcedColorAdjust };
       })()`);
-      // so bản tự làm với bản mặc định vừa đo ở CÙNG khung (bản mặc định chạy trước trong RUNS)
+      // so bản tự làm với bản cũ (?gd=cu) vừa đo ở CÙNG khung (bản cũ (?gd=cu) chạy trước trong RUNS)
       const key = `${w}x${h}|${id}`;
-      if (!gdQuery) baseline.set(key, m);
+      if (gdQuery !== "") baseline.set(key, m);
       else {
         const b = baseline.get(key);
-        check(Boolean(b), `[${name}] có số đo bản mặc định để so`);
+        check(Boolean(b), `[${name}] có số đo bản cũ (?gd=cu) để so`);
         if (b) {
           compared++;
           check(
             m.bg === b.bg && m.fca === b.fca,
-            `[${name}] ép màu: nền bản tự làm = bản mặc định (${m.bg}, forced-color-adjust ${m.fca}; mặc định ${b.bg}, ${b.fca})`,
+            `[${name}] ép màu: nền bản tự làm = bản cũ (?gd=cu) (${m.bg}, forced-color-adjust ${m.fca}; bản cũ ${b.bg}, ${b.fca})`,
           );
           check(
             m.border === b.border,
-            `[${name}] ép màu: viền bản tự làm = bản mặc định (${m.border}${m.border === b.border ? "" : `; mặc định ${b.border}`})`,
+            `[${name}] ép màu: viền bản tự làm = bản cũ (?gd=cu) (${m.border}${m.border === b.border ? "" : `; bản cũ ${b.border}`})`,
           );
           const box = (o) => [o.l, o.t, o.w, o.h].join(", ");
           check(
             box(m) === box(b),
-            `[${name}] ép màu: hộp bản tự làm = bản mặc định (${box(m)}${box(m) === box(b) ? "" : `; mặc định ${box(b)}`})`,
+            `[${name}] ép màu: hộp bản tự làm = bản cũ (?gd=cu) (${box(m)}${box(m) === box(b) ? "" : `; bản cũ ${box(b)}`})`,
           );
         }
       }
@@ -348,7 +348,7 @@ try {
   );
   check(
     compared === FRAMES.length * PANELS.length,
-    `tự kiểm: đã so bản tự làm với bản mặc định ở mọi khung x mọi bảng (${compared} / ${FRAMES.length * PANELS.length})`,
+    `tự kiểm: đã so bản tự làm với bản cũ (?gd=cu) ở mọi khung x mọi bảng (${compared} / ${FRAMES.length * PANELS.length})`,
   );
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
