@@ -177,7 +177,11 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     // `assets/ai/` (ảnh AI, mục 7 CREDITS.md / 2e RA_SOAT) tính trong "assets" nhưng đếm riêng
     const ai = under("assets/ai");
     expect(ai).toHaveLength(6); // login_bg.webp + 5 thẻ bản đồ (#513)
-    expect(under("assets")).toHaveLength(items.length + ai.length + 3); // 3 tệp tĩnh: tileset.png, atlas.png, atlas.json
+    // `assets/avatar-fx/` = sáu tờ vệt chiêu bám neo (cỡ U; #2365 PR 3), sao byte-giống `docs/art/ngoai-hinh/fx/<cỡ>/` (`goi-vet-game.test.ts` canh): mỗi tờ một `.json` + một `.png`
+    const vet = under("assets/avatar-fx");
+    expect(vet).toHaveLength(12);
+    // 3 tệp tĩnh: tileset.png, atlas.png, atlas.json
+    expect(under("assets")).toHaveLength(items.length + ai.length + vet.length + 3);
     expect(under("icons")).toHaveLength(5);
     expect(under("fonts")).toHaveLength(5);
     expect(items.length).toBe(
