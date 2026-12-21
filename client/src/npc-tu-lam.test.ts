@@ -617,7 +617,13 @@ describe("NPC ở trang duyệt (docs/art/tu-lam)", () => {
 });
 
 /** NPC tự làm CHỜ DUYỆT (`NPC_TU_LAM_CHO`, lô 1 của 137 mã GIU, mục 89, #2378): chỉ ở trang duyệt, atlas game vẫn là hình cũ. */
-const CHO_CASES = [["tho_ren_tuyet_dao", "NPC-16"]] as const;
+const CHO_CASES = [
+  ["tho_ren_tuyet_dao", "NPC-16"],
+  ["quan_uy_tuyet_dao", "NPC-17"],
+  ["lai_buon_tuyet_dao", "NPC-18"],
+  ["do_thap_tam_nuong", "NPC-19"],
+  ["doan_moc_thu", "NPC-20"],
+] as const;
 const maskOf = (p: Img) => {
   let s = "";
   for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) s += solid(p, x, y) ? "1" : "0";
@@ -724,5 +730,55 @@ describe("NPC tự làm CHỜ DUYỆT (NPC_TU_LAM_CHO): trang duyệt có, game 
     // vành lông trắng ngang trán + búa thép bên phải
     expect(box(0xf4f6f8, 9, 26, 9, 11)).toBeGreaterThanOrEqual(18);
     expect(box(0x6e737b, 26, 34, 9, 15)).toBeGreaterThanOrEqual(10);
+  });
+
+  const boxCho = (id: string, hex: number, x0: number, x1: number, y0: number, y1: number) => {
+    const p = moi(id);
+    let n = 0;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) if (solid(p, x, y) && hexAt(p, x, y) === hex) n++;
+    return n;
+  };
+
+  it("Quan úy Tuyết Đao (NPC-17): mũ SẮT (chỏm thép + che gáy) có chùm lông xanh, giáp, giáo; mày mảnh (không thành dải kính đen)", () => {
+    expect(boxCho("quan_uy_tuyet_dao", 0x6e7884, 11, 25, 2, 10)).toBeGreaterThanOrEqual(30);
+    expect(boxCho("quan_uy_tuyet_dao", 0x5a626c, 10, 11, 10, 15)).toBeGreaterThanOrEqual(8);
+    expect(boxCho("quan_uy_tuyet_dao", 0x3a6ab0, 8, 18, 1, 6)).toBeGreaterThanOrEqual(5);
+    expect(boxCho("quan_uy_tuyet_dao", 0xc8d4dc, 27, 34, 1, 10)).toBeGreaterThanOrEqual(6); // đầu giáo
+    expect(boxCho("quan_uy_tuyet_dao", 0x3a3a42, 15, 21, 12, 12)).toBe(0); // mày không dùng màu tóc sẫm
+  });
+
+  it("Lái buôn qua ải (NPC-18): mũ nỉ VÀNH RỘNG quá đầu + lông chim đỏ, chòm râu dê, khung gùi", () => {
+    expect(
+      boxCho("lai_buon_tuyet_dao", 0x5a4632, 7, 10, 7, 10) +
+        boxCho("lai_buon_tuyet_dao", 0x5a4632, 26, 29, 7, 10),
+    ).toBeGreaterThanOrEqual(4);
+    expect(boxCho("lai_buon_tuyet_dao", 0xc8323a, 22, 28, 1, 6)).toBeGreaterThanOrEqual(4);
+    expect(boxCho("lai_buon_tuyet_dao", 0x4a3f38, 17, 18, 19, 24)).toBeGreaterThanOrEqual(6); // râu dê
+    expect(boxCho("lai_buon_tuyet_dao", 0x9c6d44, 2, 9, 18, 25)).toBeGreaterThanOrEqual(10); // hòm hàng
+  });
+
+  it("Tán tu nữ (NPC-19): MẶT NỮ (không râu, không nếp má, môi hồng), búi + trâm, tóc mai dài, cung cao hơn người, bầu rượu", () => {
+    const id = "do_thap_tam_nuong";
+    expect(boxCho(id, 0x2b2623, 14, 22, 15, 26)).toBe(0); // không ria / râu màu tóc
+    expect(boxCho(id, 0xd06a6a, 17, 18, 17, 17)).toBe(2); // môi hồng
+    expect(boxCho(id, 0xe8a8a0, 14, 22, 16, 16)).toBe(2); // má hồng, không nếp má
+    expect(boxCho(id, 0xc9a24a, 13, 23, 4, 6)).toBeGreaterThanOrEqual(6); // trâm
+    expect(boxCho(id, 0x2b2623, 11, 12, 14, 20)).toBeGreaterThanOrEqual(10); // tóc mai dài
+    // cung: thân gỗ trải gần hết chiều cao khung (cao hơn người)
+    let hang = 0;
+    for (let y = 2; y <= 38; y++)
+      if (boxCho(id, 0x7a5230, 29, 34, y, y) + boxCho(id, 0xa8794a, 29, 34, y, y) > 0) hang++;
+    expect(hang).toBeGreaterThanOrEqual(30);
+    expect(boxCho(id, 0xb07a24, 6, 12, 30, 36)).toBeGreaterThanOrEqual(6); // bầu rượu
+  });
+
+  it("Người xem cờ (NPC-20): ôm BÀN CỜ trước bụng (mặt gỗ + lưới + quân đen / trắng), khăn nho sinh", () => {
+    const id = "doan_moc_thu";
+    expect(boxCho(id, 0xd6ac68, 12, 24, 25, 31)).toBeGreaterThanOrEqual(30);
+    expect(boxCho(id, 0xa8814a, 12, 24, 25, 31)).toBeGreaterThanOrEqual(20);
+    expect(boxCho(id, 0x1d1a16, 12, 24, 25, 31)).toBe(3);
+    expect(boxCho(id, 0xf3ecda, 12, 24, 25, 31)).toBe(3);
+    expect(boxCho(id, 0x6a8ab0, 7, 24, 7, 12)).toBeGreaterThanOrEqual(10); // đai khăn nho sinh
   });
 });
