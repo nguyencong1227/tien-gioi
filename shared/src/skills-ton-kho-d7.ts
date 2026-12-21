@@ -1,0 +1,103 @@
+// Chiêu tồn kho ĐỢT 7 (#2039): bốn chiêu lấp bốn ô hệ mỏng còn ZERO trong ma trận element×reqRealm — am r5, loi r5, hoa r6, tho r6.
+// Lấy từ công pháp Vạn Kiếp Tu Tiên `canh_gioi` 4-5 (ánh xạ `canh_gioi` n -> `reqRealm` n + 1), mỗi ô MỘT cơ chế khác biệt (đã đối chiếu `docs/NGUON_NOI_DUNG.md`
+// mục 3: bốn nguồn SẠCH, chưa dùng, KHÔNG trùng id): Khô Hồn Chưởng (am, suy yếu), Cửu Tiêu Ngự Lôi Quyết (loi, gắn dấu sét), Phần Thiên Chân Hỏa (hoa, AoE cháy),
+// Huyết Sơn Ma Thân (thổ, hộ thể). Chỉ tên chiêu / mô tả NGUYÊN VĂN nguồn, đổi tên riêng của nguồn ("Thiên Môn") sang cách nói trung tính. Khung `SKILL_MULT_CAP[5]`
+// (hit 4,1 / total 7) và `[6]` (hit 4,4 / total 8); rarity 3 nên sách CHỈ rơi từ quái bậc hợp cảnh giới (`items.ts` DROP_TABLES + `book-drop-realm.test.ts`), KHÔNG bán shop.
+// Hình đều đã có trong game (cone, bolt, zone, self + hộ thể) nên KHÔNG cần hình mới. Số là số KHỞI ĐIỂM, chốt bằng `server/src/balance/skills-dps.test.ts`; lệch thì chỉnh
+// `mult` / `cooldown`, đừng nới khung. Số LỆCH NGUỒN có chủ ý (nguồn -> game): `decay` 3 lượt -> `weaken` 4 lượt; dấu `loi_an` 2 lượt -> `mark_loi` 4 lượt (như `skills-khac.ts` cùng hạng); `burn` xác suất 0,5 -> 0,6; `phi` 29 -> `mpPct` 0,24 (Phần Thiên, cùng mức Huyết Sơn); hộ thể Huyết Sơn hồi 7 s (khuôn r2 / r4) -> 12 s (A, theo nit của B ở #2351: khiên hấp thụ `ratio x maxHp` nên cân bằng đo bằng ratio / hồi = 0,35 / 12 ~ 0,029, ngang Quy Xà Hộ Thể r6 0,4 / 14 ~ 0,029; hồi 7 s cho uptime ~86 % và 0,05 / s, cao nhất trong chín chiêu có khiên). `decay` nguồn -> `weaken` (tiền lệ `skills-khac.ts`); dấu nguồn (ratio bỏ, trạng thái dấu không ratio) -> `mark_loi`; `dang thu` -> hộ thể.
+import type { SkillDef } from "./skills";
+import { skillEffect } from "./skill-kit";
+
+export const SKILLS_TON_KHO_D7: readonly SkillDef[] = [
+  {
+    // am r5: Khô Hồn Chưởng (canh_gioi 4, pham_cap 6). Chiêu "Khô Hồn Ấn Thân" — chưởng ấn rút sinh cơ, thương thế khó lành. `decay` nguồn -> `weaken` (giảm sát thương kẻ trúng).
+    id: "kho_hon_an_than",
+    name: "Khô Hồn Ấn Thân",
+    bookName: "Khô Hồn Chưởng",
+    desc: "Chưởng ấn in lên thân địch một dấu tay xám như tro, rút sinh cơ ở chỗ ấy đi. Dấu chưa phai thì thương thế khó lành.",
+    element: "am",
+    shape: "cone",
+    cooldown: 5000,
+    mpPct: 0.17,
+    range: 95,
+    arc: Math.PI * 0.55,
+    mult: 1.8,
+    effects: [skillEffect("weaken", 4, 0.3, 0.7)],
+    reqRealm: 5,
+    reqTier: 0,
+    rarity: 3,
+    price: 1150,
+    fx: "punch_earth",
+    style: "chuong",
+    grade: 2,
+  },
+  {
+    // loi r5: Cửu Tiêu Ngự Lôi Quyết (canh_gioi 4, pham_cap 6). Chiêu "Cửu Tiêu Thần Lôi" — sét giáng gắn dấu sét, đòn lôi sau theo dấu mà nổ (dấu dùng chung với chiêu kích `combo.needs: mark_loi`).
+    id: "cuu_tieu_than_loi",
+    name: "Cửu Tiêu Thần Lôi",
+    bookName: "Cửu Tiêu Ngự Lôi Quyết",
+    desc: "Pháp quyết lôi tu từ cõi trời cao, rơi xuống hạ giới cùng trận sét cuối cùng trước khi trời khép. Ngón tay chỉ lên trời, chín tầng mây trả sấm xuống.",
+    element: "loi",
+    shape: "bolt",
+    cooldown: 5000,
+    mpPct: 0.17,
+    range: 240,
+    width: 16,
+    count: 1,
+    speed: 520,
+    mult: 1.8,
+    effects: [skillEffect("mark_loi", 4, 0, 0.6)],
+    reqRealm: 5,
+    reqTier: 0,
+    rarity: 3,
+    price: 1150,
+    fx: "bolt",
+    style: "quyet",
+    grade: 2,
+  },
+  {
+    // hoa r6: Phần Thiên Chân Hỏa (canh_gioi 5, pham_cap 7). Chiêu "Phần Thiên Liệt Diễm" — lửa AoE cháy cả vùng (scope:all nguồn -> zone phủ nhiều mục tiêu).
+    id: "phan_thien_liet_diem",
+    name: "Phần Thiên Liệt Diễm",
+    bookName: "Phần Thiên Chân Hỏa",
+    desc: "Lửa luyện trong lò đan ba trăm năm rồi luyện vào người. Thả ra một lần, cả khe núi cháy trụi, đá chảy thành nước.",
+    element: "hoa",
+    shape: "zone",
+    cooldown: 7000,
+    mpPct: 0.24,
+    range: 110,
+    reach: 120,
+    durationMs: 5000,
+    tickMs: 1000,
+    mult: 1,
+    effects: [skillEffect("burn", 2, 0.25, 0.6)],
+    reqRealm: 6,
+    reqTier: 0,
+    rarity: 3,
+    price: 2600,
+    fx: "zone",
+    style: "quyet",
+    grade: 2,
+  },
+  {
+    // tho r6: Huyết Sơn Ma Thân (canh_gioi 5, pham_cap 7). Chiêu "Huyết Sơn Bất Động" — `dang thu` dồn máu về một chỗ, thân đứng như núi máu, đòn đánh chỉ làm gợn (hộ thể).
+    id: "huyet_son_bat_dong",
+    name: "Huyết Sơn Bất Động",
+    bookName: "Huyết Sơn Ma Thân",
+    desc: "Đốt ma niệm dồn máu khắp người về một chỗ, thân đứng sừng sững như núi máu. Đòn đánh vào chỉ làm gợn mặt máu rồi lặng.",
+    element: "tho",
+    shape: "self",
+    cooldown: 12000,
+    mpPct: 0.24,
+    range: 0,
+    mult: 0,
+    effects: [skillEffect("shield", 4, 0.35, 1)],
+    reqRealm: 6,
+    reqTier: 0,
+    rarity: 3,
+    price: 2600,
+    fx: "aura",
+    style: "ho_the",
+    grade: 2,
+  },
+];

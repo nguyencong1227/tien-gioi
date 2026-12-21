@@ -864,7 +864,7 @@ Tính SỐNG từ `shared/` bằng mô hình ở trên. Sáu sói Lang Hoang (`d
 | Hóa Thần Hậu kỳ | Dã Lang | 1,376,112 | 95,664 | 204 | 20% |
 | Hóa Thần Hậu kỳ | Hắc Phong Lang | 1,614,371 | 89,326 | 186 | 28% |
 | Hóa Thần Hậu kỳ | Huyết Nguyệt Lang | 1,357,198 | 78,420 | 156 | 33% |
-| Hóa Thần Hậu kỳ | Xích Diễm Lang | 1,975,264 | 83,961 | 132 | 47% |
+| Hóa Thần Hậu kỳ | Xích Diễm Lang | 1,975,264 | 84,265 | 132 | 47% |
 | Hóa Thần Hậu kỳ | Thương Nguyệt Lang | 1,412,767 | 96,556 | 91 | 29% |
 | Hóa Thần Hậu kỳ | Ngân Nguyệt Lang | không an toàn solo (75% khí huyết / trận) | – | – | – |
 
@@ -886,7 +886,7 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 |---|---|---:|---:|---:|---:|---:|---:|
 | Hóa Thần Sơ kỳ | Hắc Phong Lang | 67 | 53,078 | 58,894 | 99,766 | 79,800 | +19,966 |
 | Hóa Thần Trung kỳ | Hắc Phong Lang | 70 | 59,163 | 69,409 | 169,175 | 79,800 | +89,375 |
-| Hóa Thần Hậu kỳ | Xích Diễm Lang | 87 | 66,980 | 96,581 | 265,756 | 79,800 | +185,956 |
+| Hóa Thần Hậu kỳ | Xích Diễm Lang | 87 | 67,284 | 97,019 | 266,194 | 79,800 | +186,394 |
 
 | Nguyên liệu bộ V | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -909,20 +909,20 @@ Chỗ AN TOÀN solo (mất <= 50 % khí huyết / trận) đầu tiên của t�
 
 | Bậc | Loài | Tu vi / giờ | Linh thạch / giờ | Con / giờ | Khí huyết mất |
 |---|---|---:|---:|---:|---:|
-| Luyện Hư Sơ kỳ | Hàn Giao Ấu | 7,012,710 | 253,290 | 174 | 30% |
-| Luyện Hư Sơ kỳ | Nịch Hồn | 6,918,588 | 226,256 | 162 | 37% |
+| Luyện Hư Sơ kỳ | Hàn Giao Ấu | 7,012,710 | 254,193 | 174 | 30% |
+| Luyện Hư Sơ kỳ | Nịch Hồn | 6,918,588 | 227,097 | 162 | 37% |
 | Luyện Hư Sơ kỳ | Hải U Linh | không an toàn solo (52% khí huyết / trận) | – | – | – |
 | Luyện Hư Sơ kỳ | Thủy Thi | 7,359,874 | 148,577 | 83 | 44% |
 | Luyện Hư Sơ kỳ | Huyền Băng Giao | không an toàn solo (97% khí huyết / trận) | – | – | – |
 | Luyện Hư Sơ kỳ | Hàn Giao Hộ Vệ | không an toàn solo (59% khí huyết / trận) | – | – | – |
-| Luyện Hư Trung kỳ | Hàn Giao Ấu | 7,679,307 | 277,372 | 190 | 23% |
-| Luyện Hư Trung kỳ | Nịch Hồn | 7,641,535 | 249,904 | 179 | 29% |
+| Luyện Hư Trung kỳ | Hàn Giao Ấu | 7,679,307 | 278,360 | 190 | 23% |
+| Luyện Hư Trung kỳ | Nịch Hồn | 7,641,535 | 250,833 | 179 | 29% |
 | Luyện Hư Trung kỳ | Hải U Linh | 8,776,429 | 229,985 | 160 | 40% |
 | Luyện Hư Trung kỳ | Thủy Thi | 8,250,936 | 166,567 | 94 | 34% |
 | Luyện Hư Trung kỳ | Huyền Băng Giao | không an toàn solo (75% khí huyết / trận) | – | – | – |
 | Luyện Hư Trung kỳ | Hàn Giao Hộ Vệ | 8,350,111 | 249,548 | 82 | 46% |
-| Luyện Hư Hậu kỳ | Hàn Giao Ấu | 8,346,714 | 301,483 | 207 | 18% |
-| Luyện Hư Hậu kỳ | Nịch Hồn | 8,374,103 | 273,867 | 196 | 22% |
+| Luyện Hư Hậu kỳ | Hàn Giao Ấu | 8,346,714 | 302,558 | 207 | 18% |
+| Luyện Hư Hậu kỳ | Nịch Hồn | 8,374,103 | 274,885 | 196 | 22% |
 | Luyện Hư Hậu kỳ | Hải U Linh | 9,755,359 | 255,643 | 178 | 31% |
 | Luyện Hư Hậu kỳ | Thủy Thi | 9,226,349 | 186,260 | 105 | 26% |
 | Luyện Hư Hậu kỳ | Huyền Băng Giao | không an toàn solo (58% khí huyết / trận) | – | – | – |
@@ -940,13 +940,13 @@ Tổng: **4.6 giờ** solo.
 
 ### 3. Kinh tế Luyện Hư: thu nhập so với phí rèn bộ VI
 
-Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VI (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (185,956). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
+Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VI (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (186,394). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Luyện Hư Sơ kỳ | Thủy Thi | 77 | 117,614 | 150,503 | 336,459 | 223,440 | +113,019 |
-| Luyện Hư Trung kỳ | Hải U Linh | 75 | 181,276 | 226,650 | 563,109 | 223,440 | +339,669 |
-| Luyện Hư Hậu kỳ | Hải U Linh | 122 | 201,500 | 408,269 | 971,378 | 223,440 | +747,938 |
+| Luyện Hư Sơ kỳ | Thủy Thi | 77 | 117,614 | 150,503 | 336,897 | 223,440 | +113,457 |
+| Luyện Hư Trung kỳ | Hải U Linh | 75 | 181,276 | 226,650 | 563,548 | 223,440 | +340,108 |
+| Luyện Hư Hậu kỳ | Hải U Linh | 122 | 201,500 | 408,269 | 971,817 | 223,440 | +748,377 |
 
 | Nguyên liệu bộ VI | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -958,7 +958,7 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ VI **223,440** Linh thạch = **1.9 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **33.1 phút** solo (nguyên liệu chỉ từ trùm không tính).
 
-**Đọc bảng.** Bộ VI trả đủ từ Luyện Hư Sơ kỳ (dư 113,019 cuối bậc). Sơ kỳ kiếm 150,503 trong 77 phút.
+**Đọc bảng.** Bộ VI trả đủ từ Luyện Hư Sơ kỳ (dư 113,457 cuối bậc). Sơ kỳ kiếm 150,503 trong 77 phút.
 
 ## Hợp Thể sau nội dung (#1663 lát 8-A3)
 
@@ -1001,13 +1001,13 @@ Tổng: **4.5 giờ** solo.
 
 ### 3. Kinh tế Hợp Thể: thu nhập so với phí rèn bộ VII
 
-Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VII (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (747,938). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
+Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VII (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (748,377). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Hợp Thể Sơ kỳ | Mê Hạt Vệ | 77 | 357,130 | 459,599 | 1,207,538 | 625,632 | +581,906 |
-| Hợp Thể Trung kỳ | Mê Hạt Vệ | 80 | 398,642 | 534,327 | 1,741,865 | 625,632 | +1,116,233 |
-| Hợp Thể Hậu kỳ | Huyết Vĩ Hạt | 109 | 417,016 | 760,658 | 2,502,522 | 625,632 | +1,876,890 |
+| Hợp Thể Sơ kỳ | Mê Hạt Vệ | 77 | 357,130 | 459,599 | 1,207,976 | 625,632 | +582,344 |
+| Hợp Thể Trung kỳ | Mê Hạt Vệ | 80 | 398,642 | 534,327 | 1,742,303 | 625,632 | +1,116,671 |
+| Hợp Thể Hậu kỳ | Huyết Vĩ Hạt | 109 | 417,016 | 760,658 | 2,502,961 | 625,632 | +1,877,329 |
 
 | Nguyên liệu bộ VII | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -1019,7 +1019,7 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ VII **625,632** Linh thạch = **1.8 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **31.2 phút** solo (nguyên liệu chỉ từ trùm không tính).
 
-**Đọc bảng.** Bộ VII trả đủ từ Hợp Thể Sơ kỳ (dư 581,906 cuối bậc). Sơ kỳ kiếm 459,599 trong 77 phút.
+**Đọc bảng.** Bộ VII trả đủ từ Hợp Thể Sơ kỳ (dư 582,344 cuối bậc). Sơ kỳ kiếm 459,599 trong 77 phút.
 
 ## Đại Thừa sau nội dung (#1703, kinh tế chương 9)
 
@@ -1062,13 +1062,13 @@ Tổng: **5.6 giờ** solo.
 
 ### 3. Kinh tế Đại Thừa: thu nhập so với phí rèn bộ VIII
 
-Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VIII (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (1,876,890). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
+Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ VIII (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (1,877,329). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Đại Thừa Sơ kỳ | Thiết Giáp Âm Binh | 80 | 535,152 | 714,813 | 2,591,703 | 1,751,769 | +839,934 |
-| Đại Thừa Trung kỳ | Kiếm Linh | 77 | 978,434 | 1,252,215 | 3,843,918 | 1,751,769 | +2,092,149 |
-| Đại Thừa Hậu kỳ | Kiếm Linh | 177 | 1,087,660 | 3,202,948 | 7,046,866 | 1,751,769 | +5,295,097 |
+| Đại Thừa Sơ kỳ | Thiết Giáp Âm Binh | 80 | 535,152 | 714,813 | 2,592,141 | 1,751,769 | +840,372 |
+| Đại Thừa Trung kỳ | Kiếm Linh | 77 | 978,434 | 1,252,215 | 3,844,356 | 1,751,769 | +2,092,587 |
+| Đại Thừa Hậu kỳ | Kiếm Linh | 177 | 1,087,660 | 3,202,948 | 7,047,305 | 1,751,769 | +5,295,536 |
 
 | Nguyên liệu bộ VIII | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -1080,7 +1080,7 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ VIII **1,751,769** Linh thạch = **3.3 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **54.0 phút** solo (nguyên liệu chỉ từ trùm không tính).
 
-**Đọc bảng.** Bộ VIII trả đủ từ Đại Thừa Sơ kỳ (dư 839,934 cuối bậc). Sơ kỳ kiếm 714,813 trong 80 phút.
+**Đọc bảng.** Bộ VIII trả đủ từ Đại Thừa Sơ kỳ (dư 840,372 cuối bậc). Sơ kỳ kiếm 714,813 trong 80 phút.
 
 ## Độ Kiếp sau nội dung (#1703, kinh tế chương 10)
 
@@ -1123,13 +1123,13 @@ Tổng: **3.9 giờ** solo.
 
 ### 3. Kinh tế Độ Kiếp: thu nhập so với phí rèn bộ IX
 
-Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ IX (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (5,295,097). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
+Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu bộ IX (người chơi giữ lại để rèn). Ví mang vào = phần dư cuối cảnh giới trước (5,295,536). Chỉ tính ba món chính (kiếm, bào, phù); hài và ngọc bội rèn riêng.
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Độ Kiếp Sơ kỳ | Tàn Ảnh Giao | 81 | 1,970,678 | 2,658,714 | 7,953,812 | 4,904,954 | +3,048,858 |
-| Độ Kiếp Trung kỳ | Hào Quang Linh | 74 | 2,259,930 | 2,796,181 | 10,749,993 | 4,904,954 | +5,845,039 |
-| Độ Kiếp Hậu kỳ | Hào Quang Linh | 77 | 2,524,048 | 3,247,415 | 13,997,408 | 4,904,954 | +9,092,454 |
+| Độ Kiếp Sơ kỳ | Tàn Ảnh Giao | 81 | 1,970,678 | 2,658,714 | 7,954,250 | 4,904,954 | +3,049,296 |
+| Độ Kiếp Trung kỳ | Hào Quang Linh | 74 | 2,259,930 | 2,796,181 | 10,750,431 | 4,904,954 | +5,845,477 |
+| Độ Kiếp Hậu kỳ | Hào Quang Linh | 77 | 2,524,048 | 3,247,415 | 13,997,846 | 4,904,954 | +9,092,892 |
 
 | Nguyên liệu bộ IX | Cần | Cày ở | Phút cày solo |
 |---|---:|---|---:|
@@ -1141,7 +1141,7 @@ Thu nhập theo nhịp mục 2 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ IX **4,904,954** Linh thạch = **2.5 giờ** thu nhập Sơ kỳ; cày đủ nguyên liệu từ quái thường mất **27.0 phút** solo (nguyên liệu chỉ từ trùm không tính).
 
-**Đọc bảng.** Bộ IX trả đủ từ Độ Kiếp Sơ kỳ (dư 3,048,858 cuối bậc). Sơ kỳ kiếm 2,658,714 trong 81 phút.
+**Đọc bảng.** Bộ IX trả đủ từ Độ Kiếp Sơ kỳ (dư 3,049,296 cuối bậc). Sơ kỳ kiếm 2,658,714 trong 81 phút.
 
 ## Tinh anh (M7.3, `systems/elite.ts`)
 
@@ -1773,7 +1773,7 @@ Chiêu gây sát thương: trung vị **1.13×**, cao nhất **1.20×** (1 mục
 
 Chiêu gây sát thương: trung vị **1.17×**, cao nhất **1.40×** (1 mục tiêu).
 
-### Hóa Thần (8 chiêu)
+### Hóa Thần (10 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
 | **Thanh Minh Phong Vũ** | phong | fan | sát thương | 5.0s | 0.026 | 1.14× | 1.12× |
@@ -1784,10 +1784,12 @@ Chiêu gây sát thương: trung vị **1.17×**, cao nhất **1.40×** (1 mục
 | **Huyết Ma Thôn Thiên** | hoa | cone | sát thương | 6.0s | 0.023 | 1.26× | 1.31× |
 | **Âm Hỏa Thiêu Cốt** | hoa | zone | sát thương | 9.0s | 0.018 | 1.15× | 1.26× |
 | **Huyết Lao Khốn Thiên** | thuy | trap | khống chế | 9.0s | 0.018 | 1.13× | 1.36× |
+| **Khô Hồn Ấn Thân** | am | cone | khống chế | 5.0s | 0.034 | 1.11× | 1.12× |
+| **Cửu Tiêu Thần Lôi** | loi | bolt | sát thương | 5.0s | 0.034 | 1.11× | 1.14× |
 
-Chiêu gây sát thương: trung vị **1.16×**, cao nhất **1.32×** (1 mục tiêu).
+Chiêu gây sát thương: trung vị **1.15×**, cao nhất **1.32×** (1 mục tiêu).
 
-### Luyện Hư (5 chiêu)
+### Luyện Hư (7 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
 | **Cương Phong Liệt Không** | phong | fan | sát thương | 5.0s | 0.030 | 1.12× | 1.11× |
@@ -1795,8 +1797,10 @@ Chiêu gây sát thương: trung vị **1.16×**, cao nhất **1.32×** (1 mục
 | **Cửu Minh Truy Hồn** | am | bolt | khống chế | 5.8s | 0.024 | 1.14× | 1.16× |
 | **Quy Xà Hộ Thể** | thuy | self | thủ | 14.0s | 0.010 | 0.95× | 1.04× |
 | **Ám Nguyệt Phược Hồn** | am | trap | khống chế | 10.0s | 0.017 | 1.10× | 1.16× |
+| **Phần Thiên Liệt Diễm** | hoa | zone | sát thương | 7.0s | 0.034 | 1.22× | 1.38× |
+| **Huyết Sơn Bất Động** | tho | self | thủ | 12.0s | 0.020 | 0.95× | 1.04× |
 
-Chiêu gây sát thương: trung vị **1.12×**, cao nhất **1.14×** (1 mục tiêu).
+Chiêu gây sát thương: trung vị **1.12×**, cao nhất **1.22×** (1 mục tiêu).
 
 ### Hợp Thể (3 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
