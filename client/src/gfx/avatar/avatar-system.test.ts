@@ -255,7 +255,7 @@ describe("AvatarSystem", () => {
     await flush();
     const o = sys.offsets()!;
     expect(o).not.toBeNull();
-    expect(o.baseY).toBe(-22);
+    expect(o.baseY).toBe(-17); // gói L0 cỡ U 40x52 (cỡ 48x64 trước đây: -22)
     expect(o.extraH).toBeGreaterThan(0);
     expect(o.labelY).toBe(-54 - o.extraH);
     expect(sys.offsets()).toBe(o);

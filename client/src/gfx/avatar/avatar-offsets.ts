@@ -1,5 +1,5 @@
 // Độ lệch sprite / thanh máu / nhãn tên khi người chơi dùng hàng ghép theo lớp (mục 81, L2): cùng quy ước với thân Xianxia (`gfx/body-pack.ts` `bodyOffsets`), tính từ BẢNG NEO
-// chứ không số cứng (cỡ khung chưa chốt: 48x64 hay 40x52). Thuần.
+// chứ không số cứng (cỡ khung đã chốt 40x52, mục 89, nhưng vẫn đọc từ `AVATAR_FRAME` / bảng neo). Thuần.
 //
 // Quy ước của cảnh: sprite người chơi đặt ở y = `baseY` TRONG root (gốc toạ độ giữa ô), đường chân (mặt đất, nơi bóng nằm) ở `BODY_FOOT_Y` = 8; chibi cao 40 nên đỉnh đầu ở
 // -32 (tức 40 px trên mặt đất). Thanh máu ở `-30 - extraH`, nhãn tên ở `-54 - extraH` (`PLAYER_LABEL_Y`).
