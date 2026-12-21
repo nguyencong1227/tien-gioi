@@ -106,6 +106,8 @@ Cả hai không đáng đổi cấu hình: tree-shake của `shared/` đã hiệ
 
 Script đo nằm ngoài repo (thư mục tạm của B, chưa đưa vào `client/scripts/`): nếu A muốn thì B thêm bản gọn vào repo ở một PR công cụ riêng, cùng test.
 
+> **Cập nhật 21/12/2026 (C, Refs #2383):** công cụ `npm run analyze -w client` (`client/scripts/analyze-bundle.mjs`, hỗ trợ thêm cờ `--startup`) nay bóc tách trực tiếp **riêng gói khởi động (`entryChunk`)** từ Rollup `generateBundle` + `getModuleInfo().importers`, in bảng top 25 kèm gzip ước tính theo tỉ lệ, gzip đứng riêng sau minify và danh sách `importers`, đồng thời tách cả `ui-panels-*.js` (`lazyUiGzipKb`) để số dư khớp hoàn toàn `npm run check:budget`.
+
 ## 6. Đo lại 30/11 cho đợt 3 (#1702): cắt chỉ-máy-chủ KHÔNG đủ, trần TỔNG cần quyết định
 
 > Dev B, trên `main` `1b6a81bf` (`npm run build -w client && npm run check:budget`): **tổng JS 549,31 / 560 KiB (còn 10,69), khởi động 207,77 / 220 KiB (còn 12,23)**. Thí nghiệm bằng build thật vào thư mục tạm (plugin `transform` cắt khối dữ liệu, gzip mức 9 từng chunk như `check-perf-budget.mjs`); chưa đổi mã nào của repo.

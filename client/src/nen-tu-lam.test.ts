@@ -1,0 +1,192 @@
+// NỀN / THẺ tự làm (lô 2 của 137 mã GIU, mục 89, #2379): `client/scripts/nen/gen-nen.mjs --tu-lam` chỉ ghi ra TRANG DUYỆT
+// (`docs/art/tu-lam/<mã>/T.png` + manifest), cùng cỡ với hình hiện tại ở `duyet.json`, ảnh đục, không vào `client/public/`.
+// Mẫu đầu: NEN-11 Hoàng Tuyền. Test chạy script thật rồi giải mã PNG.
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import zlib from "node:zlib";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+interface Img {
+  w: number;
+  h: number;
+  data: Uint8Array;
+}
+/** Giải mã PNG RGBA 8 bit, bộ lọc None (đúng bộ mã hoá `Surface.toPNG`). */
+function decode(b: Buffer): Img {
+  const idat: Buffer[] = [];
+  for (let off = 8; off < b.length;) {
+    const len = b.readUInt32BE(off);
+    if (b.toString("ascii", off + 4, off + 8) === "IDAT")
+      idat.push(b.subarray(off + 8, off + 8 + len));
+    off += 12 + len;
+  }
+  const w = b.readUInt32BE(16);
+  const h = b.readUInt32BE(20);
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const data = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) raw.copy(data, y * w * 4, y * (w * 4 + 1) + 1, (y + 1) * (w * 4 + 1));
+  return { w, h, data };
+}
+
+const SCRIPT = fileURLToPath(new URL("../scripts/nen/gen-nen.mjs", import.meta.url));
+const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
+const DUYET = fileURLToPath(new URL("../../docs/art/huong-moi/duyet.json", import.meta.url));
+/** Mã nền đã có bản tự làm (thêm ở `NEN_TU_LAM` của gen-nen.mjs thì thêm ở đây). */
+const CASES = ["NEN-11"] as const;
+
+type Manifest = { ma: Record<string, { phuong_an: Record<string, unknown>[] }> };
+let outA: string;
+let outB: string;
+beforeAll(() => {
+  outA = fs.mkdtempSync(path.join(os.tmpdir(), "tg-nen-a-"));
+  outB = fs.mkdtempSync(path.join(os.tmpdir(), "tg-nen-b-"));
+  for (const d of [outA, outB])
+    execFileSync(process.execPath, [SCRIPT, "--tu-lam", d], { stdio: "pipe" });
+}, 60000);
+afterAll(() => {
+  for (const d of [outA, outB]) fs.rmSync(d, { recursive: true, force: true });
+});
+const img = (dir: string, ma: string) => decode(fs.readFileSync(path.join(dir, ma, "T.png")));
+const manifest = (dir: string) =>
+  JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8")) as Manifest;
+
+/** Cỡ hình hiện tại của mã ở `duyet.json` (thẻ của trang duyệt). */
+function coHienTai(ma: string): [number, number] | null {
+  let found: [number, number] | null = null;
+  const walk = (o: unknown): void => {
+    if (Array.isArray(o)) o.forEach(walk);
+    else if (o && typeof o === "object") {
+      const r = o as Record<string, unknown>;
+      if (r.ma === ma) found = (r.hien_tai as { co_goc: [number, number] }).co_goc;
+      Object.values(r).forEach(walk);
+    }
+  };
+  walk(JSON.parse(fs.readFileSync(DUYET, "utf-8")));
+  return found;
+}
+
+describe("nền tự làm ở trang duyệt (gen-nen.mjs --tu-lam)", () => {
+  it.each(CASES)("%s: cùng cỡ với hình hiện tại ở duyet.json, ảnh ĐỤC toàn bộ", (ma) => {
+    const p = img(outA, ma);
+    expect([p.w, p.h]).toEqual(coHienTai(ma));
+    for (let i = 3; i < p.data.length; i += 4) expect(p.data[i]).toBe(255);
+  });
+
+  it.each(CASES)(
+    "%s: tất định (hai lần sinh trùng từng byte) và tệp TRONG REPO khớp bản sinh",
+    (ma) => {
+      const a = fs.readFileSync(path.join(outA, ma, "T.png"));
+      expect(a.equals(fs.readFileSync(path.join(outB, ma, "T.png")))).toBe(true);
+      expect(a.equals(fs.readFileSync(path.join(REPO_TU_LAM, ma, "T.png")))).toBe(true);
+      expect(manifest(REPO_TU_LAM).ma[ma]).toEqual(manifest(outA).ma[ma]);
+    },
+  );
+
+  it.each(CASES)(
+    "%s: manifest đúng hợp đồng trang duyệt (chữ T, co_goc, 1 khung, chú thích <= 200 ký tự)",
+    (ma) => {
+      const e = manifest(outA).ma[ma]!;
+      expect(Object.keys(e)).toEqual(["phuong_an"]);
+      expect(e.phuong_an).toHaveLength(1);
+      const p = img(outA, ma);
+      expect(e.phuong_an[0]).toMatchObject({
+        chu: "T",
+        anh: `${ma}/T.png`,
+        co_goc: [p.w, p.h],
+        so_khung: 1,
+      });
+      expect(String(e.phuong_an[0]!.ngay)).toMatch(/^2026-\d\d-\d\d$/);
+      expect(String(e.phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
+    },
+  );
+
+  it("chỉ ghi vào thư mục trang duyệt: giữ nguyên mã khác của manifest, khoá sắp theo mã, không đụng client/public", () => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), "tg-nen-c-"));
+    try {
+      fs.writeFileSync(
+        path.join(d, "manifest.json"),
+        JSON.stringify({
+          phien_ban: 1,
+          ma: { "X-99": { doi_tuong: "mẫu", phuong_an: [] }, "A-01": { phuong_an: [] } },
+        }),
+      );
+      execFileSync(process.execPath, [SCRIPT, "--tu-lam", d], { stdio: "pipe" });
+      const m = manifest(d);
+      expect(m.ma["X-99"]).toEqual({ doi_tuong: "mẫu", phuong_an: [] });
+      expect(Object.keys(m.ma)).toEqual([...Object.keys(m.ma)].sort());
+      expect(fs.readdirSync(d).sort()).toEqual(["manifest.json", ...CASES].sort());
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+    const src = fs.readFileSync(SCRIPT, "utf-8");
+    expect(src).not.toMatch(/client\/public|public\/assets/);
+  });
+});
+
+describe("NEN-11 Hoàng Tuyền: đúng chủ đề và tông", () => {
+  const rgb = (p: Img, x: number, y: number) => {
+    const i = (y * p.w + x) * 4;
+    return [p.data[i]!, p.data[i + 1]!, p.data[i + 2]!] as const;
+  };
+  it("tông TÍM tối của màn Hoàng Tuyền: nửa trên trời tối (độ sáng TB < 70), xanh lam >= đỏ >= xanh lá trung bình", () => {
+    const p = img(outA, "NEN-11");
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    let n = 0;
+    for (let y = 0; y < 80; y++)
+      for (let x = 0; x < p.w; x++) {
+        const [cr, cg, cb] = rgb(p, x, y);
+        r += cr;
+        g += cg;
+        b += cb;
+        n++;
+      }
+    expect((r + g + b) / 3 / n).toBeLessThan(70);
+    expect(b / n).toBeGreaterThanOrEqual(r / n);
+    expect(r / n).toBeGreaterThanOrEqual(g / n);
+  });
+
+  it("đỏ (bỉ ngạn, đèn lồng, quầng trăng) chỉ là ĐIỂM NHẤN: điểm đỏ rực < 2 % ảnh nhưng có (>= 30 điểm)", () => {
+    const p = img(outA, "NEN-11");
+    let red = 0;
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < p.w; x++) {
+        const [cr, cg, cb] = rgb(p, x, y);
+        if (cr > 140 && cr > cg * 2 && cr > cb * 1.6) red++;
+      }
+    expect(red).toBeGreaterThanOrEqual(30);
+    expect(red / (p.w * p.h)).toBeLessThan(0.02);
+  });
+
+  it("có trăng sáng ở trời phải (đĩa gần màu giấy), có mặt nước phản chiếu (nửa dưới tối hơn nửa trên của cảnh)", () => {
+    const p = img(outA, "NEN-11");
+    let sang = 0;
+    for (let y = 20; y < 60; y++)
+      for (let x = 220; x < 280; x++) {
+        const [cr, cg, cb] = rgb(p, x, y);
+        if (cr > 200 && cg > 190 && cb > 170) sang++;
+      }
+    expect(sang).toBeGreaterThanOrEqual(250); // đĩa bán kính 11 ~ 380 điểm, trừ vết
+    // vệt trăng trên nước: cột x ~ 250 dưới mặt nước có điểm sáng hơn hẳn hai bên
+    const luma = (x: number, y: number) => {
+      const [cr, cg, cb] = rgb(p, x, y);
+      return (cr + cg + cb) / 3;
+    };
+    let vet = 0;
+    for (let y = 130; y < 178; y++) if (luma(250, y) > luma(200, y) + 25) vet++;
+    expect(vet).toBeGreaterThanOrEqual(6);
+  });
+
+  it("đủ chi tiết (>= 40 màu) nhưng không như ảnh chụp (<= 400 màu): chất pixel art", () => {
+    const p = img(outA, "NEN-11");
+    const s = new Set<number>();
+    for (let i = 0; i < p.data.length; i += 4)
+      s.add((p.data[i]! << 16) | (p.data[i + 1]! << 8) | p.data[i + 2]!);
+    expect(s.size).toBeGreaterThanOrEqual(40);
+    expect(s.size).toBeLessThanOrEqual(400);
+  });
+});
