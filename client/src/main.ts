@@ -18,10 +18,6 @@ import {
   QUESTS,
   RECIPES,
   SHOPS,
-  sampleSectHall,
-  sampleBoards,
-  sampleWorldBossEvent,
-  sampleAchievements,
   SKILLS_M7,
   getMap,
   isDungeonMap,
@@ -771,6 +767,16 @@ async function start(room: Room, mapId: string) {
     throw new Error("Không tải được gói trò chơi. Kiểm tra mạng rồi bấm Vào lại.");
   }
   const { Phaser, WorldScene } = modules;
+  // Tin MẪU cho script kiểm (`?debug=1`) nằm ở chunk UI nạp lười (`panels/debug-samples.ts`): chờ chunk TRƯỚC khi dựng cảnh để `window.__sample` có mặt cùng lúc với `window.__ui`
+  const debugOn =
+    import.meta.env.DEV ||
+    (typeof location !== "undefined" && new URLSearchParams(location.search).has("debug"));
+  const debugSamples = debugOn
+    ? await loadUiPanels().then(
+        (p) => p.debugSamples,
+        () => null,
+      )
+    : null;
   ui.show();
   ui.setCurrentMapId(mapId);
   const currentMap = getMap(mapId) || getMap(DEFAULT_MAP_ID)!;
@@ -793,13 +799,14 @@ async function start(room: Room, mapId: string) {
     // Cho `check-craft-ui.mjs` (#769): đối tượng dữ liệu DÙNG CHUNG để script chèn NPC / đan / công thức THỬ (nghề nhỏ chưa có dữ liệu thật: D làm ở #763) rồi dọn
     (window as any).__craftData = { NPC_BY_ID, ITEM_BY_ID, RECIPES };
     // Cho `check-sect-hall.mjs` (M8.6, #843): ảnh chụp "Nội vụ" MẪU khớp kiểu thật (`sampleSectHall` của `shared/`) để nạp vào bảng Tông môn
-    (window as any).__sampleSectHall = sampleSectHall;
+    if (debugSamples) (window as any).__sampleSectHall = debugSamples.sampleSectHall;
     // Cho `check-social-shell.mjs` (M9): tin MẪU khớp kiểu thật (`shared/src/social.ts`) để nạp vào bảng Xã hội khi chưa có máy chủ M9
-    (window as any).__sample = {
-      boards: sampleBoards,
-      worldBoss: sampleWorldBossEvent,
-      achievements: sampleAchievements,
-    };
+    if (debugSamples)
+      (window as any).__sample = {
+        boards: debugSamples.sampleBoards,
+        worldBoss: debugSamples.sampleWorldBossEvent,
+        achievements: debugSamples.sampleAchievements,
+      };
     (window as any).__catalog = () => ({
       recipes: RECIPES.map((r) => ({
         id: r.id,
