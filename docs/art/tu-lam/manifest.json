@@ -983,6 +983,58 @@
         }
       ]
     },
+    "NPC-17": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-17/T.png",
+          "chu_thich": "quan úy Tuyết Đao 36x42: mũ sắt chỏm lông xanh có che gáy, giáp lá thép, áo lam xám, ria tỉa; giáo dài bên phải; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NPC-18": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-18/T.png",
+          "chu_thich": "lái buôn qua ải 36x42: mũ nỉ rộng vành chóp bằng cài lông chim đỏ, chòm râu dê, áo vàng đất viền vàng; gùi hàng có cuộn vải + hòm + bầu nước; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NPC-19": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-19/T.png",
+          "chu_thich": "tán tu nữ 36x42: búi tóc cao cài trâm đỏ, tóc mai dài, mặt nữ, áo lục viền vàng; cây cung gỗ cao hơn người chống đất bên phải, bầu rượu đeo hông trái; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NPC-20": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-20/T.png",
+          "chu_thich": "người xem cờ 36x42: khăn nho sinh, ria mảnh, áo lam ngọc viền trắng; hai tay ôm bàn cờ vây nhỏ trước ngực (lưới + quân đen trắng); cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {
