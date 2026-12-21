@@ -3,7 +3,11 @@ import zlib from "node:zlib";
 import {
   CATEGORY_DEFINITIONS,
   UI_PANEL_SECTIONS,
+  cleanModuleId,
   classifyModules,
+  analyzeStartupChunk,
+  formatImporters,
+  formatStartupConsoleTable,
   formatConsoleReport,
   formatMarkdownReport,
   splitCodeAndMapData,
@@ -275,5 +279,180 @@ describe("M7.15: analyze-bundle (Phân tích thành phần gói tải JavaScript
     expect(old).not.toContain("[chỉ mã]");
     expect(old).not.toContain("Dữ liệu bản đồ");
     expect(formatMarkdownReport(base)).not.toContain("trần riêng");
+  });
+
+  it("cleanModuleId (#2383): chuẩn hoá đường dẫn khỏi mọi bản sao repo và bỏ ký tự \\0 của Rollup virtual module", () => {
+    expect(
+      cleanModuleId(
+        "/home/nguyencong/TT/tien-gioi-a/client/src/main.ts",
+        "/home/nguyencong/TT/tien-gioi-a",
+      ),
+    ).toBe("client/src/main.ts");
+    expect(
+      cleanModuleId(
+        "/home/runner/work/tien-gioi/tien-gioi/shared/src/items.ts",
+        "/home/runner/work/tien-gioi/tien-gioi",
+      ),
+    ).toBe("shared/src/items.ts");
+    expect(cleanModuleId("\0vite/preload-helper.js", "/repo")).toBe("vite/preload-helper.js");
+  });
+
+  it("analyzeStartupChunk (#2383): bóc tách RIÊNG gói khởi động kèm gzip ước tính, gzip đứng riêng và đồ thị importers", () => {
+    const codeA = "export const alpha = () => '" + "x".repeat(4000) + "';";
+    const codeB = "export function beta(v){return v*2+1;} export const list = [1,2,3,4,5,6,7,8,9];";
+    const entryChunk = {
+      fileName: "assets/index-entry123.js",
+      code: `${codeA}\n${codeB}`,
+      modules: {
+        "/repo/client/src/ui.ts": { renderedLength: codeA.length, code: codeA },
+        "/repo/shared/src/items.ts": { renderedLength: codeB.length, code: codeB },
+      },
+    };
+    const importersById = new Map([
+      [
+        "/repo/client/src/ui.ts",
+        {
+          importers: ["/repo/client/src/main.ts", "/repo/client/src/scenes/WorldScene.ts"],
+          dynamicImporters: [],
+        },
+      ],
+      [
+        "/repo/shared/src/items.ts",
+        {
+          importers: [
+            "/repo/client/src/main.ts",
+            "/repo/client/src/ui.ts",
+            "/repo/shared/src/index.ts",
+            "/repo/shared/src/realms.ts",
+          ],
+          dynamicImporters: [],
+        },
+      ],
+    ]);
+
+    const sb = analyzeStartupChunk(entryChunk, importersById, { rootDir: "/repo" });
+    expect(sb.fileName).toBe("assets/index-entry123.js");
+    expect(sb.totalModules).toBe(2);
+    expect(sb.gzipKb).toBeGreaterThan(0);
+
+    const uiMod = sb.topModules.find((m) => m.id === "client/src/ui.ts")!;
+    const itemsMod = sb.topModules.find((m) => m.id === "shared/src/items.ts")!;
+    expect(uiMod.soloGzipKb).toBeGreaterThan(0);
+    expect(itemsMod.soloGzipKb).toBeGreaterThan(0);
+    expect(uiMod.estGzipKb + itemsMod.estGzipKb).toBeCloseTo(sb.gzipKb, 1);
+    expect(uiMod.importers).toEqual(["client/src/main.ts", "client/src/scenes/WorldScene.ts"]);
+    expect(formatImporters(itemsMod.importers, 3)).toBe(
+      "client/src/main.ts, client/src/ui.ts, shared/src/index.ts (+1)",
+    );
+
+    const table = formatStartupConsoleTable(sb, 25);
+    expect(table).toContain("GÓI KHỞI ĐỘNG (assets/index-entry123.js");
+    expect(table).toContain("Ước Gzip");
+    expect(table).toContain("Gzip riêng");
+    expect(table).toContain("Ai import");
+    expect(table).toContain("client/src/main.ts, client/src/scenes/WorldScene.ts");
+  });
+
+  it("budgetFigures (#2383): tách cả chunk UI nạp lười (`ui-panels-<hash>.js`) khi khai báo `lazyUiLimitKb`, khớp `check:budget`", () => {
+    const noise = (n: number, seed: number) => {
+      let x = seed;
+      let out = "";
+      for (let i = 0; i < n; i++) {
+        x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+        out += String.fromCharCode(97 + ((x >>> 16) % 26));
+      }
+      return out;
+    };
+    const code = noise(16 * 1024, 11);
+    const mapData = noise(12 * 1024, 13);
+    const lazyUi = noise(10 * 1024, 17);
+    const chunks = [
+      { fileName: "assets/index-a.js", code },
+      { fileName: "assets/map-files-Zz9.js", code: mapData },
+      { fileName: "assets/ui-panels-CJJkbB39.js", code: lazyUi },
+      { fileName: "assets/ui-panels.js", code: "x" }, // không băm: KHÔNG được miễn
+    ];
+    const kib = (s: string) => Number((zlib.gzipSync(s, { level: 9 }).length / 1024).toFixed(2));
+    const f = budgetFigures(chunks, 100, 48, 22);
+    expect(f.lazyUiGzipKb).toBe(kib(lazyUi));
+    expect(f.mapFilesGzipKb).toBe(kib(mapData));
+    expect(f.codeGzipKb).toBeCloseTo(kib(code) + kib("x"), 1);
+
+    // không truyền lazyUiLimitKb: KHÔNG miễn ui-panels
+    const withoutLazy = budgetFigures(chunks, 100, 48);
+    expect(withoutLazy.lazyUiGzipKb).toBe(0);
+    expect(withoutLazy.codeGzipKb).toBeCloseTo(f.codeGzipKb + kib(lazyUi), 1);
+  });
+
+  it("formatConsoleReport & formatMarkdownReport (#2383): in mục GÓI KHỞI ĐỘNG kèm cột Gzip riêng và Ai import", () => {
+    const report = {
+      chunkFileName: "7 chunk JS (khởi động: assets/index-abc.js)",
+      startupGzipKb: 189.04,
+      startupBudgetGzipKb: 220,
+      startupBreakdown: {
+        fileName: "assets/index-abc.js",
+        rawBytes: 600000,
+        rawKb: 585.94,
+        gzipBytes: 193577,
+        gzipKb: 189.04,
+        totalModules: 174,
+        categories: [],
+        topModules: [
+          {
+            id: "client/src/ui.ts",
+            rawKb: 208.16,
+            minKb: 137.18,
+            estGzipKb: 35.26,
+            soloGzipKb: 37.39,
+            importers: ["client/src/main.ts", "client/src/scenes/WorldScene.ts"],
+          },
+        ],
+      },
+      rawBytes: 2500000,
+      rawKb: 2441.41,
+      gzipBytes: 640000,
+      gzipKb: 625.0,
+      gzipDefaultBytes: 650000,
+      viteRawKb: 2500,
+      viteGzipKb: 650,
+      viteRemainingBudgetKb: 2.0,
+      budgetMaxGzipKb: 584,
+      remainingBudgetKb: 3.74,
+      codeGzipKb: 580.26,
+      viteCodeGzipKb: 582.0,
+      mapFilesGzipKb: 46.21,
+      mapFilesLimitKb: 48,
+      lazyUiGzipKb: 20.55,
+      lazyUiLimitKb: 22,
+      breakdown: {
+        totalRenderedLength: 0,
+        totalMinBytes: 0,
+        totalModules: 0,
+        categories: [],
+        topModules: [],
+      },
+      uiPanels: UI_PANEL_SECTIONS,
+      lazyOptimization: {
+        totalPanelRawBytes: 0,
+        totalPanelRawKb: 0,
+        totalPanelMinBytes: 0,
+        totalPanelMinKb: 0,
+        estGzipSavedBytes: 0,
+        estGzipSavedKb: 0,
+        projectedInitialGzipKb: 0,
+        projectedRemainingBudgetKb: 0,
+        projectedViteGzipKb: 0,
+      },
+    };
+    const out = formatConsoleReport(report);
+    expect(out).toContain("0. TOP 25 MODULE TRONG GÓI KHỞI ĐỘNG");
+    expect(out).toContain("Chunk UI lười    : 20.55 / 22 KiB");
+    expect(out).toContain("client/src/main.ts, client/src/scenes/WorldScene.ts");
+    const md = formatMarkdownReport(report);
+    expect(md).toContain("## 0. Top 25 Module trong Gói khởi động (`assets/index-abc.js`");
+    expect(md).toContain(
+      "| STT | Module | Minified | Ước Gzip (tỉ lệ) | Gzip đứng riêng | Ai import |",
+    );
+    expect(md).toContain("| 1 | `client/src/ui.ts` | 137.18 KiB | ~35.26 KiB | 37.39 KiB |");
   });
 });
