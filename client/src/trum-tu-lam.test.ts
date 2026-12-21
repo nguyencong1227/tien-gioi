@@ -250,7 +250,7 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
     expect(vung(p, dong, 40, 110, 5, 60)).toBeGreaterThanOrEqual(900);
     expect(vung(p, dong, 92, 108, 8, 26)).toBeLessThan(20);
     expect(
-      vung(p, (r, g, _b, a) => a > 0 && a < 255 && r > 150 && g > 120, 0, p.w, 78, 100),
-    ).toBeGreaterThanOrEqual(200);
+      vung(p, (r, g, _b, a) => a >= 90 && a < 255 && r > 150 && g > 120, 0, p.w, 78, 100),
+    ).toBeGreaterThanOrEqual(120);
   });
 });
