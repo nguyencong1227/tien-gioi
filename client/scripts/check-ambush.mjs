@@ -752,7 +752,14 @@ try {
 
   await clearSent();
   await evalJs(`window.__ui.onAmbushState(${AST()}); 1`);
-  await waitUntilTrue(async () => (await arena()).hud && (await arena()).inArena, 5000, 50);
+  await waitUntilTrue(
+    async () => {
+      const cur = await arena();
+      return cur.hud && cur.inArena;
+    },
+    5000,
+    50,
+  );
   let a = await arena();
   check(a.hud && a.inArena, "ambushState hiện HUD đấu trường (body.in-arena)");
   check(/^01:2\d$/.test(a.clock) && !a.urgent, `đồng hồ theo msLeft ('${a.clock}')`);
@@ -1160,7 +1167,14 @@ try {
     m.filter((x) => x.t === "ambushChoose" && x.d.choice === "fight").length === 1,
     "bấm Chiến: gửi ambushChoose { fight } tới máy chủ giả",
   );
-  await waitUntilTrue(async () => (await arena()).hud && (await arena()).inArena, 5000, 50);
+  await waitUntilTrue(
+    async () => {
+      const cur = await arena();
+      return cur.hud && cur.inArena;
+    },
+    5000,
+    50,
+  );
   s = await state();
   let mockState = await arena();
   check(
@@ -1210,7 +1224,16 @@ try {
       /^Đang thoát…/.test(fleeStarted.note),
     `MỤC 53: máy chủ giả VẬN 1 giây (ambushState.fleeMs qua reg): HUD còn, chưa kết thúc, thanh vận hiện ('${fleeStarted.note}')`,
   );
-  await waitUntilTrue(async () => !(await arena()).hud && (await arena()).result, 5000, 50);
+  // Chờ THEO ĐIỀU KIỆN kết thúc vận thoát (mục 53): máy chủ giả VẬN 1s (fleeMs) rồi ambushEnd mới cập nhật DOM.
+  // Runner CI SwiftShader chậm ~1,5x (#2376): gộp 2 arena() -> 1 (giảm nửa vòng CDP/nhịp) + nới hạn 5000 -> 15000 ms để khỏi hết hạn trước ambushEnd.
+  await waitUntilTrue(
+    async () => {
+      const cur = await arena();
+      return !cur.hud && cur.result;
+    },
+    15000,
+    50,
+  );
   mockState = await arena();
   check(
     !mockState.hud &&
