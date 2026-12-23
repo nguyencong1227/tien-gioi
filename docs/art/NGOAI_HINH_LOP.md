@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `body-<nam\|nu>.png` | 15 cột x 3 hàng khung | thân trần theo dải DA + đồ lót trắng cố định |
 | `boots-1-<giới>.png` | như trên | hài |
-| `outfit-<id>-<giới>.png` | như trên | y phục theo bậc áo bào, `OUTFIT_BAC` ở `compose.mjs`: `vai_tho` (0 Phàm Nhân), `dao_bao` (1), `phap_y` (2), `kim_van` (3), `vu_y` (4), `tien_bao` (5 trở lên) |
+| `outfit-<id>-<giới>.png` | như trên | y phục theo bậc áo bào, `OUTFIT_BAC` ở `compose.mjs`: `vai_tho` (0 Phàm Nhân), `dao_bao` (1), `phap_y` (2), `kim_van` (3), `vu_y` (4), `tien_bao` (5 trở lên). `dao_bao` ở `l0/`; năm bộ kia ở `docs/art/ngoai-hinh/y-phuc/<cỡ>/`, CHƯA vào gói game (chờ chốt cách tính bộ nhớ) |
 | `hair-<mã>-back.png` | 2 cột (tư thế lay 0 / 1) x 3 hàng Ô ĐẦU | phần tóc sau |
 | `hair-<mã>-front.png` | 1 cột x 3 hàng ô đầu | mái + búi + trâm |
 | `face-<mã>.png` | 2 cột (0 = mở mắt, 1 = nhắm mắt) x 3 hàng ô đầu | mắt, mày, miệng + nét riêng; mã 1-6 theo ô `face` của `shared/src/cosmetics.ts`, bảng số `MAT` ở `client/scripts/avatar/mat.mjs` |
