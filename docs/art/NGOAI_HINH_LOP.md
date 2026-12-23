@@ -2,7 +2,7 @@
 
 > Hợp đồng giữa hình (Dev I) và bộ ghép của client (Dev B, L2). Thiết kế tổng: `docs/THIET_KE_NGOAI_HINH.md` (mục 3, 4, 7). Quyết định: QUYET_DINH_M3 mục 81.
 > Mọi thứ ở đây sinh bằng mã, tất định: `node client/scripts/avatar/gen-avatar.mjs` (test `client/scripts/avatar/avatar.test.ts` đỏ nếu tệp trong repo lệch bản sinh).
-> **Trạng thái: MẪU chờ người dùng chốt cỡ khung + phong cách** (thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52). Chưa có gì vào `client/public/`.
+> **Trạng thái (24/12):** người dùng đã chốt khung U = **40x52** (`NV-05`, QUYET_DINH_M3 mục 89); bộ 40x52 đã vào gói game ở `client/public/assets/avatar/40x52/`, client chỉ vẽ khi bật cờ `?avatar=lop` (mặc định TẮT). Cỡ 48x64 chỉ còn để đối chiếu ở `docs/art/`.
 
 ## 1. Tệp
 
@@ -10,11 +10,12 @@
 
 | Tệp | Lưới | Ghi chú |
 | --- | --- | --- |
-| `body-<nam\|nu>.png` | 15 cột x 3 hàng khung | thân trần theo dải DA + đồ lót trắng cố định |
-| `boots-<mã>-<giới>.png` | như trên | hài; mã theo ô `boots` của `shared/src/cosmetics.ts` (1 = mẫu, 3 = `boots_xich_mang`), bảng số `HAI` ở `client/scripts/avatar/hai.mjs`; bảng nhuộm riêng: mã 1 dùng `BOOTS_MAIN` / `BOOTS_SUB`, mã khác dùng cặp `HAI_MAU`. Mã 1 ở `l0/`; mã khác ở `docs/art/ngoai-hinh/hai/<cỡ>/`, đã chép vào gói game (client chưa chọn) |
+| `body-<nam\|nu>.png` | 52 cột x 3 hàng khung | thân trần theo dải DA + đồ lót trắng cố định |
+| `boots-<mã>-<giới>.png` | như trên | hài; mã theo ô `boots` của `shared/src/cosmetics.ts` (1 = mẫu, 3 = `boots_xich_mang`), bảng số `HAI` ở `client/scripts/avatar/hai.mjs`; bảng nhuộm riêng: mã 1 dùng `BOOTS_MAIN` / `BOOTS_SUB`, mã khác dùng cặp `HAI_MAU`. Mã 1 ở `l0/`; mã khác ở `docs/art/ngoai-hinh/hai/<cỡ>/`, đã chép vào gói game; gói L0 khai `boots: [1, 3]` nên client vẽ khi mặc |
 | `outfit-<id>-<giới>.png` | như trên | y phục theo bậc áo bào, `OUTFIT_BAC` ở `compose.mjs`: `vai_tho` (0 Phàm Nhân), `dao_bao` (1), `phap_y` (2), `kim_van` (3), `vu_y` (4), `tien_bao` (5 trở lên). `dao_bao` ở `l0/`; năm bộ kia ở `docs/art/ngoai-hinh/y-phuc/<cỡ>/`, đã chép vào gói game. **Client chọn theo bậc từ 24/12 (B, #2542):** bậc = `reqRealm` của pháp bào đang mặc (`robeBacOf`; không mặc = 0 = `vai_tho`), bộ thiếu hình thì lùi về bậc thấp hơn gần nhất có hình (`outfitByBac`); bản xem trước không biết bậc thì dùng bộ mẫu `dao_bao` (mục đầu của `AvatarArtManifest.outfits`) |
 | `outfit-<mã>-<giới>.png` | như trên | y phục NGOẠI TRANG, mã theo ô `outfit` của `shared/src/cosmetics.ts` (3 Hắc Phong, 4 Âm Sương, 5 Hàn Vân); bảng số `OUTFITS_NT` ở `compose.mjs`; màu gốc khi chưa nhuộm là cặp `Y_PHUC_MAU` (thay màu pháp bào). **Client đọc từ 24/12 (B, #2542):** `look.outfit` ∈ `AvatarArtManifest.outfitCodes` thì dùng tờ này (đè bộ theo bậc, màu gốc = `OUTFIT_COLORS` khớp `Y_PHUC_MAU`), không thì bộ theo bậc; gói L0 khai `outfitCodes: [3, 4, 5]`. Ở `docs/art/ngoai-hinh/ngoai-trang/<cỡ>/`, đã chép vào gói game (kho lớp bỏ tờ dùng lâu nhất khi vượt trần RAM 24 MiB: #2564) |
 | `cloak-<mã>-<giới>.png` | như trên | áo choàng, mã theo ô `cloak` (2 Hàn Địa, 3 Yêu Huyết); bảng số `CHOANG` ở `client/scripts/avatar/ao-choang.mjs`; bảng nhuộm RIÊNG `CHOANG_MAU` (không theo màu áo). Vị trí lớp: ngay SAU `outfit` trong `thu_tu_lop` ở cả ba hướng (tức trên áo, dưới mặt và tóc); `anchors.json` đã ghi `cloak` ở cả hai cỡ, không mặc áo choàng thì không có tờ nên bỏ qua. **Client dùng bảng nhuộm riêng từ 24/12 (B):** `CLOAK_COLORS` (= `CHOANG_MAU`, test canh) khi mặc áo choàng có hình; không theo màu pháp bào, không theo `dyeA` / `dyeB`. Ở `docs/art/ngoai-hinh/ngoai-trang/<cỡ>/`, đã chép vào gói game; gói L0 khai `cloak: [2, 3]` nên client vẽ khi mặc |
+| `hat-<mã>.png` | 1 cột x 3 hàng ô đầu (như tờ tóc) | mũ, ô `hat`, CHUNG hai giới, đặt ở điểm neo `head`; vẽ TRÊN mọi lớp đầu ở cả ba hướng, tự phủ búi tóc nên không cần cắt tóc. Bảng số `MU` ở `client/scripts/avatar/mu.mjs` (1 Phát quan, 2 Mũ toả la, 3 Mũ ngọc nghi, 4 Mũ thiên phong); bảng nhuộm RIÊNG `MU_MAU`. **Mã 1-4 là ĐỀ XUẤT** (ô `hat` có trong `COSMETIC_SLOTS` nhưng `COSMETICS` chưa có món nào); client chưa có lớp `hat` nên `anchors.json` CHƯA ghi tên này. Ở `docs/art/ngoai-hinh/mu/<cỡ>/`, chưa vào gói game |
 | `hair-<mã>-back.png` | 2 cột (tư thế lay 0 / 1) x 3 hàng Ô ĐẦU | phần tóc sau |
 | `hair-<mã>-front.png` | 1 cột x 3 hàng ô đầu | mái + búi + trâm |
 | `face-<mã>.png` | 2 cột (0 = mở mắt, 1 = nhắm mắt) x 3 hàng ô đầu | mắt, mày, miệng + nét riêng; mã 1-6 theo ô `face` của `shared/src/cosmetics.ts`, bảng số `MAT` ở `client/scripts/avatar/mat.mjs` |
@@ -45,7 +46,7 @@ Dải CỐ ĐỊNH (giữ nguyên khi ghép): thép `#f4f8ff #c2ccdc #8490a8 #2c
 
 - sáng = trộn `c` với `#fff8e8` 42 %; gốc = `c`; tối = trộn `c` với `#1a1830` 34 %; mực = trộn `c` với `#0c0a1c` 72 % (làm tròn từng kênh).
 
-Lớp nào dùng dải nào: xem bảng `allowed` trong `avatar.test.ts` (thân: da + trắng; hài: chính + phụ; y phục: chính + phụ + trắng, thêm vàng cố định từ Kim Đan; tóc: tóc + phụ + vàng; mặt: tóc + mắt + trắng + môi, thêm vàng ở mặt 5 (ấn), da ở mặt 6 (sẹo); kiếm 1: thép + vàng + chuôi; kiếm khác thêm chính + phụ + trắng, dùng BẢNG RIÊNG như hài: chính = `ItemDef.color`, phụ = màu độ hiếm, ngoại trang lấy `KIEM_MAU`).
+Lớp nào dùng dải nào: xem bảng `allowed` trong `avatar.test.ts` (thân: da + trắng; hài: chính + phụ; y phục: chính + phụ + trắng, thêm vàng cố định từ Kim Đan; tóc: tóc + phụ + vàng; mặt: tóc + mắt + trắng + môi, thêm vàng ở mặt 5 (ấn), da ở mặt 6 (sẹo); mũ: chính + phụ, thêm vàng ở mũ 1, 3, 4 và thép ở mũ 4, dùng BẢNG RIÊNG `MU_MAU`; kiếm 1: thép + vàng + chuôi; kiếm khác thêm chính + phụ + trắng, dùng BẢNG RIÊNG như hài: chính = `ItemDef.color`, phụ = màu độ hiếm, ngoại trang lấy `KIEM_MAU`).
 
 ## 3. Bảng neo (`anchors.json`)
 
@@ -87,7 +88,7 @@ Mã 1-8 = ô `hair` của `shared/src/cosmetics.ts`. Kiểu 1 là mẫu L0 (`lay
 
 - Kiểu tóc dùng chung hai giới; mặt nhìn ngang còn đơn giản.
 - Kiếm ngắn (13 / 10,5 px) và đòn chém lùi người để mọi khung nằm trong khung hình; muốn kiếm dài hơn thì bộ ghép phải cho lớp vũ khí tràn khung.
-- Chưa có: mặt 2-6, mũ, áo choàng, phụ kiện, y phục theo bậc (L3).
+- Mọi mã trong `shared/src/cosmetics.ts` đã có hình. Bốn mũ đã vẽ (24/12, `docs/art/ngoai-hinh/mu/`) nhưng CHƯA vào gói. Chưa vẽ: sáu phụ kiện của ô `accessory` (tên ở `docs/NGOAI_TRANG_DE_XUAT.md`).
 
 ## 8. Bộ nhớ: tờ lớp giải mã ra RAM, kho chỉ giữ một phần (#2542)
 

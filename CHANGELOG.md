@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.0
 
 ### Máy chủ
+- **Bốn mũ cho nhân vật theo lớp (I, đồ hoạ thuần; `Refs #2001`; CHƯA vào gói game):** Phát quan (quan nhỏ, trâm vàng cài ngang), Mũ toả la (nón đan rộng vành), Mũ ngọc nghi (mũ lễ có chuỗi ngọc rủ), Mũ thiên phong (mũ trụ hai cánh chim); chung nam nữ, ba hướng, phủ được búi của cả tám kiểu tóc. Người chơi chưa thấy đổi: `COSMETICS` chưa có món mũ nào và client chưa có lớp `hat`.
 - **Bốn nguyên liệu riêng của Hùng tộc (Tuyết Hùng Bì, Hùng Đảm, Hùng Chưởng, Thái Nhạc Hùng Đởm) rơi ở U Hùng Lĩnh, và năm cách rèn thay thế cho cả năm món Nguyên Anh ở thợ rèn Hàn Vân (#2526):** vẫn cần nguyên liệu Hàn Vân, công thức cũ giữ nguyên. Icon tạm.
 - **Thệ Ấn Trạm (U Hùng Lĩnh) có hai người để trò chuyện (#2514):** trạm trưởng Phùng Trọng Thạch và người giữ sổ thề Sầm Tam Cô. Chỉ có lời thoại, chưa có nhiệm vụ hay mua bán.
 - **Thính Kinh Trạm (Linh Viên Sơn) có hai người để trò chuyện (#2499):** trạm trưởng Tạ Thanh Lam và người chép kinh Tô Mặc. Chỉ có lời thoại, chưa có nhiệm vụ hay mua bán.
