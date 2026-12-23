@@ -1806,6 +1806,19 @@
         }
       ]
     },
+    "UI-02": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-02/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: hai nút menu, khung 1 cả hai lúc thường, khung 2 nút 'Nhân vật' đang mở bảng (sáng vàng)",
+          "co_goc": [80, 46],
+          "so_khung": 2,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
     "UI-03": {
       "phuong_an": [
         {
@@ -1854,6 +1867,19 @@
           "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: khung 1 vạch nét bút dưới tiêu đề, khung 2 góc ke dưới trái của hộp 'Đạo Thể'",
           "co_goc": [215, 32],
           "so_khung": 2,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-07": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-07/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game (Cài đặt): khung 1 thanh trượt (giữ hình gốc, vàng), khung 2 ô đã tích (ấn vàng, dấu tích pixel), khung 3 ô chưa tích",
+          "co_goc": [287, 22],
+          "so_khung": 3,
           "ngay": "2026-12-23"
         }
       ]
