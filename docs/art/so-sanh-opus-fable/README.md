@@ -35,3 +35,26 @@ Tổng: khoảng 12 phút giờ máy cho bốn món, mỗi món 2-4 lượt vẽ
 - **Hôi Lang:** dáng sói của Opus dài và thấp hơn, đuôi xù rõ, hai nhịp chân đổi chéo nhau. Bản Fable mõm và bờm gáy rõ hơn, màu tương phản lưng / bụng mạnh hơn.
 - **Icon:** gần ngang nhau. Kiếm Opus mảnh và màu gỗ (đúng "kiếm gỗ" hơn), kiếm Fable lưỡi thép rộng, dễ đọc hơn ở 24x24. Đan của Fable bóng sạch hơn.
 - **FX-01:** hướng xuống / lên gần giống. Hướng phải: cung Opus vươn cao qua đầu hơn, khung tàn (4) còn vệt dài hơn.
+
+# Bản BA CỘT: Fable 5.2 | Opus 5.5 | Opus 5.6 (mục 93)
+
+Cùng bốn món, vẽ thêm một bản bằng **Claude Opus 5.6** (`claude-opus-5-6`, đã kiểm bằng `ps`). Xem nhanh: **`tong-4x.png`** (mỗi món một hàng, cột trái -> phải: Fable 5.2, Opus 5.5, Opus 5.6). Từng món: `ba-cot-<canh-quan|hoi-lang|icon-vp|fx-01>-1x.png` (cỡ thật) và `-4x.png` (phóng nguyên điểm). KHÔNG vào game.
+
+- Mã vẽ: `client/scripts/so-sanh-opus-56/`, bộ nét `net.mjs` viết mới, chỉ dùng lại `Surface`. Sinh lại: `node client/scripts/so-sanh-opus-56/to-ba-cot.mjs`.
+- Bản cũ (ảnh và mã vẽ của Fable / Opus 5.5) chỉ được mở để ghép tờ sau khi vẽ xong cả bốn món. **Không hoàn toàn "mù":** trước khi vẽ, Opus 5.6 đã đọc phần CHỮ ở trên của README này (gồm lời tự nhận xét về bản 5.5 và Fable) để lấy đặc tả, và từng thấy bộ nét chung `so-sanh-opus/ve.mjs` khi làm việc khác.
+
+| Món | Fable 5.2 | Opus 5.5 | Opus 5.6 (giờ máy 23/12, 18:27-18:32) |
+| --- | --- | --- | --- |
+| Cảnh quan (6 món) | không ghi | 2 lượt, ~2 phút | 3 lượt, ~3 phút: tre thân to ngọn cụt -> thân mảnh, chùm lá; hoa giống búp tulip -> bông cong chóp kem; bớt lá phần dưới tre |
+| Hôi Lang | không ghi | 2 lượt, ~1 phút | 3 lượt, ~2 phút: lưng chưa sẫm, răng rời khỏi hàm |
+| 4 icon | không ghi | 4 lượt, ~3 phút | 3 lượt, ~2 phút: vân đan rối, rồi giống mặt cười -> một xoáy mây |
+| FX-01 | không ghi | 2 lượt, ~2 phút | 1 lượt, ~1 phút |
+
+Thời gian là ước lượng theo giờ máy (các món vẽ xen nhau), tổng khoảng 5 phút. Bản Fable làm trong các PR lớn nên không có số lượt / thời gian riêng từng món.
+
+Khác biệt nên biết khi chấm (Opus 5.6 tự nhận xét, không thay việc chấm):
+
+- **Cảnh quan:** tán ghép từ cụm lá nhỏ, chi tiết và tương phản cao nhất trong ba bản; cổ thụ khá tối. Đặt cạnh cảnh đang có (nhạt, mảng phẳng của Fable) thì sẽ lệch phong cách, nếu chọn phải làm lại cả bộ bản đồ.
+- **Hôi Lang:** dáng cao, chân dài, đi rõ nhịp; bụng ít sáng hơn đặc tả so với hai bản kia.
+- **Icon:** không có bóng đổ dưới vật như hai bản kia; dấu gió trên kinh quyển tự thiết kế, không giữ dấu của hình đang dùng.
+- **FX-01:** cung rộng và mảnh hơn, khung tàn còn vệt dài; hướng lên / xuống cung trùm quanh người thay vì gọn một phía.
