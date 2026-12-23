@@ -514,6 +514,10 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
       /createPanelRunner\(sectPanelLoader, \(m\) => m\.sectTabs\.init\(sectTabsDeps\)\)/,
     );
     expect(ui).not.toMatch(/peekUiPanels\(\)\?\.sectTabs/);
+    // nhánh "không còn tông môn mà chunk tab chưa nạp": hỏi ĐÚNG chunk Tông môn (hỏi nhầm `ui-panels` thì Tổng quan không được vẽ lại khi chunk Tông môn chưa về)
+    expect(ui).toMatch(
+      /if \(raw == null && !peekSectPanel\(\) && sectModalOpen && sectTab === "overview"\)/,
+    );
     expect(ui).not.toMatch(/uiPanelsLoader, \(m\) => m\.sectTabs/);
     const i = ui.indexOf("onSect(m: SectMsg) {");
     expect(i).toBeGreaterThan(-1);

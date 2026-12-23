@@ -110,9 +110,10 @@ async function main() {
       `performance.getEntriesByType("resource").some((e) => /\\/assets\\/ui-panels-[\\w-]+\\.js/.test(e.name))`,
       "chunk ui-panels được tải sẵn lúc rảnh (mọi người)",
     );
+    await T.ev(`window.__ui.onSect({ sect: null }); 1`); // máy chủ báo "chưa có tông môn" (tin này đến khi vào phòng)
     await idleFrames(90); // mọi hẹn lúc rảnh còn lại đã có cơ hội chạy
     check(
-      "chưa vào tông môn: chunk ui-sect-panel KHÔNG được tải",
+      "chưa vào tông môn (kể cả khi đã nhận tin `sect` rỗng): chunk ui-sect-panel KHÔNG được tải",
       (await chunkRequests("ui-sect-panel")) === 0,
       String(await chunkRequests("ui-sect-panel")),
     );
