@@ -75,7 +75,7 @@ describe("composeRowInto", () => {
   it("hoạt ảnh / hướng lạ: trả 0, KHÔNG ghi gì", () => {
     const { a, images, pals } = load("48x64");
     for (const [dir, anim] of [
-      ["down", "run"],
+      ["down", "die"],
       ["down", "constructor"],
       ["down", "__proto__"],
       ["sideways", "walk"],
