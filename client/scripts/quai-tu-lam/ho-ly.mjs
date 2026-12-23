@@ -443,8 +443,8 @@ export function veHoLy(id, buoc) {
     const inBong = (dx, dy, mau, a) => {
       for (let y = 0; y < p.h; y++)
         for (let x = 0; x < p.w; x++)
-          if (m.s.alpha(x, y) === 255)
-            v.s.inside(x + dx, y + dy) && v.s.set(x + dx, y + dy, mix(m.mau(x, y), mau, 0.55), a);
+          if (m.s.alpha(x, y) === 255 && v.s.inside(x + dx, y + dy))
+            v.s.set(x + dx, y + dy, mix(m.mau(x, y), mau, 0.55), a);
     };
     inBong(nhip ? 4 : -4, nhip ? -3 : -1, 0xff90e0, 105);
     inBong(nhip ? -4 : 4, nhip ? -1 : -3, 0x80a0ff, 105);
