@@ -481,6 +481,34 @@ export const ITEMS: ItemDef[] = [
     desc: "Xương hổ già, gõ lên còn ngân. Ngâm rượu bổ khí huyết.",
     color: 0xcfc4a0,
   },
+  // Nguyên liệu riêng của Viên tộc ở Linh Viên Sơn (#2472 lát Viên-A3, `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 11.5): nguồn `item.vien_mao` / `item.vien_tam_huyet` / `item.xuyen_bich_giac` (`NGUON_NOI_DUNG.md` mục 3).
+  {
+    id: "vien_mao",
+    name: "Viên Mao",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Lông vượn xám dài, dai như sợi gai. Thợ làm bút bó làm bút vẽ phù, nét không bị xơ.",
+    color: 0xa8a49c,
+  },
+  {
+    id: "vien_tam_huyet",
+    name: "Viên Tâm Huyết",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Huyết tim vượn đã nghe kinh trăm năm, trong mà ấm. Đan sư dùng ổn định tâm thần.",
+    color: 0xc0303c,
+  },
+  {
+    id: "xuyen_bich_giac",
+    name: "Xuyên Bích Giác",
+    type: "material",
+    stack: 99,
+    rarity: 4,
+    desc: "Mẩu sừng xoắn, đầu mòn nhẵn như từng húc thủng vách đá.",
+    color: 0x7aa8a0,
+  },
   // Nguyên liệu Hóa Thần của Lang Hoang (D1 #1466 lát A2, `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 5.1): bốn món từ sáu loài sói; nguồn ý: Yêu Bì, Lang Nha, Lang Vương Cốt, Thiên Lang Hồn Tinh (`NGUON_NOI_DUNG.md` mục 3).
   // Độ hiếm 3 (Nguyên Anh 2): hồn tinh và cốt chỉ rơi từ sói già, hiếm hơn.
   {
@@ -1961,24 +1989,30 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   da_vien: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+    { itemId: "vien_mao", chance: 0.35, min: 1, max: 1 },
   ],
   vien_con: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "vien_mao", chance: 0.3, min: 1, max: 1 },
   ],
   vien_linh: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "vien_tam_huyet", chance: 0.3, min: 1, max: 1 },
   ],
   thong_ty_vien: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.11, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "tu_khi_dan", chance: 0.03, min: 1, max: 1 },
+    { itemId: "vien_tam_huyet", chance: 0.25, min: 1, max: 1 },
+    { itemId: "xuyen_bich_giac", chance: 0.2, min: 1, max: 1 },
   ],
   vien_tinh_anh: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.16, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "tu_khi_dan", chance: 0.05, min: 1, max: 1 },
+    { itemId: "xuyen_bich_giac", chance: 0.35, min: 1, max: 1 },
   ],
   thinh_kinh_bach_vien: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.13, min: 1, max: 1 },
@@ -2481,6 +2515,11 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "tu_khi_dan", chance: 0.8, min: 2, max: 3 },
     { itemId: "hoi_huyet_dan", chance: 1, min: 3, max: 4 },
     { itemId: bookIdOf("lac_tuyet_phan_phi"), chance: 0.3, min: 1, max: 1 }, // trùm bí cảnh rơi kinh quyển cao cấp (M7.4)
+  ],
+  // Trùm Hổ (lát Hổ-A2): CHƯA SINH; đan Hóa Thần như Thiên Lang Vương, nguyên liệu riêng Hổ (Sát Cốt / đao phổ) là lát Hổ-A3
+  bach_sat_ho_vuong: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
   ],
 };
 

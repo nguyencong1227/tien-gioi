@@ -93,9 +93,9 @@ describe("Hóa Thần Lang Hoang: nguyên liệu và bộ V (D1 #1466 lát A2)",
 
   it("rèn: đúng ba công thức ở thợ rèn Tuyết Đao, mỗi món bộ V một công thức, CÓ phí, bán lại thành phẩm luôn lỗ so với phí + nguyên liệu, nguyên liệu kiếm được ở Lang Hoang", () => {
     expect(HOA_THAN_RECIPES).toHaveLength(3);
-    // ba bản thay thế `*_cop` (#2439, `ho-cop-nguyen-lieu.test.ts`) cùng thợ
+    // bản thay thế `*_cop` (#2439) và `*_vien` (#2472) cùng thợ
     expect(
-      RECIPES.filter((r) => r.npcId === "tho_ren_tuyet_dao" && !r.id.endsWith("_cop")),
+      RECIPES.filter((r) => r.npcId === "tho_ren_tuyet_dao" && !/_(cop|vien)$/.test(r.id)),
     ).toEqual(HOA_THAN_RECIPES);
     expect(HOA_THAN_RECIPES.map((r) => r.output.itemId).sort()).toEqual([...GEAR].sort());
     const dropped = new Set(SOI.flatMap((s) => DROP_TABLES[s].map((d) => d.itemId)));

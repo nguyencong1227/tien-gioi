@@ -344,3 +344,81 @@ describe("AvatarSystem", () => {
     expect(sys.frame(user, key, "walk", "right", true, 210 + 5000).step).toBe("fallback");
   });
 });
+
+describe("AvatarSystem.frame: hàng niệm chiêu của người ở xa có phiếu theo bậc (#2458)", () => {
+  const poses = ["cast_thrust", "cast_sweep", "cast_raise", "cast_slam", "cast_channel"] as const;
+
+  /** Người đã có chỗ ngồi (frame một hàng thường trước) ở khoảng cách `prio`. */
+  const seated = (sys: AvatarSystem, key: string, prio: number): AvatarUser => {
+    const u: AvatarUser = {};
+    sys.frame(u, key, "walk", "down", false, 0, prio);
+    return u;
+  };
+
+  it("phiếu theo bậc tăng dần, bậc Rất cao không giới hạn", () => {
+    const b = AVATAR_TIER_BUDGET;
+    expect(b.low.castRowsPerSec).toBeGreaterThan(0);
+    expect(b.low.castRowsPerSec).toBeLessThan(b.mid.castRowsPerSec);
+    expect(b.mid.castRowsPerSec).toBeLessThan(b.high.castRowsPerSec);
+    expect(b.high.castRowsPerSec).toBeLessThan(b.ultra.castRowsPerSec);
+    expect(Number.isFinite(b.ultra.castRowsPerSec)).toBe(false);
+  });
+
+  it("bậc Thấp: người xa chỉ có hai hàng niệm chiêu mới liền (burst), sau đó thân LÙI VỀ `slash` (frame trả state `slash` cho cả vệt); mình / người ngay cạnh không bị chặn", async () => {
+    const { sys } = make("low");
+    const key = sys.lookKeyFor(view());
+    await flush();
+    const far = seated(sys, key, -300);
+    const got = poses.map((p) => sys.frame(far, key, p, "down", true, 100, -300).state);
+    expect(got).toEqual(["cast_thrust", "cast_sweep", "slash", "slash", "slash"]);
+    expect(sys.controller.stats()).toMatchObject({ castGranted: 2, castDenied: 3 });
+    // mình (ưu tiên 0) và người ngay cạnh (-4) luôn được hàng niệm chiêu đúng tư thế, không tốn phiếu
+    const me = seated(sys, key, 0);
+    const near = seated(sys, key, -4);
+    for (const p of poses) {
+      expect(sys.frame(me, key, p, "down", true, 100, 0).state).toBe(p);
+      expect(sys.frame(near, key, p, "down", true, 100, -4).state).toBe(p);
+    }
+    expect(sys.controller.stats().castGranted).toBe(2);
+  });
+
+  it("người CHƯA có chỗ ngồi lùi về `slash` mà không đốt phiếu; bậc Rất cao không chặn ai", async () => {
+    const low = make("low");
+    const key = sys0(low);
+    await flush();
+    const standing: AvatarUser = {}; // frame đầu tiên của họ: chưa ngồi nên cast bị chặn, slash xin chỗ ngồi
+    expect(low.sys.frame(standing, key, "cast_thrust", "down", false, 0, -300).state).toBe("slash");
+    expect(low.sys.controller.stats().castGranted).toBe(0);
+    const ultra = make("ultra");
+    const k2 = ultra.sys.lookKeyFor(view());
+    await flush();
+    const far = seated(ultra.sys, k2, -5000);
+    for (const p of poses)
+      expect(ultra.sys.frame(far, k2, p, "down", true, 100, -5000).state).toBe(p);
+    expect(ultra.sys.controller.stats()).toMatchObject({ castGranted: 0, castDenied: 0 });
+  });
+
+  it("không đổi `slash` <-> `cast_*` giữa một đòn khi phiếu cộng lại (A, #2473); hết niệm chiêu (đi / đứng) thì lần niệm kế quyết định lại và có phiếu mới", async () => {
+    const { sys } = make("low"); // 1 hàng / giây, burst 2
+    const key = sys.lookKeyFor(view());
+    await flush();
+    for (const p of ["cast_sweep", "cast_raise"] as const) {
+      const other = seated(sys, key, -300);
+      expect(sys.frame(other, key, p, "down", true, 1000, -300).state).toBe(p); // dùng hết burst
+    }
+    const far = seated(sys, key, -300);
+    const st = (now: number, p = "cast_thrust" as const) =>
+      sys.frame(far, key, p, "down", true, now, -300).state;
+    expect(st(1000)).toBe("slash"); // hết phiếu
+    expect(st(2200)).toBe("slash"); // phiếu đã cộng lại (>= 1) nhưng lần niệm này đã chốt: không đổi giữa đòn
+    expect(far.castDecision).toMatchObject({ allowed: false });
+    sys.frame(far, key, "walk", "down", true, 2300, -300); // niệm xong: người đi bộ
+    expect(far.castDecision).toBeUndefined();
+    expect(st(2400)).toBe("cast_thrust"); // lần niệm mới: có phiếu
+    expect(sys.controller.stats()).toMatchObject({ castGranted: 3, castDenied: 1 });
+  });
+
+  function sys0(m: ReturnType<typeof make>): string {
+    return m.sys.lookKeyFor(view());
+  }
+});

@@ -187,6 +187,15 @@ describe("hình CONE (HU-22 Hỏa Vân Kiếm): vệt trăng khuyết quét quan
       expect(dem(khung("HU-22", k), (_r, _g, _b, a) => a === 255)).toBeLessThan(30);
     expect(dem(khung("HU-22", 2), (_r, _g, _b, a) => a === 255)).toBeGreaterThan(400);
   });
+  it("khung cuối: tàn lửa MÀU LỬA mờ dần (mọi điểm ấm, không khói xám, đều bán trong suốt), rải cả nửa trên lẫn nửa dưới cung", () => {
+    const f = khung("HU-22", 4);
+    const co = dem(f, (_r, _g, _b, a) => a > 0);
+    expect(co).toBeGreaterThanOrEqual(20);
+    expect(dem(f, (r0, _g, b, a) => a > 0 && r0 > b + 90)).toBe(co);
+    expect(dem(f, (_r, _g, _b, a) => a === 255)).toBe(0);
+    expect(dem(f, (_r, _g, _b, a, _x, y) => a > 0 && y < 48)).toBeGreaterThanOrEqual(8);
+    expect(dem(f, (_r, _g, _b, a, _x, y) => a > 0 && y >= 48)).toBeGreaterThanOrEqual(6);
+  });
   it("đầu vệt NÓNG (đúng màu lõi trắng nóng 0xfff6d0 của bảng Hỏa) ở khung đang quét, mép ngoài GỒ GHỀ thành lưỡi lửa (tổng chênh bán kính ngoài giữa các tia góc kề nhau)", () => {
     const loi = (r0: number, g: number, b: number, a: number) =>
       a === 255 && r0 === 0xff && g === 0xf6 && b === 0xd0;

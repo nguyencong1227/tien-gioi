@@ -136,6 +136,10 @@ export const ITEM_VALUE: Record<string, number> = {
   ho_bi: 380,
   ho_nha: 380,
   ho_cot: 500,
+  // Nguyên liệu Viên tộc (#2472 lát Viên-A3): giá ĐÚNG BẰNG nguyên liệu sói bị thay trong công thức `*_vien`
+  vien_mao: 380,
+  vien_tam_huyet: 380,
+  xuyen_bich_giac: 500,
   // Bộ V Hóa Thần (D1 lát A2): ~x2,8 bộ IV, luôn thấp hơn phí rèn + nguyên liệu
   kiem_nanh_nguyet: 42000,
   bao_huyet_nguyet: 33600,
@@ -314,6 +318,8 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   // Hai trùm Viên (#2443 lát Viên-A2): CHƯA SINH, quanh dải trùm Uy Vân Kinh cùng bậc
   vien_lao_to: { chance: 1, min: 1120, max: 1820 },
   thinh_phap_vien_vuong: { chance: 1, min: 2520, max: 4040 },
+  // Trùm Hổ (lát Hổ-A2): CHƯA SINH; exp nằm giữa Thiên Lang Vương và Thính Pháp Viên Vương nên coin cũng ở giữa, lát cho sinh đo lại bằng `can-bang`
+  bach_sat_ho_vuong: { chance: 1, min: 2510, max: 4020 },
   // Quái Nguyên Anh (M7.5b): cao hơn loài Kim Đan cùng vai nhưng PHẢI giữ thứ tự theo `exp` với mọi loài khác (`currency.test.ts`: Xích Mãng exp 900 rơi ~225,
   // Hắc Giao exp 3200 rơi ~395 nên Cốt Tượng / Độc Tước, exp ~1300, nằm giữa hai mức đó). Số khởi đầu, M7.9 hiệu chỉnh theo `docs/CAN_BANG.md`
   han_lang: { chance: 0.8, min: 75, max: 165 },

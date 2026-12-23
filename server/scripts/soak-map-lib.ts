@@ -3,6 +3,7 @@
 // phân loại log server, chấm đạt/không đạt và dựng bảng Markdown dán vào `docs/KIEM_<MAP>_<NGAY>.md`.
 // Tách khỏi `soak-map.ts` để test đơn vị chạy nhanh, không kéo `colyseus.js` và không dựng server thật.
 import {
+  BOSS_BY_KIND,
   MAPS,
   MONSTER_BY_ID,
   MONSTER_REALM,
@@ -288,6 +289,10 @@ export interface MonsterCapRow {
 export interface MonsterCapComparison {
   ok: boolean;
   expectedTotal: number;
+  /** Tổng số quái con tối đa các trùm trong `monsterCap` có thể triệu hồi đồng thời (`sum(cap * maxAdds)`). */
+  bossAddsCap: number;
+  /** Trần đỉnh số quái cho phép trong phòng (`expectedTotal + bossAddsCap`); khởi tạo vẫn phải khớp chặt `expectedTotal`. */
+  maxAllowedTotal: number;
   actualInitialMonsters: number;
   maxMonstersSeen: number;
   capMatched: boolean;
@@ -297,8 +302,24 @@ export interface MonsterCapComparison {
 }
 
 /**
+ * Tính tổng số quái con tối đa mà các trùm trong `monsterCap` có thể triệu hồi đồng thời khi `BOSS_MOVES=on`
+ * (`sum(cap * maxAdds)` theo `BOSS_BY_KIND`; bỏ qua loài không có bộ chiêu trùm hoặc `maxAdds <= 0`).
+ */
+export function bossAddsCapOf(expectedCap: Readonly<Record<string, number>> | undefined): number {
+  let total = 0;
+  for (const [kind, rawCap] of Object.entries(expectedCap ?? {})) {
+    const cap = Math.max(0, Math.floor(rawCap));
+    if (cap <= 0) continue;
+    const maxAdds = BOSS_BY_KIND[kind]?.maxAdds ?? 0;
+    if (maxAdds > 0) total += cap * Math.floor(maxAdds);
+  }
+  return total;
+}
+
+/**
  * Đối chiếu số quái phòng thật với `monsterCap` của bản đồ và kiểm mọi loài thường bị hạ >= 1 lần.
- * Trùm không bắt buộc phải bị hạ (chỉ báo cáo số lần gặp/hạ); loài thường thiếu kill hoặc tổng cap lệch thì ĐỎ.
+ * Trùm không bắt buộc phải bị hạ (chỉ báo cáo số lần gặp/hạ); lúc khởi tạo phải khớp chặt `expectedTotal`,
+ * còn trần đỉnh cho phép cộng thêm `bossAddsCap` (tổng `cap * maxAdds` của các trùm có chiêu triệu hồi).
  */
 export function compareMonsterCap(
   expectedCap: Readonly<Record<string, number>>,
@@ -330,13 +351,17 @@ export function compareMonsterCap(
     });
   }
 
+  const bossAddsCap = bossAddsCapOf(expectedCap);
+  const maxAllowedTotal = expectedTotal + bossAddsCap;
   const capMatched = actualInitialMonsters === expectedTotal;
-  const overCap = maxMonstersSeen > expectedTotal;
+  const overCap = maxMonstersSeen > maxAllowedTotal;
   const ok = capMatched && !overCap && missingNormalKills.length === 0;
 
   return {
     ok,
     expectedTotal,
+    bossAddsCap,
+    maxAllowedTotal,
     actualInitialMonsters,
     maxMonstersSeen,
     capMatched,
@@ -504,7 +529,9 @@ export function evaluateSoakMap(input: SoakMapMetricsInput): SoakMapEvaluation {
   }
   if (capCheck.overCap) {
     failures.push(
-      `Số quái phòng đạt đỉnh (${capCheck.maxMonstersSeen}) vượt tổng monsterCap (${capCheck.expectedTotal})`,
+      capCheck.bossAddsCap > 0
+        ? `Số quái phòng đạt đỉnh (${capCheck.maxMonstersSeen}) vượt trần monsterCap + quái con trùm (${capCheck.expectedTotal} + ${capCheck.bossAddsCap} = ${capCheck.maxAllowedTotal})`
+        : `Số quái phòng đạt đỉnh (${capCheck.maxMonstersSeen}) vượt tổng monsterCap (${capCheck.expectedTotal})`,
     );
   }
   if (capCheck.missingNormalKills.length > 0) {
@@ -596,7 +623,7 @@ export function formatSoakMapMarkdown(
     "",
     "| Chỉ số | Giá trị đo được | Ngưỡng / Tiêu chí | Đánh giá |",
     "| --- | --- | --- | :---: |",
-    `| Số quái phòng \`world_${input.mapId}\` (đầu / thấp / cao) | \`${input.actualInitialMonsters}\` / \`${input.minMonstersSeen}\` / \`${input.maxMonstersSeen}\` | Khớp \`${evaluation.capCheck.expectedTotal}\` (\`monsterCap\`) | ${evaluation.capCheck.capMatched && !evaluation.capCheck.overCap ? "ĐẠT" : "ĐỎ"} |`,
+    `| Số quái phòng \`world_${input.mapId}\` (đầu / thấp / cao) | \`${input.actualInitialMonsters}\` / \`${input.minMonstersSeen}\` / \`${input.maxMonstersSeen}\` | ${evaluation.capCheck.bossAddsCap > 0 ? `Khớp \`${evaluation.capCheck.expectedTotal}\` (\`monsterCap\`, đỉnh \`<= ${evaluation.capCheck.maxAllowedTotal}\` gồm \`+${evaluation.capCheck.bossAddsCap}\` quái con trùm)` : `Khớp \`${evaluation.capCheck.expectedTotal}\` (\`monsterCap\`)`} | ${evaluation.capCheck.capMatched && !evaluation.capCheck.overCap ? "ĐẠT" : "ĐỎ"} |`,
     `| Loài thường bị hạ >= 1 lần | \`${normalKilledCount}/${normalCount}\` | Đủ \`${normalCount}/${normalCount}\` | ${evaluation.capCheck.missingNormalKills.length === 0 ? "ĐẠT" : "ĐỎ"} |`,
     `| Chiến đấu (đánh thường / chiêu / nhặt đồ) | \`${input.totalAttacks}\` / \`${input.totalCasts}\` / \`${input.totalPickups}\` | Giao chiến thật | ĐẠT |`,
     `| \`tickP95\` đỉnh (sau khởi động / overrun) | ${tickCell} | \`< ${budgetMs} ms\` | ${tickPass ? "ĐẠT" : "ĐỎ"} |`,

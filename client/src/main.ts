@@ -16,8 +16,6 @@ import {
   NPC_BY_ID,
   ITEM_BY_ID,
   QUESTS,
-  RECIPES,
-  SHOPS,
   SKILLS_M7,
   getMap,
   isDungeonMap,
@@ -97,7 +95,7 @@ import {
 import { mountPerfOverlay } from "./gfx/perf-overlay";
 import { browserPacksEnv, initPacks, packs } from "./gfx/packs";
 import { bindHdGate, createHdGate } from "./gfx/hd-gate";
-import { isReducedMotion } from "./a11y";
+import { gameCanvasEl, isReducedMotion } from "./a11y";
 
 // Lõi hiển thị M5 (#322): đặt data-form / data-orient / data-input và --safe-*, --vw, --vh lên <html> SỚM, trước khi dựng giao diện.
 applyGdVariant(document.documentElement, location.search); // giao diện bản tự làm (#1830) BẬT mặc định (mục 90); `?gd=cu` gỡ lớp quay về bản cũ
@@ -810,7 +808,11 @@ async function start(room: Room, mapId: string) {
     // Cho `check-quest-log.mjs` (#409): id mọi nhiệm vụ chính tuyến / lặp THẬT của game để nạp vào sổ nhiệm vụ
     // Cho `check-forge-shop.mjs` (#409): công thức rèn + cửa hàng THẬT của game (nguyên liệu, phí) để nạp túi / ví đúng ca "đủ" / "thiếu"
     // Cho `check-craft-ui.mjs` (#769): đối tượng dữ liệu DÙNG CHUNG để script chèn NPC / đan / công thức THỬ (nghề nhỏ chưa có dữ liệu thật: D làm ở #763) rồi dọn
-    (window as any).__craftData = { NPC_BY_ID, ITEM_BY_ID, RECIPES };
+    // Bảng công thức / cửa hàng của móc gỡ lỗi đọc qua `debugSamples` (chunk UI nạp lười), KHÔNG import tĩnh từ shared: nếu không, `recipes.ts` bị neo ở gói khởi động chỉ vì móc `?debug=1` (#2488).
+    // `debugRecipes` là CHÍNH mảng `RECIPES` của shared (cùng tham chiếu) nên `check-craft-ui.mjs` chèn / dọn công thức thử vẫn thấy ở bảng Rèn.
+    const debugRecipes = debugSamples?.RECIPES ?? [];
+    const debugShops = debugSamples?.SHOPS ?? [];
+    (window as any).__craftData = { NPC_BY_ID, ITEM_BY_ID, RECIPES: debugRecipes };
     // Cho `check-sect-hall.mjs` (M8.6, #843): ảnh chụp "Nội vụ" MẪU khớp kiểu thật (`sampleSectHall` của `shared/`) để nạp vào bảng Tông môn
     if (debugSamples) (window as any).__sampleSectHall = debugSamples.sampleSectHall;
     // Cho `check-social-shell.mjs` (M9): tin MẪU khớp kiểu thật (`shared/src/social.ts`) để nạp vào bảng Xã hội khi chưa có máy chủ M9
@@ -821,13 +823,13 @@ async function start(room: Room, mapId: string) {
         achievements: debugSamples.sampleAchievements,
       };
     (window as any).__catalog = () => ({
-      recipes: RECIPES.map((r) => ({
+      recipes: debugRecipes.map((r) => ({
         id: r.id,
         npcId: r.npcId,
         inputs: r.inputs,
         coin: r.coin ?? 0,
       })),
-      shops: SHOPS.map((sh) => ({ npcId: sh.npcId, itemIds: sh.itemIds })),
+      shops: debugShops.map((sh) => ({ npcId: sh.npcId, itemIds: sh.itemIds })),
       // Toạ độ NPC: bảng Rèn / Cửa hàng TỰ ĐÓNG khi không có NPC nào trong tầm nói chuyện (WorldScene), nên script phải đứng cạnh NPC
       npcs: NPCS.map((n) => ({ id: n.id, x: n.x, y: n.y, mapId: n.mapId ?? DEFAULT_MAP_ID })),
     });
@@ -1050,6 +1052,9 @@ async function start(room: Room, mapId: string) {
     fps: { limit: fpsLimitFor(q0.targetFps) },
     scene: [activeScene],
   });
+  // Canvas focus được bằng mã (`tabindex="-1"`): `returnFocus` trả focus về đây sau khi đóng hộp mở từ NPC (nợ (c) của #2000). Phaser dựng canvas lúc boot nên làm cả khi sẵn sàng.
+  gameCanvasEl();
+  game.events.once(Phaser.Core.Events.READY, () => void gameCanvasEl());
   attachScale(game as unknown as GameLike, {
     getDisplay,
     onDisplayChange: (cb) => onDisplayChange(() => cb()),
