@@ -1,5 +1,5 @@
-// U Hùng Lĩnh: bản đồ yêu tộc thứ ba (mục 83 đợt 4, A5-3), NHÁNH PHỤ của Hàn Vân Lĩnh, MỞ NHƯNG TRỐNG. Cũng là bản đồ SỬA TAY: mọi ca đọc BẢN DỰNG TỪ TỆP (`adoptTiledMapFiles`).
-// Giữ: cặp cổng `han_van_tay` <-> `u_hung_linh_nam` trỏ ngược nhau, cổng phụ không phá luật của Hàn Vân (cổng nam vẫn đứng đầu, ô cũ không đổi), bản đồ trống thật sự trống.
+// U Hùng Lĩnh: bản đồ yêu tộc thứ ba (mục 83 đợt 4, A5-3), NHÁNH PHỤ của Hàn Vân Lĩnh, (#2508 đã cho sinh Hùng tộc). Cũng là bản đồ SỬA TAY: mọi ca đọc BẢN DỰNG TỪ TỆP (`adoptTiledMapFiles`).
+// Giữ: cặp cổng `han_van_tay` <-> `u_hung_linh_nam` trỏ ngược nhau, cổng phụ không phá luật của Hàn Vân (cổng nam vẫn đứng đầu, ô cũ không đổi), bản đồ chỉ sinh Hùng tộc.
 import { beforeAll, describe, expect, it } from "vitest";
 import { MONSTER_CAP, PLAYER_RADIUS } from "./game";
 import { portalLinkViolations } from "./map-checks";
@@ -76,9 +76,18 @@ describe("U Hùng Lĩnh: đăng ký bản đồ yêu tộc thứ ba (mục 83 A5
     expect(hung.inSafe(hung.townPx.x, hung.townPx.y)).toBe(true);
   });
 
-  it("MỞ NHƯNG TRỐNG: `monsterCap {}` ở sổ và tệp, KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà (mọi loài sinh 0)", () => {
-    expect(hung.def.monsterCap).toEqual({});
-    for (const kind of Object.keys(MONSTER_CAP)) expect(hung.monsterCapOf(kind), kind).toBe(0);
+  it("#2508 lát Hùng-B: sổ và tệp sinh đúng bảy loài Hùng tộc (64 con); loài khác sinh 0, KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà", () => {
+    expect(hung.def.monsterCap).toEqual({
+      hung_au: 14,
+      hung_non: 12,
+      thiet_bi_hung: 12,
+      ban_son_hung: 8,
+      kim_boi_hung: 8,
+      hung_u_lanh: 4,
+      thai_nhac_hung: 6,
+    });
+    for (const kind of Object.keys(MONSTER_CAP))
+      if (!(kind in hung.def.monsterCap!)) expect(hung.monsterCapOf(kind), kind).toBe(0);
   });
 
   it("cổng phụ KHÔNG đổi số quái của Hàn Vân Lĩnh (chỉ thêm khu an toàn quanh cổng)", () => {

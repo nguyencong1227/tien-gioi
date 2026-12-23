@@ -2879,8 +2879,14 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
       (await waitFor(() => b.invs[0])).slots.find((s) => s?.itemId === "han_lang_mao")?.qty,
     ).toBe(3);
     expect(fileOf(name).mapId).toBe(U_HUNG_LINH_ID);
-    // MỞ NHƯNG TRỐNG: `monsterCap {}` nên không sinh con nào (không rơi về quái mặc định của Lạc Hà)
-    expect(serverState(b.room).monsters.size).toBe(0);
+    // #2508: chỉ sinh Hùng tộc theo `monsterCap` của bản đồ (không rơi về quái mặc định của Lạc Hà)
+    const hungCap = uHungLinh.def.monsterCap!;
+    const capSum = Object.values(hungCap).reduce((t, n) => t + (n ?? 0), 0);
+    expect(capSum).toBe(64);
+    await waitFor(() => serverState(b.room).monsters.size === capSum);
+    expect(new Set([...serverState(b.room).monsters.values()].map((m) => m.kind))).toEqual(
+      new Set(Object.keys(hungCap)),
+    );
 
     // quay về: U Hùng Lĩnh -> Hàn Vân, đúng chỗ xuất hiện của cổng phụ
     const gotB = listenTravel(b.room);

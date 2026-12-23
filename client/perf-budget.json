@@ -15,6 +15,13 @@
       "maxFileKb": 150,
       "totalKb": 300
     },
+    "avatar": {
+      "_ghiChu": "Ngoại hình theo lớp (mục 81), A chốt 23/12/2026 theo báo cáo của I ở #2528: tờ lớp `assets/avatar/` giải mã ra RAM (`getImageData`), KHÔNG tính vào textureMemoryMb; VRAM của nó là các trang ghép hàng (pageW x pageH, số trang theo bậc), cộng vào ca xấu nhất. `decodedMaxMb` = nạp đủ cả gói; sát trần thì làm kho lớp bỏ bớt tờ không còn ai dùng, không nâng trần.",
+      "decodedMaxMb": 32,
+      "pageW": 1000,
+      "pageH": 416,
+      "pagesByTier": { "low": 2, "mid": 4, "high": 8, "ultra": 16 }
+    },
     "textureMemoryMb": {
       "low": 48,
       "mid": 80,
