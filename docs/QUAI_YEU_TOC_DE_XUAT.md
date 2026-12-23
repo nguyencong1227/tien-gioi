@@ -174,7 +174,7 @@ Rơi cấp tộc (`toc.hung.roi`): Yêu Bì (0,45), Hùng Đảm (0,3), Hùng Ch
 
 ### 9.7. Câu hỏi mở (áp U Hùng Lĩnh)
 
-1. **Kind trùm:** mặc định thêm kind trùm mới mượn khung `ho` cỡ lớn qua `art` (KHÔNG cần A vẽ) — cần A chốt trước lát A (chung câu hỏi 1 mục 8).
+1. **Kind trùm:** mặc định thêm kind trùm mới mượn khung `ho` cỡ lớn qua `art` (KHÔNG cần A vẽ) — cần A chốt trước lát A (chung câu hỏi 1 mục 8). **✓ A ĐÃ CHỐT 20/12 04:02 (Hùng-A2 #2290):** mượn kind trùm quadruped có sẵn qua `art: { like: "ho", tint: nâu đậm }` + `boss: true`, radius ~30 như `thien_han_vuong`, KHÔNG vẽ mới (hình cỡ `ho`; "to lớn lì lợm" nằm ở radius + thanh máu + vết thệ ấn Tuyết Bằng trong lời kể). Dữ liệu: `game.ts` MonsterKind `u_hung_vuong` + `bosses.ts` BossDef năm cơ chế (Hám Sơn Trọng Chưởng = charge + đập đất; Thiết Bì Hộ Thể = buff; Yêu Huyết Tái Sinh = heal cắt được; Gọi con = summon `thai_nhac_hung` từ 50%; Cuồng nộ 25%). **Sửa từ đề xuất:** Gọi con gọi `thai_nhac_hung` (Thái Nhạc Hùng — quái A1 có thật, bậc Nguyên Anh), KHÔNG phải `hac_hung` (không tồn tại — ghi nhầm trong comment A; `hac_hung` = Hắc Hổ thường, KHÔNG phải quái U Hùng Lĩnh).
 2. **Sách chiêu:** mặc định KHÔNG làm đợt 1 (chung câu hỏi 2 mục 8); nếu làm lấy hệ `tho` / `bang`.
 3. **Bộ trang bị Nguyên Anh:** U Hùng Lĩnh cùng bậc với Hàn Vân Lĩnh (đồ Nguyên Anh bộ IV đã có) → KHÔNG thiếu đồ như Hóa Thần (`KHUNG_HOA_THAN.md` mục 1); giai đoạn 2 có thể kèm bộ trang bị cùng bậc nếu A muốn (như checklist mục 7.1 Hồ).
 

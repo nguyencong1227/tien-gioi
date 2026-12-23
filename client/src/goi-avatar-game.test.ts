@@ -1,5 +1,5 @@
 // Gói hình ngoại hình theo lớp (L0) CỠ U 40x52 nằm TRONG GAME (#2365 PR 1b; QUYET_DINH_M3 mục 86 + 89): `client/public/assets/avatar/<cỡ>/` là bản SAO BYTE-GIỐNG của
-// `docs/art/ngoai-hinh/l0/<cỡ>/` (nguồn sinh: `client/scripts/avatar/gen-avatar.mjs`, Dev I). Cờ `?avatar=lop` MẶC ĐỊNH TẮT nên gói chỉ được tải lười khi bật; test này canh để hai bản
+// `docs/art/ngoai-hinh/{l0,y-phuc,hai}/<cỡ>/` (nguồn sinh: `client/scripts/avatar/gen-avatar.mjs`, Dev I). Cờ `?avatar=lop` MẶC ĐỊNH TẮT nên gói chỉ được tải lười khi bật; test này canh để hai bản
 // không lệch nhau và để mọi tệp mà bộ nạp (`AvatarLayerStore`) sẽ hỏi đều CÓ ở thư mục phục vụ.
 import fs from "node:fs";
 import path from "node:path";
@@ -10,7 +10,10 @@ import { AVATAR_ART_L0, layerFilesOf } from "./gfx/avatar/look-assets";
 import { AVATAR_PACK_BASE_URL } from "./gfx/avatar/shared-store";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../${rel}`, import.meta.url));
-const NGUON = repo(`docs/art/ngoai-hinh/l0/${AVATAR_ART_L0.size}`);
+/** Ba thư mục nguồn gộp vào MỘT thư mục game: bộ mẫu, y phục theo bậc áo bào, hài ngoại trang. */
+const NGUON = ["l0", "y-phuc", "hai"].map((d) =>
+  repo(`docs/art/ngoai-hinh/${d}/${AVATAR_ART_L0.size}`),
+);
 const GAME = repo(`client/public${AVATAR_PACK_BASE_URL}${AVATAR_ART_L0.size}`);
 const list = (d: string) => (fs.existsSync(d) ? fs.readdirSync(d).sort() : []);
 
@@ -22,17 +25,19 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
   });
 
   it("danh sách tệp ở game = danh sách tệp ở docs/art (không thiếu, không thừa), không rỗng", () => {
-    const nguon = list(NGUON);
-    expect(nguon.length).toBeGreaterThan(0);
-    expect(list(GAME)).toEqual(nguon);
+    for (const d of NGUON) expect(list(d).length, d).toBeGreaterThan(0);
+    const nguon = NGUON.flatMap(list);
+    expect(new Set(nguon).size, "tên tệp trùng giữa các nguồn").toBe(nguon.length);
+    expect(list(GAME)).toEqual(nguon.sort());
   });
 
   it("từng tệp ở game GIỐNG BYTE bản ở docs/art", () => {
-    for (const f of list(NGUON)) {
-      const a = fs.readFileSync(path.join(NGUON, f));
-      const b = fs.readFileSync(path.join(GAME, f));
-      expect(b.equals(a), f).toBe(true);
-    }
+    for (const d of NGUON)
+      for (const f of list(d)) {
+        const a = fs.readFileSync(path.join(d, f));
+        const b = fs.readFileSync(path.join(GAME, f));
+        expect(b.equals(a), f).toBe(true);
+      }
   });
 
   it.each<Gender>(["nam", "nu"])(

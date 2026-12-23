@@ -400,15 +400,18 @@ describe("Hùng tộc: dữ liệu (hình mượn ho, bậc Nguyên Anh, sinh �
     }
   });
 
-  it("SINH ở lát Hùng-B: Lạc Hà / Hàn Vân không sinh loài Hùng nào; U Hùng Lĩnh sinh ĐÚNG bảy loài (tổng 64 < 70), mọi loài khác 0", () => {
+  it("SINH ở lát Hùng-B (+ trùm #2525): Lạc Hà / Hàn Vân không sinh loài Hùng nào; U Hùng Lĩnh sinh ĐÚNG bảy loài + trùm U Hùng Vương (tổng 65 < 70), mọi loài khác 0", () => {
     const uhl = getMap("u_hung_linh")!;
     for (const map of ["lac_ha", "han_van"])
       for (const id of HUNG_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
     for (const id of HUNG_TOC) expect(uhl.monsterCapOf(id), id).toBeGreaterThan(0);
     for (const m of MONSTERS)
-      if (!HUNG_TOC.includes(m.id as (typeof HUNG_TOC)[number]))
+      if (![...HUNG_TOC, "u_hung_vuong"].includes(m.id as never))
         expect(uhl.monsterCapOf(m.id), `u_hung_linh ${m.id}`).toBe(0);
     expect(HUNG_TOC.reduce((a, id) => a + uhl.monsterCapOf(id), 0)).toBe(64);
+    expect(uhl.monsterCapOf("u_hung_vuong")).toBe(1);
+    for (const map of ["lac_ha", "han_van"])
+      expect(getMap(map)!.monsterCapOf("u_hung_vuong"), map).toBe(0);
   });
 
   it("không loài nào `boss: true` và `exp` > 0; đúng bảy loài thường", () => {

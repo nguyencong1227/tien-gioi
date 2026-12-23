@@ -137,6 +137,7 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   vien_lao_to: 5,
   thinh_phap_vien_vuong: 5,
   bach_sat_ho_vuong: 5, // trùm Hổ (lát Hổ-A2)
+  u_hung_vuong: 4, // trùm U Hùng Lĩnh (Hùng-A2 #2290): bậc Nguyên Anh
 };
 
 /** Bậc khai của quái `id` (id đến từ client / file lưu thì không tin `MONSTER_REALM["constructor"]`); `undefined` nếu chưa khai. */

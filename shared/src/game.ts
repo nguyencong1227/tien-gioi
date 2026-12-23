@@ -2273,6 +2273,31 @@ export const MONSTERS: MonsterKind[] = [
     // Lông trắng từ năm lên ba: bầy hổ bảo trong máu nó có một giọt Bạch Hổ huyết, chỗ nó nằm cỏ mọc sắc như lưỡi dao
     art: { like: "ho", tint: 0xf2f4f8 },
   },
+  // U Hùng Vương (trùm, #2525): ĐẶT Ở CUỐI MONSTERS để mã thẻ T-nn của trùm cũ không xê dịch
+  // ---- U HÙNG VƯƠNG (trùm Nguyên Anh, U Hùng Lĩnh; mục 83 lát Hùng-A2, #2290). `u_hung_linh` sinh 1 con (#2525). Mượn khung `ho` + tint nâu (A chốt mục 9.7): boss:true, radius 30, slam đập đất. Năm cơ chế (Hám Sơn Trọng Chưởng = charge + đập đất, Thiết Bì Hộ Thể = buff, Yêu Huyết Tái Sinh = heal cắt được #1606, Gọi con = summon `hung_non` (Hắc Hùng), Cuồng nộ 25%) đều là DỮ LIỆU trong BossDef (server/src/systems/boss.ts), KHÔNG đổi logic combat. ----
+  {
+    id: "u_hung_vuong",
+    name: "U Hùng Vương",
+    minDanger: 0.9,
+    hp: 123000,
+    atk: 200,
+    speed: 100,
+    radius: 30,
+    aggro: 320,
+    attackRange: 60,
+    attackCd: 1600,
+    exp: 45000,
+    level: 22,
+    color: 0x3a2a1a,
+    boss: true,
+    element: "tho",
+    behavior: "charger",
+    windupMs: 900,
+    // Mượn khung quadruped `ho` + tint nâu đậm (A chốt mục 9.7): KHÔNG vẽ mới, "gấu to lì" nằm ở radius 30 + thanh máu + vết thệ ấn trong lời kể
+    art: { like: "ho", tint: 0x7a5638 },
+    // Hám Sơn Trọng Chưởng một phần: vừa lao vừa ĐẬP ĐẤT vòng lớn (gồng 1,2 s, vòng 150 px, x1,85 công, 7 s một lần) — "to lớn lì lợm" nằm ở radius + thanh máu + vết thệ ấn trong lời kể (tranh cỡ `ho`)
+    slam: { windupMs: 1200, radius: 150, mult: 1.85, cdMs: 7000 },
+  },
 ];
 
 /** Người chơi cao hơn quái quá số bậc này thì tu vi bắt đầu giảm */
@@ -2425,6 +2450,8 @@ export const MONSTER_CAP: Record<string, number> = {
   thinh_phap_vien_vuong: 0,
   // Trùm Hổ: mặc định 0, chỉ sinh ở bản đồ `liet_ho_hoang` (`monsterCap` = 1, lát Hổ-C)
   bach_sat_ho_vuong: 0,
+  // U Hùng Vương (trùm, #2525): 0 ở Lạc Hà; `u_hung_linh` sinh 1
+  u_hung_vuong: 0,
 };
 /**
  * Loài quái CHỈ do trùm triệu hồi (#887): không sinh ngoài hoang, `exp` 0, không bảng rơi đồ / Linh thạch (`DROP_TABLES` / `COIN_DROPS` KHÔNG có mục), không nhiệm vụ / kiếp

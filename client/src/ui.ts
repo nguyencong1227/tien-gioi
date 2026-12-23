@@ -876,6 +876,20 @@ function ghostClick(e: MouseEvent): boolean {
 let ghostMemoEvent: MouseEvent | null = null;
 let ghostMemoResult = false;
 
+/**
+ * `true` trong lúc một PHÍM bấm hộ nút (`pressByKey`). Nút `bindTap` tự ẩn ở `pointerdown` không bao giờ nhận `click` của cú chạm đó nên còn treo một khoản nợ 1,5 giây (`tap-dedupe.ts`);
+ * `click()` do phím không đi kèm cú chạm nào nên không được trả nợ, nếu không phím X / Y bị nuốt (#2535). `click()` gọi bằng mã ở nơi khác vẫn khử trùng như thường.
+ */
+let pressingByKey = false;
+function pressByKey(id: string) {
+  pressingByKey = true;
+  try {
+    $(id).click();
+  } finally {
+    pressingByKey = false;
+  }
+}
+
 /** Mở hộp xác nhận: nêu hậu quả bằng chữ; "Giữ lại" được focus; `onOk` chỉ chạy khi bấm xác nhận SAU cửa sổ chống click ma. */
 function askActConfirm(spec: ConfirmSpec, onOk: () => void, opener: HTMLElement | null) {
   actConfirmAction = onOk;
@@ -2801,7 +2815,7 @@ export const ui = {
       });
       el.addEventListener("pointerup", () => tap.up(performance.now()));
       el.addEventListener("click", (e) => {
-        if (tap.ignoreClick(performance.now())) return;
+        if (!pressingByKey && tap.ignoreClick(performance.now())) return;
         e.preventDefault();
         fn();
       });
@@ -3741,7 +3755,7 @@ export const ui = {
     if (!id) return false;
     // X (giữ lại) là ý định CHỦ Ý bằng bàn phím: không bị cửa sổ chống click ma của hộp xác nhận dùng chung chặn (Y vẫn bị chặn trong cửa sổ đó)
     if (id === "act-btn-no") actGuard.expire();
-    $(id).click();
+    pressByKey(id);
     return true;
   },
 
@@ -3749,7 +3763,7 @@ export const ui = {
   askLeaveFight(): boolean {
     const id = pickVisible(LEAVE_BUTTONS, buttonShown);
     if (!id) return false;
-    $(id).click();
+    pressByKey(id);
     return true;
   },
 

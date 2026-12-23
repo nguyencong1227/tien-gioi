@@ -259,7 +259,7 @@ describe("đập đất: trùm vừa lao vừa đập (M7.3)", () => {
 });
 
 describe("đập đất: dữ liệu (M7.3)", () => {
-  it("quái nào có `slam` thì số liệu hợp lệ: gồng 600-1500 ms (kịp tránh), vòng rộng hơn tầm đánh gần, x1,2-x3, hồi >= 4 s; hiện Cốt Tượng, trùm Thiên Hàn Vương, Thương Nguyệt Lang, hai trùm Lang Hoang (Hóa Thần, D1 #1466 lát A1 / B) hai trùm Giao Triều Khư (Giao Hoàng, Long Huyết Giao Vương; #1663 lát 7-A2) và Cửu Tiết Hạt + hai trùm Hạt U Hồn Điện (#1663 lát 8-A) và Cổ Chiến Khôi Lỗi Kiếm Trạch (#1703 lát 9-A1), trùm Bạch Sát Hổ Vương (lát Hổ-A2)", () => {
+  it("quái nào có `slam` thì số liệu hợp lệ: gồng 600-1500 ms (kịp tránh), vòng rộng hơn tầm đánh gần, x1,2-x3, hồi >= 4 s; hiện Cốt Tượng, trùm Thiên Hàn Vương, Thương Nguyệt Lang, hai trùm Lang Hoang (Hóa Thần, D1 #1466 lát A1 / B) hai trùm Giao Triều Khư (Giao Hoàng, Long Huyết Giao Vương; #1663 lát 7-A2) và Cửu Tiết Hạt + hai trùm Hạt U Hồn Điện (#1663 lát 8-A) và Cổ Chiến Khôi Lỗi Kiếm Trạch (#1703 lát 9-A1), trùm Bạch Sát Hổ Vương (lát Hổ-A2), trùm U Hùng Vương (Hùng-A2 #2290)", () => {
     const withSlam = MONSTERS.filter((m) => m.slam);
     expect(withSlam.map((m) => m.id).sort()).toEqual([
       "bach_sat_ho_vuong", // trùm Hổ (lát Hổ-A2)
@@ -274,6 +274,7 @@ describe("đập đất: dữ liệu (M7.3)", () => {
       "thien_lang_vuong",
       "thuong_nguyet_lang",
       "tu_sa_hat_vuong",
+      "u_hung_vuong",
     ]);
     for (const m of withSlam) {
       const s = m.slam!;

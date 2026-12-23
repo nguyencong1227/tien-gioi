@@ -39,17 +39,25 @@ describe("artCode / layerFilesOf", () => {
     expect(artCode(7, [])).toBe(1);
   });
 
-  it("mẫu L0: đủ bảy lớp, tên tệp đúng quy ước của I (thân / hài / y phục riêng giới; tóc, mặt, kiếm dùng chung); tóc 3..8 (D thêm) vẫn ra tóc 1", () => {
+  it("mẫu L0: đủ bảy lớp, tên tệp đúng quy ước của I (thân / hài / y phục riêng giới; tóc, mặt, kiếm dùng chung); tóc 1..8 và mặt 1..6 CÓ hình (#2001), mã ngoài danh sách về mục đầu", () => {
     const m = AVATAR_ART_L0;
     expect(layerFilesOf(spec({ hair: 5, face: 4 }, "nu"), m)).toEqual({
       body: "body-nu.png",
       boots: "boots-1-nu.png",
       outfit: "outfit-dao_bao-nu.png",
-      hairBack: "hair-1-back.png",
-      hairFront: "hair-1-front.png",
-      face: "face-1.png",
+      hairBack: "hair-5-back.png",
+      hairFront: "hair-5-front.png",
+      face: "face-4.png",
       weapon: "weapon-1.png",
     });
+    expect(m.hair).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(m.face).toEqual([1, 2, 3, 4, 5, 6]);
+    const out = layerFilesOf(spec({ hair: 9, face: 7 }, "nam"), m);
+    expect([out.hairBack, out.hairFront, out.face]).toEqual([
+      "hair-1-back.png",
+      "hair-1-front.png",
+      "face-1.png",
+    ]);
     // `cloak` (áo choàng) là lớp TÙY CHỌN: mẫu L0 không có áo choàng nên đủ MỌI lớp TRỪ cloak
     expect(Object.keys(layerFilesOf(spec(), m)).sort()).toEqual(
       LAYER_NAMES.filter((n) => n !== "cloak").sort(),
@@ -75,9 +83,18 @@ describe("artCode / layerFilesOf", () => {
 });
 
 describe("avatarLookKey", () => {
-  it("cùng hình + cùng màu -> CÙNG khoá, kể cả khi mã tóc / mặt khác nhau nhưng đều chưa có hình", () => {
+  it("cùng hình + cùng màu -> CÙNG khoá, kể cả khi mã tóc / mặt khác nhau nhưng đều chưa có hình; mã CÓ hình khác nhau -> khoá KHÁC", () => {
     expect(avatarLookKey(spec({ hair: 1, face: 1 }), AVATAR_ART_L0)).toBe(
-      avatarLookKey(spec({ hair: 7, face: 5 }), AVATAR_ART_L0),
+      avatarLookKey(spec({ hair: 9, face: 7 }), AVATAR_ART_L0),
+    );
+    expect(avatarLookKey(spec({ hair: 1, face: 1 }), AVATAR_ART_L0)).toBe(
+      avatarLookKey(spec({ hair: 99, face: 12 }), AVATAR_ART_L0),
+    );
+    expect(avatarLookKey(spec({ hair: 2, face: 1 }), AVATAR_ART_L0)).not.toBe(
+      avatarLookKey(spec({ hair: 3, face: 1 }), AVATAR_ART_L0),
+    );
+    expect(avatarLookKey(spec({ hair: 1, face: 2 }), AVATAR_ART_L0)).not.toBe(
+      avatarLookKey(spec({ hair: 1, face: 3 }), AVATAR_ART_L0),
     );
   });
 

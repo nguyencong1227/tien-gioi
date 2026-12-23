@@ -76,7 +76,7 @@ describe("U Hùng Lĩnh: đăng ký bản đồ yêu tộc thứ ba (mục 83 A5
     expect(hung.inSafe(hung.townPx.x, hung.townPx.y)).toBe(true);
   });
 
-  it("#2508 lát Hùng-B: sổ và tệp sinh đúng bảy loài Hùng tộc (64 con); loài khác sinh 0, KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà", () => {
+  it("#2508 lát Hùng-B: sổ và tệp sinh đúng bảy loài Hùng tộc (64 con) + một trùm (#2525); loài khác sinh 0, KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà", () => {
     expect(hung.def.monsterCap).toEqual({
       hung_au: 14,
       hung_non: 12,
@@ -85,6 +85,7 @@ describe("U Hùng Lĩnh: đăng ký bản đồ yêu tộc thứ ba (mục 83 A5
       kim_boi_hung: 8,
       hung_u_lanh: 4,
       thai_nhac_hung: 6,
+      u_hung_vuong: 1,
     });
     for (const kind of Object.keys(MONSTER_CAP))
       if (!(kind in hung.def.monsterCap!)) expect(hung.monsterCapOf(kind), kind).toBe(0);
