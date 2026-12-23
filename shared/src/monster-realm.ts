@@ -117,6 +117,14 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   kim_boi_hung: 4,
   thai_nhac_hung: 4,
   hung_u_lanh: 4,
+  // Hổ tộc ở Liệt Hổ Hoang (#2419 lát Hổ-A1, mục 10): cả bản đồ một bậc Hóa Thần (5); chưa loài nào rơi sách chiêu
+  ho_au: 5,
+  bach_van_thieu_ho: 5,
+  ho_van: 5,
+  ho_kim_cuong: 5,
+  bach_van_manh_ho: 5,
+  ho_liet_vuong: 5,
+  bach_ngach_ho: 5,
 };
 
 /** Bậc khai của quái `id` (id đến từ client / file lưu thì không tin `MONSTER_REALM["constructor"]`); `undefined` nếu chưa khai. */

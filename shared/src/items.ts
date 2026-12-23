@@ -1888,6 +1888,39 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "dai_hoi_linh_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "tu_khi_dan", chance: 0.06, min: 1, max: 1 },
   ],
+  // Hổ tộc ở Liệt Hổ Hoang (#2419 lát Hổ-A1): CHƯA SINH, bậc Hóa Thần — tạm chỉ đan hồi phục sẵn có; nguyên liệu riêng là lát Hổ-A3; KHÔNG rơi sách
+  ho_au: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+  ],
+  bach_van_thieu_ho: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  ho_van: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  ho_kim_cuong: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "tu_khi_dan", chance: 0.04, min: 1, max: 1 },
+  ],
+  bach_van_manh_ho: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.13, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "tu_khi_dan", chance: 0.04, min: 1, max: 1 },
+  ],
+  ho_liet_vuong: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.16, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.1, min: 1, max: 1 },
+    { itemId: "tu_khi_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  bach_ngach_ho: [
+    { itemId: "dai_hoi_huyet_dan", chance: 0.15, min: 1, max: 1 },
+    { itemId: "dai_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
+    { itemId: "tu_khi_dan", chance: 0.05, min: 1, max: 1 },
+  ],
   // Trùm Kim Đan: bãi của đội 3-4 người; Giao Lân là nguyên liệu bộ III
   hac_giao: [
     { itemId: "giao_lan", chance: 1, min: 2, max: 4 },
