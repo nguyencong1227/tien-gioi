@@ -827,14 +827,32 @@ describe("AvatarController.castAllowed: hàng niệm chiêu của người ở x
 
   it("hàng MỚI tốn phiếu: tối đa max(2, tốc độ) hàng liền, hết phiếu thì false; qua thời gian được cộng phiếu lại theo tốc độ (2 / giây = 1 phiếu mỗi 500 ms)", () => {
     const { ctl } = make({ castRowsPerSec: 2, pageCells: 24, lines: 4 });
-    const u = seat(ctl);
-    const ask = (s: AvatarState, now: number) => ctl.castAllowed(u, "A", s, "down", now, -300);
+    // mỗi lần hỏi là MỘT người niệm khác nhau (quyết định được chốt theo người, xem test "chốt một lần")
+    const ask = (s: AvatarState, now: number) =>
+      ctl.castAllowed(seat(ctl), "A", s, "down", now, -300);
     expect(ask("cast_thrust", 1000)).toBe(true);
     expect(ask("cast_sweep", 1000)).toBe(true);
     expect(ask("cast_raise", 1000)).toBe(false); // hết phiếu
     expect(ask("cast_raise", 1400)).toBe(false); // mới 0,8 phiếu
     expect(ask("cast_raise", 1500)).toBe(true); // đủ 1 phiếu
     expect(ctl.stats()).toMatchObject({ castGranted: 3, castDenied: 2 });
+  });
+
+  it("quyết định CHỐT một lần cho mỗi lần niệm (A, #2473): bị từ chối thì suốt lần niệm đó vẫn false dù phiếu đã cộng lại, được phép thì vẫn true; đếm theo lần niệm, không theo khung; hết hạn thì quyết định lại", () => {
+    const { ctl } = make({ castRowsPerSec: 2, pageCells: 24, lines: 4 });
+    const u = seat(ctl);
+    ctl.castAllowed(seat(ctl), "A", "cast_sweep", "down", 1000, -300); // dùng hết burst 2 phiếu
+    ctl.castAllowed(seat(ctl), "A", "cast_raise", "down", 1000, -300);
+    for (const now of [1000, 1050, 1100])
+      // ba khung liền: cùng một lần niệm
+      expect(ctl.castAllowed(u, "A", "cast_thrust", "down", now, -300)).toBe(false);
+    expect(ctl.castAllowed(u, "A", "cast_thrust", "down", 1600, -300)).toBe(false); // phiếu đã cộng lại (1 phiếu) nhưng đã chốt: KHÔNG đổi slash -> cast giữa đòn
+    expect(ctl.stats()).toMatchObject({ castGranted: 2, castDenied: 1 });
+    expect(ctl.castAllowed(u, "A", "cast_thrust", "down", 2500, -300)).toBe(true); // hết hạn (1500 ms): lần niệm mới, quyết định lại, có phiếu
+    expect(ctl.castAllowed(u, "A", "cast_thrust", "down", 2600, -300)).toBe(true);
+    expect(ctl.stats()).toMatchObject({ castGranted: 3, castDenied: 1 });
+    u.castDecision = undefined; // hết niệm chiêu (AvatarSystem.frame xoá): lần niệm kế quyết định lại ngay
+    expect(ctl.castAllowed(u, "A", "cast_thrust", "down", 2700, -300)).toBe(true); // hàng đã sẵn / đang chờ: dùng chung
   });
 
   it("hàng ĐÃ có (sẵn sàng hoặc đang chờ vì người khác xin) dùng chung: true, không tốn phiếu, kể cả khi hết phiếu", () => {
@@ -868,7 +886,7 @@ describe("AvatarController.castAllowed: hàng niệm chiêu của người ở x
       expect(ctl.castAllowed(seated, "A", s, "down", 100, -8)).toBe(true); // ngay cạnh (biên)
     }
     expect(ctl.castAllowed(seated, "A", "cast_raise", "down", 100, -9)).toBe(false); // vừa quá biên và hết phiếu
-    expect(ctl.stats()).toMatchObject({ castGranted: 2, castDenied: 5 + 1 });
+    expect(ctl.stats()).toMatchObject({ castGranted: 2, castDenied: 1 + 1 }); // 5 lần hỏi của người đứng = MỘT quyết định đã chốt
   });
 
   it("trang đầy hàng đi / đứng rảnh (chỉ gỡ được hàng niệm chiêu): người xa bị từ chối dù còn phiếu, người ngay cạnh vẫn được; hàng niệm chiêu rảnh thì gỡ được", () => {

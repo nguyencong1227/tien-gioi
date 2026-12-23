@@ -168,6 +168,7 @@ export class AvatarSystem {
     priority = 0,
   ): AvatarFrame {
     let want = avatarStateFor(state, this.states);
+    if (want === null || !want.startsWith("cast_")) user.castDecision = undefined; // hết niệm chiêu: lần niệm sau quyết định lại
     // Hàng niệm chiêu của người ở xa chỉ khi còn phiếu + còn chỗ không phải đuổi hàng khác (#2458); không thì thân `slash` (cùng hàng đã có), vệt cũng theo `f.state`
     if (
       want !== null &&

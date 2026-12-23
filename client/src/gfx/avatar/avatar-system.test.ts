@@ -398,6 +398,26 @@ describe("AvatarSystem.frame: hàng niệm chiêu của người ở xa có phi�
     expect(ultra.sys.controller.stats()).toMatchObject({ castGranted: 0, castDenied: 0 });
   });
 
+  it("không đổi `slash` <-> `cast_*` giữa một đòn khi phiếu cộng lại (A, #2473); hết niệm chiêu (đi / đứng) thì lần niệm kế quyết định lại và có phiếu mới", async () => {
+    const { sys } = make("low"); // 1 hàng / giây, burst 2
+    const key = sys.lookKeyFor(view());
+    await flush();
+    for (const p of ["cast_sweep", "cast_raise"] as const) {
+      const other = seated(sys, key, -300);
+      expect(sys.frame(other, key, p, "down", true, 1000, -300).state).toBe(p); // dùng hết burst
+    }
+    const far = seated(sys, key, -300);
+    const st = (now: number, p = "cast_thrust" as const) =>
+      sys.frame(far, key, p, "down", true, now, -300).state;
+    expect(st(1000)).toBe("slash"); // hết phiếu
+    expect(st(2200)).toBe("slash"); // phiếu đã cộng lại (>= 1) nhưng lần niệm này đã chốt: không đổi giữa đòn
+    expect(far.castDecision).toMatchObject({ allowed: false });
+    sys.frame(far, key, "walk", "down", true, 2300, -300); // niệm xong: người đi bộ
+    expect(far.castDecision).toBeUndefined();
+    expect(st(2400)).toBe("cast_thrust"); // lần niệm mới: có phiếu
+    expect(sys.controller.stats()).toMatchObject({ castGranted: 3, castDenied: 1 });
+  });
+
   function sys0(m: ReturnType<typeof make>): string {
     return m.sys.lookKeyFor(view());
   }

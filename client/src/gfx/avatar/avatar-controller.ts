@@ -102,7 +102,16 @@ export interface AvatarUser {
    * Thả ngay lúc bị cướp thì `tick` có thể gỡ hàng dưới chân sprite trước khi cảnh kịp đổi (người ở xa chỉ `bind` theo `farAnimHz`): đúng lỗi #2134.
    */
   seatLost?: boolean;
+  /**
+   * Quyết định `castAllowed` của lần niệm chiêu đang diễn ra (#2458): chốt MỘT lần cho mỗi (ngoại hình, tư thế, hướng) trong `CAST_DECISION_MS`, để thân không đổi
+   * `slash` <-> `cast_*` giữa một đòn khi phiếu cộng lại / người vừa có chỗ ngồi (và `castDenied` / `castGranted` đếm theo lần niệm chứ không theo khung).
+   * `AvatarSystem.frame` xoá khi người không còn xin trạng thái niệm chiêu.
+   */
+  castDecision?: { key: string; allowed: boolean; until: number };
 }
+
+/** Quyết định niệm chiêu (xem `AvatarUser.castDecision`) có hiệu lực chừng này ms (đồng hồ cảnh): dài hơn một lần niệm, ngắn hơn hai lần niệm liền nhau. */
+export const AVATAR_CAST_DECISION_MS = 1500;
 
 /** Số khung có ghép được nhớ để tính `composeP95Ms`. */
 const COMPOSE_SAMPLES = 256;
@@ -258,7 +267,7 @@ export class AvatarController {
    * Có nên xin hàng NIỆM CHIÊU `state` cho `user` không (#2458)? `false` thì cảnh (qua `AvatarSystem.frame`) dùng `slash` thay: cùng thân, không thêm ghép / tải trang.
    * `true` khi: không phải trạng thái niệm chiêu; không giới hạn (`castRowsPerSec` vô hạn); chính mình / người đứng ngay cạnh (ưu tiên >= `castNearPriority`); hàng đã sẵn sàng hoặc đã có
    * người xin (dùng chung, không thêm việc); hoặc hàng MỚI mà người đã có chỗ ngồi, trang còn chỗ KHÔNG phải đuổi hàng đi / đứng (xem `RowAtlas.fits`) và còn phiếu (trừ một phiếu).
-   * Hàm quyết định theo trạng thái, nên ổn định giữa các khung: sau khi được phép, hàng đã nằm trong bộ đệm nên các khung sau tự `true`.
+   * Quyết định được CHỐT một lần cho mỗi lần niệm (`AvatarUser.castDecision`, `AVATAR_CAST_DECISION_MS`): không đổi `slash` <-> `cast_*` giữa một đòn, và bộ đếm tính theo lần niệm.
    */
   castAllowed(
     user: AvatarUser,
@@ -273,7 +282,18 @@ export class AvatarController {
     if (perSec === undefined || !Number.isFinite(perSec)) return true;
     if (priority >= (this.o.castNearPriority ?? AVATAR_CAST_NEAR_PRIORITY)) return true;
     const baked: BakedDir = dir === "left" ? "right" : (dir as BakedDir);
-    const st = this.cache.status(rowCacheKey(lookKey, state, baked));
+    const key = rowCacheKey(lookKey, state, baked);
+    const locked = user.castDecision;
+    if (locked !== undefined && locked.key === key && now < locked.until) return locked.allowed;
+    const allowed = this.decideCast(user, key, state, now);
+    user.castDecision = { key, allowed, until: now + AVATAR_CAST_DECISION_MS };
+    return allowed;
+  }
+
+  /** Quyết định MỚI cho hàng niệm chiêu `key` (xem `castAllowed`): có sẵn / đã có người xin thì dùng chung, không thì cần chỗ ngồi + chỗ không đuổi hàng thường + phiếu. */
+  private decideCast(user: AvatarUser, key: string, state: AvatarState, now: number): boolean {
+    const perSec = this.o.castRowsPerSec ?? Number.POSITIVE_INFINITY;
+    const st = this.cache.status(key);
     if (st === "ready" || st === "pending") return true;
     // Hàng mới. Người chưa có chỗ ngồi không được đốt phiếu (`bind` sẽ chưa tạo hàng cho họ, khung sau họ lại xin: cạn phiếu của người khác).
     if (user.seatedAt === undefined) return this.deny();
