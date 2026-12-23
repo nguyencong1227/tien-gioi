@@ -2071,6 +2071,29 @@ export const MONSTERS: MonsterKind[] = [
     element: "kim",
     art: { like: "ho", tint: 0xcfc7b0 },
   },
+  // ---- Trùm chương Hổ tộc ở Liệt Hổ Hoang (mục 83 lát Hổ-A2; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 10.3): mượn khung `ho` qua `art` (KHÔNG vẽ). CHƯA SINH. Số neo Thiên Lang Vương. ----
+  {
+    id: "bach_sat_ho_vuong",
+    name: "Bạch Sát Hổ Vương",
+    minDanger: 0.9,
+    hp: 232000,
+    atk: 420,
+    speed: 128,
+    radius: 22,
+    aggro: 320,
+    attackRange: 58,
+    attackCd: 1600,
+    exp: 232000,
+    level: 24,
+    color: 0xf2f4f8,
+    boss: true,
+    element: "kim",
+    behavior: "charger",
+    windupMs: 900,
+    slam: { windupMs: 1200, radius: 130, mult: 1.8, cdMs: 7000 },
+    // Lông trắng từ năm lên ba: bầy hổ bảo trong máu nó có một giọt Bạch Hổ huyết, chỗ nó nằm cỏ mọc sắc như lưỡi dao
+    art: { like: "ho", tint: 0xf2f4f8 },
+  },
 ];
 
 /** Người chơi cao hơn quái quá số bậc này thì tu vi bắt đầu giảm */
@@ -2210,6 +2233,8 @@ export const MONSTER_CAP: Record<string, number> = {
   bach_van_manh_ho: 0,
   ho_liet_vuong: 0,
   bach_ngach_ho: 0,
+  // Trùm Hổ (lát Hổ-A2): CHƯA sinh (lát sau khai `monsterCap` của `liet_ho_hoang`, 1 con)
+  bach_sat_ho_vuong: 0,
 };
 /**
  * Loài quái CHỈ do trùm triệu hồi (#887): không sinh ngoài hoang, `exp` 0, không bảng rơi đồ / Linh thạch (`DROP_TABLES` / `COIN_DROPS` KHÔNG có mục), không nhiệm vụ / kiếp

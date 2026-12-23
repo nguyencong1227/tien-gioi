@@ -153,6 +153,7 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   bach_van_manh_ho: 0xf4f0e8, // trắng
   ho_liet_vuong: 0xb0401a, // đỏ sẫm
   bach_ngach_ho: 0xcfc7b0, // xám trắng
+  bach_sat_ho_vuong: 0xfff1c2, // trắng ánh kim (trùm Hổ)
 };
 
 /** Quái `kind` trong sổ game; id lạ / độc ("constructor", "__proto__") là `undefined` (state do server gửi, không tin). */

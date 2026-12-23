@@ -65,6 +65,8 @@ export const BOSS_PLAYER_STEP: Readonly<Record<string, number>> = {
   // Hai trùm Xà tộc ở Ma Xà Hoang (lát Xà-A2, #2104): `level` loài 16/17 neo số so sánh với quái thường, nhưng đội tới đánh ở KIM ĐAN (trùm nhỏ Trung kỳ = bước 14, trùm chương Hậu kỳ = bước 15 như Hồ tộc); KHÔNG có mục này sẽ đo ở bước = `level` (16/17 = Nguyên Anh Sơ kỳ, người mạnh hơn thật, trùm trở nên solo được)
   huyen_lan_xa_quan: 14,
   bach_mieu_xa_vuong: 15,
+  // Trùm Hổ ở Liệt Hổ Hoang (lát Hổ-A2): đội tới đánh ở Hóa Thần Hậu kỳ (bước 21) như bốn trùm Hóa Thần
+  bach_sat_ho_vuong: 21,
   thien_han_vuong: 18, // Nguyên Anh Hậu kỳ
   // Bốn trùm Hóa Thần (cấp 22-24, Lang Hoang + Uy Vân Kinh): đội tới đánh ở Hóa Thần Hậu kỳ (bước 21 = `AMBUSH_FOE_LEVEL_CAP[5]`). Trước đây KHÔNG có mục nên đo ở bước = `level` (22 / 24 = Luyện Hư, một cảnh giới
   // quá cao: người mạnh hơn thật), lệch hẳn khi bộ VI vào game (#1663 lát 7-B1: người Luyện Hư mặc bộ VI)

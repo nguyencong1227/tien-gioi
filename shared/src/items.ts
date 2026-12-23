@@ -2404,6 +2404,11 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "hoi_huyet_dan", chance: 1, min: 3, max: 4 },
     { itemId: bookIdOf("lac_tuyet_phan_phi"), chance: 0.3, min: 1, max: 1 }, // trùm bí cảnh rơi kinh quyển cao cấp (M7.4)
   ],
+  // Trùm Hổ (lát Hổ-A2): CHƯA SINH; đan Hóa Thần như Thiên Lang Vương, nguyên liệu riêng Hổ (Sát Cốt / đao phổ) là lát Hổ-A3
+  bach_sat_ho_vuong: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
 };
 
 /**

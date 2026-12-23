@@ -299,6 +299,8 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   bach_van_manh_ho: { chance: 0.9, min: 480, max: 760 },
   ho_liet_vuong: { chance: 0.9, min: 520, max: 810 },
   bach_ngach_ho: { chance: 0.9, min: 550, max: 850 },
+  // Trùm Hổ (lát Hổ-A2): CHƯA SINH; exp gần Thiên Lang Vương nên cùng dải coin, lát cho sinh đo lại bằng `can-bang`
+  bach_sat_ho_vuong: { chance: 1, min: 2500, max: 4000 },
   // Quái Nguyên Anh (M7.5b): cao hơn loài Kim Đan cùng vai nhưng PHẢI giữ thứ tự theo `exp` với mọi loài khác (`currency.test.ts`: Xích Mãng exp 900 rơi ~225,
   // Hắc Giao exp 3200 rơi ~395 nên Cốt Tượng / Độc Tước, exp ~1300, nằm giữa hai mức đó). Số khởi đầu, M7.9 hiệu chỉnh theo `docs/CAN_BANG.md`
   han_lang: { chance: 0.8, min: 75, max: 165 },
