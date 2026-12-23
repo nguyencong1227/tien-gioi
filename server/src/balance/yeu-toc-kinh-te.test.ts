@@ -512,3 +512,79 @@ describe("Hổ tộc: Hóa Thần, cùng nhịp sói Lang Hoang (không cày s�
     }
   });
 });
+
+const VIEN_TOC = [
+  "da_vien",
+  "vien_con",
+  "vien_linh",
+  "thong_ty_vien",
+  "vien_tinh_anh",
+  "thinh_kinh_bach_vien",
+  "bach_mi_vien_ton",
+] as const;
+const VIEN_LAO = ["da_vien", "vien_con"];
+const VIEN_BAN = ["vien_linh", "thong_ty_vien", "thinh_kinh_bach_vien"];
+
+describe("Viên tộc (Linh Viên Sơn): dữ liệu (hình mượn, bậc Hóa Thần, chưa sinh)", () => {
+  it("đủ bảy loài, bậc Hóa Thần (5), `art` mượn khung `lang` / `ho` có tranh thật, `radius` gần quái mượn (<= 6 px)", () => {
+    for (const id of VIEN_TOC) {
+      const m = MONSTER_BY_ID[id];
+      expect(m, id).toBeDefined();
+      expect(MONSTER_REALM[id], id).toBe(5);
+      const like = MONSTER_BY_ID[m.art!.like];
+      expect(["lang", "ho"], id).toContain(like.id);
+      expect(like.art, `${like.id} phải là quái có tranh thật`).toBeUndefined();
+      expect(Math.abs(m.radius - like.radius), id).toBeLessThanOrEqual(6);
+    }
+    expect(monsterArtViolations()).toEqual([]);
+  });
+
+  it("vượn non gồng lao, vượn ném đá bắn đạn né được, còn lại cận chiến; không trùm; tu vi tăng theo `minDanger`", () => {
+    for (const id of VIEN_TOC) {
+      const m = MONSTER_BY_ID[id];
+      const behavior = VIEN_LAO.includes(id)
+        ? "charger"
+        : VIEN_BAN.includes(id)
+          ? "ranged"
+          : undefined;
+      expect(m.behavior, id).toBe(behavior);
+      expect(m.boltSpeed !== undefined && m.boltRange !== undefined, id).toBe(
+        VIEN_BAN.includes(id),
+      );
+      expect(m.boss, id).toBeFalsy();
+    }
+    const byDanger = [...VIEN_TOC].sort(
+      (a, b) => MONSTER_BY_ID[a].minDanger - MONSTER_BY_ID[b].minDanger,
+    );
+    for (let i = 1; i < byDanger.length; i++)
+      expect(MONSTER_BY_ID[byDanger[i]].exp, byDanger[i]).toBeGreaterThan(
+        MONSTER_BY_ID[byDanger[i - 1]].exp,
+      );
+  });
+
+  it("CHƯA SINH: Linh Viên Sơn + Lạc Hà + Uy Vân Kinh đều 0", () => {
+    for (const map of ["linh_vien_son", "lac_ha", "uy_van"])
+      for (const id of VIEN_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+  });
+});
+
+describe("Viên tộc: Hóa Thần, cùng nhịp Dã Lang (không cày sớm, không đường tắt)", () => {
+  it("KHÔNG an toàn solo cho người Nguyên Anh mọi bậc", () => {
+    for (let t = 0; t < 3; t++)
+      for (const id of VIEN_TOC) expect(rate(id, 4, t), `${id} t${t}`).toBeNull();
+  });
+
+  it("an toàn solo ở mọi bậc Hóa Thần, tu vi / giờ trong 0,9-1,25x và Linh thạch / giờ <= 2x Dã Lang cùng bậc", () => {
+    for (let t = 0; t < 3; t++) {
+      const soi = perHour(rate("da_lang", 5, t));
+      const soiCoin = monsterEconomy(MONSTER_BY_ID.da_lang, 5, t)!.totalCoinPerHour;
+      for (const id of VIEN_TOC) {
+        const r = perHour(rate(id, 5, t));
+        expect(r / soi, `${id} t${t} tu vi`).toBeGreaterThanOrEqual(0.9);
+        expect(r / soi, `${id} t${t} tu vi`).toBeLessThanOrEqual(1.25);
+        const e = monsterEconomy(MONSTER_BY_ID[id], 5, t)!;
+        expect(e.totalCoinPerHour / soiCoin, `${id} t${t} Linh thạch`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+});
