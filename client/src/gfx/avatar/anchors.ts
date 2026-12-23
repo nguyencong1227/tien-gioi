@@ -34,6 +34,8 @@ export interface AnchorFrame {
   head: Pt;
   /** Cột của `hair-1-back.png` (tư thế lay của tóc sau). */
   hairPose: number;
+  /** Cột của `face-1.png` (nét mặt: 0 = mở mắt, các cột sau do I thêm, vd nhắm mắt khi gục / đả tọa). TÙY CHỌN trong `anchors.json`: thiếu = 0 (gói cũ chạy như trước). */
+  facePose: number;
   handR: Pt;
   handL: Pt;
   footR: Pt;
@@ -192,6 +194,10 @@ function parse(raw: unknown): AvatarAnchors {
           return {
             head: pt(own(f, "head"), `${w}.head`),
             hairPose: int(own(f, "hairPose"), `${w}.hairPose`, 0, 63),
+            facePose:
+              own(f, "facePose") === undefined
+                ? 0
+                : int(own(f, "facePose"), `${w}.facePose`, 0, 63),
             handR: pt(own(f, "handR"), `${w}.handR`),
             handL: pt(own(f, "handL"), `${w}.handL`),
             footR: pt(own(f, "footR"), `${w}.footR`),
