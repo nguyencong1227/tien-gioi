@@ -16,8 +16,9 @@
       "totalKb": 300
     },
     "avatar": {
-      "_ghiChu": "Ngoại hình theo lớp (mục 81), A chốt 23/12/2026 theo báo cáo của I ở #2528: tờ lớp `assets/avatar/` giải mã ra RAM (`getImageData`), KHÔNG tính vào textureMemoryMb; VRAM của nó là các trang ghép hàng (pageW x pageH, số trang theo bậc), cộng vào ca xấu nhất. `decodedMaxMb` = nạp đủ cả gói; sát trần thì làm kho lớp bỏ bớt tờ không còn ai dùng, không nâng trần.",
+      "_ghiChu": "Ngoại hình theo lớp (mục 81), A chốt 23/12/2026 theo báo cáo của I ở #2528: tờ lớp `assets/avatar/` giải mã ra RAM (`getImageData`), KHÔNG tính vào textureMemoryMb; VRAM của nó là các trang ghép hàng (pageW x pageH, số trang theo bậc), cộng vào ca xấu nhất. `decodedMaxMb` = trần RAM THỰC GIỮ của kho lớp (KHÔNG nâng, #2542): kho giữ tối đa `storeCapMb` (= `AVATAR_STORE_CAP_MB` ở layer-store.ts), vượt thì bỏ tờ dùng lâu nhất và nạp lại khi cần; ca xấu nhất đo = min(cả gói, storeCapMb) + một tờ đang giải mã, và một ngoại hình (tờ lớn nhất mỗi ô cộng lại) phải vừa storeCapMb. Cả gói được phép vượt decodedMaxMb.",
       "decodedMaxMb": 32,
+      "storeCapMb": 24,
       "pageW": 1000,
       "pageH": 416,
       "pagesByTier": { "low": 2, "mid": 4, "high": 8, "ultra": 16 }
