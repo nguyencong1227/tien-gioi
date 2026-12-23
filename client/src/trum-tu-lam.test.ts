@@ -339,6 +339,21 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
     ).toBeGreaterThanOrEqual(8);
   });
   it.each([0, 1])(
+    "Hổ Hoàng Tàn Hồn nhịp %i: thấy đủ HAI chân sau tách nhau (góp ý B #2469)",
+    (b) => {
+      const p = moi("ho_hoang_tan_hon", b);
+      for (const y of [70, 72]) {
+        let doan = 0;
+        for (let x = 24, truoc = false; x < 62; x++) {
+          const co = p.data[(y * p.w + x) * 4 + 3]! > 0;
+          if (co && !truoc) doan++;
+          truoc = co;
+        }
+        expect(doan).toBeGreaterThanOrEqual(2);
+      }
+    },
+  );
+  it.each([0, 1])(
     "Hổ Hoàng Tàn Hồn nhịp %i (tinh chỉnh theo B #2416): DÁNG MÈO (eo thót hơn ngực >= 10 px, bụng cao để lộ chân), ĐUÔI LIỀN thân (loang từ ngọn lửa tới giữa thân), hông MỜ DẦN rõ (độ đậm TB vùng sau < 170, vùng giữa >= 230), mắt hạnh 5 điểm rực",
     (b) => {
       const p = moi("ho_hoang_tan_hon", b);
@@ -678,6 +693,12 @@ describe("Trùm tự làm: Bách Miếu Xà Vương (T-25)", () => {
   };
   const vang = (r: number, g: number, b: number, a: number) =>
     a === 255 && r > 190 && g > 150 && b < 140 && r > b + 70;
+  it.each([0, 1])(
+    "nhịp %i: giữa mũ rắn KHÔNG có hoa văn / vòng vàng (góp ý B: trông như huy chương dưới cằm)",
+    (b) => {
+      expect(dem4(moi("bach_mieu_xa_vuong", b), vang, [43, 58, 18, 32])).toBeLessThanOrEqual(3);
+    },
+  );
   it.each([0, 1])(
     "nhịp %i: thân cuộn ĐÁ RÊU có mảng thếp vàng, mũ rắn viền vàng + vương miện vàng có đúng 1 ngọc đỏ, đúng 2 điểm mắt hổ phách, dải lụa đỏ, khói hương bán trong suốt chảy về, xác da lột nhạt bên trái",
     (b) => {
