@@ -2274,13 +2274,13 @@ export const MONSTERS: MonsterKind[] = [
     art: { like: "ho", tint: 0xf2f4f8 },
   },
   // U Hùng Vương (trùm, #2525): ĐẶT Ở CUỐI MONSTERS để mã thẻ T-nn của trùm cũ không xê dịch
-  // ---- U HÙNG VƯƠNG (trùm Nguyên Anh, U Hùng Lĩnh; mục 83 lát Hùng-A2, #2290). CHƯA SINH (monsterCap của `u_hung_linh` giữ rỗng, bật ở lát B do A). Mượn khung `thien_han_vuong` + tranh `ho` (A chốt mục 9.7): boss:true, radius 30, slam đập đất. Năm cơ chế (Hám Sơn Trọng Chưởng = charge + đập đất, Thiết Bì Hộ Thể = buff, Yêu Huyết Tái Sinh = heal cắt được #1606, Gọi con = summon `thai_nhac_hung`, Cuồng nộ 25%) đều là DỮ LIỆU trong BossDef (server/src/systems/boss.ts), KHÔNG đổi logic combat. ----
+  // ---- U HÙNG VƯƠNG (trùm Nguyên Anh, U Hùng Lĩnh; mục 83 lát Hùng-A2, #2290). `u_hung_linh` sinh 1 con (#2525). Mượn khung `ho` + tint nâu (A chốt mục 9.7): boss:true, radius 30, slam đập đất. Năm cơ chế (Hám Sơn Trọng Chưởng = charge + đập đất, Thiết Bì Hộ Thể = buff, Yêu Huyết Tái Sinh = heal cắt được #1606, Gọi con = summon `hung_non` (Hắc Hùng), Cuồng nộ 25%) đều là DỮ LIỆU trong BossDef (server/src/systems/boss.ts), KHÔNG đổi logic combat. ----
   {
     id: "u_hung_vuong",
     name: "U Hùng Vương",
     minDanger: 0.9,
-    hp: 150000,
-    atk: 260,
+    hp: 123000,
+    atk: 200,
     speed: 100,
     radius: 30,
     aggro: 320,

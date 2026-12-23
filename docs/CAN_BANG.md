@@ -1311,7 +1311,7 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Xích Mãng | bậc 12 (khí huyết 1.147) | không hạ nổi | 0,2 phút, 2 chiêu (100% thắng, 0 chết) | 0,1 phút, 1,3 chiêu (100% thắng, 0 chết) | 0,1 phút, 0,9 chiêu (100% thắng, 0 chết) |
 | Hắc Giao | bậc 15 (khí huyết 2.236) | không hạ nổi | không hạ nổi | 1,6 phút, 14 chiêu (13% thắng, 2,8 chết) | 1,1 phút, 10 chiêu (100% thắng, 1,9 chết) |
 | Thiên Hàn Vương | bậc 18 (khí huyết 3.798) | không hạ nổi | không hạ nổi | 1,5 phút, 12,3 chiêu (100% thắng, 0,8 chết) | 1,2 phút, 10 chiêu (100% thắng, 1 chết) |
-| U Hùng Vương | bậc 22 (khí huyết 9.330) | không hạ nổi | 1,6 phút, 12,9 chiêu (100% thắng, 0 chết) | 1,1 phút, 9,4 chiêu (100% thắng, 0 chết) | 0,9 phút, 7,3 chiêu (100% thắng, 0 chết) |
+| U Hùng Vương | bậc 18 (khí huyết 3.798) | không hạ nổi | không hạ nổi | 2,4 phút, 19 chiêu (100% thắng, 0,6 chết) | 1,4 phút, 11 chiêu (100% thắng, 0 chết) |
 | Linh Hư Yêu Vương | bậc 9 (khí huyết 620) | không hạ nổi | không hạ nổi | không hạ nổi | 4,6 phút, 46,5 chiêu (100% thắng, 1 chết) |
 | Thanh Xà | bậc 7 (khí huyết 476) | 0,6 phút, 3 chiêu (100% thắng, 0 chết) | 0,3 phút, 2 chiêu (100% thắng, 0 chết) | 0,2 phút, 1 chiêu (100% thắng, 0 chết) | 0,1 phút, 1 chiêu (100% thắng, 0 chết) |
 | Lang Vương | bậc 21 (khí huyết 6.825) | 1,8 phút, 13 chiêu (100% thắng, 0 chết) | 0,9 phút, 6,6 chiêu (100% thắng, 0 chết) | 0,6 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
@@ -1347,7 +1347,7 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Xích Mãng | 4 chiêu / 2 giai đoạn | 3 | cuon_minh 29% (336) | không có | 0% / 0% / 0% / 0% |
 | Hắc Giao | 3 chiêu / 2 giai đoạn | 2 | vuc_xoay 32% (720) | không có | 0% / 0% / 0% / 0% |
 | Thiên Hàn Vương | 6 chiêu / 3 giai đoạn | 5 | doi_lao 27% (1.037) | không có | 0% / 0% / 0% / 0% |
-| U Hùng Vương | 5 chiêu / 3 giai đoạn | 2 | ham_son_trong_chuong 12% (1.123) | không có | 0% / 0% / 0% / 0% |
+| U Hùng Vương | 5 chiêu / 3 giai đoạn | 2 | ham_son_trong_chuong 23% (864) | không có | 0% / 0% / 0% / 0% |
 | Linh Hư Yêu Vương | 4 chiêu / 3 giai đoạn | 3 | truy_kich 20% (124) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Thanh Xà | 2 chiêu / 1 giai đoạn | 2 | xau_xa 11% (52) | không có | 0% / 0% / 0% / 0% |
 | Lang Vương | 3 chiêu / 1 giai đoạn | 3 | lao_toi 15% (1.026) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
@@ -1383,7 +1383,7 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 | Xích Mãng | 59 | 0 | 59 | 59 (100%) |
 | Hắc Giao | 46 | 0 | 46 | 46 (100%) |
 | Thiên Hàn Vương | 175 | 0 | 176 | 176 (100%) |
-| U Hùng Vương | 48 | 0 | 48 | 48 (100%) |
+| U Hùng Vương | 49 | 0 | 49 | 49 (100%) |
 | Linh Hư Yêu Vương | 91 | 0 | 92 | 92 (100%) |
 | Thanh Xà | 19 | 0 | 19 | 19 (100%) |
 | Lang Vương | 27 | 0 | 27 | 27 (100%) |
@@ -1416,7 +1416,7 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 
 | Trùm | 1 người | 2 người | 3 người | 4 người |
 |---|---|---|---|---|
-| U Hùng Vương | 1,4 / 2,5 | 0 / 2 | 0 / 1 | 0 / 1 |
+| U Hùng Vương | 3 / 0 | 1,4 / 2 | 2,5 / 0,5 | 0 / 1,5 |
 | Thiên Lang Vương | 0 / 0 | 0,8 / 0,3 | 0,8 / 0,1 | 0 / 0,3 |
 | Huyết Hải Lão Ma | 0 / 2 | 0 / 1 | 0 / 1 | 0 / 1 |
 | Long Huyết Giao Vương | 0,5 / 2,5 | 0 / 2 | 0 / 1 | 0 / 1 |

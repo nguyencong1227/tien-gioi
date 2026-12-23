@@ -2163,7 +2163,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     // Trùm rơi kinh quyển chiêu cao cấp nhất (M7.9, #654): Liệt Hỏa Kiếm, hiếm nhưng là phần thưởng hạ trùm
     { itemId: bookIdOf("liet_hoa_kiem"), chance: 0.25, min: 1, max: 1 },
   ],
-  // Trùm Nguyên Anh U Hùng Lĩnh (Hùng-A2 #2290): rơi theo khuôn `thien_han_vuong` — Nguyên Anh châu (nguyên liệu vũ khí bộ IV) + đan hồi + sách chiêu hiếm; CHƯA sinh (bật lát B)
+  // Trùm Nguyên Anh U Hùng Lĩnh (Hùng-A2 #2290): rơi theo khuôn `thien_han_vuong` — Nguyên Anh châu (nguyên liệu vũ khí bộ IV) + đan hồi + sách chiêu hiếm
   u_hung_vuong: [
     { itemId: "thien_han_chau", chance: 1, min: 2, max: 4 },
     { itemId: "doc_tuoc_nang", chance: 0.8, min: 1, max: 2 },

@@ -431,11 +431,11 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    // U HÙNG VƯƠNG (Nguyên Anh, U Hùng Lĩnh; mục 83 lát Hùng-A2, #2290): mượn khung `thien_han_vuong` + tranh `ho` (A chốt mục 9.7). Năm cơ chế ĐỦ (A: KHÔNG cắt):
-    // Hám Sơn Trọng Chưởng = charge + đập đất (đất); Thiết Bì Hộ Thể = buff giáp; Yêu Huyết Tái Sinh = heal cắt được (#1606); Gọi con = summon `thai_nhac_hung` (từ 50%); Cuồng nộ từ 25% (công x1,2).
-    // Ràng buộc bộ kiểm (bossViolations / boss-heal): đập đất + charge báo trước >= 800 ms; heal pct 0,06 <= 0,10, telegraph 3000 >= 3000, cooldown 30000 >= 20000, interruptPct 0,04 trong [0,01; 0,06]; maxAdds 5 <= BOSS_ADDS_CAP 6.
+    // U HÙNG VƯƠNG (Nguyên Anh, U Hùng Lĩnh; mục 83 lát Hùng-A2, #2290): mượn khung `ho` + tint nâu (A chốt mục 9.7). Năm cơ chế ĐỦ (A: KHÔNG cắt):
+    // Hám Sơn Trọng Chưởng = charge + đập đất (đất); Thiết Bì Hộ Thể = buff giáp; Yêu Huyết Tái Sinh = heal cắt được (#1606); Gọi con = summon `hung_non` (từ 50%); Cuồng nộ từ 25% (công x1,2).
+    // Ràng buộc bộ kiểm (bossViolations / boss-heal): đập đất + charge báo trước >= 800 ms; heal pct 0,06 <= 0,10, telegraph 3000 >= 3000, cooldown 30000 >= 20000, interruptPct 0,04 trong [0,01; 0,06]; maxAdds 2 <= BOSS_ADDS_CAP 6 (đo `trum.ts` ở bước 18: trần 5 con làm đội 3 người chết cả trận).
     kind: "u_hung_vuong",
-    maxAdds: 5,
+    maxAdds: 2,
     abilities: [
       {
         id: "ham_son_trong_chuong",
@@ -462,7 +462,7 @@ export const BOSSES: readonly BossDef[] = [
         cond: { maxDist: 170 },
       },
       {
-        id: "thiet_bi_ho_thet",
+        id: "thiet_bi_ho_the",
         name: "Thiết Bì Hộ Thể",
         shape: { t: "buff", dmgTakenMult: 0.6, ms: 5000 },
         telegraphMs: 800,
@@ -484,7 +484,7 @@ export const BOSSES: readonly BossDef[] = [
       {
         id: "goi_hung",
         name: "Triệu Hắc Hùng",
-        shape: { t: "summon", kind: "thai_nhac_hung", count: 2 },
+        shape: { t: "summon", kind: "hung_non", count: 2 },
         telegraphMs: 800,
         recoverMs: 600,
         cooldownMs: 25000,
@@ -503,7 +503,7 @@ export const BOSSES: readonly BossDef[] = [
         abilities: [
           "ham_son_trong_chuong",
           "dap_dat_trung",
-          "thiet_bi_ho_thet",
+          "thiet_bi_ho_the",
           "yeu_huyet_tai_sinh",
         ],
       },
@@ -517,11 +517,11 @@ export const BOSSES: readonly BossDef[] = [
         abilities: [
           "ham_son_trong_chuong",
           "dap_dat_trung",
-          "thiet_bi_ho_thet",
+          "thiet_bi_ho_the",
           "yeu_huyet_tai_sinh",
           "goi_hung",
         ],
-        onEnter: [{ t: "summon", kind: "thai_nhac_hung", count: 2 }],
+        onEnter: [{ t: "summon", kind: "hung_non", count: 2 }],
       },
       {
         id: "cuong_no",
@@ -533,7 +533,7 @@ export const BOSSES: readonly BossDef[] = [
         abilities: [
           "ham_son_trong_chuong",
           "dap_dat_trung",
-          "thiet_bi_ho_thet",
+          "thiet_bi_ho_the",
           "yeu_huyet_tai_sinh",
           "goi_hung",
         ],

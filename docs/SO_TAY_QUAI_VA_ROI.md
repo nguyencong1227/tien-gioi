@@ -52,7 +52,7 @@
 | **Kim Bối Hùng** | `kim_boi_hung` | Thường | Nguyên Anh | 18 | 22000 | 146 | 2900 | 90% × 216-312 | U Hùng Lĩnh |
 | **Thái Nhạc Hùng** | `thai_nhac_hung` | Thường | Nguyên Anh | 18 | 24500 | 152 | 3150 | 90% × 230-330 | U Hùng Lĩnh |
 | **Thiên Hàn Vương** | `thien_han_vuong` | Trùm | Nguyên Anh | 21 | 123000 | 240 | 38400 | 100% × 900-1470 | Hàn Vân Lĩnh |
-| **U Hùng Vương** | `u_hung_vuong` | Trùm | Nguyên Anh | 22 | 150000 | 260 | 45000 | 100% × 1000-1600 | U Hùng Lĩnh |
+| **U Hùng Vương** | `u_hung_vuong` | Trùm | Nguyên Anh | 22 | 123000 | 200 | 45000 | 100% × 1000-1600 | U Hùng Lĩnh |
 | **Bạch Văn Thiếu Hổ** | `bach_van_thieu_ho` | Thường | Hóa Thần | 19 | 7000 | 420 | 7100 | 90% × 390-570 | Liệt Hổ Hoang |
 | **Dã Lang** | `da_lang` | Thường | Hóa Thần | 19 | 6644 | 394 | 6732 | 80% × 250-540 | Lang Hoang |
 | **Dã Viên** | `da_vien` | Thường | Hóa Thần | 19 | 6500 | 385 | 6500 | 90% × 370-540 | Linh Viên Sơn |
