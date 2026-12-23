@@ -265,6 +265,91 @@ describe("composeFrame == khung của bản tham chiếu (từng byte), từ PNG
   );
 });
 
+describe("mọi mã tóc (1..8) và mặt (1..6) dựng được từ tờ THẬT của I (#2001, B 23/12)", () => {
+  const SIZE = "40x52";
+  const HAIRS = [1, 2, 3, 4, 5, 6, 7, 8];
+  const FACES = [1, 2, 3, 4, 5, 6];
+  const opaque = (im: RawImage) => {
+    let n = 0;
+    for (let i = 3; i < im.data.length; i += 4) if (im.data[i]! > 0) n++;
+    return n;
+  };
+
+  it.each(["nam", "nu"] as const)(
+    "%s: mỗi kiểu tóc (với mặt 1) và mỗi khuôn mặt (với tóc 1) dựng được MỌI khung x ba hướng, có điểm ảnh, và có nét riêng so với kiểu 1",
+    (g) => {
+      const a = anchorsOf(SIZE);
+      const d = dirOf(SIZE);
+      const base = layersOf(SIZE, g);
+      const pals = palettesOf(ref.LOOKS[g]);
+      const withHair = (h: number): LayerImages => ({
+        ...base,
+        hairBack: loadPng(`${d}/hair-${h}-back.png`),
+        hairFront: loadPng(`${d}/hair-${h}-front.png`),
+      });
+      const withFace = (f: number): LayerImages => ({
+        ...base,
+        face: loadPng(`${d}/face-${f}.png`),
+      });
+      const sums = (images: LayerImages) => {
+        let total = 0;
+        let hash = 0;
+        for (const dir of ["down", "right", "up"] as const)
+          for (const [anim, info] of a.anims)
+            for (let f = 0; f < info.count; f++) {
+              const im = composeFrame(a, images, pals, dir, anim, f);
+              expect(im, `${g} ${dir} ${anim} ${f}`).not.toBeNull();
+              total += opaque(im!);
+              for (let i = 0; i < im!.data.length; i += 7) hash = (hash * 31 + im!.data[i]!) | 0;
+            }
+        return { total, hash };
+      };
+      const hair1 = sums(withHair(1));
+      for (const h of HAIRS.slice(1)) {
+        const r = sums(withHair(h));
+        expect(r.total, `tóc ${h}`).toBeGreaterThan(0);
+        expect(r.hash, `tóc ${h} khác tóc 1`).not.toBe(hair1.hash);
+      }
+      const face1 = sums(withFace(1));
+      for (const f of FACES.slice(1)) {
+        const r = sums(withFace(f));
+        expect(r.total, `mặt ${f}`).toBeGreaterThan(0);
+        expect(r.hash, `mặt ${f} khác mặt 1`).not.toBe(face1.hash);
+      }
+    },
+  );
+
+  it.each(["nam", "nu"] as const)(
+    "%s: khung có `facePose` = 1 (đả tọa, gục) dựng ra mặt NHẮM MẮT, khác mặt mở mắt, với cả sáu khuôn mặt",
+    (g) => {
+      const a = anchorsOf(SIZE);
+      const d = dirOf(SIZE);
+      const base = layersOf(SIZE, g);
+      const pals = palettesOf(ref.LOOKS[g]);
+      const closed: Array<[string, number]> = [];
+      for (const [anim, info] of a.anims)
+        for (let f = 0; f < info.count; f++)
+          if (a.frames.get("down")!.get(anim)![f]!.facePose === 1) closed.push([anim, f]);
+      expect(closed.some(([n]) => n === "meditate")).toBe(true);
+      expect(closed.some(([n]) => n === "die")).toBe(true);
+      for (const face of FACES) {
+        const images = { ...base, face: loadPng(`${d}/face-${face}.png`) };
+        for (const [anim, f] of closed) {
+          const fr = a.frames.get("down")!.get(anim)![f]!;
+          const shut = composeFrame(a, images, pals, "down", anim, f)!;
+          fr.facePose = 0;
+          const open = composeFrame(a, images, pals, "down", anim, f)!;
+          fr.facePose = 1;
+          expect(
+            Buffer.from(shut.data.buffer).equals(Buffer.from(open.data.buffer)),
+            `mặt ${face} ${anim} ${f}: nhắm mắt phải khác mở mắt`,
+          ).toBe(false);
+        }
+      }
+    },
+  );
+});
+
 describe("composeFrameInto / composeFrame: hành vi", () => {
   const A = () => anchorsOf("48x64");
   const blank = (w: number, h: number): RawImage => ({
