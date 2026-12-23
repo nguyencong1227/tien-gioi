@@ -335,13 +335,13 @@ describe("hình SELF (HU-02 Kim Chung Tráo): chuông úp quanh người", () =>
         for (let x = 24; x < 40; x++) expect(alpha(f, x, y), `${k}: ${x},${y}`).toBeGreaterThan(0);
     }
   });
-  it("bảng màu hệ KIM: >= 90 % điểm đặc vàng (đỏ > lam + 40, lục giữa hai kênh); khung cuối tan, không còn điểm đặc", () => {
+  it("bảng màu hệ KIM: >= 95 % điểm nhìn thấy (cả lòng bán trong suốt) là vàng (đỏ > lam + 25, lục giữa hai kênh); khung cuối tan, không còn điểm đặc", () => {
     const f = khung("HU-02", 2);
-    const dac = dem(f, (_r, _g, _b, a) => a === 255);
-    expect(dac).toBeGreaterThanOrEqual(150);
+    expect(dem(f, (_r, _g, _b, a) => a === 255)).toBeGreaterThanOrEqual(150);
+    const thay = dem(f, (_r, _g, _b, a) => a > 0);
     expect(
-      dem(f, (r, g, b, a) => a === 255 && r > b + 40 && g > b && g <= r) / dac,
-    ).toBeGreaterThanOrEqual(0.9);
+      dem(f, (r, g, b, a) => a > 0 && r > b + 25 && g > b && g <= r) / thay,
+    ).toBeGreaterThanOrEqual(0.95);
     expect(dem(khung("HU-02", 4), (_r, _g, _b, a) => a === 255)).toBe(0);
   });
 });
