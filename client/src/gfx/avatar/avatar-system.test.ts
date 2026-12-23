@@ -21,6 +21,9 @@ import type { PageTexture } from "./row-surface";
 const dir = fileURLToPath(
   new URL(`../../../../docs/art/ngoai-hinh/l0/${AVATAR_ART_L0.size}/`, import.meta.url),
 );
+/** Tệp lớp nằm ở một trong hai thư mục nguồn: bộ mẫu (`l0`) hoặc y phục theo bậc áo bào (`y-phuc`, người không mặc áo bào dùng `vai_tho`). */
+const dirYPhuc = dir.replace("/l0/", "/y-phuc/");
+const pathOf = (name: string) => (fs.existsSync(dir + name) ? dir + name : dirYPhuc + name);
 let decodePNG: (b: Buffer) => RawImage;
 beforeAll(async () => {
   const s = (await import(
@@ -81,7 +84,7 @@ function make(tier: "low" | "mid" | "high" | "ultra" = "mid") {
     },
     decode: async (url) => {
       urls.push(url);
-      return decodePNG(fs.readFileSync(dir + url.slice(url.lastIndexOf("/") + 1)));
+      return decodePNG(fs.readFileSync(pathOf(url.slice(url.lastIndexOf("/") + 1))));
     },
   });
   return { sys, urls, ...f };
@@ -107,7 +110,7 @@ describe("AvatarSystem", () => {
       },
       decode: async (url) => {
         urls.push(url);
-        return decodePNG(fs.readFileSync(dir + url.slice(url.lastIndexOf("/") + 1)));
+        return decodePNG(fs.readFileSync(pathOf(url.slice(url.lastIndexOf("/") + 1))));
       },
     });
     // màn tạo nhân vật nạp trước
@@ -115,6 +118,7 @@ describe("AvatarSystem", () => {
       gender: "nam" as Gender,
       look: defaultLook("nam"),
       defaults: { main: 0xc9d6e6, sub: 0x2f5fa8 },
+      bac: 0, // người mới tạo chưa có pháp bào = Phàm Nhân, như `previewSpec` và như trong game (`robeBacOf("")`)
     };
     const key = shared.register(spec);
     await flush();
@@ -224,6 +228,27 @@ describe("AvatarSystem", () => {
     expect(urls.filter((u) => u.endsWith(".png")).length).toBeGreaterThanOrEqual(7);
   });
 
+  it("y phục theo BẬC áo bào (#2542): không mặc = vai_tho (Phàm Nhân); pháp bào bậc 1 = dao_bao, bậc 3 = kim_van, bậc 9 = tien_bao; mỗi bộ một khoá và nạp đúng tờ của mình", async () => {
+    const { sys, urls } = make();
+    const none = sys.lookKeyFor(view("nam", ""));
+    const k1 = sys.lookKeyFor(view("nam", "tho_nhung_bao"));
+    const k3 = sys.lookKeyFor(view("nam", "suong_ho_bao"));
+    const k9 = sys.lookKeyFor(view("nam", "bao_hao_quang"));
+    expect(new Set([none, k1, k3, k9]).size).toBe(4);
+    // hai pháp bào cùng bậc khác màu: khác khoá (màu gốc theo pháp bào) nhưng cùng một tờ y phục
+    expect(sys.lookKeyFor(view("nam", "xich_lan_bao"))).not.toBe(
+      sys.lookKeyFor(view("nam", "bao_lan_giao")),
+    );
+    await flush();
+    const outfits = urls
+      .filter((u) => /\/outfit-/.test(u))
+      .map((u) => u.slice(u.lastIndexOf("/") + 1));
+    for (const f of ["vai_tho", "dao_bao", "kim_van", "tien_bao"])
+      expect(outfits, f).toContain(`outfit-${f}-nam.png`);
+    // mỗi tờ nạp ĐÚNG MỘT lần dù nhiều người dùng chung
+    expect(new Set(outfits).size).toBe(outfits.length);
+  });
+
   it("chưa nạp xong: fallback (người vẫn hiện bằng bản dựng sẵn); nạp + ghép + tải trang xong: use, hoạt ảnh Phaser đã đăng ký, trang đã tải lên", async () => {
     const { sys, anims, pages } = make();
     const key = sys.lookKeyFor(view());
@@ -246,21 +271,34 @@ describe("AvatarSystem", () => {
     expect(r.anim?.flip).toBe(true);
   });
 
-  it("hurt dùng hàng idle (L0 chưa có hình bị đánh); die không có hình: fallback và THẢ hàng đang giữ", async () => {
+  it("gói L0 có hình hurt / die / meditate / run (#2002): mỗi trạng thái xin ĐÚNG hàng của mình", async () => {
     const { sys } = make();
     const key = sys.lookKeyFor(view());
     const user: AvatarUser = {};
     await flush();
     sys.frame(user, key, "idle", "down", false, 0);
     ticks(sys, 0);
-    const idle = sys.frame(user, key, "idle", "down", false, 200);
-    const hurt = sys.frame(user, key, "hurt", "down", true, 210);
-    expect(hurt.step).toBe("use");
-    expect(hurt.state).toBe("idle"); // `hurt` xin hàng `idle` (gói chưa vẽ bị đánh)
-    expect(hurt.anim?.key).toBe(idle.anim?.key);
+    for (const st of ["hurt", "die", "meditate", "run"] as const) {
+      sys.frame(user, key, st, "down", true, 300);
+      ticks(sys, 300);
+      const g = sys.frame(user, key, st, "down", true, 700);
+      expect(g.state, st).toBe(st);
+      expect(["use", "keep"], st).toContain(g.step);
+    }
+  });
+
+  it("trạng thái KHÔNG có hình (gói cũ thiếu die): fallback và THẢ hàng đang giữ", async () => {
+    const { sys } = make();
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    await flush();
+    sys.frame(user, key, "idle", "down", false, 0);
+    ticks(sys, 0);
     expect(user.want).toBeDefined();
-    const die = sys.frame(user, key, "die", "down", true, 220);
-    expect(die).toEqual({ step: "fallback", anim: null, state: null });
+    const die = (sys as unknown as { states: Set<string> }).states;
+    die.delete("die");
+    const f = sys.frame(user, key, "die", "down", true, 220);
+    expect(f).toEqual({ step: "fallback", anim: null, state: null });
     expect(user.want).toBeUndefined();
   });
 

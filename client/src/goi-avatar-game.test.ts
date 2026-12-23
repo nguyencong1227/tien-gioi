@@ -1,5 +1,5 @@
 // Gói hình ngoại hình theo lớp (L0) CỠ U 40x52 nằm TRONG GAME (#2365 PR 1b; QUYET_DINH_M3 mục 86 + 89): `client/public/assets/avatar/<cỡ>/` là bản SAO BYTE-GIỐNG của
-// `docs/art/ngoai-hinh/{l0,y-phuc,hai}/<cỡ>/` (nguồn sinh: `client/scripts/avatar/gen-avatar.mjs`, Dev I). Cờ `?avatar=lop` MẶC ĐỊNH TẮT nên gói chỉ được tải lười khi bật; test này canh để hai bản
+// `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang}/<cỡ>/` (nguồn sinh: `client/scripts/avatar/gen-avatar.mjs`, Dev I). Cờ `?avatar=lop` MẶC ĐỊNH TẮT nên gói chỉ được tải lười khi bật; test này canh để hai bản
 // không lệch nhau và để mọi tệp mà bộ nạp (`AvatarLayerStore`) sẽ hỏi đều CÓ ở thư mục phục vụ.
 import fs from "node:fs";
 import path from "node:path";
@@ -10,8 +10,8 @@ import { AVATAR_ART_L0, layerFilesOf } from "./gfx/avatar/look-assets";
 import { AVATAR_PACK_BASE_URL } from "./gfx/avatar/shared-store";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../${rel}`, import.meta.url));
-/** Ba thư mục nguồn gộp vào MỘT thư mục game: bộ mẫu, y phục theo bậc áo bào, hài ngoại trang. */
-const NGUON = ["l0", "y-phuc", "hai"].map((d) =>
+/** Bốn thư mục nguồn gộp vào MỘT thư mục game: bộ mẫu, y phục theo bậc áo bào, hài ngoại trang, y phục + áo choàng ngoại trang. */
+const NGUON = ["l0", "y-phuc", "hai", "ngoai-trang"].map((d) =>
   repo(`docs/art/ngoai-hinh/${d}/${AVATAR_ART_L0.size}`),
 );
 const GAME = repo(`client/public${AVATAR_PACK_BASE_URL}${AVATAR_ART_L0.size}`);
@@ -58,6 +58,21 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
       expect(anchors.khung).toEqual([40, 52]);
     },
   );
+
+  it("MỌI y phục mà mẫu L0 khai (`outfits`, sáu bộ theo bậc áo bào) và MỌI mã ngoại trang khai (`outfitCodes`) có đủ tệp ở game cho hai giới; bộ theo bậc nào cũng ra được từ bậc 0..9", () => {
+    expect(AVATAR_ART_L0.outfits).toHaveLength(6);
+    for (const g of ["nam", "nu"] as const) {
+      for (const id of AVATAR_ART_L0.outfits)
+        expect(fs.existsSync(path.join(GAME, `outfit-${id}-${g}.png`)), `${id} ${g}`).toBe(true);
+      for (const c of AVATAR_ART_L0.outfitCodes ?? [])
+        expect(fs.existsSync(path.join(GAME, `outfit-${c}-${g}.png`)), `${c} ${g}`).toBe(true);
+      for (let bac = 0; bac <= 9; bac++) {
+        const spec = { gender: g, look: defaultLook(g), defaults: { main: 0, sub: 0 }, bac };
+        const f = layerFilesOf(spec, AVATAR_ART_L0).outfit;
+        expect(fs.existsSync(path.join(GAME, f)), `bậc ${bac} ${g}: ${f}`).toBe(true);
+      }
+    }
+  });
 
   it("cỡ 48x64 KHÔNG đi vào game (chỉ ở docs/art làm bản đối chiếu)", () => {
     expect(fs.existsSync(repo("client/public/assets/avatar/48x64"))).toBe(false);

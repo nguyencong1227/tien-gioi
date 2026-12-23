@@ -176,9 +176,9 @@ async function runLeakTest() {
   // Web server tĩnh
   const server = http.createServer((req, res) => {
     const urlPath = req.url.split("?")[0];
-    // Gói hình ngoại hình theo lớp L0 (chưa nằm trong `client/dist`): cần khi `TG_LEAK_EXTRA` có `avatar=lop`, nếu không không hàng nào ghép và phép đo vô nghĩa
+    // Gói hình ngoại hình theo lớp phục vụ từ bản dựng thật `client/dist/assets/avatar/` (#2538); đi qua `avatarPackFile` để tệp thiếu trả 404 (không rơi về `index.html`)
     if (urlPath.startsWith(AVATAR_PACK_URL)) {
-      const file = avatarPackFile(urlPath, path.join(REPO, "docs/art/ngoai-hinh/l0"));
+      const file = avatarPackFile(urlPath, path.join(DIST, "assets/avatar"));
       if (!file) {
         res.writeHead(404);
         res.end();

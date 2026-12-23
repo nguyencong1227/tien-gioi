@@ -12,7 +12,7 @@ import {
   layerFilesOf,
   type AvatarLookSpec,
 } from "./look-assets";
-import { AvatarLayerStore } from "./layer-store";
+import { AVATAR_STORE_CAP_MB, AvatarLayerStore } from "./layer-store";
 
 const dir = fileURLToPath(
   new URL(`../../../../docs/art/ngoai-hinh/l0/${AVATAR_ART_L0.size}/`, import.meta.url),
@@ -86,6 +86,40 @@ describe("AvatarLayerStore", () => {
     expect(store.assets(key)).toBe(a);
     expect(a.palettes.body).toBe(a.palettes.outfit); // một bảng dùng chung các lớp
     expect(store.loadedAnchors()).toBe(a.anchors);
+  });
+
+  it("áo choàng (`cloak`, B 23/12): người mặc áo choàng CÓ hình nạp thêm đúng tờ `cloak-<mã>-<giới>.png` và `assets.images.cloak` có mặt; người không mặc thì không nạp tờ nào của cloak", async () => {
+    const calls: string[] = [];
+    const store = new AvatarLayerStore({
+      manifest: { ...AVATAR_ART_L0, cloak: [2] },
+      baseUrl: "/assets/avatar/",
+      retryMs: 1000,
+      clock: () => 0,
+      fetchJson: async () => JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8")),
+      decode: async (url) => {
+        const file = url.slice(url.lastIndexOf("/") + 1);
+        calls.push(file);
+        if (file.startsWith("cloak-")) return { w: 1, h: 1, data: new Uint8ClampedArray(4) };
+        return decodePNG(fs.readFileSync(dir + file));
+      },
+    });
+    const wearing = (cloak: number): AvatarLookSpec => ({
+      ...spec(),
+      look: { ...spec().look, cloak },
+    });
+    const k2 = store.register(wearing(2));
+    const k0 = store.register(wearing(0));
+    expect(k2).not.toBe(k0);
+    await flush();
+    expect(store.assets(k2)!.images.cloak).toBeDefined();
+    expect(store.assets(k2)!.palettes.cloak).toBe(store.assets(k2)!.palettes.outfit);
+    expect(store.assets(k0)!.images.cloak).toBeUndefined();
+    expect(calls.filter((f) => f.startsWith("cloak-"))).toEqual(["cloak-2-nam.png"]);
+    // mã 3 chưa có hình trong bộ hình này: coi như không mặc, không nạp tờ nào
+    const k3 = store.register(wearing(3));
+    await flush();
+    expect(store.assets(k3)!.images.cloak).toBeUndefined();
+    expect(calls.filter((f) => f.startsWith("cloak-"))).toEqual(["cloak-2-nam.png"]);
   });
 
   it("dùng chung tệp: hai người khác giới / khác màu nạp mỗi tệp ĐÚNG MỘT lần, bảng neo một lần", async () => {
@@ -191,5 +225,107 @@ describe("AvatarLayerStore", () => {
     await flush();
     expect(nBad()).toBe(2);
     expect(store.assets(key)).not.toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------- trần RAM (#2542): bỏ tờ dùng lâu nhất, nạp lại khi cần
+
+describe("AvatarLayerStore: trần RAM của tờ đã giải mã (#2542)", () => {
+  /** Mỗi tờ giả 100 x 10 x 4 = 4000 byte; trần tính theo SỐ TỜ để ca kiểm đọc được. Bảng neo là bảng THẬT của mẫu L0. */
+  const SHEET = 100 * 10 * 4;
+  function capHarness(capSheets: number) {
+    const decoded: string[] = [];
+    const store = new AvatarLayerStore({
+      manifest: AVATAR_ART_L0,
+      baseUrl: "/assets/avatar/",
+      capBytes: capSheets * SHEET,
+      fetchJson: async () => JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8")),
+      decode: async (url) => {
+        decoded.push(url.slice(url.lastIndexOf("/") + 1));
+        return { w: 100, h: 10, data: new Uint8ClampedArray(SHEET) };
+      },
+    });
+    return { store, decoded };
+  }
+  /** A: nam, tóc 1, mặt 1; B: nữ, tóc 2, mặt 2. Mỗi người bảy tờ, CHUNG đúng một tờ (`weapon-1.png`). */
+  const lookA = (): AvatarLookSpec => ({
+    ...spec("nam"),
+    look: { ...defaultLook("nam"), hair: 1, face: 1 },
+  });
+  const lookB = (): AvatarLookSpec => ({
+    ...spec("nu"),
+    look: { ...defaultLook("nu"), hair: 2, face: 2 },
+  });
+  const filesA = Object.values(layerFilesOf(lookA(), AVATAR_ART_L0));
+  const filesB = Object.values(layerFilesOf(lookB(), AVATAR_ART_L0));
+
+  it("mặc định trần = AVATAR_STORE_CAP_MB MiB; gói nhỏ hơn trần thì KHÔNG bỏ tờ nào và `bytes` = tổng w*h*4 các tờ đang giữ", async () => {
+    const { store } = harness();
+    expect(store.stats().capBytes).toBe(AVATAR_STORE_CAP_MB * 1024 * 1024);
+    const key = store.register(spec());
+    await flush();
+    expect(store.assets(key)).not.toBeNull();
+    const st = store.stats();
+    expect(st.sheets).toBe(7);
+    expect(st.evicted).toBe(0);
+    expect(st.bytes).toBe(
+      Object.values(store.assets(key)!.images).reduce((n, im) => n + im!.w * im!.h * 4, 0),
+    );
+  });
+
+  it("vượt trần thì bỏ tờ dùng LÂU NHẤT, giữ tờ của ngoại hình vừa chạm (và tờ dùng chung với nó); bản dựng của ngoại hình bị bỏ tờ không còn trả về", async () => {
+    expect(filesA.filter((f) => filesB.includes(f))).toEqual(["weapon-1.png"]);
+    const { store } = capHarness(10); // 7 + 6 tờ mới = 13 > 10
+    const a = store.register(lookA());
+    await flush();
+    const builtA = store.assets(a);
+    expect(builtA).not.toBeNull();
+    const b = store.register(lookB());
+    await flush();
+    const st = store.stats();
+    expect(st.bytes).toBeLessThanOrEqual(10 * SHEET);
+    expect(st.sheets).toBe(10);
+    expect(st.evicted).toBe(3);
+    expect(store.assets(b)).not.toBeNull(); // người vừa chạm đủ tờ
+    expect(store.assets(a)).toBeNull(); // A mất ba tờ: không trả bản dựng cũ (đang nạp lại)
+  });
+
+  it("ngoại hình bị bỏ tờ mà cần lại thì nạp lại ĐÚNG các tờ đã mất (mỗi tờ một lần) rồi dựng được; tờ còn giữ không nạp lại", async () => {
+    const { store, decoded } = capHarness(10);
+    const a = store.register(lookA());
+    await flush();
+    store.register(lookB());
+    await flush();
+    const before = decoded.length;
+    expect(store.assets(a)).toBeNull(); // chạm lại A: bắt đầu nạp tờ thiếu
+    await flush();
+    const again = decoded.slice(before);
+    expect(again).toHaveLength(3);
+    expect(new Set(again).size).toBe(3);
+    for (const f of again) expect(filesA).toContain(f);
+    expect(again).not.toContain("weapon-1.png"); // tờ dùng chung vẫn được giữ
+    expect(store.assets(a)).not.toBeNull();
+    expect(store.stats().bytes).toBeLessThanOrEqual(10 * SHEET);
+  });
+
+  it("trần vừa đủ một ngoại hình: tờ của người vừa chạm không bị bỏ dù kho phải bỏ hết tờ của người kia", async () => {
+    const { store } = capHarness(7);
+    const a = store.register(lookA());
+    await flush();
+    const b = store.register(lookB());
+    await flush();
+    expect(store.assets(b)).not.toBeNull();
+    expect(store.assets(a)).toBeNull();
+    expect(store.stats().bytes).toBeLessThanOrEqual(7 * SHEET);
+  });
+
+  it("`capBytes: Infinity` không bỏ tờ nào", async () => {
+    const { store } = capHarness(Infinity);
+    const a = store.register(lookA());
+    const b = store.register(lookB());
+    await flush();
+    expect(store.assets(a)).not.toBeNull();
+    expect(store.assets(b)).not.toBeNull();
+    expect(store.stats()).toMatchObject({ sheets: 13, evicted: 0 });
   });
 });

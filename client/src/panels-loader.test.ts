@@ -296,14 +296,13 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     );
   });
 
-  it("module CHỈ bảng Xã hội dùng (board-view, achievement-view, world-boss-view, panels/social-modal, panels/debug-samples) nằm trong chunk lười, KHÔNG trong bao đóng tĩnh của main.ts (#2383 ứng viên 4)", () => {
+  it("module CHỈ bảng Xã hội dùng (board-view, achievement-view, world-boss-view, panels/social-modal) nằm trong chunk lười, KHÔNG trong bao đóng tĩnh của main.ts (#2383 ứng viên 4)", () => {
     const fromPanels = new Set([...staticClosure(path.join(here, "ui-panels.ts"))].map(rel));
     for (const f of [
       "board-view.ts",
       "achievement-view.ts",
       "world-boss-view.ts",
       "panels/social-modal.ts",
-      "panels/debug-samples.ts",
     ]) {
       expect(fromPanels.has(f), `${f} phải nằm trong chunk lười`).toBe(true);
       expect(
@@ -350,34 +349,57 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     );
   });
 
-  it("móc `?debug=1` của main.ts đọc RECIPES / SHOPS qua debugSamples, KHÔNG import tĩnh từ shared (#2488, ứng viên 1 bước 1 của báo cáo #2484)", () => {
+  it("móc `?debug=1` của main.ts đọc RECIPES / SHOPS qua `shopForge` của ui-panels, KHÔNG import tĩnh từ shared (#2488) và KHÔNG qua debug-samples (#2516)", () => {
     const main = fs.readFileSync(path.join(here, "main.ts"), "utf8");
-    // bỏ dòng chú thích (có nhắc tên để giải thích), rồi bỏ chỗ đọc ĐÚNG đường (`debugSamples?.RECIPES`): còn sót tên nào là import / dùng tĩnh
+    // bỏ dòng chú thích (có nhắc tên để giải thích), rồi bỏ chỗ đọc ĐÚNG đường (`panels.shopForge.RECIPES`): còn sót tên nào là import / dùng tĩnh
     const code = main
       .split("\n")
       .filter((l) => !/^\s*(\/\/|\/\*|\*)/.test(l))
       .join("\n")
-      .replace(/debugSamples\?\.(RECIPES|SHOPS)\b/g, "");
+      .replace(/\bshopForge\.(RECIPES|SHOPS)\b/g, "");
     expect(code, "main.ts import / dùng tĩnh RECIPES / SHOPS của shared").not.toMatch(
       /\b(RECIPES|SHOPS)\b(?!\s*:)/,
     );
-    // đường đọc phải còn đủ: hai bảng đi qua debugSamples
-    expect(main).toMatch(/debugSamples\?\.RECIPES/);
-    expect(main).toMatch(/debugSamples\?\.SHOPS/);
-    // và chunk lười phải xuất hai bảng đó
-    const samples = fs.readFileSync(path.join(here, "panels", "debug-samples.ts"), "utf8");
-    expect(samples).toMatch(/\bRECIPES,/);
-    expect(samples).toMatch(/\bSHOPS,/);
+    // đường đọc phải còn đủ
+    expect(main).toMatch(/shopForge\.RECIPES/);
+    expect(main).toMatch(/shopForge\.SHOPS/);
+    // `shop-forge-modal.ts` xuất hai bảng; `debug-samples.ts` KHÔNG nhắc tới (nếu xuất, `recipes.ts` bị kéo ra chunk chung ở chunk gỡ lỗi)
+    const forge = fs.readFileSync(path.join(here, "panels", "shop-forge-modal.ts"), "utf8");
+    expect(forge).toMatch(/export \{ RECIPES, SHOPS \} from "@tien-gioi\/shared"/);
+    const samples = fs
+      .readFileSync(path.join(here, "panels", "debug-samples.ts"), "utf8")
+      .split("\n")
+      .filter((l) => !/^\s*(\/\/|\/\*|\*)/.test(l))
+      .join("\n");
+    expect(samples).not.toMatch(/\b(RECIPES|SHOPS)\b/);
   });
 
-  it("module CHỈ gặp chặn đường / đấu trường dùng (ambush-view, arena-hud-view, ambush-mock, panels/ambush-modal) nằm trong chunk lười, KHÔNG trong bao đóng tĩnh của main.ts; cờ máy chủ giả là module lá (#2383 ứng viên 5)", () => {
+  it("mã gỡ lỗi / giả lập (panels/debug-samples, ambush-mock) nằm ở chunk RIÊNG `ui-debug-mock`: không ở ui-panels, không ở gói khởi động, nạp động bằng import() khi cờ bật, KHÔNG prefetch (#2516)", () => {
+    const entry = path.join(here, "ui-debug-mock.ts");
+    expect(path.basename(entry)).not.toMatch(/^ui-panels/); // khớp `LAZY_UI_CHUNK_RE` thì bị tính vào trần `lazyUiGzipKb`
+    const fromDebug = new Set([...staticClosure(entry)].map(rel));
     const fromPanels = new Set([...staticClosure(path.join(here, "ui-panels.ts"))].map(rel));
-    for (const f of [
-      "ambush-view.ts",
-      "arena-hud-view.ts",
-      "ambush-mock.ts",
-      "panels/ambush-modal.ts",
-    ]) {
+    for (const f of ["panels/debug-samples.ts", "ambush-mock.ts"]) {
+      expect(fromDebug.has(f), `${f} phải nằm trong ui-debug-mock`).toBe(true);
+      expect(fromPanels.has(f), `${f} bị kéo lại vào ui-panels`).toBe(false);
+      expect(startup.has(f), `${f} bị kéo vào gói khởi động`).toBe(false);
+    }
+    expect(startup.has("ui-debug-mock.ts")).toBe(false); // chỉ import() động
+    const panelsSrc = fs.readFileSync(path.join(here, "ui-panels.ts"), "utf8");
+    expect(panelsSrc).not.toMatch(/debugSamples|ambushMock|debug-samples|ambush-mock/);
+    const main = fs.readFileSync(path.join(here, "main.ts"), "utf8");
+    expect(main.match(/import\("\.\/ui-debug-mock"\)/g)?.length).toBe(2); // máy chủ giả chặn đường + tin mẫu `?debug=1`
+    expect(main).not.toMatch(/^import .*ui-debug-mock/m);
+    const loader = fs.readFileSync(path.join(here, "panels-loader.ts"), "utf8");
+    expect(loader).not.toMatch(/ui-debug-mock/); // KHÔNG prefetch lúc rảnh như ui-panels
+    const dbg = fs.readFileSync(entry, "utf8");
+    expect(dbg).toContain('export * as debugSamples from "./panels/debug-samples"');
+    expect(dbg).toContain('export * as ambushMock from "./ambush-mock"');
+  });
+
+  it("module CHỈ gặp chặn đường / đấu trường dùng (ambush-view, arena-hud-view, panels/ambush-modal) nằm trong chunk lười, KHÔNG trong bao đóng tĩnh của main.ts; cờ máy chủ giả là module lá (#2383 ứng viên 5)", () => {
+    const fromPanels = new Set([...staticClosure(path.join(here, "ui-panels.ts"))].map(rel));
+    for (const f of ["ambush-view.ts", "arena-hud-view.ts", "panels/ambush-modal.ts"]) {
       expect(fromPanels.has(f), `${f} phải nằm trong chunk lười`).toBe(true);
       expect(
         startup.has(f),
@@ -391,7 +413,7 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     );
   });
 
-  it("`ui.ts` nối chặn đường qua bộ chạy có hàng đợi, không giữ lại trạng thái / phần vẽ; `main.ts` chỉ nạp máy chủ giả khi cờ bật (qua `loadUiPanels`)", () => {
+  it("`ui.ts` nối chặn đường qua bộ chạy có hàng đợi, không giữ lại trạng thái / phần vẽ; `main.ts` chỉ nạp máy chủ giả khi cờ bật (qua `ui-debug-mock`)", () => {
     const ui = fs.readFileSync(path.join(here, "ui.ts"), "utf8");
     expect(ui).toMatch(
       /createPanelRunner\(uiPanelsLoader, \(m\) => m\.ambush\.init\(ambushDeps\)\)/,
@@ -413,10 +435,10 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
       expect(ui.includes(`from "${mod}"`), `ui.ts import tĩnh ${mod}`).toBe(false);
     const main = fs.readFileSync(path.join(here, "main.ts"), "utf8");
     expect(main).not.toMatch(/from "\.\/ambush-mock"/);
-    expect(main).toMatch(/p\.ambushMock\.installMockAmbush\(/);
+    expect(main).toMatch(/m\.ambushMock\.installMockAmbush\(/); // qua chunk `ui-debug-mock` (#2516), không qua `loadUiPanels`
     const panels = fs.readFileSync(path.join(here, "ui-panels.ts"), "utf8");
     expect(panels).toContain('export * as ambush from "./panels/ambush-modal"');
-    expect(panels).toContain('export * as ambushMock from "./ambush-mock"');
+    expect(panels).not.toContain("ambush-mock");
   });
 
   it("mã trong panels/ chỉ import module LÁ: KHÔNG import ui.ts (vòng phụ thuộc với vỏ mỏng của ui.ts)", () => {

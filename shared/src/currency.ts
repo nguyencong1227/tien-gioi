@@ -132,12 +132,12 @@ export const ITEM_VALUE: Record<string, number> = {
   linh_xa_chau: 160,
   // Xà Quân Nghịch Lân: vật chứng nhiệm vụ, giá trị 0 = KHÔNG bán được (như van_tuong_ho_dien); ITEM_VALUE vẫn KHAI khoá (currency.test.ts + data-integrity.test.ts).
   xa_quan_nghich_lan: 0,
-  // Nguyên liệu Hổ tộc (#2439 lát Hổ-A3): giá ĐÚNG BẰNG nguyên liệu sói bị thay trong công thức `*_cop` (Da Lang / Nanh Trăng 380, Cốt Lang Vương 500) để đổi 1:1 không rẻ hơn; đo bằng yeu-toc-kinh-te.test.ts
   // Nguyên liệu Hùng tộc (#2526 lát Hùng-A3): giá ĐÚNG BẰNG nguyên liệu Hàn Vân cùng nhịp (tượng cốt / độc tước nang)
   hung_bi: 180,
   hung_dam: 270,
   hung_chuong: 180,
   thai_nhac_dam: 270,
+  // Nguyên liệu Hổ tộc (#2439 lát Hổ-A3): giá ĐÚNG BẰNG nguyên liệu sói bị thay trong công thức `*_cop` (Da Lang / Nanh Trăng 380, Cốt Lang Vương 500) để đổi 1:1 không rẻ hơn; đo bằng yeu-toc-kinh-te.test.ts
   ho_bi: 380,
   ho_nha: 380,
   ho_cot: 500,
@@ -332,6 +332,7 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   cot_tuong: { chance: 0.8, min: 200, max: 400 },
   doc_tuoc: { chance: 0.9, min: 230, max: 430 },
   thien_han_vuong: { chance: 1, min: 900, max: 1470 }, // trùm: chia cho đội
+  u_hung_vuong: { chance: 1, min: 1000, max: 1600 }, // trùm U Hùng Lĩnh (Hùng-A2 #2290): chia cho đội, ~x1,1 Thiên Hàn Vương
   // Sói Hóa Thần của Lang Hoang (D1 #1466 lát A1 / A3): thu nhập ~x2,8-3,6 Nguyên Anh cùng vai (`docs/KHUNG_HOA_THAN.md` mục 3; đo ở `docs/CAN_BANG.md` mục "Hóa Thần sau nội dung"), giữ thứ tự theo `exp`
   // trong cùng bản đồ (`currency.test.ts`: bản đồ nhà = Lang Hoang từ lát A3).
   da_lang: { chance: 0.8, min: 250, max: 540 },

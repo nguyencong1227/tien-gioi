@@ -16,7 +16,7 @@ export const RAMP = {
   GRIP: 8,
   LIP: 9,
 };
-const HOLE = -2;
+export const HOLE = -2;
 const EMPTY = -1;
 
 /** Bảng màu QUY ƯỚC dùng trong PNG của lớp: bốn sắc [sáng, gốc, tối, mực] mỗi dải. Bộ ghép thay ĐÚNG các màu này. */
@@ -173,6 +173,7 @@ export const PART = {
   HAND_R: 9,
   HAND_L: 10,
   VAI: 11,
+  CHOANG: 12,
 };
 export const lerp = (a, b, t) => a + (b - a) * t;
 const mix = (p, q, t) => ({ x: lerp(p.x, q.x, t), y: lerp(p.y, q.y, t), d: lerp(p.d, q.d, t) });
@@ -216,7 +217,7 @@ export function headHalf(R, v) {
 }
 
 /** Đầu trần (thuộc lớp THÂN) hoặc lỗ che của đầu (khi vẽ lớp khác). */
-function drawHead(L, S, J, ramp) {
+export function drawHead(L, S, J, ramp) {
   const R = S.headR;
   const { x: ax, y: ay } = J.headAnchor;
   const d = J.head.d + 1.2;
@@ -253,7 +254,7 @@ function drawArm(L, S, J, side, ramp, grow = 0, bias = 0) {
   L.capsule(A.sh, A.elbow, r + 0.2, r, ramp, part, 0.5 + bias, far);
   L.capsule(A.elbow, A.hand, r, r - 0.2, ramp, part, 0.5 + bias, far);
 }
-function drawHand(L, S, J, side, ramp, bias = 0) {
+export function drawHand(L, S, J, side, ramp, bias = 0) {
   const A = side > 0 ? J.armR : J.armL;
   const far = J.dir === "right" && side < 0 ? 1 : 0;
   const r = J.G.rArm + 0.15;
@@ -781,9 +782,9 @@ export function weaponTile(S, ang) {
   return L.finish();
 }
 
-/** Thứ tự lớp theo hướng (dưới -> trên). Hướng `up`: tóc sau phủ lên y phục. Vũ khí thêm ở đầu / cuối theo `weapon.z` của khung. */
+/** Thứ tự lớp theo hướng (dưới -> trên). Hướng `up`: tóc sau phủ lên y phục. `cloak` chỉ vẽ khi có áo choàng. Vũ khí thêm ở đầu / cuối theo `weapon.z` của khung. */
 export const Z_ORDER = {
-  down: ["hairBack", "body", "boots", "outfit", "face", "hairFront"],
-  right: ["hairBack", "body", "boots", "outfit", "face", "hairFront"],
-  up: ["body", "boots", "outfit", "hairFront", "hairBack"],
+  down: ["hairBack", "body", "boots", "outfit", "cloak", "face", "hairFront"],
+  right: ["hairBack", "body", "boots", "outfit", "cloak", "face", "hairFront"],
+  up: ["body", "boots", "outfit", "cloak", "hairFront", "hairBack"],
 };

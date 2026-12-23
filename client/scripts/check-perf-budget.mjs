@@ -458,23 +458,35 @@ export function calculateStaticTextureMemory(assetsDir) {
 }
 
 /**
- * Mặc định khi `perf-budget.json` không khai `static.avatar`. Cỡ trang và số trang phải khớp `AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` /
- * `AVATAR_TIER_BUDGET` ở `gfx/avatar/avatar-system.ts` (`client/src/avatar-budget.test.ts` canh).
+ * Mặc định khi `perf-budget.json` không khai `static.avatar`. Cỡ trang, số trang và trần kho phải khớp `AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` /
+ * `AVATAR_TIER_BUDGET` ở `gfx/avatar/avatar-system.ts` và `AVATAR_STORE_CAP_MB` ở `gfx/avatar/layer-store.ts` (`scripts/avatar-budget.test.ts` canh).
  */
 export const DEFAULT_AVATAR_LIMITS = {
   decodedMaxMb: 32,
+  storeCapMb: 24,
   pageW: 1000,
   pageH: 416,
   pagesByTier: { low: 2, mid: 4, high: 8, ultra: 16 },
 };
 
+/** "Ô" của một tờ lớp: mọi biến thể của cùng một lớp (body-nam / body-nu, outfit-<bộ>-<giới>, hair-<mã>-back...) chung một ô; một ngoại hình dùng MỖI ô đúng một tờ. */
+function avatarSheetSlot(fileName) {
+  const parts = path.basename(fileName, path.extname(fileName)).split("-");
+  return parts[0] === "hair" ? `hair-${parts[parts.length - 1]}` : parts[0];
+}
+
 /**
  * Bộ nhớ của ngoại hình theo lớp (mục 81): hai phần KHÁC nhau.
- * - RAM: mọi tờ lớp dưới `assets/avatar/` giải mã ra điểm ảnh thô; ca xấu nhất là nạp đủ cả gói (kho lớp chưa bỏ tờ cũ).
+ * - RAM: mọi tờ lớp dưới `assets/avatar/` giải mã ra điểm ảnh thô. Kho lớp (`layer-store.ts`) bỏ tờ dùng lâu nhất khi vượt `storeCapMb`, nên TRẦN RAM THỰC GIỮ là
+ *   `min(cả gói, storeCapMb)` cộng một tờ đang giải mã dở (lớn nhất); cả gói có thể vượt `decodedMaxMb` (#2542), kho thì không. Một ngoại hình phải VỪA trong kho
+ *   (`maxLookMb` = tờ lớn nhất của từng ô cộng lại <= `storeCapMb`), không thì kho tự bỏ tờ của người đang ghép. Thiếu `storeCapMb` thì kho coi như không có trần:
+ *   cả gói phải vừa `decodedMaxMb` (cách tính cũ).
  * - VRAM: chỉ các trang ghép hàng được tải lên GPU, tối đa `pagesByTier` trang theo bậc.
  */
 export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
   let bytes = 0;
+  let maxSheetBytes = 0;
+  const maxBySlot = new Map();
   const walk = (dir) => {
     if (!fs.existsSync(dir)) return;
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -484,20 +496,43 @@ export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
         const ext = path.extname(e.name).toLowerCase();
         if (ext !== ".png" && ext !== ".webp") continue;
         const dim = readImageDimensions(fs.readFileSync(full), ext);
-        if (dim) bytes += dim.width * dim.height * 4;
+        if (!dim) continue;
+        const n = dim.width * dim.height * 4;
+        bytes += n;
+        maxSheetBytes = Math.max(maxSheetBytes, n);
+        const slot = avatarSheetSlot(e.name);
+        maxBySlot.set(slot, Math.max(maxBySlot.get(slot) ?? 0, n));
       }
     }
   };
   walk(path.join(assetsDir, "avatar"));
-  const decodedMb = Number((bytes / (1024 * 1024)).toFixed(2));
+  const MB = 1024 * 1024;
+  const round2 = (n) => Number((n / MB).toFixed(2));
+  const decodedMb = round2(bytes);
+  const maxSheetMb = round2(maxSheetBytes);
+  const maxLookMb = round2([...maxBySlot.values()].reduce((a, b) => a + b, 0));
+  const hasCap = typeof limits.storeCapMb === "number";
+  const retainedMb = hasCap
+    ? bytes <= limits.storeCapMb * MB
+      ? decodedMb
+      : Number((limits.storeCapMb + maxSheetMb).toFixed(2))
+    : decodedMb;
+  const retainedOk = retainedMb <= limits.decodedMaxMb;
+  const lookFits = !hasCap || maxLookMb <= limits.storeCapMb;
   const pageBytes = limits.pageW * limits.pageH * 4;
   const pageBytesByTier = Object.fromEntries(
     Object.entries(limits.pagesByTier).map(([tier, n]) => [tier, n * pageBytes]),
   );
   return {
-    ok: decodedMb <= limits.decodedMaxMb,
+    ok: retainedOk && lookFits,
+    retainedOk,
+    lookFits,
     decodedMb,
     decodedMaxMb: limits.decodedMaxMb,
+    storeCapMb: hasCap ? limits.storeCapMb : null,
+    retainedMb,
+    maxSheetMb,
+    maxLookMb,
     pageBytesByTier,
   };
 }
@@ -1005,9 +1040,16 @@ export function checkPerfBudget(opts = {}) {
 
   // 3b. Ngoại hình theo lớp: trần RAM cho tờ đã giải mã; trang ghép (VRAM) cộng vào ca xấu nhất ở mục 5
   const avatar = checkAvatarMemory(assetsDir, budget.static.avatar ?? DEFAULT_AVATAR_LIMITS);
-  if (!avatar.ok) {
+  if (!avatar.retainedOk) {
     errors.push(
-      `Tờ lớp ngoại hình giải mã ${avatar.decodedMb} MB vượt ngân sách RAM ${avatar.decodedMaxMb} MB!`,
+      avatar.storeCapMb === null
+        ? `Tờ lớp ngoại hình giải mã ${avatar.decodedMb} MB vượt ngân sách RAM ${avatar.decodedMaxMb} MB (kho lớp chưa khai trần \`storeCapMb\`)!`
+        : `RAM thực giữ của kho tờ lớp ngoại hình ${avatar.retainedMb} MB (trần kho ${avatar.storeCapMb} MB + một tờ ${avatar.maxSheetMb} MB đang giải mã) vượt ngân sách RAM ${avatar.decodedMaxMb} MB!`,
+    );
+  }
+  if (!avatar.lookFits) {
+    errors.push(
+      `Một ngoại hình dùng tới ${avatar.maxLookMb} MB tờ lớp (tờ lớn nhất của mỗi ô cộng lại), vượt trần kho \`storeCapMb\` ${avatar.storeCapMb} MB: kho sẽ bỏ tờ của chính người đang ghép!`,
     );
   }
 
@@ -1121,9 +1163,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
 
     console.log(`\n3b. Tờ lớp ngoại hình (giải mã ra RAM, không phải VRAM):`);
-    console.log(
-      `   ${res.avatar.ok ? "✓" : "✗"} Cả gói: ${res.avatar.decodedMb} MB / Ngân sách: <= ${res.avatar.decodedMaxMb} MB`,
-    );
+    if (res.avatar.storeCapMb === null) {
+      console.log(
+        `   ${res.avatar.retainedOk ? "✓" : "✗"} Cả gói: ${res.avatar.decodedMb} MB / Ngân sách: <= ${res.avatar.decodedMaxMb} MB`,
+      );
+    } else {
+      console.log(
+        `   • Cả gói trên đĩa khi giải mã: ${res.avatar.decodedMb} MB (kho chỉ giữ tối đa trần kho)`,
+      );
+      console.log(
+        `   ${res.avatar.retainedOk ? "✓" : "✗"} RAM thực giữ tối đa của kho: ${res.avatar.retainedMb} MB (trần kho ${res.avatar.storeCapMb} MB) / Ngân sách: <= ${res.avatar.decodedMaxMb} MB`,
+      );
+      console.log(
+        `   ${res.avatar.lookFits ? "✓" : "✗"} Một ngoại hình dùng ${res.avatar.maxLookMb} MB / trần kho: <= ${res.avatar.storeCapMb} MB`,
+      );
+    }
 
     console.log(`\n4. Các gói tài nguyên tải theo nhu cầu (Packs):`);
     if (res.packs.packs.length === 0) {

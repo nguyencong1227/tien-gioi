@@ -194,7 +194,19 @@ export function gameCanvasEl(): HTMLElement | null {
 }
 
 /**
- * Trả focus về trigger element đã mở modal (chỉ khi nó đánh dấu `data-a11y-restore="1"` và còn trong trang); không có thì focus canvas của game (`gameCanvasEl`), để focus
+ * Focus đang LẠC: không phần tử nào giữ (BODY / null) hoặc phần tử giữ đã ẩn (nằm trong hộp `hidden` vừa đóng, hoặc không còn được vẽ). Chỉ lúc đó mới đưa focus về canvas: nếu một
+ * phần tử nhìn thấy đang giữ focus (nút HUD vừa Enter, ô nhập chat) thì KHÔNG giật khỏi nó. Lỗi cũ (#2483): `closeAllModals` đóng bảng Xã hội rồi mới mở lại, lời gọi `returnFocus` của lần
+ * đóng giật focus khỏi nút HUD về canvas, lần mở sau đó không thấy nút giữ focus nên Esc không trả focus về nút (`e2e:social-shell` đỏ 8 ca).
+ */
+function focusIsLost(): boolean {
+  const a = document.activeElement as HTMLElement | null;
+  if (!a || a === document.body || a === document.documentElement) return true;
+  if (typeof a.closest === "function" && a.closest("[hidden]")) return true;
+  return typeof a.getClientRects === "function" && a.getClientRects().length === 0;
+}
+
+/**
+ * Trả focus về trigger element đã mở modal (chỉ khi nó đánh dấu `data-a11y-restore="1"` và còn trong trang); không có thì (CHỈ khi focus đang lạc) focus canvas của game (`gameCanvasEl`), để focus
  * KHÔNG rơi về BODY và người dùng bàn phím / đọc màn hình không mất vị trí. `preventScroll`: trả focus không được kéo cuộn trang.
  */
 export function returnFocus(triggerEl?: HTMLElement | null): void {
@@ -207,7 +219,8 @@ export function returnFocus(triggerEl?: HTMLElement | null): void {
     triggerEl.focus();
     return;
   }
-  // Fallback: focus vào canvas game
+  // Fallback: focus vào canvas game, CHỈ khi focus đang lạc (xem `focusIsLost`)
+  if (!focusIsLost()) return;
   const canvas = gameCanvasEl();
   if (canvas && typeof canvas.focus === "function") {
     canvas.focus({ preventScroll: true });

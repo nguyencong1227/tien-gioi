@@ -185,9 +185,11 @@ describe("sourceText", () => {
 
 describe("hasLayerArt", () => {
   it("mặt / tóc / hài / vũ khí tra danh sách mã có hình của gói; ô khác chưa có hình riêng", () => {
-    expect(hasLayerArt("face", 1, AVATAR_ART_L0)).toBe(true);
-    expect(hasLayerArt("face", 2, AVATAR_ART_L0)).toBe(false);
-    expect(hasLayerArt("hair", 1, AVATAR_ART_L0)).toBe(true);
+    for (const c of [1, 2, 3, 4, 5, 6])
+      expect(hasLayerArt("face", c, AVATAR_ART_L0), `mặt ${c}`).toBe(true);
+    expect(hasLayerArt("face", 7, AVATAR_ART_L0)).toBe(false);
+    for (const c of [1, 2, 3, 4, 5, 6, 7, 8])
+      expect(hasLayerArt("hair", c, AVATAR_ART_L0), `tóc ${c}`).toBe(true);
     expect(hasLayerArt("hair", 9, AVATAR_ART_L0)).toBe(false);
     expect(hasLayerArt("boots", 1, AVATAR_ART_L0)).toBe(true);
     expect(hasLayerArt("weaponSkin", 1, AVATAR_ART_L0)).toBe(true);

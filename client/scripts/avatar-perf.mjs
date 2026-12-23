@@ -6,7 +6,7 @@ import path from "node:path";
 export const AVATAR_PACK_URL = "/assets/avatar/";
 
 /**
- * Đường dẫn tệp thật của một yêu cầu `/assets/avatar/<...>` trong thư mục gói `packDir` (gói L0 ở `docs/art/ngoai-hinh/l0`, chưa nằm trong `client/dist`), hoặc `null` nếu địa chỉ không thuộc gói,
+ * Đường dẫn tệp thật của một yêu cầu `/assets/avatar/<...>` trong thư mục gói `packDir` (mặc định là bản dựng thật `client/dist/assets/avatar`), hoặc `null` nếu địa chỉ không thuộc gói,
  * thoát khỏi thư mục (`..`, kể cả `%2e%2e`), là thư mục, hoặc không có. Dùng chung cho `measure-mobile-perf.mjs` và `leak-test.mjs`; KHÔNG ghi gì.
  */
 export function avatarPackFile(urlPath, packDir) {
@@ -68,6 +68,38 @@ export function parseAvatarStats(raw) {
   } catch {
     return null;
   }
+}
+
+/** Các trường của `LayerStoreStats` (`layer-store.ts`, #2564): RAM thực giữ của kho tờ lớp. */
+export const STORE_STAT_KEYS = ["sheets", "bytes", "capBytes", "evicted"];
+
+/** Đọc `JSON.stringify(store.stats())` (không tin: rác / null / thiếu trường thì `null`). */
+export function parseLayerStoreStats(raw) {
+  try {
+    const o = JSON.parse(String(raw ?? "null"));
+    if (!o || typeof o !== "object") return null;
+    const out = {};
+    for (const k of STORE_STAT_KEYS) {
+      if (!Number.isFinite(o[k])) return null;
+      out[k] = o[k];
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/** Tóm tắt RAM kho lớp ngoại hình trong MỘT cửa sổ lấy mẫu: số tờ + RAM (MB) ở cuối, trần kho (MB), số lần bỏ tờ trong cửa sổ và tổng từ lúc dựng. */
+export function summarizeLayerStoreWindow(start, end) {
+  if (!start || !end) return null;
+  const MB = 1024 * 1024;
+  return {
+    sheets: end.sheets,
+    ramMb: Number((end.bytes / MB).toFixed(2)),
+    capMb: Number((end.capBytes / MB).toFixed(2)),
+    evicted: Math.max(0, end.evicted - start.evicted),
+    totalEvicted: end.evicted,
+  };
 }
 
 /**
@@ -146,17 +178,26 @@ export function describeRenderer(raw) {
  */
 export const AVATAR_BUDGET = {
   textureMbRange: [6, 18],
+  storeRamMaxMb: 32,
   composeMsPerFrame: 4,
   uploadsPerFrame: 1,
   extraDrawCalls: (pages) => pages + 2,
 };
 
 /**
- * Đối chiếu MỘT kết quả đo ngoại hình (`avatar` = `summarizeAvatarWindow`) với ngân sách mục 7, từng dòng `{ metric, measured, limit, verdict, note }`: `verdict` là "ĐẠT" / "LỆCH" / "?".
+ * Đối chiếu MỘT kết quả đo ngoại hình (`avatar` = `summarizeAvatarWindow`, `store` = `summarizeLayerStoreWindow` tuỳ chọn) với ngân sách mục 7 + trần RAM kho 32 MB (#2542), từng dòng `{ metric, measured, limit, verdict, note }`: `verdict` là "ĐẠT" / "LỆCH" / "?".
  * `ref` = kết quả của kịch bản THAM CHIẾU cùng bậc / cùng CPU không bật cờ ngoại hình (để lấy draw call thêm); thiếu thì dòng draw call là "?". `cpu` là hệ số giảm CPU (4, 6): ngân sách ghép
  * 4 ms chỉ định nghĩa ở 4x (ở 6x chỉ in để tham khảo, `verdict` "?").
  */
-export function avatarBudgetLines({ avatar, drawCallsP95, ref, cpu, jsP95Ms, jsBudgetMs }) {
+export function avatarBudgetLines({
+  avatar,
+  store = null,
+  drawCallsP95,
+  ref,
+  cpu,
+  jsP95Ms,
+  jsBudgetMs,
+}) {
   const lines = [];
   const add = (metric, measured, limit, ok, note = "") =>
     lines.push({ metric, measured, limit, verdict: ok === null ? "?" : ok ? "ĐẠT" : "LỆCH", note });
@@ -169,6 +210,15 @@ export function avatarBudgetLines({ avatar, drawCallsP95, ref, cpu, jsP95Ms, jsB
     avatar.textureMb <= hi,
     avatar.textureMb < lo ? "dưới ước tính (ít trang hơn dự kiến)" : "",
   );
+  if (store) {
+    add(
+      "RAM kho tờ lớp (MB)",
+      store.ramMb,
+      `<= ${AVATAR_BUDGET.storeRamMaxMb} (trần kho ${store.capMb} MB)`,
+      store.ramMb <= AVATAR_BUDGET.storeRamMaxMb && store.ramMb <= store.capMb,
+      `${store.sheets} tờ, bỏ ${store.totalEvicted} lần (cửa sổ: ${store.evicted})`,
+    );
+  }
   add("Số trang", avatar.pages, `<= ${avatar.pageCap} (trần bậc)`, avatar.pages <= avatar.pageCap);
   const refDraw = ref?.drawCallsP95;
   if (Number.isFinite(drawCallsP95) && Number.isFinite(refDraw)) {
@@ -228,9 +278,10 @@ export function avatarVerdict(lines) {
   return lines.some((l) => l.verdict === "ĐẠT") ? "đạt" : "không đo được";
 }
 
-/** Bảng Markdown cho `docs/HIEU_NANG_DI_DONG.md`: mỗi kịch bản một hàng (`items`: `{ id, tier, cpu, renderer, avatar, drawCallsP95, jsP95Ms, lines }`; `renderer` là chuỗi thô của trang, nhãn qua `describeRenderer`). */
+/** Bảng Markdown cho `docs/HIEU_NANG_DI_DONG.md`: mỗi kịch bản một hàng (`items`: `{ id, tier, cpu, renderer, avatar, store?, drawCallsP95, jsP95Ms, lines }`; `renderer` là chuỗi thô của trang, nhãn qua `describeRenderer`). */
 export function avatarTableMd(items) {
   const f = (v) => (v === null || v === undefined ? "?" : String(v));
+  const withStore = items.some((r) => Boolean(r.store));
   // Cột "LỆCH ngân sách": từng dòng LỆCH ghi số đo và trần (điều kiện của A: báo lệch TỪNG dòng, không chỉ một chữ "không đạt")
   const lech = (lines) => {
     const bad = lines.filter((l) => l.verdict === "LỆCH");
@@ -240,12 +291,16 @@ export function avatarTableMd(items) {
   };
   const rows = items.map((r) => {
     const a = r.avatar;
+    const s = r.store;
     const draw = r.lines.find((l) => l.metric.startsWith("Draw call thêm"));
-    return `| \`${r.id}\` | ${r.tier} | ${r.cpu} | ${describeRenderer(r.renderer)} | ${f(a?.rowsReady)} (giữ ${f(a?.rowsHeld)}, quá hạn ${f(a?.totalHoldTimeouts)}, ngồi ${f(a?.seated)}/${f(a?.seatCap)}, đổi chỗ ${f(a?.totalSeatSwaps)}) | ${f(a?.pages)}/${f(a?.pageCap)} (${f(a?.textureMb)} MB, tạo ${f(a?.pagesCreated)} lần, lâu nhất ${f(a?.pageCreateMaxMs)} ms) | ${f(a?.totalUploads)} (đỉnh ${f(a?.uploadsMaxPerTick)}/khung) | ${f(a?.totalComposed)} hàng, ${f(a?.totalComposeMs)} ms (đỉnh ${f(a?.composeMaxMs)}, p95 ${f(a?.composeP95Ms)} ms/khung) | ${f(a?.totalEvicted)} | ${f(r.drawCallsP95)} (thêm ${f(draw?.measured)}) | ${f(r.jsP95Ms)} | ${avatarVerdict(r.lines)} | ${lech(r.lines)} |`;
+    const storeCol = withStore
+      ? ` ${s ? `${s.ramMb}/${s.capMb} MB (${s.sheets} tờ, bỏ ${s.totalEvicted})` : "?"} |`
+      : "";
+    return `| \`${r.id}\` | ${r.tier} | ${r.cpu} | ${describeRenderer(r.renderer)} | ${f(a?.rowsReady)} (giữ ${f(a?.rowsHeld)}, quá hạn ${f(a?.totalHoldTimeouts)}, ngồi ${f(a?.seated)}/${f(a?.seatCap)}, đổi chỗ ${f(a?.totalSeatSwaps)}) | ${f(a?.pages)}/${f(a?.pageCap)} (${f(a?.textureMb)} MB, tạo ${f(a?.pagesCreated)} lần, lâu nhất ${f(a?.pageCreateMaxMs)} ms) |${storeCol} ${f(a?.totalUploads)} (đỉnh ${f(a?.uploadsMaxPerTick)}/khung) | ${f(a?.totalComposed)} hàng, ${f(a?.totalComposeMs)} ms (đỉnh ${f(a?.composeMaxMs)}, p95 ${f(a?.composeP95Ms)} ms/khung) | ${f(a?.totalEvicted)} | ${f(r.drawCallsP95)} (thêm ${f(draw?.measured)}) | ${f(r.jsP95Ms)} | ${avatarVerdict(r.lines)} | ${lech(r.lines)} |`;
   });
   return [
-    "| Kịch bản | Bậc | CPU | Bộ dựng hình | Hàng sẵn (giữ cũ, quá hạn, ngồi / chỗ, đổi chỗ) | Trang / trần (bộ nhớ) | Tải trang (tổng) | Ghép (tổng) | Hàng bị gỡ | Draw call p95 | JS p95 (ms) | Kết luận (tín hiệu sớm) | Dòng LỆCH ngân sách mục 7 |",
-    "|---|---|---|---|---|---|---|---|---:|---|---:|---|---|",
+    `| Kịch bản | Bậc | CPU | Bộ dựng hình | Hàng sẵn (giữ cũ, quá hạn, ngồi / chỗ, đổi chỗ) | Trang / trần (bộ nhớ) |${withStore ? " RAM kho lớp |" : ""} Tải trang (tổng) | Ghép (tổng) | Hàng bị gỡ | Draw call p95 | JS p95 (ms) | Kết luận (tín hiệu sớm) | Dòng LỆCH ngân sách mục 7 |`,
+    `|---|---|---|---|---|---|${withStore ? "---|" : ""}---|---|---:|---|---:|---|---|`,
     ...rows,
   ].join("\n");
 }

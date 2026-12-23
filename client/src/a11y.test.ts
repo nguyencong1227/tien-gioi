@@ -720,6 +720,58 @@ describe("a11y: canvas game nhận focus bằng mã, trả focus sau khi đóng 
     expect(c2.focus).toHaveBeenCalledTimes(1);
   });
 
+  it("returnFocus (fallback canvas) KHÔNG giật focus khỏi phần tử nhìn thấy đang giữ nó; chỉ lấy lại khi focus lạc (BODY, trong hộp `hidden`, không còn được vẽ) (#2483 hồi quy social-shell)", () => {
+    const body = {} as Element;
+    const stubWithActive = (canvas: ReturnType<typeof fakeCanvas>, active: unknown) => {
+      vi.stubGlobal("document", {
+        querySelector: vi.fn((sel: string) => (sel === "#game canvas" ? canvas : null)),
+        body,
+        documentElement: {},
+        activeElement: active,
+      });
+    };
+    const el = (over: Record<string, unknown> = {}) => ({
+      closest: () => null,
+      getClientRects: () => [{}],
+      ...over,
+    });
+    // nút HUD nhìn thấy đang giữ focus: KHÔNG đụng
+    const c1 = fakeCanvas();
+    stubWithActive(c1, el());
+    returnFocus(null);
+    expect(c1.focus).not.toHaveBeenCalled();
+    // ô nhập (chat) nhìn thấy: cũng không đụng
+    const c1b = fakeCanvas();
+    stubWithActive(c1b, el({ tagName: "INPUT" }));
+    returnFocus();
+    expect(c1b.focus).not.toHaveBeenCalled();
+    // BODY / null: lấy lại
+    for (const lost of [body, null, undefined]) {
+      const c = fakeCanvas();
+      stubWithActive(c, lost);
+      returnFocus();
+      expect(c.focus, String(lost)).toHaveBeenCalledWith({ preventScroll: true });
+    }
+    // phần tử giữ focus nằm trong hộp đã `hidden`
+    const c2 = fakeCanvas();
+    stubWithActive(c2, el({ closest: (sel: string) => (sel === "[hidden]" ? {} : null) }));
+    returnFocus();
+    expect(c2.focus).toHaveBeenCalledTimes(1);
+    // phần tử giữ focus không còn được vẽ (không có hộp)
+    const c3 = fakeCanvas();
+    stubWithActive(c3, el({ getClientRects: () => [] }));
+    returnFocus();
+    expect(c3.focus).toHaveBeenCalledTimes(1);
+    // trigger đánh dấu vẫn thắng mọi thứ (không đổi)
+    const c4 = fakeCanvas();
+    stubWithActive(c4, el());
+    const trigger = { dataset: { a11yRestore: "1" }, focus: vi.fn() } as unknown as HTMLElement;
+    (document.body as unknown as { contains: (e: unknown) => boolean }).contains = () => true;
+    returnFocus(trigger);
+    expect(trigger.focus).toHaveBeenCalledTimes(1);
+    expect(c4.focus).not.toHaveBeenCalled();
+  });
+
   it("returnFocus khi chưa có canvas: không ném lỗi, không làm gì", () => {
     stubDoc(null);
     expect(() => returnFocus()).not.toThrow();

@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { MA_CHOANG } from "./ao-choang.mjs";
 import { MA_HAI } from "./hai.mjs";
 import { fileURLToPath, URL } from "node:url";
 import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC, OUTFITS_NT } from "./compose.mjs";
@@ -131,16 +132,16 @@ export function writeYPhuc(dir) {
         );
 }
 
-/** Y phục ngoại trang (khoá = mã ô `outfit`): thư mục RIÊNG `ngoai-trang/<cỡ>/`, CHƯA vào gói game (6 tờ = 7,4 MB RAM, sát trần 32 MB). */
+/** Y phục ngoại trang (khoá = mã ô `outfit`) + áo choàng: thư mục RIÊNG `ngoai-trang/<cỡ>/`, đã chép vào gói game (mỗi tờ 1,24 MB RAM; kho lớp giữ tối đa 24 MiB, #2542). */
 export const Y_PHUC_NT = Object.keys(OUTFITS_NT);
 export function writeNgoaiTrang(dir) {
   for (const S of Object.values(SIZES))
-    for (const g of GENDERS)
-      for (const id of Y_PHUC_NT)
-        write(
-          path.join(dir, S.id, `outfit-${id}-${g}.png`),
-          bodySheet(S, g, "outfit", { ...LOOKS[g], outfit: id }).toPNG(),
-        );
+    for (const g of GENDERS) {
+      const ghi = (ten, lop, look) =>
+        write(path.join(dir, S.id, `${ten}-${g}.png`), bodySheet(S, g, lop, look).toPNG());
+      for (const id of Y_PHUC_NT) ghi(`outfit-${id}`, "outfit", { ...LOOKS[g], outfit: id });
+      for (const m of MA_CHOANG) ghi(`cloak-${m}`, "cloak", { ...LOOKS[g], choang: m });
+    }
 }
 
 /** Hài ngoại trang (mã 1 ở `l0/`): thư mục RIÊNG `hai/<cỡ>/`, chép vào gói game cùng `l0/`. */

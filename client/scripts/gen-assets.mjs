@@ -9,7 +9,10 @@ import zlib from "node:zlib";
 import { sigilRows } from "./book-marks.mjs";
 import { GIAO_NGAY, GIAO_TU_LAM, veGiao } from "./quai-tu-lam/giao.mjs";
 import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
+import { HO_NGAY, HO_TU_LAM, veHo } from "./quai-tu-lam/ho.mjs";
+import { HUNG_NGAY, HUNG_TU_LAM, veHung } from "./quai-tu-lam/hung.mjs";
 import { TRUM_NGAY, TRUM_TU_LAM, veTrum } from "./quai-tu-lam/trum.mjs";
+import { VIEN_NGAY, VIEN_TU_LAM, veVien } from "./quai-tu-lam/vien.mjs";
 import { syncAssetDocs } from "./sync-asset-docs.mjs";
 
 const OUT_DIR = fileURLToPath(new URL("../public/assets", import.meta.url));
@@ -3526,13 +3529,38 @@ function drawGiaoTuLam(id, step) {
 }
 
 /**
- * Trùm TỰ LÀM CHỜ DUYỆT (thân trên bản đồ, T-17..25, #2378; vẽ ở `quai-tu-lam/trum.mjs`): CHỈ ra trang duyệt (`--tu-lam`, `--xem-thu-tu-lam`),
+ * Trùm TỰ LÀM CHỜ DUYỆT (thân trên bản đồ, T-17..29, #2378; vẽ ở `quai-tu-lam/trum.mjs`): CHỈ ra trang duyệt (`--tu-lam`, `--xem-thu-tu-lam`),
  * KHÔNG vào gói trùm (`atlas:dai_thua`, `atlas:do_kiep`...) cho tới khi người dùng tick T.
  */
 function drawTrumTuLam(id, step) {
   const r = veTrum(id, step);
   const s = new Surface(r.w, r.h);
   s.data.set(r.data);
+  return s;
+}
+
+/**
+ * Quái yêu tộc TỰ LÀM CHỜ DUYỆT (#2556): Viên tộc Q-75..81 (`quai-tu-lam/vien.mjs`), Hổ tộc Q-68..74 (`ho.mjs`), Hùng tộc Q-61..67 (`hung.mjs`). CHỈ ra trang duyệt (`--tu-lam`,
+ * `--xem-thu-tu-lam`); game vẫn mượn khung khác qua `art` cho tới khi người dùng tick T.
+ */
+const YEU_TOC_TU_LAM = [
+  { ten: "vien", bang: VIEN_TU_LAM, ve: veVien, ngay: VIEN_NGAY },
+  { ten: "ho", bang: HO_TU_LAM, ve: veHo, ngay: HO_NGAY },
+  { ten: "hung", bang: HUNG_TU_LAM, ve: veHung, ngay: HUNG_NGAY },
+];
+function drawYeuTocTuLam(ve, id, step) {
+  const r = ve(id, step);
+  const s = new Surface(r.w, r.h);
+  s.data.set(r.data);
+  return s;
+}
+
+/** Hình ĐANG hiện trong game của quái mượn hình (`art: { like, tint }`): khung của `like` nhân màu `tint` (như `Sprite.setTint`). */
+function drawMuonHinh(like, tint, step) {
+  const s = drawMonsterFrameGame(like, step);
+  const t = [(tint >> 16) & 255, (tint >> 8) & 255, tint & 255];
+  for (let i = 0; i < s.data.length; i += 4)
+    for (let c = 0; c < 3; c++) s.data[i + c] = Math.round((s.data[i + c] * t[c]) / 255);
   return s;
 }
 
@@ -14230,6 +14258,47 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // Quái yêu tộc tự làm CHỜ DUYỆT (`YEU_TOC_TU_LAM`): mã MỚI chưa có ở `duyet.json` nên khai `doi_tuong` / `nhom` + ô hiện tại (hình đang mượn, đã nhuộm)
+  for (const { bang, ve, ngay } of YEU_TOC_TU_LAM)
+    for (const id of Object.keys(bang)) {
+      const v = bang[id];
+      const strip = new Surface(v.w * 2, v.h);
+      // chép THẲNG từng hàng (không `blit`: quầng sáng bán trong suốt sẽ bị trộn với nền trống)
+      for (const step of [0, 1]) {
+        const f = drawYeuTocTuLam(ve, id, step);
+        for (let y = 0; y < v.h; y++)
+          strip.data.set(
+            f.data.subarray(y * v.w * 4, (y + 1) * v.w * 4),
+            (y * strip.w + step * v.w) * 4,
+          );
+      }
+      fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+      fs.writeFileSync(path.join(dir, v.ma, "T.png"), strip.toPNG());
+      fs.writeFileSync(
+        path.join(dir, v.ma, "hien-tai.png"),
+        drawMuonHinh(v.muon, v.nhuom, 0).toPNG(),
+      );
+      manifest.ma[v.ma] = {
+        doi_tuong: v.ten,
+        nhom: "Q",
+        hien_tai: {
+          anh: `${v.ma}/hien-tai.png`,
+          chu_thich: `đang mượn hình ${v.muon === "lang" ? "Hôi Lang" : "Hắc Hổ"} đổi màu`,
+          co_goc: [v.w, v.h],
+        },
+        phuong_an: [
+          {
+            chu: "T",
+            ten: "tự làm v1",
+            anh: `${v.ma}/T.png`,
+            chu_thich: v.chu_thich,
+            co_goc: [v.w, v.h],
+            so_khung: 2,
+            ngay,
+          },
+        ],
+      };
+    }
   // Giao tộc tự làm CHỜ DUYỆT (Q-29 / Q-30): dải hai nhịp đi, mỗi khung đúng cỡ khung trong gói `atlas:luyen_hu`
   for (const id of Object.keys(GIAO_TU_LAM)) {
     const v = GIAO_TU_LAM[id];
@@ -14275,7 +14344,7 @@ if (tuLam >= 0) {
           chu_thich: v.chu_thich,
           co_goc: [w, h],
           so_khung: frames.length,
-          ngay: TRUM_NGAY,
+          ngay: v.ngay ?? TRUM_NGAY,
         },
       ],
     };
@@ -14614,6 +14683,14 @@ if (xemThu >= 0) {
         drawGiaoTuLam(id, step).toPNG(),
       );
     }
+  // Quái yêu tộc tự làm chờ duyệt: khung thô 1x, hai nhịp: `client/src/{vien,ho,hung}-toc-tu-lam.test.ts` giải mã
+  for (const { ten, bang, ve } of YEU_TOC_TU_LAM)
+    for (const id of Object.keys(bang))
+      for (const step of [0, 1])
+        fs.writeFileSync(
+          path.join(dir, `${ten}-moi-${id}-${step}.png`),
+          drawYeuTocTuLam(ve, id, step).toPNG(),
+        );
   // Trùm tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói trùm, `moi` = tự làm), hai nhịp: `client/src/trum-tu-lam.test.ts` giải mã.
   // Trùm khung MỚI (`goi: "moi"`, T-22..: game mới mượn hình quái khác qua `art`) chưa có hình thân riêng nên không có `cu`.
   for (const id of Object.keys(TRUM_TU_LAM))
