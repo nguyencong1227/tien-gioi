@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.0
 
 ### Máy chủ
+- **Hai trùm Viên tộc đã xuất hiện ở Linh Viên Sơn (#2486):** Đại Thánh Viên (trùm nhỏ) và Thính Pháp Viên Vương (trùm chương) mỗi loài một con ở vùng sâu. Chưa có nguyên liệu riêng và nhiệm vụ của hai trùm này.
 - **Ba nguyên liệu riêng của Viên tộc (Viên Mao, Viên Tâm Huyết, Xuyên Bích Giác) rơi ở Linh Viên Sơn, và ba cách rèn thay thế nữa cho kiếm / bào / phù Hóa Thần ở thợ rèn Tuyết Đao Quan (#2472):** đổi một phần nguyên liệu sói sang nguyên liệu vượn cùng giá; vẫn cần nguyên liệu Lang Hoang, công thức cũ giữ nguyên. Icon tạm.
 - **Ba nguyên liệu riêng của Hổ tộc (Hổ Bì, Hổ Nha, Hổ Cốt) rơi ở Liệt Hổ Hoang, và ba cách rèn thay thế cho kiếm / bào / phù Hóa Thần ở thợ rèn Tuyết Đao Quan (#2439):** đổi một phần nguyên liệu sói sang nguyên liệu hổ cùng giá; vẫn cần nguyên liệu Lang Hoang, công thức cũ giữ nguyên. Icon tạm.
 - **Mị Ảnh Trạm (Hồ Lâm Hải) có hai NPC và ba việc phụ (A làm thay E, #2106 lát 1; `Refs`, không đóng issue):** trạm trưởng Cung Vọng Nguyệt (giao "Tiếng cười dưới trăng" Trúc Cơ, "Mật Hồ khử mị khí" Kim Đan sơ kỳ) và chủ quán trà Bà Diệp (giao "Lời của người đeo mặt" Kim Đan trung kỳ): săn Ngân Hồ / Hồng Diệp Hồ / Ngũ Vĩ Yêu Hồ lấy Da Hồ Lâm Hải / Mật Hồ / Châu Mị Hồ. Ba việc phụ độc lập (không `next`), thưởng theo sàn 2 % và trần 5 % thanh bậc nhận. Sprite NPC tạm bằng mã. Kỳ ngộ Hồ Lâm Hải để lát sau (không còn chỗ trong trần việc phụ Trúc Cơ / Kim Đan).

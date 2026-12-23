@@ -3016,9 +3016,9 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
       (await waitFor(() => b.invs[0])).slots.find((s) => s?.itemId === "han_lang_mao")?.qty,
     ).toBe(3);
     expect(fileOf(name).mapId).toBe(LINH_VIEN_SON_ID);
-    // Viên tộc (#2465 lát Viên-B): sinh đúng tổng `monsterCap` (64), KHÔNG rơi về quái mặc định của Lạc Hà
+    // Viên tộc (#2465 lát Viên-B, hai trùm #2486): sinh đúng tổng `monsterCap` (66), KHÔNG rơi về quái mặc định của Lạc Hà
     const capSum = Object.values(linhVien.def.monsterCap ?? {}).reduce((x, n) => x + n, 0);
-    expect(capSum).toBe(64);
+    expect(capSum).toBe(66);
     expect(serverState(b.room).monsters.size).toBe(capSum);
     const loai = new Set<string>();
     serverState(b.room).monsters.forEach((m) => loai.add(m.kind));
