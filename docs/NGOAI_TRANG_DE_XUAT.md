@@ -84,6 +84,8 @@
 
 > Chờ hình lớp của các mục shop + sprite NPC (mục 82). Khi đưa vào: thêm vào `shared/src/npcs.ts` (`NPCS`), khai vai trong `COSMETIC_NPCS`, vẽ sprite ở `client/scripts/gen-assets.mjs` (`drawNpcSprite` cfg + danh sách atlas), giữ dòng giới thiệu đầu trong `shared/src/npc-dialogue.test.ts` (`ORIG_INTROS`), kiểm độ dài / không chữ Hán / không xưng "bạn" như các NPC khác. Vị trí `x/y` tương đối theo `TOWN_PX` (điều chỉnh khi dựng sprite).
 
+> Hình đã vẽ xong, chờ người dùng tick ở trang duyệt: thẻ `NT-01` (Tống Cẩm Nhi) và `NT-02` (Cầm Tú), sinh bằng `drawNpcSpriteTuLam` (`NPC_NGOAI_TRANG_CHO` ở `client/scripts/gen-assets.mjs`). Khi đưa NPC vào `shared/`: chuyển cấu hình sang `NPC_TU_LAM` và thêm vào danh sách atlas.
+
 ### Tống Cẩm Nhi — Người bán phục sức (`shop`)
 
 - **id:** `tong_cam_nhi`
