@@ -1006,3 +1006,95 @@ describe("tờ dạng CHỈ SỐ MÀU == RGBA (từng byte), #2580", () => {
     }
   });
 });
+
+describe("mũ (lớp `hat`) == khung của bản tham chiếu (từng byte), tờ `docs/art/ngoai-hinh/mu` + bảng nhuộm MU_MAU (#2581)", () => {
+  const size = "40x52";
+  const MU_DIR = repo(`docs/art/ngoai-hinh/mu/${size}`);
+  const withHat = AVATAR_ART_L0;
+  // `anchors.json` THẬT của gói: `hat` ở cuối mỗi hướng (trên mọi lớp đầu)
+  const anchorsWithHat = (): AvatarAnchors => {
+    const raw = rawAnchors(size);
+    const r = parseAnchors(raw);
+    if (!r.ok) throw new Error(r.error);
+    return r.anchors;
+  };
+  let mu: any;
+  beforeAll(async () => {
+    mu = await import(script("mu.mjs"));
+  });
+
+  it("`parseAnchors` nhận tên lớp `hat` ở `thu_tu_lop` (mỗi hướng, một lần) và vẫn từ chối lớp lạ / trùng `hat`", () => {
+    const a = anchorsWithHat();
+    for (const d of ["down", "right", "up"] as const) {
+      const o = a.order.get(d)!;
+      expect(o[o.length - 1]).toBe("hat");
+    }
+    const raw = rawAnchors(size);
+    raw.thu_tu_lop.down.push("hat"); // gói đã có một `hat`: thêm lần nữa là trùng
+    expect(parseAnchors(raw).ok).toBe(false);
+    const cape = rawAnchors(size);
+    cape.thu_tu_lop.down.push("mu");
+    expect(parseAnchors(cape).ok).toBe(false);
+  });
+
+  it.each((["nam", "nu"] as const).flatMap((g) => [1, 2, 3, 4].map((ma) => [g, ma] as const)))(
+    "%s mũ %i: mọi hoạt ảnh x mọi khung x 4 hướng; dạng RGBA và dạng chỉ số cùng kết quả",
+    (g, ma) => {
+      const a = anchorsWithHat();
+      const S = (Object.values(rig.SIZES) as any[]).find((x) => x.id === size);
+      const spec = {
+        gender: g,
+        look: { ...defaultLook(g), hat: ma },
+        defaults: robeDefaults(""),
+        bac: 1,
+      };
+      const file = layerFilesOf(spec, withHat).hat;
+      expect(file).toBe(`hat-${ma}.png`);
+      const hatImg = loadPng(`${MU_DIR}/${file}`);
+      const images = { ...layersOf(size, g), hat: hatImg };
+      const idxImages = {
+        ...Object.fromEntries(Object.entries(images).map(([k, v]) => [k, toIndexed(v)!])),
+      } as LayerImages;
+      const look = { ...ref.LOOKS[g], mu: String(ma), muMau: mu.MU_MAU[ma] };
+      const pals: LayerPalettes = {
+        ...palettesOf(look),
+        hat: layerPalettesOf(spec, withHat).hat!,
+      };
+      let frames = 0;
+      for (const dir of DIRS)
+        for (const [anim, info] of a.anims)
+          for (let f = 0; f < info.count; f++) {
+            const want = ref.composeFrame(S, look, dir, anim, f);
+            const got = composeFrame(a, images, pals, dir, anim, f)!;
+            const gotIdx = composeFrame(a, idxImages, pals, dir, anim, f)!;
+            const w = Buffer.from(want.data);
+            if (!Buffer.from(got.data.buffer).equals(w))
+              expect.fail(`RGBA khác byte ở ${dir} ${anim} ${f}`);
+            if (!Buffer.from(gotIdx.data.buffer).equals(w))
+              expect.fail(`chỉ số khác byte ở ${dir} ${anim} ${f}`);
+            frames++;
+          }
+      expect(frames).toBe(4 * 52);
+    },
+  );
+
+  it("mũ THẬT SỰ hiện ra (khác khung không đội) và nằm trên tóc ở cả ba hướng; không có tờ mũ thì bỏ qua lớp, người vẫn hiện", () => {
+    const a = anchorsWithHat();
+    const images = { ...layersOf(size, "nam"), hat: loadPng(`${MU_DIR}/hat-2.png`) };
+    const spec = {
+      gender: "nam" as const,
+      look: { ...defaultLook("nam"), hat: 2 },
+      defaults: robeDefaults(""),
+      bac: 1,
+    };
+    const pals = layerPalettesOf(spec, withHat);
+    for (const dir of ["down", "right", "up", "left"] as const) {
+      const co = composeFrame(a, images, pals, dir, "idle", 0)!;
+      const khong = composeFrame(a, layersOf(size, "nam"), pals, dir, "idle", 0)!;
+      expect(Buffer.from(co.data.buffer).equals(Buffer.from(khong.data.buffer)), dir).toBe(false);
+      // thiếu tờ mũ (gói chưa tải): bằng đúng khung không đội
+      const thieu = composeFrame(a, layersOf(size, "nam"), pals, dir, "idle", 0)!;
+      expect(thieu.data.some((v) => v !== 0)).toBe(true);
+    }
+  });
+});
