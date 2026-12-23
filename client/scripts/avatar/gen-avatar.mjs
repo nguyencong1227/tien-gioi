@@ -119,7 +119,7 @@ function tileSheet(S, cols, tile) {
   return sheet;
 }
 
-/** Y phục của các bậc áo bào khác đạo bào: thư mục RIÊNG `y-phuc/<cỡ>/`, CHƯA vào gói game (mỗi tờ 2080x156; cách tính ngân sách bộ nhớ chờ A chốt). */
+/** Y phục của các bậc áo bào khác đạo bào: thư mục RIÊNG `y-phuc/<cỡ>/`, chép vào gói game cùng `l0/` (mỗi tờ 2080x156, trần RAM 32 MB cả gói ở `perf-budget.json`). */
 export const Y_PHUC_MOI = OUTFIT_BAC.filter((id) => id !== "dao_bao");
 export function writeYPhuc(dir) {
   for (const S of Object.values(SIZES))
@@ -131,7 +131,7 @@ export function writeYPhuc(dir) {
         );
 }
 
-/** Hài ngoại trang (mã 1 ở `l0/`): thư mục RIÊNG `hai/<cỡ>/`, CHƯA vào gói game vì cùng cỡ tờ với y phục. */
+/** Hài ngoại trang (mã 1 ở `l0/`): thư mục RIÊNG `hai/<cỡ>/`, chép vào gói game cùng `l0/`. */
 export const HAI_MOI = MA_HAI.filter((m) => m !== "1");
 export function writeHai(dir) {
   for (const S of Object.values(SIZES))
