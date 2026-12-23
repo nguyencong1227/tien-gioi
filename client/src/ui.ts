@@ -2819,6 +2819,21 @@ export const ui = {
 
     // Nút bindTap tự ẩn hộp của nó ở `pointerdown` (Nhận / Từ chối lời mời, Đi / Huỷ qua cổng...): `click` của chính cú chạm không được rơi xuống nút HUD dưới hộp (hide-ghost-click.ts)
     const hideGhost = installHideGhostClick(window);
+    /** Kích hoạt bằng Enter / Space cho nút dùng chung `bindTap` / `bindClick`. */
+    const bindKeyPress = (el: HTMLElement, fn: () => void) => {
+      el.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        // PHẢI luôn preventDefault (kể cả <button> / <a> và phím lặp): Phaser bỏ qua phím đã bị chặn nên Enter không kéo focus về ô chat
+        // sau khi bảng vừa mở (focusModal); đồng thời chặn click mặc định của Enter để không gọi `fn` hai lần.
+        e.preventDefault();
+        if (e.repeat) return; // giữ phím không kích hoạt liên tục
+        fn();
+      });
+      // Firefox vẫn bắn click khi nhả Space dù keydown đã bị chặn: chặn ở keyup để không gọi `fn` lần hai
+      el.addEventListener("keyup", (e) => {
+        if (e.key === " ") e.preventDefault();
+      });
+    };
     const bindTap = (id: string, fn: () => void) => {
       const el = $(id);
       if (!el) return;
@@ -2837,25 +2852,29 @@ export const ui = {
         e.preventDefault();
         fn();
       });
-      el.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter" && e.key !== " ") return;
-        // PHẢI luôn preventDefault (kể cả <button> / <a> và phím lặp): Phaser bỏ qua phím đã bị chặn nên Enter không kéo focus về ô chat
-        // sau khi bảng vừa mở (focusModal); đồng thời chặn click mặc định của Enter để không gọi `fn` hai lần.
+      bindKeyPress(el, fn);
+    };
+
+    /**
+     * Nút MỞ BẢNG không cần phản hồi ở `pointerdown` như nút Nhận / Từ chối: kích hoạt ở `click`. Trình duyệt KHÔNG bắn `click` khi cú chạm trở thành cuộc VUỐT / cuộn,
+     * còn `bindTap` chạy `fn` ngay ở `pointerdown` nên một cú vuốt bắt đầu trên (hoặc sát) nút đã mở bảng (đo bằng `check-sheet-swipe` với `?avatar=lop`: vuốt ở thân bảng
+     * nhân vật mở bảng Ngoại trang, #2604). Bàn phím giữ như `bindTap` (`bindKeyPress`).
+     */
+    const bindClick = (id: string, fn: () => void) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener("click", (e) => {
         e.preventDefault();
-        if (e.repeat) return; // giữ phím không kích hoạt liên tục
         fn();
       });
-      // Firefox vẫn bắn click khi nhả Space dù keydown đã bị chặn: chặn ở keyup để không gọi `fn` lần hai
-      el.addEventListener("keyup", (e) => {
-        if (e.key === " ") e.preventDefault();
-      });
+      bindKeyPress(el, fn);
     };
 
     panelBindTap = bindTap;
 
     // Nút Ngoại trang ở bảng nhân vật: chỉ hiện khi bật ngoại hình theo lớp (`?avatar=lop`); cờ tắt thì bảng nhân vật giữ đúng như hôm nay
     $("btn-wardrobe").hidden = !avatarLayersOn();
-    bindTap("btn-wardrobe", () => this.toggleWardrobe(true));
+    bindClick("btn-wardrobe", () => this.toggleWardrobe(true)); // `click`, không `pointerdown`: cú vuốt bắt đầu trên nút không được mở bảng (xem `bindClick`)
 
     // Túi đồ
     bindTap("btn-bag", () => this.toggleInventory());
