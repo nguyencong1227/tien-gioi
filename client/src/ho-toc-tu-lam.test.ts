@@ -86,6 +86,7 @@ afterAll(() => fs.rmSync(out, { recursive: true, force: true }));
 const moi = (id: string, b = 0) => img[`${id}-${b}`]!;
 const solid = (p: Img, x: number, y: number) => p.data[(y * p.w + x) * 4 + 3] === 255;
 type Mau = (r: number, g: number, b: number) => boolean;
+type O = [number, number, number, number];
 function dem(p: Img, f: Mau, [x0, x1, y0, y1] = [0, p.w, 0, p.h]): number {
   let n = 0;
   for (let y = y0; y < y1; y++)
@@ -243,7 +244,7 @@ describe("Hổ tộc tự làm: nét riêng từng loài", () => {
       [2, 14, 5, 30],
       [14, 26, 3, 14],
       [38, 47, 10, 40],
-    ])
+    ] as O[])
       expect(dem(p, lau, o)).toBeGreaterThanOrEqual(8);
   });
   it("Kim Trảo Hổ: vuốt vàng giơ cao rồi bổ xuống, miệng gầm, lá bay NGƯỢC lên", () => {
@@ -288,7 +289,7 @@ describe("Hổ tộc tự làm: nét riêng từng loài", () => {
     expect(dem(moi("bach_ngach_ho", 1), dom)).toBe(0);
     for (const b of [0, 1]) {
       const p = moi("bach_ngach_ho", b);
-      const o = [33, 44, 12 + b, 21 + b];
+      const o: O = [33, 44, 12 + b, 21 + b];
       expect(dem(p, (r, g, bb) => r > 235 && g > 235 && bb > 225, o)).toBeGreaterThanOrEqual(10);
       // hai mũi V cách nhau ba hàng, cùng cột giữa trán
       for (const y of [16, 19]) expect(dem(p, dung(0x201c20), [38, 39, y + b, y + b + 1])).toBe(1);
