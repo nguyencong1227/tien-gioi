@@ -279,6 +279,7 @@ async function main() {
           2500,
         );
         slashed = true;
+        await screenshot("A-chem"); // phím J còn giữ: cung chém cũ (`fxSlash`) + vệt bám neo cùng hiện (chỉ khi đặt `E2E_SHOTS`; quyết định "vẽ hai lần" của #2365)
       } catch {
         /* chưa thấy đòn: thả phím rồi bấm lại */
       } finally {
@@ -417,6 +418,7 @@ async function main() {
           `thân phát ${state} và vệt hiện trong tư thế đó`,
           30000,
         );
+        await screenshot(`A-niem-${pose}`); // ảnh SAU (cờ bật): thân `cast_*` + vệt nhuộm theo hệ (chỉ khi đặt `E2E_SHOTS`)
       } finally {
         await ev(`(() => { clearInterval(window.__holdCast); return 1; })()`);
       }
@@ -561,6 +563,12 @@ async function main() {
     await login(NAME_B, "");
     // Cửa sổ "không có gì xảy ra" đo theo KHUNG (90 khung, ~1,5 s ở 60 fps; khung chậm thì dài ra): hệ ngoại hình mà dựng muộn / tải muộn vẫn bị bắt trước khi khẳng định
     await frames(90);
+    // ảnh TRƯỚC (cờ tắt): cùng chiêu `hoa_van_kiem` (thrust / hoa) niệm bằng đường cũ, để so với `A-niem-thrust` (chỉ khi đặt `E2E_SHOTS`)
+    await ev(
+      `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); sc.onFx({ kind: "cast", by: sc.room.sessionId, skill: "hoa_van_kiem", x: e.root.x, y: e.root.y, angle: 0, range: 160 }); return 1; })()`,
+    );
+    await frames(4);
+    await screenshot("B-niem-thrust");
     s = (await ev(ent())) as typeof s;
     must(
       (await ev(`window.__scene.avatar === undefined`)) === true,
