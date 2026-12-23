@@ -5,6 +5,7 @@ import {
   HAC_PHONG_ID,
   HAN_VAN_ID,
   HO_LAM_HAI_ID,
+  LIET_HO_HOANG_ID,
   LANG_HOANG_ID,
   LINH_VIEN_SON_ID,
   TOWN_PX,
@@ -918,6 +919,38 @@ export const NPCS: NpcDef[] = [
       "Người ta truyền rằng chữ nào Đại Thánh Viên nghe được, chữ ấy thành đạo. Ta chép kinh cả đời, chưa dám mong được như vậy.",
     ],
     color: 0x7a6a4a,
+  },
+  // Tranh Cường Trạm (Liệt Hổ Hoang, #2496): hai NPC trạm ở đất Hổ tộc. Tên người GỐC Tiên Giới; lời thoại viết lại từ sổ lore `docs/SO_LORE_YEU_TOC.md` mục 4 (NGUON_NOI_DUNG mục 3).
+  // Tâm trấn (2048, 3136) là điểm HỒI SINH: đứng ở ô đi được trong trấn, cách tâm > 48 px và cách nhau > 64 px.
+  {
+    id: "tram_truong_tranh_cuong",
+    mapId: LIET_HO_HOANG_ID,
+    name: "Hoắc Thiết Sơn",
+    title: "Trạm trưởng Tranh Cường",
+    x: 2048,
+    y: 3056,
+    dialog: [
+      "Tranh Cường Trạm không dựng tường cao. Ở đất của Hổ tộc, tường chỉ khiến chúng nghĩ bên trong có thứ đáng tranh.",
+      "Hổ tộc tôn kẻ mạnh. Ban Văn Hổ đánh ngươi là để thử xem ngươi có đáng sống không, thua thì đừng mong nó tha.",
+      "Liệt Hổ Tướng trên trán có một vết đao cũ. Nó không gầm, vì kẻ mạnh không cần gầm. Thấy rừng đột nhiên im thì nhìn quanh.",
+      "Giữa rừng cỏ mọc sắc như lưỡi dao là chỗ Bạch Sát Hổ Vương nằm. Đi một mình thì đừng tới, gọi đủ ba bốn người.",
+    ],
+    color: 0x7a3a2a,
+  },
+  {
+    id: "tho_san_tranh_cuong",
+    mapId: LIET_HO_HOANG_ID,
+    name: "Vệ Lão Què",
+    title: "Thợ săn già",
+    x: 1968,
+    y: 3088,
+    dialog: [
+      "Chân này là quà của một con Kim Trảo Hổ. Tiếng gầm của nó làm lá rụng ngược, ta mải nhìn lá, quên nhìn vuốt.",
+      "Hổ tộc tranh ngôi đầu yêu tộc với Tuyết Bằng, con nào cũng mang oán khí của kẻ chưa thắng. Chớ tưởng nó đói mới cắn.",
+      "Bạch Sát Hổ Vương lông trắng từ năm lên ba. Bầy hổ bảo trong máu nó có một giọt Bạch Hổ huyết.",
+      "Da, nanh, cốt hổ đều bán được. Lột cho khéo, rách một đường là thợ rèn ép giá.",
+    ],
+    color: 0x6a5a3a,
   },
   {
     // Cổng vào bí cảnh (docs/THIET_KE_BI_CANH.md): chỉ đội trưởng mở được, nút do server dựng theo điều kiện của đội

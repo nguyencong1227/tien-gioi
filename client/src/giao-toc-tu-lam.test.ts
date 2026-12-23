@@ -243,6 +243,33 @@ describe("Giao tộc tự làm: mỗi loài một nét nhận dạng", () => {
     }
     expect(khuc).toBeGreaterThanOrEqual(3);
   });
+  it("Hàn Giao Hộ Vệ (góp ý B #2490): nhịp quất đuôi, gai ngà LIỀN một mạch từ mũi xuống gốc rộng nằm trong khối đuôi; ngực không còn điểm tối lạc", () => {
+    const p = moi("han_giao_ho_ve", 1);
+    const nga = (x: number, y: number) => {
+      const [r, g, b] = rgb(p, x, y);
+      return solid(p, x, y) && r > 180 && g > 175 && r > b;
+    };
+    let truoc: number[] = [];
+    for (let y = 34; y <= 40; y++) {
+      const cot = [...Array(10).keys()].filter((x) => nga(x, y));
+      expect(cot.length, `hàng ${y}`).toBeGreaterThanOrEqual(1);
+      if (truoc.length > 0)
+        expect(
+          cot.some((x) => truoc.some((t) => Math.abs(t - x) <= 1)),
+          `hàng ${y}`,
+        ).toBe(true);
+      truoc = cot;
+    }
+    expect(truoc.length).toBeGreaterThanOrEqual(4);
+    for (const x of [truoc[0]! - 1, truoc.at(-1)! + 1]) expect(solid(p, x, 40)).toBe(true);
+    // ngực (vùng trơn dưới cổ): không điểm nào tối bằng màu viền chi
+    for (const b of [0, 1]) {
+      const q = moi("han_giao_ho_ve", b);
+      for (let y = 28; y < 36; y++)
+        for (let x = 44; x < 50; x++)
+          expect(rgb(q, x, y)[2], `${b}: ${x},${y}`).toBeGreaterThan(90);
+    }
+  });
   /** Cụm vuốt sáng ở 8 hàng cuối (từ cột 9: bỏ gai đuôi): [cột đầu, cột cuối, hàng thấp nhất], tách khi hở quá 3 cột. */
   const cumVuot = (p: Img, f: (r: number, g: number, b: number) => boolean) => {
     const cot = new Map<number, number>();
@@ -282,16 +309,16 @@ describe("Giao tộc tự làm: mỗi loài một nét nhận dạng", () => {
       }
       // chân gần-sau (cụm trái nhất) dời chỗ >= 5 px giữa hai nhịp
       expect(Math.abs(cum[0]![0]![0] - cum[1]![0]![0])).toBeGreaterThanOrEqual(5);
-      // viền chi: đúng màu viền trong vùng đùi / chân (có viền ~100 điểm, bỏ viền còn ~30-50)
+      // viền chi: đúng màu viền trong vùng hai chân gần (có viền 49-72 điểm, bỏ viền còn 2-15; không lấy ngực: mảng tối của thân trùng màu viền)
       for (const b of [0, 1]) {
         const p = moi(id, b);
         let n = 0;
         for (let y = 30; y < 46; y++)
-          for (let x = 8; x < 48; x++) {
+          for (let x = 8; x < 40; x++) {
             const [r, g, bb] = rgb(p, x, y);
             if (solid(p, x, y) && ((r << 16) | (g << 8) | bb) === vien) n++;
           }
-        expect(n).toBeGreaterThanOrEqual(80);
+        expect(n).toBeGreaterThanOrEqual(40);
       }
     },
   );

@@ -12705,6 +12705,24 @@ function drawNpcSprite(id) {
       prop: "board",
       head: "scholar",
     },
+    // Hai NPC Tranh Cường Trạm (Liệt Hổ Hoang, #2496): dáng cơ bản bằng mã (KHÔNG hình ngoài). Màu áo khớp `color` trong shared.
+    tram_truong_tranh_cuong: {
+      robe: 0x7a3a2a,
+      trim: 0xd9a066,
+      hair: 0x2b2623,
+      beard: true,
+      prop: "spear",
+      head: "band",
+      bandColor: 0xb0472e,
+    },
+    tho_san_tranh_cuong: {
+      robe: 0x6a5a3a,
+      trim: 0xc9b48a,
+      hair: 0xb8b2a8,
+      beard: true,
+      prop: "bow",
+      head: "furcap",
+    },
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú CHƯA có sprite: ràng buộc mục 82 — chưa thêm NPC vào main;
     // dữ liệu + lời thoại ở docs/NGOAI_TRANG_DE_XUAT.md, vẽ sprite khi đưa NPC vào NPCS.)
   }[id];
@@ -13508,6 +13526,9 @@ function buildAtlas() {
     // Hai NPC Thính Kinh Trạm (#2499)
     "thinh_kinh_tram_truong",
     "thinh_kinh_chep_kinh",
+    // Hai NPC Tranh Cường Trạm (#2496), Liệt Hổ Hoang
+    "tram_truong_tranh_cuong",
+    "tho_san_tranh_cuong",
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú KHÔNG vẽ sprite: ràng buộc mục 82 — chưa thêm NPC vào main)
   ]) {
     // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ
