@@ -131,6 +131,21 @@ export function outfitDefaultsOf(
   return c ? { main: c[0], sub: c[1] } : spec.defaults;
 }
 
+/** Mã áo choàng ngoại trang CÓ hình mà người này đang mặc (ô `cloak` của `look`, `AvatarArtManifest.cloak`); 0 = không mặc / mã chưa có hình. */
+export function cloakCodeOf(spec: AvatarLookSpec, m: AvatarArtManifest): number {
+  const c = spec.look.cloak;
+  return typeof c === "number" && c > 0 && (m.cloak ?? []).includes(c) ? c : 0;
+}
+
+/**
+ * Màu (chính, phụ) của áo choàng theo MÃ (`CHOANG_MAU` của I ở `client/scripts/avatar/ao-choang.mjs`, test canh): bảng nhuộm RIÊNG, không theo màu pháp bào và không theo
+ * hai ô nhuộm `dyeA` / `dyeB` (áo choàng là món ngoại trang có màu cố định, như hài). Mã thiếu trong bảng thì dùng chung bảng nhuộm của y phục.
+ */
+export const CLOAK_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
+  2: [0x2f3f70, 0xa9c4e6],
+  3: [0x33262f, 0xa81f30],
+};
+
 /** Màu hài (không có ô nhuộm riêng): sẫm trung tính + viền xám nhạt, như bản tham chiếu của I. */
 export const BOOTS_MAIN: Rgb = 0x3a3f52;
 export const BOOTS_SUB: Rgb = 0xd8dce6;
@@ -170,9 +185,7 @@ export function layerFilesOf(spec: AvatarLookSpec, m: AvatarArtManifest): LayerF
   const boots = artCode(spec.look.boots, m.boots); // ô `boots` của Look = ngoại trang hài; mã chưa có hình về mục đầu
   const weapon = artCode(0, m.weapon);
   const outfitCode = outfitCodeOf(spec, m);
-  const cloakCode = spec.look.cloak;
-  const cloak =
-    typeof cloakCode === "number" && (m.cloak ?? []).includes(cloakCode) ? cloakCode : 0;
+  const cloak = cloakCodeOf(spec, m);
   return {
     ...(cloak > 0 ? { cloak: `cloak-${cloak}-${g}.png` } : {}),
     body: `body-${g}.png`,
@@ -211,10 +224,12 @@ export function layerPalettesOf(
     BOOTS_SUB,
   ];
   const boots = { ...pal, main: rampOf(bootsMain), sub: rampOf(bootsSub) };
+  const cc = CLOAK_COLORS[cloakCodeOf(spec, m)]; // chỉ có khi mặc áo choàng CÓ hình: không mặc thì lớp này không vẽ, bảng nào cũng vô hại
+  const cloak = cc ? { ...pal, main: rampOf(cc[0]), sub: rampOf(cc[1]) } : pal;
   return {
     body: pal,
     outfit: pal,
-    cloak: pal,
+    cloak,
     hairBack: pal,
     hairFront: pal,
     face: pal,

@@ -16,6 +16,8 @@ import {
   DEFAULT_SUB,
   layerFilesOf,
   layerPalettesOf,
+  CLOAK_COLORS,
+  cloakCodeOf,
   OUTFIT_BAC,
   OUTFIT_COLORS,
   outfitByBac,
@@ -194,9 +196,37 @@ describe("áo choàng (lớp `cloak`, ô ngoại trang `cloak`; B, 23/12)", () =
     );
   });
 
-  it("áo choàng dùng CHUNG bảng nhuộm của y phục (cùng định danh với thân / áo)", () => {
+  it("không mặc áo choàng có hình (mẫu L0 không khai `cloak`, mã chưa có hình): lớp `cloak` dùng CHUNG bảng nhuộm của y phục (không vẽ nên vô hại)", () => {
     const p = layerPalettesOf(spec({ dyeA: 4, dyeB: 6, cloak: 2 }));
     expect(p.cloak).toBe(p.outfit);
+    const q = layerPalettesOf(spec({ cloak: 4 }), withCloak);
+    expect(q.cloak).toBe(q.outfit);
+  });
+
+  it("mặc áo choàng CÓ hình: bảng nhuộm RIÊNG theo mã (`CLOAK_COLORS`), KHÔNG theo màu pháp bào, KHÔNG theo `dyeA` / `dyeB`; các lớp khác giữ bảng chung", () => {
+    for (const code of [2, 3]) {
+      const dyed = { ...spec({ dyeA: 4, dyeB: 6, cloak: code }), defaults: { main: 1, sub: 2 } };
+      const plain = spec({ cloak: code });
+      const p = layerPalettesOf(dyed, withCloak);
+      const q = layerPalettesOf(plain, withCloak);
+      expect(p.cloak, String(code)).not.toBe(p.outfit);
+      expect(p.cloak!.main).toEqual(rampOf(CLOAK_COLORS[code]![0]));
+      expect(p.cloak!.sub).toEqual(rampOf(CLOAK_COLORS[code]![1]));
+      expect(q.cloak!.main).toEqual(p.cloak!.main);
+      expect(q.cloak!.sub).toEqual(p.cloak!.sub);
+      expect(p.body).toBe(p.outfit);
+      expect(p.outfit!.main).not.toEqual(p.cloak!.main);
+    }
+    expect(layerPalettesOf(spec({ cloak: 2 }), withCloak).cloak!.main).not.toEqual(
+      layerPalettesOf(spec({ cloak: 3 }), withCloak).cloak!.main,
+    );
+  });
+
+  it("`cloakCodeOf`: mã áo choàng CÓ hình đang mặc, 0 = không mặc", () => {
+    expect(cloakCodeOf(spec({ cloak: 3 }), withCloak)).toBe(3);
+    for (const v of [0, 1, 4, 99, -1, 2.5, NaN])
+      expect(cloakCodeOf(spec({ cloak: v }), withCloak), String(v)).toBe(0);
+    expect(cloakCodeOf(spec({ cloak: 2 }), AVATAR_ART_L0)).toBe(0);
   });
 });
 
@@ -249,10 +279,28 @@ const withBac = (bac: number | undefined, over: Partial<Look> = {}, g: "nam" | "
 
 describe("bảng y phục khớp công cụ sinh hình của I", () => {
   let compose: { OUTFIT_BAC: string[]; Y_PHUC_MAU: Record<number, number[]> };
+  let aoChoang: { CHOANG_MAU: Record<number, number[]> };
   beforeAll(async () => {
     compose = (await import(
       fileURLToPath(new URL("../../../scripts/avatar/compose.mjs", import.meta.url))
     )) as typeof compose;
+    aoChoang = (await import(
+      fileURLToPath(new URL("../../../scripts/avatar/ao-choang.mjs", import.meta.url))
+    )) as typeof aoChoang;
+  });
+
+  it("`CLOAK_COLORS` giống `CHOANG_MAU` của ao-choang.mjs (màu áo choàng ngoại trang)", () => {
+    expect(Object.keys(CLOAK_COLORS).sort()).toEqual(Object.keys(aoChoang.CHOANG_MAU).sort());
+    for (const [code, pair] of Object.entries(aoChoang.CHOANG_MAU))
+      expect([...CLOAK_COLORS[Number(code)]!], code).toEqual(pair);
+  });
+
+  it("MỌI mã trong `CLOAK_COLORS` là mã áo choàng thật của `COSMETICS` (ô cloak)", () => {
+    for (const code of Object.keys(CLOAK_COLORS))
+      expect(
+        COSMETICS.some((c) => c.slot === "cloak" && c.code === Number(code)),
+        code,
+      ).toBe(true);
   });
 
   it("`OUTFIT_BAC` giống `OUTFIT_BAC` của compose.mjs (cùng id, cùng thứ tự bậc)", () => {
