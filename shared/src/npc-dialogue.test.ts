@@ -149,6 +149,11 @@ const ORIG_INTROS: Record<string, string> = {
     "Thính Kinh Trạm là chỗ nghỉ cuối trước khi vào núi vượn. Đi theo đường đất; nghe tiếng ai tụng kinh trên cành thì đừng đứng lại mà đáp.",
   thinh_kinh_chep_kinh:
     "Ta lên đây chép kinh trên vách núi. Chép được nửa trang thì vượn đã thuộc cả trang, có khi còn nhắc chỗ ta viết sai.",
+  // Hai NPC Thệ Ấn Trạm (U Hùng Lĩnh, #2514)
+  the_an_tram_truong:
+    "Thệ Ấn Trạm lấy tên từ cái lệ cũ: ai qua đây vào núi gấu thì đứng lại nghĩ xem mình định hứa điều gì. Hùng tộc chậm chạp, nhưng lời đã nghe thì nhớ rất lâu.",
+  the_an_giu_so:
+    "Ta ghi lại những lời người ta thề với Hùng tộc. Trang nào giữ được thì ta để trống lề, trang nào thất hứa thì ta gạch một nét.",
   // Hai NPC Tranh Cường Trạm (#2496)
   tram_truong_tranh_cuong:
     "Tranh Cường Trạm không dựng tường cao. Ở đất của Hổ tộc, tường chỉ khiến chúng nghĩ bên trong có thứ đáng tranh.",

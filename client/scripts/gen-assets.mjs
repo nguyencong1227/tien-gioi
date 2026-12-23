@@ -12705,6 +12705,23 @@ function drawNpcSprite(id) {
       prop: "board",
       head: "scholar",
     },
+    // Hai NPC Thệ Ấn Trạm (U Hùng Lĩnh, #2514): dáng cơ bản bằng mã. Màu áo khớp `color` trong shared.
+    the_an_tram_truong: {
+      robe: 0x55606e,
+      trim: 0xe0e6ee,
+      hair: 0x3a3430,
+      beard: true,
+      prop: "staff",
+      head: "furcap",
+    },
+    the_an_giu_so: {
+      robe: 0x6a4a5a,
+      trim: 0xe6d2b0,
+      hair: 0xb8b2a8,
+      beard: false,
+      prop: "ledger",
+      head: "shawl",
+    },
     // Hai NPC Tranh Cường Trạm (Liệt Hổ Hoang, #2496): dáng cơ bản bằng mã (KHÔNG hình ngoài). Màu áo khớp `color` trong shared.
     tram_truong_tranh_cuong: {
       robe: 0x7a3a2a,
@@ -13526,6 +13543,9 @@ function buildAtlas() {
     // Hai NPC Thính Kinh Trạm (#2499)
     "thinh_kinh_tram_truong",
     "thinh_kinh_chep_kinh",
+    // Hai NPC Thệ Ấn Trạm (#2514)
+    "the_an_tram_truong",
+    "the_an_giu_so",
     // Hai NPC Tranh Cường Trạm (#2496), Liệt Hổ Hoang
     "tram_truong_tranh_cuong",
     "tho_san_tranh_cuong",

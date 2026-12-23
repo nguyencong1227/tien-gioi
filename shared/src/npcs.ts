@@ -8,6 +8,7 @@ import {
   LIET_HO_HOANG_ID,
   LANG_HOANG_ID,
   LINH_VIEN_SON_ID,
+  U_HUNG_LINH_ID,
   TOWN_PX,
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
@@ -919,6 +920,39 @@ export const NPCS: NpcDef[] = [
       "Người ta truyền rằng chữ nào Đại Thánh Viên nghe được, chữ ấy thành đạo. Ta chép kinh cả đời, chưa dám mong được như vậy.",
     ],
     color: 0x7a6a4a,
+  },
+  // Thệ Ấn Trạm (U Hùng Lĩnh, #2514): hai NPC trạm, CHỈ lời thoại + móc truyện, KHÔNG việc phụ / cửa hàng / rèn nên thoại không hứa thưởng hay dịch vụ.
+  // Tên tự đặt; lời thoại viết lại từ sổ lore Hùng tộc `docs/SO_LORE_YEU_TOC.md` mục 3, không khẳng định trùm đã xuất hiện. Đứng trong trấn, không đè điểm hồi sinh (kiểm ở `the-an-tram.test.ts`).
+  {
+    id: "the_an_tram_truong",
+    mapId: U_HUNG_LINH_ID,
+    name: "Phùng Trọng Thạch",
+    title: "Trạm trưởng Thệ Ấn",
+    x: 2080,
+    y: 3072,
+    dialog: [
+      "Thệ Ấn Trạm lấy tên từ cái lệ cũ: ai qua đây vào núi gấu thì đứng lại nghĩ xem mình định hứa điều gì. Hùng tộc chậm chạp, nhưng lời đã nghe thì nhớ rất lâu.",
+      "Gấu ở lĩnh này không đuổi theo dai, chúng giữ chỗ. Lối hẹp nào có con đứng chắn thì đi vòng, đừng cố chen.",
+      "Hùng tộc là chư hầu của Tuyết Bằng. Người già kể Hùng Vương mang vết thệ ấn của Bằng trên ngực, khắc từ đời ông nó. Ta chưa thấy tận mắt.",
+      "Thấy quả đồi tuyết nào phập phồng như đang thở, tùng mọc kín trên lưng, thì đừng cắm trại lên đó.",
+    ],
+    color: 0x55606e,
+  },
+  {
+    id: "the_an_giu_so",
+    mapId: U_HUNG_LINH_ID,
+    name: "Sầm Tam Cô",
+    title: "Người giữ sổ thề",
+    x: 1984,
+    y: 3088,
+    dialog: [
+      "Ta ghi lại những lời người ta thề với Hùng tộc. Trang nào giữ được thì ta để trống lề, trang nào thất hứa thì ta gạch một nét.",
+      "Chuyện kể có lão Hùng chắn lối, xin người thề không giết gấu trong lĩnh, vì còn ba đứa con ở hang sau núi. Người từ chối, lão cũng tránh đường.",
+      "Gấu con năm xưa lớn lên còn nhớ lời cha dặn: kẻ giữ lời thì cho mượn móng. Một đời người ngắn hơn trí nhớ của chúng.",
+      "Mùa đông đừng chui vào hang ấm tĩnh tọa. Nếu trong góc tối thoảng mùi mật ong thì lui ra, nhẹ chân.",
+      "Thề thì dễ. Đứng trên tuyết ba ngày ba đêm mà vẫn giữ lời, người làm được ta đếm chưa đầy một bàn tay.",
+    ],
+    color: 0x6a4a5a,
   },
   // Tranh Cường Trạm (Liệt Hổ Hoang, #2496): hai NPC trạm ở đất Hổ tộc. Tên người GỐC Tiên Giới; lời thoại viết lại từ sổ lore `docs/SO_LORE_YEU_TOC.md` mục 4 (NGUON_NOI_DUNG mục 3).
   // Tâm trấn (2048, 3136) là điểm HỒI SINH: đứng ở ô đi được trong trấn, cách tâm > 48 px và cách nhau > 64 px.
