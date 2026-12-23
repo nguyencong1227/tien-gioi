@@ -916,7 +916,7 @@ export const NPCS: NpcDef[] = [
     y: 3072,
     dialog: [
       "Miếu này dựng để nhớ các sư phụ Kim Cương Tự đã trừ tà ở bãi rắn. Khói hương ta thắp mỗi sáng, chẳng biết tổ sư có thấy không.",
-      "Sau miếu có bia tổ sư Thích Không Thiền Sư. Dòng cuối bia đã bị đục đi — người ta nói khắc lại hai lần. Ta chỉ quét bụi, không dám đọc.",
+      "Sau miếu có bia tổ sư. Dòng cuối bia đã bị đục đi — người ta nói khắc lại hai lần. Ta chỉ quét bụi, không dám đọc.",
       "Phật pháp không phải để nói, là để trừ. Các sư phụ ở đây ít nói, chỉ xách thiền trượng ra bãi rắn khi mùi hương hoá đen.",
       "Kẻ ăn hương hỏa là kẻ cướp. Thí chủ đến miếu vì Phật hay vì chùa, tự biết trong lòng; ta giữ bia, chẳng hỏi.",
       "Chờ sư phụ Kim Cương Tự nào đó tới thì miếu này mới đông. Có chuyện gì nặng, thí chủ tự liệu — ta một người giữ miếu, chỉ biết thắp hương.",

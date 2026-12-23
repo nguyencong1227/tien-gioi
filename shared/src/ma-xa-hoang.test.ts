@@ -143,8 +143,12 @@ describe("Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2; A chốt (b) Kim Cư�
     expect(Math.hypot(a.x - b.x, a.y - b.y), "hai NPC cách nhau").toBeGreaterThan(64);
   });
 
-  it("lời thoại KHÔNG xưng 'bạn' (kiểm CJK do npc-dialogue.test.ts giữ toàn cục)", () => {
+  it("lời thoại KHÔNG xưng 'bạn', KHÔNG lộ tên thật Thích Không (chân tướng để dành chương 10; A review #2462)", () => {
+    // Đột biến ĐỎ: thêm "Thích Không" vào dialog[1] của Chu Bảo -> ĐỎ (lộ chân tướng sớm ở Ma Xà Hoang, chương 6-7).
     for (const n of npcs())
-      for (const line of n.dialog) expect(line.includes("bạn"), `${n.id}: xưng bạn`).toBe(false);
+      for (const line of n.dialog) {
+        expect(line.includes("bạn"), `${n.id}: xưng bạn`).toBe(false);
+        expect(line.includes("Thích Không"), `${n.id}: lộ tên thật sớm`).toBe(false);
+      }
   });
 });
