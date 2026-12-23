@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { AVATAR_ANIMS, COSMETICS } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
-import { composeFrame, frameLayers, LOOKS, OUTFITS, rampOf } from "./compose.mjs";
+import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC, OUTFITS, rampOf } from "./compose.mjs";
 import {
   anchorsOf,
   CAST_ROWS,
@@ -427,8 +427,20 @@ describe("quy ước nhuộm: lớp chỉ dùng ĐÚNG bảng màu quy ước", 
     "body-nu": [M.da, M.trang],
     "boots-1-nam": [M.chinh, M.phu],
     "boots-1-nu": [M.chinh, M.phu],
-    "outfit-dao_bao-nam": [M.chinh, M.phu, M.trang],
-    "outfit-dao_bao-nu": [M.chinh, M.phu, M.trang],
+    ...Object.fromEntries(
+      Object.entries(OUTFITS).flatMap(([id, d]: [string, any]) =>
+        GENDERS.map((g) => [
+          `outfit-${id}-${g}`,
+          [
+            M.chinh,
+            M.trang,
+            // áo vải thô không có viền, nhưng cổ và đai vẫn dùng màu phụ
+            M.phu,
+            ...(d.boi || d.giua || d.kim_gau || d.kim_vai ? [M.vang] : []),
+          ],
+        ]),
+      ),
+    ),
     "hair-1-back": [M.toc, M.phu, M.vang],
     "hair-1-front": [M.toc, M.phu, M.vang],
     ...Object.fromEntries(
@@ -743,6 +755,100 @@ describe("hai giới, hai cỡ, áo sinh từ dữ liệu", () => {
   });
 });
 
+describe("y phục theo bậc áo bào (L3, #2001)", () => {
+  const MOI = OUTFIT_BAC.filter((id: string) => id !== "dao_bao");
+  const ao = (S: any, id: string, g: string, d: string, a: string, f: number) =>
+    frameLayers(S, { ...(LOOKS as any)[g], outfit: id }, d, a, f).parts.outfit.layer.paint() as Img;
+  const dem = (im: Img, c: number[], dk: (x: number, y: number) => boolean = () => true) =>
+    diemAnh(im).filter(([x, y, m]) => c.includes(m) && dk(x, y)).length;
+  const diemAnh = (im: Img) => {
+    const o: [number, number, number][] = [];
+    for (let y = 0; y < im.h; y++)
+      for (let x = 0; x < im.w; x++) {
+        const i = (y * im.w + x) * 4;
+        if (im.data[i + 3])
+          o.push([x, y, (im.data[i]! << 16) | (im.data[i + 1]! << 8) | im.data[i + 2]!]);
+      }
+    return o;
+  };
+
+  it("sáu bậc, bậc 1 (Luyện Khí) là đạo bào mẫu; mỗi bậc một bảng số riêng", () => {
+    expect(OUTFIT_BAC).toHaveLength(6);
+    expect(OUTFIT_BAC[1]).toBe("dao_bao");
+    expect([...OUTFIT_BAC].sort()).toEqual(Object.keys(OUTFITS).sort());
+  });
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: ở MỌI khung năm bộ mới không chạm mép khung (lúc đứng thì kể cả đáy), và sáu bộ ra sáu hình khác nhau",
+    (_id, S) => {
+      for (const g of GENDERS)
+        for (const d of DRAWN_DIRS)
+          for (const [a, n] of Object.entries(SHEET_ANIMS))
+            for (let f = 0; f < (n as number); f++) {
+              const nhan = `${g} ${d} ${a} ${f}`;
+              const ngoi = pose(a, f).ngoi; // quỳ / nằm / ngồi: tay áo trải trên đất, sát hàng cuối
+              const hinh = OUTFIT_BAC.map((id: string) => ao(S, id, g, d, a, f));
+              expect(new Set(hinh.map(key)).size, nhan).toBe(6);
+              OUTFIT_BAC.forEach((id: string, i: number) => {
+                if (!MOI.includes(id)) return;
+                const cham = diemAnh(hinh[i]!).filter(
+                  ([x, y]) => x === 0 || x === S.W - 1 || y === 0 || (!ngoi && y === S.H - 1),
+                );
+                expect(cham, `${id} ${nhan}`).toEqual([]);
+              });
+            }
+    },
+  );
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: dấu hiệu từng bậc: áo vải lộ hài và không viền gấu; khoác vai; dải giữa + khoá vàng; vạt xẻ lụa trắng; bậc cao nhất đủ vai, vàng, sóng",
+    (_id, S) => {
+      for (const g of GENDERS) {
+        const J = skeleton(S, g, "down", "idle", 0) as any;
+        const im = (id: string, d = "down") => ao(S, id, g, d, "idle", 0);
+        const day = (i: Img) => Math.max(...diemAnh(i).map((q) => q[1]));
+        // áo vải kết thúc trên cổ hài, mọi bộ khác dài hơn; gấu áo vải không có màu phụ
+        for (const id of OUTFIT_BAC.slice(1))
+          expect(day(im("vai_tho")), id).toBeLessThan(day(im(id)) - 2);
+        expect(dem(im("vai_tho"), M.phu, (_x, y) => y > J.hipC.y + S.thigh * 0.6)).toBe(0);
+        // khoác vai: màu phụ phủ ra tới đầu vai, ở CẢ hướng ngang (không bị tay áo che)
+        const vai = (id: string, d: string) => {
+          const K = skeleton(S, g, d, "idle", 0) as any;
+          const y = Math.round(K.shC.y) + 1;
+          return dem(im(id, d), M.phu, (_x, v) => v >= y && v <= y + 1);
+        };
+        for (const d of ["down", "right"])
+          for (const id of ["phap_y", "vu_y", "tien_bao"])
+            expect(vai(id, d), `${id} ${d}`).toBeGreaterThan(vai("dao_bao", d) + S.headR * 0.6);
+        // vàng: chỉ các bộ từ Kim Đan
+        for (const id of ["vai_tho", "dao_bao", "phap_y"]) expect(dem(im(id), M.vang), id).toBe(0);
+        const duoi = (_x: number, y: number) => y > J.hipC.y;
+        for (const id of ["kim_van", "tien_bao"]) {
+          const giua = diemAnh(im(id)).filter(
+            ([x, y, m]) => M.phu.includes(m) && Math.abs(x - S.cx) <= 2 && duoi(x, y),
+          );
+          expect(
+            new Set(giua.map((q) => q[1])).size,
+            `${id}: dải giữa chạy dọc vạt`,
+          ).toBeGreaterThan(S.shin);
+          expect(dem(im(id), M.vang, duoi), `${id}: vàng ở vạt`).toBeGreaterThan(S.headR);
+        }
+        expect(dem(im("vu_y"), M.vang, duoi), "vạt vu_y chỉ có mấu tua").toBeLessThanOrEqual(2);
+        expect(dem(im("vu_y"), M.vang), "viền vai + khoá đai").toBeGreaterThan(3);
+        // vạt xẻ: lụa trắng nhiều hơn hẳn mọi bộ khác, không lộ ở lưng
+        const trang = (id: string, d = "down") => dem(im(id, d), M.trang, duoi);
+        for (const id of OUTFIT_BAC.filter((k: string) => k !== "vu_y"))
+          expect(trang("vu_y"), id).toBeGreaterThan(trang(id) + 2 * S.headR);
+        expect(trang("vu_y", "up")).toBe(0);
+        // gợn sóng: mép trên của viền gấu nhấp nhô ở phap_y, phẳng hơn ở đạo bào
+        const phuGau = (id: string) =>
+          dem(im(id), M.phu, (_x, y) => y >= day(im(id)) - 5 && y < day(im(id)) - 1);
+        expect(phuGau("phap_y")).toBeGreaterThan(phuGau("dao_bao") + S.headR);
+      }
+    },
+  );
+});
+
 describe("sinh lại không lệch", () => {
   it("tệp lớp + bảng neo trong repo khớp bản sinh; thẻ NV-05 (T = 48x64, U = 40x52) khớp và giữ mã khác", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-avatar-"));
@@ -751,7 +857,10 @@ describe("sinh lại không lệch", () => {
       for (const S of SZ) {
         const files = fs.readdirSync(path.join(tmp, "lop", S.id)).sort();
         expect(files).toEqual(fs.readdirSync(repo(`docs/art/ngoai-hinh/l0/${S.id}`)).sort());
-        expect(files).toHaveLength(8 + 2 * MA_TOC.length + MA_MAT.length); // mỗi kiểu tóc hai tệp, mỗi mặt một tệp
+        // 2 thân + 2 hài + kiếm + bảng neo; mỗi y phục và mỗi kiểu tóc hai tệp, mỗi mặt một tệp
+        expect(files).toHaveLength(
+          6 + 2 * Object.keys(OUTFITS).length + 2 * MA_TOC.length + MA_MAT.length,
+        );
         for (const f of files)
           expect(
             fs

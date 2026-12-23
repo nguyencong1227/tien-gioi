@@ -172,6 +172,7 @@ const PART = {
   SKIRT: 8,
   HAND_R: 9,
   HAND_L: 10,
+  VAI: 11,
 };
 export const lerp = (a, b, t) => a + (b - a) * t;
 const mix = (p, q, t) => ({ x: lerp(p.x, q.x, t), y: lerp(p.y, q.y, t), d: lerp(p.d, q.d, t) });
@@ -330,6 +331,8 @@ function occluders(L, S, J, { arms = false } = {}) {
 /**
  * Y phục sinh từ DỮ LIỆU (áo mới = một bảng số, không vẽ tay từng khung): thân áo ôm khối thân, ống tay theo tay, vạt theo hai chân.
  * `def`: `sleeve` (độ dài ống tay 0..1 của cẳng tay, `flare` loe cổ tay), `skirt` (`len` 0..2 theo chân, `flare`), `collar`, `belt`, `hem`, `cuff`.
+ * Hoạ tiết theo bậc (tùy chọn, thiếu = không có): `song` gợn sóng trên gấu; `kim_gau` chỉ vàng trên gấu; `xe` vạt xẻ lộ lớp lụa trắng; `giua` dải dọc giữa vạt có điểm vàng;
+ * `vai` áo khoác vai (`"tron"` / `"mui"` = vân kiên bốn múi / `"nhon"` = vai vểnh), `kim_vai` viền vàng; `boi` khoá đai vàng + tua ngọc; `chua_mep` vạt không chạm mép khung.
  */
 export function outfitLayer(S, J, def) {
   const L = new Layer(S.W, S.H);
@@ -353,7 +356,8 @@ export function outfitLayer(S, J, def) {
   const top = Math.round(J.hipC.y) - 1;
   let bottom = top;
   const rows = [];
-  for (let y = top; y < S.H; y++) {
+  const het = def.chua_mep ? S.H - 1 : S.H;
+  for (let y = top; y < het; y++) {
     let lo = 1e9;
     let hi = -1e9;
     for (let x = 0; x < S.W; x++)
@@ -362,7 +366,9 @@ export function outfitLayer(S, J, def) {
         hi = Math.max(hi, x);
       }
     if (hi < lo) continue;
-    rows.push([y, lo, hi]);
+    // `chua_mep`: vạt xoè rộng (đâm, chạy) chừa một cột trống ở mép khung, không thì nét viền bị cắt cụt
+    const m = def.chua_mep ? 1 : 0;
+    rows.push([y, Math.max(m, lo), Math.min(S.W - 1 - m, hi)]);
     bottom = y;
   }
   for (const [y, lo, hi] of rows) {
@@ -385,6 +391,7 @@ export function outfitLayer(S, J, def) {
           n++;
         } else if (n) break;
     }
+  hoaTietVat(L, S, J, def, rows, top, bottom);
   // ống tay
   for (const side of [1, -1]) {
     const A = side > 0 ? J.armR : J.armL;
@@ -442,8 +449,90 @@ export function outfitLayer(S, J, def) {
       L.decal(wx - Math.round(2 * k), yW + beltH + i, RAMP.SUB, PART.SKIRT);
       L.decal(wx - Math.round(2 * k), yW + beltH + i, RAMP.SUB, PART.TORSO);
     }
+  if (def.boi) khoaDai(L, S, J, yW, beltH);
+  if (def.vai) khoacVai(L, S, J, def);
   occluders(L, S, J);
   return L.finish();
+}
+
+/** Hoạ tiết trên VẠT áo: `rows` = các hàng `[y, trái, phải]` của vạt từ hông (`top`) tới gấu (`bottom`). */
+function hoaTietVat(L, S, J, def, rows, top, bottom) {
+  const ngang = J.dir === "right";
+  const vat = (x, y, ramp, tone) => L.decal(x, y, ramp, PART.SKIRT, tone);
+  for (const [y, lo, hi] of rows) {
+    const v = (y - top) / Math.max(1, bottom - top);
+    // nhìn ngang thì đường giữa áo nằm ở mép trước
+    const giua = ngang ? hi - 2 : Math.round((lo + hi) / 2);
+    if (def.xe && J.dir !== "up" && v > 0.22) {
+      const nua = Math.min((hi - lo) * 0.24, 0.6 + v * 2.6);
+      for (let x = Math.ceil(giua - nua); x <= giua + nua; x++)
+        vat(x, y, RAMP.WHITE, x < giua ? 1 : 2);
+    }
+    if (def.giua && J.dir !== "up") {
+      for (let x = giua - 1; x <= giua + (ngang ? 0 : 1); x++)
+        vat(x, y, RAMP.SUB, x < giua ? 0 : 1);
+      if ((y - top) % 4 === 2) vat(giua, y, RAMP.GOLD, 1);
+    }
+  }
+  // gợn sóng / chỉ vàng: đi theo mép gấu của TỪNG cột nên không đứt khi vạt lệch
+  if (def.song || def.kim_gau)
+    for (let x = 0; x < S.W; x++) {
+      let y = S.H - 1;
+      while (y >= top && !(L.at(x, y) >= 0 && L.part[y * S.W + x] === PART.SKIRT)) y--;
+      if (y < top + 4) continue;
+      const buoc = (((x - S.cx) % 4) + 4) % 4;
+      if (def.kim_gau) vat(x, y - 2, RAMP.GOLD, buoc < 2 ? 0 : 1);
+      if (def.song) {
+        const g = y - (def.kim_gau ? 3 : 2);
+        vat(x, g, RAMP.SUB, 1);
+        if (buoc === 1 || buoc === 2) vat(x, g - 1, RAMP.SUB, 0);
+      }
+    }
+}
+
+/** Khoá đai vàng + tua ngọc buông bên hông (hướng lên chỉ thấy đai). */
+function khoaDai(L, S, J, yW, beltH) {
+  if (J.dir === "up") return;
+  const x = Math.round(J.waistC.x) + (J.dir === "right" ? Math.round(J.G.waistD) - 1 : 0);
+  for (let i = 0; i < beltH; i++)
+    for (const dx of [-1, 0]) L.decal(x + dx, yW + i, RAMP.GOLD, PART.TORSO, dx ? 0 : 1);
+  const tx = J.dir === "right" ? x - 3 : x + 2;
+  for (let i = 0; i < Math.round(S.W / 9); i++)
+    for (const p of [PART.TORSO, PART.SKIRT])
+      L.decal(tx, yW + beltH + i, i === 0 ? RAMP.GOLD : RAMP.WHITE, p, i === 0 ? 1 : 0);
+}
+
+/** Áo khoác VAI phủ trên hai ống tay: mép dưới theo kiểu `def.vai`. */
+function khoacVai(L, S, J, def) {
+  const R = S.headR;
+  const y0 = Math.round(J.shC.y) - 1;
+  const cx = J.shC.x;
+  const hw = (J.dir === "right" ? J.G.chestD : J.G.shHW) + (def.vai === "nhon" ? 2.6 : 1.9);
+  const cao = R * (def.vai === "tron" ? 0.62 : 0.86);
+  // nhìn ngang: vai tay GẦN nhô trước thân, khoác vai phải phủ lên nó (cẳng tay đưa ra trước vẫn thấy vì nằm ngoài bề ngang khoác)
+  const sau = (J.dir === "right" ? Math.max(J.armR.sh.d, J.shC.d) : J.shC.d) + 1.05;
+  const day = (au) => {
+    if (def.vai === "mui") return cao * (0.72 + 0.28 * Math.cos(au * Math.PI * 3));
+    if (def.vai === "nhon") return cao * (0.95 - 0.55 * au);
+    return cao * Math.sqrt(Math.max(0, 1 - (au * 0.8) ** 2));
+  };
+  for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) {
+    const u = (x + 0.5 - cx) / hw;
+    const au = Math.abs(u);
+    if (au > 1) continue;
+    // vai xuôi; kiểu "nhon" thì đầu vai vểnh lên
+    const tren = y0 + Math.round(def.vai === "nhon" ? (au > 0.8 ? -1 : 0) : au ** 2.4 * R * 0.35);
+    const duoi = y0 + Math.max(2, Math.round(day(au)));
+    for (let y = tren; y <= duoi; y++)
+      L.put(
+        x,
+        y,
+        def.kim_vai && y === duoi - 1 ? RAMP.GOLD : RAMP.SUB,
+        u < -0.35 ? 0 : u > 0.5 ? 2 : 1,
+        PART.VAI,
+        sau,
+      );
+  }
 }
 
 /** Lớp HÀI (z 5): bàn chân + cổ chân, dải "chính" của lớp hài. */

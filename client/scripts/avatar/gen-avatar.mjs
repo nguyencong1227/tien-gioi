@@ -99,10 +99,10 @@ export function anchorsOf(S, gender = "nam") {
 }
 
 /** Tờ lớp theo lưới khung: cột = idle 4 + walk 6 + slash 5 + năm tư thế `cast_*` x 4 + run 6 + hurt 2 (L4), hàng = down / right / up. */
-function bodySheet(S, gender, name) {
+function bodySheet(S, gender, name, look = LOOKS[gender]) {
   const sheet = new Surface(COLS * S.W, DRAWN_DIRS.length * S.H);
   each((dir, anim, f, col) => {
-    const { parts } = frameLayers(S, LOOKS[gender], dir, anim, f);
+    const { parts } = frameLayers(S, look, dir, anim, f);
     sheet.blit(parts[name].layer.paint(), col * S.W, DRAWN_DIRS.indexOf(dir) * S.H);
   });
   return sheet;
@@ -123,7 +123,10 @@ export function writeLayers(dir) {
       write(path.join(d, `body-${g}.png`), bodySheet(S, g, "body").toPNG());
       write(path.join(d, `boots-1-${g}.png`), bodySheet(S, g, "boots").toPNG());
       for (const id of Object.keys(OUTFITS))
-        write(path.join(d, `outfit-${id}-${g}.png`), bodySheet(S, g, "outfit").toPNG());
+        write(
+          path.join(d, `outfit-${id}-${g}.png`),
+          bodySheet(S, g, "outfit", { ...LOOKS[g], outfit: id }).toPNG(),
+        );
     }
     for (const m of MA_TOC) {
       write(
