@@ -1741,6 +1741,19 @@
         }
       ]
     },
+    "T-25": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-25/T.png",
+          "chu_thich": "Bách Miếu Xà Vương 72x72 x2 nhịp (khung MỚI): mãng xà như pho tượng đá rêu được thờ, vảy nứt thếp vàng bong, mũ rắn viền vàng, vương miện, dải lụa đỏ buộc cổ, khói hương chảy về thân, xác da lột",
+          "co_goc": [72, 72],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "VP-001": {
       "phuong_an": [
         {

@@ -996,6 +996,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "T-22",
       "T-23",
       "T-24",
+      "T-25",
       "VP-001",
       "VP-002",
       "VP-003",
