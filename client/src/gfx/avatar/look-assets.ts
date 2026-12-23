@@ -32,12 +32,21 @@ export interface AvatarArtManifest {
 /** Mẫu L0 của Dev I (#1996/#2009): một kiểu tóc, một mặt, một hài, một kiếm, một y phục. Thay bằng bảng của gói thật khi có (cỡ khung đã chốt 40x52, #2365). */
 export const AVATAR_ART_L0: AvatarArtManifest = {
   size: "40x52",
-  hair: [1],
-  face: [1],
+  hair: [1, 2, 3, 4, 5, 6, 7, 8],
+  face: [1, 2, 3, 4, 5, 6],
   boots: [1, 3],
   weapon: [1],
   outfits: ["dao_bao"],
-  states: ["idle", "walk", "slash", ...CAST_POSES.map(castStateOf)],
+  states: [
+    "idle",
+    "walk",
+    "run",
+    "slash",
+    ...CAST_POSES.map(castStateOf),
+    "hurt",
+    "die",
+    "meditate",
+  ],
 };
 
 /** Mọi thứ cần để dựng ngoại hình của MỘT người. */

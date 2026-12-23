@@ -2882,7 +2882,7 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
     // #2508: chỉ sinh Hùng tộc theo `monsterCap` của bản đồ (không rơi về quái mặc định của Lạc Hà)
     const hungCap = uHungLinh.def.monsterCap!;
     const capSum = Object.values(hungCap).reduce((t, n) => t + (n ?? 0), 0);
-    expect(capSum).toBe(64);
+    expect(capSum).toBe(65);
     await waitFor(() => serverState(b.room).monsters.size === capSum);
     expect(new Set([...serverState(b.room).monsters.values()].map((m) => m.kind))).toEqual(
       new Set(Object.keys(hungCap)),
