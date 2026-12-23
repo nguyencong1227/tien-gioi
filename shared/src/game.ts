@@ -2213,7 +2213,7 @@ export const MONSTERS: MonsterKind[] = [
     element: "kim",
     art: { like: "ho", tint: 0xbfc4cc },
   },
-  // ---- Hai trùm Viên tộc ở Linh Viên Sơn (mục 83 lát Viên-A2, #2443; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 11.3): kind trùm mượn hình `ho` + `tint` (KHÔNG vẽ), CHƯA SINH. ĐẶT Ở CUỐI MONSTERS.
+  // ---- Hai trùm Viên tộc ở Linh Viên Sơn (mục 83 lát Viên-A2, #2443; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 11.3): kind trùm mượn hình `ho` + `tint` (KHÔNG vẽ), sinh ở `linh_vien_son` (#2486). ĐẶT Ở CUỐI MONSTERS.
   {
     id: "vien_lao_to",
     name: "Đại Thánh Viên",
@@ -2420,7 +2420,7 @@ export const MONSTER_CAP: Record<string, number> = {
   vien_tinh_anh: 0,
   thinh_kinh_bach_vien: 0,
   bach_mi_vien_ton: 0,
-  // Hai trùm Viên (#2443 lát Viên-A2): CHƯA sinh
+  // Hai trùm Viên (#2443 lát Viên-A2): 0 ở Lạc Hà; `linh_vien_son` sinh mỗi trùm 1 (#2486)
   vien_lao_to: 0,
   thinh_phap_vien_vuong: 0,
   // Trùm Hổ (lát Hổ-A2): CHƯA sinh (lát sau khai `monsterCap` của `liet_ho_hoang`, 1 con)
