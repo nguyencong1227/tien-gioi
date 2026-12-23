@@ -47,7 +47,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:chieu": 57, // 09/12 trung vị 5 lượt: 46 -> 57
   "e2e:dpr": 36, // đo CI trung vị 08/12 (46 -> 36; trung vị CI 35.5 s (3 lượt))
   "e2e:goi-tai": 46,
-  "e2e:bang-nap-luoi": 7, // đo CI trung vị 08/12 (40 -> 7; trung vị CI 6.9 s (3 lượt))
+  "e2e:bang-nap-luoi": 22, // 24/12 (#2576: thêm pha [0] tải trang thứ hai): trung vị 5 lượt CI no_retry XANH 21,8 s (19,3 / 20,0 / 21,8 / 25,9 / 30,6); trước đó 7
   "e2e:monster-status": 80, // 21/12 runner Chrome 159, trung vị 3 lượt CI: 48 -> 80 (79,8 s)
   "e2e:aim-cursor": 40, // 21/12 runner Chrome 159, trung vị 3 lượt CI: 50 -> 40 (39,9 s)
   "e2e:aim-mode": 35,

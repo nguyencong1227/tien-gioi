@@ -11,6 +11,7 @@ import process from "node:process";
 import { MA_CHOANG } from "./ao-choang.mjs";
 import { MA_HAI } from "./hai.mjs";
 import { MA_MU, muTile } from "./mu.mjs";
+import { MA_PHU_KIEN } from "./phu-kien.mjs";
 import { fileURLToPath, URL } from "node:url";
 import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC, OUTFITS_NT } from "./compose.mjs";
 import { writeGlow, writeGlowShots, writeGlowTuLam } from "./fx-glow.mjs";
@@ -22,6 +23,7 @@ import { kiemTile, MA_KIEM } from "./kiem.mjs";
 import { headTileSize, weaponTile, Z_ORDER } from "./layers.mjs";
 import { COT_MAT, MA_MAT, matTile } from "./mat.mjs";
 import { ANIMS, BODY_ANIMS, FX_ANIMS, SIZES, skeleton } from "./rig.mjs";
+import { MA_SHOP } from "./shop.mjs";
 import { decodePNG, Surface } from "./surface.mjs";
 import { MA_TOC, tocSau, tocTruoc } from "./toc.mjs";
 
@@ -167,6 +169,43 @@ export function writeMu(dir) {
       );
 }
 
+/** Phụ kiện (ô `accessory`): cùng lưới khung với y phục, riêng mỗi giới; thư mục RIÊNG `phu-kien/<cỡ>/`, CHƯA vào gói game (client chưa có lớp `accessory`). */
+export function writePhuKien(dir) {
+  for (const S of Object.values(SIZES))
+    for (const g of GENDERS)
+      for (const m of MA_PHU_KIEN)
+        write(
+          path.join(dir, S.id, `accessory-${m}-${g}.png`),
+          bodySheet(S, g, "accessory", { ...LOOKS[g], phuKien: m }).toPNG(),
+        );
+}
+
+/** Mười món SHOP (`shop.mjs`): cùng dạng tờ với y phục / hài / áo choàng / kiếm đang có; thư mục RIÊNG `shop/<cỡ>/`, CHƯA vào gói game (`COSMETICS` chưa có món). */
+export function writeShop(dir) {
+  for (const S of Object.values(SIZES)) {
+    for (const g of GENDERS) {
+      const ghi = (ten, lop, look) =>
+        write(
+          path.join(dir, S.id, `${ten}-${g}.png`),
+          bodySheet(S, g, lop, { ...LOOKS[g], ...look }).toPNG(),
+        );
+      for (const m of MA_SHOP.outfit) ghi(`outfit-${m}`, "outfit", { outfit: m });
+      for (const m of MA_SHOP.boots) ghi(`boots-${m}`, "boots", { hai: m });
+      for (const m of MA_SHOP.cloak) ghi(`cloak-${m}`, "cloak", { choang: m });
+    }
+    for (const m of MA_SHOP.weaponSkin)
+      write(path.join(dir, S.id, `weapon-${m}.png`), kiemSheet(S, m).toPNG());
+  }
+}
+
+/** Tờ kiếm: tám góc trên một hàng. */
+function kiemSheet(S, m) {
+  const n = weaponTile(S, 0).w;
+  const ws = new Surface(8 * n, n);
+  for (let a = 0; a < 8; a++) ws.blit(kiemTile(S, a, m).paint(), a * n, 0);
+  return ws;
+}
+
 export function writeLayers(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
@@ -190,12 +229,7 @@ export function writeLayers(dir) {
         path.join(d, `face-${m}.png`),
         tileSheet(S, COT_MAT, (dr, c) => matTile(S, dr, c, m)).toPNG(),
       );
-    const w0 = weaponTile(S, 0);
-    for (const m of MA_KIEM) {
-      const ws = new Surface(8 * w0.w, w0.h);
-      for (let a = 0; a < 8; a++) ws.blit(kiemTile(S, a, m).paint(), a * w0.w, 0);
-      write(path.join(d, `weapon-${m}.png`), ws.toPNG());
-    }
+    for (const m of MA_KIEM) write(path.join(d, `weapon-${m}.png`), kiemSheet(S, m).toPNG());
     write(path.join(d, "anchors.json"), `${JSON.stringify(anchorsOf(S))}\n`);
   }
 }
@@ -352,6 +386,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   writeNgoaiTrang(arg("--ngoai-trang", "docs/art/ngoai-hinh/ngoai-trang"));
   writeHai(arg("--hai", "docs/art/ngoai-hinh/hai"));
   writeMu(arg("--mu", "docs/art/ngoai-hinh/mu"));
+  writeShop(arg("--shop", "docs/art/ngoai-hinh/shop"));
+  writePhuKien(arg("--phu-kien", "docs/art/ngoai-hinh/phu-kien"));
   writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeFxTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeThrustTuLam(arg("--tu-lam", "docs/art/tu-lam"));
