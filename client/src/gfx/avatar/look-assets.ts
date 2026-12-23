@@ -34,7 +34,7 @@ export const AVATAR_ART_L0: AvatarArtManifest = {
   size: "40x52",
   hair: [1],
   face: [1],
-  boots: [1],
+  boots: [1, 3],
   weapon: [1],
   outfits: ["dao_bao"],
   states: ["idle", "walk", "slash", ...CAST_POSES.map(castStateOf)],
@@ -62,6 +62,15 @@ function outfitArt(manifest: AvatarArtManifest): string {
 /** Màu hài (không có ô nhuộm riêng): sẫm trung tính + viền xám nhạt, như bản tham chiếu của I. */
 export const BOOTS_MAIN: Rgb = 0x3a3f52;
 export const BOOTS_SUB: Rgb = 0xd8dce6;
+/**
+ * Màu hài (chính, phụ) theo MÃ ngoại trang `boots` CÓ hình: mã 1 là hài mẫu (`BOOTS_MAIN` / `BOOTS_SUB`); mã 3 là hài Xích Mãng (`HAI_MAU` của I ở `client/scripts/avatar/hai.mjs`: da hài đỏ,
+ * viền cổ + mũi bọc vàng). Hài không đi theo màu áo (`dyeA` / `dyeB`) mà theo mã.
+ */
+export const BOOTS_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
+  1: [BOOTS_MAIN, BOOTS_SUB],
+  3: [0xa83a30, 0xe6bc62],
+};
+
 /** Màu mặc định khi không có pháp bào (áo khởi đầu của mẫu L0). */
 export const DEFAULT_MAIN: Rgb = 0xc9d6e6;
 export const DEFAULT_SUB: Rgb = 0x2f5fa8;
@@ -86,7 +95,7 @@ export function layerFilesOf(
   const g = spec.gender;
   const hair = artCode(spec.look.hair, m.hair);
   const face = artCode(spec.look.face, m.face);
-  const boots = artCode(0, m.boots); // ô `boots` của Look là ngoại trang hài; bộ hình hiện có một kiểu: luôn mục đầu
+  const boots = artCode(spec.look.boots, m.boots); // ô `boots` của Look = ngoại trang hài; mã chưa có hình về mục đầu
   const weapon = artCode(0, m.weapon);
   return {
     body: `body-${g}.png`,
@@ -114,8 +123,23 @@ export function avatarLookKey(spec: AvatarLookSpec, m: AvatarArtManifest): strin
  * Bảng nhuộm từng lớp: MỘT đối tượng bảng dùng chung cho mọi lớp (bộ ghép nhớ bảng tra màu theo định danh đối tượng, nên một bảng = một lần dựng), riêng `boots` có bảng
  * riêng (màu hài cố định, không đi theo `dyeA`). Mỗi lớp chỉ chứa dải màu quy ước của nó nên đưa đủ bảng cho mọi lớp là vô hại.
  */
-export function layerPalettesOf(spec: AvatarLookSpec): LayerPalettes {
+export function layerPalettesOf(
+  spec: AvatarLookSpec,
+  m: AvatarArtManifest = AVATAR_ART_L0,
+): LayerPalettes {
   const pal = dyePaletteOf(spec.look, spec.defaults);
-  const boots = { ...pal, main: rampOf(BOOTS_MAIN), sub: rampOf(BOOTS_SUB) };
-  return { body: pal, outfit: pal, hairBack: pal, hairFront: pal, face: pal, weapon: pal, boots };
+  const [bootsMain, bootsSub] = BOOTS_COLORS[artCode(spec.look.boots, m.boots)] ?? [
+    BOOTS_MAIN,
+    BOOTS_SUB,
+  ];
+  const boots = { ...pal, main: rampOf(bootsMain), sub: rampOf(bootsSub) };
+  return {
+    body: pal,
+    outfit: pal,
+    hairBack: pal,
+    hairFront: pal,
+    face: pal,
+    weapon: pal,
+    boots,
+  };
 }
