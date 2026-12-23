@@ -8,6 +8,7 @@ import { matTile } from "./mat.mjs";
 import { MU, muTile } from "./mu.mjs";
 import { PHU_KIEN, phuKienLayer } from "./phu-kien.mjs";
 import { skeleton } from "./rig.mjs";
+import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
 import { tocSau, tocTruoc } from "./toc.mjs";
 
@@ -201,7 +202,11 @@ export function frameLayers(S, look, dir, anim, f) {
     body: { layer: bodyLayer(S, J), x: 0, y: 0 },
     boots: { layer: haiLayer(S, J, look.hai), x: 0, y: 0 },
     outfit: {
-      layer: outfitLayer(S, J, OUTFITS[look.outfit] ?? OUTFITS_NT[look.outfit]),
+      layer: outfitLayer(
+        S,
+        J,
+        OUTFITS[look.outfit] ?? OUTFITS_NT[look.outfit] ?? OUTFITS_SHOP[look.outfit],
+      ),
       x: 0,
       y: 0,
     },
@@ -210,7 +215,8 @@ export function frameLayers(S, look, dir, anim, f) {
     face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
-  if (CHOANG[look.choang]) parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
+  if (CHOANG[look.choang] ?? CHOANG_SHOP[look.choang])
+    parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
   // không mặc áo choàng thì không có lớp `cloak` (client: thiếu tờ thì bỏ qua)
   const order = Z_ORDER[dir].filter((n) => parts[n]);
   // phụ kiện nằm ngay dưới `hairFront` ở cả ba hướng; như mũ, CHƯA ghi vào `Z_ORDER` / `anchors.json`
