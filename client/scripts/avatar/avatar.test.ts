@@ -371,9 +371,19 @@ describe("gục và đả tọa (L4, #2002)", () => {
           expect(c[f]!.cao, `${g} khung ${f}`).toBeLessThan(c[f - 1]!.cao);
         expect(c[4]!.cao).toBeLessThan(dung.cao * 0.55);
         for (const k of c) expect(k.day, g).toBeGreaterThanOrEqual(S.ground - 2);
+        // khung cuối hai gối xoè ra: vạt áo trải hai bên đầu
+        const goi = (f: number) => {
+          const J = skeleton(S, g, "down", "die", f) as any;
+          return J.legL.knee.x - J.legR.knee.x;
+        };
+        expect(goi(4)).toBeGreaterThan(goi(2) * 1.8);
         // thân người (không kể đuôi tóc xoã xuống mép khung) không lún quá đường chân
         for (const f of [2, 3, 4]) {
           const J = skeleton(S, g, "down", "die", f) as any;
+          for (const h of [J.armR.hand, J.armL.hand])
+            expect(h.y + S.g.nam.rArm, `${g} khung ${f}: bàn tay trên đất`).toBeLessThanOrEqual(
+              S.ground + 0.01,
+            );
           expect(J.headAnchor.y + S.headR, `${g} khung ${f}: cằm`).toBeLessThanOrEqual(S.ground);
           for (const [x, y] of [J.armR.hand, J.armL.hand, J.legR.knee, J.legL.knee].map((q) => [
             q.x,
