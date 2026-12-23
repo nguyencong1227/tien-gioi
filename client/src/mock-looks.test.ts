@@ -9,7 +9,13 @@ import {
   genderOfCode,
 } from "@tien-gioi/shared";
 import { avatarLookKey, robeDefaults, AVATAR_ART_L0 } from "./gfx/avatar/look-assets";
-import { MOCK_LOOK_COUNT, mockLookOf, mockLooksManyOn } from "./mock-looks";
+import {
+  MOCK_FACE_CODES,
+  MOCK_HAIR_CODES,
+  MOCK_LOOK_COUNT,
+  mockLookOf,
+  mockLooksManyOn,
+} from "./mock-looks";
 
 describe("mockLooksManyOn", () => {
   it.each([
@@ -77,5 +83,22 @@ describe("mockLookOf", () => {
     }
     expect(hair.size).toBe(LOOK_PALETTE_MAX.hairColor + 1); // mọi màu tóc đều xuất hiện
     expect(dyeA.size).toBeGreaterThanOrEqual(4); // và nhuộm A đổi qua nhiều giá trị chứ không đứng yên
+  });
+
+  it("xoay đủ mọi kiểu tóc 1..8 và khuôn mặt 1..6 trong 50 bot đầu (khớp AVATAR_ART_L0 sau #2550), cả hai giới đều phủ đủ mã", () => {
+    expect([...MOCK_HAIR_CODES]).toEqual([...AVATAR_ART_L0.hair]);
+    expect([...MOCK_FACE_CODES]).toEqual([...AVATAR_ART_L0.face]);
+    const hairsByGender = [new Set<number>(), new Set<number>()];
+    const facesByGender = [new Set<number>(), new Set<number>()];
+    for (let i = 0; i < 50; i++) {
+      const m = mockLookOf(i);
+      const l = decodeLook(m.look, genderOfCode(m.gender));
+      hairsByGender[m.gender]!.add(l.hair);
+      facesByGender[m.gender]!.add(l.face);
+    }
+    for (const g of [0, 1] as const) {
+      expect([...hairsByGender[g]!].sort((a, b) => a - b)).toEqual([...AVATAR_ART_L0.hair]);
+      expect([...facesByGender[g]!].sort((a, b) => a - b)).toEqual([...AVATAR_ART_L0.face]);
+    }
   });
 });

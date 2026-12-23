@@ -17,7 +17,7 @@
  *   TG_PERF_EXTRA=fx=goc node client/scripts/measure-mobile-perf.mjs --only combat-low-4x   (nối tham số URL vào mọi kịch bản: đo A / B)
  *   node client/scripts/measure-mobile-perf.mjs --cast [--cpu 4|6] [--tier low|mid|high]   (NIỆM CHIÊU #2365 PR 4: cặp `crowd-castref-*` (cờ ngoại hình TẮT) / `crowd-cast-*` (BẬT), 50 bot, ~10 người niệm cùng lúc đủ năm hệ: hiệu draw call / JS = giá của thân `cast_*` + vệt nhuộm)
  *   node client/scripts/measure-mobile-perf.mjs --avatar [--cpu 4|6] [--tier low|mid|high]   (ngoại hình theo lớp, #2004 L7: Trấn đông 50 người, 50 ngoại hình khác nhau; kịch bản `optIn` KHÔNG chạy mặc định;
- *     máy chủ tạm phục vụ gói hình L0 từ docs/art/ngoai-hinh/l0 ở /assets/avatar/; in số hàng / trang / lần tải trang lên GPU / thời gian ghép CPU; thoát mã 1 nếu hệ ngoại hình không dựng hoặc không hàng nào sẵn sàng)
+ *     máy chủ tạm phục vụ gói hình thật từ client/dist/assets/avatar/ (bỏ ghi đè docs/art/ngoai-hinh/l0 cũ); in số hàng / trang / lần tải trang lên GPU / thời gian ghép CPU; thoát mã 1 nếu hệ ngoại hình không dựng hoặc không hàng nào sẵn sàng)
  */
 
 import http from "node:http";
@@ -78,9 +78,9 @@ const DIST = path.join(REPO, "client/dist");
 const DOC_PATH = path.join(REPO, "docs/HIEU_NANG_DI_DONG.md");
 const BUDGET_PATH = path.join(REPO, "client/perf-budget.json");
 const RESULTS_JSON_PATH = path.join(REPO, "docs/perf-mobile-results.json");
-// Gói hình ngoại hình theo lớp L0 (mục 81) CHƯA nằm trong `client/dist` (cỡ khung đã chốt 40x52, mục 86 + 89; gói vào `client/public` là lát sau của #2365): kịch bản `?avatar=lop` cần nó, nên phục vụ thẳng từ `docs/art` ở `/assets/avatar/`
-// (cùng cách `server/scripts/e2e-ngoai-hinh-lop.ts`; KHÔNG ghi gì vào kho)
-const AVATAR_PACK_DIR = path.join(REPO, "docs/art/ngoai-hinh/l0");
+// Gói hình ngoại hình theo lớp đã nằm trong `client/public/assets/avatar/` -> Vite sao vào `client/dist/assets/avatar/` (#2538).
+// Phục vụ trực tiếp từ `DIST/assets/avatar` qua `avatarPackFile` để tệp thiếu trả 404 (KHÔNG rơi về SPA `index.html`), bỏ ghi đè bằng `docs/art/ngoai-hinh/l0` cũ.
+const AVATAR_PACK_DIR = path.join(DIST, "assets/avatar");
 // Trang atlas ngoại hình: 25 x 8 ô 40x52 = 1000 x 416 px RGBA (`AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` ở `gfx/avatar/avatar-system.ts`; trước cỡ U là 21 x 8 ô 48x64 = 1008 x 512)
 const AVATAR_PAGE_BYTES = 1000 * 416 * 4;
 
