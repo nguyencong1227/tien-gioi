@@ -9,6 +9,7 @@ import {
   artCode,
   AVATAR_ART_L0,
   avatarLookKey,
+  BOOTS_COLORS,
   BOOTS_MAIN,
   BOOTS_SUB,
   DEFAULT_MAIN,
@@ -118,6 +119,43 @@ describe("avatarLookKey", () => {
     const k = avatarLookKey(spec({ dyeA: 9 }), AVATAR_ART_L0);
     expect(avatarLookKey(spec({ dyeA: 9 }), AVATAR_ART_L0)).toBe(k);
     expect(k).not.toMatch(/\n/);
+  });
+});
+
+describe("hài theo mã ngoại trang `boots` (#2001: mã 3 = hài Xích Mãng, B 23/12)", () => {
+  it("mã CÓ hình ra đúng tệp `boots-<mã>-<giới>.png`; mã 0 / 1 / 2 chưa có hình / rác về hài mẫu (mục đầu)", () => {
+    expect(AVATAR_ART_L0.boots).toEqual([1, 3]);
+    expect(layerFilesOf(spec({ boots: 3 }, "nu"), AVATAR_ART_L0).boots).toBe("boots-3-nu.png");
+    expect(layerFilesOf(spec({ boots: 3 }, "nam"), AVATAR_ART_L0).boots).toBe("boots-3-nam.png");
+    for (const v of [0, 1, 2, 4, 99, -1, 2.5, NaN])
+      expect(layerFilesOf(spec({ boots: v }), AVATAR_ART_L0).boots, String(v)).toBe(
+        "boots-1-nam.png",
+      );
+  });
+
+  it("khoá nhận dạng ĐỔI theo hài mã 3, KHÔNG đổi khi mã chưa có hình", () => {
+    const k = (boots: number) => avatarLookKey(spec({ boots }), AVATAR_ART_L0);
+    expect(k(3)).not.toBe(k(0));
+    expect(k(0)).toBe(k(1));
+    expect(k(0)).toBe(k(2));
+  });
+
+  it("bảng nhuộm hài theo MÃ (không theo dyeA / dyeB): mã 3 = HAI_MAU của I (da đỏ, viền cổ + mũi vàng); mã 1 / chưa có hình = hài mẫu", () => {
+    expect(BOOTS_COLORS[3]).toEqual([0xa83a30, 0xe6bc62]);
+    const b3 = layerPalettesOf(spec({ boots: 3, dyeA: 2, dyeB: 9 }), AVATAR_ART_L0).boots!;
+    expect(b3.main).toEqual(rampOf(0xa83a30));
+    expect(b3.sub).toEqual(rampOf(0xe6bc62));
+    const b3b = layerPalettesOf(spec({ boots: 3, dyeA: 7, dyeB: 1 }), AVATAR_ART_L0).boots!;
+    expect(b3b.main).toEqual(b3.main);
+    for (const v of [0, 1, 2, 99]) {
+      const b = layerPalettesOf(spec({ boots: v }), AVATAR_ART_L0).boots!;
+      expect(b.main, String(v)).toEqual(rampOf(BOOTS_MAIN));
+      expect(b.sub, String(v)).toEqual(rampOf(BOOTS_SUB));
+    }
+    // bộ hình KHÔNG khai mã 3: mặc mã 3 vẫn ra hài mẫu (cả tệp lẫn màu)
+    const old: AvatarArtManifest = { ...AVATAR_ART_L0, boots: [1] };
+    expect(layerFilesOf(spec({ boots: 3 }), old).boots).toBe("boots-1-nam.png");
+    expect(layerPalettesOf(spec({ boots: 3 }), old).boots!.main).toEqual(rampOf(BOOTS_MAIN));
   });
 });
 

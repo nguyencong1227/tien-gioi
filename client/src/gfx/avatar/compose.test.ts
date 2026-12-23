@@ -279,6 +279,41 @@ describe("composeFrame == khung của bản tham chiếu (từng byte), từ PNG
   );
 });
 
+describe("hài Xích Mãng (mã 3) == khung của bản tham chiếu (từng byte), tờ + bảng nhuộm HAI_MAU (#2001, B 23/12)", () => {
+  it.each((["nam", "nu"] as const).map((g) => [g] as const))(
+    "40x52 %s: mọi hoạt ảnh x mọi khung x 4 hướng",
+    (g) => {
+      const size = "40x52";
+      const a = anchorsOf(size);
+      const S = (Object.values(rig.SIZES) as any[]).find((x) => x.id === size);
+      const images = {
+        ...layersOf(size, g),
+        boots: loadPng(repo(`docs/art/ngoai-hinh/hai/${size}/boots-3-${g}.png`)),
+      };
+      const HAI_MAU = [0xa83a30, 0xe6bc62] as const;
+      const look = { ...ref.LOOKS[g], hai: 3, haiMau: HAI_MAU };
+      const base = palettesOf(look);
+      const pals: LayerPalettes = {
+        ...base,
+        boots: { ...base.boots!, main: ref.rampOf(HAI_MAU[0]), sub: ref.rampOf(HAI_MAU[1]) },
+      };
+      let frames = 0;
+      for (const dir of DIRS)
+        for (const [anim, info] of a.anims)
+          for (let f = 0; f < info.count; f++) {
+            const got = composeFrame(a, images, pals, dir, anim, f)!;
+            const want = ref.composeFrame(S, look, dir, anim, f);
+            expect(
+              Buffer.from(got.data.buffer).equals(Buffer.from(want.data)),
+              `${g} ${dir} ${anim} ${f}`,
+            ).toBe(true);
+            frames++;
+          }
+      expect(frames).toBe(4 * 52);
+    },
+  );
+});
+
 describe("mọi mã tóc (1..8) và mặt (1..6) dựng được từ tờ THẬT của I (#2001, B 23/12)", () => {
   const SIZE = "40x52";
   const HAIRS = [1, 2, 3, 4, 5, 6, 7, 8];

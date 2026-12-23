@@ -66,7 +66,7 @@ export class AvatarLayerStore {
     const out: LookAssets = {
       anchors: this.anchors.value,
       images: images as LayerImages,
-      palettes: layerPalettesOf(spec),
+      palettes: layerPalettesOf(spec, this.o.manifest),
     };
     this.built.set(lookKey, out);
     return out;
