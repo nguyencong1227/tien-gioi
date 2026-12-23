@@ -637,3 +637,36 @@ Tu vi đã tích luỹ KHÔNG bị trừ lại khi tắt (đã là tu vi thật 
 - **Dữ liệu (từ #872 / v0.4.0):** bộ chiêu THẬT của bốn trùm (Xích Mãng, Hắc Giao, Thiên Hàn Vương, Linh Hư Yêu Vương), qua ba cổng công bằng (`bossViolations`, bot né hoàn hảo `boss-data-dodge.test.ts`, `bossBalanceViolations`); số đo ở `docs/CAN_BANG.md` mục "Trùm nhiều chiêu". **Bản chạy thật v0.4.0 bật `BOSS_MOVES=on`** (quyết định lúc phát hành, ghi ở `questions.md`); tắt = xoá dòng `BOSS_MOVES` khỏi `.env` rồi `./prod.sh up` lại (trùm về đánh thường như cũ).
 - **Kiểm đã bật thật sau khi triển khai:** `./prod.sh logs --since 2m game 2>&1 | grep BOSS_MOVES` phải ra dòng `Trùm nhiều chiêu: BẬT (BOSS_MOVES): ...`; nếu ra `[CẢNH BÁO] BOSS_MOVES='...' không hợp lệ` thì giá trị trong `.env.production` bị gõ sai (chỉ `on` / `1` / `true` / `yes` mới bật) và trùm đang chạy như cũ; không ra dòng nào thì cờ chưa tới container (kiểm `.env.production`, rồi `./prod.sh up` lại).
 - **Bí cảnh Linh Hư khi bật:** Linh Hư Yêu Vương có bộ chiêu (vòng nổ, truy kích người xa nhất, dịch chuyển chớp, phân thân): đội 4 người đứng yên vẫn hạ được (~4,6 phút), đội 3 người cần né. Theo dõi `/metrics` và log kiểm toán (`dungeon`) sau khi bật; thấy tỉ lệ thua bí cảnh tăng bất thường thì tắt cờ (mục trên).
+
+## 13. Thử tải một bản đồ yêu tộc / bản đồ mới (`soak:map`, #2435)
+
+Công cụ gọn nhẹ để kiểm chạy thật **một bản đồ duy nhất** (Hồ Lâm Hải, Ma Xà Hoang, U Hùng Lĩnh, Liệt Hổ Hoang, Linh Viên Sơn...) ngay sau khi bản đồ đó được bật sinh quái (`monsterCap`) hoặc thêm chặn đường, thay vì dựng kịch bản tay từng lần. **KHÔNG nối vào CI nightly** (chỉ chạy tay khi nghiệm thu bản đồ mới; tuân thủ trần RAM mục 92: **1 server tạm + tối đa 10 bot**).
+
+### 13.1. Cách chạy
+
+```bash
+# Kiểm nhanh 60 giây (mặc định 10 bot đi săn, tự chọn cảnh giới + bộ chiêu + đan theo bậc quái của bản đồ)
+npm run soak:map -w server -- --map=ma_xa_hoang
+
+# Tuỳ chỉnh số bot (1..10), thời lượng (giây) và bật kiểm chặn đường (AMBUSH=on + AMBUSH_BOTS=on)
+npm run soak:map -w server -- --map=ma_xa_hoang --bots=10 --secs=330 --ambush --out=/tmp/soak-mxh.json
+
+# Bản đồ chưa khai quái (monsterCap rỗng, vd liet_ho_hoang trước lát B): báo gọn và thoát 0, không dựng server
+npm run soak:map -w server -- --map=liet_ho_hoang
+```
+
+- Công cụ tự lấy cổng ngẫu nhiên bằng `freePort()` (từ chối cổng `2567` của bản chạy thật), lưu dữ liệu tạm trong `/tmp/tg-soak-map-*`, tự ngắt bot -> tắt server -> chạy `auditSavesDirectory` -> xoá sạch `/tmp` khi kết thúc.
+- `--bots` bị chặn cứng ở `1..10` để không vượt trần RAM `3 GB` mỗi dev (`QUYET_DINH_M3.md` mục 92). Không chạy song song với `npm test` toàn bộ hay Chrome E2E.
+
+### 13.2. Cách đọc kết quả & tiêu chí đạt
+
+Cuối lượt chạy, `soak:map` in sẵn **bảng Markdown** có thể dán thẳng vào `docs/KIEM_<MAP>_<NGAY>.md`, gồm:
+
+1. **Chỉ số vận hành & toàn vẹn:** số quái phòng `world_<mapId>` khớp tổng `monsterCap` (không thiếu / không vượt trần), tỉ lệ loài thường bị hạ `>= 1` lần, `tickP95 < 10 ms`, `VmRSS`, độ trễ vòng lặp p99, băng thông WS, `writes.failed = 0`, `0` lỗi log server (`classifyServerLogLine`), `0` lỗi phía bot, `auditSavesDirectory` sạch `0` tệp hỏng.
+2. **Bảng chi tiết từng loài theo `monsterCap`:** liệt kê toàn bộ loài thường & trùm đọc tự động từ `shared/src/map.ts` (không viết cứng id). Mọi loài thường phải bị hạ `>= 1` lần; trùm chỉ báo cáo sự có mặt và số lần hạ.
+3. **Mục chặn đường (khi bật `--ambush`):** số lượt `ambushOffer`, số lần vào đấu trường solo, số đấu trường treo lúc kết thúc (phải bằng `0`). Để gặp chặn đường tự nhiên, dùng `--secs>=300` để vượt `AMBUSH_LOGIN_COOLDOWN_MS` (`180 s`).
+
+### 13.3. Khi nào chạy
+
+- Sau mỗi PR lát B (bật `monsterCap` + chặn đường cho một bản đồ yêu tộc mới như U Hùng Lĩnh, Liệt Hổ Hoang, Linh Viên Sơn) trước khi đóng issue nghiệm thu.
+- Khi sửa logic sinh quái, hồi sinh, bảng rơi hoặc AI quái đặc thù của một bản đồ cần kiểm nhanh trên server Colyseus thật.
