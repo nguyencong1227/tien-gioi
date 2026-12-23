@@ -9,7 +9,6 @@ import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 import { MONSTERS } from "@tien-gioi/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { VIEN_TU_LAM } from "../scripts/quai-tu-lam/vien.mjs";
 
 interface Img {
   w: number;
@@ -36,7 +35,20 @@ const url = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const SCRIPT = url("../scripts/gen-assets.mjs");
 const REPO_TU_LAM = url("../../docs/art/tu-lam/");
 const sha = (p: Img) => crypto.createHash("sha256").update(p.data).digest("hex");
-const IDS = Object.keys(VIEN_TU_LAM) as (keyof typeof VIEN_TU_LAM)[];
+interface Loai {
+  ma: string;
+  ten: string;
+  w: number;
+  h: number;
+  muon: string;
+  nhuom: number;
+}
+// nạp qua biến: tệp `.mjs` không có khai báo kiểu
+const VIEN: string = "../scripts/quai-tu-lam/vien.mjs";
+const { VIEN_TU_LAM } = (await import(/* @vite-ignore */ new URL(VIEN, import.meta.url).href)) as {
+  VIEN_TU_LAM: Record<string, Loai>;
+};
+const IDS = Object.keys(VIEN_TU_LAM);
 
 let img: Record<string, Img>;
 let out: string;
@@ -98,20 +110,20 @@ describe("Viên tộc tự làm: khung chung (Q-75..81)", () => {
     const cuoi = MONSTERS.findIndex((m) => m.id === "vien_lao_to");
     const that = MONSTERS.slice(dau, cuoi).map((m) => [m.id, m.name, m.art?.like, m.art?.tint]);
     expect(IDS.map((id) => [id, ...bon(id)])).toEqual(that);
-    function bon(id: keyof typeof VIEN_TU_LAM) {
-      const v = VIEN_TU_LAM[id];
+    function bon(id: string) {
+      const v = VIEN_TU_LAM[id]!;
       return [v.ten, v.muon, v.nhuom];
     }
   });
   it("mã liên tiếp Q-75..Q-81, theo thứ tự MONSTERS", () => {
-    expect(IDS.map((id) => VIEN_TU_LAM[id].ma)).toEqual(
+    expect(IDS.map((id) => VIEN_TU_LAM[id]!.ma)).toEqual(
       Array.from({ length: 7 }, (_, i) => `Q-${75 + i}`),
     );
   });
   it.each(IDS)(
     "%s: cùng CỠ khung với hình đang mượn, đường chân lệch <= 2 px, không chạm mép, hai nhịp khác nhau rõ",
     (id) => {
-      const goc = lang[VIEN_TU_LAM[id].muon]!;
+      const goc = lang[VIEN_TU_LAM[id]!.muon]!;
       for (const b of [0, 1]) {
         const p = moi(id, b);
         expect([p.w, p.h]).toEqual([goc.w, goc.h]);
@@ -133,7 +145,7 @@ describe("Viên tộc tự làm: khung chung (Q-75..81)", () => {
   it.each(IDS)(
     "%s: trang duyệt có T.png hai nhịp, ô hiện tại = khung đang mượn nhân màu, manifest khai đủ thẻ mới, tệp trong repo khớp bản sinh",
     (id) => {
-      const v = VIEN_TU_LAM[id];
+      const v = VIEN_TU_LAM[id]!;
       const t = decode(fs.readFileSync(path.join(out, v.ma, "T.png")));
       expect([t.w, t.h]).toEqual([v.w * 2, v.h]);
       for (const b of [0, 1])
@@ -218,6 +230,9 @@ describe("Viên tộc tự làm: nét riêng từng loài", () => {
     const cau = (b: number) => dem(moi("vien_linh", b), (r, g) => g > 150, [26, 40, 3, 20]);
     for (const b of [0, 1])
       expect(dem(moi("vien_linh", b), la, [9, 26, 3, 11])).toBeGreaterThanOrEqual(20);
+    // vành liền ngang trán (không chỉ vài lá rời)
+    for (const b of [0, 1])
+      expect(dem(moi("vien_linh", b), la, [11, 26, 7 + b, 8 + b])).toBeGreaterThanOrEqual(11);
     expect(cau(0)).toBeGreaterThanOrEqual(20);
     expect(cau(1) - cau(0)).toBeGreaterThanOrEqual(12);
   });
@@ -257,6 +272,8 @@ describe("Viên tộc tự làm: nét riêng từng loài", () => {
     const tay = (b: number) => dem(moi("thinh_kinh_bach_vien", b), da, [36, 44, 3, 13]);
     expect(tay(0)).toBe(0);
     expect(tay(1)).toBeGreaterThanOrEqual(8);
+    // ngón tay tách hẳn khỏi nắm tay: vươn tới hàng 6 trở lên
+    expect(dem(moi("thinh_kinh_bach_vien", 1), da, [36, 44, 3, 7])).toBeGreaterThanOrEqual(2);
   });
   it("Bạch Mi Viên Tôn: hai dải lông mày trắng rủ dài, móng trắng cào XUỐNG ở nhịp 2, vách đá bên phải", () => {
     const trang = dung(0xf6f8ff);
