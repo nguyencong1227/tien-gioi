@@ -17,6 +17,7 @@ import {
   nextAmbushRetreatState,
   parseSoakMapArgs,
   potionsForRealm,
+  summarizeTickSamples,
   type SoakMapMetricsInput,
 } from "./soak-map-lib";
 
@@ -294,5 +295,80 @@ describe("evaluateSoakMap & formatSoakMapMarkdown", () => {
     expect(md).toContain("Đôi Hổ Ấu Rình Mồi (normal)=2");
     expect(md).toContain("`limbo -> rebirth`");
     expect(md).toContain("### Lỗi cần xử lý");
+  });
+
+  it("bỏ mẫu khởi động t=0s khỏi ngưỡng tickP95 theo MỐC THỜI GIAN nhưng vẫn in trong bảng (#2457)", () => {
+    const inp = baseInput({
+      maxTickP95Ms: 18.19,
+      tickSamples: [
+        { t: 0, tickP95: 18.19, tickMax: 18.19 },
+        { t: 10, tickP95: 1.52, tickMax: 3.1 },
+        { t: 20, tickP95: 0.95, tickMax: 2.0 },
+      ],
+    });
+    const ev = evaluateSoakMap(inp);
+    expect(ev.pass).toBe(true);
+    expect(ev.failures).toEqual([]);
+    expect(ev.tickSummary).toEqual({
+      warmupSec: 0,
+      steadyCount: 2,
+      steadyMaxTickP95Ms: 1.52,
+      steadyMaxTickMs: 3.1,
+      warmupTickP95Ms: 18.19,
+    });
+
+    const md = formatSoakMapMarkdown(inp, ev);
+    expect(md).toContain("**ĐẠT**");
+    expect(md).toContain("`1.52 ms`");
+    expect(md).toContain("khởi động t<=0s: `18.19 ms`");
+  });
+
+  it("KHÔNG bỏ mẫu tệ nhất ở t > 0: một mẫu vận hành t=10s >= 10 ms vẫn phải ĐỎ (#2457)", () => {
+    const inp = baseInput({
+      maxTickP95Ms: 12.4,
+      tickSamples: [
+        { t: 0, tickP95: 2.1, tickMax: 2.1 },
+        { t: 10, tickP95: 12.4, tickMax: 15.0 },
+        { t: 20, tickP95: 0.8, tickMax: 1.5 },
+      ],
+    });
+    const ev = evaluateSoakMap(inp);
+    expect(ev.pass).toBe(false);
+    expect(ev.failures.some((f) => f.includes("12.40 ms"))).toBe(true);
+    expect(ev.tickSummary?.steadyMaxTickP95Ms).toBe(12.4);
+  });
+
+  it("không còn mẫu nào sau khởi động (chỉ có t=0s hoặc mảng rỗng) phải ĐỎ — không được xanh rỗng (#2457)", () => {
+    const onlyWarmup = baseInput({
+      maxTickP95Ms: 1.2,
+      tickSamples: [{ t: 0, tickP95: 1.2, tickMax: 1.5 }],
+    });
+    const ev1 = evaluateSoakMap(onlyWarmup);
+    expect(ev1.pass).toBe(false);
+    expect(ev1.failures.some((f) => f.includes("Không có mẫu vận hành"))).toBe(true);
+    const md1 = formatSoakMapMarkdown(onlyWarmup, ev1);
+    expect(md1).toContain("không có mẫu `t > 0s`");
+    expect(md1).toContain("khởi động t<=0s: `1.20 ms`");
+
+    const empty = baseInput({ maxTickP95Ms: 0, tickSamples: [] });
+    const ev2 = evaluateSoakMap(empty);
+    expect(ev2.pass).toBe(false);
+    expect(ev2.failures.some((f) => f.includes("Không có mẫu vận hành"))).toBe(true);
+
+    const tooShort = baseInput({
+      durationSec: 10,
+      warmupSec: 10,
+      maxTickP95Ms: 1.5,
+      tickSamples: [
+        { t: 0, tickP95: 1.5, tickMax: 2.0 },
+        { t: 5, tickP95: 1.1, tickMax: 1.4 },
+        { t: 10, tickP95: 0.9, tickMax: 1.2 },
+      ],
+    });
+    const ev3 = evaluateSoakMap(tooShort);
+    expect(ev3.pass).toBe(false);
+    expect(ev3.failures.some((f) => f.includes("t > 10s"))).toBe(true);
+
+    expect(summarizeTickSamples([], 0).steadyCount).toBe(0);
   });
 });
