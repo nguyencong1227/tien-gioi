@@ -830,17 +830,18 @@ export function veTrum(id, buoc) {
           A,
           5,
         );
-        // trượng: thân cong mấu, chùm lá trên ngọn
+        // trượng: thân cong mấu, chùm lá trên ngọn; nhịp 2 ngọn nghiêng về TRÁI để tán lá không dính lửa tay trái của Hỏa (góp ý B #2485)
+        const ng = nhip ? -6 : 0;
         dai(
           [
             [x + 11, b - 2 + n, 0.9],
             [x + 10, b - 18 + n, 1],
-            [x + 12, b - 30 + n, 1.2],
-            [x + 9, b - 39 + n, 1.4],
+            [x + 12 + ng * 0.4, b - 30 + n, 1.2],
+            [x + 9 + ng, b - 39 + n, 1.4],
           ],
           [0x24140a, 0x4a2e18, 0x7a5030, 0xa87848],
         );
-        if (nhip) quang(x + 9, b - 42 + n, 12, 0xa0ff90, 150);
+        if (nhip) quang(x + 9 + ng, b - 42 + n, 12, 0xa0ff90, 150);
         for (const [lx, ly] of [
           [4, -40],
           [13, -41],
@@ -849,7 +850,7 @@ export function veTrum(id, buoc) {
           [9, -42],
         ])
           khoi(
-            x + lx,
+            x + lx + ng,
             b + ly + n,
             3.4,
             2.6,

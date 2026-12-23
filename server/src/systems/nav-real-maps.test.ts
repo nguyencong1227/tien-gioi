@@ -44,7 +44,7 @@ const BOSS_SITES: Array<{ map: GameMap; def: MonsterKind }> = [...MAPS, ...DUNGE
 );
 
 describe("chỗ sinh trùm trên bản đồ thật", () => {
-  it("có trùm ở các bản đồ thường đã có trùm (không bỏ sót bản đồ nào khi dữ liệu đổi): Lang Hoang có hai trùm (D1 #1466 lát B), Uy Vân Kinh có hai trùm (lát E chương 6), Triều Khư ba trùm (#1663 lát 7-A3), U Hồn Điện hai trùm (lát 8-A3), Kiếm Trạch bốn trùm (#1703 lát 9-D), Liệt Hổ Hoang một trùm (#2480)", () => {
+  it("có trùm ở các bản đồ thường đã có trùm (không bỏ sót bản đồ nào khi dữ liệu đổi): Lang Hoang có hai trùm (D1 #1466 lát B), Uy Vân Kinh có hai trùm (lát E chương 6), Triều Khư ba trùm (#1663 lát 7-A3), U Hồn Điện hai trùm (lát 8-A3), Kiếm Trạch bốn trùm (#1703 lát 9-D), Liệt Hổ Hoang một trùm (#2480), Linh Viên Sơn hai trùm (#2486)", () => {
     expect(BOSS_SITES.map((s) => `${s.map.def.id}:${s.def.id}`).sort()).toEqual(
       [
         "am_suong:hac_giao",
@@ -53,6 +53,8 @@ describe("chỗ sinh trùm trên bản đồ thật", () => {
         "ho_lam_hai:van_tuong_ho_vuong",
         "ma_xa_hoang:bach_mieu_xa_vuong",
         "ma_xa_hoang:huyen_lan_xa_quan",
+        "linh_vien_son:thinh_phap_vien_vuong",
+        "linh_vien_son:vien_lao_to",
         "han_van:thien_han_vuong",
         "lac_ha:mang",
         "kiem_trach:co_chien_khoi_tuong",
