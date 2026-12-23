@@ -594,15 +594,19 @@ describe("Viên tộc (Linh Viên Sơn): dữ liệu (hình mượn, bậc Hóa 
       );
   });
 
-  it("SINH ở lát Viên-B: Lạc Hà / Uy Vân Kinh không sinh loài Viên nào; Linh Viên Sơn sinh ĐÚNG bảy loài (tổng 64 < 70), mọi loài khác (kể cả hai trùm) 0", () => {
+  it("SINH ở lát Viên-B / Viên-C: Lạc Hà / Uy Vân Kinh không sinh loài Viên nào; Linh Viên Sơn sinh ĐÚNG bảy loài + hai trùm (tổng 66 < 70), mọi loài khác 0", () => {
     const lvs = getMap("linh_vien_son")!;
     for (const map of ["lac_ha", "uy_van"])
       for (const id of VIEN_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
     for (const id of VIEN_TOC) expect(lvs.monsterCapOf(id), id).toBeGreaterThan(0);
     for (const m of MONSTERS)
-      if (!VIEN_TOC.includes(m.id as (typeof VIEN_TOC)[number]))
+      if (![...VIEN_TOC, ...TRUM_VIEN].includes(m.id as never))
         expect(lvs.monsterCapOf(m.id), `linh_vien_son ${m.id}`).toBe(0);
     expect(VIEN_TOC.reduce((a, id) => a + lvs.monsterCapOf(id), 0)).toBe(64);
+    for (const id of TRUM_VIEN) {
+      expect(lvs.monsterCapOf(id), id).toBe(1);
+      expect(getMap("uy_van")!.monsterCapOf(id), id).toBe(0);
+    }
   });
 });
 
@@ -627,19 +631,20 @@ describe("Viên tộc: Hóa Thần, cùng nhịp Dã Lang (không cày sớm, kh
   });
 });
 
-// ---- Hai trùm Viên tộc ở Linh Viên Sơn (lát Viên-A2, #2443): CHƯA SINH. ----
+// ---- Hai trùm Viên tộc ở Linh Viên Sơn (lát Viên-A2, #2443; sinh từ #2486). ----
 const TRUM_VIEN = ["vien_lao_to", "thinh_phap_vien_vuong"] as const;
 
 describe("Viên tộc: hai trùm (lát Viên-A2): kind `boss: true` mượn khung ho, bộ chiêu qua `bossViolations`", () => {
-  it("dữ liệu: bậc Hóa Thần, `art` mượn `ho` (radius <= 6 px), CHƯA SINH, máu / công ngang trùm Uy Vân Kinh cùng vai", () => {
+  it("dữ liệu: bậc Hóa Thần, `art` mượn `ho` (radius <= 6 px), chỉ sinh ở Linh Viên Sơn, máu / công ngang trùm Uy Vân Kinh cùng vai", () => {
     for (const id of TRUM_VIEN) {
       const m = MONSTER_BY_ID[id];
       expect(m.boss, id).toBe(true);
       expect(MONSTER_REALM[id], id).toBe(5);
       expect(m.art?.like, id).toBe("ho");
       expect(Math.abs(m.radius - MONSTER_BY_ID.ho.radius), id).toBeLessThanOrEqual(6);
-      for (const map of ["linh_vien_son", "lac_ha", "uy_van"])
+      for (const map of ["lac_ha", "uy_van"])
         expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+      expect(getMap("linh_vien_son")!.monsterCapOf(id), id).toBe(1);
     }
     expect(monsterArtViolations()).toEqual([]);
     const pairs = [

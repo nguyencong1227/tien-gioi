@@ -1219,7 +1219,7 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "uy_van_dong",
       },
     ],
-    // Viên tộc (#2465 lát Viên-B): bảy loài, tổng 64 (< 70). Phải khớp thuộc tính `monsterCap` trong `shared/maps/linh_vien_son.json` / `.logic.json`: sửa cả ba chỗ.
+    // Viên tộc (#2465 lát Viên-B, hai trùm #2486 lát Viên-C): bảy loài + hai trùm, tổng 66 (< 70). Phải khớp thuộc tính `monsterCap` trong `shared/maps/linh_vien_son.json` / `.logic.json`: sửa cả ba chỗ.
     monsterCap: {
       da_vien: 14,
       vien_con: 12,
@@ -1228,6 +1228,8 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
       vien_tinh_anh: 4,
       thinh_kinh_bach_vien: 8,
       bach_mi_vien_ton: 6,
+      vien_lao_to: 1,
+      thinh_phap_vien_vuong: 1,
     },
   },
 ];

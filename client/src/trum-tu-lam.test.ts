@@ -396,6 +396,22 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
       expect(n1, ten).toBeGreaterThanOrEqual(6);
       expect(tren0 - tren1, ten).toBeGreaterThanOrEqual(nhac);
     }
+    // nhịp 2: tán lá của Mộc KHÔNG dính lửa tay trái của Hỏa (góp ý B #2485): hở >= 2 cột giữa lá phải nhất và lửa trái nhất
+    {
+      const p = moi("ngu_to_tan_tran", 1);
+      let la = -1;
+      let lua = p.w;
+      for (let y = 30; y < 56; y++)
+        for (let x = 34; x < 70; x++) {
+          const [r, g, bb] = rgb(p, x, y);
+          const c = (r << 16) | (g << 8) | bb;
+          if (!solid(p, x, y)) continue;
+          if (c === 0x123018 || c === 0x2a6a34 || c === 0x58a848) la = Math.max(la, x);
+          if (c === 0xd84018 || c === 0xff9a30) lua = Math.min(lua, x);
+        }
+      expect(la).toBeGreaterThan(40);
+      expect(lua - la).toBeGreaterThanOrEqual(2);
+    }
     // dáng: đỉnh đầu (hàng có da đồng cao nhất) so với mặt bệ khác nhau, thổ lùn nhất, hỏa / kim cao nhất
     const da = (c: number) => c === 0xa87848 || c === 0x6e4a2c || c === 0xc89878;
     const cao = [
