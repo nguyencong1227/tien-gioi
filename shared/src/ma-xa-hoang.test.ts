@@ -15,6 +15,9 @@ import {
   getMap,
   type GameMap,
 } from "./map";
+import { NPCS } from "./npcs";
+
+const NPC_IDS = ["huong_hoa_tram_truong", "huong_hoa_mi_dien"] as const;
 
 let amSuong: GameMap;
 let maXa: GameMap;
@@ -106,5 +109,46 @@ describe("Ma Xà Hoang: đăng ký bản đồ yêu tộc thứ hai (mục 83 A5
       doc_thiem: 18,
       hac_giao: 6,
     });
+  });
+});
+
+describe("Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2; A chốt (b) Kim Cương Tự, 23/12)", () => {
+  // Hai NPC trạm — CHỈ lời thoại + móc truyện, KHÔNG việc phụ / exp (chờ trần Kim Đan nới).
+  // Đứng trong trấn, ô đi được, KHÔNG đè điểm hồi sinh (`townPx`), cách nhau > 64 px (bài học nit B ở #2357).
+  const npcs = () => NPC_IDS.map((id) => NPCS.find((n) => n.id === id)!);
+
+  it("có đúng hai NPC của Ma Xà Hoang, mỗi người đủ tên / danh xưng / lời thoại 4-5 dòng", () => {
+    expect(NPCS.filter((n) => n.mapId === MA_XA_HOANG_ID).map((n) => n.id)).toEqual([...NPC_IDS]);
+    for (const n of npcs()) {
+      expect(n, "tồn tại").toBeDefined();
+      expect(n.name.length).toBeGreaterThan(0);
+      expect(n.title.length).toBeGreaterThan(0);
+      expect(n.dialog.length).toBeGreaterThanOrEqual(4);
+      expect(n.dialog.length).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it("đứng TRONG trấn, ô đi được, không đè điểm hồi sinh (cách tâm > 48 px) và cách nhau > 64 px", () => {
+    // Đột biến ĐỎ: đặt Trầm Thạch đúng `townPx` (2048, 3136) -> cách tâm 0 -> ĐỎ; đặt vào ô chặn (cây / đá) -> ĐỎ; dời sát Chu Bảo -> ĐỎ.
+    for (const n of npcs()) {
+      expect(maXa.inTown(n.x, n.y), `${n.id} trong trấn`).toBe(true);
+      expect(maXa.isBlockedPx(n.x, n.y), `${n.id} ô không chặn`).toBe(false);
+      expect(maXa.circleBlocked(n.x, n.y, 14), `${n.id} thân không chạm vật chặn`).toBe(false);
+      expect(
+        Math.hypot(n.x - maXa.townPx.x, n.y - maXa.townPx.y),
+        `${n.id} cách tâm trấn`,
+      ).toBeGreaterThan(48);
+    }
+    const [a, b] = npcs();
+    expect(Math.hypot(a.x - b.x, a.y - b.y), "hai NPC cách nhau").toBeGreaterThan(64);
+  });
+
+  it("lời thoại KHÔNG xưng 'bạn', KHÔNG lộ tên thật Thích Không (chân tướng để dành chương 10; A review #2462)", () => {
+    // Đột biến ĐỎ: thêm "Thích Không" vào dialog[1] của Chu Bảo -> ĐỎ (lộ chân tướng sớm ở Ma Xà Hoang, chương 6-7).
+    for (const n of npcs())
+      for (const line of n.dialog) {
+        expect(line.includes("bạn"), `${n.id}: xưng bạn`).toBe(false);
+        expect(line.includes("Thích Không"), `${n.id}: lộ tên thật sớm`).toBe(false);
+      }
   });
 });
