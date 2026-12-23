@@ -8,7 +8,7 @@ const bam = (x, y) =>
   ((((x + 11) * 73856093) ^ ((y + 7) * 19349663) ^ ((x * y + 3) * 83492791)) >>> 0) % 100;
 
 /** Bộ cọ của một khung: khối / chi có viền trong màu `R[0]`, `long` = độ gợn lông (0 = da trơn). */
-function co(v) {
+export function co(v) {
   const to = (R, l, x, y, long) => {
     const h = bam(x, y);
     const g = long ? (h < 22 ? -long : h > 82 ? long : 0) : 0;
