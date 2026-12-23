@@ -187,15 +187,15 @@ describe("hình CONE (HU-22 Hỏa Vân Kiếm): vệt trăng khuyết quét quan
       expect(dem(khung("HU-22", k), (_r, _g, _b, a) => a === 255)).toBeLessThan(30);
     expect(dem(khung("HU-22", 2), (_r, _g, _b, a) => a === 255)).toBeGreaterThan(400);
   });
-  it("đầu vệt NÓNG (lõi gần trắng) ở khung đang quét, mép ngoài có LƯỠI LỬA (bán kính điểm đặc ngoài cùng dao động)", () => {
+  it("đầu vệt NÓNG (đúng màu lõi trắng nóng 0xfff6d0 của bảng Hỏa) ở khung đang quét, mép ngoài GỒ GHỀ thành lưỡi lửa (tổng chênh bán kính ngoài giữa các tia góc kề nhau)", () => {
     const loi = (r0: number, g: number, b: number, a: number) =>
-      a === 255 && r0 > 240 && g > 220 && b > 150;
+      a === 255 && r0 === 0xff && g === 0xf6 && b === 0xd0;
     expect(dem(khung("HU-22", 1), loi)).toBeGreaterThanOrEqual(6);
     expect(dem(khung("HU-22", 2), loi)).toBeGreaterThanOrEqual(6);
-    // bán kính ngoài cùng theo từng tia góc: lưỡi lửa làm nó lệch nhau >= 5 px giữa các tia
+    // bán kính ngoài cùng theo từng tia góc (bước 0,04 rad); lưỡi lửa làm các tia kề nhau lệch nhau (cung trơn: ~37, có lưỡi: ~77)
     const f = khung("HU-22", 2);
     const ngoai: number[] = [];
-    for (let g = -0.9; g <= 0.9; g += 0.05) {
+    for (let g = -0.9; g <= 0.9; g += 0.04) {
       let m = 0;
       for (let rr = 30; rr < 70; rr += 0.5) {
         const x = Math.round(nx + Math.cos(g) * rr);
@@ -204,7 +204,9 @@ describe("hình CONE (HU-22 Hỏa Vân Kiếm): vệt trăng khuyết quét quan
       }
       if (m) ngoai.push(m);
     }
-    expect(Math.max(...ngoai) - Math.min(...ngoai)).toBeGreaterThanOrEqual(5);
+    let go = 0;
+    for (let i = 1; i < ngoai.length; i++) go += Math.abs(ngoai[i]! - ngoai[i - 1]!);
+    expect(go).toBeGreaterThanOrEqual(55);
   });
 });
 
