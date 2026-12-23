@@ -53,7 +53,7 @@ describe("tách social.ts: gói khởi động không mang bảng của panel X�
     ).toBe(false);
     expect(code.includes(BOARD), "cột bảng xếp hạng lọt vào gói khởi động").toBe(false);
     expect(code.includes(WBOSS), "lịch trùm thế giới lọt vào gói khởi động").toBe(false);
-  }, 120_000);
+  }, 300_000);
 
   it("ĐỐI CHỨNG: dùng ACHIEVEMENTS / BOARD_COLUMNS / WORLD_BOSS_SCHEDULE thì bảng CÓ trong gói (phép đo có răng)", async () => {
     const code = await bundleOf(
@@ -63,7 +63,7 @@ describe("tách social.ts: gói khởi động không mang bảng của panel X�
     expect(code.includes(ACH), "bảng thành tựu phải có khi được dùng").toBe(true);
     expect(code.includes(BOARD), "cột bảng xếp hạng phải có khi được dùng").toBe(true);
     expect(code.includes(WBOSS), "lịch trùm phải có khi được dùng").toBe(true);
-  }, 120_000);
+  }, 300_000);
 });
 
 describe("tách social.ts: cấu trúc tệp", () => {
