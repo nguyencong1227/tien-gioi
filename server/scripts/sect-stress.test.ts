@@ -222,17 +222,35 @@ describe("Thử tải & Stress test Tông môn (M3.6, Issue #231)", () => {
       await waitFor(() => leader.me()?.sect === "", 3000, `leader ${g} giải tán`);
     }
 
-    // Đo tick World: phải mượt mà < 10ms. Đo CPU time (process.cpuUsage) thay wall-clock
-    // (performance.now): wall-clock phồng lên dưới CPU contention bên ngoài (nhiều dev chạy
-    // vitest song song chiếm CPU) -> red oan ~13 ms dưới full-suite parallel (l179/l184), trong
-    // khi chạy lẻ luôn < 10 ms. CPU time chỉ tính work của process này -> robust với contention
-    // ngoài, vẫn bắt regression thật (tick chậm tiêu tốn CPU). cpuUsage trả microsecond -> /1000 = ms.
-    const cpu0 = process.cpuUsage();
-    for (let i = 0; i < 20; i++) {
-      WorldRoomClass.hub.worlds.forEach((world) => tickWorld(world, 50));
+    // Đo tick World: phải mượt mà < 10ms. Ưu tiên CPU time của LUỒNG HIỆN TẠI chạy vòng tick
+    // (process.threadCpuUsage, Node 22.23+ backport) thay wall-clock (performance.now): wall-clock
+    // phồng dưới CPU contention bên ngoài -> red oan ~13 ms dưới full-suite parallel (l179/l184).
+    // Quan trọng: vitest repo chạy pool "threads" (vitest.config.ts) -> các tệp test song song là
+    // worker thread CÙNG một tiến trình, nên process.cpuUsage() trong worker là số đo TOÀN tiến
+    // trình (gộp CPU worker anh em, phồng tới ~maxWorkers lần — A đo 258 ms vs threadCpuUsage 49 ms
+    // trong cửa sổ 50 ms dưới 4 worker bận; B đo 1198 ms dưới 3 worker đốt CPU) -> có thể vượt 10 ms
+    // red oan hơn cả wall-clock. threadCpuUsage chỉ tính thread chạy vòng tick -> robust với contention
+    // worker anh em lẫn tiến trình ngoài, vẫn bắt regression thật (tick chậm tiêu tốn CPU).
+    // @types/node 22.18 KHÔNG khai hàm này -> declare kiểu cục bộ; runtime KHÔNG có (Node < 22.23
+    // không backport) thì lùi về wall-clock (vẫn bắt regression, chỉ kém robust contention).
+    const threadCpuUsage = (
+      process as unknown as { threadCpuUsage?: () => { user: number; system: number } }
+    ).threadCpuUsage;
+    let avgTickMs: number;
+    if (threadCpuUsage) {
+      const before = threadCpuUsage();
+      for (let i = 0; i < 20; i++) {
+        WorldRoomClass.hub.worlds.forEach((world) => tickWorld(world, 50));
+      }
+      const after = threadCpuUsage();
+      avgTickMs = (after.user + after.system - before.user - before.system) / 1000 / 20; // microsecond -> ms / 20 iter
+    } else {
+      const t0 = performance.now();
+      for (let i = 0; i < 20; i++) {
+        WorldRoomClass.hub.worlds.forEach((world) => tickWorld(world, 50));
+      }
+      avgTickMs = (performance.now() - t0) / 20;
     }
-    const cpu1 = process.cpuUsage();
-    const avgTickMs = (cpu1.user + cpu1.system - cpu0.user - cpu0.system) / 1000 / 20; // tổng CPU / 20 iteration
     expect(avgTickMs).toBeLessThan(10);
   });
 
