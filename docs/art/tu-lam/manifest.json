@@ -1689,6 +1689,58 @@
         }
       ]
     },
+    "T-21": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-21/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng 120x108 x2 nhịp: đế vương áo bào tím đen viền vàng, vương miện gãy một ngọn + đôi sừng ngà, mắt vàng, giáp vai gai, xích phong ấn đứt ở cổ tay, gấu áo tan khói",
+          "co_goc": [120, 108],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-22": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-22/T.png",
+          "chu_thich": "Ngọc Diện Hồ Cơ 64x64 x2 nhịp (khung MỚI): hồ nữ hoá hình, mặt ngọc trắng, tai cáo, búi tóc đen trâm vàng, áo lụa hồng, quạt vàng, ba đuôi cáo kem xoè sau lưng, hồ hoả hồng bay quanh",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-23": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-23/T.png",
+          "chu_thich": "Vạn Tướng Hồ Vương 72x72 x2 nhịp (khung MỚI): hồ vương lông vàng kim đứng nghiêng, chín đuôi xoè quạt sau lưng mũi bạc, mặt che mặt nạ trắng vân vàng chỉ lộ khe mắt đỏ, bóng ảo phân thân mờ phía sau",
+          "co_goc": [72, 72],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-24": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-24/T.png",
+          "chu_thich": "Huyền Lân Xà Quân 64x64 x2 nhịp (khung MỚI): mãng xà vảy đen ánh lục cuộn hai vòng, cổ dựng cao bụng ngà, mắt vàng lục, vảy bám tro hương xám, ba nén hương cháy đỏ cắm giữa vòng cuộn, khói hương bay",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "VP-001": {
       "phuong_an": [
         {

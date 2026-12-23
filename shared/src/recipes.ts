@@ -547,6 +547,26 @@ export const PHU_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Bộ V Hóa Thần: ba công thức THAY THẾ bằng nguyên liệu Hổ tộc (#2439 lát Hổ-A3) ở cùng thợ Tuyết Đao Quan: CÙNG đầu ra / phí / NPC, đổi 1:1 một phần nguyên liệu sói sang nguyên liệu Hổ (cùng giá), VẪN cần
+// nguyên liệu Lang Hoang. TÁCH khỏi `HOA_THAN_RECIPES` nên công thức gốc và mô hình `hoa-than-kinh-te.ts` không đổi. Nguyên liệu Hổ gom chậm hơn sói nên đây không phải đường tắt (`ho-cop-duong-tat.test.ts`).
+export const HOA_THAN_COP_RECIPES: RecipeDef[] = [
+  rh("ren_kiem_nanh_nguyet_cop", "kiem_nanh_nguyet", 25200, [
+    ["nanh_nguyet", 9],
+    ["ho_nha", 5],
+    ["hon_tinh_thien_lang", 2],
+  ]),
+  rh("ren_bao_huyet_nguyet_cop", "bao_huyet_nguyet", 33600, [
+    ["bi_lang_hoang", 12],
+    ["ho_bi", 6],
+    ["cot_lang_vuong", 8],
+  ]),
+  rh("ren_phu_hon_thien_lang_cop", "phu_hon_thien_lang", 21000, [
+    ["nanh_nguyet", 10],
+    ["cot_lang_vuong", 3],
+    ["ho_cot", 3],
+  ]),
+];
+
 export const RECIPES: RecipeDef[] = [
   r("ren_lang_nha_kiem", "lang_nha_kiem", [
     ["nanh_soi", 8],
@@ -594,6 +614,7 @@ export const RECIPES: RecipeDef[] = [
   ...DAI_THUA_RECIPES,
   ...DO_KIEP_RECIPES,
   ...PHU_RECIPES,
+  ...HOA_THAN_COP_RECIPES,
 ];
 
 export const RECIPE_BY_ID: Record<string, RecipeDef> = Object.fromEntries(

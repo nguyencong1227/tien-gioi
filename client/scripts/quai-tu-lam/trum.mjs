@@ -54,6 +54,54 @@ export const TRUM_TU_LAM = {
     chu_thich:
       "Hổ Hoàng Tàn Hồn 126x88 x2 nhịp: hổ hồn tàn đen than vai u cao, vằn than hồng rực, bờm lửa dọc gáy, mắt rực, nanh kiếm; nửa sau tan thành tàn tro bay, đuôi cháy thành ngọn lửa",
   },
+  tan_hon_yeu_hoang: {
+    ma: "T-21",
+    goi: "atlas-do_kiep",
+    w: 120,
+    h: 108,
+    giap: 0x3a2a4c,
+    hon: 0x8a5ac8,
+    kiem: 0xf0d078,
+    mat: 0xfff0b0,
+    chu_thich:
+      "Tàn hồn Yêu Hoàng 120x108 x2 nhịp: đế vương áo bào tím đen viền vàng, vương miện gãy một ngọn + đôi sừng ngà, mắt vàng, giáp vai gai, xích phong ấn đứt ở cổ tay, gấu áo tan khói",
+  },
+  ngoc_dien_ho_co: {
+    ma: "T-22",
+    goi: "moi",
+    w: 64,
+    h: 64,
+    giap: 0xc8608c,
+    hon: 0xffa8d0,
+    kiem: 0xf0c060,
+    mat: 0xffe27a,
+    chu_thich:
+      "Ngọc Diện Hồ Cơ 64x64 x2 nhịp (khung MỚI): hồ nữ hoá hình, mặt ngọc trắng, tai cáo, búi tóc đen trâm vàng, áo lụa hồng, quạt vàng, ba đuôi cáo kem xoè sau lưng, hồ hoả hồng bay quanh",
+  },
+  van_tuong_ho_vuong: {
+    ma: "T-23",
+    goi: "moi",
+    w: 72,
+    h: 72,
+    giap: 0xf0c070,
+    hon: 0xfff0c8,
+    kiem: 0xfff4d8,
+    mat: 0xff4030,
+    chu_thich:
+      "Vạn Tướng Hồ Vương 72x72 x2 nhịp (khung MỚI): hồ vương lông vàng kim đứng nghiêng, chín đuôi xoè quạt sau lưng mũi bạc, mặt che mặt nạ trắng vân vàng chỉ lộ khe mắt đỏ, bóng ảo phân thân mờ phía sau",
+  },
+  huyen_lan_xa_quan: {
+    ma: "T-24",
+    goi: "moi",
+    w: 64,
+    h: 64,
+    giap: 0x1a2e2a,
+    hon: 0xb8b4aa,
+    kiem: 0xffa040,
+    mat: 0xd8f060,
+    chu_thich:
+      "Huyền Lân Xà Quân 64x64 x2 nhịp (khung MỚI): mãng xà vảy đen ánh lục cuộn hai vòng, cổ dựng cao bụng ngà, mắt vàng lục, vảy bám tro hương xám, ba nén hương cháy đỏ cắm giữa vòng cuộn, khói hương bay",
+  },
 };
 
 const NGAY = "2026-12-21";
@@ -636,6 +684,592 @@ export function veTrum(id, buoc) {
       v.hoa(x - buoc, y - buoc, E[2], 200);
       v.hoa(x - buoc + 1, y - buoc, E[1], 110);
     }
+  }
+  if (id === "tan_hon_yeu_hoang") {
+    const T = thang(p.giap, 5, { toi: 0x08040e, sang: 0x9a86b8 }); // áo bào tím đen
+    const V = thang(p.kiem, 4, { toi: 0x5a3a10, sang: 0xfffae0 }); // vàng
+    const X = thang(0xd8ccb0, 4, { toi: 0x4a4030, sang: 0xffffff }); // sừng ngà
+    const bob = nhip ? -1 : 0;
+    const Y = (y) => y + bob;
+    const cx = 60;
+    // --- quầng tối sau lưng + tia gai (vầng hào quang của đế vương bị phong)
+    for (let y = 2; y < 96; y++)
+      for (let x = 10; x < 110; x++) {
+        const d = Math.hypot((x - cx) / 48, (y - 46) / 44);
+        if (d < 1) v.hoa(x, y, p.hon, Math.round(70 * (1 - d) ** 0.7));
+      }
+    for (let i = 0; i < 9; i++) {
+      const g = Math.PI + 0.25 + (i / 8) * (Math.PI - 0.5) + (nhip ? 0.03 : 0);
+      const r0 = 24;
+      const r1 = 36 + (i % 2) * 4;
+      v.da(
+        [
+          [cx + Math.cos(g - 0.06) * r0, Y(46) + Math.sin(g - 0.06) * r0],
+          [cx + Math.cos(g) * r1, Y(46) + Math.sin(g) * r1],
+          [cx + Math.cos(g + 0.06) * r0, Y(46) + Math.sin(g + 0.06) * r0],
+        ],
+        (x) => (x < cx ? T[2] : T[1]),
+      );
+      v.px(cx + Math.cos(g) * r1, Y(46) + Math.sin(g) * r1, V[2]);
+    }
+    // --- áo bào: thân hình thang rộng dần xuống, tô theo pháp tuyến giả (trái sáng), gấu rách
+    v.da(
+      [
+        [cx - 16, Y(40)],
+        [cx + 16, Y(40)],
+        [cx + 32, Y(86)],
+        [cx - 32, Y(86)],
+      ],
+      (x, y) => {
+        const t = (y - Y(40)) / 46;
+        const u = (x - cx) / (16 + t * 16);
+        return bac(T, Math.max(0, Math.min(1, 0.55 - u * 0.45 - t * 0.15)), x, y);
+      },
+    );
+    // gấu áo tan thành khói (bán trong suốt, mép răng cưa đổi theo nhịp)
+    for (let y = 86; y < 100; y++) {
+      const t = (y - 86) / 14;
+      for (let x = cx - 33; x <= cx + 33; x++) {
+        const rach = Math.sin(x * 0.8 + (nhip ? 1.4 : 0)) * 3 + Math.sin(x * 0.31) * 2;
+        if (y > 92 + rach) continue;
+        v.px(x, Y(y), x < cx ? T[1] : T[0], Math.round(220 * (1 - t)));
+      }
+    }
+    // viền vàng: cổ áo chữ V, đường giữa, đai lưng
+    net(cx - 10, Y(41), cx, Y(56), 1.6, V[2]);
+    net(cx + 10, Y(41), cx, Y(56), 1.6, V[1]);
+    net(cx, Y(56), cx, Y(86), 1.4, V[1]);
+    v.chunhat(cx - 18, Math.round(Y(64)), cx + 18, Math.round(Y(66)), (x) =>
+      x < cx ? V[2] : V[1],
+    );
+    // --- tay áo rộng buông + bao tay, XÍCH PHONG ẤN đứt treo ở cổ tay
+    for (const s of [-1, 1]) {
+      const vx = cx + s * 24;
+      for (let t = 0; t <= 1; t += 0.05)
+        khoi(vx + s * t * 8, Y(48 + t * 22), 7 - t * 1.5, 6, T, { lech: s < 0 ? 0.05 : -0.05 });
+      const wx = vx + s * 8;
+      const wy = Y(70);
+      khoi(wx, wy, 5, 3, V, { lech: 0.1 }); // vòng xiềng vàng
+      // mắt xích rủ xuống, mắt cuối đứt hở
+      for (let k = 0; k < 4; k++) {
+        const lx = wx + s * (k % 2) * 1.5;
+        const ly = wy + 5 + k * 3.8 + (nhip ? k * s * 0.4 : 0);
+        for (let g = 0; g < Math.PI * 2; g += 0.25) {
+          if (k === 3 && g > 0.6 && g < 2.2) continue; // mắt cuối đứt
+          v.px(lx + Math.cos(g) * 1.8, ly + Math.sin(g) * 2.4, g < Math.PI ? V[1] : V[3]);
+        }
+      }
+    }
+    // --- giáp vai lớn có gai, viền vàng
+    for (const s of [-1, 1]) {
+      khoi(cx + s * 19, Y(42), 11, 7, T, { lech: 0.1 });
+      net(cx + s * 9, Y(37), cx + s * 29, Y(41), 1.4, V[2]);
+      for (const [dx, cao] of [
+        [12, 12],
+        [20, 9],
+      ])
+        v.da(
+          [
+            [cx + s * (dx - 3), Y(38)],
+            [cx + s * (dx + 4), Y(38 - cao)],
+            [cx + s * (dx + 3), Y(40)],
+          ],
+          s < 0 ? T[3] : T[2],
+        );
+    }
+    // --- lõi sáng ở ngực
+    for (let yy = -6; yy <= 6; yy++)
+      for (let xx = -6; xx <= 6; xx++) {
+        const d = Math.hypot(xx, yy) / 6;
+        if (d < 1) v.hoa(cx + xx, Y(58) + yy, p.kiem, Math.round(120 * (1 - d)));
+      }
+    khoi(cx, Y(58), 2.6, 2.6, V, { lech: 0.3 });
+    // --- đầu: mặt tối, đôi sừng cong ngà, vương miện vàng gãy một ngọn, mắt vàng rực
+    for (const s of [-1, 1])
+      for (let t = 0; t <= 1; t += 0.05) {
+        const x = cx + s * (7 + t * 12 + t * t * 3);
+        const y = Y(25 - t * 16 + t * t * 5);
+        khoi(x, y, 3.2 - t * 2.2, 3.2 - t * 2.2, X, { lech: 0.05 });
+      }
+    khoi(cx, Y(27), 8.5, 9, T, { lech: 0.04 });
+    v.elip(cx, Y(29), 6, 4.6, 0x06030a);
+    for (const ex of [-3, 3]) {
+      for (let yy = -2; yy <= 2; yy++)
+        for (let xx = -3; xx <= 3; xx++)
+          if (xx * xx + yy * yy * 2 <= 9) v.hoa(cx + ex + xx, Y(28) + yy, p.kiem, 110);
+      v.chunhat(cx + ex - 1, Math.round(Y(28)), cx + ex + 1, Math.round(Y(28)), p.mat);
+    }
+    // vương miện: vành vàng + năm ngọn, ngọn thứ tư GÃY (cụt, mặt gãy xiên)
+    v.chunhat(cx - 8, Math.round(Y(18)), cx + 8, Math.round(Y(20)), (x) => (x < cx ? V[3] : V[2]));
+    for (const [dx, cao] of [
+      [-6, 6],
+      [-3, 8],
+      [0, 11],
+      [3, 3],
+      [6, 6],
+    ])
+      v.da(
+        [
+          [cx + dx - 1.6, Y(18)],
+          [cx + dx + (cao === 3 ? 1.5 : 0), Y(18 - cao)],
+          [cx + dx + 1.6, Y(18)],
+        ],
+        dx <= 0 ? V[3] : V[2],
+      );
+    v.px(cx, Y(8), 0xffffff);
+  }
+  if (id === "ngoc_dien_ho_co") {
+    // Khung MỚI 64x64 (trùm Kim Đan bán kính 21 hiện mượn hình Hắc Hổ 48x48; trùm cùng bậc bán kính 22-24 như Xích Mãng / Thanh Xà dùng 64x64).
+    const A = thang(p.giap, 5, { toi: 0x3a0a24, sang: 0xffe8f0 }); // áo lụa hồng
+    const L = thang(0xf4ecf0, 4, { toi: 0x9a8094, sang: 0xffffff }); // áo lót trắng / lông đuôi
+    const V = thang(p.kiem, 4, { toi: 0x6a4010, sang: 0xfff8d8 }); // vàng
+    const N = thang(0xf2ece6, 4, { toi: 0xa89098, sang: 0xffffff }); // mặt ngọc
+    const D = thang(0xf6d4a8, 5, { toi: 0x9a5048, sang: 0xfffaf0, cao: 0.7 }); // lông đuôi kem đào
+    const TOC = thang(0x2a1a2a, 4, { toi: 0x080408, sang: 0x6a5470 });
+    const bob = nhip ? -1 : 0;
+    const Y = (y) => y + bob;
+    const cx = 32;
+    v.bong(cx, 60, 15, 2.6, 80);
+    // --- hồ hoả: đốm lửa hồng lơ lửng (quầng bán trong suốt + lõi sáng), đổi chỗ theo nhịp
+    const hoaHo = (x, y, r) => {
+      for (let yy = -r; yy <= r; yy++)
+        for (let xx = -r; xx <= r; xx++) {
+          const d = Math.hypot(xx, yy) / r;
+          if (d < 1) v.hoa(x + xx, y + yy, p.hon, Math.round(150 * (1 - d) ** 1.3));
+        }
+      const F = [0xe05090, 0xff88bc, 0xffc8e0, 0xffffff];
+      v.da(
+        [
+          [x - 2.2, y + 0.5],
+          [x + (nhip ? 0.8 : -0.8), y - 4.5],
+          [x + 2.2, y + 0.5],
+        ],
+        F[1],
+      );
+      khoi(x, y + 0.6, 2.2, 2, F, { lech: 0.25 });
+      v.px(x, y, 0xffffff);
+    };
+    // --- BA ĐUÔI CÁO xoè sau lưng (bezier bậc hai gốc ở hông): phình giữa thuôn mũi, mũi trắng, lắc theo nhịp
+    const lac = nhip ? 2 : 0;
+    const DUOI = [
+      [
+        [30, 46],
+        [9, 50],
+        [7 + lac * 0.5, 30 - lac],
+      ],
+      [
+        [30, 44],
+        [10, 36],
+        [12 + lac, 9],
+      ],
+      [
+        [34, 44],
+        [58, 46],
+        [57 - lac * 0.5, 17 + lac],
+      ],
+    ];
+    for (const [[x0, y0], [x1, y1], [x2, y2]] of DUOI)
+      for (let t = 0; t <= 1; t += 0.025) {
+        const q = 1 - t;
+        const x = q * q * x0 + 2 * q * t * x1 + t * t * x2;
+        const y = Y(q * q * y0 + 2 * q * t * y1 + t * t * y2);
+        const day = 2 + Math.sin(Math.PI * Math.min(1, t * 0.95)) * 4.4;
+        khoi(x, y, day, day, t > 0.8 ? L : D, { lech: t > 0.8 ? 0.22 : 0.08 });
+      }
+    // --- áo dài: vạt ngoài hồng loe xuống, vạt trong trắng hở giữa, gấu lượn
+    v.da(
+      [
+        [cx - 8, Y(28)],
+        [cx + 8, Y(28)],
+        [cx + 16, Y(58)],
+        [cx - 16, Y(58)],
+      ],
+      (x, y) => {
+        const t = (y - Y(28)) / 30;
+        const u = (x - cx) / (8 + t * 8);
+        return bac(A, Math.max(0, Math.min(1, 0.62 - u * 0.5 - t * 0.12)), x, y);
+      },
+    );
+    v.da(
+      [
+        [cx - 2, Y(36)],
+        [cx + 3, Y(36)],
+        [cx + 7, Y(58)],
+        [cx - 5, Y(58)],
+      ],
+      (x, y) => bac(L, Math.max(0, Math.min(1, 0.75 - (x - cx) * 0.08)), x, y),
+    );
+    // đai lưng đỏ son + dây vàng rủ
+    v.chunhat(cx - 10, Math.round(Y(36)), cx + 10, Math.round(Y(38)), (x) =>
+      x < cx ? 0xc8303c : 0x9a2030,
+    );
+    net(cx + 3, Y(38), cx + 5, Y(48), 1, V[2]);
+    v.px(cx + 5, Y(49), V[3]);
+    // --- tay áo rộng: tay trái (bên trái hình) buông, tay phải nâng ngang ngực cầm quạt lụa
+    for (let t = 0; t <= 1; t += 0.06)
+      khoi(cx - 10 - t * 4, Y(30 + t * 16), 4.2 + t * 1.6, 4, A, { lech: 0.08 });
+    for (let t = 0; t <= 1; t += 0.06)
+      khoi(cx + 10 + t * 5, Y(30 + t * 6), 4 + t * 0.8, 3.6, A, { lech: -0.06 });
+    khoi(cx + 16, Y(36), 1.8, 1.6, N);
+    // quạt lụa xoè (nan vàng, mặt lụa trắng hồng)
+    for (let g = -1.9; g <= -0.5; g += 0.07)
+      for (let r = 2; r <= 9; r += 0.5)
+        v.px(
+          cx + 16 + Math.cos(g) * r,
+          Y(35) + Math.sin(g) * r,
+          r > 8 ? V[2] : g < -1.2 ? L[3] : L[2],
+        );
+    for (let g = -1.9; g <= -0.5; g += 0.35)
+      net(cx + 16, Y(35), cx + 16 + Math.cos(g) * 9, Y(35) + Math.sin(g) * 9, 0.6, V[1]);
+    // --- cổ áo chữ V viền vàng
+    net(cx - 6, Y(28), cx, Y(35), 1, V[2]);
+    net(cx + 6, Y(28), cx, Y(35), 1, V[1]);
+    // --- đầu: tóc đen phủ vai, mặt ngọc, tai cáo, búi tóc + trâm vàng
+    khoi(cx, Y(20), 8.5, 8, TOC, { lech: 0.05 }); // khối tóc sau
+    for (const s of [-1, 1]) khoi(cx + s * 7, Y(27), 2.6, 5, TOC); // tóc rủ hai bên
+    // tai cáo: tam giác lông tóc, lòng hồng
+    for (const s of [-1, 1]) {
+      v.da(
+        [
+          [cx + s * 3, Y(13)],
+          [cx + s * 10, Y(4)],
+          [cx + s * 9, Y(15)],
+        ],
+        s < 0 ? TOC[2] : TOC[1],
+      );
+      v.da(
+        [
+          [cx + s * 5, Y(12.5)],
+          [cx + s * 9.2, Y(6.5)],
+          [cx + s * 8.4, Y(13)],
+        ],
+        0xf2a0c0,
+      );
+    }
+    // búi tóc trên đỉnh + trâm vàng ngang có tua
+    khoi(cx - 1, Y(10), 4.2, 3.4, TOC, { lech: 0.1 });
+    net(cx - 5, Y(10), cx + 5, Y(8.5), 0.8, V[2]);
+    khoi(cx + 6.5, Y(8), 1.3, 1.3, V, { lech: 0.3 });
+    net(cx + 7, Y(9), cx + 8, Y(13), 0.6, 0xd83050);
+    // mặt ngọc trắng (hơi nghiêng phải), tóc mái
+    khoi(cx + 0.5, Y(20.5), 4.4, 4.8, N, { lech: 0.12 });
+    v.chunhat(cx - 5, Math.round(Y(15)), cx + 5, Math.round(Y(16)), (x) =>
+      x < cx ? TOC[1] : TOC[0],
+    );
+    // mắt hồ ly: nét mi đen xếch lên ngoài + con ngươi vàng, khoé son
+    for (const [ex, s] of [
+      [-2, -1],
+      [2.5, 1],
+    ]) {
+      v.px(cx + ex, Y(20), 0x1a0812);
+      v.px(cx + ex + s, Y(20), p.mat);
+      v.px(cx + ex + s * 2, Y(19), 0xc02848);
+    }
+    // má hồng + môi son
+    v.hoa(cx - 3, Y(22), 0xf08aa8, 120);
+    v.hoa(cx + 4, Y(22), 0xf08aa8, 120);
+    v.px(cx + 0.5, Y(23), 0xd02840);
+    // --- hồ hoả bay quanh (vẽ sau cùng: nổi trên mọi lớp)
+    hoaHo(cx - 20, Y(nhip ? 30 : 33), 5);
+    hoaHo(cx + 23, Y(nhip ? 22 : 19), 4);
+    hoaHo(cx - 13, Y(nhip ? 8 : 11), 4);
+  }
+  if (id === "van_tuong_ho_vuong") {
+    // Khung MỚI 72x72 (trùm CHƯƠNG Kim Đan bán kính 22, đang mượn Hắc Hổ 48x48): to hơn trùm nhỏ Hồ Cơ 64x64, bằng Yêu Vương 72x72 (trùm chương cùng dải).
+    const F = thang(p.giap, 5, { toi: 0x5a2a10, sang: 0xfff4d0 }); // lông vàng kim
+    const B = thang(0xe8e0d8, 4, { toi: 0x8a8090, sang: 0xffffff }); // bạc (mũi đuôi, ngực)
+    const M = thang(0xf4f0ea, 4, { toi: 0xa09888, sang: 0xffffff }); // mặt nạ
+    const bob = nhip ? -1 : 0;
+    const Y = (y) => y + bob;
+    v.bong(38, 66, 22, 2.8, 85);
+    /** Hình thân hồ (thân + ngực + đầu + tai) dời (ox, oy); `to(x, y, nx, ny, phan)` trả màu hoặc null. */
+    const than = (ox, oy, to) => {
+      v.elip(34 + ox, Y(46) + oy, 15, 8.5, (x, y, nx, ny) => to(x, y, nx, ny, "than"));
+      v.elip(48 + ox, Y(40) + oy, 8, 9, (x, y, nx, ny) => to(x, y, nx, ny, "nguc"));
+      v.elip(56 + ox, Y(27) + oy, 8, 7, (x, y, nx, ny) => to(x, y, nx, ny, "dau"));
+      v.da(
+        [
+          [58 + ox, Y(25) + oy],
+          [68 + ox, Y(30) + oy],
+          [58 + ox, Y(32) + oy],
+        ],
+        (x, y) => to(x, y, 0.3, 0, "mom"),
+      );
+      for (const [dx, s] of [
+        [-4, -1],
+        [2, 1],
+      ])
+        v.da(
+          [
+            [55 + dx - 3 + ox, Y(23) + oy],
+            [55 + dx + s + ox, Y(11) + oy],
+            [55 + dx + 3 + ox, Y(23) + oy],
+          ],
+          (x, y) => to(x, y, s * 0.4, -0.6, "tai"),
+        );
+    };
+    // --- bóng ảo phân thân (Vạn Tướng): hai hình hồ mờ lệch sau lưng, vẽ TRƯỚC để thân thật đè lên
+    for (const [ox, oy, a] of nhip
+      ? [
+          [-7, -5, 95],
+          [-13, -2, 55],
+        ]
+      : [
+          [-6, -4, 95],
+          [-12, -1, 55],
+        ])
+      than(ox, oy, (x, y) => {
+        v.hoa(x, y, p.hon, a);
+        return null;
+      });
+    // --- CHÍN ĐUÔI xoè quạt từ mông lên trên-trái: lượt 1 viền tối cả chín đuôi, lượt 2 tô lông từ ngoài vào trong, xen hai tông để tách từng đuôi; mũi bạc
+    const goc = [28, Y(46)];
+    const lac = nhip ? 0.07 : -0.03;
+    const thuTu = [0, 8, 1, 7, 2, 6, 3, 5, 4]; // ngoài -> trong
+    // tô từ MŨI về GỐC: khối sau nằm dưới-phải khối trước nên mép sáng của nó phủ mép tối khối trước (đi gốc -> mũi thì mép tối phủ tâm, cả đuôi thành tông tối nhất)
+    const duoi = (i, fn) => {
+      const a = -Math.PI * 0.95 + (i / 8) * Math.PI * 0.65 + lac * (1 - Math.abs(i - 4) / 8);
+      const dai = 22 + (4 - Math.abs(i - 4)) * 1.6;
+      const ux = Math.cos(a);
+      const uy = Math.sin(a);
+      const c1 = [goc[0] + ux * dai * 0.5 + 2, goc[1] + uy * dai * 0.5 - 3];
+      const tip = [goc[0] + ux * dai, goc[1] + uy * dai];
+      for (let k = 28; k >= 0; k--) {
+        const t = 0.15 + k * 0.03;
+        const q = 1 - t;
+        fn(
+          q * q * goc[0] + 2 * q * t * c1[0] + t * t * tip[0],
+          q * q * goc[1] + 2 * q * t * c1[1] + t * t * tip[1],
+          1.5 + Math.sin(Math.PI * Math.min(1, t * 0.95)) * 2.3,
+          t,
+        );
+      }
+    };
+    for (const i of thuTu) duoi(i, (x, y, day) => v.elip(x, y, day + 0.9, day + 0.9, F[0]));
+    for (const i of thuTu)
+      duoi(i, (x, y, day, t) =>
+        khoi(x, y, day - 0.2, day - 0.2, t > 0.8 ? B : F, {
+          lech: t > 0.8 ? 0.15 : i % 2 ? 0.08 : -0.14,
+        }),
+      );
+    // --- chân: hai chân xa (tối) rồi thân, hai chân gần; bước đổi theo nhịp
+    const buoc = nhip ? 2 : -1;
+    const chan = (x0, y0, x1, y1, R) => {
+      net(x0, y0, x1, y1, 4.4, R[1]);
+      net(x0 + 0.6, y0, x1 + 0.6, y1, 2.2, R[2]);
+      khoi(x1 + 1, y1 + 0.5, 2.6, 1.6, R, { lech: 0.1 });
+    };
+    chan(25, Y(48), 24 - buoc, 63, [F[0], F[1], F[2], F[3]]);
+    chan(47, Y(44), 49 + buoc, 63, [F[0], F[1], F[2], F[3]]);
+    than(0, 0, (x, y, nx, ny, phan) => {
+      if (phan === "nguc") return bac(F, Math.max(0, Math.min(1, sang(nx, ny) + 0.02)), x, y);
+      if (phan === "tai") return null;
+      return bac(F, Math.max(0, Math.min(1, sang(nx, ny) + (phan === "dau" ? 0.1 : -0.1))), x, y);
+    });
+    chan(30, Y(49), 31 + buoc, 64, F);
+    chan(51, Y(45), 52 - buoc, 64, F);
+    // tai: lông vàng, lòng tối đỏ
+    for (const [dx, s] of [
+      [-4, -1],
+      [2, 1],
+    ]) {
+      v.da(
+        [
+          [55 + dx - 3, Y(23)],
+          [55 + dx + s, Y(11)],
+          [55 + dx + 3, Y(23)],
+        ],
+        s < 0 ? F[2] : F[3],
+      );
+      v.da(
+        [
+          [55 + dx - 1.4, Y(22)],
+          [55 + dx + s * 0.6, Y(15)],
+          [55 + dx + 1.4, Y(22)],
+        ],
+        0x7a2a20,
+      );
+    }
+    // --- MẶT NẠ trắng che mặt (không ai biết mặt thật): phủ đầu + mõm, vân vàng, khe mắt đỏ
+    v.elip(57, Y(27), 5.6, 4.8, (x, y, nx, ny) =>
+      bac(M, Math.max(0, Math.min(1, sang(nx, ny) + 0.15)), x, y),
+    );
+    v.da(
+      [
+        [59, Y(25)],
+        [67, Y(29.5)],
+        [59, Y(31)],
+      ],
+      (x, y) => bac(M, 0.6 - (y - Y(25)) * 0.06, x, y),
+    );
+    // vân vàng trên mặt nạ: vệt trán + hai vạch má
+    net(57, Y(22.5), 57, Y(25), 0.8, p.giap);
+    net(60, Y(29), 64, Y(30), 0.6, F[2]);
+    // khe mắt đỏ rực (hai khe xếch)
+    v.px(55, Y(26), p.mat);
+    v.px(56, Y(25), p.mat);
+    v.px(59, Y(26), p.mat);
+    v.px(60, Y(25), p.mat);
+    v.px(67, Y(29), 0x2a1810); // mũi
+    // --- mảng lông bạc trước ngực (xù ba mũi xuống)
+    khoi(53, Y(37), 3.6, 4.4, B, { lech: 0.1 });
+    for (const dx of [-2, 0, 2])
+      v.da(
+        [
+          [53 + dx - 1.2, Y(40)],
+          [53 + dx, Y(43.5)],
+          [53 + dx + 1.2, Y(40)],
+        ],
+        B[2],
+      );
+  }
+  if (id === "huyen_lan_xa_quan") {
+    // Khung MỚI 64x64 (trùm NHỎ Kim Đan bán kính 19, đang mượn Hàn Giao Ấu): cùng cỡ trùm nhỏ Hồ Cơ (T-22), như Xích Mãng / Thanh Xà 64x64.
+    const S = thang(p.giap, 5, { toi: 0x020404, sang: 0x5a9a8a, cao: 0.7 }); // vảy đen ánh lục
+    const BUNG = thang(0xd0c49a, 4, { toi: 0x6a5a3a, sang: 0xfff4d8 }); // bụng ngà
+    const bob = nhip ? -1 : 0;
+    const Y = (y) => y + bob - 3; // dời lên 3 px: hàng chân ~58 như Hồ Cơ (cùng khung 64x64)
+    v.bong(32, 56, 22, 2.8, 85);
+    /**
+     * Ống thân theo đường `pts` (đã lấy mẫu dày), bề rộng `rong(t)`: tô từng điểm theo vị trí NGANG trên mặt cắt (pháp tuyến giả hình trụ),
+     * nên hai mẫu kề nhau tô cùng màu ở cùng vị trí ngang (không dính bẫy chuỗi khối: mép tối khối sau đè tâm khối trước).
+     */
+    const ong = (pts, rong, { bung = false } = {}) => {
+      for (let i = 0; i < pts.length; i++) {
+        const [x, y] = pts[i];
+        const [xa, ya] = pts[Math.max(0, i - 1)];
+        const [xb, yb] = pts[Math.min(pts.length - 1, i + 1)];
+        const l = Math.hypot(xb - xa, yb - ya) || 1;
+        let nx = -(yb - ya) / l;
+        let ny = (xb - xa) / l;
+        if (ny < 0) {
+          nx = -nx;
+          ny = -ny;
+        } // pháp tuyến luôn chỉ XUỐNG: phía dưới là bụng
+        const w = rong(i / (pts.length - 1));
+        for (let k = -w; k <= w; k += 0.4) {
+          const u = k / w;
+          const xx = x + nx * k;
+          const yy = y + ny * k;
+          if (bung && u > 0.35) {
+            // dải bụng ngà có vạch đốt
+            const vach = Math.round(i * 0.9) % 3 === 0;
+            v.px(
+              xx,
+              yy,
+              vach ? BUNG[1] : bac(BUNG, 0.75 - (u - 0.35), Math.round(xx), Math.round(yy)),
+            );
+          } else
+            v.px(
+              xx,
+              yy,
+              bac(
+                S,
+                Math.max(0, Math.min(1, sang(nx * u, ny * u))),
+                Math.round(xx),
+                Math.round(yy),
+              ),
+            );
+        }
+      }
+    };
+    /** Lấy mẫu elip từ góc a0 tới a1 (tham số t của elip). */
+    const cung = (cx, cy, rx, ry, a0, a1) => {
+      const out = [];
+      const n = Math.ceil(Math.abs(a1 - a0) * Math.max(rx, ry) * 1.5);
+      for (let i = 0; i <= n; i++) {
+        const a = a0 + ((a1 - a0) * i) / n;
+        out.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]);
+      }
+      return out;
+    };
+    const P = Math.PI;
+    // --- vòng cuộn dưới (to) và trên (nhỏ): nửa SAU trước, nửa TRƯỚC sau
+    ong(cung(31, Y(50), 19, 5.5, P, 2 * P), () => 5.2);
+    ong(cung(31, Y(43), 13, 4.5, P, 2 * P), () => 4.6);
+    // ba nén hương cắm giữa vòng cuộn (sau vòng trước), đầu cháy đỏ, khói bay lên lượn theo nhịp
+    const HUONG = [
+      [24, 0.2],
+      [31, -0.05],
+      [38, -0.25],
+    ];
+    const dauHuong = [];
+    for (const [hx, nghieng] of HUONG) {
+      const top = [hx + nghieng * 14, Y(31)];
+      dauHuong.push(top);
+      v.net(hx, Y(46), top[0], top[1], 0x9a4028);
+      v.px(top[0], top[1], p.kiem);
+      v.px(top[0], top[1] - 1, 0xffe0a0);
+      for (let t = 0; t < 1; t += 0.04) {
+        const sx = top[0] + Math.sin(t * 7 + hx + (nhip ? 1.3 : 0)) * 2.2 * t;
+        const sy = top[1] - 2 - t * 22;
+        v.hoa(sx, sy, p.hon, Math.round(150 * (1 - t)));
+      }
+    }
+    ong(cung(31, Y(50), 19, 5.5, 0, P), () => 5.2);
+    // vòng trên: nửa trước rồi cổ dựng lên từ đầu phải của vòng, cong về phải tới đầu
+    ong(cung(31, Y(43), 13, 4.5, 0, P * 0.85), () => 4.6);
+    const co = [];
+    const lac = nhip ? 1.5 : 0;
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      // Bezier bậc ba: từ mép phải vòng trên lên đầu (44, 15)
+      const q = 1 - t;
+      const P0 = [44, Y(43)];
+      const P1 = [52, Y(34)];
+      const P2 = [36 + lac, Y(22)];
+      const P3 = [44 + lac, Y(15)];
+      co.push([
+        q ** 3 * P0[0] + 3 * q * q * t * P1[0] + 3 * q * t * t * P2[0] + t ** 3 * P3[0],
+        q ** 3 * P0[1] + 3 * q * q * t * P1[1] + 3 * q * t * t * P2[1] + t ** 3 * P3[1],
+      ]);
+    }
+    ong(co, (t) => 4.6 - t * 1.3, { bung: true });
+    // tro hương xám bám trên lưng vảy (mặt trên các vòng + cổ): đốm theo băm điểm
+    for (let y = 4; y < 58; y++)
+      for (let x = 4; x < 60; x++) {
+        if (v.s.alpha(x, y) !== 255 || v.s.alpha(x, y - 1) === 255) continue; // chỉ mép trên của thân ĐẶC (lưng hứng tro; khói bán trong suốt không tính)
+        const h = ((x * 73856093) ^ (y * 19349663)) >>> 0;
+        if (h % 100 < 40) {
+          v.px(x, y, h % 3 ? 0x8a8680 : 0xb0aca4);
+          if (h % 5 === 0 && v.s.alpha(x, y + 1) === 255) v.px(x, y + 1, 0x6a6660);
+        }
+      }
+    // đầu nén hương vẽ lại SAU tro (đốm tro thứ hai có thể đè lên)
+    for (const [x, y] of dauHuong) {
+      v.px(x, y, p.kiem);
+      v.px(x, y - 1, 0xffe0a0);
+    }
+    // --- đầu: hình nêm hướng phải, gờ mày, mắt vàng lục, lưỡi chẻ đỏ thè ra ở nhịp 2
+    const hx = 44 + lac;
+    const hy = Y(15);
+    v.elip(hx, hy, 6.2, 4.4, (x, y, nx, ny) =>
+      bac(S, Math.max(0, Math.min(1, sang(nx, ny) + 0.1)), x, y),
+    );
+    v.da(
+      [
+        [hx + 2, hy - 3.6],
+        [hx + 11, hy - 0.5],
+        [hx + 10, hy + 2],
+        [hx + 2, hy + 3.8],
+      ],
+      (x, y) => bac(S, Math.max(0, Math.min(1, 0.62 - (y - hy) * 0.09)), x, y),
+    );
+    net(hx + 1, hy - 3.6, hx + 7, hy - 2.2, 1, S[4]); // gờ mày sáng
+    v.px(hx + 4, hy - 1, p.mat);
+    v.px(hx + 5, hy - 1, p.mat);
+    v.px(hx + 4, hy, 0x101804);
+    net(hx + 6, hy + 1.6, hx + 10, hy + 0.8, 0.6, S[0]); // miệng
+    if (nhip) {
+      net(hx + 11, hy + 1, hx + 14, hy + 1.5, 0.6, 0xd02838);
+      v.px(hx + 15, hy + 1, 0xd02838);
+      v.px(hx + 15, hy + 2.5, 0xd02838);
+    }
+    // đuôi nhọn thò ra phía trước bên trái vòng dưới
+    ong(
+      Array.from({ length: 16 }, (_, i) => [12 - i * 0.45, Y(53) + i * 0.15]),
+      (t) => 3.2 * (1 - t) + 0.6,
+    );
   }
   v.vien(mix(p.giap, 0x02040c, 0.86), { dam: 0.8 });
   return { w: v.w, h: v.h, data: v.s.data };

@@ -125,6 +125,14 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   bach_van_manh_ho: 5,
   ho_liet_vuong: 5,
   bach_ngach_ho: 5,
+  // Viên tộc ở Linh Viên Sơn (#2420 lát Viên-A1), mục 11: cả bản đồ một bậc Hóa Thần (5); chưa loài nào rơi sách chiêu
+  da_vien: 5,
+  vien_con: 5,
+  vien_linh: 5,
+  thong_ty_vien: 5,
+  vien_tinh_anh: 5,
+  thinh_kinh_bach_vien: 5,
+  bach_mi_vien_ton: 5,
   bach_sat_ho_vuong: 5, // trùm Hổ (lát Hổ-A2)
 };
 
