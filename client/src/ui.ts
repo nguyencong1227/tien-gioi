@@ -507,10 +507,10 @@ let sectTab: "overview" | "members" | "treasury" | "vault" | "hall" = "overview"
 // Cờ ý định + lựa chọn ở đây; phần vẽ, kho tin và hẹn giờ ở `panels/social-modal.ts` (NẠP LƯỜI, #2383 ứng viên 4).
 let socialModalOpen = false;
 let socialTab: SocialTabId = DEFAULT_SOCIAL_TAB;
-/** Bảng xếp hạng đang chọn. Giá trị đầu = `BOARD_IDS[0]` (`social-modal.test.ts` canh); `ui.ts` không import `shared/src/social.ts` để gói khởi động không kéo nó về. */
+/** Bảng xếp hạng đang chọn. Giá trị đầu = `BOARD_IDS[0]` (`social-modal-wiring.test.ts` canh); `ui.ts` không import `shared/src/social.ts` để gói khởi động không kéo nó về. */
 let socialBoard: BoardId = "tuvi";
 const SOCIAL_BOARD_BTN = "social-board-btn-";
-/** Id các bảng xếp hạng theo thứ tự trên màn hình, đọc từ các nút của `index.html` (`social-modal.test.ts` canh khớp `BOARD_IDS`). */
+/** Id các bảng xếp hạng theo thứ tự trên màn hình, đọc từ các nút của `index.html` (`social-modal-wiring.test.ts` canh khớp `BOARD_IDS`). */
 function socialBoardIds(): string[] {
   return Array.from(
     document.querySelectorAll<HTMLElement>(`#social-board-tabs [id^="${SOCIAL_BOARD_BTN}"]`),

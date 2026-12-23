@@ -54,6 +54,18 @@ export const TRUM_TU_LAM = {
     chu_thich:
       "Hổ Hoàng Tàn Hồn 126x88 x2 nhịp: hổ hồn tàn đen than vai u cao, vằn than hồng rực, bờm lửa dọc gáy, mắt rực, nanh kiếm; nửa sau tan thành tàn tro bay, đuôi cháy thành ngọn lửa",
   },
+  tan_hon_yeu_hoang: {
+    ma: "T-21",
+    goi: "atlas-do_kiep",
+    w: 120,
+    h: 108,
+    giap: 0x3a2a4c,
+    hon: 0x8a5ac8,
+    kiem: 0xf0d078,
+    mat: 0xfff0b0,
+    chu_thich:
+      "Tàn hồn Yêu Hoàng 120x108 x2 nhịp: đế vương áo bào tím đen viền vàng, vương miện gãy một ngọn + đôi sừng ngà, mắt vàng, giáp vai gai, xích phong ấn đứt ở cổ tay, gấu áo tan khói",
+  },
 };
 
 const NGAY = "2026-12-21";
@@ -636,6 +648,139 @@ export function veTrum(id, buoc) {
       v.hoa(x - buoc, y - buoc, E[2], 200);
       v.hoa(x - buoc + 1, y - buoc, E[1], 110);
     }
+  }
+  if (id === "tan_hon_yeu_hoang") {
+    const T = thang(p.giap, 5, { toi: 0x08040e, sang: 0x9a86b8 }); // áo bào tím đen
+    const V = thang(p.kiem, 4, { toi: 0x5a3a10, sang: 0xfffae0 }); // vàng
+    const X = thang(0xd8ccb0, 4, { toi: 0x4a4030, sang: 0xffffff }); // sừng ngà
+    const bob = nhip ? -1 : 0;
+    const Y = (y) => y + bob;
+    const cx = 60;
+    // --- quầng tối sau lưng + tia gai (vầng hào quang của đế vương bị phong)
+    for (let y = 2; y < 96; y++)
+      for (let x = 10; x < 110; x++) {
+        const d = Math.hypot((x - cx) / 48, (y - 46) / 44);
+        if (d < 1) v.hoa(x, y, p.hon, Math.round(70 * (1 - d) ** 0.7));
+      }
+    for (let i = 0; i < 9; i++) {
+      const g = Math.PI + 0.25 + (i / 8) * (Math.PI - 0.5) + (nhip ? 0.03 : 0);
+      const r0 = 24;
+      const r1 = 36 + (i % 2) * 4;
+      v.da(
+        [
+          [cx + Math.cos(g - 0.06) * r0, Y(46) + Math.sin(g - 0.06) * r0],
+          [cx + Math.cos(g) * r1, Y(46) + Math.sin(g) * r1],
+          [cx + Math.cos(g + 0.06) * r0, Y(46) + Math.sin(g + 0.06) * r0],
+        ],
+        (x) => (x < cx ? T[2] : T[1]),
+      );
+      v.px(cx + Math.cos(g) * r1, Y(46) + Math.sin(g) * r1, V[2]);
+    }
+    // --- áo bào: thân hình thang rộng dần xuống, tô theo pháp tuyến giả (trái sáng), gấu rách
+    v.da(
+      [
+        [cx - 16, Y(40)],
+        [cx + 16, Y(40)],
+        [cx + 32, Y(86)],
+        [cx - 32, Y(86)],
+      ],
+      (x, y) => {
+        const t = (y - Y(40)) / 46;
+        const u = (x - cx) / (16 + t * 16);
+        return bac(T, Math.max(0, Math.min(1, 0.55 - u * 0.45 - t * 0.15)), x, y);
+      },
+    );
+    // gấu áo tan thành khói (bán trong suốt, mép răng cưa đổi theo nhịp)
+    for (let y = 86; y < 100; y++) {
+      const t = (y - 86) / 14;
+      for (let x = cx - 33; x <= cx + 33; x++) {
+        const rach = Math.sin(x * 0.8 + (nhip ? 1.4 : 0)) * 3 + Math.sin(x * 0.31) * 2;
+        if (y > 92 + rach) continue;
+        v.px(x, Y(y), x < cx ? T[1] : T[0], Math.round(220 * (1 - t)));
+      }
+    }
+    // viền vàng: cổ áo chữ V, đường giữa, đai lưng
+    net(cx - 10, Y(41), cx, Y(56), 1.6, V[2]);
+    net(cx + 10, Y(41), cx, Y(56), 1.6, V[1]);
+    net(cx, Y(56), cx, Y(86), 1.4, V[1]);
+    v.chunhat(cx - 18, Math.round(Y(64)), cx + 18, Math.round(Y(66)), (x) =>
+      x < cx ? V[2] : V[1],
+    );
+    // --- tay áo rộng buông + bao tay, XÍCH PHONG ẤN đứt treo ở cổ tay
+    for (const s of [-1, 1]) {
+      const vx = cx + s * 24;
+      for (let t = 0; t <= 1; t += 0.05)
+        khoi(vx + s * t * 8, Y(48 + t * 22), 7 - t * 1.5, 6, T, { lech: s < 0 ? 0.05 : -0.05 });
+      const wx = vx + s * 8;
+      const wy = Y(70);
+      khoi(wx, wy, 5, 3, V, { lech: 0.1 }); // vòng xiềng vàng
+      // mắt xích rủ xuống, mắt cuối đứt hở
+      for (let k = 0; k < 4; k++) {
+        const lx = wx + s * (k % 2) * 1.5;
+        const ly = wy + 5 + k * 3.8 + (nhip ? k * s * 0.4 : 0);
+        for (let g = 0; g < Math.PI * 2; g += 0.25) {
+          if (k === 3 && g > 0.6 && g < 2.2) continue; // mắt cuối đứt
+          v.px(lx + Math.cos(g) * 1.8, ly + Math.sin(g) * 2.4, g < Math.PI ? V[1] : V[3]);
+        }
+      }
+    }
+    // --- giáp vai lớn có gai, viền vàng
+    for (const s of [-1, 1]) {
+      khoi(cx + s * 19, Y(42), 11, 7, T, { lech: 0.1 });
+      net(cx + s * 9, Y(37), cx + s * 29, Y(41), 1.4, V[2]);
+      for (const [dx, cao] of [
+        [12, 12],
+        [20, 9],
+      ])
+        v.da(
+          [
+            [cx + s * (dx - 3), Y(38)],
+            [cx + s * (dx + 4), Y(38 - cao)],
+            [cx + s * (dx + 3), Y(40)],
+          ],
+          s < 0 ? T[3] : T[2],
+        );
+    }
+    // --- lõi sáng ở ngực
+    for (let yy = -6; yy <= 6; yy++)
+      for (let xx = -6; xx <= 6; xx++) {
+        const d = Math.hypot(xx, yy) / 6;
+        if (d < 1) v.hoa(cx + xx, Y(58) + yy, p.kiem, Math.round(120 * (1 - d)));
+      }
+    khoi(cx, Y(58), 2.6, 2.6, V, { lech: 0.3 });
+    // --- đầu: mặt tối, đôi sừng cong ngà, vương miện vàng gãy một ngọn, mắt vàng rực
+    for (const s of [-1, 1])
+      for (let t = 0; t <= 1; t += 0.05) {
+        const x = cx + s * (7 + t * 12 + t * t * 3);
+        const y = Y(25 - t * 16 + t * t * 5);
+        khoi(x, y, 3.2 - t * 2.2, 3.2 - t * 2.2, X, { lech: 0.05 });
+      }
+    khoi(cx, Y(27), 8.5, 9, T, { lech: 0.04 });
+    v.elip(cx, Y(29), 6, 4.6, 0x06030a);
+    for (const ex of [-3, 3]) {
+      for (let yy = -2; yy <= 2; yy++)
+        for (let xx = -3; xx <= 3; xx++)
+          if (xx * xx + yy * yy * 2 <= 9) v.hoa(cx + ex + xx, Y(28) + yy, p.kiem, 110);
+      v.chunhat(cx + ex - 1, Math.round(Y(28)), cx + ex + 1, Math.round(Y(28)), p.mat);
+    }
+    // vương miện: vành vàng + năm ngọn, ngọn thứ tư GÃY (cụt, mặt gãy xiên)
+    v.chunhat(cx - 8, Math.round(Y(18)), cx + 8, Math.round(Y(20)), (x) => (x < cx ? V[3] : V[2]));
+    for (const [dx, cao] of [
+      [-6, 6],
+      [-3, 8],
+      [0, 11],
+      [3, 3],
+      [6, 6],
+    ])
+      v.da(
+        [
+          [cx + dx - 1.6, Y(18)],
+          [cx + dx + (cao === 3 ? 1.5 : 0), Y(18 - cao)],
+          [cx + dx + 1.6, Y(18)],
+        ],
+        dx <= 0 ? V[3] : V[2],
+      );
+    v.px(cx, Y(8), 0xffffff);
   }
   v.vien(mix(p.giap, 0x02040c, 0.86), { dam: 0.8 });
   return { w: v.w, h: v.h, data: v.s.data };
