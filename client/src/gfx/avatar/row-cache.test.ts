@@ -244,16 +244,14 @@ describe("AvatarRowCache: thiếu hình / thiếu gói", () => {
     expect(h.cache.status(rowCacheKey("A", "walk", "right"))).toBe("ready");
   });
 
-  it("trạng thái chưa có hình (run, hurt, die: gói có idle / walk / slash + năm cast_* từ #2002) và hướng lạ: none, không ghi, không chiếm chỗ", () => {
+  it("trạng thái chưa có hình (`fly`; gói đã đủ 12 trạng thái từ #2002) và hướng lạ: none, không ghi, không chiếm chỗ", () => {
     const h = harness();
-    for (const st of ["run", "hurt"] as const)
-      expect(h.cache.want({ lookKey: "A", state: st, dir: "right" }, 0)).toBe("pending");
-    expect(h.cache.want({ lookKey: "A", state: "die", dir: null }, 0)).toBe("pending");
+    for (const st of ["fly" as AvatarState])
+      expect(h.cache.want({ lookKey: "A", state: st, dir: null }, 0)).toBe("pending");
     expect(h.cache.want({ lookKey: "A", state: "walk", dir: "left" as never }, 0)).toBe("none"); // hướng trái là lật ở sprite
     h.tick(0);
-    for (const st of ["run", "hurt"] as const)
-      expect(h.cache.status(rowCacheKey("A", st, "right")), st).toBe("none");
-    expect(h.cache.status(rowCacheKey("A", "die", null))).toBe("none");
+    for (const st of ["fly" as AvatarState])
+      expect(h.cache.status(rowCacheKey("A", st, null)), st).toBe("none");
     expect(h.writes).toHaveLength(0);
     expect(h.atlas.stats().rows).toBe(0);
   });
@@ -261,7 +259,7 @@ describe("AvatarRowCache: thiếu hình / thiếu gói", () => {
   it("`pending` chỉ đếm hàng ĐANG CHỜ (không đếm hàng `none` hay `ready`)", () => {
     const h = harness();
     h.cache.want(want("A"), 0);
-    h.cache.want({ lookKey: "A", state: "run", dir: "right" }, 0); // sẽ thành none
+    h.cache.want({ lookKey: "A", state: "fly" as AvatarState, dir: null }, 0); // sẽ thành none
     h.cache.want(want("B"), 0);
     expect(h.cache.pending).toBe(3);
     const r = h.tick(0);
@@ -274,13 +272,13 @@ describe("AvatarRowCache: thiếu hình / thiếu gói", () => {
 
   it("invalidate: hàng `none` xếp hàng lại (vd gói lớp vừa về), các hàng khác không đổi", () => {
     const h = harness();
-    h.cache.want({ lookKey: "A", state: "run", dir: "right" }, 0);
+    h.cache.want({ lookKey: "A", state: "fly" as AvatarState, dir: null }, 0);
     h.tick(0);
-    expect(h.cache.status(rowCacheKey("A", "run", "right"))).toBe("none");
+    expect(h.cache.status(rowCacheKey("A", "fly" as AvatarState, null))).toBe("none");
     h.cache.invalidate("B");
-    expect(h.cache.status(rowCacheKey("A", "run", "right"))).toBe("none");
+    expect(h.cache.status(rowCacheKey("A", "fly" as AvatarState, null))).toBe("none");
     h.cache.invalidate("A");
-    expect(h.cache.status(rowCacheKey("A", "run", "right"))).toBe("pending");
+    expect(h.cache.status(rowCacheKey("A", "fly" as AvatarState, null))).toBe("pending");
   });
 });
 
