@@ -1152,8 +1152,16 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "han_van_tay",
       },
     ],
-    // MỞ NHƯNG TRỐNG: chưa có quái / NPC (D dữ liệu quái, E nhiệm vụ). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/u_hung_linh.json`: sửa cả hai chỗ.
-    monsterCap: {},
+    // #2508 (lát Hùng-B): bảy loài Hùng tộc SINH (64 con, chừa chỗ cho trùm của Hùng-A2)
+    monsterCap: {
+      hung_au: 14,
+      hung_non: 12,
+      thiet_bi_hung: 12,
+      ban_son_hung: 8,
+      kim_boi_hung: 8,
+      hung_u_lanh: 4,
+      thai_nhac_hung: 6,
+    },
   },
   {
     id: LIET_HO_HOANG_ID,

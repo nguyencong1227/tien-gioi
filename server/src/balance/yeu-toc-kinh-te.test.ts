@@ -375,13 +375,13 @@ describe("Xà tộc: hai trùm (lát Xà-A2): kind `boss: true` mượn khung ha
   });
 });
 
-// ---- Hùng tộc ở U Hùng Lĩnh (mục 83 lát Hùng-A1, #2290): bảy loài (6 thường + tinh anh), CHƯA SINH. ----
+// ---- Hùng tộc ở U Hùng Lĩnh (mục 83 lát Hùng-A1, #2290): bảy loài (6 thường + tinh anh), SINH từ lát Hùng-B (#2508). ----
 // Đo bằng CHÍNH mô hình cân bằng của `simulate.ts`. Luật: bậc Nguyên Anh (4);
 // KHÔNG an toàn cho người Kim Đan (không cày sớm); mỗi loài an toàn solo ở ít nhất một bậc Nguyên Anh (bãi đầy đủ viable cho Nguyên Anh);
 // khi săn được, tu vi / giờ trong 0,8-1,2x Cốt Tượng (vai Đòn nặng neo, an toàn mọi bậc — `doc_tuoc` độc nên KHÔNG solo được, cận lạc quan);
 // hình MƯỢN khung `ho` (gấu quadruped lông); không đường tắt (Linh thạch <= 2x Cốt Tượng cùng bậc).
 // Dải khó dần theo thiết kế (hung_au dễ → thái_nhac_hung khó): con lớn máu dày nên CHƯA an toàn ở bậc thấp, như chính năm vai Nguyên Anh thật (phong_nha / doc_tuoc cũng KHÔNG an toàn mọi bậc).
-describe("Hùng tộc: dữ liệu (hình mượn ho, bậc Nguyên Anh, chưa sinh)", () => {
+describe("Hùng tộc: dữ liệu (hình mượn ho, bậc Nguyên Anh, sinh ở U Hùng Lĩnh)", () => {
   it("đủ bảy loài, bậc Nguyên Anh (4), `art` mượn khung `ho` có tranh thật và qua `monsterArtViolations`, `radius` gần quái mượn (<= 6 px)", () => {
     for (const id of HUNG_TOC) expect(MONSTER_BY_ID[id], id).toBeDefined();
     for (const id of HUNG_TOC) expect(MONSTER_REALM[id], id).toBe(4);
@@ -400,11 +400,15 @@ describe("Hùng tộc: dữ liệu (hình mượn ho, bậc Nguyên Anh, chưa s
     }
   });
 
-  it("CHƯA SINH (lát Hùng-B): U Hùng Lĩnh + Lạc Hà đều 0 mọi loài", () => {
+  it("SINH ở lát Hùng-B: Lạc Hà / Hàn Vân không sinh loài Hùng nào; U Hùng Lĩnh sinh ĐÚNG bảy loài (tổng 64 < 70), mọi loài khác 0", () => {
     const uhl = getMap("u_hung_linh")!;
-    const lacHa = getMap("lac_ha");
-    for (const id of HUNG_TOC) expect(uhl.monsterCapOf(id), `u_hung_linh ${id}`).toBe(0);
-    for (const id of HUNG_TOC) expect(lacHa?.monsterCapOf(id), `lac_ha ${id}`).toBe(0);
+    for (const map of ["lac_ha", "han_van"])
+      for (const id of HUNG_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+    for (const id of HUNG_TOC) expect(uhl.monsterCapOf(id), id).toBeGreaterThan(0);
+    for (const m of MONSTERS)
+      if (!HUNG_TOC.includes(m.id as (typeof HUNG_TOC)[number]))
+        expect(uhl.monsterCapOf(m.id), `u_hung_linh ${m.id}`).toBe(0);
+    expect(HUNG_TOC.reduce((a, id) => a + uhl.monsterCapOf(id), 0)).toBe(64);
   });
 
   it("không loài nào `boss: true` và `exp` > 0; đúng bảy loài thường", () => {
