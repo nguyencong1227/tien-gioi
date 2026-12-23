@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **108 quái**, **497 dòng rơi đồ**.
+> Trạng thái: **108 quái**, **505 dòng rơi đồ**.
 
 ---
 
@@ -145,6 +145,9 @@
 | **Tượng cốt** | `tuong_cot` | Nguyên liệu | Bảo phẩm | Cốt Tượng 50% |
 | **Độc tước nang** | `doc_tuoc_nang` | Nguyên liệu | Bảo phẩm | Độc Tước 45%, Thiên Hàn Vương 80% |
 | **Thiên Hàn châu** | `thien_han_chau` | Nguyên liệu | Thần phẩm | Thiên Hàn Vương 100% |
+| **Hổ Bì** | `ho_bi` | Nguyên liệu | Tiên phẩm | Hổ Ấu 35%, Bạch Văn Thiếu Hổ 25% |
+| **Hổ Nha** | `ho_nha` | Nguyên liệu | Tiên phẩm | Bạch Văn Thiếu Hổ 25%, Ban Văn Hổ 40% |
+| **Hổ Cốt** | `ho_cot` | Nguyên liệu | Thần phẩm | Kim Trảo Hổ 20%, Bạch Văn Mãnh Hổ 25%, Liệt Hổ Tướng 35%, Bạch Ngạch Hổ 30% |
 | **Da Lang Hoang** | `bi_lang_hoang` | Nguyên liệu | Tiên phẩm | Dã Lang 50%, Xích Diễm Lang 45%, Thiên Lang Vương 80% |
 | **Nanh Trăng** | `nanh_nguyet` | Nguyên liệu | Tiên phẩm | Hắc Phong Lang 45%, Huyết Nguyệt Lang 50%, Ngân Nguyệt Lang 30%, Lang Vương 60%, Thiên Lang Vương 80% |
 | **Cốt Lang Vương** | `cot_lang_vuong` | Nguyên liệu | Tiên phẩm | Thương Nguyệt Lang 50%, Ngân Nguyệt Lang 30%, Lang Vương 80%, Thiên Lang Vương 100% |

@@ -2,7 +2,15 @@
 // chọn cảnh giới/đan cho bot theo bậc quái (không viết cứng id bản đồ), so `monsterCap`,
 // phân loại log server, chấm đạt/không đạt và dựng bảng Markdown dán vào `docs/KIEM_<MAP>_<NGAY>.md`.
 // Tách khỏi `soak-map.ts` để test đơn vị chạy nhanh, không kéo `colyseus.js` và không dựng server thật.
-import { MAPS, MONSTER_BY_ID, MONSTER_REALM, REALMS, getMap, type MapDef } from "@tien-gioi/shared";
+import {
+  MAPS,
+  MONSTER_BY_ID,
+  MONSTER_REALM,
+  REALMS,
+  getMap,
+  type Inventory,
+  type MapDef,
+} from "@tien-gioi/shared";
 import { assertNotProd } from "./assert-not-prod";
 import { classifyServerLogLine } from "./soak-analysis";
 import type { AuditReport } from "./audit-saves";
@@ -15,6 +23,22 @@ export const DEFAULT_SOAK_MAP_SECS = 60;
 export const SOAK_MAP_TICK_P95_BUDGET_MS = 10;
 /** Khoảng lấy mẫu `/metrics` mặc định (giây). */
 export const DEFAULT_SAMPLE_INTERVAL_SEC = 10;
+/** Số ô túi đồ chuẩn gieo cho bot `soak:map`. */
+export const BOT_INVENTORY_SIZE = 20;
+/** Số bình mỗi chồng đan dược chuẩn (`stack = 20`). */
+export const POTION_STACK_SIZE = 20;
+/** Số chồng đan hồi huyết mặc định gieo cho bot (5 × 20 = 100 viên, đủ cho bản đồ bậc cao). */
+export const DEFAULT_HP_POTION_STACKS = 5;
+/** Số chồng đan hồi linh mặc định gieo cho bot (3 × 20 = 60 viên). */
+export const DEFAULT_MP_POTION_STACKS = 3;
+/** Khoảng cách né quái tối thiểu của bot đi hoang kích hoạt chặn đường (px). */
+export const MIN_AMBUSH_EVADE_DIST_PX = 360;
+/** Khoảng đệm cộng thêm trên tầm `aggro` lớn nhất của bản đồ (px). */
+export const AMBUSH_EVADE_MARGIN_PX = 60;
+/** Ngưỡng máu kích hoạt lùi về khu an toàn của bot `ambush`. */
+export const AMBUSH_RETREAT_HP_RATIO = 0.7;
+/** Ngưỡng máu đủ an toàn để bot `ambush` rời khu an toàn đi hoang tiếp. */
+export const AMBUSH_RESUME_HP_RATIO = 0.85;
 
 export type SoakMapRole = "hunt" | "ambush";
 
@@ -129,6 +153,63 @@ export function potionsForRealm(realm: number): { hpPotionId: string; mpPotionId
     return { hpPotionId: "dai_hoi_huyet_dan", mpPotionId: "dai_hoi_linh_dan" };
   }
   return { hpPotionId: "hoi_huyet_dan", mpPotionId: "hoi_linh_dan" };
+}
+
+/** Tạo túi đồ nhiều chồng đan máu/linh lực cho bot (tránh cạn 1 chồng 20 viên sớm ở bản đồ Hóa Thần+). */
+export function buildBotInventory(
+  hpPotionId: string,
+  mpPotionId: string,
+  hpStacks = DEFAULT_HP_POTION_STACKS,
+  mpStacks = DEFAULT_MP_POTION_STACKS,
+): Inventory {
+  const inv: Inventory = Array.from({ length: BOT_INVENTORY_SIZE }, () => null);
+  let idx = 0;
+  const maxHp = Math.max(0, Math.floor(hpStacks));
+  for (let i = 0; i < maxHp && idx < inv.length; i++) {
+    inv[idx++] = { itemId: hpPotionId, qty: POTION_STACK_SIZE };
+  }
+  const maxMp = Math.max(0, Math.floor(mpStacks));
+  for (let i = 0; i < maxMp && idx < inv.length; i++) {
+    inv[idx++] = { itemId: mpPotionId, qty: POTION_STACK_SIZE };
+  }
+  return inv;
+}
+
+/** Tìm chỉ số ô đầu tiên còn vật phẩm `itemId` (`qty > 0`), không có trả `-1`. */
+export function findItemSlot(
+  inv: readonly (Inventory[number] | null | undefined)[],
+  itemId: string,
+): number {
+  for (let i = 0; i < inv.length; i++) {
+    const s = inv[i];
+    if (s && s.itemId === itemId && s.qty > 0) return i;
+  }
+  return -1;
+}
+
+/**
+ * Khoảng cách né quái của bot vai `ambush` theo `aggro` lớn nhất trong `monsterCap` của bản đồ,
+ * luôn đảm bảo >= `MIN_AMBUSH_EVADE_DIST_PX` và lớn hơn `aggro` tối đa + đệm để tránh bị rượt chết -> đầu thai về Lạc Hà.
+ */
+export function ambushEvadeDist(expectedCap: Readonly<Record<string, number>> | undefined): number {
+  let maxAggro = 0;
+  for (const [kind, rawCount] of Object.entries(expectedCap ?? {})) {
+    if (Math.floor(rawCount) <= 0) continue;
+    const aggro = MONSTER_BY_ID[kind]?.aggro ?? 0;
+    if (aggro > maxAggro) maxAggro = aggro;
+  }
+  return Math.max(MIN_AMBUSH_EVADE_DIST_PX, maxAggro + AMBUSH_EVADE_MARGIN_PX);
+}
+
+/**
+ * Trạng thái lùi về khu an toàn (có trễ bậc `0,70 -> 0,85`) cho bot `ambush` để không bị quái bậc cao
+ * rượt chết và đầu thai rời khỏi bản đồ mục tiêu.
+ */
+export function nextAmbushRetreatState(retreating: boolean, hp: number, maxHp: number): boolean {
+  if (!(maxHp > 0)) return false;
+  const ratio = hp / maxHp;
+  if (retreating) return ratio < AMBUSH_RESUME_HP_RATIO;
+  return ratio < AMBUSH_RETREAT_HP_RATIO;
 }
 
 /**
@@ -292,6 +373,7 @@ export interface SoakMapAmbushStats {
   choices: Record<string, number>;
   results: Record<string, number>;
   offerScenes: Record<string, number>;
+  offerFoes?: Record<string, number>;
 }
 
 export interface SoakMapMetricsInput {
@@ -313,6 +395,7 @@ export interface SoakMapMetricsInput {
   totalAttacks: number;
   totalCasts: number;
   totalPickups: number;
+  rebornCount?: number;
   avgKbPerSecPerBot: number;
   rssStartMb: number;
   rssEndMb: number;
@@ -425,6 +508,11 @@ export function formatSoakMapMarkdown(
     `| Độ trễ vòng lặp p99 / Băng thông WS | \`${input.maxLoopLagP99Ms.toFixed(1)} ms\` / \`${input.avgKbPerSecPerBot.toFixed(2)} KB/s/bot\` | Ổn định | ĐẠT |`,
     `| \`writes.failed\` / Lỗi server / Lỗi bot | \`${input.writesFailed}\` / \`${input.serverErrors.length}\` / \`${input.totalBotErrors}\` | \`0 / 0 / 0\` | ${input.writesFailed === 0 && input.serverErrors.length === 0 && input.totalBotErrors === 0 ? "ĐẠT" : "ĐỎ"} |`,
     `| \`auditSavesDirectory\` (hồ sơ / chân linh) | \`${input.audit.cleanFiles}/${input.audit.totalFiles}\` hồ sơ, \`${input.audit.cleanSouls ?? 0}/${input.audit.totalSouls ?? 0}\` chân linh (\`${input.audit.errorFiles + (input.audit.errorSouls ?? 0)}\` lỗi) | \`0\` tệp hỏng | ${input.audit.errorFiles === 0 && (input.audit.errorSouls ?? 0) === 0 ? "ĐẠT" : "ĐỎ"} |`,
+    ...(input.rebornCount !== undefined
+      ? [
+          `| Số lần bot đầu thai rời bản đồ (\`limbo -> rebirth\`) | \`${input.rebornCount}\` | Ghi nhận theo dõi | — |`,
+        ]
+      : []),
     "",
     "### 2. Chi tiết từng loài theo `monsterCap`",
     "",
@@ -457,12 +545,17 @@ export function formatSoakMapMarkdown(
       Object.entries(input.ambush.results)
         .map(([k, v]) => `${k}=${v}`)
         .join(", ") || "—";
+    const foesText =
+      Object.entries(input.ambush.offerFoes ?? {})
+        .map(([k, v]) => `${k}=${v}`)
+        .join(", ") || "";
     lines.push(
       "",
       "### 3. Chặn đường (`--ambush`)",
       "",
       `- Lượt bị chặn (\`ambushOffer\`): \`${input.ambush.offers}\` | Vào đấu trường solo: \`${input.ambush.arenaEntries}\` (đỉnh đồng thời: \`${input.ambush.maxArenaRoomsSimultaneous}\`, còn treo lúc cuối: \`${input.ambush.activeArenasAtEnd}\`) | Chết thật trong đấu trường: \`${input.ambush.diedInArena}\`.`,
       `- Lựa chọn: ${choicesText} | Kết cục: ${resultsText}.`,
+      ...(foesText ? [`- Bầy chặn đường đã nổ: ${foesText}.`] : []),
     );
   }
 

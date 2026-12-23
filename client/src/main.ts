@@ -755,10 +755,16 @@ function setupRoomLifecycle(room: Room) {
 async function start(room: Room, mapId: string) {
   captureEarlyMessages(room); // trước mọi await: tin lúc vào phòng tới trước khi cảnh đăng ký handler
   // Phaser + WorldScene ở chunk riêng (#1097): thường đã được tải sẵn lúc người chơi còn ở màn đăng nhập; chưa thì tải song song với chờ phông. Lỗi tải gói thành `null` ngay
-  // (không để lời hứa bị từ chối khi chưa ai chờ) rồi báo bên dưới.
+  // (không để lời hứa bị từ chối khi chưa ai chờ) rồi báo bên dưới. LỖI GỐC được giữ (`console.error` + `cause` của lỗi ném ra, #2425): nightly 22/12 `e2e:warn-bolt-fx` chập chờn mà
+  // chỉ còn câu "Không tải được gói..." nên không biết vì sao tải hỏng. Người chơi vẫn thấy đúng câu cũ.
+  let modulesLoadError: unknown;
   const modulesLoading = loadGameModules().then(
     (m) => m,
-    () => null,
+    (err: unknown) => {
+      modulesLoadError = err;
+      console.error("Không tải được gói trò chơi:", err);
+      return null;
+    },
   );
   // Chờ font tiếng Việt tải xong trước khi Phaser vẽ Text lên canvas lần đầu
   await Promise.race([
@@ -769,7 +775,9 @@ async function start(room: Room, mapId: string) {
   if (!modules) {
     // mất mạng / gói trò chơi không tải được: rời phòng vừa vào (không để nhân vật đứng ngoài đó) rồi báo người chơi bấm Vào lại
     room.leave?.();
-    throw new Error("Không tải được gói trò chơi. Kiểm tra mạng rồi bấm Vào lại.");
+    throw new Error("Không tải được gói trò chơi. Kiểm tra mạng rồi bấm Vào lại.", {
+      cause: modulesLoadError,
+    });
   }
   const { Phaser, WorldScene } = modules;
   // Tin MẪU cho script kiểm (`?debug=1`) nằm ở chunk UI nạp lười (`panels/debug-samples.ts`): chờ chunk TRƯỚC khi dựng cảnh để `window.__sample` có mặt cùng lúc với `window.__ui`

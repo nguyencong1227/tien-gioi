@@ -46,6 +46,8 @@ const CASES = [
   ["ho_hoang_tan_hon", "T-20", "atlas-do_kiep"],
   ["tan_hon_yeu_hoang", "T-21", "atlas-do_kiep"],
   ["ngoc_dien_ho_co", "T-22", "moi"],
+  ["van_tuong_ho_vuong", "T-23", "moi"],
+  ["huyen_lan_xa_quan", "T-24", "moi"],
 ] as const;
 /**
  * Trùm khung MỚI (`goi: "moi"`): game chưa có hình thân riêng (mượn hình quái khác qua `art` trong `shared/src/game.ts`), nên không có
@@ -54,6 +56,10 @@ const CASES = [
 const KHUNG_MOI: Record<string, readonly [number, number, number]> = {
   // Kim Đan, bán kính 21 (mượn Hắc Hổ 48x48): như Xích Mãng (r 24) / Thanh Xà (r 22) 64x64 ở atlas chính, chân ~hàng 57
   ngoc_dien_ho_co: [64, 64, 57],
+  // trùm CHƯƠNG Kim Đan bán kính 22 (mượn Hắc Hổ 48x48): to hơn trùm nhỏ Hồ Cơ, bằng Yêu Vương 72x72 (trùm chương cùng dải), dáng bốn chân + chín đuôi cần ngang rộng
+  van_tuong_ho_vuong: [72, 72, 65],
+  // trùm NHỎ Kim Đan bán kính 19 (mượn Hàn Giao Ấu): cùng cỡ + hàng chân với trùm nhỏ Hồ Cơ
+  huyen_lan_xa_quan: [64, 64, 58],
 };
 const GAME_TS = fileURLToPath(new URL("../../shared/src/game.ts", import.meta.url));
 const ATLAS_CHINH = fileURLToPath(new URL("../public/assets/atlas.json", import.meta.url));
@@ -376,6 +382,138 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
     expect(
       vung(p, (r, _g, b, a) => a >= 12 && a < 255 && r > 200 && b > 150, 0, p.w, 0, p.h),
     ).toBeGreaterThanOrEqual(15);
+  });
+});
+
+describe("Trùm tự làm: Vạn Tướng Hồ Vương (T-23)", () => {
+  const at = (p: Img, x: number, y: number) => {
+    const i = (y * p.w + x) * 4;
+    return [p.data[i]!, p.data[i + 1]!, p.data[i + 2]!, p.data[i + 3]!] as const;
+  };
+  /** Số mảng liên thông (4 hướng, cỡ >= `toiThieu`) của điểm thoả `f` trong vùng. */
+  const mang = (
+    p: Img,
+    f: (r: number, g: number, b: number, a: number) => boolean,
+    [x0, x1, y0, y1]: [number, number, number, number],
+    toiThieu: number,
+  ) => {
+    const seen = new Set<number>();
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        if (seen.has(y * p.w + x) || !f(...at(p, x, y))) continue;
+        let co = 0;
+        const st: [number, number][] = [[x, y]];
+        seen.add(y * p.w + x);
+        while (st.length) {
+          const [cx, cy] = st.pop()!;
+          co++;
+          for (const [dx, dy] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ] as const) {
+            const nx = cx + dx;
+            const ny = cy + dy;
+            if (nx < x0 || nx >= x1 || ny < y0 || ny >= y1 || seen.has(ny * p.w + nx)) continue;
+            if (!f(...at(p, nx, ny))) continue;
+            seen.add(ny * p.w + nx);
+            st.push([nx, ny]);
+          }
+        }
+        if (co >= toiThieu) n++;
+      }
+    return n;
+  };
+  const dem2 = (
+    p: Img,
+    f: (r: number, g: number, b: number, a: number) => boolean,
+    x0: number,
+    x1: number,
+    y0: number,
+    y1: number,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (f(...at(p, x, y))) n++;
+    return n;
+  };
+  it.each([0, 1])(
+    "nhịp %i: CHÍN ĐUÔI vàng kim xoè quạt sau lưng (>= 7 mũi bạc tách rời), MẶT NẠ trắng che đầu với đúng 4 điểm khe mắt đỏ, tai lòng đỏ sẫm, bóng ảo phân thân bán trong suốt sau lưng",
+    (b) => {
+      const p = moi("van_tuong_ho_vuong", b);
+      const mui = (r: number, g: number, bb: number, a: number) =>
+        a === 255 && r > 215 && g > 205 && bb > 195 && Math.abs(r - bb) < 40;
+      expect(mang(p, mui, [1, 40, 4, 44], 5)).toBeGreaterThanOrEqual(7);
+      expect(
+        dem2(
+          p,
+          (r, g, bb, a) => a === 255 && r > 220 && g > 170 && bb < 170 && r > bb + 60,
+          3,
+          36,
+          8,
+          42,
+        ),
+      ).toBeGreaterThanOrEqual(250);
+      expect(
+        dem2(p, (r, g, bb, a) => a === 255 && r > 225 && g > 220 && bb > 210, 50, 69, 20, 34),
+      ).toBeGreaterThanOrEqual(50);
+      expect(dem(p, (r, g, bb) => r === 0xff && g === 0x40 && bb === 0x30)).toBe(4);
+      expect(dem(p, (r, g, bb) => r === 0x7a && g === 0x2a && bb === 0x20)).toBeGreaterThanOrEqual(
+        12,
+      );
+      expect(dem2(p, (_r, _g, _b, a) => a >= 30 && a < 200, 30, 62, 4, 40)).toBeGreaterThanOrEqual(
+        120,
+      );
+    },
+  );
+});
+
+describe("Trùm tự làm: Huyền Lân Xà Quân (T-24)", () => {
+  const dem3 = (
+    p: Img,
+    f: (r: number, g: number, b: number, a: number) => boolean,
+    [x0, x1, y0, y1] = [0, p.w, 0, p.h],
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!, p.data[i + 3]!)) n++;
+      }
+    return n;
+  };
+  const mau = (c: number) => (r: number, g: number, b: number, a: number) =>
+    a === 255 && r === c >> 16 && g === ((c >> 8) & 255) && b === (c & 255);
+  it.each([0, 1])(
+    "nhịp %i: thân cuộn VẢY ĐEN ánh lục, cổ dựng có dải bụng ngà, đúng 2 điểm mắt vàng lục, BA nén hương cháy đỏ + que, khói hương bán trong suốt bay lên, tro xám bám lưng",
+    (b) => {
+      const p = moi("huyen_lan_xa_quan", b);
+      expect(
+        dem3(p, (r, g, bb, a) => a === 255 && r + g + bb < 200 && g >= r, [4, 60, 30, 60]),
+      ).toBeGreaterThanOrEqual(600);
+      expect(
+        dem3(
+          p,
+          (r, g, bb, a) => a === 255 && r > 150 && g > 140 && bb > 100 && r > bb + 20,
+          [38, 58, 8, 44],
+        ),
+      ).toBeGreaterThanOrEqual(50);
+      expect(dem3(p, mau(0xd8f060))).toBe(2);
+      expect(dem3(p, mau(0xffa040))).toBe(3);
+      expect(dem3(p, mau(0x9a4028))).toBeGreaterThanOrEqual(20);
+      expect(
+        dem3(p, (_r, _g, _b, a) => a >= 20 && a < 255, [14, 44, 0, 28]),
+      ).toBeGreaterThanOrEqual(35);
+      expect(
+        dem3(p, (r, g, bb, a) => mau(0x8a8680)(r, g, bb, a) || mau(0xb0aca4)(r, g, bb, a)),
+      ).toBeGreaterThanOrEqual(8);
+    },
+  );
+  it("lưỡi chẻ đỏ chỉ thè ra ở nhịp 2 (hai nhịp khác nhau ở nét động, không chỉ dời chỗ)", () => {
+    const luoi = (r: number, g: number, b: number) => r === 0xd0 && g === 0x28 && b === 0x38;
+    expect(dem(moi("huyen_lan_xa_quan", 0), luoi)).toBe(0);
+    expect(dem(moi("huyen_lan_xa_quan", 1), luoi)).toBeGreaterThanOrEqual(5);
   });
 });
 

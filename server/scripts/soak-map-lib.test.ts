@@ -1,14 +1,20 @@
 // Test đơn vị cho phần thuần của `soak:map` (#2435): không dựng server thật, không dùng mạng.
 import { describe, expect, it } from "vitest";
-import { getMap, MA_XA_HOANG_ID } from "@tien-gioi/shared";
+import { getMap, LIET_HO_HOANG_ID, MA_XA_HOANG_ID } from "@tien-gioi/shared";
 import {
+  BOT_INVENTORY_SIZE,
   MAX_SOAK_MAP_BOTS,
+  MIN_AMBUSH_EVADE_DIST_PX,
   allocateSoakMapRoles,
+  ambushEvadeDist,
+  buildBotInventory,
   classifyLogLines,
   compareMonsterCap,
   evaluateSoakMap,
+  findItemSlot,
   formatSoakMapMarkdown,
   inspectMapMonsters,
+  nextAmbushRetreatState,
   parseSoakMapArgs,
   potionsForRealm,
   type SoakMapMetricsInput,
@@ -99,6 +105,31 @@ describe("inspectMapMonsters & allocateSoakMapRoles", () => {
     expect(withAmbush.filter((r) => r === "hunt")).toHaveLength(4);
     expect(withAmbush.filter((r) => r === "ambush")).toHaveLength(6);
     expect(allocateSoakMapRoles(1, true)).toEqual(["hunt"]);
+  });
+
+  it("buildBotInventory & findItemSlot gieo đủ nhiều chồng đan và tự nhảy sang chồng kế khi cạn ô đầu", () => {
+    const inv = buildBotInventory("thuong_hoi_huyet_dan", "thuong_hoi_linh_dan");
+    expect(inv).toHaveLength(BOT_INVENTORY_SIZE);
+    expect(inv.filter((s) => s?.itemId === "thuong_hoi_huyet_dan")).toHaveLength(5);
+    expect(inv.filter((s) => s?.itemId === "thuong_hoi_linh_dan")).toHaveLength(3);
+    expect(findItemSlot(inv, "thuong_hoi_huyet_dan")).toBe(0);
+    expect(findItemSlot(inv, "thuong_hoi_linh_dan")).toBe(5);
+    inv[0] = null;
+    expect(findItemSlot(inv, "thuong_hoi_huyet_dan")).toBe(1);
+    expect(findItemSlot(inv, "mon_khong_co")).toBe(-1);
+  });
+
+  it("ambushEvadeDist vượt tầm aggro tối đa của bản đồ và nextAmbushRetreatState giữ trễ bậc 0,70 -> 0,85", () => {
+    const lhh = getMap(LIET_HO_HOANG_ID)!;
+    // ho_liet_vuong có aggro = 320 -> cần >= 380 px
+    expect(ambushEvadeDist(lhh.def.monsterCap)).toBe(380);
+    expect(ambushEvadeDist({})).toBe(MIN_AMBUSH_EVADE_DIST_PX);
+
+    expect(nextAmbushRetreatState(false, 690, 1000)).toBe(true);
+    expect(nextAmbushRetreatState(false, 750, 1000)).toBe(false);
+    expect(nextAmbushRetreatState(true, 800, 1000)).toBe(true);
+    expect(nextAmbushRetreatState(true, 860, 1000)).toBe(false);
+    expect(nextAmbushRetreatState(true, 0, 0)).toBe(false);
   });
 });
 
@@ -250,7 +281,9 @@ describe("evaluateSoakMap & formatSoakMapMarkdown", () => {
         choices: { fight: 1, flee_exp: 1 },
         results: { fled: 1 },
         offerScenes: {},
+        offerFoes: { "Đôi Hổ Ấu Rình Mồi (normal)": 2 },
       },
+      rebornCount: 1,
     });
     const ev = evaluateSoakMap(inp);
     expect(ev.pass).toBe(false);
@@ -258,6 +291,8 @@ describe("evaluateSoakMap & formatSoakMapMarkdown", () => {
     const md = formatSoakMapMarkdown(inp, ev);
     expect(md).toContain("**KHÔNG ĐẠT**");
     expect(md).toContain("### 3. Chặn đường (`--ambush`)");
+    expect(md).toContain("Đôi Hổ Ấu Rình Mồi (normal)=2");
+    expect(md).toContain("`limbo -> rebirth`");
     expect(md).toContain("### Lỗi cần xử lý");
   });
 });

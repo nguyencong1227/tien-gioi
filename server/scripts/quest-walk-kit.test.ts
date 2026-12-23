@@ -799,20 +799,24 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       const rm = await (origJoin as any)(...args);
       roomId = rm.roomId;
       sessionId = rm.sessionId;
-      // Ghi hướng (dx) của TÁM input RÚT đầu tiên NGAY Ở DÂY GỬI ĐI (bot tăng `botFleeStats.frames` trước khi gửi nên input nào làm `frames` tăng là input rút): bắt cả đột biến đảo dấu
-      // ở đúng dòng gửi input; đo hướng chứ không đo vị trí về sau vì bot đảo hướng chạy vào đàn sói rồi vòng qua, vị trí không còn phân biệt được
+      // Ghi tổng hướng (dx) của MỌI input RÚT trong cửa sổ quan sát NGAY Ở DÂY GỬI ĐI (bot tăng `botFleeStats.frames` trước khi gửi nên input nào làm `frames` tăng là input rút): bắt đột biến đảo dấu
+      // ở đúng dòng gửi input. Dồn CẢ cửa sổ (KHÔNG chỉ tám đầu): dưới tải full-suite, vài khung rút đầu bot có thể đang xoay `fleeAngle` tránh vật cản (cây) => cos gần 0,
+      // cộng dồn tám đầu ra ~0 (H đo +0.08, flake 3,3 %) => đỏ oan. Cửa sổ chạy đến khi bot rút net 40 px tây nên khung chạy thẳng tây chiếm đa số => net dx âm vững.
       const origSend = rm.send.bind(rm);
       rm.send = (type: string | number, message?: any, ...rest: any[]) => {
         if (type === "input" && botFleeStats.frames > seenFleeFrames) {
           seenFleeFrames = botFleeStats.frames;
-          if (sentFleeDx.length < FLEE_DIR_SAMPLE) sentFleeDx.push(message?.dx);
+          sentFleeDxSum += message?.dx ?? 0;
+          sentFleeCount++;
         }
         return (origSend as any)(type, message, ...rest);
       };
       return rm;
     };
-    const FLEE_DIR_SAMPLE = 8;
-    const sentFleeDx: number[] = [];
+    // Phải có >= FLEE_DIR_MIN input rút đã gửi (răng: bot thực sự vào rút đủ lâu, KHÔNG bỏ nhánh gửi input rút).
+    const FLEE_DIR_MIN = 8;
+    let sentFleeDxSum = 0;
+    let sentFleeCount = 0;
     let seenFleeFrames = 0;
     botKitStats.casts = 0;
     botFleeStats.entered = 0;
@@ -877,7 +881,7 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         // (result sẽ trả bot_died async từ tin limbo — walkSingleQuest bắt vào result.error nên đã sẵn khi await xong, không cần chờ.)
         if (
           observeFrom > 0 &&
-          ((-fleeDx >= FLEE_MOVED_PX && sentFleeDx.length >= FLEE_DIR_SAMPLE) ||
+          ((-fleeDx >= FLEE_MOVED_PX && sentFleeCount >= FLEE_DIR_MIN) ||
             Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
         ) {
           ended = true;
@@ -910,19 +914,18 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(botFleeStats.entered).toBeGreaterThan(0);
     expect(botFleeStats.frames).toBeGreaterThan(0);
     expect(result.error).toContain("bot_died");
-    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot gửi input hướng tây): bắt đột biến đảo dấu hướng ở dòng gửi input (đo hướng đã gửi ở tám input rút đầu, xem trên)
-    expect(sentFleeDx.length).toBe(FLEE_DIR_SAMPLE);
-    const dirSum = sentFleeDx.reduce((a, b) => a + b, 0);
-    // Rút NGƯỢC phía sói: bot gửi input có tổng dx âm mạnh (sói đông => fleeAngle chỉ về tây).
-    // Ngưỡng nới xuống -1 (trung bình dx < -0.125) thay vì -2 (#2031 flake CI full-suite, A gặp `dirSum=-3.50`):
-    // dx = Math.cos(fleeAngle) là giá trị LIÊN TỤC, và fleeAngle XOAY hướng rút tránh vật cản (cây) — vị trí bot lúc
-    // thả sói phụ thuộc nhịp (dưới full-suite RAM/IO contention thì lệch vài khung) nên dirSum hợp lệ dao động.
-    // Idle/CPU-load đo được -7.6..-8.0; ngay ca -3.50 bot vẫn rút NET-tây (dirSum âm + fleeDx>0 dưới) => KHÔNG phải lỗi mã.
-    // Răng KHÔNG mất: đột biến đảo dấu hướng gửi input => bot chạy INTO sói => dirSum dương mạnh => ĐỎ.
+    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot gửi input hướng tây): bắt đột biến đảo dấu hướng ở dòng gửi input (tích dồn dx của MỌI input rút trong cửa sổ, xem trên)
+    expect(sentFleeCount).toBeGreaterThanOrEqual(FLEE_DIR_MIN);
+    const dirSum = sentFleeDxSum;
+    // Rút NGƯỢC phía sói: bot gửi input có tổng dx âm mạnh (sói đông => fleeAngle chỉ về tây). Dưới tải full-suite, vài khung rút ĐẦU
+    // bot có thể xoay fleeAngle tránh vật cản (cây) => cos gần 0; A gặp cộng dồn tám đầu ra -3.50, H gặp +0.08 (flake 3,3 %) — đều KHÔNG
+    // phải lỗi mã (fleeDx vẫn > 0: bot rút net tây thật). VÁ: dồn dx CẢ cửa sổ (chạy đến khi bot rút net 40 px tây) nên khung chạy thẳng
+    // tây chiếm đa số => net dx âm vững. Ngưỡng -3 (trung bình < -0.375/input trên >= 8 khung): idle đo âm rất mạnh; răng KHÔNG mất:
+    // đột biến đảo dấu gửi input => mọi khung chạy INTO sói => net dx dương mạnh => ĐỎ.
     expect(
       dirSum,
-      `tổng dx của ${FLEE_DIR_SAMPLE} input rút đầu = ${dirSum.toFixed(2)} (bot phải rút net về phía tây, ngược đàn sói phía đông)`,
-    ).toBeLessThan(-1);
+      `tổng dx của ${sentFleeCount} input rút = ${dirSum.toFixed(2)} (bot phải rút net về phía tây, ngược đàn sói phía đông)`,
+    ).toBeLessThan(-3);
     expect(
       -fleeDx,
       `bot rút ${Math.round(-fleeDx)} px về phía tây (botDied=${botDied}: bot KHÔNG chết nên không có hồi sinh dịch chuyển làm hỏng phép đo)`,
