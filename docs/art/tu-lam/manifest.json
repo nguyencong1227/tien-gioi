@@ -1689,6 +1689,19 @@
         }
       ]
     },
+    "T-21": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-21/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng 120x108 x2 nhịp: đế vương áo bào tím đen viền vàng, vương miện gãy một ngọn + đôi sừng ngà, mắt vàng, giáp vai gai, xích phong ấn đứt ở cổ tay, gấu áo tan khói",
+          "co_goc": [120, 108],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "VP-001": {
       "phuong_an": [
         {
