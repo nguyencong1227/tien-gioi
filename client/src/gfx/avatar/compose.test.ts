@@ -29,11 +29,13 @@ let ref: any;
 let rig: any;
 let gen: any;
 let surf: any;
+let choang: any;
 beforeAll(async () => {
   ref = await import(script("compose.mjs"));
   rig = await import(script("rig.mjs"));
   gen = await import(script("gen-avatar.mjs"));
   surf = await import(script("surface.mjs"));
+  choang = await import(script("ao-choang.mjs"));
 });
 
 const SIZES = ["48x64", "40x52"] as const;
@@ -186,18 +188,23 @@ describe("parseAnchors: bảng neo thật của I", () => {
     /thiếu lớp thân/,
   );
   bad("thu_tu_lop có lớp lạ", (a) => a.thu_tu_lop.up.push("cape"));
-  bad("thu_tu_lop có lớp cloak trùng", (a) => a.thu_tu_lop.up.push("cloak", "cloak"));
+  bad("thu_tu_lop có lớp cloak trùng", (a) => a.thu_tu_lop.up.push("cloak"));
 
-  it("`cloak` (áo choàng) được phép có trong thu_tu_lop của mỗi hướng (tùy chọn; gói hiện tại không có)", () => {
-    for (const size of SIZES) expect(rawAnchors(size).thu_tu_lop.down).not.toContain("cloak");
+  it("`cloak` (áo choàng) được phép có trong thu_tu_lop của mỗi hướng (gói thật: ngay SAU `outfit` ở cả ba hướng) và được phép vắng", () => {
+    for (const size of SIZES)
+      for (const d of ["down", "right", "up"]) {
+        const o = rawAnchors(size).thu_tu_lop[d];
+        expect(o[o.indexOf("outfit") + 1], `${size} ${d}`).toBe("cloak");
+      }
     const r = mutate((a) => {
-      a.thu_tu_lop.down.unshift("cloak");
-      a.thu_tu_lop.up.splice(a.thu_tu_lop.up.indexOf("outfit") + 1, 0, "cloak");
+      a.thu_tu_lop.down.splice(a.thu_tu_lop.down.indexOf("cloak"), 1);
+      a.thu_tu_lop.up.splice(a.thu_tu_lop.up.indexOf("cloak"), 1);
+      a.thu_tu_lop.up.unshift("cloak");
     });
     expect(r.ok).toBe(true);
     if (r.ok) {
-      expect(r.anchors.order.get("down")![0]).toBe("cloak");
-      expect(r.anchors.order.get("up")).toContain("cloak");
+      expect(r.anchors.order.get("down")).not.toContain("cloak");
+      expect(r.anchors.order.get("up")![0]).toBe("cloak");
     }
   });
   bad("thu_tu_lop có lớp trùng", (a) => a.thu_tu_lop.up.push("body"));
@@ -279,6 +286,40 @@ describe("composeFrame == khung của bản tham chiếu (từng byte), từ PNG
       expect(frames).toBe(4 * 52);
     },
   );
+});
+
+describe("áo choàng: ghép từ tờ `cloak` THẬT == bản tham chiếu (từng byte)", () => {
+  it.each(
+    SIZES.flatMap((s) =>
+      (["nam", "nu"] as const).flatMap((g) => [2, 3].map((ma) => [s, g, ma] as const)),
+    ),
+  )("%s %s mã %i: mọi khung x 4 hướng, bảng nhuộm riêng `CHOANG_MAU`", (size, g, ma) => {
+    const a = anchorsOf(size);
+    const S = (Object.values(rig.SIZES) as any[]).find((x) => x.id === size);
+    const mau: [number, number] = choang.CHOANG_MAU[ma];
+    const look = { ...ref.LOOKS[g], choang: ma, choangMau: mau };
+    const images: LayerImages = {
+      ...layersOf(size, g),
+      cloak: loadPng(repo(`docs/art/ngoai-hinh/ngoai-trang/${size}/cloak-${ma}-${g}.png`)),
+    };
+    const pals = palettesOf(look);
+    const withCloak: LayerPalettes = {
+      ...pals,
+      cloak: { ...pals.cloak!, main: ref.rampOf(mau[0]), sub: ref.rampOf(mau[1]) },
+    };
+    for (const dir of DIRS)
+      for (const [anim, info] of a.anims)
+        for (let f = 0; f < info.count; f++) {
+          const at = `${size} ${g} ${ma} ${dir} ${anim} ${f}`;
+          const got = Buffer.from(composeFrame(a, images, withCloak, dir, anim, f)!.data);
+          expect(got.equals(Buffer.from(ref.composeFrame(S, look, dir, anim, f).data)), at).toBe(
+            true,
+          );
+          // áo choàng thật sự hiện ra: khác khung không mặc
+          const khong = ref.composeFrame(S, ref.LOOKS[g], dir, anim, f);
+          expect(got.equals(Buffer.from(khong.data)), at).toBe(false);
+        }
+  });
 });
 
 describe("hài Xích Mãng (mã 3) == khung của bản tham chiếu (từng byte), tờ + bảng nhuộm HAI_MAU (#2001, B 23/12)", () => {

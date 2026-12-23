@@ -18,12 +18,6 @@ export const CHOANG = {
 export const CHOANG_MAU = { 2: [0x2f3f70, 0xa9c4e6], 3: [0x33262f, 0xa81f30] };
 export const MA_CHOANG = Object.keys(CHOANG);
 
-/** Thứ tự lớp của một hướng khi có áo choàng: ngay sau `outfit`. */
-export function thuTuChoang(order) {
-  const i = order.indexOf("outfit") + 1;
-  return [...order.slice(0, i), "cloak", ...order.slice(i)];
-}
-
 /** Lớp áo choàng mã `ma` của một khung. */
 export function choangLayer(S, J, ma) {
   const C = CHOANG[ma];
