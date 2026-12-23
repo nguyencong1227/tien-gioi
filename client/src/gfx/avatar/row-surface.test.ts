@@ -383,3 +383,64 @@ describe("nối AvatarRowCache + RowAtlas + AvatarRowSurface (PNG + bảng neo t
     expect(surface.frameNames("L|walk-right")).toEqual([]);
   });
 });
+
+describe("AvatarRowSurface.prewarm (#2594): tạo trang TRƯỚC khi cần", () => {
+  it("dựng canvas + ép cấp bộ đệm bằng một putImageData 1x1 trong suốt; chưa đăng ký khung nào, chưa bẩn; gọi lại / trang đã sống thì không làm gì", () => {
+    const { s, pages, log } = mk();
+    expect(s.prewarm(0)).toBe(true);
+    expect(log).toEqual(["create av-0 24x9"]);
+    const p = pages.get("av-0")!;
+    expect(p.puts).toEqual([{ x: 0, y: 0, w: 1, h: 1 }]);
+    expect(p.frames.size).toBe(0);
+    expect(p.pixels.every((v) => v === 0)).toBe(true);
+    expect(s.pendingPages).toBe(0);
+    expect(s.prewarm(0)).toBe(false);
+    expect(log).toEqual(["create av-0 24x9"]);
+    expect(s.createStats.pagesCreated).toBe(1);
+  });
+
+  it("số trang rác (âm, lẻ, NaN, Infinity) thì bỏ qua, không ném, không tạo gì", () => {
+    const { s, log } = mk();
+    for (const v of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])
+      expect(s.prewarm(v), String(v)).toBe(false);
+    expect(log).toEqual([]);
+    expect(s.createStats.pagesCreated).toBe(0);
+  });
+
+  it("lần `write` đầu vào trang đã tạo trước KHÔNG còn là lần tạo trang: trả false, không tạo canvas mới, không cộng thêm thời gian tạo trang", () => {
+    let t = 0;
+    const f = fake();
+    const s = new AvatarRowSurface(f.scene, {
+      keyPrefix: "av-",
+      cell: CELL,
+      pageW: PAGE.w,
+      pageH: PAGE.h,
+      clock: () => (t += 7), // mỗi lần đọc đồng hồ nhích 7 ms
+    });
+    expect(s.prewarm(0)).toBe(true);
+    const created = s.createStats.pageCreateMs;
+    expect(created).toBe(7); // hai lần đọc đồng hồ (đầu / cuối), cách nhau 7
+    expect(s.write("A|walk-down", slotOf(0, 0, 0, 3), 3, rowPixels(3, 9))).toBe(false);
+    expect(f.log).toEqual(["create av-0 24x9"]);
+    expect(s.createStats).toEqual({
+      pagesCreated: 1,
+      pageCreateMs: created,
+      pageCreateMaxMs: created,
+    });
+    // trang chưa tạo trước thì `write` vẫn tự tạo và trả true như trước
+    expect(s.write("B|walk-down", slotOf(1, 0, 0, 3), 3, rowPixels(3, 9))).toBe(true);
+    expect(s.createStats.pagesCreated).toBe(2);
+  });
+
+  it("pagesAbove(last): chỉ số trang đang sống LỚN HƠN last, tăng dần; dropPages huỷ chúng", () => {
+    const { s, pages } = mk();
+    for (const p of [3, 0, 1]) s.prewarm(p);
+    expect(s.pagesAbove(-1)).toEqual([0, 1, 3]);
+    expect(s.pagesAbove(0)).toEqual([1, 3]);
+    expect(s.pagesAbove(1)).toEqual([3]);
+    expect(s.pagesAbove(3)).toEqual([]);
+    s.dropPages(s.pagesAbove(1));
+    expect([...pages.keys()].sort()).toEqual(["av-0", "av-1"]);
+    expect(s.pagesAbove(-1)).toEqual([0, 1]);
+  });
+});

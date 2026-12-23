@@ -464,24 +464,23 @@ async function main() {
       const rockTilesLeft = Number(await ev(DECOR_ROCK_TILES));
       const rockTiles = (st2.rockTiles ?? 0) as number;
       const rockImages = st2.rocks - rockTiles; // đá vẽ bằng sprite (đá tảng, khung ngoài lưới): các sprite \`sc:\` ngoài cây
+      /** Cây vẽ bằng KHUNG THẬT: `realFrames` còn gồm cả các đá vẽ bằng sprite (`rockImages`), nên trừ đúng số đó (KHÔNG trừ `st2.rocks`: phần đá là ô lớp decor không nằm trong `realFrames`). */
+      const realTrees = st2.realFrames - rockImages;
       must(
         st2.rockCells > 0 && st2.rockCells === Number(await ev(ROCK_CELLS)),
         `${mapId}: rockCells ${st2.rockCells} lệch số ô T.Rock của bản đồ`,
       );
       if (realKinds === 0) {
-        must(
-          st2.realFrames - rockImages === 0,
-          `${mapId}: gói chưa có tờ mà ${st2.realFrames - rockImages} cây dùng khung thật`,
-        );
+        must(realTrees === 0, `${mapId}: gói chưa có tờ mà ${realTrees} cây dùng khung thật`);
       } else {
         must(
-          st2.realFrames - rockImages > 0,
+          realTrees > 0,
           `${mapId}: gói có khung thật cho ${realKinds}/${treeKinds.length} loài cây mà không cây nào vẽ bằng khung thật (${JSON.stringify(st2)})`,
         );
         if (realKinds === treeKinds.length)
           must(
-            st2.realFrames - rockImages === st2.objects,
-            `${mapId}: mọi loài cây có khung thật mà chỉ ${st2.realFrames - rockImages}/${st2.objects} cây vẽ bằng khung thật`,
+            realTrees === st2.objects,
+            `${mapId}: mọi loài cây có khung thật mà chỉ ${realTrees}/${st2.objects} cây vẽ bằng khung thật`,
           );
       }
       if (realRockKinds === 0) {
@@ -580,7 +579,7 @@ async function main() {
           );
         }
       ok(
-        `${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây${realKinds > 0 ? `, ${st2.realFrames - st2.rocks} cây vẽ bằng KHUNG THẬT (${realKinds}/${treeKinds.length} loài)` : ""}${st2.rocks > 0 ? `; ${st2.rocks} đá (${rockTiles} là Ô lớp decor chiếm ${rockTileCells} ô, ${rockImages} sprite) thay ${st2.rockCells} ô đá (${realRockKinds}/${rockKinds.length} loại), ô đá mặc định còn ${rockTilesLeft}, ghi ô ${Number(st2.putMs ?? 0).toFixed(1)} ms / áp dụng ${Number(st2.applyMs).toFixed(1)} ms` : ""}${thamTiles > 0 ? `; ${thamTiles} thảm là Ô lớp decor (bỏ ${thamOcc} vì ô nguồn không trống)` : ""}`,
+        `${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây${realKinds > 0 ? `, ${realTrees} cây vẽ bằng KHUNG THẬT (${realKinds}/${treeKinds.length} loài)` : ""}${st2.rocks > 0 ? `; ${st2.rocks} đá (${rockTiles} là Ô lớp decor chiếm ${rockTileCells} ô, ${rockImages} sprite) thay ${st2.rockCells} ô đá (${realRockKinds}/${rockKinds.length} loại), ô đá mặc định còn ${rockTilesLeft}, ghi ô ${Number(st2.putMs ?? 0).toFixed(1)} ms / áp dụng ${Number(st2.applyMs).toFixed(1)} ms` : ""}${thamTiles > 0 ? `; ${thamTiles} thảm là Ô lớp decor (bỏ ${thamOcc} vì ô nguồn không trống)` : ""}`,
       );
     }
 

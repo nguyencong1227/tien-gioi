@@ -1379,7 +1379,7 @@ describe("phụ kiện (ô `accessory`, L3, #2001)", () => {
       expect(PHU_KIEN[c.code]?.id, c.id).toBe(c.id);
   });
 
-  it("nằm ngay dưới `hairFront` ở cả ba hướng, chỉ có khi đeo, nhuộm bằng bảng riêng; `anchors.json` CHƯA khai lớp này", () => {
+  it("nằm ngay dưới `hairFront` ở cả ba hướng, chỉ có khi đeo, nhuộm bằng bảng riêng; `anchors.json` khai `accessory` ngay trước `hairFront`", () => {
     const S = SZ[1];
     for (const d of DRAWN_DIRS) {
       const khong = frameLayers(S, LOOKS.nam, d, "idle", 0);
@@ -1390,7 +1390,12 @@ describe("phụ kiện (ô `accessory`, L3, #2001)", () => {
       expect(o.indexOf("accessory")).toBeGreaterThan(o.indexOf("cloak"));
       expect(o.filter((n) => n !== "accessory" && n !== "cloak")).toEqual(khong.order);
     }
-    expect(JSON.stringify(anchorsOf(S).thu_tu_lop)).not.toContain("accessory");
+    for (const s of SZ)
+      for (const d of DRAWN_DIRS) {
+        const o = anchorsOf(s).thu_tu_lop[d] as string[];
+        expect(o[o.indexOf("accessory") + 1], `${s.id} ${d}`).toBe("hairFront");
+        expect(o.filter((n) => n === "accessory")).toHaveLength(1);
+      }
     const l = { ...LOOKS.nam, phuKien: "2", phuKienMau: PHU_KIEN_MAU[2] };
     const c = colors(composeFrame(S, l, "down", "idle", 0) as Img);
     for (const x of PHU_KIEN_MAU[2]) expect(c.has(x)).toBe(true);

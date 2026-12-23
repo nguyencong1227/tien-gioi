@@ -595,29 +595,34 @@ async function main() {
       await screenshot(`A-y-phuc-${outfit}`);
     }
     ok("ba y phục ngoại trang (mã 3-5) hiện bằng đúng tờ trong gói");
-    // MŨ (#2581): món nào có trong `COSMETICS` thì đội vào phải nạp đúng tờ `hat-<mã>.png`. `displayLook` đưa mã KHÔNG có trong bảng về 0, nên khi bảng chưa có mũ
-    // thì kiểm điều ngược lại: mã 1 bị bỏ qua, người vẫn hiện (đổi y phục cùng lúc để biết ngoại hình mới đã được đọc)
-    const hats = COSMETICS.filter((c) => c.slot === "hat").map((c) => c.code);
-    for (const hat of hats) {
-      me1.look = encodeLook({ ...l, dyeA: 0, dyeB: 0, hat });
-      await whenEnt(
-        `s.shown && s.look.includes("|hat-${hat}.png|")`,
-        `mũ mã ${hat}: nạp đúng tờ, vẫn hàng ghép`,
+    // MŨ và PHỤ KIỆN (#2581, #2582): món nào có trong `COSMETICS` thì mặc vào phải nạp đúng tờ. `displayLook` đưa mã KHÔNG có trong bảng về 0, nên khi bảng chưa có món
+    // của ô đó thì kiểm điều ngược lại: mã 1 bị bỏ qua, người vẫn hiện (đổi y phục cùng lúc để biết ngoại hình mới đã được đọc)
+    for (const [slot, ten, outfitThu, fileOf] of [
+      ["hat", "mũ", 3, (c: number) => `hat-${c}.png`],
+      ["accessory", "phụ kiện", 4, (c: number) => `accessory-${c}-nam.png`],
+    ] as const) {
+      const codes = COSMETICS.filter((c) => c.slot === slot).map((c) => c.code);
+      for (const code of codes) {
+        me1.look = encodeLook({ ...l, dyeA: 0, dyeB: 0, [slot]: code });
+        await whenEnt(
+          `s.shown && s.look.includes("|${fileOf(code)}|")`,
+          `${ten} mã ${code}: nạp đúng tờ, vẫn hàng ghép`,
+        );
+        await screenshot(`A-${slot}-${code}`);
+      }
+      if (codes.length === 0) {
+        me1.look = encodeLook({ ...l, dyeA: 0, dyeB: 0, outfit: outfitThu, [slot]: 1 });
+        await whenEnt(
+          `s.shown && s.look.includes("|outfit-${outfitThu}-nam.png|") && !s.look.includes("|${slot}-")`,
+          `${ten} chưa có trong bảng ngoại trang: bỏ qua, người vẫn hiện`,
+        );
+      }
+      ok(
+        codes.length > 0
+          ? `${ten} (mã ${codes.join(", ")}) hiện bằng đúng tờ trong gói`
+          : `chưa có ${ten} trong bảng ngoại trang: mã lạ bị bỏ qua`,
       );
-      await screenshot(`A-mu-${hat}`);
     }
-    if (hats.length === 0) {
-      me1.look = encodeLook({ ...l, dyeA: 0, dyeB: 0, outfit: 3, hat: 1 });
-      await whenEnt(
-        `s.shown && s.look.includes("|outfit-3-nam.png|") && !s.look.includes("|hat-")`,
-        "mã mũ chưa có trong bảng ngoại trang: bỏ qua mũ, người vẫn hiện",
-      );
-    }
-    ok(
-      hats.length > 0
-        ? `mũ (mã ${hats.join(", ")}) hiện bằng đúng tờ trong gói`
-        : "chưa có mũ trong bảng ngoại trang: mã mũ lạ bị bỏ qua",
-    );
 
     // đả tọa (#2002): đứng yên + `meditating` công khai => thân `meditate` (hàng không hướng); tắt thì về `idle`. Máy chủ đặt cờ, client tự chọn hàng
     await ev(`window.__scene.room.send("meditate", { on: true }); 1`);

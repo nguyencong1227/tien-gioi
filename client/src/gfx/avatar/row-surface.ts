@@ -159,6 +159,28 @@ export class AvatarRowSurface {
     return true;
   }
 
+  /**
+   * TẠO TRƯỚC trang `page` (#2594): dựng canvas và ép nó cấp bộ đệm điểm ảnh bằng một `putImageData` 1x1 trong suốt (đo ở #2136: việc đắt nằm ở lần vẽ đầu, không ở `createCanvas`),
+   * để lần `write` đầu vào trang đó KHÔNG còn là lần tạo trang (không kẹp vào khung ghép). Trang đã sống thì không làm gì. Thời gian tính vào `createStats` như tạo trang thường.
+   * Người gọi giữ TRẦN số trang (`AvatarController` chỉ tạo trước trang có chỉ số < `maxPages`). Trả `true` nếu vừa tạo.
+   */
+  prewarm(page: number): boolean {
+    if (!Number.isInteger(page) || page < 0 || this.pageExists(page)) return false;
+    const clock = this.opts.clock ?? (() => performance.now());
+    const t0 = clock();
+    const ctx = this.ensurePage(page).getContext();
+    ctx.putImageData(ctx.createImageData(1, 1), 0, 0);
+    const spent = clock() - t0;
+    this.createMsTotal += spent;
+    if (spent > this.createMaxMs) this.createMaxMs = spent;
+    return true;
+  }
+
+  /** Chỉ số các trang đang sống LỚN HƠN `last`: trang tạo trước mà bộ xếp hàng không còn cần (vd bộ xếp đã bỏ trang trống ở cuối) để `dropPages` huỷ, khỏi giữ VRAM vô ích. */
+  pagesAbove(last: number): number[] {
+    return [...this.live].filter((p) => p > last).sort((a, b) => a - b);
+  }
+
   /** Móc `evict`: gỡ các khung của hàng (điểm ảnh cũ nằm lại trong trang tới khi hàng khác ghi đè; không ai trỏ tới nữa). */
   evict(key: string): void {
     const f = this.frames.get(key);
