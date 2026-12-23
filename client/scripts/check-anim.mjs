@@ -141,7 +141,9 @@ async function main() {
       }
 
       await evalJs("window.__isOldPage = true");
-      await send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/?avatar=cu&duel=mock&debug=1` });
+      await send("Page.navigate", {
+        url: `http://127.0.0.1:${HTTP_PORT}/?avatar=cu&duel=mock&debug=1`,
+      });
 
       const ready = await until(
         async () =>
