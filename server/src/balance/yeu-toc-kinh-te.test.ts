@@ -3,6 +3,9 @@
 // Lát Ma Xà Hoang-A (D) thêm id vào `YEU_TOC` và bảng bậc tương ứng; lát B (cho sinh) đổi ca "CHƯA SINH" có chủ ý.
 import { describe, expect, it } from "vitest";
 import {
+  COIN_DROPS,
+  MAPS,
+  MONSTER_CAP,
   BOSSES,
   MONSTER_BY_ID,
   MONSTER_REALM,
@@ -454,6 +457,7 @@ const HO_COP_TOC = [
   "ho_liet_vuong",
   "bach_ngach_ho",
 ] as const;
+const TRUM_HO_COP = "bach_sat_ho_vuong";
 const HO_COP_GONG_LAO = ["ho_au", "bach_van_thieu_ho", "ho_van", "ho_liet_vuong"];
 
 describe("Hổ tộc (Liệt Hổ Hoang): dữ liệu (hình mượn ho, bậc Hóa Thần, sinh ở Liệt Hổ Hoang)", () => {
@@ -491,7 +495,7 @@ describe("Hổ tộc (Liệt Hổ Hoang): dữ liệu (hình mượn ho, bậc H
       for (const id of HO_COP_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
     for (const id of HO_COP_TOC) expect(lhh.monsterCapOf(id), id).toBeGreaterThan(0);
     for (const m of MONSTERS)
-      if (!HO_COP_TOC.includes(m.id as (typeof HO_COP_TOC)[number]))
+      if (!HO_COP_TOC.includes(m.id as (typeof HO_COP_TOC)[number]) && m.id !== TRUM_HO_COP)
         expect(lhh.monsterCapOf(m.id), `liet_ho_hoang ${m.id}`).toBe(0);
     expect(HO_COP_TOC.reduce((a, id) => a + lhh.monsterCapOf(id), 0)).toBe(64);
   });
@@ -516,6 +520,28 @@ describe("Hổ tộc: Hóa Thần, cùng nhịp sói Lang Hoang (không cày s�
         expect(e.totalCoinPerHour / soiCoin, `${id} t${t} Linh thạch`).toBeLessThanOrEqual(2);
       }
     }
+  });
+});
+
+describe("Hổ tộc: trùm chương Bạch Sát Hổ Vương (lát Hổ-C, #2480): sinh đúng một con, không đường tắt", () => {
+  it("CHO SINH: đúng 1 con ở Liệt Hổ Hoang, không ở bản đồ nào khác (kể cả mặc định Lạc Hà)", () => {
+    for (const md of MAPS)
+      expect(getMap(md.id)!.monsterCapOf(TRUM_HO_COP), md.id).toBe(
+        md.id === "liet_ho_hoang" ? 1 : 0,
+      );
+    expect(MONSTER_CAP[TRUM_HO_COP]).toBe(0);
+  });
+
+  it("tu vi và Linh thạch trên mỗi máu trùm không quá 1,1 lần Thiên Lang Vương (trùm Hóa Thần làm mốc)", () => {
+    const perHp = (id: string) => {
+      const m = MONSTER_BY_ID[id]!;
+      const c = COIN_DROPS[id]!;
+      return { exp: m.exp / m.hp, coin: (c.chance * (c.min + c.max)) / 2 / m.hp };
+    };
+    const ho = perHp(TRUM_HO_COP);
+    const moc = perHp("thien_lang_vuong");
+    expect(ho.exp / moc.exp).toBeLessThanOrEqual(1.1);
+    expect(ho.coin / moc.coin).toBeLessThanOrEqual(1.1);
   });
 });
 
