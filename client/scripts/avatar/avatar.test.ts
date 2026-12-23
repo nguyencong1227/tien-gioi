@@ -903,6 +903,27 @@ describe("kiếm theo vũ khí đang cầm + ngoại trang (L3, #2001)", () => {
     },
   );
 
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: MỌI thanh kiếm nằm trọn trong khung ở mọi tư thế (gục: lưỡi kiếm nằm trên đất được lẹm tối đa 5 điểm)",
+    (_id, S) => {
+      const diem = new Map<string, [number, number, number][]>();
+      for (const m of MA_KIEM) for (let a = 0; a < 8; a++) diem.set(`${m}|${a}`, o(S, m, a));
+      for (const d of DRAWN_DIRS)
+        for (const [a, n] of Object.entries(SHEET_ANIMS))
+          for (let f = 0; f < (n as number); f++) {
+            const w = (skeleton(S, "nam", d, a, f) as any).weapon;
+            for (const m of MA_KIEM) {
+              const ngoai = diem
+                .get(`${m}|${w.ang}`)!
+                .filter(
+                  ([x, y]) => w.x + x < 0 || w.y + y < 0 || w.x + x >= S.W || w.y + y >= S.H,
+                ).length;
+              expect(ngoai, `${m} ${d} ${a} ${f}`).toBeLessThanOrEqual(a === "die" ? 5 : 0);
+            }
+          }
+    },
+  );
+
   it("bảng màu kiếm riêng: kiếm đổi màu theo vũ khí, áo không đổi theo", () => {
     const S = SZ[1];
     const ve = (kiemMau: number[]) =>
