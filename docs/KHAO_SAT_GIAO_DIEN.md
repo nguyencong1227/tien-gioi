@@ -90,18 +90,18 @@ Mục 89 giao vẽ bản tự làm cho 9 mã; mục 90 đã bật `gd-tulam` là
 | Mã | Đối tượng | `gd-tulam` đã làm | Còn lại |
 | --- | --- | --- | --- |
 | UI-01 | Khung bảng | ĐÃ PHỦ: G2, G6, lát 10a / 10b (nét kép, bốn góc ke, thanh cuộn) | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-01`) |
-| UI-02 | Nút bấm | MỘT PHẦN: nút đóng (G2), nút lựa chọn của hộp thoại NPC (G6) | nút thanh menu và nút trong bảng (thường / chạm / nhấn): CSS, A review |
+| UI-02 | Nút bấm | ĐÃ PHỦ: nút đóng (G2), nút lựa chọn của hộp thoại NPC (G6), nút thanh menu và nút trong bảng (thường / rê / nhấn / đang mở) | ảnh chụp cho trang duyệt |
 | UI-03 | Ba thanh chỉ số | ĐÃ PHỦ: G1 | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-03`) |
 | UI-04 | Ô vật phẩm | ĐÃ PHỦ: G4, G4b, G5 (ô đan dược) | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-04`) |
 | UI-05 | Con trỏ chuột | CHƯA | bản T đã vẽ (`docs/art/tu-lam/UI-05`), ba trạng thái |
 | UI-06 | Đường kẻ + góc trang trí | ĐÃ PHỦ: vạch nét bút dưới tiêu đề và góc ke (G2) | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-06`) |
-| UI-07 | Ô tích + thanh trượt | CHƯA: vẫn là ô HTML gốc với `accent-color` vàng | CSS trên chính `input` gốc (giữ bàn phím, trình đọc màn hình), A review |
+| UI-07 | Ô tích + thanh trượt | Ô TÍCH ĐÃ PHỦ: ấn vàng, dấu tích pixel trên chính `input` gốc; chế độ ép màu dùng ô hệ thống | ảnh chụp cho trang duyệt; thanh trượt giữ hình gốc (đã vàng theo `accent-color`) |
 | UI-08 | Nút hành động tròn | ĐÃ PHỦ: G5 | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-08`) |
 | UI-09 | Huy hiệu trạng thái | CHƯA: ô chữ "tên + số giây" | bản T đã vẽ (`docs/art/tu-lam/UI-09`), 14 trạng thái + mẫu phù hệ / dấu hệ |
 
 Ảnh của năm mã đã phủ do `client/scripts/giao-dien/chup-ui.mjs` chụp trong Chrome thật (máy tính 1280x720, cắt đúng cỡ cột "Hiện tại"). Đổi `gd-tulam.css` ở các phần này thì build client rồi chạy lại script để ảnh trên trang duyệt không cũ.
 
-Thấy khi chụp: trên máy tính, nhãn phím (V, Z, K) đè lên phần trên ký hiệu của ba nút tròn nhỏ. Sửa cùng PR CSS của UI-02 / UI-07.
+Thấy khi chụp: trên máy tính, nhãn phím (V, Z, K) đè lên phần trên ký hiệu của ba nút tròn nhỏ. Nút có `overflow: hidden` nên không đưa nhãn ra ngoài vành được: cần dời ký hiệu xuống trong `style.css` (đổi bố cục, PR riêng).
 
 Khi người dùng tick T cho UI-05 / UI-09, PR nối vào game cần:
 
