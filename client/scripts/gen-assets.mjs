@@ -12613,6 +12613,23 @@ function drawNpcSprite(id) {
       head: "band",
       bandColor: 0xc9a47a,
     },
+    // Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2): trạm trưởng Trầm Thạch (mũ bảo hiểm da, đèn lồng — chốt biên phòng) + người giữ miếu Chu Bảo (trọc, thiền trượng — chùa chiền).
+    huong_hoa_tram_truong: {
+      robe: 0x8a6a3a,
+      trim: 0xe6d9c0,
+      hair: 0x2b2623,
+      beard: true,
+      prop: "lantern",
+      head: "helm",
+    },
+    huong_hoa_mi_dien: {
+      robe: 0x6a6a5a,
+      trim: 0xe6e0d0,
+      hair: 0x9a958c,
+      beard: true,
+      prop: "staff",
+      head: "bald",
+    },
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú CHƯA có sprite: ràng buộc mục 82 — chưa thêm NPC vào main;
     // dữ liệu + lời thoại ở docs/NGOAI_TRANG_DE_XUAT.md, vẽ sprite khi đưa NPC vào NPCS.)
   }[id];
@@ -13413,6 +13430,9 @@ function buildAtlas() {
     // Hai NPC Mị Ảnh Trạm (#2106 lát 1): Cung Vọng Nguyệt (trạm trưởng) + Bà Diệp (chủ quán trà), Hồ Lâm Hải
     "tram_truong_mi_anh",
     "ba_tra_mi_anh",
+    // Hai NPC Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2): Trầm Thạch (trạm trưởng) + Chu Bảo (giữ miếu)
+    "huong_hoa_tram_truong",
+    "huong_hoa_mi_dien",
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú KHÔNG vẽ sprite: ràng buộc mục 82 — chưa thêm NPC vào main)
   ]) {
     // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ
