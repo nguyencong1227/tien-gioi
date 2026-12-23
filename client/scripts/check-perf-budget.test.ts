@@ -613,6 +613,71 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     }
   });
 
+  it("tờ lớp avatar/: đo TRẦN RAM THỰC GIỮ của kho (storeCapMb), không chỉ tổng tệp (#2542)", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-avatar-cap-"));
+    try {
+      const png = (rel: string, w: number, h: number) => {
+        const b = Buffer.alloc(24);
+        b.write("\x89PNG\r\n\x1a\n", "latin1");
+        b.writeUInt32BE(13, 8);
+        b.write("IHDR", 12, "latin1");
+        b.writeUInt32BE(w, 16);
+        b.writeUInt32BE(h, 20);
+        fs.mkdirSync(path.dirname(path.join(tmpDir, rel)), { recursive: true });
+        fs.writeFileSync(path.join(tmpDir, rel), b);
+      };
+      // Mỗi tờ 1 MB (512 x 512 x 4). Ô `outfit` có 6 biến thể, ô `body` 2, ô `hair-front` / `hair-back` mỗi ô 1: một ngoại hình = body + outfit + hair-front + hair-back = 4 MB.
+      for (const g of ["nam", "nu"]) png(`avatar/40x52/body-${g}.png`, 512, 512);
+      for (const o of ["a", "b", "c", "d", "e", "f"])
+        png(`avatar/40x52/outfit-${o}-nam.png`, 512, 512);
+      png("avatar/40x52/hair-1-front.png", 512, 512);
+      png("avatar/40x52/hair-1-back.png", 512, 512); // tổng cả gói 10 MB
+      const limits = {
+        decodedMaxMb: 8,
+        storeCapMb: 6,
+        pageW: 512,
+        pageH: 512,
+        pagesByTier: { low: 2 },
+      };
+
+      // Cả gói 10 MB > trần 8 MB, nhưng kho chỉ giữ 6 MB + một tờ đang giải mã 1 MB = 7 MB: ĐẠT.
+      const r = checkAvatarMemory(tmpDir, limits);
+      expect(r.decodedMb).toBe(10);
+      expect(r.maxSheetMb).toBe(1);
+      expect(r.maxLookMb).toBe(4);
+      expect(r.retainedMb).toBe(7);
+      expect(r.ok).toBe(true);
+
+      // Trần kho cộng một tờ vượt ngân sách RAM: ĐỎ (trần kho nới tới sát ngân sách mà không tính tờ đang giải mã vẫn lọt = bắt lỗi cộng thiếu).
+      const over = checkAvatarMemory(tmpDir, { ...limits, storeCapMb: 7.5 });
+      expect(over.retainedMb).toBe(8.5);
+      expect(over.retainedOk).toBe(false);
+      expect(over.ok).toBe(false);
+
+      // Gói nhỏ hơn trần kho thì kho giữ hết: RAM thực giữ = cả gói (không cộng tờ dư).
+      const small = checkAvatarMemory(tmpDir, { ...limits, storeCapMb: 12, decodedMaxMb: 10 });
+      expect(small.retainedMb).toBe(10);
+      expect(small.ok).toBe(true);
+      expect(checkAvatarMemory(tmpDir, { ...limits, storeCapMb: 12, decodedMaxMb: 9.9 }).ok).toBe(
+        false,
+      );
+
+      // Một ngoại hình (4 MB) phải vừa trong kho: trần kho 3 MB làm kho bỏ tờ của chính người đang ghép.
+      const tiny = checkAvatarMemory(tmpDir, { ...limits, storeCapMb: 3 });
+      expect(tiny.retainedOk).toBe(true);
+      expect(tiny.lookFits).toBe(false);
+      expect(tiny.ok).toBe(false);
+
+      // Không khai storeCapMb: cách tính cũ (cả gói phải vừa trần), `storeCapMb` báo null.
+      const legacy = checkAvatarMemory(tmpDir, { ...limits, storeCapMb: undefined });
+      expect(legacy.storeCapMb).toBeNull();
+      expect(legacy.retainedMb).toBe(10);
+      expect(legacy.ok).toBe(false);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   it("checkWorstCaseTextureMemoryByTier: tính chính xác VRAM ca xấu nhất cho từng bậc đồ hoạ (N3)", () => {
     // Giả lập static = 10 MB (10 * 1024 * 1024 bytes)
     const staticBytes = 10 * 1024 * 1024;

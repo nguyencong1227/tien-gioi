@@ -1,6 +1,11 @@
 // Kho ảnh lớp của ngoại hình theo lớp (mục 81, L2 / #1999): nạp LƯỜI bảng neo + từng PNG lớp (mỗi tệp một lần, dùng chung giữa mọi người), dựng `LookAssets` cho từng
 // `lookKey` (bảng neo + ảnh + bảng nhuộm). Thiếu tệp / sai bảng neo / lỗi mạng thì `assets` trả `null` (cảnh giữ bản dựng sẵn, người vẫn hiện) và thử lại sau `retryMs`;
 // KHÔNG ném lỗi. Việc tải / giải mã đi qua hàm TIÊM VÀO (`fetchJson`, `decode`) nên phần logic test được bằng Node; bản chạy trình duyệt là `fetchJsonUrl` / `decodePngUrl`.
+//
+// TRẦN RAM (#2542, mục 81): mỗi tờ lớp đã giải mã chiếm `w * h * 4` byte (tờ thân / áo / hài 2080 x 156 = 1,24 MiB) và gói có thể lớn hơn trần 32 MB của `static.avatar`,
+// nên kho chỉ GIỮ tối đa `capBytes` (mặc định `AVATAR_STORE_CAP_MB`): vượt trần thì bỏ tờ dùng LÂU NHẤT (đếm lượt chạm `register` / `assets` theo thứ tự, không theo giờ),
+// kèm các bản dựng `LookAssets` đang tham chiếu tờ đó; ngoại hình cần lại thì `assets` trả `null` trong lúc nạp lại (hàng ghép chờ như lúc chưa tải xong). Tờ của ngoại hình
+// vừa chạm là mới nhất nên bị bỏ SAU CÙNG: bộ ghép dùng `LookAssets` đồng bộ ngay trong cuộc gọi `assets`, không ai giữ tờ đã bỏ. `check:budget` (mục 3b) đo đúng trần này.
 import { parseAnchors, type AvatarAnchors, type LayerName } from "./anchors";
 import type { LayerImages, RawImage } from "./compose";
 import {
@@ -12,6 +17,9 @@ import {
 } from "./look-assets";
 import type { LookAssets } from "./row-cache";
 
+/** Trần RAM (MiB) của các tờ lớp đã giải mã mà kho giữ; `client/perf-budget.json` `static.avatar.storeCapMb` PHẢI bằng số này (`scripts/avatar-budget.test.ts` canh). */
+export const AVATAR_STORE_CAP_MB = 24;
+
 export interface LayerStoreOptions {
   manifest: AvatarArtManifest;
   /** Thư mục gốc của gói hình (có dấu `/` cuối), tệp ở `<baseUrl><cỡ>/<tên>`; vd `/assets/avatar/`. */
@@ -22,6 +30,19 @@ export interface LayerStoreOptions {
   retryMs?: number;
   /** Đồng hồ (ms) cho `retryMs` (mặc định `Date.now`). */
   clock?: () => number;
+  /** Trần byte của các tờ đã giải mã kho được giữ (mặc định `AVATAR_STORE_CAP_MB` MiB); `Infinity` = không bỏ tờ nào. */
+  capBytes?: number;
+}
+
+/** Số liệu kho cho lớp phủ `?perf=1` và test. */
+export interface LayerStoreStats {
+  /** Số tờ đã giải mã đang giữ. */
+  sheets: number;
+  /** Tổng byte các tờ đang giữ. */
+  bytes: number;
+  capBytes: number;
+  /** Số tờ đã bỏ từ đầu (mỗi lần bỏ là một lần phải nạp lại nếu còn ai cần). */
+  evicted: number;
 }
 
 type Slot<T> =
@@ -31,25 +52,39 @@ export class AvatarLayerStore {
   private readonly specs = new Map<string, AvatarLookSpec>();
   private readonly built = new Map<string, LookAssets>();
   private readonly images = new Map<string, Slot<RawImage>>();
+  /** Tệp lớp của từng khoá (tính một lần ở `register`): chạm / bỏ tờ tra ở đây, khỏi dựng lại bảng mỗi lần gọi. */
+  private readonly filesOf = new Map<string, readonly string[]>();
+  /** Lượt chạm gần nhất của từng tờ (số thứ tự tăng dần): nhỏ nhất = dùng lâu nhất = bỏ trước. */
+  private readonly touched = new Map<string, number>();
   private anchors: Slot<AvatarAnchors> | null = null;
   private readonly retryMs: number;
   private readonly clock: () => number;
+  private readonly capBytes: number;
+  private seq = 0;
+  private heldBytes = 0;
+  private evictedCount = 0;
 
   constructor(private readonly o: LayerStoreOptions) {
     this.retryMs = o.retryMs ?? 30_000;
     this.clock = o.clock ?? (() => Date.now());
+    this.capBytes = o.capBytes ?? AVATAR_STORE_CAP_MB * 1024 * 1024;
   }
 
   /** Khoá nhận dạng chung hàng của ngoại hình này (đồng thời ghi nhớ để `assets(khoá)` dựng được) và bắt đầu nạp các tệp còn thiếu. */
   register(spec: AvatarLookSpec): string {
     const key = avatarLookKey(spec, this.o.manifest);
-    if (!this.specs.has(key)) this.specs.set(key, spec);
+    if (!this.specs.has(key)) {
+      this.specs.set(key, spec);
+      this.filesOf.set(key, Object.values(layerFilesOf(spec, this.o.manifest)));
+    }
+    this.touch(key);
     this.ensureLoading(key);
     return key;
   }
 
   /** Móc `assets` của `AvatarRowCache`: `null` khi chưa nạp xong / có tệp lỗi / khoá lạ. Kết quả dựng một lần cho mỗi khoá (bảng nhuộm giữ ĐỊNH DANH ổn định). */
   assets(lookKey: string): LookAssets | null {
+    this.touch(lookKey);
     const have = this.built.get(lookKey);
     if (have) return have;
     const spec = this.specs.get(lookKey);
@@ -75,6 +110,17 @@ export class AvatarLayerStore {
   /** Bảng neo đã nạp (cho `avatarOffsets` và cỡ khung); `null` nếu chưa. */
   loadedAnchors(): AvatarAnchors | null {
     return this.anchors?.state === "ready" ? this.anchors.value : null;
+  }
+
+  stats(): LayerStoreStats {
+    let sheets = 0;
+    for (const s of this.images.values()) if (s.state === "ready") sheets++;
+    return {
+      sheets,
+      bytes: this.heldBytes,
+      capBytes: this.capBytes,
+      evicted: this.evictedCount,
+    };
   }
 
   // ---------------------------------------------------------------- nội bộ
@@ -108,15 +154,49 @@ export class AvatarLayerStore {
         .decode(`${this.o.baseUrl}${this.o.manifest.size}/${file}`)
         .then((img) => {
           if (this.images.get(file) !== slot) return;
-          this.images.set(
-            file,
-            img ? { state: "ready", value: img } : { state: "failed", at: this.clock() },
-          );
+          if (!img) {
+            this.images.set(file, { state: "failed", at: this.clock() });
+            return;
+          }
+          this.images.set(file, { state: "ready", value: img });
+          this.heldBytes += img.w * img.h * 4;
+          this.trim();
         })
         .catch(() => {
           if (this.images.get(file) === slot)
             this.images.set(file, { state: "failed", at: this.clock() });
         });
+    }
+  }
+
+  /** Đánh dấu mọi tờ của ngoại hình này là vừa dùng (mới nhất). */
+  private touch(lookKey: string): void {
+    const files = this.filesOf.get(lookKey);
+    if (!files) return;
+    for (const f of files) this.touched.set(f, ++this.seq);
+  }
+
+  /** Vượt trần thì bỏ tờ dùng lâu nhất (và bản dựng tham chiếu nó) cho tới khi hết vượt; ngoại hình vừa chạm có số thứ tự lớn nhất nên được giữ tới cùng. */
+  private trim(): void {
+    while (this.heldBytes > this.capBytes) {
+      let victim: string | null = null;
+      let oldest = Infinity;
+      for (const [file, s] of this.images) {
+        if (s.state !== "ready") continue;
+        const t = this.touched.get(file) ?? 0;
+        if (t < oldest) {
+          oldest = t;
+          victim = file;
+        }
+      }
+      if (victim === null) return;
+      const s = this.images.get(victim);
+      if (s?.state === "ready") this.heldBytes -= s.value.w * s.value.h * 4;
+      this.images.delete(victim);
+      this.evictedCount++;
+      for (const [key, files] of this.filesOf) {
+        if (files.includes(victim)) this.built.delete(key);
+      }
     }
   }
 

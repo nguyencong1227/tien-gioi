@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_AVATAR_LIMITS } from "./check-perf-budget.mjs";
+import { AVATAR_STORE_CAP_MB } from "../src/gfx/avatar/layer-store";
 import {
   AVATAR_PAGE_COLS,
   AVATAR_PAGE_LINES,
@@ -21,5 +22,18 @@ describe("ngân sách bộ nhớ ngoại hình", () => {
     expect(cfg.pagesByTier).toEqual(
       Object.fromEntries(Object.entries(AVATAR_TIER_BUDGET).map(([t, b]) => [t, b.maxPages])),
     );
+  });
+
+  it.each([
+    ["perf-budget.json", budget.static.avatar],
+    ["mặc định trong bộ kiểm", DEFAULT_AVATAR_LIMITS],
+  ])("%s: trần kho lớp bằng hằng của client và không vượt trần RAM (#2542)", (_ten, cfg) => {
+    expect(cfg.storeCapMb).toBe(AVATAR_STORE_CAP_MB);
+    expect(cfg.storeCapMb).toBeLessThan(cfg.decodedMaxMb); // còn chỗ cho tờ đang giải mã dở
+  });
+
+  it("A chốt 23/12 (#2528) trần RAM 32 MB, KHÔNG nới: đừng sửa số này để cho gói vừa, hãy giảm trần kho", () => {
+    expect(budget.static.avatar.decodedMaxMb).toBe(32);
+    expect(DEFAULT_AVATAR_LIMITS.decodedMaxMb).toBe(32);
   });
 });
