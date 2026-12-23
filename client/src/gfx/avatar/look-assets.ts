@@ -68,6 +68,8 @@ export const AVATAR_ART_L0: AvatarArtManifest = {
     "kiem_pha_an",
   ],
   outfits: ["dao_bao", "vai_tho", "phap_y", "kim_van", "vu_y", "tien_bao"],
+  outfitCodes: [3, 4, 5],
+  cloak: [2, 3],
   states: [
     "idle",
     "walk",

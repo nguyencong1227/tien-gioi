@@ -68,10 +68,7 @@ async function main() {
       avatarFiles.add(req.path.slice(req.path.lastIndexOf("/") + 1));
       next();
     },
-    // gói thật nằm ở ba thư mục nguồn cùng cấu trúc `<cỡ>/<tệp>`: mẫu L0, y phục theo bậc áo bào, hài (đúng những gì đã chép vào `client/public/assets/avatar/`)
     express.static(path.resolve(repoRoot, "docs/art/ngoai-hinh/l0")),
-    express.static(path.resolve(repoRoot, "docs/art/ngoai-hinh/y-phuc")),
-    express.static(path.resolve(repoRoot, "docs/art/ngoai-hinh/hai")),
   );
   app.use(express.static(path.resolve(repoRoot, "client/dist")));
   app.get("*", (_req, res) => res.sendFile(path.resolve(repoRoot, "client/dist/index.html")));
@@ -540,7 +537,7 @@ async function main() {
     );
     ok("chỉ đổi `look` (nhuộm A) cũng dựng lại ngoại hình, vẫn hiện bằng hàng ghép");
 
-    // đổi y phục theo bậc áo bào (#2542), vũ khí trang bị và ngoại trang kiếm / tóc / mặt / hài (#2001): mỗi lần khoá ngoại hình đổi, người chơi VẪN hiện bằng hàng ghép, và client XIN
+    // đổi y phục theo bậc áo bào (#2542), vũ khí trang bị và ngoại trang kiếm / áo choàng / tóc / mặt / hài (#2001): mỗi lần khoá ngoại hình đổi, người chơi VẪN hiện bằng hàng ghép, và client XIN
     // đúng tờ mới (tờ nào chưa từng được xin thì không thể hiện ra: kiểm bằng danh sách tệp mà máy chủ thử thấy)
     const doiVaCho = async (nhan: string, doi: () => void, tep: string[]) => {
       const truoc = ((await ev(ent())) as { look: string }).look;
@@ -573,12 +570,30 @@ async function main() {
       ["weapon-4.png"],
     );
     await doiVaCho(
+      "áo choàng 2",
+      () => {
+        me1.look = encodeLook({ ...decodeLook(me1.look, "nam"), cloak: 2 });
+      },
+      ["cloak-2-nam.png"],
+    );
+    await doiVaCho(
       "tóc 3 + mặt 2 + hài 3",
       () => {
         me1.look = encodeLook({ ...decodeLook(me1.look, "nam"), hair: 3, face: 2, boots: 3 });
       },
       ["hair-3-back.png", "hair-3-front.png", "face-2.png", "boots-3-nam.png"],
     );
+
+    // ba y phục NGOẠI TRANG trong gói (mã 3-5, #2001): mặc bộ nào thì nạp đúng tờ `outfit-<mã>-<giới>.png`, vẫn hiện bằng hàng ghép
+    for (const outfit of [3, 4, 5]) {
+      me1.look = encodeLook({ ...l, dyeA: 0, dyeB: 0, outfit });
+      await whenEnt(
+        `s.shown && s.look.includes("|outfit-${outfit}-nam.png|")`,
+        `y phục ngoại trang mã ${outfit}: nạp đúng tờ, vẫn hàng ghép`,
+      );
+      await screenshot(`A-y-phuc-${outfit}`);
+    }
+    ok("ba y phục ngoại trang (mã 3-5) hiện bằng đúng tờ trong gói");
 
     // đả tọa (#2002): đứng yên + `meditating` công khai => thân `meditate` (hàng không hướng); tắt thì về `idle`. Máy chủ đặt cờ, client tự chọn hàng
     await ev(`window.__scene.room.send("meditate", { on: true }); 1`);

@@ -169,6 +169,8 @@ describe("hài theo mã ngoại trang `boots` (#2001: mã 3 = hài Xích Mãng, 
 
 describe("áo choàng (lớp `cloak`, ô ngoại trang `cloak`; B, 23/12)", () => {
   const withCloak: AvatarArtManifest = { ...AVATAR_ART_L0, cloak: [2, 3] };
+  /** Gói CHƯA có áo choàng nào (gói L0 thật khai `cloak: [2, 3]` từ khi I chép bốn tờ vào game). */
+  const noCloak: AvatarArtManifest = { ...AVATAR_ART_L0, cloak: undefined };
 
   it("mặc áo choàng CÓ hình: thêm lớp `cloak` = `cloak-<mã>-<giới>.png` (riêng giới); mọi lớp khác giữ nguyên", () => {
     const f = layerFilesOf(spec({ cloak: 3 }, "nu"), withCloak);
@@ -179,10 +181,10 @@ describe("áo choàng (lớp `cloak`, ô ngoại trang `cloak`; B, 23/12)", () =
     expect(rest).toEqual(base);
   });
 
-  it("không có áo choàng khi: mã 0, mã chưa có hình, mã rác, bộ hình không khai `cloak` (mẫu L0 hiện tại), danh sách rỗng", () => {
+  it("không có áo choàng khi: mã 0, mã chưa có hình, mã rác, bộ hình không khai `cloak`, danh sách rỗng", () => {
     for (const v of [0, 1, 4, 99, -1, 2.5, NaN])
       expect(layerFilesOf(spec({ cloak: v }), withCloak), String(v)).not.toHaveProperty("cloak");
-    expect(layerFilesOf(spec({ cloak: 2 }), AVATAR_ART_L0)).not.toHaveProperty("cloak");
+    expect(layerFilesOf(spec({ cloak: 2 }), noCloak)).not.toHaveProperty("cloak");
     expect(layerFilesOf(spec({ cloak: 2 }), { ...AVATAR_ART_L0, cloak: [] })).not.toHaveProperty(
       "cloak",
     );
@@ -193,13 +195,11 @@ describe("áo choàng (lớp `cloak`, ô ngoại trang `cloak`; B, 23/12)", () =
     expect(k(2)).not.toBe(k(3));
     expect(k(2)).not.toBe(k(0));
     expect(k(1)).toBe(k(0)); // mã 1 chưa có hình: coi như không mặc
-    expect(avatarLookKey(spec({ cloak: 2 }), AVATAR_ART_L0)).toBe(
-      avatarLookKey(spec({}), AVATAR_ART_L0),
-    );
+    expect(avatarLookKey(spec({ cloak: 2 }), noCloak)).toBe(avatarLookKey(spec({}), noCloak));
   });
 
-  it("không mặc áo choàng có hình (mẫu L0 không khai `cloak`, mã chưa có hình): lớp `cloak` dùng CHUNG bảng nhuộm của y phục (không vẽ nên vô hại)", () => {
-    const p = layerPalettesOf(spec({ dyeA: 4, dyeB: 6, cloak: 2 }));
+  it("không mặc áo choàng có hình (gói không khai `cloak`, mã chưa có hình): lớp `cloak` dùng CHUNG bảng nhuộm của y phục (không vẽ nên vô hại)", () => {
+    const p = layerPalettesOf(spec({ dyeA: 4, dyeB: 6, cloak: 2 }), noCloak);
     expect(p.cloak).toBe(p.outfit);
     const q = layerPalettesOf(spec({ cloak: 4 }), withCloak);
     expect(q.cloak).toBe(q.outfit);
@@ -224,11 +224,19 @@ describe("áo choàng (lớp `cloak`, ô ngoại trang `cloak`; B, 23/12)", () =
     );
   });
 
+  it("gói L0 thật khai `cloak: [2, 3]` (đủ tờ ở game: `goi-avatar-game.test.ts`): mặc áo choàng 2 / 3 thì có lớp `cloak` + bảng nhuộm riêng", () => {
+    expect([...(AVATAR_ART_L0.cloak ?? [])]).toEqual([2, 3]);
+    expect(layerFilesOf(spec({ cloak: 3 }, "nu"), AVATAR_ART_L0).cloak).toBe("cloak-3-nu.png");
+    expect(layerPalettesOf(spec({ cloak: 2 }), AVATAR_ART_L0).cloak!.main).toEqual(
+      rampOf(CLOAK_COLORS[2]![0]),
+    );
+  });
+
   it("`cloakCodeOf`: mã áo choàng CÓ hình đang mặc, 0 = không mặc", () => {
     expect(cloakCodeOf(spec({ cloak: 3 }), withCloak)).toBe(3);
     for (const v of [0, 1, 4, 99, -1, 2.5, NaN])
       expect(cloakCodeOf(spec({ cloak: v }), withCloak), String(v)).toBe(0);
-    expect(cloakCodeOf(spec({ cloak: 2 }), AVATAR_ART_L0)).toBe(0);
+    expect(cloakCodeOf(spec({ cloak: 2 }), noCloak)).toBe(0);
   });
 });
 
@@ -419,11 +427,14 @@ describe("layerFilesOf: ô y phục theo bậc áo bào và theo mã ngoại tra
           );
   });
 
-  it("mã ngoại trang CHƯA có hình (0, 1, 2, 6, rác) hoặc bộ hình không khai `outfitCodes` (mẫu L0 hiện tại) -> bộ theo bậc", () => {
+  it("mã ngoại trang CHƯA có hình (0, 1, 2, 6, rác) hoặc bộ hình không khai `outfitCodes` -> bộ theo bậc; gói L0 khai đủ ba mã có tờ", () => {
     for (const v of [0, 1, 2, 6, 99, -3, 2.5, NaN])
       expect(outfitOf(withBac(2, { outfit: v })), String(v)).toBe("outfit-phap_y-nam.png");
-    expect(AVATAR_ART_L0.outfitCodes ?? []).toEqual([]);
-    expect(outfitOf(withBac(2, { outfit: 3 }), AVATAR_ART_L0)).toBe("outfit-phap_y-nam.png");
+    expect(AVATAR_ART_L0.outfitCodes).toEqual([3, 4, 5]);
+    expect(outfitOf(withBac(2, { outfit: 3 }), AVATAR_ART_L0)).toBe("outfit-3-nam.png");
+    expect(outfitOf(withBac(2, { outfit: 3 }), { ...AVATAR_ART_L0, outfitCodes: undefined })).toBe(
+      "outfit-phap_y-nam.png",
+    );
     expect(outfitOf(withBac(2, { outfit: 3 }), { ...AVATAR_ART_L0, outfitCodes: [] })).toBe(
       "outfit-phap_y-nam.png",
     );
@@ -471,9 +482,8 @@ describe("avatarLookKey / layerPalettesOf theo y phục", () => {
     const s = { ...withBac(2, { outfit: 6 }), defaults: { main: 0x445566, sub: 0x665544 } };
     expect(mainOf(s)).toEqual(rampOf(0x445566));
     expect(key(s)).toContain("445566.665544");
-    expect(mainOf({ ...s, look: { ...s.look, outfit: 3 } }, AVATAR_ART_L0)).toEqual(
-      rampOf(0x445566),
-    );
+    const khongKhai = { ...AVATAR_ART_L0, outfitCodes: [] };
+    expect(mainOf({ ...s, look: { ...s.look, outfit: 3 } }, khongKhai)).toEqual(rampOf(0x445566));
   });
 
   it("MỌI mã trong `OUTFIT_COLORS` là mã áo ngoại trang thật của `COSMETICS` (ô outfit)", () => {
