@@ -5,6 +5,9 @@
  * `LAZY_UI_CHUNK_RE`: không tính vào gói KHỞI ĐỘNG và trần TỔNG, có trần RIÊNG `lazyUiGzipKb`). Chunk được tải SẴN lúc rảnh sau khi giao diện dựng xong (`prefetchUiPanelsWhenIdle`, cùng cách
  * `game-modules.ts`), nên lần mở đầu của một bảng thường không phải chờ; nếu người chơi mở trước khi chunk về thì `load()` chờ cùng một lời hứa (không tải hai lần).
  *
+ * Ngoài `ui-panels` còn MỘT chunk nạp THEO NHU CẦU: `ui-sect-panel` (hai tab Kho đồ / Nội vụ của Tông môn, #2576): chỉ người ĐÃ vào tông môn dùng nên KHÔNG tải sẵn cho mọi người; chỉ hẹn tải
+ * sẵn lúc rảnh khi biết người chơi có tông môn (`prefetchSectPanelWhenIdle`, gọi ở `onSect` của `ui.ts`). Trần RIÊNG theo tên ở `static.lazyOnDemand` (`check:budget`).
+ *
  * Quy tắc cho mã trong gói khởi động: KHÔNG `import` tĩnh `./ui-panels` hay `./panels/*` (chỉ `import type`), nếu không Rollup kéo cả chúng về gói khởi động và `check:budget` đỏ.
  * `panels-loader.test.ts` canh điều này. Ngược lại mã trong `panels/*` chỉ import module LÁ (`a11y`, `keybinds`, `ui-util`...), KHÔNG import `ui.ts` (vòng phụ thuộc): thứ cần từ `ui.ts`
  * thì nhận qua tham số lúc `init` (xem `panels/keys-modal.ts`).
