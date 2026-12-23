@@ -540,6 +540,17 @@ describe("kiểu tóc (L3, #2001)", () => {
       expect(day(sau(3))).toBeGreaterThan(R * 1.2);
       expect(day(sau(3))).toBeLessThan(R * 2);
       expect(day(sau(4))).toBeLessThan(R * 1.7);
+      // 3: mái thưa: hàng tóc ngay trên mày đứt thành nhiều lọn; kiểu 2 rẽ ngôi thì không
+      const lon = (m: number) => {
+        const y = Math.round(-R * 0.3);
+        const xs = truoc(m)
+          .filter((q) => q[1] === y)
+          .map((q) => q[0])
+          .sort((a, b) => a - b);
+        return xs.filter((x, i) => i === 0 || x - xs[i - 1]! > 1).length;
+      };
+      expect(lon(3)).toBeGreaterThanOrEqual(4);
+      expect(lon(2)).toBeLessThanOrEqual(2);
       // 4: nhìn ngang búi nhô ra sau gáy xa hơn kiểu 3
       const trai = (m: number) => Math.min(...sau(m, "right").map((q) => q[0]));
       expect(trai(4)).toBeLessThan(trai(3) - 1);
