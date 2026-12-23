@@ -337,6 +337,49 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
       200,
     );
   });
+  it("Tàn hồn Yêu Hoàng (tinh chỉnh theo B #2437): BÀN TAY VUỐT NGÀ lộ dưới cả hai vòng xiềng; NẾP VẠT áo bào; nhịp 2 tay TRÁI giơ lên xoè vuốt (hai nhịp khác nhau ở dáng, không chỉ vương miện)", () => {
+    const mau = (c: number) => (r: number, g: number, b: number) =>
+      r === c >> 16 && g === ((c >> 8) & 255) && b === (c & 255);
+    const vuot = mau(0xbbaf96); // thân vuốt (ngà sẫm)
+    /** Đếm màu trong vùng [x0, x1) x [y0, y1) của khung. */
+    const trong = (
+      p: Img,
+      f: (r: number, g: number, b: number) => boolean,
+      x0: number,
+      x1: number,
+      y0: number,
+      y1: number,
+    ) => {
+      let n = 0;
+      for (let y = y0; y < y1; y++)
+        for (let x = x0; x < x1; x++) if (solid(p, x, y) && f(...rgb(p, x, y))) n++;
+      return n;
+    };
+    const p0 = moi("tan_hon_yeu_hoang", 0);
+    const p1 = moi("tan_hon_yeu_hoang", 1);
+    // nhịp 1: hai tay buông, vuốt chĩa xuống dưới cổ tay hai bên
+    expect(trong(p0, vuot, 14, 36, 70, 92)).toBeGreaterThanOrEqual(6);
+    expect(trong(p0, vuot, 84, 106, 70, 92)).toBeGreaterThanOrEqual(6);
+    expect(trong(p0, vuot, 10, 40, 40, 68)).toBe(0);
+    // nhịp 2: tay trái giơ (vuốt lên cao, không còn dưới cổ tay), tay phải vẫn buông
+    expect(trong(p1, vuot, 10, 40, 40, 68)).toBeGreaterThanOrEqual(6);
+    expect(trong(p1, vuot, 14, 36, 70, 92)).toBe(0);
+    expect(trong(p1, vuot, 84, 106, 70, 92)).toBeGreaterThanOrEqual(6);
+    // nếp vạt: vạch tối áo (0x1b1226) liền kề vạch sáng (0x54436a) bên phải, ở thân dưới
+    for (const p of [p0, p1]) {
+      let nep = 0;
+      for (let y = 66; y < 89; y++)
+        for (let x = 0; x + 1 < p.w; x++)
+          if (
+            solid(p, x, y) &&
+            solid(p, x + 1, y) &&
+            rgb(p, x, y).join() === "27,18,38" &&
+            rgb(p, x + 1, y).join() === "84,67,106"
+          )
+            nep++;
+      expect(nep).toBeGreaterThanOrEqual(60);
+    }
+  });
   it("Tàn hồn Yêu Hoàng: áo bào TÍM ĐEN, vương miện vàng trên đầu, đôi sừng ngà, mắt vàng rực, xích phong ấn vàng ở HAI cổ tay, gấu áo tan khói", () => {
     const p = moi("tan_hon_yeu_hoang");
     const vang = (r: number, g: number, b: number, a: number) =>

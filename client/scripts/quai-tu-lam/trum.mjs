@@ -796,6 +796,18 @@ export function veTrum(id, buoc) {
         v.px(x, Y(y), x < cx ? T[1] : T[0], Math.round(220 * (1 - t)));
       }
     }
+    // NẾP VẠT áo bào (vạch tối + vạch sáng cạnh) loe dần từ đai xuống gấu (góp ý B #2437: thân dưới là khối chuông phẳng)
+    for (const [x0, x1] of [
+      [cx - 6, cx - 11],
+      [cx - 14, cx - 24],
+      [cx + 6, cx + 11],
+      [cx + 14, cx + 24],
+    ])
+      for (let y = 67; y <= 88; y++) {
+        const x = x0 + ((x1 - x0) * (y - 67)) / 21;
+        v.px(x, Y(y), T[0]);
+        v.px(x + 1, Y(y), T[3]);
+      }
     // viền vàng: cổ áo chữ V, đường giữa, đai lưng
     net(cx - 10, Y(41), cx, Y(56), 1.6, V[2]);
     net(cx + 10, Y(41), cx, Y(56), 1.6, V[1]);
@@ -803,18 +815,37 @@ export function veTrum(id, buoc) {
     v.chunhat(cx - 18, Math.round(Y(64)), cx + 18, Math.round(Y(66)), (x) =>
       x < cx ? V[2] : V[1],
     );
-    // --- tay áo rộng buông + bao tay, XÍCH PHONG ẤN đứt treo ở cổ tay
+    // --- tay áo rộng + bao tay, BÀN TAY VUỐT NGÀ lộ dưới vòng xiềng, XÍCH PHONG ẤN đứt treo mép ngoài cổ tay.
+    // Nhịp 2: tay TRÁI giơ lên xoè vuốt, xích văng mạnh (góp ý B #2437: hai nhịp chỉ khác vương miện / gai vai, tay áo che hết tay)
     for (const s of [-1, 1]) {
       const vx = cx + s * 24;
+      const gio = nhip && s < 0;
       for (let t = 0; t <= 1; t += 0.05)
-        khoi(vx + s * t * 8, Y(48 + t * 22), 7 - t * 1.5, 6, T, { lech: s < 0 ? 0.05 : -0.05 });
-      const wx = vx + s * 8;
-      const wy = Y(70);
+        khoi(vx + s * t * (gio ? 11 : 8), Y(48 + t * (gio ? 12 : 22)), 7 - t * 1.5, 6, T, {
+          lech: s < 0 ? 0.05 : -0.05,
+        });
+      const wx = vx + s * (gio ? 11 : 8);
+      const wy = Y(gio ? 60 : 70);
+      // bàn tay: lòng tay tím xám, ba vuốt ngà (buông: chĩa xuống; giơ: xoè lên ngoài), đầu vuốt sẫm
+      const HX = thang(0x6a5a7a, 4, { toi: 0x1a1024, sang: 0xb0a0c0 });
+      const [ux, uy] = gio ? [s * 0.55, -0.85] : [s * 0.15, 1];
+      const px = wx + ux * 4;
+      const py = wy + uy * 4;
+      khoi(px, py, 3.2, 2.8, HX, { lech: 0.1 });
+      for (const j of [-1, 0, 1]) {
+        // ba vuốt mảnh 1 px, cách nhau 2 px, cong nhẹ ra ngoài; thân vuốt ngà sẫm, đầu vuốt tối
+        const ax = px + ux * 2 - uy * j * 2.2;
+        const ay = py + uy * 2 + ux * j * 2.2;
+        for (let q = 0; q <= 5; q++) {
+          const cong = (q / 5) ** 2 * j * 1.2;
+          v.px(ax + ux * q - uy * cong, ay + uy * q + ux * cong, q < 4 ? X[1] : X[0]);
+        }
+      }
       khoi(wx, wy, 5, 3, V, { lech: 0.1 }); // vòng xiềng vàng
-      // mắt xích rủ xuống, mắt cuối đứt hở
+      // mắt xích rủ xuống mép ngoài, mắt cuối đứt hở
       for (let k = 0; k < 4; k++) {
-        const lx = wx + s * (k % 2) * 1.5;
-        const ly = wy + 5 + k * 3.8 + (nhip ? k * s * 0.4 : 0);
+        const lx = wx + s * 4 + s * (k % 2) * 1.5 + (nhip ? k * s * (gio ? 1.6 : 0.8) : 0);
+        const ly = wy + (gio ? 3 : 5) + k * 3.8 + (nhip && !gio ? k * s * 0.4 : 0); // tay buông: mắt xích cuối giữ hàng chân như bản trước
         for (let g = 0; g < Math.PI * 2; g += 0.25) {
           if (k === 3 && g > 0.6 && g < 2.2) continue; // mắt cuối đứt
           v.px(lx + Math.cos(g) * 1.8, ly + Math.sin(g) * 2.4, g < Math.PI ? V[1] : V[3]);
