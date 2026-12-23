@@ -390,7 +390,7 @@ describe("describeRenderer (bảng ghi rõ GPU thật hay phần mềm, điều 
   });
 });
 
-describe("avatarPackFile (máy chủ tạm phục vụ gói L0 cho perf:mobile / leak:test)", () => {
+describe("avatarPackFile (máy chủ tạm phục vụ gói thật ở client/dist/assets/avatar cho perf:mobile / leak:test)", () => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), "tg-avpack-"));
   const dir = path.join(base, "pack");
   fs.mkdirSync(path.join(dir, "48x64"), { recursive: true });
@@ -417,5 +417,21 @@ describe("avatarPackFile (máy chủ tạm phục vụ gói L0 cho perf:mobile /
     ])
       expect(avatarPackFile(u, dir), u).toBeNull();
     for (const u of [undefined, null, 5, {}]) expect(avatarPackFile(u as never, dir)).toBeNull();
+  });
+
+  it("measure-mobile-perf.mjs và leak-test.mjs phục vụ gói thật từ DIST/assets/avatar, KHÔNG ghi đè bằng docs/art/ngoai-hinh/l0 (#2004)", () => {
+    for (const name of ["measure-mobile-perf.mjs", "leak-test.mjs"]) {
+      const src = fs.readFileSync(new URL(`./${name}`, import.meta.url), "utf-8");
+      const code = src
+        .split("\n")
+        .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
+        .join("\n");
+      expect(code, `${name} vẫn trỏ docs/art/ngoai-hinh/l0`).not.toContain(
+        "docs/art/ngoai-hinh/l0",
+      );
+      expect(code, `${name} phải đọc gói từ DIST/assets/avatar`).toContain(
+        'path.join(DIST, "assets/avatar")',
+      );
+    }
   });
 });
