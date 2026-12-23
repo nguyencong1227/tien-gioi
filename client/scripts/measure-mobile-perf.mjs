@@ -1016,7 +1016,7 @@ try {
       }
       if (avatar) {
         console.log(
-          `  - Ngoại hình: hàng sẵn ${avatar.rowsReady}, chờ ${avatar.rowsWaiting + avatar.rowsPending}, trang ${avatar.pages}/${avatar.pageCap} (~${avatar.textureMb} MB) | trong cửa sổ: tải trang ${avatar.uploads} (${avatar.uploadsPerSec}/s), ghép ${avatar.composed} hàng (${avatar.composeMs} ms CPU), gỡ ${avatar.evicted} | TỔNG từ lúc dựng: tải ${avatar.totalUploads}, ghép ${avatar.totalComposed} (${avatar.totalComposeMs} ms CPU), gỡ ${avatar.totalEvicted}`,
+          `  - Ngoại hình: hàng sẵn ${avatar.rowsReady}, chờ ${avatar.rowsWaiting + avatar.rowsPending}, trang ${avatar.pages}/${avatar.pageCap} (~${avatar.textureMb} MB) | trong cửa sổ: tải trang ${avatar.uploads} (${avatar.uploadsPerSec}/s), ghép ${avatar.composed} hàng (${avatar.composeMs} ms CPU), gỡ ${avatar.evicted}${avatar.castDenied === undefined ? "" : `, hàng niệm xin mới ${avatar.castGranted} / từ chối ${avatar.castDenied}`} | TỔNG từ lúc dựng: tải ${avatar.totalUploads}, ghép ${avatar.totalComposed} (${avatar.totalComposeMs} ms CPU), gỡ ${avatar.totalEvicted}`,
         );
         // Đối chiếu ngân sách ƯỚC TÍNH ở `docs/THIET_KE_NGOAI_HINH.md` mục 7, từng dòng; tham chiếu = kịch bản cùng bậc / CPU không bật cờ ngoại hình
         const refItem = results.find((r) => r.id === sc.id.replace("-walk-", "-ref-"));

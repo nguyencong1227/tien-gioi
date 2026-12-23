@@ -41,13 +41,28 @@ export const AVATAR_PAGE_LINES = 8;
 export const AVATAR_TIER_BUDGET: Readonly<
   Record<
     Tier,
-    { maxPages: number; budgetMs: number; maxRows: number; uploadGapMs: number; seats: number }
+    {
+      maxPages: number;
+      budgetMs: number;
+      maxRows: number;
+      uploadGapMs: number;
+      seats: number;
+      /** Hàng niệm chiêu MỚI mỗi giây cho người ở xa (#2458; xem `AvatarControllerOptions.castRowsPerSec`). */
+      castRowsPerSec: number;
+    }
   >
 > = {
-  low: { maxPages: 2, budgetMs: 2, maxRows: 2, uploadGapMs: 100, seats: 12 },
-  mid: { maxPages: 4, budgetMs: 3, maxRows: 3, uploadGapMs: 67, seats: 24 },
-  high: { maxPages: 8, budgetMs: 4, maxRows: 4, uploadGapMs: 34, seats: 48 },
-  ultra: { maxPages: 16, budgetMs: 4, maxRows: 6, uploadGapMs: 0, seats: 96 },
+  low: { maxPages: 2, budgetMs: 2, maxRows: 2, uploadGapMs: 100, seats: 12, castRowsPerSec: 1 },
+  mid: { maxPages: 4, budgetMs: 3, maxRows: 3, uploadGapMs: 67, seats: 24, castRowsPerSec: 2 },
+  high: { maxPages: 8, budgetMs: 4, maxRows: 4, uploadGapMs: 34, seats: 48, castRowsPerSec: 4 },
+  ultra: {
+    maxPages: 16,
+    budgetMs: 4,
+    maxRows: 6,
+    uploadGapMs: 0,
+    seats: 96,
+    castRowsPerSec: Number.POSITIVE_INFINITY,
+  },
 };
 
 // `seats` = số người cùng dùng hình ghép một lúc = SÁU người mỗi trang (chỗ ngồi của `AvatarController`, #2137). Cơ sở: mô phỏng đám đông 50 người đi lại đổi hướng + chém (`avatar-seats.test.ts`)
@@ -121,6 +136,7 @@ export class AvatarSystem {
       minUploadGapMs: b.uploadGapMs,
       maxSeats: b.seats,
       seatHysteresis: AVATAR_SEAT_HYSTERESIS_PX,
+      castRowsPerSec: b.castRowsPerSec,
     });
     // Lớp phủ `?perf=1` (và `perf:mobile` đọc `controller.stats()`): một dòng "av" cho cả hệ (#2004 L7). Đăng ký theo tên: dựng lại cảnh thì dòng mới đè dòng cũ, `destroy` gỡ.
     this.unregisterPerf = registerPerfStat("av", () => {
@@ -151,7 +167,16 @@ export class AvatarSystem {
     now: number,
     priority = 0,
   ): AvatarFrame {
-    const want = avatarStateFor(state, this.states);
+    let want = avatarStateFor(state, this.states);
+    if (want === null || !want.startsWith("cast_")) user.castDecision = undefined; // hết niệm chiêu: lần niệm sau quyết định lại
+    // Hàng niệm chiêu của người ở xa chỉ khi còn phiếu + còn chỗ không phải đuổi hàng khác (#2458); không thì thân `slash` (cùng hàng đã có), vệt cũng theo `f.state`
+    if (
+      want !== null &&
+      want.startsWith("cast_") &&
+      this.states.has("slash") &&
+      !this.controller.castAllowed(user, lookKey, want, dir, now, priority)
+    )
+      want = "slash";
     if (want === null) {
       this.controller.unbind(user);
       return { step: avatarStep(shown, false, null), anim: null, state: null };
