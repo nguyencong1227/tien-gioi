@@ -466,6 +466,28 @@ export const AMBUSH_SCENES: readonly AmbushScene[] = [
     tiers: ["leader"],
     source: "/content/encounters/ngu_linh/trung_hoa_than.yaml#ev.nl_thu_to_bich_lan_mang",
   },
+  // === LIỆT HỔ HOANG (rừng cỏ sắc của Hổ tộc, cọp tranh ngôi; Hóa Thần): #2431 lát Hổ-B ===
+  {
+    id: "liet_ho_hoang_gam_giua_co_sac",
+    text: "Tiếng gầm dội giữa {dia_danh}, cỏ sắc như lưỡi dao rạp thành một vệt. Một {ke_dich} vằn vện lao ra khỏi bụi, mắt đỏ ngầu, nhắm thẳng vào cổ ngươi.",
+    mapIds: ["liet_ho_hoang"],
+    tiers: ["normal"],
+    source: "/content/encounters/giao_chien.yaml#ev.yeu_thu_lang_thang",
+  },
+  {
+    id: "liet_ho_hoang_thua_tranh_ngoi",
+    text: "Một {ke_dich} rút khỏi cuộc tranh ngôi trong rừng, sườn còn hằn vệt móng chưa khô. Thua kẻ mạnh hơn thì càng dữ với kẻ đi đường: nó chắn ngay lối ngươi ở {dia_danh}, gầm gừ không chịu tránh.",
+    mapIds: ["liet_ho_hoang"],
+    tiers: ["elite"],
+    source: "/content/encounters/bien_co/the_cuc.yaml#ev.bc_tt_thu_lac_dan",
+  },
+  {
+    id: "liet_ho_hoang_hang_chay",
+    text: "Miệng hang trên sườn núi {dia_danh} đen sạm, đá quanh đó còn nóng rát. Trong hang, một {ke_dich} nằm cuộn quanh quả trứng đỏ vằn đen. Hòn đá dưới chân ngươi vừa lăn xuống, và nó mở mắt.",
+    mapIds: ["liet_ho_hoang"],
+    tiers: ["leader"],
+    source: "/content/encounters/ngu_linh/trung_hoa_than.yaml#ev.nl_thu_to_phan_son_ho",
+  },
 ];
 /**
  * Bảng kẻ chặn đường thật (CD5b #1065; A nhập vì D / E / G chưa kịp, chọn từ THỰC ĐƠN do `server/src/balance/chan-duong.ts` đo: người chơi đúng bậc `minStep` mặc đồ tốt nhất chỉ đánh thường, thắng
@@ -1037,6 +1059,53 @@ export const AMBUSH_FOES: readonly AmbushFoeGroup[] = [
     maxStep: 15,
     tier: "leader",
     foes: [{ kind: "mang", count: 1 }],
+  },
+  // === LIỆT HỔ HOANG (Hóa Thần, bậc 19-21): #2431 lát Hổ-B, đo CD6 ở bậc 19. Đôi Ban Văn Hổ (bỏ chạy 24 / 24 trận) và đôi có Bạch Văn Thiếu Hổ / Ban Văn Hổ phải bỏ chạy 44-69 %: chỉ đôi Hổ Ấu làm bầy hai con. ===
+  {
+    id: "liet_ho_hoang_ho_au_doi",
+    name: "Đôi Hổ Ấu Rình Mồi",
+    mapId: "liet_ho_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "ho_au", count: 2 }],
+  },
+  {
+    id: "liet_ho_hoang_ban_van_le",
+    name: "Ban Văn Hổ Lẻ Bầy",
+    mapId: "liet_ho_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "ho_van", count: 1 }],
+  },
+  {
+    id: "liet_ho_hoang_kim_trao_chan_loi",
+    name: "Kim Trảo Hổ Chặn Lối",
+    mapId: "liet_ho_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "ho_kim_cuong", count: 1 }],
+  },
+  {
+    id: "liet_ho_hoang_hac_ho_thua_ngoi",
+    name: "Ba Hắc Hổ Thua Cuộc Tranh Ngôi",
+    mapId: "liet_ho_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "elite",
+    // tinh anh dùng loài CẤP THẤP (<= cấp 7) như Lang Hoang: tinh anh nhân chỉ số của loài Hóa Thần thì không thắng nổi
+    foes: [{ kind: "ho", count: 3 }],
+  },
+  {
+    id: "liet_ho_hoang_yeu_vuong",
+    name: "Hắc Giao Chiếm Hang Cháy",
+    mapId: "liet_ho_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "leader",
+    foes: [{ kind: "hac_giao", count: 1 }],
   },
 ];
 
