@@ -1,14 +1,7 @@
 // Bộ ghép THAM CHIẾU của mẫu nhân vật theo lớp (mục 81, #1996): ghép các lớp theo `Z_ORDER` + điểm neo, tô bằng bảng màu thật.
 // Client (Dev B, L2) ghép theo đúng cách này từ PNG lớp + bảng neo; ở đây chỉ dùng để dựng ảnh mẫu và kiểm thử.
-import {
-  bodyLayer,
-  bootsLayer,
-  headTileSize,
-  MARKER,
-  outfitLayer,
-  RAMP,
-  Z_ORDER,
-} from "./layers.mjs";
+import { bodyLayer, headTileSize, MARKER, outfitLayer, RAMP, Z_ORDER } from "./layers.mjs";
+import { haiLayer } from "./hai.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
 import { skeleton } from "./rig.mjs";
@@ -131,6 +124,8 @@ function palette(look, layer) {
   const p = { ...MARKER, [RAMP.SKIN]: look.skin, [RAMP.HAIR]: look.hair, [RAMP.EYE]: look.eye };
   p[RAMP.MAIN] = layer === "boots" ? look.boots : look.main;
   p[RAMP.SUB] = layer === "boots" ? rampOf(0xd8dce6) : look.sub;
+  if (layer === "boots" && look.haiMau)
+    [p[RAMP.MAIN], p[RAMP.SUB]] = look.haiMau.map((c) => rampOf(c));
   // kiếm có bảng riêng như hài: chính = màu vũ khí, phụ = màu độ hiếm (không theo màu áo)
   if (layer === "weapon" && look.kiemMau)
     [p[RAMP.MAIN], p[RAMP.SUB]] = look.kiemMau.map((c) => rampOf(c));
@@ -146,7 +141,7 @@ export function frameLayers(S, look, dir, anim, f) {
   const wt = kiemTile(S, J.weapon.ang, look.kiem);
   const parts = {
     body: { layer: bodyLayer(S, J), x: 0, y: 0 },
-    boots: { layer: bootsLayer(S, J), x: 0, y: 0 },
+    boots: { layer: haiLayer(S, J, look.hai), x: 0, y: 0 },
     outfit: { layer: outfitLayer(S, J, OUTFITS[look.outfit]), x: 0, y: 0 },
     hairBack: { layer: tocSau(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
     hairFront: { layer: tocTruoc(S, dir, look.toc), x: hx, y: hy },
