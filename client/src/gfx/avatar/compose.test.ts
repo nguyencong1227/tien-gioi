@@ -1007,6 +1007,114 @@ describe("tờ dạng CHỈ SỐ MÀU == RGBA (từng byte), #2580", () => {
   });
 });
 
+describe("phụ kiện (lớp `accessory`) == khung của bản tham chiếu (từng byte), tờ `docs/art/ngoai-hinh/phu-kien` + bảng nhuộm PHU_KIEN_MAU (#2582)", () => {
+  const size = "40x52";
+  const PK_DIR = repo(`docs/art/ngoai-hinh/phu-kien/${size}`);
+  const MU_DIR = repo(`docs/art/ngoai-hinh/mu/${size}`);
+  const withAll = AVATAR_ART_L0;
+  // `anchors.json` THẬT của gói: phụ kiện NGAY TRƯỚC `hairFront`, mũ ở CUỐI
+  const packAnchors = (): AvatarAnchors => {
+    const r = parseAnchors(rawAnchors(size));
+    if (!r.ok) throw new Error(r.error);
+    return r.anchors;
+  };
+  let pk: any;
+  let mu: any;
+  beforeAll(async () => {
+    pk = await import(script("phu-kien.mjs"));
+    mu = await import(script("mu.mjs"));
+  });
+
+  it("`parseAnchors` nhận tên lớp `accessory` ở `thu_tu_lop`, một lần mỗi hướng, và từ chối trùng", () => {
+    const a = packAnchors();
+    for (const d of ["down", "right", "up"] as const) {
+      const o = a.order.get(d)!;
+      expect(o[o.indexOf("hairFront") - 1], d).toBe("accessory");
+    }
+    const raw = rawAnchors(size);
+    raw.thu_tu_lop.down.push("accessory"); // gói đã có một: thêm lần nữa là trùng
+    expect(parseAnchors(raw).ok).toBe(false);
+  });
+
+  it.each(
+    (["nam", "nu"] as const).flatMap((g) => [1, 2, 3, 4, 5, 6].map((ma) => [g, ma] as const)),
+  )(
+    "%s phụ kiện %i (có và không kèm mũ): mọi hoạt ảnh x mọi khung x 4 hướng; RGBA và chỉ số cùng kết quả",
+    (g, ma) => {
+      const S = (Object.values(rig.SIZES) as any[]).find((x) => x.id === size);
+      for (const hat of [0, ma % 4 || 4]) {
+        const a = packAnchors();
+        const spec = {
+          gender: g,
+          look: { ...defaultLook(g), accessory: ma, hat },
+          defaults: robeDefaults(""),
+          bac: 1,
+        };
+        const f = layerFilesOf(spec, withAll);
+        expect(f.accessory).toBe(`accessory-${ma}-${g}.png`);
+        const images: Record<string, RawImage> = {
+          ...layersOf(size, g),
+          accessory: loadPng(`${PK_DIR}/${f.accessory}`),
+        };
+        if (hat) images.hat = loadPng(`${MU_DIR}/${f.hat}`);
+        const idx = Object.fromEntries(
+          Object.entries(images).map(([k, v]) => [k, toIndexed(v)!]),
+        ) as LayerImages;
+        const look = {
+          ...ref.LOOKS[g],
+          phuKien: String(ma),
+          phuKienMau: pk.PHU_KIEN_MAU[ma],
+          ...(hat ? { mu: String(hat), muMau: mu.MU_MAU[hat] } : {}),
+        };
+        const lp = layerPalettesOf(spec, withAll);
+        const pals: LayerPalettes = {
+          ...palettesOf(look),
+          accessory: lp.accessory!,
+          ...(hat ? { hat: lp.hat! } : {}),
+        };
+        let frames = 0;
+        for (const dir of DIRS)
+          for (const [anim, info] of a.anims)
+            for (let fr = 0; fr < info.count; fr++) {
+              const want = Buffer.from(ref.composeFrame(S, look, dir, anim, fr).data);
+              const got = composeFrame(a, images as LayerImages, pals, dir, anim, fr)!;
+              const gotIdx = composeFrame(a, idx, pals, dir, anim, fr)!;
+              if (!Buffer.from(got.data.buffer).equals(want))
+                expect.fail(`RGBA khác byte (mũ ${hat}) ở ${dir} ${anim} ${fr}`);
+              if (!Buffer.from(gotIdx.data.buffer).equals(want))
+                expect.fail(`chỉ số khác byte (mũ ${hat}) ở ${dir} ${anim} ${fr}`);
+              frames++;
+            }
+        expect(frames).toBe(4 * 52);
+      }
+    },
+  );
+
+  it("phụ kiện THẬT SỰ hiện ra (khác khung không đeo) ở cả ba hướng nhìn thấy; thiếu tờ thì bỏ lớp, người vẫn hiện", () => {
+    const a = packAnchors();
+    const spec = {
+      gender: "nam" as const,
+      look: { ...defaultLook("nam"), accessory: 4 },
+      defaults: robeDefaults(""),
+      bac: 1,
+    };
+    const pals = layerPalettesOf(spec, withAll);
+    const base = layersOf(size, "nam");
+    const images = { ...base, accessory: loadPng(`${PK_DIR}/accessory-4-nam.png`) };
+    let differ = 0;
+    for (const dir of ["down", "right", "left"] as const) {
+      const co = composeFrame(a, images, pals, dir, "idle", 0)!;
+      const khong = composeFrame(a, base, pals, dir, "idle", 0)!;
+      if (!Buffer.from(co.data.buffer).equals(Buffer.from(khong.data.buffer))) differ++;
+      expect(
+        khong.data.some((v) => v !== 0),
+        dir,
+      ).toBe(true);
+    }
+    expect(differ).toBeGreaterThanOrEqual(2); // huy hiệu quan uy thấy từ trước và nghiêng; từ sau lưng chỉ còn dải đỏ bị tóc che
+  });
+});
+
 describe("mũ (lớp `hat`) == khung của bản tham chiếu (từng byte), tờ `docs/art/ngoai-hinh/mu` + bảng nhuộm MU_MAU (#2581)", () => {
   const size = "40x52";
   const MU_DIR = repo(`docs/art/ngoai-hinh/mu/${size}`);

@@ -169,7 +169,7 @@ export function writeMu(dir) {
       );
 }
 
-/** Phụ kiện (ô `accessory`): cùng lưới khung với y phục, riêng mỗi giới; thư mục RIÊNG `phu-kien/<cỡ>/`, CHƯA vào gói game (client chưa có lớp `accessory`). */
+/** Phụ kiện (ô `accessory`): cùng lưới khung với y phục, riêng mỗi giới; thư mục RIÊNG `phu-kien/<cỡ>/`, đã chép vào gói game (B đọc lớp `accessory`: #2582). */
 export function writePhuKien(dir) {
   for (const S of Object.values(SIZES))
     for (const g of GENDERS)

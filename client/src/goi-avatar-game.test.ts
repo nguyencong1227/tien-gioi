@@ -1,5 +1,5 @@
 // Gói hình ngoại hình theo lớp (L0) CỠ U 40x52 nằm TRONG GAME (#2365 PR 1b; QUYET_DINH_M3 mục 86 + 89): `client/public/assets/avatar/<cỡ>/` là bản SAO BYTE-GIỐNG của
-// `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang,mu}/<cỡ>/` (nguồn sinh: `client/scripts/avatar/gen-avatar.mjs`, Dev I). Cờ `?avatar=lop` MẶC ĐỊNH TẮT nên gói chỉ được tải lười khi bật; test này canh để hai bản
+// `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang,mu,phu-kien}/<cỡ>/` (nguồn sinh: `client/scripts/avatar/gen-avatar.mjs`, Dev I). Cờ `?avatar=lop` MẶC ĐỊNH TẮT nên gói chỉ được tải lười khi bật; test này canh để hai bản
 // không lệch nhau và để mọi tệp mà bộ nạp (`AvatarLayerStore`) sẽ hỏi đều CÓ ở thư mục phục vụ.
 import fs from "node:fs";
 import path from "node:path";
@@ -7,12 +7,13 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { defaultLook, type Gender } from "@tien-gioi/shared";
 import { imageBytes, isIndexed, toIndexed } from "./gfx/avatar/indexed";
+import { AVATAR_STORE_CAP_MB } from "./gfx/avatar/layer-store";
 import { AVATAR_ART_L0, layerFilesOf } from "./gfx/avatar/look-assets";
 import { AVATAR_PACK_BASE_URL } from "./gfx/avatar/shared-store";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../${rel}`, import.meta.url));
-/** Năm thư mục nguồn gộp vào MỘT thư mục game: bộ mẫu, y phục theo bậc áo bào, hài ngoại trang, y phục + áo choàng ngoại trang, mũ. */
-const NGUON = ["l0", "y-phuc", "hai", "ngoai-trang", "mu"].map((d) =>
+/** Sáu thư mục nguồn gộp vào MỘT thư mục game: bộ mẫu, y phục theo bậc áo bào, hài ngoại trang, y phục + áo choàng ngoại trang, mũ, phụ kiện. */
+const NGUON = ["l0", "y-phuc", "hai", "ngoai-trang", "mu", "phu-kien"].map((d) =>
   repo(`docs/art/ngoai-hinh/${d}/${AVATAR_ART_L0.size}`),
 );
 const GAME = repo(`client/public${AVATAR_PACK_BASE_URL}${AVATAR_ART_L0.size}`);
@@ -60,11 +61,16 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     },
   );
 
-  it("MỌI y phục mà mẫu L0 khai (`outfits`, sáu bộ theo bậc áo bào), MỌI mã ngoại trang khai (`outfitCodes`), MỌI áo choàng khai (`cloak`) và MỌI mũ khai (`hat`) có đủ tệp ở game cho hai giới; bộ theo bậc nào cũng ra được từ bậc 0..9", () => {
+  it("MỌI y phục mà mẫu L0 khai (`outfits`, sáu bộ theo bậc áo bào), MỌI mã ngoại trang khai (`outfitCodes`), MỌI áo choàng khai (`cloak`), MỌI mũ khai (`hat`) và MỌI phụ kiện khai (`accessory`) có đủ tệp ở game cho hai giới; bộ theo bậc nào cũng ra được từ bậc 0..9", () => {
     expect(AVATAR_ART_L0.outfits).toHaveLength(6);
     // mọi tờ mũ trong gói đều được khai (chép mà quên khai thì không ai thấy mũ)
     expect(list(GAME).filter((f) => f.startsWith("hat-"))).toEqual(
       (AVATAR_ART_L0.hat ?? []).map((c) => `hat-${c}.png`),
+    );
+    expect(list(GAME).filter((f) => f.startsWith("accessory-"))).toEqual(
+      (AVATAR_ART_L0.accessory ?? []).flatMap((c) =>
+        ["nam", "nu"].map((g) => `accessory-${c}-${g}.png`),
+      ),
     );
     for (const g of ["nam", "nu"] as const) {
       for (const id of AVATAR_ART_L0.outfits)
@@ -73,6 +79,11 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
         expect(fs.existsSync(path.join(GAME, `cloak-${c}-${g}.png`)), `áo choàng ${c} ${g}`).toBe(
           true,
         );
+      for (const c of AVATAR_ART_L0.accessory ?? [])
+        expect(
+          fs.existsSync(path.join(GAME, `accessory-${c}-${g}.png`)),
+          `phụ kiện ${c} ${g}`,
+        ).toBe(true);
       for (const c of AVATAR_ART_L0.hat ?? [])
         // mũ chung hai giới: kiểm cả hai vòng cũng không sao
         expect(fs.existsSync(path.join(GAME, `hat-${c}.png`)), `mũ ${c}`).toBe(true);
@@ -101,7 +112,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     }
   });
 
-  it("MỌI tờ của gói đổi được sang dạng chỉ số màu (alpha 0 / 255, <= 255 màu), cả gói giữ <= 10 MB RAM, và số ở `check:budget` (`decodedSheetBytes`) KHỚP số kho tính (`imageBytes`)", async () => {
+  it("MỌI tờ của gói đổi được sang dạng chỉ số màu (alpha 0 / 255, <= 255 màu), cả gói nằm VỪA trần kho (`AVATAR_STORE_CAP_MB`: không phải bỏ tờ rồi nạp lại), và số ở `check:budget` (`decodedSheetBytes`) KHỚP số kho tính (`imageBytes`)", async () => {
     const { decodePNG } = (await import(
       fileURLToPath(new URL("../scripts/avatar/surface.mjs", import.meta.url))
     )) as { decodePNG: (b: Buffer) => { w: number; h: number; data: Uint8ClampedArray } };
@@ -121,7 +132,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
       expect(decodedSheetBytes(buf, { width: raw.w, height: raw.h }), f).toBe(imageBytes(idx!));
       total += imageBytes(idx!);
     }
-    expect(total).toBeLessThan(10 * 1024 * 1024);
+    expect(total).toBeLessThan(AVATAR_STORE_CAP_MB * 1024 * 1024);
     expect(checkAvatarMemory(repo("client/public/assets")).decodedMb).toBe(
       Number((total / (1024 * 1024)).toFixed(2)),
     );
