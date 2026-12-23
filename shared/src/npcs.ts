@@ -7,6 +7,7 @@ import {
   HO_LAM_HAI_ID,
   LIET_HO_HOANG_ID,
   LANG_HOANG_ID,
+  MA_XA_HOANG_ID,
   LINH_VIEN_SON_ID,
   TOWN_PX,
   TRIEU_KHU_ID,
@@ -885,6 +886,44 @@ export const NPCS: NpcDef[] = [
       "Hồng Diệp Hồ nằm giữa đống lá, lá quanh nó cháy âm ỉ không khói. Thấy lá cháy mà không có lửa thì lùi lại.",
     ],
     color: 0x8a5a3a,
+  },
+  // Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2; A chốt (b) Kim Cương Tự ở Ma Xà Hoang, 23/12): hai NPC trạm — CHỈ lời thoại + móc truyện, KHÔNG việc phụ / exp (chờ trần Kim Đan nới).
+  // Tâm trấn (2048, 3136, r 160) là điểm HỒI SINH: không đặt đè, đứng ô đi được trong trấn (`circleBlocked` bán kính 14), cách tâm 128 / 91 px (> 48), cách nhau 90 px (> 64) — toạ độ quét lưới quanh townPx.
+  // Lời thoại viết lại từ sổ lore Kim Cương Tự `docs/SO_LORE_DOT_4.md` mục 6 (Huệ Nghiêm / Thích Không Thiền Sư / bia tổ sư / trừ tà) + lore Xà tộc, KHÔNG chữ Hán. Sứ giả Huệ Nghiêm + việc phụ để lát sau (soạn sẵn ở nhánh, chưa mở PR).
+  // CHỈ lời thoại: KHÔNG hứa thưởng / đổi đồ / việc phụ (NPC này chưa có shop / quest — A review #2462). Huệ Nghiêm CHƯA đặt trong game → thoại nhắc ngài viết "chưa tới / đi vắng"; KHI lô ii thêm `hue_nghiem` PHẢI sửa lại 2 dòng đó (trạm trưởng dòng 4 + giữ miếu dòng 5) thành "đã tới".
+  {
+    id: "huong_hoa_tram_truong",
+    mapId: MA_XA_HOANG_ID,
+    name: "Trầm Thạch",
+    title: "Trạm trưởng Hương Hỏa",
+    // (2048, 3008): bắc tâm trấn 128 px
+    x: 2048,
+    y: 3008,
+    dialog: [
+      "Hương Hỏa Trạm là chốt cuối trước khi vào bãi Ma Xà. Vào rồi thì bám theo đường đất; lạc khỏi vòng đèn là gặp rắn.",
+      "Xà tộc thờ rắn làm thần, đốt miếu thì chúng kéo cả bầy tới. Ta đóng ở đây là để chúng nhớ: còn người không sợ mùi hương khói của chúng.",
+      "Thanh Lân Mãng gồng rồi lao — thấy nó ngẩng đầu thì lùi. Ma Xà Thủ vảy đen, đòn nặng, đừng để nó quấn tới.",
+      "Kim Cương Tự đồn tin sẽ sai sư phụ tới trấn thủ biên này — đến nay vẫn chưa thấy bóng. Thí chủ muốn quy y trừ tà, cứ đợi; ta chỉ giữ trạm, không dạy quyền.",
+      "Kẻ vào bãi rồi sống sót nguyên vẹn trở ra đã là chuyện hiếm. Qua được một đêm ở đây mà còn đứng thẳng, đó đã đủ với kẻ thường.",
+    ],
+    color: 0x8a6a3a,
+  },
+  {
+    id: "huong_hoa_mi_dien",
+    mapId: MA_XA_HOANG_ID,
+    name: "Chu Bảo",
+    title: "Người giữ miếu Hương Hỏa",
+    // (1984, 3072): tây-bắc tâm trấn 91 px, cách trạm trưởng 90 px
+    x: 1984,
+    y: 3072,
+    dialog: [
+      "Miếu này dựng để nhớ các sư phụ Kim Cương Tự đã trừ tà ở bãi rắn. Khói hương ta thắp mỗi sáng, chẳng biết tổ sư có thấy không.",
+      "Sau miếu có bia tổ sư. Dòng cuối bia đã bị đục đi — người ta nói khắc lại hai lần. Ta chỉ quét bụi, không dám đọc.",
+      "Phật pháp không phải để nói, là để trừ. Các sư phụ ở đây ít nói, chỉ xách thiền trượng ra bãi rắn khi mùi hương hoá đen.",
+      "Kẻ ăn hương hỏa là kẻ cướp. Thí chủ đến miếu vì Phật hay vì chùa, tự biết trong lòng; ta giữ bia, chẳng hỏi.",
+      "Chờ sư phụ Kim Cương Tự nào đó tới thì miếu này mới đông. Có chuyện gì nặng, thí chủ tự liệu — ta một người giữ miếu, chỉ biết thắp hương.",
+    ],
+    color: 0x6a6a5a,
   },
   // Thính Kinh Trạm (Linh Viên Sơn, #2499): hai NPC trạm, CHỈ lời thoại + móc truyện, KHÔNG việc phụ / cửa hàng / rèn (trần việc phụ Hóa Thần hết chỗ, #2496) nên thoại không hứa thưởng hay dịch vụ.
   // Tên tự đặt; lời thoại viết lại từ sổ lore Viên tộc `docs/SO_LORE_YEU_TOC.md` mục 5. Đứng trong trấn, không đè điểm hồi sinh (kiểm ở `thinh-kinh-tram.test.ts`).
