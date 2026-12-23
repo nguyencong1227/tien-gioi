@@ -238,14 +238,14 @@ describe("AvatarRowCache: thiếu hình / thiếu gói", () => {
     expect(h.cache.status(rowCacheKey("A", "walk", "right"))).toBe("ready");
   });
 
-  it("trạng thái chưa có hình (run, cast_*, hurt, die: mẫu L0 chỉ có idle / walk / slash) và hướng lạ: none, không ghi, không chiếm chỗ", () => {
+  it("trạng thái chưa có hình (run, hurt, die: gói có idle / walk / slash + năm cast_* từ #2002) và hướng lạ: none, không ghi, không chiếm chỗ", () => {
     const h = harness();
-    for (const st of ["run", "cast_thrust", "hurt"] as const)
+    for (const st of ["run", "hurt"] as const)
       expect(h.cache.want({ lookKey: "A", state: st, dir: "right" }, 0)).toBe("pending");
     expect(h.cache.want({ lookKey: "A", state: "die", dir: null }, 0)).toBe("pending");
     expect(h.cache.want({ lookKey: "A", state: "walk", dir: "left" as never }, 0)).toBe("none"); // hướng trái là lật ở sprite
     h.tick(0);
-    for (const st of ["run", "cast_thrust", "hurt"] as const)
+    for (const st of ["run", "hurt"] as const)
       expect(h.cache.status(rowCacheKey("A", st, "right")), st).toBe("none");
     expect(h.cache.status(rowCacheKey("A", "die", null))).toBe("none");
     expect(h.writes).toHaveLength(0);

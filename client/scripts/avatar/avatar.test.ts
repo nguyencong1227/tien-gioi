@@ -8,7 +8,15 @@ import { fileURLToPath, URL } from "node:url";
 import { AVATAR_ANIMS } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { composeFrame, frameLayers, LOOKS, OUTFITS, rampOf } from "./compose.mjs";
-import { anchorsOf, DRAWN_DIRS, MA, writeLayers, writeTuLam } from "./gen-avatar.mjs";
+import {
+  anchorsOf,
+  CAST_ROWS,
+  DRAWN_DIRS,
+  MA,
+  SHEET_ANIMS,
+  writeLayers,
+  writeTuLam,
+} from "./gen-avatar.mjs";
 import {
   composeGlow,
   GL,
@@ -192,6 +200,12 @@ describe("bảng hoạt ảnh và khung", () => {
 });
 
 describe("điểm neo", () => {
+  it("hàng thân cast_* (L4, #2002) khớp bảng hoạt ảnh của shared: đủ năm tư thế, ĐÚNG thứ tự, đúng số khung", () => {
+    const shared = AVATAR_ANIMS.filter((a) => a.state.startsWith("cast_"));
+    expect(CAST_ROWS).toEqual(shared.map((a) => a.state));
+    for (const a of shared) expect(SHEET_ANIMS[a.state], a.state).toBe(a.frames);
+  });
+
   it.each(SZ.map((s) => [s.id, s]))(
     "%s: hai giới dùng CHUNG bảng neo (đầu, hai tay, hai chân, vũ khí)",
     (_id, S) => {
@@ -205,9 +219,19 @@ describe("điểm neo", () => {
       const A = anchorsOf(S);
       expect(A.khung).toEqual([S.W, S.H]);
       // cột đầu mỗi trạng thái ghi CỨNG: thêm trạng thái mới không được dời cột cũ (gói đã phát hành đọc theo cột)
-      expect(A.cot).toEqual({ idle: 0, walk: 4, slash: 10 });
+      // năm tư thế niệm chiêu (L4, #2002) NỐI SAU slash theo thứ tự `AVATAR_ANIMS` của shared, mỗi tư thế 4 khung
+      expect(A.cot).toEqual({
+        idle: 0,
+        walk: 4,
+        slash: 10,
+        cast_thrust: 15,
+        cast_sweep: 19,
+        cast_raise: 23,
+        cast_slam: 27,
+        cast_channel: 31,
+      });
       for (const d of DRAWN_DIRS)
-        for (const [a, n] of Object.entries(ANIMS)) {
+        for (const [a, n] of Object.entries(SHEET_ANIMS)) {
           expect(A.khung_hinh[d][a]).toHaveLength(n as number);
           for (const fr of A.khung_hinh[d][a]) {
             for (const k of ["head", "handR", "handL", "footR", "footL"]) {
