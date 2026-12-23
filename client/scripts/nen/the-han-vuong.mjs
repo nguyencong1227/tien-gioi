@@ -20,7 +20,7 @@ const P = {
   bangSang: 0xeaf8ff,
   bang: 0xaed4f0,
   bangVua: 0x7eaad8,
-  bangToi: 0x5680b8,
+  bangToi: 0x5c8acc,
   bangSau: 0x3c5e98,
   vien: 0x0c1428,
   sang: 0x9af4ff,

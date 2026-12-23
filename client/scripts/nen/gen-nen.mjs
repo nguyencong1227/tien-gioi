@@ -72,7 +72,7 @@ export const NEN_TU_LAM = {
   "NEN-09": {
     ve: theHanVuong,
     chu_thich:
-      "thẻ trùm Thiên Hàn Vương 180x180 vẽ bằng mã: người khổng lồ bằng băng cắt mặt như tinh thể, vương miện gai, mắt và lõi ngực sáng lam, viền sẫm + quầng hàn khí tách khỏi đêm bão tuyết, đứng giữa hồ băng, vách núi hai bên",
+      "thẻ trùm Thiên Hàn Vương 180x180 vẽ bằng mã: người khổng lồ băng cắt mặt như tinh thể, vương miện gai, mắt và lõi ngực sáng lam, viền sẫm và quầng hàn khí nổi trên hồ băng đêm bão tuyết",
     ngay: "2026-12-21",
   },
   "NEN-10": {
