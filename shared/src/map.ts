@@ -1218,8 +1218,16 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "uy_van_dong",
       },
     ],
-    // MỞ NHƯNG TRỐNG: chưa có quái / NPC (D dữ liệu quái, E nhiệm vụ). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/linh_vien_son.json`: sửa cả hai chỗ.
-    monsterCap: {},
+    // Viên tộc (#2465 lát Viên-B): bảy loài, tổng 64 (< 70). Phải khớp thuộc tính `monsterCap` trong `shared/maps/linh_vien_son.json` / `.logic.json`: sửa cả ba chỗ.
+    monsterCap: {
+      da_vien: 14,
+      vien_con: 12,
+      vien_linh: 12,
+      thong_ty_vien: 8,
+      vien_tinh_anh: 4,
+      thinh_kinh_bach_vien: 8,
+      bach_mi_vien_ton: 6,
+    },
   },
 ];
 
