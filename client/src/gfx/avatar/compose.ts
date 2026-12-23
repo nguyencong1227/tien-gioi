@@ -35,6 +35,7 @@ const PLACES: Record<LayerName, Placement> = {
   cloak: mkPlace(),
   hairBack: mkPlace(),
   hairFront: mkPlace(),
+  hat: mkPlace(),
   face: mkPlace(),
   weapon: mkPlace(),
 };
@@ -236,6 +237,7 @@ export function composeFrameInto(
   const hy = anchor.head[1] - T.cy;
   setPlace(places.hairBack, anchor.hairPose * T.w, row * T.h, T.w, T.h, hx, hy);
   setPlace(places.hairFront, 0, row * T.h, T.w, T.h, hx, hy);
+  setPlace(places.hat, 0, row * T.h, T.w, T.h, hx, hy); // mũ (#2581): ô đầu 1 cột x 3 hàng như tờ tóc trước; chỉ vẽ khi `thu_tu_lop` của hướng có `hat` và có tờ
   setPlace(places.face, anchor.facePose * T.w, row * T.h, T.w, T.h, hx, hy);
   setPlace(
     places.weapon,

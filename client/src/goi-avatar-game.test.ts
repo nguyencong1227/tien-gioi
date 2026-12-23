@@ -60,7 +60,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     },
   );
 
-  it("MỌI y phục mà mẫu L0 khai (`outfits`, sáu bộ theo bậc áo bào), MỌI mã ngoại trang khai (`outfitCodes`) và MỌI áo choàng khai (`cloak`) có đủ tệp ở game cho hai giới; bộ theo bậc nào cũng ra được từ bậc 0..9", () => {
+  it("MỌI y phục mà mẫu L0 khai (`outfits`, sáu bộ theo bậc áo bào), MỌI mã ngoại trang khai (`outfitCodes`), MỌI áo choàng khai (`cloak`) và MỌI mũ khai (`hat`) có đủ tệp ở game cho hai giới; bộ theo bậc nào cũng ra được từ bậc 0..9", () => {
     expect(AVATAR_ART_L0.outfits).toHaveLength(6);
     for (const g of ["nam", "nu"] as const) {
       for (const id of AVATAR_ART_L0.outfits)
@@ -69,6 +69,9 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
         expect(fs.existsSync(path.join(GAME, `cloak-${c}-${g}.png`)), `áo choàng ${c} ${g}`).toBe(
           true,
         );
+      for (const c of AVATAR_ART_L0.hat ?? [])
+        // mũ chung hai giới: kiểm cả hai vòng cũng không sao
+        expect(fs.existsSync(path.join(GAME, `hat-${c}.png`)), `mũ ${c}`).toBe(true);
       for (const c of AVATAR_ART_L0.outfitCodes ?? [])
         expect(fs.existsSync(path.join(GAME, `outfit-${c}-${g}.png`)), `${c} ${g}`).toBe(true);
       for (let bac = 0; bac <= 9; bac++) {
