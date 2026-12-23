@@ -549,6 +549,11 @@ describe("Trùm tự làm: Bách Miếu Xà Vương (T-25)", () => {
       ).toBeGreaterThanOrEqual(600);
       expect(dem4(p, vang, [8, 62, 38, 62])).toBeGreaterThanOrEqual(18);
       expect(dem4(p, vang, [38, 64, 0, 32])).toBeGreaterThanOrEqual(35);
+      // ngọn vương miện nhô TRÊN dải vành (vàng nhạt cũng tính) + viền vàng mép trái mũ rắn (đầu không che chỗ này)
+      const vangNhat = (r: number, g: number, bb: number, a: number) =>
+        a === 255 && r > 190 && g > 150 && r > bb + 40 && g > bb + 20;
+      expect(dem4(p, vangNhat, [44, 58, 0, 6])).toBeGreaterThanOrEqual(5);
+      expect(dem4(p, vangNhat, [38, 45, 12, 30])).toBeGreaterThanOrEqual(10);
       const mau = (c: number) => (r: number, g: number, bb: number) =>
         r === c >> 16 && g === ((c >> 8) & 255) && bb === (c & 255);
       expect(dem(p, mau(0xe02020))).toBe(1);
