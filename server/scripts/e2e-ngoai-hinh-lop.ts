@@ -21,6 +21,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
 import {
   CAST_POSES,
+  COSMETICS,
   DEFAULT_MAP_ID,
   LEARNABLE_SKILLS,
   PROTOCOL_VERSION,
@@ -594,8 +595,10 @@ async function main() {
       await screenshot(`A-y-phuc-${outfit}`);
     }
     ok("ba y phục ngoại trang (mã 3-5) hiện bằng đúng tờ trong gói");
-    // bốn MŨ trong gói (mã 1-4, #2581): đội mũ nào thì nạp đúng tờ `hat-<mã>.png`, vẫn hiện bằng hàng ghép
-    for (const hat of [1, 2, 3, 4]) {
+    // MŨ (#2581): món nào có trong `COSMETICS` thì đội vào phải nạp đúng tờ `hat-<mã>.png`. `displayLook` đưa mã KHÔNG có trong bảng về 0, nên khi bảng chưa có mũ
+    // thì kiểm điều ngược lại: mã 1 bị bỏ qua, người vẫn hiện (đổi y phục cùng lúc để biết ngoại hình mới đã được đọc)
+    const hats = COSMETICS.filter((c) => c.slot === "hat").map((c) => c.code);
+    for (const hat of hats) {
       me1.look = encodeLook({ ...l, dyeA: 0, dyeB: 0, hat });
       await whenEnt(
         `s.shown && s.look.includes("|hat-${hat}.png|")`,
@@ -603,7 +606,18 @@ async function main() {
       );
       await screenshot(`A-mu-${hat}`);
     }
-    ok("bốn mũ (mã 1-4) hiện bằng đúng tờ trong gói");
+    if (hats.length === 0) {
+      me1.look = encodeLook({ ...l, dyeA: 0, dyeB: 0, outfit: 3, hat: 1 });
+      await whenEnt(
+        `s.shown && s.look.includes("|outfit-3-nam.png|") && !s.look.includes("|hat-")`,
+        "mã mũ chưa có trong bảng ngoại trang: bỏ qua mũ, người vẫn hiện",
+      );
+    }
+    ok(
+      hats.length > 0
+        ? `mũ (mã ${hats.join(", ")}) hiện bằng đúng tờ trong gói`
+        : "chưa có mũ trong bảng ngoại trang: mã mũ lạ bị bỏ qua",
+    );
 
     // đả tọa (#2002): đứng yên + `meditating` công khai => thân `meditate` (hàng không hướng); tắt thì về `idle`. Máy chủ đặt cờ, client tự chọn hàng
     await ev(`window.__scene.room.send("meditate", { on: true }); 1`);
