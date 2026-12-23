@@ -112,44 +112,59 @@ Tổng cộng **`66` module `shared/src/*`** đi vào bản dựng client, chi�
 
 > **Lưu ý cơ chế ngân sách (`client/perf-budget.json`):** `ui-panels-*.js` có trần riêng (`lazyUiGzipKb`, hiện `40,37 / 45 KB`, nâng theo quy tắc `số đo × 1,10` làm tròn lên). Vì vậy chuyển cụm mã + dữ liệu ít dùng vào **`ui-panels`** giúp giảm **CẢ tổng JS mã lẫn gói khởi động**.
 
-### Ứng viên 1 (Ưu tiên #1 — Rẻ nhất, sạch nhất): Giải phóng `recipes.ts` & phần `SHOPS` của `currency.ts` khỏi móc `?debug=1`
+### 4.1. Kết quả thử dựng thật (E1–E4, đối chiếu của Dev B trên `e8446d5d`)
+
+Khi thử dựng thật (`npm run build -w client && npm run check:budget`, không commit) các phương án ở Ứng viên 1 và 2 trên `e8446d5d`, bảng dưới đây cho thấy **chỉ chuyển móc client hay gắn `/* @__PURE__ */` đơn lẻ là CHƯA ĐỦ** vì `shared/package.json` chưa khai báo `"sideEffects": false` nên barrel `shared/src/index.ts` vẫn giữ các module trong chunk khởi động:
+
+| Thử nghiệm (trên `main` `e8446d5d`) | Khởi động (`<= 220`) | Tổng JS (`<= 584`) | `ui-panels` (`<= 45`) | Ghi chú thực đo |
+| --- | ---: | ---: | ---: | --- |
+| **Gốc (`e8446d5d`)** | `173,08 KB` | `569,90 KB` | `40,37 KB` | Khớp mục 1 |
+| **E1** (chỉ client: bỏ `RECIPES`/`SHOPS` khỏi `main.ts`, đọc từ `debugSamples`) | `173,11 KB` (`+0,03`) | `569,93 KB` (`+0,03`) | `40,39 KB` | **Không giảm**; chuỗi `ren_suong_vu_kiem` vẫn nằm ở `index-*.js` |
+| **E1b** (E1 + `/* @__PURE__ */` trên `RECIPE_BY_ID`) | `173,11 KB` (`+0,03`) | `569,92 KB` (`+0,02`) | `40,39 KB` | **Không giảm**; `recipes.ts` vẫn ở `index-*.js` |
+| **E2** (chỉ đặt `/* @__PURE__ */` trên `BOSS_BY_KIND` trong `bosses.ts`) | `173,08 KB` (`0,00`) | `569,90 KB` (`0,00`) | `40,37 KB` | Tên tệp `index-C82y_TCA.js` **giống hệt** bản gốc — vô hiệu |
+| **E3** (chỉ thêm `"sideEffects": false` vào `shared/package.json`) | **`169,12 KB` (`-3,96`)** | **`568,59 KB` (`-1,31`)** | `41,41 KB` | **`bosses.ts` tự rời `index` sang `WorldScene-*.js`** (và một phần chỉ-`ui-panels` sang `ui-panels`); `recipes.ts` vẫn ở `index` do `main.ts` |
+| **E4** (E1 + `RECIPE_BY_ID` `/* @__PURE__ */` + `"sideEffects": false`) | **`167,17 KB` (`-5,91`)** | **`566,63 KB` (`-3,27`)** | **`43,60 KB`** | **`recipes.ts` sang hẳn `ui-panels`**; `ui-panels` lên sát trần `45 KB` (dư `1,40 KB`) |
+
+> **Điều kiện bắt buộc với `"sideEffects": false` ở `shared/package.json`:** khác với thí nghiệm 30/11 (`-0,09 KiB`, khi `ui-panels` chưa tách), hiện nay cờ này là **đòn bẩy thật** (`-3,96` khởi động / `-1,31` tổng ở E3; `-5,91` khởi động / `-3,27` tổng ở E4). Tuy nhiên đây là thay đổi cấp gói `shared/` ảnh hưởng **mọi module** trong `shared/`, và E3/E4 mới chạy `vite build` + `check:budget` (chưa chạy `npm test` / E2E). Vì vậy **phải làm ở một PR `shared/` riêng + Dev A review + chạy đầy đủ `npm test` và E2E Chrome thật** để chắc chắn không có module `shared/` nào phụ thuộc vào tác dụng phụ lúc nạp. (Ở E4 cũng chưa tách đo riêng E1 + `"sideEffects": false` khi bỏ `/* @__PURE__ */` trên `RECIPE_BY_ID`.)
+
+### Ứng viên 1 (Ưu tiên #1 — Đòn bẩy thật đầu tiên, đã kiểm chứng ở E4): `"sideEffects": false` ở `shared/package.json` + dời móc `?debug=1` (`RECIPES`, `SHOPS`) sang `panels/debug-samples.ts` (+ tuỳ chọn tách `currency.ts`)
 
 - **Hiện trạng đo được:**
   - `shared/src/recipes.ts`: **`2,07 KiB`** scaled (`3,98 KiB` gzip đứng riêng, `15,23 KiB` min). Toàn bộ `client/src` chỉ có **đúng 2 chỗ import**: `client/src/panels/shop-forge-modal.ts` (đã nằm trong `ui-panels`) và móc `?debug=1` tại `client/src/main.ts:813,824` (`__craftData`, `__catalog`).
   - `shared/src/currency.ts`: **`1,83 KiB`** scaled (`3,53 KiB` gzip đứng riêng, `8,51 KiB` min). Toàn bộ `SHOPS`, `SHOP_BY_NPC`, `buyPrice`, `sellPrice` chỉ dùng ở `panels/shop-forge-modal.ts` và `main.ts:830` (`?debug=1`); phần còn lại của client chỉ đọc 2 hằng số lá `CURRENCY_NAME` và `COIN_CAP`.
-- **Cách làm (hai bước nhỏ, có thể tách riêng):**
-  1. *(Chỉ client, không đụng `shared/`):* chuyển phần tạo `__craftData` / `__catalog` (`RECIPES`, `SHOPS`) trong `main.ts:813–833` sang `panels/debug-samples.ts` (đúng khuôn ứng viên 4 `#2383` đã làm cho tin mẫu Xã hội). Ngay lập tức **`recipes.ts` rơi 100 % sang `ui-panels`**, giảm **`~2,0–2,2 KB`** ở cả hai trần.
-  2. *(Thêm PR nhỏ ở `shared/`):* tách 2 hằng số lá `CURRENCY_NAME` / `COIN_CAP` khỏi bảng `SHOPS` trong `currency.ts` -> kéo thêm phần dữ liệu cửa hàng **`~1,2–1,5 KB`** sang `ui-panels`.
-- **Tổng lợi ích đo ước tính:** **`-2,1 KB`** (bước 1 chỉ client) đến **`-3,3..3,6 KB`** (đủ 2 bước) cho **CẢ tổng JS lẫn gói khởi động**; đồng thời mọi công thức rèn/đan/phù mới của đợt 4 (Hổ-A3, Viên-A3, Hùng-A3...) sẽ không còn ăn vào tổng JS.
-- **Rủi ro:** **Rất thấp** (chỉ đụng đường `?debug=1` của `check-forge-shop.mjs` / `check-craft-ui.mjs`, đã có E2E canh).
+- **Cách làm (theo đúng kết quả E1 / E3 / E4):**
+  1. **Điều kiện tiên quyết (PR `shared/` riêng, Dev A review + `npm test` + E2E):** thêm `"sideEffects": false` vào `shared/package.json` (và kiểm xem `RECIPE_BY_ID` có cần `/* @__PURE__ */` không). Một mình bước này (E3) đã cho **`-3,96 KB` khởi động / `-1,31 KB` tổng JS** (đưa `bosses.ts` sang `WorldScene` và một phần chỉ-`ui-panels` sang `ui-panels`).
+  2. **Kết hợp chuyển móc `?debug=1` (`main.ts:813–833` -> `panels/debug-samples.ts`, E4):** đẩy `recipes.ts` sang hẳn `ui-panels`, đạt tổng giảm thực đo **`-5,91 KB` khởi động (`173,08 -> 167,17`) và `-3,27 KB` tổng JS (`569,90 -> 566,63`)**. Lưu ý `ui-panels` sẽ tăng từ `40,37 -> 43,60 / 45 KB` (sát trần `lazyUiGzipKb`, chỉ còn `+1,40 KB`; nếu áp quy tắc `× 1,10` làm tròn lên là `48 KB`). *(Chuyển móc một mình KHÔNG có `"sideEffects": false` là vô hiệu: E1 cho `+0,03 KB`.)*
+  3. *(Mở rộng tuỳ chọn ở `shared/`):* tách 2 hằng số lá `CURRENCY_NAME` / `COIN_CAP` khỏi bảng `SHOPS` trong `currency.ts` để kéo thêm phần dữ liệu cửa hàng (`~1,2–1,5 KB`) sang `ui-panels`.
+- **Hiệu quả dài hạn & rủi ro:** mọi công thức rèn/đan/phù mới của đợt 4 (Hổ-A3, Viên-A3, Hùng-A3...) sẽ không còn ăn vào tổng JS. Rủi ro ở phần dời móc `?debug=1` rất thấp (`check-forge-shop.mjs` / `check-craft-ui.mjs` canh sẵn), còn `"sideEffects": false` cần rà kỹ tác dụng phụ top-level trong `shared/` qua PR riêng + A review + E2E.
 
-### Ứng viên 2 (Ưu tiên #2 — Chặn đà phình dài hạn của trùm đợt 4): Tách cạnh kéo nhầm `shared/src/bosses.ts` + nạp lười thanh máu trùm `boss-bar`
+### Ứng viên 2 (Ưu tiên #2 — Chặn đà phình dài hạn của trùm đợt 4): Giải phóng `shared/src/bosses.ts` (`4,56 KiB`) khỏi gói khởi động & nạp lười `boss-bar`
 
 - **Hiện trạng đo được:**
   - `shared/src/bosses.ts`: **`4,56 KiB`** scaled (`8,79 KiB` gzip đứng riêng, `35,95 KiB` min — top 5 module `shared/` nặng nhất, đã tăng hơn gấp đôi từ `1,95 KiB` ngày 30/11).
   - Toàn bộ `client/src` chỉ có **DUY NHẤT** `client/src/boss-bar.ts` (chỉ được `WorldScene.ts` + `boss-bar-ui.ts` gọi khi gặp trùm) import `bosses.ts`.
-  - **Lý do bị đẩy lên gói khởi động `index-*.js`:** `shared/src/social-world-boss.ts` (đang ở `ui-panels`) có dòng `import { bossDefOf } from "./bosses"` (dòng 5) chỉ để dùng trong hàm validator `worldBossScheduleViolations` (dòng 241 — phía server/test, client không gọi!). Do `BOSS_BY_KIND = Object.fromEntries(...)` chưa đánh dấu `/* @__PURE__ */`, cạnh này nối `ui-panels` với `WorldScene` qua `shared/src/index.ts` khiến Rollup kéo cả `bosses.ts` lên `index-*.js`!
+  - **Nguyên nhân bị đẩy lên `index-*.js`:** `shared/src/social-world-boss.ts` (đang ở `ui-panels`) có `import { bossDefOf } from "./bosses"` (dòng 5, chỉ gọi trong validator `worldBossScheduleViolations` dòng 241 — client không gọi) kết hợp với việc `shared/package.json` chưa có `"sideEffects": false`. Thử E2 chứng minh **gắn `/* @__PURE__ */` trên `BOSS_BY_KIND` đơn lẻ là vô hiệu (`0,00 KB`)**; trái lại, thêm `"sideEffects": false` (E3) tự đưa `bosses.ts` rời `index-*.js` sang `WorldScene-*.js` (**`-3,96 KB` khởi động**, `-1,31 KB` tổng JS; phương án tách `worldBossScheduleViolations` khỏi `social-world-boss.ts` chưa thử dựng riêng).
 - **Cách làm (2 mức lựa chọn cho A & B):**
-  - *Mức A (rất nhẹ):* tách `worldBossScheduleViolations` ra khỏi `social-world-boss.ts` (hoặc đặt `/* @__PURE__ */` ở `bosses.ts`) -> `bosses.ts` (`4,56 KiB`) tự rời `index-*.js` về `WorldScene-*.js` (giảm `~4,5 KB` khởi động, tổng JS chưa đổi).
-  - *Mức B (giảm cả tổng JS):* sau Mức A, chuyển `boss-bar.ts` + `boss-bar-ui.ts` + `bosses.ts` sang `ui-panels` (`peekUiPanels()` khi đang ở gần trùm; `ui-panels` vốn đã prefetch lúc rảnh sau khi vào game) -> giảm **`~4,6–6,0 KB`** ở **CẢ tổng JS lẫn gói khởi động**, và mọi trùm mới đợt 4 sẽ đi thẳng vào `ui-panels` (`+0 KB` tổng JS)!
-- **Rủi ro:** **Trung bình** (ở Mức B phải đảm bảo thanh máu trùm hiện không trễ ở khung đầu gặp trùm và giữ xanh `e2e:boss-bar`, `e2e:boss-card`).
+  - *Mức A (đạt tự động cùng E3 của Ứng viên 1):* `"sideEffects": false` đưa `bosses.ts` từ `index-*.js` sang `WorldScene-*.js` (`-3,96 KB` khởi động; không giảm phần `bosses.ts` khỏi tổng JS vì `WorldScene` vẫn tính vào tổng).
+  - *Mức B (giảm cả tổng JS cho trùm đợt 4):* sau Mức A, chuyển `boss-bar.ts` + `boss-bar-ui.ts` + `bosses.ts` sang `ui-panels` (`peekUiPanels()` khi ở gần trùm; `ui-panels` vốn prefetch lúc rảnh sau khi vào game) -> ước giảm thêm **`~4,6–6,0 KB`** ở **tổng JS** (tương ứng cần nâng `lazyUiGzipKb` theo quy tắc `× 1,10`), và mọi trùm mới đợt 4 đi thẳng vào `ui-panels` (`+0 KB` tổng JS).
+- **Rủi ro:** **Trung bình** (Mức B cần đảm bảo thanh máu trùm hiện không trễ ở khung đầu gặp trùm và giữ xanh `e2e:boss-bar`, `e2e:boss-card`; Mức A phụ thuộc điều kiện PR `shared/` riêng + A review + E2E của `"sideEffects": false`).
 
 ### Ứng viên 3 (Ưu tiên #3 — Dứt điểm mảng Tông môn đang tách dở): Chuyển nốt vỏ modal Tông môn & tách phần bảng dữ liệu của `sect.ts` / `sect-depth.ts`
 
 - **Hiện trạng đo được:**
   - Dù tab Kho đồ / Nội vụ Tông môn (`panels/sect-tabs.ts`, `sect-hall.ts`, `sect-vault.ts`) đã chuyển sang `ui-panels`, cả **`shared/src/sect-depth.ts` (`2,18 KiB` scaled / `4,19 KiB` ownGz)** lẫn **`shared/src/sect.ts` (`1,50 KiB` scaled / `2,90 KiB` ownGz)** — tổng **`3,68 KiB`** — cùng `client/src/sect.ts` (`3,66 KiB` gz nguồn) và vỏ tạo/mở bảng Tông môn trong `ui.ts` vẫn nằm ở `index-*.js`.
   - **Hai chỗ neo chính xác:** (1) `ui.ts` còn giữ phần tạo tông / tab thành viên (`canSect`, `SECT_CREATE_COST`, `cleanSectName`, `cleanSectTag`, `cleanMotd`); (2) `quest-log.ts` / `ui-quest-tracker.ts` / `WorldScene.ts` gọi `questDefAny` & `isSectQuest` từ `sect-depth.ts` nên kéo theo cả `SECT_SHOP`, `SECT_QUESTS`, `SECT_LEVELS` vào `index-*.js`.
-- **Cách làm:** chuyển phần tạo tông + tab thành viên (`client/src/sect.ts` + vỏ trong `ui.ts`) sang `panels/sect-modal.ts` trong `ui-panels`, đồng thời tách nhẹ bộ nhận diện tối thiểu (`isSectQuest` / `SECT_TERMS` / `SECT_MSG`) khỏi bảng `SECT_SHOP` / `SECT_LEVELS` / `SECT_QUESTS` (tương tự `#2467` tách `social.ts`).
-- **Tổng lợi ích đo ước tính:** **`-4,5..5,5 KB`** ở **CẢ tổng JS lẫn gói khởi động**.
+- **Cách làm:** chuyển phần tạo tông + tab thành viên (`client/src/sect.ts` + vỏ trong `ui.ts`) sang `panels/sect-modal.ts` trong `ui-panels`, đồng thời tách nhẹ bộ nhận diện tối thiểu (`isSectQuest` / `SECT_TERMS` / `SECT_MSG`) khỏi bảng `SECT_SHOP` / `SECT_LEVELS` / `SECT_QUESTS` (tương tự `#2467` tách `social.ts`). *(Chưa thử dựng riêng.)*
+- **Tổng lợi ích ước tính:** **`-4,5..5,5 KB`** ở **CẢ tổng JS lẫn gói khởi động**.
 - **Rủi ro:** **Trung bình** (cần giữ xanh `e2e:tong-mon`, `e2e:sect-hall`, `e2e:sect-vault`, `e2e:sect-confirm`, và đồng bộ `questDefAny` trên tracker).
 
-*(Ứng viên dự phòng nếu cần gom thêm sau 3 ứng viên trên: (a) Tháp Vô Nhai Uyên `client/src/tower.ts` `1,35 KiB` + `shared/src/tower.ts` `1,18 KiB` + `tower-msg.ts` `0,19 KiB` ~ **`-2,5..2,8 KB`**; (b) Bảng Công pháp `client/src/skills-panel.ts` `1,75 KiB` + phần UI trong `ui.ts` ~ **`-2,5..3,5 KB`**; (c) dọn cạnh kéo nhầm `shared/src/reincarnation.ts` `0,92 KiB` bằng `/* @__PURE__ */` vì `limbo.ts` & `rebirth-choice.ts` đã ở `ui-panels`.)*
+*(Ứng viên dự phòng nếu cần gom thêm sau 3 ứng viên trên: (a) Tháp Vô Nhai Uyên `client/src/tower.ts` `1,35 KiB` + `shared/src/tower.ts` `1,18 KiB` + `tower-msg.ts` `0,19 KiB` ~ **`-2,5..2,8 KB`**; (b) Bảng Công pháp `client/src/skills-panel.ts` `1,75 KiB` + phần UI trong `ui.ts` ~ **`-2,5..3,5 KB`**.)*
 
 ---
 
 ## 5. Khuyến Nghị Thứ Tự Cho Dev A & Dev B
 
 1. **Chưa cần vội nới `totalJsGzipKb` (`584 KB`):** hiện tổng JS `569,90 KB` vẫn còn **`+6,10 KB`** dưới mốc xem lại `576` và **`+14,10 KB`** dưới trần `584`, đủ cho ~3–4 tộc yêu tộc trọn bộ (~15–17 lát lẻ) trước khi chạm cảnh báo.
-2. **Nếu làm trước 1 việc rẻ nhất để mở rộng đệm khi đợt 4 vào tiếp:** làm **Ứng viên 1 bước 1** (chuyển móc `?debug=1` của `RECIPES` / `SHOPS` sang `panels/debug-samples.ts`, giảm ngay `~2,1 KB` chỉ ở client) -> tổng JS về `~567,8 KB`, và mọi công thức A3 mới không còn tăng tổng JS.
-3. **Khi tổng JS vượt lại mốc `576 KB`:** triển khai tiếp **Ứng viên 1 bước 2 (`currency.ts`)** + **Ứng viên 2 (`bosses.ts` / `boss-bar`)** hoặc **Ứng viên 3 (Tông môn)** — cộng cả ba có thể thu hồi **`~12–15 KB`**, đủ nuôi phần còn lại của đợt 4 mà giữ nguyên trần `584 KB`.
+2. **Đòn bẩy thật gọn nhất khi muốn nới đệm trước (E4):** làm một **PR `shared/` riêng** thêm `"sideEffects": false` vào `shared/package.json` (Dev A review + chạy đầy đủ `npm test` và E2E Chrome thật; kiểm riêng xem `RECIPE_BY_ID` có cần `/* @__PURE__ */` không), nối tiếp bằng PR client dời móc `?debug=1` (`RECIPES` / `SHOPS`) sang `panels/debug-samples.ts`. Tổng giảm thực đo: **khởi động `173,08 -> 167,17 KB` (`-5,91 KB`), tổng JS `569,90 -> 566,63 KB` (`-3,27 KB`)** (`ui-panels` lên `43,60 / 45 KB`, gần trần nên cân nhắc nâng `lazyUiGzipKb` khi có bảng mới), đồng thời mọi công thức A3 mới không còn tăng tổng JS.
+3. **Khi tổng JS vượt lại mốc `576 KB`:** triển khai tiếp **Ứng viên 1 bước 3 (tách `SHOPS` khỏi `currency.ts`)** + **Ứng viên 2 mức B (`bosses.ts` / `boss-bar` sang `ui-panels`)** hoặc **Ứng viên 3 (Tông môn)** — cộng lại thu hồi thêm **`~10–13 KB`**, đủ nuôi phần còn lại của đợt 4 mà giữ nguyên trần `584 KB`.
 4. **Cần theo dõi sớm `map-files` (`46,46 / 48 KB`):** trước khi thêm bất kỳ tệp `.logic.json` bản đồ mới nào (chỉ còn `+1,54 KB`), cần tách nạp `.logic.json` theo bản đồ hoặc chốt quyết định trần `mapFilesGzipKb`.
