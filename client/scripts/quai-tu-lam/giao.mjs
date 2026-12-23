@@ -72,18 +72,6 @@ export function veGiao(id, buoc) {
     v.elip(cx, cy, Math.max(0.8, rx), Math.max(0.8, ry), (x, y, nx, ny) =>
       bac(R, Math.max(0, Math.min(1, sang(nx, ny) + lech)), x, y),
     );
-  /** Nét dày bằng chuỗi chấm tròn. */
-  const net = (x0, y0, x1, y1, day, c) => {
-    const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2));
-    const r = Math.max(0.5, day / 2);
-    for (let i = 0; i <= n; i++) {
-      const x = x0 + ((x1 - x0) * i) / n;
-      const y = y0 + ((y1 - y0) * i) / n;
-      for (let dy = -r; dy <= r; dy += 0.5)
-        for (let dx = -r; dx <= r; dx += 0.5)
-          if (dx * dx + dy * dy <= r * r) v.px(x + dx, y + dy, c);
-    }
-  };
   /** Tinh thể / gai: tam giác đáy (bx±rong, by) đỉnh (dx, dy); mặt trái sáng, mặt phải tối hơn. */
   const gai = (bx, by, dx, dy, rong, R) => {
     v.da(

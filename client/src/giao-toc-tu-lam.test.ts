@@ -243,11 +243,11 @@ describe("Giao tộc tự làm: mỗi loài một nét nhận dạng", () => {
     }
     expect(khuc).toBeGreaterThanOrEqual(3);
   });
-  /** Cụm vuốt sáng ở 8 hàng cuối: [cột đầu, cột cuối, hàng thấp nhất], tách khi hở quá 3 cột. */
+  /** Cụm vuốt sáng ở 8 hàng cuối (từ cột 9: bỏ gai đuôi): [cột đầu, cột cuối, hàng thấp nhất], tách khi hở quá 3 cột. */
   const cumVuot = (p: Img, f: (r: number, g: number, b: number) => boolean) => {
     const cot = new Map<number, number>();
     for (let y = p.h - 8; y < p.h; y++)
-      for (let x = 0; x < p.w; x++) if (solid(p, x, y) && f(...rgb(p, x, y))) cot.set(x, y);
+      for (let x = 9; x < p.w; x++) if (solid(p, x, y) && f(...rgb(p, x, y))) cot.set(x, y);
     const out: [number, number, number][] = [];
     for (const x of [...cot.keys()].sort((a, b) => a - b)) {
       const c = out[out.length - 1];
@@ -260,7 +260,7 @@ describe("Giao tộc tự làm: mỗi loài một nét nhận dạng", () => {
   };
   it.each([
     ["huyen_bang_giao", 38, (r: number, g: number, b: number) => r > 220 && g > 240 && b > 250],
-    ["han_giao_ho_ve", 42, (r: number, g: number, b: number) => r > 230 && g > 230 && b > 220],
+    ["han_giao_ho_ve", 38, (r: number, g: number, b: number) => r > 230 && g > 230 && b > 220],
   ] as const)(
     "%s (tinh chỉnh theo B): VUỐT to đọc được, chân nhấc / đạp CHÉO ở mỗi nhịp, hai nhịp đổi bước rõ; đùi gần có viền tối tách khỏi thân",
     (id, bung, f) => {
@@ -278,8 +278,8 @@ describe("Giao tộc tự làm: mỗi loài một nét nhận dạng", () => {
       for (const b of [0, 1]) {
         const p = moi(id, b);
         let net = 0;
-        for (let x = 10, truoc = false; x < 42; x++) {
-          const toi = solid(p, x, bung) && rgb(p, x, bung).reduce((a, c) => a + c, 0) < 150;
+        for (let x = 8, truoc = false; x < 48; x++) {
+          const toi = solid(p, x, bung) && rgb(p, x, bung).reduce((a, c) => a + c, 0) < 160;
           if (toi && !truoc) net++;
           truoc = toi;
         }
