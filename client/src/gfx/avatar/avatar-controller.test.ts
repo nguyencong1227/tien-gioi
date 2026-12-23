@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { AvatarState } from "@tien-gioi/shared";
 import { parseAnchors } from "./anchors";
 import {
+  AVATAR_PREWARM_PAGES,
   AvatarController,
   type AnimsApi,
   type AvatarControllerScene,
@@ -104,6 +105,7 @@ function make(
     maxSeats?: number;
     trimEveryMs?: number;
     idleMs?: number;
+    prewarmPages?: number;
   } = {},
 ) {
   const f = fakeScene();
@@ -132,6 +134,7 @@ function make(
     maxSeats: opts.maxSeats,
     trimEveryMs: opts.trimEveryMs,
     idleMs: opts.idleMs,
+    prewarmPages: opts.prewarmPages,
   });
   return { ...f, ctl, ready };
 }
@@ -357,6 +360,7 @@ describe("AvatarController: tải lên GPU, đổi hàng, thu hồi", () => {
       maxRows: 100,
       idleMs: 1000,
       trimEveryMs: 500,
+      prewarmPages: 0, // ca này kiểm việc HUỶ trang trống; trang đầu được giữ sẵn có ca riêng (#2594)
     });
     const a = U();
     const b = U();
@@ -954,22 +958,33 @@ describe("AvatarController: tạo trước trang canvas (#2594)", () => {
     return { ...m, canvases: () => canvases };
   };
   /** Trang vừa đúng MỘT hàng walk (6 ô) trong 8 ô: ghép một hàng walk làm trang đầy 75 % (đúng ngưỡng). */
-  const small = { pageCells: 8, lines: 1, maxPages: 3 } as const;
+  const small = { pageCells: 8, lines: 1, maxPages: 3, prewarmPages: 1 } as const;
   const tickIdle = (ctl: AvatarController, from: number, n: number) => {
     for (let i = 0; i < n; i++) ctl.tick(from + i);
   };
 
-  it("`prewarmFirstPage` dựng trang 0 NGAY (một lần, gọi lại không tạo thêm); trần trang 0 thì không tạo gì", () => {
-    const { ctl, pages, canvases } = costly(small);
-    expect(pages.size).toBe(0);
-    ctl.prewarmFirstPage();
-    expect([...pages.keys()]).toEqual(["avatar-page-0"]);
-    ctl.prewarmFirstPage();
-    expect(canvases()).toBe(1);
-    expect(ctl.stats().pagesCreated).toBe(1);
-    const zero = costly({ ...small, maxPages: 0 });
-    zero.ctl.prewarmFirstPage();
-    expect(zero.pages.size).toBe(0);
+  it("`prewarmInitialPages` dựng các trang đầu NGAY (mặc định `AVATAR_PREWARM_PAGES`, kẹp bởi `maxPages`); gọi lại không tạo thêm; 0 / số rác / trần trang 0 thì không tạo gì", () => {
+    const one = costly(small); // prewarmPages = 1
+    expect(one.pages.size).toBe(0);
+    one.ctl.prewarmInitialPages();
+    expect([...one.pages.keys()]).toEqual(["avatar-page-0"]);
+    one.ctl.prewarmInitialPages();
+    expect(one.canvases()).toBe(1);
+    expect(one.ctl.stats().pagesCreated).toBe(1);
+    const pages = (opts: Parameters<typeof make>[0]) => {
+      const m = costly(opts);
+      m.ctl.prewarmInitialPages();
+      return [...m.pages.keys()].sort();
+    };
+    // mặc định: AVATAR_PREWARM_PAGES (4) nhưng không vượt trần của bậc
+    expect(pages({ pageCells: 8, lines: 1, maxPages: 2, prewarmPages: undefined })).toHaveLength(2);
+    expect(pages({ pageCells: 8, lines: 1, maxPages: 16, prewarmPages: undefined })).toHaveLength(
+      AVATAR_PREWARM_PAGES,
+    );
+    expect(pages({ pageCells: 8, lines: 1, maxPages: 3, prewarmPages: 99 })).toHaveLength(3);
+    for (const v of [0, -2, Number.NaN, Number.NEGATIVE_INFINITY])
+      expect(pages({ ...small, prewarmPages: v }), String(v)).toEqual([]);
+    expect(pages({ ...small, maxPages: 0 })).toEqual([]);
   });
 
   it("ghép hàng đầu vào trang đã tạo trước: không dựng canvas giữa trận, đỉnh ghép KHÔNG kể thời gian tạo trang (trước đây: đỉnh = thời gian tạo trang)", () => {
@@ -980,7 +995,7 @@ describe("AvatarController: tạo trước trang canvas (#2594)", () => {
     expect(cold.ctl.stats().composeMaxMs).toBeGreaterThanOrEqual(10); // không tạo trước: đỉnh gồm cả lần tạo trang
 
     const warm = costly(small);
-    warm.ctl.prewarmFirstPage();
+    warm.ctl.prewarmInitialPages();
     const v = U();
     warm.ctl.bind(v, "A", "walk", "down", 0);
     warm.ctl.tick(0);
@@ -994,7 +1009,7 @@ describe("AvatarController: tạo trước trang canvas (#2594)", () => {
 
   it("khung rảnh sau khi ghép, trang cuối đầy >= 75 %: tạo trước trang KẾ (một trang, không trong khung đang ghép); lần sau không tạo lại", () => {
     const { ctl, pages, canvases } = costly(small);
-    ctl.prewarmFirstPage();
+    ctl.prewarmInitialPages();
     const u = U();
     ctl.bind(u, "A", "walk", "down", 0);
     ctl.tick(0); // khung GHÉP: chưa tạo trước (6 / 8 ô = 75 %)
@@ -1008,8 +1023,8 @@ describe("AvatarController: tạo trước trang canvas (#2594)", () => {
   });
 
   it("trang cuối mới đầy < 75 %: KHÔNG tạo trước; chạm 75 % thì mới tạo", () => {
-    const { ctl, pages } = costly({ pageCells: 12, lines: 1, maxPages: 3 }); // hàng walk = 6 / 12 = 50 %
-    ctl.prewarmFirstPage();
+    const { ctl, pages } = costly({ pageCells: 12, lines: 1, maxPages: 3, prewarmPages: 1 }); // hàng walk = 6 / 12 = 50 %
+    ctl.prewarmInitialPages();
     const u = U();
     ctl.bind(u, "A", "walk", "down", 0);
     ctl.tick(0);
@@ -1024,7 +1039,7 @@ describe("AvatarController: tạo trước trang canvas (#2594)", () => {
 
   it("không bao giờ vượt trần trang: trang cuối đầy mà đã đủ `maxPages` thì không tạo trước", () => {
     const { ctl, pages } = costly({ pageCells: 8, lines: 1, maxPages: 1 });
-    ctl.prewarmFirstPage();
+    ctl.prewarmInitialPages();
     const u = U();
     ctl.bind(u, "A", "walk", "down", 0);
     ctl.tick(0);
@@ -1032,7 +1047,7 @@ describe("AvatarController: tạo trước trang canvas (#2594)", () => {
     expect([...pages.keys()]).toEqual(["avatar-page-0"]);
     // nhiều trang: dừng đúng ở trần 2
     const two = costly({ pageCells: 8, lines: 1, maxPages: 2 });
-    two.ctl.prewarmFirstPage();
+    two.ctl.prewarmInitialPages();
     for (const [i, k] of ["A", "B", "C"].entries()) {
       const x = U();
       two.ctl.bind(x, k, "walk", "down", i * 10);
@@ -1045,19 +1060,54 @@ describe("AvatarController: tạo trước trang canvas (#2594)", () => {
 
   it("khung KHÔNG có hàng nào được ghép từ đầu (chưa có gì ghép): không tạo trước trang nào; trang tạo trước mà bộ xếp hàng thu nhỏ qua mất thì bị huỷ khi dọn", () => {
     const idle = costly(small);
-    idle.ctl.prewarmFirstPage();
+    idle.ctl.prewarmInitialPages();
     tickIdle(idle.ctl, 0, 6); // chưa ghép gì: `prewarmDue` chưa bật
     expect([...idle.pages.keys()]).toEqual(["avatar-page-0"]);
 
     const { ctl, pages } = costly({ ...small, trimEveryMs: 100, idleMs: 100 });
-    ctl.prewarmFirstPage();
+    ctl.prewarmInitialPages();
     const u = U();
     ctl.bind(u, "A", "walk", "down", 0);
     ctl.tick(0);
     ctl.tick(1);
     expect([...pages.keys()].sort()).toEqual(["avatar-page-0", "avatar-page-1"]);
     ctl.unbind(u); // không ai dùng hàng nữa
-    ctl.tick(1000); // dọn: hàng quá hạn bị gỡ, bộ xếp bỏ trang trống (trang 0), trang tạo trước (1) đứng trên mức còn lại -> huỷ
-    expect([...pages.keys()]).toEqual([]);
+    ctl.tick(1000); // dọn: hàng quá hạn bị gỡ, bộ xếp bỏ trang trống (trang 0); trang tạo trước (1) đứng trên mức còn lại -> huỷ; trang 0 là trang ĐẦU (prewarmPages = 1) nên được giữ sống
+    expect([...pages.keys()]).toEqual(["avatar-page-0"]);
+
+    // không giữ trang đầu nào (prewarmPages = 0): bộ xếp bỏ trang nào thì huỷ trang đó như trước
+    const none = costly({ ...small, prewarmPages: 0, trimEveryMs: 100, idleMs: 100 });
+    const w = U();
+    none.ctl.bind(w, "A", "walk", "down", 0);
+    none.ctl.tick(0);
+    none.ctl.tick(1);
+    expect([...none.pages.keys()].sort()).toEqual(["avatar-page-0", "avatar-page-1"]);
+    none.ctl.unbind(w);
+    none.ctl.tick(1000);
+    expect([...none.pages.keys()]).toEqual([]);
+  });
+
+  it("các trang ĐẦU (`prewarmPages`) sống qua lần dọn khi bộ xếp hàng thu nhỏ, trang vượt quá số đó bị huỷ; ghi vào trang giữ sẵn sau đó không dựng canvas mới", () => {
+    const { ctl, pages, canvases } = costly({
+      ...small,
+      maxPages: 5,
+      prewarmPages: 2,
+      trimEveryMs: 100,
+      idleMs: 100,
+    });
+    ctl.prewarmInitialPages();
+    expect([...pages.keys()].sort()).toEqual(["avatar-page-0", "avatar-page-1"]);
+    const us = [U(), U(), U()];
+    for (const [i, u] of us.entries()) ctl.bind(u, ["A", "B", "C"][i]!, "walk", "down", i);
+    for (let t = 0; t < 8; t++) ctl.tick(t); // ba hàng walk (6 ô) vào ba trang 8 ô: trang 0, 1, 2 (+ trang tạo trước kế)
+    expect(canvases()).toBeGreaterThanOrEqual(3);
+    for (const u of us) ctl.unbind(u);
+    ctl.tick(1000);
+    expect([...pages.keys()].sort()).toEqual(["avatar-page-0", "avatar-page-1"]); // hai trang đầu giữ, phần còn lại huỷ
+    const before = canvases();
+    const v = U();
+    ctl.bind(v, "A", "walk", "down", 2000); // ghi lại vào trang 0 đã giữ: KHÔNG dựng canvas mới
+    ctl.tick(2000);
+    expect(canvases()).toBe(before);
   });
 });

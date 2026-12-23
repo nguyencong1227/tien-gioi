@@ -39,6 +39,11 @@ export interface AvatarControllerOptions {
   pageH: number;
   /** Trần số trang theo bậc chất lượng (Thấp 2 / Vừa 4 / Cao 8 / Rất cao 16 là khởi điểm của thiết kế mục 7). */
   maxPages: number;
+  /**
+   * Số trang TẠO TRƯỚC lúc dựng hệ (`prewarmInitialPages`, #2594; mặc định `AVATAR_PREWARM_PAGES`, luôn bị kẹp bởi `maxPages`). Đông người cùng vào một lượt thì không có khung rảnh để tạo trước
+   * từng trang kế, mà mỗi lần dựng canvas giữa trận tốn ~2,5 ms thật (đo ở #2136), nên các trang đầu được dựng sẵn ở màn tải.
+   */
+  prewarmPages?: number;
   /** Ngân sách ghép (ms) và số hàng tối đa mỗi khung. */
   budgetMs: number;
   maxRows: number;
@@ -115,6 +120,13 @@ export const AVATAR_CAST_DECISION_MS = 1500;
 
 /** Trang cuối đầy tới tỉ lệ này thì tạo trước trang kế ở khung rảnh (#2594): tạo canvas ~2,5 ms thật (14,9 ms ở CPU 6x), không chia nhỏ được, nên làm ngoài khung ghép. */
 export const AVATAR_PREWARM_FILL = 0.75;
+
+/**
+ * Số trang tạo trước lúc dựng hệ (màn tải), bị kẹp bởi trần trang của bậc (Thấp 2 / Vừa 4 / Cao, Rất cao 4): mỗi trang 1000x416x4 = 1,66 MB, trong ngân sách trang ghép đã tính ở
+ * `perf-budget.json` (`pagesByTier`). Đo ở MID 6x với 50 người cùng vào: tạo trước một trang thì đỉnh ghép vẫn dính các lần tạo trang kế (không có khung rảnh), tạo trước đủ trang thì
+ * đỉnh còn lại chỉ là một hàng ghép chậm (#2594).
+ */
+export const AVATAR_PREWARM_PAGES = 4;
 
 /** Số khung có ghép được nhớ để tính `composeP95Ms`. */
 const COMPOSE_SAMPLES = 256;
@@ -256,12 +268,18 @@ export class AvatarController {
     );
   }
 
+  /** Số trang giữ sẵn (không huỷ khi bộ xếp hàng thu nhỏ): `prewarmPages` (mặc định `AVATAR_PREWARM_PAGES`) kẹp trong `[0, maxPages]`. */
+  private get warmFloor(): number {
+    const n = this.o.prewarmPages ?? AVATAR_PREWARM_PAGES;
+    return Math.max(0, Math.min(Number.isFinite(n) ? Math.floor(n) : 0, this.o.maxPages));
+  }
+
   /**
-   * Tạo trước trang 0 (#2594): gọi lúc dựng hệ (màn tải) để lần ghép hàng đầu tiên không phải tạo canvas giữa lúc chơi. Trần trang < 1 thì không tạo gì.
-   * Các trang sau được tạo trước ở khung rảnh khi trang cuối đầy (`tick`).
+   * Tạo trước các trang đầu (#2594): gọi lúc dựng hệ (màn tải) để lần ghép hàng không phải tạo canvas giữa lúc chơi, kể cả khi đông người vào cùng một lượt (không có khung rảnh).
+   * Các trang sau số này được tạo trước ở khung rảnh khi trang cuối đầy (`tick`). Trần trang < 1 thì không tạo gì.
    */
-  prewarmFirstPage(): void {
-    if (this.o.maxPages >= 1) this.surface.prewarm(0);
+  prewarmInitialPages(): void {
+    for (let p = 0; p < this.warmFloor; p++) this.surface.prewarm(p);
   }
 
   /** Khoá hoạt ảnh Phaser của một khoá hàng. */
@@ -462,9 +480,11 @@ export class AvatarController {
     if (now - this.lastTrim >= every) {
       this.lastTrim = now;
       const t = this.cache.trim(now, this.o.idleMs ?? 30_000);
-      this.surface.dropPages(t.droppedPages);
-      // trang tạo trước mà bộ xếp hàng đã thu nhỏ qua mất (chỉ giữ MỘT trang tạo trước, đúng chỉ số kế tiếp): huỷ phần thừa
-      this.surface.dropPages(this.surface.pagesAbove(this.atlas.pageCount));
+      // các trang đầu (`warmFloor`) giữ sống dù bộ xếp hàng đã bỏ chúng (trống): dựng lại giữa trận mới là việc đắt
+      const floor = this.warmFloor;
+      this.surface.dropPages(t.droppedPages.filter((p) => p >= floor));
+      // trang tạo trước mà bộ xếp hàng đã thu nhỏ qua mất (chỉ giữ các trang đầu và MỘT trang tạo trước ngay sau trang cuối): huỷ phần thừa
+      this.surface.dropPages(this.surface.pagesAbove(Math.max(this.atlas.pageCount, floor - 1)));
     }
   }
 
