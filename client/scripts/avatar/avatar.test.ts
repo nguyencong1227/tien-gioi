@@ -654,6 +654,16 @@ describe("khuôn mặt (L3, #2001) + cột nhắm mắt (#2002)", () => {
         const xep = [...ben].sort((a, b) => giua(a) - giua(b));
         expect(xep.at(-1)![1]).toBeLessThan(xep[0]![1]);
       }
+      // đuôi mi mỗi bên một điểm, NGOÀI con mắt: mặt 2 xếch lên một hàng, mặt 4 ngang mi, mặt 1 không có
+      const tron = (m: number) => thay(S, "down", 0, m, [...M.mat, ...M.trang]).map((q) => q[0]);
+      const duoi = (m: number, hang: number) =>
+        thay(S, "down", 0, m, M.toc)
+          .filter((q) => q[1] === hang)
+          .map((q) => q[0])
+          .filter((x) => x < Math.min(...tron(m)) || x > Math.max(...tron(m)));
+      expect(duoi(2, -1)).toHaveLength(2);
+      expect(duoi(4, 0)).toHaveLength(2);
+      for (const h of [-1, 0]) expect(duoi(1, h)).toEqual([]);
       // 3: khoé miệng cao hơn giữa miệng, hai má ửng ở ngoài khoé
       const moi = thay(S, "down", 0, 3, M.moi);
       const hang = (dk: (x: number) => boolean) => moi.filter((q) => dk(q[0])).map((q) => q[1]);
