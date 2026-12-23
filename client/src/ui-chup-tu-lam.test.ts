@@ -1,5 +1,5 @@
-// ẢNH CHỤP THẬT giao diện tự làm cho TRANG DUYỆT (#2381): `client/scripts/giao-dien/chup-ui.mjs` chụp năm mã `gd-tulam` đã phủ
-// (UI-01, 03, 04, 06, 08). Ảnh phụ thuộc phông của máy nên KHÔNG sinh lại để so từng byte: canh cỡ, hợp đồng manifest, nội dung nhận ra được
+// ẢNH CHỤP THẬT giao diện tự làm cho TRANG DUYỆT (#2381): `client/scripts/giao-dien/chup-ui.mjs` chụp bảy mã `gd-tulam` đã phủ
+// (UI-01, 02, 03, 04, 06, 07, 08). Ảnh phụ thuộc phông của máy nên KHÔNG sinh lại để so từng byte: canh cỡ, hợp đồng manifest, nội dung nhận ra được
 // và phép cắt (toạ độ tính từ hộp đo trong trang).
 import fs from "node:fs";
 import path from "node:path";
@@ -27,12 +27,16 @@ const CHUP = chup.CHUP as Record<
 const ART = fileURLToPath(new URL("../../docs/art/", import.meta.url));
 const json = (f: string) => JSON.parse(fs.readFileSync(path.join(ART, f), "utf-8")) as unknown;
 const anh = (ma: string) => decodePNG(fs.readFileSync(path.join(ART, "tu-lam", ma, "T.png")));
-const MA = ["UI-01", "UI-03", "UI-04", "UI-06", "UI-08"];
-const SO_KHUNG: Record<string, number> = { "UI-06": 2 };
+const MA = ["UI-01", "UI-02", "UI-03", "UI-04", "UI-06", "UI-07", "UI-08"];
+const SO_KHUNG: Record<string, number> = { "UI-02": 2, "UI-06": 2, "UI-07": 3 };
+/** Cỡ khác cột "Hiện tại" có chủ ý: nút menu nay 38 px và có nhãn phím nhô lên. */
+const CO_RIENG: Record<string, number[]> = { "UI-02": [80, 46] };
 
 /** Hộp đo thật ở máy tính 1280x720 (rút gọn từ `gd-may-tinh-hop.json`). */
 const HOP = `["bar hp 19 39 242 13","bar exp 19 71 242 13","quick-1 984 653 53 51","quick-2 1045 653 53 51","sk-break 1111 550 60 60","sk-slash 1183 623 82 82"]
-CharModal ["char-modal 410 74.1 460 571.8","inv-head 425 89.1 430 55"]`;
+["btn-char 936 160 38 38"]
+CharModal ["char-modal 410 74.1 460 571.8","inv-head 425 89.1 430 55"]
+SettingsModal ["set-ctrl 460 200 350 32","set-bgm-vol 460 200 290 32","set-mute 785 280 22 22","set-hide-names 785 600 22 22"]`;
 
 /** Đếm điểm thoả điều kiện màu trong một vùng. */
 const dem = (
@@ -53,7 +57,7 @@ const son = (r: number, g: number, b: number) => r > 130 && g < 90 && b < 90;
 const lam = (r: number, g: number, b: number) => b > 120 && r < 90;
 
 describe("ảnh chụp giao diện tự làm trên trang duyệt", () => {
-  it("đủ năm mã, cỡ khung BẰNG cột 'Hiện tại' của danh mục duyệt, manifest đúng hợp đồng", () => {
+  it("đủ bảy mã, cỡ khung BẰNG cột 'Hiện tại' của danh mục duyệt, manifest đúng hợp đồng", () => {
     expect(Object.keys(CHUP)).toEqual(MA);
     const hienTai = new Map<string, unknown>();
     const di = (o: unknown): void => {
@@ -70,7 +74,7 @@ describe("ảnh chụp giao diện tự làm trên trang duyệt", () => {
       const [w, h] = CHUP[ma]!.co;
       const so = SO_KHUNG[ma] ?? 1;
       const t = anh(ma);
-      expect([ma, w, h]).toEqual([ma, ...(hienTai.get(ma) as number[])]);
+      expect([ma, w, h]).toEqual([ma, ...(CO_RIENG[ma] ?? (hienTai.get(ma) as number[]))]);
       expect([ma, t.w, t.h]).toEqual([ma, w * so, h]);
       expect(man.ma[ma]!.phuong_an).toHaveLength(1);
       expect(man.ma[ma]!.phuong_an[0]).toMatchObject({
@@ -87,13 +91,28 @@ describe("ảnh chụp giao diện tự làm trên trang duyệt", () => {
   it("ảnh cắt ĐÚNG chỗ: viền và góc ke, ba thanh son / lam / vàng, ô sáng khác ô mờ, nút Chém son ở góc dưới phải", () => {
     const khung = anh("UI-01");
     expect(dem(khung, [0, 0, 24, 24], vang)).toBeGreaterThanOrEqual(30);
+    const menu = anh("UI-02");
+    // nút 'Nhân vật' (38 px đầu mỗi khung, dưới nhãn phím): khung 2 sáng vàng vì bảng đang mở, khung 1 thì không; nút bên cạnh không đổi
+    const oliu = (r: number, g: number, b: number) => r > 110 && g > 90 && b < 100;
+    expect(dem(menu, [84, 20, 114, 42], oliu)).toBeGreaterThanOrEqual(
+      dem(menu, [4, 20, 34, 42], oliu) + 300,
+    );
+    expect(dem(menu, [126, 20, 156, 42], oliu)).toBe(dem(menu, [46, 20, 76, 42], oliu));
+    const cai = anh("UI-07");
+    const o = (k: number) => [k * 287 + 262, 0, k * 287 + 287, 22];
+    expect(dem(cai, [0, 6, 200, 16], vang)).toBeGreaterThanOrEqual(700); // rãnh đã kéo
+    expect(dem(cai, o(1), vang)).toBeGreaterThanOrEqual(250); // ô đã tích: ấn vàng
+    expect(dem(cai, o(2), vang)).toBeLessThan(130); // ô chưa tích: chỉ có viền
+    expect(dem(cai, o(2), vang)).toBeGreaterThanOrEqual(50);
     const thanh = anh("UI-03");
     expect(dem(thanh, [0, 0, 244, 18], son)).toBeGreaterThanOrEqual(1500);
     expect(dem(thanh, [0, 18, 244, 35], lam)).toBeGreaterThanOrEqual(1500);
     expect(dem(thanh, [0, 35, 244, 52], vang)).toBeGreaterThanOrEqual(1000);
-    const o = anh("UI-04");
+    const dan = anh("UI-04");
     const toi = (r: number, g: number, b: number) => r + g + b < 180;
-    expect(dem(o, [0, 0, 54, 54], toi)).toBeGreaterThanOrEqual(dem(o, [62, 0, 116, 54], toi) + 500);
+    expect(dem(dan, [0, 0, 54, 54], toi)).toBeGreaterThanOrEqual(
+      dem(dan, [62, 0, 116, 54], toi) + 500,
+    );
     const ke = anh("UI-06");
     expect(dem(ke, [15, 6, 215, 14], vang)).toBeGreaterThanOrEqual(100); // khung 1: vạch dưới tiêu đề
     expect(dem(ke, [215, 8, 240, 32], vang)).toBeGreaterThanOrEqual(30); // khung 2: góc ke
@@ -129,6 +148,18 @@ describe("ảnh chụp giao diện tự làm trên trang duyệt", () => {
     expect([c.w, c.h]).toEqual([6, 2]);
     expect([...c.data.subarray((6 + 1) * 4, (6 + 1) * 4 + 4)]).toEqual([0x11, 0x22, 0x33, 255]);
     expect([...c.data.subarray((6 + 4) * 4, (6 + 4) * 4 + 4)]).toEqual([0x44, 0x55, 0x66, 255]);
+    // mỗi khung một ảnh nguồn (UI-02)
+    const kia = new SurfaceJs(20, 10) as typeof img;
+    kia.set(5, 4, 0x778899);
+    const hai = cat(
+      [img, kia] as unknown as Img,
+      [
+        [4, 3],
+        [4, 3],
+      ],
+      [3, 2],
+    );
+    expect([hai.data[(6 + 1) * 4], hai.data[(6 + 4) * 4]]).toEqual([0x11, 0x77]);
     expect(() => cat(img, [[18, 0]], [3, 2])).toThrow(/ra ngoài/);
     expect(() => cat(img, [[0, -1]], [3, 2])).toThrow(/ra ngoài/);
   });
