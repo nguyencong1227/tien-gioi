@@ -3,6 +3,7 @@
 // hình nên thẻ duyệt ghi cỡ khác) để thanh máu / bóng / vùng bấm không lệch; đầu / mặt hướng như bản đang dùng; hai nhịp (lơ lửng / bước).
 // Cách vẽ như Hạt / Giao tự làm: khối có bóng (sáng trên-trái theo thang màu), viền chọn lọc, phần hồn bán trong suốt.
 import { bac, mix, sang, thang, Ve } from "../so-sanh-opus/ve.mjs";
+import { veBachSatHoVuong, veDaiThanhVien, veThinhPhapVienVuong } from "./trum-vien-ho.mjs";
 
 export const TRUM_TU_LAM = {
   van_kiem_oan_hon: {
@@ -113,6 +114,45 @@ export const TRUM_TU_LAM = {
     mat: 0xff8a30,
     chu_thich:
       "Bách Miếu Xà Vương 72x72 x2 nhịp (khung MỚI): mãng xà như pho tượng đá rêu được thờ, vảy nứt thếp vàng bong, mũ rắn viền vàng, vương miện, dải lụa đỏ buộc cổ, khói hương chảy về thân, xác da lột",
+  },
+  vien_lao_to: {
+    ma: "T-26",
+    goi: "moi",
+    ngay: "2026-12-23",
+    w: 80,
+    h: 72,
+    giap: 0x6a5038,
+    hon: 0xb8f070,
+    kiem: 0xd8d2c0,
+    mat: 0xffd850,
+    chu_thich:
+      "Đại Thánh Viên 80x72 x2 nhịp (khung MỚI): cụ vượn lông nâu chống hai nắm tay, rêu phủ vai và lưng, mầm cây mọc trên lưng, mày và râu bạc, mắt vàng, đốm sáng bay quanh đầu",
+  },
+  thinh_phap_vien_vuong: {
+    ma: "T-27",
+    goi: "moi",
+    ngay: "2026-12-23",
+    w: 88,
+    h: 80,
+    giap: 0xc8c4bc,
+    hon: 0xffe48a,
+    kiem: 0xe0a838,
+    mat: 0xffe860,
+    chu_thich:
+      "Thính Pháp Viên Vương 88x80 x2 nhịp (khung MỚI): vượn trắng đứng tấn, áo tăng cam hở một vai, chuỗi hạt gỗ lớn, vòng vàng trên trán, một tay dựng chưởng, vòng kim thân sau lưng",
+  },
+  bach_sat_ho_vuong: {
+    ma: "T-28",
+    goi: "moi",
+    ngay: "2026-12-23",
+    w: 88,
+    h: 80,
+    giap: 0xdfe6f0,
+    hon: 0xd02030,
+    kiem: 0xe8f6ff,
+    mat: 0x60d8ff,
+    chu_thich:
+      "Bạch Sát Hổ Vương 88x80 x2 nhịp (khung MỚI): hổ trắng vằn đen vai u, giọt máu đỏ giữa trán, mắt xanh, há miệng lộ nanh, cỏ sắc như lưỡi dao mọc dưới chân, vệt sát khí bạc",
   },
 };
 
@@ -2262,6 +2302,9 @@ export function veTrum(id, buoc) {
         v.px(x, y + 1, 0x801818);
       }
   }
+  if (id === "vien_lao_to") veDaiThanhVien(v, p, nhip);
+  if (id === "thinh_phap_vien_vuong") veThinhPhapVienVuong(v, p, nhip);
+  if (id === "bach_sat_ho_vuong") veBachSatHoVuong(v, p, nhip);
   v.vien(mix(p.giap, 0x02040c, 0.86), { dam: 0.8 });
   return { w: v.w, h: v.h, data: v.s.data };
 }
