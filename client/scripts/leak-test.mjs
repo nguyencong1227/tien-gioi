@@ -26,9 +26,13 @@ import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
 import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-import { AVATAR_PACK_URL, avatarPackFile } from "./avatar-perf.mjs";
+import {
+  AVATAR_PACK_URL,
+  avatarPackFile,
+  parseAvatarStats,
+  parseLayerStoreStats,
+} from "./avatar-perf.mjs";
 import { AVATAR_DRIVER_SOURCE, parseAvatarDriverReport } from "./avatar-driver.mjs";
-import { parseAvatarStats } from "./avatar-perf.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __filename = fileURLToPath(import.meta.url);
@@ -298,6 +302,7 @@ async function runLeakTest() {
     // bắt buộc có hệ + bot, và cho bot đi lại / chém / ra vào trong cả khởi động lẫn các chu kỳ (`avatar-driver.mjs`). Thiếu thì ĐỎ rõ, không xanh giả.
     const avatarMode = /(^|&)avatar=lop(&|$)/.test(LEAK_EXTRA);
     const AVATAR_STATS_JS = `JSON.stringify(window.__scene && window.__scene.avatar ? window.__scene.avatar.controller.stats() : null)`;
+    const AVATAR_STORE_JS = `JSON.stringify(window.__scene && window.__scene.avatar && window.__scene.avatar.store ? window.__scene.avatar.store.stats() : null)`;
     if (avatarMode) {
       const started = await cdpSend("Runtime.evaluate", {
         expression: `${AVATAR_DRIVER_SOURCE}\n;JSON.stringify(window.__tgAvatarDriver.start())`,
@@ -473,6 +478,14 @@ async function runLeakTest() {
       await cdpSend("Runtime.evaluate", { expression: cycleExpr(w) });
       await sleep(80);
     }
+    // Ngoại hình theo lớp: tạm dừng bộ điều khiển trước mốc đầu để trả hết bot đang tạm rời (`churnCount`) về cảnh (giống lúc đọc mốc cuối), tránh đếm nhầm bot quay lại thành rò rỉ.
+    if (avatarMode) {
+      await cdpSend("Runtime.evaluate", {
+        expression: `window.__tgAvatarDriver ? window.__tgAvatarDriver.stop() : null`,
+        returnByValue: true,
+      });
+      await sleep(300);
+    }
     // Ép buộc dọn rác (GC) trước khi đọc chỉ số ban đầu để kết quả đo heap chính xác
     await settleMap();
     await settleHeap();
@@ -482,6 +495,18 @@ async function runLeakTest() {
     console.log(
       `- Ban đầu: Textures=${initial.textures} (VRAM ${(initial.vramBytes / 1048576).toFixed(2)} MB) | GameObjects=${initial.gameObjects} (Base=${initial.gameObjects - initial.bitmapTexts}, BitmapTexts=${initial.bitmapTexts}) | Heap=${(initial.heapBytes / 1048576).toFixed(1)} MB`,
     );
+
+    if (avatarMode) {
+      const restarted = await cdpSend("Runtime.evaluate", {
+        expression: `JSON.stringify(window.__tgAvatarDriver ? window.__tgAvatarDriver.start() : null)`,
+        returnByValue: true,
+      });
+      const st = JSON.parse(restarted?.result?.result?.value ?? "null");
+      if (!st?.ok)
+        throw new Error(
+          `Không bật lại được bộ điều khiển bot cho pha đo: ${st?.error ?? "không rõ"}.`,
+        );
+    }
 
     console.log(
       `- Đang thực hiện ${iterations} chu kỳ mở/đóng modal, tương tác hiệu ứng & dựng lại bản đồ...`,
@@ -502,13 +527,21 @@ async function runLeakTest() {
         expression: AVATAR_STATS_JS,
         returnByValue: true,
       });
+      const storeRes = await cdpSend("Runtime.evaluate", {
+        expression: AVATAR_STORE_JS,
+        returnByValue: true,
+      });
       const av = parseAvatarStats(statsRes?.result?.result?.value);
+      const stStore = parseLayerStoreStats(storeRes?.result?.result?.value);
       if (!report || !av)
         throw new Error(
           `Không đọc được báo cáo bộ điều khiển bot hoặc số đo hệ ngoại hình (báo cáo: ${stopped?.result?.result?.value ?? "?"}; số đo: ${statsRes?.result?.result?.value ?? "?"}).`,
         );
+      const storeLine = stStore
+        ? ` | kho lớp ${(stStore.bytes / 1048576).toFixed(2)}/${(stStore.capBytes / 1048576).toFixed(0)} MB (${stStore.sheets} tờ, bỏ ${stStore.evicted})`
+        : "";
       console.log(
-        `- Ngoại hình theo lớp: bot ${report.bots} (${report.ticks} nhịp, ${report.turns} lần đổi hướng, ${report.slashes} cú chém, ${report.left} lần ra / ${report.returned} lần vào) | ghép ${av.composed} hàng, tải trang ${av.uploads} lần, gỡ ${av.evicted} hàng, ${av.pages} trang, ${av.rowsReady} hàng sẵn`,
+        `- Ngoại hình theo lớp: bot ${report.bots} (${report.ticks} nhịp, ${report.turns} lần đổi hướng, ${report.slashes} cú chém, ${report.left} lần ra / ${report.returned} lần vào) | ghép ${av.composed} hàng, tải trang ${av.uploads} lần, gỡ ${av.evicted} hàng, ${av.pages} trang, ${av.rowsReady} hàng sẵn${storeLine}`,
       );
       if (av.composed === 0 || av.rowsReady === 0)
         throw new Error(
