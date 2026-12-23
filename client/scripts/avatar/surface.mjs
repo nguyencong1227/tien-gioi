@@ -110,26 +110,29 @@ export class Surface {
   }
 }
 
-/** Giải mã PNG RGBA 8 bit không xen kẽ (đủ cho atlas của repo). */
+/** Giải mã PNG RGBA hoặc RGB 8 bit không xen kẽ (atlas của repo là RGBA, ảnh chụp của Chrome là RGB: alpha 255). */
 export function decodePNG(buf) {
   let o = 8;
   const idat = [];
   let w = 0;
   let h = 0;
+  let n = 4; // số kênh
   while (o < buf.length) {
     const len = buf.readUInt32BE(o);
     const type = buf.toString("ascii", o + 4, o + 8);
     if (type === "IHDR") {
       w = buf.readUInt32BE(o + 8);
       h = buf.readUInt32BE(o + 12);
-      if (buf[o + 16] !== 8 || buf[o + 17] !== 6 || buf[o + 20] !== 0)
-        throw new Error("decodePNG: chỉ nhận RGBA 8 bit không xen kẽ");
+      if (buf[o + 16] !== 8 || ![2, 6].includes(buf[o + 17]) || buf[o + 20] !== 0)
+        throw new Error("decodePNG: chỉ nhận RGBA / RGB 8 bit không xen kẽ");
+      n = buf[o + 17] === 6 ? 4 : 3;
     } else if (type === "IDAT") idat.push(buf.subarray(o + 8, o + 8 + len));
     o += 12 + len;
   }
   const raw = zlib.inflateSync(Buffer.concat(idat));
   const out = new Surface(w, h);
-  const bpl = w * 4;
+  const bpl = w * n;
+  const px = n === 4 ? out.data : new Uint8Array(bpl * h);
   const paeth = (a, b, c) => {
     const p = a + b - c;
     const pa = Math.abs(p - a);
@@ -141,9 +144,9 @@ export function decodePNG(buf) {
     const ft = raw[y * (bpl + 1)];
     for (let i = 0; i < bpl; i++) {
       const x = raw[y * (bpl + 1) + 1 + i];
-      const a = i >= 4 ? out.data[y * bpl + i - 4] : 0;
-      const b = y ? out.data[(y - 1) * bpl + i] : 0;
-      const c = y && i >= 4 ? out.data[(y - 1) * bpl + i - 4] : 0;
+      const a = i >= n ? px[y * bpl + i - n] : 0;
+      const b = y ? px[(y - 1) * bpl + i] : 0;
+      const c = y && i >= n ? px[(y - 1) * bpl + i - n] : 0;
       const v =
         ft === 0
           ? x
@@ -154,8 +157,13 @@ export function decodePNG(buf) {
               : ft === 3
                 ? x + ((a + b) >> 1)
                 : x + paeth(a, b, c);
-      out.data[y * bpl + i] = v & 255;
+      px[y * bpl + i] = v & 255;
     }
   }
+  if (n === 3)
+    for (let i = 0; i < w * h; i++) {
+      out.data.set(px.subarray(i * 3, i * 3 + 3), i * 4);
+      out.data[i * 4 + 3] = 255;
+    }
   return out;
 }
