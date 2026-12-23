@@ -1,5 +1,6 @@
 // Sinh MẪU nhân vật theo lớp (QUYET_DINH_M3 mục 81, #1996 L0): `node client/scripts/avatar/gen-avatar.mjs [--lop <thư mục>] [--tu-lam <thư mục>] [--anh <thư mục>]`.
 // - `--lop` (mặc định `docs/art/ngoai-hinh/l0`): PNG từng lớp tô bằng bảng màu QUY ƯỚC + `anchors.json`, cho hai cỡ khung (hợp đồng với bộ ghép của client, L2).
+// - `--y-phuc` (mặc định `docs/art/ngoai-hinh/y-phuc`): y phục của các bậc áo bào khác đạo bào, chưa vào gói game.
 // - `--tu-lam` (mặc định `docs/art/tu-lam`): thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52 (người dùng chọn CỠ KHUNG), giữ mọi mã khác của manifest; kèm thẻ `FX-01` (vệt chém bám mũi kiếm, `fx-slash.mjs`).
 // - `--anh` (mặc định `docs/screenshots/tu-lam`): ảnh mẫu trên nền 360x640 và 1366x768 (x1 + x4).
 // - `--fx` (mặc định `docs/art/ngoai-hinh/fx`): lớp HIỆU ỨNG bám neo (#1829 M6: vệt chém bám mũi kiếm, `fx-slash.mjs`; vệt đâm `cast_thrust`, `fx-thrust.mjs`; vệt bổ xuống `cast_slam`, `fx-slam.mjs`; vệt quét ngang `cast_sweep`, `fx-sweep.mjs`; quầng ở tay `cast_raise` + `cast_channel`, `fx-glow.mjs`); thư mục RIÊNG, không thêm tệp vào `l0/<cỡ>/` (hợp đồng lớp của bộ ghép).
@@ -8,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
-import { composeFrame, frameLayers, LOOKS, OUTFITS } from "./compose.mjs";
+import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC } from "./compose.mjs";
 import { writeGlow, writeGlowShots, writeGlowTuLam } from "./fx-glow.mjs";
 import { writeFx, writeFxShots, writeFxTuLam } from "./fx-slash.mjs";
 import { writeSlam, writeSlamShots, writeSlamTuLam } from "./fx-slam.mjs";
@@ -99,10 +100,10 @@ export function anchorsOf(S, gender = "nam") {
 }
 
 /** Tờ lớp theo lưới khung: cột = idle 4 + walk 6 + slash 5 + năm tư thế `cast_*` x 4 + run 6 + hurt 2 (L4), hàng = down / right / up. */
-function bodySheet(S, gender, name) {
+function bodySheet(S, gender, name, look = LOOKS[gender]) {
   const sheet = new Surface(COLS * S.W, DRAWN_DIRS.length * S.H);
   each((dir, anim, f, col) => {
-    const { parts } = frameLayers(S, LOOKS[gender], dir, anim, f);
+    const { parts } = frameLayers(S, look, dir, anim, f);
     sheet.blit(parts[name].layer.paint(), col * S.W, DRAWN_DIRS.indexOf(dir) * S.H);
   });
   return sheet;
@@ -116,14 +117,25 @@ function tileSheet(S, cols, tile) {
   return sheet;
 }
 
+/** Y phục của các bậc áo bào khác đạo bào: thư mục RIÊNG `y-phuc/<cỡ>/`, CHƯA vào gói game (mỗi tờ 2080x156; cách tính ngân sách bộ nhớ chờ A chốt). */
+export const Y_PHUC_MOI = OUTFIT_BAC.filter((id) => id !== "dao_bao");
+export function writeYPhuc(dir) {
+  for (const S of Object.values(SIZES))
+    for (const g of GENDERS)
+      for (const id of Y_PHUC_MOI)
+        write(
+          path.join(dir, S.id, `outfit-${id}-${g}.png`),
+          bodySheet(S, g, "outfit", { ...LOOKS[g], outfit: id }).toPNG(),
+        );
+}
+
 export function writeLayers(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
     for (const g of GENDERS) {
       write(path.join(d, `body-${g}.png`), bodySheet(S, g, "body").toPNG());
       write(path.join(d, `boots-1-${g}.png`), bodySheet(S, g, "boots").toPNG());
-      for (const id of Object.keys(OUTFITS))
-        write(path.join(d, `outfit-${id}-${g}.png`), bodySheet(S, g, "outfit").toPNG());
+      write(path.join(d, `outfit-dao_bao-${g}.png`), bodySheet(S, g, "outfit").toPNG());
     }
     for (const m of MA_TOC) {
       write(
@@ -296,6 +308,7 @@ export function writeShots(dir) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   writeLayers(arg("--lop", "docs/art/ngoai-hinh/l0"));
+  writeYPhuc(arg("--y-phuc", "docs/art/ngoai-hinh/y-phuc"));
   writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeFxTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeThrustTuLam(arg("--tu-lam", "docs/art/tu-lam"));
