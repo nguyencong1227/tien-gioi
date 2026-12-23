@@ -101,13 +101,24 @@ describe("parseAnchors: bảng neo thật của I", () => {
         expect(a.frames.get(d)!.get(anim)!.length, `${d} ${anim}`).toBe(list.length);
   });
 
-  it("khung hoạt ảnh khớp bảng hoạt ảnh của bản tham chiếu (idle 4, walk 6, slash 5 + năm cast_* x 4) và cột liền nhau", () => {
+  it("khung hoạt ảnh khớp bảng hoạt ảnh của bản tham chiếu (idle 4, walk 6, slash 5 + năm cast_* x 4 + run 6 + hurt 2 + die 5 + meditate 4) và cột liền nhau", () => {
     for (const size of SIZES) {
       const a = anchorsOf(size);
       expect(Object.fromEntries([...a.anims].map(([k, v]) => [k, v.count]))).toEqual(
         gen.SHEET_ANIMS,
       );
     }
+  });
+
+  it("`facePose` là trường TÙY CHỌN (B, 23/12): gói hiện tại không có trường này thì mọi khung đọc ra 0; có thì đọc đúng số", () => {
+    for (const size of SIZES) {
+      const a = anchorsOf(size);
+      for (const [, anims] of a.frames)
+        for (const [, list] of anims) for (const f of list) expect(f.facePose).toBe(0);
+    }
+    const r = mutate((a) => (a.khung_hinh.down.idle[1].facePose = 3));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.anchors.frames.get("down")!.get("idle")![1]!.facePose).toBe(3);
   });
 
   const mutate = (fn: (a: any) => void) => {
@@ -144,6 +155,14 @@ describe("parseAnchors: bảng neo thật của I", () => {
   bad("weapon.z lạ", (a) => (a.khung_hinh.right.slash[0].weapon.z = "mid"), /weapon\.z/);
   bad("weapon.ang ngoài số góc", (a) => (a.khung_hinh.right.slash[0].weapon.ang = 8));
   bad("hairPose âm", (a) => (a.khung_hinh.down.idle[0].hairPose = -1));
+  bad("facePose âm", (a) => (a.khung_hinh.down.idle[0].facePose = -1), /facePose/);
+  bad("facePose ngoài 0..63", (a) => (a.khung_hinh.down.idle[0].facePose = 64), /facePose/);
+  bad(
+    "facePose không phải số nguyên",
+    (a) => (a.khung_hinh.down.idle[0].facePose = 1.5),
+    /facePose/,
+  );
+  bad("facePose là chuỗi", (a) => (a.khung_hinh.down.idle[0].facePose = "1"), /facePose/);
   bad("head thiếu toạ độ", (a) => (a.khung_hinh.down.idle[0].head = [3]));
   bad(
     "thu_tu_lop thiếu lớp thân",
@@ -227,7 +246,7 @@ describe("composeFrame == khung của bản tham chiếu (từng byte), từ PNG
             ).toBe(true);
             frames++;
           }
-      expect(frames).toBe(4 * 35);
+      expect(frames).toBe(4 * 52);
     },
   );
 });
@@ -254,7 +273,7 @@ describe("composeFrameInto / composeFrame: hành vi", () => {
     const images = layersOf("48x64", "nam");
     const dst = blank(a.frame.w, a.frame.h);
     for (const [dir, anim, f] of [
-      ["down", "run", 0],
+      ["down", "fly", 0],
       ["down", "idle", 4],
       ["down", "idle", -1],
       ["down", "idle", 1.5],
@@ -335,10 +354,26 @@ describe("composeFrameInto / composeFrame: hành vi", () => {
     }
   });
 
+  it("`facePose` chọn CỘT của tờ mặt: 0 = cột đầu, 1 = cột thứ hai (nhắm mắt); thiếu trường = cột đầu", () => {
+    const a = A();
+    const T = a.headTile;
+    // tờ mặt hai cột: cột 0 đỏ, cột 1 xanh lá (đủ ba hàng hướng)
+    const face = solid(2 * T.w, 3 * T.h, 0xff0000);
+    for (let y = 0; y < face.h; y++)
+      for (let x = T.w; x < face.w; x++) face.data.set([0, 255, 0, 255], (y * face.w + x) * 4);
+    const f = a.frames.get("down")!.get("idle")![0]!;
+    const at = () => px(composeFrame(a, { face }, {}, "down", "idle", 0)!, f.head[0], f.head[1]);
+    expect(at()).toEqual([255, 0, 0, 255]); // facePose 0 (mặc định)
+    f.facePose = 1;
+    expect(at()).toEqual([0, 255, 0, 255]); // facePose 1: cột nhắm mắt
+    f.facePose = 0;
+    expect(at()).toEqual([255, 0, 0, 255]);
+  });
+
   it("vũ khí `front` vẽ TRÊN mọi lớp, `back` vẽ DƯỚI mọi lớp", () => {
     const a = A();
     const { w, h } = a.frame;
-    const body = solid(35 * w, 3 * h, 0x0000ff); // đủ cột cho mọi trạng thái (kể cả năm cast_*)
+    const body = solid(52 * w, 3 * h, 0x0000ff); // đủ cột cho mọi trạng thái (12 trạng thái, 52 cột)
     const weapon = solid(8 * a.weaponTile.side, a.weaponTile.side, 0xff0000);
     const seen = new Set<string>();
     for (const dir of ["down", "right", "up"] as const)
