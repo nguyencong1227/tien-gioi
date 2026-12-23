@@ -501,14 +501,14 @@ export const AMBUSH_SCENES: readonly AmbushScene[] = [
     text: "Trời nổi giông trên {dia_danh}, vượn trên ngọn tùng đang hú loạn bỗng im bặt. Dưới gốc, một {ke_dich} ngẩng đầu khỏi bụi rậm, bỏ lũ vượn trên cây và quay sang ngươi.",
     mapIds: ["linh_vien_son"],
     tiers: ["elite"],
-    source: "site/assets/content-CsJvUlAl.json#ev.nl_lt_khi_tim_don_set",
+    source: "site/assets/content-ClG6Ha-i.json#ev.nl_lt_khi_tim_don_set",
   },
   {
     id: "linh_vien_son_dam_tang",
     text: "Bầy vượn trắng khiêng xác một con vượn già qua {dia_danh}, thấy ngươi thì đặt xác xuống rồi tản lên cây. Trên ngực vượn già còn vết cắn đen ngòm. Phía sau chúng, một {ke_dich} đang lần theo tới.",
     mapIds: ["linh_vien_son"],
     tiers: ["leader"],
-    source: "site/assets/content-CsJvUlAl.json#ev.hd_rung_tang_le_vuon",
+    source: "site/assets/content-ClG6Ha-i.json#ev.hd_rung_tang_le_vuon",
   },
 ];
 /**
