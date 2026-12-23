@@ -1,3 +1,4 @@
+/* global process */
 // Sinh hiệu ứng chiêu tự làm ra TRANG DUYỆT (#2380 lô 3): `node client/scripts/hieu-ung/gen-hu.mjs --tu-lam [thư mục]` ghi
 // `<mã>/T.png` (dải khung) + dòng manifest (giữ nguyên mã khác). `--khung <thư mục>` ghi khung thô từng khung `<mã>-<k>.png`
 // (và `<mã>-lap.png` = khung ngay SAU khung cuối của hình lặp, để test kiểm vòng lặp khép kín). Không ghi vào thư mục tài sản của game.
