@@ -242,7 +242,8 @@ describe("Hồ tộc tự làm: nét riêng từng loài", () => {
     for (const b of [0, 1]) {
       const p = moi("ngan_ho", b);
       expect(dem(p, dung(0xf8fcff), [24, 29, 5, 14])).toBe(3);
-      expect(dem(p, (r, g, bb) => r + g + bb < 260, [6, 34, 24, 33])).toBeGreaterThanOrEqual(60);
+      // tất sẫm: bốn bàn chân không có điểm sáng nào của lông bạc
+      expect(dem(p, (r, g, bb) => r + g + bb > 420, [2, 38, 28, 33])).toBe(0);
       expect(bui(b).length).toBeGreaterThanOrEqual(2);
     }
     expect(bui(0).join()).not.toBe(bui(1).join());

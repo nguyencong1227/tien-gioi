@@ -505,7 +505,6 @@ export function veHoLy(id, buoc) {
     v.bong(23, 43, 18, 2.2, 90);
     // chín đuôi xoè quạt từ gốc lưng; đuôi ngoài vẽ trước
     const G = [20, 36];
-    const n = 9;
     const den = [];
     for (const i of [0, 8, 1, 7, 2, 6, 3, 5, 4]) {
       const a = ((192 - i * 24.5) * Math.PI) / 180;
@@ -535,7 +534,6 @@ export function veHoLy(id, buoc) {
           else if (!rong && d < 0.8) v.px(x + dx, y + dy, 0xf09040);
         }
     }
-    if (n !== den.length) throw new Error("Cửu Vĩ phải đủ chín đuôi");
   }
 
   // nâng hình lên cho hàng chân gần khung đang mượn (lang ~33, ho ~39) để bóng / thanh máu trong game không lệch
