@@ -106,6 +106,8 @@ export const FX_ANIMS = {
   cast_raise: 4,
   cast_channel: 4,
 };
+/** Hàng thân ĐỢT L4 (#2002) nối sau năm tư thế niệm chiêu: chạy (chỉ phát khi đang tăng tốc) và bị đánh. Không có lớp hiệu ứng riêng. */
+export const BODY_ANIMS = { run: 6, hurt: 2 };
 
 const rad = (d) => (d * Math.PI) / 180;
 /** Hướng một đoạn chi: `a` = góc trước-sau (0 = buông thẳng xuống, 90 = chỉ ra trước, 180 = giơ thẳng lên), `s` = dang ra ngoài. */
@@ -127,6 +129,7 @@ export function pose(anim, f) {
     twist: 0,
     back: 0,
     breath: 0,
+    lift: 0, // nhấc cả người khỏi đất (px, nhịp bay khi chạy)
     hair: 0,
     legL: { a: 0, k: 0 },
     legR: { a: 0, k: 0 },
@@ -462,6 +465,68 @@ export function pose(anim, f) {
     Object.assign(p, { armR: K.armR, armL: K.armL, wp: K.wp, breath: K.breath ?? 0 });
     p.lean = f === 1 || f === 2 ? -1 : 0;
     p.hair = f === 2 ? 1 : 0;
+  } else if (anim === "run") {
+    // chạy: ba nhịp mỗi chân (chạm đất -> đạp -> bay), người đổ trước, khuỷu tay gập, kiếm kéo thấp phía sau
+    const nua = f % 3;
+    const K = [
+      // chạm đất: chân trước với ra, chân sau co gót
+      { truoc: [36, 14], sau: [-28, 36], tay: 34 },
+      // đạp: chân trụ dưới thân hơi khuỵu, chân kia co gối đưa lên
+      { truoc: [4, 20], sau: [26, 84], tay: 4 },
+      // bay: chân trụ đạp duỗi ra sau, gối kia nâng cao, hai bàn chân rời đất
+      { truoc: [-36, 18], sau: [54, 62], tay: -34 },
+    ][nua];
+    const phai = f < 3; // nửa đầu: chân PHẢI là chân trụ
+    const tr = { a: K.truoc[0], k: K.truoc[1] };
+    const sa = { a: K.sau[0], k: K.sau[1] };
+    p.legR = phai ? tr : sa;
+    p.legL = phai ? sa : tr;
+    // tay đánh NGƯỢC chân cùng bên
+    const sw = phai ? K.tay : -K.tay;
+    p.armR = { a: -12 - sw * 0.6, s: 10, e: 38 };
+    p.armL = { a: sw, s: 6, e: 74 };
+    p.wp = { a: -52, s: 12 }; // một góc suốt nhịp chạy: kiếm không giật qua lại giữa hai ô vẽ
+    p.lean = 19;
+    p.back = 5;
+    p.twist = -sw * 0.3;
+    p.lift = nua === 2 ? 2 : 0;
+    p.hair = f % 2;
+  } else if (anim === "hurt") {
+    const K = [
+      // trúng đòn: ngực bật ra sau, hai tay văng, một chân trượt lùi
+      {
+        armR: { a: 34, s: 21, e: 34 },
+        armL: { a: 40, s: 36, e: 40 },
+        wp: { a: 50, s: 14 },
+        lean: -19,
+        twist: 12,
+        back: 1,
+        legR: [20, 10],
+        legL: [-16, 12],
+      },
+      // gượng lại: khuỵu gối, người gập nhẹ, tay trái che ngực
+      {
+        armR: { a: 12, s: 18, e: 26 },
+        armL: { a: 30, s: -4, e: 84 },
+        wp: { a: 24, s: 20 },
+        lean: 11,
+        twist: 5,
+        back: 4,
+        legR: [42, 66],
+        legL: [-10, 52],
+      },
+    ][f];
+    Object.assign(p, {
+      armR: K.armR,
+      armL: K.armL,
+      wp: K.wp,
+      lean: K.lean,
+      twist: K.twist,
+      back: K.back,
+    });
+    p.legR = { a: K.legR[0], k: K.legR[1] };
+    p.legL = { a: K.legL[0], k: K.legL[1] };
+    p.hair = f === 0 ? 1 : 0;
   }
   return p;
 }
@@ -483,7 +548,7 @@ function project(S, dir, p) {
 
 /**
  * Bộ khớp đã chiếu của một khung. `dir` là `down` / `up` / `right` (khung `left` = gương của `right`, làm ở bước ghép).
- * Bàn chân thấp nhất luôn chạm `S.ground` (khoá đất) nên nhún người khi đi sinh ra tự nhiên từ góc chân.
+ * Bàn chân thấp nhất luôn chạm `S.ground` (khoá đất; trừ nhịp bay của `run`, `P.lift`) nên nhún người khi đi sinh ra tự nhiên từ góc chân.
  * `P` (tuỳ chọn): tư thế thay cho `pose(anim, f)`, vd tư thế NỘI SUY giữa hai khung (`lerpPose`) để lấy quỹ đạo mũi kiếm.
  */
 export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
@@ -545,7 +610,7 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
   };
   // khoá đất: bàn chân thấp nhất chạm đất
   const low = Math.max(J.legR.ankle.y, J.legL.ankle.y);
-  const dy = S.ground - S.footH - low;
+  const dy = S.ground - S.footH - low - P.lift * (S.W / 48);
   const shift = (p) => {
     p.y += dy;
   };

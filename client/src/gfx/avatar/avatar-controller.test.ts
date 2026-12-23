@@ -176,10 +176,10 @@ describe("AvatarController: luồng bind -> tick -> sẵn sàng", () => {
     expect([...anims.keys()]).toEqual([gr.key]);
   });
 
-  it("trạng thái chưa có hình (run / hurt / die / meditate; cast_* ĐÃ có hàng thân từ #2002) và trạng thái lạ: luôn null, không tạo hoạt ảnh, không ném lỗi", () => {
+  it("trạng thái chưa có hình (die / meditate; cast_*, run, hurt ĐÃ có hàng thân từ #2002) và trạng thái lạ: luôn null, không tạo hoạt ảnh, không ném lỗi", () => {
     const { ctl, anims } = make();
     const u = U();
-    for (const st of ["run", "hurt", "die", "meditate"] as AvatarState[]) {
+    for (const st of ["die", "meditate"] as AvatarState[]) {
       expect(ctl.bind(u, "A", st, "down", 0)).toBeNull();
       ctl.tick(0);
       expect(ctl.bind(u, "A", st, "down", 1), st).toBeNull();

@@ -94,7 +94,7 @@ import {
   writeThrustTuLam,
 } from "./fx-thrust.mjs";
 import { outfitLayer } from "./layers.mjs";
-import { ANIMS, FX_ANIMS, lerpPose, pose, SIZES, skeleton } from "./rig.mjs";
+import { ANIMS, BODY_ANIMS, FX_ANIMS, lerpPose, pose, SIZES, skeleton } from "./rig.mjs";
 import { decodePNG } from "./surface.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -229,6 +229,8 @@ describe("điểm neo", () => {
         cast_raise: 23,
         cast_slam: 27,
         cast_channel: 31,
+        run: 35,
+        hurt: 41,
       });
       for (const d of DRAWN_DIRS)
         for (const [a, n] of Object.entries(SHEET_ANIMS)) {
@@ -239,7 +241,11 @@ describe("điểm neo", () => {
               expect(x >= 0 && x < S.W && y >= 0 && y < S.H, `${d} ${a} ${k}`).toBe(true);
             }
             expect(fr.head[1]).toBeLessThan(Math.max(fr.footR[1], fr.footL[1]));
-            expect(Math.max(fr.footR[1], fr.footL[1])).toBe(S.ground - S.footH);
+            // khoá đất, trừ hai nhịp BAY của `run`: cả hai bàn chân rời đất
+            const chan = Math.max(fr.footR[1], fr.footL[1]);
+            const bay = a === "run" && A.khung_hinh[d][a].indexOf(fr) % 3 === 2;
+            if (bay) expect(chan, `${d} ${a}: nhịp bay`).toBeLessThan(S.ground - S.footH);
+            else expect(chan, `${d} ${a}`).toBe(S.ground - S.footH);
             expect([0, 1, 2, 3, 4, 5, 6, 7]).toContain(fr.weapon.ang);
             expect(["front", "back"]).toContain(fr.weapon.z);
             expect([fr.weapon.x, fr.weapon.y]).toEqual(fr.handR);
@@ -251,6 +257,84 @@ describe("điểm neo", () => {
       const angs = A.khung_hinh.right.slash.map((f: any) => f.weapon.ang);
       expect(angs.some((x: number) => x >= 5)).toBe(true);
       expect(angs.some((x: number) => x >= 1 && x <= 3)).toBe(true);
+    },
+  );
+});
+
+describe("hàng thân chạy và bị đánh (L4, #2002)", () => {
+  const FR = (a: string) => [...Array((BODY_ANIMS as any)[a]).keys()];
+  const J = (S: any, g: string, d: string, a: string, f: number) => skeleton(S, g, d, a, f) as any;
+
+  it("số khung khớp bảng hoạt ảnh của shared", () => {
+    for (const [a, n] of Object.entries(BODY_ANIMS))
+      expect(AVATAR_ANIMS.find((x) => x.state === a)?.frames, a).toBe(n);
+  });
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: không chạm mép khung, các khung trong hàng đôi một khác nhau, chỉ dùng màu đặc",
+    (_id, S) => {
+      for (const g of GENDERS)
+        for (const d of DRAWN_DIRS)
+          for (const a of Object.keys(BODY_ANIMS)) {
+            const thay = new Set<string>();
+            for (const f of FR(a)) {
+              const im = composeFrame(S, LOOKS[g], d, a, f) as Img;
+              colors(im);
+              for (let y = 0; y < im.h; y++)
+                for (let x = 0; x < im.w; x++)
+                  if (im.data[(y * im.w + x) * 4 + 3] && !(x > 0 && x < im.w - 1 && y > 0))
+                    expect.fail(`${g} ${d} ${a} ${f}: chạm mép (${x},${y})`);
+              thay.add(key(im));
+            }
+            expect(thay.size, `${g} ${d} ${a}`).toBe(FR(a).length);
+          }
+    },
+  );
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: chạy khác đi bộ: người đổ trước, sải chân rộng hơn, có nhịp bay, hai chân đổi vai; kiếm giữ một góc",
+    (_id, S) => {
+      const sai = (a: string, n: number) =>
+        Math.max(
+          ...[...Array(n).keys()].map((f) => {
+            const k = J(S, "nam", "right", a, f);
+            return Math.abs(k.legR.ankle.x - k.legL.ankle.x);
+          }),
+        );
+      expect(sai("run", 6)).toBeGreaterThan(sai("walk", 6) * 1.25);
+      for (const f of FR("run")) {
+        const k = J(S, "nam", "right", "run", f);
+        expect(k.shC.x - k.hipC.x, `khung ${f}: vai trước hông`).toBeGreaterThan(S.torso * 0.25);
+        // nửa sau là nửa đầu với hai chân đổi vai
+        const m = J(S, "nam", "right", "run", (f + 3) % 6);
+        expect(k.pose.legR).toEqual(m.pose.legL);
+      }
+      for (const d of DRAWN_DIRS)
+        expect(new Set(FR("run").map((f) => J(S, "nam", d, "run", f).weapon.ang)).size, d).toBe(1);
+      const cao = FR("run").map((f) => {
+        const k = J(S, "nam", "right", "run", f);
+        return S.ground - S.footH - Math.max(k.legR.ankle.y, k.legL.ankle.y);
+      });
+      cao.forEach((h, f) =>
+        f % 3 === 2
+          ? expect(h, `khung ${f} bay`).toBeGreaterThan(1)
+          : expect(h, `khung ${f} chạm đất`).toBeCloseTo(0),
+      );
+    },
+  );
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: bị đánh: khung 0 ngửa ra sau, tay văng rộng; khung 1 khuỵu xuống",
+    (_id, S) => {
+      const [a, b] = FR("hurt").map((f) => J(S, "nam", "right", "hurt", f));
+      expect(a.shC.x).toBeLessThan(a.hipC.x - 2);
+      expect(b.shC.x).toBeGreaterThan(b.hipC.x);
+      expect(b.head.y - a.head.y, "khung 1 thấp hơn").toBeGreaterThan(1);
+      const rong = (anim: string) => {
+        const k = J(S, "nam", "down", anim, 0);
+        return Math.abs(k.armR.hand.x - k.armL.hand.x);
+      };
+      expect(rong("hurt")).toBeGreaterThan(rong("idle") + 3);
     },
   );
 });

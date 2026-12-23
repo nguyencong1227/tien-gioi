@@ -22,7 +22,7 @@ import {
   weaponTile,
   Z_ORDER,
 } from "./layers.mjs";
-import { ANIMS, FX_ANIMS, SIZES, skeleton } from "./rig.mjs";
+import { ANIMS, BODY_ANIMS, FX_ANIMS, SIZES, skeleton } from "./rig.mjs";
 import { decodePNG, Surface } from "./surface.mjs";
 
 /** Mã ở trang duyệt + ngày vẽ. */
@@ -40,6 +40,8 @@ export const CAST_ROWS = ["cast_thrust", "cast_sweep", "cast_raise", "cast_slam"
 export const SHEET_ANIMS = {
   ...ANIMS,
   ...Object.fromEntries(CAST_ROWS.map((a) => [a, FX_ANIMS[a]])),
+  // chạy + bị đánh vẽ SAU năm tư thế niệm chiêu nên nằm ở cuối (KHÁC thứ tự của `AVATAR_ANIMS`): bên đọc tra `cot`, không suy từ thứ tự
+  ...BODY_ANIMS,
 };
 const ANIM_LIST = Object.entries(SHEET_ANIMS);
 const COLS = ANIM_LIST.reduce((n, [, k]) => n + k, 0);
@@ -100,7 +102,7 @@ export function anchorsOf(S, gender = "nam") {
   };
 }
 
-/** Tờ lớp theo lưới khung: cột = idle 4 + walk 6 + slash 5 + năm tư thế `cast_*` x 4 (L4), hàng = down / right / up. */
+/** Tờ lớp theo lưới khung: cột = idle 4 + walk 6 + slash 5 + năm tư thế `cast_*` x 4 + run 6 + hurt 2 (L4), hàng = down / right / up. */
 function bodySheet(S, gender, name) {
   const sheet = new Surface(COLS * S.W, DRAWN_DIRS.length * S.H);
   each((dir, anim, f, col) => {

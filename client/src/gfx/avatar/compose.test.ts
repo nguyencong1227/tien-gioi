@@ -101,7 +101,7 @@ describe("parseAnchors: bảng neo thật của I", () => {
         expect(a.frames.get(d)!.get(anim)!.length, `${d} ${anim}`).toBe(list.length);
   });
 
-  it("khung hoạt ảnh khớp bảng hoạt ảnh của bản tham chiếu (idle 4, walk 6, slash 5 + năm cast_* x 4) và cột liền nhau", () => {
+  it("khung hoạt ảnh khớp bảng hoạt ảnh của bản tham chiếu (idle 4, walk 6, slash 5 + năm cast_* x 4 + run 6 + hurt 2) và cột liền nhau", () => {
     for (const size of SIZES) {
       const a = anchorsOf(size);
       expect(Object.fromEntries([...a.anims].map(([k, v]) => [k, v.count]))).toEqual(
@@ -227,7 +227,7 @@ describe("composeFrame == khung của bản tham chiếu (từng byte), từ PNG
             ).toBe(true);
             frames++;
           }
-      expect(frames).toBe(4 * 35);
+      expect(frames).toBe(4 * 43);
     },
   );
 });
@@ -254,7 +254,7 @@ describe("composeFrameInto / composeFrame: hành vi", () => {
     const images = layersOf("48x64", "nam");
     const dst = blank(a.frame.w, a.frame.h);
     for (const [dir, anim, f] of [
-      ["down", "run", 0],
+      ["down", "die", 0],
       ["down", "idle", 4],
       ["down", "idle", -1],
       ["down", "idle", 1.5],
@@ -338,7 +338,7 @@ describe("composeFrameInto / composeFrame: hành vi", () => {
   it("vũ khí `front` vẽ TRÊN mọi lớp, `back` vẽ DƯỚI mọi lớp", () => {
     const a = A();
     const { w, h } = a.frame;
-    const body = solid(35 * w, 3 * h, 0x0000ff); // đủ cột cho mọi trạng thái (kể cả năm cast_*)
+    const body = solid(43 * w, 3 * h, 0x0000ff); // đủ cột cho mọi trạng thái (kể cả năm cast_*, run, hurt)
     const weapon = solid(8 * a.weaponTile.side, a.weaponTile.side, 0xff0000);
     const seen = new Set<string>();
     for (const dir of ["down", "right", "up"] as const)
