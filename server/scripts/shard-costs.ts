@@ -97,7 +97,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:bag-names": 12,
   "e2e:chieu-vo-sac": 12,
   "e2e:quick-labels": 12,
-  "e2e:keycap": 15, // ước: cục bộ ~5 s gồm khởi động Chrome (hai khung, không chờ phông ngoài); thay bằng trung vị CI của nightly kế (B, 23/12)
+  "e2e:keycap": 5, // 23/12 trung vị 5 lượt CI only=keycap no_retry (51353451093 / 51354221258 / 51354737161 / 51355248652 / 51355761295: 10,2 / 3,1 / 4,2 / 5,0 / 3,3 s): 15 (ước) -> 5 (4,2 s)
   "e2e:chat-luong": 22, // 11/12 trung vị 3 lượt 7 shard: 11 -> 22
   "e2e:sfx": 30, // 09/12 trung vị 5 lượt: 40 -> 30
   "e2e:lod": 36, // 11/12 trung vị 3 lượt 7 shard: 50 -> 36
