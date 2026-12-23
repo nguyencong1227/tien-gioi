@@ -6,6 +6,8 @@ import {
   AVATAR_ART_L0,
   type AvatarArtManifest,
   type AvatarLookSpec,
+  layerFilesOf,
+  robeDefaults,
 } from "./gfx/avatar/look-assets";
 import type { LookAssets } from "./gfx/avatar/row-cache";
 import {
@@ -89,6 +91,21 @@ describe("previewSpec", () => {
     expect(s.look).toBe(look);
     expect(typeof s.defaults.main).toBe("number");
     expect(typeof s.defaults.sub).toBe("number");
+  });
+
+  it("không truyền pháp bào = người mới tạo nhân vật: bậc 0 (áo vải) + màu mặc định, ĐÚNG như `AvatarSystem.lookKeyFor` (nạp trước dùng lại được trong game)", () => {
+    const look = defaultLook("nam");
+    const s = previewSpec("nam", look);
+    expect(s.bac).toBe(0);
+    expect(s.defaults).toEqual(robeDefaults(""));
+    expect(layerFilesOf(s, AVATAR_ART_L0).outfit).toBe("outfit-vai_tho-nam.png");
+  });
+
+  it("có pháp bào: bộ y phục + màu gốc của pháp bào đó (bản xem trước ở tủ ngoại trang / thợ tóc khớp người trong game)", () => {
+    const s = previewSpec("nu", defaultLook("nu"), "suong_ho_bao");
+    expect(s.bac).toBe(3);
+    expect(s.defaults).toEqual(robeDefaults("suong_ho_bao"));
+    expect(layerFilesOf(s, AVATAR_ART_L0).outfit).toBe("outfit-kim_van-nu.png");
   });
 });
 
@@ -194,6 +211,19 @@ function harness(opts: { reduced?: boolean } = {}) {
 const LOOK: Look = defaultLook("nam");
 
 describe("LookPreviewCore", () => {
+  it("setLook theo pháp bào (#2542): đăng ký ĐÚNG bậc áo bào + màu gốc; đổi pháp bào (cùng ngoại hình) thì đăng ký lại, cùng pháp bào thì không", () => {
+    const h = harness();
+    h.core.setLook("nam", LOOK); // không truyền = chưa có pháp bào
+    h.core.setLook("nam", LOOK, "");
+    expect(h.src.registered.map((x) => x.bac)).toEqual([0]);
+    h.core.setLook("nam", LOOK, "suong_ho_bao");
+    h.core.setLook("nam", LOOK, "suong_ho_bao");
+    expect(h.src.registered.map((x) => x.bac)).toEqual([0, 3]);
+    expect(h.src.registered[1]!.defaults).toEqual(robeDefaults("suong_ho_bao"));
+    h.core.setLook("nam", LOOK, "bao_hao_quang");
+    expect(h.src.registered.map((x) => x.bac)).toEqual([0, 3, 9]);
+  });
+
   it("chưa có ảnh: vẽ 'trống' MỘT lần (không vẽ lại mỗi khung), trạng thái loading rồi missing sau PREVIEW_MISSING_MS", () => {
     const h = harness();
     h.core.setLook("nam", LOOK);

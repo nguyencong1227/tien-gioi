@@ -24,7 +24,7 @@ import {
   fetchJsonUrl,
   type LayerStoreOptions,
 } from "./layer-store";
-import { AVATAR_ART_L0, robeDefaults, type AvatarArtManifest } from "./look-assets";
+import { AVATAR_ART_L0, robeBacOf, robeDefaults, type AvatarArtManifest } from "./look-assets";
 import { AVATAR_PACK_BASE_URL } from "./shared-store";
 
 /**
@@ -151,6 +151,7 @@ export class AvatarSystem {
       gender: p.gender,
       look: displayLook(p.look, p.gender),
       defaults: robeDefaults(p.robe),
+      bac: robeBacOf(p.robe),
     });
   }
 
