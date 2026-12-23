@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -147,18 +148,23 @@ describe("createMailer: execFile bằng ARGV, không qua shell, lỗi không né
       t = await tmpDir("duyet-mail-");
       script = path.join(t.dir, "send.sh");
       out = path.join(t.dir, "ghi.txt");
-      await fs.writeFile(
-        script,
-        `#!/usr/bin/env bash\nprintf '%s\\n' "$FROM" "$#" "$1" "$2" > "${out}.$1"\n`,
-        { mode: 0o755 },
-      );
+      // Ghi qua TIẾN TRÌNH CON: nếu tiến trình này mở tệp để ghi thì luồng test khác (pool "threads") fork đúng lúc đó giữ ké
+      // bộ mô tả ghi, và chạy tập lệnh ngay sau bị ETXTBSY (đã đỏ thật: `gui: 1, loi: 1`).
+      execFileSync("/bin/sh", ["-c", 'cat > "$1" && chmod 755 "$1"', "sh", script], {
+        input: `#!/usr/bin/env bash\nprintf '%s\\n' "$FROM" "$#" "$1" "$2" > "${out}.$1"\n`,
+      });
     });
     afterAll(() => t.cleanup());
 
     it("nội dung nguy hiểm đi qua đúng MỘT tham số, không chạy lệnh nào, FROM đúng", async () => {
       const mau = path.join(t.dir, "da-chay-lenh");
       const noidung = `a $(touch ${mau}) \`touch ${mau}\` ; touch ${mau} # "q" 'q'`;
-      const r = await createMailer({ sendScript: script, log: () => undefined }).notify(noidung);
+      const logs: string[] = [];
+      const r = await createMailer({
+        sendScript: script,
+        log: (m: string) => logs.push(m),
+      }).notify(noidung);
+      expect(logs).toEqual([]); // đỏ thì thấy luôn mã lỗi
       expect(r).toEqual({ gui: 2, loi: 0 });
       for (const dev of ["i", "a"]) {
         const lines = (await fs.readFile(`${out}.${dev}`, "utf8")).split("\n");
