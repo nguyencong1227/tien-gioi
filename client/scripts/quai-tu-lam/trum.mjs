@@ -569,16 +569,56 @@ export function veTrum(id, buoc) {
     v.px(83, 20 + hs, p.mat);
     v.px(84, 20 + hs, p.mat);
     v.px(84, 21 + hs, 0x0a1428);
-    // --- cánh GÃY (phía GẦN, trước thân): lông ngả xám tàn, xương cánh gập lệch xuống, lông rách thưa rủ gần chạm đất
+    // --- cánh GÃY (phía GẦN, trước thân; góp ý B: bản trước giống chùm lông đuôi): cánh trên còn lông xám, khuỷu gãy LÌA lộ hai đầu
+    // xương ngà lởm chởm, cẳng cánh trơ xương TREO THẲNG xuống trước thân với vài lông rách thưa
     const LG = thang(0x8e9cb4, 5, { toi: 0x141c2c, sang: 0xe8eef8 });
-    long(54, 40, 40, 47, 3.4, LG);
-    long(40, 47, 34, 58 + hs, 2.8, LG); // cẳng cánh gãy gập ngược
-    v.px(40, 47, LG[0]);
-    v.px(39, 48, LG[0]);
-    for (let i = 0; i < 6; i++)
-      long(37 - i * 0.5, 49 + i * 1.6, 20 + i * 2.6, 60 + i * 1.2 + hs * 0.5, 2.3, LG, {
-        rach: i + 1,
-      });
+    const XG = [0x6a5c4c, 0xb8a888, 0xf0e6cc]; // xương ngà
+    const dua = nhip ? 1.6 : 0; // cẳng cánh đung đưa
+    /** Khúc xương: thân mảnh, sáng bên trái, hai đầu khớp phình. */
+    const xuong = (x0, y0, x1, y1) => {
+      net(x0, y0, x1, y1, 3, XG[0]);
+      net(x0 - 0.4, y0, x1 - 0.4, y1, 1.6, XG[2]);
+    };
+    xuong(41, 41, 34 + dua, 52); // cẳng cánh, trơ ở đoạn gần vết gãy
+    xuong(34 + dua, 52, 37 + dua, 58); // ngón cánh gập ngược
+    // lông rách xám sẫm bám nửa dưới cẳng cánh, rủ THẲNG xuống, dài ngắn xen kẽ
+    const LS = LG.map((c) => mix(c, 0x1a2438, 0.28));
+    for (const [x, y, dai, lech] of [
+      [38, 47, 11, 3],
+      [30, 52, 11, -4],
+      [36, 51, 13, 2],
+      [33, 52, 13, -1],
+    ])
+      long(x + dua * 0.8, y, x + lech + dua * 1.6, y + dai, 2.4, LS, { rach: dai });
+    // cánh trên: vai -> khuỷu, lông phủ ngắn so le
+    long(57, 40, 42, 32, 4.2, LG);
+    for (let i = 0; i < 5; i++)
+      long(54 - i * 2.6, 40 - i * 1.6, 51 - i * 2.8, 47 - i * 1.2, 2.2, LG);
+    // khuỷu gãy: đầu xương trên nhọn xiên thò khỏi lông, khe hở tối, đầu dưới vỡ răng cưa
+    v.da(
+      [
+        [45, 31.5],
+        [37, 32],
+        [41, 34],
+        [38.5, 36],
+        [45, 36],
+      ],
+      (x, y) => (y < 34 ? XG[2] : XG[1]),
+    );
+    for (const [x, y] of [
+      [38, 40],
+      [40, 39],
+      [42, 40],
+    ])
+      v.px(x, y, XG[2]);
+    for (const [x, y] of [
+      [40, 37],
+      [41, 37],
+      [42, 37],
+      [39, 38],
+      [41, 38],
+    ])
+      v.px(x, y, 0x5a1a2c); // máu tối ở vết gãy
     // vài lông rụng rời dưới đất
     long(16, 66, 24, 65, 1, L);
     long(70, 66.5, 76, 66, 1, L);

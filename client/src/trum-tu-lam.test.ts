@@ -298,6 +298,23 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
       vung(p, (r, g, _b, a) => a >= 90 && a < 255 && r > 150 && g > 120, 0, p.w, 78, 100),
     ).toBeGreaterThanOrEqual(120);
   });
+  it.each([0, 1])(
+    "Tàn Bằng Lão Tổ nhịp %i (tinh chỉnh theo B): cánh gãy LỘ XƯƠNG ngà hai phía vết gãy, máu tối ở khe gãy, lông rách sẫm rủ THẲNG xuống dưới khuỷu",
+    (b) => {
+      const p = moi("tan_bang_lao_to", b);
+      const xuong = (r: number, g: number, bb: number, a: number) =>
+        a === 255 && r === 0xf0 && g === 0xe6 && bb === 0xcc;
+      expect(vung(p, xuong, 34, 48, 30, 36)).toBeGreaterThanOrEqual(8); // đầu xương phía vai
+      expect(vung(p, xuong, 30, 46, 38, 54)).toBeGreaterThanOrEqual(12); // cẳng cánh trơ
+      expect(dem(p, (r, g, bb) => r === 0x5a && g === 0x1a && bb === 0x2c)).toBeGreaterThanOrEqual(
+        3,
+      );
+      // lông rách: xám SẪM (tối hơn hẳn đuôi / thân băng) ngay dưới khuỷu, gần chạm đất
+      const sam = (r: number, g: number, bb: number, a: number) =>
+        a === 255 && r > 70 && r < 140 && bb > r + 10 && bb < 165;
+      expect(vung(p, sam, 26, 42, 50, 66)).toBeGreaterThanOrEqual(110);
+    },
+  );
   it("Tàn Bằng Lão Tổ: cánh LÀNH giơ cao phía sau (trên-trái), cánh GÃY xám tàn rủ trước thân, mỏ móc vàng ở đầu bên phải, mắt sáng, sương băng bay", () => {
     const p = moi("tan_bang_lao_to");
     expect(
@@ -315,7 +332,7 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
         46,
         67,
       ),
-    ).toBeGreaterThanOrEqual(130);
+    ).toBeGreaterThanOrEqual(80);
     expect(dem(p, (r, g, b) => r === 0xea && g === 0xff && b === 0xff)).toBeGreaterThanOrEqual(2);
     expect(
       vung(p, (_r, _g, b, a) => a >= 80 && a < 255 && b > 220, 0, p.w, 0, p.h),
