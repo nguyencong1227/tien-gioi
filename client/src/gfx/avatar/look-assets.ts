@@ -37,7 +37,16 @@ export const AVATAR_ART_L0: AvatarArtManifest = {
   boots: [1],
   weapon: [1],
   outfits: ["dao_bao"],
-  states: ["idle", "walk", "slash", ...CAST_POSES.map(castStateOf)],
+  states: [
+    "idle",
+    "walk",
+    "run",
+    "slash",
+    ...CAST_POSES.map(castStateOf),
+    "hurt",
+    "die",
+    "meditate",
+  ],
 };
 
 /** Mọi thứ cần để dựng ngoại hình của MỘT người. */

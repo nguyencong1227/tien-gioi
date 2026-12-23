@@ -11,24 +11,89 @@ export interface CastInfo {
   until: number;
 }
 
+/** Hai điều kiện ngoài máy trạng thái cũ để chọn thân `run` / `meditate` (client tự suy: máy chủ không có trạng thái chạy). */
+export interface AvatarExtra {
+  /** `Player.meditating` công khai: đang đả tọa (chỉ khi người chơi đứng yên: `state === "idle"`). */
+  meditating?: boolean;
+  /** Đang CHẠY: vận tốc đo được >= `RUN_ENTER_RATIO` x tốc độ cơ bản (xem `nextRunning`); chỉ thay `walk`. */
+  running?: boolean;
+}
+
 /**
  * Trạng thái hoạt ảnh lớp CẦN HIỆN cho người chơi ở trạng thái cũ `state`: đang niệm chiêu (`cast.until` chưa tới) thì tư thế `cast_<tư thế>` thay cho đòn đánh / đi / đứng
- * (chiêu nào cũng đặt `slashUntil` nên ngay lúc niệm trạng thái cũ là `slash`; đang chạy thì niệm vẫn thắng đi bộ). Gục / bị đánh KHÔNG bị ghi đè. Thuần, chỉ dùng cho đường
- * hình ghép (cờ `?avatar=lop`); đường bản dựng sẵn giữ nguyên `state`.
+ * (chiêu nào cũng đặt `slashUntil` nên ngay lúc niệm trạng thái cũ là `slash`; đang chạy thì niệm vẫn thắng đi bộ). Gục / bị đánh KHÔNG bị ghi đè. Đứng yên mà đang đả tọa thì `meditate`;
+ * đang đi mà đo được chạy nhanh thì `run` thay `walk` (#2002). Thuần, chỉ dùng cho hình ghép (cờ `?avatar=lop`); đường bản dựng sẵn giữ nguyên `state`.
  */
 export function avatarWantedState(
   state: PlayerAnimState,
   cast: CastInfo | undefined,
   now: number,
+  extra?: AvatarExtra,
 ): AvatarState {
   if (cast !== undefined && now < cast.until && state !== "die" && state !== "hurt")
     return castStateOf(cast.pose);
+  if (state === "idle" && extra?.meditating === true) return "meditate";
+  if (state === "walk" && extra?.running === true) return "run";
   return state;
+}
+
+/** Vào chạy khi vận tốc đo >= 1,25 x tốc độ cơ bản (khớp `AVATAR_ANIMS` ở shared); ra khi < 1,1 x (độ trễ: đừng nhấp nháy `walk` / `run` quanh ngưỡng). */
+export const RUN_ENTER_RATIO = 1.25;
+export const RUN_EXIT_RATIO = 1.1;
+/** Một bước nhảy vị trí nhanh hơn thế (px / giây) là dịch chuyển tức thời (qua cổng, hồi sinh), không phải chạy. */
+export const SPEED_TELEPORT_PX_S = 1200;
+/** Hằng thời gian của làm mượt vận tốc (ms): vị trí người khác chỉ tới ~10 Hz, một mẫu đơn lẻ không được quyết định. */
+export const SPEED_SMOOTH_MS = 500;
+
+/** Bộ đo vận tốc của MỘT người (lưu trên thực thể). `v` px / giây đã làm mượt. */
+export interface SpeedTrack {
+  x: number;
+  y: number;
+  t: number;
+  v: number;
+  running: boolean;
+  seen: boolean;
+}
+
+export function newSpeedTrack(): SpeedTrack {
+  return { x: 0, y: 0, t: 0, v: 0, running: false, seen: false };
+}
+
+/** Cập nhật vận tốc đo (px / giây, trung bình mũ) từ vị trí `(x, y)` ở thời điểm `now` (ms). Mẫu đầu, thời gian lùi / đứng, hay bước nhảy tức thời thì đặt lại về 0. Trả vận tốc. */
+export function stepSpeedTrack(s: SpeedTrack, x: number, y: number, now: number): number {
+  const dt = now - s.t;
+  if (!s.seen || !(dt > 0) || !Number.isFinite(x) || !Number.isFinite(y)) {
+    s.seen = Number.isFinite(x) && Number.isFinite(y);
+    s.x = x;
+    s.y = y;
+    s.t = now;
+    s.v = 0;
+    return 0;
+  }
+  const inst = (Math.hypot(x - s.x, y - s.y) / dt) * 1000;
+  s.x = x;
+  s.y = y;
+  s.t = now;
+  if (inst > SPEED_TELEPORT_PX_S) {
+    s.v = 0;
+    return 0;
+  }
+  const alpha = 1 - Math.exp(-dt / SPEED_SMOOTH_MS);
+  s.v += (inst - s.v) * alpha;
+  return s.v;
+}
+
+/** Trạng thái "đang chạy" kế tiếp với độ trễ: vào khi `v >= RUN_ENTER_RATIO x base`, ra khi `v < RUN_EXIT_RATIO x base`, giữa hai ngưỡng thì giữ `prev`. `base` không hợp lệ thì không chạy. */
+export function nextRunning(prev: boolean, v: number, base: number): boolean {
+  if (!(base > 0) || !Number.isFinite(v)) return false;
+  if (v >= RUN_ENTER_RATIO * base) return true;
+  if (v < RUN_EXIT_RATIO * base) return false;
+  return prev;
 }
 
 /**
  * Trạng thái hoạt ảnh lớp cần xin cho trạng thái người chơi `state`, hoặc `null` nếu gói hình không có hình nào dùng được (cảnh vẽ bản dựng sẵn).
- * `hurt` chưa có hình thì dùng `idle` (đứng nguyên; ánh đỏ / rung vẫn do `stepTween` lo). `die` chưa có hình thì `null`: bản dựng sẵn vẽ khung ngã.
+ * `hurt` chưa có hình (gói cũ) thì dùng `idle` (đứng nguyên; ánh đỏ / rung vẫn do `stepTween` lo). `die` chưa có hình thì `null`: bản dựng sẵn vẽ khung ngã. Gói L0 hiện nay có đủ 12 trạng thái.
  */
 export function avatarStateFor(
   state: AvatarState,
