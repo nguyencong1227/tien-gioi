@@ -79,6 +79,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         "minimap-zone",
         "chat-title",
         "quick-labels",
+        "keycap",
         "bag-names",
         "rarity",
         "chuot-thap",
