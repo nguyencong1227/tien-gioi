@@ -49,6 +49,10 @@ export function buildPrecacheUrls(distDir, allFiles) {
     (rel) =>
       !rel.startsWith("/packs/") &&
       !rel.startsWith("/assets-private/") &&
+      // Ngoại hình theo lớp (cờ `?avatar=lop`, MẶC ĐỊNH TẮT; #2001 / #2002): tờ lớp + tờ vệt chiêu chỉ tải khi cờ bật, không precache cho MỌI người chơi lúc cài service worker
+      // (67 tệp ~ 375 KB và còn tăng khi I thêm áo / kiếm). Vẫn chạy được: tệp không precache đi qua đường fetch của `sw.js` (lấy mạng, lưu cache lúc dùng). Gỡ dòng này khi cờ bật mặc định.
+      !rel.startsWith("/assets/avatar/") &&
+      !rel.startsWith("/assets/avatar-fx/") &&
       !/^\/assets\/ui-debug-mock-[\w-]+\.js$/.test(rel),
   );
   const precacheUrls = ["/", ...normalFiles];
