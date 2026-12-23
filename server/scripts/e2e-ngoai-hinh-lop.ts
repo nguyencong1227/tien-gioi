@@ -192,6 +192,10 @@ async function main() {
     await login(NAME_A, "avatar=lop");
     await T.waitFor(`!!window.__scene.avatar`, "hệ ngoại hình được dựng khi cờ bật");
     ok("cờ bật: cảnh dựng hệ ngoại hình");
+    // Đếm lời gọi `texSubImage2D` của ngữ cảnh GL (tải TỪNG HÌNH CHỮ NHẬT của hàng vừa ghép, #2004) và `texImage2D` (cả trang): ca đọc ngược GPU bên dưới cần biết đường tải từng phần ĐÃ chạy thật
+    await ev(
+      `(() => { const gl = window.__scene.game.renderer.gl; window.__glUp = { sub: 0, full: 0 }; const sub = gl.texSubImage2D.bind(gl); gl.texSubImage2D = (...a) => { window.__glUp.sub++; return sub(...a); }; const full = gl.texImage2D.bind(gl); gl.texImage2D = (...a) => { window.__glUp.full++; return full(...a); }; return 1; })()`,
+    );
     await whenEnt(
       `s.shown`,
       "người chơi hiện bằng hàng ghép (bảng neo + ảnh lớp đã tải, hàng đã ghép và tải lên)",
@@ -258,6 +262,61 @@ async function main() {
     }
     ok("đi phải: hàng `walk-right`, không lật");
     await whenEnt(`s.anim.includes("|idle-")`, "dừng thì về đứng yên", 8000);
+    // GPU == canvas (#2004): đọc ngược MỌI trang `avatar-page-*` từ texture GPU (framebuffer + `readPixels`) và so với bản canvas (`getImageData`, nhân alpha). Tải từng hình chữ nhật mà
+    // sai chỗ / sai cỡ / sai nhân alpha / bỏ sót hàng thì có điểm lệch; chỉ so khi không còn trang chờ tải (hàng ghép xong đã lên GPU).
+    const gpuCheck = `(() => { const sc = window.__scene, av = sc.avatar; if (!av || av.controller.surface.pendingPages > 0) return { settled: false };
+      const gl = sc.game.renderer.gl, prevFb = gl.getParameter(gl.FRAMEBUFFER_BINDING), prevTex = gl.getParameter(gl.TEXTURE_BINDING_2D);
+      const res = { settled: true, pages: 0, solid: 0, bad: 0, first: null, sub: window.__glUp.sub, full: window.__glUp.full };
+      for (const k of sc.textures.getTextureKeys().filter((k) => k.startsWith("avatar-page-"))) {
+        const src = sc.textures.get(k).source[0], W = src.width, H = src.height, fb = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, src.glTexture.webGLTexture, 0);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { res.bad = -1; res.first = "framebuffer không đủ: " + k; gl.bindFramebuffer(gl.FRAMEBUFFER, prevFb); gl.deleteFramebuffer(fb); return res; }
+        const gpu = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, gpu);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, prevFb); gl.deleteFramebuffer(fb);
+        const cpu = src.image.getContext("2d").getImageData(0, 0, W, H).data; res.pages++;
+        for (let i = 0; i < gpu.length; i += 4) {
+          const a = cpu[i + 3]; if (a) res.solid++;
+          // GPU giữ dạng đã nhân alpha: đặc thì khớp đúng từng byte, trong suốt hẳn thì rgb = 0, nửa trong suốt cho sai số 2
+          const tol = a === 255 || a === 0 ? 0 : 2; let diff = Math.abs(gpu[i + 3] - a);
+          for (let c = 0; c < 3; c++) diff = Math.max(diff, Math.abs(gpu[i + c] - Math.round(cpu[i + c] * a / 255)));
+          if (diff > tol) { res.bad++; if (!res.first) res.first = k + " @" + ((i / 4) % W) + "," + Math.floor(i / 4 / W) + " gpu=" + [...gpu.subarray(i, i + 4)] + " cpu=" + [...cpu.subarray(i, i + 4)]; }
+        }
+      }
+      gl.bindTexture(gl.TEXTURE_2D, prevTex); return res; })()`;
+    let gpu: {
+      settled: boolean;
+      pages?: number;
+      solid?: number;
+      bad?: number;
+      first?: string | null;
+      sub?: number;
+      full?: number;
+    } = { settled: false };
+    // chờ ĐIỀU KIỆN (không `sleep` cố định): không còn trang chờ tải; hàng mới ghép chen vào giữa lệnh chờ và lệnh đọc thì ca đọc trả `settled: false` và chờ lại
+    for (let i = 0; i < 20 && !gpu.settled; i++) {
+      await T.waitFor(
+        `!!window.__scene.avatar && window.__scene.avatar.controller.surface.pendingPages === 0`,
+        "không còn trang ghép chờ tải lên GPU",
+      );
+      gpu = (await ev(gpuCheck)) as typeof gpu;
+    }
+    must(gpu.settled, "mọi trang ghép đã tải lên GPU (không còn trang chờ)");
+    must(
+      (gpu.pages ?? 0) >= 1 && (gpu.solid ?? 0) > 500,
+      `có trang ghép với điểm ảnh đặc để so (${gpu.pages} trang, ${gpu.solid} điểm)`,
+    );
+    must(
+      gpu.bad === 0,
+      `texture GPU khớp từng điểm ảnh với canvas trang (${gpu.bad} điểm lệch; đầu tiên: ${gpu.first})`,
+    );
+    must(
+      (gpu.sub ?? 0) >= 1,
+      `đường tải từng hình chữ nhật (texSubImage2D) đã chạy thật (${gpu.sub} lần; tải cả trang ${gpu.full} lần)`,
+    );
+    ok(
+      `GPU == canvas: ${gpu.pages} trang, ${gpu.solid} điểm đặc, ${gpu.sub} lần tải từng hình chữ nhật`,
+    );
     // Lấy mẫu MỖI KHUNG (trong trang, sau bước cập nhật của Phaser) từ trước đòn đánh ĐẦU TIÊN: hàng `slash` chưa ghép ở khung đó (bước `keep`), người chơi KHÔNG được nhảy về
     // bản dựng sẵn giữa đòn (thiết kế mục 7); đột biến `keep` -> `fallback` làm một khung có `me-slash-*` trong atlas.
     await ev(

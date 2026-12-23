@@ -1,7 +1,9 @@
 // Mặt vẽ của bộ ghép lớp trên Phaser (mục 81, L2 / #1999): các TRANG canvas dùng chung chứa mọi hàng đã ghép của người chơi (không texture riêng mỗi người: 50 texture
 // riêng phá ngân sách draw call bậc Thấp). Nhận hàng đã ghép từ `AvatarRowCache` (`write`), ghi vào trang tại chỗ `RowAtlas` cấp, đăng ký từng khung thành khung có tên
 // của texture, gỡ khung khi hàng bị đẩy ra (`evict`), và tải trang lên GPU bằng `flush` với TRẦN số trang mỗi khung (Phaser 3.90 tải lại CẢ trang bằng `texImage2D` mỗi
-// `refresh()`; KHÔNG dùng `CanvasTexture.update()` vì nó `getImageData` cả trang).
+// `refresh()`; KHÔNG dùng `CanvasTexture.update()` vì nó `getImageData` cả trang). Vì vậy `flush` KHÔNG `refresh()` khi tránh được: nó tải riêng HÌNH CHỮ NHẬT của từng hàng vừa ghép
+// bằng `texSubImage2D` (đo ở #2004, CPU 6x bậc Thấp: mỗi lần `texImage2D` cả trang ~5,7 ms; tải từng hàng làm JS p95 8,3-9,6 -> 6,2-6,6 ms); canvas vẫn được ghi song song
+// để `refresh()` / khôi phục ngữ cảnh GL luôn có bản đúng.
 //
 // Giao diện cảnh / texture ở đây HẸP (chỉ vài hàm của Phaser) để test bằng bản giả không cần Phaser; `WorldScene` truyền cảnh thật vào.
 import type { RawImage } from "./compose";
@@ -9,6 +11,8 @@ import type { RowSlot } from "./row-atlas";
 
 /** Phần của `Phaser.Textures.CanvasTexture` mà bề mặt dùng. */
 export interface PageTexture {
+  /** Nguồn texture của Phaser (có `glTexture` + `renderer.gl` khi chạy WebGL thật); bản giả của test không có thì `flush` lùi về `refresh()`. */
+  source?: ArrayLike<PageGlSource | undefined>;
   getContext(): {
     createImageData(w: number, h: number): { data: Uint8ClampedArray };
     putImageData(img: { data: Uint8ClampedArray }, x: number, y: number): void;
@@ -17,6 +21,53 @@ export interface PageTexture {
   remove(name: string): boolean;
   refresh(): unknown;
 }
+
+/** Phần của `WebGLRenderingContext` mà tải từng hình chữ nhật dùng. */
+export interface PageGl {
+  TEXTURE0: number;
+  TEXTURE_2D: number;
+  TEXTURE_BINDING_2D: number;
+  UNPACK_PREMULTIPLY_ALPHA_WEBGL: number;
+  UNPACK_FLIP_Y_WEBGL: number;
+  RGBA: number;
+  UNSIGNED_BYTE: number;
+  activeTexture(unit: number): void;
+  getParameter(name: number): unknown;
+  bindTexture(target: number, texture: unknown): void;
+  pixelStorei(name: number, value: number | boolean): void;
+  texSubImage2D(
+    target: number,
+    level: number,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    format: number,
+    type: number,
+    pixels: Uint8Array,
+  ): void;
+  isContextLost?(): boolean;
+}
+
+/** Phần của `Phaser.Textures.TextureSource` mà tải từng hình chữ nhật dùng (`glTexture` = `WebGLTextureWrapper`). */
+export interface PageGlSource {
+  glTexture?: { webGLTexture?: unknown; pma?: boolean; flipY?: boolean } | null;
+  renderer?: { gl?: PageGl } | null;
+}
+
+/** Hình chữ nhật vừa ghép chờ tải: điểm ảnh ĐÃ nhân alpha (khớp texture canvas của Phaser, `pma`), kích thước đúng `w * h * 4`. */
+interface PendingRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  data: Uint8Array;
+}
+
+/** Quá chừng này hình chữ nhật chờ trên MỘT trang (hoặc quá nửa trang tính theo byte) thì tải cả trang một lần cho rẻ: `refresh()` như trước. */
+export const ROW_UPLOAD_MAX_RECTS = 8;
+/** Mỗi cỡ bộ đệm giữ lại tối đa chừng này khối để dùng lại (không cấp phát mỗi lần ghi). */
+const POOL_PER_SIZE = 8;
 
 /** Phần của `Phaser.Scene` mà bề mặt dùng. */
 export interface SurfaceScene {
@@ -38,6 +89,8 @@ export interface RowSurfaceOptions {
   pageH: number;
   /** Đồng hồ (ms) đo thời gian tạo trang; mặc định `performance.now`. */
   clock?: () => number;
+  /** Tải riêng từng hình chữ nhật vừa ghép (`texSubImage2D`) thay vì cả trang khi texture là WebGL thật (mặc định BẬT; `false` = luôn `refresh()` cả trang như trước #2004). */
+  partialUpload?: boolean;
 }
 
 /** Số đo tạo trang canvas (một lần mỗi trang mới, ~8-12 ms ở CPU 4x: đo ở #2136). */
@@ -75,6 +128,10 @@ export class AvatarRowSurface {
    * đo ở #2137: heap thô bậc Thấp / Vừa / Cao cao hơn heap sau GC ~22 MB, đúng cỡ rác của ~257 lần ghi trong cửa sổ 10 s.
    */
   private readonly rowImages = new Map<number, { data: Uint8ClampedArray }>();
+  /** Hình chữ nhật chờ tải theo trang (xem `flush`). Trang nằm trong `fullPages` thì bỏ cả danh sách: tải cả trang. */
+  private readonly pendingRects = new Map<number, PendingRect[]>();
+  private readonly fullPages = new Set<number>();
+  private readonly pool = new Map<number, Uint8Array[]>();
   private created = 0;
   private createMsTotal = 0;
   private createMaxMs = 0;
@@ -151,6 +208,7 @@ export class AvatarRowSurface {
       );
     this.frames.set(key, { page: slot.page, count: frames });
     this.dirty.add(slot.page);
+    if (this.opts.partialUpload !== false) this.queueRect(slot, pixels, n);
     if (!creating) return false;
     // Lần ghi này TẠO trang: tính cả `putImageData` đầu tiên (đo ở #2136: dựng bộ đệm điểm ảnh của canvas mới nằm ở lần vẽ đầu, không phải ở `createCanvas`)
     const spent = clock() - t0;
@@ -200,8 +258,12 @@ export class AvatarRowSurface {
     for (const page of [...this.dirty].sort((a, b) => a - b)) {
       if (done.length >= maxPages) break;
       this.dirty.delete(page);
-      if (!this.scene.textures.exists(this.pageKey(page))) continue;
-      this.scene.textures.get(this.pageKey(page)).refresh();
+      if (!this.scene.textures.exists(this.pageKey(page))) {
+        this.discardRects(page);
+        continue;
+      }
+      const tex = this.scene.textures.get(this.pageKey(page));
+      if (!this.uploadRects(page, tex)) tex.refresh();
       done.push(page);
     }
     return done;
@@ -212,6 +274,7 @@ export class AvatarRowSurface {
     for (const page of pages) {
       for (const [key, f] of [...this.frames]) if (f.page === page) this.frames.delete(key);
       this.dirty.delete(page);
+      this.discardRects(page);
       this.live.delete(page);
       if (this.scene.textures.exists(this.pageKey(page)))
         this.scene.textures.remove(this.pageKey(page));
@@ -224,6 +287,110 @@ export class AvatarRowSurface {
     this.frames.clear();
     this.dirty.clear();
     this.rowImages.clear();
+    this.pool.clear();
+  }
+
+  /** Lấy bộ đệm `n` byte (dùng lại nếu có). */
+  private take(n: number): Uint8Array {
+    return this.pool.get(n)?.pop() ?? new Uint8Array(n);
+  }
+
+  private give(buf: Uint8Array): void {
+    let l = this.pool.get(buf.length);
+    if (!l) this.pool.set(buf.length, (l = []));
+    if (l.length < POOL_PER_SIZE) l.push(buf);
+  }
+
+  /** Bỏ hình chữ nhật chờ tải của trang (trang bị huỷ / dựng lại / không còn): trả bộ đệm về kho. */
+  private discardRects(page: number): void {
+    const l = this.pendingRects.get(page);
+    if (l) for (const r of l) this.give(r.data);
+    this.pendingRects.delete(page);
+    this.fullPages.delete(page);
+  }
+
+  /**
+   * Nhớ hình chữ nhật vừa ghi (bản sao ĐÃ nhân alpha: canvas của Phaser tải lên với `pma`, nên texture GPU phải giữ đúng dạng đó). Quá nhiều / quá nặng / vượt trang thì đánh dấu tải CẢ trang.
+   * `n` = số byte điểm ảnh của hàng.
+   */
+  private queueRect(slot: RowSlot, pixels: RawImage, n: number): void {
+    const page = slot.page;
+    if (this.fullPages.has(page)) return;
+    let l = this.pendingRects.get(page);
+    if (!l) this.pendingRects.set(page, (l = []));
+    const inside =
+      slot.x >= 0 &&
+      slot.y >= 0 &&
+      slot.x + pixels.w <= this.opts.pageW &&
+      slot.y + pixels.h <= this.opts.pageH;
+    let bytes = n;
+    for (const r of l) bytes += r.data.length;
+    if (
+      !inside ||
+      l.length >= ROW_UPLOAD_MAX_RECTS ||
+      bytes * 2 > this.opts.pageW * this.opts.pageH * 4
+    ) {
+      this.discardRects(page);
+      this.fullPages.add(page);
+      return;
+    }
+    const buf = this.take(n);
+    const src = pixels.data;
+    for (let i = 0; i < n; i += 4) {
+      const a = src[i + 3]!;
+      if (a === 255) {
+        buf[i] = src[i]!;
+        buf[i + 1] = src[i + 1]!;
+        buf[i + 2] = src[i + 2]!;
+      } else {
+        // trong suốt hẳn (a = 0) thì rgb = 0; nửa trong suốt thì nhân alpha như `putImageData` của canvas
+        const k = a / 255;
+        buf[i] = Math.round(src[i]! * k);
+        buf[i + 1] = Math.round(src[i + 1]! * k);
+        buf[i + 2] = Math.round(src[i + 2]! * k);
+      }
+      buf[i + 3] = a;
+    }
+    l.push({ x: slot.x, y: slot.y, w: pixels.w, h: pixels.h, data: buf });
+  }
+
+  /**
+   * Tải từng hình chữ nhật chờ của `page` lên texture GPU. `false` (người gọi `refresh()` cả trang) khi: trang được đánh dấu tải cả trang / không có gì chờ, texture không phải WebGL của Phaser
+   * (bản giả, canvas renderer), mất ngữ cảnh GL, texture lật dọc hay không nhân alpha (`pma` false: dữ liệu chờ đã nhân sẵn). Bản sao canvas luôn đã được ghi nên `refresh()` lúc nào cũng cho kết quả đúng.
+   */
+  private uploadRects(page: number, tex: PageTexture): boolean {
+    const rects = this.pendingRects.get(page);
+    const full = this.fullPages.has(page);
+    this.fullPages.delete(page);
+    if (full || !rects || rects.length === 0) {
+      this.discardRects(page);
+      return false;
+    }
+    const src = tex.source?.[0];
+    const wrapper = src?.glTexture;
+    const gl = src?.renderer?.gl;
+    if (
+      !wrapper?.webGLTexture ||
+      !gl ||
+      wrapper.flipY ||
+      wrapper.pma === false ||
+      gl.isContextLost?.()
+    ) {
+      this.discardRects(page);
+      return false;
+    }
+    // Giống `WebGLTextureWrapper._processTexture` của Phaser: gắn vào đơn vị 0, tải, trả lại texture đang gắn (Phaser giữ bản đệm trạng thái gắn texture của nó)
+    gl.activeTexture(gl.TEXTURE0);
+    const prev = gl.getParameter(gl.TEXTURE_BINDING_2D);
+    gl.bindTexture(gl.TEXTURE_2D, wrapper.webGLTexture);
+    // dữ liệu đã nhân alpha sẵn nên TẮT nhân của GL (chỉ áp dụng cho nguồn kiểu ảnh / canvas, mảng byte tuỳ trình duyệt) và không lật
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    for (const r of rects)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, r.x, r.y, r.w, r.h, gl.RGBA, gl.UNSIGNED_BYTE, r.data);
+    gl.bindTexture(gl.TEXTURE_2D, prev);
+    this.discardRects(page);
+    return true;
   }
 
   /** Trang đã có texture sống (ghi vào được ngay, không phải tạo). */
@@ -238,6 +405,7 @@ export class AvatarRowSurface {
     const tex = this.scene.textures.createCanvas(key, this.opts.pageW, this.opts.pageH);
     if (!tex) throw new Error(`Không tạo được trang ngoại hình ${key}`);
     dropReadback(tex);
+    this.discardRects(page); // texture mới còn trống: hình chữ nhật của texture cũ (nếu sót) không được tải lên nó
     this.live.add(page);
     this.created++;
     return tex;

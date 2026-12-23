@@ -76,7 +76,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO = path.resolve(__dirname, "../..");
-const DIST = path.join(REPO, "client/dist");
+// `PERF_DIST=<thư mục>`: phục vụ bản build KHÁC (vd `vite build --minify false --outDir /dev/shm/...` để hồ sơ CPU `--cpuprofile` có tên hàm đọc được); mặc định `client/dist`.
+const DIST = process.env.PERF_DIST
+  ? path.resolve(process.env.PERF_DIST)
+  : path.join(REPO, "client/dist");
 const DOC_PATH = path.join(REPO, "docs/HIEU_NANG_DI_DONG.md");
 const BUDGET_PATH = path.join(REPO, "client/perf-budget.json");
 const RESULTS_JSON_PATH = path.join(REPO, "docs/perf-mobile-results.json");
@@ -115,6 +118,8 @@ const filterCpu = getArg("cpu");
 // `--only a,b`: chỉ đo các kịch bản có id này (đo nhanh một nhóm; không ghi đè docs trừ khi có --write)
 const filterOnly = getArg("only");
 const forceWrite = args.includes("--write");
+// `--cpuprofile <thư mục>`: ghi hồ sơ lấy mẫu CPU (CDP `Profiler`, 200 us) của ĐÚNG cửa sổ đo mỗi kịch bản vào `<thư mục>/<id>.cpuprofile` (soi hàm nào tốn thời gian; không đổi số đo chính)
+const cpuProfileDir = getArg("cpuprofile");
 // `--scenery-pairs`: CHỈ nhóm cặp cảnh quan (#2156); `--repeat N`: lặp cả danh sách N lượt (xen kẽ nền / ứng viên) để lấy trung vị
 const wantSceneryPairs = args.includes("--scenery-pairs");
 const repeatParsed = parseRepeat(getArg("repeat"));
@@ -822,7 +827,19 @@ try {
     // Thu thập mẫu trong 5 giây
     const sampleDurationMs = isQuick ? 3000 : (sc.sampleMs ?? 5000);
     console.log(`  - Đang thu thập mẫu hiệu năng trong ${sampleDurationMs / 1000} giây...`);
+    if (cpuProfileDir) {
+      await cdpSend("Profiler.enable");
+      await cdpSend("Profiler.setSamplingInterval", { interval: 200 });
+      await cdpSend("Profiler.start");
+    }
     await sleep(sampleDurationMs);
+    if (cpuProfileDir) {
+      const prof = await cdpSend("Profiler.stop");
+      fs.mkdirSync(cpuProfileDir, { recursive: true });
+      const out = path.join(cpuProfileDir, `${sc.id}.cpuprofile`);
+      fs.writeFileSync(out, JSON.stringify(prof?.result?.profile ?? {}));
+      console.log(`  - Hồ sơ CPU: ${out}`);
+    }
 
     const snapRes = await cdpSend("Runtime.evaluate", {
       expression: `JSON.stringify(window.__tgPerf.snapshot())`,
