@@ -780,7 +780,8 @@ html.gd-tulam .shop-act-btn:active:not(:disabled) {
       inset 0 0 0 3px rgba(201, 162, 74, 0.22);
   }
 
-  /* đã tích: ấn vàng, dấu tích mực kiểu pixel (bảy cột 2 x 4 px, không tải hình) */
+  /* đã tích: ấn vàng, dấu tích mực kiểu pixel (bảy cột 2 x 4 px, không tải hình). Toạ độ tính cho ô 22 x 22 px của style.css: đổi cỡ ô thì phải tính lại
+     (ca canh UI-07 đỏ khi cỡ ô khác 22) */
   html.gd-tulam .set-row.toggle input[type="checkbox"]:checked,
   html.gd-tulam .sk-filter-check input[type="checkbox"]:checked {
     background-color: rgba(201, 162, 74, 1);

@@ -1,8 +1,9 @@
 /* global console, process */
-// Ảnh CHỤP THẬT giao diện tự làm đang chạy (`gd-tulam`) cho TRANG DUYỆT (#2381): UI-01 khung bảng, UI-03 ba thanh, UI-04 ô đan dược,
-// UI-06 vạch + góc ke, UI-08 bốn nút tròn. Năm mã này CSS đã phủ nên không vẽ hình mới: chụp máy tính 1280x720 DPR 1 bằng `quay-giao-dien.mjs`
-// rồi cắt đúng cỡ `co_goc` của cột "Hiện tại" để so một đối một. Chỗ cắt tính từ HỘP đo trong trang, không ghi cứng toạ độ.
+// Ảnh CHỤP THẬT giao diện tự làm đang chạy (`gd-tulam`) cho TRANG DUYỆT (#2381): UI-01 khung bảng, UI-02 nút, UI-03 ba thanh, UI-04 ô đan dược,
+// UI-06 vạch + góc ke, UI-07 ô tích, UI-08 bốn nút tròn. Bảy mã này CSS đã phủ nên không vẽ hình mới: chụp máy tính 1280x720 DPR 1 bằng `quay-giao-dien.mjs`
+// rồi cắt đúng cỡ `co_goc` của cột "Hiện tại" để so một đối một (UI-02 cao 46 thay vì 36: nút nay 38 px và có nhãn phím nhô lên). Chỗ cắt tính từ HỘP đo trong trang, không ghi cứng toạ độ.
 // Chạy: npm run build -w client && node client/scripts/giao-dien/chup-ui.mjs [thư mục tu-lam]. Ảnh phụ thuộc phông của máy nên test không sinh lại để so.
+// Nền bản đồ động lộ qua mép HUD nên hai lượt chụp có thể lệch vài điểm rìa: phần giao diện không đổi thì đừng commit ảnh chụp lại.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -22,6 +23,13 @@ export const CHUP = {
     goc: (h) => [[h["char-modal"][0], h["char-modal"][1]]],
     chu_thich:
       "ảnh chụp bản tự làm ĐANG BẬT trong game: góc trên trái hộp 'Đạo Thể', nét viền kép, góc ke vàng, nền mực",
+  },
+  "UI-02": {
+    tam: ["hud", "char"],
+    co: [80, 46],
+    goc: (h) => [h["btn-char"], h["btn-char"]].map(([x, y]) => [x, y - 8]), // chừa nhãn phím nhô lên 7 px
+    chu_thich:
+      "ảnh chụp bản tự làm ĐANG BẬT trong game: hai nút menu, khung 1 cả hai lúc thường, khung 2 nút 'Nhân vật' đang mở bảng (sáng vàng)",
   },
   "UI-03": {
     tam: "hud",
@@ -55,6 +63,20 @@ export const CHUP = {
     chu_thich:
       "ảnh chụp bản tự làm ĐANG BẬT trong game: khung 1 vạch nét bút dưới tiêu đề, khung 2 góc ke dưới trái của hộp 'Đạo Thể'",
   },
+  "UI-07": {
+    tam: "settings",
+    co: [287, 22],
+    // ba khung: thanh trượt, ô ĐÃ tích, ô CHƯA tích; mép phải của mỗi khung là mép phải của hàng
+    goc: (h) => {
+      const [cx, , cw] = h["set-ctrl"];
+      return ["set-bgm-vol", "set-mute", "set-hide-names"].map((id) => [
+        cx + cw - 287,
+        h[id][1] + h[id][3] / 2 - 11,
+      ]);
+    },
+    chu_thich:
+      "ảnh chụp bản tự làm ĐANG BẬT trong game (Cài đặt): khung 1 thanh trượt (giữ hình gốc, vàng), khung 2 ô đã tích (ấn vàng, dấu tích pixel), khung 3 ô chưa tích",
+  },
   "UI-08": {
     tam: "hud",
     co: [156, 156],
@@ -81,9 +103,10 @@ export function docHop(text) {
 }
 
 /** Cắt các khung cùng cỡ thành một dải ngang; ra ngoài ảnh thì báo lỗi (bố cục đã đổi). */
-export function cat(img, goc, [w, h]) {
+export function cat(anh, goc, [w, h]) {
   const s = new Surface(w * goc.length, h);
   goc.forEach(([gx, gy], k) => {
+    const img = Array.isArray(anh) ? anh[k] : anh;
     const [x0, y0] = [Math.round(gx), Math.round(gy)];
     if (!(x0 >= 0 && y0 >= 0 && x0 + w <= img.w && y0 + h <= img.h))
       throw new Error(`Vùng cắt ra ngoài ảnh: ${x0},${y0} ${w}x${h}`);
@@ -106,16 +129,23 @@ if (isMain) {
       process.execPath,
       [
         fileURLToPath(new URL("../quay-giao-dien.mjs", import.meta.url)),
-        ...["--out", tmp, "--bang", "CharModal"],
-        ...["--js", "window.__ui.onInv({ slots: [{ itemId: 'hoi_huyet_dan', qty: 12 }], cd: {} })"],
+        ...["--out", tmp, "--bang", "CharModal,SettingsModal"],
+        ...[
+          "--js",
+          "window.__ui.onInv({ slots: [{ itemId: 'hoi_huyet_dan', qty: 12 }], cd: {} }); document.getElementById('set-mute').checked = true",
+        ],
       ],
       { stdio: "inherit" },
     );
     const hop = docHop(fs.readFileSync(path.join(tmp, "gd-may-tinh-hop.json"), "utf-8"));
+    const nho = {};
+    const doc = (t) =>
+      (nho[t] ??= decodePNG(fs.readFileSync(path.join(tmp, `gd-may-tinh-${t}.png`))));
     const moi = {};
     for (const [ma, c] of Object.entries(CHUP)) {
-      const img = decodePNG(fs.readFileSync(path.join(tmp, `gd-may-tinh-${c.tam}.png`)));
       const goc = c.goc(hop);
+      // một ảnh cho mọi khung, hoặc mỗi khung một ảnh (UI-02: cùng chỗ, trước và sau khi mở bảng)
+      const img = goc.map((_, k) => doc(Array.isArray(c.tam) ? c.tam[k] : c.tam));
       fs.mkdirSync(path.join(dir, ma), { recursive: true });
       fs.writeFileSync(path.join(dir, ma, "T.png"), cat(img, goc, c.co).toPNG());
       moi[ma] = {

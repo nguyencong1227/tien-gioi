@@ -91,6 +91,7 @@
     "e2e:minimap-zone": "node ../client/scripts/check-minimap-zone.mjs",
     "e2e:chat-title": "node ../client/scripts/check-chat-title.mjs",
     "e2e:quick-labels": "node ../client/scripts/check-quick-labels.mjs",
+    "e2e:keycap": "node ../client/scripts/check-keycap.mjs",
     "e2e:bag-names": "node ../client/scripts/check-bag-names.mjs",
     "e2e:rarity": "node ../client/scripts/check-rarity.mjs",
     "e2e:chuot-thap": "node ../client/scripts/check-chuot-thap.mjs",
