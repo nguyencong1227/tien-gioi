@@ -41,7 +41,7 @@ export interface WardrobeDeps {
   /** Tin `wardrobe` thô gần nhất (chưa tin: `readWardrobe` làm sạch). */
   getWardrobeRaw: () => unknown;
   /** Ngoại hình công khai của chính mình (`Player.look`, `Player.gender`) hoặc `undefined` khi chưa vào phòng. */
-  getAppearance: () => { look: unknown; gender: unknown } | undefined;
+  getAppearance: () => { look: unknown; gender: unknown; robe?: unknown } | undefined;
   /** Gửi `lookSet` (nội dung đã qua `lookSetPayload`). */
   onLookSet: (msg: { look: string }) => void;
   /** Giờ (ms) — tiêm vào để kiểm thử. */
@@ -97,7 +97,7 @@ function render(): void {
   $("wd-status").textContent = wd
     ? ""
     : "Chưa nhận được tủ đồ từ máy chủ: chỉ hiện mục có sẵn cho mọi người.";
-  ensurePreview().core.setLook(gender, current);
+  ensurePreview().core.setLook(gender, current, app?.robe);
 }
 
 function ensurePreview(): LookPreview {
