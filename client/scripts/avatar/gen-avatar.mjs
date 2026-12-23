@@ -11,6 +11,7 @@ import process from "node:process";
 import { MA_CHOANG } from "./ao-choang.mjs";
 import { MA_HAI } from "./hai.mjs";
 import { MA_MU, muTile } from "./mu.mjs";
+import { MA_PHU_KIEN } from "./phu-kien.mjs";
 import { fileURLToPath, URL } from "node:url";
 import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC, OUTFITS_NT } from "./compose.mjs";
 import { writeGlow, writeGlowShots, writeGlowTuLam } from "./fx-glow.mjs";
@@ -165,6 +166,17 @@ export function writeMu(dir) {
         path.join(dir, S.id, `hat-${m}.png`),
         tileSheet(S, 1, (dr) => muTile(S, dr, m)).toPNG(),
       );
+}
+
+/** Phụ kiện (ô `accessory`): cùng lưới khung với y phục, riêng mỗi giới; thư mục RIÊNG `phu-kien/<cỡ>/`, CHƯA vào gói game (client chưa có lớp `accessory`). */
+export function writePhuKien(dir) {
+  for (const S of Object.values(SIZES))
+    for (const g of GENDERS)
+      for (const m of MA_PHU_KIEN)
+        write(
+          path.join(dir, S.id, `accessory-${m}-${g}.png`),
+          bodySheet(S, g, "accessory", { ...LOOKS[g], phuKien: m }).toPNG(),
+        );
 }
 
 export function writeLayers(dir) {
@@ -352,6 +364,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   writeNgoaiTrang(arg("--ngoai-trang", "docs/art/ngoai-hinh/ngoai-trang"));
   writeHai(arg("--hai", "docs/art/ngoai-hinh/hai"));
   writeMu(arg("--mu", "docs/art/ngoai-hinh/mu"));
+  writePhuKien(arg("--phu-kien", "docs/art/ngoai-hinh/phu-kien"));
   writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeFxTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeThrustTuLam(arg("--tu-lam", "docs/art/tu-lam"));
