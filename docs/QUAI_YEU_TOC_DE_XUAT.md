@@ -247,25 +247,31 @@ Rơi cấp tộc (`toc.ho_cop.roi`): Yêu Bì (0,4), Hổ Nha (0,35), Hổ Cốt
 2. **Sách chiêu:** mặc định KHÔNG làm đợt 1 (chung câu hỏi 2 mục 8); nếu làm lấy hệ `kim` / `hỏa` / `phong`.
 3. **Bộ trang bị Hóa Thần:** Liệt Hổ Hoang bậc Hóa Thần → **PHỤ THUỘC bộ V** (đồ Hóa Thần chưa có, `KHUNG_HOA_THAN.md` mục 1 — Nguyên Anh đã có bộ IV nhưng Hóa Thần cần bộ V TRƯỚC khi mở bãi); giai đoạn 2 PHẢI kèm bộ V hoặc chờ bộ V xong, KHÔNG thì mô hình báo "không loài nào săn được" (Hóa Thần sơ kỳ). Đây là điểm KHÁC trọng với U Hùng Lĩnh (mục 9.7.3, cùng bậc Nguyên Anh đã có đồ).
 
-## 11. Linh Viên Sơn (bản đồ `linh_vien_son`; yêu tộc Vượn/Viên; Hóa Thần → Luyện Hư; quái thường + tinh anh + 2 trùm sinh sẵn < ~70, <= 6 trùm)
+## 11. Linh Viên Sơn (bản đồ `linh_vien_son`; yêu tộc Vượn/Viên; Hóa Thần; quái thường + tinh anh + 2 trùm sinh sẵn < ~70, <= 6 trùm)
 
-Bản đồ yêu tộc thứ năm (**HOÀN TẤT chuỗi A5** — Hồ / Xà / Hùng / Hổ / Viên; issue **#2247** — nhánh phụ của **Uy Vân Kinh** theo `COT_TRUYEN.md` mục 11.3, PR #2252 đã merge nhưng **TRỐNG**). Tổng sinh sẵn **60 thường+tinh anh + 2 trùm = 62** (giữ `< ~70` như mục 9 / 10). KHÁC trọng mục 9 / 10: **Linh Viên Sơn nguyên bản bậc "Hóa Thần → Luyện Hư"** (cao hơn Hổ "Hóa Thần" một bậc — `COT_TRUYEN.md` mục 11.3), nên SỐ neo **SUY RA** ở CẢ hai bậc Hóa Thần (r=5) VÀ Luyện Hư (r=6) (`KHUNG_HOA_THAN.md` mục 4.1 — quái chưa sinh, `MONSTER_CAP` = 0, KHÔNG có quái thật cùng bậc để neo). Nguồn: `/content/enemies/yeu_thu/*.yaml` lọc `toc: "vien"` + `/content/world/toc_yeu.yaml` `toc.vien` (sổ lore G `docs/SO_LORE_YEU_TOC.md` mục 5 — 9 loài đã ghi đủ: 6 thường + 1 tinh anh `vien_tinh_anh` + 2 trùm `vien_lao_to` / `thinh_phap_vien_vuong`). Hệ nguồn (tho): đông; cá thể chủ yếu **thổ + kim** (+ vài loài mộc) — đặt `MonsterKind.element` theo từng loài để chiêu người chơi khắc / bị khắc, nhớ đo lại `huntFight`. Đặc trưng tộc: **hiếu học, bắt chước người** — học chiêu / kinh chỉ qua một lần thấy; `Tâm Viên Ý Mã` = chiêu khống chế (`khong_che` ở nguồn; phần "nhại" chỉ ở lore), `Phi Thạch Kích` = ném đá từ xa. **CHƯA nhập dữ liệu** nên CHƯA thêm dòng `NGUON_NOI_DUNG.md` mục 3 (làm giai đoạn 2).
+Bản đồ yêu tộc thứ năm (**HOÀN TẤT chuỗi A5** — Hồ / Xà / Hùng / Hổ / Viên; issue **#2247** — nhánh phụ của **Uy Vân Kinh** theo `COT_TRUYEN.md` mục 11.3, PR #2252 đã merge nhưng **TRỐNG**). Tổng sinh sẵn **60 thường+tinh anh + 2 trùm = 62** (giữ `< ~70` như mục 9 / 10). **Bậc: cả bản đồ Hóa Thần (r=5), đã chốt ở #2420** (lý do ở 11.1). Nguồn: `/content/enemies/yeu_thu/*.yaml` lọc `toc: "vien"` + `/content/world/toc_yeu.yaml` `toc.vien` (sổ lore G `docs/SO_LORE_YEU_TOC.md` mục 5 — 9 loài đã ghi đủ: 6 thường + 1 tinh anh `vien_tinh_anh` + 2 trùm `vien_lao_to` / `thinh_phap_vien_vuong`). Hệ nguồn (tho): đông; cá thể chủ yếu **thổ + kim** (+ vài loài mộc) — đặt `MonsterKind.element` theo từng loài để chiêu người chơi khắc / bị khắc, nhớ đo lại `huntFight`. Đặc trưng tộc: **hiếu học, bắt chước người** — học chiêu / kinh chỉ qua một lần thấy; `Tâm Viên Ý Mã` = chiêu khống chế (`khong_che` ở nguồn; phần "nhại" chỉ ở lore), `Phi Thạch Kích` = ném đá từ xa. **CHƯA nhập dữ liệu** nên CHƯA thêm dòng `NGUON_NOI_DUNG.md` mục 3 (làm giai đoạn 2).
 
-### 11.1. Neo số — năm vai mẫu SUY RA (Hóa Thần r=5 → Luyện Hư r=6, `KHUNG_HOA_THAN.md` mục 4.1)
+### 11.1. Bậc và neo số — năm vai mẫu Hóa Thần thật (`shared/src/game.ts`)
 
-| Vai (mẫu) | Hóa Thần r=5 (máu / công / exp / cấp) | Luyện Hư r=6 |
-| --- | ---: | ---: |
-| Gồng lao (Hàn Lang) | 7.817 / 464 / 7.920 / 19 | 13.943 / 805 / 47.520 / 22 |
-| Bắn đạn (Phong Nha) | 7.547 / 543 / 9.120 / 20 | 13.462 / 943 / 54.720 / 23 |
-| Dày, đập đất (Cốt Tượng) | 31.807 / 216 / 15.480 / 20 | 56.732 / 375 / 92.880 / 23 |
-| Đòn nặng + độc (Độc Tước) | 12.669 / 899 / 16.560 / 21 | 22.597 / 1.562 / 99.360 / 24 |
-| Trùm (Thiên Hàn Vương) | 221.030 / 422 / 230.400 / 24 | 394.242 / 732 / 1.382.400 / 27 |
+**Quyết định (#2420): một bậc cho cả bản đồ, Hóa Thần (r=5).** `COT_TRUYEN.md` mục 11.3 ghi "Hóa Thần - Luyện Hư"; đề xuất này lấy đầu dưới vì:
 
-Vượn = nhanh nhẹn, leo trèo, ném đá chính xác, giỏi nhại → vai CHÍNH là **Bắn đạn** (ném đá `Phi Thạch Kích` + chiêu khống chế `Tâm Viên Ý Mã` (nguồn `khong_che`, phần "nhại" ở lore) — nhiều loài nhất), vai phụ **Gồng lao** (cắn `Yêu Nha Phệ`, vượn non) và **Đòn nặng** (thân đồng da sắt `Mãnh Phác`). Giữ `attackCd` 1.000-1.600 ms, `speed` cao cho vượn nhanh (~175-195, KHÔNG vượt ~200 — `realms.ts` tốc độ người chơi dừng ở 198), `radius` 12-20 (vượn thon, nhỏ hơn hổ / gấu), `aggro` 240-320 (hiếu chiến, canh lối yêu vực). exp theo `KHUNG_HOA_THAN.md` mục 4.1 (Hóa Thần ~7.900-16.600; Luyện Hư ~47.500-99.400 / loài thường; trùm ~1.382.400). **Số là ĐIỂM KHỞI ĐẦU SUY RA** (chưa đo thực tế, quái chưa sinh) — giai đoạn 2 hiệu chỉnh bằng `huntRate` / `huntFight`; **KHÁC trọng mục 9:** KHÔNG có quái thật cùng bậc để neo (KHÁC U Hùng neo quái Nguyên Anh thật); **cao hơn mục 10 một bậc** (Hóa Thần → Luyện Hư thay vì chỉ Hóa Thần).
+- Bản đồ cha Uy Vân Kinh là Hóa Thần, người chơi đi qua cổng phụ gặp quái cùng bậc.
+- Có quái thật cùng bậc để neo (bảng dưới). Luyện Hư chỉ có neo ở Triều Khư, một nhánh khác.
+- Trộn hai bậc trong một bãi 62 con thì phải chờ cả bộ V lẫn bộ VI, và khó chỉnh tu vi / giờ.
+
+| Vai | Neo (quái Uy Vân Kinh / Lang Hoang) | máu / công / exp / cấp |
+| --- | --- | ---: |
+| Gồng lao | Ngạ Quỷ `nga_quy` (= Dã Lang `da_lang`) | 6.644 / 394 / 6.732 / 19 |
+| Bắn đạn | Huyết Ảnh `huyet_anh` | 7.547 / 543 / 9.120 / 20 |
+| Dày, đập đất | Cương Thi `cuong_thi` | 30.217 / 205 / 14.706 / 20 |
+| Đòn nặng | Huyết Mị `huyet_mi` | 11.402 / 809 / 14.904 / 21 |
+| Trùm giữa / trùm chương | `huyet_hai_lao_ma` / `huyet_ma_ho_phap` | 99.500 / 190 / 103.680 / 22 và 221.030 / 422 / 230.400 / 24 |
+
+Vượn = nhanh nhẹn, leo trèo, ném đá chính xác, giỏi nhại → vai CHÍNH là **Bắn đạn** (ném đá `Phi Thạch Kích` + chiêu khống chế `Tâm Viên Ý Mã`), vai phụ **Gồng lao** (cắn `Yêu Nha Phệ`, vượn non) và **Đòn nặng** (thân đồng da sắt `Mãnh Phác`). Giữ `attackCd` 1.000-1.600 ms, `speed` ~175-195 (KHÔNG vượt ~200: tốc độ người chơi dừng ở 198), `radius` 12-20, `aggro` 240-320. **Số là điểm khởi đầu, KHÔNG dùng nguyên:** lát A1 đo bằng `huntRate` / `monsterEconomy` (`server/src/balance/simulate.ts`); Hổ-A1 (#2429) đã phải hạ công và exp của đòn nặng vì không ai solo được.
 
 ### 11.2. Quái thường + tinh anh (7 loài: 6 thường + 1 tinh anh; `minDanger` tăng cùng exp — sâu hơn về phía đỉnh núi + mái chùa)
 
-| id dự kiến | Tên (nguồn) | Hệ | Vai (neo Hóa Thần → Luyện Hư) | `minDanger` | Số | Nét chiến đấu (từ chiêu nguồn) | Khoá nguồn |
+| id dự kiến | Tên (nguồn) | Hệ | Vai (neo Hóa Thần, 11.1) | `minDanger` | Số | Nét chiến đấu (từ chiêu nguồn) | Khoá nguồn |
 | --- | --- | --- | --- | ---: | ---: | --- | --- |
 | `da_vien` | Dã Viên | thổ | Gồng lao x0,85 (vượn hoang chưa khai linh trí, nhỏ hơn) | 0,10 | 14 | Mới biết ném đá và giật đồ; giật được túi ai thì trèo cây lục từng món (`Yêu Nha Phệ`, `Phi Thạch Kích`) | `enemy.da_vien` |
 | `vien_con` | Bạch Viên | mộc + thổ | Gồng lao x0,9 | 0,20 | 12 | Vượn trắng xếp bằng trên đá, tay lần chuỗi quả rừng; nhại tiếng tụng kinh chưa hiểu (`Yêu Nha Phệ`, `Phi Thạch Kích`, `Tâm Viên Ý Mã`) | `enemy.vien_con` |
@@ -281,10 +287,10 @@ Tổng 60 (14+12+10+8+5+6+5); `minDanger` tăng cùng exp (sâu hơn về phía 
 
 | id dự kiến | Tên | Vai / số (gợi ý) | Bộ chiêu (mô tả; soạn `bosses.ts`, mục 42) | Nguồn |
 | --- | --- | --- | --- | --- |
-| `vien_lao_to` | **Đại Thánh Viên** (trùm giữa, ~55 % trùm chương) | Trùm: ~130-150k / ~560 / cấp ~22-23, hệ mộc + kim (neo Cốt Tượng r=6 slam + Độc Tước) | giai đoạn 1: **Mãnh Phác Sơn Hà** (đòn nặng vòng lớn, `charge` + `slam`), **Yêu Hống** (thét, `cone` + giảm nhận/buff); từ 55 %: cuồng nộ (công +20 %). *"Cụ vượn trên đỉnh Linh Viên Sơn, ngồi thiền đến khi rêu bám lên vai. Truyền rằng chữ nào nó nghe, chữ ấy thành đạo."* | `enemy.vien_lao_to` + `chieu` Mãnh Phác / Yêu Hống |
-| `thinh_phap_vien_vuong` | **Thính Pháp Viên Vương** (trùm chương) | Trùm: ~390-400k / ~732 / cấp ~27, hệ kim + thổ (neo Thiên Hàn Vương r=6) | giai đoạn 1: **Kim Cương Phục Ma** (đòn nặng + giáp, `charge` + `buff`), **Tâm Viên Ý Mã** (nguồn `chieu.vien_bat_chuoc`: chiêu KHỐNG CHẾ `khong_che`, `uy` 0,6, hồi 4; phần "nhại" chỉ nằm ở mô tả lore, KHÔNG sao chép đòn), **Yêu Huyết Tái Sinh** (hồi máu "cắt được", `heal`; #1606); từ 50 %: **Gọi con** (gọi 1 Thính Kinh Bạch Viên `summon`; nguồn `bay` `enemy.thinh_kinh_bach_vien` x1; `phan_chan` là đặc tính phản chấn RIÊNG ở `dac_tinh`, không phải gọi con); từ 25 %: cuồng nộ. *"Ba trăm năm ngồi dưới hiên chùa nghe tụng kinh, học được cả thế quyền của võ tăng. Ngươi ra chiêu nào, nó nhìn một lần rồi đánh trả đúng chiêu ấy."* | `enemy.thinh_phap_vien_vuong` + `chieu` Kim Cương Phục Ma / Tâm Viên Ý Mã / Yêu Huyết Tái Sinh |
+| `vien_lao_to` | **Đại Thánh Viên** (trùm giữa, ~45 % máu trùm chương) | Trùm: ~99.500 / ~190 / cấp 22, hệ mộc + kim (neo `huyet_hai_lao_ma`) | giai đoạn 1: **Mãnh Phác Sơn Hà** (đòn nặng vòng lớn, `charge` + `slam`), **Yêu Hống** (thét, `cone` + giảm nhận/buff); từ 55 %: cuồng nộ (công +20 %). *"Cụ vượn trên đỉnh Linh Viên Sơn, ngồi thiền đến khi rêu bám lên vai. Truyền rằng chữ nào nó nghe, chữ ấy thành đạo."* | `enemy.vien_lao_to` + `chieu` Mãnh Phác / Yêu Hống |
+| `thinh_phap_vien_vuong` | **Thính Pháp Viên Vương** (trùm chương) | Trùm: ~221.000 / ~422 / cấp 24, hệ kim + thổ (neo `huyet_ma_ho_phap`) | giai đoạn 1: **Kim Cương Phục Ma** (đòn nặng + giáp, `charge` + `buff`), **Tâm Viên Ý Mã** (nguồn `chieu.vien_bat_chuoc`: chiêu KHỐNG CHẾ `khong_che`, `uy` 0,6, hồi 4; phần "nhại" chỉ nằm ở mô tả lore, KHÔNG sao chép đòn), **Yêu Huyết Tái Sinh** (hồi máu "cắt được", `heal`; #1606); từ 50 %: **Gọi con** (gọi 1 Thính Kinh Bạch Viên `summon`; nguồn `bay` `enemy.thinh_kinh_bach_vien` x1; `phan_chan` là đặc tính phản chấn RIÊNG ở `dac_tinh`, không phải gọi con); từ 25 %: cuồng nộ. *"Ba trăm năm ngồi dưới hiên chùa nghe tụng kinh, học được cả thế quyền của võ tăng. Ngươi ra chiêu nào, nó nhìn một lần rồi đánh trả đúng chiêu ấy."* | `enemy.thinh_phap_vien_vuong` + `chieu` Kim Cương Phục Ma / Tâm Viên Ý Mã / Yêu Huyết Tái Sinh |
 
-2 trùm → thoả "<= 6 trùm sinh sẵn". **Điểm khác về cơ chế (A đã chốt, comment 7861951045 ở #2279):** theo nguồn Tâm Viên Ý Mã chỉ là chiêu khống chế (`khong_che`), phần "nhại" nằm ở lore; `phan_chan` là đặc tính phản chấn riêng; Tiên Giới không có cơ chế nào trong hai thứ (grep `shared/` rỗng) và KHÔNG thêm cơ chế copy đòn / phản chấn mới (mục 83: cần hệ mới thì DỪNG). Dựng Tâm Viên Ý Mã bằng một chiêu khống chế của bộ chiêu trùm sẵn có (mục 42, qua `boss-data-dodge`), phần nhại chỉ ở mô tả; gọi con bằng `summon` sẵn có. Trùng vai với Thiên Hàn Vương r=6 (charger + slam) nhưng đổi hệ (kim + thổ thay thuy) + regen + summon + chiêu khống chế → khác biệt chiến đấu.
+2 trùm → thoả "<= 6 trùm sinh sẵn". **Điểm khác về cơ chế (A đã chốt, comment 7861951045 ở #2279):** theo nguồn Tâm Viên Ý Mã chỉ là chiêu khống chế (`khong_che`), phần "nhại" nằm ở lore; `phan_chan` là đặc tính phản chấn riêng; Tiên Giới không có cơ chế nào trong hai thứ (grep `shared/` rỗng) và KHÔNG thêm cơ chế copy đòn / phản chấn mới (mục 83: cần hệ mới thì DỪNG). Dựng Tâm Viên Ý Mã bằng một chiêu khống chế của bộ chiêu trùm sẵn có (mục 42, qua `boss-data-dodge`), phần nhại chỉ ở mô tả; gọi con bằng `summon` sẵn có. Trùng vai charger + slam với các trùm trước nhưng đổi hệ (kim + thổ thay thuy) + regen + summon + chiêu khống chế → khác biệt chiến đấu.
 
 ### 11.4. Hình mượn qua `art: { like, tint? }` (#2046 đã merge; D ghi dữ liệu, KHÔNG vẽ)
 
@@ -292,7 +298,7 @@ Vượn (dáng thân dài, tay dài, đi bằng bàn chân) **KHÔNG có khung q
 
 ### 11.5. Vật phẩm rơi (nguyên liệu; tên Tiên Giới `*_tg` placeholder)
 
-Khóa nguồn `/content/world/toc_yeu.yaml` `toc.vien.roi` (rơi cấp tộc — **đã đối chiếu `content-ClG6Ha-i.json`, cả 6 khoá đều EXISTS**) + rơi riêng từng con (SO_LORE mục 5). Ghi theo bậc Hóa Thần → Luyện Hư.
+Khóa nguồn `/content/world/toc_yeu.yaml` `toc.vien.roi` (rơi cấp tộc — **đã đối chiếu `content-ClG6Ha-i.json`, cả 6 khoá đều EXISTS**) + rơi riêng từng con (SO_LORE mục 5). Ghi theo bậc Hóa Thần.
 
 | id dự kiến | Tên | Nguồn | Rơi từ (đề xuất) | Dùng ở |
 | --- | --- | --- | --- | --- |
@@ -314,4 +320,4 @@ Rơi cấp tộc (`toc.vien.roi`, đã đối chiếu `content-ClG6Ha-i.json`): 
 1. **Khung hình vượn + kind trùm:** (a) Vượn KHÔNG có khung quadruped chuẩn — mượn `ho` / `lang` + tint (mặc định) HOẶC A vẽ khung linh trưởng riêng; **CẦN A chốt tại lát A**. (b) Kind trùm: mặc định thêm kind trùm mới mượn khung `ho` cỡ lớn qua `art` (chung câu hỏi 1 mục 8).
 2. **Cơ chế "nhại chiêu" (Tâm Viên Ý Mã / Thính Pháp Viên Vương): A ĐÃ CHỐT (comment 7861951045 ở #2279).** Theo nguồn đây là chiêu khống chế (`khong_che`, `uy` 0,6, hồi 4), phần "nhại" chỉ ở lore; `phan_chan` là đặc tính phản chấn riêng. KHÔNG thêm cơ chế copy đòn / phản chấn mới: dựng bằng chiêu khống chế của bộ chiêu trùm sẵn có, gọi con bằng `summon` sẵn có.
 3. **Sách chiêu:** mặc định KHÔNG làm đợt 1 (chung câu hỏi 2 mục 8); nếu làm lấy hệ `thổ` / `kim`.
-4. **Bộ trang bị Hóa Thần:** Linh Viên Sơn bậc Hóa Thần → Luyện Hư, PHỤ THUỘC bộ V (đồ Hóa Thần, `KHUNG_HOA_THAN.md` mục 1) TRƯỚC khi mở bãi — giống Liệt Hổ Hoang (mục 10.7.3); giai đoạn 2 PHẢI kèm bộ V hoặc chờ bộ V xong, KHÔNG thì mô hình báo "không loài nào săn được". Phần Luyện Hư (r = 6) PHỤ THUỘC thêm **bộ VI (đồ Luyện Hư)**: bộ đồ trước, bãi sau.
+4. **Bộ trang bị Hóa Thần:** bãi Hóa Thần phụ thuộc bộ V (`KHUNG_HOA_THAN.md` mục 1) như Liệt Hổ Hoang (mục 10.7.3). Không cần chờ bộ VI (đồ Luyện Hư).
