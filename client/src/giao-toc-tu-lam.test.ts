@@ -259,11 +259,19 @@ describe("Giao tộc tự làm: mỗi loài một nét nhận dạng", () => {
     return out;
   };
   it.each([
-    ["huyen_bang_giao", 38, (r: number, g: number, b: number) => r > 220 && g > 240 && b > 250],
-    ["han_giao_ho_ve", 38, (r: number, g: number, b: number) => r > 230 && g > 230 && b > 220],
+    [
+      "huyen_bang_giao",
+      0x182851,
+      (r: number, g: number, b: number) => r > 220 && g > 240 && b > 250,
+    ],
+    [
+      "han_giao_ho_ve",
+      0x1d2e4e,
+      (r: number, g: number, b: number) => r > 230 && g > 230 && b > 220,
+    ],
   ] as const)(
     "%s (tinh chỉnh theo B): VUỐT to đọc được, chân nhấc / đạp CHÉO ở mỗi nhịp, hai nhịp đổi bước rõ; đùi gần có viền tối tách khỏi thân",
-    (id, bung, f) => {
+    (id, vien, f) => {
       const cum = [0, 1].map((b) => cumVuot(moi(id, b), f));
       for (const c of cum) {
         expect(c.length).toBeGreaterThanOrEqual(2);
@@ -274,16 +282,16 @@ describe("Giao tộc tự làm: mỗi loài một nét nhận dạng", () => {
       }
       // chân gần-sau (cụm trái nhất) dời chỗ >= 5 px giữa hai nhịp
       expect(Math.abs(cum[0]![0]![0] - cum[1]![0]![0])).toBeGreaterThanOrEqual(5);
-      // ngang bụng: ít nhất hai nét viền tối NẰM TRONG thân (mép đùi trước và đùi sau)
+      // viền chi: đúng màu viền trong vùng đùi / chân (có viền ~100 điểm, bỏ viền còn ~30-50)
       for (const b of [0, 1]) {
         const p = moi(id, b);
-        let net = 0;
-        for (let x = 8, truoc = false; x < 48; x++) {
-          const toi = solid(p, x, bung) && rgb(p, x, bung).reduce((a, c) => a + c, 0) < 160;
-          if (toi && !truoc) net++;
-          truoc = toi;
-        }
-        expect(net).toBeGreaterThanOrEqual(2);
+        let n = 0;
+        for (let y = 30; y < 46; y++)
+          for (let x = 8; x < 48; x++) {
+            const [r, g, bb] = rgb(p, x, y);
+            if (solid(p, x, y) && ((r << 16) | (g << 8) | bb) === vien) n++;
+          }
+        expect(n).toBeGreaterThanOrEqual(80);
       }
     },
   );
