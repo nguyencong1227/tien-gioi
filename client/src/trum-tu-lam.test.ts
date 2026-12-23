@@ -45,7 +45,18 @@ const CASES = [
   ["tan_bang_lao_to", "T-19", "atlas-do_kiep"],
   ["ho_hoang_tan_hon", "T-20", "atlas-do_kiep"],
   ["tan_hon_yeu_hoang", "T-21", "atlas-do_kiep"],
+  ["ngoc_dien_ho_co", "T-22", "moi"],
 ] as const;
+/**
+ * Trùm khung MỚI (`goi: "moi"`): game chưa có hình thân riêng (mượn hình quái khác qua `art` trong `shared/src/game.ts`), nên không có
+ * khung trong gói để so; cỡ + đường chân chọn theo trùm cùng bậc / bán kính (lý do ghi ở PR): [rộng, cao, hàng chân].
+ */
+const KHUNG_MOI: Record<string, readonly [number, number, number]> = {
+  // Kim Đan, bán kính 21 (mượn Hắc Hổ 48x48): như Xích Mãng (r 24) / Thanh Xà (r 22) 64x64 ở atlas chính, chân ~hàng 57
+  ngoc_dien_ho_co: [64, 64, 57],
+};
+const GAME_TS = fileURLToPath(new URL("../../shared/src/game.ts", import.meta.url));
+const ATLAS_CHINH = fileURLToPath(new URL("../public/assets/atlas.json", import.meta.url));
 const GOI: Record<string, string> = Object.fromEntries(CASES.map(([id, , goi]) => [id, goi]));
 
 let img: Record<string, Img>;
@@ -112,10 +123,16 @@ describe("Trùm tự làm: khung chung (T-17..)", () => {
     "%s: hai nhịp cùng CỠ khung trong gói trùm, đường chân lệch <= 2 px, không chạm mép, hai nhịp khác nhau",
     (id) => {
       for (const b of [0, 1]) {
-        const goi = khungGoi(id, b);
         const p = moi(id, b);
-        expect([p.w, p.h]).toEqual([goi.w, goi.h]);
-        expect(Math.abs(bottomRow(p) - bottomRow(goi))).toBeLessThanOrEqual(2);
+        if (GOI[id] === "moi") {
+          const [w, h, chan] = KHUNG_MOI[id]!;
+          expect([p.w, p.h]).toEqual([w, h]);
+          expect(Math.abs(bottomRow(p) - chan)).toBeLessThanOrEqual(2);
+        } else {
+          const goi = khungGoi(id, b);
+          expect([p.w, p.h]).toEqual([goi.w, goi.h]);
+          expect(Math.abs(bottomRow(p) - bottomRow(goi))).toBeLessThanOrEqual(2);
+        }
         for (let y = 0; y < p.h; y++) expect(solid(p, 0, y) || solid(p, p.w - 1, y)).toBe(false);
         for (let x = 0; x < p.w; x++) expect(solid(p, x, 0) || solid(p, x, p.h - 1)).toBe(false);
       }
@@ -133,8 +150,24 @@ describe("Trùm tự làm: khung chung (T-17..)", () => {
   });
 
   it.each(CASES)(
-    "%s: CHƯA vào game: khung `mon-<id>-0/1` trong gói trùm vẫn là hình đang dùng",
+    "%s: CHƯA vào game: khung `mon-<id>-0/1` trong gói trùm vẫn là hình đang dùng (khung mới: chưa có khung nào, game vẫn mượn hình)",
     (id) => {
+      if (GOI[id] === "moi") {
+        // không atlas nào (chính + mọi gói) có khung của trùm này, và dữ liệu vẫn mượn hình qua `art`
+        const atlases = [
+          ATLAS_CHINH,
+          ...fs.readdirSync(PACKS).map((d) => path.join(PACKS, d, "atlas.json")),
+        ].filter((f) => fs.existsSync(f));
+        for (const f of atlases) {
+          const a = JSON.parse(fs.readFileSync(f, "utf-8")) as { frames: Record<string, unknown> };
+          expect(Object.keys(a.frames).filter((k) => k.startsWith(`mon-${id}-`))).toEqual([]);
+        }
+        const game = fs.readFileSync(GAME_TS, "utf-8");
+        const khoi = game.slice(game.indexOf(`id: "${id}"`));
+        expect(khoi.slice(0, khoi.indexOf("\n  },"))).toMatch(/art: \{ like: "[a-z_]+"/);
+        expect(img[`trum-cu-${id}-0`]).toBeUndefined();
+        return;
+      }
       for (const b of [0, 1]) {
         const goi = khungGoi(id, b);
         expect(sha(goi)).toBe(sha(cu(id, b)));
@@ -314,4 +347,43 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
       250,
     );
   });
+  it("Ngọc Diện Hồ Cơ: BA đuôi cáo kem đào mũi trắng xoè hai bên NGOÀI thân, áo lụa hồng, tai cáo lòng hồng, mặt ngọc + mắt vàng, quạt vàng, hồ hoả hồng bán trong suốt", () => {
+    const p = moi("ngoc_dien_ho_co");
+    const kem = (r: number, g: number, b: number, a: number) =>
+      a === 255 && r > 180 && g > 130 && b > 90 && r > b + 25 && g > b + 5;
+    const trang = (r: number, g: number, b: number, a: number) =>
+      a === 255 && r > 215 && g > 205 && b > 205;
+    // đuôi trái (hai đuôi) và đuôi phải: lông kem ngoài vùng áo, mũi trắng ở đầu ngọn
+    expect(vung(p, kem, 2, 20, 10, 52)).toBeGreaterThanOrEqual(35);
+    expect(vung(p, kem, 46, 63, 14, 48)).toBeGreaterThanOrEqual(18);
+    expect(vung(p, trang, 2, 20, 5, 36)).toBeGreaterThanOrEqual(100);
+    expect(vung(p, trang, 50, 63, 12, 30)).toBeGreaterThanOrEqual(50);
+    // áo lụa hồng: thân giữa
+    expect(
+      vung(p, (r, g, b, a) => a === 255 && r > 150 && r > g + 40 && b > g + 10, 18, 46, 28, 58),
+    ).toBeGreaterThanOrEqual(350);
+    // tai cáo lòng hồng 0xf2a0c0 hai bên đầu
+    const tai = (r: number, g: number, b: number) => r === 0xf2 && g === 0xa0 && b === 0xc0;
+    expect(dem({ ...p, w: 32, data: cat(p, 0, 32) }, tai)).toBeGreaterThanOrEqual(3);
+    expect(dem({ ...p, w: 32, data: cat(p, 32, 64) }, tai)).toBeGreaterThanOrEqual(3);
+    expect(dem(p, (r, g, b) => r === 0xff && g === 0xe2 && b === 0x7a)).toBe(2);
+    // quạt vàng bên phải ngực
+    expect(
+      vung(p, (r, g, b, a) => a === 255 && r > 200 && g > 150 && b < 140, 42, 58, 24, 40),
+    ).toBeGreaterThanOrEqual(20);
+    // hồ hoả: ngọn lửa hồng đặc 0xff88bc + quầng hồng bán trong suốt
+    expect(dem(p, (r, g, b) => r === 0xff && g === 0x88 && b === 0xbc)).toBeGreaterThanOrEqual(6);
+    expect(
+      vung(p, (r, _g, b, a) => a >= 12 && a < 255 && r > 200 && b > 150, 0, p.w, 0, p.h),
+    ).toBeGreaterThanOrEqual(15);
+  });
 });
+
+/** Cắt cột [x0, x1) của hình (cùng chiều cao). */
+function cat(p: Img, x0: number, x1: number): Uint8Array {
+  const w = x1 - x0;
+  const out = new Uint8Array(w * p.h * 4);
+  for (let y = 0; y < p.h; y++)
+    out.set(p.data.subarray((y * p.w + x0) * 4, (y * p.w + x1) * 4), y * w * 4);
+  return out;
+}

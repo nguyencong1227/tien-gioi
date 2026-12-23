@@ -19,7 +19,18 @@ import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
-import { DEFAULT_MAP_ID, PROTOCOL_VERSION, decodeLook, encodeLook } from "@tien-gioi/shared";
+import {
+  CAST_POSES,
+  DEFAULT_MAP_ID,
+  LEARNABLE_SKILLS,
+  PROTOCOL_VERSION,
+  castStateOf,
+  decodeLook,
+  encodeLook,
+  type CastPose,
+  type SkillDef,
+} from "@tien-gioi/shared";
+import { castPoseOf } from "../../client/src/gfx/avatar/cast-pose";
 import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, waitVulnerable } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
@@ -371,6 +382,86 @@ async function main() {
     );
     must(fxHits >= 2, `đã tải tờ vệt từ /assets/avatar-fx/ (${fxHits} yêu cầu)`);
     ok("vệt chém: hiện đúng trong đòn, ẩn ngoài đòn, nằm trên thân, tải lười tờ slash");
+
+    // Tư thế niệm chiêu + vệt nhuộm theo hệ (#2365 PR 4). Phát `fx cast` GIỐNG tin máy chủ vào ĐÚNG đường nhận tin của cảnh (`onFx` -> `castVisuals` -> `markCast`), mỗi tư thế một chiêu thật
+    // (không chiêu vận: `castVisuals` chạy ngay), ưu tiên hệ KHÁC NHAU. Hoạt ảnh niệm chỉ ~333 ms nên (như `holdSlash`) giữ trạng thái niệm bằng cách đặt lại `cast.until` mỗi 50 ms trong
+    // trang để hàng `cast_*` chạy đủ khung ở khung chậm; thả ra thì thân phải về `idle` và vệt phải tắt.
+    const pickCastSkill = (pose: CastPose, usedEl: Set<string>): SkillDef => {
+      const cand = LEARNABLE_SKILLS.filter(
+        (d) => castPoseOf(d) === pose && d.windupMs === undefined && d.element !== "none",
+      );
+      const def = cand.find((d) => !usedEl.has(d.element)) ?? cand[0];
+      if (!def) throw new Error(`không có chiêu nào cho tư thế ${pose}`);
+      usedEl.add(def.element);
+      return def;
+    };
+    const usedElements = new Set<string>();
+    await ev(
+      `(() => { const sc = window.__scene; window.__castLog = []; const tick = () => { const e = sc.players.get(sc.room.sessionId); window.__castLog.push({ anim: e ? (e.sprite.anims.currentAnim?.key ?? "").split("|").pop() : "", fxv: !!(e && e.fxTrail && e.fxTrail.visible), fxk: e && e.fxTrail ? e.fxTrail.texture.key : "", fxf: e && e.fxTrail ? e.fxTrail.frame.name : "", flip: e ? e.sprite.flipX : null, fxflip: e && e.fxTrail ? e.fxTrail.flipX : null }); window.__castRaf = requestAnimationFrame(tick); }; tick(); return 1; })()`,
+    );
+    for (const pose of CAST_POSES) {
+      const state = castStateOf(pose);
+      const def = pickCastSkill(pose, usedElements);
+      await T.waitFor(
+        `!!window.__scene.fxStore && window.__scene.fxStore.slots.get(${JSON.stringify(state)})?.state === "ready"`,
+        `tờ vệt ${state} đã nạp (tải sẵn lúc dựng)`,
+        20000,
+      );
+      await ev(`window.__castLog.length = 0; 1`);
+      await ev(
+        `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); sc.onFx({ kind: "cast", by: sc.room.sessionId, skill: ${JSON.stringify(def.id)}, x: e.root.x, y: e.root.y, angle: 0, range: ${def.range} }); window.__holdCast = setInterval(() => { if (e.cast) e.cast.until = sc.time.now + 600; }, 50); return 1; })()`,
+      );
+      try {
+        await T.waitFor(
+          `window.__castLog.some((x) => x.anim.startsWith(${JSON.stringify(state + "-")})) && window.__castLog.some((x) => x.fxv && x.anim.startsWith(${JSON.stringify(state + "-")}))`,
+          `thân phát ${state} và vệt hiện trong tư thế đó`,
+          30000,
+        );
+      } finally {
+        await ev(`(() => { clearInterval(window.__holdCast); return 1; })()`);
+      }
+      const log = (await ev(`window.__castLog`)) as {
+        anim: string;
+        fxv: boolean;
+        fxk: string;
+        fxf: string;
+      }[];
+      const vet = log.filter((x) => x.fxv && x.anim.startsWith(`${state}-`));
+      must(vet.length > 0, `${state} (${def.id}, hệ ${def.element}): có khung vệt`);
+      const want = `avatar-fx-${state}-${def.element}`;
+      must(
+        vet.every((x) => x.fxk === want),
+        `${state}: vệt nhuộm theo hệ ${def.element}, texture ${want} (${[...new Set(vet.map((x) => x.fxk))].join(" ; ")})`,
+      );
+      must(
+        log.filter((x) => x.fxv).every((x) => x.anim.startsWith(`${state}-`)),
+        `${state}: vệt KHÔNG hiện ngoài tư thế niệm (${JSON.stringify(log.filter((x) => x.fxv && !x.anim.startsWith(`${state}-`)).slice(0, 2))})`,
+      );
+      // thả giữ: hết niệm thì thân về đứng yên và vệt tắt
+      await whenEnt(
+        `s.anim.includes("|idle-") && s.shown`,
+        `${state}: xong niệm về đứng yên`,
+        8000,
+      );
+      const after = (await ev(
+        `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); return { vis: !!(e.fxTrail && e.fxTrail.visible), cast: !!e.cast && sc.time.now < e.cast.until }; })()`,
+      )) as { vis: boolean; cast: boolean };
+      must(
+        !after.vis && !after.cast,
+        `${state}: hết niệm thì vệt tắt và không còn trạng thái niệm`,
+      );
+      ok(`niệm ${pose}: thân ${state} + vệt nhuộm hệ ${def.element} (${def.id}), tắt khi xong`);
+    }
+    // mỗi tư thế đã dựng đúng một texture vệt nhuộm theo hệ (khoá `avatar-fx-cast_<tư thế>-<hệ>`)
+    const castTex = (await ev(
+      `window.__scene.textures.getTextureKeys().filter((k) => k.startsWith("avatar-fx-cast_"))`,
+    )) as string[];
+    must(
+      castTex.length >= CAST_POSES.length,
+      `đã dựng texture vệt nhuộm cho cả ${CAST_POSES.length} tư thế (${castTex.join(" ; ")})`,
+    );
+    ok(`vệt niệm chiêu: ${castTex.length} texture nhuộm theo hệ`);
+    await ev(`(() => { cancelAnimationFrame(window.__castRaf); return 1; })()`);
 
     // người thứ hai (qua colyseus.js) mặc pháp bào khác: khoá ngoại hình KHÁC, cùng hiện bằng hàng ghép
     const roomId = (await ev(`window.__scene.room.roomId`)) as string;
