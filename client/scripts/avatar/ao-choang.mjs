@@ -1,6 +1,7 @@
 // Áo choàng ngoại trang (ô `cloak`, #2001 L3): lớp RIÊNG cùng lưới khung với y phục. Mỗi mã một dòng số; bảng màu riêng `CHOANG_MAU` (không theo màu áo).
 // Lớp nằm ngay TRÊN y phục và dưới mặt + tóc ở cả ba hướng: nhìn trước là choàng khoác vai mở giữa, nhìn ngang phủ vai + lưng, nhìn sau phủ kín lưng.
 import { drawHand, drawHead, HOLE, Layer, lerp, PART, RAMP } from "./layers.mjs";
+import { CHOANG_SHOP } from "./shop.mjs";
 
 /**
  * - `dai`: gấu cách mặt đất bao nhiêu phần chiều dài chân (0 = chấm đất)
@@ -20,7 +21,7 @@ export const MA_CHOANG = Object.keys(CHOANG);
 
 /** Lớp áo choàng mã `ma` của một khung. */
 export function choangLayer(S, J, ma) {
-  const C = CHOANG[ma];
+  const C = CHOANG[ma] ?? CHOANG_SHOP[ma];
   const L = new Layer(S.W, S.H);
   const k = S.W / 48;
   const ngang = J.dir === "right";

@@ -3,7 +3,6 @@
  * Chỉ `panels-loader.ts` được `import()` tệp này (và chỉ động); xem quy tắc ở đó. Tên tệp quyết định tên chunk (`LAZY_UI_CHUNK_RE` của `check:budget`): ĐỪNG đổi tên.
  */
 export * as keysPanel from "./panels/keys-modal";
-export * as sectTabs from "./panels/sect-tabs";
 export * as limbo from "./panels/limbo";
 export * as finalChoice from "./panels/final-choice";
 export * as towerGate from "./panels/tower-gate";

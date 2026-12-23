@@ -5,11 +5,15 @@
  * `LAZY_UI_CHUNK_RE`: không tính vào gói KHỞI ĐỘNG và trần TỔNG, có trần RIÊNG `lazyUiGzipKb`). Chunk được tải SẴN lúc rảnh sau khi giao diện dựng xong (`prefetchUiPanelsWhenIdle`, cùng cách
  * `game-modules.ts`), nên lần mở đầu của một bảng thường không phải chờ; nếu người chơi mở trước khi chunk về thì `load()` chờ cùng một lời hứa (không tải hai lần).
  *
+ * Ngoài `ui-panels` còn MỘT chunk nạp THEO NHU CẦU: `ui-sect-panel` (hai tab Kho đồ / Nội vụ của Tông môn, #2576): chỉ người ĐÃ vào tông môn dùng nên KHÔNG tải sẵn cho mọi người; chỉ hẹn tải
+ * sẵn lúc rảnh khi biết người chơi có tông môn (`prefetchSectPanelWhenIdle`, gọi ở `onSect` của `ui.ts`). Trần RIÊNG theo tên ở `static.lazyOnDemand` (`check:budget`).
+ *
  * Quy tắc cho mã trong gói khởi động: KHÔNG `import` tĩnh `./ui-panels` hay `./panels/*` (chỉ `import type`), nếu không Rollup kéo cả chúng về gói khởi động và `check:budget` đỏ.
  * `panels-loader.test.ts` canh điều này. Ngược lại mã trong `panels/*` chỉ import module LÁ (`a11y`, `keybinds`, `ui-util`...), KHÔNG import `ui.ts` (vòng phụ thuộc): thứ cần từ `ui.ts`
  * thì nhận qua tham số lúc `init` (xem `panels/keys-modal.ts`).
  */
 import type * as UiPanels from "./ui-panels";
+import type * as UiSectPanel from "./ui-sect-panel";
 import { schedulePrefetch, type PrefetchEnv } from "./game-modules";
 
 export interface PanelLoader<T> {
@@ -93,6 +97,16 @@ export const prefetchUiPanels = loader.prefetch;
 /** Bộ chạy dùng chung cho chunk `ui-panels`: các bảng gọi `uiPanelsRunner.run(...)` (xem `ui.ts`). */
 export const uiPanelsLoader: PanelLoader<typeof UiPanels> = loader;
 
+const sectLoader = createPanelLoader<typeof UiSectPanel>(() => import("./ui-sect-panel"));
+export const loadSectPanel = sectLoader.load;
+export const peekSectPanel = sectLoader.peek;
+export const prefetchSectPanel = sectLoader.prefetch;
+/**
+ * Chunk hai tab Kho đồ / Nội vụ của Tông môn (`ui-sect-panel`, #2576): NẠP THEO NHU CẦU, tách khỏi `ui-panels` vì chỉ người đã vào tông môn dùng. KHÔNG nằm trong `prefetchUiPanelsWhenIdle`;
+ * chỉ `prefetchSectPanelWhenIdle` (gọi khi biết người chơi CÓ tông môn). Người chưa vào tông môn không bao giờ tải nó trừ khi tự mở một tab đó.
+ */
+export const sectPanelLoader: PanelLoader<typeof UiSectPanel> = sectLoader;
+
 /** Hẹn tải sẵn chunk bảng lúc trình duyệt rảnh (bỏ qua khi bật "Tiết kiệm dữ liệu": khi đó chỉ tải lúc người chơi mở bảng). Trả về `true` nếu đã hẹn. */
 export function prefetchUiPanelsWhenIdle(prefetch: () => void = prefetchUiPanels): boolean {
   const g = globalThis as {
@@ -104,4 +118,9 @@ export function prefetchUiPanelsWhenIdle(prefetch: () => void = prefetchUiPanels
     requestIdleCallback: g.requestIdleCallback?.bind(globalThis),
     setTimeout: (cb, ms) => setTimeout(cb, ms),
   });
+}
+
+/** Như `prefetchUiPanelsWhenIdle` nhưng cho chunk Tông môn: gọi khi người chơi CÓ tông môn (idempotent: `prefetch` dùng chung một lời hứa). Bỏ qua khi bật "Tiết kiệm dữ liệu". */
+export function prefetchSectPanelWhenIdle(prefetch: () => void = prefetchSectPanel): boolean {
+  return prefetchUiPanelsWhenIdle(prefetch);
 }

@@ -475,7 +475,7 @@ function hoaTietVat(L, S, J, def, rows, top, bottom) {
       if ((y - top) % 4 === 2) vat(giua, y, RAMP.GOLD, 1);
     }
   }
-  if (def.nui || def.suong || def.long_gau || def.may)
+  if (def.nui || def.suong || def.long_gau || def.may || def.bang)
     hoaTietNgoaiTrang(L, S, J, def, rows, top, bottom);
   // gợn sóng / chỉ vàng: đi theo mép gấu của TỪNG cột nên không đứt khi vạt lệch
   if (def.song || def.kim_gau)
@@ -518,7 +518,7 @@ function hoaTietNgoaiTrang(L, S, J, def, rows, top, bottom) {
       for (let x = lo; x <= hi; x++)
         if (RAI[du(y, 4) * 4 + du(x - cx, 4)] < day) vat(x, y, RAMP.WHITE, x > cx + 2 ? 1 : 0);
     }
-  if (def.nui || def.long_gau)
+  if (def.nui || def.long_gau || def.bang)
     for (let x = 0; x < S.W; x++) {
       let y = S.H - 1;
       while (y >= top && !(L.at(x, y) >= 0 && L.part[y * S.W + x] === PART.SKIRT)) y--;
@@ -526,6 +526,12 @@ function hoaTietNgoaiTrang(L, S, J, def, rows, top, bottom) {
       if (def.long_gau)
         for (let i = 0; i < 3 + (du(x - cx, 3) === 0); i++)
           vat(x, y - i, RAMP.WHITE, i > 1 ? 0 : 1);
+      if (def.bang) {
+        // tinh thể băng: mũi nhọn chĩa lên từ gấu, cao thấp xen nhau, sườn trái sáng
+        const p = du(x - cx + 1, 6);
+        const cao = [1, 3, 6, 3, 2, 3][p];
+        for (let i = 0; i <= cao; i++) vat(x, y - i, RAMP.SUB, p === 1 || p === 5 ? 0 : 1);
+      }
       if (def.nui) {
         // hai đỉnh cao thấp xen nhau, sườn phải tối
         const p = du(x - cx + 3, 10);
