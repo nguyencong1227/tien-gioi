@@ -56,8 +56,8 @@ export function haiLayer(S, J, ma = "1") {
     drawLeg(L, S, J, side, RAMP.MAIN, H.no, H.co, 1.7, 0.05);
     drawLeg(L, S, J, side, RAMP.MAIN, 0.35, 1.7, 2, 0.05);
     drawFoot(L, S, J, side, RAMP.MAIN, 0.3, 0.05);
-    if (H.mui && J.dir !== "up") {
-      // mũi bọc: phần ngoài cùng của bàn chân; nhìn ngang thì vểnh lên
+    if (H.mui) {
+      // mũi bọc: phần ngoài cùng của bàn chân (hướng lên thì bàn chân tự che); nhìn ngang thì vểnh lên
       const r = S.footH / 2 + 0.55;
       const y = Math.min(S.ground - 0.3 - r, G.toe.y + S.footH / 2);
       const v = J.dir === "right" ? H.venh : 0;
