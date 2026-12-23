@@ -11,6 +11,7 @@ import { GIAO_NGAY, GIAO_TU_LAM, veGiao } from "./quai-tu-lam/giao.mjs";
 import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
 import { HO_NGAY, HO_TU_LAM, veHo } from "./quai-tu-lam/ho.mjs";
 import { HO_LY_NGAY, HO_LY_TU_LAM, veHoLy } from "./quai-tu-lam/ho-ly.mjs";
+import { veXa, XA_NGAY, XA_TU_LAM } from "./quai-tu-lam/xa.mjs";
 import { HUNG_NGAY, HUNG_TU_LAM, veHung } from "./quai-tu-lam/hung.mjs";
 import { TRUM_NGAY, TRUM_TU_LAM, veTrum } from "./quai-tu-lam/trum.mjs";
 import { VIEN_NGAY, VIEN_TU_LAM, veVien } from "./quai-tu-lam/vien.mjs";
@@ -3541,7 +3542,7 @@ function drawTrumTuLam(id, step) {
 }
 
 /**
- * Quái yêu tộc TỰ LÀM CHỜ DUYỆT (#2556): Viên tộc Q-75..81 (`quai-tu-lam/vien.mjs`), Hổ tộc Q-68..74 (`ho.mjs`), Hùng tộc Q-61..67 (`hung.mjs`), Hồ tộc Q-49..54 (`ho-ly.mjs`). CHỈ ra trang duyệt (`--tu-lam`,
+ * Quái yêu tộc TỰ LÀM CHỜ DUYỆT (#2556): Viên tộc Q-75..81 (`quai-tu-lam/vien.mjs`), Hổ tộc Q-68..74 (`ho.mjs`), Hùng tộc Q-61..67 (`hung.mjs`), Hồ tộc Q-49..54 (`ho-ly.mjs`), Xà tộc Q-55..60 (`xa.mjs`). CHỈ ra trang duyệt (`--tu-lam`,
  * `--xem-thu-tu-lam`); game vẫn mượn khung khác qua `art` cho tới khi người dùng tick T.
  */
 const YEU_TOC_TU_LAM = [
@@ -3549,7 +3550,17 @@ const YEU_TOC_TU_LAM = [
   { ten: "ho", bang: HO_TU_LAM, ve: veHo, ngay: HO_NGAY },
   { ten: "hung", bang: HUNG_TU_LAM, ve: veHung, ngay: HUNG_NGAY },
   { ten: "ho-ly", bang: HO_LY_TU_LAM, ve: veHoLy, ngay: HO_LY_NGAY },
+  { ten: "xa", bang: XA_TU_LAM, ve: veXa, ngay: XA_NGAY },
 ];
+/**
+ * Hình THẬT game hiện cho quái mượn `like` (khung vẽ + tên ghi ở ô "hiện tại"). `han_giao_au` có tranh riêng 54x44 ở gói `atlas:luyen_hu`, nhưng quái mượn lấy khung ở atlas CHÍNH
+ * (`aliasMonsterFrames`), nơi `han_giao_au` chỉ là bí danh của Thanh Xà 64x64: nên Xà tộc trong game là hình Thanh Xà đổi màu.
+ */
+const HINH_MUON = {
+  lang: { khung: "lang", ten: "Hôi Lang" },
+  ho: { khung: "ho", ten: "Hắc Hổ" },
+  han_giao_au: { khung: "thanh_xa", ten: "Thanh Xà" },
+};
 function drawYeuTocTuLam(ve, id, step) {
   const r = ve(id, step);
   const s = new Surface(r.w, r.h);
@@ -3557,9 +3568,9 @@ function drawYeuTocTuLam(ve, id, step) {
   return s;
 }
 
-/** Hình ĐANG hiện trong game của quái mượn hình (`art: { like, tint }`): khung của `like` nhân màu `tint` (như `Sprite.setTint`). */
+/** Hình ĐANG hiện trong game của quái mượn hình (`art: { like, tint }`): khung `HINH_MUON[like]` nhân màu `tint` (như `Sprite.setTint`). */
 function drawMuonHinh(like, tint, step) {
-  const s = drawMonsterFrameGame(like, step);
+  const s = drawMonsterFrameGame(HINH_MUON[like].khung, step);
   const t = [(tint >> 16) & 255, (tint >> 8) & 255, tint & 255];
   for (let i = 0; i < s.data.length; i += 4)
     for (let c = 0; c < 3; c++) s.data[i + c] = Math.round((s.data[i + c] * t[c]) / 255);
@@ -14285,7 +14296,7 @@ if (tuLam >= 0) {
         nhom: "Q",
         hien_tai: {
           anh: `${v.ma}/hien-tai.png`,
-          chu_thich: `đang mượn hình ${v.muon === "lang" ? "Hôi Lang" : "Hắc Hổ"} đổi màu`,
+          chu_thich: `đang mượn hình ${HINH_MUON[v.muon].ten} đổi màu`,
           co_goc: [v.w, v.h],
         },
         phuong_an: [
@@ -14685,7 +14696,7 @@ if (xemThu >= 0) {
         drawGiaoTuLam(id, step).toPNG(),
       );
     }
-  // Quái yêu tộc tự làm chờ duyệt: khung thô 1x, hai nhịp: `client/src/{vien,ho,hung,ho-ly}-toc-tu-lam.test.ts` giải mã
+  // Quái yêu tộc tự làm chờ duyệt: khung thô 1x, hai nhịp: `client/src/{vien,ho,hung,ho-ly,xa}-toc-tu-lam.test.ts` giải mã
   for (const { ten, bang, ve } of YEU_TOC_TU_LAM)
     for (const id of Object.keys(bang))
       for (const step of [0, 1])
