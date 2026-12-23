@@ -3,7 +3,12 @@
 // hình nên thẻ duyệt ghi cỡ khác) để thanh máu / bóng / vùng bấm không lệch; đầu / mặt hướng như bản đang dùng; hai nhịp (lơ lửng / bước).
 // Cách vẽ như Hạt / Giao tự làm: khối có bóng (sáng trên-trái theo thang màu), viền chọn lọc, phần hồn bán trong suốt.
 import { bac, mix, sang, thang, Ve } from "../so-sanh-opus/ve.mjs";
-import { veBachSatHoVuong, veDaiThanhVien, veThinhPhapVienVuong } from "./trum-vien-ho.mjs";
+import {
+  veBachSatHoVuong,
+  veDaiThanhVien,
+  veThinhPhapVienVuong,
+  veUHungVuong,
+} from "./trum-vien-ho.mjs";
 
 export const TRUM_TU_LAM = {
   van_kiem_oan_hon: {
@@ -153,6 +158,19 @@ export const TRUM_TU_LAM = {
     mat: 0x60d8ff,
     chu_thich:
       "Bạch Sát Hổ Vương 88x80 x2 nhịp (khung MỚI): hổ trắng vằn đen vai u, giọt máu đỏ giữa trán, mắt xanh, há miệng lộ nanh, cỏ sắc như lưỡi dao mọc dưới chân, vệt sát khí bạc",
+  },
+  u_hung_vuong: {
+    ma: "T-29",
+    goi: "moi",
+    ngay: "2026-12-24",
+    w: 96,
+    h: 88,
+    giap: 0x5a4028,
+    hon: 0x9fe4ff,
+    kiem: 0xc8ccd0,
+    mat: 0xffb030,
+    chu_thich:
+      "U Hùng Vương 96x88 x2 nhịp (khung MỚI): gấu khổng lồ đứng thẳng, vết thệ ấn Tuyết Bằng hình chim xoè cánh sáng băng trên ngực, đá phủ tuyết mọc trên vai, nhịp 2 giơ chưởng và gầm",
   },
 };
 
@@ -2304,6 +2322,7 @@ export function veTrum(id, buoc) {
   }
   if (id === "vien_lao_to") veDaiThanhVien(v, p, nhip);
   if (id === "thinh_phap_vien_vuong") veThinhPhapVienVuong(v, p, nhip);
+  if (id === "u_hung_vuong") veUHungVuong(v, p, nhip);
   if (id === "bach_sat_ho_vuong") veBachSatHoVuong(v, p, nhip);
   v.vien(mix(p.giap, 0x02040c, 0.86), { dam: 0.8 });
   return { w: v.w, h: v.h, data: v.s.data };
