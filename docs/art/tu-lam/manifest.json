@@ -757,6 +757,19 @@
         }
       ]
     },
+    "HU-02": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-02/T.png",
+          "chu_thich": "Kim Chung Tráo (Kim, self): MẪU hình hộ thể, 5 khung 64x72 neo chân (32, 62): chuông vàng úp xuống quanh người, lòng trong thấy nhân vật, ngân sóng ở miệng, tan thành đốm",
+          "co_goc": [64, 72],
+          "so_khung": 5,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
     "HU-22": {
       "phuong_an": [
         {
@@ -779,6 +792,19 @@
           "chu_thich": "Liệt Diễm Trận (Hỏa, zone): MẪU thư viện hình x hệ, 4 khung 96x96 lặp, tâm (48, 48), trận lửa trên đất: vòng sáng, sao sáu cánh mờ xoay, mười sáu lưỡi lửa dựng quanh vòng, tàn lửa",
           "co_goc": [96, 96],
           "so_khung": 4,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "HU-38": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-38/T.png",
+          "chu_thich": "Huyền Băng Chỉ (Băng, line): MẪU hình tia, 5 khung 96x32 neo người dùng (2, 16) hướng phải: tụ ở đầu ngón, mũi băng đâm tới, tinh thể mọc hai bên, vỡ mảnh, bụi tuyết",
+          "co_goc": [96, 32],
+          "so_khung": 5,
           "ngay": "2026-12-23"
         }
       ]

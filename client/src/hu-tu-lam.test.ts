@@ -1,6 +1,6 @@
 // HIỆU ỨNG CHIÊU TỰ LÀM CHỜ DUYỆT (lô 3 của 137 mã GIU, mục 89, #2380): thư viện HÌNH x HỆ ở `client/scripts/hieu-ung/hu.mjs`,
 // `gen-hu.mjs --tu-lam` chỉ ghi ra TRANG DUYỆT, `--khung` ghi khung thô cho test. Game vẫn dùng hiệu ứng hạt hiện tại cho tới khi
-// người dùng tick T. Mẫu hệ Hỏa: HU-22 (cone), HU-27 (zone).
+// người dùng tick T. Mẫu hệ Hỏa: HU-22 (cone), HU-27 (zone); hai hình không chiêu Hỏa nào dùng: HU-38 (line, Băng), HU-02 (self, Kim).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -39,10 +39,14 @@ const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.
 const CASES = [
   ["HU-22", "cone", "hoa"],
   ["HU-27", "zone", "hoa"],
+  ["HU-38", "line", "bang"],
+  ["HU-02", "self", "kim"],
 ] as const;
 const HINH = {
   cone: { w: 64, h: 96, so_khung: 5, neo: [2, 48] },
   zone: { w: 96, h: 96, so_khung: 4, neo: [48, 48] },
+  line: { w: 96, h: 32, so_khung: 5, neo: [2, 16] },
+  self: { w: 64, h: 72, so_khung: 5, neo: [32, 62] },
 } as const;
 
 let outA: string;
@@ -239,5 +243,105 @@ describe("hình ZONE (HU-27 Liệt Diễm Trận): trận lửa trên đất, l�
       expect(
         dem(khung("HU-27", k), (_r, _g, _b, a, x, y) => a === 255 && R(x, y) > 45.5),
       ).toBeGreaterThanOrEqual(35);
+  });
+});
+
+describe("mã khai trong thư viện khớp danh mục duyệt", () => {
+  it.each(CASES)("%s: hình và hệ trùng `doi_tuong` của duyet.json", (ma, hinh, he) => {
+    const TEN = { hoa: "Hỏa", bang: "Băng", kim: "Kim" };
+    const danhMuc = fs.readFileSync(
+      fileURLToPath(new URL("../../docs/art/huong-moi/duyet.json", import.meta.url)),
+      "utf-8",
+    );
+    const dt = new RegExp(`"ma":\\s*"${ma}",\\s*"doi_tuong":\\s*"([^"]+)"`).exec(danhMuc)![1]!;
+    expect(dt).toMatch(new RegExp(`\\(${TEN[he]}, ${hinh}\\)$`));
+    expect(String(manifest(outA).ma[ma]!.phuong_an[0]!.chu_thich)).toContain(dt.split(" (")[0]);
+  });
+});
+
+describe("hình LINE (HU-38 Huyền Băng Chỉ): tia băng đâm thẳng từ NEO sang phải", () => {
+  const xa = (k: number) => {
+    const f = khung("HU-38", k);
+    let m = 0;
+    for (let x = 0; x < f.w; x++) if (alpha(f, x, 16) > 200) m = x;
+    return m;
+  };
+  it("ĐÂM TỚI dần: mũi ở trục xa hơn sau mỗi khung 0-1-2, khung 2 đủ tầm (>= 80); không vẽ sau lưng người dùng", () => {
+    expect(xa(1)).toBeGreaterThanOrEqual(xa(0) + 25);
+    expect(xa(2)).toBeGreaterThanOrEqual(xa(1) + 20);
+    expect(xa(2)).toBeGreaterThanOrEqual(80);
+    for (let k = 0; k < 5; k++)
+      expect(dem(khung("HU-38", k), (_r, _g, _b, a, x) => a > 0 && x < 2)).toBe(0);
+  });
+  it("tinh thể mọc HAI bên thân ở khung 2 (điểm đặc cách trục 5-13 px, cả trên lẫn dưới)", () => {
+    const f = khung("HU-38", 2);
+    const ben = (d: number) =>
+      dem(f, (_r, _g, _b, a, _x, y) => a === 255 && (y - 16) * d >= 5 && (y - 16) * d <= 13);
+    expect(ben(1)).toBeGreaterThanOrEqual(35);
+    expect(ben(-1)).toBeGreaterThanOrEqual(35);
+  });
+  it("khung 3 VỠ: trục có >= 3 khe hở, không còn điểm đặc hoàn toàn; khung 4 chỉ còn bụi mờ", () => {
+    const f = khung("HU-38", 3);
+    let khe = 0;
+    for (let x = 8; x < 88; x++) if (alpha(f, x, 16) === 0 && alpha(f, x - 1, 16) > 0) khe++;
+    expect(khe).toBeGreaterThanOrEqual(3);
+    for (const k of [3, 4]) expect(dem(khung("HU-38", k), (_r, _g, _b, a) => a === 255)).toBe(0);
+    const co = dem(khung("HU-38", 4), (_r, _g, _b, a) => a > 0);
+    expect(co).toBeGreaterThanOrEqual(20);
+    expect(co).toBeLessThan(80);
+  });
+  it("bảng màu hệ BĂNG: >= 90 % điểm đặc lạnh hoặc trắng (lam >= đỏ), có lõi trắng", () => {
+    const f = khung("HU-38", 2);
+    const dac = dem(f, (_r, _g, _b, a) => a === 255);
+    expect(dem(f, (r, _g, b, a) => a === 255 && b >= r) / dac).toBeGreaterThanOrEqual(0.9);
+    expect(dem(f, (r, g, b, a) => a === 255 && r + g + b === 765)).toBeGreaterThanOrEqual(40);
+  });
+});
+
+describe("hình SELF (HU-02 Kim Chung Tráo): chuông úp quanh người", () => {
+  /** Hàng thấp nhất của thành chuông: hai mép đặc cách nhau >= 30 px. */
+  const day = (k: number) => {
+    const f = khung("HU-02", k);
+    let m = 0;
+    for (let y = 8; y < 56; y++) {
+      const cot = [...Array(f.w).keys()].filter((x) => alpha(f, x, y) >= 180);
+      if (cot.length > 1 && cot.at(-1)! - cot[0]! >= 30) m = y;
+    }
+    return m;
+  };
+  it("BUÔNG XUỐNG dần: khung 0 chỉ có phần vai, khung 1 quá nửa, khung 2 tới sát chân", () => {
+    expect(day(0)).toBeLessThan(35);
+    expect(day(1)).toBeGreaterThan(day(0) + 10);
+    expect(day(2)).toBeGreaterThanOrEqual(54);
+  });
+  it("còn THẤY nhân vật: vùng mặt và thân (x 26-38, y 22-42) không có điểm đặc, trung bình alpha <= 90 ở mọi khung", () => {
+    for (let k = 0; k < 5; k++) {
+      const f = khung("HU-02", k);
+      let s = 0;
+      let n = 0;
+      for (let y = 22; y < 42; y++)
+        for (let x = 26; x < 38; x++) {
+          expect(alpha(f, x, y)).toBeLessThan(255);
+          s += alpha(f, x, y);
+          n++;
+        }
+      expect(s / n, `khung ${k}`).toBeLessThanOrEqual(90);
+    }
+  });
+  it("lòng chuông LIỀN (không lỗ alpha 0 do cung sau của đai): khung 2-3, mọi điểm giữa hai thành đều có màu", () => {
+    for (const k of [2, 3]) {
+      const f = khung("HU-02", k);
+      for (let y = 12; y < 62; y++)
+        for (let x = 24; x < 40; x++) expect(alpha(f, x, y), `${k}: ${x},${y}`).toBeGreaterThan(0);
+    }
+  });
+  it("bảng màu hệ KIM: >= 90 % điểm đặc vàng (đỏ > lam + 40, lục giữa hai kênh); khung cuối tan, không còn điểm đặc", () => {
+    const f = khung("HU-02", 2);
+    const dac = dem(f, (_r, _g, _b, a) => a === 255);
+    expect(dac).toBeGreaterThanOrEqual(150);
+    expect(
+      dem(f, (r, g, b, a) => a === 255 && r > b + 40 && g > b && g <= r) / dac,
+    ).toBeGreaterThanOrEqual(0.9);
+    expect(dem(khung("HU-02", 4), (_r, _g, _b, a) => a === 255)).toBe(0);
   });
 });
