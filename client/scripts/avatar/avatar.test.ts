@@ -1928,6 +1928,30 @@ describe("sinh lại không lệch", () => {
     });
   });
 
+  // Client giữ tờ ở dạng chỉ số màu (docs/art/NGOAI_HINH_LOP.md mục 8, #2584): một tờ không đổi được tốn gấp 4 lần RAM. Canh từ lúc VẼ, trước khi tờ vào gói game.
+  it.each(["l0", "y-phuc", "hai", "ngoai-trang", "mu", "phu-kien", "shop"])(
+    "tờ %s đổi được sang chỉ số màu: alpha chỉ 0 / 255, tối đa 255 màu đặc",
+    (d) => {
+      for (const S of SZ) {
+        const thuMuc = `docs/art/ngoai-hinh/${d}/${S.id}`;
+        const co = fs.readdirSync(repo(thuMuc)).filter((f) => f.endsWith(".png"));
+        expect(co.length, thuMuc).toBeGreaterThan(0);
+        for (const f of co) {
+          const { data } = decodePNG(fs.readFileSync(repo(`${thuMuc}/${f}`)));
+          const mau = new Set<number>();
+          let banTrong = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i + 3] === 255) mau.add((data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!);
+            else if (data[i + 3] !== 0) banTrong++;
+          }
+          expect(banTrong, `${thuMuc}/${f}: điểm bán trong suốt`).toBe(0);
+          expect(mau.size, `${thuMuc}/${f}: số màu`).toBeGreaterThan(0);
+          expect(mau.size, `${thuMuc}/${f}: số màu`).toBeLessThanOrEqual(255);
+        }
+      }
+    },
+  );
+
   it("bảng neo trong repo khớp bản sinh", () => {
     for (const S of SZ)
       expect(
