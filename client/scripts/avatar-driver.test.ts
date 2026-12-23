@@ -274,14 +274,18 @@ describe("avatar-driver: bot NIỆM CHIÊU (đo draw call nhiều người niệ
     expect(p.fxCalls.some((m) => m.by === "mock-bot-1")).toBe(false);
   });
 
-  it("kịch bản đo nối đúng: cờ `--cast` chọn `crowd-castref-*` (TẮT) và `crowd-cast-*` (BẬT) cùng bậc / CPU, `--avatar` KHÔNG kéo chúng vào, kế hoạch đi vào `start(...)`", () => {
+  it("kịch bản đo nối đúng: cặp `--avatar` (`crowd-ref-*` / `crowd-walk-*`) và `--cast` (`crowd-castref-*` / `crowd-cast-*`) đều truyền tường minh `avatar=cu` / `avatar=lop` (bền khi AVATAR_LAYERS_DEFAULT = true)", () => {
     const src = fs.readFileSync(
       fileURLToPath(new URL("./measure-mobile-perf.mjs", import.meta.url)),
       "utf-8",
     );
+    expect(src).toContain('...["ref", "walk"].flatMap((kind) =>');
+    expect(src).toContain(
+      'query: `crowd=50&looks=many&avatar=${kind === "walk" ? "lop" : "cu"}&debug=1&perf=1`,',
+    );
     expect(src).toContain('...["castref", "cast"].flatMap((kind) =>');
     expect(src).toContain(
-      'query: `crowd=50&looks=many&${kind === "cast" ? "avatar=lop&" : ""}debug=1&perf=1`,',
+      'query: `crowd=50&looks=many&avatar=${kind === "cast" ? "lop" : "cu"}&debug=1&perf=1`,',
     );
     expect(src).toContain('avatar: kind === "cast",');
     expect(src).toContain("driverPlan: AVATAR_CAST_PLAN,");

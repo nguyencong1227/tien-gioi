@@ -248,9 +248,9 @@ export const ALL_SCENARIOS = [
     cpuRate: 6,
   },
   // Ngoại hình theo lớp (#2004 L7, `docs/THIET_KE_NGOAI_HINH.md` mục 7): trấn đông 50 người, MỖI người một ngoại hình khác nhau (`looks=many`, `client/src/mock-looks.ts`), bot ĐI LẠI / đổi hướng /
-  // chém / ra vào (`drive`: `avatar-driver.mjs`, vì bot giả đứng yên chỉ cần một hàng idle mỗi người). Hai nhóm cùng bậc / CPU: `crowd-ref-*` = THAM CHIẾU (cờ ngoại hình TẮT, bot cũng đi lại) để lấy
-  // draw call "thêm"; `crowd-walk-*` = cờ `?avatar=lop` BẬT (`avatar: true`: lấy thêm số đo hệ ngoại hình). `optIn`: KHÔNG chạy mặc định (cổng `perf-gate` / nightly chưa có ngân sách riêng cho
-  // chúng): chạy bằng `--avatar` (cả nhóm) hoặc `--only <id>`.
+  // chém / ra vào (`drive`: `avatar-driver.mjs`, vì bot giả đứng yên chỉ cần một hàng idle mỗi người). Hai nhóm cùng bậc / CPU: `crowd-ref-*` = THAM CHIẾU (tường minh `?avatar=cu` để luôn tắt
+  // cờ ngoại hình kể cả khi `AVATAR_LAYERS_DEFAULT = true` sau #2604, bot cũng đi lại) để lấy draw call "thêm"; `crowd-walk-*` = cờ `?avatar=lop` BẬT (`avatar: true`: lấy thêm số đo hệ ngoại hình).
+  // `optIn`: KHÔNG chạy mặc định (cổng `perf-gate` / nightly chưa có ngân sách riêng cho chúng): chạy bằng `--avatar` (cả nhóm) hoặc `--only <id>`.
   ...["ref", "walk"].flatMap((kind) =>
     [
       ["low", 4],
@@ -265,7 +265,7 @@ export const ALL_SCENARIOS = [
         kind === "ref"
           ? "Trấn đông (50 bot đi lại, 50 ngoại hình, cờ ngoại hình TẮT: tham chiếu)"
           : "Trấn đông (50 bot đi lại, 50 ngoại hình khác nhau, ngoại hình theo lớp)",
-      query: `crowd=50&looks=many&${kind === "walk" ? "avatar=lop&" : ""}debug=1&perf=1`,
+      query: `crowd=50&looks=many&avatar=${kind === "walk" ? "lop" : "cu"}&debug=1&perf=1`,
       tier,
       cpuRate,
       optIn: true,
@@ -275,8 +275,8 @@ export const ALL_SCENARIOS = [
     })),
   ),
   // NIỆM CHIÊU (#2365 PR 4): cùng trấn đông 50 bot, thêm ~10 người niệm CÙNG LÚC mỗi 350 ms (`AVATAR_CAST_PLAN`: năm chiêu thật khác tư thế + khác hệ, qua `onFx cast`). `crowd-castref-*` = cờ ngoại hình TẮT
-  // (chỉ hạt chiêu cũ), `crowd-cast-*` = cờ BẬT (thân `cast_*` + vệt nhuộm theo hệ): HIỆU hai nhóm cùng bậc / CPU là giá của tính năng. `castPerf` + `optIn`: chỉ chạy bằng `--cast` hoặc `--only <id>` (KHÔNG
-  // nằm trong `--avatar`, để bảng ngoại hình cũ không đổi).
+  // tường minh (`?avatar=cu`, chỉ hạt chiêu cũ kể cả khi `AVATAR_LAYERS_DEFAULT = true`), `crowd-cast-*` = cờ BẬT (`?avatar=lop`, thân `cast_*` + vệt nhuộm theo hệ): HIỆU hai nhóm cùng bậc / CPU là giá của tính năng.
+  // `castPerf` + `optIn`: chỉ chạy bằng `--cast` hoặc `--only <id>` (KHÔNG nằm trong `--avatar`, để bảng ngoại hình cũ không đổi).
   ...["castref", "cast"].flatMap((kind) =>
     [
       ["low", 4],
@@ -291,7 +291,7 @@ export const ALL_SCENARIOS = [
         kind === "castref"
           ? "Trấn đông (50 bot, ~10 người niệm chiêu cùng lúc, cờ ngoại hình TẮT: tham chiếu)"
           : "Trấn đông (50 bot, ~10 người niệm chiêu cùng lúc, thân cast_* + vệt nhuộm theo hệ)",
-      query: `crowd=50&looks=many&${kind === "cast" ? "avatar=lop&" : ""}debug=1&perf=1`,
+      query: `crowd=50&looks=many&avatar=${kind === "cast" ? "lop" : "cu"}&debug=1&perf=1`,
       tier,
       cpuRate,
       optIn: true,
