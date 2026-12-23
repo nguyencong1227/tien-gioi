@@ -303,16 +303,10 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
       vung(p, (r, g, b, a) => a === 255 && b > r && r < 130 && g < r, 30, 90, 40, 86),
     ).toBeGreaterThanOrEqual(1500);
     expect(vung(p, vang, 50, 70, 4, 22)).toBeGreaterThanOrEqual(25);
-    expect(
-      vung(
-        p,
-        (r, g, b, a) => a === 255 && r > 150 && g > 140 && b > 110 && Math.abs(r - g) < 30 && r > b,
-        30,
-        90,
-        4,
-        30,
-      ),
-    ).toBeGreaterThanOrEqual(100);
+    // sừng ngà hai bên đầu, NGOÀI vùng vương miện (vương miện vàng sáng cũng gần màu ngà)
+    const nga = (r: number, g: number, b: number, a: number) =>
+      a === 255 && r > 150 && g > 140 && b > 110 && Math.abs(r - g) < 30 && r > b;
+    expect(vung(p, nga, 36, 51, 4, 30) + vung(p, nga, 69, 84, 4, 30)).toBeGreaterThanOrEqual(30);
     expect(dem(p, (r, g, b) => r === 0xff && g === 0xf0 && b === 0xb0)).toBeGreaterThanOrEqual(4);
     expect(vung(p, vang, 22, 38, 72, 92)).toBeGreaterThanOrEqual(10);
     expect(vung(p, vang, 82, 98, 72, 92)).toBeGreaterThanOrEqual(10);
