@@ -8,7 +8,13 @@ import { parseAnchors, type BakedDir } from "./anchors";
 import type { LayerImages, LayerPalettes, RawImage } from "./compose";
 import { dyePaletteOf } from "./palettes";
 import { RowAtlas, type RowSlot } from "./row-atlas";
-import { AvatarRowCache, ROW_RETRY_MS, rowCacheKey, type LookAssets } from "./row-cache";
+import {
+  AvatarRowCache,
+  ROW_RETRY_MS,
+  isCastRowKey,
+  rowCacheKey,
+  type LookAssets,
+} from "./row-cache";
 import { composeRowInto } from "./row-compose";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../../${rel}`, import.meta.url));
@@ -503,5 +509,70 @@ describe("AvatarRowCache: bộ đếm hàng chờ (tick chạy MỖI KHUNG, khô
         );
       }
     }
+  });
+});
+
+describe("AvatarRowCache: hàng niệm chiêu chỉ được gỡ hàng niệm chiêu khác (`castOnly`, #2458)", () => {
+  /** Trang một dòng 12 ô, một trang: ba hàng 4 ô (idle / idle / cast_thrust) ghép xong rồi THẢ hết (nằm làm bộ đệm). */
+  function fullPage() {
+    const h = harness({ pageW: CELL.w * 12, pageH: CELL.h, maxPages: 1 });
+    const rows: [string, AvatarState][] = [
+      ["A", "idle"],
+      ["B", "cast_thrust"],
+      ["C", "idle"],
+    ];
+    for (const [l, s] of rows) h.cache.want(want(l, s, "down"), 0);
+    h.tick(0);
+    for (const [l, s] of rows) h.cache.release(want(l, s, "down"));
+    expect(h.cache.status(rowCacheKey("B", "cast_thrust", "down"))).toBe("ready");
+    return h;
+  }
+
+  it("isCastRowKey: nhận ra hàng niệm chiêu theo phần SAU dấu `|` cuối (lookKey có `|` vẫn đúng, tên ngoại hình chứa 'cast_' không đánh lừa)", () => {
+    expect(isCastRowKey("A|cast_thrust-right")).toBe(true);
+    expect(isCastRowKey("x|y|z|cast_channel-up")).toBe(true);
+    expect(isCastRowKey("A|slash-right")).toBe(false);
+    expect(isCastRowKey("cast_x|walk-right")).toBe(false);
+    expect(isCastRowKey("A|idle-down")).toBe(false);
+  });
+
+  it("`castOnly`: hàng niệm chiêu mới đuổi hàng niệm chiêu rảnh, KHÔNG đuổi hàng đi / đứng rảnh cũ hơn", () => {
+    const h = fullPage();
+    h.cache.want({ ...want("D", "cast_slam", "down"), castOnly: true }, 100);
+    const r = h.tick(100);
+    expect(r.evicted).toEqual([rowCacheKey("B", "cast_thrust", "down")]);
+    expect(h.cache.status(rowCacheKey("A", "idle", "down"))).toBe("ready");
+    expect(h.cache.status(rowCacheKey("C", "idle", "down"))).toBe("ready");
+    expect(h.cache.status(rowCacheKey("D", "cast_slam", "down"))).toBe("ready");
+  });
+
+  it("`castOnly` mà không còn hàng niệm chiêu nào gỡ được: hàng chờ (thử lại sau `ROW_RETRY_MS`), hàng đi / đứng nguyên vẹn, không gỡ gì", () => {
+    const h = fullPage();
+    h.cache.want(want("B", "cast_thrust", "down"), 50); // ghim lại hàng niệm chiêu duy nhất
+    h.cache.want({ ...want("D", "cast_slam", "down"), castOnly: true }, 100);
+    const r = h.tick(100);
+    expect(r.composed).toEqual([]);
+    expect(r.evicted).toEqual([]);
+    expect(h.evicts).toEqual([]);
+    expect(h.cache.status(rowCacheKey("D", "cast_slam", "down"))).toBe("pending");
+    expect(h.cache.status(rowCacheKey("A", "idle", "down"))).toBe("ready");
+  });
+
+  it("đối chứng: KHÔNG `castOnly` thì hàng niệm chiêu mới đuổi hàng rảnh cũ nhất (kể cả hàng đứng): hành vi cũ", () => {
+    const h = fullPage();
+    h.cache.want(want("D", "cast_slam", "down"), 100);
+    const r = h.tick(100);
+    expect(r.evicted).toEqual([rowCacheKey("A", "idle", "down")]);
+  });
+
+  it("một người đáng ưu tiên (không `castOnly`) xin cùng hàng thì hàng hết bị hạn chế", () => {
+    const h = fullPage();
+    h.cache.want(want("B", "cast_thrust", "down"), 50);
+    h.cache.want({ ...want("D", "cast_slam", "down"), castOnly: true }, 100);
+    expect(h.tick(100).composed).toEqual([]);
+    h.cache.want(want("D", "cast_slam", "down"), 400); // người sát bên cũng xin hàng này
+    const r = h.tick(400);
+    expect(r.composed).toEqual([rowCacheKey("D", "cast_slam", "down")]);
+    expect(r.evicted).toEqual([rowCacheKey("A", "idle", "down")]);
   });
 });

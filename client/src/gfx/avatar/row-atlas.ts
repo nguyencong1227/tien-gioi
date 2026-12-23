@@ -112,8 +112,15 @@ export class RowAtlas {
   /**
    * Lấy chỗ cho hàng `key` rộng `cells` khung (tăng tham chiếu). Đã có thì dùng lại; hết chỗ mà không gỡ được gì thì `null`
    * (không đổi trạng thái). `cells` không phải số nguyên trong `[1, cols]` cũng `null`.
+   * `canEvict` (tuỳ chọn, #2458): chỉ được gỡ hàng không ai dùng mà `canEvict(khoá)` cho phép; hàng khác (dù rảnh) chắn đoạn đó như hàng đang dùng.
+   * Hàng "làm đẹp" (niệm chiêu) dùng nó để không đuổi hàng đi / đứng của người khác ra khỏi trang (gỡ rồi ghép lại là thứ làm giật).
    */
-  acquire(key: string, cells: number, now: number): AcquireResult | null {
+  acquire(
+    key: string,
+    cells: number,
+    now: number,
+    canEvict?: (key: string) => boolean,
+  ): AcquireResult | null {
     const have = this.entries.get(key);
     if (have) {
       have.refs++;
@@ -134,7 +141,7 @@ export class RowAtlas {
       return this.place(key, this.pages.length - 1, 0, 0, cells, now, []);
     }
     // 3. gỡ hàng không ai dùng (ít mới nhất trước)
-    const plan = this.planEviction(cells);
+    const plan = this.planEviction(cells, canEvict);
     if (!plan) return null;
     const evicted: string[] = [];
     for (const e of plan.victims) {
@@ -142,6 +149,18 @@ export class RowAtlas {
       evicted.push(e.key);
     }
     return this.place(key, plan.page, plan.line, plan.col, cells, now, evicted);
+  }
+
+  /**
+   * Hàng chưa có `cells` khung có xin được chỗ KHÔNG? (chạy thử, không đổi gì): có ô trống liền nhau, hoặc còn thêm được trang, hoặc gỡ được hàng rảnh
+   * (theo `canEvict` như `acquire`). Dùng để quyết định có NÊN xin hàng làm đẹp hay lùi về hàng sẵn có (#2458).
+   */
+  fits(cells: number, canEvict?: (key: string) => boolean): boolean {
+    if (!Number.isInteger(cells) || cells < 1 || cells > this.cols) return false;
+    if (this.maxPages < 1) return false;
+    for (const page of this.pages) if (this.findFree(page, cells)) return true;
+    if (this.pages.length < this.maxPages) return true;
+    return this.planEviction(cells, canEvict) !== null;
   }
 
   /** Hết dùng một lần (người rời vùng nhìn, đổi đồ). Thừa / khoá lạ thì bỏ qua. */
@@ -257,10 +276,11 @@ export class RowAtlas {
 
   /**
    * Chọn đoạn `cells` ô sẽ trống nếu gỡ các hàng KHÔNG AI DÙNG nằm trong đó. Ưu tiên đoạn mà hàng mới nhất bị gỡ là CŨ nhất,
-   * rồi ít hàng bị gỡ hơn, rồi vị trí đầu tiên. `null` nếu hàng đang được dùng chắn mọi đoạn.
+   * rồi ít hàng bị gỡ hơn, rồi vị trí đầu tiên. `null` nếu hàng đang được dùng (hoặc hàng `canEvict` không cho gỡ) chắn mọi đoạn.
    */
   private planEviction(
     cells: number,
+    canEvict?: (key: string) => boolean,
   ): { page: number; line: number; col: number; victims: Entry[] } | null {
     let best: { page: number; line: number; col: number; victims: Entry[]; newest: number } | null =
       null;
@@ -273,8 +293,8 @@ export class RowAtlas {
           for (let c = col; c < col + cells; c++) {
             const e = row[c];
             if (e === null) continue;
-            if (e.refs > 0) {
-              ok = false; // hàng đang được dùng chắn đoạn này
+            if (e.refs > 0 || (canEvict !== undefined && !canEvict(e.key))) {
+              ok = false; // hàng đang được dùng (hoặc không được phép gỡ) chắn đoạn này
               break;
             }
             victims.add(e);
