@@ -54,6 +54,7 @@ Dùng CHUNG cho hai giới (khớp vai `shJX` trùng nhau; chỉ bề rộng th�
 - `o_dau` `{rong, cao, tam}`: cỡ ô đầu và vị trí TÂM ĐẦU trong ô. Đặt ô đầu sao cho `tam` trùng `head` của khung.
 - `o_vu_khi` `{canh, tam, so_goc}`: ô kiếm vuông, chuôi ở `tam`. Đặt sao cho `tam` trùng `weapon.x, weapon.y`.
 - `thu_tu_lop`: thứ tự vẽ dưới -> trên THEO HƯỚNG. **Hướng `up`: `hairBack` vẽ TRÊN y phục** (tóc phủ lưng); hai hướng kia `hairBack` ở dưới thân.
+- **Áo choàng (lớp `cloak`, ô ngoại trang `cloak`; client đọc từ 23/12, B):** tờ `cloak-<mã>-<giới>.png` CÙNG lưới khung với `outfit-<id>-<giới>.png`; lớp chỉ vẽ khi tên `cloak` có trong `thu_tu_lop` của hướng đó (danh sách xếp từ DƯỚI lên TRÊN: hướng xuống để `cloak` đứng trước `body`, hướng lên để sau `outfit` và trước `hairFront`) VÀ người chơi mặc áo choàng có hình (`AvatarArtManifest.cloak`, mặc định rỗng = không ai bị vẽ thêm); dùng chung bảng nhuộm với y phục.
 - `khung_hinh[hướng][hoạt ảnh][i]`: `head`, `hairPose` (cột của `hair-<mã>-back.png`), `facePose` (cột của `face-1.png`, TÙY CHỌN: thiếu = 0 = mở mắt; client đọc từ 23/12 (B): cho phép thêm cột nhắm mắt khi gục / đả tọa mà không đổi gói cũ), `handR`, `handL`, `footR`, `footL`, `weapon {x, y, ang, z}`; `weapon.z = "front"` thì kiếm vẽ TRÊN mọi lớp, `"back"` thì DƯỚI mọi lớp.
 
 ## 4. Hai điều bộ ghép cần biết

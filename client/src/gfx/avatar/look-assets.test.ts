@@ -50,7 +50,10 @@ describe("artCode / layerFilesOf", () => {
       face: "face-1.png",
       weapon: "weapon-1.png",
     });
-    expect(Object.keys(layerFilesOf(spec(), m)).sort()).toEqual([...LAYER_NAMES].sort());
+    // `cloak` (áo choàng) là lớp TÙY CHỌN: mẫu L0 không có áo choàng nên đủ MỌI lớp TRỪ cloak
+    expect(Object.keys(layerFilesOf(spec(), m)).sort()).toEqual(
+      LAYER_NAMES.filter((n) => n !== "cloak").sort(),
+    );
   });
 
   it("MỌI tệp mà mẫu L0 trỏ tới CÓ THẬT trong `docs/art/ngoai-hinh/l0/<cỡ>/` (hai giới)", () => {
@@ -98,6 +101,43 @@ describe("avatarLookKey", () => {
     const k = avatarLookKey(spec({ dyeA: 9 }), AVATAR_ART_L0);
     expect(avatarLookKey(spec({ dyeA: 9 }), AVATAR_ART_L0)).toBe(k);
     expect(k).not.toMatch(/\n/);
+  });
+});
+
+describe("áo choàng (lớp `cloak`, ô ngoại trang `cloak`; B, 23/12)", () => {
+  const withCloak: AvatarArtManifest = { ...AVATAR_ART_L0, cloak: [2, 3] };
+
+  it("mặc áo choàng CÓ hình: thêm lớp `cloak` = `cloak-<mã>-<giới>.png` (riêng giới); mọi lớp khác giữ nguyên", () => {
+    const f = layerFilesOf(spec({ cloak: 3 }, "nu"), withCloak);
+    expect(f.cloak).toBe("cloak-3-nu.png");
+    expect(layerFilesOf(spec({ cloak: 2 }, "nam"), withCloak).cloak).toBe("cloak-2-nam.png");
+    const base = layerFilesOf(spec({}, "nu"), withCloak);
+    const { cloak: _c, ...rest } = f;
+    expect(rest).toEqual(base);
+  });
+
+  it("không có áo choàng khi: mã 0, mã chưa có hình, mã rác, bộ hình không khai `cloak` (mẫu L0 hiện tại), danh sách rỗng", () => {
+    for (const v of [0, 1, 4, 99, -1, 2.5, NaN])
+      expect(layerFilesOf(spec({ cloak: v }), withCloak), String(v)).not.toHaveProperty("cloak");
+    expect(layerFilesOf(spec({ cloak: 2 }), AVATAR_ART_L0)).not.toHaveProperty("cloak");
+    expect(layerFilesOf(spec({ cloak: 2 }), { ...AVATAR_ART_L0, cloak: [] })).not.toHaveProperty(
+      "cloak",
+    );
+  });
+
+  it("khoá nhận dạng ĐỔI theo áo choàng (hai người khác áo choàng không dùng chung hàng ghép) và KHÔNG đổi khi mã chưa có hình", () => {
+    const k = (cloak: number, m = withCloak) => avatarLookKey(spec({ cloak }), m);
+    expect(k(2)).not.toBe(k(3));
+    expect(k(2)).not.toBe(k(0));
+    expect(k(1)).toBe(k(0)); // mã 1 chưa có hình: coi như không mặc
+    expect(avatarLookKey(spec({ cloak: 2 }), AVATAR_ART_L0)).toBe(
+      avatarLookKey(spec({}), AVATAR_ART_L0),
+    );
+  });
+
+  it("áo choàng dùng CHUNG bảng nhuộm của y phục (cùng định danh với thân / áo)", () => {
+    const p = layerPalettesOf(spec({ dyeA: 4, dyeB: 6, cloak: 2 }));
+    expect(p.cloak).toBe(p.outfit);
   });
 });
 
