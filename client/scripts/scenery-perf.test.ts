@@ -955,8 +955,9 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
     });
 
     it("`--avatar` KHÔNG kéo theo nhóm cặp (hai nhóm opt-in tách nhau); nhóm cặp không ghi đè ma trận chính", () => {
-      expect(src).toContain("ALL_SCENARIOS.filter((s) => s.optIn && !s.pair)");
-      expect(src).toMatch(/isQuick \|\|\s+wantAvatar \|\|\s+wantSceneryPairs \|\|/);
+      // (`--cast`, #2365 PR 4, là nhóm opt-in thứ ba: `--avatar` cũng KHÔNG kéo nó theo)
+      expect(src).toContain("ALL_SCENARIOS.filter((s) => s.optIn && !s.pair && !s.castPerf)");
+      expect(src).toMatch(/isQuick \|\|\s+wantAvatar \|\|\s+wantCast \|\|\s+wantSceneryPairs \|\|/);
     });
 
     it("kịch bản `desktop` đặt viewport máy tính 1472x832 + giả 8 lõi, cửa sổ camera rừng dày 46x26; lượt cặp qua cổng bậc thật", () => {
