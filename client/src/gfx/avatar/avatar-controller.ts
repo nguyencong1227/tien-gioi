@@ -5,7 +5,13 @@
 // Phần thuần của logic (chọn hàng, lật hướng trái, mốc "đã thấy được") test bằng cảnh giả; chỉ cần giao diện hẹp của `anims` / `textures` (không import Phaser).
 import { avatarAnimOf, isAvatarState, type AvatarDir, type AvatarState } from "@tien-gioi/shared";
 import type { BakedDir } from "./anchors";
-import { AvatarRowCache, rowCacheKey, type LookAssets, type RowWant } from "./row-cache";
+import {
+  AvatarRowCache,
+  isCastRowKey,
+  rowCacheKey,
+  type LookAssets,
+  type RowWant,
+} from "./row-cache";
 import { RowAtlas } from "./row-atlas";
 import { AvatarRowSurface, type SurfaceScene } from "./row-surface";
 
@@ -57,6 +63,15 @@ export interface AvatarControllerOptions {
   seatHysteresis?: number;
   /** Mới ngồi thì ít nhất chừng này ms (đồng hồ cảnh) mới bị cướp chỗ. Mặc định `AVATAR_SEAT_HOLD_MS`. */
   seatMinHoldMs?: number;
+  /**
+   * Số hàng NIỆM CHIÊU MỚI mỗi giây (đồng hồ cảnh) cho người ở xa (#2458; mặc định vô hạn = kiểu cũ). Hàng niệm chiêu là hàng làm đẹp: ~10 người niệm 5 tư thế
+   * với 50 ngoại hình là hàng trăm tổ hợp (ngoại hình x tư thế x hướng) mà hai trang chỉ chứa ~70 hàng, nên mỗi lần niệm là một lần ghép + một lần tải trang và còn đuổi
+   * hàng đi / đứng ra khỏi trang (đo CPU 6x, bậc Thấp: ghép 58 -> 110 hàng, gỡ 0 -> 48, tải trang 39 -> 69 mỗi 10 s, JS p95 +3..6 ms). Hết phiếu / hết chỗ thì `castAllowed`
+   * trả `false` và hình ghép lùi về `slash`. Người sát bên (xem `castNearPriority`) và hàng đã có sẵn không tốn phiếu.
+   */
+  castRowsPerSec?: number;
+  /** Ưu tiên (`priority` của `bind`, = -khoảng cách tới mình) từ mức này trở lên được xin hàng niệm chiêu không hạn chế (mình + người sát bên). Mặc định `AVATAR_CAST_NEAR_PRIORITY`. */
+  castNearPriority?: number;
   /** Tiền tố khoá texture trang và khoá hoạt ảnh (mặc định `avatar-page-` / `av|`). */
   pagePrefix?: string;
   animPrefix?: string;
@@ -96,6 +111,12 @@ const COMPOSE_SAMPLES = 256;
 export const AVATAR_SEAT_HOLD_MS = 2000;
 /** Người chưa có chỗ chỉ xin lại sau chừng này (ms) khi hết chỗ. */
 const SEAT_RETRY_MS = 250;
+
+/**
+ * Ưu tiên (`-khoảng cách tới mình`, px) từ mức này trở lên = "sát bên mình" (~2 ô): được xin hàng niệm chiêu mà không tốn phiếu và được gỡ hàng khác để lấy chỗ.
+ * Mình luôn ưu tiên 0.
+ */
+export const AVATAR_CAST_NEAR_PRIORITY = -64;
 
 /** Chờ hàng mới quá chừng này (ms) mà vẫn chưa có thì thả hàng cũ đang hiện (cảnh rơi về bản dựng sẵn): tránh kẹt khi trang đầy toàn hàng đang hiện. */
 export const AVATAR_HOLD_MS = 1500;
@@ -150,6 +171,10 @@ export interface AvatarStats {
   seatCap: number;
   /** TỔNG lần một người bị cướp chỗ vì người ưu tiên hơn (đổi chỗ): lớn nghĩa là đám đông đi lại nhiều ở ranh giới chỗ ngồi. */
   seatSwaps: number;
+  /** TỔNG lần một hàng niệm chiêu bị từ chối (hết phiếu / hết chỗ) nên hình ghép lùi về `slash` (#2458). */
+  castDenied: number;
+  /** TỔNG lần được phép xin một hàng niệm chiêu MỚI (đã trừ một phiếu). */
+  castGranted: number;
 }
 
 export class AvatarController {
@@ -172,6 +197,11 @@ export class AvatarController {
   private composeMaxMsSeen = 0;
   private uploadsMaxPerTickSeen = 0;
   private holdTimeoutsTotal = 0;
+  private castDeniedTotal = 0;
+  private castGrantedTotal = 0;
+  /** Phiếu xin hàng niệm chiêu mới (xem `castRowsPerSec`) và mốc cộng phiếu gần nhất. */
+  private castTokens: number;
+  private castTokenAt: number | undefined;
   /** Người đang có chỗ ngồi (dùng hình ghép). */
   private readonly seated = new Set<AvatarUser>();
   private seatSwapsTotal = 0;
@@ -185,6 +215,7 @@ export class AvatarController {
 
   constructor(private readonly o: AvatarControllerOptions) {
     this.clock = o.clock ?? (() => performance.now());
+    this.castTokens = AvatarController.castBurst(o.castRowsPerSec);
     this.atlas = new RowAtlas({
       cellW: o.cell.w,
       cellH: o.cell.h,
@@ -214,6 +245,53 @@ export class AvatarController {
   /** Khoá hoạt ảnh Phaser của một khoá hàng. */
   animKeyOf(rowKey: string): string {
     return `${this.animPrefix}${rowKey}`;
+  }
+
+  /** Số phiếu tối đa dồn lại (cho phép một loạt niệm chiêu cùng lúc): ít nhất 2, hoặc đúng tốc độ một giây. */
+  private static castBurst(perSec: number | undefined): number {
+    return perSec === undefined || !Number.isFinite(perSec)
+      ? Number.POSITIVE_INFINITY
+      : Math.max(2, perSec);
+  }
+
+  /**
+   * Có nên xin hàng NIỆM CHIÊU `state` cho `user` không (#2458)? `false` thì cảnh (qua `AvatarSystem.frame`) dùng `slash` thay: cùng thân, không thêm ghép / tải trang.
+   * `true` khi: không phải trạng thái niệm chiêu; không giới hạn (`castRowsPerSec` vô hạn); người sát bên / chính mình (ưu tiên >= `castNearPriority`); hàng đã sẵn sàng hoặc đã có
+   * người xin (dùng chung, không thêm việc); hoặc hàng MỚI mà người đã có chỗ ngồi, trang còn chỗ KHÔNG phải đuổi hàng đi / đứng (xem `RowAtlas.fits`) và còn phiếu (trừ một phiếu).
+   * Hàm quyết định theo trạng thái, nên ổn định giữa các khung: sau khi được phép, hàng đã nằm trong bộ đệm nên các khung sau tự `true`.
+   */
+  castAllowed(
+    user: AvatarUser,
+    lookKey: string,
+    state: AvatarState,
+    dir: AvatarDir,
+    now: number,
+    priority: number,
+  ): boolean {
+    if (!state.startsWith("cast_")) return true;
+    const perSec = this.o.castRowsPerSec;
+    if (perSec === undefined || !Number.isFinite(perSec)) return true;
+    if (priority >= (this.o.castNearPriority ?? AVATAR_CAST_NEAR_PRIORITY)) return true;
+    const baked: BakedDir = dir === "left" ? "right" : (dir as BakedDir);
+    const st = this.cache.status(rowCacheKey(lookKey, state, baked));
+    if (st === "ready" || st === "pending") return true;
+    // Hàng mới. Người chưa có chỗ ngồi không được đốt phiếu (`bind` sẽ chưa tạo hàng cho họ, khung sau họ lại xin: cạn phiếu của người khác).
+    if (user.seatedAt === undefined) return this.deny();
+    const cells = avatarAnimOf(state)?.frames ?? 0;
+    if (!this.atlas.fits(cells, isCastRowKey)) return this.deny();
+    const burst = AvatarController.castBurst(perSec);
+    const last = this.castTokenAt ?? now;
+    this.castTokens = Math.min(burst, this.castTokens + (Math.max(0, now - last) / 1000) * perSec);
+    this.castTokenAt = now;
+    if (this.castTokens < 1) return this.deny();
+    this.castTokens -= 1;
+    this.castGrantedTotal++;
+    return true;
+  }
+
+  private deny(): false {
+    this.castDeniedTotal++;
+    return false;
   }
 
   /**
@@ -251,7 +329,16 @@ export class AvatarController {
     if (!prev || prev.lookKey !== lookKey || prev.state !== state || prev.dir !== baked) {
       // Hàng cũ ĐANG HIỆN (cảnh còn phát hoạt ảnh của nó) thì GIỮ tham chiếu tới khi hàng mới được trả; chưa hiện bao giờ thì thả ngay
       if (prev && prev !== user.shown) this.cache.release(prev);
-      user.want = { lookKey, state, dir: baked, priority };
+      user.want = {
+        lookKey,
+        state,
+        dir: baked,
+        priority,
+        castOnly:
+          state.startsWith("cast_") &&
+          Number.isFinite(this.o.castRowsPerSec ?? Number.POSITIVE_INFINITY) &&
+          priority < (this.o.castNearPriority ?? AVATAR_CAST_NEAR_PRIORITY),
+      };
       user.waitSince = now;
       this.cache.want(user.want, now);
       if (user.shown) this.held.add(user); // hàng đang hiện nay khác hàng muốn: giữ
@@ -360,6 +447,8 @@ export class AvatarController {
       seated: this.seated.size,
       seatCap: Number.isFinite(this.o.maxSeats ?? Infinity) ? (this.o.maxSeats ?? 0) : 0,
       seatSwaps: this.seatSwapsTotal,
+      castDenied: this.castDeniedTotal,
+      castGranted: this.castGrantedTotal,
     };
   }
 

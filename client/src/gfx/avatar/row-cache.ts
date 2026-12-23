@@ -41,6 +41,11 @@ export interface RowWant {
   dir: BakedDir | null;
   /** Số lớn = ghép trước (vd người chơi của mình, người gần). Mặc định 0. */
   priority?: number;
+  /**
+   * Hàng "làm đẹp" (niệm chiêu của người ở xa, #2458): khi hết chỗ chỉ được gỡ hàng niệm chiêu rảnh khác, KHÔNG đuổi hàng đi / đứng / đánh ra khỏi trang
+   * (gỡ rồi ghép lại những hàng đó mới là chỗ làm giật). Có người xin KHÔNG `castOnly` cho cùng hàng (mình / người sát bên) thì hàng không bị hạn chế nữa.
+   */
+  castOnly?: boolean;
 }
 
 export interface TickOptions {
@@ -68,6 +73,8 @@ interface Job {
   dir: BakedDir | null;
   priority: number;
   users: number;
+  /** Xem `RowWant.castOnly`. */
+  castOnly: boolean;
   status: RowStatus;
   /** Không xin chỗ lại trước thời điểm này (hết chỗ: đỡ tốn `planEviction` mỗi khung). */
   retryAt: number;
@@ -80,6 +87,11 @@ export const ROW_RETRY_MS = 250;
 
 export function rowCacheKey(lookKey: string, state: AvatarState, dir: BakedDir | null): string {
   return `${lookKey}|${avatarRowKey(state, dir)}`;
+}
+
+/** Khoá hàng này là hàng NIỆM CHIÊU (`cast_<tư thế>[-<hướng>]`)? `lookKey` không chứa `|` nên lấy sau dấu `|` CUỐI. */
+export function isCastRowKey(key: string): boolean {
+  return key.startsWith("cast_", key.lastIndexOf("|") + 1);
 }
 
 export class AvatarRowCache {
@@ -112,6 +124,7 @@ export class AvatarRowCache {
         dir: w.dir,
         priority: w.priority ?? 0,
         users: 0,
+        castOnly: w.castOnly === true,
         status: "pending",
         retryAt: 0,
         seq: this.seq++,
@@ -120,6 +133,7 @@ export class AvatarRowCache {
       this.pendingN++;
     }
     if (w.priority !== undefined && w.priority > j.priority) j.priority = w.priority;
+    if (w.castOnly !== true) j.castOnly = false; // có người đáng được ưu tiên xin hàng này: không hạn chế việc gỡ hàng khác
     j.users++;
     if (j.status === "ready" && j.users === 1) {
       // hàng nằm lại làm bộ đệm (không ai ghim): ghim lại; nếu đã bị đẩy ra giữa chừng thì ghép lại
@@ -237,7 +251,7 @@ export class AvatarRowCache {
       this.setStatus(j, "none"); // trạng thái / hướng này chưa có hình: vẽ bản dựng sẵn
       return;
     }
-    const got = this.atlas.acquire(j.key, frames, now);
+    const got = this.atlas.acquire(j.key, frames, now, j.castOnly ? isCastRowKey : undefined);
     if (!got) {
       j.retryAt = now + ROW_RETRY_MS; // hết chỗ (mọi hàng đang được dùng): thử lại sau
       return;
