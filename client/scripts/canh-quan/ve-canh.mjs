@@ -270,6 +270,152 @@ export const KHAC_CANH = {
   },
 };
 
+/** Bệ + chén hương khô đặt trước tượng thú (chén nhỏ giữa mặt bệ, một chân hương). */
+function beTuong(c, P) {
+  box(c, P.da, 2, 27, 13, 31);
+  for (let x = 7; x <= 9; x++) c.put(x, 28, P.toi, x === 7 ? 0 : 1, 1);
+  c.put(8, 29, P.toi, 2, 1);
+  c.put(8, 27, P.lua, 1, 1);
+}
+/** Khắc theo lưới chữ số (0 sáng | 1 gốc | 2 tối | `.` bỏ qua) bằng màu đá; `vien`: thêm một vòng quanh lưới để `finish` tô thành mực viền. */
+function luoi(c, P, x0, y0, hang, vien = false) {
+  const moi = (f) =>
+    hang.forEach((h, y) =>
+      [...h].forEach((t, x) => {
+        if (t !== ".") f(x0 + x, y0 + y, Number(t));
+      }),
+    );
+  if (vien)
+    moi((x, y) => {
+      for (const [u, v] of [
+        [x - 1, y],
+        [x + 1, y],
+        [x, y - 1],
+        [x, y + 1],
+      ])
+        if (!c.has(u, v)) c.put(u, v, P.da, 2);
+    });
+  moi((x, y, t) => c.put(x, y, P.da, t, 1));
+}
+/** TƯỢNG THÚ theo slug cuối của id (cột `Loại` = `tuong`); tượng không có trong bảng thì dùng hình người ngồi của `LOAI.tuong`. */
+export const TUONG_THU = {
+  /** Gấu ngồi lì: thân to bè, đầu lớn tai tròn, mõm nhô sáng, hai tay ôm bụng, đỉnh đầu và vai phủ giá. */
+  tuong_gau_da(c, R, P) {
+    beTuong(c, P);
+    c.blob(8, 21, 6.6, 7.2, P.da);
+    luoi(
+      c,
+      P,
+      2,
+      4,
+      [
+        ".000....000.",
+        "00110..00112",
+        "011111111112",
+        "001111111122",
+        "001211112122",
+        "001110011122",
+        "001100001122",
+        "011100201122",
+        ".0111221122.",
+        "..01111122..",
+      ],
+      true,
+    );
+    // hai tay gập ôm bụng, bụng sáng
+    luoi(c, P, 4, 18, ["2.0000.2", "12000012", "11200211", ".112211."]);
+    for (const [x, y] of [
+      [5, 6],
+      [6, 5],
+      [7, 5],
+      [8, 5],
+      [9, 6],
+      [3, 17],
+      [4, 16],
+      [11, 16],
+      [12, 17],
+    ])
+      c.put(x, y, P.trang, 0, 1);
+    void R;
+  },
+  /** Hổ ngồi dựng: thân thon, hai chân trước chống thẳng, tai nhọn, trán và thân khắc vằn, đuôi vắt bên hông. */
+  tuong_ho_da(c, R, P) {
+    beTuong(c, P);
+    c.blob(8, 20.5, 5, 7.6, P.da);
+    c.limb(12, 26, 14, 19, 0.8, 0.8, P.da);
+    luoi(
+      c,
+      P,
+      2,
+      4,
+      [
+        ".0........2.",
+        ".01......12.",
+        ".0101221012.",
+        ".0111221112.",
+        "001121121112",
+        "021211112122",
+        "001110011112",
+        "021100001122",
+        ".0110220112.",
+        "..01122112..",
+      ],
+      true,
+    );
+    // vằn hai bên hông + ngực sáng + hai chân trước tách nhau
+    luoi(c, P, 4, 16, [
+      "01000012",
+      "22000022",
+      "01100112",
+      "22000022",
+      "01122112",
+      "01122112",
+      "01122112",
+      "01122112",
+      "00122012",
+    ]);
+    void R;
+  },
+  /** Vượn ngồi nghe: đầu tròn, khuôn mặt sáng hình tim, mắt nhắm, tai to hai bên, một tay đỡ má, tay kia buông trên gối. */
+  tuong_vien_da(c, R, P) {
+    beTuong(c, P);
+    c.blob(8, 20, 5, 7.4, P.da);
+    c.blob(4.4, 25, 2.8, 2.4, P.da);
+    c.blob(11.8, 25, 2.8, 2.4, P.da);
+    luoi(
+      c,
+      P,
+      2,
+      5,
+      [
+        "...011112...",
+        "..01111112..",
+        ".0110110112.",
+        "001000000122",
+        "012022022012",
+        "012000000012",
+        ".0100220012.",
+        "..01000012..",
+        "...011112...",
+      ],
+      true,
+    );
+    // tay trái buông lên gối; tay phải gập, bàn tay áp má
+    c.limb(4, 17, 3, 24, 1, 1, P.da);
+    c.limb(12, 23, 13, 18, 1, 0.9, P.da);
+    c.limb(13, 18, 11, 13, 0.9, 0.9, P.da);
+    luoi(c, P, 6, 17, ["2..2", ".22."]);
+    for (const [x, y] of [
+      [5, 15],
+      [6, 15],
+      [3, 23],
+      [4, 23],
+    ])
+      c.put(x, y, P.reu, 0, 1);
+    void R;
+  },
+};
+
 /** Vẽ một cảnh. `w` / `h` = `Chân` rộng / `Cao` (ô); màu gốc `da`, `go`, `mai`, `reu`. */
 export function veCanh({
   loai,
@@ -282,7 +428,8 @@ export function veCanh({
   reu = 0x628048,
   seed,
 }) {
-  const fn = (loai === "khac" && id ? KHAC_CANH[id.split(".").pop()] : undefined) ?? LOAI[loai];
+  const bangRieng = loai === "khac" ? KHAC_CANH : loai === "tuong" ? TUONG_THU : undefined;
+  const fn = (id ? bangRieng?.[id.split(".").pop()] : undefined) ?? LOAI[loai];
   if (!fn) throw new Error(`veCanh: chưa có loại '${loai}'`);
   const c = new Canvas(16 * w, 16 * h);
   const P = {
