@@ -82,7 +82,7 @@ describe("AvatarLayerStore", () => {
       "weapon",
     ]);
     expect(a.anchors.frame).toEqual({ w: 40, h: 52 }); // cỡ U người dùng chốt (mục 89)
-    expect(a.images.body!.w).toBe(43 * 40); // idle 4 + walk 6 + slash 5 + năm cast_* x 4 + run 6 + hurt 2 (#2002)
+    expect(a.images.body!.w).toBe(52 * 40); // idle 4 + walk 6 + slash 5 + năm cast_* x 4 + run 6 + hurt 2 + die 5 + meditate 4 (#2002)
     expect(store.assets(key)).toBe(a);
     expect(a.palettes.body).toBe(a.palettes.outfit); // một bảng dùng chung các lớp
     expect(store.loadedAnchors()).toBe(a.anchors);

@@ -40,7 +40,7 @@ export const CAST_ROWS = ["cast_thrust", "cast_sweep", "cast_raise", "cast_slam"
 export const SHEET_ANIMS = {
   ...ANIMS,
   ...Object.fromEntries(CAST_ROWS.map((a) => [a, FX_ANIMS[a]])),
-  // chạy + bị đánh vẽ SAU năm tư thế niệm chiêu nên nằm ở cuối (KHÁC thứ tự của `AVATAR_ANIMS`): bên đọc tra `cot`, không suy từ thứ tự
+  // chạy, bị đánh, gục, đả tọa vẽ SAU năm tư thế niệm chiêu nên nằm ở cuối (KHÁC thứ tự của `AVATAR_ANIMS`): bên đọc tra `cot`, không suy từ thứ tự
   ...BODY_ANIMS,
 };
 const ANIM_LIST = Object.entries(SHEET_ANIMS);

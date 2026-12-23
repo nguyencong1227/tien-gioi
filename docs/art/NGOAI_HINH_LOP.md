@@ -18,7 +18,7 @@
 | `weapon-1.png` | 8 ô vuông | kiếm ở 8 góc (0 = chỉ sang phải, mỗi bước 45 độ theo chiều kim đồng hồ), chuôi ở tâm ô |
 | `anchors.json` | | bảng neo (mục 3) |
 
-- **Cột** của lưới khung: `idle` 0-3, `walk` 4-9, `slash` 10-14, `cast_thrust` 15-18, `cast_sweep` 19-22, `cast_raise` 23-26, `cast_slam` 27-30, `cast_channel` 31-34, `run` 35-40, `hurt` 41-42 (`die`, `meditate` chưa vẽ). **Hàng**: `down`, `right`, `up`.
+- **Cột** của lưới khung: `idle` 0-3, `walk` 4-9, `slash` 10-14, `cast_thrust` 15-18, `cast_sweep` 19-22, `cast_raise` 23-26, `cast_slam` 27-30, `cast_channel` 31-34, `run` 35-40, `hurt` 41-42, `die` 43-47, `meditate` 48-51. `die` / `meditate` không hướng ở `shared/`: client đọc hàng `down`, hai hàng kia vẫn vẽ đủ vì `parseAnchors` đòi mỗi hướng đủ mọi trạng thái. **Hàng**: `down`, `right`, `up`.
 - **Hướng `left` = lật ngang CẢ KHUNG đã ghép của `right`** (kể cả kiếm đổi tay). Lớp nào lệch trái-phải theo thiết kế (`asym`) mới vẽ riêng hàng `left`; mẫu L0 chưa có lớp nào như vậy.
 - Lớp THÂN (`body`, `boots`, `outfit`) riêng mỗi giới; lớp ĐẦU (tóc, mặt) và vũ khí dùng CHUNG hai giới.
 
@@ -50,7 +50,7 @@ Dùng CHUNG cho hai giới (khớp vai `shJX` trùng nhau; chỉ bề rộng th�
 
 - `cot` `{idle: 0, walk: 4, slash: 10, ...}`: cột ĐẦU của mỗi trạng thái trong lưới khung. **Trạng thái mới (L4) chỉ nối thêm cột ở cuối hoặc ở tệp riêng, không dời cột cũ**; bộ ghép đọc `cot`, không suy từ thứ tự của bảng hoạt ảnh.
 - **`phien_ban`** tăng khi đổi bảng màu quy ước, hằng của `rampOf` (`#fff8e8` 42 %, `#1a1830` 34 %, `#0c0a1c` 72 %) hay nghĩa của một trường neo.
-- `khung` `[rộng, cao]`; `neo_chan` `[x, y]`: điểm chân giữa-đáy (đế bàn chân thấp nhất luôn ở hàng `y - 1`: "khoá đất"; riêng khung 2 và 5 của `run` là nhịp bay, cả người nhấc 2 px).
+- `khung` `[rộng, cao]`; `neo_chan` `[x, y]`: điểm chân giữa-đáy (đế bàn chân thấp nhất luôn ở hàng `y - 1`: "khoá đất"; riêng khung 2 và 5 của `run` là nhịp bay, cả người nhấc 2 px; `die` từ khung 2 và `meditate` tựa bằng gối / mông / tay).
 - `o_dau` `{rong, cao, tam}`: cỡ ô đầu và vị trí TÂM ĐẦU trong ô. Đặt ô đầu sao cho `tam` trùng `head` của khung.
 - `o_vu_khi` `{canh, tam, so_goc}`: ô kiếm vuông, chuôi ở `tam`. Đặt sao cho `tam` trùng `weapon.x, weapon.y`.
 - `thu_tu_lop`: thứ tự vẽ dưới -> trên THEO HƯỚNG. **Hướng `up`: `hairBack` vẽ TRÊN y phục** (tóc phủ lưng); hai hướng kia `hairBack` ở dưới thân.

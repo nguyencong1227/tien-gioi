@@ -106,8 +106,9 @@ export const FX_ANIMS = {
   cast_raise: 4,
   cast_channel: 4,
 };
-/** Hàng thân ĐỢT L4 (#2002) nối sau năm tư thế niệm chiêu: chạy (chỉ phát khi đang tăng tốc) và bị đánh. Không có lớp hiệu ứng riêng. */
-export const BODY_ANIMS = { run: 6, hurt: 2 };
+/** Hàng thân ĐỢT L4 (#2002) nối sau năm tư thế niệm chiêu: chạy (chỉ phát khi đang tăng tốc), bị đánh, gục, đả tọa. Không có lớp hiệu ứng riêng.
+ * `die` / `meditate` không hướng ở `shared/` (client đọc hàng `down`); ba hướng vẫn vẽ đủ vì bảng neo đòi mỗi hướng đủ mọi trạng thái. */
+export const BODY_ANIMS = { run: 6, hurt: 2, die: 5, meditate: 4 };
 
 const rad = (d) => (d * Math.PI) / 180;
 /** Hướng một đoạn chi: `a` = góc trước-sau (0 = buông thẳng xuống, 90 = chỉ ra trước, 180 = giơ thẳng lên), `s` = dang ra ngoài. */
@@ -130,6 +131,8 @@ export function pose(anim, f) {
     back: 0,
     breath: 0,
     lift: 0, // nhấc cả người khỏi đất (px, nhịp bay khi chạy)
+    ngoi: 0, // 1 = khoá đất theo gối / hông (quỳ, ngồi) thay vì chỉ theo bàn chân
+    dau: 0.5, // đầu ngả theo bao nhiêu phần độ ngả của lưng
     hair: 0,
     legL: { a: 0, k: 0 },
     legR: { a: 0, k: 0 },
@@ -527,6 +530,53 @@ export function pose(anim, f) {
     p.legR = { a: K.legR[0], k: K.legR[1] };
     p.legL = { a: K.legL[0], k: K.legL[1] };
     p.hair = f === 0 ? 1 : 0;
+  } else if (anim === "die") {
+    // gục: lảo đảo -> khuỵu -> quỳ sụp -> đổ người tới trước -> gập hẳn, trán sát đất (khung 40 px không đủ chỗ cho người nằm dài)
+    const K = [
+      { lean: -16, leg: [14, 12], leg2: [-14, 14], arm: [36, 20, 30], wp: [40, 10] },
+      { lean: 8, leg: [44, 84], leg2: [4, 62], arm: [10, 16, 20], wp: [40, 34] },
+      { lean: 16, leg: [26, 112], leg2: [18, 106], arm: [4, 14, 8], wp: [40, 34], ngoi: 1 },
+      {
+        lean: 50,
+        leg: [54, 146],
+        leg2: [50, 142],
+        arm: [6, 30, 4],
+        wp: [-90, -75],
+        ngoi: 1,
+        xoe: 26,
+      },
+      {
+        lean: 62,
+        leg: [52, 142],
+        leg2: [50, 140],
+        arm: [-4, 42, 2],
+        wp: [-90, -75],
+        ngoi: 1,
+        xoe: 40,
+      },
+    ][f];
+    // `xoe`: hai gối xoè ra, vạt áo trải rộng trên đất nên nhìn thẳng vẫn thấy người phía sau đầu
+    p.legR = { a: K.leg[0], k: K.leg[1], s: K.xoe ?? 0, s2: K.xoe ?? 0 };
+    p.legL = { a: K.leg2[0], k: K.leg2[1], s: K.xoe ?? 0, s2: K.xoe ?? 0 };
+    p.armR = { a: K.arm[0], s: K.arm[1], e: K.arm[2] };
+    p.armL = { a: K.arm[0] + 6, s: K.arm[1], e: K.arm[2] };
+    p.wp = { a: K.wp[0], s: K.wp[1] };
+    p.lean = K.lean;
+    p.ngoi = K.ngoi ?? 0;
+    p.dau = [0.5, 0.7, 1, 1.2, 1.4][f];
+    p.back = [0, 2, 2, 5, 7][f];
+    p.hair = f === 0 ? 1 : 0;
+  } else if (anim === "meditate") {
+    // đả tọa: ngồi xếp bằng, hai tay đặt trong lòng, kiếm gác ngang đùi; chỉ hơi thở nhấp nhô (hai hình, như `idle`)
+    const chan = { a: 66, k: 10, s: 60, s2: -74 };
+    p.legR = { ...chan };
+    p.legL = { ...chan };
+    p.ngoi = 1;
+    p.breath = [0, 0, 1, 1][f];
+    p.hair = [0, 1, 1, 0][f];
+    p.armR = { a: 10, s: 12, e: 58, s2: -40 };
+    p.armL = { a: 10, s: 12, e: 58, s2: -40 };
+    p.wp = { a: 90, s: -86 };
   }
   return p;
 }
@@ -548,18 +598,19 @@ function project(S, dir, p) {
 
 /**
  * Bộ khớp đã chiếu của một khung. `dir` là `down` / `up` / `right` (khung `left` = gương của `right`, làm ở bước ghép).
- * Bàn chân thấp nhất luôn chạm `S.ground` (khoá đất; trừ nhịp bay của `run`, `P.lift`) nên nhún người khi đi sinh ra tự nhiên từ góc chân.
+ * Bàn chân thấp nhất luôn chạm `S.ground` (khoá đất; trừ nhịp bay của `run`, `P.lift`; quỳ / ngồi thì theo gối, hông, `P.ngoi`) nên nhún người khi đi sinh ra tự nhiên từ góc chân.
  * `P` (tuỳ chọn): tư thế thay cho `pose(anim, f)`, vd tư thế NỘI SUY giữa hai khung (`lerpPose`) để lấy quỹ đạo mũi kiếm.
  */
 export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
   const G = S.g[gender];
+  const G0 = S.g.nam; // khoá đất theo một giới để hai giới chung bảng neo
   const hipY = 0;
   // `back`: lùi gốc người ra sau (đòn với xa vẫn nằm trong khung)
   const hipC = { x: 0, y: hipY, z: -P.back * (S.W / 48) };
   const up = vec(180 - P.lean, 0); // trục sống lưng (ngả trước khi `lean` > 0)
   const shC = add(hipC, up, S.torso - P.breath);
   const neckTop = add(shC, up, S.neck);
-  const head = add(neckTop, vec(180 - P.lean * 0.5, 0), S.headR);
+  const head = add(neckTop, vec(180 - P.lean * P.dau, 0), S.headR);
   const tw = rad(P.twist);
   // khớp vai dùng CHUNG hai giới (`shJX`) để điểm neo tay / vũ khí trùng nhau; bề rộng thân mới khác theo giới
   const sh = (side) => ({
@@ -570,13 +621,13 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
   const arm = (side, A) => {
     const s0 = sh(side);
     const elbow = add(s0, vec(A.a, A.s), S.armU, side);
-    const hand = add(elbow, vec(A.a + A.e, A.s * 0.6), S.armF, side);
+    const hand = add(elbow, vec(A.a + A.e, A.s2 ?? A.s * 0.6), S.armF, side);
     return { sh: s0, elbow, hand };
   };
   const leg = (side, A) => {
     const hip = { x: side * S.hipJX, y: hipY, z: hipC.z };
-    const knee = add(hip, vec(A.a, 0), S.thigh);
-    const ankle = add(knee, vec(A.a - A.k, 0), S.shin);
+    const knee = add(hip, vec(A.a, A.s ?? 0), S.thigh, side);
+    const ankle = add(knee, vec(A.a - A.k, A.s2 ?? 0), S.shin, side);
     const toe = add(ankle, { x: 0, y: 0.25, z: 1 }, S.footLen);
     return { hip, knee, ankle, toe };
   };
@@ -609,7 +660,19 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
     wpTip: pr(j3.wpTip),
   };
   // khoá đất: bàn chân thấp nhất chạm đất
-  const low = Math.max(J.legR.ankle.y, J.legL.ankle.y);
+  let low = Math.max(J.legR.ankle.y, J.legL.ankle.y);
+  // quỳ / ngồi: gối và mông cũng là điểm tựa (trừ bề dày của chúng so với bàn chân)
+  const vai = P.ngoi * 2 * (S.W / 48); // vạt áo phủ gối dày thêm chừng này
+  if (P.ngoi)
+    low = Math.max(
+      low + vai,
+      J.legR.knee.y + G0.rLeg + vai - S.footH,
+      J.legL.knee.y + G0.rLeg + vai - S.footH,
+      J.hipC.y + G0.hipD - S.footH,
+      J.head.y + S.headR - S.footH, // gập hẳn: cằm chạm đất, không lún xuống dưới
+      J.armR.hand.y + G0.rArm - S.footH,
+      J.armL.hand.y + G0.rArm - S.footH,
+    );
   const dy = S.ground - S.footH - low - P.lift * (S.W / 48);
   const shift = (p) => {
     p.y += dy;
