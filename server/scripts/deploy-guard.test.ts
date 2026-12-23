@@ -1,6 +1,5 @@
 import { spawnSync } from "node:child_process";
 import {
-  chmodSync,
   existsSync,
   mkdtempSync,
   readFileSync,
@@ -15,6 +14,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "@tien-gioi/shared";
 import { assertNotProd, PROD_DOMAIN, PROD_DIR_NAME } from "./assert-not-prod.js";
+import { writeExecutable } from "../../tools/test/write-executable";
 
 const repoRoot = path.resolve(__dirname, "../..");
 const deployDir = path.resolve(repoRoot, "deploy");
@@ -602,10 +602,8 @@ fi
     logFile = path.join(dir, "docker.log");
     psqlIn = path.join(dir, "psql.in");
     mkdirp(binDir);
-    writeFileSync(path.join(binDir, "docker"), DOCKER_STUB);
-    writeFileSync(path.join(binDir, "curl"), CURL_STUB);
-    chmodSync(path.join(binDir, "docker"), 0o755);
-    chmodSync(path.join(binDir, "curl"), 0o755);
+    writeExecutable(path.join(binDir, "docker"), DOCKER_STUB);
+    writeExecutable(path.join(binDir, "curl"), CURL_STUB);
     writeFileSync(logFile, "");
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));

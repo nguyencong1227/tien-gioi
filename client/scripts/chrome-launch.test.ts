@@ -1,8 +1,9 @@
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { launchChrome } from "./chrome-launch.mjs";
+import { writeExecutable } from "../../tools/test/write-executable";
 
 // "Chrome giả": script Node nhận đúng các cờ Chrome (--remote-debugging-port, --user-data-dir) rồi hành xử theo FAKE_MODE:
 //   ok         mở cổng sau FAKE_DELAY_MS, /json trả một page
@@ -41,8 +42,7 @@ else setTimeout(() => {
 
 const dir = mkdtempSync(path.join(os.tmpdir(), "tg-test-chrome-launch-"));
 const bin = path.join(dir, "fake-chrome");
-writeFileSync(bin, FAKE);
-chmodSync(bin, 0o755);
+writeExecutable(bin, FAKE);
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 function setEnv(env: Record<string, string>) {

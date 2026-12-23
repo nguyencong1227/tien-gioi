@@ -6,6 +6,7 @@ import path from "node:path";
 import WebSocket from "ws";
 import { detectGpu, getChromeGpuFlags, WEBGL_RENDERER_EXPR } from "./chrome-gpu.mjs";
 import { freePort } from "./free-port.mjs";
+import { writeExecutable } from "../../tools/test/write-executable";
 
 describe("chrome-gpu: phát hiện và cấu hình tăng tốc phần cứng GPU NVIDIA RTX (Mục 16 QUYET_DINH_M3)", () => {
   it("detectGpu: tôn trọng các biến môi trường ép tắt GPU", () => {
@@ -69,7 +70,7 @@ describe("chrome-gpu: phát hiện và cấu hình tăng tốc phần cứng GPU
     const stubDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stub-systemctl-"));
     const lockPath = path.join(stubDir, "tg-comfy.lock");
     const stubBin = path.join(stubDir, "systemctl");
-    fs.writeFileSync(
+    writeExecutable(
       stubBin,
       `#!/bin/sh
 if [ "$1" = "--user" ] && [ "$2" = "is-active" ] && [ "$3" = "tg-comfy" ]; then
@@ -78,7 +79,6 @@ if [ "$1" = "--user" ] && [ "$2" = "is-active" ] && [ "$3" = "tg-comfy" ]; then
 fi
 exit 3
 `,
-      { mode: 0o755 },
     );
 
     try {

@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { detectGpu, getChromeGpuFlags } from "./chrome-gpu.mjs";
+import { writeExecutable } from "../../tools/test/write-executable";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../..");
@@ -19,7 +20,7 @@ describe("Dây chuyền đồ họa nháp ComfyUI + SDXL (Mục 16.2 & 17.3 QUYE
   // Stub nvidia-smi cô lập: mặc định in rỗng để không bị ảnh hưởng khi dev khác đang chạy e2e dùng GPU
   const stubNvidiaDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stub-nvidia-"));
   const stubNvidiaBin = path.join(stubNvidiaDir, "nvidia-smi");
-  fs.writeFileSync(
+  writeExecutable(
     stubNvidiaBin,
     `#!/bin/sh
 if [ "\${TEST_STUB_CHROME:-0}" = "1" ]; then
@@ -28,13 +29,12 @@ if [ "\${TEST_STUB_CHROME:-0}" = "1" ]; then
 fi
 exit 0
 `,
-    { mode: 0o755 },
   );
   // Stub systemctl / systemd-run cô lập: test KHÔNG BAO GIỜ được chạm đơn vị tg-comfy THẬT. Trước đây test comfy-down.sh
   // dùng PATH thật nên `systemctl --user stop tg-comfy` tắt ComfyUI đang sinh ảnh của dev khác (lô 2, 17/11 12:54).
   // Mặc định is-active trả "inactive"; TEST_STUB_COMFY_ACTIVE=1 giả lập đơn vị đang chạy. Mọi lệnh gọi ghi vào systemctlLog.
   const systemctlLog = path.join(stubNvidiaDir, "systemctl.log");
-  fs.writeFileSync(
+  writeExecutable(
     path.join(stubNvidiaDir, "systemctl"),
     `#!/bin/sh
 echo "systemctl $*" >> "${systemctlLog}"
@@ -45,15 +45,13 @@ if [ "$2" = "is-active" ]; then
 fi
 exit 0
 `,
-    { mode: 0o755 },
   );
-  fs.writeFileSync(
+  writeExecutable(
     path.join(stubNvidiaDir, "systemd-run"),
     `#!/bin/sh
 echo "systemd-run $*" >> "${systemctlLog}"
 exit 1
 `,
-    { mode: 0o755 },
   );
   const isolatedPath = `${stubNvidiaDir}:${process.env.PATH}`;
   // Môi trường cô lập cho MỌI lần gọi comfy-up.sh / comfy-down.sh: PATH có stub, khoá và PID canh rảnh nằm trong thư mục tạm
@@ -285,7 +283,7 @@ exit 1
     const stubDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stub-comfy-"));
     const tmpLock = path.join(stubDir, "tg-comfy.lock");
     const stubBin = path.join(stubDir, "systemctl");
-    fs.writeFileSync(
+    writeExecutable(
       stubBin,
       `#!/bin/sh
 if [ "$1" = "--user" ] && [ "$2" = "is-active" ] && [ "$3" = "tg-comfy" ]; then
@@ -294,7 +292,6 @@ if [ "$1" = "--user" ] && [ "$2" = "is-active" ] && [ "$3" = "tg-comfy" ]; then
 fi
 exit 3
 `,
-      { mode: 0o755 },
     );
 
     try {

@@ -1,10 +1,10 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs không có kiểu
 import { MAIL_NOTE_MAX, createMailer, formatTickMail, oneLine } from "./mail.mjs";
 import { fixtureCatalog, tmpDir } from "./test-fixture";
+import { writeExecutable } from "../test/write-executable";
 
 const catalog = fixtureCatalog();
 const entry = (phuong_an: string, ghi_chu = "") => ({ phuong_an, ghi_chu, luc: "x" });
@@ -148,11 +148,10 @@ describe("createMailer: execFile bằng ARGV, không qua shell, lỗi không né
       t = await tmpDir("duyet-mail-");
       script = path.join(t.dir, "send.sh");
       out = path.join(t.dir, "ghi.txt");
-      // Ghi qua TIẾN TRÌNH CON: nếu tiến trình này mở tệp để ghi thì luồng test khác (pool "threads") fork đúng lúc đó giữ ké
-      // bộ mô tả ghi, và chạy tập lệnh ngay sau bị ETXTBSY (đã đỏ thật: `gui: 1, loi: 1`).
-      execFileSync("/bin/sh", ["-c", 'cat > "$1" && chmod 755 "$1"', "sh", script], {
-        input: `#!/usr/bin/env bash\nprintf '%s\\n' "$FROM" "$#" "$1" "$2" > "${out}.$1"\n`,
-      });
+      writeExecutable(
+        script,
+        `#!/usr/bin/env bash\nprintf '%s\\n' "$FROM" "$#" "$1" "$2" > "${out}.$1"\n`,
+      );
     });
     afterAll(() => t.cleanup());
 
