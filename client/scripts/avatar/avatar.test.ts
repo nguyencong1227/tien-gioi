@@ -1286,7 +1286,7 @@ describe("hài ngoại trang (L3, #2001)", () => {
   );
 
   it.each(SZ.map((s) => [s.id, s]))(
-    "%s: hài THẤY được dưới mọi y phục khi đứng / đi (gấu dừng trên cổ chân), mà áo dài vẫn quá giữa ống chân",
+    "%s: hài THẤY được dưới mọi y phục khi đứng / đi (gấu dừng trên cổ chân), mà áo dài vẫn phủ quá 0,7 ống chân",
     (_id, S) => {
       // hai màu không lớp nào khác dùng: đếm đúng điểm hài còn lại sau khi ghép
       const haiMau = [0x00ff00, 0xff00ff];
@@ -1320,7 +1320,9 @@ describe("hài ngoại trang (L3, #2001)", () => {
           let day = 0;
           for (let i = 3; i < ao.data.length; i += 4)
             if (ao.data[i]) day = Math.floor(i / 4 / ao.w);
-          expect(day, `${g} ${id}: gấu áo`).toBeGreaterThan((J.legR.knee.y + J.legR.ankle.y) / 2);
+          expect(day, `${g} ${id}: gấu áo`).toBeGreaterThan(
+            J.legR.knee.y + (J.legR.ankle.y - J.legR.knee.y) * 0.7,
+          );
         }
     },
   );
