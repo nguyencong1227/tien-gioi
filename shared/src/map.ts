@@ -1181,7 +1181,7 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "lang_hoang_dong",
       },
     ],
-    // Hổ tộc (#2431 lát Hổ-B): sáu loài thường + một tinh anh, tổng 64; trùm Bạch Sát Hổ Vương là lát Hổ-A2. Chưa có NPC. Phải khớp thuộc tính `monsterCap` trong `shared/maps/liet_ho_hoang.json`: sửa cả hai chỗ.
+    // Hổ tộc (#2431 lát Hổ-B): sáu loài thường + một tinh anh (64 con) và trùm chương Bạch Sát Hổ Vương (#2480 Hổ-C), tổng 65 (< 70). Chưa có NPC. Phải khớp thuộc tính `monsterCap` trong `shared/maps/liet_ho_hoang.json` (và `.logic.json`): sửa cả ba chỗ.
     monsterCap: {
       ho_au: 14,
       bach_van_thieu_ho: 12,
@@ -1190,6 +1190,7 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
       bach_van_manh_ho: 8,
       ho_liet_vuong: 4,
       bach_ngach_ho: 6,
+      bach_sat_ho_vuong: 1,
     },
   },
   {

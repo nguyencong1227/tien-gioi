@@ -2250,7 +2250,7 @@ export const MONSTERS: MonsterKind[] = [
     element: "kim",
     art: { like: "ho", tint: 0xc8c4bc },
   },
-  // ---- Trùm chương Hổ tộc ở Liệt Hổ Hoang (mục 83 lát Hổ-A2; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 10.3): mượn khung `ho` qua `art` (KHÔNG vẽ). CHƯA SINH. Số neo Thiên Lang Vương. ----
+  // ---- Trùm chương Hổ tộc ở Liệt Hổ Hoang (mục 83 lát Hổ-A2; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 10.3): mượn khung `ho` qua `art` (KHÔNG vẽ). Sinh một con ở Liệt Hổ Hoang (lát Hổ-C). Số neo Thiên Lang Vương. ----
   {
     id: "bach_sat_ho_vuong",
     name: "Bạch Sát Hổ Vương",
@@ -2423,7 +2423,7 @@ export const MONSTER_CAP: Record<string, number> = {
   // Hai trùm Viên (#2443 lát Viên-A2): CHƯA sinh
   vien_lao_to: 0,
   thinh_phap_vien_vuong: 0,
-  // Trùm Hổ (lát Hổ-A2): CHƯA sinh (lát sau khai `monsterCap` của `liet_ho_hoang`, 1 con)
+  // Trùm Hổ: mặc định 0, chỉ sinh ở bản đồ `liet_ho_hoang` (`monsterCap` = 1, lát Hổ-C)
   bach_sat_ho_vuong: 0,
 };
 /**
