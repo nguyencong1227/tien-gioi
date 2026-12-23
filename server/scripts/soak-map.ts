@@ -57,6 +57,7 @@ import {
   inspectMapMonsters,
   nextAmbushRetreatState,
   parseSoakMapArgs,
+  summarizeTickSamples,
   type SoakMapMetricsInput,
   type SoakMapRole,
 } from "./soak-map-lib";
@@ -871,6 +872,7 @@ async function runSoakMap(): Promise<number> {
       for (const [k, v] of Object.entries(b.offerFoes)) offerFoes[k] = (offerFoes[k] ?? 0) + v;
     }
 
+    const tickSummary = summarizeTickSamples(samples);
     const metricsInput: SoakMapMetricsInput = {
       mapId: profile.mapId,
       mapName: profile.mapName,
@@ -895,8 +897,9 @@ async function runSoakMap(): Promise<number> {
       rssStartMb: samples[0]?.rssMb ?? 0,
       rssEndMb: samples[samples.length - 1]?.rssMb ?? 0,
       rssMaxMb: Math.max(...samples.map((s) => s.rssMb), 0),
-      maxTickP95Ms: Math.max(...samples.map((s) => s.tickP95), 0),
-      maxTickMs: Math.max(...samples.map((s) => s.tickMax), 0),
+      maxTickP95Ms: tickSummary.steadyMaxTickP95Ms ?? Math.max(...samples.map((s) => s.tickP95), 0),
+      maxTickMs: tickSummary.steadyMaxTickMs ?? Math.max(...samples.map((s) => s.tickMax), 0),
+      tickSamples: samples,
       totalOverruns: samples[samples.length - 1]?.overrun ?? 0,
       maxLoopLagP99Ms: Math.max(...samples.map((s) => s.loopLagP99Ms), 0),
       writesFailed: samples[samples.length - 1]?.writesFailed ?? 0,
